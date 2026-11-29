@@ -24,8 +24,7 @@ const TLUI=(()=>{
       <div class="lg"><span class="md">${S.opt.name}${S.last?' · <b>Vòng cuối</b>':''}</span>${esc(S.log[0]||'')}</div></div><div class="tl-main">`;
     // ---- cột trái: bàn giữa, thẻ, đền thánh ----
     h+=`<aside class="tl-mk"><div class="pn mkt"><h4>Bàn giữa <small>túi còn ${S.bag.length}</small></h4><div class="wells">${S.slots.map((sl,i)=>`<button class="wl ${my&&!S.took&&sl.length?'go':''}" data-slot="${i}" ${my&&!S.took&&sl.length?'':'disabled'}>${sl.length?A.well(sl,86):'<span class="em">trống</span>'}</button>`).join('')}</div></div>
-      <div class="pn riv"><h4>Thẻ con vật <small>còn ${S.deck.length}</small></h4><div class="cards">${S.river.map((cd,i)=>{ const can=my&&TL.canCard(S,P); return `<div class="cw">${A.card(cd,{})}${can?`<button class="tb gold" data-card="${i}">Nhận thẻ</button>`:''}</div>`; }).join('')}</div></div>`;
-    if(S.opt.s) h+=`<div class="pn sts"><h4>Đền thánh <small>xây chồng đất đặc biệt</small></h4><div class="tiles">${S.svis.map((id,i)=>{ const can=my&&TL.canTile(S,P); return A.tile(id,{foot:can?`<button class="tb gold" data-tile="${i}">Nhận</button>`:''}); }).join('')||'<span class="em">hết</span>'}</div></div>`;
+      <div class="pn riv"><h4>Thẻ con vật <small>còn ${S.deck.length}</small></h4><div class="cards">${S.river.map((cd,i)=>{ const can=my&&TL.canCard(S,P); return A.card(cd,{cls:can?'can take':'',attr:can?`data-card="${i}" role="button" tabindex="0"`:'',foot:can?'<b class="tk">Nhận thẻ này</b>':''}); }).join('')}</div></div>`;
     h+=`</aside>`;
     // ---- giữa: bảng của tôi ----
     if(P){ h+=`<section class="tl-me ${my?'turn':''}"><div class="hint">${hint(S,ME,my,P)}</div><div class="bd">${A.boardSvg(P,{s:46,hl,fresh})}</div>`;
@@ -34,6 +33,7 @@ const TLUI=(()=>{
       h+=`<div class="brk">${SCN.filter(([k])=>(k!=='thi'||S.opt.w)&&(k!=='den'||S.opt.s)).map(([k,n])=>`<span><small>${n}</small><b>${sc[ME][k]}</b></span>`).join('')}<span class="tt"><small>Tổng</small><b>${sc[ME].total}</b></span></div></section>`; }
     // ---- cột phải: thẻ đang giữ + đối thủ ----
     h+=`<aside class="tl-side">`;
+    if(S.opt.s) h+=`<div class="pn sts"><h4>Đền thánh <small>xây chồng đất đặc biệt</small></h4><div class="tiles">${S.svis.map((id,i)=>{ const can=my&&TL.canTile(S,P); return A.tile(id,{foot:can?`<button class="tb gold" data-tile="${i}">Nhận</button>`:''}); }).join('')||'<span class="em">hết</span>'}</div></div>`;
     if(P){ h+=`<div class="pn hand"><h4>Thẻ của bạn <small>${TL.handCount(P)}/4</small></h4><div class="cards">${P.hand.length?P.hand.map((hd,i)=>{
         if(hd.kind==='s') return A.tile(hd.id,{cls:'mine',foot:`<small class="sx">${hd.at?'Đang xây…':'Chưa bắt đầu'}</small>`});
         const can=my&&(TL.spotsFor(P,i).length||TL.sanctFor(P,i).length); return A.card(hd,{cls:(can?'can ':'')+(selH===i?'sel':''),attr:`data-hand="${i}"`}); }).join(''):'<span class="em">Chưa có thẻ — mỗi lượt được nhận 1 thẻ con vật</span>'}</div>
