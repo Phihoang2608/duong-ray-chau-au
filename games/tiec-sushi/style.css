@@ -217,3 +217,32 @@ body.ingame{overflow:hidden}
 #tsintro .ibar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;flex:0 0 auto}#tsintro .ibar i{display:block;height:100%;background:#4ade80;animation:tsibar 10s linear forwards}@keyframes tsibar{from{width:100%}to{width:0}}
 #tsintro button{align-self:center}
 @media (max-height:520px){.tsfeed{height:30px;font-size:11px;line-height:13px}#tsintro h2{font-size:16px}#tsintro .ig{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+
+/* ===== quán sushi: nền, khách đi lại, bảng thông báo, màn hình rộng ===== */
+.tsroom{background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/46px 46px,radial-gradient(90% 80% at 50% 40%,#5d6672,#2a313a 75%)}
+.tsbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.tsbg i{position:absolute;left:-8%;font-style:normal;font-size:clamp(22px,3.4vw,40px);line-height:1;animation:tswalk linear infinite;filter:drop-shadow(0 5px 3px rgba(0,0,0,.55));opacity:.92}
+.tsbg i.rev{animation-name:tswalkr}.tsbg i.rev{transform:scaleX(-1)}
+@keyframes tswalk{from{left:-8%}to{left:104%}}@keyframes tswalkr{from{left:104%}to{left:-8%}}
+.tsbg b{position:absolute;font-size:clamp(24px,3.6vw,44px);bottom:4%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}.tsbg .pl1{left:1.5%}.tsbg .pl2{right:1.5%}
+.tssign{position:absolute;top:5px;left:50%;transform:translateX(-50%);padding:1px 16px;border:2px solid #8fe9ff;border-radius:9px;color:#d2f7ff;text-shadow:0 0 8px #3cd7ff,0 0 16px #3cd7ff;font:bold clamp(12px,1.6vw,19px) "Times New Roman",serif;letter-spacing:3px;box-shadow:0 0 14px rgba(60,215,255,.55),inset 0 0 10px rgba(60,215,255,.4);background:rgba(10,30,40,.55);white-space:nowrap;animation:tsneon 4s ease-in-out infinite}
+@keyframes tsneon{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.55}52%{opacity:1}}
+.tsoff .tsbg i,.tsoff .tssign{animation:none}.tslite .tsbg i{filter:none}
+.tsfeed{height:auto;min-height:46px;flex-direction:row;align-items:stretch;gap:0;padding:0;margin:3px 5px 0;cursor:pointer;border-radius:12px;background:linear-gradient(180deg,#eef2f6,#9aa5b3);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.25)}
+.tsfeed .fl{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 10px;font-size:18px;line-height:1;background:linear-gradient(180deg,#d4303f,#8e1624);color:#fff;border-radius:9px 0 0 9px}.tsfeed .fl span{font:bold 10px "Times New Roman",serif;letter-spacing:.5px;margin-top:2px;text-transform:uppercase}
+.tsfeed .fls{flex:1 1 0;min-width:0;margin:3px;padding:3px 10px;border-radius:8px;background:linear-gradient(180deg,#0b1118,#18212c);box-shadow:inset 0 0 10px rgba(0,0,0,.8);display:flex;flex-direction:column;justify-content:center}
+.tsfeed .fi{color:#9fb4c8;font-size:12.5px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsfeed .fi.new{color:#7dffb0;font-size:13.5px;text-shadow:0 0 6px rgba(125,255,176,.55)}.tsfeed b{color:#ffe27a}
+.tsfeed .fi:nth-last-child(n+3){display:none}
+#ts.wide .tsfeed{min-height:74px;margin:4px 8px 0}#ts.wide .tsfeed .fl{padding:2px 18px;font-size:28px}#ts.wide .tsfeed .fl span{font-size:12px}
+#ts.wide .tsfeed .fi{font-size:16px;line-height:23px}#ts.wide .tsfeed .fi.new{font-size:18px}#ts.wide .tsfeed .fi:nth-last-child(n+3){display:block}
+#ts.wide .tsmain{flex-direction:column;gap:6px;padding:4px 8px 8px}
+#ts.wide .tsroom{flex:1 1 0}
+#ts.wide .tsmine{flex:0 0 auto;height:clamp(230px,30vh,320px);display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr auto auto;gap:3px 10px;grid-template-areas:"hand tray" "rl tray" "act tray"}
+#ts.wide .tshand{grid-area:hand;flex:none!important;min-height:0}#ts.wide .tsrl{grid-area:rl}#ts.wide .tsact{grid-area:act}#ts.wide .tstray{grid-area:tray;flex:none;min-height:0}
+#ts.wide .pod{max-width:250px;font-size:15px;padding:5px 8px 6px;border-radius:14px}#ts.wide .pod.mine{max-width:340px}
+#ts.wide .pod .pn{font-size:15px}#ts.wide .pod .av{width:26px;height:26px;font-size:14px}#ts.wide .pod .pm2,#ts.wide .pod .rpt{font-size:13px}#ts.wide .pod .pts b{font-size:17px}#ts.wide .pod .tmr{font-size:15px}
+#ts.wide .tspot{max-width:270px;max-height:210px;font-size:15px;gap:3px}#ts.wide .tspot .pv{font-size:26px}#ts.wide .tspot .pl2,#ts.wide .tspot .pnx{font-size:16px}#ts.wide .tspot button{height:30px;font-size:15px;padding:0 14px}
+#ts.wide .tsrl{font-size:14px;min-height:28px}#ts.wide .tstray .trlab{font-size:14px}
+#ts.wide .tswrap .tstools{padding:5px 12px;min-height:40px}#ts.wide .tsttl{font-size:22px}#ts.wide .tstools button,#ts.wide .tstools a{height:32px;min-width:36px;font-size:18px}
+@media (max-width:420px){.tsfeed .fl{padding:2px 7px;font-size:16px}.tsfeed .fl span{font-size:8.5px}.tsfeed{min-height:42px}.tsfeed .fi{font-size:11.5px;line-height:15px}.tsfeed .fi.new{font-size:12.5px}.tssign{font-size:11px;letter-spacing:2px}}
+@media (max-height:520px){.tsfeed{min-height:32px}.tsfeed .fl span{display:none}.tsfeed .fi{font-size:11px;line-height:13px}.tsfeed .fi.new{font-size:11.5px}.tsfeed .fi:nth-last-child(n+3){display:none}}

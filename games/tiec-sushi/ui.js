@@ -69,6 +69,8 @@ const TSUI=(()=>{
   document.addEventListener('fullscreenchange',()=>setTimeout(()=>{ try{ fit(); }catch(e){} },300));
 
   /* ---------- hiển thị ---------- */
+const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','👩‍🦰','🧓','🧒','🧑‍💼','👨‍🦱'];
+  const BG='<div class="tsbg"><div class="tssign">寿司 · SUSHI</div>'+G.map((g,k)=>`<i class="${k%2?'rev':''}" style="top:${k%2?'auto':'1.5%'};bottom:${k%2?'1.5%':'auto'};animation-duration:${30+k*5}s;animation-delay:-${(k*13)%40}s">${g}</i>`).join('')+'<b class="pl1">🪴</b><b class="pl2">🪴</b></div>';
   const RX=31, RY=35; let dragI=-1;
   const order=(S,ME)=>{ const n=S.seats.length, st=ME>=0?ME:0; return Array.from({length:n},(_,k)=>(st+k)%n); };
   function groups(table){ const g={}; table.forEach(k=>{ g[k]=(g[k]||0)+1; }); return TS_ORDER.filter(k=>g[k]).map(k=>({k,n:g[k]})); }
@@ -93,7 +95,7 @@ const TSUI=(()=>{
     const idx=p.hand.map((k,i)=>i).filter(i=>chosen.indexOf(i)<0).sort((a,b)=>TS_ORDER.indexOf(p.hand[a])-TS_ORDER.indexOf(p.hand[b])||a-b);
     const hand=idx.map(i=>{ const c=(canPick?(chop?(i===sel?'sel':i===sel2?'sel sel2':''):(i===sel?'sel':'')):'lock')+(i===dragI?' dragging':''); return `<div class="hc ${c}" data-h="${i}" data-k="${p.hand[i]}">${A.card(p.hand[i])}</div>`; }).join('');
     const pend=chosen.map(i=>`<div class="tsgrp pend" data-k="${p.hand[i]}">${A.card(p.hand[i])}<em>đã chọn</em></div>`).join('');
-    const rl=canPick?(chop?'🥢 Chạm 2 lá để đánh cùng lúc':'👆 Chạm lá là đánh ngay · kéo xuống bàn ăn · rê vào lá để xem chức năng'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
+    const rl=canPick?(chop?'🥢 Chạm 2 lá để đánh cùng lúc':'👆 Chạm lá để đánh · kéo xuống bàn ăn · rê vào để xem'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
     const act=canPick&&hasCh?`<button class="tbtn gold" data-a="chop">${chop?'✖ Bỏ đũa':'🥢 Dùng đũa'}</button>`:'';
     return `<div class="tsmine"><div class="tshand">${hand}</div><div class="tsrl">${rl}</div><div class="tsact">${act}</div>
       <div class="tstray ${canPick&&!pend?'can':''}" data-p="${ME}"><div class="trlab">🍱 Bàn ăn của bạn</div><div class="tsrow tsmyrow">${pend}${rowHtml(p.table,!!pend)}</div>${canPick&&!pend&&!p.table.length?'':''}</div></div>`; }
@@ -111,9 +113,9 @@ const TSUI=(()=>{
     const h=`<div class="tswrap"><div class="tstools"><b class="tsttl">🍣 Tiệc Sushi Chuyền Tay</b><a href="../../index.html" title="Menu trò chơi">🏠</a>
       <button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="tscu"></i></button>
       <button data-tool="fx" title="Mức hiệu ứng">✨</button><button data-tool="app" data-pbg-app title="Tải app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử ván">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button><button data-tool="zin" title="Phóng to">＋</button><button data-tool="zout" title="Thu nhỏ">－</button></div>
-      <div class="tsfeed" data-keep="1"></div><div class="tsmain"><div class="tsroom"><div class="tsnoren"><i></i><i></i><i></i><i><b>寿司</b></i><i></i><i></i><i></i></div><i class="tsln l"></i><i class="tsln r"></i><div class="tsring" data-keep="1"></div>${potHtml(S,me,api)}${ord.map((i,rank)=>podHtml(S,i,api,rank,me)).join('')}</div>${mineHtml(S,me,api)}</div></div>`;
+      <div class="tsfeed" data-keep="1" data-hist="1" title="Bấm để xem lịch sử ván"></div><div class="tsmain"><div class="tsroom">${BG}<div class="tsnoren"><i></i><i></i><i></i><i><b>寿司</b></i><i></i><i></i><i></i></div><i class="tsln l"></i><i class="tsln r"></i><div class="tsring" data-keep="1"></div>${potHtml(S,me,api)}${ord.map((i,rank)=>podHtml(S,i,api,rank,me)).join('')}</div>${mineHtml(S,me,api)}</div></div>`;
     const first=!root.firstChild; if(first) root.innerHTML=h; else morph(root,h);
-    root.classList.toggle('land',innerWidth>innerHeight*1.05); root.dataset.n=S.seats.length; applyFx(); fit(); syncResult(S,me,api); renderFeed(); if(S.phase==='over') introSeen=false; else if(!introSeen&&S.phase==='play'&&S.round===1&&S.tn===1) showIntro(S);
+    root.classList.toggle('land',innerWidth>innerHeight*1.05); root.classList.toggle('wide',innerWidth>=1000&&innerWidth>innerHeight*1.2); root.dataset.n=S.seats.length; applyFx(); fit(); syncResult(S,me,api); renderFeed(); if(S.phase==='over') introSeen=false; else if(!introSeen&&S.phase==='play'&&S.round===1&&S.tn===1) showIntro(S);
     if(isNew){ lastEv=ev.n; { const nm=x=>api.esc(S.seats[x].name);
       if(ev.k==='pick') pushFeed(ev.seat===me?'✋ <b>Bạn</b> đã chọn bài':`✋ <b>${nm(ev.seat)}</b> đã chọn bài`);
       else if(ev.k==='reveal') pushFeed(S.seats.map((_,i)=>`<b>${i===me?'Bạn':nm(i)}</b> lấy ${ev.played[i].map(k=>TS_KINDS[k].n).join(' + ')}`).join(' · ')+(ev.cancel?' (Súp Miso trùng nên bị bỏ)':''));
@@ -142,9 +144,9 @@ const TSUI=(()=>{
     document.addEventListener('touchstart',e=>{ lastTouch=Date.now(); const h=host(e); if(!h) return; peekEl=h; pressT=Date.now(); h.classList.add('peek'); showTip(h); },{passive:true});
     const end=()=>{ if(!peekEl) return; peekEl.classList.remove('peek'); if(Date.now()-pressT>380) dragT=Date.now(); peekEl=null; hideTip(); };
     document.addEventListener('touchend',end); document.addEventListener('touchcancel',end); }
-  function pushFeed(t){ feed.push({t,at:Date.now()}); if(feed.length>6) feed.shift(); renderFeed(); setTimeout(renderFeed,12500); }
-  function renderFeed(){ const el=root&&root.querySelector('.tsfeed'); if(!el) return; const now=Date.now(), v=feed.filter(f=>now-f.at<12000).slice(-2);
-    el.innerHTML=v.length?v.map((f,i)=>`<div class="fi ${i===v.length-1?'new':''}">${f.t}</div>`).join(''):'<div class="fi">🍣 Chọn 1 lá, rồi chuyền phần còn lại sang trái</div>'; }
+  function pushFeed(t){ feed.push({t,at:Date.now()}); if(feed.length>6) feed.shift(); renderFeed(); setTimeout(renderFeed,14500); }
+  function renderFeed(){ const el=root&&root.querySelector('.tsfeed'); if(!el) return; const now=Date.now(), v=feed.filter(f=>now-f.at<14000).slice(-3);
+    el.innerHTML=`<div class="fl">📢<span>Thông báo</span></div><div class="fls">${v.length?v.map((f,i)=>`<div class="fi ${i===v.length-1?'new':''}">${f.t}</div>`).join(''):'<div class="fi new">🍣 Chọn 1 lá, rồi chuyền phần còn lại sang trái</div>'}</div>`; }
   function showIntro(S){ introSeen=true; const old=document.getElementById('tsintro'); if(old) old.remove(); const ov=document.createElement('div'); ov.id='tsintro';
     const kinds=['ne','ns','nm','wa'].concat(S.menu.flatMap(g=>g==='mk'?['mk1']:[g]),['ch','pd']);
     ov.innerHTML=`<div class="ip"><h2>🍣 Thực đơn hôm nay</h2><p>Đọc kỹ chức năng từng món · tự bắt đầu sau <b id="tsit">10</b>s</p><div class="ig">${kinds.map(k=>`<div class="ic"><div class="icw">${A.card(k)}</div><div class="it"><b>${k==='mk1'?'Cuốn Rong Biển (1, 2, 3 cuộn)':TS_KINDS[k].n}</b><span>${shortRule(k)}</span></div></div>`).join('')}</div><div class="ibar"><i></i></div><button class="tbtn" data-skip="1">Bỏ qua ▶</button></div>`;
@@ -155,7 +157,7 @@ const TSUI=(()=>{
     for(let i=0;i<n;i++){ const a0=rc(i), b0=rc((i+1)%n); for(let q=0;q<4;q++){ const a=a0&&{left:a0.left+q*5,top:a0.top-q*4,width:a0.width,height:a0.height}, b=b0&&{left:b0.left+q*5,top:b0.top-q*4,width:b0.width,height:b0.height}; fly(a,b,A.back(),34,48,0,null,{dur:900,s0:1.1,s1:.9,o1:.6,lift:26,mute:q>0}); } }
     const sv=root.querySelector('.tsring svg'); if(sv) sv.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:900}); }
   function drawRing(){ const rm=root.querySelector('.tsroom'), rg=rm&&rm.querySelector('.tsring'); if(!rg) return; const W=rm.clientWidth, H=rm.clientHeight; if(!W||!H) return; const key=W+'x'+H; if(rg.dataset.k===key&&rg.firstChild) return; rg.dataset.k=key;
-    const cx=W/2, cy=H/2, rx=W*RX/100, ry=H*RY/100, bw=Math.max(16,Math.min(30,Math.min(W,H)*.075)), r=Math.min(rx,ry)*.38, x0=cx-rx, x1=cx+rx, y0=cy-ry, y1=cy+ry;
+    const cx=W/2, cy=H/2, rx=W*RX/100, ry=H*RY/100, bw=Math.max(16,Math.min(38,Math.min(W,H)*.075)), r=Math.min(rx,ry)*.38, x0=cx-rx, x1=cx+rx, y0=cy-ry, y1=cy+ry;
     const d=`M${x0} ${cy}V${y0+r}A${r} ${r} 0 0 1 ${x0+r} ${y0}H${x1-r}A${r} ${r} 0 0 1 ${x1} ${y0+r}V${y1-r}A${r} ${r} 0 0 1 ${x1-r} ${y1}H${x0+r}A${r} ${r} 0 0 1 ${x0} ${y1-r}Z`, E=['🍣','🍙','🍤','🥟','🍥','🍱','🍣','🍙','🍡','🍤'];
     const plates=E.map((e,k)=>`<g><animateMotion dur="52s" repeatCount="indefinite" begin="-${(k*5.2).toFixed(1)}s" path="${d}"/><ellipse rx="${bw*.62}" ry="${bw*.46}" fill="#f4f6f8" stroke="#aab3bf" stroke-width="1.5"/><ellipse rx="${bw*.46}" ry="${bw*.32}" fill="none" stroke="#d5dbe2"/><text text-anchor="middle" dominant-baseline="central" font-size="${bw*.6}">${e}</text></g>`).join('');
     const R=(g,a,b,extra)=>`<rect x="${x0-g}" y="${y0-g}" width="${rx*2+2*g}" height="${ry*2+2*g}" rx="${Math.max(2,r+g)}" ${extra}/>`;
@@ -167,15 +169,15 @@ const TSUI=(()=>{
       <g class="tsplates">${plates}</g></svg>`; }
   /* ---------- tính cỡ ---------- */
   function fit(){ if(!root) return; const rm=root.querySelector('.tsroom'); if(!rm) return; const land=root.classList.contains('land'); const H=root.clientHeight||innerHeight; drawRing();
-    const rw=rm.clientWidth||300, n=+root.dataset.n||3, podW=rw*(n>=5?.27:n===4?.3:.34); root.style.setProperty('--pw',Math.max(11,Math.min(30,(podW-18)/5.6))+'px');
+    const rw=rm.clientWidth||300, n=+root.dataset.n||3, podW=rw*(n>=5?.27:n===4?.3:.34); const wide=root.classList.contains('wide'); const pdw=Math.min(podW,wide?250:9999); root.style.setProperty('--pw',Math.max(11,Math.min(wide?40:30,(pdw-18)/5.6))+'px');
     const hd=root.querySelector('.tshand'), tr=root.querySelector('.tstray'); if(!hd||!tr) return; const nC=hd.children.length;
     const fitW=(c,Wh)=>{ let ov=0; if(nC>1&&nC*c>Wh){ const step=(Wh-c)/(nC-1); if(step<c*.6){ c=Wh/(1+(nC-1)*.6); ov=-(c-c*.6); } else ov=-(c-step); } return [c,ov]; };
     const Wh=hd.clientWidth-6; let c,ov;
-    if(land){ hd.style.flex=''; const Hh=hd.clientHeight-14; [c,ov]=fitW(Math.max(24,Math.min(Hh/1.4,110)),Wh); }
+    if(land){ hd.style.flex=''; const Hh=hd.clientHeight-14; [c,ov]=fitW(Math.max(24,Math.min(Hh/1.4,wide?124:110)),Wh); }
     else { const hb=Math.max(92,Math.min(H*.25,190)); [c,ov]=fitW(Math.max(24,Math.min((hb-16)/1.4,112)),Wh); hd.style.flex='0 0 '+Math.round(c*1.4+18)+'px'; }
     hd.style.setProperty('--hw',c+'px'); hd.style.setProperty('--ov',ov+'px');
-    const mm=Math.max(22,Math.min(land?66:90,(tr.clientHeight-24)/1.4)); root.querySelectorAll('.tsmyrow').forEach(r=>{ r.style.setProperty('--mw',mm+'px'); r.style.minHeight=(mm*1.4)+'px'; }); }
-  addEventListener('resize',()=>{ try{ root&&root.classList.toggle('land',innerWidth>innerHeight*1.05); fit(); }catch(e){} });
+    const mm=Math.max(22,Math.min(wide?118:land?66:90,(tr.clientHeight-24)/1.4)); root.querySelectorAll('.tsmyrow').forEach(r=>{ r.style.setProperty('--mw',mm+'px'); r.style.minHeight=(mm*1.4)+'px'; }); }
+  addEventListener('resize',()=>{ try{ if(root){ root.classList.toggle('land',innerWidth>innerHeight*1.05); root.classList.toggle('wide',innerWidth>=1000&&innerWidth>innerHeight*1.2); } fit(); }catch(e){} });
   /* ---------- bảng kết quả ---------- */
   const CAT=[['nig','Nigiri'],['mk','Cuốn'],['tp','Tempura'],['ss','Sashimi'],['gy','Há cảo'],['ms','Miso'],['tf','Đậu hũ']];
   function syncResult(S,ME,api){ let ov=document.getElementById('tsres'); const need=(S.step==='roundover'||S.phase==='over')&&S.rres; if(!need){ if(ov) ov.remove(); return; }
