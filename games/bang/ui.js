@@ -216,7 +216,7 @@ const BGUI=(()=>{
       <div class="mi"><div class="mn"><b>${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span> · ${C.n}${acts.includes(ME)&&S.phase==='play'?' '+clock(S,api):''}</div><div class="mab">${C.ab}</div>
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">Máu ${P.life}/${P.max}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
-      <div class="rng">${BGI.ic('range')} <b>Tầm bắn của bạn: ${r}</b><span class="rx"> ${gun!=null?'('+TN(K(gun))+')':'(chưa có súng)'} — bắn BANG! được người cách bạn <b>${r===1?'1 ghế (ngồi sát bên)':'từ 1 đến '+r+' ghế'}</b>.</span> ${P.dead?'':inR.length?'<span class="ri">Trong tầm: <b>'+inR.join(', ')+'</b></span>':'<span class="ri">Chưa ai trong tầm.</span>'}</div>
+      <div class="rng">${BGI.ic('range')} <b>Tầm ${r}</b>${P.dead?'':inR.length?' · <span class="ri">'+inR.join(', ')+'</span>':' · <span class="ri">Chưa ai trong tầm</span>'}</div>
       ${slotsHtml(S,ME)}</div>`; }
   function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
@@ -255,7 +255,7 @@ const BGUI=(()=>{
     if(S.step==='play'){
       if(sel!=null&&P.hand.includes(sel)){ const k=K(sel), t=BG.TYPE[k];
         if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${(k==='panic'||k==='rag')?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
-        if(needsTarget(P,sel)){ const isB=BG.isShot(P,sel)&&k!=='punch'&&k!=='longshot'; const extra=isB?` Tầm bắn của bạn là <b>${BG.range(S,ME)}</b>, chỉ bắn được người <b>cách bạn ≤ ${BG.range(S,ME)}</b>.`:k==='panic'?' Chỉ đe dọa được người <b>cách bạn 1</b>.':k==='jail'?' Không được nhốt Cảnh sát trưởng.':' Chọn ai cũng được, không tính khoảng cách.'; return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.${extra} Chạm vào người <b style="color:#9df07a">sáng xanh</b> trên bàn.</div><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
+        if(needsTarget(P,sel)){ const isB=BG.isShot(P,sel)&&k!=='punch'&&k!=='longshot'; const extra=isB?` Tầm <b>${BG.range(S,ME)}</b>.`:k==='panic'?' Chỉ ở cách 1.':k==='jail'?' Không được nhốt Cảnh sát trưởng.':' Mọi khoảng cách.'; return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.${extra} Chạm người <b style="color:#9df07a">sáng xanh</b>.</div><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
         return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.</div><button class="bgbtn pri" data-a="playsel">Đánh lá này</button><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
       return `<div class="msg">Chạm 1 lá sáng xanh để đánh. Bắn BANG! tối đa ${BG.unlimited(S,ME)?'<b>không giới hạn</b>':'<b>'+BG.bangCap(S,ME)+' lần</b>'} mỗi lượt.</div><button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
     return ''; }
