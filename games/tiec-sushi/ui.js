@@ -93,18 +93,14 @@ const TSUI=(()=>{
     const idx=p.hand.map((k,i)=>i).filter(i=>chosen.indexOf(i)<0).sort((a,b)=>TS_ORDER.indexOf(p.hand[a])-TS_ORDER.indexOf(p.hand[b])||a-b);
     const hand=idx.map(i=>{ const c=(canPick?(chop?(i===sel?'sel':i===sel2?'sel sel2':''):(i===sel?'sel':'')):'lock')+(i===dragI?' dragging':''); return `<div class="hc ${c}" data-h="${i}" data-k="${p.hand[i]}">${A.card(p.hand[i])}</div>`; }).join('');
     const pend=chosen.map(i=>`<div class="tsgrp pend" data-k="${p.hand[i]}">${A.card(p.hand[i])}<em>đã chọn</em></div>`).join('');
-    const selK=sel>=0&&p.hand[sel]?p.hand[sel]:null;
-    const rl=canPick?(selK?`<b>${TS_KINDS[selK].n}</b> — ${shortRule(selK)}`:'👆 Chạm lá để xem chức năng · kéo xuống bàn ăn để đánh'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
-    let act='';
-    if(canPick){ const ok=chop?(sel>=0&&sel2>=0):sel>=0;
-      act=`${hasCh?`<button class="tbtn gold" data-a="chop">${chop?'✖ Bỏ đũa':'🥢 Dùng đũa'}</button>`:''}${selK?`<button class="tbtn" data-a="info">ⓘ Chi tiết</button>`:''}<button class="tbtn pri" data-a="ok" ${ok?'':'disabled'}>${chop?'Đánh 2 lá':'Đánh lá này'}</button>`; }
+    const rl=canPick?(chop?'🥢 Chạm 2 lá để đánh cùng lúc':'👆 Chạm lá là đánh ngay · kéo xuống bàn ăn · rê vào lá để xem chức năng'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
+    const act=canPick&&hasCh?`<button class="tbtn gold" data-a="chop">${chop?'✖ Bỏ đũa':'🥢 Dùng đũa'}</button>`:'';
     return `<div class="tsmine"><div class="tshand">${hand}</div><div class="tsrl">${rl}</div><div class="tsact">${act}</div>
       <div class="tstray ${canPick&&!pend?'can':''}" data-p="${ME}"><div class="trlab">🍱 Bàn ăn của bạn</div><div class="tsrow tsmyrow">${pend}${rowHtml(p.table,!!pend)}</div>${canPick&&!pend&&!p.table.length?'':''}</div></div>`; }
   function render(S,ME,api){ window.__S=S; window.__ME=ME; document.documentElement.classList.add('tsingame'); applyFx();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="ts"></div>'; root=$('#ts'); root.addEventListener('click',onClick);
       root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-k]'); if(el){ e.preventDefault(); zoomCard(el.dataset.k); } });
-      let lp=null; document.addEventListener('touchstart',e=>{ const el=e.target.closest&&e.target.closest('#ts [data-k]'); if(!el) return; lp=setTimeout(()=>{ lp='done'; zoomCard(el.dataset.k); },550); },{passive:true});
-      const cancel=()=>{ if(lp&&lp!=='done') clearTimeout(lp); }; document.addEventListener('touchend',e=>{ if(lp==='done') e.preventDefault(); cancel(); lp=null; }); document.addEventListener('touchmove',cancel,{passive:true}); initDrag(); }
+      initTips(); initDrag(); }
     const me=ME>=0&&S.P[ME]?ME:0; const P=S.P[me];
     if(S.step!=='pick'||P.pick!==null){ sel=-1; sel2=-1; chop=false; }
     if(sel>=P.hand.length) sel=-1; if(sel2>=P.hand.length) sel2=-1; if(chop&&P.table.indexOf('ch')<0){ chop=false; sel2=-1; }
@@ -115,24 +111,48 @@ const TSUI=(()=>{
     const h=`<div class="tswrap"><div class="tstools"><b class="tsttl">🍣 Tiệc Sushi Chuyền Tay</b><a href="../../index.html" title="Menu trò chơi">🏠</a>
       <button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="tscu"></i></button>
       <button data-tool="fx" title="Mức hiệu ứng">✨</button><button data-tool="app" data-pbg-app title="Tải app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử ván">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button><button data-tool="zin" title="Phóng to">＋</button><button data-tool="zout" title="Thu nhỏ">－</button></div>
-      <div class="tsmain"><div class="tsroom"><div class="tsnoren"><i></i><i></i><i></i><i><b>寿司</b></i><i></i><i></i><i></i></div><i class="tsln l"></i><i class="tsln r"></i><div class="tsring" data-keep="1"></div>${potHtml(S,me,api)}${ord.map((i,rank)=>podHtml(S,i,api,rank,me)).join('')}</div>${mineHtml(S,me,api)}</div></div>`;
+      <div class="tsfeed" data-keep="1"></div><div class="tsmain"><div class="tsroom"><div class="tsnoren"><i></i><i></i><i></i><i><b>寿司</b></i><i></i><i></i><i></i></div><i class="tsln l"></i><i class="tsln r"></i><div class="tsring" data-keep="1"></div>${potHtml(S,me,api)}${ord.map((i,rank)=>podHtml(S,i,api,rank,me)).join('')}</div>${mineHtml(S,me,api)}</div></div>`;
     const first=!root.firstChild; if(first) root.innerHTML=h; else morph(root,h);
-    root.classList.toggle('land',innerWidth>innerHeight*1.05); root.dataset.n=S.seats.length; applyFx(); fit(); syncResult(S,me,api);
-    if(isNew){ lastEv=ev.n;
+    root.classList.toggle('land',innerWidth>innerHeight*1.05); root.dataset.n=S.seats.length; applyFx(); fit(); syncResult(S,me,api); renderFeed(); if(S.phase==='over') introSeen=false; else if(!introSeen&&S.phase==='play'&&S.round===1&&S.tn===1) showIntro(S);
+    if(isNew){ lastEv=ev.n; { const nm=x=>api.esc(S.seats[x].name);
+      if(ev.k==='pick') pushFeed(ev.seat===me?'✋ <b>Bạn</b> đã chọn bài':`✋ <b>${nm(ev.seat)}</b> đã chọn bài`);
+      else if(ev.k==='reveal') pushFeed(S.seats.map((_,i)=>`<b>${i===me?'Bạn':nm(i)}</b> lấy ${ev.played[i].map(k=>TS_KINDS[k].n).join(' + ')}`).join(' · ')+(ev.cancel?' (Súp Miso trùng nên bị bỏ)':''));
+      else if(ev.k==='round') pushFeed('🏁 Hết vòng '+ev.round); else if(ev.k==='newround'&&S.round>0) pushFeed('🍣 Vòng '+S.round+' bắt đầu'); }
       if(ev.k==='reveal'){ const ctr=rectOf('.tspot'), n=S.seats.length, off=(r,dx,dy)=>r&&{left:r.left+dx,top:r.top+dy,width:r.width,height:r.height};
         S.seats.forEach((_,i)=>{ const to=i===me?rectOf('.tstray .tsmyrow'):rectOf(`.pod[data-p="${i}"] .tsrow`); const w=Math.min(54,Math.max(36,ctr?ctr.width*.34:40)), w2=Math.min(40,Math.max(12,(to?to.height:50)/1.4));
           ev.played[i].forEach((k,j)=>{ const mid=off(ctr,(i-(n-1)/2)*Math.min(34,(ctr?ctr.width:100)/n*.7)+j*14,j*8-4);
-            fly(pre[i],mid,A.card(k),w,w*1.4,j*180+i*70,()=>setTimeout(()=>fly(mid,to,A.card(k),w,w*1.4,0,()=>arrive(i,k,to,me),{dur:640,s0:1.08,s1:w2/w,o1:.5}),520),{dur:620,s0:.55,s1:1.12,o1:1,lift:26}); }); });
+            fly(pre[i],mid,A.card(k),w,w*1.4,0,()=>setTimeout(()=>fly(mid,to,A.card(k),w,w*1.4,0,()=>arrive(i,k,to,me),{dur:640,s0:1.08,s1:w2/w,o1:.5}),520),{dur:620,s0:.55,s1:1.12,o1:1,lift:26}); }); });
         if(ev.cancel) setTimeout(()=>banner('Súp Miso trùng!','Các lá Súp Miso cùng lượt bị bỏ',1700),1200);
-        const hd=S.P[me].hand.length; if(hd>0){ setTimeout(()=>passAnim(S,me),1900); root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateX(-70px) rotate(-14deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:480,delay:3000+x*55,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'})); } }
+        const hd=S.P[me].hand.length; if(hd>0){ setTimeout(()=>passAnim(S,me),1900); root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateX(-70px) rotate(-14deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:480,delay:1900+x*40,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'})); } }
       if(ev.k==='pick'&&ev.seat!==me) SND.pop();
       if(ev.k==='newround'&&S.round>0&&!first) banner('Vòng '+S.round+' / 3','Kéo 1 lá xuống bàn ăn, rồi chuyền phần còn lại sang trái',2400);
       if(ev.k==='over'){ banner('🏆 '+api.esc(S.seats[ev.seat].name)+' thắng!',S.P[ev.seat].pts+' điểm',3200); if(ev.seat===me&&window.FX&&FX.confetti){ for(let i=0;i<4;i++) setTimeout(()=>FX.confetti(innerWidth*(.2+i*.2),innerHeight*.35,26,['#ffd36b','#ff5f8f','#fff']),i*250); } } }
     S.P.forEach((p,i)=>{ if(PREV[i]!=null&&p.pts>PREV[i]) setTimeout(()=>ptsPop(i,p.pts-PREV[i]),ev&&ev.k==='round'?500:0); PREV[i]=p.pts; });
     window.__TSSTATE=S.round+':'+S.tn; }
+  /* ---------- gợi ý chức năng, thông báo, giới thiệu ---------- */
+  let tipEl=null, lastTouch=0, pressT=0, peekEl=null, introSeen=false, feed=[];
+  const TIPHOST='#ts .hc,#ts .tsgrp';
+  function hideTip(){ if(tipEl) tipEl.classList.remove('on'); }
+  function showTip(h){ const k=h.dataset.k; if(!k||!TS_KINDS[k]) return; if(!tipEl){ tipEl=document.createElement('div'); tipEl.id='tstip'; document.body.appendChild(tipEl); }
+    tipEl.innerHTML=`<div class="tt">${TS_KINDS[k].n}</div><div class="tc">${SUM[TS_KINDS[k].g]||''}</div><div class="tr">${ruleOf(k)}</div>`; tipEl.classList.add('on');
+    const r=h.getBoundingClientRect(), w=tipEl.offsetWidth, th=tipEl.offsetHeight, ex=r.height*.25; let top=r.top-th-10-ex; if(top<4) top=r.bottom+10+ex; if(top+th>innerHeight-4) top=Math.max(4,innerHeight-th-4);
+    tipEl.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px'; tipEl.style.top=top+'px'; }
+  function initTips(){ const host=e=>{ const h=e.target.closest&&e.target.closest(TIPHOST); return h&&root&&root.contains(h)?h:null; };
+    document.addEventListener('mouseover',e=>{ if(Date.now()-lastTouch<900) return; const h=host(e); if(h) showTip(h); else hideTip(); });
+    document.addEventListener('touchstart',e=>{ lastTouch=Date.now(); const h=host(e); if(!h) return; peekEl=h; pressT=Date.now(); h.classList.add('peek'); showTip(h); },{passive:true});
+    const end=()=>{ if(!peekEl) return; peekEl.classList.remove('peek'); if(Date.now()-pressT>380) dragT=Date.now(); peekEl=null; hideTip(); };
+    document.addEventListener('touchend',end); document.addEventListener('touchcancel',end); }
+  function pushFeed(t){ feed.push({t,at:Date.now()}); if(feed.length>6) feed.shift(); renderFeed(); setTimeout(renderFeed,12500); }
+  function renderFeed(){ const el=root&&root.querySelector('.tsfeed'); if(!el) return; const now=Date.now(), v=feed.filter(f=>now-f.at<12000).slice(-2);
+    el.innerHTML=v.length?v.map((f,i)=>`<div class="fi ${i===v.length-1?'new':''}">${f.t}</div>`).join(''):'<div class="fi">🍣 Chọn 1 lá, rồi chuyền phần còn lại sang trái</div>'; }
+  function showIntro(S){ introSeen=true; const old=document.getElementById('tsintro'); if(old) old.remove(); const ov=document.createElement('div'); ov.id='tsintro';
+    const kinds=['ne','ns','nm','wa'].concat(S.menu.flatMap(g=>g==='mk'?['mk1']:[g]),['ch','pd']);
+    ov.innerHTML=`<div class="ip"><h2>🍣 Thực đơn hôm nay</h2><p>Đọc kỹ chức năng từng món · tự bắt đầu sau <b id="tsit">10</b>s</p><div class="ig">${kinds.map(k=>`<div class="ic"><div class="icw">${A.card(k)}</div><div class="it"><b>${k==='mk1'?'Cuốn Rong Biển (1, 2, 3 cuộn)':TS_KINDS[k].n}</b><span>${shortRule(k)}</span></div></div>`).join('')}</div><div class="ibar"><i></i></div><button class="tbtn" data-skip="1">Bỏ qua ▶</button></div>`;
+    document.body.appendChild(ov); let n=10; const close=()=>{ clearInterval(t); ov.remove(); }, t=setInterval(()=>{ n--; const e=document.getElementById('tsit'); if(e) e.textContent=n; if(n<=0) close(); },1000);
+    ov.querySelector('[data-skip]').addEventListener('click',close); }
   function arrive(i,k,to,me){ if(!root) return; sparkle(to,7,'#ffe9a0'); const g=root.querySelector((i===me?'.tstray':`.pod[data-p="${i}"]`)+` .tsgrp[data-k="${k}"]`); if(g) g.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.4)',filter:'brightness(1.5)',offset:.4},{transform:'scale(1)',filter:'brightness(1)'}],{duration:480,easing:'ease-out'}); }
   function passAnim(S,me){ if(!root) return; const n=S.seats.length, rc=i=>i===me?rectOf('.tshand'):(rectOf(`.pod[data-p="${i}"] .tsbk`)||rectOf(`.pod[data-p="${i}"]`));
-    for(let i=0;i<n;i++){ const a=rc(i), b=rc((i+1)%n); for(let q=0;q<4;q++) fly(a,b,A.back(),34,48,q*140,null,{dur:900,s0:1.1,s1:.9,o1:.6,lift:26,mute:q>0}); }
+    for(let i=0;i<n;i++){ const a0=rc(i), b0=rc((i+1)%n); for(let q=0;q<4;q++){ const a=a0&&{left:a0.left+q*5,top:a0.top-q*4,width:a0.width,height:a0.height}, b=b0&&{left:b0.left+q*5,top:b0.top-q*4,width:b0.width,height:b0.height}; fly(a,b,A.back(),34,48,0,null,{dur:900,s0:1.1,s1:.9,o1:.6,lift:26,mute:q>0}); } }
     const sv=root.querySelector('.tsring svg'); if(sv) sv.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:900}); }
   function drawRing(){ const rm=root.querySelector('.tsroom'), rg=rm&&rm.querySelector('.tsring'); if(!rg) return; const W=rm.clientWidth, H=rm.clientHeight; if(!W||!H) return; const key=W+'x'+H; if(rg.dataset.k===key&&rg.firstChild) return; rg.dataset.k=key;
     const cx=W/2, cy=H/2, rx=W*RX/100, ry=H*RY/100, bw=Math.max(16,Math.min(30,Math.min(W,H)*.075)), r=Math.min(rx,ry)*.38, x0=cx-rx, x1=cx+rx, y0=cy-ry, y1=cy+ry;
@@ -180,14 +200,14 @@ const TSUI=(()=>{
     root.addEventListener('pointerdown',e=>{ const hc=e.target.closest&&e.target.closest('.tshand .hc'); if(!hc||(e.button&&e.button>0)) return; const S=window.__S, me=Table.API.me(); const m=me>=0?me:0; if(!S||S.phase!=='play'||S.step!=='pick'||S.P[m].pick!==null) return;
       d={hc,i:+hc.dataset.h,k:hc.dataset.k,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,g:null,r:hc.getBoundingClientRect()}; });
     document.addEventListener('pointermove',e=>{ if(!d||e.pointerId!==d.id) return; const dx=e.clientX-d.x0, dy=e.clientY-d.y0;
-      if(!d.on){ if(Math.hypot(dx,dy)<10) return; d.on=true; dragI=d.i; d.hc.classList.add('dragging'); const g=document.createElement('div'); g.className='tsfly tsdrag'; g.innerHTML=A.card(d.k); Object.assign(g.style,{left:d.r.left+'px',top:d.r.top+'px',width:d.r.width*1.12+'px',height:d.r.height*1.12+'px'}); document.body.appendChild(g); d.g=g; root.classList.add('dragging'); SND.pop(); }
+      if(!d.on){ if(Math.hypot(dx,dy)<10) return; d.on=true; hideTip(); dragI=d.i; d.hc.classList.add('dragging'); const g=document.createElement('div'); g.className='tsfly tsdrag'; g.innerHTML=A.card(d.k); Object.assign(g.style,{left:d.r.left+'px',top:d.r.top+'px',width:d.r.width*1.12+'px',height:d.r.height*1.12+'px'}); document.body.appendChild(g); d.g=g; root.classList.add('dragging'); SND.pop(); }
       e.preventDefault(); d.g.style.transform=`translate(${dx-d.r.width*.06}px,${dy-d.r.height*.06}px) rotate(${Math.max(-12,Math.min(12,dx/12))}deg)`;
       const cx=e.clientX, cy=e.clientY; d.hot=inTray(cx,cy)||dy>d.r.height*.9; const t=root.querySelector('.tstray'); t&&t.classList.toggle('hot',d.hot); },{passive:false});
     const end=(e,ok)=>{ if(!d||e.pointerId!==d.id) return; const x=d; d=null; if(!x.on) return; dragT=Date.now(); const S=window.__S, api=Table.API, me=api.me()>=0?api.me():0; const t=root.querySelector('.tstray'); t&&t.classList.remove('hot'); root.classList.remove('dragging'); dragI=-1; x.hc.classList.remove('dragging');
       const g=x.g, tr=t?t.getBoundingClientRect():null, back=()=>{ const a=g.animate([{transform:g.style.transform},{transform:'translate(0,0) rotate(0)'}],{duration:260,easing:'ease-out'}); a.onfinish=()=>g.remove(); };
       if(ok&&x.hot&&tr&&S&&S.phase==='play'&&S.step==='pick'&&S.P[me].pick===null){ SND.tach();
         const P=S.P[me], i=x.i; const fin=()=>g.remove();
-        if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else sel2=i; fin(); render(S,api.me(),api); sparkle(tr,8,'#7dffb0'); }
+        if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else sel2=i; fin(); if(sel>=0&&sel2>=0){ api.act({t:'pick',i:sel,j:sel2}); sel=-1; sel2=-1; chop=false; } else render(S,api.me(),api); sparkle(tr,8,'#7dffb0'); }
         else { sel=-1; sel2=-1; const dx=tr.left+tr.width/2-(x.r.left+x.r.width/2), dy=tr.top+tr.height/2-(x.r.top+x.r.height/2); const a=g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.62) rotate(0)`,opacity:.9}],{duration:240,easing:'ease-in'}); a.onfinish=()=>{ g.remove(); sparkle(tr,10,'#ffe9a0'); }; api.act({t:'pick',i}); } }
       else back(); };
     document.addEventListener('pointerup',e=>end(e,true)); document.addEventListener('pointercancel',e=>end(e,false)); }
@@ -201,9 +221,9 @@ const TSUI=(()=>{
       if(a==='ok'){ if(P.pick!==null) return; if(chop&&sel>=0&&sel2>=0){ api.act({t:'pick',i:sel,j:sel2}); } else if(!chop&&sel>=0){ api.act({t:'pick',i:sel}); } sel=-1; sel2=-1; chop=false; return; }
       api.act({t:a}); return; }
     const hc=e.target.closest('.tshand .hc'); if(hc){ const P=S.P[me]; const i=+hc.dataset.h;
-      if(S.phase==='play'&&S.step==='pick'&&P.pick===null){ SND.pop();
-        if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else sel2=i; render(S,ME,api); }
-        else if(sel===i){ api.act({t:'pick',i}); sel=-1; } else { sel=i; render(S,ME,api); } return; }
+      if(S.phase==='play'&&S.step==='pick'&&P.pick===null){ SND.pop(); hideTip();
+        if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else { api.act({t:'pick',i:sel,j:i}); sel=-1; sel2=-1; chop=false; return; } render(S,ME,api); }
+        else { api.act({t:'pick',i}); } return; }
       zoomCard(hc.dataset.k); return; }
     const z=e.target.closest('#ts [data-k]'); if(z){ zoomCard(z.dataset.k); return; }
     const pd=e.target.closest('.pod[data-seat]'); if(pd){ showTable(+pd.dataset.seat); } }
