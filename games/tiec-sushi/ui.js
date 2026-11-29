@@ -95,7 +95,7 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
     const idx=p.hand.map((k,i)=>i).filter(i=>chosen.indexOf(i)<0).sort((a,b)=>TS_ORDER.indexOf(p.hand[a])-TS_ORDER.indexOf(p.hand[b])||a-b);
     const hand=idx.map(i=>{ const c=(canPick?(chop?(i===sel?'sel':i===sel2?'sel sel2':''):(i===sel?'sel':'')):'lock')+(i===dragI?' dragging':''); return `<div class="hc ${c}" data-h="${i}" data-k="${p.hand[i]}">${A.card(p.hand[i])}</div>`; }).join('');
     const pend=chosen.map(i=>`<div class="tsgrp pend" data-k="${p.hand[i]}">${A.card(p.hand[i])}<em>đã chọn</em></div>`).join('');
-    const rl=canPick?(chop?'🥢 Chạm 2 lá để đánh cùng lúc':'👆 Chạm lá để đánh · kéo xuống bàn ăn · rê vào để xem'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
+    const rl=canPick?(chop?'🥢 Kéo 2 lá xuống bàn ăn để đánh cùng lúc':'👆 Chạm lá để xem chức năng · kéo xuống bàn ăn để lấy'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
     const act=canPick&&hasCh?`<button class="tbtn gold" data-a="chop">${chop?'✖ Bỏ đũa':'🥢 Dùng đũa'}</button>`:'';
     return `<div class="tsmine"><div class="tshand">${hand}</div><div class="tsrl">${rl}</div><div class="tsact">${act}</div>
       <div class="tstray ${canPick&&!pend?'can':''}" data-p="${ME}"><div class="trlab">🍱 Bàn ăn của bạn</div><div class="tsrow tsmyrow">${pend}${rowHtml(p.table,!!pend)}</div>${canPick&&!pend&&!p.table.length?'':''}</div></div>`; }
@@ -132,17 +132,18 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
     S.P.forEach((p,i)=>{ if(PREV[i]!=null&&p.pts>PREV[i]) setTimeout(()=>ptsPop(i,p.pts-PREV[i]),ev&&ev.k==='round'?500:0); PREV[i]=p.pts; });
     window.__TSSTATE=S.round+':'+S.tn; }
   /* ---------- gợi ý chức năng, thông báo, giới thiệu ---------- */
-  let tipEl=null, lastTouch=0, pressT=0, peekEl=null, introSeen=false, feed=[];
+  let tipPin=false, tipEl=null, lastTouch=0, pressT=0, peekEl=null, introSeen=false, feed=[];
   const TIPHOST='#ts .hc,#ts .tsgrp';
-  function hideTip(){ if(tipEl) tipEl.classList.remove('on'); }
+  function hideTip(){ tipPin=false; if(tipEl) tipEl.classList.remove('on'); }
   function showTip(h){ const k=h.dataset.k; if(!k||!TS_KINDS[k]) return; if(!tipEl){ tipEl=document.createElement('div'); tipEl.id='tstip'; document.body.appendChild(tipEl); }
     tipEl.innerHTML=`<div class="tt">${TS_KINDS[k].n}</div><div class="tc">${SUM[TS_KINDS[k].g]||''}</div><div class="tr">${ruleOf(k)}</div>`; tipEl.classList.add('on');
-    const r=h.getBoundingClientRect(), w=tipEl.offsetWidth, th=tipEl.offsetHeight, ex=r.height*.25; let top=r.top-th-10-ex; if(top<4) top=r.bottom+10+ex; if(top+th>innerHeight-4) top=Math.max(4,innerHeight-th-4);
+    const r=h.getBoundingClientRect(), w=tipEl.offsetWidth, th=tipEl.offsetHeight, ex=0; let top=r.top-th-10-ex; if(top<4) top=r.bottom+10+ex; if(top+th>innerHeight-4) top=Math.max(4,innerHeight-th-4);
     tipEl.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px'; tipEl.style.top=top+'px'; }
   function initTips(){ const host=e=>{ const h=e.target.closest&&e.target.closest(TIPHOST); return h&&root&&root.contains(h)?h:null; };
-    document.addEventListener('mouseover',e=>{ if(Date.now()-lastTouch<900) return; const h=host(e); if(h) showTip(h); else hideTip(); });
+    document.addEventListener('mouseover',e=>{ if(Date.now()-lastTouch<900) return; const h=host(e); if(h) showTip(h); else if(!tipPin) hideTip(); });
+    document.addEventListener('click',e=>{ if(!host(e)) hideTip(); },true);
     document.addEventListener('touchstart',e=>{ lastTouch=Date.now(); const h=host(e); if(!h) return; peekEl=h; pressT=Date.now(); h.classList.add('peek'); showTip(h); },{passive:true});
-    const end=()=>{ if(!peekEl) return; peekEl.classList.remove('peek'); if(Date.now()-pressT>380) dragT=Date.now(); peekEl=null; hideTip(); };
+    const end=()=>{ if(!peekEl) return; peekEl.classList.remove('peek'); if(Date.now()-pressT>380) dragT=Date.now(); peekEl=null; if(!tipPin) hideTip(); };
     document.addEventListener('touchend',end); document.addEventListener('touchcancel',end); }
   function pushFeed(t){ feed.push({t,at:Date.now()}); if(feed.length>6) feed.shift(); renderFeed(); setTimeout(renderFeed,14500); }
   function renderFeed(){ const el=root&&root.querySelector('.tsfeed'); if(!el) return; const now=Date.now(), v=feed.filter(f=>now-f.at<14000).slice(-3);
@@ -223,10 +224,8 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
       if(a==='ok'){ if(P.pick!==null) return; if(chop&&sel>=0&&sel2>=0){ api.act({t:'pick',i:sel,j:sel2}); } else if(!chop&&sel>=0){ api.act({t:'pick',i:sel}); } sel=-1; sel2=-1; chop=false; return; }
       api.act({t:a}); return; }
     const hc=e.target.closest('.tshand .hc'); if(hc){ const P=S.P[me]; const i=+hc.dataset.h;
-      if(S.phase==='play'&&S.step==='pick'&&P.pick===null){ SND.pop(); hideTip();
-        if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else { api.act({t:'pick',i:sel,j:i}); sel=-1; sel2=-1; chop=false; return; } render(S,ME,api); }
-        else { api.act({t:'pick',i}); } return; }
-      zoomCard(hc.dataset.k); return; }
+      SND.pop(); showTip(hc); tipPin=true; return; }
+
     const z=e.target.closest('#ts [data-k]'); if(z){ zoomCard(z.dataset.k); return; }
     const pd=e.target.closest('.pod[data-seat]'); if(pd){ showTable(+pd.dataset.seat); } }
   document.addEventListener('dragstart',e=>{ if(e.target.closest&&e.target.closest('#ts')) e.preventDefault(); });

@@ -251,3 +251,9 @@ body.ingame{overflow:hidden}
 .tsc .tsrg{display:none}
 .tsc:not(.back) .tsrg{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;top:3.5%;transform:translateX(-50%);max-width:94%;padding:0 5cqw;height:12cqw;border-radius:6cqw;background:rgba(20,26,34,.82);border:max(1px,.8cqw) solid #ffe27a;color:#ffe27a;font:bold 8.6cqw/1 "Times New Roman",serif;white-space:nowrap;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .tsc.back .tsrg{display:none}
+
+/* bỏ phóng to/phát sáng che bài khác */
+.tshand .hc:hover:not(.dragging):not(.lock),.tshand .hc.peek{z-index:auto!important;transform:translateY(-8px)}
+.tshand .hc:hover:not(.lock) .tsc,.tshand .hc.peek .tsc{box-shadow:0 0 0 2px #ffe27a}
+.tsgrp:hover,.tsgrp.peek{z-index:auto;transform:none}
+.tsgrp:hover .tsc,.tsgrp.peek .tsc{box-shadow:0 0 0 2px #ffe27a}
