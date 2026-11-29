@@ -20,9 +20,9 @@
 
   /* ---------- giao diện ---------- */
   const css=document.createElement('style'); css.textContent=`
-  #pbgv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));z-index:9100;font-family:"Times New Roman",Times,serif;display:none}
+  #pbgv{position:fixed;left:12px;top:70vh;z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Times New Roman",Times,serif;display:none}
   #pbgv.show{display:block}
-  #pbgv-btn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #pbgv-btn{cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #pbgv-btn svg{width:22px;height:22px;flex:none}
   #pbgv.on #pbgv-btn{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
   #pbgv.on.mute #pbgv-btn{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
@@ -30,7 +30,7 @@
   #pbgv-btn span{display:none}
   #pbgv.drag #pbgv-btn{cursor:grabbing;transform:scale(1.08)}
   #pbgv.flipv #pbgv-p{bottom:auto;top:50px}#pbgv.fliph #pbgv-p{left:auto;right:0}
-  #pbgv-p{position:absolute;left:0;bottom:50px;width:min(290px,86vw);background:linear-gradient(180deg,#1f2937,#111827);color:#f3f4f6;border:1px solid #6b7280;border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none}
+  #pbgv-p{position:absolute;left:0;bottom:50px;max-height:60vh;overflow:auto;width:min(290px,86vw);background:linear-gradient(180deg,#1f2937,#111827);color:#f3f4f6;border:1px solid #6b7280;border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none}
   #pbgv.open #pbgv-p{display:block}
   #pbgv-p h4{margin:0 0 6px;font-size:17px;color:#fff}
   #pbgv-p p{margin:0 0 8px;font-size:14px;color:#cbd5e1;line-height:1.35}
@@ -72,6 +72,8 @@
       h=`<h4>Đang thoại · ${1+Object.keys(V.peers).length} người</h4>${rows.join('')}<div class="bt"><button class="${V.muted?'g':'r'}" data-a="mute">${V.muted?'Bật mic':'Tắt mic'}</button><button data-a="leave">Rời thoại</button></div>`;
     }
     if(p._h!==h){ p.innerHTML=h; p._h=h; }
+    if(V.open){ const pw=Math.min(290,innerWidth*.86), r=box.getBoundingClientRect(); p.style.position='fixed'; p.style.right='auto'; p.style.left=Math.max(6,Math.min(r.left,innerWidth-pw-6))+'px';
+      if(r.top>innerHeight/2){ p.style.top='auto'; p.style.bottom=(innerHeight-r.top+8)+'px'; } else { p.style.bottom='auto'; p.style.top=(r.bottom+8)+'px'; } }
   }
   function paint(){ const p=$('#pbgv-p'); if(!p) return; box.classList.toggle('talk',V.active&&!V.muted&&V.speaking);
     p.querySelectorAll('.row[data-id]').forEach(r=>{ const id=r.dataset.id; r.classList.toggle('sp', id==='me'?(V.speaking&&!V.muted):!!(V.peers[id]&&V.peers[id].speaking)); }); }
@@ -142,8 +144,9 @@
   function closeChannel(){ if(V.mq){ try{ Object.keys(V.peers).forEach(id=>send(id,{t:'bye'})); V.mq.end(true); }catch(e){} V.mq=null; } Object.keys(V.peers).forEach(id=>drop(id,true)); V.peers={}; }
   function stop(){ closeChannel(); if(V.stream){ V.stream.getTracks().forEach(t=>t.stop()); V.stream=null; } V.active=false; V.muted=false; V.speaking=false; V.an=null; V.open=false; ui(); }
   V.onRoom=function(r){
-    if(!r){ stop(); V.room=null; V.id=null; return ui(); }
-    if(V.room&&V.room.name===r.name){ V.room=r; return; }
+    if(!r){ clearTimeout(V.lt); V.lt=setTimeout(()=>{ stop(); V.room=null; V.id=null; ui(); },4000); return; }
+    clearTimeout(V.lt);
+    if(V.room&&V.room.name===r.name){ V.room=r; if(V.id!==r.id){ V.id=r.id; if(V.active){ closeChannel(); connectMq(0); } } ui(); return; }
     const was=V.active; closeChannel(); V.room=r; V.id=r.id;
     if(was&&V.stream){ connectMq(0); } else if(was){ V.active=false; }
     ui();

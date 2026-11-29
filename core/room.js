@@ -62,4 +62,4 @@ const PeerRoom = {
   }
 };
 
-(function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=3'); document.head.appendChild(v); } }catch(e){} })();
+(function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=5'); document.head.appendChild(v); } }catch(e){} })();
