@@ -1,9 +1,9 @@
 /* ===================== BANG! — ÂM THANH & NHẠC MIỀN TÂY (tổng hợp bằng Web Audio) ===================== */
 const BGS=(()=>{
   let C=null, OUT=null, REV=null, ECHO=null, MUS=null, musOn=true, musTimer=null, musNext=0, musStep=0;
-  const ok=()=>window.SFX&&SFX.on!==false&&SFX.ctx&&SFX.ctx.state==='running';
+  const ok=()=>typeof SFX!=='undefined'&&SFX.on!==false&&SFX.ctx&&SFX.ctx.state==='running';
   try{ const v=localStorage.getItem('bang-music'); if(v==='0') musOn=false; }catch(e){}
-  function setup(){ if(!window.SFX) return false; SFX.init(); if(!SFX.ctx) return false; if(C===SFX.ctx) return true; C=SFX.ctx;
+  function setup(){ if(typeof SFX==='undefined') return false; SFX.init(); if(!SFX.ctx) return false; if(C===SFX.ctx) return true; C=SFX.ctx;
     OUT=C.createGain(); OUT.gain.value=1; OUT.connect(SFX.master);
     // vang (phòng lớn / hẻm núi)
     REV=C.createConvolver(); const L=Math.floor(C.sampleRate*2.2), ir=C.createBuffer(2,L,C.sampleRate);

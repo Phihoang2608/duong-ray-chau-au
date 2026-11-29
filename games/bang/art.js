@@ -57,7 +57,7 @@ const BGART=(()=>{
     winc:()=>rifle(86)};
   const BG_ICONK=Object.keys(ICON);
   const BASE=(()=>{ try{ const sc=document.currentScript&&document.currentScript.src; if(sc) return sc.replace(/art\.js.*$/,''); }catch(e){} return ''; })();
-  const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g1'}" alt="" draggable="false" loading="lazy">`;
+  const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g2'}" alt="" draggable="false" loading="lazy">`;
   function icon(k,cls){ return ICON[k]?IMG('cd/'+k,cls):''; }
   function iconSvg(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICON.bang)()}</svg>`; }
 

@@ -438,3 +438,40 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 .seat.sher .sbadge{left:auto;right:-10px;transform:none;animation:bgstar2 3s ease-in-out infinite}
 @keyframes bgstar2{50%{transform:rotate(14deg) scale(1.1)}}
 .seat.sher .srng{left:6px;right:auto}
+/* === bàn vuông bo góc === */
+.ctr .piles{border-radius:22px;padding:calc(var(--pw,70px)*.2) calc(var(--pw,70px)*.24) calc(var(--pw,70px)*.12);gap:calc(var(--pw,70px)*.24);
+  border:calc(var(--pw,70px)*.13) solid #6b3e1e;background:url(assets/ui/felt.jpg?v=1) center/cover;
+  box-shadow:0 0 0 3px #3a200c,inset 0 0 0 3px #3a200c,inset 0 0 0 7px rgba(224,176,74,.55),inset 0 0 28px rgba(0,0,0,.55),0 14px 24px rgba(40,15,0,.6)}
+.ctr .piles::before{content:"";position:absolute;inset:-9px;border-radius:26px;pointer-events:none;background:
+  radial-gradient(circle at 10px 10px,#d0d4d8 0 3px,#4a4f57 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) 10px,#d0d4d8 0 3px,#4a4f57 4px,transparent 5px),
+  radial-gradient(circle at 10px calc(100% - 10px),#d0d4d8 0 3px,#4a4f57 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#d0d4d8 0 3px,#4a4f57 4px,transparent 5px)}
+.ctr .pile{padding:4px;border-radius:12px;border:2px dashed rgba(255,230,170,.45);background:rgba(0,0,0,.12)}
+.ctr .pile small{margin-top:2px}
+@media (max-width:699px){.ctr .piles{border-radius:16px;padding:10px 12px 6px;border-width:7px}}
+/* === hiệu ứng bắn v2 === */
+.bgshot2{width:92px;height:26px;filter:drop-shadow(0 0 6px #fff3b0) drop-shadow(0 0 14px rgba(255,170,40,.95))}
+.bgshot2.arw{width:80px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.bgtrail{height:6px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(220,210,190,.55) 50%,rgba(255,220,140,.95));filter:blur(1.5px)}
+.bgfire{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 45% 45%,#fffbe0 0 14%,#ffe25a 26%,#ff9a1e 46%,#e8401a 64%,rgba(120,20,5,.0) 74%);mix-blend-mode:screen}
+.bgshock{width:90px;height:90px;border-radius:50%;border:5px solid rgba(255,240,200,.9);box-shadow:0 0 14px rgba(255,200,80,.9),inset 0 0 10px rgba(255,200,80,.7)}
+.bgsmoke{width:44px;height:44px;background:radial-gradient(circle,rgba(90,80,70,.75),rgba(120,110,100,.4) 55%,transparent 70%)}
+.bgbangt{font-family:Impact,"Arial Black","Times New Roman",serif;font-weight:900;color:#ffe25a;letter-spacing:.02em;white-space:nowrap;-webkit-text-stroke:3px #5a0c04;paint-order:stroke fill;text-shadow:0 4px 0 #5a0c04,0 0 18px rgba(255,140,30,.9)}
+.bgrays,.bgbang{display:none}
+/* === biểu tượng riêng === */
+.bgic{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none;display:inline-block}
+.bgtools a .bgic,.bgtools button .bgic{width:24px;height:24px}
+.bgnote .nl .bgic{width:30px;height:30px}
+.seat .srng .bgic,.tmr .bgic,.seat .hc .bgic{width:15px;height:15px;margin-right:2px}
+.bgban .t .bgic.bn{width:30px;height:30px;vertical-align:-6px}
+.bgheart .bgic{width:26px;height:26px}
+#bgres h3 img.tr{width:42px;height:42px;vertical-align:-10px;margin-right:6px;mix-blend-mode:multiply}
+#bgres td .bgic{width:18px;height:18px;margin-right:3px}
+.seat .dc .bgic{width:12px;height:12px;margin-right:2px;vertical-align:-1px}
+.bgme .rng .bgic{width:18px;height:18px}
+.bgbtn .bgic{width:20px;height:20px;vertical-align:-4px}
+.seat .aim .bgic{width:14px;height:14px;margin-right:2px}
+.bghist .bgic{width:18px;height:18px;margin-right:4px}
+.seat .trn{top:auto!important;bottom:-11px!important}
+.seat.turn .srng,.seat.act .srng{top:-10px;bottom:auto}
+.seat.sher .trn{bottom:12px!important}
+.seat .aim{bottom:auto;top:40%}
