@@ -717,6 +717,7 @@ const THUMBS={
   'ba-cay':big=>`<img class="wide" src="games/ba-cay/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ba Cây" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bau-cua':big=>`<img class="wide" src="games/bau-cua/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bầu Cua Tôm Cá" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bang':big=>`<img class="wide" src="games/bang/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bang! Miền Viễn Tây" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'tiec-sushi':big=>`<img class="wide" src="games/tiec-sushi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Tiệc Sushi Chuyền Tay" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bien-muoi':big=>`<img class="wide" src="games/bien-muoi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Biển Muối & Thuyền Giấy" loading="${big?'eager':'lazy'}" decoding="async">`,
   'co-ty-phu':()=>{ let s=`<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice"><rect width="300" height="225" fill="#2e6a86"/><rect x="60" y="22" width="180" height="180" fill="#dfeee4" stroke="#1d3c4a" stroke-width="2"/>`; const cols=['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'];
     for(let i=0;i<6;i++){ const x=60+i*30; s+=`<rect x="${x}" y="22" width="30" height="30" fill="#fff" stroke="#1d3c4a"/><rect x="${x}" y="22" width="30" height="8" fill="${cols[i]}"/><rect x="${x}" y="172" width="30" height="30" fill="#fff" stroke="#1d3c4a"/><rect x="${x}" y="194" width="30" height="8" fill="${cols[5-i]}"/>`; }
@@ -734,6 +735,7 @@ const GAMES = [
   { id:'the-gang', title:'Băng Cướp (The Gang)', players:'2–6', desc:'Game hợp tác: cả băng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két thành công 3/4 để thắng.', ready:true },
   { id:'ganh-xiec', title:'Gánh Xiếc', players:'3–5', desc:'Đánh bộ bài hoặc nhặt lá từ bàn, lật số và giữ nguyên thứ tự tay bài. Ít bài dư nhất là thắng.', ready:true },
   { id:'thung-lung', title:'Thung Lũng Hòa Sắc', players:'2–4', desc:'Xếp đất, nuôi thú, tạo nên thung lũng hài hòa: rừng, núi, đồng, nhà, hồ và những người bạn bốn chân.', ready:true },
+  { id:'tiec-sushi', title:'Tiệc Sushi Chuyền Tay', players:'2–5', desc:'Mọi người cùng chọn 1 lá rồi chuyền bài sang bên cạnh. Gom nigiri, tempura, sashimi, cuốn rong biển và bánh flan qua 3 vòng.', ready:true },
   { id:'bien-muoi', title:'Biển Muối & Thuyền Giấy', players:'2–4', desc:'Rút bài biển, đánh cặp lấy lợi thế, gom bộ sưu tập rồi hô DỪNG hoặc CƠ HỘI CUỐI đúng lúc.', ready:true },
   { id:'phom', title:'Phỏm', players:'2–4', desc:'Bốc và ăn bài, xếp phỏm, ù sớm nhất hoặc về nhất ít điểm.', ready:true },
   { id:'bau-cua', title:'Bầu Cua Tôm Cá', players:'1–6', desc:'Đặt cược 6 linh vật dân gian, lắc bát mở thưởng cùng bạn bè.', ready:true },
