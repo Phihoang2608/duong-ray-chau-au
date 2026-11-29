@@ -375,3 +375,66 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 .ctr .piles{flex-wrap:nowrap}
 @media (max-width:699px){.ctr .piles{padding:10px 14px 6px;border-width:7px}.ctr .bgc{--cw:44px}.ctr .flip .bgc{--cw:34px}}
 @media (max-width:699px){.seat .sn{padding-right:0}.seat .sn b{font-size:13.5px;letter-spacing:0}.seat .rb{top:auto;bottom:4px;right:4px}}
+
+/* ================= HIỆU ỨNG MỚI ================= */
+#bgfxl{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+#bgfxl>*{position:fixed}
+.bgflash{inset:0;opacity:0}
+.bgpt{border-radius:50%;box-shadow:0 0 6px currentColor}
+.bgsmoke{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(235,225,210,.85),rgba(200,190,175,.4) 55%,transparent 70%)}
+.bgbang{width:240px;height:170px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.bgbang svg{width:100%;height:100%;display:block}
+.bgrays{width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,120,.85) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 30%,transparent 70%);mask:radial-gradient(circle,transparent 18%,#000 30%,transparent 70%)}
+.bgmuzzle{width:90px;height:56px;background:radial-gradient(ellipse at 30% 50%,#fff 0 12%,#ffe25a 24%,#ff8a1e 44%,rgba(200,40,10,.6) 60%,transparent 72%);border-radius:50%;transform-origin:center}
+.bgshot2{width:72px;height:20px;filter:drop-shadow(0 0 8px rgba(255,200,80,1))}
+.bgshot2 svg{width:100%;height:100%;display:block}
+.bgtrail{height:4px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(230,220,200,.75) 60%,rgba(255,230,160,.95));border-radius:2px;filter:blur(1px)}
+.bgimpact{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#fff6b0 22%,#ffb02e 38%,rgba(200,40,10,.7) 56%,transparent 70%)}
+.bghole{width:54px;height:54px}.bghole svg{width:100%;height:100%}
+.bgthrow{z-index:96;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.bgthrow .bgc{--cw:inherit}
+.bgheart{font-size:24px;color:#ff3a5a;text-shadow:0 0 8px #fff,0 2px 4px rgba(0,0,0,.5)}
+.bgvig{inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,0,0,.55) 100%)}
+.bgbars{background:repeating-linear-gradient(90deg,transparent 0 14px,#5a5f66 14px 20px,#9aa1a9 20px 22px,#3a3f45 22px 24px);border-radius:6px;box-shadow:inset 0 10px 0 #4a4f57,inset 0 -10px 0 #4a4f57}
+.bgghost{filter:grayscale(1) brightness(1.6);opacity:.5}
+/* tù / thuốc nổ hiện trên ghế */
+.seat.jailed::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(70,75,82,.85) 16px 21px,rgba(160,168,176,.9) 21px 22px,transparent 22px 30px);box-shadow:inset 0 7px 0 rgba(70,75,82,.9),inset 0 -7px 0 rgba(70,75,82,.9)}
+.seat.dynd .pt{animation:bgfuse .5s infinite alternate}
+@keyframes bgfuse{to{box-shadow:0 0 0 3px #ff8a1e,0 0 14px #ffb02e}}
+/* tầm bắn của từng người */
+.seat .srng{position:absolute;top:-10px;right:6px;z-index:3;font-size:11.5px;font-weight:bold;padding:1px 7px;border-radius:9px;background:linear-gradient(180deg,#3a2a1a,#1e1208);color:#ffe39a;border:1.5px solid #e0b04a;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.seat.turn .srng,.seat.act .srng{top:auto;bottom:-11px}
+@media (min-width:700px){.seat .srng{font-size:13px}}
+/* chồng bài to hơn */
+.ctr .piles{gap:14px;padding:18px 30px 12px}
+.ctr .pile .bgc{--cw:var(--pw,70px)}
+.ctr .stk{position:relative}
+.ctr .stk::before,.ctr .stk::after{content:"";position:absolute;inset:0;border-radius:calc(var(--pw,70px)*.08);background:#3a0c04;border:2px solid #e0b04a}
+.ctr .stk::before{transform:translate(4px,4px)}.ctr .stk::after{transform:translate(2px,2px)}
+.ctr .stk .bgc{position:relative;z-index:1}
+.ctr .flip .bgc{--cw:calc(var(--pw,70px)*.6)}
+.ctr small{font-size:13px}
+/* ===== KHUNG CẢNH SÁT TRƯỞNG ===== */
+.seat.sher,.bgme.sher{border:4px solid #c9952a;box-shadow:0 0 0 2px #5a3a08,0 0 0 5px #f6d77a,0 0 0 7px #8a5a10,0 8px 18px rgba(0,0,0,.6),0 0 22px rgba(255,210,90,.55);background-image:linear-gradient(180deg,rgba(255,236,170,.45),rgba(255,236,170,0) 40%),url(assets/ui/paper.jpg?v=1)}
+.bgme.sher{background-image:linear-gradient(180deg,rgba(255,220,120,.25),rgba(0,0,0,0) 50%),url(assets/ui/wood.jpg?v=1)}
+.seat.sher .sbadge,.bgme.sher .sbadge{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:42px;height:42px;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:bgstar 3s ease-in-out infinite}
+.seat.sher .sbadge img{width:100%;height:100%;mix-blend-mode:multiply;border-radius:50%}
+@keyframes bgstar{50%{transform:translateX(-50%) rotate(12deg) scale(1.08)}}
+.seat.sher .srib{position:absolute;left:-8px;right:-8px;bottom:-12px;z-index:4;text-align:center;font-size:10.5px;font-weight:bold;letter-spacing:.06em;color:#3a1a02;padding:2px 0;background:linear-gradient(180deg,#ffe9a0,#e0a62c 60%,#b07810);border:1.5px solid #5a3a08;box-shadow:0 3px 5px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.seat.sher .sn{padding-top:8px}
+.seat.sher.turn,.seat.sher.act{box-shadow:0 0 0 2px #5a3a08,0 0 0 5px #ffd877,0 0 0 7px #8a5a10,0 0 28px rgba(255,210,90,.95)}
+.seat.sher.turn .srng,.seat.sher.act .srng{bottom:auto;top:-10px;right:4px}
+.seat.sher .trn{top:auto;bottom:12px}
+.bgme.sher .mr{position:relative}
+.bgme.sher .mn::after{content:"⭐ CẢNH SÁT TRƯỞNG";margin-left:6px;font-size:11px;font-weight:bold;padding:1px 6px;border-radius:8px;background:linear-gradient(180deg,#ffe9a0,#e0a62c);color:#3a1a02;border:1px solid #8a5a10;vertical-align:2px}
+.bgtools button.off{opacity:.45}
+.ctr{justify-content:flex-start;padding-top:10px}.ctr .ctt{order:-1}
+.seat.sher .srng{right:auto;left:4px}
+.seat.sher .rb{display:none}
+.seat{padding-top:12px}
+.seat.sher .srib{white-space:nowrap;bottom:-10px}
+.seat.sher .trn{bottom:14px}
+@media (max-width:699px){.seat.sher .srib{font-size:8.5px;letter-spacing:0;left:-4px;right:-4px}.seat.sher .sbadge{width:34px;height:34px;top:-18px}.seat .srng{font-size:10.5px;padding:0 5px;top:-9px}}
+.seat.sher .sbadge{left:auto;right:-10px;transform:none;animation:bgstar2 3s ease-in-out infinite}
+@keyframes bgstar2{50%{transform:rotate(14deg) scale(1.1)}}
+.seat.sher .srng{left:6px;right:auto}
