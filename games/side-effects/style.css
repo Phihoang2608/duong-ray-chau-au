@@ -1,5 +1,5 @@
 /* ===================== SIDE EFFECTS — GIAO DIỆN ===================== */
-:root{--se-p:#b8964a;--se-g:#c9a24a;--se-t:#e8dcc0}
+:root{--grad:linear-gradient(90deg,#e8d9a8,#c9a24a);--se-p:#b8964a;--se-g:#c9a24a;--se-t:#e8dcc0}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{-webkit-tap-highlight-color:transparent}
 html body{font-family:"Times New Roman",Times,serif;color:var(--se-t);min-height:100vh;
   background:repeating-linear-gradient(0deg,rgba(255,240,200,.015) 0 2px,transparent 2px 5px),radial-gradient(circle at 15% 10%,rgba(184,150,74,.14),transparent 38%),radial-gradient(circle at 88% 85%,rgba(164,38,44,.12),transparent 40%),radial-gradient(circle at 50% 50%,#1f1511,#050303 75%) fixed}
