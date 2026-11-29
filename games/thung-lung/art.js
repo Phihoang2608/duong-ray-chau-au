@@ -122,7 +122,7 @@ const TLART=(()=>{
 
   const animal=(k,px)=>`<svg viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true">${DEFS}${(AN[k]||WAN[k])()}</svg>`;
   // ảnh con vật vẽ bằng Gemini (nếu có), không thì dùng hình vẽ code
-  const IMGS=new Set([]);
+  const IMGS=new Set(['bang','bo','boica','borua','buom','cao','chimse','chuonchuon','chuot','co','cu','cua','cuu','de','demen','doi','domdom','ech','gau','goken','haily','lon','meo','nai','ngua','nhen','nhim','ocsen','ong','raica','rua','sau','soc','soi','tho','vit']);
   const art=(k,px)=>IMGS.has(k)?`<img src="assets/an/${k}.webp" alt="" loading="lazy">`:animal(k,px);
   // ---- sơ đồ mẫu trên thẻ ----
   function pattern(cells,kind,o){ o=o||{}; const s=o.s||15, R=s*.62, pts=[]; let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
