@@ -1,0 +1,126 @@
+/* ===================== MÈO NỔ — TRANH VẼ SVG NGUYÊN BẢN =====================
+   Phong cách: vector phẳng hoạt hình, nét viền đậm, màu tươi rực trên nền đơn sắc, một nhân vật ở giữa,
+   chừa trống phía trên và phía dưới. Tranh KHÔNG có chữ, số, logo hay khung bài (tên lá bài là chữ HTML đè lên).
+   Nếu sau này có ảnh thật, đặt vào games/meo-no/assets/cards/<mã lá>.jpg rồi thêm mã vào MN_IMG bên dưới. */
+const MN_IMG={ /* ví dụ: attack:'assets/cards/attack.jpg' — mã: bomb defuse nope attack skip favor shuffle future cat1..cat5 back */ };
+const MNArt=(()=>{
+  const OL='#2b1346';
+  const S=(w=5)=>`stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const star=(cx,cy,R,r,n,fill,rot=0,w=4)=>{ let p=''; for(let i=0;i<n*2;i++){ const a=rot+i*Math.PI/n-Math.PI/2, q=i%2?r:R; p+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1); } return `<path d="${p}Z" fill="${fill}" ${w?S(w):''}/>`; };
+  const rays=c=>star(100,140,240,36,14,c,0,0);
+  const heart=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 8 C-14 -4 -8 -16 0 -8 C8 -16 14 -4 0 8Z" fill="${f}" ${S(3)}/>`;
+  const wire=(d,c)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+  const sparkle=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="${f}" ${S(2)}/>`;
+
+  /* ----- phần chung: thân, đầu mèo, mắt, miệng ----- */
+  const body=f=>`<ellipse cx="100" cy="212" rx="44" ry="30" fill="${f}" ${S()}/><ellipse cx="76" cy="232" rx="15" ry="9" fill="${f}" ${S(4)}/><ellipse cx="124" cy="232" rx="15" ry="9" fill="${f}" ${S(4)}/>`;
+  const head=o=>{ const f=o.fur, e=o.ear||'#ffb3c7';
+    return `<path d="M48 126 L52 74 L92 104Z" fill="${f}" ${S()}/><path d="M152 126 L148 74 L108 104Z" fill="${f}" ${S()}/>
+      <path d="M57 112 L58 88 L80 103Z" fill="${e}"/><path d="M143 112 L142 88 L120 103Z" fill="${e}"/>
+      <ellipse cx="100" cy="140" rx="58" ry="50" fill="${f}" ${S()}/>
+      ${o.stripes?`<path d="M100 91 V110 M83 94 L87 110 M117 94 L113 110" stroke="${o.stripes}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M44 136 L56 140 M44 150 L56 148 M156 136 L144 140 M156 150 L144 148" stroke="${o.stripes}" stroke-width="5" stroke-linecap="round"/>`:''}
+      ${o.cheek===false?'':`<ellipse cx="68" cy="156" rx="10" ry="6" fill="#ff8fa3" opacity=".65"/><ellipse cx="132" cy="156" rx="10" ry="6" fill="#ff8fa3" opacity=".65"/>`}
+      <path d="M95 150 L105 150 L100 156Z" fill="#ff6b8b" ${S(3)}/>
+      <path d="M40 148 L62 152 M40 160 L62 158 M160 148 L138 152 M160 160 L138 158" stroke="${OL}" stroke-width="3" stroke-linecap="round" fill="none"/>`; };
+  const EY={
+    wide:()=>[78,122].map(x=>`<circle cx="${x}" cy="136" r="12" fill="#fff" ${S(4)}/><circle cx="${x+1}" cy="137" r="5" fill="${OL}"/><circle cx="${x+3}" cy="134" r="1.8" fill="#fff"/>`).join(''),
+    wild:()=>`<circle cx="78" cy="136" r="15" fill="#fff" ${S(4)}/><circle cx="83" cy="130" r="3" fill="${OL}"/><circle cx="122" cy="138" r="10" fill="#fff" ${S(4)}/><circle cx="118" cy="143" r="5" fill="${OL}"/>`,
+    angry:()=>`<circle cx="78" cy="138" r="10" fill="#fff" ${S(4)}/><circle cx="80" cy="140" r="4.500" fill="${OL}"/><circle cx="122" cy="138" r="10" fill="#fff" ${S(4)}/><circle cx="120" cy="140" r="4.500" fill="${OL}"/><path d="M60 122 L92 136M140 122 L108 136" stroke="${OL}" stroke-width="7" stroke-linecap="round"/>`,
+    happy:()=>`<path d="M64 140 Q78 122 92 140M108 140 Q122 122 136 140" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`,
+    sleep:()=>`<path d="M64 134 Q78 146 92 134M108 134 Q122 146 136 134" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`,
+    puppy:()=>[78,122].map(x=>`<circle cx="${x}" cy="138" r="15" fill="${OL}"/><circle cx="${x-4}" cy="132" r="5.500" fill="#fff"/><circle cx="${x+5}" cy="143" r="2.800" fill="#fff"/>`).join(''),
+    star:()=>star(78,136,14,6,5,'#ffd60a',0,3.500)+star(122,136,14,6,5,'#ffd60a',0,3.500),
+    spiral:()=>{ const sp=(cx,cy)=>{ let p=''; for(let t=0;t<Math.PI*5;t+=.3){ const r=1.5+t*1.15; p+=(p?'L':'M')+(cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1); } return `<circle cx="${cx}" cy="${cy}" r="15" fill="#fff" ${S(4)}/><path d="${p}" fill="none" stroke="${OL}" stroke-width="3"/>`; }; return sp(78,136)+sp(122,136); },
+    smug:o=>`${[78,122].map(x=>`<circle cx="${x}" cy="138" r="12" fill="#fff" ${S(4)}/><circle cx="${x+2}" cy="141" r="5" fill="${OL}"/>`).join('')}<path d="M64 138 A14 14 0 0 1 92 138Z" fill="${o.fur}" ${S(4)}/><path d="M108 138 A14 14 0 0 1 136 138Z" fill="${o.fur}" ${S(4)}/>`,
+    slit:()=>`<path d="M62 138 Q78 126 94 138 Q78 146 62 138Z" fill="#fff" ${S(3)}/><circle cx="82" cy="137" r="3.500" fill="${OL}"/><path d="M106 138 Q122 126 138 138 Q122 146 106 138Z" fill="#fff" ${S(3)}/><circle cx="118" cy="137" r="3.500" fill="${OL}"/>`
+  };
+  const MO={
+    smile:()=>`<path d="M87 162 Q93 171 100 162 Q107 171 113 162" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`,
+    open:()=>`<path d="M82 160 Q100 196 118 160Z" fill="#7a1230" ${S(4)}/><path d="M91 178 Q100 168 109 178 Q100 186 91 178Z" fill="#ff7a93"/>`,
+    grit:()=>`<rect x="82" y="160" width="36" height="16" rx="5" fill="#fff" ${S(4)}/><path d="M91 160V176M100 160V176M109 160V176" stroke="${OL}" stroke-width="3"/>`,
+    flat:()=>`<path d="M89 166 H111" stroke="${OL}" stroke-width="4.500" stroke-linecap="round"/>`,
+    o:()=>`<ellipse cx="100" cy="166" rx="6" ry="7" fill="#7a1230" ${S(4)}/>`,
+    fang:()=>`<path d="M84 160 Q100 172 116 160 Q100 190 84 160Z" fill="#7a1230" ${S(4)}/><path d="M88 163 L92 173 L96 165Z M104 165 L108 173 L112 163Z" fill="#fff" ${S(2)}/>`
+  };
+  const face=(o,eye,mouth)=>head(o)+EY[eye](o)+MO[mouth]();
+  const G=(inner)=>`<g transform="translate(0 -6)">${inner}</g>`;
+
+  /* ----- các lá bài: [màu nền, màu tia, cảnh] ----- */
+  const CARDS={
+    bomb:['#3b1470','#4d1f8c',()=>{ const fur='#6b5b7b';
+      return star(100,138,104,62,12,'#ffb703',.1,5)+star(100,138,84,50,10,'#fb8500',.3,4)+star(100,138,62,40,9,'#e63946',.5,4)
+      +G(body(fur)+`<path d="M62 72 L68 52 L78 74 L90 48 L98 74 L112 50 L118 76 L132 56 L134 82Z" fill="${fur}" ${S(4)}/>`
+      +face({fur,ear:'#c78bb0',cheek:false},'wild','open')
+      +`<path d="M56 118 Q70 104 86 112M122 104 Q136 102 146 114" fill="none" stroke="#2b1346" stroke-width="3" opacity=".35"/>`
+      +`<circle cx="150" cy="198" r="27" fill="#1d1530" ${S()}/><ellipse cx="141" cy="188" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 141 188)"/><rect x="142" y="165" width="16" height="12" rx="3" fill="#8d6e63" ${S(4)}/><path d="M150 165 Q154 150 166 148" fill="none" ${S(4)}/>`
+      +star(168,146,14,6,6,'#ffe66d',0,3)+sparkle(46,200,.9,'#fff')+sparkle(168,100,.7,'#fff')) }],
+    defuse:['#ffd23f','#ffe27a',()=>{ const fur='#ff9f43';
+      return G(body(fur)+face({fur,stripes:'#e8590c'},'happy','smile')
+      +`<path d="M44 106 Q100 70 156 106" fill="none" stroke="#3a3a55" stroke-width="9" stroke-linecap="round"/><circle cx="76" cy="96" r="17" fill="#2ec4b6" ${S(5)}/><circle cx="124" cy="96" r="17" fill="#2ec4b6" ${S(5)}/><path d="M68 92 Q72 86 80 88" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 92 Q120 86 128 88" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`
+      +wire('M22 214 Q50 186 82 204','#e63946')+wire('M30 232 Q70 200 100 224 T178 206','#3a86ff')+wire('M178 190 Q150 176 126 196','#2ec4b6')
+      +`<g transform="rotate(-24 100 200)"><path d="M96 212 L86 166 L100 202Z" fill="#dee2e6" ${S(4)}/><path d="M104 212 L114 166 L100 202Z" fill="#ced4da" ${S(4)}/><circle cx="90" cy="222" r="9" fill="none" stroke="#e63946" stroke-width="6"/><circle cx="110" cy="222" r="9" fill="none" stroke="#e63946" stroke-width="6"/></g>`
+      +sparkle(40,150,1,'#2ec4b6')+sparkle(164,150,.8,'#fff')+sparkle(150,70,.9,'#2ec4b6')) }],
+    nope:['#e63946','#ff5964',()=>{ const fur='#b8c0d0';
+      return G(body(fur)+face({fur,ear:'#ff9aa8',stripes:'#8d99ae'},'smug','flat')
+      +`<path d="M44 168 Q36 152 42 134M158 168 Q166 152 160 134" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`
+      +`<ellipse cx="100" cy="186" rx="48" ry="42" fill="${fur}" ${S()}/><ellipse cx="100" cy="196" rx="19" ry="15" fill="#ff8fa3" ${S(4)}/><ellipse cx="68" cy="170" rx="9" ry="11" fill="#ff8fa3" ${S(4)}/><ellipse cx="90" cy="156" rx="9" ry="11" fill="#ff8fa3" ${S(4)}/><ellipse cx="112" cy="156" rx="9" ry="11" fill="#ff8fa3" ${S(4)}/><ellipse cx="132" cy="170" rx="9" ry="11" fill="#ff8fa3" ${S(4)}/>`
+      +star(36,100,9,4,4,'#fff',0,2)+star(168,96,11,5,4,'#fff',0,2)) }],
+    attack:['#ff7a1a','#ff9a3c',()=>{ const fur='#4a3a6b';
+      return `<path d="M14 74 Q60 112 98 62" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/><path d="M34 62 Q74 96 110 52" fill="none" stroke="#ffe66d" stroke-width="7" stroke-linecap="round"/><path d="M58 54 Q92 84 126 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>`
+      +G(body(fur)+face({fur,ear:'#e07a9a',stripes:'#8b6fc0'},'angry','fang')
+      +`<circle cx="152" cy="168" r="25" fill="${fur}" ${S()}/><path d="M138 152 L132 126 L148 146Z M152 148 L152 118 L162 144Z M166 152 L174 128 L174 156Z" fill="#fff" ${S(3)}/>`
+      +`<path d="M130 84 L146 100 L136 100 L150 118" fill="none" stroke="#ffe66d" stroke-width="6" stroke-linecap="round"/>`) }],
+    skip:['#7b2cbf','#9d4edd',()=>{ const fur='#ffd6a5';
+      return `<path d="M158 56 A26 26 0 1 0 176 98 A20 20 0 1 1 158 56Z" fill="#ffe66d" ${S(4)}/>`+sparkle(40,70,1,'#fff')+sparkle(60,50,.6,'#ffe66d')+sparkle(168,128,.7,'#fff')
+      +G(`<rect x="52" y="182" width="96" height="34" rx="16" fill="#ff8fa3" ${S()}/><path d="M64 198 H136" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>`
+      +face({fur,stripes:'#e09f3e'},'sleep','o')
+      +`<path d="M52 98 Q60 52 128 62 Q150 84 148 106 Q100 84 52 98Z" fill="#e63946" ${S()}/><rect x="48" y="94" width="104" height="16" rx="8" fill="#fff" ${S(4)}/><circle cx="132" cy="60" r="11" fill="#fff" ${S(4)}/>`
+      +`<circle cx="126" cy="152" r="9" fill="#bde0fe" ${S(3)}/><circle cx="123" cy="149" r="2.500" fill="#fff"/>`) }],
+    favor:['#c9184a','#e5383b',()=>{ const fur='#ffb703';
+      return heart(40,84,1.8,'#ff8fa3')+heart(164,70,1.4,'#fff')+heart(150,112,1,'#ffd6e0')+heart(52,128,.9,'#fff')
+      +G(body(fur)+face({fur,stripes:'#e8590c'},'puppy','smile')
+      +`<path d="M52 198 Q100 236 148 198Z" fill="#ffd166" ${S()}/><ellipse cx="100" cy="198" rx="48" ry="11" fill="#fff3bf" ${S()}/><ellipse cx="68" cy="196" rx="14" ry="10" fill="${fur}" ${S(4)}/><ellipse cx="132" cy="196" rx="14" ry="10" fill="${fur}" ${S(4)}/>`) }],
+    shuffle:['#b5179e','#d63aba',()=>{ const fur='#caf0f8'; const crd=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-13" y="-18" width="26" height="36" rx="4" fill="#fff" ${S(3.500)}/><circle cx="0" cy="0" r="7" fill="${c}"/></g>`;
+      return `<ellipse cx="100" cy="140" rx="86" ry="74" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round" opacity=".7"/>`
+      +G(body(fur)+face({fur,stripes:'#90e0ef'},'spiral','o'))+crd(34,100,-24,'#ffd60a')+crd(168,96,22,'#e63946')+crd(30,184,16,'#2ec4b6')+crd(172,176,-18,'#7b2cbf')+sparkle(100,58,1,'#ffe66d')+sparkle(54,60,.7,'#fff')+sparkle(152,60,.8,'#fff') }],
+    future:['#3a0ca3','#4361ee',()=>{ const fur='#e0aaff';
+      return G(body(fur)+face({fur,ear:'#ff9aa8',stripes:'#b185db'},'wide','smile')
+      +`<path d="M44 108 Q100 72 156 108 L152 118 Q100 90 48 118Z" fill="#ffd60a" ${S(4)}/>`+star(100,92,9,4,5,'#e63946',0,2.500)
+      +`<rect x="76" y="212" width="48" height="12" rx="5" fill="#ffd60a" ${S(4)}/><circle cx="100" cy="190" r="30" fill="#4cc9f0" ${S()}/><circle cx="100" cy="190" r="30" fill="#7209b7" opacity=".45"/><path d="M82 180 Q86 170 96 168" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
+      +star(104,196,10,4,4,'#ffe66d',0,2)) +sparkle(34,90,1,'#ffe66d')+sparkle(168,84,.9,'#fff')+sparkle(40,176,.7,'#fff')+sparkle(164,168,.8,'#ffe66d') }],
+    cat1:['#ff9f1c','#ffbf47',()=>{ const fur='#f1f3f5';
+      return G(body(fur)+face({fur,stripes:'#adb5bd'},'wide','smile')
+      +`<circle cx="100" cy="136" r="72" fill="#a2d9ff" opacity=".42" ${S(6)}/><path d="M56 100 Q66 76 96 72" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/><ellipse cx="100" cy="196" rx="56" ry="13" fill="#adb5bd" ${S(5)}/><path d="M100 64 V46" stroke="${OL}" stroke-width="5"/><circle cx="100" cy="42" r="8" fill="#e63946" ${S(4)}/>`)
+      +sparkle(34,72,1,'#fff')+sparkle(166,64,.8,'#fff')+sparkle(40,176,.7,'#ffe66d') }],
+    cat2:['#ef476f','#ff7096',()=>{ const fur='#ff9f43';
+      return G(body(fur)+face({fur,stripes:'#e8590c'},'happy','smile')
+      +`<circle cx="70" cy="68" r="19" fill="#fff" ${S(4)}/><circle cx="100" cy="58" r="23" fill="#fff" ${S(4)}/><circle cx="130" cy="68" r="19" fill="#fff" ${S(4)}/><rect x="66" y="78" width="68" height="26" rx="6" fill="#fff" ${S(4)}/><path d="M80 84 V98M100 84 V98M120 84 V98" stroke="#dee2e6" stroke-width="4" stroke-linecap="round"/>`
+      +`<g transform="rotate(28 150 190)"><rect x="146" y="150" width="8" height="64" rx="4" fill="#a9744f" ${S(3.500)}/><ellipse cx="150" cy="148" rx="14" ry="19" fill="#c08457" ${S(4)}/></g>`) +sparkle(40,176,1,'#ffe66d')+sparkle(168,90,.8,'#fff') }],
+    cat3:['#8338ec','#9d5cff',()=>{ const fur='#9a8c98';
+      return G(body(fur)+face({fur,ear:'#e8a0b4',stripes:'#6d6270'},'wide','grit')
+      +`<rect x="60" y="90" width="80" height="12" rx="5" fill="#ffd60a" ${S(3)}/>`+`<path d="M50 96 L74 58 Q100 40 126 58 L150 96Z" fill="#2b2d42" ${S()}/><path d="M50 96 L36 106 L64 112 L100 86 L136 112 L164 106 L150 96Z" fill="#2b2d42" ${S(4)}/><circle cx="100" cy="76" r="12" fill="#ffd60a" ${S(3.500)}/>`
+      +`<path d="M52 114 L148 104" stroke="${OL}" stroke-width="4"/><ellipse cx="122" cy="136" rx="17" ry="14" fill="${OL}"/><circle cx="170" cy="148" r="7" fill="none" stroke="#ffd60a" stroke-width="5"/>`) }],
+    cat4:['#ffd60a','#ffe566',()=>{ const fur='#ffffff';
+      return G(body(fur)+`<path d="M62 168 Q56 220 100 232 Q144 220 138 168Z" fill="#f1f3f5" ${S(4)}/>`+face({fur,ear:'#ffb3c7',stripes:'#ced4da'},'happy','smile')
+      +`<ellipse cx="100" cy="102" rx="64" ry="14" fill="#5a189a" ${S()}/><path d="M64 100 L104 14 L138 100Z" fill="#7b2cbf" ${S()}/><path d="M66 94 Q100 108 136 94" fill="none" stroke="#ffd60a" stroke-width="8" stroke-linecap="round"/>`+star(100,64,9,4,5,'#ffd60a',0,2)+star(118,86,7,3,5,'#ffd60a',0,2)
+      +`<path d="M150 196 L176 128" stroke="#8d5524" stroke-width="7" stroke-linecap="round"/>`+star(178,122,15,6,5,'#ff595e',0,3.500)) +sparkle(30,120,.8,'#7b2cbf')+sparkle(168,70,.8,'#fff') }],
+    cat5:['#ff006e','#ff4d94',()=>{ const fur='#3b3a52';
+      return G(body(fur)+face({fur,ear:'#8f7bb0',cheek:false},'slit','flat')
+      +`<path d="M44 140 Q100 168 156 140 L152 176 Q100 202 48 176Z" fill="#1d1b2e" ${S(4)}/>`+`<path d="M42 112 Q100 96 158 112 L158 128 Q100 112 42 128Z" fill="#f1faee" ${S(4)}/><path d="M158 118 L184 108 L176 128 L186 140 L160 130Z" fill="#f1faee" ${S(4)}/><circle cx="100" cy="118" r="9" fill="#e63946" ${S(3)}/>`
+      +`<g transform="translate(152 214) rotate(18)">${star(0,0,26,8,4,'#ced4da',0,4)}<circle cx="0" cy="0" r="5" fill="#ff006e" ${S(3)}/></g>`) +`<path d="M168 178 Q184 190 176 206M178 172 Q196 188 188 210" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>` }],
+    back:['#2b1346','#3a1b5c',()=>{ const paw=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#6a3a9c"><ellipse cx="0" cy="6" rx="10" ry="8"/><ellipse cx="-12" cy="-6" rx="4.500" ry="6"/><ellipse cx="-4" cy="-12" rx="4.500" ry="6"/><ellipse cx="6" cy="-12" rx="4.500" ry="6"/><ellipse cx="14" cy="-6" rx="4.500" ry="6"/></g>`;
+      let p=''; [[36,56],[104,40],[164,66],[30,200],[160,206],[100,248]].forEach(([x,y],i)=>p+=paw(x,y,i%2?.9:.7));
+      return p+`<circle cx="100" cy="140" r="52" fill="#ffb703" ${S(6)}/><path d="M60 112 L62 70 L92 98Z M140 112 L138 70 L108 98Z" fill="#ffb703" ${S(6)}/><circle cx="84" cy="136" r="7" fill="${OL}"/><circle cx="116" cy="136" r="7" fill="${OL}"/><path d="M92 156 Q100 166 108 156" fill="none" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M100 88 Q104 70 120 66" fill="none" stroke="#e8e0f5" stroke-width="5" stroke-linecap="round"/>`+star(122,64,12,5,6,'#ff6b35',0,3); }]
+  };
+  let done=false;
+  function defs(){ if(done) return; done=true;
+    let s=''; for(const id in CARDS){ const [bg,ray,fn]=CARDS[id]; s+=`<symbol id="mnc-${id}" viewBox="0 0 200 280"><rect width="200" height="280" fill="${bg}"/>${rays(ray)}${fn()}</symbol>`; }
+    const d=document.createElement('div'); d.style.cssText='position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>${s}</defs></svg>`; document.body.appendChild(d); }
+  /* Một lá bài: tranh + tên (chữ HTML nằm ở dải trống phía dưới) */
+  function card(id,o){ o=o||{}; const nm=(typeof MN!=='undefined'&&MN.I[id])?MN.I[id].n:id;
+    const art=MN_IMG[id]?`<img src="${MN_IMG[id]}" alt="" draggable="false">`:`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice"><use href="#mnc-${id}"/></svg>`;
+    return `<div class="mc k-${id} ${o.cls||''}" data-id="${id}"><div class="art">${art}</div>${id==='back'?'':`<div class="cn">${nm}</div>`}${o.badge?`<i class="bdg">${o.badge}</i>`:''}</div>`; }
+  function back(cls){ return card('back',{cls:'back '+(cls||'')}); }
+  /* Chữ viết tắt biểu tượng nhỏ (dùng ở danh sách chọn tên) */
+  return { defs, card, back, CARDS, star, sparkle };
+})();

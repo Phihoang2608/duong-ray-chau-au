@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d0a35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mèo Nổ">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+<title>Mèo Nổ | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261128mig"></script>
+<script src="game.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script>
+Table.init({ id:'meo-no', prefix:'mn', title:'Mèo Nổ', tagline:'Rút bài, né Mèo Nổ — ai sống sót đến cuối là người thắng!',
+  minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:2, turnLimit:45, botDelay:1100, difficulty:true,
+  newGame:MN.newGame, apply:MN.apply, tick:MN.tick, whoActs:MN.whoActs, botAction:MN.botAction, timeoutAction:MN.timeoutAction,
+  render:MNUI.render, tickView:MNUI.tickView,
+  quick:['Hay quá!','Đừng nổ nhé!','Haha','Từ Chối!','GG','Tiếc quá'],
+  rules:`<p><b>Mục tiêu:</b> là người <b>sống sót cuối cùng</b>. Ai rút trúng <b>Mèo Nổ</b> mà không có <b>Gỡ Bom</b> thì bị loại.</p>
+  <p><b>Bộ bài:</b> Mèo Nổ (số người chơi trừ 1), 6 Gỡ Bom, 5 Từ Chối, 4 Tấn Công, 4 Bỏ Lượt, 4 Nhờ Vả, 4 Xáo Bài, 5 Xem Tương Lai và 5 loại bài mèo (mỗi loại 4 lá).</p>
+  <p><b>Chuẩn bị:</b> bỏ Mèo Nổ và Gỡ Bom ra ngoài, trộn phần còn lại rồi chia mỗi người 7 lá + 1 lá Gỡ Bom. Sau đó cho Mèo Nổ (số người trừ 1) và các Gỡ Bom còn dư vào chồng rút, trộn lại.</p>
+  <p><b>Lượt chơi:</b> đánh bao nhiêu lá tùy ý (hoặc không đánh lá nào), rồi <b>bắt buộc rút 1 lá</b> từ chồng để kết thúc lượt.</p>
+  <p><b>Rút trúng Mèo Nổ:</b> phải đánh Gỡ Bom để cứu, rồi tự giấu lá Mèo Nổ trở lại vị trí bất kỳ trong chồng rút. Không có Gỡ Bom thì bị loại.</p>
+  <p><b>Tấn Công:</b> kết thúc lượt mà không rút, người kế tiếp phải chơi 2 lượt. <b>Bỏ Lượt:</b> kết thúc lượt mà không rút. <b>Nhờ Vả:</b> chọn 1 người, họ tự chọn 1 lá đưa bạn. <b>Xáo Bài:</b> xáo chồng rút. <b>Xem Tương Lai:</b> xem lén 3 lá trên cùng.</p>
+  <p><b>Từ Chối:</b> hủy 1 lá vừa đánh (trừ Mèo Nổ và Gỡ Bom), và có thể bị Từ Chối lại. Mỗi lá đánh ra có cửa sổ chờ khoảng 3 giây để mọi người kịp chặn.</p>
+  <p><b>Bài mèo:</b> đánh 2 lá giống nhau thì lấy ngẫu nhiên 1 lá từ tay người bạn chọn; đánh 3 lá giống nhau thì gọi tên 1 loại bài để lấy, nếu họ có thì phải đưa.</p>` });
+</script>
+</body>
+</html>
