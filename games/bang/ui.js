@@ -125,6 +125,7 @@ const BGUI=(()=>{
       else if(k==='dynpass'){ later(d,()=>BGS.fuse()); }
       else if(k==='die'){ later(d+300,()=>{ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'}); banner(BGI.ic('skull','bn')+' '+N(e.seat)+' gục ngã',(e.seat===ME?'Bạn':'Vai')+': '+BG_ROLE[e.role].n,2400); }); }
       else if(k==='jailed'){ later(d,()=>{ BGS.clang(); floatAt(e.seat,ME,'Mất lượt','hurt'); }); }
+      else if(k==='vult'){ const from=rectOfSeat(e.from), to=e.seat===ME?root.querySelector('.bghand'):seatEl(e.seat); later(d+900,()=>{ for(let q=0;q<Math.min(e.n,5);q++) throwCard(A.back(''),from,to,{delay:q*110,hideDest:false,spin:120}); banner('Lão Kền Kền nhặt bài!',N(e.seat)+(e.n?' lấy hết '+e.n+' lá của '+N(e.from):': '+N(e.from)+' không còn lá nào'),2200); }); d+=1400; }
       else if(k==='flip'){ later(d,()=>BGS.slap()); }
       else if(k==='turn'){ later(d,()=>BGS.spurs()); if(e.seat===ME&&S.phase==='play'){ later(d,()=>banner(BGI.ic('star','bn')+' Lượt của bạn!','',1100)); } const el=seatEl(e.seat); if(el&&e.seat!==ME) el.animate([{boxShadow:'0 0 0 0 rgba(255,215,90,.9)'},{boxShadow:'0 0 0 16px rgba(255,215,90,0)'}],{duration:900}); }
       else if(k==='draw'||k==='drawc'||k==='pedro'||k==='jesse'){ dealTo(e.seat,ME,e.n||2,d+(k==='drawc'?500:0)); }
@@ -249,19 +250,22 @@ const BGUI=(()=>{
     return h; }
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
   let introKey='', introT0=0;
-  function syncIntro(S,ME,api){ let ov=document.getElementById('bgintro'); const on=S.phase==='play'&&S.intro&&S.diceUntil&&api.now()<S.diceUntil;
-    if(!on){ if(ov) ov.remove(); return; } const key=S.diceUntil+'|'+S.seats.length; if(ov&&introKey===key) return; introKey=key; if(ov) ov.remove(); introT0=Date.now();
-    const me=ME>=0?S.P[ME]:null, others=S.seats.map((_,i)=>i).filter(i=>i!==ME);
-    const card=i=>{ const P=S.P[i], C=BG.CH[P.ch]; return `<div class="ic ${P.role==='sher'?'sher':''}"><span class="pt">${A.portrait(P.ch)}</span><div><b>${E(S.seats[i].name)}${P.role==='sher'?' <i class="sb">Cảnh sát trưởng</i>':''}</b><small>${C.n} · ${P.max} máu</small><p>${C.ab}</p></div></div>`; };
-    ov=document.createElement('div'); ov.id='bgintro';
-    ov.innerHTML=`<div class="ib"><h3>Các tay súng đã có mặt!</h3>
-      ${me?`<div class="mine"><span class="pt">${A.portrait(me.ch)}</span><div><small>Nhân vật của bạn</small><b>${BG.CH[me.ch].n}</b><p>${BG.CH[me.ch].ab}</p><div class="rl">${A.role(me.role)}<span>Vai bí mật: <b>${BG_ROLE[me.role].n}</b><br>${BG_ROLE[me.role].goal}.</span></div></div></div>`:''}
-      <div class="lst">${others.map(card).join('')}</div>
-      <div class="ft"><button class="bgbtn pri" data-a="ready" disabled>Đọc trong <b class="cd">5</b> giây…</button><small>Cảnh sát trưởng sẽ đi trước.</small></div></div>`;
-    document.body.appendChild(ov);
-    ov.querySelector('[data-a="ready"]').onclick=e=>{ e.stopPropagation(); BGS.spurs&&BGS.spurs(); api.act({t:'ready'}); ov.remove(); };
-    const tick=()=>{ if(!document.body.contains(ov)) return; const left=5-Math.floor((Date.now()-introT0)/1000), b=ov.querySelector('[data-a="ready"]');
-      if(left>0){ b.querySelector('.cd').textContent=left; setTimeout(tick,250); } else { b.disabled=false; b.innerHTML='OK, bắt đầu!'; } }; tick(); }
+  function syncIntro(S,ME,api){ let ov=document.getElementById('bgintro'); const on=S.phase==='play'&&S.step==='pick';
+    if(!on){ if(ov) ov.remove(); return; } const key=String(S.diceUntil); if(!ov||introKey!==key){ if(ov) ov.remove(); introKey=key; introT0=Date.now();
+      ov=document.createElement('div'); ov.id='bgintro'; ov.innerHTML='<div class="ib"></div>'; document.body.appendChild(ov);
+      ov.addEventListener('click',e=>{ const b=e.target.closest('[data-pickch]'); if(!b||b.disabled) return; e.stopPropagation(); BGS.spurs&&BGS.spurs(); api.act({t:'pick',ch:b.dataset.pickch}); });
+      const tick=()=>{ if(!document.body.contains(ov)) return; const left=5-Math.floor((Date.now()-introT0)/1000);
+        ov.querySelectorAll('[data-pickch]').forEach(b=>{ b.disabled=left>0; const c=b.querySelector('.cd'); if(c) c.textContent=left>0?('Đọc '+left+' giây…'):'Chọn nhân vật này'; });
+        const tl=ov.querySelector('.tl'); if(tl&&S.diceUntil){ const r=Math.max(0,Math.ceil((window.__S.diceUntil-api.now())/1000)); tl.textContent='Tự chọn sau '+r+' giây'; }
+        setTimeout(tick,300); }; setTimeout(tick,50); }
+    const me=ME>=0?S.P[ME]:null, box=ov.querySelector('.ib');
+    const opt=ch=>{ const C=BG.CH[ch], hp=C.hp+(me&&me.role==='sher'?1:0); return `<div class="opt"><span class="pt">${A.portrait(ch)}</span><b>${C.n}</b><small>${hp} máu${me&&me.role==='sher'?' (đã +1 Cảnh sát trưởng)':''}</small><p>${C.ab}</p><button class="bgbtn pri" data-pickch="${ch}" ${Date.now()-introT0<5000?'disabled':''}><span class="cd">Đọc 5 giây…</span></button></div>`; };
+    const others=S.seats.map((_,i)=>i).filter(i=>i!==ME).map(i=>{ const P=S.P[i]; return `<div class="ic ${P.role==='sher'?'sher':''}">${P.picked?`<span class="pt">${A.portrait(P.ch)}</span>`:'<span class="pt wait">?</span>'}<div><b>${E(S.seats[i].name)}${P.role==='sher'?' <i class="sb">Cảnh sát trưởng</i>':''}</b>${P.picked?`<small>${BG.CH[P.ch].n} · ${BG.CH[P.ch].hp+(P.role==='sher'?1:0)} máu</small><p>${BG.CH[P.ch].ab}</p>`:'<small>Đang chọn nhân vật…</small>'}</div></div>`; }).join('');
+    const h=`<h3>Chọn nhân vật của bạn</h3>
+      ${me?`<div class="rl2">${A.role(me.role)}<span>Vai bí mật: <b>${BG_ROLE[me.role].n}</b> — ${BG_ROLE[me.role].goal}.</span></div>
+      ${me.picked?`<div class="mine"><span class="pt">${A.portrait(me.ch)}</span><div><small>Bạn đã chọn</small><b>${BG.CH[me.ch].n}</b><p>${BG.CH[me.ch].ab}</p><p class="wt">Đang chờ người khác chọn…</p></div></div>`:`<div class="opts">${me.opts.map(opt).join('')}</div>`}`:''}
+      <h4>Các tay súng khác</h4><div class="lst">${others}</div><div class="ft"><small class="tl"></small></div>`;
+    if(box._h!==h){ box.innerHTML=h; box._h=h; } }
   /* ---------- kết quả ---------- */
   function syncResult(S,ME,api){ let ov=document.getElementById('bgres'); if(S.phase!=='over'){ if(ov) ov.remove(); resKey=''; return; }
     const key=String(S.evN); if(resClosed===key){ if(ov) ov.remove(); return; } if(resKey===key&&ov) return; resKey=key; if(ov) ov.remove();
@@ -322,7 +326,7 @@ const BGUI=(()=>{
     fitPhone();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
-  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; if(innerWidth>=700&&innerHeight>520) return; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.7,(have-2)/need).toFixed(3); }
+  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.62,(have-2)/need).toFixed(3); }
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); root.querySelectorAll('.tmr').forEach(t=>{ const b=t.querySelector('.tms'); if(b&&b.textContent!==String(left)) b.textContent=left; t.classList.toggle('low',left<=10); }); }
   /* ---------- bấm ---------- */
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const P=ME>=0?S.P[ME]:null; const rr=()=>render(S,ME,api);

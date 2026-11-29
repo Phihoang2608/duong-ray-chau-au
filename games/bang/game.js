@@ -71,13 +71,18 @@ const BG=(()=>{
     // Cảnh sát trưởng ngồi đầu, người khác giữ thứ tự (đi theo chiều kim đồng hồ từ cảnh sát)
     const chars=shuffle(BG_CHARS.map(c=>c.k));
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      P:seats.map((_,i)=>{ const ch=chars[i], role=roles[i], hp=CH[ch].hp+(role==='sher'?1:0); return {ch,role,life:hp,max:hp,hand:[],eq:[],dead:false,bangs:0,shown:role==='sher'}; }),
+      P:seats.map((_,i)=>{ const ch=chars[2*i], role=roles[i], hp=CH[ch].hp+(role==='sher'?1:0); return {ch,opts:[chars[2*i],chars[2*i+1]],picked:!!seats[i].bot,role,life:hp,max:hp,hand:[],eq:[],dead:false,bangs:0,shown:role==='sher'}; }),
       deck:shuffle(CARDS.map(c=>c.id)), disc:[], turn:0, step:'play', pend:null, store:null, kit:null, phase:'play', winner:null, log:[], evN:0, ev:null, evs:[], turnAt:t,
       lean:seats.map(()=>0), round:1, flip:null, stats:seats.map(()=>({dmg:0,kills:0,bang:0,miss:0,beer:0})) };
-    S.P.forEach((p,i)=>draw(S,i,p.life));
-    const sh=S.P.findIndex(p=>p.role==='sher'); S.first=sh;
-    log(S,'🤠 Ván đấu bắt đầu! '+nm(S,sh)+' là Cảnh sát trưởng và đi trước.');
-    startTurn(S,sh,t); S.intro=1; S.diceUntil=t+60000; S.turnAt=S.diceUntil; return S; }
+    // máy chọn nhân vật ngay (ưu tiên nhân vật nhiều máu hơn, bằng thì ngẫu nhiên)
+    S.P.forEach((p,i)=>{ if(S.seats[i].bot){ const [a,b]=p.opts; p.ch=CH[b].hp>CH[a].hp?b:(CH[a].hp>CH[b].hp?a:(Math.random()<.5?a:b)); } });
+    const sh=S.P.findIndex(p=>p.role==='sher'); S.first=sh; S.step='pick'; S.turn=sh;
+    if(S.P.every(p=>p.picked)){ beginPlay(S,t); return S; }
+    S.intro=1; S.diceUntil=t+60000; S.turnAt=S.diceUntil; return S; }
+  function beginPlay(S,t){ S.P.forEach((p,i)=>{ if(!p.picked){ p.ch=p.opts[0]; p.picked=true; } const hp=CH[p.ch].hp+(p.role==='sher'?1:0); p.life=p.max=hp; });
+    S.P.forEach((p,i)=>draw(S,i,p.life)); const sh=S.first; S.intro=0;
+    log(S,'🤠 Ván đấu bắt đầu! '+nm(S,sh)+' là Cảnh sát trưởng và đi trước.'); ev(S,{k:'start'});
+    startTurn(S,sh,t); if(S.diceUntil) { S.diceUntil=t; S.turnAt=t; } }
 
   // ---- Tiện ích ----
   const alive=S=>S.P.map((p,i)=>i).filter(i=>!S.P[i].dead);
@@ -123,7 +128,7 @@ const BG=(()=>{
     log(S,'💀 '+nm(S,i)+' đã gục ngã — vai: '+roleN(P.role)+'.'); ev(S,{k:'die',seat:i,src,role:P.role});
     const cards=P.hand.concat(P.eq); P.hand=[]; P.eq=[];
     const vul=alive(S).find(j=>S.P[j].ch==='vult');
-    if(vul!=null&&cards.length){ S.P[vul].hand.push(...cards); log(S,'🦅 '+nm(S,vul)+' nhặt hết '+cards.length+' lá của '+nm(S,i)+'.'); } else cards.forEach(id=>disc(S,id));
+    if(vul!=null){ if(cards.length){ S.P[vul].hand.push(...cards); log(S,'🦅 '+nm(S,vul)+' (Lão Kền Kền) nhặt hết '+cards.length+' lá của '+nm(S,i)+' (trên tay và trước mặt).'); } else log(S,'🦅 '+nm(S,vul)+' (Lão Kền Kền) đến nhặt bài nhưng '+nm(S,i)+' không còn lá nào.'); ev(S,{k:'vult',seat:vul,from:i,n:cards.length}); } else cards.forEach(id=>disc(S,id));
     if(src!=null&&src!==i&&!S.P[src].dead){ S.stats[src].kills++;
       if(P.role==='out'){ draw(S,src,3); log(S,'💰 '+nm(S,src)+' hạ Thổ phỉ, được thưởng 3 lá.'); }
       if(P.role==='dep'&&S.P[src].role==='sher'){ const Q=S.P[src]; Q.hand.concat(Q.eq).forEach(id=>disc(S,id)); Q.hand=[]; Q.eq=[]; log(S,'😱 Cảnh sát trưởng bắn nhầm Phó, bị phạt bỏ hết bài!'); } }
@@ -239,7 +244,8 @@ const BG=(()=>{
   // ---- Áp dụng hành động ----
   function apply(S,seat,a,t){
     if(!S||S.phase!=='play'||!a) return false;
-    if(a.t==='ready'){ if(S.intro&&S.diceUntil&&S.diceUntil>t){ S.diceUntil=t; S.turnAt=t; S.intro=0; ev(S,{k:'start'}); return true; } return false; }
+    if(S.step==='pick'){ if(a.t!=='pick') return false; const P=S.P[seat]; if(!P||P.picked||!P.opts.includes(a.ch)) return false; P.ch=a.ch; P.picked=true; log(S,nm(S,seat)+' chọn nhân vật '+CH[a.ch].n+'.'); ev(S,{k:'picked',seat});
+      if(S.P.every(p=>p.picked)) beginPlay(S,t); return true; }
     const P=S.P[seat]; if(!P||P.dead) return false;
     // Thầy Thuốc Rong: bỏ 2 lá hồi 1 máu (lượt của mình hoặc khi đang phải phản ứng)
     if(a.t==='sid'){ if(P.ch!=='sid'||P.life>=P.max||!Array.isArray(a.ids)||a.ids.length!==2||a.ids[0]===a.ids[1]||!a.ids.every(id=>P.hand.includes(id))) return false;
@@ -286,8 +292,8 @@ const BG=(()=>{
     }
     return false; }
 
-  function tick(S,t){ return false; }
-  function whoActs(S){ if(S.phase!=='play') return []; if(S.step==='resp'&&S.pend) return [S.pend.who]; if(S.step==='store'&&S.store) return [S.store.who]; return [S.turn]; }
+  function tick(S,t){ if(S.phase==='play'&&S.step==='pick'&&(!S.diceUntil||t>=S.diceUntil)){ beginPlay(S,t); return true; } return false; }
+  function whoActs(S){ if(S.phase!=='play'||S.step==='pick') return []; if(S.step==='resp'&&S.pend) return [S.pend.who]; if(S.step==='store'&&S.store) return [S.store.who]; return [S.turn]; }
 
   // ================= MÁY CHƠI =================
   // điểm "địch" của j trong mắt i: >0 là nên tấn công
