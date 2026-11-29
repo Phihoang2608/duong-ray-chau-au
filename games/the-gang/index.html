@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08182a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Băng Cướp">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+<title>Băng Cướp (The Gang) | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261128mig"></script>
+<script src="../../core/cards.js"></script>
+<script src="game.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script>
+Table.init({ id:'the-gang', prefix:'tg', title:'Băng Cướp (The Gang)', tagline:'Cùng nhau xếp hạng sức mạnh bài poker — không được nói bài của mình!',
+  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:3, botDelay:800, difficulty:true,
+  newGame:TG.newGame, apply:TG.apply, tick:TG.tick, whoActs:TG.whoActs, botAction:TG.botAction, timeoutAction:TG.timeoutAction,
+  render:TGUI.render, tickView:TGUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> game <b>hợp tác</b> — cả băng cùng thắng hoặc cùng thua. Mỗi người có 2 lá tẩy chỉ mình thấy, giữa bàn có 5 lá chung lật dần như Poker Texas Hold'em. Cả băng phải xếp được thứ tự sức mạnh bài của nhau.</p>
+  <p><b>Chip:</b> mỗi vòng có chip đánh số từ 1 đến số người chơi. Mỗi người giữ đúng 1 chip. <b>Chip số càng lớn = bạn cho rằng bài của mình càng mạnh</b> (1 = yếu nhất cả bàn).</p>
+  <p><b>Cách chơi:</b> bấm chip trống để lấy, bấm chip đang có người giữ để <b>giật</b> (người đó phải chọn lại). Khi cả băng đều thấy ổn, mỗi người bấm <b>Chốt vòng này</b>. Ai đổi chip thì mọi người phải chốt lại. Cả băng chốt xong thì sang vòng sau.</p>
+  <p><b>4 vòng:</b> Trước Flop (chip trắng, chỉ thấy 2 lá tẩy), Flop (chip vàng, 3 lá chung), Turn (chip cam, 4 lá chung), River (chip đỏ, 5 lá chung). Chip các vòng trước vẫn nằm trước mặt mỗi người để mọi người suy luận.</p>
+  <p><b>Mở két:</b> sau River, mọi người lật bài. Với từng vòng, so chip với sức mạnh bài thật (theo các lá chung đã lật ở vòng đó). Vòng nào chip lớn hơn luôn ứng với bài mạnh hơn hoặc bằng thì <b>mở được két</b>, sai thì <b>báo động</b>. Hai bài bằng nhau thì chip nào lớn hơn cũng được.</p>
+  <p><b>Thắng:</b> mở được ít nhất <b>3/4 két</b>. Thứ tự bài (mạnh → yếu): Thùng phá sảnh, Tứ quý, Cù lũ, Thùng, Sảnh, Sám cô, Thú (hai đôi), Một đôi, Mậu thầu. Trước Flop: đôi mạnh hơn lá lẻ, lá cao hơn thì mạnh hơn.</p>
+  <p><b>Lưu ý:</b> chỉ trao đổi bằng chip, đừng nói thẳng bài của mình! Máy chơi cùng sẽ tự chọn chip và tự chốt.</p>` });
+</script>
+</body>
+</html>
