@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a0c14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiệc Sushi">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Tiệc Sushi Chuyền Tay | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261128dice"></script>
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+<script>
+Table.init({ id:'tiec-sushi', prefix:'ts', title:'Tiệc Sushi Chuyền Tay', tagline:'Chọn 1 lá, chuyền phần còn lại, gom món ngon nhất',
+  minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:2, turnLimit:40, botDelay:650, difficulty:true,
+  newGame:TS.newGame, apply:TS.apply, tick:TS.tick, whoActs:TS.whoActs, botAction:TS.botAction, timeoutAction:TS.timeoutAction,
+  render:TSUI.render, tickView:TSUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> sau <b>3 vòng</b>, ai nhiều điểm nhất thắng. Mỗi vòng bạn gom các món sushi để ghi điểm.</p>
+  <p><b>Cách chơi:</b> mỗi người được chia một tay bài (2 người 10 lá, 3 người 9 lá, 4 người 8 lá, 5 người 7 lá). Mỗi lượt <b>mọi người cùng lúc</b> chọn 1 lá úp xuống, rồi <b>cùng lật</b>. Sau đó mọi người <b>chuyền phần bài còn lại cho người bên cạnh</b> và chọn tiếp. Hết bài thì kết thúc vòng, tính điểm.</p>
+  <p><b>Thực đơn:</b> mỗi ván có sẵn Nigiri, Mù Tạt, Đôi Đũa, Bánh Flan, cộng thêm 4 trong 6 món: Cuốn Rong Biển, Tempura, Sashimi, Há Cảo, Súp Miso, Đậu Hũ. Bấm <b>📋 Thực đơn</b> để xem các món của ván này.</p>
+  <p>• <b>Nigiri</b>: Trứng 1 điểm, Cá Hồi 2, Mực 3. Đánh sau một <b>Mù Tạt</b> chưa dùng thì nhân 3.</p>
+  <p>• <b>Cuốn Rong Biển</b> (1–3 cuộn mỗi lá): nhiều cuộn nhất +6, nhì +3 (hòa thì chia đều, làm tròn xuống).</p>
+  <p>• <b>Tempura</b>: mỗi cặp 5 điểm. <b>Sashimi</b>: mỗi bộ 3 lá 10 điểm.</p>
+  <p>• <b>Há Cảo</b>: 1 / 2 / 3 / 4 / 5+ lá = 1 / 3 / 6 / 10 / 15 điểm.</p>
+  <p>• <b>Súp Miso</b>: 3 điểm, nhưng nếu có từ 2 Súp Miso được lật cùng lượt thì tất cả bị bỏ.</p>
+  <p>• <b>Đậu Hũ</b>: 1 lá 2 điểm, 2 lá 6 điểm, từ 3 lá thì 0 điểm.</p>
+  <p>• <b>Đôi Đũa</b>: đã đánh ra thì ở lượt sau có thể trả về tay để chọn <b>2 lá</b> cùng lúc (bấm 🥢 Dùng đũa).</p>
+  <p>• <b>Bánh Flan</b>: giữ qua cả 3 vòng. Hết ván: nhiều nhất +6, ít nhất −6 (2 người không bị trừ).</p>
+  <p>Máy có 3 độ khó: <b>Dễ</b> (chọn bừa), <b>Trung bình</b> (như người mới), <b>Khó</b> (tính toán điểm kỹ). Mỗi lượt có <b>40 giây</b>, hết giờ máy sẽ chọn thay.</p>
+  <p><small>Mẹo: bấm giữ một lá để xem lớn và xem cách tính điểm. Nút ✨ đổi mức hiệu ứng nếu máy bị giật.</small></p>` });
+</script>
+</body>
+</html>
