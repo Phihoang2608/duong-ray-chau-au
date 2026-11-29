@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Băng Cướp">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <title>Băng Cướp (The Gang) | Phi Board Games</title>
 </head>
 <body>
@@ -19,21 +19,21 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261128mig"></script>
 <script src="../../core/cards.js"></script>
-<script src="game.js?v=1"></script>
-<script src="art.js?v=1"></script>
-<script src="ui.js?v=1"></script>
+<script src="game.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="ui.js?v=2"></script>
 <script>
 Table.init({ id:'the-gang', prefix:'tg', title:'Băng Cướp (The Gang)', tagline:'Cùng nhau xếp hạng sức mạnh bài poker — không được nói bài của mình!',
-  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:3, botDelay:800, difficulty:true,
+  minPlayers:3, maxPlayers:6, botOptions:[2,3,4,5], defaultBots:3, botDelay:800, difficulty:true,
   newGame:TG.newGame, apply:TG.apply, tick:TG.tick, whoActs:TG.whoActs, botAction:TG.botAction, timeoutAction:TG.timeoutAction,
   render:TGUI.render, tickView:TGUI.tickView,
-  rules:`<p><b>Mục tiêu:</b> game <b>hợp tác</b> — cả băng cùng thắng hoặc cùng thua. Mỗi người có 2 lá tẩy chỉ mình thấy, giữa bàn có 5 lá chung lật dần như Poker Texas Hold'em. Cả băng phải xếp được thứ tự sức mạnh bài của nhau.</p>
-  <p><b>Chip:</b> mỗi vòng có chip đánh số từ 1 đến số người chơi. Mỗi người giữ đúng 1 chip. <b>Chip số càng lớn = bạn cho rằng bài của mình càng mạnh</b> (1 = yếu nhất cả bàn).</p>
-  <p><b>Cách chơi:</b> bấm chip trống để lấy, bấm chip đang có người giữ để <b>giật</b> (người đó phải chọn lại). Khi cả băng đều thấy ổn, mỗi người bấm <b>Chốt vòng này</b>. Ai đổi chip thì mọi người phải chốt lại. Cả băng chốt xong thì sang vòng sau.</p>
-  <p><b>4 vòng:</b> Trước Flop (chip trắng, chỉ thấy 2 lá tẩy), Flop (chip vàng, 3 lá chung), Turn (chip cam, 4 lá chung), River (chip đỏ, 5 lá chung). Chip các vòng trước vẫn nằm trước mặt mỗi người để mọi người suy luận.</p>
-  <p><b>Mở két:</b> sau River, mọi người lật bài. Với từng vòng, so chip với sức mạnh bài thật (theo các lá chung đã lật ở vòng đó). Vòng nào chip lớn hơn luôn ứng với bài mạnh hơn hoặc bằng thì <b>mở được két</b>, sai thì <b>báo động</b>. Hai bài bằng nhau thì chip nào lớn hơn cũng được.</p>
-  <p><b>Thắng:</b> mở được ít nhất <b>3/4 két</b>. Thứ tự bài (mạnh → yếu): Thùng phá sảnh, Tứ quý, Cù lũ, Thùng, Sảnh, Sám cô, Thú (hai đôi), Một đôi, Mậu thầu. Trước Flop: đôi mạnh hơn lá lẻ, lá cao hơn thì mạnh hơn.</p>
-  <p><b>Lưu ý:</b> chỉ trao đổi bằng chip, đừng nói thẳng bài của mình! Máy chơi cùng sẽ tự chọn chip và tự chốt.</p>` });
+  rules:`<p><b>Mục tiêu:</b> game <b>hợp tác</b> cho 3–6 người, cả băng cùng thắng hoặc cùng thua. Mỗi phi vụ giống một ván Poker Texas Hold'em: mỗi người có 2 lá tẩy chỉ mình thấy, giữa bàn có 5 lá chung lật dần.</p>
+  <p><b>Chip:</b> mỗi vòng có chip đánh số từ 1 đến số người chơi. Mỗi người giữ đúng 1 chip. <b>Chip số càng lớn = bạn cho rằng bài của mình càng mạnh</b> so với cả bàn (chip 1 = yếu nhất).</p>
+  <p><b>Cách chơi:</b> không có lượt, mọi người chơi cùng lúc. Bấm chip trống để lấy, bấm chip người khác đang giữ để <b>giật</b> (người đó phải chọn lại). Khi cả băng thấy ổn, mỗi người bấm <b>Chốt vòng này</b>. Ai đổi chip thì mọi người phải chốt lại.</p>
+  <p><b>4 vòng mỗi phi vụ:</b> Trước Flop (chip trắng, chỉ có 2 lá tẩy), Flop (chip vàng, 3 lá chung), Turn (chip cam, 4 lá chung), River (chip đỏ, 5 lá chung). Mỗi vòng chọn lại chip; chip các vòng trước vẫn nằm trước mặt để mọi người suy luận nhưng không tính điểm.</p>
+  <p><b>Mở két:</b> sau vòng River, mọi người lật bài theo thứ tự <b>chip đỏ từ nhỏ đến lớn</b>. Mỗi bài phải mạnh hơn hoặc bằng bài trước (bằng nhau thì thứ tự nào cũng được). Đúng hết thì <b>mở được 1 két</b>, có một chỗ sai thì <b>báo động</b>.</p>
+  <p><b>Thắng/thua:</b> mở được <b>3 két</b> trước khi báo động <b>3 lần</b> thì cả băng thắng, ngược lại thì thua. Thứ tự bài (mạnh → yếu): Thùng phá sảnh, Tứ quý, Cù lũ, Thùng, Sảnh, Sám cô, Thú (hai đôi), Một đôi, Mậu thầu.</p>
+  <p><b>Lưu ý:</b> không được nói thẳng bài của mình, chỉ trao đổi bằng chip! Bảng "Hoạt động" cho biết ai vừa làm gì. Máy chơi cùng sẽ tự chọn chip và tự chốt.</p>` });
 </script>
 </body>
 </html>

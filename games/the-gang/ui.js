@@ -11,8 +11,8 @@ const TGUI=(()=>{
     const cards=S.hands[i].map((c,k)=>open?TGArt.card(c,'',`style="--i:${k}"`):TGArt.back('')).join('');
     let hist='';
     for(let q=0;q<4;q++){
-      const v=S.pick[q][i]; const bad=res&&res.rounds[q].bad.includes(i);
-      if(q<=r && v) hist+=`<span class="hc ${q===r&&!res?'cur':''} ${res?(bad?'bad':'ok'):''}">${TGArt.chip(q,v)}</span>`;
+      const v=S.pick[q][i]; const bad=res&&q===3&&res.bad.includes(i);
+      if(q<=r && v) hist+=`<span class="hc ${q===r&&!res?'cur':''} ${res&&q===3?(bad?'bad':'ok'):''}">${TGArt.chip(q,v)}</span>`;
       else hist+=`<span class="hc empty ${q===r&&!res?'cur':''}" title="${STEP[q]}"><i style="--c:${TGArt.CH[q].b}"></i></span>`;
     }
     const st = res ? '' : (!held?'<span class="tgst wait">Chưa có chip</span>':rd?'<span class="tgst ok">✔ Đã chốt</span>':'<span class="tgst think">Đang cân nhắc…</span>');
@@ -23,22 +23,17 @@ const TGUI=(()=>{
   }
 
   function resultHtml(S,ME,api){
-    const R=S.res, now=Date.now(); if(!resStart[S.gid]) resStart[S.gid]=now; const el=(now-resStart[S.gid])/1000;
-    const dl=k=>`style="animation-delay:${(k*1.25-el).toFixed(2)}s"`;
-    let toks='', rows='';
-    R.rounds.forEach((q,r)=>{
-      const b=TG.boardAt(S,r);
-      toks+=`<div class="tok ${q.pass?'ok':'bad'}" ${dl(r+.8)}><div class="ti">${q.pass?TGArt.vaultDoor(54):TGArt.siren(50)}</div><small>${STEP[r]}</small></div>`;
-      const strip=q.order.map(i=>`<div class="rs ${q.bad.includes(i)?'bad':''}"><div class="rc">${TGArt.chip(r,S.pick[r][i])}</div><b>${api.esc(S.seats[i].name)}</b><small>${q.names[i]}</small></div>`).join('<span class="rarr">›</span>');
-      rows+=`<div class="rrow ${q.pass?'ok':'bad'}" ${dl(r)}><div class="rhd"><span class="rdot" style="--c:${TGArt.CH[r].b}"></span><b>${STEP[r]}</b> · chip ${TGArt.CH[r].n}
-        <span class="rbd">${b.length?b.map(c=>TGArt.card(c,'mini')).join(''):'<i>chưa có lá chung</i>'}</span>
-        <span class="rv">${q.pass?'Mở được két!':'Báo động!'}</span></div><div class="rstrip">${strip}</div>
-        ${q.pass?'':`<div class="rnote">Thứ tự đúng (yếu → mạnh): ${q.truth.map(i=>api.esc(S.seats[i].name)+' ('+q.names[i]+')').join(' › ')}</div>`}</div>`;
-    });
-    return `<div class="tgres ${R.win?'win':'lose'}"><div class="rtitle" ${dl(4.2)}>${R.win?TGArt.bag(64):TGArt.siren(64)}<div><h2>${R.win?'PHI VỤ THÀNH CÔNG!':'PHI VỤ THẤT BẠI!'}</h2>
-      <p>Mở được <b>${R.ok}/4</b> két (cần ${TG.NEED}). ${R.win?'Cả băng ôm tiền chạy thoát!':'Cảnh sát bao vây rồi, lần sau nhé!'}</p></div></div>
-      <div class="toks">${toks}</div>${rows}
-      <div class="ract" ${dl(4.2)}><button class="tbtn gold" data-a="again">Phi vụ mới</button></div></div>`;
+    const R=S.res, over=S.phase==='over', win=S.vault>=TG.NEED, now=Date.now(); if(!resStart[S.gid]) resStart[S.gid]=now; const el=(now-resStart[S.gid])/1000;
+    const dl=k=>`style="animation-delay:${(k*0.9-el).toFixed(2)}s"`;
+    const strip=R.order.map((i,k)=>{ const prev=k?R.order[k-1]:-1, wrong=prev>=0&&R.vals[i]<R.vals[prev];
+      return `<div class="rs ${R.bad.includes(i)?'bad':''} ${wrong?'wrong':''}" ${dl(k+1)}><div class="rc">${TGArt.chip(3,S.pick[3][i])}</div><b>${api.esc(S.seats[i].name)}</b><div class="rh">${TGArt.card(S.hands[i][0],'mini')}${TGArt.card(S.hands[i][1],'mini')}</div><small>${R.names[i]}</small></div>`; }).join('<span class="rarr">›</span>');
+    const k=R.order.length+1;
+    return `<div class="tgres ${R.pass?'win':'lose'}"><div class="rhd2">Lật bài từ chip <b>1</b> đến chip <b>${S.n}</b> — mỗi bài phải <b>mạnh hơn hoặc bằng</b> bài trước</div>
+      <div class="rstrip">${strip}</div>
+      <div class="rtitle" ${dl(k)}>${R.pass?TGArt.vaultDoor(64):TGArt.siren(64)}<div><h2>${R.pass?'MỞ ĐƯỢC KÉT!':'BÁO ĐỘNG!'}</h2>
+        <p>${R.pass?'Cả băng xếp đúng thứ tự.':'Thứ tự đúng (yếu → mạnh): '+R.truth.map(i=>api.esc(S.seats[i].name)+' ('+R.names[i]+')').join(' › ')}</p></div></div>
+      ${over?`<div class="rfin ${win?'win':'lose'}" ${dl(k+1)}>${win?TGArt.bag(70):TGArt.siren(70)}<h2>${win?'CẢ BĂNG THẮNG! Đã mở '+S.vault+' két':'CẢ BĂNG THUA! Báo động '+S.alarm+' lần'}</h2></div>`:''}
+      <div class="ract" ${dl(k+1)}>${over?'<button class="tbtn gold" data-a="again">Chơi lại từ đầu</button>':'<button class="tbtn gold" data-a="next">Phi vụ tiếp theo ›</button>'}</div></div>`;
   }
 
   function render(S,ME,api){
@@ -49,7 +44,7 @@ const TGUI=(()=>{
     /* thanh các vòng */
     let steps=''; for(let q=0;q<4;q++){ steps+=`<div class="step ${q<r||res?'done':''} ${q===r&&!res?'now':''}"><div class="sc">${TGArt.chip(q,q+1,'sm')}</div><b>${STEP[q]}</b></div>`; if(q<3) steps+='<span class="sln"></span>'; }
     /* lá chung */
-    const vis=res?5:TG.BN[r]; let bd='';
+    const vis=res?5:TG.BN[r]; /* ván kết thúc: lật hết */ let bd='';
     for(let k=0;k<5;k++){ if(k<vis){ const fresh=k>=shownBoard && shownBoard>0 || (k>=shownBoard&&k<vis&&lastRound>=0&&S.round>lastRound); bd+=TGArt.card(S.board[k],fresh?'flip':'',`style="--i:${k}"`); } else bd+='<div class="slot"></div>'; }
     const lab=`<div class="blab"><span style="grid-column:1/4">FLOP</span><span>TURN</span><span>RIVER</span></div>`;
     /* giá chip */
@@ -59,8 +54,9 @@ const TGUI=(()=>{
     const rdy=S.ready.filter(Boolean).length, allPick=S.pick[r].every(x=>x>0);
     const myName = me>=0 ? TG.name(S.hands[me],TG.boardAt(S,r)) : '';
     let h=`<div class="tgroot ${res?'isres':''}">
-      <div class="tghead"><div class="tglogo">${TGArt.mask(54)}<div><h1>BĂNG CƯỚP</h1><small>THE GANG · phi vụ hợp tác</small></div></div><div class="steps">${steps}</div></div>
+      <div class="tghead"><div class="tglogo">${TGArt.mask(54)}<div><h1>BĂNG CƯỚP</h1><small>THE GANG · phi vụ hợp tác</small></div></div><div class="steps">${steps}</div><div class="trk" title="Mở 3 két để thắng, 3 lần báo động là thua"><div class="tv">${[0,1,2].map(q=>`<span class="${q<S.vault?'on':''}">${TGArt.vaultDoor(30)}</span>`).join('')}</div><div class="ta">${[0,1,2].map(q=>`<span class="${q<S.alarm?'on':''}">${TGArt.siren(26)}</span>`).join('')}</div></div></div>
       <div class="tgvl"><div class="vwall">${TGArt.vaultDoor(150)}</div><div class="board">${bd}</div>${lab}</div>`;
+    h+=`<div class="tgfeed"><div class="fh">📣 Hoạt động của cả băng · phi vụ ${S.heist}</div>${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}`:`<span class="fd sys">★</span>${api.esc(f.txt)}`}</div>`).join('')}</div>`;
     if(!res){
       h+=`<div class="tgrack"><div class="rkh"><span class="rdot" style="--c:${TGArt.CH[r].b}"></span>Chip <b>${TGArt.CH[r].n}</b> — vòng ${STEP[r]}: chip <b>1</b> = bài yếu nhất, chip <b>${n}</b> = bài mạnh nhất</div><div class="rks">${rack}</div></div>`;
     }
@@ -70,12 +66,12 @@ const TGUI=(()=>{
         ${me>=0?`<div class="cbt"><button class="tbtn" data-a="drop" ${myHeld?'':'disabled'}>Trả chip</button>${S.ready[me]?'<button class="tbtn" data-a="unready">↩ Bỏ chốt</button>':`<button class="tbtn gold" data-a="ready" ${myHeld?'':'disabled'}>✔ Chốt vòng này</button>`}</div>`:'<div class="cbt"><i>Bạn đang xem</i></div>'}</div>`;
     } else h+=resultHtml(S,ME,api);
     h+=`<div class="tglog">${S.log.slice(0,4).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div>
-      <p class="tgnote">Xếp đúng thứ tự sức mạnh bài của cả băng ở ít nhất ${TG.NEED}/4 vòng là thắng. Không được nói trực tiếp bài của mình — chỉ trao đổi bằng chip!</p></div>`;
+      <p class="tgnote">Mở ${TG.NEED} két trước khi báo động ${TG.NEED} lần là thắng. Không được nói trực tiếp bài của mình — chỉ trao đổi bằng chip!</p></div>`;
     root.innerHTML=h;
     const key=S.gid+'|'+S.round+'|'+S.phase+'|'+(S.lastAct?S.lastAct.n:0);
     if(key!==last){ const first=last===''; last=key;
       if(!first && S.lastAct){ const k=S.lastAct.k; if(k==='round') SFX.flip(); else if(k==='steal') SFX.clack(3); else if(k==='take') SFX.clack(1); else if(k==='ready') SFX.chime&&SFX.chime(); else SFX.pop(); }
-      if(S.phase==='result' && !resStart['p'+S.gid]){ resStart['p'+S.gid]=1; setTimeout(()=>{ if(S.res.win){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.35,90); } else SFX.error(); },4400); }
+      if((S.phase==='result'||S.phase==='over') && !resStart['p'+S.gid]){ resStart['p'+S.gid]=1; setTimeout(()=>{ if(S.res.pass){ SFX.reward(); if(S.phase==='over') FX.confetti(innerWidth/2,innerHeight*.35,90); } else SFX.error(); },4400); }
     }
     shownBoard=vis; lastRound=S.round;
   }
