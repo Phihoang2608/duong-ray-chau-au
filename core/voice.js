@@ -16,11 +16,14 @@
   const css=document.createElement('style'); css.textContent=`
   #pbgv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));z-index:9100;font-family:"Times New Roman",Times,serif;display:none}
   #pbgv.show{display:block}
-  #pbgv-btn{display:flex;align-items:center;gap:7px;border:2px solid #fff3;border-radius:26px;padding:8px 14px 8px 10px;cursor:pointer;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #pbgv-btn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #pbgv-btn svg{width:22px;height:22px;flex:none}
   #pbgv.on #pbgv-btn{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
   #pbgv.on.mute #pbgv-btn{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
   #pbgv.talk #pbgv-btn{box-shadow:0 0 0 4px rgba(74,222,128,.55),0 6px 18px rgba(0,0,0,.45)}
+  #pbgv-btn span{display:none}
+  #pbgv.drag #pbgv-btn{cursor:grabbing;transform:scale(1.08)}
+  #pbgv.flipv #pbgv-p{bottom:auto;top:50px}#pbgv.fliph #pbgv-p{left:auto;right:0}
   #pbgv-p{position:absolute;left:0;bottom:50px;width:min(290px,86vw);background:linear-gradient(180deg,#1f2937,#111827);color:#f3f4f6;border:1px solid #6b7280;border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none}
   #pbgv.open #pbgv-p{display:block}
   #pbgv-p h4{margin:0 0 6px;font-size:17px;color:#fff}
@@ -38,12 +41,20 @@
   const MICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8M3 3l18 18"/></svg>';
   const box=document.createElement('div'); box.id='pbgv'; box.innerHTML='<div id="pbgv-p"></div><button id="pbgv-btn" type="button"></button>';
   function mount(){ if(!document.body){ return document.addEventListener('DOMContentLoaded',mount); } document.body.appendChild(box);
-    $('#pbgv-btn').onclick=()=>{ V.open=!V.open; ui(); };
+    const btn=$('#pbgv-btn'); let st=null, moved=false;
+    const place=(x,y)=>{ const W=innerWidth,H=innerHeight; x=Math.max(4,Math.min(W-46,x)); y=Math.max(4,Math.min(H-46,y)); box.style.left=x+'px'; box.style.top=y+'px'; box.style.bottom='auto'; box.classList.toggle('flipv',y<H/2); box.classList.toggle('fliph',x>W/2); return [x,y]; };
+    try{ const sv=JSON.parse(localStorage.getItem('pbgv-pos')||'null'); if(sv) place(sv[0]*innerWidth,sv[1]*innerHeight); }catch(e){}
+    addEventListener('resize',()=>{ if(box.style.top) { const r=box.getBoundingClientRect(); place(r.left,r.top); } });
+    btn.addEventListener('pointerdown',e=>{ const r=box.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top}; moved=false; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
+    btn.addEventListener('pointermove',e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; if(!moved&&Math.hypot(dx,dy)<6) return; moved=true; box.classList.add('drag'); place(st.l+dx,st.t+dy); });
+    const up=()=>{ if(!st) return; st=null; box.classList.remove('drag'); if(moved){ const r=box.getBoundingClientRect(); try{ localStorage.setItem('pbgv-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight])); }catch(_){} } };
+    btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
+    btn.onclick=()=>{ if(moved){ moved=false; return; } V.open=!V.open; ui(); };
     $('#pbgv-p').onclick=e=>{ const a=e.target.closest('[data-a]'); if(!a) return; const k=a.dataset.a;
       if(k==='join') start(); else if(k==='mute') setMute(!V.muted); else if(k==='leave') stop(); else if(k==='close'){ V.open=false; ui(); } }; ui(); }
   function ui(){
     box.classList.toggle('show',!!V.room); box.classList.toggle('on',V.active); box.classList.toggle('mute',V.active&&V.muted); box.classList.toggle('open',V.open);
-    $('#pbgv-btn').innerHTML=(V.active&&V.muted?MICX:MIC)+'<span>'+(V.active?(V.muted?'Đã tắt mic':'Đang thoại'):'Thoại')+'</span>';
+    { const b=$('#pbgv-btn'), t=V.active?(V.muted?'Đã tắt mic':'Đang thoại'):'Thoại (kéo để di chuyển)'; b.innerHTML=(V.active&&V.muted?MICX:MIC); b.title=t; b.setAttribute('aria-label',t); }
     const p=$('#pbgv-p'); if(!p) return; let h='';
     if(!V.active){
       h=`<h4>Nói chuyện trong phòng</h4><p>Bật mic để nói chuyện bằng giọng với mọi người đang ở trong phòng này. Nên dùng tai nghe để không bị vọng tiếng.</p>${V.err?`<p class="err">${esc(V.err)}</p>`:''}<div class="bt"><button class="g" data-a="join">Tham gia thoại</button><button data-a="close">Đóng</button></div>`;
