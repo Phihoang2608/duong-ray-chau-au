@@ -1,49 +1,57 @@
 /* ===================== GÁNH XIẾC — GIAO DIỆN ===================== */
 const GXUI=(()=>{
   const A=GXART, $=s=>document.querySelector(s);
-  let root=null, curApi=null, lastKey='', anchor=-1, selA=-1, selB=-1, mode='', endSel='', flipSel=false, sasOn=false, seenRound=0;
+  const snd=n=>{ try{ window.SND&&SND[n]&&SND[n](); }catch(e){} };
+  let root=null, curApi=null, lastKey='', lastStamp='', selA=-1, selB=-1, anchor=-1, endSel='', flipSel=false, sasOn=false, pre=false, seenRound=0, dragT=0;
   const KN=k=>!k?'':(k.len===1?'1 lá':(k.type?'Bộ '+k.len:'Sảnh '+k.len));
-  function range(){ return selA<0?null:[Math.min(selA,selB),Math.max(selA,selB)]; }
-  function reset(){ anchor=-1; selA=selB=-1; mode=''; endSel=''; flipSel=false; sasOn=false; }
+  const range=()=>selA<0?null:[Math.min(selA,selB),Math.max(selA,selB)];
+  function reset(){ anchor=-1; selA=selB=-1; endSel=''; flipSel=false; sasOn=false; pre=false; }
+  function why(sub,cur){ const k=GX.kindOf(sub); if(!k) return 'Chỉ đánh được các lá liền nhau: bộ cùng số hoặc sảnh số liền nhau';
+    if(!cur||GX.beats(k,cur)) return ''; if(k.len<cur.len) return 'Cần nhiều hơn '+(cur.len-1)+' lá để hơn bộ trên bàn';
+    if(k.len===cur.len&&k.type<cur.type) return 'Sảnh không hơn được bộ cùng số lá'; return 'Cần số lớn hơn bộ trên bàn'; }
+  function geo(n){ const W=Math.max(240,(root?root.clientWidth:innerWidth)-28), cw=Math.round(Math.max(52,Math.min(W>=480?88:80,W/(1+Math.max(0,n-1)*.46)))); const step=n>1?Math.min(cw*.82,(W-cw)/(n-1)):0, tot=cw+Math.max(0,n-1)*step, l0=(W-tot)/2;
+    return {W,cw,step,l0,left:i=>l0+i*step,bx:p=>p>=n?l0+(n-1)*step+cw:l0+p*step}; }
+  function nearestGap(n,x){ const g=geo(n); let b=0,bd=1e9; for(let p=0;p<=n;p++){ const d=Math.abs(g.bx(p)-x); if(d<bd){ bd=d; b=p; } } return b; }
+
   function render(S,ME,api){
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="gx" id="gx"></div>'; root=$('#gx'); root.addEventListener('click',onClick); }
-    window.__GS=S; curApi=api; const esc=api.esc, my=S.phase==='play'&&S.turn===ME, H=ME>=0?S.hands[ME]:null;
+    window.__GS=S; curApi=api; const esc=api.esc, my=S.phase==='play'&&S.turn===ME, H=ME>=0?S.hands[ME]:null, T=S.table.cards;
     const key=S.turns+':'+S.step+':'+S.turn+':'+S.round; if(key!==lastKey){ lastKey=key; reset(); }
-    const T=S.table.cards, curK=T.length?GX.kindOf(T):null;
+    const curK=T.length?GX.kindOf(T):null, canScout=my&&S.step==='act'&&T.length&&S.table.owner!==ME;
+    const stamp=S.round+':'+S.turns+':'+S.table.owner+':'+T.length, anim=stamp!==lastStamp; lastStamp=stamp;
     let hint='';
-    if(S.phase==='over') hint='Hết trò';
+    if(S.phase==='over') hint='';
     else if(!my) hint='Chờ <b>'+esc(S.seats[S.turn].name)+'</b>…';
-    else if(S.step==='flip') hint='Giữ hay lật cả tay bài?';
-    else if(mode==='scout') hint=endSel?'Chạm vào chỗ sáng trong tay để thêm lá':'Chạm 1 lá ở đầu bộ trên bàn';
-    else if(S.step==='sas') hint='Giờ đánh 1 bộ để kết thúc';
-    else hint=T.length?'Chọn bộ bài để đánh, hoặc nhặt 1 lá':'Bàn trống: chọn bộ bài để đánh';
+    else if(S.step==='flip') hint=pre?'Đã lật cả tay. Bấm Xong để chốt':'Xem tay bài. Muốn đổi đầu số thì bấm Lật thử';
+    else if(S.step==='sas') hint='Giờ đánh 1 bộ để kết thúc lượt';
+    else if(endSel) hint='Chạm dấu + trong tay để thêm lá (có thể lật số)';
+    else if(canScout) hint='Chọn lá để <b>đánh</b>, hoặc kéo lá ở đầu bộ trên bàn vào tay để <b>nhặt</b>';
+    else hint='Chạm lá (chạm tiếp lá khác để chọn cả dãy), rồi bấm Đánh';
     let h=`<div class="gx-note">${esc(S.log[0]||'')}</div>`;
     // đối thủ
-    h+='<section class="gx-ops">'+S.seats.map((p,i)=>i===ME?'':`<div class="gx-op ${S.turn===i&&S.phase==='play'?'turn':''}"><b>${esc(p.name)}</b><span class="sc">${S.scores[i]}</span><small>${S.hands[i].length} lá · vé ${S.tok[i]} · ăn ${S.pts[i]}</small></div>`).join('')+'</section>';
-    // bàn
-    h+=`<section class="gx-tb"><div class="who">Vòng ${Math.min(S.round,S.rounds)}/${S.rounds}${T.length?' · của <b>'+esc(S.seats[S.table.owner].name)+'</b> · '+KN(curK):''}</div>`;
-    if(T.length){ const tw=Math.max(34,Math.min(66,Math.floor((Math.min(innerWidth,520)-40)/Math.max(T.length,4)*1.15)));
-      h+=`<div class="row" style="--tw:${tw}px">`+T.map((c,i)=>{ const isEnd=mode==='scout'&&(i===0||i===T.length-1), side=i===0?'L':'R', on=endSel&&((endSel==='L'&&i===0)||(endSel==='R'&&i===T.length-1))&&!(T.length===1&&false);
-        const cc=on&&flipSel?{v:c.v,u:1-c.u}:c; return A.card(cc,{cls:(isEnd?'end ':'')+(on?'on':''),attr:isEnd?`data-end="${T.length===1?'L':side}"`:''}); }).join('')+'</div>';
-    } else h+='<div class="empty">Bàn trống</div>';
-    h+='</section>';
+    h+='<div class="gx-ops">'+S.seats.map((p,i)=>i===ME?'':`<div class="gx-op ${S.turn===i&&S.phase==='play'?'turn':''}"><div class="top">${api.avatar(p.name,i)}<b>${esc(p.name)}</b><span class="sc">${S.scores[i]}</span></div><div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div><small>vé ${S.tok[i]} · ăn ${S.pts[i]}</small></div>`).join('')+'</div>';
+    // sàn diễn
+    const W=Math.max(240,(root.clientWidth||innerWidth)-28), tw=Math.min(76,Math.floor((W-24)/(Math.max(T.length,3)*.8+.2)));
+    h+=`<div class="gx-arena ${anim&&T.length?'new':''}" id="gxarena"><div class="hd"><span>Vòng ${Math.min(S.round,S.rounds)}/${S.rounds}</span>${T.length?`<span class="tag">${KN(curK)}</span>`:''}</div>`;
+    if(T.length){ h+=`<div class="row" style="--tw:${tw}px">`+T.map((c,i)=>{ const isEnd=canScout&&(i===0||i===T.length-1), side=T.length===1?'L':(i===0?'L':'R'), on=endSel&&((endSel==='L'&&i===0)||(endSel==='R'&&i===T.length-1));
+        return A.card(c,{u:on&&flipSel?1-c.u:c.u,cls:(isEnd?'end ':'')+(on?'on':''),attr:isEnd?`data-end="${side}"`:''}); }).join('')+`</div><div class="own">của <b>${esc(S.seats[S.table.owner].name)}</b></div>`; }
+    else h+='<div class="empty">Chưa có bộ nào trên bàn<br><small>Bạn đánh bộ nào cũng được</small></div>';
+    h+='</div>';
     // điều khiển
-    if(my&&S.phase==='play'){
-      h+='<div class="gx-ctl">';
-      if(S.step==='flip') h+=`<button class="tb" data-keep="1">Giữ</button><button class="tb pri" data-flip="1">Lật cả tay</button>`;
-      else if(mode==='scout'){ h+=`<button class="tb" data-cancel="1">Thôi</button>`;
-        if(endSel) h+=`<button class="tb gold" data-fl="1">Lật lá này</button>`;
-        if(!S.sas[ME]) h+=`<button class="tb ${sasOn?'on':''}" data-sas="1">Nhặt &amp; Đánh</button>`; }
-      else { const r=range(); let ok=false; if(r){ const sub=H.slice(r[0],r[1]+1), k=GX.kindOf(sub); ok=!!k&&GX.beats(k,curK); }
-        h+=`<button class="tb pri" data-show="1" ${ok?'':'disabled'}>Đánh</button>`;
-        if(S.step==='act'&&T.length&&S.table.owner!==ME) h+=`<button class="tb gold" data-scout="1">Nhặt lá</button>`; }
+    if(my&&S.phase==='play'){ h+='<div class="gx-ctl">';
+      if(S.step==='flip') h+=`<button class="tb" data-pre="1">${pre?'Lật lại':'Lật thử'}</button><button class="tb pri" data-done="1">Xong</button>`;
+      else { if(endSel) h+=`<button class="tb" data-cancel="1">Thôi</button><button class="tb gold" data-fl="1">Lật lá này</button>`;
+        else h+=`<button class="tb pri" data-show="1">Đánh</button>`;
+        if(canScout&&!S.sas[ME]) h+=`<button class="tb ${sasOn?'on':''}" data-sas="1">${sasOn?'Nhặt &amp; Đánh: BẬT':'Nhặt &amp; Đánh'}</button>`; }
       h+='</div>'; }
     h+=`<div class="gx-hint">${hint}</div>`;
     // tay bài
-    if(H){ const ins=my&&mode==='scout'&&endSel, rg=range(); let hh='';
-      if(ins) hh+=`<div class="gap" data-gap="0"></div>`;
-      H.forEach((c,i)=>{ hh+=A.card(c,{cls:(rg&&i>=rg[0]&&i<=rg[1]&&mode!=='scout'?'sel':''),attr:`data-h="${i}"`}); if(ins) hh+=`<div class="gap" data-gap="${i+1}"></div>`; });
-      h+=`<section><div class="gx-hand ${ins?'ins':''}">${hh||'<span style="color:#9a7a3a">Hết bài</span>'}</div></section>`; }
+    if(H){ const g=geo(H.length), rg=range(), ins=my&&endSel, ch=Math.round(g.cw*1.4);
+      h+=`<div class="gx-hand ${ins?'ins':''}" id="gxhand" style="width:${g.W}px;height:${ch+30}px">`;
+      if(ins) for(let p=0;p<=H.length;p++) h+=`<div class="plus" data-gap="${p}" style="left:${Math.max(0,Math.min(g.W-28,g.bx(p)-14))}px"><i>+</i></div>`;
+      H.forEach((c,i)=>{ const u=S.step==='flip'&&pre?1-c.u:c.u;
+        h+=A.card(c,{u,cls:(rg&&i>=rg[0]&&i<=rg[1]?'sel':''),attr:`data-h="${i}"`,style:`left:${g.left(i)}px;width:${g.cw}px;z-index:${i+1}`}); });
+      h+='</div>'; }
     // kết quả
     if(S.rs&&S.rs.round>seenRound&&(S.phase==='over'||S.round>S.rs.round)){
       const rows=S.seats.map((p,i)=>({p,i,r:S.rs.rows[i]})), over=S.phase==='over';
@@ -51,27 +59,48 @@ const GXUI=(()=>{
         +rows.map(x=>`<div class="rr ${over&&x.i===S.winner?'w':''}"><b>${esc(x.p.name)}</b><span>${S.scores[x.i]}</span><small>Vòng này ${x.r.total>=0?'+':''}${x.r.total} (ăn ${x.r.cap} · vé ${x.r.tok} · còn ${x.r.hand} lá)</small></div>`).join('')
         +(over?(api.mode()!=='client'?'<button class="tb pri" data-again="1">Chơi ván mới</button>':'<p style="color:#7a5a2a">Chờ chủ phòng bắt đầu ván mới</p>'):'<button class="tb pri" data-ok="1">Tiếp tục</button>')+'</div></div>'; }
     root.innerHTML=h;
-    const hd=root.querySelector('.gx-hand'); if(hd&&mode!=='scout'&&window.__gxScroll!=null) hd.scrollLeft=window.__gxScroll;
   }
+  function tryShow(S,ME,api,r){ if(!r) { api.toast('Chạm chọn lá muốn đánh trước'); return; } const sub=S.hands[ME].slice(r[0],r[1]+1), m=why(sub,S.table.cards.length?GX.kindOf(S.table.cards):null);
+    if(m){ api.toast(m); return; } snd('pop'); api.act({t:'show',from:r[0],to:r[1]}); }
   function onClick(e){ const api=curApi, S=window.__GS; if(!S) return; const ME=api.me(), my=S.phase==='play'&&S.turn===ME;
+    if(Date.now()-dragT<350) return;
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
     if(e.target.closest('[data-ok]')){ seenRound=S.rs.round; render(S,ME,api); return; }
-    const hd=root.querySelector('.gx-hand'); if(hd) window.__gxScroll=hd.scrollLeft;
-    if(!my) return; const H=S.hands[ME]; let el;
-    if(e.target.closest('[data-keep]')){ api.act({t:'keep'}); return; }
-    if(e.target.closest('[data-flip]')){ api.act({t:'flip'}); return; }
-    if(e.target.closest('[data-scout]')){ mode='scout'; selA=selB=-1; endSel=''; render(S,ME,api); return; }
-    if(e.target.closest('[data-cancel]')){ reset(); render(S,ME,api); return; }
-    if(e.target.closest('[data-fl]')){ flipSel=!flipSel; render(S,ME,api); return; }
+    if(!my) return; let el;
+    if(e.target.closest('[data-pre]')){ pre=!pre; root.querySelectorAll('.gx-hand .gxc').forEach(c=>c.classList.toggle('fl')); e.target.closest('[data-pre]').textContent=pre?'Lật lại':'Lật thử'; const hi=root.querySelector('.gx-hint'); if(hi) hi.textContent=pre?'Đã lật cả tay. Bấm Xong để chốt':'Xem tay bài. Muốn đổi đầu số thì bấm Lật thử'; snd('pop'); return; }
+    if(e.target.closest('[data-done]')){ api.act({t:pre?'flip':'keep'}); return; }
+    if(e.target.closest('[data-cancel]')){ endSel=''; flipSel=false; render(S,ME,api); return; }
+    if(e.target.closest('[data-fl]')){ flipSel=!flipSel; const c=root.querySelector('.gx-arena .gxc.on'); if(c) c.classList.toggle('fl'); snd('pop'); return; }
     if(e.target.closest('[data-sas]')){ sasOn=!sasOn; render(S,ME,api); return; }
-    if(e.target.closest('[data-show]')){ const r=range(); if(r) api.act({t:'show',from:r[0],to:r[1]}); return; }
-    if((el=e.target.closest('[data-end]'))&&mode==='scout'){ endSel=el.dataset.end; flipSel=false; render(S,ME,api); return; }
-    if((el=e.target.closest('[data-gap]'))&&mode==='scout'&&endSel){ api.act({t:'scout',end:endSel,pos:+el.dataset.gap,flip:flipSel,sas:sasOn}); if(sasOn) api.toast('Nhặt xong, giờ đánh 1 bộ'); return; }
-    if((el=e.target.closest('[data-h]'))&&mode!=='scout'&&S.step!=='flip'){ const i=+el.dataset.h;
-      if(selA<0||(selA===selB&&anchor<0)){ selA=selB=i; anchor=i; }
-      else if(anchor>=0&&selA===selB&&i!==anchor){ selA=Math.min(anchor,i); selB=Math.max(anchor,i); anchor=-1; }
-      else if(selA===i&&selB===i){ selA=selB=-1; anchor=-1; }
-      else { selA=selB=i; anchor=i; }
-      render(S,ME,api); return; } }
+    if(e.target.closest('[data-show]')){ tryShow(S,ME,api,range()); return; }
+    if((el=e.target.closest('[data-end]'))&&S.step==='act'){ endSel=el.dataset.end; flipSel=false; snd('pop'); render(S,ME,api); return; }
+    if((el=e.target.closest('[data-gap]'))&&endSel){ snd('pop'); api.act({t:'scout',end:endSel,pos:+el.dataset.gap,flip:flipSel,sas:sasOn}); return; }
+    if((el=e.target.closest('[data-h]'))&&S.step!=='flip'&&!endSel){ const i=+el.dataset.h;
+      if(selA<0){ selA=selB=i; anchor=i; } else if(anchor>=0&&selA===selB&&i!==anchor){ selA=Math.min(anchor,i); selB=Math.max(anchor,i); anchor=-1; }
+      else if(selA===i&&selB===i){ selA=selB=-1; anchor=-1; } else { selA=selB=i; anchor=i; }
+      snd('pop'); render(S,ME,api); } }
+
+  /* ---------- kéo thả: kéo bộ bài lên sàn để đánh; kéo lá đầu bộ vào tay để nhặt ---------- */
+  (function drag(){ let st=null, ghost=null, line=null;
+    const cleanup=()=>{ if(ghost) ghost.remove(); if(line) line.remove(); ghost=line=null; const a=document.getElementById('gxarena'); a&&a.classList.remove('hot'); const h=document.getElementById('gxhand'); h&&h.classList.remove('hot'); };
+    document.addEventListener('pointerdown',e=>{ const S=window.__GS, api=curApi; if(!S||!api||S.phase!=='play'||S.turn!==api.me()||S.step==='flip'||!root||!root.contains(e.target)) return;
+      const h=e.target.closest('[data-h]'), en=e.target.closest('[data-end]');
+      if(h&&!endSel) st={k:'show',i:+h.dataset.h,x:e.clientX,y:e.clientY,on:false}; else if(en&&S.step==='act') st={k:'scout',side:en.dataset.end,el:en,x:e.clientX,y:e.clientY,on:false}; });
+    document.addEventListener('pointermove',e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; const S=window.__GS, api=curApi;
+      if(!st.on){ const ok=st.k==='show'?(dy<-18&&Math.abs(dy)>Math.abs(dx)*1.1):Math.hypot(dx,dy)>12; if(!ok) return; st.on=true;
+        if(st.k==='show'){ let r=range(); if(!(r&&st.i>=r[0]&&st.i<=r[1])){ selA=selB=st.i; anchor=st.i; r=[st.i,st.i]; render(S,api.me(),api); }
+          st.r=r; const cs=[...root.querySelectorAll('.gx-hand [data-h]')].filter(c=>+c.dataset.h>=r[0]&&+c.dataset.h<=r[1]); ghost=document.createElement('div'); ghost.className='gx-ghost'; const w=cs[0].getBoundingClientRect().width; ghost.style.setProperty('--gw',w+'px');
+          ghost.innerHTML=cs.map((c,k)=>`<div class="gxc ${c.classList.contains('fl')?'fl':''}" style="left:${k*w*.55}px;width:${w}px">${c.innerHTML}</div>`).join(''); ghost.style.width=(w+(cs.length-1)*w*.55)+'px'; ghost.style.height=(w*1.4)+'px'; }
+        else { const r0=st.el.getBoundingClientRect(); ghost=document.createElement('div'); ghost.className='gx-ghost'; ghost.style.width=r0.width+'px'; ghost.style.height=r0.height+'px'; ghost.innerHTML=`<div class="gxc ${st.el.classList.contains('fl')?'fl':''}" style="left:0;width:${r0.width}px">${st.el.innerHTML}</div>`;
+          const hd=document.getElementById('gxhand'); if(hd){ line=document.createElement('div'); line.className='gx-line'; hd.appendChild(line); } }
+        document.body.appendChild(ghost); }
+      e.preventDefault&&e.cancelable&&e.preventDefault(); const gw=ghost.offsetWidth, gh=ghost.offsetHeight; ghost.style.left=(e.clientX-gw/2)+'px'; ghost.style.top=(e.clientY-gh/2)+'px';
+      if(st.k==='show'){ const a=document.getElementById('gxarena'), rc=a&&a.getBoundingClientRect(); a&&a.classList.toggle('hot',!!rc&&e.clientY<rc.bottom+10&&e.clientY>rc.top-10); }
+      else { const hd=document.getElementById('gxhand'); if(hd&&line){ const rc=hd.getBoundingClientRect(), inn=e.clientY>rc.top-50; hd.classList.toggle('hot',inn); line.style.display=inn?'block':'none'; if(inn){ const p=nearestGap(S.hands[api.me()].length,e.clientX-rc.left); st.p=p; line.style.left=(geo(S.hands[api.me()].length).bx(p)-2)+'px'; } } } },{passive:false});
+    const end=e=>{ if(!st) return; const s=st; st=null; if(!s.on) return; dragT=Date.now(); const S=window.__GS, api=curApi, ME=api.me();
+      if(s.k==='show'){ const a=document.getElementById('gxarena'), rc=a&&a.getBoundingClientRect(), over=!!rc&&e.clientY<rc.bottom+10&&e.clientY>rc.top-10; cleanup(); if(over) tryShow(S,ME,api,s.r); else api.toast('Kéo bộ bài lên sàn diễn để đánh'); }
+      else { const hd=document.getElementById('gxhand'), rc=hd&&hd.getBoundingClientRect(), over=!!rc&&e.clientY>rc.top-50; const p=s.p; cleanup();
+        if(over&&p!=null){ snd('pop'); api.act({t:'scout',end:s.side,pos:p,flip:false,sas:sasOn}); } else api.toast('Kéo lá vào tay bài của bạn để nhặt'); } };
+    document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end); })();
   return {render,tickView(){}};
 })();
