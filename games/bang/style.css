@@ -224,3 +224,17 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 @media (max-width:560px){.bgtools .tf{display:none}.bgtools .ts{display:inline}.bgtools a,.bgtools button{width:32px;height:32px;font-size:16px}}
 @media (min-width:1200px) and (min-height:780px){.bgmain{zoom:1.12}}
 @media (min-width:1500px) and (min-height:900px){.bgmain{zoom:1.25}}
+
+/* ảnh Gemini */
+.bgc .art{overflow:hidden;background:#f3e6c8}
+.bgc .art img{width:100%;height:100%;object-fit:cover;display:block}
+.bgc.back .bk{overflow:hidden;border-radius:calc(var(--cw)*.05)}.bgc.back .bkimg{width:100%;height:100%;object-fit:cover;display:block}
+.op .pt img,.bgme .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.op .rb img,.bgme .mr img{width:100%;height:100%;object-fit:contain;display:block}
+.bgme .mr img{width:46px;height:46px}
+.eqc img{width:20px;height:20px;flex:none;border-radius:4px;object-fit:cover}
+.bgme .eqc img{width:24px;height:24px}
+#bgres .who img{width:34px;height:34px;border-radius:6px;flex:none;object-fit:cover}
+#bgres .who .r img{width:24px;height:24px;border-radius:50%}
+#bgzoom .zp img{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;border:3px solid #e0b04a;object-fit:cover}
+.op .rb img,.bgme .mr img,#bgres .who .r img{mix-blend-mode:multiply;border-radius:0}

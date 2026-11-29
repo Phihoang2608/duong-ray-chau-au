@@ -6,8 +6,8 @@
 <title>Luật chơi Bang! Miền Viễn Tây</title>
 <meta name="description" content="Hướng dẫn chơi chi tiết Bang! Miền Viễn Tây: vai bí mật, khoảng cách và tầm súng, các lá bài, 16 nhân vật, có ví dụ.">
 <link rel="icon" href="../../pwa/icon-192.png">
-<script src="game.js?v=20261129a"></script>
-<script src="art.js?v=20261129a"></script>
+<script src="game.js?v=20261129g"></script>
+<script src="art.js?v=20261129g"></script>
 <style>
 :root{--w0:#1e1108;--w1:#3a2412;--w2:#5e3a18;--gold:#e0b04a;--goldl:#ffe39a;--goldd:#a8742f;--cream:#fbefd2;--ink:#2b1a0c;--red:#6a1a0a;--red2:#8a2a10}
 *{box-sizing:border-box}
@@ -28,7 +28,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(224,176,74,.45)}
 .fact b{display:block;color:var(--gold);font-size:14px}
-.rolerow{display:flex;gap:8px;margin:4px 0 12px}.rolerow svg{width:44px;height:44px}
+.rolerow{display:flex;gap:8px;margin:4px 0 12px}.rolerow svg,.rolerow img{width:52px;height:52px}
 nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(224,176,74,.55);display:flex;flex-wrap:wrap;gap:8px}
 nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(138,74,30,.8);border:1px solid rgba(224,176,74,.6);text-decoration:none;font-size:15px;white-space:nowrap}
 section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(251,239,210,.98),rgba(238,218,176,.98));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
@@ -46,22 +46,22 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border
 table.t th{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
 table.t td{padding:8px 10px;border-top:1px solid #ead7ad;vertical-align:middle}
 table.t tr:nth-child(even) td{background:#fbf1dc}
-.ic{display:inline-block;width:28px;height:28px;vertical-align:-8px;margin:0 2px}.ic svg{width:100%;height:100%}
-.rl{display:inline-flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}.rl svg{width:24px;height:24px;vertical-align:-6px}
+.ic{display:inline-block;width:28px;height:28px;vertical-align:-8px;margin:0 2px}.ic svg,.ic img{width:100%;height:100%;border-radius:6px;object-fit:cover}
+.rl{display:inline-flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}.rl svg,.rl img{width:28px;height:28px;vertical-align:-8px}
 /* lá bài (dùng chung với game) */
 .bgc{--cw:110px;position:relative;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.08);background:linear-gradient(170deg,#fbefd2,#ead3a0);border:calc(var(--cw)*.03) solid #6b3e1e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #e8c98a;display:inline-flex;flex-direction:column;overflow:hidden;color:#3a220e;vertical-align:top;line-height:1.1}
 .bgc.blue{border-color:#24507e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #9cc3e8}
 .bgc .nm{font-weight:bold;font-size:calc(var(--cw)*.125);text-align:center;padding:calc(var(--cw)*.045) 2px calc(var(--cw)*.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bgc.blue .nm{background:linear-gradient(180deg,#2e6aa8,#1f4a7a);color:#fff3cf}.bgc.brown .nm{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:#ffe9b8}
 .bgc .art{flex:1;min-height:0;margin:calc(var(--cw)*.04) 7% 0;border-radius:calc(var(--cw)*.05);background:radial-gradient(circle at 50% 40%,#fff8e6,#e9cf98);display:flex;align-items:center;justify-content:center;border:1px solid #b08a50}
-.bgc .art svg{width:94%;height:94%}
+.bgc .art{overflow:hidden}.bgc .art svg{width:94%;height:94%}.bgc .art img{width:100%;height:100%;object-fit:cover;display:block}
 .bgc .ft{display:flex;gap:3px;padding:calc(var(--cw)*.03) calc(var(--cw)*.05) calc(var(--cw)*.05);font-size:calc(var(--cw)*.085);height:calc(var(--cw)*.3);overflow:hidden}
 .bgc .su{font-weight:bold;font-size:calc(var(--cw)*.115);white-space:nowrap}.bgc .su.red{color:#c0261a}
 .cardtab td.c{width:96px;text-align:center}.cardtab .bgc{--cw:78px}
 .cardtab b.cn{font-size:18px;color:var(--red)}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .ch{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:2px solid #e0c27a;border-radius:14px;padding:8px}
-.ch .p{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid #8a5a2b}.ch .p svg{width:100%;height:100%;display:block}
+.ch .p{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid #8a5a2b}.ch .p svg,.ch .p img{width:100%;height:100%;display:block;object-fit:cover}
 .ch b{display:block;color:var(--red)}.ch small{display:block;font-size:13px;color:#6a4a2a}
 .ch p{margin:2px 0 0!important;font-size:15px;line-height:1.35}
 .fig{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;margin:12px 0}
@@ -85,6 +85,7 @@ footer{text-align:center;color:#e6cfa0;font-size:14px;margin-top:20px}
  .chars{grid-template-columns:1fr}
 }
 @media (max-width:420px){.btn{white-space:normal;font-size:15px;padding:7px 12px}html,body{overflow-x:hidden}}
+.rl img,.ic img[src*="/r-"],table.t .ic img{mix-blend-mode:multiply}.rolerow img{background:#f3e6c8;border-radius:12px;padding:3px;border:2px solid #e0b04a}
 </style>
 </head>
 <body>
@@ -113,7 +114,7 @@ footer{text-align:center;color:#e6cfa0;font-size:14px;margin-top:20px}
 <section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2>
 <p>Bang! Miền Viễn Tây là trò chơi đấu súng có vai bí mật. Mỗi người nhận một <b>vai</b> và một <b>nhân vật</b>. Chỉ vai <b>Cảnh sát trưởng</b> được lật công khai. Vai của những người khác được giữ kín cho tới khi họ gục ngã.</p>
 <p>Mỗi phe có một mục tiêu riêng. Bạn phải đoán xem ai là bạn, ai là thù qua cách họ chơi, rồi dùng súng, bia, ngựa, thùng gỗ, nhà tù và thuốc nổ để giúp phe mình chiến thắng.</p>
-<div class="fig"><figure><img class="shot" src="assets/rules/ban-choi.webp" alt="Bàn chơi Bang! trên điện thoại"><figcaption>Bàn chơi trên điện thoại: đối thủ ở trên, bài của bạn ở dưới.</figcaption></figure></div>
+<div class="fig"><figure><img class="shot" src="assets/rules/ban-choi.webp?v=2" alt="Bàn chơi Bang! trên điện thoại"><figcaption>Bàn chơi trên điện thoại: đối thủ ở trên, bài của bạn ở dưới.</figcaption></figure></div>
 </section>
 
 <section class="box" id="vai"><h2><span class="no">2</span>Vai bí mật và mục tiêu</h2>
@@ -256,10 +257,10 @@ footer{text-align:center;color:#e6cfa0;font-size:14px;margin-top:20px}
   // sơ đồ khoảng cách 6 người
   const N=6, cx=280, cy=165, R=118, names=['Bạn','An','Bình','Chi','Dũng','Én'], ks=['rose','bart','sher','paul','kit','lucky'], d=[0,1,2,3,2,1];
   let s=`<ellipse cx="${cx}" cy="${cy}" rx="${R+36}" ry="${R-4}" fill="#8a5a2b" stroke="#4a2a10" stroke-width="4"/><ellipse cx="${cx}" cy="${cy}" rx="${R+20}" ry="${R-20}" fill="#a8743e"/>`;
-  for(let i=0;i<N;i++){ const a=Math.PI/2+i*2*Math.PI/N, x=cx+Math.cos(a)*(R+36), y=cy+Math.sin(a)*(R-4), k=ks[i]==='sher'?'black':ks[i];
+  for(let i=0;i<N;i++){ const a=Math.PI/2+i*2*Math.PI/N, x=cx+Math.cos(a)*(R+36), y=cy+Math.sin(a)*(R-4), k=ks[i]==='sher'?'jour':ks[i];
     const lx=cx+Math.cos(a)*(R-30), ly=cy+Math.sin(a)*(R-60);
     if(i) s+=`<line x1="${cx}" y1="${cy+R-40}" x2="${x}" y2="${y}" stroke="${d[i]===1?'#2f8a4c':'#8a2a10'}" stroke-width="2.5" stroke-dasharray="6 4" opacity=".55"/>`;
-    s+=`<g transform="translate(${x-30} ${y-30})"><rect width="60" height="60" rx="10" fill="#fff" stroke="${i?'#8a5a2b':'#e0a62c'}" stroke-width="${i?3:5}"/><svg x="2" y="2" width="56" height="56" viewBox="0 0 100 100">${BGART.portrait(k).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg></g>
+    s+=`<g transform="translate(${x-30} ${y-30})"><rect width="60" height="60" rx="10" fill="#fff" stroke="${i?'#8a5a2b':'#e0a62c'}" stroke-width="${i?3:5}"/><image x="3" y="3" width="54" height="54" href="assets/ch/${k}.webp" preserveAspectRatio="xMidYMid slice"/></g>
       <text x="${x}" y="${y+46}" text-anchor="middle" font-size="17" font-weight="bold" fill="#2b1a0c" font-family="Times New Roman">${names[i]}</text>`;
     if(i) s+=`<circle cx="${(cx+x)/2+0}" cy="${(cy+R-40+y)/2}" r="15" fill="${d[i]===1?'#d8f2c8':'#fde0d0'}" stroke="${d[i]===1?'#2f8a4c':'#8a2a10'}" stroke-width="2"/><text x="${(cx+x)/2}" y="${(cy+R-40+y)/2+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="#2b1a0c">${d[i]}</text>`; }
   document.getElementById('dgdist').innerHTML=s;

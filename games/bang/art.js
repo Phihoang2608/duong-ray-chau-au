@@ -56,14 +56,18 @@ const BGART=(()=>{
     carb:()=>rifle(74),
     winc:()=>rifle(86)};
   const BG_ICONK=Object.keys(ICON);
-  function icon(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICON.bang)()}</svg>`; }
+  const BASE=(()=>{ try{ const sc=document.currentScript&&document.currentScript.src; if(sc) return sc.replace(/art\.js.*$/,''); }catch(e){} return ''; })();
+  const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g1'}" alt="" draggable="false" loading="lazy">`;
+  function icon(k,cls){ return ICON[k]?IMG('cd/'+k,cls):''; }
+  function iconSvg(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICON.bang)()}</svg>`; }
 
   /* ---------- lá bài ---------- */
   const T=k=>BG.TYPE[k];
   function card(id,cls,attr){ const C=BG.CARDS[id], t=T(C.k), red=C.s==='h'||C.s==='d';
     return `<div class="bgc ${t.blue?'blue':'brown'} k-${C.k} ${cls||''}" data-cid="${id}" ${attr||''}><div class="nm">${t.name}</div><div class="art">${icon(C.k)}</div>
       <div class="ft"><span class="su ${red?'red':''}">${BG_RANK(C.r)}${BG_SUIT[C.s]}</span><span class="tx">${t.sh}</span></div></div>`; }
-  function back(cls){ return `<div class="bgc back ${cls||''}"><div class="bk"><svg viewBox="0 0 60 84"><defs><pattern id="bkp" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 1l1.5 3.5L11 5l-3 2.5 1 4L6 9.5 3 11.5l1-4L1 5l3.5-.5z" fill="#a8742f" opacity=".45"/></pattern></defs>
+  function back(cls){ return `<div class="bgc back ${cls||''}"><div class="bk">${IMG('cd/back','bkimg')}</div></div>`; }
+  function backSvg(cls){ return `<div class="bgc back ${cls||''}"><div class="bk"><svg viewBox="0 0 60 84"><defs><pattern id="bkp" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 1l1.5 3.5L11 5l-3 2.5 1 4L6 9.5 3 11.5l1-4L1 5l3.5-.5z" fill="#a8742f" opacity=".45"/></pattern></defs>
       <rect x="3" y="3" width="54" height="78" rx="5" fill="url(#bkp)" stroke="#e0b04a" stroke-width="1.5"/><circle cx="30" cy="42" r="15" fill="#5a1408" stroke="#e0b04a" stroke-width="1.6"/>
       <text x="30" y="46.5" font-size="11" text-anchor="middle" fill="#ffd877" font-weight="bold" font-family="Times New Roman">BANG!</text></svg></div></div>`; }
 
@@ -93,7 +97,8 @@ const BGART=(()=>{
     const w=o.hatS==='flat'?30:36;
     return `<path d="M${50-w} 30q${w} 12 ${w*2} 0q-6-6-14-4H${50-w+14}q-8-2-14 4z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M34 27q-2-20 8-22q8 6 16 0q10 2 8 22z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M35 23q15 4 30 0" stroke="${o.band&&typeof o.band==='string'?o.band:'#3a220e'}" stroke-width="3.5" fill="none"/>
       ${o.feather?'<path d="M64 22q10-14 6-24q-4 12-10 22z" fill="#e8e2d0" stroke="#7a6a4a" stroke-width="1.2"/>':''}`; }
-  function portrait(k,cls){ const o=P[k]||P.bart, sk=SKIN[o.s], id=U('pg');
+  function portrait(k,cls){ return P[k]?IMG('ch/'+k,cls||'bgp'):''; }
+  function portraitSvg(k,cls){ const o=P[k]||P.bart, sk=SKIN[o.s], id=U('pg');
     const eyeY=48, br=o.brow==='angry'?`<path d="M38 41l9 3M62 41l-9 3" stroke="#2a1a10" stroke-width="2.6" stroke-linecap="round"/>`:o.brow==='sly'?`<path d="M38 42q5-3 9 0M53 41q5-2 9 2" stroke="#2a1a10" stroke-width="2.3" fill="none" stroke-linecap="round"/>`:`<path d="M38 42q5-2 9 0M53 42q5-2 9 0" stroke="#2a1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
     const eyes=o.patch?`<circle cx="43" cy="${eyeY}" r="2.4" fill="#1d1208"/><ellipse cx="57" cy="${eyeY}" rx="5" ry="4.2" fill="#111"/><path d="M36 40l30 10" stroke="#111" stroke-width="1.6"/>`:`<circle cx="43" cy="${eyeY}" r="2.4" fill="#1d1208"/><circle cx="57" cy="${eyeY}" r="2.4" fill="#1d1208"/>${o.fem?'<path d="M39 46l-2-2M61 46l2-2" stroke="#1d1208" stroke-width="1.3"/>':''}`;
     const gl=o.glasses?`<circle cx="43" cy="${eyeY}" r="5.2" fill="none" stroke="#6a5a3a" stroke-width="1.6"/><circle cx="57" cy="${eyeY}" r="5.2" fill="none" stroke="#6a5a3a" stroke-width="1.6"/><path d="M48 ${eyeY}h4" stroke="#6a5a3a" stroke-width="1.6"/>`:o.mono?`<circle cx="57" cy="${eyeY}" r="5" fill="none" stroke="#c9a04a" stroke-width="1.5"/>`:'';
@@ -118,7 +123,8 @@ const BGART=(()=>{
       ${o.shadow?'<path d="M30 28h40v14q-20 6-40 0z" fill="#000" opacity=".35"/>':''}${hat(o)}</svg>`; }
 
   /* ---------- huy hiệu vai ---------- */
-  function role(r,cls){ const c=BG_ROLE[r].c;
+  function role(r,cls){ return IMG('cd/r-'+r,cls||'bgr'); }
+  function roleSvg(r,cls){ const c=BG_ROLE[r].c;
     const star=(n,s)=>{ let d=''; for(let k=0;k<n*2;k++){ const a=-Math.PI/2+k*Math.PI/n, rr=k%2?s*.45:s; d+=(k?'L':'M')+(50+Math.cos(a)*rr).toFixed(1)+' '+(50+Math.sin(a)*rr).toFixed(1); } return d+'z'; };
     let inner='';
     if(r==='sher') inner=`<path d="${star(6,40)}" fill="#f2c94c" stroke="#7a5410" stroke-width="3"/>${[...Array(6)].map((_,k)=>{ const a=-Math.PI/2+k*Math.PI/3; return `<circle cx="${50+Math.cos(a)*40}" cy="${50+Math.sin(a)*40}" r="5" fill="#f2c94c" stroke="#7a5410" stroke-width="2"/>`; }).join('')}<circle cx="50" cy="50" r="15" fill="#e0a62c" stroke="#7a5410" stroke-width="2"/><text x="50" y="55" font-size="13" text-anchor="middle" font-weight="bold" fill="#5a3a08" font-family="Times New Roman">S</text>`;
@@ -127,5 +133,5 @@ const BGART=(()=>{
     else inner=`<circle cx="50" cy="50" r="38" fill="#2a1840" stroke="#7c3aed" stroke-width="4"/><path d="M28 64q10-30 22-6q12 24 22-10q4-10-2-14" fill="none" stroke="#b9f27a" stroke-width="6" stroke-linecap="round"/><circle cx="68" cy="32" r="5" fill="#b9f27a"/><circle cx="69" cy="31" r="1.4" fill="#111"/>`;
     return `<svg viewBox="0 0 100 100" class="${cls||'bgr'}" aria-hidden="true">${inner}</svg>`; }
   function bullets(life,max,cls){ let h=''; for(let k=0;k<max;k++) h+=`<i class="${k<life?'on':''}"></i>`; return `<span class="bglife ${cls||''}" title="Máu ${life}/${max}">${h}</span>`; }
-  return {icon,card,back,portrait,role,bullets,ICONK:BG_ICONK,P};
+  return {icon,iconSvg,card,back,portrait,role,bullets,ICONK:BG_ICONK,P,IMG};
 })();
