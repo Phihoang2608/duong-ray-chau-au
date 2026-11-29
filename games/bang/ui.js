@@ -111,7 +111,7 @@ const BGUI=(()=>{
       <div class="rng">🎯 <b>Tầm bắn của bạn: ${r}</b> ${gun!=null?'('+TN(K(gun))+')':'(chưa có súng)'} — bắn BANG! được người cách bạn <b>${r===1?'1 ghế (ngồi sát bên)':'từ 1 đến '+r+' ghế'}</b>. ${P.dead?'':inR.length?'Đang trong tầm: '+inR.join(', ')+'.':'Hiện chưa ai trong tầm.'}</div>
       ${slotsHtml(S,ME)}</div>`; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
-    return `<div class="ctr" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px"><div class="piles"><div class="pile">${A.back('')}<small>Chồng bài ${S.deck.length}</small></div>
+    return `<div class="ctr" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles"><div class="pile">${A.back('')}<small>Chồng bài ${S.deck.length}</small></div>
       <div class="pile">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
       ${f?`<div class="flip"><div class="row">${f.ids.map(id=>A.card(id,'sm')).join('')}</div><small>Rút thử: ${f.why} <b class="${f.ok?'ok':'no'}">${f.ok?'✓ thoát':'✗ trượt'}</b></small></div>`:''}</div>
       <div class="ctt">${statusLine(S,ME)}</div></div>`; }
