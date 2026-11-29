@@ -13,70 +13,59 @@
   async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extra=TURN_CFG.servers.slice();
     if(TURN_CFG.url){ try{ const c=new AbortController(); setTimeout(()=>c.abort(),5000); const r=await fetch(TURN_CFG.url,{signal:c.signal}); const j=await r.json(); if(Array.isArray(j)) extra=extra.concat(j); }catch(e){} }
     V.hasTurn=extra.length>0; ICE=STUN.concat(extra); }
-  const V={ room:null, id:null, active:false, muted:false, stream:null, mq:null, peers:{}, ctx:null, an:null, speaking:false, err:'', open:false };
+  const V={ room:null, id:null, active:false, listen:(function(){ try{ return localStorage.getItem('pbgv-listen')!=='0'; }catch(e){ return true; } })(), muted:false, stream:null, mq:null, peers:{}, ctx:null, an:null, speaking:false, err:'', open:false };
   const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const base=()=>'duongraychauau/v3voice/'+V.room.name+'/';
   function nameOf(id){ try{ const p=V.room.peers().find(x=>x.peer===id); return (p&&p.presence&&p.presence.name)||'Người chơi'; }catch(e){ return 'Người chơi'; } }
 
   /* ---------- giao diện ---------- */
   const css=document.createElement('style'); css.textContent=`
-  #pbgv{position:fixed;left:12px;top:70vh;z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Times New Roman",Times,serif;display:none}
-  #pbgv.show{display:block}
-  #pbgv-btn{cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
-  #pbgv-btn svg{width:22px;height:22px;flex:none}
-  #pbgv.on #pbgv-btn{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
-  #pbgv.on.mute #pbgv-btn{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
-  #pbgv.talk #pbgv-btn{box-shadow:0 0 0 4px rgba(74,222,128,.55),0 6px 18px rgba(0,0,0,.45)}
-  #pbgv-btn span{display:none}
-  #pbgv.drag #pbgv-btn{cursor:grabbing;transform:scale(1.08)}
-  #pbgv.flipv #pbgv-p{bottom:auto;top:50px}#pbgv.fliph #pbgv-p{left:auto;right:0}
-  #pbgv-p{position:absolute;left:0;bottom:50px;max-height:60vh;overflow:auto;width:min(290px,86vw);background:linear-gradient(180deg,#1f2937,#111827);color:#f3f4f6;border:1px solid #6b7280;border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none}
-  #pbgv.open #pbgv-p{display:block}
-  #pbgv-p h4{margin:0 0 6px;font-size:17px;color:#fff}
-  #pbgv-p p{margin:0 0 8px;font-size:14px;color:#cbd5e1;line-height:1.35}
-  #pbgv-p .err{color:#fca5a5}
-  #pbgv-p .row{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;font-size:15px}
-  #pbgv-p .dot{width:12px;height:12px;border-radius:50%;background:#6b7280;flex:none;transition:.12s}
-  #pbgv-p .row.sp .dot{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.4)}
-  #pbgv-p .row small{margin-left:auto;color:#94a3b8}
-  #pbgv-p .bt{display:flex;gap:8px;margin-top:8px}
-  #pbgv-p button{flex:1;border:0;border-radius:12px;padding:9px 6px;cursor:pointer;font:bold 15px "Times New Roman",serif;color:#fff;background:#374151}
-  #pbgv-p button.g{background:linear-gradient(180deg,#22c55e,#15803d)}#pbgv-p button.r{background:linear-gradient(180deg,#ef4444,#991b1b)}
+  #pbgv{position:fixed;left:12px;top:70vh;z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Times New Roman",Times,serif;display:none;flex-direction:column;gap:8px;align-items:center}
+  #pbgv.show{display:flex}
+  #pbgv button{position:relative;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;user-select:none;-webkit-user-select:none;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45);transition:box-shadow .12s}
+  #pbgv button svg{width:22px;height:22px;flex:none}
+  #pbgv.drag button{cursor:grabbing}
+  #pbgv-mic.on{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
+  #pbgv-mic.mute{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
+  #pbgv-mic.talk{box-shadow:0 0 0 4px rgba(74,222,128,.6),0 6px 18px rgba(0,0,0,.45)}
+  #pbgv-spk.on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#bfdbfe}
+  #pbgv-spk.off{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
+  #pbgv-spk.hear{box-shadow:0 0 0 4px rgba(96,165,250,.65),0 6px 18px rgba(0,0,0,.45)}
+  #pbgv-spk i{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#111827;font:bold 11px/18px "Times New Roman",serif;font-style:normal;text-align:center;display:none}
+  #pbgv-spk.n i{display:block}
+  #pbgv-t{position:absolute;left:50px;top:0;width:max-content;max-width:min(240px,60vw);background:#1f2937;color:#fecaca;border:1px solid #6b7280;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;display:none}
+  #pbgv-t.show{display:block}
   `; document.head.appendChild(css);
-  const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>';
-  const MICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8M3 3l18 18"/></svg>';
-  const box=document.createElement('div'); box.id='pbgv'; box.innerHTML='<div id="pbgv-p"></div><button id="pbgv-btn" type="button"></button>';
+  const IC=(p,f)=>'<svg viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+  const MIC=IC('<rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>');
+  const MICX=IC('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8M3 3l18 18"/>');
+  const SPK=IC('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>');
+  const SPKX=IC('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>');
+  const box=document.createElement('div'); box.id='pbgv'; box.innerHTML='<div id="pbgv-t"></div><button id="pbgv-mic" type="button"></button><button id="pbgv-spk" type="button"></button>';
+  let tt; function toast(m){ const t=$('#pbgv-t'); if(!t) return; t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),5000); }
   function mount(){ if(!document.body){ return document.addEventListener('DOMContentLoaded',mount); } document.body.appendChild(box);
-    const btn=$('#pbgv-btn'); let st=null, moved=false;
-    const place=(x,y)=>{ const W=innerWidth,H=innerHeight; x=Math.max(4,Math.min(W-46,x)); y=Math.max(4,Math.min(H-46,y)); box.style.left=x+'px'; box.style.top=y+'px'; box.style.bottom='auto'; box.classList.toggle('flipv',y<H/2); box.classList.toggle('fliph',x>W/2); return [x,y]; };
+    let st=null, moved=false;
+    const place=(x,y)=>{ const W=innerWidth,H=innerHeight; x=Math.max(4,Math.min(W-46,x)); y=Math.max(4,Math.min(H-98,y)); box.style.left=x+'px'; box.style.top=y+'px'; $('#pbgv-t').style.left=(x>W/2?'auto':'50px'); $('#pbgv-t').style.right=(x>W/2?'50px':'auto'); };
     try{ const sv=JSON.parse(localStorage.getItem('pbgv-pos')||'null'); if(sv) place(sv[0]*innerWidth,sv[1]*innerHeight); }catch(e){}
-    addEventListener('resize',()=>{ if(box.style.top) { const r=box.getBoundingClientRect(); place(r.left,r.top); } });
-    btn.addEventListener('pointerdown',e=>{ const r=box.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top}; moved=false; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
-    btn.addEventListener('pointermove',e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; if(!moved&&Math.hypot(dx,dy)<6) return; moved=true; box.classList.add('drag'); place(st.l+dx,st.t+dy); });
-    const up=()=>{ if(!st) return; st=null; box.classList.remove('drag'); if(moved){ const r=box.getBoundingClientRect(); try{ localStorage.setItem('pbgv-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight])); }catch(_){} } };
-    btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
-    btn.onclick=()=>{ if(moved){ moved=false; return; } V.open=!V.open; ui(); };
-    $('#pbgv-p').onclick=e=>{ const a=e.target.closest('[data-a]'); if(!a) return; const k=a.dataset.a;
-      if(k==='join') start(); else if(k==='mute') setMute(!V.muted); else if(k==='leave') stop(); else if(k==='close'){ V.open=false; ui(); } }; ui(); }
+    addEventListener('resize',()=>{ if(box.style.top){ const r=box.getBoundingClientRect(); place(r.left,r.top); } });
+    const wire=(btn,tap)=>{
+      btn.addEventListener('pointerdown',e=>{ const r=box.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top}; moved=false; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
+      btn.addEventListener('pointermove',e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; if(!moved&&Math.hypot(dx,dy)<6) return; moved=true; box.classList.add('drag'); place(st.l+dx,st.t+dy); });
+      const up=()=>{ if(!st) return; st=null; box.classList.remove('drag'); if(moved){ const r=box.getBoundingClientRect(); try{ localStorage.setItem('pbgv-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight])); }catch(_){} } };
+      btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
+      btn.onclick=()=>{ if(moved){ moved=false; return; } tap(); }; };
+    wire($('#pbgv-mic'),micToggle); wire($('#pbgv-spk'),listenToggle); ui(); }
   function ui(){
-    box.classList.toggle('show',!!V.room); box.classList.toggle('on',V.active); box.classList.toggle('mute',V.active&&V.muted); box.classList.toggle('open',V.open);
-    { const b=$('#pbgv-btn'), t=V.active?(V.muted?'Đã tắt mic':'Đang thoại'):'Thoại (kéo để di chuyển)'; b.innerHTML=(V.active&&V.muted?MICX:MIC); b.title=t; b.setAttribute('aria-label',t); }
-    const p=$('#pbgv-p'); if(!p) return; let h='';
-    if(!V.active){
-      h=`<h4>Nói chuyện trong phòng</h4><p>Bật mic để nói chuyện bằng giọng với mọi người đang ở trong phòng này. Nên dùng tai nghe để không bị vọng tiếng.</p>${V.err?`<p class="err">${esc(V.err)}</p>`:''}<div class="bt"><button class="g" data-a="join">Tham gia thoại</button><button data-a="close">Đóng</button></div>`;
-    } else {
-      const rows=[`<div class="row ${V.speaking&&!V.muted?'sp':''}" data-id="me"><i class="dot"></i><span>Bạn</span>${V.muted?'<small>tắt mic</small>':''}</div>`]
-        .concat(Object.keys(V.peers).map(id=>{ const q=V.peers[id]; return `<div class="row ${q.speaking?'sp':''}" data-id="${id}"><i class="dot"></i><span>${esc(nameOf(id))}</span><small>${q.ok?'đã nối':(q.bad?'không nối được':'đang nối…')}</small></div>`; }));
-      if(Object.keys(V.peers).some(i=>V.peers[i].bad)&&!V.hasTurn) rows.push('<p class="err" style="margin:6px 6px 0">Hai máy đang ở hai mạng khác nhau (4G / Wi-Fi) nên chưa nối được. Cần cấu hình máy chủ trung chuyển (TURN) cho web.</p>');
-      if(!Object.keys(V.peers).length) rows.push('<p style="margin:6px 6px 0">Chưa có ai khác trong kênh thoại. Bảo bạn bè bấm "Thoại" nhé.</p>');
-      h=`<h4>Đang thoại · ${1+Object.keys(V.peers).length} người</h4>${rows.join('')}<div class="bt"><button class="${V.muted?'g':'r'}" data-a="mute">${V.muted?'Bật mic':'Tắt mic'}</button><button data-a="leave">Rời thoại</button></div>`;
-    }
-    if(p._h!==h){ p.innerHTML=h; p._h=h; }
-    if(V.open){ const pw=Math.min(290,innerWidth*.86), r=box.getBoundingClientRect(); p.style.position='fixed'; p.style.right='auto'; p.style.left=Math.max(6,Math.min(r.left,innerWidth-pw-6))+'px';
-      if(r.top>innerHeight/2){ p.style.top='auto'; p.style.bottom=(innerHeight-r.top+8)+'px'; } else { p.style.bottom='auto'; p.style.top=(r.bottom+8)+'px'; } }
+    box.classList.toggle('show',!!V.room);
+    if(V.err&&V.err!==V._e){ V._e=V.err; toast(V.err); }
+    const m=$('#pbgv-mic'), s=$('#pbgv-spk'); if(!m||!s) return;
+    const mt=!V.stream?'Bấm để nói':(V.muted?'Mic đang tắt (bấm để nói)':'Đang nói (bấm để tắt mic)');
+    m.className=V.stream?(V.muted?'mute':'on'):''; m.innerHTML=(V.stream&&V.muted)?MICX:MIC; m.title=mt; m.setAttribute('aria-label',mt);
+    const n=Object.keys(V.peers).filter(i=>V.peers[i].ok).length, st=V.listen?('Đang nghe'+(n?' ('+n+' người)':'')+' · bấm để tắt loa'):'Loa đang tắt (bấm để nghe)';
+    s.className=(V.listen?'on':'off')+(V.listen&&n?' n':''); s.innerHTML=(V.listen?SPK:SPKX)+'<i>'+n+'</i>'; s.title=st; s.setAttribute('aria-label',st);
   }
-  function paint(){ const p=$('#pbgv-p'); if(!p) return; box.classList.toggle('talk',V.active&&!V.muted&&V.speaking);
-    p.querySelectorAll('.row[data-id]').forEach(r=>{ const id=r.dataset.id; r.classList.toggle('sp', id==='me'?(V.speaking&&!V.muted):!!(V.peers[id]&&V.peers[id].speaking)); }); }
+  function paint(){ const m=$('#pbgv-mic'), s=$('#pbgv-spk'); if(!m||!s) return; m.classList.toggle('talk',!!(V.stream&&!V.muted&&V.speaking));
+    s.classList.toggle('hear',!!(V.listen&&Object.keys(V.peers).some(i=>V.peers[i].speaking))); }
 
   /* ---------- đo tiếng nói ---------- */
   function level(an){ const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let s=0; for(let i=0;i<d.length;i++){ const v=(d[i]-128)/128; s+=v*v; } return Math.sqrt(s/d.length); }
@@ -101,15 +90,16 @@
       if(topic.endsWith('/all')){ if(!m||m.id===V.id) return; onHi(m.id); }
       else if(m&&m.from) onSig(m); });
   }
-  function onHi(id){ let q=V.peers[id]; if(q){ q.seen=Date.now(); return; } if(V.id<id){ q=mkPeer(id); offer(q); } }
+  function onHi(id){ let q=V.peers[id]; if(q){ q.seen=Date.now(); return; } if(V.id<id){ q=mkPeer(id,true); offer(q); } }
 
   /* ---------- kết nối từng người ---------- */
-  function mkPeer(id){
+  function micTrack(){ return V.stream&&V.stream.getAudioTracks()[0]||null; }
+  function mkPeer(id,offerer){
     const pc=new RTCPeerConnection({iceServers:ICE}); const q={id,pc,born:Date.now(),seen:Date.now(),queue:[],ok:false,bad:false,speaking:false,an:null,audio:null}; V.peers[id]=q;
-    V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
+    if(offerer){ const tr=pc.addTransceiver('audio',{direction:'sendrecv'}); q.sender=tr.sender; const mt=micTrack(); if(mt) tr.sender.replaceTrack(mt).catch(()=>{}); }
     pc.onicecandidate=e=>{ if(e.candidate) send(id,{t:'ice',c:e.candidate}); };
     pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); if(!q.audio){ q.audio=document.createElement('audio'); q.audio.autoplay=true; q.audio.playsInline=true; q.audio.style.display='none'; document.body.appendChild(q.audio); }
-      q.audio.srcObject=st; q.audio.play().catch(()=>{}); if(!q.an) q.an=mkAn(st); };
+      q.audio.muted=!V.listen; q.audio.srcObject=st; q.audio.play().catch(()=>{}); if(!q.an) q.an=mkAn(st); };
     pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=(s==='connected'); if(q.ok) q.bad=false; clearTimeout(q.dt); ui();
       if(s==='connected'){ try{ pc.getSenders().forEach(se=>{ if(se.track&&se.track.kind==='audio'){ const p=se.getParameters(); if(!p.encodings||!p.encodings.length) p.encodings=[{}]; p.encodings[0].maxBitrate=28000; se.setParameters(p).catch(()=>{}); } }); }catch(e){} }
       if(s==='failed'||s==='closed') drop(id);
@@ -120,7 +110,7 @@
   async function onSig(m){
     const id=m.from; let q=V.peers[id];
     try{
-      if(m.t==='offer'){ if(q){ q.pc.close(); drop(id,true); } q=mkPeer(id); await q.pc.setRemoteDescription(m.s); await flush(q); const a=await q.pc.createAnswer(); await q.pc.setLocalDescription(a); send(id,{t:'answer',s:q.pc.localDescription}); }
+      if(m.t==='offer'){ if(q){ q.pc.close(); drop(id,true); } q=mkPeer(id,false); await q.pc.setRemoteDescription(m.s); { const tr=q.pc.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='audio'); if(tr){ tr.direction='sendrecv'; q.sender=tr.sender; const mt=micTrack(); if(mt) tr.sender.replaceTrack(mt).catch(()=>{}); } } await flush(q); const a=await q.pc.createAnswer(); await q.pc.setLocalDescription(a); send(id,{t:'answer',s:q.pc.localDescription}); }
       else if(m.t==='answer'&&q){ await q.pc.setRemoteDescription(m.s); await flush(q); }
       else if(m.t==='ice'&&q){ if(q.pc.remoteDescription) await q.pc.addIceCandidate(m.c).catch(()=>{}); else q.queue.push(m.c); }
       else if(m.t==='bye'&&q) drop(id);
@@ -131,25 +121,31 @@
   setInterval(()=>{ if(!V.active) return; hello(); const now=Date.now(); Object.keys(V.peers).forEach(id=>{ const q=V.peers[id]; if(now-q.seen>14000&&!q.ok) drop(id); else if(now-q.seen>30000) drop(id); else if(!q.ok&&!q.bad&&now-q.born>9000){ q.bad=true; ui(); } }); },3000);
 
   /* ---------- điều khiển ---------- */
-  async function start(){
-    V.err=''; if(!V.room) return;
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ V.err='Trình duyệt này không cho dùng mic (cần mở bằng https).'; return ui(); }
-    try{ V.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
-    catch(e){ V.err=(e&&e.name==='NotAllowedError')?'Bạn chưa cho phép dùng mic. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và cho phép micro.':'Không mở được mic. Kiểm tra lại thiết bị nhé.'; return ui(); }
-    await loadIce(); V.active=true; V.muted=false; V.an=mkAn(V.stream); if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume();
-    document.querySelectorAll('audio').forEach(a=>a.play&&a.play().catch(()=>{}));
-    connectMq(0); ui();
+  async function join(){
+    if(V.active||!V.room) return; await loadIce(); if(V.active||!V.room) return;
+    V.err=''; V.active=true; connectMq(0); ui();
   }
+  function wake(){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.paused&&a.play().catch(()=>{}); }); }
+  async function micToggle(){
+    wake(); if(!V.room) return;
+    if(V.stream){ return setMute(!V.muted); }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast('Trình duyệt này không cho dùng mic (cần mở bằng https).'); return; }
+    try{ V.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
+    catch(e){ V.stream=null; toast((e&&e.name==='NotAllowedError')?'Bạn chưa cho phép dùng mic. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và cho phép micro.':'Không mở được mic. Kiểm tra lại thiết bị nhé.'); return ui(); }
+    V.muted=false; V.an=mkAn(V.stream); const mt=micTrack();
+    Object.keys(V.peers).forEach(id=>{ const q=V.peers[id]; if(q.sender&&mt) q.sender.replaceTrack(mt).catch(()=>{}); });
+    if(!V.active) join(); ui();
+  }
+  function listenToggle(){ V.listen=!V.listen; try{ localStorage.setItem('pbgv-listen',V.listen?'1':'0'); }catch(e){}
+    Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; if(a){ a.muted=!V.listen; } }); wake(); ui(); }
   function setMute(m){ V.muted=m; if(V.stream) V.stream.getAudioTracks().forEach(t=>t.enabled=!m); ui(); }
   function closeChannel(){ if(V.mq){ try{ Object.keys(V.peers).forEach(id=>send(id,{t:'bye'})); V.mq.end(true); }catch(e){} V.mq=null; } Object.keys(V.peers).forEach(id=>drop(id,true)); V.peers={}; }
-  function stop(){ closeChannel(); if(V.stream){ V.stream.getTracks().forEach(t=>t.stop()); V.stream=null; } V.active=false; V.muted=false; V.speaking=false; V.an=null; V.open=false; ui(); }
+  function stop(){ closeChannel(); if(V.stream){ V.stream.getTracks().forEach(t=>t.stop()); V.stream=null; } V.active=false; V.muted=false; V.speaking=false; V.an=null; ui(); }
   V.onRoom=function(r){
     if(!r){ clearTimeout(V.lt); V.lt=setTimeout(()=>{ stop(); V.room=null; V.id=null; ui(); },4000); return; }
     clearTimeout(V.lt);
-    if(V.room&&V.room.name===r.name){ V.room=r; if(V.id!==r.id){ V.id=r.id; if(V.active){ closeChannel(); connectMq(0); } } ui(); return; }
-    const was=V.active; closeChannel(); V.room=r; V.id=r.id;
-    if(was&&V.stream){ connectMq(0); } else if(was){ V.active=false; }
-    ui();
+    if(V.room&&V.room.name===r.name){ V.room=r; if(V.id!==r.id){ V.id=r.id; if(V.active){ closeChannel(); connectMq(0); } } ui(); if(!V.active) join(); return; }
+    closeChannel(); V.active=false; V.room=r; V.id=r.id; ui(); join();
   };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.play&&a.play().catch(()=>{}); }); hello(); } });
   document.addEventListener('click',()=>{ if(V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.paused&&a.play().catch(()=>{}); }); } },true);
