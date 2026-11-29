@@ -1,6 +1,6 @@
 /* ===================== GÁNH XIẾC — giao diện rạp xiếc ===================== */
-body.ingame{background:#f3e7cb url(assets/bg-wide.jpg?v=2) center bottom/cover no-repeat fixed;color:#4a2410}
-@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-tall.jpg?v=2)}}
+body.ingame{background:#f3e7cb url(assets/bg-wide.jpg?v=3) center bottom/cover no-repeat fixed;color:#4a2410}
+@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-tall.jpg?v=3)}}
 body.ingame .tb-bg{display:none!important}
 body.ingame .tb-top{background:rgba(250,242,222,.9);border-bottom:2px solid #d8b865;backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(70,40,10,.25)}
 body.ingame .tb-top h1{background:none;color:#8a1a28;-webkit-text-fill-color:#8a1a28}
