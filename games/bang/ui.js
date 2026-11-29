@@ -69,7 +69,7 @@ const BGUI=(()=>{
       const tr=mk('bgtrail',null,a.x,a.y); tr.style.width=dist+'px'; tr.style.transform=`translate(0,-50%) rotate(${ang}deg) scaleX(0)`;
       tr.animate([{transform:`translate(0,-50%) rotate(${ang}deg) scaleX(0)`,opacity:.9},{transform:`translate(0,-50%) rotate(${ang}deg) scaleX(1)`,opacity:.7,offset:.6},{transform:`translate(0,-50%) rotate(${ang}deg) scaleX(1)`,opacity:0}],{duration:dur*1.8,easing:'ease-out',fill:'both'}).onfinish=()=>tr.remove();
       el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg)`},{transform:`translate(calc(-50% + ${b.x-a.x}px),calc(-50% + ${b.y-a.y}px)) rotate(${ang}deg)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.7,1)',fill:'both'}).onfinish=()=>{ el.remove();
-        if(kind==='bullet') particles(b,small?6:12,{colors:['#fff6b0','#ffd23a','#ff8a1e'],dist:small?40:60,size:5,dur:450}); else particles(b,8,{colors:['#8a5a2b','#d9b77a'],dist:40,size:5});
+        if(kind==='bullet'){ fireball(b,small?.55:1); if(!small) screenShake(7,380); } else particles(b,8,{colors:['#8a5a2b','#d9b77a'],dist:40,size:5});
         if(word) later(40,()=>bangWord(b,word,small?.6:1)); onHit&&onHit(); }; }); }
   /* ném lá bài */
   const discEl=()=>root&&root.querySelector('.ctr .pile.dis .bgc');
@@ -116,7 +116,7 @@ const BGUI=(()=>{
       else if(k==='duel'){ banner(BGI.ic('gun','bn')+' Đấu súng!',N(e.seat)+' thách '+N(e.tg)); later(d,()=>{ BGS.spurs(); BGS.whistle&&BGS.whistle(); }); d+=600; }
       else if(k==='giveb'&&S.pend&&S.pend.k==='duel'){ shoot(e.seat,e.seat===S.pend.a?S.pend.b:S.pend.a,{delay:d+200,small:true}); d+=500; }
       else if(k==='giveb'&&S.pend&&S.pend.k==='ind'){ later(d,()=>BGS.gun(0,.5)); }
-      else if(k==='hurt'){ const dl=d+150; later(dl,()=>{ fireball(ctr(rectOfSeat(e.seat)),1); BGS.gun(0,.45); screenShake(8,380); BGS.ouch(.1,S.P[e.seat].role==='sher'||Math.random()<.5); shake(e.seat,ME); hole(e.seat); floatAt(e.seat,ME,'−'+e.n+' máu','hurt',-10); if(e.seat===ME) redVignette(); }); }
+      else if(k==='hurt'){ const dl=d+150; later(dl,()=>{ BGS.ouch(.1,S.P[e.seat].role==='sher'||Math.random()<.5); shake(e.seat,ME); hole(e.seat); floatAt(e.seat,ME,'−'+e.n+' máu','hurt',-10); if(e.seat===ME) redVignette(); }); }
       else if(k==='miss'){ later(d,()=>{ BGS.whoosh(); BGS.ricochet(.15); dodge(e.seat,S.pend&&S.pend.from!=null?S.pend.from:lastShooter); }); }
       else if(k==='barrel'){ later(d+300,()=>{ BGS.clang(); BGS.ricochet(.05); dodge(e.seat,lastShooter); particles(ctr(rectOfSeat(e.seat)),10,{colors:['#a0612b','#6e3e16','#d9a060'],dist:60,size:7}); }); }
       else if(k==='beer'||k==='sid'){ later(d+200,()=>{ BGS.gulp(); hearts(e.seat,6); floatAt(e.seat,ME,'+1 máu','heal'); }); }
@@ -157,7 +157,9 @@ const BGUI=(()=>{
   function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
   function geo(n){ const W=Math.min(innerWidth,1300)-12, ph=W<700;
-    const sw=ph?(W<370?94:Math.min(118,Math.floor(W*.29))):(W<1000?150:168), sh=ph?184:214, g=ph?6:12;
+    const sw=ph?Math.min(128,Math.floor((W-12)/3)):(W<1000?150:168), sh=ph?92:214, g=ph?6:12;
+    if(ph){ const cols=n<=2?n:3, rows=Math.ceil(n/cols), cw=Math.floor((W-(cols-1)*g)/cols), pos=[]; for(let k=0;k<n;k++){ const r=Math.floor(k/cols), c=k%cols, inRow=Math.min(cols,n-r*cols), off=(W-(inRow*cw+(inRow-1)*g))/2; pos.push({x:off+c*(cw+g),y:10+r*(sh+g+8)}); }
+      const top=10+rows*(sh+g+8); return {W,H:top+80,sw:cw,sh,ph,pos,cx0:0,cx1:0,cy0:top,strip:true}; }
     let Lc,Tc,Rc; if(ph){ [Lc,Tc,Rc]={1:[0,1,0],2:[1,0,1],3:[1,1,1],4:[1,2,1],5:[2,1,2],6:[2,2,2]}[n]||[1,1,1]; } else { Lc=n>=2?1:0; Rc=n>=2?1:0; Tc=n-Lc-Rc; }
     const sideN=Math.max(Lc,Rc), topH=Tc?sh+g:0, H=topH+Math.max(1,sideN)*(sh+g)+(ph?0:20);
     const pos=[]; const sideY=j=>topH+j*(sh+g);
@@ -173,7 +175,7 @@ const BGUI=(()=>{
       ${tgOn?'<span class="aim">'+BGI.ic('tap')+'Chạm để chọn</span>':''}${P.role==='sher'?`<span class="sbadge">${A.role('sher','')}</span><span class="srib">CẢNH SÁT TRƯỞNG</span>`:''}
       <div class="sn"><b>${E(p.name)}</b><small>${C.n}</small></div>${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}
       <span class="srng" title="Tầm bắn của ${E(p.name)}: bắn được người cách ≤ ${BG.range(S,i)}">${BGI.ic('range')}Tầm ${BG.range(S,i)}</span><div class="sr"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span><div class="sc">${A.bullets(P.life,P.max)}<span class="hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length} lá</span></div></div>
-      ${d==null?'':`<span class="dc ${inR?'in':''}" title="Khoảng cách từ bạn tới người này">Cách bạn ${d}<br>${inR?BGI.ic('ok')+'Trong tầm':BGI.ic('no')+'Ngoài tầm'}</span>`}
+      ${d==null?'':`<span class="dc ${inR?'in':''}" title="Khoảng cách từ bạn tới người này">${inR?BGI.ic('ok'):BGI.ic('no')}Cách bạn ${d}<i class="lt"><br>${inR?'Trong tầm':'Ngoài tầm'}</i></span>`}
       <div class="seq">${P.eq.length?P.eq.map(eqMini).join(''):'<span class="none">Chưa có lá trang bị</span>'}</div></div>`; }
   function slotsHtml(S,ME){ const P=S.P[ME], gun=BG.gunOf(P), q=k=>BG.eqK(P,k);
     const slot=(lbl,id,empty,cls)=>id!=null?`<div class="slot full ${cls||''}"><small>${lbl}</small>${A.card(id,'sm')}</div>`:`<div class="slot"><small>${lbl}</small><div class="emp">${empty}</div></div>`;
@@ -187,10 +189,10 @@ const BGUI=(()=>{
       <div class="mi"><div class="mn"><b>${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span> · ${C.n}${acts.includes(ME)&&S.phase==='play'?' '+clock(S,api):''}</div><div class="mab">${C.ab}</div>
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">Máu ${P.life}/${P.max}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
-      <div class="rng">${BGI.ic('range')} <b>Tầm bắn của bạn: ${r}</b> ${gun!=null?'('+TN(K(gun))+')':'(chưa có súng)'} — bắn BANG! được người cách bạn <b>${r===1?'1 ghế (ngồi sát bên)':'từ 1 đến '+r+' ghế'}</b>. ${P.dead?'':inR.length?'Đang trong tầm: '+inR.join(', ')+'.':'Hiện chưa ai trong tầm.'}</div>
+      <div class="rng">${BGI.ic('range')} <b>Tầm bắn của bạn: ${r}</b><span class="rx"> ${gun!=null?'('+TN(K(gun))+')':'(chưa có súng)'} — bắn BANG! được người cách bạn <b>${r===1?'1 ghế (ngồi sát bên)':'từ 1 đến '+r+' ghế'}</b>.</span> ${P.dead?'':inR.length?'<span class="ri">Trong tầm: <b>'+inR.join(', ')+'</b></span>':'<span class="ri">Chưa ai trong tầm.</span>'}</div>
       ${slotsHtml(S,ME)}</div>`; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
-    return `<div class="ctr" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round(Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-(G.ph?44:90))/2.6,(G.H-G.cy0-90)/1.6)))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
+    return `<div class="ctr ${G.strip?'strip':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?46:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-90)/2.6,(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
       <div class="pile dis">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
       ${f?`<div class="flip"><div class="row">${f.ids.map(id=>A.card(id,'sm')).join('')}</div><small>Rút thử: ${f.why} <b class="${f.ok?'ok':'no'}">${f.ok?'thành công':'thất bại'}</b></small></div>`:''}</div>
       <div class="ctt">${statusLine(S,ME)}</div></div>`; }
@@ -316,8 +318,10 @@ const BGUI=(()=>{
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
+    fitPhone();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
+  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; if(innerWidth>=700) return; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.7,(have-2)/need).toFixed(3); }
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); root.querySelectorAll('.tmr').forEach(t=>{ const b=t.querySelector('.tms'); if(b&&b.textContent!==String(left)) b.textContent=left; t.classList.toggle('low',left<=10); }); }
   /* ---------- bấm ---------- */
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const P=ME>=0?S.P[ME]:null; const rr=()=>render(S,ME,api);

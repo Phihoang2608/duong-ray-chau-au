@@ -235,7 +235,7 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 #bgres .who img{width:34px;height:34px;border-radius:6px;flex:none;object-fit:cover}
 #bgres .who .r img{width:24px;height:24px;border-radius:50%}
 #bgzoom .zp img{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;border:3px solid #e0b04a;object-fit:cover}
-.op .rb img,.bgme .mr img,#bgres .who .r img{mix-blend-mode:multiply;border-radius:0}
+.op .rb img,.bgme .mr img,#bgres .who .r img{border-radius:0}
 
 /* ================= BÀN CHƠI KIỂU NGỒI QUANH BÀN ================= */
 .bgnote{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:linear-gradient(180deg,#fff3d0,#f0d79a);color:#2b1a0c;border:2px solid #a8742f;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer;min-height:44px}
@@ -253,7 +253,7 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 .seat .sn{flex:1;min-width:0;line-height:1.05}
 .seat .sn b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .sn small{display:block;font-size:11.5px;color:#6a4a2a;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .rb{flex:none;width:24px;height:24px}.seat .rb img{width:100%;height:100%;mix-blend-mode:multiply}
+.seat .rb{flex:none;width:24px;height:24px}.seat .rb img{width:100%;height:100%}
 .seat .sl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .seat .bglife i{width:7px;height:13px}
 .seat .hc{font-size:12px;font-weight:bold;padding:0 5px;border-radius:8px;background:#efe0bd;border:1px solid #b08a50}
@@ -418,7 +418,7 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 .seat.sher,.bgme.sher{border:4px solid #c9952a;box-shadow:0 0 0 2px #5a3a08,0 0 0 5px #f6d77a,0 0 0 7px #8a5a10,0 8px 18px rgba(0,0,0,.6),0 0 22px rgba(255,210,90,.55);background-image:linear-gradient(180deg,rgba(255,236,170,.45),rgba(255,236,170,0) 40%),url(assets/ui/paper.jpg?v=1)}
 .bgme.sher{background-image:linear-gradient(180deg,rgba(255,220,120,.25),rgba(0,0,0,0) 50%),url(assets/ui/wood.jpg?v=1)}
 .seat.sher .sbadge,.bgme.sher .sbadge{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:42px;height:42px;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:bgstar 3s ease-in-out infinite}
-.seat.sher .sbadge img{width:100%;height:100%;mix-blend-mode:multiply;border-radius:50%}
+.seat.sher .sbadge img{width:100%;height:100%;border-radius:0}
 @keyframes bgstar{50%{transform:translateX(-50%) rotate(12deg) scale(1.08)}}
 .seat.sher .srib{position:absolute;left:-8px;right:-8px;bottom:-12px;z-index:4;text-align:center;font-size:10.5px;font-weight:bold;letter-spacing:.06em;color:#3a1a02;padding:2px 0;background:linear-gradient(180deg,#ffe9a0,#e0a62c 60%,#b07810);border:1.5px solid #5a3a08;box-shadow:0 3px 5px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
 .seat.sher .sn{padding-top:8px}
@@ -464,7 +464,7 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 .seat .srng .bgic,.tmr .bgic,.seat .hc .bgic{width:15px;height:15px;margin-right:2px}
 .bgban .t .bgic.bn{width:30px;height:30px;vertical-align:-6px}
 .bgheart .bgic{width:26px;height:26px}
-#bgres h3 img.tr{width:42px;height:42px;vertical-align:-10px;margin-right:6px;mix-blend-mode:multiply}
+#bgres h3 img.tr{width:42px;height:42px;vertical-align:-10px;margin-right:6px}
 #bgres td .bgic{width:18px;height:18px;margin-right:3px}
 .seat .dc .bgic{width:12px;height:12px;margin-right:2px;vertical-align:-1px}
 .bgme .rng .bgic{width:18px;height:18px}
@@ -490,7 +490,7 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 #bgintro .mine>div>b{font-size:22px;color:#6a1a0a}
 #bgintro .mine p{margin:4px 0;font-size:16px;line-height:1.35}
 #bgintro .rl{display:flex;gap:8px;align-items:center;font-size:14.5px;line-height:1.3;margin-top:4px}
-#bgintro .rl img{width:44px;height:44px;flex:none;mix-blend-mode:multiply}
+#bgintro .rl img{width:44px;height:44px;flex:none}
 #bgintro .lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 #bgintro .ic{display:flex;gap:8px;align-items:flex-start;padding:6px;border-radius:8px;background:rgba(255,250,236,.7);border:1.5px solid #b08a50}
 #bgintro .ic.sher{border-color:#c9952a;box-shadow:0 0 0 2px #f6d77a}
@@ -501,3 +501,54 @@ body:not(.ingame) #tb-box .tb-or{color:#f3dcaa!important}
 #bgintro .ft{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px}
 #bgintro .ft .bgbtn{font-size:18px;padding:10px 26px}#bgintro .ft small{color:#6a4a2a}
 @media (max-width:520px){#bgintro .mine .pt{width:80px;height:80px}#bgintro h3{font-size:22px}}
+/* ===== ĐIỆN THOẠI GỌN 1 MÀN HÌNH ===== */
+.seat .dc .lt{font-style:normal}
+@media (max-width:699px){
+  .bgtools{padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));gap:4px}
+  .bgtools a,.bgtools button{width:30px;height:30px}.bgtools a .bgic,.bgtools button .bgic{width:20px;height:20px}
+  .bgtools .ttl{font-size:15px;padding:1px 7px}
+  .bgmain{gap:5px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+  .bgnote{min-height:0;padding:3px 8px;border-width:2px}.bgnote .nl .bgic{width:22px;height:22px}.bgnote .nt b{font-size:13.5px}.bgnote .nt span{font-size:11.5px}.bgnote .nb{font-size:11px;padding:2px 6px}
+  .seat{padding:11px 5px 3px;gap:2px;border-width:3px}
+  .seat .sn small{font-size:10.5px}.seat .sn b{font-size:13px}
+  .seat .sr{gap:4px}.seat .pt{width:30px;height:30px;border-width:2px}
+  .seat .bglife i{width:6px;height:11px}.seat .hc{font-size:11px;padding:0 4px}.seat .hc .bgic{width:12px;height:12px}
+  .seat .sc{flex-direction:row;align-items:center;gap:3px;flex-wrap:wrap}
+  .seat .dc{font-size:10.5px;padding:0 3px;flex-direction:row;justify-content:center;gap:2px;line-height:1.3}.seat .dc .lt{display:none}
+  .seat .seq{gap:2px}.seat .none{display:none}
+  .eqm{width:22px}.eqm .ec{width:20px;height:24px;border-width:1.5px;border-radius:3px}.eqm i{display:none}
+  .seat .srng{font-size:10px;top:-9px}.seat .srng .bgic{width:11px;height:11px}
+  .seat .trn{font-size:9.5px;padding:0 5px}.seat .trn .tmr{font-size:9.5px}
+  .seat.sher .srib{font-size:8px;bottom:-9px}.seat.sher .sbadge{width:26px;height:26px;top:-14px;right:-6px}
+  .seat.sher .trn{bottom:10px!important}
+  .seat .aim{font-size:10px;padding:0 5px}
+  .ctr{padding-top:2px;gap:2px}.ctr .ctt{font-size:11.5px;padding:1px 6px}.ctr small{font-size:10px}
+  .ctr .pile{padding:2px;border-radius:8px}
+  /* khu của tôi */
+  .bgme{margin-top:0;padding:5px;gap:4px;display:grid;grid-template-columns:auto 1fr;column-gap:6px}
+  .bgme .mrow{grid-column:1/-1;padding:4px 6px;gap:6px}
+  .bgme .pt{width:42px;height:42px}
+  .bgme .mn{font-size:12.5px}.bgme .mn b{font-size:15px}.bgme .mn .mebadge{font-size:9.5px}
+  .bgme .mab{display:none}
+  .bgme .bglife i{width:8px;height:15px}.bgme .mlt{font-size:11.5px}
+  .bgme .mr{width:44px}.bgme .mr img{width:34px;height:34px}.bgme .mr small{font-size:9.5px}
+  .bgme .slots{grid-column:1;grid-row:2;gap:3px;overflow:visible}
+  .bgme .rng{grid-column:2;grid-row:2;font-size:11.5px;padding:3px 6px;line-height:1.25;align-self:stretch}
+  .bgme .rng .rx{display:none}.bgme .rng .ri{display:block}
+  .bgme.sher .mn::after{font-size:9px;padding:0 4px}
+  .slot{width:38px}.slot small{font-size:8.5px}.slot .bgc{--cw:36px}.slot .emp{width:36px;height:51px;font-size:8.5px;border-width:1.5px}
+  .slot .bgc .tx{display:none}
+  /* thanh lệnh */
+  .bgbar{padding:4px;gap:4px;min-height:0;border-width:2px}.bgbar .msg{font-size:12.5px;padding:3px 6px}
+  .bgbtn{font-size:13.5px;padding:6px 11px}
+  /* bài trên tay: 1 hàng cuộn ngang */
+  .bghand{--hw:62px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:visible;padding:12px 6px 6px;min-height:0;gap:4px;scrollbar-width:none}
+  .bghand::-webkit-scrollbar{display:none}
+  .bghand .bgc{flex:none}.bghand .bgc .tx{display:none}.bghand .bgc .ft{height:auto}
+}
+@media (max-width:699px){
+  .ctr.strip{flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0}
+  .ctr.strip .ctt{order:2;flex:1;min-width:0;max-width:44%;font-size:12px;text-align:left;padding:4px 7px}
+  .ctr.strip .piles{padding:6px 10px 4px;gap:8px;border-width:6px;border-radius:12px}
+  .seat .seq:empty,.seat .seq:has(.none){display:none}
+}
