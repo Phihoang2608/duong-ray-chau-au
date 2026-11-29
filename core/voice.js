@@ -5,8 +5,14 @@
   if (window.Voice) return;
   if (!window.RTCPeerConnection||!navigator.mediaDevices) return; // trình duyệt quá cũ: không hiện nút thoại, game vẫn chạy bình thường
   const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-  const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
-    {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+  /* MÁY CHỦ TRUNG CHUYỂN (TURN): cần khi 2 người khác mạng (4G / Wi-Fi nhà khác nhau). Đăng ký miễn phí ở metered.ca rồi dán vào đây:
+       url: 'https://TÊN-APP.metered.live/api/v1/turn/credentials?apiKey=KHÓA-API'   (hoặc servers: [ {urls:'turn:...',username:'...',credential:'...'} ]) */
+  const TURN_CFG=window.PBG_TURN||{url:'',servers:[]};
+  const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  let ICE=STUN;
+  async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extra=TURN_CFG.servers.slice();
+    if(TURN_CFG.url){ try{ const c=new AbortController(); setTimeout(()=>c.abort(),5000); const r=await fetch(TURN_CFG.url,{signal:c.signal}); const j=await r.json(); if(Array.isArray(j)) extra=extra.concat(j); }catch(e){} }
+    V.hasTurn=extra.length>0; ICE=STUN.concat(extra); }
   const V={ room:null, id:null, active:false, muted:false, stream:null, mq:null, peers:{}, ctx:null, an:null, speaking:false, err:'', open:false };
   const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const base=()=>'duongraychauau/v3voice/'+V.room.name+'/';
@@ -60,7 +66,8 @@
       h=`<h4>Nói chuyện trong phòng</h4><p>Bật mic để nói chuyện bằng giọng với mọi người đang ở trong phòng này. Nên dùng tai nghe để không bị vọng tiếng.</p>${V.err?`<p class="err">${esc(V.err)}</p>`:''}<div class="bt"><button class="g" data-a="join">Tham gia thoại</button><button data-a="close">Đóng</button></div>`;
     } else {
       const rows=[`<div class="row ${V.speaking&&!V.muted?'sp':''}" data-id="me"><i class="dot"></i><span>Bạn</span>${V.muted?'<small>tắt mic</small>':''}</div>`]
-        .concat(Object.keys(V.peers).map(id=>{ const q=V.peers[id]; return `<div class="row ${q.speaking?'sp':''}" data-id="${id}"><i class="dot"></i><span>${esc(nameOf(id))}</span><small>${q.ok?'':'đang nối…'}</small></div>`; }));
+        .concat(Object.keys(V.peers).map(id=>{ const q=V.peers[id]; return `<div class="row ${q.speaking?'sp':''}" data-id="${id}"><i class="dot"></i><span>${esc(nameOf(id))}</span><small>${q.ok?'đã nối':(q.bad?'không nối được':'đang nối…')}</small></div>`; }));
+      if(Object.keys(V.peers).some(i=>V.peers[i].bad)&&!V.hasTurn) rows.push('<p class="err" style="margin:6px 6px 0">Hai máy đang ở hai mạng khác nhau (4G / Wi-Fi) nên chưa nối được. Cần cấu hình máy chủ trung chuyển (TURN) cho web.</p>');
       if(!Object.keys(V.peers).length) rows.push('<p style="margin:6px 6px 0">Chưa có ai khác trong kênh thoại. Bảo bạn bè bấm "Thoại" nhé.</p>');
       h=`<h4>Đang thoại · ${1+Object.keys(V.peers).length} người</h4>${rows.join('')}<div class="bt"><button class="${V.muted?'g':'r'}" data-a="mute">${V.muted?'Bật mic':'Tắt mic'}</button><button data-a="leave">Rời thoại</button></div>`;
     }
@@ -96,12 +103,12 @@
 
   /* ---------- kết nối từng người ---------- */
   function mkPeer(id){
-    const pc=new RTCPeerConnection({iceServers:ICE}); const q={id,pc,seen:Date.now(),queue:[],ok:false,speaking:false,an:null,audio:null}; V.peers[id]=q;
+    const pc=new RTCPeerConnection({iceServers:ICE}); const q={id,pc,born:Date.now(),seen:Date.now(),queue:[],ok:false,bad:false,speaking:false,an:null,audio:null}; V.peers[id]=q;
     V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
     pc.onicecandidate=e=>{ if(e.candidate) send(id,{t:'ice',c:e.candidate}); };
     pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); if(!q.audio){ q.audio=document.createElement('audio'); q.audio.autoplay=true; q.audio.playsInline=true; q.audio.style.display='none'; document.body.appendChild(q.audio); }
       q.audio.srcObject=st; q.audio.play().catch(()=>{}); if(!q.an) q.an=mkAn(st); };
-    pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=(s==='connected'); clearTimeout(q.dt); ui();
+    pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=(s==='connected'); if(q.ok) q.bad=false; clearTimeout(q.dt); ui();
       if(s==='connected'){ try{ pc.getSenders().forEach(se=>{ if(se.track&&se.track.kind==='audio'){ const p=se.getParameters(); if(!p.encodings||!p.encodings.length) p.encodings=[{}]; p.encodings[0].maxBitrate=28000; se.setParameters(p).catch(()=>{}); } }); }catch(e){} }
       if(s==='failed'||s==='closed') drop(id);
       else if(s==='disconnected') q.dt=setTimeout(()=>{ if(V.peers[id]===q&&q.pc.connectionState!=='connected') drop(id); },6000); };
@@ -119,7 +126,7 @@
   }
   async function flush(q){ const l=q.queue.splice(0); for(const c of l) await q.pc.addIceCandidate(c).catch(()=>{}); }
   function drop(id,quiet){ const q=V.peers[id]; if(!q) return; clearTimeout(q.dt); try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete V.peers[id]; if(!quiet) ui(); }
-  setInterval(()=>{ if(!V.active) return; hello(); const now=Date.now(); Object.keys(V.peers).forEach(id=>{ if(now-V.peers[id].seen>14000&&!V.peers[id].ok) drop(id); else if(now-V.peers[id].seen>30000) drop(id); }); },3000);
+  setInterval(()=>{ if(!V.active) return; hello(); const now=Date.now(); Object.keys(V.peers).forEach(id=>{ const q=V.peers[id]; if(now-q.seen>14000&&!q.ok) drop(id); else if(now-q.seen>30000) drop(id); else if(!q.ok&&!q.bad&&now-q.born>9000){ q.bad=true; ui(); } }); },3000);
 
   /* ---------- điều khiển ---------- */
   async function start(){
@@ -127,7 +134,7 @@
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ V.err='Trình duyệt này không cho dùng mic (cần mở bằng https).'; return ui(); }
     try{ V.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
     catch(e){ V.err=(e&&e.name==='NotAllowedError')?'Bạn chưa cho phép dùng mic. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ và cho phép micro.':'Không mở được mic. Kiểm tra lại thiết bị nhé.'; return ui(); }
-    V.active=true; V.muted=false; V.an=mkAn(V.stream); if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume();
+    await loadIce(); V.active=true; V.muted=false; V.an=mkAn(V.stream); if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume();
     document.querySelectorAll('audio').forEach(a=>a.play&&a.play().catch(()=>{}));
     connectMq(0); ui();
   }
