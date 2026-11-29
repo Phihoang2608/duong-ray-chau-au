@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gánh Xiếc">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Gánh Xiếc | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261128dice"></script>
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+<script>
+Table.init({ diceOrder:true, id:'ganh-xiec', prefix:'gx', title:'Gánh Xiếc', tagline:'Đánh bộ bài, nhặt lá, đừng để dư bài trên tay',
+  minPlayers:3, maxPlayers:5, botOptions:[2,3,4], defaultBots:2, turnLimit:60, botDelay:900, difficulty:true,
+  newGame:GX.newGame, apply:GX.apply, tick:GX.tick, whoActs:GX.whoActs, botAction:GX.botAction, timeoutAction:GX.timeoutAction,
+  render:GXUI.render, tickView:GXUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> sau mỗi người một vòng, ai nhiều điểm nhất thắng.</p>
+  <p><b>Lá bài:</b> mỗi lá có 2 số, số đang nhìn thấy là số của lá. <b>Không được xếp lại thứ tự bài trên tay.</b> Đầu mỗi vòng bạn được lật cả tay bài (đổi hết số trên mặt sang số ở góc kia) hoặc giữ nguyên.</p>
+  <p><b>Bộ bài:</b> các lá nằm liền nhau trên tay và là <b>bộ</b> (cùng số) hoặc <b>sảnh</b> (số liền nhau tăng hoặc giảm dần, ví dụ 3 4 5). 1 lá cũng là bộ.</p>
+  <p><b>Mạnh yếu:</b> nhiều lá hơn thì mạnh hơn. Cùng số lá thì bộ mạnh hơn sảnh. Cùng loại thì số lớn hơn mạnh hơn.</p>
+  <p><b>Mỗi lượt chọn 1 trong 2:</b></p>
+  <p>• <b>Đánh:</b> đánh ra 1 bộ mạnh hơn bộ đang ở trên bàn. Bộ cũ trên bàn được bạn thu về làm điểm (1 lá = 1 điểm). Người mở đầu vòng đánh bộ nào cũng được.</p>
+  <p>• <b>Nhặt lá:</b> lấy 1 lá ở đầu trái hoặc phải của bộ trên bàn, thêm vào tay bài ở chỗ bạn chọn (được lật số). Chủ bộ đó nhận 1 vé = 1 điểm.</p>
+  <p><b>Nhặt &amp; Đánh:</b> mỗi người 1 lần trong cả trò, vừa nhặt xong được đánh luôn trong lượt đó.</p>
+  <p><b>Hết vòng</b> khi có người hết bài, hoặc khi đến lượt chủ bộ trên bàn mà không ai hơn được. Mỗi người tính: lá đã thu + vé nhận được − số lá còn trên tay.</p>
+  <p><b>Số người:</b> 3 đến 5 người (thiếu thì thêm máy).</p>` });
+</script>
+</body>
+</html>
