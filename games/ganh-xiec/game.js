@@ -24,13 +24,13 @@ const GX=(()=>{
   function startRound(S,t){ const N=S.N; S.round++; S.first=(S.round-1)%N; S.turn=S.first;
     const d=shuffle(deckFor(N).map(v=>({v,u:Math.random()<.5?0:1}))), per=Math.floor(d.length/N);
     S.hands=[]; for(let i=0;i<N;i++) S.hands.push(d.slice(i*per,(i+1)*per));
-    S.table={cards:[],owner:-1}; S.pts=S.seats.map(()=>0); S.tok=S.seats.map(()=>0); S.step='flip'; S.flipDone=0; S.turnAt=t;
+    S.table={cards:[],owner:-1}; S.pts=S.seats.map(()=>0); S.tok=S.seats.map(()=>0); S.sas=S.seats.map(()=>false); S.step='flip'; S.flipDone=0; S.turnAt=t;
     S.log.unshift('Vòng '+S.round+'/'+S.rounds+': mỗi người được lật cả tay bài hoặc giữ nguyên.'); }
   const nm=(S,i)=>S.seats[i].name;
   function nextTurn(S,t){ const nxt=(S.turn+1)%S.N; S.turnAt=t; S.turns++;
-    if(S.table.owner===nxt){ endRound(S,t,'Cả bàn không ai hơn được '+nm(S,nxt)+'.'); return; }
+    if(S.table.owner===nxt){ endRound(S,t,'Cả bàn không ai hơn được '+nm(S,nxt)+'.',nxt); return; }
     S.turn=nxt; S.step='act'; }
-  function endRound(S,t,why){ const rs=S.seats.map((_,i)=>({cap:S.pts[i],tok:S.tok[i],hand:S.hands[i].length,total:S.pts[i]+S.tok[i]-S.hands[i].length}));
+  function endRound(S,t,why,zero){ const rs=S.seats.map((_,i)=>{ const hl=i===zero?0:S.hands[i].length; return {cap:S.pts[i],tok:S.tok[i],hand:hl,total:S.pts[i]+S.tok[i]-hl}; });
     rs.forEach((r,i)=>S.scores[i]+=r.total); S.rs={round:S.round,rows:rs,why}; S.log.unshift('Hết vòng '+S.round+'. '+why);
     if(S.round>=S.rounds){ S.phase='over'; let b=0; S.scores.forEach((s,i)=>{ if(s>S.scores[b]) b=i; }); S.winner=b; S.log.unshift(nm(S,b)+' thắng!'); S.turnAt=t; return; }
     startRound(S,t); }
