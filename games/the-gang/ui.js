@@ -75,9 +75,18 @@ const TGUI=(()=>{
     }
     shownBoard=vis; lastRound=S.round;
   }
+  function pop(c,S,from){
+    if(!S) return; const n=S.n, r=S.round, old=document.querySelector('.tgpop'); if(old) old.remove();
+    const mean=c===1?'Bài yếu nhất cả bàn':c===n?'Bài mạnh nhất cả bàn':'Mạnh hơn '+(c-1)+' người · yếu hơn '+(n-c)+' người';
+    const d=document.createElement('div'); d.className='tgpop';
+    let sp=''; for(let i=0;i<10;i++){ const a=i*36+Math.random()*20; sp+=`<i style="--a:${a}deg;--d:${110+Math.random()*60}px;--s:${.6+Math.random()*.7}">◆</i>`; }
+    d.innerHTML=`<div class="pcard"><div class="rays"></div>${sp}<div class="pchip">${TGArt.chip(r,c)}</div>
+      <div class="ptt">Chip ${TGArt.CH[r].n} · số ${c}/${n}</div><div class="psb">${mean}</div>${from>=0?`<div class="pst">Giật từ ${Table.API.esc(S.seats[from].name)}!</div>`:''}</div>`;
+    document.body.appendChild(d); setTimeout(()=>d.classList.add('out'),1250); setTimeout(()=>d.remove(),1650);
+  }
   function tickView(){}
   function onClick(e){ const api=Table.API;
-    const c=e.target.closest('[data-chip]'); if(c&&!c.disabled){ api.act({t:'take',c:+c.dataset.chip}); return; }
+    const c=e.target.closest('[data-chip]'); if(c&&!c.disabled){ const S=window.__S, n=+c.dataset.chip, from=S?S.pick[S.round].indexOf(n):-1; if(api.act({t:'take',c:n})) pop(n,S,from); return; }
     const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; SFX.pop(); const a=b.dataset.a;
     if(a==='again'){ api.rematch(); return; } api.act({t:a}); }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };

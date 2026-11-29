@@ -63,13 +63,30 @@ const TGArt=(()=>{
   function mask(sz){ return `<svg viewBox="0 0 100 52" width="${sz||60}" xmlns="http://www.w3.org/2000/svg"><path d="M3 12Q28-2 50 8 72-2 97 12 100 32 80 44 66 50 56 36 50 32 44 36 34 50 20 44 0 32 3 12z" fill="#15151c" stroke="url(#tgGold)" stroke-width="2.200"/><ellipse cx="28" cy="25" rx="11" ry="6.500" fill="#f4e7b8" transform="rotate(12 28 25)"/><ellipse cx="72" cy="25" rx="11" ry="6.500" fill="#f4e7b8" transform="rotate(-12 72 25)"/><circle cx="28" cy="25" r="3" fill="#15151c"/><circle cx="72" cy="25" r="3" fill="#15151c"/></svg>`; }
   function siren(sz){ return `<svg viewBox="0 0 80 80" width="${sz||60}" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="58" width="52" height="12" rx="3" fill="#39424d" stroke="#1a2028" stroke-width="1.500"/><path d="M20 58Q20 18 40 18 60 18 60 58z" fill="#e5322d" stroke="#7d1212" stroke-width="2"/><path d="M28 54Q28 28 40 26" fill="none" stroke="#ffb3ae" stroke-width="3.500" stroke-linecap="round"/><g stroke="#ff6a5f" stroke-width="3.500" stroke-linecap="round"><path d="M40 6V12"/><path d="M10 16 15 21"/><path d="M70 16 65 21"/><path d="M4 38H11"/><path d="M76 38H69"/></g></svg>`; }
   function bag(sz){ return `<svg viewBox="0 0 80 90" width="${sz||50}" xmlns="http://www.w3.org/2000/svg"><path d="M26 18Q40 8 54 18 50 28 40 28 30 28 26 18z" fill="#8a6a2a" stroke="#4a3510" stroke-width="2"/><path d="M26 28Q4 50 10 74 14 84 40 84 66 84 70 74 76 50 54 28z" fill="#a97f34" stroke="#4a3510" stroke-width="2.500"/><path d="M30 29Q40 34 50 29" fill="none" stroke="#4a3510" stroke-width="3"/><text x="40" y="66" text-anchor="middle" font-family="Times New Roman,serif" font-weight="bold" font-size="30" fill="#fff0b8" stroke="#4a3510" stroke-width="1">$</text></svg>`; }
-  function chip(r,num,cls){ defs(); const q=CH[r]; let notch='';
-    return `<svg class="tgchip ${cls||''}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cg${r}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${q.a}"/><stop offset="1" stop-color="${q.b}"/></radialGradient></defs>
-      <circle cx="50" cy="50" r="48" fill="url(#cg${r})" stroke="${q.ring}" stroke-width="2"/>
-      <circle cx="50" cy="50" r="42" fill="none" stroke="${r===0?'#8d8a7c':'#fff'}" stroke-width="9" stroke-dasharray="13.200 13.200" opacity="${r===0?.55:.85}"/>
-      <circle cx="50" cy="50" r="33" fill="${q.b}" stroke="${q.ring}" stroke-width="1.500" opacity=".55"/>
-      <circle cx="50" cy="50" r="31" fill="url(#cg${r})" stroke="${r===0?'#8d8a7c':'#fff'}" stroke-width="1.500"/>
-      <text x="50" y="${num>9?62:63}" text-anchor="middle" font-family="Times New Roman,serif" font-weight="bold" font-size="${num>9?30:36}" fill="${q.ink}" ${r===0?'':'stroke="rgba(0,0,0,.25)" stroke-width=".8"'}>${num}</text></svg>`; }
+  const PAL=[
+    {rim:['#fbfcff','#8995a8'],bar:'#1b2433',num:['#ffffff','#aebbd0'],ring:'#dfe6f1'},
+    {rim:['#ffe99a','#a8730a'],bar:'#3a2a05',num:['#fff3c4','#e2ad2e'],ring:'#ffefb0'},
+    {rim:['#ffbb80','#a8400a'],bar:'#3a1604',num:['#ffe2c8','#ff9a4d'],ring:'#ffd9b8'},
+    {rim:['#ff9a90','#7d1010'],bar:'#2e0707',num:['#ffdad6','#ff6a60'],ring:'#ffd0cc'} ];
+  function chip(r,num,cls){ defs(); const q=PAL[r]; let bars='',dots='';
+    for(let i=0;i<12;i++) bars+=`<rect x="46.500" y="2.800" width="7" height="10" rx="2" fill="${q.bar}" opacity=".88" transform="rotate(${i*30} 50 50)"/><rect x="48" y="4.200" width="4" height="3" rx="1" fill="${q.ring}" opacity=".9" transform="rotate(${i*30} 50 50)"/>`;
+    for(let i=0;i<4;i++) dots+=`<path d="M50 16.500l2.600 3-2.600 3-2.600-3z" fill="${q.ring}" transform="rotate(${i*90} 50 50)"/>`;
+    const fs=num>9?30:38;
+    return `<svg class="tgchip ${cls||''}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="cr${r}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${q.rim[0]}"/><stop offset=".55" stop-color="${q.rim[1]}"/><stop offset="1" stop-color="${q.rim[0]}" stop-opacity=".85"/></linearGradient>
+      <radialGradient id="cf${r}" cx=".4" cy=".3" r=".95"><stop offset="0" stop-color="#2a3d63"/><stop offset=".6" stop-color="#101b30"/><stop offset="1" stop-color="#060c18"/></radialGradient>
+      <linearGradient id="cn${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${q.num[0]}"/><stop offset="1" stop-color="${q.num[1]}"/></linearGradient>
+      <clipPath id="cc${r}"><circle cx="50" cy="50" r="48"/></clipPath></defs>
+      <circle cx="50" cy="52" r="48" fill="rgba(0,0,0,.35)"/>
+      <circle cx="50" cy="50" r="48.500" fill="url(#cr${r})" stroke="#0a0f1a" stroke-width="1.200"/>
+      ${bars}
+      <circle cx="50" cy="50" r="37" fill="url(#cr${r})" stroke="#0a0f1a" stroke-width=".8"/>
+      <circle cx="50" cy="50" r="34.500" fill="url(#cf${r})" stroke="${q.ring}" stroke-width="1.600"/>
+      <circle cx="50" cy="50" r="30.500" fill="none" stroke="${q.ring}" stroke-width=".7" stroke-dasharray="1 3.200" opacity=".85"/>
+      ${dots}
+      <text x="50" y="${num>9?60:62}" text-anchor="middle" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="${fs}" fill="url(#cn${r})" stroke="rgba(0,0,0,.55)" stroke-width=".6" paint-order="stroke">${num}</text>
+      <text x="50" y="76.500" text-anchor="middle" font-family="Times New Roman,serif" font-size="6.200" letter-spacing="2.200" fill="${q.ring}" opacity=".8">GANG</text>
+      <g clip-path="url(#cc${r})"><ellipse cx="34" cy="24" rx="30" ry="15" fill="#fff" opacity=".22" transform="rotate(-28 34 24)"/><path d="M8 62Q50 100 92 62 80 92 50 98 20 92 8 62z" fill="#000" opacity=".14"/></g></svg>`; }
   function back(cls){ defs(); return `<svg class="tgc back ${cls||''}" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><rect x="1.500" y="1.500" width="97" height="137" rx="9" fill="#0e2742" stroke="#e2ad2e" stroke-width="2.500"/><rect x="7" y="7" width="86" height="126" rx="5" fill="url(#tgLat)" stroke="#e2ad2e" stroke-width="1.200"/><g transform="translate(50 70)"><circle r="22" fill="#0e2742" stroke="url(#tgGold)" stroke-width="2.500"/><circle r="15" fill="none" stroke="#e2ad2e" stroke-width="1" stroke-dasharray="2 3"/><g stroke="url(#tgGold)" stroke-width="2.500" stroke-linecap="round"><path d="M0-11V11M-11 0H11M-8-8 8 8M8-8-8 8"/></g><circle r="3.500" fill="url(#tgGold)"/></g></svg>`; }
   return { CH, defs, card, back, chip, vaultDoor, mask, siren, bag, RL };
 })();
