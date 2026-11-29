@@ -85,7 +85,7 @@ const BGUI=(()=>{
     an.onfinish=()=>{ el.remove(); if(toEl&&toEl.style) toEl.style.visibility=''; BGS.slap(); const p={x:tx,y:ty}; particles(p,6,{colors:['#d9b77a','#c79a5a','#f0dcae'],dist:36,size:7,dur:500});  onLand&&onLand(); }; }
   function dealTo(seat,ME,n,delay){ const d=deckEl(); if(!d) return; const r=d.getBoundingClientRect(); const to=seat===ME?(root.querySelector('.bghand')||null):seatEl(seat); if(!to) return; const tr=to.getBoundingClientRect();
     for(let k=0;k<Math.min(n,4);k++) throwCard(A.back(''),r,{left:tr.left+tr.width/2-30+k*14,top:tr.top+tr.height/2-40,width:60,height:85},{delay:(delay||0)+k*120,spin:(Math.random()-.5)*60,scale:.8,hideDest:false}); }
-  function hearts(i,n){ const p=ctr(rectOfSeat(i)); if(!p) return; for(let k=0;k<(n||6);k++){ const e=mk('bgheart',BGI.ic('heal'),p.x+(Math.random()-.5)*70,p.y+20); e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-80%) scale(1.2)',opacity:1,offset:.25},{transform:`translate(calc(-50% + ${(Math.random()-.5)*40}px),-${160+Math.random()*60}%) scale(.9)`,opacity:0}],{duration:1300,delay:k*90,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); } }
+  function hearts(i,n){ const p=ctr(rectOfSeat(i)); if(!p) return; for(let k=0;k<(n||6);k++){ const e=mk('bgplus','+',p.x+(Math.random()-.5)*70,p.y+20); e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-80%) scale(1.2)',opacity:1,offset:.25},{transform:`translate(calc(-50% + ${(Math.random()-.5)*40}px),-${160+Math.random()*60}%) scale(.9)`,opacity:0}],{duration:1300,delay:k*90,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); } }
   function redVignette(){ const v=mk('bgvig'); v.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:900}).onfinish=()=>v.remove(); }
   function explode(i){ const p=ctr(rectOfSeat(i)); if(!p) return; flash('#ffb060',420,.85); screenShake(16,800); fireball(p,1.8); later(120,()=>fireball({x:p.x+30,y:p.y-20},1.2)); bangWord(p,'BÙM!',1.3); smoke(p,9); }
   function jailDrop(i){ const el=seatEl(i); if(!el) return; const r=el.getBoundingClientRect(); const b=mk('bgbars',null,r.left,r.top); b.style.width=r.width+'px'; b.style.height=r.height+'px';
@@ -119,8 +119,8 @@ const BGUI=(()=>{
       else if(k==='hurt'){ const dl=d+150; later(dl,()=>{ BGS.ouch(.1,S.P[e.seat].role==='sher'||Math.random()<.5); shake(e.seat,ME); hole(e.seat); floatAt(e.seat,ME,'−'+e.n+' máu','hurt',-10); if(e.seat===ME) redVignette(); }); }
       else if(k==='miss'){ later(d,()=>{ BGS.whoosh(); BGS.ricochet(.15); dodge(e.seat,S.pend&&S.pend.from!=null?S.pend.from:lastShooter); }); }
       else if(k==='barrel'){ later(d+300,()=>{ BGS.clang(); BGS.ricochet(.05); dodge(e.seat,lastShooter); particles(ctr(rectOfSeat(e.seat)),10,{colors:['#a0612b','#6e3e16','#d9a060'],dist:60,size:7}); }); }
-      else if(k==='beer'||k==='sid'){ later(d+200,()=>{ BGS.gulp(); hearts(e.seat,6); floatAt(e.seat,ME,'+1 máu','heal'); }); }
-      else if(k==='saloon'){ later(d+200,()=>{ BGS.piano(); S.seats.forEach((_,i)=>{ if(!S.P[i].dead){ hearts(i,4); floatAt(i,ME,'+1','heal'); } }); }); banner(BGI.ic('heal','bn')+' Quán rượu!','Mọi người hồi 1 máu',1500); }
+      else if(k==='beer'||k==='sid'){ later(d+200,()=>{ BGS.gulp(); hearts(e.seat,5); }); }
+      else if(k==='saloon'){ later(d+200,()=>{ BGS.piano(); S.seats.forEach((_,i)=>{ if(!S.P[i].dead){ hearts(i,3); } }); }); banner(BGI.ic('heal','bn')+' Quán rượu!','Mọi người hồi 1 máu',1500); }
       else if(k==='boom'){ later(d,()=>{ BGS.boom(); explode(e.seat); }); d+=900; }
       else if(k==='dynpass'){ later(d,()=>BGS.fuse()); }
       else if(k==='die'){ later(d+300,()=>{ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'}); banner(BGI.ic('skull','bn')+' '+N(e.seat)+' gục ngã',(e.seat===ME?'Bạn':'Vai')+': '+BG_ROLE[e.role].n,2400); }); }
@@ -156,7 +156,7 @@ const BGUI=(()=>{
   const eqHas=(P,k)=>BG.eqK(P,k)!=null;
   function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
-  function geo(n){ const W=Math.min(innerWidth,1300)-12, ph=W<700;
+  function geo(n){ const LP=innerHeight<=520&&innerWidth>innerHeight; const W=LP?Math.floor((innerWidth-24)/2):Math.min(innerWidth,1300)-12, ph=W<700||innerHeight<=520;
     const sw=ph?Math.min(128,Math.floor((W-12)/3)):(W<1000?150:168), sh=ph?92:214, g=ph?6:12;
     if(ph){ const cols=n<=2?n:3, rows=Math.ceil(n/cols), cw=Math.floor((W-(cols-1)*g)/cols), pos=[]; for(let k=0;k<n;k++){ const r=Math.floor(k/cols), c=k%cols, inRow=Math.min(cols,n-r*cols), off=(W-(inRow*cw+(inRow-1)*g))/2; pos.push({x:off+c*(cw+g),y:10+r*(sh+g+8)}); }
       const top=10+rows*(sh+g+8); return {W,H:top+80,sw:cw,sh,ph,pos,cx0:0,cx1:0,cy0:top,strip:true}; }
@@ -193,11 +193,12 @@ const BGUI=(()=>{
       ${slotsHtml(S,ME)}</div>`; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
     return `<div class="ctr ${G.strip?'strip':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?46:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-90)/2.6,(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
-      <div class="pile dis">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
+      <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
       ${f?`<div class="flip"><div class="row">${f.ids.map(id=>A.card(id,'sm')).join('')}</div><small>Rút thử: ${f.why} <b class="${f.ok?'ok':'no'}">${f.ok?'thành công':'thất bại'}</b></small></div>`:''}</div>
       <div class="ctt">${statusLine(S,ME)}</div></div>`; }
   const LOGIC={'⚔':'gun','🏹':'range','🧨':'deck','🛒':'bag','🔫':'gun','💊':'heal','🍺':'heal','🃏':'hand','⛓':'jail','🦅':'skull','🤠':'star','🤚':'hand','🛢':'dodge','😱':'skull','🔓':'jail','🔀':'deck','💰':'bag','💨':'dodge','💥':'gun','💢':'hand','💀':'skull','🏆':'star','🎴':'deck','🎒':'gun','🍻':'heal','🍸':'heal','❤':'heal','📦':'deck','🐎':'deck','🎲':'deck'};
   function logLine(t){ t=String(t||''); const m=t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u); let ic='horn'; if(m){ ic=LOGIC[m[1]]||'horn'; t=t.slice(m[0].length); } t=t.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu,''); return {ic,t}; }
+  function logBar(S){ const LG=S.log.filter(l=>!/^Bốc thăm thứ tự/.test(l)); const x=logLine(LG[0]); return `<div class="logl" data-a="hist" title="Bấm để xem toàn bộ nhật ký">${BGI.ic(x.ic)}<span>${E(x.t)}</span><i>Nhật ký</i></div>`; }
   function noteHtml(S){ const LG=S.log.filter(l=>!/^Bốc thăm thứ tự/.test(l)), L=LG.map(logLine).map(x=>x.t); return `<div class="bgnote" data-a="hist" title="Bấm để xem toàn bộ nhật ký"><span class="nl">${BGI.ic(logLine(LG[0]).ic)}</span><div class="nt"><b>${E(L[0]||'')}</b>${L[1]?`<span>${E(L[1])}</span>`:''}</div><span class="nb">Nhật ký</span></div>`; }
   function statusLine(S,ME){ const N=i=>'<b>'+E(S.seats[i].name)+'</b>';
     if(S.phase==='over') return 'Ván đấu đã kết thúc.';
@@ -216,13 +217,13 @@ const BGUI=(()=>{
       if(p.k==='ind') return `<div class="msg">Bộ lạc tấn công! Bỏ 1 lá <b>BANG!</b> hoặc mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bỏ 1 BANG!</button><button class="bgbtn red" data-a="take">Mất 1 máu</button>${sid}`;
       if(p.k==='duel'){ const o=ME===p.a?p.b:p.a; return `<div class="msg">${BGI.ic('gun')} Đấu súng với ${N(o)}! Bỏ 1 lá <b>BANG!</b> để bắn trả, hoặc chịu thua mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bắn trả BANG!</button><button class="bgbtn red" data-a="take">Chịu thua</button>${sid}`; } }
     if(S.step==='store'&&S.store) return `<div class="msg">${BGI.ic('bag')} Chợ phiên: ${S.store.who===ME?'<b>chọn 1 lá</b> bạn muốn lấy.':N(S.store.who)+' đang chọn…'}</div>`;
-    if(S.turn!==ME){ const w=BG.whoActs(S)[0]; return `<div class="msg">Đang chờ ${w!=null?N(w):''}…</div>`; }
+    if(S.turn!==ME){ return ''; }
     if(S.step==='draw'){ let b=`<div class="msg">Chọn cách rút bài đầu lượt (${BG.CH[P.ch].n}):</div><button class="bgbtn pri" data-src="deck">Rút 2 lá chồng bài</button>`;
       if(P.ch==='pedro'&&S.disc.length) b+=`<button class="bgbtn" data-src="disc">Nhặt ${TN(K(S.disc[S.disc.length-1]))} ở chồng bỏ + 1 lá</button>`;
       if(P.ch==='jesse') BG.others(S,ME).filter(j=>S.P[j].hand.length).forEach(j=>{ b+=`<button class="bgbtn" data-src="${j}">Móc tay ${E(S.seats[j].name)}</button>`; });
       return b; }
     if(S.step==='kit') return `<div class="msg">Người Dò Đường: chọn 2 trong 3 lá.</div>`;
-    if(S.step==='discard'){ const n=P.hand.length-P.life; return `<div class="msg">Cuối lượt: bài trên tay nhiều hơn máu. Chọn <b>${n} lá</b> để bỏ (${picks.length}/${n}).</div><button class="bgbtn pri" data-a="discok" ${picks.length===n?'':'disabled'}>Bỏ bài</button>`; }
+    if(S.step==='discard'){ const n=P.hand.length-P.life; return `<div class="msg">${BGI.ic("hand")} BỎ BÀI CUỐI LƯỢT: bạn giữ tối đa <b>${P.life}</b> lá (bằng số máu). Chạm chọn <b>${n} lá</b> để bỏ — đã chọn <b>${picks.length}/${n}</b>.</div><button class="bgbtn pri" data-a="discok" ${picks.length===n?'':'disabled'}>Bỏ bài</button>`; }
     if(S.step==='play'){
       if(sel!=null&&P.hand.includes(sel)){ const k=K(sel), t=BG.TYPE[k];
         if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${k==='panic'?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
@@ -311,9 +312,9 @@ const BGUI=(()=>{
     const n=S.seats.length, order=[]; if(ME>=0){ for(let k=1;k<n;k++) order.push((ME+k)%n); } else for(let k=0;k<n;k++) order.push(k);
     let h=`<div class="bgtools"><b class="ttl"><span class="tf">Bang! Miền Viễn Tây</span><span class="ts">Bang!</span></b><a href="../../index.html" title="Menu trò chơi">${BGI.ic('home')}</a><button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">${BGI.ic('chat')}<i class="cu"></i></button>
       <button data-tool="app" data-pbg-app title="Tải app">${BGI.ic('app')}</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">${BGI.ic('acc')}</button><button data-tool="fs" title="Toàn màn hình">${BGI.ic('fs')}</button><button data-a="hist" title="Nhật ký ván">${BGI.ic('log')}</button><button data-tool="snd" title="Âm thanh">${BGI.ic(SFX.on===false?'sndoff':'snd')}</button><button data-tool="mus" title="Nhạc nền" class="${BGS.musicOn?'':'off'}">${BGI.ic('mus')}</button><button data-tool="rules" title="Luật chơi">${BGI.ic('rules')}</button></div>
-      <div class="bgmain">${noteHtml(S)}`;
+      <div class="bgmain">`;
     { const opp=order.filter(i=>i!==ME), G=geo(opp.length); h+=`<div class="bgtable" style="height:${G.H}px;width:${G.W}px"><div class="felt" style="left:${G.sw*.42}px;right:${G.sw*.42}px;top:${G.sh*.4}px;bottom:-30px"></div>${opp.map((i,k)=>seatHtml(S,i,ME,api,acts,tg,G.pos[k],G)).join('')}${centerHtml(S,ME,api,G)}</div>`; }
-    if(P){ h+=mePanel(S,ME,api,acts)+`<div class="bgbar">${barHtml(S,ME,api)}</div>`+handHtml(S,ME); }
+    if(P){ const dsc=S.step==='discard'&&S.turn===ME&&S.phase==='play'; h+=mePanel(S,ME,api,acts)+`<div class="bgbar ${dsc?'disc':''}">${logBar(S)}${barHtml(S,ME,api)}</div>`+handHtml(S,ME).replace('class="bghand"',`class="bghand ${dsc?'disc':''}"`); } else h+=`<div class="bgbar">${logBar(S)}</div>`;
     h+=`</div>${overlays(S,ME)}`;
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
@@ -321,7 +322,7 @@ const BGUI=(()=>{
     fitPhone();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
-  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; if(innerWidth>=700) return; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.7,(have-2)/need).toFixed(3); }
+  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; if(innerWidth>=700&&innerHeight>520) return; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.7,(have-2)/need).toFixed(3); }
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); root.querySelectorAll('.tmr').forEach(t=>{ const b=t.querySelector('.tms'); if(b&&b.textContent!==String(left)) b.textContent=left; t.classList.toggle('low',left<=10); }); }
   /* ---------- bấm ---------- */
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const P=ME>=0?S.P[ME]:null; const rr=()=>render(S,ME,api);
