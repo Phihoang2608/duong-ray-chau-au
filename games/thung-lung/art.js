@@ -121,6 +121,9 @@ const TLART=(()=>{
   };
 
   const animal=(k,px)=>`<svg viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true">${DEFS}${(AN[k]||WAN[k])()}</svg>`;
+  // ảnh con vật vẽ bằng Gemini (nếu có), không thì dùng hình vẽ code
+  const IMGS=new Set([]);
+  const art=(k,px)=>IMGS.has(k)?`<img src="assets/an/${k}.webp" alt="" loading="lazy">`:animal(k,px);
   // ---- sơ đồ mẫu trên thẻ ----
   function pattern(cells,kind,o){ o=o||{}; const s=o.s||15, R=s*.62, pts=[]; let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
     cells.forEach((cl,i)=>{ const d=i?TL_DIRS[cl[0]]:[0,0]; const x=s*1.5*d[0], y=s*S3*(d[1]+d[0]/2); pts.push([x,y,i?cl[1]:cl[0]]); minx=Math.min(minx,x); maxx=Math.max(maxx,x); miny=Math.min(miny,y); maxy=Math.max(maxy,y); });
@@ -133,7 +136,7 @@ const TLART=(()=>{
   // ---- thẻ con vật / thì thầm ----
   function card(h,o){ o=o||{}; const kind=h.kind, cd=kind==='a'?TL_ANIMALS[h.id]:TL_WHISPERS[h.id], n=h.n||0, oc=TL_CODESTACK[cd.cells[0][0]].slice(-1)[0];
     const trk=kind==='a'?cd.s.map((v,i)=>`<i class="${i<n?'on':''}"><b>${v}</b></i>`).join(''):[0,1].map(i=>`<i class="w ${i<n?'on':''}"></i>`).join('')+'<em>2 / 5đ</em>';
-    return `<div class="hc ${kind} ${o.cls||''}" ${o.attr||''}><div class="art" style="background:${kind==='w'?'linear-gradient(160deg,#f1e8ff,#cdb8f5)':TINT[oc]}">${animal(cd.k,o.big?92:70)}</div><div class="nm">${cd.name}${kind==='w'?'<small>Thì thầm</small>':''}</div><div class="pt">${pattern(cd.cells,kind,{s:o.big?17:13})}</div><div class="trk">${trk}</div></div>`; }
+    return `<div class="hc ${kind} ${o.cls||''}" ${o.attr||''}><div class="art" style="background:${kind==='w'?'linear-gradient(160deg,#f1e8ff,#cdb8f5)':TINT[oc]}">${art(cd.k,o.big?92:70)}</div><div class="nm">${cd.name}${kind==='w'?'<small>Thì thầm</small>':''}</div><div class="pt">${pattern(cd.cells,kind,{s:o.big?17:13})}</div><div class="trk">${trk}</div></div>`; }
   // ---- Đền thánh ----
   function tile(id,o){ o=o||{}; const t=TL_SANCTS[id], R=17; let g=DEFS; const cy=62;
     g+=stack(t.rec,40,cy,R,.95); 

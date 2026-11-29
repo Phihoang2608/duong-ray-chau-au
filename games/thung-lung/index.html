@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Thung Lũng Hòa Sắc">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=2a">
+<link rel="stylesheet" href="style.css?v=2c">
 <title>Thung Lũng Hòa Sắc | Phi Board Games</title>
 </head>
 <body>
@@ -18,16 +18,16 @@
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261129opt"></script>
-<script src="game.js?v=2a"></script>
-<script src="art.js?v=2b"></script>
-<script src="ui.js?v=2a"></script>
+<script src="game.js?v=2c"></script>
+<script src="art.js?v=2c"></script>
+<script src="ui.js?v=2c"></script>
 <script>
 Table.init({ diceOrder:true, id:'thung-lung', prefix:'tl', title:'Thung Lũng Hòa Sắc', tagline:'Xếp đất, nuôi thú, tạo nên thung lũng hài hòa',
   minPlayers:1, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:120, botDelay:700, difficulty:true,
-  options:[{id:'mode',label:'Bản chơi',def:'full',choices:[['full','Crescendo đầy đủ: Đền thánh + Thì thầm (bảng C)'],['sanc','Thêm Đền thánh (bảng A)'],['whis','Thêm Thì thầm (bảng D)'],['base','Cơ bản (bảng A)']]}],
+  options:[{id:'mode',label:'Chọn phần chơi',def:'base',choices:[['base','Phần 1: Cơ bản (dễ, cho người mới)'],['full','Phần 2: Crescendo (thêm Đền thánh + Thì thầm)']]}],
   newGame:TL.newGame, apply:TL.apply, tick:TL.tick, whoActs:TL.whoActs, botAction:TL.botAction, timeoutAction:TL.timeoutAction,
   render:TLUI.render, tickView:TLUI.tickView,
-  rules:`<p><b>Mục tiêu:</b> xây thung lũng đẹp nhất để các con vật đến ở. Nhiều điểm nhất khi hết ván là thắng.</p>
+  rules:`<p><b>PHẦN 1: CƠ BẢN</b></p><p><b>Mục tiêu:</b> xây thung lũng đẹp nhất để các con vật đến ở. Nhiều điểm nhất khi hết ván là thắng.</p>
   <p><b>Mảnh đất</b> là đĩa tròn 6 màu: <b>Nước</b> (xanh dương), <b>Đá</b> (xám), <b>Thân cây</b> (nâu), <b>Tán lá</b> (xanh lá), <b>Đồng lúa</b> (vàng), <b>Mái nhà</b> (đỏ).</p>
   <p><b>Mỗi lượt</b> (làm theo thứ tự nào cũng được):</p>
   <p>1. <b>Bắt buộc:</b> lấy 1 nhóm 3 mảnh ở bàn giữa và đặt hết vào bảng của bạn.</p>
@@ -42,11 +42,11 @@ Table.init({ diceOrder:true, id:'thung-lung', prefix:'tl', title:'Thung Lũng H�
   <p>• Sông: dòng nước dài nhất 2 / 3 / 4 / 5 / 6 ô được 2 / 5 / 8 / 11 / 15 điểm, mỗi ô thêm +4.</p>
   <p>• Con vật: mỗi thẻ được điểm bằng số lớn nhất đã lộ ra trên thẻ.</p>
   <p><b>Kết thúc:</b> khi bảng của ai đó chỉ còn 2 ô trống trở xuống, hoặc túi hết đất, mọi người chơi nốt vòng đó rồi tính điểm.</p>
-  <p><b>MỞ RỘNG CRESCENDO</b></p>
+  <p><b>PHẦN 2: CRESCENDO</b> (chọn khi bắt đầu ván, dùng bảng C)</p>
   <p><b>Đền thánh:</b> mỗi lượt được nhận thêm 1 Đền thánh (tính vào giới hạn 4 thẻ). Khi giữ Đền thánh, bạn được xây đúng 1 chồng đất "trái luật" theo công thức vẽ trên Đền (ví dụ Nước trên Đá). Xây xong, Đền nằm lại trên bảng và không tính vào 4 thẻ nữa. Cuối ván, mỗi Đền được 3 điểm cho mỗi ô kề có mảnh trên cùng trùng 1 trong 2 màu của Đền. Khi một thẻ con vật chỉ còn 1 khối và màu ô con vật đứng trùng màu Đền, có thể đưa khối cuối vào Đền (Đền chứa bao nhiêu cũng được). Đền không tính là sông, núi hay đồng.</p>
   <p><b>Thì thầm:</b> 10 thẻ sinh vật nhỏ trộn vào chồng thẻ con vật, mỗi thẻ có 2 khối tím. Khối tím được đặt chung ô với con vật. Mỗi khối tím đứng riêng được 2 điểm, đứng chung ô với con vật được 5 điểm.</p>
   <p><b>Bảng C</b> (dùng khi chơi đầy đủ): không có ô giữa. Nhà chỉ được 8 điểm khi xung quanh có ít nhất 4 màu khác nhau, nếu không thì 0 điểm.</p>
-  <p><b>Bảng D</b> (dùng với Thì thầm): có ô khô màu cát. Ô khô thành ô thường khi kề Nước. Cây trên ô thường cao 1 / 2 / 3 được 2 / 4 / 9 điểm, trên ô khô được 0. Mỗi vùng Đồng từ 2 ô được 6 điểm nếu có ít nhất 1 ô không khô.</p>` });
+  ` });
 </script>
 </body>
 </html>

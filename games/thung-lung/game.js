@@ -60,7 +60,7 @@ const TL_SANCTS=[
 TL_SANCTS.forEach((t,i)=>{ t.id=i; t.cols=[...new Set(t.rec)]; });
 TL_ANIMALS.forEach((a,i)=>{ a.id=i; a.oc=TL_CODESTACK[a.cells[0][0]].slice(-1)[0]; });
 TL_WHISPERS.forEach((a,i)=>{ a.id=i; a.s=[0,0]; });
-const TL_MODES={base:{s:false,w:false,side:'A',name:'Cơ bản'},sanc:{s:true,w:false,side:'A',name:'Đền thánh'},whis:{s:false,w:true,side:'D',name:'Thì thầm'},full:{s:true,w:true,side:'C',name:'Crescendo đầy đủ'}};
+const TL_MODES={base:{s:false,w:false,side:'A',name:'Phần 1 · Cơ bản'},sanc:{s:true,w:false,side:'A',name:'Đền thánh'},whis:{s:false,w:true,side:'D',name:'Thì thầm'},full:{s:true,w:true,side:'C',name:'Phần 2 · Crescendo'}};
 
 const TL=(()=>{
   // ---- bảng: 5 cột lục giác đầu bằng, 5-4-5-4-5 ô (cột lẻ lệch xuống nửa ô) ----
@@ -137,7 +137,7 @@ const TL=(()=>{
     grp.forEach(s=>{ if(best<grp.length) dfs(s,new Set([s]),1); }); return best; }
   // ---- khởi tạo ----
   function newGame(seats,t){
-    let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'full'; if(!TL_MODES[mode]) mode='full';
+    let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'base'; if(mode!=='base'&&mode!=='full') mode='base';
     const opt=Object.assign({mode},TL_MODES[mode]); const side=SIDES[opt.side];
     const bag=[]; TL_COL.forEach(x=>{ for(let i=0;i<TL_BAG[x];i++) bag.push(x); }); shuffle(bag);
     const deck=shuffle(A.map(a=>({kind:'a',id:a.id})).concat(opt.w?W.map(w=>({kind:'w',id:w.id})):[]));
