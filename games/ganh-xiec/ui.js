@@ -77,7 +77,12 @@ const GXUI=(()=>{
     if((el=e.target.closest('[data-gap]'))&&endSel){ snd('pop'); api.act({t:'scout',end:endSel,pos:+el.dataset.gap,flip:flipSel,sas:sasOn}); return; }
     if((el=e.target.closest('[data-h]'))&&S.step!=='flip'&&!endSel){ const i=+el.dataset.h;
       if(selA<0){ selA=selB=i; anchor=i; } else if(anchor>=0&&selA===selB&&i!==anchor){ selA=Math.min(anchor,i); selB=Math.max(anchor,i); anchor=-1; }
-      else if(selA===i&&selB===i){ selA=selB=-1; anchor=-1; } else { selA=selB=i; anchor=i; }
+      else if(selA===i&&selB===i){ selA=selB=-1; anchor=-1; }
+      else if(i===Math.min(selA,selB)-1){ selA=i; selB=Math.max(selA,selB); anchor=-1; }            // nối dài sang trái
+      else if(i===Math.max(selA,selB)+1){ selB=i; selA=Math.min(selA,selB); anchor=-1; }            // nối dài sang phải
+      else if(Math.min(selA,selB)!==Math.max(selA,selB)&&i===Math.min(selA,selB)){ selA=Math.min(selA,selB)+1; selB=Math.max(selA,selB); anchor=-1; } // bớt đầu trái
+      else if(Math.min(selA,selB)!==Math.max(selA,selB)&&i===Math.max(selA,selB)){ selB=Math.max(selA,selB)-1; selA=Math.min(selA,selB); anchor=-1; } // bớt đầu phải
+      else { selA=selB=i; anchor=i; }
       snd('pop'); render(S,ME,api); } }
 
   /* ---------- kéo thả: kéo bộ bài lên sàn để đánh; kéo lá đầu bộ vào tay để nhặt ---------- */
