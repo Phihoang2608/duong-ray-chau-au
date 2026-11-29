@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12061f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Side Effects">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+<title>Side Effects | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261128mig"></script>
+<script src="game.js?v=2"></script>
+<script src="art.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script>
+Table.init({ id:'side-effects', prefix:'se', title:'Side Effects', tagline:'Chữa lành tâm trí mình, tặng tác dụng phụ cho người khác!',
+  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:2, turnLimit:60, botDelay:1500, difficulty:true,
+  newGame:SE.newGame, apply:SE.apply, tick:SE.tick, whoActs:SE.whoActs, botAction:SE.botAction, timeoutAction:SE.timeoutAction,
+  render:SEUI.render, tickView:SEUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> là người đầu tiên <b>điều trị hết mọi rối loạn</b> trong "Tâm trí" của mình.</p>
+  <p><b>Chuẩn bị:</b> giữa bàn có 4 rối loạn ngửa (3 nếu từ 6 người), mỗi người được chia 4 lá bài.</p>
+  <p><b>Lượt chơi:</b> rút 2 lá, đánh tối đa 2 lá, cuối lượt bỏ bớt về còn 6 lá.</p>
+  <p><b>Các loại bài:</b> <b>Rối loạn</b> đặt vào Tâm trí của người khác (hoặc của mình lúc đầu). <b>Thuốc</b> chữa đúng rối loạn tương ứng, nhưng "có thể gây" tác dụng phụ là các rối loạn mà đối thủ được phép đưa cho bạn. <b>Liệu pháp</b> chữa được mọi rối loạn chưa điều trị (trừ Run rẩy), Biếng ăn chỉ chữa bằng liệu pháp. <b>Cơn bộc phát</b> đặt lên rối loạn chưa điều trị của đối thủ để kích hoạt hình phạt của nó.</p>
+  <p><b>Quy tắc:</b> người không còn rối loạn nào được điều trị thì không bị đưa thêm rối loạn, không được có hai rối loạn giống nhau. Hình phạt: Điên loạn mất hết thuốc; Ý nghĩ tuyệt vọng bỏ hết bài; Trầm cảm nghỉ một vòng; Run rẩy phải bỏ 3 lá trong 5 giây; Cờ bạc cho người kia rút 3 lá; Lo âu lộ bài, bị lấy 1 lá; Liệt dương không được đánh bài một vòng; Biếng ăn không được rút bài một vòng.</p>
+  <p><b>Lưu ý:</b> game chỉ mang tính giải trí. Nếu bạn đang thấy nặng nề trong lòng, hãy nói chuyện với người thân hoặc chuyên gia nhé.</p>` });
+</script>
+</body>
+</html>
