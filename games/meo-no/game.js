@@ -92,7 +92,7 @@ const MN={
       MN.say(S,seat,'không có Gỡ Bom — BỊ LOẠI!'); MN.ev(S,'out',{seat});
       if(!MN.checkWin(S)) MN.passTurn(S,MN.nextAlive(S,seat),1,t);
       return true; }
-    S.hand[seat].push(c); MN.sortHand(S.hand[seat]); MN.ev(S,'draw',{seat}); MN.say(S,seat,'rút 1 lá bài.');
+    S.hand[seat].push(c); MN.sortHand(S.hand[seat]); MN.ev(S,'draw',{seat,card:c}); MN.say(S,seat,'rút 1 lá bài.');
     MN.afterDraw(S,t); return true;
   },
   doPlay(S,seat,a,t){

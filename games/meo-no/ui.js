@@ -1,6 +1,6 @@
 /* ===================== MÈO NỔ — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
 const MNUI=(()=>{
-  let root=null, prevCnt=null, lastGid='', lastEv=-1, sel=[], tgt=-1, nameSel='defuse', handKey='', lastTurnKey='', fxq=[], fxBusy=false, scrollL=0, fpsLow=false;
+  let dragPlayed=0, lastBar='', drag=null, suppress=0, root=null, prevCnt=null, lastGid='', lastEv=-1, sel=[], tgt=-1, nameSel='defuse', handKey='', lastTurnKey='', fxq=[], fxBusy=false, scrollL=0, fpsLow=false;
   const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
   try{ let n=0,t0=performance.now(); const f=t=>{ n++; if(t-t0<900) requestAnimationFrame(f); else fpsLow=(n/((t-t0)/1000))<40; }; requestAnimationFrame(f); }catch(e){}
   /* chế độ hiệu ứng Nhẹ cho máy yếu: tự nhận diện hoặc người chơi tự chọn */
@@ -49,11 +49,61 @@ const MNUI=(()=>{
   const palm=(c)=>`<ellipse cx="0" cy="22" rx="46" ry="42" fill="${c}" stroke="#2b1346" stroke-width="7"/><ellipse cx="-38" cy="-12" rx="13" ry="22" transform="rotate(-18 -38 -12)" fill="${c}" stroke="#2b1346" stroke-width="7"/><ellipse cx="-13" cy="-30" rx="13" ry="25" fill="${c}" stroke="#2b1346" stroke-width="7"/><ellipse cx="14" cy="-30" rx="13" ry="25" fill="${c}" stroke="#2b1346" stroke-width="7"/><ellipse cx="39" cy="-12" rx="13" ry="22" transform="rotate(18 39 -12)" fill="${c}" stroke="#2b1346" stroke-width="7"/><ellipse cx="0" cy="30" rx="23" ry="18" fill="#ff8fa3" stroke="#2b1346" stroke-width="5"/><circle cx="-13" cy="-28" r="7" fill="#ff8fa3"/><circle cx="14" cy="-28" r="7" fill="#ff8fa3"/><circle cx="-37" cy="-10" r="6" fill="#ff8fa3"/><circle cx="39" cy="-10" r="6" fill="#ff8fa3"/>`;
   const ghost=`<svg viewBox="-60 -60 120 120" class="ghost"><circle r="48" fill="#cfd3dc" stroke="#2b1346" stroke-width="6"/><path d="M-40 -30 L-36 -62 L-14 -44Z M40 -30 L36 -62 L14 -44Z" fill="#cfd3dc" stroke="#2b1346" stroke-width="6" stroke-linejoin="round"/><path d="M-26 -16 L-10 0M-10 -16 L-26 0M10 -16 L26 0M26 -16 L10 0" stroke="#2b1346" stroke-width="6" stroke-linecap="round"/><path d="M-16 22 Q0 14 16 22" fill="none" stroke="#2b1346" stroke-width="6" stroke-linecap="round"/></svg>`;
 
+
+  /* ---------------- BAY BÀI / XÁO BÀI / RÚT BÀI ---------------- */
+  const rectOf=el=>el?el.getBoundingClientRect():null;
+  const pileEl=()=>$('.drawp .stack'), discEl=()=>$('.discp .stack');
+  const handEl=()=>$('.mnhand');
+  function seatEl(i,ME){ return i===ME?handEl():document.querySelector('.seat[data-o="'+i+'"]'); }
+  function pt(r){ return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2}; }
+  /* một lá bài bay từ vị trí này sang vị trí kia */
+  function fly(html,from,to,o){ o=o||{}; const w=o.w||Math.max(40,Math.min(from?from.width:60,110)); const a=pt(from), b=pt(to);
+    const d=document.createElement('div'); d.className='flyc'; d.style.cssText=`--mcw:${w}px;left:${a.x-w/2}px;top:${a.y-w*.7}px`; d.innerHTML=html; document.body.appendChild(d);
+    const dx=b.x-a.x, dy=b.y-a.y, s=o.s||1, dur=(o.dur||500)*(lite()?.7:1);
+    const an=d.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-30}px) scale(${(1+s)/2+.1}) rotate(${(o.rot||0)/2}deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(${o.rot||0}deg)`,opacity:o.fade?0:1}],{duration:dur,delay:o.delay||0,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+    an.onfinish=()=>{ d.remove(); if(o.done) try{ o.done(); }catch(e){} }; return d; }
+  /* hiệu ứng xáo bài: hai nửa chồng bài chen vào nhau */
+  function shuffleFx(text,ms){ const cards=Array.from({length:lite()?6:10},(_,k)=>`<i class="${k%2?'r':'l'}" style="--i:${k}"><svg viewBox="0 0 200 280"><use href="#mnc-back"/></svg></i>`).join('');
+    ov('shufl',`<div class="dimbg soft"></div><div class="rif">${cards}</div><div class="bigtxt sm">XÁO BÀI</div><div class="sub">${text}</div>`,ms); }
+  /* hiệu ứng RÚT BÀI: lá bài lật lên giữa màn hình, báo to, rồi bay về tay */
+  function drawFx(e,it){ const ME=it.ME, mine=e.seat===ME, api=Table.API, L=lite();
+    const p=rectOf(pileEl()), target=mine?rectOf(document.querySelector('.hc.hold')||handEl()):rectOf(seatEl(e.seat,ME));
+    if(!mine){ SFX.flip();
+      fly(MNArt.back('fl'),p,target,{w:Math.min(64,p?p.width:64),s:.55,dur:650,fade:true});
+      ov('mini draw2',`<div class="sub big">${api.esc(it.names[e.seat])} rút 1 lá bài</div>`,L?700:900); return 800; }
+    SND.draw(); const nm=MN.name(e.card), W=Math.min(210,innerWidth*.46);
+    const d=document.createElement('div'); d.className='mnfx drawfx'+(L?' lt':'');
+    d.innerHTML=`<div class="dimbg soft"></div><div class="dtop"><div class="bigtxt sm">BẠN RÚT ĐƯỢC</div></div><div class="dcard" style="--mcw:${W}px"><div class="fr">${MNArt.card(e.card)}</div><div class="bk">${MNArt.back()}</div></div><div class="dname">${api.esc(nm)}</div>`;
+    document.body.appendChild(d);
+    const card=d.querySelector('.dcard'), dim=d.querySelector('.dimbg'), top=d.querySelector('.dtop'), nmEl=d.querySelector('.dname');
+    const cr=card.getBoundingClientRect(), a=pt(p), b=pt(cr), t=pt(target);
+    const s0=p?p.width/cr.width:.4, T=L?1500:2000;
+    const an=card.animate([
+      {transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${s0}) rotateY(180deg)`,offset:0},
+      {transform:'translate(0,0) scale(1.08) rotateY(0deg)',offset:.28},
+      {transform:'translate(0,0) scale(1) rotateY(0deg)',offset:.62},
+      {transform:`translate(${t.x-b.x}px,${t.y-b.y}px) scale(${Math.max(.3,(target?target.width:60)/cr.width)}) rotateY(0deg)`,offset:1}
+    ],{duration:T,easing:'ease-in-out',fill:'both'});
+    [dim,top,nmEl].forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.62},{opacity:0}],{duration:T,fill:'both'}));
+    an.onfinish=()=>{ d.remove(); holdOff(); };
+    if(!L){ try{ FX.confetti(innerWidth/2,innerHeight*.42,14,['#ffe66d','#fff','#ff9f1c']); }catch(x){} }
+    return T-150; }
+  /* lá bài đang bay về tay thì ẩn lá thật trong tay đến khi nó đáp xuống */
+  let holdCard=null;
+  function holdOff(){ holdCard=null; document.querySelectorAll('.hc.hold').forEach(el=>{ el.classList.remove('hold'); el.classList.add('newc'); }); }
+  /* chia bài khi mở ván mới */
+  function dealFx(S,ME){ const n=S.seats.length, v=ME>=0?ME:0, p=rectOf(pileEl()); if(!p) return; const rounds=lite()?2:4; let k=0;
+    for(let r=0;r<rounds;r++) for(let j=0;j<n;j++){ const o=(v+j)%n; const to=rectOf(seatEl(o,ME>=0?ME:v))||rectOf(handEl());
+      fly(MNArt.back('fl'),p,to,{w:Math.min(56,p.width),s:.5,dur:380,delay:k*(lite()?60:75),fade:true,done:null}); k++; }
+    setTimeout(()=>SFX.flip(),0); }
+
   function playEv(it){
     const e=it.e, N=it.names, ME=it.ME, who=i=>i===ME?'Bạn':N[i], poss=i=>i===ME?'của bạn':'của '+N[i], L=lite(), api=Table.API;
     switch(e.k){
-      case 'play': SND.play(); return 120;
-      case 'draw': e.seat===ME?SND.draw():SFX.flip(); return 100;
+      case 'play':{ SND.play(); const from=rectOf(seatEl(e.seat,ME)), to=rectOf(discEl());
+        if(from&&to&&e.card&&!(e.seat===ME&&Date.now()-dragPlayed<2500)) fly(MNArt.card(e.card),from,to,{w:Math.min(84,to.width*1.1),s:1,dur:420,rot:(Math.random()*16-8)}); return 420; }
+      case 'start':{ SND.shuffle(); shuffleFx('Đang xáo và chia bài…',L?1500:2000); setTimeout(()=>{ try{ dealFx(window.__S,ME); }catch(x){} },L?1100:1500); return L?2300:3200; }
+      case 'draw': return drawFx(e,it);
       case 'bomb':{ SND.bomb(); shake();
         const burst=`<svg class="boom" viewBox="-100 -100 200 200"><path d="${burstPts(12,100,58)}" fill="#ffb703" stroke="#2b1346" stroke-width="5"/><path d="${burstPts(10,78,44)}" fill="#fb8500" stroke="#2b1346" stroke-width="4"/><path d="${burstPts(9,54,32)}" fill="#e63946" stroke="#2b1346" stroke-width="4"/></svg>`;
         ov('bomb',`<div class="flashred"></div>${burst}<div class="bigtxt">BÙM!</div><div class="sub">${who(e.seat)} rút trúng Mèo Nổ!${e.saved?' Nhưng còn Gỡ Bom...':''}</div>`,L?1500:2100);
@@ -74,7 +124,7 @@ const MNUI=(()=>{
       case 'future':{ SND.future(); const mine=e.seat===ME&&it.peek;
         const cards=mine?it.peek.map((c,i)=>`<div class="fc" style="--i:${i}">${MNArt.card(c,{cls:'fl'})}</div>`).join(''):[0,1,2].map(i=>`<div class="fc" style="--i:${i}">${MNArt.back('fl')}</div>`).join('');
         ov('future',`<div class="dimbg"></div><div class="fcards">${cards}</div><div class="bigtxt sm">XEM TƯƠNG LAI</div><div class="sub">${mine?'Lá 1 là lá sẽ được rút kế tiếp':api.esc(who(e.seat))+' đang xem lén 3 lá trên cùng'}</div>`,mine?(L?2300:2900):1300); return mine?1800:900; }
-      case 'shuffle': SND.shuffle(); ov('mini',`<div class="shuf">🔀</div><div class="sub">${api.esc(who(e.seat))} xáo chồng rút</div>`,L?900:1200); return 700;
+      case 'shuffle': SND.shuffle(); shuffleFx(api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
       case 'skip': SND.skip(); ov('mini',`<div class="shuf">😴</div><div class="sub">${api.esc(who(e.seat))} bỏ lượt</div>`,L?900:1200); return 700;
       case 'ask': SND.steal(); return 200;
       case 'steal':{ SND.steal(); const me=e.seat===ME, vic=e.from===ME;
@@ -90,14 +140,15 @@ const MNUI=(()=>{
     return 0;
   }
   function runQ(){ if(fxBusy) return; const it=fxq.shift(); if(!it) return; fxBusy=true; let ms=0; try{ ms=playEv(it)||0; }catch(e){ console.error(e); }
-    const small=['draw','play','ask','hide'].includes(it.e.k); if(fxq.length>3&&!['bomb','out','win','defuse'].includes(it.e.k)) ms=Math.min(ms,150);
-    setTimeout(()=>{ fxBusy=false; runQ(); },small?Math.min(ms,120):ms); }
+    const small=['ask','hide'].includes(it.e.k); if(fxq.length>3&&!['bomb','out','win','defuse','start','draw'].includes(it.e.k)) ms=Math.min(ms,150);
+    setTimeout(()=>{ fxBusy=false; if(it.e.k==='draw') holdOff(); runQ(); },small?Math.min(ms,120):ms); }
   function enqueue(S,ME){
     const N=S.seats.map(s=>s.name);
     S.evs.filter(e=>e.n>lastEv).forEach(e=>{ lastEv=Math.max(lastEv,e.n);
       const it={e,names:N,ME,card:e.card?MN.name(e.card):'',cname:e.card?MN.name(e.card):'',peek:null};
       if(e.k==='future'&&S.peek&&S.peek.seat===e.seat) it.peek=S.peek.cards.slice();
       if(e.k==='cancel') it.card=MN.name(e.card);
+      if(e.k==='draw'&&e.seat===ME&&e.card) holdCard=e.card;
       fxq.push(it); });
     runQ(); }
 
@@ -117,8 +168,8 @@ const MNUI=(()=>{
 
   function render(S,ME,api){
     MNArt.defs();
-    if(!root){ document.getElementById('tb-game').innerHTML='<div id="mn"></div>'; root=$('#mn'); root.addEventListener('click',onClick); }
-    if(S.gid!==lastGid){ lastGid=S.gid; sel=[]; tgt=-1; lastEv=S.evn; fxq=[]; handKey=''; lastTurnKey=''; prevCnt=null; }
+    if(!root){ document.getElementById('tb-game').innerHTML='<div id="mn"></div>'; root=$('#mn'); root.addEventListener('click',onClick); root.addEventListener('pointerdown',onDown); root.addEventListener('dragstart',e=>e.preventDefault()); }
+    let fresh=false; if(S.gid!==lastGid){ lastGid=S.gid; sel=[]; tgt=-1; lastEv=S.evn; fxq=[]; fxBusy=false; handKey=''; lastTurnKey=''; prevCnt=null; holdCard=null; lastBar=''; fresh=true; }
     const v=ME>=0?ME:0, me=S.seats[v], P=S.pending, hand=S.hand[v], iAlive=S.alive[v];
     const myTurn=ME>=0&&iAlive&&S.cur===ME&&S.phase==='play';
     const hk=hand.join(','); if(hk!==handKey){ handKey=hk; sel=[]; }
@@ -130,10 +181,17 @@ const MNUI=(()=>{
     const giveMode=S.phase==='favor'&&P&&P.from===ME;
     const sc=root?root.querySelector('.mnhand'):null; if(sc) scrollL=sc.scrollLeft;
 
-    const feed=S.feed.slice(0,3).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span>${api.esc(S.seats[f.seat].name)} ${api.esc(f.txt)}`:`<span class="fd sys">★</span>${api.esc(f.txt)}`}</div>`).join('');
-    const opps=S.seats.map((p,o)=>{ if(o===v) return ''; const dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o));
-      return `<div class="mo ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="--sc:${p.color||'#888'}"><div class="mt">${api.avatar(p.name,o)}<span class="nm">${api.esc(p.name)}</span>${p.bot?'<em>máy</em>':''}</div>
-        <div class="mh">${dead?'<span class="rip">💀 bị loại</span>':`<span class="mini"></span><span class="mini m2"></span><b class="cnt">${S.hand[o].length}</b> lá`}</div>${turn&&S.turns>1?`<div class="turns">còn ${S.turns} lượt</div>`:''}${turn?'<div class="turnmark">ĐANG ĐI</div>':''}${tg?'<div class="gv">'+(tgt===o?'Đã chọn':'Bấm để chọn')+'</div>':''}</div>`; }).join('');
+    const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
+    const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
+    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Mèo Nổ!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
+    const SEATP={1:[[50,12]],2:[[20,30],[80,30]],3:[[13,52],[50,11],[87,52]],4:[[13,60],[32,15],[68,15],[87,60]]};
+    const nP=S.seats.length, order=[]; for(let k=1;k<nP;k++) order.push((v+k)%nP);
+    const spos=SEATP[order.length]||[];
+    const opps=order.map((o,j)=>{ const p=S.seats[o], xy=spos[j]||[50,12], dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o)), n=S.hand[o].length;
+      return `<div class="seat mo ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="left:${xy[0]}%;top:${xy[1]}%;--sc:${p.color||'#888'}">
+        <div class="avw">${api.avatar(p.name,o)}${dead?'<i class="skull">💀</i>':''}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
+        <div class="sh">${dead?'<span class="rip">bị loại</span>':`<span class="fan">${Array.from({length:Math.min(5,n)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${n}</b>`}</div>
+        ${turn&&S.turns>1?`<div class="turns">còn ${S.turns} lượt</div>`:''}${turn?'<div class="turnmark">ĐANG ĐI</div>':''}${tg?'<div class="gv">'+(tgt===o?'Đã chọn':'Chọn người này')+'</div>':''}</div>`; }).join('');
 
     /* ---- khung trạng thái giữa bàn ---- */
     let stat='';
@@ -154,7 +212,7 @@ const MNUI=(()=>{
     /* ---- hành động của tôi ---- */
     let act='';
     if(myTurn){
-      let info=cb?(cb.err?`<span class="warn">${api.esc(cb.err)}</span>`:api.esc(cb.txt)):'Chạm vào lá bài để chọn (chọn 2–3 lá mèo giống nhau để ghép). Chạm chồng bài để rút.';
+      let info=cb?(cb.err?`<span class="warn">${api.esc(cb.err)}</span>`:api.esc(cb.txt)):'Chạm để chọn bài (2–3 lá mèo giống nhau để ghép) hoặc KÉO lá bài lên bàn để đánh. Chạm chồng bài để rút.';
       let tp=''; if(cb&&!cb.err&&cb.need) tp=`<div class="chips"><span class="lb">Chọn người:</span>${victims.length?victims.map(o=>`<button class="mbtn ${tgt===o?'pri':''}" data-t="${o}">${api.esc(S.seats[o].name)} (${S.hand[o].length})</button>`).join(''):'<span class="warn">Không ai còn bài để lấy</span>'}</div>`;
       if(cb&&cb.name) tp+=`<div class="chips"><span class="lb">Gọi tên:</span>${MN.NAMEABLE.map(n=>`<button class="mbtn sm ${nameSel===n?'pri':''}" data-n="${n}">${MN.name(n)}</button>`).join('')}</div>`;
       const can=cb&&!cb.err&&(!cb.need||victims.includes(tgt));
@@ -163,25 +221,28 @@ const MNUI=(()=>{
     else if(!iAlive&&ME>=0) act=`<div class="mnact"><div class="inf">💀 Bạn đã bị loại. Cứ ở lại xem các bạn chơi nhé!</div></div>`;
     else act=`<div class="mnact"><div class="inf">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
 
-    const curCnt={}; const seenCnt={}; const handHtml=hand.map((c,i)=>{ seenCnt[c]=(seenCnt[c]||0)+1; const isNew=prevCnt===null||seenCnt[c]>(prevCnt[c]||0); const isSel=sel.includes(i); const usable=giveMode||(myTurn&&!['defuse','nope'].includes(c))||(canNope&&c==='nope');
-      return `<div class="hc ${isNew?'newc':''} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
+    const curCnt={}; const seenCnt={}; const handHtml=hand.map((c,i)=>{ seenCnt[c]=(seenCnt[c]||0)+1; const isNew=prevCnt===null||seenCnt[c]>(prevCnt[c]||0); const lastOf=(c===holdCard&&i===hand.lastIndexOf(c)); const isSel=sel.includes(i); const usable=giveMode||(myTurn&&!['defuse','nope'].includes(c))||(canNope&&c==='nope');
+      return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
     prevCnt=seenCnt;
     const prd=S.disc.length?S.disc[S.disc.length-1]:null;
     root.innerHTML=`<div class="mnv ${S.phase==='over'?'over':''}">
-      <div class="mntop"><div class="mnlogo"><svg viewBox="0 0 200 280" width="40" height="56"><use href="#mnc-back"/></svg><div><h1>MÈO NỔ</h1><small>Đừng để rút trúng Mèo Nổ!</small></div></div></div>
-      <div class="mnfeed">${feed}</div>
-      <div class="mnopps">${opps}</div>
-      <div class="mncenter">
-        <div class="pile drawp ${myTurn?'can':''}" ${myTurn?'data-a="draw"':''}><div class="stack">${MNArt.back('pl')}${MNArt.back('pl p2')}${MNArt.back('pl p3')}</div><em>${S.deck.length}</em><small>Chồng rút</small></div>
-        <div class="pile"><div class="stack">${prd?MNArt.card(prd,{cls:'pl tiny2'}):'<div class="empty"></div>'}</div><em>${S.disc.length}</em><small>Bỏ</small></div>
-        ${stat}
+      <div class="mnbar">${feed}</div>
+      <div class="mntable ${myTurn?'myturn':''}">
+        <div class="felt"><div class="dz">Thả bài lên bàn để đánh</div>
+          <div class="piles">
+            <div class="pile drawp ${myTurn?'can':''}" ${myTurn?'data-a="draw"':''}><div class="stack">${MNArt.back('pl')}${MNArt.back('pl p2')}${MNArt.back('pl p3')}</div><em>${S.deck.length}</em><small>Chồng rút</small></div>
+            <div class="pile discp"><div class="stack">${prd?MNArt.card(prd,{cls:'pl tiny2'}):'<div class="empty"></div>'}</div><em>${S.disc.length}</em><small>Bỏ</small></div>
+          </div></div>
+        ${opps}
       </div>
+      <div class="mnstat">${stat}</div>
       <div class="mnme ${myTurn?'turn':''} ${!iAlive&&ME>=0?'dead':''}"><div class="mn2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}<span class="hint">${hand.length} lá trên tay</span></div>
         <div class="mnhand ${giveMode?'give':''}">${handHtml}</div></div>
       ${act}
       <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button></p></div>`;
     const sc2=root.querySelector('.mnhand'); if(sc2) sc2.scrollLeft=scrollL;
     document.body.classList.toggle('mn-lite',lite());
+    if(fresh){ fxq.push({e:{k:'start'},names:S.seats.map(s=>s.name),ME,card:'',cname:'',peek:null}); runQ(); }
     enqueue(S,ME);
     const tk=S.cur+':'+S.turns+':'+S.phase+':'+S.plays;
     if(myTurn&&tk!==lastTurnKey&&S.plays===0&&S.phase==='play') SND.turn();
@@ -191,7 +252,7 @@ const MNUI=(()=>{
     if(S.phase==='window'&&S.pending) el.textContent=(Math.min(S.pending.until-S.pending.born,Math.max(0,S.pending.until-t))/1000).toFixed(1);
     else if(S.phase!=='over') el.textContent='⏱ '+Math.max(0,45-Math.floor((t-S.turnAt)/1000))+'s'; }
 
-  function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
+  function onClick(e){ if(Date.now()-suppress<350) return; const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
     const fb=e.target.closest('[data-fx]'); if(fb){ const m=fxMode(); try{ localStorage.setItem('mn-fx',m==='auto'?'lite':m==='lite'?'full':'auto'); }catch(x){} render(S,ME,api); return; }
     const hand=ME>=0?S.hand[ME]:[], P=S.pending, myTurn=ME>=0&&S.alive[ME]&&S.cur===ME&&S.phase==='play';
     const b=e.target.closest('[data-a]');
@@ -211,7 +272,48 @@ const MNUI=(()=>{
       if(S.phase==='favor'&&P&&P.from===ME){ api.act({t:'give',i}); SND.pick(); return; }
       if(S.phase==='window'&&hand[i]==='nope'&&ME>=0&&S.alive[ME]){ api.act({t:'nope'}); return; }
       if(myTurn){ const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(sel.length&&hand[sel[0]]!==hand[i]) sel=[i]; else if(sel.length<3) sel.push(i); else sel=[i]; } SND.pick(); render(S,ME,api); return; } }
-    const o=e.target.closest('.mo[data-o]'); if(o&&myTurn){ const oi=+o.dataset.o, cb=combo(hand,sel); if(cb&&cb.need&&S.alive[oi]&&S.hand[oi].length){ tgt=oi; render(S,ME,api); } }
+    const o=e.target.closest('.seat[data-o]'); if(o&&myTurn){ const oi=+o.dataset.o, cb=combo(hand,sel); if(cb&&cb.need&&S.alive[oi]&&S.hand[oi].length){ tgt=oi; render(S,ME,api); } }
   }
+
+  /* ---------------- KÉO BÀI LÊN BÀN ---------------- */
+  function victimsOf(S,v){ return S.alive.map((a,i)=>a&&i!==v&&S.hand[i].length?i:-1).filter(i=>i>=0); }
+  function doPlay(S,ME,api){ const hand=S.hand[ME], cb=combo(hand,sel); if(!cb||cb.err) return false;
+    const m={t:'play',idx:sel.slice()}; if(cb.need){ if(tgt<0) return false; m.to=tgt; } if(cb.name) m.name=nameSel;
+    if(api.act(m)){ sel=[]; SND.play(); return true; } return false; }
+  function onDown(e){ const h=e.target.closest('.hc'); if(!h||(e.pointerType==='mouse'&&e.button>0)) return; const S=window.__S, api=Table.API; if(!S) return; const ME=api.me(); if(ME<0||!S.alive[ME]) return;
+    const hand=S.hand[ME], i=+h.dataset.h, c=hand[i], P=S.pending;
+    const myTurn=S.cur===ME&&S.phase==='play', give=S.phase==='favor'&&P&&P.from===ME, nope=S.phase==='window'&&c==='nope';
+    if(!(give||nope||(myTurn&&!['defuse','nope'].includes(c)))) return;
+    drag={i,c,sx:e.clientX,sy:e.clientY,id:e.pointerId,started:false,el:h,touch:e.pointerType!=='mouse',clone:null};
+    window.addEventListener('pointermove',onMove); window.addEventListener('pointerup',onUp); window.addEventListener('pointercancel',onUp); }
+  function onMove(e){ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+    if(!drag.started){ const ok=drag.touch?(dy<-12&&Math.abs(dy)>Math.abs(dx)*.8):Math.hypot(dx,dy)>8; if(!ok) return; drag.started=true;
+      const r=drag.el.getBoundingClientRect(), d=document.createElement('div'); d.className='dragc'; d.style.cssText=`--mcw:${r.width}px;left:${r.left}px;top:${r.top}px`; d.innerHTML=MNArt.card(drag.c); document.body.appendChild(d); drag.clone=d; drag.el.classList.add('lift');
+      document.body.classList.add('mn-drag'); try{ SND.pick(); }catch(x){} }
+    if(e.cancelable) e.preventDefault();
+    drag.clone.style.transform=`translate(${dx}px,${dy}px) scale(1.15) rotate(${Math.max(-10,Math.min(10,dx*.05))}deg)`;
+    const tb=$('.mntable'), r=tb?tb.getBoundingClientRect():null, inn=r&&e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10;
+    if(tb) tb.classList.toggle('hot',!!inn);
+    document.querySelectorAll('.seat.over').forEach(x=>x.classList.remove('over')); const s=document.elementFromPoint(e.clientX,e.clientY), se=s&&s.closest&&s.closest('.seat.tg'); if(se) se.classList.add('over'); }
+  function onUp(e){ if(!drag||(e.pointerId!==undefined&&e.pointerId!==drag.id)) return; window.removeEventListener('pointermove',onMove); window.removeEventListener('pointerup',onUp); window.removeEventListener('pointercancel',onUp);
+    const d=drag; drag=null; document.body.classList.remove('mn-drag'); const tb=$('.mntable'); if(tb) tb.classList.remove('hot'); document.querySelectorAll('.seat.over').forEach(x=>x.classList.remove('over'));
+    if(!d.started) return; suppress=Date.now(); d.el.classList.remove('lift');
+    const S=window.__S, api=Table.API, ME=api.me(); const back=()=>{ if(d.clone){ d.clone.style.transition='transform .25s,opacity .25s'; d.clone.style.transform='translate(0,0) scale(1)'; d.clone.style.opacity='0'; setTimeout(()=>d.clone.remove(),260); } };
+    const r=tb?tb.getBoundingClientRect():null, inn=e.type==='pointerup'&&r&&e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10;
+    if(!S||!inn){ back(); return; }
+    const hand=S.hand[ME], P=S.pending, i=d.i, s=document.elementFromPoint(e.clientX,e.clientY), se=s&&s.closest&&s.closest('.seat.tg');
+    let ok=false;
+    if(S.phase==='favor'&&P&&P.from===ME){ ok=api.act({t:'give',i}); }
+    else if(S.phase==='window'&&hand[i]==='nope'){ ok=api.act({t:'nope'}); }
+    else if(S.phase==='play'&&S.cur===ME){
+      if(!sel.includes(i)) sel=[i]; else if(sel.some(k=>hand[k]!==hand[i])) sel=[i];
+      const cb=combo(hand,sel), vic=victimsOf(S,ME);
+      if(!cb||cb.err){ api.toast(api.esc(cb?cb.err:'Không đánh được lá này.')); }
+      else { if(cb.need){ if(se) tgt=+se.dataset.o; else if(vic.length===1) tgt=vic[0]; }
+        if(cb.need&&!vic.includes(tgt)){ api.toast('Thả bài lên người bạn muốn chọn, hoặc bấm tên họ.'); }
+        else ok=doPlay(S,ME,api); } }
+    if(ok&&d.clone){ const cr=d.clone.getBoundingClientRect(), to=rectOf(discEl()); d.clone.remove(); dragPlayed=Date.now(); if(to) fly(MNArt.card(d.c),cr,to,{w:cr.width/1.15,s:.8,dur:320,fade:false}); }
+    else back();
+    render(S,ME,api); }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView:(S,ME,api)=>{ window.__S=S; tickView(S,ME,api); } };
 })();
