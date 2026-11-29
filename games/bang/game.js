@@ -292,7 +292,15 @@ const BG=(()=>{
     }
     return false; }
 
-  function tick(S,t){ if(S.phase==='play'&&S.step==='pick'&&(!S.diceUntil||t>=S.diceUntil)){ beginPlay(S,t); return true; } return false; }
+  function tick(S,t){ if(S.phase!=='play') return false;
+    if(S.step==='pick'){ if(!S.diceUntil||t>=S.diceUntil){ beginPlay(S,t); return true; } return false; }
+    // chốt an toàn: quá 62 giây mà người đang phải đi chưa đi thì tự đi thay, không bao giờ kẹt lượt
+    if(S.turnAt&&t-S.turnAt>62000){ const w=whoActs(S); for(const seat of w){ if(forceAct(S,seat,t)) return true; } S.turnAt=t; }
+    return false; }
+  function forceAct(S,seat,t){ const P=S.P[seat]; const tries=[timeoutAction(S,seat,t),botAction(S,seat,t),{t:'end'},{t:'take'},{t:'src',src:'deck'}];
+    if(S.step==='store'&&S.store) tries.push({t:'pick',id:S.store.ids[0]}); if(S.step==='kit'&&S.kit) tries.push({t:'kit',keep:S.kit.slice(0,Math.min(2,S.kit.length))});
+    if(S.step==='discard') tries.push({t:'disc',ids:P.hand.slice(0,P.hand.length-P.life)});
+    for(const a of tries){ if(a&&apply(S,seat,a,t)){ log(S,'⏱ '+nm(S,seat)+' hết giờ — tự động đi thay.'); return true; } } return false; }
   function whoActs(S){ if(S.phase!=='play'||S.step==='pick') return []; if(S.step==='resp'&&S.pend) return [S.pend.who]; if(S.step==='store'&&S.store) return [S.store.who]; return [S.turn]; }
 
   // ================= MÁY CHƠI =================

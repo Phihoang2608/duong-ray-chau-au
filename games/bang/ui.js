@@ -38,21 +38,23 @@ const BGUI=(()=>{
   function shake(i,ME){ const e=seatEl(i); if(!e) return; e.classList.remove('shake','hit'); void e.offsetWidth; e.classList.add('shake','hit'); setTimeout(()=>e.classList.remove('shake','hit'),700); }
   function banner(t,m,ms){ const b=document.createElement('div'); b.className='bgban'; b.innerHTML=`<div class="t">${t}</div>${m?`<div class="m">${m}</div>`:''}`; document.body.appendChild(b); setTimeout(()=>b.classList.add('out'),ms||1700); setTimeout(()=>b.remove(),(ms||1700)+500); }
   /* ================= HIỆU ỨNG ================= */
+  const LITE=(innerWidth<900||innerHeight<520||(navigator.hardwareConcurrency||8)<=4);
+  if(LITE) document.documentElement.classList.add('bglite');
   const LAYER=()=>{ let l=document.getElementById('bgfxl'); if(!l){ l=document.createElement('div'); l.id='bgfxl'; document.body.appendChild(l); } return l; };
   const mk=(cls,html,x,y)=>{ const e=document.createElement('div'); e.className=cls; if(html) e.innerHTML=html; if(x!=null){ e.style.left=x+'px'; e.style.top=y+'px'; } LAYER().appendChild(e); return e; };
   const ctr=r=>r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;
   const later=(ms,f)=>setTimeout(f,ms||0);
-  function screenShake(px,ms){ const b=root; if(!b) return; b.animate([{transform:'translate(0,0)'},{transform:`translate(${-px}px,${px*.6}px)`},{transform:`translate(${px}px,${-px*.4}px)`},{transform:`translate(${-px*.6}px,${-px*.6}px)`},{transform:`translate(${px*.4}px,${px*.3}px)`},{transform:'translate(0,0)'}],{duration:ms||420,easing:'ease-out'}); }
+  function screenShake(px,ms){ const b=root&&root.querySelector('.bgtable'); if(!b) return; if(LITE) px=Math.min(px,5); b.animate([{transform:'translate(0,0)'},{transform:`translate(${-px}px,${px*.6}px)`},{transform:`translate(${px}px,${-px*.4}px)`},{transform:`translate(${-px*.6}px,${-px*.6}px)`},{transform:`translate(${px*.4}px,${px*.3}px)`},{transform:'translate(0,0)'}],{duration:ms||420,easing:'ease-out'}); }
   function flash(color,ms,op){ const f=mk('bgflash'); f.style.background=color||'#fff'; f.animate([{opacity:op||.75},{opacity:0}],{duration:ms||260,easing:'ease-out'}).onfinish=()=>f.remove(); }
-  function particles(p,n,{colors=['#ffd23a','#ff8a1e','#fff2a0'],dist=70,size=6,dur=700,grav=0,shape=''}={}){ if(!p) return; for(let i=0;i<n;i++){ const e=mk('bgpt '+shape,null,p.x,p.y); const sz=size*(0.6+Math.random()*.8); e.style.width=e.style.height=sz+'px'; e.style.background=colors[i%colors.length];
+  function particles(p,n,{colors=['#ffd23a','#ff8a1e','#fff2a0'],dist=70,size=6,dur=700,grav=0,shape=''}={}){ if(!p) return; if(LITE) n=Math.ceil(n/3); for(let i=0;i<n;i++){ const e=mk('bgpt '+shape,null,p.x,p.y); const sz=size*(0.6+Math.random()*.8); e.style.width=e.style.height=sz+'px'; e.style.background=colors[i%colors.length];
       const a=Math.random()*Math.PI*2, d=dist*(.4+Math.random()*.8), dx=Math.cos(a)*d, dy=Math.sin(a)*d;
       e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+grav}px)) scale(.2)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove(); } }
-  function smoke(p,n){ if(!p) return; for(let i=0;i<(n||4);i++){ const e=mk('bgsmoke',null,p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*20); const dx=(Math.random()-.5)*60, dy=-30-Math.random()*40;
+  function smoke(p,n){ if(!p) return; for(let i=0;i<(LITE?Math.min(2,n||4):(n||4));i++){ const e=mk('bgsmoke',null,p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*20); const dx=(Math.random()-.5)*60, dy=-30-Math.random()*40;
       e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:.75},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(2.2)`,opacity:0}],{duration:1100+Math.random()*500,easing:'ease-out'}).onfinish=()=>e.remove(); } }
   const STAR=(n,r1,r2,cx,cy)=>{ let d=''; for(let k=0;k<n*2;k++){ const a=-Math.PI/2+k*Math.PI/n, r=k%2?r2*(0.85+Math.random()*.3):r1*(0.9+Math.random()*.2); d+=(k?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1); } return d+'z'; };
   function fireball(p,sc){ if(!p) return; sc=sc||1;
     const sw=mk('bgshock',null,p.x,p.y); sw.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:1},{transform:`translate(-50%,-50%) scale(${2.2*sc})`,opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>sw.remove();
-    for(let k=0;k<(sc>=1?7:4);k++){ const e=mk('bgfire',null,p.x+(Math.random()-.5)*36*sc,p.y+(Math.random()-.5)*30*sc); const s0=.3+Math.random()*.3, s1=(1+Math.random()*.9)*sc;
+    for(let k=0;k<(LITE?(sc>=1?3:2):(sc>=1?7:4));k++){ const e=mk('bgfire',null,p.x+(Math.random()-.5)*36*sc,p.y+(Math.random()-.5)*30*sc); const s0=.3+Math.random()*.3, s1=(1+Math.random()*.9)*sc;
       e.animate([{transform:`translate(-50%,-50%) scale(${s0})`,opacity:1,filter:'brightness(1.6)'},{transform:`translate(-50%,-50%) scale(${s1})`,opacity:.95,offset:.35},{transform:`translate(-50%,-70%) scale(${s1*1.2})`,opacity:0,filter:'brightness(.6)'}],{duration:620+Math.random()*300,delay:k*35,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); }
     later(160,()=>smoke(p,sc>=1?6:3)); particles(p,sc>=1?22:10,{colors:['#fff6b0','#ffd23a','#ff8a1e','#ff4a1e'],dist:110*sc,size:6,dur:650});
     particles(p,sc>=1?8:4,{colors:['#3a2412','#5a3a1a'],dist:80*sc,size:5,dur:800,grav:40}); }
@@ -238,7 +240,7 @@ const BGUI=(()=>{
       if(P.ch==='jesse') BG.others(S,ME).filter(j=>S.P[j].hand.length).forEach(j=>{ b+=`<button class="bgbtn" data-src="${j}">Móc tay ${E(S.seats[j].name)}</button>`; });
       return b; }
     if(S.step==='kit') return `<div class="msg">Người Dò Đường: chọn 2 trong 3 lá.</div>`;
-    if(S.step==='discard'){ const n=P.hand.length-P.life; return `<div class="msg">${BGI.ic("hand")} BỎ BÀI CUỐI LƯỢT: bạn giữ tối đa <b>${P.life}</b> lá (bằng số máu). Chạm chọn <b>${n} lá</b> để bỏ — đã chọn <b>${picks.length}/${n}</b>.</div><button class="bgbtn pri" data-a="discok" ${picks.length===n?'':'disabled'}>Bỏ bài</button>`; }
+    if(S.step==='discard'){ const n=P.hand.length-P.life, k=picks.length; return `<div class="msg">${BGI.ic("hand")} BỎ BÀI CUỐI LƯỢT: bạn giữ tối đa <b>${P.life}</b> lá (bằng số máu). Chạm chọn <b>${n} lá</b> để bỏ — đã chọn <b>${k}/${n}</b>.</div><button class="bgbtn pri" data-a="discok">${k===n?'Bỏ '+n+' lá đã chọn':k?'Bỏ '+k+' lá đã chọn + '+(n-k)+' lá tự chọn':'Tự bỏ '+n+' lá ít giá trị nhất'}</button>`; }
     if(S.step==='play'){
       if(sel!=null&&P.hand.includes(sel)){ const k=K(sel), t=BG.TYPE[k];
         if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${k==='panic'?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
@@ -363,7 +365,7 @@ const BGUI=(()=>{
       if(a==='cancel'){ sel=null; mode=mode==='discard'?'discard':null; tgtSeat=null; if(mode!=='discard') picks=[]; rr(); return; }
       if(a==='end'){ sel=null; api.act({t:'end'}); return; }
       if(a==='playsel'&&sel!=null){ const id=sel; sel=null; api.act({t:'play',id}); return; }
-      if(a==='discok'){ const ids=picks.slice(); picks=[]; api.act({t:'disc',ids}); return; }
+      if(a==='discok'){ const n=P.hand.length-P.life; let ids=picks.filter(id=>P.hand.includes(id)).slice(0,n); if(ids.length<n){ const rest=P.hand.filter(id=>!ids.includes(id)).sort((x,y)=>(BG.VAL[K(x)]||5)-(BG.VAL[K(y)]||5)); ids=ids.concat(rest.slice(0,n-ids.length)); } picks=[]; mode=null; if(!api.act({t:'disc',ids})){ mode='discard'; api.toast('Chưa bỏ được bài, thử lại nhé'); } return; }
       if(a==='sid'){ mode='sid'; picks=[]; sel=null; rr(); return; }
       if(a==='sidok'){ const ids=picks.slice(); mode=null; picks=[]; api.act({t:'sid',ids}); return; }
       if(a==='kitok'){ const keep=kitPick.slice(); kitPick=[]; api.act({t:'kit',keep}); return; }
