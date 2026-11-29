@@ -2,30 +2,25 @@
 const TLART=(()=>{
   const S3=Math.sqrt(3);
   // bảng màu mảnh đất: [mặt sáng, mặt đậm, cạnh bên, viền, hoạ tiết]
-  const TC={b:['#6cc3f0','#2f88cf','#1d6aa8','#185b91','#e6f6ff'],g:['#c4c2d0','#8d8aa0','#6a6780','#57546b','#f2f1f8'],n:['#b7804c','#8a5830','#6b4220','#583518','#e8c79e'],
-    v:['#8ad86b','#3fa046','#2e7d33','#256a2b','#d9f7c4'],y:['#ffe27a','#f0b52a','#c98a14','#a87310','#fff6cf'],r:['#f2806a','#cf4630','#a3301f','#8a2617','#ffd9cf']};
-  const DEFS=`<defs>${Object.keys(TC).map(c=>`<radialGradient id="tg-${c}" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="${TC[c][0]}"/><stop offset="1" stop-color="${TC[c][1]}"/></radialGradient><linearGradient id="ts-${c}" x1="0" x2="1"><stop offset="0" stop-color="${TC[c][3]}"/><stop offset=".45" stop-color="${TC[c][2]}"/><stop offset="1" stop-color="${TC[c][3]}"/></linearGradient>`).join('')}
+  const OL='#3e2a1a';
+  // đĩa gỗ sơn màu như bản thật: [mặt sáng, mặt đậm, cạnh bên, viền, vân gỗ]
+  const TC={b:['#5aa7e0','#2f7fc4','#24629a','#1b4c78','#9fd0f4'],g:['#b4b4ba','#8c8c94','#6c6c74','#55555c','#d8d8de'],n:['#a8764a','#7f5430','#633f22','#4d3018','#c99a6c'],
+    v:['#7fbf5a','#4f9a38','#3d7a2b','#2f6021','#b4e08f'],y:['#f7d250','#e9b21f','#c08d12','#98700e','#fde89a'],r:['#e8644f','#c93f2e','#9e2f22','#7c241a','#f5a092']};
+  const DEFS=`<defs>${Object.keys(TC).map(c=>`<radialGradient id="tg-${c}" cx="40%" cy="34%" r="80%"><stop offset="0" stop-color="${TC[c][0]}"/><stop offset="1" stop-color="${TC[c][1]}"/></radialGradient><linearGradient id="ts-${c}" x1="0" x2="1"><stop offset="0" stop-color="${TC[c][2]}"/><stop offset=".4" stop-color="${TC[c][1]}"/><stop offset="1" stop-color="${TC[c][2]}"/></linearGradient>`).join('')}
     <radialGradient id="wgl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9dcff" stop-opacity=".95"/><stop offset=".6" stop-color="#cdb6ff" stop-opacity=".45"/><stop offset="1" stop-color="#b79cff" stop-opacity="0"/></radialGradient>
     <linearGradient id="cellg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e1"/><stop offset="1" stop-color="#efe1bf"/></linearGradient>
     <linearGradient id="dryg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d29a"/><stop offset="1" stop-color="#dcb26e"/></linearGradient>
     <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f7"/><stop offset="1" stop-color="#e9f6ea"/></linearGradient>
     <linearGradient id="woodg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a52"/><stop offset="1" stop-color="#8f5a2e"/></linearGradient>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#3b2410" flood-opacity=".35"/></filter></defs>`;
-  // hoạ tiết mặt trên (toạ độ -50..50)
-  function emb(c){ const t=TC[c][4];
-    if(c==='b') return [-14,2,18].map((y,i)=>`<path d="M-30 ${y} q7.5 -9 15 0 t15 0 t15 0 t15 0" fill="none" stroke="${t}" stroke-width="5.5" stroke-linecap="round" opacity="${i===1?1:.8}"/>`).join('');
-    if(c==='g') return `<polygon points="-30,18 -12,-22 4,-4 14,-16 32,18" fill="${TC.g[2]}" opacity=".75"/><polygon points="-12,-22 -30,18 -8,18" fill="${t}" opacity=".7"/><polygon points="-12,-22 -18,-9 -12,-6 -6,-10" fill="#fff"/><polygon points="14,-16 9,-7 14,-4 19,-7" fill="#fff"/>`;
-    if(c==='n') return `<ellipse rx="30" ry="30" fill="none" stroke="${t}" stroke-width="4" opacity=".8"/><ellipse rx="19" ry="19" fill="none" stroke="${t}" stroke-width="4" opacity=".7"/><ellipse rx="8" ry="8" fill="${t}" opacity=".7"/><path d="M8 -28 l-4 10" stroke="${TC.n[3]}" stroke-width="3"/>`;
-    if(c==='v') return [0,72,144,216,288].map(a=>`<path d="M0 0 Q-11 -18 0 -36 Q11 -18 0 0" fill="${t}" opacity=".85" transform="rotate(${a})"/><path d="M0 -4 L0 -30" stroke="${TC.v[2]}" stroke-width="2" transform="rotate(${a})"/>`).join('')+`<circle r="6" fill="${TC.v[2]}"/>`;
-    if(c==='y') return [-18,-6,6,18].map(x=>`<line x1="${x}" y1="30" x2="${x*.8}" y2="-26" stroke="${TC.y[3]}" stroke-width="3"/>`+[0,1,2].map(j=>`<ellipse cx="${x*.85+(j%2?5:-5)}" cy="${-18+j*12}" rx="4.5" ry="8" transform="rotate(${j%2?28:-28} ${x*.85+(j%2?5:-5)} ${-18+j*12})" fill="${t}"/>`).join('')).join('');
-    if(c==='r') return [-20,-4,12].map((y,i)=>`<path d="M-34 ${y} ${[...Array(5)].map((_,j)=>`q${7} 12 ${14} 0`).join(' ')}" fill="none" stroke="${i%2?t:TC.r[3]}" stroke-width="5" transform="translate(${i%2?-3:0} 0)"/>`).join('');
-    return ''; }
-  // 1 đĩa đất tròn dày: tâm đáy (cx,cy), bán kính R
-  function disc(c,cx,cy,R){ const ry=R*.8, th=R*.4, ty=cy-th;
-    return `<g><path d="M${(cx-R).toFixed(1)} ${ty.toFixed(1)} L${(cx-R).toFixed(1)} ${cy.toFixed(1)} A${R} ${ry} 0 0 0 ${(cx+R).toFixed(1)} ${cy.toFixed(1)} L${(cx+R).toFixed(1)} ${ty.toFixed(1)} Z" fill="url(#ts-${c})"/>
-      <ellipse cx="${cx.toFixed(1)}" cy="${ty.toFixed(1)}" rx="${R}" ry="${ry.toFixed(1)}" fill="url(#tg-${c})" stroke="${TC[c][3]}" stroke-width="${(R*.05).toFixed(2)}"/>
-      <g transform="translate(${cx.toFixed(1)} ${ty.toFixed(1)}) scale(${(R/50*.86).toFixed(3)} ${(ry/50*.86).toFixed(3)})">${emb(c)}</g>
-      <ellipse cx="${(cx-R*.28).toFixed(1)}" cy="${(ty-ry*.42).toFixed(1)}" rx="${(R*.34).toFixed(1)}" ry="${(ry*.16).toFixed(1)}" fill="#fff" opacity=".28"/></g>`; }
+  function emb(){ return ''; }
+  // 1 đĩa gỗ tròn dày (giống quân Harmonies thật): tâm đáy (cx,cy), bán kính R
+  function disc(c,cx,cy,R){ const ry=R*.8, th=R*.4, ty=cy-th, sw=(R*.05).toFixed(2), f=v=>v.toFixed(1), T=TC[c];
+    return `<g><path d="M${f(cx-R)} ${f(ty)} L${f(cx-R)} ${f(cy)} A${R} ${ry} 0 0 0 ${f(cx+R)} ${f(cy)} L${f(cx+R)} ${f(ty)} Z" fill="url(#ts-${c})" stroke="${OL}" stroke-opacity=".55" stroke-width="${sw}"/>
+      <ellipse cx="${f(cx)}" cy="${f(ty)}" rx="${R}" ry="${f(ry)}" fill="url(#tg-${c})" stroke="${OL}" stroke-opacity=".55" stroke-width="${sw}"/>
+      <ellipse cx="${f(cx+R*.12)}" cy="${f(ty+ry*.08)}" rx="${f(R*.62)}" ry="${f(ry*.5)}" fill="none" stroke="${T[3]}" stroke-opacity=".18" stroke-width="${(R*.04).toFixed(2)}"/>
+      <ellipse cx="${f(cx+R*.12)}" cy="${f(ty+ry*.08)}" rx="${f(R*.3)}" ry="${f(ry*.24)}" fill="none" stroke="${T[3]}" stroke-opacity=".14" stroke-width="${(R*.04).toFixed(2)}"/>
+      <ellipse cx="${f(cx-R*.3)}" cy="${f(ty-ry*.38)}" rx="${f(R*.38)}" ry="${f(ry*.17)}" fill="#fff" opacity=".22"/></g>`; }
   const TH=.4; // độ dày theo R
   function stack(st,cx,cy,R,gap){ gap=gap||TH; let g=`<ellipse cx="${cx}" cy="${(cy+R*.1).toFixed(1)}" rx="${(R*1.04).toFixed(1)}" ry="${(R*.82).toFixed(1)}" fill="#3b2410" opacity=".22"/>`;
     st.forEach((c,i)=>{ g+=disc(c,cx,cy-i*R*gap,R); }); return g; }
@@ -134,9 +129,10 @@ const TLART=(()=>{
     return `<svg class="pat" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${(W*(o.k||1)).toFixed(0)}" height="${(H*(o.k||1)).toFixed(0)}">${g}</svg>`; }
   const TINT={b:'linear-gradient(160deg,#d8f0ff,#a9d8f5)',y:'linear-gradient(160deg,#fff6cf,#f6dc86)',g:'linear-gradient(160deg,#eeeef6,#c9c7d8)',v:'linear-gradient(160deg,#e3f7d6,#b3e09a)',r:'linear-gradient(160deg,#ffe3dc,#f5b3a3)',n:'linear-gradient(160deg,#f3e1cb,#d9b48a)'};
   // ---- thẻ con vật / thì thầm ----
+  const STRIP={b:'#3d86c6',y:'#d9a521',g:'#8a8a94',v:'#4f9a38',r:'#c94a36',n:'#8a5a33'};
   function card(h,o){ o=o||{}; const kind=h.kind, cd=kind==='a'?TL_ANIMALS[h.id]:TL_WHISPERS[h.id], n=h.n||0, oc=TL_CODESTACK[cd.cells[0][0]].slice(-1)[0];
-    const trk=kind==='a'?cd.s.map((v,i)=>`<i class="${i<n?'on':''}"><b>${v}</b></i>`).join(''):[0,1].map(i=>`<i class="w ${i<n?'on':''}"></i>`).join('')+'<em>2đ<br>5đ</em>';
-    return `<div class="hc ${kind} ${o.cls||''}" ${o.attr||''}><div class="fr"><div class="art" style="background:${kind==='w'?'linear-gradient(160deg,#f1e8ff,#cdb8f5)':TINT[oc]}">${art(cd.k,o.big?92:70)}</div><div class="nm">${cd.name}</div>${kind==='w'?'<span class="kw">Thì thầm</span>':''}<div class="ft"><div class="pt">${pattern(cd.cells,kind,{s:o.big?16:13})}</div><div class="trk">${trk}</div></div></div>${o.foot||''}</div>`; }
+    const trk=kind==='a'?cd.s.map((v,i)=>`<i class="${i<n?'on':''}"><b>${v}</b></i>`).join(''):`<i class="w ${n>0?'on':''}"><b>2</b></i><i class="w ${n>1?'on':''}"><b>5</b></i>`;
+    return `<div class="hc ${kind} ${o.cls||''}" ${o.attr||''}><div class="art" style="background:${kind==='w'?'#efe6ff':TINT[oc]}">${art(cd.k,70)}</div><div class="strip" style="background:${kind==='w'?'#8a6ad0':STRIP[oc]}">${trk}</div><div class="nm">${cd.name}</div><div class="pt">${pattern(cd.cells,kind,{s:o.big?15:12})}</div>${o.foot||''}</div>`; }
   // ---- Đền thánh ----
   function tile(id,o){ o=o||{}; const t=TL_SANCTS[id], R=17; let g=DEFS; const cy=62;
     g+=stack(t.rec,40,cy,R,.95); 

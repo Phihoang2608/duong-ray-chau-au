@@ -32,28 +32,23 @@ body.ingame{ background:radial-gradient(1200px 700px at 20% 0%,#f6f1de 0%,#e3eed
 /* thẻ */
 .cards{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 .cw{ display:flex; flex-direction:column; align-items:center; gap:4px; }
-.hc{ width:146px; flex:none; background:linear-gradient(180deg,#fffaf0,#f3e5c4); border-radius:14px; box-shadow:0 0 0 2px #c69d55,0 5px 12px rgba(60,40,10,.25); display:flex; flex-direction:column; position:relative; overflow:hidden; transition:transform .15s, box-shadow .15s; }
-.hc .fr{ margin:5px; border:1.5px solid #dcc391; border-radius:10px; background:#fffcf4; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
-.hc .art{ width:100%; height:120px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
-.hc .art img{ width:100%; height:100%; object-fit:cover; object-position:50% 46%; display:block; transform:scale(1.08); }
-.hc .nm{ margin-top:-13px; z-index:1; background:linear-gradient(180deg,#8a5a2a,#5e3a16); color:#fff3d6; font-weight:800; font-size:13.5px; padding:3px 14px; border-radius:999px; border:1.5px solid #e8c886; box-shadow:0 2px 4px rgba(0,0,0,.3); white-space:nowrap; line-height:1.15; }
-.hc .kw{ font-size:9.5px; font-weight:800; color:#7a5ac8; text-transform:uppercase; letter-spacing:.6px; margin-top:2px; }
-.hc .ft{ display:flex; align-items:center; width:100%; gap:2px; padding:3px 5px 5px; }
-.hc .pt{ flex:1; display:flex; align-items:center; justify-content:center; min-height:70px; }
-.hc .trk{ display:flex; flex-direction:column; gap:3px; align-items:center; }
-.hc .trk i{ width:22px; height:20px; border-radius:6px; background:#f1e4c4; border:1.5px solid #cfb685; display:flex; align-items:center; justify-content:center; font-style:normal; }
-.hc .trk i b{ font-size:11px; color:#6b4a1c; }
-.hc .trk i.on{ background:linear-gradient(135deg,#f8d9a2,#d99c4c); border-color:#a8692a; }
-.hc .trk i.on b{ color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.4); }
-.hc .trk i.w{ background:#eee4ff; border-color:#b49ae6; }
-.hc .trk i.w.on{ background:linear-gradient(135deg,#e2d2ff,#a985f2); }
-.hc .trk em{ font-style:normal; font-size:10px; color:#7a5ac8; font-weight:800; text-align:center; line-height:1.15; }
-.hc.w{ box-shadow:0 0 0 2px #a98ae0,0 5px 12px rgba(60,40,10,.25); background:linear-gradient(180deg,#fbf8ff,#e8defc); }
-.hc.w .fr{ border-color:#c7b3ef; } .hc.w .nm{ background:linear-gradient(180deg,#8a6ad0,#5e43a6); border-color:#d8c8ff; }
-.hc.can{ cursor:pointer; box-shadow:0 0 0 3px #3fa64c,0 0 14px rgba(80,190,90,.55),0 5px 12px rgba(0,0,0,.2); }
+.hc{ width:126px; height:200px; flex:none; position:relative; border-radius:10px; overflow:hidden; background:#f3ead6; box-shadow:0 0 0 1.5px rgba(60,40,20,.35),0 5px 12px rgba(40,25,10,.3); transition:transform .15s, box-shadow .15s; }
+.hc .art{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.hc .art img{ width:100%; height:100%; object-fit:cover; object-position:50% 42%; display:block; }
+.hc .strip{ position:absolute; top:0; right:0; bottom:0; width:24px; display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:7px; box-shadow:-2px 0 4px rgba(0,0,0,.18); }
+.hc .strip i{ width:19px; height:19px; border-radius:50%; background:rgba(25,18,10,.55); border:1.5px solid rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; font-style:normal; }
+.hc .strip i b{ font-size:10px; color:#fff; font-weight:800; }
+.hc .strip i.on{ background:linear-gradient(135deg,#f6d39a,#c98a3e); border-color:#fff3d6; border-radius:4px; }
+.hc .strip i.on b{ color:#4a2c10; }
+.hc .strip i.w.on{ background:linear-gradient(135deg,#e2d2ff,#a985f2); }
+.hc .nm{ position:absolute; top:6px; left:6px; max-width:88px; background:rgba(255,250,238,.88); color:#4a2f18; font-weight:800; font-size:12px; padding:2px 7px; border-radius:6px; line-height:1.15; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.hc .nm small{ font-size:9px; color:#7a5ac8; font-weight:800; }
+.hc .pt{ position:absolute; left:0; right:24px; bottom:0; height:84px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px; background:linear-gradient(180deg,rgba(255,250,238,0),rgba(255,250,238,.78) 38%,rgba(255,250,238,.92)); }
+.hc.can{ cursor:pointer; box-shadow:0 0 0 3px #3fa64c,0 0 14px rgba(80,190,90,.6),0 5px 12px rgba(0,0,0,.25); }
 .hc.can:hover{ transform:translateY(-4px); }
-.hc .tk{ display:block; margin:-1px 5px 5px; padding:5px 0; text-align:center; border-radius:8px; background:linear-gradient(180deg,#ffe08a,#e9a92b); color:#5a3412; font-size:13px; font-weight:800; box-shadow:inset 0 -2px 0 rgba(0,0,0,.15); }
-.hc.sel{ transform:translateY(-4px); box-shadow:0 0 0 4px rgba(255,200,60,.9),0 8px 16px rgba(0,0,0,.25); }
+.hc .tk{ position:absolute; left:0; right:0; bottom:0; height:26px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#ffe08a,#e9a92b); color:#5a3412; font-size:12.5px; font-weight:800; border-top:1.5px solid #b77a1c; z-index:2; }
+.hc.take{ height:222px; } .hc.take .pt{ bottom:26px; } .hc.take .strip{ bottom:26px; }
+.hc.sel{ transform:translateY(-4px); box-shadow:0 0 0 4px rgba(255,200,60,.95),0 8px 16px rgba(0,0,0,.3); }
 .hand .cards{ justify-content:flex-start; }
 /* Đền thánh */
 .tiles{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
@@ -132,7 +127,7 @@ body.ingame{ background:radial-gradient(1200px 700px at 20% 0%,#f6f1de 0%,#e3eed
   .wells{ flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; border-radius:20px; }
   .wl svg{ width:66px; height:66px; } .wl .em{ width:66px; height:66px; }
   .riv .cards,.hand .cards{ flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; padding-bottom:4px; }
-  .hc{ width:128px; } .hc .art{ height:100px; } .hc .art svg{ width:62px; height:62px; }
+  .hc{ width:112px; height:180px; }
   .tl-me .hint{ font-size:14px; }
   .acts{ position:sticky; bottom:0; z-index:30; width:100%; justify-content:center; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(255,250,235,0),rgba(255,250,235,.96) 35%); }
   .tl-me .bd svg{ filter:none; }
