@@ -64,8 +64,8 @@ const TLART=(()=>{
         if(c.sanct!=null) t+=`<ellipse cx="${x}" cy="${ty}" rx="${R*1.12}" ry="${R*.9}" fill="none" stroke="#ffd34d" stroke-width="${mini?1.5:3}" stroke-dasharray="${mini?'':'6 3'}"/>`+(mini?'':`<text x="${x}" y="${ty-R*1.05}" text-anchor="middle" font-size="${s*.3}" font-weight="800" fill="#7a4d00" stroke="#fff6cf" stroke-width="3" paint-order="stroke">Đền</text>`);
         if(c.sp!=null&&!mini) t+=`<ellipse cx="${x}" cy="${ty}" rx="${R*1.1}" ry="${R*.88}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>`;
         if(c.sc&&c.sc.length) c.sc.forEach((id,i)=>{ t+=cube(x-R*.55+(i%3)*R*.55,ty+R*.1-Math.floor(i/3)*R*.5,R*(mini?.3:.26),'a'); });
-        if(c.a!=null) t+=cube(x-(c.w!=null?R*.28:0),ty+R*.05,R*(mini?.34:.3),'a');
-        if(c.w!=null) t+=cube(x+(c.a!=null?R*.32:0),ty+R*.12,R*(mini?.3:.26),'w'); }
+        if(c.a!=null) t+=cube(x-(c.w!=null?R*.3:0),ty+R*.1,R*(mini?.36:.4),'a');
+        if(c.w!=null) t+=cube(x+(c.a!=null?R*.34:0),ty+R*.16,R*(mini?.32:.34),'w'); }
       if(o.fresh===k) t=`<g class="pop">${t}</g>`;
       up+=t; });
     g+=up;
