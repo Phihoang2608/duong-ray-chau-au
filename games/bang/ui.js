@@ -100,6 +100,19 @@ const BGUI=(()=>{
       bl.animate([{transform:`translate(-50%,-50%) rotate(${deg}deg)`,opacity:1},{transform:`translate(calc(-50% + ${ex-bx+Math.cos(ang)*60}px),calc(-50% + ${ey-by+Math.sin(ang)*60}px)) rotate(${deg}deg)`,opacity:0}],{duration:520,easing:'linear'}).onfinish=()=>bl.remove();
       for(let k=0;k<5;k++){ const w=mk('bgwind',null,bx,by); w.style.transform=`translate(-50%,-50%) rotate(${deg}deg)`; w.animate([{opacity:0,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(.2)`},{opacity:.9,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(1)`,offset:.3},{opacity:0,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(1.4)`}],{duration:600,delay:k*40,easing:'ease-out',fill:'both'}).onfinish=()=>w.remove(); } }
     const t=mk('bgdodget','NÉ!',p.x,r.bottom-24); t.animate([{opacity:0,transform:'translate(-50%,-50%)'},{opacity:1,offset:.15},{opacity:1,transform:'translate(-50%,-90%)',offset:.75},{opacity:0,transform:'translate(-50%,-120%)'}],{duration:1200,easing:'ease-out'}).onfinish=()=>t.remove(); }
+  function killBanner(S,e,ME){ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); else BGS.gun(.1,.7);
+    const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'});
+    const v=S.P[e.seat], k=e.src!=null&&e.src!==e.seat?e.src:null, nm=i=>i===ME?'Bạn':E(S.seats[i].name);
+    const how=k!=null?`<b>${nm(k)}</b> đã hạ gục <b>${nm(e.seat)}</b>!`:`<b>${nm(e.seat)}</b> đã gục ngã!`;
+    const old=document.getElementById('bgkill'); if(old) old.remove();
+    const b=document.createElement('div'); b.id='bgkill';
+    b.innerHTML=`<div class="kb"><div class="kt">${BGI.ic('skull')} HẠ GỤC ${BGI.ic('skull')}</div>
+      <div class="kp">${k!=null?`<div class="who">${A.portrait(S.P[k].ch)}<b>${nm(k)}</b><small>${BG.CH[S.P[k].ch].n}</small></div><div class="gun">${BGI.ic('gun')}</div>`:''}
+      <div class="who dead">${A.portrait(v.ch)}<b>${nm(e.seat)}</b><small>${BG.CH[v.ch].n}</small></div></div>
+      <div class="km">${how}</div><div class="kr">${A.role(e.role)}<span>Lộ vai: <b>${BG_ROLE[e.role].n}</b></span></div>
+      ${e.role==='out'&&k!=null?`<div class="kx">${nm(k)} được thưởng 3 lá</div>`:''}${e.role==='dep'&&k!=null&&S.P[k].role==='sher'?'<div class="kx">Cảnh sát trưởng bắn nhầm Phó, bị phạt bỏ hết bài!</div>':''}</div>`;
+    document.body.appendChild(b); b.addEventListener('click',()=>b.remove());
+    setTimeout(()=>{ b.classList.add('out'); setTimeout(()=>b.remove(),500); },3600); }
   let BUSY=0, lastShooter=null;
   function playEvents(S,ME,PREV){ const evs=(S.evs||[]).filter(e=>e.n>lastEv); lastEv=S.evN||0; const N=i=>E(S.seats[i].name); let d=Math.max(0,BUSY-Date.now());
     const isB=k=>!BG.TYPE[k].blue, toDisc=(seat,id)=>{ throwCard(A.card(id,''),srcRect(seat,ME,id,PREV),discEl(),{delay:d}); d+=220; };
@@ -123,7 +136,8 @@ const BGUI=(()=>{
       else if(k==='saloon'){ later(d+200,()=>{ BGS.piano(); S.seats.forEach((_,i)=>{ if(!S.P[i].dead){ hearts(i,3); } }); }); banner(BGI.ic('heal','bn')+' Quán rượu!','Mọi người hồi 1 máu',1500); }
       else if(k==='boom'){ later(d,()=>{ BGS.boom(); explode(e.seat); }); d+=900; }
       else if(k==='dynpass'){ later(d,()=>BGS.fuse()); }
-      else if(k==='die'){ later(d+300,()=>{ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'}); banner(BGI.ic('skull','bn')+' '+N(e.seat)+' gục ngã',(e.seat===ME?'Bạn':'Vai')+': '+BG_ROLE[e.role].n,2400); }); }
+      else if(k==='die'){ later(d+250,()=>killBanner(S,e,ME)); }
+      else if(k==='die_old'){ later(d+300,()=>{ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'}); banner(BGI.ic('skull','bn')+' '+N(e.seat)+' gục ngã',(e.seat===ME?'Bạn':'Vai')+': '+BG_ROLE[e.role].n,2400); }); }
       else if(k==='jailed'){ later(d,()=>{ BGS.clang(); floatAt(e.seat,ME,'Mất lượt','hurt'); }); }
       else if(k==='vult'){ const from=rectOfSeat(e.from), to=e.seat===ME?root.querySelector('.bghand'):seatEl(e.seat); later(d+900,()=>{ for(let q=0;q<Math.min(e.n,5);q++) throwCard(A.back(''),from,to,{delay:q*110,hideDest:false,spin:120}); banner('Lão Kền Kền nhặt bài!',N(e.seat)+(e.n?' lấy hết '+e.n+' lá của '+N(e.from):': '+N(e.from)+' không còn lá nào'),2200); }); d+=1400; }
       else if(k==='flip'){ later(d,()=>BGS.slap()); }
@@ -248,6 +262,14 @@ const BGUI=(()=>{
         ${T.hand.length&&BG.canPlay(S,ME,sel,tgtSeat,'h')?`<div class="hb" data-tc="h">${A.back('')}<b>1 lá trên tay (ngẫu nhiên)</b></div>`:''}
         ${T.eq.filter(c=>BG.canPlay(S,ME,sel,tgtSeat,c)).map(c=>`<div class="hb" data-tc="${c}">${A.card(c,'sm')}<b>${TN(K(c))}</b></div>`).join('')}</div><p><button class="bgbtn" data-a="cancel">Thôi</button></p></div></div>`; }
     return h; }
+  /* ---------- chạm lá: hiện chức năng ---------- */
+  function hideTip(){ const t=document.getElementById('bgtip'); if(t) t.remove(); }
+  function cardTip(el,id,extra,ok){ hideTip(); const C=BG.CARDS[id], t=BG.TYPE[C.k]; const tip=document.createElement('div'); tip.id='bgtip';
+    tip.innerHTML=`<b>${t.name}</b><span class="ty ${t.blue?'bl':''}">${t.blue?'Lá xanh · đặt trước mặt':'Lá nâu · dùng 1 lần'}</span><p>${RULE[C.k]||t.sh}</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}<i>Chạm nơi khác để đóng · giữ lâu để xem lớn</i>`;
+    document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); let y=r.top-h-10; if(y<6) y=Math.min(innerHeight-h-6,r.bottom+10);
+    tip.style.left=x+'px'; tip.style.top=y+'px'; clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
   let introKey='', introT0=0;
   function syncIntro(S,ME,api){ let ov=document.getElementById('bgintro'); const on=S.phase==='play'&&S.step==='pick';
@@ -295,6 +317,7 @@ const BGUI=(()=>{
   /* ---------- xoè bài trên tay ---------- */
   function fan(){ const h=root&&root.querySelector('.bghand'); if(!h) return; const cs=h.querySelectorAll('.bgc'); const n=cs.length; if(n<2){ h.style.setProperty('--ov','0px'); return; }
     const cw=cs[0].getBoundingClientRect().width, W=h.clientWidth-8, need=n*cw+(n-1)*4; h.style.setProperty('--ov',need>W?((need-W)/(n-1)+4).toFixed(1)+'px':'-4px'); }
+  setInterval(()=>{ const m=root&&root.querySelector('.bgmain'); if(m&&m.scrollHeight>m.clientHeight+2) fitPhone(); },1200);
   addEventListener('resize',()=>{ clearTimeout(window.__bgrz); window.__bgrz=setTimeout(()=>{ if(window.__S&&root) render(window.__S,Table.API.me(),Table.API); },150); });
   /* ---------- vẽ ---------- */
   function render(S,ME,api){ window.__S=S; document.documentElement.classList.add('bgingame');
@@ -326,7 +349,7 @@ const BGUI=(()=>{
     fitPhone();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
-  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; m.style.zoom=''; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.62,(have-2)/need).toFixed(3); }
+  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; if(!m.__imgfit){ m.__imgfit=1; m.addEventListener('load',()=>{ clearTimeout(m.__ft); m.__ft=setTimeout(fitPhone,80); },true); } m.style.zoom=''; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.62,(have-2)/need).toFixed(3); }
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); root.querySelectorAll('.tmr').forEach(t=>{ const b=t.querySelector('.tms'); if(b&&b.textContent!==String(left)) b.textContent=left; t.classList.toggle('low',left<=10); }); }
   /* ---------- bấm ---------- */
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const P=ME>=0?S.P[ME]:null; const rr=()=>render(S,ME,api);
@@ -357,16 +380,16 @@ const BGUI=(()=>{
         if(opts.length===1){ const id=sel; sel=null; mode=null; api.act({t:'play',id,tg:j,tc:opts[0]}); return; }
         tgtSeat=j; mode='tcard'; SND.pop(); rr(); return; }
       const id=sel; sel=null; api.act({t:'play',id,tg:j}); return; }
-    const zc=e.target.closest('[data-zc]'); if(zc){ zoomCard(+zc.dataset.zc); return; }
+    const zc=e.target.closest('[data-zc]'); if(zc){ cardTip(zc,+zc.dataset.zc,''); return; }
     const ch=e.target.closest('[data-ch]'); if(ch){ zoomChar(ch.dataset.ch); return; }
     if(e.target.closest('[data-role]')&&P){ showRole(S,ME); return; }
     const cd=e.target.closest('.bghand [data-cid]'); if(cd&&P){ const id=+cd.dataset.cid;
       if(mode==='discard'||mode==='sid'){ const lim=mode==='sid'?2:P.hand.length-P.life; if(picks.includes(id)) picks=picks.filter(x=>x!==id); else if(picks.length<lim) picks.push(id); SND.pop(); rr(); return; }
-      if(S.step==='resp'&&S.pend&&S.pend.who===ME){ zoomCard(id); return; }
-      if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; rr(); return; }
-        const okIds=playableIds(S,ME); if(!okIds.includes(id)){ api.toast(whyNot(S,ME,id)); return; }
-        sel=id; mode=null; SND.pop(); rr(); return; }
-      zoomCard(id); return; }
+      if(S.step==='resp'&&S.pend&&S.pend.who===ME){ cardTip(cd,id,''); return; }
+      if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; hideTip(); rr(); return; }
+        const okIds=playableIds(S,ME); if(!okIds.includes(id)){ cardTip(cd,id,whyNot(S,ME,id)); return; }
+        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`); cardTip(ne||cd,id,needsTarget(P,id)?'Chạm người sáng xanh trên bàn để chọn mục tiêu.':'Bấm "Đánh lá này" để dùng.',true); return; }
+      cardTip(cd,id,''); return; }
     if(sel!=null&&!e.target.closest('.bghand,.bgbar,.op')){ sel=null; rr(); } }
   return {render,tickView};
 })();
