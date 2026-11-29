@@ -4,7 +4,7 @@ const BG_TYPES=[
   {k:'bang',n:25,blue:0,name:'BANG!',sh:'Bắn 1 người trong tầm súng'},
   {k:'missed',n:12,blue:0,name:'Trượt rồi!',sh:'Né 1 phát BANG!'},
   {k:'beer',n:6,blue:0,name:'Bia',sh:'Hồi 1 máu'},
-  {k:'panic',n:4,blue:0,name:'Cướp!',sh:'Lấy 1 lá của người ở khoảng cách 1'},
+  {k:'panic',n:4,blue:0,name:'Đe dọa',sh:'Lấy 1 lá của người ở khoảng cách 1'},
   {k:'cat',n:4,blue:0,name:'Quậy phá',sh:'Bắt 1 người bỏ 1 lá'},
   {k:'stage',n:2,blue:0,name:'Xe ngựa',sh:'Rút 2 lá'},
   {k:'wells',n:1,blue:0,name:'Chuyến hàng lớn',sh:'Rút 3 lá'},
@@ -77,7 +77,7 @@ const BG=(()=>{
     S.P.forEach((p,i)=>draw(S,i,p.life));
     const sh=S.P.findIndex(p=>p.role==='sher'); S.first=sh;
     log(S,'🤠 Ván đấu bắt đầu! '+nm(S,sh)+' là Cảnh sát trưởng và đi trước.');
-    startTurn(S,sh,t); return S; }
+    startTurn(S,sh,t); S.intro=1; S.diceUntil=t+60000; S.turnAt=S.diceUntil; return S; }
 
   // ---- Tiện ích ----
   const alive=S=>S.P.map((p,i)=>i).filter(i=>!S.P[i].dead);
@@ -215,7 +215,7 @@ const BG=(()=>{
       case 'beer': disc(S,id); P.life=Math.min(P.max,P.life+1); S.stats[i].beer++; log(S,'🍺 '+who+' uống Bia, hồi 1 máu.'); ev(S,{k:'beer',seat:i,id}); break;
       case 'panic': case 'cat': { disc(S,id); hostile(S,i,tg); let got;
         if(tc==='h'){ got=T.hand.splice(Math.floor(Math.random()*T.hand.length),1)[0]; } else { got=tc; rmEq(T,tc); }
-        if(k==='panic'){ P.hand.push(got); log(S,'🤚 '+who+' cướp 1 lá '+(tc==='h'?'trên tay':cn(got))+' của '+nm(S,tg)+'.'); }
+        if(k==='panic'){ P.hand.push(got); log(S,'🤚 '+who+' đe dọa '+nm(S,tg)+', lấy 1 lá '+(tc==='h'?'trên tay':cn(got))+'.'); }
         else { disc(S,got); log(S,'💢 '+who+' quậy phá, bắt '+nm(S,tg)+' bỏ '+cn(got)+'.'); }
         ev(S,{k,seat:i,tg,id,got,hand:tc==='h'}); break; }
       case 'stage': case 'wells': { disc(S,id); const n=k==='stage'?2:3; draw(S,i,n); log(S,(k==='stage'?'🐎 ':'📦 ')+who+' rút '+n+' lá.'); ev(S,{k:'drawc',seat:i,id,n}); break; }
@@ -239,6 +239,7 @@ const BG=(()=>{
   // ---- Áp dụng hành động ----
   function apply(S,seat,a,t){
     if(!S||S.phase!=='play'||!a) return false;
+    if(a.t==='ready'){ if(S.intro&&S.diceUntil&&S.diceUntil>t){ S.diceUntil=t; S.turnAt=t; S.intro=0; ev(S,{k:'start'}); return true; } return false; }
     const P=S.P[seat]; if(!P||P.dead) return false;
     // Thầy Thuốc Rong: bỏ 2 lá hồi 1 máu (lượt của mình hoặc khi đang phải phản ứng)
     if(a.t==='sid'){ if(P.ch!=='sid'||P.life>=P.max||!Array.isArray(a.ids)||a.ids.length!==2||a.ids[0]===a.ids[1]||!a.ids.every(id=>P.hand.includes(id))) return false;
