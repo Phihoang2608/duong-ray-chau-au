@@ -159,12 +159,19 @@ const Table = (()=>{
     if (accName){ ls.set('bg-name',accName); return accName; }
     return clean(ls.get('bg-name'))||'';
   }
+  // tuỳ chọn riêng của từng game (CFG.options = [{id,label,choices:[[v,t],...],def}])
+  const optKey=id=>'bg-opt-'+CFG.id+'-'+id;
+  function optHtml(pf){ return (CFG.options||[]).map(o=>{ const cur=ls.get(optKey(o.id))||o.def||o.choices[0][0];
+    return `<label>${esc(o.label)}</label><select id="${pf}-opt-${o.id}">${o.choices.map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>`; }).join(''); }
+  function optSave(pf){ (CFG.options||[]).forEach(o=>{ const el=$('#'+pf+'-opt-'+o.id); if(el) ls.set(optKey(o.id),el.value); }); }
+  document.addEventListener('change',e=>{ const m=e.target&&e.target.id&&e.target.id.match(/^[ml]-opt-(.+)$/); if(m) ls.set(optKey(m[1]),e.target.value); });
+  function getOpt(id){ const o=(CFG.options||[]).find(x=>x.id===id); return ls.get(optKey(id))||(o&&(o.def||o.choices[0][0]))||null; }
   function menu(){
     MODE='local'; S=null; document.body.classList.remove('online'); setTop();
     const lr=lastRoom(); const bots=CFG.botOptions||[1,2,3];
     box(`<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
-      <label>Số máy chơi cùng (khi chơi với máy)</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select>${CFG.difficulty?`<label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}
+      <label>Số máy chơi cùng (khi chơi với máy)</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select>${CFG.difficulty?`<label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}${optHtml('m')}
       <div class="tb-grid"><button class="tbtn pri full" id="m-local">▶ Chơi ngay với máy</button>
         <div class="tb-or">Chơi online cùng bạn bè</div>
         <button class="tbtn" id="m-create">Tạo phòng</button><button class="tbtn" id="m-join">Vào phòng bằng mã</button>
@@ -176,7 +183,7 @@ const Table = (()=>{
       ls.set('bg-name',v);
       return v;
     };
-    $('#m-local').onclick=()=>{ if(!nm()) return; if($('#m-diff')) ls.set('bg-diff',$('#m-diff').value); SFX.init(); const n=+$('#m-bots').value; startGame([{name:myName(),pid:PID}].concat(Array.from({length:n},(_,i)=>({name:(CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én'])[i],bot:true}))), 'local'); };
+    $('#m-local').onclick=()=>{ if(!nm()) return; if($('#m-diff')) ls.set('bg-diff',$('#m-diff').value); optSave('m'); SFX.init(); const n=+$('#m-bots').value; startGame([{name:myName(),pid:PID}].concat(Array.from({length:n},(_,i)=>({name:(CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én'])[i],bot:true}))), 'local'); };
     $('#m-create').onclick=()=>{ if(nm()) createRoom(); };
     $('#m-join').onclick=()=>{ if(nm()) askJoin(''); };
     if (lr) $('#m-resume').onclick=()=>{ if(!nm()) return; lr.role==='host' ? createRoom(lr.code) : joinRoom(lr.code); };
@@ -252,7 +259,7 @@ const Table = (()=>{
       box(`<div class="tb-lobby"><h2>Phòng chơi</h2><div class="tb-code">${esc(CODE)}</div><p class="sub">Gửi mã phòng hoặc đường dẫn cho bạn bè — họ nhập tên là vào được</p>
         <div class="tb-link">${esc(inviteLink())}</div>
         <label>Người trong phòng (${people.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
-        <label>Thêm máy chơi cùng</label><select id="l-bots">${Array.from({length:free+1},(_,n)=>`<option value="${n}" ${n===(prev!=null&&prev<=free?prev:def)?'selected':''}>${n} máy</option>`).join('')}</select>${CFG.difficulty?`<label>Độ khó của máy</label><select id="l-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}
+        <label>Thêm máy chơi cùng</label><select id="l-bots">${Array.from({length:free+1},(_,n)=>`<option value="${n}" ${n===(prev!=null&&prev<=free?prev:def)?'selected':''}>${n} máy</option>`).join('')}</select>${CFG.difficulty?`<label>Độ khó của máy</label><select id="l-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}${optHtml('l')}
         <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`); lobbyBind(cv,cf);
       $('#l-copy').onclick=()=>{ const t=`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`; try{ navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép lời mời'),()=>toast('Mã phòng: '+CODE)); }catch(e){ toast('Mã phòng: '+CODE); } };
       $('#l-start').onclick=hostStart; $('#l-leave').onclick=askLeave;
@@ -270,7 +277,7 @@ const Table = (()=>{
     const inv=$('#l-inv'); if(inv){ if(P&&P.renderInvite) P.renderInvite(inv); else inv.innerHTML='<div class="mute">Đang tải…</div>'; }
     renderChat(); const f=$('#l-chatf'); if(f){ const i=f.querySelector('input'); if(cv) i.value=cv; if(cf) i.focus({preventScroll:true}); f.onsubmit=e=>{ e.preventDefault(); const v=i.value; i.value=''; if(!chatSend(v)) i.value=v; else { const n=$('#l-chatf input'); if(n){ n.value=''; n.focus({preventScroll:true}); } } }; }
     b.querySelectorAll('.tb-lchat .qk button').forEach(x=>x.onclick=()=>chatSend(x.dataset.q)); }
-  function hostStart(){ if($('#l-diff')) ls.set('bg-diff',$('#l-diff').value);
+  function hostStart(){ if($('#l-diff')) ls.set('bg-diff',$('#l-diff').value); optSave('l');
     const gs=guests().slice(0, CFG.maxPlayers-1);
     const seats=[{name:myName(),pid:PID,peer:MYPEER}, ...gs.map(g=>({name:clean(g.presence.name), peer:g.peer, pid:String(g.presence.pid||'').slice(0,20)}))];
     const nb=Math.min(+($('#l-bots')||{value:0}).value, CFG.maxPlayers-seats.length); for(let i=0;i<nb;i++) seats.push({name:(CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én'])[i], bot:true});
@@ -437,5 +444,5 @@ const Table = (()=>{
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
   function rejoinChk(){ migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
   function init(cfg){ CFG=cfg; shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})$/i); if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else menu(); const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
-  return { init, API };
+  return { init, API, opt:getOpt };
 })();

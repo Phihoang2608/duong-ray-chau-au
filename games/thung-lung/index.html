@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Thung Lũng Hòa Sắc">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2a">
 <title>Thung Lũng Hòa Sắc | Phi Board Games</title>
 </head>
 <body>
@@ -17,29 +17,36 @@
 <script src="../../core/room.js"></script>
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
-<script src="../../core/table.js?v=20261128dice"></script>
-<script src="game.js"></script>
-<script src="art.js"></script>
-<script src="ui.js"></script>
+<script src="../../core/table.js?v=20261129opt"></script>
+<script src="game.js?v=2a"></script>
+<script src="art.js?v=2a"></script>
+<script src="ui.js?v=2a"></script>
 <script>
 Table.init({ diceOrder:true, id:'thung-lung', prefix:'tl', title:'Thung Lũng Hòa Sắc', tagline:'Xếp đất, nuôi thú, tạo nên thung lũng hài hòa',
-  minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:90, botDelay:800, difficulty:true,
+  minPlayers:1, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:120, botDelay:700, difficulty:true,
+  options:[{id:'mode',label:'Bản chơi',def:'full',choices:[['full','Crescendo đầy đủ: Đền thánh + Thì thầm (bảng C)'],['sanc','Thêm Đền thánh (bảng A)'],['whis','Thêm Thì thầm (bảng D)'],['base','Cơ bản (bảng A)']]}],
   newGame:TL.newGame, apply:TL.apply, tick:TL.tick, whoActs:TL.whoActs, botAction:TL.botAction, timeoutAction:TL.timeoutAction,
   render:TLUI.render, tickView:TLUI.tickView,
-  rules:`<p><b>Mục tiêu:</b> xây thung lũng đẹp nhất. Ai nhiều điểm nhất khi ván kết thúc sẽ thắng.</p>
-  <p><b>Mỗi người</b> có một thung lũng gồm <b>23 ô lục giác</b>. Có 5 loại đất: <b>Rừng, Núi, Đồng, Nhà, Hồ</b>.</p>
-  <p><b>Mỗi lượt:</b></p>
-  <p>1. <b>Lấy đất:</b> chọn 1 trong 4 nhóm ở chợ, lấy cả 3 mảnh trong nhóm.</p>
-  <p>2. <b>Đặt đất:</b> đặt từng mảnh vào thung lũng của bạn. Ô trống nhận mảnh nào cũng được. Rừng và Núi được xếp chồng cùng loại, cao tối đa 3 tầng. Ô đã có con vật thì không đặt thêm được.</p>
-  <p>3. <b>Con vật</b> (tùy chọn): nhận tối đa 1 thẻ con vật mỗi lượt (giữ được 4 thẻ). Khi thung lũng có ô đúng điều kiện trên thẻ, đặt 1 con vật vào ô đó. Mỗi con vật ghi điểm theo vòng tròn trên thẻ (con đầu tiên ít, con cuối nhiều nhất).</p>
-  <p><b>Điểm đất:</b></p>
-  <p>• Rừng: ô cao 1 / 2 / 3 tầng được 1 / 3 / 7 điểm.</p>
-  <p>• Núi: như Rừng, nhưng chỉ tính khi ô núi nằm kề một ô Núi khác.</p>
-  <p>• Đồng: mỗi vùng từ 2 ô Đồng liền nhau được 5 điểm.</p>
-  <p>• Nhà: mỗi ô Nhà kề ít nhất 3 loại đất khác nhau được 5 điểm.</p>
-  <p>• Hồ: tính dải Hồ liền nhau dài nhất: 2 ô = 2, 3 = 5, 4 = 8, 5 = 11, 6 trở lên = 15 điểm.</p>
-  <p><b>Điều kiện con vật:</b> con vật đứng trên ô có loại đất ghi bên trái (và độ cao ▲ nếu có), cạnh nó phải có đủ số ô đất ghi sau dấu +.</p>
-  <p><b>Kết thúc:</b> khi thung lũng của ai đó sắp kín (còn tối đa 1 ô trống) hoặc kho đất gần hết, mọi người chơi hết vòng đó rồi tính điểm.</p>` });
+  rules:`<p><b>Mục tiêu:</b> xây thung lũng đẹp nhất để các con vật đến ở. Nhiều điểm nhất khi hết ván là thắng.</p>
+  <p><b>Mảnh đất</b> là đĩa tròn 6 màu: <b>Nước</b> (xanh dương), <b>Đá</b> (xám), <b>Thân cây</b> (nâu), <b>Tán lá</b> (xanh lá), <b>Đồng lúa</b> (vàng), <b>Mái nhà</b> (đỏ).</p>
+  <p><b>Mỗi lượt</b> (làm theo thứ tự nào cũng được):</p>
+  <p>1. <b>Bắt buộc:</b> lấy 1 nhóm 3 mảnh ở bàn giữa và đặt hết vào bảng của bạn.</p>
+  <p>2. <b>Tuỳ chọn:</b> nhận 1 thẻ con vật (giữ tối đa 4 thẻ chưa xong).</p>
+  <p>3. <b>Tuỳ chọn:</b> thả con vật: khi bảng có đúng mẫu địa hình vẽ trên thẻ (xoay hướng nào cũng được), đặt 1 khối lên ô có dấu khối. Ô đã có con vật thì không đặt đất lên được nữa.</p>
+  <p><b>Luật xếp chồng:</b> Đá chồng lên Đá (núi cao tối đa 3). Thân cây chồng lên Thân cây (tối đa 2). Tán lá đặt trên ô trống hoặc trên 1–2 Thân cây (cây cao 1–3). Mái nhà đặt trên 1 Đá, 1 Thân cây hoặc 1 Mái nhà (nhà cao 2). Nước và Đồng lúa chỉ đặt vào ô trống, không chồng gì lên được.</p>
+  <p><b>Điểm địa hình (bảng A):</b></p>
+  <p>• Cây: cao 1 / 2 / 3 được 1 / 3 / 7 điểm.</p>
+  <p>• Núi: cao 1 / 2 / 3 được 1 / 3 / 7 điểm, chỉ tính khi kề ít nhất 1 núi khác.</p>
+  <p>• Đồng lúa: mỗi vùng từ 2 ô liền nhau được 5 điểm.</p>
+  <p>• Nhà: được 5 điểm nếu các ô xung quanh có ít nhất 3 màu khác nhau (tính mảnh trên cùng).</p>
+  <p>• Sông: dòng nước dài nhất 2 / 3 / 4 / 5 / 6 ô được 2 / 5 / 8 / 11 / 15 điểm, mỗi ô thêm +4.</p>
+  <p>• Con vật: mỗi thẻ được điểm bằng số lớn nhất đã lộ ra trên thẻ.</p>
+  <p><b>Kết thúc:</b> khi bảng của ai đó chỉ còn 2 ô trống trở xuống, hoặc túi hết đất, mọi người chơi nốt vòng đó rồi tính điểm.</p>
+  <p><b>MỞ RỘNG CRESCENDO</b></p>
+  <p><b>Đền thánh:</b> mỗi lượt được nhận thêm 1 Đền thánh (tính vào giới hạn 4 thẻ). Khi giữ Đền thánh, bạn được xây đúng 1 chồng đất "trái luật" theo công thức vẽ trên Đền (ví dụ Nước trên Đá). Xây xong, Đền nằm lại trên bảng và không tính vào 4 thẻ nữa. Cuối ván, mỗi Đền được 3 điểm cho mỗi ô kề có mảnh trên cùng trùng 1 trong 2 màu của Đền. Khi một thẻ con vật chỉ còn 1 khối và màu ô con vật đứng trùng màu Đền, có thể đưa khối cuối vào Đền (Đền chứa bao nhiêu cũng được). Đền không tính là sông, núi hay đồng.</p>
+  <p><b>Thì thầm:</b> 10 thẻ sinh vật nhỏ trộn vào chồng thẻ con vật, mỗi thẻ có 2 khối tím. Khối tím được đặt chung ô với con vật. Mỗi khối tím đứng riêng được 2 điểm, đứng chung ô với con vật được 5 điểm.</p>
+  <p><b>Bảng C</b> (dùng khi chơi đầy đủ): không có ô giữa. Nhà chỉ được 8 điểm khi xung quanh có ít nhất 4 màu khác nhau, nếu không thì 0 điểm.</p>
+  <p><b>Bảng D</b> (dùng với Thì thầm): có ô khô màu cát. Ô khô thành ô thường khi kề Nước. Cây trên ô thường cao 1 / 2 / 3 được 2 / 4 / 9 điểm, trên ô khô được 0. Mỗi vùng Đồng từ 2 ô được 6 điểm nếu có ít nhất 1 ô không khô.</p>` });
 </script>
 </body>
 </html>

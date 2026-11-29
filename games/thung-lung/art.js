@@ -1,31 +1,78 @@
-/* ===================== THUNG LŨNG HÒA SẮC — HÌNH VẼ (SVG, phong cách giấy cắt) ===================== */
+/* ===================== THUNG LŨNG HÒA SẮC — HÌNH VẼ (SVG tự vẽ: mảnh đất tròn dày, bảng phong cảnh, thẻ con vật) ===================== */
 const TLART=(()=>{
-  const COL={rung:['#43a35a','#2d7a41','#7fd08f'],nui:['#8f8aaf','#6a6590','#c4c0dc'],dong:['#f3cb4f','#d2a228','#ffe790'],nha:['#e5654a','#b9452c','#f59a80'],ho:['#3f93dc','#2b6db0','#86c6f5']};
   const S3=Math.sqrt(3);
+  // bảng màu mảnh đất: [mặt sáng, mặt đậm, cạnh bên, viền, hoạ tiết]
+  const TC={b:['#6cc3f0','#2f88cf','#1d6aa8','#185b91','#e6f6ff'],g:['#c4c2d0','#8d8aa0','#6a6780','#57546b','#f2f1f8'],n:['#b7804c','#8a5830','#6b4220','#583518','#e8c79e'],
+    v:['#8ad86b','#3fa046','#2e7d33','#256a2b','#d9f7c4'],y:['#ffe27a','#f0b52a','#c98a14','#a87310','#fff6cf'],r:['#f2806a','#cf4630','#a3301f','#8a2617','#ffd9cf']};
+  const DEFS=`<defs>${Object.keys(TC).map(c=>`<radialGradient id="tg-${c}" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="${TC[c][0]}"/><stop offset="1" stop-color="${TC[c][1]}"/></radialGradient><linearGradient id="ts-${c}" x1="0" x2="1"><stop offset="0" stop-color="${TC[c][3]}"/><stop offset=".45" stop-color="${TC[c][2]}"/><stop offset="1" stop-color="${TC[c][3]}"/></linearGradient>`).join('')}
+    <radialGradient id="wgl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9dcff" stop-opacity=".95"/><stop offset=".6" stop-color="#cdb6ff" stop-opacity=".45"/><stop offset="1" stop-color="#b79cff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cellg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e1"/><stop offset="1" stop-color="#efe1bf"/></linearGradient>
+    <linearGradient id="dryg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d29a"/><stop offset="1" stop-color="#dcb26e"/></linearGradient>
+    <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f7"/><stop offset="1" stop-color="#e9f6ea"/></linearGradient>
+    <linearGradient id="woodg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a52"/><stop offset="1" stop-color="#8f5a2e"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#3b2410" flood-opacity=".35"/></filter></defs>`;
+  // hoạ tiết mặt trên (toạ độ -50..50)
+  function emb(c){ const t=TC[c][4];
+    if(c==='b') return [-14,2,18].map((y,i)=>`<path d="M-30 ${y} q7.5 -9 15 0 t15 0 t15 0 t15 0" fill="none" stroke="${t}" stroke-width="5.5" stroke-linecap="round" opacity="${i===1?1:.8}"/>`).join('');
+    if(c==='g') return `<polygon points="-30,18 -12,-22 4,-4 14,-16 32,18" fill="${TC.g[2]}" opacity=".75"/><polygon points="-12,-22 -30,18 -8,18" fill="${t}" opacity=".7"/><polygon points="-12,-22 -18,-9 -12,-6 -6,-10" fill="#fff"/><polygon points="14,-16 9,-7 14,-4 19,-7" fill="#fff"/>`;
+    if(c==='n') return `<ellipse rx="30" ry="30" fill="none" stroke="${t}" stroke-width="4" opacity=".8"/><ellipse rx="19" ry="19" fill="none" stroke="${t}" stroke-width="4" opacity=".7"/><ellipse rx="8" ry="8" fill="${t}" opacity=".7"/><path d="M8 -28 l-4 10" stroke="${TC.n[3]}" stroke-width="3"/>`;
+    if(c==='v') return [0,72,144,216,288].map(a=>`<path d="M0 0 Q-11 -18 0 -36 Q11 -18 0 0" fill="${t}" opacity=".85" transform="rotate(${a})"/><path d="M0 -4 L0 -30" stroke="${TC.v[2]}" stroke-width="2" transform="rotate(${a})"/>`).join('')+`<circle r="6" fill="${TC.v[2]}"/>`;
+    if(c==='y') return [-18,-6,6,18].map(x=>`<line x1="${x}" y1="30" x2="${x*.8}" y2="-26" stroke="${TC.y[3]}" stroke-width="3"/>`+[0,1,2].map(j=>`<ellipse cx="${x*.85+(j%2?5:-5)}" cy="${-18+j*12}" rx="4.5" ry="8" transform="rotate(${j%2?28:-28} ${x*.85+(j%2?5:-5)} ${-18+j*12})" fill="${t}"/>`).join('')).join('');
+    if(c==='r') return [-20,-4,12].map((y,i)=>`<path d="M-34 ${y} ${[...Array(5)].map((_,j)=>`q${7} 12 ${14} 0`).join(' ')}" fill="none" stroke="${i%2?t:TC.r[3]}" stroke-width="5" transform="translate(${i%2?-3:0} 0)"/>`).join('');
+    return ''; }
+  // 1 đĩa đất tròn dày: tâm đáy (cx,cy), bán kính R
+  function disc(c,cx,cy,R){ const ry=R*.8, th=R*.4, ty=cy-th;
+    return `<g><path d="M${(cx-R).toFixed(1)} ${ty.toFixed(1)} L${(cx-R).toFixed(1)} ${cy.toFixed(1)} A${R} ${ry} 0 0 0 ${(cx+R).toFixed(1)} ${cy.toFixed(1)} L${(cx+R).toFixed(1)} ${ty.toFixed(1)} Z" fill="url(#ts-${c})"/>
+      <ellipse cx="${cx.toFixed(1)}" cy="${ty.toFixed(1)}" rx="${R}" ry="${ry.toFixed(1)}" fill="url(#tg-${c})" stroke="${TC[c][3]}" stroke-width="${(R*.05).toFixed(2)}"/>
+      <g transform="translate(${cx.toFixed(1)} ${ty.toFixed(1)}) scale(${(R/50*.86).toFixed(3)} ${(ry/50*.86).toFixed(3)})">${emb(c)}</g>
+      <ellipse cx="${(cx-R*.28).toFixed(1)}" cy="${(ty-ry*.42).toFixed(1)}" rx="${(R*.34).toFixed(1)}" ry="${(ry*.16).toFixed(1)}" fill="#fff" opacity=".28"/></g>`; }
+  const TH=.4; // độ dày theo R
+  function stack(st,cx,cy,R,gap){ gap=gap||TH; let g=`<ellipse cx="${cx}" cy="${(cy+R*.1).toFixed(1)}" rx="${(R*1.04).toFixed(1)}" ry="${(R*.82).toFixed(1)}" fill="#3b2410" opacity=".22"/>`;
+    st.forEach((c,i)=>{ g+=disc(c,cx,cy-i*R*gap,R); }); return g; }
+  const stackTop=(n,cy,R,gap)=>cy-(n-1)*R*(gap||TH)-R*.34; // tâm mặt trên của đĩa trên cùng
+  // khối con vật (gỗ) / khối thì thầm (tím)
+  function cube(x,y,z,kind){ const col=kind==='w'?['#d9c6ff','#a985f2','#7f5bd0']:['#f6d39a','#d99c4c','#b5762e']; const h=z*.5;
+    return `<g filter="url(#sh)">${kind==='w'?`<circle cx="${x}" cy="${y-z*.3}" r="${z*1.05}" fill="url(#wgl)"/>`:''}<polygon points="${x},${y-z} ${x+z},${y-z+h} ${x},${y-z+2*h} ${x-z},${y-z+h}" fill="${col[0]}"/><polygon points="${x-z},${y-z+h} ${x},${y-z+2*h} ${x},${y+h} ${x-z},${y}" fill="${col[1]}"/><polygon points="${x+z},${y-z+h} ${x},${y-z+2*h} ${x},${y+h} ${x+z},${y}" fill="${col[2]}"/></g>`; }
   const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(i=>{ const a=(60*i)*Math.PI/180; return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1); }).join(' ');
-  /* biểu tượng từng loại đất, vẽ quanh (0,0), bán kính ~44 */
-  function glyph(t){ const c=COL[t];
-    if(t==='rung') return `<rect x="-3" y="14" width="6" height="11" fill="#7a5230"/><polygon points="0,-30 -17,-6 17,-6" fill="${c[2]}"/><polygon points="0,-30 0,-6 17,-6" fill="#5cbb70"/><polygon points="0,-14 -22,16 22,16" fill="#2f8a47"/><polygon points="0,-14 0,16 22,16" fill="#236b37"/>`;
-    if(t==='nui') return `<polygon points="-30,22 -10,-14 8,10 16,-4 32,22" fill="${c[1]}"/><polygon points="-10,-14 -30,22 -8,22" fill="${c[0]}"/><polygon points="-10,-14 -17,-1 -10,3 -3,-1" fill="#fff"/><polygon points="16,-4 10,6 16,10 22,6" fill="#e9e7f6"/><polygon points="8,10 16,-4 32,22 8,22" fill="#554f7e"/>`;
-    if(t==='dong') return [-15,-5,5,15].map((x,i)=>`<line x1="${x}" y1="24" x2="${x+(i-1.5)*2}" y2="-14" stroke="#a97a14" stroke-width="2.4"/>`+[0,1,2,3].map(j=>`<ellipse cx="${x+(i-1.5)*2+(j%2?4:-4)}" cy="${-8+j*7}" rx="3.6" ry="6" transform="rotate(${j%2?30:-30} ${x+(i-1.5)*2+(j%2?4:-4)} ${-8+j*7})" fill="${j%2?'#fff0b0':'#fff7d0'}"/>`).join('')).join('');
-    if(t==='nha') return `<rect x="-19" y="-2" width="38" height="25" fill="#fff1de"/><polygon points="0,-24 -26,-2 26,-2" fill="${c[1]}"/><polygon points="0,-24 26,-2 0,-2" fill="#8f3320"/><rect x="-5" y="9" width="10" height="14" fill="${c[1]}"/><rect x="-16" y="3" width="8" height="8" fill="#9fd4f5"/><rect x="8" y="3" width="8" height="8" fill="#9fd4f5"/>`;
-    return [-12,0,12].map(y=>`<path d="M-26 ${y} q6.5 -9 13 0 t13 0 t13 0 t13 0" fill="none" stroke="#fff" stroke-opacity="${y?0.75:1}" stroke-width="4" stroke-linecap="round" transform="translate(0 ${y===0?2:0})"/>`).join('');
-  }
-  /* ---- token 3D (ảnh) — thêm ?art=old vào địa chỉ để quay lại hình lục giác cũ ---- */
-  const NEWART=!/[?&]art=old/.test(location.search);
-  const IMGN={rung:3,nui:3,dong:1,nha:1,ho:1};
-  const K=1.3, UW=512, TIER=102.4; // ảnh rộng 512px; mỗi tầng cao 102.4px ảnh; tâm thân token ở y=217
-  const tkImg=(t,h)=>{ h=Math.min(h||1,IMGN[t]); return 'assets/tk-'+t+'-'+h+'.webp'; };
-  const tkGeom=(r,h)=>{ const E=r*K, k=E/384; h=Math.min(h||1,3); return {k, w:UW*k, ht:(217+(h-1)*TIER)*k, tier:TIER*k, tf:(217-166)*k}; };
-  function discImg(t,cx,cy,r,h){ h=Math.min(h||1,IMGN[t]); const g=tkGeom(r,h), hh=(h===1?435:h===2?538:640)*g.k;
-    return `<image href="${tkImg(t,h)}" x="${(cx-g.w/2).toFixed(1)}" y="${(cy-g.ht).toFixed(1)}" width="${g.w.toFixed(1)}" height="${hh.toFixed(1)}"/>`; }
-  /* một đĩa đất (cao h) tại tâm (cx,cy) bán kính r */
-  function discOld(t,cx,cy,r,h){ h=h||1; const c=COL[t]; let s='';
-    for(let i=0;i<h;i++){ const y=cy-i*r*.22; s+=`<polygon points="${hexPts(cx,y+r*.2,r)}" fill="${c[1]}"/><polygon points="${hexPts(cx,y,r)}" fill="${c[0]}" stroke="${c[2]}" stroke-width="${(r*.05).toFixed(1)}"/>`; }
-    const y=cy-(h-1)*r*.22; s+=`<g transform="translate(${cx} ${y}) scale(${(r/46).toFixed(3)})">${glyph(t)}</g>`; return s; }
-  const disc=(t,cx,cy,r,h)=>NEWART?discImg(t,cx,cy,r,h):discOld(t,cx,cy,r,h);
-  const token=(t,px,h)=>NEWART?`<svg viewBox="-56 -52 112 112" width="${px}" height="${px}" aria-hidden="true">${discImg(t,0,0,40,h)}</svg>`:`<svg viewBox="-52 -56 104 112" width="${px}" height="${px*1.08}" aria-hidden="true">${discOld(t,0,0,46,h)}</svg>`;
-  /* ----- con vật (viewBox 0 0 100 100) ----- */
+  // ---- bảng thung lũng ----
+  const cellXY=(k,s)=>{ const [c,r]=k.split(',').map(Number); return [s*1.5*c, s*S3*(r+(c&1)*.5)]; };
+  function scenery(W,H,pad,side){ // khung phong cảnh vẽ tay
+    let g=`<rect x="2" y="2" width="${W-4}" height="${H-4}" rx="${pad*.9}" fill="url(#woodg)"/><rect x="${pad*.32}" y="${pad*.32}" width="${W-pad*.64}" height="${H-pad*.64}" rx="${pad*.7}" fill="url(#skyg)"/>`;
+    const hill=(y,col,amp,ph)=>`<path d="M${pad*.32} ${H-pad*.32} L${pad*.32} ${y} ${[...Array(9)].map((_,i)=>{ const x=pad*.32+(W-pad*.64)*(i+1)/9; return `Q${(x-(W-pad*.64)/18).toFixed(0)} ${(y-amp*Math.sin(i*1.3+ph)).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}`; }).join(' ')} L${W-pad*.32} ${H-pad*.32} Z" fill="${col}"/>`;
+    g+=hill(H*.18,'#cfe8c4',H*.05,0)+hill(H*.3,'#b9dcae',H*.06,1.7)+`<rect x="${pad*.32}" y="${H*.34}" width="${W-pad*.64}" height="${H*.66-pad*.32}" rx="${pad*.5}" fill="#a9d39a"/>`;
+    // cây & hoa trang trí ở mép
+    const tree=(x,y,s,c)=>`<rect x="${x-s*.08}" y="${y-s*.1}" width="${s*.16}" height="${s*.4}" fill="#7a5230"/><circle cx="${x}" cy="${y-s*.3}" r="${s*.42}" fill="${c}"/><circle cx="${x-s*.15}" cy="${y-s*.42}" r="${s*.18}" fill="#fff" opacity=".18"/>`;
+    g+=tree(pad*1.1,H*.2,pad*1.1,'#5fae5a')+tree(W-pad*1.2,H*.17,pad*1.2,'#4f9e4f')+tree(W*.5,H*.11,pad*.8,'#6dbb63');
+    g+=`<circle cx="${W*.82}" cy="${H*.08}" r="${pad*.42}" fill="#fff3b0" opacity=".9"/>`;
+    [[.07,.93],[.94,.9],[.06,.55],[.95,.6]].forEach(([fx,fy],i)=>{ const x=W*fx,y=H*fy; g+=[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-pad*.12}" rx="${pad*.07}" ry="${pad*.14}" fill="${['#ffd1e1','#fff','#ffe48a','#e7d4ff'][i]}" transform="rotate(${a} ${x} ${y})"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${pad*.06}" fill="#f2b33a"/>`; });
+    return g; }
+  function boardSvg(P,o){ o=o||{}; const s=o.s||40, mini=!!o.mini, keys=Object.keys(P.board), hl=o.hl||{}, R=s*.64;
+    const pad=mini?s*.5:s*1.1, xs=keys.map(k=>cellXY(k,s)), minX=Math.min(...xs.map(p=>p[0])), minY=Math.min(...xs.map(p=>p[1]));
+    const W=8*s+pad*2, H=s*S3*5+pad*2+(mini?0:s*.7), ox=pad+s-minX, oy=pad+s*S3/2-minY+(mini?0:s*.55);
+    let g=DEFS+(mini?`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="${s*.6}" fill="#a9d39a" stroke="#8f5a2e" stroke-width="${s*.18}"/>`:scenery(W,H,pad,P.side));
+    if(P.side==='C'&&!mini){ const [x,y]=cellXY('2,2',s); g+=`<circle cx="${x+ox}" cy="${y+oy}" r="${s*.55}" fill="#7fc6e8" stroke="#5aa8cf" stroke-width="2"/><path d="M${x+ox-s*.3} ${y+oy} q${s*.15} ${-s*.12} ${s*.3} 0 t${s*.3} 0" stroke="#fff" stroke-width="2" fill="none"/>`; }
+    // ô nền
+    keys.forEach(k=>{ const [x0,y0]=cellXY(k,s), x=x0+ox, y=y0+oy, dry=P.dry.indexOf(k)>=0, wet=dry&&!TL.isDry(P,k);
+      g+=`<polygon points="${hexPts(x,y,s*.97)}" fill="${dry&&!wet?'url(#dryg)':'url(#cellg)'}" stroke="${dry&&!wet?'#c08e4a':'#d6c296'}" stroke-width="${mini?1:2}"/>`;
+      if(dry&&!wet&&!mini) g+=`<path d="M${x-s*.4} ${y-s*.1} l${s*.2} ${s*.12} l${s*.15} ${-s*.18} l${s*.2} ${s*.16} M${x-s*.1} ${y+s*.35} l${s*.12} ${-s*.2} l${s*.2} ${s*.06}" stroke="#a6743a" stroke-width="1.6" fill="none" opacity=".7"/>`;
+      if(!mini) g+=`<polygon points="${hexPts(x,y-1,s*.82)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>`; });
+    // mảnh đất (vẽ từ trên xuống dưới để chồng cao không bị che sai)
+    const order=keys.slice().sort((a,b)=>cellXY(a,s)[1]-cellXY(b,s)[1]||cellXY(a,s)[0]-cellXY(b,s)[0]);
+    let up='';
+    order.forEach(k=>{ const c=P.board[k], [x0,y0]=cellXY(k,s), x=x0+ox, y=y0+oy+R*.25; let t='';
+      if(c.st.length){ t+=stack(c.st,x,y,R); const ty=stackTop(c.st.length,y,R);
+        if(c.sanct!=null) t+=`<ellipse cx="${x}" cy="${ty}" rx="${R*1.12}" ry="${R*.9}" fill="none" stroke="#ffd34d" stroke-width="${mini?1.5:3}" stroke-dasharray="${mini?'':'6 3'}"/>`+(mini?'':`<text x="${x}" y="${ty-R*1.05}" text-anchor="middle" font-size="${s*.3}" font-weight="800" fill="#7a4d00" stroke="#fff6cf" stroke-width="3" paint-order="stroke">Đền</text>`);
+        if(c.sp!=null&&!mini) t+=`<ellipse cx="${x}" cy="${ty}" rx="${R*1.1}" ry="${R*.88}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+        if(c.sc&&c.sc.length) c.sc.forEach((id,i)=>{ t+=cube(x-R*.55+(i%3)*R*.55,ty+R*.1-Math.floor(i/3)*R*.5,R*(mini?.3:.26),'a'); });
+        if(c.a!=null) t+=cube(x-(c.w!=null?R*.28:0),ty+R*.05,R*(mini?.34:.3),'a');
+        if(c.w!=null) t+=cube(x+(c.a!=null?R*.32:0),ty+R*.12,R*(mini?.3:.26),'w'); }
+      if(o.fresh===k) t=`<g class="pop">${t}</g>`;
+      up+=t; });
+    g+=up;
+    // lớp chạm (trên cùng)
+    if(!mini){ let hit=''; keys.forEach(k=>{ const [x0,y0]=cellXY(k,s), x=x0+ox, y=y0+oy, on=hl[k];
+        hit+=`<g class="hx${on?' on':''}" data-hex="${k}">${on?`<polygon points="${hexPts(x,y,s*.9)}" class="hl" fill="#ffe066" fill-opacity=".28" stroke="#ffcf1f" stroke-width="4"/>`:''}<polygon points="${hexPts(x,y,s)}" fill="transparent"/></g>`; }); g+=hit; }
+    return `<svg class="thb" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`; }
   const P=(pts,f,x)=>`<polygon points="${pts}" fill="${f}"${x||''}/>`, C=(cx,cy,r,f,x)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}"${x||''}/>`;
   const eye=(x,y,r)=>C(x,y,r||2.6,'#2b2118');
   const SH='<ellipse cx="50" cy="90" rx="30" ry="5" fill="#000" opacity=".16"/>';
@@ -44,36 +91,56 @@ const TLART=(()=>{
    bang:()=>SH+P('50,52 6,34 12,62 30,68 44,66','#7a5230')+P('50,52 94,34 88,62 70,68 56,66','#6a4528')+P('6,34 28,46 12,62','#93653a')+P('94,34 72,46 88,62','#855530')+P('42,46 58,46 60,78 50,90 40,78','#5a3a20')+P('44,30 56,30 58,46 42,46','#fff')+P('50,40 58,48 44,48','#f2c94c')+P('40,78 60,78 56,94 44,94','#f4efe4')+eye(47,37,2)+eye(54,37,2),
    cao:()=>SH+P('50,88 20,50 22,20 40,36 60,36 78,20 80,50','#e87d2f')+P('20,50 22,20 40,36 50,62','#f29a56')+P('50,88 28,60 50,66 72,60','#fff')+P('24,26 34,38 26,44','#4a2c18')+P('76,26 66,38 74,44','#4a2c18')+P('45,78 55,78 50,86','#2b2118')+'<path d="M34 48 l10 4 M66 48 l-10 4" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>',
    meo:()=>SH+P('24,50 28,18 44,34 56,34 72,18 76,50 70,78 50,88 30,78','#9aa3b2')+P('24,50 28,18 44,34 50,62','#adb5c4')+P('28,24 36,34 30,40','#f2a8b8')+P('72,24 64,34 70,40','#f2a8b8')+'<ellipse cx="38" cy="52" rx="6" ry="7" fill="#9be07a"/><ellipse cx="62" cy="52" rx="6" ry="7" fill="#9be07a"/><ellipse cx="38" cy="52" rx="2" ry="6" fill="#2b2118"/><ellipse cx="62" cy="52" rx="2" ry="6" fill="#2b2118"/>'+P('46,64 54,64 50,69','#f08aa0')+'<path d="M26 66 l16 2 M26 72 l16 -2 M74 66 l-16 2 M74 72 l-16 -2 M50 69 v6" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M44 28 l2 8 M56 28 l-2 8" stroke="#6f7888" stroke-width="3"/>'};
-  const animal=(k,px)=>`<svg viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true">${AN[k]()}</svg>`;
-  /* ----- bảng lục giác ----- */
-  const TINT={rung:'#d6f0c8',nui:'#e0e3ea',dong:'#fff0af',nha:'#fad6cd',ho:'#cde8fa'};
-  const escx=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const hexPtsP=(cx,cy,r)=>[0,1,2,3,4,5].map(i=>{ const a=(60*i+30)*Math.PI/180; return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1); }).join(' ');
-  function boardSvg(B,o){ o=o||{}; const s=o.s||40, pad=s*.5, mini=!!o.mini;
-    const PT=NEWART, SQ3=Math.sqrt(3), m=NEWART?s*.6:0, rb=NEWART&&!mini&&o.name!=null?s*1.15:0, dy0=NEWART?s*.6:0;   // m: lề khung gỗ, rb: chiều cao thanh tên
-    const W0=PT?s*SQ3*5+pad*2:s*8+pad*2, H0=PT?s*(2+6)+pad*2:s*S3*5+pad*2, W=W0+m*2, H=H0+dy0+m*2+rb;
-    const ox=PT?pad+s*SQ3/2+m:pad+s+m, oy=PT?pad+s+dy0+m+rb:pad+s*S3*.5+dy0+m+rb;
-    const hl=o.hl||{}, cubeSz=s*1.05; let g='', up=''; const HP=PT?hexPtsP:hexPts;
-    if(NEWART){ const fb=s*.38, rr=s*1.7;
-      g+=`<rect x="${(fb*.2).toFixed(1)}" y="${(rb*.5+fb*.2).toFixed(1)}" width="${(W-fb*.4).toFixed(1)}" height="${(H-rb*.5-fb*.4).toFixed(1)}" rx="${rr.toFixed(1)}" fill="#b07d50"/><rect x="${fb.toFixed(1)}" y="${(rb*.5+fb).toFixed(1)}" width="${(W-fb*2).toFixed(1)}" height="${(H-rb*.5-fb*2).toFixed(1)}" rx="${(rr-fb*.8).toFixed(1)}" fill="#f0d5a0"/>`;
-      if(!mini) [[1,1],[W-1,1],[1,H-1],[W-1,H-1]].forEach(c=>{ const cx=c[0]<W/2?fb+s*.55:W-fb-s*.55, cy=c[1]<H/2?rb*.5+fb+s*.55:H-fb-s*.55; g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s*.13).toFixed(1)}" fill="#966640"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s*.07).toFixed(1)}" fill="#d6aa78"/>`; });
-      if(rb){ const nm=escx(o.name), fz=s*.5, w=Math.min(W*.8,Math.max(s*5,nm.length*fz*.62+s*1.6)), x0=(W-w)/2;
-        g+=`<rect x="${(x0+2).toFixed(1)}" y="${(s*.1+4).toFixed(1)}" width="${w.toFixed(1)}" height="${(rb*.9).toFixed(1)}" rx="${(rb*.45).toFixed(1)}" fill="#785029"/><rect x="${x0.toFixed(1)}" y="${(s*.1).toFixed(1)}" width="${w.toFixed(1)}" height="${(rb*.9).toFixed(1)}" rx="${(rb*.45).toFixed(1)}" fill="#fce296" stroke="#b07d50" stroke-width="${(s*.1).toFixed(1)}"/><text x="${(W/2).toFixed(1)}" y="${(s*.1+rb*.45+fz*.36).toFixed(1)}" text-anchor="middle" font-size="${fz.toFixed(1)}" font-weight="700" fill="#603c1e" font-family="system-ui,Arial,sans-serif">${nm}</text>`; } }
-    TL.KEYS.forEach(k=>{ const [q,r]=k.split(',').map(Number), x=PT?ox+s*SQ3*(r+q/2):ox+s*1.5*q, y=PT?oy+s*1.5*q:oy+s*S3*(r+q/2), c=B[k]; const cl=hl[k]?' hl':'';
-      const base=hl[k]?'#fff3c8':(NEWART&&c?TINT[c.t]:'#eadcb8'), edge=NEWART&&c&&!hl[k]?'#c9b48a':'#c9b48a';
-      g+=`<g class="hx${cl}" data-hex="${k}"><polygon points="${HP(x,y+s*.1,s-1)}" fill="${edge}"/><polygon points="${HP(x,y,s-1)}" fill="${base}" stroke="${hl[k]?'#ffb703':'#cdb78a'}" stroke-width="${hl[k]?3.2:1.2}"/>`;
-      let top='';
-      if(c){ top+=disc(c.t,x,y,s*.86,c.h);
-        if(c.cube!=null){ const gm=NEWART?tkGeom(s*.86,Math.min(c.h,IMGN[c.t])):null, cy2=NEWART?(y-gm.ht+gm.tf-cubeSz*.72):(y-cubeSz*.86);
-          top+=`<g transform="translate(${x-cubeSz/2} ${cy2})"><rect x="${cubeSz*.08}" y="${cubeSz*.08}" width="${cubeSz*.84}" height="${cubeSz*.84}" rx="${cubeSz*.2}" fill="#fff" stroke="#8a5a2f" stroke-width="2"/>${animal(TL.A[c.cube].k,cubeSz).replace('<svg ','<svg x="0" y="0" ')}</g>`; } }
-      if(hl[k]) top+=`<polygon points="${HP(x,y,s*.5)}" fill="#ffb703" opacity=".25"/>`;
-      if(NEWART){ g+='</g>'; up+=`<g class="hx${cl}" data-hex="${k}" data-y="${y}">${top}</g>`; } else { g+=top+'</g>'; } });
-    if(NEWART){ const arr=up.split('<g class="hx').filter(Boolean).map(x=>'<g class="hx'+x).sort((a,b)=>(+/data-y="([\d.]+)"/.exec(a)[1])-(+/data-y="([\d.]+)"/.exec(b)[1])); g+=arr.join(''); }
-    return `<svg class="thb" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`; }
-  /* ----- thẻ con vật ----- */
-  const cond=a=>{ let s=`<span class="cd on">${token(a.on,26,1)}${a.h>1?`<b class="hh">▲${a.h}</b>`:''}</span>`; const ks=Object.keys(a.adj);
-    if(ks.length){ s+='<span class="pl">+</span>'; ks.forEach(t=>{ s+=`<span class="cd">${token(t,22,1)}<b>×${a.adj[t]}</b></span>`; }); } return s; };
-  function card(a,o){ o=o||{}; const n=o.cubes||0;
-    return `<div class="tha ${o.cls||''}" ${o.attr||''}><div class="im">${animal(a.k,64)}</div><div class="nm">${a.name}</div><div class="cds">${cond(a)}</div><div class="sl">${a.s.map((v,i)=>`<i class="${i<n?'on':''}">${v}</i>`).join('')}</div></div>`; }
-  return {COL,token,disc,glyph,animal,boardSvg,card,hexPts,S3};
+  Object.assign(AN,{
+   raica:()=>SH+P('14,74 28,58 56,54 80,60 86,74 66,84 30,84','#8a5a3a')+P('28,58 56,54 52,70 22,70','#a8724c')+P('30,76 60,76 56,84 34,84','#d9b48c')+C(78,50,13,'#9a6544')+C(78,54,7,'#e6c9a4')+eye(73,46)+eye(83,46)+C(78,51,2.4,'#2b2118')+P('66,40 70,34 72,42','#7a4c30')+P('90,40 86,34 84,42','#7a4c30')+'<path d="M70 56 l-10 -2 M70 58 l-10 2 M86 56 l10 -2 M86 58 l10 2" stroke="#fff" stroke-width="1.3"/><path d="M8 90 q10 -6 20 0 t20 0 t20 0 t20 0" stroke="#7ec0f2" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   boica:()=>SH+P('30,70 40,44 62,40 70,62 56,80 36,80','#2d8fd8')+P('40,44 62,40 56,56 34,58','#56b4f0')+P('38,66 58,64 54,80 38,80','#f08a32')+C(64,36,13,'#2d8fd8')+P('60,40 70,40 68,48 58,48','#f08a32')+P('74,32 98,36 74,40','#2b2118')+eye(66,33,2.4)+C(67,32,.9,'#fff')+P('30,70 14,84 24,86 36,78','#1f6fae')+'<path d="M44 80 L42 92 M52 80 L54 92" stroke="#e56b2b" stroke-width="2.6" stroke-linecap="round"/>',
+   haily:()=>SH+P('62,70 92,64 96,74 66,84','#5a3a22')+'<path d="M66 70 L92 66 M68 76 L94 72" stroke="#3e2716" stroke-width="1.4"/>'+P('16,72 22,46 44,34 66,44 70,70 54,86 28,86','#8f5b33')+P('22,46 44,34 44,60 16,72','#a8703f')+C(40,40,15,'#9a6338')+eye(34,36)+eye(46,36)+C(40,44,3.2,'#2b2118')+'<rect x="36" y="48" width="8" height="7" rx="1.5" fill="#fff" stroke="#c9b48a"/><line x1="40" y1="48" x2="40" y2="55" stroke="#c9b48a"/>'+P('28,30 32,24 34,32','#7a4c2a')+P('52,30 48,24 46,32','#7a4c2a'),
+   ong:()=>SH+'<ellipse cx="36" cy="40" rx="16" ry="11" fill="#e8f6ff" opacity=".9" transform="rotate(-25 36 40)"/><ellipse cx="62" cy="38" rx="16" ry="11" fill="#e8f6ff" opacity=".9" transform="rotate(25 62 38)"/>'+'<ellipse cx="50" cy="62" rx="26" ry="19" fill="#f6c431"/><path d="M38 46 q-6 16 0 32 M50 43 q-6 19 0 38 M62 46 q-6 16 0 32" stroke="#2b2118" stroke-width="5" fill="none"/>'+C(80,58,10,'#2b2118')+C(83,55,2.2,'#fff')+P('22,62 12,60 22,66','#2b2118')+'<path d="M82 49 q4 -10 10 -10 M78 49 q0 -10 4 -13" stroke="#2b2118" stroke-width="1.8" fill="none"/>',
+   nhim:()=>SH+[...Array(9)].map((_,i)=>{ const a=Math.PI*(0.08+i*0.105), x=50-34*Math.cos(a), y=74-34*Math.sin(a); return P(`${(50-24*Math.cos(a-0.12)).toFixed(1)},${(74-24*Math.sin(a-0.12)).toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)} ${(50-24*Math.cos(a+0.12)).toFixed(1)},${(74-24*Math.sin(a+0.12)).toFixed(1)}`,i%2?'#6b4a2f':'#8a6240'); }).join('')+'<path d="M20 76 A30 30 0 0 1 80 76 Z" fill="#7a5638"/>'+P('70,62 92,72 70,80','#e9cfa6')+C(92,72,3,'#2b2118')+eye(76,66)+'<path d="M30 84 v6 M44 84 v6 M60 84 v6" stroke="#5a3e28" stroke-width="3" stroke-linecap="round"/>',
+   lon:()=>SH+P('12,70 20,46 48,38 76,46 82,70 64,84 24,84','#5b4334')+P('20,46 48,38 44,58 14,66','#735647')+P('70,48 92,56 90,72 72,72','#6b5040')+'<ellipse cx="92" cy="64" rx="6" ry="8" fill="#c98f86"/>'+C(91,61,1.6,'#2b2118')+C(91,67,1.6,'#2b2118')+'<path d="M84 70 q4 -8 0 -14" stroke="#f6f1e2" stroke-width="3" fill="none" stroke-linecap="round"/>'+eye(78,54)+P('70,44 72,34 78,44','#4a362a')+'<path d="M30 84 v8 M44 84 v8 M60 84 v8 M72 82 v8" stroke="#3e2d22" stroke-width="4" stroke-linecap="round"/><path d="M20 40 l4 -6 l2 6 l4 -6 l2 6 l4 -5" stroke="#3e2d22" stroke-width="2" fill="none"/>',
+   goken:()=>SH+'<rect x="66" y="8" width="16" height="86" rx="4" fill="#8a5a33"/><path d="M70 20 v12 M76 46 v10 M72 70 v10" stroke="#6b4325" stroke-width="2"/>'+P('34,70 44,36 64,32 66,66 52,84 36,84','#2b2a33')+P('44,36 64,32 58,54 38,56','#4a4a56')+'<path d="M40 58 l20 -2 M38 66 l22 -2 M40 74 l18 -2" stroke="#fff" stroke-width="2.4"/>'+C(52,28,12,'#f4f1ea')+P('42,20 54,10 64,22','#e53935')+P('40,28 20,30 40,33','#c99a3a')+eye(48,26,2.4)+P('36,84 30,94 44,90','#2b2a33'),
+   soi:()=>SH+P('20,38 26,10 44,30','#7d8594')+P('80,38 74,10 56,30','#7d8594')+P('25,32 28,18 38,30','#e2b6a6')+P('75,32 72,18 62,30','#e2b6a6')+P('16,44 50,26 84,44 74,74 50,88 26,74','#8f98a8')+P('16,44 50,26 50,60 26,74','#a4adbc')+P('36,58 64,58 58,82 50,88 42,82','#eef0f4')+P('44,68 56,68 50,76','#2b2118')+'<ellipse cx="36" cy="48" rx="4" ry="5" fill="#f5c84a"/><ellipse cx="64" cy="48" rx="4" ry="5" fill="#f5c84a"/><ellipse cx="36" cy="48" rx="1.6" ry="4.4" fill="#2b2118"/><ellipse cx="64" cy="48" rx="1.6" ry="4.4" fill="#2b2118"/>',
+   ngua:()=>SH+P('30,90 34,56 44,28 58,16 72,22 84,56 78,64 66,58 58,64 56,90','#a9673b')+P('44,28 58,16 60,40 40,50','#c27e4b')+P('74,50 88,58 84,70 72,66','#8a5230')+C(82,62,1.8,'#2b2118')+eye(66,34,2.8)+P('58,16 52,6 62,12','#a9673b')+'<path d="M56 14 q-14 8 -16 26 q-4 14 -10 30 q-2 10 -2 20" stroke="#3e2716" stroke-width="7" fill="none" stroke-linecap="round"/>',
+   chuot:()=>SH+C(28,36,15,'#a7adba')+C(72,36,15,'#a7adba')+C(28,36,9,'#f2b3c2')+C(72,36,9,'#f2b3c2')+'<ellipse cx="50" cy="62" rx="26" ry="24" fill="#b7bcc7"/>'+P('26,56 50,40 74,56 50,64','#c8ccd5',' opacity=".7"')+eye(40,58,3)+eye(60,58,3)+C(50,70,3.6,'#e88aa0')+'<path d="M28 70 l16 2 M28 76 l16 -2 M72 70 l-16 2 M72 76 l-16 -2" stroke="#6b7180" stroke-width="1.3"/><path d="M74 80 q20 6 16 -10" stroke="#e8a3b5" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   doi:()=>SH+P('50,40 30,26 4,34 12,46 6,58 22,56 30,66 42,56','#4a3a66')+P('50,40 70,26 96,34 88,46 94,58 78,56 70,66 58,56','#4a3a66')+P('50,40 30,26 22,40 42,56','#5d4a80')+P('50,40 70,26 78,40 58,56','#5d4a80')+'<ellipse cx="50" cy="52" rx="11" ry="15" fill="#3a2d52"/>'+P('42,40 44,28 48,38','#3a2d52')+P('58,40 56,28 52,38','#3a2d52')+C(46,46,2.4,'#ffd84a')+C(54,46,2.4,'#ffd84a')+P('47,54 50,58 53,54','#fff'),
+   bo:()=>SH+P('14,32 30,40 24,46','#e9e3d6')+P('86,32 70,40 76,46','#e9e3d6')+P('22,26 30,34 26,36','#d9b67a')+P('78,26 70,34 74,36','#d9b67a')+P('24,40 50,30 76,40 72,70 64,88 36,88 28,70','#fbf8f1')+P('24,40 50,30 46,52 28,60','#2b2a2a')+P('62,62 72,56 70,72','#2b2a2a')+'<ellipse cx="50" cy="78" rx="16" ry="11" fill="#f1b9b4"/>'+C(44,78,2.6,'#8a4b4b')+C(56,78,2.6,'#8a4b4b')+eye(38,52)+eye(62,52)
+  });
+  // ---- Thì thầm: sinh vật nhỏ, có quầng sáng tím ----
+  const GL='<circle cx="50" cy="50" r="40" fill="url(#wgl)"/>';
+  const WAN={
+   domdom:()=>GL+'<ellipse cx="36" cy="40" rx="14" ry="8" fill="#dff3ff" opacity=".85" transform="rotate(-30 36 40)"/><ellipse cx="62" cy="40" rx="14" ry="8" fill="#dff3ff" opacity=".85" transform="rotate(30 62 40)"/>'+'<ellipse cx="50" cy="54" rx="9" ry="16" fill="#3b3550"/>'+C(50,70,10,'#fff27a')+C(50,70,16,'#fff27a',' opacity=".35"')+C(50,36,7,'#3b3550')+'<path d="M46 31 l-6 -8 M54 31 l6 -8" stroke="#3b3550" stroke-width="2"/>',
+   buom:()=>GL+'<path d="M50 50 C30 20 8 30 18 50 C8 66 34 74 50 56 Z" fill="#f28ab0"/><path d="M50 50 C70 20 92 30 82 50 C92 66 66 74 50 56 Z" fill="#f6a94e"/>'+C(30,44,5,'#fff',' opacity=".8"')+C(70,44,5,'#fff',' opacity=".8"')+'<ellipse cx="50" cy="52" rx="4" ry="16" fill="#3b3550"/><path d="M48 36 q-6 -10 -10 -12 M52 36 q6 -10 10 -12" stroke="#3b3550" stroke-width="2" fill="none"/>',
+   ocsen:()=>GL+'<path d="M14 74 q30 4 70 0 q6 -6 0 -10 l-62 2 z" fill="#b6d98a"/>'+C(52,52,20,'#d9925a')+'<path d="M52 52 m-14 0 a14 14 0 1 1 14 14 a9 9 0 1 1 -9 -9 a4 4 0 1 1 4 4" stroke="#8a5530" stroke-width="3" fill="none"/>'+'<path d="M20 66 l-4 -18 M26 66 l2 -18" stroke="#8fb563" stroke-width="3" stroke-linecap="round"/>'+C(16,46,3,'#2b2118')+C(28,46,3,'#2b2118'),
+   chuonchuon:()=>GL+'<ellipse cx="34" cy="38" rx="20" ry="6" fill="#d6f4ff" opacity=".9" transform="rotate(-12 34 38)"/><ellipse cx="66" cy="38" rx="20" ry="6" fill="#d6f4ff" opacity=".9" transform="rotate(12 66 38)"/><ellipse cx="34" cy="50" rx="18" ry="5" fill="#d6f4ff" opacity=".9" transform="rotate(12 34 50)"/><ellipse cx="66" cy="50" rx="18" ry="5" fill="#d6f4ff" opacity=".9" transform="rotate(-12 66 50)"/>'+'<rect x="47" y="40" width="6" height="46" rx="3" fill="#2fb5a6"/>'+C(50,36,7,'#1f8f84')+C(46,34,2.6,'#2b2118')+C(54,34,2.6,'#2b2118'),
+   borua:()=>GL+'<path d="M22 64 A28 28 0 0 1 78 64 Z" fill="#e53935"/><line x1="50" y1="36" x2="50" y2="64" stroke="#2b2118" stroke-width="2.4"/>'+C(38,52,4.5,'#2b2118')+C(62,52,4.5,'#2b2118')+C(34,62,3.5,'#2b2118')+C(66,62,3.5,'#2b2118')+C(50,34,9,'#2b2118')+C(46,32,2,'#fff')+C(54,32,2,'#fff')+'<path d="M28 66 l-6 8 M72 66 l6 8 M50 64 v10" stroke="#2b2118" stroke-width="2.4"/>',
+   demen:()=>GL+P('20,64 40,46 72,48 84,60 62,70 30,72','#7a5a2e')+P('40,46 72,48 62,58 34,60','#94703a')+C(80,52,9,'#6b4e26')+eye(82,50)+'<path d="M84 46 q8 -20 -6 -34 M88 50 q12 -16 4 -32" stroke="#6b4e26" stroke-width="2" fill="none"/><path d="M42 68 l-12 16 M54 68 l-4 18 M30 62 l-16 -10 l-2 20" stroke="#5a4020" stroke-width="3" fill="none" stroke-linecap="round"/>',
+   sau:()=>GL+[0,1,2,3,4].map(i=>C(22+i*13,62-Math.sin(i*0.9)*8,9,i%2?'#7ccf5a':'#93dd6f')).join('')+C(82,52,11,'#6cc04c')+eye(79,49,2.4)+eye(86,49,2.4)+'<path d="M80 41 l-3 -8 M86 41 l3 -8" stroke="#3e7a2a" stroke-width="2"/>',
+   nhen:()=>GL+'<path d="M50 6 v30" stroke="#c9c2d8" stroke-width="1.4"/>'+[-1,1].map(s=>[0,1,2,3].map(i=>`<path d="M50 56 q${s*18} ${-14+i*8} ${s*30} ${-6+i*12}" stroke="#3b3550" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')).join('')+'<ellipse cx="50" cy="58" rx="12" ry="14" fill="#4a3d66"/>'+C(50,42,8,'#4a3d66')+C(47,41,2,'#fff')+C(53,41,2,'#fff'),
+   cua:()=>GL+'<ellipse cx="50" cy="60" rx="24" ry="16" fill="#e8553b"/>'+C(20,40,9,'#e8553b')+C(80,40,9,'#e8553b')+P('14,34 22,30 20,40','#fff4ee')+P('86,34 78,30 80,40','#fff4ee')+'<path d="M28 52 l-8 -6 M72 52 l8 -6 M30 66 l-14 6 M34 72 l-10 10 M70 66 l14 6 M66 72 l10 10" stroke="#c63d26" stroke-width="3.4" stroke-linecap="round"/>'+'<path d="M42 46 v-8 M58 46 v-8" stroke="#c63d26" stroke-width="2.4"/>'+C(42,37,3.4,'#2b2118')+C(58,37,3.4,'#2b2118'),
+   chimse:()=>GL+P('24,64 34,42 58,38 72,54 60,74 36,76','#a8774a')+P('34,42 58,38 52,54 30,56','#c99566')+P('38,62 58,60 56,74 40,76','#f1e3cc')+C(66,38,12,'#8a5c36')+P('62,40 74,42 70,48','#f1e3cc')+P('76,36 88,39 76,42','#e0a030')+eye(68,35,2.4)+P('24,64 8,60 18,72','#7a5232')+'<path d="M44 76 L42 86 M52 76 L54 86" stroke="#d08a3a" stroke-width="2.4" stroke-linecap="round"/>'
+  };
+
+  const animal=(k,px)=>`<svg viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true">${DEFS}${(AN[k]||WAN[k])()}</svg>`;
+  // ---- sơ đồ mẫu trên thẻ ----
+  function pattern(cells,kind,o){ o=o||{}; const s=o.s||15, R=s*.62, pts=[]; let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+    cells.forEach((cl,i)=>{ const d=i?TL_DIRS[cl[0]]:[0,0]; const x=s*1.5*d[0], y=s*S3*(d[1]+d[0]/2); pts.push([x,y,i?cl[1]:cl[0]]); minx=Math.min(minx,x); maxx=Math.max(maxx,x); miny=Math.min(miny,y); maxy=Math.max(maxy,y); });
+    const W=maxx-minx+s*2.3, H=maxy-miny+s*3.1, ox=-minx+s*1.15, oy=-miny+s*1.85; let g=DEFS;
+    pts.forEach(([x,y],i)=>{ g+=`<polygon points="${hexPts(x+ox,y+oy,s*.96)}" fill="${i?'#f6edd6':'#fff6d6'}" stroke="${i?'#cbb68a':'#e0a82a'}" stroke-width="${i?1.4:2.4}"/>`; });
+    pts.slice().sort((a,b)=>a[1]-b[1]).forEach(([x,y,cd])=>{ const st=TL_CODESTACK[cd]; g+=stack(st,x+ox,y+oy+R*.5,R,.62); });
+    const [ax_,ay_,acd]=pts[0]; const ty=stackTop(TL_CODESTACK[acd].length,ay_+oy+R*.5,R,.62); g+=cube(ax_+ox,ty+R*.05,R*.38,kind==='w'?'w':'a');
+    return `<svg class="pat" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${(W*(o.k||1)).toFixed(0)}" height="${(H*(o.k||1)).toFixed(0)}">${g}</svg>`; }
+  const TINT={b:'linear-gradient(160deg,#d8f0ff,#a9d8f5)',y:'linear-gradient(160deg,#fff6cf,#f6dc86)',g:'linear-gradient(160deg,#eeeef6,#c9c7d8)',v:'linear-gradient(160deg,#e3f7d6,#b3e09a)',r:'linear-gradient(160deg,#ffe3dc,#f5b3a3)',n:'linear-gradient(160deg,#f3e1cb,#d9b48a)'};
+  // ---- thẻ con vật / thì thầm ----
+  function card(h,o){ o=o||{}; const kind=h.kind, cd=kind==='a'?TL_ANIMALS[h.id]:TL_WHISPERS[h.id], n=h.n||0, oc=TL_CODESTACK[cd.cells[0][0]].slice(-1)[0];
+    const trk=kind==='a'?cd.s.map((v,i)=>`<i class="${i<n?'on':''}"><b>${v}</b></i>`).join(''):[0,1].map(i=>`<i class="w ${i<n?'on':''}"></i>`).join('')+'<em>2 / 5đ</em>';
+    return `<div class="hc ${kind} ${o.cls||''}" ${o.attr||''}><div class="art" style="background:${kind==='w'?'linear-gradient(160deg,#f1e8ff,#cdb8f5)':TINT[oc]}">${animal(cd.k,o.big?92:70)}</div><div class="nm">${cd.name}${kind==='w'?'<small>Thì thầm</small>':''}</div><div class="pt">${pattern(cd.cells,kind,{s:o.big?17:13})}</div><div class="trk">${trk}</div></div>`; }
+  // ---- Đền thánh ----
+  function tile(id,o){ o=o||{}; const t=TL_SANCTS[id], R=17; let g=DEFS; const cy=62;
+    g+=stack(t.rec,40,cy,R,.95); 
+    return `<div class="st ${o.cls||''}" ${o.attr||''}><div class="sa"><svg viewBox="0 0 80 74" width="76" height="70">${g}</svg></div><div class="nm">${t.name}</div><div class="sc">${t.cols.map(c=>`<span style="background:${TC[c][1]}"></span>`).join('')}<small>3đ / ô kề</small></div>${o.foot||''}</div>`; }
+  // ---- đĩa đơn lẻ (khay, chợ) ----
+  function tok(c,px){ const R=px*.42; return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}">${DEFS}${disc(c,px/2,px*.62,R)}</svg>`; }
+  function well(sl,px){ const R=px*.2; const pos=[[.5,.4],[.3,.7],[.7,.7]]; let g=DEFS+`<circle cx="${px/2}" cy="${px/2}" r="${px*.47}" fill="#8f5a2e"/><circle cx="${px/2}" cy="${px/2}" r="${px*.41}" fill="#e9dcb8"/><circle cx="${px/2}" cy="${px/2+2}" r="${px*.41}" fill="none" stroke="#c9b48a" stroke-width="3"/>`;
+    sl.forEach((c,i)=>{ g+=disc(c,px*pos[i][0],px*pos[i][1]+R*.2,R); }); return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}">${g}</svg>`; }
+  return {TC,disc,stack,cube,tok,well,boardSvg,card,tile,animal,pattern,hexPts};
 })();
