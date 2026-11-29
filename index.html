@@ -716,6 +716,7 @@ const THUMBS={
   'phom':big=>`<img class="wide" src="games/phom/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Phỏm" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ba-cay':big=>`<img class="wide" src="games/ba-cay/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ba Cây" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bau-cua':big=>`<img class="wide" src="games/bau-cua/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bầu Cua Tôm Cá" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bang':big=>`<img class="wide" src="games/bang/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bang! Miền Viễn Tây" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bien-muoi':big=>`<img class="wide" src="games/bien-muoi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Biển Muối & Thuyền Giấy" loading="${big?'eager':'lazy'}" decoding="async">`,
   'co-ty-phu':()=>{ let s=`<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice"><rect width="300" height="225" fill="#2e6a86"/><rect x="60" y="22" width="180" height="180" fill="#dfeee4" stroke="#1d3c4a" stroke-width="2"/>`; const cols=['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'];
     for(let i=0;i<6;i++){ const x=60+i*30; s+=`<rect x="${x}" y="22" width="30" height="30" fill="#fff" stroke="#1d3c4a"/><rect x="${x}" y="22" width="30" height="8" fill="${cols[i]}"/><rect x="${x}" y="172" width="30" height="30" fill="#fff" stroke="#1d3c4a"/><rect x="${x}" y="194" width="30" height="8" fill="${cols[5-i]}"/>`; }
@@ -727,6 +728,7 @@ const GAMES = [
   { id:'duong-ray-chau-au', title:'Đường Ray Châu Âu', players:'2–5', desc:'Thu thập bài toa tàu, chiếm các tuyến đường sắt và nối liền các thành phố châu Âu.', ready:true },
   { id:'duong-ray-bac-my', title:'Đường Ray Bắc Mỹ', players:'2–5', desc:'Chinh phục mạng đường sắt từ Vancouver đến La Habana qua dãy Rocky.', ready:true },
   { id:'dao-khai-hoang', title:'Đảo Khai Hoang', players:'2–4', desc:'Đổ xúc xắc lấy tài nguyên xây làng, thành phố và mở đường.', ready:true },
+  { id:'bang', title:'Bang! Miền Viễn Tây', players:'4–7', desc:'Cảnh sát trưởng, Phó, Thổ phỉ và Kẻ phản bội đấu súng miền Tây. Vai bí mật, 16 nhân vật, ai sống sót cuối cùng?', ready:true },
   { id:'tien-len', title:'Tú Lơ Khơ', players:'2–4', desc:'Tiến Lên miền Nam đánh nhanh, chặt heo bằng tứ quý và đôi thông.', ready:true },
   { id:'poker', title:'Poker Texas Hold\'em', players:'2–8', desc:'2 lá tẩy, 5 lá chung, 4 vòng cược tố đầy kịch tính.', ready:true },
   { id:'the-gang', title:'Băng Cướp (The Gang)', players:'2–6', desc:'Game hợp tác: cả băng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két thành công 3/4 để thắng.', ready:true },

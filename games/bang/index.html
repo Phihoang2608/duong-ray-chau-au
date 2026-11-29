@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a2412">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bang!">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css?v=20261129a">
+<title>Bang! Miền Viễn Tây | Phi Board Games</title>
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261129r"></script>
+<script src="game.js?v=20261129a"></script>
+<script src="art.js?v=20261129a"></script>
+<script src="ui.js?v=20261129a"></script>
+<script>
+Table.init({ id:'bang', prefix:'bang', title:'Bang! Miền Viễn Tây', tagline:'Cảnh sát trưởng, Phó, Thổ phỉ và Kẻ phản bội — ai sẽ đứng vững cuối cùng?',
+  minPlayers:4, maxPlayers:7, botOptions:[3,4,5,6], defaultBots:4, turnLimit:60, botDelay:900, difficulty:true,
+  botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Giang'],
+  quick:['BANG!','Trượt rồi!','Ai là Thổ phỉ?','Tôi là Phó đây!','Đừng bắn tôi!','Cảnh sát trưởng cẩn thận!','Kẻ phản bội đâu rồi?','Cạn ly nào 🍺','Haha','GG'],
+  newGame:BG.newGame, apply:BG.apply, tick:BG.tick, whoActs:BG.whoActs, botAction:BG.botAction, timeoutAction:BG.timeoutAction,
+  render:BGUI.render, tickView:BGUI.tickView,
+  rulesUrl:'luat.html' });
+</script>
+</body>
+</html>

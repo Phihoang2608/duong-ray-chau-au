@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luật chơi Bang! Miền Viễn Tây</title>
+<meta name="description" content="Hướng dẫn chơi chi tiết Bang! Miền Viễn Tây: vai bí mật, khoảng cách và tầm súng, các lá bài, 16 nhân vật, có ví dụ.">
+<link rel="icon" href="../../pwa/icon-192.png">
+<script src="game.js?v=20261129a"></script>
+<script src="art.js?v=20261129a"></script>
+<style>
+:root{--w0:#1e1108;--w1:#3a2412;--w2:#5e3a18;--gold:#e0b04a;--goldl:#ffe39a;--goldd:#a8742f;--cream:#fbefd2;--ink:#2b1a0c;--red:#6a1a0a;--red2:#8a2a10}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:
+ radial-gradient(120% 60% at 50% 0%,rgba(255,180,90,.18),transparent 60%),repeating-linear-gradient(90deg,#4a2c14 0 46px,#45290f 46px 48px,#4e2f16 48px 94px,#40250d 94px 96px) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,#5e3a18,#2a1608);border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,#8a4a1e,#4a2410);color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,230,163,.35),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,#ffe9a8,#e8b84e 55%,#c48b22);color:var(--ink);border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,rgba(94,58,24,.95),rgba(30,17,8,.96));box-shadow:inset 0 0 0 6px rgba(224,176,74,.18),0 14px 36px rgba(0,0,0,.5)}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 #2a0a04,0 0 18px rgba(224,176,74,.35)}
+.hero .sub{margin:0 0 12px;font-style:italic;color:#f3dcaa}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(224,176,74,.45)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+.rolerow{display:flex;gap:8px;margin:4px 0 12px}.rolerow svg{width:44px;height:44px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(224,176,74,.55);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(138,74,30,.8);border:1px solid rgba(224,176,74,.6);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(251,239,210,.98),rgba(238,218,176,.98));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--red);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,#b0461e,#5a1a08);border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--red2)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:#fff8e6;border:2px solid #e0c27a;position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,#8a2a10,#5a1a08);border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:#fffaf0}
+table.t th{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid #ead7ad;vertical-align:middle}
+table.t tr:nth-child(even) td{background:#fbf1dc}
+.ic{display:inline-block;width:28px;height:28px;vertical-align:-8px;margin:0 2px}.ic svg{width:100%;height:100%}
+.rl{display:inline-flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}.rl svg{width:24px;height:24px;vertical-align:-6px}
+/* lá bài (dùng chung với game) */
+.bgc{--cw:110px;position:relative;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.08);background:linear-gradient(170deg,#fbefd2,#ead3a0);border:calc(var(--cw)*.03) solid #6b3e1e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #e8c98a;display:inline-flex;flex-direction:column;overflow:hidden;color:#3a220e;vertical-align:top;line-height:1.1}
+.bgc.blue{border-color:#24507e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #9cc3e8}
+.bgc .nm{font-weight:bold;font-size:calc(var(--cw)*.125);text-align:center;padding:calc(var(--cw)*.045) 2px calc(var(--cw)*.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgc.blue .nm{background:linear-gradient(180deg,#2e6aa8,#1f4a7a);color:#fff3cf}.bgc.brown .nm{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:#ffe9b8}
+.bgc .art{flex:1;min-height:0;margin:calc(var(--cw)*.04) 7% 0;border-radius:calc(var(--cw)*.05);background:radial-gradient(circle at 50% 40%,#fff8e6,#e9cf98);display:flex;align-items:center;justify-content:center;border:1px solid #b08a50}
+.bgc .art svg{width:94%;height:94%}
+.bgc .ft{display:flex;gap:3px;padding:calc(var(--cw)*.03) calc(var(--cw)*.05) calc(var(--cw)*.05);font-size:calc(var(--cw)*.085);height:calc(var(--cw)*.3);overflow:hidden}
+.bgc .su{font-weight:bold;font-size:calc(var(--cw)*.115);white-space:nowrap}.bgc .su.red{color:#c0261a}
+.cardtab td.c{width:96px;text-align:center}.cardtab .bgc{--cw:78px}
+.cardtab b.cn{font-size:18px;color:var(--red)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ch{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:2px solid #e0c27a;border-radius:14px;padding:8px}
+.ch .p{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid #8a5a2b}.ch .p svg{width:100%;height:100%;display:block}
+.ch b{display:block;color:var(--red)}.ch small{display:block;font-size:13px;color:#6a4a2a}
+.ch p{margin:2px 0 0!important;font-size:15px;line-height:1.35}
+.fig{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;margin:12px 0}
+.fig figure{margin:0;text-align:center;max-width:100%}
+.fig figcaption{font-size:14px;color:#6b3b22;margin-top:4px;font-style:italic}
+.dg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.shot{width:100%;max-width:430px;border-radius:14px;border:3px solid var(--goldd);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 56px!important;margin:8px 0!important;border-radius:12px;background:#fffaf0;border:1px solid #e0c27a}
+.steps li ul{margin-top:4px}.steps li ul li{padding:0!important;margin:3px 0!important;border:0;background:none}
+.steps>li::before{content:counter(s);position:absolute;left:12px;top:10px;width:32px;height:32px;border-radius:50%;background:#8a2a10;color:var(--goldl);font-weight:bold;display:flex;align-items:center;justify-content:center}
+.cta{text-align:center;margin:26px 0 6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+footer{text-align:center;color:#e6cfa0;font-size:14px;margin-top:20px}
+@media (max-width:760px){
+ main{padding:8px 6px 40px}
+ .hero{grid-template-columns:1fr;padding:12px;gap:12px}.hero img.cv{order:-1}.hero h1{font-size:30px}
+ section.box{margin:12px 0;padding:14px 10px;border-width:2px;border-radius:14px}
+ section.box h2{font-size:23px}
+ table.t td,table.t th{padding:7px 6px}
+ .cardtab .bgc{--cw:64px}.cardtab td.c{width:74px}
+ .chars{grid-template-columns:1fr}
+}
+@media (max-width:420px){.btn{white-space:normal;font-size:15px;padding:7px 12px}html,body{overflow-x:hidden}}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Bang! Miền Viễn Tây</span><a class="btn" href="tom-tat.html">Tóm tắt</a><a class="btn" href="Luat-choi-Bang-Mien-Vien-Tay.pdf" download>⬇ Tải PDF</a></header>
+<main>
+
+<div class="hero">
+  <div>
+    <h1>Bang! Miền Viễn Tây</h1>
+    <p class="sub">Hướng dẫn chơi chi tiết, có ví dụ</p>
+    <div class="rolerow"><span data-role="sher"></span><span data-role="dep"></span><span data-role="out"></span><span data-role="ren"></span></div>
+    <div class="facts">
+      <div class="fact"><b>Số người chơi</b>4 đến 7 (chơi với máy hoặc bạn bè)</div>
+      <div class="fact"><b>Thời gian</b>Khoảng 20 đến 40 phút</div>
+      <div class="fact"><b>Bộ bài</b>80 lá, 16 nhân vật</div>
+      <div class="fact"><b>Mục tiêu</b>Hoàn thành nhiệm vụ của vai bí mật</div>
+    </div>
+  </div>
+  <img class="cv" src="assets/cover.jpg" alt="Bang! Miền Viễn Tây">
+</div>
+
+<nav class="toc">
+  <a href="#gioi-thieu">1. Giới thiệu</a><a href="#vai">2. Vai bí mật</a><a href="#chuan-bi">3. Chuẩn bị</a><a href="#luot">4. Lượt chơi</a><a href="#khoang-cach">5. Khoảng cách</a><a href="#la-nau">6. Lá nâu</a><a href="#la-xanh">7. Lá xanh</a><a href="#rut-thu">8. Rút thử</a><a href="#mat-mau">9. Mất máu &amp; gục ngã</a><a href="#ket-thuc">10. Thắng thua</a><a href="#nhan-vat">11. Nhân vật</a><a href="#vi-du">12. Ví dụ</a><a href="#meo">13. Mẹo</a>
+</nav>
+
+<section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2>
+<p>Bang! Miền Viễn Tây là trò chơi đấu súng có vai bí mật. Mỗi người nhận một <b>vai</b> và một <b>nhân vật</b>. Chỉ vai <b>Cảnh sát trưởng</b> được lật công khai. Vai của những người khác được giữ kín cho tới khi họ gục ngã.</p>
+<p>Mỗi phe có một mục tiêu riêng. Bạn phải đoán xem ai là bạn, ai là thù qua cách họ chơi, rồi dùng súng, bia, ngựa, thùng gỗ, nhà tù và thuốc nổ để giúp phe mình chiến thắng.</p>
+<div class="fig"><figure><img class="shot" src="assets/rules/ban-choi.webp" alt="Bàn chơi Bang! trên điện thoại"><figcaption>Bàn chơi trên điện thoại: đối thủ ở trên, bài của bạn ở dưới.</figcaption></figure></div>
+</section>
+
+<section class="box" id="vai"><h2><span class="no">2</span>Vai bí mật và mục tiêu</h2>
+<table class="t">
+<tr><th>Vai</th><th>Mục tiêu</th></tr>
+<tr><td><span class="rl"><span data-role="sher"></span>Cảnh sát trưởng</span></td><td>Tiêu diệt hết Thổ phỉ và Kẻ phản bội. Vai được lật ngửa từ đầu, có thêm 1 máu.</td></tr>
+<tr><td><span class="rl"><span data-role="dep"></span>Phó cảnh sát</span></td><td>Bảo vệ Cảnh sát trưởng và giúp ông diệt Thổ phỉ, Kẻ phản bội. Phó thắng cùng Cảnh sát trưởng, kể cả khi Phó đã gục.</td></tr>
+<tr><td><span class="rl"><span data-role="out"></span>Thổ phỉ</span></td><td>Hạ gục Cảnh sát trưởng. Các Thổ phỉ thắng cùng nhau, kể cả người đã gục.</td></tr>
+<tr><td><span class="rl"><span data-role="ren"></span>Kẻ phản bội</span></td><td>Là người cuối cùng còn sống. Phải loại hết mọi người, Cảnh sát trưởng là người cuối cùng.</td></tr>
+</table>
+<h3>Số vai theo số người chơi</h3>
+<table class="t">
+<tr><th>Người chơi</th><th>Cảnh sát trưởng</th><th>Phó</th><th>Thổ phỉ</th><th>Kẻ phản bội</th></tr>
+<tr><td>4</td><td>1</td><td>0</td><td>2</td><td>1</td></tr>
+<tr><td>5</td><td>1</td><td>1</td><td>2</td><td>1</td></tr>
+<tr><td>6</td><td>1</td><td>1</td><td>3</td><td>1</td></tr>
+<tr><td>7</td><td>1</td><td>2</td><td>3</td><td>1</td></tr>
+</table>
+<div class="tip">Trên web, bấm vào huy hiệu vai ở góc phải khung của bạn để xem lại vai và mục tiêu bất cứ lúc nào. Người khác không nhìn thấy vai của bạn.</div>
+</section>
+
+<section class="box" id="chuan-bi"><h2><span class="no">3</span>Chuẩn bị</h2>
+<ol class="steps">
+<li>Mỗi người nhận ngẫu nhiên 1 vai và 1 nhân vật. Cảnh sát trưởng lật vai lên.</li>
+<li><b>Máu</b> bằng số viên đạn ghi trên nhân vật (3 hoặc 4). Cảnh sát trưởng được thêm 1 máu. Máu cũng là số lá tối đa bạn được giữ trên tay cuối lượt.</li>
+<li>Mỗi người rút số lá bằng số máu của mình.</li>
+<li><b>Cảnh sát trưởng luôn đi trước</b>, rồi lần lượt theo chiều kim đồng hồ. Trò này không tung xúc xắc chọn người đi đầu vì luật gốc đã quy định Cảnh sát trưởng mở màn.</li>
+</ol>
+<p>Máu được vẽ bằng các viên đạn <span class="ic" data-bul="1"></span>: viên vàng là máu còn lại, viên mờ là máu đã mất.</p>
+</section>
+
+<section class="box" id="luot"><h2><span class="no">4</span>Lượt chơi</h2>
+<p>Lượt của bạn gồm 3 bước theo thứ tự:</p>
+<ol class="steps">
+<li><b>Rút 2 lá</b> từ chồng bài. Một số nhân vật rút theo cách riêng (xem mục Nhân vật).</li>
+<li><b>Đánh bài</b> bao nhiêu lá tùy thích, theo bất kỳ thứ tự nào, nhưng:<ul>
+ <li>Mỗi lượt chỉ được đánh <b>1 lá BANG!</b> (trừ khi có Súng liên thanh hoặc là Cậu Bé Súng Nhanh).</li>
+ <li>Trước mặt không được có 2 lá xanh cùng tên. Mỗi người chỉ có 1 khẩu súng: trang bị súng mới thì súng cũ bị bỏ.</li></ul></li>
+<li><b>Bỏ bài thừa</b>: kết thúc lượt, nếu số lá trên tay nhiều hơn số máu hiện có, bạn phải bỏ bớt cho bằng.</li>
+</ol>
+<div class="tip">Trên web: lá nào đánh được sẽ sáng viền xanh. Chạm lá để chọn. Nếu lá cần mục tiêu, các đối thủ hợp lệ sẽ sáng xanh, chạm vào người đó để đánh. Chạm giữ một lá để xem lớn và đọc luật của lá.</div>
+</section>
+
+<section class="box" id="khoang-cach"><h2><span class="no">5</span>Khoảng cách và tầm súng</h2>
+<p><b>Khoảng cách</b> giữa hai người là số ghế ngắn nhất đi vòng quanh bàn (chỉ tính người còn sống). Người ngồi cạnh bạn ở khoảng cách 1.</p>
+<p>Bạn chỉ bắn BANG! được người có khoảng cách <b>không lớn hơn tầm súng</b>. Chưa có súng thì tầm bắn là 1.</p>
+<div class="fig"><figure><svg class="dg" id="dgdist" viewBox="0 0 560 330"></svg><figcaption>Ví dụ 6 người: từ Bạn, hai người bên cạnh ở khoảng cách 1, người đối diện ở khoảng cách 3.</figcaption></figure></div>
+<ul>
+<li><span class="ic" data-ic="mustang"></span><b>Ngựa chiến</b>: người khác nhìn bạn <b>xa hơn 1</b>.</li>
+<li><span class="ic" data-ic="scope"></span><b>Ống ngắm</b>: bạn nhìn người khác <b>gần hơn 1</b>.</li>
+</ul>
+<div class="vd">Người đối diện bạn ở khoảng cách 3 nhưng có Ngựa chiến, nên với bạn họ ở khoảng cách 4. Bạn cần súng tầm 4 (Súng các-bin) mới bắn tới, hoặc Súng trường tầm 3 cộng thêm Ống ngắm.</div>
+<p>Lá <b>Cướp!</b> chỉ dùng được với người ở khoảng cách 1 (có tính Ngựa chiến và Ống ngắm, không tính súng).</p>
+<div class="tip">Trên web, mỗi khung đối thủ có ô <b>↔ số</b> là khoảng cách tới bạn. Ô màu xanh nghĩa là người đó đang ở trong tầm súng của bạn.</div>
+</section>
+
+<section class="box" id="la-nau"><h2><span class="no">6</span>Lá nâu: dùng một lần</h2>
+<p>Lá viền nâu đánh ra là có tác dụng ngay, rồi bỏ vào chồng bỏ.</p>
+<table class="t cardtab" id="tabbrown"><tr><th></th><th>Lá và tác dụng</th></tr></table>
+</section>
+
+<section class="box" id="la-xanh"><h2><span class="no">7</span>Lá xanh: đặt trước mặt</h2>
+<p>Lá viền xanh được đặt trước mặt và có tác dụng lâu dài, cho tới khi bị cướp, bị quậy phá hoặc bị thay thế.</p>
+<table class="t cardtab" id="tabblue"><tr><th></th><th>Lá và tác dụng</th></tr></table>
+</section>
+
+<section class="box" id="rut-thu"><h2><span class="no">8</span>Rút thử</h2>
+<p>Vài lá yêu cầu <b>rút thử</b>: lật lá trên cùng của chồng bài, xem chất (♥ ♦ ♣ ♠) và số ở góc dưới, rồi bỏ lá đó đi. Kết quả quyết định chuyện gì xảy ra.</p>
+<table class="t"><tr><th>Khi nào</th><th>Thành công nếu</th><th>Kết quả</th></tr>
+<tr><td><span class="ic" data-ic="barrel"></span>Bị bắn, có Thùng gỗ</td><td>Ra ♥</td><td>Né được phát bắn như đánh Trượt rồi!</td></tr>
+<tr><td><span class="ic" data-ic="jail"></span>Đầu lượt, đang ở tù</td><td>Ra ♥</td><td>Thoát tù và chơi bình thường. Không ra ♥ thì mất lượt. Nhà tù bị bỏ đi trong cả hai trường hợp.</td></tr>
+<tr><td><span class="ic" data-ic="dyn"></span>Đầu lượt, có Thuốc nổ</td><td>Không phải ♠ từ 2 đến 9</td><td>Thuốc nổ chuyền sang người bên trái. Nếu ra ♠ 2 đến 9 thì nổ: mất 3 máu.</td></tr>
+</table>
+<div class="note">Đầu lượt, Thuốc nổ được kiểm tra trước, rồi mới tới Nhà tù.</div>
+</section>
+
+<section class="box" id="mat-mau"><h2><span class="no">9</span>Mất máu, Bia cứu mạng và gục ngã</h2>
+<p>Mỗi lần trúng BANG!, Súng máy, Bộ lạc hay thua Đấu súng, bạn mất 1 máu. Khi máu về 0, bạn có thể uống ngay một lá <b>Bia</b> <span class="ic" data-ic="beer"></span> để giữ lại 1 máu. Trên web, việc này tự động nếu bạn có Bia.</p>
+<p>Khi chỉ còn 2 người sống, Bia không còn tác dụng.</p>
+<p>Gục ngã thì lật vai lên, bỏ hết bài trên tay và trước mặt.</p>
+<ul>
+<li><b>Hạ một Thổ phỉ</b>: người hạ được thưởng <b>3 lá</b> từ chồng bài.</li>
+<li><b>Cảnh sát trưởng hạ nhầm Phó</b>: Cảnh sát trưởng bị phạt bỏ hết bài trên tay và trước mặt.</li>
+</ul>
+</section>
+
+<section class="box" id="ket-thuc"><h2><span class="no">10</span>Kết thúc và thắng thua</h2>
+<ul>
+<li><b>Cảnh sát trưởng gục</b>: Thổ phỉ thắng. Riêng trường hợp người duy nhất còn sống là Kẻ phản bội thì Kẻ phản bội thắng.</li>
+<li><b>Mọi Thổ phỉ và Kẻ phản bội đều gục</b>: Cảnh sát trưởng và các Phó thắng.</li>
+</ul>
+<p>Thắng là thắng cả phe, kể cả người cùng phe đã gục trước đó. Bảng kết quả trên web cho xem vai của mọi người, số máu gây ra cho người khác và số lần hạ gục.</p>
+</section>
+
+<section class="box" id="nhan-vat"><h2><span class="no">11</span>16 nhân vật</h2>
+<p>Mỗi nhân vật có số máu và một năng lực riêng. Năng lực luôn có tác dụng, không cần đánh lá nào.</p>
+<div class="chars" id="chars"></div>
+</section>
+
+<section class="box" id="vi-du"><h2><span class="no">12</span>Ví dụ một lượt</h2>
+<div class="vd">Bạn là Thổ phỉ, nhân vật Nữ Xạ Thủ (luôn có Ống ngắm). Cảnh sát trưởng ngồi cách bạn 2 ghế và có Ngựa chiến, nên khoảng cách là 2 + 1 − 1 = 2.</div>
+<ol class="steps">
+<li>Bạn rút 2 lá: Súng lục và Bia.</li>
+<li>Bạn trang bị <b>Súng lục</b> (tầm 2). Giờ Cảnh sát trưởng đã ở trong tầm.</li>
+<li>Bạn bắn <b>BANG!</b> vào Cảnh sát trưởng. Ông có Thùng gỗ nên rút thử: ra ♣, không né được. Ông không có Trượt rồi! nên mất 1 máu.</li>
+<li>Bạn còn 1 lá BANG! nhưng mỗi lượt chỉ bắn được 1 lần, nên giữ lại. Bạn đang đủ máu nên giữ luôn Bia để cứu mạng lúc nguy.</li>
+<li>Bạn còn 4 lá trên tay và 4 máu, không phải bỏ bài. Hết lượt.</li>
+</ol>
+</section>
+
+<section class="box" id="meo"><h2><span class="no">13</span>Mẹo cho người mới</h2>
+<ul>
+<li>Đừng bắn bừa. Xem ai bắn Cảnh sát trưởng: đó nhiều khả năng là Thổ phỉ.</li>
+<li>Phó nên giấu vai lâu nhất có thể để Thổ phỉ không nhắm vào mình.</li>
+<li>Kẻ phản bội nên giúp Cảnh sát trưởng lúc đầu, để đến cuối còn lại một mình đấu tay đôi với ông.</li>
+<li>Luôn giữ 1 lá Trượt rồi! và 1 lá Bia khi máu thấp.</li>
+<li>Cướp! hoặc Quậy phá lá Thùng gỗ, Ngựa chiến của đối thủ trước khi bắn.</li>
+<li>Cảnh sát trưởng nên mở Quán rượu khi phe mình đông hơn, và cẩn thận đừng bắn nhầm Phó.</li>
+</ul>
+</section>
+
+<div class="cta"><a class="btn" href="Luat-choi-Bang-Mien-Vien-Tay.pdf" download>⬇ Tải luật bản PDF (đen trắng)</a><a class="btn pri" href="index.html">▶ Chơi Bang! ngay</a><a class="btn" href="tom-tat.html">Xem bản tóm tắt</a></div>
+<footer>Bang! Miền Viễn Tây · Phi Board Games · Hình vẽ và tên nhân vật là thiết kế riêng của web.</footer>
+</main>
+<script>
+(function(){
+  const first=k=>BG.CARDS.find(c=>c.k===k).id;
+  document.querySelectorAll('[data-role]').forEach(e=>e.innerHTML=BGART.role(e.dataset.role,''));
+  document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=BGART.icon(e.dataset.ic,''));
+  document.querySelectorAll('[data-bul]').forEach(e=>{ e.style.width='auto'; e.innerHTML='<span style="display:inline-flex;gap:2px;vertical-align:-3px">'+[1,1,1,0].map(o=>`<i style="display:inline-block;width:9px;height:17px;border-radius:4px 4px 1.5px 1.5px;border:1px solid #6a3a10;background:${o?'linear-gradient(180deg,#ffe39a 0 30%,#d08a2a 30%)':'#d6d0c4'};opacity:${o?1:.4}"></i>`).join('')+'</span>'; });
+  const RULE={bang:'Bắn 1 người trong tầm súng. Người đó phải đánh Trượt rồi! hoặc mất 1 máu. Mỗi lượt chỉ được 1 lần.',missed:'Đánh khi bị bắn (BANG! hoặc Súng máy) để né. Không dùng được trong lượt của mình.',beer:'Hồi 1 máu, không quá máu tối đa. Khi máu về 0 có thể uống ngay để sống sót. Vô tác dụng khi chỉ còn 2 người.',
+    panic:'Lấy 1 lá của người ở khoảng cách 1: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt họ.',cat:'Bắt 1 người bất kỳ bỏ 1 lá: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt.',stage:'Rút 2 lá.',wells:'Rút 3 lá.',gatling:'Bắn mọi người khác cùng lúc. Mỗi người phải đánh Trượt rồi! hoặc mất 1 máu. Không tính vào giới hạn 1 BANG!.',
+    indians:'Mỗi người khác phải bỏ 1 lá BANG! hoặc mất 1 máu.',duel:'Thách 1 người bất kỳ (không kể khoảng cách). Người bị thách bỏ BANG! trước, rồi tới bạn, thay phiên. Ai không bỏ được thì mất 1 máu.',store:'Lật số lá bằng số người còn sống. Bắt đầu từ bạn, theo chiều kim đồng hồ, mỗi người chọn 1 lá.',saloon:'Mọi người còn sống hồi 1 máu.',
+    barrel:'Bị bắn thì rút thử: ra ♥ là né được.',scope:'Bạn nhìn người khác gần hơn 1.',mustang:'Người khác nhìn bạn xa hơn 1.',jail:'Đặt trước mặt 1 người (không được là Cảnh sát trưởng). Đầu lượt người đó rút thử, ra ♥ mới thoát, không thì mất lượt.',
+    dyn:'Đặt trước mặt bạn. Đầu lượt rút thử: ♠ 2 đến 9 là nổ, mất 3 máu; không thì chuyền sang người bên trái.',volc:'Tầm 1. Bắn BANG! bao nhiêu lần tùy thích trong lượt.',scho:'Tầm bắn 2.',remi:'Tầm bắn 3.',carb:'Tầm bắn 4.',winc:'Tầm bắn 5.'};
+  const row=T=>`<tr><td class="c">${BGART.card(first(T.k),'')}</td><td><b class="cn">${T.name}</b> <small>(${T.n} lá)</small><br>${RULE[T.k]}</td></tr>`;
+  document.getElementById('tabbrown').insertAdjacentHTML('beforeend',BG_TYPES.filter(t=>!t.blue).map(row).join(''));
+  document.getElementById('tabblue').insertAdjacentHTML('beforeend',BG_TYPES.filter(t=>t.blue).map(row).join(''));
+  document.getElementById('chars').innerHTML=BG_CHARS.map(c=>`<div class="ch"><span class="p">${BGART.portrait(c.k)}</span><div><b>${c.n}</b><small>Máu: ${c.hp}</small><p>${c.ab}</p></div></div>`).join('');
+  // sơ đồ khoảng cách 6 người
+  const N=6, cx=280, cy=165, R=118, names=['Bạn','An','Bình','Chi','Dũng','Én'], ks=['rose','bart','sher','paul','kit','lucky'], d=[0,1,2,3,2,1];
+  let s=`<ellipse cx="${cx}" cy="${cy}" rx="${R+36}" ry="${R-4}" fill="#8a5a2b" stroke="#4a2a10" stroke-width="4"/><ellipse cx="${cx}" cy="${cy}" rx="${R+20}" ry="${R-20}" fill="#a8743e"/>`;
+  for(let i=0;i<N;i++){ const a=Math.PI/2+i*2*Math.PI/N, x=cx+Math.cos(a)*(R+36), y=cy+Math.sin(a)*(R-4), k=ks[i]==='sher'?'black':ks[i];
+    const lx=cx+Math.cos(a)*(R-30), ly=cy+Math.sin(a)*(R-60);
+    if(i) s+=`<line x1="${cx}" y1="${cy+R-40}" x2="${x}" y2="${y}" stroke="${d[i]===1?'#2f8a4c':'#8a2a10'}" stroke-width="2.5" stroke-dasharray="6 4" opacity=".55"/>`;
+    s+=`<g transform="translate(${x-30} ${y-30})"><rect width="60" height="60" rx="10" fill="#fff" stroke="${i?'#8a5a2b':'#e0a62c'}" stroke-width="${i?3:5}"/><svg x="2" y="2" width="56" height="56" viewBox="0 0 100 100">${BGART.portrait(k).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg></g>
+      <text x="${x}" y="${y+46}" text-anchor="middle" font-size="17" font-weight="bold" fill="#2b1a0c" font-family="Times New Roman">${names[i]}</text>`;
+    if(i) s+=`<circle cx="${(cx+x)/2+0}" cy="${(cy+R-40+y)/2}" r="15" fill="${d[i]===1?'#d8f2c8':'#fde0d0'}" stroke="${d[i]===1?'#2f8a4c':'#8a2a10'}" stroke-width="2"/><text x="${(cx+x)/2}" y="${(cy+R-40+y)/2+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="#2b1a0c">${d[i]}</text>`; }
+  document.getElementById('dgdist').innerHTML=s;
+})();
+</script>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>

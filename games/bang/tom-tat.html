@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tóm tắt luật Bang! Miền Viễn Tây</title>
+<link rel="icon" href="../../pwa/icon-192.png">
+<script src="game.js?v=20261129a"></script>
+<script src="art.js?v=20261129a"></script>
+<style>
+:root{--w0:#1e1108;--w1:#3a2412;--w2:#5e3a18;--gold:#e0b04a;--goldl:#ffe39a;--goldd:#a8742f;--cream:#fbefd2;--ink:#2b1a0c;--red:#6a1a0a;--red2:#8a2a10}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:
+ radial-gradient(120% 60% at 50% 0%,rgba(255,180,90,.18),transparent 60%),repeating-linear-gradient(90deg,#4a2c14 0 46px,#45290f 46px 48px,#4e2f16 48px 94px,#40250d 94px 96px) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,#5e3a18,#2a1608);border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,#8a4a1e,#4a2410);color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,230,163,.35),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,#ffe9a8,#e8b84e 55%,#c48b22);color:var(--ink);border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,rgba(94,58,24,.95),rgba(30,17,8,.96));box-shadow:inset 0 0 0 6px rgba(224,176,74,.18),0 14px 36px rgba(0,0,0,.5)}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 #2a0a04,0 0 18px rgba(224,176,74,.35)}
+.hero .sub{margin:0 0 12px;font-style:italic;color:#f3dcaa}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(224,176,74,.45)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+.rolerow{display:flex;gap:8px;margin:4px 0 12px}.rolerow svg{width:44px;height:44px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(224,176,74,.55);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(138,74,30,.8);border:1px solid rgba(224,176,74,.6);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(251,239,210,.98),rgba(238,218,176,.98));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--red);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,#b0461e,#5a1a08);border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--red2)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:#fff8e6;border:2px solid #e0c27a;position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,#8a2a10,#5a1a08);border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:#fffaf0}
+table.t th{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid #ead7ad;vertical-align:middle}
+table.t tr:nth-child(even) td{background:#fbf1dc}
+.ic{display:inline-block;width:28px;height:28px;vertical-align:-8px;margin:0 2px}.ic svg{width:100%;height:100%}
+.rl{display:inline-flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}.rl svg{width:24px;height:24px;vertical-align:-6px}
+/* lá bài (dùng chung với game) */
+.bgc{--cw:110px;position:relative;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.08);background:linear-gradient(170deg,#fbefd2,#ead3a0);border:calc(var(--cw)*.03) solid #6b3e1e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #e8c98a;display:inline-flex;flex-direction:column;overflow:hidden;color:#3a220e;vertical-align:top;line-height:1.1}
+.bgc.blue{border-color:#24507e;box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 0 0 calc(var(--cw)*.025) #9cc3e8}
+.bgc .nm{font-weight:bold;font-size:calc(var(--cw)*.125);text-align:center;padding:calc(var(--cw)*.045) 2px calc(var(--cw)*.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgc.blue .nm{background:linear-gradient(180deg,#2e6aa8,#1f4a7a);color:#fff3cf}.bgc.brown .nm{background:linear-gradient(180deg,#8a4a1e,#5e2e10);color:#ffe9b8}
+.bgc .art{flex:1;min-height:0;margin:calc(var(--cw)*.04) 7% 0;border-radius:calc(var(--cw)*.05);background:radial-gradient(circle at 50% 40%,#fff8e6,#e9cf98);display:flex;align-items:center;justify-content:center;border:1px solid #b08a50}
+.bgc .art svg{width:94%;height:94%}
+.bgc .ft{display:flex;gap:3px;padding:calc(var(--cw)*.03) calc(var(--cw)*.05) calc(var(--cw)*.05);font-size:calc(var(--cw)*.085);height:calc(var(--cw)*.3);overflow:hidden}
+.bgc .su{font-weight:bold;font-size:calc(var(--cw)*.115);white-space:nowrap}.bgc .su.red{color:#c0261a}
+.cardtab td.c{width:96px;text-align:center}.cardtab .bgc{--cw:78px}
+.cardtab b.cn{font-size:18px;color:var(--red)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ch{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:2px solid #e0c27a;border-radius:14px;padding:8px}
+.ch .p{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid #8a5a2b}.ch .p svg{width:100%;height:100%;display:block}
+.ch b{display:block;color:var(--red)}.ch small{display:block;font-size:13px;color:#6a4a2a}
+.ch p{margin:2px 0 0!important;font-size:15px;line-height:1.35}
+.fig{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;margin:12px 0}
+.fig figure{margin:0;text-align:center;max-width:100%}
+.fig figcaption{font-size:14px;color:#6b3b22;margin-top:4px;font-style:italic}
+.dg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.shot{width:100%;max-width:430px;border-radius:14px;border:3px solid var(--goldd);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 56px!important;margin:8px 0!important;border-radius:12px;background:#fffaf0;border:1px solid #e0c27a}
+.steps li ul{margin-top:4px}.steps li ul li{padding:0!important;margin:3px 0!important;border:0;background:none}
+.steps>li::before{content:counter(s);position:absolute;left:12px;top:10px;width:32px;height:32px;border-radius:50%;background:#8a2a10;color:var(--goldl);font-weight:bold;display:flex;align-items:center;justify-content:center}
+.cta{text-align:center;margin:26px 0 6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+footer{text-align:center;color:#e6cfa0;font-size:14px;margin-top:20px}
+@media (max-width:760px){
+ main{padding:8px 6px 40px}
+ .hero{grid-template-columns:1fr;padding:12px;gap:12px}.hero img.cv{order:-1}.hero h1{font-size:30px}
+ section.box{margin:12px 0;padding:14px 10px;border-width:2px;border-radius:14px}
+ section.box h2{font-size:23px}
+ table.t td,table.t th{padding:7px 6px}
+ .cardtab .bgc{--cw:64px}.cardtab td.c{width:74px}
+ .chars{grid-template-columns:1fr}
+}
+@media (max-width:420px){.btn{white-space:normal;font-size:15px;padding:7px 12px}html,body{overflow-x:hidden}}
+</style><style>
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qs section.box{margin:0}
+.ql{list-style:none;padding:0!important;margin:0}
+.ql li{display:flex;gap:8px;align-items:flex-start;padding:5px 0!important;border-bottom:1px dashed #d6b98a;margin:0!important}
+.ql li .ic{flex:none;width:30px;height:30px;vertical-align:0}
+.ql li b{white-space:nowrap}
+.chl{columns:2;column-gap:16px;font-size:15px}.chl div{break-inside:avoid;margin:0 0 6px}
+@media (max-width:760px){.qs{grid-template-columns:1fr}.chl{columns:1}}
+</style></head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Tóm tắt luật Bang! Miền Viễn Tây</span><a class="btn" href="luat.html">Luật chi tiết</a><a class="btn" href="Luat-choi-Bang-Mien-Vien-Tay.pdf" download>⬇ PDF</a></header>
+<main>
+<section class="box"><h2><span class="no">★</span>Bang! Miền Viễn Tây trong 1 phút</h2>
+<p>4 đến 7 người. Mỗi người có 1 <b>vai bí mật</b> và 1 <b>nhân vật</b>. Máu = số đạn của nhân vật (Cảnh sát trưởng +1). Rút bài bằng số máu. <b>Cảnh sát trưởng đi trước</b>, rồi theo chiều kim đồng hồ.</p></section>
+<div class="qs">
+<section class="box"><h2><span class="no">1</span>Vai và mục tiêu</h2><ul class="ql">
+<li><span class="ic" data-role="sher"></span><div><b>Cảnh sát trưởng</b> (lật ngửa): diệt hết Thổ phỉ và Kẻ phản bội.</div></li>
+<li><span class="ic" data-role="dep"></span><div><b>Phó</b>: bảo vệ Cảnh sát trưởng, thắng cùng ông.</div></li>
+<li><span class="ic" data-role="out"></span><div><b>Thổ phỉ</b>: hạ gục Cảnh sát trưởng.</div></li>
+<li><span class="ic" data-role="ren"></span><div><b>Kẻ phản bội</b>: là người cuối cùng còn sống.</div></li></ul>
+<p style="font-size:15px">4 người: CS, 2 Thổ phỉ, 1 Phản bội · 5: +1 Phó · 6: +1 Thổ phỉ · 7: +1 Phó.</p></section>
+<section class="box"><h2><span class="no">2</span>Một lượt</h2><ol class="steps">
+<li><b>Rút 2 lá.</b></li><li><b>Đánh bài</b> tùy thích. Chỉ <b>1 BANG!</b> mỗi lượt. Không 2 lá xanh cùng tên, chỉ 1 súng.</li><li><b>Bỏ bài</b> cho số lá trên tay không quá số máu.</li></ol></section>
+<section class="box"><h2><span class="no">3</span>Khoảng cách</h2><p>Đếm số ghế ngắn nhất tới người đó (người còn sống). Bắn được khi khoảng cách ≤ tầm súng (không súng: tầm 1).</p>
+<ul class="ql"><li><span class="ic" data-ic="mustang"></span><div><b>Ngựa chiến</b>: người khác nhìn bạn xa hơn 1.</div></li><li><span class="ic" data-ic="scope"></span><div><b>Ống ngắm</b>: bạn nhìn người khác gần hơn 1.</div></li>
+<li><span class="ic" data-ic="scho"></span><div><b>Súng</b>: liên thanh 1 (bắn không giới hạn) · lục 2 · trường 3 · các-bin 4 · bắn tỉa 5.</div></li></ul></section>
+<section class="box"><h2><span class="no">4</span>Rút thử</h2><ul class="ql">
+<li><span class="ic" data-ic="barrel"></span><div><b>Thùng gỗ</b>: bị bắn, ra ♥ là né.</div></li>
+<li><span class="ic" data-ic="jail"></span><div><b>Nhà tù</b>: đầu lượt, ra ♥ mới thoát, không thì mất lượt.</div></li>
+<li><span class="ic" data-ic="dyn"></span><div><b>Thuốc nổ</b>: đầu lượt, ♠2–9 nổ mất 3 máu, không thì chuyền trái.</div></li></ul></section>
+<section class="box"><h2><span class="no">5</span>Lá nâu</h2><ul class="ql" id="qb"></ul></section>
+<section class="box"><h2><span class="no">6</span>Gục ngã và thắng thua</h2><ul class="ql">
+<li><span class="ic" data-ic="beer"></span><div>Máu về 0: uống <b>Bia</b> ngay để sống (vô tác dụng khi còn 2 người).</div></li>
+<li><span class="ic" data-role="out"></span><div>Hạ <b>Thổ phỉ</b>: người hạ rút thưởng 3 lá.</div></li>
+<li><span class="ic" data-role="dep"></span><div>Cảnh sát trưởng hạ nhầm <b>Phó</b>: bỏ hết bài.</div></li>
+<li><span class="ic" data-role="sher"></span><div>CS gục: Thổ phỉ thắng (chỉ còn Kẻ phản bội sống thì Phản bội thắng). Hết Thổ phỉ và Phản bội: phe Luật pháp thắng.</div></li></ul></section>
+</div>
+<section class="box"><h2><span class="no">7</span>Năng lực 16 nhân vật</h2><div class="chl" id="qc"></div></section>
+<div class="cta"><a class="btn" href="luat.html">📖 Xem luật chi tiết</a><a class="btn pri" href="index.html">▶ Chơi Bang! ngay</a><a class="btn" href="Luat-choi-Bang-Mien-Vien-Tay.pdf" download>⬇ Tải PDF</a></div>
+<footer>Bang! Miền Viễn Tây · Phi Board Games</footer>
+</main>
+<script>
+document.querySelectorAll('[data-role]').forEach(e=>e.innerHTML=BGART.role(e.dataset.role,''));
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=BGART.icon(e.dataset.ic,''));
+document.getElementById('qb').innerHTML=BG_TYPES.filter(t=>!t.blue).map(t=>`<li><span class="ic">${BGART.icon(t.k,'')}</span><div><b>${t.name}</b>: ${t.sh}${t.k==='missed'?' (khi bị bắn)':''}.</div></li>`).join('');
+document.getElementById('qc').innerHTML=BG_CHARS.map(c=>`<div><b>${c.n}</b> (${c.hp} máu): ${c.ab}</div>`).join('');
+</script>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>
