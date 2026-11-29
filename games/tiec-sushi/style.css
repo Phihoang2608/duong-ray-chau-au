@@ -257,3 +257,10 @@ body.ingame{overflow:hidden}
 .tshand .hc:hover:not(.lock) .tsc,.tshand .hc.peek .tsc{box-shadow:0 0 0 2px #ffe27a}
 .tsgrp:hover,.tsgrp.peek{z-index:auto;transform:none}
 .tsgrp:hover .tsc,.tsgrp.peek .tsc{box-shadow:0 0 0 2px #ffe27a}
+
+/* tên lá ở trên, ký hiệu điểm ở dưới */
+.tsc.hasimg:not(.back) .tsnm{top:0;bottom:auto;border-top:none;border-bottom:max(1px,1cqw) solid rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.tsc:not(.back) .tsrg{top:auto;bottom:3.5%;height:15cqw;padding:0 0 0 5cqw;gap:3cqw;overflow:hidden;border-radius:8cqw;background:linear-gradient(180deg,#2a3340,#10151c);border:max(1px,.9cqw) solid #f0c869;box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.tsc:not(.back) .tsrg .l{color:#f4ead0;font:bold 8cqw/1 "Times New Roman",serif}
+.tsc:not(.back) .tsrg .r{display:flex;align-items:center;justify-content:center;min-width:15cqw;height:100%;padding:0 4.5cqw;border-radius:8cqw;background:linear-gradient(180deg,#ffe9a0,#e0a526);color:#4a2a08;font:bold 9.5cqw/1 "Times New Roman",serif;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.tsc:not(.back) .tsrg .r:only-child{padding:0 7cqw}
