@@ -258,7 +258,8 @@ const BGUI=(()=>{
       return A.card(id,c); }).join('')}</div>`; }
   function overlays(S,ME){ let h='';
     if(S.phase==='play'&&S.step==='kit'&&S.turn===ME&&S.kit){ h+=`<div class="bgov"><div class="box"><h3>Người Dò Đường</h3><p>Chọn 2 lá để giữ, lá còn lại trả về chồng bài.</p><div class="cards">${S.kit.map(id=>A.card(id,kitPick.includes(id)?'pk':'','data-kit="'+id+'"')).join('')}</div><button class="bgbtn pri" data-a="kitok" ${kitPick.length===Math.min(2,S.kit.length)?'':'disabled'}>Giữ ${kitPick.length}/2 lá</button></div></div>`; }
-    if(S.phase==='play'&&S.step==='store'&&S.store){ const me=S.store.who===ME; h+=`<div class="bgov" style="${me?'':'background:rgba(10,5,2,.25);pointer-events:none'}"><div class="box" style="pointer-events:auto"><h3>${BGI.ic('bag')} Chợ phiên</h3><p>${me?'Chạm 1 lá để lấy.':'<b>'+E(S.seats[S.store.who].name)+'</b> đang chọn…'}</p><div class="cards">${S.store.ids.map(id=>A.card(id,me?'':'no',me?'data-pick="'+id+'"':'')).join('')}</div></div></div>`; }
+    if(S.phase==='play'&&S.step==='store'&&S.store){ const me=S.store.who===ME; const sk=S.evN+'|'+S.store.ids.length; if(me&&storeKey!==sk){ storeKey=sk; setTimeout(()=>{ BGS.bell&&BGS.bell(); BGS.spurs&&BGS.spurs(.25); try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(_){} },150); }
+      h+=`<div class="bgov ${me?'mine':''}" style="${me?'':'background:rgba(10,5,2,.25);pointer-events:none'}"><div class="box" style="pointer-events:auto"><h3>${BGI.ic('bag')} Chợ phiên</h3><p>${me?'<b class="yt">ĐẾN LƯỢT BẠN CHỌN!</b> Chạm 1 lá để lấy.':'<b>'+E(S.seats[S.store.who].name)+'</b> đang chọn…'}</p><div class="cards">${S.store.ids.map(id=>A.card(id,me?'':'no',me?'data-pick="'+id+'"':'')).join('')}</div></div></div>`; }
     if(mode==='tcard'&&tgtSeat!=null&&sel!=null){ const T=S.P[tgtSeat], k=K(sel);
       h+=`<div class="bgov"><div class="box"><h3>${k==='panic'?'Đe dọa':'Quậy phá'} — ${E(S.seats[tgtSeat].name)}</h3><p>Chọn 1 lá ${k==='panic'?'để lấy về tay':'để bắt bỏ'}:</p><div class="opt">
         ${T.hand.length&&BG.canPlay(S,ME,sel,tgtSeat,'h')?`<div class="hb" data-tc="h">${A.back('')}<b>1 lá trên tay (ngẫu nhiên)</b></div>`:''}
@@ -273,7 +274,7 @@ const BGUI=(()=>{
     tip.style.left=x+'px'; tip.style.top=y+'px'; clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
-  let introKey='', introT0=0;
+  let introKey='', introT0=0, storeKey='';
   function syncIntro(S,ME,api){ let ov=document.getElementById('bgintro'); const on=S.phase==='play'&&S.step==='pick';
     if(!on){ if(ov) ov.remove(); return; } const key=String(S.diceUntil); if(!ov||introKey!==key){ if(ov) ov.remove(); introKey=key; introT0=Date.now();
       ov=document.createElement('div'); ov.id='bgintro'; ov.innerHTML='<div class="ib"></div>'; document.body.appendChild(ov);

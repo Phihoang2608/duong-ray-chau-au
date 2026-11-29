@@ -661,3 +661,9 @@ html.bglite #bgkill{background:rgba(40,0,0,.75)}
 
 .bghand.disc{padding-top:16px}
 #bgtip{pointer-events:none}
+.bgov.mine .box{animation:bgstore 1s ease-in-out infinite;border-color:#e0a62c}
+@keyframes bgstore{0%,100%{box-shadow:0 0 0 3px #e0b04a,0 0 0 0 rgba(255,215,60,.0),0 20px 50px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 5px #ffe14a,0 0 36px 12px rgba(255,215,60,.95),0 20px 50px rgba(0,0,0,.6)}}
+.bgov.mine .yt{display:inline-block;color:#3a1a02;background:linear-gradient(180deg,#fff3a0,#e0b02a);padding:2px 10px;border-radius:9px;border:1.5px solid #8a5a10;animation:bgyt .8s ease-in-out infinite}
+@keyframes bgyt{50%{background:linear-gradient(180deg,#fffbe0,#ffd23a)}}
+.bgov.mine .cards .bgc{box-shadow:0 0 0 3px #ffd23a,0 0 14px rgba(255,210,60,.9)}
+html.bglite .bgov.mine .box{animation-duration:1.4s}
