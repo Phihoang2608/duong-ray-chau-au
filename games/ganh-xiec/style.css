@@ -1,8 +1,9 @@
 /* ===================== GÁNH XIẾC — giao diện rạp xiếc ===================== */
-body.ingame{background:#3b1423;color:#f6e7c6}
+body.ingame{background:#f3e7cb url(assets/bg-wide.jpg) center bottom/cover no-repeat fixed;color:#4a2410}
+@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-tall.jpg)}}
 body.ingame .tb-bg{display:none!important}
-body.ingame .tb-top{background:rgba(34,8,18,.82);border-bottom:1px solid #f6d36b55;backdrop-filter:blur(10px)}
-body.ingame .tb-top h1{background:none;color:#f6d36b;-webkit-text-fill-color:#f6d36b;text-shadow:0 1px 0 #0006}
+body.ingame .tb-top{background:rgba(250,242,222,.9);border-bottom:2px solid #d8b865;backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(70,40,10,.25)}
+body.ingame .tb-top h1{background:none;color:#8a1a28;-webkit-text-fill-color:#8a1a28}
 body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{text-decoration:none;background:linear-gradient(180deg,#fff8e6,#f1dca6);color:#5a1a1a;border:1px solid #d8b865;border-radius:12px;box-shadow:0 2px 0 #b8862b,0 3px 6px #0005}
 .gx{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 10px 34px;font-family:"Times New Roman",serif;color:#3b2a14;-webkit-user-select:none;user-select:none;min-height:100vh}
 
@@ -62,12 +63,11 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 .tb.pri:active{box-shadow:0 1px 0 #6a0f18,0 3px 6px rgba(0,0,0,.5),inset 0 2px 0 #ff9aa0aa}
 .tb.gold{background:linear-gradient(180deg,#ffe9a0,#e6b43c);color:#5a2a05;border-color:#a8801f}
 .tb.on{background:linear-gradient(180deg,#ffe9a0,#f0bf45);outline:3px solid #fff;outline-offset:1px;box-shadow:0 5px 0 #a8801f,0 0 18px #ffb703}
-.gx-hint{text-align:center;font-size:16px;color:#f6e7c6;min-height:22px;margin:12px auto 8px;padding:6px 16px;max-width:560px;background:rgba(0,0,0,.28);border:1px solid #f6d36b33;border-radius:999px}
-.gx-hint b{color:#ffd166}
+.gx-hint{text-align:center;font-size:16px;color:#4a2410;min-height:22px;margin:12px auto 8px;padding:6px 16px;max-width:560px;background:rgba(255,248,230,.92);border:2px solid #d8b865;border-radius:999px;box-shadow:0 3px 0 #c9a24e55,0 4px 8px rgba(70,40,10,.25)}
+.gx-hint b{color:#b2262e}
 
 /* tay bài */
 .gx-hand{position:relative;margin:6px auto 0;touch-action:pan-y}
-.gx-hand::before{content:"";position:absolute;left:-8px;right:-8px;bottom:-12px;height:calc(100% - 22px);border-radius:20px;z-index:0;background:#0000003d;border-bottom:3px solid #f6d36b44}
 .gx-hand .gxc{position:absolute;bottom:0;cursor:pointer;transition:transform .15s}
 .gx-hand .gxc.sel{transform:translateY(-22px);filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 4px 4px rgba(0,0,0,.5))}
 .gx-hand .gxc.sel img{outline:3px solid #ffd166;outline-offset:-3px;border-radius:12px}
