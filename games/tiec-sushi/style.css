@@ -246,3 +246,8 @@ body.ingame{overflow:hidden}
 #ts.wide .tswrap .tstools{padding:5px 12px;min-height:40px}#ts.wide .tsttl{font-size:22px}#ts.wide .tstools button,#ts.wide .tstools a{height:32px;min-width:36px;font-size:18px}
 @media (max-width:420px){.tsfeed .fl{padding:2px 7px;font-size:16px}.tsfeed .fl span{font-size:8.5px}.tsfeed{min-height:42px}.tsfeed .fi{font-size:11.5px;line-height:15px}.tsfeed .fi.new{font-size:12.5px}.tssign{font-size:11px;letter-spacing:2px}}
 @media (max-height:520px){.tsfeed{min-height:32px}.tsfeed .fl span{display:none}.tsfeed .fi{font-size:11px;line-height:13px}.tsfeed .fi.new{font-size:11.5px}.tsfeed .fi:nth-last-child(n+3){display:none}}
+
+/* ký hiệu điểm trên lá bài */
+.tsc .tsrg{display:none}
+.tsc:not(.back) .tsrg{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;top:3.5%;transform:translateX(-50%);max-width:94%;padding:0 5cqw;height:12cqw;border-radius:6cqw;background:rgba(20,26,34,.82);border:max(1px,.8cqw) solid #ffe27a;color:#ffe27a;font:bold 8.6cqw/1 "Times New Roman",serif;white-space:nowrap;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tsc.back .tsrg{display:none}
