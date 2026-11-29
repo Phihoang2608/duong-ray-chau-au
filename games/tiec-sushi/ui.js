@@ -49,10 +49,10 @@ const TSUI=(()=>{
       const a=Math.random()*Math.PI*2, d=24+Math.random()*50; p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:600+Math.random()*350,easing:'ease-out'}).onfinish=()=>p.remove(); } }
   const SUM={nig:'Trứng 1đ · Cá hồi 2đ · Mực 3đ (×3 với Mù Tạt)',wa:'Nhân 3 điểm cho nigiri kế tiếp',mk:'Nhiều cuộn nhất +6 · nhì +3',tp:'Mỗi cặp 2 lá = 5 điểm',ss:'Mỗi bộ 3 lá = 10 điểm',gy:'1 · 3 · 6 · 10 · 15 điểm',ms:'3 điểm mỗi lá (trùng lượt thì bỏ)',tf:'1 lá = 2đ · 2 lá = 6đ · ≥3 lá = 0đ',ch:'Chọn 2 lá trong một lượt',pd:'Cuối ván: nhiều nhất +6 · ít nhất −6'};
   function zoomCard(k){ let ov=document.getElementById('tszoom'); if(!ov){ ov=document.createElement('div'); ov.id='tszoom'; document.body.appendChild(ov); ov.addEventListener('click',()=>ov.classList.remove('on'));
-      ov.addEventListener('pointermove',e=>{ const t=ov.querySelector('.ztilt'); if(!t) return; const r=t.getBoundingClientRect(), px=(e.clientX-(r.left+r.width/2))/(innerWidth/2), py=(e.clientY-(r.top+r.height/2))/(innerHeight/2); t.style.transform=`rotateY(${(px*18).toFixed(1)}deg) rotateX(${(-py*18).toFixed(1)}deg)`; }); }
+ }
     const T=A.THEME[k], g=TS_KINDS[k].g; ov.style.setProperty('--zc',T[1]); ov.style.setProperty('--zc2',T[2]); ov.style.setProperty('--zc3',T[3]);
-    ov.innerHTML=`<div class="zrays"></div><div class="zwrap"><div class="tszc"><div class="zfloat"><div class="ztilt">${A.card(k)}<i class="zshine"></i></div></div></div><div class="zi"><div class="zrib">${TS_KINDS[k].n}</div><div class="zchip">${SUM[g]||''}</div><p>${ruleOf(k)}</p><small>Chạm ra ngoài để đóng</small></div></div>`;
-    ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on'); setTimeout(()=>{ const c=ov.querySelector('.tszc'); if(c&&ov.classList.contains('on')){ sparkle(c.getBoundingClientRect(),22,T[1]); sparkle(c.getBoundingClientRect(),12,'#fff6c8'); } },260); }
+    ov.innerHTML=`<div class="zwrap"><div class="tszc"><div class="ztilt">${A.card(k)}</div></div><div class="zi"><div class="zrib">${TS_KINDS[k].n}</div><div class="zchip">${SUM[g]||''}</div><p>${ruleOf(k)}</p><small>Chạm ra ngoài để đóng</small></div></div>`;
+    ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on'); }
   function showMenu(){ const S=window.__S; if(!S) return; const kinds=['ne','ns','nm','wa'].concat(S.menu.flatMap(g=>g==='mk'?['mk1','mk2','mk3']:[g]),['ch','pd']);
     Table.API.modal('📋 Thực đơn hôm nay',`<div id="tsmenu"><div class="mg">${kinds.map(k=>`<div data-k="${k}">${A.card(k)}</div>`).join('')}</div><small>Chạm vào một món để xem cách tính điểm</small></div>`,[{t:'Đóng',pri:1}]); }
   document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('#tsmenu [data-k]'); if(c) zoomCard(c.dataset.k); });
@@ -69,7 +69,7 @@ const TSUI=(()=>{
   document.addEventListener('fullscreenchange',()=>setTimeout(()=>{ try{ fit(); }catch(e){} },300));
 
   /* ---------- hiển thị ---------- */
-  const RX=33, RY=33; let dragI=-1;
+  const RX=31, RY=35; let dragI=-1;
   const order=(S,ME)=>{ const n=S.seats.length, st=ME>=0?ME:0; return Array.from({length:n},(_,k)=>(st+k)%n); };
   function groups(table){ const g={}; table.forEach(k=>{ g[k]=(g[k]||0)+1; }); return TS_ORDER.filter(k=>g[k]).map(k=>({k,n:g[k]})); }
   function boostSet(table){ let wa=0; const b={}; table.forEach(k=>{ const g=TS.grp(k); if(g==='wa') wa++; else if(g==='nig'&&wa>0){ wa--; b[k]=1; } }); return b; }
@@ -77,7 +77,9 @@ const TSUI=(()=>{
     return groups(table).map(({k,n})=>`<div class="tsgrp ${bs[k]?'boost':''}" data-k="${k}" title="${TS_KINDS[k].n}">${A.card(k)}${n>1?`<i class="n">${n}</i>`:''}</div>`).join(''); }
   function liveTxt(p){ const v=TS.scoreNow(p.table), ic=TS.makiIcons(p.table); return `${v}đ${ic?` · 🍣${ic}`:''}${p.pud?` · 🍮${p.pud}`:''}`; }
   function clockHtml(S,api){ const el=Math.min(LIMIT,Math.max(0,(api.now()-S.turnAt)/1000)); const left=Math.max(0,LIMIT-Math.floor(el)); return `<span class="tmr ${left<=8?'low':''}">⏱<span class="ckt">${left}</span>s</span>`; }
-  const podPos=(rank,n)=>{ const th=(90+rank*360/n)*Math.PI/180; return `left:${(50+RX*Math.cos(th)).toFixed(1)}%;top:${(50+RY*Math.sin(th)).toFixed(1)}%`; };
+  const podPos=(rank,n)=>{ const hx=RX, hy=RY, P=4*hx+4*hy; let t=rank/n*P, x, y; const seg=[[hx,'b1'],[2*hy,'l'],[2*hx,'t'],[2*hy,'r'],[hx,'b2']];
+    for(const [L,k] of seg){ if(t<=L+1e-6||k==='b2'){ if(k==='b1'){ x=50-t; y=50+hy; } else if(k==='l'){ x=50-hx; y=50+hy-t; } else if(k==='t'){ x=50-hx+t; y=50-hy; } else if(k==='r'){ x=50+hx; y=50-hy+t; } else { x=50+hx-t; y=50+hy; } break; } t-=L; }
+    return `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`; };
   function podHtml(S,i,api,rank,me){ const p=S.P[i], s=S.seats[i], n=S.seats.length, isMe=i===me, picking=S.phase==='play'&&S.step==='pick';
     const st=picking?(p.pick!==null?'<span class="tbadge ok">✔</span>':'<span class="tbadge wt">…</span>'):'';
     const head=`<div class="ph">${api.avatar(s.name,i)}<span class="pn">${isMe?'Bạn':api.esc(s.name)}${s.bot?' 🤖':''}</span>${st}</div>`;
@@ -122,7 +124,7 @@ const TSUI=(()=>{
           ev.played[i].forEach((k,j)=>{ const mid=off(ctr,(i-(n-1)/2)*Math.min(34,(ctr?ctr.width:100)/n*.7)+j*14,j*8-4);
             fly(pre[i],mid,A.card(k),w,w*1.4,j*180+i*70,()=>setTimeout(()=>fly(mid,to,A.card(k),w,w*1.4,0,()=>arrive(i,k,to,me),{dur:640,s0:1.08,s1:w2/w,o1:.5}),520),{dur:620,s0:.55,s1:1.12,o1:1,lift:26}); }); });
         if(ev.cancel) setTimeout(()=>banner('Súp Miso trùng!','Các lá Súp Miso cùng lượt bị bỏ',1700),1200);
-        const hd=S.P[me].hand.length; if(hd>0){ setTimeout(()=>passAnim(S,me),2300); root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateX(-70px) rotate(-14deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:480,delay:2900+x*55,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'})); } }
+        const hd=S.P[me].hand.length; if(hd>0){ setTimeout(()=>passAnim(S,me),1900); root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateX(-70px) rotate(-14deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:480,delay:3000+x*55,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'})); } }
       if(ev.k==='pick'&&ev.seat!==me) SND.pop();
       if(ev.k==='newround'&&S.round>0&&!first) banner('Vòng '+S.round+' / 3','Kéo 1 lá xuống bàn ăn, rồi chuyền phần còn lại sang trái',2400);
       if(ev.k==='over'){ banner('🏆 '+api.esc(S.seats[ev.seat].name)+' thắng!',S.P[ev.seat].pts+' điểm',3200); if(ev.seat===me&&window.FX&&FX.confetti){ for(let i=0;i<4;i++) setTimeout(()=>FX.confetti(innerWidth*(.2+i*.2),innerHeight*.35,26,['#ffd36b','#ff5f8f','#fff']),i*250); } } }
@@ -130,16 +132,18 @@ const TSUI=(()=>{
     window.__TSSTATE=S.round+':'+S.tn; }
   function arrive(i,k,to,me){ if(!root) return; sparkle(to,7,'#ffe9a0'); const g=root.querySelector((i===me?'.tstray':`.pod[data-p="${i}"]`)+` .tsgrp[data-k="${k}"]`); if(g) g.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.4)',filter:'brightness(1.5)',offset:.4},{transform:'scale(1)',filter:'brightness(1)'}],{duration:480,easing:'ease-out'}); }
   function passAnim(S,me){ if(!root) return; const n=S.seats.length, rc=i=>i===me?rectOf('.tshand'):(rectOf(`.pod[data-p="${i}"] .tsbk`)||rectOf(`.pod[data-p="${i}"]`));
-    for(let i=0;i<n;i++){ const a=rc(i), b=rc((i+1)%n); for(let q=0;q<3;q++) fly(a,b,A.back(),26,36,q*120,null,{dur:760,s0:1,s1:.85,o1:.15,lift:18,mute:q>0}); }
+    for(let i=0;i<n;i++){ const a=rc(i), b=rc((i+1)%n); for(let q=0;q<4;q++) fly(a,b,A.back(),34,48,q*140,null,{dur:900,s0:1.1,s1:.9,o1:.6,lift:26,mute:q>0}); }
     const sv=root.querySelector('.tsring svg'); if(sv) sv.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:900}); }
   function drawRing(){ const rm=root.querySelector('.tsroom'), rg=rm&&rm.querySelector('.tsring'); if(!rg) return; const W=rm.clientWidth, H=rm.clientHeight; if(!W||!H) return; const key=W+'x'+H; if(rg.dataset.k===key&&rg.firstChild) return; rg.dataset.k=key;
-    const cx=W/2, cy=H/2, rx=W*RX/100, ry=H*RY/100, bw=Math.max(16,Math.min(30,Math.min(W,H)*.075)), d=`M${cx-rx} ${cy}a${rx} ${ry} 0 1 1 ${2*rx} 0a${rx} ${ry} 0 1 1 ${-2*rx} 0`, E=['🍣','🍙','🍤','🥟','🍥','🍱','🍣','🍙','🍡','🍤'];
-    const plates=E.map((e,k)=>`<g><animateMotion dur="52s" repeatCount="indefinite" begin="-${(k*5.2).toFixed(1)}s" path="${d}"/><ellipse rx="${bw*.62}" ry="${bw*.46}" fill="#fff6e0" stroke="#d6b36a" stroke-width="1.5"/><ellipse rx="${bw*.46}" ry="${bw*.32}" fill="none" stroke="#ecd9a8"/><text text-anchor="middle" dominant-baseline="central" font-size="${bw*.6}">${e}</text></g>`).join('');
-    rg.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="tsg1" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#8a5028"/><stop offset="1" stop-color="#3a1b10"/></radialGradient></defs>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#tsg1)" stroke="#6a3a1c" stroke-width="${bw*1.7}"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx+bw*.85}" ry="${ry+bw*.85}" fill="none" stroke="#f0c869" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx-bw*.85}" ry="${ry-bw*.85}" fill="none" stroke="#f0c869" stroke-width="1.5" opacity=".7"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#252b3a" stroke-width="${bw*1.15}"/>
-      <ellipse class="tsbelt" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#7c8aa6" stroke-width="${bw*1.05}" stroke-dasharray="2 14" opacity=".55"/>
+    const cx=W/2, cy=H/2, rx=W*RX/100, ry=H*RY/100, bw=Math.max(16,Math.min(30,Math.min(W,H)*.075)), r=Math.min(rx,ry)*.38, x0=cx-rx, x1=cx+rx, y0=cy-ry, y1=cy+ry;
+    const d=`M${x0} ${cy}V${y0+r}A${r} ${r} 0 0 1 ${x0+r} ${y0}H${x1-r}A${r} ${r} 0 0 1 ${x1} ${y0+r}V${y1-r}A${r} ${r} 0 0 1 ${x1-r} ${y1}H${x0+r}A${r} ${r} 0 0 1 ${x0} ${y1-r}Z`, E=['🍣','🍙','🍤','🥟','🍥','🍱','🍣','🍙','🍡','🍤'];
+    const plates=E.map((e,k)=>`<g><animateMotion dur="52s" repeatCount="indefinite" begin="-${(k*5.2).toFixed(1)}s" path="${d}"/><ellipse rx="${bw*.62}" ry="${bw*.46}" fill="#f4f6f8" stroke="#aab3bf" stroke-width="1.5"/><ellipse rx="${bw*.46}" ry="${bw*.32}" fill="none" stroke="#d5dbe2"/><text text-anchor="middle" dominant-baseline="central" font-size="${bw*.6}">${e}</text></g>`).join('');
+    const R=(g,a,b,extra)=>`<rect x="${x0-g}" y="${y0-g}" width="${rx*2+2*g}" height="${ry*2+2*g}" rx="${Math.max(2,r+g)}" ${extra}/>`;
+    rg.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="tsg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7683"/><stop offset=".5" stop-color="#363d48"/><stop offset="1" stop-color="#58626f"/></linearGradient><linearGradient id="tsg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#aeb8c4"/><stop offset="1" stop-color="#e6ebf0"/></linearGradient></defs>
+      ${R(0,0,0,`fill="url(#tsg1)" stroke="url(#tsg2)" stroke-width="${bw*1.7}"`)}
+      ${R(bw*.85,0,0,'fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".9"')}${R(-bw*.85,0,0,'fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".6"')}
+      ${R(0,0,0,`fill="none" stroke="#1c2129" stroke-width="${bw*1.15}"`)}
+      ${R(0,0,0,`class="tsbelt" fill="none" stroke="#a9b4c4" stroke-width="${bw*1.05}" stroke-dasharray="2 14" opacity=".55"`)}
       <g class="tsplates">${plates}</g></svg>`; }
   /* ---------- tính cỡ ---------- */
   function fit(){ if(!root) return; const rm=root.querySelector('.tsroom'); if(!rm) return; const land=root.classList.contains('land'); const H=root.clientHeight||innerHeight; drawRing();
@@ -199,7 +203,7 @@ const TSUI=(()=>{
     const hc=e.target.closest('.tshand .hc'); if(hc){ const P=S.P[me]; const i=+hc.dataset.h;
       if(S.phase==='play'&&S.step==='pick'&&P.pick===null){ SND.pop();
         if(chop){ if(i===sel){ sel=sel2; sel2=-1; } else if(i===sel2) sel2=-1; else if(sel<0) sel=i; else sel2=i; render(S,ME,api); }
-        else if(sel===i){ api.act({t:'pick',i}); sel=-1; } else { sel=i; render(S,ME,api); sparkle(hc.getBoundingClientRect(),6,'#ffe27a'); } return; }
+        else if(sel===i){ api.act({t:'pick',i}); sel=-1; } else { sel=i; render(S,ME,api); } return; }
       zoomCard(hc.dataset.k); return; }
     const z=e.target.closest('#ts [data-k]'); if(z){ zoomCard(z.dataset.k); return; }
     const pd=e.target.closest('.pod[data-seat]'); if(pd){ showTable(+pd.dataset.seat); } }

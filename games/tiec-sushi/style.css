@@ -175,3 +175,24 @@ body.ingame{overflow:hidden}
 #tsmenu .mg.big{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}#tsmenu .mg .tsgrp{max-width:none}
 #ts .tsres,#tsres{z-index:40}
 @media (max-height:520px){.tspot .pv{font-size:13px}.tspot{font-size:11px}.tspot button{height:18px;font-size:10.5px}.tsrl{min-height:24px;font-size:11.5px}.pod .pn{font-size:11.5px}.tsnoren{height:17px}.tsnoren b{font-size:10px;line-height:12px}.tstray .trlab{font-size:10px}#tszoom .zwrap{gap:10px}#tszoom .zrib{font-size:17px}#tszoom p{font-size:13px;padding:5px 9px}}
+
+/* ===== bản kim loại / nhà hàng băng chuyền ===== */
+#ts{background:radial-gradient(130% 90% at 50% 0%,#3b4350 0%,#1f252e 60%,#12161c 100%)}
+.tstools{background:linear-gradient(180deg,#5b6572,#2b323c)!important;border-bottom:2px solid #d5dbe2!important}
+.tstools button,.tstools a{background:linear-gradient(180deg,#e9edf2,#9aa5b3)!important;color:#1f2630!important;border:1px solid #fff!important}
+.tsttl{color:#f4f7fa!important}
+.tsroom{border:3px solid #d5dbe2;border-radius:20px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(160deg,#59626f,#2d343e 55%,#454e5a);box-shadow:inset 0 0 50px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.5)}
+.tsnoren,.tsln{display:none}
+.tspot{border-radius:24%;width:36%;height:34%;max-height:130px;background:linear-gradient(160deg,#f4f7fa,#b3bdc9 55%,#e1e7ee);border:3px solid #fff;box-shadow:0 0 0 3px #6b7683,0 8px 18px rgba(0,0,0,.6),inset 0 0 14px rgba(0,0,0,.18);color:#1f2630}
+.tspot .pv{color:#b3202f}.tspot button{background:linear-gradient(180deg,#d4303f,#8e1624);color:#fff;border:1px solid #fff}
+.tspot .steam i{background:rgba(255,255,255,.7)}
+.pod{background:linear-gradient(180deg,#f7f9fb,#c3ccd7);border:2px solid #8f9aa8;color:#1f2630;border-radius:12px}
+.pod.mine{background:linear-gradient(180deg,#fff,#d9e0e8);border-color:#f0c869;box-shadow:0 0 14px rgba(240,200,105,.7),0 5px 12px rgba(0,0,0,.55)}
+.pod .pn{color:#1f2630}.pod .rpt{color:#4a5666}
+.tstray{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px),linear-gradient(180deg,#dfe5ec,#a9b3c0);border:2.5px solid #6b7683;border-radius:16px;box-shadow:inset 0 3px 10px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.45)}
+.tstray .trlab{color:#3a4452}
+#tszoom{background:rgba(10,14,20,.88)}
+#tszoom .zrays,#tszoom .zshine{display:none}
+#tszoom .zfloat,#tszoom .tszc,#tszoom .zi{animation:none!important}
+#tszoom .ztilt{box-shadow:0 12px 30px rgba(0,0,0,.6);transform:none!important}
+#tszoom .zrib{clip-path:none;border-radius:8px;border:1px solid #fff;background:linear-gradient(180deg,var(--zc,#888),var(--zc2,#444));font-size:20px}
