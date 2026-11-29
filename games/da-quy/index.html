@@ -38,7 +38,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="../../core/room.js"></script>
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
-<script src="../../core/table.js?v=20261128mig"></script>
+<script src="../../core/table.js?v=20261129r"></script>
 <script src="../../core/cards.js"></script>
 <script src="game.js?v=rv1"></script>
 <script src="assets/cards.js"></script>
@@ -905,6 +905,7 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:60, botDelay:600, css:CSS,
   difficulty:true, newGame:DQ.newGame, apply:DQ.apply, tick:DQ.tick, whoActs:DQ.whoActs, botAction:DQ.botAction, timeoutAction:DQ.timeoutAction,
   render:DQUI.render, tickView:DQUI.tickView,
+  rulesUrl:'luat.html',
   rules:`<p><b>Mục tiêu:</b> là người đầu tiên đạt <b>${DQ_WIN} điểm uy tín</b>. Khi có người đạt, mọi người chơi nốt vòng đó rồi so điểm (bằng điểm thì ai mua ít thẻ hơn thắng).</p>
   <p><b>Mỗi lượt chọn 1 việc:</b></p>
   <p>• <b>Lấy 3 viên đá khác màu</b>, hoặc <b>2 viên cùng màu</b> (chỉ khi ngân khố còn từ 4 viên màu đó).</p>

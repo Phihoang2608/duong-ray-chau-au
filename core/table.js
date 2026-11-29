@@ -105,6 +105,15 @@ const Table = (()=>{
   @media (max-width:520px){ .tb-pc{flex-wrap:wrap}.tb-pc .ac{flex:1 1 100%;justify-content:flex-start;padding-left:43px} .tb-code{font-size:36px} }
   
   `;
+  /* mở luật chi tiết dạng lớp phủ toàn màn hình, không rời ván */
+  function rulesPage(url){
+    let ov=document.getElementById('tb-rpage');
+    if(!ov){ const st=document.createElement('style'); st.textContent=`#tb-rpage{position:fixed;inset:0;z-index:2147483001;display:flex;flex-direction:column;background:#1b0a10}#tb-rpage .rb{display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#5c1526,#3a0b17);border-bottom:2px solid #e8c36a}#tb-rpage .rb b{flex:1;color:#f7dc95;font:bold 17px "Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tb-rpage .rb button,#tb-rpage .rb a{font:bold 15px "Times New Roman",serif;color:#3a0b17;background:linear-gradient(#ffe9a8,#e8c36a);border:0;border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}#tb-rpage iframe{flex:1;width:100%;border:0;background:#fff}`; document.head.appendChild(st);
+      ov=document.createElement('div'); ov.id='tb-rpage';
+      ov.innerHTML=`<div class="rb"><button type="button" class="x">← Quay lại ván</button><b>Luật chơi ${esc(CFG.title)}</b><a href="${url}" target="_blank" rel="noopener">Mở tab mới</a></div><iframe src="${url}${url.includes('?')?'&':'?'}ingame=1" title="Luật chơi"></iframe>`;
+      document.body.appendChild(ov); ov.querySelector('.x').onclick=()=>{ ov.style.display='none'; };
+    } else ov.style.display='flex';
+  }
   function shell(){
     const st=document.createElement('style'); st.textContent=CSS+(CFG.css||''); document.head.appendChild(st);
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
@@ -118,7 +127,7 @@ const Table = (()=>{
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
     $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').textContent='Âm thanh: '+(SFX.on?'bật':'tắt'); };
-    $('#tb-rules').onclick=()=>modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
+    $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
     $('#tb-leave').onclick=askLeave;
     $('#tb-chatbtn').onclick=()=>{ $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
     $('#tb-chatx').onclick=()=>$('#tb-chat').classList.remove('show');

@@ -2802,18 +2802,13 @@ function showEndModal(){
   if (win){ FX.rain(4); setTimeout(()=>SFX.fanfare(), 300); }
 }
 function showRules(){
-  showModal('Luật chơi', `<div class="rules">
-  <p><b>Mục tiêu:</b> ghi nhiều điểm nhất bằng cách chiếm các tuyến đường sắt giữa các thành phố ${MAP_ID==='na'?'Bắc Mỹ':'châu Âu'} và hoàn thành vé hành trình.</p>
-  <p><b>Mỗi lượt chọn 1 trong ${HAS_ST?4:3} việc:</b></p>
-  <p>1. <b>Rút 2 lá bài toa tàu</b> — từ 5 lá đang lộ hoặc chồng úp. Lấy lá Đầu máy (cầu vồng) đang lộ thì chỉ được lấy 1 lá đó. Đầu máy thay được mọi màu.</p>
-  <p>2. <b>Chiếm 1 tuyến</b> — bấm vào tuyến trên bản đồ (sẽ hiện chú thích và nút chiếm), trả số lá cùng màu bằng số ô. Tuyến xám trả 1 màu bất kỳ. Tuyến viền vàng là tuyến bạn đang đủ bài.</p>
-${HAS_TF?`  <p>&nbsp;&nbsp;• <b>Đường hầm</b> (viền nét đứt): lật 3 lá, lá nào trùng màu bạn dùng (hoặc Đầu máy) phải trả thêm 1 lá.<br>&nbsp;&nbsp;• <b>Phà</b> (chấm cầu vồng): mỗi chấm cần 1 Đầu máy.<br>&nbsp;&nbsp;• <b>Đường đôi</b>: 2–3 người chơi chỉ dùng được 1 làn; 4–5 người thì mỗi làn 1 người.</p>`:''}
-  <p>3. <b>Rút vé</b> — rút 3 vé, giữ ít nhất 1.</p>
-${HAS_ST?`  <p>4. <b>Xây nhà ga</b> — ga 1 tốn 1 lá, ga 2 tốn 2, ga 3 tốn 3 lá cùng màu. Cuối ván mỗi ga mượn 1 tuyến của đối thủ để nối vé. Ga không xây: +4 điểm/ga.</p>`:''}
-  <p><b>Điểm tuyến:</b> ${[...new Set(ROUTES.map(r=>r.len))].sort((a,b)=>a-b).map(l=>l+' ô='+POINTS[l]).join(', ')} điểm.</p>
-  <p><b>Kết thúc:</b> khi ai đó còn ≤ 2 toa, mọi người (kể cả người đó) đi thêm đúng 1 lượt. Vé xong được cộng, vé hỏng bị trừ. Đường liên tục dài nhất +10 điểm.</p>
-  <p style="text-align:center;margin-top:12px"><a href="luat.html" target="_blank" class="rlink">📖 Luật chi tiết</a> <a href="tom-tat.html" target="_blank" class="rlink">📋 Tóm tắt</a> <a href="${MAP_ID==='na'?'Luat-choi-Duong-Ray-Bac-My.pdf':'Luat-choi-Duong-Ray-Chau-Au.pdf'}" download class="rlink">⬇ Tải PDF</a></p></div>`,
-  [{label:'Đã hiểu', cls:'primary', onClick:()=>hideModal()}], {center:true});
+  /* mở thẳng luật chi tiết (luat.html) dạng lớp phủ, không rời ván */
+  let ov=document.getElementById('tb-rpage');
+  if(!ov){ const st=document.createElement('style'); st.textContent=`#tb-rpage{position:fixed;inset:0;z-index:2147483001;display:flex;flex-direction:column;background:#10161c}#tb-rpage .rb{display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#3b2a1a,#22180e);border-bottom:2px solid #d9b45a}#tb-rpage .rb b{flex:1;color:#f3dc9b;font:bold 17px "Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tb-rpage .rb button,#tb-rpage .rb a{font:bold 15px "Times New Roman",serif;color:#2a1a0c;background:linear-gradient(#ffe9a8,#d9b45a);border:0;border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}#tb-rpage iframe{flex:1;width:100%;border:0;background:#fff}`; document.head.appendChild(st);
+    ov=document.createElement('div'); ov.id='tb-rpage';
+    ov.innerHTML=`<div class="rb"><button type="button" class="x">← Quay lại ván</button><b>Luật chơi ${MAP_ID==='na'?'Đường Ray Bắc Mỹ':'Đường Ray Châu Âu'}</b><a href="luat.html" target="_blank" rel="noopener">Mở tab mới</a></div><iframe src="luat.html?ingame=1" title="Luật chơi"></iframe>`;
+    document.body.appendChild(ov); ov.querySelector('.x').onclick=()=>{ ov.style.display='none'; };
+  } else ov.style.display='flex';
 }
 
 /* ===================== ONLINE ===================== */
