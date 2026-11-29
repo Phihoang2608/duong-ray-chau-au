@@ -120,12 +120,12 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
       if(ev.k==='pick') pushFeed(ev.seat===me?'✋ <b>Bạn</b> đã chọn bài':`✋ <b>${nm(ev.seat)}</b> đã chọn bài`);
       else if(ev.k==='reveal') pushFeed(S.seats.map((_,i)=>`<b>${i===me?'Bạn':nm(i)}</b> lấy ${ev.played[i].map(k=>TS_KINDS[k].n).join(' + ')}`).join(' · ')+(ev.cancel?' (Súp Miso trùng nên bị bỏ)':''));
       else if(ev.k==='round') pushFeed('🏁 Hết vòng '+ev.round); else if(ev.k==='newround'&&S.round>0) pushFeed('🍣 Vòng '+S.round+' bắt đầu'); }
-      if(ev.k==='reveal'){ const ctr=rectOf('.tspot'), n=S.seats.length, off=(r,dx,dy)=>r&&{left:r.left+dx,top:r.top+dy,width:r.width,height:r.height};
-        S.seats.forEach((_,i)=>{ const to=i===me?rectOf('.tstray .tsmyrow'):rectOf(`.pod[data-p="${i}"] .tsrow`); const w=Math.min(54,Math.max(36,ctr?ctr.width*.34:40)), w2=Math.min(40,Math.max(12,(to?to.height:50)/1.4));
-          ev.played[i].forEach((k,j)=>{ const mid=off(ctr,(i-(n-1)/2)*Math.min(34,(ctr?ctr.width:100)/n*.7)+j*14,j*8-4);
-            fly(pre[i],mid,A.card(k),w,w*1.4,0,()=>setTimeout(()=>fly(mid,to,A.card(k),w,w*1.4,0,()=>arrive(i,k,to,me),{dur:640,s0:1.08,s1:w2/w,o1:.5}),520),{dur:620,s0:.55,s1:1.12,o1:1,lift:26}); }); });
-        if(ev.cancel) setTimeout(()=>banner('Súp Miso trùng!','Các lá Súp Miso cùng lượt bị bỏ',1700),1200);
-        const hd=S.P[me].hand.length; if(hd>0){ setTimeout(()=>passAnim(S,me),1900); root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateX(-70px) rotate(-14deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:480,delay:1900+x*40,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'})); } }
+      if(ev.k==='reveal'){ const n=S.seats.length;
+        S.seats.forEach((_,i)=>{ const to=i===me?rectOf('.tstray .tsmyrow'):rectOf(`.pod[data-p="${i}"] .tsrow`); const w=Math.min(46,Math.max(26,(to?to.height:50)/1.4));
+          ev.played[i].forEach((k,j)=>{ fly(pre[i],to,A.card(k),w,w*1.4,j*40,()=>arrive(i,k,to,me),{dur:360,s0:1.15,s1:1,o1:.4,lift:14}); }); });
+        if(ev.cancel) setTimeout(()=>banner('Súp Miso trùng!','Các lá Súp Miso cùng lượt bị bỏ',1500),400);
+        const sv=root.querySelector('.tsring svg'); if(sv) sv.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:450});
+        root.querySelectorAll('.tshand .hc').forEach((c,x)=>c.animate([{transform:'translateY(-26px) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:300+x*22,easing:'ease-out',fill:'backwards'})); }
       if(ev.k==='pick'&&ev.seat!==me) SND.pop();
       if(ev.k==='newround'&&S.round>0&&!first) banner('Vòng '+S.round+' / 3','Kéo 1 lá xuống bàn ăn, rồi chuyền phần còn lại sang trái',2400);
       if(ev.k==='over'){ banner('🏆 '+api.esc(S.seats[ev.seat].name)+' thắng!',S.P[ev.seat].pts+' điểm',3200); if(ev.seat===me&&window.FX&&FX.confetti){ for(let i=0;i<4;i++) setTimeout(()=>FX.confetti(innerWidth*(.2+i*.2),innerHeight*.35,26,['#ffd36b','#ff5f8f','#fff']),i*250); } } }
@@ -153,7 +153,7 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
     ov.innerHTML=`<div class="ip"><h2>🍣 Thực đơn hôm nay</h2><p>Đọc kỹ chức năng từng món · tự bắt đầu sau <b id="tsit">10</b>s</p><div class="ig">${kinds.map(k=>`<div class="ic"><div class="icw">${A.card(k)}</div><div class="it"><b>${k==='mk1'?'Cuốn Rong Biển (1, 2, 3 cuộn)':TS_KINDS[k].n}</b><span>${shortRule(k)}</span></div></div>`).join('')}</div><div class="ibar"><i></i></div><button class="tbtn" data-skip="1">Bỏ qua ▶</button></div>`;
     document.body.appendChild(ov); let n=10; const close=()=>{ clearInterval(t); ov.remove(); }, t=setInterval(()=>{ n--; const e=document.getElementById('tsit'); if(e) e.textContent=n; if(n<=0) close(); },1000);
     ov.querySelector('[data-skip]').addEventListener('click',close); }
-  function arrive(i,k,to,me){ if(!root) return; sparkle(to,7,'#ffe9a0'); const g=root.querySelector((i===me?'.tstray':`.pod[data-p="${i}"]`)+` .tsgrp[data-k="${k}"]`); if(g) g.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.4)',filter:'brightness(1.5)',offset:.4},{transform:'scale(1)',filter:'brightness(1)'}],{duration:480,easing:'ease-out'}); }
+  function arrive(i,k,to,me){ if(!root) return; sparkle(to,5,'#ffe9a0'); const g=root.querySelector((i===me?'.tstray':`.pod[data-p="${i}"]`)+` .tsgrp[data-k="${k}"]`); if(g) g.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.25)',filter:'brightness(1.4)',offset:.4},{transform:'scale(1)',filter:'brightness(1)'}],{duration:260,easing:'ease-out'}); }
   function passAnim(S,me){ if(!root) return; const n=S.seats.length, rc=i=>i===me?rectOf('.tshand'):(rectOf(`.pod[data-p="${i}"] .tsbk`)||rectOf(`.pod[data-p="${i}"]`));
     for(let i=0;i<n;i++){ const a0=rc(i), b0=rc((i+1)%n); for(let q=0;q<4;q++){ const a=a0&&{left:a0.left+q*5,top:a0.top-q*4,width:a0.width,height:a0.height}, b=b0&&{left:b0.left+q*5,top:b0.top-q*4,width:b0.width,height:b0.height}; fly(a,b,A.back(),34,48,0,null,{dur:900,s0:1.1,s1:.9,o1:.6,lift:26,mute:q>0}); } }
     const sv=root.querySelector('.tsring svg'); if(sv) sv.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:900}); }
