@@ -27,7 +27,8 @@ const GXUI=(()=>{
   function why(sub,cur){ const k=GX.kindOf(sub); if(!k) return 'Chỉ đánh được các lá liền nhau: bộ cùng số hoặc sảnh số liền nhau';
     if(!cur||GX.beats(k,cur)) return ''; if(k.len<cur.len) return 'Cần nhiều hơn '+(cur.len-1)+' lá để hơn bộ trên bàn';
     if(k.len===cur.len&&k.type<cur.type) return 'Sảnh không hơn được bộ cùng số lá'; return 'Cần số lớn hơn bộ trên bàn'; }
-  function geo(n){ const W=Math.max(240,(root?root.clientWidth:innerWidth)-28), cw=Math.round(Math.max(52,Math.min(W>=860?112:(W>=480?100:84),W/(1+Math.max(0,n-1)*.42)))); const step=n>1?Math.min(cw*.82,(W-cw)/(n-1)):0, tot=cw+Math.max(0,n-1)*step, l0=(W-tot)/2;
+  const availH=()=>{ const tb=document.querySelector('.tb-top'); const hh=tb?Math.round(tb.getBoundingClientRect().height):50; if(root) root.parentNode&&document.documentElement.style.setProperty('--hh',hh+'px'); return Math.max(380,(window.innerHeight||700)-hh); };
+  function geo(n){ const W=Math.max(240,(root?root.clientWidth:innerWidth)-28), cw=Math.round(Math.max(52,Math.min(W>=860?112:(W>=480?100:84),W/(1+Math.max(0,n-1)*.42),(.24*availH()-28)/1.4))); const step=n>1?Math.min(cw*.82,(W-cw)/(n-1)):0, tot=cw+Math.max(0,n-1)*step, l0=(W-tot)/2;
     return {W,cw,step,l0,left:i=>l0+i*step,bx:p=>p>=n?l0+(n-1)*step+cw:l0+p*step}; }
   function nearestGap(n,x){ const g=geo(n); let b=0,bd=1e9; for(let p=0;p<=n;p++){ const d=Math.abs(g.bx(p)-x); if(d<bd){ bd=d; b=p; } } return b; }
 
@@ -46,12 +47,13 @@ const GXUI=(()=>{
     else if(endSel) hint='Chạm dấu + trong tay để thêm lá (có thể lật số)';
     else if(canScout) hint='Chọn lá để <b>đánh</b>, hoặc kéo lá ở đầu bộ trên bàn vào tay để <b>nhặt</b>';
     else hint='Chạm lá (chạm tiếp lá khác để chọn cả dãy), rồi bấm Đánh';
-    let h=`<div class="gx-note">${esc(S.log[0]||'')}</div>`;
+    const note=`<div class="gx-note">${esc(S.log[0]||'')}</div>`; let h='';
     // đối thủ
     h+='<div class="gx-ops">'+S.seats.map((p,i)=>i===ME?'':`<div data-seat="${i}" class="gx-op ${S.turn===i&&S.phase==='play'?'turn':''}"><div class="top">${api.avatar(p.name,i)}<b>${esc(p.name)}</b><span class="sc">${S.scores[i]}</span></div><div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div><small>vé ${S.tok[i]} · ăn ${S.pts[i]}</small></div>`).join('')+'</div>';
     // sàn diễn
-    const W=Math.max(240,(root.clientWidth||innerWidth)-28), tw=Math.min(W>=700?118:80,Math.floor((W-24)/(Math.max(T.length,3)*.8+.2)));
+    const W=Math.max(240,(root.clientWidth||innerWidth)-28), tw=Math.min(W>=700?118:80,Math.max(46,Math.floor((.7*availH()-250-100)/1.4)),Math.floor((W-24)/(Math.max(T.length,3)*.8+.2)));
     h+=`<div class="gx-arena" id="gxarena"><div class="hd"><span>Vòng ${Math.min(S.round,S.rounds)}/${S.rounds}</span>${T.length?`<span class="tag">${KN(curK)}</span>`:''}</div>`;
+    h+=note;
     if(T.length){ h+=`<div class="row" style="--tw:${tw}px">`+T.map((c,i)=>{ const isEnd=canScout&&(i===0||i===T.length-1), side=T.length===1?'L':(i===0?'L':'R'), on=endSel&&((endSel==='L'&&i===0)||(endSel==='R'&&i===T.length-1));
         return A.card(c,{u:on&&flipSel?1-c.u:c.u,cls:(isEnd?'end ':'')+(on?'on':''),attr:isEnd?`data-end="${side}"`:''}); }).join('')+`</div><div class="own">của <b>${esc(S.seats[S.table.owner].name)}</b></div>`; }
     else h+='<div class="empty">Chưa có bộ nào trên bàn<br><small>Bạn đánh bộ nào cũng được</small></div>';
@@ -78,8 +80,12 @@ const GXUI=(()=>{
         +rows.map(x=>`<div class="rr ${over&&x.i===S.winner?'w':''}"><b>${esc(x.p.name)}</b><span>${S.scores[x.i]}</span><small>Vòng này ${x.r.total>=0?'+':''}${x.r.total} (ăn ${x.r.cap} · vé ${x.r.tok} · còn ${x.r.hand} lá)</small></div>`).join('')
         +(over?(api.mode()!=='client'?'<button class="tb pri" data-again="1">Chơi ván mới</button>':'<p style="color:#7a5a2a">Chờ chủ phòng bắt đầu ván mới</p>'):'<button class="tb pri" data-ok="1">Tiếp tục</button>')+'</div></div>'; }
     root.innerHTML=h;
+    fitArena();
     if(isPlay) flyIn(playOwner,ME);
   }
+  function fitArena(){ const a=root&&root.querySelector('#gxarena'), row=a&&a.querySelector('.row'); if(!a||!row) return; let tw=parseFloat(row.style.getPropertyValue('--tw'))||64, k=0;
+    const over=()=>{ const own=a.querySelector('.own'), ab=a.getBoundingClientRect().bottom-8, bot=(own||row).getBoundingClientRect().bottom; return bot>ab; };
+    while(over()&&tw>40&&k++<20){ tw-=4; row.style.setProperty('--tw',tw+'px'); } }
   function tryShow(S,ME,api,r){ if(!r) { api.toast('Chạm chọn lá muốn đánh trước'); return; } const sub=S.hands[ME].slice(r[0],r[1]+1), m=why(sub,S.table.cards.length?GX.kindOf(S.table.cards):null);
     if(m){ api.toast(m); return; } snd('pop'); api.act({t:'show',from:r[0],to:r[1]}); }
   function onClick(e){ const api=curApi, S=window.__GS; if(!S) return; const ME=api.me(), my=S.phase==='play'&&S.turn===ME;
