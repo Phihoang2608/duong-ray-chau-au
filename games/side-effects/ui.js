@@ -2,6 +2,13 @@
 const SEUI=(()=>{
   const V={v:0,k:''}; let root=null, sel=-1, lastEv=-1, lastGid='', snap=null, fxTimer=null, lastPhase='', lastTurn=-1;
   const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
+  /* CHẾ ĐỘ NHẸ cho máy yếu: tự nhận diện (ít nhân CPU, ít RAM, khung hình thấp) hoặc người chơi tự chọn */
+  let fpsLow=false;
+  try{ let n=0,t0=performance.now(); const f=t=>{ n++; if(t-t0<900) requestAnimationFrame(f); else fpsLow=(n/((t-t0)/1000))<40; }; requestAnimationFrame(f); }catch(e){}
+  function fxMode(){ try{ return localStorage.getItem('se-fx')||'auto'; }catch(e){ return 'auto'; } }
+  function lite(){ const m=fxMode(); if(m==='lite') return true; if(m==='full') return false;
+    return (navigator.hardwareConcurrency||8)<=4 || (navigator.deviceMemory||8)<=2 || fpsLow || (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  const Q=n=>lite()?Math.max(3,Math.round(n*.3)):n;
 
   /* ---------------- ÂM THANH ---------------- */
   const SND={
@@ -32,14 +39,14 @@ const SEUI=(()=>{
     const petal=`<svg viewBox="0 0 20 28"><ellipse cx="10" cy="14" rx="8" ry="12" fill="#e75a9a"/></svg>`;
     const caps=`<svg viewBox="0 0 60 26"><rect x="1" y="1" width="30" height="24" rx="12" fill="#ff4f7a"/><rect x="29" y="1" width="30" height="24" rx="12" fill="#fff"/></svg>`;
     const spr=(n,svg,css)=>{ for(let i=0;i<n;i++) h+=`<i class="p" style="left:${R(0,100)}%;--d:${R(0,1.2)}s;--t:${R(1.4,2.4)}s;--s:${R(.6,1.4)};--r:${R(-200,200)}deg;--x:${R(-60,60)}px;top:${css==='up'?'100':R(-10,100)}%">${svg}</i>`; };
-    if(kind==='drug'){ spr(26,caps,'fall'); h+='<div class="glow" style="--c:#7dffd0"></div>'; }
-    else if(kind==='ther'){ for(let i=0;i<22;i++) h+=`<i class="orb" style="left:${R(0,100)}%;--d:${R(0,1.4)}s;--t:${R(1.8,3)}s;--s:${R(.6,1.6)}"></i>`; h+='<div class="glow" style="--c:#9fd4ff"></div><div class="wave"></div>'; }
+    if(kind==='drug'){ spr(Q(26),caps,'fall'); h+='<div class="glow" style="--c:#7dffd0"></div>'; }
+    else if(kind==='ther'){ for(let i=0;i<Q(22);i++) h+=`<i class="orb" style="left:${R(0,100)}%;--d:${R(0,1.4)}s;--t:${R(1.8,3)}s;--s:${R(.6,1.6)}"></i>`; h+='<div class="glow" style="--c:#9fd4ff"></div><div class="wave"></div>'; }
     else if(d==='madness'){ h+=`<svg class="spin" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#ff4fd8" stroke-width="3"/></svg><svg class="spin r" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#7dffd0" stroke-width="2"/></svg><div class="glow flick" style="--c:#ff4fd8"></div>`; }
-    else if(d==='despair'||d==='depression'){ for(let i=0;i<46;i++) h+=`<i class="rain" style="left:${R(0,100)}%;--d:${R(0,1)}s;--t:${R(.5,.9)}s"></i>`; h+='<div class="dark"></div>'; }
-    else if(d==='tremors'){ h+='<div class="glow" style="--c:#ffb24a"></div>'; for(let i=0;i<10;i++) h+=`<b class="zig" style="top:${R(5,95)}%;left:${R(0,90)}%;--d:${R(0,.8)}s"></b>`; }
-    else if(d==='gambling'){ spr(24,coin,'fall'); }
-    else if(d==='anxiety'){ for(let i=0;i<16;i++) h+=`<i class="eye" style="left:${R(2,92)}%;top:${R(4,88)}%;--d:${R(0,1.5)}s;--s:${R(.6,1.6)}">${eye}</i>`; h+='<div class="dark"></div>'; }
-    else if(d==='impotence'){ spr(26,petal,'fall'); }
+    else if(d==='despair'||d==='depression'){ for(let i=0;i<Q(46);i++) h+=`<i class="rain" style="left:${R(0,100)}%;--d:${R(0,1)}s;--t:${R(.5,.9)}s"></i>`; h+='<div class="dark"></div>'; }
+    else if(d==='tremors'){ h+='<div class="glow" style="--c:#ffb24a"></div>'; for(let i=0;i<Q(10);i++) h+=`<b class="zig" style="top:${R(5,95)}%;left:${R(0,90)}%;--d:${R(0,.8)}s"></b>`; }
+    else if(d==='gambling'){ spr(Q(24),coin,'fall'); }
+    else if(d==='anxiety'){ for(let i=0;i<Q(16);i++) h+=`<i class="eye" style="left:${R(2,92)}%;top:${R(4,88)}%;--d:${R(0,1.5)}s;--s:${R(.6,1.6)}">${eye}</i>`; h+='<div class="dark"></div>'; }
+    else if(d==='impotence'){ spr(Q(26),petal,'fall'); }
     else if(d==='anorexia'){ h+='<div class="tunnel"></div>'; }
     return h; }
   function spiralPath(){ let p=''; for(let t=0;t<Math.PI*2*5;t+=.2){ const r=2+t*2.7; p+=(p?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1); } return p; }
@@ -57,8 +64,8 @@ const SEUI=(()=>{
     const d=document.createElement('div'); d.className='sefx '+cls+(ev.to===ME&&ev.k!=='drug'?' mine':''); d.style.setProperty('--c',c);
     d.innerHTML=`<div class="fxbg"></div><div class="fxamb">${amb(ev.d,ev.k)}</div>${bolt}<div class="fxcard">${cardHtml}</div><div class="fxtxt"><h2>${title}</h2><p>${sub}</p></div>`;
     document.body.appendChild(d);
-    if(ev.k==='epi'||ev.d==='tremors'&&ev.k==='give'){ root.classList.remove('seshake'); void root.offsetWidth; root.classList.add('seshake'); setTimeout(()=>root&&root.classList.remove('seshake'),900); }
-    fxTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),500); },ev.k==='ther'?2500:2200);
+    if(!lite()&&(ev.k==='epi'||ev.d==='tremors'&&ev.k==='give')){ root.classList.remove('seshake'); void root.offsetWidth; root.classList.add('seshake'); setTimeout(()=>root&&root.classList.remove('seshake'),900); }
+    fxTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),500); },lite()?1700:(ev.k==='ther'?2500:2200));
   }
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
@@ -82,7 +89,7 @@ const SEUI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="se"></div>'; root=$('#se'); root.addEventListener('click',onClick); }
     if(S.gid!==lastGid){ lastGid=S.gid; sel=-1; lastEv=S.ev.n; snap=null; }
     const v=ME>=0?ME:0, me=S.seats[v], myTurn=ME>=0&&S.cur===ME&&S.phase!=='over', P=S.pending;
-    V.v=v;
+    V.v=v; document.body.classList.toggle('se-lite',lite());
     const hand=S.hand[v]; if(sel>=hand.length) sel=-1;
     const canPlay=myTurn&&S.phase==='turn'&&!P&&!S.noPlayNow&&S.plays<2;
     const selC=canPlay&&sel>=0?hand[sel]:null; V.k=selC?selC.slice(2):'';
@@ -113,7 +120,7 @@ const SEUI=(()=>{
     h+=`<div class="sehand ${trem?'trem':''} ${disc?'disc':''}">${hand.map((c,i)=>{ const sl=i===sel; return `<div class="hc2 ${sl?'sel':''}" data-h="${i}" style="--i:${i}">${SEArt.card(c,{cls:'hand'})}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>'}</div>`;
     /* bảng thông tin + nút */
     h+=`<div class="seact"><div class="inf">${selC?desc(selC):(disc?'Bạn có '+hand.length+' lá — bấm vào lá muốn bỏ để còn tối đa 6.':(myTurn&&!P?'Bấm 1 lá bài để xem công dụng và chọn mục tiêu. Mỗi lượt đánh tối đa 2 lá.':'Bấm vào lá bài để xem công dụng.'))}</div><div class="btns">${myTurn&&S.phase==='turn'&&!P?`<button class="sbtn gold" data-a="end">${S.plays>=2||S.noPlayNow?'Kết thúc lượt ›':'Bỏ qua / kết thúc lượt'}</button>`:''}${S.phase==='over'?'<button class="sbtn gold" data-a="again">Chơi lại</button>':''}</div></div>
-      <p class="senote">Trò chơi chỉ để giải trí; các rối loạn tâm lý trong đời thật rất đáng được quan tâm và điều trị nghiêm túc. Nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
+      <p class="senote"><button class="sbtn fxb" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button><br>Trò chơi chỉ để giải trí; các rối loạn tâm lý trong đời thật rất đáng được quan tâm và điều trị nghiêm túc. Nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
     root.innerHTML=h;
     /* hiệu ứng khi có sự kiện mới */
     if(S.ev.n!==lastEv){ const first=lastEv<0; lastEv=S.ev.n; if(!first) playFx(S.ev,S,ME); }
@@ -125,6 +132,7 @@ const SEUI=(()=>{
     if(S.pending&&S.pending.type==='tremor') el.textContent=Math.max(0,Math.ceil((S.pending.until-t)/1000));
     else if(S.phase!=='over') el.textContent='⏱ '+Math.max(0,60-Math.floor((t-S.turnAt)/1000))+'s'; }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
+    const fb=e.target.closest('[data-fx]'); if(fb){ const m=fxMode(); try{ localStorage.setItem('se-fx',m==='auto'?'lite':m==='lite'?'full':'auto'); }catch(x){} render(S,ME,api); return; }
     const b=e.target.closest('[data-a]'); if(b&&!b.disabled){ SFX.flip(); const a=b.dataset.a; if(a==='again'){ api.rematch(); return; } api.act({t:a}); sel=-1; return; }
     const an=e.target.closest('[data-anx]'); if(an){ api.act({t:'anxTake',i:+an.dataset.anx}); return; }
     const h=e.target.closest('[data-h]'); if(h){ const i=+h.dataset.h, P=S.pending;

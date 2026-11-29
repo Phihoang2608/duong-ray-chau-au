@@ -3,6 +3,7 @@
    Tín hiệu kết nối đi qua MQTT công cộng, tự gắn vào mọi game nhờ core/room.js (Voice.onRoom). */
 (function(){
   if (window.Voice) return;
+  if (!window.RTCPeerConnection||!navigator.mediaDevices) return; // trình duyệt quá cũ: không hiện nút thoại, game vẫn chạy bình thường
   const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
     {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
@@ -13,7 +14,7 @@
 
   /* ---------- giao diện ---------- */
   const css=document.createElement('style'); css.textContent=`
-  #pbgv{position:fixed;left:12px;bottom:66px;z-index:9100;font-family:"Times New Roman",Times,serif;display:none}
+  #pbgv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(66px + env(safe-area-inset-bottom));z-index:9100;font-family:"Times New Roman",Times,serif;display:none}
   #pbgv.show{display:block}
   #pbgv-btn{display:flex;align-items:center;gap:7px;border:2px solid #fff3;border-radius:26px;padding:8px 14px 8px 10px;cursor:pointer;font:bold 15px "Times New Roman",serif;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #pbgv-btn svg{width:22px;height:22px;flex:none}
@@ -60,7 +61,7 @@
   /* ---------- đo tiếng nói ---------- */
   function level(an){ const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let s=0; for(let i=0;i<d.length;i++){ const v=(d[i]-128)/128; s+=v*v; } return Math.sqrt(s/d.length); }
   function mkAn(stream){ try{ V.ctx=V.ctx||new (window.AudioContext||window.webkitAudioContext)(); const a=V.ctx.createAnalyser(); a.fftSize=512; V.ctx.createMediaStreamSource(stream).connect(a); return a; }catch(e){ return null; } }
-  setInterval(()=>{ if(!V.active) return; let ch=false;
+  setInterval(()=>{ if(!V.active||document.hidden) return; let ch=false;
     if(V.an){ const s=level(V.an)>0.03; if(s!==V.speaking){ V.speaking=s; ch=true; } }
     Object.keys(V.peers).forEach(id=>{ const q=V.peers[id]; if(q.an){ const s=level(q.an)>0.025; if(s!==q.speaking){ q.speaking=s; ch=true; } } });
     if(ch) paint(); },160);
@@ -89,8 +90,10 @@
     pc.onicecandidate=e=>{ if(e.candidate) send(id,{t:'ice',c:e.candidate}); };
     pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); if(!q.audio){ q.audio=document.createElement('audio'); q.audio.autoplay=true; q.audio.playsInline=true; q.audio.style.display='none'; document.body.appendChild(q.audio); }
       q.audio.srcObject=st; q.audio.play().catch(()=>{}); if(!q.an) q.an=mkAn(st); };
-    pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=(s==='connected'); ui();
-      if(s==='failed'||s==='closed') drop(id); };
+    pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=(s==='connected'); clearTimeout(q.dt); ui();
+      if(s==='connected'){ try{ pc.getSenders().forEach(se=>{ if(se.track&&se.track.kind==='audio'){ const p=se.getParameters(); if(!p.encodings||!p.encodings.length) p.encodings=[{}]; p.encodings[0].maxBitrate=28000; se.setParameters(p).catch(()=>{}); } }); }catch(e){} }
+      if(s==='failed'||s==='closed') drop(id);
+      else if(s==='disconnected') q.dt=setTimeout(()=>{ if(V.peers[id]===q&&q.pc.connectionState!=='connected') drop(id); },6000); };
     ui(); return q;
   }
   async function offer(q){ try{ const o=await q.pc.createOffer(); await q.pc.setLocalDescription(o); send(q.id,{t:'offer',s:q.pc.localDescription}); }catch(e){ drop(q.id); } }
@@ -104,7 +107,7 @@
     }catch(e){ drop(id); }
   }
   async function flush(q){ const l=q.queue.splice(0); for(const c of l) await q.pc.addIceCandidate(c).catch(()=>{}); }
-  function drop(id,quiet){ const q=V.peers[id]; if(!q) return; try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete V.peers[id]; if(!quiet) ui(); }
+  function drop(id,quiet){ const q=V.peers[id]; if(!q) return; clearTimeout(q.dt); try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete V.peers[id]; if(!quiet) ui(); }
   setInterval(()=>{ if(!V.active) return; hello(); const now=Date.now(); Object.keys(V.peers).forEach(id=>{ if(now-V.peers[id].seen>14000&&!V.peers[id].ok) drop(id); else if(now-V.peers[id].seen>30000) drop(id); }); },3000);
 
   /* ---------- điều khiển ---------- */
@@ -127,6 +130,8 @@
     if(was&&V.stream){ connectMq(0); } else if(was){ V.active=false; }
     ui();
   };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.play&&a.play().catch(()=>{}); }); hello(); } });
+  document.addEventListener('click',()=>{ if(V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.paused&&a.play().catch(()=>{}); }); } },true);
   window.addEventListener('beforeunload',()=>{ try{ closeChannel(); }catch(e){} });
   window.Voice=V; mount();
 })();
