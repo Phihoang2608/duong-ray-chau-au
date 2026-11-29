@@ -378,6 +378,13 @@ const CSS=`.bank .tok .gn{display:none!important}
 .ckw .ckn{font:bold 6.6px "Times New Roman",serif!important;fill:#ffe9a8}
 .ckw .ckt{font:bold 12px "Times New Roman",serif!important}
 .tmr{display:inline-flex!important;align-items:center;gap:4px}
+/* 29/11: đồng hồ nằm dưới túi đá, không chen hàng tên/điểm */
+.pl{position:relative}
+.pl .ph .tmr{position:absolute;left:4px;bottom:8px;margin:0!important;width:62px;justify-content:center;gap:2px!important;z-index:2}
+.pl .ph .tmr svg{width:26px!important;height:26px!important}
+.pl .ph .tmr .tms{font-size:17px}
+.pl .ph b{min-width:0}
+@media (max-width:900px){ .pl .ph .tmr{flex-direction:column;width:46px;left:8px;bottom:4px;gap:0!important;line-height:1} .pl .ph .tmr svg{width:22px!important;height:22px!important} .pl .ph .tmr .tms{font-size:14px} .pl .ph .tmr .tms small,.pl .ph .tmr .tms i{display:none} }
 .tms{font:bold 17px "Times New Roman",serif;color:#ffe08a;text-shadow:0 1px 2px #000}.tms small{font-size:10px;font-weight:normal;margin-left:2px;opacity:.8}
 .tms.low{color:#fca5a5;animation:blinkTxt .5s ease-in-out infinite}
 .pl.turn .tms{font-size:20px}
@@ -906,14 +913,7 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
   difficulty:true, newGame:DQ.newGame, apply:DQ.apply, tick:DQ.tick, whoActs:DQ.whoActs, botAction:DQ.botAction, timeoutAction:DQ.timeoutAction,
   render:DQUI.render, tickView:DQUI.tickView,
   rulesUrl:'luat.html',
-  rules:`<p><b>Mục tiêu:</b> là người đầu tiên đạt <b>${DQ_WIN} điểm uy tín</b>. Khi có người đạt, mọi người chơi nốt vòng đó rồi so điểm (bằng điểm thì ai mua ít thẻ hơn thắng).</p>
-  <p><b>Mỗi lượt chọn 1 việc:</b></p>
-  <p>• <b>Lấy 3 viên đá khác màu</b>, hoặc <b>2 viên cùng màu</b> (chỉ khi ngân khố còn từ 4 viên màu đó).</p>
-  <p>• <b>Giữ chỗ</b> 1 thẻ (trên bàn hoặc úp từ chồng bài) và nhận 1 viên <b>Vàng</b> — vàng thay được mọi màu. Giữ tối đa 3 thẻ.</p>
-  <p>• <b>Mua</b> 1 thẻ trên bàn hoặc thẻ đang giữ: trả số đá ghi ở góc dưới. Mỗi thẻ đã mua cho bạn <b>giảm giá vĩnh viễn 1 viên</b> màu của thẻ đó. Thẻ có viền xanh là thẻ bạn mua được ngay.</p>
-  <p><b>Quý tộc:</b> khi số thẻ bạn sở hữu đủ yêu cầu của một quý tộc, quý tộc tự ghé thăm, cộng 3 điểm.</p>
-  <p><b>Giới hạn 10 viên:</b> trong lượt bạn được phép có hơn 10 viên. Chỉ khi kết thúc lượt mới kiểm tra: nếu túi quá tải (hơn 10 viên), bạn chọn trả bớt những viên tùy ý cho đến khi còn đúng 10 viên, rồi lượt chuyển sang người tiếp theo. Mỗi lượt có 60 giây.</p>
-  <p style="text-align:center;margin-top:10px"><a href="luat.html" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;border-radius:12px;background:linear-gradient(180deg,#ffe6a3,#e8c36a 55%,#b88a32);color:#2b0f15;font-weight:bold;text-decoration:none;border:2px solid #fff3cc">Xem luật chơi chi tiết, có hình minh họa →</a> <a href="tom-tat.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:8px 16px;border-radius:12px;background:linear-gradient(180deg,#7a1d33,#4a0f1d);color:#ffe6a3;font-weight:bold;text-decoration:none;border:2px solid #e8c36a">Bản tóm tắt 1 trang</a> <a href="Luat-choi-Thuong-Nhan-Da-Quy.pdf" download style="display:inline-block;margin-top:6px;padding:8px 16px;border-radius:12px;background:#fff;color:#2b0f15;font-weight:bold;text-decoration:none;border:2px solid #e8c36a">⬇ Tải PDF</a></p>` });
+});
 </script>
 <script id="dq-demo">
 /* Xem mẫu bảng kết quả: index.html?demo=ketqua — máy tự chơi hết 1 ván rồi hiện bảng chiến thắng */
