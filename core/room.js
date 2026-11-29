@@ -25,7 +25,7 @@ const PeerRoom = {
       const pubAnn = ()=>{ const msg = S.ann ? JSON.stringify(Object.assign({}, S.ann, {_ts:Date.now()})) : ''; S.clients.forEach(c=>{ if (c.connected) c.publish(S.annTopic, msg, {retain:true, qos:0}); }); };
       let pubT=null; const pubSoon = ()=>{ if (pubT) return; pubT=setTimeout(()=>{ pubT=null; pub(); }, 50); };
       const api = {
-        name,
+        name, id:myId,
         presence: async (patch)=>{
           const me = Object.assign({}, S.me);
           for (const k in patch){ if (patch[k]===null) delete me[k]; else me[k]=JSON.parse(JSON.stringify(patch[k])); }
@@ -35,7 +35,7 @@ const PeerRoom = {
         peers(){ return S.last; },
         connected(){ return S.clients.some(c=>c.connected); },
         announce(obj){ S.ann = obj; pubAnn(); },
-        leave: async ()=>{ clearInterval(S.hb); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
+        leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} clearInterval(S.hb); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
       const onMsg = (topic, buf)=>{
         const id = topic.slice(base.length); if (!id || id===myId) return;
@@ -51,7 +51,7 @@ const PeerRoom = {
         c.on('connect', ()=>{
           c.subscribe(base+'+', {qos:0}, err=>{
             if (err) return; pub();
-            if (!S.done){ S.done=true; S.hb=setInterval(()=>{ pub(); if (S.ann) pubAnn(); emit(); }, 10000); setTimeout(()=>{ resolve(api); emit(); }, 700); }
+            if (!S.done){ S.done=true; S.hb=setInterval(()=>{ pub(); if (S.ann) pubAnn(); emit(); }, 10000); setTimeout(()=>{ try{ window.Voice&&Voice.onRoom(api); }catch(e){} resolve(api); emit(); }, 700); }
           });
         });
         c.on('message', onMsg); c.on('error', ()=>{});
@@ -61,3 +61,5 @@ const PeerRoom = {
     });
   }
 };
+
+(function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=1'); document.head.appendChild(v); } }catch(e){} })();
