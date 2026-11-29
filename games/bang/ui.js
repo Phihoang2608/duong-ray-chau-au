@@ -119,7 +119,7 @@ const BGUI=(()=>{
   function playEvents(S,ME,PREV){ const evs=(S.evs||[]).filter(e=>e.n>lastEv); lastEv=S.evN||0; const N=i=>E(S.seats[i].name); let d=Math.max(0,BUSY-Date.now());
     const isB=k=>!BG.TYPE[k].blue, toDisc=(seat,id)=>{ throwCard(A.card(id,''),srcRect(seat,ME,id,PREV),discEl(),{delay:d}); d+=220; };
     evs.forEach(e=>{ const k=e.k;
-      if(e.id!=null&&['bang','beer','stage','wells','saloon','gatling','indians','duel','store','panic','cat'].includes(k)&&!(k==='beer'&&e.save)) toDisc(e.seat,e.id);
+      if(e.id!=null&&['bang','beer','stage','wells','saloon','gatling','indians','duel','store','panic','cat','rag','brawl'].includes(k)&&!(k==='beer'&&e.save)) toDisc(e.seat,e.id);
       if(k==='equip'||k==='jail'){ const tgt=k==='jail'?e.tg:e.seat; const dest=tgt===ME?root.querySelector(`.slots [data-cid="${e.id}"]`)||root.querySelector('.bgme'):(root.querySelector(`.seat[data-p="${tgt}"] [data-zc="${e.id}"] .ec`)||seatEl(tgt));
         throwCard(A.card(e.id,''),srcRect(e.seat,ME,e.id,PREV),dest,{delay:d,onLand:()=>{ const kk=K(e.id); if(kk==='mustang') BGS.horse(); else if(BG.TYPE[kk].gun) BGS.cock(); else if(kk==='barrel') BGS.clang(); else if(kk==='dyn') BGS.fuse(); else BGS.spurs(); if(k==='jail') jailDrop(e.tg); }}); d+=260; }
       if(k==='giveb'||k==='miss'){ (e.ids||[e.id]).forEach(id=>{ if(id!=null) toDisc(e.seat,id); }); }
@@ -145,20 +145,29 @@ const BGUI=(()=>{
       else if(k==='flip'){ later(d,()=>BGS.slap()); }
       else if(k==='turn'){ later(d,()=>BGS.spurs()); if(e.seat===ME&&S.phase==='play'){ later(d,()=>banner(BGI.ic('star','bn')+' Lượt của bạn!','',1100)); } const el=seatEl(e.seat); if(el&&e.seat!==ME) el.animate([{boxShadow:'0 0 0 0 rgba(255,215,90,.9)'},{boxShadow:'0 0 0 16px rgba(255,215,90,0)'}],{duration:900}); }
       else if(k==='draw'||k==='drawc'||k==='pedro'||k==='jesse'){ dealTo(e.seat,ME,e.n||2,d+(k==='drawc'?500:0)); }
-      else if(k==='panic'){ const f=rectOfSeat(e.tg), to=e.seat===ME?root.querySelector('.bghand'):seatEl(e.seat); later(d+300,()=>throwCard(e.hand?A.back(''):A.card(e.got,''),f,to,{hideDest:false,spin:180})); later(d+250,()=>BGS.outlaw()); d+=500; }
+      else if(k==='event'){ const E0=(e.kind==='hn'?BG.EVH:BG.EVF)[e.key]; if(E0){ banner((e.kind==='hn'?'📜 ':'🎴 ')+E0.n,E0.d,3200); later(d,()=>BGS.whistle&&BGS.whistle()); d+=400; } }
+      else if(k==='brawl'){ banner('🥊 Ẩu Đả!',N(e.seat)+' gây loạn — mọi người bỏ 1 lá'); later(d,()=>BGS.gun&&BGS.gun(0,.4)); d+=300; }
+      else if(k==='panic'||k==='rag'){ const f=rectOfSeat(e.tg), to=e.seat===ME?root.querySelector('.bghand'):seatEl(e.seat); later(d+300,()=>throwCard(e.hand?A.back(''):A.card(e.got,''),f,to,{hideDest:false,spin:180})); later(d+250,()=>BGS.outlaw()); d+=500; }
       else if(k==='cat'){ later(d+300,()=>throwCard(e.hand?A.back(''):A.card(e.got,''),rectOfSeat(e.tg),discEl(),{hideDest:false})); d+=500; }
       else if(k==='pick'){ BGS.deal(0,1); }
       else if(k==='over'){ try{ if(BG.winners(S).includes(ME)){ later(d+400,()=>BGS.fanfare()); later(d,()=>FX.confetti(innerWidth/2,innerHeight*.4,160)); } else later(d+400,()=>BGS.lose()); }catch(_){} } });
     if(evs.length) BUSY=Date.now()+d+150; }
   /* ---------- tiện ích luật cho giao diện ---------- */
-  const TGT_K=['panic','cat','duel','jail'];
+  const TGT_K=['panic','cat','duel','jail','tequila','rag','punch','longshot'];
   function needsTarget(P,id){ const k=K(id); return k==='bang'||(P.ch==='cala'&&k==='missed')||TGT_K.includes(k); }
   function targetsFor(S,ME,id){ const P=S.P[ME]; return BG.others(S,ME).filter(j=>{ const T=S.P[j], k=K(id);
-    if(k==='panic'||k==='cat') return BG.canPlay(S,ME,id,j,'h')||T.eq.some(c=>BG.canPlay(S,ME,id,j,c));
+    if(k==='panic'||k==='cat'||k==='rag') return BG.canPlay(S,ME,id,j,'h')||T.eq.some(c=>BG.canPlay(S,ME,id,j,c));
     return BG.canPlay(S,ME,id,j,null); }); }
   function whyNot(S,ME,id){ const P=S.P[ME], k=K(id);
     if(k==='missed'&&P.ch!=='cala') return 'Trượt rồi! chỉ dùng khi bạn bị bắn.';
-    if(BG.isBang(P,id)&&(k==='bang'||P.ch==='cala')){ if(P.bangs>=1&&!BG.unlimited(S,ME)) return 'Mỗi lượt chỉ được bắn 1 BANG! (trừ khi có Súng liên thanh).'; return 'Không có ai trong tầm súng ('+BG.range(S,ME)+'). Hãy trang bị súng tầm xa hơn.'; }
+    if(S.evH==='sermon'||S.evF==='peace') if(BG.isShot(P,id)) return 'Sự kiện đang diễn ra: lượt này không ai được bắn BANG!.';
+    if(k==='punch') return P.bangs>=BG.bangCap(S,ME)?'Bạn đã bắn đủ số lần cho phép trong lượt này.':'Cú Đấm chỉ đánh được người ở khoảng cách 1.';
+    if(k==='dodge') return 'Né Nhanh dùng khi bị bắn (như Trượt rồi!, rồi rút thêm 1 lá).';
+    if(k==='tequila') return 'Chọn 1 người khác đang bị thương.';
+    if(k==='whisky') return 'Máu bạn đang đầy.';
+    if(k==='brawl') return 'Không ai khác còn bài trên tay.';
+    if(k==='rag') return 'Không ai có bài để lấy.';
+    if(BG.isShot(P,id)){ if(P.bangs>=BG.bangCap(S,ME)) return BG.bangCap(S,ME)>1?'Bạn đã bắn đủ '+BG.bangCap(S,ME)+' BANG! trong lượt này.':'Mỗi lượt chỉ được bắn 1 BANG! (trừ khi có Súng liên thanh).'; return 'Không có ai trong tầm súng ('+BG.range(S,ME)+'). Hãy trang bị súng tầm xa hơn.'; }
     if(k==='beer') return alive(S)<=2?'Khi chỉ còn 2 người, Bia không có tác dụng.':'Máu bạn đang đầy.';
     if(k==='panic') return 'Không ai ở khoảng cách 1 có bài để lấy (Đe dọa chỉ dùng ở khoảng cách 1).';
     if(k==='jail') return 'Không thể bỏ tù Cảnh sát trưởng hoặc người đã ở tù.';
@@ -197,6 +206,7 @@ const BGUI=(()=>{
   function slotsHtml(S,ME){ const P=S.P[ME], gun=BG.gunOf(P), q=k=>BG.eqK(P,k);
     const slot=(lbl,id,empty,cls)=>id!=null?`<div class="slot full ${cls||''}"><small>${lbl}</small>${A.card(id,'sm')}</div>`:`<div class="slot"><small>${lbl}</small><div class="emp">${empty}</div></div>`;
     let h=slot('Súng',gun,'Tay không<br>tầm 1')+slot('Thùng gỗ',q('barrel'),'Trống')+slot('Ngựa chiến',q('mustang'),'Trống')+slot('Ống ngắm',q('scope'),'Trống');
+    if(S.cfg&&S.cfg.dc) h+=slot('Giáp Sắt',q('plate'),'Trống')+slot('Ống Điếu',q('calumet'),'Trống');
     if(q('jail')!=null) h+=slot('Đang bị nhốt',q('jail'),'','bad'); if(q('dyn')!=null) h+=slot('Thuốc nổ',q('dyn'),'','bad');
     return `<div class="slots">${h}</div>`; }
   function mePanel(S,ME,api,acts){ const P=S.P[ME], C=BG.CH[P.ch], r=BG.range(S,ME), gun=BG.gunOf(P);
@@ -208,11 +218,12 @@ const BGUI=(()=>{
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       <div class="rng">${BGI.ic('range')} <b>Tầm bắn của bạn: ${r}</b><span class="rx"> ${gun!=null?'('+TN(K(gun))+')':'(chưa có súng)'} — bắn BANG! được người cách bạn <b>${r===1?'1 ghế (ngồi sát bên)':'từ 1 đến '+r+' ghế'}</b>.</span> ${P.dead?'':inR.length?'<span class="ri">Trong tầm: <b>'+inR.join(', ')+'</b></span>':'<span class="ri">Chưa ai trong tầm.</span>'}</div>
       ${slotsHtml(S,ME)}</div>`; }
+  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
     return `<div class="ctr ${G.strip?'strip':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?40:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-110)/3.5,(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
       <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
       <div class="pile chk ${f?'on':''}">${f?`<div class="row">${f.ids.map(id=>A.card(id,'sm '+(id===f.pick?'pk':'')) ).join('')}</div>`:'<div class="bgc empty chke"><span>Lá rút thử<br>hiện ở đây</span></div>'}<small>${f?`${E(S.seats[f.seat].name)} rút thử ${f.why}: <b class="${f.ok?'ok':'no'}">${f.ok?'thành công':'thất bại'}</b>`:'Ô rút thử'}</small></div></div>
-      <div class="ctt">${statusLine(S,ME)}</div></div>`; }
+      ${evChip(S)}<div class="ctt">${statusLine(S,ME)}</div></div>`; }
   const LOGIC={'⚔':'gun','🏹':'range','🧨':'deck','🛒':'bag','🔫':'gun','💊':'heal','🍺':'heal','🃏':'hand','⛓':'jail','🦅':'skull','🤠':'star','🤚':'hand','🛢':'dodge','😱':'skull','🔓':'jail','🔀':'deck','💰':'bag','💨':'dodge','💥':'gun','💢':'hand','💀':'skull','🏆':'star','🎴':'deck','🎒':'gun','🍻':'heal','🍸':'heal','❤':'heal','📦':'deck','🐎':'deck','🎲':'deck'};
   function logLine(t){ t=String(t||''); const m=t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u); let ic='horn'; if(m){ ic=LOGIC[m[1]]||'horn'; t=t.slice(m[0].length); } t=t.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu,''); return {ic,t}; }
   function logBar(S){ const LG=S.log.filter(l=>!/^Bốc thăm thứ tự/.test(l)); const x=logLine(LG[0]); return `<div class="logl" data-a="hist" title="Bấm để xem toàn bộ nhật ký">${BGI.ic(x.ic)}<span>${E(x.t)}</span><i>Nhật ký</i></div>`; }
@@ -239,14 +250,14 @@ const BGUI=(()=>{
       if(P.ch==='pedro'&&S.disc.length) b+=`<button class="bgbtn" data-src="disc">Nhặt ${TN(K(S.disc[S.disc.length-1]))} ở chồng bỏ + 1 lá</button>`;
       if(P.ch==='jesse') BG.others(S,ME).filter(j=>S.P[j].hand.length).forEach(j=>{ b+=`<button class="bgbtn" data-src="${j}">Móc tay ${E(S.seats[j].name)}</button>`; });
       return b; }
-    if(S.step==='kit') return `<div class="msg">Người Dò Đường: chọn 2 trong 3 lá.</div>`;
-    if(S.step==='discard'){ const n=P.hand.length-P.life, k=picks.length; return `<div class="msg">${BGI.ic("hand")} BỎ BÀI CUỐI LƯỢT: bạn giữ tối đa <b>${P.life}</b> lá (bằng số máu). Chạm chọn <b>${n} lá</b> để bỏ — đã chọn <b>${k}/${n}</b>.</div><button class="bgbtn pri" data-a="discok">${k===n?'Bỏ '+n+' lá đã chọn':k?'Bỏ '+k+' lá đã chọn + '+(n-k)+' lá tự chọn':'Tự bỏ '+n+' lá ít giá trị nhất'}</button>`; }
+    if(S.step==='kit') return `<div class="msg">Người Dò Đường: chọn ${S.kitKeep||2} trong ${S.kit?S.kit.length:3} lá.</div>`;
+    if(S.step==='discard'){ const n=P.hand.length-BG.limit(S,ME), k=picks.length; return `<div class="msg">${BGI.ic("hand")} BỎ BÀI CUỐI LƯỢT: bạn giữ tối đa <b>${BG.limit(S,ME)}</b> lá. Chạm chọn <b>${n} lá</b> để bỏ — đã chọn <b>${k}/${n}</b>.</div><button class="bgbtn pri" data-a="discok">${k===n?'Bỏ '+n+' lá đã chọn':k?'Bỏ '+k+' lá đã chọn + '+(n-k)+' lá tự chọn':'Tự bỏ '+n+' lá ít giá trị nhất'}</button>`; }
     if(S.step==='play'){
       if(sel!=null&&P.hand.includes(sel)){ const k=K(sel), t=BG.TYPE[k];
-        if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${k==='panic'?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
-        if(needsTarget(P,sel)){ const isB=BG.isBang(P,sel)&&(k==='bang'||P.ch==='cala'); const extra=isB?` Tầm bắn của bạn là <b>${BG.range(S,ME)}</b>, chỉ bắn được người <b>cách bạn ≤ ${BG.range(S,ME)}</b>.`:k==='panic'?' Chỉ đe dọa được người <b>cách bạn 1</b>.':k==='jail'?' Không được nhốt Cảnh sát trưởng.':' Chọn ai cũng được, không tính khoảng cách.'; return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.${extra} Chạm vào người <b style="color:#9df07a">sáng xanh</b> trên bàn.</div><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
+        if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${(k==='panic'||k==='rag')?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
+        if(needsTarget(P,sel)){ const isB=BG.isShot(P,sel)&&k!=='punch'&&k!=='longshot'; const extra=isB?` Tầm bắn của bạn là <b>${BG.range(S,ME)}</b>, chỉ bắn được người <b>cách bạn ≤ ${BG.range(S,ME)}</b>.`:k==='panic'?' Chỉ đe dọa được người <b>cách bạn 1</b>.':k==='jail'?' Không được nhốt Cảnh sát trưởng.':' Chọn ai cũng được, không tính khoảng cách.'; return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.${extra} Chạm vào người <b style="color:#9df07a">sáng xanh</b> trên bàn.</div><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
         return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.</div><button class="bgbtn pri" data-a="playsel">Đánh lá này</button><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
-      return `<div class="msg">Chạm 1 lá sáng xanh để đánh. Bắn BANG! tối đa ${BG.unlimited(S,ME)?'<b>không giới hạn</b>':'<b>1 lần</b>'} mỗi lượt.</div><button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
+      return `<div class="msg">Chạm 1 lá sáng xanh để đánh. Bắn BANG! tối đa ${BG.unlimited(S,ME)?'<b>không giới hạn</b>':'<b>'+BG.bangCap(S,ME)+' lần</b>'} mỗi lượt.</div><button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
     return ''; }
   function handHtml(S,ME){ const P=S.P[ME]; if(!P.hand.length) return `<div class="bghand"><span class="empty">Trên tay không còn lá nào</span></div>`;
     const play=playableIds(S,ME), my=S.turn===ME&&S.step==='play'&&!mode;
@@ -257,11 +268,11 @@ const BGUI=(()=>{
       else if(resp){ const p=S.pend; const good=p.k==='shot'?BG.isMiss(P,id):BG.isBang(P,id); c=good?'ok':'dim'; }
       return A.card(id,c); }).join('')}</div>`; }
   function overlays(S,ME){ let h='';
-    if(S.phase==='play'&&S.step==='kit'&&S.turn===ME&&S.kit){ h+=`<div class="bgov"><div class="box"><h3>Người Dò Đường</h3><p>Chọn 2 lá để giữ, lá còn lại trả về chồng bài.</p><div class="cards">${S.kit.map(id=>A.card(id,kitPick.includes(id)?'pk':'','data-kit="'+id+'"')).join('')}</div><button class="bgbtn pri" data-a="kitok" ${kitPick.length===Math.min(2,S.kit.length)?'':'disabled'}>Giữ ${kitPick.length}/2 lá</button></div></div>`; }
+    if(S.phase==='play'&&S.step==='kit'&&S.turn===ME&&S.kit){ h+=`<div class="bgov"><div class="box"><h3>Người Dò Đường</h3><p>Chọn ${S.kitKeep||2} lá để giữ, lá còn lại trả về chồng bài.</p><div class="cards">${S.kit.map(id=>A.card(id,kitPick.includes(id)?'pk':'','data-kit="'+id+'"')).join('')}</div><button class="bgbtn pri" data-a="kitok" ${kitPick.length===Math.min(S.kitKeep||2,S.kit.length)?'':'disabled'}>Giữ ${kitPick.length}/${S.kitKeep||2} lá</button></div></div>`; }
     if(S.phase==='play'&&S.step==='store'&&S.store){ const me=S.store.who===ME; const sk=S.evN+'|'+S.store.ids.length; if(me&&storeKey!==sk){ storeKey=sk; setTimeout(()=>{ BGS.bell&&BGS.bell(); BGS.spurs&&BGS.spurs(.25); try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(_){} },150); }
       h+=`<div class="bgov ${me?'mine':''}" style="${me?'':'background:rgba(10,5,2,.25);pointer-events:none'}"><div class="box" style="pointer-events:auto"><h3>${BGI.ic('bag')} Chợ phiên</h3><p>${me?'<b class="yt">ĐẾN LƯỢT BẠN CHỌN!</b> Chạm 1 lá để lấy.':'<b>'+E(S.seats[S.store.who].name)+'</b> đang chọn…'}</p><div class="cards">${S.store.ids.map(id=>A.card(id,me?'':'no',me?'data-pick="'+id+'"':'')).join('')}</div></div></div>`; }
     if(mode==='tcard'&&tgtSeat!=null&&sel!=null){ const T=S.P[tgtSeat], k=K(sel);
-      h+=`<div class="bgov"><div class="box"><h3>${k==='panic'?'Đe dọa':'Quậy phá'} — ${E(S.seats[tgtSeat].name)}</h3><p>Chọn 1 lá ${k==='panic'?'để lấy về tay':'để bắt bỏ'}:</p><div class="opt">
+      h+=`<div class="bgov"><div class="box"><h3>${k==='panic'?'Đe dọa':k==='rag'?'Bàn Tay Nhanh':'Quậy phá'} — ${E(S.seats[tgtSeat].name)}</h3><p>Chọn 1 lá ${k==='panic'?'để lấy về tay':'để bắt bỏ'}:</p><div class="opt">
         ${T.hand.length&&BG.canPlay(S,ME,sel,tgtSeat,'h')?`<div class="hb" data-tc="h">${A.back('')}<b>1 lá trên tay (ngẫu nhiên)</b></div>`:''}
         ${T.eq.filter(c=>BG.canPlay(S,ME,sel,tgtSeat,c)).map(c=>`<div class="hb" data-tc="${c}">${A.card(c,'sm')}<b>${TN(K(c))}</b></div>`).join('')}</div><p><button class="bgbtn" data-a="cancel">Thôi</button></p></div></div>`; }
     return h; }
@@ -307,7 +318,7 @@ const BGUI=(()=>{
     const C=BG.CARDS[id], t=BG.TYPE[C.k]; ov.innerHTML=`<div class="zc">${A.card(id,'')}</div><div class="zi"><h3>${t.name}</h3><p>${RULE[C.k]||t.sh}</p><p><i>${t.blue?'Lá xanh: đặt trước mặt, có tác dụng lâu dài.':'Lá nâu: dùng một lần rồi bỏ.'} Chất ${BG_SUIT[C.s]} ${BG_RANK(C.r)}.</i></p></div><small>Chạm để đóng</small>`; ov.classList.add('on'); }
   function zoomChar(k){ let ov=document.getElementById('bgzoom'); if(!ov){ ov=document.createElement('div'); ov.id='bgzoom'; document.body.appendChild(ov); ov.addEventListener('click',()=>ov.classList.remove('on')); }
     const C=BG.CH[k]; ov.innerHTML=`<div class="zp">${A.portrait(k)}</div><div class="zi"><h3>${C.n}</h3><p>${C.ab}</p><p><i>Máu gốc: ${C.hp} (Cảnh sát trưởng +1)</i></p></div><small>Chạm để đóng</small>`; ov.classList.add('on'); }
-  const RULE={bang:'Bắn 1 người trong tầm súng của bạn. Người đó phải đánh Trượt rồi! hoặc mất 1 máu. Mỗi lượt chỉ được bắn 1 lần (trừ Súng liên thanh).',missed:'Đánh ngay khi bị bắn để né 1 phát BANG! (kể cả Súng máy).',beer:'Hồi 1 máu (không quá máu tối đa). Khi sắp chết có thể uống ngay để thoát chết. Còn 2 người thì Bia vô tác dụng.',
+  const RULE={dodge:'Dùng như Trượt rồi! để né 1 phát bắn, rồi rút thêm 1 lá. (Dodge City)',punch:'Bắn BANG! vào người ở khoảng cách 1 (không cần súng). Tính vào giới hạn BANG! mỗi lượt.',longshot:'Bắn BANG! vào bất kỳ ai, mọi khoảng cách. Tính vào giới hạn BANG! mỗi lượt.',whisky:'Hồi 2 máu cho bản thân.',tequila:'Chọn 1 người khác: người đó hồi 1 máu.',brawl:'Mọi người khác phải bỏ 1 lá ngẫu nhiên trên tay.',rag:'Như Đe dọa nhưng ở mọi khoảng cách: lấy 1 lá trên tay (ngẫu nhiên) hoặc 1 lá trước mặt người đó.',pony:'Rút 3 lá.',plate:'Đặt trước mặt. Tự động chắn 1 phát BANG!/Súng máy, sau đó vỡ và bị bỏ.',calumet:'Đặt trước mặt. Bạn miễn nhiễm với Bộ lạc tấn công và Súng máy.',bang:'Bắn 1 người trong tầm súng của bạn. Người đó phải đánh Trượt rồi! hoặc mất 1 máu. Mỗi lượt chỉ được bắn 1 lần (trừ Súng liên thanh).',missed:'Đánh ngay khi bị bắn để né 1 phát BANG! (kể cả Súng máy).',beer:'Hồi 1 máu (không quá máu tối đa). Khi sắp chết có thể uống ngay để thoát chết. Còn 2 người thì Bia vô tác dụng.',
     panic:'Lấy 1 lá của người ở khoảng cách 1: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt họ.',cat:'Bắt bất kỳ ai bỏ 1 lá: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt (không kể khoảng cách).',stage:'Rút 2 lá.',wells:'Rút 3 lá.',gatling:'Bắn mọi người khác. Mỗi người phải đánh Trượt rồi! hoặc mất 1 máu.',
     indians:'Mỗi người khác phải bỏ 1 lá BANG! hoặc mất 1 máu.',duel:'Thách 1 người bất kỳ. Người đó bỏ BANG! trước, rồi tới bạn, thay phiên nhau. Ai không bỏ được thì mất 1 máu.',store:'Lật số lá bằng số người còn sống. Từ bạn, theo chiều kim đồng hồ, mỗi người chọn 1 lá.',saloon:'Mọi người còn sống hồi 1 máu.',
     barrel:'Khi bị bắn, rút thử: ra ♥ là né được như đánh Trượt rồi!.',scope:'Bạn nhìn mọi người khác gần hơn 1.',mustang:'Mọi người khác nhìn bạn xa hơn 1.',jail:'Đặt trước mặt 1 người (không phải Cảnh sát trưởng). Đầu lượt, người đó rút thử: ra ♥ thì thoát và chơi bình thường, không thì mất lượt.',
@@ -366,7 +377,7 @@ const BGUI=(()=>{
       if(a==='cancel'){ sel=null; mode=mode==='discard'?'discard':null; tgtSeat=null; if(mode!=='discard') picks=[]; rr(); return; }
       if(a==='end'){ sel=null; api.act({t:'end'}); return; }
       if(a==='playsel'&&sel!=null){ const id=sel; sel=null; api.act({t:'play',id}); return; }
-      if(a==='discok'){ const n=P.hand.length-P.life; let ids=picks.filter(id=>P.hand.includes(id)).slice(0,n); if(ids.length<n){ const rest=P.hand.filter(id=>!ids.includes(id)).sort((x,y)=>(BG.VAL[K(x)]||5)-(BG.VAL[K(y)]||5)); ids=ids.concat(rest.slice(0,n-ids.length)); } picks=[]; mode=null; if(!api.act({t:'disc',ids})){ mode='discard'; api.toast('Chưa bỏ được bài, thử lại nhé'); } return; }
+      if(a==='discok'){ const n=P.hand.length-BG.limit(S,ME); let ids=picks.filter(id=>P.hand.includes(id)).slice(0,n); if(ids.length<n){ const rest=P.hand.filter(id=>!ids.includes(id)).sort((x,y)=>(BG.VAL[K(x)]||5)-(BG.VAL[K(y)]||5)); ids=ids.concat(rest.slice(0,n-ids.length)); } picks=[]; mode=null; if(!api.act({t:'disc',ids})){ mode='discard'; api.toast('Chưa bỏ được bài, thử lại nhé'); } return; }
       if(a==='sid'){ mode='sid'; picks=[]; sel=null; rr(); return; }
       if(a==='sidok'){ const ids=picks.slice(); mode=null; picks=[]; api.act({t:'sid',ids}); return; }
       if(a==='kitok'){ const keep=kitPick.slice(); kitPick=[]; api.act({t:'kit',keep}); return; }
@@ -379,7 +390,7 @@ const BGUI=(()=>{
     const pk=e.target.closest('[data-pick]'); if(pk){ api.act({t:'pick',id:+pk.dataset.pick}); return; }
     const tc=e.target.closest('[data-tc]'); if(tc&&sel!=null&&tgtSeat!=null){ const v=tc.dataset.tc; const id=sel, tg=tgtSeat; sel=null; mode=null; tgtSeat=null; api.act({t:'play',id,tg,tc:v==='h'?'h':+v}); return; }
     const tgEl=e.target.closest('[data-tg]'); if(tgEl&&sel!=null&&P){ const j=+tgEl.dataset.tg, k=K(sel);
-      if(k==='panic'||k==='cat'){ const T=S.P[j], opts=[]; if(T.hand.length&&BG.canPlay(S,ME,sel,j,'h')) opts.push('h'); T.eq.forEach(c=>{ if(BG.canPlay(S,ME,sel,j,c)) opts.push(c); });
+      if(k==='panic'||k==='cat'||k==='rag'){ const T=S.P[j], opts=[]; if(T.hand.length&&BG.canPlay(S,ME,sel,j,'h')) opts.push('h'); T.eq.forEach(c=>{ if(BG.canPlay(S,ME,sel,j,c)) opts.push(c); });
         if(opts.length===1){ const id=sel; sel=null; mode=null; api.act({t:'play',id,tg:j,tc:opts[0]}); return; }
         tgtSeat=j; mode='tcard'; SND.pop(); rr(); return; }
       const id=sel; sel=null; api.act({t:'play',id,tg:j}); return; }
@@ -387,7 +398,7 @@ const BGUI=(()=>{
     const ch=e.target.closest('[data-ch]'); if(ch){ zoomChar(ch.dataset.ch); return; }
     if(e.target.closest('[data-role]')&&P){ showRole(S,ME); return; }
     const cd=e.target.closest('.bghand [data-cid]'); if(cd&&P){ const id=+cd.dataset.cid;
-      if(mode==='discard'||mode==='sid'){ const lim=mode==='sid'?2:P.hand.length-P.life; if(picks.includes(id)) picks=picks.filter(x=>x!==id); else if(picks.length<lim) picks.push(id); SND.pop(); rr(); return; }
+      if(mode==='discard'||mode==='sid'){ const lim=mode==='sid'?2:P.hand.length-BG.limit(S,ME); if(picks.includes(id)) picks=picks.filter(x=>x!==id); else if(picks.length<lim) picks.push(id); SND.pop(); rr(); return; }
       if(S.step==='resp'&&S.pend&&S.pend.who===ME){ cardTip(cd,id,''); return; }
       if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; hideTip(); rr(); return; }
         const okIds=playableIds(S,ME); if(!okIds.includes(id)){ cardTip(cd,id,whyNot(S,ME,id)); return; }

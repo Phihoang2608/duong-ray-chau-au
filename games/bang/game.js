@@ -22,7 +22,41 @@ const BG_TYPES=[
   {k:'scho',n:3,blue:1,name:'Súng lục',sh:'Tầm bắn 2',gun:2},
   {k:'remi',n:1,blue:1,name:'Súng trường',sh:'Tầm bắn 3',gun:3},
   {k:'carb',n:1,blue:1,name:'Súng các-bin',sh:'Tầm bắn 4',gun:4},
-  {k:'winc',n:1,blue:1,name:'Súng bắn tỉa',sh:'Tầm bắn 5',gun:5}];
+  {k:'winc',n:1,blue:1,name:'Súng bắn tỉa',sh:'Tầm bắn 5',gun:5},
+  // ===== Bản mở rộng "Dodge City" (thiết kế riêng) =====
+  {k:'dodge',n:3,blue:0,x:1,name:'Né Nhanh',sh:'Như Trượt rồi!, rút thêm 1 lá'},
+  {k:'punch',n:3,blue:0,x:1,name:'Cú Đấm',sh:'BANG! người ở khoảng cách 1'},
+  {k:'longshot',n:2,blue:0,x:1,name:'Phát Bắn Tầm Xa',sh:'BANG! bất kỳ ai, mọi khoảng cách'},
+  {k:'whisky',n:2,blue:0,x:1,name:'Rượu Mạnh',sh:'Hồi 2 máu'},
+  {k:'tequila',n:2,blue:0,x:1,name:'Rượu Tequila',sh:'Cho 1 người khác hồi 1 máu'},
+  {k:'brawl',n:2,blue:0,x:1,name:'Ẩu Đả',sh:'Mọi người khác bỏ 1 lá trên tay'},
+  {k:'rag',n:2,blue:0,x:1,name:'Bàn Tay Nhanh',sh:'Lấy 1 lá của ai cũng được, không kể khoảng cách'},
+  {k:'pony',n:2,blue:0,x:1,name:'Ngựa Trạm',sh:'Rút 3 lá'},
+  {k:'plate',n:3,blue:1,x:1,name:'Giáp Sắt',sh:'Tự chắn 1 phát BANG!, rồi bị bỏ'},
+  {k:'calumet',n:1,blue:1,x:1,name:'Ống Điếu Hòa Bình',sh:'Miễn nhiễm Bộ lạc tấn công và Súng máy'}];
+// Sự kiện: High Noon (đổi mỗi vòng, áp dụng cho cả bàn) và A Fistful of Cards (đổi mỗi lượt, áp dụng cho người đang đi)
+const BG_HN=[
+  {k:'noon',n:'Chính Ngọ',d:'Đầu lượt của mỗi người, người đó mất 1 máu.'},
+  {k:'thirst',n:'Cơn Khát',d:'Rút bài đầu lượt chỉ được 1 lá.'},
+  {k:'train',n:'Tàu Đến Ga',d:'Rút bài đầu lượt được 3 lá.'},
+  {k:'shootout',n:'Cuộc Đấu Súng',d:'Mỗi lượt được bắn tối đa 2 BANG!.'},
+  {k:'sermon',n:'Buổi Giảng Đạo',d:'Không ai được đánh BANG! trong lượt của mình.'},
+  {k:'bless',n:'Phước Lành',d:'Mọi lá "rút thử" đều tính là ♥.'},
+  {k:'curse',n:'Lời Nguyền',d:'Mọi lá "rút thử" đều tính là ♠.'},
+  {k:'feast',n:'Ngày Hội Bia',d:'Bia hồi thêm 1 máu.'},
+  {k:'ambush',n:'Mai Phục',d:'Khoảng cách giữa mọi người đều là 1.'},
+  {k:'doctor',n:'Bác Sĩ Về Làng',d:'Khi lật bài: người ít máu nhất bàn hồi 1 máu.'}];
+const BG_FC=[
+  {k:'lucky',n:'Ngày May Mắn',d:'Lượt này rút bài đầu lượt được 3 lá.'},
+  {k:'hard',n:'Ngày Khó Khăn',d:'Lượt này rút bài đầu lượt chỉ được 1 lá.'},
+  {k:'trigger',n:'Ngón Tay Nhanh',d:'Lượt này được bắn tối đa 2 BANG!.'},
+  {k:'peace',n:'Ngày Hòa Bình',d:'Lượt này không được đánh BANG!.'},
+  {k:'feast',n:'Tiệc Mừng',d:'Lượt này Bia hồi thêm 1 máu.'},
+  {k:'tax',n:'Thu Thuế',d:'Đầu lượt phải bỏ 1 lá trên tay (nếu có).'},
+  {k:'medic',n:'Thầy Thuốc Ghé Qua',d:'Đầu lượt hồi 1 máu.'},
+  {k:'sight',n:'Gió Thuận',d:'Lượt này tầm bắn của bạn +1.'},
+  {k:'ghost',n:'Sương Mù',d:'Lượt này khoảng cách từ bạn tới mọi người đều là 1.'},
+  {k:'bless',n:'Ngôi Sao May Mắn',d:'Lượt này mọi lá "rút thử" đều tính là ♥.'}];
 const BG_ROLE={sher:{n:'Cảnh sát trưởng',c:'#e0a62c',goal:'Tiêu diệt hết Thổ phỉ và Kẻ phản bội'},dep:{n:'Phó cảnh sát',c:'#3b82f6',goal:'Bảo vệ Cảnh sát trưởng, diệt Thổ phỉ và Kẻ phản bội'},
   out:{n:'Thổ phỉ',c:'#b91c1c',goal:'Hạ gục Cảnh sát trưởng'},ren:{n:'Kẻ phản bội',c:'#7c3aed',goal:'Là người cuối cùng còn sống (hạ Cảnh sát trưởng sau cùng)'}};
 const BG_ROLES={4:['sher','ren','out','out'],5:['sher','ren','out','out','dep'],6:['sher','ren','out','out','out','dep'],7:['sher','ren','out','out','out','dep','dep']};
@@ -43,12 +77,26 @@ const BG_CHARS=[
   {k:'slab',n:'Sát Thủ Lạnh Lùng',hp:4,ab:'Người bị bạn bắn BANG! phải dùng 2 lá Trượt rồi! mới né được.'},
   {k:'suzy',n:'Cô Chủ Quán',hp:4,ab:'Hễ trên tay hết bài là rút ngay 1 lá.'},
   {k:'vult',n:'Lão Kền Kền',hp:4,ab:'Khi có người chết, lấy hết bài trên tay và trước mặt người đó.'},
-  {k:'willy',n:'Cậu Bé Súng Nhanh',hp:4,ab:'Được bắn bao nhiêu BANG! tùy thích trong lượt của mình.'}];
+  {k:'willy',n:'Cậu Bé Súng Nhanh',hp:4,ab:'Được bắn bao nhiêu BANG! tùy thích trong lượt của mình.'},
+  // 12 nhân vật của bản mở rộng Dodge City
+  {k:'miner',n:'Thợ Mỏ Vàng',hp:4,x:1,ab:'Khi rút bài đầu lượt mà trên tay còn ≤ 1 lá, rút thêm 1 lá.'},
+  {k:'cardsharp',n:'Tay Bài Lão Luyện',hp:4,x:1,ab:'Cuối lượt được giữ thêm 1 lá (tối đa số máu + 1).'},
+  {k:'sniper',n:'Xạ Thủ Đồi Cao',hp:4,x:1,ab:'Tầm bắn của bạn luôn được +1.'},
+  {k:'priest',n:'Cha Xứ Lang Thang',hp:4,x:1,ab:'Khi bạn uống Bia, hồi thêm 1 máu.'},
+  {k:'bandit',n:'Tên Cướp Đường',hp:4,x:1,ab:'Mỗi lần bạn hạ gục ai, rút thêm 1 lá.'},
+  {k:'drover',n:'Người Chăn Bò',hp:4,x:1,ab:'Mỗi lần bạn dùng Trượt rồi!, rút 1 lá.'},
+  {k:'gambler',n:'Con Bạc Liều',hp:4,x:1,ab:'Mỗi lần "rút thử" thất bại, rút 1 lá.'},
+  {k:'vet',n:'Cựu Binh Nội Chiến',hp:5,x:1,ab:'Không thể bị tống vào Nhà tù.'},
+  {k:'barkeep',n:'Bà Chủ Quán Bar',hp:4,x:1,ab:'Khi bạn mở Quán rượu, bạn hồi thêm 1 máu.'},
+  {k:'lefty',n:'Tay Súng Thuận Trái',hp:4,x:1,ab:'Được bắn tối đa 2 BANG! mỗi lượt.'},
+  {k:'underdog',n:'Kẻ Yếu Thế',hp:4,x:1,ab:'Đầu lượt, nếu bạn ít máu nhất bàn (không hòa), hồi 1 máu.'},
+  {k:'tinker',n:'Thợ Sửa Súng',hp:4,x:1,ab:'Khi rút bài đầu lượt, nếu chưa có súng thì rút thêm 1 lá.'}];
 const BG_SUIT={h:'♥',d:'♦',c:'♣',s:'♠'};
 const BG_RANK=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
 
 const BG=(()=>{
   const TYPE={}; BG_TYPES.forEach(T=>TYPE[T.k]=T);
+  const EVH={}; BG_HN.forEach(e=>EVH[e.k]=e); const EVF={}; BG_FC.forEach(e=>EVF[e.k]=e);
   const CH={}; BG_CHARS.forEach(c=>CH[c.k]=c);
   // ---- Bộ bài cố định ----
   const CARDS=[];
@@ -58,6 +106,7 @@ const BG=(()=>{
     let k=0; BG_TYPES.forEach(T=>{ for(let i=0;i<T.n;i++){ const p=pool[k++]; CARDS.push({id:CARDS.length,k:T.k,s:p.s,r:p.r}); } });
     // Thuốc nổ không tự nổ ở lá của nó: cho chất ♥ cho đẹp; Bia luôn ♥ như bản gốc
     CARDS.forEach(c=>{ if(c.k==='beer'||c.k==='dyn') c.s='h'; }); })();
+  const isX=id=>!!TYPE[CARDS[id].k].x;
   const kOf=id=>CARDS[id].k;
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const nm=(S,i)=>S.seats[i].name;
@@ -66,13 +115,16 @@ const BG=(()=>{
   const log=(S,s)=>{ S.log.unshift(s); if(S.log.length>160) S.log.length=160; };
 
   // ---- Khởi tạo ----
-  function newGame(seats,t){
+  function readCfg(){ try{ if(typeof Table!=='undefined'&&Table.opt) return {dc:Table.opt('dc')==='on',hn:Table.opt('hn')==='on',fc:Table.opt('fc')==='on'}; }catch(e){} return {dc:false,hn:false,fc:false}; }
+  function newGame(seats,t,prev,cfgIn){
+    const cfg=cfgIn||readCfg();
     const n=seats.length, roles=shuffle((BG_ROLES[n]||BG_ROLES[4]).slice(0,n));
     // Cảnh sát trưởng ngồi đầu, người khác giữ thứ tự (đi theo chiều kim đồng hồ từ cảnh sát)
-    const chars=shuffle(BG_CHARS.map(c=>c.k));
+    const chars=shuffle(BG_CHARS.filter(c=>cfg.dc||!c.x).map(c=>c.k));
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
       P:seats.map((_,i)=>{ const ch=chars[2*i], role=roles[i], hp=CH[ch].hp+(role==='sher'?1:0); return {ch,opts:[chars[2*i],chars[2*i+1]],picked:!!seats[i].bot,role,life:hp,max:hp,hand:[],eq:[],dead:false,bangs:0,shown:role==='sher'}; }),
-      deck:shuffle(CARDS.map(c=>c.id)), disc:[], turn:0, step:'play', pend:null, store:null, kit:null, phase:'play', winner:null, log:[], evN:0, ev:null, evs:[], turnAt:t,
+      cfg:{dc:!!cfg.dc,hn:!!cfg.hn,fc:!!cfg.fc}, evH:null, evF:null, evHDeck:cfg.hn?shuffle(BG_HN.map(e=>e.k)):[], evFDeck:cfg.fc?shuffle(BG_FC.map(e=>e.k)):[],
+      deck:shuffle(CARDS.filter(c=>cfg.dc||!isX(c.id)).map(c=>c.id)), disc:[], turn:0, step:'play', pend:null, store:null, kit:null, phase:'play', winner:null, log:[], evN:0, ev:null, evs:[], turnAt:t,
       lean:seats.map(()=>0), round:1, flip:null, stats:seats.map(()=>({dmg:0,kills:0,bang:0,miss:0,beer:0})) };
     // máy chọn nhân vật ngay (ưu tiên nhân vật nhiều máu hơn, bằng thì ngẫu nhiên)
     S.P.forEach((p,i)=>{ if(S.seats[i].bot){ const [a,b]=p.opts; p.ch=CH[b].hp>CH[a].hp?b:(CH[a].hp>CH[b].hp?a:(Math.random()<.5?a:b)); } });
@@ -89,9 +141,10 @@ const BG=(()=>{
   const nextAlive=(S,i)=>{ const n=S.P.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(!S.P[j].dead) return j; } return i; };
   const eqK=(P,k)=>P.eq.find(id=>kOf(id)===k);
   const gunOf=P=>P.eq.find(id=>TYPE[kOf(id)].gun);
-  const range=(S,i)=>{ const g=gunOf(S.P[i]); return g?TYPE[kOf(g)].gun:1; };
+  const range=(S,i)=>{ const g=gunOf(S.P[i]); return (g?TYPE[kOf(g)].gun:1)+(S.P[i].ch==='sniper'?1:0)+(S.evF==='sight'&&S.turn===i?1:0); };
   function dist(S,a,b){ if(a===b) return 0; const al=alive(S), ia=al.indexOf(a), ib=al.indexOf(b); if(ia<0||ib<0) return 99;
     const d=Math.abs(ia-ib), base=Math.min(d,al.length-d);
+    if(S.evH==='ambush'||(S.evF==='ghost'&&a===S.turn)) return 1;
     let v=base+(eqK(S.P[b],'mustang')!=null?1:0)+(S.P[b].ch==='paul'?1:0)-(eqK(S.P[a],'scope')!=null?1:0)-(S.P[a].ch==='rose'?1:0);
     return Math.max(1,v); }
   function refill(S){ if(S.deck.length) return; if(!S.disc.length) return; const top=S.disc.pop(); S.deck=shuffle(S.disc); S.disc=[top]; log(S,'🔀 Chồng bài hết, xáo lại chồng bỏ.'); }
@@ -101,15 +154,22 @@ const BG=(()=>{
   const rmHand=(P,id)=>{ const k=P.hand.indexOf(id); if(k<0) return false; P.hand.splice(k,1); return true; };
   const rmEq=(P,id)=>{ const k=P.eq.indexOf(id); if(k<0) return false; P.eq.splice(k,1); return true; };
   const isBang=(P,id)=>kOf(id)==='bang'||(P.ch==='cala'&&kOf(id)==='missed');
-  const isMiss=(P,id)=>kOf(id)==='missed'||(P.ch==='cala'&&kOf(id)==='bang');
-  const unlimited=(S,i)=>S.P[i].ch==='willy'||eqK(S.P[i],'volc')!=null;
+  const isMiss=(P,id)=>kOf(id)==='missed'||kOf(id)==='dodge'||(P.ch==='cala'&&kOf(id)==='bang');
+  // số BANG! tối đa mỗi lượt (Infinity = không giới hạn; 0 = bị cấm)
+  const bangCap=(S,i)=>{ if(S.evH==='sermon'||(S.evF==='peace'&&S.turn===i)) return 0; if(S.P[i].ch==='willy'||eqK(S.P[i],'volc')!=null) return Infinity; return (S.P[i].ch==='lefty'||S.evH==='shootout'||(S.evF==='trigger'&&S.turn===i))?2:1; };
+  const unlimited=(S,i)=>bangCap(S,i)===Infinity;
+  const limit=(S,i)=>S.P[i].life+(S.P[i].ch==='cardsharp'?1:0);
+  const isShot=(P,id)=>{ const k=kOf(id); return k==='bang'||k==='punch'||k==='longshot'||(P.ch==='cala'&&k==='missed'); };
   const roleN=r=>BG_ROLE[r].n;
   // "Rút thử": lật lá trên cùng (Chàng May Mắn lật 2 chọn 1)
   function flip(S,i,test,why){ const n=S.P[i].ch==='lucky'?2:1, ids=[]; for(let k=0;k<n;k++){ const c=pop1(S); if(c!=null) ids.push(c); }
-    if(!ids.length) return false; let pick=ids.find(id=>test(CARDS[id])); if(pick==null) pick=ids[0]; const ok=test(CARDS[pick]);
+    if(!ids.length) return false; const fs=S.evH==='bless'||S.evF==='bless'?'h':(S.evH==='curse'?'s':null), cv=c=>fs?{s:fs,r:c.r}:c;
+    let pick=ids.find(id=>test(cv(CARDS[id]))); if(pick==null) pick=ids[0]; const ok=test(cv(CARDS[pick]));
     ids.forEach(id=>disc(S,id)); S.flip={seat:i,ids,pick,ok,why,n:(S.flip?S.flip.n:0)+1};
     log(S,'🎴 '+nm(S,i)+' rút thử ('+why+'): '+ids.map(id=>BG_SUIT[CARDS[id].s]+BG_RANK(CARDS[id].r)).join(', ')+' → '+(ok?'thành công':'thất bại')+'.');
-    ev(S,{k:'flip',seat:i,ids,pick,ok,why}); return ok; }
+    ev(S,{k:'flip',seat:i,ids,pick,ok,why});
+    if(!ok&&S.P[i].ch==='gambler'){ draw(S,i,1); log(S,'🎲 '+nm(S,i)+' (Con Bạc Liều) rút 1 lá vì rút thử thất bại.'); }
+    return ok; }
 
   // ---- Mất máu, chết, thắng thua ----
   function hurt(S,i,n,src,t){ const P=S.P[i]; if(P.dead) return;
@@ -130,6 +190,7 @@ const BG=(()=>{
     const vul=alive(S).find(j=>S.P[j].ch==='vult');
     if(vul!=null){ if(cards.length){ S.P[vul].hand.push(...cards); log(S,'🦅 '+nm(S,vul)+' (Lão Kền Kền) nhặt hết '+cards.length+' lá của '+nm(S,i)+' (trên tay và trước mặt).'); } else log(S,'🦅 '+nm(S,vul)+' (Lão Kền Kền) đến nhặt bài nhưng '+nm(S,i)+' không còn lá nào.'); ev(S,{k:'vult',seat:vul,from:i,n:cards.length}); } else cards.forEach(id=>disc(S,id));
     if(src!=null&&src!==i&&!S.P[src].dead){ S.stats[src].kills++;
+      if(S.P[src].ch==='bandit'){ draw(S,src,1); log(S,'🗡️ '+nm(S,src)+' (Tên Cướp Đường) rút thêm 1 lá vì hạ gục '+nm(S,i)+'.'); }
       if(P.role==='out'){ draw(S,src,3); log(S,'💰 '+nm(S,src)+' hạ Thổ phỉ, được thưởng 3 lá.'); }
       if(P.role==='dep'&&S.P[src].role==='sher'){ const Q=S.P[src]; Q.hand.concat(Q.eq).forEach(id=>disc(S,id)); Q.hand=[]; Q.eq=[]; log(S,'😱 Cảnh sát trưởng bắn nhầm Phó, bị phạt bỏ hết bài!'); } }
     checkWin(S); }
@@ -142,10 +203,21 @@ const BG=(()=>{
   const winners=S=>S.P.map((p,i)=>i).filter(i=>{ const r=S.P[i].role; return S.winner==='law'?(r==='sher'||r==='dep'):S.winner==='out'?r==='out':S.winner==='ren'?(r==='ren'&&!S.P[i].dead):false; });
 
   // ---- Lượt chơi ----
+  // sự kiện của bản mở rộng High Noon (mỗi vòng) và A Fistful of Cards (mỗi lượt)
+  function popEv(S,key,all){ let d=S[key]; if(!d.length) d=S[key]=shuffle(all.map(e=>e.k)); return d.pop(); }
+  function newEvents(S,i,t){ const P=S.P[i]; S.evF=null;
+    if(S.cfg&&S.cfg.hn&&i===S.first){ S.evH=popEv(S,'evHDeck',BG_HN); const e=EVH[S.evH]; log(S,'📜 Sự kiện vòng '+(S.round||1)+': '+e.n+' — '+e.d); ev(S,{k:'event',kind:'hn',key:S.evH});
+      if(S.evH==='doctor'){ const al=alive(S), mn=Math.min(...al.map(j=>S.P[j].life)); al.filter(j=>S.P[j].life===mn&&S.P[j].life<S.P[j].max).forEach(j=>{ S.P[j].life++; log(S,'🩺 '+nm(S,j)+' được bác sĩ chữa, hồi 1 máu.'); }); } }
+    if(S.cfg&&S.cfg.fc){ S.evF=popEv(S,'evFDeck',BG_FC); const e=EVF[S.evF]; log(S,'🎴 Sự kiện lượt của '+nm(S,i)+': '+e.n+' — '+e.d); ev(S,{k:'event',kind:'fc',key:S.evF,seat:i});
+      if(S.evF==='tax'&&P.hand.length){ const c=cheapest(P.hand,1)[0]; rmHand(P,c); disc(S,c); log(S,'💸 '+nm(S,i)+' nộp thuế: bỏ 1 lá '+cn(c)+'.'); }
+      if(S.evF==='medic'&&P.life<P.max){ P.life++; log(S,'🩺 '+nm(S,i)+' được chữa, hồi 1 máu.'); } }
+    if(S.evH==='noon'){ log(S,'☀️ Chính Ngọ: '+nm(S,i)+' mất 1 máu.'); hurt(S,i,1,null,t); if(S.phase!=='play'||P.dead) return; }
+    if(P.ch==='underdog'&&alive(S).length>1&&alive(S).every(j=>j===i||S.P[j].life>P.life)&&P.life<P.max){ P.life++; log(S,'🐕 '+nm(S,i)+' (Kẻ Yếu Thế) ít máu nhất bàn, hồi 1 máu.'); } }
   function startTurn(S,i,t){ for(let guard=0;guard<20&&S.phase==='play';guard++){
       S.turn=i; S.turnAt=t; S.pend=null; S.store=null; S.kit=null; const P=S.P[i]; P.bangs=0; S.flip=null;
       if(i===S.first) S.round=(S.round||0)+(S.started?1:0); S.started=1;
       ev(S,{k:'turn',seat:i});
+      newEvents(S,i,t); if(S.phase!=='play') return; if(P.dead){ i=nextAlive(S,i); continue; }
       const dy=eqK(P,'dyn');
       if(dy!=null){ const boom=flip(S,i,c=>!(c.s==='s'&&c.r>=2&&c.r<=9),'Thuốc nổ')===false;
         if(boom){ rmEq(P,dy); disc(S,dy); log(S,'💥 Thuốc nổ phát nổ trước mặt '+nm(S,i)+'! Mất 3 máu.'); ev(S,{k:'boom',seat:i}); hurt(S,i,3,null,t); if(S.phase!=='play') return; if(P.dead){ i=nextAlive(S,i); continue; } }
@@ -155,19 +227,21 @@ const BG=(()=>{
         if(!ok){ log(S,'⛓️ '+nm(S,i)+' vẫn ngồi tù, mất lượt.'); ev(S,{k:'jailed',seat:i}); i=nextAlive(S,i); continue; }
         log(S,'🔓 '+nm(S,i)+' thoát khỏi nhà tù!'); }
       // Rút bài
-      if(P.ch==='kit'){ const ids=[]; for(let k=0;k<3;k++){ const c=pop1(S); if(c!=null) ids.push(c); } S.kit=ids; S.step='kit'; return; }
+      if(P.ch==='kit'){ const ids=[], dn=drawN(S,i); for(let k=0;k<dn+1;k++){ const c=pop1(S); if(c!=null) ids.push(c); } S.kit=ids; S.kitKeep=dn; S.step='kit'; return; }
       if((P.ch==='jesse'&&alive(S).some(j=>j!==i&&S.P[j].hand.length))||(P.ch==='pedro'&&S.disc.length)){ S.step='draw'; return; }
       normalDraw(S,i); S.step='play'; suzy(S); return; } }
-  function normalDraw(S,i){ const g=draw(S,i,2);
+  function drawN(S,i){ const P=S.P[i]; let n=2+(S.evH==='train'?1:0)+(S.evF==='lucky'?1:0)-(S.evH==='thirst'?1:0)-(S.evF==='hard'?1:0);
+    if(P.ch==='miner'&&P.hand.length<=1) n++; if(P.ch==='tinker'&&gunOf(P)==null) n++; return Math.max(1,n); }
+  function normalDraw(S,i){ const g=draw(S,i,drawN(S,i));
     if(S.P[i].ch==='black'&&g[1]!=null){ const c=CARDS[g[1]]; log(S,'🃏 '+nm(S,i)+' lật lá thứ hai: '+BG_SUIT[c.s]+BG_RANK(c.r)+'.'); if(c.s==='h'||c.s==='d'){ draw(S,i,1); log(S,'❤️ Lá đỏ — '+nm(S,i)+' rút thêm 1 lá.'); } ev(S,{k:'show',seat:i,id:g[1]}); }
     log(S,nm(S,i)+' rút '+(g.length)+' lá.'); ev(S,{k:'draw',seat:i,n:g.length}); }
   function endTurn(S,t){ const i=S.turn, P=S.P[i];
-    if(!P.dead&&P.hand.length>P.life){ S.step='discard'; S.turnAt=t; return; }
+    if(!P.dead&&P.hand.length>limit(S,i)){ S.step='discard'; S.turnAt=t; return; }
     nextTurn(S,t); }
   function nextTurn(S,t){ if(S.phase!=='play') return; startTurn(S,nextAlive(S,S.turn),t); }
   function suzy(S){ S.P.forEach((p,i)=>{ if(!p.dead&&p.ch==='suzy'&&!p.hand.length&&S.phase==='play'){ draw(S,i,1); log(S,'🍸 '+nm(S,i)+' hết bài, rút 1 lá (Cô Chủ Quán).'); } }); }
   // giá trị lá (máy dùng để chọn lá bỏ)
-  const VAL={missed:9,beer:8.5,bang:7,panic:7,cat:6,stage:6,wells:8,gatling:7.5,indians:6.5,duel:5,store:4,saloon:5,barrel:8,scope:5,mustang:7,jail:5,dyn:2,volc:5,scho:3,remi:4,carb:4.5,winc:5};
+  const VAL={dodge:9,punch:6.5,longshot:6,whisky:8,tequila:3,brawl:4,rag:6,pony:6.5,plate:7,calumet:3,missed:9,beer:8.5,bang:7,panic:7,cat:6,stage:6,wells:8,gatling:7.5,indians:6.5,duel:5,store:4,saloon:5,barrel:8,scope:5,mustang:7,jail:5,dyn:2,volc:5,scho:3,remi:4,carb:4.5,winc:5};
   function cheapest(ids,n){ return ids.slice().sort((a,b)=>VAL[kOf(a)]-VAL[kOf(b)]).slice(0,n); }
 
   // ---- Thù địch (để máy đoán phe) ----
@@ -180,7 +254,8 @@ const BG=(()=>{
     const need=kind==='bang'&&S.P[from].ch==='slab'?2:1; S.pend={k:'shot',kind,from,who:to,need,got:0,q:[]}; S.turnAt=t;
     autoBarrel(S); }
   function autoBarrel(S){ const p=S.pend, T=S.P[p.who]; let tries=(eqK(T,'barrel')!=null?1:0)+(T.ch==='jour'?1:0);
-    while(tries-->0&&p.got<p.need){ if(flip(S,p.who,c=>c.s==='h','Thùng gỗ')){ p.got++; log(S,'🛢️ '+nm(S,p.who)+' núp sau thùng gỗ, né được!'); ev(S,{k:'barrel',seat:p.who}); } } }
+    while(tries-->0&&p.got<p.need){ if(flip(S,p.who,c=>c.s==='h','Thùng gỗ')){ p.got++; log(S,'🛢️ '+nm(S,p.who)+' núp sau thùng gỗ, né được!'); ev(S,{k:'barrel',seat:p.who}); } }
+    const pl=eqK(T,'plate'); if(pl!=null&&p.got<p.need){ rmEq(T,pl); disc(S,pl); p.got++; log(S,'🛡️ Giáp Sắt của '+nm(S,p.who)+' chắn được phát đạn, rồi vỡ!'); ev(S,{k:'barrel',seat:p.who}); } }
   // xử lý tự động khi không còn lựa chọn; trả về true nếu cần chờ người chơi
   function settle(S,t){ for(let guard=0;guard<40;guard++){ const p=S.pend; if(!p||S.phase!=='play') { if(S.phase==='play'){ if(S.step==='resp'){ S.step='play'; S.turnAt=t; } afterAct(S,t); } return; }
       const W=S.P[p.who];
@@ -199,7 +274,7 @@ const BG=(()=>{
   const others=(S,i)=>alive(S).filter(j=>j!==i);
   function canPlay(S,i,id,tg,tc){ const P=S.P[i], k=kOf(id); if(!P.hand.includes(id)) return false;
     const T=tg!=null?S.P[tg]:null, okT=T&&!T.dead&&tg!==i;
-    if(isBang(P,id)&&(k==='bang'||P.ch==='cala')&&(tg!=null)){ return okT&&(P.bangs<1||unlimited(S,i))&&dist(S,i,tg)<=range(S,i); }
+    if(tg!=null&&isShot(P,id)){ if(!okT||P.bangs>=bangCap(S,i)) return false; if(k==='punch') return dist(S,i,tg)<=1; if(k==='longshot') return true; return dist(S,i,tg)<=range(S,i); }
     switch(k){
       case 'missed': return false;
       case 'beer': return P.life<P.max&&alive(S).length>2;
@@ -208,24 +283,32 @@ const BG=(()=>{
       case 'stage': case 'wells': case 'gatling': case 'indians': case 'store': return true;
       case 'saloon': return true;
       case 'duel': return okT;
-      case 'jail': return okT&&T.role!=='sher'&&eqK(T,'jail')==null;
+      case 'jail': return okT&&T.role!=='sher'&&T.ch!=='vet'&&eqK(T,'jail')==null;
       case 'dyn': return eqK(P,'dyn')==null;
-      case 'barrel': case 'scope': case 'mustang': return eqK(P,k)==null;
+      case 'barrel': case 'scope': case 'mustang': case 'plate': case 'calumet': return eqK(P,k)==null;
+      case 'whisky': return P.life<P.max;
+      case 'tequila': return okT&&T.life<T.max;
+      case 'brawl': return others(S,i).some(j=>S.P[j].hand.length>0);
+      case 'rag': return okT&&(tc==='h'?T.hand.length>0:T.eq.includes(tc));
+      case 'pony': return true;
       default: if(TYPE[k].gun) return true; return false; } }
   function play(S,i,id,tg,tc,t){ const P=S.P[i], k=kOf(id), who=nm(S,i);
     rmHand(P,id); S.flip=null;
     const T=tg!=null?S.P[tg]:null;
-    if(tg!=null&&(isBang(P,id))&&(k==='bang'||P.ch==='cala')){ P.bangs++; S.stats[i].bang++; hostile(S,i,tg); disc(S,id); log(S,'🔫 '+who+' bắn BANG! vào '+nm(S,tg)+'.'); ev(S,{k:'bang',seat:i,tg,id}); beginShot(S,i,tg,'bang',t); settle(S,t); return; }
+    if(tg!=null&&isShot(P,id)){ P.bangs++; S.stats[i].bang++; hostile(S,i,tg); disc(S,id); log(S,'🔫 '+who+' bắn BANG! vào '+nm(S,tg)+'.'); ev(S,{k:'bang',seat:i,tg,id}); beginShot(S,i,tg,'bang',t); settle(S,t); return; }
     switch(k){
-      case 'beer': disc(S,id); P.life=Math.min(P.max,P.life+1); S.stats[i].beer++; log(S,'🍺 '+who+' uống Bia, hồi 1 máu.'); ev(S,{k:'beer',seat:i,id}); break;
-      case 'panic': case 'cat': { disc(S,id); hostile(S,i,tg); let got;
+      case 'beer': disc(S,id); P.life=Math.min(P.max,P.life+1+(P.ch==='priest'?1:0)+(S.evH==='feast'||S.evF==='feast'?1:0)); S.stats[i].beer++; log(S,'🍺 '+who+' uống Bia, hồi 1 máu.'); ev(S,{k:'beer',seat:i,id}); break;
+      case 'panic': case 'cat': case 'rag': { disc(S,id); hostile(S,i,tg); let got;
         if(tc==='h'){ got=T.hand.splice(Math.floor(Math.random()*T.hand.length),1)[0]; } else { got=tc; rmEq(T,tc); }
-        if(k==='panic'){ P.hand.push(got); log(S,'🤚 '+who+' đe dọa '+nm(S,tg)+', lấy 1 lá '+(tc==='h'?'trên tay':cn(got))+'.'); }
+        if(k==='panic'||k==='rag'){ P.hand.push(got); log(S,'🤚 '+who+(k==='rag'?' ra tay nhanh với ':' đe dọa ')+nm(S,tg)+', lấy 1 lá '+(tc==='h'?'trên tay':cn(got))+'.'); }
         else { disc(S,got); log(S,'💢 '+who+' quậy phá, bắt '+nm(S,tg)+' bỏ '+cn(got)+'.'); }
         ev(S,{k,seat:i,tg,id,got,hand:tc==='h'}); break; }
-      case 'stage': case 'wells': { disc(S,id); const n=k==='stage'?2:3; draw(S,i,n); log(S,(k==='stage'?'🐎 ':'📦 ')+who+' rút '+n+' lá.'); ev(S,{k:'drawc',seat:i,id,n}); break; }
-      case 'saloon': disc(S,id); alive(S).forEach(j=>{ S.P[j].life=Math.min(S.P[j].max,S.P[j].life+1); }); log(S,'🍻 '+who+' mở Quán rượu: mọi người hồi 1 máu.'); ev(S,{k:'saloon',seat:i,id}); break;
-      case 'gatling': case 'indians': { disc(S,id); const q=[]; let j=nextAlive(S,i); while(j!==i){ q.push(j); j=nextAlive(S,j); }
+      case 'stage': case 'wells': case 'pony': { disc(S,id); const n=k==='stage'?2:3; draw(S,i,n); log(S,(k==='stage'?'🐎 ':'📦 ')+who+' rút '+n+' lá.'); ev(S,{k:'drawc',seat:i,id,n}); break; }
+      case 'whisky': disc(S,id); P.life=Math.min(P.max,P.life+2); log(S,'🥃 '+who+' uống Rượu Mạnh, hồi 2 máu.'); ev(S,{k:'beer',seat:i,id}); break;
+      case 'tequila': disc(S,id); T.life=Math.min(T.max,T.life+1); S.lean[i]-=0; log(S,'🍹 '+who+' rót Tequila cho '+nm(S,tg)+', người đó hồi 1 máu.'); ev(S,{k:'beer',seat:tg,id}); if(T.role==='sher') S.lean[i]-=1; break;
+      case 'brawl': { disc(S,id); const vic=others(S,i).filter(j=>S.P[j].hand.length); vic.forEach(j=>{ const h=S.P[j].hand, c=h.splice(Math.floor(Math.random()*h.length),1)[0]; disc(S,c); }); log(S,'🥊 '+who+' gây Ẩu Đả: '+vic.length+' người bỏ 1 lá trên tay.'); ev(S,{k:'brawl',seat:i,id}); break; }
+      case 'saloon': disc(S,id); alive(S).forEach(j=>{ S.P[j].life=Math.min(S.P[j].max,S.P[j].life+1+(j===i&&P.ch==='barkeep'?1:0)); }); log(S,'🍻 '+who+' mở Quán rượu: mọi người hồi 1 máu.'); ev(S,{k:'saloon',seat:i,id}); break;
+      case 'gatling': case 'indians': { disc(S,id); const q=[]; let j=nextAlive(S,i); while(j!==i){ if(eqK(S.P[j],'calumet')==null) q.push(j); j=nextAlive(S,j); }
         q.forEach(j=>{ if(S.P[j].role==='sher') S.lean[i]+=1; });
         log(S,k==='gatling'?'🔥 '+who+' xả Súng máy vào tất cả!':'🏹 '+who+' gọi Bộ lạc tấn công!'); ev(S,{k,seat:i,id});
         if(!q.length) break; const first=q.shift();
@@ -255,26 +338,26 @@ const BG=(()=>{
       case 'draw': if(seat!==S.turn) return false;
         if(a.t!=='src') return false;
         if(a.src==='deck'){ normalDraw(S,seat); }
-        else if(a.src==='disc'&&P.ch==='pedro'&&S.disc.length){ const c=S.disc.pop(); P.hand.push(c); draw(S,seat,1); log(S,nm(S,seat)+' nhặt '+cn(c)+' từ chồng bỏ và rút 1 lá.'); ev(S,{k:'pedro',seat,id:c}); }
-        else if(typeof a.src==='number'&&P.ch==='jesse'){ const T=S.P[a.src]; if(!T||T.dead||a.src===seat||!T.hand.length) return false; const c=T.hand.splice(Math.floor(Math.random()*T.hand.length),1)[0]; P.hand.push(c); draw(S,seat,1); log(S,nm(S,seat)+' móc 1 lá từ tay '+nm(S,a.src)+' và rút 1 lá.'); ev(S,{k:'jesse',seat,from:a.src}); suzy(S); }
+        else if(a.src==='disc'&&P.ch==='pedro'&&S.disc.length){ const c=S.disc.pop(); P.hand.push(c); draw(S,seat,Math.max(0,drawN(S,seat)-1)); log(S,nm(S,seat)+' nhặt '+cn(c)+' từ chồng bỏ và rút 1 lá.'); ev(S,{k:'pedro',seat,id:c}); }
+        else if(typeof a.src==='number'&&P.ch==='jesse'){ const T=S.P[a.src]; if(!T||T.dead||a.src===seat||!T.hand.length) return false; const c=T.hand.splice(Math.floor(Math.random()*T.hand.length),1)[0]; P.hand.push(c); draw(S,seat,Math.max(0,drawN(S,seat)-1)); log(S,nm(S,seat)+' móc 1 lá từ tay '+nm(S,a.src)+' và rút 1 lá.'); ev(S,{k:'jesse',seat,from:a.src}); suzy(S); }
         else return false;
         S.step='play'; S.turnAt=t; suzy(S); return true;
-      case 'kit': if(seat!==S.turn||a.t!=='kit'||!Array.isArray(a.keep)||a.keep.length!==Math.min(2,S.kit.length)) return false;
-        if(!a.keep.every(id=>S.kit.includes(id))||a.keep[0]===a.keep[1]) return false;
-        P.hand.push(...a.keep); const back=S.kit.filter(id=>!a.keep.includes(id)); back.forEach(id=>S.deck.push(id)); S.kit=null; S.step='play'; S.turnAt=t;
-        log(S,nm(S,seat)+' xem 3 lá, giữ 2 lá.'); ev(S,{k:'draw',seat,n:2}); return true;
+      case 'kit': if(seat!==S.turn||a.t!=='kit'||!Array.isArray(a.keep)||a.keep.length!==Math.min(S.kitKeep||2,S.kit.length)) return false;
+        if(!a.keep.every(id=>S.kit.includes(id))||new Set(a.keep).size!==a.keep.length) return false;
+        P.hand.push(...a.keep); const back=S.kit.filter(id=>!a.keep.includes(id)); const kn=S.kit.length; back.forEach(id=>S.deck.push(id)); S.kit=null; S.step='play'; S.turnAt=t;
+        log(S,nm(S,seat)+' xem '+kn+' lá, giữ '+a.keep.length+' lá.'); ev(S,{k:'draw',seat,n:a.keep.length}); return true;
       case 'play': if(seat!==S.turn) return false;
         if(a.t==='end'){ endTurn(S,t); return true; }
         if(a.t==='play'){ if(!canPlay(S,seat,a.id,a.tg,a.tc)) return false; play(S,seat,a.id,a.tg,a.tc,t); S.turnAt=t; return true; }
         return false;
       case 'discard': if(seat!==S.turn||a.t!=='disc'||!Array.isArray(a.ids)) return false;
-        { const need=P.hand.length-P.life; if(a.ids.length!==need||new Set(a.ids).size!==need||!a.ids.every(id=>P.hand.includes(id))) return false;
+        { const need=P.hand.length-limit(S,seat); if(a.ids.length!==need||new Set(a.ids).size!==need||!a.ids.every(id=>P.hand.includes(id))) return false;
           a.ids.forEach(id=>{ rmHand(P,id); disc(S,id); }); log(S,nm(S,seat)+' bỏ '+need+' lá cuối lượt.'); ev(S,{k:'discard',seat,ids:a.ids}); nextTurn(S,t); return true; }
       case 'resp': { const p=S.pend; if(!p||p.who!==seat) return false;
         if(p.k==='shot'){
           if(a.t==='take'){ hitShot(S,t); settle(S,t); return true; }
           if(a.t==='miss'){ const ids=a.ids||[]; const n=needMiss(S); if(ids.length!==n||new Set(ids).size!==n||!ids.every(id=>P.hand.includes(id)&&isMiss(P,id))) return false;
-            ids.forEach(id=>{ rmHand(P,id); disc(S,id); }); S.stats[seat].miss+=ids.length; p.got+=ids.length; log(S,'💨 '+nm(S,seat)+' né được: Trượt rồi!'); ev(S,{k:'miss',seat,ids}); settle(S,t); return true; }
+            ids.forEach(id=>{ rmHand(P,id); disc(S,id); }); ids.forEach(id=>{ if(kOf(id)==='dodge') draw(S,seat,1); }); if(P.ch==='drover') draw(S,seat,ids.length); S.stats[seat].miss+=ids.length; p.got+=ids.length; log(S,'💨 '+nm(S,seat)+' né được: Trượt rồi!'); ev(S,{k:'miss',seat,ids}); settle(S,t); return true; }
           return false; }
         if(p.k==='ind'){ if(a.t==='take'){ log(S,'🏹 '+nm(S,seat)+' chịu mất 1 máu.'); hurt(S,seat,1,p.from,t); nextQ(S,t); settle(S,t); return true; }
           if(a.t==='giveb'){ if(!P.hand.includes(a.id)||!isBang(P,a.id)) return false; rmHand(P,a.id); disc(S,a.id); log(S,'🏹 '+nm(S,seat)+' bỏ 1 BANG! đuổi Bộ lạc.'); ev(S,{k:'giveb',seat,id:a.id}); nextQ(S,t); settle(S,t); return true; }
@@ -298,8 +381,8 @@ const BG=(()=>{
     if(S.turnAt&&t-S.turnAt>62000){ const w=whoActs(S); for(const seat of w){ if(forceAct(S,seat,t)) return true; } S.turnAt=t; }
     return false; }
   function forceAct(S,seat,t){ const P=S.P[seat]; const tries=[timeoutAction(S,seat,t),botAction(S,seat,t),{t:'end'},{t:'take'},{t:'src',src:'deck'}];
-    if(S.step==='store'&&S.store) tries.push({t:'pick',id:S.store.ids[0]}); if(S.step==='kit'&&S.kit) tries.push({t:'kit',keep:S.kit.slice(0,Math.min(2,S.kit.length))});
-    if(S.step==='discard') tries.push({t:'disc',ids:P.hand.slice(0,P.hand.length-P.life)});
+    if(S.step==='store'&&S.store) tries.push({t:'pick',id:S.store.ids[0]}); if(S.step==='kit'&&S.kit) tries.push({t:'kit',keep:S.kit.slice(0,Math.min(S.kitKeep||2,S.kit.length))});
+    if(S.step==='discard') tries.push({t:'disc',ids:P.hand.slice(0,P.hand.length-limit(S,seat))});
     for(const a of tries){ if(a&&apply(S,seat,a,t)){ log(S,'⏱ '+nm(S,seat)+' hết giờ — tự động đi thay.'); return true; } } return false; }
   function whoActs(S){ if(S.phase!=='play'||S.step==='pick') return []; if(S.step==='resp'&&S.pend) return [S.pend.who]; if(S.step==='store'&&S.store) return [S.store.who]; return [S.turn]; }
 
@@ -321,14 +404,14 @@ const BG=(()=>{
       case 'draw': if(P.ch==='pedro'){ const top=S.disc[S.disc.length-1]; return {t:'src',src:top!=null&&VAL[kOf(top)]>=7?'disc':'deck'}; }
         if(P.ch==='jesse'){ const c=others(S,seat).filter(j=>S.P[j].hand.length); const e=bestTarget(S,seat,c,L); return {t:'src',src:e!=null?e:(c.length&&L!=='easy'?c[0]:'deck')}; }
         return {t:'src',src:'deck'};
-      case 'kit': return {t:'kit',keep:S.kit.slice().sort((a,b)=>VAL[kOf(b)]-VAL[kOf(a)]).slice(0,Math.min(2,S.kit.length))};
+      case 'kit': return {t:'kit',keep:S.kit.slice().sort((a,b)=>VAL[kOf(b)]-VAL[kOf(a)]).slice(0,Math.min(S.kitKeep||2,S.kit.length))};
       case 'resp': { const p=S.pend; if(!p||p.who!==seat) return null;
         if(p.k==='shot'){ const ms=P.hand.filter(id=>isMiss(P,id)); const n=p.need-p.got; if(ms.length>=n) return {t:'miss',ids:ms.slice(0,n)}; return {t:'take'}; }
         const bs=P.hand.filter(id=>isBang(P,id)); if(bs.length){ // Cô Nàng ưu tiên bỏ BANG! giữ Trượt
           const pick=bs.find(id=>kOf(id)==='bang')||bs[0]; if(L==='easy'&&Math.random()<.2&&P.life>2) return {t:'take'}; return {t:'giveb',id:pick}; }
         return {t:'take'}; }
       case 'store': { const st=S.store; if(!st||st.who!==seat) return null; const pick=st.ids.slice().sort((a,b)=>VAL[kOf(b)]-VAL[kOf(a)])[L==='easy'?Math.floor(Math.random()*st.ids.length):0]; return {t:'pick',id:pick}; }
-      case 'discard': { const n=P.hand.length-P.life; return {t:'disc',ids:L==='easy'?shuffle(P.hand.slice()).slice(0,n):cheapest(P.hand,n)}; }
+      case 'discard': { const n=P.hand.length-limit(S,seat); return {t:'disc',ids:L==='easy'?shuffle(P.hand.slice()).slice(0,n):cheapest(P.hand,n)}; }
       case 'play': if(seat!==S.turn) return null; return botPlay(S,seat,L); }
     return null; }
   function botPlay(S,i,L){ const P=S.P[i], H=P.hand, has=k=>H.find(id=>kOf(id)===k), al=alive(S);
@@ -342,7 +425,9 @@ const BG=(()=>{
     if(has('beer')&&P.life<P.max&&(P.life<=2||H.length>P.life||L==='easy')&&(a=tryP(has('beer')))) return a;
     if(has('saloon')&&P.life<P.max){ const {f,e}=friendsFoes(S,i,L); if(L==='easy'||f>=e||P.life<=1) if(a=tryP(has('saloon'))) return a; }
     // trang bị
-    for(const k of ['barrel','mustang','scope']) if((a=tryP(has(k)))) return a;
+    for(const k of ['barrel','plate','mustang','scope','calumet']) if((a=tryP(has(k)))) return a;
+    if(has('whisky')&&P.life<=P.max-2&&(a=tryP(has('whisky')))) return a;
+    if(has('pony')&&(a=tryP(has('pony')))) return a;
     const curR=range(S,i); const guns=H.filter(id=>TYPE[kOf(id)].gun);
     if(guns.length){ const want=(i===S.turn)&&L!=='easy'; const best=guns.sort((x,y)=>TYPE[kOf(y)].gun-TYPE[kOf(x)].gun)[0];
       const bangs=H.filter(id=>isBang(P,id)).length; const volc=guns.find(id=>kOf(id)==='volc');
@@ -355,29 +440,32 @@ const BG=(()=>{
     // nhà tù
     if(has('jail')){ const e=bestTarget(S,i,os.filter(j=>S.P[j].role!=='sher'&&!eqK(S.P[j],'jail')),L); if(e!=null&&(a=tryP(has('jail'),e))) return a; }
     // cướp / quậy phá
-    for(const k of ['panic','cat']){ const id=has(k); if(id==null) continue;
-      const cand=os.filter(j=>(k==='cat'||dist(S,i,j)<=1)&&(S.P[j].hand.length||S.P[j].eq.length)); const e=bestTarget(S,i,cand,L);
+    for(const k of ['panic','rag','cat']){ const id=has(k); if(id==null) continue;
+      const cand=os.filter(j=>(k==='cat'||k==='rag'||dist(S,i,j)<=1)&&(S.P[j].hand.length||S.P[j].eq.length)); const e=bestTarget(S,i,cand,L);
       if(e!=null){ const T=S.P[e]; const goodEq=T.eq.filter(x=>['barrel','mustang','scope','volc','winc','carb','remi','scho'].includes(kOf(x)));
         let tc=goodEq.length&&L!=='easy'?goodEq.sort((x,y)=>VAL[kOf(y)]-VAL[kOf(x)])[0]:(T.hand.length?'h':T.eq[0]);
         if(k==='cat'&&eqK(T,'jail')!=null&&tc===eqK(T,'jail')) tc=T.hand.length?'h':tc;
         if((a=tryP(id,e,tc))) return a; }
       // gỡ nhà tù / thuốc nổ của đồng đội? (bỏ qua cho gọn)
     }
+    // Tequila cho đồng đội, Ẩu Đả
+    if(has('tequila')){ const fr=os.filter(j=>S.P[j].life<S.P[j].max&&enemyScore(S,i,j,L)<-0.3); if(fr.length&&(a=tryP(has('tequila'),fr[0]))) return a; }
+    if(has('brawl')){ const {f,e}=friendsFoes(S,i,L); if((e>f||L==='easy')&&(a=tryP(has('brawl')))) return a; }
     // tấn công diện rộng
     for(const k of ['gatling','indians']){ const id=has(k); if(id==null) continue; const {f,e}=friendsFoes(S,i,L);
       if(L==='easy'||e>f||(P.role==='out')||(e>=1&&f===0)) if((a=tryP(id))) return a; }
     // đấu súng
     if(has('duel')){ const bangs=H.filter(id=>isBang(P,id)).length; const e=bestTarget(S,i,os,L); if(e!=null&&(bangs>=2||L==='easy'||S.P[e].hand.length<=1)) if((a=tryP(has('duel'),e))) return a; }
     // BANG!
-    const bangIds=H.filter(id=>isBang(P,id)&&(kOf(id)==='bang'||P.ch==='cala'));
-    if(bangIds.length&&(P.bangs<1||unlimited(S,i))){ const inR=os.filter(j=>dist(S,i,j)<=range(S,i)); const e=bestTarget(S,i,inR,L);
-      if(e!=null){ const id=bangIds.find(x=>kOf(x)==='bang')||bangIds[0]; if((a=tryP(id,e))) return a; } }
+    const bangIds=H.filter(id=>isShot(P,id));
+    if(bangIds.length&&P.bangs<bangCap(S,i)){ for(const id of bangIds.slice().sort((x,y)=>(kOf(x)==='bang'?0:1)-(kOf(y)==='bang'?0:1))){
+        const inR=os.filter(j=>canPlay(S,i,id,j)); const e=bestTarget(S,i,inR,L); if(e!=null&&(a=tryP(id,e))) return a; } }
     if(has('store')&&(a=tryP(has('store')))) return a;
     // súng còn lại (đổi súng tầm xa hơn khi chưa ai trong tầm)
     if(guns.length&&!gunOf(P)){ if((a=tryP(guns[0]))) return a; }
     return {t:'end'}; }
   function timeoutAction(S,seat,t){ const b=botAction(S,seat,t); if(S.step==='play') return {t:'end'}; return b; }
 
-  return {CARDS,TYPE,CH,newGame,apply,tick,whoActs,botAction,timeoutAction,canPlay,dist,range,alive,others,isBang,isMiss,unlimited,kOf,cn,winners,nextAlive,gunOf,eqK,VAL};
+  return {BG_HN,BG_FC,EVH,EVF,limit,bangCap,isShot,CARDS,TYPE,CH,newGame,apply,tick,whoActs,botAction,timeoutAction,canPlay,dist,range,alive,others,isBang,isMiss,unlimited,kOf,cn,winners,nextAlive,gunOf,eqK,VAL};
 })();
-if(typeof module!=='undefined') module.exports={BG,BG_TYPES,BG_CHARS,BG_ROLE,BG_ROLES,BG_SUIT,BG_RANK};
+if(typeof module!=='undefined') module.exports={BG_HN,BG_FC,BG,BG_TYPES,BG_CHARS,BG_ROLE,BG_ROLES,BG_SUIT,BG_RANK};

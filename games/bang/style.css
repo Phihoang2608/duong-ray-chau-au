@@ -667,3 +667,6 @@ html.bglite #bgkill{background:rgba(40,0,0,.75)}
 @keyframes bgyt{50%{background:linear-gradient(180deg,#fffbe0,#ffd23a)}}
 .bgov.mine .cards .bgc{box-shadow:0 0 0 3px #ffd23a,0 0 14px rgba(255,210,60,.9)}
 html.bglite .bgov.mine .box{animation-duration:1.4s}
+.evchips{display:flex;gap:6px;z-index:5;max-width:96%;flex-wrap:wrap;justify-content:center}
+.evchip{background:linear-gradient(180deg,#5a2a10,#3a1a08);border:2px solid #e0b04a;border-radius:10px;padding:3px 9px;color:#ffe9b8;font-size:13px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.5);max-width:320px;text-align:center}
+.evchip b{display:block;color:#ffd877}.evchip span{font-size:12px;opacity:.95}

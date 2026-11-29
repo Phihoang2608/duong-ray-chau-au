@@ -55,11 +55,26 @@ const BGART=(()=>{
     remi:()=>rifle(64),
     carb:()=>rifle(74),
     winc:()=>rifle(86)};
+  /* biểu tượng vẽ tay cho lá bài bản mở rộng Dodge City (không có ảnh webp) */
+  const ICONX={
+    dodge:()=>`<path d="M14 78q22-6 30-30t42-26" fill="none" stroke="#b3200f" stroke-width="5" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M82 14l8 10-12 2z" fill="#b3200f"/>
+      <g transform="translate(46 44) rotate(-12)"><ellipse cx="0" cy="-14" rx="16" ry="4" fill="#8a5a2b" stroke="#3e1f0b" stroke-width="2"/><path d="M-9-14q0-12 9-12t9 12z" fill="#8a5a2b" stroke="#3e1f0b" stroke-width="2"/><circle cx="0" cy="-2" r="7" fill="#d9a67a" stroke="#3e1f0b" stroke-width="2"/><path d="M-7 5l-10 20M7 5l12 12M-3 5v16l-8 14M3 5v16l10 14" stroke="#3b2a1a" stroke-width="5" stroke-linecap="round" fill="none"/></g>`,
+    punch:()=>`<path d="M26 44q0-10 8-10h34q10 0 10 10v22q0 14-14 14H42q-16 0-16-14z" fill="#e0b088" stroke="#5a3a1c" stroke-width="3"/><path d="M38 34v18M50 34v18M62 34v18M26 52h44" stroke="#5a3a1c" stroke-width="2.5" fill="none"/><path d="M26 60l-10 4v14l12 2" fill="#d9a67a" stroke="#5a3a1c" stroke-width="3"/>${burst(80,22,13,'#ffd23a')}${burst(20,26,8,'#ff8a2a')}`,
+    longshot:()=>`${rifle(92)}<path d="M84 34h12M88 28v12" stroke="#b3200f" stroke-width="3"/><circle cx="90" cy="34" r="9" fill="none" stroke="#b3200f" stroke-width="2.5"/><path d="M6 76h14M26 76h14" stroke="#7a4a1e" stroke-width="3" stroke-linecap="round"/>`,
+    whisky:()=>`<path d="M30 30h26l4 52H26z" fill="#d98a1e" stroke="#4a2a10" stroke-width="3"/><rect x="36" y="14" width="14" height="18" rx="3" fill="#9a5b2c" stroke="#4a2a10" stroke-width="3"/><rect x="31" y="46" width="24" height="22" fill="#fff4d6" stroke="#4a2a10" stroke-width="1.5"/><text x="43" y="61" font-size="11" text-anchor="middle" font-weight="bold" fill="#4a2a10">XXX</text>
+      <path d="M64 56h22l-3 26H67z" fill="#f0b03a" fill-opacity=".85" stroke="#4a2a10" stroke-width="3"/>`,
+    tequila:()=>`<path d="M22 28h56l-24 32v20h12v6H34v-6h12V60z" fill="#d6f0c2" fill-opacity=".85" stroke="#3a4a2a" stroke-width="3" stroke-linejoin="round"/><path d="M30 34h40l-9 12H39z" fill="#e9d84a" fill-opacity=".8"/><path d="M20 28h60" stroke="#fff" stroke-width="5" stroke-dasharray="2 3"/><circle cx="76" cy="24" r="11" fill="#7fc23a" stroke="#2e5a12" stroke-width="3"/><path d="M76 13v22M65 24h22" stroke="#2e5a12" stroke-width="2"/>`,
+    brawl:()=>`<circle cx="50" cy="52" r="34" fill="#e8dcc0" stroke="#7a6a4a" stroke-width="3" stroke-dasharray="6 5"/><g stroke="#3a1a08" stroke-width="3" stroke-linejoin="round"><path d="M24 62q0-14 10-14h10q6 0 6 8v6q0 8-8 8H30q-6 0-6-8z" fill="#e0b088"/><path d="M76 62q0-14-10-14H56q-6 0-6 8v6q0 8 8 8h12q6 0 6-8z" fill="#d9a67a" transform="translate(-4 -14)"/></g>${burst(50,28,12,'#ffd23a')}<path d="M30 22l4 8M72 24l-4 8M16 50l8 2" stroke="#b3200f" stroke-width="3" stroke-linecap="round"/>`,
+    rag:()=>`<path d="M30 80V50q0-6 5-6t5 6V34q0-6 5-6t5 6v-4q0-6 5-6t5 6v6q0-5 5-5t5 6v26q0 14-14 14H44q-14 0-14-14z" fill="#e0b088" stroke="#5a3a1c" stroke-width="3" stroke-linejoin="round"/><rect x="58" y="14" width="26" height="36" rx="3" fill="#fff4d6" stroke="#5a3a1c" stroke-width="2.5" transform="rotate(14 71 32)"/><path d="M66 24h12M64 32h14" stroke="#b3200f" stroke-width="2.5" transform="rotate(14 71 32)"/><path d="M12 70h14M10 58h12" stroke="#7a4a1e" stroke-width="3" stroke-linecap="round"/>`,
+    pony:()=>`<path d="M24 86q-2-26 8-40q-4-10 0-22q8 2 12 10q14-2 24 8l12 16q2 6-4 8l-10-2q-6 0-10-6l-4 2q4 12 0 24z" fill="#b97a3e" stroke="#3e1f0b" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 24q-14 10-12 34q-8-14 2-30q4-6 10-4z" fill="#3e2412"/><circle cx="62" cy="44" r="3" fill="#1d1208"/><g stroke="#5a3a1c" stroke-width="2"><rect x="66" y="10" width="18" height="26" rx="2" fill="#fff4d6" transform="rotate(-10 75 23)"/><rect x="72" y="14" width="18" height="26" rx="2" fill="#fff4d6" transform="rotate(8 81 27)"/></g><text x="82" y="34" font-size="14" font-weight="bold" fill="#b3200f" text-anchor="middle">3</text>`,
+    plate:()=>`<path d="M50 10l34 10v28q0 26-34 42Q16 74 16 48V20z" fill="#9aa3ad" stroke="${IRON2}" stroke-width="4" stroke-linejoin="round"/><path d="M50 18l26 8v22q0 20-26 34z" fill="#c4ccd4"/><circle cx="50" cy="44" r="10" fill="${GOLD}" stroke="${IRON2}" stroke-width="3"/><g fill="${IRON2}"><circle cx="28" cy="30" r="2.5"/><circle cx="72" cy="30" r="2.5"/><circle cx="50" cy="76" r="2.5"/></g>`,
+    calumet:()=>`<path d="M14 72q14 10 34-6l28-26q6-6 10-2l-2-8" fill="none" stroke="#6a3d1d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 36q8 4 14-6l-8-8q-8 4-6 14z" fill="#8a5a2b" stroke="#3e1f0b" stroke-width="3"/><path d="M20 66l-8 8M26 70l-8 8M32 72l-8 8" stroke="#b3200f" stroke-width="3"/><path d="M76 18q-10-6 0-12t0-8" fill="none" stroke="#bbb" stroke-width="3" stroke-linecap="round"/><path d="M88 14q-10-6 0-12" fill="none" stroke="#ccc" stroke-width="3" stroke-linecap="round"/><path d="M40 60l8-14M50 62l8-12" stroke="#e8dcc0" stroke-width="3"/>`
+  };
   const BG_ICONK=Object.keys(ICON);
   const BASE=(()=>{ try{ const sc=document.currentScript&&document.currentScript.src; if(sc) return sc.replace(/art\.js.*$/,''); }catch(e){} return ''; })();
   const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g5'}" alt="" draggable="false" loading="lazy">`;
-  function icon(k,cls){ return ICON[k]?IMG('cd/'+k,cls):''; }
-  function iconSvg(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICON.bang)()}</svg>`; }
+  function icon(k,cls){ return ICON[k]?IMG('cd/'+k,cls):(ICONX[k]?iconSvg(k,cls):''); }
+  function iconSvg(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICONX[k]||ICON.bang)()}</svg>`; }
 
   /* ---------- lá bài ---------- */
   const T=k=>BG.TYPE[k];
@@ -89,7 +104,20 @@ const BGART=(()=>{
     slab:{s:'a',hair:'#1d1712',hat:'#121212',hatS:'wide',shirt:'#2a2a2a',vest:'#121212',bg:['#6a6a72','#1a1a1f'],stache:'thin',brow:'angry',patch:1,scar:1},
     suzy:{s:'e',hair:'#e8c46a',hat:null,shirt:'#d84a7a',vest:'#7a1f4a',bg:['#ffd0e0','#c0507a'],fem:1,long:1,lip:1,brow:'calm',smile:1,bow:'#d84a7a'},
     vult:{s:'d',hair:'#3a3a3a',hat:'#3b2f26',hatS:'flat',shirt:'#5a4a3a',vest:'#2a2018',bg:['#c9a27a','#5a3a1e'],beard:'stubble',stache:'horse',brow:'angry',hook:1},
-    willy:{s:'a',hair:'#c98a3a',hat:'#d8c08a',hatS:'wide',shirt:'#2e6aa8',vest:'#8a3a1a',bg:['#a8d8ff','#3a7ac0'],brow:'calm',smile:1,young:1,band:'#c0261a'}};
+    willy:{s:'a',hair:'#c98a3a',hat:'#d8c08a',hatS:'wide',shirt:'#2e6aa8',vest:'#8a3a1a',bg:['#a8d8ff','#3a7ac0'],brow:'calm',smile:1,young:1,band:'#c0261a'},
+    miner:{s:'b',hair:'#5a4a3a',hat:'#c9a43a',hatS:'flat',shirt:'#8a6a3a',vest:'#3a4a6a',bg:['#ffe28a','#8a6a1a'],beard:'full',beardC:'#8a6a4a',stache:'big',brow:'calm',smile:1},
+    cardsharp:{s:'a',hair:'#1d1712',hat:'#1d1712',hatS:'bowler',shirt:'#f1ece2',vest:'#7a1f2a',bg:['#7ac08a','#1f5a3a'],stache:'thin',brow:'sly',smile:1,card:1,tie:'#e0b04a'},
+    sniper:{s:'c',hair:'#2a1a10',hat:'#6a5a3a',hatS:'wide',shirt:'#5a6a4a',vest:'#3a3a2a',bg:['#cfe0e8','#5a7a8a'],stache:'horse',brow:'angry',glasses:1},
+    priest:{s:'a',hair:'#8a8a8a',hat:'#1a1a1a',hatS:'flat',shirt:'#1a1a1a',vest:'#1a1a1a',bg:['#e8e0f0','#6a5a8a'],beard:'goatee',beardC:'#9a9a9a',brow:'calm',smile:1,tie:'#f1ece2'},
+    bandit:{s:'d',hair:'#1d1208',hat:'#3a2a1a',hatS:'wide',shirt:'#5a1a1a',vest:'#1a1a1a',bg:['#e07a5a','#5a1a12'],beard:'stubble',stache:'horse',brow:'angry',scar:1,band:'#222'},
+    drover:{s:'e',hair:'#6b3a1a',hat:'#b9884a',hatS:'wide',shirt:'#a8503a',vest:'#6a4a2a',bg:['#f0d49a','#9a6a2a'],stache:'big',brow:'calm',smile:1,band:'#e0b04a'},
+    gambler:{s:'a',hair:'#d9a441',hat:'#2a2a2a',hatS:'flat',shirt:'#f3e6d0',vest:'#2a5a3a',bg:['#b8a0e0','#4a2a7a'],stache:'thin',brow:'sly',smile:1,card:1},
+    vet:{s:'b',hair:'#6a6a6a',hat:'#2a3a5a',hatS:'flat',shirt:'#2a3a5a',vest:'#3a4a7a',bg:['#a0b0d0','#2a3a5a'],beard:'full',beardC:'#9a9a9a',stache:'big',brow:'angry',patch:1},
+    barkeep:{s:'e',hair:'#a8301a',hat:null,shirt:'#f3e6d0',vest:'#7a2e1e',bg:['#ffd0a0','#b8602a'],fem:1,long:1,lip:1,brow:'calm',smile:1,bow:'#e0b04a'},
+    lefty:{s:'a',hair:'#3b2615',hat:'#4a3a2a',hatS:'wide',shirt:'#4a6a8a',vest:'#5a3a1a',bg:['#9ad0b0','#2a6a4a'],stache:'thin',brow:'sly',smile:1,scar:1},
+    underdog:{s:'c',hair:'#2a1a10',hat:'#8a7a5a',hatS:'flat',shirt:'#8a8a7a',vest:'#5a5a4a',bg:['#d8d0c0','#7a7a6a'],brow:'sad',young:1,band:'#7a6a4a'},
+    tinker:{s:'b',hair:'#4a3a2a',hat:'#5a4a3a',hatS:'flat',shirt:'#6a5a4a',vest:'#2a2a2a',bg:['#d0d8e0','#5a6a7a'],stache:'horse',brow:'calm',glasses:1,smile:1}};
+  const NEWCH=new Set(['miner','cardsharp','sniper','priest','bandit','drover','gambler','vet','barkeep','lefty','underdog','tinker']);
   function hat(o){ const c=o.hat, d=WOOD2; if(!c) return o.bow?`<path d="M52 22l-10-7v14zM58 22l10-7v14z" fill="${o.bow}" stroke="#5a1030" stroke-width="1.5"/><circle cx="55" cy="22" r="3.5" fill="${o.bow}" stroke="#5a1030" stroke-width="1.5"/>`:'';
     if(o.hatS==='sombrero') return `<ellipse cx="50" cy="30" rx="44" ry="9" fill="${c}" stroke="#6a4a1a" stroke-width="2"/><path d="M33 30q2-26 17-26t17 26z" fill="${c}" stroke="#6a4a1a" stroke-width="2"/><path d="M34 24h32" stroke="#b3200f" stroke-width="3"/><path d="M10 31q40 8 80 0" fill="none" stroke="#b3200f" stroke-width="2" stroke-dasharray="3 3"/>`;
     if(o.hatS==='bowler') return `<ellipse cx="50" cy="29" rx="24" ry="5" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="M34 29q0-22 16-22t16 22z" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="M34 25h32" stroke="#6a1a1a" stroke-width="3"/>`;
@@ -97,7 +125,7 @@ const BGART=(()=>{
     const w=o.hatS==='flat'?30:36;
     return `<path d="M${50-w} 30q${w} 12 ${w*2} 0q-6-6-14-4H${50-w+14}q-8-2-14 4z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M34 27q-2-20 8-22q8 6 16 0q10 2 8 22z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M35 23q15 4 30 0" stroke="${o.band&&typeof o.band==='string'?o.band:'#3a220e'}" stroke-width="3.5" fill="none"/>
       ${o.feather?'<path d="M64 22q10-14 6-24q-4 12-10 22z" fill="#e8e2d0" stroke="#7a6a4a" stroke-width="1.2"/>':''}`; }
-  function portrait(k,cls){ return P[k]?IMG('ch/'+k,cls||'bgp'):''; }
+  function portrait(k,cls){ return NEWCH.has(k)?portraitSvg(k,cls||'bgp'):(P[k]?IMG('ch/'+k,cls||'bgp'):''); }
   function portraitSvg(k,cls){ const o=P[k]||P.bart, sk=SKIN[o.s], id=U('pg');
     const eyeY=48, br=o.brow==='angry'?`<path d="M38 41l9 3M62 41l-9 3" stroke="#2a1a10" stroke-width="2.6" stroke-linecap="round"/>`:o.brow==='sly'?`<path d="M38 42q5-3 9 0M53 41q5-2 9 2" stroke="#2a1a10" stroke-width="2.3" fill="none" stroke-linecap="round"/>`:`<path d="M38 42q5-2 9 0M53 42q5-2 9 0" stroke="#2a1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
     const eyes=o.patch?`<circle cx="43" cy="${eyeY}" r="2.4" fill="#1d1208"/><ellipse cx="57" cy="${eyeY}" rx="5" ry="4.2" fill="#111"/><path d="M36 40l30 10" stroke="#111" stroke-width="1.6"/>`:`<circle cx="43" cy="${eyeY}" r="2.4" fill="#1d1208"/><circle cx="57" cy="${eyeY}" r="2.4" fill="#1d1208"/>${o.fem?'<path d="M39 46l-2-2M61 46l2-2" stroke="#1d1208" stroke-width="1.3"/>':''}`;
