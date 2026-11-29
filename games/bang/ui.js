@@ -267,9 +267,9 @@ const BGUI=(()=>{
   /* ---------- chạm lá: hiện chức năng ---------- */
   function hideTip(){ const t=document.getElementById('bgtip'); if(t) t.remove(); }
   function cardTip(el,id,extra,ok){ hideTip(); const C=BG.CARDS[id], t=BG.TYPE[C.k]; const tip=document.createElement('div'); tip.id='bgtip';
-    tip.innerHTML=`<b>${t.name}</b><span class="ty ${t.blue?'bl':''}">${t.blue?'Lá xanh · đặt trước mặt':'Lá nâu · dùng 1 lần'}</span><p>${RULE[C.k]||t.sh}</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}<i>Chạm nơi khác để đóng · giữ lâu để xem lớn</i>`;
+    tip.innerHTML=`<b>${t.name}</b><span class="ty ${t.blue?'bl':''}">${t.blue?'Lá xanh · đặt trước mặt':'Lá nâu · dùng 1 lần'}</span><p>${RULE[C.k]||t.sh}</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}<i>Tự ẩn sau vài giây · giữ lâu để xem lớn</i>`;
     document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
-    let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); let y=r.top-h-10; if(y<6) y=Math.min(innerHeight-h-6,r.bottom+10);
+    let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); const bar=root&&root.querySelector('.bgbar'), me=root&&root.querySelector('.bgme'); let lim=r.top; if(bar&&el.closest('.bghand')) lim=Math.min(lim,(me||bar).getBoundingClientRect().top); let y=lim-h-8; if(y<50) y=50;
     tip.style.left=x+'px'; tip.style.top=y+'px'; clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */

@@ -660,3 +660,4 @@ html.bglite #bgkill{background:rgba(40,0,0,.75)}
 @media (max-width:699px),(max-height:520px){.bgme.sher .mn::after{display:none}.bgme .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 .bghand.disc{padding-top:16px}
+#bgtip{pointer-events:none}
