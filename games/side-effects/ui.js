@@ -39,9 +39,9 @@ const SEUI=(()=>{
     const petal=`<svg viewBox="0 0 20 28"><ellipse cx="10" cy="14" rx="8" ry="12" fill="#e75a9a"/></svg>`;
     const caps=`<svg viewBox="0 0 60 26"><rect x="1" y="1" width="30" height="24" rx="12" fill="#ff4f7a"/><rect x="29" y="1" width="30" height="24" rx="12" fill="#fff"/></svg>`;
     const spr=(n,svg,css)=>{ for(let i=0;i<n;i++) h+=`<i class="p" style="left:${R(0,100)}%;--d:${R(0,1.2)}s;--t:${R(1.4,2.4)}s;--s:${R(.6,1.4)};--r:${R(-200,200)}deg;--x:${R(-60,60)}px;top:${css==='up'?'100':R(-10,100)}%">${svg}</i>`; };
-    if(kind==='drug'){ spr(Q(26),caps,'fall'); h+='<div class="glow" style="--c:#7dffd0"></div>'; }
+    if(kind==='drug'){ spr(Q(26),caps,'fall'); h+='<div class="glow" style="--c:#a8c9a0"></div>'; }
     else if(kind==='ther'){ for(let i=0;i<Q(22);i++) h+=`<i class="orb" style="left:${R(0,100)}%;--d:${R(0,1.4)}s;--t:${R(1.8,3)}s;--s:${R(.6,1.6)}"></i>`; h+='<div class="glow" style="--c:#9fd4ff"></div><div class="wave"></div>'; }
-    else if(d==='madness'){ h+=`<svg class="spin" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#ff4fd8" stroke-width="3"/></svg><svg class="spin r" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#7dffd0" stroke-width="2"/></svg><div class="glow flick" style="--c:#ff4fd8"></div>`; }
+    else if(d==='madness'){ h+=`<svg class="spin" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#b58ad6" stroke-width="3"/></svg><svg class="spin r" viewBox="-100 -100 200 200"><path d="${spiralPath()}" fill="none" stroke="#a8c9a0" stroke-width="2"/></svg><div class="glow flick" style="--c:#b58ad6"></div>`; }
     else if(d==='despair'||d==='depression'){ for(let i=0;i<Q(46);i++) h+=`<i class="rain" style="left:${R(0,100)}%;--d:${R(0,1)}s;--t:${R(.5,.9)}s"></i>`; h+='<div class="dark"></div>'; }
     else if(d==='tremors'){ h+='<div class="glow" style="--c:#ffb24a"></div>'; for(let i=0;i<Q(10);i++) h+=`<b class="zig" style="top:${R(5,95)}%;left:${R(0,90)}%;--d:${R(0,.8)}s"></b>`; }
     else if(d==='gambling'){ spr(Q(24),coin,'fall'); }

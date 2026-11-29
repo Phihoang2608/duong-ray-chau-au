@@ -2,14 +2,14 @@
 /* Mỗi người có một "Tâm trí" (psyche) gồm các rối loạn. Ai điều trị hết rối loạn của mình trước thì thắng.
    Lá bài: 'd:x' rối loạn, 'r:x' thuốc của rối loạn x, 't' liệu pháp, 'e' cơn kịch phát. */
 const SE_DIS={
-  madness:   {n:'Điên loạn',          drug:'Calmex',   cause:['tremors'],                          ep:['Người bị nhắm phải','bỏ hết thuốc đang dùng'],  epS:'Bỏ hết thuốc đang dùng',          icon:'🌀', c:'#ff4fd8'},
-  despair:   {n:'Ý nghĩ tuyệt vọng',  drug:'Lumira',   cause:['madness'],                          ep:['Người bị nhắm phải','bỏ cả bài trên tay'],       epS:'Bỏ cả bài trên tay',               icon:'🌧️', c:'#7aa7ff'},
-  depression:{n:'Trầm cảm',           drug:'Sunnidol', cause:['despair','impotence','anorexia'],   ep:['Người bị nhắm','nghỉ 1 lượt'],                   epS:'Nghỉ 1 lượt',                       icon:'🌑', c:'#5fb3c9'},
-  tremors:   {n:'Run rẩy',            drug:'Steadyn',  cause:['gambling','depression','madness'],  ep:['Bỏ 3 lá trong 5 giây,','không kịp thì bỏ hết'],  epS:'Bỏ 3 lá trong 5 giây, không kịp thì bỏ hết', icon:'✋', c:'#ffb24a'},
-  gambling:  {n:'Nghiện cờ bạc',      drug:'Stoppol',  cause:['impotence'],                        ep:['Người đánh rút ngẫu','nhiên 3 lá trên tay bạn'], epS:'Người đánh rút ngẫu nhiên 3 lá của bạn', icon:'🎲', c:'#ffd84a'},
-  anxiety:   {n:'Lo âu',              drug:'Peacil',   cause:['despair','depression','madness'],  ep:['Lộ bài cho người đánh,','họ lấy đi 1 lá'],       epS:'Lộ bài, người đánh lấy 1 lá',    icon:'👁️', c:'#fff06a'},
-  impotence: {n:'Bất lực',            drug:'Vigora',   cause:['anxiety'],                          ep:['Không được đánh bài','trong 1 lượt'],            epS:'Không được đánh bài 1 lượt',        icon:'🥀', c:'#ff8fc2'},
-  anorexia:  {n:'Biếng ăn',           drug:null,       cause:[],                                   ep:['Không được rút bài','trong 1 lượt'],             epS:'Không được rút bài 1 lượt',         icon:'🍽️', c:'#9ff0e0'}
+  madness:   {n:'Điên loạn',          drug:'Calmex',   cause:['tremors'],                          ep:['Người bị nhắm phải','bỏ hết thuốc đang dùng'],  epS:'Bỏ hết thuốc đang dùng',          icon:'🌀', c:'#b58ad6'},
+  despair:   {n:'Ý nghĩ tuyệt vọng',  drug:'Lumira',   cause:['madness'],                          ep:['Người bị nhắm phải','bỏ cả bài trên tay'],       epS:'Bỏ cả bài trên tay',               icon:'🌧️', c:'#8aa3c9'},
+  depression:{n:'Trầm cảm',           drug:'Sunnidol', cause:['despair','impotence','anorexia'],   ep:['Người bị nhắm','nghỉ 1 lượt'],                   epS:'Nghỉ 1 lượt',                       icon:'🌑', c:'#7fa8b0'},
+  tremors:   {n:'Run rẩy',            drug:'Steadyn',  cause:['gambling','depression','madness'],  ep:['Bỏ 3 lá trong 5 giây,','không kịp thì bỏ hết'],  epS:'Bỏ 3 lá trong 5 giây, không kịp thì bỏ hết', icon:'✋', c:'#d19a5a'},
+  gambling:  {n:'Nghiện cờ bạc',      drug:'Stoppol',  cause:['impotence'],                        ep:['Người đánh rút ngẫu','nhiên 3 lá trên tay bạn'], epS:'Người đánh rút ngẫu nhiên 3 lá của bạn', icon:'🎲', c:'#d4b85a'},
+  anxiety:   {n:'Lo âu',              drug:'Peacil',   cause:['despair','depression','madness'],  ep:['Lộ bài cho người đánh,','họ lấy đi 1 lá'],       epS:'Lộ bài, người đánh lấy 1 lá',    icon:'👁️', c:'#cfc27a'},
+  impotence: {n:'Bất lực',            drug:'Vigora',   cause:['anxiety'],                          ep:['Không được đánh bài','trong 1 lượt'],            epS:'Không được đánh bài 1 lượt',        icon:'🥀', c:'#c47a94'},
+  anorexia:  {n:'Biếng ăn',           drug:null,       cause:[],                                   ep:['Không được rút bài','trong 1 lượt'],             epS:'Không được rút bài 1 lượt',         icon:'🍽️', c:'#9cc4b8'}
 };
 const SE_KEYS=Object.keys(SE_DIS);
 const SE_TREM_MS=5000;
