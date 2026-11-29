@@ -1,6 +1,6 @@
 /* ===================== GÁNH XIẾC — giao diện rạp xiếc ===================== */
-body.ingame{background:radial-gradient(ellipse 90% 60% at 50% -8%,#a52a3a 0%,#6e1627 38%,#3a0d1c 72%,#220812 100%) fixed;color:#f6e7c6}
-body.ingame::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 92px)}
+body.ingame{background:#3b1423;color:#f6e7c6}
+body.ingame .tb-bg{display:none!important}
 body.ingame .tb-top{background:rgba(34,8,18,.82);border-bottom:1px solid #f6d36b55;backdrop-filter:blur(10px)}
 body.ingame .tb-top h1{background:none;color:#f6d36b;-webkit-text-fill-color:#f6d36b;text-shadow:0 1px 0 #0006}
 body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{text-decoration:none;background:linear-gradient(180deg,#fff8e6,#f1dca6);color:#5a1a1a;border:1px solid #d8b865;border-radius:12px;box-shadow:0 2px 0 #b8862b,0 3px 6px #0005}
@@ -28,12 +28,11 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 
 /* sân khấu */
 .gx-arena{position:relative;border-radius:26px;padding:10px 12px 14px;min-height:200px;text-align:center;color:#f6e7c6;
-  background:radial-gradient(ellipse 70% 90% at 50% 0%,rgba(255,236,170,.55) 0%,rgba(255,200,110,.18) 45%,transparent 75%),linear-gradient(180deg,#34204a 0%,#1d1030 70%,#150a24 100%);
-  border:5px solid #f6d36b;box-shadow:0 0 0 3px #8a1a28,0 0 0 6px #f6d36b,0 14px 30px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.55);transition:box-shadow .15s}
+  background:#241338;
+  border:5px solid #f6d36b;box-shadow:0 0 0 3px #8a1a28,0 0 0 6px #f6d36b,0 14px 30px rgba(0,0,0,.6),transition:box-shadow .15s}
 .gx-arena::before{content:"";position:absolute;inset:-14px;border-radius:34px;pointer-events:none;border:6px dotted #ffe08a;opacity:.95;filter:drop-shadow(0 0 4px #ffb703);animation:gxbulb 1.6s steps(2,jump-none) infinite}
 @keyframes gxbulb{0%{opacity:1}50%{opacity:.55}100%{opacity:1}}
-.gx-arena::after{content:"";position:absolute;left:8%;right:8%;bottom:8px;height:16px;border-radius:50%;background:radial-gradient(ellipse,#0007,#0000 70%);pointer-events:none}
-.gx-arena.hot{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd166,0 0 34px 12px rgba(255,209,102,.85),inset 0 0 40px rgba(0,0,0,.4)}
+.gx-arena.hot{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd166,0 0 34px 12px rgba(255,209,102,.85)}
 .gx-arena .hd{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#f6d36b;font-weight:bold;letter-spacing:.3px}
 .gx-arena .tag{background:linear-gradient(180deg,#d83a44,#9c1a24);color:#fff6e0;border:1px solid #f6d36b;border-radius:12px;padding:2px 14px;font-weight:bold;font-size:15px;box-shadow:0 2px 4px #0006}
 .gx-arena .row{display:flex;justify-content:center;margin:12px 0 4px;position:relative;z-index:1}
@@ -68,7 +67,7 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 
 /* tay bài */
 .gx-hand{position:relative;margin:6px auto 0;touch-action:pan-y}
-.gx-hand::before{content:"";position:absolute;left:-8px;right:-8px;bottom:-12px;height:calc(100% - 22px);border-radius:20px;z-index:0;background:linear-gradient(180deg,#0000,#00000055);box-shadow:inset 0 -3px 0 #f6d36b44}
+.gx-hand::before{content:"";position:absolute;left:-8px;right:-8px;bottom:-12px;height:calc(100% - 22px);border-radius:20px;z-index:0;background:#0000003d;border-bottom:3px solid #f6d36b44}
 .gx-hand .gxc{position:absolute;bottom:0;cursor:pointer;transition:transform .15s}
 .gx-hand .gxc.sel{transform:translateY(-22px);filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 4px 4px rgba(0,0,0,.5))}
 .gx-hand .gxc.sel img{outline:3px solid #ffd166;outline-offset:-3px;border-radius:12px}
