@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luật chơi Ba Cây</title>
+<meta name="description" content="Hướng dẫn chơi chi tiết Ba Cây: Chia 3 lá, lật lên, so nút ăn cả bàn">
+<link rel="icon" href="../../pwa/icon-192.png">
+<style>
+:root{--bg:radial-gradient(120% 70% at 50% 20%,#a02a2a,#5e1018 60%,#2a060c) fixed;--top1:#c8433a;--top2:#6e1018;--gold:#f0c85a;--goldl:#fff2b8;--goldd:#b07a20;--cream:#fdeee0;--ink:#331018;--h2:#a02828;--h3:#1f6a4a;--box1:#fff6e6;--box2:#f2dcb8;--th1:#c8433a;--th2:#6e1018;--vd:#fff0d6;--vdb:#e8b868;--num1:#d64a3a;--num2:#6e1018;--stripe:}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:radial-gradient(120% 70% at 50% 20%,#a02a2a,#5e1018 60%,#2a060c) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,var(--top1),var(--top2));border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--top1),var(--top2));color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--goldl),var(--gold) 60%,var(--goldd));color:#1a1208;border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,var(--top1),var(--top2));box-shadow:inset 0 0 0 6px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.18)}
+@media (max-width:520px){.hero h1{font-size:32px}}
+.hero .sub{margin:0 0 12px;font-style:italic;opacity:.92}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--gold);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--box1),var(--box2));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--h2);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,var(--num1),var(--num2));border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--h3)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:var(--vd);border:2px solid var(--vdb);position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,var(--num1),var(--num2));border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.7)}
+table.t th{background:linear-gradient(180deg,var(--th1),var(--th2));color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid rgba(0,0,0,.12);vertical-align:middle}
+table.t tr:nth-child(even) td{background:rgba(0,0,0,.045)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:bold;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.big{font-size:34px;line-height:1;vertical-align:-4px}
+footer.end{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
+@media print{
+ body{background:#fff!important;color:#000;font-size:12.5pt}
+ header.top,nav.toc,.btn{display:none!important}
+ .hero{background:#fff!important;border:2px solid #444;box-shadow:none;color:#000;break-inside:avoid}
+ .hero h1{color:#000;text-shadow:none}.fact{background:#fff;border:1px solid #888}.fact b{color:#000}
+ section.box{background:#fff!important;border:1.5px solid #666;box-shadow:none;break-inside:auto}
+ section.box h2,section.box h3{break-after:avoid}
+ .vd,.note,.tip,table.t tr{break-inside:avoid}
+ table.t th{background:#ddd!important;color:#000!important}
+ .vd::before{background:#999!important;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Ba Cây</span><button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button></header>
+<main>
+<div class="hero"><div><h1>Ba Cây</h1><p class="sub">Chia 3 lá, lật lên, so nút ăn cả bàn</p><div class="facts"><div class="fact"><b>Số người chơi</b>2 đến 8 (có thể thêm máy)</div><div class="fact"><b>Xu bắt đầu</b>1.000 (hết xu được tiếp tế 500)</div><div class="fact"><b>Bộ bài</b>52 lá</div><div class="fact"><b>Mục tiêu</b>Có nhiều nút nhất</div></div></div><img class="cv" src="assets/cover.jpg" alt="Ba Cây"></div>
+<nav class="toc"><a href="#gioi-thieu">1. Giới thiệu</a><a href="#van">2. Một ván</a><a href="#nut">3. Tính nút</a><a href="#xep">4. Xếp hạng</a><a href="#meo">5. Mẹo</a></nav>
+<section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2><p>Ba Cây (bài cào) là trò chơi nhanh cho 2 đến 8 người. Mỗi người nhận <b>3 lá úp</b>, lật lên và so <b>nút</b>. Người cao nhất ăn hết tiền trên bàn. Xu ảo chỉ để giải trí.</p></section><section class="box" id="van"><h2><span class="no">2</span>Một ván chơi</h2><ol><li>Mọi người góp <b>tiền cược</b> vào bàn. Chủ phòng chọn mức: <b>20, 50, 100 hoặc 200</b> xu (mặc định 50).</li><li>Mỗi người nhận 3 lá úp.</li><li>Bấm <b>Lật bài</b> (hoặc chờ 12 giây) để mở.</li><li>Cả bàn so nút. Người thắng <b>ăn hết</b> tiền trên bàn.</li><li>Ván mới tự bắt đầu sau vài giây.</li></ol><div class="note"><b>Nhớ:</b> Mỗi người bắt đầu với 1.000 xu. Hết xu được tiếp tế 500 xu.</div></section><section class="box" id="nut"><h2><span class="no">3</span>Cách tính nút</h2><table class="t "><tr><th>Lá</th><th>Điểm</th></tr><tr><td>A</td><td>1</td></tr><tr><td>2 đến 9</td><td>Theo số</td></tr><tr><td>10, J, Q, K</td><td>0</td></tr></table><p>Cộng điểm 3 lá, <b>lấy số hàng đơn vị</b>. Đó là số nút của bạn (từ 0 đến 9).</p><div class="vd">Bài 7 + 8 + 5 = 20, hàng đơn vị là 0, vậy bạn có <b>0 nút</b> (gọi là bù). Bài 9 + 9 + 1 = 19, bạn có <b>9 nút</b>.</div></section><section class="box" id="xep"><h2><span class="no">4</span>Ai thắng?</h2><ol><li><b>Ba tiên</b> (cả 3 lá đều là J, Q, K) lớn nhất.</li><li>Nhiều nút hơn thì thắng. 9 nút lớn nhất, 0 nút nhỏ nhất.</li><li>Bằng nút thì so <b>lá cao nhất</b>: so chất trước, <b>Rô &gt; Cơ &gt; Bích &gt; Nhép</b>, cùng chất thì A lớn nhất rồi tới K, Q, J...</li></ol><div class="vd">An có 6 nút với lá cao nhất là Q♦, Bình cũng 6 nút nhưng lá cao nhất là K♥. Chất Rô thắng chất Cơ, nên An thắng.</div></section><section class="box" id="meo"><h2><span class="no">5</span>Mẹo chơi</h2><ul><li>Game chủ yếu là may rủi. Bạn không quyết được gì sau khi chia, nên chọn mức cược hợp với số xu của mình.</li><li>Hãy nhớ 10, J, Q, K đều là 0 nút: bài có nhiều hình thường chỉ được 0 hoặc 1 nút.</li><li>Bắt gặp Ba tiên thì chắc thắng, chỉ thua Ba tiên khác có lá cao hơn.</li></ul></section>
+<footer class="end">Phi Board Games · Luật chơi Ba Cây</footer>
+</main>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>

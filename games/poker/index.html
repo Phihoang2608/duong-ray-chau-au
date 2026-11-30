@@ -41,7 +41,7 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 @media (max-height:520px){ .pk .center{top:36%} .pk .board .pc,.pk .slot{--cw:36px;width:36px} .pk .board{margin-bottom:4px} .pk .st{display:none} .pk .pot{font-size:13px;margin:0} .ctrl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px} .ctrl .rz input{width:150px} }
 .tbtn.gold{border:none;color:#3d2a00;background:linear-gradient(135deg,#fde047,#f59e0b);font-weight:bold}
 `;
-Table.init({ id:'poker', prefix:'pk', title:'Poker Texas Hold\'em', tagline:'2 lá tẩy, 5 lá chung — tố, theo hay bỏ',
+Table.init({ rulesUrl:'luat.html', id:'poker', prefix:'pk', title:'Poker Texas Hold\'em', tagline:'2 lá tẩy, 5 lá chung — tố, theo hay bỏ',
   minPlayers:2, maxPlayers:8, botOptions:[1,2,3,4,5,6,7], defaultBots:4, turnLimit:30, botDelay:400, css:CSS,
   newGame:PK.newGame, apply:PK.apply, tick:PK.tick, whoActs:PK.whoActs, botAction:PK.botAction, timeoutAction:PK.timeoutAction,
   render:PKUI.render, tickView:PKUI.tickView,

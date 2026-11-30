@@ -23,7 +23,7 @@
 <script src="art.js"></script>
 <script src="ui.js"></script>
 <script>
-Table.init({ diceOrder:true, id:'bien-muoi', prefix:'bm', title:'Biển Muối & Thuyền Giấy', tagline:'Gom bài, đánh cặp, hô DỪNG đúng lúc',
+Table.init({ rulesUrl:'luat.html', diceOrder:true, id:'bien-muoi', prefix:'bm', title:'Biển Muối & Thuyền Giấy', tagline:'Gom bài, đánh cặp, hô DỪNG đúng lúc',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:60, botDelay:700, difficulty:true,
   newGame:BM.newGame, apply:BM.apply, tick:BM.tick, whoActs:BM.whoActs, botAction:BM.botAction, timeoutAction:BM.timeoutAction,
   render:BMUI.render, tickView:BMUI.tickView,

@@ -58,7 +58,7 @@ const CSS=`
 @media (max-width:900px){ .tlog{display:none} .seat.left,.seat.right{top:38%} .seat .fan{display:none} }
 @media (max-height:520px){ .round{display:none} .seat.top{top:6px} .center{top:47%!important} .center .pc{--cw:42px} .plabel{font-size:13px}  .tl-table{height:calc(100vh - 50px);min-height:0;padding:4px} .pc{--cw:clamp(40px,5vw,60px)} .seat .fan{display:none} .mine{bottom:4px;gap:3px} .center{top:40%} .tlog{display:none} }
 `;
-Table.init({ id:'tien-len', prefix:'tl', title:'Tú Lơ Khơ — Tiến Lên', tagline:'Tiến Lên miền Nam: ai đánh hết bài trước sẽ thắng',
+Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Khơ — Tiến Lên', tagline:'Tiến Lên miền Nam: ai đánh hết bài trước sẽ thắng',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:3, turnLimit:30, botDelay:1100, css:CSS,
   newGame:TL.newGame, apply:TL.apply, whoActs:TL.whoActs, botAction:TL.botAction, timeoutAction:TL.timeoutAction,
   render:TLUI.render, tickView:TLUI.tickView,

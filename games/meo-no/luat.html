@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luật chơi Mèo Nổ</title>
+<meta name="description" content="Hướng dẫn chơi chi tiết Mèo Nổ: Rút bài, né bom, sống sót cuối cùng">
+<link rel="icon" href="../../pwa/icon-192.png">
+<style>
+:root{--bg:radial-gradient(circle at 50% 20%,rgba(255,170,60,.35),transparent 55%),repeating-conic-gradient(from 0deg at 50% 25%,#3b1670 0 10deg,#4b1f8a 10deg 20deg) fixed;--top1:#ff8a1f;--top2:#d6370f;--gold:#ffd23f;--goldl:#fff2b0;--goldd:#e07a00;--cream:#fff4d6;--ink:#2a1240;--h2:#c42a0e;--h3:#6a2bb8;--box1:#fff6df;--box2:#ffe6b0;--th1:#8a3ad8;--th2:#4b1f8a;--vd:#fff2c2;--vdb:#ffb02e;--num1:#ff6a1f;--num2:#c42a0e;--stripe:}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:radial-gradient(circle at 50% 20%,rgba(255,170,60,.35),transparent 55%),repeating-conic-gradient(from 0deg at 50% 25%,#3b1670 0 10deg,#4b1f8a 10deg 20deg) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,var(--top1),var(--top2));border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--top1),var(--top2));color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--goldl),var(--gold) 60%,var(--goldd));color:#1a1208;border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,var(--top1),var(--top2));box-shadow:inset 0 0 0 6px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.18)}
+@media (max-width:520px){.hero h1{font-size:32px}}
+.hero .sub{margin:0 0 12px;font-style:italic;opacity:.92}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--gold);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--box1),var(--box2));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--h2);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,var(--num1),var(--num2));border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--h3)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:var(--vd);border:2px solid var(--vdb);position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,var(--num1),var(--num2));border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.7)}
+table.t th{background:linear-gradient(180deg,var(--th1),var(--th2));color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid rgba(0,0,0,.12);vertical-align:middle}
+table.t tr:nth-child(even) td{background:rgba(0,0,0,.045)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:bold;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.big{font-size:34px;line-height:1;vertical-align:-4px}
+footer.end{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
+@media print{
+ body{background:#fff!important;color:#000;font-size:12.5pt}
+ header.top,nav.toc,.btn{display:none!important}
+ .hero{background:#fff!important;border:2px solid #444;box-shadow:none;color:#000;break-inside:avoid}
+ .hero h1{color:#000;text-shadow:none}.fact{background:#fff;border:1px solid #888}.fact b{color:#000}
+ section.box{background:#fff!important;border:1.5px solid #666;box-shadow:none;break-inside:auto}
+ section.box h2,section.box h3{break-after:avoid}
+ .vd,.note,.tip,table.t tr{break-inside:avoid}
+ table.t th{background:#ddd!important;color:#000!important}
+ .vd::before{background:#999!important;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Mèo Nổ</span><button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button></header>
+<main>
+<div class="hero"><div><h1>Mèo Nổ</h1><p class="sub">Rút bài, né bom, sống sót cuối cùng</p><div class="facts"><div class="fact"><b>Số người chơi</b>2 đến 5 (có thể thêm máy)</div><div class="fact"><b>Thời gian</b>Khoảng 10 đến 15 phút</div><div class="fact"><b>Bộ bài</b>Mèo Nổ, Gỡ Bom, bài hành động và 5 loại mèo</div><div class="fact"><b>Mục tiêu</b>Là người sống sót cuối cùng</div></div></div><img class="cv" src="assets/cover.jpg" alt="Mèo Nổ"></div>
+<nav class="toc"><a href="#gioi-thieu">1. Giới thiệu</a><a href="#bo-bai">2. Bộ bài</a><a href="#chuan-bi">3. Chuẩn bị</a><a href="#luot">4. Lượt chơi</a><a href="#mon">5. Mèo Nổ và Gỡ Bom</a><a href="#la">6. Các lá hành động</a><a href="#meo">7. Bộ bài mèo</a><a href="#thang">8. Thắng thua</a><a href="#may">9. Chơi cùng máy</a><a href="#meo-hay">10. Mẹo</a></nav>
+<section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2><p>Mèo Nổ là trò chơi bài siêu vui cho 2 đến 5 người. Mọi người thay phiên <b>rút bài</b>, nhưng trong chồng bài có giấu những chú <b>Mèo Nổ</b>. Ai rút phải Mèo Nổ mà không có <b>Gỡ Bom</b> thì nổ tung và bị loại. Người <b>sống sót cuối cùng</b> thắng.</p></section><section class="box" id="bo-bai"><h2><span class="no">2</span>Bộ bài</h2><table class="t "><tr><th>Lá bài</th><th>Số lượng</th><th>Tác dụng nhanh</th></tr><tr><td><b>Mèo Nổ</b></td><td>Số người chơi trừ 1</td><td>Rút trúng thì nổ, trừ khi có Gỡ Bom</td></tr><tr><td><b>Gỡ Bom</b></td><td>6</td><td>Cứu bạn khỏi Mèo Nổ</td></tr><tr><td><b>Từ Chối</b></td><td>5</td><td>Hủy một lá vừa đánh</td></tr><tr><td><b>Tấn Công</b></td><td>4</td><td>Kết thúc lượt không rút, người kế phải chơi 2 lượt</td></tr><tr><td><b>Bỏ Lượt</b></td><td>4</td><td>Kết thúc lượt không cần rút</td></tr><tr><td><b>Nhờ Vả</b></td><td>4</td><td>Bắt người khác đưa bạn 1 lá</td></tr><tr><td><b>Xáo Bài</b></td><td>4</td><td>Xáo chồng rút</td></tr><tr><td><b>Xem Tương Lai</b></td><td>5</td><td>Xem lén 3 lá trên cùng</td></tr><tr><td><b>5 loại bài mèo</b></td><td>4 lá mỗi loại</td><td>Chỉ có tác dụng khi đánh theo đôi hoặc ba</td></tr></table><p>5 loại mèo: Phi Hành Gia, Đầu Bếp, Cướp Biển, Pháp Sư, Ninja.</p></section><section class="box" id="chuan-bi"><h2><span class="no">3</span>Chuẩn bị</h2><ol><li>Bỏ <b>Mèo Nổ</b> và <b>Gỡ Bom</b> ra ngoài. Trộn các lá còn lại, chia mỗi người <b>7 lá</b>.</li><li>Mỗi người nhận thêm <b>1 lá Gỡ Bom</b> (tổng 8 lá trên tay).</li><li>Cho vào chồng rút các Gỡ Bom còn dư và <b>số Mèo Nổ = số người trừ 1</b>, rồi trộn lại.</li><li>Chơi theo chiều kim đồng hồ.</li></ol><div class="vd">4 người chơi: chồng rút có 3 Mèo Nổ. Mỗi người cầm 7 lá và 1 Gỡ Bom. 6 Gỡ Bom trừ 4 đã chia, còn 2 Gỡ Bom bỏ vào chồng rút cùng 3 Mèo Nổ.</div></section><section class="box" id="luot"><h2><span class="no">4</span>Lượt chơi</h2><ol><li><b>Đánh bao nhiêu lá tùy ý</b> (hoặc không đánh lá nào).</li><li>Bắt buộc <b>rút 1 lá</b> từ chồng để kết thúc lượt (trừ khi đã đánh Bỏ Lượt hoặc Tấn Công).</li></ol><div class="note"><b>Nhớ:</b> Chỉ khi bạn rút lá, lượt mới kết thúc. Nếu quên rút, bạn vẫn phải rút trước khi chuyển lượt.</div></section><section class="box" id="mon"><h2><span class="no">5</span>Rút trúng Mèo Nổ</h2><ul><li>Có <b>Gỡ Bom</b>: đánh nó để cứu mình. Sau đó bạn <b>tự giấu lá Mèo Nổ</b> lại vào chồng rút ở vị trí tùy chọn (bạn chọn nó nằm cách mặt trên bao nhiêu lá). Chỉ mình bạn biết vị trí.</li><li><b>Không có Gỡ Bom</b>: bạn nổ tung và bị loại. Bài của bạn bỏ đi.</li></ul><div class="tip"><b>Mẹo:</b> Giấu Mèo Nổ ngay lá trên cùng khi người kế tiếp sắp rút, hoặc chôn thật sâu để cả bàn quên mất.</div></section><section class="box" id="la"><h2><span class="no">6</span>Các lá hành động</h2><h3>Tấn Công</h3><p>Kết thúc lượt của bạn <b>mà không rút bài</b>. Người kế tiếp phải chơi <b>2 lượt liên tiếp</b>.</p><h3>Bỏ Lượt</h3><p>Kết thúc lượt <b>không cần rút</b>. Nếu bạn đang phải chơi nhiều lượt, Bỏ Lượt chỉ bỏ một lượt.</p><h3>Nhờ Vả</h3><p>Chọn 1 người. Họ <b>tự chọn</b> 1 lá trên tay đưa cho bạn.</p><h3>Xáo Bài</h3><p>Xáo chồng rút. Mèo Nổ bạn đã giấu cũng bị xáo mất vị trí.</p><h3>Xem Tương Lai</h3><p>Xem lén <b>3 lá trên cùng</b> chồng rút, không cho ai thấy.</p><h3>Từ Chối</h3><p>Hủy một lá vừa đánh (trừ Mèo Nổ và Gỡ Bom). Từ Chối cũng có thể bị Từ Chối lại, và cứ thế tiếp tục: số lần Từ Chối lẻ thì lá bị hủy, số lần chẵn thì lá vẫn có tác dụng.</p><div class="note"><b>Nhớ:</b> Mỗi lá đánh ra có <b>cửa sổ chờ khoảng 3 giây</b> để mọi người kịp bấm Từ Chối. Khi không ai còn Từ Chối trên tay, cửa sổ chỉ chờ rất ngắn.</div></section><section class="box" id="meo"><h2><span class="no">7</span>Bài mèo</h2><p>Lá mèo không có tác dụng khi đánh một mình. Hãy đánh theo bộ:</p><ul><li><b>2 lá giống nhau</b>: lấy <b>ngẫu nhiên</b> 1 lá từ tay người bạn chọn.</li><li><b>3 lá giống nhau</b>: chọn người và <b>gọi tên</b> một loại bài. Nếu họ có thì phải đưa cho bạn, không có thì bạn không được gì.</li></ul><p>Bộ bài mèo cũng có thể bị Từ Chối như các lá khác.</p></section><section class="box" id="thang"><h2><span class="no">8</span>Thắng thua</h2><p>Người bị loại lần lượt cho đến khi chỉ còn <b>1 người sống sót</b>. Người đó thắng.</p></section><section class="box" id="may"><h2><span class="no">9</span>Chơi cùng máy</h2><p>Bạn có thể thêm 1 đến 4 máy (tổng tối đa 5 người). Máy có 3 độ khó. Mỗi lượt có giới hạn 45 giây, hết giờ máy sẽ chơi thay.</p></section><section class="box" id="meo-hay"><h2><span class="no">10</span>Mẹo chơi</h2><ul><li>Giữ Gỡ Bom thật chặt, đừng để bị Nhờ Vả hay bài mèo lấy mất.</li><li>Xem Tương Lai trước khi rút: thấy Mèo Nổ ở lá đầu thì đánh Bỏ Lượt hoặc Tấn Công.</li><li>Tấn Công đúng lúc chồng sắp có Mèo Nổ là cách đẩy bom sang người khác.</li><li>Giữ một lá Từ Chối để cứu lá quan trọng của mình.</li><li>Càng ít người, mỗi lá trong chồng càng nguy hiểm: nhớ đếm số Mèo Nổ còn lại.</li></ul></section>
+<footer class="end">Phi Board Games · Luật chơi Mèo Nổ</footer>
+</main>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>

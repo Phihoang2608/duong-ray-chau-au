@@ -33,7 +33,7 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 @media (max-height:520px){ .tbl{margin-top:14px;height:calc(100vh - 150px);min-height:250px} .ctrl{margin-top:16px;padding:6px 10px} .xlog,.note{display:none} .tbl .arc{display:none} }
 .tbl .pot{display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(0,0,0,.25);border-radius:20px;padding:4px 14px 4px 4px;margin-bottom:8px;font-size:15px}.tbl .pot b{color:#fde047;font-size:19px}
 `;
-Table.init({ id:'ba-cay', prefix:'b3', title:'Ba Cây', tagline:'Mỗi người 3 lá, ai nhiều nút nhất ăn cả bàn',
+Table.init({ rulesUrl:'luat.html', id:'ba-cay', prefix:'b3', title:'Ba Cây', tagline:'Mỗi người 3 lá, ai nhiều nút nhất ăn cả bàn',
   minPlayers:2, maxPlayers:8, botOptions:[1,2,3,4,5,6,7], defaultBots:3, botDelay:500, css:CSS,
   newGame:BCY.newGame, apply:BCY.apply, tick:BCY.tick, whoActs:BCY.whoActs, botAction:BCY.botAction,
   render:BCYUI.render, tickView:BCYUI.tickView,

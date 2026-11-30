@@ -23,7 +23,7 @@
 <script src="art.js?v=belt11"></script>
 <script src="ui.js?v=belt11"></script>
 <script>
-Table.init({ id:'tiec-sushi', prefix:'ts', title:'Tiệc Sushi Chuyền Tay', tagline:'Chọn 1 lá, chuyền phần còn lại, gom món ngon nhất',
+Table.init({ rulesUrl:'luat.html', id:'tiec-sushi', prefix:'ts', title:'Tiệc Sushi Chuyền Tay', tagline:'Chọn 1 lá, chuyền phần còn lại, gom món ngon nhất',
   minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:2, turnLimit:40, botDelay:650, difficulty:true,
   newGame:TS.newGame, apply:TS.apply, tick:TS.tick, whoActs:TS.whoActs, botAction:TS.botAction, timeoutAction:TS.timeoutAction,
   render:TSUI.render, tickView:TSUI.tickView,

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luật chơi Biển Muối &amp; Thuyền Giấy</title>
+<meta name="description" content="Hướng dẫn chơi chi tiết Biển Muối &amp; Thuyền Giấy: Bài nhẹ nhàng, gom cặp, hô dừng hoặc cược cơ hội cuối">
+<link rel="icon" href="../../pwa/icon-192.png">
+<style>
+:root{--bg:linear-gradient(180deg,#2a7f9a,#164a62) fixed;--top1:#2f8fa8;--top2:#14506a;--gold:#f0c870;--goldl:#fff3cf;--goldd:#b98a38;--cream:#eefaff;--ink:#143040;--h2:#14607a;--h3:#c25a3a;--box1:#fdf8ec;--box2:#efe5cb;--th1:#2f8fa8;--th2:#14506a;--vd:#f2f9fb;--vdb:#8ec5d4;--num1:#3aa0bc;--num2:#14506a;--stripe:}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:linear-gradient(180deg,#2a7f9a,#164a62) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,var(--top1),var(--top2));border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--top1),var(--top2));color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--goldl),var(--gold) 60%,var(--goldd));color:#1a1208;border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,var(--top1),var(--top2));box-shadow:inset 0 0 0 6px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.18)}
+@media (max-width:520px){.hero h1{font-size:32px}}
+.hero .sub{margin:0 0 12px;font-style:italic;opacity:.92}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--gold);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--box1),var(--box2));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--h2);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,var(--num1),var(--num2));border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--h3)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:var(--vd);border:2px solid var(--vdb);position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,var(--num1),var(--num2));border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.7)}
+table.t th{background:linear-gradient(180deg,var(--th1),var(--th2));color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid rgba(0,0,0,.12);vertical-align:middle}
+table.t tr:nth-child(even) td{background:rgba(0,0,0,.045)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:bold;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.big{font-size:34px;line-height:1;vertical-align:-4px}
+footer.end{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
+@media print{
+ body{background:#fff!important;color:#000;font-size:12.5pt}
+ header.top,nav.toc,.btn{display:none!important}
+ .hero{background:#fff!important;border:2px solid #444;box-shadow:none;color:#000;break-inside:avoid}
+ .hero h1{color:#000;text-shadow:none}.fact{background:#fff;border:1px solid #888}.fact b{color:#000}
+ section.box{background:#fff!important;border:1.5px solid #666;box-shadow:none;break-inside:auto}
+ section.box h2,section.box h3{break-after:avoid}
+ .vd,.note,.tip,table.t tr{break-inside:avoid}
+ table.t th{background:#ddd!important;color:#000!important}
+ .vd::before{background:#999!important;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Biển Muối &amp; Thuyền Giấy</span><button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button></header>
+<main>
+<div class="hero"><div><h1>Biển Muối &amp; Thuyền Giấy</h1><p class="sub">Bài nhẹ nhàng, gom cặp, hô dừng hoặc cược cơ hội cuối</p><div class="facts"><div class="fact"><b>Số người chơi</b>2 đến 4 (có thể thêm máy)</div><div class="fact"><b>Thời gian</b>Khoảng 20 đến 30 phút</div><div class="fact"><b>Bộ bài</b>58 lá nhiều màu</div><div class="fact"><b>Mục tiêu</b>Đạt điểm đích trước, hoặc đủ 4 nàng tiên cá</div></div></div><img class="cv" src="assets/cover.jpg" alt="Biển Muối &amp; Thuyền Giấy"></div>
+<nav class="toc"><a href="#gioi-thieu">1. Giới thiệu</a><a href="#muc-tieu">2. Mục tiêu</a><a href="#bo-bai">3. Bộ bài</a><a href="#luot">4. Lượt chơi</a><a href="#ket-thuc">5. Kết thúc ván</a><a href="#may">6. Chơi cùng máy</a><a href="#meo">7. Mẹo</a></nav>
+<section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2><p>Biển Muối &amp; Thuyền Giấy là trò chơi bài nhẹ nhàng, nhanh và có yếu tố mạo hiểm, cho 2 đến 4 người. Mỗi lượt bạn lấy một lá, có thể đánh ra các cặp bài để dùng hiệu ứng, và quyết định có kết thúc ván hay không. Điểm cộng dồn qua nhiều ván.</p></section><section class="box" id="muc-tieu"><h2><span class="no">2</span>Mục tiêu</h2><p>Ai đạt <b>điểm đích</b> trước thì thắng. Có <b>đủ 4 nàng tiên cá</b> là thắng ngay cả trận.</p><table class="t "><tr><th>Số người</th><th>Điểm đích</th></tr><tr><td>2 người</td><td>40 điểm</td></tr><tr><td>3 người</td><td>35 điểm</td></tr><tr><td>4 người</td><td>30 điểm</td></tr></table><p>Bằng điểm thì ai ghi nhiều hơn ở ván cuối thắng.</p></section><section class="box" id="bo-bai"><h2><span class="no">3</span>Bộ bài 58 lá</h2><p>Mỗi lá có một màu. Bài chia thành bốn nhóm:</p><h3>Lá cặp đôi</h3><p>Cua (9 lá), Thuyền (8), Cá (7), Cá mập (5) và Người bơi (5). Mỗi cặp giống nhau (hoặc Cá mập + Người bơi) cho <b>1 điểm</b>, dù đã đánh ra hay còn trên tay.</p><h3>Lá sưu tầm</h3><table class="t "><tr><th>Loại</th><th>Số lá</th><th>Điểm theo số lá bạn có</th></tr><tr><td>Vỏ sò</td><td>6</td><td>0 / 2 / 4 / 6 / 8 / 10 (có 1 đến 6 lá)</td></tr><tr><td>Bạch tuộc</td><td>5</td><td>0 / 3 / 6 / 9 / 12</td></tr><tr><td>Chim cánh cụt</td><td>3</td><td>1 / 3 / 5</td></tr><tr><td>Thủy thủ</td><td>2</td><td>0 / 5</td></tr></table><h3>Lá nhân điểm</h3><table class="t "><tr><th>Lá</th><th>Điểm</th></tr><tr><td>Hải đăng</td><td>+1 điểm mỗi lá Thuyền</td></tr><tr><td>Đàn cá</td><td>+1 điểm mỗi lá Cá</td></tr><tr><td>Đàn chim cánh cụt</td><td>+2 điểm mỗi lá Chim cánh cụt</td></tr><tr><td>Thuyền trưởng</td><td>+3 điểm mỗi lá Thủy thủ</td></tr></table><div class="note"><b>Nhớ:</b> Lá nhân điểm không tính là lá cùng loại với các lá trên.</div><h3>Nàng tiên cá (4 lá)</h3><p>Mỗi nàng cho điểm bằng số lá của <b>màu bạn có nhiều nhất</b>. Nàng thứ hai tính theo màu nhiều thứ hai, và mỗi màu chỉ tính cho một nàng. Đủ 4 nàng tiên cá thì thắng ngay.</p></section><section class="box" id="luot"><h2><span class="no">4</span>Lượt chơi</h2><p>Mỗi lượt gồm hai bước: <b>lấy bài</b> rồi tùy chọn <b>đánh các cặp</b>.</p><h3>Bước 1: lấy một lá (chọn 1 trong 2 cách)</h3><ul><li><b>Rút 2 lá</b> từ chồng bài, giữ 1 lá, bỏ lá còn lại ngửa lên một trong hai chồng bỏ.</li><li><b>Lấy lá trên cùng</b> của một chồng bỏ. Không được xem các lá bên dưới.</li></ul><div class="vd">Hai chồng bỏ có đầu là Cá và Vỏ sò. Bạn cần vỏ sò nên lấy luôn lá Vỏ sò. Hoặc bạn rút 2 lá từ chồng, giữ 1 và bỏ 1 vào chồng tùy chọn.</div><h3>Bước 2: đánh cặp để dùng hiệu ứng</h3><table class="t "><tr><th>Cặp</th><th>Hiệu ứng</th></tr><tr><td><b>2 Cua</b></td><td>Xem một chồng bỏ và lấy 1 lá bất kỳ.</td></tr><tr><td><b>2 Thuyền</b></td><td>Được đi thêm một lượt.</td></tr><tr><td><b>2 Cá</b></td><td>Rút lá trên cùng chồng bài.</td></tr><tr><td><b>Cá mập + Người bơi</b></td><td>Rút ngẫu nhiên 1 lá trên tay một đối thủ (không rút được người đã lật bài).</td></tr></table><p>Bạn đánh bao nhiêu cặp cũng được trong một lượt, kể cả nối tiếp nhau.</p></section><section class="box" id="ket-thuc"><h2><span class="no">5</span>Kết thúc ván</h2><p>Cuối lượt, nếu các lá của bạn (trên tay và trên bàn) có từ <b>7 điểm trở lên</b>, bạn được hô một trong hai:</p><h3>DỪNG</h3><p>Ván kết thúc ngay. Ai cũng ghi điểm các lá mình có. <b>Không có thưởng màu.</b></p><h3>CƠ HỘI CUỐI</h3><p>Bạn đặt cược rằng mình đang hơn cả bàn. Mỗi người khác đi thêm <b>đúng 1 lượt</b> (không được hô dừng), rồi so điểm lá.</p><ul><li>Nếu bạn <b>cao nhất hoặc bằng cao nhất</b>: bạn ghi điểm lá <b>cộng thưởng màu</b> (số lá của màu bạn có nhiều nhất). Người khác chỉ nhận thưởng màu.</li><li>Nếu bạn <b>thua</b>: bạn chỉ nhận thưởng màu, còn người khác ghi điểm lá.</li></ul><div class="vd">Bạn có 7 điểm lá và hô CƠ HỘI CUỐI, thưởng màu của bạn là 2. Mọi đối thủ sau lượt cuối vẫn thấp hơn. Bạn ghi 7 + 2 = 9 điểm, đối thủ chỉ ghi điểm thưởng màu của họ.</div><div class="note"><b>Nhớ:</b> Nếu chồng bài hết ở cuối một lượt, ván kết thúc ngay và <b>không ai</b> được điểm.</div></section><section class="box" id="may"><h2><span class="no">6</span>Chơi cùng máy</h2><p>Máy có 3 độ khó: Dễ (chơi bừa), Trung bình (như người mới), Khó (chơi giỏi). Mỗi lượt có 1 phút, hết giờ máy sẽ đi thay. Bấm vào một lá để xem lớn và xem cách tính điểm của lá đó. Nút ✨ đổi mức hiệu ứng nếu máy bị giật.</p></section><section class="box" id="meo"><h2><span class="no">7</span>Mẹo chơi</h2><ul><li>Nhìn hai chồng bỏ liên tục để biết đối thủ đang gom gì và tránh bỏ đúng lá họ cần.</li><li>Chọn một hai màu chính để có thưởng màu khi thắng cược.</li><li>Lá nhân điểm chỉ đáng khi bạn có nhiều lá tương ứng.</li><li>Hai Thuyền cho lượt thêm rất mạnh để nối chuỗi cặp.</li><li>Khi hô CƠ HỘI CUỐI hãy đoán điểm đối thủ qua các lá họ đã đánh. Nếu hai bên sát nhau thì DỪNG an toàn hơn.</li></ul></section>
+<footer class="end">Phi Board Games · Luật chơi Biển Muối &amp; Thuyền Giấy</footer>
+</main>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>

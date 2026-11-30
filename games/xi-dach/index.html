@@ -34,7 +34,7 @@ const CSS=`#xd .tbl .center{top:50%} #xd .tbl .arc{top:63%} #xd .tbl .dealer .ta
 @media (max-height:520px){ .tbl{margin-top:14px;height:calc(100vh - 150px);min-height:250px} .ctrl{margin-top:16px;padding:6px 10px} .xlog,.note{display:none} .tbl .arc{display:none} }
 .tbl .pot{display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(0,0,0,.25);border-radius:20px;padding:4px 14px 4px 4px;margin-bottom:8px;font-size:15px}.tbl .pot b{color:#fde047;font-size:19px}
 `;
-Table.init({ id:'xi-dach', prefix:'xd', title:'Xì Dách', tagline:'Rút bài sao cho gần 21 điểm nhất, thắng nhà cái',
+Table.init({ rulesUrl:'luat.html', id:'xi-dach', prefix:'xd', title:'Xì Dách', tagline:'Rút bài sao cho gần 21 điểm nhất, thắng nhà cái',
   minPlayers:1, maxPlayers:6, botOptions:[0,1,2,3,4,5], defaultBots:2, turnLimit:20, botDelay:700, css:CSS,
   newGame:XD.newGame, apply:XD.apply, tick:XD.tick, whoActs:XD.whoActs, botAction:XD.botAction, timeoutAction:XD.timeoutAction,
   render:XDUI.render, tickView:XDUI.tickView,

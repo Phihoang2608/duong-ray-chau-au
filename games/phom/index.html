@@ -51,7 +51,7 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 @media (max-height:520px){ .ph{height:calc(100vh - 205px);min-height:200px;margin-top:8px} .ph .arc{display:none} .pc.mini{--cw:26px} .ph .disc{min-height:38px} .ph .disc i{width:26px;height:37px} .ph .fan .pc{--cw:22px} .ph .deckp{height:44px} .ph .center{left:31%;top:74%} .ph .st{display:none}.ph .deckp .pc{--cw:32px} .ph .st{font-size:13px;padding:3px 10px}
   .myhand{margin-top:6px;gap:6px}.myhand .pc{--cw:40px} .ctrl{margin-top:6px} .ph .lay .grp{padding:1px} }
 `;
-Table.init({ id:'phom', prefix:'ph', title:'Phỏm (Tá Lả)', tagline:'Bốc, ăn, đánh — ghép phỏm để ít điểm rác nhất',
+Table.init({ rulesUrl:'luat.html', id:'phom', prefix:'ph', title:'Phỏm (Tá Lả)', tagline:'Bốc, ăn, đánh — ghép phỏm để ít điểm rác nhất',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:3, turnLimit:30, botDelay:500, css:CSS,
   newGame:PH.newGame, apply:PH.apply, tick:PH.tick, whoActs:PH.whoActs, botAction:PH.botAction, timeoutAction:PH.timeoutAction,
   render:PHUI.render, tickView:PHUI.tickView,

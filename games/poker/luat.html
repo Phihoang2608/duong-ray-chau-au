@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luật chơi Poker Texas Hold'em</title>
+<meta name="description" content="Hướng dẫn chơi chi tiết Poker Texas Hold'em: Ghép bộ 5 lá mạnh nhất từ 2 lá tẩy và 5 lá chung, hoặc dọa mọi người bỏ bài">
+<link rel="icon" href="../../pwa/icon-192.png">
+<style>
+:root{--bg:radial-gradient(120% 70% at 50% 30%,#1c7a52,#0d3e2a 60%,#06241a) fixed;--top1:#1e7a55;--top2:#0b3a28;--gold:#e6c05a;--goldl:#fff0b0;--goldd:#9a7420;--cream:#e8f6ee;--ink:#13261c;--h2:#0f5a3a;--h3:#8a2a2a;--box1:#f7f4e8;--box2:#e7e1c8;--th1:#1e7a55;--th2:#0b3a28;--vd:#f4f8ea;--vdb:#9ac27a;--num1:#2a9a6a;--num2:#0b3a28;--stripe:}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:radial-gradient(120% 70% at 50% 30%,#1c7a52,#0d3e2a 60%,#06241a) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,var(--top1),var(--top2));border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--top1),var(--top2));color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--goldl),var(--gold) 60%,var(--goldd));color:#1a1208;border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,var(--top1),var(--top2));box-shadow:inset 0 0 0 6px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.18)}
+@media (max-width:520px){.hero h1{font-size:32px}}
+.hero .sub{margin:0 0 12px;font-style:italic;opacity:.92}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--gold);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--box1),var(--box2));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--h2);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,var(--num1),var(--num2));border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--h3)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:var(--vd);border:2px solid var(--vdb);position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,var(--num1),var(--num2));border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.7)}
+table.t th{background:linear-gradient(180deg,var(--th1),var(--th2));color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid rgba(0,0,0,.12);vertical-align:middle}
+table.t tr:nth-child(even) td{background:rgba(0,0,0,.045)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:bold;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.big{font-size:34px;line-height:1;vertical-align:-4px}
+footer.end{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
+@media print{
+ body{background:#fff!important;color:#000;font-size:12.5pt}
+ header.top,nav.toc,.btn{display:none!important}
+ .hero{background:#fff!important;border:2px solid #444;box-shadow:none;color:#000;break-inside:avoid}
+ .hero h1{color:#000;text-shadow:none}.fact{background:#fff;border:1px solid #888}.fact b{color:#000}
+ section.box{background:#fff!important;border:1.5px solid #666;box-shadow:none;break-inside:auto}
+ section.box h2,section.box h3{break-after:avoid}
+ .vd,.note,.tip,table.t tr{break-inside:avoid}
+ table.t th{background:#ddd!important;color:#000!important}
+ .vd::before{background:#999!important;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Poker Texas Hold'em</span><button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button></header>
+<main>
+<div class="hero"><div><h1>Poker Texas Hold'em</h1><p class="sub">Ghép bộ 5 lá mạnh nhất từ 2 lá tẩy và 5 lá chung, hoặc dọa mọi người bỏ bài</p><div class="facts"><div class="fact"><b>Số người chơi</b>2 đến 8 (có thể thêm máy)</div><div class="fact"><b>Phỉnh bắt đầu</b>1.000 (mù nhỏ 10, mù lớn 20)</div><div class="fact"><b>Bộ bài</b>52 lá</div><div class="fact"><b>Mục tiêu</b>Thắng hũ mỗi ván</div></div></div><img class="cv" src="assets/cover.jpg" alt="Poker Texas Hold'em"></div>
+<nav class="toc"><a href="#gioi-thieu">1. Giới thiệu</a><a href="#chuan-bi">2. Chuẩn bị</a><a href="#vong">3. Các vòng cược</a><a href="#luot">4. Đến lượt bạn</a><a href="#so-bai">5. So bài</a><a href="#thu-tu">6. Thứ tự bộ bài</a><a href="#meo">7. Mẹo</a></nav>
+<section class="box" id="gioi-thieu"><h2><span class="no">1</span>Giới thiệu</h2><p>Poker Texas Hold'em là trò chơi bài kinh điển cho 2 đến 8 người. Mỗi người có <b>2 lá tẩy</b> chỉ mình thấy, giữa bàn có tối đa <b>5 lá chung</b>. Bạn ghép bộ <b>5 lá mạnh nhất</b> từ 7 lá đó, hoặc khiến mọi người khác bỏ bài. Dùng phỉnh ảo để cược. Phỉnh chỉ để giải trí, không quy đổi thành tiền.</p></section><section class="box" id="chuan-bi"><h2><span class="no">2</span>Phỉnh và vị trí</h2><ul><li>Mỗi người bắt đầu với <b>1.000 phỉnh</b>. Hết phỉnh sẽ được cấp lại 1.000.</li><li>Nút <b>D</b> (người chia bài) đổi theo chiều kim đồng hồ mỗi ván.</li><li>Hai người sau nút D đặt cược bắt buộc: <b>mù nhỏ 10</b> và <b>mù lớn 20</b>.</li><li>Mỗi người nhận 2 lá tẩy úp.</li></ul></section><section class="box" id="vong"><h2><span class="no">3</span>Bốn vòng cược</h2><table class="t "><tr><th>Vòng</th><th>Lá chung</th><th>Ghi chú</th></tr><tr><td>1. Trước Flop</td><td>Chưa có</td><td>Cược sau khi nhận 2 lá tẩy</td></tr><tr><td>2. Flop</td><td>3 lá</td><td>Cược tiếp</td></tr><tr><td>3. Turn</td><td>Lá thứ 4</td><td>Cược tiếp</td></tr><tr><td>4. River</td><td>Lá thứ 5</td><td>Cược lần cuối rồi so bài</td></tr></table></section><section class="box" id="luot"><h2><span class="no">4</span>Đến lượt bạn</h2><table class="t "><tr><th>Hành động</th><th>Ý nghĩa</th></tr><tr><td><b>Bỏ bài</b></td><td>Bỏ ván này, mất số phỉnh đã cược.</td></tr><tr><td><b>Xem (check)</b></td><td>Không cược thêm, chỉ khi chưa ai cược trong vòng.</td></tr><tr><td><b>Theo (call)</b></td><td>Cược bằng mức cao nhất hiện tại.</td></tr><tr><td><b>Tố lên (raise)</b></td><td>Tăng mức cược, ít nhất bằng lần tố trước. Kéo thanh trượt hoặc bấm ½ hũ, 1 hũ, Tất tay.</td></tr><tr><td><b>Tất tay</b></td><td>Đặt hết phỉnh đang có.</td></tr></table><div class="note"><b>Nhớ:</b> Mỗi lượt có <b>30 giây</b>. Hết giờ máy tự Xem (nếu được) hoặc Bỏ bài.</div></section><section class="box" id="so-bai"><h2><span class="no">5</span>So bài và hũ phụ</h2><ul><li>Nếu chỉ còn 1 người chưa bỏ bài, người đó thắng hũ ngay, không cần lật bài.</li><li>Sau vòng River, những người còn lại lật bài. Bộ 5 lá mạnh nhất thắng hũ. Bằng nhau thì chia đều.</li><li>Khi có người <b>tất tay</b> mà phỉnh ít hơn người khác, game tách thành <b>hũ phụ</b>: người tất tay chỉ được thắng phần mình đóng góp, phần còn lại do những người còn cược tranh nhau.</li></ul></section><section class="box" id="thu-tu"><h2><span class="no">6</span>Thứ tự bộ bài</h2><p>Từ <b>mạnh đến yếu</b>. Cùng hạng thì so lá lớn hơn trong bộ, rồi tới lá phụ. Chất bài không phân mạnh yếu. A lớn nhất (nhưng nhỏ nhất trong sảnh A-2-3-4-5).</p><table class="t "><tr><th>Hạng</th><th>Bộ bài</th><th>Ví dụ</th></tr><tr><td>1</td><td>Thùng phá sảnh</td><td>5♥ 6♥ 7♥ 8♥ 9♥</td></tr><tr><td>2</td><td>Tứ quý</td><td>K♠ K♥ K♦ K♣ 4♠</td></tr><tr><td>3</td><td>Cù lũ</td><td>Q♠ Q♥ Q♦ 7♠ 7♣</td></tr><tr><td>4</td><td>Thùng</td><td>5 lá cùng chất</td></tr><tr><td>5</td><td>Sảnh</td><td>5 lá số liên tiếp, khác chất</td></tr><tr><td>6</td><td>Sám cô</td><td>9♠ 9♥ 9♦</td></tr><tr><td>7</td><td>Thú (hai đôi)</td><td>J♠ J♥ 4♦ 4♣</td></tr><tr><td>8</td><td>Một đôi</td><td>A♠ A♥</td></tr><tr><td>9</td><td>Mậu thầu</td><td>Không có gì, so lá cao nhất</td></tr></table><div class="vd">Bạn có A♠ K♠. Trên bàn: Q♠ 7♠ 2♠ J♦ 3♣. Bạn có 5 lá bích A K Q 7 2, là một <b>Thùng</b>. Đối thủ có một Đôi Q, không thể thắng thùng.</div></section><section class="box" id="meo"><h2><span class="no">7</span>Mẹo chơi</h2><ul><li>Bài tẩy mạnh như đôi Át, đôi Vua, hoặc A K cùng chất: hãy tố.</li><li>Đừng theo mãi với bài yếu. Bỏ bài đúng lúc cũng là thắng.</li><li>Nhìn kiểu cược của đối thủ: ai chỉ theo là bài tạm, ai tố mạnh là bài mạnh (hoặc dọa).</li><li>Vị trí cuối (gần nút D) có lợi vì bạn thấy mọi người cược trước.</li><li>Tất tay chỉ khi bạn tin bài rất mạnh hoặc muốn dọa mọi người bỏ.</li></ul></section>
+<footer class="end">Phi Board Games · Luật chơi Poker Texas Hold'em</footer>
+</main>
+<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>
