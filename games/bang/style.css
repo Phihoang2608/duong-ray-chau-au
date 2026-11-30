@@ -683,3 +683,9 @@ html.bglite .bgov.mine .box{animation-duration:1.4s}
 .bgc .tx{display:none}
 .bgc .ft{height:auto;justify-content:flex-start}
 @media (max-width:699px),(max-height:520px){.slot .si{width:38px;height:38px;border-width:2px;border-radius:6px}.slot .sg{min-width:15px;height:15px;font-size:9.5px;line-height:12px;right:-3px;bottom:-3px}.slots{gap:5px}}
+/* ô mô tả nhỏ gọn, mũi tên chỉ xuống lá */
+#bgtip{width:auto;max-width:min(230px,70vw);padding:5px 9px;border-width:2px;border-radius:8px}
+#bgtip b{font-size:15px}
+#bgtip p{font-size:13px;line-height:1.25;margin:2px 0}
+#bgtip.dn::after{content:"";position:absolute;left:var(--ax,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#6b3e1e}
+#bgtip.side{border-left-width:5px}

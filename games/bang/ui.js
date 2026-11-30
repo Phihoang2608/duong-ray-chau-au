@@ -279,10 +279,11 @@ const BGUI=(()=>{
   /* ---------- chạm lá: hiện chức năng ---------- */
   function hideTip(){ const t=document.getElementById('bgtip'); if(t) t.remove(); }
   function cardTip(el,id,extra,ok){ hideTip(); const C=BG.CARDS[id], t=BG.TYPE[C.k]; const tip=document.createElement('div'); tip.id='bgtip';
-    tip.innerHTML=`<b>${t.name}</b><span class="ty ${t.blue?'bl':''}">${t.blue?'Lá xanh · đặt trước mặt':'Lá nâu · dùng 1 lần'}</span><p>${RULE[C.k]||t.sh}</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}<i>Tự ẩn sau vài giây · giữ lâu để xem lớn</i>`;
+    tip.innerHTML=`<b>${t.name}</b><p>${t.sh}.</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}`;
     document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); const bar=root&&root.querySelector('.bgbar'), me=root&&root.querySelector('.bgme'); let lim=r.top; if(bar&&el.closest('.bghand')) lim=Math.min(lim,(me||bar).getBoundingClientRect().top); let y=lim-h-8; if(y<50) y=50;
-    tip.style.left=x+'px'; tip.style.top=y+'px'; clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
+    let side=false; const pl=root&&root.querySelector('.ctr .piles'); if(pl&&el.closest('.bghand,.slots')){ const q=pl.getBoundingClientRect(), av=innerWidth-q.right-10; if(av>=130){ tip.style.maxWidth=av+'px'; const h2=tip.offsetHeight, w2=tip.offsetWidth; x=q.right+6; y=Math.max(50,q.bottom-h2); side=true; } }
+    tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side); clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
   let introKey='', introT0=0, storeKey='';
@@ -402,7 +403,7 @@ const BGUI=(()=>{
       if(S.step==='resp'&&S.pend&&S.pend.who===ME){ cardTip(cd,id,''); return; }
       if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; hideTip(); rr(); return; }
         const okIds=playableIds(S,ME); if(!okIds.includes(id)){ cardTip(cd,id,whyNot(S,ME,id)); return; }
-        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`); cardTip(ne||cd,id,needsTarget(P,id)?'Chạm người sáng xanh trên bàn để chọn mục tiêu.':'Bấm "Đánh lá này" để dùng.',true); return; }
+        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`); cardTip(ne||cd,id,''); return; }
       cardTip(cd,id,''); return; }
     if(sel!=null&&!e.target.closest('.bghand,.bgbar,.op')){ sel=null; rr(); } }
   return {render,tickView};
