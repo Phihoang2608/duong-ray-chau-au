@@ -689,3 +689,6 @@ html.bglite .bgov.mine .box{animation-duration:1.4s}
 #bgtip p{font-size:13px;line-height:1.25;margin:2px 0}
 #bgtip.dn::after{content:"";position:absolute;left:var(--ax,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#6b3e1e}
 #bgtip.side{border-left-width:5px}
+.ctr .pile.chk{width:calc(var(--pw,70px)*1.6)!important;box-sizing:border-box;align-items:center}
+.ctr .pile.chk small{width:100%!important;max-width:none!important;min-height:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.ctr .pile.dk,.ctr .pile.dis{width:calc(var(--pw,70px)*1.6);box-sizing:border-box;align-items:center}
