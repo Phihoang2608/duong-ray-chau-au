@@ -220,8 +220,8 @@ const BG=(()=>{
       newEvents(S,i,t); if(S.phase!=='play') return; if(P.dead){ i=nextAlive(S,i); continue; }
       const dy=eqK(P,'dyn');
       if(dy!=null){ const boom=flip(S,i,c=>!(c.s==='s'&&c.r>=2&&c.r<=9),'Thuốc nổ')===false;
-        if(boom){ rmEq(P,dy); disc(S,dy); log(S,'💥 Thuốc nổ phát nổ trước mặt '+nm(S,i)+'! Mất 3 máu.'); ev(S,{k:'boom',seat:i}); hurt(S,i,3,null,t); if(S.phase!=='play') return; if(P.dead){ i=nextAlive(S,i); continue; } }
-        else { rmEq(P,dy); const j=nextAlive(S,i); S.P[j].eq.push(dy); log(S,'🧨 Thuốc nổ chuyền sang '+nm(S,j)+'.'); ev(S,{k:'dynpass',from:i,to:j}); } }
+        if(boom){ rmEq(P,dy); disc(S,dy); log(S,'💥 Thuốc nổ phát nổ trước mặt '+nm(S,i)+'! Mất 3 máu.'); ev(S,{k:'boom',seat:i,id:dy}); hurt(S,i,3,null,t); if(S.phase!=='play') return; if(P.dead){ i=nextAlive(S,i); continue; } }
+        else { rmEq(P,dy); const j=nextAlive(S,i); S.P[j].eq.push(dy); log(S,'🧨 Thuốc nổ chuyền sang '+nm(S,j)+'.'); ev(S,{k:'dynpass',from:i,to:j,id:dy}); } }
       const jl=eqK(P,'jail');
       if(jl!=null){ const ok=flip(S,i,c=>c.s==='h','Nhà tù'); rmEq(P,jl); disc(S,jl);
         if(!ok){ log(S,'⛓️ '+nm(S,i)+' vẫn ngồi tù, mất lượt.'); ev(S,{k:'jailed',seat:i}); i=nextAlive(S,i); continue; }

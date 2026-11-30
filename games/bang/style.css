@@ -689,6 +689,23 @@ html.bglite .bgov.mine .box{animation-duration:1.4s}
 #bgtip p{font-size:13px;line-height:1.25;margin:2px 0}
 #bgtip.dn::after{content:"";position:absolute;left:var(--ax,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#6b3e1e}
 #bgtip.side{border-left-width:5px}
-.ctr .pile.chk{width:calc(var(--pw,70px)*1.6)!important;box-sizing:border-box;align-items:center}
-.ctr .pile.chk small{width:100%!important;max-width:none!important;min-height:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.ctr .pile.chk{width:calc(var(--pw,70px)*2.5)!important;box-sizing:border-box;align-items:center;justify-content:flex-start}
+.ctr .pile.chk .row{display:flex;gap:4px;justify-content:center;min-height:calc(var(--pw,70px)*1.4)}
+.ctr .pile.chk .row .bgc{--cw:var(--pw,70px)!important}
+.ctr .pile.chk small{width:100%!important;max-width:none!important;height:3.5em;white-space:normal!important;overflow:visible;text-align:center;line-height:1.15;font-size:max(11px,calc(var(--pw,70px)*.16))}
+.ctr .pile.chk small i{font-style:normal;color:#fff}
+.ctr .pile.chk small b{font-size:1.15em;letter-spacing:.5px;text-shadow:0 1px 2px #000}
+.ctr .pile.chk.on{border:3px solid #ffd877!important;background:rgba(255,220,120,.2)!important;animation:bgchk2 1.4s ease-in-out 3}
+@keyframes bgchk2{0%,100%{box-shadow:0 0 6px rgba(255,220,120,.5)}50%{box-shadow:0 0 22px 6px rgba(255,220,120,.95)}}
+html.bglite .ctr .pile.chk.on{animation:bgchk2 1.4s ease-in-out 2!important}
 .ctr .pile.dk,.ctr .pile.dis{width:calc(var(--pw,70px)*1.6);box-sizing:border-box;align-items:center}
+.ctr.strip .pile.chk{width:calc(var(--pw,40px)*3.4)!important}
+.ctr.strip .pile.chk .row{min-height:0}
+.ctr.strip .pile.chk .row .bgc{--cw:34px!important}
+.ctr.strip .pile.chk small{font-size:11px;height:2.4em;line-height:1.1}
+.ctr.strip .pile.chk small b{font-size:1.05em}
+.ctr .pile.chk .row{min-height:0}
+.ctr .pile.chk .row .bgc{--cw:calc(var(--pw,70px)*.85)!important}
+.ctr .pile.chk small{height:2.3em;font-size:min(14px,max(11px,calc(var(--pw,70px)*.15)));line-height:1.12}
+.bgdynshow{position:fixed;z-index:9600;pointer-events:none;--cw:86px;filter:drop-shadow(0 0 14px rgba(255,120,30,.95))}
+html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8px}
