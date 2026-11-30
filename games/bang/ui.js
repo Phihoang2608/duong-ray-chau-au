@@ -283,7 +283,7 @@ const BGUI=(()=>{
     document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); const bar=root&&root.querySelector('.bgbar'), me=root&&root.querySelector('.bgme'); let lim=r.top; if(bar&&el.closest('.bghand')) lim=Math.min(lim,(me||bar).getBoundingClientRect().top); let y=lim-h-8; if(y<50) y=50;
     let side=false; const pl=root&&root.querySelector('.ctr .piles'); if(pl&&el.closest('.bghand,.slots')){ const q=pl.getBoundingClientRect(), av=innerWidth-q.right-10; if(av>=130){ tip.style.maxWidth=av+'px'; const h2=tip.offsetHeight, w2=tip.offsetWidth; x=q.right+6; y=Math.max(50,q.bottom-h2); side=true; } }
-    tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side); clearTimeout(cardTip.t); cardTip.t=setTimeout(hideTip,6000); }
+    tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
   let introKey='', introT0=0, storeKey='';
