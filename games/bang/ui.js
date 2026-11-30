@@ -204,10 +204,10 @@ const BGUI=(()=>{
       ${d==null?'':`<span class="dc ${inR?'in':''}" title="Khoảng cách từ bạn tới người này">${inR?BGI.ic('ok'):BGI.ic('no')}Cách bạn ${d}<i class="lt"><br>${inR?'Trong tầm':'Ngoài tầm'}</i></span>`}
       <div class="seq">${P.eq.length?P.eq.map(eqMini).join(''):'<span class="none">Chưa có lá trang bị</span>'}</div></div>`; }
   function slotsHtml(S,ME){ const P=S.P[ME], gun=BG.gunOf(P), q=k=>BG.eqK(P,k);
-    const slot=(lbl,id,empty,cls)=>id!=null?`<div class="slot full ${cls||''}"><small>${lbl}</small>${A.card(id,'sm')}</div>`:`<div class="slot"><small>${lbl}</small><div class="emp">${empty}</div></div>`;
-    let h=slot('Súng',gun,'Tay không<br>tầm 1')+slot('Thùng gỗ',q('barrel'),'Trống')+slot('Ngựa chiến',q('mustang'),'Trống')+slot('Ống ngắm',q('scope'),'Trống');
-    if(S.cfg&&S.cfg.dc) h+=slot('Giáp Sắt',q('plate'),'Trống')+slot('Ống Điếu',q('calumet'),'Trống');
-    if(q('jail')!=null) h+=slot('Đang bị nhốt',q('jail'),'','bad'); if(q('dyn')!=null) h+=slot('Thuốc nổ',q('dyn'),'','bad');
+    const slot=(lbl,id,k,cls)=>id!=null?`<div class="slot full ${cls||''}" title="${lbl}" data-zc="${id}"><span class="si">${A.icon(K(id),'')}</span>${BG.TYPE[K(id)].gun?`<i class="sg">${BG.TYPE[K(id)].gun}</i>`:''}</div>`:`<div class="slot" title="${lbl}: trống"><span class="si ghost">${A.icon(k,'')}</span>${k==='scho'?'<i class="sg">1</i>':''}</div>`;
+    let h=slot('Súng',gun,'scho')+slot('Thùng gỗ',q('barrel'),'barrel')+slot('Ngựa chiến',q('mustang'),'mustang')+slot('Ống ngắm',q('scope'),'scope');
+    if(S.cfg&&S.cfg.dc) h+=slot('Giáp Sắt',q('plate'),'plate')+slot('Ống Điếu',q('calumet'),'calumet');
+    if(q('jail')!=null) h+=slot('Đang bị nhốt',q('jail'),'jail','bad'); if(q('dyn')!=null) h+=slot('Thuốc nổ',q('dyn'),'dyn','bad');
     return `<div class="slots">${h}</div>`; }
   function mePanel(S,ME,api,acts){ const P=S.P[ME], C=BG.CH[P.ch], r=BG.range(S,ME), gun=BG.gunOf(P);
     const inR=BG.others(S,ME).filter(j=>BG.dist(S,ME,j)<=r).map(j=>E(S.seats[j].name));
@@ -222,7 +222,7 @@ const BGUI=(()=>{
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
     return `<div class="ctr ${G.strip?'strip':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?40:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-110)/3.5,(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
       <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
-      <div class="pile chk ${f?'on':''}">${f?`<div class="row">${f.ids.map(id=>A.card(id,'sm '+(id===f.pick?'pk':'')) ).join('')}</div>`:'<div class="bgc empty chke"><span>Lá rút thử<br>hiện ở đây</span></div>'}<small>${f?`${E(S.seats[f.seat].name)} rút thử ${f.why}: <b class="${f.ok?'ok':'no'}">${f.ok?'thành công':'thất bại'}</b>`:'Ô rút thử'}</small></div></div>
+      <div class="pile chk ${f?'on':''}">${f?`<div class="row">${f.ids.map(id=>A.card(id,'sm '+(id===f.pick?'pk':'')) ).join('')}</div>`:'<div class="bgc empty chke"></div>'}<small>${f?`${E(S.seats[f.seat].name)} rút thử ${f.why}: <b class="${f.ok?'ok':'no'}">${f.ok?'thành công':'thất bại'}</b>`:'Ô rút thử'}</small></div></div>
       ${evChip(S)}<div class="ctt">${statusLine(S,ME)}</div></div>`; }
   const LOGIC={'⚔':'gun','🏹':'range','🧨':'deck','🛒':'bag','🔫':'gun','💊':'heal','🍺':'heal','🃏':'hand','⛓':'jail','🦅':'skull','🤠':'star','🤚':'hand','🛢':'dodge','😱':'skull','🔓':'jail','🔀':'deck','💰':'bag','💨':'dodge','💥':'gun','💢':'hand','💀':'skull','🏆':'star','🎴':'deck','🎒':'gun','🍻':'heal','🍸':'heal','❤':'heal','📦':'deck','🐎':'deck','🎲':'deck'};
   function logLine(t){ t=String(t||''); const m=t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u); let ic='horn'; if(m){ ic=LOGIC[m[1]]||'horn'; t=t.slice(m[0].length); } t=t.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu,''); return {ic,t}; }
@@ -257,7 +257,7 @@ const BGUI=(()=>{
         if(mode==='tcard'&&tgtSeat!=null) return `<div class="msg">Chọn lá muốn ${(k==='panic'||k==='rag')?'lấy về':'bắt bỏ'} của ${N(tgtSeat)}.</div><button class="bgbtn" data-a="cancel">Thôi</button>`;
         if(needsTarget(P,sel)){ const isB=BG.isShot(P,sel)&&k!=='punch'&&k!=='longshot'; const extra=isB?` Tầm <b>${BG.range(S,ME)}</b>.`:k==='panic'?' Chỉ ở cách 1.':k==='jail'?' Không được nhốt Cảnh sát trưởng.':' Mọi khoảng cách.'; return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.${extra} Chạm người <b style="color:#9df07a">sáng xanh</b>.</div><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
         return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.</div><button class="bgbtn pri" data-a="playsel">Đánh lá này</button><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
-      return `<div class="msg">Chạm 1 lá sáng xanh để đánh. Bắn BANG! tối đa ${BG.unlimited(S,ME)?'<b>không giới hạn</b>':'<b>'+BG.bangCap(S,ME)+' lần</b>'} mỗi lượt.</div><button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
+      return `<button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
     return ''; }
   function handHtml(S,ME){ const P=S.P[ME]; if(!P.hand.length) return `<div class="bghand"><span class="empty">Trên tay không còn lá nào</span></div>`;
     const play=playableIds(S,ME), my=S.turn===ME&&S.step==='play'&&!mode;
