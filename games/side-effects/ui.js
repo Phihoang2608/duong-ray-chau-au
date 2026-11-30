@@ -58,7 +58,7 @@ const SEUI=(()=>{
     let title='', sub='', cardHtml='', cls='k-'+ev.k+' d-'+ev.d;
     if(ev.k==='give'){ title='BỊ NHIỄM '+D.n.toUpperCase(); sub=`${who(ev.seat)} gieo bệnh cho ${ev.to===ME?'BẠN':nm(ev.to)}`; cardHtml=SEArt.card('d:'+ev.d); SND.give(ev.d); }
     else if(ev.k==='drug'){ title='ĐÃ ĐIỀU TRỊ'; sub=`${who(ev.seat)} dùng ${D.drug} chữa ${D.n}`; cardHtml=SEArt.psy(ev.d,true); SND.drug(); }
-    else if(ev.k==='ther'){ title='LIỆU PHÁP'; sub=`${who(ev.seat)} chữa khỏi ${D.n}`; cardHtml=SEArt.card('d:'+ev.d); SND.ther(); }
+    else if(ev.k==='ther'){ title='CHỮA LÀNH'; sub=`${who(ev.seat)} chữa khỏi ${D.n}`; cardHtml=SEArt.card('d:'+ev.d); SND.ther(); }
     else if(ev.k==='epi'){ title='CƠN '+D.n.toUpperCase()+'!'; sub=`${ev.to===ME?'BẠN':nm(ev.to)}: ${D.epS}`; cardHtml=SEArt.card('d:'+ev.d); SND.epi(ev.d); }
     const bolt=ev.k==='epi'?`<svg class="bolt" viewBox="0 0 100 200"><path d="M60 0 18 108h30L30 200l58-100H56z" fill="#fff6a8" stroke="#fff" stroke-width="3"/></svg><div class="flash"></div>`:'';
     const d=document.createElement('div'); d.className='sefx '+cls+(ev.to===ME&&ev.k!=='drug'?' mine':''); d.style.setProperty('--c',c);
@@ -70,10 +70,10 @@ const SEUI=(()=>{
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
   function desc(c){ const k=c[0], key=c.slice(2), D=SE.D[key]; if(!D&&k!=='t'&&k!=='e') return '';
-    if(k==='d') return `<b>${D.icon} ${D.n}</b> — đặt vào tâm trí đối thủ đang dùng thuốc có tác dụng phụ này. <i>Cơn kịch phát: ${D.epS}.</i>`;
-    if(k==='r') return `<b>💊 ${D.drug}</b> — điều trị ${D.n} của bạn. Sau đó đối thủ có thể gieo cho bạn: <i>${D.cause.map(x=>SE.D[x].n).join(', ')||'không có'}</i>.`;
-    if(k==='t') return `<b>🛋️ Liệu pháp</b> — chữa khỏi 1 rối loạn chưa điều trị của bạn (không dùng được cho Run rẩy). Biếng ăn chỉ chữa được bằng liệu pháp.`;
-    return `<b>⚡ Cơn kịch phát</b> — đặt lên 1 rối loạn chưa điều trị của đối thủ để kích hoạt hình phạt của nó.`; }
+    if(k==='d') return `<b>Bệnh lý · ${D.n}</b><br>Gieo cho đối thủ đang dùng thuốc có tác dụng phụ này.<br><i>Khi lên cơn: ${D.epS}.</i>`;
+    if(k==='r') return `<b>Thuốc ${D.drug}</b><br>Điều trị <b>${D.n}</b> của bạn.<br><i>Tác dụng phụ: ${D.cause.map(x=>SE.D[x].n).join(', ')||'không có'}</i>`;
+    if(k==='t') return `<b>Đặc biệt · Chữa lành</b><br>Xóa 1 bệnh chưa chữa của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
+    return `<b>Đặc biệt · Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt của nó.`; }
   function targets(S,v,c){ /* trả về {mine:Set(slot), opp:Map(seat->Set(slot)|true)} */
     const T={mine:new Set(),give:new Set(),epi:new Map()}; if(!c) return T; const k=c[0], key=c.slice(2);
     if(k==='r') S.psy[v].forEach((p,i)=>{ if(!p.tr&&p.d===key) T.mine.add(i); });
@@ -84,8 +84,14 @@ const SEUI=(()=>{
   function psyHtml(S,o,cls,T,changes){ return S.psy[o].map((p,i)=>{ const ch=changes[o+':'+p.d]||''; let ok=''; if(o===V.v) ok=T.mine.has(i)?' tgt':''; else if(T.epi.has(o)&&T.epi.get(o).has(i)) ok=' tgt epi'; else if(T.give.has(o)&&S.psy[o].some(q=>q.tr&&SE.D[q.d].cause.includes(V.k)&&q===p)) ok=' tgt give';
       return `<div class="pw ${ok} ${ch}" data-o="${o}" data-s="${i}">${SEArt.psy(p.d,p.tr,cls)}</div>`; }).join(''); }
 
+  function seatPos(i,n){ /* i: 0..n-1 đối thủ, xếp theo vòng cung trên bàn */
+    if(innerWidth<640){ const per=n<=3?n:Math.ceil(n/2), row=Math.floor(i/per), k=i-row*per, cnt=row?n-per:per;
+      return {x:(k+.5)*100/cnt, y:row?33:12}; }
+    if(n===1) return {x:50,y:14};
+    const a0=Math.PI*(n>=4?0.98:0.86), a1=Math.PI*(n>=4?0.02:0.14), t=i/(n-1), a=a0+(a1-a0)*t;
+    return {x:50+42*Math.cos(a), y:54-44*Math.sin(a)}; }
+  function evCard(ev){ if(!ev||!ev.k) return null; if(ev.k==='give') return 'd:'+ev.d; if(ev.k==='drug') return 'r:'+ev.d; if(ev.k==='ther') return 't'; if(ev.k==='epi') return 'e'; return null; }
   function render(S,ME,api){
-    SEArt.defs();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="se"></div>'; root=$('#se'); root.addEventListener('click',onClick); }
     if(S.gid!==lastGid){ lastGid=S.gid; sel=-1; lastEv=S.ev.n; snap=null; }
     const v=ME>=0?ME:0, me=S.seats[v], myTurn=ME>=0&&S.cur===ME&&S.phase!=='over', P=S.pending;
@@ -94,35 +100,36 @@ const SEUI=(()=>{
     const canPlay=myTurn&&S.phase==='turn'&&!P&&!S.noPlayNow&&S.plays<2;
     const selC=canPlay&&sel>=0?hand[sel]:null; V.k=selC?selC.slice(2):'';
     const T=targets(S,v,selC);
-    /* thay đổi tâm trí để chạy hiệu ứng rơi xuống / lành / vỡ */
     const ch={}; const now=S.psy.map(a=>a.map(p=>p.d+(p.tr?'1':'0')));
     if(snap) S.psy.forEach((a,o)=>a.forEach(p=>{ const was=snap[o]||[]; const h0=was.includes(p.d+'0'), h1=was.includes(p.d+'1'); if(!h0&&!h1) ch[o+':'+p.d]='land'; else if(p.tr&&h0&&!h1) ch[o+':'+p.d]='heal'; else if(!p.tr&&h1&&!h0) ch[o+':'+p.d]='broke'; }));
     snap=now;
-    const flag=i=>{ const s=S.skip[i]; let f=''; if(s.sit) f+='<span class="flag" title="Nghỉ 1 lượt">⏳ nghỉ lượt</span>'; if(s.noPlay) f+='<span class="flag" title="Không được đánh bài">🚫 không đánh</span>'; if(s.noDraw) f+='<span class="flag" title="Không được rút bài">🍽️ không rút</span>'; return f; };
-    let h=`<div class="sev ${S.phase==='over'?'over':''}">
-      <div class="setop"><div class="selogo">${SEArt.logo(64)}<div><h1>SIDE EFFECTS</h1><small>TÁC DỤNG PHỤ · điều trị hết rối loạn để thắng</small></div></div>
-        <div class="sepiles"><div class="pl"><div class="pc">${SEArt.back('mini')}<em>${S.deck.length}</em></div><small>Rút bài</small></div><div class="pl"><div class="pc">${S.disc.length?SEArt.card(S.disc[S.disc.length-1],{cls:'mini'}):'<div class="empty"></div>'}<em>${S.disc.length}</em></div><small>Bỏ</small></div></div></div>
-      <div class="sefeed">${S.feed.slice(0,4).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}`:`<span class="fd sys">★</span>${api.esc(f.txt)}`}</div>`).join('')}</div>`;
-    /* đối thủ */
-    h+='<div class="seopps">'+S.seats.map((p,o)=>{ if(o===v) return ''; const turn=S.cur===o&&S.phase!=='over', giveOk=T.give.has(o);
-      return `<div class="opp ${turn?'turn':''} ${giveOk?'tgt give':''}" data-give="${o}" style="--sc:${p.color||'#888'}"><div class="on">${api.avatar(p.name,o)}<b>${api.esc(p.name)}</b>${p.bot?'<em>máy</em>':''}<span class="hc"><i>🂠</i>${S.hand[o].length}</span></div>${flag(o)}<div class="psyrow small">${psyHtml(S,o,'',T,ch)}</div>${turn?'<div class="turnmark">ĐANG ĐI</div>':''}${giveOk?'<div class="gv">Bấm để gieo bệnh</div>':''}</div>`; }).join('')+'</div>';
-    /* thanh trạng thái giữa */
-    let mid='';
-    if(S.phase==='over') mid=`<div class="mid win">🏆 ${api.esc(S.seats[S.winner].name)} đã điều trị hết mọi rối loạn!</div>`;
-    else if(P&&P.type==='tremor') mid=`<div class="mid alert">✋ ${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)} đang RUN RẨY — phải bỏ <b>${P.left}</b> lá trong 5 giây! <span class="tm" id="setm">5</span><div class="bar"><i style="animation-duration:${SE_TREM_MS}ms" data-k="${P.until}"></i></div>${P.seat===ME?'<br><small>Bấm thật nhanh vào các lá bài của bạn!</small>':''}</div>`;
-    else if(P&&P.type==='anx') mid=`<div class="mid alert">👁️ ${api.esc(S.seats[P.target].name)} lộ bài cho ${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)} — ${P.seat===ME?'chọn 1 lá để lấy:':'đang chọn lá…'}</div>`+(P.seat===ME?`<div class="anxrow">${S.hand[P.target].map((c,i)=>`<div class="ac" data-anx="${i}">${SEArt.card(c,{cls:'hand'})}</div>`).join('')}<button class="sbtn" data-a="anxSkip">Không lấy</button></div>`:'');
-    else { const cn=api.esc(S.seats[S.cur].name); mid=`<div class="mid ${myTurn?'my':''}">${myTurn?'🌟 Lượt của BẠN':'Lượt của <b>'+cn+'</b>'} · đã đánh <b>${S.plays}/2</b> lá ${S.phase==='discard'?'· <b class="warn">đang bỏ bớt bài (còn tối đa 6)</b>':''}${S.noPlayNow?' · <b class="warn">🚫 không được đánh bài (Bất lực)</b>':''}${S.noDrawNow?' · <b class="warn">🍽️ không được rút bài (Biếng ăn)</b>':''} <span class="tm" id="setm"></span></div>`; }
-    h+=mid;
-    /* tâm trí của mình */
-    h+=`<div class="seme ${myTurn?'turn':''}"><div class="mn">${api.avatar(me.name,v)}<b>${api.esc(me.name)}</b>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'} <span class="hint">${selC?'Chọn mục tiêu đang phát sáng':'Tâm trí của bạn'}</span>${flag(v)}</div><div class="psyrow big">${psyHtml(S,v,'',T,ch)}</div></div>`;
-    /* bài trên tay */
+    const flag=i=>{ const s=S.skip[i]; let f=''; if(s.sit) f+='<span class="flag">nghỉ lượt</span>'; if(s.noPlay) f+='<span class="flag">không đánh</span>'; if(s.noDraw) f+='<span class="flag">không rút</span>'; return f; };
+    const opps=S.seats.map((_,o)=>o).filter(o=>o!==v).sort((a,b)=>((a-v+S.n)%S.n)-((b-v+S.n)%S.n));
+    let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl"><div class="felt"></div>`;
+    opps.forEach((o,i)=>{ const p=S.seats[o], pos=seatPos(i,opps.length), turn=S.cur===o&&S.phase!=='over', giveOk=T.give.has(o);
+      h+=`<div class="seat ${turn?'turn':''} ${giveOk?'tgt give':''}" data-give="${o}" style="left:${pos.x}%;top:${pos.y}%;--sc:${p.color||'#888'}">
+        <div class="sh">${api.avatar(p.name,o)}<b>${api.esc(p.name)}</b><span class="hc">${SEArt.back('tiny')}<em>${S.hand[o].length}</em></span></div>
+        ${flag(o)}<div class="psyrow small">${psyHtml(S,o,'',T,ch)}</div>${turn?'<div class="turnmark">ĐANG ĐI</div>':''}${giveOk?'<div class="gv">Bấm để gieo bệnh</div>':''}</div>`; });
+    /* giữa bàn */
+    const showC=selC||(hand[sel]&&sel>=0?hand[sel]:null)||evCard(S.ev);
+    const showTxt=selC||(sel>=0&&hand[sel])?desc(hand[sel]):(S.feed[0]?(S.feed[0].seat>=0?'<b>'+api.esc(S.seats[S.feed[0].seat].name)+'</b> ':'')+api.esc(S.feed[0].txt):'');
+    let status='';
+    if(S.phase==='over') status=`<div class="mid win">${api.esc(S.seats[S.winner].name)} đã chữa khỏi mọi bệnh!</div>`;
+    else if(P&&P.type==='tremor') status=`<div class="mid alert">${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)} lên cơn CHỨNG RUN, bỏ <b>${P.left}</b> lá trong 5 giây! <span class="tm" id="setm">5</span><div class="bar"><i style="animation-duration:${SE_TREM_MS}ms" data-k="${P.until}"></i></div></div>`;
+    else if(P&&P.type==='anx') status=`<div class="mid alert">${api.esc(S.seats[P.target].name)} lộ bài cho ${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)}${P.seat===ME?', chọn 1 lá để lấy':''}</div>`;
+    else { const cn=api.esc(S.seats[S.cur].name); status=`<div class="mid ${myTurn?'my':''}">${myTurn?'Lượt của BẠN':'Lượt của <b>'+cn+'</b>'} · đã đánh <b>${S.plays}/2</b>${S.phase==='discard'?' · <b class="warn">bỏ bớt còn 6 lá</b>':''}${S.noPlayNow?' · <b class="warn">không được đánh (Liệt dương)</b>':''}${S.noDrawNow?' · <b class="warn">không được rút (Chán ăn)</b>':''} <span class="tm" id="setm"></span></div>`; }
+    h+=`<div class="center"><div class="piles"><div class="pl"><div class="pc">${SEArt.back()}<em>${S.deck.length}</em></div><small>Bài bốc</small></div><div class="pl"><div class="pc">${S.disc.length?SEArt.card(S.disc[S.disc.length-1]):'<div class="empty"></div>'}<em>${S.disc.length}</em></div><small>Bài đã đánh</small></div></div>
+      <div class="show">${showC?`<div class="shc" data-k="${showC}">${SEArt.card(showC)}</div>`:''}<div class="sht">${showTxt}</div></div></div>${status}`;
+    if(P&&P.type==='anx'&&P.seat===ME) h+=`<div class="anxrow">${S.hand[P.target].map((c,i)=>`<div class="ac" data-anx="${i}">${SEArt.card(c,{cls:'hand'})}</div>`).join('')}<button class="sbtn" data-a="anxSkip">Không lấy</button></div>`;
+    h+='</div>';
+    /* phần của mình */
     const trem=P&&P.type==='tremor'&&P.seat===ME, disc=myTurn&&S.phase==='discard';
-    h+=`<div class="sehand ${trem?'trem':''} ${disc?'disc':''}">${hand.map((c,i)=>{ const sl=i===sel; return `<div class="hc2 ${sl?'sel':''}" data-h="${i}" style="--i:${i}">${SEArt.card(c,{cls:'hand'})}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>'}</div>`;
-    /* bảng thông tin + nút */
-    h+=`<div class="seact"><div class="inf">${selC?desc(selC):(disc?'Bạn có '+hand.length+' lá — bấm vào lá muốn bỏ để còn tối đa 6.':(myTurn&&!P?'Bấm 1 lá bài để xem công dụng và chọn mục tiêu. Mỗi lượt đánh tối đa 2 lá.':'Bấm vào lá bài để xem công dụng.'))}</div><div class="btns">${myTurn&&S.phase==='turn'&&!P?`<button class="sbtn gold" data-a="end">${S.plays>=2||S.noPlayNow?'Kết thúc lượt ›':'Bỏ qua / kết thúc lượt'}</button>`:''}${S.phase==='over'?'<button class="sbtn gold" data-a="again">Chơi lại</button>':''}</div></div>
-      <p class="senote"><button class="sbtn fxb" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button><br>Trò chơi chỉ để giải trí; các rối loạn tâm lý trong đời thật rất đáng được quan tâm và điều trị nghiêm túc. Nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
+    h+=`<div class="seme ${myTurn?'turn':''}"><div class="mn">${api.avatar(me.name,v)}<b>${api.esc(me.name)}</b>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${flag(v)}<span class="hint">${selC?'Chọn mục tiêu đang phát sáng':'Bệnh của bạn'}</span></div><div class="psyrow big">${psyHtml(S,v,'',T,ch)}</div></div>`;
+    h+=`<div class="sehand ${trem?'trem':''} ${disc?'disc':''}" style="--n:${hand.length}">${hand.map((c,i)=>`<div class="hc2 ${i===sel?'sel':''}" data-h="${i}" style="--i:${i}">${SEArt.card(c,{cls:'hand'})}</div>`).join('')||'<div class="mute">Tay bạn đang trống</div>'}</div>`;
+    h+=`<div class="seact"><div class="inf">${disc?'Bạn có '+hand.length+' lá, bấm lá muốn bỏ để còn tối đa 6.':(myTurn&&!P?'Bấm 1 lá để xem công dụng và chọn mục tiêu. Mỗi lượt đánh tối đa 2 lá.':'Bấm vào lá bài để xem công dụng.')}</div><div class="btns">${myTurn&&S.phase==='turn'&&!P?`<button class="sbtn gold" data-a="end">${S.plays>=2||S.noPlayNow?'Kết thúc lượt':'Bỏ qua / kết thúc lượt'}</button>`:''}${S.phase==='over'?'<button class="sbtn gold" data-a="again">Chơi lại</button>':''}<button class="sbtn fxb" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?'tự động':(fxMode()==='lite'?'nhẹ':'đầy đủ')}</button></div></div>
+      <div class="sefeed">${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<b>${api.esc(S.seats[f.seat].name)}</b> `:''}${api.esc(f.txt)}</div>`).join('')}</div>
+      <p class="senote">Trò chơi chỉ để giải trí. Các vấn đề tâm lý ngoài đời thật rất đáng được quan tâm; nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
     root.innerHTML=h;
-    /* hiệu ứng khi có sự kiện mới */
     if(S.ev.n!==lastEv){ const first=lastEv<0; lastEv=S.ev.n; if(!first) playFx(S.ev,S,ME); }
     if(S.phase==='over'&&lastPhase!=='over'){ setTimeout(()=>{ SND.win(); FX.confetti(innerWidth/2,innerHeight*.35,110); },900); }
     if(myTurn&&lastTurn!==S.cur+':'+S.plays&&S.plays===0&&S.phase==='turn'){ SFX.turn&&SFX.turn(); }

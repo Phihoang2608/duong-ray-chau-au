@@ -107,3 +107,61 @@ body.se-lite .flash{animation-duration:.4s}
 @keyframes lcard{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}18%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 @media (max-width:560px){.fxcard{width:clamp(130px,40vw,190px)}.fxtxt{bottom:7%}.tb-top h1{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.sefx *,.sefx{animation-duration:.01s!important}}
+/* ===================== BÀN TAROT (thiết kế mới) ===================== */
+html body{background:
+  radial-gradient(ellipse at 50% 0%,rgba(201,162,74,.16),transparent 55%),
+  radial-gradient(ellipse at 50% 100%,rgba(120,40,60,.22),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(201,162,74,.035) 0 1px,transparent 1px 22px),
+  repeating-linear-gradient(-45deg,rgba(201,162,74,.035) 0 1px,transparent 1px 22px),
+  linear-gradient(180deg,#1b1310,#0b0807)!important}
+#se{max-width:1200px;padding:6px 8px 24px}
+.sev{gap:8px}
+.tbl{position:relative;height:clamp(420px,58vh,640px);margin-top:4px}
+.felt{position:absolute;left:4%;right:4%;top:10%;bottom:4%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,#2c3a30 0%,#1c271f 45%,#111713 80%),#151d17;
+  border:3px solid #b8964a;box-shadow:0 0 0 6px #2a1d14,0 0 0 8px #8a6b33,0 18px 40px rgba(0,0,0,.7),inset 0 0 70px rgba(0,0,0,.65)}
+.felt::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(201,162,74,.45);
+  background:repeating-conic-gradient(from 0deg,rgba(201,162,74,.05) 0 6deg,transparent 6deg 12deg)}
+.felt::after{content:"✦ SIDE EFFECTS ✦";position:absolute;left:0;right:0;bottom:9%;text-align:center;font:bold clamp(12px,1.6vw,18px) "Times New Roman",serif;letter-spacing:.35em;color:rgba(201,162,74,.38)}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(118px,19vw,210px);padding:6px 7px 7px;border-radius:14px;z-index:3;
+  background:linear-gradient(180deg,rgba(43,30,22,.95),rgba(14,10,8,.95));border:2px solid #6b5230;box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.seat.turn{border-color:#ffd84a;box-shadow:0 0 0 2px rgba(255,216,74,.5),0 0 22px rgba(255,216,74,.45)}
+.seat.tgt.give{cursor:pointer;border-color:#e8c36a;box-shadow:0 0 0 3px rgba(232,195,106,.7),0 0 26px rgba(232,195,106,.6)}
+.sh{display:flex;align-items:center;gap:5px;font-size:13.5px;margin-bottom:4px}.sh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0e2c0}
+.sh .hc{position:relative;width:20px;flex:none}.sh .hc .sec{width:20px;border-radius:3px}.sh .hc em{position:absolute;right:-8px;bottom:-6px;font:bold 11px sans-serif;font-style:normal;background:#b8964a;color:#1a110d;border-radius:8px;padding:0 5px}
+.seat .psyrow.small{gap:3px}.seat .psyrow.small .pw{width:clamp(28px,3.6vw,44px)}
+.turnmark{top:-11px;right:8px}
+.center{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:clamp(8px,2vw,22px);z-index:2;width:min(92%,640px);justify-content:center}
+.piles{display:flex;gap:clamp(6px,1.2vw,14px)}
+.pl{text-align:center;font-size:12px;color:#c9b48a}.pc{position:relative;width:clamp(54px,8vw,92px);margin:0 auto 3px}.pc .sec{border-radius:7px}
+.pc em{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;line-height:22px;border-radius:11px;font:bold 12px sans-serif;font-style:normal;background:#b8964a;color:#1a110d;text-align:center;padding:0 4px}
+.pc .empty{aspect-ratio:.6;border:2px dashed rgba(201,162,74,.4);border-radius:7px}
+.show{display:flex;align-items:center;gap:10px;flex:1;min-width:0;max-width:360px;padding:8px;border-radius:14px;background:rgba(10,7,5,.62);border:1px solid rgba(201,162,74,.5)}
+.shc{width:clamp(70px,10vw,120px);flex:none}.shc .sec{border-radius:8px;filter:drop-shadow(0 0 12px rgba(232,195,106,.35))}
+.sht{font-size:clamp(12.5px,1.4vw,15px);line-height:1.35;color:#eadcbc}.sht b{color:#ffe08a}.sht i{color:#b9e0c8}
+.tbl>.mid{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);width:min(90%,620px);z-index:4;font-size:15px;padding:6px 12px}
+.tbl>.anxrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:rgba(10,7,5,.92);border:1px solid #b8964a}
+.sec{border-radius:6px}
+.secw{position:relative}.secw .sec{display:block;width:100%}
+.secw.tr .sec{filter:grayscale(.75) brightness(.7)}
+.stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%}
+.stamp img{width:46%;border-radius:4px;box-shadow:0 0 0 2px #e8c36a,0 4px 10px rgba(0,0,0,.6)}
+.stamp b{font:bold clamp(8px,1.1vw,13px) "Times New Roman",serif;letter-spacing:.08em;color:#fff;background:#2f7a4f;border:1px solid #d9ffe6;border-radius:4px;padding:1px 5px;transform:rotate(-8deg)}
+.seme{padding:8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(43,30,22,.85),rgba(14,10,8,.92));border:2px solid #6b5230}
+.psyrow.big .pw{width:clamp(56px,7.5vw,92px)}
+.sehand{gap:0;justify-content:center;flex-wrap:nowrap;padding:34px 0 6px;min-height:clamp(120px,17vw,200px)}
+.hc2{width:clamp(72px,10vw,118px);margin:0 clamp(-14px,-1.2vw,-4px);transform:rotate(calc((var(--i) - (var(--n) - 1)/2)*2.5deg));transform-origin:50% 140%;position:relative}
+.hc2 .sec{border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.6)}
+@media(hover:hover){.hc2:hover{transform:translateY(-14px) scale(1.06);z-index:5}}
+.hc2.sel{transform:translateY(-22px) scale(1.06)!important;z-index:6}.hc2.sel .sec{box-shadow:0 0 0 3px #ffd84a,0 0 22px rgba(255,216,74,.7)}
+.sefeed{font-size:13px}.fi{font-size:13.5px}.fi.new{font-size:14.5px}
+.seact{background:linear-gradient(180deg,rgba(43,30,22,.8),rgba(14,10,8,.9))}
+@media (max-width:640px){
+  #se{overflow:hidden}
+  .tbl{height:470px}.felt{left:1%;right:1%;top:2%;bottom:2%;border-radius:40px}
+  .seat{width:calc(31vw);max-width:150px;padding:4px 5px 5px;transform:translate(-50%,0)}.sh{font-size:12px}.seat .psyrow.small .pw{width:clamp(22px,6.8vw,30px)}
+  .center{flex-direction:column;gap:6px;top:auto;bottom:46px;transform:translateX(-50%)}.show{max-width:94%;padding:6px}.shc{width:64px}.sht{font-size:12px}
+  .pc{width:52px}.felt::after{display:none}
+  .tbl>.mid{font-size:13px}
+  .hc2{width:clamp(58px,17vw,84px);margin:0 -9px}
+}
