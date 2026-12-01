@@ -321,6 +321,28 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .app-strip img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 6px rgba(29,42,74,.12)}
 .app-strip span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.app-strip b{font-size:14px}.app-strip small{font-size:12px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-strip em{font-style:normal;flex:none;background:var(--orange);color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:12px;box-shadow:0 3px 0 var(--orange-d)}}
+.lower-row>div,#gameList,.g-group,.g-tools{min-width:0}
+.g-search{width:100%;box-sizing:border-box}
+.g-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.g-search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;height:44px;max-width:420px}
+.g-search:focus-within{border-color:var(--blue)}
+.g-search .ic{width:18px;height:18px;flex:none;fill:none;stroke:var(--slate);stroke-width:2}
+.g-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--ink)}
+.g-search input::-webkit-search-cancel-button{display:none}
+.g-search button{border:0;background:var(--paper);color:var(--slate);width:26px;height:26px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.g-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.g-cats::-webkit-scrollbar{display:none}
+.g-cats button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px "Be Vietnam Pro",sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.g-cats button i{font-style:normal;font-size:12px;color:var(--slate);background:var(--paper);border-radius:999px;padding:1px 7px}
+.g-cats button.on{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 3px 0 var(--orange-d)}
+.g-cats button.on i{background:rgba(255,255,255,.25);color:#fff}
+.g-group+.g-group{margin-top:26px}
+.g-gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.g-gh h3{margin:0;font:800 21px "Baloo 2",sans-serif;color:var(--ink);display:flex;align-items:center;gap:8px}
+.g-gh h3::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--orange)}
+.g-gh span{font-size:13px;color:var(--slate)}
+.side-games .sg-h{font-size:11.5px;font-weight:700;color:var(--slate);text-transform:none;padding:10px 8px 4px;letter-spacing:.02em}
+.side-games .sg-h:first-child{padding-top:2px}
 </style>
 </head>
 <body>
@@ -402,11 +424,15 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
           <h2>Danh sách trò chơi</h2>
           <span class="sub"><b id="sRooms">0</b> phòng mở · <b id="sPlayers">1</b> đang online</span>
         </div>
+        <div class="g-tools">
+          <label class="g-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gSearch" type="search" placeholder="Tìm game theo tên…" autocomplete="off" aria-label="Tìm game"><button type="button" id="gSearchX" aria-label="Xóa tìm kiếm" hidden>×</button></label>
+          <div class="g-cats" id="gCats" role="tablist" aria-label="Phân loại trò chơi"></div>
+        </div>
         <div class="fav-sec" id="favSec" hidden>
           <div class="sec-head"><h2>Yêu thích</h2></div>
           <div class="games-grid" id="favList"></div>
         </div>
-        <div class="games-grid" id="gameList"></div>
+        <div id="gameList"></div>
       </div>
 
 
@@ -526,6 +552,13 @@ const GAMES = [
   { id:'ma-soi', title:'Ma Sói', players:'5–12', desc:'Dân làng suy luận tìm ra Ma Sói với quản trò tự động.', ready:false },
   { id:'co-ty-phu', title:'Cờ Tỷ Phú', players:'2–6', desc:'Gieo xúc xắc mua đất, xây khách sạn trở thành tỷ phú.', ready:false }
 ];
+const CATS=[
+  {k:'chienthuat',n:'Chiến thuật',d:'Board game tính toán, xây dựng, chiếm đất',ids:['da-quy','duong-ray-chau-au','duong-ray-bac-my','dao-khai-hoang','thung-lung','tiec-sushi']},
+  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','phom','poker','xi-dach','ba-cay','the-gang']},
+  {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['bang','meo-no','side-effects','ganh-xiec','bien-muoi']},
+  {k:'dangian',n:'Dân gian',d:'Vui nhộn, may rủi, chơi cả nhóm',ids:['bau-cua']}];
+const catOf=id=>(CATS.find(c=>c.ids.includes(id))||{}).k||'khac';
+
 
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const TOPIC='duongraychauau/v3hub/rooms/';
@@ -631,28 +664,42 @@ function card(g,isFav){
       </div>
     </div>`;
 }
+let GCAT=(()=>{ try{ return localStorage.getItem('pbg-gcat')||'all'; }catch(e){ return 'all'; } })();
+function drawCats(){ const cnt=k=>GAMES.filter(g=>g.ready&&(k==='all'||catOf(g.id)===k)).length;
+  $('#gCats').innerHTML=[{k:'all',n:'Tất cả'}].concat(CATS).map(c=>`<button role="tab" class="${GCAT===c.k?'on':''}" data-cat="${c.k}" aria-selected="${GCAT===c.k}">${c.n}<i>${cnt(c.k)}</i></button>`).join('');
+  $('#gCats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ GCAT=b.dataset.cat; try{ localStorage.setItem('pbg-gcat',GCAT); }catch(e){} drawCats(); renderGames(curQ()); }); }
+const curQ=()=>($('#gSearch').value||$('#searchGame').value||'');
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function renderGames(q=''){
-  q=q.trim().toLowerCase();
+  q=norm(q.trim());
   const F=favs();
-  const list=q?GAMES.filter(g=>g.title.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)):GAMES;
-  const fl=q?[]:F.map(id=>GAMES.find(g=>g.id===id&&g.ready)).filter(Boolean);
+  const hit=g=>!q||norm(g.title+' '+g.desc+' '+((CATS.find(c=>c.k===catOf(g.id))||{}).n||'')).includes(q);
+  const inCat=g=>GCAT==='all'||catOf(g.id)===GCAT;
+  const fl=(q||GCAT!=='all')?[]:F.map(id=>GAMES.find(g=>g.id===id&&g.ready)).filter(Boolean);
   $('#favSec').hidden=!fl.length;
   $('#favList').innerHTML=fl.map(g=>card(g,true)).join('');
-  const rest=list.filter(g=>!fl.includes(g));
-  $('#gameList').innerHTML=rest.length?rest.map(g=>card(g,F.includes(g.id))).join(''):(fl.length?'':'<div class="room-empty" style="grid-column:1/-1">Không tìm thấy trò chơi phù hợp.</div>');
+  const list=GAMES.filter(g=>hit(g)&&inCat(g)&&!fl.includes(g));
+  if(!list.length){ $('#gameList').innerHTML=`<div class="room-empty" style="grid-column:1/-1">Không tìm thấy trò chơi phù hợp${q?' với "'+esc(q)+'"':''}.</div>`; return; }
+  if(GCAT==='all'&&!q){
+    const groups=CATS.map(c=>({c,gs:list.filter(g=>c.ids.includes(g.id))})).concat([{c:{n:'Sắp ra mắt',d:'Đang hoàn thiện'},gs:list.filter(g=>catOf(g.id)==='khac')}]).filter(x=>x.gs.length);
+    $('#gameList').innerHTML=groups.map(x=>`<div class="g-group"><div class="g-gh"><h3>${x.c.n}</h3><span>${x.c.d}</span></div><div class="games-grid">${x.gs.map(g=>card(g,F.includes(g.id))).join('')}</div></div>`).join('');
+  } else $('#gameList').innerHTML=`<div class="games-grid">${list.map(g=>card(g,F.includes(g.id))).join('')}</div>`;
 }
+
 function openGame(id,act){
   noteRecent(id); ensureName();
   if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
   location.href=gameUrl(id)+(act?'#go-'+act:'');
 }
-renderGames();
-$('#searchGame').addEventListener('input',e=>renderGames(e.target.value));
+drawCats(); renderGames();
+$('#searchGame').addEventListener('input',e=>{ $('#gSearch').value=e.target.value; $('#gSearchX').hidden=!e.target.value; renderGames(e.target.value); if(e.target.value) $('#games').scrollIntoView({behavior:'smooth',block:'start'}); });
+$('#gSearch').addEventListener('input',e=>{ $('#searchGame').value=e.target.value; $('#gSearchX').hidden=!e.target.value; renderGames(e.target.value); });
+$('#gSearchX').onclick=()=>{ $('#gSearch').value=''; $('#searchGame').value=''; $('#gSearchX').hidden=true; renderGames(''); $('#gSearch').focus(); };
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-soon]');
   if(s){ e.preventDefault(); toast('Trò chơi này đang hoàn thiện, sắp ra mắt!'); return; }
   const h=e.target.closest('[data-fav]');
-  if(h){ e.preventDefault(); const id=h.dataset.fav; let F=favs(); F=F.includes(id)?F.filter(x=>x!==id):[id].concat(F); try{ localStorage.setItem('pbg-fav',JSON.stringify(F)); }catch(_){} renderGames($('#searchGame').value); toast(F.includes(id)?'Đã ghim lên mục Yêu thích':'Đã bỏ khỏi Yêu thích'); return; }
+  if(h){ e.preventDefault(); const id=h.dataset.fav; let F=favs(); F=F.includes(id)?F.filter(x=>x!==id):[id].concat(F); try{ localStorage.setItem('pbg-fav',JSON.stringify(F)); }catch(_){} renderGames(curQ()); toast(F.includes(id)?'Đã ghim lên mục Yêu thích':'Đã bỏ khỏi Yêu thích'); return; }
   const d=e.target.closest('[data-do]');
   if(d){ e.preventDefault(); openGame(d.dataset.g,d.dataset.do); return; }
   const o=e.target.closest('[data-open]');
@@ -780,7 +827,8 @@ $('#joinForm').addEventListener('submit',e=>{
 <script src="core/account.js"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
-  box.innerHTML=GAMES.filter(g=>g.ready).map(g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`).join('');
+  const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
+  box.innerHTML=CATS.map(c=>{ const gs=GAMES.filter(g=>g.ready&&c.ids.includes(g.id)); return gs.length?`<div class="sg-h">${c.n}</div>`+gs.map(A).join(''):''; }).join('');
   box.querySelectorAll('video').forEach(v=>{ v.removeAttribute('autoplay'); v.pause&&v.pause(); });
 })();
 </script>
