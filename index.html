@@ -615,9 +615,9 @@ function card(g,isFav){
         <h3>${esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
         ${g.ready?`<div class="g-acts">
-          <button class="g-act" data-do="create" data-g="${g.id}">Tạo phòng</button>
+          <button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>
           <button class="g-act" data-do="join" data-g="${g.id}">Quyết đấu</button>
-          <button class="g-act pri" data-do="local" data-g="${g.id}">Chơi với máy</button>
+          <button class="g-act" data-do="local" data-g="${g.id}">Chơi với máy</button>
         </div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
     </div>`;
