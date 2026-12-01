@@ -240,3 +240,23 @@ html body{background:
   .tbl>.mid{bottom:2px;width:min(70%,520px);padding:3px 10px;font-size:14px}
 }
 .sefeed,.senote{display:none}
+
+/* mượt hơn: bỏ filter nặng, dùng box-shadow + GPU transform */
+.sec,.hc2 .sec,.pw .sec,.shc .sec,.pc .sec{filter:none!important;box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.hc2.sel .sec,.pw.tgt .sec{filter:none!important}
+.hc2.sel .sec{box-shadow:0 0 0 3px #ffd84a,0 0 18px rgba(255,216,74,.7)!important}
+.pw.tgt .sec{box-shadow:0 0 0 3px #e8c36a,0 0 16px rgba(232,195,106,.7)!important}.pw.tgt.epi .sec{box-shadow:0 0 0 3px #ff6a6a,0 0 16px rgba(255,90,90,.7)!important}
+.flyc{filter:none!important;box-shadow:none}.flyc .sec{box-shadow:0 14px 26px rgba(0,0,0,.75),0 0 18px var(--c)!important;border-radius:8px}
+.hc2,.pw,.seat{backface-visibility:hidden;transition:transform .16s ease-out,box-shadow .16s}
+.hc2{will-change:transform}
+.pw.land .sec{animation:landS .35s .85s ease-out both!important}.pw.heal .ovl{animation:ovin .35s .85s ease-out both}
+.flyg{animation-duration:1.25s}.flyl{animation-duration:1.25s}
+
+#setip{position:fixed;z-index:500;width:min(270px,80vw);pointer-events:none;display:none;padding:9px 12px;border-radius:10px;background:linear-gradient(180deg,#3a2616,#1a1008);border:1.5px solid #d9b45a;box-shadow:0 8px 22px rgba(0,0,0,.7);color:#eadcbc;font-size:14.5px;line-height:1.35}
+#setip.on{display:block}#setip b{color:#ffe08a}#setip hr{border:0;border-top:1px solid rgba(201,162,74,.4);margin:6px 0}#setip .lg2{margin-top:4px;color:#cdbf9a}
+#setip .lg{display:flex;align-items:center;gap:7px;margin-top:3px}#setip .em{width:22px;flex:none}
+/* lá đánh được: sáng xanh */
+.hc2.ok .sec{box-shadow:0 0 0 3px #4ee07a,0 0 18px rgba(78,224,122,.85)!important}
+.hc2.ok{z-index:2}
+.hc2.sel.ok .sec{box-shadow:0 0 0 3px #ffd84a,0 0 20px rgba(255,216,74,.8)!important}
+#setip .em,#sezoom .em,.sht .em{width:22px!important;box-shadow:0 0 0 1px #1a0f08,0 0 0 2px #d9b45a!important}

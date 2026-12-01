@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-title" content="Side Effects">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=tarot19">
+<link rel="stylesheet" href="style.css?v=tarot22">
 </head>
 <body>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -36,12 +36,12 @@
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261201prog"></script>
-<script src="game.js?v=tarot19"></script>
-<script src="art.js?v=tarot19"></script>
-<script src="ui.js?v=tarot19"></script>
+<script src="game.js?v=tarot22"></script>
+<script src="art.js?v=tarot22"></script>
+<script src="ui.js?v=tarot22"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', id:'side-effects', prefix:'se', title:'Side Effects', tagline:'Chữa lành tâm trí mình, tặng tác dụng phụ cho người khác!',
-  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:2, turnLimit:60, botDelay:1500, difficulty:true,
+  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:2, turnLimit:60, botDelay:1000, difficulty:true,
   newGame:SE.newGame, apply:SE.apply, tick:SE.tick, whoActs:SE.whoActs, botAction:SE.botAction, timeoutAction:SE.timeoutAction,
   render:SEUI.render, tickView:SEUI.tickView,
   rules:`<p><b>Mục tiêu:</b> là người đầu tiên <b>điều trị hết mọi rối loạn</b> trong "Tâm trí" của mình.</p>
