@@ -90,7 +90,7 @@ const SEUI=(()=>{
     const lg=(d,kind,t)=>`<div class="lg">${SEArt.em(d,kind)}<span>${t}</span></div>`;
     if(k==='d'){ const cul=SE.K.filter(y=>SE.D[y].cause.includes(key));
       return `<b>Bệnh · ${D.n}</b><div class="lg2">Chữa bằng: ${D.drug?'<b>Thuốc '+D.drug+'</b>':'chỉ lá <b>Chữa lành</b>'}</div>`+(cul.length?`<div class="lg2">Gieo cho người đang dùng thuốc:</div>`+cul.map(y=>lg(y,'','Thuốc '+(SE.D[y].drug||SE.D[y].n))).join(''):'')+`<div class="lg2">Lên cơn: ${D.epS}</div>`; }
-    if(k==='r') return `<b>Thuốc ${D.drug}</b> · chữa ${D.n}`+(D.cause.length?`<div class="lg2">Tác dụng phụ:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join(''):`<div class="lg2">Không có tác dụng phụ</div>`);
+    if(k==='r') return `<b>Thuốc ${D.drug}</b>`+(D.cause.length?`<div class="lg2">Tác dụng phụ:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join(''):`<div class="lg2">Không có tác dụng phụ</div>`);
     if(k==='t') return `<b>Chữa lành</b><br>Xóa 1 bệnh của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
     return `<b>Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt.`; }
   function targets(S,v,c){ /* trả về {mine:Set(slot), opp:Map(seat->Set(slot)|true)} */

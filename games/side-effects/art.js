@@ -10,7 +10,7 @@ const SEArt=(()=>{
   function badges(c){ const k=c[0], x=c.slice(2), D=SE.D[x]; if(!D||(k!=='d'&&k!=='r')) return '';
     const left=k==='r'?D.cause:SE.K.filter(y=>SE.D[y].cause.includes(x));
     const right=D.drug?em(x,'drug'):`<i class="em drug" style="--c:#7ad0a0;background-image:url(${B}ther.webp)"></i>`;
-    return `<div class="bd l">${left.map(y=>em(y)).join('')}</div><div class="bd r">${right}</div>`; }
+    return left.length?`<div class="bd l">${left.map(y=>em(y)).join('')}</div>`:''; }
   function card(c,o){ o=o||{}; const img=`<img class="sec ${o.cls||''}" src="${src(c)}" alt="" draggable="false" loading="eager" ${o.attr||''}>`;
     const b=o.nobadge?'':badges(c); return b?`<div class="cw">${img}${b}</div>`:img; }
   function psy(d,tr,cls,attr){ const D=SE.D[d]||{};
