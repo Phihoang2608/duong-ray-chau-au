@@ -158,7 +158,8 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 
 /* danh sách game */
 .lower-row{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head h2{white-space:nowrap}
 .sec-head h2{margin:0;font-size:24px}
 .sec-head .sub{font-size:13.5px;color:var(--slate)}
 .sec-head .sub b{color:var(--ink)}
@@ -572,7 +573,7 @@ function syncIdentity(){
   const avEl=$('#rightMeAv');
   if(P&&P.user&&P.prof){
     const av=P.prof.avatar||'👤';
-    if(P.prog){ const kk=av+'|'+JSON.stringify([(P.prof.prog||{}).fr,(P.prof.prog||{}).xp]); if(avEl.dataset.k!==kk){ avEl.dataset.k=kk; avEl.classList.add('pj-meav'); avEl.innerHTML=P.prog.framedAv(av,38); } } else avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
+    if(P.prog){ const kk=av+'|'+JSON.stringify([(P.prof.prog||{}).fr,(P.prof.prog||{}).xp]); if(avEl.dataset.k!==kk){ avEl.dataset.k=kk; avEl.classList.add('pj-meav'); avEl.innerHTML=P.prog.framedAv(av,30); } } else avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
     const st=P.prof.stats||{}, g=st.games||0, w=st.wins||0, m=st.minutes||0;
     $('#stGames').textContent=g+' ván';
     $('#stWins').textContent=w;

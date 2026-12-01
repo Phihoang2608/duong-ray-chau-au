@@ -56,7 +56,7 @@
   ];
   const frameSVG=(k,uid)=>{ const F=FRAMES.find(f=>f.k===k); if(!F||!F.svg) return ''; return `<svg class="pj-frm" viewBox="0 0 140 140" aria-hidden="true">${F.svg.replace(/id="(g\w+)"/g,(m,i)=>`id="${i}-${uid}"`).replace(/url\(#(g\w+)\)/g,(m,i)=>`url(#${i}-${uid})`)}</svg>`; };
   let FUID=0;
-  function framed(avInner,k,size){ return `<span class="pj-fw" style="width:${size}px;height:${size}px"><span class="pj-fi">${avInner}</span>${frameSVG(k,k+'s'+size)}</span>`; }
+  function framed(avInner,k,size){ const pd=Math.round(size*.2); return `<span class="pj-fw" style="width:${size+2*pd}px;height:${size+2*pd}px;padding:${pd}px"><span class="pj-fi">${avInner}</span>${frameSVG(k,k+'s'+size)}</span>`; }
 
   /* ---------- thành tích ---------- */
   const ACH=[
@@ -92,8 +92,8 @@
   const CSS=`
   .pj-bd{display:inline-flex;align-items:center;gap:4px;font-weight:800}
   .pj-bd img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
-  .pj-xu{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#a86a00}
-  .pj-xu::before{content:"";width:18px;height:18px;background:url(${ROOT}brand/ic/i-coin.webp) center/contain no-repeat}
+  .pj-xu{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#a86a00;vertical-align:middle;line-height:1;position:relative;top:-1px}
+  .pj-xu::before{content:"";flex:none;width:18px;height:18px;background:url(${ROOT}brand/ic/i-coin.webp) center/contain no-repeat}
   .pj-ic{object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
   .pj-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
   .pj-card{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#fff8ea,#ffeccc);border:1.5px solid #f3d29a;color:#2b2140;box-sizing:border-box}
@@ -146,7 +146,7 @@
   .pj-ach .rw>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1}
   .pj-ach .rw .pj-ic{vertical-align:middle}
   .pj-ach .rw .av{grid-column:1/-1;justify-self:end;font-size:11.5px;color:#7c4dbb;margin-top:3px}
-  @media(max-width:420px){.pj-ach .rw{grid-template-columns:50px 84px;font-size:11.5px}}
+  @media(max-width:480px){.pj-ach .rw{grid-template-columns:auto;justify-items:end;row-gap:4px;font-size:11.5px}.pj-ach .rw>span:empty{display:none}}
   .pj-tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .pj-tier{text-align:center;font-size:12px;font-weight:800;padding:6px 2px;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px #ead9b8}
   .pj-tier img{width:58px;height:58px;object-fit:contain;display:block;margin:0 auto 2px}
@@ -173,14 +173,14 @@
   @media(max-width:1500px) and (min-width:861px){.pj-chip .l{display:none}}
   @media(max-width:600px){.pj-chip{height:38px;padding:0 9px 0 4px;font-size:12.5px;gap:4px}.pj-chip img.b{width:28px;height:28px}.pj-chip .l{display:none}}
   .me-av.pj-meav{overflow:visible!important;border:0!important;background:none!important}
-  .pj-fw{position:relative;display:inline-flex;flex:none}
+  .pj-fw{position:relative;display:inline-flex;flex:none;box-sizing:border-box}
   .pj-fi{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3ead6;font-size:28px}
   .pj-fi img{width:100%;height:100%;object-fit:cover}
-  .pj-frm{position:absolute;left:-20%;top:-20%;width:140%;height:140%;pointer-events:none;overflow:visible}
+  .pj-frm{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   .pj-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 6px}
   .pj-tabs button{border:0;border-radius:999px;padding:8px 16px;font:800 14px "Be Vietnam Pro",sans-serif;background:#f1e6d2;color:#5a4630;cursor:pointer}
   .pj-tabs button.on{background:linear-gradient(180deg,#ffa53e,#ff7a1e);color:#fff}
-  .pj-av .pj-fw{margin:12px 0 10px}
+  .pj-av .pj-fw{margin:2px 0 4px}
   body.fx-off .pj-day.now,body.fx-off #pj-ov .bx,body.fx-off .pj-up img.bg{animation:none!important}
   @media (prefers-reduced-motion:reduce){.pj-day.now,#pj-ov .bx,.pj-up img.bg,.pj-fly{animation:none!important}}
   @media(max-width:420px){#pj-ov{padding:8px}#pj-ov .bx{padding:14px 12px;border-radius:18px}#pj-ov h3{font-size:19px}.pj-avs{grid-template-columns:repeat(3,1fr);gap:8px}.pj-av img{width:60px;height:60px}.pj-av{font-size:11px}}
@@ -268,7 +268,7 @@
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
       c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>Cấp ${L.lv}</small></span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
     const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
-    const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,38); }
+    const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
     const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
     ['#pbg-fab .av','#rightMeAv'].forEach(s=>{ const e=$(s); if(e) e.classList.add('fr'); });
     try{ P.onProgRefresh&&P.onProgRefresh(); }catch(e){} }

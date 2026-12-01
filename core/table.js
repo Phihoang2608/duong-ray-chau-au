@@ -33,6 +33,7 @@ const Table = (()=>{
   .tbtn.pri{border:none;color:#fff;background:var(--grad);box-shadow:0 6px 16px rgba(138,92,246,.3)}
   .tbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
   .tbtn .bd{display:inline-block;min-width:18px;background:#e11d48;color:#fff;border-radius:9px;font-size:11px;padding:0 4px;margin-left:4px}
+  html,body{overflow-x:clip}
   .tb-wrap{position:relative;z-index:1}
   .tb-screen{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);padding:20px}
   .tb-panel{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px rgba(80,60,140,.14);padding:24px 26px;width:100%;max-width:460px;position:relative}
@@ -434,7 +435,10 @@ const Table = (()=>{
     document.body.classList.add('ingame'); setTop(); commit(); CFG.onStart && CFG.onStart();
   }
   function commit(){ S.v=(S.v||0)+1; if (MODE==='host'){ ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:false, st:S, now:Date.now()},acct())).catch(()=>{}); announce(); } draw(); }
-  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); try{ showDice(S); }catch(e){} try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
+  // giữ các ô người chơi luôn nằm trong màn hình (không tràn viền trên điện thoại)
+  function keepIn(){ try{ const W=document.documentElement.clientWidth; document.querySelectorAll('#tb-game [class*="seat"]').forEach(el=>{ if(el.parentElement&&el.parentElement.closest('[class*="seat"]')) return; el.style.translate=''; const r=el.getBoundingClientRect(); if(!r.width||r.width>W-8) return; let dx=0; if(r.left<4) dx=4-r.left; else if(r.right>W-4) dx=W-4-r.right; if(dx) el.style.translate=dx.toFixed(1)+'px 0'; }); }catch(e){} }
+  addEventListener('resize',()=>requestAnimationFrame(keepIn));
+  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(keepIn); try{ showDice(S); }catch(e){} try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
     SFX.init(); if (!S) return false;
     if (MODE==='watcher'){ toast('Bạn đang ở chế độ xem, không thể thực hiện lượt chơi'); return false; }

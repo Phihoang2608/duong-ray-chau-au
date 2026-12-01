@@ -62,12 +62,12 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 .ph .lay{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:330px}.ph .grp{display:flex;gap:2px;padding:3px;border-radius:7px}.ph .grp.m{background:rgba(253,224,71,.22);outline:1.5px solid rgba(253,224,71,.6)}.ph .grp.r{opacity:.85}
 .ph .seatbox.me{flex-direction:column-reverse}
 .myhand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px auto 0;width:min(1100px,96vw)}
-.myhand .grp{display:flex;gap:3px;padding:5px;border-radius:10px}.myhand .grp.m{background:rgba(253,224,71,.25);outline:2px solid rgba(234,179,8,.55)}
+.myhand .grp{display:flex;gap:3px;padding:5px;border-radius:10px;max-width:100%}.myhand .grp.m{background:rgba(253,224,71,.25);outline:2px solid rgba(234,179,8,.55)}
 .myhand .pc{--cw:clamp(44px,5.2vw,68px);cursor:pointer;transition:transform .15s}.myhand .pc:hover{transform:translateY(-6px)}.myhand .pc.sel{transform:translateY(-16px);box-shadow:0 0 0 3px #8a5cf6,0 10px 22px rgba(138,92,246,.45)}
 .ctrl{margin-top:10px}
 .tbtn.gold{border:none;color:#3d2a00;background:linear-gradient(135deg,#fde047,#f59e0b);font-weight:bold}
 @media (max-height:520px){ .ph{height:calc(100vh - 205px);min-height:200px;margin-top:8px} .ph .arc{display:none} .pc.mini{--cw:26px} .ph .disc{min-height:38px} .ph .disc i{width:26px;height:37px} .ph .fan .pc{--cw:22px} .ph .deckp{height:44px} .ph .center{left:31%;top:74%} .ph .st{display:none}.ph .deckp .pc{--cw:32px} .ph .st{font-size:13px;padding:3px 10px}
-  .myhand{margin-top:6px;gap:6px}.myhand .pc{--cw:40px} .ctrl{margin-top:6px} .ph .lay .grp{padding:1px} }
+  .myhand{margin-top:6px;gap:6px}.myhand .pc{--cw:40px}.myhand .grp{gap:0}.myhand .grp .pc+.pc{margin-left:-11px} .ctrl{margin-top:6px} .ph .lay .grp{padding:1px} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'phom', prefix:'ph', title:'Phỏm (Tá Lả)', tagline:'Bốc, ăn, đánh — ghép phỏm để ít điểm rác nhất',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:3, turnLimit:30, botDelay:500, css:CSS,
@@ -82,4 +82,5 @@ Table.init({ rulesUrl:'luat.html', id:'phom', prefix:'ph', title:'Phỏm (Tá L�
   <p>Bản này bỏ luật gửi bài và chuyển lượt để dễ chơi. <b>Xu ảo chỉ để giải trí.</b></p>` });
 </script>
 </body>
-</html>
+</html>@media (max-width:560px){ .myhand .grp{gap:0;padding:3px} .myhand .grp .pc+.pc{margin-left:calc(var(--cw)*-.3)} .myhand{width:100%;gap:4px} }
+

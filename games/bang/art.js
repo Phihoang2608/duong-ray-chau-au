@@ -72,8 +72,9 @@ const BGART=(()=>{
   };
   const BG_ICONK=Object.keys(ICON);
   const BASE=(()=>{ try{ const sc=document.currentScript&&document.currentScript.src; if(sc) return sc.replace(/art\.js.*$/,''); }catch(e){} return ''; })();
-  const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g5'}" alt="" draggable="false" loading="lazy">`;
-  function icon(k,cls){ return ICON[k]?IMG('cd/'+k,cls):(ICONX[k]?iconSvg(k,cls):''); }
+  const IMG=(f,cls)=>`<img class="${cls||'bgi'}" src="${BASE}assets/${f}.webp${'?v=g6'}" alt="" draggable="false" loading="lazy">`;
+  const XIMG=new Set(['dodge','punch','longshot','whisky','tequila','brawl','rag','pony','plate','calumet']); // lá Dodge City đã có ảnh
+  function icon(k,cls){ return (ICON[k]||XIMG.has(k))?IMG('cd/'+k,cls):(ICONX[k]?iconSvg(k,cls):''); }
   function iconSvg(k,cls){ return `<svg viewBox="0 0 100 100" class="${cls||'bgi'}" aria-hidden="true">${(ICON[k]||ICONX[k]||ICON.bang)()}</svg>`; }
 
   /* ---------- lá bài ---------- */
@@ -117,7 +118,7 @@ const BGART=(()=>{
     lefty:{s:'a',hair:'#3b2615',hat:'#4a3a2a',hatS:'wide',shirt:'#4a6a8a',vest:'#5a3a1a',bg:['#9ad0b0','#2a6a4a'],stache:'thin',brow:'sly',smile:1,scar:1},
     underdog:{s:'c',hair:'#2a1a10',hat:'#8a7a5a',hatS:'flat',shirt:'#8a8a7a',vest:'#5a5a4a',bg:['#d8d0c0','#7a7a6a'],brow:'sad',young:1,band:'#7a6a4a'},
     tinker:{s:'b',hair:'#4a3a2a',hat:'#5a4a3a',hatS:'flat',shirt:'#6a5a4a',vest:'#2a2a2a',bg:['#d0d8e0','#5a6a7a'],stache:'horse',brow:'calm',glasses:1,smile:1}};
-  const NEWCH=new Set(['miner','cardsharp','sniper','priest','bandit','drover','gambler','vet','barkeep','lefty','underdog','tinker']);
+  const NEWCH=new Set([]); // các nhân vật còn dùng hình vẽ SVG (chưa có ảnh)
   function hat(o){ const c=o.hat, d=WOOD2; if(!c) return o.bow?`<path d="M52 22l-10-7v14zM58 22l10-7v14z" fill="${o.bow}" stroke="#5a1030" stroke-width="1.5"/><circle cx="55" cy="22" r="3.5" fill="${o.bow}" stroke="#5a1030" stroke-width="1.5"/>`:'';
     if(o.hatS==='sombrero') return `<ellipse cx="50" cy="30" rx="44" ry="9" fill="${c}" stroke="#6a4a1a" stroke-width="2"/><path d="M33 30q2-26 17-26t17 26z" fill="${c}" stroke="#6a4a1a" stroke-width="2"/><path d="M34 24h32" stroke="#b3200f" stroke-width="3"/><path d="M10 31q40 8 80 0" fill="none" stroke="#b3200f" stroke-width="2" stroke-dasharray="3 3"/>`;
     if(o.hatS==='bowler') return `<ellipse cx="50" cy="29" rx="24" ry="5" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="M34 29q0-22 16-22t16 22z" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="M34 25h32" stroke="#6a1a1a" stroke-width="3"/>`;

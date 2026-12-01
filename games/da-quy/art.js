@@ -347,7 +347,7 @@ const DQART=(()=>{
     const cid='dqcl'+id, nm=jewelName(id), num=String(id+1).padStart(3,'0'), BC=lv===1?'url(#dqSilverM)':'url(#dqGoldM)';
     let s=`<svg viewBox="0 0 500 700" class="cs"><defs><clipPath id="${cid}"><rect x="0" y="0" width="500" height="700" rx="26"/></clipPath>
       <linearGradient id="${cid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs>`;
-    s+=`<g clip-path="url(#${cid})"><g filter="url(#dqDim)"><g transform="scale(5)">${art}</g>${(window.DQ_CARD_IMGS||[]).includes(id+1)?`<image href="assets/cards/${num}.webp" x="0" y="0" width="500" height="700" preserveAspectRatio="xMidYMid slice"/>`:''}</g>`;
+    s+=`<g clip-path="url(#${cid})"><g filter="url(#dqDim)"><g transform="scale(5)">${art}</g>${(window.DQ_CARD_IMGS||[]).includes(id+1)?`<image href="assets/cards/${num}.webp?v=nw1" x="0" y="0" width="500" height="700" preserveAspectRatio="xMidYMid slice"/>`:''}</g>`;
     s+=`<rect width="500" height="700" fill="url(#${cid}a)"/><rect width="230" height="700" fill="url(#dqLeftDk)"/><rect x="-200" y="0" width="160" height="700" fill="url(#dqShine)" class="shine2"/></g>`;
     s+=`<rect x="3" y="3" width="494" height="694" rx="24" fill="none" stroke="${BC}" stroke-width="6"/>`;
     if(C.pts) s+=`<circle cx="84" cy="84" r="70" fill="#140c04" fill-opacity=".85" stroke="url(#dqGoldM)" stroke-width="8"/><circle cx="84" cy="84" r="59" fill="none" stroke="#ffe9a8" stroke-opacity=".35" stroke-width="2"/><text x="84" y="121" class="pt3">${C.pts}</text>`;
@@ -424,7 +424,7 @@ const DQART=(()=>{
   function noble(id){ if(ncache[id]) return ncache[id]; const N=DQ.NOBLES[id]; const req=N.req.map((v,k)=>[k,v]).filter(x=>x[1]); const nid='dqnc'+id;
     let s=`<svg viewBox="0 0 100 100" class="ns"><defs><clipPath id="${nid}"><path d="M30 92 L30 30 Q30 8 60 8 Q90 8 90 30 L90 92Z"/></clipPath></defs>`;
     s+=`<rect width="100" height="100" rx="8" fill="url(#dqGold)"/><rect x="3" y="3" width="94" height="94" rx="6" fill="url(#dqMarble)"/>`;
-    s+=`<g clip-path="url(#${nid})"><rect x="30" y="8" width="60" height="84" fill="url(#dqSky${KINGS[id].bg})"/><rect x="30" y="8" width="60" height="84" fill="url(#dqDamask)" opacity=".7"/>${(window.DQ_NOBLE_IMGS||[]).includes(id)?`<image href="assets/nobles/${id}.webp" x="30" y="8" width="60" height="84" preserveAspectRatio="xMidYMin slice"/>`:king(id)}</g>`;
+    s+=`<g clip-path="url(#${nid})"><rect x="30" y="8" width="60" height="84" fill="url(#dqSky${KINGS[id].bg})"/><rect x="30" y="8" width="60" height="84" fill="url(#dqDamask)" opacity=".7"/>${(window.DQ_NOBLE_IMGS||[]).includes(id)?`<image href="assets/nobles/${id}.webp?v=nw1" x="30" y="8" width="60" height="84" preserveAspectRatio="xMidYMin slice"/>`:king(id)}</g>`;
     s+=`<path d="M30 92 L30 30 Q30 8 60 8 Q90 8 90 30 L90 92Z" fill="none" stroke="url(#dqGold)" stroke-width="2.5"/>`;
     s+=`<path d="M6 6 H24 V22 Q24 30 15 33 Q6 30 6 22Z" fill="url(#dqGold)"/><text x="15" y="26" class="npt">3</text>`;
     req.forEach(([k,v],i)=>{ const y=40+i*19; s+=`<g filter="url(#dqDrop)"><rect x="7" y="${y}" width="16" height="17" rx="2.5" fill="url(#dqBon${k})" stroke="${sh(k,-.8)}" stroke-width=".8"/></g><text x="15" y="${y+13}" class="cn ${k===3?'dk':''}" style="font-size:12px">${v}</text>`; });
