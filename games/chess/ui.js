@@ -5,7 +5,7 @@ const CHUI=(()=>{
   const NAME={K:'king',Q:'queen',B:'bishop',N:'knight',R:'rook',P:'pawn'};
   const DIM={ light:{K:[111,270],Q:[107,246],B:[111,234],N:[117,209],R:[109,187],P:[94,154]},
               dark:{K:[111,273],Q:[109,246],B:[101,234],N:[117,208],R:[109,188],P:[91,155]} };
-  const SCALE=.40, FOOT=.93;          /* tỉ lệ quân so với bàn; chân quân nằm ở 93% chiều cao ô */
+  const SCALE=.46, FOOT=.93;          /* tỉ lệ quân so với bàn; chân quân nằm ở 93% chiều cao ô */
   const VAL={P:1,N:3,B:3,R:5,Q:9};
   const $=s=>document.querySelector(s);
   let A=null, root=null, sel=-1, targets=[], flipMan=null, hideOver=false, promo=null, lastKey='', prevCount=null, animFor=-1, lastS=null, ro=null;
@@ -83,7 +83,7 @@ const CHUI=(()=>{
   function drawPieces(S,flip){
     const L=[]; for(let sq=0;sq<64;sq++){ const ch=S.b[sq]; if(ch==='.') continue; const k=ch.toUpperCase(), d=DIM[isWhite(ch)?'light':'dark'][k], P=pos(sq,flip);
       const w=d[0]*SCALE/612, hgt=d[1]*SCALE/596, bottom=1-(P.top+FOOT*G.h/8);
-      L.push(`<img class="chp" data-sq="${sq}" src="${src(ch)}" alt="" draggable="false" style="left:${pct(P.cx)};bottom:${pct(bottom)};width:${pct(w)};margin-left:${pct(-w/2)};z-index:${P.dr+1}">`); }
+      L.push(`<img class="chp ${isWhite(ch)?'pw':'pb'}" data-sq="${sq}" src="${src(ch)}" alt="" draggable="false" style="left:${pct(P.cx)};bottom:${pct(bottom)};width:${pct(w)};margin-left:${pct(-w/2)};z-index:${P.dr+1}">`); }
     $('#chpcs').innerHTML=L.join(''); }
   function drawHL(S,ME,flip){
     const box=(sq,cls)=>{ const P=pos(sq,flip); return `<div class="hl ${cls}" style="left:${pct(P.left)};top:${pct(P.top)};width:${pct(G.w/8)};height:${pct(G.h/8)}"></div>`; };
