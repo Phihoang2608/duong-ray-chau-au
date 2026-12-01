@@ -354,7 +354,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
       </form>
       <div class="top-actions">
         <span class="live-pill off" id="live"><i></i><span>Đang nối…</span></span>
-        <button class="icon-circle" id="topBellBtn" title="Lời mời và bạn bè" aria-label="Lời mời và bạn bè"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot" style="display:none"></span></button>
+        <button class="icon-circle" id="topBellBtn" title="Thông báo" aria-label="Thông báo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot" style="display:none"></span></button>
         <div class="me-av" id="rightMeAv" title="Hồ sơ của bạn">👤</div>
       </div>
     </header>
@@ -706,7 +706,7 @@ function renderRooms(){
     if(b){ b.textContent=unread||''; b.classList.toggle('show',unread>0); }
   });
   const inc=(P&&P.friends)?Object.values(P.friends).filter(f=>f.status==='incoming').length:0;
-  const dot=$('#bellDot'); if(dot) dot.style.display=(inc||unread)?'block':'none';
+  const dot=$('#bellDot'); if(dot) dot.style.display='none'; if(P&&P.bellUpd) P.bellUpd();
 }
 document.querySelectorAll('.rooms-tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.rooms-tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -730,7 +730,7 @@ document.querySelectorAll('[data-nav]').forEach(btn=>{
   };
 });
 $('#rightMeAv').onclick=()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); };
-$('#topBellBtn').onclick=()=>{ const P=window.PBG; if(P) (P.user?P.open('fr'):P.login()); };
+$('#topBellBtn').onclick=e=>{ e.stopPropagation(); const P=window.PBG; if(P&&P.openNotes) P.openNotes(); else if(P) P.open('fr'); };
 $('#openStatMore').onclick=e=>{ e.preventDefault(); const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); };
 
 function pubMe(){ const nm=clean(nameEl.value); const msg=nm?JSON.stringify({name:nm,_ts:Date.now()}):''; CLIENTS.forEach(c=>{ if(c.connected) c.publish(OTOPIC+MYID,msg,{retain:true,qos:0}); }); }

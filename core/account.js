@@ -171,6 +171,21 @@
   #pbg-login .or::before,#pbg-login .or::after{content:"";flex:1;height:1px;background:#DFE6F1}
   #pbg-login .gbtn{width:100%;padding:12px!important;border:1.5px solid #DFE6F1!important;border-radius:14px!important;background:#fff!important;color:#1D2A4A!important;font:600 15px "Be Vietnam Pro",sans-serif!important;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
   #pbg-login .gbtn:hover{border-color:#C9D4E5!important;background:#F6F8FC!important}
+  #topBellBtn .nb{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#EF4444;color:#fff;font:700 11px/18px "Be Vietnam Pro",sans-serif;display:none;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:content-box}
+  #pbg-notes{position:fixed;z-index:2147483000;width:340px;max-width:calc(100vw - 16px);max-height:min(70vh,520px);display:none;flex-direction:column;background:#fff;border:1px solid #DFE6F1;border-radius:18px;box-shadow:0 18px 50px rgba(29,42,74,.18);font:14px/1.4 "Be Vietnam Pro",sans-serif;color:#1D2A4A;overflow:hidden}
+  #pbg-notes.open{display:flex}
+  @media(max-width:520px){#pbg-notes{left:8px!important;right:8px!important;width:auto}}
+  #pbg-notes .nh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #EEF2F8}
+  #pbg-notes .nh b{font:700 18px "Baloo 2",sans-serif}
+  #pbg-notes .nh .lnk{background:none;border:0;color:#2E8BDA;font:600 13px "Be Vietnam Pro",sans-serif;cursor:pointer}
+  #pbg-notes .nl{overflow:auto;padding:6px}
+  #pbg-notes .ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer}
+  #pbg-notes .ni:hover{background:#F4F7FC}
+  #pbg-notes .ni.new{background:#FFF6EC}
+  #pbg-notes .nt{flex:1;min-width:0}
+  #pbg-notes .nt small{display:block;color:#64728F;font-size:12px;margin-top:1px}
+  #pbg-notes .ni .pbg-b{flex:none}
+  #pbg-notes .ne{padding:26px 16px;text-align:center;color:#64728F;font-size:13.5px}
   #pbg-login .gbtn.fbb{margin-top:10px;background:#1877F2!important;border-color:#1877F2!important;color:#fff!important}
   #pbg-login .gbtn.fbb:hover{background:#166FE5!important;border-color:#166FE5!important}
   #pbg-login .foot{text-align:center;margin:16px 0 0;font-size:14px;color:#64728F}
@@ -190,6 +205,29 @@
     $('#pbg-dim').onclick=closeDr;
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
+  P.notes=[]; P.noteNew=0;
+  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen) drawNotes(); }
+  P.note=note;
+  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc;
+    if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
+  P.bellUpd=bellUpd;
+  let nOpen=false;
+  function agoS(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'vừa xong':m<60?m+' phút trước':Math.floor(m/60)+' giờ trước'; }
+  function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
+    el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length?'<button class="lnk" data-clr>Xóa hết</button>':''}</div><div class="nl">`+
+      inc.map(([uid,f])=>`<div class="ni fr">${avHTML(f.av,'sm')}<div class="nt"><b>${esc(f.name||'')}</b> muốn kết bạn<small>Lời mời kết bạn</small></div><button class="pbg-b g" data-acc="${esc(uid)}">Đồng ý</button></div>`).join('')+
+      (P.notes.length?P.notes.map((n,i)=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt">${n.html}<small>${agoS(n.at)}</small></div>${n.link?'<button class="pbg-b g">Vào</button>':''}</div>`).join(''):(inc.length?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>'))+`</div>`;
+    el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); acceptFriend(b.dataset.acc); setTimeout(()=>{ drawNotes(); bellUpd(); },600); });
+    el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ location.href=r.dataset.link; });
+    el.querySelectorAll('[data-uid]').forEach(r=>r.onclick=()=>{ closeNotes(); profile(r.dataset.uid); });
+    const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; drawNotes(); }; }
+  function openNotes(){ let el=document.getElementById('pbg-notes'); if(!el){ el=document.createElement('div'); el.id='pbg-notes'; document.body.appendChild(el); el.onclick=e=>e.stopPropagation(); }
+    if(nOpen) return closeNotes(); const b=document.getElementById('topBellBtn'); const r=b?b.getBoundingClientRect():{right:innerWidth-10,bottom:60};
+    el.style.top=(r.bottom+8)+'px'; el.style.right=Math.max(8,innerWidth-r.right-6)+'px';
+    P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; bellUpd();
+    setTimeout(()=>document.addEventListener('click',closeNotes,{once:true}),0); }
+  function closeNotes(){ const el=document.getElementById('pbg-notes'); if(el) el.classList.remove('open'); nOpen=false; }
+  P.openNotes=openNotes;
   P.toast=toast;
   function avHTML(a,cls){ const u=PBGav(a); return `<span class="pbg-av ${cls||''}">${u?`<img src="${esc(u)}" alt="">`:esc(a||'👤')}</span>`; }
 
@@ -343,14 +381,14 @@
       // cùng một tài khoản mở nhiều tab: chỉ giữ 1 dòng
       if(o.uid) for(const k in P.online) if(k!==id&&P.online[k].uid===o.uid&&P.online[k].ts<o.ts) delete P.online[k];
       const isNew=!P.online[id]; P.online[id]=o; rememberSeen(o);
-      if(isNew&&!P.firstSync&&id!==P.myId&&!(o.uid&&P.user&&o.uid===P.user.uid)){ const fr=o.uid&&P.friends[o.uid]&&P.friends[o.uid].status==='friend'; toast(`${avHTML(o.av,'sm')} <span><b>${esc(o.name)}</b> ${fr?'(bạn bè) ':''}vừa vào${o.game?' '+esc(o.game):' web'}</span>`,3500); if(window.SFX&&SFX.ok&&SFX.ok()) SFX.tone&&SFX.tone(1318,.12,{vol:.06}); }
+      if(isNew&&!P.firstSync&&id!==P.myId&&!(o.uid&&P.user&&o.uid===P.user.uid)){ const fr=o.uid&&P.friends[o.uid]&&P.friends[o.uid].status==='friend'; note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> ${fr?'(bạn bè) ':''}vừa vào ${o.game?esc(o.game):'web'}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
-    if(msg.t==='inv') toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ location.href=msg.link; if(msg.link&&msg.link.split('#')[0]===location.href.split('#')[0]) location.reload(); }},{t:'Để sau'}]);
-    else if(msg.t==='freq') toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]);
+    if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ location.href=msg.link; if(msg.link&&msg.link.split('#')[0]===location.href.split('#')[0]) location.reload(); }},{t:'Để sau'}]); }
+    else if(msg.t==='freq'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> gửi lời mời kết bạn`,k:'fr'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]); }
     else if(msg.t==='nudge'){ if(P.user){ if(msg.fuid&&!P.friends[msg.fuid]) addFriend(msg.fuid); return; } let L=[]; try{ L=JSON.parse(ls.get('pbg-nudge')||'[]'); }catch(e){} L.push({fuid:msg.fuid,name:msg.name,av:msg.av}); ls.set('pbg-nudge',JSON.stringify(L.slice(-10)));
       toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> muốn kết bạn với bạn — đăng nhập để đồng ý</span>`,20000,[{t:'Đăng nhập',cls:'g',f:()=>openLogin('Đăng nhập xong sẽ tự gửi lời mời kết bạn tới '+msg.name+'.')},{t:'Để sau'}]); }
-    else if(msg.t==='facc') toast(`<span><b>${esc(msg.name)}</b> đã đồng ý kết bạn</span>`,5000);
+    else if(msg.t==='facc') note({av:msg.av,html:`<b>${esc(msg.name)}</b> đã đồng ý kết bạn`,k:'fr'});
   }
 
 
