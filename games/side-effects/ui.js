@@ -85,12 +85,15 @@ const SEUI=(()=>{
   function epiHit(ev,S,ME,D,c){
     const slot=psyRc(ev.to,ME,ev.d), frame=ev.to===ME?rc('#se .seme'):rc(`#se .seat[data-give="${ev.to}"]`); if(!slot) return;
     const add=(cls,html,css,ms)=>{ const e=document.createElement('div'); e.className=cls; e.style.cssText=css; if(html) e.innerHTML=html; document.body.appendChild(e); setTimeout(()=>e.remove(),ms); return e; };
-    const bw=Math.max(46,slot.width*1.1), bx=slot.left+slot.width/2-bw/2, by=Math.max(54,slot.top-110);
-    add('flyb',`<svg viewBox="0 0 60 160" preserveAspectRatio="none"><path d="M38 0 12 78h18L18 160l36-86H34z" fill="#fff8c0" stroke="#fff" stroke-width="2"/></svg>`,`left:${bx}px;top:${by}px;width:${bw}px;height:${slot.bottom-by}px;--c:${c}`,900);
-    add('flyb fl',``,`left:${slot.left}px;top:${slot.top}px;width:${slot.width}px;height:${slot.height}px;--c:${c}`,900);
+    const BW=240, bx=slot.left+slot.width/2-BW/2, by=Math.max(54,slot.top-150), H=slot.top+slot.height*.55-by, cxm=BW/2;
+    const jag=(x0,y0,x1,y1,n,amp)=>{ let p=`M${x0.toFixed(1)} ${y0.toFixed(1)}`; for(let i=1;i<n;i++){ const t=i/n; p+=`L${(x0+(x1-x0)*t+R(-amp,amp)).toFixed(1)} ${(y0+(y1-y0)*t).toFixed(1)}`; } return p+`L${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+    const main=jag(cxm+R(-30,30),0,cxm,H,9,26), by1=H*.35, br1=jag(cxm+R(-6,6),by1,cxm+R(-90,-50),by1+H*.4,5,14), br2=jag(cxm+R(-6,6),H*.5,cxm+R(50,90),H*.5+H*.35,5,14);
+    const st=(w,col,o)=>`<path d="${main} ${br1} ${br2}" fill="none" stroke="${col}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    add('flyb',`<svg viewBox="0 0 ${BW} ${H.toFixed(0)}" width="${BW}" height="${H.toFixed(0)}">${st(16,c,.22)}${st(9,c,.45)}${st(4.5,'#fff',.55)}${st(2,'#fff',1)}</svg>`,`left:${bx}px;top:${by}px;width:${BW}px;height:${H}px;--c:${c}`,950);
+    add('flyb fl',``,`left:${slot.left-8}px;top:${slot.top-8}px;width:${slot.width+16}px;height:${slot.height+16}px;--c:${c}`,950);
     if(frame){ add('flyf',``,`left:${frame.left-3}px;top:${frame.top-3}px;width:${frame.width+6}px;height:${frame.height+6}px;--c:${c}`,3200);
       const w=Math.min(frame.width-12,320);
-      add('flyd',`<b>${ev.to===ME?'BẠN':Table.API.esc(S.seats[ev.to].name)} · ${D.n}</b><span>${D.epS}</span>`,`left:${frame.left+frame.width/2-w/2}px;top:${Math.max(60,Math.min(innerHeight-70,frame.top+frame.height/2-24))}px;width:${w}px;--c:${c}`,3200); } }
+      add('flyd',`<b>${ev.to===ME?'BẠN':Table.API.esc(S.seats[ev.to].name)} · ${D.n}</b><span>${D.epS}</span>`,`left:${frame.left+frame.width/2-w/2}px;top:${Math.max(60,Math.min(innerHeight-70,frame.bottom+8))}px;width:${w}px;--c:${c}`,3200); } }
   /* phóng to một lá bệnh để đọc (cả của đối thủ) */
   function zoomPsy(S,o,i){ const p=S.psy[o]&&S.psy[o][i]; if(!p) return; let z=document.getElementById('sezoom'); if(!z){ z=document.createElement('div'); z.id='sezoom'; z.addEventListener('click',()=>z.classList.remove('on')); document.body.appendChild(z); }
     const owner=Table.API.esc(S.seats[o].name), D=SE.D[p.d];

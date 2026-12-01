@@ -16,7 +16,9 @@ const SEArt=(()=>{
   function psy(d,tr,cls,attr){ const D=SE.D[d]||{};
     if(!tr) return `<div class="secw ${cls||''}" ${attr||''}>${card('d:'+d)}</div>`;
     return `<div class="secw tr ${cls||''}" ${attr||''}>${card('d:'+d,{nobadge:1})}<div class="ovl">${D.drug?card('r:'+d):`<img class="sec" src="${B}ther.webp" alt="" draggable="false">`}</div><span class="done">ĐÃ CHỮA</span></div>`; }
-  function back(cls){ return `<img class="sec back ${cls||''}" src="${B}back.webp?v=4" alt="" draggable="false">`; }
+  function back(cls){ return `<div class="sec back ${cls||''}"><i></i></div>`; }
+  /* nạp trước toàn bộ ảnh bài ngay khi vào trang */
+  try{ const names=['ther','epi']; SE.K.forEach(k=>{ names.push('dis_'+k); if(SE.D[k].drug) names.push('drug_'+k); }); names.forEach(n=>{ const i=new Image(); i.decoding='async'; i.src=B+n+'.webp'; (window.__sePre=window.__sePre||[]).push(i); }); }catch(e){}
   const capsule=(x,y,s,rot,c1,c2)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><rect x="-22" y="-9" width="22" height="18" rx="9" fill="${c1}"/><rect x="0" y="-9" width="22" height="18" rx="9" fill="${c2}"/></g>`;
   function logo(w){ return `<svg viewBox="0 0 120 60" width="${w||90}" xmlns="http://www.w3.org/2000/svg">${capsule(60,30,1.8,-25,'#8e2a2a','#e8dcc0')}</svg>`; }
   return { P, em, card, psy, back, logo, capsule, defs, src };

@@ -273,3 +273,13 @@ html body{background:
 .flyd{position:fixed;z-index:306;pointer-events:none;text-align:center;padding:6px 10px;border-radius:10px;background:rgba(12,8,5,.9);border:2px solid var(--c);color:#fff;animation:dsc 3.2s both}
 .flyd b{display:block;font:bold 16px "Times New Roman",serif;color:var(--c);filter:brightness(1.5)}.flyd span{font-size:15px;line-height:1.25}
 @keyframes dsc{0%{opacity:0;transform:translateY(10px)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
+
+/* mặt sau lá bài: đơn giản */
+.sec.back{display:block;position:relative;box-sizing:border-box;aspect-ratio:420/652;background:#211812;border:2px solid #5a4326;border-radius:7px}
+.sec.back i{position:absolute;left:50%;top:50%;width:36%;height:12%;border-radius:99px;transform:translate(-50%,-50%) rotate(-30deg);background:linear-gradient(90deg,#8e2a2a 50%,#cdbf9a 50%);opacity:.8}
+.sh .hc .sec.back{width:20px;border-width:1px}
+/* ảnh chưa tải xong vẫn giữ chỗ, không bị xẹp */
+img.sec:not(.back){aspect-ratio:420/700;background:#2a1b12;min-height:20px}
+.flyb.fl{background:radial-gradient(circle,rgba(255,255,255,.55),color-mix(in srgb,var(--c) 45%,transparent) 70%)!important;border-radius:10px}
+.flyb svg{overflow:visible}
+@keyframes bolt{0%{opacity:1}10%{opacity:.15}18%{opacity:1}30%{opacity:.25}40%{opacity:1}62%{opacity:.5}100%{opacity:0}}
