@@ -190,3 +190,4 @@ html body{background:
 @media (min-width:641px){.hc2{margin:0 2px}.shc{width:clamp(58px,7.6vw,92px)}.show{padding:6px;max-width:330px}.sht{font-size:13.5px;line-height:1.3}.sht .lg{margin-top:3px}}
 .secw.tr .ovl{left:9%;right:9%;top:15%;transform:rotate(3deg)}
 .sht .lg .em{width:22px;flex:none;box-shadow:0 0 0 1px #1a0f08,0 0 0 2px #d9b45a}
+.em{width:18cqw;background-size:260% auto}.bd{gap:4.5cqw}.bd.l{left:7cqw}.bd.r{right:7cqw}
