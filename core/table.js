@@ -204,7 +204,7 @@ const Table = (()=>{
   window.addEventListener('pbg-rel',()=>{ if(inLobby()) lobby(); });
   function acct(){ const P=window.PBG; return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null}:{uid:null,av:null}; }
   let lastAcct=''; setInterval(()=>{ const a=acct(), k=a.uid+'|'+a.av; if(k!==lastAcct){ lastAcct=k; if(ROOM) ROOM.presence(a).catch(()=>{}); if(inLobby()) lobby(); } },1500);
-  function avHTML(av,name,i){ return av&&/^https?:/.test(av)?`<span class="av im"><img src="${esc(av)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
+  function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
   function box(html){ document.body.classList.remove('ingame'); $('#tb-box').innerHTML=html; }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 

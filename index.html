@@ -446,9 +446,9 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
           <b id="stGames">0 ván</b>
         </div>
         <div class="stat-badges">
-          <div class="s-badge"><i>🏆</i><b id="stWins">0</b><span>Chiến thắng</span></div>
-          <div class="s-badge"><i>📈</i><b id="stRate">0%</b><span>Tỉ lệ thắng</span></div>
-          <div class="s-badge"><i>⏱️</i><b id="stTime">0p</b><span>Thời gian</span></div>
+          <div class="s-badge"><i><img src="brand/ic/i-trophy.webp" alt="" style="width:24px;height:24px"></i><b id="stWins">0</b><span>Chiến thắng</span></div>
+          <div class="s-badge"><i><img src="brand/ic/i-chart.webp" alt="" style="width:24px;height:24px"></i><b id="stRate">0%</b><span>Tỉ lệ thắng</span></div>
+          <div class="s-badge"><i><img src="brand/ic/i-clock.webp" alt="" style="width:24px;height:24px"></i><b id="stTime">0p</b><span>Thời gian</span></div>
         </div>
         <button class="btn-pill stat-cta" id="statAccountBtn">Đăng nhập để lưu thành tích</button>
       </aside>
@@ -572,7 +572,7 @@ function syncIdentity(){
   const avEl=$('#rightMeAv');
   if(P&&P.user&&P.prof){
     const av=P.prof.avatar||'👤';
-    avEl.innerHTML=/^https?:/.test(av)?`<img src="${esc(av)}">`:esc(av);
+    avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
     const st=P.prof.stats||{}, g=st.games||0, w=st.wins||0, m=st.minutes||0;
     $('#stGames').textContent=g+' ván';
     $('#stWins').textContent=w;
@@ -693,7 +693,7 @@ function renderRooms(){
   if(railAvs){
     railAvs.innerHTML=pbgList.slice(0,12).map(o=>{
       const av=o.av||'👤';
-      const inner=/^https?:/.test(av)?`<img src="${esc(av)}">`:esc(av);
+      const inner=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
       return `<div class="f-av" title="${esc(o.name)}${o.game?' · '+esc(o.game):''}" data-prof="${esc(o.uid||'')}">${inner}${o.game?'<span class="ftag">Chơi</span>':''}</div>`;
     }).join('');
     railAvs.querySelectorAll('[data-prof]').forEach(el=>{
