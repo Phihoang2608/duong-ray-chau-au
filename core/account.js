@@ -105,7 +105,44 @@
   #pbg-nav .appb{background:linear-gradient(90deg,#16a34a,#0f7a43);color:#fff!important;border-radius:10px;font-weight:bold}
   @media (max-width:980px){ header .nav{display:flex!important;flex-wrap:wrap;gap:2px 4px!important;font-size:13px;flex:1 1 100%;order:5} header .nav>a{display:none} header .nav a{padding:5px 8px!important;white-space:nowrap} header .bar{flex-wrap:wrap!important} #pbg-nav{flex-wrap:nowrap;gap:2px} }
   
-  `;
+  
+  /* ===== giao diện sáng 1 Ván ===== */
+  #pbg-dr{background:#fff!important;border-left:1.5px solid #DFE6F1!important;box-shadow:-10px 0 40px rgba(29,42,74,.18)!important;color:#1D2A4A!important;font-family:"Be Vietnam Pro",system-ui,sans-serif!important}
+  #pbg-dim{background:rgba(29,42,74,.4)}
+  .pbg-hd{border-bottom:1px solid #DFE6F1}
+  .pbg-av{background:#E7F1FC;border:2px solid #fff;box-shadow:0 0 0 1.5px #DFE6F1}
+  .pbg-nm{color:#1D2A4A;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px}
+  .pbg-x{color:#64728F}
+  .pbg-tabs button{border:0;border-radius:10px;background:#F2F6FC;color:#64728F;font:600 13px "Be Vietnam Pro",sans-serif}
+  .pbg-tabs button.on{background:#FF8A1E;color:#fff}
+  .pbg-body{border-top:1px solid #DFE6F1}
+  .pbg-row{border-bottom:1px solid #DFE6F1}
+  .pbg-b{border:1.5px solid #DFE6F1;background:#fff;color:#1D2A4A;font:600 12.5px "Be Vietnam Pro",sans-serif;border-radius:10px}
+  .pbg-b:hover{border-color:#2E8BDA;color:#1D6AB0}
+  .pbg-b.g{background:#FF8A1E;color:#fff;border-color:#FF8A1E}.pbg-b.y{background:#FFC93C;color:#3A2600;border-color:#FFC93C}
+  .pbg-h,.pbg-h2{color:#64728F!important}
+  .pbg-in{border:1.5px solid #DFE6F1;background:#F2F6FC;color:#1D2A4A;font:15px "Be Vietnam Pro",sans-serif;border-radius:10px}
+  .pbg-avs button{background:#F2F6FC}.pbg-avs button.on{border-color:#FF8A1E;background:#FFF1E2}
+  .pbg-st div{background:#F2F6FC;border:0}.pbg-st b{color:#1D2A4A;font-family:"Baloo 2",sans-serif}
+  .pbg-msg .bb{background:#F2F6FC!important;border:1px solid #DFE6F1!important}.pbg-msg.me .bb{background:#2E8BDA!important;border-color:#2E8BDA!important}
+  .pbg-msg .nm{color:#1D6AB0!important}.pbg-msg .tx{color:#1D2A4A!important}.pbg-msg.me .nm,.pbg-msg.me .tx{color:#fff!important}
+  .pbg-cin input{background:#F2F6FC!important;color:#1D2A4A!important;border:1.5px solid #DFE6F1!important;font-family:"Be Vietnam Pro",sans-serif!important}
+  .hrow{border-bottom:1px solid #DFE6F1!important}
+  .pl-n[data-prof]:not([data-prof=""]):hover{color:#1D6AB0}
+  .pbg-hi{background:#F2F6FC;border-left-color:#C9D4E5}.pbg-hi.w{border-left-color:#FFC93C;background:#FFF8E1}.pbg-hi .r1 b{color:#1D2A4A}
+  #pbg-login{background:rgba(29,42,74,.5)}
+  #pbg-login .box{background:#fff!important;color:#1D2A4A!important;border:0!important;border-radius:22px!important;box-shadow:0 24px 60px rgba(29,42,74,.3)!important;font-family:"Be Vietnam Pro",sans-serif!important}
+  #pbg-login h3{color:#1D2A4A!important;font-family:"Baloo 2",sans-serif;font-weight:800}
+  #pbg-login .pbg-in{background:#F2F6FC;color:#1D2A4A;border-color:#DFE6F1}
+  #pbg-login .gbtn{border:1.5px solid #DFE6F1;border-radius:999px;font-family:"Be Vietnam Pro",sans-serif;font-weight:600}
+  #pbg-login .skip{color:#1D6AB0;font-family:"Be Vietnam Pro",sans-serif}
+  .pbg-t{background:#1D2A4A;border:0;color:#fff;font:14px "Be Vietnam Pro",sans-serif;box-shadow:0 10px 30px rgba(29,42,74,.3)}
+  #pbg-fab{background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:600 13px "Be Vietnam Pro",sans-serif;box-shadow:0 6px 18px rgba(29,42,74,.18)}
+  #pbg-fab .av{background:#E7F1FC;border:0}
+  #pbg-fab .on{color:#1FAE6A}
+  .pbg-prof{color:#1D2A4A}.pbg-prof .pbg-st div{background:#F2F6FC}.pbg-prof .pbg-st b,.pbg-prof .pbg-h,.pbg-prof .pbg-hi .r1 b{color:#1D2A4A}.pbg-prof .pbg-st span,.pbg-prof .pbg-hi{color:#64728F}
+  .tb-inv .hrow{color:#1D2A4A}.tb-inv .pbg-h2{color:#64728F}
+`;
   function ui(){
     const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
     const d=document.createElement('div'); d.innerHTML=`<div id="pbg-fab" title="Tài khoản · Bạn bè · Đang online"><span class="av">👤</span><span class="nm">Đăng nhập</span><span class="on">0</span><span class="bd"></span></div>
@@ -383,7 +420,7 @@
     if(standalone()||document.getElementById('pbg-ib')) return; if(!(matchMedia('(pointer:coarse)').matches||innerWidth<900)) return;
     let t=0; try{ t=+localStorage.getItem('pbg-ib')||0; }catch(e){} if(Date.now()-t<3*864e5) return;
     if(document.documentElement.classList.contains('bmingame')) return;
-    if(!document.getElementById('pbg-ib-css')){ const st=document.createElement('style'); st.id='pbg-ib-css'; st.textContent='#pbg-ib{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,#14618a,#0a3552);border:2px solid #e9c46a;color:#fff;font:15px/1.25 "Times New Roman",serif;box-shadow:0 8px 28px rgba(0,0,0,.55);animation:pbgib .45s ease-out}#pbg-ib img{width:46px;height:46px;border-radius:11px;flex:0 0 auto}#pbg-ib div{flex:1 1 auto;min-width:0}#pbg-ib b{display:block;font-size:16px;color:#ffe08a}#pbg-ib button{font:bold 15px "Times New Roman",serif;border-radius:11px;padding:9px 14px;border:1px solid #fff1b8;cursor:pointer;flex:0 0 auto}#pbg-ib .go{background:linear-gradient(180deg,#f5d77a,#b8862b);color:#3a2410}#pbg-ib .no{background:transparent;color:#cfe8ff;border-color:transparent;padding:9px 6px}@keyframes pbgib{from{transform:translateY(120%)}}'; document.head.appendChild(st); }
+    if(!document.getElementById('pbg-ib-css')){ const st=document.createElement('style'); st.id='pbg-ib-css'; st.textContent='#pbg-ib{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:14px/1.3 "Be Vietnam Pro",sans-serif;box-shadow:0 10px 30px rgba(29,42,74,.22);animation:pbgib .45s ease-out}#pbg-ib img{width:46px;height:46px;border-radius:11px;flex:0 0 auto}#pbg-ib div{flex:1 1 auto;min-width:0}#pbg-ib b{display:block;font:800 17px "Baloo 2",sans-serif;color:#1D2A4A}#pbg-ib button{font:700 15px "Baloo 2",sans-serif;border-radius:999px;padding:8px 16px;border:0;cursor:pointer;flex:0 0 auto}#pbg-ib .go{background:#FF8A1E;color:#fff;box-shadow:0 3px 0 #D96A00}#pbg-ib .no{background:transparent;color:#64728F;border-color:transparent;padding:9px 6px}@keyframes pbgib{from{transform:translateY(120%)}}'; document.head.appendChild(st); }
     const b=document.createElement('div'); b.id='pbg-ib'; b.innerHTML='<img src="'+ROOT+'pwa/icon-192.png" alt=""><div><b>Cài game thành app</b>Chơi toàn màn hình, mở nhanh từ màn hình chính</div><button class="go">Cài</button><button class="no">Để sau</button>';
     const close=()=>{ try{ localStorage.setItem('pbg-ib',String(Date.now())); }catch(e){} b.remove(); };
     b.querySelector('.go').onclick=()=>{ close(); installApp(); }; b.querySelector('.no').onclick=close; document.body.appendChild(b); const iv=setInterval(()=>{ if(!document.getElementById('pbg-ib')) clearInterval(iv); else if(document.documentElement.classList.contains('bmingame')||document.querySelector('.bmwrap')){ b.remove(); clearInterval(iv); } },800); }catch(e){} }
