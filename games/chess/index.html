@@ -2,111 +2,36 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- SEO:BEGIN -->
-<title>Cờ vua online – chơi cờ vua với máy hoặc bạn bè | 1 Ván Board Game</title>
-<meta name="description" content="Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.">
-<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/chess/">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:site_name" content="1 Ván Board Game">
-<meta property="og:locale" content="vi_VN">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Cờ vua online – chơi cờ vua với máy hoặc bạn bè | 1 Ván Board Game">
-<meta property="og:description" content="Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.">
-<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/chess/">
-<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/chess/assets/cover.webp">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cờ vua online – chơi cờ vua với máy hoặc bạn bè | 1 Ván Board Game">
-<meta name="twitter:description" content="Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.">
-<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/chess/assets/cover.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Cờ Vua Pha Lê","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/chess/","description":"Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.","genre":"Cờ chiến thuật","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":2},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/chess/assets/cover.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Cờ Vua Pha Lê","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/chess/"}]}</script>
-<!-- SEO:END -->
-<link rel="icon" href="../../brand/favicon-64.png">
-<link rel="preload" as="image" href="assets/board.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cờ Vua">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css?v=20261201a">
+<title>Cờ Vua Pha Lê | Phi Board Games</title>
 </head>
-<body>
+<body class="chess">
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../../core/room.js"></script>
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
-<script src="../../core/table.js?v=20261201prog"></script>
-<script src="game.js?v=1"></script>
-<script src="ui.js?v=1"></script>
+<script src="../../core/table.js?v=20261128mig"></script>
+<script src="game.js?v=20261201a"></script>
+<script src="ui.js?v=20261201a"></script>
 <script>
-const CSS=`
-#cv{padding:14px 10px 30px}
-.cv-wrap{display:flex;gap:22px;justify-content:center;align-items:flex-start;max-width:1180px;margin:0 auto}
-.cv-main{width:min(640px,calc(100vh - 250px),96vw);min-width:300px;display:flex;flex-direction:column;gap:10px}
-.cv-side{width:300px;display:flex;flex-direction:column;gap:10px}
-.pc-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid #DFE6F1;border-radius:16px;padding:8px 10px}
-.pc-card.act{border-color:#FF8A1E;box-shadow:0 0 0 3px rgba(255,138,30,.18)}
-.pc-card.won{border-color:#22a06b;box-shadow:0 0 0 3px rgba(34,160,107,.18)}
-.pc-card .who{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
-.pc-card .nm{min-width:0;font-size:15px;color:#1D2A4A;line-height:1.25}.pc-card .nm small{color:#64728F;font-size:12px}
-.pc-card .cap{display:flex;align-items:flex-end;flex-wrap:wrap;min-height:18px;margin-top:2px}
-.pc-card .cap img{height:20px;width:auto;margin-right:-5px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.pc-card .cap span{margin-left:9px;font-size:12px;font-weight:700;color:#64728F}
-.pc-card .side{flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px}
-.pc-card .side.w{background:#F2F6FC;color:#1D2A4A;border:1px solid #DFE6F1}.pc-card .side.b{background:#2b2738;color:#fff}
-.clk{flex:none;font:700 22px/1 "Baloo 2",ui-monospace,monospace;font-variant-numeric:tabular-nums;background:#F2F6FC;color:#1D2A4A;border-radius:12px;padding:8px 12px;min-width:84px;text-align:center}
-.clk.run{background:#1D2A4A;color:#fff}.clk.low{background:#E5484D;color:#fff}
-.board{position:relative;width:100%;aspect-ratio:612/596;justify-self:center;background:url(assets/board.webp) center/100% 100% no-repeat;border-radius:10px;box-shadow:0 18px 40px rgba(20,16,40,.35);user-select:none;-webkit-user-select:none;touch-action:none}
-.board .grid{position:absolute;left:8.09%;top:7.05%;width:81.94%;height:85.82%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
-.sq{position:relative;border:0;padding:0;margin:0;background:transparent;cursor:default;overflow:visible;-webkit-tap-highlight-color:transparent}
-.sq.mine{cursor:grab}
-.sq.last::before{content:"";position:absolute;inset:0;background:rgba(255,200,60,.34)}
-.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,138,30,.5);box-shadow:inset 0 0 0 3px #FF8A1E}
-.sq.ck::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,40,40,.85) 0,rgba(255,40,40,.35) 55%,transparent 75%)}
-.sq.tg{cursor:pointer}.sq.tg::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(46,139,218,.75);box-shadow:0 0 0 3px rgba(255,255,255,.6);z-index:30;pointer-events:none}
-.sq.tgc{cursor:pointer}.sq.tgc::after{content:"";position:absolute;inset:6%;border-radius:50%;border:5px solid rgba(229,72,77,.85);z-index:30;pointer-events:none}
-.sq i{position:absolute;font:700 10px/1 "Be Vietnam Pro",sans-serif;font-style:normal;color:rgba(255,215,140,.9);text-shadow:0 1px 2px #000;pointer-events:none;z-index:31}
-.sq i.rk{left:3px;top:3px}.sq i.fl{right:4px;bottom:3px}
-.pz{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:5}
-.pz img{height:calc(var(--h) * 100%);width:auto;max-width:none;margin-bottom:8%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));transform-origin:50% 100%}
-.sq.mine .pz img{filter:drop-shadow(0 4px 3px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,210,120,.55))}
-.sq.sel .pz img{transform:translateY(-6%) scale(1.06)}
-.pz.mv{translate:var(--dx) var(--dy);z-index:40}.pz.mv.go{translate:0 0;transition:translate .28s cubic-bezier(.2,.8,.2,1)}
-.pz.drag{z-index:60;transition:none}.pz.drag img{transform:scale(1.12)}
-.promo{position:absolute;inset:0;background:rgba(10,8,20,.55);display:flex;align-items:center;justify-content:center;z-index:80;border-radius:10px}
-.promo .pbox{background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.promo .pbox>div{display:flex;gap:8px;margin:10px 0}
-.promo [data-pr]{border:1.5px solid #DFE6F1;background:#F7F4FF;border-radius:12px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
-.promo [data-pr] img{height:64px}.promo [data-pr]:hover{border-color:#FF8A1E}
-.stat{background:#fff;border:1.5px solid #DFE6F1;border-radius:16px;padding:12px 14px;font:700 17px "Baloo 2",sans-serif;color:#1D2A4A;text-align:center}
-.stat.me{background:#FFF4E8;border-color:#FF8A1E;color:#C25A00}.stat.over{background:#EAF6EF;border-color:#22a06b;color:#16774d}
-.offer{background:#FFF8DB;border:1.5px solid #F5C542;border-radius:14px;padding:10px;text-align:center;font-size:14px}.offer div{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.mlist{background:#fff;border:1.5px solid #DFE6F1;border-radius:16px;padding:8px 10px;max-height:300px;overflow:auto;font-size:14px}
-.mlist div{display:grid;grid-template-columns:34px 1fr 1fr;padding:3px 2px;border-bottom:1px dashed #EEF2F8}.mlist div:nth-child(odd){background:#FAFBFE}
-.mlist span{color:#64728F}.mlist b{font-weight:600;color:#1D2A4A}.mlist p{margin:6px 0;color:#64728F;text-align:center}
-.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .tbtn{flex:1 1 auto}
-.tc{font-size:12.5px;color:#64728F;text-align:center}
-#cv-end{position:fixed;inset:0;z-index:2147480000;background:rgba(15,20,40,.5);display:flex;align-items:center;justify-content:center;padding:16px}
-#cv-end .eb{background:#fff;border-radius:22px;padding:22px 22px 18px;text-align:center;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-#cv-end .em{font-size:46px}#cv-end h3{margin:4px 0 6px;font:800 26px "Baloo 2",sans-serif;color:#1D2A4A}#cv-end p{margin:0 0 14px;color:#64728F}
-#cv-end .eb-b{display:flex;flex-direction:column;gap:8px}
-@media (max-width:900px){ .cv-wrap{flex-direction:column;align-items:center;gap:12px} .cv-main{width:min(96vw,calc(100vh - 230px),640px)} .cv-side{width:min(96vw,640px)} .mlist{max-height:150px} }
-@media (orientation:landscape) and (max-height:560px){
-  #cv{padding:8px 8px 12px}
-  .cv-wrap{display:grid;grid-template-columns:auto minmax(220px,320px);grid-template-areas:"b t" "b s" "b u";grid-template-rows:auto 1fr auto;gap:8px 14px;align-items:start;justify-content:center}
-  .cv-main{display:contents} .cv-side{grid-area:s;width:auto;gap:6px}
-  .board{grid-area:b;width:auto;height:calc(100vh - 78px);height:calc(100dvh - 78px);min-height:240px}
-  .pc-card.ptop{grid-area:t}.pc-card.pbot{grid-area:u}
-  .pc-card{padding:4px 8px}.clk{font-size:17px;padding:5px 8px;min-width:64px}
-  .stat{padding:6px 10px;font-size:15px}.mlist{max-height:calc(100vh - 290px);min-height:44px}.tc{display:none}.acts .tbtn{padding:6px 8px;font-size:13px} }
-@media (max-width:420px){ .pc-card .nm{font-size:13.5px} .clk{font-size:19px;min-width:72px;padding:7px 9px} .sq i{font-size:8px} }
-`;
-Table.init({ rulesUrl:'luat.html', id:'chess', prefix:'cv', title:'Cờ Vua Pha Lê', tagline:'Cờ vua 2 người: chơi với máy 3 mức hoặc mời bạn vào phòng',
-  minPlayers:2, maxPlayers:2, botOptions:[1], defaultBots:1, botDelay:650, difficulty:true, css:CSS,
-  botNames:['Máy Kỳ Thủ'], quick:['Nước hay!','Ôi không','GG','Suy nghĩ đã','Chiếu!','Hòa nhé?'],
-  options:[{id:'time',label:'Thời gian mỗi bên',def:'10+0',choices:[['3+2','3 phút + 2 giây/nước (chớp)'],['5+0','5 phút'],['10+0','10 phút'],['15+10','15 phút + 10 giây/nước'],['30+0','30 phút'],['0+0','Không giới hạn']]}],
-  newGame:CHESS.newGame, apply:CHESS.apply, tick:CHESS.tick, whoActs:CHESS.whoActs, botAction:CHESS.botAction,
+Table.init({ id:'chess', prefix:'cv', title:'Cờ Vua Pha Lê', tagline:'Bộ cờ pha lê sang trọng — đấu với máy hoặc mời bạn bè đánh online.',
+  minPlayers:2, maxPlayers:2, botOptions:[1], defaultBots:1, botDelay:700, difficulty:true,
+  options:[{id:'clock',label:'Thời gian mỗi bên',choices:[['0','Không giới hạn'],['180','3 phút'],['300','5 phút'],['600','10 phút'],['900','15 phút']],def:'0'}],
+  newGame:CHG.newGame, apply:CHG.apply, tick:CHG.tick, whoActs:CHG.whoActs, botAction:CHG.botAction,
   render:CHUI.render, tickView:CHUI.tickView,
-  rules:`<p><b>Mục tiêu:</b> chiếu hết Vua đối phương, tức là Vua bị chiếu mà không còn cách nào thoát.</p>
-  <p><b>Cách đi:</b> Vua đi 1 ô mọi hướng. Hậu đi thẳng và chéo bao xa cũng được. Xe đi thẳng. Tượng đi chéo. Mã đi hình chữ L và nhảy qua quân khác. Tốt đi thẳng 1 ô (nước đầu được đi 2 ô), ăn chéo.</p>
-  <p><b>Nước đặc biệt:</b> nhập thành (Vua đi 2 ô về phía Xe, Xe nhảy qua), bắt tốt qua đường, phong cấp khi Tốt tới hàng cuối.</p>
-  <p><b>Hòa:</b> hết nước đi mà không bị chiếu, lặp thế cờ 3 lần, 50 nước không ăn quân và không đi tốt, không đủ quân để chiếu hết, hoặc hai bên đồng ý.</p>
-  <p><b>Cách bấm:</b> chạm vào quân rồi chạm ô sáng chấm xanh để đi, hoặc kéo thả quân. Hết giờ là thua.</p>` });
+  quick:['Nước hay!','Cẩn thận nhé','GG','Haha','Tiếc quá','Đi nhanh nào'],
+  rules:`<p><b>Mục tiêu:</b> chiếu hết Vua đối phương — Vua bị tấn công và không còn nước nào thoát.</p>
+  <p><b>Cách đi:</b> Vua đi 1 ô mọi hướng. Hậu đi thẳng hoặc chéo bao xa tùy ý. Xe đi thẳng. Tượng đi chéo. Mã đi hình chữ L và nhảy qua quân khác. Tốt đi thẳng 1 ô (2 ô ở nước đầu tiên), ăn chéo 1 ô.</p>
+  <p><b>Nước đặc biệt:</b> nhập thành (Vua và Xe, khi chưa di chuyển và các ô giữa trống, không bị chiếu), bắt Tốt qua đường, và phong cấp khi Tốt đi tới hàng cuối (chọn Hậu, Xe, Tượng hoặc Mã).</p>
+  <p><b>Hòa cờ:</b> hết nước đi mà không bị chiếu, không đủ quân để chiếu hết, lặp lại thế cờ 3 lần, 50 nước không ăn quân hay đi Tốt, hoặc hai bên đồng ý hòa.</p>
+  <p><b>Cách chơi:</b> chạm vào quân của bạn, các ô đi được sẽ sáng lên, chạm vào ô đích để đi. Quân Trắng đi trước. Có thể chọn độ khó của máy và đồng hồ mỗi bên.</p>` });
 </script>
 </body>
 </html>

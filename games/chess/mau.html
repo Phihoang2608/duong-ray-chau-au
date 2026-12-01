@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xem mẫu — Cờ Vua Pha Lê</title>
+<style>
+  :root{--gold:#d9b86c;--bg:#0b0b0d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#e9e2d0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6}
+  header{text-align:center;padding:28px 16px 8px}
+  h1{margin:0;font-size:32px;color:var(--gold);letter-spacing:1px}
+  header p{margin:6px 0 0;color:#bdb49c}
+  main{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
+  h2{color:var(--gold);font-size:22px;margin:30px 0 12px;text-align:center}
+  .cover{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #3a3326}
+  .board{display:block;margin:0 auto;width:min(92vw,520px);height:auto}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px;align-items:flex-end}
+  .row img{height:auto;width:clamp(56px,12vw,110px)}
+  a.back{display:block;text-align:center;margin-top:30px;color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cờ Vua Pha Lê</h1>
+  <p>Bộ cờ pha lê, viền bạc và vàng. Bản xem mẫu thiết kế.</p>
+</header>
+<main>
+  <img class="cover" src="assets/cover.webp" alt="Bộ cờ vua pha lê" decoding="async">
+  <h2>Bàn cờ</h2>
+  <img class="board" src="assets/board.webp" alt="Bàn cờ 8x8" loading="lazy" decoding="async">
+  <h2>Quân sáng</h2>
+  <div class="row">
+    <img src="assets/light-king.webp" alt="Vua sáng" loading="lazy">
+    <img src="assets/light-queen.webp" alt="Hậu sáng" loading="lazy">
+    <img src="assets/light-bishop.webp" alt="Tượng sáng" loading="lazy">
+    <img src="assets/light-knight.webp" alt="Mã sáng" loading="lazy">
+    <img src="assets/light-rook.webp" alt="Xe sáng" loading="lazy">
+    <img src="assets/light-pawn.webp" alt="Tốt sáng" loading="lazy">
+  </div>
+  <h2>Quân tối</h2>
+  <div class="row">
+    <img src="assets/dark-king.webp" alt="Vua tối" loading="lazy">
+    <img src="assets/dark-queen.webp" alt="Hậu tối" loading="lazy">
+    <img src="assets/dark-bishop.webp" alt="Tượng tối" loading="lazy">
+    <img src="assets/dark-knight.webp" alt="Mã tối" loading="lazy">
+    <img src="assets/dark-rook.webp" alt="Xe tối" loading="lazy">
+    <img src="assets/dark-pawn.webp" alt="Tốt tối" loading="lazy">
+  </div>
+  <a class="back" href="index.html">← Vào chơi Cờ Vua Pha Lê</a>
+</main>
+</body>
+</html>

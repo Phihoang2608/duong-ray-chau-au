@@ -1,168 +1,214 @@
-/* ===================== CỜ VUA: luật + máy chơi =====================
-   Bàn cờ: chuỗi 64 ký tự, ô i = hàng (i>>3) (0 = hàng 1) × cột (i&7) (0 = cột a).
-   Quân trắng viết hoa PNBRQK, quân đen viết thường, '.' là ô trống.
-   Ghế 0 cầm Trắng, ghế 1 cầm Đen. */
-const CHESS = (()=>{
-  const START='RNBQKBNRPPPPPPPP'+'.'.repeat(32)+'pppppppprnbqkbnr';
-  const KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
-  const KG=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
-  const RD=[[1,0],[-1,0],[0,1],[0,-1]], BD=[[1,1],[1,-1],[-1,1],[-1,-1]];
-  const isW=c=>c>='A'&&c<='Z', isB=c=>c>='a'&&c<='z';
-  const own=(c,w)=>c!=='.'&&(w?isW(c):isB(c));
-  const at=(f,r)=>(f<0||f>7||r<0||r>7)?-1:r*8+f;
-  const NAME=['a','b','c','d','e','f','g','h'];
-  const sqName=i=>NAME[i&7]+((i>>3)+1);
-
-  function attacked(b,sq,byW){
-    const f=sq&7,r=sq>>3;
-    const pr=byW?r-1:r+1, P=byW?'P':'p';
-    for(const df of [-1,1]){ const s=at(f+df,pr); if(s>=0&&b[s]===P) return true; }
-    const N=byW?'N':'n'; for(const [a,c] of KN){ const s=at(f+a,r+c); if(s>=0&&b[s]===N) return true; }
-    const K=byW?'K':'k'; for(const [a,c] of KG){ const s=at(f+a,r+c); if(s>=0&&b[s]===K) return true; }
-    const R=byW?'R':'r',B=byW?'B':'b',Q=byW?'Q':'q';
-    for(const [a,c] of RD){ let x=f+a,y=r+c; while(x>=0&&x<8&&y>=0&&y<8){ const p=b[y*8+x]; if(p!=='.'){ if(p===R||p===Q) return true; break; } x+=a;y+=c; } }
-    for(const [a,c] of BD){ let x=f+a,y=r+c; while(x>=0&&x<8&&y>=0&&y<8){ const p=b[y*8+x]; if(p!=='.'){ if(p===B||p===Q) return true; break; } x+=a;y+=c; } }
-    return false;
+/* ===================== CỜ VUA PHA LÊ — luật cờ thuần + máy đánh (không đụng giao diện) =====================
+   Bàn cờ: 64 ô, ô 0 = a8 (góc trên trái, hạng 8), ô 63 = h1. Hàng 0 là hạng 8.
+   Quân: số dương = Trắng, số âm = Đen. 1 Tốt, 2 Mã, 3 Tượng, 4 Xe, 5 Hậu, 6 Vua.
+   Nước đi mã hóa thành 1 số: từ | đến<<6 | quân phong<<12 | cờ<<16  (cờ: 1 bắt tốt qua đường, 2 nhập thành, 4 tốt đi 2 ô)
+   Trạng thái ván (S) chỉ gồm số, chuỗi và mảng nhỏ để gửi qua mạng nhẹ. */
+const CH=(()=>{
+  const PV=[0,100,320,330,500,900,0], LET='.PNBRQK', FILES='abcdefgh', MATE=30000;
+  const T_KN=[],T_KG=[],RAY=[];
+  const D8=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];           // 0..3 thẳng, 4..7 chéo
+  for(let s=0;s<64;s++){ const r=s>>3,c=s&7; T_KN[s]=[];T_KG[s]=[];RAY[s]=[];
+    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc])=>{ const rr=r+dr,cc=c+dc; if(rr>=0&&rr<8&&cc>=0&&cc<8) T_KN[s].push(rr*8+cc); });
+    D8.forEach(([dr,dc],i)=>{ const ray=[]; let rr=r+dr,cc=c+dc; while(rr>=0&&rr<8&&cc>=0&&cc<8){ ray.push(rr*8+cc); rr+=dr; cc+=dc; } RAY[s][i]=ray; if(ray.length) T_KG[s].push(ray[0]); });
   }
-  const kingSq=(b,w)=>b.indexOf(w?'K':'k');
-  const inCheck=(pos,w)=>{ const k=kingSq(pos.b,w); return k>=0&&attacked(pos.b,k,!w); };
+  const CRM=new Int8Array(64).fill(15); CRM[60]=12; CRM[63]=14; CRM[56]=13; CRM[4]=3; CRM[7]=11; CRM[0]=7;   // bit: 1 Trắng gần, 2 Trắng xa, 4 Đen gần, 8 Đen xa
+  const mv=(f,t,pr,fl)=>f|(t<<6)|(pr<<12)|(fl<<16);
+  const sqName=s=>FILES[s&7]+(8-(s>>3));
+  const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-  function pseudo(pos){
-    const b=pos.b,w=pos.w,M=[];
-    for(let i=0;i<64;i++){ const p=b[i]; if(!own(p,w)) continue; const f=i&7,r=i>>3,u=p.toUpperCase();
-      if(u==='P'){ const d=w?1:-1, last=w?7:0, s1=at(f,r+d);
-        const push=(t,cap)=>{ if((t>>3)===last){ for(const q of 'QRBN') M.push({f:i,t,p:q,c:cap}); } else M.push({f:i,t,c:cap}); };
-        if(s1>=0&&b[s1]==='.'){ push(s1,false); const s2=at(f,r+2*d); if(r===(w?1:6)&&b[s2]==='.') M.push({f:i,t:s2,dbl:1}); }
-        for(const df of [-1,1]){ const s=at(f+df,r+d); if(s<0) continue; if(b[s]!=='.'&&!own(b[s],w)) push(s,true); else if(s===pos.ep) M.push({f:i,t:s,c:true,ep:1}); }
-      } else if(u==='N'||u==='K'){ for(const [a,c] of (u==='N'?KN:KG)){ const s=at(f+a,r+c); if(s>=0&&!own(b[s],w)) M.push({f:i,t:s,c:b[s]!=='.'}); }
-        if(u==='K'){ const home=w?4:60, cs=pos.cs;
-          if(i===home&&!attacked(b,home,!w)){
-            if(cs.includes(w?'K':'k')&&b[home+1]==='.'&&b[home+2]==='.'&&b[home+3]===(w?'R':'r')&&!attacked(b,home+1,!w)&&!attacked(b,home+2,!w)) M.push({f:i,t:home+2,cs:1});
-            if(cs.includes(w?'Q':'q')&&b[home-1]==='.'&&b[home-2]==='.'&&b[home-3]==='.'&&b[home-4]===(w?'R':'r')&&!attacked(b,home-1,!w)&&!attacked(b,home-2,!w)) M.push({f:i,t:home-2,cs:1}); } }
-      } else { const D=u==='R'?RD:u==='B'?BD:RD.concat(BD);
-        for(const [a,c] of D){ let x=f+a,y=r+c; while(x>=0&&x<8&&y>=0&&y<8){ const s=y*8+x; if(b[s]==='.') M.push({f:i,t:s}); else { if(!own(b[s],w)) M.push({f:i,t:s,c:true}); break; } x+=a;y+=c; } } }
+  function emptyPos(){ return {b:new Int8Array(64),t:0,c:0,ep:-1,hm:0,fm:1,ks:[60,4]}; }
+  function fromFEN(fen){
+    const p=emptyPos(), f=fen.split(' '); let s=0;
+    for(const ch of f[0]){ if(ch==='/') continue; if(ch>='1'&&ch<='8'){ s+=+ch; continue; }
+      const lo=ch.toLowerCase(), k=LET.indexOf(lo.toUpperCase()); p.b[s]=ch===lo?-k:k; if(k===6) p.ks[ch===lo?1:0]=s; s++; }
+    p.t=f[1]==='b'?1:0; const c=f[2]||'-'; p.c=(c.includes('K')?1:0)|(c.includes('Q')?2:0)|(c.includes('k')?4:0)|(c.includes('q')?8:0);
+    p.ep=f[3]&&f[3]!=='-'?(8-+f[3][1])*8+(f[3].charCodeAt(0)-97):-1; p.hm=+f[4]||0; p.fm=+f[5]||1; return p; }
+  function boardStr(p){ let s=''; for(let i=0;i<64;i++){ const v=p.b[i]; s+=v===0?'.':v>0?LET[v]:LET[-v].toLowerCase(); } return s; }
+  function fromState(S){
+    const p=emptyPos(); for(let i=0;i<64;i++){ const ch=S.b[i]; if(ch==='.') continue; const lo=ch.toLowerCase(), k=LET.indexOf(lo.toUpperCase()); p.b[i]=ch===lo?-k:k; if(k===6) p.ks[ch===lo?1:0]=i; }
+    p.t=S.turn; p.c=S.c; p.ep=S.ep; p.hm=S.hm; p.fm=S.fm; return p; }
+
+  /* ô s có bị bên by (0 Trắng, 1 Đen) tấn công không */
+  function att(p,s,by){
+    const b=p.b, sg=by===0?1:-1, r=s>>3, c=s&7;
+    if(by===0){ if(r<7){ if(c>0&&b[s+7]===1) return true; if(c<7&&b[s+9]===1) return true; } }
+    else { if(r>0){ if(c>0&&b[s-9]===-1) return true; if(c<7&&b[s-7]===-1) return true; } }
+    const kn=T_KN[s]; for(let i=0;i<kn.length;i++) if(b[kn[i]]===2*sg) return true;
+    const kg=T_KG[s]; for(let i=0;i<kg.length;i++) if(b[kg[i]]===6*sg) return true;
+    for(let d=0;d<8;d++){ const ray=RAY[s][d]; for(let i=0;i<ray.length;i++){ const x=b[ray[i]]; if(x===0) continue; if(x*sg>0){ const k=x*sg; if(k===5||(d<4?k===4:k===3)) return true; } break; } }
+    return false; }
+  const inCheck=p=>att(p,p.ks[p.t],p.t^1);
+
+  function gen(p,caps){
+    const b=p.b, side=p.t, out=[], white=side===0;
+    for(let s=0;s<64;s++){ const v=b[s]; if(v===0||(v>0)!==white) continue; const k=v>0?v:-v;
+      if(k===1){
+        const dir=white?-8:8, r=s>>3, c=s&7, start=white?6:1, last=white?0:7, t=s+dir;
+        if(t>=0&&t<64&&b[t]===0){ if((t>>3)===last){ out.push(mv(s,t,5,0),mv(s,t,4,0),mv(s,t,3,0),mv(s,t,2,0)); } else if(!caps){ out.push(mv(s,t,0,0)); if(r===start&&b[t+dir]===0) out.push(mv(s,t+dir,0,4)); } }
+        for(let dc=-1;dc<=1;dc+=2){ const cc=c+dc; if(cc<0||cc>7||t<0||t>63) continue; const u=t+dc, x=b[u];
+          if(x!==0&&(x>0)!==white){ if((u>>3)===last) out.push(mv(s,u,5,0),mv(s,u,4,0),mv(s,u,3,0),mv(s,u,2,0)); else out.push(mv(s,u,0,0)); }
+          else if(u===p.ep) out.push(mv(s,u,0,1)); }
+      } else if(k===2||k===6){
+        const L=k===2?T_KN[s]:T_KG[s]; for(let i=0;i<L.length;i++){ const t=L[i], x=b[t]; if(x===0){ if(!caps) out.push(mv(s,t,0,0)); } else if((x>0)!==white) out.push(mv(s,t,0,0)); }
+        if(k===6&&!caps){
+          if(white&&s===60){
+            if((p.c&1)&&b[61]===0&&b[62]===0&&b[63]===4&&!att(p,60,1)&&!att(p,61,1)&&!att(p,62,1)) out.push(mv(60,62,0,2));
+            if((p.c&2)&&b[59]===0&&b[58]===0&&b[57]===0&&b[56]===4&&!att(p,60,1)&&!att(p,59,1)&&!att(p,58,1)) out.push(mv(60,58,0,2));
+          } else if(!white&&s===4){
+            if((p.c&4)&&b[5]===0&&b[6]===0&&b[7]===-4&&!att(p,4,0)&&!att(p,5,0)&&!att(p,6,0)) out.push(mv(4,6,0,2));
+            if((p.c&8)&&b[3]===0&&b[2]===0&&b[1]===0&&b[0]===-4&&!att(p,4,0)&&!att(p,3,0)&&!att(p,2,0)) out.push(mv(4,2,0,2));
+          }
+        }
+      } else {
+        const d0=k===3?4:0, d1=k===4?4:8;
+        for(let d=d0;d<d1;d++){ const ray=RAY[s][d]; for(let i=0;i<ray.length;i++){ const t=ray[i], x=b[t]; if(x===0){ if(!caps) out.push(mv(s,t,0,0)); } else { if((x>0)!==white) out.push(mv(s,t,0,0)); break; } } }
+      }
     }
-    return M;
-  }
-  function make(pos,m){
-    const b=pos.b.split(''), p=b[m.f], w=pos.w, u=p.toUpperCase(); let cap=b[m.t]!=='.';
-    b[m.t]=m.p?(w?m.p:m.p.toLowerCase()):p; b[m.f]='.';
-    if(m.ep){ b[m.t+(w?-8:8)]='.'; cap=true; }
-    if(m.cs){ if(m.t>m.f){ b[m.t-1]=b[m.t+1]; b[m.t+1]='.'; } else { b[m.t+1]=b[m.t-2]; b[m.t-2]='.'; } }
-    let cs=pos.cs;
-    if(u==='K') cs=cs.replace(w?/[KQ]/g:/[kq]/g,'');
-    const strip=s=>{ if(s===0) cs=cs.replace('Q',''); if(s===7) cs=cs.replace('K',''); if(s===56) cs=cs.replace('q',''); if(s===63) cs=cs.replace('k',''); };
-    strip(m.f); strip(m.t);
-    return { b:b.join(''), w:!w, cs, ep:m.dbl?(m.f+m.t)/2:-1, hm:(u==='P'||cap)?0:pos.hm+1, fm:pos.fm+(w?0:1) };
-  }
-  function legal(pos){ return pseudo(pos).filter(m=>{ const n=make(pos,m); return !inCheck(n,pos.w); }); }
-  function key(pos){ const s=pos.b+(pos.w?'w':'b')+pos.cs+pos.ep; let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
-  function insufficient(b){ const p=b.replace(/[.kK]/g,''); if(!p) return true; if(p.length===1&&/[nNbB]/.test(p)) return true;
-    if(/^[bB]+$/.test(p)){ const col=new Set(); for(let i=0;i<64;i++) if(/[bB]/.test(b[i])) col.add(((i>>3)+(i&7))&1); return col.size===1; } return false; }
-  const hasMating=(b,w)=>{ const p=b.split('').filter(c=>own(c,w)&&c.toUpperCase()!=='K').join(''); return !(p===''||(p.length===1&&/[nNbB]/i.test(p))); };
+    return out; }
 
-  function san(pos,m,all){
-    const p=pos.b[m.f].toUpperCase(); let s='';
-    if(m.cs) s=m.t>m.f?'O-O':'O-O-O';
-    else { if(p!=='P'){ s=p; const amb=all.filter(o=>o!==m&&o.t===m.t&&pos.b[o.f].toUpperCase()===p&&o.f!==m.f);
-        if(amb.length){ const sf=amb.some(o=>(o.f&7)===(m.f&7)), sr=amb.some(o=>(o.f>>3)===(m.f>>3)); s+=!sf?NAME[m.f&7]:!sr?((m.f>>3)+1):sqName(m.f); } }
-      if(m.c){ if(p==='P') s+=NAME[m.f&7]; s+='x'; }
-      s+=sqName(m.t); if(m.p) s+='='+m.p; }
-    const n=make(pos,m); if(inCheck(n,n.w)) s+=legal(n).length?'+':'#';
-    return s;
-  }
+  /* đi 1 nước (trả về số lưu để hoàn lại) */
+  function make(p,m){
+    const b=p.b,f=m&63,t=(m>>6)&63,pr=(m>>12)&15,fl=m>>16,side=p.t,pc=b[f];
+    let cap=b[t];
+    if(fl&1){ const cs=t+(side===0?8:-8); cap=b[cs]; b[cs]=0; }
+    const u=(cap+8)|(p.c<<4)|((p.ep+1)<<8)|(p.hm<<15);
+    b[t]=pr?(side===0?pr:-pr):pc; b[f]=0;
+    const ak=pc>0?pc:-pc;
+    if(ak===6){ p.ks[side]=t; if(fl&2){ if(t>f){ b[f+1]=b[f+3]; b[f+3]=0; } else { b[f-1]=b[f-4]; b[f-4]=0; } } }
+    p.ep=(fl&4)?(f+t)>>1:-1;
+    p.c&=CRM[f]&CRM[t];
+    p.hm=(ak===1||cap!==0)?0:p.hm+1; if(side===1) p.fm++; p.t=side^1;
+    return u; }
+  function unmake(p,m,u){
+    const b=p.b,f=m&63,t=(m>>6)&63,pr=(m>>12)&15,fl=m>>16; p.t^=1; const side=p.t;
+    let pc=b[t]; if(pr) pc=side===0?1:-1;
+    const cap=(u&15)-8; p.c=(u>>4)&15; p.ep=((u>>8)&127)-1; p.hm=u>>15; if(side===1) p.fm--;
+    b[f]=pc; if(fl&1){ b[t]=0; b[t+(side===0?8:-8)]=cap; } else b[t]=cap;
+    if((pc>0?pc:-pc)===6){ p.ks[side]=f; if(fl&2){ if(t>f){ b[f+3]=b[f+1]; b[f+1]=0; } else { b[f-4]=b[f-1]; b[f-1]=0; } } } }
 
-  /* ---------- đánh giá và tìm nước (máy) ---------- */
-  const VAL={P:100,N:320,B:335,R:500,Q:910,K:0};
-  const PST={ // nhìn từ phía Trắng, hàng 8 ở trên cùng
-    P:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,32,32,20,10,10,5,5,10,27,27,10,5,5,0,0,0,24,24,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-22,-22,10,10,5,0,0,0,0,0,0,0,0],
-    N:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
-    B:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
-    R:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
-    Q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
-    K:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20],
-    E:[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50]};
-  function evaluate(b){ // điểm theo phía Trắng
-    let s=0, mat=0; for(let i=0;i<64;i++){ const c=b[i]; if(c==='.'||c==='k'||c==='K') continue; const u=c.toUpperCase(); if(u!=='P') mat+=VAL[u]; }
-    const end=mat<=2600;
-    for(let i=0;i<64;i++){ const c=b[i]; if(c==='.') continue; const u=c.toUpperCase(), wh=isW(c);
-      const t=(u==='K'&&end)?PST.E:PST[u]; const idx=wh?(7-(i>>3))*8+(i&7):(i>>3)*8+(i&7);
-      const v=VAL[u]+t[idx]; s+=wh?v:-v; }
-    return s; }
-  const score=(pos)=>pos.w?evaluate(pos.b):-evaluate(pos.b);
-  function order(pos,M){ return M.map(m=>{ let o=0; if(m.c){ const v=pos.b[m.t]==='.'?100:VAL[pos.b[m.t].toUpperCase()]; o=10*v-VAL[pos.b[m.f].toUpperCase()]/10+1000; } if(m.p) o+=VAL[m.p]+800; return [o,m]; }).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); }
-  let nodes=0, deadline=0;
-  function quies(pos,a,bt,d){ nodes++; const sp=score(pos); if(sp>=bt) return bt; if(sp>a) a=sp; if(d<=0) return a;
-    const M=order(pos,pseudo(pos).filter(m=>m.c||m.p));
-    for(const m of M){ const n=make(pos,m); if(inCheck(n,pos.w)) continue; const v=-quies(n,-bt,-a,d-1); if(v>=bt) return bt; if(v>a) a=v; }
-    return a; }
-  function negamax(pos,d,a,bt,ply){
-    nodes++; if(d<=0) return quies(pos,a,bt,4);
-    if(pos.hm>=100) return 0;
-    const M=order(pos,legal(pos)); if(!M.length) return inCheck(pos,pos.w)?-100000+ply:0;
-    for(const m of M){ const v=-negamax(make(pos,m),d-1,-bt,-a,ply+1); if(v>=bt) return bt; if(v>a) a=v; if(Date.now()>deadline) break; }
-    return a; }
-  function best(pos,lvl,seen){
-    const M=legal(pos); if(!M.length) return null; if(M.length===1) return M[0];
-    const cfg={easy:{d:1,noise:90,rnd:.3},med:{d:2,noise:25,rnd:0},hard:{d:3,noise:6,rnd:0}}[lvl]||{d:2,noise:25,rnd:0};
-    if(Math.random()<cfg.rnd){ const caps=M.filter(m=>m.c); return (caps.length&&Math.random()<.5?caps:M)[Math.floor(Math.random()*(caps.length&&Math.random()<.5?caps.length:M.length))]||M[0]; }
-    deadline=Date.now()+(lvl==='hard'?900:500); let ordered=order(pos,M), bestM=ordered[0];
-    for(let d=1; d<=cfg.d; d++){ let a=-1e9, cur=null; const sc=[];
-      for(const m of ordered){ const n=make(pos,m); let v=-negamax(n,d-1,-1e9,1e9,1);
-        if(seen&&seen[key(n)]) v-=(v>0?60:0); // tránh lặp nước khi đang hơn
-        v+=(Math.random()*2-1)*cfg.noise; sc.push([v,m]); if(v>a){ a=v; cur=m; } if(Date.now()>deadline&&d>1) break; }
-      if(cur) bestM=cur; ordered=sc.sort((x,y)=>y[0]-x[0]).map(x=>x[1]).concat(ordered.filter(m=>!sc.some(s=>s[1]===m)));
-      if(Date.now()>deadline) break; }
-    return bestM; }
+  function legal(p){ const side=p.t, ms=gen(p,false), out=[]; for(let i=0;i<ms.length;i++){ const m=ms[i], u=make(p,m); if(!att(p,p.ks[side],side^1)) out.push(m); unmake(p,m,u); } return out; }
+  function perft(p,d){ if(d===0) return 1; let n=0; for(const m of legal(p)){ const u=make(p,m); n+=d===1?1:perft(p,d-1); unmake(p,m,u); } return n; }
 
-  /* ---------- trạng thái ván ---------- */
-  const posOf=S=>({b:S.b,w:S.turn===0,cs:S.cs,ep:S.ep,hm:S.hm,fm:S.fm});
-  function timeCtl(){ let v=(typeof Table!=='undefined'&&Table.opt&&Table.opt('time'))||'10+0'; const m=/^(\d+)\+(\d+)$/.exec(v); return m?{base:+m[1]*60000,inc:+m[2]*1000}:{base:600000,inc:0}; }
-  function newGame(seats,t,prev){
-    let st=seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color,lvl:s.lvl,uid:s.uid,av:s.av}));
-    if(prev&&st.length===2) st=[st[1],st[0]]; // ván mới: đổi màu quân
-    const tc=timeCtl(), S={seats:st, b:START, turn:0, cs:'KQkq', ep:-1, hm:0, fm:1, moves:[], last:null, rep:{}, phase:'play', winner:-1, reason:'',
-      base:tc.base, inc:tc.inc, clk:[tc.base,tc.base], turnAt:t, startAt:t, offer:-1, log:[st[0].name+' cầm quân Trắng, đi trước. '+st[1].name+' cầm quân Đen.'], round:prev?(prev.round||1)+1:1};
-    S.rep[key(posOf(S))]=1; return S; }
-  function finish(S,winner,reason){ S.phase='over'; S.winner=winner; S.reason=reason; S.offer=-1;
-    S.log.unshift(winner<0?'Hòa: '+reason+'.':S.seats[winner].name+' thắng: '+reason+'.'); }
-  function spend(S,t){ if(!S.base) return; const i=S.turn; S.clk[i]=Math.max(0,S.clk[i]-(t-S.turnAt)); }
-  function apply(S,seat,a,t){
-    if(!a) return false;
-    if(a.t==='resign'&&S.phase==='play'&&(seat===0||seat===1)){ if(S.base) spend(S,t), S.turnAt=t; finish(S,1-seat,S.seats[seat].name+' xin thua'); return true; }
-    if(a.t==='offer'&&S.phase==='play'&&S.offer<0&&(seat===0||seat===1)&&S.moves.length>=2){ S.offer=seat; S.offerAt=t; S.log.unshift(S.seats[seat].name+' đề nghị hòa.'); return true; }
-    if(a.t==='accept'&&S.phase==='play'&&S.offer===1-seat){ if(S.base) spend(S,t), S.turnAt=t; finish(S,-1,'hai bên đồng ý hòa'); return true; }
-    if(a.t==='decline'&&S.phase==='play'&&S.offer===1-seat){ S.offer=-1; S.log.unshift(S.seats[seat].name+' từ chối hòa.'); return true; }
-    if(a.t!=='mv'||S.phase!=='play'||seat!==S.turn) return false;
-    const pos=posOf(S), L=legal(pos), m=L.find(x=>x.f===a.f&&x.t===a.to&&((x.p||'')===(a.p||(x.p?'Q':''))));
-    if(!m) return false;
-    const s=san(pos,m,L), cap=pos.b[m.t]!=='.'||!!m.ep, n=make(pos,m);
-    if(S.base){ spend(S,t); S.clk[seat]+=S.inc; }
-    S.b=n.b; S.turn=n.w?0:1; S.cs=n.cs; S.ep=n.ep; S.hm=n.hm; S.fm=n.fm; S.turnAt=t;
-    S.moves.push({f:m.f,t:m.t,s}); S.last={f:m.f,t:m.t,cap,ck:/[+#]$/.test(s)};
-    if(S.offer===S.turn) S.offer=-1; // nước đi thay cho lời đáp = từ chối
-    const k=key(n); S.rep[k]=(S.rep[k]||0)+1;
-    const nl=legal(n).length;
-    if(!nl){ if(inCheck(n,n.w)) finish(S,seat,'chiếu hết'); else finish(S,-1,'hết nước đi (pat)'); }
-    else if(insufficient(n.b)) finish(S,-1,'không đủ quân để chiếu hết');
-    else if(S.rep[k]>=3) finish(S,-1,'lặp lại thế cờ 3 lần');
-    else if(n.hm>=100) finish(S,-1,'50 nước không ăn quân, không đi tốt');
-    return true; }
-  function tick(S,t){
-    if(S.phase!=='play'||!S.base) return false;
-    const i=S.turn; if(S.clk[i]-(t-S.turnAt)>0) return false;
-    S.clk[i]=0; S.turnAt=t;
-    if(!hasMating(S.b,i===1)) finish(S,-1,S.seats[i].name+' hết giờ nhưng đối thủ không đủ quân chiếu hết');
-    else finish(S,1-i,S.seats[i].name+' hết giờ');
-    return true; }
-  function whoActs(S){ if(S.phase!=='play') return []; const w=[S.turn]; if(S.offer>=0&&!w.includes(1-S.offer)) w.push(1-S.offer); return w; }
-  function botAction(S,seat,t){
-    const p=S.seats[seat]; if(!p||!p.bot) return null;
-    if(S.offer===1-seat){ const v=evaluate(S.b)*(seat===0?1:-1); return {t:v<-120?'accept':'decline'}; }
-    if(seat!==S.turn) return null;
-    const pos=posOf(S), m=best(pos,p.lvl||'med',S.rep); if(!m) return null;
-    return {t:'mv',f:m.f,to:m.t,p:m.p}; }
-  return { START, legal, make, san, inCheck, posOf, newGame, apply, tick, whoActs, botAction, sqName, evaluate, best,
-    nodes:()=>nodes, key };
+  /* hạt băm thế cờ để phát hiện lặp lại (chỉ tính ô bắt tốt qua đường khi thật sự bắt được) */
+  function hash(p){
+    let ep=-1; if(p.ep>=0){ const tg=p.t===0?p.ep+8:p.ep-8, own=p.t===0?1:-1, c=tg&7; if((c>0&&p.b[tg-1]===own)||(c<7&&p.b[tg+1]===own)) ep=p.ep; }
+    const s=boardStr(p)+p.t+p.c+ep; let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function insufficient(p){
+    let minors=0, sq=null, same=true, allB=true;
+    for(let i=0;i<64;i++){ const v=Math.abs(p.b[i]); if(!v||v===6) continue; if(v===1||v===4||v===5) return false; minors++; if(v===2) allB=false; else { const col=((i>>3)+(i&7))&1; if(sq===null) sq=col; else if(sq!==col) same=false; } }
+    return minors<=1 || (allB&&same); }
+
+  function san(p,m,list){
+    const b=p.b,f=m&63,t=(m>>6)&63,pr=(m>>12)&15,fl=m>>16,pc=Math.abs(b[f]); let s;
+    if(fl&2) s=t>f?'O-O':'O-O-O';
+    else { const cap=b[t]!==0||(fl&1)!==0;
+      if(pc===1) s=(cap?FILES[f&7]+'x':'')+sqName(t)+(pr?'='+LET[pr]:'');
+      else { s=LET[pc]; let sf=false,sr=false,amb=false;
+        for(const x of list){ if(x===m) continue; const xf=x&63; if(((x>>6)&63)===t&&Math.abs(b[xf])===pc){ amb=true; if((xf&7)===(f&7)) sf=true; if((xf>>3)===(f>>3)) sr=true; } }
+        if(amb){ if(!sf) s+=FILES[f&7]; else if(!sr) s+=String(8-(f>>3)); else s+=FILES[f&7]+String(8-(f>>3)); }
+        s+=(cap?'x':'')+sqName(t); } }
+    const side=p.t, u=make(p,m); if(att(p,p.ks[side^1],side)) s+=legal(p).length?'+':'#'; unmake(p,m,u); return s; }
+
+  /* ---------------- đánh giá thế cờ ---------------- */
+  const PST=[null,
+    [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+    [-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50]];
+  function evalPos(p){      // điểm theo góc nhìn bên sắp đi
+    const b=p.b; let sc=0, npm=0, bw=0, bb=0;
+    for(let s=0;s<64;s++){ const v=b[s]; if(v===0) continue; const k=v>0?v:-v; if(k===6) continue;
+      if(k>1) npm+=PV[k];
+      if(v>0){ sc+=PV[k]+PST[k][s]; if(k===3) bw++; } else { sc-=PV[k]+PST[k][s^56]; if(k===3) bb++; } }
+    if(bw>1) sc+=30; if(bb>1) sc-=30;
+    const ki=npm<=2600?7:6; sc+=PST[ki][p.ks[0]]-PST[ki][p.ks[1]^56];
+    return (p.t===0?sc:-sc)+8; }
+
+  function order(p,ms){
+    const b=p.b, sc=[]; for(let i=0;i<ms.length;i++){ const m=ms[i], f=m&63, t=(m>>6)&63, pr=(m>>12)&15; let v=0; const x=b[t];
+      if(x!==0) v=10*PV[x>0?x:-x]-PV[Math.abs(b[f])]/10+1000; else if((m>>16)&1) v=1000; if(pr) v+=PV[pr]; sc.push(v); }
+    const idx=ms.map((_,i)=>i).sort((a,c)=>sc[c]-sc[a]); return idx.map(i=>ms[i]); }
+
+  const LEVELS={ easy:{d:2,ms:150,margin:140,qd:0}, med:{d:4,ms:380,margin:28,qd:4}, hard:{d:7,ms:850,margin:0,qd:6} };
+  const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
+  /* máy chọn nước: tìm sâu dần trong giới hạn thời gian; mức dễ/vừa chọn ngẫu nhiên trong nhóm nước gần ngang nhau */
+  function think(p,lvl,hist){
+    const cfg=LEVELS[lvl]||LEVELS.med, t0=now(); let nodes=0, stop=false, canStop=false;
+    const tick=()=>{ if(canStop&&(++nodes&255)===0&&now()-t0>cfg.ms) stop=true; };
+    function qs(alpha,beta,qd){ tick(); if(stop) return 0; const st=evalPos(p); if(qd<=0||st>=beta) return st; if(st>alpha) alpha=st;
+      const side=p.t, ms=order(p,gen(p,true));
+      for(const m of ms){ const u=make(p,m); if(att(p,p.ks[side],side^1)){ unmake(p,m,u); continue; } const sc=-qs(-beta,-alpha,qd-1); unmake(p,m,u); if(stop) return 0; if(sc>=beta) return sc; if(sc>alpha) alpha=sc; }
+      return alpha; }
+    function ab(d,alpha,beta,ply){ tick(); if(stop) return 0;
+      const side=p.t, chk=att(p,p.ks[side],side^1); if(chk&&ply<14) d++;
+      if(d<=0) return qs(alpha,beta,cfg.qd); if(p.hm>=100) return 0;
+      let any=false; const ms=order(p,gen(p,false));
+      for(const m of ms){ const u=make(p,m); if(att(p,p.ks[side],side^1)){ unmake(p,m,u); continue; } any=true; const sc=-ab(d-1,-beta,-alpha,ply+1); unmake(p,m,u); if(stop) return 0; if(sc>=beta) return sc; if(sc>alpha) alpha=sc; }
+      if(!any) return chk?-MATE+ply:0; return alpha; }
+    let root=order(p,legal(p)); if(!root.length) return null; if(root.length===1) return root[0];
+    let scored=root.map(m=>({m,sc:0})), bestSc=0;
+    for(let d=1;d<=cfg.d;d++){
+      canStop=d>1; let best=-1e9; const res=[];
+      for(const m of root){ const u=make(p,m); const a=best>-1e8?best-cfg.margin-1:-1e9;   /* trừ thêm 1: nước kém hơn sẽ trả đúng cận a và bị loại */ const sc=-ab(d-1,-1e9,-a,1); unmake(p,m,u); if(stop) break; res.push({m,sc}); if(sc>best) best=sc; }
+      if(stop) break;
+      scored=res.slice(); bestSc=best; root=res.sort((a,b)=>b.sc-a.sc).map(x=>x.m);
+      if(best>MATE-100||best<-MATE+100) break; }
+    let cand=scored.filter(x=>x.sc>=bestSc-cfg.margin);
+    if(hist&&hist.length&&cfg.margin<=60&&bestSc>40){   // đang hơn thì tránh lặp lại thế cờ cũ
+      const nr=cand.filter(x=>{ const u=make(p,x.m); const h=hash(p); unmake(p,x.m,u); return !hist.includes(h); }); if(nr.length) cand=nr; }
+    return cand[Math.floor(Math.random()*cand.length)].m; }
+
+  return { START, LET, PV, fromFEN, fromState, boardStr, gen, legal, make, unmake, att, inCheck, perft, hash, insufficient, san, evalPos, think, sqName, LEVELS };
 })();
-if(typeof module!=='undefined') module.exports=CHESS;
+
+/* ===================== LUẬT VÁN CỜ DÙNG CHUNG VỚI KHUNG PHÒNG ===================== */
+const CHG=(()=>{
+  const PROMO={Q:5,R:4,B:3,N:2}, PL='_PNBRQK';
+  function newGame(seats,t,prev){
+    const ss=(prev?[seats[1],seats[0]]:seats).map(s=>Object.assign({},s));
+    let min=0; try{ min=+(Table.opt('clock')||0); }catch(e){}
+    const p=CH.fromFEN(CH.START);
+    return { v:0, seats:ss, turn:0, b:CH.boardStr(p), c:p.c, ep:-1, hm:0, fm:1, hist:[CH.hash(p)], san:[], last:null,
+      cw:'', cb:'', chk:false, phase:'play', winner:-1, reason:'', drawOffer:-1, mins:min, clk:min?[min*60000,min*60000]:null, turnAt:t }; }
+  function finish(S,winner,reason){ S.phase='over'; S.winner=winner; S.reason=reason; S.drawOffer=-1; S.clk&&(S.turnAt=0); return true; }
+  function apply(S,seat,a,t){
+    if(!S||S.phase!=='play'||!a||seat<0||seat>1) return false;
+    if(a.t==='move'){
+      if(seat!==S.turn) return false;
+      const p=CH.fromState(S), list=CH.legal(p), f=+a.f, to=+a.to;
+      const hit=list.filter(x=>(x&63)===f&&((x>>6)&63)===to); if(!hit.length) return false;
+      const want=PROMO[a.p]||5; let m=hit.length===1?hit[0]:hit.find(x=>((x>>12)&15)===want); if(m==null) return false;
+      if(S.clk){ S.clk[seat]-=t-S.turnAt; if(S.clk[seat]<=0){ S.clk[seat]=0; return finish(S,1-seat,'hết giờ'); } }
+      const s=CH.san(p,m,list), mf=m&63, mt=(m>>6)&63, fl=m>>16;
+      const capv=fl&1?p.b[mt+(seat===0?8:-8)]:p.b[mt];
+      if(capv){ const ch=CH.LET[Math.abs(capv)]; if(seat===0) S.cw+=ch.toLowerCase(); else S.cb+=ch; }
+      CH.make(p,m);
+      S.b=CH.boardStr(p); S.c=p.c; S.ep=p.ep; S.hm=p.hm; S.fm=p.fm; S.turn=p.t; S.last={f:mf,t:mt};
+      S.san.push(s); const h=CH.hash(p); S.hist.push(h); S.drawOffer=-1; S.turnAt=t; S.chk=CH.inCheck(p);
+      if(!CH.legal(p).length) return S.chk?finish(S,seat,'chiếu hết'):finish(S,-1,'hết nước đi (hòa)');
+      if(CH.insufficient(p)) return finish(S,-1,'không đủ quân để chiếu hết');
+      if(p.hm>=100) return finish(S,-1,'luật 50 nước');
+      if(S.hist.filter(x=>x===h).length>=3) return finish(S,-1,'lặp lại thế cờ 3 lần');
+      return true; }
+    if(a.t==='resign') return finish(S,1-seat,'đầu hàng');
+    if(a.t==='offerDraw'){ if(S.drawOffer!==-1) return false; S.drawOffer=seat; return true; }
+    if(a.t==='acceptDraw'){ if(S.drawOffer!==1-seat) return false; return finish(S,-1,'hai bên đồng ý hòa'); }
+    if(a.t==='declineDraw'){ if(S.drawOffer!==1-seat) return false; S.drawOffer=-1; return true; }
+    return false; }
+  function whoActs(S){ if(S.phase!=='play') return []; const r=[S.turn]; if(S.drawOffer>=0&&1-S.drawOffer!==S.turn) r.push(1-S.drawOffer); return r; }
+  function botAction(S,seat,t){
+    if(S.phase!=='play') return null;
+    if(S.drawOffer>=0&&S.drawOffer!==seat){ const p=CH.fromState(S), ev=CH.evalPos(p), sc=p.t===seat?ev:-ev; return {t:(sc<-220||(S.fm>70&&sc<40))?'acceptDraw':'declineDraw'}; }
+    if(seat!==S.turn) return null;
+    const p=CH.fromState(S), m=CH.think(p,(S.seats[seat]&&S.seats[seat].lvl)||'med',S.hist); if(m==null) return null;
+    const pr=(m>>12)&15; return {t:'move',f:m&63,to:(m>>6)&63,p:pr?PL[pr]:undefined}; }
+  function tick(S,t){
+    if(S.phase!=='play'||!S.clk||!S.turnAt) return false;
+    if(S.clk[S.turn]-(t-S.turnAt)<=0){ S.clk[S.turn]=0; return finish(S,1-S.turn,'hết giờ'); } return false; }
+  /* các nước hợp lệ từ 1 ô (cho giao diện) */
+  function movesFrom(S,sq){ const p=CH.fromState(S); return CH.legal(p).filter(m=>(m&63)===sq).map(m=>({to:(m>>6)&63,promo:((m>>12)&15)>0,cap:p.b[(m>>6)&63]!==0||((m>>16)&1)===1})); }
+  return { newGame, apply, whoActs, botAction, tick, movesFrom, PL };
+})();
