@@ -572,7 +572,7 @@ function syncIdentity(){
   const avEl=$('#rightMeAv');
   if(P&&P.user&&P.prof){
     const av=P.prof.avatar||'👤';
-    avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
+    if(P.prog){ const kk=av+'|'+JSON.stringify([(P.prof.prog||{}).fr,(P.prof.prog||{}).xp]); if(avEl.dataset.k!==kk){ avEl.dataset.k=kk; avEl.classList.add('pj-meav'); avEl.innerHTML=P.prog.framedAv(av,38); } } else avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
     const st=P.prof.stats||{}, g=st.games||0, w=st.wins||0, m=st.minutes||0;
     $('#stGames').textContent=g+' ván';
     $('#stWins').textContent=w;

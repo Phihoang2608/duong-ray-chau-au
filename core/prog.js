@@ -28,10 +28,35 @@
   // how: free | tier:<k> | coin:<giá> | ach:<id> | daily
   const AVS=[
     ['meeple-xanh','Meeple Xanh','free'],['meeple-hong','Meeple Hồng','free'],['cao','Cáo Nhỏ','free'],['ech','Ếch Lá','free'],['gautruc','Gấu Trúc Xúc Xắc','free'],['gau','Gấu Khăn Len','free'],
-    ['hiepsi','Hiệp Sĩ Bạc','tier:2'],['cuopbien','Mèo Cướp Biển','tier:3'],['phapsu','Phù Thủy Sao','tier:4'],['congchua','Công Chúa Băng','tier:5'],['ninja','Gấu Mèo Ninja','tier:6'],['samurai','Hổ Samurai','tier:7'],['longvuong','Long Vương','tier:8'],
-    ['phihanh','Mèo Phi Hành Gia','coin:300'],['caoboi','Cún Cao Bồi','coin:300'],['matcarong','Ma Cà Rồng Tí Hon','coin:500'],
+    ['hiepsi','Hiệp Sĩ Bạc','tier:2'],['thobac','Thỏ Cung Thủ','tier:2'],['cuopbien','Mèo Cướp Biển','tier:3'],['meothantai','Mèo Thần Tài','tier:3'],['phapsu','Phù Thủy Sao','tier:4'],['congchua','Công Chúa Băng','tier:5'],['ninja','Gấu Mèo Ninja','tier:6'],['samurai','Hổ Samurai','tier:7'],['longvuong','Long Vương','tier:8'],
+    ['phihanh','Mèo Phi Hành Gia','coin:300'],['caoboi','Cún Cao Bồi','coin:300'],['dauben','Chim Cánh Cụt Đầu Bếp','coin:400'],['robot','Robot Tí Hon','coin:500'],['matcarong','Ma Cà Rồng Tí Hon','coin:600'],['tienca','Nàng Tiên Cá','coin:800'],
     ['kylan','Kỳ Lân Cầu Vồng','daily'],['cumeo','Cú Thông Thái','ach:g5'],['sutu','Vua Sư Tử','ach:w50'],['vangmeeple','Meeple Vàng','ach:on1']
   ].map(([k,n,how])=>({k,n,how,id:'a:'+k,src:ROOT+'brand/av/'+k+'.webp'}));
+
+  /* ---------- khung viền (vẽ SVG, nét sắc ở mọi màn hình) ---------- */
+  // viewBox 0..140, ảnh đại diện là hình tròn tâm (70,70) bán kính 50
+  const grad=(id,stops)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const ring=(g,w,ed)=>`<circle cx="70" cy="70" r="${52+w/2}" fill="none" stroke="url(#${g})" stroke-width="${w}"/><circle cx="70" cy="70" r="${52+w}" fill="none" stroke="${ed}" stroke-width="1.6"/><circle cx="70" cy="70" r="51.5" fill="none" stroke="${ed}" stroke-width="1.6"/>`;
+  const gem=(x,y,r,c1,c2)=>`<g><path d="M${x} ${y-r}L${x+r*.85} ${y}L${x} ${y+r}L${x-r*.85} ${y}Z" fill="${c2}" stroke="#fff" stroke-width="1.2"/><path d="M${x} ${y-r}L${x+r*.85} ${y}L${x} ${y}Z" fill="${c1}" opacity=".9"/></g>`;
+  const wing=(s,c1,c2,n)=>{ let p=''; for(let i=0;i<n;i++){ const y=58+i*9, l=34-i*5; p+=`<path d="M${70+s*58} ${y} q${s*l*.6} ${-12} ${s*l} ${-4-i*2} q${-s*l*.35} ${10} ${-s*l} ${10}z" fill="url(#${c1})" stroke="${c2}" stroke-width="1"/>`; } return p; };
+  const crown=(c,ed,gemc)=>`<path d="M50 20l8 8 12-16 12 16 8-8-4 16H54z" fill="url(#${c})" stroke="${ed}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="70" cy="27" r="3.2" fill="${gemc}" stroke="#fff" stroke-width="1"/>`;
+  const flames=(c)=>[...Array(10)].map((_,i)=>{ const an=i*36*Math.PI/180, x=70+Math.cos(an)*60, y=70+Math.sin(an)*60, d=an*180/Math.PI+90; return `<path d="M0 6q-6-8 0-18q6 10 0 18z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${d.toFixed(0)})" fill="${c}" opacity=".85"/>`; }).join('');
+  const FRAMES=[
+    {k:'f0',n:'Không khung',how:'free',svg:''},
+    {k:'f1',n:'Khung Đồng',how:'tier:1',svg:`<defs>${grad('g1',['#f3b47a','#b8662f','#6f3a18'])}</defs>${ring('g1',8,'#5a2e12')}${[0,90,180,270].map(d=>`<circle cx="${70+Math.cos(d*Math.PI/180)*56}" cy="${70+Math.sin(d*Math.PI/180)*56}" r="3" fill="#ffcf9a"/>`).join('')}`},
+    {k:'f2',n:'Khung Bạc Cánh',how:'tier:2',svg:`<defs>${grad('g2',['#ffffff','#c7cfda','#7b8696'])}</defs>${wing(1,'g2','#6b7584',3)}${wing(-1,'g2','#6b7584',3)}${ring('g2',8,'#5d6776')}${gem(70,17,6,'#cdeeff','#4aa8e8')}`},
+    {k:'f3',n:'Khung Vàng Vương Miện',how:'tier:3',svg:`<defs>${grad('g3',['#fff3b0','#f2b928','#a8700a'])}</defs>${ring('g3',9,'#8a5a06')}${crown('g3','#8a5a06','#e8344a')}${gem(70,124,5,'#ffb3bd','#e8344a')}${gem(16,70,4,'#ffb3bd','#e8344a')}${gem(124,70,4,'#ffb3bd','#e8344a')}`},
+    {k:'f4',n:'Khung Bạch Kim',how:'tier:4',svg:`<defs>${grad('g4',['#f4fffd','#8fe6dc','#2a8f8a'])}</defs>${wing(1,'g4','#1f6f6a',4)}${wing(-1,'g4','#1f6f6a',4)}${ring('g4',9,'#1f6f6a')}${[-30,0,30].map(d=>{ const an=(d-90)*Math.PI/180; return gem(70+Math.cos(an)*57,70+Math.sin(an)*57,d?5:7,'#e6fffc','#28c7c0'); }).join('')}`},
+    {k:'f5',n:'Khung Kim Cương',how:'tier:5',svg:`<defs>${grad('g5',['#e4f2ff','#5aa8ff','#1d3fa8'])}</defs>${wing(1,'g5','#173a8f',4)}${wing(-1,'g5','#173a8f',4)}${ring('g5',10,'#173a8f')}${[...Array(12)].map((_,i)=>{ const an=i*30*Math.PI/180; return `<circle cx="${(70+Math.cos(an)*57).toFixed(1)}" cy="${(70+Math.sin(an)*57).toFixed(1)}" r="2.2" fill="#fff"/>`; }).join('')}${gem(70,14,8,'#ffffff','#7cc4ff')}`},
+    {k:'f6',n:'Khung Tinh Anh',how:'tier:6',svg:`<defs>${grad('g6',['#f0e2ff','#b57bff','#4b1f9a'])}</defs>${flames('#b98cff')}${ring('g6',10,'#3d1880')}${gem(70,14,8,'#f3e6ff','#9b4dff')}${gem(18,88,5,'#f3e6ff','#9b4dff')}${gem(122,88,5,'#f3e6ff','#9b4dff')}`},
+    {k:'f7',n:'Khung Cao Thủ',how:'tier:7',svg:`<defs>${grad('g7',['#ffc9a8','#e2402f','#6e1410'])}${grad('g7b',['#fff0b0','#e9a92b'])}</defs>${flames('#ff8a3d')}<path d="M34 34q-14-22-6-30q6 14 18 20z M106 34q14-22 6-30q-6 14-18 20z" fill="url(#g7b)" stroke="#7a3a08" stroke-width="1.2"/>${ring('g7',10,'#5a0f0c')}${crown('g7b','#7a3a08','#e8344a')}`},
+    {k:'f8',n:'Khung Thách Đấu',how:'tier:8',svg:`<defs>${grad('g8',['#fffbe0','#ffd84a','#c0780e'])}${grad('g8w',['#ffffff','#f3ecff','#d6c7f5'])}<linearGradient id="g8r" x1="0" x2="1"><stop offset="0" stop-color="#ff5a7a"/><stop offset=".33" stop-color="#ffd84a"/><stop offset=".66" stop-color="#4ade80"/><stop offset="1" stop-color="#5aa8ff"/></linearGradient></defs>${wing(1,'g8w','#b8a6e0',5)}${wing(-1,'g8w','#b8a6e0',5)}<circle cx="70" cy="70" r="66" fill="none" stroke="url(#g8r)" stroke-width="2.5" opacity=".9"/>${ring('g8',10,'#9a5c06')}${crown('g8','#9a5c06','#5aa8ff')}${gem(70,124,6,'#fff','#ff5a7a')}`},
+    {k:'fhoa',n:'Khung Vườn Hoa',how:'coin:700',svg:`<defs>${grad('gh',['#fff0f6','#ffb3d1','#e0608f'])}</defs>${ring('gh',8,'#b8406c')}${[...Array(8)].map((_,i)=>{ const an=i*45*Math.PI/180, x=70+Math.cos(an)*57, y=70+Math.sin(an)*57; return [0,72,144,216,288].map(d=>`<ellipse cx="${x.toFixed(1)}" cy="${(y-4).toFixed(1)}" rx="2.6" ry="4.2" fill="${i%2?'#fff':'#ffd1e3'}" transform="rotate(${d} ${x.toFixed(1)} ${y.toFixed(1)})"/>`).join('')+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#ffc93a"/>`; }).join('')}`},
+    {k:'fsao',n:'Khung Dải Ngân Hà',how:'coin:1200',svg:`<defs>${grad('gs',['#7b6cff','#2b1f7a','#120c3a'])}</defs>${ring('gs',10,'#0d0830')}${[...Array(14)].map((_,i)=>{ const an=i*25.7*Math.PI/180, rr=55+(i%3)*2; return `<path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" transform="translate(${(70+Math.cos(an)*rr).toFixed(1)} ${(70+Math.sin(an)*rr).toFixed(1)}) scale(${i%3?0.8:1.3})" fill="${i%2?'#fff':'#ffe27a'}"/>`; }).join('')}<circle cx="104" cy="26" r="7" fill="#ffe27a"/><circle cx="101" cy="23" r="6" fill="#2b1f7a"/>`}
+  ];
+  const frameSVG=(k,uid)=>{ const F=FRAMES.find(f=>f.k===k); if(!F||!F.svg) return ''; return `<svg class="pj-frm" viewBox="0 0 140 140" aria-hidden="true">${F.svg.replace(/id="(g\w+)"/g,(m,i)=>`id="${i}-${uid}"`).replace(/url\(#(g\w+)\)/g,(m,i)=>`url(#${i}-${uid})`)}</svg>`; };
+  let FUID=0;
+  function framed(avInner,k,size){ return `<span class="pj-fw" style="width:${size}px;height:${size}px"><span class="pj-fi">${avInner}</span>${frameSVG(k,k+'s'+size)}</span>`; }
 
   /* ---------- thành tích ---------- */
   const ACH=[
@@ -56,6 +81,10 @@
   function G(){ const pr=P.prof||{}; const g=pr.prog=pr.prog||{}; g.xp=g.xp||0; g.xu=g.xu||0; g.own=g.own||[]; g.ach=g.ach||{}; g.ws=g.ws||0; g.onw=g.onw||0; g.streak=g.streak||0; return g; }
   function save(){ if(!P.user||!P.db) return; try{ P.db.collection('users').doc(P.user.uid).set({prog:G()},{merge:true}).catch(()=>{}); }catch(e){} }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return tier(lvl(g.xp).lv).k>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
+  function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return tier(lvl(g.xp).lv).k>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
+  function curFrame(prog){ prog=prog||G(); if(prog.fr) return prog.fr; return 'f'+tier(lvl(prog.xp||0).lv).k; }
+  function avInner(av){ const u=window.PBGav&&PBGav(av); return u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:esc(av||'👤'); }
+  function framedAv(av,size,prog){ return framed(avInner(av),curFrame(prog),size); }
   function lockText(a){ const h=a.how; if(h.startsWith('tier:')) return 'Đạt rank '+TIERS[+h.slice(5)-1].name; if(h.startsWith('coin:')) return h.slice(5)+' xu'; if(h==='daily') return 'Quà ngày thứ 7'; if(h.startsWith('ach:')){ const A=ACH.find(x=>x.id===h.slice(4)); return 'Thành tích: '+(A?A.n:''); } return ''; }
   function stats(){ const pr=P.prof||{}, s=pr.stats||{}, g=G(); return {games:s.games||0,wins:s.wins||0,ws:g.ws,onw:g.onw,ng:Object.keys(pr.byGame||{}).length,streak:g.streak,fr:Object.values(P.friends||{}).filter(f=>f.status==='friend').length}; }
 
@@ -75,7 +104,9 @@
   .pj-bar{height:9px;border-radius:9px;background:#f1e3c8;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
   .pj-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffb23e,#ff7a1e)}
   .pj-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-  #pj-hub .pj-btn{min-width:0;font-size:12.5px;padding:8px 6px}
+  #pj-hub .pj-row{display:grid;grid-template-columns:repeat(3,1fr)}
+  #pj-hub .pj-btn{min-width:0;font-size:12px;padding:7px 4px;flex-direction:column;gap:3px;line-height:1.2}
+  #pj-hub .pj-btn .pj-ic{width:26px!important;height:26px!important}
   .pj-btn{flex:1;min-width:120px;border:0;border-radius:12px;padding:9px 10px;font:800 14px "Be Vietnam Pro",sans-serif;cursor:pointer;background:#fff;color:#2b2140;box-shadow:0 0 0 1.5px #ead9b8;position:relative}
   .pj-btn.o{background:linear-gradient(180deg,#ffa53e,#ff7a1e);color:#fff;box-shadow:0 3px 0 #d65a00}
   .pj-btn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #fff}
@@ -137,6 +168,19 @@
   #pbg-fab .pj-fx .pj-xu{color:#ffd54a}
   @media(max-width:1500px) and (min-width:861px){.pj-chip .l{display:none}}
   @media(max-width:600px){.pj-chip{height:38px;padding:0 9px 0 4px;font-size:12.5px;gap:4px}.pj-chip img.b{width:28px;height:28px}.pj-chip .l{display:none}}
+  .me-av.pj-meav{overflow:visible!important;border:0!important;background:none!important}
+  .pj-fw{position:relative;display:inline-flex;flex:none}
+  .pj-fi{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3ead6;font-size:28px}
+  .pj-fi img{width:100%;height:100%;object-fit:cover}
+  .pj-frm{position:absolute;left:-20%;top:-20%;width:140%;height:140%;pointer-events:none;overflow:visible}
+  .pj-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 6px}
+  .pj-tabs button{border:0;border-radius:999px;padding:8px 16px;font:800 14px "Be Vietnam Pro",sans-serif;background:#f1e6d2;color:#5a4630;cursor:pointer}
+  .pj-tabs button.on{background:linear-gradient(180deg,#ffa53e,#ff7a1e);color:#fff}
+  .pj-av .pj-fw{margin:12px 0 10px}
+  body.fx-off .pj-day.now,body.fx-off #pj-ov .bx,body.fx-off .pj-up img.bg{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.pj-day.now,#pj-ov .bx,.pj-up img.bg,.pj-fly{animation:none!important}}
+  @media(max-width:420px){#pj-ov{padding:8px}#pj-ov .bx{padding:14px 12px;border-radius:18px}#pj-ov h3{font-size:19px}.pj-avs{grid-template-columns:repeat(3,1fr);gap:8px}.pj-av img{width:60px;height:60px}.pj-av{font-size:11px}}
+  @media(max-height:520px) and (orientation:landscape){#pj-ov .bx{max-height:96vh;width:min(760px,100%)}.pj-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.pj-day.big{grid-column:auto}.pj-day{min-height:78px;padding:6px 2px}.pj-day .rw{font-size:11.5px}.pj-day .rw .pj-ic{width:14px!important;height:14px!important}.pj-day small{font-size:10px}}
   .pbg-av.fr,.me-av.fr,#pbg-fab .av.fr{box-shadow:0 0 0 2.5px var(--pjf,#c2773a),0 0 8px var(--pjf,#c2773a)!important}
   @media(max-width:520px){.pj-days{grid-template-columns:repeat(3,1fr)}.pj-day.big{grid-column:span 3}.pj-tiers{grid-template-columns:repeat(4,1fr)}.pj-tier img{width:46px;height:46px}}`;
   const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
@@ -174,19 +218,30 @@
     const c=b.querySelector('[data-claim]'); if(c&&!S.claimed) c.onclick=()=>{ const r=DAILY[S.idx]; g.streak=(g.day===yest())?(g.streak||0)+1:1; g.day=today(); g.didx=S.idx; fly('+'+(r.xu?r.xu+' xu':'')+(r.xp?' +'+r.xp+' EXP':''),c); grant(r); checkAch(); setTimeout(()=>{ close(); },700); }; }
 
   /* ---------- tủ ảnh đại diện ---------- */
-  function avOpen(){ const g=G(), pr=P.prof||{}, cur=pr.avatar;
-    const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
-    const b=open(`<h3>Tủ ảnh đại diện</h3><div class="sub">Bạn có <span class="pj-xu">${g.xu}</span> · Bấm ảnh đã mở để dùng</div>`+
-      groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+AVS.filter(f).map(a=>{ const ok=owns(a); return `<button class="pj-av ${ok?'':'lk'} ${cur===a.id?'on':''}" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy"><span>${esc(a.n)}</span>${ok?'':`<span class="lt">${esc(lockText(a))}</span>`}</button>`; }).join('')+'</div>').join('')+
-      (P.user&&P.user.photoURL?`<div class="pj-h">Ảnh tài khoản</div><div class="pj-avs"><button class="pj-av ${cur===P.user.photoURL?'on':''}" data-url="${esc(P.user.photoURL)}"><img src="${esc(P.user.photoURL)}"><span>Ảnh Google/Facebook</span></button></div>`:''));
+  let AVTAB='av';
+  function avOpen(tab){ if(tab) AVTAB=tab; const g=G(), pr=P.prof||{}, cur=pr.avatar;
+    const tabs=`<div class="pj-tabs"><button data-tab="av" class="${AVTAB==='av'?'on':''}">Ảnh đại diện</button><button data-tab="fr" class="${AVTAB==='fr'?'on':''}">Khung viền</button></div>`;
+    let body='';
+    if(AVTAB==='av'){ const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
+      body=groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+AVS.filter(f).map(a=>{ const ok=owns(a); return `<button class="pj-av ${ok?'':'lk'} ${cur===a.id?'on':''}" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy" decoding="async"><span>${esc(a.n)}</span>${ok?'':`<span class="lt">${a.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(a))}</span>`}</button>`; }).join('')+'</div>').join('')+
+      (P.user&&P.user.photoURL?`<div class="pj-h">Ảnh tài khoản</div><div class="pj-avs"><button class="pj-av ${cur===P.user.photoURL?'on':''}" data-url="${esc(P.user.photoURL)}"><img src="${esc(P.user.photoURL)}"><span>Ảnh Google/Facebook</span></button></div>`:''); }
+    else { const cf=curFrame(); const groups=[['Khung theo rank',F=>F.how==='free'||F.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',F=>F.how.startsWith('coin:')]];
+      body=`<div class="sub" style="margin:0">Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!</div>`+groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+FRAMES.filter(f).map(F=>{ const ok=ownsF(F); return `<button class="pj-av ${ok?'':'lk'} ${cf===F.k?'on':''}" data-f="${F.k}">${framed(avInner(cur),F.k,58)}<span>${esc(F.n)}</span>${ok?'':`<span class="lt">${F.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(F))}</span>`}</button>`; }).join('')+'</div>').join(''); }
+    const b=open(`<h3>Tủ đồ</h3><div class="sub">Bạn có <span class="pj-xu">${g.xu}</span> xu</div>${tabs}${body}`);
+    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avOpen(); });
     b.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{ const a=AVS.find(x=>x.k===btn.dataset.a);
       if(owns(a)) return pick(a.id);
-      if(a.how.startsWith('coin:')){ const price=+a.how.slice(5); if(g.xu<price){ P.toast&&P.toast('Chưa đủ xu: cần '+price+' xu, bạn có '+g.xu+'. Chơi và nhận quà hằng ngày để có thêm xu.'); return; }
-        if(!confirmBuy(a,price)) return; g.xu-=price; g.own.push(a.k); save(); refresh(); pick(a.id); P.toast&&P.toast('Đã mua '+esc(a.n)+'!'); return; }
+      if(a.how.startsWith('coin:')) return buy(+a.how.slice(5),a.n,()=>{ g.own.push(a.k); pick(a.id); });
       P.toast&&P.toast('Ảnh này mở khi: '+esc(lockText(a))); });
+    b.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=()=>{ const F=FRAMES.find(x=>x.k===btn.dataset.f);
+      if(ownsF(F)){ g.fr=F.k; save(); refresh(); avOpen(); P.toast&&P.toast('Đã đổi khung: '+esc(F.n)); return; }
+      if(F.how.startsWith('coin:')) return buy(+F.how.slice(5),F.n,()=>{ g.own.push('fr:'+F.k); g.fr=F.k; save(); refresh(); avOpen(); });
+      P.toast&&P.toast('Khung này mở khi: '+esc(lockText(F))); });
     const u=b.querySelector('[data-url]'); if(u) u.onclick=()=>pick(u.dataset.url); }
-  function confirmBuy(a,price){ return window.confirm('Đổi '+price+' xu lấy ảnh "'+a.n+'"?'); }
-  function pick(av){ if(!P.user) return; P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}); close(); refresh(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
+  function buy(price,name,done){ const g=G(); if(g.xu<price){ P.toast&&P.toast('Chưa đủ xu: cần '+price+', bạn có '+g.xu+'. Chơi game và nhận quà hằng ngày để có thêm xu nhé!'); return; }
+    const b=open(`<div class="pj-up"><img src="${ROOT}brand/ic/i-coin.webp" style="width:80px;height:80px" alt=""><h3>Đổi ${price} xu?</h3><div class="sub">Lấy "${esc(name)}". Bạn đang có ${g.xu} xu.</div><div style="display:flex;gap:10px;justify-content:center"><button class="pj-ok" data-y>Đổi ngay</button><button class="pj-ok" data-n style="background:#e9dfcd;color:#5a4630;box-shadow:0 4px 0 #cbbfae">Thôi</button></div></div>`);
+    b.querySelector('[data-n]').onclick=()=>avOpen(); b.querySelector('[data-y]').onclick=()=>{ g.xu-=price; save(); done(); refresh(); P.toast&&P.toast('Đã đổi thành công: '+esc(name)); }; }
+  function pick(av){ if(!P.user) return; P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}); refresh(); avOpen(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
 
   /* ---------- bảng rank & thành tích ---------- */
   function rankOpen(){ const g=G(), L=lvl(g.xp), T=tier(L.lv), s=stats();
@@ -197,7 +252,7 @@
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=tier(L.lv), S=dailyState();
     return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">Cấp ${L.lv} · ${L.cur}/${L.need} EXP · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${Math.round(L.cur*100/L.need)}%"></i></div></div></div>
-      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Đổi ảnh đại diện</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>`; }
+      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>`; }
   function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='av') avOpen(); else rankOpen(); }); }
 
   /* ---------- gắn vào trang ---------- */
@@ -209,6 +264,8 @@
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
       c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>Cấp ${L.lv}</small></span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
     const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
+    const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,38); }
+    const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
     ['#pbg-fab .av','#rightMeAv'].forEach(s=>{ const e=$(s); if(e) e.classList.add('fr'); });
     try{ P.onProgRefresh&&P.onProgRefresh(); }catch(e){} }
 
@@ -223,5 +280,5 @@
     if(isHub&&!dailyState().claimed) setTimeout(()=>later(()=>dailyOpen(true)),900); }
 
   P.prog={ start, refresh, onGame, dailyOpen, avOpen, rankOpen, cardHTML, bindCard, lvl, tier, TIERS, AVS, G,
-    badgeOf:(prog)=>tier(lvl((prog&&prog.xp)||0).lv) };
+    badgeOf:(prog)=>tier(lvl((prog&&prog.xp)||0).lv), framedAv, FRAMES };
 })();
