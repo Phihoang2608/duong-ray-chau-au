@@ -316,6 +316,11 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 @media (max-width:1280px){.right-rail .stat-card{grid-column:1/-1;background:var(--card);border:1.5px solid var(--line);grid-template-columns:120px 1fr}.right-rail .stat-ring{width:110px;height:110px}}
 @media (max-width:860px){.topbar{flex-wrap:wrap}.right-rail .stat-card{grid-template-columns:92px 1fr}}
 @media (prefers-reduced-motion:reduce){.hero-art-box .hs,.hero-text{transition:none}*{scroll-behavior:auto}}
+.app-strip{display:none}
+@media(max-width:860px){.app-strip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:8px 10px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.app-strip img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 6px rgba(29,42,74,.12)}
+.app-strip span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.app-strip b{font-size:14px}.app-strip small{font-size:12px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-strip em{font-style:normal;flex:none;background:var(--orange);color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:12px;box-shadow:0 3px 0 var(--orange-d)}}
 </style>
 </head>
 <body>
@@ -361,6 +366,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
     </header>
 
     <section class="hero-row">
+      <button class="app-strip" data-nav="app" data-pbg-app aria-label="Tải app 1 Ván về điện thoại"><img src="pwa/icon-192.png" alt="" width="40" height="40"><span><b>Tải app 1 Ván về điện thoại</b><small>Mở nhanh từ màn hình chính, chơi toàn màn hình</small></span><em>Tải app</em></button>
       <div class="hero-banner">
         <div class="hero-text" id="heroText">
           <span class="hero-badge" id="heroBadge">Nổi bật nhất</span>

@@ -34,6 +34,12 @@ const Table = (()=>{
   .tbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
   .tbtn .bd{display:inline-block;min-width:18px;background:#e11d48;color:#fff;border-radius:9px;font-size:11px;padding:0 4px;margin-left:4px}
   html,body{overflow-x:clip}
+  .tb-codebox{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0}
+  .tb-codebox .tb-code{margin:0}
+  .tb-linkrow{display:flex;gap:8px;align-items:stretch}.tb-linkrow .tb-link{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-cpy{white-space:nowrap;flex:none}
+  .tb-cpmini{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:4px;vertical-align:middle;border-radius:8px;border:1.5px solid #DFE6F1;background:#fff;color:#D96A00;cursor:pointer;padding:0}
+  .tb-cpmini:hover{border-color:#FF8A1E}
   .tb-wrap{position:relative;z-index:1}
   .tb-screen{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);padding:20px}
   .tb-panel{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px rgba(80,60,140,.14);padding:24px 26px;width:100%;max-width:460px;position:relative}
@@ -316,12 +322,13 @@ const Table = (()=>{
     if (MODE==='host'){
       const free=Math.max(0, CFG.maxPlayers-people.length), def=people.length>=CFG.minPlayers?0:Math.min(free,Math.max(1,CFG.minPlayers-people.length));
       const prev=$('#l-bots')?+$('#l-bots').value:null;
-      box(`<div class="tb-lobby"><h2>Phòng chơi</h2><div class="tb-code">${esc(CODE)}</div><p class="sub">Gửi mã phòng hoặc đường dẫn cho bạn bè — họ nhập tên là vào được</p>
-        <div class="tb-link">${esc(inviteLink())}</div>
+      box(`<div class="tb-lobby"><h2>Phòng chơi</h2><div class="tb-codebox"><div class="tb-code">${esc(CODE)}</div><button class="tbtn pri tb-cpy" id="l-cpcode" title="Sao chép mã phòng">Sao chép mã</button></div><p class="sub">Gửi mã phòng hoặc đường dẫn cho bạn bè — họ nhập tên là vào được</p>
+        <div class="tb-linkrow"><div class="tb-link">${esc(inviteLink())}</div><button class="tbtn tb-cpy" id="l-cplink">Sao chép link</button></div>
         <label>Người trong phòng (${people.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <label>Thêm máy chơi cùng</label><select id="l-bots">${Array.from({length:free+1},(_,n)=>`<option value="${n}" ${n===(prev!=null&&prev<=free?prev:def)?'selected':''}>${n} máy</option>`).join('')}</select>${CFG.difficulty?`<label>Độ khó của máy</label><select id="l-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}${optHtml('l')}
         <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`); lobbyBind(cv,cf);
-      $('#l-copy').onclick=()=>{ const t=`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`; try{ navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép lời mời'),()=>toast('Mã phòng: '+CODE)); }catch(e){ toast('Mã phòng: '+CODE); } };
+      $('#l-copy').onclick=()=>copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi bạn bè');
+      $('#l-cpcode').onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); $('#l-cplink').onclick=()=>copyTxt(inviteLink(),'Đã sao chép link phòng');
       $('#l-start').onclick=hostStart; $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. Chờ chủ phòng bắt đầu…</p><div class="spin"></div>`:'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>'}
@@ -490,7 +497,9 @@ const Table = (()=>{
     chatPrimed=true; if(fresh) SFX.chatPing(); chatList.sort((a,b)=>a.t-b.t); chatList=chatList.slice(-60); renderChat(); }
   function renderChat(){ const l2=$('#l-chatls'); if(l2){ l2.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${esc(m.x)}</div>`).join('')||'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'; l2.scrollTop=l2.scrollHeight; } const ls=$('#tb-chatls'); if(!ls) return; ls.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${esc(m.x)}</div>`).join('')||'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>'; ls.scrollTop=ls.scrollHeight;
     const u=$('#tb-unread'); u.style.display=unread?'':'none'; u.textContent=unread; }
-  function setTop(){ const on=MODE!=='local'; $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&CODE?`Phòng <b>${esc(CODE)}</b>${MODE==='watcher'?' · Đang xem':''}`:''; if(!on) $('#tb-chat').classList.remove('show'); }
+  function copyTxt(t,msg){ const ok=()=>toast(msg||'Đã sao chép'); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+CODE); }catch(e){ toast('Mã phòng: '+CODE); } };
+    try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
+  function setTop(){ const on=MODE!=='local'; $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&CODE?`Phòng <b>${esc(CODE)}</b> <button class="tb-cpmini" title="Sao chép mã phòng" aria-label="Sao chép mã phòng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>${MODE==='watcher'?' · Đang xem':''}`:''; { const cb=document.querySelector('#tb-code .tb-cpmini'); if(cb) cb.onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); } if(!on) $('#tb-chat').classList.remove('show'); }
 
   const API={ act, now, toast, modal, esc, avatar, me:()=>ME, mode:()=>MODE, isMine:seat=>seat===ME, menu, rematch:()=>{ if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng bắt đầu ván mới'); const pidMe=S.seats[ME]&&S.seats[ME].pid; S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); } };
   /* Chủ phòng thoát giữa ván: một người chơi còn lại được chọn ngẫu nhiên (giống nhau trên mọi máy) làm chủ phòng mới */

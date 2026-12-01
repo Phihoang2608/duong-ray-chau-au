@@ -1220,6 +1220,8 @@ body.landphone .mtrainrow{display:none}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <style id="v1-light">
+.invite .cpcode{display:block;margin:8px auto 0;border:0;border-radius:12px;padding:8px 16px;background:#FF8A1E;color:#fff;font:700 14px "Be Vietnam Pro",sans-serif;box-shadow:0 3px 0 #D96A00;cursor:pointer}
+
 /* giao diện 1 Ván: bảng chọn và phòng chờ sáng */
 body #menu .mpanel,body #lobby .lbox{background:#fff!important;border:0!important;border-radius:22px!important;color:#1D2A4A!important;box-shadow:0 24px 60px rgba(29,42,74,.3)!important;font-family:"Be Vietnam Pro",system-ui,sans-serif!important}
 body #menu .mpanel::before,body #menu .mpanel::after{display:none!important}
@@ -3047,9 +3049,9 @@ function showLobby(){
   if (NET.mode==='local') return;
   const people=lobbyPeople();
   const ppl = people.map((p,i)=>`<div class="lp" style="--pc:${PLAYER_COLORS[i%5].hex}">${chipLoco(PLAYER_COLORS[i%5].hex)}<span>${esc(p.name)}${p.host?' ':''}${p.me?' <i>(bạn)</i>':''}</span></div>`).join('');
-  const invite = STANDALONE ? `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div></div>
+  const invite = STANDALONE ? `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div><button class="cpcode" onclick="copyCode()">Sao chép mã</button></div>
     <ol class="steps"><li>Bấm <b>Sao chép lời mời</b> rồi gửi qua Zalo / Messenger cho bạn bè.</li><li>Bạn bè bấm vào link, <b>nhập tên</b> là vào phòng ngay — không cần đăng nhập.</li><li>Đủ người thì bấm <b>Bắt đầu ván</b>. Bạn nhớ <b>đừng tắt trang</b> vì bạn là chủ phòng.</li></ol>
-    <div class="ilink">${esc(inviteLink())}</div>` : `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div></div>
+    <div class="ilink">${esc(inviteLink())}</div>` : `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div><button class="cpcode" onclick="copyCode()">Sao chép mã</button></div>
     <ol class="steps"><li>Bấm <b>Share / Chia sẻ</b> ở góc trên trang game trên claude.ai và thêm bạn bè (họ cần tài khoản claude.ai).</li>
     <li>Gửi cho bạn bè link trang game và mã phòng <b>${esc(NET.code)}</b>.</li><li>Bạn bè mở trang → bấm <b>“Vào phòng bằng mã”</b> → nhập mã.</li></ol>`;
   if (NET.mode==='host'){
@@ -3062,10 +3064,12 @@ function showLobby(){
       <h3>Người trong phòng</h3><div class="lpeople">${ppl}</div>`, [{label:'Rời phòng', onClick:askLeave}]);
   }
 }
+function copyText(t,msg){ const ok=()=>toast(msg); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+NET.code); }catch(e){ toast('Mã phòng: '+NET.code); } }; try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
+function copyCode(){ copyText(NET.code,'Đã sao chép mã phòng '+NET.code); }
 function copyInvite(){
   const txt = STANDALONE ? `Vào chơi "Đường Ray Châu Âu" với mình nhé! Bấm link, nhập tên là vào phòng: ${inviteLink()}  (mã phòng: ${NET.code})`
     : `Vào chơi "Đường Ray Châu Âu" với mình nhé! Mở trang game mình gửi, bấm "Vào phòng bằng mã" rồi nhập mã: ${NET.code}`;
-  try { navigator.clipboard.writeText(txt).then(()=>toast('Đã sao chép lời mời!'), ()=>toast('Mã phòng: '+NET.code)); } catch(e){ toast('Mã phòng: '+NET.code); }
+  copyText(txt,'Đã sao chép lời mời! Dán vào Zalo/Messenger để gửi bạn bè');
 }
 
 /* ----- Menu ----- */

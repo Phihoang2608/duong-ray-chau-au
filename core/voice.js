@@ -20,7 +20,9 @@
 
   /* ---------- giao diện ---------- */
   const css=document.createElement('style'); css.textContent=`
-  #pbgv{position:fixed;left:12px;top:70vh;z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Times New Roman",Times,serif;display:none;flex-direction:column;gap:8px;align-items:center}
+  #pbgv{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Times New Roman",Times,serif;display:none;flex-direction:row;gap:8px;align-items:center}
+  body:not(.ingame) #pbgv.show~*{} body:not(.ingame):has(#pbgv.show) .tb-screen{padding-bottom:84px!important}
+  body:not(.ingame) #pbgv button{width:38px;height:38px;opacity:.92}
   #pbgv.show{display:flex}
   #pbgv button{position:relative;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid #fff3;border-radius:50%;padding:0;user-select:none;-webkit-user-select:none;color:#fff;background:linear-gradient(180deg,#4b5563,#1f2937);box-shadow:0 6px 18px rgba(0,0,0,.45);transition:box-shadow .12s}
   #pbgv button svg{width:22px;height:22px;flex:none}
@@ -45,7 +47,7 @@
   let tt; function toast(m){ const t=$('#pbgv-t'); if(!t) return; t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),5000); }
   function mount(){ if(!document.body){ return document.addEventListener('DOMContentLoaded',mount); } document.body.appendChild(box);
     let st=null, moved=false;
-    const place=(x,y)=>{ const W=innerWidth,H=innerHeight; x=Math.max(4,Math.min(W-46,x)); y=Math.max(4,Math.min(H-98,y)); box.style.left=x+'px'; box.style.top=y+'px'; $('#pbgv-t').style.left=(x>W/2?'auto':'50px'); $('#pbgv-t').style.right=(x>W/2?'50px':'auto'); };
+    const place=(x,y)=>{ const W=innerWidth,H=innerHeight; x=Math.max(4,Math.min(W-46,x)); y=Math.max(4,Math.min(H-98,y)); box.style.left=x+'px'; box.style.top=y+'px'; box.style.right='auto'; box.style.bottom='auto'; box.style.flexDirection='column'; $('#pbgv-t').style.left=(x>W/2?'auto':'50px'); $('#pbgv-t').style.right=(x>W/2?'50px':'auto'); };
     try{ const sv=JSON.parse(localStorage.getItem('pbgv-pos')||'null'); if(sv) place(sv[0]*innerWidth,sv[1]*innerHeight); }catch(e){}
     addEventListener('resize',()=>{ if(box.style.top){ const r=box.getBoundingClientRect(); place(r.left,r.top); } });
     const wire=(btn,tap)=>{
