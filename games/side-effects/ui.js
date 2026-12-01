@@ -62,18 +62,19 @@ const SEUI=(()=>{
     else if(ev.k==='epi'){ title='CƠN '+D.n.toUpperCase()+'!'; sub=`${ev.to===ME?'BẠN':nm(ev.to)}: ${D.epS}`; cardHtml=SEArt.card('d:'+ev.d); SND.epi(ev.d); }
     const bolt=ev.k==='epi'?`<svg class="bolt" viewBox="0 0 100 200"><path d="M60 0 18 108h30L30 200l58-100H56z" fill="#fff6a8" stroke="#fff" stroke-width="3"/></svg><div class="flash"></div>`:'';
     const d=document.createElement('div'); d.className='sefx '+cls+(ev.to===ME&&ev.k!=='drug'?' mine':''); d.style.setProperty('--c',c);
-    d.innerHTML=`<div class="fxbg"></div><div class="fxamb">${amb(ev.d,ev.k)}</div>${bolt}<div class="fxcard">${cardHtml}</div><div class="fxtxt"><h2>${title}</h2><p>${sub}</p></div>`;
+    d.innerHTML=`<div class="fxbg"></div><div class="fxcard">${cardHtml}</div><div class="fxtxt"><h2>${title}</h2><p>${sub}</p></div>`;
     document.body.appendChild(d);
-    if(!lite()&&(ev.k==='epi'||ev.d==='tremors'&&ev.k==='give')){ root.classList.remove('seshake'); void root.offsetWidth; root.classList.add('seshake'); setTimeout(()=>root&&root.classList.remove('seshake'),900); }
-    fxTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),500); },lite()?1700:(ev.k==='ther'?2500:2200));
+    fxTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),500); },1500);
   }
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
   function desc(c){ const k=c[0], key=c.slice(2), D=SE.D[key]; if(!D&&k!=='t'&&k!=='e') return '';
-    if(k==='d') return `<b>Bệnh lý · ${D.n}</b><br>Gieo cho đối thủ đang dùng thuốc có tác dụng phụ này.<br><i>Khi lên cơn: ${D.epS}.</i>`;
-    if(k==='r') return `<b>Thuốc ${D.drug}</b><br>Điều trị <b>${D.n}</b> của bạn.<br><i>Tác dụng phụ: ${D.cause.map(x=>SE.D[x].n).join(', ')||'không có'}</i>`;
-    if(k==='t') return `<b>Đặc biệt · Chữa lành</b><br>Xóa 1 bệnh chưa chữa của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
-    return `<b>Đặc biệt · Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt của nó.`; }
+    const lg=(d,kind,t)=>`<div class="lg">${SEArt.em(d,kind)}<span>${t}</span></div>`;
+    if(k==='d'){ const cul=SE.K.filter(y=>SE.D[y].cause.includes(key));
+      return `<b>Bệnh · ${D.n}</b>`+(cul.length?`<div class="lg2">Gieo cho người đang dùng thuốc:</div>`+cul.map(y=>lg(y,'',SE.D[y].drug||SE.D[y].n)).join(''):'')+`<div class="lg2">Lên cơn: ${D.epS}</div>`; }
+    if(k==='r') return `<b>Thuốc ${D.drug}</b> · chữa ${D.n}`+(D.cause.length?`<div class="lg2">Tác dụng phụ:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join(''):`<div class="lg2">Không có tác dụng phụ</div>`);
+    if(k==='t') return `<b>Chữa lành</b><br>Xóa 1 bệnh của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
+    return `<b>Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt.`; }
   function targets(S,v,c){ /* trả về {mine:Set(slot), opp:Map(seat->Set(slot)|true)} */
     const T={mine:new Set(),give:new Set(),epi:new Map()}; if(!c) return T; const k=c[0], key=c.slice(2);
     if(k==='r') S.psy[v].forEach((p,i)=>{ if(!p.tr&&p.d===key) T.mine.add(i); });

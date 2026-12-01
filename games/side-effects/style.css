@@ -143,10 +143,6 @@ html body{background:
 .tbl>.anxrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:rgba(10,7,5,.92);border:1px solid #b8964a}
 .sec{border-radius:6px}
 .secw{position:relative}.secw .sec{display:block;width:100%}
-.secw.tr .sec{filter:grayscale(.75) brightness(.7)}
-.stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%}
-.stamp img{width:46%;border-radius:4px;box-shadow:0 0 0 2px #e8c36a,0 4px 10px rgba(0,0,0,.6)}
-.stamp b{font:bold clamp(8px,1.1vw,13px) "Times New Roman",serif;letter-spacing:.08em;color:#fff;background:#2f7a4f;border:1px solid #d9ffe6;border-radius:4px;padding:1px 5px;transform:rotate(-8deg)}
 .seme{padding:8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(43,30,22,.85),rgba(14,10,8,.92));border:2px solid #6b5230}
 .psyrow.big .pw{width:clamp(56px,7.5vw,92px)}
 .sehand{gap:0;justify-content:center;flex-wrap:nowrap;padding:34px 0 6px;min-height:clamp(120px,17vw,200px)}
@@ -165,3 +161,33 @@ html body{background:
   .tbl>.mid{font-size:13px}
   .hc2{width:clamp(58px,17vw,84px);margin:0 -9px}
 }
+
+/* ===== ký hiệu tròn trên lá bài ===== */
+.cw{position:relative;display:block;container-type:inline-size}
+.cw>.sec{display:block;width:100%}
+.bd{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5cqw;pointer-events:none;z-index:2}
+.bd.l{left:3cqw}.bd.r{right:3cqw}
+.em{position:relative;display:flex;align-items:center;justify-content:center;width:25cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 70%);box-shadow:0 0 0 1.6cqw #1a0f08,0 0 0 2.6cqw rgba(255,236,170,.9),0 1.5cqw 3cqw rgba(0,0,0,.6);font-style:normal}
+.em b{font-size:14cqw;line-height:1;font-weight:normal;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.45))}
+.em.drug{box-shadow:0 0 0 1.6cqw #1a0f08,0 0 0 3cqw #fff,0 1.5cqw 3cqw rgba(0,0,0,.6)}
+.em.drug s{position:absolute;right:-7cqw;bottom:-5cqw;width:13cqw;height:7.5cqw;border-radius:4cqw;background:linear-gradient(90deg,#d8344a 50%,#fff 50%);box-shadow:0 0 0 1.2cqw #1a0f08;transform:rotate(-35deg)}
+.em.none{background:radial-gradient(circle at 35% 30%,#888,#444)}
+/* lá thuốc đè lên lá bệnh đã chữa */
+.secw{container-type:inline-size}
+.secw.tr>.cw>.sec{filter:grayscale(.8) brightness(.6)}
+.secw.tr .ovl{position:absolute;left:11%;right:-3%;top:26%;transform:rotate(5deg);filter:drop-shadow(-1px 3px 5px rgba(0,0,0,.75))}
+.secw.tr .ovl .sec{box-shadow:0 0 0 1.5px #e8c36a;border-radius:6px}
+.secw .done{position:absolute;left:4%;top:3%;font:bold 8.5cqw "Times New Roman",serif;letter-spacing:.04em;color:#fff;background:#2f7a4f;border-radius:3px;padding:.5cqw 3cqw;z-index:3;white-space:nowrap}
+.sht .lg{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:.92em}.sht .lg .em{width:20px;flex:none;box-shadow:0 0 0 1.5px #1a0f08,0 0 0 2.5px rgba(255,236,170,.9)}.sht .lg .em b{font-size:11px}.sht .lg .em.drug s{right:-5px;bottom:-3px;width:9px;height:5px}
+
+/* hiệu ứng gọn: nền tối + lá bài hiện lên + dòng chữ */
+.sefx .fxcard{animation:fxsimple 1.5s both!important}
+@keyframes fxsimple{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}18%{transform:translate(-50%,-50%) scale(1.05);opacity:1}30%,100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.sefx .fxcard .sec{animation:none!important;filter:drop-shadow(0 8px 16px #000)!important}
+.sefx .fxbg{animation:none!important;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,rgba(0,0,0,.7)),rgba(0,0,0,.88) 80%)}
+.sefx::after,.sefx.mine::after{display:none}
+.fxtxt{animation:none!important}.fxtxt h2{font-size:clamp(22px,4.2vw,40px);text-shadow:0 3px 0 rgba(0,0,0,.7)}.fxtxt p{font-size:clamp(15px,2.2vw,20px)}
+.sht .lg2{margin-top:5px;font-size:.92em;color:#cdbf9a}
+@media (min-width:641px){.tbl{height:clamp(320px,40vh,480px)}.sefeed .fi:nth-child(n+4){display:none}.psyrow.big .pw{width:clamp(56px,6.6vw,84px)}.hc2{width:clamp(66px,8.6vw,104px)}.sehand{min-height:clamp(100px,14vw,170px);padding-top:26px}}
+@media (min-width:641px){.hc2{margin:0 2px}.shc{width:clamp(58px,7.6vw,92px)}.show{padding:6px;max-width:330px}.sht{font-size:13.5px;line-height:1.3}.sht .lg{margin-top:3px}}
+.secw.tr .ovl{left:9%;right:9%;top:15%;transform:rotate(3deg)}
