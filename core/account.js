@@ -1,5 +1,5 @@
 /* BỘ KHUNG DÙNG CHUNG — core/account.js
-   Tài khoản Phi Board Games: đăng nhập (Firebase Auth), hồ sơ, bạn bè, thành tích (Firestore),
+   Tài khoản 1 Ván Board Game: đăng nhập (Firebase Auth), hồ sơ, bạn bè, thành tích (Firestore),
    danh sách đang online + thông báo + mời chơi (MQTT, không giới hạn số người). */
 (function(){
   if (window.PBG) return;
@@ -121,7 +121,7 @@
   /* ---------- đăng nhập ---------- */
   function openLogin(msg){ const b=$('#pbg-login .box');
     if(!P.fbOK){ b.innerHTML=`<h3>Tài khoản</h3><p>Chức năng đăng nhập đang được cài đặt, sẽ có trong ít phút nữa.</p><p>Bạn vẫn chơi bình thường được.</p><button class="skip">Đóng</button>`; b.querySelector('.skip').onclick=closeLogin; $('#pbg-login').classList.add('open'); return; }
-    b.innerHTML=`<h3>Phi Board Games</h3><p>Đăng nhập để lưu tên, kết bạn, mời chơi và lưu thành tích.</p>
+    b.innerHTML=`<h3>1 Ván Board Game</h3><p>Đăng nhập để lưu tên, kết bạn, mời chơi và lưu thành tích.</p>
       <button class="gbtn" data-g><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Đăng nhập bằng Google</button>
       <div class="or">— hoặc dùng email —</div>
       <input class="pbg-in" data-e type="email" placeholder="Email" autocomplete="email">
@@ -362,7 +362,7 @@
   let deferredInstall=null;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; appBtns(); });
-  addEventListener('appinstalled',()=>{ deferredInstall=null; toast('Đã cài app Phi Board Games! Mở từ biểu tượng ngoài màn hình chính.',6000); appBtns(); });
+  addEventListener('appinstalled',()=>{ deferredInstall=null; toast('Đã cài app 1 Ván Board Game! Mở từ biểu tượng ngoài màn hình chính.',6000); appBtns(); });
   function pwaSetup(){ try{ if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href=ROOT+'manifest.json'; document.head.appendChild(l); }
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
       if(!document.querySelector('meta[name=theme-color]')){ const m=document.createElement('meta'); m.name='theme-color'; m.content='#5e1730'; document.head.appendChild(m); }
@@ -371,7 +371,7 @@
     if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); }); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), inapp=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
     const b=$('#pbg-login .box');
-    b.innerHTML=`<h3>Tải app Phi Board Games</h3>
+    b.innerHTML=`<h3>Tải app 1 Ván Board Game</h3>
       ${inapp?`<p><b>Bạn đang mở trong Zalo / Facebook / Messenger.</b> Bấm nút <b>⋮</b> hoặc <b>…</b> góc trên rồi chọn <b>Mở bằng trình duyệt</b> (Chrome / Safari), sau đó bấm lại nút Tải app.</p>`:''}
       ${ios?`<p style="text-align:left">Trên iPhone / iPad (Safari):</p><ol style="text-align:left;margin:4px 0 8px 18px;padding:0;line-height:1.6"><li>Bấm nút <b>Chia sẻ</b> <span style="font-size:18px">⬆️</span> ở thanh dưới</li><li>Kéo xuống chọn <b>Thêm vào MH chính</b></li><li>Bấm <b>Thêm</b> — biểu tượng <b>Phi Games</b> sẽ hiện ngoài màn hình</li></ol>`
           :`<p style="text-align:left">Trên Android (Chrome) hoặc máy tính:</p><ol style="text-align:left;margin:4px 0 8px 18px;padding:0;line-height:1.6"><li>Bấm nút <b>⋮</b> (3 chấm ở góc trên bên phải Chrome)</li><li>Chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>)</li><li>Bấm <b>Cài đặt</b> / <b>Thêm</b> — biểu tượng <b>Phi Games</b> hiện ngoài màn hình chính</li></ol><p style="font-size:13px">Dùng Samsung Internet: bấm <b>☰</b> rồi chọn <b>Thêm trang vào</b> → <b>Màn hình chính</b>.</p><p style="font-size:13px">Máy tính dùng Chrome/Edge: có thể bấm biểu tượng <b>⊕</b> ở cuối thanh địa chỉ.</p>`}

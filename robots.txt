@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://phihoang2608.github.io/duong-ray-chau-au/sitemap.xml

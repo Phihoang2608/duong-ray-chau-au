@@ -1,4 +1,4 @@
-/* Service worker Phi Board Games: luôn lấy bản mới từ mạng, mất mạng thì dùng bản đã lưu */
+/* Service worker 1 Ván Board Game: luôn lấy bản mới từ mạng, mất mạng thì dùng bản đã lưu */
 const C='pbg-v34';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

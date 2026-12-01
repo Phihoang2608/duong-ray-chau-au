@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Tối ưu SEO cho toàn bộ web 1 Ván Board Game.
+Chạy lại bất cứ lúc nào: python3 tools/seo.py
+Khi gắn tên miền mới, chỉ cần đổi BASE bên dưới rồi chạy lại."""
+import os, re, json, html, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.environ.get('SEO_BASE', 'https://phihoang2608.github.io/duong-ray-chau-au/')
+BRAND = '1 Ván Board Game'
+TODAY = datetime.date.today().isoformat()
+
+# id: (tên game, tiêu đề tìm kiếm, mô tả, số người, thể loại, ảnh og, gợi ý từ khóa luật)
+G = {
+ 'da-quy': ('Thương Nhân Đá Quý', 'Thương Nhân Đá Quý – chơi board game kiểu Splendor online',
+   'Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, đủ 90 lá theo bộ gốc Splendor. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.', '2–4', 'Board game chiến thuật', 'assets/cover-16x9.jpg', 'Splendor'),
+ 'duong-ray-chau-au': ('Đường Ray Châu Âu', 'Đường Ray Châu Âu – Ticket to Ride Europe online tiếng Việt',
+   'Chơi Đường Ray Châu Âu online miễn phí: gom bài toa tàu, chiếm tuyến đường sắt, nối các thành phố châu Âu. Lối chơi kiểu Ticket to Ride Europe, chơi cùng bạn bè.', '2–5', 'Board game xây đường', 'assets/og.jpg', 'Ticket to Ride Europe'),
+ 'duong-ray-bac-my': ('Đường Ray Bắc Mỹ', 'Đường Ray Bắc Mỹ – Ticket to Ride online tiếng Việt',
+   'Chơi Đường Ray Bắc Mỹ online miễn phí: chinh phục mạng đường sắt từ Vancouver đến La Habana. Lối chơi kiểu Ticket to Ride, chơi cùng bạn bè hoặc máy.', '2–5', 'Board game xây đường', 'assets/cover.jpg', 'Ticket to Ride'),
+ 'dao-khai-hoang': ('Đảo Khai Hoang', 'Đảo Khai Hoang – board game kiểu Catan online',
+   'Chơi Đảo Khai Hoang online miễn phí: đổ xúc xắc lấy tài nguyên, xây làng, thành phố, mở đường và trao đổi. Lối chơi kiểu Catan, chơi cùng bạn bè.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Catan'),
+ 'bang': ('Bang! Miền Viễn Tây', 'Bang! Miền Viễn Tây – chơi Bang online tiếng Việt',
+   'Chơi Bang! online tiếng Việt miễn phí: Cảnh sát trưởng, Phó, Thổ phỉ, Kẻ phản bội với vai bí mật và 16 nhân vật. Chơi 4–7 người cùng bạn bè.', '4–7', 'Game bài vai trò ẩn', 'assets/cover.jpg', 'Bang'),
+ 'tien-len': ('Tú Lơ Khơ (Tiến Lên)', 'Tiến Lên Miền Nam online – đánh bài Tú Lơ Khơ với bạn bè',
+   'Chơi Tiến Lên miền Nam (Tú Lơ Khơ) online miễn phí với bạn bè: chặt heo bằng tứ quý, đôi thông. Chơi giải trí, không dùng tiền thật.', '2–4', 'Game bài', 'assets/cover.jpg', 'Tiến Lên'),
+ 'poker': ("Poker Texas Hold'em", "Poker Texas Hold'em online miễn phí với bạn bè",
+   "Chơi Poker Texas Hold'em online miễn phí: 2 lá tẩy, 5 lá chung, 4 vòng tố. Tạo phòng chơi với bạn bè, chơi giải trí, không dùng tiền thật.", '2–8', 'Game bài', 'assets/cover.jpg', 'Poker'),
+ 'side-effects': ('Side Effects', 'Side Effects – game bài tâm lý online tiếng Việt',
+   'Chơi Side Effects online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
+ 'meo-no': ('Mèo Nổ', 'Mèo Nổ online – Exploding Kittens tiếng Việt',
+   'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Lối chơi kiểu Exploding Kittens, chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
+ 'the-gang': ('Băng Cướp (The Gang)', 'Băng Cướp (The Gang) – game poker hợp tác online',
+   'Chơi Băng Cướp (The Gang) online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
+ 'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài kiểu Scout online',
+   'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
+   'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật. Lối chơi kiểu Harmonies, có bản mở rộng.', '2–4', 'Board game xếp ô', 'assets/cover.jpg', 'Harmonies'),
+ 'tiec-sushi': ('Tiệc Sushi Chuyền Tay', 'Tiệc Sushi Chuyền Tay – Sushi Go online tiếng Việt',
+   'Chơi Tiệc Sushi Chuyền Tay online: chọn 1 lá rồi chuyền bài, gom nigiri, tempura, sashimi qua 3 vòng. Lối chơi kiểu Sushi Go, chơi cùng bạn bè.', '2–5', 'Game bài', 'assets/cover.jpg', 'Sushi Go'),
+ 'bien-muoi': ('Biển Muối & Thuyền Giấy', 'Biển Muối & Thuyền Giấy – Sea Salt & Paper online',
+   'Chơi Biển Muối & Thuyền Giấy online: rút bài, đánh cặp lấy lợi thế, gom bộ sưu tập rồi hô DỪNG hoặc CƠ HỘI CUỐI. Lối chơi kiểu Sea Salt & Paper.', '2–4', 'Game bài', 'assets/cover.jpg', 'Sea Salt & Paper'),
+ 'phom': ('Phỏm (Tá Lả)', 'Phỏm (Tá Lả) online – đánh phỏm với bạn bè',
+   'Chơi Phỏm (Tá Lả) online miễn phí với bạn bè: bốc, ăn bài, xếp phỏm, ù sớm nhất. Chơi giải trí, không dùng tiền thật.', '2–4', 'Game bài', 'assets/cover.jpg', 'Phỏm'),
+ 'bau-cua': ('Bầu Cua Tôm Cá', 'Bầu Cua Tôm Cá online – chơi cùng bạn bè ngày Tết',
+   'Chơi Bầu Cua Tôm Cá online với bạn bè: đặt 6 linh vật, lắc bát mở thưởng. Trò dân gian ngày Tết, chơi giải trí bằng điểm, không dùng tiền thật.', '1–6', 'Trò chơi dân gian', 'assets/cover.jpg', 'Bầu Cua'),
+ 'xi-dach': ('Xì Dách', 'Xì Dách (Blackjack) online với bạn bè',
+   'Chơi Xì Dách online với bạn bè: rút đủ 21 điểm, săn xì bàn, ngũ linh, đấu nhà cái. Chơi giải trí bằng điểm, không dùng tiền thật.', '1–7', 'Game bài', 'assets/cover.jpg', 'Xì Dách'),
+ 'ba-cay': ('Ba Cây', 'Ba Cây online – đánh bài 3 cây với bạn bè',
+   'Chơi Ba Cây online với bạn bè: chia 3 lá so nút, ba tiên lớn nhất bàn. Ván nhanh gọn, chơi giải trí bằng điểm, không dùng tiền thật.', '2–8', 'Game bài', 'assets/cover.jpg', 'Ba Cây'),
+}
+NOINDEX = ['games/chess/index.html', 'games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
+HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè'
+HUB_DESC = 'Chơi board game online miễn phí với bạn bè trên điện thoại và máy tính: Mèo Nổ, Đường Ray (Ticket to Ride), Thương Nhân Đá Quý (Splendor), Đảo Khai Hoang (Catan), Bang!, Tiến Lên và nhiều game khác. Không cần cài đặt.'
+FAQ = [
+ ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
+ ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
+ ('Không đủ người thì chơi được không?', 'Được. Mỗi game đều có máy chơi cùng với 3 mức dễ, vừa, khó, nên bạn có thể chơi một mình bất cứ lúc nào.'),
+ ('Web có những board game nào?', 'Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Bang! Miền Viễn Tây, Side Effects, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Biển Muối & Thuyền Giấy cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
+ ('Có cài thành app trên điện thoại được không?', 'Được. Bấm nút Tải app trên web để thêm 1 Ván Board Game ra màn hình chính, mở toàn màn hình như một ứng dụng.'),
+]
+A = html.escape
+def url(p): return BASE + p.replace('index.html', '') if p.endswith('index.html') else BASE + p
+def ld(o): return '<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False, separators=(',', ':')) + '</script>'
+
+def head_block(path, title, desc, img, kind, extra=None, noindex=False):
+    u = url(path)
+    out = [f'<title>{A(title)}</title>', f'<meta name="description" content="{A(desc)}">',
+           f'<link rel="canonical" href="{u}">',
+           f'<meta name="robots" content="{"noindex, follow" if noindex else "index, follow, max-image-preview:large"}">',
+           f'<meta property="og:site_name" content="{BRAND}">', '<meta property="og:locale" content="vi_VN">',
+           f'<meta property="og:type" content="{kind}">', f'<meta property="og:title" content="{A(title)}">',
+           f'<meta property="og:description" content="{A(desc)}">', f'<meta property="og:url" content="{u}">',
+           f'<meta property="og:image" content="{BASE + img}">', '<meta name="twitter:card" content="summary_large_image">',
+           f'<meta name="twitter:title" content="{A(title)}">', f'<meta name="twitter:description" content="{A(desc)}">',
+           f'<meta name="twitter:image" content="{BASE + img}">']
+    if extra: out += [ld(x) for x in extra]
+    return '<!-- SEO:BEGIN -->\n' + '\n'.join(out) + '\n<!-- SEO:END -->'
+
+STRIP = [r'<!-- SEO:BEGIN -->.*?<!-- SEO:END -->\n?', r'<title>.*?</title>\n?', r'<meta\s+name="description"[^>]*>\n?',
+         r'<meta\s+property="og:[^"]*"[^>]*>\n?', r'<meta\s+name="twitter:[^"]*"[^>]*>\n?', r'<link\s+rel="canonical"[^>]*>\n?',
+         r'<meta\s+name="robots"[^>]*>\n?']
+def apply(path, block):
+    f = os.path.join(ROOT, path); s = open(f, encoding='utf-8').read()
+    hd_end = s.lower().index('</head>'); head, rest = s[:hd_end], s[hd_end:]
+    for r in STRIP: head = re.sub(r, '', head, flags=re.S | re.I)
+    m = re.search(r'<meta[^>]*viewport[^>]*>\n?', head) or re.search(r'<meta[^>]*charset[^>]*>\n?', head)
+    i = m.end() if m else head.lower().index('<head>') + 6
+    if not head[i-1:i] == '\n': block = '\n' + block
+    head = head[:i] + block + '\n' + head[i:]
+    s = (head + rest).replace('Phi Board Games', BRAND)
+    open(f, 'w', encoding='utf-8').write(s)
+
+def crumbs(items):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(items)]}
+
+pages = []
+# Trang chủ
+site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND, 'alternateName': ['1vanboardgame', 'Một Ván Board Game'], 'url': BASE, 'inLanguage': 'vi'}
+faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
+apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, faq])); pages.append(('index.html', '1.0'))
+for gid, (name, title, desc, players, genre, img, kw) in G.items():
+    d = f'games/{gid}/'
+    game = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': name, 'url': url(d + 'index.html'), 'description': desc,
+            'genre': genre, 'inLanguage': 'vi', 'gamePlatform': ['Trình duyệt web', 'Điện thoại', 'Máy tính'], 'applicationCategory': 'Game',
+            'playMode': ['MultiPlayer', 'SinglePlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': int(players.split('–')[0]), 'maxValue': int(players.split('–')[1])},
+            'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'url': BASE}}
+    bc = crumbs([(BRAND, BASE), (name, url(d + 'index.html'))])
+    apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
+    if os.path.exists(os.path.join(ROOT, d + 'luat.html')):
+        t = f'Luật chơi {name}: cách chơi chi tiết, dễ hiểu | {BRAND}'
+        ds = f'Luật chơi {name} ({kw}) bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.' if kw not in name else f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.'
+        art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'Luật chơi {name}', 'description': ds, 'inLanguage': 'vi', 'image': BASE + d + img,
+               'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND}, 'dateModified': TODAY, 'mainEntityOfPage': url(d + 'luat.html')}
+        apply(d + 'luat.html', head_block(d + 'luat.html', t, ds, d + img, 'article', [art, crumbs([(BRAND, BASE), (name, url(d + 'index.html')), ('Luật chơi', url(d + 'luat.html'))])])); pages.append((d + 'luat.html', '0.8'))
+    if os.path.exists(os.path.join(ROOT, d + 'tom-tat.html')):
+        t = f'Tóm tắt luật {name} trong 1 trang | {BRAND}'
+        ds = f'Tóm tắt nhanh luật chơi {name} trong 1 trang: hành động mỗi lượt, cách ghi điểm, mẹo cho người mới. Có bản in PDF.'
+        apply(d + 'tom-tat.html', head_block(d + 'tom-tat.html', t, ds, d + img, 'article', [crumbs([(BRAND, BASE), (name, url(d + 'index.html')), ('Tóm tắt luật', url(d + 'tom-tat.html'))])])); pages.append((d + 'tom-tat.html', '0.6'))
+for p in NOINDEX:
+    if os.path.exists(os.path.join(ROOT, p)):
+        f = os.path.join(ROOT, p); s = open(f, encoding='utf-8').read()
+        tt = re.search(r'<title>(.*?)</title>', s, re.S); t = (tt.group(1).strip() if tt else BRAND).replace('Phi Board Games', BRAND)
+        apply(p, head_block(p, t, HUB_DESC, 'og.jpg', 'website', None, noindex=True))
+
+# Sitemap + robots
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for p, pr in pages: sm.append(f'  <url><loc>{url(p)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>')
+sm.append('</urlset>')
+open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
+open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {BASE}sitemap.xml\n')
+
+# Phần giới thiệu tĩnh ở trang chủ (Google đọc được, người chơi cũng đọc được)
+f = os.path.join(ROOT, 'index.html'); s = open(f, encoding='utf-8').read()
+s = re.sub(r'<!-- SEOHUB:BEGIN -->.*?<!-- SEOHUB:END -->\n?', '', s, flags=re.S)
+s = s.replace('<h1 class="greet">', '<div class="greet">').replace('</b></h1>', '</b></div>', 1) if '<h1 class="greet">' in s else s
+cards = ''.join(f'<li><a class="sx-g" href="games/{gid}/index.html"><b>{A(v[0])}</b><span>{A(v[3])} người · {A(v[4])}</span></a><a class="sx-r" href="games/{gid}/luat.html">Luật chơi</a></li>' for gid, v in G.items())
+faqh = ''.join(f'<details><summary>{A(q)}</summary><p>{A(a)}</p></details>' for q, a in FAQ)
+sec = f'''<!-- SEOHUB:BEGIN -->
+<section class="seo-about" id="gioi-thieu">
+<style>
+.seo-about{{margin:28px 0 10px;padding:22px 22px 18px;border:1px solid var(--line);border-radius:var(--r-xl);background:linear-gradient(160deg,var(--bg-elev),var(--bg));color:var(--muted);font-size:15px;line-height:1.65}}
+.seo-about h1{{margin:0 0 8px;font-size:24px;color:var(--gold)}}
+.seo-about h2{{margin:20px 0 10px;font-size:19px;color:var(--cream)}}
+.seo-about p{{margin:0 0 8px}}
+.seo-about ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}}
+.seo-about li{{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-card);overflow:hidden}}
+.seo-about .sx-g{{flex:1;padding:9px 12px;color:var(--cream);text-decoration:none;display:flex;flex-direction:column}}
+.seo-about .sx-g span{{font-size:13px;color:var(--muted)}}
+.seo-about .sx-g:hover{{background:var(--bg-card-hover)}}
+.seo-about .sx-r{{display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--gold);text-decoration:none;border-left:1px solid var(--line)}}
+.seo-about .sx-r:hover{{background:var(--gold);color:#2a0d15}}
+.seo-about details{{border-top:1px solid var(--line);padding:8px 0}}
+.seo-about summary{{cursor:pointer;color:var(--cream);font-weight:bold}}
+.seo-about details p{{margin:6px 0 0}}
+@media(max-width:600px){{.seo-about{{padding:16px 14px}}.seo-about h1{{font-size:20px}}}}
+</style>
+<h1>{BRAND} – chơi board game online miễn phí với bạn bè</h1>
+<p>{BRAND} là nơi chơi board game và game bài online bằng tiếng Việt, ngay trên trình duyệt điện thoại hoặc máy tính, không cần cài đặt. Tạo phòng, gửi mã cho bạn bè là cùng ngồi vào bàn, hoặc chơi với máy khi chưa đủ người. Rảnh không? Làm 1 ván!</p>
+<h2>Các game đang có</h2>
+<ul>{cards}</ul>
+<h2>Câu hỏi thường gặp</h2>
+{faqh}
+</section>
+<!-- SEOHUB:END -->
+'''
+s = s.replace('  </main>', sec + '  </main>', 1)
+open(f, 'w', encoding='utf-8').write(s)
+print('BASE', BASE, '| trang đã tối ưu:', len(pages))

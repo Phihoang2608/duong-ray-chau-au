@@ -1,4 +1,4 @@
-/* Cấu hình Firebase của Phi Board Games (khóa web công khai, không phải mật khẩu). */
+/* Cấu hình Firebase của 1 Ván Board Game (khóa web công khai, không phải mật khẩu). */
 window.PBG_FB={
   apiKey:"AIzaSyCUTssxmITe0iQqiACOxRCuxv8HxljysgM",
   authDomain:"phiboardgames.firebaseapp.com",

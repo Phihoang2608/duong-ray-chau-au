@@ -1,6 +1,6 @@
 {
- "name": "Phi Board Games",
- "short_name": "Phi Games",
+ "name": "1 Ván Board Game",
+ "short_name": "1 Ván",
  "description": "Chơi board game online cùng bạn bè",
  "start_url": "./index.html",
  "scope": "./",
