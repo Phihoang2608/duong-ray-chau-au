@@ -51,21 +51,37 @@ const SEUI=(()=>{
     return h; }
   function spiralPath(){ let p=''; for(let t=0;t<Math.PI*2*5;t+=.2){ const r=2+t*2.7; p+=(p?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1); } return p; }
 
+  /* hiệu ứng đánh bài: lá bay từ người đánh -> giữa bàn (dừng lại cho mọi người thấy) -> tới mục tiêu */
+  function rc(sel){ const e=document.querySelector(sel); if(!e) return null; const r=e.getBoundingClientRect(); return r.width||r.height?r:null; }
+  function seatRc(i,ME){ return i===ME?(rc('#se .sehand')||rc('#se .seme')):(rc(`#se .seat[data-give="${i}"]`)||rc('#se .tbl')); }
+  function psyRc(i,ME,d){ const sel=i===ME?'#se .seme':`#se .seat[data-give="${i}"]`; return rc(`${sel} .pw[data-d="${d}"]`)||rc(`${sel} .psyrow`)||rc(sel); }
   function playFx(ev,S,ME){
-    if(!ev||!ev.k||ev.k==='steal'){ if(ev&&ev.k==='steal') SND.steal(); return; }
-    const old=document.querySelector('.sefx'); if(old) old.remove(); clearTimeout(fxTimer);
-    const D=SE.D[ev.d]||{}, c=D.c||'#fff', nm=i=>Table.API.esc(S.seats[i].name), who=i=>i===ME?'Bạn':nm(i);
-    let title='', sub='', cardHtml='', cls='k-'+ev.k+' d-'+ev.d;
-    if(ev.k==='give'){ title='BỊ NHIỄM '+D.n.toUpperCase(); sub=`${who(ev.seat)} gieo bệnh cho ${ev.to===ME?'BẠN':nm(ev.to)}`; cardHtml=SEArt.card('d:'+ev.d); SND.give(ev.d); }
-    else if(ev.k==='drug'){ title='ĐÃ ĐIỀU TRỊ'; sub=`${who(ev.seat)} dùng ${D.drug} chữa ${D.n}`; cardHtml=SEArt.psy(ev.d,true); SND.drug(); }
-    else if(ev.k==='ther'){ title='CHỮA LÀNH'; sub=`${who(ev.seat)} chữa khỏi ${D.n}`; cardHtml=SEArt.card('d:'+ev.d); SND.ther(); }
-    else if(ev.k==='epi'){ title='CƠN '+D.n.toUpperCase()+'!'; sub=`${ev.to===ME?'BẠN':nm(ev.to)}: ${D.epS}`; cardHtml=SEArt.card('d:'+ev.d); SND.epi(ev.d); }
-    const bolt=ev.k==='epi'?`<svg class="bolt" viewBox="0 0 100 200"><path d="M60 0 18 108h30L30 200l58-100H56z" fill="#fff6a8" stroke="#fff" stroke-width="3"/></svg><div class="flash"></div>`:'';
-    const d=document.createElement('div'); d.className='sefx '+cls+(ev.to===ME&&ev.k!=='drug'?' mine':''); d.style.setProperty('--c',c);
-    d.innerHTML=`<div class="fxbg"></div><div class="fxcard">${cardHtml}</div><div class="fxtxt"><h2>${title}</h2><p>${sub}</p></div>`;
-    document.body.appendChild(d);
-    fxTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),500); },1500);
+    if(!ev||!ev.k) return;
+    const D=SE.D[ev.d]||{}, c=D.c||'#e8c36a', nm=i=>Table.API.esc(S.seats[i].name), who=i=>i===ME?'Bạn':nm(i);
+    const old=document.querySelectorAll('.flyc,.flyl,.flyg'); old.forEach(x=>x.remove()); clearTimeout(fxTimer);
+    let key=evCard(ev), from, to, label='', back=false, tgt=ev.to!=null?ev.to:ev.seat;
+    if(ev.k==='steal'){ SND.steal(); back=true; from=seatRc(ev.to,ME); to=seatRc(ev.seat,ME); label=`${who(ev.seat)} lấy 1 lá của ${who(ev.to)}`; }
+    else if(ev.k==='give'){ SND.give(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`${who(ev.seat)} gieo ${D.n} cho ${who(ev.to)}`; }
+    else if(ev.k==='drug'){ SND.drug(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} dùng ${D.drug}`; }
+    else if(ev.k==='ther'){ SND.ther(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} chữa khỏi ${D.n}`; }
+    else if(ev.k==='epi'){ SND.epi(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`Cơn ${D.n}! ${who(ev.to)}: ${D.epS}`; }
+    else return;
+    const mid=rc('#se .tbl'); if(!from||!to||!mid) return;
+    const W=innerWidth<640?58:84, cx=r=>r.left+r.width/2-W/2, cy=r=>r.top+r.height/2-W*.75;
+    const el=document.createElement('div'); el.className='flyc'; el.style.cssText=`width:${W}px;--c:${c}`;
+    el.innerHTML=back?SEArt.back():(key==='t'||key==='e'?SEArt.card(key):SEArt.card(key,{nobadge:0}));
+    document.body.appendChild(el);
+    const sc=1.45, T=1700, P=(r,s,o)=>`translate(${cx(r)}px,${cy(r)}px) scale(${s}) rotate(${o||0}deg)`;
+    const mx=mid.left+mid.width*.5, my=mid.top+mid.height*.52, Pm=`translate(${mx-W/2}px,${my-W*.75}px) scale(${sc}) rotate(0deg)`;
+    el.animate([{transform:P(from,.6,-8),opacity:.2,offset:0},{transform:Pm,opacity:1,offset:.28},{transform:Pm,opacity:1,offset:.7},{transform:P(to,.7,4),opacity:.9,offset:.92},{transform:P(to,.55,0),opacity:0,offset:1}],{duration:T,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+    const g=document.createElement('div'); g.className='flyg'; g.style.cssText=`left:${mx}px;top:${my}px;--c:${c}`; document.body.appendChild(g);
+    const l=document.createElement('div'); l.className='flyl'; l.style.cssText=`left:${mx}px;top:${my+W*.75*sc+10}px;--c:${c}`; l.textContent=label; document.body.appendChild(l);
+    fxTimer=setTimeout(()=>{ el.remove(); g.remove(); l.remove(); },T+80);
   }
+  /* phóng to một lá bệnh để đọc (cả của đối thủ) */
+  function zoomPsy(S,o,i){ const p=S.psy[o]&&S.psy[o][i]; if(!p) return; let z=document.getElementById('sezoom'); if(!z){ z=document.createElement('div'); z.id='sezoom'; z.addEventListener('click',()=>z.classList.remove('on')); document.body.appendChild(z); }
+    const owner=Table.API.esc(S.seats[o].name), D=SE.D[p.d];
+    z.innerHTML=`<div class="zbox"><div class="zc">${SEArt.psy(p.d,p.tr)}</div><div class="zt"><div class="zo">${owner} · ${p.tr?'đã điều trị':'đang mắc'}</div><div class="sht">${desc('d:'+p.d)}${p.tr&&D.drug?`<hr>${desc('r:'+p.d)}`:''}</div></div><small>Chạm để đóng</small></div>`; z.classList.add('on'); }
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
   function desc(c){ const k=c[0], key=c.slice(2), D=SE.D[key]; if(!D&&k!=='t'&&k!=='e') return '';
@@ -83,12 +99,12 @@ const SEUI=(()=>{
     else if(k==='e') S.seats.forEach((_,o)=>{ if(o===v) return; const s=new Set(); S.psy[o].forEach((p,i)=>{ if(!p.tr) s.add(i); }); if(s.size) T.epi.set(o,s); });
     return T; }
   function psyHtml(S,o,cls,T,changes){ return S.psy[o].map((p,i)=>{ const ch=changes[o+':'+p.d]||''; let ok=''; if(o===V.v) ok=T.mine.has(i)?' tgt':''; else if(T.epi.has(o)&&T.epi.get(o).has(i)) ok=' tgt epi'; else if(T.give.has(o)&&S.psy[o].some(q=>q.tr&&SE.D[q.d].cause.includes(V.k)&&q===p)) ok=' tgt give';
-      return `<div class="pw ${ok} ${ch}" data-o="${o}" data-s="${i}">${SEArt.psy(p.d,p.tr,cls)}</div>`; }).join(''); }
+      return `<div class="pw ${ok} ${ch}" data-o="${o}" data-s="${i}" data-d="${p.d}">${SEArt.psy(p.d,p.tr,cls)}</div>`; }).join(''); }
 
   function seatPos(i,n){ /* i: 0..n-1 đối thủ, xếp theo vòng cung trên bàn */
     if(innerWidth<640){ const per=n<=3?n:Math.ceil(n/2), row=Math.floor(i/per), k=i-row*per, cnt=row?n-per:per;
       return {x:(k+.5)*100/cnt, y:row?33:12}; }
-    if(n===1) return {x:50,y:14};
+    if(n>=1) return {x:(i+.5)*100/n,y:2};
     const a0=Math.PI*(n>=4?0.98:0.86), a1=Math.PI*(n>=4?0.02:0.14), t=i/(n-1), a=a0+(a1-a0)*t;
     return {x:50+42*Math.cos(a), y:54-44*Math.sin(a)}; }
   function evCard(ev){ if(!ev||!ev.k) return null; if(ev.k==='give') return 'd:'+ev.d; if(ev.k==='drug') return 'r:'+ev.d; if(ev.k==='ther') return 't'; if(ev.k==='epi') return 'e'; return null; }
@@ -106,7 +122,7 @@ const SEUI=(()=>{
     snap=now;
     const flag=i=>{ const s=S.skip[i]; let f=''; if(s.sit) f+='<span class="flag">nghỉ lượt</span>'; if(s.noPlay) f+='<span class="flag">không đánh</span>'; if(s.noDraw) f+='<span class="flag">không rút</span>'; return f; };
     const opps=S.seats.map((_,o)=>o).filter(o=>o!==v).sort((a,b)=>((a-v+S.n)%S.n)-((b-v+S.n)%S.n));
-    let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl"><div class="felt"></div>`;
+    let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl" style="--n:${S.n-1}"><div class="felt"></div>`;
     opps.forEach((o,i)=>{ const p=S.seats[o], pos=seatPos(i,opps.length), turn=S.cur===o&&S.phase!=='over', giveOk=T.give.has(o);
       h+=`<div class="seat ${turn?'turn':''} ${giveOk?'tgt give':''}" data-give="${o}" style="left:${pos.x}%;top:${pos.y}%;--sc:${p.color||'#888'}">
         <div class="sh">${api.avatar(p.name,o)}<b>${api.esc(p.name)}</b><span class="hc">${SEArt.back('tiny')}<em>${S.hand[o].length}</em></span></div>
@@ -147,6 +163,7 @@ const SEUI=(()=>{
       if(P&&P.type==='tremor'&&P.seat===ME){ api.act({t:'trem',i}); SFX.flip(); return; }
       if(ME>=0&&S.cur===ME&&S.phase==='discard'){ api.act({t:'discard',i}); SFX.flip(); return; }
       sel=sel===i?-1:i; SND.pick(); render(S,ME,api); return; }
+    const zw=e.target.closest('.pw'); if(zw&&!zw.classList.contains('tgt')){ zoomPsy(S,+zw.dataset.o,+zw.dataset.s); return; }
     if(ME<0||S.cur!==ME||S.phase!=='turn'||S.pending||sel<0) return; const c=S.hand[ME][sel]; if(!c) return; const k=c[0];
     const p=e.target.closest('[data-s]'), g=e.target.closest('[data-give]');
     if(p){ const o=+p.dataset.o, s=+p.dataset.s;
