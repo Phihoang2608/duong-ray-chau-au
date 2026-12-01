@@ -10,6 +10,8 @@ const Table = (()=>{
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16);
   const ls={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+  const ROOTP=(()=>{ try{ const s=document.currentScript&&document.currentScript.src; if(s) return s.replace(/core\/table\.js.*$/,''); }catch(e){} return '../../'; })();
+  const STKS=['s-haha','s-love','s-khoc','s-gian','s-wow','s-like','s-gg','s-thua','s-nghi','s-ngu','s-chao','s-xucxac','s-tien','s-sohai','s-camon','s-tiec'];
   const PID=(()=>{ let v=ls.get('bg-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); ls.set('bg-pid',v); } return v; })();
   const now=()=>Date.now()+OFFSET;
   const COLORS=['#ff5f8f','#8a5cf6','#22b38a','#ff9f43','#3fa9f5','#e84393'];
@@ -65,6 +67,12 @@ const Table = (()=>{
   .tb-chat{position:fixed;right:12px;bottom:12px;z-index:40;width:310px;max-width:calc(100vw - 24px);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(80,60,140,.2);display:none;flex-direction:column;overflow:hidden}
   .tb-chat.show{display:flex}
   .tb-chat .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:bold;border-bottom:1px solid var(--line)}
+  .stkr{display:flex;gap:4px;overflow-x:auto;padding:4px 8px;scrollbar-width:thin}
+  .stkr button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(120,100,180,.08);padding:3px;cursor:pointer}
+  .stkr button:hover{background:rgba(255,138,30,.18)}
+  .stkr img{width:100%;height:100%;object-fit:contain}
+  .cstk{display:block;width:72px;height:72px;object-fit:contain;margin-top:2px}
+  .cstk.sm{display:inline-block;width:34px;height:34px;vertical-align:middle;margin:0}
   .tb-chat .ls{height:210px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
   .cm{max-width:90%;background:#f3f0fb;border-radius:12px 12px 12px 3px;padding:3px 9px;align-self:flex-start;line-height:1.3}
   .cm.me{align-self:flex-end;background:#ffe4ee;border-radius:12px 12px 3px 12px}.cm b{font-size:12.5px;margin-right:5px}
@@ -188,6 +196,7 @@ const Table = (()=>{
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
+      <div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div>
       <form id="tb-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
@@ -196,6 +205,7 @@ const Table = (()=>{
     $('#tb-leave').onclick=askLeave;
     $('#tb-chatbtn').onclick=()=>{ $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
     $('#tb-chatx').onclick=()=>$('#tb-chat').classList.remove('show');
+    document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-stk]'); if(!b) return; if(Date.now()-(window.__stkT||0)<1500) return; window.__stkT=Date.now(); chatSend('::'+b.dataset.stk); });
     $('#tb-chatf').onsubmit=e=>{ e.preventDefault(); const i=$('#tb-chatf input'); if(chatSend(i.value)) i.value=''; };
     $$('.tb-chat .qk button').forEach(b=>b.onclick=()=>chatSend(b.dataset.q));
     document.addEventListener('pointerdown',()=>SFX.init());
@@ -318,7 +328,7 @@ const Table = (()=>{
       const r=P.rel(p.uid); return (r==='friend'?'<span class="tag fr">Bạn bè</span>':r==='outgoing'?'<span class="tag">Đã gửi</span>':r==='incoming'?`<button class="tbtn sm pri" data-pacc="${esc(p.uid)}">Đồng ý kết bạn</button>`:`<button class="tbtn sm" data-padd="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">+ Kết bạn</button>`)+`<button class="tbtn sm" data-pprof="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">Hồ sơ</button>`; };
     const ppl=people.map((p,i)=>`<div class="tb-pc ${p.me?'me':''}">${avHTML(p.av,p.name,i)}<div class="nm"><b>${esc(p.name)}</b>${p.host?'<i>Chủ phòng</i>':''}</div><div class="ac">${relBtn(p)}</div></div>`).join('');
     const ci=$('#l-chatf input'), cv=ci?ci.value:'', cf=ci&&document.activeElement===ci;
-    const chatBlock=`<label>Trò chuyện trong phòng</label><div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><form id="l-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>`;
+    const chatBlock=`<label>Trò chuyện trong phòng</label><div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div><form id="l-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>`;
     const inviteBlock=`<label>Mời bạn bè vào phòng</label><div class="tb-inv" id="l-inv"></div>`;
     if (MODE==='host'){
       const free=Math.max(0, CFG.maxPlayers-people.length), def=people.length>=CFG.minPlayers?0:Math.min(free,Math.max(1,CFG.minPlayers-people.length));
@@ -490,13 +500,15 @@ const Table = (()=>{
   }, 400);
 
   /* ---------- Trò chuyện ---------- */
+  const isStk=x=>/^::s-[a-z]+$/.test(x||''); const stkImg=x=>`<img class="cstk" src="${ROOTP}brand/stk/${x.slice(2)}.webp" alt="nhãn dán">`;
+  const cmsg=m=>isStk(m.x)?stkImg(m.x):esc(m.x);
   function resetChat(){ chatMine=[]; chatSeen=new Set(); chatList=[]; chatPrimed=false; unread=0; renderChat(); }
   function chatSend(t){ t=String(t||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,80); if(!t) return false; if(!ROOM){ chatList.push({me:true,name:'Bạn',x:t,t:Date.now()}); chatList=chatList.slice(-60); renderChat(); return true; } chatMine.push({i:Date.now(),x:t}); chatMine=chatMine.slice(-3); ROOM.presence({chat:chatMine}).catch(()=>{}); return true; }
   function chatIngest(){ let fresh=0;
     PEERS.forEach(pe=>{ const arr=pe.presence&&pe.presence.chat; if(!Array.isArray(arr)) return; arr.slice(-3).forEach(m=>{ if(!m||typeof m.x!=='string') return; const k=pe.peer+':'+m.i; if(chatSeen.has(k)) return; chatSeen.add(k);
-      chatList.push({me:pe.sameTab, name:clean(pe.presence.name), x:String(m.x).slice(0,80), t:+m.i||Date.now()}); if(!pe.sameTab && chatPrimed){ fresh++; if(!$('#tb-chat').classList.contains('show')) unread++; toast(`<b>${esc(clean(pe.presence.name))}:</b> ${esc(String(m.x).slice(0,80))}`); } }); });
+      chatList.push({me:pe.sameTab, name:clean(pe.presence.name), x:String(m.x).slice(0,80), t:+m.i||Date.now()}); if(!pe.sameTab && chatPrimed){ fresh++; if(!$('#tb-chat').classList.contains('show')) unread++; toast(`<b>${esc(clean(pe.presence.name))}:</b> ${isStk(m.x)?stkImg(m.x).replace('class="cstk"','class="cstk sm"'):esc(String(m.x).slice(0,80))}`); } }); });
     chatPrimed=true; if(fresh) SFX.chatPing(); chatList.sort((a,b)=>a.t-b.t); chatList=chatList.slice(-60); renderChat(); }
-  function renderChat(){ const l2=$('#l-chatls'); if(l2){ l2.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${esc(m.x)}</div>`).join('')||'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'; l2.scrollTop=l2.scrollHeight; } const ls=$('#tb-chatls'); if(!ls) return; ls.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${esc(m.x)}</div>`).join('')||'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>'; ls.scrollTop=ls.scrollHeight;
+  function renderChat(){ const l2=$('#l-chatls'); if(l2){ l2.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${cmsg(m)}</div>`).join('')||'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'; l2.scrollTop=l2.scrollHeight; } const ls=$('#tb-chatls'); if(!ls) return; ls.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${cmsg(m)}</div>`).join('')||'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>'; ls.scrollTop=ls.scrollHeight;
     const u=$('#tb-unread'); u.style.display=unread?'':'none'; u.textContent=unread; }
   function copyTxt(t,msg){ const ok=()=>toast(msg||'Đã sao chép'); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+CODE); }catch(e){ toast('Mã phòng: '+CODE); } };
     try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }

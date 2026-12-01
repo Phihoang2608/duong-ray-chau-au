@@ -157,6 +157,23 @@ input:focus{border-color:var(--blue)}
 .pmenu button.r{color:var(--red)}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#0b0e1c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;text-align:center}
 #toast.show{display:block}
+.stk{border-top:1px solid #262d47;background:#141a2e;padding:8px 10px 4px}
+.stk-tabs{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}
+.stk-tabs button{border:0;border-radius:999px;padding:6px 12px;background:#232b47;color:#cfd6ea;font:700 12.5px var(--body);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.stk-tabs button img{width:18px;height:18px;object-fit:contain}
+.stk-tabs button.on{background:linear-gradient(180deg,#FFA23E,#FF7A1E);color:#fff}
+.stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:200px;overflow:auto;padding-bottom:6px}
+.stk-grid button{border:0;background:#1d2440;border-radius:12px;padding:5px;cursor:pointer;aspect-ratio:1;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.stk-grid button:hover{transform:scale(1.1);background:#283157}
+.stk-grid img{width:100%;height:100%;object-fit:contain}
+.stk-grid img.r{border-radius:50%;object-fit:cover}
+.stk-b{border:0;background:#232b47;border-radius:12px;width:44px;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.stk-b img{width:28px;height:28px;object-fit:contain}
+.stk-b.on{background:#ff8a1e}
+.m .sk{width:96px;height:96px;object-fit:contain;display:block;margin-top:4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:skIn .35s cubic-bezier(.2,1.5,.4,1)}
+.m .sk.r{border-radius:50%;object-fit:cover}
+@keyframes skIn{from{transform:scale(.4);opacity:0}}
+body.fx-off .m .sk{animation:none}
 .ivc{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
 .ivc span{color:var(--slate);font-size:13px;font-weight:700}
 .ivc b{font:800 34px/1 var(--display);letter-spacing:5px;color:var(--ink);flex:1}
@@ -253,7 +270,8 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
     <h3 style="margin:12px 14px 4px">Trò chuyện</h3>
     <div class="mb-note">Trên điện thoại phòng chỉ có tiếng. Muốn xem camera và màn hình chia sẻ, hãy vào bằng máy tính.</div>
     <div class="ms" id="msgs"></div>
-    <form id="cform"><input id="cin" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off"><button class="btn o">Gửi</button></form>
+    <div class="stk hide" id="stk"><div class="stk-tabs" id="stkTabs"></div><div class="stk-grid" id="stkGrid"></div></div>
+    <form id="cform"><button type="button" class="stk-b" id="stkB" title="Gửi nhãn dán"></button><input id="cin" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off"><button class="btn o">Gửi</button></form>
   </section>
   <nav class="mbbar" id="mbbar"></nav>
 </div>
@@ -537,17 +555,35 @@ function onEv(m){ if(!m||!R.code) return;
   if(m.t==='kick'&&m.to!==R.id){ R.blocked[m.to]='kick'; drop(m.to); delete R.members[m.to]; drawAll(); }
   if(m.t==='game'){ R.msgs.push({sys:false,inv:m,t:Date.now(),name:m.name,av:m.av}); drawMsgs(); if(m.from!==R.id) toast(m.name+' rủ cả phòng chơi '+m.title+'!',5000); } }
 
+/* ---------- nhãn dán (sticker) ---------- */
+const STK_E=['s-haha','s-love','s-like','s-wow','s-khoc','s-gian','s-gg','s-thua','s-nghi','s-ngu','s-chao','s-xucxac','s-tien','s-sohai','s-camon','s-tiec'];
+const STK_G=['i-trophy','i-medal','i-fire','i-gift','i-chest','i-coin','i-exp','i-rank','i-game','i-check','i-clock','i-lock','i-chart','i-avatar'];
+const STK_R=['r1','r2','r3','r4','r5','r6','r7','r8'];
+const STK_A=['meeple-xanh','meeple-hong','cao','ech','gautruc','gau','hiepsi','thobac','cuopbien','meothantai','phapsu','congchua','ninja','samurai','longvuong','phihanh','caoboi','dauben','robot','matcarong','tienca','kylan','cumeo','sutu','vangmeeple'];
+const stkSrc=k=>{ const [t,n]=k.split(':'); return t==='e'?'../brand/stk/'+n+'.webp':t==='g'?'../brand/ic/'+n+'.webp':t==='r'?'../brand/rank/'+n+'.webp':t==='a'?'../brand/av/'+n+'.webp':''; };
+const STK_TABS=[['e','Biểu cảm',STK_E.map(x=>'e:'+x),'../brand/stk/s-haha.webp'],['g','Game',STK_G.map(x=>'g:'+x),'../brand/ic/i-trophy.webp'],['r','Rank',STK_R.map(x=>'r:'+x),'../brand/rank/r3.webp'],['a','Nhân vật',STK_A.map(x=>'a:'+x),'../brand/av/meeple-xanh.webp']].filter(t=>t[2].length);
+let stkTab=STK_TABS[0][0], stkLast=0;
+function drawStk(){ $('#stkTabs').innerHTML=STK_TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===stkTab?'on':''}"><img src="${t[3]}" alt="">${t[1]}</button>`).join('');
+  const T=STK_TABS.find(t=>t[0]===stkTab)||STK_TABS[0]; $('#stkGrid').innerHTML=T[2].map(k=>`<button data-k="${k}"><img class="${k[0]==='a'?'r':''}" src="${stkSrc(k)}" alt="" loading="lazy"></button>`).join('');
+  $('#stkTabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ stkTab=b.dataset.t; drawStk(); });
+  $('#stkGrid').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sendStk(b.dataset.k)); }
+function sendStk(k){ if(!R.code) return; if(Date.now()-stkLast<1500) return toast('Gửi chậm lại một chút nhé'); stkLast=Date.now(); const m=me();
+  const msg={id:R.id,name:m.name,av:m.av,st:k,t:Date.now()}; pub(base()+'chat',msg);
+  const h=R.msgs.filter(x=>!x.sys&&(x.text||x.st)).concat([msg]).slice(-40); pub(base()+'hist',{l:h},true); if(MOBILE) stkToggle(false); }
+function stkToggle(on){ const s=$('#stk'); const show=on==null?s.classList.contains('hide'):on; s.classList.toggle('hide',!show); $('#stkB').classList.toggle('on',show); if(show) drawStk(); }
+$('#stkB').innerHTML='<img src="'+(STK_E.length?'../brand/stk/s-haha.webp':'../brand/ic/i-gift.webp')+'" alt="">'; $('#stkB').onclick=()=>stkToggle();
+
 /* ---------- chat ---------- */
 function sys(t){ R.msgs.push({sys:true,text:t,t:Date.now()}); drawMsgs(); }
-function onChat(m){ if(!m||!m.text||!R.code) return; if(R.blocked[m.id]) return; R.msgs.push(m); drawMsgs(); }
+function onChat(m){ if(!m||!(m.text||m.st)||!R.code) return; if(m.st&&!/^[egra]:[a-z0-9-]+$/.test(m.st)) return; if(R.blocked[m.id]) return; R.msgs.push(m); drawMsgs(); }
 $('#cform').onsubmit=e=>{ e.preventDefault(); const v=$('#cin').value.trim(); if(!v||!R.code) return; $('#cin').value=''; const m=me();
   const msg={id:R.id,name:m.name,av:m.av,text:v.slice(0,300),t:Date.now()}; pub(base()+'chat',msg);
-  const h=R.msgs.filter(x=>!x.sys&&x.text).concat([msg]).slice(-40); pub(base()+'hist',{l:h},true); };
+  const h=R.msgs.filter(x=>!x.sys&&(x.text||x.st)).concat([msg]).slice(-40); pub(base()+'hist',{l:h},true); };
 const hm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function drawMsgs(){ const box=$('#msgs'); const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   box.innerHTML=R.msgs.slice(-120).map(m=>{ if(m.sys) return `<div class="m sys">${m.text}</div>`;
     if(m.inv){ const g=m.inv; return `<div class="m"><span class="pic">${avPic(g.av)}</span><div style="flex:1"><b>${esc(g.name)}</b><small>${hm(m.t)}</small><div class="inv"><img src="../games/${esc(g.id)}/assets/thumb.jpg" alt=""><div class="t">Rủ cả phòng chơi <b style="color:#fff">${esc(g.title)}</b><br><small style="margin:0">Mã bàn ${esc(g.code)}</small></div><a class="btn o" target="_blank" rel="noopener" href="../games/${esc(g.id)}/index.html#${g.from===R.id?'mk':'p'}-${esc(g.code)}">${g.from===R.id?'Mở bàn':'Vào chơi'}</a></div></div></div>`; }
-    return `<div class="m"><span class="pic">${avPic(m.av)}</span><div><b>${esc(m.name)}</b><small>${hm(m.t)}</small><p>${esc(m.text)}</p></div></div>`; }).join('');
+    return `<div class="m"><span class="pic">${avPic(m.av)}</span><div><b>${esc(m.name)}</b><small>${hm(m.t)}</small>${m.st?`<img class="sk ${m.st[0]==='a'?'r':''}" src="${stkSrc(m.st)}" alt="nhãn dán">`:`<p>${esc(m.text)}</p>`}</div></div>`; }).join('');
   if(atEnd) box.scrollTop=box.scrollHeight; }
 
 /* ---------- chơi game cùng nhau ---------- */
