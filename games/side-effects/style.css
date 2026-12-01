@@ -283,3 +283,6 @@ img.sec:not(.back){aspect-ratio:420/700;background:#2a1b12;min-height:20px}
 .flyb.fl{background:radial-gradient(circle,rgba(255,255,255,.55),color-mix(in srgb,var(--c) 45%,transparent) 70%)!important;border-radius:10px}
 .flyb svg{overflow:visible}
 @keyframes bolt{0%{opacity:1}10%{opacity:.15}18%{opacity:1}30%{opacity:.25}40%{opacity:1}62%{opacity:.5}100%{opacity:0}}
+
+img.sec.back{aspect-ratio:420/652;background:#15100c;border:0}
+.sh .hc .sec.back{border-radius:3px}
