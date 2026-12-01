@@ -260,3 +260,16 @@ html body{background:
 .hc2.ok{z-index:2}
 .hc2.sel.ok .sec{box-shadow:0 0 0 3px #ffd84a,0 0 20px rgba(255,216,74,.8)!important}
 #setip .em,#sezoom .em,.sht .em{width:22px!important;box-shadow:0 0 0 1px #1a0f08,0 0 0 2px #d9b45a!important}
+
+/* cơn kích phát (chỉ dùng opacity/transform cho nhẹ máy yếu) */
+.flyb{position:fixed;z-index:310;pointer-events:none;opacity:0;animation:bolt .9s steps(1) both}
+.flyb svg{width:100%;height:100%;display:block}
+.flyb.fl{background:#fff;border-radius:6px;animation:flash .9s both}
+@keyframes bolt{0%{opacity:1}12%{opacity:0}22%{opacity:1}38%{opacity:0}48%{opacity:1}70%,100%{opacity:0}}
+@keyframes flash{0%{opacity:.9}30%{opacity:.1}45%{opacity:.7}100%{opacity:0}}
+.flyf{position:fixed;z-index:305;pointer-events:none;border:4px solid var(--c);border-radius:16px;animation:frm 3.2s both}
+.flyf::after{content:"";position:absolute;inset:-14px;border-radius:26px;border:10px solid var(--c);opacity:.28}
+@keyframes frm{0%{opacity:0;transform:scale(1.04)}8%{opacity:1;transform:none}30%{opacity:.55}45%{opacity:1}65%{opacity:.6}80%{opacity:1}100%{opacity:0}}
+.flyd{position:fixed;z-index:306;pointer-events:none;text-align:center;padding:6px 10px;border-radius:10px;background:rgba(12,8,5,.9);border:2px solid var(--c);color:#fff;animation:dsc 3.2s both}
+.flyd b{display:block;font:bold 16px "Times New Roman",serif;color:var(--c);filter:brightness(1.5)}.flyd span{font-size:15px;line-height:1.25}
+@keyframes dsc{0%{opacity:0;transform:translateY(10px)}10%,82%{opacity:1;transform:none}100%{opacity:0}}

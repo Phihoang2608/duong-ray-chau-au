@@ -60,13 +60,13 @@ const SEUI=(()=>{
   function playFx(ev,S,ME){
     if(!ev||!ev.k) return;
     const D=SE.D[ev.d]||{}, c=D.c||'#e8c36a', nm=i=>Table.API.esc(S.seats[i].name), who=i=>i===ME?'Bạn':nm(i);
-    const old=document.querySelectorAll('.flyc,.flyl,.flyg'); old.forEach(x=>x.remove()); clearTimeout(fxTimer);
+    const old=document.querySelectorAll('.flyc,.flyl,.flyg,.flyb,.flyf,.flyd'); old.forEach(x=>x.remove()); clearTimeout(fxTimer);
     let key=evCard(ev), from, to, label='', back=false, tgt=ev.to!=null?ev.to:ev.seat;
     if(ev.k==='steal'){ SND.steal(); back=true; from=seatRc(ev.to,ME); to=seatRc(ev.seat,ME); label=`${who(ev.seat)} lấy 1 lá của ${who(ev.to)}`; }
     else if(ev.k==='give'){ SND.give(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`${who(ev.seat)} gieo ${D.n} cho ${who(ev.to)}`; }
     else if(ev.k==='drug'){ SND.drug(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} dùng thuốc ${D.drug}`; }
     else if(ev.k==='ther'){ SND.ther(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} chữa khỏi ${D.n}`; }
-    else if(ev.k==='epi'){ SND.epi(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`Cơn ${D.n}! ${who(ev.to)}: ${D.epS}`; }
+    else if(ev.k==='epi'){ setTimeout(()=>SND.epi(ev.d),1050); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`Cơn ${D.n}! ${who(ev.to)}: ${D.epS}`; }
     else return;
     const mid=rc('#se .tbl'); if(!from||!to||!mid) return;
     const W=innerWidth<640?58:84, cx=r=>r.left+r.width/2-W/2, cy=r=>r.top+r.height/2-W*.75;
@@ -79,7 +79,18 @@ const SEUI=(()=>{
     const g=document.createElement('div'); g.className='flyg'; g.style.cssText=`left:${mx}px;top:${my}px;--c:${c}`; document.body.appendChild(g);
     const l=document.createElement('div'); l.className='flyl'; l.style.cssText=`left:${mx}px;top:${my+W*.75*sc+10}px;--c:${c}`; l.textContent=label; document.body.appendChild(l);
     fxTimer=setTimeout(()=>{ el.remove(); g.remove(); l.remove(); },T+80);
+    if(ev.k==='epi') setTimeout(()=>epiHit(ev,S,ME,D,c),Math.round(T*.86)); 
   }
+  /* cơn kích phát: sét đánh vào lá bệnh, viền khung người bị theo màu bệnh, hiện mô tả */
+  function epiHit(ev,S,ME,D,c){
+    const slot=psyRc(ev.to,ME,ev.d), frame=ev.to===ME?rc('#se .seme'):rc(`#se .seat[data-give="${ev.to}"]`); if(!slot) return;
+    const add=(cls,html,css,ms)=>{ const e=document.createElement('div'); e.className=cls; e.style.cssText=css; if(html) e.innerHTML=html; document.body.appendChild(e); setTimeout(()=>e.remove(),ms); return e; };
+    const bw=Math.max(46,slot.width*1.1), bx=slot.left+slot.width/2-bw/2, by=Math.max(54,slot.top-110);
+    add('flyb',`<svg viewBox="0 0 60 160" preserveAspectRatio="none"><path d="M38 0 12 78h18L18 160l36-86H34z" fill="#fff8c0" stroke="#fff" stroke-width="2"/></svg>`,`left:${bx}px;top:${by}px;width:${bw}px;height:${slot.bottom-by}px;--c:${c}`,900);
+    add('flyb fl',``,`left:${slot.left}px;top:${slot.top}px;width:${slot.width}px;height:${slot.height}px;--c:${c}`,900);
+    if(frame){ add('flyf',``,`left:${frame.left-3}px;top:${frame.top-3}px;width:${frame.width+6}px;height:${frame.height+6}px;--c:${c}`,3200);
+      const w=Math.min(frame.width-12,320);
+      add('flyd',`<b>${ev.to===ME?'BẠN':Table.API.esc(S.seats[ev.to].name)} · ${D.n}</b><span>${D.epS}</span>`,`left:${frame.left+frame.width/2-w/2}px;top:${Math.max(60,Math.min(innerHeight-70,frame.top+frame.height/2-24))}px;width:${w}px;--c:${c}`,3200); } }
   /* phóng to một lá bệnh để đọc (cả của đối thủ) */
   function zoomPsy(S,o,i){ const p=S.psy[o]&&S.psy[o][i]; if(!p) return; let z=document.getElementById('sezoom'); if(!z){ z=document.createElement('div'); z.id='sezoom'; z.addEventListener('click',()=>z.classList.remove('on')); document.body.appendChild(z); }
     const owner=Table.API.esc(S.seats[o].name), D=SE.D[p.d];
