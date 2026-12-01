@@ -62,7 +62,7 @@ const SEUI=(()=>{
     let key=evCard(ev), from, to, label='', back=false, tgt=ev.to!=null?ev.to:ev.seat;
     if(ev.k==='steal'){ SND.steal(); back=true; from=seatRc(ev.to,ME); to=seatRc(ev.seat,ME); label=`${who(ev.seat)} lấy 1 lá của ${who(ev.to)}`; }
     else if(ev.k==='give'){ SND.give(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`${who(ev.seat)} gieo ${D.n} cho ${who(ev.to)}`; }
-    else if(ev.k==='drug'){ SND.drug(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} dùng ${D.drug}`; }
+    else if(ev.k==='drug'){ SND.drug(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} dùng thuốc ${D.drug}`; }
     else if(ev.k==='ther'){ SND.ther(); from=seatRc(ev.seat,ME); to=psyRc(ev.seat,ME,ev.d); label=`${who(ev.seat)} chữa khỏi ${D.n}`; }
     else if(ev.k==='epi'){ SND.epi(ev.d); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`Cơn ${D.n}! ${who(ev.to)}: ${D.epS}`; }
     else return;
@@ -87,7 +87,7 @@ const SEUI=(()=>{
   function desc(c){ const k=c[0], key=c.slice(2), D=SE.D[key]; if(!D&&k!=='t'&&k!=='e') return '';
     const lg=(d,kind,t)=>`<div class="lg">${SEArt.em(d,kind)}<span>${t}</span></div>`;
     if(k==='d'){ const cul=SE.K.filter(y=>SE.D[y].cause.includes(key));
-      return `<b>Bệnh · ${D.n}</b>`+(cul.length?`<div class="lg2">Gieo cho người đang dùng thuốc:</div>`+cul.map(y=>lg(y,'',SE.D[y].drug||SE.D[y].n)).join(''):'')+`<div class="lg2">Lên cơn: ${D.epS}</div>`; }
+      return `<b>Bệnh · ${D.n}</b>`+(cul.length?`<div class="lg2">Gieo cho người đang dùng thuốc:</div>`+cul.map(y=>lg(y,'','Thuốc '+(SE.D[y].drug||SE.D[y].n))).join(''):'')+`<div class="lg2">Lên cơn: ${D.epS}</div>`; }
     if(k==='r') return `<b>Thuốc ${D.drug}</b> · chữa ${D.n}`+(D.cause.length?`<div class="lg2">Tác dụng phụ:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join(''):`<div class="lg2">Không có tác dụng phụ</div>`);
     if(k==='t') return `<b>Chữa lành</b><br>Xóa 1 bệnh của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
     return `<b>Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt.`; }
