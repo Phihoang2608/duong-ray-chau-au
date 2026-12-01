@@ -7,7 +7,7 @@ const SEArt=(()=>{
     if(k==='d') return B+'dis_'+key+'.webp'; if(k==='r') return B+'drug_'+key+'.webp'; if(k==='t') return B+'ther.webp'; return B+'epi.webp'; }
   /* ký hiệu tròn: phải = thuốc của bệnh, trái = tác dụng phụ (nhìn xa vẫn nhận ra bằng màu + biểu tượng) */
   function em(d,kind){ const D=SE.D[d]; if(!D) return ''; const f=kind==='drug'?'drug_'+d:'dis_'+d; return `<i class="em ${kind||''}" style="--c:${D.c};background-image:url(${B}${f}.webp)"></i>`; }
-  function badges(c){ const k=c[0], x=c.slice(2), D=SE.D[x]; if(!D||(k!=='d'&&k!=='r')) return '';
+  function badges(c){ const k=c[0], x=c.slice(2), D=SE.D[x]; if(!D||k!=='r') return '';
     const left=k==='r'?D.cause:SE.K.filter(y=>SE.D[y].cause.includes(x));
     const right=D.drug?em(x,'drug'):`<i class="em drug" style="--c:#7ad0a0;background-image:url(${B}ther.webp)"></i>`;
     return left.length?`<div class="bd l">${left.map(y=>em(y)).join('')}</div>`:''; }
