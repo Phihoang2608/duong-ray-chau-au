@@ -659,6 +659,7 @@ let FILTER='all';
 const ONLINE={};
 const MYID='h'+Math.random().toString(36).slice(2,10);
 
+const PAGE_T=Date.now();
 function renderRooms(){
   const now=Date.now();
   const list=Object.values(ROOMS).filter(r=>now-r._ts<45000).sort((a,b)=>(b.open-a.open)||((+b.n||0)-(+a.n||0))||(b._ts-a._ts));
@@ -750,7 +751,9 @@ function connect(){
       const key=topic.slice(TOPIC.length);
       if(!txt){ delete ROOMS[key]; renderRooms(); return; }
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)) return; if(ROOMS[key]&&ROOMS[key]._ts>r._ts) return; ROOMS[key]=r; renderRooms(); }catch(e){}
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)) return; if(ROOMS[key]&&ROOMS[key]._ts>r._ts) return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(isNew&&r.open&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
+          PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
     c.on('error',()=>{});
   });
