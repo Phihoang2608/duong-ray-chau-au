@@ -5,7 +5,7 @@ const CHUI=(()=>{
   const NAME={K:'king',Q:'queen',B:'bishop',N:'knight',R:'rook',P:'pawn'};
   const DIM={ light:{K:[111,270],Q:[107,246],B:[111,234],N:[117,209],R:[109,187],P:[94,154]},
               dark:{K:[111,273],Q:[109,246],B:[101,234],N:[117,208],R:[109,188],P:[91,155]} };
-  const SCALE=.46, FOOT=.93;          /* tỉ lệ quân so với bàn; chân quân nằm ở 93% chiều cao ô */
+  const SCALE=.40, FOOT=.93;          /* tỉ lệ quân so với bàn; chân quân nằm ở 93% chiều cao ô */
   const VAL={P:1,N:3,B:3,R:5,Q:9};
   const $=s=>document.querySelector(s);
   let A=null, root=null, sel=-1, targets=[], flipMan=null, hideOver=false, promo=null, lastKey='', prevCount=null, animFor=-1, lastS=null, ro=null;
