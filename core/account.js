@@ -170,6 +170,8 @@
   #pbg-login .or::before,#pbg-login .or::after{content:"";flex:1;height:1px;background:#DFE6F1}
   #pbg-login .gbtn{width:100%;padding:12px!important;border:1.5px solid #DFE6F1!important;border-radius:14px!important;background:#fff!important;color:#1D2A4A!important;font:600 15px "Be Vietnam Pro",sans-serif!important;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
   #pbg-login .gbtn:hover{border-color:#C9D4E5!important;background:#F6F8FC!important}
+  #pbg-login .gbtn.fbb{margin-top:10px;background:#1877F2!important;border-color:#1877F2!important;color:#fff!important}
+  #pbg-login .gbtn.fbb:hover{background:#166FE5!important;border-color:#166FE5!important}
   #pbg-login .foot{text-align:center;margin:16px 0 0;font-size:14px;color:#64728F}
   #pbg-login .close{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:#F2F6FC;color:#64728F;font-size:20px;line-height:1;cursor:pointer}
   #pbg-login .box{position:relative}
@@ -199,7 +201,7 @@
     const back=LOCK?`<a class="back" href="${ROOT}index.html">← Về trang chủ xem các game</a>`:'';
     if(!P.fbOK){ b.innerHTML=`${close}${logo}<h3>Đang kết nối</h3><p class="lead">Hệ thống đăng nhập đang tải, bạn thử lại sau vài giây nhé.</p>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin; $('#pbg-login').classList.add('open'); return; }
     const pwF=(k,ph,ac)=>`<div class="fi"><input class="pbg-in" ${k} type="password" placeholder="${ph}" autocomplete="${ac}"><button class="show" type="button">Hiện</button></div>`;
-    const gbtn=`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button>`;
+    const gbtn=`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button><button class="gbtn fbb" type="button" data-fb><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V14h2.7v8z"/></svg>Tiếp tục với Facebook</button>`;
     let body='';
     if(mode==='up') body=`<h3>Tạo tài khoản</h3><p class="lead">Đăng ký miễn phí để bắt đầu chơi cùng bạn bè.</p>
       <form data-f novalidate><label class="fl">Tên hiển thị</label><input class="pbg-in" data-n maxlength="18" placeholder="Tên bạn bè sẽ thấy" autocomplete="nickname">
@@ -221,12 +223,13 @@
     b.innerHTML=close+logo+body.replace('@G@','@@G@@')+back;
     b.innerHTML=b.innerHTML.replace('@@G@@',GICON);
     const q=x=>b.querySelector(x), err=(m,ok)=>{ const e=q('.err'); if(e){ e.textContent=m; e.classList.toggle('ok',!!ok); } };
-    const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ Google bị chặn hoặc đã đóng. Thử lại.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('.main'); if(m) m.disabled=false; };
+    const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ đăng nhập bị chặn hoặc đã đóng. Thử lại.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('.main'); if(m) m.disabled=false; };
     const c=q('.close'); if(c) c.onclick=closeLogin;
     b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>openLogin('',x.dataset.m));
     b.querySelectorAll('.show').forEach(x=>x.onclick=()=>{ const i=x.previousElementSibling; const h=i.type==='password'; i.type=h?'text':'password'; x.textContent=h?'Ẩn':'Hiện'; });
     const rem=()=>{ const r=q('[data-r]'); const keep=!r||r.checked; ls.set('pbg-rem',keep?'1':'0'); return P.auth.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION).catch(()=>{}); };
     const g=q('[data-g]'); if(g) g.onclick=()=>{ const pr=new firebase.auth.GoogleAuthProvider(); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ if((e.code||'').includes('popup-blocked')) P.auth.signInWithRedirect(pr); else fe(e); }); };
+    const fb=q('[data-fb]'); if(fb) fb.onclick=()=>{ const pr=new firebase.auth.FacebookAuthProvider(); pr.addScope('public_profile'); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ const c=e.code||''; if(c.includes('popup-blocked')) P.auth.signInWithRedirect(pr); else if(c.includes('account-exists')) err('Email này đã đăng nhập bằng Google hoặc mật khẩu. Hãy dùng cách cũ.'); else if(c.includes('operation-not-allowed')) err('Đăng nhập Facebook đang được cài đặt, bạn dùng Google hoặc email trước nhé.'); else fe(e); }); };
     const v=k=>{ const i=q(k); return i?i.value.trim():''; }, pv=k=>{ const i=q(k); return i?i.value:''; };
     q('[data-f]').onsubmit=e=>{ e.preventDefault(); err(''); const m=q('.main');
       if(mode==='fg'){ if(!v('[data-e]')) return err('Nhập email của bạn.'); m.disabled=true; P.auth.sendPasswordResetEmail(v('[data-e]')).then(()=>{ m.disabled=false; err('Đã gửi link. Mở email và làm theo hướng dẫn.',true); }).catch(fe); return; }
