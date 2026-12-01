@@ -44,10 +44,12 @@ G = {
    'Chơi Bầu Cua Tôm Cá online với bạn bè: đặt 6 linh vật, lắc bát mở thưởng. Trò dân gian ngày Tết, chơi giải trí bằng điểm, không dùng tiền thật.', '1–6', 'Trò chơi dân gian', 'assets/cover.jpg', 'Bầu Cua'),
  'xi-dach': ('Xì Dách', 'Xì Dách (Blackjack) online với bạn bè',
    'Chơi Xì Dách online với bạn bè: rút đủ 21 điểm, săn xì bàn, ngũ linh, đấu nhà cái. Chơi giải trí bằng điểm, không dùng tiền thật.', '1–7', 'Game bài', 'assets/cover.jpg', 'Xì Dách'),
+ 'chess': ('Cờ Vua Pha Lê', 'Cờ vua online – chơi cờ vua với máy hoặc bạn bè',
+   'Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.', '2–2', 'Cờ chiến thuật', 'assets/cover.webp', 'Cờ vua'),
  'ba-cay': ('Ba Cây', 'Ba Cây online – đánh bài 3 cây với bạn bè',
    'Chơi Ba Cây online với bạn bè: chia 3 lá so nút, ba tiên lớn nhất bàn. Ván nhanh gọn, chơi giải trí bằng điểm, không dùng tiền thật.', '2–8', 'Game bài', 'assets/cover.jpg', 'Ba Cây'),
 }
-NOINDEX = ['games/chess/index.html', 'games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
+NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
 HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè'
 HUB_DESC = 'Chơi board game online miễn phí với bạn bè trên điện thoại và máy tính: Mèo Nổ, Đường Ray (Ticket to Ride), Thương Nhân Đá Quý (Splendor), Đảo Khai Hoang (Catan), Bang!, Tiến Lên và nhiều game khác. Không cần cài đặt.'
 FAQ = [
