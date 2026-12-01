@@ -137,6 +137,23 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 
 /* phòng đang mở: dải ngang */
 .rooms-panel{margin-top:22px}
+.gl-card{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:20px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#1b2238 0%,#2b3a6b 55%,#4a2f7a 100%);box-shadow:0 8px 22px rgba(29,42,74,.22);position:relative;overflow:hidden}
+.gl-card:hover{transform:translateY(-1px)}
+.gl-ic{width:54px;height:54px;border-radius:16px;background:linear-gradient(180deg,#FFA23E,#FF7A1E);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.gl-ic svg{width:30px;height:30px;color:#fff}
+.gl-live{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#3ee07a;border:2.5px solid #1b2238;display:none}
+.gl-card.live .gl-live{display:block;animation:glp 1.6s infinite}
+@keyframes glp{50%{box-shadow:0 0 0 6px rgba(62,224,122,.25)}}
+.gl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gl-tx b{font:800 19px var(--display)}
+.gl-tx b em{font-style:normal;font-size:11px;background:#ff8a1e;border-radius:7px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.gl-tx small{color:#cfd6ea;font-size:13px;line-height:1.35}
+.gl-rooms{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.gl-rooms span{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.gl-rooms span:hover{background:rgba(255,255,255,.25)}
+.gl-go{background:#fff;color:#1D2A4A;font-weight:800;font-size:14px;border-radius:12px;padding:10px 16px;flex:none;white-space:nowrap}
+body.fx-off .gl-card.live .gl-live{animation:none}
+@media(max-width:560px){.gl-card{padding:12px;gap:10px}.gl-ic{width:46px;height:46px}.gl-tx b{font-size:17px}.gl-tx small{font-size:12px}.gl-go{padding:8px 11px;font-size:13px}}
 .rooms-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .rooms-head h3{margin:0;font-size:22px}
 .rooms-tabs{display:flex;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:3px}
@@ -389,7 +406,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
     </header>
 
     <section class="hero-row">
-      <a class="app-strip gl-strip" href="giao-luu/" style="text-decoration:none;background:linear-gradient(135deg,#1b2238,#3d2f6b);color:#fff;margin-bottom:10px"><img src="brand/ic/i-game.webp" alt="" width="40" height="40"><span><b style="color:#fff">Phòng giao lưu</b><small style="color:#cfd6ea">Nói chuyện, bật camera, chia sẻ màn hình, rủ nhau chơi game</small></span><em>Vào ngay</em></a>
+      
       <button class="app-strip" data-nav="app" data-pbg-app aria-label="Tải app 1 Ván về điện thoại"><img src="pwa/icon-192.png" alt="" width="40" height="40"><span><b>Tải app 1 Ván về điện thoại</b><small>Mở nhanh từ màn hình chính, chơi toàn màn hình</small></span><em>Tải app</em></button>
       <div class="hero-banner">
         <div class="hero-text" id="heroText">
@@ -406,6 +423,12 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
           <div class="hero-art-box" id="heroThumb"></div>
         </div>
       </div>
+
+      <a class="gl-card" id="glCard" href="giao-luu/">
+        <span class="gl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3" fill="currentColor"/><path d="M15 10l6-3v10l-6-3z" fill="currentColor"/></svg><i class="gl-live"></i></span>
+        <span class="gl-tx"><b>Phòng giao lưu <em>MỚI</em></b><small id="glSub">Nói chuyện, bật camera, chia sẻ màn hình và rủ nhau chơi game · tối đa 10 người</small><span class="gl-rooms" id="glRooms"></span></span>
+        <span class="gl-go">Vào ngay</span>
+      </a>
 
       <div class="rooms-panel" id="roomsSec">
         <div class="rooms-head">
@@ -826,6 +849,15 @@ $('#joinForm').addEventListener('submit',e=>{
   location.href=gameUrl(r?r.g:GAMES[0].id,code);
 });
 
+/* Phòng giao lưu: hiện phòng đang mở ngay trên trang chủ */
+function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); let c; try{ c=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'glh'+Math.random().toString(36).slice(2,9),clean:true,keepalive:60,reconnectPeriod:5000}); }catch(e){ return; }
+  const R={}; const draw=()=>{ const now=Date.now(); const L=Object.entries(R).filter(([k,r])=>r&&r.n&&now-r.t<70000).sort((x,y)=>y[1].n-x[1].n); const ppl=L.reduce((s,[k,r])=>s+r.n,0);
+    const card=document.getElementById('glCard'); if(!card) return; card.classList.toggle('live',L.length>0);
+    document.getElementById('glSub').textContent=L.length?(L.length+' phòng đang mở · '+ppl+' người đang trò chuyện. Bấm vào 1 phòng để vào ngay!'):'Nói chuyện, bật camera, chia sẻ màn hình và rủ nhau chơi game · tối đa 10 người';
+    document.getElementById('glRooms').innerHTML=L.slice(0,4).map(([k,r])=>`<span data-gl="${k}">${String(r.name||'Phòng').replace(/[<>&"]/g,'')} · ${r.n}/10</span>`).join(''); };
+  document.getElementById('glRooms').addEventListener('click',e=>{ const s=e.target.closest('[data-gl]'); if(s){ e.preventDefault(); location.href='giao-luu/#'+s.dataset.gl; } });
+  c.on('connect',()=>c.subscribe('phibg/v1/gl/idx/+')); c.on('message',(t,b)=>{ let m=null; try{ m=JSON.parse(b.toString()); }catch(e){} R[t.split('/').pop()]=m; draw(); }); setInterval(draw,15000); }
+setTimeout(glLive,1500);
 (function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
 </script>
 <script src="core/account.js"></script>

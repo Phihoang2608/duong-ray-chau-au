@@ -68,6 +68,8 @@ input:focus{border-color:var(--blue)}
 #room{position:fixed;inset:0;display:grid;grid-template-columns:250px 1fr 330px;grid-template-rows:56px 1fr;background:var(--stage);color:#e8ecf6}
 #room header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:#11152a;border-bottom:1px solid #262d47}
 #room header .nm{font:800 18px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#room header .inv-b{background:linear-gradient(180deg,#FFA23E,#FF7A1E)}
+#room header .code svg{width:15px;height:15px}
 #room header .code{background:var(--stage3);border:0;color:#fff;border-radius:10px;padding:6px 10px;font:700 13px var(--body);cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap}
 #room header .cnt{font-size:13px;color:#aab3cc;white-space:nowrap}
 #room header .sp{flex:1}
@@ -155,6 +157,16 @@ input:focus{border-color:var(--blue)}
 .pmenu button.r{color:var(--red)}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#0b0e1c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;text-align:center}
 #toast.show{display:block}
+.ivc{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.ivc span{color:var(--slate);font-size:13px;font-weight:700}
+.ivc b{font:800 34px/1 var(--display);letter-spacing:5px;color:var(--ink);flex:1}
+.ivl{display:flex;gap:8px;margin-top:10px}
+.ivl input{font-size:13px;color:var(--slate)}
+.ivs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ivs .btn{flex:1;min-width:150px;text-decoration:none}
+.ivl .btn,.ivc .btn{white-space:nowrap;flex:none}
+.btn svg{width:17px;height:17px}
+@media(max-width:520px){ .ivl{flex-direction:column} #room header .ivt{display:none} }
 body.inroom #pbg-fab,body.inroom #pbgv,body.inroom #pbg-ib{display:none!important}
 .gate{max-width:440px;margin:60px auto;text-align:center}
 
@@ -226,7 +238,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
 <div id="room" class="hide">
   <header>
     <div class="nm" id="hName">Phòng</div>
-    <button class="code" id="hCode" title="Bấm để sao chép link mời"></button>
+    <button class="code" id="hCode" title="Bấm để sao chép mã phòng"></button><button class="code inv-b" id="hInv" title="Mời bạn vào phòng"></button>
     <span class="cnt" id="hCnt"></span>
     <span class="sp"></span>
     <button class="cb red" id="hLeave" style="width:40px;height:40px" title="Rời phòng"></button>
@@ -279,6 +291,8 @@ const I={
   spkx:ICN('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>'),
   game:ICN('<path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L13.5 14h-3L9 15.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z" fill="currentColor"/><path d="M7 11v3M5.5 12.5h3" stroke="#161b2e"/><circle cx="16" cy="11" r="1" fill="#161b2e"/><circle cx="18" cy="13" r="1" fill="#161b2e"/>'),
   leave:ICN('<path d="M3 12c4-4 14-4 18 0l-2.5 3-3.5-1.2v-2.3c-2-.7-4-.7-6 0v2.3L5.5 15z" fill="currentColor"/>'),
+  copy:ICN('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'),
+  share:ICN('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
   link:ICN('<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'),
   full:ICN('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   chat:ICN('<path d="M4 5h16v11H9l-5 4z" fill="currentColor"/>'),
@@ -350,11 +364,11 @@ async function enter(code,opt){ if(!need()) return; opt=opt||{}; code=String(cod
   if(!R.isHost&&!alive.length){ leave(true); return toast('Phòng này không có ai hoặc đã đóng. Kiểm tra lại mã nhé.',5000); }
   if(alive.length>=MAX){ leave(true); return toast('Phòng đã đủ '+MAX+' người.',5000); }
   if(!R.name) R.name='Phòng '+code;
-  $('#lobby').classList.add('hide'); $('#room').classList.remove('hide'); document.body.classList.add('inroom');
-  $('#hName').textContent=R.name; $('#hCode').innerHTML=I.link+' Mã '+code;
+  $('#lobby').classList.add('hide'); $('#room').classList.remove('hide'); document.body.classList.add('inroom'); $('#toast').classList.remove('show');
+  $('#hName').textContent=R.name; $('#hCode').innerHTML=I.copy+' '+code; $('#hInv').innerHTML=I.share+'<span class="ivt"> Mời bạn</span>';
   try{ history.replaceState(null,'','#'+code); }catch(e){}
   wake(); drawBar(); drawAll(); sys('Bạn đã vào phòng. '+(MOBILE?'Trên điện thoại phòng chỉ có tiếng.':'Bấm nút mic để nói, nút camera để bật hình.'));
-  pub(base()+'ev',{t:'join',id:R.id,name:me().name});
+  pub(base()+'ev',{t:'join',id:R.id,name:me().name}); if(R.isHost&&opt.host) setTimeout(()=>invite(true),600);
 }
 function hb(){ if(!R.code) return; const m=me();
   pub(base()+'hb',{id:R.id,uid:m.uid,name:m.name,av:m.av,prog:m.prog,dev:MOBILE?'mb':'pc',mic:!!(R.stream&&R.mic),cam:!!R.cam,scr:!!R.scr,host:R.isHost,hostName:R.isHost?m.name:'',rname:R.isHost?R.name:'',priv:R.priv,j:R.joined});
@@ -384,8 +398,9 @@ function connect(id){ if(R.peers[id]||R.blocked[id]==='kick') return;
   pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=s==='connected'; if(q.ok){ tune(); drawAll(); }
     if(s==='failed'){ drop(id); setTimeout(()=>{ if(R.members[id]) connect(id); },1500); } };
   // người có mã nhỏ hơn mở đường
-  if(!q.polite){ pc.addTransceiver('audio',{direction:'sendrecv'}); if(videoPeer(id)){ pc.addTransceiver('video',{direction:'sendrecv'}); pc.addTransceiver('video',{direction:'sendrecv'}); } attach(q); }
+  if(!q.polite){ pc.addTransceiver('audio',{direction:'sendrecv'}); if(videoPeer(id)){ const v1=pc.addTransceiver('video',{direction:'sendrecv'}), v2=pc.addTransceiver('video',{direction:'sendrecv'}); prefCodec(v1); prefCodec(v2); } attach(q); }
   return q; }
+function prefCodec(tr){ try{ const caps=RTCRtpSender.getCapabilities&&RTCRtpSender.getCapabilities('video'); if(!caps||!tr.setCodecPreferences) return; const ord=['video/VP9','video/H264','video/VP8']; const cs=caps.codecs.slice().sort((x,y)=>{ const i=ord.indexOf(x.mimeType), j=ord.indexOf(y.mimeType); return (i<0?9:i)-(j<0?9:j); }); tr.setCodecPreferences(cs); }catch(e){} }
 function senders(q){ const tr=q.pc.getTransceivers(); const a=tr.find(t=>t.receiver.track&&t.receiver.track.kind==='audio'); const v=tr.filter(t=>t.receiver.track&&t.receiver.track.kind==='video'); return {a,cam:v[0],scr:v[1]}; }
 function attach(q){ const s=senders(q); const mt=R.stream&&R.stream.getAudioTracks()[0]; if(s.a){ s.a.direction='sendrecv'; s.a.sender.replaceTrack(mt||null).catch(()=>{}); }
   if(s.cam){ s.cam.direction='sendrecv'; s.cam.sender.replaceTrack(R.cam?R.cam.getVideoTracks()[0]:null).catch(()=>{}); }
@@ -399,10 +414,11 @@ function sig(to,obj){ pub(base()+'to/'+to,Object.assign({from:R.id},obj)); }
 function drop(id){ const q=R.peers[id]; if(!q) return; try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete R.peers[id]; drawTiles(); }
 // chất lượng hình tự giảm khi phòng đông
 function tune(){ const n=Object.values(R.peers).filter(q=>videoPeer(q.id)).length||1;
-  const camBr=n<=2?900000:n<=4?500000:n<=6?300000:200000, camScale=n<=2?1:n<=4?1.5:2, scrBr=n<=3?1800000:n<=6?1000000:700000;
+  // ít người: hình HD 720p rõ nét; đông người: tự hạ để không giật
+  const camBr=n<=1?2500000:n<=2?1800000:n<=4?1100000:n<=6?650000:420000, camScale=n<=2?1:n<=4?1.33:n<=6?1.5:2, scrBr=n<=2?4500000:n<=4?3000000:n<=6?2000000:1400000;
   Object.values(R.peers).forEach(q=>{ const s=senders(q);
-    const set=(t,br,sc)=>{ if(!t) return; try{ const p=t.sender.getParameters(); if(!p.encodings||!p.encodings.length) p.encodings=[{}]; p.encodings[0].maxBitrate=br; if(sc) p.encodings[0].scaleResolutionDownBy=sc; t.sender.setParameters(p).catch(()=>{}); }catch(e){} };
-    set(s.a,32000); set(s.cam,camBr,camScale); set(s.scr,scrBr,1); }); }
+    const set=(t,br,sc,keep)=>{ if(!t) return; try{ const p=t.sender.getParameters(); if(!p.encodings||!p.encodings.length) p.encodings=[{}]; p.encodings[0].maxBitrate=br; if(sc) p.encodings[0].scaleResolutionDownBy=sc; if(keep) p.degradationPreference='maintain-resolution'; t.sender.setParameters(p).catch(()=>{}); }catch(e){} };
+    set(s.a,40000); set(s.cam,camBr,camScale); set(s.scr,scrBr,1,true); }); }
 
 /* ---------- âm thanh ---------- */
 function mkAn(st){ try{ R.ctx=R.ctx||new (window.AudioContext||window.webkitAudioContext)(); const a=R.ctx.createAnalyser(); a.fftSize=512; R.ctx.createMediaStreamSource(st).connect(a); return a; }catch(e){ return null; } }
@@ -424,14 +440,14 @@ async function micToggle(){ wake();
 async function camToggle(){ if(MOBILE) return;
   if(R.cam){ R.cam.getTracks().forEach(t=>t.stop()); R.cam=null; Object.values(R.peers).forEach(attach); hb(); drawBar(); drawTiles(); return; }
   const on=Object.values(R.members).filter(m=>m.cam&&m.id!==R.id).length; if(on>=MAXCAM) return toast('Phòng đã có '+MAXCAM+' camera đang bật. Chờ ai đó tắt bớt nhé.',5000);
-  try{ R.cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:24,max:24}},audio:false}); }
+  try{ R.cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:'user'},audio:false}); try{ R.cam.getVideoTracks()[0].contentHint='motion'; }catch(e){} }
   catch(e){ return toast(e&&e.name==='NotAllowedError'?'Bạn chưa cho phép dùng camera. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ và cho phép Camera.':'Không mở được camera.',6000); }
   R.cam.getVideoTracks()[0].onended=()=>{ if(R.cam) camToggle(); };
   Object.values(R.peers).forEach(attach); tune(); hb(); drawBar(); drawTiles(); }
 async function scrToggle(){ if(!CAN_SCREEN) return toast('Trình duyệt này không chia sẻ màn hình được.');
   if(R.scr){ R.scr.getTracks().forEach(t=>t.stop()); R.scr=null; Object.values(R.peers).forEach(attach); hb(); drawBar(); drawTiles(); return; }
   const other=Object.values(R.members).find(m=>m.scr&&m.id!==R.id); if(other) return toast(other.name+' đang chia sẻ màn hình. Mỗi lúc chỉ 1 người chia sẻ.',5000);
-  try{ R.scr=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30},width:{max:1920},height:{max:1080}},audio:false}); }
+  try{ R.scr=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30},width:{ideal:1920,max:2560},height:{ideal:1080,max:1440}},audio:false}); }
   catch(e){ return; }
   const tr=R.scr.getVideoTracks()[0]; try{ tr.contentHint='detail'; }catch(e){} tr.onended=()=>{ if(R.scr){ R.scr=null; Object.values(R.peers).forEach(attach); hb(); drawBar(); drawTiles(); } };
   Object.values(R.peers).forEach(attach); tune(); hb(); drawBar(); drawTiles(); }
@@ -455,7 +471,22 @@ function drawBar(){
   const on=(s,f)=>{ const e=$(s); if(e) e.onclick=f; };
   on('#bMic',micToggle); on('#bCam',camToggle); on('#bScr',scrToggle); on('#bSpk',spkToggle); on('#bGame',gamePick); on('#bLeave',()=>leave()); }
 $('#hLeave').innerHTML=I.leave; $('#hLeave').onclick=()=>leave();
-$('#hCode').onclick=()=>{ const u=location.origin+location.pathname+'#'+R.code; try{ navigator.clipboard.writeText(u); toast('Đã sao chép link mời. Gửi cho bạn bè để vào phòng!'); }catch(e){ toast('Mã phòng: '+R.code); } };
+function copy(t){ return new Promise(res=>{ const done=()=>res(true); const fb=()=>{ try{ const x=document.createElement('textarea'); x.value=t; x.setAttribute('readonly',''); x.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(x); x.select(); x.setSelectionRange(0,99999); const ok=document.execCommand('copy'); x.remove(); res(ok); }catch(e){ res(false); } };
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(done,fb); else fb(); }); }
+const roomLink=()=>location.origin+location.pathname+'#'+R.code;
+const inviteText=()=>'Vào phòng giao lưu "'+R.name+'" trên 1 Ván Board Game, nói chuyện và chơi game cùng mình nhé! Mã phòng: '+R.code+' · '+roomLink();
+$('#hCode').onclick=()=>copy(R.code).then(ok=>toast(ok?'Đã sao chép mã phòng '+R.code:'Mã phòng: '+R.code));
+$('#hInv').onclick=()=>invite();
+function invite(first){ const ov=document.createElement('div'); ov.className='ov'; const canShare=!!navigator.share;
+  ov.innerHTML=`<div class="bx inv-box"><button class="x">×</button><h3>${first?'Phòng đã sẵn sàng! Mời bạn bè vào':'Mời bạn vào phòng'}</h3><div class="note" style="margin:0 0 10px">Gửi mã hoặc link cho bạn bè. Ai bấm link là vào thẳng phòng này.</div>
+    <div class="ivc"><span>Mã phòng</span><b>${esc(R.code)}</b><button class="btn o" data-k="code">${I.copy} Sao chép mã</button></div>
+    <div class="ivl"><input readonly value="${esc(roomLink())}"><button class="btn w" data-k="link">${I.copy} Sao chép link</button></div>
+    <div class="ivs">${canShare?`<button class="btn o" data-k="share">${I.share} Gửi qua Zalo, Messenger…</button>`:''}<a class="btn w" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(roomLink())}">Đăng lên Facebook</a><button class="btn w" data-k="msg">${I.copy} Sao chép lời mời</button></div>
+    ${R.priv?'<div class="note">Đây là phòng riêng tư: không hiện ở danh sách, chỉ ai có mã hoặc link mới vào được.</div>':'<div class="note">Phòng công khai: mọi người cũng thấy phòng này trong mục Phòng giao lưu ở trang chủ.</div>'}</div>`;
+  document.body.appendChild(ov); ov.onclick=e=>{ if(e.target===ov||e.target.classList.contains('x')) ov.remove(); };
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+    if(k==='share'){ try{ await navigator.share({title:'Phòng giao lưu · 1 Ván Board Game',text:inviteText(),url:roomLink()}); }catch(e){} return; }
+    const t=k==='code'?R.code:k==='link'?roomLink():inviteText(); const ok=await copy(t); toast(ok?(k==='code'?'Đã sao chép mã '+R.code:k==='link'?'Đã sao chép link phòng':'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi'):'Không sao chép được, hãy chép tay: '+t,4000); }); }
 
 /* ---------- vẽ thành viên và khung hình ---------- */
 function list(){ return Object.values(R.members).sort((a,b)=>(a.j||0)-(b.j||0)); }
