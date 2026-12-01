@@ -772,5 +772,24 @@ $('#joinForm').addEventListener('submit',e=>{
   box.querySelectorAll('video').forEach(v=>{ v.removeAttribute('autoplay'); v.pause&&v.pause(); });
 })();
 </script>
+<script>
+/* phải đăng nhập mới được vào chơi; chưa đăng nhập vẫn xem web bình thường */
+(function(){
+  const P=()=>window.PBG;
+  const isPlay=el=>{ if(!el) return null;
+    const b=el.closest('[data-do]'); if(b) return b.dataset.do==='rules'?null:b;
+    const a=el.closest('a[data-go],#sideGames a,.room-act,.hero-play'); if(a) return a;
+    const c=el.closest('[data-open]'); if(c&&!el.closest('.g-rule,.g-heart,[data-fav]')) return el;
+    return null; };
+  document.addEventListener('click',e=>{ const t=isPlay(e.target); if(!t) return; const p=P(); if(!p||p.user) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    p.need(()=>{ if(t.tagName==='A'&&t.href) location.href=t.href; else t.click(); });
+  },true);
+  const jf=document.getElementById('joinForm');
+  if(jf) jf.addEventListener('submit',e=>{ const p=P(); if(!p||p.user) return; e.preventDefault(); e.stopImmediatePropagation(); p.need(()=>jf.requestSubmit()); },true);
+  const sync=()=>{ const p=P(); document.body.classList.toggle('logged-in',!!(p&&p.user)); };
+  setInterval(sync,1000); sync();
+})();
+</script>
 </body>
 </html>
