@@ -142,7 +142,11 @@
   .pj-ach .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#f1e6d2;flex:none}
   .pj-ach.ok .ic{background:linear-gradient(135deg,#ffe08a,#ffb23e)}
   .pj-ach .t{flex:1;font-size:13px} .pj-ach .t b{display:block;font-size:14px}
-  .pj-ach .rw{font-size:12px;color:#6b5a78;text-align:right}
+  .pj-ach .rw{font-size:12px;color:#6b5a78;display:grid;grid-template-columns:56px 92px;align-items:center;justify-items:start;column-gap:4px;flex:none}
+  .pj-ach .rw>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1}
+  .pj-ach .rw .pj-ic{vertical-align:middle}
+  .pj-ach .rw .av{grid-column:1/-1;justify-self:end;font-size:11.5px;color:#7c4dbb;margin-top:3px}
+  @media(max-width:420px){.pj-ach .rw{grid-template-columns:50px 84px;font-size:11.5px}}
   .pj-tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .pj-tier{text-align:center;font-size:12px;font-weight:800;padding:6px 2px;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px #ead9b8}
   .pj-tier img{width:58px;height:58px;object-fit:contain;display:block;margin:0 auto 2px}
@@ -190,7 +194,7 @@
   function close(){ ov.classList.remove('open'); const q=queue.shift(); if(q) setTimeout(q,250); }
   const queue=[]; const later=f=>{ if(ov.classList.contains('open')) queue.push(f); else f(); };
   function fly(txt,el){ const r=(el&&el.getBoundingClientRect())||{left:innerWidth/2,top:innerHeight/2,width:0}; const f=document.createElement('div'); f.className='pj-fly'; f.textContent=txt; f.style.left=(r.left+r.width/2-40)+'px'; f.style.top=(r.top-10)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1700); }
-  const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'',r.xp?`<span style="white-space:nowrap">${IC('i-exp',18)}+${r.xp} EXP</span>`:''].filter(Boolean).join(' ');
+  const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'<span></span>',r.xp?`<span>${IC('i-exp',18)}+${r.xp} EXP</span>`:'<span></span>'].join(' ');
 
   /* ---------- cộng thưởng (có báo lên cấp / lên rank) ---------- */
   function grant(r,why){ const g=G(); const L0=lvl(g.xp), T0=tier(L0.lv);
@@ -248,7 +252,7 @@
     const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Chơi ván nào cũng được EXP, thắng được nhiều hơn. Lên cấp để leo rank và mở ảnh đại diện.</div>${cardHTML(true)}
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/r${t.k}.webp" alt="">${t.name}<small>từ cấp ${t.from}</small></div>`).join('')}</div>
       <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
-      <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<br>+ ảnh đại diện':''}</div></div>`).join('')}`);
+      <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=tier(L.lv), S=dailyState();
     return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">Cấp ${L.lv} · ${L.cur}/${L.need} EXP · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${Math.round(L.cur*100/L.need)}%"></i></div></div></div>
