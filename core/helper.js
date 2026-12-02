@@ -18,7 +18,7 @@
   const toks=s=>norm(s).split(/\s+/).filter(w=>w&&!STOP.has(w));
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   async function load(){
-    if(DATA) return; const r=await fetch(ROOT+'core/help.json?v=5'); DATA=await r.json();
+    if(DATA) return; const r=await fetch(ROOT+'core/help.json?v=6'); DATA=await r.json();
     const df={}; DATA.forEach(d=>{ d._h=toks(d.h); d._x=toks(d.x); d._t=toks(d.t); d._all=new Set([...d._h,...d._x,...d._t]); d._xs=' '+norm(d.h+' '+d.x)+' '; d._tf={}; d._x.forEach(w=>d._tf[w]=(d._tf[w]||0)+1); d._all.forEach(w=>df[w]=(df[w]||0)+1); });
     IDF={}; const N=DATA.length; for(const w in df) IDF[w]=Math.log(1+N/df[w]);
   }
