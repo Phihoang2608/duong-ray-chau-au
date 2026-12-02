@@ -52,8 +52,10 @@ const DMART=(()=>{
     else if(sc==='falls'){ s+=hills(105,30,'#5f8f5a',r,3)+`<path d="M38 150 L48 70 L92 70 L102 150 Z" fill="#3f6a4a"/><path d="M52 70 L88 70 L94 150 L46 150 Z" fill="#e8f6ff"/>`+[0,1,2,3,4].map(i=>`<path d="M${56+i*7} 74 L${54+i*8} 146" stroke="#9fd3f5" stroke-width="1.5"/>`).join('')+`<ellipse cx="70" cy="148" rx="40" ry="6" fill="#fff" opacity=".8"/>`; }
     else if(sc==='terrace'){ s+=peaks(95,40,'#7a93a8',false,r,2); const cols=['#c9d96a','#a8c94f','#8fb83f','#d8c45a','#b8c94a','#9ab84a']; for(let i=0;i<6;i++){ const y=92+i*10; s+=`<path d="M0 ${y+8} Q70 ${y-6} 140 ${y+6} L140 150 L0 150 Z" fill="${cols[i]}" stroke="#6f8a35" stroke-width=".8"/>`; } }
     return s; }
+  /* tranh thẻ phong cảnh vẽ lại từ cảnh thật (assets/parks/<id>.webp); thẻ chưa có tranh dùng hình vẽ bằng code */
+  const PARK_ART=new Set(Array.from({length:28},(_,i)=>i));
   function parkCard(pid,o){ o=o||{}; const p=DM_PARKS[pid]; const cost=[]; DM_TOK.forEach(k=>{ for(let i=0;i<p.c[k];i++) cost.push(k); });
-    return `<div class="pk ${o.cls||''}" ${o.attr||''}><svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>
+    return `<div class="pk ${o.cls||''}" ${o.attr||''}>${PARK_ART.has(pid)?`<img class="pk-art" src="assets/parks/${pid}.webp?v=1" alt="${p.name}" loading="lazy" decoding="async">`:`<svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>`}
       <div class="pk-pt">${p.pts}</div>${o.rain?`<div class="pk-rain">${tok('W',20)}</div>`:''}
       <div class="pk-nm">${p.name}</div><div class="pk-cost">${cost.map(k=>tok(k,o.small?15:19)).join('')}</div>${o.foot||''}</div>`; }
   function cardBack(label,n){ return `<div class="pk back"><div class="bk-in"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="30" r="26" fill="none" stroke="#e8c36a" stroke-width="2"/><path d="M12 42 L26 20 L32 30 L38 24 L48 42 Z" fill="#e8c36a"/><circle cx="40" cy="18" r="4" fill="#e8c36a"/></svg><b>${label}</b><small>còn ${n}</small></div></div>`; }
