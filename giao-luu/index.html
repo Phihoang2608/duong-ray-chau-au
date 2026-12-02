@@ -110,7 +110,7 @@ input:focus{border-color:var(--blue)}
 .stage.has-scr .tiles{grid-template-columns:1fr!important;grid-template-rows:1fr auto;align-content:stretch}
 .stage.has-scr .main{aspect-ratio:auto;height:100%}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:0 12px}
-.strip .tile{width:170px;flex:none}
+.strip .tile{width:clamp(110px,calc((100% - 48px)/6),170px);flex:none}
 .bar{display:flex;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap}
 .cb{width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;background:var(--stage3);color:#fff;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .1s,background .15s}
 .cb:hover{transform:translateY(-2px)}
@@ -204,6 +204,8 @@ body.mb .pp .av{width:52px;height:52px;margin:8px 0 6px}
 body.mb .pp .i b{font-size:12px;max-width:72px}
 body.mb .pp .i small{justify-content:center}
 body.mb .pp .menu{position:absolute;right:0;top:0}
+body.mb .stage.has-scr .tiles,body.mb .tiles{grid-template-columns:var(--mc,1fr)!important;grid-template-rows:none;align-content:start;overflow-y:auto;overscroll-behavior:contain}body.mb .tile.scr{grid-column:1/-1;aspect-ratio:16/9}
+#hMsg{display:none}body.mb #hMsg{display:inline-flex}body.mb.inroom #msr-bub{display:none!important}
 body.mb .stage{display:none;grid-row:2;max-height:42vh;background:#0b0e1c}body.mb .stage.mbv{display:flex}body.mb .stage .bar{display:none}body.mb .tiles{padding:6px;gap:6px;align-content:start}body.mb .tile{aspect-ratio:4/3}
 body.mb .chat{grid-row:4;border:0;border-top:1px solid #262d47}
 body.mb .chat h3{display:none}
@@ -255,7 +257,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
 <div id="room" class="hide">
   <header>
     <div class="nm" id="hName">Phòng</div>
-    <button class="code" id="hCode" title="Bấm để sao chép mã phòng"></button><button class="code inv-b" id="hInv" title="Mời bạn vào phòng"></button>
+    <button class="code" id="hCode" title="Bấm để sao chép mã phòng"></button><button class="code inv-b" id="hInv" title="Mời bạn vào phòng"></button><button class="code inv-b" id="hMsg" title="Tin nhắn"></button>
     <span class="cnt" id="hCnt"></span>
     <span class="sp"></span>
     <button class="cb red" id="hLeave" style="width:40px;height:40px" title="Rời phòng"></button>
@@ -387,7 +389,7 @@ async function enter(code,opt){ if(!need()) return; opt=opt||{}; code=String(cod
   if(alive.length>=MAX){ leave(true); return toast('Phòng đã đủ '+MAX+' người.',5000); }
   if(!R.name) R.name='Phòng '+code;
   $('#lobby').classList.add('hide'); $('#room').classList.remove('hide'); document.body.classList.add('inroom'); $('#toast').classList.remove('show');
-  $('#hName').textContent=R.name; $('#hCode').innerHTML=I.copy+' '+code; $('#hInv').innerHTML=I.share+'<span class="ivt"> Mời bạn</span>';
+  $('#hName').textContent=R.name; $('#hCode').innerHTML=I.copy+' '+code; $('#hInv').innerHTML=I.share+'<span class="ivt"> Mời bạn</span>'; $('#hMsg').innerHTML=I.chat;
   try{ history.replaceState(null,'','#'+code); }catch(e){}
   wake(); drawBar(); drawAll(); sys('Bạn đã vào phòng. Bấm nút mic để nói, nút camera để bật hình. Không nghe thấy tiếng thì chạm vào màn hình một lần.');
   pub(base()+'ev',{t:'join',id:R.id,name:me().name}); if(R.isHost&&opt.host) setTimeout(()=>invite(true),600);
@@ -521,6 +523,7 @@ const roomLink=()=>location.origin+location.pathname+'#'+R.code;
 const inviteText=()=>'Vào phòng giao lưu "'+R.name+'" trên 1 Ván Board Game, nói chuyện và chơi game cùng mình nhé! Mã phòng: '+R.code+' · '+roomLink();
 $('#hCode').onclick=()=>copy(R.code).then(ok=>toast(ok?'Đã sao chép mã phòng '+R.code:'Mã phòng: '+R.code));
 $('#hInv').onclick=()=>invite();
+$('#hMsg').onclick=()=>{ try{ window.PBG&&PBG.openMsgr&&PBG.openMsgr(); }catch(e){} };
 function invite(first){ const ov=document.createElement('div'); ov.className='ov'; const canShare=!!navigator.share;
   ov.innerHTML=`<div class="bx inv-box"><button class="x">×</button><h3>${first?'Phòng đã sẵn sàng! Mời bạn bè vào':'Mời bạn vào phòng'}</h3><div class="note" style="margin:0 0 10px">Gửi mã hoặc link cho bạn bè. Ai bấm link là vào thẳng phòng này.</div>
     <div class="ivc"><span>Mã phòng</span><b>${esc(R.code)}</b><button class="btn o" data-k="code">${I.copy} Sao chép mã</button></div>
@@ -552,7 +555,7 @@ function drawTiles(){ if(!R.code) return; const st=$('#stage'), T=$('#tiles'), S
   st.classList.toggle('has-scr',!!scr);
   if(MOBILE){ const vt=tiles.filter(t=>t.track); st.classList.toggle('mbv',!!(scr||vt.length)); T.innerHTML=''; S.innerHTML=''; S.classList.add('hide');
     const all=(scr?[{m:scr.m,track:scr.track,key:scr.key,scr:1}]:[]).concat(vt.map(t=>({m:t.m,track:t.track,key:'c'+t.m.id})));
-    T.style.gridTemplateColumns=all.length<=1?'1fr':'1fr 1fr';
+    const nc=vt.length; T.style.setProperty('--mc',scr?`repeat(${Math.max(1,Math.min(4,nc))},1fr)`:(nc<=1?'1fr':nc<=4?'1fr 1fr':'1fr 1fr 1fr'));
     all.forEach(t=>{ const d=document.createElement('div'); d.className='tile'+(t.scr?' scr':'')+(t.m.id===R.id&&!t.scr?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id; d.appendChild(vid(t.key,t.track)); d.insertAdjacentHTML('beforeend',`<div class="lb">${t.scr?I.scr+' ':''}${esc(t.m.name)}${t.m.id===R.id?' (bạn)':''}</div>`); T.appendChild(d); });
     return; }
   const mk=(t,cls)=>{ const d=document.createElement('div'); d.className='tile '+(cls||'')+(t.m.id===R.id?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id;
