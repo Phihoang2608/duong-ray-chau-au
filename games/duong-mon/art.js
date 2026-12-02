@@ -3,22 +3,30 @@ const DMART=(()=>{
   let UID=0; const uid=()=>'d'+(UID++).toString(36);
   const rnd=seed=>{ let s=seed*9301+49297; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; };
   /* ---------- token ---------- */
-  const TCOL={F:['#4f9a4a','#2e6a33'],M:['#a9a7b3','#6d6b7a'],S:['#ffd24a','#f0a21a'],W:['#5fb2ea','#2f7dc4'],A:['#f08a4b','#c25a1f'],P:['#fffaf0','#d9cbb0']};
-  const ICON={
-    F:'<path d="M0 -13 L8 -2 H4 L10 6 H-10 L-4 -2 H-8 Z" fill="#fff"/><rect x="-1.6" y="6" width="3.2" height="5" fill="#fff"/>',
-    M:'<path d="M-11 9 L-2 -9 L3 0 L6 -4 L12 9 Z" fill="#fff"/><path d="M-2 -9 L-5 -3 L-2 -4 L1 -2 Z" fill="#c9c7d4"/>',
-    S:'<circle r="6" fill="#fff"/>'+[0,45,90,135,180,225,270,315].map(d=>`<rect x="-1.3" y="-12.5" width="2.6" height="4.5" rx="1.3" fill="#fff" transform="rotate(${d})"/>`).join(''),
-    W:'<path d="M0 -12 C5 -4 8 0 8 4 A8 8 0 0 1 -8 4 C-8 0 -5 -4 0 -12 Z" fill="#fff"/><path d="M-4 3 A4 4 0 0 0 0 8" stroke="#5fb2ea" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
-    A:'<ellipse cx="0" cy="4" rx="6" ry="5" fill="#fff"/><ellipse cx="-7" cy="-3" rx="2.6" ry="3.4" fill="#fff"/><ellipse cx="7" cy="-3" rx="2.6" ry="3.4" fill="#fff"/><ellipse cx="-3" cy="-8" rx="2.4" ry="3.2" fill="#fff"/><ellipse cx="3" cy="-8" rx="2.4" ry="3.2" fill="#fff"/>',
-    P:'<rect x="-9" y="-10" width="18" height="20" rx="1.5" fill="#fff" stroke="#c9b894"/><rect x="-7" y="-8" width="14" height="12" fill="#7cc0e8"/><path d="M-7 4 L-2 -2 L2 2 L4 0 L7 4 Z" fill="#4f9a4a"/><circle cx="4" cy="-5" r="1.8" fill="#ffd24a"/>'};
-  function tok(k,s){ s=s||26; const c=TCOL[k]||TCOL.P, id=uid();
-    if(k==='P') return `<svg class="tk" width="${s}" height="${s}" viewBox="-14 -14 28 28">${ICON.P}</svg>`;
-    return `<svg class="tk" width="${s}" height="${s}" viewBox="-14 -14 28 28"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></radialGradient></defs><circle r="13" fill="url(#${id})" stroke="rgba(0,0,0,.25)" stroke-width="1"/><circle r="11" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><g transform="scale(.82)">${ICON[k]}</g></svg>`; }
+  const TCOL={F:'#5a9e3f',M:'#e0612c',S:'#f7b52a',W:'#1fb3d1',A:'#a86a43',P:'#fffaf0'};
+  /* Token phẳng: chính hình dạng là token (không có nền tròn), viền sáng + bóng nhẹ */
+  const SHAPE={
+    F:'M0 -13.5 L6 -6 H3.5 L8.5 0 H5 L11 7 H2 V12.5 H-2 V7 H-11 L-5 0 H-8.5 L-3.5 -6 H-6 Z',
+    M:'M-13 11 L-6.5 -2 L-4 1.5 L1 -12.5 L5 -5 L7 -7.5 L13 11 Z',
+    S:'',
+    W:'M0 -13.5 C4.5 -6.5 9.5 -1 9.5 4 A9.5 9.5 0 0 1 -9.5 4 C-9.5 -1 -4.5 -6.5 0 -13.5 Z',
+    A:'M-11 -1 C-11 -4 -8 -5 -4 -5 L5 -5 L7 -8 L6.5 -12 L8 -12 L8.6 -9 L10 -13 L11.4 -12.5 L10 -8.6 L12.5 -10 L13 -8.8 L10 -6.5 L12.8 -4.6 L12 -3 L9 -3.6 L7.5 0 L7.5 2 L8.6 11 L6.4 11 L5 4 L-5 4 L-6 11 L-8.2 11 L-8.6 3 C-10.4 2 -11 1 -11 -1 Z'};
+  function sunPath(){ let d=''; for(let i=0;i<16;i++){ const r=i%2?7.6:13.2, a=Math.PI*2*i/16-Math.PI/2; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)+' '; } return d+'Z'; }
+  SHAPE.S=sunPath();
+  const DETAIL={
+    F:'', M:'<path d="M1 -12.5 L-1.6 -7.2 L0.6 -8 L1.6 -6.4 L3 -8.8 Z" fill="#fff" opacity=".85"/>',
+    S:'<circle r="5.2" fill="#ffe089"/>', W:'<path d="M-4.5 3 A5 5 0 0 0 0 8.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/>',
+    A:'<circle cx="9.6" cy="-5.4" r=".9" fill="#3a2414"/>'};
+  const ICON={P:'<rect x="-10" y="-12" width="20" height="24" rx="1.6" fill="#fffaf0" stroke="#c9b894" stroke-width="1"/><rect x="-8" y="-10" width="16" height="15" fill="#f3a04a"/><rect x="-8" y="-10" width="16" height="6" fill="#e0612c"/><circle cx="3" cy="-3" r="3.2" fill="#ffe089"/><path d="M-8 5 L-3 -2 L0 1.5 L2.5 -0.5 L8 5 Z" fill="#6b3f2a"/><path d="M-3 -2 L-4.4 0 L-2.6 -0.6 Z" fill="#fff"/>'};
+  function tok(k,s){ s=s||26;
+    if(k==='P'||!SHAPE[k]) return `<svg class="tk" width="${s}" height="${s}" viewBox="-14 -14 28 28">${ICON.P}</svg>`;
+    return `<svg class="tk" width="${s}" height="${s}" viewBox="-14.5 -14.5 29 29" style="filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.3))"><path d="${SHAPE[k]}" fill="${TCOL[k]}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>${DETAIL[k]||''}</svg>`; }
   function camera(s){ s=s||30; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3a3f52"/><rect x="10" y="5" width="9" height="6" rx="2" fill="#3a3f52"/><circle cx="16" cy="18" r="7" fill="#9fd3f5" stroke="#cfd6e6" stroke-width="2.5"/><circle cx="14" cy="16" r="2" fill="#fff" opacity=".8"/><rect x="23" y="12" width="4" height="2.4" rx="1" fill="#ffd24a"/></svg>`; }
   function firstMark(s){ s=s||30; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2f5d3a" stroke="#e8c36a" stroke-width="2.5"/><path d="M16 5 L19 16 L16 27 L13 16 Z" fill="#e8c36a"/><path d="M16 5 L19 16 L13 16 Z" fill="#fff3c9"/><circle cx="16" cy="16" r="2" fill="#2f5d3a"/></svg>`; }
-  function hiker(col,s,dim){ s=s||26; return `<svg class="hk" width="${s}" height="${Math.round(s*1.2)}" viewBox="0 0 30 36" style="${dim?'opacity:.45':''}"><ellipse cx="15" cy="34" rx="9" ry="2" fill="rgba(0,0,0,.25)"/><rect x="17" y="12" width="8" height="12" rx="3" fill="${shade(col,-35)}"/><path d="M15 3 a5 5 0 1 1 0 10 a5 5 0 1 1 0-10 M7 33 L9 16 Q15 12 21 16 L23 33 L18 33 L15 25 L12 33 Z" fill="${col}" stroke="${shade(col,-45)}" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 6 Q15 0 20 6 Z" fill="${shade(col,-30)}"/></svg>`; }
-  function fire(lit,s){ s=s||24; return lit?`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 21 L20 17 M4 17 L20 21" stroke="#7a4a22" stroke-width="2.5" stroke-linecap="round"/><path d="M12 2 C15 6 18 9 17 13 A5 5 0 0 1 7 13 C6 10 9 9 10 5 C11 8 12 9 12 2 Z" fill="#ff8a1e"/><path d="M12 8 C14 10 15 12 14 14 A2.4 2.4 0 0 1 10 14 C10 12 11 11 12 8 Z" fill="#ffe27a"/></svg>`
-    :`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 21 L20 17 M4 17 L20 21" stroke="#6b6155" stroke-width="2.5" stroke-linecap="round"/><path d="M10 14 q-2 -4 1 -7 M14 13 q2 -3 -1 -6" stroke="#b7aea2" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`; }
+  function hiker(col,s,dim){ s=s||26; const dk=shade(col,-40);
+    return `<svg class="hk" width="${s}" height="${Math.round(s*1.2)}" viewBox="0 0 30 36" style="${dim?'opacity:.45;':''}filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))"><path d="M15 1.5 a5.2 5.2 0 0 1 5.2 5.2 a5.2 5.2 0 0 1 -2 4.1 L22.5 12 Q25.5 13 25.5 16.5 L25.5 25 L22 25 L22.5 34 L16.8 34 L15 26 L13.2 34 L7.5 34 L8 25 L5 24.5 L5.5 15 Q6.5 12 11.8 10.8 a5.2 5.2 0 0 1 -2 -4.1 A5.2 5.2 0 0 1 15 1.5 Z" fill="${col}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 6 Q15 2.5 19 6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M12 14 L12 22 M18 14 L18 22 M11 22 H19" stroke="${dk}" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M27.5 13 L26.5 34" stroke="${dk}" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
+  function fire(lit,s){ s=s||24; const c=lit?'#e0612c':'#b9b2a6';
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><path d="M12 1.5 Q13.5 1.5 14.4 3 L22.3 17.8 Q23.4 20.6 20.4 21.6 Q12 23.4 3.6 21.6 Q.6 20.6 1.7 17.8 L9.6 3 Q10.5 1.5 12 1.5 Z" fill="${c}" stroke="#fff" stroke-width="1.2"/>${lit?'<path d="M12 6.5 C14 9 15.6 10.6 15 13.4 A3.2 3.2 0 0 1 9 13.4 C8.6 11.6 10.2 10.6 10.6 8.6 C11.4 10 12 10.4 12 6.5 Z" fill="#fff"/>':''}<path d="M6.5 18.6 L17.5 15.6 M6.5 15.6 L17.5 18.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`; }
   function shade(hex,p){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(v+(p/100)*255))); return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1); }
 
   /* ---------- tranh vườn (poster) ---------- */
