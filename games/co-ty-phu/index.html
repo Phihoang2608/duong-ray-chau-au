@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Cờ Tỷ Phú – game mua đất kiểu Monopoly online | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cờ Tỷ Phú – game mua đất kiểu Monopoly online | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cờ Tỷ Phú – game mua đất kiểu Monopoly online | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Cờ Tỷ Phú","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/","description":"Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.","genre":"Board game kinh tế","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":6},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Cờ Tỷ Phú","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/co-ty-phu/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cờ Tỷ Phú">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261202f5"></script>
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+<script>
+Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', diceOrder:true, id:'co-ty-phu', prefix:'tp', title:'Cờ Tỷ Phú', tagline:'Mua đất, xây nhà, thu tiền thuê, trở thành tỷ phú',
+  minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:2, turnLimit:90, botDelay:800, difficulty:true,
+  newGame:TP.newGame, apply:TP.apply, tick:TP.tick, whoActs:TP.whoActs, botAction:TP.botAction, timeoutAction:TP.timeoutAction,
+  render:TPUI.render, tickView:TPUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> trở thành tỷ phú duy nhất: làm các đối thủ phá sản và thu hết tài sản.</p>
+  <p><b>Mỗi lượt:</b> tung 2 xúc xắc, đi theo số điểm. Ra đôi thì được tung tiếp, ra đôi 3 lần liền thì vào tù.</p>
+  <p><b>Đất chưa có chủ:</b> mua theo giá in trên ô. Không mua thì ngân hàng đấu giá cho cả bàn. <b>Đất có chủ:</b> trả tiền thuê. Có đủ bộ màu thì thuê gấp đôi, xây nhà và khách sạn thì thuê rất cao.</p>
+  <p><b>Xây nhà:</b> cần đủ bộ màu, xây đều các ô (mỗi ô hơn nhau tối đa 1 nhà), tối đa 4 nhà rồi lên khách sạn. Ngân hàng có 32 nhà và 12 khách sạn.</p>
+  <p><b>Thế chấp:</b> nhận một nửa giá đất, mất tiền thuê ô đó. Chuộc lại trả thêm 10%.</p>
+  <p><b>Ô đặc biệt:</b> XUẤT PHÁT (qua là nhận 200), Cơ Hội, Khí Vận, thuế, Nhà tù, Bãi đỗ xe, Vào tù.</p>
+  <p><b>Nhà tù:</b> ra bằng cách tung ra đôi, nộp 50 hoặc dùng thẻ ra tù. Quá 3 lượt phải nộp 50.</p>
+  <p><b>Trao đổi:</b> chạm tên người chơi để đề nghị đổi đất và tiền. <b>Hết tiền:</b> bán nhà, thế chấp, không đủ thì phá sản.</p>
+  <p><b>Số người:</b> 2 đến 6 người (thiếu thì thêm máy).</p>` });
+</script>
+</body>
+</html>
