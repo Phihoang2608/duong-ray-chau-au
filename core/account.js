@@ -27,7 +27,7 @@
   #pbg-fab .on{display:inline-flex;align-items:center;gap:3px;font-weight:normal;font-size:12px;color:#bdf5c9}
   #pbg-fab .on::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
   #pbg-fab .bd{min-width:16px;height:16px;border-radius:8px;background:#ef4444;color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
-  body.ingame #pbg-fab,body:has(.tb-top) #pbg-fab{display:none!important}
+  #pbg-fab{display:none!important}
   body:not(.ingame) .tb-screen{padding-bottom:76px!important}
   #pbg-topfr .bd{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#EF4444;color:#fff;font-size:11px;padding:0 4px;margin-left:4px}
   #pbg-dr{position:fixed;top:0;right:0;bottom:0;width:min(360px,94vw);z-index:9500;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;
@@ -389,13 +389,14 @@
   function mqttStart(){ if(P.mq) return; const go=()=>{ let bi=0; const conn=()=>{ const c=mqtt.connect(BROKERS[bi%BROKERS.length],{clientId:'pbg_'+P.myId+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
         will:{topic:TP+'on/'+P.myId,payload:'',retain:true,qos:0}});
       P.mq=c; let ok=false;
-      c.on('connect',()=>{ ok=true; c.subscribe(TP+'on/+'); c.subscribe(TP+'chat'); c.subscribe(TP+'chathist'); c.subscribe(TP+'u/'+P.myId); if(P.user) c.subscribe(TP+'u/'+P.user.uid); publish(); setTimeout(()=>{ P.firstSync=false; },3500); });
+      c.on('connect',()=>{ ok=true; c.subscribe(TP+'on/+'); c.subscribe(TP+'chat'); c.subscribe(TP+'chathist'); c.subscribe(TP+'u/'+P.myId); if(P.user) c.subscribe(TP+'u/'+P.user.uid); publish(); try{ P.onMq&&P.onMq(c); }catch(e){} setTimeout(()=>{ P.firstSync=false; },3500); });
       c.on('message',(t,m)=>onMsg(t,m.toString()));
       c.on('error',()=>{}); setTimeout(()=>{ if(!ok){ try{ c.end(true); }catch(e){} bi++; P.mq=null; conn(); } },9000); };
       conn(); if(P._iv) return; P._iv=1; setInterval(publish,60000); setInterval(()=>{ const now=Date.now(); let ch=false; for(const k in P.online){ if(now-P.online[k].ts>200000){ delete P.online[k]; ch=true; } } if(ch){ fab(); drawDr(); } else drawDr(); },30000);
       addEventListener('pagehide',()=>{ try{ P.mq.publish(TP+'on/'+P.myId,'',{retain:true}); }catch(e){} }); };
     if(window.mqtt) go(); else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{}); }
   function onMsg(t,m){
+    try{ if(P.msgrMsg&&P.msgrMsg(t,m)) return; }catch(e){ console.warn(e); }
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
     if(t.startsWith(TP+'on/')){ const id=t.slice((TP+'on/').length); if(!m){ if(P.online[id]){ delete P.online[id]; fab(); drawDr(); } return; }
       let o; try{ o=JSON.parse(m); }catch(e){ return; } if(Date.now()-o.ts>200000) return;
@@ -450,8 +451,8 @@
         <div class="pbg-st"><div><b>${g}</b><span>Ván đã chơi</span></div><div><b>${w}</b><span>Ván thắng</span></div><div><b>${g?Math.round(w*100/g):0}%</b><span>Tỉ lệ thắng</span></div><div><b>${Math.floor((st.minutes||0)/60)}g ${(st.minutes||0)%60}p</b><span>Thời gian chơi</span></div><div><b>${v.createdAt?new Date(v.createdAt).toLocaleDateString('vi-VN'):'—'}</b><span>Ngày tham gia</span></div><div><b>${Object.keys(by).length}</b><span>Game đã chơi</span></div></div>
         ${H.length?`<div class="pbg-h">Ván gần đây</div>`+H.map(h=>`<div class="pbg-hi ${h.win?'w':'l'}"><div class="r1"><b>${esc(h.title)}</b><span class="res">${h.win?'Thắng':'Thua'}</span></div><div class="r2">${new Date(h.t).toLocaleDateString('vi-VN')} · ${h.mins} phút${h.pts!=null?' · '+h.pts+' điểm':''}</div></div>`).join(''):''}
         <div class="row2">${!P.user?`<button class="pbg-b g" data-l>Đăng nhập để kết bạn</button>`:uid===P.user.uid?'':fr==='friend'?'<button class="pbg-b" disabled>Đã là bạn bè</button>':fr==='outgoing'?'<button class="pbg-b" disabled>Đã gửi lời mời</button>':fr==='incoming'?'<button class="pbg-b g" data-acc>Đồng ý kết bạn</button>':'<button class="pbg-b g" data-add>+ Kết bạn</button>'}${P.room&&o&&o.id!==P.myId?'<button class="pbg-b y" data-inv>Mời vào phòng</button>':''}</div>
-        <button class="skip">Đóng</button></div>`;
-      const q=x=>b.querySelector(x); q('.skip').onclick=closeLogin; if(q('[data-l]')) q('[data-l]').onclick=()=>openLogin();
+        ${P.user&&uid!==P.user.uid&&P.openDM?'<button class="pbg-b y" data-dmsg>💬 Nhắn tin</button>':''}<button class="skip">Đóng</button></div>`;
+      const q=x=>b.querySelector(x); q('.skip').onclick=closeLogin; if(q('[data-dmsg]')) q('[data-dmsg]').onclick=()=>{ closeLogin(); P.openDM({uid,name:v.name||(info&&info.name),av:v.avatar||(info&&info.av)}); }; if(q('[data-l]')) q('[data-l]').onclick=()=>openLogin();
       if(q('[data-add]')) q('[data-add]').onclick=()=>{ P.addFriend(uid,{name:v.name||(info&&info.name),av:v.avatar||(info&&info.av)}); setTimeout(()=>profile(uid,info),400); };
       if(q('[data-acc]')) q('[data-acc]').onclick=()=>{ acceptFriend(uid); setTimeout(()=>profile(uid,info),400); };
       if(q('[data-inv]')) q('[data-inv]').onclick=()=>{ invite(o.id); q('[data-inv]').disabled=true; }; };
@@ -493,7 +494,7 @@
     f.onsubmit=e=>{ e.preventDefault(); const v=inp.value; inp.value=''; sendChat(v); setTimeout(()=>{ const i=document.querySelector('#'+root.id+' .pbg-cin input'); i&&i.focus(); },30); }; }
   function drawChat(){ const keep=id=>{ const r=document.getElementById(id); if(!r) return; const inp=r.querySelector('input'), v=inp?inp.value:'', foc=document.activeElement===inp; r.outerHTML=chatBox(id); const n=document.getElementById(id); bindChat(n); if(v){ n.querySelector('input').value=v; } if(foc) n.querySelector('input').focus(); };
     keep('pbg-chat-hub'); if($('#pbg-dr').classList.contains('open')&&TAB==='chat'){ P.unread=0; keep('pbg-chat-dr'); } fab(); hubSide(); }
-  P.sendChat=sendChat;
+  P.sendChat=sendChat; P.esc=esc; P.avHTML=avHTML; P.myCard=myCard; P.TP=TP; P.openLogin=(m,k)=>openLogin(m,k); P.findUsers=(q)=>{ const ql=String(q||'').toLowerCase(); return uref('x').parent.where('nameLower','>=',ql).where('nameLower','<=',ql+'\uf8ff').limit(10).get().then(s=>s.docs.filter(d=>!P.user||d.id!==P.user.uid).map(d=>({uid:d.id,name:d.data().name,av:d.data().avatar}))); }; P.isOn=uid=>Object.values(P.online).some(o=>o.uid===uid); P.closeDr=()=>closeDr();
 
 
   /* ---------- trang chủ: khung Bạn bè + Trò chuyện + nút trên thanh đầu ---------- */
@@ -582,7 +583,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup();
+  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=1').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
@@ -592,7 +593,7 @@
     load(BASE+'fbconfig.js').catch(()=>{}).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey){ unGate(); fab(); return; }
       return load(CDN+'firebase-app-compat.js').then(()=>Promise.all([load(CDN+'firebase-auth-compat.js'),load(CDN+'firebase-firestore-compat.js')])).then(()=>{
         firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
-        P.auth.onAuthStateChanged(u=>{ P.user=u; P.friends={}; if(P.unsubF){ P.unsubF(); P.unsubF=null; }
+        P.auth.onAuthStateChanged(u=>{ P.user=u; P.friends={}; setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
           if(!u){ P.prof=null; P.myId=ls.get('pbg-id'); republishId(); fab(); drawDr(); drawChat(); if(IS_GAME){ LOCK=true; gated=true; openLogin('Đăng nhập để vào chơi. Chỉ mất vài giây!'); } return; }
           if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; setTimeout(()=>location.reload(),300); } }
           if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
