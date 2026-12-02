@@ -10,6 +10,7 @@
   /* Mặc định: gọi Gemini qua Firebase AI Logic của project phiboardgames (không lộ key). */
   const USE_FB=true, FB_V='13.4.0', FB_MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest'];
   const FB_CFG=window.PBG_FB||{apiKey:"AIzaSyCUTssxmITe0iQqiACOxRCuxv8HxljysgM",authDomain:"phiboardgames.firebaseapp.com",projectId:"phiboardgames",storageBucket:"phiboardgames.firebasestorage.app",messagingSenderId:"97323566165",appId:"1:97323566165:web:d25c3c87fd713eb40c80dc"};
+  const RC_KEY='6LfW_jwuAAAAAFQkOwfNn1nler39CuewWd6pEf4Q'; /* khóa site reCAPTCHA (Fraud Defense) cho App Check — khóa công khai */
   let FBAI=null, FBI=0;
   let DATA=null, IDF=null, GAME='', box=null, busy=false, HIST=[], MODEL=null;
   const STOP=new Set('la va thi co khong the nao gi sao cua cho voi minh toi ban em anh oi a a nhe nhi duoc bi o tren duoi khi neu de ma cung nhu vay nay do roi chua vao ra mot cac nhung bao nhieu lam the nao duoc khong vay ha hả'.split(' '));
@@ -66,7 +67,10 @@
 
   async function fbLoad(){ if(FBAI) return FBAI;
     const A=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`), I=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-ai.js`);
-    const app=A.getApps().find(x=>x.name==='pbg-help')||A.initializeApp(FB_CFG,'pbg-help');
+    let app=A.getApps().find(x=>x.name==='pbg-help');
+    if(!app){ app=A.initializeApp(FB_CFG,'pbg-help');
+      const C=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app-check.js`);
+      C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RC_KEY),isTokenAutoRefreshEnabled:true}); }
     FBAI={I,ai:I.getAI(app,{backend:new I.GoogleAIBackend()})}; return FBAI; }
   async function fbAsk(sys,contents){ const {I,ai}=await fbLoad(); let err;
     for(let k=FBI;k<FB_MODELS.length;k++){
