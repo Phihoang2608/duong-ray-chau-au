@@ -286,3 +286,11 @@ img.sec:not(.back){aspect-ratio:420/700;background:#2a1b12;min-height:20px}
 
 img.sec.back{aspect-ratio:420/652;background:#15100c;border:0}
 .sh .hc .sec.back{border-radius:3px}
+
+.turnbn{position:fixed;left:50%;top:42%;z-index:9998;transform:translate(-50%,-50%);text-align:center;pointer-events:none;padding:14px 34px;border-radius:14px;background:rgba(18,12,8,.92);border:2px solid #b8964a;box-shadow:0 8px 30px rgba(0,0,0,.6);color:#f1e4c3;font-family:"Times New Roman",serif;animation:tbn 1.5s ease both}
+.turnbn b{display:block;font-size:24px;color:#e8c36a;letter-spacing:.5px}.turnbn small{display:block;font-size:14px;opacity:.85;margin:3px 0}
+.turnbn.me{padding:26px 64px;border-color:#ffd84a;animation:tbm 1.9s ease both}.turnbn.me b{font-size:42px;color:#ffd84a;text-shadow:0 0 18px rgba(255,216,74,.55)}.turnbn.me small{font-size:16px}
+@keyframes tbn{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}15%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+@keyframes tbm{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(1.05)}}
+@media(max-width:640px){.turnbn.me{padding:20px 30px}.turnbn.me b{font-size:30px}}
+.drawc{z-index:9997}

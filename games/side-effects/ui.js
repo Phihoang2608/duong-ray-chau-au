@@ -1,6 +1,6 @@
 /* ===================== SIDE EFFECTS — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
 const SEUI=(()=>{
-  const V={v:0,k:''}; let root=null, sel=-1, lastEv=-1, lastGid='', snap=null, fxTimer=null, lastPhase='', lastTurn=-1;
+  const V={v:0,k:''}; let root=null, sel=-1, lastEv=-1, lastGid='', snap=null, fxTimer=null, lastPhase='', lastTurn=-1, lastCur=-1, lastLens=null;
   const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
   /* CHẾ ĐỘ NHẸ cho máy yếu: tự nhận diện (ít nhân CPU, ít RAM, khung hình thấp) hoặc người chơi tự chọn */
   let fpsLow=false;
@@ -125,9 +125,27 @@ const SEUI=(()=>{
     const a0=Math.PI*(n>=4?0.98:0.86), a1=Math.PI*(n>=4?0.02:0.14), t=i/(n-1), a=a0+(a1-a0)*t;
     return {x:50+42*Math.cos(a), y:54-44*Math.sin(a)}; }
   function evCard(ev){ if(!ev||!ev.k) return null; if(ev.k==='give') return 'd:'+ev.d; if(ev.k==='drug') return 'r:'+ev.d; if(ev.k==='ther') return 't'; if(ev.k==='epi') return 'e'; return null; }
+  /* chuyển lượt: khung thông báo + hiệu ứng rút bài */
+  function turnFx(S,ME,prev,evDelay,drawn){
+    const nm=i=>Table.API.esc(S.seats[i].name), mine=ME>=0&&S.cur===ME, cur=S.cur;
+    setTimeout(()=>{
+      document.querySelectorAll('.turnbn').forEach(x=>x.remove());
+      const b=document.createElement('div'); b.className='turnbn'+(mine?' me':'');
+      b.innerHTML=(prev>=0&&prev!==cur?`<small>${prev===ME?'Bạn':nm(prev)} đã kết thúc lượt</small>`:'')+`<b>${mine?'Đến lượt bạn!':'Lượt của '+nm(cur)}</b>`+(drawn>0?`<small>${mine?'Bạn':nm(cur)} rút ${drawn} lá bài</small>`:'');
+      document.body.appendChild(b); setTimeout(()=>b.remove(),mine?1900:1500);
+      if(drawn>0) setTimeout(()=>{
+        const deck=rc('#se .piles .pc'), to=cur===ME?(rc('#se .sehand')||rc('#se .seme')):rc(`#se .seat[data-give="${cur}"]`); if(!deck||!to) return;
+        const W=innerWidth<640?44:64, pos=r=>`translate(${r.left+r.width/2-W/2}px,${r.top+r.height/2-W*.75}px)`;
+        for(let k=0;k<drawn;k++){ const el=document.createElement('div'); el.className='flyc drawc'; el.style.cssText=`width:${W}px`; el.innerHTML=SEArt.back(); document.body.appendChild(el);
+          const dx=(k-(drawn-1)/2)*36;
+          el.animate([{transform:pos(deck)+' scale(1)',opacity:1,offset:0},{transform:pos(to)+` translateX(${dx}px) scale(.9) rotate(${k?6:-6}deg)`,opacity:1,offset:.85},{transform:pos(to)+` translateX(${dx}px) scale(.7)`,opacity:0,offset:1}],{duration:650,delay:k*220,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+          setTimeout(()=>el.remove(),650+k*220+80); }
+      },mine?650:350);
+    },evDelay);
+  }
   function render(S,ME,api){
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="se"></div>'; root=$('#se'); root.addEventListener('click',onClick); }
-    if(S.gid!==lastGid){ lastGid=S.gid; sel=-1; lastEv=S.ev.n; snap=null; }
+    if(S.gid!==lastGid){ lastGid=S.gid; sel=-1; lastEv=S.ev.n; snap=null; lastCur=-1; lastLens=null; }
     const v=ME>=0?ME:0, me=S.seats[v], myTurn=ME>=0&&S.cur===ME&&S.phase!=='over', P=S.pending;
     V.v=v; document.body.classList.toggle('se-lite',lite());
     const hand=S.hand[v]; if(sel>=hand.length) sel=-1;
@@ -164,7 +182,10 @@ const SEUI=(()=>{
       <div class="sefeed">${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<b>${api.esc(S.seats[f.seat].name)}</b> `:''}${api.esc(f.txt)}</div>`).join('')}</div>
       <p class="senote">Trò chơi chỉ để giải trí. Các vấn đề tâm lý ngoài đời thật rất đáng được quan tâm; nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
     root.innerHTML=h;
-    if(S.ev.n!==lastEv){ const first=lastEv<0; lastEv=S.ev.n; if(!first) playFx(S.ev,S,ME); }
+    const evNew=S.ev.n!==lastEv;
+    if(evNew){ const first=lastEv<0; lastEv=S.ev.n; if(!first) playFx(S.ev,S,ME); }
+    if(S.phase!=='over'&&lastCur>=0&&S.cur!==lastCur&&lastLens){ turnFx(S,ME,lastCur,evNew?1500:150,S.hand[S.cur].length-lastLens[S.cur]); }
+    if(S.phase!=='over'){ lastCur=S.cur; } lastLens=S.hand.map(h=>h.length);
     if(S.phase==='over'&&lastPhase!=='over'){ setTimeout(()=>{ SND.win(); FX.confetti(innerWidth/2,innerHeight*.35,110); },900); }
     if(myTurn&&lastTurn!==S.cur+':'+S.plays&&S.plays===0&&S.phase==='turn'){ SFX.turn&&SFX.turn(); }
     lastPhase=S.phase; lastTurn=S.cur+':'+S.plays;
