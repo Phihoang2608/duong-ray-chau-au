@@ -94,7 +94,7 @@ const DM=(()=>{
     S.seats.forEach((s,i)=>{ if(s.bot) S.P[i].year=S.P[i].yopts[0]; });
     checkYearDone(S,t); return S; }
   const DM_STOPS=9; /* 9 điểm dừng cố định giữa Đầu đường và Cuối đường, mỗi mùa xếp lại thứ tự */
-  function buildTrail(S){ const all=shuffle(DM_BASIC.slice()); S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
+  function buildTrail(S){ const all=shuffle(DM_BASIC.filter(k=>k!=='tram')); all.splice(4,0,'tram'); /* Trạm phong cảnh luôn ở ô thứ 5 */ S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
   function startSeason(S){ const se=season(S); S.wx={}; let k=0; for(let i=2;i<S.trail.length-1;i++){ S.wx[i]=se.w[k%se.w.length]; k++; }
     S.P.forEach(P=>{ P.h=[0,0]; }); S.fhTaken=false; S.gearN=0; S.prain={}; S.moonDone=false;
     if(se.eff==='rain') S.pvis.forEach(id=>{ S.prain[id]=1; });
