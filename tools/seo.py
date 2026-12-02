@@ -32,6 +32,8 @@ G = {
    'Chơi Băng Cướp (The Gang) online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
  'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài kiểu Scout online',
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',
+   'Chơi Rừng Tranh Bá online: 4 phe Mèo, Chim, Liên Minh, Lang Thang với 4 cách chơi khác nhau trên cùng bản đồ rừng, đạt 30 điểm để thắng. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Root'),
  'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
    'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật. Lối chơi kiểu Harmonies, có bản mở rộng.', '2–4', 'Board game xếp ô', 'assets/cover.jpg', 'Harmonies'),
  'tiec-sushi': ('Tiệc Sushi Chuyền Tay', 'Tiệc Sushi Chuyền Tay – Sushi Go online tiếng Việt',
