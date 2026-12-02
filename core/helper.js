@@ -7,6 +7,10 @@
   /* ===== CẤU HÌNH AI: dán API key Gemini vào AI_KEY (key đã giới hạn chỉ chạy trên tên miền web). Bỏ trống = chỉ tìm trong luật ===== */
   const AI_KEY=window.HELP_AI_KEY||'';
   const AI_PREF=['flash-lite','flash'];
+  /* Mặc định: gọi Gemini qua Firebase AI Logic của project phiboardgames (không lộ key). */
+  const USE_FB=true, FB_V='13.4.0', FB_MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest'];
+  const FB_CFG=window.PBG_FB||{apiKey:"AIzaSyCUTssxmITe0iQqiACOxRCuxv8HxljysgM",authDomain:"phiboardgames.firebaseapp.com",projectId:"phiboardgames",storageBucket:"phiboardgames.firebasestorage.app",messagingSenderId:"97323566165",appId:"1:97323566165:web:d25c3c87fd713eb40c80dc"};
+  let FBAI=null, FBI=0;
   let DATA=null, IDF=null, GAME='', box=null, busy=false, HIST=[], MODEL=null;
   const STOP=new Set('la va thi co khong the nao gi sao cua cho voi minh toi ban em anh oi a a nhe nhi duoc bi o tren duoi khi neu de ma cung nhu vay nay do roi chua vao ra mot cac nhung bao nhieu lam the nao duoc khong vay ha hả'.split(' '));
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]+/g,' ');
@@ -57,13 +61,27 @@
       const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0), pv=n=>/preview/.test(n)?1:0;
       for(const pf of AI_PREF){ const c=ms.filter(n=>pf==='flash'?!/lite/.test(n):/lite/.test(n)).sort((a,b)=>pv(a)-pv(b)||ver(b)-ver(a)); if(c.length){ MODEL=c[0]; break; } }
     }catch(e){}
-    MODEL=MODEL||'gemini-2.5-flash-lite'; try{ sessionStorage.setItem('hp-model',MODEL); }catch(e){} return MODEL;
+    MODEL=MODEL||'gemini-flash-lite-latest'; try{ sessionStorage.setItem('hp-model',MODEL); }catch(e){} return MODEL;
   }
+
+  async function fbLoad(){ if(FBAI) return FBAI;
+    const A=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`), I=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-ai.js`);
+    const app=A.getApps().find(x=>x.name==='pbg-help')||A.initializeApp(FB_CFG,'pbg-help');
+    FBAI={I,ai:I.getAI(app,{backend:new I.GoogleAIBackend()})}; return FBAI; }
+  async function fbAsk(sys,contents){ const {I,ai}=await fbLoad(); let err;
+    for(let k=FBI;k<FB_MODELS.length;k++){
+      try{ const m=I.getGenerativeModel(ai,{model:FB_MODELS[k],systemInstruction:sys,generationConfig:{temperature:.3,maxOutputTokens:500}});
+        const r=await Promise.race([m.generateContent({contents}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))]);
+        const t=(r.response.text()||'').trim(); if(!t) throw new Error('empty'); FBI=k; return t;
+      }catch(e){ err=e; if(!/not.?found|404|no longer available|unsupported/i.test(String(e&&e.message))) break; }
+    }
+    throw err||new Error('fb'); }
   function quota(){ try{ const d=new Date().toISOString().slice(0,10); const o=JSON.parse(localStorage.getItem('hp-q')||'{}'); if(o.d!==d){ o.d=d; o.n=0; } if(o.n>=40) return false; o.n++; localStorage.setItem('hp-q',JSON.stringify(o)); return true; }catch(e){ return true; } }
   async function askAI(q,hits){
     const ctx=hits.map((r,i)=>`[${i+1}] ${r.d.t} — ${r.d.h}\n${r.d.x.slice(0,1400)}`).join('\n\n');
     const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game (chơi board game online miễn phí). Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 120 chữ), dùng gạch đầu dòng "- " khi liệt kê. Chỉ dựa vào TÀI LIỆU bên dưới; nếu tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116. Không bịa luật. Không dùng markdown in đậm.'+(GAME?' Người hỏi đang ở trong game có id "'+GAME+'".':'');
     const contents=[...HIST.slice(-4),{role:'user',parts:[{text:'TÀI LIỆU:\n'+ctx+'\n\nCÂU HỎI: '+q}]}];
+    if(!AI_KEY&&USE_FB){ const t=await fbAsk(sys,contents); HIST.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]}); if(HIST.length>8) HIST=HIST.slice(-8); return t; }
     const m=await pickModel();
     const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),15000);
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${AI_KEY}`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
@@ -122,7 +140,7 @@
     try{ await load(); }catch(e){ w.innerHTML='Chưa tải được dữ liệu, bạn kiểm tra mạng rồi hỏi lại nhé.'; busy=false; return; }
     await new Promise(r=>setTimeout(r,350));
     const r=search(q);
-    if(AI_KEY&&quota()){
+    if((AI_KEY||USE_FB)&&quota()){
       const hits=r.length?r:DATA.filter(d=>!d.g).map(d=>({d,s:1}));
       try{ const t=await askAI(q,hits.slice(0,5)); const d=r[0]&&r[0].d;
         w.innerHTML=fmt(t)+(d&&d.u?`<a href="${ROOT+d.u}" target="_blank" rel="noopener">${d.g?'Xem luật '+esc(d.t):'Mở trang'} →</a>`:'');
