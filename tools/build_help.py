@@ -1,7 +1,17 @@
 # Dựng core/help.json cho Trợ lý hỏi đáp: tách luật chơi từng game thành từng mục
 import re, json, glob, html, os
 out=[]
+def tbl(m):
+    rows=re.findall(r'<tr[^>]*>(.*?)</tr>',m.group(0),flags=re.S)
+    cells=[[re.sub(r'<[^>]+>','',c).strip() for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>',r,flags=re.S)] for r in rows]
+    if not cells: return ''
+    hd=cells[0] if '<th' in rows[0] else None
+    out=[]
+    for r in (cells[1:] if hd else cells):
+        out.append('; '.join((hd[i]+': ' if hd and i<len(hd) and hd[i] else '')+c for i,c in enumerate(r)))
+    return '\n'+'\n'.join(out)+'\n'
 def clean(h):
+    h=re.sub(r'<table.*?</table>',tbl,h,flags=re.S)
     h=re.sub(r'<(script|style)[^>]*>.*?</\1>',' ',h,flags=re.S)
     h=re.sub(r'</(p|li|tr|div|h3|h4)>','\n',h); h=re.sub(r'<br\s*/?>','\n',h)
     h=re.sub(r'</t[dh]>',' — ',h); h=re.sub(r'<[^>]+>','',h)

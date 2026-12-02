@@ -18,7 +18,7 @@
   const toks=s=>norm(s).split(/\s+/).filter(w=>w&&!STOP.has(w));
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   async function load(){
-    if(DATA) return; const r=await fetch(ROOT+'core/help.json?v=1'); DATA=await r.json();
+    if(DATA) return; const r=await fetch(ROOT+'core/help.json?v=2'); DATA=await r.json();
     const df={}; DATA.forEach(d=>{ d._h=toks(d.h); d._x=toks(d.x); d._t=toks(d.t); d._all=new Set([...d._h,...d._x,...d._t]); d._xs=' '+norm(d.h+' '+d.x)+' '; d._tf={}; d._x.forEach(w=>d._tf[w]=(d._tf[w]||0)+1); d._all.forEach(w=>df[w]=(df[w]||0)+1); });
     IDF={}; const N=DATA.length; for(const w in df) IDF[w]=Math.log(1+N/df[w]);
   }
@@ -84,7 +84,7 @@
   async function askAI(q,hits){
     const ctx=hits.map((r,i)=>`[${i+1}] ${r.d.t} — ${r.d.h}\n${r.d.x.slice(0,1400)}`).join('\n\n');
     const gt=GAME&&(DATA.find(d=>d.g===GAME)||{}).t;
-    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game. Trả lời bằng tiếng Việt, đi thẳng vào câu trả lời, không chào hỏi, ngắn gọn (tối đa khoảng 100 chữ), dùng gạch đầu dòng "- " khi liệt kê, không in đậm. Chỉ dựa vào TÀI LIỆU. Trong tài liệu, bảng được viết mỗi dòng dạng "cột 1 — cột 2", dòng đầu là tiêu đề cột; đọc đúng chiều theo tiêu đề. Không bịa luật. Chỉ khi tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116.'+(gt?' Người hỏi đang chơi '+gt+'.':'');
+    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game. Trả lời bằng tiếng Việt bằng câu đầy đủ, đi thẳng vào ý, không chào hỏi, ngắn gọn (tối đa khoảng 100 chữ), dùng gạch đầu dòng "- " khi liệt kê, không in đậm. Chỉ dựa vào TÀI LIỆU. Bảng trong tài liệu được viết mỗi dòng dạng "tiêu đề cột: giá trị; tiêu đề cột: giá trị", đọc đúng theo tiêu đề. Không bịa luật. Chỉ khi tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116.'+(gt?' Người hỏi đang chơi '+gt+'.':'');
     const contents=[...HIST.slice(-4),{role:'user',parts:[{text:'TÀI LIỆU:\n'+ctx+'\n\nCÂU HỎI: '+q}]}];
     if(!AI_KEY&&USE_FB){ const t=await fbAsk(sys,contents); HIST.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]}); if(HIST.length>8) HIST=HIST.slice(-8); return t; }
     const m=await pickModel();
