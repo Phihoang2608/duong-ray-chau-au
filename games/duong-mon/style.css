@@ -105,10 +105,21 @@ details summary{cursor:pointer;font-weight:700;margin-top:6px}
 .gc.sm .gc-tx{font-size:11px}
 /* bình nước */
 .cans{display:flex;flex-wrap:wrap;gap:6px}
-.cn{display:flex;align-items:center;gap:6px;background:#fff;border-radius:11px;padding:5px 8px;box-shadow:0 0 0 1.5px var(--line);font-size:12px;max-width:220px}
-.cn.full{background:#e6f4fc}
-.cn.can{cursor:pointer;box-shadow:0 0 0 2.5px #2f7dc4}
-.cn.can:hover{background:#e6f4fc}
+.cn{position:relative;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(160deg,#fffaf0,#f3e7cf);border-radius:14px;padding:6px 12px 6px 8px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c8b996,0 3px 8px rgba(60,40,10,.18);transition:transform .15s}
+.cn .cn-r{display:inline-flex;align-items:center;gap:2px}
+.cn .cr-pl,.cn .cr-ar{font-weight:800;color:#8a6a45;margin:0 2px}
+.cn .cr-any{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e9e1cf;border:1.6px dashed #8a6a45;color:#6b4a2a;font-weight:800;font-size:12px}
+.cn.full{background:linear-gradient(160deg,#e3f7fb,#bfe9f3);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1fb3d1,0 3px 8px rgba(20,90,120,.2)}
+.cn.full .cn-r{opacity:.55}
+.cn-ok{position:absolute;top:-8px;right:-6px;background:#1fb3d1;color:#fff;font-style:normal;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;box-shadow:0 0 0 1.5px #fff}
+.cn.can{cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1fb3d1,0 0 14px rgba(31,179,209,.55);animation:cnPulse 1.4s ease-in-out infinite}
+.cn.can:hover{transform:translateY(-3px)}
+.cn.just{animation:cnFill .9s ease-out}
+.cn.just .cn-b{animation:cnShake .6s ease-out}
+@keyframes cnPulse{50%{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1fb3d1,0 0 22px rgba(31,179,209,.85)}}
+@keyframes cnFill{0%{transform:scale(1)}30%{transform:scale(1.15)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes cnShake{20%{transform:rotate(-12deg)}45%{transform:rotate(10deg)}70%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+.st-ic .tent{display:block;margin:0 auto}
 /* khu của tôi */
 .dm-me{margin-top:10px;background:#fffaf0;border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--green)}
 .dm-me.other{box-shadow:0 0 0 2px #888}
