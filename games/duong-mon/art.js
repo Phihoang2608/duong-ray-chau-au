@@ -81,5 +81,47 @@ const DMART=(()=>{
     return `<div class="cn ${filled?'full':''} ${o.cls||''}" ${o.attr||''} title="${DM_CAN_TXT(c)}"><svg class="cn-b" width="34" height="42" viewBox="0 0 34 42"><rect x="12" y="1.5" width="10" height="6" rx="2" fill="#7a5a3a"/><path d="M14 7.5 H20 V10 H14 Z" fill="#a98a64"/><path d="M9 10 H25 Q31 10 31 17 V36 Q31 40 27 40 H7 Q3 40 3 36 V17 Q3 10 9 10 Z" fill="${filled?'#1fb3d1':'#e9e1cf'}" stroke="#fff" stroke-width="1.8"/><path d="M3.5 20 H30.5" stroke="${filled?'#fff':'#c8b996'}" stroke-width="1.5" opacity=".7"/>${filled?'<path d="M9 26 Q9 33 14 35" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>':'<path d="M17 24 C19 27 21 29 21 31 A4 4 0 0 1 13 31 C13 29 15 27 17 24 Z" fill="#c8b996"/>'}</svg><span class="cn-r">${canReward(c)}</span>${filled?'<i class="cn-ok">ĐÃ ĐỔ</i>':''}</div>`; }
   function seasonCard(sid,o){ o=o||{}; const s=DM_SEAS[sid]; return `<div class="sc-card ${o.cls||''}"><div class="sc-w">${s.w.map(k=>tok(k,18)).join('')}<small>lặp lại</small></div><b>${s.name}</b><span>${s.txt}</span></div>`; }
   function yearCard(yid,o){ o=o||{}; const y=DM_YEARS[yid]; return `<div class="yc ${o.cls||''}" ${o.attr||''}><b>${y.name}</b><span>${DM_YEAR_TXT(y)}</span></div>`; }
-  return {tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,yearCard,scene,shade};
+  /* ---------- BẢN ĐỒ: phong cảnh nhìn từ trên cao, mỗi điểm dừng một vùng đất ---------- */
+  const BIO={dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
+  function biome(k,x,w,h,seed){ const R=rnd(seed+7), g=[]; const base=BIO[k]||'#8a9a6a';
+    g.push(`<rect x="${x}" y="0" width="${w}" height="${h}" fill="${base}"/>`);
+    const P=(n,f)=>{ for(let i=0;i<n;i++) g.push(f(x+R()*w,R()*h,R())); };
+    if(k==='bien'){ g.push(`<rect x="${x}" y="${h*.72}" width="${w}" height="${h*.28}" fill="#f1d9a4"/><path d="M${x} ${h*.72} Q${x+w*.25} ${h*.66} ${x+w*.5} ${h*.72} T${x+w} ${h*.72}" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>`);
+      P(14,(a,b)=>b<h*.66?`<path d="M${a-9} ${b} q4.5 -5 9 0 t9 0" fill="none" stroke="#bfeef7" stroke-width="2" opacity=".75"/>`:''); }
+    else if(k==='rung'||k==='nhanghi'){ P(k==='rung'?46:26,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${7+r*9}" fill="${['#24572a','#3c8a3f','#2f7535','#4a9a46'][Math.floor(r*4)]}"/><circle cx="${a-2}" cy="${b-2}" r="${(7+r*9)*.45}" fill="#6dbb5a" opacity=".45"/>`);
+      if(k==='nhanghi') g.push(`<rect x="${x+w*.33}" y="${h*.42}" width="${w*.34}" height="${h*.16}" rx="3" fill="#a45a32"/><path d="M${x+w*.3} ${h*.43} L${x+w*.5} ${h*.33} L${x+w*.7} ${h*.43} Z" fill="#7a3a22"/>`); }
+    else if(k==='nui'||k==='quansat'){ P(k==='nui'?9:5,(a,b,r)=>{ const s=22+r*26; return `<path d="M${a-s} ${b+s*.6} L${a} ${b-s*.7} L${a+s} ${b+s*.6} Z" fill="${r>.5?'#6f7390':'#9a9db4'}"/><path d="M${a} ${b-s*.7} L${a-s*.32} ${b-s*.22} L${a-s*.08} ${b-s*.3} L${a+s*.12} ${b-s*.16} L${a+s*.3} ${b-s*.25} Z" fill="#f4f6fb"/>`; });
+      if(k==='quansat'){ g.push(`<rect x="${x}" y="0" width="${w}" height="${h}" fill="#7a9a4a" opacity=".55"/>`); P(12,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${5+r*5}" fill="#3f6b34"/>`); g.push(`<rect x="${x+w*.46}" y="${h*.38}" width="${w*.08}" height="${h*.2}" fill="#5a3a22"/><rect x="${x+w*.4}" y="${h*.34}" width="${w*.2}" height="${h*.06}" fill="#7a4a2a"/>`); } }
+    else if(k==='thunglung'||k==='hoangda'){ for(let i=0;i<9;i++) g.push(`<path d="M${x} ${h*(i/9)+R()*6} C${x+w*.3} ${h*(i/9)-8} ${x+w*.7} ${h*(i/9)+10} ${x+w} ${h*(i/9)}" stroke="${k==='hoangda'?'#b08a3a':'#f2c45a'}" stroke-width="7" fill="none" opacity=".6"/>`);
+      P(k==='hoangda'?14:6,(a,b,r)=>k==='hoangda'?`<circle cx="${a}" cy="${b}" r="${4+r*4}" fill="#6f7a32"/>`:`<circle cx="${a}" cy="${b}" r="${5+r*4}" fill="#5a8a3a"/>`); }
+    else if(k==='ngam'){ for(let i=0;i<8;i++){ const y=h*(i/8)+R()*8; g.push(`<path d="M${x} ${y} C${x+w*.35} ${y-14} ${x+w*.6} ${y+14} ${x+w} ${y-4} L${x+w} ${y+18} C${x+w*.6} ${y+30} ${x+w*.35} ${y+4} ${x} ${y+18} Z" fill="${['#b04a2a','#d9773f','#e89a5a','#9a3a22'][i%4]}" opacity=".85"/>`); } }
+    else if(k==='thac'||k==='song'){ if(k==='song'){ P(18,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${6+r*7}" fill="${r>.5?'#2f6b34':'#4a8a3f'}"/>`); }
+      g.push(`<path d="M${x+w*.55} 0 C${x+w*.2} ${h*.25} ${x+w*.85} ${h*.5} ${x+w*.4} ${h*.75} S${x+w*.6} ${h} ${x+w*.5} ${h}" stroke="#5fc6e0" stroke-width="${k==='thac'?30:20}" fill="none"/><path d="M${x+w*.55} 0 C${x+w*.2} ${h*.25} ${x+w*.85} ${h*.5} ${x+w*.4} ${h*.75}" stroke="#d6f4fb" stroke-width="3" fill="none" stroke-dasharray="6 10"/>`);
+      if(k==='thac') P(10,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${3+r*5}" fill="#fff" opacity=".5"/>`); }
+    else { P(10,(a,b,r)=>`<path d="M${a} ${b} l6 -10 l6 10 Z" fill="#cdb98a" opacity=".6"/>`); }
+    return g.join(''); }
+  function mapBg(trail,W,H,y){ const id=uid(); let s=`<svg class="mp-bg" width="${trail.length*W}" height="${H}" viewBox="0 0 ${trail.length*W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+    trail.forEach((k,i)=>{ const x=i*W-18, w=W+36; s+=`<mask id="${id}m${i}"><rect x="${x}" y="0" width="${w}" height="${H}" fill="url(#${id}g)"/></mask><g mask="url(#${id}m${i})">${biome(k,x,w,H,i*13+k.length)}</g>`; });
+    const pts=trail.map((k,i)=>[i*W+W/2,y[i]]); let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const [a,b]=pts[i-1],[c,e]=pts[i]; d+=` C${a+W*.5} ${b} ${c-W*.5} ${e} ${c} ${e}`; }
+    s+=`<path d="${d}" stroke="rgba(60,35,15,.35)" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff6dd" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`; return s; }
+  function stopBadge(k){ const toks=SITE_TOK[k];
+    if(toks) return toks.map(x=>tok(x,24)).join('');
+    if(k==='ngam') return `<span class="mb-ic">${canSmall()}</span><span class="mb-or">/</span>${tok('P',22)}`;
+    return `<svg width="26" height="26" viewBox="0 0 32 32" class="mb-svg">${SITE_ICON[k]||''}</svg>`; }
+  function canSmall(){ return `<svg width="16" height="22" viewBox="0 0 34 42"><rect x="12" y="1.5" width="10" height="6" rx="2" fill="#7a5a3a"/><path d="M9 10 H25 Q31 10 31 17 V36 Q31 40 27 40 H7 Q3 40 3 36 V17 Q3 10 9 10 Z" fill="#1fb3d1" stroke="#fff" stroke-width="2"/></svg>`; }
+  /* ---------- ĐỒ CỦA NGƯỜI CHƠI: bình nước và ba lô ---------- */
+  function bottle(col,w){ w=w||110; const dk=shade(col,-35), lt=shade(col,40);
+    return `<svg class="bt" width="${w}" height="${w*1.9}" viewBox="0 0 100 190"><path d="M30 6 Q50 -6 70 6" stroke="${dk}" stroke-width="3" fill="none"/><rect x="32" y="6" width="36" height="20" rx="5" fill="${dk}"/><rect x="36" y="24" width="28" height="10" fill="${shade(col,-20)}"/>
+      <path d="M20 34 H80 Q92 34 92 50 V172 Q92 186 78 186 H22 Q8 186 8 172 V50 Q8 34 20 34 Z" fill="${col}" opacity=".92"/><path d="M18 46 Q16 110 20 170" stroke="${lt}" stroke-width="7" fill="none" opacity=".5" stroke-linecap="round"/>
+      <rect x="26" y="62" width="48" height="16" rx="4" fill="#fff" opacity=".9"/><text x="50" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="${dk}" font-family="sans-serif">BÌNH NƯỚC</text>
+      ${[0,1,2,3].map(i=>`<path d="M50 ${92+i*22} c5 7 8 10 8 13 a8 8 0 0 1 -16 0 c0 -3 3 -6 8 -13 z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/>`).join('')}</svg>`; }
+  function backpack(col,w){ w=w||130; const dk=shade(col,-38), lt=shade(col,30);
+    return `<svg class="bp" width="${w}" height="${w*1.25}" viewBox="0 0 120 150"><path d="M38 18 Q38 4 60 4 Q82 4 82 18" stroke="${dk}" stroke-width="7" fill="none"/>
+      <path d="M14 34 Q14 16 34 16 H86 Q106 16 106 34 V136 Q106 146 96 146 H24 Q14 146 14 136 Z" fill="${col}"/><path d="M14 52 Q60 40 106 52 V30 Q106 16 86 16 H34 Q14 16 14 30 Z" fill="${dk}" opacity=".55"/>
+      <rect x="28" y="70" width="64" height="52" rx="10" fill="${lt}" opacity=".55"/><path d="M28 86 H92" stroke="${dk}" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="22" y="30" width="8" height="110" rx="3" fill="${shade(col,-55)}" opacity=".6"/><rect x="90" y="30" width="8" height="110" rx="3" fill="${shade(col,-55)}" opacity=".6"/>
+      <path d="M52 52 L60 44 L68 52 L60 60 Z" fill="#e8c36a" stroke="#8a6a2a" stroke-width="1.2"/></svg>`; }
+  function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
+  function parkIcon(s){ s=s||28; return `<svg width="${s}" height="${s*1.25}" viewBox="0 0 32 40"><rect x="2" y="2" width="28" height="36" rx="3" fill="#fffaf0" stroke="#b89a5a" stroke-width="1.5"/><rect x="5" y="5" width="22" height="20" fill="#f3a04a"/><path d="M5 25 L13 13 L18 19 L21 16 L27 25 Z" fill="#2f5d3a"/><circle cx="21" cy="10" r="3" fill="#ffe089"/><rect x="7" y="29" width="18" height="3" rx="1.5" fill="#c9b894"/></svg>`; }
+  return {mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,yearCard,scene,shade};
 })();
