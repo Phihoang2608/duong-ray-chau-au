@@ -193,10 +193,10 @@ body.inroom #pbg-fab,body.inroom #pbgv,body.inroom #pbg-ib{display:none!importan
 
 @media (max-width:700px){ body:not(.mb) #room{grid-template-columns:1fr;grid-template-rows:56px minmax(320px,58vh) 1fr} body:not(.mb) .chat{border-left:0;border-top:1px solid #262d47} .cb{width:46px;height:46px} .bar{gap:7px;padding:8px} }
 /* ---------- điện thoại: chỉ tiếng ---------- */
-body.mb #room{grid-template-columns:1fr;grid-template-rows:52px auto 1fr auto}
+body.mb #room{grid-template-columns:1fr;grid-template-rows:52px auto auto 1fr auto}
 body.mb #room header{padding:0 10px;padding-top:env(safe-area-inset-top)}
 body.mb #room header .cnt{display:none}
-body.mb .side{display:block;grid-row:2;border:0;padding:10px 10px 4px;background:var(--stage)}
+body.mb .side{display:block;grid-row:3;border:0;padding:10px 10px 4px;background:var(--stage)}
 body.mb .side h3{display:none}
 body.mb .side .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
 body.mb .pp{flex-direction:column;text-align:center;padding:6px 2px;gap:4px}
@@ -204,12 +204,12 @@ body.mb .pp .av{width:52px;height:52px;margin:8px 0 6px}
 body.mb .pp .i b{font-size:12px;max-width:72px}
 body.mb .pp .i small{justify-content:center}
 body.mb .pp .menu{position:absolute;right:0;top:0}
-body.mb .stage{display:none}
-body.mb .chat{grid-row:3;border:0;border-top:1px solid #262d47}
+body.mb .stage{display:none;grid-row:2;max-height:42vh;background:#0b0e1c}body.mb .stage.mbv{display:flex}body.mb .stage .bar{display:none}body.mb .tiles{padding:6px;gap:6px;align-content:start}body.mb .tile{aspect-ratio:4/3}
+body.mb .chat{grid-row:4;border:0;border-top:1px solid #262d47}
 body.mb .chat h3{display:none}
 body.mb .mbbar{display:flex}
 body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;text-align:center}
-.mbbar{display:none;grid-row:4;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#11152a;border-top:1px solid #262d47}
+.mbbar{display:none;grid-row:5;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#11152a;border-top:1px solid #262d47}
 .mbbar .cb{width:50px;height:50px}
 .mbbar .cb .tt{display:none}
 .mbbar label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#aab3cc;font-weight:700}
@@ -268,7 +268,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
   </main>
   <section class="chat">
     <h3 style="margin:12px 14px 4px">Trò chuyện</h3>
-    <div class="mb-note">Trên điện thoại phòng chỉ có tiếng. Muốn xem camera và màn hình chia sẻ, hãy vào bằng máy tính.</div>
+    
     <div class="ms" id="msgs"></div>
     <div class="stk hide" id="stk"><div class="stk-tabs" id="stkTabs"></div><div class="stk-grid" id="stkGrid"></div></div>
     <form id="cform"><button type="button" class="stk-b" id="stkB" title="Gửi nhãn dán"></button><input id="cin" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off"><button class="btn o">Gửi</button></form>
@@ -276,6 +276,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
   <nav class="mbbar" id="mbbar"></nav>
 </div>
 
+<script src="../core/turn.js?v=1"></script>
 <script src="../core/account.js"></script>
 <script>
 (function(){
@@ -284,7 +285,9 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
 const MAX=10, MAXCAM=6;
 const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const NS='phibg/v1/gl/';
-const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.relay.metered.ca:80'}];
+// Máy chủ chuyển tiếp (TURN) dự phòng: cần khi 2 người ở 2 mạng khác nhau (4G, wifi công ty). Cấu hình riêng đặt ở core/turn.js (window.PBG_TURN).
+const TURN_FREE=[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 const TURN_CFG=window.PBG_TURN||{url:'',servers:[]};
 const UA=navigator.userAgent||'';
 const MOBILE=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(UA));
@@ -327,7 +330,7 @@ $('#chips').innerHTML=[[I.mic,'Nói chuyện'],[I.cam,'Camera (máy tính)'],[I.
 if(INAPP){ $('#inapp').classList.remove('hide');
   $('#openExt').onclick=()=>{ const u=location.href; if(/Android/i.test(UA)){ location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; }
     else { try{ navigator.clipboard.writeText(u); }catch(e){} toast('Đã sao chép link. Bấm nút ••• ở góc trên rồi chọn "Mở bằng trình duyệt" (hoặc dán link vào Safari).',7000); } }; }
-$('#devNote').innerHTML=MOBILE?'<b>Bạn đang dùng điện thoại:</b> trong phòng chỉ có tiếng (nghe và nói). Camera và chia sẻ màn hình chỉ có trên máy tính.':'<b>Bạn đang dùng máy tính:</b> nói chuyện, bật camera và chia sẻ màn hình được.';
+$('#devNote').innerHTML=MOBILE?'<b>Bạn đang dùng điện thoại:</b> nghe, nói, bật camera và xem camera, màn hình chia sẻ của mọi người. Riêng chia sẻ màn hình chỉ làm được trên máy tính.':'<b>Bạn đang dùng máy tính:</b> nói chuyện, bật camera và chia sẻ màn hình được.';
 
 /* ================== MQTT ================== */
 let MQ=null; const subs={};
@@ -361,9 +364,10 @@ $('#loginBtn').onclick=()=>{ const p=P(); if(p.login) p.login(); };
 
 /* ================== TRONG PHÒNG ================== */
 const R={ code:null, name:'', priv:false, isHost:false, hostId:null, id:null, joined:0, peers:{}, members:{}, stream:null, mic:false, cam:null, scr:null, listen:true, speaking:false, an:null, ctx:null, msgs:[], blocked:{}, ICE:STUN, pinned:null };
+window.__R=R;
 async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extra=TURN_CFG.servers.slice();
   if(TURN_CFG.url){ try{ const c=new AbortController(); setTimeout(()=>c.abort(),5000); const r=await fetch(TURN_CFG.url,{signal:c.signal}); const j=await r.json(); if(Array.isArray(j)) extra=extra.concat(j); }catch(e){} }
-  R.ICE=STUN.concat(extra); }
+  R.ICE=STUN.concat(extra.length?extra:TURN_FREE); }
 const base=()=>NS+'r/'+R.code+'/';
 
 async function enter(code,opt){ if(!need()) return; opt=opt||{}; code=String(code).toUpperCase();
@@ -385,7 +389,7 @@ async function enter(code,opt){ if(!need()) return; opt=opt||{}; code=String(cod
   $('#lobby').classList.add('hide'); $('#room').classList.remove('hide'); document.body.classList.add('inroom'); $('#toast').classList.remove('show');
   $('#hName').textContent=R.name; $('#hCode').innerHTML=I.copy+' '+code; $('#hInv').innerHTML=I.share+'<span class="ivt"> Mời bạn</span>';
   try{ history.replaceState(null,'','#'+code); }catch(e){}
-  wake(); drawBar(); drawAll(); sys('Bạn đã vào phòng. '+(MOBILE?'Trên điện thoại phòng chỉ có tiếng.':'Bấm nút mic để nói, nút camera để bật hình.'));
+  wake(); drawBar(); drawAll(); sys('Bạn đã vào phòng. Bấm nút mic để nói, nút camera để bật hình. Không nghe thấy tiếng thì chạm vào màn hình một lần.');
   pub(base()+'ev',{t:'join',id:R.id,name:me().name}); if(R.isHost&&opt.host) setTimeout(()=>invite(true),600);
 }
 function hb(){ if(!R.code) return; const m=me();
@@ -404,17 +408,22 @@ function index(){ if(!R.isHost||R.priv) return; const list=Object.values(R.membe
 
 /* ---------- kết nối từng người (WebRTC, nối thẳng) ---------- */
 // Mỗi kết nối có cố định 3 đường: [0] tiếng, [1] camera, [2] màn hình. Bật/tắt chỉ cần thay track, không phải bắt tay lại.
-function videoPeer(id){ const m=R.members[id]; return !MOBILE&&m&&m.dev==='pc'; }
+function videoPeer(id){ return true; }
 function connect(id){ if(R.peers[id]||R.blocked[id]==='kick') return;
-  const pc=new RTCPeerConnection({iceServers:R.ICE}); const q={id,pc,polite:R.id>id,making:false,ignore:false,born:Date.now(),audio:null,an:null,talk:false,vt:{},ok:false};
+  const pc=new RTCPeerConnection({iceServers:R.ICE}); const q={id,pc,polite:R.id>id,making:false,ignore:false,born:Date.now(),audio:null,an:null,talk:false,vt:{},ok:false,chain:Promise.resolve(),pend:[],st:'new',relay:false};
   R.peers[id]=q;
   pc.onicecandidate=e=>{ if(e.candidate) sig(id,{c:e.candidate}); };
   pc.onnegotiationneeded=async()=>{ try{ q.making=true; await pc.setLocalDescription(); sig(id,{d:pc.localDescription}); }catch(e){} finally{ q.making=false; } };
   pc.ontrack=e=>{ const mid=e.transceiver&&e.transceiver.mid; const tr=e.track;
-    if(tr.kind==='audio'){ const st=new MediaStream([tr]); if(!q.audio){ q.audio=document.createElement('audio'); q.audio.autoplay=true; q.audio.playsInline=true; document.body.appendChild(q.audio); } q.audio.srcObject=st; q.audio.muted=!R.listen||!!R.blocked[id]; q.audio.play().catch(()=>{}); q.an=mkAn(st); }
-    else { const idx=pc.getTransceivers().filter(t=>t.receiver.track&&t.receiver.track.kind==='video').indexOf(e.transceiver); q.vt[idx===1?'scr':'cam']=tr; drawTiles(); } };
-  pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.ok=s==='connected'; if(q.ok){ tune(); drawAll(); }
-    if(s==='failed'){ drop(id); setTimeout(()=>{ if(R.members[id]) connect(id); },1500); } };
+    if(tr.kind==='audio'){ const st=new MediaStream([tr]); if(!q.audio){ q.audio=document.createElement('audio'); q.audio.autoplay=true; q.audio.playsInline=true; document.body.appendChild(q.audio); } q.audio.srcObject=st; q.audio.muted=!R.listen||!!R.blocked[id]; q.audio.play().catch(()=>tapToHear()); q.an=mkAn(st); }
+    else { const idx=pc.getTransceivers().filter(t=>t.receiver.track&&t.receiver.track.kind==='video').indexOf(e.transceiver); q.vt[idx===1?'scr':'cam']=tr; tr.onunmute=()=>drawTiles(); tr.onmute=()=>drawTiles(); tr.onended=()=>drawTiles(); drawTiles(); } };
+  pc.onconnectionstatechange=()=>{ const s=pc.connectionState; q.st=s; q.ok=s==='connected'; if(q.ok){ clearTimeout(q.rt); q.tries=0; tune(); drawAll(); checkRelay(q); return; }
+    if(s==='disconnected'){ clearTimeout(q.rt); q.rt=setTimeout(()=>{ if(pc.connectionState!=='connected') restart(q); },4000); }
+    if(s==='failed') restart(q);
+    drawAll(); };
+  pc.oniceconnectionstatechange=()=>{ if(pc.iceConnectionState==='failed') restart(q); };
+  // không nối được sau 15 giây: thử lại
+  q.wd=setTimeout(()=>{ if(R.peers[id]===q&&!q.ok) restart(q); },15000);
   // người có mã nhỏ hơn mở đường
   if(!q.polite){ pc.addTransceiver('audio',{direction:'sendrecv'}); if(videoPeer(id)){ const v1=pc.addTransceiver('video',{direction:'sendrecv'}), v2=pc.addTransceiver('video',{direction:'sendrecv'}); prefCodec(v1); prefCodec(v2); } attach(q); }
   return q; }
@@ -423,13 +432,27 @@ function senders(q){ const tr=q.pc.getTransceivers(); const a=tr.find(t=>t.recei
 function attach(q){ const s=senders(q); const mt=R.stream&&R.stream.getAudioTracks()[0]; if(s.a){ s.a.direction='sendrecv'; s.a.sender.replaceTrack(mt||null).catch(()=>{}); }
   if(s.cam){ s.cam.direction='sendrecv'; s.cam.sender.replaceTrack(R.cam?R.cam.getVideoTracks()[0]:null).catch(()=>{}); }
   if(s.scr){ s.scr.direction='sendrecv'; s.scr.sender.replaceTrack(R.scr?R.scr.getVideoTracks()[0]:null).catch(()=>{}); } }
-async function onSig(m){ if(!m||!m.from||!R.code) return; const id=m.from; if(R.blocked[id]==='kick') return; let q=R.peers[id]||connect(id); if(!q) return; const pc=q.pc;
-  try{ if(m.d){ const coll=m.d.type==='offer'&&(q.making||pc.signalingState!=='stable'); q.ignore=!q.polite&&coll; if(q.ignore) return;
-      await pc.setRemoteDescription(m.d); if(m.d.type==='offer'){ attach(q); await pc.setLocalDescription(); sig(id,{d:pc.localDescription}); } }
-    else if(m.c){ try{ await pc.addIceCandidate(m.c); }catch(e){ if(!q.ignore) {} } }
-  }catch(e){} }
+function onSig(m){ if(!m||!m.from||!R.code) return; const id=m.from; if(R.blocked[id]==='kick') return;
+  if(m.bye){ if(R.peers[id]){ drop(id); } if(R.members[id]) setTimeout(()=>{ if(R.members[id]&&!R.peers[id]) connect(id); },300); return; }
+  let q=R.peers[id]||connect(id); if(!q) return;
+  // xử lý lần lượt từng tin để không bị lệch thứ tự (lỗi cũ làm mất âm thanh/hình)
+  q.chain=q.chain.then(()=>handleSig(q,m)).catch(()=>{}); }
+async function handleSig(q,m){ const pc=q.pc; if(R.peers[q.id]!==q) return;
+  if(m.d){ const coll=m.d.type==='offer'&&(q.making||pc.signalingState!=='stable'); q.ignore=!q.polite&&coll; if(q.ignore) return;
+    if(coll&&q.polite){ try{ await pc.setLocalDescription({type:'rollback'}); }catch(e){} }
+    await pc.setRemoteDescription(m.d);
+    const L=q.pend.splice(0); for(const c of L){ try{ await pc.addIceCandidate(c); }catch(e){} }
+    if(m.d.type==='offer'){ attach(q); await pc.setLocalDescription(); sig(q.id,{d:pc.localDescription}); } }
+  else if(m.c){ if(!pc.remoteDescription) q.pend.push(m.c); else { try{ await pc.addIceCandidate(m.c); }catch(e){} } } }
+function restart(q){ if(R.peers[q.id]!==q||q.restarting) return; q.tries=(q.tries||0)+1;
+  if(q.tries<=2&&!q.polite&&q.pc.restartIce){ try{ q.pc.restartIce(); }catch(e){} q.restarting=true; setTimeout(()=>{ q.restarting=false; },6000); return; }
+  if(q.tries<=2&&q.polite){ q.restarting=true; setTimeout(()=>{ q.restarting=false; },6000); return; }
+  // làm lại kết nối từ đầu, báo bên kia làm lại theo
+  const id=q.id; sig(id,{bye:1}); drop(id); setTimeout(()=>{ if(R.members[id]&&!R.peers[id]) connect(id); },800+Math.random()*700); }
+async function checkRelay(q){ try{ const st=await q.pc.getStats(); let pair=null; st.forEach(r=>{ if(r.type==='transport'&&r.selectedCandidatePairId) pair=st.get(r.selectedCandidatePairId); }); if(!pair) st.forEach(r=>{ if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded') pair=r; });
+  if(pair){ const lc=st.get(pair.localCandidateId), rc=st.get(pair.remoteCandidateId); q.relay=!!((lc&&lc.candidateType==='relay')||(rc&&rc.candidateType==='relay')); } }catch(e){} }
 function sig(to,obj){ pub(base()+'to/'+to,Object.assign({from:R.id},obj)); }
-function drop(id){ const q=R.peers[id]; if(!q) return; try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete R.peers[id]; drawTiles(); }
+function drop(id){ const q=R.peers[id]; if(!q) return; clearTimeout(q.rt); clearTimeout(q.wd); try{ q.pc.close(); }catch(e){} if(q.audio){ q.audio.srcObject=null; q.audio.remove(); } delete R.peers[id]; drawTiles(); }
 // chất lượng hình tự giảm khi phòng đông
 function tune(){ const n=Object.values(R.peers).filter(q=>videoPeer(q.id)).length||1;
   // ít người: hình HD 720p rõ nét; đông người: tự hạ để không giật
@@ -446,7 +469,10 @@ setInterval(()=>{ if(!R.code||document.hidden) return; let ch=false;
   Object.values(R.peers).forEach(q=>{ if(q.an){ const s=level(q.an)>0.025&&!R.blocked[q.id]; if(s!==q.talk){ q.talk=s; ch=true; } } });
   if(ch) paintTalk(); },180);
 function wake(){ try{ R.ctx=R.ctx||new (window.AudioContext||window.webkitAudioContext)(); if(R.ctx.state==='suspended') R.ctx.resume(); }catch(e){} Object.values(R.peers).forEach(q=>{ q.audio&&q.audio.paused&&q.audio.play().catch(()=>{}); }); }
-document.addEventListener('click',wake,true);
+document.addEventListener('click',wake,true); document.addEventListener('touchend',wake,true);
+function tapToHear(){ if(document.getElementById('tapHear')) return; const b=document.createElement('button'); b.id='tapHear'; b.textContent='🔊 Chạm để bật tiếng trong phòng';
+  b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:12px 20px;background:#FF7A1E;color:#fff;font:700 15px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer';
+  b.onclick=()=>{ wake(); b.remove(); }; document.body.appendChild(b); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&R.code){ wake(); hb(); } });
 
 /* ---------- nút điều khiển ---------- */
@@ -455,10 +481,10 @@ async function micToggle(){ wake();
   try{ R.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
   catch(e){ return toast(e&&e.name==='NotAllowedError'?'Bạn chưa cho phép dùng mic. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ và cho phép Micro.':'Không mở được mic. Kiểm tra lại thiết bị.',6000); }
   R.mic=true; R.an=mkAn(R.stream); Object.values(R.peers).forEach(attach); hb(); drawBar(); drawAll(); }
-async function camToggle(){ if(MOBILE) return;
+async function camToggle(){
   if(R.cam){ R.cam.getTracks().forEach(t=>t.stop()); R.cam=null; Object.values(R.peers).forEach(attach); hb(); drawBar(); drawTiles(); return; }
   const on=Object.values(R.members).filter(m=>m.cam&&m.id!==R.id).length; if(on>=MAXCAM) return toast('Phòng đã có '+MAXCAM+' camera đang bật. Chờ ai đó tắt bớt nhé.',5000);
-  try{ R.cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:'user'},audio:false}); try{ R.cam.getVideoTracks()[0].contentHint='motion'; }catch(e){} }
+  try{ R.cam=await navigator.mediaDevices.getUserMedia({video:MOBILE?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30},facingMode:'user'}:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:'user'},audio:false}); try{ R.cam.getVideoTracks()[0].contentHint='motion'; }catch(e){} }
   catch(e){ return toast(e&&e.name==='NotAllowedError'?'Bạn chưa cho phép dùng camera. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ và cho phép Camera.':'Không mở được camera.',6000); }
   R.cam.getVideoTracks()[0].onended=()=>{ if(R.cam) camToggle(); };
   Object.values(R.peers).forEach(attach); tune(); hb(); drawBar(); drawTiles(); }
@@ -484,7 +510,7 @@ function drawBar(){
   const spkB=`<button class="cb ${R.listen?'':'red'}" id="bSpk">${R.listen?I.spk:I.spkx}<span class="tt">${R.listen?'Tắt loa':'Bật loa'}</span></button>`;
   const gameB=`<button class="cb go" id="bGame">${I.game}<span class="tt">Chơi game cùng nhau</span></button>`;
   const leaveB=`<button class="cb red" id="bLeave">${I.leave}<span class="tt">Rời phòng</span></button>`;
-  if(MOBILE){ $('#mbbar').innerHTML=`<label>${micB}Mic</label><label>${spkB}Loa</label><label>${gameB}Chơi game</label><label>${leaveB}Rời</label>`; $('#bar').innerHTML=''; }
+  if(MOBILE){ const camB=`<button class="cb ${R.cam?'on':''}" id="bCam">${R.cam?I.cam:I.camx}</button>`; $('#mbbar').innerHTML=`<label>${micB}Mic</label><label>${camB}Camera</label><label>${spkB}Loa</label><label>${gameB}Chơi game</label><label>${leaveB}Rời</label>`; $('#bar').innerHTML=''; }
   else $('#bar').innerHTML=micB+`<button class="cb ${R.cam?'on':''}" id="bCam">${R.cam?I.cam:I.camx}<span class="tt">${R.cam?'Tắt camera':'Bật camera'}</span></button>`+(CAN_SCREEN?`<button class="cb ${R.scr?'on':''}" id="bScr">${I.scr}<span class="tt">${R.scr?'Dừng chia sẻ':'Chia sẻ màn hình'}</span></button>`:'')+spkB+gameB+leaveB;
   const on=(s,f)=>{ const e=$(s); if(e) e.onclick=f; };
   on('#bMic',micToggle); on('#bCam',camToggle); on('#bScr',scrToggle); on('#bSpk',spkToggle); on('#bGame',gamePick); on('#bLeave',()=>leave()); }
@@ -511,7 +537,7 @@ function list(){ return Object.values(R.members).sort((a,b)=>(a.j||0)-(b.j||0));
 function drawAll(){ if(!R.code) return; const L=list();
   $('#hCnt').textContent=L.length+'/'+MAX+' người';
   $('#plist').innerHTML=L.map(m=>{ const q=R.peers[m.id]; const wait=m.id!==R.id&&!(q&&q.ok);
-    return `<div class="pp ${talking(m.id)?'talk':''}" data-id="${m.id}"><span class="av">${avFramed(m.av,MOBILE?52:38,m.prog)}</span><span class="i"><b>${esc(m.name)}${m.id===R.id?' (bạn)':''}</b><small>${m.host?'<span class="tag h">Chủ phòng</span>':''}${m.dev==='mb'?'<span class="tag mb">Điện thoại</span>':''}${wait?'<span>đang nối…</span>':''}</small></span><span class="st">${m.mic?'':I.micx.replace('<svg','<svg class="off"')}${m.cam?I.cam:''}${m.scr?I.scr:''}</span>${m.id!==R.id?'<button class="menu" title="Tùy chọn">⋯</button>':''}</div>`; }).join('');
+    return `<div class="pp ${talking(m.id)?'talk':''}" data-id="${m.id}"><span class="av">${avFramed(m.av,MOBILE?52:38,m.prog)}</span><span class="i"><b>${esc(m.name)}${m.id===R.id?' (bạn)':''}</b><small>${m.host?'<span class="tag h">Chủ phòng</span>':''}${m.dev==='mb'?'<span class="tag mb">Điện thoại</span>':''}${wait?`<span>${q&&(q.tries||0)>2?'đang nối lại…':'đang nối…'}</span>`:''}${q&&q.ok&&q.relay?'<span title="Nối qua máy chủ chuyển tiếp">qua máy chủ</span>':''}</small></span><span class="st">${m.mic?'':I.micx.replace('<svg','<svg class="off"')}${m.cam?I.cam:''}${m.scr?I.scr:''}</span>${m.id!==R.id?'<button class="menu" title="Tùy chọn">⋯</button>':''}</div>`; }).join('');
   $('#plist').querySelectorAll('.menu').forEach(b=>b.onclick=e=>{ e.stopPropagation(); pmenu(b.closest('.pp').dataset.id,b); });
   drawTiles(); }
 function talking(id){ if(id===R.id) return R.speaking; const q=R.peers[id]; return !!(q&&q.talk); }
@@ -519,13 +545,18 @@ function paintTalk(){ document.querySelectorAll('[data-id]').forEach(e=>e.classL
 const VEL={};
 function vid(key,track,mirror){ let v=VEL[key]; if(!v){ v=document.createElement('video'); v.autoplay=true; v.playsInline=true; v.muted=true; VEL[key]=v; }
   if(!v.srcObject||v.srcObject.getVideoTracks()[0]!==track){ v.srcObject=new MediaStream([track]); v.play().catch(()=>{}); } return v; }
-function drawTiles(){ if(!R.code||MOBILE) return; const st=$('#stage'), T=$('#tiles'), S=$('#strip'); const L=list();
+function drawTiles(){ if(!R.code) return; const st=$('#stage'), T=$('#tiles'), S=$('#strip'); const L=list();
   // ai đang chia sẻ màn hình?
-  let scr=null; L.forEach(m=>{ if(m.scr){ if(m.id===R.id&&R.scr) scr={m,track:R.scr.getVideoTracks()[0],key:'s'+m.id}; else { const q=R.peers[m.id]; if(q&&q.vt.scr) scr={m,track:q.vt.scr,key:'s'+m.id}; } } });
-  const tiles=L.map(m=>{ let track=null; if(m.id===R.id){ if(R.cam) track=R.cam.getVideoTracks()[0]; } else if(m.cam&&!R.blocked[m.id]){ const q=R.peers[m.id]; if(q&&q.vt.cam) track=q.vt.cam; } return {m,track}; });
+  let scr=null; L.forEach(m=>{ if(m.scr){ if(m.id===R.id&&R.scr) scr={m,track:R.scr.getVideoTracks()[0],key:'s'+m.id}; else { const q=R.peers[m.id]; if(q&&q.vt.scr&&!q.vt.scr.muted) scr={m,track:q.vt.scr,key:'s'+m.id}; } } });
+  const tiles=L.map(m=>{ let track=null; if(m.id===R.id){ if(R.cam) track=R.cam.getVideoTracks()[0]; } else if(m.cam&&!R.blocked[m.id]){ const q=R.peers[m.id]; if(q&&q.vt.cam&&!q.vt.cam.muted&&q.vt.cam.readyState==='live') track=q.vt.cam; } return {m,track}; });
   st.classList.toggle('has-scr',!!scr);
+  if(MOBILE){ const vt=tiles.filter(t=>t.track); st.classList.toggle('mbv',!!(scr||vt.length)); T.innerHTML=''; S.innerHTML=''; S.classList.add('hide');
+    const all=(scr?[{m:scr.m,track:scr.track,key:scr.key,scr:1}]:[]).concat(vt.map(t=>({m:t.m,track:t.track,key:'c'+t.m.id})));
+    T.style.gridTemplateColumns=all.length<=1?'1fr':'1fr 1fr';
+    all.forEach(t=>{ const d=document.createElement('div'); d.className='tile'+(t.scr?' scr':'')+(t.m.id===R.id&&!t.scr?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id; d.appendChild(vid(t.key,t.track)); d.insertAdjacentHTML('beforeend',`<div class="lb">${t.scr?I.scr+' ':''}${esc(t.m.name)}${t.m.id===R.id?' (bạn)':''}</div>`); T.appendChild(d); });
+    return; }
   const mk=(t,cls)=>{ const d=document.createElement('div'); d.className='tile '+(cls||'')+(t.m.id===R.id?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id;
-    if(t.track) d.appendChild(vid('c'+t.m.id,t.track)); else d.innerHTML=`<div class="ph">${avFramed(t.m.av,cls==='sm'?44:84,t.m.prog)}</div>`;
+    if(t.track) d.appendChild(vid('c'+t.m.id,t.track)); else { const q=R.peers[t.m.id]; const wait=t.m.id!==R.id&&t.m.cam&&!(q&&q.ok); d.innerHTML=`<div class="ph">${avFramed(t.m.av,cls==='sm'?44:84,t.m.prog)}${wait&&cls!=='sm'?'<small style="color:#aab3cc">Đang kết nối hình…</small>':''}</div>`; }
     d.insertAdjacentHTML('beforeend',`<div class="lb">${t.m.mic?I.mic:I.micx}${esc(t.m.name)}${t.m.id===R.id?' (bạn)':''}</div>`); return d; };
   T.innerHTML=''; S.innerHTML='';
   if(scr){ const d=document.createElement('div'); d.className='tile scr main'; d.appendChild(vid(scr.key,scr.track)); d.insertAdjacentHTML('beforeend',`<div class="lb">${I.scr} Màn hình của ${esc(scr.m.name)}</div><button class="full" title="Toàn màn hình">${I.full}</button>`);

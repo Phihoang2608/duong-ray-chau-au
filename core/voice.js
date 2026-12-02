@@ -12,7 +12,7 @@
   let ICE=STUN;
   async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extra=TURN_CFG.servers.slice();
     if(TURN_CFG.url){ try{ const c=new AbortController(); setTimeout(()=>c.abort(),5000); const r=await fetch(TURN_CFG.url,{signal:c.signal}); const j=await r.json(); if(Array.isArray(j)) extra=extra.concat(j); }catch(e){} }
-    V.hasTurn=extra.length>0; ICE=STUN.concat(extra); }
+    V.hasTurn=extra.length>0; ICE=STUN.concat(extra.length?extra:[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]); }
   const V={ room:null, id:null, active:false, listen:(function(){ try{ return localStorage.getItem('pbgv-listen')!=='0'; }catch(e){ return true; } })(), muted:false, stream:null, mq:null, peers:{}, ctx:null, an:null, speaking:false, err:'', open:false };
   const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const base=()=>'duongraychauau/v3voice/'+V.room.name+'/';
