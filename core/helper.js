@@ -1,0 +1,110 @@
+/* 1 VÁN BOARD GAME — Trợ lý hỏi đáp luật chơi (chạy ngay trên trình duyệt, không cần máy chủ)
+   Dùng: HELP.open('tien-len')  — gameId để ưu tiên câu trả lời của game đang chơi (bỏ trống = trang chủ) */
+(function(){
+  if(window.HELP) return;
+  const me=document.currentScript&&document.currentScript.src||'';
+  const ROOT=me?new URL('../',me).href:'../../';
+  let DATA=null, IDF=null, GAME='', box=null, busy=false;
+  const STOP=new Set('la va thi co khong the nao gi sao cua cho voi minh toi ban em anh oi a a nhe nhi duoc bi o tren duoi khi neu de ma cung nhu vay nay do roi chua vao ra mot cac nhung bao nhieu lam the nao duoc khong vay ha hả'.split(' '));
+  const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]+/g,' ');
+  const toks=s=>norm(s).split(/\s+/).filter(w=>w&&!STOP.has(w));
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function load(){
+    if(DATA) return; const r=await fetch(ROOT+'core/help.json?v=1'); DATA=await r.json();
+    const df={}; DATA.forEach(d=>{ d._h=toks(d.h); d._x=toks(d.x); d._t=toks(d.t); d._all=new Set([...d._h,...d._x,...d._t]); d._xs=' '+norm(d.h+' '+d.x)+' '; d._tf={}; d._x.forEach(w=>d._tf[w]=(d._tf[w]||0)+1); d._all.forEach(w=>df[w]=(df[w]||0)+1); });
+    IDF={}; const N=DATA.length; for(const w in df) IDF[w]=Math.log(1+N/df[w]);
+  }
+  const ALIAS={'tien-len':['tien len','tu lo kho','tlmn'],'phom':['phom','ta la'],'poker':['poker','texas','hold em','xi to'],'xi-dach':['xi dach','blackjack','xi zach'],'ba-cay':['ba cay','3 cay','bai cao'],'bau-cua':['bau cua'],
+    'chess':['co vua','chess'],'da-quy':['da quy','splendor','thuong nhan'],'dao-khai-hoang':['dao khai hoang','catan','khai hoang'],'duong-ray-chau-au':['duong ray chau au','ticket to ride','chau au'],'duong-ray-bac-my':['duong ray bac my','bac my'],
+    'duong-mon':['duong mon','parks','bon mua'],'thung-lung':['thung lung','harmonies','hoa sac'],'tiec-sushi':['sushi','sushi go'],'meo-no':['meo no','exploding kittens','meo'],'the-gang':['the gang','bang cuop'],'bang':['bang mien vien tay','bang!','vien tay','bang'],
+    'side-effects':['side effects','side effect'],'ganh-xiec':['ganh xiec','xiec'],'bien-muoi':['bien muoi','thuyen giay']};
+  function gameFromQuery(q){ const nq=' '+norm(q)+' '; let best=null, bl=0;
+    for(const g in ALIAS) ALIAS[g].forEach(a=>{ a=norm(a).trim(); if(nq.includes(' '+a+' ')&&a.length>bl){ best=g; bl=a.length; } });
+    const seen={}; DATA.forEach(d=>{ if(!d.g||seen[d.g]) return; seen[d.g]=1;
+      const names=[d.t,...d.t.split(/[()]/)].map(x=>norm(x).trim()).filter(x=>x.length>2);
+      names.forEach(n=>{ if(nq.includes(' '+n+' ')&&n.length>bl){ best=d.g; bl=n.length; } }); });
+    return best; }
+  function search(q){
+    const gq0=gameFromQuery(q), gq=gq0||GAME; let qn=norm(q);
+    if(gq0) ALIAS[gq0].forEach(a=>{ qn=(' '+qn+' ').replace(' '+norm(a).trim()+' ',' '); });
+    const qt=toks(qn).length?toks(qn):toks(q); if(!qt.length) return [];
+    const nq=norm(q);
+    const bigr=[]; for(let i=0;i+1<qt.length;i++) bigr.push(qt[i]+' '+qt[i+1]);
+    const res=DATA.map(d=>{ let s=0;
+      qt.forEach(w=>{ const idf=IDF[w]||0; if(d._h.includes(w)) s+=idf*2.5; if(d._tf[w]) s+=idf*(1+Math.log(d._tf[w]))/(1+d._x.length/400); else if(w.length>3&&d._xs.includes(' '+w)) s+=idf*.5; if(d._t.includes(w)) s+=idf*.6; });
+      bigr.forEach(b=>{ if(d._xs.includes(' '+b+' ')) s+=2.2; });
+      if(gq){ if(d.g===gq) s*=1.8; else if(d.g) s*=.55; } else if(!d.g) s*=1.3;
+      if(d.h==='Tổng quan') s*=/(choi sao|cach choi|luat|la gi|gioi thieu|may nguoi|bao nhieu nguoi)/.test(nq)&&qt.length<=2?1.2:.7;
+      return {d,s}; }).filter(r=>r.s>1.2).sort((a,b)=>b.s-a.s);
+    return res.slice(0,4);
+  }
+  function snippet(d,q){
+    const qt=new Set(toks(q)); const lines=d.x.split('\n').map(l=>l.trim()).filter(Boolean);
+    if(lines.length<=4) return lines;
+    const sc=lines.map((l,i)=>({l,i,s:toks(l).filter(w=>qt.has(w)).length}));
+    const top=sc.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).sort((a,b)=>a.i-b.i);
+    return (top.length?top:sc.slice(0,3)).map(x=>x.l);
+  }
+  const ICON='<svg viewBox="0 0 40 40" width="26" height="26"><path d="M6 8 Q6 4 10 4 H30 Q34 4 34 8 V24 Q34 28 30 28 H17 L9 35 V28 Q6 28 6 24 Z" fill="#fff"/><path d="M15.5 12.5 Q16 8.5 20.3 8.5 Q24.6 8.7 24.6 12.4 Q24.6 15 21.6 16.2 Q20.4 16.8 20.4 18.6" stroke="#f07c1a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20.4" cy="23" r="1.9" fill="#f07c1a"/></svg>';
+  const CSS=`.hp-w{position:fixed;right:18px;bottom:88px;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));background:#fffaf2;border-radius:20px;box-shadow:0 18px 50px rgba(40,25,10,.35),0 0 0 1.5px #f3d9b8;display:none;flex-direction:column;overflow:hidden;z-index:2147483000;font-family:inherit;color:#3a2a1a}
+.hp-w.show{display:flex;animation:hpIn .22s ease-out}@keyframes hpIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.hp-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#ff9a3c,#f07c1a);color:#fff}
+.hp-hd .ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.hp-hd b{font-size:15px;display:block}.hp-hd small{opacity:.9;font-size:11.5px}.hp-hd button{margin-left:auto;background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.hp-ls{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hp-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-line}
+.hp-m.u{align-self:flex-end;background:#f07c1a;color:#fff;border-bottom-right-radius:4px}
+.hp-m.b{align-self:flex-start;background:#fff;box-shadow:0 0 0 1px #f0dcc2;border-bottom-left-radius:4px}
+.hp-m.b h5{margin:0 0 4px;font-size:12px;color:#c25a10}.hp-m.b a{color:#c25a10;font-weight:700;text-decoration:none;font-size:12.5px}
+.hp-m.b ul{margin:4px 0 6px;padding-left:18px}.hp-m.b li{margin:2px 0}
+.hp-ch{display:flex;flex-wrap:wrap;gap:6px}.hp-ch button{background:#fff;border:1.5px solid #f3c99a;color:#a24c0c;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.hp-ch button:hover{background:#fff1e0}
+.hp-f{display:flex;gap:8px;padding:10px;border-top:1px solid #f0dcc2;background:#fff}
+.hp-f input{flex:1;border:1.5px solid #efd5b5;border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;outline:none;background:#fffaf2}
+.hp-f input:focus{border-color:#f07c1a}.hp-f button{border:0;background:#f07c1a;color:#fff;border-radius:12px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.hp-dot{display:inline-flex;gap:4px}.hp-dot i{width:6px;height:6px;border-radius:50%;background:#e9a86a;animation:hpD 1s infinite}.hp-dot i:nth-child(2){animation-delay:.15s}.hp-dot i:nth-child(3){animation-delay:.3s}
+@keyframes hpD{50%{opacity:.25;transform:translateY(-3px)}}
+.hp-fab{position:fixed;left:16px;bottom:18px;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff9a3c,#f07c1a);box-shadow:0 8px 20px rgba(240,124,26,.45);display:grid;place-items:center;cursor:pointer;z-index:2147482990}
+@media(max-width:620px){.hp-w{right:12px;left:12px;width:auto;bottom:76px;height:calc(100vh - 110px)}}`;
+  function ui(){
+    if(box) return;
+    const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
+    box=document.createElement('div'); box.className='hp-w';
+    box.innerHTML=`<div class="hp-hd"><span class="ic">${ICON}</span><div><b>Trợ lý luật chơi</b><small>Hỏi gì về cách chơi cũng được</small></div><button type="button" data-x>Đóng</button></div><div class="hp-ls"></div><form class="hp-f" autocomplete="off"><input maxlength="160" placeholder="Ví dụ: chặt heo thế nào?"><button>Hỏi</button></form>`;
+    document.body.appendChild(box);
+    box.querySelector('[data-x]').onclick=close;
+    box.querySelector('form').onsubmit=e=>{ e.preventDefault(); const i=box.querySelector('input'); const q=i.value.trim(); if(q){ i.value=''; ask(q); } };
+    box.addEventListener('click',e=>{ const c=e.target.closest('[data-q]'); if(c) ask(c.dataset.q); });
+  }
+  const ls=()=>box.querySelector('.hp-ls');
+  function add(cls,html){ const d=document.createElement('div'); d.className='hp-m '+cls; d.innerHTML=html; ls().appendChild(d); ls().scrollTop=1e9; return d; }
+  function chips(arr){ const d=document.createElement('div'); d.className='hp-ch'; d.innerHTML=arr.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''); ls().appendChild(d); ls().scrollTop=1e9; }
+  function sugg(){
+    const G={ 'tien-len':['Chặt heo thế nào?','Đôi thông là gì?','Thứ tự lá bài'], 'phom':['Ù là gì?','Cách tính điểm','Ăn bài thế nào?'], 'da-quy':['Quý tộc ghé thăm khi nào?','Giữ thẻ dự trữ','Bao nhiêu điểm thì thắng?'],
+      'duong-mon':['Cuối đường làm được gì?','Bình nước dùng thế nào?','Lửa trại để làm gì?'], 'meo-no':['Gỡ Bom dùng sao?','Bài Tấn Công','Từ Chối là gì?'] };
+    return G[GAME]||['Cách chơi với bạn bè','Phòng giao lưu là gì?','Xu và rank để làm gì?','Luật Tiến Lên chặt heo'];
+  }
+  async function ask(q){
+    if(busy) return; busy=true; add('u',esc(q));
+    const w=add('b','<span class="hp-dot"><i></i><i></i><i></i></span>');
+    try{ await load(); }catch(e){ w.innerHTML='Chưa tải được dữ liệu, bạn kiểm tra mạng rồi hỏi lại nhé.'; busy=false; return; }
+    await new Promise(r=>setTimeout(r,350));
+    const r=search(q);
+    if(!r.length){ w.innerHTML='Mình chưa tìm thấy câu trả lời cho câu này. Bạn thử hỏi ngắn hơn, có tên game và từ khóa, ví dụ "Tiến Lên chặt heo". Cần hỗ trợ thêm thì nhắn Zalo 0868 660 116.'; busy=false; return; }
+    const d=r[0].d, lines=snippet(d,q);
+    const link=d.u?`<a href="${ROOT+d.u}" target="_blank" rel="noopener">${d.g?'Xem luật đầy đủ':'Mở trang'} →</a>`:'';
+    w.innerHTML=`<h5>${esc(d.t)} · ${esc(d.h)}</h5>${lines.length>1?'<ul>'+lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':esc(lines[0]||'')}${link}`;
+    const more=r.slice(1).filter(x=>x.s>r[0].s*.45).map(x=>(x.d.g&&x.d.g!==d.g?x.d.t+' — ':'')+x.d.h).slice(0,3);
+    if(more.length){ add('b','<span style="font-size:12px;color:#8a6a4a">Có thể bạn muốn hỏi:</span>'); chips(more); }
+    ls().scrollTop=1e9; busy=false;
+  }
+  function open(g){ if(typeof g==='string') GAME=g; ui();
+    if(!box.classList.contains('show')){ box.classList.add('show');
+      if(!ls().children.length){ add('b','Chào bạn! Mình trả lời nhanh các câu hỏi về luật chơi và cách dùng web. Gõ câu hỏi hoặc chọn một gợi ý bên dưới.'); chips(sugg()); load().catch(()=>{}); } }
+    setTimeout(()=>{ const i=box.querySelector('input'); if(i&&innerWidth>620) i.focus(); },50); }
+  function close(){ if(box) box.classList.remove('show'); }
+  function toggle(g){ box&&box.classList.contains('show')?close():open(g); }
+  function fab(g){ if(document.querySelector('.hp-fab')) return; GAME=g||GAME; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
+    const b=document.createElement('button'); b.className='hp-fab'; b.title='Trợ lý luật chơi'; b.setAttribute('aria-label','Trợ lý luật chơi'); b.innerHTML=ICON; b.onclick=()=>toggle(); document.body.appendChild(b); }
+  window.HELP={open,close,toggle,fab,search:async q=>{ await load(); return search(q).map(r=>[r.d.t,r.d.h,+r.s.toFixed(2)]); }};
+})();

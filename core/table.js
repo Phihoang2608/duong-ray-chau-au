@@ -192,7 +192,7 @@ const Table = (()=>{
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../index.html" title="Quay về danh sách các trò chơi">Menu trò chơi</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-chatbtn" style="display:none">Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button>
-      <button class="tbtn" id="tb-sound">Âm thanh: bật</button><button class="tbtn" id="tb-rules">Luật chơi</button><button class="tbtn" id="tb-leave" style="display:none">Rời phòng</button></header>
+      <button class="tbtn" id="tb-sound">Âm thanh: bật</button><button class="tbtn" id="tb-rules">Luật chơi</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi">Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">Rời phòng</button></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
@@ -202,6 +202,7 @@ const Table = (()=>{
     try{ FX.setup(); }catch(e){}
     $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').textContent='Âm thanh: '+(SFX.on?'bật':'tắt'); };
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
+    $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=1'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-leave').onclick=askLeave;
     $('#tb-chatbtn').onclick=()=>{ $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
     $('#tb-chatx').onclick=()=>$('#tb-chat').classList.remove('show');
