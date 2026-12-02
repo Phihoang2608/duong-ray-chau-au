@@ -74,7 +74,7 @@
     FBAI={I,ai:I.getAI(app,{backend:new I.GoogleAIBackend()})}; return FBAI; }
   async function fbAsk(sys,contents){ const {I,ai}=await fbLoad(); let err;
     for(let k=FBI;k<FB_MODELS.length;k++){
-      try{ const m=I.getGenerativeModel(ai,{model:FB_MODELS[k],systemInstruction:sys,generationConfig:{temperature:.3,maxOutputTokens:500}});
+      try{ const m=I.getGenerativeModel(ai,{model:FB_MODELS[k],systemInstruction:sys,generationConfig:{temperature:.2,maxOutputTokens:500}});
         const r=await Promise.race([m.generateContent({contents}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))]);
         const t=(r.response.text()||'').trim(); if(!t) throw new Error('empty'); FBI=k; return t;
       }catch(e){ err=e; if(!/not.?found|404|no longer available|unsupported/i.test(String(e&&e.message))) break; }
@@ -84,7 +84,7 @@
   async function askAI(q,hits){
     const ctx=hits.map((r,i)=>`[${i+1}] ${r.d.t} — ${r.d.h}\n${r.d.x.slice(0,1400)}`).join('\n\n');
     const gt=GAME&&(DATA.find(d=>d.g===GAME)||{}).t;
-    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game. Trả lời bằng tiếng Việt bằng câu đầy đủ, đi thẳng vào ý, không chào hỏi, ngắn gọn (tối đa khoảng 100 chữ), dùng gạch đầu dòng "- " khi liệt kê, không in đậm. Chỉ dựa vào TÀI LIỆU. Bảng trong tài liệu được viết mỗi dòng dạng "tiêu đề cột: giá trị; tiêu đề cột: giá trị", đọc đúng theo tiêu đề. Không bịa luật. Chỉ khi tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116.'+(gt?' Người hỏi đang chơi '+gt+'.':'');
+    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game. Trả lời bằng tiếng Việt, không chào hỏi, không in đậm, tối đa khoảng 100 chữ. Câu đầu tiên phải là một câu đầy đủ trả lời thẳng câu hỏi; chỉ dùng gạch đầu dòng "- " khi có từ 3 ý trở lên. Chỉ dựa vào TÀI LIỆU. Bảng trong tài liệu được viết mỗi dòng dạng "tiêu đề cột: giá trị; tiêu đề cột: giá trị", đọc đúng theo tiêu đề. Không bịa luật. Chỉ khi tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116.'+(gt?' Người hỏi đang chơi '+gt+'.':'');
     const contents=[...HIST.slice(-4),{role:'user',parts:[{text:'TÀI LIỆU:\n'+ctx+'\n\nCÂU HỎI: '+q}]}];
     if(!AI_KEY&&USE_FB){ const t=await fbAsk(sys,contents); HIST.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]}); if(HIST.length>8) HIST=HIST.slice(-8); return t; }
     const m=await pickModel();
