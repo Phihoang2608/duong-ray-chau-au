@@ -1,8 +1,10 @@
 /* CỜ TỶ PHÚ — hình vẽ SVG tự thiết kế (xúc xắc, quân cờ, nhà, khách sạn) */
 const TPART=(()=>{
   const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
-  const die=(v,cls)=>`<svg viewBox="0 0 100 100" class="${cls||''}"><rect x="6" y="6" width="88" height="88" rx="20" fill="#fffdf6" stroke="#3a2412" stroke-width="5"/>${(PIPS[v]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${v===1?'#c62828':'#2b1a0c'}"/>`).join('')}</svg>`;
-  const house=c=>`<svg viewBox="0 0 10 10"><path d="M1 9V4.5L5 1l4 3.5V9z" fill="${c||'#2e9b4e'}" stroke="#14451f" stroke-width=".8"/></svg>`;
-  const hotel=()=>`<svg viewBox="0 0 20 10"><rect x="1" y="1.5" width="18" height="7.5" rx="1.2" fill="#d32f2f" stroke="#5b0d0d" stroke-width=".9"/><rect x="4" y="3.4" width="2.6" height="2.6" fill="#ffe9a8"/><rect x="8.7" y="3.4" width="2.6" height="2.6" fill="#ffe9a8"/><rect x="13.4" y="3.4" width="2.6" height="2.6" fill="#ffe9a8"/></svg>`;
-  return {die,house,hotel};
+  const die=(v,cls)=>`<svg viewBox="0 0 100 100" class="${cls||''}"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8dcc4"/></linearGradient></defs><rect x="6" y="8" width="88" height="88" rx="20" fill="#0003"/><rect x="5" y="5" width="88" height="88" rx="20" fill="url(#dg)" stroke="#3a2412" stroke-width="4"/>${(PIPS[v]||[]).map(([x,y])=>`<circle cx="${x-1}" cy="${y-1}" r="9" fill="${v===1?'#c62828':'#2b1a0c'}"/>`).join('')}</svg>`;
+  const house=c=>`<svg viewBox="0 0 12 12"><path d="M1 11V5.5L6 1.5l5 4V11z" fill="${c||'#2fa653'}" stroke="#0e4220" stroke-width=".9"/><path d="M.5 6L6 1l5.5 5" fill="none" stroke="#7a1010" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const hotel=()=>`<svg viewBox="0 0 24 12"><rect x="1" y="2" width="22" height="9" rx="1.5" fill="#d9302c" stroke="#5b0d0d" stroke-width=".9"/><rect x="1" y="1" width="22" height="2.4" fill="#8e1414"/>${[4,10,16].map(x=>`<rect x="${x}" y="5" width="3.2" height="3.2" fill="#ffe9a8"/>`).join('')}</svg>`;
+  let uid=0;
+  const pawn=(c,n)=>{ const id='pg'+(uid++); return `<svg viewBox="0 0 40 52"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><ellipse cx="20" cy="48" rx="15" ry="3.6" fill="#0005"/><path d="M8 46c0-9 5-12 7-17h10c2 5 7 8 7 17z" fill="url(#${id})" stroke="#fff" stroke-width="2"/><circle cx="20" cy="15" r="11" fill="url(#${id})" stroke="#fff" stroke-width="2"/><text x="20" y="41" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff" font-family="Times New Roman" stroke="#0007" stroke-width=".6">${n}</text></svg>`; };
+  return {die,house,hotel,pawn};
 })();

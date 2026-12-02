@@ -1,86 +1,109 @@
-/* ===================== CỜ TỶ PHÚ — GIAO DIỆN ===================== */
+/* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
-  let root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, lastRn=-1, lastCard=-1, lastKey='';
-  const snd=n=>{ try{ if(n==='dice'){ SFX.noise(.25,{vol:.3,freq:1400,sweep:600,q:.8}); } else if(n==='cash'){ SFX.tone(880,.08,{type:'triangle',vol:.2}); } else SFX.pop(); }catch(e){} };
+  let root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
+  const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
+  const CW=[1.5,1,1,1,1,1,1,1,1,1,1.5], TOT=12, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
-  const ICON={go:'🏁',jail:'🚔',park:'🅿️',gojail:'👮',chance:'🎴',chest:'📦',tax:'💰',r:'🚂',u:'💡'};
-  const colOf=(s)=>s.g?COL[s.g]:(COL[s.k]||'#999');
-  function cell(S,i,big){ const s=SQ[i], o=S.ow[i], tk=S.seats.map((p,k)=>S.pos[k]===i&&!S.bk[k]?`<b class="tk" style="background:${p.color}">${k+1}</b>`:'').join('');
+  const side=i=>i===0||i===10||i===20||i===30?'x':(i<10?'b':i<20?'l':i<30?'t':'r');
+  const colOf=s=>s.g?COL[s.g]:(COL[s.k]||'#999');
+  const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
+  function cellInner(S,i){ const s=SQ[i];
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
-    const ic=s.k==='p'?'':`<span class="ic">${ICON[s.k]||''}</span>`;
-    const nm=big?`<span class="nm">${s.n}</span>`:'';
+    const ic={go:'<b class="goT">XUẤT<br>PHÁT</b><span class="arr">➜</span>',jail:'<span class="bars">▥</span><b class="cT">NHÀ TÙ</b>',park:'<span class="e">🅿️</span><b class="cT">BÃI ĐỖ XE</b>',gojail:'<span class="e">👮</span><b class="cT">VÀO TÙ</b>',chance:'<b class="qm">?</b>',chest:'<span class="e">📦</span>',tax:'<span class="e">💰</span>',r:'<span class="e">🚂</span>',u:s.n==='Điện lực'?'<span class="e">💡</span>':'<span class="e">🚰</span>'}[s.k]||'';
+    const nm=(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail')?'':`<span class="nm">${s.n}</span>`;
     const pr=s.pr?`<span class="pr">${s.pr}</span>`:(s.k==='tax'?`<span class="pr">${s.amt}</span>`:'');
-    const own=o>=0?`<i class="ob" style="background:${S.seats[o].color}"></i>`:'';
-    const now=S.phase==='play'&&S.pos[S.turn]===i?' now':'';
-    return `<div class="c k-${s.k}${S.mg[i]?' mg':''}${sel===i?' sel':''}${now}" data-a="sel" data-sq="${i}" style="grid-row:${pos(i)[0]};grid-column:${pos(i)[1]}">${s.k==='p'?`<i class="bd" style="background:${COL[s.g]}"></i>`:''}${ic}${nm}${hs}${pr}${own}<div class="tks">${tk}</div></div>`; }
-  function deed(S,i,ME,esc){ const s=SQ[i], o=S.ow[i]; let h=`<div class="deed"><div class="dh" style="background:${colOf(s)};color:${s.g==='lblue'||s.g==='yellow'||s.k==='u'?'#222':'#fff'}">${esc(s.n)}</div>`;
-    if(s.k==='p'){ const R=s.rent; h+=`<table><tr><td>Thuê</td><td>${R[0]}</td></tr><tr><td>Thuê khi đủ bộ màu</td><td>${R[0]*2}</td></tr>`+[1,2,3,4].map(k=>`<tr><td>Với ${k} nhà</td><td>${R[k]}</td></tr>`).join('')+`<tr><td>Với khách sạn</td><td>${R[5]}</td></tr><tr class="sp"><td>Giá mua</td><td>${s.pr}</td></tr><tr><td>Xây mỗi nhà hoặc khách sạn</td><td>${s.hc}</td></tr><tr><td>Thế chấp</td><td>${s.pr/2}</td></tr></table>`; }
+    return `${s.k==='p'?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${COL[s.g]},${COL[s.g]}cc)"></i>`:''}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
+  function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
+      h+=`<div class="c s-${sd} k-${s.k}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+    return h; }
+  /* ---- quân cờ ---- */
+  function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
+    S.seats.forEach((p,k)=>{ const el=document.getElementById('tk'+k); if(!el) return; if(S.bk[k]){ el.style.display='none'; return; } el.style.display='';
+      const i=disp[k], r=pos(i)[0], c=pos(i)[1], g=by[i], idx=g.indexOf(k), n=g.length, cw=CW[c-1], rh=CW[r-1];
+      const ox=n>1?((idx%3)-(Math.min(n,3)-1)/2)*3.2:0, oy=n>3?(idx>=3?2.2:-1.6):(n>1?(idx%2?1.2:-1.2):0);
+      el.style.left=((cst(c)+cw/2)/TOT*100+ox*.55)+'%'; el.style.top=((cst(r)+rh/2)/TOT*100+oy*.55)+'%'; el.classList.toggle('act',S.phase==='play'&&S.turn===k); }); }
+  function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; if(fwd===0){ moving[k]=false; placeAll(); return; }
+      if(fwd>14){ disp[k]=t; placeAll(); moving[k]=false; return; } disp[k]=(disp[k]+1)%40; placeAll(); snd('step'); setTimeout(step,150); }; step(); }
+  function syncTokens(S){ S.seats.forEach((p,k)=>{ if(!document.getElementById('tk'+k)){ const d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.innerHTML=A.pawn(p.color,k+1); $('#tkl').appendChild(d); }
+      if(disp[k]===undefined) disp[k]=S.pos[k]; });
+    placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
+  /* ---- thẻ đất ---- */
+  function deed(S,i,esc){ const s=SQ[i], o=S.ow[i]; let h=`<div class="deed"><div class="dh" style="background:${colOf(s)};color:${dark(s)?'#222':'#fff'}"><small>${s.k==='p'?'GIẤY CHỦ QUYỀN':s.k==='r'?'GA TÀU':s.k==='u'?'TIỆN ÍCH':''}</small>${esc(s.n)}</div>`;
+    if(s.k==='p'){ const R=s.rent; h+=`<table><tr><td>Tiền thuê</td><td>${R[0]}</td></tr><tr><td>Đủ bộ màu</td><td>${R[0]*2}</td></tr>`+[1,2,3,4].map(k=>`<tr><td>Với ${k} nhà</td><td>${R[k]}</td></tr>`).join('')+`<tr><td>Với khách sạn</td><td>${R[5]}</td></tr><tr class="sp"><td>Giá mua</td><td>${s.pr}</td></tr><tr><td>Xây mỗi nhà / khách sạn</td><td>${s.hc}</td></tr><tr><td>Thế chấp</td><td>${s.pr/2}</td></tr></table>`; }
     else if(s.k==='r') h+=`<table><tr><td>Có 1 ga</td><td>25</td></tr><tr><td>Có 2 ga</td><td>50</td></tr><tr><td>Có 3 ga</td><td>100</td></tr><tr><td>Có 4 ga</td><td>200</td></tr><tr class="sp"><td>Giá mua</td><td>200</td></tr><tr><td>Thế chấp</td><td>100</td></tr></table>`;
     else if(s.k==='u') h+=`<p class="dt">Có 1 công ty tiện ích: thuê bằng 4 lần số xúc xắc.<br>Có cả 2: thuê bằng 10 lần số xúc xắc.</p><table><tr class="sp"><td>Giá mua</td><td>150</td></tr><tr><td>Thế chấp</td><td>75</td></tr></table>`;
     else h+=`<p class="dt">${s.k==='tax'?'Nộp '+s.amt+' cho ngân hàng.':s.k==='go'?'Mỗi lần đi qua nhận 200.':s.k==='jail'?'Ghé thăm nhà tù. Ai bị bắt thì ở đây.':s.k==='gojail'?'Đi thẳng vào tù, không nhận 200.':s.k==='park'?'Nghỉ ngơi, không có gì xảy ra.':'Rút một thẻ.'}</p>`;
     if(s.pr) h+=`<div class="own">${o>=0?`Chủ: <b style="color:${S.seats[o].color}">${esc(S.seats[o].name)}</b>${S.mg[i]?' (đang thế chấp)':''}${S.hs[i]?' · '+(S.hs[i]===5?'khách sạn':S.hs[i]+' nhà'):''}`:'Chưa có chủ'}</div>`;
     return h+'</div>'; }
-  function manageBtns(S,ME,i){ if(ME<0||S.turn!==ME||S.ow[i]!==ME||!['roll','end','debt'].includes(S.step)||S.trade||S.auction) return ''; const s=SQ[i], b=[];
+  const mgmtOK=(S,ME)=>ME>=0&&S.turn===ME&&['roll','end','debt'].includes(S.step)&&!S.trade&&!S.auction&&S.phase==='play';
+  function mbtns(S,ME,i){ if(!mgmtOK(S,ME)||S.ow[i]!==ME) return []; const s=SQ[i], b=[];
     if(TP.canBuild(S,ME,i)&&S.step!=='debt') b.push(`<button class="tbtn pri" data-a="build" data-sq="${i}">🏠 Xây ${S.hs[i]===4?'khách sạn':'nhà'} (${s.hc})</button>`);
     if(TP.canSell(S,ME,i)) b.push(`<button class="tbtn" data-a="sellb" data-sq="${i}">Bán ${S.hs[i]===5?'khách sạn':'nhà'} (+${s.hc/2})</button>`);
     if(TP.canMort(S,ME,i)) b.push(`<button class="tbtn" data-a="mort" data-sq="${i}">Thế chấp (+${TP.mgVal(i)})</button>`);
     if(S.mg[i]&&S.step!=='debt') b.push(`<button class="tbtn ${TP.canUnmort(S,ME,i)?'pri':''}" data-a="unmort" data-sq="${i}" ${TP.canUnmort(S,ME,i)?'':'disabled'}>Chuộc (${TP.umCost(i)})</button>`);
-    return b.length?`<div class="mb">${b.join('')}</div>`:''; }
+    return b; }
+  function assets(S,ME,esc){ const mine=[...Array(40).keys()].filter(i=>S.ow[i]===ME); if(!mine.length) return '<p class="sm">Bạn chưa có đất nào.</p>';
+    return `<div class="al">`+mine.map(i=>{ const s=SQ[i], b=mbtns(S,ME,i); return `<div class="ar"><div class="an" data-a="sel" data-sq="${i}"><i style="background:${colOf(s)}"></i><span>${esc(s.n)}</span><small>${S.mg[i]?'thế chấp':S.hs[i]?(S.hs[i]===5?'khách sạn':S.hs[i]+' nhà'):''}</small></div><div class="ab">${b.join('')}</div></div>`; }).join('')+'</div>'; }
   const tradeable=(S,p)=>[...Array(40).keys()].filter(i=>S.ow[i]===p&&SQ[i].pr&&!(SQ[i].g&&TP.GROUPS[SQ[i].g].some(j=>S.hs[j]>0)));
-  function chip(i,on,attr,S){ const s=SQ[i]; return `<button class="chip${on?' on':''}" ${attr} style="--g:${colOf(s)}"><i></i>${s.n}${S.mg[i]?' (TC)':''}</button>`; }
-  function offerText(S,T,esc){ const L=(arr,c)=>[...arr.map(i=>SQ[i].n),...(c?['$'+c]:[])].join(', ')||'không gì'; return `<b>${esc(S.seats[T.from].name)}</b> đưa: ${esc(L(T.gp,T.gc))}<br>và muốn nhận: ${esc(L(T.wp,T.wc))}`; }
-
+  const chip=(i,on,attr,S)=>`<button class="chip${on?' on':''}" ${attr} style="--g:${colOf(SQ[i])}"><i></i>${SQ[i].n}${S.mg[i]?' (TC)':''}</button>`;
+  const offerText=(S,T,esc)=>{ const L=(arr,c)=>[...arr.map(i=>SQ[i].n),...(c?['$'+c]:[])].join(', ')||'không gì'; return `<b>${esc(S.seats[T.from].name)}</b> đưa: ${esc(L(T.gp,T.gc))}<br>và muốn nhận: ${esc(L(T.wp,T.wc))}`; };
+  /* ---- cửa sổ nổi ---- */
+  function sheet(S,ME,esc){ const my=S.phase==='play'&&ME>=0&&S.turn===ME; let t='',b='',cls='';
+    if(S.phase==='over'){ return `<div class="sh win"><div class="crown">🏆</div><h3>${esc(S.seats[S.winner].name)} là tỷ phú!</h3><p class="sm">${S.seats.map((p,i)=>`${esc(p.name)}: ${S.bk[i]?'phá sản':'$'+TP.worth(S,i)}`).join(' · ')}</p><button class="tbtn pri big" data-a="rematch">Chơi lại</button></div>`; }
+    if(S.trade){ const T=S.trade; return `<div class="sh"><h3>🤝 Đề nghị trao đổi</h3><p>${offerText(S,T,esc)}</p>`+(T.to===ME?`<div class="row"><button class="tbtn pri" data-a="accept">Đồng ý</button><button class="tbtn" data-a="reject">Từ chối</button></div>`:T.from===ME?`<div class="row"><button class="tbtn" data-a="cancel">Rút lại</button></div><p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`:`<p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`)+'</div>'; }
+    if(S.auction){ const Z=S.auction, mine=Z.cur===ME; return `<div class="sh"><h3>🔨 Đấu giá</h3>${deed(S,Z.sq,esc)}<p class="bidt">Giá hiện tại <b>$${Z.bid}</b>${Z.bidder>=0?' · '+esc(S.seats[Z.bidder].name):' · chưa ai trả'}</p>`+(mine?`<div class="row c">${[1,10,50,100].map(x=>`<button class="tbtn ${Z.bid+x<=S.cash[ME]?'pri':''}" data-a="bid" data-inc="${x}" ${Z.bid+x<=S.cash[ME]?'':'disabled'}>+${x}</button>`).join('')}<button class="tbtn" data-a="pass">Bỏ qua</button></div>`:`<p class="sm">Đến lượt ${esc(S.seats[Z.cur].name)} trả giá…</p>`)+'</div>'; }
+    if(S.step==='buy'&&my){ const q=SQ[S.buy]; return `<div class="sh"><h3>Bạn đến ${esc(q.n)}</h3>${deed(S,S.buy,esc)}<div class="row c"><button class="tbtn pri big" data-a="buy" ${S.cash[ME]>=q.pr?'':'disabled'}>Mua $${q.pr}</button><button class="tbtn big" data-a="decline">Đấu giá</button></div></div>`; }
+    if(S.step==='debt'&&my){ const d=S.debt; return `<div class="sh bad"><h3>⚠️ Bạn thiếu tiền</h3><p>Cần trả <b>$${d.amt}</b>${d.to>=0?' cho '+esc(S.seats[d.to].name):''}. Bạn có $${S.cash[ME]}.</p><p class="sm">Thế chấp đất hoặc bán nhà để gom tiền.</p>${assets(S,ME,esc)}<div class="row c"><button class="tbtn pri" data-a="settle" ${S.cash[ME]>=d.amt?'':'disabled'}>Trả tiền</button>${bkAsk?'<button class="tbtn danger" data-a="bankrupt">Chắc chắn phá sản</button>':'<button class="tbtn" data-a="bkask">Phá sản</button>'}</div></div>`; }
+    if(um==='trade'&&tr&&mgmtOK(S,ME)&&S.step!=='debt'){ const mine=tradeable(S,ME), their=tr.to>=0?tradeable(S,tr.to):[];
+      let h=`<div class="sh"><button class="x" data-a="close">✕</button><h3>🤝 Trao đổi</h3><div class="lbl">Chọn người</div><div class="chips">${S.seats.map((p,i)=>i!==ME&&!S.bk[i]?`<button class="chip${tr.to===i?' on':''}" data-a="tto" data-to="${i}"><i style="--g:${p.color};background:${p.color}"></i>${esc(p.name)}</button>`:'').join('')}</div>`;
+      if(tr.to>=0) h+=`<div class="lbl">Bạn đưa</div><div class="chips">${mine.map(i=>chip(i,tr.gp.includes(i),`data-a="trp" data-k="gp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" value="${tr.gc||''}" placeholder="0"></label><div class="lbl">Bạn nhận</div><div class="chips">${their.map(i=>chip(i,tr.wp.includes(i),`data-a="trp" data-k="wp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" value="${tr.wc||''}" placeholder="0"></label><div class="row c"><button class="tbtn pri" data-a="offer">Gửi đề nghị</button></div>`;
+      return h+'</div>'; }
+    if(um==='assets'&&ME>=0){ return `<div class="sh"><button class="x" data-a="close">✕</button><h3>🏠 Tài sản của bạn</h3><p class="sm">Tiền mặt: <b>$${S.cash[ME]}</b></p>${assets(S,ME,esc)}</div>`; }
+    if(sel>=0){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${deed(S,sel,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}</div>`; }
+    return ''; }
+  /* ---- vẽ ---- */
+  function build(){ root.innerHTML=`<div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo">CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   function render(S,ME,api){
     curApi=api; curS=S; curME=ME; window.__GS=S;
-    if(!root){ document.getElementById('tb-game').innerHTML='<div class="tp" id="tp"></div>'; root=$('#tp'); root.addEventListener('click',onClick); root.addEventListener('input',onInput); }
-    const esc=api.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME, W=Math.max(300,root.clientWidth||innerWidth), hh=(document.querySelector('.tb-top')||{offsetHeight:50}).offsetHeight;
-    const bw=Math.floor(Math.min(W-8,720,Math.max(320,(innerHeight-hh-10)))), cs=bw/11, big=cs>=46;
-    if(S.rn!==lastRn){ if(lastRn>=0) snd('dice'); lastRn=S.rn; }
-    const key=S.turns+':'+S.step; if(key!==lastKey){ lastKey=key; bkAsk=false; }
-    let h=`<div class="tp-board${big?' big':''}" style="--bw:${bw}px;--c:${cs}px">`;
-    for(let i=0;i<40;i++) h+=cell(S,i,big);
-    // giữa bàn
-    const d=S.dice, cp=S.card&&S.card.seat===S.turn&&S.rolled?S.card:null;
-    h+=`<div class="mid"><div class="logo">CỜ TỶ PHÚ</div><div class="dice ${S.rn!==undefined?'':'nd'}" key="${S.rn||0}">${d[0]?A.die(d[0],'dd a')+A.die(d[1],'dd b'):''}</div>`
-      +(cp?`<div class="cardp ${cp.deck}"><b>${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</b><span>${esc(cp.t)}</span></div>`:`<div class="who">${play?'Lượt của <b style="color:'+S.seats[S.turn].color+'">'+esc(S.seats[S.turn].name)+'</b>':''}</div>`)
-      +`<div class="lg">${S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('')}</div></div></div>`;
-    // bảng người chơi
-    h+='<div class="tp-pl">'+S.seats.map((p,i)=>{ const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length, tradeOn=my&&i!==ME&&!S.bk[i]&&['roll','end'].includes(S.step)&&!S.trade&&!S.auction;
-      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" ${tradeOn?`data-a="tto" data-to="${i}"`:''}><span class="pdot" style="background:${p.color}">${i+1}</span><div class="nm">${esc(p.name)}${i===ME?' (bạn)':''}</div><div class="cs">${S.bk[i]?'Phá sản':'$'+S.cash[i]}</div><small>${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' · 🚔':'')+(S.gj[i].length?' · 🎫'+S.gj[i].length:'')}</small></div>`; }).join('')+'</div>';
-    // khu thao tác
-    let ac='';
-    if(S.phase==='over'){ ac=`<div class="pan win">🏆 <b>${esc(S.seats[S.winner].name)}</b> thắng ván!<div class="sm">${S.seats.map((p,i)=>`${esc(p.name)}: ${S.bk[i]?'phá sản':'tài sản $'+TP.worth(S,i)}`).join(' · ')}</div><button class="tbtn pri" data-a="rematch">Chơi lại</button></div>`; }
-    else if(S.trade){ const T=S.trade; ac=`<div class="pan"><h4>🤝 Đề nghị trao đổi</h4><p>${offerText(S,T,esc)}</p>`+(T.to===ME?`<div class="row"><button class="tbtn pri" data-a="accept">Đồng ý</button><button class="tbtn" data-a="reject">Từ chối</button></div>`:T.from===ME?`<div class="row"><button class="tbtn" data-a="cancel">Rút lại</button></div><p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`:`<p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`)+'</div>'; }
-    else if(S.auction){ const A2=S.auction, mine=A2.cur===ME; ac=`<div class="pan"><h4>🔨 Đấu giá: ${esc(SQ[A2.sq].n)}</h4><p>Giá hiện tại: <b>$${A2.bid}</b>${A2.bidder>=0?' của '+esc(S.seats[A2.bidder].name):' (chưa ai trả)'}</p>`+(mine?`<div class="row">${[1,10,50,100].map(x=>`<button class="tbtn ${A2.bid+x<=S.cash[ME]?'pri':''}" data-a="bid" data-inc="${x}" ${A2.bid+x<=S.cash[ME]?'':'disabled'}>+${x}</button>`).join('')}<button class="tbtn" data-a="pass">Bỏ qua</button></div>`:`<p class="sm">Đến lượt ${esc(S.seats[A2.cur].name)} trả giá…</p>`)+'</div>'; }
-    else if(S.step==='buy'){ ac=`<div class="pan"><h4>${my?'Bạn':esc(S.seats[S.turn].name)} đang đứng ở ${esc(SQ[S.buy].n)}</h4>`+(my?`<div class="row"><button class="tbtn pri" data-a="buy" ${S.cash[ME]>=SQ[S.buy].pr?'':'disabled'}>Mua $${SQ[S.buy].pr}</button><button class="tbtn" data-a="decline">Không mua (đấu giá)</button></div>`:'<p class="sm">Đang quyết định mua hay đấu giá…</p>')+'</div>'; }
-    else if(S.step==='debt'){ const dd=S.debt; ac=`<div class="pan bad"><h4>⚠️ ${my?'Bạn':esc(S.seats[S.turn].name)} thiếu tiền</h4><p>Cần trả <b>$${dd.amt}</b>${dd.to>=0?' cho '+esc(S.seats[dd.to].name):''}, đang có $${S.cash[S.turn]}.</p>`
-      +(my?`<p class="sm">Chạm vào đất của bạn để thế chấp hoặc bán nhà.</p><div class="row"><button class="tbtn pri" data-a="settle" ${S.cash[ME]>=dd.amt?'':'disabled'}>Trả tiền</button>`+(bkAsk?`<button class="tbtn danger" data-a="bankrupt">Chắc chắn phá sản</button>`:`<button class="tbtn" data-a="bkask">Phá sản</button>`)+'</div>':'')+'</div>'; }
-    else if(play&&my&&S.step==='roll'){ const j=S.jail[ME]>=0; ac=`<div class="pan"><h4>${j?'🚔 Bạn đang ở tù (lần '+(S.jail[ME]+1)+'/3)':(S.rolled?'Tung tiếp (ra đôi)':'Đến lượt bạn')}</h4><div class="row"><button class="tbtn pri big" data-a="roll">🎲 Tung xúc xắc</button>`+(j?`<button class="tbtn" data-a="jailpay" ${S.cash[ME]>=50?'':'disabled'}>Nộp 50 ra tù</button>${S.gj[ME].length?'<button class="tbtn" data-a="jailcard">Dùng thẻ ra tù</button>':''}`:'')+`</div>${j?'<p class="sm">Tung ra đôi thì được ra tù. Lần thứ 3 không ra đôi phải nộp 50.</p>':''}</div>`; }
-    else if(play&&my&&S.step==='end'){ ac=`<div class="pan"><h4>Xây nhà, thế chấp, trao đổi hoặc kết thúc lượt</h4><div class="row"><button class="tbtn pri big" data-a="end">Kết thúc lượt</button></div><p class="sm">Chạm vào ô để xem và quản lý. Chạm tên người chơi để trao đổi.</p></div>`; }
-    else if(play) ac=`<div class="pan"><p class="sm">Chờ <b>${esc(S.seats[S.turn].name)}</b>…</p></div>`;
-    // khung trao đổi
-    if(tr&&my&&['roll','end'].includes(S.step)&&!S.trade&&!S.auction&&tr.to>=0){ const mine=tradeable(S,ME), their=tradeable(S,tr.to);
-      ac+=`<div class="pan tr"><h4>🤝 Trao đổi với ${esc(S.seats[tr.to].name)}</h4><div class="lbl">Bạn đưa</div><div class="chips">${mine.map(i=>chip(i,tr.gp.includes(i),`data-a="trp" data-k="gp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" value="${tr.gc||''}" placeholder="0"></label>
-        <div class="lbl">Bạn nhận</div><div class="chips">${their.map(i=>chip(i,tr.wp.includes(i),`data-a="trp" data-k="wp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" value="${tr.wc||''}" placeholder="0"></label>
-        <div class="row"><button class="tbtn pri" data-a="offer">Gửi đề nghị</button><button class="tbtn" data-a="tclose">Đóng</button></div></div>`; }
-    // thẻ đất đang chọn
-    if(sel>=0) ac+=`<div class="pan dp">${deed(S,sel,ME,esc)}${manageBtns(S,ME,sel)}</div>`;
-    // tài sản của tôi
-    if(ME>=0&&!S.bk[ME]){ const mine=[...Array(40).keys()].filter(i=>S.ow[i]===ME); if(mine.length) ac+=`<div class="pan"><h4>Tài sản của bạn</h4><div class="chips">${mine.map(i=>chip(i,sel===i,`data-a="sel" data-sq="${i}"`,S)+(S.hs[i]?`<small class="hn">${S.hs[i]===5?'KS':S.hs[i]+'🏠'}</small>`:'')).join('')}</div></div>`; }
-    h+=ac;
-    root.innerHTML=h; }
+    if(!root||!document.getElementById('tp')){ document.getElementById('tb-game').innerHTML='<div class="tp" id="tp"></div>'; root=$('#tp'); root.addEventListener('click',onClick); root.addEventListener('input',onInput); build(); disp=[]; moving=[]; lastRn=-1; lastCard=0; }
+    const esc=api.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME, W=Math.max(300,root.clientWidth||innerWidth);
+    const bw=Math.floor(Math.min(W-4,760,Math.max(330,innerHeight-130))); $('#bd').style.setProperty('--bw',bw+'px'); $('#bd').classList.toggle('big',bw/12>=44);
+    $('#cells').innerHTML=cellsHTML(S);
+    // dice
+    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.die(d[0],'dd a')+A.die(d[1],'dd b'):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
+    $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
+    $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
+    // thẻ rút được
+    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${cp.deck==='chance'?'?':'📦'}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
+    // hud
+    const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
+      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':'$'+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
+    syncTokens(S);
+    // thanh nút
+    let bar='';
+    if(play&&my&&!S.trade&&!S.auction&&S.step==='roll'){ const j=S.jail[ME]>=0; bar=`<div class="bm"><button class="tbtn pri big" data-a="roll">🎲 ${j?'Tung thoát tù':S.rolled?'Tung tiếp':'Tung xúc xắc'}</button>${j?`<button class="tbtn" data-a="jailpay" ${S.cash[ME]>=50?'':'disabled'}>Nộp 50</button>${S.gj[ME].length?'<button class="tbtn" data-a="jailcard">Thẻ ra tù</button>':''}`:''}</div>`; }
+    else if(play&&my&&!S.trade&&!S.auction&&S.step==='end') bar=`<div class="bm"><button class="tbtn pri big" data-a="end">Kết thúc lượt ➜</button></div>`;
+    else if(play) bar=`<div class="bm wait">Chờ <b>${esc(S.seats[S.trade?S.trade.to:S.auction?S.auction.cur:S.turn].name)}</b>…</div>`;
+    if(ME>=0&&!S.bk[ME]&&play) bar+=`<div class="bs"><button class="tbtn" data-a="assets">🏠 Tài sản</button>${mgmtOK(S,ME)&&S.step!=='debt'?'<button class="tbtn" data-a="trade">🤝 Trao đổi</button>':''}</div>`;
+    $('#bar').innerHTML=bar;
+    const sh=sheet(S,ME,esc), ov=$('#ov'); const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; ov.classList.toggle('on',!!sh);
+    if(ov.dataset.k!==key||true){ const st=ov.firstElementChild?ov.firstElementChild.scrollTop:0; ov.innerHTML=sh; ov.dataset.k=key; if(ov.firstElementChild&&ov.dataset.same==='1') ov.firstElementChild.style.animation='none'; if(ov.firstElementChild) ov.firstElementChild.scrollTop=st; ov.dataset.same=sh?'1':'0'; } }
   function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); }
-  function onClick(e){ const el=e.target.closest('[data-a]'); if(!el||!curApi) return; const S=curS, a=el.dataset.a, api=curApi, sq=+el.dataset.sq, ME=curME;
-    if(a==='sel'){ sel=(sel===sq?-1:sq); snd('pop'); render(S,ME,api); return; }
-    if(a==='bkask'){ bkAsk=true; render(S,ME,api); return; }
-    if(a==='tto'){ tr=tr&&tr.to===+el.dataset.to?null:{to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; render(S,ME,api); return; }
-    if(a==='tclose'){ tr=null; render(S,ME,api); return; }
-    if(a==='trp'){ const k=el.dataset.k, i=sq, ix=tr[k].indexOf(i); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(i); render(S,ME,api); return; }
-    if(a==='offer'){ if(!tr) return; const T={t:'offer',to:tr.to,gp:tr.gp,wp:tr.wp,gc:tr.gc||0,wc:tr.wc||0}; if(!TP.tradeOk(S,{from:ME,to:T.to,gc:T.gc,wc:T.wc,gp:T.gp,wp:T.wp,gj:0,wj:0})){ api.toast('Đề nghị chưa hợp lệ (kiểm tra tiền và đất)'); return; } tr=null; api.act(T); return; }
+  function rr(){ render(curS,curME,curApi); }
+  function onClick(e){ const el=e.target.closest('[data-a]'); if(!el&&e.target.classList.contains('ov')){ sel=-1; um=''; tr=null; rr(); return; } if(!el||!curApi) return; const S=curS, a=el.dataset.a, api=curApi, sq=+el.dataset.sq, ME=curME;
+    if(a==='sel'){ sel=sq; snd('pop'); rr(); return; }
+    if(a==='cardx'){ $('#cardp').innerHTML=''; return; }
+    if(a==='close'){ sel=-1; um=''; tr=null; rr(); return; }
+    if(a==='assets'){ um='assets'; sel=-1; rr(); return; }
+    if(a==='trade'){ um='trade'; tr={to:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; rr(); return; }
+    if(a==='bkask'){ bkAsk=true; rr(); return; }
+    if(a==='tto'){ tr={to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; rr(); return; }
+    if(a==='trp'){ const k=el.dataset.k, ix=tr[k].indexOf(sq); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(sq); rr(); return; }
+    if(a==='offer'){ if(!tr||tr.to<0) return; const T={t:'offer',to:tr.to,gp:tr.gp,wp:tr.wp,gc:tr.gc||0,wc:tr.wc||0}; if(!TP.tradeOk(S,{from:ME,to:T.to,gc:T.gc,wc:T.wc,gp:T.gp,wp:T.wp,gj:0,wj:0})){ api.toast('Đề nghị chưa hợp lệ (kiểm tra tiền và đất)'); return; } tr=null; um=''; api.act(T); return; }
     if(a==='rematch'){ api.rematch(); return; }
     if(a==='bid'){ api.act({t:'bid',amt:S.auction.bid+(+el.dataset.inc)}); snd('cash'); return; }
-    if(['roll','jailpay','jailcard','buy','decline','end','settle','pass','accept','reject','cancel','bankrupt'].includes(a)){ if(a==='buy'||a==='settle') snd('cash'); api.act({t:a}); return; }
+    if(['roll','jailpay','jailcard','buy','decline','end','settle','pass','accept','reject','cancel','bankrupt'].includes(a)){ if(a==='buy'||a==='settle') snd('cash'); sel=-1; api.act({t:a}); return; }
     if(['build','sellb','mort','unmort'].includes(a)){ snd('cash'); api.act({t:a,sq}); return; } }
   return {render,tickView(){}};
 })();
