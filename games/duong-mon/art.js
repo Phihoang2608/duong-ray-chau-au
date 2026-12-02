@@ -115,7 +115,7 @@ const DMART=(()=>{
     if(k==='ngam') return `<span class="mb-ic">${canSmall()}</span><span class="mb-or">/</span>${tok('P',22)}`;
     if(k==='xucxac') return die(26,5);
     if(k==='cho') return `${tok('S',18)}<span class="mb-or">›</span>${bootIcon(22)}`;
-    if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span><span class="mb-res">giữ</span>`;
+    if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span><span class="mb-res">Dự trữ</span>`;
     return `<svg width="26" height="26" viewBox="0 0 32 32" class="mb-svg">${SITE_ICON[k]||''}</svg>`; }
   function canSmall(){ return `<svg width="16" height="22" viewBox="0 0 34 42"><rect x="12" y="1.5" width="10" height="6" rx="2" fill="#7a5a3a"/><path d="M9 10 H25 Q31 10 31 17 V36 Q31 40 27 40 H7 Q3 40 3 36 V17 Q3 10 9 10 Z" fill="#1fb3d1" stroke="#fff" stroke-width="2"/></svg>`; }
   /* ---------- ĐỒ CỦA NGƯỜI CHƠI: bình nước và ba lô ---------- */

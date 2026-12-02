@@ -29,7 +29,7 @@ const DM_SEAS=[
  {id:2,name:'Thu lá vàng',w:['S','W'],eff:'photo',txt:'Mỗi lần chụp ảnh, nhận thêm 1 Nắng.'},
  {id:3,name:'Đông sương giá',w:['W','W','S'],eff:'m2s',txt:'Mỗi lần nhận Núi, nhận thêm 1 Nắng.'},
  {id:4,name:'Mùa chim di cư',w:['S','W'],eff:'wild',txt:'Điểm Động vật: nhận thêm 1 Động vật.'},
- {id:5,name:'Mùa mưa rừng',w:['W','S','W'],eff:'rain',txt:'Đầu mùa đặt 1 Nước lên mỗi Vườn đang lật. Ai giữ chỗ hoặc thăm Vườn đó được nhận Nước.'},
+ {id:5,name:'Mùa mưa rừng',w:['W','S','W'],eff:'rain',txt:'Đầu mùa đặt 1 Nước lên mỗi Vườn đang lật. Ai dự trữ hoặc mua thẻ đó được nhận Nước.'},
  {id:6,name:'Mùa hoa nở',w:['S','W'],eff:'can',txt:'Mỗi lần nhận Bình nước, nhận thêm 1 Nắng.'},
  {id:7,name:'Mùa trăng sáng',w:['S','S','W'],eff:'moon',txt:'Người đầu tiên tới Cuối đường được thêm 1 Ảnh.'},
  {id:8,name:'Mùa sương mù',w:['W','S','S'],eff:'mdisc',txt:'Mua thẻ phong cảnh: bớt 1 Núi trong chi phí.'},
@@ -174,7 +174,7 @@ const DM=(()=>{
   function takeRain(S,seat,pid){ if(S.prain[pid]){ delete S.prain[pid]; gain(S,seat,'W',1,'bonus'); } }
   function reservePark(S,seat,src,i){ const P=S.P[seat]; let pid;
     if(src==='deck'){ if(!S.pdeck.length) return false; pid=S.pdeck.pop(); } else { pid=S.pvis[i]; if(pid==null) return false; S.pvis.splice(i,1); takeRain(S,seat,pid); if(S.pdeck.length) S.pvis.push(S.pdeck.pop()); }
-    P.res.push(pid); S.log.unshift(nm(S,seat)+' giữ chỗ '+DM_PARKS[pid].name+'.'); return true; }
+    P.res.push(pid); S.log.unshift(nm(S,seat)+' dự trữ '+DM_PARKS[pid].name+'.'); return true; }
   function visitPark(S,seat,src,i){ const P=S.P[seat]; const pid=src==='res'?P.res[i]:S.pvis[i]; if(pid==null) return false;
     if(src!=='res') takeRain(S,seat,pid);
     const pay=payPlan(S,P,pid,src==='res'); if(!pay) return false; DM_TOK.forEach(k=>P.t[k]-=pay[k]);
