@@ -68,7 +68,7 @@ const TPUI=(()=>{
     curApi=api; curS=S; curME=ME; window.__GS=S;
     if(!root||!document.getElementById('tp')){ document.getElementById('tb-game').innerHTML='<div class="tp" id="tp"></div>'; root=$('#tp'); root.addEventListener('click',onClick); root.addEventListener('input',onInput); build(); disp=[]; moving=[]; lastRn=-1; lastCard=0; }
     const esc=api.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME, W=Math.max(300,root.clientWidth||innerWidth);
-    const bw=Math.floor(Math.min(W-4,760,Math.max(330,innerHeight-130))); $('#bd').style.setProperty('--bw',bw+'px'); $('#bd').classList.toggle('big',bw/12>=44);
+    const wide=W>=640, bww=Math.floor(Math.min(W-4,wide?1240:760)), bw=Math.floor(wide?Math.max(300,Math.min(bww*.72,innerHeight-200)):Math.min(bww,Math.max(330,innerHeight-130))), bd=$('#bd'); bd.style.setProperty('--bw',bw+'px'); bd.style.setProperty('--bww',bww+'px'); bd.classList.toggle('big',bw/12>=44);
     $('#cells').innerHTML=cellsHTML(S);
     // dice
     if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.die(d[0],'dd a')+A.die(d[1],'dd b'):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
