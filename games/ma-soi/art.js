@@ -9,7 +9,7 @@ const WWART=(()=>{
     hunter:`<path d="M24 12 Q74 50 24 88" fill="none" stroke="#7a4a1e" stroke-width="7" stroke-linecap="round"/><path d="M24 12 L24 88" stroke="#f5ead2" stroke-width="2.2"/><path d="M12 50 L84 50" stroke="#8a8f99" stroke-width="3.5"/><path d="M84 50 L70 41 L74 50 L70 59Z" fill="#d9dde6" stroke="#8a8f99" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 50 L21 44 L19 50 L21 56Z M20 50 L28 45 L26 50 L28 55Z" fill="#e0505e"/><circle cx="50" cy="50" r="5" fill="#ffd95a" stroke="#6b3410" stroke-width="2"/>`,
     vill:`<path d="M12 52 L50 18 L88 52Z" fill="#b5553a" stroke="#6d2a18" stroke-width="2.5" stroke-linejoin="round"/><rect x="22" y="50" width="56" height="38" fill="#f1dfae" stroke="#6d5518" stroke-width="2.5"/><rect x="43" y="62" width="16" height="26" rx="2" fill="#7a4a1e"/><rect x="28" y="58" width="11" height="11" fill="#9fd4ff" stroke="#6d5518" stroke-width="2"/><rect x="63" y="58" width="11" height="11" fill="#9fd4ff" stroke="#6d5518" stroke-width="2"/><rect x="64" y="22" width="9" height="18" fill="#9a6a4a" stroke="#6d2a18" stroke-width="2"/>`
   };
-  const icon=(r,cls='')=>`<svg class="wwi ${cls}" viewBox="0 0 100 100" aria-hidden="true">${D[r]||''}</svg>`;
+  const icon=(r,cls='')=>`<img class="wwi ${cls}" src="assets/roles/${r}.webp?v=2" alt="${WW.RN[r]||''}" draggable="false" decoding="async">`;
   const DESC={
     wolf:'Mỗi đêm, cả bầy cùng chọn một người để cắn. Ban ngày giả làm dân thường, đừng để bị lộ. Thắng khi số Sói bằng hoặc hơn số người còn lại.',
     seer:'Mỗi đêm soi một người để biết họ có phải Ma Sói không. Hãy dẫn dắt dân làng nhưng cẩn thận kẻo bị Sói cắn trước.',

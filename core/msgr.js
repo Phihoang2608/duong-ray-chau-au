@@ -9,7 +9,7 @@
   const $=s=>document.querySelector(s), esc=s=>P.esc(s), av=(a,c)=>P.avHTML(a,c);
   const ls={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
   const ROOT=P.ROOT||'./';
-  const GAMES=[['chess','Cờ Vua Pha Lê'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
+  const GAMES=[['chess','Cờ Vua Pha Lê'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['rung-tranh-ba','Rừng Tranh Bá'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
     ['tien-len','Tú Lơ Khơ'],['phom','Phỏm'],['poker',"Poker Texas Hold'em"],['xi-dach','Xì Dách'],['ba-cay','Ba Cây'],['the-gang','Băng Cướp'],
     ['bang','Bang! Miền Viễn Tây'],['meo-no','Mèo Nổ'],['side-effects','Side Effects'],['ganh-xiec','Gánh Xiếc'],['bien-muoi','Biển Muối & Thuyền Giấy'],['ma-soi','Ma Sói'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú']];
   const IC={

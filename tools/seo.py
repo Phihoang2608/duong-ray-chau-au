@@ -34,6 +34,8 @@ G = {
    'Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.', '5–12', 'Game suy luận', 'assets/cover.jpg', 'Werewolf'),
  'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài kiểu Scout online',
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',
+   'Chơi Rừng Tranh Bá online: 4 phe Mèo, Chim, Liên Minh, Lang Thang với 4 cách chơi khác nhau trên cùng bản đồ rừng, đạt 30 điểm để thắng. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Root'),
  'co-ty-phu': ('Cờ Tỷ Phú', 'Cờ Tỷ Phú – game mua đất kiểu Monopoly online',
    'Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.', '2–6', 'Board game kinh tế', 'assets/cover.jpg', 'Monopoly'),
  'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
