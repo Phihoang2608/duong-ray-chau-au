@@ -1,7 +1,7 @@
 /* ===================== MA SÓI — làng trung cổ, đêm / ngày ===================== */
-body.ingame{color:#fff3d0;background:#050a22 url(assets/bg-night-wide.webp?v=2) center bottom/cover no-repeat fixed;transition:background-image .6s}
-body.ingame[data-ww="day"]{background-image:url(assets/bg-day-wide.webp?v=2);color:#3a2410}
-@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-night-tall.webp?v=2)}body.ingame[data-ww="day"]{background-image:url(assets/bg-day-tall.webp?v=2)}}
+body.ingame{color:#fff3d0;background:#050a22 url(assets/bg-night-wide.webp?v=3) center bottom/cover no-repeat fixed;transition:background-image .6s}
+body.ingame[data-ww="day"]{background-image:url(assets/bg-day-wide.webp?v=3);color:#3a2410}
+@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-night-tall.webp?v=3)}body.ingame[data-ww="day"]{background-image:url(assets/bg-day-tall.webp?v=3)}}
 body.ingame .tb-bg{display:none!important}
 body.ingame #pbgv{display:none!important}
 body.ingame .tb-chat{bottom:86px!important;border:3px solid #c89a3a!important;border-radius:16px!important;background:rgba(40,24,10,.96)!important;color:#fff3d0}
