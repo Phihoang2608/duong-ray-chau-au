@@ -1,4 +1,4 @@
-/* ĐƯỜNG MÒN BỐN MÙA — giao diện */
+/* THIÊN NHIÊN GỌI MỜI — giao diện */
 const DMUI=(()=>{
   const A=DMART; let root=null, api=null, S0=null, ME0=-1;
   let _pf=[], diceShown=0, diceT=0, endMode=null, selH=null, pick={}, get={}, lastKey='', lastFx=0, showLog=false, viewP=null;

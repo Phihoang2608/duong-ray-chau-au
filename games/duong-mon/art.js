@@ -1,4 +1,4 @@
-/* ĐƯỜNG MÒN BỐN MÙA — hình vẽ (SVG tự vẽ, phong cách tranh cổ động du lịch) */
+/* THIÊN NHIÊN GỌI MỜI — hình vẽ (SVG tự vẽ, phong cách tranh cổ động du lịch) */
 const DMART=(()=>{
   let UID=0; const uid=()=>'d'+(UID++).toString(36);
   const rnd=seed=>{ let s=seed*9301+49297; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; };

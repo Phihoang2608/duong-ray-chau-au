@@ -1,4 +1,4 @@
-/* ĐƯỜNG MÒN BỐN MÙA — luật chơi (games/duong-mon/game.js)
+/* THIÊN NHIÊN GỌI MỜI — luật chơi (games/duong-mon/game.js)
    Lối chơi theo board game "Parks" bản 1: 4 mùa, đường mòn dài dần, mỗi người 2 người leo núi.
    Tên, vườn, thẻ Mùa / Đồ dùng / Bình nước / thẻ Năm là nội dung tự soạn (vườn quốc gia & danh thắng Việt Nam). */
 const DM_TOK=['F','M','S','W','A'];                    // Rừng, Núi, Nắng, Nước, Hoang dã
