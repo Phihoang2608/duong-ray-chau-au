@@ -30,6 +30,8 @@ G = {
    'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Lối chơi kiểu Exploding Kittens, chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp (The Gang)', 'Băng Cướp (The Gang) – game poker hợp tác online',
    'Chơi Băng Cướp (The Gang) online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
+ 'ma-soi': ('Ma Sói', 'Ma Sói online tiếng Việt – chơi với bạn bè, quản trò tự động',
+   'Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.', '5–12', 'Game suy luận', 'assets/cover.jpg', 'Werewolf'),
  'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài kiểu Scout online',
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
  'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
