@@ -11,7 +11,7 @@
   const ROOT=P.ROOT||'./';
   const GAMES=[['chess','Cờ Vua Pha Lê'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
     ['tien-len','Tú Lơ Khơ'],['phom','Phỏm'],['poker',"Poker Texas Hold'em"],['xi-dach','Xì Dách'],['ba-cay','Ba Cây'],['the-gang','Băng Cướp'],
-    ['bang','Bang! Miền Viễn Tây'],['meo-no','Mèo Nổ'],['side-effects','Side Effects'],['ganh-xiec','Gánh Xiếc'],['bien-muoi','Biển Muối & Thuyền Giấy'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú']];
+    ['bang','Bang! Miền Viễn Tây'],['meo-no','Mèo Nổ'],['side-effects','Side Effects'],['ganh-xiec','Gánh Xiếc'],['bien-muoi','Biển Muối & Thuyền Giấy'],['ma-soi','Ma Sói'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú']];
   const IC={
     chat:'<svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2.5 6.9 2.5 11.6c0 2.6 1.2 4.9 3.2 6.5V21l3-1.6c1 .3 2.1.4 3.3.4 5.5 0 9.5-3.9 9.5-8.6S17.5 3 12 3z" fill="currentColor"/><path d="M6.8 13.8l3.3-3.5 2.2 2.2 3.9-2.2-3.4 3.6-2.2-2.2z" fill="#fff"/></svg>',
     back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
