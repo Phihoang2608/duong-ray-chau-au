@@ -62,8 +62,8 @@ const DMART=(()=>{
   const SITE_ICON={dau:'<path d="M6 28 L16 8 L26 28 Z" fill="#fff"/><rect x="14" y="20" width="4" height="8" fill="#2f5d3a"/>',cuoi:'<path d="M3 28 Q3 11 16 6 Q29 11 29 28 Z" fill="#ffcf5a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 28 V20 Q11 15 16 14 Q21 15 21 20 V28 M11 21.5 H21" fill="none" stroke="#8a4a2a" stroke-width="2"/>',
     rung:null,nui:null,thunglung:null,bien:null,thac:null,ngam:'<circle cx="16" cy="18" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="18" r="3" fill="#fff"/><rect x="10" y="7" width="12" height="5" rx="2" fill="#fff"/>',
     hoangda:null,nhanghi:'<path d="M4 16 L16 6 L28 16 V28 H4 Z" fill="#fff"/><rect x="13" y="19" width="6" height="9" fill="#8a5a33"/>',quansat:'<path d="M10 28 L13 10 H19 L22 28 M12 18 H20" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M8 10 L16 4 L24 10 Z" fill="#fff"/>',song:'<path d="M4 12 q6 -5 12 0 t12 0 M4 20 q6 -5 12 0 t12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
-  const SITE_COL={dau:'#3d6b4a',cuoi:'#8a4a2a',rung:'#3f7a45',nui:'#6d6b7a',thunglung:'#d89a1f',bien:'#2f7dc4',thac:'#3a9a9a',ngam:'#7a5ab0',hoangda:'#c25a1f',nhanghi:'#a0522d',quansat:'#5a6f8a',song:'#2a8aa8'};
-  const SITE_TOK={rung:['F'],nui:['M'],thunglung:['S','S'],bien:['W','W'],thac:['S','W'],hoangda:['A']};
+  const SITE_COL={dongvat:'#a86a43',xucxac:'#7a5ab0',cho:'#c76a2a',tram:'#2f5d3a',dau:'#3d6b4a',cuoi:'#8a4a2a',rung:'#3f7a45',nui:'#6d6b7a',thunglung:'#d89a1f',bien:'#2f7dc4',thac:'#3a9a9a',ngam:'#7a5ab0',hoangda:'#c25a1f',nhanghi:'#a0522d',quansat:'#5a6f8a',song:'#2a8aa8'};
+  const SITE_TOK={rung:['F'],nui:['M'],thunglung:['S','S'],bien:['W','W'],thac:['S','W'],hoangda:['A'],dongvat:['A']};
   function site(k,o){ o=o||{}; const ic=SITE_ICON[k]; const toks=SITE_TOK[k];
     const icon=toks?`<span class="st-tk">${toks.map(x=>tok(x,22)).join('')}</span>`:`<svg width="30" height="30" viewBox="0 0 32 32">${ic}</svg>`;
     return `<div class="st ${o.cls||''}" ${o.attr||''} style="--sc:${SITE_COL[k]}"><div class="st-ic">${icon}</div><div class="st-nm">${k==='dau'?'Đầu đường':k==='cuoi'?'Cuối đường':DM_SITE_N[k]}</div>${o.wx?`<div class="st-wx">${tok(o.wx,24)}</div>`:''}<div class="st-hk">${o.hk||''}</div>${o.adv?'<span class="st-adv">NÂNG CAO</span>':''}</div>`; }
@@ -82,7 +82,7 @@ const DMART=(()=>{
   function seasonCard(sid,o){ o=o||{}; const s=DM_SEAS[sid]; return `<div class="sc-card ${o.cls||''}"><div class="sc-w">${s.w.map(k=>tok(k,18)).join('')}<small>lặp lại</small></div><b>${s.name}</b><span>${s.txt}</span></div>`; }
   function yearCard(yid,o){ o=o||{}; const y=DM_YEARS[yid]; return `<div class="yc ${o.cls||''}" ${o.attr||''}><b>${y.name}</b><span>${DM_YEAR_TXT(y)}</span></div>`; }
   /* ---------- BẢN ĐỒ: phong cảnh nhìn từ trên cao, mỗi điểm dừng một vùng đất ---------- */
-  const BIO={dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
+  const BIO={dongvat:'#c9a052',xucxac:'#8fb35a',cho:'#5a8a3f',tram:'#6f8f4a',dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
   function biome(k,x,w,h,seed){ const R=rnd(seed+7), g=[]; const base=BIO[k]||'#8a9a6a';
     g.push(`<rect x="${x}" y="0" width="${w}" height="${h}" fill="${base}"/>`);
     const P=(n,f)=>{ for(let i=0;i<n;i++) g.push(f(x+R()*w,R()*h,R())); };
@@ -92,8 +92,11 @@ const DMART=(()=>{
       if(k==='nhanghi') g.push(`<rect x="${x+w*.33}" y="${h*.42}" width="${w*.34}" height="${h*.16}" rx="3" fill="#a45a32"/><path d="M${x+w*.3} ${h*.43} L${x+w*.5} ${h*.33} L${x+w*.7} ${h*.43} Z" fill="#7a3a22"/>`); }
     else if(k==='nui'||k==='quansat'){ P(k==='nui'?9:5,(a,b,r)=>{ const s=22+r*26; return `<path d="M${a-s} ${b+s*.6} L${a} ${b-s*.7} L${a+s} ${b+s*.6} Z" fill="${r>.5?'#6f7390':'#9a9db4'}"/><path d="M${a} ${b-s*.7} L${a-s*.32} ${b-s*.22} L${a-s*.08} ${b-s*.3} L${a+s*.12} ${b-s*.16} L${a+s*.3} ${b-s*.25} Z" fill="#f4f6fb"/>`; });
       if(k==='quansat'){ g.push(`<rect x="${x}" y="0" width="${w}" height="${h}" fill="#7a9a4a" opacity=".55"/>`); P(12,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${5+r*5}" fill="#3f6b34"/>`); g.push(`<rect x="${x+w*.46}" y="${h*.38}" width="${w*.08}" height="${h*.2}" fill="#5a3a22"/><rect x="${x+w*.4}" y="${h*.34}" width="${w*.2}" height="${h*.06}" fill="#7a4a2a"/>`); } }
-    else if(k==='thunglung'||k==='hoangda'){ for(let i=0;i<9;i++) g.push(`<path d="M${x} ${h*(i/9)+R()*6} C${x+w*.3} ${h*(i/9)-8} ${x+w*.7} ${h*(i/9)+10} ${x+w} ${h*(i/9)}" stroke="${k==='hoangda'?'#b08a3a':'#f2c45a'}" stroke-width="7" fill="none" opacity=".6"/>`);
-      P(k==='hoangda'?14:6,(a,b,r)=>k==='hoangda'?`<circle cx="${a}" cy="${b}" r="${4+r*4}" fill="#6f7a32"/>`:`<circle cx="${a}" cy="${b}" r="${5+r*4}" fill="#5a8a3a"/>`); }
+    else if(k==='xucxac'){ P(9,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${8+r*8}" fill="#d8e88a" opacity=".55"/>`); P(14,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${2+r*2}" fill="${['#ff8fb0','#ffe066','#fff'][Math.floor(r*3)]}"/>`); }
+    else if(k==='cho'){ P(16,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${6+r*7}" fill="#3f7a3a"/>`); [0.3,0.62].forEach((t,j)=>g.push(`<rect x="${x+w*.28}" y="${h*t}" width="${w*.44}" height="${h*.11}" rx="3" fill="${j?'#d9773f':'#c9553a'}"/><path d="M${x+w*.26} ${h*t} L${x+w*.5} ${h*t-h*.06} L${x+w*.74} ${h*t} Z" fill="#7a3a22"/>`)); }
+    else if(k==='tram'){ P(10,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${7+r*8}" fill="#3f6b34"/>`); g.push(`<rect x="${x+w*.36}" y="${h*.4}" width="${w*.28}" height="${h*.14}" rx="3" fill="#e8d8b0"/><path d="M${x+w*.32} ${h*.41} L${x+w*.5} ${h*.32} L${x+w*.68} ${h*.41} Z" fill="#2f5d3a"/><rect x="${x+w*.47}" y="${h*.47}" width="${w*.06}" height="${h*.07}" fill="#6b3f2a"/>`); }
+    else if(k==='thunglung'||k==='hoangda'||k==='dongvat'){ for(let i=0;i<9;i++) g.push(`<path d="M${x} ${h*(i/9)+R()*6} C${x+w*.3} ${h*(i/9)-8} ${x+w*.7} ${h*(i/9)+10} ${x+w} ${h*(i/9)}" stroke="${k!=='thunglung'?'#b08a3a':'#f2c45a'}" stroke-width="7" fill="none" opacity=".6"/>`);
+      P(k!=='thunglung'?14:6,(a,b,r)=>k!=='thunglung'?`<circle cx="${a}" cy="${b}" r="${4+r*4}" fill="#6f7a32"/>`:`<circle cx="${a}" cy="${b}" r="${5+r*4}" fill="#5a8a3a"/>`); }
     else if(k==='ngam'){ for(let i=0;i<8;i++){ const y=h*(i/8)+R()*8; g.push(`<path d="M${x} ${y} C${x+w*.35} ${y-14} ${x+w*.6} ${y+14} ${x+w} ${y-4} L${x+w} ${y+18} C${x+w*.6} ${y+30} ${x+w*.35} ${y+4} ${x} ${y+18} Z" fill="${['#b04a2a','#d9773f','#e89a5a','#9a3a22'][i%4]}" opacity=".85"/>`); } }
     else if(k==='thac'||k==='song'){ if(k==='song'){ P(18,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${6+r*7}" fill="${r>.5?'#2f6b34':'#4a8a3f'}"/>`); }
       g.push(`<path d="M${x+w*.55} 0 C${x+w*.2} ${h*.25} ${x+w*.85} ${h*.5} ${x+w*.4} ${h*.75} S${x+w*.6} ${h} ${x+w*.5} ${h}" stroke="#5fc6e0" stroke-width="${k==='thac'?30:20}" fill="none"/><path d="M${x+w*.55} 0 C${x+w*.2} ${h*.25} ${x+w*.85} ${h*.5} ${x+w*.4} ${h*.75}" stroke="#d6f4fb" stroke-width="3" fill="none" stroke-dasharray="6 10"/>`);
@@ -104,9 +107,15 @@ const DMART=(()=>{
     trail.forEach((k,i)=>{ const x=i*W-18, w=W+36; s+=`<mask id="${id}m${i}"><rect x="${x}" y="0" width="${w}" height="${H}" fill="url(#${id}g)"/></mask><g mask="url(#${id}m${i})">${biome(k,x,w,H,i*13+k.length)}</g>`; });
     const pts=trail.map((k,i)=>[i*W+W/2,y[i]]); let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const [a,b]=pts[i-1],[c,e]=pts[i]; d+=` C${a+W*.5} ${b} ${c-W*.5} ${e} ${c} ${e}`; }
     s+=`<path d="${d}" stroke="rgba(60,35,15,.35)" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff6dd" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`; return s; }
+  const PIPS=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
+  function die(s,n){ s=s||26; n=n||5; return `<svg width="${s}" height="${s}" viewBox="-14 -14 28 28"><rect x="-12" y="-12" width="24" height="24" rx="6" fill="#fffaf0" stroke="#7a5ab0" stroke-width="2"/>${PIPS[n-1].map(([a,b])=>`<circle cx="${a*6}" cy="${b*6}" r="2.6" fill="#4a2a7a"/>`).join('')}</svg>`; }
+  function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
   function stopBadge(k){ const toks=SITE_TOK[k];
     if(toks) return toks.map(x=>tok(x,24)).join('');
     if(k==='ngam') return `<span class="mb-ic">${canSmall()}</span><span class="mb-or">/</span>${tok('P',22)}`;
+    if(k==='xucxac') return die(26,5);
+    if(k==='cho') return `${tok('S',18)}<span class="mb-or">›</span>${bootIcon(22)}`;
+    if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span><span class="mb-res">giữ</span>`;
     return `<svg width="26" height="26" viewBox="0 0 32 32" class="mb-svg">${SITE_ICON[k]||''}</svg>`; }
   function canSmall(){ return `<svg width="16" height="22" viewBox="0 0 34 42"><rect x="12" y="1.5" width="10" height="6" rx="2" fill="#7a5a3a"/><path d="M9 10 H25 Q31 10 31 17 V36 Q31 40 27 40 H7 Q3 40 3 36 V17 Q3 10 9 10 Z" fill="#1fb3d1" stroke="#fff" stroke-width="2"/></svg>`; }
   /* ---------- ĐỒ CỦA NGƯỜI CHƠI: bình nước và ba lô ---------- */
@@ -123,5 +132,5 @@ const DMART=(()=>{
       <path d="M52 52 L60 44 L68 52 L60 60 Z" fill="#e8c36a" stroke="#8a6a2a" stroke-width="1.2"/></svg>`; }
   function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
   function parkIcon(s){ s=s||28; return `<svg width="${s}" height="${s*1.25}" viewBox="0 0 32 40"><rect x="2" y="2" width="28" height="36" rx="3" fill="#fffaf0" stroke="#b89a5a" stroke-width="1.5"/><rect x="5" y="5" width="22" height="20" fill="#f3a04a"/><path d="M5 25 L13 13 L18 19 L21 16 L27 25 Z" fill="#2f5d3a"/><circle cx="21" cy="10" r="3" fill="#ffe089"/><rect x="7" y="29" width="18" height="3" rx="1.5" fill="#c9b894"/></svg>`; }
-  return {mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,yearCard,scene,shade};
+  return {die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,yearCard,scene,shade};
 })();

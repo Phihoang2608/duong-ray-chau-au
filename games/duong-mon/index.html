@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-title" content="Đường Mòn Bốn Mùa">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -36,20 +36,19 @@
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261202f5"></script>
-<script src="game.js?v=5"></script>
-<script src="art.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="game.js?v=8"></script>
+<script src="art.js?v=8"></script>
+<script src="ui.js?v=8"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', diceOrder:true, id:'duong-mon', prefix:'dm', title:'Đường Mòn Bốn Mùa', tagline:'Leo núi qua 4 mùa, thăm vườn quốc gia, chụp ảnh đẹp',
   minPlayers:1, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:1, turnLimit:120, botDelay:700, difficulty:true,
   newGame:DM.newGame, apply:DM.apply, tick:DM.tick, whoActs:DM.whoActs, botAction:DM.botAction, timeoutAction:DM.timeoutAction,
   render:DMUI.render, tickView:DMUI.tickView,
-  rules:`<p><b>Mục tiêu</b></p><p>Mỗi người có 2 người leo núi đi trên đường mòn 9 điểm dừng qua 4 mùa. Nhặt token Rừng, Núi, Nắng, Nước, Hoang dã để thăm Vườn quốc gia (ra điểm), chụp Ảnh (1 điểm/ảnh) và mua Đồ dùng.</p>
-  <p><b>Mỗi lượt</b></p><p>Chọn 1 người leo núi, cho đi tới bất kỳ điểm dừng nào phía trước rồi làm hành động ở đó. Không dừng ở điểm đã có người, trừ khi dùng lửa trại (lửa cháy lại khi tới Cuối đường). Người đầu tiên dừng ở điểm có thời tiết lấy token đó.</p>
-  <p><b>Điểm dừng</b></p><p>Rừng: 1 Rừng. Núi: 1 Núi. Thung lũng: 2 Nắng. Biển: 2 Nước. Ngắm cảnh: rút Bình nước hoặc trả 2 token chụp Ảnh (lấy Máy ảnh). Thác nước (4–5 người): 1 Nắng + 1 Nước. Điểm nâng cao: Bãi thú hoang, Nhà nghỉ, Đài quan sát, Bến sông.</p>
-  <p><b>Cuối đường</b></p><p>Chọn 1: giữ chỗ 1 Vườn (người đầu tiên lấy thẻ Người đi đầu), thăm 1 Vườn, mua 1 Đồ dùng bằng Nắng (người đầu tiên được giảm 1), hoặc chụp 1 Ảnh.</p>
-  <p><b>Hết mùa</b></p><p>Khi mọi người leo núi tới Cuối đường. Người giữ Máy ảnh chụp thêm 1 ảnh giá 1 token, đổ sạch bình, xếp lại đường mòn 9 điểm dừng (thêm 1 điểm nâng cao). Mỗi người giữ tối đa 12 token.</p>
-  <p><b>Tính điểm</b></p><p>Điểm Vườn + số Ảnh + thẻ Năm (mục tiêu bí mật chọn đầu ván) + 1 điểm Người đi đầu. Hòa thì ai thăm nhiều Vườn hơn thắng.</p>
+  rules:`<p><b>Mục tiêu</b></p><p>Mỗi người có 2 người leo núi đi trên đường mòn 9 điểm dừng qua 4 mùa. Nhặt tài nguyên Rừng, Núi, Nắng, Nước, Động vật để mua thẻ phong cảnh (ra điểm), chụp Ảnh (1 điểm/ảnh) và mua thẻ chức năng.</p>
+  <p><b>Mỗi lượt</b></p><p>Chọn 1 người leo núi, đi tới bất kỳ điểm nào phía trước rồi làm hành động ở đó. Không dừng ở điểm đã có người, trừ khi dùng lửa trại. Người đầu tiên dừng ở điểm có thời tiết lấy token đó.</p>
+  <p><b>9 điểm dừng</b></p><p>Rừng: 1 Rừng. Núi: 1 Núi. Thung lũng: 2 Nắng. Biển: 2 Nước. Động vật: 1 Động vật. Ngắm cảnh: rút Bình nước hoặc đổi 1 tài nguyên lấy 1 Ảnh. Xúc xắc: 2 Nắng / 2 Nước / Bình nước / 1 Động vật / 1 Núi / 1 Rừng. Chợ đồ dùng: mua 1 thẻ chức năng. Trạm phong cảnh: mua 1 thẻ phong cảnh hoặc dự trữ 1 thẻ.</p>
+  <p><b>Cuối đường</b></p><p>Chọn 1 trong 3: đổi tài nguyên lấy thẻ phong cảnh (thẻ đã dự trữ mua bao nhiêu cũng được), chụp ảnh, hoặc mua thẻ chức năng.</p>
+  <p><b>Tính điểm</b></p><p>Điểm thẻ phong cảnh + số Ảnh + thẻ Năm + 1 điểm Người đi đầu. Hòa thì ai có nhiều thẻ phong cảnh hơn thắng.</p>
   ` });
 </script>
 </body>

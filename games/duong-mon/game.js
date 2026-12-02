@@ -2,7 +2,7 @@
    Lối chơi theo board game "Parks" bản 1: 4 mùa, đường mòn dài dần, mỗi người 2 người leo núi.
    Tên, vườn, thẻ Mùa / Đồ dùng / Bình nước / thẻ Năm là nội dung tự soạn (vườn quốc gia & danh thắng Việt Nam). */
 const DM_TOK=['F','M','S','W','A'];                    // Rừng, Núi, Nắng, Nước, Hoang dã
-const DM_TN={F:'Rừng',M:'Núi',S:'Nắng',W:'Nước',A:'Hoang dã'};
+const DM_TN={F:'Rừng',M:'Núi',S:'Nắng',W:'Nước',A:'Động vật'};
 const DM_MAXTOK=12, DM_SEASONS=4;
 
 /* ---------- 48 vườn: tên, chi phí, cảnh ---------- */
@@ -26,14 +26,14 @@ const DM_PARKS=[
 const DM_SEAS=[
  {id:0,name:'Xuân mưa phùn',w:['W','S'],eff:'f2w',txt:'Mỗi lần nhận Rừng, nhận thêm 1 Nước.'},
  {id:1,name:'Hè nắng gắt',w:['S','S','W'],eff:'gear',txt:'Mua Đồ dùng rẻ thêm 1 Nắng.'},
- {id:2,name:'Thu lá vàng',w:['S','W'],eff:'photo',txt:'Chụp ảnh chỉ tốn 1 token.'},
+ {id:2,name:'Thu lá vàng',w:['S','W'],eff:'photo',txt:'Mỗi lần chụp ảnh, nhận thêm 1 Nắng.'},
  {id:3,name:'Đông sương giá',w:['W','W','S'],eff:'m2s',txt:'Mỗi lần nhận Núi, nhận thêm 1 Nắng.'},
- {id:4,name:'Mùa chim di cư',w:['S','W'],eff:'wild',txt:'Điểm Hoang dã: nhận Hoang dã miễn phí, không cần đổi token.'},
+ {id:4,name:'Mùa chim di cư',w:['S','W'],eff:'wild',txt:'Điểm Động vật: nhận thêm 1 Động vật.'},
  {id:5,name:'Mùa mưa rừng',w:['W','S','W'],eff:'rain',txt:'Đầu mùa đặt 1 Nước lên mỗi Vườn đang lật. Ai giữ chỗ hoặc thăm Vườn đó được nhận Nước.'},
  {id:6,name:'Mùa hoa nở',w:['S','W'],eff:'can',txt:'Mỗi lần nhận Bình nước, nhận thêm 1 Nắng.'},
  {id:7,name:'Mùa trăng sáng',w:['S','S','W'],eff:'moon',txt:'Người đầu tiên tới Cuối đường được thêm 1 Ảnh.'},
- {id:8,name:'Mùa sương mù',w:['W','S','S'],eff:'mdisc',txt:'Thăm Vườn: bớt 1 Núi trong chi phí.'},
- {id:9,name:'Mùa gió lào',w:['S','W'],eff:'lodge',txt:'Nhà nghỉ: chỉ cần đổi 1 token để lấy 2 token.'}];
+ {id:8,name:'Mùa sương mù',w:['W','S','S'],eff:'mdisc',txt:'Mua thẻ phong cảnh: bớt 1 Núi trong chi phí.'},
+ {id:9,name:'Mùa gió lào',w:['S','W'],eff:'lodge',txt:'Điểm Xúc xắc: tung 2 lần, nhận cả hai.'}];
 
 /* ---------- Đồ dùng (giá bằng Nắng) ---------- */
 // k: disc (bớt 1 token loại x khi thăm vườn), sub (trả y thay cho x), site (đến điểm s nhận thêm x), photo, end (tới cuối đường nhận x), inst (nhận ngay), resv (vườn đã giữ chỗ bớt 1 token bất kỳ), fill (đến điểm s: đổ đầy 1 bình miễn phí)
@@ -42,17 +42,17 @@ const DM_GEAR=[
  {name:'Sổ tay thiên nhiên',cost:3,k:'disc',x:'A'},{name:'Nhật ký hành trình',cost:3,k:'resv'},
  {name:'Kem chống nắng',cost:1,k:'sub',x:'W',y:'S'},{name:'Áo mưa',cost:1,k:'sub',x:'S',y:'W'},{name:'Gậy leo núi',cost:2,k:'sub',x:'M',y:'F'},{name:'Rìu nhỏ',cost:2,k:'sub',x:'F',y:'M'},
  {name:'Giày leo núi',cost:1,k:'site',s:'nui',x:'S'},{name:'Võng',cost:1,k:'site',s:'rung',x:'S'},{name:'Kính bơi',cost:1,k:'site',s:'bien',x:'S'},{name:'Mũ rộng vành',cost:1,k:'site',s:'thunglung',x:'W'},
- {name:'Ống nhòm',cost:2,k:'site',s:'ngam',x:'A'},{name:'Bếp dã chiến',cost:2,k:'site',s:'nhanghi',x:'S'},
- {name:'Chân máy ảnh',cost:3,k:'photo'},{name:'Đèn pin',cost:2,k:'end',x:'S'},{name:'Bình giữ nhiệt',cost:2,k:'fill',s:'rung'},{name:'Chai nước lớn',cost:2,k:'fill',s:'nui'},
+ {name:'Ống nhòm',cost:2,k:'site',s:'ngam',x:'A'},{name:'Bếp dã chiến',cost:2,k:'site',s:'dongvat',x:'S'},
+ {name:'Chân máy ảnh',cost:2,k:'photo'},{name:'Đèn pin',cost:2,k:'end',x:'S'},{name:'Bình giữ nhiệt',cost:2,k:'fill',s:'rung'},{name:'Chai nước lớn',cost:2,k:'fill',s:'nui'},
  {name:'Túi ngủ',cost:1,k:'inst',g:{W:1,S:1}},{name:'Thức ăn khô',cost:2,k:'inst',g:{A:1}},{name:'Bộ sơ cứu',cost:1,k:'inst',g:{F:1,W:1}},{name:'Lều cắm trại',cost:3,k:'inst',g:{A:1,F:1}}
 ].map((g,id)=>Object.assign(g,{id}));
-const DM_SITE_N={rung:'Rừng',nui:'Núi',thunglung:'Thung lũng',bien:'Biển',ngam:'Điểm ngắm cảnh',thac:'Thác nước',hoangda:'Bãi thú hoang',nhanghi:'Nhà nghỉ',quansat:'Đài quan sát',song:'Bến sông'};
-const DM_GEAR_TXT=g=>({disc:`Thăm Vườn: bớt 1 ${DM_TN[g.x]}.`,sub:`Thăm Vườn: được trả ${DM_TN[g.y]} thay cho ${DM_TN[g.x]}.`,site:`Mỗi lần dừng ở ${DM_SITE_N[g.s]}: nhận thêm 1 ${DM_TN[g.x]}.`,photo:'Chụp ảnh luôn chỉ tốn 1 token.',
-  end:`Mỗi lần tới Cuối đường: nhận 1 ${DM_TN[g.x]}.`,inst:'Mua xong nhận ngay: '+Object.entries(g.g||{}).map(([k,v])=>v+' '+DM_TN[k]).join(', ')+'.',resv:'Thăm Vườn đã giữ chỗ: bớt 1 token bất kỳ.',fill:`Mỗi lần dừng ở ${DM_SITE_N[g.s]}: đổ đầy 1 bình miễn phí.`})[g.k];
+const DM_SITE_N={rung:'Rừng',nui:'Núi',thunglung:'Thung lũng',bien:'Biển',ngam:'Điểm ngắm cảnh',dongvat:'Động vật',xucxac:'Xúc xắc',cho:'Chợ đồ dùng',tram:'Trạm phong cảnh',thac:'Thác nước',hoangda:'Bãi thú hoang',nhanghi:'Nhà nghỉ',quansat:'Đài quan sát',song:'Bến sông'};
+const DM_GEAR_TXT=g=>({disc:`Mua thẻ phong cảnh: bớt 1 ${DM_TN[g.x]}.`,sub:`Mua thẻ phong cảnh: được trả ${DM_TN[g.y]} thay cho ${DM_TN[g.x]}.`,site:`Mỗi lần dừng ở ${DM_SITE_N[g.s]}: nhận thêm 1 ${DM_TN[g.x]}.`,photo:'Mỗi lần chụp ảnh: nhận thêm 1 Nắng.',
+  end:`Mỗi lần tới Cuối đường: nhận 1 ${DM_TN[g.x]}.`,inst:'Mua xong nhận ngay: '+Object.entries(g.g||{}).map(([k,v])=>v+' '+DM_TN[k]).join(', ')+'.',resv:'Mua thẻ đã dự trữ: bớt 1 token bất kỳ.',fill:`Mỗi lần dừng ở ${DM_SITE_N[g.s]}: đổ đầy 1 bình miễn phí.`})[g.k];
 
 /* ---------- Bình nước (đổ Nước nhận trong lượt để nhận thưởng) ---------- */
 const DM_CANS=[{g:{F:1}},{g:{F:1}},{g:{M:1}},{g:{M:1}},{g:{S:2}},{g:{S:2}},{g:{F:1,S:1}},{g:{M:1,S:1}},{g:{ph:1}},{g:{ph:1}},{g:{A:1}},{x:'wild'},{x:'wild'},{g:{S:1,ph:1}},{g:{M:1,F:1}}].map((c,id)=>Object.assign(c,{id}));
-const DM_CAN_TXT=c=>c.x==='wild'?'Đổi 1 token bất kỳ lấy 1 Hoang dã.':'Nhận '+Object.entries(c.g).map(([k,v])=>v+' '+(k==='ph'?'Ảnh':DM_TN[k])).join(' + ')+'.';
+const DM_CAN_TXT=c=>c.x==='wild'?'Đổi 1 token bất kỳ lấy 1 Động vật.':'Nhận '+Object.entries(c.g).map(([k,v])=>v+' '+(k==='ph'?'Ảnh':DM_TN[k])).join(' + ')+'.';
 
 /* ---------- thẻ Năm (mục tiêu bí mật) ---------- */
 const DM_YEARS=[
@@ -63,8 +63,10 @@ const DM_YEARS=[
 const DM_YEAR_TXT=y=>({sym:`Có từ ${y.n} biểu tượng ${DM_TN[y.x]} trở lên trên các Vườn đã thăm`,ph:`Có từ ${y.n} Ảnh trở lên`,parks:`Thăm từ ${y.n} Vườn trở lên`,gear:`Có từ ${y.n} Đồ dùng trở lên`,any:`Có từ ${y.n} biểu tượng cùng một loại trên các Vườn đã thăm`,all:`Mỗi loại Rừng, Núi, Nắng, Nước có từ ${y.n} biểu tượng trở lên trên các Vườn đã thăm`})[y.k]+`: +${y.p} điểm.`;
 
 /* ---------- điểm dừng ---------- */
-const DM_BASIC=['rung','nui','thunglung','bien','ngam'], DM_ADV=['hoangda','nhanghi','quansat','song'];
-const DM_SITE_TXT={rung:'Nhận 1 Rừng',nui:'Nhận 1 Núi',thunglung:'Nhận 2 Nắng',bien:'Nhận 2 Nước',ngam:'Rút 1 Bình nước, hoặc trả 2 token chụp 1 Ảnh và lấy Máy ảnh',thac:'Nhận 1 Nắng + 1 Nước',
+const DM_BASIC=['rung','nui','thunglung','bien','ngam','dongvat','xucxac','cho','tram'], DM_ADV=[];
+/* 6 mặt xúc xắc: 2 Nắng, 2 Nước, tích trữ Bình nước, 1 Động vật, 1 Núi, 1 Rừng */
+const DM_DICE=[{g:{S:2},t:'2 Nắng'},{g:{W:2},t:'2 Nước'},{can:1,t:'Tích trữ 1 Bình nước'},{g:{A:1},t:'1 Động vật'},{g:{M:1},t:'1 Núi'},{g:{F:1},t:'1 Rừng'}];
+const DM_SITE_TXT={rung:'Nhận 1 Rừng',nui:'Nhận 1 Núi',thunglung:'Nhận 2 Nắng',bien:'Nhận 2 Nước',ngam:'Rút 1 Bình nước, hoặc đổi 1 tài nguyên lấy 1 Ảnh và lấy Máy ảnh',dongvat:'Nhận 1 Động vật',xucxac:'Tung xúc xắc: 2 Nắng / 2 Nước / tích trữ Bình nước / 1 Động vật / 1 Núi / 1 Rừng',cho:'Mua 1 thẻ chức năng (Đồ dùng) bằng Nắng',tram:'Thăm (mua) 1 thẻ phong cảnh, hoặc dự trữ 1 thẻ; thẻ đã dự trữ mua bao nhiêu cũng được',thac:'Nhận 1 Nắng + 1 Nước',
   hoangda:'Đổi 1 token lấy 1 Hoang dã',nhanghi:'Đổi 2 token lấy 2 token khác loại (không lấy Hoang dã)',quansat:'Giữ chỗ hoặc thăm 1 Vườn, hoặc mua 1 Đồ dùng',song:'Trả 1 Nước để làm lại hành động của 1 điểm đang có người'};
 
 const DM=(()=>{
@@ -86,16 +88,13 @@ const DM=(()=>{
     S.P.forEach(P=>{ P.cans.push(S.cdeck.pop()); P.fill.push(false); });
     for(let i=0;i<3;i++){ S.pvis.push(S.pdeck.pop()); S.gvis.push(S.gdeck.pop()); }
     S.first=Math.floor(Math.random()*n); S.cam=(S.first-1+n)%n; S.turn=S.first;
-    S.adv.push(S.advLeft.pop()); S.season=S.sdeck[0]; buildTrail(S); startSeason(S);
+    S.season=S.sdeck[0]; buildTrail(S); startSeason(S);
     S.log.unshift('Mỗi người chọn 1 trong 2 thẻ Năm (mục tiêu bí mật).');
     // bot chọn thẻ Năm ngay
     S.seats.forEach((s,i)=>{ if(s.bot) S.P[i].year=S.P[i].yopts[0]; });
     checkYearDone(S,t); return S; }
-  const DM_STOPS=9; /* số điểm dừng giữa Đầu đường và Cuối đường */
-  function buildTrail(S){ const sites=DM_BASIC.slice(); if(S.n>=4) sites.push('thac'); let all=sites.concat(S.adv);
-    const extra=shuffle(['rung','nui','thunglung','bien','rung','nui','thunglung','bien','ngam']); while(all.length<DM_STOPS) all.push(extra[(all.length)%extra.length]);
-    for(let t=0;t<30;t++){ all=shuffle(all); if(all.every((x,i)=>i===0||x!==all[i-1])) break; }
-    S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
+  const DM_STOPS=9; /* 9 điểm dừng cố định giữa Đầu đường và Cuối đường, mỗi mùa xếp lại thứ tự */
+  function buildTrail(S){ const all=shuffle(DM_BASIC.slice()); S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
   function startSeason(S){ const se=season(S); S.wx={}; let k=0; for(let i=2;i<S.trail.length-1;i++){ S.wx[i]=se.w[k%se.w.length]; k++; }
     S.P.forEach(P=>{ P.h=[0,0]; }); S.fhTaken=false; S.gearN=0; S.prain={}; S.moonDone=false;
     if(se.eff==='rain') S.pvis.forEach(id=>{ S.prain[id]=1; });
@@ -125,7 +124,8 @@ const DM=(()=>{
     return pay; }
   const canVisit=(S,P,pid,res)=>!!payPlan(S,P,pid,res);
   function gearCost(S,seat,gid,atEnd){ let c=DM_GEAR[gid].cost; if(atEnd&&S.gearN<(S.n>=4?2:1)) c--; if(season(S).eff==='gear') c--; return Math.max(0,c); }
-  const photoCost=(S,P,seat)=>(S.cam===seat||season(S).eff==='photo'||gearOf(P).some(g=>g.k==='photo'))?1:2;
+  const photoCost=(S,P,seat)=>1; /* chụp ảnh: đổi 1 tài nguyên lấy 1 ảnh */
+  function photoBonus(S,seat){ const P=S.P[seat]; if(season(S).eff==='photo') gain(S,seat,'S',1,'bonus'); if(gearOf(P).some(g=>g.k==='photo')) gain(S,seat,'S',1,'bonus'); }
 
   /* ----- di chuyển ----- */
   const occupied=(S,pos)=>S.P.some(P=>P.h.includes(pos));
@@ -133,7 +133,7 @@ const DM=(()=>{
   function siteDoable(S,seat,pos,from){ const P=S.P[seat], s=S.trail[pos], tn=tokN(P)+(S.wx[pos]?1:0);
     if(s==='hoangda') return season(S).eff==='wild'||tn>=1;
     if(s==='nhanghi') return tn>=(season(S).eff==='lodge'?1:2);
-    if(s==='quansat') return true;
+    if(s==='quansat'||s==='cho'||s==='tram'||s==='xucxac'||s==='dongvat') return true;
     if(s==='ngam') return S.cdeck.length>0||tn>=photoCost(S,P,seat);
     if(s==='song'){ const w=P.t.W+(S.wx[pos]==='W'?1:0); if(w<1) return false; const rest=tn-1; return copyTargets(S,seat,pos,from).some(i=>copyOk(S,seat,i,rest)); }
     return true; }
@@ -157,6 +157,12 @@ const DM=(()=>{
       case 'hoangda': siteGear(); if(season(S).eff==='wild'){ gain(S,seat,'A',1); return null; } return {k:'pay',n:1,why:'wild'};
       case 'nhanghi': siteGear(); return {k:'lodge',n:season(S).eff==='lodge'?1:2};
       case 'quansat': return {k:'act',where:'look'};
+      case 'dongvat': gain(S,seat,'A',season(S).eff==='wild'?2:1); siteGear(); return null;
+      case 'xucxac': { siteGear(); const n=season(S).eff==='lodge'?2:1; const fs=[]; for(let r=0;r<n;r++){ const f=Math.floor(Math.random()*6); fs.push(f); const d=DM_DICE[f];
+          if(d.can){ if(!drawCan(S,seat)) gain(S,seat,'W',1); } else gainG(S,seat,d.g); S.log.unshift(who+' tung xúc xắc: '+d.t+'.'); }
+        fx(S,{t:'dice',f:fs}); return null; }
+      case 'cho': siteGear(); return {k:'act',where:'shop'};
+      case 'tram': siteGear(); return {k:'act',where:'park'};
       case 'song': P.t.W--; return {k:'river',pos}; }
     return null; }
   function canReward(S,seat,cid){ const c=DM_CANS[cid], P=S.P[seat];
@@ -197,7 +203,7 @@ const DM=(()=>{
   function wantPhoto(S,seat,k){ return k==='S'||k==='W'||tokN(S.P[seat])>8; }
   function upkeep(S,t){ S.pend=null; S.P.forEach(P=>{ P.fill=P.fill.map(()=>false); });
     if(S.sIdx>=DM_SEASONS-1){ finish(S); return; }
-    S.sIdx++; if(S.advLeft.length) S.adv.push(S.advLeft.pop()); S.season=S.sdeck[S.sIdx]; buildTrail(S); startSeason(S);
+    S.sIdx++; S.season=S.sdeck[S.sIdx]; buildTrail(S); startSeason(S);
     S.phase='play'; S.turn=S.first; S.turnAt=t; S.turns++; S.log.unshift(nm(S,S.first)+' (Người đi đầu) đi trước mùa mới.'); fx(S,{t:'season'}); }
 
   /* ----- điểm ----- */
@@ -230,7 +236,7 @@ const DM=(()=>{
     // ----- đang chờ lựa chọn -----
     switch(pd.k){
       case 'vista': if(a.t==='can'){ if(!drawCan(S,seat)) return false; S.log.unshift(who+' rút 1 Bình nước.'); afterAction(S,seat,t); return true; }
-        if(a.t==='photo'){ const n=photoCost(S,P,seat); if(!payToks(P,a.toks,n)) return false; P.ph++; S.cam=seat; S.log.unshift(who+' chụp ảnh và lấy Máy ảnh.'); fx(S,{t:'photo'}); afterAction(S,seat,t); return true; }
+        if(a.t==='photo'){ const n=photoCost(S,P,seat); if(!payToks(P,a.toks,n)) return false; P.ph++; S.cam=seat; photoBonus(S,seat); S.log.unshift(who+' chụp ảnh và lấy Máy ảnh.'); fx(S,{t:'photo'}); afterAction(S,seat,t); return true; }
         return false;
       case 'pay': if(a.t!=='pay'||!payToks(P,a.toks,1)) return false; gain(S,seat,'A',1,'bonus'); S.log.unshift(who+' đổi lấy 1 Hoang dã.'); afterAction(S,seat,t); return true;
       case 'lodge': { if(a.t!=='lodge') return false; const give=a.toks||{}, get=a.get||{}; const gk=Object.keys(get).filter(k=>get[k]>0);
@@ -241,12 +247,18 @@ const DM=(()=>{
         const s=S.trail[a.pos]; if(s==='quansat'){ S.pend={k:'act',where:'look'}; return true; }
         if(s==='hoangda'&&tokN(P)<1&&season(S).eff!=='wild') return false; if(s==='nhanghi'&&tokN(P)<(season(S).eff==='lodge'?1:2)) return false;
         const p=doSite(S,seat,a.pos,true); if(p){ S.pend=p; return true; } afterAction(S,seat,t); return true; }
-      case 'act': { const end=pd.where==='end';
+      case 'act': { const end=pd.where==='end', w=pd.where;
         if(a.t==='pass'){ afterAction(S,seat,t); return true; }
+        if(pd.chain&&!(a.t==='visit'&&a.src==='res')) return false;
+        if(w==='shop'&&a.t!=='gear') return false;
+        if(w==='park'&&!(a.t==='visit'||a.t==='reserve')) return false;
         if(a.t==='reserve'){ if(!reservePark(S,seat,a.src,a.i)) return false; if(end&&!S.fhTaken){ S.fhTaken=true; S.first=seat; S.log.unshift(who+' nhận thẻ Người đi đầu.'); } afterAction(S,seat,t); return true; }
-        if(a.t==='visit'){ if(!visitPark(S,seat,a.src,a.i)) return false; afterAction(S,seat,t); return true; }
+        if(a.t==='visit'){ if(!visitPark(S,seat,a.src,a.i)) return false;
+          /* thẻ đã dự trữ: mua liền nhiều thẻ một lúc nếu đủ tài nguyên */
+          if(a.src==='res'&&P.res.some(id=>canVisit(S,P,id,true))){ S.pend={k:'act',where:w,chain:true}; return true; }
+          afterAction(S,seat,t); return true; }
         if(a.t==='gear'){ if(!buyGear(S,seat,a.i,end)) return false; afterAction(S,seat,t); return true; }
-        if(a.t==='photo'&&end){ const n=photoCost(S,P,seat); if(!payToks(P,a.toks,n)) return false; P.ph++; S.log.unshift(who+' chụp 1 Ảnh.'); fx(S,{t:'photo'}); afterAction(S,seat,t); return true; }
+        if(a.t==='photo'&&end&&!pd.chain){ const n=photoCost(S,P,seat); if(!payToks(P,a.toks,n)) return false; P.ph++; photoBonus(S,seat); S.log.unshift(who+' chụp 1 Ảnh.'); fx(S,{t:'photo'}); afterAction(S,seat,t); return true; }
         return false; }
       case 'can': { if(a.t==='done'){ finishTurn(S,seat,t); return true; }
         if(a.t!=='fill') return false; const i=a.i; if(P.fill[i]!==false||P.t.W<1||P.gw<1) return false; P.t.W--; P.gw--; P.fill[i]=true; canReward(S,seat,P.cans[i]);
@@ -265,14 +277,14 @@ const DM=(()=>{
     let v=0; const w=S.wx[m.to]; if(w) v+=tokValue(S,seat,w,1,tg);
     if(m.to===E){ const can=P.res.concat(S.pvis).some((id,j)=>canVisit(S,P,id,j<P.res.length)); v+=can?6:(P.t.S>=2?2.2:1.2); v-=dist*(lvl==='hard'?0.55:0.4); const ahead=S.trail.length-1-P.h[1-m.h]; if(P.h[1-m.h]>=E) v+=1; return v; }
     v+=({rung:tokValue(S,seat,'F',1,tg),nui:tokValue(S,seat,'M',1,tg),thunglung:tokValue(S,seat,'S',2,tg),bien:tokValue(S,seat,'W',2,tg)+(P.fill.includes(false)?1.2:0),thac:tokValue(S,seat,'S',1,tg)+tokValue(S,seat,'W',1,tg),
-      ngam:(P.cans.length<3&&S.cdeck.length?1.8:1.2),hoangda:2.0,nhanghi:1.6,quansat:P.res.concat(S.pvis).some((id,j)=>canVisit(S,P,id,j<P.res.length))?6:1.5,song:1.2})[s]||0;
+      ngam:(P.cans.length<3&&S.cdeck.length?1.8:1.2),dongvat:tokValue(S,seat,'A',1,tg)+0.4,xucxac:1.7,cho:S.gvis.some(g=>P.t.S>=gearCost(S,seat,g,false))&&P.gear.length<5?2.6:0.2,tram:P.res.concat(S.pvis).some((id,j)=>canVisit(S,P,id,j<P.res.length))?6.5:(P.res.length<2?1.6:0.3),hoangda:2.0,nhanghi:1.6,quansat:P.res.concat(S.pvis).some((id,j)=>canVisit(S,P,id,j<P.res.length))?6:1.5,song:1.2})[s]||0;
     if(m.fire) v-=1.2; v-=Math.max(0,dist-1)*(lvl==='hard'?0.5:0.35); return v; }
-  function bestAct(S,seat,end){ const P=S.P[seat]; const opts=[];
-    P.res.forEach((id,i)=>{ if(canVisit(S,P,id,true)) opts.push({v:10+DM_PARKS[id].pts,a:{t:'visit',src:'res',i}}); });
-    S.pvis.forEach((id,i)=>{ if(canVisit(S,P,id,false)) opts.push({v:10+DM_PARKS[id].pts,a:{t:'visit',src:'board',i}}); });
-    S.gvis.forEach((gid,i)=>{ const c=gearCost(S,seat,gid,end); if(P.t.S>=c&&P.gear.length<5) opts.push({v:3.5-c*0.4+(S.sIdx<2?1:0),a:{t:'gear',i}}); });
-    if(end){ const n=photoCost(S,P,seat); if(tokN(P)>=n) opts.push({v:n===1?3.6:2.4,a:{t:'photo',toks:cheapToks(P,n)}}); }
-    const tg=targetNeed(S,seat); if(P.res.length<2&&S.pvis.length) opts.push({v:(end&&!S.fhTaken?3.2:2.2)+(tg&&tg.miss<=3?0.5:0),a:{t:'reserve',src:'board',i:S.pvis.indexOf(bestBoardPark(S,P))}});
+  function bestAct(S,seat,end,w,chain){ const P=S.P[seat]; const opts=[];
+    if(w!=='shop') P.res.forEach((id,i)=>{ if(canVisit(S,P,id,true)) opts.push({v:10+DM_PARKS[id].pts,a:{t:'visit',src:'res',i}}); });
+    if(!chain&&w!=='shop') S.pvis.forEach((id,i)=>{ if(canVisit(S,P,id,false)) opts.push({v:10+DM_PARKS[id].pts,a:{t:'visit',src:'board',i}}); });
+    if(!chain&&w!=='park') S.gvis.forEach((gid,i)=>{ const c=gearCost(S,seat,gid,end); if(P.t.S>=c&&P.gear.length<5) opts.push({v:3.5-c*0.4+(S.sIdx<2?1:0),a:{t:'gear',i}}); });
+    if(end&&!chain){ const n=photoCost(S,P,seat); if(tokN(P)>=n) opts.push({v:tokN(P)>6?3.6:2.0,a:{t:'photo',toks:cheapToks(P,n)}}); }
+    const tg=targetNeed(S,seat); if(!chain&&w!=='shop'&&P.res.length<2&&S.pvis.length) opts.push({v:(end&&!S.fhTaken?3.2:2.2)+(tg&&tg.miss<=3?0.5:0),a:{t:'reserve',src:'board',i:S.pvis.indexOf(bestBoardPark(S,P))}});
     opts.push({v:0.1,a:{t:'pass'}}); opts.sort((a,b)=>b.v-a.v); return opts[0].a; }
   function bestBoardPark(S,P){ return S.pvis.slice().sort((a,b)=>DM_PARKS[b].pts-DM_PARKS[a].pts)[0]; }
   function cheapToks(P,n){ const toks={}; const order=['S','W','F','M'].sort((a,b)=>P.t[b]-P.t[a]).concat(['A']); let left=n; for(const k of order){ const u=Math.min(P.t[k],left); if(u){ toks[k]=u; left-=u; } if(!left) break; } return toks; }
@@ -288,10 +300,10 @@ const DM=(()=>{
       case 'lodge': { const tg=targetNeed(S,seat); const give=cheapToks(P,pd.n); const want=['F','M','S','W'].filter(k=>!give[k]).sort((a,b)=>((tg?tg.cost[b]-P.t[b]:0)-(tg?tg.cost[a]-P.t[a]:0)));
         const get={}; get[want[0]]=(get[want[0]]||0)+1; get[want[1]||want[0]]=(get[want[1]||want[0]]||0)+1; return {t:'lodge',toks:give,get}; }
       case 'river': { const tg=copyTargets(S,seat,pd.pos).filter(i=>copyOk(S,seat,i,tokN(P))); if(!tg.length) return {t:'skip'}; const pref=['quansat','bien','thunglung','thac','nui','rung','hoangda','ngam','nhanghi']; tg.sort((a,b)=>pref.indexOf(S.trail[a])-pref.indexOf(S.trail[b])); return {t:'copy',pos:tg[0]}; }
-      case 'act': return bestAct(S,seat,pd.where==='end');
+      case 'act': return bestAct(S,seat,pd.where==='end',pd.where,pd.chain);
       case 'can': { const i=P.fill.indexOf(false); return i>=0?{t:'fill',i}:{t:'done'}; } }
     return null; }
   function timeoutAction(S,seat,t){ return botAction(S,seat,t); }
-  return {newGame,apply,whoActs,botAction,timeoutAction,legalMoves,score,syms,yearPts,payPlan,canVisit,parkCost,gearCost,photoCost,copyTargets,copyOk,tokN,season,gearOf,tick:()=>false};
+  return {DICE:DM_DICE,newGame,apply,whoActs,botAction,timeoutAction,legalMoves,score,syms,yearPts,payPlan,canVisit,parkCost,gearCost,photoCost,copyTargets,copyOk,tokN,season,gearOf,tick:()=>false};
 })();
 if(typeof module!=='undefined') module.exports={DM,DM_PARKS,DM_GEAR,DM_CANS,DM_YEARS,DM_SEAS};
