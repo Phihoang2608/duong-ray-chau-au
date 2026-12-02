@@ -3,7 +3,7 @@
    Tên, vườn, thẻ Mùa / Đồ dùng / Bình nước / thẻ Năm là nội dung tự soạn (vườn quốc gia & danh thắng Việt Nam). */
 const DM_TOK=['F','M','S','W','A'];                    // Rừng, Núi, Nắng, Nước, Hoang dã
 const DM_TN={F:'Rừng',M:'Núi',S:'Nắng',W:'Nước',A:'Động vật'};
-const DM_MAXTOK=12, DM_SEASONS=4;
+const DM_MAXTOK=12, DM_SEASONS=3;
 
 /* ---------- 48 vườn: tên, chi phí, cảnh ---------- */
 // chi phí viết tắt: F rừng, M núi, S nắng, W nước, A hoang dã.  Điểm = số token - 1 (+1 nếu cần Hoang dã)
@@ -56,9 +56,9 @@ const DM_CAN_TXT=c=>c.x==='wild'?'Đổi 1 token bất kỳ lấy 1 Động vậ
 
 /* ---------- thẻ Năm (mục tiêu bí mật) ---------- */
 const DM_YEARS=[
- {name:'Năm của rừng xanh',k:'sym',x:'F',n:7,p:2},{name:'Năm của núi cao',k:'sym',x:'M',n:7,p:2},{name:'Năm nắng vàng',k:'sym',x:'S',n:7,p:2},{name:'Năm mưa thuận',k:'sym',x:'W',n:7,p:2},
- {name:'Năm muông thú',k:'sym',x:'A',n:3,p:3},{name:'Năm nhiếp ảnh',k:'ph',n:6,p:2},{name:'Năm khám phá',k:'parks',n:6,p:3},{name:'Năm trang bị',k:'gear',n:4,p:2},
- {name:'Năm sung túc',k:'any',n:12,p:3},{name:'Năm đầu đàn',k:'ph',n:9,p:3},{name:'Năm phượt thủ',k:'parks',n:8,p:3},{name:'Năm đủ đầy',k:'all',n:2,p:2}
+ {name:'Năm của rừng xanh',k:'sym',x:'F',n:5,p:2},{name:'Năm của núi cao',k:'sym',x:'M',n:5,p:2},{name:'Năm nắng vàng',k:'sym',x:'S',n:5,p:2},{name:'Năm mưa thuận',k:'sym',x:'W',n:5,p:2},
+ {name:'Năm muông thú',k:'sym',x:'A',n:2,p:3},{name:'Năm nhiếp ảnh',k:'ph',n:4,p:2},{name:'Năm khám phá',k:'parks',n:4,p:3},{name:'Năm trang bị',k:'gear',n:3,p:2},
+ {name:'Năm sung túc',k:'any',n:9,p:3},{name:'Năm đầu đàn',k:'ph',n:6,p:3},{name:'Năm phượt thủ',k:'parks',n:6,p:3},{name:'Năm đủ đầy',k:'all',n:2,p:2}
 ].map((y,id)=>Object.assign(y,{id}));
 const DM_YEAR_TXT=y=>({sym:`Có từ ${y.n} biểu tượng ${DM_TN[y.x]} trở lên trên các Vườn đã thăm`,ph:`Có từ ${y.n} Ảnh trở lên`,parks:`Thăm từ ${y.n} Vườn trở lên`,gear:`Có từ ${y.n} Đồ dùng trở lên`,any:`Có từ ${y.n} biểu tượng cùng một loại trên các Vườn đã thăm`,all:`Mỗi loại Rừng, Núi, Nắng, Nước có từ ${y.n} biểu tượng trở lên trên các Vườn đã thăm`})[y.k]+`: +${y.p} điểm.`;
 
@@ -82,7 +82,7 @@ const DM=(()=>{
     const yd=shuffle(DM_YEARS.map(y=>y.id)), cd=shuffle(DM_CANS.map(c=>c.id));
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
       P:seats.map(()=>({t:{F:0,M:0,S:0,W:0,A:0},ph:0,parks:[],res:[],gear:[],cans:[],fill:[],fire:true,year:null,yopts:[yd.pop(),yd.pop()],h:[0,0],gw:0})),
-      pdeck:shuffle(DM_PARKS.map(p=>p.id)), pvis:[], prain:{}, gdeck:shuffle(DM_GEAR.map(g=>g.id)), gvis:[], cdeck:cd, sdeck:[0,1,2,3] /* lần lượt: Xuân, Hạ, Thu, Đông */,
+      pdeck:shuffle(DM_PARKS.map(p=>p.id)), pvis:[], prain:{}, gdeck:shuffle(DM_GEAR.map(g=>g.id)), gvis:[], cdeck:cd, sdeck:[0,1,2] /* lần lượt: Xuân, Hạ, Thu */,
       advLeft:shuffle(DM_ADV.slice()), adv:[], trail:[], wx:{}, endq:[], season:0, sIdx:0, first:0, cam:0, fhTaken:false, gearDisc:0,
       phase:'year', turn:0, pend:null, log:[], turnAt:t, turns:0, winner:-1, fx:null, seq:0, n};
     S.P.forEach(P=>{ P.cans.push(S.cdeck.pop()); P.fill.push(false); });
@@ -98,7 +98,7 @@ const DM=(()=>{
   function startSeason(S){ const se=season(S); S.wx={}; let k=0; for(let i=2;i<S.trail.length-1;i++){ S.wx[i]=se.w[k%se.w.length]; k++; }
     S.P.forEach(P=>{ P.h=[0,0]; }); S.fhTaken=false; S.gearN=0; S.prain={}; S.moonDone=false;
     if(se.eff==='rain') S.pvis.forEach(id=>{ S.prain[id]=1; });
-    S.log.unshift(se.name+' (mùa '+(S.sIdx+1)+'/4). '+se.txt); }
+    S.log.unshift(se.name+' (mùa '+(S.sIdx+1)+'/'+DM_SEASONS+'). '+se.txt); }
   function checkYearDone(S,t){ if(S.phase==='year'&&S.P.every(P=>P.year!=null)){ S.phase='play'; S.turn=S.first; S.turnAt=t; S.log.unshift(nm(S,S.turn)+' đi trước.'); } }
 
   /* ----- nhận token (hiệu ứng mùa + đồ dùng) ----- */

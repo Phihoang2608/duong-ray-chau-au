@@ -20,7 +20,7 @@ const DMUI=(()=>{
     h+=`<div class="dm-top"><div class="pls">${S.seats.map((s,i)=>{ const q=S.P[i]; const done=q.h[0]>=E&&q.h[1]>=E; return `<button class="pl ${S.turn===i&&S.phase==='play'?'turn':''} ${i===ME?'me':''} ${done&&S.phase==='play'?'done':''}" data-view="${i}">
       <span class="dot" style="background:${s.color||'#888'}"></span><b>${esc(i===ME?'Bạn':s.name)}</b><span class="sc">${sc[i].total}<small>đ</small></span>
       <span class="mini">${A.tok('P',14)}${q.ph} · <svg width="14" height="14" viewBox="0 0 16 16"><path d="M1 14 L6 5 L9 10 L11 7 L15 14 Z" fill="#2f5d3a"/></svg>${q.parks.length} · ${DM.tokN(q)}/12</span>${S.first===i?`<i class="fm" title="Người đi đầu">${A.firstMark(16)}</i>`:''}${S.cam===i?`<i class="cm" title="Giữ máy ảnh">${A.camera(16)}</i>`:''}</button>`; }).join('')}</div>
-      <div class="dm-season"><span class="sn">Mùa ${S.sIdx+1}/4</span>${A.seasonCard(S.season)}</div></div>`;
+      <div class="dm-season"><span class="sn">Mùa ${S.sIdx+1}/3</span>${A.seasonCard(S.season)}</div></div>`;
     /* ---- lời nhắc ---- */
     h+=`<div class="dm-hint ${myTurn||(S.phase==='year'&&P&&P.year==null)||(S.phase==='camphoto'&&S.cam===ME)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
     /* ---- bản đồ đường mòn ---- */
