@@ -24,7 +24,7 @@ const DMUI=(()=>{
     /* ---- lời nhắc ---- */
     h+=`<div class="dm-hint ${myTurn||(S.phase==='year'&&P&&P.year==null)||(S.phase==='camphoto'&&S.cam===ME)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
     /* ---- bản đồ đường mòn ---- */
-    const W=innerWidth<620?104:128, H=innerWidth<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
+    const avail=((root&&root.clientWidth)||innerWidth)-(innerWidth>820?336:28), W=innerWidth<620?104:Math.max(86,Math.min(128,Math.floor(avail/E))), H=innerWidth<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
     const hkAt=i=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ if(x===i) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(S.seats[pi].color||'#888',i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
     const stops=S.trail.slice(0,E).map((k,i)=>{ const d=dest.find(m=>m.to===i); const cls=(d?'go':'')+(d&&d.fire?' fire':'')+(riverT.includes(i)?' go copy':'')+(myTurn&&S.pend&&S.pend.k==='river'&&S.pend.pos===i?' here':'')+(i===0?' head':'');
       const attr=d?`data-to="${i}"`:riverT.includes(i)?`data-copy="${i}"`:'';

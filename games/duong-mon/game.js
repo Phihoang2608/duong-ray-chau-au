@@ -91,7 +91,11 @@ const DM=(()=>{
     // bot chọn thẻ Năm ngay
     S.seats.forEach((s,i)=>{ if(s.bot) S.P[i].year=S.P[i].yopts[0]; });
     checkYearDone(S,t); return S; }
-  function buildTrail(S){ const sites=DM_BASIC.slice(); if(S.n>=4) sites.push('thac'); const all=shuffle(sites.concat(S.adv)); S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
+  const DM_STOPS=9; /* số điểm dừng giữa Đầu đường và Cuối đường */
+  function buildTrail(S){ const sites=DM_BASIC.slice(); if(S.n>=4) sites.push('thac'); let all=sites.concat(S.adv);
+    const extra=shuffle(['rung','nui','thunglung','bien','rung','nui','thunglung','bien','ngam']); while(all.length<DM_STOPS) all.push(extra[(all.length)%extra.length]);
+    for(let t=0;t<30;t++){ all=shuffle(all); if(all.every((x,i)=>i===0||x!==all[i-1])) break; }
+    S.trail=['dau'].concat(all,['cuoi']); S.endq=[]; }
   function startSeason(S){ const se=season(S); S.wx={}; let k=0; for(let i=2;i<S.trail.length-1;i++){ S.wx[i]=se.w[k%se.w.length]; k++; }
     S.P.forEach(P=>{ P.h=[0,0]; }); S.fhTaken=false; S.gearN=0; S.prain={}; S.moonDone=false;
     if(se.eff==='rain') S.pvis.forEach(id=>{ S.prain[id]=1; });
