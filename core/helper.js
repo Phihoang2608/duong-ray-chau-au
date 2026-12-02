@@ -4,7 +4,10 @@
   if(window.HELP) return;
   const me=document.currentScript&&document.currentScript.src||'';
   const ROOT=me?new URL('../',me).href:'../../';
-  let DATA=null, IDF=null, GAME='', box=null, busy=false;
+  /* ===== CẤU HÌNH AI: dán API key Gemini vào AI_KEY (key đã giới hạn chỉ chạy trên tên miền web). Bỏ trống = chỉ tìm trong luật ===== */
+  const AI_KEY=window.HELP_AI_KEY||'';
+  const AI_PREF=['flash-lite','flash'];
+  let DATA=null, IDF=null, GAME='', box=null, busy=false, HIST=[], MODEL=null;
   const STOP=new Set('la va thi co khong the nao gi sao cua cho voi minh toi ban em anh oi a a nhe nhi duoc bi o tren duoi khi neu de ma cung nhu vay nay do roi chua vao ra mot cac nhung bao nhieu lam the nao duoc khong vay ha hả'.split(' '));
   const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]+/g,' ');
   const toks=s=>norm(s).split(/\s+/).filter(w=>w&&!STOP.has(w));
@@ -45,6 +48,35 @@
     const top=sc.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).sort((a,b)=>a.i-b.i);
     return (top.length?top:sc.slice(0,3)).map(x=>x.l);
   }
+
+  async function pickModel(){
+    if(MODEL) return MODEL; try{ const c=sessionStorage.getItem('hp-model'); if(c) return MODEL=c; }catch(e){}
+    try{ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key='+AI_KEY); const j=await r.json();
+      const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+        .filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/(image|tts|audio|live|thinking|exp)/.test(n));
+      const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0), pv=n=>/preview/.test(n)?1:0;
+      for(const pf of AI_PREF){ const c=ms.filter(n=>pf==='flash'?!/lite/.test(n):/lite/.test(n)).sort((a,b)=>pv(a)-pv(b)||ver(b)-ver(a)); if(c.length){ MODEL=c[0]; break; } }
+    }catch(e){}
+    MODEL=MODEL||'gemini-2.5-flash-lite'; try{ sessionStorage.setItem('hp-model',MODEL); }catch(e){} return MODEL;
+  }
+  function quota(){ try{ const d=new Date().toISOString().slice(0,10); const o=JSON.parse(localStorage.getItem('hp-q')||'{}'); if(o.d!==d){ o.d=d; o.n=0; } if(o.n>=40) return false; o.n++; localStorage.setItem('hp-q',JSON.stringify(o)); return true; }catch(e){ return true; } }
+  async function askAI(q,hits){
+    const ctx=hits.map((r,i)=>`[${i+1}] ${r.d.t} — ${r.d.h}\n${r.d.x.slice(0,1400)}`).join('\n\n');
+    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game (chơi board game online miễn phí). Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 120 chữ), dùng gạch đầu dòng "- " khi liệt kê. Chỉ dựa vào TÀI LIỆU bên dưới; nếu tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116. Không bịa luật. Không dùng markdown in đậm.'+(GAME?' Người hỏi đang ở trong game có id "'+GAME+'".':'');
+    const contents=[...HIST.slice(-4),{role:'user',parts:[{text:'TÀI LIỆU:\n'+ctx+'\n\nCÂU HỎI: '+q}]}];
+    const m=await pickModel();
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${AI_KEY}`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:.3,maxOutputTokens:500}})});
+    clearTimeout(to); if(!r.ok){ if(r.status===404){ try{ sessionStorage.removeItem('hp-model'); }catch(e){} MODEL=null; } throw new Error('ai '+r.status); }
+    const j=await r.json(); const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(!t) throw new Error('empty');
+    HIST.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]}); if(HIST.length>8) HIST=HIST.slice(-8);
+    return t;
+  }
+  function fmt(t){ const L=t.replace(/\*\*/g,'').split('\n').map(x=>x.trim()).filter(Boolean); let h='', ul=false;
+    L.forEach(l=>{ const b=l.match(/^[-*•]\s+(.*)/); if(b){ if(!ul){ h+='<ul>'; ul=true; } h+='<li>'+esc(b[1])+'</li>'; } else { if(ul){ h+='</ul>'; ul=false; } h+='<p style="margin:0 0 6px">'+esc(l)+'</p>'; } });
+    return h+(ul?'</ul>':''); }
   const ICON='<svg viewBox="0 0 40 40" width="26" height="26"><path d="M6 8 Q6 4 10 4 H30 Q34 4 34 8 V24 Q34 28 30 28 H17 L9 35 V28 Q6 28 6 24 Z" fill="#fff"/><path d="M15.5 12.5 Q16 8.5 20.3 8.5 Q24.6 8.7 24.6 12.4 Q24.6 15 21.6 16.2 Q20.4 16.8 20.4 18.6" stroke="#f07c1a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20.4" cy="23" r="1.9" fill="#f07c1a"/></svg>';
   const CSS=`.hp-w{position:fixed;right:18px;bottom:88px;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));background:#fffaf2;border-radius:20px;box-shadow:0 18px 50px rgba(40,25,10,.35),0 0 0 1.5px #f3d9b8;display:none;flex-direction:column;overflow:hidden;z-index:2147483000;font-family:inherit;color:#3a2a1a}
 .hp-w.show{display:flex;animation:hpIn .22s ease-out}@keyframes hpIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
@@ -90,6 +122,12 @@
     try{ await load(); }catch(e){ w.innerHTML='Chưa tải được dữ liệu, bạn kiểm tra mạng rồi hỏi lại nhé.'; busy=false; return; }
     await new Promise(r=>setTimeout(r,350));
     const r=search(q);
+    if(AI_KEY&&quota()){
+      const hits=r.length?r:DATA.filter(d=>!d.g).map(d=>({d,s:1}));
+      try{ const t=await askAI(q,hits.slice(0,5)); const d=r[0]&&r[0].d;
+        w.innerHTML=fmt(t)+(d&&d.u?`<a href="${ROOT+d.u}" target="_blank" rel="noopener">${d.g?'Xem luật '+esc(d.t):'Mở trang'} →</a>`:'');
+        ls().scrollTop=1e9; busy=false; return; }catch(e){ /* lỗi mạng/hết lượt: quay về tìm trong luật */ }
+    }
     if(!r.length){ w.innerHTML='Mình chưa tìm thấy câu trả lời cho câu này. Bạn thử hỏi ngắn hơn, có tên game và từ khóa, ví dụ "Tiến Lên chặt heo". Cần hỗ trợ thêm thì nhắn Zalo 0868 660 116.'; busy=false; return; }
     const d=r[0].d, lines=snippet(d,q);
     const link=d.u?`<a href="${ROOT+d.u}" target="_blank" rel="noopener">${d.g?'Xem luật đầy đủ':'Mở trang'} →</a>`:'';
