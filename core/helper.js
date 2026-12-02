@@ -79,7 +79,8 @@
   function quota(){ try{ const d=new Date().toISOString().slice(0,10); const o=JSON.parse(localStorage.getItem('hp-q')||'{}'); if(o.d!==d){ o.d=d; o.n=0; } if(o.n>=40) return false; o.n++; localStorage.setItem('hp-q',JSON.stringify(o)); return true; }catch(e){ return true; } }
   async function askAI(q,hits){
     const ctx=hits.map((r,i)=>`[${i+1}] ${r.d.t} — ${r.d.h}\n${r.d.x.slice(0,1400)}`).join('\n\n');
-    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game (chơi board game online miễn phí). Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 120 chữ), dùng gạch đầu dòng "- " khi liệt kê. Chỉ dựa vào TÀI LIỆU bên dưới; nếu tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116. Không bịa luật. Không dùng markdown in đậm.'+(GAME?' Người hỏi đang ở trong game có id "'+GAME+'".':'');
+    const gt=GAME&&(DATA.find(d=>d.g===GAME)||{}).t;
+    const sys='Bạn là "Trợ lý luật chơi" của web 1 Ván Board Game. Trả lời bằng tiếng Việt, đi thẳng vào câu trả lời, không chào hỏi, ngắn gọn (tối đa khoảng 100 chữ), dùng gạch đầu dòng "- " khi liệt kê, không in đậm. Chỉ dựa vào TÀI LIỆU. Trong tài liệu, bảng được viết mỗi dòng dạng "cột 1 — cột 2", dòng đầu là tiêu đề cột; đọc đúng chiều theo tiêu đề. Không bịa luật. Chỉ khi tài liệu không có câu trả lời thì nói chưa có thông tin và gợi ý nhắn Zalo 0868 660 116.'+(gt?' Người hỏi đang chơi '+gt+'.':'');
     const contents=[...HIST.slice(-4),{role:'user',parts:[{text:'TÀI LIỆU:\n'+ctx+'\n\nCÂU HỎI: '+q}]}];
     if(!AI_KEY&&USE_FB){ const t=await fbAsk(sys,contents); HIST.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]}); if(HIST.length>8) HIST=HIST.slice(-8); return t; }
     const m=await pickModel();
