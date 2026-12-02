@@ -55,7 +55,7 @@ const DMART=(()=>{
   /* tranh thẻ phong cảnh vẽ lại từ cảnh thật (assets/parks/<id>.webp); thẻ chưa có tranh dùng hình vẽ bằng code */
   const PARK_ART=new Set(Array.from({length:28},(_,i)=>i));
   function parkCard(pid,o){ o=o||{}; const p=DM_PARKS[pid]; const cost=[]; DM_TOK.forEach(k=>{ for(let i=0;i<p.c[k];i++) cost.push(k); });
-    return `<div class="pk ${o.cls||''}" ${o.attr||''}>${PARK_ART.has(pid)?`<img class="pk-art" src="assets/parks/${pid}.webp?v=1" alt="${p.name}" loading="lazy" decoding="async">`:`<svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>`}
+    return `<div class="pk ${o.cls||''}" ${o.attr||''}>${PARK_ART.has(pid)?`<img class="pk-art" src="assets/parks/${pid}.webp?v=2" alt="${p.name}" loading="lazy" decoding="async">`:`<svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>`}
       <div class="pk-pt">${p.pts}</div>${o.rain?`<div class="pk-rain">${tok('W',20)}</div>`:''}
       <div class="pk-nm">${p.name}</div><div class="pk-cost">${cost.map(k=>tok(k,o.small?15:19)).join('')}</div>${o.foot||''}</div>`; }
   function cardBack(label,n){ return `<div class="pk back"><div class="bk-in"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="30" r="26" fill="none" stroke="#e8c36a" stroke-width="2"/><path d="M12 42 L26 20 L32 30 L38 24 L48 42 Z" fill="#e8c36a"/><circle cx="40" cy="18" r="4" fill="#e8c36a"/></svg><b>${label}</b><small>còn ${n}</small></div></div>`; }
