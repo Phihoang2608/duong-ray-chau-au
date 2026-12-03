@@ -179,6 +179,15 @@ const DMUI=(()=>{
     addEventListener('touchend',()=>{ if(y0==null) return; y0=null; if(!dragging) return; dragging=false; let v=vy*16;
       const step=()=>{ if(Math.abs(v)<.5) return; window.scrollBy(0,v); v*=.92; raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); },{passive:true});
   })();
+  /* máy tính: rê chuột vào thẻ/ô là hiện giải thích ngay, không cần bấm */
+  (function(){ if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    const tip=document.createElement('div'); tip.className='dm-htip'; document.body.appendChild(tip); let cur=null;
+    const place=e=>{ const r=tip.getBoundingClientRect(); let x=e.clientX+16, y=e.clientY+18; if(x+r.width>innerWidth-8) x=e.clientX-r.width-12; if(y+r.height>innerHeight-8) y=e.clientY-r.height-12; tip.style.left=Math.max(6,x)+'px'; tip.style.top=Math.max(6,y)+'px'; };
+    addEventListener('mouseover',e=>{ if(e.target.closest('.pc,.stile.st2')){ tip.classList.remove('on'); return; } const el=e.target.closest('#dm [title],.dm-ov [title],.d3-b[title],.d3-bd[title]'); if(!el){ tip.classList.remove('on'); cur=null; return; }
+      if(el!==cur){ cur=el; if(!el.dataset.tip){ el.dataset.tip=el.getAttribute('title'); } el.removeAttribute('title'); const t=el.dataset.tip; if(!t){ tip.classList.remove('on'); return; } const i=t.indexOf(': '); tip.innerHTML=i>0&&i<40?`<b>${t.slice(0,i)}</b>${t.slice(i+2)}`:t; tip.classList.add('on'); } place(e); });
+    addEventListener('mousemove',e=>{ if(tip.classList.contains('on')) place(e); });
+    addEventListener('mouseout',e=>{ if(cur&&!cur.contains(e.relatedTarget)){ tip.classList.remove('on'); cur=null; } });
+  })();
   function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
