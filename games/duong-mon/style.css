@@ -707,3 +707,27 @@ body.fx-off .st.go{transform:none}
 .ct-r{transform:none!important;gap:0!important}
 .ct-r .cr-any{font-size:20px!important;width:auto!important;height:auto!important;background:none!important;line-height:1!important}
 .ct-r .cr-ar{font-size:14px!important;margin:0!important}
+/* ===== Điện thoại: gọn tối đa ===== */
+@media(max-width:620px){
+ .tb-top{flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding:4px 6px!important;scrollbar-width:none}.tb-top::-webkit-scrollbar{display:none}
+ .tb-top h1{display:none!important}.tb-top .tbtn{padding:4px 9px!important;font-size:12px!important;white-space:nowrap;flex:none}
+ .dm-top{margin:4px 0!important}.dm-top .pls{gap:5px}.dm-top .pl{padding:4px 8px!important;min-width:0}
+ .dm-hint{font-size:12px!important;padding:5px 9px!important;margin:4px 0!important}
+ .dm-map-wrap{padding:4px!important;margin:4px 0!important;gap:4px!important}
+ .mp-end{padding:5px!important;gap:4px!important}
+ .mp-end .me-hd{padding:1px 8px!important;font-size:13px}
+ .mp-end .es{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:6px!important;padding:4px 6px!important}
+ .mp-end .es .es-h{flex:0 0 108px!important;width:108px!important;font-size:11.5px!important}
+ .mp-end .es .es-row{justify-content:flex-start;width:auto;flex:1}
+ .dm-tabc .parks .row,.dm-tabc .gears .row{display:flex!important;flex-wrap:nowrap!important;width:max-content;gap:6px}
+ .dm-tabc .parks,.dm-tabc .gears{overflow:hidden}
+ .dm-tabc .pk,.dm-tabc .gc,.dm-tabc .pk.back{zoom:1!important}
+ .dm-tabc .dm-board{gap:6px}
+ .dm-sheet{padding:10px!important}
+}
+@media(max-width:620px){
+ .dm-tabc .dm-board .pk{width:132px!important;margin:0!important}.dm-tabc .dm-board .pk .pk-art{height:118px!important;aspect-ratio:auto!important}
+ .dm-tabc .dm-board .gc{width:150px!important}
+ .mp-end .es .es-h{flex:0 0 122px!important;width:122px!important;font-size:11px!important;white-space:nowrap}
+}
+@media(max-width:620px){.dmdice{padding-top:20vh}.dd-card{padding:10px 12px}.dd-cubes{padding:12px 0 8px}.dd-line{font-size:13px}}

@@ -189,7 +189,7 @@ function init(){
 const XL=()=>4*SP+TW+GAP+TW/2+0.3, XR=()=>4*SP+TW/2+0.3, BW=()=>XL()+XR(), BH=()=>(SP*9+0.3)/5.8;
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620; cam.port=port;
   const slot=root.parentElement; let h;
-  if(port){ h=Math.min(Math.round(innerHeight*0.56), Math.round(w*BW()/(BH()+4.2))); }
+  if(port){ h=Math.min(Math.round(innerHeight*0.6), Math.round(w*BW()/(BH()+4.2))); }
   else { h=Math.round(w*(BH()+3.6)/BW()); }
   if(slot&&Math.abs(slot.clientHeight-h)>2) slot.style.height=h+'px';
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
