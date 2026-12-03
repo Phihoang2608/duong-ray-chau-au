@@ -7,7 +7,7 @@ const DMUI=(()=>{
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
   const nmOf=(S,i,ME)=>i===ME?'Bạn':S.seats[i].name;
   let cdAt=null, cdT0=0; const cdown=pd=>{ if(cdAt!==pd.at){ cdAt=pd.at; cdT0=Date.now(); } return `<span class="dm-cd" data-t0="${cdT0}">${Math.max(0,30-Math.floor((Date.now()-cdT0)/1000))}s</span>`; }; setInterval(()=>{ document.querySelectorAll('.dm-cd').forEach(el=>{ const s=Math.max(0,30-Math.floor((Date.now()-(+el.dataset.t0))/1000)); el.textContent=s+'s'; el.classList.toggle('low',s<=10); }); },500);
-  let PC=null, mTab='map', wasMy=false, lastLay=null; const layOf=()=>innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
+  let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>Math.min(innerWidth,innerHeight)<=520; const layOf=()=>isPhone()?(innerWidth>innerHeight?'land':'rotate'):innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
@@ -64,9 +64,12 @@ const DMUI=(()=>{
     if(myTurn&&!wasMy) mTab='map'; wasMy=myTurn;
     const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}</div>`;
     if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
-    else if(lay==='phone'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
+    document.body.classList.toggle('dm-land',lay==='land');
+    if(lay==='land'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
+      h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
+    else if(lay==='phone'||lay==='rotate'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`${hTop}${hHint}${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+hCamp+hSeas:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ & đồ dùng')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
-    else h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
+    if(lay==='mid') h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
     /* ---- chọn Đam mê ---- */
     if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p class="pc-mycol">${A.hiker(pcol(ME),22)}${A.hiker(pcol(ME),22)} Màu của bạn ván này: <b style="color:${pcol(ME)}">${DM_PCOLS[P.col].n}</b></p><p>Chọn 1 trong 2 thẻ Đam mê cùng màu. Mặt sau là điều kiện, mọi người đều nhìn thấy. Đạt điều kiện thì lật thẻ và chọn 1 trong 2 ưu đãi ở mặt trước. Bấm vào thẻ để xem giải thích.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
     /* ---- kết quả ---- */
@@ -75,7 +78,8 @@ const DMUI=(()=>{
         ${API.mode()!=='client'?'<button class="b big go" data-again>Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới…</p>'}</div></div>`; }
     let dice3d=null;
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
-    root.innerHTML=h; fitRows(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    root.innerHTML=h; { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
+    fitRows(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -214,6 +218,7 @@ const DMUI=(()=>{
     if((el=e.target.closest('[data-cact]'))){ const c=el.dataset.cact;
       api.act(c==='pay'?{t:'cpay',toks:Object.assign({},pick)}:c==='gain'?{t:'cgain',g:Object.assign({},gpick)}:c==='pick2'?{t:'cpick2',a:p2.a,b:p2.b}:c==='photo'?{t:'cphoto',toks:Object.assign({},pick)}:{t:'skip'}); return; }
     if((el=e.target.closest('[data-place]'))){ const [r,s]=el.dataset.place.split('_'); api.act({t:'place',r:+r,s:+s}); return; }
+    if(e.target.closest('[data-rotfs]')){ const d=document.documentElement; Promise.resolve(d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen&&d.webkitRequestFullscreen()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}); return; }
     if((el=e.target.closest('[data-mtab]'))){ mTab=el.dataset.mtab; render(S0,ME0,api); scrollTo(0,0); return; }
     if((el=e.target.closest('[data-pflip]'))){ api.act({t:'pflip',c:el.dataset.pflip}); return; }
     if(e.target.closest('[data-pass]')){ api.act({t:'pass'}); return; }

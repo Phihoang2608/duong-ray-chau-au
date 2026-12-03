@@ -187,7 +187,7 @@ function init(){
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
 const XL=()=>4*SP+TW+GAP+TW/2+0.3, XR=()=>4*SP+TW/2+0.3, BW=()=>XL()+XR(), BH=()=>(SP*9+0.3)/5.8;
-function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620; cam.port=port;
+function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620&&innerHeight>innerWidth; cam.port=port;
   const slot=root.parentElement; let h;
   if(port){ h=Math.min(Math.round(innerHeight*0.6), Math.round(w*BW()/(BH()+4.2))); }
   else { h=Math.round(w*(BH()+3.6)/BW()); }
