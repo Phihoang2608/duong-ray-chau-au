@@ -73,7 +73,7 @@ const WWUI=(()=>{
       if(S.stage==='vote'&&al&&S.votes[i]!=null) tg.push('<i class="ok">Đã bỏ phiếu</i>');
       if(S.stage==='talk'&&al&&S.ready[i]) tg.push('<i class="ok">Sẵn sàng</i>');
       if(!al&&!over) tg.push('<i class="dd">Đã chết</i>');
-      return `<div class="ww-p ${al?'':'dead'} ${sel===i?'sel':''} ${can?'can':''} ${i===ME?'me':''}" ${can?`data-p="${i}"`:''}><div class="avw"><img src="assets/roles/${vr?S.role[i]:'unk'}.webp?v=2" alt="" draggable="false">${al?'':'<u>✝</u>'}</div><b>${esc(p.name)}</b><div class="tg">${tg.join('')}</div></div>`; }).join('')+'</div>';
+      return `<div class="ww-p ${al?'':'dead'} ${sel===i?'sel':''} ${can?'can':''} ${i===ME?'me':''}" ${can?`data-p="${i}"`:''}><div class="avw"><img src="assets/roles/${vr?S.role[i]:'unk'}.webp?v=3" alt="" draggable="false">${al?'':'<u>✝</u>'}</div><b>${esc(p.name)}</b><div class="tg">${tg.join('')}</div></div>`; }).join('')+'</div>';
     // nhật ký
     h+='<details class="ww-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(meRole==='seer'&&S.seerLog.length) h+='<div class="ww-pn info" style="margin-top:8px"><b>Kết quả soi:</b> '+S.seerLog.map(x=>esc(S.seats[x.to].name)+(x.wolf?' là Ma Sói':' không phải Sói')+' (đêm '+x.n+')').join(' · ')+'</div>';

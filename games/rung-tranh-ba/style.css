@@ -12,28 +12,32 @@ body.ingame{ background:radial-gradient(1200px 700px at 20% 0%,#f0e7cb 0%,#d3e0b
 .rt-top .lg .md{ display:inline-block; background:#3d6b34; color:#fff; border-radius:8px; padding:1px 8px; margin-right:8px; font-size:12px; font-weight:700; }
 .rt-main{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr); gap:12px; align-items:start; }
 @media(max-width:900px){ .rt-main{ grid-template-columns:1fr; } }
-.mapw{ background:#e9dcae; border:3px solid #8a6a3a; border-radius:16px; padding:6px; box-shadow:0 8px 20px rgba(40,30,10,.3); }
-.rmap{ width:100%; height:auto; display:block; touch-action:manipulation; }
-.rmap .pth{ stroke:#8a6a3a; stroke-width:7; stroke-linecap:round; opacity:.8; }
-.rmap .cl{ cursor:pointer; } .rmap .cl text{ text-anchor:middle; pointer-events:none; }
+.mapw{ position:relative; border:6px solid #6e4a22; border-radius:20px; padding:8px 8px 14px; background:radial-gradient(120% 90% at 50% 20%,#f1e4b4 0%,#dcc98a 70%,#c4ad6c 100%); box-shadow:0 0 0 2px #3a2610,inset 0 0 30px rgba(90,60,20,.45),0 18px 28px rgba(40,25,5,.45),0 2px 0 #9b7440; perspective:1000px; overflow:hidden; }
+.stage{ transform-style:preserve-3d; }
+.rmap{ width:100%; height:auto; display:block; touch-action:manipulation; transform:rotateX(30deg) scale(.97) translateY(-3%); transform-origin:50% 55%; transition:transform .5s; filter:drop-shadow(0 14px 10px rgba(60,40,10,.35)); }
+.rt.flat .rmap{ transform:none; filter:none; } .rt.flat .mapw{ perspective:none; }
+.m3{ position:absolute; right:10px; top:8px; z-index:3; border:0; border-radius:10px; padding:4px 10px; font:inherit; font-size:13px; font-weight:800; color:#fff; background:linear-gradient(#6a9a4a,#3d6b34); box-shadow:0 3px 0 #254a20; cursor:pointer; }
+.rmap .pth0{ stroke:#3a2610; stroke-width:10; stroke-linecap:round; opacity:.55; }
+.rmap .pth{ stroke:url(#pw); stroke-width:8; stroke-linecap:round; }
+.rmap .cl{ cursor:pointer; transition:transform .15s; } .rmap .cl text{ text-anchor:middle; pointer-events:none; }
 .rmap .cl .id{ font-size:12px; font-weight:800; fill:#3a2a12; text-anchor:start; }
-.rmap .cl .su{ font-size:22px; } .rmap .cl .slot{ fill:#fffaf0; stroke:#6b5a3a; stroke-width:1.2; stroke-dasharray:3 2; }
-.rmap .cl .bg{ font-size:11px; } .rmap .cl .wn{ font-size:11px; font-weight:800; fill:#fff; dominant-baseline:central; }
+.rmap .cl .su{ font-size:22px; } .rmap .cl .slot{ fill:rgba(60,40,10,.22); stroke:#6b5a3a; stroke-width:1; stroke-dasharray:3 2; }
+.rmap .cl .bg{ font-size:9px; } .rmap .cl .wn{ font-size:11px; font-weight:800; fill:#fff; dominant-baseline:central; paint-order:stroke; stroke:#2b1a0c; stroke-width:2px; }
 .rmap .cl .tk{ font-size:13px; text-anchor:start; } .rmap .pawn{ font-size:18px; }
-.rmap .cl.go circle:first-of-type{ stroke:#2f9a3a !important; stroke-width:5; filter:drop-shadow(0 0 6px #5fe06a); animation:rtg 1.2s ease-in-out infinite; }
-.rmap .cl.sel circle:first-of-type{ stroke:#e8b23a !important; stroke-width:6; }
+.rmap .cl.go .top{ stroke:#2f9a3a !important; stroke-width:5; filter:drop-shadow(0 0 6px #5fe06a); animation:rtg 1.2s ease-in-out infinite; }
+.rmap .cl.sel .top{ stroke:#e8b23a !important; stroke-width:6; }
 @keyframes rtg{ 50%{ filter:drop-shadow(0 0 12px #5fe06a); } }
 .rmap .fxr{ fill:none; stroke:#c62828; stroke-width:3; stroke-dasharray:5 4; }
-.rmap .rfo{ cursor:pointer; } .rmap .rfo circle{ fill:#3f6b3a; stroke:#244a22; stroke-width:2; opacity:.9; }
-.rmap .rfo text{ text-anchor:middle; pointer-events:none; } .rmap .rfo .e{ font-size:20px; } .rmap .rfo .n{ font-size:9px; fill:#eaf5d8; font-weight:700; }
-.rmap .rfo.go circle{ stroke:#e8f35a; stroke-width:4; filter:drop-shadow(0 0 6px #e8f35a); }
+.rmap .rfo{ cursor:pointer; } .rmap .rfo .gnd{ fill:#2f5a2e; stroke:#1d3d1c; stroke-width:2; }
+.rmap .rfo text{ text-anchor:middle; pointer-events:none; } .rmap .rfo .n{ font-size:9px; fill:#fff; font-weight:700; paint-order:stroke; stroke:#1d3d1c; stroke-width:2.5px; }
+.rmap .rfo.go .gnd{ stroke:#e8f35a; stroke-width:4; filter:drop-shadow(0 0 6px #e8f35a); }
 .side{ display:flex; flex-direction:column; gap:10px; }
 .pn{ background:linear-gradient(180deg,#fffdf6,#f6eed6); border:1px solid #dccf9f; border-radius:14px; padding:10px; box-shadow:0 5px 14px rgba(60,48,20,.14); }
 .pn.me.turn{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,178,58,.35),0 5px 14px rgba(60,48,20,.14); }
 .hint{ background:#fff1c2; border-radius:10px; padding:6px 10px; margin-bottom:8px; font-size:14px; }
 .trk{ font-size:13.5px; margin:4px 0; } .trk.now{ background:#e3f3d4; border-radius:8px; padding:4px 8px; }
 .row{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; align-items:center; }
-.rb2{ border:0; border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; font-weight:700; background:#e7dcb4; color:#3a2a12; cursor:pointer; box-shadow:0 2px 0 #b9a76b; }
+.rb2{ border:0; border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; font-weight:700; background:#e7dcb4; color:#3a2a12; cursor:pointer; }
 .rb2:hover{ background:#f3e7bd; } .rb2.on{ background:#3d6b34; color:#fff; box-shadow:0 2px 0 #254a20; } .rb2.end{ background:#9a2b25; color:#fff; box-shadow:0 2px 0 #5e1713; } .rb2:disabled{ opacity:.4; cursor:default; }
 .ck{ font-size:13px; display:flex; align-items:center; gap:4px; }
 .hand{ display:flex; flex-wrap:wrap; gap:6px; } .hand em{ color:#7b7550; font-size:13px; }
@@ -49,3 +53,8 @@ body.ingame{ background:radial-gradient(1200px 700px at 20% 0%,#f0e7cb 0%,#d3e0b
 .rt-res,.rt-view{ position:fixed; inset:0; background:rgba(20,15,5,.55); display:flex; align-items:center; justify-content:center; z-index:60; padding:12px; }
 .rp,.vp{ background:#fffaf0; border-radius:16px; padding:16px 20px; max-width:420px; width:100%; max-height:86vh; overflow:auto; } .rp .rb2{ margin-top:10px; }
 @media(max-width:520px){ .rc{ width:86px; font-size:10px; } .rb2{ padding:7px 9px; font-size:13px; } }
+
+.rc{ transition:transform .18s,box-shadow .18s; transform-style:preserve-3d; } .rc:hover{ transform:translateY(-5px) rotateX(8deg) rotateZ(-1.5deg); box-shadow:0 12px 18px rgba(0,0,0,.32); }
+.pn,.pl{ box-shadow:0 8px 16px rgba(60,48,20,.2),inset 0 1px 0 #fff; }
+.rb2{ box-shadow:0 4px 0 #b9a76b,0 6px 8px rgba(0,0,0,.2); } .rb2:active{ transform:translateY(3px); box-shadow:0 1px 0 #b9a76b; }
+.rb2.on{ box-shadow:0 4px 0 #254a20,0 6px 8px rgba(0,0,0,.25); } .rb2.end{ box-shadow:0 4px 0 #5e1713,0 6px 8px rgba(0,0,0,.25); }
