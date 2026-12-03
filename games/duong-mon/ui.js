@@ -44,7 +44,7 @@ const DMUI=(()=>{
     const dE=dest.find(m=>m.to===E), endAct=myTurn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&!S.pend.chain;
     const fb={park:`${A.firstMark(16)}`,photo:`+${A.tok('A',16)}`,gear:`+${A.tok('S',16)}`};
     const slot=(m,ic,t,sub)=>`<${endAct?`button type="button" data-endmode="${m}"`:dE?`button type="button" data-to="${E}" data-pre="${m}"`:'div'} title="${sub}" class="es es-${m} ${endAct?'on':''} ${endAct&&endMode===m?'sel':''}"><b class="es-h">${t}</b><span class="es-row"><span class="es-ic">${ic}</span><span class="es-fb ${S.endFirst[m]?'gone':''}" title="Người đầu tiên chọn ô này mùa này">${S.endFirst[m]?'—':'Người đầu: '+fb[m]}</span><span class="es-hk">${hkAt(E,m)}</span></span></${endAct||dE?'button':'div'}>`;
-    const endP=`<div class="mp-end ${dE?'go':''}" ${dE?`data-to="${E}"`:''}><div class="me-hd">${A.tent(30)}<b>Cuối đường</b><span class="me-hk">${hkAt(E)}</span></div>
+    const endP=`<div class="mp-end ${dE?'go':''}" ${dE?`data-to="${E}"`:''}><div class="me-hd"><b>Cuối đường</b><span class="me-hk">${hkAt(E)}</span></div>
       ${slot('park',`${A.tok('F',15)}${A.tok('M',15)}<i>›</i>${A.parkIcon(20)}`,'Đổi thẻ phong cảnh','Mua hoặc dự trữ thẻ phong cảnh. Người đầu tiên mùa này lấy thẻ Người đi đầu.')}
       ${slot('photo',`${A.tok('S',15)}<i>›</i>${A.tok('P',22)}`,'Chụp ảnh','Đổi 1 tài nguyên lấy 1 ảnh. Người đầu tiên mùa này nhận thêm 1 Động vật.')}
       ${slot('gear',`${A.tok('S',16)}<i>›</i>${A.bootIcon(22)}`,'Thẻ chức năng','Mua Đồ dùng bằng Nắng. Người đầu tiên mùa này nhận thêm 1 Nắng.')}</div>`;

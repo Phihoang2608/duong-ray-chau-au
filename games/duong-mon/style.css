@@ -827,3 +827,10 @@ body.dm-land .dm-tabs.side{gap:4px}body.dm-land .dm-tabs.side button[data-mtab]{
 .gc-vis svg.tk{width:25px;height:25px}
 .gc>.b,.gc>.pk-act{flex:none}
 .gc.sm{height:auto!important;min-height:220px}
+/* các ô trên bản đồ cùng 1 kích thước */
+.d3-b{width:calc(var(--tw,90px) - 8px)!important;max-width:none!important;height:44px!important;box-sizing:border-box;padding:3px 4px!important;justify-content:center!important;overflow:visible}
+.d3-b .d3-bd{min-height:0!important;height:100%;align-items:center;justify-content:center;flex-wrap:nowrap!important}
+.d3-b .d3-bd svg,.d3-b .d3-bd img{transform:none!important;margin:0 1px!important;max-height:30px;width:auto}
+/* lều cắm trại nằm ngay dưới ô biểu tượng, trên mặt ô bản đồ */
+.d3-b .d3-camp{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);margin:0;display:flex;align-items:center;justify-content:center;width:26px;height:22px;background:rgba(255,250,236,.95);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.d3-b .d3-camp svg{width:18px!important;height:auto!important;max-height:none}
