@@ -237,7 +237,7 @@ B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.t
   const seen=new Set(), at={};
   S.P.forEach((P,pi)=>P.h.forEach((x,hi)=>{ (at[x]=at[x]||[]).push([pi,hi]); }));
   Object.entries(at).forEach(([x,list])=>list.forEach(([pi,hi],j)=>{ const id=pi+'_'+hi; seen.add(id); let m=meeples[id];
-    if(!m){ const cl=o.colors[pi]||'#888'; m=new THREE.Mesh(MGEO,[new THREE.MeshStandardMaterial({map:capTex(cl),roughness:.5}),new THREE.MeshStandardMaterial({color:new THREE.Color(cl).multiplyScalar(.75),roughness:.5})]); m.castShadow=true; m.scale.setScalar(1.45); m.position.copy(posOf(+x)); m.userData.ry=(Math.random()-.5)*.5; scene.add(m); meeples[id]=m; }
+    if(!m){ const cl=o.colors[pi]||'#888'; m=new THREE.Mesh(MGEO,[new THREE.MeshStandardMaterial({map:capTex(cl),roughness:.5}),new THREE.MeshStandardMaterial({color:new THREE.Color(cl).multiplyScalar(.75),roughness:.5})]); m.castShadow=true; m.scale.setScalar(1.2325); m.position.copy(posOf(+x)); m.userData.ry=(Math.random()-.5)*.5; scene.add(m); meeples[id]=m; }
     { const cl=o.colors[pi]||'#888'; if(m.userData.cl!==cl){ m.userData.cl=cl; m.material[0].map=capTex(cl); m.material[0].needsUpdate=true; m.material[1].color.set(new THREE.Color(cl).multiplyScalar(.75)); } }
     const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.15+row*0.55-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi; m.visible=+x!==10;
     m.userData.pickable=pi===o.me&&o.pickH.includes(hi); m.userData.sel=pi===o.me&&hi===o.selH&&o.pickH.length>0; }));
