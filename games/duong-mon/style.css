@@ -274,3 +274,4 @@ body.fx-off .st.go{transform:none}
 .h2{margin-top:10px}
 @media(max-width:620px){.vs{grid-template-columns:1fr}.dm-seas{width:100%}.stile{flex:1;min-width:0}.ct{width:50px;height:50px}.pc{width:min(46vw,190px)}}
 .row.sm .pk.back{min-height:150px;width:96px}.row.sm .deckwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pk-nm{flex-direction:column}.pk-pv{display:block;font:600 9.5px "Be Vietnam Pro",sans-serif;text-transform:none;color:#8a6a45;letter-spacing:0}

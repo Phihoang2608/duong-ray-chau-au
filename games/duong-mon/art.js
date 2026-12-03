@@ -53,11 +53,10 @@ const DMART=(()=>{
     else if(sc==='terrace'){ s+=peaks(95,40,'#7a93a8',false,r,2); const cols=['#c9d96a','#a8c94f','#8fb83f','#d8c45a','#b8c94a','#9ab84a']; for(let i=0;i<6;i++){ const y=92+i*10; s+=`<path d="M0 ${y+8} Q70 ${y-6} 140 ${y+6} L140 150 L0 150 Z" fill="${cols[i]}" stroke="#6f8a35" stroke-width=".8"/>`; } }
     return s; }
   /* tranh thẻ phong cảnh vẽ lại từ cảnh thật (assets/parks/<id>.webp); thẻ chưa có tranh dùng hình vẽ bằng code */
-  const PARK_ART=new Set(Array.from({length:28},(_,i)=>i));
-  function parkCard(pid,o){ o=o||{}; const p=DM_PARKS[pid]; const cost=[]; DM_TOK.forEach(k=>{ for(let i=0;i<p.c[k];i++) cost.push(k); });
-    return `<div class="pk ${o.cls||''}" ${o.attr||''}>${PARK_ART.has(pid)?`<img class="pk-art" src="assets/parks/${pid}.webp?v=2" alt="${p.name}" loading="lazy" decoding="async">`:`<svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>`}
+    function parkCard(pid,o){ o=o||{}; const p=DM_PARKS[pid]; const cost=[]; DM_TOK.forEach(k=>{ for(let i=0;i<p.c[k];i++) cost.push(k); });
+    return `<div class="pk ${o.cls||''}" ${o.attr||''}>${p.art?`<img class="pk-art" src="assets/parks/v${pid}.webp?v=3" alt="${p.name}" loading="lazy" decoding="async">`:`<svg class="pk-art" viewBox="0 0 140 150" preserveAspectRatio="xMidYMid slice">${scene(p)}</svg>`}
       <div class="pk-pt">${p.pts}</div>${o.rain?`<div class="pk-rain">${tok('W',20)}</div>`:''}
-      <div class="pk-nm">${p.name}</div><div class="pk-cost">${cost.map(k=>tok(k,o.small?15:19)).join('')}</div>${p.ia?`<div class="pk-ia" title="Hành động tức thì khi mua: ${DM_IA_TXT(p.ia)}">${bolt(13)}${iaIcon(p.ia,o.small?14:17)}</div>`:''}${o.foot||''}</div>`; }
+      <div class="pk-nm">${p.name}<small class="pk-pv">${p.prov}</small></div><div class="pk-cost">${cost.map(k=>tok(k,o.small?15:19)).join('')}</div>${p.ia?`<div class="pk-ia" title="Hành động tức thì khi mua: ${DM_IA_TXT(p.ia)}">${bolt(13)}${iaIcon(p.ia,o.small?14:17)}</div>`:''}${o.foot||''}</div>`; }
   function cardBack(label,n){ return `<div class="pk back"><div class="bk-in"><svg viewBox="0 0 60 60" width="46" height="46"><circle cx="30" cy="30" r="26" fill="none" stroke="#e8c36a" stroke-width="2"/><path d="M12 42 L26 20 L32 30 L38 24 L48 42 Z" fill="#e8c36a"/><circle cx="40" cy="18" r="4" fill="#e8c36a"/></svg><b>${label}</b><small>còn ${n}</small></div></div>`; }
 
   /* ---------- điểm dừng trên đường mòn ---------- */
@@ -121,10 +120,47 @@ const DMART=(()=>{
       if(k==='thac') P(10,(a,b,r)=>`<circle cx="${a}" cy="${b}" r="${3+r*5}" fill="#fff" opacity=".5"/>`); }
     else { P(10,(a,b,r)=>`<path d="M${a} ${b} l6 -10 l6 10 Z" fill="#cdb98a" opacity=".6"/>`); }
     return g.join(''); }
-  function mapBg(trail,W,H,y){ const id=uid(); let s=`<svg class="mp-bg" width="${trail.length*W}" height="${H}" viewBox="0 0 ${trail.length*W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-    trail.forEach((k,i)=>{ const x=i*W-18, w=W+36; s+=`<mask id="${id}m${i}"><rect x="${x}" y="0" width="${w}" height="${H}" fill="url(#${id}g)"/></mask><g mask="url(#${id}m${i})">${biome(k,x,w,H,i*13+k.length)}</g>`; });
+  /* bản đồ cố định: ô 1–3 biển và bãi biển, ô 4–6 đồng bằng, ô 7–9 đồi bát úp, ruộng bậc thang, đỉnh núi cao */
+  function mapBg(trail,W,H,y){ const id=uid(), N=trail.length, TW=N*W, R=rnd(77), g=[];
+    const z1=W*4, z2=W*7;
+    g.push(`<defs><linearGradient id="${id}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f5"/><stop offset="1" stop-color="#eaf6f0"/></linearGradient>
+      <linearGradient id="${id}se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7fb8"/><stop offset=".7" stop-color="#3fb0d0"/><stop offset="1" stop-color="#8fd9e0"/></linearGradient>
+      <linearGradient id="${id}x1" x1="0" x2="1"><stop offset="0" stop-color="#e9d39a" stop-opacity="0"/><stop offset="1" stop-color="#e9d39a"/></linearGradient>
+      <linearGradient id="${id}x2" x1="0" x2="1"><stop offset="0" stop-color="#7fb85a" stop-opacity="0"/><stop offset="1" stop-color="#7fb85a"/></linearGradient>
+      <linearGradient id="${id}mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6f9a"/><stop offset="1" stop-color="#3f6b4a"/></linearGradient></defs>`);
+    g.push(`<rect width="${TW}" height="${H}" fill="url(#${id}sk)"/>`);
+    /* ---- vùng biển ---- */
+    g.push(`<rect x="0" y="0" width="${z1}" height="${H*.62}" fill="url(#${id}se)"/>`);
+    for(let i=0;i<26;i++){ const a=R()*z1, b=8+R()*H*.5; g.push(`<path d="M${a-10} ${b} q5 -5 10 0 t10 0" fill="none" stroke="#e6f8ff" stroke-width="2" opacity=".7"/>`); }
+    [[W*.7,H*.16,30],[W*1.6,H*.1,22],[W*2.9,H*.2,34],[W*3.5,H*.08,18]].forEach(([a,b,s])=>{ g.push(`<path d="M${a-s*.6} ${b+s} C${a-s*.7} ${b+s*.2} ${a-s*.4} ${b-s*.5} ${a-s*.1} ${b-s*.4} C${a+s*.1} ${b-s*.9} ${a+s*.5} ${b-s*.3} ${a+s*.55} ${b+s} Z" fill="#4f7a5a"/><path d="M${a-s*.1} ${b-s*.4} C${a+s*.1} ${b-s*.9} ${a+s*.5} ${b-s*.3} ${a+s*.55} ${b+s} L${a+s*.2} ${b+s} Z" fill="#3a5f46"/><ellipse cx="${a}" cy="${b+s}" rx="${s*.75}" ry="${s*.12}" fill="#fff" opacity=".55"/>`); });
+    [[W*1.15,H*.34],[W*2.3,H*.42]].forEach(([a,b])=>g.push(`<path d="M${a-14} ${b} L${a+14} ${b} L${a+9} ${b+6} L${a-9} ${b+6} Z" fill="#8a4a2a"/><path d="M${a} ${b-20} L${a} ${b} M${a} ${b-19} L${a+12} ${b-4} L${a} ${b-4}" stroke="#5a3a22" stroke-width="1.6" fill="#f2c45a"/>`));
+    g.push(`<path d="M0 ${H*.6} C${W} ${H*.56} ${W*2} ${H*.66} ${W*3} ${H*.6} S${W*3.8} ${H*.58} ${z1} ${H*.62} L${z1} ${H} L0 ${H} Z" fill="#f1dba2"/>`);
+    g.push(`<path d="M0 ${H*.6} C${W} ${H*.56} ${W*2} ${H*.66} ${W*3} ${H*.6} S${W*3.8} ${H*.58} ${z1} ${H*.62}" fill="none" stroke="#fff" stroke-width="6" opacity=".85"/>`);
+    for(let i=0;i<7;i++){ const a=W*.4+i*W*.52+R()*20, b=H*.7+R()*H*.22; g.push(`<path d="M${a} ${b+16} Q${a+3} ${b} ${a+1} ${b-12}" stroke="#7a5230" stroke-width="3" fill="none"/>`+[0,1,2,3,4].map(j=>{ const an=-2.6+j*.55; return `<path d="M${a+1} ${b-12} q${Math.cos(an)*9} ${Math.sin(an)*9-3} ${Math.cos(an)*17} ${Math.sin(an)*17+4}" stroke="#3f8a3a" stroke-width="3.4" fill="none" stroke-linecap="round"/>`; }).join('')); }
+    for(let i=0;i<20;i++) g.push(`<circle cx="${R()*z1}" cy="${H*.68+R()*H*.3}" r="${1+R()*1.5}" fill="#c9ad6a" opacity=".7"/>`);
+    /* ---- đồng bằng ---- */
+    g.push(`<rect x="${z1}" y="${H*.2}" width="${z2-z1}" height="${H*.8}" fill="#8cc263"/>`);
+    g.push(`<path d="M${z1} ${H*.24} C${z1+W} ${H*.14} ${z1+W*2} ${H*.26} ${z2} ${H*.18} L${z2} ${H*.3} L${z1} ${H*.3} Z" fill="#a9d27a"/>`);
+    const rows=6, cols=7; for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x0=z1+c*(z2-z1)/cols, y0=H*.3+r*H*.7/rows; const col=['#9fcf6a','#b7d96a','#7fb85a','#c9d97a','#94c75f'][Math.floor(R()*5)]; g.push(`<rect x="${x0+2}" y="${y0+2}" width="${(z2-z1)/cols-4}" height="${H*.7/rows-4}" rx="2" fill="${col}"/>`); for(let k=1;k<4;k++) g.push(`<path d="M${x0+4} ${y0+k*H*.7/rows/4} H${x0+(z2-z1)/cols-4}" stroke="#6f9f45" stroke-width="1" opacity=".5"/>`); }
+    g.push(`<path d="M${z1+W*.2} ${H} C${z1+W*.9} ${H*.7} ${z1+W*.4} ${H*.45} ${z1+W*1.6} ${H*.36} S${z1+W*2.6} ${H*.3} ${z2} ${H*.34}" stroke="#5fb8d8" stroke-width="9" fill="none"/>`);
+    [[z1+W*.55,H*.26],[z1+W*1.8,H*.22],[z1+W*2.55,H*.27]].forEach(([a,b])=>g.push(`<circle cx="${a-14}" cy="${b+2}" r="9" fill="#3f7a3a"/><circle cx="${a+16}" cy="${b+1}" r="8" fill="#3f7a3a"/><rect x="${a-8}" y="${b-4}" width="16" height="10" fill="#f0e2c0"/><path d="M${a-11} ${b-3} L${a} ${b-12} L${a+11} ${b-3} Z" fill="#b5532f"/>`));
+    for(let i=0;i<5;i++){ const a=z1+W*.3+R()*(z2-z1-W*.6), b=H*.45+R()*H*.45; g.push(`<path d="M${a-7} ${b} L${a} ${b-9} L${a+7} ${b} Z" fill="#e8d28a"/><path d="M${a} ${b} V${b+7}" stroke="#4a3a2a" stroke-width="2"/>`); }
+    /* ---- vùng cao ---- */
+    const hx=z2, bx=z2+W, tx=z2+W*2, ex=TW;
+    g.push(`<rect x="${hx}" y="0" width="${ex-hx}" height="${H}" fill="#8fb86a"/>`);
+    g.push(`<path d="M${tx-W*.4} ${H*.75} L${tx+W*.35} ${H*.04} L${tx+W*.7} ${H*.22} L${ex-W*.05} ${H*.02} L${ex+20} ${H*.45} L${ex+20} ${H} L${tx-W*.4} ${H} Z" fill="url(#${id}mt)"/>`);
+    g.push(`<path d="M${tx+W*.35} ${H*.04} L${tx+W*.18} ${H*.2} L${tx+W*.3} ${H*.18} L${tx+W*.4} ${H*.24} L${tx+W*.52} ${H*.14} Z M${ex-W*.05} ${H*.02} L${ex-W*.25} ${H*.18} L${ex-W*.12} ${H*.15} L${ex+5} ${H*.2} Z" fill="#f4f6fb"/>`);
+    [[tx+W*.15,H*.3],[ex-W*.4,H*.38]].forEach(([a,b])=>g.push(`<ellipse cx="${a}" cy="${b}" rx="34" ry="9" fill="#fff" opacity=".8"/><ellipse cx="${a+18}" cy="${b-6}" rx="20" ry="8" fill="#fff" opacity=".8"/>`));
+    for(let i=0;i<9;i++){ const a=hx+R()*W*1.1, b=H*.2+R()*H*.8, s=22+R()*18; g.push(`<path d="M${a-s} ${b+s*.35} Q${a} ${b-s*.9} ${a+s} ${b+s*.35} Z" fill="${['#5f9f45','#6fae4f','#4f8f3f'][i%3]}"/>`); for(let k=0;k<3;k++) g.push(`<path d="M${a-s*.75+k*4} ${b+s*.1-k*s*.22} Q${a} ${b-s*.5-k*s*.2} ${a+s*.75-k*4} ${b+s*.1-k*s*.22}" stroke="#3f7a35" stroke-width="2" fill="none" opacity=".7"/>`); }
+    for(let i=0;i<11;i++){ const yy=H*.32+i*H*.062; g.push(`<path d="M${bx-W*.05} ${yy+8} C${bx+W*.3} ${yy-10} ${bx+W*.7} ${yy+14} ${bx+W*1.1} ${yy-2}" stroke="${i%2?'#d9c24a':'#a9c94f'}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${bx-W*.05} ${yy+13} C${bx+W*.3} ${yy-5} ${bx+W*.7} ${yy+19} ${bx+W*1.1} ${yy+3}" stroke="#7a8a35" stroke-width="1.5" fill="none" opacity=".6"/>`); }
+    /* chuyển vùng */
+    g.push(`<rect x="${z1-W*.45}" y="${H*.6}" width="${W*.9}" height="${H*.4}" fill="url(#${id}x2)" opacity=".9"/>`);
+    g.push(`<rect x="${z2-W*.3}" y="0" width="${W*.6}" height="${H}" fill="url(#${id}x2)" opacity=".5"/>`);
+    let s=`<svg class="mp-bg" width="${TW}" height="${H}" viewBox="0 0 ${TW} ${H}" preserveAspectRatio="none">${g.join('')}`;
     const pts=trail.map((k,i)=>[i*W+W/2,y[i]]); let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const [a,b]=pts[i-1],[c,e]=pts[i]; d+=` C${a+W*.5} ${b} ${c-W*.5} ${e} ${c} ${e}`; }
-    s+=`<path d="${d}" stroke="rgba(60,35,15,.35)" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff6dd" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`; return s; }
+    s+=`<path d="${d}" stroke="rgba(60,35,15,.35)" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff6dd" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+    s+=[['Biển & bãi biển',W*2.5],['Đồng bằng',(z1+z2)/2],['Đồi núi & ruộng bậc thang',(z2+TW)/2]].map(([t,x])=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#fff" stroke="rgba(40,30,10,.55)" stroke-width="3" paint-order="stroke">${t}</text>`).join('');
+    return s+'</svg>'; }
   const PIPS=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
   function die(s,n){ s=s||26; n=n||5; return `<svg width="${s}" height="${s}" viewBox="-14 -14 28 28"><rect x="-12" y="-12" width="24" height="24" rx="6" fill="#fffaf0" stroke="#7a5ab0" stroke-width="2"/>${PIPS[n-1].map(([a,b])=>`<circle cx="${a*6}" cy="${b*6}" r="2.6" fill="#4a2a7a"/>`).join('')}</svg>`; }
   function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
