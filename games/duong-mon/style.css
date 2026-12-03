@@ -702,3 +702,8 @@ body.fx-off .st.go{transform:none}
 @keyframes dmBadge{0%{opacity:0;transform:translateY(8px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}70%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-26px)}}
 .fask h3{display:flex;align-items:center;gap:8px;justify-content:center}.fask h3 .fsign{width:44px;height:40px}.fask .fs-b{display:none}
 .dm-up .cans .cvis{zoom:.88!important}
+/* hình bên trong token bình nước to hơn (token giữ nguyên) */
+.dm-up .cans .cvis{zoom:.7!important}
+.ct-r{transform:none!important;gap:0!important}
+.ct-r .cr-any{font-size:20px!important;width:auto!important;height:auto!important;background:none!important;line-height:1!important}
+.ct-r .cr-ar{font-size:14px!important;margin:0!important}

@@ -92,11 +92,11 @@ const DMART=(()=>{
   function bug(s,dim){ s=s||26; return `<svg class="bug" width="${s}" height="${s}" viewBox="0 0 32 32" style="${dim?'opacity:.4;':''}filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><circle cx="16" cy="9" r="5" fill="#2b2b2b"/><path d="M13 5 L10 1.5 M19 5 L22 1.5" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="11" ry="11" fill="#e0453a" stroke="#fff" stroke-width="1.6"/><path d="M16 8.5 V30" stroke="#2b2b2b" stroke-width="1.6"/><circle cx="10.5" cy="16" r="2.2" fill="#2b2b2b"/><circle cx="21.5" cy="16" r="2.2" fill="#2b2b2b"/><circle cx="11.5" cy="23.5" r="1.9" fill="#2b2b2b"/><circle cx="20.5" cy="23.5" r="1.9" fill="#2b2b2b"/><circle cx="13" cy="11" r="1" fill="#fff"/><circle cx="19" cy="11" r="1" fill="#fff"/></svg>`; }
   function badge(s){ s=s||34; return `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#c9553a" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="13.5" fill="#6b6f7a"/>${[0,1,2,3,4,5].map(i=>`<path d="M20 20 L${20+13*Math.cos(i*Math.PI/3)} ${20+13*Math.sin(i*Math.PI/3)} A13 13 0 0 1 ${20+13*Math.cos(i*Math.PI/3+0.8)} ${20+13*Math.sin(i*Math.PI/3+0.8)} Z" fill="${i%2?'#868a94':'#5a5e68'}"/>`).join('')}<g transform="translate(10 10) scale(.62)">${bug(32).replace(/<\/?svg[^>]*>/g,'')}</g></svg>`; }
   function canReward(c){
-    if(c.x==='wild') return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('A',18)}`;
-    if(c.ph) return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('P',18)}`;
-    if(c.die) return die(20,5);
-    return Object.entries(c.g).map(([k,v])=>Array.from({length:v},()=>tok(k,18)).join('')).join(''); }
-  /* token bình nước tròn */
+    if(c.x==='wild') return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('A',24)}`;
+    if(c.ph) return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('P',24)}`;
+    if(c.die) return die(32,5);
+    const e=Object.entries(c.g), n=e.reduce((s,[,v])=>s+v,0), s=n===1?34:n===2?25:19;
+    return e.map(([k,v])=>Array.from({length:v},()=>tok(k,s)).join('')).join(''); }
   function canTok(cid,o){ o=o||{}; const c=DM_CANS[cid]; return `<div class="ct ${o.cls||''}" ${o.attr||''} title="${DM_CAN_TXT(c)}"><span class="ct-r">${canReward(c)}</span></div>`; }
   function canteen(cid,filled,o){ return canTok(cid,o); }
   /* 1 hàng bình nước: ô – giọt nước – ô */
