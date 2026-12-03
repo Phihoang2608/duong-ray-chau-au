@@ -175,6 +175,7 @@ function init(){
       else { box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),[side,side,top,side,side,side]); box.castShadow=true; box.receiveShadow=true; box.userData.tile=i; grp.add(box); }
       const ring=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:FRAME,transparent:true,opacity:0,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.position.y=slot?-0.02:0.065; grp.add(ring);
       scene.add(grp); tiles.push({grp,box,top,ring}); }
+    tiles[10].grp.visible=false; /* Cuối đường là bảng HTML đặt ngay sau ô thứ 9 */
     const ro=new ResizeObserver(()=>resize()); ro.observe(root);
     const el=renderer.domElement;
     el.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,cx:cam.tx,tl:cam.tilt,moved:false,id:e.pointerId}; });
@@ -185,7 +186,7 @@ function init(){
     /* bản đồ cố định: không phóng to/thu nhỏ */
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
-const BW=()=>2*(4*SP+TW+GAP)+TW+0.6, BH=()=>(SP*9+0.3)/5.8;
+const XL=()=>4*SP+TW+GAP+TW/2+0.3, XR=()=>4*SP+TW/2+0.3, BW=()=>XL()+XR(), BH=()=>(SP*9+0.3)/5.8;
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620; cam.port=port;
   const slot=root.parentElement; let h;
   if(port){ h=Math.min(Math.round(innerHeight*0.56), Math.round(w*BW()/(BH()+4.2))); }
@@ -195,7 +196,7 @@ function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w
   const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   if(port){ camera.up.set(-1,0,0); cam.fit=Math.max((BW()/2)/tf, ((BH()+4.2)/2)/tf/camera.aspect); cam.cz=-1.6; }
   else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+3.6)/2)/tf); cam.cz=-1.05; }
-  cam.dist=cam.fit; }
+  cam.dist=cam.fit; cam.tx=(XR()-XL())/2; }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }
@@ -237,12 +238,12 @@ B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.t
   Object.entries(at).forEach(([x,list])=>list.forEach(([pi,hi],j)=>{ const id=pi+'_'+hi; seen.add(id); let m=meeples[id];
     if(!m){ const cl=o.colors[pi]||'#888'; m=new THREE.Mesh(MGEO,[new THREE.MeshStandardMaterial({map:capTex(cl),roughness:.5}),new THREE.MeshStandardMaterial({color:new THREE.Color(cl).multiplyScalar(.75),roughness:.5})]); m.castShadow=true; m.scale.setScalar(1.45); m.position.copy(posOf(+x)); m.userData.ry=(Math.random()-.5)*.5; scene.add(m); meeples[id]=m; }
     { const cl=o.colors[pi]||'#888'; if(m.userData.cl!==cl){ m.userData.cl=cl; m.material[0].map=capTex(cl); m.material[0].needsUpdate=true; m.material[1].color.set(new THREE.Color(cl).multiplyScalar(.75)); } }
-    const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.15+row*0.55-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi;
+    const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.15+row*0.55-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi; m.visible=+x!==10;
     m.userData.pickable=pi===o.me&&o.pickH.includes(hi); m.userData.sel=pi===o.me&&hi===o.selH&&o.pickH.length>0; }));
   Object.keys(meeples).forEach(id=>{ if(!seen.has(id)){ scene.remove(meeples[id]); delete meeples[id]; } });
   overlay.innerHTML=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('');
   placeOverlay(); };
-B.focus=function(i){ cam.tx=Math.max(-12,Math.min(12,(i-5)*SP)); };
+B.focus=function(){};
 /* ---------- xúc xắc 3D trên mặt bàn + bảng chú giải ---------- */
 let DIE=null, dieAnim=null, legEl=null, legT=0;
 function pipTex(n){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#fffaf0'; g.fillRect(0,0,128,128); g.strokeStyle='#d8cfb8'; g.lineWidth=6; g.strokeRect(3,3,122,122);

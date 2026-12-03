@@ -545,3 +545,47 @@ body.fx-off .st.go{transform:none}
 :is(.dm-grid,.dm-mid) .mp-end .es .es-fb{font-size:10.5px}
 @media(max-width:620px){.mp-end{flex-direction:column!important;flex-wrap:nowrap!important}.mp-end .es{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 8px}.mp-end .es .es-h{flex:1 1 100%}}
 :is(.dm-grid,.dm-mid) .dm-3d{align-self:center}
+/* ===== Hành trang v2 ===== */
+.dm-inv .iv-main.v2{display:grid;gap:8px;grid-template-columns:150px auto 1fr;grid-template-areas:"pack pack pack" "fire bottle pas" "gl gl gl"}
+.iv-main.v2 .iv-pack{grid-area:pack!important}.iv-main.v2 .iv-bottle{grid-area:bottle!important;display:block}.iv-main.v2 .iv-pas{grid-area:pas!important}.iv-main.v2 .iv-fire{grid-area:fire!important}.iv-main.v2 .iv-gl{grid-area:gl!important}
+.iv-main.v2>.iv-sec{order:0!important;padding:8px}
+.dm-side .iv-main.v2,.dm-tabc .iv-main.v2{grid-template-columns:auto 1fr;grid-template-areas:"pack pack" "bottle pas" "fire gl"}
+.iv-pack .iv-lb{gap:5px}.iv-pack .iv-lb .bp{flex:none}
+.bp-bar{flex:1;height:7px;border-radius:5px;background:#e8dcc0;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}.bp-bar i{display:block;height:100%;background:linear-gradient(90deg,#7cc36a,#3f9a45);border-radius:5px}.bp-bar.over i{background:#d9393a}
+.tk-row{display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between}
+.tkc2{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:#fff;border-radius:20px;padding:3px 4px;box-shadow:0 0 0 1.5px #e3d4b0,0 1px 2px rgba(0,0,0,.08)}
+.tkc2 svg{flex:none}.tkc2 b{font:800 15px "Baloo 2",sans-serif;color:#3a2a1a;min-width:9px;text-align:center}
+.tkc2.z{opacity:.5}.tkc2.ph{background:#fff6dc}
+.dm-side .tkc2 svg{width:22px;height:22px}.dm-side .tkc2{padding:2px 3px}.dm-side .tkc2 b{font-size:14px}
+.iv-main.v2 .iv-fire{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.iv-main.v2 .iv-fire .fire-img{width:100%;max-width:120px;height:auto;aspect-ratio:1.3}
+.iv-main.v2 .iv-pas{display:flex;flex-direction:column;align-items:center}.iv-main.v2 .iv-pas .iv-lb{align-self:flex-start}
+.dm-side .iv-pas .pc.pcl,.dm-tabc .iv-pas .pc.pcl{zoom:.74}
+.dm-side .iv-pas .pc-tip,.dm-tabc .iv-pas .pc-tip{left:auto!important;right:0!important;top:calc(100% + 8px)!important;transform:none!important}
+.iv-main.v2 .iv-pas .pc-tip{zoom:1.35}
+.dm-side .iv-fire small{display:none}.dm-side .iv-fire .fire-img{max-width:96px}
+/* Bình nước đẹp hơn */
+.iv-main.v2 .crows{display:flex;flex-direction:column;gap:5px}
+.dm-side .iv-main.v2 .crows,.dm-tabc .iv-main.v2 .crows{zoom:.7}
+.crow{background:linear-gradient(180deg,#e4f3f8,#c8e4ee);border-radius:40px;padding:3px 10px 5px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #9fcbdc,0 2px 4px rgba(20,60,80,.15)}
+.crow.used{background:linear-gradient(180deg,#b8e0f0,#8fcbe2)}
+.crow .cw{margin:0 2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.ct{background:radial-gradient(circle at 50% 50%,#fffaf0 0 56%,#5ab4dc 57% 66%,#2f86b8 67% 100%)}
+.ct-r{flex-wrap:nowrap!important;max-width:none!important;gap:0;transform:scale(.82)!important;white-space:nowrap}
+.ct-r .cr-any{font:800 15px "Baloo 2",sans-serif;color:#2f6b8a;line-height:1}.ct-r .cr-ar{font-weight:800;color:#8a6a45;margin:0 1px;font-size:12px}
+
+/* Ba lô: tài nguyên 2 cột dọc, mỗi cột 3 loại, biểu tượng to 150% */
+.dm-inv .iv-main.v2{grid-template-columns:150px auto auto 1fr;grid-template-areas:"fire pack bottle pas" "gl gl gl gl"}
+.dm-side .iv-main.v2,.dm-tabc .iv-main.v2{grid-template-columns:auto 1fr;grid-template-areas:"fire pack" "bottle pas" "gl gl"}
+.tk-row{display:grid!important;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:6px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 22%,#fff),color-mix(in srgb,var(--pc) 10%,#fffaf0));border-radius:14px;padding:8px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pc) 45%,#fff)}
+.tkc2{justify-content:flex-start;gap:6px;padding:3px 10px 3px 4px;border-radius:30px}
+.tkc2 svg,.dm-side .tkc2 svg{width:40px!important;height:40px!important}
+.tkc2 b,.dm-side .tkc2 b{font-size:20px}
+.iv-pack .iv-lb{flex-wrap:wrap}.iv-pack .bp-bar{min-width:50px}
+
+.dm-grid{grid-template-columns:minmax(0,1fr) 360px}
+.dm-side .iv-main.v2,.dm-tabc .iv-main.v2{grid-template-columns:1fr 1fr!important;grid-template-areas:"fire pack" "bottle pas" "gl gl"!important}
+.dm-side .tk-row,.dm-tabc .tk-row{gap:5px 4px;padding:6px}
+.dm-side .tkc2,.dm-tabc .tkc2{padding:2px 6px 2px 2px;gap:3px}
+.dm-side .iv-pas .pc.pcl,.dm-tabc .iv-pas .pc.pcl{zoom:.68}
+.dm-side .iv-main.v2 .crows,.dm-tabc .iv-main.v2 .crows{zoom:.72}
