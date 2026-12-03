@@ -79,7 +79,10 @@ const DM_PAS=[
  {name:'Sưu tầm',req:{k:'gear',n:2},gk:'freegear',ek:'gear'},
  {name:'Nhiếp ảnh động vật',req:{k:'wph'},gk:'wph2',ek:'ph3'},
  {name:'Phiêu lưu',req:{k:'ia',n:2},gk:'iadie',ek:'ia'},
- {name:'Bơi lội',req:{k:'sym',x:'W',n:3},gk:'filldie',ek:'sym2',ex:'W'}].map((p,id)=>Object.assign(p,{id,fix:['end','gear','end','gear','end','gear','end','end','gear','gear'][id]}));
+ {name:'Bơi lội',req:{k:'sym',x:'W',n:3},gk:'filldie',ek:'sym2',ex:'W'}].map((p,id)=>Object.assign(p,{id}));
+/* 5 màu người chơi, mỗi màu 2 thẻ Đam mê */
+const DM_PCOLS=[{n:'Vàng',ids:[0,7]},{n:'Xanh dương',ids:[1,9]},{n:'Xanh lá',ids:[2,4]},{n:'Đỏ',ids:[3,5]},{n:'Tím',ids:[6,8]}];
+DM_PCOLS.forEach((c,ci)=>c.ids.forEach(id=>DM_PAS[id].col=ci));
 const DM_PAS_REQ=p=>({park:`Mua ${p.req.n} thẻ phong cảnh có ít nhất 1 ${DM_TN[p.req.x]} trong chi phí`,sym:`Có ${p.req.n} biểu tượng ${DM_TN[p.req.x]} trên các thẻ phong cảnh đã mua`,gear:`Mua ${p.req.n} Đồ dùng`,wph:'Dùng 1 Động vật để chụp ảnh',ia:`Mua ${p.req.n} thẻ phong cảnh có hành động tức thì`})[p.req.k];
 const DM_PAS_GEAR=p=>({disc:`Từ nay mọi thẻ phong cảnh bớt 1 ${DM_TN[p.x]}.`,swapA:`Mỗi lần nhận ${DM_TN[p.x]}, nhận Động vật thay thế.`,freegear:'Từ nay mua Đồ dùng miễn phí.',wph2:'Chụp ảnh bằng 1 Động vật được 2 Ảnh.',iadie:'Mua thẻ có hành động tức thì: tung thêm xúc xắc.',filldie:'Mỗi lần đổ Nước vào bình: tung thêm xúc xắc.'})[p.gk];
 const DM_PAS_END=p=>({park:`Cuối game: +1 điểm cho mỗi thẻ phong cảnh có ${DM_TN[p.ex]}.`,sym2:`Cuối game: +1 điểm cho mỗi 2 biểu tượng ${DM_TN[p.ex]} trên thẻ đã mua.`,gear:'Cuối game: +1 điểm cho mỗi Đồ dùng.',ph3:'Cuối game: +1 điểm cho mỗi 3 Ảnh.',ia:'Cuối game: +1 điểm cho mỗi thẻ có hành động tức thì.'})[p.ek];
@@ -104,18 +107,18 @@ const DM=(()=>{
 
   /* ----- tạo ván ----- */
   function newGame(seats,t){ const n=seats.length;
-    const pd=shuffle(DM_PAS.map(p=>p.id)), cs=shuffle(DM_CANS.map(c=>c.id));
+    const pc=shuffle(DM_PCOLS.map((c,i)=>i)), cs=shuffle(DM_CANS.map(c=>c.id));
     const pick=s=>shuffle(DM_SEAS.filter(x=>x.s===s).map(x=>x.id))[0];
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      P:seats.map(()=>({t:{F:0,M:0,S:0,W:0,A:0},ph:0,parks:[],res:[],gear:[],cans:[[null,null],[null,null],[null,null]],rowUsed:[false,false,false],
-        fire:n>=4,pas:null,popts:[pd.pop(),pd.pop()],pflip:null,wph:false,h:[0,0],gw:0,gu:{},bugUsed:false})),
+      P:seats.map((_,si)=>({col:pc[si],t:{F:0,M:0,S:0,W:0,A:0},ph:0,parks:[],res:[],gear:[],cans:[[null,null],[null,null],[null,null]],rowUsed:[false,false,false],
+        fire:n>=4,pas:null,popts:shuffle(DM_PCOLS[pc[si]].ids.slice()),pflip:null,wph:false,h:[0,0],gw:0,gu:{},bugUsed:false})),
       pdeck:shuffle(DM_PARKS.map(p=>p.id)), pvis:[], gdeck:shuffle(DM_GEAR.map(g=>g.id)), gvis:[], cstack:cs, cvis:[],
       stiles:[pick(0),pick(1),pick(2)], trail:[], wx:{}, bugPos:-1, bug:-1, endFirst:{park:false,photo:false,gear:false},
       sIdx:0, first:0, phase:'passion', turn:0, pend:null, log:[], turnAt:t, turns:0, winner:-1, fx:null, seq:0, n, sbLog:[]};
     S.P.forEach(P=>{ P.cans[0][0]=S.cstack.pop(); });
     for(let i=0;i<3;i++){ S.pvis.push(S.pdeck.pop()); S.gvis.push(S.gdeck.pop()); S.cvis.push(S.cstack.pop()); }
     S.first=Math.floor(Math.random()*n); S.turn=S.first;
-    setupTrail(S); S.log.unshift('Mỗi người chọn 1 trong 2 thẻ Đam mê.');
+    setupTrail(S); S.log.unshift('Mỗi người nhận màu ngẫu nhiên và chọn 1 trong 2 thẻ Đam mê cùng màu.');
     S.seats.forEach((s,i)=>{ if(s.bot) S.P[i].pas=S.P[i].popts[0]; });
     checkPasDone(S,t); return S; }
   function setupTrail(S){ const all=shuffle(DM_BASIC.filter(k=>k!=='tram')); all.splice(4,0,'tram'); /* Trạm phong cảnh luôn ở ô thứ 5 */
@@ -225,7 +228,6 @@ const DM=(()=>{
   function payToks(P,toks,n){ let s=0; for(const k of DM_TOK){ const v=+(toks&&toks[k])||0; if(v<0||v>P.t[k]) return false; s+=v; } if(s!==n) return false; DM_TOK.forEach(k=>P.t[k]-=(+(toks[k])||0)); return true; }
 
   /* ----- đam mê ----- */
-  function pasFlip(S,seat){ const P=S.P[seat], p=DM_PAS[P.pas]; P.pflip=p.fix; S.log.unshift(nm(S,seat)+' hoàn thành Đam mê '+p.name+', lật thẻ: '+(p.fix==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p))); fx(S,{t:'gear'}); }
   function pasDone(P){ if(P.pas==null) return false; const r=DM_PAS[P.pas].req, sy=syms(P);
     return {park:()=>P.parks.filter(id=>DM_PARKS[id].c[r.x]>0).length>=r.n, sym:()=>sy[r.x]>=r.n, gear:()=>P.gear.length>=r.n, wph:()=>P.wph, ia:()=>P.parks.filter(id=>DM_PARKS[id].ia).length>=r.n}[r.k](); }
   function pasPts(P){ if(P.pflip!=='end') return 0; const p=DM_PAS[P.pas], sy=syms(P);
@@ -233,7 +235,7 @@ const DM=(()=>{
 
   /* ----- vòng lượt ----- */
   function afterAction(S,seat,t){ const P=S.P[seat];
-    if(P.pas!=null&&!P.pflip&&pasDone(P)) pasFlip(S,seat);
+    if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return; }
     if(canFillAny(P)){ S.pend={k:'can'}; return; }
     finishTurn(S,seat,t); }
   const canFillAny=P=>P.gw>0&&P.t.W>0&&P.cans.some((row,r)=>!P.rowUsed[r]&&(row[0]!=null||row[1]!=null));
@@ -308,10 +310,10 @@ const DM=(()=>{
         if(a.t==='photo'&&end){ if(!takePhoto(S,seat,a.toks||{})) return false; firstB('photo'); afterAction(S,seat,t); return true; }
         return false; }
       case 'passion': if(a.t!=='pflip'||(a.c!=='gear'&&a.c!=='end')) return false; P.pflip=a.c;
-        S.log.unshift(who+' hoàn thành Đam mê '+DM_PAS[P.pas].name+' và chọn '+(a.c==='gear'?'hiệu ứng đồ dùng':'thưởng cuối game')+'.'); fx(S,{t:'gear'}); afterAction(S,seat,t); return true;
+        S.log.unshift(who+' hoàn thành Đam mê '+DM_PAS[P.pas].name+', lật thẻ và chọn ưu đãi: '+(a.c==='gear'?DM_PAS_GEAR(DM_PAS[P.pas]):DM_PAS_END(DM_PAS[P.pas]))); fx(S,{t:'gear'}); afterAction(S,seat,t); return true;
       case 'can': if(a.t==='done'){ finishTurn(S,seat,t); return true; }
         if(a.t!=='fill'||!fillRow(S,seat,a.r)) return false;
-        if(P.pas!=null&&!P.pflip&&pasDone(P)) pasFlip(S,seat);
+        if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return true; }
         if(!canFillAny(P)) finishTurn(S,seat,t); return true; }
     return false; }
 
@@ -358,4 +360,4 @@ const DM=(()=>{
   function timeoutAction(S,seat,t){ return botAction(S,seat,t); }
   return {DICE:DM_DICE,newGame,apply,whoActs,botAction,timeoutAction,legalMoves,score,syms,payPlan,canVisit,parkCost,gearCost,photoCost,tokN,season,gearOf,pasDone,pasPts,photoBonus,lastOnTrail,canFillAny,tick:()=>false};
 })();
-if(typeof module!=='undefined') module.exports={DM,DM_PARKS,DM_GEAR,DM_CANS,DM_PAS,DM_SEAS};
+if(typeof module!=='undefined') module.exports={DM,DM_PARKS,DM_GEAR,DM_CANS,DM_PAS,DM_SEAS,DM_PCOLS};

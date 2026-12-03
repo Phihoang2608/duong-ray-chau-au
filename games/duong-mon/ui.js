@@ -6,7 +6,7 @@ const DMUI=(()=>{
   const K=['F','M','S','W','A'];
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
   const nmOf=(S,i,ME)=>i===ME?'Bạn':S.seats[i].name;
-  let PC=null; const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.pas!=null?A.PAS_COL[P.pas]:((PC&&PC.seats[i].color)||'#888'); };
+  let PC=null; const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
@@ -56,7 +56,7 @@ const DMUI=(()=>{
     /* ---- nhật ký ---- */
     h+=`<div class="dm-log"><button class="b sm" data-log>${showLog?'Ẩn':'Xem'} nhật ký</button>${(showLog?S.log.slice(0,30):S.log.slice(0,3)).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
     /* ---- chọn Đam mê ---- */
-    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p>Mặt sau (đang thấy) là điều kiện, mọi người đều nhìn thấy. Đạt điều kiện thì thẻ tự lật sang mặt trước để nhận ưu đãi. Bấm vào thẻ để xem giải thích.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
+    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p class="pc-mycol">${A.hiker(pcol(ME),22)}${A.hiker(pcol(ME),22)} Màu của bạn ván này: <b style="color:${pcol(ME)}">${DM_PCOLS[P.col].n}</b></p><p>Chọn 1 trong 2 thẻ Đam mê cùng màu. Mặt sau là điều kiện, mọi người đều nhìn thấy. Đạt điều kiện thì lật thẻ và chọn 1 trong 2 ưu đãi ở mặt trước. Bấm vào thẻ để xem giải thích.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
     /* ---- kết quả ---- */
     if(S.phase==='over'){ const rows=S.seats.map((s,i)=>({s,i,c:DM.score(S,i,true)})).sort((a,b)=>b.c.total-a.c.total);
       h+=`<div class="dm-ov"><div class="bx res"><h3>${esc(S.seats[S.winner].name)} thắng!</h3><table><tr><th></th><th>Phong cảnh</th><th>Ảnh</th><th>Thưởng ảnh</th><th>Đam mê</th><th>Mùa thu</th><th>Đi đầu</th><th>Tổng</th></tr>${rows.map(r=>`<tr class="${r.i===ME?'me':''}"><td><span class="rdot" style="background:${pcol(r.i)}"></span>${esc(nmOf(S,r.i,ME))}<small>${S.P[r.i].pas!=null?DM_PAS[S.P[r.i].pas].name+(S.P[r.i].pflip?'':' (chưa xong)'):''}</small></td><td>${r.c.parks}</td><td>${r.c.photos}</td><td>${r.c.pbonus}</td><td>${r.c.pas}</td><td>${r.c.fall}</td><td>${r.c.first}</td><td><b>${r.c.total}</b></td></tr>`).join('')}</table>
@@ -99,7 +99,7 @@ const DMUI=(()=>{
     if(pd.k==='vista'){ const room=P.cans.some(r=>r[0]==null||r[1]==null);
       return `<div class="dm-sheet"><h4>Điểm ngắm cảnh</h4><div class="vs"><div><h5>Chụp ảnh</h5>${photoBox(S,ME,P,'data-vphoto')}</div><div><h5>Hoặc nhận 1 Bình nước</h5>${room?`<div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-cvis="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-cvis="-1" title="Rút ngẫu nhiên">?</button>`:''}</div><p class="sm">Token tự vào ô trống trong hàng bình nước của bạn.</p>`:'<p>Các hàng bình nước của bạn đã đầy.</p>'}</div></div></div>`; }
     if(pd.k==='pay') return `<div class="dm-sheet"><h4>Điểm Động vật</h4><p>Đưa 1 tài nguyên để nhận ${A.tok('A',20)}</p>${picker(P,1,{noA:true})}<div class="btns"><button class="b go" data-pay="1" ${sum(pick)===1?'':'disabled'}>Đổi</button></div></div>`;
-    if(pd.k==='passion'){ const p=DM_PAS[P.pas]; return `<div class="dm-sheet"><h4>Hoàn thành Đam mê: ${p.name}</h4><p>Chọn 1 phần thưởng (không đổi lại được):</p><div class="btns col"><button class="b go" data-pflip="gear">${A.bootIcon(20)} ${DM_PAS_GEAR(p)}</button><button class="b go" data-pflip="end">${A.parkIcon(16)} ${DM_PAS_END(p)}</button></div></div>`; }
+    if(pd.k==='passion'){ const p=DM_PAS[P.pas]; return `<div class="dm-sheet"><h4>Lật thẻ Đam mê: ${p.name}</h4><p>Chọn 1 trong 2 ưu đãi (không đổi lại được):</p><div class="btns col"><button class="b go" data-pflip="gear">${A.bootIcon(20)} ${DM_PAS_GEAR(p)}</button><button class="b go" data-pflip="end">${A.parkIcon(16)} ${DM_PAS_END(p)}</button></div></div>`; }
     if(pd.k==='act'){ const w=pd.where, end=w==='end';
       if(w==='park') endMode='park'; else if(w==='shop') endMode='gear'; else if(pd.chain) endMode='park';
       const lbl={park:'Đổi tài nguyên lấy thẻ',photo:'Chụp ảnh',gear:'Mua thẻ chức năng'};

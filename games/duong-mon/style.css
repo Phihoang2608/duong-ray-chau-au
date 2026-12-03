@@ -442,3 +442,12 @@ body.fx-off .st.go{transform:none}
 .pc-next .pz{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f2c43a;color:#5a3300;font:800 13px "Baloo 2",sans-serif;box-shadow:0 0 0 2px #fff}
 .pc-next svg{background:#fffbe8;border-radius:50%;padding:3px;box-shadow:0 0 0 2px var(--pcc)}
 .pc-fx{display:none}
+/* Đam mê: mặt trước 2 ưu đãi, chọn 1 */
+.pc-ic.fr{flex-direction:column;gap:2px;padding:3px}
+.pc-ic .op{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:7px;padding:1px 4px;transform:scale(.9)}
+.pc-ic .op.on{background:#e3f1d8;box-shadow:0 0 0 2px var(--pcc)}
+.pc-ic .op.off{opacity:.3;filter:grayscale(1)}
+.pc-ic .or{font:700 10px "Baloo 2",sans-serif;color:#8a6a45;line-height:1;text-transform:uppercase;letter-spacing:.5px}
+.pc-next{display:flex;gap:1px;align-items:center}
+.pc-tip span.off{opacity:.45;text-decoration:line-through}
+.pc-mycol{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;margin-bottom:2px}
