@@ -3,8 +3,8 @@
    Tranh trên mỗi tấm vẽ bằng canvas theo phong cách poster của Parks. Điểm dừng (tài nguyên) đặt lên trên, đổi mỗi mùa. */
 import * as THREE from '../../core/vendor/three.module.min.js';
 
-const LAND=['dau','dao','bien','baibien','dongbang','dongbang2','rung','rung2','nui','nui2','cuoi'];
-const LAND_N={dau:'Đầu đường',dao:'Đảo',bien:'Biển',baibien:'Bãi biển',dongbang:'Đồng bằng',dongbang2:'Đồng bằng',rung:'Rừng',rung2:'Rừng',nui:'Núi',nui2:'Núi',cuoi:'Cuối đường'};
+const LAND=['dau','z1','z2','z3','z4','z5','z6','z7','z8','z9','cuoi'];
+const LAND_N={dau:'Đầu đường',cuoi:'Cuối đường'};
 const SEASON_SKY=[['#f7c9c4','#fbe7d0'],['#bfe3f0','#f3f0c9'],['#f4b77a','#f9e2b4']];
 
 /* ---------- vẽ tranh tấm đường mòn kiểu poster Parks ---------- */
@@ -69,6 +69,56 @@ function paint(type,season){
   const id=g.getImageData(0,0,W,H), d=id.data; for(let i=0;i<d.length;i+=4){ const n=(Math.random()-.5)*18; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } g.putImageData(id,0,0);
   g.strokeStyle='rgba(255,250,235,.9)'; g.lineWidth=14; g.strokeRect(7,7,W-14,H-14);
   return c; }
+/* tranh toàn cảnh liền mạch 9 ô: Việt Nam từ Bắc vào Nam (vẽ tạm bằng code, ảnh vẽ tay ở assets/trail/pano.webp sẽ thay nếu có) */
+const ZONES=['Tây Bắc','Đông Bắc','Vịnh Hạ Long','Đồng bằng Bắc Bộ','Dãy Trường Sơn','Tây Nguyên','Vịnh Nha Trang','Đồng bằng Nam Bộ','Rừng ngập mặn'];
+function paintPano(){ const Z=400, W=Z*9, H=560, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); const R=rng(11);
+  const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'#f6c9a8'); gr.addColorStop(1,'#fbeccd'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  [[300,90,46],[2650,70,40]].forEach(([x,y,r])=>{ g.fillStyle='#fff3c4'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); });
+  const band=(fn,col)=>{ g.fillStyle=col; g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W;x+=8) g.lineTo(x,fn(x)); g.lineTo(W,H); g.closePath(); g.fill(); };
+  const zx=x=>x/Z; const sm=(a,b,t)=>{ t=Math.max(0,Math.min(1,(t-a)/(b-a))); return t*t*(3-2*t); };
+  /* núi xa: cao ở Tây Bắc, Trường Sơn; thấp ở đồng bằng */
+  const far=x=>{ const z=zx(x); const hgt=Math.max(sm(2.2,0,z), sm(3.4,4.5,z)*(1-sm(5.6,6.4,z))*0.8, 0.12); return H*.42 - hgt*170 + Math.sin(x/55)*18*hgt + Math.sin(x/23)*7*hgt; };
+  band(far,'#9a93b8'); band(x=>far(x)+40+Math.sin(x/70)*10,'#7f8fa8');
+  /* biển: Hạ Long (z 2–3), Nha Trang (z 6–7) */
+  const seaA=x=>{ const z=zx(x); return Math.max(sm(1.75,2.15,z)*(1-sm(2.85,3.25,z)), sm(5.75,6.15,z)*(1-sm(6.85,7.25,z))); };
+  g.fillStyle='#3a9cc8'; g.fillRect(0,H*.5,W,H*.5);
+  /* đất liền với độ cao */
+  const land=x=>H*.5+seaA(x)*H*.55 + Math.sin(x/90)*8;
+  band(x=>land(x)-6,'#6f9a52');
+  for(let x=0;x<W;x+=2){ const s=seaA(x); if(s>.02){ g.fillStyle=`rgba(58,156,200,${s})`; g.fillRect(x,H*.5,2,H*.5); } }
+  /* sóng */
+  g.strokeStyle='rgba(235,250,255,.7)'; g.lineWidth=3; for(let i=0;i<220;i++){ const x=R()*W, y=H*.52+R()*H*.45; if(seaA(x)>.6){ g.beginPath(); g.moveTo(x-12,y); g.quadraticCurveTo(x-6,y-6,x,y); g.quadraticCurveTo(x+6,y-6,x+12,y); g.stroke(); } }
+  /* núi đá vôi Hạ Long */
+  for(let i=0;i<14;i++){ const x=Z*2+40+R()*(Z-80), y=H*.55+R()*H*.3, s=30+R()*55; g.fillStyle=i%2?'#4f7a62':'#3f6a55'; g.beginPath(); g.moveTo(x-s*.45,y); g.bezierCurveTo(x-s*.5,y-s*.8,x-s*.2,y-s*1.4,x,y-s*1.3); g.bezierCurveTo(x+s*.3,y-s*1.2,x+s*.5,y-s*.6,x+s*.45,y); g.fill(); g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(x-s*.5,y-2,s,4); }
+  /* đảo Nha Trang + bãi cát */
+  for(let i=0;i<4;i++){ const x=Z*6+60+i*90, y=H*.6+(i%2)*40; g.fillStyle='#5a8a5a'; g.beginPath(); g.ellipse(x,y,60,26,0,Math.PI,0); g.fill(); }
+  g.fillStyle='#f1dca5'; g.beginPath(); g.moveTo(Z*6.2,H); g.bezierCurveTo(Z*6.4,H*.86,Z*6.8,H*.9,Z*7.1,H*.8); g.lineTo(Z*7.3,H); g.fill();
+  /* 1 Tây Bắc: ruộng bậc thang */
+  for(let i=0;i<12;i++){ const y=H*.52+i*20; g.strokeStyle=i%2?'#d9c24a':'#a9c94f'; g.lineWidth=14; g.beginPath(); g.moveTo(0,y+10); g.bezierCurveTo(Z*.3,y-14,Z*.7,y+18,Z*1.05,y-4); g.stroke(); g.strokeStyle='rgba(90,110,40,.5)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(0,y+18); g.bezierCurveTo(Z*.3,y-6,Z*.7,y+26,Z*1.05,y+4); g.stroke(); }
+  /* 2 Đông Bắc: đồi bát úp */
+  for(let i=0;i<16;i++){ const x=Z+30+R()*(Z*.9), y=H*.56+R()*H*.4, s=34+R()*30; g.fillStyle=['#5f9f45','#6fae4f','#4f8f3f'][i%3]; g.beginPath(); g.ellipse(x,y,s,s*.7,0,Math.PI,0); g.fill(); g.strokeStyle='rgba(40,90,40,.5)'; g.lineWidth=2; for(let k=1;k<4;k++){ g.beginPath(); g.ellipse(x,y,s*(1-k*.22),s*.7*(1-k*.22),0,Math.PI,0); g.stroke(); } }
+  /* 4 Đồng bằng Bắc Bộ: ruộng lúa, lũy tre, trâu */
+  for(let r=0;r<6;r++) for(let k=0;k<5;k++){ const x=Z*3+k*Z/5+(r%2)*20, y=H*.56+r*40; g.fillStyle=['#9fcf6a','#b7d96a','#7fb85a','#c9d97a'][(r+k)%4]; g.fillRect(x+3,y+3,Z/5-6,34); }
+  for(let i=0;i<5;i++){ const x=Z*3+30+i*80; g.fillStyle='#3f7a3a'; g.beginPath(); g.arc(x,H*.53,22,0,7); g.fill(); }
+  g.fillStyle='#3a3a3a'; g.beginPath(); g.ellipse(Z*3.6,H*.82,30,16,0,0,7); g.fill(); g.fillRect(Z*3.6-22,H*.84,6,20); g.fillRect(Z*3.6+14,H*.84,6,20); g.beginPath(); g.ellipse(Z*3.6+34,H*.8,12,8,0,0,7); g.fill();
+  /* 5 Trường Sơn: rừng phủ núi */
+  for(let i=0;i<60;i++){ const x=Z*4+R()*Z, y=H*.5+R()*H*.48; g.fillStyle=['#2f6b35','#3f8a3f','#24572a'][i%3]; g.beginPath(); g.arc(x,y,14+R()*14,0,7); g.fill(); }
+  /* 6 Tây Nguyên: rừng già, cây cổ thụ, voi */
+  for(let i=0;i<7;i++){ const x=Z*5+30+i*55, y=H*.95; g.fillStyle='#5a3a22'; g.fillRect(x-8,y-150,16,150); g.fillStyle=['#2f5f2f','#3f7a35'][i%2]; g.beginPath(); g.ellipse(x,y-160,55,40,0,0,7); g.fill(); }
+  g.fillStyle='#6a6a72'; g.beginPath(); g.ellipse(Z*5.55,H*.86,42,26,0,0,7); g.fill(); g.beginPath(); g.ellipse(Z*5.55+40,H*.82,18,16,0,0,7); g.fill(); g.fillRect(Z*5.55+48,H*.84,7,30);
+  /* 8 Đồng bằng Nam Bộ: sông, dừa, xuồng */
+  g.fillStyle='#7cc0d8'; g.beginPath(); g.moveTo(Z*7,H*.62); g.bezierCurveTo(Z*7.4,H*.7,Z*7.6,H*.6,Z*8,H*.72); g.lineTo(Z*8,H*.84); g.bezierCurveTo(Z*7.6,H*.74,Z*7.4,H*.84,Z*7,H*.74); g.fill();
+  const palm=(x,y,h)=>{ g.strokeStyle='#6a4428'; g.lineWidth=5; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+10,y-h*.5,x+4,y-h); g.stroke(); g.strokeStyle='#2f6b3a'; g.lineWidth=6; g.lineCap='round'; for(let i=0;i<6;i++){ const a=-Math.PI+i*Math.PI/5; g.beginPath(); g.moveTo(x+4,y-h); g.quadraticCurveTo(x+4+Math.cos(a)*h*.3,y-h+Math.sin(a)*h*.3-h*.12,x+4+Math.cos(a)*h*.5,y-h+Math.sin(a)*h*.25+h*.12); g.stroke(); } };
+  for(let i=0;i<6;i++) palm(Z*7.05+i*60,H*.62+((i*37)%50),70+((i*23)%30)); for(let i=0;i<3;i++) palm(Z*6.4+i*70,H*.9,60);
+  g.fillStyle='#8a5a33'; g.beginPath(); g.moveTo(Z*7.45,H*.74); g.lineTo(Z*7.6,H*.74); g.lineTo(Z*7.57,H*.77); g.lineTo(Z*7.48,H*.77); g.fill();
+  /* 9 Rừng ngập mặn: đước với rễ */
+  g.fillStyle='#5f9ab0'; g.fillRect(Z*8,H*.7,Z,H*.3);
+  for(let i=0;i<10;i++){ const x=Z*8+20+i*38, y=H*.72+(i%3)*30; g.strokeStyle='#5a3a22'; g.lineWidth=3; for(let k=-2;k<=2;k++){ g.beginPath(); g.moveTo(x,y-20); g.quadraticCurveTo(x+k*10,y-10,x+k*14,y+12); g.stroke(); } g.fillStyle=['#2f6b35','#3f7a3a'][i%2]; g.beginPath(); g.ellipse(x,y-36,30,22,0,0,7); g.fill(); }
+  g.fillStyle='#fff'; for(let i=0;i<5;i++){ const x=Z*8+60+i*60, y=120+(i%2)*30; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+12,y-10,x+24,y); g.quadraticCurveTo(x+12,y-4,x,y); g.fill(); }
+  /* hạt sần poster */
+  const id=g.getImageData(0,0,W,H), d=id.data; for(let i=0;i<d.length;i+=4){ const n=(Math.random()-.5)*16; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } g.putImageData(id,0,0);
+  return c; }
+
 function tokTex(k){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
   g.fillStyle=k==='S'?'#f6c343':'#4fb3e0'; g.beginPath(); g.arc(64,64,62,0,7); g.fill(); g.fillStyle='#fff';
   if(k==='S'){ for(let i=0;i<8;i++){ g.save(); g.translate(64,64); g.rotate(i*Math.PI/4); g.fillRect(-7,-48,14,26); g.restore(); } g.beginPath(); g.arc(64,64,22,0,7); g.fill(); }
@@ -78,13 +128,26 @@ function tokTex(k){ const c=document.createElement('canvas'); c.width=c.height=1
 /* ---------- bàn chơi ---------- */
 const B={ok:false};
 let renderer,scene,camera,root,overlay,tiles=[],meeples={},wx={},bugMesh,glowT=0,state=null,pickCb=null,hikerCb=null,raycaster,ptr;
-let cam={x:0,tilt:1.05,dist:17,tx:0}, drag=null, lastSeason=-1, lastTrail='';
-const SP=2.35, TW=2.1, TD=2.9;
-const posOf=i=>new THREE.Vector3((i-5)*SP, 0, Math.sin(i*0.85)*0.55);
+let cam={x:0,tilt:1.22,dist:17,tx:0}, drag=null, lastSeason=-1, lastTrail='';
+const TW=2.1, TD=2.9, SP=TW+0.04, GAP=0.55;
+const posOf=i=>new THREE.Vector3(i===0?-(4*SP+TW+GAP):i===10?(4*SP+TW+GAP):(i-5)*SP, 0, 0);
 
 function meepleGeo(){ const s=new THREE.Shape(); s.moveTo(-0.28,0); s.lineTo(-0.1,0.36); s.lineTo(-0.34,0.44); s.quadraticCurveTo(-0.38,0.58,-0.22,0.6); s.lineTo(-0.1,0.6); s.absarc(0,0.72,0.14,-1.2,4.34,false); s.lineTo(0.22,0.6); s.quadraticCurveTo(0.38,0.58,0.34,0.44); s.lineTo(0.1,0.36); s.lineTo(0.28,0); s.lineTo(0.08,0); s.lineTo(0,0.18); s.lineTo(-0.08,0); s.closePath();
   const geo=new THREE.ExtrudeGeometry(s,{depth:0.2,bevelEnabled:true,bevelThickness:0.03,bevelSize:0.03,bevelSegments:2}); geo.translate(0,0,-0.1); return geo; }
-let MGEO=null;
+let MGEO=null, FRAME=null, CAPS={};
+function frameTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='#ffa630'; g.lineWidth=16; g.strokeRect(8,8,194,274); g.strokeStyle='#fff3c0'; g.lineWidth=4; g.strokeRect(8,8,194,274); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+/* mặt trên quân người leo núi: hình người đi trekking (ba lô, gậy, mũ) vẽ nét trắng trên màu người chơi */
+function capTex(col){ if(CAPS[col]) return CAPS[col]; const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle=col; g.fillRect(0,0,256,256);
+  g.strokeStyle='rgba(255,255,255,.95)'; g.fillStyle='rgba(255,255,255,.95)'; g.lineWidth=9; g.lineCap='round'; g.lineJoin='round';
+  /* toạ độ trong khung quân: x 0..256 ~ -0.4..0.4, y 256..0 ~ 0..0.86 */
+  g.beginPath(); g.arc(128,46,17,0,7); g.fill(); g.fillRect(104,24,48,8);
+  g.beginPath(); g.moveTo(128,66); g.lineTo(124,140); g.stroke();
+  g.beginPath(); g.roundRect(136,70,30,52,8); g.fill();
+  g.beginPath(); g.moveTo(126,84); g.lineTo(98,112); g.lineTo(90,140); g.stroke();
+  g.beginPath(); g.moveTo(90,96); g.lineTo(78,214); g.stroke();
+  g.beginPath(); g.moveTo(124,140); g.lineTo(104,212); g.moveTo(124,140); g.lineTo(150,176); g.lineTo(146,214); g.stroke();
+  g.lineWidth=5; g.strokeStyle='rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(30,236); g.lineTo(226,236); g.stroke();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.repeat.set(1/0.8,1/0.9); t.offset.set(0.5,0.02); CAPS[col]=t; return t; }
 
 function init(){
   if(B.ok) return true;
@@ -102,12 +165,12 @@ function init(){
     const table=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshStandardMaterial({map:tt,roughness:.85})); table.rotation.x=-Math.PI/2; table.position.y=-0.12; table.receiveShadow=true; scene.add(table);
     /* tấm nền xanh dưới đường mòn */
     const mat=new THREE.Mesh(new THREE.BoxGeometry(SP*11+0.8,0.08,TD+2.2),new THREE.MeshStandardMaterial({color:0x2f5d3a,roughness:.9})); mat.position.y=-0.08; mat.receiveShadow=true; scene.add(mat);
-    MGEO=meepleGeo(); raycaster=new THREE.Raycaster(); ptr=new THREE.Vector2();
-    for(let i=0;i<11;i++){ const grp=new THREE.Group(); grp.position.copy(posOf(i)); grp.rotation.y=Math.sin(i*1.7)*0.04;
+    FRAME=frameTex(); MGEO=meepleGeo(); raycaster=new THREE.Raycaster(); ptr=new THREE.Vector2();
+    for(let i=0;i<11;i++){ const grp=new THREE.Group(); grp.position.copy(posOf(i));
       const side=new THREE.MeshStandardMaterial({color:0xf3ead2,roughness:.8});
       const top=new THREE.MeshStandardMaterial({roughness:.75,emissive:0x000000});
       const box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),[side,side,top,side,side,side]); box.castShadow=true; box.receiveShadow=true; box.userData.tile=i; grp.add(box);
-      const ring=new THREE.Mesh(new THREE.BoxGeometry(TW+0.34,0.1,TD+0.34),new THREE.MeshBasicMaterial({color:0xffa630,transparent:true,opacity:0})); ring.position.y=0.0; grp.add(ring);
+      const ring=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:FRAME,transparent:true,opacity:0,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.position.y=0.065; grp.add(ring);
       scene.add(grp); tiles.push({grp,box,top,ring}); }
     const ro=new ResizeObserver(()=>resize()); ro.observe(root);
     const el=renderer.domElement;
@@ -123,19 +186,26 @@ function init(){
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
 function resize(){ if(!root) return; const w=root.clientWidth||600, h=root.clientHeight||320; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  const fitW=SP*11.5; cam.fit=Math.max(10,(fitW/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/camera.aspect*1.06); if(!cam.user) cam.dist=camera.aspect<1.3?13:Math.min(24,cam.fit); }
+  const fitW=SP*9+2.6; cam.fit=Math.max(10,(fitW/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/camera.aspect*1.0); if(!cam.user) cam.dist=camera.aspect<1.3?16:Math.min(24,cam.fit); }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }
 function frame(t){ if(document.hidden||!root||!root.isConnected) return; glowT=t/1000; if(cam.ttx!=null){ cam.tx+=(cam.ttx-cam.tx)*0.08; if(Math.abs(cam.ttx-cam.tx)<0.01) cam.ttx=null; }
-  const tgt=new THREE.Vector3(cam.tx,0,0.9); camera.position.set(cam.tx, Math.sin(cam.tilt)*cam.dist, Math.cos(cam.tilt)*cam.dist*0.9+0.9); camera.lookAt(tgt);
-  tiles.forEach((T,i)=>{ const go=state&&state.dest.has(i); const p=.5+.5*Math.sin(glowT*4); T.ring.material.opacity=go?.55+.35*p:0; T.top.emissive.setRGB(go?.18*p:0,go?.1*p:0,0); T.grp.position.y=go?.06+.04*p:0; });
-  Object.values(meeples).forEach(m=>{ const u=m.userData; m.position.lerp(u.to,0.18); if(u.sel){ m.position.y=u.to.y+0.12+0.08*Math.sin(glowT*6); } m.rotation.y=u.sel?glowT*1.5:u.ry; });
+  const tgt=new THREE.Vector3(cam.tx,0,0.95); camera.position.set(cam.tx, Math.sin(cam.tilt)*cam.dist, Math.cos(cam.tilt)*cam.dist*0.9+0.95); camera.lookAt(tgt);
+  tiles.forEach((T,i)=>{ const go=state&&state.dest.has(i); const p=.5+.5*Math.sin(glowT*4); T.ring.material.opacity=go?.6+.4*p:0; T.top.emissive.setRGB(go?.12*p:0,go?.07*p:0,0); });
+  Object.values(meeples).forEach(m=>{ const u=m.userData; m.position.lerp(u.to,0.18); if(u.sel){ m.position.y=u.to.y+0.1+0.06*Math.sin(glowT*6); } m.rotation.set(-Math.PI/2,0,u.ry+(u.sel?Math.sin(glowT*3)*.15:0)); });
   if(bugMesh) bugMesh.rotation.y=glowT*.6;
+  animDie(t);
   renderer.render(scene,camera); placeOverlay(); }
 function placeOverlay(){ if(!state) return; const w=root.clientWidth,h=root.clientHeight; const v=new THREE.Vector3();
+  const a=new THREE.Vector3(-TW/2,0,TD/2).add(posOf(5)).project(camera), b2=new THREE.Vector3(TW/2,0,TD/2).add(posOf(5)).project(camera); const tpx=Math.max(40,Math.round((b2.x-a.x)*.5*w)); if(overlay._tw!==tpx){ overlay._tw=tpx; overlay.style.setProperty('--tw',tpx+'px'); }
   overlay.querySelectorAll('[data-i]').forEach(el=>{ const i=+el.dataset.i; v.copy(posOf(i)); v.z+=TD*.5+0.1; v.y+=0.05; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const rx=Math.round(x), ry=Math.round(y); if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transform=`translate(${rx}px,${ry}px) translate(-50%,0)`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; }); }
-function setTops(season){ tiles.forEach((T,i)=>{ const tex=new THREE.CanvasTexture(paint(LAND[i],season)); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; if(T.top.map) T.top.map.dispose(); T.top.map=tex; T.top.needsUpdate=true; }); }
+function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
+  [0,10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
+  if(PANO) return; const apply=tex=>{ PANO=tex; for(let i=1;i<=9;i++){ const t=tex.clone(); t.needsUpdate=true; t.repeat.set(1/9,1); t.offset.set((i-1)/9,0); tiles[i].top.map=t; tiles[i].top.needsUpdate=true; } };
+  apply(mk(paintPano()));
+  new THREE.TextureLoader().load('assets/trail/pano.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
+let PANO=null;
 function disc(k){ const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,32),[new THREE.MeshStandardMaterial({color:k==='S'?0xd9a52a:0x2f8fc0}),new THREE.MeshStandardMaterial({map:Object.assign(new THREE.CanvasTexture(tokTex(k)),{colorSpace:THREE.SRGBColorSpace})}),new THREE.MeshStandardMaterial({color:0x888888})]); m.castShadow=true; return m; }
 function bug(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.SphereGeometry(.22,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xd8392f,roughness:.4})); body.castShadow=true; g.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.1,16,10),new THREE.MeshStandardMaterial({color:0x222222})); head.position.set(0,.04,.22); g.add(head);
@@ -155,12 +225,29 @@ B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.t
   const seen=new Set(), at={};
   S.P.forEach((P,pi)=>P.h.forEach((x,hi)=>{ (at[x]=at[x]||[]).push([pi,hi]); }));
   Object.entries(at).forEach(([x,list])=>list.forEach(([pi,hi],j)=>{ const id=pi+'_'+hi; seen.add(id); let m=meeples[id];
-    if(!m){ m=new THREE.Mesh(MGEO,new THREE.MeshStandardMaterial({color:new THREE.Color(o.colors[pi]||'#888'),roughness:.45})); m.castShadow=true; m.scale.setScalar(1.45); m.position.copy(posOf(+x)); m.userData.ry=(Math.random()-.5)*.6; scene.add(m); meeples[id]=m; }
-    const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=-0.35+row*0.7; p.y=0.06; m.userData.to=p; m.userData.h=hi;
+    if(!m){ const cl=o.colors[pi]||'#888'; m=new THREE.Mesh(MGEO,[new THREE.MeshStandardMaterial({map:capTex(cl),roughness:.5}),new THREE.MeshStandardMaterial({color:new THREE.Color(cl).multiplyScalar(.75),roughness:.5})]); m.castShadow=true; m.scale.setScalar(1.45); m.position.copy(posOf(+x)); m.userData.ry=(Math.random()-.5)*.5; scene.add(m); meeples[id]=m; }
+    const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.15+row*0.55-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi;
     m.userData.pickable=pi===o.me&&o.pickH.includes(hi); m.userData.sel=pi===o.me&&hi===o.selH&&o.pickH.length>0; }));
   Object.keys(meeples).forEach(id=>{ if(!seen.has(id)){ scene.remove(meeples[id]); delete meeples[id]; } });
   overlay.innerHTML=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('');
   placeOverlay(); };
 B.focus=function(i){ cam.tx=Math.max(-12,Math.min(12,(i-5)*SP)); };
+/* ---------- xúc xắc 3D trên mặt bàn + bảng chú giải ---------- */
+let DIE=null, dieAnim=null, legEl=null, legT=0;
+function pipTex(n){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#fffaf0'; g.fillRect(0,0,128,128); g.strokeStyle='#d8cfb8'; g.lineWidth=6; g.strokeRect(3,3,122,122);
+  const P=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]][n-1];
+  g.fillStyle=n===1?'#c9393a':'#3a2a5a'; P.forEach(([a,b])=>{ g.beginPath(); g.arc(64+a*32,64+b*32,n===1?17:12,0,7); g.fill(); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+/* mặt hộp three.js: +x,-x,+y,-y,+z,-z mang số 3,4,1,6,2,5 */
+const FACE_N=[3,4,1,6,2,5];
+const UP_ROT={1:[0,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0],6:[Math.PI,0,0]};
+function animDie(t){ if(!dieAnim) return; const a=dieAnim, k=Math.min(1,(t-a.t0)/1300), e=1-Math.pow(1-k,3);
+  DIE.position.set(a.x, 0.32+Math.abs(Math.sin(k*Math.PI*2.5))*(1-k)*2.6, a.z-(1-e)*1.5);
+  DIE.rotation.set(a.r[0]+(1-e)*9, a.r[1]+(1-e)*7, a.r[2]+(1-e)*5);
+  if(k>=1&&!a.done){ a.done=true; if(legEl) legEl.classList.add('done'); clearTimeout(legT); legT=setTimeout(()=>{ if(DIE){ scene.remove(DIE); } if(legEl){ legEl.remove(); legEl=null; } dieAnim=null; },5000); } }
+B.dice=function(face,legendHtml){ if(!B.ok) return; const n=face+1;
+  if(!DIE){ DIE=new THREE.Mesh(new THREE.BoxGeometry(.64,.64,.64),FACE_N.map(v=>new THREE.MeshStandardMaterial({map:pipTex(v),roughness:.4}))); DIE.castShadow=true; DIE.rotation.order='YXZ'; }
+  scene.add(DIE); const r=UP_ROT[n]; const x=cam.tx+(camera.aspect<1.3?0:2.2), z=TD*.5+1.7;
+  dieAnim={t0:performance.now(),x,z,r:[r[0],(Math.random()-.5)*1.2,r[2]],done:false};
+  clearTimeout(legT); if(legEl) legEl.remove(); legEl=document.createElement('div'); legEl.className='d3-leg'; legEl.innerHTML=legendHtml; root.appendChild(legEl); };
 B.LAND=LAND; B.LAND_N=LAND_N;
 window.DM3D=B; window.dispatchEvent(new Event('dm3d-ready'));
