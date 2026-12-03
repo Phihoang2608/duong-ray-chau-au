@@ -66,7 +66,7 @@ const DMUI=(()=>{
     if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
     document.body.classList.toggle('dm-land',lay==='land');
     if(lay==='land'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
-      h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
+      h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}<span class="scr"><button type="button" data-scr="-1" title="Trượt lên"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scr="1" title="Trượt xuống"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></nav>`; }
     else if(lay==='phone'||lay==='rotate'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`${hTop}${hHint}${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+hCamp+hSeas:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ & đồ dùng')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
     if(lay==='mid') h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
@@ -219,6 +219,7 @@ const DMUI=(()=>{
       api.act(c==='pay'?{t:'cpay',toks:Object.assign({},pick)}:c==='gain'?{t:'cgain',g:Object.assign({},gpick)}:c==='pick2'?{t:'cpick2',a:p2.a,b:p2.b}:c==='photo'?{t:'cphoto',toks:Object.assign({},pick)}:{t:'skip'}); return; }
     if((el=e.target.closest('[data-place]'))){ const [r,s]=el.dataset.place.split('_'); api.act({t:'place',r:+r,s:+s}); return; }
     if(e.target.closest('[data-rotfs]')){ const d=document.documentElement; Promise.resolve(d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen&&d.webkitRequestFullscreen()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}); return; }
+    if((el=e.target.closest('[data-scr]'))){ window.scrollBy({top:(+el.dataset.scr)*Math.round(innerHeight*.6),behavior:'smooth'}); return; }
     if((el=e.target.closest('[data-mtab]'))){ mTab=el.dataset.mtab; render(S0,ME0,api); scrollTo(0,0); return; }
     if((el=e.target.closest('[data-pflip]'))){ api.act({t:'pflip',c:el.dataset.pflip}); return; }
     if(e.target.closest('[data-pass]')){ api.act({t:'pass'}); return; }
