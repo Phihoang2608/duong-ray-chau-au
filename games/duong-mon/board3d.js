@@ -128,7 +128,7 @@ function tokTex(k){ const c=document.createElement('canvas'); c.width=c.height=1
 /* ---------- bàn chơi ---------- */
 const B={ok:false};
 let renderer,scene,camera,root,overlay,tiles=[],meeples={},wx={},bugMesh,glowT=0,state=null,pickCb=null,hikerCb=null,raycaster,ptr;
-let cam={x:0,tilt:1.22,dist:17,tx:0}, drag=null, lastSeason=-1, lastTrail='';
+let cam={x:0,tilt:1.42,dist:17,tx:0}, drag=null, lastSeason=-1, lastTrail='';
 const TW=2.1, TD=2.9, SP=TW+0.04, GAP=0.55;
 const posOf=i=>new THREE.Vector3(i===0?-(4*SP+TW+GAP):i===10?(4*SP+TW+GAP):(i-5)*SP, 0, 0);
 
@@ -176,7 +176,7 @@ function init(){
     const el=renderer.domElement;
     el.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,cx:cam.tx,tl:cam.tilt,moved:false,id:e.pointerId}; });
     el.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; if(!drag.moved) return;
-      cam.pan=true; cam.ttx=null; cam.tx=Math.max(-12,Math.min(12,drag.cx-dx*cam.dist/700)); cam.tilt=Math.max(.45,Math.min(1.35,drag.tl+dy/300)); });
+      cam.pan=true; cam.ttx=null; cam.tx=Math.max(-12,Math.min(12,drag.cx-dx*cam.dist/700)); cam.tilt=Math.max(.45,Math.min(1.5,drag.tl+dy/300)); });
     el.addEventListener('pointerup',e=>{ const d=drag; drag=null; if(d&&!d.moved) pick(e); });
     el.addEventListener('pointerleave',()=>{ drag=null; });
     el.addEventListener('wheel',e=>{ e.preventDefault(); cam.user=true; cam.dist=Math.max(7,Math.min(26,cam.dist*(e.deltaY>0?1.1:0.9))); },{passive:false});
@@ -186,7 +186,7 @@ function init(){
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
 function resize(){ if(!root) return; const w=root.clientWidth||600, h=root.clientHeight||320; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  const fitW=SP*9+2.6; cam.fit=Math.max(10,(fitW/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/camera.aspect*1.0); if(!cam.user) cam.dist=camera.aspect<1.3?16:Math.min(24,cam.fit); }
+  const fitW=SP*9+2.6; cam.fit=Math.max(10,(fitW/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/camera.aspect*1.0); if(!cam.user) cam.dist=camera.aspect<1.3?16:Math.min(24,cam.fit)/1.5; }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }
@@ -204,7 +204,7 @@ function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.
   [0,10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
   if(PANO) return; const apply=tex=>{ PANO=tex; for(let i=1;i<=9;i++){ const t=tex.clone(); t.needsUpdate=true; t.repeat.set(1/9,1); t.offset.set((i-1)/9,0); tiles[i].top.map=t; tiles[i].top.needsUpdate=true; } };
   apply(mk(paintPano()));
-  new THREE.TextureLoader().load('assets/trail/pano.webp?v=2',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
+  new THREE.TextureLoader().load('assets/trail/pano.webp?v=3',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
 let PANO=null;
 function disc(k){ const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,32),[new THREE.MeshStandardMaterial({color:k==='S'?0xd9a52a:0x2f8fc0}),new THREE.MeshStandardMaterial({map:Object.assign(new THREE.CanvasTexture(tokTex(k)),{colorSpace:THREE.SRGBColorSpace})}),new THREE.MeshStandardMaterial({color:0x888888})]); m.castShadow=true; return m; }
 function bug(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.SphereGeometry(.22,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xd8392f,roughness:.4})); body.castShadow=true; g.add(body);
@@ -214,7 +214,7 @@ function bug(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.S
 /* S: trạng thái game; o: {me,dest:[i],selH,colors,season,badges:[html theo ô],onPick,onHiker} */
 B.mount=function(slot){ if(!init()) return false; if(root.parentNode!==slot) slot.appendChild(root); resize(); return true; };
 B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.turns; cam.pan=false; }
-  if(!cam.pan&&camera.aspect<1.6&&o.me>=0){ const mh=Math.min(...S.P[o.me].h); cam.ttx=Math.max(-12,Math.min(12,(Math.min(mh+1.6,9.5)-5)*SP)); } else if(!cam.pan) cam.ttx=0; pickCb=o.onPick; hikerCb=o.onHiker; state={dest:new Set(o.dest)};
+  if(!cam.pan&&o.me>=0){ const mh=Math.min(...S.P[o.me].h); cam.ttx=Math.max(-7.5,Math.min(7.5,(Math.min(mh+(camera.aspect<1.3?1.6:3),9.5)-5)*SP)); } else if(!cam.pan) cam.ttx=0; pickCb=o.onPick; hikerCb=o.onHiker; state={dest:new Set(o.dest)};
   if(o.season!==lastSeason){ lastSeason=o.season; setTops(o.season); }
   const key=S.trail.join(',')+'|'+JSON.stringify(S.wx)+'|'+S.bugPos;
   if(key!==lastTrail){ lastTrail=key; Object.values(wx).forEach(m=>scene.remove(m)); wx={};

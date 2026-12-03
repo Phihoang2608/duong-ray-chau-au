@@ -11,27 +11,27 @@ const DM_MAXTOK=12, DM_SEASONS=3;
 // F rừng, M núi, S nắng, W nước, A động vật. Hành động tức thì: F/M/S/W/A nhận 1, 2S/2W nhận 2, C nhận 1 Bình nước, D tung xúc xắc, B lấy Bọ rùa
 const DM_IA_OF=c=>!c?null:c==='C'?{can:1}:c==='D'?{die:1}:c==='B'?{bug:1}:c.length===2?{g:{[c[1]]:2}}:{g:{[c]:1}};
 const DM_PARKS=[
- ["Vịnh Hạ Long", "Quảng Ninh", "MFFWWWW", "sea", 7, "", 1],["Cao nguyên đá Đồng Văn", "Hà Giang", "MMMMSS", "peak", 7, "", 0],["Đỉnh Fansipan", "Lào Cai", "MMMMF", "peak", 7, "", 1],
- ["Phong Nha – Kẻ Bàng", "Quảng Bình", "MMFFSW", "cave", 7, "", 1],["Ruộng bậc thang Mù Cang Chải", "Yên Bái", "MMFSSSS", "terrace", 7, "", 0],["Vườn quốc gia Cát Tiên", "Đồng Nai", "FFFFWW", "forest", 7, "", 1],
- ["Núi Langbiang – Đà Lạt", "Lâm Đồng", "MFFFF", "peak", 7, "", 0],["Quần thể Tràng An", "Ninh Bình", "MWWWA", "cave", 6, "", 0],["Đảo Phú Quốc", "Kiên Giang", "SSWWWA", "sea", 6, "", 1],
- ["Đèo Ô Quy Hồ", "Lai Châu", "MMMSSS", "peak", 6, "W", 0],["Tà Xùa – Sống lưng khủng long", "Sơn La", "MMMFS", "peak", 6, "", 0],["Cầu Vàng – Bà Nà", "Đà Nẵng", "MFSWA", "peak", 6, "", 0],
- ["Vịnh Nha Trang", "Khánh Hòa", "MFSSWW", "sea", 6, "", 0],["Kỳ Co – Eo Gió", "Bình Định", "MFSSWW", "sea", 6, "", 0],["Vườn quốc gia Yok Đôn", "Đắk Lắk", "FSSSA", "dry", 6, "", 1],
- ["Mũi Cà Mau", "Cà Mau", "FFFWWW", "wetland", 6, "S", 0],["Núi Mẫu Sơn", "Lạng Sơn", "MMMM", "peak", 5, "", 0],["Vườn quốc gia Pù Mát", "Nghệ An", "FFFF", "forest", 5, "", 1],
- ["Vườn quốc gia Vũ Quang", "Hà Tĩnh", "MFFFW", "forest", 5, "A", 1],["Tam Đảo", "Vĩnh Phúc", "MFFFS", "peak", 5, "2W", 1],["Núi Cấm – Thiên Cấm Sơn", "An Giang", "MMMFW", "peak", 5, "2S", 0],
- ["Kinh thành Huế – Sông Hương", "Thừa Thiên Huế", "MFSW", "lake", 5, "", 0],["Côn Đảo", "Bà Rịa – Vũng Tàu", "FSSWWW", "sea", 5, "C", 1],["Đảo Lý Sơn", "Quảng Ngãi", "MSSSWW", "sea", 5, "A", 0],
- ["Thác Bản Giốc", "Cao Bằng", "MMWW", "falls", 4, "", 0],["Hồ Ba Bể", "Bắc Kạn", "FFFW", "lake", 4, "B", 1],["Hồ Hòa Bình – Thung Nai", "Hòa Bình", "MMMW", "lake", 4, "D", 0],
- ["Đèo Pha Đin", "Điện Biên", "MMM", "peak", 4, "", 0],["Pù Luông", "Thanh Hóa", "MMMS", "terrace", 4, "D", 0],["Vườn quốc gia Xuân Sơn", "Phú Thọ", "MMSW", "forest", 4, "B", 0],
- ["Tháp Rùa – Hồ Gươm", "Hà Nội", "MMFS", "lake", 4, "2W", 0],["Hồ Núi Cốc", "Thái Nguyên", "MFFW", "lake", 4, "2S", 0],["Rừng thông Măng Đen", "Kon Tum", "FFF", "forest", 4, "", 0],
- ["Vườn quốc gia Bù Gia Mập", "Bình Phước", "FFFS", "forest", 4, "D", 0],["Núi lửa Chư Đăng Ya", "Gia Lai", "FFSS", "terrace", 4, "", 0],["Cù lao Thới Sơn", "Tiền Giang", "FFSW", "wetland", 4, "B", 0],
- ["Vườn quốc gia Tràm Chim", "Đồng Tháp", "FWA", "wetland", 4, "", 0],["Vườn quốc gia Núi Chúa", "Ninh Thuận", "MSA", "dry", 4, "", 1],["Vườn chim Bạc Liêu", "Bạc Liêu", "SSWA", "wetland", 4, "", 0],
- ["Đồi cát Mũi Né", "Bình Thuận", "SSSS", "dune", 3, "", 0],["Phố cổ Hội An", "Quảng Nam", "SSSW", "lake", 3, "", 0],["Chợ nổi Cái Răng", "Cần Thơ", "WWWW", "wetland", 3, "", 0],
- ["Quần đảo Cát Bà", "Hải Phòng", "MWWW", "sea", 3, "2S", 0],["Rừng Sác Cần Giờ", "TP Hồ Chí Minh", "SWWW", "wetland", 3, "", 0],["Hồ Tam Chúc", "Hà Nam", "MWW", "lake", 3, "", 0],
- ["Vườn quốc gia Xuân Thủy", "Nam Định", "WA", "wetland", 3, "", 1],["Xứ dừa Bến Tre", "Bến Tre", "FWW", "wetland", 3, "", 0],["Cù lao An Bình", "Vĩnh Long", "FFW", "wetland", 3, "C", 0],
- ["Rừng đặc dụng Na Hang", "Tuyên Quang", "FF", "forest", 3, "", 0],["Rừng nguyên sinh Khe Rỗ", "Bắc Giang", "FSS", "forest", 3, "", 0],["Biển Ba Động", "Trà Vinh", "FSSS", "sea", 3, "2W", 0],
- ["Rừng tràm Tân Lập", "Long An", "FSSW", "wetland", 3, "C", 0],["Núi Bà Đen", "Tây Ninh", "MFS", "peak", 3, "D", 0],["Hồ Tà Đùng", "Đắk Nông", "MFW", "lake", 3, "B", 0],
- ["Rừng thông Côn Sơn", "Hải Dương", "MM", "forest", 3, "", 0],["Gành Đá Đĩa", "Phú Yên", "MMS", "sea", 3, "A", 0],["Cù lao Dung", "Sóc Trăng", "SA", "wetland", 3, "", 0],
- ["Đảo Cồn Cỏ", "Quảng Trị", "MSWW", "sea", 3, "A", 0],["Núi Thiên Thai – Sông Cầu", "Bắc Ninh", "MSS", "forest", 3, "", 0],["Lung Ngọc Hoàng", "Hậu Giang", "WWW", "wetland", 2, "2S", 0],
- ["Biển Đồng Châu", "Thái Bình", "SSS", "sea", 2, "2W", 0],["Đầm Dạ Trạch", "Hưng Yên", "FW", "lake", 2, "C", 0],["Núi Châu Thới", "Bình Dương", "MS", "peak", 2, "A", 0]
+ ["Vịnh Hạ Long", "Quảng Ninh", "MFFWWWW", "sea", 7, "", 1],["Cao nguyên đá Đồng Văn", "Hà Giang", "MMMMSS", "peak", 7, "", 1],["Đỉnh Fansipan", "Lào Cai", "MMMMF", "peak", 7, "", 1],
+ ["Phong Nha – Kẻ Bàng", "Quảng Bình", "MMFFSW", "cave", 7, "", 1],["Ruộng bậc thang Mù Cang Chải", "Yên Bái", "MMFSSSS", "terrace", 7, "", 1],["Vườn quốc gia Cát Tiên", "Đồng Nai", "FFFFWW", "forest", 7, "", 1],
+ ["Núi Langbiang – Đà Lạt", "Lâm Đồng", "MFFFF", "peak", 7, "", 1],["Quần thể Tràng An", "Ninh Bình", "MWWWA", "cave", 6, "", 1],["Đảo Phú Quốc", "Kiên Giang", "SSWWWA", "sea", 6, "", 1],
+ ["Đèo Ô Quy Hồ", "Lai Châu", "MMMSSS", "peak", 6, "W", 1],["Tà Xùa – Sống lưng khủng long", "Sơn La", "MMMFS", "peak", 6, "", 1],["Cầu Vàng – Bà Nà", "Đà Nẵng", "MFSWA", "peak", 6, "", 1],
+ ["Vịnh Nha Trang", "Khánh Hòa", "MFSSWW", "sea", 6, "", 1],["Kỳ Co – Eo Gió", "Bình Định", "MFSSWW", "sea", 6, "", 1],["Vườn quốc gia Yok Đôn", "Đắk Lắk", "FSSSA", "dry", 6, "", 1],
+ ["Mũi Cà Mau", "Cà Mau", "FFFWWW", "wetland", 6, "S", 1],["Núi Mẫu Sơn", "Lạng Sơn", "MMMM", "peak", 5, "", 1],["Vườn quốc gia Pù Mát", "Nghệ An", "FFFF", "forest", 5, "", 1],
+ ["Vườn quốc gia Vũ Quang", "Hà Tĩnh", "MFFFW", "forest", 5, "A", 1],["Tam Đảo", "Vĩnh Phúc", "MFFFS", "peak", 5, "2W", 1],["Núi Cấm – Thiên Cấm Sơn", "An Giang", "MMMFW", "peak", 5, "2S", 1],
+ ["Kinh thành Huế – Sông Hương", "Thừa Thiên Huế", "MFSW", "lake", 5, "", 1],["Côn Đảo", "Bà Rịa – Vũng Tàu", "FSSWWW", "sea", 5, "C", 1],["Đảo Lý Sơn", "Quảng Ngãi", "MSSSWW", "sea", 5, "A", 1],
+ ["Thác Bản Giốc", "Cao Bằng", "MMWW", "falls", 4, "", 1],["Hồ Ba Bể", "Bắc Kạn", "FFFW", "lake", 4, "B", 1],["Hồ Hòa Bình – Thung Nai", "Hòa Bình", "MMMW", "lake", 4, "D", 1],
+ ["Đèo Pha Đin", "Điện Biên", "MMM", "peak", 4, "", 1],["Pù Luông", "Thanh Hóa", "MMMS", "terrace", 4, "D", 1],["Vườn quốc gia Xuân Sơn", "Phú Thọ", "MMSW", "forest", 4, "B", 1],
+ ["Tháp Rùa – Hồ Gươm", "Hà Nội", "MMFS", "lake", 4, "2W", 1],["Hồ Núi Cốc", "Thái Nguyên", "MFFW", "lake", 4, "2S", 1],["Rừng thông Măng Đen", "Kon Tum", "FFF", "forest", 4, "", 1],
+ ["Vườn quốc gia Bù Gia Mập", "Bình Phước", "FFFS", "forest", 4, "D", 1],["Núi lửa Chư Đăng Ya", "Gia Lai", "FFSS", "terrace", 4, "", 1],["Cù lao Thới Sơn", "Tiền Giang", "FFSW", "wetland", 4, "B", 1],
+ ["Vườn quốc gia Tràm Chim", "Đồng Tháp", "FWA", "wetland", 4, "", 1],["Vườn quốc gia Núi Chúa", "Ninh Thuận", "MSA", "dry", 4, "", 1],["Vườn chim Bạc Liêu", "Bạc Liêu", "SSWA", "wetland", 4, "", 1],
+ ["Đồi cát Mũi Né", "Bình Thuận", "SSSS", "dune", 3, "", 1],["Phố cổ Hội An", "Quảng Nam", "SSSW", "lake", 3, "", 1],["Chợ nổi Cái Răng", "Cần Thơ", "WWWW", "wetland", 3, "", 1],
+ ["Quần đảo Cát Bà", "Hải Phòng", "MWWW", "sea", 3, "2S", 1],["Rừng Sác Cần Giờ", "TP Hồ Chí Minh", "SWWW", "wetland", 3, "", 1],["Hồ Tam Chúc", "Hà Nam", "MWW", "lake", 3, "", 1],
+ ["Vườn quốc gia Xuân Thủy", "Nam Định", "WA", "wetland", 3, "", 1],["Xứ dừa Bến Tre", "Bến Tre", "FWW", "wetland", 3, "", 1],["Cù lao An Bình", "Vĩnh Long", "FFW", "wetland", 3, "C", 1],
+ ["Rừng đặc dụng Na Hang", "Tuyên Quang", "FF", "forest", 3, "", 1],["Rừng nguyên sinh Khe Rỗ", "Bắc Giang", "FSS", "forest", 3, "", 1],["Biển Ba Động", "Trà Vinh", "FSSS", "sea", 3, "2W", 1],
+ ["Rừng tràm Tân Lập", "Long An", "FSSW", "wetland", 3, "C", 1],["Núi Bà Đen", "Tây Ninh", "MFS", "peak", 3, "D", 1],["Hồ Tà Đùng", "Đắk Nông", "MFW", "lake", 3, "B", 1],
+ ["Rừng thông Côn Sơn", "Hải Dương", "MM", "forest", 3, "", 1],["Gành Đá Đĩa", "Phú Yên", "MMS", "sea", 3, "A", 1],["Cù lao Dung", "Sóc Trăng", "SA", "wetland", 3, "", 1],
+ ["Đảo Cồn Cỏ", "Quảng Trị", "MSWW", "sea", 3, "A", 1],["Núi Thiên Thai – Sông Cầu", "Bắc Ninh", "MSS", "forest", 3, "", 1],["Lung Ngọc Hoàng", "Hậu Giang", "WWW", "wetland", 2, "2S", 1],
+ ["Biển Đồng Châu", "Thái Bình", "SSS", "sea", 2, "2W", 1],["Đầm Dạ Trạch", "Hưng Yên", "FW", "lake", 2, "C", 1],["Núi Châu Thới", "Bình Dương", "MS", "peak", 2, "A", 1]
 ].map((x,id)=>{ const c={F:0,M:0,S:0,W:0,A:0}; [...x[2]].forEach(k=>c[k]++);
   return {id,name:x[0],prov:x[1],c,scene:x[3],pts:x[4],ia:DM_IA_OF(x[5]),art:!!x[6]}; });
 const DM_IA_TXT=ia=>!ia?'':ia.can?'Nhận 1 Bình nước':ia.die?'Tung xúc xắc':ia.bug?'Lấy huy hiệu Bọ rùa':'Nhận '+Object.entries(ia.g).map(([k,v])=>v+' '+DM_TN[k]).join(' + ');
