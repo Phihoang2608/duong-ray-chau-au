@@ -197,7 +197,7 @@ const DMART=(()=>{
   function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(Math.round((s||22)*.8)); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
   /* ---------- khu cắm trại ---------- */
   function pent(n,s){ s=s||24; return `<svg class="pent" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.2 23 9.3 18.9 22.6H5.1L1 9.3z" fill="#2e2a26"/><text x="12" y="18" text-anchor="middle" font-family="Baloo 2,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">${n}</text></svg>`; }
-  function campIc(c){ const ar='<i class="car">▸</i>', rep=(k,n,s)=>Array.from({length:n},()=>tok(k,s)).join('');
+  function campIc(c){ const ar='<i class="car"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1 L11 7 L1 13Z" fill="#2e2a26"/></svg></i>', rep=(k,n,s)=>Array.from({length:n},()=>tok(k,s)).join('');
     const gIc=g=>{ const e=Object.entries(g), tot=e.reduce((s,[,v])=>s+v,0), s=tot>=5?17:tot>=3?21:tot===2&&e.length>1?20:25; return `<span class="cg ${tot>=3?'many':''}">${e.map(([k,v])=>rep(k,v,s)).join('')}</span>`; };
     if(c.pick2) return `<span class="cl"><span class="cv2">${tok('M',20)}<b>/</b>${tok('F',20)}</span><i class="car">+</i><span class="cv2">${tok('S',20)}<b>/</b>${tok('W',20)}</span></span>`;
     if(c.ph1){ const top=c.g?gIc(c.g):c.bug?`<span class="cbug">${bug(24)}</span>`:''; return `<span class="cv">${top?`<span class="cl">${top}</span>`:''}<span class="cl">${pent(1)}${ar}${tok('P',22)}</span></span>`; }

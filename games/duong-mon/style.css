@@ -791,3 +791,4 @@ body.dm-land .dm-tabs.side .scr svg{width:18px;height:18px}
 body.dm-land .dm-tabs.side{gap:4px}body.dm-land .dm-tabs.side button[data-mtab]{padding:3px 2px;font-size:9.5px}body.dm-land .dm-tabs.side button[data-mtab] svg{width:18px;height:18px}
 .die3{display:inline-block;vertical-align:middle;object-fit:contain}
 .die3{filter:drop-shadow(0 1px 1.5px rgba(60,35,10,.4)) saturate(1.25) contrast(1.1)}
+.cc .car{display:inline-flex;align-items:center}
