@@ -319,3 +319,10 @@ body.fx-off .st.go{transform:none}
 @media(max-width:620px){.d3-leg{right:8px;top:8px;font-size:11px;padding:6px 8px;min-width:150px}}
 
 .d3-b{max-width:calc(var(--tw,90px) - 4px);white-space:normal;text-align:center}.d3-b .d3-t{justify-content:center;line-height:1.1}.d3-bd{flex-wrap:wrap;justify-content:center}
+/* ô nhận tài nguyên: nằm phía trên tấm, to dễ nhìn */
+.d3-b{padding:7px 12px 6px;border-radius:14px;gap:3px;box-shadow:0 3px 10px rgba(40,25,10,.35)}
+.d3-b .d3-bd svg{transform:scale(1.35);margin:0 4px}
+.d3-b .d3-bd{min-height:34px}
+.d3-t{font-size:14px}
+.d3-bd .mb-q{font-size:19px}.d3-bd .mb-res{font-size:13px}
+@media(max-width:620px){.d3-b{padding:5px 8px 4px}.d3-b .d3-bd svg{transform:scale(1.15);margin:0 2px}.d3-t{font-size:12px}}
