@@ -332,6 +332,11 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .quick-join-form input.code-in{width:86px}
 .rr-h{margin-top:4px}
 @media (max-width:1440px){.greet{display:none}}
+/* thanh trên cùng tự co theo chỗ trống thật: ẩn bớt phần phụ để không bị khung bên phải che */
+.topbar{container-type:inline-size;position:relative;z-index:30}.top-actions{flex:none}
+@container (max-width:1050px){.greet{display:none}}
+@container (max-width:900px){.top-actions .live-pill{display:none}}
+@container (max-width:760px){.topbar>.search-bar{order:3;flex:1 1 100%;max-width:none}}
 @media (max-width:1280px){.right-rail .stat-card{grid-column:1/-1;background:var(--card);border:1.5px solid var(--line);grid-template-columns:120px 1fr}.right-rail .stat-ring{width:110px;height:110px}}
 @media (max-width:860px){.topbar{flex-wrap:wrap}.right-rail .stat-card{grid-template-columns:92px 1fr}}
 @media (prefers-reduced-motion:reduce){.hero-art-box .hs,.hero-text{transition:none}*{scroll-behavior:auto}}
