@@ -31,7 +31,7 @@ const DMUI=(()=>{
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
     /* ---- bàn chung ---- */
     const hParks=`<section class="pn parks"><h4>Thẻ phong cảnh <small>${S.pdeck.length} lá úp</small></h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('Chồng phong cảnh',S.pdeck.length)}</div></section>`;
-    const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.cardBack('Đồ dùng úp',S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
+    const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
     const hCans=`<section class="pn cans"><h4>Quầy bình nước <small>còn ${S.cstack.length} token úp</small></h4><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div>
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
@@ -138,7 +138,7 @@ const DMUI=(()=>{
     if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
     return ''; }
   const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i))},o||{}));
-  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-20, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.62,avail/need).toFixed(3); }); }
+  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-20, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
   function area(S,i,ME){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i);
@@ -164,6 +164,7 @@ const DMUI=(()=>{
     if(e.target.closest('[data-resclose]')&&!e.target.closest('.resbx .row')){ resView=null; render(S,ME,api); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
     if((el=e.target.closest('[data-view]'))){ const v=+el.dataset.view; viewP=v===ME?null:v; render(S,ME,api); return; }
+    if((el=e.target.closest('[data-seainfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.stile.show').forEach(x=>x.classList.remove('show')); if(on) el.classList.add('show'); return; }
     if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.pc.show').forEach(x=>x.classList.remove('show')); if(on) el.classList.add('show'); return; }
     if((el=e.target.closest('[data-pas]'))){ api.act({t:'pas',p:+el.dataset.pas}); return; }
     if(!P) return;
