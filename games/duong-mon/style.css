@@ -819,3 +819,11 @@ body.dm-land .dm-tabs.side{gap:4px}body.dm-land .dm-tabs.side button[data-mtab]{
 .cc.nok{box-shadow:0 0 0 3px #d9393a,0 1px 3px rgba(0,0,0,.3)}
 .cc.nok .cc-in{opacity:.55}
 .cc.pick{box-shadow:0 0 0 3.5px #3f9a45,0 0 14px rgba(80,200,90,.8)}
+/* thẻ Đồ dùng lấp đầy khung */
+.gc{height:220px!important;min-height:0}
+.gc .gc-art{flex:1 1 auto!important;height:auto!important;min-height:80px;background-size:cover;background-position:center}
+.gc .gc-tx{flex:none!important;padding:3px 2px 1px!important}
+.gc-vis{min-height:38px;margin-top:4px}
+.gc-vis svg.tk{width:25px;height:25px}
+.gc>.b,.gc>.pk-act{flex:none}
+.gc.sm{height:auto!important;min-height:220px}
