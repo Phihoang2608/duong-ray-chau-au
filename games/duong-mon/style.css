@@ -834,3 +834,8 @@ body.dm-land .dm-tabs.side{gap:4px}body.dm-land .dm-tabs.side button[data-mtab]{
 /* lều cắm trại nằm ngay dưới ô biểu tượng, trên mặt ô bản đồ */
 .d3-b .d3-camp{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);margin:0;display:flex;align-items:center;justify-content:center;width:26px;height:22px;background:rgba(255,250,236,.95);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .d3-b .d3-camp svg{width:18px!important;height:auto!important;max-height:none}
+.mb-sl{display:inline-flex;margin:0 3px;font-style:normal}.d3-b .d3-bd .mb-sl svg{width:8px!important;height:24px!important;max-height:none!important}
+.mb-ng{display:inline-flex;align-items:center;gap:0}.d3-b .mb-ng svg.tk{width:18px!important;height:18px!important}.d3-b .mb-ng .mb-q{font-size:14px!important}.d3-b .mb-ng .mb-or{margin:0!important;font-size:12px}.d3-b .mb-ng .mb-sl{margin:0 2px}.d3-b .mb-ng .mb-sl svg{height:20px!important}
+.d3-b .mb-ng{zoom:1}.d3-b .mb-ng .mb-tri{width:6px!important;height:8px!important;margin:0 1px!important}.d3-b .mb-ng svg.tk{width:16px!important;height:16px!important}.d3-b .mb-ng .pent{width:15px!important;height:15px!important}.d3-b .mb-ng .mb-sl{margin:0 1px!important}.d3-b .mb-ng .mb-sl svg{width:7px!important;height:18px!important}
+.d3-b .mb-ng svg.tk{width:14px!important;height:14px!important}.d3-b .mb-ng .pent{width:13px!important;height:13px!important}.d3-b .mb-ng svg:last-child{width:11px!important;height:15px!important}.d3-b .d3-bd:has(.mb-ng){padding:0!important;overflow:visible}
+.d3-b .mb-ng{zoom:.88}

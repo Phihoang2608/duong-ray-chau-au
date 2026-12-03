@@ -104,8 +104,8 @@ const DMART=(()=>{
   function bug(s,dim){ s=s||26; return `<svg class="bug" width="${s}" height="${s}" viewBox="0 0 32 32" style="${dim?'opacity:.4;':''}filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><circle cx="16" cy="9" r="5" fill="#2b2b2b"/><path d="M13 5 L10 1.5 M19 5 L22 1.5" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="11" ry="11" fill="#e0453a" stroke="#fff" stroke-width="1.6"/><path d="M16 8.5 V30" stroke="#2b2b2b" stroke-width="1.6"/><circle cx="10.5" cy="16" r="2.2" fill="#2b2b2b"/><circle cx="21.5" cy="16" r="2.2" fill="#2b2b2b"/><circle cx="11.5" cy="23.5" r="1.9" fill="#2b2b2b"/><circle cx="20.5" cy="23.5" r="1.9" fill="#2b2b2b"/><circle cx="13" cy="11" r="1" fill="#fff"/><circle cx="19" cy="11" r="1" fill="#fff"/></svg>`; }
   function badge(s){ s=s||34; return `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#c9553a" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="13.5" fill="#6b6f7a"/>${[0,1,2,3,4,5].map(i=>`<path d="M20 20 L${20+13*Math.cos(i*Math.PI/3)} ${20+13*Math.sin(i*Math.PI/3)} A13 13 0 0 1 ${20+13*Math.cos(i*Math.PI/3+0.8)} ${20+13*Math.sin(i*Math.PI/3+0.8)} Z" fill="${i%2?'#868a94':'#5a5e68'}"/>`).join('')}<g transform="translate(10 10) scale(.62)">${bug(32).replace(/<\/?svg[^>]*>/g,'')}</g></svg>`; }
   function canReward(c){
-    if(c.x==='wild') return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('A',24)}`;
-    if(c.ph) return `<span class="cr-any">?</span><span class="cr-ar">&#8594;</span>${tok('P',24)}`;
+    if(c.x==='wild') return `${pent(1,22)}<span class="cr-ar">&#8594;</span>${tok('A',24)}`;
+    if(c.ph) return `${pent(1,22)}<span class="cr-ar">&#8594;</span>${tok('P',24)}`;
     if(c.die) return die(32,5);
     const e=Object.entries(c.g), n=e.reduce((s,[,v])=>s+v,0), s=n===1?34:n===2?25:19;
     return e.map(([k,v])=>Array.from({length:v},()=>tok(k,s)).join('')).join(''); }
@@ -231,8 +231,8 @@ const DMART=(()=>{
     return `<div class="fsign"><div class="fs-in"><div class="fs-f">${face(true)}</div><div class="fs-b">${face(false)}</div></div></div>`; }
   function stopBadge(k){ const toks=SITE_TOK[k];
     if(toks) return toks.map(x=>tok(x,24)).join('');
-    if(k==='ngam') return `<span class="mb-q">?</span><span class="mb-or">›</span>${tok('P',20)}<span class="mb-or">/</span>${canSmall(14)}`;
-    if(k==='dongvat') return `<span class="mb-q">?</span><span class="mb-or">›</span>${tok('A',24)}`;
+    if(k==='ngam') return `<span class="mb-ng">${pent(1,15)}<svg class="mb-tri" width="7" height="9" viewBox="0 0 7 9"><path d="M0 0 L7 4.5 L0 9Z" fill="#2e2a26"/></svg>${tok('P',17)}<i class="mb-sl"><svg width="10" height="26" viewBox="0 0 10 26"><path d="M8.5 1.5 L1.5 24.5" stroke="#5a4026" stroke-width="2.6" stroke-linecap="round"/></svg></i>${canSmall(13)}</span>`;
+    if(k==='dongvat') return `${pent(1,22)}<span class="mb-or">›</span>${tok('A',24)}`;
     if(k==='xucxac') return die(26,5);
     if(k==='cho') return `${tok('S',18)}<span class="mb-or">›</span>${bootIcon(22)}`;
     if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span><span class="mb-res">Dự trữ</span>`;
