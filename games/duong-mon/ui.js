@@ -1,7 +1,7 @@
 /* THIÊN NHIÊN GỌI MỜI — giao diện */
 const DMUI=(()=>{
   const A=DMART, DM_SEASON_N=['Mùa xuân','Mùa hạ','Mùa thu']; let root=null, api=null, S0=null, ME0=-1;
-  let preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
+  let fireAsk=null, lastGx=null, lastDfx=null, preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
   const $=s=>document.querySelector(s);
   const K=['F','M','S','W','A'];
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
@@ -73,10 +73,9 @@ const DMUI=(()=>{
     if(S.phase==='over'){ const rows=S.seats.map((s,i)=>({s,i,c:DM.score(S,i,true)})).sort((a,b)=>b.c.total-a.c.total);
       h+=`<div class="dm-ov"><div class="bx res"><h3>${esc(S.seats[S.winner].name)} thắng!</h3><table><tr><th></th><th>Phong cảnh</th><th>Ảnh</th><th>Thưởng ảnh</th><th>Đam mê</th><th>Mùa thu</th><th>Đi đầu</th><th>Tổng</th></tr>${rows.map(r=>`<tr class="${r.i===ME?'me':''}"><td><span class="rdot" style="background:${pcol(r.i)}"></span>${esc(nmOf(S,r.i,ME))}<small>${S.P[r.i].pas!=null?DM_PAS[S.P[r.i].pas].name+(S.P[r.i].pflip?'':' (chưa xong)'):''}</small></td><td>${r.c.parks}</td><td>${r.c.photos}</td><td>${r.c.pbonus}</td><td>${r.c.pas}</td><td>${r.c.fall}</td><td>${r.c.first}</td><td><b>${r.c.total}</b></td></tr>`).join('')}</table>
         ${API.mode()!=='client'?'<button class="b big go" data-again>Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới…</p>'}</div></div>`; }
-    let dice3d=null; if(S.fx&&S.fx.t==='dice'&&S.fx.n!==diceShown&&use3d){ diceShown=S.fx.n; const f0=S.fx.f[0];
-      dice3d=[f0,`<b>${esc(nmOf(S,S.fx.seat,ME))} tung xúc xắc</b>${DM.DICE.map((d,f)=>`<div class="lg ${f===f0?'hit':''}"><span class="lg-n">${f+1}</span><i>›</i><span class="lg-r">${A.diceFace(f,18)}</span><span>${d.t}</span></div>`).join('')}`]; }
-    if(S.fx&&S.fx.t==='dice'&&S.fx.n!==diceShown){ diceShown=S.fx.n; h+=`<div class="dm-dice"><div class="dd-box"><div class="dd-roll">${A.die(64,1+Math.floor(Math.random()*6))}</div><div class="dd-res">${S.fx.f.map(f=>`<span>${A.die(34,f+1)}<i>›</i>${A.diceFace(f,30)}<b>${DM.DICE[f].t}</b></span>`).join('')}</div><small>${esc(S.seats[S.fx.seat].name)} tung xúc xắc</small></div></div>`; }
-    root.innerHTML=h; fitRows(); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    let dice3d=null;
+    if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
+    root.innerHTML=h; fitRows(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -138,6 +137,33 @@ const DMUI=(()=>{
     if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
     return ''; }
   const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i))},o||{}));
+  /* ---------- hoạt ảnh xúc xắc và nhận tài nguyên (công khai cho mọi người) ---------- */
+  const DIE_ROT=['rotateX(0deg) rotateY(0deg)','rotateY(-180deg)','rotateY(-90deg)','rotateY(90deg)','rotateX(-90deg)','rotateX(90deg)'];
+  const DIE_FACE=['rotateY(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+  function cube(f){ return `<div class="dcube"><div class="dc-in" data-f="${f}">${DM.DICE.map((d,i)=>`<div class="dc-f" style="transform:${DIE_FACE[i]} translateZ(34px)">${A.diceFace(i,i===2?24:26)}</div>`).join('')}</div></div>`; }
+  const rc=sel=>{ const e=document.querySelector(sel); return e?e.getBoundingClientRect():null; };
+  function flyTok(from,to,k,delay){ if(!from||!to) return; const el=document.createElement('div'); el.className='dmfly'; el.innerHTML=A.tok(k,34);
+    const x0=from.left+from.width/2-17, y0=from.top+from.height/2-17, x1=to.left+to.width/2-17, y1=to.top+to.height/2-17; Object.assign(el.style,{left:x0+'px',top:y0+'px'}); document.body.appendChild(el);
+    el.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${(x1-x0)*.3}px,${(y1-y0)*.3-70}px) scale(1.35)`,opacity:1,offset:.35},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.6)`,opacity:1,offset:.9},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.2)`,opacity:0}],{duration:1150,delay,easing:'cubic-bezier(.35,.1,.3,1)',fill:'both'}).onfinish=()=>el.remove(); }
+  function popBadge(to,k,n,delay){ if(!to) return; const b=document.createElement('div'); b.className='dmbadge'; b.innerHTML=A.tok(k,22)+'<b>+'+n+'</b>'; Object.assign(b.style,{left:(to.left+to.width*.55)+'px',top:(to.top+to.height*.2)+'px',animationDelay:delay+'ms'}); document.body.appendChild(b); setTimeout(()=>b.remove(),2300+delay); }
+  function fxAnim(S,ME){ const esc=api.esc; let diceDelay=0, dieRect=null;
+    if(lastDfx===null){ lastDfx=S.dfx?S.dfx.n:0; lastGx=S.gx?S.gx.n:0; return; }
+    if(S.dfx&&S.dfx.n!==lastDfx){ lastDfx=S.dfx.n; { const D=S.dfx;
+      document.querySelectorAll('.dmdice').forEach(x=>x.remove()); const o=document.createElement('div'); o.className='dmdice';
+      const who=D.seat===ME?'Bạn':esc(S.seats[D.seat].name);
+      const res=D.r.map(r=>{ const d=DM.DICE[r.f]; return `<div class="dd-line">${A.diceFace(r.f,22)}<span>Ra mặt <b>${d.t}</b> → ${d.can?(r.alt?'bình nước đã đầy nên nhận 1 Nước thay thế':'nhận 1 Bình nước (tự chọn ô đặt vào hàng bình nước)'):'nhận '+d.t+' vào ba lô'}.</span></div>`; }).join('');
+      o.innerHTML=`<div class="dd-card" style="--pc:${pcol(D.seat)}"><div class="dd-hd"><b>${who}</b> tung xúc xắc <small>(${esc(D.why)})</small></div><div class="dd-cubes">${D.r.map(r=>cube(r.f)).join('')}</div><div class="dd-out">${res}</div>
+        <div class="dd-leg">${DM.DICE.map((d,i)=>`<span class="${D.r.some(r=>r.f===i)?'hit':''}">${A.diceFace(i,16)}<small>${d.t}</small></span>`).join('')}</div><small class="dd-x">Xúc xắc 6 mặt, mỗi mặt là 1 phần thưởng. Bấm để đóng.</small></div>`;
+      document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
+      o.querySelectorAll('.dc-in').forEach((c,i)=>{ const f=+c.dataset.f; c.animate([{transform:`rotateX(${720+Math.random()*360}deg) rotateY(${540+Math.random()*360}deg) translateY(-120px)`},{transform:`rotateX(${Math.random()*40}deg) rotateY(${Math.random()*40}deg) translateY(10px)`,offset:.8},{transform:DIE_ROT[f]}],{duration:1300,delay:i*150,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}); });
+      try{ SFX.clack&&SFX.clack(2); }catch(e){}
+      setTimeout(()=>o.classList.add('done'),1400); setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),500); },5200);
+      diceDelay=1500; dieRect=o.querySelector('.dd-cubes').getBoundingClientRect(); } }
+    if(S.gx&&S.gx.n!==lastGx){ lastGx=S.gx.n; {
+      const src=dieRect&&diceDelay?dieRect:(S.fx&&S.fx.t==='move'?rc(`.d3-b[data-i="${S.fx.to}"]`)||rc('#dm3dSlot'):rc('#dm3dSlot')||rc('.dm-hint'));
+      const by={}; S.gx.list.forEach(x=>{ const key=x.seat+':'+x.k; by[key]=(by[key]||0)+x.n; });
+      let j=0; Object.entries(by).forEach(([key,n])=>{ const [seat,k]=key.split(':'); const to=(+seat===ME&&rc('.iv-pack .tk-row'))||rc(`.pl[data-view="${seat}"]`);
+        for(let c=0;c<Math.min(n,5);c++) flyTok(src,to,k,diceDelay+(j++)*140); popBadge(to,k,n,diceDelay+j*140+900); }); } } }
   function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-20, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
@@ -156,7 +182,7 @@ const DMUI=(()=>{
         <div><div class="iv-lb">Thẻ phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,14)+sy[k]).join(' ')}</small></div><div class="row sm">${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div></div></div>`; }
   function sound(S,ME){ if(!S.fx||S.fx.n===lastFx) return; const first=lastFx===0; lastFx=S.fx.n; if(first) return; try{ if(typeof SFX==='undefined') return; const t=S.fx.t;
     if(t==='move') SFX.stone(); else if(t==='park') SFX.chime(); else if(t==='photo') SFX.flip(); else if(t==='gear') SFX.draw(); else if(t==='can') SFX.pop(); else if(t==='season') SFX.horn(); else if(t==='over') SFX.fanfare&&SFX.fanfare(); }catch(e){} }
-  function clickTo(to){ const S=S0, ME=ME0; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(!m) return; if(m.fire) api.toast('Dập lửa trại để vào điểm đã có người'); api.act({t:'move',h:selH,to}); }
+  function clickTo(to,ok){ const S=S0, ME=ME0; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(!m) return; if(m.fire&&!ok){ fireAsk={h:selH,to}; render(S0,ME0,api); return; } fireAsk=null; api.act({t:'move',h:selH,to}); }
   window.addEventListener('dm3d-ready',()=>{ if(S0&&api) render(S0,ME0,api); });
   function onClick(e){ const S=S0, ME=ME0; if(!S) return; const P=ME>=0?S.P[ME]:null; let el;
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
@@ -176,6 +202,8 @@ const DMUI=(()=>{
     if(e.target.closest('[data-pay]')){ api.act({t:'pay',toks:Object.assign({},pick)}); return; }
     if((el=e.target.closest('[data-cvis]'))){ api.act({t:'can',i:+el.dataset.cvis}); return; }
     if(e.target.closest('[data-vphoto]')||e.target.closest('[data-ephoto]')){ api.act({t:'photo',toks:Object.assign({},pick)}); return; }
+    if(e.target.closest('[data-fireok]')){ const fa=fireAsk; fireAsk=null; if(fa){ selH=fa.h; clickTo(fa.to,true); } return; }
+    if(e.target.closest('[data-firecancel]')){ fireAsk=null; render(S0,ME0,api); return; }
     if((el=e.target.closest('[data-campq]'))){ api.act({t:el.dataset.campq}); return; }
     if((el=e.target.closest('[data-cell]'))){ api.act({t:'cell',i:+el.dataset.cell}); return; }
     if((el=e.target.closest('[data-ccan]'))){ api.act({t:'ccan',i:+el.dataset.ccan}); return; }

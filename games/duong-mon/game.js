@@ -152,7 +152,9 @@ const DM=(()=>{
   /* ----- nhận tài nguyên ----- */
   function gain(S,seat,k,n){ const P=S.P[seat]; if(!n) return;
     if((k==='F'||k==='M')&&pasG(P,'swapA')&&DM_PAS[P.pas].x===k) k='A';
-    P.t[k]+=n; if(k==='W') P.gw+=n; }
+    P.t[k]+=n; if(k==='W') P.gw+=n;
+    /* sự kiện nhận tài nguyên (cho hoạt ảnh), gộp theo từng lần áp dụng hành động */
+    if(!S.gx||S.gx.b!==S.aid){ S.gseq=(S.gseq||0)+1; S.gx={b:S.aid,n:S.gseq,list:[]}; } S.gx.list.push({seat,k,n}); }
   function gainG(S,seat,g){ Object.entries(g||{}).forEach(([k,v])=>gain(S,seat,k,v)); }
   function takeCan(S,from){ let cid;
     if(from!=null&&from>=0){ cid=S.cvis[from]; if(cid==null) return null; S.cvis.splice(from,1); if(S.cstack.length) S.cvis.push(S.cstack.pop()); }
@@ -166,9 +168,12 @@ const DM=(()=>{
   /* bình nước nhận được (thẻ phong cảnh, xúc xắc, thưởng mùa) vào hàng chờ: người chơi tự chọn ô đặt */
   function gainCan(S,seat,from){ const P=S.P[seat]; P.canQ=P.canQ||[]; if(emptyN(P)<=P.canQ.length){ S.log.unshift(nm(S,seat)+' đã đầy bình nước.'); return false; }
     const cid=takeCan(S,from); if(cid==null) return false; P.canQ.push(cid); S.log.unshift(nm(S,seat)+' nhận 1 Bình nước, chọn ô đặt.'); return true; }
-  function rollDie(S,seat,why){ const f=Math.floor(Math.random()*6), d=DM_DICE[f];
-    if(d.can){ if(!gainCan(S,seat)) gain(S,seat,'W',1); } else gainG(S,seat,d.g);
-    S.log.unshift(nm(S,seat)+' tung xúc xắc'+(why?' ('+why+')':'')+': '+d.t+'.'); fx(S,{t:'dice',f:[f],seat}); return f; }
+  function rollDie(S,seat,why){ const f=Math.floor(Math.random()*6), d=DM_DICE[f]; let alt=false;
+    if(d.can){ if(!gainCan(S,seat)){ gain(S,seat,'W',1); alt=true; } } else gainG(S,seat,d.g);
+    S.log.unshift(nm(S,seat)+' tung xúc xắc'+(why?' ('+why+')':'')+': '+d.t+(alt?' (bình nước đầy, nhận 1 Nước thay)':'')+'.');
+    /* sự kiện xúc xắc riêng, công khai cho mọi người; nhiều lần tung trong 1 hành động được gộp */
+    if(!S.dfx||S.dfx.b!==S.aid||S.dfx.seat!==seat){ S.dseq=(S.dseq||0)+1; S.dfx={b:S.aid,n:S.dseq,seat,why:why||'Điểm Xúc xắc',r:[]}; } S.dfx.r.push({f,alt});
+    fx(S,{t:'dice',f:[f],seat}); return f; }
   function takeBug(S,seat){ if(S.bug!==seat){ S.bug=seat; S.log.unshift(nm(S,seat)+' lấy huy hiệu Bọ rùa.'); } }
 
   /* ----- chi phí thẻ phong cảnh ----- */
@@ -343,7 +348,7 @@ const DM=(()=>{
     S.winner=w; S.log.unshift(nm(S,w)+' thắng với '+b+' điểm!'); fx(S,{t:'over'}); }
 
   /* ----- áp dụng hành động ----- */
-  function apply(S,seat,a,t){ if(!S||!a) return false; const P=S.P[seat]; if(!P) return false; const who=nm(S,seat);
+  function apply(S,seat,a,t){ if(!S||!a) return false; S.aid=(S.aid||0)+1; const P=S.P[seat]; if(!P) return false; const who=nm(S,seat);
     if(S.phase==='passion'){ if(a.t!=='pas'||P.pas!=null||P.popts.indexOf(a.p)<0) return false; P.pas=a.p; checkPasDone(S,t); return true; }
     if(S.phase!=='play'||seat!==S.turn) return false;
     const E=E_(S), pd=S.pend;
@@ -439,7 +444,7 @@ const DM=(()=>{
     return null; }
   /* hết 30 giây ở điểm ngắm cảnh: tự chọn Bình nước; hết 30 giây đặt bình: tự lấp theo hàng ngang */
   const PICK_MS=30000;
-  function tick(S,t){ const pd=S.pend; if(S.phase!=='play'||!pd||!pd.at||t-pd.at<PICK_MS) return false; const seat=S.turn, P=S.P[seat];
+  function tick(S,t){ S.aid=(S.aid||0)+1; const pd=S.pend; if(S.phase!=='play'||!pd||!pd.at||t-pd.at<PICK_MS) return false; const seat=S.turn, P=S.P[seat];
     if(pd.k==='vista'){ if(firstEmpty(P)&&(S.cvis.length||S.cstack.length)&&apply(S,seat,{t:'can',i:S.cvis.length?0:-1},t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn Bình nước.'); return true; }
       const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)) return true; S.pend=null; afterAction(S,seat,t); return true; }
     if(pd.k==='campq'||pd.k==='camp'||pd.k==='cstep'){ const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn.'); return true; } S.pend=null; afterAction(S,seat,t); return true; }
