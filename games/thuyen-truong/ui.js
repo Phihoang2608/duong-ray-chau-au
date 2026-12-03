@@ -37,7 +37,7 @@ const TTUI=(()=>{
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
-    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-bhead">`;
+    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-bhead">`;
     B.cols.forEach((cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
       h+=`<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; });
     h+='</div><div class="tt-grid">';
@@ -49,7 +49,7 @@ const TTUI=(()=>{
           h+=`<div class="cell tile${pk?' pickable':''}${np?' newp':''}${infoSel&&infoSel.c===c&&infoSel.k===k?' infoed':''}" data-c="${c}" data-k="${k}" data-f="${f}">${img(f)}</div>`; }
         else{ const next=k===col.length, gh=next&&selCol===c&&canPlace&&S.cur;
           h+=`<div class="cell slot${next?' next':''}${gh?' ghost':''}" data-slot="${c}">${gh?img(G.face(S.cur),'g'):''}</div>`; } }); }
-    return h+'</div>'; }
+    return h+'</div></div>'; }
 
   function curCard(S,ME,flipAnim){
     if(!S.cur) return `<div class="tt-cur empty"><div class="pile"><img src="${AS}bag.webp" alt=""><span>Còn <b>${S.bag.length}</b> thẻ trong túi</span></div></div>`;
