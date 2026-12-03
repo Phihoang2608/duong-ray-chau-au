@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script src="core/beta.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
@@ -367,6 +368,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-gh span{font-size:13px;color:var(--slate)}
 .side-games .sg-h{font-size:11.5px;font-weight:700;color:var(--slate);text-transform:none;padding:10px 8px 4px;letter-spacing:.02em}
 .side-games .sg-h:first-child{padding-top:2px}
+.g-beta{position:absolute;left:10px;bottom:10px;z-index:3;background:linear-gradient(#ffd56a,#e2ad2e);color:#3a0c12;font-weight:800;letter-spacing:.12em;font-size:12px;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.g-card.lock .g-cover>img,.g-card.lock .g-cover>video{filter:grayscale(.45) brightness(.85)}
+.beta-foot span{color:#b86a00;font-weight:600}
 </style>
 </head>
 <body>
@@ -689,10 +693,16 @@ function ensureName(){
 
 function favs(){ try{ return JSON.parse(localStorage.getItem('pbg-fav')||'[]'); }catch(e){ return []; } }
 function card(g,isFav){
+  const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
+  if(lock) return `<div class="g-card beta lock" data-gid="${g.id}">
+      <div class="g-cover">${THUMBS[g.id]?THUMBS[g.id]():''}<span class="g-beta">BETA</span><span class="g-tag">${g.players} người</span>
+        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button></div>
+      <div class="g-body"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="g-foot beta-foot"><span>🔒 Đang thử nghiệm, sắp mở cho mọi người</span></div></div></div>`;
+  if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
         ${THUMBS[g.id]?THUMBS[g.id]():''}
-        <span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
+        ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
         ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button><button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
@@ -903,5 +913,6 @@ setTimeout(glLive,1500);
 })();
 </script>
 <script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=8'; a.onload=go; document.head.appendChild(a); } }</script>
+<script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
 </body>
 </html>
