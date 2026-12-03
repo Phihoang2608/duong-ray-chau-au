@@ -56,7 +56,7 @@ const DMUI=(()=>{
     /* ---- nhật ký ---- */
     h+=`<div class="dm-log"><button class="b sm" data-log>${showLog?'Ẩn':'Xem'} nhật ký</button>${(showLog?S.log.slice(0,30):S.log.slice(0,3)).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
     /* ---- chọn Đam mê ---- */
-    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p>Bấm vào thẻ để xem giải thích. Giữ 1 thẻ. Hoàn thành yêu cầu thì lật lên, chọn 1 trong 2: hiệu ứng đồ dùng (dùng đến hết game) hoặc thưởng điểm cuối game.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
+    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p>Mặt sau (đang thấy) là điều kiện, mọi người đều nhìn thấy. Đạt điều kiện thì thẻ tự lật sang mặt trước để nhận ưu đãi. Bấm vào thẻ để xem giải thích.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
     /* ---- kết quả ---- */
     if(S.phase==='over'){ const rows=S.seats.map((s,i)=>({s,i,c:DM.score(S,i,true)})).sort((a,b)=>b.c.total-a.c.total);
       h+=`<div class="dm-ov"><div class="bx res"><h3>${esc(S.seats[S.winner].name)} thắng!</h3><table><tr><th></th><th>Phong cảnh</th><th>Ảnh</th><th>Thưởng ảnh</th><th>Đam mê</th><th>Mùa thu</th><th>Đi đầu</th><th>Tổng</th></tr>${rows.map(r=>`<tr class="${r.i===ME?'me':''}"><td><span class="rdot" style="background:${pcol(r.i)}"></span>${esc(nmOf(S,r.i,ME))}<small>${S.P[r.i].pas!=null?DM_PAS[S.P[r.i].pas].name+(S.P[r.i].pflip?'':' (chưa xong)'):''}</small></td><td>${r.c.parks}</td><td>${r.c.photos}</td><td>${r.c.pbonus}</td><td>${r.c.pas}</td><td>${r.c.fall}</td><td>${r.c.first}</td><td><b>${r.c.total}</b></td></tr>`).join('')}</table>
@@ -114,7 +114,7 @@ const DMUI=(()=>{
     if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
     return ''; }
   function area(S,i,ME){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i);
-    const pasShow=P.pas!=null&&(mine||P.pflip);
+    const pasShow=P.pas!=null;
     return `<div class="dm-inv ${mine?'':'other'}" style="--pc:${col}"><div class="iv-hd"><h4>${mine?'Hành trang của bạn':'Hành trang của '+esc(S.seats[i].name)}</h4>${!mine?'<button class="b sm" data-view="'+ME+'">Về hành trang của bạn</button>':''}
         <span class="hkst">${P.h.map(x=>`<span>${A.hiker(col,16)} ${x===0?'Đầu đường':x>=S.trail.length-1?'Cuối đường':DM_SITE_N[S.trail[x]]}</span>`).join('')}<span>${A.fire(P.fire,18)} ${P.fire?'Lửa còn cháy':'Lửa đã tắt'}</span>${S.bug===i?`<span>${A.bug(18)} Bọ rùa</span>`:''}</span></div>
       <div class="iv-main">

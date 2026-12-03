@@ -424,3 +424,21 @@ body.fx-off .st.go{transform:none}
 @media(max-width:620px){.pc-tip{left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:200px}.iv-gear .pc .pc-tip{right:auto}}
 .dm-ov .bx:has(.pc-pick){overflow:visible;max-height:none}.pc-tip span:has(i){display:block}.yrs .pc-tip{z-index:60}
 .yrs .pc-pick:first-child .pc-tip{left:auto;right:calc(100% + 12px);top:0;transform:none}.yrs .pc-pick:last-child .pc-tip{left:calc(100% + 12px);top:0;transform:none}@media(max-width:620px){.yrs .pc-pick .pc-tip{left:50%!important;right:auto!important;top:calc(100% + 8px)!important;transform:translateX(-50%)!important}}
+/* Đam mê 2 mặt: mặt sau = điều kiện (ai cũng thấy), mặt trước = ưu đãi */
+.pc{display:flex;flex-direction:column;gap:5px}
+.pc .pc-art{position:relative;aspect-ratio:1/1}
+.pc.down .pc-art{filter:saturate(.55) brightness(.92)}
+.pc.down{background:repeating-linear-gradient(45deg,var(--pcc) 0 8px,color-mix(in srgb,var(--pcc) 80%,#000) 8px 16px)}
+.pc-ic{display:flex;align-items:center;justify-content:center;gap:3px;background:#fffbe8;border-radius:9px;padding:4px 4px;min-height:32px;flex-wrap:wrap}
+.pc-ic i{font-style:normal;font-weight:800;color:#8a6a45}
+.pc-ic .nx{font:800 15px "Baloo 2",sans-serif;color:#3a2a1a}
+.pc-ic .pz{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:#f2c43a;color:#5a3300;font:800 14px "Baloo 2",sans-serif;box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.3)}
+.pc-ic .minus{font:800 20px "Baloo 2",sans-serif;color:#c9393a;margin:0 -1px}
+.pc-ic .eq{font-weight:800}
+.pkx{position:relative;display:inline-flex}.pkx-t{position:absolute;right:-6px;bottom:-4px}
+.sm-pk{margin-left:-4px;margin-top:10px}
+.pc-star,.pc-lock{position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#fffbe8;color:var(--pcc);display:flex;align-items:center;justify-content:center;font:800 15px "Baloo 2",sans-serif;box-shadow:0 0 0 2px var(--pcc)}
+.pc-next{position:absolute;right:-7px;top:-7px;transform:scale(.85)}
+.pc-next .pz{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f2c43a;color:#5a3300;font:800 13px "Baloo 2",sans-serif;box-shadow:0 0 0 2px #fff}
+.pc-next svg{background:#fffbe8;border-radius:50%;padding:3px;box-shadow:0 0 0 2px var(--pcc)}
+.pc-fx{display:none}

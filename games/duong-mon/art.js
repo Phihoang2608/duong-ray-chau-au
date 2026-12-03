@@ -98,9 +98,14 @@ const DMART=(()=>{
     return `<div class="stile s${se.s} ${o.cls||''}" style="--tc:${SEA_COL[se.s]}" title="${DM_SEA_TXT(se)}"><span class="stl-n">${se.name}</span><span class="stl-r"><small>${se.s<2?'Nhiều nhất':'Nhiều nhất trên thẻ'}</small>${tok(se.need,20)}<i>›</i>${rew}</span></div>`; }
   function seasonCard(sid){ return seasonTile(sid); }
   const PAS_COL=['#f2b51a','#2fa3d8','#3f9a45','#e07a2a','#9acd32','#8a5a3a','#7a5ac0','#e05a9a','#d9393a','#1f5f9a'];
-  function pasCard(pid,o){ o=o||{}; const p=DM_PAS[pid]; const fx=o.flip==='gear'?`${bootIcon(16)}`:o.flip==='end'?`${parkIcon(14)}`:'';
-    const tip=`<b>${p.name}</b><span><i>Yêu cầu:</i> ${DM_PAS_REQ(p)}</span><span>${bootIcon(13)} ${DM_PAS_GEAR(p)}</span><span>${parkIcon(12)} ${DM_PAS_END(p)}</span>${o.flip?`<span class="on">Đã chọn: ${o.flip==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p)}</span>`:''}`;
-    return `<div class="pc ${o.cls||''} ${o.flip?'flip':''}" ${o.attr||''} data-pasinfo="${pid}" style="--pcc:${PAS_COL[pid]}"><div class="pc-art" style="background-image:url(assets/pas/p${pid}.webp?v=1)"></div>${fx?`<span class="pc-fx">${fx}</span>`:''}<div class="pc-tip">${tip}</div>${o.foot||''}</div>`; }
+  const ptsC=n=>`<span class="pz">+${n}</span>`, nX=n=>n>1?`<span class="nx">${n}×</span>`:'';
+  const pkX=x=>`<span class="pkx">${parkIcon(18)}${x?`<span class="pkx-t">${tok(x,13)}</span>`:''}</span>`;
+  function pasReqIc(p){ const r=p.req; return ({park:()=>nX(r.n)+pkX(r.x), sym:()=>nX(r.n)+tok(r.x,20)+`<span class="sm-pk">${parkIcon(13)}</span>`, gear:()=>nX(r.n)+bootIcon(20), wph:()=>tok('A',20)+'<i>›</i>'+tok('P',20), ia:()=>nX(r.n)+pkX()+bolt(16)})[r.k](); }
+  function pasFxIc(p){ if(p.fix==='end') return ptsC(1)+'<i>/</i>'+({park:()=>pkX(p.ex), sym2:()=>`<span class="nx">2×</span>`+tok(p.ex,20), gear:()=>bootIcon(20), ph3:()=>`<span class="nx">3×</span>`+tok('P',20), ia:()=>pkX()+bolt(16)})[p.ek]();
+    return ({disc:()=>pkX()+`<span class="minus">−</span>`+tok(p.x,20), swapA:()=>tok(p.x,20)+'<i>›</i>'+tok('A',20), freegear:()=>bootIcon(20)+`<span class="eq">=</span><span class="pz z">0</span>`, wph2:()=>tok('A',20)+'<i>›</i>'+tok('P',18)+tok('P',18), iadie:()=>bolt(16)+'<i>+</i>'+die(20,5), filldie:()=>tok('W',20)+'<i>+</i>'+die(20,5)})[p.gk](); }
+  function pasCard(pid,o){ o=o||{}; const p=DM_PAS[pid], up=!!o.flip;
+    const tip=`<b>${p.name}</b><span><i>Điều kiện lật thẻ:</i> ${DM_PAS_REQ(p)}</span><span><i>Ưu đãi khi lật:</i> ${p.fix==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p)}</span>${up?'<span class="on">Đã lật, ưu đãi đang có hiệu lực</span>':''}`;
+    return `<div class="pc ${up?'up':'down'} ${o.cls||''}" ${o.attr||''} data-pasinfo="${pid}" style="--pcc:${PAS_COL[pid]}"><div class="pc-art" style="background-image:url(assets/pas/p${pid}.webp?v=1)">${up?`<span class="pc-star">★</span>`:`<span class="pc-lock">?</span>`}</div><div class="pc-ic">${up?pasFxIc(p):pasReqIc(p)}</div>${up?'':`<div class="pc-next" title="Khi lật">${p.fix==='end'?ptsC('?'):bootIcon(14)}</div>`}<div class="pc-tip">${tip}</div>${o.foot||''}</div>`; }
   /* ---------- BẢN ĐỒ: phong cảnh nhìn từ trên cao, mỗi điểm dừng một vùng đất ---------- */
   const BIO={dongvat:'#c9a052',xucxac:'#8fb35a',cho:'#5a8a3f',tram:'#6f8f4a',dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
   function biome(k,x,w,h,seed){ const R=rnd(seed+7), g=[]; const base=BIO[k]||'#8a9a6a';

@@ -79,7 +79,7 @@ const DM_PAS=[
  {name:'Sưu tầm',req:{k:'gear',n:2},gk:'freegear',ek:'gear'},
  {name:'Nhiếp ảnh động vật',req:{k:'wph'},gk:'wph2',ek:'ph3'},
  {name:'Phiêu lưu',req:{k:'ia',n:2},gk:'iadie',ek:'ia'},
- {name:'Bơi lội',req:{k:'sym',x:'W',n:3},gk:'filldie',ek:'sym2',ex:'W'}].map((p,id)=>Object.assign(p,{id}));
+ {name:'Bơi lội',req:{k:'sym',x:'W',n:3},gk:'filldie',ek:'sym2',ex:'W'}].map((p,id)=>Object.assign(p,{id,fix:['end','gear','end','gear','end','gear','end','end','gear','gear'][id]}));
 const DM_PAS_REQ=p=>({park:`Mua ${p.req.n} thẻ phong cảnh có ít nhất 1 ${DM_TN[p.req.x]} trong chi phí`,sym:`Có ${p.req.n} biểu tượng ${DM_TN[p.req.x]} trên các thẻ phong cảnh đã mua`,gear:`Mua ${p.req.n} Đồ dùng`,wph:'Dùng 1 Động vật để chụp ảnh',ia:`Mua ${p.req.n} thẻ phong cảnh có hành động tức thì`})[p.req.k];
 const DM_PAS_GEAR=p=>({disc:`Từ nay mọi thẻ phong cảnh bớt 1 ${DM_TN[p.x]}.`,swapA:`Mỗi lần nhận ${DM_TN[p.x]}, nhận Động vật thay thế.`,freegear:'Từ nay mua Đồ dùng miễn phí.',wph2:'Chụp ảnh bằng 1 Động vật được 2 Ảnh.',iadie:'Mua thẻ có hành động tức thì: tung thêm xúc xắc.',filldie:'Mỗi lần đổ Nước vào bình: tung thêm xúc xắc.'})[p.gk];
 const DM_PAS_END=p=>({park:`Cuối game: +1 điểm cho mỗi thẻ phong cảnh có ${DM_TN[p.ex]}.`,sym2:`Cuối game: +1 điểm cho mỗi 2 biểu tượng ${DM_TN[p.ex]} trên thẻ đã mua.`,gear:'Cuối game: +1 điểm cho mỗi Đồ dùng.',ph3:'Cuối game: +1 điểm cho mỗi 3 Ảnh.',ia:'Cuối game: +1 điểm cho mỗi thẻ có hành động tức thì.'})[p.ek];
@@ -225,6 +225,7 @@ const DM=(()=>{
   function payToks(P,toks,n){ let s=0; for(const k of DM_TOK){ const v=+(toks&&toks[k])||0; if(v<0||v>P.t[k]) return false; s+=v; } if(s!==n) return false; DM_TOK.forEach(k=>P.t[k]-=(+(toks[k])||0)); return true; }
 
   /* ----- đam mê ----- */
+  function pasFlip(S,seat){ const P=S.P[seat], p=DM_PAS[P.pas]; P.pflip=p.fix; S.log.unshift(nm(S,seat)+' hoàn thành Đam mê '+p.name+', lật thẻ: '+(p.fix==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p))); fx(S,{t:'gear'}); }
   function pasDone(P){ if(P.pas==null) return false; const r=DM_PAS[P.pas].req, sy=syms(P);
     return {park:()=>P.parks.filter(id=>DM_PARKS[id].c[r.x]>0).length>=r.n, sym:()=>sy[r.x]>=r.n, gear:()=>P.gear.length>=r.n, wph:()=>P.wph, ia:()=>P.parks.filter(id=>DM_PARKS[id].ia).length>=r.n}[r.k](); }
   function pasPts(P){ if(P.pflip!=='end') return 0; const p=DM_PAS[P.pas], sy=syms(P);
@@ -232,7 +233,7 @@ const DM=(()=>{
 
   /* ----- vòng lượt ----- */
   function afterAction(S,seat,t){ const P=S.P[seat];
-    if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return; }
+    if(P.pas!=null&&!P.pflip&&pasDone(P)) pasFlip(S,seat);
     if(canFillAny(P)){ S.pend={k:'can'}; return; }
     finishTurn(S,seat,t); }
   const canFillAny=P=>P.gw>0&&P.t.W>0&&P.cans.some((row,r)=>!P.rowUsed[r]&&(row[0]!=null||row[1]!=null));
@@ -310,7 +311,7 @@ const DM=(()=>{
         S.log.unshift(who+' hoàn thành Đam mê '+DM_PAS[P.pas].name+' và chọn '+(a.c==='gear'?'hiệu ứng đồ dùng':'thưởng cuối game')+'.'); fx(S,{t:'gear'}); afterAction(S,seat,t); return true;
       case 'can': if(a.t==='done'){ finishTurn(S,seat,t); return true; }
         if(a.t!=='fill'||!fillRow(S,seat,a.r)) return false;
-        if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return true; }
+        if(P.pas!=null&&!P.pflip&&pasDone(P)) pasFlip(S,seat);
         if(!canFillAny(P)) finishTurn(S,seat,t); return true; }
     return false; }
 
