@@ -193,8 +193,8 @@ const DMART=(()=>{
     return s+'</svg>'; }
   const PIPS=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
   /* xúc xắc tài nguyên 3D: khối lập phương, mỗi mặt là một phần thưởng (không có chấm số) */
-  function die(s,n){ s=s||26; return `<img class="die3" src="assets/ui/die.webp?v=1" width="${s}" height="${s}" alt="Xúc xắc" draggable="false">`; }
-  function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
+  function die(s,n){ s=s||26; return `<img class="die3" src="assets/ui/die.webp?v=2" width="${s}" height="${s}" alt="Xúc xắc" draggable="false">`; }
+  function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(Math.round((s||22)*.8)); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
   /* ---------- khu cắm trại ---------- */
   function pent(n,s){ s=s||24; return `<svg class="pent" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.2 23 9.3 18.9 22.6H5.1L1 9.3z" fill="#2e2a26"/><text x="12" y="18" text-anchor="middle" font-family="Baloo 2,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">${n}</text></svg>`; }
   function campIc(c){ const ar='<i class="car">▸</i>', rep=(k,n,s)=>Array.from({length:n},()=>tok(k,s)).join('');
