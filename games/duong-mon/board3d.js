@@ -204,7 +204,8 @@ function placeOverlay(){ if(!state) return; const w=root.clientWidth,h=root.clie
   const a=new THREE.Vector3(-TW/2,0,TD/2).add(posOf(5)).project(camera), b2=new THREE.Vector3(TW/2,0,TD/2).add(posOf(5)).project(camera); const tpx=Math.max(40,Math.round((b2.x-a.x)*.5*w)); if(overlay._tw!==tpx){ overlay._tw=tpx; overlay.style.setProperty('--tw',tpx+'px'); }
   overlay.querySelectorAll('[data-i]').forEach(el=>{ const i=+el.dataset.i; v.copy(posOf(i)); v.z-=TD*.5+0.1; v.y+=0.05; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const rx=Math.round(x), ry=Math.round(y); if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-100%)`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; }); }
 function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
-  [0,10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
+  [10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
+  if(!tiles[0].top.map){ tiles[0].top.map=mk(paint('dau',season)); new THREE.TextureLoader().load('assets/trail/dau.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tiles[0].top.map=tex; tiles[0].top.needsUpdate=true; }); }
   if(PANO) return; const apply=tex=>{ PANO=tex; MATTOP.map=tex; MATTOP.needsUpdate=true; };
   apply(mk(paintPano()));
   new THREE.TextureLoader().load('assets/trail/pano.webp?v=4',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
@@ -249,7 +250,7 @@ function animDie(t){ if(!dieAnim) return; const a=dieAnim, k=Math.min(1,(t-a.t0)
   if(k>=1&&!a.done){ a.done=true; if(legEl) legEl.classList.add('done'); clearTimeout(legT); legT=setTimeout(()=>{ if(DIE){ scene.remove(DIE); } if(legEl){ legEl.remove(); legEl=null; } dieAnim=null; },5000); } }
 B.dice=function(face,legendHtml){ if(!B.ok) return; const n=face+1;
   if(!DIE){ DIE=new THREE.Mesh(new THREE.BoxGeometry(.64,.64,.64),FACE_N.map(v=>new THREE.MeshStandardMaterial({map:pipTex(v),roughness:.4}))); DIE.castShadow=true; DIE.rotation.order='YXZ'; }
-  scene.add(DIE); const r=UP_ROT[n]; const x=cam.tx+(camera.aspect<1.3?0:2.2), z=TD*.5+1.7;
+  scene.add(DIE); const r=UP_ROT[n]; const x=cam.tx+(camera.aspect<1.3?2:5), z=TD*.5+0.9;
   dieAnim={t0:performance.now(),x,z,r:[r[0],(Math.random()-.5)*1.2,r[2]],done:false};
   clearTimeout(legT); if(legEl) legEl.remove(); legEl=document.createElement('div'); legEl.className='d3-leg'; legEl.innerHTML=legendHtml; root.appendChild(legEl); };
 B.LAND=LAND; B.LAND_N=LAND_N;
