@@ -810,3 +810,12 @@ body.dm-land .dm-tabs.side{gap:4px}body.dm-land .dm-tabs.side button[data-mtab]{
 .gc .gc-tx{flex:1;font-size:10px!important;line-height:1.25!important;padding:4px 2px 0!important}
 .gc.sm{width:132px!important}.gc.sm .gc-art{height:88px!important}
 .dm-tabc .dm-board .gc{width:132px!important}
+/* khu cắm trại lên trên, dưới thẻ phong cảnh + đồ dùng */
+.dm-up{grid-template-areas:"left parks gears" "left camp camp"}
+.dm-up .dm-left{grid-area:left}.dm-up .parks{grid-area:parks}.dm-up .gears{grid-area:gears}.dm-up .pn.camp{grid-area:camp;margin-top:0}
+@media(max-width:1099px){.dm-up{grid-template-areas:"left left" "parks gears" "camp camp"}}
+/* ô thực hiện được: viền xanh; không đủ điều kiện: viền đỏ */
+.cc.okg{box-shadow:0 0 0 3px #3f9a45,0 1px 3px rgba(0,0,0,.3)}
+.cc.nok{box-shadow:0 0 0 3px #d9393a,0 1px 3px rgba(0,0,0,.3)}
+.cc.nok .cc-in{opacity:.55}
+.cc.pick{box-shadow:0 0 0 3.5px #3f9a45,0 0 14px rgba(80,200,90,.8)}

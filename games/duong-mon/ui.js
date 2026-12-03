@@ -26,7 +26,7 @@ const DMUI=(()=>{
 </div>`;
     const hSeas=`<section class="pn seas"><div class="dm-seas">${S.stiles.map((sid,i)=>A.seasonTile(sid,{cls:i===S.sIdx?'now':i<S.sIdx?'past':''})).join('')}</div></section>`;
     const campPick=myTurn&&S.pend&&S.pend.k==='camp'?[0,1,2,3].filter(i=>DM.cellOk(S,ME,i)):[];
-    const hCamp=`<section class="pn camp"><h4>${A.tent(20,'#e07a2a')} Khu cắm trại <small>${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người</small></h4>${campBarHS(S,{pick:campPick})}</section>`;
+    const hCamp=`<section class="pn camp"><h4>${A.tent(20,'#e07a2a')} Khu cắm trại <small>${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người</small></h4>${campBarHS(S,{pick:campPick,ok:ME>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME,i)):null})}</section>`;
     /* ---- lời nhắc ---- */
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
     /* ---- bàn chung ---- */
@@ -62,14 +62,14 @@ const DMUI=(()=>{
     /* ---- bố cục: máy tính 2 cột (hành trang bên phải), điện thoại chia tab ---- */
     const lay=layOf(); lastLay=lay;
     if(myTurn&&!wasMy) mTab='map'; wasMy=myTurn;
-    const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}</div>`;
-    if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
+    const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
+    if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
     document.body.classList.toggle('dm-land',lay==='land');
     if(lay==='land'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}<span class="scr"><button type="button" data-scr="-1" title="Trượt lên"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scr="1" title="Trượt xuống"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></nav>`; }
     else if(lay==='phone'||lay==='rotate'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`${hTop}${hHint}${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+hCamp+hSeas:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ & đồ dùng')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
-    if(lay==='mid') h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hCamp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
+    if(lay==='mid') h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
     /* ---- chọn Đam mê ---- */
     if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p class="pc-mycol">${A.hiker(pcol(ME),22)}${A.hiker(pcol(ME),22)} Màu của bạn ván này: <b style="color:${pcol(ME)}">${DM_PCOLS[P.col].n}</b></p><p>Chọn 1 trong 2 thẻ Đam mê cùng màu. Mặt sau là điều kiện, mọi người đều nhìn thấy. Đạt điều kiện thì lật thẻ và chọn 1 trong 2 ưu đãi ở mặt trước. Bấm vào thẻ để xem giải thích.</p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
     /* ---- kết quả ---- */
@@ -142,7 +142,7 @@ const DMUI=(()=>{
       return `<div class="dm-sheet"><h4>${ttl}</h4>${tabs}${body}<div class="btns"><button class="b" data-pass>${pd.chain?'Xong':'Bỏ qua'}</button></div></div>`; }
     if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
     return ''; }
-  const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i))},o||{}));
+  const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i)),ok:ME0>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME0,i)):null},o||{}));
   /* ---------- hoạt ảnh xúc xắc và nhận tài nguyên (công khai cho mọi người) ---------- */
   const DIE_ROT=['rotateX(0deg) rotateY(0deg)','rotateY(-180deg)','rotateY(-90deg)','rotateY(90deg)','rotateX(-90deg)','rotateX(90deg)'];
   const DIE_FACE=['rotateY(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];

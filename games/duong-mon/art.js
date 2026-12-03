@@ -219,7 +219,7 @@ const DMART=(()=>{
     return `<span class="cl">${pay?pay+ar:''}${get}</span>`; }
   function campBar(bar,o){ o=o||{}; const used=o.used||[], cols=o.colors||[], pk=o.pick||[];
     return `<div class="cbar">${DM_CAMP[bar].map((c,i)=>{ const u=used[i], p=pk.includes(i), tg=p?'button':'div';
-      return `<${tg} ${p?'type="button" data-cell="'+i+'"':''} class="cc ${p?'pick':''} ${u!=null?'used':''} ${o.dim&&!p?'dim':''}" title="${DM_CAMP_TXT(c)}"><span class="cc-in">${campIc(c)}</span>${u!=null?`<span class="cc-tok" style="--c:${cols[u]||'#888'}">${tent(18,cols[u]||'#888')}</span>`:''}</${tg}>`; }).join('')}</div>`; }
+      return `<${tg} ${p?'type="button" data-cell="'+i+'"':''} class="cc ${p?'pick':''} ${u!=null?'used':''} ${o.dim&&!p?'dim':''} ${o.ok?(o.ok[i]?'okg':'nok'):''}" title="${DM_CAMP_TXT(c)}"><span class="cc-in">${campIc(c)}</span>${u!=null?`<span class="cc-tok" style="--c:${cols[u]||'#888'}">${tent(18,cols[u]||'#888')}</span>`:''}</${tg}>`; }).join('')}</div>`; }
   /* lửa trại: biển báo gỗ 2 mặt — mặt trước lửa cháy, mặt sau lửa tắt */
   function fireSign(lit){ const face=on=>{ const bd=on?'#e8572e':'#8f8a82', bg=on?'#fffaf0':'#e4e1da';
       const fl=on?`<path d="M50 30 C62 44 70 52 66 66 C64 74 57 79 50 79 C42 79 35 74 34 66 C31 55 39 47 44 40 C45 50 48 53 51 54 C53 46 49 38 50 30Z" fill="#e23b2a"/>
