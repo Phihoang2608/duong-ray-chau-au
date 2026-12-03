@@ -144,7 +144,7 @@ const DM=(()=>{
   function setupTrail(S){ const all=shuffle(DM_BASIC.filter(k=>k!=='tram')); all.splice(4,0,'tram'); /* Trạm phong cảnh luôn ở ô thứ 5 */
     S.trail=['dau'].concat(all,['cuoi']); S.wx={}; for(let i=2;i<S.trail.length-1;i++) S.wx[i]=(i%2===0)?'S':'W';
     const f=Math.floor(Math.random()*6); S.bugPos=S.trail.indexOf(DM_DICE[f].s);
-    S.P.forEach(P=>{ P.h=[0,0]; }); S.endFirst={park:false,photo:false,gear:false};
+    S.P.forEach(P=>{ P.h=[0,0]; P.es=[null,null]; }); S.endFirst={park:false,photo:false,gear:false};
     S.campTok={}; DM_CAMP_SPOTS.forEach(i=>S.campTok[i]=true); S.campUsed=[null,null,null,null];
     S.log.unshift(season(S).name+' (mùa '+(S.sIdx+1)+'/'+DM_SEASONS+'). '+DM_SEA_TXT(season(S))); }
   function checkPasDone(S,t){ if(S.phase==='passion'&&S.P.every(P=>P.pas!=null)){ S.phase='play'; S.turn=S.first; S.turnAt=t; S.log.unshift(nm(S,S.turn)+' giữ thẻ Người đi đầu, đi trước.'); } }
@@ -162,8 +162,10 @@ const DM=(()=>{
   /* bot: ưu tiên hàng còn 1 ô trống chưa dùng mùa này */
   const botSlot=P=>{ const r=P.cans.findIndex((row,i)=>row[0]!=null&&row[1]==null&&!P.rowUsed[i]); return r>=0?[r,1]:firstEmpty(P); };
   function putCan(S,seat,cid,r,s){ const P=S.P[seat]; P.cans[r][s]=cid; S.log.unshift(nm(S,seat)+' đặt Bình nước vào hàng '+(r+1)+': '+DM_CAN_TXT(DM_CANS[cid])+'.'); }
-  function gainCan(S,seat,from){ const P=S.P[seat]; const e=botSlot(P); if(!e){ S.log.unshift(nm(S,seat)+' đã đầy bình nước.'); return false; }
-    const cid=takeCan(S,from); if(cid==null) return false; putCan(S,seat,cid,e[0],e[1]); return true; }
+  const emptyN=P=>P.cans.reduce((s,row)=>s+(row[0]==null)+(row[1]==null),0);
+  /* bình nước nhận được (thẻ phong cảnh, xúc xắc, thưởng mùa) vào hàng chờ: người chơi tự chọn ô đặt */
+  function gainCan(S,seat,from){ const P=S.P[seat]; P.canQ=P.canQ||[]; if(emptyN(P)<=P.canQ.length){ S.log.unshift(nm(S,seat)+' đã đầy bình nước.'); return false; }
+    const cid=takeCan(S,from); if(cid==null) return false; P.canQ.push(cid); S.log.unshift(nm(S,seat)+' nhận 1 Bình nước, chọn ô đặt.'); return true; }
   function rollDie(S,seat,why){ const f=Math.floor(Math.random()*6), d=DM_DICE[f];
     if(d.can){ if(!gainCan(S,seat)) gain(S,seat,'W',1); } else gainG(S,seat,d.g);
     S.log.unshift(nm(S,seat)+' tung xúc xắc'+(why?' ('+why+')':'')+': '+d.t+'.'); fx(S,{t:'dice',f:[f],seat}); return f; }
@@ -297,6 +299,7 @@ const DM=(()=>{
 
   /* ----- vòng lượt ----- */
   function afterAction(S,seat,t){ const P=S.P[seat];
+    if(P.canQ&&P.canQ.length){ S.pend={k:'place',cid:P.canQ.shift(),at:t}; return; }
     if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return; }
     if(canFillAny(P)){ S.pend={k:'can'}; return; }
     finishTurn(S,seat,t); }
@@ -308,7 +311,8 @@ const DM=(()=>{
   function nextTurn(S,t){ const E=E_(S), n=S.n;
     if(S.P.every(P=>P.h[0]>=E&&P.h[1]>=E)){ endSeason(S,t); return; }
     let nx=S.turn; for(let k=0;k<n;k++){ nx=(nx+1)%n; const P=S.P[nx]; if(P.h[0]<E||P.h[1]<E) break; }
-    S.turn=nx; S.turnAt=t; S.turns++; }
+    S.turn=nx; S.turnAt=t; S.turns++; queuePlace(S,t); }
+  function queuePlace(S,t){ const P=S.P[S.turn]; if(S.phase==='play'&&!S.pend&&P.canQ&&P.canQ.length) S.pend={k:'place',cid:P.canQ.shift(),at:t,start:true}; }
   function mostOf(S,f){ const v=S.P.map(f), m=Math.max(...v); return m>0?v.map((x,i)=>x===m?i:-1).filter(i=>i>=0):[]; }
   function endSeason(S,t){ const se=season(S);
     if(se.s<2){ const ws=mostOf(S,P=>P.t[se.need]);
@@ -322,13 +326,13 @@ const DM=(()=>{
     if(S.sIdx>=DM_SEASONS-1){ finish(S); return; }
     if(S.gvis.length){ S.gvis.pop(); if(S.gdeck.length) S.gvis.unshift(S.gdeck.pop()); }
     S.sIdx++; setupTrail(S);
-    S.phase='play'; S.pend=null; S.turn=S.first; S.turnAt=t; S.turns++; S.log.unshift(nm(S,S.first)+' (Người đi đầu) đi trước mùa mới.'); fx(S,{t:'season'}); }
+    S.phase='play'; S.pend=null; S.turn=S.first; S.turnAt=t; S.turns++; S.log.unshift(nm(S,S.first)+' (Người đi đầu) đi trước mùa mới.'); fx(S,{t:'season'}); queuePlace(S,t); }
 
   /* ----- điểm ----- */
   function syms(P){ const c={F:0,M:0,S:0,W:0,A:0}; P.parks.forEach(id=>DM_TOK.forEach(k=>c[k]+=DM_PARKS[id].c[k])); return c; }
   function photoBonus(S){ const ph=S.P.map(P=>P.ph), out=ph.map(()=>0); const m=Math.max(...ph); if(m<=0) return out;
     const top=ph.map((v,i)=>v===m?i:-1).filter(i=>i>=0);
-    if(S.n<=2){ top.forEach(i=>out[i]=3); return out; }
+    if(S.n<=3){ top.forEach(i=>out[i]=3); return out; }
     top.forEach(i=>out[i]=4); if(top.length===1){ const rest=ph.filter(v=>v<m), m2=rest.length?Math.max(...rest):0; if(m2>0) ph.forEach((v,i)=>{ if(v===m2) out[i]=2; }); }
     return out; }
   function score(S,i,reveal){ const P=S.P[i]; const pk=P.parks.reduce((s,id)=>s+DM_PARKS[id].pts,0); const fh=S.first===i?1:0;
@@ -349,7 +353,7 @@ const DM=(()=>{
       if(a.to===S.bugPos) takeBug(S,seat);
       fx(S,{t:'move',h:a.h,from,to:a.to});
       if(a.to===E){ gearOf(P).forEach(g=>{ if(g.k==='end'&&!P.gu[g.id]){ P.gu[g.id]=1; gain(S,seat,g.x,1); } });
-        S.log.unshift(who+' tới Cuối đường.'); S.pend={k:'act',where:'end'}; return true; }
+        S.log.unshift(who+' tới Cuối đường.'); S.pend={k:'act',where:'end',h:a.h,at:t}; return true; }
       S.log.unshift(who+' dừng ở '+DM_SITE_N[S.trail[a.to]]+(mv.fire?' (dùng lửa trại)':'')+'.');
       if(campDoable(S,seat,a.to)){ S.pend={k:'campq',pos:a.to,nok:normalDoable(S,seat,a.to),at:t}; return true; }
       const p=doSite(S,seat,a.to); if(p){ p.at=t; S.pend=p; return true; } afterAction(S,seat,t); return true; }
@@ -364,13 +368,14 @@ const DM=(()=>{
         if(a.t==='photo'){ if(!takePhoto(S,seat,a.toks||{})) return false; afterAction(S,seat,t); return true; }
         return false;
       case 'place': { if(a.t!=='place') return false; const r=+a.r, s=+a.s; if(!(r>=0&&r<3&&(s===0||s===1))||P.cans[r][s]!=null) return false;
-        putCan(S,seat,pd.cid,r,s); S.pend=null; fx(S,{t:'can'}); if(pd.q){ runQ(S,seat,pd.q,t); return true; } afterAction(S,seat,t); return true; }
+        putCan(S,seat,pd.cid,r,s); S.pend=null; fx(S,{t:'can'}); if(pd.start){ queuePlace(S,t); return true; } if(pd.q){ runQ(S,seat,pd.q,t); return true; } afterAction(S,seat,t); return true; }
       case 'pay': if(a.t!=='pay'||!payToks(P,a.toks,1)||(+a.toks.A>0)) return false; gain(S,seat,'A',1); S.log.unshift(who+' đổi lấy 1 Động vật.'); afterAction(S,seat,t); return true;
       case 'act': { const w=pd.where, end=w==='end';
         if(a.t==='pass'){ afterAction(S,seat,t); return true; }
         if(pd.chain&&a.t!=='visit') return false;
         if(w==='shop'&&a.t!=='gear') return false;
         if(w==='park'&&!(a.t==='visit'||a.t==='reserve')) return false;
+        if(end&&pd.h!=null){ P.es=P.es||[null,null]; P.es[pd.h]=a.t==='gear'?'gear':a.t==='photo'?'photo':(a.t==='reserve'||a.t==='visit')?'park':null; }
         const firstB=k=>{ if(!end||S.endFirst[k]) return; S.endFirst[k]=true;
           if(k==='park'){ S.first=seat; S.log.unshift(who+' nhận thẻ Người đi đầu.'); } else if(k==='photo'){ gain(S,seat,'A',1); S.log.unshift(who+' là người đầu tiên chụp ảnh ở Cuối đường: +1 Động vật.'); } else { gain(S,seat,'S',1); S.log.unshift(who+' là người đầu tiên mua đồ ở Cuối đường: +1 Nắng.'); } };
         if(a.t==='reserve'){ if(!reservePark(S,seat,a.src,a.i)) return false; firstB('park'); afterAction(S,seat,t); return true; }
@@ -385,7 +390,7 @@ const DM=(()=>{
       case 'can': if(a.t==='done'){ finishTurn(S,seat,t); return true; }
         if(a.t!=='fill'||!fillRow(S,seat,a.r)) return false;
         if(P.pas!=null&&!P.pflip&&pasDone(P)){ S.pend={k:'passion'}; return true; }
-        if(!canFillAny(P)) finishTurn(S,seat,t); return true; }
+        if((P.canQ&&P.canQ.length)||!canFillAny(P)) afterAction(S,seat,t); return true; }
     return false; }
 
   const whoActs=S=>S.phase==='passion'?S.P.map((P,i)=>P.pas==null?i:-1).filter(i=>i>=0):S.phase==='play'?[S.turn]:[];
@@ -438,7 +443,7 @@ const DM=(()=>{
     if(pd.k==='vista'){ if(firstEmpty(P)&&(S.cvis.length||S.cstack.length)&&apply(S,seat,{t:'can',i:S.cvis.length?0:-1},t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn Bình nước.'); return true; }
       const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)) return true; S.pend=null; afterAction(S,seat,t); return true; }
     if(pd.k==='campq'||pd.k==='camp'||pd.k==='cstep'){ const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn.'); return true; } S.pend=null; afterAction(S,seat,t); return true; }
-    if(pd.k==='place'){ const e=firstEmpty(P); if(!e){ S.pend=null; afterAction(S,seat,t); return true; } S.log.unshift(nm(S,seat)+' hết 30 giây: bình nước tự vào ô trống đầu tiên.'); return apply(S,seat,{t:'place',r:e[0],s:e[1]},t); }
+    if(pd.k==='place'){ const e=firstEmpty(P); if(!e){ S.pend=null; if(!pd.start) afterAction(S,seat,t); return true; } S.log.unshift(nm(S,seat)+' hết 30 giây: bình nước tự vào ô trống đầu tiên.'); return apply(S,seat,{t:'place',r:e[0],s:e[1]},t); }
     return false; }
   function timeoutAction(S,seat,t){ return botAction(S,seat,t); }
   return {DICE:DM_DICE,newGame,apply,whoActs,botAction,timeoutAction,legalMoves,score,syms,payPlan,canVisit,parkCost,gearCost,photoCost,tokN,season,gearOf,pasDone,pasPts,photoBonus,lastOnTrail,canFillAny,tick,cellOk,campBar};

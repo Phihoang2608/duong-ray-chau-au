@@ -1,7 +1,7 @@
 /* THIÊN NHIÊN GỌI MỜI — giao diện */
 const DMUI=(()=>{
   const A=DMART, DM_SEASON_N=['Mùa xuân','Mùa hạ','Mùa thu']; let root=null, api=null, S0=null, ME0=-1;
-  let gpick={}, p2={}, fireMem={}, resView=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
+  let preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
   const $=s=>document.querySelector(s);
   const K=['F','M','S','W','A'];
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
@@ -12,6 +12,7 @@ const DMUI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
     const key=S.phase+':'+S.turns+':'+S.turn+':'+(S.pend?S.pend.k+(S.pend.chain?'c':'')+(S.pend.at||'')+(S.pend.st?S.pend.st.t:''):''); if(key!==lastKey){ lastKey=key; pick={}; gpick={}; p2={}; selH=null; endMode=null; }
+    if(S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&preEnd){ endMode=preEnd; preEnd=null; }
     sound(S,ME);
     const moves=myTurn&&!S.pend?DM.legalMoves(S,ME):[];
     if(myTurn&&!S.pend){ if(selH==null||!moves.some(m=>m.h===selH)){ const hs=[...new Set(moves.map(m=>m.h))].sort((a,b)=>P.h[a]-P.h[b]); selH=hs.length?hs[0]:null; } }
@@ -30,19 +31,19 @@ const DMUI=(()=>{
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
     /* ---- bàn chung ---- */
     const hParks=`<section class="pn parks"><h4>Thẻ phong cảnh <small>${S.pdeck.length} lá úp</small></h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('Chồng phong cảnh',S.pdeck.length)}</div></section>`;
-    const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}</div></section>`;
+    const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.cardBack('Đồ dùng úp',S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
     const hCans=`<section class="pn cans"><h4>Quầy bình nước <small>còn ${S.cstack.length} token úp</small></h4><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div>
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
     /* ---- bản đồ đường mòn ---- */
     const avail=((root&&root.clientWidth)||innerWidth)-(innerWidth>820?336:28), W=innerWidth<620?104:Math.max(86,Math.min(128,Math.floor(avail/E))), H=innerWidth<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
-    const hkAt=i=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ if(x===i) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(pcol(pi),i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
+    const hkAt=(i,es)=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ const se=i===E?((q.es&&q.es[hi])||(pi===S.turn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&S.pend.h===hi&&pi===ME?endMode:null)):null; if(x===i&&(i!==E||(es||null)===(se||null))) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(pcol(pi),i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
     const stops=S.trail.slice(0,E).map((k,i)=>{ const d=dest.find(m=>m.to===i); const cls=(d?'go':'')+(d&&d.fire?' fire':'')+(i===0?' head':'');
       if(i===0) return `<div class="ms ${cls}" style="left:0;width:${W}px"><div class="ms-head"><b>Đầu đường</b><small>${DM.season(S).name}</small></div><div class="ms-z" style="top:${ys[0]-34}px">${hkAt(0)}</div></div>`;
       return `<div class="ms ${cls}" ${d?`data-to="${i}"`:''} style="left:${i*W}px;width:${W}px"><div class="ms-b">${A.stopBadge(k)}</div><div class="ms-nm">${DM_SITE_N[k]}${k==='tram'?' <em>cố định</em>':''}</div>${S.wx[i]?`<div class="ms-wx" style="top:${ys[i]+26}px">${A.tok(S.wx[i],24)}</div>`:''}${S.bugPos===i?`<div class="ms-bug" style="top:${ys[i]+28}px" title="Ai dừng ở đây lấy huy hiệu Bọ rùa">${A.bug(26)}</div>`:''}<div class="ms-z" style="top:${ys[i]-34}px">${hkAt(i)}</div></div>`; }).join('');
     const dE=dest.find(m=>m.to===E), endAct=myTurn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&!S.pend.chain;
     const fb={park:`${A.firstMark(16)}`,photo:`+${A.tok('A',16)}`,gear:`+${A.tok('S',16)}`};
-    const slot=(m,ic,t,sub)=>`<${endAct?`button type="button" data-endmode="${m}"`:'div'} title="${sub}" class="es es-${m} ${endAct?'on':''} ${endAct&&endMode===m?'sel':''}"><b class="es-h">${t}</b><span class="es-ic">${ic}</span><span class="es-fb ${S.endFirst[m]?'gone':''}" title="Người đầu tiên chọn ô này mùa này">${S.endFirst[m]?'—':'Người đầu: '+fb[m]}</span></${endAct?'button':'div'}>`;
+    const slot=(m,ic,t,sub)=>`<${endAct?`button type="button" data-endmode="${m}"`:dE?`button type="button" data-to="${E}" data-pre="${m}"`:'div'} title="${sub}" class="es es-${m} ${endAct?'on':''} ${endAct&&endMode===m?'sel':''}"><b class="es-h">${t}</b><span class="es-row"><span class="es-ic">${ic}</span><span class="es-fb ${S.endFirst[m]?'gone':''}" title="Người đầu tiên chọn ô này mùa này">${S.endFirst[m]?'—':'Người đầu: '+fb[m]}</span><span class="es-hk">${hkAt(E,m)}</span></span></${endAct||dE?'button':'div'}>`;
     const endP=`<div class="mp-end ${dE?'go':''}" ${dE?`data-to="${E}"`:''}><div class="me-hd">${A.tent(30)}<b>Cuối đường</b><span class="me-hk">${hkAt(E)}</span></div>
       ${slot('park',`${A.tok('F',15)}${A.tok('M',15)}<i>›</i>${A.parkIcon(20)}`,'Đổi thẻ phong cảnh','Mua hoặc dự trữ thẻ phong cảnh. Người đầu tiên mùa này lấy thẻ Người đi đầu.')}
       ${slot('photo',`${A.tok('S',15)}<i>›</i>${A.tok('P',22)}`,'Chụp ảnh','Đổi 1 tài nguyên lấy 1 ảnh. Người đầu tiên mùa này nhận thêm 1 Động vật.')}
@@ -75,7 +76,7 @@ const DMUI=(()=>{
     let dice3d=null; if(S.fx&&S.fx.t==='dice'&&S.fx.n!==diceShown&&use3d){ diceShown=S.fx.n; const f0=S.fx.f[0];
       dice3d=[f0,`<b>${esc(nmOf(S,S.fx.seat,ME))} tung xúc xắc</b>${DM.DICE.map((d,f)=>`<div class="lg ${f===f0?'hit':''}"><span class="lg-n">${f+1}</span><i>›</i><span class="lg-r">${A.diceFace(f,18)}</span><span>${d.t}</span></div>`).join('')}`]; }
     if(S.fx&&S.fx.t==='dice'&&S.fx.n!==diceShown){ diceShown=S.fx.n; h+=`<div class="dm-dice"><div class="dd-box"><div class="dd-roll">${A.die(64,1+Math.floor(Math.random()*6))}</div><div class="dd-res">${S.fx.f.map(f=>`<span>${A.die(34,f+1)}<i>›</i>${A.diceFace(f,30)}<b>${DM.DICE[f].t}</b></span>`).join('')}</div><small>${esc(S.seats[S.fx.seat].name)} tung xúc xắc</small></div></div>`; }
-    root.innerHTML=h; requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    root.innerHTML=h; fitRows(); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -137,6 +138,8 @@ const DMUI=(()=>{
     if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
     return ''; }
   const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i))},o||{}));
+  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-20, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.62,avail/need).toFixed(3); }); }
+  addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
   function area(S,i,ME){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i);
     const pasShow=P.pas!=null;
@@ -166,7 +169,7 @@ const DMUI=(()=>{
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }
     if((el=e.target.closest('[data-endmode]'))){ endMode=el.dataset.endmode; pick={}; render(S,ME,api); const sh=document.querySelector('.dm-sheet'); if(sh) sh.scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
-    if((el=e.target.closest('[data-to]'))){ clickTo(+el.dataset.to); return; }
+    if((el=e.target.closest('[data-to]'))){ if(el.dataset.pre) preEnd=el.dataset.pre; clickTo(+el.dataset.to); return; }
     if((el=e.target.closest('[data-pk]'))){ const k=el.dataset.pk; pick[k]=(pick[k]||0)+1; render(S,ME,api); return; }
     if((el=e.target.closest('[data-unpk]'))){ const k=el.dataset.unpk; pick[k]--; if(!pick[k]) delete pick[k]; render(S,ME,api); return; }
     if(e.target.closest('[data-pay]')){ api.act({t:'pay',toks:Object.assign({},pick)}); return; }

@@ -196,10 +196,13 @@ const DMART=(()=>{
     return `<div class="cbar">${DM_CAMP[bar].map((c,i)=>{ const u=used[i], p=pk.includes(i), tg=p?'button':'div';
       return `<${tg} ${p?'type="button" data-cell="'+i+'"':''} class="cc ${p?'pick':''} ${u!=null?'used':''} ${o.dim&&!p?'dim':''}" title="${DM_CAMP_TXT(c)}"><span class="cc-in">${campIc(c)}</span>${u!=null?`<span class="cc-tok" style="--c:${cols[u]||'#888'}">${tent(18,cols[u]||'#888')}</span>`:''}</${tg}>`; }).join('')}</div>`; }
   /* lửa trại: biển báo gỗ 2 mặt — mặt trước lửa cháy, mặt sau lửa tắt */
-  function fireSign(lit){ const face=(on)=>`<svg viewBox="0 0 90 110" width="90" height="110"><rect x="40" y="62" width="10" height="46" rx="2" fill="#7a4e2a"/><rect x="40" y="62" width="4" height="46" fill="#9a6a3a"/>
-      <rect x="6" y="6" width="78" height="62" rx="12" fill="${on?'#2f6b34':'#6b6b66'}" stroke="#fdf6e2" stroke-width="4"/><rect x="12" y="12" width="66" height="50" rx="8" fill="none" stroke="${on?'#8fc07a':'#9a9a94'}" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <g transform="translate(45 44)">${on?`<path d="M0 -28 C10 -16 16 -8 13 2 C11 9 5 12 0 12 C-5 12 -11 9 -13 2 C-15 -6 -9 -12 -5 -18 C-4 -10 -1 -8 1 -8 C2 -14 -1 -20 0 -28Z" fill="#f6a23a"/><path d="M0 -12 C5 -6 7 -2 6 3 C5 7 2 9 0 9 C-3 9 -6 7 -6 3 C-6 -1 -3 -4 0 -12Z" fill="#ffe08a"/>`:`<path d="M-6 -6 q4 -8 0 -16 M3 -4 q4 -8 0 -16" stroke="#d8d8d0" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}
-      <rect x="-18" y="8" width="36" height="6" rx="3" fill="${on?'#c98a4a':'#8a8a82'}" transform="rotate(14)"/><rect x="-18" y="8" width="36" height="6" rx="3" fill="${on?'#a8683a':'#7a7a72'}" transform="rotate(-14)"/></g></svg>`;
+  function fireSign(lit){ const face=on=>{ const bd=on?'#e8572e':'#8f8a82', bg=on?'#fffaf0':'#e4e1da';
+      const fl=on?`<path d="M50 30 C62 44 70 52 66 66 C64 74 57 79 50 79 C42 79 35 74 34 66 C31 55 39 47 44 40 C45 50 48 53 51 54 C53 46 49 38 50 30Z" fill="#e23b2a"/>
+        <path d="M51 44 C59 53 63 59 60 68 C58 74 54 77 50 77 C45 77 41 74 40 68 C39 61 44 56 47 52 C48 58 50 60 52 61 C54 56 51 50 51 44Z" fill="#f6862a"/>
+        <path d="M51 58 C55 63 57 66 56 70 C55 74 53 76 50 76 C47 76 45 74 45 71 C45 67 48 64 49 62 C50 65 51 66 52 66 C53 63 51 61 51 58Z" fill="#ffd23f"/>`
+        :`<path d="M44 66 q-6 -9 0 -18 q6 -9 0 -18 M56 64 q-6 -9 0 -18 q6 -9 0 -16" stroke="#b9b5ad" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      const lg=c=>`<rect x="26" y="76" width="48" height="8" rx="4" fill="${c[0]}" transform="rotate(16 50 80)"/><rect x="26" y="76" width="48" height="8" rx="4" fill="${c[1]}" transform="rotate(-16 50 80)"/>`;
+      return `<svg viewBox="0 0 100 92" width="100" height="92"><path d="M50 5 Q55 5 58 10 L95 76 Q98 82 95 86 Q92 89 86 89 H14 Q8 89 5 86 Q2 82 5 76 L42 10 Q45 5 50 5Z" fill="${bg}" stroke="${bd}" stroke-width="7" stroke-linejoin="round"/>${fl}${lg(on?['#9a5a2e','#7a4420']:['#8a8780','#6f6c66'])}</svg>`; };
     return `<div class="fsign"><div class="fs-in"><div class="fs-f">${face(true)}</div><div class="fs-b">${face(false)}</div></div></div>`; }
   function stopBadge(k){ const toks=SITE_TOK[k];
     if(toks) return toks.map(x=>tok(x,24)).join('');

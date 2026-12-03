@@ -647,3 +647,28 @@ body.fx-off .st.go{transform:none}
 .stile.st2 .stl-r svg{flex:none}
 .dm-up .pk,.dm-up .gc,.dm-up .pk.back{zoom:.62}
 .cc{min-height:52px}
+.mp-end .es .es-row{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;width:100%}
+.mp-end .es .es-hk{display:flex;gap:1px;flex-wrap:nowrap}.mp-end .es .es-hk:empty{display:none}
+.mp-end .es .es-hk svg{width:16px;height:auto}
+.mp-end .me-hk svg{width:18px;height:auto}
+.gdeck{position:relative;display:flex;flex-direction:column;align-items:center;flex:none}
+.gdeck .pk.back{filter:hue-rotate(-60deg) saturate(.9)}
+.gdeck .gd-c{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:1px;background:#fffaf0;border-radius:12px;padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.dm-up .gdeck .gd-c{zoom:.8}
+.dm-up{grid-template-columns:220px auto auto;justify-content:space-between}
+.dm-up .gc,.dm-up .pk,.dm-up .gdeck{flex:none}
+.dm-up .pk,.dm-up .gc,.dm-up .pk.back{zoom:.6}
+.mp-end .es .es-row{gap:6px}.mp-end .es .es-fb{margin-top:0}
+:is(.dm-grid,.dm-mid) .mp-end .es{padding:3px 5px!important;gap:1px 6px}
+@media(max-width:1099px){.dm-up{grid-template-columns:1fr 1fr}}
+.dm-up .pk,.dm-up .gc,.dm-up .pk.back{zoom:1}
+.dm-up{grid-template-columns:200px minmax(0,528fr) minmax(0,600fr);justify-content:stretch}
+.dm-up .parks .row,.dm-up .gears .row{flex-wrap:nowrap;gap:6px;width:max-content}
+.dm-up .parks,.dm-up .gears{overflow:hidden}
+@media(max-width:1099px){.dm-up{grid-template-columns:minmax(0,528fr) minmax(0,600fr)}}
+.dm-up{grid-template-columns:240px minmax(0,528fr) minmax(0,600fr)}
+@media(max-width:1099px){.dm-up{grid-template-columns:minmax(0,528fr) minmax(0,600fr)}}
+.dm-left .stile.st2 .stl-r svg{width:18px;height:18px}.dm-left .stile.st2 .stl-n{font-size:10.5px;padding:0 5px}.dm-left .stile.st2 .st-max{font-size:8px;padding:0 3px}.dm-left .dm-seas{gap:4px}
+.dm-left .cans h4{flex-wrap:nowrap;white-space:nowrap}
+.dm-up .parks .row,.dm-up .gears .row{display:grid!important;grid-template-columns:repeat(2,max-content);gap:6px;width:max-content;margin:0 auto}
+.fsw{width:92px;height:84px}
