@@ -182,23 +182,20 @@ function init(){
        });
     el.addEventListener('pointerup',e=>{ const d=drag; drag=null; if(d&&!d.moved) pick(e); });
     el.addEventListener('pointerleave',()=>{ drag=null; });
-    el.addEventListener('wheel',e=>{ e.preventDefault(); cam.user=true; cam.dist=Math.max(7,Math.min(60,cam.dist*(e.deltaY>0?1.1:0.9))); },{passive:false});
-    let pinch=null; el.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),z:cam.dist}; drag=null; } },{passive:true});
-    el.addEventListener('touchmove',e=>{ if(pinch&&e.touches.length===2){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); cam.user=true; cam.dist=Math.max(7,Math.min(60,pinch.z*pinch.d/d)); } },{passive:true});
-    el.addEventListener('touchend',()=>{ pinch=null; },{passive:true});
+    /* bản đồ cố định: không phóng to/thu nhỏ */
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
 const BW=()=>2*(4*SP+TW+GAP)+TW+0.6, BH=()=>(SP*9+0.3)/5.8;
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620; cam.port=port;
   const slot=root.parentElement; let h;
-  if(port){ h=Math.min(Math.round(innerHeight*0.78), Math.round(w*BW()/(BH()+4.2))); }
+  if(port){ h=Math.min(Math.round(innerHeight*0.56), Math.round(w*BW()/(BH()+4.2))); }
   else { h=Math.round(w*(BH()+3.0)/BW()); }
   if(slot&&Math.abs(slot.clientHeight-h)>2) slot.style.height=h+'px';
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
   const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   if(port){ camera.up.set(-1,0,0); cam.fit=Math.max((BW()/2)/tf, ((BH()+4.2)/2)/tf/camera.aspect); cam.cz=-1.6; }
   else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+3.0)/2)/tf); cam.cz=-0.75; }
-  if(!cam.user) cam.dist=cam.fit*1.0; }
+  cam.dist=cam.fit; }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }

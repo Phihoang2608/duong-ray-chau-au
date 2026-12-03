@@ -91,7 +91,7 @@ const DMART=(()=>{
   function canTok(cid,o){ o=o||{}; const c=DM_CANS[cid]; return `<div class="ct ${o.cls||''}" ${o.attr||''} title="${DM_CAN_TXT(c)}"><span class="ct-r">${canReward(c)}</span></div>`; }
   function canteen(cid,filled,o){ return canTok(cid,o); }
   /* 1 hàng bình nước: ô – giọt nước – ô */
-  function canRow(row,used,o){ o=o||{}; return `<div class="crow ${used?'used':''} ${o.cls||''}" ${o.attr||''}>${row[0]!=null?canTok(row[0]):'<div class="ct empty"></div>'}<span class="cw">${used?tok('W',22):`<svg width="22" height="22" viewBox="-14.5 -14.5 29 29"><path d="M0 -13.5 C4.5 -6.5 9.5 -1 9.5 4 A9.5 9.5 0 0 1 -9.5 4 C-9.5 -1 -4.5 -6.5 0 -13.5 Z" fill="none" stroke="#7ab8c8" stroke-width="2" stroke-dasharray="3 3"/></svg>`}</span>${row[1]!=null?canTok(row[1]):'<div class="ct empty"></div>'}</div>`; }
+  function canRow(row,used,o){ o=o||{}; return `<div class="crow ${used?'used':''} ${o.cls||''}" ${o.attr||''}>${row[0]!=null?canTok(row[0]):o.pick!=null?`<button type="button" class="ct empty pickslot" data-place="${o.pick}_0" title="Đặt vào đây"></button>`:'<div class="ct empty"></div>'}<span class="cw">${used?tok('W',22):`<svg width="22" height="22" viewBox="-14.5 -14.5 29 29"><path d="M0 -13.5 C4.5 -6.5 9.5 -1 9.5 4 A9.5 9.5 0 0 1 -9.5 4 C-9.5 -1 -4.5 -6.5 0 -13.5 Z" fill="none" stroke="#7ab8c8" stroke-width="2" stroke-dasharray="3 3"/></svg>`}</span>${row[1]!=null?canTok(row[1]):o.pick!=null?`<button type="button" class="ct empty pickslot" data-place="${o.pick}_1" title="Đặt vào đây"></button>`:'<div class="ct empty"></div>'}</div>`; }
   const SEA_COL=['#e98aa8','#5aa04a','#e8a33a'];
   function seasonTile(sid,o){ o=o||{}; const se=DM_SEAS[sid];
     const rew=se.s<2?({gear:bootIcon(20),ph:tok('P',20),A:tok('A',20),can:canSmall(20)})[se.b]:`<b class="st3">3</b>${parkIcon(16)}`;
@@ -107,7 +107,7 @@ const DMART=(()=>{
   function pasCard(pid,o){ o=o||{}; const p=DM_PAS[pid], up=!!o.flip;
     const tip=`<b>${p.name}</b><span><i>Điều kiện lật thẻ:</i> ${DM_PAS_REQ(p)}</span><span><i>Khi lật, chọn 1 trong 2 ưu đãi:</i></span><span class="${o.flip==='gear'?'on':o.flip?'off':''}">1. ${DM_PAS_GEAR(p)}</span><span class="${o.flip==='end'?'on':o.flip?'off':''}">2. ${DM_PAS_END(p)}</span>`;
     const body=up?`<span class="pc-star">★</span><div class="pc-ic fr">${pasFxIc(p,o.flip)}</div>`
-      :`<div class="pc-art" style="background-image:url(assets/pas/p${pid}.webp?v=1)"><span class="pc-lock">?</span></div><div class="pc-side"><div class="pc-ic">${pasReqIc(p)}</div><div class="pc-next" title="Khi lật: chọn 1 trong 2 ưu đãi">${bootIcon(16)}<i>/</i>${ptsC('?')}</div></div>`;
+      :`<div class="pc-art" style="background-image:url(assets/pas/p${pid}.webp?v=1)"><span class="pc-lock">?</span></div><div class="pc-side"><div class="pc-ic">${pasReqIc(p)}</div></div>`;
     return `<div class="pc pcl ${up?'up':'down'} ${o.cls||''}" ${o.attr||''} data-pasinfo="${pid}" style="--pcc:${PAS_COL[pid]}">${body}<div class="pc-tip">${tip}</div>${o.foot||''}</div>`; }
   /* ---------- BẢN ĐỒ: phong cảnh nhìn từ trên cao, mỗi điểm dừng một vùng đất ---------- */
   const BIO={dongvat:'#c9a052',xucxac:'#8fb35a',cho:'#5a8a3f',tram:'#6f8f4a',dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
