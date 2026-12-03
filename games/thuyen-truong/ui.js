@@ -1,7 +1,7 @@
 /* ===================== THUYỀN TRƯỞNG LẬT THẺ — GIAO DIỆN ===================== */
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
-  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.webp" alt="${G.NAME[id]}" draggable="false">`;
+  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.svg" alt="${G.NAME[id]}" draggable="false">`;
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
@@ -11,14 +11,14 @@ const TTUI=(()=>{
     win(){ try{ [523,659,784,1046].forEach((f,i)=>SFX.tone(f,.28,{type:'triangle',vol:.22,at:i*.12})); }catch(e){} } };
 
   const bonusChip=(b,compact)=>{ if(!b) return '<span class="bn none">—</span>';
-    const C=`<img src="${AS}coin.webp" alt="">`;
+    const C=`<img src="${AS}coin.svg" alt="">`;
     const m={coin:`<span class="bn">${C}<b>+${b.n}</b></span>`,
-      map:`<span class="bn"><img src="${AS}treasure.webp" alt=""></span>`,
+      map:`<span class="bn"><img src="${AS}treasure.svg" alt=""></span>`,
       xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>rồi ${b.y}</i></span>`,
       perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
       perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
       pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
-      eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.webp" alt=""></span>`,
+      eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.svg" alt=""></span>`,
       neFlip:`<span class="bn"><b>≠</b><u>lật</u></span>`,
       eqNew:`<span class="bn"><b>=</b><u>+thẻ</u></span>`,
       endEq:`<span class="bn end"><b>=</b>${C}<b>${b.n}</b></span>`,
@@ -31,9 +31,9 @@ const TTUI=(()=>{
       return `<button class="chip${act?' act':''}${i===view?' view':''}${i===ME?' me':''}" data-v="${i}" data-seat="${i}">
         <span class="cav">${api.avatar(p.name,i)}</span>
         <span class="cn">${api.esc(p.name)}${p.bot?' 🤖':''}</span>
-        <span class="cs"><img src="${AS}coin.webp" alt=""><b>${S.coins[i]}</b></span>
+        <span class="cs"><img src="${AS}coin.svg" alt=""><b>${S.coins[i]}</b></span>
         <span class="cd" title="Cột đã xong">${'●'.repeat(dn)}${'○'.repeat(Math.max(0,4-dn))}</span>
-        ${S.map===i?`<img class="cm" src="${AS}treasure.webp" alt="Bản đồ">`:''}${pk?'<em class="lastb">Cuối</em>':''}
+        ${S.map===i?`<img class="cm" src="${AS}treasure.svg" alt="Bản đồ">`:''}${pk?'<em class="lastb">Cuối</em>':''}
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
@@ -52,10 +52,10 @@ const TTUI=(()=>{
     return h+'</div></div>'; }
 
   function curCard(S,ME,flipAnim){
-    if(!S.cur) return `<div class="tt-cur empty"><div class="pile"><img src="${AS}bag.webp" alt=""><span>Còn <b>${S.bag.length}</b> thẻ trong túi</span></div></div>`;
+    if(!S.cur) return `<div class="tt-cur empty"><div class="pile"><img src="${AS}bag.svg" alt=""><span>Còn <b>${S.bag.length}</b> thẻ trong túi</span></div></div>`;
     const f=G.face(S.cur);
     return `<div class="tt-cur"><div class="card3d${flipAnim?' flipin':''}">${img(f)}</div>
-      <div class="cinfo"><h3>${G.NAME[f]}</h3><p>${G.TXT[f]}</p><span class="bag"><img src="${AS}bag.webp" alt="">Còn ${S.bag.length} thẻ trong túi</span></div></div>`; }
+      <div class="cinfo"><h3>${G.NAME[f]}</h3><p>${G.TXT[f]}</p><span class="bag"><img src="${AS}bag.svg" alt="">Còn ${S.bag.length} thẻ trong túi</span></div></div>`; }
 
   function finalPanel(S,ME){
     const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total));

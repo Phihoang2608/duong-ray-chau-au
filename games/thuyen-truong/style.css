@@ -70,5 +70,5 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 @media (max-width:380px){.card3d{width:92px;height:92px}.bn{font-size:11px}.bn img{width:14px;height:14px}.tt-btn{font-size:15px;padding:8px 10px}}
 
 .tt-field{border-radius:16px;padding:6px 5px 8px;background-size:100% 100%;background-position:center;background-color:#4aa8d4;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
-.b-A .tt-field{background-image:url(assets/bg_A.webp)}.b-B .tt-field{background-image:url(assets/bg_B.webp)}.b-C .tt-field{background-image:url(assets/bg_C.webp)}.b-D .tt-field{background-image:url(assets/bg_D.webp)}.b-E .tt-field{background-image:url(assets/bg_E.webp)}
+.b-A .tt-field{background-image:url(assets/bg_A.svg)}.b-B .tt-field{background-image:url(assets/bg_B.svg)}.b-C .tt-field{background-image:url(assets/bg_C.svg)}.b-D .tt-field{background-image:url(assets/bg_D.svg)}.b-E .tt-field{background-image:url(assets/bg_E.svg)}
 .cell.slot{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.8)}
