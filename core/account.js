@@ -101,7 +101,7 @@
   .pbg-h2{font-weight:bold;color:#ffe08a;font-size:13.5px;margin:10px 2px 4px}
   .hrow{display:flex;align-items:center;gap:7px;padding:5px 2px;border-bottom:1px dashed rgba(201,162,78,.25);font-size:14px}
   .hrow b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold}.hrow small{opacity:.75;font-size:11.5px;white-space:nowrap}
-  .hrow .pbg-b{padding:3px 8px;font-size:12px}
+  .hrow .pbg-b{padding:3px 8px;font-size:12px;flex:none;white-space:nowrap}.hrow .sgi{flex:1;min-width:0}.hrow .sgi .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow .sgi .s{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pbg-nav{display:inline-flex;gap:inherit;align-items:center}
   #pbg-nav a{position:relative}#pbg-nav .nb{position:absolute;top:-6px;right:-10px;background:#ef4444;color:#fff;border-radius:8px;font:bold 10px/15px Arial;padding:0 5px;font-style:normal}
   #pbg-nav .acc{font-weight:bold}
@@ -476,8 +476,9 @@
     ls.set('pbg-sn:'+o.uid,JSON.stringify({uid:o.uid,name:o.name,av:o.av,last:Date.now(),first:(old&&old.first)||Date.now()}));
     const S=seenAll(), k=Object.keys(S); if(k.length>60) k.sort((a,b)=>S[a].last-S[b].last).slice(0,k.length-60).forEach(x=>{ try{ localStorage.removeItem('pbg-sn:'+x); }catch(e){} }); }
   function suggests(){ const S=seenAll(); (P.recent||[]).forEach(r=>{ if(!S[r.uid]||S[r.uid].last<r.last) S[r.uid]={uid:r.uid,name:r.name,av:r.av,last:r.last}; }); return Object.values(S).filter(x=>!(P.user&&x.uid===P.user.uid)&&!P.friends[x.uid]&&!(ls.get('pbg-hide-'+x.uid))).sort((a,b)=>b.last-a.last).slice(0,15); }
+  function onAgo(d){ const m=Math.floor(d/60000); return m<1?'vừa online':'online '+(m<60?m+' phút':m<1440?Math.floor(m/60)+' giờ':Math.floor(m/1440)+' ngày')+' trước'; }
   function sugHTML(){ const L=suggests(); if(!P.user) return ''; if(!L.length) return ''; const on=liveUid;
-    return `<div class="pbg-h2 pbg-h">Gợi ý kết bạn</div>`+L.map(x=>`<div class="hrow pbg-row">${avHTML(x.av,'xs')}<b class="pl-n" data-prof="${esc(x.uid)}" data-n="${esc(x.name)}" data-a="${esc(x.av||'')}"><span class="pbg-dot ${on(x.uid)?'':'off'}"></span>${esc(x.name)}</b><small>${on(x.uid)?'đang online':(Date.now()-x.last<60000?'vừa gặp':'gặp '+ago(Date.now()-x.last)+' trước')}</small><button class="pbg-b" data-add="${esc(x.uid)}" data-n="${esc(x.name)}" data-a="${esc(x.av||'')}">+ Kết bạn</button><button class="pbg-b" data-hide="${esc(x.uid)}" title="Ẩn gợi ý">✕</button></div>`).join(''); }
+    return `<div class="pbg-h2 pbg-h">Gợi ý kết bạn</div>`+L.map(x=>`<div class="hrow pbg-row">${avHTML(x.av,'xs')}<div class="i sgi"><b class="n pl-n" data-prof="${esc(x.uid)}" data-n="${esc(x.name)}" data-a="${esc(x.av||'')}">${esc(x.name)||'Người chơi'}</b><div class="s"><span class="pbg-dot ${on(x.uid)?'':'off'}"></span>${on(x.uid)?'đang online':onAgo(Date.now()-x.last)}</div></div><button class="pbg-b" data-add="${esc(x.uid)}" data-n="${esc(x.name)}" data-a="${esc(x.av||'')}">+ Kết bạn</button><button class="pbg-b" data-hide="${esc(x.uid)}" title="Ẩn gợi ý">✕</button></div>`).join(''); }
 
   /* ---------- trò chuyện chung (MQTT: tin trực tiếp + 1 tin giữ lại chứa 40 tin gần nhất) ---------- */
   P.chat=[]; P.unread=0; const seenC=new Set();
