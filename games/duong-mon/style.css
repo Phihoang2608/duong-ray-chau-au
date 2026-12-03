@@ -589,3 +589,61 @@ body.fx-off .st.go{transform:none}
 .dm-side .tkc2,.dm-tabc .tkc2{padding:2px 6px 2px 2px;gap:3px}
 .dm-side .iv-pas .pc.pcl,.dm-tabc .iv-pas .pc.pcl{zoom:.68}
 .dm-side .iv-main.v2 .crows,.dm-tabc .iv-main.v2 .crows{zoom:.72}
+.d3-b.go.fire::after{content:none!important;display:none}
+/* biểu tượng trên ô: luôn xếp hàng ngang (2 Nắng, 2 Nước...) */
+.d3-b{max-width:none!important}.d3-b .d3-bd{flex-wrap:nowrap!important;white-space:nowrap}
+.d3-b .d3-bd svg{transform:scale(1.15);margin:0 2px}
+.d3-b .d3-bd svg+svg{margin-left:0}
+/* ===== Bố cục mới: phía trên (bình nước + mùa | thẻ phong cảnh | đồ dùng), giữa: khu cắm trại, dưới: bản đồ ===== */
+.dm-up{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:8px;align-items:stretch}
+.dm-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dm-up .pn{padding:7px 9px;min-width:0}.dm-up .pn h4{margin-bottom:4px;font-size:14px}
+.dm-up .parks .row,.dm-up .gears .row{flex-wrap:nowrap;gap:5px}
+.dm-up .pk,.dm-up .gc,.dm-up .pk.back{zoom:.68}
+.dm-up .cans .cvis{zoom:.62;padding:6px 10px}.dm-up .cans .chips{margin-top:4px;flex-wrap:wrap;gap:4px}.dm-up .cans .chips span{font-size:11px;padding:2px 6px}
+.dm-up .seas{padding:6px}
+/* thẻ mùa kiểu Parks */
+.dm-seas{display:flex;gap:6px}
+.stile.st2{position:relative;flex:1;min-width:0;padding:0!important;overflow:hidden;border-radius:12px;background:#fffaf0;box-shadow:0 0 0 2.5px var(--tc),0 2px 6px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:0}
+.stile.st2 .st-art{display:block;width:100%;height:34px}
+.stile.st2 .stl-n{position:absolute;left:0;right:0;top:5px;text-align:center;font:800 12px "Baloo 2",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.4px}
+.stile.st2 .stl-r{display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 3px 5px;flex-wrap:nowrap;background:#fffaf0}
+.stile.st2 .stl-r i{font-style:normal;font-weight:800;color:#8a6a45}
+.stile.st2 .st-max{font:800 9px "Baloo 2",sans-serif;color:#fff;background:var(--tc);border-radius:6px;padding:0 4px;margin-left:-6px;align-self:flex-end}
+.stile.st2 .st3{font:800 14px "Baloo 2",sans-serif;color:#3a2a1a}
+.stile.st2 .st-pk{display:inline-flex;margin-right:-2px}
+.stile.st2.now{box-shadow:0 0 0 3px var(--tc),0 0 12px var(--tc)}.stile.st2.past{opacity:.5;filter:grayscale(.4)}
+/* khu cắm trại */
+.pn.camp{margin-top:8px;padding:7px 10px}.pn.camp h4{font-size:14px;margin-bottom:5px}
+.cbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#f3b52e 0 14%,#8a3a22 60%,#6a2a18);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 6px rgba(60,20,10,.3)}
+.cc{position:relative;display:flex;align-items:center;justify-content:center;min-height:64px;border:0;border-radius:9px;background:#fbfaf6;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:5px 4px;font:inherit}
+.cc-in{display:flex;align-items:center;justify-content:center}
+.cc .cl{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:nowrap}
+.cc .cv{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cc .cg{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:70px;gap:0}
+.cc .cg.many{max-width:58px}
+.cc .car{font-style:normal;color:#2e2a26;font-size:13px;margin:0 2px}
+.cc .cv2{display:inline-flex;align-items:center}.cc .cv2 b{color:#9a8a7a;font-weight:400;font-size:18px;margin:0 -1px;transform:rotate(15deg)}
+.cc.pick{cursor:pointer;animation:msGo 1.3s ease-in-out infinite;box-shadow:0 0 0 3px #3f9a45,0 0 12px rgba(80,200,90,.7)}
+.cc.dim{opacity:.55}
+.cc.used .cc-in{opacity:.35}
+.cc-tok{position:absolute;right:3px;top:3px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--c),0 1px 3px rgba(0,0,0,.3)}
+.d3-camp{display:flex;justify-content:center;margin-top:1px}
+.cq{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.cq-b{display:flex!important;align-items:center;gap:8px;text-align:left}.cq-b small{display:block;font-weight:500;font-size:11px;opacity:.9}.cq-b.camp{background:#e07a2a!important}
+.p2{display:flex;align-items:center;gap:10px;margin:6px 0}.p2>div{display:flex;align-items:center;gap:4px}.p2 .tkb.on{box-shadow:0 0 0 3px #3f9a45;background:#e3f1d8}
+/* lửa trại: biển báo gỗ lật 3D */
+.fsw{perspective:420px;width:84px;height:100px;margin:2px auto}
+.fsign,.fs-in{width:100%;height:100%}
+.fs-in{position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,1.6,.5,1)}
+.fs-f,.fs-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.fs-b{transform:rotateY(180deg)}
+.fs-f svg,.fs-b svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(40,25,10,.35))}
+.fsw.out .fs-in{transform:rotateY(180deg)}
+.iv-main.v2 .iv-fire .fire-img{display:none}
+@media(max-width:1099px){.dm-up{grid-template-columns:1fr 1fr}.dm-left{grid-column:1/3;flex-direction:row}.dm-left>*{flex:1}}
+@media(max-width:620px){.dm-tabc .pn.camp{margin-top:6px}.cbar{gap:4px;padding:5px}.cc{min-height:54px;padding:3px 2px}.cc-in{zoom:.82}.dm-tabc .seas{padding:5px}.stile.st2 .st-art{height:26px}}
+.stile.st2 .stl-n{top:4px;left:50%;right:auto;transform:translateX(-50%);background:var(--tc);border-radius:10px;padding:0 8px;text-shadow:none;white-space:nowrap;box-shadow:0 0 0 1.5px #fff}
+.stile.st2 .st-art{height:30px}
+.stile.st2 .st-max{margin-left:-4px}
+.stile.st2 .stl-r svg{flex:none}
+.dm-up .pk,.dm-up .gc,.dm-up .pk.back{zoom:.62}
+.cc{min-height:52px}

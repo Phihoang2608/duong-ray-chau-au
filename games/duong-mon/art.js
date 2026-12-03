@@ -93,9 +93,16 @@ const DMART=(()=>{
   /* 1 hàng bình nước: ô – giọt nước – ô */
   function canRow(row,used,o){ o=o||{}; return `<div class="crow ${used?'used':''} ${o.cls||''}" ${o.attr||''}>${row[0]!=null?canTok(row[0]):o.pick!=null?`<button type="button" class="ct empty pickslot" data-place="${o.pick}_0" title="Đặt vào đây"></button>`:'<div class="ct empty"></div>'}<span class="cw">${used?tok('W',22):`<svg width="22" height="22" viewBox="-14.5 -14.5 29 29"><path d="M0 -13.5 C4.5 -6.5 9.5 -1 9.5 4 A9.5 9.5 0 0 1 -9.5 4 C-9.5 -1 -4.5 -6.5 0 -13.5 Z" fill="none" stroke="#7ab8c8" stroke-width="2" stroke-dasharray="3 3"/></svg>`}</span>${row[1]!=null?canTok(row[1]):o.pick!=null?`<button type="button" class="ct empty pickslot" data-place="${o.pick}_1" title="Đặt vào đây"></button>`:'<div class="ct empty"></div>'}</div>`; }
   const SEA_COL=['#e98aa8','#5aa04a','#e8a33a'];
+  /* thẻ mùa kiểu Parks: nền tranh phong cảnh theo mùa, tên trên dải ruy băng, luật bằng biểu tượng */
+  const SEA_BG=[['#fde3ea','#f3a9bf','#e98aa8'],['#e2f4d2','#9fd27f','#5aa04a'],['#fdecc8','#f4b860','#e08a2a']];
+  function seaArt(s){ const c=SEA_BG[s]; let m='';
+    if(s===0) for(let i=0;i<7;i++){ const x=14+i*24, y=12+(i%3)*7; m+=`<g transform="translate(${x} ${y})" opacity=".9">${[0,72,144,216,288].map(r=>`<ellipse rx="2.6" ry="4.2" cy="-3.6" fill="#fff" transform="rotate(${r})"/>`).join('')}<circle r="1.8" fill="#f2c43a"/></g>`; }
+    if(s===1) m=`<circle cx="150" cy="16" r="11" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="2.4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r=>`<line x1="150" y1="0" x2="150" y2="3" transform="rotate(${r} 150 16)"/>`).join('')}</g>`;
+    if(s===2) for(let i=0;i<8;i++){ const x=10+i*22, y=10+((i*5)%4)*6; m+=`<path d="M${x} ${y} q5 -6 10 0 q-5 6 -10 0z" fill="${['#c9552a','#e8a33a','#a8461f'][i%3]}" transform="rotate(${i*40} ${x+5} ${y})"/>`; }
+    return `<svg class="st-art" viewBox="0 0 180 70" preserveAspectRatio="xMidYMid slice"><rect width="180" height="70" fill="${c[0]}"/>${m}<path d="M0 52 Q30 30 62 44 T120 36 T180 42 V70 H0Z" fill="${c[1]}"/><path d="M0 60 Q40 46 90 56 T180 52 V70 H0Z" fill="${c[2]}"/></svg>`; }
   function seasonTile(sid,o){ o=o||{}; const se=DM_SEAS[sid];
-    const rew=se.s<2?({gear:bootIcon(20),ph:tok('P',20),A:tok('A',20),can:canSmall(20)})[se.b]:`<b class="st3">3</b>${parkIcon(16)}`;
-    return `<div class="stile s${se.s} ${o.cls||''}" style="--tc:${SEA_COL[se.s]}" title="${DM_SEA_TXT(se)}"><span class="stl-n">${se.name}</span><span class="stl-r"><small>${se.s<2?'Nhiều nhất':'Nhiều nhất trên thẻ'}</small>${tok(se.need,20)}<i>›</i>${rew}</span></div>`; }
+    const rew=se.s<2?({gear:bootIcon(24),ph:tok('P',24),A:tok('A',24),can:canSmall(20)})[se.b]:`<span class="st3">+3</span>${parkIcon(20)}`;
+    return `<div class="stile st2 s${se.s} ${o.cls||''}" style="--tc:${SEA_COL[se.s]}" title="${DM_SEA_TXT(se)}">${seaArt(se.s)}<span class="stl-n">${se.name}</span><span class="stl-r">${se.s<2?'':`<span class="st-pk">${parkIcon(14)}</span>`}${tok(se.need,26)}<span class="st-max">max</span><i>›</i>${rew}</span></div>`; }
   function seasonCard(sid){ return seasonTile(sid); }
   const PCOL=['#f2b51a','#2fa3d8','#3f9a45','#d9393a','#7a5ac0'], PAS_COL=DM_PAS.map(p=>PCOL[p.col]);
   const ptsC=n=>`<span class="pz"><svg viewBox="0 0 24 24"><path d="M12 1.2l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L12 17.7l-6.5 3.4 1.3-7.2L1.5 8.8l7.3-1z" fill="#f2c43a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>${n}</b></span>`, nX=n=>n>1?`<span class="nx">${n}×</span>`:'';
@@ -175,6 +182,25 @@ const DMART=(()=>{
   const PIPS=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
   function die(s,n){ s=s||26; n=n||5; return `<svg width="${s}" height="${s}" viewBox="-14 -14 28 28"><rect x="-12" y="-12" width="24" height="24" rx="6" fill="#fffaf0" stroke="#7a5ab0" stroke-width="2"/>${PIPS[n-1].map(([a,b])=>`<circle cx="${a*6}" cy="${b*6}" r="2.6" fill="#4a2a7a"/>`).join('')}</svg>`; }
   function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
+  /* ---------- khu cắm trại ---------- */
+  function pent(n,s){ s=s||24; return `<svg class="pent" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.2 23 9.3 18.9 22.6H5.1L1 9.3z" fill="#2e2a26"/><text x="12" y="18" text-anchor="middle" font-family="Baloo 2,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">${n}</text></svg>`; }
+  function campIc(c){ const ar='<i class="car">▸</i>', rep=(k,n,s)=>Array.from({length:n},()=>tok(k,s)).join('');
+    const gIc=g=>{ const e=Object.entries(g), tot=e.reduce((s,[,v])=>s+v,0), s=tot>=5?17:tot>=3?21:tot===2&&e.length>1?20:25; return `<span class="cg ${tot>=3?'many':''}">${e.map(([k,v])=>rep(k,v,s)).join('')}</span>`; };
+    if(c.pick2) return `<span class="cl"><span class="cv2">${tok('M',20)}<b>/</b>${tok('F',20)}</span><i class="car">+</i><span class="cv2">${tok('S',20)}<b>/</b>${tok('W',20)}</span></span>`;
+    if(c.ph1){ const top=c.g?gIc(c.g):c.bug?`<span class="cbug">${bug(24)}</span>`:''; return `<span class="cv">${top?`<span class="cl">${top}</span>`:''}<span class="cl">${pent(1)}${ar}${tok('P',22)}</span></span>`; }
+    if(c.shop) return `<span class="cl">${c.can?canSmall(20):gIc(c.g)}${bootIcon(28)}</span>`;
+    const pay=c.p?gIc(c.p):c.payAny?pent(c.payAny):c.payPh?rep('P',c.payPh,22):'';
+    const get=c.g?gIc(c.g):c.any?pent(c.any):c.dice?Array.from({length:c.dice},()=>die(22,5)).join(''):'';
+    return `<span class="cl">${pay?pay+ar:''}${get}</span>`; }
+  function campBar(bar,o){ o=o||{}; const used=o.used||[], cols=o.colors||[], pk=o.pick||[];
+    return `<div class="cbar">${DM_CAMP[bar].map((c,i)=>{ const u=used[i], p=pk.includes(i), tg=p?'button':'div';
+      return `<${tg} ${p?'type="button" data-cell="'+i+'"':''} class="cc ${p?'pick':''} ${u!=null?'used':''} ${o.dim&&!p?'dim':''}" title="${DM_CAMP_TXT(c)}"><span class="cc-in">${campIc(c)}</span>${u!=null?`<span class="cc-tok" style="--c:${cols[u]||'#888'}">${tent(18,cols[u]||'#888')}</span>`:''}</${tg}>`; }).join('')}</div>`; }
+  /* lửa trại: biển báo gỗ 2 mặt — mặt trước lửa cháy, mặt sau lửa tắt */
+  function fireSign(lit){ const face=(on)=>`<svg viewBox="0 0 90 110" width="90" height="110"><rect x="40" y="62" width="10" height="46" rx="2" fill="#7a4e2a"/><rect x="40" y="62" width="4" height="46" fill="#9a6a3a"/>
+      <rect x="6" y="6" width="78" height="62" rx="12" fill="${on?'#2f6b34':'#6b6b66'}" stroke="#fdf6e2" stroke-width="4"/><rect x="12" y="12" width="66" height="50" rx="8" fill="none" stroke="${on?'#8fc07a':'#9a9a94'}" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <g transform="translate(45 44)">${on?`<path d="M0 -28 C10 -16 16 -8 13 2 C11 9 5 12 0 12 C-5 12 -11 9 -13 2 C-15 -6 -9 -12 -5 -18 C-4 -10 -1 -8 1 -8 C2 -14 -1 -20 0 -28Z" fill="#f6a23a"/><path d="M0 -12 C5 -6 7 -2 6 3 C5 7 2 9 0 9 C-3 9 -6 7 -6 3 C-6 -1 -3 -4 0 -12Z" fill="#ffe08a"/>`:`<path d="M-6 -6 q4 -8 0 -16 M3 -4 q4 -8 0 -16" stroke="#d8d8d0" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}
+      <rect x="-18" y="8" width="36" height="6" rx="3" fill="${on?'#c98a4a':'#8a8a82'}" transform="rotate(14)"/><rect x="-18" y="8" width="36" height="6" rx="3" fill="${on?'#a8683a':'#7a7a72'}" transform="rotate(-14)"/></g></svg>`;
+    return `<div class="fsign"><div class="fs-in"><div class="fs-f">${face(true)}</div><div class="fs-b">${face(false)}</div></div></div>`; }
   function stopBadge(k){ const toks=SITE_TOK[k];
     if(toks) return toks.map(x=>tok(x,24)).join('');
     if(k==='ngam') return `<span class="mb-q">?</span><span class="mb-or">›</span>${tok('P',20)}<span class="mb-or">/</span>${canSmall(14)}`;
@@ -199,5 +225,5 @@ const DMART=(()=>{
   function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
   /* token thẻ phong cảnh: huy hiệu khiên xanh có cây thông + dãy núi (khác hẳn token Ảnh) */
   function parkIcon(s){ s=s||28; return `<svg width="${s}" height="${s*1.15}" viewBox="0 0 32 37" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><path d="M16 1.5 L29 6 V18 Q29 29 16 35.5 Q3 29 3 18 V6 Z" fill="#2f6b3a" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 23 L12 15 L15 19 L19.5 12.5 L25.5 23 Z" fill="#e8c36a"/><path d="M19.5 12.5 L17.6 15.3 L19.5 14.6 L21.2 15.6 Z" fill="#fff"/><path d="M11 25.5 L13.5 21 H12.4 L14.6 17.5 L16.8 21 H15.7 L18.2 25.5 Z" fill="#fff"/><rect x="14" y="25.5" width="1.4" height="2.2" fill="#fff"/></svg>`; }
-  return {PAS_COL,PCOL,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
+  return {PAS_COL,PCOL,campBar,campIc,pent,fireSign,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
 })();
