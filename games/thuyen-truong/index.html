@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Thuyền Trưởng Lật Thẻ – game thẻ hải tặc lật và xếp cột online | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thuyền Trưởng Lật Thẻ – game thẻ hải tặc lật và xếp cột online | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thuyền Trưởng Lật Thẻ – game thẻ hải tặc lật và xếp cột online | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Thuyền Trưởng Lật Thẻ","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/","description":"Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.","genre":"Game thẻ","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":5},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Thuyền Trưởng Lật Thẻ","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/thuyen-truong/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#2e8bda">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thuyền Trưởng Lật Thẻ">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-180.png">
+<script src="../../core/beta.js?v=3"></script><script>PBG_BETA.gate('thuyen-truong')</script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/table.js?v=20261202f5"></script>
+<script src="game.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script>
+Table.init({ rulesUrl:'luat.html', teaser:null, teaserPoster:'assets/cover.jpg?v=1', diceOrder:true, id:'thuyen-truong', prefix:'tt', title:'Thuyền Trưởng Lật Thẻ', tagline:'Lật thẻ, xếp cột, gom xu và Bản Đồ Kho Báu',
+  minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:1, turnLimit:75, botDelay:900, difficulty:true,
+  options:[{id:'board',label:'Bảng phiêu lưu',def:'A',choices:[['A','Bảng A – Thuyền Hải Tặc (dễ, cho người mới)'],['B','Bảng B – Hang Ổ Thủy Quái'],['C','Bảng C – Chiếc Bè Đêm Sao'],['D','Bảng D – Đảo Hoang Hoàng Hôn'],['E','Bảng E – Hàm Quái Vật Biển (khó)'],['R','Ngẫu nhiên (A đến D)']]}],
+  newGame:TT.newGame, apply:TT.apply, tick:TT.tick, whoActs:TT.whoActs, botAction:TT.botAction, timeoutAction:TT.timeoutAction,
+  render:TTUI.render, tickView:TTUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> kết thúc ván với nhiều xu nhất.</p>
+  <p><b>Lượt chơi:</b> rút 1 thẻ từ túi vải. Mỗi thẻ có 2 mặt, mỗi mặt là 1 nhân vật. Bạn được lật thẻ 1 lần (và phải giữ mặt mới), rồi đặt thẻ vào cột trên bảng của mình, ô thấp nhất còn trống.</p>
+  <p><b>Hiệu ứng:</b> một số nhân vật có hiệu ứng ngay khi đặt, số khác tính điểm lúc cuối ván. Chạm vào thẻ hoặc bấm “Nhân vật” để xem.</p>
+  <p><b>Cột:</b> đặt đủ ô của một cột thì nhận phần thưởng in trên đầu cột. Cột nào đầy rồi thì không đặt thêm được.</p>
+  <p><b>Bản Đồ Kho Báu:</b> người giữ bản đồ nhận 1 xu mỗi lượt khi kết thúc lượt, người khác lấy được thì bản đồ chuyển sang họ.</p>
+  <p><b>Kết thúc:</b> ai xong 4 cột trước thì ván vào vòng cuối, mọi người còn lại chơi nốt đến hết vòng. Sau đó cộng điểm cuối ván. Có từ 3 Pháo Thủ trở lên là thua cả ván.</p>
+  <p><b>Số người:</b> 2 đến 5 người, thiếu thì thêm máy.</p>` });
+</script>
+</body>
+</html>

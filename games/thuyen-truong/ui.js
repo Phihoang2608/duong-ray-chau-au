@@ -1,0 +1,137 @@
+/* ===================== THUYỀN TRƯỞNG LẬT THẺ — GIAO DIỆN ===================== */
+const TTUI=(()=>{
+  const G=TT, $=s=>document.querySelector(s), AS='assets/';
+  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.webp" alt="${G.NAME[id]}" draggable="false">`;
+  let root=null, api=null, S0=null;
+  let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
+  const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
+    place(){ try{ SFX.noise(.07,{vol:.4,freq:1800,q:1}); SFX.tone(190,.1,{type:'sine',vol:.3,slide:90}); }catch(e){} },
+    flip(){ try{ SFX.flip(); }catch(e){} }, draw(){ try{ SFX.draw(); }catch(e){} },
+    map(){ try{ SFX.tone(520,.12,{type:'sine',vol:.25}); SFX.tone(780,.2,{type:'sine',vol:.25,at:.1}); }catch(e){} },
+    win(){ try{ [523,659,784,1046].forEach((f,i)=>SFX.tone(f,.28,{type:'triangle',vol:.22,at:i*.12})); }catch(e){} } };
+
+  const bonusChip=(b,compact)=>{ if(!b) return '<span class="bn none">—</span>';
+    const C=`<img src="${AS}coin.webp" alt="">`;
+    const m={coin:`<span class="bn">${C}<b>+${b.n}</b></span>`,
+      map:`<span class="bn"><img src="${AS}treasure.webp" alt=""></span>`,
+      xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>rồi ${b.y}</i></span>`,
+      perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
+      perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
+      pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
+      eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.webp" alt=""></span>`,
+      neFlip:`<span class="bn"><b>≠</b><u>lật</u></span>`,
+      eqNew:`<span class="bn"><b>=</b><u>+thẻ</u></span>`,
+      endEq:`<span class="bn end"><b>=</b>${C}<b>${b.n}</b></span>`,
+      endNe:`<span class="bn end"><b>≠</b>${C}<b>${b.n}</b></span>`};
+    return m[b.k]||''; };
+
+  function chips(S,ME,view){
+    return `<div class="tt-chips" style="--n:${S.N}">`+S.seats.map((p,i)=>{
+      const act=S.phase==='play'&&S.turn===i, dn=G.doneCount(S,i), pk=S.endBy===i;
+      return `<button class="chip${act?' act':''}${i===view?' view':''}${i===ME?' me':''}" data-v="${i}" data-seat="${i}">
+        <span class="cav">${api.avatar(p.name,i)}</span>
+        <span class="cn">${api.esc(p.name)}${p.bot?' 🤖':''}</span>
+        <span class="cs"><img src="${AS}coin.webp" alt=""><b>${S.coins[i]}</b></span>
+        <span class="cd" title="Cột đã xong">${'●'.repeat(dn)}${'○'.repeat(Math.max(0,4-dn))}</span>
+        ${S.map===i?`<img class="cm" src="${AS}treasure.webp" alt="Bản đồ">`:''}${pk?'<em class="lastb">Cuối</em>':''}
+      </button>`; }).join('')+'</div>'; }
+
+  function board(S,ME,view,canPlace,pickSet,newPlaced){
+    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-bhead">`;
+    B.cols.forEach((cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
+      h+=`<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; });
+    h+='</div><div class="tt-grid">';
+    for(let dr=0;dr<rows;dr++){ const r=rows-1-dr;
+      B.cols.forEach((cs,c)=>{ const k=r-cs.r;
+        if(k<0||k>=cs.n){ h+='<div class="cell void"></div>'; return; }
+        const col=S.B[view][c], t=col[k];
+        if(t){ const f=G.face(t), pk=pickSet&&pickSet.has(c+'_'+k), np=newPlaced&&newPlaced.c===c&&newPlaced.k===k;
+          h+=`<div class="cell tile${pk?' pickable':''}${np?' newp':''}${infoSel&&infoSel.c===c&&infoSel.k===k?' infoed':''}" data-c="${c}" data-k="${k}" data-f="${f}">${img(f)}</div>`; }
+        else{ const next=k===col.length, gh=next&&selCol===c&&canPlace&&S.cur;
+          h+=`<div class="cell slot${next?' next':''}${gh?' ghost':''}" data-slot="${c}">${gh?img(G.face(S.cur),'g'):''}</div>`; } }); }
+    return h+'</div>'; }
+
+  function curCard(S,ME,flipAnim){
+    if(!S.cur) return `<div class="tt-cur empty"><div class="pile"><img src="${AS}bag.webp" alt=""><span>Còn <b>${S.bag.length}</b> thẻ trong túi</span></div></div>`;
+    const f=G.face(S.cur);
+    return `<div class="tt-cur"><div class="card3d${flipAnim?' flipin':''}">${img(f)}</div>
+      <div class="cinfo"><h3>${G.NAME[f]}</h3><p>${G.TXT[f]}</p><span class="bag"><img src="${AS}bag.webp" alt="">Còn ${S.bag.length} thẻ trong túi</span></div></div>`; }
+
+  function finalPanel(S,ME){
+    const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total));
+    return `<div class="tt-end"><h2>${ws.length>1?'Hoà! Cùng thắng':'Thuyền trưởng chiến thắng'}</h2>
+      <p class="champ">${ws.map(i=>api.esc(S.seats[i].name)).join(' và ')} ${ws.includes(ME)?'— là bạn!':''}</p>
+      <div class="rank">`+rows.map(o=>`<div class="rk${ws.includes(o.i)?' w':''}${o.i===ME?' me':''}">
+        <div class="rh"><b class="tot">${o.f.total}</b><span>${ws.includes(o.i)?'👑 ':''}${api.esc(o.p.name)}${o.p.bot?' 🤖':''}</span></div>
+        <ul><li><span>Xu đang có</span><i>${o.f.base}</i></li>`+o.f.rows.map(r=>`<li><span>${r.txt}</span><i class="${r.v<0?'neg':''}">${r.v>0?'+':''}${r.v}</i></li>`).join('')+
+        (o.f.lose?`<li class="lose"><span>Có ${o.f.gun} Pháo Thủ: thua cả ván</span><i>✗</i></li>`:'')+`</ul></div>`).join('')+`</div>
+      <button class="tt-btn pri" data-a="again">Chơi lại</button></div>`; }
+
+  function guide(){ return `<div class="tt-guide">`+G.CH.map(id=>`<div class="gi">${img(id)}<div><h4>${G.NAME[id]}</h4><p>${G.TXT[id]}</p></div></div>`).join('')+`</div>`; }
+
+  function floatTxt(el,txt,cls){ if(!el) return; const d=document.createElement('span'); d.className='flt '+(cls||''); d.textContent=txt; el.appendChild(d); setTimeout(()=>d.remove(),1400); }
+
+  function render(S,ME,a){
+    api=a; S0=S; window.__TS=S;
+    if(!root){ document.getElementById('tb-game').innerHTML='<div class="tt" id="tt"></div>'; root=$('#tt'); root.addEventListener('click',onClick); lastEv=S.evN||0; }
+    const my=S.phase==='play'&&ME>=0&&S.turn===ME;
+    const tk=S.turns+':'+S.turn+':'+S.phase; if(tk!==viewKey){ viewKey=tk; userView=-1; selCol=-1; infoSel=null; }
+    const view=userView>=0?userView:(S.phase==='play'?S.turn:(ME>=0?ME:S.winner));
+    // sự kiện mới
+    const evs=(S.ev||[]).filter(e=>e.i>lastEv); if(evs.length) lastEv=S.ev[S.ev.length-1].i;
+    let newPlaced=null, flipAnim=false, autoView=-1; evs.forEach(e=>{
+      if(e.t==='place'){ newPlaced={c:e.c,k:e.k,s:e.s}; autoView=e.s; sfx.place(); }
+      else if(e.t==='flip'){ flipAnim=true; sfx.flip(); } else if(e.t==='draw'){ sfx.draw(); }
+      else if(e.t==='reveal'){ newPlaced={c:e.c,k:e.k,s:e.s}; sfx.flip(); } else if(e.t==='map'){ sfx.map(); }
+      else if(e.t==='coin'){ if(e.n>0) sfx.coin(); } else if(e.t==='over'){ sfx.win(); } });
+    const bv=(userView<0&&autoView>=0&&S.phase==='play'&&!my?autoView:view);
+    const stillNew=newPlaced&&newPlaced.s===bv?newPlaced:null;
+    const pickSet=new Set(); const pk=S.step==='pick'&&S.pick;
+    if(pk&&my&&bv===ME) S.pick.opts.forEach(o=>pickSet.add(o.c+'_'+o.k));
+    const canPlace=my&&S.step==='hand'&&S.cur&&bv===ME;
+    const B=G.BOARDS[S.board];
+    let msg='';
+    if(S.phase==='over') msg='Ván đã kết thúc.';
+    else if(S.step==='pick'&&pk){ msg=my?(pk.kind==='mon'?'Khỉ: chạm vào 1 thẻ sáng kề bên Khỉ để lật.':'Cột khác hết nhau: chạm vào 1 thẻ bất kỳ trên bảng để lật.'):api.esc(S.seats[S.turn].name)+' đang chọn thẻ để lật…'; }
+    else if(my&&S.step==='hand') msg=selCol>=0?'Cột '+(selCol+1)+' đã chọn. Bấm “Đặt thẻ” để xác nhận.':'Chạm vào tiêu đề 1 cột sáng để chọn chỗ đặt thẻ. Có thể lật thẻ 1 lần trước khi đặt.';
+    else if(S.phase==='play') msg='Lượt của '+api.esc(S.seats[S.turn].name)+'…';
+    let actHtml='';
+    if(S.phase==='over') actHtml=finalPanel(S,ME);
+    else{
+      actHtml=curCard(S,ME,flipAnim&&S.turn!==undefined)+`<p class="tt-msg${my?' my':''}">${msg}</p>`;
+      if(canPlace){ actHtml+=`<div class="tt-btns"><button class="tt-btn" data-a="flip" ${S.flipped?'disabled':''}>${S.flipped?'Đã lật':'Lật thẻ'}</button><button class="tt-btn pri" data-a="place" ${selCol<0?'disabled':''}>Đặt thẻ${selCol>=0?' vào cột '+(selCol+1):''}</button></div>`; }
+    }
+    const info=infoSel?(()=>{ const t=S.B[view][infoSel.c]&&S.B[view][infoSel.c][infoSel.k]; if(!t) return ''; const f=G.face(t); return `<div class="tt-tip"><b>${G.NAME[f]}.</b> ${G.TXT[f]}</div>`; })():'';
+    const bonusTip=infoSel&&infoSel.bonus!=null?`<div class="tt-tip"><b>Cột ${infoSel.bonus+1}.</b> ${(B.cols[infoSel.bonus].b?G.BTXT[B.cols[infoSel.bonus].b.k](B.cols[infoSel.bonus].b):'Cột này không có phần thưởng.')}</div>`:'';
+    const logs=S.log.slice(0,3).map(x=>`<li>${api.esc(x)}</li>`).join('');
+    root.className='tt b-'+S.board;
+    root.innerHTML=`<div class="tt-top"><div class="tt-bn"><b>Bảng ${S.board}</b> ${B.name}</div><button class="tt-btn sm" data-a="guide">Nhân vật</button></div>
+      ${chips(S,ME,bv)}
+      <div class="tt-main"><div class="tt-bwrap">
+        <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối!</em>':''}</div>
+        ${board(S,ME,bv,canPlace,pickSet,stillNew)}${info||bonusTip}</div>
+        <div class="tt-side"><div class="tt-act">${actHtml}</div><ul class="tt-log">${logs}</ul></div></div>`;
+    // hiệu ứng xu bay
+    evs.forEach(e=>{ if(e.t==='coin'&&e.n){ const el=root.querySelector('.chip[data-seat="'+e.s+'"] .cs'); floatTxt(el,(e.n>0?'+':'')+e.n,e.n>0?'up':'dn'); } });
+    if(S.phase==='over'&&evs.some(e=>e.t==='over')&&typeof FX!=='undefined'){ try{ FX.confetti(innerWidth/2,innerHeight*.35,40,['#ffc93c','#ff8a1e','#2e8bda','#fff']); }catch(e){} }
+  }
+
+  function onClick(e){
+    const S=S0; if(!S||!api) return; const ME=api.me(), my=S.phase==='play'&&ME>=0&&S.turn===ME;
+    const a=e.target.closest('[data-a]'); if(a){ const v=a.dataset.a;
+      if(v==='again'){ api.rematch(); return; }
+      if(v==='guide'){ api.modal('Chín nhân vật',guide(),[]); return; }
+      if(v==='flip'&&my&&S.step==='hand'&&!S.flipped){ api.act({t:'flip'}); return; }
+      if(v==='place'&&my&&S.step==='hand'&&selCol>=0){ const c=selCol; selCol=-1; api.act({t:'place',c}); return; } return; }
+    const ch=e.target.closest('.chip'); if(ch){ userView=+ch.dataset.v; selCol=-1; render(S,ME,api); return; }
+    const bh=e.target.closest('.bh'); if(bh){ const c=+bh.dataset.col;
+      if(my&&S.step==='hand'&&S.cur&&G.legalCols(S,ME).includes(c)&&(userView<0||userView===ME)){ selCol=selCol===c?-1:c; infoSel={bonus:c}; render(S,ME,api); return; }
+      infoSel={bonus:c}; render(S,ME,api); return; }
+    const sl=e.target.closest('.cell.slot'); if(sl&&my&&S.step==='hand'&&S.cur){ const c=+sl.dataset.slot; if(G.legalCols(S,ME).includes(c)){ selCol=selCol===c?-1:c; render(S,ME,api); } return; }
+    const t=e.target.closest('.cell.tile'); if(t){ const c=+t.dataset.c, k=+t.dataset.k;
+      if(my&&S.step==='pick'&&S.pick&&S.pick.opts.some(o=>o.c===c&&o.k===k)&&(userView<0||userView===ME)){ api.act({t:'pick',c,k}); return; }
+      infoSel={c,k}; render(S,ME,api); } }
+
+  function tickView(){}
+  return {render,tickView};
+})();

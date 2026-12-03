@@ -202,7 +202,7 @@ const Table = (()=>{
     try{ FX.setup(); }catch(e){}
     $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').textContent='Âm thanh: '+(SFX.on?'bật':'tắt'); };
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
-    $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=8'; a.onload=go; document.head.appendChild(a); } };
+    $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-leave').onclick=askLeave;
     $('#tb-chatbtn').onclick=()=>{ $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
     $('#tb-chatx').onclick=()=>$('#tb-chat').classList.remove('show');

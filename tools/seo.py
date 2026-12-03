@@ -36,6 +36,8 @@ G = {
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
  'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',
    'Chơi Rừng Tranh Bá online: 4 phe Mèo, Chim, Liên Minh, Lang Thang với 4 cách chơi khác nhau trên cùng bản đồ rừng, đạt 30 điểm để thắng. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Root'),
+ 'thuyen-truong': ('Thuyền Trưởng Lật Thẻ', 'Thuyền Trưởng Lật Thẻ – game thẻ hải tặc lật và xếp cột online',
+   'Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.', '2–5', 'Game thẻ', 'assets/cover.jpg', 'Lật thẻ hải tặc'),
  'co-ty-phu': ('Cờ Tỷ Phú', 'Cờ Tỷ Phú – game mua đất kiểu Monopoly online',
    'Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.', '2–6', 'Board game kinh tế', 'assets/cover.jpg', 'Monopoly'),
  'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
