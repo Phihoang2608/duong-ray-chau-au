@@ -168,6 +168,15 @@ const DMUI=(()=>{
       const by={}; S.gx.list.forEach(x=>{ const key=x.seat+':'+x.k; by[key]=(by[key]||0)+x.n; });
       let j=0; Object.entries(by).forEach(([key,n])=>{ const [seat,k]=key.split(':'); const to=(+seat===ME&&rc('.iv-pack .tk-row'))||rc(`.pl[data-view="${seat}"]`);
         for(let c=0;c<Math.min(n,5);c++) flyTok(src,to,k,diceDelay+(j++)*140); popBadge(to,k,n,diceDelay+j*140+900); }); } } }
+  /* điện thoại ngang: vuốt tay để trượt lên xuống (tự xử lý, kể cả khi vuốt trên bản đồ 3D) */
+  (function(){ let y0=null,x0=0,last=0,vy=0,t0=0,raf=0,dragging=false;
+    addEventListener('touchstart',e=>{ if(!document.body.classList.contains('dm-land')||e.touches.length!==1) return; cancelAnimationFrame(raf); y0=last=e.touches[0].clientY; x0=e.touches[0].clientX; vy=0; t0=performance.now(); dragging=false; },{passive:true});
+    addEventListener('touchmove',e=>{ if(y0==null) return; const y=e.touches[0].clientY, x=e.touches[0].clientX;
+      if(!dragging){ if(Math.abs(y-y0)<8||Math.abs(y-y0)<Math.abs(x-x0)) return; dragging=true; }
+      e.preventDefault(); const now=performance.now(), d=last-y; window.scrollBy(0,d); vy=d/Math.max(1,now-t0); last=y; t0=now; },{passive:false});
+    addEventListener('touchend',()=>{ if(y0==null) return; y0=null; if(!dragging) return; dragging=false; let v=vy*16;
+      const step=()=>{ if(Math.abs(v)<.5) return; window.scrollBy(0,v); v*=.92; raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); },{passive:true});
+  })();
   function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
