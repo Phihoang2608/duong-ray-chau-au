@@ -216,7 +216,7 @@ function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.
   if(!tiles[0].top.map){ tiles[0].top.map=mk(paint('dau',season)); new THREE.TextureLoader().load('assets/trail/dau.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tiles[0].top.map=tex; tiles[0].top.needsUpdate=true; }); }
   if(PANO) return; const apply=tex=>{ PANO=tex; MATTOP.map=tex; MATTOP.needsUpdate=true; };
   apply(mk(paintPano()));
-  new THREE.TextureLoader().load('assets/trail/pano.webp?v=5',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
+  new THREE.TextureLoader().load('assets/trail/pano.webp?v=6',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
 let PANO=null;
 function disc(k){ const tt=new THREE.CanvasTexture(tokTex(k)); tt.colorSpace=THREE.SRGBColorSpace; tt.center.set(.5,.5); tt.rotation=window.__TR!=null?window.__TR:Math.PI/2; const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,32),[new THREE.MeshStandardMaterial({color:k==='S'?0xd9a52a:0x2f8fc0}),new THREE.MeshStandardMaterial({map:tt}),new THREE.MeshStandardMaterial({color:0x888888})]); m.castShadow=true; return m; }
 function bug(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.SphereGeometry(.22,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xd8392f,roughness:.4})); body.castShadow=true; g.add(body);
