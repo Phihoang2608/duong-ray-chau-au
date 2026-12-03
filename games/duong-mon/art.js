@@ -192,13 +192,8 @@ const DMART=(()=>{
     s+=[['Biển & bãi biển',W*2.5],['Đồng bằng',(z1+z2)/2],['Đồi núi & ruộng bậc thang',(z2+TW)/2]].map(([t,x])=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#fff" stroke="rgba(40,30,10,.55)" stroke-width="3" paint-order="stroke">${t}</text>`).join('');
     return s+'</svg>'; }
   const PIPS=[[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
-  /* xúc xắc tài nguyên: khối lập phương, mỗi mặt là một phần thưởng (không có chấm số) */
-  function die(s,n){ s=s||26; const k=.72/14;
-    const face=(pts,fill)=>`<path d="M${pts.map(p=>p.join(' ')).join(' L')}Z" fill="${fill}" stroke="#5a3a8a" stroke-width="1.3" stroke-linejoin="round"/>`;
-    const ic=(t,c,ax,bx,sc)=>`<g transform="translate(${c[0]} ${c[1]}) scale(${sc||.36})"><path d="${SHAPE[t]}" fill="${TCOL[t]}" stroke="#fff" stroke-width="2"/>${DETAIL[t]||''}</g>`;
-    return `<svg class="die3" width="${s}" height="${s}" viewBox="-15 -16 30 32" style="filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))">
-      ${face([[0,-14],[12,-7],[0,0],[-12,-7]],'#fffdf6')}${face([[-12,-7],[0,0],[0,14],[-12,7]],'#efe4cc')}${face([[0,0],[12,-7],[12,7],[0,14]],'#e2d3b2')}
-      ${ic('W',[0,-7],0,0,.34)}${ic('F',[-6,4],0,0,.36)}${ic('S',[6,4],0,0,.36)}</svg>`; }
+  /* xúc xắc tài nguyên 3D: khối lập phương, mỗi mặt là một phần thưởng (không có chấm số) */
+  function die(s,n){ s=s||26; return `<img class="die3" src="assets/ui/die.webp?v=1" width="${s}" height="${s}" alt="Xúc xắc" draggable="false">`; }
   function diceFace(f,s){ const d=DM_DICE[f]; if(d.can) return canSmall(); return Object.entries(d.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s||22)).join('')).join(''); }
   /* ---------- khu cắm trại ---------- */
   function pent(n,s){ s=s||24; return `<svg class="pent" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.2 23 9.3 18.9 22.6H5.1L1 9.3z" fill="#2e2a26"/><text x="12" y="18" text-anchor="middle" font-family="Baloo 2,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">${n}</text></svg>`; }
