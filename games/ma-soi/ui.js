@@ -56,7 +56,7 @@ const WWUI=(()=>{
     const key=S.gid+':'+S.stage+':'+S.step+':'+S.night; if(key!==lastKey){ const first=lastKey===''; const prevStage=lastKey.split(':')[1]; lastKey=key; sel=-1;
       if(!first){ if(S.stage==='night'&&prevStage!=='night'){ sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk') sfx.day(); else if(S.stage==='over') sfx.win(); } }
     const dead=S.alive.filter(a=>!a).length; if(lastDead>=0&&dead>lastDead) sfx.die(); lastDead=dead;
-    document.body.setAttribute('data-ww',over||S.stage!=='night'?'day':'night');
+    setSky(over||S.stage!=='night'?'day':'night');
     const a=act(S,ME), [ttl,sub,tmr]=head(S,ME,esc), meRole=ME>=0?S.role[ME]:null;
     tmOn=tmr&&(S.stage!=='night'||!!a); tmDl=S.deadline;
     let h=`<div class="ww-hd"><div><h2>${esc(ttl)}</h2><p>${esc(sub)}</p></div>${tmOn?'<span class="ww-tm" id="wwtm"></span>':''}${meRole?`<button class="ww-chip" data-role="1" style="--c1:${A.C[meRole][0]};--c2:${A.C[meRole][1]}">${A.icon(meRole)}<span>${WW.RN[meRole]}</span></button>`:''}</div>`;
@@ -73,7 +73,7 @@ const WWUI=(()=>{
       if(S.stage==='vote'&&al&&S.votes[i]!=null) tg.push('<i class="ok">Đã bỏ phiếu</i>');
       if(S.stage==='talk'&&al&&S.ready[i]) tg.push('<i class="ok">Sẵn sàng</i>');
       if(!al&&!over) tg.push('<i class="dd">Đã chết</i>');
-      return `<div class="ww-p ${al?'':'dead'} ${sel===i?'sel':''} ${can?'can':''} ${i===ME?'me':''}" ${can?`data-p="${i}"`:''}><div class="avw"><img src="assets/roles/${vr?S.role[i]:'unk'}.webp?v=3" alt="" draggable="false">${al?'':'<u>✝</u>'}</div><b>${esc(p.name)}</b><div class="tg">${tg.join('')}</div></div>`; }).join('')+'</div>';
+      return `<div class="ww-p ${al?'':'dead'} ${sel===i?'sel':''} ${can?'can':''} ${i===ME?'me':''}" ${can?`data-p="${i}"`:''}><div class="avw"><img src="assets/roles/${vr?S.role[i]:'unk'}.webp?v=4" alt="" draggable="false">${al?'':'<u>✝</u>'}</div><b>${esc(p.name)}</b><div class="tg">${tg.join('')}</div></div>`; }).join('')+'</div>';
     // nhật ký
     h+='<details class="ww-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(meRole==='seer'&&S.seerLog.length) h+='<div class="ww-pn info" style="margin-top:8px"><b>Kết quả soi:</b> '+S.seerLog.map(x=>esc(S.seats[x.to].name)+(x.wolf?' là Ma Sói':' không phải Sói')+' (đêm '+x.n+')').join(' · ')+'</div>';
@@ -84,6 +84,10 @@ const WWUI=(()=>{
     if(over){ h+=`<div class="ww-md"><div class="in res"><h3>${esc(ttl)}</h3><div class="rows">${S.seats.map((p,i)=>`<div class="rr ${S.winners.includes(i)?'w':''}">${A.icon(S.role[i])}<b>${esc(p.name)}</b><span>${WW.RN[S.role[i]]}${S.alive[i]?'':' · đã chết'}</span></div>`).join('')}</div>${api.mode()!=='client'?'<button class="ww-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'}</div></div>`; }
     root.innerHTML=h; tmEl=$('#wwtm'); tickView(S);
   }
+  function setSky(m){ const b=document.body; let sk=document.getElementById('ww-sky');
+    if(!sk){ sk=document.createElement('div'); sk.id='ww-sky'; sk.innerHTML='<div class="l ln"></div><div class="l ld"></div><div class="orb sun"></div><div class="orb moon"></div><div class="fog"></div><div class="fog b"></div><div class="bat"></div><div class="bat b2"></div><div class="bat b3"></div>'+[[18,62],[32,70],[55,66],[72,74],[85,60],[44,80]].map((p,i)=>`<i class="fly" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${-i*1.3}s"></i>`).join('')+'<div class="dusk"></div><div class="vg"></div>'; b.insertBefore(sk,b.firstChild); }
+    const prev=b.getAttribute('data-ww'); if(prev===m) return; b.setAttribute('data-ww',m);
+    if(prev){ sk.classList.remove('go'); void sk.offsetWidth; sk.classList.add('go'); } }
   function muteAtNight(S,ME,api){ try{ const m=document.getElementById('pbgv-mic'); if(ME>=0&&S.alive[ME]&&m&&m.classList.contains('on')){ m.click(); api.toast('Đêm xuống: mic đã tắt để giữ im lặng'); } const c=document.getElementById('tb-chat'); c&&c.classList.remove('show'); }catch(e){} }
   function syncDock(){ ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('ww'+k); if(s&&d) d.className='ww-dk '+s.className.replace(/\bshow\b/,''); }); }
   function tickView(S){ syncDock(); if(!tmEl||!tmOn||!curApi) return; const s=Math.max(0,Math.ceil((tmDl-curApi.now())/1000)); tmEl.textContent=s+'s'; tmEl.classList.toggle('low',s<=8); }

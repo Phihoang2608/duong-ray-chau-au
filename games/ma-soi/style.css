@@ -1,10 +1,37 @@
 /* ===================== MA SÓI — làng trung cổ, đêm / ngày ===================== */
-body.ingame{color:#fff3d0;background:#050a22 url(assets/bg-night-wide.webp?v=3) center bottom/cover no-repeat fixed;transition:background-image .6s}
-body.ingame[data-ww="day"]{background-image:url(assets/bg-day-wide.webp?v=3);color:#3a2410}
-@media(max-aspect-ratio:1/1){body.ingame{background-image:url(assets/bg-night-tall.webp?v=3)}body.ingame[data-ww="day"]{background-image:url(assets/bg-day-tall.webp?v=3)}}
+body.ingame{color:#fff3d0;background:#03061a!important}
+body.ingame[data-ww="day"]{color:#3a2410}
+#ww-sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#03061a}
+#ww-sky .l{position:absolute;inset:-3%;background-position:center bottom;background-size:cover;background-repeat:no-repeat;transition:opacity 3s ease-in-out;animation:wwdrift 50s ease-in-out infinite alternate}
+#ww-sky .ln{background-image:url(assets/bg-night-wide.webp?v=4)}
+#ww-sky .ld{background-image:url(assets/bg-day-wide.webp?v=4)}
+@media(max-aspect-ratio:1/1){#ww-sky .ln{background-image:url(assets/bg-night-tall.webp?v=4)}#ww-sky .ld{background-image:url(assets/bg-day-tall.webp?v=4)}}
+body[data-ww="day"] #ww-sky .ln,body[data-ww="night"] #ww-sky .ld{opacity:0}
+@keyframes wwdrift{from{transform:scale(1.03) translateX(-1.2%)}to{transform:scale(1.06) translateX(1.2%)}}
+#ww-sky .orb{position:absolute;border-radius:50%;transition:transform 3.4s cubic-bezier(.5,0,.3,1),opacity 3s;will-change:transform}
+#ww-sky .sun{width:min(22vw,150px);height:min(22vw,150px);left:14%;top:9%;background:radial-gradient(circle,#fffbe0 0 38%,#ffe9a0 52%,rgba(255,220,120,.35) 66%,transparent 72%);box-shadow:0 0 90px 40px rgba(255,214,120,.35)}
+#ww-sky .moon{width:min(20vw,140px);height:min(20vw,140px);right:12%;top:8%;background:radial-gradient(circle at 36% 34%,#fffde8 0 34%,#e8dcb4 50%,#cdbf94 62%,rgba(180,170,230,.3) 68%,transparent 74%);box-shadow:0 0 80px 36px rgba(170,180,255,.28),inset -16px -10px 24px rgba(120,110,150,.35)}
+body[data-ww="day"] #ww-sky .moon{transform:translateY(95vh) rotate(-30deg);opacity:0}
+body[data-ww="night"] #ww-sky .sun{transform:translateY(100vh) rotate(40deg);opacity:0}
+#ww-sky .dusk{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,rgba(40,10,60,.0),rgba(255,120,40,.45) 60%,rgba(120,20,40,.6));mix-blend-mode:multiply}
+#ww-sky.go .dusk{animation:wwdusk 3.4s ease-in-out}
+@keyframes wwdusk{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+#ww-sky .vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55) 100%)}
+#ww-sky .fog{position:absolute;left:-50%;width:200%;height:42%;bottom:-4%;opacity:.5;background:radial-gradient(ellipse 18% 50% at 10% 60%,rgba(190,200,240,.5),transparent),radial-gradient(ellipse 22% 55% at 38% 50%,rgba(190,200,240,.4),transparent),radial-gradient(ellipse 20% 50% at 66% 62%,rgba(190,200,240,.5),transparent),radial-gradient(ellipse 24% 50% at 90% 55%,rgba(190,200,240,.4),transparent);animation:wwfog 60s linear infinite;filter:blur(8px)}
+#ww-sky .fog.b{bottom:12%;opacity:.3;animation-duration:90s;animation-direction:reverse}
+body[data-ww="day"] #ww-sky .fog{opacity:.28}
+@keyframes wwfog{from{transform:translateX(0)}to{transform:translateX(25%)}}
+#ww-sky .bat{position:absolute;top:18%;left:-8%;width:34px;height:16px;opacity:0;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18'><path fill='%23000' d='M20 6c-2-4-6-5-9-4-3 1-5 4-11 5 4 0 6 1 7 3 1-1 3-1 4 1 1-2 3-2 5-2 0 3 2 6 4 8 2-2 4-5 4-8 2 0 4 0 5 2 1-2 3-2 4-1 1-2 3-3 7-3-6-1-8-4-11-5-3-1-7 0-9 4z'/></svg>")}
+body[data-ww="night"] #ww-sky .bat{animation:wwbat 14s linear infinite}
+#ww-sky .bat.b2{top:30%;width:24px;animation-delay:-6s!important;animation-duration:19s!important}
+#ww-sky .bat.b3{top:12%;width:20px;animation-delay:-11s!important;animation-duration:23s!important}
+@keyframes wwbat{0%{left:-8%;opacity:0;transform:translateY(0) scaleY(1)}6%{opacity:.9}25%{transform:translateY(30px) scaleY(.6)}50%{transform:translateY(-14px) scaleY(1)}75%{transform:translateY(24px) scaleY(.6)}94%{opacity:.9}100%{left:108%;opacity:0;transform:translateY(0)}}
+#ww-sky .fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#d8ff7a;box-shadow:0 0 10px 4px rgba(200,255,90,.7);opacity:0;animation:wwfly 7s ease-in-out infinite}
+body[data-ww="day"] #ww-sky .fly{display:none}
+@keyframes wwfly{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:.95}50%{transform:translate(26px,-34px)}70%{opacity:.9}}
 body.ingame .tb-bg{display:none!important}
 body.ingame #pbgv{display:none!important}
-body.ingame .tb-chat{bottom:86px!important;border:3px solid #c89a3a!important;border-radius:16px!important;background:rgba(40,24,10,.96)!important;color:#fff3d0}
+body.ingame .tb-chat{bottom:86px!important;width:min(460px,calc(100vw - 20px))!important;right:10px!important;font-size:17px!important;border:3px solid #c89a3a!important;border-radius:16px!important;background:rgba(40,24,10,.96)!important;color:#fff3d0}
 body.ingame[data-ww="night"] .tb-chat{display:none!important}
 .ww{max-width:1000px;margin:0 auto;padding:10px 10px 100px;font-family:"Times New Roman",Times,serif;font-size:15px;-webkit-user-select:none;user-select:none}
 /* biển gỗ */
@@ -87,3 +114,10 @@ body[data-ww="day"] .ww-lg{background:rgba(255,246,222,.9);color:#4a2410}
 .rr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr span{font-size:14px;color:#6a4a1e}
 .rr .wwi{width:42px;height:42px;border-radius:50%;border:2px solid #e8b53a}
 @media(max-width:520px){.ww-grid{grid-template-columns:repeat(3,1fr);gap:12px 7px}.ww-hd h2{font-size:22px}.ww-p b{font-size:13.5px;margin:5px 0 0}.ww-p .avw,.ww-p .avw img{width:64px;height:64px}.ww-p .avw u{font-size:30px}.ww-b{font-size:17px;padding:8px 16px}.ww-dock{gap:6px;padding:6px 10px}.ww-dk{width:56px}}
+
+body.ingame .tb-chat .ls{height:min(46vh,380px)!important;font-size:17px!important;line-height:1.35}
+body.ingame .tb-chat .hd{font-size:18px;padding:10px 14px;color:#f2c13a}
+body.ingame .tb-chat input{font-size:17px!important;padding:10px 14px!important}
+body.ingame .tb-chat .qk button{font-size:15px!important;padding:3px 11px!important;background:#3a2410;color:#fff3d0}
+body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!important}
+@media(max-width:600px){body.ingame .tb-chat{left:8px!important;right:8px!important;width:auto!important;bottom:84px!important}body.ingame .tb-chat .ls{height:44vh!important}}
