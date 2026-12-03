@@ -548,13 +548,13 @@ const $=s=>document.querySelector(s);
 
 function card(x,y,r,rank,suit,red,w){ w=w||46; const hgt=w*1.4; return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w/2}" y="${-hgt/2}" width="${w}" height="${hgt}" rx="5" fill="#fff" stroke="#c9c2b4"/><text x="${-w/2+5}" y="${-hgt/2+15}" font-size="14" font-family="Times New Roman" font-weight="bold" fill="${red?'#c0392b':'#1b1b1b'}">${rank}</text><text x="0" y="8" text-anchor="middle" font-size="24" fill="${red?'#c0392b':'#1b1b1b'}">${suit}</text></g>`; }
 const THUMBS={
-  'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=5" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}.jpg?v=5" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
   'da-quy':big=>`<img class="wide" src="games/da-quy/assets/${big?'cover':'thumb'}-16x9.jpg?v=1" alt="Thương Nhân Đá Quý" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ganh-xiec':big=>`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=1" poster="games/ganh-xiec/assets/${big?'cover':'thumb'}.jpg?v=5" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`,
-  'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=5" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
   'thuyen-truong':big=>`<img class="wide" src="games/thuyen-truong/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Thuyền Trưởng Lật Thẻ" loading="${big?'eager':'lazy'}" decoding="async">`,
   'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
   'rung-tranh-ba':big=>`<img class="wide" src="games/rung-tranh-ba/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Rừng Tranh Bá" loading="${big?'eager':'lazy'}" decoding="async">`,
