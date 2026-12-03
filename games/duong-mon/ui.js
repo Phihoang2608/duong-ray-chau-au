@@ -93,7 +93,7 @@ const DMUI=(()=>{
     if(S.phase==='passion') return P&&P.pas==null?'Chọn 1 thẻ Đam mê.':'Chờ mọi người chọn thẻ Đam mê…';
     if(S.turn!==ME) return 'Lượt của <b>'+api.esc(S.seats[S.turn].name)+'</b>.';
     const pd=S.pend; if(!pd){ if(!moves.length) return 'Không còn nước đi.'; return DM.lastOnTrail(S,ME)?'Chỉ còn bạn trên đường: đi thẳng tới Cuối đường, mỗi người leo núi làm 1 hành động ở đó.':'Lượt của bạn: chạm một <b>điểm sáng</b> để đi tới (không đi lùi). Điểm đã có người chỉ vào được khi dập lửa trại.'; }
-    return {campq:'Điểm cắm trại: làm như bình thường hoặc cắm trại (30 giây).',camp:'Chọn 1 ô ở khu cắm trại (30 giây).',cstep:'Cắm trại: hoàn tất phần thưởng (30 giây).',vista:'Điểm ngắm cảnh: chụp ảnh hoặc nhận 1 Bình nước (30 giây).',place:'Chọn ô đặt Bình nước vừa nhận (30 giây).',pay:'Chọn 1 tài nguyên để đổi lấy 1 Động vật.',passion:'Bạn đã hoàn thành Đam mê! Chọn 1 phần thưởng.',
+    return {pickcan:'Xúc xắc ra Bình nước: chọn 1 bình nước trên bàn (30 giây).',discard:'Ba lô quá 12: chọn tài nguyên để bỏ (30 giây).',campq:'Điểm cắm trại: làm như bình thường hoặc cắm trại (30 giây).',camp:'Chọn 1 ô ở khu cắm trại (30 giây).',cstep:'Cắm trại: hoàn tất phần thưởng (30 giây).',vista:'Điểm ngắm cảnh: chụp ảnh hoặc nhận 1 Bình nước (30 giây).',place:'Chọn ô đặt Bình nước vừa nhận (30 giây).',pay:'Chọn 1 tài nguyên để đổi lấy 1 Động vật (30 giây).',passion:'Bạn đã hoàn thành Đam mê! Chọn 1 phần thưởng.',
       act:pd.chain?'Bạn có thể mua tiếp thẻ phong cảnh nếu đủ tài nguyên, hoặc bấm Xong.':pd.where==='end'?'Cuối đường: chọn 1 trong 3 ô.':pd.where==='shop'?'Chợ đồ dùng: mua 1 Đồ dùng.':'Trạm phong cảnh: dự trữ 1 thẻ, hoặc mua 1 hay nhiều thẻ.',
       can:'Bạn vừa nhận Nước: đổ vào 1 hàng bình để nhận thưởng của cả hàng (mỗi hàng 1 lần/mùa).'}[pd.k]||''; }
   function picker(P,max,opts){ opts=opts||{}; const left=max-sum(pick);
@@ -111,7 +111,7 @@ const DMUI=(()=>{
       ${S.gdeck.length?`<div class="deckwrap">${A.cardBack('Đồ dùng úp',S.gdeck.length)}<button class="b ${sun>=DM.gearCost(S,ME,'deck')?'go':''}" data-gear="deck" ${sun>=DM.gearCost(S,ME,'deck')?'':'disabled'}>Rút (${DM.gearCost(S,ME,'deck')} Nắng)</button></div>`:''}</div>`; }
   function sheet(S,ME,P,myTurn){
     if(!myTurn||!S.pend) return ''; const pd=S.pend;
-    if(pd.k==='vista'){ const room=P.cans.some(r=>r[0]==null||r[1]==null);
+    if(pd.k==='vista'){ const room=true;
       return `<div class="dm-sheet"><h4>Điểm ngắm cảnh ${cdown(pd)}</h4><p class="sm">Hết giờ chưa chọn: tự nhận Bình nước.</p><div class="vs"><div><h5>Chụp ảnh</h5>${photoBox(S,ME,P,'data-vphoto')}</div><div><h5>Hoặc nhận 1 Bình nước</h5>${room?`<div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-cvis="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-cvis="-1" title="Rút ngẫu nhiên">?</button>`:''}</div><p class="sm">Chọn xong, bạn tự chọn ô đặt token vào hàng bình nước.</p>`:'<p>Các hàng bình nước của bạn đã đầy.</p>'}</div></div></div>`; }
     if(pd.k==='campq'){ const k=S.trail[pd.pos]; return `<div class="dm-sheet"><h4>${A.tent(22,'#e07a2a')} Điểm cắm trại ${cdown(pd)}</h4><p class="sm">Chọn 1: làm như bình thường ở ô này, hoặc cắm trại (dùng hết biểu tượng cắm trại của ô, không nhận chức năng thường). Hết giờ: tự làm như bình thường${pd.nok?'':''}.</p>
       <div class="cq"><button class="b go cq-b" data-campq="normal" ${pd.nok?'':'disabled'}><span class="d3-bd">${A.stopBadge(k)}</span><span>Làm như bình thường<small>${DM_SITE_N[k]}${pd.nok?'':' (không làm được)'}</small></span></button>
@@ -124,8 +124,10 @@ const DMUI=(()=>{
       if(st.t==='can') return `<div class="dm-sheet">${hd}<p>Chọn 1 Bình nước, sau đó chọn ô đặt.</p><div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-ccan="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-ccan="-1" title="Rút ngẫu nhiên">?</button>`:''}</div></div>`;
       if(st.t==='ph1') return `<div class="dm-sheet">${hd}<p>Được đổi 1 tài nguyên bất kỳ lấy 1 Ảnh (không bắt buộc).</p>${picker(P,1)}<div class="btns"><button class="b go" data-cact="photo" ${sum(pick)===1?'':'disabled'}>Chụp ảnh</button><button class="b" data-cact="skip">Bỏ qua</button></div></div>`;
       return ''; }
+    if(pd.k==='pickcan') return `<div class="dm-sheet"><h4>${A.die(26)} Chọn 1 Bình nước ${cdown(pd)}</h4><p>Xúc xắc ra Bình nước: chọn 1 trong ${S.cvis.length} bình nước đang ngửa trên bàn${S.cstack.length?', hoặc rút ngẫu nhiên lá úp':''}. Sau đó chọn ô đặt. Hết giờ: tự lấy bình đầu tiên.</p><div class="cvis big">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-pkcan="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-pkcan="-1" title="Rút ngẫu nhiên">?</button>`:''}</div></div>`;
+    if(pd.k==='discard'){ const n=pd.n, s=sum(pick); return `<div class="dm-sheet dsc"><h4>Ba lô quá 12 tài nguyên ${cdown(pd)}</h4><p>Bạn có ${DM.tokN(P)} tài nguyên, phải bỏ <b>${n}</b>. Bấm tài nguyên muốn bỏ; còn lại là giữ. Hết giờ: tự bỏ bớt đều các loại, giữ lại toàn bộ Động vật.</p>${picker(P,n)}<div class="btns"><button class="b go" data-dsc ${s===n?'':'disabled'}>Bỏ ${s}/${n} tài nguyên</button></div></div>`; }
     if(pd.k==='place') return `<div class="dm-sheet"><h4>Đặt Bình nước ${cdown(pd)}</h4><div class="plc"><div class="plc-tok">${A.canTok(pd.cid)}<small>Token vừa nhận</small></div><div><p>Bấm vào 1 ô trống để đặt. Hết giờ: tự đặt vào ô trống đầu tiên, lấp theo hàng ngang rồi mới xuống hàng dưới.</p><div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r],{pick:r})).join('')}</div></div></div></div>`;
-    if(pd.k==='pay') return `<div class="dm-sheet"><h4>Điểm Động vật</h4><p>Đưa 1 tài nguyên để nhận ${A.tok('A',20)}</p>${picker(P,1,{noA:true})}<div class="btns"><button class="b go" data-pay="1" ${sum(pick)===1?'':'disabled'}>Đổi</button></div></div>`;
+    if(pd.k==='pay') return `<div class="dm-sheet"><h4>Điểm Động vật ${cdown(pd)}</h4><p>Chọn 1 tài nguyên để đổi lấy ${A.tok('A',20)}. Hết giờ: tự đổi loại tài nguyên bạn đang có nhiều nhất (trừ Động vật).</p>${picker(P,1,{noA:true})}<div class="btns"><button class="b go" data-pay="1" ${sum(pick)===1?'':'disabled'}>Đổi</button></div></div>`;
     if(pd.k==='passion'){ const p=DM_PAS[P.pas]; return `<div class="dm-sheet"><h4>Lật thẻ Đam mê: ${p.name}</h4><p>Chọn 1 trong 2 ưu đãi (không đổi lại được):</p><div class="btns col"><button class="b go" data-pflip="gear">${A.bootIcon(20)} ${DM_PAS_GEAR(p)}</button><button class="b go" data-pflip="end">${A.parkIcon(16)} ${DM_PAS_END(p)}</button></div></div>`; }
     if(pd.k==='act'){ const w=pd.where, end=w==='end';
       if(w==='park') endMode='park'; else if(w==='shop') endMode='gear'; else if(pd.chain) endMode='park';
@@ -217,6 +219,8 @@ const DMUI=(()=>{
     if(e.target.closest('[data-vphoto]')||e.target.closest('[data-ephoto]')){ api.act({t:'photo',toks:Object.assign({},pick)}); return; }
     if(e.target.closest('[data-fireok]')){ const fa=fireAsk; fireAsk=null; if(fa){ selH=fa.h; clickTo(fa.to,true); } return; }
     if(e.target.closest('[data-firecancel]')){ fireAsk=null; render(S0,ME0,api); return; }
+    if((el=e.target.closest('[data-pkcan]'))){ api.act({t:'pickcan',i:+el.dataset.pkcan}); return; }
+    if(e.target.closest('[data-dsc]')){ api.act({t:'discard',toks:Object.assign({},pick)}); return; }
     if((el=e.target.closest('[data-campq]'))){ api.act({t:el.dataset.campq}); return; }
     if((el=e.target.closest('[data-cell]'))){ api.act({t:'cell',i:+el.dataset.cell}); return; }
     if((el=e.target.closest('[data-ccan]'))){ api.act({t:'ccan',i:+el.dataset.ccan}); return; }

@@ -84,8 +84,20 @@ const DMART=(()=>{
     site:'<path d="M16 4 C22 4 25 9 25 13 C25 19 16 28 16 28 C16 28 7 19 7 13 C7 9 10 4 16 4 Z" fill="#fff"/><circle cx="16" cy="13" r="3.5" fill="#6b8f4a"/>',photo:'<rect x="4" y="10" width="24" height="16" rx="3" fill="#fff"/><circle cx="16" cy="18" r="5" fill="#6b8f4a"/><rect x="11" y="6" width="9" height="5" rx="1.5" fill="#fff"/>',
     end:'<path d="M9 6 V27 M9 7 H23 L19 12 L23 17 H9" stroke="#fff" stroke-width="2.6" fill="none"/>',inst:'<rect x="6" y="12" width="20" height="15" rx="2" fill="#fff"/><path d="M4 12 H28 V8 H4 Z M16 8 V27" fill="#fff" stroke="#6b8f4a" stroke-width="1.6"/>',
     resv:'<rect x="7" y="4" width="18" height="24" rx="2" fill="#fff"/><path d="M11 10 H21 M11 15 H21 M11 20 H17" stroke="#6b8f4a" stroke-width="1.8"/>',fill:'<path d="M11 4 H21 V9 L24 13 V27 H8 V13 L11 9 Z" fill="#fff"/><rect x="10" y="16" width="12" height="8" fill="#5fb2ea"/>'};
+  /* hình minh họa chức năng đồ dùng: đủ số token, không dùng số */
+  function gearVis(g){ const ar='<i class="gv-ar"><svg width="10" height="12" viewBox="0 0 12 14"><path d="M1 1 L11 7 L1 13Z" fill="#2e2a26"/></svg></i>', rep=(k,n,s)=>Array.from({length:n},()=>tok(k,s||22)).join('');
+    const site=s=>`<span class="gv-site" style="--sc:${SITE_COL[s]||'#6b8f4a'}">${stopBadge(s)}</span>`;
+    switch(g.k){
+      case 'disc': return `${pkX()}<span class="gv-minus">−</span>${tok(g.x,22)}`;
+      case 'resv': return `<span class="gv-res">${parkIcon(16)}</span><span class="gv-minus">−</span>${pent(1,20)}`;
+      case 'sub': return `${tok(g.y,22)}<span class="gv-eq">=</span>${tok(g.x,22)}`;
+      case 'site': return `${site(g.s)}${ar}${tok(g.x,22)}`;
+      case 'photo': return `${tok('P',22)}${ar}${tok(g.x,22)}`;
+      case 'end': return `${tent(22)}${ar}${tok(g.x,22)}`;
+      case 'inst': return Object.entries(g.g).map(([k,v])=>rep(k,v,22)).join('');
+    } return ''; }
   function gear(gid,o){ o=o||{}; const g=DM_GEAR[gid]; const c=o.cost!=null?o.cost:g.cost;
-    return `<div class="gc gk-${g.k} ${o.cls||''}" ${o.attr||''} title="${g.name}: ${DM_GEAR_TXT(g)}"><div class="gc-art" style="background-image:url(assets/gear/g${gid}.webp?v=1)">${o.nocost?'':`<span class="gc-cost">${tok('S',30)}<b>${c}</b></span>`}<span class="gc-ic"><svg width="18" height="18" viewBox="0 0 32 32">${GEAR_IC[g.k]}</svg></span></div><div class="gc-nm">${g.name}</div><div class="gc-tx">${DM_GEAR_TXT(g)}</div>${o.foot||''}</div>`; }
+    return `<div class="gc gk-${g.k} ${o.cls||''}" ${o.attr||''} title="${g.name}: ${DM_GEAR_TXT(g)}"><div class="gc-art" style="background-image:url(assets/gear/g${gid}.webp?v=1)">${o.nocost?'':`<span class="gc-cost">${c?Array.from({length:c},()=>tok('S',20)).join(''):'<b>0</b>'}</span>`}</div><div class="gc-nm">${g.name}</div><div class="gc-vis">${gearVis(g)}</div><div class="gc-tx">${DM_GEAR_TXT(g)}</div>${o.foot||''}</div>`; }
   function bolt(s){ return `<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M9.5 1 L3 9 H7.5 L6 15 L13 6.5 H8.5 Z" fill="#f7b52a" stroke="#7a4a1a" stroke-width="1"/></svg>`; }
   function iaIcon(ia,s){ if(ia.g) return Object.entries(ia.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s)).join('')).join(''); if(ia.can) return canSmall(s); if(ia.die) return die(s,5); if(ia.bug) return bug(s); return ''; }
   /* bọ rùa nhiếp ảnh (huy hiệu chụp thêm ảnh) */
