@@ -1,7 +1,7 @@
 /* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
-  let root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
+  let wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
   const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
   const CW=[1.5,1,1,1,1,1,1,1,1,1,1.5], TOT=12, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
@@ -29,7 +29,7 @@ const TPUI=(()=>{
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
   /* ---- thẻ đất ---- */
-  function deed(S,i,esc){ const s=SQ[i], o=S.ow[i]; let h=`<div class="deed"><div class="dh" style="background:${colOf(s)};color:${dark(s)?'#222':'#fff'}"><small>${s.k==='p'?'GIẤY CHỦ QUYỀN':s.k==='r'?'GA TÀU':s.k==='u'?'TIỆN ÍCH':''}</small>${esc(s.n)}</div>`;
+  function deed(S,i,esc){ const s=SQ[i], o=S.ow[i]; let h=`<div class="deed"><div class="dh" style="background:${colOf(s)};color:${dark(s)?'#222':'#fff'}"><small>${s.k==='p'?'GIẤY CHỦ QUYỀN':s.k==='r'?'GA TÀU':s.k==='u'?'TIỆN ÍCH':''}</small>${esc(s.n)}</div>${A.scene(i)?`<div class="dph">${A.scene(i)}</div>`:''}`;
     if(s.k==='p'){ const R=s.rent; h+=`<table><tr><td>Tiền thuê</td><td>${R[0]}</td></tr><tr><td>Đủ bộ màu</td><td>${R[0]*2}</td></tr>`+[1,2,3,4].map(k=>`<tr><td>Với ${k} nhà</td><td>${R[k]}</td></tr>`).join('')+`<tr><td>Với khách sạn</td><td>${R[5]}</td></tr><tr class="sp"><td>Giá mua</td><td>${s.pr}</td></tr><tr><td>Xây mỗi nhà / khách sạn</td><td>${s.hc}</td></tr><tr><td>Thế chấp</td><td>${s.pr/2}</td></tr></table>`; }
     else if(s.k==='r') h+=`<table><tr><td>Có 1 ga</td><td>25</td></tr><tr><td>Có 2 ga</td><td>50</td></tr><tr><td>Có 3 ga</td><td>100</td></tr><tr><td>Có 4 ga</td><td>200</td></tr><tr class="sp"><td>Giá mua</td><td>200</td></tr><tr><td>Thế chấp</td><td>100</td></tr></table>`;
     else if(s.k==='u') h+=`<p class="dt">Có 1 công ty tiện ích: thuê bằng 4 lần số xúc xắc.<br>Có cả 2: thuê bằng 10 lần số xúc xắc.</p><table><tr class="sp"><td>Giá mua</td><td>150</td></tr><tr><td>Thế chấp</td><td>75</td></tr></table>`;
@@ -60,15 +60,18 @@ const TPUI=(()=>{
       if(tr.to>=0) h+=`<div class="lbl">Bạn đưa</div><div class="chips">${mine.map(i=>chip(i,tr.gp.includes(i),`data-a="trp" data-k="gp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" value="${tr.gc||''}" placeholder="0"></label><div class="lbl">Bạn nhận</div><div class="chips">${their.map(i=>chip(i,tr.wp.includes(i),`data-a="trp" data-k="wp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền: $<input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" value="${tr.wc||''}" placeholder="0"></label><div class="row c"><button class="tbtn pri" data-a="offer">Gửi đề nghị</button></div>`;
       return h+'</div>'; }
     if(um==='assets'&&ME>=0){ return `<div class="sh"><button class="x" data-a="close">✕</button><h3>🏠 Tài sản của bạn</h3><p class="sm">Tiền mặt: <b>$${S.cash[ME]}</b></p>${assets(S,ME,esc)}</div>`; }
-    if(sel>=0){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${deed(S,sel,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}</div>`; }
+    if(sel>=0&&!wideNow){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${deed(S,sel,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}</div>`; }
     return ''; }
+  const ORDER=['brown','lblue','pink','orange','red','yellow','green','dblue'], LIST=[...ORDER.flatMap(g=>TP.GROUPS[g]),5,15,25,35,12,28];
+  function miniCards(S){ return LIST.map(i=>{ const s=SQ[i],o=S.ow[i],h=S.hs[i]; return `<div class="mc${sel===i?' on':''}${S.mg[i]?' mg':''}${o>=0?' ow':''}" data-a="sel" data-sq="${i}" style="--g:${colOf(s)}${o>=0?`;--o:${S.seats[o].color}`:''}"><div class="mh" style="color:${dark(s)?'#222':'#fff'}">${s.n}</div><div class="mi">${A.scene(i)}${h?`<span class="mhs">${h===5?A.hotel():A.house().repeat(h)}</span>`:''}${o>=0?`<span class="mo">${S.seats[o].name}</span>`:''}</div><div class="mp">$${s.pr}</div></div>`; }).join(''); }
+  function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
-  function build(){ root.innerHTML=`<div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo">CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
+  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="deckp dc"><b>CƠ HỘI</b><i>?</i></div><div class="deckp dk"><b>KHÍ VẬN</b><i>📦</i></div><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   function render(S,ME,api){
     curApi=api; curS=S; curME=ME; window.__GS=S;
     if(!root||!document.getElementById('tp')){ document.getElementById('tb-game').innerHTML='<div class="tp" id="tp"></div>'; root=$('#tp'); root.addEventListener('click',onClick); root.addEventListener('input',onInput); build(); disp=[]; moving=[]; lastRn=-1; lastCard=0; }
     const esc=api.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME, W=Math.max(300,root.clientWidth||innerWidth);
-    const wide=W>=640, bww=Math.floor(Math.min(W-4,wide?1240:760)), bw=Math.floor(wide?Math.max(300,Math.min(bww*.72,innerHeight-200)):Math.min(bww,Math.max(330,innerHeight-130))), bd=$('#bd'); bd.style.setProperty('--bw',bw+'px'); bd.style.setProperty('--bww',bww+'px'); bd.classList.toggle('big',bw/12>=44);
+    const wideSide=W>=980, bw=Math.floor(wideSide?Math.max(420,Math.min(W-420,innerHeight-175,880)):Math.min(W-4,760,Math.max(330,innerHeight-130))), bd=$('#bd'); bd.style.setProperty('--bw',bw+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',bw/12>=44); bd.classList.toggle('tilt',wideSide); $('#stage').classList.toggle('ws',wideSide); $('.left',root).style.width=bw+'px'; if(wideSide){ $('#side').style.width=Math.min(600,W-bw-40)+'px'; $('#side').style.maxHeight=(innerHeight-120)+'px'; } else { $('#side').style.width=''; $('#side').style.maxHeight=''; } wideNow=wideSide;
     $('#cells').innerHTML=cellsHTML(S);
     // dice
     if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.die(d[0],'dd a')+A.die(d[1],'dd b'):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
@@ -80,6 +83,9 @@ const TPUI=(()=>{
     const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
       return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':'$'+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
     syncTokens(S);
+    $('#sfeat').innerHTML=featured(S,ME,esc);
+    const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel; if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S); }
+    $('#slog').innerHTML=S.log.slice(0,10).map(x=>`<div>${esc(x)}</div>`).join('');
     // thanh nút
     let bar='';
     if(play&&my&&!S.trade&&!S.auction&&S.step==='roll'){ const j=S.jail[ME]>=0; bar=`<div class="bm"><button class="tbtn pri big" data-a="roll">🎲 ${j?'Tung thoát tù':S.rolled?'Tung tiếp':'Tung xúc xắc'}</button>${j?`<button class="tbtn" data-a="jailpay" ${S.cash[ME]>=50?'':'disabled'}>Nộp 50</button>${S.gj[ME].length?'<button class="tbtn" data-a="jailcard">Thẻ ra tù</button>':''}`:''}</div>`; }
