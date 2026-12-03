@@ -534,3 +534,14 @@ body.fx-off .st.go{transform:none}
  .dm-tabc .dm-board{grid-template-columns:1fr}.dm-tabc .dm-board .pk,.dm-tabc .dm-board .gc,.dm-tabc .dm-board .pk.back{zoom:.8}.dm-tabc .dm-board .row{flex-wrap:wrap;gap:6px}
  .dm-tabc .dm-board .cvis{zoom:.8}
 }
+/* Cuối đường: 3 ô xếp dọc từ trên xuống (Đổi thẻ phong cảnh, Chụp ảnh, Thẻ chức năng), nằm bên phải bản đồ */
+:is(.dm-grid,.dm-mid) .dm-map-wrap{flex-direction:row;align-items:stretch}
+:is(.dm-grid,.dm-mid) .dm-3d{flex:1;width:auto}
+:is(.dm-grid,.dm-mid) .mp-end{width:196px!important;flex:none;flex-direction:column;gap:5px;padding:6px}
+:is(.dm-grid,.dm-mid) .mp-end .me-hd{flex-direction:row;width:auto;justify-content:flex-start;padding:2px 8px}
+:is(.dm-grid,.dm-mid) .mp-end .me-hk{margin-left:auto}
+:is(.dm-grid,.dm-mid) .mp-end .es{flex:1;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 8px;padding:4px 5px!important}
+:is(.dm-grid,.dm-mid) .mp-end .es .es-h{flex:1 1 100%;font-size:12px;padding:1px 4px}
+:is(.dm-grid,.dm-mid) .mp-end .es .es-fb{font-size:10.5px}
+@media(max-width:620px){.mp-end{flex-direction:column!important;flex-wrap:nowrap!important}.mp-end .es{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 8px}.mp-end .es .es-h{flex:1 1 100%}}
+:is(.dm-grid,.dm-mid) .dm-3d{align-self:center}

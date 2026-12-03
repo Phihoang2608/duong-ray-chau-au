@@ -189,12 +189,12 @@ const BW=()=>2*(4*SP+TW+GAP)+TW+0.6, BH=()=>(SP*9+0.3)/5.8;
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620; cam.port=port;
   const slot=root.parentElement; let h;
   if(port){ h=Math.min(Math.round(innerHeight*0.56), Math.round(w*BW()/(BH()+4.2))); }
-  else { h=Math.round(w*(BH()+3.0)/BW()); }
+  else { h=Math.round(w*(BH()+3.6)/BW()); }
   if(slot&&Math.abs(slot.clientHeight-h)>2) slot.style.height=h+'px';
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
   const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   if(port){ camera.up.set(-1,0,0); cam.fit=Math.max((BW()/2)/tf, ((BH()+4.2)/2)/tf/camera.aspect); cam.cz=-1.6; }
-  else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+3.0)/2)/tf); cam.cz=-0.75; }
+  else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+3.6)/2)/tf); cam.cz=-1.05; }
   cam.dist=cam.fit; }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
