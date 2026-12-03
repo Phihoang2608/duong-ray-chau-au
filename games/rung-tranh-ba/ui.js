@@ -4,17 +4,23 @@ const RTUI=(()=>{
   let api=null, root=null, UI={mode:null,a:null,cnt:null,card:null,view:null,aid:null,lastKey:''}, lastFx=0;
   const SC={f:'#d9835a',r:'#c9b23f',m:'#6f98b8'};
   const ico=n=>A.IC[n]||'?';
+  const flat=()=>{ try{ return localStorage.getItem('rt-flat')==='1'; }catch(e){ return false; } };
   function ph(S){ const st=S.st; return ({bfx:'Đầu lượt',mD:'Ban ngày',eB:'Đầu lượt: Sắc lệnh',eD:'Ban ngày: chế tạo',eR:'Ban ngày: thực thi Sắc lệnh',eL:'Chọn thủ lĩnh mới',aB:'Đầu lượt',aD:'Ban ngày',aE:'Buổi tối: hành quân',vB:'Đầu lượt',vD:'Ban ngày',disc:'Bỏ bớt bài',setupM:'Chuẩn bị',setupE:'Chuẩn bị',setupV:'Chuẩn bị',setupV2:'Chuẩn bị'})[st]||''; }
-  function mapSVG(S,ME,hl,pend){ let h='<svg class="rmap" viewBox="0 0 570 440" preserveAspectRatio="xMidYMid meet">';
-    RT.FOR.forEach((fr,i)=>{ const [x,y]=RT.FPOS[i]; h+=`<g class="rfo ${hl['f'+(12+i)]||''}" data-f="${12+i}" transform="translate(${x} ${y})"><circle r="25"/><text y="-2" class="e">🌲</text><text y="16" class="n">Rừng ${i+1}</text>${S.F[3]&&S.F[3].loc===12+i?'<text x="0" y="-26" class="pawn">🦝</text>':''}</g>`; });
-    RT.CL.forEach((c,i)=>c.adj.forEach(j=>{ if(j>i) h+=`<line class="pth" x1="${c.x}" y1="${c.y}" x2="${RT.CL[j].x}" y2="${RT.CL[j].y}"/>`; }));
-    S.C.forEach((C,i)=>{ const c=RT.CL[i], rl=RT.ruler(S,i), col=A.SU[c.s].c; let g=`<g class="cl ${hl[i]||''}" data-c="${i}" transform="translate(${c.x} ${c.y})"><circle r="34" fill="${col}" stroke="${rl>=0?A.FC[rl]:'#6b5a3a'}" stroke-width="${rl>=0?5:2}"/><text class="id" x="-24" y="-20">${i+1}</text><text class="su" y="4">${A.SU[c.s].e}</text>`;
-      const sl=c.sl; for(let k=0;k<sl;k++){ const b=C.b[k], x=-sl*8+k*16+1; g+=`<rect class="slot" x="${x}" y="10" width="14" height="14" rx="3" ${b?`fill="${(A.BG[b]||['','#fff'])[1]}"`:''}/>`; if(b) g+=`<text class="bg" x="${x+7}" y="21">${A.BG[b][0]}</text>`; }
-      let wi=0; [0,1,2].forEach(f=>{ if(C.w[f]>0){ g+=`<g transform="translate(${-18+wi*18} -24)"><circle r="9" fill="${A.FC[f]}" stroke="#2b1a0c" stroke-width="1.5"/><text class="wn">${C.w[f]}</text></g>`; wi++; } });
-      let ti=0; const tk=(e,n)=>{ g+=`<text class="tk" x="${-22+ti*15}" y="40">${e}${n>1?n:''}</text>`; ti++; };
+  const DEFS='<defs><radialGradient id="gl" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient><radialGradient id="tg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient><linearGradient id="pw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b98d52"/><stop offset="1" stop-color="#7a5528"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="3.2" flood-color="#2a1a05" flood-opacity=".5"/></filter></defs>';
+  const cyl=(x,y,r,fill)=>`<g transform="translate(${x} ${y})"><path d="M${-r} 0v5a${r} ${r*.55} 0 0 0 ${2*r} 0v-5z" fill="${fill}"/><path d="M${-r} 0v5a${r} ${r*.55} 0 0 0 ${2*r} 0v-5z" fill="#000" opacity=".4"/><circle r="${r}" fill="${fill}" stroke="#2b1a0c" stroke-width="1.4"/><circle r="${r}" fill="url(#tg)"/></g>`;
+  const cube=(x,y,fill,em)=>`<g transform="translate(${x} ${y})" filter="url(#sh)"><path d="M0 -8L9 -3.5L0 1L-9 -3.5Z" fill="${fill}"/><path d="M0 -8L9 -3.5L0 1L-9 -3.5Z" fill="#fff" opacity=".4"/><path d="M-9 -3.5L0 1V11L-9 6.5Z" fill="${fill}"/><path d="M0 1L9 -3.5V6.5L0 11Z" fill="${fill}"/><path d="M0 1L9 -3.5V6.5L0 11Z" fill="#000" opacity=".38"/><path d="M-9 -3.5L0 1V11L-9 6.5Z" fill="#000" opacity=".12"/><path d="M0 -8L9 -3.5V6.5L0 11L-9 6.5V-3.5Z" fill="none" stroke="#2b1a0c" stroke-width="1" stroke-linejoin="round"/><text class="bg" x="-4" y="7">${em}</text></g>`;
+  function mapSVG(S,ME,hl,pend){ let h='<svg class="rmap" viewBox="0 0 570 440" preserveAspectRatio="xMidYMid meet">'+DEFS;
+    RT.CL.forEach((c,i)=>c.adj.forEach(j=>{ if(j>i){ const d=`x1="${c.x}" x2="${RT.CL[j].x}"`; h+=`<line class="pth0" ${d} y1="${c.y+5}" y2="${RT.CL[j].y+5}"/><line class="pth" ${d} y1="${c.y}" y2="${RT.CL[j].y}"/>`; } }));
+    RT.FOR.forEach((fr,i)=>{ const [x,y]=RT.FPOS[i]; const sel=S.F[3]&&S.F[3].loc===12+i;
+      h+=`<g class="rfo ${hl['f'+(12+i)]||''}" data-f="${12+i}" transform="translate(${x} ${y})" filter="url(#sh)"><ellipse class="gnd" rx="27" ry="23" cy="4"/><g class="tree"><path d="M0 -30L15 -6H-15Z" fill="#2f6b34"/><path d="M0 -20L18 4H-18Z" fill="#3a7d3c"/><path d="M0 -8L21 16H-21Z" fill="#478f45"/><path d="M0 -30L15 -6H0Z" fill="#fff" opacity=".12"/><rect x="-3" y="16" width="6" height="6" fill="#6b4a25"/></g><text y="33" class="n">Rừng ${i+1}</text>${sel?'<text x="0" y="-32" class="pawn">🦝</text>':''}</g>`; });
+    S.C.forEach((C,i)=>{ const c=RT.CL[i], rl=RT.ruler(S,i), col=A.SU[c.s].c, sc=rl>=0?A.FC[rl]:'#6b5a3a';
+      let g=`<g class="cl ${hl[i]||''}" data-c="${i}" transform="translate(${c.x} ${c.y})"><g filter="url(#sh)"><path d="M-34 0v9a34 34 0 0 0 68 0v-9z" fill="${col}"/><path d="M-34 0v9a34 34 0 0 0 68 0v-9z" fill="#000" opacity=".42"/></g><circle class="top" r="34" fill="${col}" stroke="${sc}" stroke-width="${rl>=0?5:2}"/><circle r="32" fill="url(#gl)" pointer-events="none"/><text class="id" x="-24" y="-20">${i+1}</text><text class="su" y="4">${A.SU[c.s].e}</text>`;
+      const sl=c.sl; for(let k=0;k<sl;k++){ const b=C.b[k], x=-sl*9+k*18+9; if(b) g+=cube(x,12,(A.BG[b]||['','#fff'])[1],A.BG[b][0]); else g+=`<path class="slot" d="M${x} 6L${x+9} 10.5L${x} 15L${x-9} 10.5Z"/>`; }
+      let wi=0; [0,1,2].forEach(f=>{ if(C.w[f]>0){ g+=cyl(-18+wi*20,-24,10,A.FC[f])+`<text class="wn" x="${-18+wi*20}" y="-24">${C.w[f]}</text>`; wi++; } });
+      let ti=0; const tk=(e,n)=>{ g+=`<text class="tk" x="${-22+ti*15}" y="46">${e}${n>1?n:''}</text>`; ti++; };
       if(C.wd) tk('🪵',C.wd); if(S.keep===i) tk('👑',1); if(C.sy) tk('🌿',1);
       if(S.F[3]&&S.F[3].loc===i) g+=`<text class="pawn" x="25" y="-8">🦝</text>`;
-      if(pend&&pend.c===i) g+=`<circle r="38" class="fxr"/>`; h+=g+'</g>'; });
+      if(pend&&pend.c===i) g+=`<circle r="40" class="fxr"/>`; h+=g+'</g>'; });
     return h+'</svg>'; }
   function cardsRow(S,ME,P,sel){ return `<div class="hand">${P.hand.map((c,i)=>A.cardHTML(c,{cls:(i===sel?'sel ':'')+(RT.canCraft(S,ME,i)?'can':''),attr:`data-hc="${i}"`})).join('')||'<em>Chưa có lá bài</em>'}</div>`; }
   function board(S,ME,f){ const F=S.F[f], P=S.P[ME]; let h='';
@@ -49,12 +55,12 @@ const RTUI=(()=>{
     if(!my) return 'Đang chờ <b>'+S.seats[RT.actor(S)].name+'</b>… ('+ph(S)+')';
     const st=S.st; return ({setupM:'Đặt 3 công trình đầu tiên: chọn loại rồi chạm khoảng trống ở Pháo đài hoặc kề Pháo đài.',setupE:'Chọn thủ lĩnh khởi đầu.',setupV:'Chọn nhân vật.',setupV2:'Chạm 1 khu rừng để đặt quân cờ.',bfx:'Đầu lượt: dùng hiệu ứng (nếu muốn) rồi bấm Tiếp tục.',
       eB:'Đặt 1–2 lá vào Sắc lệnh (tối đa 1 lá Chim). Chạm lá bài rồi chọn cột.',eL:'Hỗn loạn! Chọn thủ lĩnh mới.',aB:'Đầu lượt: Nổi dậy hoặc lan thiện cảm.',aD:'Ban ngày: chế tạo, Ủng hộ (đưa bài vào người ủng hộ), Huấn luyện sĩ quan.',vB:'Đầu lượt: có thể lẻn đi 1 bước miễn phí.'})[st]||('<b>Lượt của bạn</b> · '+ph(S)); }
-  function render(S,ME,API){ api=API; window.__RTAPI=API; if(!root){ document.getElementById('tb-game').innerHTML='<div class="rt" id="rt"></div>'; root=$('#rt'); root.addEventListener('click',onClick); }
+  function render(S,ME,API){ api=API; window.__RTAPI=API; if(!root){ document.getElementById('tb-game').innerHTML='<div class="rt" id="rt"></div>'; root=$('#rt'); root.addEventListener('click',onClick); } root.classList.toggle('flat',flat());
     window.__RS=S; const my=S.phase==='play'&&((S.pend&&S.pend.who===ME)||(!S.pend&&RT.actor(S)===ME)), P=ME>=0?S.P[ME]:null, f=ME>=0?S.seats[ME].fac:-1, esc=API.esc;
     const key=S.turns+':'+S.turn+':'+S.st+':'+(S.pend?S.pend.k:''); if(key!==UI.lastKey){ UI.lastKey=key; UI.mode=null; UI.a=null; UI.cnt=null; UI.card=null; UI.aid=null; }
     if(S.fx&&S.fx.n!==lastFx){ lastFx=S.fx.n; try{ if(typeof SFX!=='undefined'){ if(S.fx.t==='battle') SFX.clack&&SFX.clack(3); } }catch(e){} }
     const hl=highlights(S,ME,my,f); let h=`<div class="rt-top"><div class="pls">${S.seats.map((p,i)=>`<div class="pl ${RT.actor(S)===i&&S.phase==='play'?'turn':''}" data-view="${i}">${A.fac(p.fac,22)}<b>${esc(i===ME?'Bạn':p.name)}</b><span>${S.P[i].vp}</span><small>🂠${S.P[i].hand.length}</small></div>`).join('')}</div>
-      <div class="lg"><span class="md">Vòng ${S.turns}</span>${esc(S.log[0]||'')}</div></div><div class="rt-main"><div class="mapw">${mapSVG(S,ME,hl,S.pend&&S.pend.bt)}</div><aside class="side">`;
+      <div class="lg"><span class="md">Vòng ${S.turns}</span>${esc(S.log[0]||'')}</div></div><div class="rt-main"><div class="mapw"><button class="m3" data-m3 title="Đổi 3D / phẳng">${flat()?'3D':'2D'}</button><div class="stage">${mapSVG(S,ME,hl,S.pend&&S.pend.bt)}</div></div><aside class="side">`;
     if(P){ h+=`<div class="pn me ${my?'turn':''}"><div class="hint">${hint(S,ME,my,f)}</div><h4>${A.fac(f,24)} ${RT.FNAME[f]}</h4>${board(S,ME,f)}${my?controls(S,ME,f):''}</div>`;
       h+=`<div class="pn"><h4>Bài của bạn</h4>${cardsRow(S,ME,P,UI.card)}${my?cardActs(S,ME,f):''}</div>`;
       if(P.effc.length) h+=`<div class="pn"><h4>Hiệu ứng đang có</h4>${P.effc.map(c=>`<div class="ef"><b>${c.nm}</b>: ${RT.EFN[c.e]}</div>`).join('')}</div>`;
@@ -117,6 +123,7 @@ const RTUI=(()=>{
   function act(a){ UI.mode=a.t==='move'?UI.mode:UI.mode; const ok=api.act(a); UI.a=null; UI.cnt=null; return ok; }
   function onClick(e){ const S=window.__RS; if(!S||!api) return; const ME=api.me(); const my=S.phase==='play'&&((S.pend&&S.pend.who===ME)||(!S.pend&&RT.actor(S)===ME)); let el; const f=ME>=0?S.seats[ME].fac:-1;
     const re=()=>render(S,ME,api);
+    if(e.target.closest('[data-m3]')){ try{ localStorage.setItem('rt-flat',flat()?'0':'1'); }catch(x){} root.classList.toggle('flat',flat()); e.target.closest('[data-m3]').textContent=flat()?'3D':'2D'; return; }
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
     if(e.target.closest('[data-close]')&&(!e.target.closest('.vp')||e.target.closest('button'))){ UI.view=null; re(); return; }
     if((el=e.target.closest('[data-view]'))){ const i=+el.dataset.view; if(i!==ME){ UI.view=i; re(); } return; }
