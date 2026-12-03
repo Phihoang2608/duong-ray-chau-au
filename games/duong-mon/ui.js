@@ -36,7 +36,9 @@ const DMUI=(()=>{
       ${slot('park',`${A.tok('F',15)}${A.tok('M',15)}<i>›</i>${A.parkIcon(20)}`,'Đổi tài nguyên lấy thẻ','Mua hoặc dự trữ thẻ phong cảnh')}
       ${slot('photo',`${A.tok('S',15)}<i>›</i>${A.tok('P',22)}`,'Chụp ảnh','Đổi 1 tài nguyên lấy 1 ảnh')}
       ${slot('gear',`${A.tok('S',16)}<i>›</i>${A.bootIcon(22)}`,'Mua thẻ chức năng','Đồ dùng, trả bằng Nắng')}</div>`;
-    h+=`<div class="dm-map-wrap"><div class="dm-map" id="dmTrail"><div class="mp-in" style="width:${E*W}px;height:${H}px">${A.mapBg(S.trail.slice(0,E),W,H,ys)}${stops}</div></div>${endP}</div>`;
+    const use3d=window.DM3D&&!window.DM3D.fail;
+    if(use3d) h+=`<div class="dm-map-wrap"><div class="dm-3d" id="dm3dSlot"><div class="d3-hint">Kéo để xem dọc đường mòn, cuộn hoặc chụm hai ngón để phóng to</div></div>${endP}</div>`;
+    else h+=`<div class="dm-map-wrap"><div class="dm-map" id="dmTrail"><div class="mp-in" style="width:${E*W}px;height:${H}px">${A.mapBg(S.trail.slice(0,E),W,H,ys)}${stops}</div></div>${endP}</div>`;
     if(myTurn&&!S.pend){ const hs=[...new Set(moves.map(m=>m.h))]; if(hs.length>1) h+=`<div class="dm-hsel">Chọn người leo núi: ${hs.map(x=>`<button class="hb ${x===selH?'on':''}" data-hiker="${x}">${A.hiker(S.seats[ME].color,18)} Người ${x+1} <small>(ở ${S.trail[P.h[x]]==='dau'?'Đầu đường':DM_SITE_N[S.trail[P.h[x]]]})</small></button>`).join('')}<span class="fire-st">${A.fire(P.fire,20)} Lửa trại ${P.fire?'còn cháy':'đã tắt'}</span></div>`; }
     /* ---- bảng hành động ---- */
     h+=sheet(S,ME,P,myTurn);
@@ -57,6 +59,12 @@ const DMUI=(()=>{
         ${API.mode()!=='client'?'<button class="b big go" data-again>Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới…</p>'}</div></div>`; }
     if(S.fx&&S.fx.t==='dice'&&S.fx.n!==diceShown){ diceShown=S.fx.n; h+=`<div class="dm-dice"><div class="dd-box"><div class="dd-roll">${A.die(64,1+Math.floor(Math.random()*6))}</div><div class="dd-res">${S.fx.f.map(f=>`<span>${A.die(34,f+1)}<i>›</i>${A.diceFace(f,30)}<b>${DM.DICE[f].t}</b></span>`).join('')}</div><small>${esc(S.seats[S.fx.seat].name)} tung xúc xắc</small></div></div>`; }
     root.innerHTML=h; clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
+      const badges=S.trail.map((k,i)=>{ if(i===0) return {html:'<b class="d3-t">Đầu đường</b>'}; const d=dest.find(m=>m.to===i);
+        if(i===E) return {html:'<b class="d3-t">'+A.tent(18)+' Cuối đường</b>',cls:d?'go':'',to:d?i:null};
+        return {html:`<span class="d3-bd">${A.stopBadge(k)}</span><b class="d3-t">${DM_SITE_N[k]}</b>`,cls:(d?'go':'')+(d&&d.fire?' fire':'')+(k==='tram'?' tram':''),to:d?i:null}; });
+      DM3D.update(S,{me:ME,dest:dest.map(m=>m.to),selH,pickH,colors:S.seats.map(s=>s.color||'#888'),season:S.sIdx,badges,
+        onPick:i=>{ if(dest.some(m=>m.to===i)) clickTo(i); },onHiker:h=>{ selH=h; render(S0,ME0,api); }}); } }
     const tr=$('#dmTrail'); if(tr){ const t=tr.querySelector('.ms.go')||tr.querySelector('.hkw.sel'); if(t&&tr.scrollWidth>tr.clientWidth){ const el=t.closest('.ms')||t; const x=el.offsetLeft-tr.clientWidth/3; if(Math.abs(tr.scrollLeft-x)>40) tr.scrollLeft=x; } }
   }
   function hint(S,ME,P,moves){ const E=S.trail.length-1;
@@ -113,6 +121,8 @@ const DMUI=(()=>{
         <div><div class="iv-lb">Thẻ phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,14)+sy[k]).join(' ')}</small></div><div class="row sm">${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div></div></div>`; }
   function sound(S,ME){ if(!S.fx||S.fx.n===lastFx) return; const first=lastFx===0; lastFx=S.fx.n; if(first) return; try{ if(typeof SFX==='undefined') return; const t=S.fx.t;
     if(t==='move') SFX.stone(); else if(t==='park') SFX.chime(); else if(t==='photo') SFX.flip(); else if(t==='gear') SFX.draw(); else if(t==='can') SFX.pop(); else if(t==='season') SFX.horn(); else if(t==='over') SFX.fanfare&&SFX.fanfare(); }catch(e){} }
+  function clickTo(to){ const S=S0, ME=ME0; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(!m) return; if(m.fire) api.toast('Dập lửa trại để vào điểm đã có người'); api.act({t:'move',h:selH,to}); }
+  window.addEventListener('dm3d-ready',()=>{ if(S0&&api) render(S0,ME0,api); });
   function onClick(e){ const S=S0, ME=ME0; if(!S) return; const P=ME>=0?S.P[ME]:null; let el;
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
@@ -121,7 +131,7 @@ const DMUI=(()=>{
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }
     if((el=e.target.closest('[data-endmode]'))){ endMode=el.dataset.endmode; pick={}; render(S,ME,api); const sh=document.querySelector('.dm-sheet'); if(sh) sh.scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
-    if((el=e.target.closest('[data-to]'))){ const to=+el.dataset.to; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(m&&m.fire) api.toast('Dập lửa trại để vào điểm đã có người'); api.act({t:'move',h:selH,to}); return; }
+    if((el=e.target.closest('[data-to]'))){ clickTo(+el.dataset.to); return; }
     if((el=e.target.closest('[data-pk]'))){ const k=el.dataset.pk; pick[k]=(pick[k]||0)+1; render(S,ME,api); return; }
     if((el=e.target.closest('[data-unpk]'))){ const k=el.dataset.unpk; pick[k]--; if(!pick[k]) delete pick[k]; render(S,ME,api); return; }
     if(e.target.closest('[data-pay]')){ api.act({t:'pay',toks:Object.assign({},pick)}); return; }

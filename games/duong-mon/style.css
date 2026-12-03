@@ -275,3 +275,20 @@ body.fx-off .st.go{transform:none}
 @media(max-width:620px){.vs{grid-template-columns:1fr}.dm-seas{width:100%}.stile{flex:1;min-width:0}.ct{width:50px;height:50px}.pc{width:min(46vw,190px)}}
 .row.sm .pk.back{min-height:150px;width:96px}.row.sm .deckwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
 .pk-nm{flex-direction:column}.pk-pv{display:block;font:600 9.5px "Be Vietnam Pro",sans-serif;text-transform:none;color:#8a6a45;letter-spacing:0}
+/* ---- bàn chơi 3D ---- */
+.dm-3d{position:relative;flex:1;min-width:0;height:380px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#f3e6c8,#c9a877);box-shadow:inset 0 2px 10px rgba(0,0,0,.25)}
+.d3-root{position:absolute;inset:0}
+.d3-root canvas{width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
+.d3-root canvas:active{cursor:grabbing}
+.d3-ov{position:absolute;inset:0;pointer-events:none}
+.d3-b{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,250,238,.95);border-radius:11px;padding:4px 7px 3px;box-shadow:0 2px 6px rgba(40,25,10,.3);font-size:11px;white-space:nowrap;pointer-events:auto;will-change:transform}
+.d3-b small{font-size:9px;color:#8a6a45;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.d3-bd{display:flex;align-items:center;gap:1px}
+.d3-bd .mb-q{font:800 14px "Baloo 2",sans-serif;color:#5a4a2a}.d3-bd .mb-or{font-weight:800;color:#8a6a45;margin:0 1px}.d3-bd .mb-res{font-size:10px;font-weight:700;color:#2f5d3a}
+.d3-t{font:700 11px "Be Vietnam Pro",sans-serif;color:#3a2a1a;display:flex;align-items:center;gap:3px}
+.d3-b.tram{box-shadow:0 0 0 2px #2f5d3a,0 2px 6px rgba(40,25,10,.3)}
+.d3-b.go{cursor:pointer;background:#fff3d6;box-shadow:0 0 0 2.5px var(--orange),0 0 14px rgba(255,160,40,.8);animation:msGo 1.4s ease-in-out infinite}
+.d3-b.go.fire::after{content:"dập lửa";font-size:9px;color:#c9553a;font-weight:800}
+.d3-hint{position:absolute;left:10px;bottom:8px;z-index:2;font-size:11px;color:#5a4028;background:rgba(255,248,230,.85);border-radius:8px;padding:2px 8px;pointer-events:none}
+@media(max-width:820px){.dm-3d{height:360px;flex:none;width:100%}}
+@media(max-width:620px){.dm-3d{height:330px}.d3-b{padding:3px 5px 2px;font-size:10px}.d3-t{font-size:10px}.d3-b small{display:none}}

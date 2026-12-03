@@ -21,7 +21,7 @@ const DM_PARKS=[
  ["Kinh thành Huế – Sông Hương", "Thừa Thiên Huế", "MFSW", "lake", 5, "", 0],["Côn Đảo", "Bà Rịa – Vũng Tàu", "FSSWWW", "sea", 5, "C", 1],["Đảo Lý Sơn", "Quảng Ngãi", "MSSSWW", "sea", 5, "A", 0],
  ["Thác Bản Giốc", "Cao Bằng", "MMWW", "falls", 4, "", 0],["Hồ Ba Bể", "Bắc Kạn", "FFFW", "lake", 4, "B", 1],["Hồ Hòa Bình – Thung Nai", "Hòa Bình", "MMMW", "lake", 4, "D", 0],
  ["Di tích Điện Biên Phủ", "Điện Biên", "MMM", "peak", 4, "", 0],["Thành nhà Hồ", "Thanh Hóa", "MMMS", "dry", 4, "D", 0],["Đền Hùng – Núi Nghĩa Lĩnh", "Phú Thọ", "MMSW", "forest", 4, "B", 0],
- ["Chùa Hương – Suối Yến", "Hà Nội", "MMFS", "cave", 4, "2W", 0],["Hồ Núi Cốc", "Thái Nguyên", "MFFW", "lake", 4, "2S", 0],["Rừng thông Măng Đen", "Kon Tum", "FFF", "forest", 4, "", 0],
+ ["Tháp Rùa – Hồ Gươm", "Hà Nội", "MMFS", "lake", 4, "2W", 0],["Hồ Núi Cốc", "Thái Nguyên", "MFFW", "lake", 4, "2S", 0],["Rừng thông Măng Đen", "Kon Tum", "FFF", "forest", 4, "", 0],
  ["Vườn quốc gia Bù Gia Mập", "Bình Phước", "FFFS", "forest", 4, "D", 0],["Đồi chè Biển Hồ", "Gia Lai", "FFSS", "terrace", 4, "", 0],["Cù lao Thới Sơn", "Tiền Giang", "FFSW", "wetland", 4, "B", 0],
  ["Vườn quốc gia Tràm Chim", "Đồng Tháp", "FWA", "wetland", 4, "", 0],["Vườn quốc gia Núi Chúa", "Ninh Thuận", "MSA", "dry", 4, "", 1],["Vườn chim – Cánh đồng gió", "Bạc Liêu", "SSWA", "wetland", 4, "", 0],
  ["Đồi cát Mũi Né", "Bình Thuận", "SSSS", "dune", 3, "", 0],["Gành Đá Đĩa – Mũi Điện", "Phú Yên", "SSSW", "sea", 3, "", 0],["Chợ nổi Cái Răng", "Cần Thơ", "WWWW", "wetland", 3, "", 0],
