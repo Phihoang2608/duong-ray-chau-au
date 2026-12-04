@@ -9,7 +9,7 @@ const DMUI=(()=>{
   let cdAt=null, cdT0=0; const cdown=pd=>{ if(cdAt!==pd.at){ cdAt=pd.at; cdT0=Date.now(); } return `<span class="dm-cd" data-t0="${cdT0}">${Math.max(0,30-Math.floor((Date.now()-cdT0)/1000))}s</span>`; }; setInterval(()=>{ document.querySelectorAll('.dm-cd').forEach(el=>{ const s=Math.max(0,30-Math.floor((Date.now()-(+el.dataset.t0))/1000)); el.textContent=s+'s'; el.classList.toggle('low',s<=10); }); },500);
   let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
   /* điện thoại: bắt buộc xoay ngang; khi ngang thì hiển thị y hệt bản máy tính (viewport 1366px), trượt lên xuống như đọc báo */
-  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?VP.content:''; let vpW=null;
+  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?(VP.dataset.v0||VP.content):''; let vpW=VP&&/1366/.test(VP.content)?1366:null; addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
   const setVP=w=>{ if(!VP||vpW===w) return; vpW=w; VP.content=w?'width='+w+', viewport-fit=cover':VP0; };
   const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; setVP(land?1366:null); if(!land) return 'rotate'; } return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
@@ -83,7 +83,7 @@ const DMUI=(()=>{
     let dice3d=null;
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
     root.innerHTML=h; { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
-    fitRows(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    fitRows(); dragify(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -192,6 +192,33 @@ const DMUI=(()=>{
     addEventListener('mousemove',e=>{ if(tip.classList.contains('on')) place(e); });
     addEventListener('mouseout',e=>{ if(cur&&!cur.contains(e.relatedTarget)){ tip.classList.remove('on'); cur=null; } });
   })();
+  /* ===== bảng & chú thích kéo thả được, khóa cuộn game phía sau ===== */
+  const ovPos={};
+  function dragEl(box,key,store){ if(box._drag) return; box._drag=1;
+    const bar=document.createElement('div'); bar.className='dm-grip'; bar.innerHTML='<i></i><span>Kéo để di chuyển</span>'; box.insertBefore(bar,box.firstChild);
+    const p=store[key]||{x:0,y:0}; box.style.transform=`translate(${p.x}px,${p.y}px)`;
+    let sx,sy,ox,oy,id=null;
+    const down=e=>{ id=e.pointerId; sx=e.clientX; sy=e.clientY; const q=store[key]||{x:0,y:0}; ox=q.x; oy=q.y; try{ box.setPointerCapture(id); }catch(_){} box.classList.add('dragging'); };
+    const move=e=>{ if(id!==e.pointerId) return; e.preventDefault(); const q=store[key]||{x:0,y:0}; const r=box.getBoundingClientRect(); const bx=r.left-q.x, by=r.top-q.y;
+      let x=ox+e.clientX-sx, y=oy+e.clientY-sy; x=Math.max(-bx-r.width+90,Math.min(innerWidth-bx-90,x)); y=Math.max(-by,Math.min(innerHeight-by-50,y));
+      store[key]={x,y}; box.style.transform=`translate(${x}px,${y}px)`; };
+    const up=e=>{ if(id!==e.pointerId) return; id=null; box.classList.remove('dragging'); };
+    bar.addEventListener('pointerdown',down);
+    box.addEventListener('pointerdown',e=>{ if(e.target.closest('.dm-grip')) return; if(e.target===box||(e.target.closest('h3,h4,p')&&!e.target.closest('button,a'))) down(e); });
+    box.addEventListener('pointermove',move); box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up); }
+  function dragify(){ document.querySelectorAll('.dm-ov .bx').forEach(b=>{ const h=b.querySelector('h3'); dragEl(b,'ov:'+(h?h.textContent:'x'),ovPos); });
+    document.documentElement.classList.toggle('dm-lock',!!document.querySelector('.dm-ov,.dm-ftip')); }
+  const tipPos={};
+  function openTip(card){ const src=card.querySelector('.pc-tip,.st-tip'); closeTip(); if(!src) return;
+    const cs=getComputedStyle(card); const f=document.createElement('div'); f.className='dm-ftip'; f.style.setProperty('--tc',(cs.getPropertyValue('--pcc')||cs.getPropertyValue('--tc')||'#3f9a45').trim()||'#3f9a45');
+    f.innerHTML=`<button type="button" class="ft-x" aria-label="Đóng">×</button><div class="ft-in">${src.innerHTML}</div>`; document.body.appendChild(f);
+    const r=card.getBoundingClientRect(), w=f.offsetWidth, hh=f.offsetHeight; let x=r.right+10, y=r.top;
+    if(x+w>innerWidth-8){ x=r.left-w-10; if(x<8){ x=Math.max(8,Math.min(innerWidth-w-8,r.left)); y=r.bottom+8; } }
+    if(y+hh>innerHeight-8) y=Math.max(8,innerHeight-hh-8); if(y<8) y=8;
+    f.style.left=x+'px'; f.style.top=y+'px'; delete tipPos.t; dragEl(f,'t',tipPos);
+    f.querySelector('.ft-x').addEventListener('click',closeTip); document.documentElement.classList.add('dm-lock'); }
+  function closeTip(){ document.querySelectorAll('.dm-ftip').forEach(x=>x.remove()); document.documentElement.classList.toggle('dm-lock',!!document.querySelector('.dm-ov')); }
+  addEventListener('pointerdown',e=>{ if(document.querySelector('.dm-ftip')&&!e.target.closest('.dm-ftip,[data-pasinfo],[data-seainfo]')) closeTip(); },true);
   function fitTip(card){ const t=card&&card.querySelector('.pc-tip,.st-tip'); if(!t) return; t.classList.remove('flipL','flipB'); const r=t.getBoundingClientRect(); if(r.right>innerWidth-6) t.classList.add('flipL'); const r2=t.getBoundingClientRect(); if(r2.left<6){ t.classList.remove('flipL'); t.classList.add('flipB'); } }
   addEventListener('mouseover',e=>{ const c=e.target.closest('.pc,.stile.st2'); if(c) fitTip(c); });
   function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
@@ -220,8 +247,8 @@ const DMUI=(()=>{
     if(e.target.closest('[data-resclose]')&&!e.target.closest('.resbx .row')){ resView=null; render(S,ME,api); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
     if((el=e.target.closest('[data-view]'))){ const v=+el.dataset.view; viewP=v===ME?null:v; render(S,ME,api); return; }
-    if((el=e.target.closest('[data-seainfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.stile.show').forEach(x=>x.classList.remove('show')); if(on){ el.classList.add('show'); fitTip(el); } return; }
-    if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.pc.show').forEach(x=>x.classList.remove('show')); if(on){ el.classList.add('show'); fitTip(el); } return; }
+    if((el=e.target.closest('[data-seainfo]'))){ openTip(el); return; }
+    if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ openTip(el); return; }
     if((el=e.target.closest('[data-pas]'))){ api.act({t:'pas',p:+el.dataset.pas}); return; }
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }

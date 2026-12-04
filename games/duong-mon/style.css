@@ -853,3 +853,22 @@ body.dm-phone .dm-hint .b.undo{padding:8px 16px;font-size:15px}
 .pc-tip.flipB{left:0!important;right:auto!important;top:calc(100% + 8px)!important;transform:none!important}
 /* điện thoại (hiển thị như máy tính): các ô bấm dễ hơn */
 body.dm-phone .dm-side{position:static;max-height:none}
+/* ===== bảng chọn & chú thích kéo thả, khóa cuộn phía sau ===== */
+html.dm-lock,html.dm-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+html.dm-lock .dm-ov .bx,html.dm-lock .dm-ftip .ft-in{touch-action:pan-y}
+.dm-ov{touch-action:none;overscroll-behavior:contain}
+.dm-ov .bx,.dm-ov .bx:has(.pc-pick){max-height:calc(100vh - 28px)!important;overflow:auto!important;overscroll-behavior:contain;position:relative;will-change:transform}
+.dm-ov .bx.dragging,.dm-ftip.dragging{box-shadow:0 26px 60px rgba(0,0,0,.5);opacity:.97}
+.dm-grip{display:flex;align-items:center;justify-content:center;gap:8px;margin:-10px -8px 8px;padding:6px;cursor:grab;touch-action:none;user-select:none;color:#9a8a6a;font:600 11px "Be Vietnam Pro",sans-serif}
+.dm-grip i{display:block;width:44px;height:5px;border-radius:4px;background:#d8c9a6}
+.dm-grip:active{cursor:grabbing}
+.dm-ftip{position:fixed;z-index:3500;width:min(300px,86vw);max-height:80vh;display:flex;flex-direction:column;background:#fffbe8;border-radius:14px;padding:10px 12px 12px;box-shadow:0 0 0 2.5px var(--tc,#3f9a45),0 14px 34px rgba(40,25,10,.45);font:500 13px/1.45 "Be Vietnam Pro",sans-serif;color:#3a2a1a}
+.dm-ftip .dm-grip{margin:-6px 20px 4px}
+.dm-ftip .ft-in{overflow:auto;display:flex;flex-direction:column;gap:5px}
+.dm-ftip .ft-in b{font:800 16px "Baloo 2",sans-serif;color:var(--tc,#2f6b34)}.dm-ftip .ft-in i{font-style:normal;font-weight:700}
+.dm-ftip .ft-in span{display:block}.dm-ftip .ft-in span.off{opacity:.45;text-decoration:line-through}
+.dm-ftip .ft-x{position:absolute;right:6px;top:4px;width:30px;height:30px;border:0;border-radius:50%;background:#efe4cc;color:#5a4026;font:700 20px/1 sans-serif;cursor:pointer}
+/* chú thích cũ gắn trong thẻ chỉ còn dùng khi rê chuột trên máy tính */
+.pc.show .pc-tip,.stile.show .st-tip{display:none!important}
+@media not all and (hover:hover){ .pc:hover .pc-tip,.stile.st2:hover .st-tip{display:none!important} }
+body.dm-phone .dm-ov .bx{max-width:720px}
