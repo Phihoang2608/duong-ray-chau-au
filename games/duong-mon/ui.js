@@ -7,11 +7,12 @@ const DMUI=(()=>{
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
   const nmOf=(S,i,ME)=>i===ME?'Bạn':S.seats[i].name;
   let cdAt=null, cdT0=0; const cdown=pd=>{ if(cdAt!==pd.at){ cdAt=pd.at; cdT0=Date.now(); } return `<span class="dm-cd" data-t0="${cdT0}">${Math.max(0,30-Math.floor((Date.now()-cdT0)/1000))}s</span>`; }; setInterval(()=>{ document.querySelectorAll('.dm-cd').forEach(el=>{ const s=Math.max(0,30-Math.floor((Date.now()-(+el.dataset.t0))/1000)); el.textContent=s+'s'; el.classList.toggle('low',s<=10); }); },500);
-  let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+  let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>!!window.DM_PHONE0||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600);
   /* điện thoại: bắt buộc xoay ngang; khi ngang thì hiển thị y hệt bản máy tính (viewport 1366px), trượt lên xuống như đọc báo */
-  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?(VP.dataset.v0||VP.content):''; let vpW=VP&&/1366/.test(VP.content)?1366:null; addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
-  const setVP=w=>{ if(!VP||vpW===w) return; vpW=w; VP.content=w?'width='+w+', viewport-fit=cover':VP0; };
-  const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; setVP(land?1366:null); if(!land) return 'rotate'; } return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
+  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?(VP.dataset.v0||VP.content):''; let vpW=VP&&/width=\d/.test(VP.content)?+VP.content.match(/width=(\d+)/)[1]:null; addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
+  const setVP=w=>{ if(!VP||vpW===w) return; vpW=w; VP.content=w?'width='+w+', minimum-scale=0.2, maximum-scale=5, user-scalable=yes, viewport-fit=cover':VP0; };
+  const vpWant=()=>+(localStorage.getItem('dm-vpw')||1366);
+  const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; setVP(land?vpWant():null); if(!land) return 'rotate'; } return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
@@ -82,6 +83,7 @@ const DMUI=(()=>{
         ${API.mode()!=='client'?'<button class="b big go" data-again>Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới…</p>'}</div></div>`; }
     let dice3d=null;
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
+    if(lay!=='rotate'&&isPhone()) h+=`<div class="dm-zoom"><button type="button" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" data-zoom="1" title="Phóng to">+</button></div>`;
     root.innerHTML=h; { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
     fitRows(); dragify(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
@@ -174,15 +176,6 @@ const DMUI=(()=>{
       const by={}; S.gx.list.forEach(x=>{ const key=x.seat+':'+x.k; by[key]=(by[key]||0)+x.n; });
       let j=0; Object.entries(by).forEach(([key,n])=>{ const [seat,k]=key.split(':'); const to=(+seat===ME&&rc('.iv-pack .tk-row'))||rc(`.pl[data-view="${seat}"]`);
         for(let c=0;c<Math.min(n,5);c++) flyTok(src,to,k,diceDelay+(j++)*140); popBadge(to,k,n,diceDelay+j*140+900); }); } } }
-  /* điện thoại ngang: vuốt tay để trượt lên xuống (tự xử lý, kể cả khi vuốt trên bản đồ 3D) */
-  (function(){ let y0=null,x0=0,last=0,vy=0,t0=0,raf=0,dragging=false;
-    addEventListener('touchstart',e=>{ if(!document.body.classList.contains('dm-land')||e.touches.length!==1) return; cancelAnimationFrame(raf); y0=last=e.touches[0].clientY; x0=e.touches[0].clientX; vy=0; t0=performance.now(); dragging=false; },{passive:true});
-    addEventListener('touchmove',e=>{ if(y0==null) return; const y=e.touches[0].clientY, x=e.touches[0].clientX;
-      if(!dragging){ if(Math.abs(y-y0)<8||Math.abs(y-y0)<Math.abs(x-x0)) return; dragging=true; }
-      e.preventDefault(); const now=performance.now(), d=last-y; window.scrollBy(0,d); vy=d/Math.max(1,now-t0); last=y; t0=now; },{passive:false});
-    addEventListener('touchend',()=>{ if(y0==null) return; y0=null; if(!dragging) return; dragging=false; let v=vy*16;
-      const step=()=>{ if(Math.abs(v)<.5) return; window.scrollBy(0,v); v*=.92; raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step); },{passive:true});
-  })();
   /* máy tính: rê chuột vào thẻ/ô là hiện giải thích ngay, không cần bấm */
   (function(){ if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     const tip=document.createElement('div'); tip.className='dm-htip'; document.body.appendChild(tip); let cur=null;
@@ -262,6 +255,7 @@ const DMUI=(()=>{
     if(e.target.closest('[data-vphoto]')||e.target.closest('[data-ephoto]')){ api.act({t:'photo',toks:Object.assign({},pick)}); return; }
     if(e.target.closest('[data-fireok]')){ const fa=fireAsk; fireAsk=null; if(fa){ selH=fa.h; clickTo(fa.to,true); } return; }
     if(e.target.closest('[data-firecancel]')){ fireAsk=null; render(S0,ME0,api); return; }
+    if((el=e.target.closest('[data-zoom]'))){ const steps=[1900,1600,1366,1150,980,840], cur=vpWant(); let i=steps.indexOf(cur); if(i<0) i=2; const d=+el.dataset.zoom; i=d===0?2:Math.max(0,Math.min(steps.length-1,i+d)); localStorage.setItem('dm-vpw',steps[i]); setVP(steps[i]); setTimeout(()=>render(S0,ME0,api),250); return; }
     if(e.target.closest('[data-undo]')){ api.act({t:'undo'}); return; }
     if((el=e.target.closest('[data-pkcan]'))){ api.act({t:'pickcan',i:+el.dataset.pkcan}); return; }
     if(e.target.closest('[data-dsc]')){ api.act({t:'discard',toks:Object.assign({},pick)}); return; }
