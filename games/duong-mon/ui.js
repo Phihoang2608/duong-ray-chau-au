@@ -195,17 +195,18 @@ const DMUI=(()=>{
   /* ===== bảng & chú thích kéo thả được, khóa cuộn game phía sau ===== */
   const ovPos={};
   function dragEl(box,key,store){ if(box._drag) return; box._drag=1;
-    const bar=document.createElement('div'); bar.className='dm-grip'; bar.innerHTML='<i></i><span>Kéo để di chuyển</span>'; box.insertBefore(bar,box.firstChild);
+    const bar=document.createElement('div'); bar.className='dm-grip'; bar.innerHTML='<i></i><span>Chạm giữ và kéo để di chuyển</span>'; box.insertBefore(bar,box.firstChild);
     const p=store[key]||{x:0,y:0}; box.style.transform=`translate(${p.x}px,${p.y}px)`;
-    let sx,sy,ox,oy,id=null;
-    const down=e=>{ id=e.pointerId; sx=e.clientX; sy=e.clientY; const q=store[key]||{x:0,y:0}; ox=q.x; oy=q.y; try{ box.setPointerCapture(id); }catch(_){} box.classList.add('dragging'); };
-    const move=e=>{ if(id!==e.pointerId) return; e.preventDefault(); const q=store[key]||{x:0,y:0}; const r=box.getBoundingClientRect(); const bx=r.left-q.x, by=r.top-q.y;
-      let x=ox+e.clientX-sx, y=oy+e.clientY-sy; x=Math.max(-bx-r.width+90,Math.min(innerWidth-bx-90,x)); y=Math.max(-by,Math.min(innerHeight-by-50,y));
-      store[key]={x,y}; box.style.transform=`translate(${x}px,${y}px)`; };
-    const up=e=>{ if(id!==e.pointerId) return; id=null; box.classList.remove('dragging'); };
-    bar.addEventListener('pointerdown',down);
-    box.addEventListener('pointerdown',e=>{ if(e.target.closest('.dm-grip')) return; if(e.target===box||(e.target.closest('h3,h4,p')&&!e.target.closest('button,a'))) down(e); });
-    box.addEventListener('pointermove',move); box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up); }
+    let sx,sy,ox,oy,id=null,moved=false;
+    box.addEventListener('pointerdown',e=>{ if(e.button>0) return; id=e.pointerId; sx=e.clientX; sy=e.clientY; const q=store[key]||{x:0,y:0}; ox=q.x; oy=q.y; moved=false; });
+    box.addEventListener('pointermove',e=>{ if(id!==e.pointerId) return; const dx=e.clientX-sx, dy=e.clientY-sy;
+      if(!moved){ if(Math.hypot(dx,dy)<8) return; moved=true; try{ box.setPointerCapture(id); }catch(_){} box.classList.add('dragging'); }
+      e.preventDefault(); const q=store[key]||{x:0,y:0}; const r=box.getBoundingClientRect(); const bx=r.left-q.x, by=r.top-q.y;
+      let x=ox+dx, y=oy+dy; x=Math.max(-bx-r.width+90,Math.min(innerWidth-bx-90,x)); y=Math.max(-by-r.height+80,Math.min(innerHeight-by-50,y));
+      store[key]={x,y}; box.style.transform=`translate(${x}px,${y}px)`; });
+    const up=e=>{ if(id!==e.pointerId) return; id=null; box.classList.remove('dragging'); if(moved){ box._justDragged=Date.now(); } };
+    box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+    box.addEventListener('click',e=>{ if(box._justDragged&&Date.now()-box._justDragged<350){ e.stopPropagation(); e.preventDefault(); } },true); }
   function dragify(){ document.querySelectorAll('.dm-ov .bx').forEach(b=>{ const h=b.querySelector('h3'); dragEl(b,'ov:'+(h?h.textContent:'x'),ovPos); });
     document.documentElement.classList.toggle('dm-lock',!!document.querySelector('.dm-ov,.dm-ftip')); }
   const tipPos={};
