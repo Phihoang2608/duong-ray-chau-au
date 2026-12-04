@@ -872,3 +872,9 @@ html.dm-lock .dm-ov .bx,html.dm-lock .dm-ftip .ft-in{touch-action:pan-y}
 .pc.show .pc-tip,.stile.show .st-tip{display:none!important}
 @media not all and (hover:hover){ .pc:hover .pc-tip,.stile.st2:hover .st-tip{display:none!important} }
 body.dm-phone .dm-ov .bx{max-width:720px}
+/* điện thoại: bảng xúc xắc và hoạt ảnh to, rõ như máy tính */
+body.dm-phone .dmdice{padding-top:6vh}
+body.dm-phone .dd-card{zoom:1.3;width:min(420px,48vw)}
+body.dm-phone .dmfly{zoom:1.5}
+body.dm-phone .dmbadge{zoom:1.5}
+body.dm-phone .dd-x{font-size:12px}

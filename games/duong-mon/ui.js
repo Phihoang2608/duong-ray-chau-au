@@ -167,7 +167,7 @@ const DMUI=(()=>{
       document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
       o.querySelectorAll('.dc-in').forEach((c,i)=>{ const f=+c.dataset.f; c.animate([{transform:`rotateX(${720+Math.random()*360}deg) rotateY(${540+Math.random()*360}deg) translateY(-120px)`},{transform:`rotateX(${Math.random()*40}deg) rotateY(${Math.random()*40}deg) translateY(10px)`,offset:.8},{transform:DIE_ROT[f]}],{duration:1300,delay:i*150,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}); });
       try{ SFX.clack&&SFX.clack(2); }catch(e){}
-      setTimeout(()=>o.classList.add('done'),1400); setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),500); },5200);
+      setTimeout(()=>o.classList.add('done'),1400); setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),500); },window.DM_PHONE?6500:5200);
       diceDelay=1500; dieRect=o.querySelector('.dd-cubes').getBoundingClientRect(); } }
     if(S.gx&&S.gx.n!==lastGx){ lastGx=S.gx.n; {
       const src=dieRect&&diceDelay?dieRect:(S.fx&&S.fx.t==='move'?rc(`.d3-b[data-i="${S.fx.to}"]`)||rc('#dm3dSlot'):rc('#dm3dSlot')||rc('.dm-hint'));
