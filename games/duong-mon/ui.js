@@ -9,10 +9,14 @@ const DMUI=(()=>{
   let cdAt=null, cdT0=0; const cdown=pd=>{ if(cdAt!==pd.at){ cdAt=pd.at; cdT0=Date.now(); } return `<span class="dm-cd" data-t0="${cdT0}">${Math.max(0,30-Math.floor((Date.now()-cdT0)/1000))}s</span>`; }; setInterval(()=>{ document.querySelectorAll('.dm-cd').forEach(el=>{ const s=Math.max(0,30-Math.floor((Date.now()-(+el.dataset.t0))/1000)); el.textContent=s+'s'; el.classList.toggle('low',s<=10); }); },500);
   let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>!!window.DM_PHONE0||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600);
   /* điện thoại: bắt buộc xoay ngang; khi ngang thì hiển thị y hệt bản máy tính (viewport 1366px), trượt lên xuống như đọc báo */
-  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?(VP.dataset.v0||VP.content):''; let vpW=VP&&/width=\d/.test(VP.content)?+VP.content.match(/width=(\d+)/)[1]:null; addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
-  const setVP=w=>{ if(!VP||vpW===w) return; vpW=w; VP.content=w?'width='+w+', minimum-scale=0.2, maximum-scale=5, user-scalable=yes, viewport-fit=cover':VP0; };
-  const vpWant=()=>+(localStorage.getItem('dm-vpw')||1366);
-  const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; setVP(land?vpWant():null); if(!land) return 'rotate'; } return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
+  /* điện thoại xoay ngang: dựng bàn chơi rộng 1366px như máy tính rồi thu theo màn hình bằng CSS zoom (không phụ thuộc meta viewport, trình duyệt nào cũng chạy) */
+  const DW=1366; let ZM=false; const uzGet=()=>Math.max(.6,Math.min(2.5,+(localStorage.getItem('dm-uz')||1)||1));
+  addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
+  const fitW=()=>document.documentElement.clientWidth||innerWidth;
+  const applyZ=()=>{ if(!root) return; if(!ZM){ root.classList.remove('dm-zm'); root.style.zoom=''; const t0=document.querySelector('.tb-top'); if(t0) t0.style.zoom=''; root.style.width=''; window.DM_Z=1; return; }
+    const z=fitW()/DW*uzGet(); window.DM_Z=z; root.classList.add('dm-zm'); root.style.width=DW+'px'; root.style.zoom=z; root.style.setProperty('--dmz',z); const tt=document.querySelector('.tb-top'); if(tt) tt.style.zoom=Math.max(.6,fitW()/DW); };
+  const VW=()=>ZM?DW:innerWidth;
+  const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; ZM=land; if(!land) return 'rotate'; return 'wide'; } ZM=false; return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); else applyZ(); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
@@ -42,7 +46,7 @@ const DMUI=(()=>{
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
     /* ---- bản đồ đường mòn ---- */
-    const avail=((root&&root.clientWidth)||innerWidth)-(innerWidth>820?336:28), W=innerWidth<620?104:Math.max(86,Math.min(128,Math.floor(avail/E))), H=innerWidth<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
+    const avail=(ZM?DW:((root&&root.clientWidth)||innerWidth))-(VW()>820?336:28), W=VW()<620?104:Math.max(86,Math.min(128,Math.floor(avail/E))), H=VW()<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
     const hkAt=(i,es)=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ const se=i===E?((q.es&&q.es[hi])||(pi===S.turn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&S.pend.h===hi&&pi===ME?endMode:null)):null; if(x===i&&(i!==E||(es||null)===(se||null))) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(pcol(pi),i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
     const stops=S.trail.slice(0,E).map((k,i)=>{ const d=dest.find(m=>m.to===i); const cls=(d?'go':'')+(d&&d.fire?' fire':'')+(i===0?' head':'');
       if(i===0) return `<div class="ms ${cls}" style="left:0;width:${W}px"><div class="ms-head"><b>Đầu đường</b><small>${DM.season(S).name}</small></div><div class="ms-z" style="top:${ys[0]-34}px">${hkAt(0)}</div></div>`;
@@ -84,7 +88,7 @@ const DMUI=(()=>{
     let dice3d=null;
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
     if(lay!=='rotate'&&isPhone()) h+=`<div class="dm-zoom"><button type="button" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" data-zoom="1" title="Phóng to">+</button></div>`;
-    root.innerHTML=h; { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
+    root.innerHTML=h; applyZ(); { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
     fitRows(); dragify(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
@@ -187,6 +191,11 @@ const DMUI=(()=>{
   })();
   /* ===== bảng & chú thích kéo thả được, khóa cuộn game phía sau ===== */
   const ovPos={};
+  /* chụm 2 ngón để phóng to / thu nhỏ cả bàn chơi trên điện thoại */
+  (function(){ let p0=null; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+    addEventListener('touchstart',e=>{ if(ZM&&e.touches.length===2&&!document.documentElement.classList.contains('dm-lock')){ p0={d:dist(e.touches),u:uzGet(),y:scrollY,cy:(e.touches[0].clientY+e.touches[1].clientY)/2}; } },{passive:true});
+    addEventListener('touchmove',e=>{ if(!p0||e.touches.length!==2) return; e.preventDefault(); const u=Math.max(.6,Math.min(2.5,p0.u*dist(e.touches)/p0.d)); localStorage.setItem('dm-uz',u.toFixed(3)); applyZ(); const k=u/p0.u; scrollTo(scrollX,(p0.y+p0.cy)*k-p0.cy); },{passive:false});
+    const end=e=>{ if(p0&&e.touches.length<2) p0=null; }; addEventListener('touchend',end); addEventListener('touchcancel',end); })();
   function dragEl(box,key,store){ if(box._drag) return; box._drag=1;
     const bar=document.createElement('div'); bar.className='dm-grip'; bar.innerHTML='<i></i><span>Chạm giữ và kéo để di chuyển</span>'; box.insertBefore(bar,box.firstChild);
     const p=store[key]||{x:0,y:0}; box.style.transform=`translate(${p.x}px,${p.y}px)`;
@@ -255,7 +264,7 @@ const DMUI=(()=>{
     if(e.target.closest('[data-vphoto]')||e.target.closest('[data-ephoto]')){ api.act({t:'photo',toks:Object.assign({},pick)}); return; }
     if(e.target.closest('[data-fireok]')){ const fa=fireAsk; fireAsk=null; if(fa){ selH=fa.h; clickTo(fa.to,true); } return; }
     if(e.target.closest('[data-firecancel]')){ fireAsk=null; render(S0,ME0,api); return; }
-    if((el=e.target.closest('[data-zoom]'))){ const steps=[1900,1600,1366,1150,980,840], cur=vpWant(); let i=steps.indexOf(cur); if(i<0) i=2; const d=+el.dataset.zoom; i=d===0?2:Math.max(0,Math.min(steps.length-1,i+d)); localStorage.setItem('dm-vpw',steps[i]); setVP(steps[i]); setTimeout(()=>render(S0,ME0,api),250); return; }
+    if((el=e.target.closest('[data-zoom]'))){ const d=+el.dataset.zoom; const u=d===0?1:Math.max(.6,Math.min(2.5,uzGet()*(d>0?1.2:1/1.2))); localStorage.setItem('dm-uz',u.toFixed(3)); applyZ(); return; }
     if(e.target.closest('[data-undo]')){ api.act({t:'undo'}); return; }
     if((el=e.target.closest('[data-pkcan]'))){ api.act({t:'pickcan',i:+el.dataset.pkcan}); return; }
     if(e.target.closest('[data-dsc]')){ api.act({t:'discard',toks:Object.assign({},pick)}); return; }

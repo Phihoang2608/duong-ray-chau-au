@@ -889,3 +889,9 @@ body.dm-phone .dd-x{font-size:12px}
 .dm-zoom{position:fixed;left:10px;bottom:12px;z-index:70;display:flex;gap:6px;background:rgba(255,250,236,.92);padding:6px;border-radius:30px;box-shadow:0 4px 14px rgba(40,25,10,.3)}
 .dm-zoom button{width:52px;height:52px;border:0;border-radius:50%;background:#2f6b34;color:#fff;font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer}
 .dm-zoom button[data-zoom="0"]{background:#fff;color:#2f6b34;box-shadow:inset 0 0 0 3px #2f6b34;font-size:24px}
+
+/* bàn chơi thu phóng bằng zoom trên điện thoại: các lớp phủ giữ cỡ thật của màn hình */
+.dm.dm-zm{margin:0;max-width:none}
+.dm-zm .dm-ov,.dm-zm .dm-dice,.dm-zm .dm-zoom,.dm-zm .dmdice{zoom:calc(1/var(--dmz,1))}
+.dm-zm .dm-zoom{left:6px;bottom:8px;padding:4px;gap:4px}.dm-zm .dm-zoom button{width:38px;height:38px;font-size:20px}
+html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!important}
