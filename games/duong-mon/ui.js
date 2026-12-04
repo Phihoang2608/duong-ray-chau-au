@@ -7,7 +7,11 @@ const DMUI=(()=>{
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
   const nmOf=(S,i,ME)=>i===ME?'Bạn':S.seats[i].name;
   let cdAt=null, cdT0=0; const cdown=pd=>{ if(cdAt!==pd.at){ cdAt=pd.at; cdT0=Date.now(); } return `<span class="dm-cd" data-t0="${cdT0}">${Math.max(0,30-Math.floor((Date.now()-cdT0)/1000))}s</span>`; }; setInterval(()=>{ document.querySelectorAll('.dm-cd').forEach(el=>{ const s=Math.max(0,30-Math.floor((Date.now()-(+el.dataset.t0))/1000)); el.textContent=s+'s'; el.classList.toggle('low',s<=10); }); },500);
-  let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>Math.min(innerWidth,innerHeight)<=520; const layOf=()=>isPhone()?(innerWidth>innerHeight?'land':'rotate'):innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
+  let PC=null, mTab='map', wasMy=false, lastLay=null; const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+  /* điện thoại: bắt buộc xoay ngang; khi ngang thì hiển thị y hệt bản máy tính (viewport 1366px), trượt lên xuống như đọc báo */
+  const VP=document.querySelector('meta[name=viewport]'), VP0=VP?VP.content:''; let vpW=null;
+  const setVP=w=>{ if(!VP||vpW===w) return; vpW=w; VP.content=w?'width='+w+', viewport-fit=cover':VP0; };
+  const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; setVP(land?1366:null); if(!land) return 'rotate'; } return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
@@ -28,7 +32,8 @@ const DMUI=(()=>{
     const campPick=myTurn&&S.pend&&S.pend.k==='camp'?[0,1,2,3].filter(i=>DM.cellOk(S,ME,i)):[];
     const hCamp=`<section class="pn camp"><h4>${A.tent(20,'#e07a2a')} Khu cắm trại <small>${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người</small></h4>${campBarHS(S,{pick:campPick,ok:ME>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME,i)):null})}</section>`;
     /* ---- lời nhắc ---- */
-    const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}</div>`;
+    const canUndo=myTurn&&S.undo&&S.undo.seat===ME;
+    const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}${canUndo?`<button type="button" class="b undo" data-undo title="Đi lại nước vừa rồi"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 H15 a6 6 0 0 1 0 12 H11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Hoàn tác</button>`:''}</div>`;
     /* ---- bàn chung ---- */
     const hParks=`<section class="pn parks"><h4>Thẻ phong cảnh <small>${S.pdeck.length} lá úp</small></h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('Chồng phong cảnh',S.pdeck.length)}</div></section>`;
     const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
@@ -64,8 +69,7 @@ const DMUI=(()=>{
     if(myTurn&&!wasMy) mTab='map'; wasMy=myTurn;
     const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
     if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
-    document.body.classList.toggle('dm-land',lay==='land');
-    if(lay==='land'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
+    if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}<span class="scr"><button type="button" data-scr="-1" title="Trượt lên"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scr="1" title="Trượt xuống"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></nav>`; }
     else if(lay==='phone'||lay==='rotate'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`${hTop}${hHint}${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+hCamp+hSeas:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ & đồ dùng')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
@@ -188,6 +192,8 @@ const DMUI=(()=>{
     addEventListener('mousemove',e=>{ if(tip.classList.contains('on')) place(e); });
     addEventListener('mouseout',e=>{ if(cur&&!cur.contains(e.relatedTarget)){ tip.classList.remove('on'); cur=null; } });
   })();
+  function fitTip(card){ const t=card&&card.querySelector('.pc-tip,.st-tip'); if(!t) return; t.classList.remove('flipL','flipB'); const r=t.getBoundingClientRect(); if(r.right>innerWidth-6) t.classList.add('flipL'); const r2=t.getBoundingClientRect(); if(r2.left<6){ t.classList.remove('flipL'); t.classList.add('flipB'); } }
+  addEventListener('mouseover',e=>{ const c=e.target.closest('.pc,.stile.st2'); if(c) fitTip(c); });
   function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
@@ -214,8 +220,8 @@ const DMUI=(()=>{
     if(e.target.closest('[data-resclose]')&&!e.target.closest('.resbx .row')){ resView=null; render(S,ME,api); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
     if((el=e.target.closest('[data-view]'))){ const v=+el.dataset.view; viewP=v===ME?null:v; render(S,ME,api); return; }
-    if((el=e.target.closest('[data-seainfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.stile.show').forEach(x=>x.classList.remove('show')); if(on) el.classList.add('show'); return; }
-    if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.pc.show').forEach(x=>x.classList.remove('show')); if(on) el.classList.add('show'); return; }
+    if((el=e.target.closest('[data-seainfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.stile.show').forEach(x=>x.classList.remove('show')); if(on){ el.classList.add('show'); fitTip(el); } return; }
+    if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ const on=!el.classList.contains('show'); document.querySelectorAll('.pc.show').forEach(x=>x.classList.remove('show')); if(on){ el.classList.add('show'); fitTip(el); } return; }
     if((el=e.target.closest('[data-pas]'))){ api.act({t:'pas',p:+el.dataset.pas}); return; }
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }
@@ -228,6 +234,7 @@ const DMUI=(()=>{
     if(e.target.closest('[data-vphoto]')||e.target.closest('[data-ephoto]')){ api.act({t:'photo',toks:Object.assign({},pick)}); return; }
     if(e.target.closest('[data-fireok]')){ const fa=fireAsk; fireAsk=null; if(fa){ selH=fa.h; clickTo(fa.to,true); } return; }
     if(e.target.closest('[data-firecancel]')){ fireAsk=null; render(S0,ME0,api); return; }
+    if(e.target.closest('[data-undo]')){ api.act({t:'undo'}); return; }
     if((el=e.target.closest('[data-pkcan]'))){ api.act({t:'pickcan',i:+el.dataset.pkcan}); return; }
     if(e.target.closest('[data-dsc]')){ api.act({t:'discard',toks:Object.assign({},pick)}); return; }
     if((el=e.target.closest('[data-campq]'))){ api.act({t:el.dataset.campq}); return; }
