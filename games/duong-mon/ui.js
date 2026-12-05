@@ -77,7 +77,7 @@ const DMUI=(()=>{
     if(lay==='wide'){ /* bàn chơi: khu chung ở giữa, bảng cá nhân của mọi người xếp đều bên dưới, tự đổi theo 2–5 người */
       const N=S.P.length, ord=[...Array(N).keys()];
       const hSCol=`<div class="dm-scol">${hSeas}</div>`;
-      const hCansV=`<section class="pn cansv" title="Quầy bình nước"><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div></section>`;
+      const hCansV=`<section class="pn cansv" title="Căng tin"><b class="cv-t">${A.canSmall(20)}<span>Căng tin</span></b><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div></section>`;
       const hUp2=`<div class="dm-up t3">${hSCol}${hParks}${hGears}${hCamp}${hCansV}</div>`;
       h+=`<div class="dm-table side n${N}"><div class="dm-tmain">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}${hLog}</div><aside class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</aside></div>`; }
     if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;

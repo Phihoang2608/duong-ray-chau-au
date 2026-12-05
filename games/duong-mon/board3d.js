@@ -138,7 +138,7 @@ function hikerPath(p,f){ HIKER.forEach(c=>{ if(c[0]==='M') p.moveTo(...f(c[1],c[
 function meepleGeo(){ const s=new THREE.Shape(); hikerPath(s,(x,y)=>[x,y]);
   const geo=new THREE.ExtrudeGeometry(s,{depth:0.16,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.02,bevelSegments:2}); geo.translate(0,0,-0.08); return geo; }
 let MGEO=null, FRAME=null, SLOT=null, MATTOP=null, CAPS={};
-function slotTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=3; g.strokeRect(1.5,1.5,207,287); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function slotTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.setLineDash([10,8]); g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=2.5; [1.5,208.5].forEach(x=>{ g.beginPath(); g.moveTo(x,4); g.lineTo(x,286); g.stroke(); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function frameTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=14; g.strokeRect(7,7,196,276); g.strokeStyle='#ffffff'; g.lineWidth=6; g.strokeRect(3,3,204,284); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 /* mặt trên quân người leo núi: hình người đi trekking (ba lô, gậy, mũ) vẽ nét trắng trên màu người chơi */
 function capTex(col){ if(CAPS[col]) return CAPS[col]; const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
@@ -171,7 +171,7 @@ function init(){
       const top=new THREE.MeshStandardMaterial({roughness:.75,emissive:0x000000});
       const slot=i>0&&i<10; let box;
       if(slot){ const inv=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}); box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),inv); box.position.y=-0.06; box.userData.tile=i; grp.add(box);
-        const fr=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:SLOT,transparent:true,depthWrite:false})); fr.rotation.x=-Math.PI/2; fr.position.y=-0.025; /* bỏ viền trắng */ }
+        const fr=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:SLOT,transparent:true,depthWrite:false})); fr.rotation.x=-Math.PI/2; fr.position.y=-0.025; fr.position.y=0.02; grp.add(fr); }
       else { box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),[side,side,top,side,side,side]); box.castShadow=i!==0; box.receiveShadow=true; box.userData.tile=i; grp.add(box); }
       const ring=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:FRAME,transparent:true,opacity:0,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.position.y=slot?-0.02:0.065; grp.add(ring);
       scene.add(grp); tiles.push({grp,box,top,ring}); }
@@ -214,7 +214,7 @@ function placeOverlay(){ if(!state) return; const w=root.clientWidth,h=root.clie
   overlay.querySelectorAll('[data-w]').forEach(el=>{ const i=+el.dataset.w; v.copy(posOf(i)); v.x+=TW*.3; v.z+=TD*.33; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const k=Math.max(.5,Math.min(1.6,overlay._tw/120)); el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%) scale(${k.toFixed(2)})`; }); }
 function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
   [10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
-  if(!tiles[0]._w){ tiles[0]._w=1; tiles[0].top.map=null; tiles[0].top.color.set(0xffffff); tiles[0].top.needsUpdate=true; }
+  if(!tiles[0]._w){ tiles[0]._w=1; const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.fillStyle='#ffffff'; g.fillRect(0,0,210,290); g.save(); g.translate(105,250); g.fillStyle='#2f6b34'; g.font='800 40px "Baloo 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('START',0,0); g.restore(); tiles[0].top.map=mk(c); tiles[0].top.color.set(0xffffff); tiles[0].top.needsUpdate=true; }
   if(PANO) return; const apply=tex=>{ PANO=tex; MATTOP.map=tex; MATTOP.needsUpdate=true; };
   apply(mk(paintPano()));
   new THREE.TextureLoader().load('assets/trail/pano3.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
