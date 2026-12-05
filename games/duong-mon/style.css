@@ -1207,3 +1207,7 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-seat:not(.big) .st-gear .gc .gc-vis{zoom:.72;margin:2px 0}
 .dm-seat:not(.big) .res-fan .pk{filter:none}
 .dm-seat:not(.big) .st-gear .gc .gc-art{display:block!important;width:100%!important;height:68px!important;aspect-ratio:auto!important;flex:none!important;background-size:cover!important;background-position:center!important}
+
+/* đường mòn: nền trắng, không còn mặt gỗ, ô lấy tài nguyên nằm ngay trên đầu ô cảnh */
+.dm-table .dm-map-wrap{background:#fff!important;box-shadow:0 0 0 2px #ece3cf,0 4px 14px rgba(60,40,10,.12)!important}
+.dm-table .dm-3d{background:#fff!important}

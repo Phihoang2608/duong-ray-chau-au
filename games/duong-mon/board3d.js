@@ -162,9 +162,9 @@ function init(){
     /* mặt bàn gỗ */
     const tc=document.createElement('canvas'); tc.width=tc.height=256; const tg=tc.getContext('2d'); tg.fillStyle='#b88a5a'; tg.fillRect(0,0,256,256); for(let i=0;i<60;i++){ tg.strokeStyle=`rgba(${90+Math.random()*40},${55+Math.random()*30},30,.25)`; tg.lineWidth=1+Math.random()*3; tg.beginPath(); const y=Math.random()*256; tg.moveTo(0,y); tg.bezierCurveTo(80,y+Math.random()*10-5,170,y+Math.random()*10-5,256,y); tg.stroke(); }
     const tt=new THREE.CanvasTexture(tc); tt.wrapS=tt.wrapT=THREE.RepeatWrapping; tt.repeat.set(6,3); tt.colorSpace=THREE.SRGBColorSpace;
-    const table=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshStandardMaterial({map:tt,roughness:.85})); table.rotation.x=-Math.PI/2; table.position.y=-0.12; table.receiveShadow=true; scene.add(table);
+    const table=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95})); table.rotation.x=-Math.PI/2; table.position.y=-0.12; table.receiveShadow=true; scene.add(table);
     /* tấm nền xanh dưới đường mòn */
-    const mg=new THREE.MeshStandardMaterial({color:0x2f5d3a,roughness:.9}); MATTOP=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85}); const mat=new THREE.Mesh(new THREE.BoxGeometry(SP*9+0.3,0.08,(SP*9+0.3)/5.8),[mg,mg,MATTOP,mg,mg,mg]); mat.position.y=-0.08; mat.receiveShadow=true; scene.add(mat);
+    const mg=new THREE.MeshStandardMaterial({color:0xf2eee6,roughness:.9}); MATTOP=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85}); const mat=new THREE.Mesh(new THREE.BoxGeometry(SP*9+0.3,0.08,(SP*9+0.3)/5.8),[mg,mg,MATTOP,mg,mg,mg]); mat.position.y=-0.08; mat.receiveShadow=true; scene.add(mat);
     FRAME=frameTex(); SLOT=slotTex(); MGEO=meepleGeo(); raycaster=new THREE.Raycaster(); ptr=new THREE.Vector2();
     for(let i=0;i<11;i++){ const grp=new THREE.Group(); grp.position.copy(posOf(i));
       const side=new THREE.MeshStandardMaterial({color:0xf3ead2,roughness:.8});
@@ -190,12 +190,12 @@ const XL=()=>4*SP+TW+GAP+TW/2+0.3, XR=()=>4*SP+TW/2+0.3, BW=()=>XL()+XR(), BH=()
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620&&innerHeight>innerWidth; cam.port=port;
   const slot=root.parentElement; let h;
   if(port){ h=Math.min(Math.round(innerHeight*0.6), Math.round(w*BW()/(BH()+4.2))); }
-  else { h=Math.round(w*(BH()+3.6)/BW()); }
+  else { h=Math.round(w*(BH()+0.9)/BW()); }
   if(slot&&Math.abs(slot.clientHeight-h)>2) slot.style.height=h+'px';
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
   const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   if(port){ camera.up.set(-1,0,0); cam.fit=Math.max((BW()/2)/tf, ((BH()+4.2)/2)/tf/camera.aspect); cam.cz=-1.6; }
-  else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+3.6)/2)/tf); cam.cz=-1.05; }
+  else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((BH()+0.9)/2)/tf); cam.cz=0; }
   cam.dist=cam.fit; cam.tx=(XR()-XL())/2; }
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
@@ -209,8 +209,8 @@ function frame(t){ if(document.hidden||!root||!root.isConnected) return; glowT=t
   renderer.render(scene,camera); placeOverlay(); }
 function placeOverlay(){ if(!state) return; const w=root.clientWidth,h=root.clientHeight; const v=new THREE.Vector3();
   const a=new THREE.Vector3(-TW/2,0,TD/2).add(posOf(5)).project(camera), b2=new THREE.Vector3(TW/2,0,TD/2).add(posOf(5)).project(camera); const tpx=Math.max(40,Math.round((b2.x-a.x)*.5*w)); if(overlay._tw!==tpx){ overlay._tw=tpx; overlay.style.setProperty('--tw',tpx+'px'); }
-  overlay.querySelectorAll('[data-i]').forEach(el=>{ const i=+el.dataset.i; v.copy(posOf(i)); v.z-=TD*.5+0.1; v.y+=0.05; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const rx=Math.round(x), ry=Math.round(y); if(el._tw!==overlay._tw){ el._tw=overlay._tw; el.style.transform='none'; const bw=el.offsetWidth; el._k=cam.port?1:Math.min(1,(overlay._tw-6)/Math.max(1,bw)); el._x=null; }
-    if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transformOrigin=cam.port?'0 50%':'50% 100%'; el.style.transform=`translate(${rx}px,${ry}px) ${cam.port?'translate(0,-50%)':'translate(-50%,-100%)'} scale(${el._k||1})`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; }); }
+  overlay.querySelectorAll('[data-i]').forEach(el=>{ const i=+el.dataset.i; v.copy(posOf(i)); v.z-=cam.port?TD*.5+0.1:TD*.5-0.12; v.y+=0.05; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const rx=Math.round(x), ry=Math.round(y); if(el._tw!==overlay._tw){ el._tw=overlay._tw; el.style.transform='none'; const bw=el.offsetWidth; el._k=cam.port?1:Math.min(1,(overlay._tw-6)/Math.max(1,bw)); el._x=null; }
+    if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transformOrigin=cam.port?'0 50%':'50% 0'; el.style.transform=`translate(${rx}px,${ry}px) ${cam.port?'translate(0,-50%)':'translate(-50%,0)'} scale(${el._k||1})`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; }); }
 function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
   [10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
   if(!tiles[0].top.map){ tiles[0].top.map=mk(paint('dau',season)); new THREE.TextureLoader().load('assets/trail/dau.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tiles[0].top.map=tex; tiles[0].top.needsUpdate=true; }); }
