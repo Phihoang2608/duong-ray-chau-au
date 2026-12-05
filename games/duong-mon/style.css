@@ -1160,3 +1160,17 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .st-hpas{flex:none;display:flex;align-items:center;cursor:pointer}.st-hpas .pcl{zoom:.3!important;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .st-hfire{flex:none;display:flex}.st-hfire .fsw{width:40px!important;height:36px!important;margin:0!important}
 .dm-seat .st-hd{flex-wrap:nowrap}
+
+/* thẻ trong bảng cá nhân: xếp chồng xòe cho vừa một hàng, rê chuột thì nhô lên */
+.dm-seat .st-body{grid-template-areas:"board board" "gear gear" "res parks"!important;grid-template-columns:minmax(96px,30%) minmax(0,1fr)!important}
+.dm-seat .fan{display:flex;align-items:flex-end;flex-wrap:nowrap;padding:8px 0 2px;min-height:40px;position:relative;width:100%;border:0;background:none;cursor:default}
+.dm-seat .fan>*{flex:none;margin-right:0!important;position:relative;transition:transform .15s;box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.dm-seat .fan>*:hover{transform:translateY(-8px) scale(1.06);z-index:5}
+.dm-seat .st-gear .gc{zoom:1!important;width:78px!important}.dm-seat .st-gear .gc .gc-tx{display:none}.dm-seat .st-gear .gc .gc-nm{font-size:8px}
+.dm-seat .st-parks .pk,.dm-seat .st-res .pk{width:78px!important;font-size:8px}.dm-seat .fan .pk .pk-art{height:64px!important}
+.dm-seat .fan .pk .pk-nm{font-size:7.5px!important;min-height:0!important;line-height:1.1}
+.dm-seat .res-fan{cursor:pointer}.dm-seat .res-fan .pk{filter:saturate(.85)}
+.dm-table.side .dm-seat .st-body,.dm-seat .st-body{grid-template-areas:"board board" "gear gear" "res parks"!important;grid-template-columns:minmax(96px,30%) minmax(0,1fr)!important}
+.dm-seat .st-gear .gc .gc-art{height:60px!important;aspect-ratio:auto!important}
+.dm-seat .st-gear .gc .gc-vis{zoom:.8}
+.dm-seat .st-gear .gc{height:auto!important;aspect-ratio:auto!important;min-height:0!important}.dm-seat .st-gear .gc .gc-art{flex:none!important;height:62px!important;min-height:0!important}
