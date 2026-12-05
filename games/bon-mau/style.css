@@ -202,3 +202,9 @@ body.bm-fit #msr-bub{width:42px!important;height:42px!important}
   body.bm-fit .bmhand{padding-top:10px}
   body.bm-fit .bmact .btns{gap:6px}
 }
+
+/* ===== NỀN CÔNG VIÊN HOÀNG HÔN (tự vẽ, nhẹ) ===== */
+body.bm-fit.ingame{background:linear-gradient(rgba(14,12,48,.18),rgba(14,12,48,.34)),url(assets/bg.svg) center bottom/cover no-repeat fixed #1d1a52!important}
+body.bm-fit.ingame .tb-bg{display:none}
+body.bm-fit .bmbar,body.bm-fit .bmstat .st,body.bm-fit .bmme{backdrop-filter:blur(3px)}
+body.bm-fit .bmme{background:linear-gradient(180deg,rgba(40,36,120,.78),rgba(11,10,38,.88))}
