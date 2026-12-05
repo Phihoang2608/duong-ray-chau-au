@@ -1570,3 +1570,31 @@ body.dm-phone .dmdice.onboard .dd-board{zoom:.55!important}
 .pn.parks .dw-act{order:-1}
 .pn.gears .pk-act.act2 .b{font-size:21px!important;padding:6px 16px!important;border-radius:12px!important}
 .pn.gears .gdeck .pk-act.act2 .b{font-size:17px!important;padding:5px 8px!important}
+.st-gear .iv-empty{white-space:nowrap;width:auto!important;min-width:0!important;padding:4px 8px!important}
+/* thanh hướng dẫn không bao giờ bị ép dẹt */
+html.dm-fit .dm-tmain>*,.dm-tmain>*{flex-shrink:0!important}
+.dm-sheet{min-height:min-content}
+/* thông báo nhảy lên khi không làm được */
+#dmSay{position:fixed;left:50%;top:70px;z-index:600;transform:translate(-50%,-30px) scale(.9);opacity:0;pointer-events:none;max-width:min(560px,92vw);background:#fffdf6;color:#3a2a1a;border-radius:16px;padding:12px 18px;font:600 16px/1.4 "Be Vietnam Pro",sans-serif;text-align:center;box-shadow:0 0 0 3px #3f9a45,0 12px 30px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#dmSay.warn{box-shadow:0 0 0 3px #e0612c,0 12px 30px rgba(0,0,0,.35)}
+#dmSay.warn::before{content:"⚠️ ";}
+#dmSay.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;animation:saySh .45s .25s}
+@keyframes saySh{25%{margin-left:-8px}50%{margin-left:8px}75%{margin-left:-4px}}
+.pk-act.act2 .b.off{background:#eee6d6!important;color:#9a8a6a!important;box-shadow:none!important;opacity:1!important}
+/* chỗ trống cố định dưới thẻ: nút Mua hiện ở đó, thẻ không to nhỏ */
+.pk-act.act2{flex-wrap:nowrap!important;min-height:30px;box-sizing:border-box;align-items:center}
+.pk-act.act2.ph{visibility:hidden}
+.pn.gears .pk-act.act2{min-height:44px}
+/* chạm vào ô để xem mô tả (điện thoại) */
+#dmTapTip{position:fixed;z-index:650;max-width:min(320px,86vw);opacity:0;pointer-events:none;transition:opacity .15s}
+#dmTapTip.on{opacity:1;pointer-events:auto}
+/* vòng sáng gọn bên trong ô, không lệch khung */
+@keyframes tapIn{0%,100%{box-shadow:inset 0 0 0 2.5px rgba(255,179,0,.75)}50%{box-shadow:inset 0 0 0 4px #ffb300,inset 0 0 14px rgba(255,190,40,.55)}}
+.sbr.sb-res{animation:tapIn 1.2s ease-in-out infinite!important;outline:0}
+.sb-tap{animation:tapIn 1.2s ease-in-out infinite!important;background:rgba(255,248,210,.28)!important}
+.sb-tap.slot{width:78px!important;height:78px!important}
+.pn.cansv.tap .ct{animation:tapIn 1.2s ease-in-out infinite!important}
+.pn.cansv.tap .ct:hover{transform:none}
+.dm-canq .cq-r .ct{animation:none}
+@keyframes tapOl{0%,100%{outline-color:rgba(255,179,0,.55)}50%{outline-color:#ffb300}}
+.pn.cansv.tap .ct{animation:tapOl 1.2s ease-in-out infinite!important;outline:3.5px solid #ffb300;outline-offset:-1px}
