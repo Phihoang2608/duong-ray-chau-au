@@ -1423,3 +1423,10 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .pf-d{max-width:220px;font-size:13.5px;line-height:1.35;color:#2a1d10;background:rgba(255,255,255,.85);border-radius:10px;padding:5px 10px}
 .pf-box>*{zoom:1.9}.pf-box i{zoom:1.4!important}
 .pz{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none}.pz svg{position:absolute;inset:0;width:100%!important;height:100%!important}.pz b{position:relative;font:800 13px/1 "Baloo 2",sans-serif;color:#3b2f1c;margin-top:2px}
+
+.dm-ptoasts{position:fixed;left:16px;bottom:16px;z-index:450;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.dm-ptoast{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px;border-radius:16px;background:#fffaf0;box-shadow:0 0 0 3px var(--pc),0 8px 20px rgba(0,0,0,.25);animation:ptIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.dm-ptoast.out{opacity:0;transform:translateX(-30px);transition:.45s}
+.dm-ptoast .pt-h{display:flex;align-items:center;gap:6px;font:700 14px "Baloo 2",sans-serif;color:#3b2f1c}.dm-ptoast .pt-h b{color:var(--pc)}
+.dm-ptoast .pc.pcl{zoom:.7}.dm-ptoast .pt-n{font:800 14px "Baloo 2",sans-serif;color:#3b2f1c}
+@keyframes ptIn{from{opacity:0;transform:translateX(-40px) scale(.8)}}

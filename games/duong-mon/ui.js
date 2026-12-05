@@ -97,7 +97,7 @@ const DMUI=(()=>{
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
     if(lay!=='rotate'&&isPhone()) h+=`<div class="dm-zoom"><button type="button" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" data-zoom="1" title="Phóng to">+</button></div>`;
     root.innerHTML=h; applyZ(); { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
-    fitRows(); dragify(); fxAnim(S,ME); celebrate(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    fitRows(); dragify(); fxAnim(S,ME); celebrate(S,ME); pasToast(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -179,6 +179,12 @@ const DMUI=(()=>{
 
   /* lật thẻ Đam mê: chúc mừng hiện trên cả bàn chơi cho mọi người */
   const flipMem={};
+  const pasMem={};
+  function pasToast(S,ME){ S.P.forEach((P,i)=>{ const was=pasMem[i]; pasMem[i]=P.pas; if(was===undefined||was!=null||P.pas==null||i===ME) return;
+      const t=document.createElement('div'); t.className='dm-ptoast'; t.style.setProperty('--pc',pcol(i));
+      t.innerHTML=`<div class="pt-h">${A.hiker(pcol(i),20)} <b>${api.esc(nmOf(S,i,ME))}</b> chọn Đam mê</div>${A.pasCard(P.pas,{cls:'sm'})}<div class="pt-n">${api.esc(DM_PAS[P.pas].name)}</div>`;
+      let box=document.querySelector('.dm-ptoasts'); if(!box){ box=document.createElement('div'); box.className='dm-ptoasts'; document.body.appendChild(box); }
+      box.appendChild(t); setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),500); },4000); }); }
   function celebrate(S,ME){ S.P.forEach((P,i)=>{ const was=flipMem[i]; flipMem[i]=P.pflip||null; if(was===undefined||!P.pflip||was) return;
       const who=i===ME?'Bạn':api.esc(nmOf(S,i,ME)), col=pcol(i), p=DM_PAS[P.pas];
       const o=document.createElement('div'); o.className='dm-cele'; o.style.setProperty('--pc',col);
