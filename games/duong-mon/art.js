@@ -123,7 +123,7 @@ const DMART=(()=>{
       :`<b>${se.name} (mùa cuối)</b><span>Cuối ván, ai có nhiều biểu tượng <i>${DM_TN[se.need]}</i> nhất in trên các thẻ phong cảnh đã mua được cộng <i>3 điểm</i>.</span><span>Hòa nhau thì tất cả người hòa đều được 3 điểm.</span>`;
     return `<div class="stile st2 s${se.s} ${o.cls||''}" style="--tc:${SEA_COL[se.s]}" data-seainfo="1"><span class="st-tip">${tip}</span>${seaArt(se.s)}<span class="stl-n">${se.name}</span><span class="stl-r">${se.s<2?'':`<span class="st-pk">${parkIcon(14)}</span>`}${tok(se.need,26)}<span class="st-max">most</span><i>›</i>${rew}</span></div>`; }
   function seasonCard(sid){ return seasonTile(sid); }
-  const PCOL=['#f2b51a','#2fa3d8','#3f9a45','#e0612c','#7a5ac0'], PAS_COL=DM_PAS.map(p=>PCOL[p.col]);
+  const PCOL=['#f2b51a','#2fa3d8','#3f9a45','#e0612c','#7a5ac0'], PAS_COL=DM_PAS.map(p=>PCOL[p.col]), PACK_COL=['#ffd974','#5bd0e6','#87be75','#ec8b60','#9b82d3'], PAS_BG=DM_PAS.map(p=>PACK_COL[p.col]);
   const ptsC=n=>`<span class="pz"><svg viewBox="0 0 24 24"><path d="M12 1.2l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L12 17.7l-6.5 3.4 1.3-7.2L1.5 8.8l7.3-1z" fill="#f2c43a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>${n}</b></span>`, nX=n=>n>1?`<span class="nx">${n}×</span>`:'';
   const pkX=x=>`<span class="pkx">${parkIcon(18)}${x?`<span class="pkx-t">${tok(x,13)}</span>`:''}</span>`;
   function pasReqIc(p){ const r=p.req; return ({park:()=>nX(r.n)+pkX(r.x), sym:()=>nX(r.n)+tok(r.x,20)+`<span class="sm-pk">${parkIcon(13)}</span>`, gear:()=>nX(r.n)+bootIcon(20), wph:()=>tok('A',20)+'<i>›</i>'+tok('P',20), ia:()=>nX(r.n)+pkX()+bolt(16)})[r.k](); }
@@ -134,8 +134,8 @@ const DMART=(()=>{
   function pasCard(pid,o){ o=o||{}; const p=DM_PAS[pid], up=!!o.flip;
     const tip=`<b>${p.name}</b><span><i>Điều kiện lật thẻ:</i> ${DM_PAS_REQ(p)}</span><span><i>Khi lật, chọn 1 trong 2 ưu đãi:</i></span><span class="${o.flip==='gear'?'on':o.flip?'off':''}">1. ${DM_PAS_GEAR(p)}</span><span class="${o.flip==='end'?'on':o.flip?'off':''}">2. ${DM_PAS_END(p)}</span>`;
     const body=up?`<span class="pc-star">★</span><div class="pc-ic fr">${pasFxIc(p,o.flip)}</div>`
-      :`<div class="pc-cond"><div class="pc-ic">${pasReqIc(p)}</div><i class="pc-ar">›</i><span class="pc-flip">${flipIc(34)}</span></div>`;
-    return `<div class="pc pcl ${up?'up':'down'} ${o.cls||''}" ${o.attr||''} data-pasinfo="${pid}" style="--pcc:${PAS_COL[pid]}">${body}<div class="pc-tip">${tip}</div>${o.foot||''}</div>`; }
+      :`<div class="pc-cond"><div class="pc-ic">${pasReqIc(p)}</div></div><span class="pc-flip">${flipIc(26)}</span>`;
+    return `<div class="pc pcl ${up?'up':'down'} ${o.cls||''}" ${o.attr||''} data-pasinfo="${pid}" style="--pcc:${PAS_COL[pid]};--pbg:${PAS_BG[pid]}">${body}<div class="pc-tip">${tip}</div>${o.foot||''}</div>`; }
   /* ---------- BẢN ĐỒ: phong cảnh nhìn từ trên cao, mỗi điểm dừng một vùng đất ---------- */
   const BIO={dongvat:'#c9a052',xucxac:'#8fb35a',cho:'#5a8a3f',tram:'#6f8f4a',dau:'#e9dcc0',cuoi:'#e9dcc0',bien:'#2fa7c4',rung:'#2f6b34',nui:'#8d90a8',thunglung:'#d9a93a',ngam:'#c8643a',thac:'#3a9aa8',hoangda:'#c9a052',nhanghi:'#4d7d3c',quansat:'#7a8c4a',song:'#3f8a4a'};
   function biome(k,x,w,h,seed){ const R=rnd(seed+7), g=[]; const base=BIO[k]||'#8a9a6a';
