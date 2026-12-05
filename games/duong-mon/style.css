@@ -1174,3 +1174,16 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-seat .st-gear .gc .gc-art{height:60px!important;aspect-ratio:auto!important}
 .dm-seat .st-gear .gc .gc-vis{zoom:.8}
 .dm-seat .st-gear .gc{height:auto!important;aspect-ratio:auto!important;min-height:0!important}.dm-seat .st-gear .gc .gc-art{flex:none!important;height:62px!important;min-height:0!important}
+
+/* mỗi loại thẻ một dòng riêng, trải hết bề ngang bảng */
+.dm-table.side .dm-seat .st-body,.dm-seat .st-body{grid-template-areas:"board" "gear" "res" "parks"!important;grid-template-columns:minmax(0,1fr)!important}
+.st-big{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 1.5px #d9c99f;font:800 16px/1 sans-serif;color:#5a4a30;cursor:pointer}
+.st-big:hover{background:#f3ead6}
+/* bảng phóng to: đè lên cả màn hình */
+.dm-bigov{align-items:flex-start;overflow:auto;padding:24px}
+.dm-bigov .dm-seat.big{width:min(1500px,96vw);margin:auto;animation:none;cursor:default}
+.dm-seat.big .st-body{grid-template-areas:"board gear" "board res" "board parks"!important;grid-template-columns:minmax(0,560px) minmax(0,1fr)!important;align-items:start}
+.dm-seat.big .st-board .sbx{zoom:.86!important}
+.dm-seat.big .st-gear .gc{width:120px!important}.dm-seat.big .st-gear .gc .gc-art{height:96px!important}.dm-seat.big .st-gear .gc .gc-tx{display:block}
+.dm-seat.big .fan .pk{width:118px!important}.dm-seat.big .fan .pk .pk-art{height:100px!important}.dm-seat.big .fan .pk .pk-nm{font-size:10px!important}
+.dm-seat.big .st-hd .st-nm b{font-size:22px}.dm-seat.big .st-hpas .pcl{zoom:.5!important}.dm-seat.big .st-hfire .fsw{width:56px!important;height:50px!important}

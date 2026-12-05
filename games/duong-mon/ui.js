@@ -1,7 +1,7 @@
 /* THIÊN NHIÊN GỌI MỜI — giao diện */
 const DMUI=(()=>{
   const A=DMART, DM_SEASON_N=['Mùa xuân','Mùa hạ','Mùa thu']; let root=null, api=null, S0=null, ME0=-1;
-  let fireAsk=null, lastGx=null, lastDfx=null, preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
+  let fireAsk=null, lastGx=null, lastDfx=null, preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, bigSeat=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
   const $=s=>document.querySelector(s);
   const K=['F','M','S','W','A'];
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
@@ -66,6 +66,7 @@ const DMUI=(()=>{
     const hSheet=sheet(S,ME,P,myTurn);
     /* ---- hành trang ---- */
     const vi=viewP!=null&&viewP!==ME?viewP:ME; let hInv=''; if(vi>=0) hInv=area(S,vi,ME);
+    if(bigSeat!=null&&S.P[bigSeat]) h+=`<div class="dm-ov dm-bigov" data-bigclose>${seat(S,bigSeat,ME,sc[bigSeat].total,true)}</div>`;
     if(resView!=null&&S.P[resView]){ const R=S.P[resView].res; h+=`<div class="dm-ov" data-resclose><div class="bx resbx"><h3>Thẻ dự trữ (${R.length})</h3><div class="row sm">${R.map(pid=>A.parkCard(pid,{small:true,cls:'sm'})).join('')||'<p>Không còn thẻ dự trữ.</p>'}</div><button class="b" data-resclose>Đóng</button></div></div>`; }
     /* ---- nhật ký ---- */
     const hLog=`<div class="dm-log"><button class="b sm" data-log>${showLog?'Ẩn':'Xem'} nhật ký</button>${(showLog?S.log.slice(0,30):S.log.slice(0,3)).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
@@ -246,15 +247,15 @@ const DMUI=(()=>{
       <div class="iv-parks"><div><div class="iv-lb">Thẻ đã dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="res-stack" data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${P.res.slice(-3,-1).map((_,k)=>`<span class="rs-ghost" style="--k:${k+1}"></span>`).join('')}${A.parkCard(P.res[P.res.length-1],{small:true,cls:'sm'})}${P.res.length>1?`<span class="rs-n">${P.res.length}</span>`:''}</button>`:'<div class="iv-empty">Chưa dự trữ</div>'}</div>
         <div><div class="iv-lb">Thẻ phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,14)+sy[k]).join(' ')}</small></div><div class="fan" data-fan>${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div></div></div>`; }
   /* bảng cá nhân kiểu Parks: bình nước + ba lô, đam mê, lửa trại, đồ dùng, thẻ — cùng cỡ cho mọi người */
-  function seat(S,i,ME,sc){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i), E=S.trail.length-1, n=DM.tokN(P);
+  function seat(S,i,ME,sc,big){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i), E=S.trail.length-1, n=DM.tokN(P);
     const turn=S.turn===i&&S.phase==='play', done=P.h[0]>=E&&P.h[1]>=E;
     const where=x=>x===0?'Đầu đường':x>=E?'Cuối đường':DM_SITE_N[S.trail[x]];
-    return `<section class="dm-seat ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
+    return `<section class="dm-seat ${big?'big':''} ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
       <header class="st-hd"><span class="st-av">${A.hiker(col,26)}</span><span class="st-nm"><b>${esc(nmOf(S,i,ME))}</b><small>${P.h.map(where).join(' · ')}</small></span>
         <span class="st-hpas" title="Đam mê — bấm để xem">${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):''}</span>
         <span class="st-hfire" title="${P.fire?'Lửa trại còn cháy: được vào điểm đã có người (dập lửa)':'Lửa trại đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><span class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</span></span>
         <span class="st-badges">${S.first===i?`<i title="Người đi đầu">${A.firstMark(20)}</i>`:''}${S.bug===i?`<i title="Huy hiệu Bọ rùa">${A.bug(20)}</i>`:''}</span>
-        ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span></header>
+        ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span><button type="button" class="st-big" data-bigseat="${i}" title="${big?'Thu nhỏ':'Phóng to bảng này'}">${big?'×':'⤢'}</button></header>
       <div class="st-body">
         ${seatBoard(S,i,P)}
         <div class="st-gear"><div class="st-lb">Đồ dùng (${P.gear.length})</div><div class="fan" data-fan>${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
@@ -285,6 +286,8 @@ const DMUI=(()=>{
   window.addEventListener('dm3d-ready',()=>{ if(S0&&api) render(S0,ME0,api); });
   function onClick(e){ const S=S0, ME=ME0; if(!S) return; const P=ME>=0?S.P[ME]:null; let el;
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
+    if((el=e.target.closest('[data-bigseat]'))){ const v=+el.dataset.bigseat; bigSeat=bigSeat===v?null:v; render(S,ME,api); return; }
+    if(e.target.classList&&e.target.classList.contains('dm-bigov')){ bigSeat=null; render(S,ME,api); return; }
     if((el=e.target.closest('[data-resview]'))){ resView=+el.dataset.resview; render(S,ME,api); return; }
     if(e.target.closest('[data-resclose]')&&!e.target.closest('.resbx .row')){ resView=null; render(S,ME,api); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
