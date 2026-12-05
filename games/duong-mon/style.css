@@ -1045,3 +1045,42 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .dm-scol .stile.st2:not(:last-child)::after{top:28%}
 .dm-table .dm-scol .stile.st2 .stl-r{zoom:.7}
 .dm-table .dm-scol .stile.st2.s2 .stl-r{zoom:.58}.dm-table .dm-scol .stile.st2 .stl-r{max-width:none}
+/* ===== mảnh ghép mùa — bản cân đối: cao cố định, núm ở giữa cạnh, nội dung căn giữa, cả cụm căn giữa cột ===== */
+.dm-table .dm-scol{justify-content:center!important;align-items:center;gap:14px!important}
+.dm-table .dm-scol .pn.seas{flex:none!important;width:100%;padding:0 12px 0 0!important;justify-content:center}
+.dm-table .dm-scol .dm-seas{align-items:stretch!important;max-width:330px;margin:0 auto}
+.dm-table .dm-scol .stile.st2{min-height:0!important;height:112px!important;padding:10px 6px 9px!important;gap:0!important;justify-content:space-between!important;background-position:center 52%!important;background-size:34px!important}
+.dm-table .dm-scol .stile.st2:not(:first-child){padding-left:16px!important}
+.dm-table .dm-scol .stile.st2:not(:last-child)::after{top:50%!important;width:22px!important;height:22px!important;margin-top:-11px!important;right:-11px!important}
+.dm-table .dm-scol .stile.st2 .stl-n{font-size:11px!important;line-height:1.1;text-align:center}
+.dm-table .dm-scol .stile.st2 .stl-r,.dm-table .dm-scol .stile.st2.s2 .stl-r{zoom:.56!important;width:calc(100% / .56);box-sizing:border-box;justify-content:center;padding:4px 4px!important}
+.dm-table .dm-scol .stile.st2.now{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 0 0 2.5px rgba(255,255,255,.75)!important}
+.dm-table .dm-scol .stile.st2.now .stl-n{text-decoration:none!important}
+.dm-table .dm-scol .stile.st2.now .stl-n::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:#fff;margin:3px auto 0}
+.dm-table .dm-scol .chips{justify-content:center;width:100%}
+.dm-table .dm-scol .stile.st2 .stl-r,.dm-table .dm-scol .stile.st2.s2 .stl-r{zoom:1!important;width:100%!important;max-width:100%;padding:3px 2px!important;gap:1px!important;overflow:hidden}
+.dm-table .dm-scol .stile.st2 .stl-r svg,.dm-table .dm-scol .stile.st2 .stl-r img{width:15px!important;height:15px!important;flex:none}
+.dm-table .dm-scol .stile.st2 .stl-r .st-max{font-size:7.5px!important;padding:0 3px!important;line-height:11px!important;margin:0 0 0 -3px!important}
+.dm-table .dm-scol .stile.st2 .stl-r i{font-size:9px}.dm-table .dm-scol .stile.st2 .stl-r .st3{font-size:10px!important}
+.dm-table .dm-scol .stile.st2 .stl-r .st-pk{display:none}
+/* ===== mảnh ghép mùa — xếp DỌC theo cột: mỗi mảnh 1 hàng, núm tròn ở cạnh dưới cài vào mảnh dưới ===== */
+.dm-table .dm-scol{justify-content:center!important;gap:12px!important}
+.dm-table .dm-scol .pn.seas{padding:0 0 12px 0!important}
+.dm-table .dm-scol .dm-seas{flex-direction:column!important;max-width:none!important;width:100%!important;margin:0!important}
+.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){flex:none!important;height:auto!important;min-height:66px!important;padding:9px 10px 9px 52px!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+  background-position:13px 50%!important;background-size:28px!important}
+.dm-table .dm-scol .stile.st2:not(:first-child){padding-top:13px!important}
+.dm-table .dm-scol .stile.st2:first-child{border-radius:16px 16px 0 0!important}
+.dm-table .dm-scol .stile.st2:last-child{border-radius:0 0 16px 16px!important}
+.dm-table .dm-scol .stile.st2:not(:last-child)::after{top:auto!important;right:auto!important;left:16px!important;bottom:-11px!important;margin:0!important;width:22px!important;height:22px!important}
+.dm-table .dm-scol .stile.st2 .stl-n{font-size:12.5px!important;text-align:left!important}
+.dm-table .dm-scol .stile.st2.now .stl-n::after{display:none}
+.dm-table .dm-scol .stile.st2.now .stl-n::before{content:"đang diễn ra";display:inline-block;float:right;margin-left:8px;font:700 9.5px "Baloo 2",sans-serif;letter-spacing:0;text-transform:none;background:#fff;color:var(--tc);border-radius:10px;padding:0 6px;line-height:15px;text-shadow:none}
+.dm-table .dm-scol .stile.st2 .stl-r,.dm-table .dm-scol .stile.st2.s2 .stl-r{width:auto!important;max-width:100%!important;overflow:visible!important;padding:2px 8px!important;gap:2px!important}
+.dm-table .dm-scol .stile.st2 .stl-r svg,.dm-table .dm-scol .stile.st2 .stl-r img{width:18px!important;height:18px!important}
+.dm-table .dm-scol .stile.st2 .stl-r .st-max{font-size:8px!important;line-height:12px!important}
+.dm-table .dm-scol .stile.st2 .stl-r .st-pk{display:inline-flex}
+.dm-table .dm-scol .stile.st2 .stl-r .st3{font-size:12px!important}
+.dm-table .dm-scol .stile.st2 .st-tip{left:calc(100% + 10px);top:0}
+.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){min-height:60px!important;padding-bottom:7px!important}.dm-table .dm-scol .stile.st2:first-child{padding-top:8px!important}
