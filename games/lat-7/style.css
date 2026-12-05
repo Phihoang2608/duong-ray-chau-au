@@ -173,3 +173,9 @@ table.hs td.z{color:#ff9a9a}table.hs tr.me td{color:#fff3c4;font-weight:bold}
 .f7c svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .f7c.bx{filter:drop-shadow(0 0 .05em #ff2a2a) drop-shadow(0 .03em .045em rgba(0,0,0,.5))}
 .f7c.bx svg{opacity:.78}
+/* chồng bốc/bỏ và thanh đếm lá: to gấp 1,5 lần */
+.f7-pile .f7c{--cw:51px}.f7-pile .ct{font-size:15px}
+.f7-cnt{gap:3px}.f7-cnt i{max-width:45px;padding:2px 1px 1px;font-size:15px}.f7-cnt i b{font-size:20px;line-height:1.1}
+@media (max-width:600px){.f7-pile .f7c{--cw:44px}.f7-pile .ct{font-size:13px}.f7-cnt{gap:1px}.f7-cnt i{font-size:11px;padding:2px 0 1px;border-width:1px;letter-spacing:-.5px}.f7-cnt i b{font-size:14px}}
+.f7-cnt{display:grid!important;grid-template-columns:repeat(13,minmax(0,1fr));max-width:100%;box-sizing:border-box}
+.f7-cnt i{max-width:none!important;min-width:0}
