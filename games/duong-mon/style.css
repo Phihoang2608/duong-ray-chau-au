@@ -1552,3 +1552,21 @@ body.dm-phone .dmdice.onboard .dd-board{zoom:.55!important}
 .dm-zm .dm-zoom button[data-zoom="0"]{font-size:14px!important}
 .dm-zbtns{display:inline-flex;gap:4px;flex:none}
 .dm-zbtns .tbtn{min-width:34px;padding-left:8px!important;padding-right:8px!important;font-weight:800;font-size:17px}
+/* hành động: nút Mua / Dự trữ ngay trên thẻ */
+.pn.actm{box-shadow:0 0 0 3px #e0612c,0 0 14px rgba(224,97,44,.35)!important}
+.pk-act.act2{display:flex;gap:4px;justify-content:center;padding:4px 4px 5px!important;flex-wrap:wrap}
+.pk-act.act2 .b{padding:4px 10px!important;min-height:0!important;font:800 13px "Baloo 2",sans-serif!important;border-radius:10px!important;line-height:1.2}
+.pk-act.act2 .b.go{background:#3f9a45!important;color:#fff!important;box-shadow:0 2px 0 #2b6e30!important}
+.pk-act.act2 .b.rs{background:#fff!important;color:#2f6b34!important;box-shadow:0 0 0 2px #3f9a45!important}
+.pk-act.act2 .b[disabled]{opacity:.45}
+.dw-act,.gdeck{display:flex;flex-direction:column;align-items:center}
+.dm-sheet.actmini{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:7px 12px!important;max-height:none!important;overflow:visible!important;margin:0!important;position:relative!important;bottom:auto!important}
+.dm-sheet.actmini .am-h{font:800 15px "Baloo 2",sans-serif;display:inline-flex;align-items:center;gap:4px;color:#3a2a1a}
+.dm-sheet.actmini .em-tabs{display:inline-flex;gap:4px;margin:0!important}
+.dm-sheet.actmini .em-tabs .b{padding:4px 10px!important;font-size:13px!important;min-height:0!important}
+.dm-sheet.actmini .am-t{font-size:13.5px;flex:1;min-width:160px}
+.dm-sheet.actmini .am-res{display:flex;align-items:center;gap:6px}.dm-sheet.actmini .am-res .pk{zoom:.7}
+.dm-sheet.actmini .am-x{margin-left:auto;padding:5px 14px!important;font-size:14px!important}
+.pn.parks .dw-act{order:-1}
+.pn.gears .pk-act.act2 .b{font-size:21px!important;padding:6px 16px!important;border-radius:12px!important}
+.pn.gears .gdeck .pk-act.act2 .b{font-size:17px!important;padding:5px 8px!important}

@@ -42,8 +42,11 @@ const DMUI=(()=>{
     const canUndo=myTurn&&S.undo&&S.undo.seat===ME;
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}${canUndo?`<button type="button" class="b undo" data-undo title="Đi lại nước vừa rồi"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 H15 a6 6 0 0 1 0 12 H11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Hoàn tác</button>`:''}</div>`;
     /* ---- bàn chung ---- */
-    const hParks=`<section class="pn parks"><h4>${A.parkIcon(18)} Thẻ phong cảnh</h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('',S.pdeck.length)}</div></section>`;
-    const hGears=`<section class="pn gears"><h4>${A.bootIcon(20)} Đồ dùng</h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
+    const apd=myTurn&&S.pend&&S.pend.k==='act'?S.pend:null, aMode=apd?(apd.where==='park'||apd.chain?'park':apd.where==='shop'?'gear':endMode):null, pkM=aMode==='park', gM=aMode==='gear';
+    const pkFoot=(pid,i)=>{ if(!pkM) return null; const can=DM.canVisit(S,P,pid,false); return `<div class="pk-act act2">${can?`<button type="button" class="b go" data-visit="board:${i}">Mua</button>`:''}${apd.chain?'':`<button type="button" class="b rs" data-reserve="board:${i}">Dự trữ</button>`}</div>`; };
+    const hParks=`<section class="pn parks ${pkM?'actm':''}"><h4>${A.parkIcon(18)} Thẻ phong cảnh</h4><div class="row">${S.pvis.map((pid,i)=>{ const f=pkFoot(pid,i); return A.parkCard(pid,f?{foot:f,cls:DM.canVisit(S,P,pid,false)?'can':(apd.chain?'dim':'')}:{}); }).join('')}${pkM&&!apd.chain&&S.pdeck.length?`<div class="deckwrap dw-act">${A.cardBack('',S.pdeck.length)}<div class="pk-act act2"><button type="button" class="b rs" data-reserve="deck:0">Dự trữ</button></div></div>`:A.cardBack('',S.pdeck.length)}</div></section>`;
+    const gsun=P?P.t.S+P.t.A:0;
+    const hGears=`<section class="pn gears ${gM?'actm':''}"><h4>${A.bootIcon(20)} Đồ dùng</h4><div class="row">${S.gvis.map((gid,i)=>{ if(!gM) return A.gear(gid,{}); const c=DM.gearCost(S,ME,gid), can=gsun>=c; return A.gear(gid,{cls:can?'can':'',cost:c,foot:`<div class="pk-act act2"><button type="button" class="b ${can?'go':''}" data-gear="${i}" ${can?'':'disabled'}>Mua</button></div>`}); }).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}${gM?(()=>{ const c=DM.gearCost(S,ME,'deck'), can=gsun>=c; return `<div class="pk-act act2"><button type="button" class="b ${can?'go':''}" data-gear="deck" ${can?'':'disabled'}>Mua úp</button></div>`; })():`<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span>`}</div>`:''}</div></section>`;
     const hCans=`<section class="pn cans"><h4>Quầy bình nước <small>còn ${S.cstack.length} token úp</small></h4><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div>
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
@@ -161,15 +164,15 @@ const DMUI=(()=>{
         </div></div></div>`; }
     if(pd.k==='act'){ const w=pd.where, end=w==='end';
       if(w==='park') endMode='park'; else if(w==='shop') endMode='gear'; else if(pd.chain) endMode='park';
-      const lbl={park:'Đổi tài nguyên lấy thẻ',photo:'Chụp ảnh',gear:'Mua thẻ chức năng'};
+      const lbl={park:'Thẻ phong cảnh',photo:'Chụp ảnh',gear:'Đồ dùng'};
       const tabs=end&&!pd.chain?`<div class="em-tabs">${['park','photo','gear'].map(m=>`<button type="button" class="b ${endMode===m?'go':''}" data-endmode="${m}">${lbl[m]}</button>`).join('')}</div>`:'';
       let body='';
-      if(endMode==='park') body=parkBox(S,ME,P,pd);
-      else if(endMode==='photo') body=`<p class="sm">${A.tok('P',18)} Chạm 1 tài nguyên trong ba lô để chụp ảnh.</p>`;
-      else if(endMode==='gear') body=gearBox(S,ME,P);
-      else body='<p>Chọn 1 trong 3 ô ở Cuối đường. Người đầu tiên chọn mỗi ô mùa này được thêm thưởng.</p>';
-      const ttl=end?A.tent(24)+' Cuối đường':w==='shop'?'Chợ đồ dùng':'Trạm phong cảnh';
-      return `<div class="dm-sheet"><h4>${ttl}</h4>${tabs}${body}<div class="btns"><button class="b" data-pass>${pd.chain?'Xong':'Bỏ qua'}</button></div></div>`; }
+      if(endMode==='park'){ const rv=P.res.map((pid,i)=>DM.canVisit(S,P,pid,true)?A.parkCard(pid,{cls:'sm can',small:true,foot:`<div class="pk-act act2"><button type="button" class="b go" data-visit="res:${i}">Mua</button></div>`}):'').join(''); body=`<span class="am-t">Chạm <b>Mua</b> hoặc <b>Dự trữ</b> ngay trên thẻ phong cảnh.</span>${rv?`<div class="am-res"><small>${A.resIcon(14)} Thẻ dự trữ:</small>${rv}</div>`:''}`; }
+      else if(endMode==='photo') body=`<span class="am-t">${A.tok('P',18)} Chạm 1 tài nguyên trong ba lô để chụp ảnh.</span>`;
+      else if(endMode==='gear') body=`<span class="am-t">Chạm <b>Mua</b> ngay trên thẻ đồ dùng (trả bằng ${A.tok('S',14)}).</span>`;
+      else body='<span class="am-t">Chọn 1 trong 3 ô ở Cuối đường.</span>';
+      const ttl=end?A.tent(20)+' Cuối đường':w==='shop'?A.bootIcon(18)+' Chợ đồ dùng':A.parkIcon(18)+' Ngắm cảnh';
+      return `<div class="dm-sheet actmini"><b class="am-h">${ttl}</b>${tabs}${body}<button type="button" class="b am-x" data-pass>${pd.chain?'Xong':'Bỏ qua'}</button></div>`; }
     if(pd.k==='can') return '';
     return ''; }
   const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i)),ok:ME0>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME0,i)):null},o||{}));
