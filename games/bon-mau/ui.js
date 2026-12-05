@@ -1,0 +1,188 @@
+/* ===================== BỐN MÀU — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
+const BMUI=(()=>{
+  let root=null, lastGid='', lastEv=-1, fxq=[], fxBusy=false, pick=-1, lastTurnKey='', lastBar='', fpsLow=false, scrollL=0, prevN=null;
+  const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
+  try{ let n=0,t0=performance.now(); const f=t=>{ n++; if(t-t0<900) requestAnimationFrame(f); else fpsLow=(n/((t-t0)/1000))<40; }; requestAnimationFrame(f); }catch(e){}
+  /* hiệu ứng: mặc định NHẸ cho máy yếu, ai máy khỏe thì tự bật Đầy đủ */
+  function fxMode(){ try{ return localStorage.getItem('bm-fx')||'lite'; }catch(e){ return 'lite'; } }
+  function lite(){ return fxMode()!=='full'||fpsLow; }
+  const CN=BM.CN;
+
+  /* ---------------- ÂM THANH ---------------- */
+  const SND={
+    play(){ SFX.flip(); SFX.tone(520,.06,{type:'triangle',vol:.08,at:.02}); },
+    draw(){ SFX.draw(); },
+    skip(){ SFX.tone(420,.4,{type:'triangle',vol:.16,slide:180}); SFX.tone(640,.25,{type:'sine',vol:.08,at:.08,slide:300}); },
+    rev(){ SFX.tone(500,.18,{type:'triangle',vol:.14,slide:900}); SFX.tone(900,.2,{type:'triangle',vol:.12,at:.16,slide:420}); },
+    d2(){ [0,.12].forEach(a=>SFX.noise(.16,{vol:.4,freq:2400,sweep:6800,q:1.2,at:a})); SFX.tone(260,.4,{type:'sawtooth',vol:.1,slide:110}); },
+    f4(){ [0,.1,.2,.3].forEach(a=>SFX.noise(.14,{vol:.45,freq:2000,sweep:7000,q:1.2,at:a})); SFX.tone(150,.7,{type:'sawtooth',vol:.18,slide:60}); },
+    wild(){ [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.28,{vol:.12,at:i*.07})); },
+    uno(){ SFX.tone(880,.12,{type:'square',vol:.12}); SFX.tone(1320,.3,{type:'square',vol:.12,at:.1}); },
+    catch(){ SFX.tone(220,.3,{type:'sawtooth',vol:.18,slide:90}); SFX.noise(.2,{vol:.4,freq:700,type:'lowpass'}); },
+    ch(){ SFX.tone(330,.15,{type:'square',vol:.12}); SFX.tone(660,.3,{type:'square',vol:.12,at:.15}); },
+    swap(){ SFX.noise(.5,{vol:.25,freq:1500,q:1,sweep:5000}); SFX.pop(); },
+    win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
+    turn(){ SFX.turn(); },
+    pick(){ SFX.flip(); }
+  };
+
+  /* ---------------- HIỆU ỨNG ---------------- */
+  function ov(cls,inner,ms){ const d=document.createElement('div'); d.className='bmfx '+cls+(lite()?' lt':''); d.innerHTML=inner; document.body.appendChild(d);
+    setTimeout(()=>d.classList.add('out'),Math.max(250,ms-300)); setTimeout(()=>d.remove(),ms); return d; }
+  const rectOf=el=>el?el.getBoundingClientRect():null;
+  const pt=r=>r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
+  const seatEl=(i,ME)=>i===ME?$('.bmhand'):document.querySelector('.seat[data-o="'+i+'"]');
+  function fly(html,from,to,o){ o=o||{}; const w=o.w||64, a=pt(from), b=pt(to), d=document.createElement('div'); d.className='flyc'; d.style.cssText=`--mcw:${w}px;left:${a.x-w/2}px;top:${a.y-w*.7}px`; d.innerHTML=html; document.body.appendChild(d);
+    const dx=b.x-a.x, dy=b.y-a.y, dur=(o.dur||420)*(lite()?.75:1);
+    const an=d.animate([{transform:'translate(0,0) scale(.9) rotate(0deg)'},{transform:`translate(${dx}px,${dy}px) scale(${o.s||1}) rotate(${o.rot||0}deg)`,opacity:o.fade?0:1}],{duration:dur,delay:o.delay||0,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+    an.onfinish=()=>d.remove(); return d; }
+  const colorHex={r:'#ff6b6b',y:'#ffd23f',g:'#4cd97b',b:'#5aa8ff'};
+  function playEv(it){
+    const e=it.e, N=it.names, ME=it.ME, who=i=>i===ME?'Bạn':N[i], L=lite(), api=Table.API;
+    switch(e.k){
+      case 'play':{ SND.play(); const from=rectOf(seatEl(e.seat,ME)), to=rectOf($('.discp .stack'));
+        if(from&&to&&e.seat!==ME) fly(BMArt.card(e.card),from,to,{w:Math.min(78,to.width),s:1,dur:380,rot:R(-10,10)});
+        if(e.card[0]==='k'){ SND.wild(); ov('mini wildc',`<div class="chip big" style="background:${colorHex[e.color]}">${CN[e.color]}</div><div class="sub">${api.esc(who(e.seat))} chọn màu ${CN[e.color].toLowerCase()}</div>`,L?900:1200); return 600; }
+        return 330; }
+      case 'draw':{ SND.draw(); const p=rectOf($('.drawp .stack')), to=rectOf(seatEl(e.seat,ME)); const k=Math.min(e.cnt||1,4);
+        for(let i=0;i<k;i++) if(p&&to) fly(BMArt.back('fl'),p,to,{w:Math.min(54,p.width),s:.7,dur:340,delay:i*90,fade:e.seat!==ME}); return 250+k*80; }
+      case 'pen':{ SND.draw(); const p=rectOf($('.drawp .stack')), to=rectOf(seatEl(e.seat,ME)); const k=Math.min(e.cnt||1,6);
+        for(let i=0;i<k;i++) if(p&&to) fly(BMArt.back('fl'),p,to,{w:Math.min(54,p.width),s:.7,dur:340,delay:i*80,fade:e.seat!==ME}); return 300+k*70; }
+      case 'skip': SND.skip(); ov('banner skip',`<div class="bt">CẤM LƯỢT</div><div class="sub">${api.esc(who(e.to))} mất lượt!</div>`,L?1000:1400); return 700;
+      case 'rev': SND.rev(); ov('banner rev',`<div class="bt">ĐẢO CHIỀU</div>`,L?900:1300); return 650;
+      case 'd2': SND.d2(); ov('banner d2',`<div class="bt">+2</div><div class="sub">${api.esc(who(e.to))} ${e.pen>2?'đang bị cộng dồn '+e.pen:'rút 2 lá'}</div>`,L?1000:1400); return 700;
+      case 'f4': SND.f4(); ov('banner f4',`<div class="bt">+4</div><div class="sub">${api.esc(who(e.seat))} → ${api.esc(who(e.to))}, màu mới: ${CN[e.color]}</div>`,L?1200:1600); return 800;
+      case 'uno': SND.uno(); ov('banner uno',`<div class="bt">UNO!</div><div class="sub">${api.esc(who(e.seat))} chỉ còn 1 lá</div>`,L?800:1200); return 500;
+      case 'catch': SND.catch(); ov('banner catch',`<div class="bt sm">BỊ BẮT!</div><div class="sub">${api.esc(who(e.to))} quên hô UNO — phạt rút 2 lá</div>`,L?1200:1600); return 700;
+      case 'ch': SND.ch(); ov('banner ch',`<div class="bt sm">${e.ok?'THÁCH THỨC ĐÚNG!':'THÁCH THỨC SAI!'}</div><div class="sub">${e.ok?api.esc(who(e.to))+' đánh +4 sai luật, rút 4 lá':api.esc(who(e.seat))+' rút 6 lá'}</div>`,L?1400:1900); return 900;
+      case 'swap': SND.swap(); ov('banner swap',`<div class="bt sm">ĐỔI BÀI</div><div class="sub">${api.esc(who(e.seat))} ⇄ ${api.esc(who(e.to))}</div>`,L?1100:1500); return 700;
+      case 'zero': SND.swap(); ov('banner swap',`<div class="bt sm">CHUYỀN BÀI</div><div class="sub">Cả bàn chuyền bài theo chiều chơi</div>`,L?1100:1500); return 700;
+      case 'jump': SND.uno(); api.toast(`<b>${api.esc(who(e.seat))}</b> đánh chen ngang!`); return 200;
+      case 'win':{ SND.win(); ov('win',`<div class="dimbg"></div><div class="trophy">🏆</div><div class="bt sm">${api.esc(who(e.seat)).toUpperCase()} THẮNG!</div><div class="sub">+${e.pts} điểm${e.match?' — THẮNG CẢ TRẬN!':''}</div>`,L?2600:3600);
+        setTimeout(()=>{ try{ FX.confetti(innerWidth/2,innerHeight*.35,L?60:130); if(!L) FX.rain(2.5); }catch(x){} },200); return 800; }
+    }
+    return 0; }
+  function runQ(){ if(fxBusy) return; const it=fxq.shift(); if(!it) return; fxBusy=true; let ms=0; try{ ms=playEv(it)||0; }catch(e){ console.error(e); }
+    if(fxq.length>3&&!['win','f4','ch'].includes(it.e.k)) ms=Math.min(ms,120);
+    setTimeout(()=>{ fxBusy=false; runQ(); },ms); }
+  function enqueue(S,ME){ const N=S.seats.map(s=>s.name);
+    S.evs.filter(e=>e.n>lastEv).forEach(e=>{ lastEv=Math.max(lastEv,e.n); if(e.k==='draw'&&e.seat===ME&&false) return; fxq.push({e,names:N,ME}); });
+    runQ(); }
+
+  /* ---------------- VẼ GIAO DIỆN ---------------- */
+  function render(S,ME,api){
+    BMArt.defs();
+    if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick); root.addEventListener('dragstart',e=>e.preventDefault()); }
+    let fresh=false; if(S.gid!==lastGid){ lastGid=S.gid; lastEv=S.evn; fxq=[]; fxBusy=false; pick=-1; lastTurnKey=''; lastBar=''; prevN=null; fresh=true; }
+    const v=ME>=0?ME:0, hand=S.hand[v], n=S.n, top=BM.top(S), P=S.pen;
+    const myTurn=ME>=0&&S.phase==='play'&&S.cur===ME;
+    const canJump=ME>=0&&S.opt.jump&&S.phase==='play'&&S.cur!==ME&&S.pen===0&&S.drew==null;
+    const playable=new Set(myTurn?BM.playable(S,ME):(canJump?hand.map((c,i)=>(!BM.isWild(c)&&c===top)?i:-1).filter(i=>i>=0):[]));
+    if(pick>=0&&(!myTurn||!hand[pick]||hand[pick][0]!=='k')) pick=-1;
+    const challengeMe=ME>=0&&S.phase==='challenge'&&S.ch.to===ME, swapMe=ME>=0&&S.phase==='swap'&&S.sw.by===ME;
+    const catchOn=S.catch&&S.catch.seat!==ME&&ME>=0;
+
+    const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
+    const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
+    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Bốn Màu!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
+
+    /* ---- người chơi khác ---- */
+    const opps=[]; for(let k=1;k<n;k++) opps.push((v+k)%n);
+    const oppHtml=opps.map(o=>{ const p=S.seats[o], cnt=S.hand[o].length, turn=S.phase!=='over'&&((S.phase==='play'&&S.cur===o)||(S.phase==='challenge'&&S.ch.to===o)||(S.phase==='swap'&&S.sw.by===o));
+      const swapT=swapMe, miss=S.catch&&S.catch.seat===o, one=cnt===1;
+      return `<div class="seat mo ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'}">
+        <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
+        <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
+        ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ UNO!':'UNO'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
+        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${swapT?'<div class="gv">Đổi bài với người này</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}</div>`; }).join('');
+
+    /* ---- giữa bàn ---- */
+    const dirTxt=S.dir===1?'↻ Chiều thuận':'↺ Chiều ngược';
+    const table=`<div class="bmtable ${myTurn?'myturn':''}">
+      <div class="piles">
+        <div class="pile drawp ${myTurn&&S.drew==null?'can':''}" ${myTurn&&S.drew==null?'data-a="draw"':''}><div class="stack">${BMArt.back('pl')}${BMArt.back('pl p2')}${BMArt.back('pl p3')}</div><em>${S.deck.length}</em><small>${P>0&&myTurn?'Chạm để rút '+P:'Chồng rút'}</small></div>
+        <div class="pile discp"><div class="ringc c-${S.color}"><div class="stack">${BMArt.card(top,{cls:'pl'})}</div></div>${P>0?`<span class="penb">+${P}</span>`:''}<small><span class="cdot c-${S.color}"></span> ${CN[S.color]}</small></div>
+      </div><div class="dirb">${dirTxt}</div></div>`;
+
+    /* ---- trạng thái ---- */
+    let stat='';
+    if(S.phase==='over'){ const w=S.seats[S.winner];
+      const rows=S.seats.map((s,i)=>({n:s.name,t:S.total[i]||0,c:s.color,i})).sort((a,b)=>b.t-a.t);
+      stat=`<div class="st win"><h2>🏆 ${api.esc(w.name)} thắng ván!</h2><p>Nhận <b>${S.pts}</b> điểm từ bài còn lại trên tay các đối thủ.</p>${S.opt.target?`<div class="sc">${rows.map(r=>`<div class="scr"><span class="fd" style="background:${r.c||'#888'}">${api.esc(r.n.charAt(0).toUpperCase())}</span><span>${api.esc(r.n)}</span><b>${r.t}</b></div>`).join('')}</div><p>${S.matchOver?'Có người đạt '+S.opt.target+' điểm — kết thúc trận!':'Ai đạt '+S.opt.target+' điểm trước thì thắng cả trận.'}</p>`:''}<button class="mbtn gold" data-a="again">${S.matchOver?'Trận mới':'Ván tiếp theo'}</button></div>`; }
+    else if(S.phase==='challenge'){ const C=S.ch, by=S.seats[C.by].name;
+      stat=challengeMe?`<div class="st alert"><h3>${api.esc(by)} đánh +4, đổi sang màu ${CN[S.color].toLowerCase()}</h3><p>Nếu bạn nghi ${api.esc(by)} còn lá màu <b>${CN[C.color].toLowerCase()}</b> mà vẫn đánh +4 thì thách thức.<br>Đúng: họ rút 4 lá. Sai: bạn rút 6 lá và mất lượt.</p><div class="btns"><button class="mbtn red big" data-a="challenge">Thách thức!</button><button class="mbtn big" data-a="accept">Chấp nhận ${S.opt.stack?'':'(rút 4 lá)'}</button></div></div>`
+        :`<div class="st alert"><h3>${api.esc(by)} đánh +4</h3><p>${api.esc(S.seats[C.to].name)} đang quyết định có thách thức không…</p></div>`; }
+    else if(S.phase==='swap'){ stat=swapMe?`<div class="st alert"><h3>Đánh 7: đổi bài!</h3><p>Chạm vào một người chơi để đổi toàn bộ bài trên tay với họ.</p></div>`:`<div class="st"><h3>${api.esc(S.seats[S.sw.by].name)} đang chọn người đổi bài…</h3></div>`; }
+    else { const cn=api.esc(S.seats[S.cur].name);
+      let body; if(myTurn){ if(P>0) body=`Bạn đang bị cộng dồn <b>+${P}</b>. Đánh ${S.penKind==='D'?'+2':'+4'} để chuyển tiếp, hoặc chạm chồng rút để rút ${P} lá.`;
+        else if(S.drew!=null) body=`Bạn vừa rút được một lá đánh được. Đánh nó hoặc bấm <b>Bỏ lượt</b>.`;
+        else body=`Đánh lá cùng <b>màu ${CN[S.color].toLowerCase()}</b>, cùng số/ký hiệu, hoặc bài đen. Không có thì chạm chồng rút.`; }
+      else body=`Đang chờ ${cn}… `;
+      stat=`<div class="st ${myTurn?'my':''}"><h3>${myTurn?'🌟 Lượt của BẠN':'Lượt của '+cn}</h3><p>${body} <span class="tm" id="bmcd"></span></p></div>`; }
+
+    /* ---- nút hành động ---- */
+    let act='';
+    const btns=[];
+    if(ME>=0&&S.phase!=='over'&&hand.length<=2&&!S.said[ME]) btns.push(`<button class="mbtn uno ${S.catch&&S.catch.seat===ME?'urgent':''}" data-a="uno">UNO!</button>`);
+    if(myTurn&&S.drew==null&&S.pen===0) btns.push(`<button class="mbtn gold" data-a="draw">Rút bài</button>`);
+    if(myTurn&&S.drew!=null) btns.push(`<button class="mbtn" data-a="pass">Bỏ lượt</button>`);
+    if(myTurn&&P>0) btns.push(`<button class="mbtn red" data-a="draw">Rút ${P} lá</button>`);
+    if(catchOn) btns.push(`<button class="mbtn red urgent" data-a="catch">Bắt ${api.esc(S.seats[S.catch.seat].name)} quên hô UNO!</button>`);
+    let info=''; if(pick>=0) info=`<div class="inf">Chọn màu mới:</div><div class="chips">${BM.COLORS.map(c=>`<button class="mbtn colb c-${c}" data-c="${c}">${CN[c]}</button>`).join('')}<button class="mbtn sm" data-c="x">Hủy</button></div>`;
+    else if(myTurn) info=`<div class="inf">Chạm vào lá bài sáng để đánh.${S.opt.jump?' (Có luật đánh chen ngang.)':''}</div>`;
+    else if(canJump) info=`<div class="inf">Đang bật <b>đánh chen ngang</b>: có lá giống hệt lá trên bàn thì chạm để đánh ngay!</div>`;
+    else if(!myTurn&&ME>=0&&S.phase==='play') info=`<div class="inf">Chưa đến lượt bạn.</div>`;
+    act=`<div class="bmact">${info}<div class="btns">${btns.join('')}</div></div>`;
+
+    /* ---- bài trên tay ---- */
+    const seen={}; const handHtml=hand.map((c,i)=>{ seen[c]=(seen[c]||0)+1; const isNew=prevN!==null&&seen[c]>(prevN[c]||0); const ok=playable.has(i);
+      return `<div class="hc ${isNew?'newc':''} ${ok?'ok':(myTurn||canJump?'dim':'')} ${pick===i?'sel':''}" data-h="${i}" style="--i:${i}">${BMArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
+    prevN=seen;
+    const me=S.seats[v];
+    root.innerHTML=`<div class="bmv ${S.phase==='over'?'over':''}">
+      <div class="bmbar">${feed}</div>
+      <div class="oppr n${opps.length}">${oppHtml}</div>
+      ${table}
+      <div class="bmstat">${stat}</div>
+      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span></div>
+        <div class="bmhand ${hand.length>9?'tight':''}">${handHtml}</div></div>
+      ${act}
+      <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='full'?'Đầy đủ':'Nhẹ'}</button></p></div>`;
+    const sc2=root.querySelector('.bmhand'); if(sc2) sc2.scrollLeft=scrollL;
+    document.body.classList.toggle('bm-lite',lite());
+    if(fresh){ SFX.flip(); setTimeout(()=>SFX.draw(),180); }
+    enqueue(S,ME);
+    const tk=S.cur+':'+S.phase+':'+(S.drew!=null)+':'+S.evn;
+    if(myTurn&&tk!==lastTurnKey&&S.drew==null) SND.turn();
+    lastTurnKey=tk;
+  }
+  function tickView(S,ME,api){ const el=$('#bmcd'); if(!el||S.phase==='over') return; el.textContent='⏱ '+Math.max(0,40-Math.floor((api.now()-S.turnAt)/1000))+'s'; }
+
+  function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
+    const sc=root.querySelector('.bmhand'); if(sc) scrollL=sc.scrollLeft;
+    const fb=e.target.closest('[data-fx]'); if(fb){ try{ localStorage.setItem('bm-fx',fxMode()==='full'?'lite':'full'); }catch(x){} render(S,ME,api); return; }
+    const hand=ME>=0?S.hand[ME]:[];
+    const sw=e.target.closest('[data-s]'); if(sw&&S.phase==='swap'&&S.sw.by===ME){ api.act({t:'swap',to:+sw.dataset.s}); return; }
+    const cb=e.target.closest('[data-c]'); if(cb&&pick>=0){ if(cb.dataset.c==='x'){ pick=-1; render(S,ME,api); return; }
+      const i=pick; pick=-1; if(api.act({t:'play',i,color:cb.dataset.c})) SND.play(); return; }
+    const b=e.target.closest('[data-a]');
+    if(b&&!b.disabled){ const a=b.dataset.a;
+      if(a==='again'){ api.rematch(); return; }
+      if(ME<0) return;
+      if(a==='draw'){ pick=-1; if(api.act({t:'draw'})) SND.pick(); return; }
+      if(a==='pass'){ api.act({t:'pass'}); return; }
+      if(a==='uno'){ if(api.act({t:'uno'})) SND.uno(); return; }
+      if(a==='catch'){ api.act({t:'catch'}); return; }
+      if(a==='accept'){ api.act({t:'accept'}); return; }
+      if(a==='challenge'){ api.act({t:'challenge'}); return; } }
+    const h=e.target.closest('[data-h]');
+    if(h&&ME>=0&&S.phase==='play'){ const i=+h.dataset.h, c=hand[i], myTurn=S.cur===ME;
+      if(myTurn){
+        if(!BM.playable(S,ME).includes(i)){ SFX.error(); api.toast(S.pen>0?`Đang bị cộng dồn: chỉ đánh được ${S.penKind==='D'?'+2':'+4'} hoặc rút ${S.pen} lá.`:S.drew!=null?'Chỉ đánh được lá vừa rút, hoặc bấm Bỏ lượt.':`Lá này chưa đánh được: cần màu ${CN[S.color].toLowerCase()} hoặc cùng số/ký hiệu.`); return; }
+        if(c[0]==='k'){ pick=pick===i?-1:i; SND.pick(); render(S,ME,api); return; }
+        if(api.act({t:'play',i})) SND.play(); return; }
+      if(S.opt.jump&&S.pen===0&&S.drew==null&&!BM.isWild(c)&&c===BM.top(S)){ if(api.act({t:'play',i})) SND.play(); return; }
+      api.toast('Chưa đến lượt bạn.'); }
+  }
+  return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView:(S,ME,api)=>{ window.__S=S; tickView(S,ME,api); } };
+})();

@@ -26,6 +26,8 @@ G = {
    "Chơi Poker Texas Hold'em online miễn phí: 2 lá tẩy, 5 lá chung, 4 vòng tố. Tạo phòng chơi với bạn bè, chơi giải trí, không dùng tiền thật.", '2–8', 'Game bài', 'assets/cover.jpg', 'Poker'),
  'side-effects': ('Side Effects', 'Side Effects – game bài tâm lý online tiếng Việt',
    'Chơi Side Effects online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
+ 'bon-mau': ('Bốn Màu', 'Bốn Màu online – game bài 4 màu kiểu UNO tiếng Việt',
+   'Chơi Bốn Màu online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu và hô UNO khi còn 1 lá. Có luật nhà cộng dồn, 7-0, chen ngang.', '2–8', 'Game bài', 'assets/cover.jpg', 'Game bài 4 màu'),
  'meo-no': ('Mèo Nổ', 'Mèo Nổ online – Exploding Kittens tiếng Việt',
    'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Lối chơi kiểu Exploding Kittens, chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp (The Gang)', 'Băng Cướp (The Gang) – game poker hợp tác online',
