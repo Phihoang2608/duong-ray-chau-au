@@ -1213,3 +1213,24 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .dm-3d{background:#fff!important}
 .dm-table .dm-map-wrap{padding:6px!important;gap:6px!important}.dm-table .dm-3d{border-radius:10px;overflow:hidden}
 .dm-table .dm-map-wrap{align-items:center!important}.dm-table .mp-end{width:250px!important;flex:none}
+.d3-b.go{background:#fff!important;box-shadow:0 0 0 2px #fff,0 0 10px rgba(255,255,255,.9),0 2px 6px rgba(0,0,0,.25)!important}
+
+/* tài nguyên Nắng/Nước trên ô: 2D giống các tài nguyên khác */
+.d3-w{position:absolute;left:0;top:0;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.d3-w svg{display:block;width:44px;height:44px}
+/* ô lấy tài nguyên to hơn */
+.dm-table .d3-b{font-size:14px;padding:6px 12px!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
+.dm-table .d3-b .d3-bd svg{transform:scale(1.7);margin:0 7px}.dm-table .d3-b{padding:9px 14px!important}
+.dm-table .d3-b.go{animation:goPulse 1.3s ease-in-out infinite}
+@keyframes goPulse{50%{box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(255,255,255,.95),0 2px 6px rgba(0,0,0,.25)!important;filter:brightness(1.05)}}
+/* Cuối đường: không chữ, ba ô trắng giống ô lấy tài nguyên */
+.dm-table .mp-end{background:#fff!important;box-shadow:0 0 0 2px #ece3cf!important;padding:10px!important;gap:10px!important;justify-content:center}
+.dm-table .mp-end .me-hd{min-height:0;justify-content:center}.dm-table .mp-end .me-hd:empty,.dm-table .mp-end .me-hk:empty{display:none}
+.dm-table .mp-end .es{position:relative;flex-direction:row!important;align-items:center!important;justify-content:center;gap:6px!important;padding:12px 10px!important;background:#fff!important;border-radius:16px!important;box-shadow:0 0 0 2.5px var(--ec),0 3px 8px rgba(0,0,0,.15)!important;min-height:58px}
+.dm-table .mp-end .es .es-ic{display:flex;align-items:center;gap:3px;zoom:1.5}
+.dm-table .mp-end .es .es-fb{position:absolute;top:-9px;right:-6px;display:flex;align-items:center;gap:1px;background:#fff;border-radius:12px;padding:2px 6px;box-shadow:0 0 0 2px var(--ec);font:800 12px "Baloo 2",sans-serif;color:#3a2a1a}
+.dm-table .mp-end .es .es-hk{position:absolute;left:6px;bottom:2px;display:flex}
+.dm-table .mp-end .es.on,.dm-table .mp-end.go .es{animation:goPulse 1.3s ease-in-out infinite}
+.dm-table .mp-end .es.sel{box-shadow:0 0 0 4px var(--ec),0 0 14px rgba(0,0,0,.25)!important}
+.dm-table .mp-end{padding:14px 12px 10px!important;overflow:visible}.dm-table .mp-end .es{overflow:visible!important}
+.dm-table .d3-b svg{width:28px!important;height:28px!important;transform:none!important}.dm-table .d3-b img{width:28px!important;height:28px!important}.dm-table .d3-b .d3-bd{gap:3px}

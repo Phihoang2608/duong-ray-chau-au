@@ -130,7 +130,7 @@ const B={ok:false};
 let renderer,scene,camera,root,overlay,tiles=[],meeples={},wx={},bugMesh,glowT=0,state=null,pickCb=null,hikerCb=null,raycaster,ptr;
 let cam={x:0,tilt:1.42,dist:17,tx:0}, drag=null, lastSeason=-1, lastTrail='';
 const K=1.5, TW=2.1*K, TD=2.9*K, SP=TW+0.04, GAP=0.55*K;
-const posOf=i=>new THREE.Vector3(i===0?-(4*SP+TW+GAP):i===10?(4*SP+TW+GAP):(i-5)*SP, 0, 0);
+const posOf=i=>new THREE.Vector3(i===0?-5*SP:i===10?(4*SP+TW+GAP):(i-5)*SP, 0, 0);
 
 const HIKER=[['M',-0.22,0],['L',-0.08,0],['L',-0.02,0.26],['L',0.08,0],['L',0.24,0],['L',0.12,0.34],['L',0.10,0.44],['L',0.18,0.56],['L',0.26,0.52],['L',0.29,0.0],['L',0.34,0.0],['L',0.31,0.6],['L',0.20,0.66],['L',0.108,0.674],['A',0.04,0.76,0.11,-0.9,4.1],['L',-0.06,0.66],['L',-0.12,0.69],['L',-0.29,0.65],['L',-0.31,0.36],['L',-0.12,0.33],['L',-0.10,0.30]];
 const HB={x0:-0.32,x1:0.35,y0:0,y1:0.88};
@@ -138,8 +138,8 @@ function hikerPath(p,f){ HIKER.forEach(c=>{ if(c[0]==='M') p.moveTo(...f(c[1],c[
 function meepleGeo(){ const s=new THREE.Shape(); hikerPath(s,(x,y)=>[x,y]);
   const geo=new THREE.ExtrudeGeometry(s,{depth:0.16,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.02,bevelSegments:2}); geo.translate(0,0,-0.08); return geo; }
 let MGEO=null, FRAME=null, SLOT=null, MATTOP=null, CAPS={};
-function slotTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.fillStyle='rgba(255,250,235,.10)'; g.fillRect(10,10,190,270); g.setLineDash([16,10]); g.strokeStyle='rgba(255,250,235,.95)'; g.lineWidth=6; g.strokeRect(10,10,190,270); g.setLineDash([]); g.strokeStyle='rgba(40,30,20,.45)'; g.lineWidth=2; g.strokeRect(6,6,198,278); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-function frameTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='#ffa630'; g.lineWidth=16; g.strokeRect(8,8,194,274); g.strokeStyle='#fff3c0'; g.lineWidth=4; g.strokeRect(8,8,194,274); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function slotTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=3; g.strokeRect(1.5,1.5,207,287); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function frameTex(){ const c=document.createElement('canvas'); c.width=210; c.height=290; const g=c.getContext('2d'); g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=14; g.strokeRect(7,7,196,276); g.strokeStyle='#ffffff'; g.lineWidth=6; g.strokeRect(3,3,204,284); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 /* mặt trên quân người leo núi: hình người đi trekking (ba lô, gậy, mũ) vẽ nét trắng trên màu người chơi */
 function capTex(col){ if(CAPS[col]) return CAPS[col]; const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
   const w=HB.x1-HB.x0, h=HB.y1-HB.y0, sc=S/Math.max(w,h); const f=(x,y)=>[(x-HB.x0)*sc,S-(y-HB.y0)*sc]; f.s=sc;
@@ -171,8 +171,8 @@ function init(){
       const top=new THREE.MeshStandardMaterial({roughness:.75,emissive:0x000000});
       const slot=i>0&&i<10; let box;
       if(slot){ const inv=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}); box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),inv); box.position.y=-0.06; box.userData.tile=i; grp.add(box);
-        const fr=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:SLOT,transparent:true,depthWrite:false})); fr.rotation.x=-Math.PI/2; fr.position.y=-0.025; grp.add(fr); }
-      else { box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),[side,side,top,side,side,side]); box.castShadow=true; box.receiveShadow=true; box.userData.tile=i; grp.add(box); }
+        const fr=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:SLOT,transparent:true,depthWrite:false})); fr.rotation.x=-Math.PI/2; fr.position.y=-0.025; /* bỏ viền trắng */ }
+      else { box=new THREE.Mesh(new THREE.BoxGeometry(TW,0.12,TD),[side,side,top,side,side,side]); box.castShadow=i!==0; box.receiveShadow=true; box.userData.tile=i; grp.add(box); }
       const ring=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshBasicMaterial({map:FRAME,transparent:true,opacity:0,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.position.y=slot?-0.02:0.065; grp.add(ring);
       scene.add(grp); tiles.push({grp,box,top,ring}); }
     tiles[10].grp.visible=false; /* Cuối đường là bảng HTML đặt ngay sau ô thứ 9 */
@@ -186,7 +186,7 @@ function init(){
     /* bản đồ cố định: không phóng to/thu nhỏ */
     renderer.setAnimationLoop(frame); B.ok=true; return true;
   }catch(e){ console.warn('3D không chạy được',e); B.ok=false; B.fail=true; return false; } }
-const XL=()=>4*SP+TW+GAP+TW/2+0.06, XR=()=>4*SP+TW/2+0.06, BW=()=>XL()+XR(), BH=()=>(SP*9+0.3)/5.8;
+const XL=()=>5*SP+TW/2+0.02, XR=()=>4*SP+TW/2+0.02, BW=()=>XL()+XR(), BH=()=>(SP*9+0.3)/5.8;
 function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w<620&&innerHeight>innerWidth; cam.port=port;
   const slot=root.parentElement; let h;
   if(port){ h=Math.min(Math.round(innerHeight*0.6), Math.round(w*BW()/(BH()+4.2))); }
@@ -202,7 +202,7 @@ function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }
 function frame(t){ if(document.hidden||!root||!root.isConnected) return; glowT=t/1000; 
   const tgt=new THREE.Vector3(cam.tx,0,cam.cz||0); camera.position.set(cam.tx, cam.dist, (cam.cz||0)+0.001); camera.lookAt(tgt);
-  tiles.forEach((T,i)=>{ const go=state&&state.dest.has(i); const p=.5+.5*Math.sin(glowT*4); T.ring.material.opacity=go?.6+.4*p:0; T.top.emissive.setRGB(go?.12*p:0,go?.07*p:0,0); });
+  tiles.forEach((T,i)=>{ const go=state&&state.dest.has(i); const p=.5+.5*Math.sin(glowT*4); T.ring.material.opacity=0; T.top.emissive.setRGB(0,0,0); });
   Object.values(meeples).forEach(m=>{ const u=m.userData; m.position.lerp(u.to,0.18); if(u.sel){ m.position.y=u.to.y+0.1+0.06*Math.sin(glowT*6); } m.rotation.set(-Math.PI/2,0,u.ry+(u.sel?Math.sin(glowT*3)*.15:0)); });
   if(bugMesh) bugMesh.rotation.y=glowT*.6;
   animDie(t);
@@ -210,13 +210,14 @@ function frame(t){ if(document.hidden||!root||!root.isConnected) return; glowT=t
 function placeOverlay(){ if(!state) return; const w=root.clientWidth,h=root.clientHeight; const v=new THREE.Vector3();
   const a=new THREE.Vector3(-TW/2,0,TD/2).add(posOf(5)).project(camera), b2=new THREE.Vector3(TW/2,0,TD/2).add(posOf(5)).project(camera); const tpx=Math.max(40,Math.round((b2.x-a.x)*.5*w)); if(overlay._tw!==tpx){ overlay._tw=tpx; overlay.style.setProperty('--tw',tpx+'px'); }
   overlay.querySelectorAll('[data-i]').forEach(el=>{ const i=+el.dataset.i; v.copy(posOf(i)); v.z-=cam.port?TD*.5+0.1:TD*.5; v.y+=0.05; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const rx=Math.round(x), ry=Math.round(y); if(el._tw!==overlay._tw){ el._tw=overlay._tw; el.style.transform='none'; const bw=el.offsetWidth; el._k=cam.port?1:Math.min(1,(overlay._tw-6)/Math.max(1,bw)); el._x=null; }
-    if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transformOrigin=cam.port?'0 50%':'50% 50%'; el.style.transform=`translate(${rx}px,${ry}px) ${cam.port?'translate(0,-50%)':'translate(-50%,-50%)'} scale(${(el._k||1)*(cam.port?1:.72)})`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; }); }
+    if(el._x!==rx||el._y!==ry){ el._x=rx; el._y=ry; el.style.transformOrigin=cam.port?'0 50%':'50% 50%'; el.style.transform=`translate(${rx}px,${ry}px) ${cam.port?'translate(0,-50%)':'translate(-50%,-50%)'} scale(${(el._k||1)})`; } const dsp=v.z<1?'':'none'; if(el.style.display!==dsp) el.style.display=dsp; });
+  overlay.querySelectorAll('[data-w]').forEach(el=>{ const i=+el.dataset.w; v.copy(posOf(i)); v.x+=TW*.3; v.z+=TD*.33; v.project(camera); const x=(v.x*.5+.5)*w, y=(-v.y*.5+.5)*h; const k=Math.max(.5,Math.min(1.6,overlay._tw/120)); el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%) scale(${k.toFixed(2)})`; }); }
 function setTops(season){ const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
   [10].forEach(i=>{ const T=tiles[i]; if(T.top.map) T.top.map.dispose(); T.top.map=mk(paint(LAND[i],season)); T.top.needsUpdate=true; });
-  if(!tiles[0].top.map){ tiles[0].top.map=mk(paint('dau',season)); new THREE.TextureLoader().load('assets/trail/dau.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tiles[0].top.map=tex; tiles[0].top.needsUpdate=true; }); }
+  if(!tiles[0]._w){ tiles[0]._w=1; tiles[0].top.map=null; tiles[0].top.color.set(0xffffff); tiles[0].top.needsUpdate=true; }
   if(PANO) return; const apply=tex=>{ PANO=tex; MATTOP.map=tex; MATTOP.needsUpdate=true; };
   apply(mk(paintPano()));
-  new THREE.TextureLoader().load('assets/trail/pano.webp?v=6',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
+  new THREE.TextureLoader().load('assets/trail/pano3.webp?v=1',tex=>{ tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; PANO=null; apply(tex); },undefined,()=>{}); }
 let PANO=null;
 function disc(k){ const tt=new THREE.CanvasTexture(tokTex(k)); tt.colorSpace=THREE.SRGBColorSpace; tt.center.set(.5,.5); tt.rotation=window.__TR!=null?window.__TR:Math.PI/2; const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,32),[new THREE.MeshStandardMaterial({color:k==='S'?0xd9a52a:0x2f8fc0}),new THREE.MeshStandardMaterial({map:tt}),new THREE.MeshStandardMaterial({color:0x888888})]); m.castShadow=true; return m; }
 function bug(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.SphereGeometry(.22,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xd8392f,roughness:.4})); body.castShadow=true; g.add(body);
@@ -230,9 +231,9 @@ B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.t
   if(o.season!==lastSeason){ lastSeason=o.season; setTops(o.season); }
   const key=S.trail.join(',')+'|'+JSON.stringify(S.wx)+'|'+S.bugPos;
   if(key!==lastTrail){ lastTrail=key; Object.values(wx).forEach(m=>scene.remove(m)); wx={};
-    Object.entries(S.wx).forEach(([i,k])=>{ if(!k) return; const m=disc(k); m.position.copy(posOf(+i)); m.position.x+=TW*.3; m.position.z+=TD*.3; m.position.y=0.1; scene.add(m); wx[i]=m; });
+    
     if(bugMesh){ scene.remove(bugMesh); bugMesh=null; } if(S.bugPos>0){ bugMesh=bug(); bugMesh.position.copy(posOf(S.bugPos)); bugMesh.position.x-=TW*.3; bugMesh.position.z+=TD*.32; bugMesh.position.y=0.07; scene.add(bugMesh); } }
-  else { Object.entries(wx).forEach(([i,m])=>{ if(!S.wx[i]){ scene.remove(m); delete wx[i]; } }); if(bugMesh&&S.bugPos<=0){ scene.remove(bugMesh); bugMesh=null; } }
+  else { if(bugMesh&&S.bugPos<=0){ scene.remove(bugMesh); bugMesh=null; } }
   /* người leo núi */
   const seen=new Set(), at={};
   S.P.forEach((P,pi)=>P.h.forEach((x,hi)=>{ (at[x]=at[x]||[]).push([pi,hi]); }));
@@ -242,7 +243,7 @@ B.update=function(S,o){ if(!B.ok) return; if(S.turns!==cam.turns){ cam.turns=S.t
     const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.15+row*0.55-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi; m.visible=+x!==10;
     m.userData.pickable=pi===o.me&&o.pickH.includes(hi); m.userData.sel=pi===o.me&&hi===o.selH&&o.pickH.length>0; }));
   Object.keys(meeples).forEach(id=>{ if(!seen.has(id)){ scene.remove(meeples[id]); delete meeples[id]; } });
-  overlay.innerHTML=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('');
+  overlay.innerHTML=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('')+Object.entries(S.wx||{}).map(([i,k])=>k&&typeof DMART!=="undefined"?`<div class="d3-w" data-w="${i}">${DMART.tok(k,44)}</div>`:'').join('');
   placeOverlay(); };
 B.focus=function(){};
 /* ---------- xúc xắc 3D trên mặt bàn + bảng chú giải ---------- */
