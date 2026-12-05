@@ -1404,3 +1404,10 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .pc.pcl.up .op.off{opacity:.35!important;filter:grayscale(.8)!important}
 .pc.pcl.up .or{flex:none;font:800 24px "Baloo 2",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .pc.pcl.up .pc-star,.pc.pcl.up::before{display:none!important}
+/* mặt sau thẻ Đam mê giống khung chúc mừng: thẻ màu, 2 ô trắng bo tròn xếp trên dưới, căn giữa */
+.pc.pcl.up{padding:10px 14px!important}
+.pc.pcl.up .pc-ic.fr{flex-direction:column!important;gap:6px!important;height:auto!important}
+.pc.pcl.up .op{flex:none!important;width:72%;height:auto!important;min-height:44px;padding:6px 10px;border-radius:14px!important;box-shadow:0 2px 6px rgba(0,0,0,.18)!important}
+.pc.pcl.up .op>*{zoom:1.15}
+.pc.pcl.up .or{display:none!important}
+.pc.pcl.up .op.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pcc),0 0 14px rgba(255,215,90,.9)!important}
