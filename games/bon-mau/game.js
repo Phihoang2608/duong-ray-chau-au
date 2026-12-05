@@ -26,7 +26,7 @@ const BM={
 
   newGame(seats,t,prev){
     const n=seats.length;
-    const opt={ stack:BM.opt('stack','off')==='on', seven:BM.opt('seven','off')==='on', jump:BM.opt('jump','off')==='on',
+    const opt={ stack:BM.opt('stack','off')==='on', seven:BM.opt('seven','off')==='on', jump:BM.opt('jump','off')==='on', multi:BM.opt('multi','off')==='on',
       chal:BM.opt('chal','on')==='on', draw:BM.opt('draw','one'), target:+BM.opt('target','0')||0 };
     const deck=BM.shuffle(BM.deck()), hand=seats.map(()=>[]);
     for(let k=0;k<7;k++) for(let s=0;s<n;s++) hand[s].push(deck.pop());
@@ -116,13 +116,26 @@ const BM={
       S.cur=seat; BM.say(S,seat,'đánh chen ngang!'); BM.ev(S,'jump',{seat}); }
     else { if(S.drew!=null&&c!==S.drew) return false; if(!BM.legal(S,seat,c)) return false; }
     let col=c[0]; if(c[0]==='k'){ col=a.color; if(!BM_COLORS.includes(col)) return false; }
+    /* đánh nhiều lá cùng số (luật nhà): lá đầu phải hợp lệ, các lá sau cùng số, lá cuối quyết định màu */
+    let more=[]; if(Array.isArray(a.more)&&a.more.length){
+      if(!S.opt.multi||seat!==S.cur||!BM.isNum(c)||S.pen>0||S.drew!=null||(S.opt.seven&&(c[1]==='7'||c[1]==='0'))) return false;
+      const seen=new Set([i]); for(const j0 of a.more){ const j=j0|0; if(!(j>=0&&j<h.length)||seen.has(j)||h[j][1]!==c[1]||BM.isWild(h[j])) return false; seen.add(j); more.push(j); }
+      if(more.length>7) return false; col=h[more[more.length-1]][0]; }
+    /* đánh lá cuối cùng mà chưa hô UNO: không được thắng, phải rút đủ 7 lá và mất lượt */
+    if(h.length===1+more.length&&!S.said[seat]&&!a.uno){
+      const k=Math.max(0,7-h.length); BM.draw(S,seat,k); S.said[seat]=false; S.catch=null;
+      BM.ev(S,'forget',{seat,cnt:k}); BM.say(S,seat,'quên hô UNO trước khi đánh lá cuối — phải rút đủ '+h.length+' lá!');
+      BM.advance(S,seat,1,t); return true; }
     const prevColor=S.color, first=S.pen===0;
-    h.splice(i,1); S.disc.push(c); S.color=col; S.drew=null; S.said[seat]=S.said[seat]&&h.length<=1;
-    BM.ev(S,'play',{seat,card:c,color:col});
-    BM.say(S,seat,'đánh '+BM.name(c)+(c[0]==='k'?' → '+BM_CN[col].toLowerCase():'')+'.');
+    let played=[c];
+    if(more.length){ played=[c].concat(more.map(j=>h[j])); [i].concat(more).sort((x,y)=>y-x).forEach(j=>h.splice(j,1)); }
+    else h.splice(i,1);
+    played.forEach(x=>S.disc.push(x)); S.color=col; S.drew=null; S.said[seat]=S.said[seat]&&h.length<=1;
+    BM.ev(S,'play',{seat,card:played[played.length-1],color:col,multi:played.length});
+    BM.say(S,seat,played.length>1?'đánh '+played.length+' lá '+c[1]+' cùng lúc → màu '+BM_CN[col].toLowerCase()+'.':'đánh '+BM.name(c)+(c[0]==='k'?' → '+BM_CN[col].toLowerCase():'')+'.');
     if(S.catch&&S.catch.seat!==seat) S.catch=null;
     /* hô UNO */
-    if(h.length===1){ if(S.said[seat]||a.uno){ S.said[seat]=true; if(a.uno&&!S.catch){ BM.ev(S,'uno',{seat}); } } else { S.catch={seat,born:t,until:t+BM_CATCH,dec:{}}; } }
+    if(h.length===1){ if(S.said[seat]||a.uno){ S.said[seat]=true; if(a.uno) BM.ev(S,'uno',{seat}); } }
     /* hết bài: thắng ván */
     if(h.length===0){ return BM.win(S,seat,c,t); }
     const k=c[1], n=S.n;
@@ -182,7 +195,7 @@ const BM={
       if(lvl==='easy') return {t:'swap',to:(seat+1+Math.floor(rnd()*(S.n-1)))%S.n};
       return {t:'swap',to:h.length>bv?best:best}; }
     const pl=BM.playable(S,seat);
-    const unoFlag=h.length===2?(lvl==='hard'?true:lvl==='med'?rnd()<.85:rnd()<.45):false;
+    const unoFlag=h.length===2?(lvl==='hard'?true:lvl==='med'?rnd()<.9:rnd()<.6):(h.length===1?(lvl==='hard'?true:lvl==='med'?rnd()<.95:rnd()<.75):false);
     const mk=i=>{ const c=h[i], a={t:'play',i}; if(c[0]==='k') a.color=BM.bestColor(S,seat)||BM_COLORS[Math.floor(rnd()*4)]; if(unoFlag) a.uno=true; return a; };
     if(!pl.length) return S.drew!=null?{t:'pass'}:{t:'draw'};
     if(S.pen>0){ return mk(pl[0]); }
@@ -197,7 +210,12 @@ const BM={
         if((c[1]==='S'||c[1]==='D'||c[1]==='R')&&nx<=2) v+=25; }
       if(lvl==='med') v=v*.6+rnd()*8;
       if(v>bv){ bv=v; bi=i; } });
-    return mk(bi);
+    const m=mk(bi); const cb=h[bi];
+    if(S.opt.multi&&BM.isNum(cb)&&S.drew==null&&!(S.opt.seven&&(cb[1]==='7'||cb[1]==='0'))){
+      const others=h.map((x,j)=>j!==bi&&x[1]===cb[1]&&!BM.isWild(x)?j:-1).filter(j=>j>=0);
+      if(others.length&&rnd()<(lvl==='hard'?.8:.35)){ const cc={r:0,y:0,g:0,b:0}; h.forEach((x,j)=>{ if(x[0]!=='k'&&j!==bi&&!others.includes(j)) cc[x[0]]++; });
+        others.sort((x,y)=>cc[h[x][0]]-cc[h[y][0]]); m.more=others; if(h.length-1-others.length===1&&!m.uno) m.uno=lvl!=='easy'; } }
+    return m;
   },
   timeoutAction(S,seat,t){
     if(S.phase==='challenge') return seat===S.ch.to?{t:'accept'}:null;
