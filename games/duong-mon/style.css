@@ -1387,3 +1387,4 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .ce-c .pc.pcl{zoom:1.25;animation:ceFlip .9s .25s ease-out both}
 @keyframes ceFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 .ce-n{font:800 18px "Baloo 2",sans-serif;color:#3b2f1c}
+.ce-d{max-width:360px;text-align:center;font-size:15px;line-height:1.4;color:#3b2f1c;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 40%,#fff)}

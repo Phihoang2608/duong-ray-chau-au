@@ -177,10 +177,10 @@ const DMUI=(()=>{
       const who=i===ME?'Bạn':api.esc(nmOf(S,i,ME)), col=pcol(i), p=DM_PAS[P.pas];
       const o=document.createElement('div'); o.className='dm-cele'; o.style.setProperty('--pc',col);
       const conf=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#f7b52a','#1fb3d1','#5a9e3f','#e0612c','#7a5ac0','#fff'][k%6]};animation-delay:${(Math.random()*0.6).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
-      o.innerHTML=`<div class="cf">${conf}</div><div class="ce-card"><div class="ce-t">★ ${who} hoàn thành Đam mê! ★</div><div class="ce-c">${A.pasCard(P.pas,{flip:P.pflip})}</div><div class="ce-n">${p?api.esc(p.name):''}</div></div>`;
+      o.innerHTML=`<div class="cf">${conf}</div><div class="ce-card"><div class="ce-t">★ ${who} hoàn thành Đam mê! ★</div><div class="ce-c">${A.pasCard(P.pas,{flip:P.pflip})}</div><div class="ce-n">${p?api.esc(p.name):''}</div>${p?`<div class="ce-d">${api.esc(P.pflip==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p))}</div>`:''}</div>`;
       document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
       try{ SFX.win&&SFX.win(); }catch(e){}
-      setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),600); },4200); }); }
+      setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),600); },5500); }); }
   function fxAnim(S,ME){ const esc=api.esc; let diceDelay=0, dieRect=null;
     if(lastDfx===null){ lastDfx=S.dfx?S.dfx.n:0; lastGx=S.gx?S.gx.n:0; return; }
     if(S.dfx&&S.dfx.n!==lastDfx){ lastDfx=S.dfx.n; { const D=S.dfx;
