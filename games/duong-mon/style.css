@@ -1092,3 +1092,15 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.parks .pk.back{zoom:.68;align-self:center;margin-left:6px!important}
 .dm-up.t3 .pn.parks .pk.back{order:-1;margin-left:0!important;margin-right:6px!important}
 .dm-table .dm-scol .stile.st2 .stl-n{display:none!important}.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){min-height:54px!important;justify-content:center!important}
+/* mảnh mùa: bỏ hình hoa/mặt trời/lá, ô trắng to ra chiếm gần hết mảnh */
+.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){background-image:none!important;padding:10px 12px 10px!important;align-items:stretch!important;min-height:62px!important}
+.dm-table .dm-scol .stile.st2:not(:first-child){padding-top:14px!important}
+.dm-table .dm-scol .stile.st2 .stl-r,.dm-table .dm-scol .stile.st2.s2 .stl-r{width:100%!important;justify-content:center!important;padding:6px 8px!important;gap:4px!important;border-radius:14px!important}
+.dm-table .dm-scol .stile.st2 .stl-r svg,.dm-table .dm-scol .stile.st2 .stl-r img{width:26px!important;height:26px!important}
+.dm-table .dm-scol .stile.st2 .stl-r .st-max{font-size:10px!important;line-height:15px!important;padding:0 5px!important}
+.dm-table .dm-scol .stile.st2 .stl-r i{font-size:13px!important}.dm-table .dm-scol .stile.st2 .stl-r .st3{font-size:16px!important}
+/* cột mùa chỉ còn 3 mảnh ghép, giãn kín chiều cao cột */
+.dm-table .dm-scol{justify-content:stretch!important;align-items:stretch!important;gap:0!important}
+.dm-table .dm-scol .pn.seas{flex:1!important;display:flex!important;align-items:stretch!important;padding:0 0 11px!important}
+.dm-table .dm-scol .dm-seas{flex:1;display:flex!important;flex-direction:column!important}
+.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){flex:1 1 0!important;justify-content:center!important}

@@ -75,7 +75,7 @@ const DMUI=(()=>{
     const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
     if(lay==='wide'){ /* bàn chơi: khu chung ở giữa, bảng cá nhân của mọi người xếp đều bên dưới, tự đổi theo 2–5 người */
       const N=S.P.length, ord=[...Array(N).keys()];
-      const hSCol=`<div class="dm-scol">${hSeas}<div class="chips"><span>${A.bug(18)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(18)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></div>`;
+      const hSCol=`<div class="dm-scol">${hSeas}</div>`;
       const hCansV=`<section class="pn cansv" title="Quầy bình nước · còn ${S.cstack.length} token úp"><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div><small>còn ${S.cstack.length}</small></section>`;
       const hUp2=`<div class="dm-up t3">${hSCol}${hParks}${hGears}${hCamp}${hCansV}</div>`;
       h+=`<div class="dm-table side n${N}"><div class="dm-tmain">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}${hLog}</div><aside class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</aside></div>`; }
