@@ -229,7 +229,7 @@ const DMUI=(()=>{
   addEventListener('pointerdown',e=>{ if(document.querySelector('.dm-ftip')&&!e.target.closest('.dm-ftip,[data-pasinfo],[data-seainfo]')) closeTip(); },true);
   function fitTip(card){ const t=card&&card.querySelector('.pc-tip,.st-tip'); if(!t) return; t.classList.remove('flipL','flipB'); const r=t.getBoundingClientRect(); if(r.right>innerWidth-6) t.classList.add('flipL'); const r2=t.getBoundingClientRect(); if(r2.left<6){ t.classList.remove('flipL'); t.classList.add('flipB'); } }
   addEventListener('mouseover',e=>{ const c=e.target.closest('.pc,.stile.st2'); if(c) fitTip(c); });
-  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0){ let z=Math.min(r.closest('.dm-table')?1.6:.72,avail/need); const sec=r.parentElement; if(r.closest('.dm-up.t3')&&sec.classList.contains('parks')){ const hh=(sec.querySelector('h4')||{offsetHeight:0}).offsetHeight, ah=sec.clientHeight-hh-22, nh=r.scrollHeight; if(nh>0) z=Math.min(1.6,avail/need,Math.max(z,ah/nh)); } r.style.zoom=z.toFixed(3); } }); }
+  function fitRows(){ if(!root) return; root.querySelectorAll('[data-bfit]').forEach(b=>{ const x=b.querySelector('.sbx'); if(x) x.style.zoom=Math.min(1.2,(b.clientWidth-4)/640).toFixed(3); }); root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0){ let z=Math.min(r.closest('.dm-table')?1.6:.72,avail/need); const sec=r.parentElement; if(r.closest('.dm-up.t3')&&sec.classList.contains('parks')){ const hh=(sec.querySelector('h4')||{offsetHeight:0}).offsetHeight, ah=sec.clientHeight-hh-22, nh=r.scrollHeight; if(nh>0) z=Math.min(1.6,avail/need,Math.max(z,ah/nh)); } r.style.zoom=z.toFixed(3); } }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
   function area(S,i,ME){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i);
@@ -251,17 +251,34 @@ const DMUI=(()=>{
     const where=x=>x===0?'Đầu đường':x>=E?'Cuối đường':DM_SITE_N[S.trail[x]];
     return `<section class="dm-seat ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
       <header class="st-hd"><span class="st-av">${A.hiker(col,26)}</span><span class="st-nm"><b>${esc(nmOf(S,i,ME))}</b><small>${P.h.map(where).join(' · ')}</small></span>
+        <span class="st-hpas" title="Đam mê — bấm để xem">${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):''}</span>
+        <span class="st-hfire" title="${P.fire?'Lửa trại còn cháy: được vào điểm đã có người (dập lửa)':'Lửa trại đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><span class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</span></span>
         <span class="st-badges">${S.first===i?`<i title="Người đi đầu">${A.firstMark(20)}</i>`:''}${S.bug===i?`<i title="Huy hiệu Bọ rùa">${A.bug(20)}</i>`:''}</span>
         ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span></header>
       <div class="st-body">
-        <div class="st-board"><div class="sb-btl">${A.boardBottle(col)}<div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r])).join('')}</div></div>
-          <div class="sb-pack">${A.boardPack(col)}<div class="sb-tk">${K.map(k=>`<span class="sbt ${P.t[k]?'':'z'}">${A.tok(k,30)}<b>${P.t[k]}</b></span>`).join('')}<span class="sbt ph ${P.ph?'':'z'}">${A.tok('P',30)}<b>${P.ph}</b></span></div><span class="sb-n ${n>12?'over':''}">${n}/12</span></div></div>
-        <div class="st-pas"><div class="st-lb">Đam mê</div>${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):'<div class="iv-empty">Chưa chọn</div>'}</div>
-        <div class="st-fire ${P.fire?'lit':'out'}" title="${P.fire?'Lửa còn cháy: được vào điểm đã có người (dập lửa)':'Lửa đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><div class="st-lb">Lửa trại</div><div class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</div></div>
+        ${seatBoard(S,i,P)}
         <div class="st-gear"><div class="st-lb">Đồ dùng (${P.gear.length})</div><div class="gl">${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
         <div class="st-res"><div class="st-lb">Dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="res-stack" data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${A.parkCard(P.res[P.res.length-1],{small:true,cls:'sm'})}${P.res.length>1?`<span class="rs-n">${P.res.length}</span>`:''}</button>`:'<div class="iv-empty">Trống</div>'}</div>
         <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,13)+sy[k]).join(' ')}</small></div><div class="row sm">${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
       </div></section>`; }
+
+  /* bảng chai nước + ba lô (ảnh vẽ sẵn 5 màu), token bình nước trắng, nước chảy vào rãnh, 12 ô tài nguyên */
+  const BFILE=['vang','xanhduong','xanhla','do','tim'], BRING={vang:'#ffca4d',xanhduong:'#39bfda',xanhla:'#6faa57',do:'#e16f40',tim:'#8266c0'}, wetMem={};
+  const BROW=[229.5,392,557], BL=77.5, BR=252.5, GX=[121.3,197.8,274.2], GY=[189.9,263.9,337.7,411.4];
+  function seatBoard(S,i,P){ const ci=P.col!=null?P.col:i%5, f=BFILE[ci]||'xanhla', rc=BRING[f];
+    const mem=wetMem[i]||(wetMem[i]={}); let wat='', toks='';
+    const ctok=(x,y,cid,wet,anim)=>`<div class="sbc ${wet?'wet':''} ${anim?'anim':''}" style="left:${x}px;top:${y}px"><svg viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="${rc}" stroke-width="9"/><circle r="44" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="9"/>${wet?`<g><circle class="wa" r="44" fill="none" stroke="#2fb0dc" stroke-width="9" pathLength="100"/><circle class="wa" r="44" fill="none" stroke="#2fb0dc" stroke-width="9" pathLength="100" transform="scale(1,-1)"/></g>`:''}<circle r="39.5" fill="#fff"/></svg><div class="ic">${A.canTok(cid).replace(/^<div class="ct[^>]*>/,'').replace(/<\/div>$/,'')}</div></div>`;
+    P.cans.slice(0,3).forEach((row,r)=>{ const wet=!!P.rowUsed[r], anim=wet&&mem[r]===false; mem[r]=wet;
+      if(wet) wat+=`<rect class="${anim?'anim':''}" x="${BL+40}" y="${BROW[r]-50}" width="${BR-BL-80}" height="100" fill="#2fb0dc"/>`;
+      if(row[0]!=null) toks+=ctok(BL,BROW[r],row[0],wet,anim).replace('class="sbc','class="sbc l');
+      if(row[1]!=null) toks+=ctok(BR,BROW[r],row[1],wet,anim); });
+    const extra=P.cans.length>3?`<div class="sb-more">${P.cans.slice(3).map((row,r)=>A.canRow(row,P.rowUsed[r+3])).join('')}</div>`:'';
+    const list=[]; K.forEach(k=>{ for(let n=0;n<P.t[k];n++) list.push(k); }); const over=list.length>12;
+    const grid=list.slice(0,12).map((k,n)=>`<div class="sbr" style="left:${GX[n%3]}px;top:${GY[(n/3)|0]}px">${A.tok(k,56)}</div>`).join('');
+    return `<div class="st-board" data-bfit><div class="sbx">
+      <div class="sb-bt"><img src="assets/board/bottle-${f}.webp?v=1" alt=""><svg class="sb-w" viewBox="0 0 330 675"><defs><mask id="wm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="330" height="675"><image href="assets/board/wmask.png" width="330" height="675"/></mask></defs><g mask="url(#wm${i})">${wat}</g></svg>${toks}</div>
+      <div class="sb-bp"><img src="assets/board/pack-${f}.webp?v=1" alt="">${grid}<div class="sb-ph" title="Ảnh: ${P.ph}">${A.tok('P',54)}<span>${P.ph}</span></div><div class="sb-cnt ${over?'over':''}">${list.length}/12</div></div>
+    </div>${extra}</div>`; }
   function sound(S,ME){ if(!S.fx||S.fx.n===lastFx) return; const first=lastFx===0; lastFx=S.fx.n; if(first) return; try{ if(typeof SFX==='undefined') return; const t=S.fx.t;
     if(t==='move') SFX.stone(); else if(t==='park') SFX.chime(); else if(t==='photo') SFX.flip(); else if(t==='gear') SFX.draw(); else if(t==='can') SFX.pop(); else if(t==='season') SFX.horn(); else if(t==='over') SFX.fanfare&&SFX.fanfare(); }catch(e){} }
   function clickTo(to,ok){ const S=S0, ME=ME0; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(!m) return; if(m.fire&&!ok){ fireAsk={h:selH,to}; render(S0,ME0,api); return; } fireAsk=null; api.act({t:'move',h:selH,to}); }
