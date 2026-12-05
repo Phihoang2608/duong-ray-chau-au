@@ -1,7 +1,7 @@
 /* THIÊN NHIÊN GỌI MỜI — giao diện */
 const DMUI=(()=>{
   const A=DMART, DM_SEASON_N=['Mùa xuân','Mùa hạ','Mùa thu']; let root=null, api=null, S0=null, ME0=-1;
-  let fireAsk=null, lastGx=null, lastDfx=null, preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, bigSeat=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
+  let autoQ=null, fireAsk=null, lastGx=null, lastDfx=null, preEnd=null, gpick={}, p2={}, fireMem={}, resView=null, bigSeat=null, diceShown=0, diceT=0, endMode=null, selH=null, pick={}, lastKey='', lastFx=0, showLog=false, viewP=null;
   const $=s=>document.querySelector(s);
   const K=['F','M','S','W','A'];
   const sum=o=>K.reduce((s,k)=>s+(+o[k]||0),0);
@@ -21,6 +21,8 @@ const DMUI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="dm" id="dm"></div>'; root=$('#dm'); root.addEventListener('click',onClick); }
     const esc=API.esc, P=ME>=0?S.P[ME]:null, myTurn=S.phase==='play'&&S.turn===ME, E=S.trail.length-1;
     const key=S.phase+':'+S.turns+':'+S.turn+':'+(S.pend?S.pend.k+(S.pend.chain?'c':'')+(S.pend.at||'')+(S.pend.st?S.pend.st.t:''):''); if(key!==lastKey){ lastKey=key; pick={}; gpick={}; p2={}; selH=null; endMode=null; }
+    if(autoQ&&myTurn&&S.pend&&S.pend.k==='campq'&&S.pend.pos===autoQ.to){ const q=autoQ; autoQ=null; if(q.m==='camp'||S.pend.nok){ setTimeout(()=>api.act({t:q.m==='camp'?'camp':'normal'}),0); } }
+    else if(autoQ&&(!myTurn||(S.pend&&S.pend.k!=='campq'))) autoQ=null;
     if(S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&preEnd){ endMode=preEnd; preEnd=null; }
     sound(S,ME);
     const moves=myTurn&&!S.pend?DM.legalMoves(S,ME):[];
@@ -79,7 +81,8 @@ const DMUI=(()=>{
       const phR=S.n<=3?[3]:[4,2];
       const hPhoto=`<div class="ph-maj" title="Cuối ván: ai nhiều Ảnh nhất ${S.n<=3?'được 3 điểm':'được 4 điểm, nhiều thứ nhì được 2 điểm'}">${phR.map((v,i)=>`<div class="pm-r"><span class="pm-rk">${i+1}</span>${A.tok('P',26)}<span class="pm-max">most</span><i>›</i><span class="pm-pt">+${v}</span></div>`).join('')}</div>`;
       const hSCol=`<div class="dm-scol">${hSeas}${hPhoto}</div>`;
-      const hCansV=`<section class="pn cansv" title="Căng tin"><b class="cv-t">${A.canSmall(20)}<span>Căng tin</span></b><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div></section>`;
+      const cvk=myTurn&&S.pend?(S.pend.k==='vista'?'cvis':S.pend.k==='pickcan'?'pkcan':''):'';
+      const hCansV=`<section class="pn cansv ${cvk?'tap':''}" title="Căng tin"><b class="cv-t">${A.canSmall(20)}<span>Căng tin</span></b><div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,cvk?{cls:'pickc',attr:`data-${cvk}="${i}"`}:{})).join('')}${cvk&&S.cstack.length?`<button class="ct back pickc" data-${cvk}="-1" title="Rút ngẫu nhiên">?</button>`:''}</div></section>`;
       const hUp2=`<div class="dm-up t3">${hSCol}${hParks}${hGears}${hCamp}${hCansV}</div>`;
       h+=`<div class="dm-table side n${N}"><div class="dm-tmain">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}${hLog}</div><aside class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</aside></div>`; }
     if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
@@ -97,13 +100,13 @@ const DMUI=(()=>{
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
     if(lay!=='rotate'&&isPhone()) h+=`<div class="dm-zoom"><button type="button" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" data-zoom="1" title="Phóng to">+</button></div>`;
     root.innerHTML=h; applyZ(); { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
-    fitRows(); dragify(); fxAnim(S,ME); celebrate(S,ME); pasToast(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    fitRows(); dragify(); fxAnim(S,ME); celebrate(S,ME); pasToast(S,ME); { const tb=root.querySelector('.dm-seat.me .sb-res,.dm-seat.me .sb-tap,.dm-seat.me .pickr'); if(tb&&tb.dataset.sv!=='1'){ const sb=root.querySelector('.dm-seat.me .st-board'); const col=root.querySelector('.dm-table.side .dm-seats'); if(sb&&col){ const r=sb.getBoundingClientRect(), c=col.getBoundingClientRect(); if(r.top<c.top||r.bottom>c.bottom) col.scrollTo({top:col.scrollTop+r.top-c.top-8,behavior:'smooth'}); } } } requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
         const cq=myTurn&&S.pend&&S.pend.k==='campq'&&S.pend.pos===i;
         if(cq) return {html:`<span class="d3-bd ${S.pend.nok?'cq-pick':'cq-no'}" ${S.pend.nok?'data-campq="normal"':''} title="Làm như bình thường">${A.stopBadge(k)}</span><span class="d3-camp cq-pick" data-campq="camp" title="Cắm trại">${A.tent(15,'#e07a2a')}</span>`,cls:'cq'};
-        return {html:`<span class="d3-bd" title="${DM_SITE_N[k]}">${A.stopBadge(k)}</span>${S.campTok&&S.campTok[i]?`<span class="d3-camp" title="Điểm cắm trại">${A.tent(15,'#e07a2a')}</span>`:''}`,cls:(d?'go':'')+(d&&d.fire?' fire':'')+(k==='tram'?' tram':''),to:d?i:null}; });
+        return {html:`<span class="d3-bd" title="${DM_SITE_N[k]}" ${d&&S.campTok&&S.campTok[i]?`data-aq="normal" data-to="${i}"`:''}>${A.stopBadge(k)}</span>${S.campTok&&S.campTok[i]?`<span class="d3-camp ${d?'cq-pick':''}" title="Điểm cắm trại" ${d?`data-aq="camp" data-to="${i}"`:''}>${A.tent(15,'#e07a2a')}</span>`:''}`,cls:(d?'go':'')+(d&&d.fire?' fire':'')+(k==='tram'?' tram':''),to:d?i:null}; });
       DM3D.update(S,{me:ME,dest:dest.map(m=>m.to),selH,pickH,colors:S.seats.map((s,i)=>pcol(i)),season:S.sIdx,badges,
         onPick:i=>{ if(dest.some(m=>m.to===i)) clickTo(i); },onHiker:h=>{ selH=h; render(S0,ME0,api); }}); if(dice3d) DM3D.dice(dice3d[0],dice3d[1]); } }
     const tr=$('#dmTrail'); if(tr){ const t=tr.querySelector('.ms.go')||tr.querySelector('.hkw.sel'); if(t&&tr.scrollWidth>tr.clientWidth){ const el=t.closest('.ms')||t; const x=el.offsetLeft-tr.clientWidth/3; if(Math.abs(tr.scrollLeft-x)>40) tr.scrollLeft=x; } }
@@ -131,10 +134,9 @@ const DMUI=(()=>{
       ${S.gdeck.length?`<div class="deckwrap">${A.gearBack(S.gdeck.length)}<button class="b ${sun>=DM.gearCost(S,ME,'deck')?'go':''}" data-gear="deck" ${sun>=DM.gearCost(S,ME,'deck')?'':'disabled'}>${A.tok('S',14)}${A.tok('S',14)}</button></div>`:''}</div>`; }
   function sheet(S,ME,P,myTurn){
     if(!myTurn||!S.pend) return ''; const pd=S.pend;
-    if(pd.k==='vista'){ const room=true;
-      return `<div class="dm-sheet"><h4>Điểm ngắm cảnh ${cdown(pd)}</h4><p class="sm">Hết giờ chưa chọn: tự nhận Bình nước.</p><div class="vs"><div><h5>Chụp ảnh</h5>${photoBox(S,ME,P,'data-vphoto')}</div><div><h5>Hoặc nhận 1 Bình nước</h5>${room?`<div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-cvis="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-cvis="-1" title="Rút ngẫu nhiên">?</button>`:''}</div><p class="sm">Chọn xong, bạn tự chọn ô đặt token vào hàng bình nước.</p>`:'<p>Các hàng bình nước của bạn đã đầy.</p>'}</div></div></div>`; }
+    if(pd.k==='vista') return `<div class="dm-sheet mini">${A.tok('P',20)} Chạm 1 tài nguyên trong ba lô để chụp ảnh · hoặc chạm 1 ${A.canSmall(18)} ở Căng tin ${cdown(pd)}</div>`;
     if(pd.k==='campq') return `<div class="dm-sheet mini">${A.tent(20,'#e07a2a')} Chạm ô sáng trên bản đồ ${cdown(pd)}</div>`;
-    if(pd.k==='camp') return `<div class="dm-sheet"><h4>${A.tent(22,'#e07a2a')} Chạm 1 ô sáng ${cdown(pd)}</h4>${campBarHS(S,{pick:[0,1,2,3].filter(i=>DM.cellOk(S,ME,i))})}</div>`;
+    if(pd.k==='camp') return `<div class="dm-sheet mini">${A.tent(20,'#e07a2a')} Chạm 1 ô sáng ở khu cắm trại ${cdown(pd)}</div>`;
     if(pd.k==='cstep'){ const st=pd.st, hd=`<h4>${A.tent(22,'#e07a2a')} Cắm trại ${cdown(pd)}</h4>`;
       if(st.t==='payAny') return `<div class="dm-sheet">${hd}<p>Trả ${st.n} tài nguyên bất kỳ.</p>${picker(P,st.n)}<div class="btns"><button class="b go" data-cact="pay" ${sum(pick)===st.n?'':'disabled'}>Trả</button></div></div>`;
       if(st.t==='any'){ const n=sum(gpick); return `<div class="dm-sheet">${hd}<p>Chọn ${st.n} tài nguyên muốn nhận.</p><div class="pick"><div class="have">${K.map(k=>`<button class="tkb" data-gk="${k}" ${n<st.n?'':'disabled'}>${A.tok(k,26)}<small>+</small></button>`).join('')}</div><div class="chosen">Đã chọn ${n}/${st.n}: ${K.map(k=>Array.from({length:gpick[k]||0},()=>`<button class="tkc" data-ungk="${k}">${A.tok(k,22)}</button>`).join('')).join('')||'<i>chưa chọn</i>'}</div></div><div class="btns"><button class="b go" data-cact="gain" ${n===st.n?'':'disabled'}>Nhận</button></div></div>`; }
@@ -142,10 +144,10 @@ const DMUI=(()=>{
       if(st.t==='can') return `<div class="dm-sheet">${hd}<p>Chọn 1 Bình nước, sau đó chọn ô đặt.</p><div class="cvis">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-ccan="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-ccan="-1" title="Rút ngẫu nhiên">?</button>`:''}</div></div>`;
       if(st.t==='ph1') return `<div class="dm-sheet">${hd}<p>Được đổi 1 tài nguyên bất kỳ lấy 1 Ảnh (không bắt buộc).</p>${picker(P,1)}<div class="btns"><button class="b go" data-cact="photo" ${sum(pick)===1?'':'disabled'}>Chụp ảnh</button><button class="b" data-cact="skip">Bỏ qua</button></div></div>`;
       return ''; }
-    if(pd.k==='pickcan') return `<div class="dm-sheet"><h4>${A.die(26)} Chọn 1 Bình nước ${cdown(pd)}</h4><p>Xúc xắc ra Bình nước: chọn 1 trong ${S.cvis.length} bình nước đang ngửa trên bàn${S.cstack.length?', hoặc rút ngẫu nhiên lá úp':''}. Sau đó chọn ô đặt. Hết giờ: tự lấy bình đầu tiên.</p><div class="cvis big">${S.cvis.map((c,i)=>A.canTok(c,{cls:'pickc',attr:`data-pkcan="${i}"`})).join('')}${S.cstack.length?`<button class="ct back pickc" data-pkcan="-1" title="Rút ngẫu nhiên">?</button>`:''}</div></div>`;
-    if(pd.k==='discard'){ const n=pd.n, s=sum(pick); return `<div class="dm-sheet dsc"><h4>Ba lô quá 12 tài nguyên ${cdown(pd)}</h4><p>Bạn có ${DM.tokN(P)} tài nguyên, phải bỏ <b>${n}</b>. Bấm tài nguyên muốn bỏ; còn lại là giữ. Hết giờ: tự bỏ bớt đều các loại, giữ lại toàn bộ Động vật.</p>${picker(P,n)}<div class="btns"><button class="b go" data-dsc ${s===n?'':'disabled'}>Bỏ ${s}/${n} tài nguyên</button></div></div>`; }
-    if(pd.k==='place') return `<div class="dm-sheet"><h4>Đặt Bình nước ${cdown(pd)}</h4><div class="plc"><div class="plc-tok">${A.canTok(pd.cid)}<small>Token vừa nhận</small></div><div><p>Bấm vào 1 ô trống để đặt. Hết giờ: tự đặt vào ô trống đầu tiên, lấp theo hàng ngang rồi mới xuống hàng dưới.</p><div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r],{pick:r})).join('')}</div></div></div></div>`;
-    if(pd.k==='pay') return `<div class="dm-sheet"><h4>Điểm Động vật ${cdown(pd)}</h4><p>Chọn 1 tài nguyên để đổi lấy ${A.tok('A',20)}. Hết giờ: tự đổi loại tài nguyên bạn đang có nhiều nhất (trừ Động vật).</p>${picker(P,1,{noA:true})}<div class="btns"><button class="b go" data-pay="1" ${sum(pick)===1?'':'disabled'}>Đổi</button></div></div>`;
+    if(pd.k==='pickcan') return `<div class="dm-sheet mini">${A.canSmall(18)} Chạm 1 Bình nước ở Căng tin ${cdown(pd)}</div>`;
+    if(pd.k==='discard') return `<div class="dm-sheet mini">Ba lô quá 12: chạm ${pd.n} tài nguyên muốn bỏ (${sum(pick)}/${pd.n}) ${cdown(pd)}</div>`;
+    if(pd.k==='place') return `<div class="dm-sheet mini">${A.canTok(pd.cid)} Chạm 1 ô trống sáng trên bình nước ${cdown(pd)}</div>`;
+    if(pd.k==='pay') return `<div class="dm-sheet mini">Chạm 1 tài nguyên trong ba lô để đổi lấy ${A.tok('A',20)} ${cdown(pd)}</div>`;
     if(pd.k==='freeg') return `<div class="dm-sheet"><h4>${A.bootIcon(22)} = 0 ${cdown(pd)}</h4>${gearBox(S,ME,P)}</div>`;
     if(pd.k==='passion'){ const p=DM_PAS[P.pas], bg=['#ffd974','#5bd0e6','#87be75','#ec8b60','#9b82d3'][p.col], pc=pcol(ME);
       return `<div class="dm-ov pfov"><div class="ce-card pfc" style="--pc:${pc}"><div class="ce-t">★ Hoàn thành Đam mê! ★</div><div class="ce-n">${api.esc(p.name)} · chọn 1</div>
@@ -159,12 +161,12 @@ const DMUI=(()=>{
       const tabs=end&&!pd.chain?`<div class="em-tabs">${['park','photo','gear'].map(m=>`<button type="button" class="b ${endMode===m?'go':''}" data-endmode="${m}">${lbl[m]}</button>`).join('')}</div>`:'';
       let body='';
       if(endMode==='park') body=parkBox(S,ME,P,pd);
-      else if(endMode==='photo') body=photoBox(S,ME,P,'data-ephoto');
+      else if(endMode==='photo') body=`<p class="sm">${A.tok('P',18)} Chạm 1 tài nguyên trong ba lô để chụp ảnh.</p>`;
       else if(endMode==='gear') body=gearBox(S,ME,P);
       else body='<p>Chọn 1 trong 3 ô ở Cuối đường. Người đầu tiên chọn mỗi ô mùa này được thêm thưởng.</p>';
       const ttl=end?A.tent(24)+' Cuối đường':w==='shop'?'Chợ đồ dùng':'Trạm phong cảnh';
       return `<div class="dm-sheet"><h4>${ttl}</h4>${tabs}${body}<div class="btns"><button class="b" data-pass>${pd.chain?'Xong':'Bỏ qua'}</button></div></div>`; }
-    if(pd.k==='can') return `<div class="dm-sheet"><h4>Đổ nước vào bình</h4><p>Chọn 1 hàng: nhận thưởng của mọi token trong hàng.</p><div class="crows">${P.cans.map((row,r)=>{ const ok=!P.rowUsed[r]&&(row[0]!=null||row[1]!=null); return A.canRow(row,P.rowUsed[r],{cls:ok?'pickr':'off',attr:ok?`data-row="${r}"`:''}); }).join('')}</div><div class="btns"><button class="b" data-done>Không đổ, xong lượt</button></div></div>`;
+    if(pd.k==='can') return `<div class="dm-sheet mini">${A.canSmall(18)} Chạm 1 hàng sáng trên bình nước để đổ nước <button class="b sm" data-done>Không đổ</button></div>`;
     return ''; }
   const campBarHS=(S,o)=>A.campBar(S.campBars[S.sIdx],Object.assign({used:S.campUsed,colors:S.seats.map((s,i)=>pcol(i)),ok:ME0>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME0,i)):null},o||{}));
   /* ---------- hoạt ảnh xúc xắc và nhận tài nguyên (công khai cho mọi người) ---------- */
@@ -288,7 +290,7 @@ const DMUI=(()=>{
         <span class="st-badges">${S.first===i?`<i title="Người đi đầu">${A.firstMark(20)}</i>`:''}${S.bug===i?`<i title="Huy hiệu Bọ rùa">${A.bug(20)}</i>`:''}</span>
         ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span><button type="button" class="st-big" data-bigseat="${i}" title="${big?'Thu nhỏ':'Phóng to bảng này'}">${big?'×':'⤢'}</button></header>
       <div class="st-body">
-        ${seatBoard(S,i,P)}
+        ${seatBoard(S,i,P,ME)}
         <div class="st-gear"><div class="st-lb">${A.bootIcon(18)} Đồ dùng (${P.gear.length})</div><div class="fan" data-fan>${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
         <div class="st-res"><div class="st-lb">${A.resIcon(16)} Dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="fan res-fan" data-fan data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${P.res.map(pid=>A.parkCard(pid,{small:true,cls:'sm'})).join('')}</button>`:'<div class="iv-empty">Trống</div>'}</div>
         <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,13)+sy[k]).join(' ')}</small></div><div class="fan" data-fan>${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
@@ -297,16 +299,21 @@ const DMUI=(()=>{
   /* bảng chai nước + ba lô (ảnh vẽ sẵn 5 màu), token bình nước trắng, nước chảy vào rãnh, 12 ô tài nguyên */
   const BFILE=['vang','xanhduong','xanhla','do','tim'], BRING={vang:'#ffca4d',xanhduong:'#39bfda',xanhla:'#6faa57',do:'#e16f40',tim:'#8266c0'}, wetMem={};
   const BROW=[229.5,392,557], BL=77.5, BR=252.5, GX=[121.3,197.8,274.2], GY=[189.9,263.9,337.7,411.4];
-  function seatBoard(S,i,P){ const ci=P.col!=null?P.col:i%5, f=BFILE[ci]||'xanhla', rc=BRING[f];
+  function seatBoard(S,i,P,ME){ const ci=P.col!=null?P.col:i%5, f=BFILE[ci]||'xanhla', rc=BRING[f];
+    const pd=i===ME&&S.phase==='play'&&S.turn===ME?S.pend:null, pk=pd?pd.k:'';
+    const tapRes=pk==='vista'||pk==='pay'||pk==='discard'||(pk==='act'&&pd.where==='end'&&endMode==='photo');
+    const tapPlace=pk==='place', tapRow=pk==='can';
     const mem=wetMem[i]||(wetMem[i]={}); let wat='', toks='';
     const ctok=(x,y,cid,wet,anim)=>`<div class="sbc ${wet?'wet':''} ${anim?'anim':''}" style="left:${x}px;top:${y}px"><svg viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="${rc}" stroke-width="9"/><circle r="44" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="9"/>${wet?`<g><circle class="wa" r="44" fill="none" stroke="#2fb0dc" stroke-width="9" pathLength="100"/><circle class="wa" r="44" fill="none" stroke="#2fb0dc" stroke-width="9" pathLength="100" transform="scale(1,-1)"/></g>`:''}<circle r="39.5" fill="#fff"/></svg><div class="ic">${A.canTok(cid).replace(/^<div class="ct[^>]*>/,'').replace(/<\/div>$/,'')}</div></div>`;
     P.cans.slice(0,3).forEach((row,r)=>{ const wet=!!P.rowUsed[r], anim=wet&&mem[r]===false; mem[r]=wet;
       if(wet) wat+=`<rect class="${anim?'anim':''}" x="${BL+40}" y="${BROW[r]-50}" width="${BR-BL-80}" height="100" fill="#2fb0dc"/>`;
+      if(tapRow&&!wet&&(row[0]!=null||row[1]!=null)) toks+=`<div class="sb-tap row" data-row="${r}" style="top:${BROW[r]}px"></div>`;
+      if(tapPlace){ if(row[0]==null) toks+=`<div class="sb-tap slot" data-place="${r}_0" style="left:${BL}px;top:${BROW[r]}px"></div>`; if(row[1]==null) toks+=`<div class="sb-tap slot" data-place="${r}_1" style="left:${BR}px;top:${BROW[r]}px"></div>`; }
       if(row[0]!=null) toks+=ctok(BL,BROW[r],row[0],wet,anim).replace('class="sbc','class="sbc l');
       if(row[1]!=null) toks+=ctok(BR,BROW[r],row[1],wet,anim); });
-    const extra=P.cans.length>3?`<div class="sb-more">${P.cans.slice(3).map((row,r)=>A.canRow(row,P.rowUsed[r+3])).join('')}</div>`:'';
+    const extra=P.cans.length>3?`<div class="sb-more">${P.cans.slice(3).map((row,r)=>A.canRow(row,P.rowUsed[r+3],tapPlace?{pick:r+3}:tapRow&&!P.rowUsed[r+3]&&(row[0]!=null||row[1]!=null)?{cls:'pickr',attr:`data-row="${r+3}"`}:{})).join('')}</div>`:'';
     const list=[]; K.forEach(k=>{ for(let n=0;n<P.t[k];n++) list.push(k); }); const over=list.length>12;
-    const grid=list.slice(0,12).map((k,n)=>`<div class="sbr" style="left:${GX[n%3]}px;top:${GY[(n/3)|0]}px">${A.tok(k,56)}</div>`).join('');
+    const used={}; const grid=list.slice(0,12).map((k,n)=>{ let st=''; if(tapRes){ const ok=!(pk==='pay'&&k==='A'); used[k]=(used[k]||0)+1; const chosen=pk==='discard'&&used[k]<=(pick[k]||0); st=ok?` sb-res ${chosen?'chosen':''}" data-rk="${k}`:' no'; } return `<div class="sbr${st}" style="left:${GX[n%3]}px;top:${GY[(n/3)|0]}px">${A.tok(k,56)}</div>`; }).join('');
     return `<div class="st-board" data-bfit><div class="sbx">
       <div class="sb-bt"><img src="assets/board/bottle-${f}.webp?v=1" alt=""><svg class="sb-w" viewBox="0 0 330 675"><defs><mask id="wm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="330" height="675"><image href="assets/board/wmask.png" width="330" height="675"/></mask></defs><g mask="url(#wm${i})">${wat}</g></svg>${toks}</div>
       <div class="sb-bp"><img src="assets/board/pack-${f}.webp?v=1" alt="">${grid}<div class="sb-ph" title="Ảnh: ${P.ph}">${A.tok('P',54)}<span>${P.ph}</span></div><div class="sb-cnt ${over?'over':''}">${list.length}/12</div></div>
@@ -330,7 +337,12 @@ const DMUI=(()=>{
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }
     if((el=e.target.closest('[data-endmode]'))){ endMode=el.dataset.endmode; pick={}; render(S,ME,api); const sh=document.querySelector('.dm-sheet'); if(sh) sh.scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
+    if((el=e.target.closest('[data-aq]'))){ autoQ={to:+el.dataset.to,m:el.dataset.aq}; clickTo(+el.dataset.to); return; }
     if((el=e.target.closest('[data-to]'))){ if(el.dataset.pre) preEnd=el.dataset.pre; clickTo(+el.dataset.to); return; }
+    if((el=e.target.closest('[data-rk]'))){ const k=el.dataset.rk, pd=S.pend; if(!pd) return;
+      if(pd.k==='discard'){ if(el.classList.contains('chosen')){ pick[k]--; if(!pick[k]) delete pick[k]; render(S,ME,api); return; } pick[k]=(pick[k]||0)+1; if(sum(pick)>=pd.n){ api.act({t:'discard',toks:Object.assign({},pick)}); } else render(S,ME,api); return; }
+      if(pd.k==='pay'){ api.act({t:'pay',toks:{[k]:1}}); return; }
+      api.act({t:'photo',toks:{[k]:1}}); return; }
     if((el=e.target.closest('[data-pk]'))){ const k=el.dataset.pk; pick[k]=(pick[k]||0)+1; render(S,ME,api); return; }
     if((el=e.target.closest('[data-unpk]'))){ const k=el.dataset.unpk; pick[k]--; if(!pick[k]) delete pick[k]; render(S,ME,api); return; }
     if(e.target.closest('[data-pay]')){ api.act({t:'pay',toks:Object.assign({},pick)}); return; }

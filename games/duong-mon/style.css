@@ -1447,3 +1447,21 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .ce-card.big .ce-n,.ce-card.big .ce-d{animation:ceRise .5s 1.9s ease-out both}
 @keyframes ceRise{from{opacity:0;transform:translateY(10px)}}
 .ce-in>*{zoom:1.7}.ce-in i{zoom:1.3!important}
+
+/* chạm trực tiếp trên bảng của mình */
+.sbr.sb-res{cursor:pointer;border-radius:12px;animation:tapGlow 1.2s ease-in-out infinite}
+.sbr.sb-res:hover{transform:translate(-50%,-50%) scale(1.12)}
+.sbr.sb-res.chosen{opacity:.35;animation:none;outline:3px dashed #c0392b;outline-offset:-4px}
+.sbr.no{opacity:.4}
+@keyframes tapGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,213,74,.7)}50%{box-shadow:0 0 0 4px #ffd54a,0 0 16px 4px rgba(255,213,74,.9)}}
+.sb-tap{position:absolute;z-index:6;cursor:pointer;animation:tapGlow 1.2s ease-in-out infinite;background:rgba(255,248,210,.35)}
+.sb-tap.slot{width:92px;height:92px;border-radius:50%;transform:translate(-50%,-50%)}
+.sb-tap.row{left:30px;width:270px;height:96px;border-radius:48px;transform:translateY(-50%)}
+.sb-tap:hover{background:rgba(255,248,210,.7)}
+.pn.cansv.tap .ct{cursor:pointer;animation:tapGlow 1.2s ease-in-out infinite}
+.pn.cansv.tap .ct:hover{transform:scale(1.1)}
+.pn.cansv .ct.back{width:38px;height:38px;font:800 18px "Baloo 2",sans-serif;color:#2f6b8a;border:0}
+.dm-sheet.mini{flex-wrap:wrap;max-width:100%}
+.dm-sheet.mini .ct{width:30px!important;height:30px!important}
+.dm-sheet.mini>.ct{flex:none;zoom:.6}
+.pn.camp .cc.pick,.pn.camp [data-cell]{cursor:pointer;animation:tapGlow 1.2s ease-in-out infinite}
