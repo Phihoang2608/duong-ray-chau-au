@@ -46,7 +46,7 @@ const DMUI=(()=>{
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
     /* ---- bản đồ đường mòn ---- */
-    const avail=(ZM?DW:((root&&root.clientWidth)||innerWidth))-(layOf()==='wide'?370:(VW()>820?336:28)), W=VW()<620?104:Math.max(86,Math.min(layOf()==='wide'?150:128,Math.floor(avail/E))), H=VW()<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
+    const avail=(ZM?DW:((root&&root.clientWidth)||innerWidth))-(layOf()==='wide'?((document.querySelector('.dm-table.side .dm-seats')||{}).offsetWidth||330)+60:(VW()>820?336:28)), W=VW()<620?104:Math.max(86,Math.min(layOf()==='wide'?210:128,Math.floor(avail/E))), H=VW()<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
     const hkAt=(i,es)=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ const se=i===E?((q.es&&q.es[hi])||(pi===S.turn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&S.pend.h===hi&&pi===ME?endMode:null)):null; if(x===i&&(i!==E||(es||null)===(se||null))) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(pcol(pi),i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
     const stops=S.trail.slice(0,E).map((k,i)=>{ const d=dest.find(m=>m.to===i); const cls=(d?'go':'')+(d&&d.fire?' fire':'')+(i===0?' head':'');
       if(i===0) return `<div class="ms ${cls}" style="left:0;width:${W}px"><div class="ms-head"><b>Đầu đường</b><small>${DM.season(S).name}</small></div><div class="ms-z" style="top:${ys[0]-34}px">${hkAt(0)}</div></div>`;
@@ -75,7 +75,7 @@ const DMUI=(()=>{
     const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
     if(lay==='wide'){ /* bàn chơi: khu chung ở giữa, bảng cá nhân của mọi người xếp đều bên dưới, tự đổi theo 2–5 người */
       const N=S.P.length, ord=[...Array(N).keys()];
-      const hUp2=`<div class="dm-up t2"><div class="dm-left">${hCans}${hSeas}</div>${hParks}<div class="dm-right">${hGears}${hCamp}</div></div>`;
+      const hUp2=`<div class="dm-up t2"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
       h+=`<div class="dm-table side n${N}"><div class="dm-tmain">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}${hLog}</div><aside class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</aside></div>`; }
     if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}<span class="scr"><button type="button" data-scr="-1" title="Trượt lên"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scr="1" title="Trượt xuống"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></nav>`; }
@@ -227,7 +227,7 @@ const DMUI=(()=>{
   addEventListener('pointerdown',e=>{ if(document.querySelector('.dm-ftip')&&!e.target.closest('.dm-ftip,[data-pasinfo],[data-seainfo]')) closeTip(); },true);
   function fitTip(card){ const t=card&&card.querySelector('.pc-tip,.st-tip'); if(!t) return; t.classList.remove('flipL','flipB'); const r=t.getBoundingClientRect(); if(r.right>innerWidth-6) t.classList.add('flipL'); const r2=t.getBoundingClientRect(); if(r2.left<6){ t.classList.remove('flipL'); t.classList.add('flipB'); } }
   addEventListener('mouseover',e=>{ const c=e.target.closest('.pc,.stile.st2'); if(c) fitTip(c); });
-  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(.72,avail/need).toFixed(3); }); }
+  function fitRows(){ if(!root) return; root.querySelectorAll('.dm-up .parks .row,.dm-up .gears .row,.dm-tabc .parks .row,.dm-tabc .gears .row').forEach(r=>{ r.style.zoom=1; const avail=r.parentElement.clientWidth-30, need=r.scrollWidth; if(need>0) r.style.zoom=Math.min(r.closest('.dm-table')?1.6:.72,avail/need).toFixed(3); }); }
   addEventListener('resize',()=>fitRows());
   function fireFrom(i,lit){ const p=fireMem[i]; fireMem[i]=lit; return (p===undefined?lit:p)?'lit':'out'; }
   function area(S,i,ME){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i);

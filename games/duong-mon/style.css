@@ -986,3 +986,15 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-zm .dm-table.side .dm-seats{max-height:calc(100vh / var(--dmz,1) - 16px)}
 .dm-table.side .dm-seat{flex:none}
 .dm-table.side .dm-up.t2{grid-template-columns:205px minmax(0,1fr) minmax(0,1fr)!important}
+
+/* chiếm trọn màn hình: bỏ giới hạn 1280px, cột người chơi to theo màn hình */
+.dm:has(>.dm-table){max-width:none!important;margin-left:0;margin-right:0}
+.dm-table.side{grid-template-columns:minmax(0,1fr) clamp(312px,23vw,440px)!important}
+/* hàng trên: bình nước + mùa | thẻ phong cảnh | đồ dùng, cắm trại trải dưới cả hai — thẻ giãn cho kín ô */
+.dm-table .dm-up.t2{grid-template-columns:205px minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"left parks gears" "left camp camp"!important}
+.dm-table .dm-up.t2>.dm-left{grid-area:left!important}.dm-table .dm-up.t2>.parks{grid-area:parks!important}.dm-table .dm-up.t2>.gears{grid-area:gears!important}.dm-table .dm-up.t2>.camp{grid-area:camp!important}
+.dm-table .dm-up.t2>.pn{margin:0}
+.dm-table .dm-up.t2 .pn.camp{padding:6px 8px}.dm-table .dm-up.t2 .pn.camp h4{display:none}
+.dm-table .dm-up.t2 .cbar{gap:6px;padding:5px}.dm-table .dm-up.t2 .cc{min-height:42px;padding:2px}.dm-table .dm-up.t2 .cc-in{zoom:.8}
+.dm-table .dm-left .seas .dm-seas{width:100%}
+.dm-table .pn.parks .row,.dm-table .pn.gears .row{flex-wrap:nowrap}
