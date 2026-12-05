@@ -97,7 +97,7 @@ const DMUI=(()=>{
     if(fireAsk){ const k=S.trail[fireAsk.to]; h+=`<div class="dm-ov"><div class="bx fask"><h3>${A.fireSign()} Ô này đã có người</h3><p>Muốn vào <b>${DM_SITE_N[k]||'ô này'}</b> bạn phải <b>dập lửa trại</b>. Lửa sẽ tắt cho tới khi bạn tới Cuối đường hoặc sang mùa mới.</p><p>Bạn có chắc chắn muốn vào ô này không?</p><div class="btns"><button class="b go" data-fireok>Dập lửa và vào</button><button class="b" data-firecancel>Không, chọn ô khác</button></div></div></div>`; }
     if(lay!=='rotate'&&isPhone()) h+=`<div class="dm-zoom"><button type="button" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" data-zoom="1" title="Phóng to">+</button></div>`;
     root.innerHTML=h; applyZ(); { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
-    fitRows(); dragify(); fxAnim(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
+    fitRows(); dragify(); fxAnim(S,ME); celebrate(S,ME); requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
         if(i===E) return null;
@@ -170,6 +170,17 @@ const DMUI=(()=>{
     const x0=from.left+from.width/2-17, y0=from.top+from.height/2-17, x1=to.left+to.width/2-17, y1=to.top+to.height/2-17; Object.assign(el.style,{left:x0+'px',top:y0+'px'}); document.body.appendChild(el);
     el.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${(x1-x0)*.3}px,${(y1-y0)*.3-70}px) scale(1.35)`,opacity:1,offset:.35},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.6)`,opacity:1,offset:.9},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.2)`,opacity:0}],{duration:1150,delay,easing:'cubic-bezier(.35,.1,.3,1)',fill:'both'}).onfinish=()=>el.remove(); }
   function popBadge(to,k,n,delay){ if(!to) return; const b=document.createElement('div'); b.className='dmbadge'; b.innerHTML=A.tok(k,22)+'<b>+'+n+'</b>'; Object.assign(b.style,{left:(to.left+to.width*.55)+'px',top:(to.top+to.height*.2)+'px',animationDelay:delay+'ms'}); document.body.appendChild(b); setTimeout(()=>b.remove(),2300+delay); }
+
+  /* lật thẻ Đam mê: chúc mừng hiện trên cả bàn chơi cho mọi người */
+  const flipMem={};
+  function celebrate(S,ME){ S.P.forEach((P,i)=>{ const was=flipMem[i]; flipMem[i]=P.pflip||null; if(was===undefined||!P.pflip||was) return;
+      const who=i===ME?'Bạn':api.esc(nmOf(S,i,ME)), col=pcol(i), p=DM_PAS[P.pas];
+      const o=document.createElement('div'); o.className='dm-cele'; o.style.setProperty('--pc',col);
+      const conf=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#f7b52a','#1fb3d1','#5a9e3f','#e0612c','#7a5ac0','#fff'][k%6]};animation-delay:${(Math.random()*0.6).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+      o.innerHTML=`<div class="cf">${conf}</div><div class="ce-card"><div class="ce-t">★ ${who} hoàn thành Đam mê! ★</div><div class="ce-c">${A.pasCard(P.pas,{flip:P.pflip})}</div><div class="ce-n">${p?api.esc(p.name):''}</div></div>`;
+      document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
+      try{ SFX.win&&SFX.win(); }catch(e){}
+      setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),600); },4200); }); }
   function fxAnim(S,ME){ const esc=api.esc; let diceDelay=0, dieRect=null;
     if(lastDfx===null){ lastDfx=S.dfx?S.dfx.n:0; lastGx=S.gx?S.gx.n:0; return; }
     if(S.dfx&&S.dfx.n!==lastDfx){ lastDfx=S.dfx.n; { const D=S.dfx;

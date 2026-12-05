@@ -1374,3 +1374,16 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .pc-desc{max-width:250px;text-align:center;font-size:13.5px;line-height:1.35;color:#3b2f1c;display:flex;flex-direction:column;gap:2px}.pc-desc b{font-size:15px}
 .st-hpas .pc.pcl.down .pc-cond .pc-ic{zoom:1.9}
 .st-hpas .pc.pcl{zoom:.36!important}.st-hpas .pc.pcl.down .pc-cond{padding:8px 10px}.st-hpas .pc.pcl.down .pc-cond .pc-ic{zoom:2.6}
+
+.dm-cele{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,250,230,.55),rgba(30,20,10,.35));animation:ceIn .35s ease-out both;cursor:pointer;overflow:hidden}
+.dm-cele.out{opacity:0;transition:opacity .5s}
+.dm-cele .cf{position:absolute;inset:0;pointer-events:none}
+.dm-cele .cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:ceFall linear infinite}
+@keyframes ceFall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes ceIn{from{opacity:0}}
+.ce-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 28px;border-radius:24px;background:#fffaf0;box-shadow:0 0 0 5px var(--pc),0 0 40px 10px rgba(255,215,90,.8),0 20px 50px rgba(0,0,0,.35);animation:cePop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cePop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.ce-t{font:800 24px "Baloo 2",sans-serif;color:var(--pc);text-shadow:0 1px 0 #fff}
+.ce-c .pc.pcl{zoom:1.25;animation:ceFlip .9s .25s ease-out both}
+@keyframes ceFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+.ce-n{font:800 18px "Baloo 2",sans-serif;color:#3b2f1c}
