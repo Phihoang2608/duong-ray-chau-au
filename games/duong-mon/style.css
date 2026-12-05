@@ -1496,3 +1496,21 @@ html.dm-fit,html.dm-fit body{overflow:hidden!important;height:100%}
 html.dm-fit .dm-table.side{align-items:stretch!important;overflow:hidden}
 html.dm-fit .dm-table.side .dm-tmain{overflow:hidden;transform-origin:0 0}
 html.dm-fit .dm-table.side .dm-seats{position:static!important;max-height:none!important;height:100%;margin:0!important;padding:2px 4px 2px 2px!important;border-radius:16px;overflow-y:auto}
+/* ô cuối: nền thẻ bản đồ đồng mức (Gemini), 3 hàng, cột phải = thưởng người đầu tiên */
+.dm-table .mp-end{background:url("assets/trail/endcard.webp?v=1") center/100% 100% no-repeat!important;box-shadow:0 3px 10px rgba(60,40,10,.25)!important;border-radius:14px!important;padding:5% 2.6%!important;gap:0!important;aspect-ratio:auto}
+.dm-table .mp-end .es{display:grid!important;grid-template-columns:minmax(0,1fr) 25.5%!important;grid-template-areas:"main fb";align-items:center!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0!important;flex:1 1 0!important;animation:none}
+.dm-table .mp-end .es::before,.dm-table .mp-end .es::after{display:none!important}
+.dm-table .mp-end .es .es-ic{grid-area:main;justify-self:center;zoom:1.8!important;margin:0!important;position:relative;z-index:1}
+.dm-table .mp-end .es .es-hk{grid-area:main;justify-self:start;position:static!important;transform:none!important;width:auto!important;height:auto!important;background:none!important;border:0!important;margin-left:6px;display:flex!important;gap:0;z-index:2}
+.dm-table .mp-end .es .es-hk:not(:empty)~*{}
+.dm-table .mp-end .es .es-hk svg{width:20px!important;height:auto!important;margin-right:-4px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.dm-table .mp-end .es .es-fb{grid-area:fb;justify-self:center;position:static!important;transform:none!important;width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.dm-table .mp-end .es .es-fb svg{width:30px!important;height:30px!important}
+.dm-table .mp-end .es.on,.dm-table .mp-end.go .es{animation:none}
+.dm-table .mp-end .es.on .es-ic,.dm-table .mp-end.go .es .es-ic{animation:goPulse 1.3s ease-in-out infinite;border-radius:10px}
+.dm-table .mp-end .es.sel{background:rgba(255,255,255,.45)!important;border-radius:10px!important}
+.dm-table .mp-end.go{box-shadow:0 0 0 3px #e0612c,0 3px 10px rgba(60,40,10,.25)!important}
+.dm-table .mp-end{display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+.dm-table .mp-end .es{height:100%!important;width:100%!important}
+.dm-table .mp-end{padding:8px 8px!important}
+.dm-table .mp-end .es .es-ic{zoom:1.45!important;align-self:center!important;line-height:1}.dm-table .mp-end .es>*{align-self:center!important}
