@@ -1211,3 +1211,5 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 /* đường mòn: nền trắng, không còn mặt gỗ, ô lấy tài nguyên nằm ngay trên đầu ô cảnh */
 .dm-table .dm-map-wrap{background:#fff!important;box-shadow:0 0 0 2px #ece3cf,0 4px 14px rgba(60,40,10,.12)!important}
 .dm-table .dm-3d{background:#fff!important}
+.dm-table .dm-map-wrap{padding:6px!important;gap:6px!important}.dm-table .dm-3d{border-radius:10px;overflow:hidden}
+.dm-table .dm-map-wrap{align-items:center!important}.dm-table .mp-end{width:250px!important;flex:none}
