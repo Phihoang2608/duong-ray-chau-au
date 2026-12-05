@@ -1084,3 +1084,9 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .dm-scol .stile.st2 .stl-r .st3{font-size:12px!important}
 .dm-table .dm-scol .stile.st2 .st-tip{left:calc(100% + 10px);top:0}
 .dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){min-height:60px!important;padding-bottom:7px!important}.dm-table .dm-scol .stile.st2:first-child{padding-top:8px!important}
+/* thẻ phong cảnh: 3 thẻ lật cao bằng nhau và dài hơn, chồng úp nhỏ lại ở bên phải */
+.dm-up.t3 .pn.parks .row{align-items:stretch!important;gap:10px!important}
+.dm-up.t3 .pn.parks .pk:not(.back){display:flex!important;flex-direction:column;height:auto!important}
+.dm-up.t3 .pn.parks .pk:not(.back) .pk-art{height:172px!important;object-fit:cover}
+.dm-up.t3 .pn.parks .pk:not(.back) .pk-nm{flex:1;display:flex;align-items:center;justify-content:center}
+.dm-up.t3 .pn.parks .pk.back{zoom:.68;align-self:center;margin-left:6px!important}
