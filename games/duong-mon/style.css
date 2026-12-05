@@ -1000,7 +1000,7 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .pn.parks .row,.dm-table .pn.gears .row{flex-wrap:nowrap}
 
 /* hàng trên theo mẫu: mùa | thẻ phong cảnh | đồ dùng + cắm trại | quầy bình nước dọc */
-.dm-table .dm-up.t3{display:grid!important;grid-template-columns:minmax(220px,.55fr) minmax(0,1.45fr) minmax(0,1fr) auto!important;grid-template-areas:"scol parks gears cans" "scol parks camp cans"!important;gap:10px;align-items:stretch;margin:0}
+.dm-table .dm-up.t3{display:grid!important;grid-template-columns:minmax(215px,.5fr) minmax(0,1.3fr) minmax(0,1fr) auto!important;grid-template-areas:"scol parks gears cans" "scol parks camp cans"!important;gap:10px;align-items:stretch;margin:0}
 .dm-up.t3>.dm-scol{grid-area:scol}.dm-up.t3>.parks{grid-area:parks}.dm-up.t3>.gears{grid-area:gears}.dm-up.t3>.camp{grid-area:camp}.dm-up.t3>.cansv{grid-area:cans}
 .dm-up.t3>.pn{margin:0!important}
 .dm-scol{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-width:0}
@@ -1014,3 +1014,4 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.parks{display:flex;flex-direction:column}.dm-up.t3 .pn.parks .row{align-self:flex-start}
 .dm-up.t3 .pn.parks,.dm-up.t3 .pn.gears{display:flex;flex-direction:column;justify-content:flex-start}.dm-scol{justify-content:space-between!important}.dm-scol .pn.seas{flex:1;display:flex;align-items:center}
 .dm-up.t3 .pn.parks{justify-content:center}.dm-up.t3 .pn.parks>h4{align-self:stretch}.dm-up.t3 .pn.parks .row{align-self:center;margin:auto 0}
+.dm-up.t3 .pn.parks .row{margin:auto}
