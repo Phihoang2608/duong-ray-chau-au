@@ -130,4 +130,75 @@ html body{font-family:"Times New Roman",Times,serif;font-size:15px;font-weight:n
 .bmtable .seat.tg{transform:translate(-50%,-50%) scale(1.06)}
 @media (max-width:640px){:root{--mcw:66px}.bmtable{height:clamp(500px,134vw,540px)}.bmtable .felt{left:7%;right:7%;border-width:6px}.bmtable .seat .unob{font-size:11px}.bmtable .seat .pt{font-size:11px}}
 
-.bmtable{margin-top:44px}
+
+/* ===== VỪA MỘT MÀN HÌNH (PC + ĐIỆN THOẠI), KHÔNG CẦN CUỘN ===== */
+html:has(body.bm-fit.ingame),body.bm-fit.ingame{overflow:hidden;height:100%;overscroll-behavior:none}
+body.bm-fit.ingame #bm{--mcw:clamp(44px,min(calc((var(--bmh,100dvh) - 520px)/1.4),17vw),92px);
+  height:var(--bmh,100dvh);max-height:var(--bmh,100dvh);box-sizing:border-box;padding:6px 10px 6px;overflow:hidden}
+body.bm-fit .bmv{height:100%;min-height:0;gap:6px}
+body.bm-fit .bmbar{flex:none;padding:4px 12px;border-width:2px}
+body.bm-fit .bmbar .old{display:none}
+body.bm-fit .bmbar .bl.big{font-size:clamp(14px,3.8vw,18px)}
+body.bm-fit .bmtable{flex:1 1 0;min-height:0;height:auto;margin:0 auto;width:min(100%,920px);container-type:size}
+body.bm-fit .bmtable .tcen{--mcw:clamp(38px,min(15cqw,25cqh),88px);gap:4px}
+body.bm-fit .bmtable .seat{width:clamp(58px,min(17cqw,28cqh),104px)}
+body.bm-fit .bmtable .seat .avw>*{width:clamp(26px,min(8cqw,12cqh),48px);height:clamp(26px,min(8cqw,12cqh),48px)}
+body.bm-fit .bmtable .seat .sn{font-size:clamp(10.5px,min(3.2cqw,4.6cqh),15px);line-height:1.15}
+body.bm-fit .bmtable .seat .cnt{font-size:clamp(14px,min(4cqw,5.4cqh),19px)}
+body.bm-fit .bmtable .seat .pt{font-size:clamp(10px,2.8cqw,12px)}
+@container (max-height:330px){ .bmtable .seat .fan{display:none} .bmtable .seat .pt{display:none} }
+body.bm-fit .bmstat{flex:none;max-height:36%;overflow:auto}
+body.bm-fit .bmstat .st{padding:5px 12px}
+body.bm-fit .bmstat .st h3{font-size:clamp(14px,3.8vw,17px)}
+body.bm-fit .bmstat .st:not(.alert):not(.win):not(.keep) p{display:none}
+body.bm-fit .bmstat .st.keep p,body.bm-fit .bmstat .st.alert p{font-size:13px;margin:2px 0 0}
+body.bm-fit .bmv.over .bmstat{flex:1 1 auto;max-height:none}
+body.bm-fit .bmme{flex:none;position:relative;padding:3px 6px 0;border-radius:14px}
+body.bm-fit .bm2{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:14px}
+body.bm-fit .bm2 .sp{flex:1}
+body.bm-fit .bm2>*:first-child{width:26px;height:26px;flex:none}
+body.bm-fit .bmhand{gap:0;overflow:hidden;justify-content:center;padding:14px 8px 5px;touch-action:manipulation}
+body.bm-fit .bmhand .hc+.hc,body.bm-fit .bmhand.tight .hc+.hc{margin-left:var(--ov,6px)}
+body.bm-fit .hc.sel,body.bm-fit .hc:hover{z-index:3;position:relative}
+body.bm-fit .bmact{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 12px;min-height:40px}
+body.bm-fit .bmact .inf{font-size:clamp(12px,3.3vw,14px);line-height:1.25;max-width:min(560px,100%)}
+body.bm-fit .mbtn{padding:7px 14px}
+.emob{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:1px 11px;font-size:18px;line-height:1.5;cursor:pointer}
+.emob:active{transform:scale(.92)}
+.emop{position:absolute;left:6px;right:6px;bottom:100%;margin-bottom:6px;z-index:30;background:#1b1850;border:2px solid var(--bm-a);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:ebp .25s cubic-bezier(.2,1.5,.4,1)}
+.emop .eg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.emop .eg button{font-size:clamp(24px,7vw,32px);line-height:1.2;border:0;background:rgba(255,255,255,.1);border-radius:12px;padding:4px 0;cursor:pointer}
+.emop .et{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.emop .et button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.emop button:active{transform:scale(.93);background:rgba(255,210,63,.35)}
+.ebub{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);z-index:8;background:#fff;color:#1b1850;border-radius:16px;padding:0 10px;font-size:clamp(24px,7vw,32px);line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:ebp .35s cubic-bezier(.2,1.6,.4,1)}
+.ebub.tx{font-size:13px;line-height:1.3;padding:4px 10px;max-width:150px;white-space:normal;text-align:center;font-weight:bold}
+.ebub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.seat.dn .ebub{bottom:auto;top:100%;margin-top:4px}.seat.dn .ebub::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
+.bmme>.ebub{left:46px;transform:none;bottom:calc(100% - 6px)}.bmme>.ebub::after{left:14px}
+@keyframes ebp{0%{opacity:0;transform:translateX(-50%) scale(.4)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+.bmme>.ebub{animation-name:ebq}@keyframes ebq{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+.emop{animation-name:ebr}@keyframes ebr{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (orientation:landscape) and (max-height:520px){
+  body.bm-fit.ingame #bm{--mcw:clamp(40px,12vh,60px);padding:3px 8px}
+  body.bm-fit .bmstat:not(:has(.alert,.win)){display:none}
+  body.bm-fit .bm2 .hint{display:none}
+  body.bm-fit .bmact .inf{display:none}
+  body.bm-fit .bmact{min-height:0}
+}
+body.bm-fit #msr-bub{width:42px!important;height:42px!important}
+@media (max-width:640px){
+  body.bm-fit.ingame .tb-top{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:4px 6px;scrollbar-width:none}
+  body.bm-fit.ingame .tb-top::-webkit-scrollbar{display:none}
+  body.bm-fit.ingame .tb-top h1{display:none}
+  body.bm-fit.ingame .tb-top .tbtn,body.bm-fit.ingame .tb-top>*{flex:none;white-space:nowrap;font-size:12.5px;padding:5px 9px}
+  body.bm-fit .bm2 .sp,body.bm-fit .bm2 .hint{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  body.bm-fit.ingame .tb-top{padding:2px 8px;gap:5px}
+  body.bm-fit.ingame .tb-top .tbtn{font-size:12px;padding:3px 9px}
+  body.bm-fit.ingame .tb-top h1{font-size:15px}
+  body.bm-fit .bmbar{display:none}
+  body.bm-fit .bmhand{padding-top:10px}
+  body.bm-fit .bmact .btns{gap:6px}
+}

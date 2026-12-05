@@ -37,7 +37,7 @@ const BM={
     const S={ gid:Math.random().toString(36).slice(2),
       seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color,lvl:s.lvl})),
       n, deck, disc:[first], hand, dir:1, cur:0, color:first[0], pen:0, penKind:null, drew:null, said:seats.map(()=>false), catch:null,
-      ch:null, sw:null, opt, phase:'play', winner:-1, pts:0, total, matchOver:false, evn:0, evs:[], feed:[], log:[], turnAt:t };
+      ch:null, sw:null, opt, phase:'play', winner:-1, pts:0, total, matchOver:false, evn:0, evs:[], feed:[], log:[], turnAt:t, emo:{} };
     BM.say(S,-1,'Lá đầu tiên: '+BM.name(first)+'.');
     /* lá đầu là bài hành động thì thực hiện luôn */
     const k=first[1];
@@ -66,7 +66,11 @@ const BM={
     return h.map((c,i)=>BM.legal(S,seat,c)?i:-1).filter(i=>i>=0); },
 
   /* ---------- Thực hiện hành động ---------- */
+  EMO:['😀','😂','😮','😢','😡','👍','👏','🎉','🤔','😎','Nhanh lên nào!','Hay lắm!','Chờ mình chút','Chơi đẹp đấy','Ối trời!','May quá nhỉ 😏'],
   apply(S,seat,a,t){
+    if(a&&a.t==='emo'){ const k=+a.e; if(!(seat>=0&&seat<S.n)||!(k>=0&&k<BM.EMO.length)) return false;
+      const E=S.emo||(S.emo={}); if(E[seat]&&t-E[seat].at<1200) return false;
+      E[seat]={e:k,at:t,n:(E[seat]?E[seat].n:0)+1}; return true; }
     if(S.phase==='over'||!a||!(seat>=0&&seat<S.n)) return false;
     const h=S.hand[seat];
     if(a.t==='uno'){

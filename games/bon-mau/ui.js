@@ -70,11 +70,22 @@ const BMUI=(()=>{
     S.evs.filter(e=>e.n>lastEv).forEach(e=>{ lastEv=Math.max(lastEv,e.n); if(e.k==='draw'&&e.seat===ME&&false) return; fxq.push({e,names:N,ME}); });
     runQ(); }
 
+  /* ---------------- VỪA MÀN HÌNH + BIỂU CẢM ---------------- */
+  let emoOpen=false, seenEmo={};
+  function fit(){ if(!root) return; document.body.classList.add('bm-fit');
+    const tp=document.querySelector('.tb-top'), th=tp?tp.getBoundingClientRect().height:0;
+    root.style.setProperty('--bmh',Math.max(300,Math.round(innerHeight-th))+'px');
+    document.documentElement.style.setProperty('--bmh',Math.max(300,Math.round(innerHeight-th))+'px');
+    const hd=root.querySelector('.bmhand'); if(!hd) return; const cs=hd.querySelectorAll('.hc'); if(cs.length<2){ hd.style.removeProperty('--ov'); return; }
+    const st=getComputedStyle(hd), avail=hd.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight), w=cs[0].offsetWidth, n=cs.length;
+    const ov=Math.min(6,(avail-w)/(n-1)-w); hd.style.setProperty('--ov',ov.toFixed(1)+'px'); }
+  addEventListener('resize',()=>requestAnimationFrame(fit)); addEventListener('orientationchange',()=>setTimeout(fit,250));
+
   /* ---------------- VẼ GIAO DIỆN ---------------- */
   function render(S,ME,api){
     BMArt.defs();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick); root.addEventListener('dragstart',e=>e.preventDefault()); }
-    let fresh=false; if(S.gid!==lastGid){ lastGid=S.gid; lastEv=S.evn; fxq=[]; fxBusy=false; pick=-1; multi=null; lastTurnKey=''; lastBar=''; prevN=null; fresh=true; }
+    let fresh=false; if(S.gid!==lastGid){ lastGid=S.gid; lastEv=S.evn; fxq=[]; fxBusy=false; pick=-1; multi=null; lastTurnKey=''; lastBar=''; prevN=null; fresh=true; emoOpen=false; seenEmo={}; }
     const v=ME>=0?ME:0, hand=S.hand[v], n=S.n, top=BM.top(S), P=S.pen;
     const myTurn=ME>=0&&S.phase==='play'&&S.cur===ME;
     const canJump=ME>=0&&S.opt.jump&&S.phase==='play'&&S.cur!==ME&&S.pen===0&&S.drew==null;
@@ -84,20 +95,22 @@ const BMUI=(()=>{
     const challengeMe=ME>=0&&S.phase==='challenge'&&S.ch.to===ME, swapMe=ME>=0&&S.phase==='swap'&&S.sw.by===ME;
     const catchOn=S.catch&&S.catch.seat!==ME&&ME>=0;
 
+    const bub=o=>{ const em=S.emo&&S.emo[o]; if(!em||api.now()-em.at>3500) return ''; const x=BM.EMO[em.e]||''; return `<div class="ebub ${x.length>3?'tx':''}" data-at="${em.at}">${api.esc(x)}</div>`; };
     const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
     const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
     const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Bốn Màu!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
 
     /* ---- người chơi khác ---- */
     const opps=[]; for(let k=1;k<n;k++) opps.push((v+k)%n);
-    const nOpp=opps.length;
-    const oppHtml=opps.map((o,j)=>{ const ang=(nOpp===1?90:200-j*(220/(nOpp-1)))*Math.PI/180, px=(50+41*Math.cos(ang)).toFixed(1), py=(53-39*Math.sin(ang)).toFixed(1); const p=S.seats[o], cnt=S.hand[o].length, turn=S.phase!=='over'&&((S.phase==='play'&&S.cur===o)||(S.phase==='challenge'&&S.ch.to===o)||(S.phase==='swap'&&S.sw.by===o));
+    const nOpp=opps.length, wideT=(root.clientWidth||innerWidth)>640;
+    const oppHtml=opps.map((o,j)=>{ let px,py; if(wideT&&nOpp>=4){ const x=8+84*j/(nOpp-1), u=(x-50)/42; px=x.toFixed(1); py=(53-39*Math.sqrt(Math.max(0,1-u*u))).toFixed(1); }
+        else { const ang=(nOpp===1?90:200-j*(220/(nOpp-1)))*Math.PI/180; px=(50+41*Math.cos(ang)).toFixed(1); py=(53-39*Math.sin(ang)).toFixed(1); } const p=S.seats[o], cnt=S.hand[o].length, turn=S.phase!=='over'&&((S.phase==='play'&&S.cur===o)||(S.phase==='challenge'&&S.ch.to===o)||(S.phase==='swap'&&S.sw.by===o));
       const swapT=swapMe, miss=S.catch&&S.catch.seat===o, one=cnt===1;
-      return `<div class="seat mo ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'};left:${px}%;top:${py}%">
+      return `<div class="seat mo ${py<40?'dn':''} ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'};left:${px}%;top:${py}%">
         <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
         <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
         ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ UNO!':'UNO'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
-        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${swapT?'<div class="gv">Đổi bài với người này</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}</div>`; }).join('');
+        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${swapT?'<div class="gv">Đổi bài với người này</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
 
     /* ---- giữa bàn ---- */
     const dirTxt=S.dir===1?'↻ Chiều thuận':'↺ Chiều ngược';
@@ -121,7 +134,7 @@ const BMUI=(()=>{
         else if(S.drew!=null) body=`Bạn vừa rút được một lá đánh được. Đánh nó hoặc bấm <b>Bỏ lượt</b>.`;
         else body=`Đánh lá cùng <b>màu ${CN[S.color].toLowerCase()}</b>, cùng số/ký hiệu, hoặc bài đen. Không có thì chạm chồng rút.`; }
       else body=`Đang chờ ${cn}… `;
-      stat=`<div class="st ${myTurn?'my':''}"><h3>${myTurn?'🌟 Lượt của BẠN':'Lượt của '+cn}</h3><p>${body} <span class="tm" id="bmcd"></span></p></div>`; }
+      stat=`<div class="st ${myTurn?'my':''} ${(myTurn&&(P>0||S.drew!=null))?'keep':''}"><h3>${myTurn?'🌟 Lượt của BẠN':'Lượt của '+cn} <span class="tm" id="bmcd"></span></h3><p>${body}</p></div>`; }
 
     /* ---- nút hành động ---- */
     let act='';
@@ -149,22 +162,26 @@ const BMUI=(()=>{
       <div class="bmbar">${feed}</div>
       ${table}
       <div class="bmstat">${stat}</div>
-      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span></div>
+      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span><span class="sp"></span>${ME>=0?'<button class="emob" data-e="tog" type="button" title="Biểu cảm">😊</button>':''}<button class="emob" data-fx="1" type="button" title="Hiệu ứng: ${fxMode()==='full'?'đầy đủ':'nhẹ'}">${fxMode()==='full'?'✨':'🌙'}</button></div>${bub(v)}${emoOpen&&ME>=0?`<div class="emop"><div class="eg">${BM.EMO.slice(0,10).map((x,k)=>`<button type="button" data-e="${k}">${x}</button>`).join('')}</div><div class="et">${BM.EMO.slice(10).map((x,k)=>`<button type="button" data-e="${k+10}">${api.esc(x)}</button>`).join('')}</div></div>`:''}
         <div class="bmhand ${hand.length>9?'tight':''}">${handHtml}</div></div>
-      ${act}
-      <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='full'?'Đầy đủ':'Nhẹ'}</button></p></div>`;
+      ${act}</div>`;
     const sc2=root.querySelector('.bmhand'); if(sc2) sc2.scrollLeft=scrollL;
     document.body.classList.toggle('bm-lite',lite());
+    fit();
+    Object.keys(S.emo||{}).forEach(k=>{ const em=S.emo[k]; if((seenEmo[k]||0)<em.n){ seenEmo[k]=em.n; if(+k!==ME&&api.now()-em.at<3000){ try{ SFX.tone(660,.08,{type:'sine',vol:.09}); SFX.tone(880,.1,{type:'sine',vol:.08,at:.07}); }catch(x){} } } });
     if(fresh){ SFX.flip(); setTimeout(()=>SFX.draw(),180); }
     enqueue(S,ME);
     const tk=S.cur+':'+S.phase+':'+(S.drew!=null)+':'+S.evn;
     if(myTurn&&tk!==lastTurnKey&&S.drew==null) SND.turn();
     lastTurnKey=tk;
   }
-  function tickView(S,ME,api){ const el=$('#bmcd'); if(!el||S.phase==='over') return; el.textContent='⏱ '+Math.max(0,40-Math.floor((api.now()-S.turnAt)/1000))+'s'; }
+  function tickView(S,ME,api){ document.querySelectorAll('.ebub').forEach(b=>{ if(api.now()-(+b.dataset.at)>3500) b.remove(); }); const el=$('#bmcd'); if(!el||S.phase==='over') return; el.textContent=' ⏱ '+Math.max(0,40-Math.floor((api.now()-S.turnAt)/1000))+'s'; }
 
   function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
     const sc=root.querySelector('.bmhand'); if(sc) scrollL=sc.scrollLeft;
+    const eb=e.target.closest('[data-e]');
+    if(eb){ const v=eb.dataset.e; if(v==='tog'){ emoOpen=!emoOpen; render(S,ME,api); return; } emoOpen=false; if(ME>=0&&api.act({t:'emo',e:+v})){} else render(S,ME,api); return; }
+    if(emoOpen){ emoOpen=false; const pp=root.querySelector('.emop'); if(pp) pp.remove(); }
     const fb=e.target.closest('[data-fx]'); if(fb){ try{ localStorage.setItem('bm-fx',fxMode()==='full'?'lite':'full'); }catch(x){} render(S,ME,api); return; }
     const hand=ME>=0?S.hand[ME]:[];
     const sw=e.target.closest('[data-s]'); if(sw&&S.phase==='swap'&&S.sw.by===ME){ api.act({t:'swap',to:+sw.dataset.s}); return; }
