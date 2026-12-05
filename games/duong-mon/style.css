@@ -1465,3 +1465,10 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-sheet.mini .ct{width:30px!important;height:30px!important}
 .dm-sheet.mini>.ct{flex:none;zoom:.6}
 .pn.camp .cc.pick,.pn.camp [data-cell]{cursor:pointer;animation:tapGlow 1.2s ease-in-out infinite}
+/* hàng dưới bàn chơi: thẻ Đam mê + lửa trại của bạn, nhật ký thu nhỏ */
+.dm-mine{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:18px;background:#fffaf0;box-shadow:0 0 0 2px #ece3cf,0 3px 10px rgba(60,40,10,.08)}
+.dm-mine .mi-pas{flex:none;display:flex}.dm-mine .mi-pas .pc.pcl{zoom:.62;cursor:pointer}
+.dm-mine .mi-fire{flex:none;display:flex}.dm-mine .mi-fire .fsw{width:66px!important;height:60px!important;margin:0!important}
+.dm-mine .dm-log{flex:1;min-width:0;margin:0!important;font-size:11.5px;padding:6px 10px;max-height:72px;overflow:auto;box-shadow:none;background:#f6efdf}
+.dm-mine .dm-log p{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-mine .dm-log .b.sm{float:right;margin:0 0 2px 6px;font-size:11px;padding:1px 8px!important}
