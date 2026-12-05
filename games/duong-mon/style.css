@@ -1294,3 +1294,13 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .mp-end .es{min-height:0!important;padding:6px 10px 6px 48px!important}
 .dm-table .mp-end .es::before{height:auto!important;top:8px!important;bottom:8px;transform:none!important}
 .dm-table .mp-end .es .es-hk{top:8px!important;bottom:8px!important;height:auto!important;transform:none!important}
+/* Cuối đường: bỏ khung nét đứt riêng; thưởng người đầu nằm trong vòng tròn nét đứt bên trái; 3 ô cao kín khung */
+.dm-table .mp-end .es::before{display:none!important}
+.dm-table .mp-end .me-hd{display:none!important}
+.dm-table .mp-end{padding:6px!important;gap:6px!important;justify-content:space-between!important}
+.dm-table .mp-end .es{flex:1 1 0!important;padding:6px 12px 6px 64px!important}
+.dm-table .mp-end .es .es-fb{position:absolute!important;left:10px;top:50%;transform:translateY(-50%);width:44px!important;height:44px!important;background:#fff!important;box-shadow:none!important;border:2.5px dashed var(--ec)}
+.dm-table .mp-end .es .es-fb svg{width:26px!important;height:26px!important}
+.dm-table .mp-end .es .es-hk{left:10px!important;width:44px!important;top:50%!important;bottom:auto!important;height:44px!important;transform:translateY(-50%)!important}
+.dm-table .mp-end .es .es-hk:not(:empty){background:#fff;border-radius:50%;border:2.5px dashed var(--ec);z-index:3}
+.dm-table .mp-end .es .es-ic{zoom:2!important}
