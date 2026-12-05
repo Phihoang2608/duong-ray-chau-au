@@ -1190,3 +1190,20 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 /* token bình nước trên chai: biểu tượng luôn nằm gọn trong vòng tròn trắng */
 .sbc .ic{inset:12px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .sbc .ic .ct-r{zoom:1.25!important;transform:none!important;max-width:56px!important;flex-wrap:wrap!important;justify-content:center;align-items:center;gap:0!important;line-height:1}
+/* ===== bảng cá nhân thu gọn: thẻ thành ô nhỏ xếp lưới, dễ nhìn, rê chuột / bấm ⤢ để xem to ===== */
+.dm-seat:not(.big) .fan{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px!important;align-items:start;padding:2px 0 0!important}
+.dm-seat:not(.big) .fan>*{margin:0!important;width:auto!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}
+.dm-seat:not(.big) .fan>*:hover{transform:translateY(-2px)}
+/* thẻ phong cảnh: ảnh vuông + điểm + biểu tượng */
+.dm-seat:not(.big) .fan .pk{border-radius:10px}
+.dm-seat:not(.big) .fan .pk .pk-art{height:auto!important;aspect-ratio:1/1;width:100%;object-fit:cover}
+.dm-seat:not(.big) .fan .pk .pk-nm,.dm-seat:not(.big) .fan .pk .pk-ia,.dm-seat:not(.big) .fan .pk .pk-rain{display:none!important}
+.dm-seat:not(.big) .fan .pk .pk-pt{zoom:.8}
+.dm-seat:not(.big) .fan .pk .pk-cost{zoom:.75;padding:2px 0 3px;justify-content:center;flex-wrap:wrap}
+/* đồ dùng: ảnh + hàng công dụng */
+.dm-seat:not(.big) .st-gear .gc{width:auto!important;border-radius:10px}
+.dm-seat:not(.big) .st-gear .gc .gc-art{height:auto!important;aspect-ratio:1/1}
+.dm-seat:not(.big) .st-gear .gc .gc-nm,.dm-seat:not(.big) .st-gear .gc .gc-tx{display:none!important}
+.dm-seat:not(.big) .st-gear .gc .gc-vis{zoom:.72;margin:2px 0}
+.dm-seat:not(.big) .res-fan .pk{filter:none}
+.dm-seat:not(.big) .st-gear .gc .gc-art{display:block!important;width:100%!important;height:68px!important;aspect-ratio:auto!important;flex:none!important;background-size:cover!important;background-position:center!important}
