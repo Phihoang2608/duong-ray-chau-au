@@ -273,6 +273,7 @@ const DMUI=(()=>{
     if(e.target.closest('[data-resclose]')&&!e.target.closest('.resbx .row')){ resView=null; render(S,ME,api); return; }
     if(e.target.closest('[data-log]')){ showLog=!showLog; render(S,ME,api); return; }
     if((el=e.target.closest('[data-view]'))){ const v=+el.dataset.view; viewP=v===ME?null:v; render(S,ME,api); return; }
+    if(!matchMedia('(hover:hover) and (pointer:fine)').matches&&(el=e.target.closest('.dm-up .pn.gears .gc'))&&!el.closest('button,[data-gear]')){ const t=el.getAttribute('title')||el.dataset.tip||''; if(t){ const i=t.indexOf(': '); const tmp=document.createElement('div'); tmp.style.cssText='position:absolute;left:0;top:0'; tmp.innerHTML=`<span class="pc-tip">${i>0?`<b>${api.esc(t.slice(0,i))}</b><span>${api.esc(t.slice(i+2))}</span>`:api.esc(t)}</span>`; el.appendChild(tmp); openTip(el); tmp.remove(); return; } }
     if((el=e.target.closest('[data-seainfo]'))){ openTip(el); return; }
     if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ openTip(el); return; }
     if((el=e.target.closest('[data-pas]'))){ api.act({t:'pas',p:+el.dataset.pas}); return; }

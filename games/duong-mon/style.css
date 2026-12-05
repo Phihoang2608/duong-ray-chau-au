@@ -1109,3 +1109,4 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.cansv .cvis{zoom:.6!important;gap:6px!important;padding:6px 5px!important}
 .dm-up.t3 .pn.cansv small{font-size:10px}
 .dm-up.t3 .pn.gears .gdeck{order:-1;zoom:.68;align-self:center;margin:0 6px 0 0!important}.dm-up.t3 .pn.gears .row{align-items:stretch!important}
+.dm-up .pn.gears .gc .gc-tx{display:none!important}
