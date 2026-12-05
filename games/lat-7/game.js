@@ -30,7 +30,7 @@ const L7=(()=>{
   function newGame(seats,t){ const N=seats.length;
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,
       deck:[],disc:[],P:[],tot:seats.map(()=>0),dealer:Math.floor(Math.random()*N),round:0,turn:0,turnDone:false,step:'deal',
-      pend:null,f3:null,pq:[],lastDraw:null,order:[],dealPos:0,flip7:-1,ready:[],rs:null,seq:0,ev:null,reshuf:0,
+      pend:null,f3:null,pq:[],lastDraw:null,order:[],dealPos:0,flip7:-1,ready:[],rs:null,hist:[],seq:0,ev:null,reshuf:0,
       phase:'play',winner:-1,log:[],turnAt:t,turns:0};
     S.deck=mkDeck(); startRound(S,t,true); return S; }
   function startRound(S,t,first){ if(!first) S.dealer=(S.dealer+1)%S.N; S.round++;
@@ -100,6 +100,7 @@ const L7=(()=>{
     S.P.forEach(P=>{ P.nums.forEach(c=>S.disc.push(c)); P.mods.forEach(c=>S.disc.push(c)); P.acts.forEach(c=>S.disc.push(c)); if(P.sc) S.disc.push(P.sc); if(P.dup) S.disc.push(P.dup); });
     if(S.f3){ S.f3.q.forEach(c=>S.disc.push(c)); S.f3=null; } S.pq.forEach(q=>S.disc.push(q.card)); S.pq=[]; if(S.pend){ S.disc.push(S.pend.card); S.pend=null; }
     S.P=S.seats.map(()=>blank());
+    (S.hist=S.hist||[]).push(rows.map(r=>r.pts));
     S.rs={round:S.round,rows,why,f7:S.flip7}; S.nodeck=false; S.turnAt=t;
     log(S,'Hết ván '+S.round+'. '+why+' '+rows.map((r,i)=>nm(S,i)+' +'+r.pts).join(', ')+'.');
     const mx=Math.max(...S.tot);

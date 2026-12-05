@@ -1,7 +1,7 @@
 /* ===================== LẬT 7 — GIAO DIỆN ===================== */
 const L7UI=(()=>{
   const A=L7ART, G=L7, $=s=>document.querySelector(s);
-  let lastTurnKey='', root=null, curApi=null, seen=new Set(), seenRound=0, lastEv=-1, primed=false;
+  let showB=false, root=null, curApi=null, seen=new Set(), seenRound=0, lastEv=-1, primed=false;
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} };
   const fxOff=()=>{ try{ return typeof FXMODE!=='undefined'&&FXMODE==='off'; }catch(e){ return false; } };
   const fxLite=()=>{ try{ return typeof FXMODE!=='undefined'&&FXMODE!=='full'; }catch(e){ return true; } };
@@ -15,18 +15,18 @@ const L7UI=(()=>{
   function cardsRow(S,i,nw,cw,aw){ const P=S.P[i]; let h='';
     P.nums.slice().sort((a,b)=>a.v-b.v).forEach(c=>{ h+=A.num(c,{cls:nw(c)}); });
     if(P.dup) h+=A.num(P.dup,{cls:'bx '+nw(P.dup)});
-    const n=P.nums.length+(P.dup?1:0), step=n>1?Math.min(cw+4,(aw-cw)/(n-1)):0;
-    return {h,ml:(step-cw).toFixed(1)}; }
+    const n=P.nums.length+(P.dup?1:0);
+    return {h,n}; }
   function auxRow(S,i,nw){ const P=S.P[i]; let h='';
     P.mods.forEach(c=>h+=A.mod(c,{cls:nw(c)})); P.acts.forEach(c=>h+=A.act(c,{cls:nw(c)})); if(P.sc) h+=A.act(P.sc,{cls:nw(P.sc)}); return h; }
   function board(S,i,ME,api,nw,tg,cw,aw){ const P=S.P[i], p=S.seats[i], esc=api.esc, pts=G.score(P);
     const cls=['f7-b']; if(i===ME) cls.push('f7-me'); if(S.phase==='play'&&S.step==='turn'&&S.turn===i&&!S.pend) cls.push('turn'); if(P.st==='bust') cls.push('bust'); if(P.st==='stay') cls.push(P.fz?'fz':'stay'); if(tg) cls.push('tg');
     const stTxt=P.st==='stay'&&P.fz?'Đóng băng':ST[P.st], stCls=P.st==='stay'&&P.fz?'fz':P.st;
-    let h=`<div class="${cls.join(' ')}" data-seat="${i}" ${tg?`data-tg="${i}"`:''}>`;
+    let h=`<div class="${cls.join(' ')}" data-seat="${i}" style="--aw:${Math.round(aw)}px" ${tg?`data-tg="${i}"`:''}>`;
     h+=`<div class="bh">${api.avatar(p.name,i)}<b class="nm">${esc(p.name)}${i===ME?' (bạn)':''}</b>${S.dealer===i?'<span class="dl">chia</span>':''}<span class="tot">${S.tot[i]}</span></div>`;
-    h+=`<div class="bs"><span class="st ${stCls}">${stTxt}</span><span class="pp"><em>${P.st==='bust'?0:pts}</em> điểm${P.nums.length>=7?' (+15)':''} · ${P.nums.length}/7 số</span></div>`;
+    h+=`<div class="bs"><span class="st ${stCls}">${stTxt}</span><span class="pp"><i class="stt">${P.st==='bust'?'Bùng':P.st==='stay'?(P.fz?'Băng':'Dừng'):''} </i><em>${P.st==='bust'?0:pts}</em> điểm${P.nums.length>=7?' (+15)':''} · ${P.nums.length}/7 số</span></div>`;
     const cr=cardsRow(S,i,nw,cw,aw);
-    h+=`<div class="row nums" style="--ml:${cr.ml}px">${cr.h||'<span style="font-size:12px;opacity:.55;padding:6px 2px">chưa có lá nào</span>'}</div>`;
+    h+=`<div class="row nums" style="--n:${cr.n}">${cr.h||'<span style="font-size:12px;opacity:.55;padding:6px 2px">chưa có lá nào</span>'}</div>`;
     const ax=auxRow(S,i,nw); if(ax) h+=`<div class="row aux">${ax}</div>`;
     if(P.st==='bust') h+='<div class="bm">BÙNG!</div>';
     return h+'</div>'; }
@@ -35,20 +35,20 @@ const L7UI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="f7" id="f7"></div>'; root=$('#f7'); root.addEventListener('click',onClick); }
     window.__GS=S; curApi=api; const esc=api.esc;
     if(S.round!==seenRound){ seen=new Set(); seenRound=S.round; }
-    const W=Math.max(260,(root.clientWidth||innerWidth)-4), others=S.seats.map((_,i)=>i).filter(i=>i!==ME), n=others.length;
+    const wide=(root.clientWidth||innerWidth)>=900, W=Math.max(260,(root.clientWidth||innerWidth)-4-(wide?276:0)), others=S.seats.map((_,i)=>i).filter(i=>i!==ME), n=others.length;
     const cols=W>=720?Math.max(1,Math.min(n,3)):(n<=2?1:2);
-    const bw=(W-20-(cols-1)*8)/cols-22, bcw=Math.round(Math.max(24,Math.min(50,bw/(1+6*.74)))), mcw=Math.round(Math.max(36,Math.min(66,(W-40)/(1+6*.74))));
+    const bw=(W-20-(cols-1)*8)/cols-22, bcw=Math.round(Math.max(24,Math.min(W>=700?64:50,bw/(1+6*.74)))), mcw=Math.round(Math.max(36,Math.min(W>=700?92:66,(W-40)/(1+6*.74))));
     root.style.setProperty('--cols',cols); root.style.setProperty('--bcw',bcw+'px'); root.style.setProperty('--mcw',mcw+'px');
     const nw=c=>seen.has(c.id)?'':'nw'; const mark=[];
     const my=ME>=0&&S.phase==='play'&&S.step==='turn'&&S.turn===ME&&!S.pend&&S.P[ME].st==='act';
     const pend=S.pend, myPick=pend&&pend.ch===ME;
-    let h=`<div class="f7-hd"><span>Ván <b>${S.round}</b></span><span>Đích <b>${G.TARGET}</b> điểm</span><span>Chia bài: <b>${esc(S.seats[S.dealer].name)}</b></span></div>`;
+    let h=`<div class="f7-wrap"><div class="f7-main" id="f7m"><div class="f7-hd"><span>Ván <b>${S.round}</b></span><span>Đích <b>${G.TARGET}</b> điểm</span><span>Chia bài: <b>${esc(S.seats[S.dealer].name)}</b></span></div>`;
     h+=`<div class="f7-note">${esc(S.log[0]||'')}</div>`;
     h+=`<div class="f7-boards">`+others.map(i=>board(S,i,ME,api,nw,!!(pend&&pend.ch===ME&&pend.elig.includes(i)),bcw,bw)).join('')+`</div>`;
     // giữa bàn
     const ld=S.lastDraw; let last='';
     if(ld&&S.step!=='roundend'){ const AN=G.AN; const how=ld.ctx==='deal'?'nhận khi chia':ld.ctx==='f3'?'lật (Lật Ba)':'rút'; last=`<div class="f7-last">${A.card(ld.card,{})}<div class="tx"><b>${esc(S.seats[ld.seat].name)}</b> ${how} ${ld.card.k==='n'?'số <b>'+ld.card.v+'</b>':ld.card.k==='m'?'lá thưởng <b>'+G.cname(ld.card)+'</b>':'<b>'+AN[ld.card.t]+'</b>'}</div></div>`; }
-    h+=`<div class="f7-mid"><div class="f7-pile"><span class="stk">${A.back()}</span><span class="ct">Chồng rút ${S.deck.length}</span></div><div class="f7-pile"><span class="stk" style="opacity:.8">${S.disc.length?A.back():'<div class="f7c" style="border:2px dashed #ffffff55;border-radius:6px"></div>'}</span><span class="ct">Bỏ ${S.disc.length}</span></div>${last}</div>`;
+    h+=`<div class="f7-mid"><div class="f7-pile"><span class="stk">${A.back()}</span><span class="ct">Chồng rút ${S.deck.length}</span></div><div class="f7-pile"><span class="stk" style="opacity:.8">${S.disc.length?A.back():'<div class="f7c" style="border:2px dashed #ffffff55;border-radius:6px"></div>'}</span><span class="ct">Bỏ ${S.disc.length}</span></div>${last}${wide?'':'<button class="bxb" data-bx="1">BXH</button>'}</div>`;
     const cnt=G.counts(S), mine=ME>=0?S.P[ME]:null;
     h+=`<div class="f7-cnt" title="Số lá còn trong chồng rút">`+cnt.map((c,v)=>`<i class="${mine&&mine.nums.some(x=>x.v===v)?'have':''} ${c?'':'zero'}" style="--c:${A.COL[v]}"><span>${v}</span><b>${c}</b></i>`).join('')+`</div>`;
     if(mine&&mine.st==='act'&&S.phase==='play'&&S.step!=='roundend'){ const b=G.bustInfo(S,ME), pc=Math.round(b.p*100), cl=pc<=15?'lo':pc<=33?'md':'hi';
@@ -65,19 +65,33 @@ const L7UI=(()=>{
     else if(S.step==='roundend') hint='';
     else if(pend&&!myPick) hint=`Chờ <b>${esc(S.seats[pend.ch].name)}</b> chọn người nhận ${G.AN[pend.card.t]}…`;
     else if(S.step==='turn'&&!my) hint=`Chờ <b>${esc(S.seats[S.turn].name)}</b> quyết định…`;
-    else if(my) hint='Rút thêm để tăng điểm, hoặc dừng để giữ điểm. Rút trùng số là bùng!';
+    else if(my) hint='Rút thêm hoặc dừng để giữ điểm. Trùng số là bùng!';
     h+=`<div class="f7-hint">${hint}</div></div>`;
+    h+=`</div>${wide?`<aside class="f7-side">${bxh(S,ME,api)}</aside>`:''}</div>`;
+    if(!wide&&showB) h+=`<div class="f7-ov" data-bx="1"><div class="rp"><div class="bxh">${bxh(S,ME,api)}</div><button class="tb" data-bx="1">Đóng</button></div></div>`;
     // bảng kết quả
     if(S.rs&&(S.step==='roundend'||S.phase==='over')) h+=resultHTML(S,ME,api);
     // ghi nhớ id đã hiển thị
     root.innerHTML=h;
     S.P.forEach(P=>{ P.nums.concat(P.mods,P.acts,P.sc?[P.sc]:[],P.dup?[P.dup]:[]).forEach(c=>seen.add(c.id)); });
-    const turnMine=!!(my||myPick&&S.phase==='play'), key=S.round+':'+S.turns+':'+(pend?pend.card.id:'');
-    if(turnMine&&key!==lastTurnKey){ setTimeout(()=>{ try{ window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}); }catch(e){} },120); }
-    lastTurnKey=turnMine?key:'';
+    fit(bcw,mcw);
     effects(S,ME,api);
   }
 
+  function bxh(S,ME,api){ const esc=api.esc, T=G.TARGET, hist=S.hist||[], order=S.seats.map((_,i)=>i).sort((a,b)=>S.tot[b]-S.tot[a]||a-b);
+    let h=`<h4>Bảng xếp hạng</h4><div class="sub">Đích ${T} điểm · sau ${hist.length} ván</div><ol class="rk">`;
+    let prev=-1,rank=0; order.forEach((i,k)=>{ if(S.tot[i]!==prev){ rank=k+1; prev=S.tot[i]; } const pct=Math.min(100,Math.round(S.tot[i]/T*100));
+      h+=`<li class="${i===ME?'me':''}"><span class="no n${rank}">${rank}</span><div class="nb"><b>${esc(S.seats[i].name)}${i===ME?' (bạn)':''}</b><div class="bar"><i style="width:${pct}%"></i></div></div><span class="sc">${S.tot[i]}</span></li>`; });
+    h+='</ol>';
+    if(hist.length){ const from=Math.max(0,hist.length-6); h+=`<div class="sub" style="margin-top:8px">Điểm từng ván</div><table class="hs"><tr><th></th>${hist.slice(from).map((_,k)=>`<th>${from+k+1}</th>`).join('')}</tr>`
+      +order.map(i=>`<tr class="${i===ME?'me':''}"><td>${esc(S.seats[i].name)}</td>${hist.slice(from).map(r=>`<td class="${r[i]===0?'z':''}">${r[i]}</td>`).join('')}</tr>`).join('')+'</table>'; }
+    return h; }
+  function fit(b,m){ const top=document.querySelector('.tb-top'), hh=top?Math.round(top.getBoundingClientRect().height):0, avail=(window.innerHeight||700)-hh;
+    root.classList.remove('tight','tight2','tiny'); let k=0;
+    const set=()=>{ root.style.setProperty('--bcw',b+'px'); root.style.setProperty('--mcw',m+'px'); };
+    const mn=document.getElementById('f7m'), over=()=>(mn||root).offsetHeight+14>avail;
+    while(over()&&k++<40&&(b>18||m>28)){ b=Math.max(18,b-2); m=Math.max(28,m-3); set(); }
+    ['tight','tight2','tiny'].forEach(cl=>{ if(!over()) return; root.classList.add(cl); k=0; while(over()&&k++<20&&(b>18||m>28)){ b=Math.max(18,b-2); m=Math.max(28,m-3); set(); } }); }
   function resultHTML(S,ME,api){ const esc=api.esc, rs=S.rs, over=S.phase==='over', best=Math.max(...rs.rows.map(r=>r.pts));
     let h=`<div class="f7-ov"><div class="rp"><h3>${over?esc(S.seats[S.winner].name)+' thắng cuộc!':'Hết ván '+rs.round}</h3><div class="why">${esc(rs.why)}${over?' · Đạt '+S.tot[S.winner]+' điểm':''}</div>`;
     rs.rows.forEach((r,i)=>{ const cds=r.nums.map(v=>A.mini(v)).join('')+(r.dup!=null?A.mini(r.dup).replace('class="f7c n sm','class="f7c n sm bx'):'')+r.mods.map(t=>A.miniMod(t)).join('');
@@ -101,6 +115,7 @@ const L7UI=(()=>{
 
   function onClick(e){ const api=curApi, S=window.__GS; if(!S||!api) return; const ME=api.me(); let el;
     try{ SFX.init(); }catch(x){}
+    if(e.target.closest('[data-bx]')){ showB=!showB; render(S,ME,api); return; }
     if(e.target.closest('[data-again]')){ api.rematch(); return; }
     if(e.target.closest('[data-next]')){ if(ME>=0) api.act({t:'next'}); return; }
     if((el=e.target.closest('[data-tg]'))){ if(S.pend&&S.pend.ch===ME){ const to=+el.dataset.tg; if(S.pend.elig.includes(to)){ sfx('pop'); api.act({t:'target',to}); } } return; }
