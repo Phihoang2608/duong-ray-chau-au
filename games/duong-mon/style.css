@@ -1015,3 +1015,33 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.parks,.dm-up.t3 .pn.gears{display:flex;flex-direction:column;justify-content:flex-start}.dm-scol{justify-content:space-between!important}.dm-scol .pn.seas{flex:1;display:flex;align-items:center}
 .dm-up.t3 .pn.parks{justify-content:center}.dm-up.t3 .pn.parks>h4{align-self:stretch}.dm-up.t3 .pn.parks .row{align-self:center;margin:auto 0}
 .dm-up.t3 .pn.parks .row{margin:auto}
+/* ===== thẻ mùa kiểu mảnh ghép: 3 mảnh liền nhau, mảnh trước có núm tròn cài vào mảnh sau ===== */
+.dm-table .dm-scol .pn.seas{background:none;box-shadow:none;padding:4px 14px 4px 2px!important;display:flex;align-items:center}
+.dm-table .dm-scol .dm-seas{display:flex!important;gap:0!important;width:100%;filter:drop-shadow(0 3px 4px rgba(60,40,10,.22))}
+.dm-table .dm-scol .stile.st2{position:relative;flex:1 1 0;min-width:0;width:auto!important;height:auto!important;min-height:118px;margin:0!important;padding:14px 8px 12px 8px!important;
+  background:var(--tc)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.25)!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:30px;overflow:visible!important;cursor:pointer;transform:none!important}
+.dm-table .dm-scol .stile.st2:first-child{border-radius:16px 0 0 16px!important}
+.dm-table .dm-scol .stile.st2:last-child{border-radius:0 16px 16px 0!important}
+.dm-table .dm-scol .stile.st2:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--tc);z-index:3;box-shadow:inset -2px 0 0 rgba(0,0,0,.06)}
+.dm-table .dm-scol .stile.st2:nth-child(1){z-index:3}.dm-table .dm-scol .stile.st2:nth-child(2){z-index:2}.dm-table .dm-scol .stile.st2:nth-child(3){z-index:1}
+.dm-table .dm-scol .stile.st2 .st-art{display:none!important}
+.dm-table .dm-scol .stile.st2 .stl-n{position:static!important;transform:none!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;
+  font:800 11.5px "Baloo 2",sans-serif!important;letter-spacing:.3px;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:nowrap;text-transform:uppercase}
+.dm-table .dm-scol .stile.st2 .stl-r{position:static!important;transform:none!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;gap:1px;flex-wrap:nowrap;
+  background:#fffdf6!important;border-radius:20px!important;padding:3px 6px!important;box-shadow:0 1px 2px rgba(0,0,0,.18)!important;max-width:100%;zoom:.62;position:relative;z-index:4}
+.dm-table .dm-scol .stile.st2 .stl-r i{font-style:normal;color:#8a7656;margin:0 1px}
+.dm-table .dm-scol .stile.st2.now .stl-n{text-decoration:underline 2px;text-underline-offset:4px}
+.dm-table .dm-scol .stile.st2.now{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 0 0 2px rgba(255,255,255,.55)!important}
+.dm-table .dm-scol .stile.st2.past{filter:saturate(.35) brightness(1.05)}
+.dm-table .dm-scol .stile.st2 .st-tip{top:calc(100% + 10px);left:0;z-index:50}
+.dm-table .dm-scol .stile.st2::before{display:none!important}
+.dm-table .dm-scol .pn.seas{flex:1}.dm-table .dm-scol .dm-seas{align-self:stretch;align-items:stretch}
+@container (max-width:1px){}
+.dm-table .dm-scol .stile.st2{background-repeat:no-repeat!important;background-position:center 50%!important;background-size:clamp(30px,40%,56px)!important}
+.dm-table .dm-scol .stile.st2.s0{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.42%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2211%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2236.4%22%20cy%3D%2220%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2231.6%22%20cy%3D%2234.5%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2216.4%22%20cy%3D%2234.5%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2211.6%22%20cy%3D%2220%22%20r%3D%228%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%226%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22/%3E%3C/svg%3E")!important}
+.dm-table .dm-scol .stile.st2.s1{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M24%203v7M24%2038v7M3%2024h7M38%2024h7M9%209l5%205M34%2034l5%205M39%209l-5%205M14%2034l-5%205%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.5%22/%3E%3C/svg%3E")!important}
+.dm-table .dm-scol .stile.st2.s2{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M40%206C22%206%208%2014%208%2030c0%205%202%209%205%2012%204-10%2011-17%2020-22-8%206-13%2013-16%2023%203%201%205%201%208%201%2015%200%2021-16%2015-38z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.45%22/%3E%3C/svg%3E")!important}
+.dm-table .dm-scol .stile.st2:not(:last-child)::after{top:28%}
+.dm-table .dm-scol .stile.st2 .stl-r{zoom:.7}
+.dm-table .dm-scol .stile.st2.s2 .stl-r{zoom:.58}.dm-table .dm-scol .stile.st2 .stl-r{max-width:none}
