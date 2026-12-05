@@ -1474,3 +1474,15 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-mine .dm-log .b.sm{float:right;margin:0 0 2px 6px;font-size:11px;padding:1px 8px!important}
 .dm-mine .dm-log{flex:0 0 280px!important;margin-left:auto!important;max-height:58px;font-size:10.5px;padding:4px 8px}
 .dm-mine .dm-log p{margin:0}
+
+/* thông báo lượt: nằm cạnh lửa trại, tách riêng cho rõ */
+.dm-mine{align-items:stretch!important}
+.dm-mine .dm-hint{flex:1;margin:0!important;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.4;padding:10px 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px #f0c98a}
+.dm-mine .dm-hint.mine{box-shadow:0 0 0 2.5px #e0612c,0 0 12px rgba(224,97,44,.25)}
+.dm-mine .mi-fire,.dm-mine .mi-pas{align-items:center}
+/* nhật ký: chỉ hiện khi bấm nút trên thanh trên cùng */
+.dm-logpop{position:fixed;inset:0;z-index:460;background:rgba(30,20,10,.25);display:flex;justify-content:flex-end;align-items:flex-start;padding:60px 20px}
+.dm-logpop .lp-box{width:min(420px,92vw);max-height:70vh;overflow:auto;background:#fffaf0;border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px;color:#4a3f2c}
+.dm-logpop .lp-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-10px;background:#fffaf0;padding:4px 0 6px}
+.dm-logpop p{margin:3px 0;padding-bottom:3px;border-bottom:1px dashed #eadfc6}
+.dm-mine .dm-hint{display:block!important;line-height:1.4!important;align-self:center}
