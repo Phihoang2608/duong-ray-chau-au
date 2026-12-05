@@ -170,7 +170,7 @@ const DM=(()=>{
   /* bình nước nhận được (thẻ phong cảnh, xúc xắc, thưởng mùa) vào hàng chờ: người chơi tự chọn ô đặt */
   function gainCan(S,seat,from){ const P=S.P[seat]; P.canQ=P.canQ||[];
     const cid=takeCan(S,from); if(cid==null) return false; P.canQ.push(cid); S.log.unshift(nm(S,seat)+' nhận 1 Bình nước, chọn ô đặt.'); return true; }
-  function rollDie(S,seat,why){ S.undo=null; const f=Math.floor(Math.random()*6), d=DM_DICE[f]; let alt=false;
+  function rollDie(S,seat,why){ S.undo=null; S.diceUntil=Date.now()+5200; const f=Math.floor(Math.random()*6), d=DM_DICE[f]; let alt=false;
     if(d.can){ if(S.cvis.length||S.cstack.length) S.P[seat].pickQ=(S.P[seat].pickQ||0)+1; else { gain(S,seat,'W',1); alt=true; } } else gainG(S,seat,d.g);
     S.log.unshift(nm(S,seat)+' tung xúc xắc'+(why?' ('+why+')':'')+': '+d.t+(alt?' (bình nước đầy, nhận 1 Nước thay)':'')+'.');
     /* sự kiện xúc xắc riêng, công khai cho mọi người; nhiều lần tung trong 1 hành động được gộp */
