@@ -1234,3 +1234,5 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .mp-end .es.sel{box-shadow:0 0 0 4px var(--ec),0 0 14px rgba(0,0,0,.25)!important}
 .dm-table .mp-end{padding:14px 12px 10px!important;overflow:visible}.dm-table .mp-end .es{overflow:visible!important}
 .dm-table .d3-b svg{width:28px!important;height:28px!important;transform:none!important}.dm-table .d3-b img{width:28px!important;height:28px!important}.dm-table .d3-b .d3-bd{gap:3px}
+.d3-b .d3-camp{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;transform:translate(-50%,4px)!important}
+.dm-table .d3-b .d3-camp svg{width:46px!important;height:38px!important}
