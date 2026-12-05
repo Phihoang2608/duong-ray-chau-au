@@ -189,10 +189,13 @@ const DMUI=(()=>{
       const who=i===ME?'Bạn':api.esc(nmOf(S,i,ME)), col=pcol(i), p=DM_PAS[P.pas];
       const o=document.createElement('div'); o.className='dm-cele'; o.style.setProperty('--pc',col);
       const conf=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#f7b52a','#1fb3d1','#5a9e3f','#e0612c','#7a5ac0','#fff'][k%6]};animation-delay:${(Math.random()*0.6).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
-      o.innerHTML=`<div class="cf">${conf}</div><div class="ce-card"><div class="ce-t">★ ${who} hoàn thành Đam mê! ★</div><div class="ce-c" style="--pbg:${["#ffd974","#5bd0e6","#87be75","#ec8b60","#9b82d3"][p?p.col:0]}"><div class="ce-in">${P.pflip==='gear'?A.pasGearIc(P.pas,40):A.pasEndIc(P.pas,40)}</div></div><div class="ce-n">${p?api.esc(p.name):''}</div>${p?`<div class="ce-d">${api.esc(P.pflip==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p))}</div>`:''}</div>`;
+      const bg=['#ffd974','#5bd0e6','#87be75','#ec8b60','#9b82d3'][p?p.col:0];
+      o.innerHTML=`<div class="rays"></div><div class="cf">${conf}</div><div class="ce-card big"><div class="ce-t">🎉 Chúc mừng <b>${who}</b>!</div><div class="ce-sub">đã hoàn thành Đam mê</div>
+        <div class="ce-flip" style="--pbg:${bg}"><div class="ce-fi"><div class="ce-face fr">${A.pasCard(P.pas)}</div><div class="ce-face bk"><div class="ce-c" style="--pbg:${bg}"><div class="ce-in">${P.pflip==='gear'?A.pasGearIc(P.pas,40):A.pasEndIc(P.pas,40)}</div></div></div></div></div>
+        <div class="ce-n">${p?api.esc(p.name):''}</div>${p?`<div class="ce-d">${api.esc(P.pflip==='gear'?DM_PAS_GEAR(p):DM_PAS_END(p))}</div>`:''}</div>`;
       document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
-      try{ SFX.win&&SFX.win(); }catch(e){}
-      setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),600); },5500); }); }
+      try{ SFX.fanfare&&SFX.fanfare(); }catch(e){} setTimeout(()=>{ try{ SFX.flip&&SFX.flip(); }catch(e){} },1100); setTimeout(()=>{ try{ (SFX.win||SFX.chime)&&(SFX.win||SFX.chime)(); }catch(e){} },1700);
+      setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),600); },7000); }); }
   function fxAnim(S,ME){ const esc=api.esc; let diceDelay=0, dieRect=null;
     if(lastDfx===null){ lastDfx=S.dfx?S.dfx.n:0; lastGx=S.gx?S.gx.n:0; return; }
     if(S.dfx&&S.dfx.n!==lastDfx){ lastDfx=S.dfx.n; { const D=S.dfx;
