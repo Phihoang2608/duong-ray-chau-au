@@ -40,8 +40,8 @@ const DMUI=(()=>{
     const canUndo=myTurn&&S.undo&&S.undo.seat===ME;
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}${canUndo?`<button type="button" class="b undo" data-undo title="Đi lại nước vừa rồi"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 H15 a6 6 0 0 1 0 12 H11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Hoàn tác</button>`:''}</div>`;
     /* ---- bàn chung ---- */
-    const hParks=`<section class="pn parks"><h4>Thẻ phong cảnh <small>${S.pdeck.length} lá úp</small></h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('Chồng phong cảnh',S.pdeck.length)}</div></section>`;
-    const hGears=`<section class="pn gears"><h4>${A.bootIcon(20)} Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
+    const hParks=`<section class="pn parks"><h4>${A.parkIcon(18)} Thẻ phong cảnh</h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('',S.pdeck.length)}</div></section>`;
+    const hGears=`<section class="pn gears"><h4>${A.bootIcon(20)} Đồ dùng</h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
     const hCans=`<section class="pn cans"><h4>Quầy bình nước <small>còn ${S.cstack.length} token úp</small></h4><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div>
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
@@ -77,7 +77,7 @@ const DMUI=(()=>{
     if(lay==='wide'){ /* bàn chơi: khu chung ở giữa, bảng cá nhân của mọi người xếp đều bên dưới, tự đổi theo 2–5 người */
       const N=S.P.length, ord=[...Array(N).keys()];
       const hSCol=`<div class="dm-scol">${hSeas}</div>`;
-      const hCansV=`<section class="pn cansv" title="Quầy bình nước · còn ${S.cstack.length} token úp"><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div><small>còn ${S.cstack.length}</small></section>`;
+      const hCansV=`<section class="pn cansv" title="Quầy bình nước"><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div></section>`;
       const hUp2=`<div class="dm-up t3">${hSCol}${hParks}${hGears}${hCamp}${hCansV}</div>`;
       h+=`<div class="dm-table side n${N}"><div class="dm-tmain">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}${hLog}</div><aside class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</aside></div>`; }
     if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;

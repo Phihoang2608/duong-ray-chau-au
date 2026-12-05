@@ -1248,3 +1248,23 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-seat:not(.big) .fan .pk .pk-cost{zoom:.95}
 .res-ic{vertical-align:middle;flex:none}button .res-ic{margin-right:3px}.d3-bd .res-ic{margin:0 2px}.dm-table .d3-b .d3-bd svg.res-ic{width:20px!important;height:28px!important}
 .d3-b .mb-or{display:inline!important}
+.dm-table .pn.parks .pk.back .bk-in svg{width:56px;height:56px}
+/* mảnh mùa gọn: vừa đủ nội dung, không thừa */
+.dm-table .dm-up.t3{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto!important}
+.dm-table .dm-scol{justify-content:center!important;align-items:center!important}
+.dm-table .dm-scol .pn.seas{flex:none!important;padding:0 0 11px!important;width:auto!important}
+.dm-table .dm-scol .dm-seas{flex:none!important;width:auto!important}
+.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){flex:none!important;min-height:0!important;height:auto!important;padding:10px 10px!important;width:auto!important}
+.dm-table .dm-scol .stile.st2:not(:first-child){padding-top:14px!important}
+.dm-table .dm-scol .stile.st2 .stl-r,.dm-table .dm-scol .stile.st2.s2 .stl-r{width:auto!important;padding:5px 8px!important}
+/* ô Cuối đường có chỗ đứng cho nhân vật */
+.dm-table .mp-end .es{min-height:66px!important;padding-left:46px!important}
+.dm-table .mp-end .es::before{content:"";position:absolute;left:8px;top:50%;width:32px;height:44px;transform:translateY(-50%);border-radius:10px;border:2px dashed color-mix(in srgb,var(--ec) 45%,#fff)}
+.dm-table .mp-end .es .es-hk{left:8px!important;top:50%;bottom:auto!important;transform:translateY(-50%);width:32px;height:44px;align-items:center;justify-content:center;z-index:2}
+.dm-table .mp-end .es .es-hk svg{width:30px!important;height:auto!important}
+.dm-table .mp-end .es .es-hk:not(:empty)~*{}
+/* token bình nước ở mọi nơi: hình tròn trắng trơn, giống token trên chai nước */
+.ct{background:#fff!important;box-shadow:0 2px 5px rgba(0,0,0,.25)!important;border:0!important}
+.ct::before,.ct::after{display:none!important;content:none!important}
+.ct.empty{background:rgba(255,255,255,.35)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)!important}
+.pn.cansv .cvis{background:none!important;box-shadow:none!important}
