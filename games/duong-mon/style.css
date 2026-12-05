@@ -1472,3 +1472,5 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-mine .dm-log{flex:1;min-width:0;margin:0!important;font-size:11.5px;padding:6px 10px;max-height:72px;overflow:auto;box-shadow:none;background:#f6efdf}
 .dm-mine .dm-log p{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-mine .dm-log .b.sm{float:right;margin:0 0 2px 6px;font-size:11px;padding:1px 8px!important}
+.dm-mine .dm-log{flex:0 0 280px!important;margin-left:auto!important;max-height:58px;font-size:10.5px;padding:4px 8px}
+.dm-mine .dm-log p{margin:0}

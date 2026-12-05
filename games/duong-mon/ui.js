@@ -294,7 +294,7 @@ const DMUI=(()=>{
         ${seatBoard(S,i,P,ME)}
         <div class="st-gear"><div class="st-lb">${A.bootIcon(18)} Đồ dùng (${P.gear.length})</div><div class="fan" data-fan>${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
         <div class="st-res"><div class="st-lb">${A.resIcon(16)} Dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="fan res-fan" data-fan data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${P.res.map(pid=>A.parkCard(pid,{small:true,cls:'sm'})).join('')}</button>`:'<div class="iv-empty">Trống</div>'}</div>
-        <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,13)+sy[k]).join(' ')}</small></div><div class="fan" data-fan>${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
+        <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length})</div><div class="fan" data-fan>${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
       </div></section>`; }
 
   /* bảng chai nước + ba lô (ảnh vẽ sẵn 5 màu), token bình nước trắng, nước chảy vào rãnh, 12 ô tài nguyên */
