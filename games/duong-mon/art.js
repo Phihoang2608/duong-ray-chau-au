@@ -244,6 +244,23 @@ const DMART=(()=>{
       <path d="M20 34 H80 Q92 34 92 50 V172 Q92 186 78 186 H22 Q8 186 8 172 V50 Q8 34 20 34 Z" fill="${col}" opacity=".92"/><path d="M18 46 Q16 110 20 170" stroke="${lt}" stroke-width="7" fill="none" opacity=".5" stroke-linecap="round"/>
       <rect x="26" y="62" width="48" height="16" rx="4" fill="#fff" opacity=".9"/><text x="50" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="${dk}" font-family="sans-serif">BÌNH NƯỚC</text>
       ${[0,1,2,3].map(i=>`<path d="M50 ${92+i*22} c5 7 8 10 8 13 a8 8 0 0 1 -16 0 c0 -3 3 -6 8 -13 z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/>`).join('')}</svg>`; }
+
+  /* bảng cá nhân kiểu Parks: bình nước to và ba lô to tô màu người chơi */
+  function boardBottle(col){ const dk=shade(col,-30), lt=shade(col,28), xl=shade(col,45);
+    return `<svg class="bb-svg" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="bbg${col.slice(1)}" x1="0" x2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".35" stop-color="${col}"/><stop offset=".7" stop-color="${lt}"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
+      <path d="M38 6 h24 a4 4 0 0 1 4 4 v14 h-32 v-14 a4 4 0 0 1 4-4z" fill="#b9b3a6"/><path d="M36 22 h28 v8 h-28z" fill="#9f9889"/>
+      <path d="M58 8 c18 -4 26 8 20 18" fill="none" stroke="#9f9889" stroke-width="3" stroke-linecap="round"/>
+      <path d="M34 30 h32 c0 6 4 10 12 14 c8 4 12 10 12 20 v118 a12 12 0 0 1-12 12 h-56 a12 12 0 0 1-12-12 v-118 c0-10 4-16 12-20 c8-4 12-8 12-14z" fill="url(#bbg${col.slice(1)})" stroke="${dk}" stroke-width="1.5"/>
+      <path d="M18 70 h64 M18 176 h64" stroke="${dk}" stroke-opacity=".35" stroke-width="2"/>
+      <rect x="22" y="78" width="7" height="92" rx="3.5" fill="#fff" fill-opacity=".28"/>
+      </svg>`; }
+  function boardPack(col){ const dk=shade(col,-32), lt=shade(col,22), xl=shade(col,38);
+    return `<svg class="bp-svg" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet">
+      <path d="M44 10 c0-6 52-6 52 0 v12 h-8 v-8 h-36 v8 h-8z" fill="#c9c2b2"/>
+      <rect x="14" y="20" width="112" height="140" rx="22" fill="${col}" stroke="${dk}" stroke-width="2"/>
+      <path d="M14 46 c0-16 10-26 26-26 h60 c16 0 26 10 26 26 v14 c-30 10-82 10-112 0z" fill="${lt}" stroke="${dk}" stroke-width="1.5"/>
+      <rect x="30" y="18" width="9" height="140" rx="4.5" fill="#e9e2d0" stroke="#bfb6a2"/><rect x="101" y="18" width="9" height="140" rx="4.5" fill="#e9e2d0" stroke="#bfb6a2"/>
+      <path d="M22 150 h96" stroke="${xl}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`; }
   function backpack(col,w){ w=w||130; const dk=shade(col,-38), lt=shade(col,30);
     return `<svg class="bp" width="${w}" height="${w*1.25}" viewBox="0 0 120 150"><path d="M38 18 Q38 4 60 4 Q82 4 82 18" stroke="${dk}" stroke-width="7" fill="none"/>
       <path d="M14 34 Q14 16 34 16 H86 Q106 16 106 34 V136 Q106 146 96 146 H24 Q14 146 14 136 Z" fill="${col}"/><path d="M14 52 Q60 40 106 52 V30 Q106 16 86 16 H34 Q14 16 14 30 Z" fill="${dk}" opacity=".55"/>
@@ -253,5 +270,5 @@ const DMART=(()=>{
   function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
   /* token thẻ phong cảnh: huy hiệu khiên xanh có cây thông + dãy núi (khác hẳn token Ảnh) */
   function parkIcon(s){ s=s||28; return `<svg width="${s}" height="${s*1.15}" viewBox="0 0 32 37" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><path d="M16 1.5 L29 6 V18 Q29 29 16 35.5 Q3 29 3 18 V6 Z" fill="#2f6b3a" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 23 L12 15 L15 19 L19.5 12.5 L25.5 23 Z" fill="#e8c36a"/><path d="M19.5 12.5 L17.6 15.3 L19.5 14.6 L21.2 15.6 Z" fill="#fff"/><path d="M11 25.5 L13.5 21 H12.4 L14.6 17.5 L16.8 21 H15.7 L18.2 25.5 Z" fill="#fff"/><rect x="14" y="25.5" width="1.4" height="2.2" fill="#fff"/></svg>`; }
-  return {PAS_COL,PCOL,gearBack,campBar,campIc,pent,fireSign,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
+  return {boardBottle,boardPack,PAS_COL,PCOL,gearBack,campBar,campIc,pent,fireSign,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
 })();

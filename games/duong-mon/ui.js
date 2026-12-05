@@ -254,9 +254,8 @@ const DMUI=(()=>{
         <span class="st-badges">${S.first===i?`<i title="Người đi đầu">${A.firstMark(20)}</i>`:''}${S.bug===i?`<i title="Huy hiệu Bọ rùa">${A.bug(20)}</i>`:''}</span>
         ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span></header>
       <div class="st-body">
-        <div class="st-bottle"><div class="st-lb">Bình nước</div><div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r])).join('')}</div></div>
-        <div class="st-pack"><div class="st-lb">${A.backpack(col,15)} Ba lô <small class="${n>12?'over':''}">${n}/12</small></div><span class="bp-bar ${n>12?'over':''}"><i style="width:${Math.min(100,n/12*100)}%"></i></span>
-          <div class="st-tk">${K.map(k=>`<span class="tkc2 ${P.t[k]?'':'z'}">${A.tok(k,30)}<b>${P.t[k]}</b></span>`).join('')}<span class="tkc2 ph ${P.ph?'':'z'}">${A.tok('P',30)}<b>${P.ph}</b></span></div></div>
+        <div class="st-board"><div class="sb-btl">${A.boardBottle(col)}<div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r])).join('')}</div></div>
+          <div class="sb-pack">${A.boardPack(col)}<div class="sb-tk">${K.map(k=>`<span class="sbt ${P.t[k]?'':'z'}">${A.tok(k,30)}<b>${P.t[k]}</b></span>`).join('')}<span class="sbt ph ${P.ph?'':'z'}">${A.tok('P',30)}<b>${P.ph}</b></span></div><span class="sb-n ${n>12?'over':''}">${n}/12</span></div></div>
         <div class="st-pas"><div class="st-lb">Đam mê</div>${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):'<div class="iv-empty">Chưa chọn</div>'}</div>
         <div class="st-fire ${P.fire?'lit':'out'}" title="${P.fire?'Lửa còn cháy: được vào điểm đã có người (dập lửa)':'Lửa đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><div class="st-lb">Lửa trại</div><div class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</div></div>
         <div class="st-gear"><div class="st-lb">Đồ dùng (${P.gear.length})</div><div class="gl">${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
