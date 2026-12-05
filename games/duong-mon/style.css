@@ -1236,3 +1236,13 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-table .d3-b svg{width:28px!important;height:28px!important;transform:none!important}.dm-table .d3-b img{width:28px!important;height:28px!important}.dm-table .d3-b .d3-bd{gap:3px}
 .d3-b .d3-camp{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;transform:translate(-50%,4px)!important}
 .dm-table .d3-b .d3-camp svg{width:46px!important;height:38px!important}
+/* chữ tiêu đề nằm ngoài khung; đồ dùng nhỏ bằng 1/2 thẻ dự trữ / phong cảnh */
+.dm-seat:not(.big) .st-body>.st-gear,.dm-seat:not(.big) .st-body>.st-res,.dm-seat:not(.big) .st-body>.st-parks{background:none!important;box-shadow:none!important;padding:0!important}
+.dm-seat:not(.big) .st-body>div>.st-lb{margin:2px 0 5px 4px}
+.dm-seat:not(.big) .st-body>div>.fan,.dm-seat:not(.big) .st-body>div>.iv-empty{background:rgba(255,255,255,.6);border-radius:14px;box-shadow:0 0 0 1.5px #e6d9b8;padding:8px!important;width:100%;box-sizing:border-box}
+.dm-seat:not(.big) .st-gear .fan{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:5px!important}
+.dm-seat:not(.big) .st-gear .gc .gc-art{height:46px!important}
+.dm-seat:not(.big) .st-gear .gc .gc-vis{zoom:.5!important}
+.dm-seat:not(.big) .st-res .fan,.dm-seat:not(.big) .st-parks .fan{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:8px!important}
+.dm-seat:not(.big) .st-res .fan .pk,.dm-seat:not(.big) .st-parks .fan .pk{width:auto!important}
+.dm-seat:not(.big) .fan .pk .pk-cost{zoom:.95}
