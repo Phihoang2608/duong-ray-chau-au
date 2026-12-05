@@ -41,7 +41,7 @@ const DMUI=(()=>{
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}${canUndo?`<button type="button" class="b undo" data-undo title="Đi lại nước vừa rồi"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 H15 a6 6 0 0 1 0 12 H11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Hoàn tác</button>`:''}</div>`;
     /* ---- bàn chung ---- */
     const hParks=`<section class="pn parks"><h4>Thẻ phong cảnh <small>${S.pdeck.length} lá úp</small></h4><div class="row">${S.pvis.map(pid=>A.parkCard(pid,{})).join('')}${A.cardBack('Chồng phong cảnh',S.pdeck.length)}</div></section>`;
-    const hGears=`<section class="pn gears"><h4>Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
+    const hGears=`<section class="pn gears"><h4>${A.bootIcon(20)} Đồ dùng <small>trả bằng ${A.tok('S',14)} · rút lá úp: 2 ${A.tok('S',14)}</small></h4><div class="row">${S.gvis.map(gid=>A.gear(gid,{})).join('')}${S.gdeck.length?`<div class="gdeck">${A.gearBack(S.gdeck.length)}<span class="gd-c">${A.tok('S',16)}${A.tok('S',16)}</span></div>`:''}</div></section>`;
     const hCans=`<section class="pn cans"><h4>Quầy bình nước <small>còn ${S.cstack.length} token úp</small></h4><div class="cvis">${S.cvis.map(c=>A.canTok(c)).join('')}</div>
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
@@ -124,7 +124,7 @@ const DMUI=(()=>{
       <div class="row sm">${bv}${S.pdeck.length&&!chain?`<div class="deckwrap">${A.cardBack('Lá úp',S.pdeck.length)}<button class="b" data-reserve="deck:0">${A.resIcon(16)} Dự trữ lá úp</button></div>`:''}</div>${rv?`<h5>Thẻ bạn đã dự trữ</h5><div class="row sm">${rv}</div>`:''}`; }
   function gearBox(S,ME,P){ const sun=P.t.S+P.t.A;
     return `<p>Trả Nắng bằng giá ghi trên thẻ (Động vật thay được Nắng), hoặc 2 Nắng để rút lá trên cùng.</p><div class="row sm">${S.gvis.map((gid,i)=>{ const c=DM.gearCost(S,ME,gid); const can=sun>=c; return A.gear(gid,{cls:can?'can':'',cost:c,foot:`<button class="b ${can?'go':''}" data-gear="${i}" ${can?'':'disabled'}>Mua (${c} Nắng)</button>`}); }).join('')}
-      ${S.gdeck.length?`<div class="deckwrap">${A.cardBack('Đồ dùng úp',S.gdeck.length)}<button class="b ${sun>=DM.gearCost(S,ME,'deck')?'go':''}" data-gear="deck" ${sun>=DM.gearCost(S,ME,'deck')?'':'disabled'}>Rút (${DM.gearCost(S,ME,'deck')} Nắng)</button></div>`:''}</div>`; }
+      ${S.gdeck.length?`<div class="deckwrap">${A.gearBack(S.gdeck.length)}<button class="b ${sun>=DM.gearCost(S,ME,'deck')?'go':''}" data-gear="deck" ${sun>=DM.gearCost(S,ME,'deck')?'':'disabled'}>Rút (${DM.gearCost(S,ME,'deck')} Nắng)</button></div>`:''}</div>`; }
   function sheet(S,ME,P,myTurn){
     if(!myTurn||!S.pend) return ''; const pd=S.pend;
     if(pd.k==='vista'){ const room=true;
@@ -261,7 +261,7 @@ const DMUI=(()=>{
         ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span><button type="button" class="st-big" data-bigseat="${i}" title="${big?'Thu nhỏ':'Phóng to bảng này'}">${big?'×':'⤢'}</button></header>
       <div class="st-body">
         ${seatBoard(S,i,P)}
-        <div class="st-gear"><div class="st-lb">Đồ dùng (${P.gear.length})</div><div class="fan" data-fan>${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
+        <div class="st-gear"><div class="st-lb">${A.bootIcon(18)} Đồ dùng (${P.gear.length})</div><div class="fan" data-fan>${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
         <div class="st-res"><div class="st-lb">${A.resIcon(16)} Dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="fan res-fan" data-fan data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${P.res.map(pid=>A.parkCard(pid,{small:true,cls:'sm'})).join('')}</button>`:'<div class="iv-empty">Trống</div>'}</div>
         <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,13)+sy[k]).join(' ')}</small></div><div class="fan" data-fan>${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
       </div></section>`; }

@@ -62,13 +62,8 @@ const DMART=(()=>{
 
   function gearBack(n){ return `<div class="pk back gback"><svg class="bk-bg" viewBox="0 0 140 220" preserveAspectRatio="xMidYMid slice">
     <rect width="140" height="220" fill="#e9dcbc"/><rect x="6" y="6" width="128" height="208" rx="12" fill="#5a7a3a"/><rect x="12" y="12" width="116" height="196" rx="9" fill="none" stroke="#f3e6c4" stroke-width="2" stroke-dasharray="5 4"/>
-    <path d="M12 168 Q40 150 70 162 T128 156 V208 H12Z" fill="#46632c"/>
-    <g transform="translate(30 92) rotate(-8)"><path d="M6 0 H34 V38 L64 48 Q74 52 74 62 V68 H0 V44 Q0 36 6 34Z" fill="#b8642a" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M0 68 H74 V76 H0Z" fill="#3a2414"/><path d="M10 8 H30 M10 16 H30 M10 24 H30" stroke="#f3d27a" stroke-width="3" stroke-linecap="round"/><path d="M36 44 Q50 46 60 54" stroke="#e0a060" stroke-width="2.5" fill="none"/></g>
-    <g transform="translate(70 36)"><rect x="-26" y="2" width="20" height="38" rx="9" fill="#2e3440" stroke="#111" stroke-width="2"/><rect x="6" y="2" width="20" height="38" rx="9" fill="#2e3440" stroke="#111" stroke-width="2"/>
-      <rect x="-8" y="10" width="16" height="12" rx="3" fill="#4a5262"/><circle cx="-16" cy="38" r="8" fill="#9fd3f5" stroke="#111" stroke-width="2"/><circle cx="16" cy="38" r="8" fill="#9fd3f5" stroke="#111" stroke-width="2"/>
-      <circle cx="-18" cy="36" r="2.5" fill="#fff"/><circle cx="14" cy="36" r="2.5" fill="#fff"/></g></svg>
-    <span class="gb-n">Đồ dùng úp · còn ${n}</span></div>`; }
+    <circle cx="70" cy="104" r="44" fill="#fffbe8" stroke="#e9dcbc" stroke-width="3"/><g transform="translate(70 104) scale(2.2) translate(-17 -16)">${BOOT}</g></svg>
+    <span class="gb-n">còn ${n}</span></div>`; }
   /* ---------- điểm dừng trên đường mòn ---------- */
   const SITE_ICON={dau:'<path d="M6 28 L16 8 L26 28 Z" fill="#fff"/><rect x="14" y="20" width="4" height="8" fill="#2f5d3a"/>',cuoi:'<path d="M3 28 Q3 11 16 6 Q29 11 29 28 Z" fill="#ffcf5a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 28 V20 Q11 15 16 14 Q21 15 21 20 V28 M11 21.5 H21" fill="none" stroke="#8a4a2a" stroke-width="2"/>',
     rung:null,nui:null,thunglung:null,bien:null,thac:null,ngam:'<circle cx="16" cy="18" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="18" r="3" fill="#fff"/><rect x="10" y="7" width="12" height="5" rx="2" fill="#fff"/>',
@@ -267,7 +262,8 @@ const DMART=(()=>{
       <rect x="28" y="70" width="64" height="52" rx="10" fill="${lt}" opacity=".55"/><path d="M28 86 H92" stroke="${dk}" stroke-width="2" stroke-dasharray="3 3"/>
       <rect x="22" y="30" width="8" height="110" rx="3" fill="${shade(col,-55)}" opacity=".6"/><rect x="90" y="30" width="8" height="110" rx="3" fill="${shade(col,-55)}" opacity=".6"/>
       <path d="M52 52 L60 44 L68 52 L60 60 Z" fill="#e8c36a" stroke="#8a6a2a" stroke-width="1.2"/></svg>`; }
-  function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
+  const BOOT='<path d="M7 3.5 H17.5 Q18.5 3.5 18.5 4.5 V16 Q24 17 27.5 18.6 Q30.5 20 30.5 23.5 V25 H3.5 V19 Q3.5 16.5 5.5 15.5 L6 4.5 Q6 3.5 7 3.5 Z" fill="#b8642a" stroke="#5a3218" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 3.5 H18.5 V7 H6 Z" fill="#7a4220"/><path d="M18.5 16 Q23 17.4 26 19" fill="none" stroke="#7a4220" stroke-width="1.2"/><path d="M9.5 9.5 L15 11 M9.5 12.5 L15 14 M15 9.5 L9.5 11 M15 12.5 L9.5 14" stroke="#ffd36a" stroke-width="1.3" stroke-linecap="round"/><path d="M2.5 25 H31.5 V27.5 Q31.5 29 30 29 H4 Q2.5 29 2.5 27.5 Z" fill="#3a2414"/><path d="M5 27 H9 M12 27 H16 M19 27 H23 M26 27 H30" stroke="#6a4a30" stroke-width="1.2"/>';
+  function bootIcon(s){ s=s||28; return `<svg class="boot-ic" width="${s}" height="${s}" viewBox="0 0 34 32" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))">${BOOT}</svg>`; }
   /* token thẻ phong cảnh: huy hiệu khiên xanh có cây thông + dãy núi (khác hẳn token Ảnh) */
   /* ký hiệu Dự trữ: 1 lá thẻ phong cảnh úp (giống chồng bài) */
   function resIcon(s){ s=s||22; const id=uid(); return `<svg class="res-ic" width="${Math.round(s*.72)}" height="${s}" viewBox="0 0 36 50" style="filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0e4"/><stop offset=".5" stop-color="#5fc8b4"/><stop offset="1" stop-color="#2a9a8e"/></linearGradient></defs><rect x="1" y="1" width="34" height="48" rx="4" fill="url(#${id})" stroke="#fffbe8" stroke-width="2"/><circle cx="26" cy="11" r="3.4" fill="#fff6d0"/><path d="M2 36 L12 22 L17 29 L23 19 L34 36 Z" fill="#1f7f78"/><path d="M2 40 Q11 34 18 38 T34 36 V48 H2 Z" fill="#17665f"/></svg>`; }
