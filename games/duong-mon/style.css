@@ -1275,3 +1275,22 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .gc-vis{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;height:38px;min-height:0!important;box-sizing:border-box}
 .gc-vis>.gv-in{display:inline-flex;align-items:center;gap:2px;transform-origin:center}
 .pn.gears .row{align-items:stretch!important}.pn.gears .row>.gc{display:flex;flex-direction:column}.pn.gears .row>.gc .gc-vis{margin-top:auto}
+
+/* Cuối đường: 3 ô to đều, kín khung; thưởng người đầu tiên là vòng tròn phía trước */
+.dm-table .mp-end{display:flex!important;flex-direction:column!important;justify-content:stretch!important}
+.dm-table .mp-end .es{flex:1 1 0!important;min-height:74px!important;justify-content:flex-start!important;gap:10px!important;padding:10px 12px 10px 50px!important}
+.dm-table .mp-end .es .es-ic{zoom:1.8!important;margin-left:auto;margin-right:auto}
+.dm-table .mp-end .es .es-fb{position:static!important;flex:none;width:40px;height:40px;border-radius:50%;padding:0!important;display:flex!important;align-items:center;justify-content:center;background:#fff!important;box-shadow:0 0 0 2.5px var(--ec),0 2px 4px rgba(0,0,0,.2)!important}
+.dm-table .mp-end .es .es-fb svg{width:24px!important;height:24px!important}
+/* thưởng Ảnh nhiều nhất, dưới 3 mùa */
+.dm-scol{gap:10px!important}
+.ph-maj{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:16px;background:#fff7e8;box-shadow:0 0 0 2px #e9c48a,0 3px 8px rgba(60,40,10,.15)}
+.pm-r{display:flex;align-items:center;gap:5px;font:800 14px "Baloo 2",sans-serif;color:#3a2a1a}
+.pm-rk{width:22px;height:22px;border-radius:50%;background:#e0612c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pm-r+.pm-r .pm-rk{background:#a8a29a}
+.pm-max{font-size:9px;color:#fff;background:#e0612c;border-radius:6px;padding:0 4px;margin-left:-8px;align-self:flex-end}
+.pm-r i{font-style:normal;color:#8a6a45}.pm-pt{font-size:18px;color:#2f6b34;margin-left:auto}
+.dm-table .mp-end{width:300px!important;box-sizing:border-box;padding:10px!important;gap:8px!important;align-self:center}
+.dm-table .mp-end .es{min-height:0!important;padding:6px 10px 6px 48px!important}
+.dm-table .mp-end .es::before{height:auto!important;top:8px!important;bottom:8px;transform:none!important}
+.dm-table .mp-end .es .es-hk{top:8px!important;bottom:8px!important;height:auto!important;transform:none!important}
