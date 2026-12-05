@@ -977,3 +977,12 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 /* điện thoại thu phóng: bỏ các luật màn hẹp để giữ đúng bố cục máy tính */
 .dm-zm .dm-map-wrap{flex-direction:row!important;align-items:stretch}
 .dm-zm .mp-end{width:250px!important;flex-direction:column!important;flex-wrap:nowrap!important}
+
+/* bảng người chơi ở bên phải: cột dọc, dính theo màn hình, tự cuộn bên trong */
+.dm-table.side{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:var(--gap);align-items:start}
+.dm-tmain{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.dm-tmain>.dm-hint,.dm-tmain>.dm-log{margin:0}
+.dm-table.side .dm-seats{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px 4px 6px 3px;margin:-3px -4px 0 -3px}
+.dm-zm .dm-table.side .dm-seats{max-height:calc(100vh / var(--dmz,1) - 16px)}
+.dm-table.side .dm-seat{flex:none}
+.dm-table.side .dm-up.t2{grid-template-columns:205px minmax(0,1fr) minmax(0,1fr)!important}
