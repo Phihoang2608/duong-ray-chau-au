@@ -35,7 +35,7 @@ const DMUI=(()=>{
 </div>`;
     const hSeas=`<section class="pn seas"><div class="dm-seas">${S.stiles.map((sid,i)=>A.seasonTile(sid,{cls:i===S.sIdx?'now':i<S.sIdx?'past':''})).join('')}</div></section>`;
     const campPick=myTurn&&S.pend&&S.pend.k==='camp'?[0,1,2,3].filter(i=>DM.cellOk(S,ME,i)):[];
-    const hCamp=`<section class="pn camp"><h4>${A.tent(20,'#e07a2a')} Khu cắm trại <small>${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người</small></h4>${campBarHS(S,{pick:campPick,ok:ME>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME,i)):null})}</section>`;
+    const hCamp=`<section class="pn camp" title="Khu cắm trại · ${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người"><h4>${A.tent(20,'#e07a2a')} Khu cắm trại <small>${DM_SEASON_N[S.sIdx]} · điểm cắm trại ở ô 5, 7, 9 · mỗi ô 1 người</small></h4>${campBarHS(S,{pick:campPick,ok:ME>=0?[0,1,2,3].map(i=>DM.cellOk(S,ME,i)):null})}</section>`;
     /* ---- lời nhắc ---- */
     const canUndo=myTurn&&S.undo&&S.undo.seat===ME;
     const hHint=`<div class="dm-hint ${myTurn||(S.phase==='passion'&&P&&P.pas==null)?'mine':''}">${hint(S,ME,P,moves)}${canUndo?`<button type="button" class="b undo" data-undo title="Đi lại nước vừa rồi"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5 L3 11 L9 17 M3 11 H15 a6 6 0 0 1 0 12 H11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Hoàn tác</button>`:''}</div>`;
@@ -46,7 +46,7 @@ const DMUI=(()=>{
         <div class="chips"><span>${A.bug(20)} Bọ rùa: <b>${S.bug>=0?esc(nmOf(S,S.bug,ME)):'chưa ai'}</b></span><span>${A.firstMark(20)} Người đi đầu: <b>${esc(nmOf(S,S.first,ME))}</b></span></div></section>`;
     const boardH=`<div class="dm-board">${hParks}${hGears}${hCans}</div>`;
     /* ---- bản đồ đường mòn ---- */
-    const avail=(ZM?DW:((root&&root.clientWidth)||innerWidth))-(VW()>820?336:28), W=VW()<620?104:Math.max(86,Math.min(128,Math.floor(avail/E))), H=VW()<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
+    const avail=(ZM?DW:((root&&root.clientWidth)||innerWidth))-(layOf()==='wide'?40:(VW()>820?336:28)), W=VW()<620?104:Math.max(86,Math.min(layOf()==='wide'?150:128,Math.floor(avail/E))), H=VW()<620?250:300, ys=S.trail.map((k,i)=>Math.round(H*(i%2?.6:.74)));
     const hkAt=(i,es)=>{ const hk=[]; S.P.forEach((q,pi)=>q.h.forEach((x,hi)=>{ const se=i===E?((q.es&&q.es[hi])||(pi===S.turn&&S.pend&&S.pend.k==='act'&&S.pend.where==='end'&&S.pend.h===hi&&pi===ME?endMode:null)):null; if(x===i&&(i!==E||(es||null)===(se||null))) hk.push(`<span class="hkw ${pi===ME&&myTurn&&!S.pend&&moves.some(m=>m.h===hi)?'pickable':''} ${pi===ME&&hi===selH&&myTurn&&!S.pend?'sel':''}" ${pi===ME&&myTurn&&!S.pend?`data-hiker="${hi}"`:''}>${A.hiker(pcol(pi),i===0||i===E?22:26)}</span>`); })); return hk.join(''); };
     const stops=S.trail.slice(0,E).map((k,i)=>{ const d=dest.find(m=>m.to===i); const cls=(d?'go':'')+(d&&d.fire?' fire':'')+(i===0?' head':'');
       if(i===0) return `<div class="ms ${cls}" style="left:0;width:${W}px"><div class="ms-head"><b>Đầu đường</b><small>${DM.season(S).name}</small></div><div class="ms-z" style="top:${ys[0]-34}px">${hkAt(0)}</div></div>`;
@@ -73,7 +73,10 @@ const DMUI=(()=>{
     const lay=layOf(); lastLay=lay;
     if(myTurn&&!wasMy) mTab='map'; wasMy=myTurn;
     const hUp=`<div class="dm-up"><div class="dm-left">${hCans}${hSeas}</div>${hParks}${hGears}${hCamp}</div>`;
-    if(lay==='wide') h+=`<div class="dm-grid"><div class="dm-mc">${hTop}${hHint}${hUp}${hMap}${hSel}${hSheet}</div><aside class="dm-side">${hInv}${hLog}</aside></div>`;
+    if(lay==='wide'){ /* bàn chơi: khu chung ở giữa, bảng cá nhân của mọi người xếp đều bên dưới, tự đổi theo 2–5 người */
+      const N=S.P.length, ord=[...Array(N).keys()];
+      const hUp2=`<div class="dm-up t2"><div class="dm-left">${hCans}${hSeas}</div>${hParks}<div class="dm-right">${hGears}${hCamp}</div></div>`;
+      h+=`<div class="dm-table n${N}">${hHint}<div class="dm-center">${hUp2}${hMap}${hSel}</div>${hSheet}<div class="dm-seats n${N}">${ord.map(i=>seat(S,i,ME,sc[i].total)).join('')}</div>${hLog}</div>`; }
     if(false){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
       h+=`<div class="dm-lrow">${hTop}${hHint}</div>${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+`<div class="dm-lcs">${hCamp}${hSeas}</div>`:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs side">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}<span class="scr"><button type="button" data-scr="-1" title="Trượt lên"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scr="1" title="Trượt xuống"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></nav>`; }
     else if(lay==='phone'||lay==='rotate'){ const tb=(k,ic,t)=>`<button type="button" class="${mTab===k?'on':''}" data-mtab="${k}">${ic}<span>${t}</span></button>`;
@@ -240,6 +243,24 @@ const DMUI=(()=>{
       </div>
       <div class="iv-parks"><div><div class="iv-lb">Thẻ đã dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="res-stack" data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${P.res.slice(-3,-1).map((_,k)=>`<span class="rs-ghost" style="--k:${k+1}"></span>`).join('')}${A.parkCard(P.res[P.res.length-1],{small:true,cls:'sm'})}${P.res.length>1?`<span class="rs-n">${P.res.length}</span>`:''}</button>`:'<div class="iv-empty">Chưa dự trữ</div>'}</div>
         <div><div class="iv-lb">Thẻ phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,14)+sy[k]).join(' ')}</small></div><div class="row sm">${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div></div></div>`; }
+  /* bảng cá nhân kiểu Parks: bình nước + ba lô, đam mê, lửa trại, đồ dùng, thẻ — cùng cỡ cho mọi người */
+  function seat(S,i,ME,sc){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i), E=S.trail.length-1, n=DM.tokN(P);
+    const turn=S.turn===i&&S.phase==='play', done=P.h[0]>=E&&P.h[1]>=E;
+    const where=x=>x===0?'Đầu đường':x>=E?'Cuối đường':DM_SITE_N[S.trail[x]];
+    return `<section class="dm-seat ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
+      <header class="st-hd"><span class="st-av">${A.hiker(col,26)}</span><span class="st-nm"><b>${esc(nmOf(S,i,ME))}</b><small>${P.h.map(where).join(' · ')}</small></span>
+        <span class="st-badges">${S.first===i?`<i title="Người đi đầu">${A.firstMark(20)}</i>`:''}${S.bug===i?`<i title="Huy hiệu Bọ rùa">${A.bug(20)}</i>`:''}</span>
+        ${turn?'<span class="st-turn">Đang đi</span>':done&&S.phase==='play'?'<span class="st-turn off">Xong mùa</span>':''}<span class="st-sc">${sc}<small>đ</small></span></header>
+      <div class="st-body">
+        <div class="st-bottle"><div class="st-lb">Bình nước</div><div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r])).join('')}</div></div>
+        <div class="st-pack"><div class="st-lb">${A.backpack(col,15)} Ba lô <small class="${n>12?'over':''}">${n}/12</small></div><span class="bp-bar ${n>12?'over':''}"><i style="width:${Math.min(100,n/12*100)}%"></i></span>
+          <div class="st-tk">${K.map(k=>`<span class="tkc2 ${P.t[k]?'':'z'}">${A.tok(k,30)}<b>${P.t[k]}</b></span>`).join('')}<span class="tkc2 ph ${P.ph?'':'z'}">${A.tok('P',30)}<b>${P.ph}</b></span></div></div>
+        <div class="st-pas"><div class="st-lb">Đam mê</div>${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):'<div class="iv-empty">Chưa chọn</div>'}</div>
+        <div class="st-fire ${P.fire?'lit':'out'}" title="${P.fire?'Lửa còn cháy: được vào điểm đã có người (dập lửa)':'Lửa đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><div class="st-lb">Lửa trại</div><div class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</div></div>
+        <div class="st-gear"><div class="st-lb">Đồ dùng (${P.gear.length})</div><div class="gl">${P.gear.map(g=>A.gear(g,{nocost:true,cls:'sm'})).join('')||'<div class="iv-empty">Chưa có</div>'}</div></div>
+        <div class="st-res"><div class="st-lb">Dự trữ (${P.res.length})</div>${P.res.length?`<button type="button" class="res-stack" data-resview="${i}" title="Bấm để xem tất cả thẻ dự trữ">${A.parkCard(P.res[P.res.length-1],{small:true,cls:'sm'})}${P.res.length>1?`<span class="rs-n">${P.res.length}</span>`:''}</button>`:'<div class="iv-empty">Trống</div>'}</div>
+        <div class="st-parks"><div class="st-lb">Phong cảnh đã mua (${P.parks.length}) <small>${['F','M','S','W','A'].map(k=>A.tok(k,13)+sy[k]).join(' ')}</small></div><div class="row sm">${P.parks.map(pid=>A.parkCard(pid,{small:true,cls:'sm done'})).join('')||'<div class="iv-empty">Chưa mua thẻ nào</div>'}</div></div>
+      </div></section>`; }
   function sound(S,ME){ if(!S.fx||S.fx.n===lastFx) return; const first=lastFx===0; lastFx=S.fx.n; if(first) return; try{ if(typeof SFX==='undefined') return; const t=S.fx.t;
     if(t==='move') SFX.stone(); else if(t==='park') SFX.chime(); else if(t==='photo') SFX.flip(); else if(t==='gear') SFX.draw(); else if(t==='can') SFX.pop(); else if(t==='season') SFX.horn(); else if(t==='over') SFX.fanfare&&SFX.fanfare(); }catch(e){} }
   function clickTo(to,ok){ const S=S0, ME=ME0; const m=DM.legalMoves(S,ME).find(x=>x.h===selH&&x.to===to); if(!m) return; if(m.fire&&!ok){ fireAsk={h:selH,to}; render(S0,ME0,api); return; } fireAsk=null; api.act({t:'move',h:selH,to}); }

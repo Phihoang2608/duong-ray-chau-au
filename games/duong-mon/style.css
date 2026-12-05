@@ -895,3 +895,85 @@ body.dm-phone .dd-x{font-size:12px}
 .dm-zm .dm-ov,.dm-zm .dm-dice,.dm-zm .dm-zoom,.dm-zm .dmdice{zoom:calc(1/var(--dmz,1))}
 .dm-zm .dm-zoom{left:6px;bottom:8px;padding:4px;gap:4px}.dm-zm .dm-zoom button{width:38px;height:38px;font-size:20px}
 html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!important}
+
+/* ===== Bàn chơi kiểu Parks: khu chung ở giữa, bảng cá nhân mọi người xếp đều bên dưới (2–5 người) ===== */
+.dm-table{--gap:14px;display:flex;flex-direction:column;gap:var(--gap)}
+.dm-table>.dm-hint{margin:0}
+.dm-table .dm-center{position:relative;padding:14px;border-radius:26px;background:#f6efdf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='%23e6dabb' stroke-width='1.3'%3E%3Cpath d='M-10 50 C50 15 110 90 230 40'/%3E%3Cpath d='M-10 110 C60 70 120 150 230 100'/%3E%3Cpath d='M-10 170 C50 130 130 210 230 160'/%3E%3C/g%3E%3C/svg%3E");box-shadow:0 0 0 2px #e2d3ad,0 10px 28px rgba(70,50,20,.18)}
+.dm-table .dm-center>.dm-up{margin-top:0}
+.dm-table .dm-center>.dm-map-wrap{margin-top:var(--gap)}
+.dm-seats{display:grid;gap:var(--gap);align-items:stretch;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.dm-seats.n1{--n:1}.dm-seats.n2{--n:2}.dm-seats.n3{--n:3}.dm-seats.n4{--n:4}.dm-seats.n5{--n:5}
+.dm-seat{container-type:inline-size;position:relative;display:flex;flex-direction:column;gap:10px;padding:12px 12px 14px;border-radius:22px;min-width:0;
+  background:#f3ead6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23dccdaa' stroke-width='1.2'%3E%3Cpath d='M-10 40 C40 10 80 70 170 30'/%3E%3Cpath d='M-10 80 C50 50 90 110 170 70'/%3E%3Cpath d='M-10 120 C40 90 100 150 170 110'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow:inset 0 6px 0 var(--pc),0 0 0 2px color-mix(in srgb,var(--pc) 45%,#e2d3ad),0 6px 18px rgba(60,40,10,.16)}
+.dm-seat.me{box-shadow:inset 0 6px 0 var(--pc),0 0 0 3px var(--pc),0 8px 22px rgba(60,40,10,.24)}
+.dm-seat.turn{animation:stTurn 1.6s ease-in-out infinite}
+@keyframes stTurn{50%{box-shadow:inset 0 6px 0 var(--pc),0 0 0 4px var(--pc),0 0 22px 4px color-mix(in srgb,var(--pc) 60%,transparent)}}
+.st-hd{display:flex;align-items:center;gap:8px;padding-top:4px;min-width:0}
+.st-av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pc) 22%,#fff);box-shadow:0 0 0 2px var(--pc)}
+.st-nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.st-nm b{font:800 16px "Baloo 2",sans-serif;color:#3b2f1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-nm small{font-size:11.5px;color:#7a6a4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-badges{display:flex;gap:2px}.st-badges i{display:flex}
+.st-turn{flex:none;font:800 11px "Baloo 2",sans-serif;color:#fff;background:#d9662b;border-radius:20px;padding:3px 8px}.st-turn.off{background:#8a8170}
+.st-sc{flex:none;font:800 22px "Baloo 2",sans-serif;color:#2f6b34;background:#fff;border-radius:14px;padding:0 10px;box-shadow:0 0 0 2px #cfe3c4}.st-sc small{font-size:12px;margin-left:1px}
+.st-lb{font:800 11px "Baloo 2",sans-serif;letter-spacing:.7px;text-transform:uppercase;color:#7a5a3a;margin-bottom:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.st-lb small{text-transform:none;letter-spacing:0;font-weight:700;color:#8a7656}.st-lb small.over{color:#c0392b}
+/* thân bảng cá nhân: một lưới, đổi cách xếp theo độ rộng bảng (số người) */
+.st-body{display:grid;gap:8px;align-items:stretch;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"bottle pack" "pas fire" "gear gear" "res parks"}
+.st-bottle{grid-area:bottle}.st-pack{grid-area:pack}.st-pas{grid-area:pas}.st-fire{grid-area:fire}.st-gear{grid-area:gear}.st-res{grid-area:res}.st-parks{grid-area:parks}
+.st-body>div{background:rgba(255,255,255,.55);border-radius:16px;padding:8px;box-shadow:0 0 0 1.5px #e6d9b8;min-width:0}
+.st-nm{text-align:left}
+.st-bottle .crows{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.st-bottle .crows{zoom:.9}
+.st-pack .bp-bar{display:block;margin:-2px 0 8px}
+.st-tk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st-tk .tkc2{justify-content:space-between;padding:3px 10px 3px 4px}.st-tk .tkc2 b{font:800 17px "Baloo 2",sans-serif;color:#3b2f1c}.st-tk .tkc2.z{opacity:.5}
+.st-pas,.st-fire{display:flex;flex-direction:column;align-items:center}.st-pas .st-lb,.st-fire .st-lb{align-self:flex-start}
+.st-pas .pcl{zoom:.78}
+.st-fire .fsw{width:70px;height:64px;margin:auto}
+.st-gear .gl{gap:5px}.st-gear .gc{zoom:.6}
+.st-parks .row.sm{display:flex;flex-wrap:wrap;gap:5px}.st-parks .pc.sm{width:84px}.st-res .pc.sm{width:84px}
+.st-res .res-stack{padding:4px 6px 0 0}
+.dm-seat .iv-empty{font-size:12px;color:#9a8a6a;font-style:italic;padding:4px 2px}
+/* 2 người: bảng rộng, xếp ngang */
+@container (min-width:560px){
+  .st-body{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"bottle pack pas fire" "bottle gear gear gear" "res parks parks parks"}
+  .st-body{grid-template-columns:auto minmax(170px,1fr) auto auto}
+  .st-tk .tkc2{padding:2px 8px 2px 3px}.st-tk svg{width:28px;height:28px}
+  .st-parks .pc.sm,.st-res .pc.sm{width:96px}
+}
+/* 4–5 người: bảng hẹp nhưng vẫn 2 cột cho đỡ cao */
+@container (max-width:300px){
+  .st-body{gap:6px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pack pack" "bottle pas" "bottle fire" "gear res" "parks parks"}
+  .st-body>div{padding:6px;border-radius:12px}
+  .st-bottle .crows{zoom:.66}
+  .st-tk{grid-template-columns:repeat(3,1fr);gap:3px}.st-tk .tkc2{padding:1px 5px 1px 1px}.st-tk svg{width:20px;height:20px}.st-tk .tkc2 b{font-size:13px}
+  .st-sc{font-size:18px;padding:0 7px}.st-nm b{font-size:14px}.st-av{width:32px;height:32px}
+  .st-pas .pcl{zoom:.44}.st-fire .fsw{width:52px;height:48px}
+  .st-lb{font-size:9.5px;margin-bottom:4px;letter-spacing:.3px}
+  .st-res .pc.sm,.st-parks .pc.sm{width:62px!important;font-size:8px}.st-res .pc.sm .pk-art,.st-parks .pc.sm .pk-art{height:44px}.st-gear .gc{zoom:.45}
+  .dm-seat{padding:10px 8px 10px;gap:7px}
+}
+/* 3–4 người */
+@container (min-width:301px) and (max-width:559px){
+  .st-bottle .crows{zoom:.85}
+  .st-tk .tkc2{padding:2px 7px 2px 3px}.st-tk svg{width:26px;height:26px}
+}
+.dm-table>.dm-log{margin:0}
+.dm-table .dm-left{justify-content:space-between}
+
+/* khu chung gọn: bình nước + mùa | thẻ phong cảnh | đồ dùng + cắm trại — một hàng */
+.dm-table .dm-up.t2{display:grid!important;grid-template-columns:205px minmax(0,1.05fr) minmax(0,1fr)!important;grid-template-areas:none!important;gap:10px;align-items:stretch}
+.dm-table .dm-up.t2>*{grid-area:auto!important;grid-column:auto!important;margin:0}
+.dm-table .dm-up.t2 .dm-left{display:flex!important;flex-direction:column!important;gap:8px;justify-content:space-between}
+.dm-table .dm-up.t2 .dm-left>*{flex:none!important}
+.dm-table .dm-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dm-table .dm-right>.pn{margin:0}
+.dm-table .dm-right .pn.camp{padding:6px 8px}.dm-table .dm-right .pn.camp h4{display:none}
+.dm-table .dm-right .cbar{gap:5px;padding:5px}.dm-table .dm-right .cc{min-height:40px;padding:2px}.dm-table .dm-right .cc-in{zoom:.78}
+.dm-table .dm-left .cans .chips{flex-direction:column;align-items:flex-start;gap:4px}
+/* điện thoại thu phóng: bỏ các luật màn hẹp để giữ đúng bố cục máy tính */
+.dm-zm .dm-map-wrap{flex-direction:row!important;align-items:stretch}
+.dm-zm .mp-end{width:250px!important;flex-direction:column!important;flex-wrap:nowrap!important}
