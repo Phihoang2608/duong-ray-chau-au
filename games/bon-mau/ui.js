@@ -90,9 +90,10 @@ const BMUI=(()=>{
 
     /* ---- người chơi khác ---- */
     const opps=[]; for(let k=1;k<n;k++) opps.push((v+k)%n);
-    const oppHtml=opps.map(o=>{ const p=S.seats[o], cnt=S.hand[o].length, turn=S.phase!=='over'&&((S.phase==='play'&&S.cur===o)||(S.phase==='challenge'&&S.ch.to===o)||(S.phase==='swap'&&S.sw.by===o));
+    const nOpp=opps.length;
+    const oppHtml=opps.map((o,j)=>{ const ang=(nOpp===1?90:200-j*(220/(nOpp-1)))*Math.PI/180, px=(50+41*Math.cos(ang)).toFixed(1), py=(53-39*Math.sin(ang)).toFixed(1); const p=S.seats[o], cnt=S.hand[o].length, turn=S.phase!=='over'&&((S.phase==='play'&&S.cur===o)||(S.phase==='challenge'&&S.ch.to===o)||(S.phase==='swap'&&S.sw.by===o));
       const swapT=swapMe, miss=S.catch&&S.catch.seat===o, one=cnt===1;
-      return `<div class="seat mo ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'}">
+      return `<div class="seat mo ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'};left:${px}%;top:${py}%">
         <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
         <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
         ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ UNO!':'UNO'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
@@ -100,11 +101,11 @@ const BMUI=(()=>{
 
     /* ---- giữa bàn ---- */
     const dirTxt=S.dir===1?'↻ Chiều thuận':'↺ Chiều ngược';
-    const table=`<div class="bmtable ${myTurn?'myturn':''}">
-      <div class="piles">
+    const table=`<div class="bmtable ${myTurn?'myturn':''}"><div class="felt"></div>${oppHtml}
+      <div class="tcen"><div class="piles">
         <div class="pile drawp ${myTurn&&S.drew==null?'can':''}" ${myTurn&&S.drew==null?'data-a="draw"':''}><div class="stack">${BMArt.back('pl')}${BMArt.back('pl p2')}${BMArt.back('pl p3')}</div><em>${S.deck.length}</em><small>${P>0&&myTurn?'Chạm để rút '+P:'Chồng rút'}</small></div>
         <div class="pile discp"><div class="ringc c-${S.color}"><div class="stack">${BMArt.card(top,{cls:'pl'})}</div></div>${P>0?`<span class="penb">+${P}</span>`:''}<small><span class="cdot c-${S.color}"></span> ${CN[S.color]}</small></div>
-      </div><div class="dirb">${dirTxt}</div></div>`;
+      </div><div class="dirb">${dirTxt}</div></div></div>`;
 
     /* ---- trạng thái ---- */
     let stat='';
@@ -146,7 +147,6 @@ const BMUI=(()=>{
     const me=S.seats[v];
     root.innerHTML=`<div class="bmv ${S.phase==='over'?'over':''}">
       <div class="bmbar">${feed}</div>
-      <div class="oppr n${opps.length}">${oppHtml}</div>
       ${table}
       <div class="bmstat">${stat}</div>
       <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span></div>
