@@ -1388,3 +1388,9 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 @keyframes ceFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 .ce-n{font:800 18px "Baloo 2",sans-serif;color:#3b2f1c}
 .ce-d{max-width:360px;text-align:center;font-size:15px;line-height:1.4;color:#3b2f1c;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 40%,#fff)}
+
+/* khung chúc mừng: chỉ ưu đãi đã chọn, căn giữa, to */
+.ce-c{width:300px;height:170px;border-radius:20px;background:var(--pbg);box-shadow:0 0 0 4px var(--pc),0 6px 16px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;animation:ceFlip .9s .2s ease-out both}
+.ce-in{min-width:180px;min-height:100px;padding:14px 22px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:6px;zoom:1.15}
+.ce-in>*{flex:none}.ce-in i{font-style:normal;font:800 22px "Baloo 2",sans-serif;color:#8a6a45}
+.ce-card{text-align:center;align-items:center}
