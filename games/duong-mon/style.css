@@ -1486,3 +1486,8 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-logpop .lp-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-10px;background:#fffaf0;padding:4px 0 6px}
 .dm-logpop p{margin:3px 0;padding-bottom:3px;border-bottom:1px dashed #eadfc6}
 .dm-mine .dm-hint{display:block!important;line-height:1.4!important;align-self:center}
+/* lều nhỏ, không phát sáng, không đè người */
+.dm-table .d3-b .d3-camp svg{width:30px!important;height:25px!important}
+.d3-b .d3-camp{transform:translate(-50%,1px)!important}
+.d3-b .d3-camp.cq-pick{background:none!important;box-shadow:none!important;animation:none!important;padding:0!important;filter:none}
+.d3-b .d3-camp.cq-pick::after{display:none}
