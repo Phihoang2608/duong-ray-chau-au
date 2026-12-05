@@ -1394,3 +1394,13 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .ce-in{min-width:180px;min-height:100px;padding:14px 22px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:6px;zoom:1.15}
 .ce-in>*{flex:none}.ce-in i{font-style:normal;font:800 22px "Baloo 2",sans-serif;color:#8a6a45}
 .ce-card{text-align:center;align-items:center}
+
+/* mặt sau thẻ Đam mê: phủ màu ba lô, 2 ưu đãi trong 2 ô trắng, ngăn bằng "/" */
+.pc.pcl.up{padding:12px!important;display:flex!important;align-items:center;justify-content:center}
+.pc.pcl.up .pc-ic.fr{flex:1;height:100%;display:flex!important;align-items:center;justify-content:center;gap:6px;background:none!important;box-shadow:none!important;transform:none!important}
+.pc.pcl.up .op{flex:1;height:100%;display:flex;align-items:center;justify-content:center;gap:3px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.15);opacity:1!important;filter:none!important;transform:none!important}
+.pc.pcl.up .op>*{transform:none!important}
+.pc.pcl.up .op.on{box-shadow:0 0 0 3px var(--pcc),0 0 12px rgba(255,215,90,.9)}
+.pc.pcl.up .op.off{opacity:.35!important;filter:grayscale(.8)!important}
+.pc.pcl.up .or{flex:none;font:800 24px "Baloo 2",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.pc.pcl.up .pc-star,.pc.pcl.up::before{display:none!important}
