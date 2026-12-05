@@ -1246,3 +1246,5 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-seat:not(.big) .st-res .fan,.dm-seat:not(.big) .st-parks .fan{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:8px!important}
 .dm-seat:not(.big) .st-res .fan .pk,.dm-seat:not(.big) .st-parks .fan .pk{width:auto!important}
 .dm-seat:not(.big) .fan .pk .pk-cost{zoom:.95}
+.res-ic{vertical-align:middle;flex:none}button .res-ic{margin-right:3px}.d3-bd .res-ic{margin:0 2px}.dm-table .d3-b .d3-bd svg.res-ic{width:20px!important;height:28px!important}
+.d3-b .mb-or{display:inline!important}

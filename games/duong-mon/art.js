@@ -3,20 +3,20 @@ const DMART=(()=>{
   let UID=0; const uid=()=>'d'+(UID++).toString(36);
   const rnd=seed=>{ let s=seed*9301+49297; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; };
   /* ---------- token ---------- */
-  const TCOL={F:'#5a9e3f',M:'#e0612c',S:'#f7b52a',W:'#1fb3d1',A:'#a86a43',P:'#fffaf0'};
+  const TCOL={F:'#5a9e3f',M:'#e0612c',S:'#f7b52a',W:'#1fb3d1',A:'#7a5ac0',P:'#fffaf0'};
   /* Token phẳng: chính hình dạng là token (không có nền tròn), viền sáng + bóng nhẹ */
   const SHAPE={
     F:'M0 -13.5 L6 -6 H3.5 L8.5 0 H5 L11 7 H2 V12.5 H-2 V7 H-11 L-5 0 H-8.5 L-3.5 -6 H-6 Z',
     M:'M-13 11 L-6.5 -2 L-4 1.5 L1 -12.5 L5 -5 L7 -7.5 L13 11 Z',
     S:'',
     W:'M0 -13.5 C4.5 -6.5 9.5 -1 9.5 4 A9.5 9.5 0 0 1 -9.5 4 C-9.5 -1 -4.5 -6.5 0 -13.5 Z',
-    A:'M-11 -1 C-11 -4 -8 -5 -4 -5 L5 -5 L7 -8 L6.5 -12 L8 -12 L8.6 -9 L10 -13 L11.4 -12.5 L10 -8.6 L12.5 -10 L13 -8.8 L10 -6.5 L12.8 -4.6 L12 -3 L9 -3.6 L7.5 0 L7.5 2 L8.6 11 L6.4 11 L5 4 L-5 4 L-6 11 L-8.2 11 L-8.6 3 C-10.4 2 -11 1 -11 -1 Z'};
+    A:'M-12.5 -1 C-12.5 -7 -7 -9.5 -1 -9.5 C2 -9.5 3.5 -9 5 -8 C6.5 -10.5 9.5 -11 11.5 -9.5 C13 -8.3 13 -5.5 12.6 -3 C12.2 0 12.6 3 13.2 5.5 C13.5 7 12.8 8.3 11.5 8 C10.6 7.8 10.6 6.8 11 6 C10.2 3.6 9.6 1.5 8.8 0 L8 1 L8 11 L5.4 11 L5 5 L-4.5 5 L-5 11 L-7.6 11 L-8 4.4 C-9.5 4 -10.6 3 -11.3 2 L-12.8 4.5 L-13.5 4 L-12.2 0.8 C-12.4 0.2 -12.5 -0.4 -12.5 -1 Z'};
   function sunPath(){ let d=''; for(let i=0;i<16;i++){ const r=i%2?7.6:13.2, a=Math.PI*2*i/16-Math.PI/2; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)+' '; } return d+'Z'; }
   SHAPE.S=sunPath();
   const DETAIL={
     F:'', M:'<path d="M1 -12.5 L-1.6 -7.2 L0.6 -8 L1.6 -6.4 L3 -8.8 Z" fill="#fff" opacity=".85"/>',
     S:'<circle r="5.2" fill="#ffe089"/>', W:'<path d="M-4.5 3 A5 5 0 0 0 0 8.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/>',
-    A:'<circle cx="9.6" cy="-5.4" r=".9" fill="#3a2414"/>'};
+    A:'<path d="M5 -7.5 C2.5 -7 1.6 -3.6 2.6 -1 C3.6 1.2 6.4 1.2 7.6 -0.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/><circle cx="10.2" cy="-6.2" r="1" fill="#2a1d40"/><path d="M12.2 -2.4 L14.2 -1.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>'};
   const ICON={P:'<rect x="-10" y="-12" width="20" height="24" rx="1.6" fill="#fffaf0" stroke="#c9b894" stroke-width="1"/><rect x="-8" y="-10" width="16" height="15" fill="#f3a04a"/><rect x="-8" y="-10" width="16" height="6" fill="#e0612c"/><circle cx="3" cy="-3" r="3.2" fill="#ffe089"/><path d="M-8 5 L-3 -2 L0 1.5 L2.5 -0.5 L8 5 Z" fill="#6b3f2a"/><path d="M-3 -2 L-4.4 0 L-2.6 -0.6 Z" fill="#fff"/>'};
   function tok(k,s){ s=s||26;
     if(k==='P'||!SHAPE[k]) return `<svg class="tk" width="${s}" height="${s}" viewBox="-14 -14 28 28">${ICON.P}</svg>`;
@@ -73,7 +73,7 @@ const DMART=(()=>{
   const SITE_ICON={dau:'<path d="M6 28 L16 8 L26 28 Z" fill="#fff"/><rect x="14" y="20" width="4" height="8" fill="#2f5d3a"/>',cuoi:'<path d="M3 28 Q3 11 16 6 Q29 11 29 28 Z" fill="#ffcf5a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 28 V20 Q11 15 16 14 Q21 15 21 20 V28 M11 21.5 H21" fill="none" stroke="#8a4a2a" stroke-width="2"/>',
     rung:null,nui:null,thunglung:null,bien:null,thac:null,ngam:'<circle cx="16" cy="18" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="18" r="3" fill="#fff"/><rect x="10" y="7" width="12" height="5" rx="2" fill="#fff"/>',
     hoangda:null,nhanghi:'<path d="M4 16 L16 6 L28 16 V28 H4 Z" fill="#fff"/><rect x="13" y="19" width="6" height="9" fill="#8a5a33"/>',quansat:'<path d="M10 28 L13 10 H19 L22 28 M12 18 H20" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M8 10 L16 4 L24 10 Z" fill="#fff"/>',song:'<path d="M4 12 q6 -5 12 0 t12 0 M4 20 q6 -5 12 0 t12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
-  const SITE_COL={dongvat:'#a86a43',xucxac:'#7a5ab0',cho:'#c76a2a',tram:'#2f5d3a',dau:'#3d6b4a',cuoi:'#8a4a2a',rung:'#3f7a45',nui:'#6d6b7a',thunglung:'#d89a1f',bien:'#2f7dc4',thac:'#3a9a9a',ngam:'#7a5ab0',hoangda:'#c25a1f',nhanghi:'#a0522d',quansat:'#5a6f8a',song:'#2a8aa8'};
+  const SITE_COL={dongvat:'#7a5ac0',xucxac:'#7a5ab0',cho:'#c76a2a',tram:'#2f5d3a',dau:'#3d6b4a',cuoi:'#8a4a2a',rung:'#3f7a45',nui:'#6d6b7a',thunglung:'#d89a1f',bien:'#2f7dc4',thac:'#3a9a9a',ngam:'#7a5ab0',hoangda:'#c25a1f',nhanghi:'#a0522d',quansat:'#5a6f8a',song:'#2a8aa8'};
   const SITE_TOK={rung:['F'],nui:['M'],thunglung:['S','S'],bien:['W','W']};
   function site(k,o){ o=o||{}; const ic=SITE_ICON[k]; const toks=SITE_TOK[k];
     const icon=toks?`<span class="st-tk">${toks.map(x=>tok(x,22)).join('')}</span>`:`<svg width="30" height="30" viewBox="0 0 32 32">${ic}</svg>`;
@@ -89,7 +89,7 @@ const DMART=(()=>{
     const site=s=>`<span class="gv-site" style="--sc:${SITE_COL[s]||'#6b8f4a'}">${stopBadge(s)}</span>`;
     switch(g.k){
       case 'disc': return `${pkX()}<span class="gv-minus">−</span>${tok(g.x,22)}`;
-      case 'resv': return `<span class="gv-res">${parkIcon(16)}</span><span class="gv-minus">−</span>${pent(1,20)}`;
+      case 'resv': return `<span class="gv-res">${resIcon(18)}</span><span class="gv-minus">−</span>${pent(1,20)}`;
       case 'sub': return `${tok(g.y,22)}<span class="gv-eq">=</span>${tok(g.x,22)}`;
       case 'site': return `${site(g.s)}${ar}${tok(g.x,22)}`;
       case 'photo': return `${tok('P',22)}${ar}${tok(g.x,22)}`;
@@ -235,7 +235,7 @@ const DMART=(()=>{
     if(k==='dongvat') return `${pent(1,22)}<span class="mb-or">›</span>${tok('A',24)}`;
     if(k==='xucxac') return die(26,5);
     if(k==='cho') return `${tok('S',18)}<span class="mb-or">›</span>${bootIcon(22)}`;
-    if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span><span class="mb-res">Dự trữ</span>`;
+    if(k==='tram') return `${parkIcon(18)}<span class="mb-or">/</span>${resIcon(20)}`;
     return `<svg width="26" height="26" viewBox="0 0 32 32" class="mb-svg">${SITE_ICON[k]||''}</svg>`; }
   function canSmall(sz){ const s=sz||16; return `<svg width="${s}" height="${Math.round(s*1.37)}" viewBox="0 0 34 42"><rect x="12" y="1.5" width="10" height="6" rx="2" fill="#7a5a3a"/><path d="M9 10 H25 Q31 10 31 17 V36 Q31 40 27 40 H7 Q3 40 3 36 V17 Q3 10 9 10 Z" fill="#1fb3d1" stroke="#fff" stroke-width="2"/></svg>`; }
   /* ---------- ĐỒ CỦA NGƯỜI CHƠI: bình nước và ba lô ---------- */
@@ -269,6 +269,8 @@ const DMART=(()=>{
       <path d="M52 52 L60 44 L68 52 L60 60 Z" fill="#e8c36a" stroke="#8a6a2a" stroke-width="1.2"/></svg>`; }
   function bootIcon(s){ s=s||28; return `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M8 4 H17 V17 L27 20 Q30 21 30 25 V27 H5 Q3 27 3 25 V20 Q3 17 6 16 Z" fill="#c76a2a" stroke="#fff" stroke-width="1.4"/><path d="M3 27 H30 V29 H3 Z" fill="#5a3a22"/><path d="M9 9 H15 M9 12 H15" stroke="#ffd36a" stroke-width="1.6"/></svg>`; }
   /* token thẻ phong cảnh: huy hiệu khiên xanh có cây thông + dãy núi (khác hẳn token Ảnh) */
+  /* ký hiệu Dự trữ: 1 lá thẻ phong cảnh úp (giống chồng bài) */
+  function resIcon(s){ s=s||22; const id=uid(); return `<svg class="res-ic" width="${Math.round(s*.72)}" height="${s}" viewBox="0 0 36 50" style="filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0e4"/><stop offset=".5" stop-color="#5fc8b4"/><stop offset="1" stop-color="#2a9a8e"/></linearGradient></defs><rect x="1" y="1" width="34" height="48" rx="4" fill="url(#${id})" stroke="#fffbe8" stroke-width="2"/><circle cx="26" cy="11" r="3.4" fill="#fff6d0"/><path d="M2 36 L12 22 L17 29 L23 19 L34 36 Z" fill="#1f7f78"/><path d="M2 40 Q11 34 18 38 T34 36 V48 H2 Z" fill="#17665f"/></svg>`; }
   function parkIcon(s){ s=s||28; return `<svg width="${s}" height="${s*1.15}" viewBox="0 0 32 37" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))"><path d="M16 1.5 L29 6 V18 Q29 29 16 35.5 Q3 29 3 18 V6 Z" fill="#2f6b3a" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 23 L12 15 L15 19 L19.5 12.5 L25.5 23 Z" fill="#e8c36a"/><path d="M19.5 12.5 L17.6 15.3 L19.5 14.6 L21.2 15.6 Z" fill="#fff"/><path d="M11 25.5 L13.5 21 H12.4 L14.6 17.5 L16.8 21 H15.7 L18.2 25.5 Z" fill="#fff"/><rect x="14" y="25.5" width="1.4" height="2.2" fill="#fff"/></svg>`; }
-  return {boardBottle,boardPack,PAS_COL,PCOL,gearBack,campBar,campIc,pent,fireSign,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
+  return {resIcon,boardBottle,boardPack,PAS_COL,PCOL,gearBack,campBar,campIc,pent,fireSign,bolt,iaIcon,bug,badge,canTok,canRow,seasonTile,pasCard,die,diceFace,mapBg,stopBadge,bottle,backpack,bootIcon,parkIcon,BIO,tok,tent,canReward,camera,firstMark,hiker,fire,parkCard,cardBack,site,gear,canteen,seasonCard,scene,shade};
 })();
