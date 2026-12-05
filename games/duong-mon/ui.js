@@ -147,7 +147,12 @@ const DMUI=(()=>{
     if(pd.k==='place') return `<div class="dm-sheet"><h4>Đặt Bình nước ${cdown(pd)}</h4><div class="plc"><div class="plc-tok">${A.canTok(pd.cid)}<small>Token vừa nhận</small></div><div><p>Bấm vào 1 ô trống để đặt. Hết giờ: tự đặt vào ô trống đầu tiên, lấp theo hàng ngang rồi mới xuống hàng dưới.</p><div class="crows">${P.cans.map((row,r)=>A.canRow(row,P.rowUsed[r],{pick:r})).join('')}</div></div></div></div>`;
     if(pd.k==='pay') return `<div class="dm-sheet"><h4>Điểm Động vật ${cdown(pd)}</h4><p>Chọn 1 tài nguyên để đổi lấy ${A.tok('A',20)}. Hết giờ: tự đổi loại tài nguyên bạn đang có nhiều nhất (trừ Động vật).</p>${picker(P,1,{noA:true})}<div class="btns"><button class="b go" data-pay="1" ${sum(pick)===1?'':'disabled'}>Đổi</button></div></div>`;
     if(pd.k==='freeg') return `<div class="dm-sheet"><h4>${A.bootIcon(22)} = 0 ${cdown(pd)}</h4>${gearBox(S,ME,P)}</div>`;
-    if(pd.k==='passion'){ const p=DM_PAS[P.pas]; return `<div class="dm-sheet pf"><h4>${A.flipIc(22)} ${p.name}</h4><div class="pf-ops"><button class="b pf-op" data-pflip="gear" title="${DM_PAS_GEAR(p)}">${A.pasGearIc(P.pas,26)}</button><span class="pf-or">/</span><button class="b pf-op" data-pflip="end" title="${DM_PAS_END(p)}">${A.pasEndIc(P.pas,26)}</button></div></div>`; }
+    if(pd.k==='passion'){ const p=DM_PAS[P.pas], bg=['#ffd974','#5bd0e6','#87be75','#ec8b60','#9b82d3'][p.col], pc=pcol(ME);
+      return `<div class="dm-ov pfov"><div class="ce-card pfc" style="--pc:${pc}"><div class="ce-t">★ Hoàn thành Đam mê! ★</div><div class="ce-n">${api.esc(p.name)} · chọn 1</div>
+        <div class="pf-two" style="--pbg:${bg}">
+          <button type="button" class="pf-o" data-pflip="gear"><span class="pf-box">${A.pasGearIc(P.pas,34)}</span><span class="pf-d">${api.esc(DM_PAS_GEAR(p))}</span></button>
+          <button type="button" class="pf-o" data-pflip="end"><span class="pf-box">${A.pasEndIc(P.pas,34)}</span><span class="pf-d">${api.esc(DM_PAS_END(p))}</span></button>
+        </div></div></div>`; }
     if(pd.k==='act'){ const w=pd.where, end=w==='end';
       if(w==='park') endMode='park'; else if(w==='shop') endMode='gear'; else if(pd.chain) endMode='park';
       const lbl={park:'Đổi tài nguyên lấy thẻ',photo:'Chụp ảnh',gear:'Mua thẻ chức năng'};

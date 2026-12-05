@@ -1411,3 +1411,15 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .pc.pcl.up .op>*{zoom:1.15}
 .pc.pcl.up .or{display:none!important}
 .pc.pcl.up .op.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pcc),0 0 14px rgba(255,215,90,.9)!important}
+
+/* chọn ưu đãi khi hoàn thành Đam mê: kiểu khung chúc mừng, bấm thẳng vào ô */
+.pfov{display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.35)}
+.pfc{max-width:min(640px,94vw)}
+.pf-two{display:flex;gap:14px;padding:14px;border-radius:20px;background:var(--pbg);box-shadow:0 0 0 4px var(--pc),0 6px 16px rgba(0,0,0,.2)}
+.pf-o{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;padding:0;font:inherit}
+.pf-box{min-width:200px;min-height:96px;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.pf-box i{font-style:normal;font:800 22px "Baloo 2",sans-serif;color:#8a6a45}
+.pf-o:hover .pf-box{transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pc),0 0 18px rgba(255,215,90,.9)}
+.pf-d{max-width:220px;font-size:13.5px;line-height:1.35;color:#2a1d10;background:rgba(255,255,255,.85);border-radius:10px;padding:5px 10px}
+.pf-box>*{zoom:1.9}.pf-box i{zoom:1.4!important}
+.pz{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none}.pz svg{position:absolute;inset:0;width:100%!important;height:100%!important}.pz b{position:relative;font:800 13px/1 "Baloo 2",sans-serif;color:#3b2f1c;margin-top:2px}
