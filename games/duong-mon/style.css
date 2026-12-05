@@ -1550,3 +1550,5 @@ body.dm-phone .dmdice.onboard .dd-board{zoom:.55!important}
 .dm-zm .dm-zoom{left:auto!important;right:6px;bottom:6px!important;padding:3px!important;gap:3px!important;opacity:.85;background:rgba(255,250,236,.8)}
 .dm-zm .dm-zoom button{width:30px!important;height:30px!important;font-size:17px!important}
 .dm-zm .dm-zoom button[data-zoom="0"]{font-size:14px!important}
+.dm-zbtns{display:inline-flex;gap:4px;flex:none}
+.dm-zbtns .tbtn{min-width:34px;padding-left:8px!important;padding-right:8px!important;font-weight:800;font-size:17px}
