@@ -1271,3 +1271,7 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.cansv{background:linear-gradient(180deg,#e3f3f7,#cfe9f0)!important;box-shadow:0 0 0 2px #a9d6e3!important;gap:6px!important}
 .pn.cansv .cv-t{font:800 13px "Baloo 2",sans-serif;color:#2f6b8a;white-space:nowrap}
 .pn.cansv .cv-t{display:flex;flex-direction:column;align-items:center;gap:2px}
+/* thẻ đồ dùng: hàng công dụng luôn 1 dòng, các thẻ cao bằng nhau, ảnh thẳng hàng */
+.gc-vis{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;height:38px;min-height:0!important;box-sizing:border-box}
+.gc-vis>.gv-in{display:inline-flex;align-items:center;gap:2px;transform-origin:center}
+.pn.gears .row{align-items:stretch!important}.pn.gears .row>.gc{display:flex;flex-direction:column}.pn.gears .row>.gc .gc-vis{margin-top:auto}
