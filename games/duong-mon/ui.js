@@ -176,9 +176,8 @@ const DMUI=(()=>{
       document.querySelectorAll('.dmdice').forEach(x=>x.remove()); const o=document.createElement('div'); o.className='dmdice';
       const who=D.seat===ME?'Bạn':esc(S.seats[D.seat].name);
       const res=D.r.map(r=>{ const d=DM.DICE[r.f]; return `<div class="dd-line">${A.diceFace(r.f,22)}<span>Ra mặt <b>${d.t}</b> → ${d.can?(r.alt?'bình nước đã đầy nên nhận 1 Nước thay thế':'nhận 1 Bình nước (tự chọn ô đặt vào hàng bình nước)'):'nhận '+d.t+' vào ba lô'}.</span></div>`; }).join('');
-      o.innerHTML=`<div class="dd-card" style="--pc:${pcol(D.seat)}"><div class="dd-hd"><b>${who}</b> tung xúc xắc <small>(${esc(D.why)})</small></div><div class="dd-cubes">${D.r.map(r=>cube(r.f)).join('')}</div><div class="dd-out">${res}</div>
-        <div class="dd-leg">${DM.DICE.map((d,i)=>`<span class="${D.r.some(r=>r.f===i)?'hit':''}">${A.diceFace(i,16)}<small>${d.t}</small></span>`).join('')}</div><small class="dd-x">Xúc xắc 6 mặt, mỗi mặt là 1 phần thưởng. Bấm để đóng.</small></div>`;
-      document.body.appendChild(o); o.addEventListener('click',()=>o.remove());
+      o.innerHTML=`<div class="dd-board" style="--pc:${pcol(D.seat)}"><div class="dd-cubes">${D.r.map(r=>cube(r.f)).join('')}</div><div class="dd-who">${who}</div></div>`;
+      document.body.appendChild(o); { const mr=rc('#dm3dSlot')||rc('.dm-map-wrap'); if(mr){ o.classList.add('onboard'); Object.assign(o.style,{left:mr.left+'px',top:mr.top+'px',width:mr.width+'px',height:mr.height+'px'}); } } o.addEventListener('click',()=>o.remove());
       o.querySelectorAll('.dc-in').forEach((c,i)=>{ const f=+c.dataset.f; c.animate([{transform:`rotateX(${720+Math.random()*360}deg) rotateY(${540+Math.random()*360}deg) translateY(-120px)`},{transform:`rotateX(${Math.random()*40}deg) rotateY(${Math.random()*40}deg) translateY(10px)`,offset:.8},{transform:DIE_ROT[f]}],{duration:1300,delay:i*150,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}); });
       try{ SFX.clack&&SFX.clack(2); }catch(e){}
       setTimeout(()=>o.classList.add('done'),1400); setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),500); },window.DM_PHONE?6500:5200);
@@ -186,7 +185,7 @@ const DMUI=(()=>{
     if(S.gx&&S.gx.n!==lastGx){ lastGx=S.gx.n; {
       const src=dieRect&&diceDelay?dieRect:(S.fx&&S.fx.t==='move'?rc(`.d3-b[data-i="${S.fx.to}"]`)||rc('#dm3dSlot'):rc('#dm3dSlot')||rc('.dm-hint'));
       const by={}; S.gx.list.forEach(x=>{ const key=x.seat+':'+x.k; by[key]=(by[key]||0)+x.n; });
-      let j=0; Object.entries(by).forEach(([key,n])=>{ const [seat,k]=key.split(':'); const to=(+seat===ME&&rc('.iv-pack .tk-row'))||rc(`.pl[data-view="${seat}"]`);
+      let j=0; Object.entries(by).forEach(([key,n])=>{ const [seat,k]=key.split(':'); const to=rc(`.dm-table .dm-seat[data-seat="${seat}"] .sb-bp`)||rc(`.dm-seat[data-seat="${seat}"]`)||rc(`.pl[data-view="${seat}"]`);
         for(let c=0;c<Math.min(n,5);c++) flyTok(src,to,k,diceDelay+(j++)*140); popBadge(to,k,n,diceDelay+j*140+900); }); } } }
   /* máy tính: rê chuột vào thẻ/ô là hiện giải thích ngay, không cần bấm */
   (function(){ if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
@@ -256,7 +255,7 @@ const DMUI=(()=>{
   function seat(S,i,ME,sc,big){ const P=S.P[i], esc=api.esc, mine=i===ME, sy=DM.syms(P), col=pcol(i), E=S.trail.length-1, n=DM.tokN(P);
     const turn=S.turn===i&&S.phase==='play', done=P.h[0]>=E&&P.h[1]>=E;
     const where=x=>x===0?'Đầu đường':x>=E?'Cuối đường':DM_SITE_N[S.trail[x]];
-    return `<section class="dm-seat ${big?'big':''} ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
+    return `<section data-seat="${i}" class="dm-seat ${big?'big':''} ${mine?'me':''} ${turn?'turn':''} ${done&&S.phase==='play'?'done':''}" style="--pc:${col}">
       <header class="st-hd"><span class="st-av">${A.hiker(col,26)}</span><span class="st-nm"><b>${esc(nmOf(S,i,ME))}</b><small>${P.h.map(where).join(' · ')}</small></span>
         <span class="st-hpas" title="Đam mê — bấm để xem">${P.pas!=null?A.pasCard(P.pas,{flip:P.pflip,cls:'sm'}):''}</span>
         <span class="st-hfire" title="${P.fire?'Lửa trại còn cháy: được vào điểm đã có người (dập lửa)':'Lửa trại đã tắt: tới Cuối đường hoặc sang mùa mới để nhóm lại'}"><span class="fsw ${fireFrom(i,P.fire)}" data-fto="${P.fire?'lit':'out'}">${A.fireSign()}</span></span>

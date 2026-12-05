@@ -123,7 +123,7 @@ const DMART=(()=>{
       :`<b>${se.name} (mùa cuối)</b><span>Cuối ván, ai có nhiều biểu tượng <i>${DM_TN[se.need]}</i> nhất in trên các thẻ phong cảnh đã mua được cộng <i>3 điểm</i>.</span><span>Hòa nhau thì tất cả người hòa đều được 3 điểm.</span>`;
     return `<div class="stile st2 s${se.s} ${o.cls||''}" style="--tc:${SEA_COL[se.s]}" data-seainfo="1"><span class="st-tip">${tip}</span>${seaArt(se.s)}<span class="stl-n">${se.name}</span><span class="stl-r">${se.s<2?'':`<span class="st-pk">${parkIcon(14)}</span>`}${tok(se.need,26)}<span class="st-max">most</span><i>›</i>${rew}</span></div>`; }
   function seasonCard(sid){ return seasonTile(sid); }
-  const PCOL=['#f2b51a','#2fa3d8','#3f9a45','#d9393a','#7a5ac0'], PAS_COL=DM_PAS.map(p=>PCOL[p.col]);
+  const PCOL=['#f2b51a','#2fa3d8','#3f9a45','#e0612c','#7a5ac0'], PAS_COL=DM_PAS.map(p=>PCOL[p.col]);
   const ptsC=n=>`<span class="pz"><svg viewBox="0 0 24 24"><path d="M12 1.2l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L12 17.7l-6.5 3.4 1.3-7.2L1.5 8.8l7.3-1z" fill="#f2c43a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>${n}</b></span>`, nX=n=>n>1?`<span class="nx">${n}×</span>`:'';
   const pkX=x=>`<span class="pkx">${parkIcon(18)}${x?`<span class="pkx-t">${tok(x,13)}</span>`:''}</span>`;
   function pasReqIc(p){ const r=p.req; return ({park:()=>nX(r.n)+pkX(r.x), sym:()=>nX(r.n)+tok(r.x,20)+`<span class="sm-pk">${parkIcon(13)}</span>`, gear:()=>nX(r.n)+bootIcon(20), wph:()=>tok('A',20)+'<i>›</i>'+tok('P',20), ia:()=>nX(r.n)+pkX()+bolt(16)})[r.k](); }

@@ -1336,3 +1336,28 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .d3-b .d3-bd.cq-pick::after{left:-26px;top:50%;margin:-9px 0 0;border:9px solid transparent;border-left:14px solid #e0612c;border-right:0;animation:cqArrX .8s ease-in-out infinite alternate}
 @keyframes cqArrX{to{transform:translateX(5px)}}
 .d3-b .d3-bd.cq-pick{position:relative}
+
+/* xúc xắc tung ngay trên bàn chơi */
+.dmdice.onboard{position:fixed;inset:auto;background:none!important;padding:0!important;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:none}
+.dmdice.onboard .dd-board{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:auto}
+.dmdice.onboard .dd-cubes{padding:0!important;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.dmdice.onboard .dd-who{font:800 13px "Baloo 2",sans-serif;color:#fff;background:var(--pc);border-radius:12px;padding:1px 10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dmdice.onboard.out{opacity:0;transition:opacity .4s}
+/* +N to rõ khi tài nguyên bay vào ba lô */
+.dmbadge b{font-size:16px}
+/* thẻ trong bảng mua ở Cuối đường nhỏ lại, không tràn */
+.dm-sheet .row.sm .pk{width:96px!important;font-size:9px}.dm-sheet .row.sm .pk .pk-art{height:74px!important}.dm-sheet .row.sm .pk .pk-nm{font-size:9px!important;min-height:0}
+.dm-sheet .row.sm .deckwrap .pk.back{width:80px!important;min-height:0!important;height:112px}
+.dm-sheet .row.sm{gap:8px!important;flex-wrap:wrap}
+/* nước đổ vào căng tin: dâng lên ở giọt rồi chảy sang hai bên */
+.sb-w rect.anim{animation:sbFill2 1.3s ease-out both!important;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sbFill2{0%{transform:scale(.22,0)}45%{transform:scale(.22,1)}100%{transform:scale(1,1)}}
+.sbc.anim .wa{animation:sbRing .7s ease-out 1.2s both!important}
+/* thẻ đam mê phủ màu người chơi */
+.pc.pcl{background:var(--pcc)!important;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(0,0,0,.25)!important;padding:8px!important;border:0!important;background-image:none!important}
+.pc.pcl::before,.pc.pcl::after{display:none!important}
+.pc.pcl .pc-cond,.pc.pcl.up .pc-ic{background:#fff!important;border-radius:10px;box-shadow:none!important}
+.pc.pcl .pc-cond .pc-flip{color:var(--pcc)}
+.pc.pcl.up{display:flex;align-items:stretch}.pc.pcl.up .pc-ic{flex:1;display:flex;align-items:center;justify-content:center}
+.pc.pcl .pc-star{color:#fff!important}
+.pc.pcl .pc-cond .pc-ic{transform:scale(1.7)!important;margin:0 18px}.pc.pcl .pc-cond .pc-flip svg{width:44px;height:44px}.pc.pcl.sm .pc-cond .pc-ic{transform:scale(1.4)!important;margin:0 10px}
