@@ -1491,3 +1491,8 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .d3-b .d3-camp{transform:translate(-50%,1px)!important}
 .d3-b .d3-camp.cq-pick{background:none!important;box-shadow:none!important;animation:none!important;padding:0!important;filter:none}
 .d3-b .d3-camp.cq-pick::after{display:none}
+/* PC: bàn chơi vừa khung, chỉ cột ba lô cuộn */
+html.dm-fit,html.dm-fit body{overflow:hidden!important;height:100%}
+html.dm-fit .dm-table.side{align-items:stretch!important;overflow:hidden}
+html.dm-fit .dm-table.side .dm-tmain{overflow:hidden;transform-origin:0 0}
+html.dm-fit .dm-table.side .dm-seats{position:static!important;max-height:none!important;height:100%;margin:0!important;padding:2px 4px 2px 2px!important;border-radius:16px;overflow-y:auto}
