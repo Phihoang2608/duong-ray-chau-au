@@ -1091,3 +1091,4 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .dm-up.t3 .pn.parks .pk:not(.back) .pk-nm{flex:1;display:flex;align-items:center;justify-content:center}
 .dm-up.t3 .pn.parks .pk.back{zoom:.68;align-self:center;margin-left:6px!important}
 .dm-up.t3 .pn.parks .pk.back{order:-1;margin-left:0!important;margin-right:6px!important}
+.dm-table .dm-scol .stile.st2 .stl-n{display:none!important}.dm-table .dm-scol .stile.st2,.dm-table .dm-scol .stile.st2:not(:first-child){min-height:54px!important;justify-content:center!important}
