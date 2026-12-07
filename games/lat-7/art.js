@@ -39,7 +39,7 @@ const L7ART=(()=>{
     return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="${126.8+a[2]*.35}" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" textLength="${a[3]}" lengthAdjust="spacingAndGlyphs">${a[1]}</text>`,'a'+c.t); };
 
   const card=(c,o)=>c.k==='n'?num(c,o):c.k==='m'?mod(c,o):act(c,o);
-  const back=(o={})=>wrap('back '+(o.cls||''),'','fback',bigText('gb','7','#e6a41e','#5a2c00',50,87,62,'#ffe38a'),'back');
+  const back=(o={})=>wrap('back '+(o.cls||''),'','fback','','back');
   const mini=v=>wrap('n sm '+(v>=10?'w2':''),'','f'+v,numSvg(v),'n'+v);
   const miniMod=t=>wrap('m sm','','fm',modSvg(t),t==='×2'?'mx':'m'+String(t).replace('+',''));
   return {COL,DK,card,num,mod,act,back,mini,miniMod};
