@@ -187,3 +187,10 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg.im:not(:only-child){flex:none}
 .fc .tg.en:not(:only-child){flex:1 1 0;overflow:hidden}
 .fc .tg .sg,.fc .tg .sg u,.fc .tg .sg b{color:#0f2349!important;text-shadow:none!important;font-weight:800}
+/* vừa khít nội dung, không để thừa chỗ */
+.fc .ab{justify-content:center;font-size:19px}
+.fc .tg,.fc .tg.im:not(:only-child),.fc .tg.en:not(:only-child){flex:none;min-width:0;height:1.3em;padding:0 .22em;gap:.15em}
+.fc .tg .pi{flex:none}
+.fc .tg.en:has(.sg){flex:1 1 auto;height:auto}
+.card3d .fc .ab{font-size:28px}
+@media (max-width:380px){.fc .ab{font-size:15px}}
