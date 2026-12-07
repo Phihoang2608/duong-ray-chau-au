@@ -11,10 +11,29 @@
   .rk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font:800 18px "Baloo 2",sans-serif;color:#ffd978;letter-spacing:.01em}
   .rk-h small{font:600 12.5px "Be Vietnam Pro",sans-serif;color:#d9b97a}
   .rk-card{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:12px;padding:16px 14px 14px;text-align:center;border-radius:18px;overflow:hidden;
-    background:linear-gradient(160deg,rgba(255,214,120,.10),rgba(255,214,120,.03));box-shadow:inset 0 0 22px rgba(0,0,0,.35)}
-  .rk-card::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.2),transparent);transform:skewX(-18deg);animation:rkSheen 5s ease-in-out infinite;pointer-events:none}
-  @keyframes rkSheen{0%,55%{left:-60%}100%{left:130%}}
-  .rk-fm{position:relative;width:min(100%,300px)}
+    background:radial-gradient(90% 60% at 50% 38%,rgba(120,40,70,.55),rgba(30,8,16,.2) 70%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.18));box-shadow:inset 0 0 22px rgba(0,0,0,.4)}
+  .rk-stage{position:relative;width:min(100%,380px);aspect-ratio:380/350;margin:0 auto}
+  .rk-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .rk-stage .sig{transform-origin:190px 205px;animation:rkTurn 60s linear infinite}
+  @keyframes rkTurn{to{transform:rotate(360deg)}}
+  .rk-stage .st{transform-box:fill-box;transform-origin:center;rotate:var(--r,0deg)}
+  .rk-stage .st.on{filter:drop-shadow(0 0 6px rgba(255,210,80,.95));animation:rkPop .6s cubic-bezier(.2,1.8,.4,1) both,rkTw 2.8s ease-in-out 1s infinite;animation-delay:calc(var(--i)*90ms),calc(1s + var(--i)*.25s)}
+  @keyframes rkTw{50%{transform:scale(1.14)}}
+  .rk-stage .st.off{opacity:.55}
+  .rk-bg{position:absolute;z-index:1;left:22%;top:28%;width:56%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65));animation:rkFloat 3.6s ease-in-out infinite}
+  @keyframes rkFloat{50%{transform:translateY(-3%)}}
+  .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
+  .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
+  .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+  .rk-pb i::after{content:"";position:absolute;right:-4px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(#fff,#ffe58a 55%,transparent 70%)}
+  .rk-pill{display:inline-block;margin-top:9px;padding:5px 22px;border-radius:999px;font-size:14px;color:#ffe9b0;background:linear-gradient(180deg,rgba(255,214,120,.22),rgba(255,214,120,.08));border:1px solid rgba(255,214,120,.55)}
+  .rk-pill b{color:#ffd24a}
+  .rk-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .rk-chip{border-radius:12px;padding:7px 4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,214,120,.28);text-align:center;line-height:1.2}
+  .rk-chip b{display:block;font:800 17px "Baloo 2",sans-serif;color:#ffe9b0}.rk-chip span{font-size:11.5px;color:#d9b97a}
+  .rk-card{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:12px;padding:16px 14px 14px;border-radius:18px;overflow:hidden;text-align:center;
+    background:radial-gradient(90% 60% at 50% 38%,rgba(120,40,70,.55),rgba(30,8,16,.2) 70%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.18));box-shadow:inset 0 0 22px rgba(0,0,0,.4)}
+  .right-rail .stat-card{display:none!important}
   .rk-inf{width:100%}
   .rk-bn{justify-content:space-between}
   .rk-frm{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));z-index:2;pointer-events:none}
@@ -23,7 +42,7 @@
   @keyframes rkFloat{50%{transform:translateY(-4%)}}
   .rk-inf{min-width:0;position:relative;z-index:1}
   .rk-nm{font:800 25px/1.1 "Baloo 2",sans-serif;color:#fff3d6;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-  .rk-sub{font-size:13px;color:#e6cd9c;margin:3px 0 9px}
+  .rk-sub{font-size:13px;color:#e6cd9c;margin:3px 0 4px}.rk-note{font-size:14px;color:#ffe9b0}.rk-note b{font-size:17px;color:#ffd24a}
   .rk-stars{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;justify-content:center}
   .rk-st{flex:1 1 0;max-width:34px;aspect-ratio:1;display:inline-block;filter:drop-shadow(0 0 3px rgba(255,200,70,.75))}
   .rk-st::before{content:"";display:block;width:100%;height:100%;background:url(brand/rank/star-on.webp) center/contain no-repeat}
@@ -57,10 +76,17 @@
   @media(prefers-reduced-motion:reduce){.rk-card::after,.rk-bg,.rk-bar i::after,.rk-st.pop{animation:none!important}}`;
   const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
 
-  const FR=[[640, 416, 0.0969, 0.149, 0.8094, 0.6995], [640, 407, 0.0781, 0.1229, 0.8422, 0.7592], [640, 418, 0.0953, 0.1388, 0.8109, 0.7201], [640, 460, 0.1266, 0.1826, 0.7469, 0.6391], [640, 421, 0.1984, 0.2067, 0.6031, 0.5891], [640, 465, 0.1797, 0.2473, 0.6391, 0.5054]];   // [w,h,hx,hy,hw,hh] của 6 khung (hx..hh là lỗ trống giữa khung, tỉ lệ 0..1)
-  const FMAP=[0,1,2,3,3,3,4,4,5,5,5,5];       // bậc 1..12 -> khung 1..6
-  function fmHTML(T){ const i=FMAP[Math.max(0,Math.min(11,T.k-1))], f=FR[i], W=f[0],H=f[1], cx=f[2]+f[4]/2, cy=f[3]+f[5]/2, sw=Math.min(f[4],f[5]*H/W)*0.96, sh=sw*W/H;
-    return `<div class="rk-fm" style="aspect-ratio:${W}/${H};--hx:${f[2]*100}%;--hy:${f[3]*100}%;--hw:${f[4]*100}%;--hh:${f[5]*100}%"><img class="rk-bg" src="${esc(T.badge)}" alt="Rank ${esc(T.full)}" style="left:${(cx-sw/2)*100}%;top:${(cy-sh/2)*100}%;width:${sw*100}%;height:${sh*100}%"><img class="rk-frm" src="brand/rank/frame-${i+1}.webp" alt=""></div>`; }
+  const pt=(a,r,cx=190,cy=205)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  function ringHTML(T){
+    const n=T.div, many=n>9, cnt=many?5:n, lit=many?Math.floor(T.pct/20):Math.floor(T.lp), R=170;
+    let sig=''; for(let i=0;i<60;i++){ const a=i*6, l=i%5===0?10:5, [x1,y1]=pt(a,150), [x2,y2]=pt(a,150-l); sig+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e7c06a" stroke-width="${i%5===0?1.6:.8}" opacity=".55"/>`; }
+    let tri=''; for(let k=0;k<3;k++){ const pts=[0,1,2].map(j=>pt(-90+k*0+j*120+ (k?60:0),(k===2?100:132))).map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' '); tri+=`<polygon points="${pts}" fill="none" stroke="#e7c06a" stroke-width="1" opacity="${k===2?.22:.3}"/>`; }
+    let body=`<defs><radialGradient id="rkh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd978" stop-opacity=".35"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="190" cy="205" r="170" fill="url(#rkh)"/><g class="sig"><circle cx="190" cy="205" r="150" fill="none" stroke="#e7c06a" stroke-width="1.2" opacity=".6"/><circle cx="190" cy="205" r="118" fill="none" stroke="#e7c06a" stroke-width="1" opacity=".35"/>${sig}${tri}</g>`;
+    const gap=Math.min(40,300/Math.max(1,cnt-1)), mid=(cnt-1)/2;
+    for(let i=0;i<cnt;i++){ const d=i-mid, x=190+d*gap, y=44+d*d*(cnt>6?1.5:2.4), sz=(cnt>6?31:36)+(i===cnt-1?3:0), on=i<lit, rot=d*(cnt>6?5:7);
+      body+=`<image class="st ${on?'on':'off'}" style="--i:${i};--r:${rot.toFixed(1)}deg" href="brand/rank/star-${on?'on':'off'}.webp" x="${(x-sz/2).toFixed(1)}" y="${(y-sz/2).toFixed(1)}" width="${sz}" height="${sz}"/>`; }
+    return `<div class="rk-stage"><svg viewBox="0 0 380 350" aria-hidden="true">${body}</svg><img class="rk-bg" src="${esc(T.badge)}" alt="Rank ${esc(T.full)}"></div>`; }
   let LIST=null, LISTERR=false, lastKey='';
   const P=()=>window.PBG;
   const T0=()=>{ const p=P(); return (p&&p.prog)?p.prog.rtier({rp:0}):null; };
@@ -72,12 +98,14 @@
   }
   function meHTML(){
     const p=P(), pg=p&&p.prog; if(!pg) return `<div class="rk-empty">Đang tải rank…</div>`;
-    const logged=!!(p.user&&p.prof), g=logged?pg.G():{}, T=pg.rtier(g), rk=g.rk||{}, w=rk.w||0, l=rk.l||0;
-    const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · lên Thánh Đế khi đủ sao':'Bậc '+T.k+'/12');
-    const top=T.k>=12?`<div class="rk-bn"><span>${Math.floor(T.lp)} sao</span><span>Bạn đang ở đỉnh</span></div>`:starsHTML(T);
-    return `<div class="rk-card">${fmHTML(T)}
-      <div class="rk-inf"><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)} · ${w} thắng · ${l} thua${(w+l)?' · '+Math.round(w*100/(w+l))+'%':''}</div>${top}</div></div>
-      <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
+    const logged=!!(p.user&&p.prof), g=logged?pg.G():{}, T=pg.rtier(g), rk=g.rk||{}, w=rk.w||0, l=rk.l||0, stt=(logged&&p.prof.stats)||{}, games=stt.games||0, mins=stt.minutes||0;
+    const rate=(w+l)?Math.round(w*100/(w+l)):(games?Math.round((stt.wins||0)*100/games):0), tm=mins>=60?(Math.floor(mins/60)+'g'+(mins%60)+'p'):(mins+'p');
+    const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
+    const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
+    const pct=T.k>=12?100:Math.min(100,Math.round(lit*100/T.div));
+    return `<div class="rk-card">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div><div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
+      <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
+      <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
   function topHTML(){
     const p=P(), pg=p&&p.prog;
@@ -94,8 +122,8 @@
     const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
     if(!force&&key===lastKey) return; lastKey=key;
     box.innerHTML=`<div class="rk-me"><div class="rk-h">Rank của bạn</div>${meHTML()}</div><div class="rk-top"><div class="rk-h">Bảng xếp hạng<small>Top 10 theo sao</small></div>${topHTML()}</div>`;
-    box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else p.prog.rankOpen(); });
-    requestAnimationFrame(()=>box.querySelectorAll('.rk-bar i').forEach(i=>{ i.style.width=i.dataset.w+'%'; }));
+    box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else if(k==='me') p.open&&p.open('me'); else p.prog.rankOpen(); });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.rk-pb i').forEach(i=>{ i.style.width=i.dataset.w+'%'; })));
   }
   function load(){
     const p=P(); if(!p||!p.db||!p.user) { LISTERR=!(p&&p.user); render(); return; }
