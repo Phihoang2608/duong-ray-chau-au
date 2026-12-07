@@ -41,14 +41,14 @@
   .rk-eh{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 5px;font:800 14px "Baloo 2",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#bfeaff;text-shadow:0 0 10px rgba(110,200,255,.6)}
   .rk-eh em{font-style:normal;color:#ffe58a;margin-right:3px;text-shadow:0 0 8px #ffd24a}
   .rk-eh b{font:800 21px "Baloo 2",sans-serif;color:#fff;letter-spacing:0;text-shadow:0 0 12px rgba(120,210,255,.8)}.rk-eh small{font-size:13px;opacity:.75;font-weight:700}
-  .rk-es .rk-pb{width:100%;height:20px;border-radius:12px;margin:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,40,90,.55));border:1.5px solid rgba(160,220,255,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 0 14px rgba(90,170,255,.35);overflow:visible}
-  .rk-es .rk-pb i{border-radius:12px;background:linear-gradient(180deg,#9df0ff 0%,#3aa8ff 45%,#6a4dff 100%);box-shadow:0 0 14px rgba(90,190,255,.95),inset 0 2px 3px rgba(255,255,255,.7);overflow:hidden}
+  .rk-es .rk-pb{width:100%;height:11px;border-radius:8px;margin:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,40,90,.55));border:1px solid rgba(160,220,255,.5);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(90,170,255,.3);overflow:visible}
+  .rk-es .rk-pb i{border-radius:8px;background:linear-gradient(180deg,#9df0ff 0%,#3aa8ff 45%,#6a4dff 100%);box-shadow:0 0 14px rgba(90,190,255,.95),inset 0 2px 3px rgba(255,255,255,.7);overflow:hidden}
   .rk-es .rk-pb i::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) -120% 0/60% 100% no-repeat;animation:rkEsw 2.2s linear infinite}
   @keyframes rkEsw{to{background-position:260% 0}}
-  .rk-es .rk-pb i::after{right:-9px;width:26px;height:26px;margin-top:-13px;background:radial-gradient(#fff 0 22%,#aef 38%,rgba(120,200,255,.0) 70%);animation:rkOrb 1.4s ease-in-out infinite}
+  .rk-es .rk-pb i::after{right:-7px;width:18px;height:18px;margin-top:-9px;background:radial-gradient(#fff 0 22%,#aef 38%,rgba(120,200,255,.0) 70%);animation:rkOrb 1.4s ease-in-out infinite}
   @keyframes rkOrb{50%{transform:scale(1.35);opacity:.8}}
-  .rk-tk{position:absolute;top:3px;bottom:3px;width:1px;background:rgba(255,255,255,.28);z-index:1}
-  .rk-sp{position:absolute;left:var(--x);top:-5px;width:9px;height:9px;pointer-events:none;z-index:2;background:radial-gradient(#fff 0 25%,transparent 26%),linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat;opacity:0;animation:rkSp 2.4s ease-in-out var(--d) infinite;filter:drop-shadow(0 0 4px #bfeaff)}
+  .rk-tk{position:absolute;top:2px;bottom:2px;width:1px;background:rgba(255,255,255,.28);z-index:1}
+  .rk-sp{position:absolute;left:var(--x);top:-4px;width:8px;height:8px;pointer-events:none;z-index:2;background:radial-gradient(#fff 0 25%,transparent 26%),linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat;opacity:0;animation:rkSp 2.4s ease-in-out var(--d) infinite;filter:drop-shadow(0 0 4px #bfeaff)}
   @keyframes rkSp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}70%{opacity:0;transform:scale(.4) rotate(90deg)}}
   .rk-es.burst .rk-pb{animation:rkFlash .9s ease-out}
   @keyframes rkFlash{0%{box-shadow:0 0 0 rgba(255,230,140,0)}30%{box-shadow:0 0 34px 10px rgba(255,226,130,.95),inset 0 0 12px #fff}100%{box-shadow:0 0 14px rgba(90,170,255,.35)}}
