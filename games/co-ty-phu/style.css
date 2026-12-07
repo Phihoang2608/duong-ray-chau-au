@@ -202,3 +202,19 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .mid::before{display:none}
 .mid .logo{box-shadow:0 0 0 2px #7a5a14,0 8px 18px #000c,0 0 34px #ffd76a99}
 .dph{width:100%}.dph img{width:100%}
+
+/* ====== v6: bố cục màn rộng, bớt khoảng trống ====== */
+.stage.ws{gap:16px;align-items:flex-start}
+.tp-board.tilt{margin-top:6px}
+.side .hud{justify-content:flex-start;margin:0 0 8px}
+.side .bar{position:static;left:auto;right:auto;bottom:auto;background:none;padding:0 0 8px;align-items:flex-start;pointer-events:auto}
+.side .bm{justify-content:flex-start}.side .bm.wait{font-size:16px}
+.side.two{display:grid;grid-template-columns:330px 1fr;column-gap:16px;align-content:start}
+.side.two>.hud,.side.two>.bar{grid-column:1/-1}
+.side.two>.sfeat{grid-column:1;grid-row:3/span 3}
+.side.two>.sh4:nth-of-type(1){grid-column:2;grid-row:3;margin-top:0}
+.side.two>.mcg{grid-column:2;grid-row:4;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.side.two>.sh4:nth-of-type(2){grid-column:1;grid-row:6}
+.side.two>.slog{grid-column:1;grid-row:7}
+.side.two .sfeat .deed{max-width:none}
+.stage.ws .side{max-width:1100px}
