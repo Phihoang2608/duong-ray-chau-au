@@ -226,3 +226,11 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 @keyframes tpr{from{transform:translateY(calc(var(--S)*-.9)) rotateX(-18deg) rotateY(24deg) rotateX(calc(var(--rx) + 540deg)) rotateY(calc(var(--ry) + 360deg))}60%{transform:translateY(0) rotateX(-18deg) rotateY(24deg) rotateX(calc(var(--rx) + 30deg)) rotateY(calc(var(--ry) + 20deg))}}
 .mid .lg{max-height:calc(var(--bw)*.11);overflow:hidden}
 .tp{max-width:2200px}
+
+/* v8: giữa bàn tối giản */
+.mid{background:radial-gradient(circle at 50% 42%,#12805a,#08432e 72%,#06331f)!important;justify-content:center;gap:calc(var(--bw)*.04)}
+.mid .deckp{display:none}
+.mid .lg{display:none}
+.stage:not(.ws) .mid .lg{display:block;max-height:calc(var(--bw)*.06)}
+.stage:not(.ws) .mid .lg div:nth-child(n+2){display:none}
+.mid .who{font-size:calc(var(--bw)*.042)}
