@@ -320,7 +320,7 @@
   /* ---------- ngăn kéo: online / bạn bè / thành tích / BXH ---------- */
   let TAB='on';
   /* thanh bên phải (màn rộng, trang chủ, đã đăng nhập): ghim cố định, có tab Rank + BXH ở trong */
-  const DOCKMQ=window.matchMedia('(min-width:1281px)'); let DOCKED=false, HUBHOME=null;
+  const DOCKMQ=window.matchMedia('(min-width:1025px)'); let DOCKED=false, HUBHOME=null;
   function dockSync(){ const hub=document.getElementById('rkHub'), rail=document.querySelector('.right-rail'), d=$('#pbg-dr'); if(!d) return;
     if(hub&&!HUBHOME&&!d.contains(hub)) HUBHOME={p:hub.parentNode,n:hub.nextSibling};
     const want=!!(hub&&rail&&P.user&&DOCKMQ.matches); if(want===DOCKED) return; DOCKED=want;

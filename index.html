@@ -275,6 +275,11 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   .stat-card .sec-head{grid-column:1/-1}
   .stat-ring{width:120px;height:120px;margin:0;grid-row:span 2}
 }
+/* laptop màn nhỏ (1025–1280px): thanh Rank bên phải vẫn ghim, thu nhỏ cột trái */
+@media (min-width:1025px) and (max-width:1280px){
+  .app-shell:has(.right-rail.docked){grid-template-columns:200px minmax(0,1fr) 300px;grid-template-areas:"nav main right"}
+  .right-rail.docked{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:0;background:var(--card);border-left:1px solid var(--line)}
+}
 /* điện thoại */
 @media (max-width:860px){
   .app-shell{grid-template-columns:1fr;grid-template-areas:"main" "right";padding-bottom:84px}
@@ -896,7 +901,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
 </script>
-<script src="core/account.js?v=10"></script>
+<script src="core/account.js?v=11"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
