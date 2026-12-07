@@ -24,9 +24,9 @@
   .rk-sub{font-size:13px;color:#e6cd9c;margin:3px 0 9px}
   .rk-stars{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}
   .rk-st{flex:1 1 0;max-width:28px;aspect-ratio:1;display:inline-block;filter:drop-shadow(0 0 3px rgba(255,200,70,.75))}
-  .rk-st::before{content:"";display:block;width:100%;height:100%;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:linear-gradient(150deg,#fff6bf 0%,#f6cf55 42%,#b57d12 100%)}
-  .rk-st.off{filter:drop-shadow(0 0 1px rgba(255,214,120,.6))}
-  .rk-st.off::before{background:linear-gradient(150deg,#4a1220,#2a0a12)}
+  .rk-st::before{content:"";display:block;width:100%;height:100%;background:url(brand/rank/star-on.webp) center/contain no-repeat}
+  .rk-st.off{filter:none}
+  .rk-st.off::before{background-image:url(brand/rank/star-off.webp);opacity:.85}
   .rk-st.pop{animation:rkPop .55s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--i)*70ms)}
   @keyframes rkPop{from{transform:scale(0) rotate(-60deg);opacity:0}}
   .rk-bar{position:relative;height:16px;border-radius:10px;background:#2a0a12;border:1.5px solid #b98a2e;overflow:hidden}
