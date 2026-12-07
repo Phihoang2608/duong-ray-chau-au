@@ -123,6 +123,11 @@
   .right-rail.docked>*:not(#pbg-dr){display:none!important}
   #pbg-dr.dock{position:relative;top:auto;right:auto;bottom:auto;width:100%;flex:1;min-height:0;transform:none!important;box-shadow:none!important;border-left:0!important;z-index:1}
   #pbg-dr.dock .pbg-x{display:none}
+  #pbg-dr.dock .pbg-hd>div:nth-of-type(1){min-width:0;flex:1}#pbg-dr.dock .pbg-nm,#pbg-dr.dock .pbg-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pbg-dr.dock .pbg-hd{gap:8px;padding:12px 10px 8px}
+  .pbg-hb{display:flex;align-items:center;gap:5px;margin-left:auto;flex:0 0 auto}
+  .pbg-hb button{border:0;border-radius:10px;padding:6px 9px;font:700 12px "Be Vietnam Pro",sans-serif;cursor:pointer;background:#F2F6FC;color:#64728F}
+  .pbg-hb button.on{background:#FF8A1E;color:#fff}.pbg-hb button.lo{background:#fff;border:1px solid #DFE6F1;color:#E0463E}
   #pbg-dr.dock .pbg-tabs{overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px}#pbg-dr.dock .pbg-tabs::-webkit-scrollbar{display:none}
   #pbg-dr.dock .pbg-tabs button{flex:1 1 auto;padding:7px 6px;font-size:12px;white-space:nowrap}
   #pbg-dr.dock .pbg-body{padding:8px}
@@ -353,8 +358,8 @@
     else if(TAB==='quest'){ body=P.prog&&P.prog.questHTML?P.prog.questHTML():'<div class="pbg-empty">Đang tải…</div>'; }
     else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
     const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
-    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar)}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div><button class="pbg-x">×</button></div>
-      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${DOCKED?` (${nOn})`:''}${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
+    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
+      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button>${DOCKED?'':`<button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button>`}<button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
     const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     if(TAB==='quest'&&P.prog&&P.prog.questBind) P.prog.questBind(d);
@@ -371,7 +376,7 @@
     const av=d.querySelectorAll('[data-av]'); av.forEach(b=>b.onclick=()=>{ av.forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
     try{ if(P.prog) P.prog.refresh(); }catch(e){}
     const sv=d.querySelector('[data-save]'); if(sv) sv.onclick=()=>{ const nm=d.querySelector('[data-nm]').value.trim().slice(0,18); const a=d.querySelector('[data-av].on'); if(!nm) return toast('Hãy nhập tên'); saveProf({name:nm,nameLower:nm.toLowerCase(),avatar:a?a.dataset.av:(pr.avatar||'👤')}).then(()=>toast('Đã lưu hồ sơ')); };
-    const out=d.querySelector('[data-out]'); if(out) out.onclick=()=>{ P.auth.signOut(); closeDr(); };
+    d.querySelectorAll('[data-out]').forEach(out=>out.onclick=()=>{ P.auth.signOut(); closeDr(); });
     const fd=d.querySelector('[data-find]'); if(fd) fd.onclick=()=>findUser(d.querySelector('[data-q]').value.trim(),d.querySelector('[data-res]'));
     if(TAB==='top') loadTop(d.querySelector('[data-top]'));
     if(TAB==='chat') bindChat(document.getElementById('pbg-chat-dr'));
