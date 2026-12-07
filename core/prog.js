@@ -533,7 +533,7 @@
     root.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{ weekBonusClaim(); try{ P.drawDr&&P.drawDr(); }catch(e){} }); }
 
   /* ---------- CHUỖI BẠN BÈ: mỗi ngày cả hai cùng chơi ít nhất 1 ván thì chuỗi với người đó +1 ---------- */
-  const FS_MS=[[3,20,6],[7,50,12],[14,100,20],[30,200,40]];   // [ngày, xu, tinh túy] thưởng 1 lần cho mỗi bạn
+  const FS_MS=[[2,10,10,3],[3,15,15,5],[5,25,25,8],[7,40,40,12],[10,60,60,16],[14,90,90,22],[21,130,130,30],[30,200,200,40],[50,300,300,60],[100,600,600,100]];   // [ngày, xu, EXP, tinh túy] thưởng 1 lần cho mỗi bạn
   let FPD={}, FPT=0;                                            // ngày chơi gần nhất của bạn bè (lấy từ hồ sơ), nhớ tạm 3 phút
   function fsLoad(force){ if(!P.user||!P.db||!P.prof) return Promise.resolve();
     const ids=Object.entries(P.friends||{}).filter(([,f])=>f.status==='friend').map(([id])=>id).slice(0,30); if(!ids.length) return Promise.resolve();
@@ -543,11 +543,31 @@
     Object.keys(FPD).forEach(id=>{ const e=g.fs[id]||(g.fs[id]={n:0,l:'',m:0});
       if(g.pd===t&&FPD[id]===t&&e.l!==t){ e.n=(e.l===y)?e.n+1:1; e.l=t; ch=true;
         FS_MS.forEach(m=>{ if(e.n>=m[0]&&(e.m||0)<m[0]){ e.m=m[0]; got.push([id,m]); } }); } });
-    if(ch){ save(); got.forEach((x,i)=>{ const nm=(P.friends[x[0]]||{}).name||'bạn'; setTimeout(()=>{ P.toast&&P.toast('Chuỗi '+x[1][0]+' ngày với '+nm+'! +'+x[1][1]+' xu, ✦+'+x[1][2]); grant({xu:x[1][1]}); bonusEss(x[1][2]); },900+i*1200); }); refresh(); try{ P.drawDr&&P.drawDr(); }catch(e){} } }
+    if(ch){ save(); got.forEach((x,i)=>{ const nm=(P.friends[x[0]]||{}).name||'bạn'; setTimeout(()=>{ P.toast&&P.toast('Chuỗi '+x[1][0]+' ngày với '+nm+'! +'+x[1][1]+' xu, +'+x[1][2]+' EXP, ✦+'+x[1][3]); grant({xu:x[1][1],xp:x[1][2]}); bonusEss(x[1][3]); },900+i*1200); }); refresh(); try{ P.drawDr&&P.drawDr(); }catch(e){} } }
   function fsOf(id){ const g=G(), e=g.fs&&g.fs[id]; if(!e) return 0; const t=today(); return (e.l===t||e.l===yest())?e.n:0; }
   function fsBadge(id){ const n=fsOf(id); if(!n) return ''; const done=(G().fs[id].l===today());
     return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px"> ${n}</span>`; }
-  function fsTop(){ const g=G(), ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',n:fsOf(id)})); }
-  P.prog={ fsLoad, fsBadge, fsTop, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  function fsNext(n){ return FS_MS.find(m=>m[0]>n)||null; }
+  function fsPrev(n){ let p=0; FS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
+  function fsTop(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',n:fsOf(id)})); }
+  function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(), g=G(), best=Math.max(0,...Object.values(g.fs||{}).map(e=>e.m||0));
+    const rw=m=>`+${m[1]} xu · +${m[2]} EXP · ✦${m[3]}`;
+    const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today());
+      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
+        <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div>
+        <div class="fsc-s">${nx?`Còn <b>${nx[0]-x.n}</b> ngày tới mốc ${nx[0]}: ${rw(nx)}`:'Đã đạt mốc cao nhất!'}${done?'':' · hôm nay chưa cùng chơi'}</div></div>`; };
+    return `<style>.fsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
+      .fsw-t{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font:800 15px "Baloo 2",sans-serif;color:#7A4A00}.fsw-t small{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#A27A3A}
+      .fsc{padding:8px 10px;margin:0 0 7px;border-radius:12px;background:#fff;border:1px solid #F0DDB8}.fsc-h{display:flex;justify-content:space-between;align-items:center;font:700 13.5px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
+      .fsc-b{height:9px;margin:6px 0 4px;border-radius:6px;background:#F1E6CF;overflow:hidden}.fsc-b i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC24A,#FF7A00);box-shadow:0 0 6px rgba(255,140,0,.5)}
+      .fsc-s{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#8A6A30}.fsc-s b{color:#C25A00}
+      .fsm{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}.fsm div{padding:5px 7px;border-radius:9px;background:#fff;border:1px solid #F0DDB8;font:600 11px "Be Vietnam Pro",sans-serif;color:#7C6A48;line-height:1.35}
+      .fsm div b{display:block;color:#1D2A4A;font-size:12px}.fsm div.ok{background:#EAF7EE;border-color:#BFE3CB}.fsm div.ok b{color:#2E9E5B}
+      .fsw-i{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin:0 0 8px}</style>
+      <div class="fsw"><div class="fsw-t">Chuỗi bạn bè<small>cùng chơi mỗi ngày</small></div>
+      ${T.length?T.map(card).join(''):'<div class="fsw-i">Hôm nay cùng chơi ít nhất 1 ván với một người bạn để bắt đầu chuỗi. Lỡ một ngày thì chuỗi với người đó về 0.</div>'}
+      <div class="fsw-i" style="margin-top:8px"><b>Bảng thưởng</b> (nhận 1 lần cho mỗi bạn):</div>
+      <div class="fsm">${FS_MS.map(m=>`<div class="${best>=m[0]?'ok':''}"><b>${best>=m[0]?'✓ ':''}${m[0]} ngày</b>${rw(m)}</div>`).join('')}</div></div>`; }
+  P.prog={ fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
