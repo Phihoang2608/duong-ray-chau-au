@@ -2,7 +2,7 @@
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
-  const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci tr" src="${AS}treasure.svg?v=4" alt="bản đồ">`;
+  const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci tr" src="${AS}treasure.png?v=5" alt="bản đồ">`;
   const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
     map:[`Lấy ${TR}`,0], nav:[`+2${CO} ×<img class="ci mf" src="${AS}c_map.webp?v=6" alt="Thợ Vẽ Bản Đồ">`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
     par:[`🃏+1`,0], swab:[`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
@@ -19,12 +19,12 @@ const TTUI=(()=>{
   const bonusChip=(b,compact)=>{ if(!b) return '<span class="bn none">—</span>';
     const C=`<img src="${AS}coin.svg" alt="">`;
     const m={coin:`<span class="bn">${C}<b>+${b.n}</b></span>`,
-      map:`<span class="bn"><img src="${AS}treasure.svg?v=4" alt=""></span>`,
+      map:`<span class="bn"><img src="${AS}treasure.png?v=5" alt=""></span>`,
       xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>rồi ${b.y}</i></span>`,
       perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
       perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
       pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
-      eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.svg?v=4" alt=""></span>`,
+      eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.png?v=5" alt=""></span>`,
       neFlip:`<span class="bn"><b>≠</b><u>lật</u></span>`,
       eqNew:`<span class="bn"><b>=</b><u>+thẻ</u></span>`,
       endEq:`<span class="bn end"><b>=</b>${C}<b>${b.n}</b></span>`,
@@ -39,7 +39,7 @@ const TTUI=(()=>{
         <span class="cn">${api.esc(p.name)}${p.bot?' 🤖':''}</span>
         <span class="cs"><img src="${AS}coin.svg" alt=""><b>${S.coins[i]}</b></span>
         <span class="cd" title="Cột đã xong">${'●'.repeat(dn)}${'○'.repeat(Math.max(0,4-dn))}</span>
-        ${S.map===i?`<img class="cm" src="${AS}treasure.svg?v=4" alt="Bản đồ">`:''}${pk?'<em class="lastb">Cuối</em>':''}
+        ${S.map===i?`<img class="cm" src="${AS}treasure.png?v=5" alt="Bản đồ">`:''}${pk?'<em class="lastb">Cuối</em>':''}
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
