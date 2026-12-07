@@ -1,7 +1,7 @@
 /* ===================== THUYỀN TRƯỞNG LẬT THẺ — GIAO DIỆN ===================== */
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
-  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.svg" alt="${G.NAME[id]}" draggable="false">`;
+  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.webp" alt="${G.NAME[id]}" draggable="false">`;
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
