@@ -335,7 +335,7 @@
     // Tinh túy: ván có tính rank nào cũng được điểm — bàn đông hơn, ván lâu hơn thì nhiều hơn, thắng +20%. Đủ 100 thì +1 sao rồi làm lại.
     let eg=0; if(R.skip){ (g.rk=g.rk||{}).eg=0; } else { const m=o.mins!=null?o.mins:10, pf=Math.min(8,n)*3, df=Math.min(2.5,0.6+m/15); eg=Math.max(1,Math.round(pf*df*(o.win?1.2:1)));
       const rk=g.rk; rk.pe=rk.es||0; rk.es=(rk.es||0)+eg; rk.eg=eg; rk.an=1; rk.up=0; let st=0; while(rk.es>=100){ rk.es-=100; st++; } rk.up=st; if(st){ g.rp+=st; R.T1=rtier(g); R.lp+=st; rk.lg=R.lp; } }
-    setTimeout(()=>{ fly((R.skip?'Đấu máy không tính sao  +':(R.lp>=0?'+':'−')+fs(Math.abs(R.lp))+' sao  +'+eg+' tinh túy  +')+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
+    setTimeout(()=>{ fly((R.skip?'Đấu máy không tính rank  +':'+'+eg+' tinh túy  +')+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
       if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
   function start(){ G(); decay(); refresh(); checkAch();
