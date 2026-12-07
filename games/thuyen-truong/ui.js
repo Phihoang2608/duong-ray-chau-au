@@ -2,9 +2,9 @@
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
-  const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci" src="${AS}treasure.svg" alt="bản đồ">`;
+  const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci tr" src="${AS}treasure.svg" alt="bản đồ">`;
   const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
-    map:[TR,0], nav:[`+2${CO} ×<img class="ci mf" src="${AS}c_map.webp?v=6" alt="Thợ Vẽ Bản Đồ">`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
+    map:[`Lấy ${TR}`,0], nav:[`+2${CO} ×<img class="ci mf" src="${AS}c_map.webp?v=6" alt="Thợ Vẽ Bản Đồ">`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
     par:[`🃏+1`,0], swab:[`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
   const TOP={look:'▲ trống'};
   const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}${cls!=='g'&&TOP[id]?`<span class="at">${TOP[id]}</span>`:''}</span>`; };
