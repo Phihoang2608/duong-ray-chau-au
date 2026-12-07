@@ -22,9 +22,9 @@
 
 /* ---- Nút chọn màu giao diện ---- */
 (function(){
-  var T=[['keo','Kẹo hồng','#FF5FA2'],['bien','Biển xanh','#3FA9F5'],['tim','Tím nho','#9B5CF6'],['bacha','Bạc hà','#1FCB8C'],['cam','Cam chanh','#FF8A1E'],['do','Đỏ vàng kim','#B3243A']];
+  var T=[['nuoc','Xanh nước biển','#1E88E5'],['keo','Kẹo hồng','#FF5FA2'],['tim','Tím nho','#9B5CF6'],['bacha','Bạc hà','#1FCB8C'],['cam','Cam chanh','#FF8A1E'],['do','Đỏ vàng kim','#B3243A']];
   function apply(k){
-    if(k==='keo')document.documentElement.removeAttribute('data-candy');
+    if(k==='nuoc')document.documentElement.removeAttribute('data-candy');
     else document.documentElement.setAttribute('data-candy',k);
     try{localStorage.setItem('candy-theme',k)}catch(e){}
     var os=document.querySelectorAll('#candy-sw .cs-o');
@@ -32,7 +32,8 @@
   }
   function build(){
     if(document.getElementById('candy-sw'))return;
-    var cur='keo';try{cur=localStorage.getItem('candy-theme')||'keo'}catch(e){}
+    if(!/[?&]pick=1/.test(location.search))return;   /* nút chọn màu chỉ hiện khi thêm ?pick=1 */
+    var cur='nuoc';try{cur=localStorage.getItem('candy-theme')||'nuoc'}catch(e){}
     var d=document.createElement('div');d.id='candy-sw';
     d.innerHTML='<div class="cs-panel"><p class="cs-t">Chọn màu</p><div class="cs-grid">'+
       T.map(function(t){return '<button type="button" class="cs-o" data-k="'+t[0]+'"><i style="background:'+t[2]+'"></i>'+t[1]+'</button>'}).join('')+

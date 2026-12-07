@@ -2,8 +2,19 @@
    Chọn màu: bấm nút 🎨 góc dưới bên phải, hoặc thêm ?theme=bien vào đường link.
    Tắt hẳn: xóa các dòng candy.css / candy.js trong index.html. */
 
-/* ---------- Bảng màu mặc định: Kẹo hồng ---------- */
+/* ---------- Bảng màu mặc định: Xanh nước biển (các màu khác chọn bằng ?theme=) ---------- */
 :root{
+  --k1:#6EC1FF; --k2:#1E88E5; --k2b:#1565C0; --k3:#0B3D91;       /* xanh nước biển */
+  --s1:#7FE7F2; --s2:#00B8D4; --s2b:#0097A7; --s3:#006064;       /* xanh ngọc làm màu phụ */
+  --s-on:#fff;
+  --stroke:#0B3D91; --hstroke:#0B3D91;
+  --ink:#0D2B55; --slate:#56729B;
+  --line:#CFE3F8; --line-2:#A6C9F0; --edge:#8FBBEA;
+  --paper:#EDF5FF; --soft:#DCEBFF; --bg0:#D7ECFF;
+  --bg1:#C9E6FF; --bg2:#D6E2FF; --bg3:#CFF5FA; --bg4:#E6F7FF;
+  --ov:8,40,100;
+}
+html[data-candy="keo"]{
   --k1:#FF9BCB; --k2:#FF5FA2; --k2b:#F0408C; --k3:#B3246F;      /* màu chính: sáng, vừa, sâu, gờ */
   --s1:#B9A2FF; --s2:#8B5CF6; --s2b:#6F3FEA; --s3:#4C25B8;      /* màu phụ */
   --s-on:#fff;                                                    /* màu chữ trên nền màu phụ */
@@ -13,13 +24,6 @@
   --paper:#FFF1FA; --soft:#FFE4F4; --bg0:#FFE3F4;
   --bg1:#FFD9EF; --bg2:#F3DCFF; --bg3:#D8EEFF; --bg4:#DDFBEF;
   --ov:90,20,110;
-}
-html[data-candy="bien"]{
-  --k1:#8FD3FF; --k2:#3FA9F5; --k2b:#1F8AE0; --k3:#14609F;
-  --s1:#A8F0D9; --s2:#19C3A0; --s2b:#0FA586; --s3:#0A6F5B;
-  --stroke:#14609F; --hstroke:#14609F; --ink:#17315C; --slate:#5B7499;
-  --line:#CFE6FA; --line-2:#A9D2F2; --edge:#9CC8EC; --paper:#EEF7FF; --soft:#DDF0FF; --bg0:#DDF1FF;
-  --bg1:#CFEBFF; --bg2:#DCE8FF; --bg3:#D8FBF2; --bg4:#FFF6D6; --ov:15,50,100;
 }
 html[data-candy="tim"]{
   --k1:#C9A8FF; --k2:#9B5CF6; --k2b:#7E3AE0; --k3:#52209E;
