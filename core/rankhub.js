@@ -35,6 +35,7 @@
   .rk-w.wc{clip-path:inset(0 calc(100% - var(--R)) 0 var(--L));transform:none}
   @keyframes rkFlap{0%,100%{--fa:0}22%{--fa:9}48%{--fa:-2}70%{--fa:3.5}}
   @media (prefers-reduced-motion:reduce){.rk-w,.rk-bw{animation:none}}
+  .rk-card{background:radial-gradient(78% 58% at 50% 36%,var(--rkh,#6a1a30) 0%,var(--rkc,#2a0a12) 62%,rgba(0,0,0,.55) 135%)!important;transition:background .6s}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -92,6 +93,7 @@
 
   const pt=(a,r,cx=190,cy=205)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
   const WG={1:[20.2,79.9],2:[20.2,79.9],3:[20.2,79.8],4:[21.2,78.8],5:[22.9,77.2],6:[22.9,77.2],7:[22.8,77.3],8:[22.9,77.2],9:[27.9,72.2],10:[28.5,71.7],11:[28.5,71.6],12:[29.5,70.7]};
+  const BG={1:['#0b2a3a','#1d6a86'],2:['#2a1040','#6a2f9a'],3:['#0e2450','#2a5fc0'],4:['#3a1233','#a03a8a'],5:['#14205a','#3a52c8'],6:['#40200f','#a85a22'],7:['#3d0f36','#a02a8a'],8:['#0a3b3a','#1f9a8a'],9:['#0b3140','#1f86a8'],10:['#3a1038','#9a2f94'],11:['#0c3446','#2a96b8'],12:['#0f2a62','#2f66d6']};
   function bwHTML(T){const m=/k(\d+)\.webp/.exec(T.badge||''),w=m&&WG[+m[1]]||[24,76],u=esc(T.badge),a=esc('Rank '+T.full),N=8,L=w[0],R=w[1];let h='';
     for(let i=0;i<N;i++){const x0=L*i/N,x1=L*(i+1)/N+(i===N-1?3:.7),k=1-(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${x0.toFixed(2)}%;--x1:${x1.toFixed(2)}%;--k:${k.toFixed(3)};--sg:1;--px:${L}%">`;
       const y0=R+(100-R)*i/N-(i===0?3:.7),y1=R+(100-R)*(i+1)/N,k2=(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${y0.toFixed(2)}%;--x1:${y1.toFixed(2)}%;--k:${k2.toFixed(3)};--sg:-1;--px:${R}%">`;}
@@ -122,7 +124,7 @@
     const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
     const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
     const pct=T.k>=12?100:Math.min(100,Math.round(lit*100/T.div));
-    return `<div class="rk-card">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.lg?`<div class="rk-lg ${rk.lg>0?'up':'dn'}">Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
+    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.lg?`<div class="rk-lg ${rk.lg>0?'up':'dn'}">Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
       <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
       <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
