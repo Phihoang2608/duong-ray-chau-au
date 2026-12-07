@@ -54,6 +54,8 @@ G = {
    'Chơi Bầu Cua Tôm Cá online với bạn bè: đặt 6 linh vật, lắc bát mở thưởng. Trò dân gian ngày Tết, chơi giải trí bằng điểm, không dùng tiền thật.', '1–6', 'Trò chơi dân gian', 'assets/cover.jpg', 'Bầu Cua'),
  'xi-dach': ('Xì Dách', 'Xì Dách (Blackjack) online với bạn bè',
    'Chơi Xì Dách online với bạn bè: rút đủ 21 điểm, săn xì bàn, ngũ linh, đấu nhà cái. Chơi giải trí bằng điểm, không dùng tiền thật.', '1–7', 'Game bài', 'assets/cover.jpg', 'Xì Dách'),
+ 'co-tuong': ('Cờ Tướng', 'Cờ tướng online – chơi cờ tướng với máy hoặc bạn bè',
+   'Chơi cờ tướng online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, chiếu tướng, đổi chữ Hán hoặc chữ Việt trên quân.', '2–2', 'Cờ chiến thuật', 'assets/cover.jpg', 'Cờ tướng'),
  'chess': ('Cờ Vua Pha Lê', 'Cờ vua online – chơi cờ vua với máy hoặc bạn bè',
    'Chơi cờ vua online miễn phí tiếng Việt: đấu với máy 3 mức dễ, vừa, khó hoặc tạo phòng mời bạn bè. Đồng hồ, nhập thành, phong cấp, bộ cờ pha lê đẹp mắt.', '2–2', 'Cờ chiến thuật', 'assets/cover.webp', 'Cờ vua'),
  'ba-cay': ('Ba Cây', 'Ba Cây online – đánh bài 3 cây với bạn bè',
