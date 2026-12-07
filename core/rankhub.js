@@ -28,6 +28,14 @@
     background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) 160% 0/250% 100% no-repeat;mix-blend-mode:soft-light;animation:rkFloat 4.2s ease-in-out infinite,rkShine 5.5s ease-in-out 1s infinite}
   @keyframes rkShine{0%{background-position:160% 0}35%,100%{background-position:-60% 0}}
   @media (prefers-reduced-motion:reduce){.rk-stage .rk-bg,.rk-sh{animation:none}}
+  .rk-bw{position:absolute;z-index:1;left:22%;top:28%;width:56%;aspect-ratio:1;animation:rkFloat 4.2s ease-in-out infinite,rkGlow 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
+  .rk-w{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  .rk-w.wc{clip-path:inset(0 calc(100% - var(--R)) 0 var(--L))}
+  .rk-w.wl{clip-path:inset(0 calc(100% - var(--L)) 0 0);transform-origin:var(--L) 50%;animation:rkFlapL 2.6s ease-in-out infinite}
+  .rk-w.wr{clip-path:inset(0 0 0 var(--R));transform-origin:var(--R) 50%;animation:rkFlapR 2.6s ease-in-out infinite}
+  @keyframes rkFlapL{0%,100%{transform:rotate(0)}22%{transform:rotate(8deg) scaleY(.97)}48%{transform:rotate(-2deg)}70%{transform:rotate(3deg)}}
+  @keyframes rkFlapR{0%,100%{transform:rotate(0)}22%{transform:rotate(-8deg) scaleY(.97)}48%{transform:rotate(2deg)}70%{transform:rotate(-3deg)}}
+  @media (prefers-reduced-motion:reduce){.rk-w,.rk-bw{animation:none}}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -84,6 +92,9 @@
   const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
 
   const pt=(a,r,cx=190,cy=205)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const WG={1:[20.2,79.9],2:[20.2,79.9],3:[20.2,79.8],4:[21.2,78.8],5:[22.9,77.2],6:[22.9,77.2],7:[22.8,77.3],8:[22.9,77.2],9:[27.9,72.2],10:[28.5,71.7],11:[28.5,71.6],12:[29.5,70.7]};
+  function bwHTML(T){const m=/k(\d+)\.webp/.exec(T.badge||''),w=m&&WG[+m[1]]||[24,76],u=esc(T.badge),a=esc('Rank '+T.full);
+    return `<div class="rk-bw" style="--L:${w[0]}%;--R:${w[1]}%"><img class="rk-w wl" src="${u}" alt=""><img class="rk-w wr" src="${u}" alt=""><img class="rk-w wc" src="${u}" alt="${a}"></div>`;}
   function ringHTML(T){
     const n=T.div, many=n>9, cnt=many?5:n, lit=many?Math.floor(T.pct/20):Math.floor(T.lp), R=170;
     let sig=''; for(let i=0;i<60;i++){ const a=i*6, l=i%5===0?10:5, [x1,y1]=pt(a,150), [x2,y2]=pt(a,150-l); sig+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e7c06a" stroke-width="${i%5===0?1.6:.8}" opacity=".55"/>`; }
@@ -93,7 +104,7 @@
     const gap=Math.min(40,300/Math.max(1,cnt-1)), mid=(cnt-1)/2;
     for(let i=0;i<cnt;i++){ const d=i-mid, x=190+d*gap, y=44+d*d*(cnt>6?1.5:2.4), sz=(cnt>6?31:36)+(i===cnt-1?3:0), on=i<lit, rot=d*(cnt>6?5:7);
       body+=`<image class="st ${on?'on':'off'}" style="--i:${i};--r:${rot.toFixed(1)}deg" href="brand/rank/star-${on?'on':'off'}.webp" x="${(x-sz/2).toFixed(1)}" y="${(y-sz/2).toFixed(1)}" width="${sz}" height="${sz}"/>`; }
-    return `<div class="rk-stage"><svg viewBox="0 0 380 350" aria-hidden="true">${body}</svg><img class="rk-bg" src="${esc(T.badge)}" alt="Rank ${esc(T.full)}"><i class="rk-sh" style="--b:url('${esc(T.badge)}')"></i></div>`; }
+    return `<div class="rk-stage"><svg viewBox="0 0 380 350" aria-hidden="true">${body}</svg>${bwHTML(T)}<i class="rk-sh" style="--b:url('${esc(T.badge)}')"></i></div>`; }
   let LIST=null, LISTERR=false, lastKey='';
   const P=()=>window.PBG;
   const T0=()=>{ const p=P(); return (p&&p.prog)?p.prog.rtier({rp:0}):null; };
