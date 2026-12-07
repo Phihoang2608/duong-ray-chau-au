@@ -2,7 +2,7 @@
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
-  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=3" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b></span>`; };
+  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=4" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b></span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
