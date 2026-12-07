@@ -20,7 +20,7 @@ const L7ART=(()=>{
   const cornerT=(txt,col,dk,big)=>{ const fs=big?7.6:10.4, dy=fs*.36, st='text-anchor="middle" '+F+' font-size="'+fs+'" fill="'+dk+'" stroke="#fff7dc" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"';
     return `<text x="13.8" y="${14+dy}" ${st}>${txt}</text><text x="87" y="${126+dy}" ${st}>${txt}</text>`; };
 
-  const gem=(id,x,y,col,dk)=>`<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="${col}"/><stop offset="1" stop-color="${dk}"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="5.7" fill="url(#${id})" stroke="#fff7dc" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="5.7" fill="none" stroke="${dk}" stroke-opacity=".55" stroke-width=".4"/>`;
+  const gem=(id,x,y,col,dk)=>`<circle cx="${x}" cy="${y}" r="5.7" fill="${col}" stroke="${dk}" stroke-opacity=".5" stroke-width=".6"/>`;
   const gems=(id,col,dk)=>gem(id+'a',86.2,14,col,dk)+gem(id+'b',13,126,col,dk);
 
   const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big)+gems('ge'+v,COL[v],DK[v]); };
