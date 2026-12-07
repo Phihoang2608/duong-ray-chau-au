@@ -12,18 +12,18 @@
   // rp = số sao tích lũy. Mỗi bậc thường có 4 hạng (IV→I); đủ số sao của hạng thì lên hạng kế tiếp.
   // Thắng +1 sao, thua −1 sao. Bậc thấp thua ít mất sao hơn. Tinh Anh và Thánh Đế là hạng đơn.
   const TIERS=[
-    {k:1, uk:1,name:'Đồng',      bi:'r1',    col:'#c2773a',col2:'#7a4220'},
-    {k:2, uk:2,name:'Bạc',       bi:'r2',    col:'#b9c3cf',col2:'#6c7787'},
-    {k:3, uk:3,name:'Vàng',      bi:'r3',    col:'#f4c430',col2:'#a8740c'},
-    {k:4, uk:4,name:'Bạch Kim',  bi:'r4',    col:'#6fe0d4',col2:'#2a8f8a'},
-    {k:5, uk:4,name:'Ngọc Trai', bi:'h_trai',col:'#f3e3d3',col2:'#8a6f5a'},
-    {k:6, uk:5,name:'Lam Ngọc',  bi:'r5',    col:'#5aa8ff',col2:'#2147b8'},
-    {k:7, uk:5,name:'Lục Bảo',   bi:'h_luc', col:'#4cd37a',col2:'#16703a'},
-    {k:8, uk:6,name:'Hắc Ngọc',  bi:'h7',    col:'#9a9ab8',col2:'#2a2a44'},
-    {k:9, uk:6,name:'Hồng Ngọc', bi:'h5',    col:'#ff6fa3',col2:'#a8204f'},
-    {k:10,uk:7,name:'Kim Cương', bi:'h_kc',  col:'#9fe8f5',col2:'#2a7f93'},
-    {k:11,uk:7,name:'Tinh Anh',  bi:'r6',    col:'#b57bff',col2:'#5b2aa8'},
-    {k:12,uk:8,name:'Thánh Đế',  bi:'r8',    col:'#ffd84a',col2:'#ff7a1e'}];
+    {k:1, uk:1,name:'Đồng',      bi:'k1',    col:'#c2773a',col2:'#7a4220'},
+    {k:2, uk:2,name:'Bạc',       bi:'k2',    col:'#b9c3cf',col2:'#6c7787'},
+    {k:3, uk:3,name:'Vàng',      bi:'k3',    col:'#f4c430',col2:'#a8740c'},
+    {k:4, uk:4,name:'Bạch Kim',  bi:'k4',    col:'#6fe0d4',col2:'#2a8f8a'},
+    {k:5, uk:4,name:'Ngọc Trai', bi:'k5',col:'#f3e3d3',col2:'#8a6f5a'},
+    {k:6, uk:5,name:'Lam Ngọc',  bi:'k6',    col:'#5aa8ff',col2:'#2147b8'},
+    {k:7, uk:5,name:'Lục Bảo',   bi:'k7', col:'#4cd37a',col2:'#16703a'},
+    {k:8, uk:6,name:'Hắc Ngọc',  bi:'k8',    col:'#9a9ab8',col2:'#2a2a44'},
+    {k:9, uk:6,name:'Hồng Ngọc', bi:'k9',    col:'#ff6fa3',col2:'#a8204f'},
+    {k:10,uk:7,name:'Kim Cương', bi:'k10',  col:'#9fe8f5',col2:'#2a7f93'},
+    {k:11,uk:7,name:'Tinh Anh',  bi:'k11',    col:'#b57bff',col2:'#5b2aa8'},
+    {k:12,uk:8,name:'Thánh Đế',  bi:'k12',    col:'#ffd84a',col2:'#ff7a1e'}];
   // số sao mỗi HẠNG của từng bậc (Đồng … Kim Cương); Tinh Anh là một hạng đơn dài 220 sao rồi lên Thánh Đế
   const PER=[4,4,4,5,5,5,6,6,6,6], TA_STARS=220;
   const TS=PER.map(n=>n*4).concat([TA_STARS]);                                  // số sao cả bậc
