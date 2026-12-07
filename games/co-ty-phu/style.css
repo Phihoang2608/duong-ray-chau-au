@@ -253,3 +253,25 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .c .cico{max-height:78%}
 .mid{background:radial-gradient(circle at 50% 42%,#12805a,#08432e 78%)!important}
 .stage.ws{padding-left:14px;box-sizing:border-box}
+
+/* ====== v10: thiết kế phẳng sang trọng, không ảnh 3D ====== */
+.c,.c.k-r,.c.k-u{background:linear-gradient(160deg,#fffdf4,#f1e4bd);box-shadow:inset 0 0 0 1px #fff9,inset 0 -2px 4px #8a6a2a22}
+.c.k-chance{background:linear-gradient(160deg,#fff3dc,#ffd8a0)}.c.k-chest{background:linear-gradient(160deg,#eaf4ff,#bcd8f6)}
+.c.k-tax{background:linear-gradient(160deg,#f6f1ff,#dcd0f3)}.c.s-x{background:linear-gradient(160deg,#fff0bd,#e9c25a)}
+.c .bd{position:relative;box-shadow:inset 0 -1px 0 #0005,inset 0 1px 0 #fff7}
+.c .bd::after{display:block;content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff55,transparent 55%,#00000033)}
+.s-l .bd::after,.s-r .bd::after{background:linear-gradient(90deg,#ffffff55,transparent 55%,#00000033)}
+.c .in>.nm{font-family:"Times New Roman",serif;letter-spacing:.01em;color:#2a1608}
+.c .in>.pr{background:linear-gradient(180deg,#fff6d0,#eccf7a);border:1px solid #b8841a;border-radius:calc(var(--bw)*.01);padding:0 calc(var(--bw)*.008);color:#4a2a00;box-shadow:0 1px 0 #fff8 inset,0 1px 2px #0003;font-weight:bold}
+.c.k-r .in>.pr,.c.k-u .in>.pr,.c.k-tax .in>.pr{background:linear-gradient(180deg,#fff6d0,#eccf7a)}
+.c .ico2{width:calc(var(--bw)*.05);height:calc(var(--bw)*.05);filter:drop-shadow(0 1px 1px #0005)}
+.c.s-x .ico2{width:calc(var(--bw)*.07);height:calc(var(--bw)*.07)}
+.c.s-x .in{justify-content:center;gap:2px}.c.k-chance .in,.c.k-chest .in,.c.k-tax .in{justify-content:center}
+/* lưới thẻ đất nhỏ */
+.mc .mi{aspect-ratio:auto;min-height:46px;background:linear-gradient(160deg,#fffdf4,#f1e4bd);display:flex;align-items:center;justify-content:center;position:relative}
+.mc .mpv{font-size:19px;color:#4a2a00;text-shadow:0 1px 0 #fff}
+.mc .mp{display:none}.mc .mhs{top:2px;right:3px}
+.mc .mo{left:3px;bottom:3px}
+.dph{display:none}
+.deed .dh{padding:12px 8px 14px;border-bottom:3px solid #b8841a}
+.deed .dh::before{content:"◆ ◆ ◆";display:block;font-size:9px;letter-spacing:.5em;opacity:.7;margin-bottom:2px}
