@@ -1,0 +1,154 @@
+/* ===== Giao diện KẸO cho 1 Ván Board Game (tự thiết kế, không dùng hình hay font của game khác) =====
+   Cách tắt nhanh: xóa dòng <link ... candy.css> và <script ... candy.js> trong index.html */
+:root{
+  --paper:#FFF1FA;
+  --card:#FFFFFF;
+  --ink:#3B1E5C;
+  --slate:#7A6592;
+  --line:#F4D3EC;
+  --line-2:#E8B9DD;
+  --orange:#FF5FA2;      /* hồng kẹo: màu nút chính */
+  --orange-d:#C92E7A;
+  --sun:#FFD43B;
+  --blue:#8B5CF6;        /* tím nho: màu phụ */
+  --blue-d:#6232D6;
+  --blue-soft:#EFE7FF;
+  --green:#12B886;
+  --mint:#5EEAD4;
+  --candy-sky:#7DD3FC;
+  --candy-lemon:#FFE066;
+  --r-xl:30px;--r-lg:24px;--r-md:16px;
+  --display:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;
+}
+html{background:#FFE3F4}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,255,255,.9) 0 2px,transparent 3px) 0 0/46px 46px,
+    radial-gradient(circle at 70% 60%,rgba(255,255,255,.7) 0 2px,transparent 3px) 0 0/62px 62px,
+    linear-gradient(165deg,#FFD9EF 0%,#F3DCFF 38%,#D8EEFF 72%,#DDFBEF 100%) fixed;
+}
+/* bóng kẹo trang trí ở góc, rất nhạt, không bắt chuột */
+body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;opacity:.55;filter:blur(.3px)}
+body::before{width:220px;height:220px;left:-70px;bottom:-60px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#FF9AD0,#FF5FA2 70%)}
+body::after{width:170px;height:170px;right:-50px;top:90px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#B9A2FF,#8B5CF6 70%)}
+.app-shell{position:relative;z-index:1}
+
+/* ---- chữ dày, có viền như tiêu đề kẹo ---- */
+h1,h2,h3{color:var(--ink)}
+.sec-head h2,.rooms-head h3{
+  font-weight:800;color:#fff;font-size:26px;
+  -webkit-text-stroke:5px #7A2FB5;paint-order:stroke fill;
+  text-shadow:0 3px 0 #7A2FB5;letter-spacing:.01em;
+}
+.hero-title{
+  color:#fff;-webkit-text-stroke:7px #B02A7A;paint-order:stroke fill;
+  text-shadow:0 4px 0 #B02A7A,0 8px 14px rgba(120,20,90,.35);
+}
+.hero-badge{background:linear-gradient(#FFE97A,#FFC21F);color:#6B3A00;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #D99A00;border-radius:999px}
+
+/* ---- khung trái và phải: kính mờ pastel ---- */
+.left-rail,.right-rail{background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border-color:#F4C6E8;border-width:0 3px 0 0;border-style:solid}
+.right-rail{border-width:0 0 0 3px}
+.rail-btn{border-radius:18px;font-weight:700;color:#6B4D8F}
+.rail-btn:hover{background:#FFE4F4;color:var(--orange-d)}
+.rail-btn.active{background:linear-gradient(#FF8CC4,#FF5FA2);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--orange-d)}
+.rail-btn.active::before{display:none}
+.side-games a{border-radius:14px;font-weight:600}
+.side-games a:hover{background:#F3E8FF}
+
+/* ---- nút bấm kẹo: bóng, có gờ dày, lún khi nhấn ---- */
+.btn-pill,.hero-play,.g-act.pri,.room-act,.stat-cta{
+  background:linear-gradient(#FF9BCB 0%,#FF5FA2 55%,#F0408C 100%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(150,20,90,.25),0 5px 0 #B3246F,0 9px 14px rgba(179,36,111,.28);
+  text-shadow:0 2px 0 rgba(150,20,90,.45);
+  border-radius:999px;
+}
+.btn-pill:active,.hero-play:active,.g-act.pri:active,.room-act:active,.stat-cta:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 1px 0 #B3246F}
+.hero-play{font-size:20px;padding:13px 32px}
+.hero-play:hover{animation:candyWig .5s}
+.room-act.watch{background:linear-gradient(#B9A2FF,#8B5CF6 60%,#6F3FEA);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #4C25B8}
+.g-act{border:2.5px solid #EBC8F2;background:#fff;border-radius:14px;color:#6B3FA0;font-weight:700}
+.g-act:hover{border-color:var(--blue);color:var(--blue-d);background:#F6F0FF}
+.icon-circle,.me-av{border:3px solid #F0BDE3;background:#fff}
+.icon-circle:hover{border-color:var(--blue);color:var(--blue-d);transform:rotate(-6deg) scale(1.06)}
+.me-av{border-color:var(--blue)}
+
+/* ---- ô tìm, nhập mã: viên thuốc bóng ---- */
+.search-bar,.quick-join-form,.g-search{background:#fff;border:3px solid #F0BDE3;border-radius:999px;box-shadow:0 4px 0 #E6A6D6}
+.search-bar:focus-within,.g-search:focus-within{border-color:var(--blue);box-shadow:0 4px 0 #6F3FEA,0 0 0 5px var(--blue-soft)}
+.quick-join-form input.code-in{border-left:2px solid var(--line);color:var(--orange-d)}
+
+/* ---- băng nổi bật ---- */
+.hero-banner{border:5px solid #fff;border-radius:34px;box-shadow:0 0 0 4px #FF8CC4,0 14px 30px rgba(177,42,122,.28)}
+.hero-banner::after{background:linear-gradient(90deg,rgba(90,20,110,.82) 0%,rgba(90,20,110,.5) 40%,rgba(90,20,110,0) 74%),linear-gradient(0deg,rgba(90,20,110,.45),rgba(90,20,110,0) 45%)}
+.hero-dots i.on{background:var(--candy-lemon)}
+
+/* ---- thẻ game: như hộp kẹo, mỗi thẻ một màu viền ---- */
+.g-card{border:4px solid var(--cc,#FFB3DC);border-radius:28px;background:#fff;padding:8px;box-shadow:0 6px 0 var(--ccd,#E983BD),0 12px 18px rgba(120,40,120,.12);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.games-grid .g-card:nth-child(6n+1){--cc:#FFB3DC;--ccd:#E983BD}
+.games-grid .g-card:nth-child(6n+2){--cc:#C9B6FF;--ccd:#9C82E8}
+.games-grid .g-card:nth-child(6n+3){--cc:#9BE3FF;--ccd:#5DBDE8}
+.games-grid .g-card:nth-child(6n+4){--cc:#9CF0C8;--ccd:#55CB98}
+.games-grid .g-card:nth-child(6n+5){--cc:#FFE184;--ccd:#E5BB2E}
+.games-grid .g-card:nth-child(6n+6){--cc:#FFC49A;--ccd:#EE9250}
+.g-card:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--cc,#FFB3DC);box-shadow:0 10px 0 var(--ccd,#E983BD),0 18px 24px rgba(120,40,120,.2)}
+.g-card:active{transform:translateY(2px);box-shadow:0 3px 0 var(--ccd,#E983BD)}
+.g-cover{border-radius:20px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+.g-cover::after{content:"";position:absolute;left:8%;right:8%;top:5px;height:26%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
+.g-body h3{font-size:21px;color:var(--ink)}
+.g-tag{background:linear-gradient(#B9A2FF,#8B5CF6);box-shadow:0 2px 0 #4C25B8;font-weight:700}
+.g-rule{background:#fff;color:var(--blue-d);box-shadow:0 2px 0 #D9C8F5;font-weight:700}
+.g-rule:hover{background:var(--candy-lemon)}
+.g-heart{box-shadow:0 2px 0 #F2C4DD}
+.g-card.soon{opacity:.75;filter:saturate(.7)}
+
+/* ---- thanh chọn nhóm game ---- */
+.g-cats button{border:2.5px solid #EBC8F2;background:#fff;border-radius:999px;color:#7A4DB0;font-weight:700;box-shadow:0 3px 0 #E6C0EC;transition:transform .12s}
+.g-cats button:active{transform:translateY(3px);box-shadow:none}
+.g-cats button.on{background:linear-gradient(#B9A2FF,#8B5CF6 60%,#6F3FEA);border-color:#6232D6;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #4C25B8}
+.g-gh h3{color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
+
+/* ---- thẻ phòng, thành tích, thông báo ---- */
+.room-item,.stat-card,.room-empty{border:3px solid #F0C9EA;border-radius:24px;background:#fff;box-shadow:0 5px 0 #E8B3DD}
+.room-empty{border-style:dashed;box-shadow:none}
+.rooms-tabs{border:3px solid #F0C9EA;background:#fff}
+.rooms-tabs button.on{background:linear-gradient(#B9A2FF,#8B5CF6);box-shadow:0 2px 0 #4C25B8}
+.s-badge{background:#FFF1FA;border:2px solid #F7D3EE;border-radius:18px}
+.stat-ring::before{background:conic-gradient(#FF5FA2,#FFD43B,#5EEAD4,#8B5CF6,#FF5FA2)}
+.live-pill{background:#D8FBEA;border:2.5px solid #9BE9C6;font-weight:700}
+.gl-card{border-radius:26px;box-shadow:0 6px 0 rgba(60,20,120,.35),0 12px 20px rgba(60,20,120,.2)}
+.hp-card{background:linear-gradient(120deg,#FF5FA2 0%,#FF8A5C 70%,#FFC15C 100%)}
+.toast{border-radius:999px;background:var(--ink);box-shadow:0 5px 0 #1d0c33}
+
+/* ---- thanh điều hướng điện thoại ---- */
+.mobile-dock{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:3px solid #F0BDE3}
+.md-btn.active{color:var(--orange-d)}
+.md-btn.center{background:linear-gradient(#FF9BCB,#FF5FA2);color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 #B3246F}
+
+/* ---- hoạt ảnh: nảy nhẹ, lấp lánh ---- */
+@keyframes candyWig{0%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.05)}60%{transform:rotate(2.5deg) scale(1.05)}100%{transform:rotate(0)}}
+@keyframes candyStar{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--rot))}}
+.candy-star{position:fixed;z-index:99999;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px;
+  background:var(--c);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);
+  animation:candyStar .7s ease-out forwards}
+@media (prefers-reduced-motion:reduce){
+  .g-card,.g-card:hover,.hero-play:hover,.icon-circle:hover{transition:none;animation:none;transform:none}
+  .candy-star{display:none}
+}
+body.fx-off .candy-star{display:none}
+
+/* ---- điện thoại: bớt viền và bóng cho nhẹ ---- */
+@media (max-width:860px){
+  body::before,body::after{display:none}
+  .left-rail,.right-rail{border-width:0}
+  .hero-banner{border-width:3px;border-radius:26px;box-shadow:0 0 0 3px #FF8CC4,0 8px 16px rgba(177,42,122,.25)}
+  .hero-title{-webkit-text-stroke:5px #B02A7A;font-size:34px}
+  .sec-head h2,.rooms-head h3{font-size:22px;-webkit-text-stroke:4px #7A2FB5}
+  .g-card{border-width:3px;border-radius:24px}
+  .g-card:hover{transform:none}
+}
+
+/* tiêu đề nhỏ ở cột phải: viền mỏng hơn cho dễ đọc */
+.stat-card .sec-head h2{font-size:20px;-webkit-text-stroke:3.5px #7A2FB5;text-shadow:0 2px 0 #7A2FB5}
+.sec-head h2,.rooms-head h3{-webkit-text-stroke:4.5px #7A2FB5}
