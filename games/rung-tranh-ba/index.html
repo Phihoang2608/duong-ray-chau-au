@@ -2398,7 +2398,7 @@ function drawBonus(f){
   if (f === 'cat'){ const k = totalB('cat', 'recruiter'); return (k >= 3 ? 1 : 0) + (k >= 5 ? 1 : 0); }
   if (f === 'bird'){ const k = totalB('bird', 'roost'); return (k >= 3 ? 1 : 0) + (k >= 6 ? 1 : 0); }
   if (f === 'wood') return Object.keys(S.sup.wood).filter(k => k.startsWith('base_') && S.sup.wood[k] < 1).length;
-  return S.vag.items.filter(i => i.k === 'coin' && i.st !== 'd').length;
+  return S.vag.items.filter(i => i.k === 'coin' && i.st === 'r').length;
 }
 /* hộp hỏi (có/không) và chọn lá bài từ tay */
 function ask(msg, opts, f){
@@ -2654,7 +2654,7 @@ function startTurn(first){
   if (f === 'bird' && !S.hand.bird.length){ draw('bird', 1); log('Đội Chim hết bài trên tay nên bốc 1 lá.'); }
   if (f === 'wood') S.actions = 999;
   if (f === 'vag'){
-    let n = 3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st !== 'd').length, c = 0; const order = ['sword', 'boots', 'torch', 'crossbow', 'hammer', 'tea', 'bag', 'coin'];
+    let n = 3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length, c = 0; const order = ['sword', 'boots', 'torch', 'crossbow', 'hammer', 'tea', 'bag', 'coin'];
     S.vag.items.filter(i => i.st === 'x').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).forEach(i => { if (n > 0){ i.st = 'r'; n--; c++; } });
     S.slip = 1; S.vag.stay = false; S.vag.aidN = {cat: 0, bird: 0, wood: 0}; log(`Lãng khách làm mới ${c} vật phẩm. Có thể "Trượt" 1 bước miễn phí.`);
   }
@@ -2710,7 +2710,7 @@ function finishEvening(){
   if (f === 'bird'){ const n = totalB('bird', 'roost'); if (n > 0){ const vp = BIRD_VP[n - 1]; S.vp.bird += vp; log(`Ban đêm: Đội Chim có ${n} tổ, ghi ${vp} điểm.`); if (S.vp.bird >= S.win){ S.fin = false; return finish('bird', `Đạt ${S.win} điểm.`); } } }
   if (f === 'vag' && S.vag.at < 0 && vDamaged().length){ const n = vDamaged().length; vDamaged().forEach(i => i.st = 'r'); log(`Lãng khách nghỉ trong rừng: sửa ${n} vật phẩm hỏng.`); }
   if (f === 'vag'){   // bỏ bớt vật phẩm: tối đa 6, +2 với mỗi túi
-    const lim = 6 + 2 * S.vag.items.filter(i => i.k === 'bag' && i.st !== 'd').length, pri = ['coin', 'hammer', 'bag', 'tea', 'torch', 'crossbow', 'boots', 'sword'];
+    const lim = 6 + 2 * S.vag.items.filter(i => i.k === 'bag' && i.st === 'r').length, pri = ['coin', 'hammer', 'bag', 'tea', 'torch', 'crossbow', 'boots', 'sword'];
     while (S.vag.items.length > lim){ const w = S.vag.items.map((it, i) => ({it, i})).sort((a, b) => (b.it.st === 'd') - (a.it.st === 'd') || pri.indexOf(a.it.k) - pri.indexOf(b.it.k))[0]; S.vag.items.splice(w.i, 1); log('Lãng khách bỏ bớt 1 vật phẩm khỏi ba lô.'); }
   }
   const n = 1 + drawBonus(f), g = draw(f, n); log(`${FAC[f].name} bốc ${g} lá bài.`);
@@ -2886,7 +2886,7 @@ function doRecruit(cid){
   const f = S.turn; if (f === 'vag' || noAct('recruit') || S.sup[f].w < 1) return false;
   let t = recruitTargets(f); if (!t.length) return false;
   if (f === 'bird' || f === 'wood'){ if (cid === undefined || !t.includes(cid)) cid = t[0]; t = [cid]; }   // Chim, Liên minh: 1 hành động = 1 khu
-  const per = f === 'bird' && S.leader === 1 ? 2 : 1; let n = 0; t.forEach(i => { for (let k = 0; k < per; k++) if (S.sup[f].w > 0){ S.sup[f].w--; S.cl[i].w[f]++; vSpawnWarrior(i, f); n++; } });
+  const per = f === 'bird' && S.leader === 1 ? 2 : 1; let n = 0; t.forEach(i => { for (let k = 0, pc = f === 'cat' ? count(i, 'cat', 'recruiter') : per; k < pc; k++) if (S.sup[f].w > 0){ S.sup[f].w--; S.cl[i].w[f]++; vSpawnWarrior(i, f); n++; } });
   if (f === 'cat') S.recruited = true;
   spend(); log(`${FAC[f].name} tuyển ${n} lính${f === 'bird' || f === 'wood' ? ` tại #${t[0] + 1}` : ''}.`); after(); return true;
 }
@@ -2908,7 +2908,7 @@ function hospital(cid, n){
     log(`Bệnh viện dã chiến: Đội Mèo bỏ 1 lá và đưa ${k} lính về Lâu đài.`); refresh();
   };
   if (S.ai.cat){ run(); return; }
-  S.pend = true; vq(() => { S.pend = false; ask(`🏥 Bệnh viện dã chiến: ${n} lính Mèo vừa bị loại ở #${cid + 1}. Bỏ 1 lá ${SUITVN[su]} (hoặc lá chim) để đưa họ về Lâu đài?`, [['Bỏ lá, hồi sinh', run], ['Không', () => {}]]); }, 2200);
+  S.pend = true; vq(() => { S.pend = false; ask(`🏥 Bệnh viện dã chiến: ${n} lính Mèo vừa bị loại ở #${cid + 1}. Bỏ 1 lá ${SUITVN[su]} (hoặc lá chim) để đưa họ về Lâu đài?`, [['Bỏ lá, hồi sinh', run], ['Không', () => {}]], 'cat'); }, 2200);
 }
 
 /* --- Liên minh Rừng --- */
