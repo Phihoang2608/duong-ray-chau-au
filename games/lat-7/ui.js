@@ -120,5 +120,6 @@ const L7UI=(()=>{
     if(e.target.closest('[data-next]')){ if(ME>=0) api.act({t:'next'}); return; }
     if((el=e.target.closest('[data-tg]'))){ if(S.pend&&S.pend.ch===ME){ const to=+el.dataset.tg; if(S.pend.elig.includes(to)){ sfx('pop'); api.act({t:'target',to}); } } return; }
     if((el=e.target.closest('[data-act]'))){ if(S.step==='turn'&&S.turn===ME&&!S.pend){ sfx('pop'); api.act({t:el.dataset.act}); } return; } }
+  let rt=0; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ try{ if(window.__GS&&curApi&&root) render(window.__GS,curApi.me(),curApi); }catch(e){} },160); });
   return {render,tickView(){}};
 })();
