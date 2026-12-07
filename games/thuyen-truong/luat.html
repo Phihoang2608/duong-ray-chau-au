@@ -42,7 +42,7 @@ section.box h2{font-size:26px;color:var(--od);margin-bottom:6px}section.box h3{f
 section.box p{margin:6px 0}section.box ul,section.box ol{padding-left:22px;margin:6px 0}section.box b{font-weight:600}
 .ex{margin:10px 0;padding:10px 14px;border-left:5px solid var(--or);background:#fff6ea;border-radius:0 12px 12px 0}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.ch{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:8px;background:#f7fbff}.ch img{width:72px;height:72px;flex:none}.ch h3{margin:0 0 2px;font-size:16px;color:var(--ink)}.ch p{margin:0;font-size:13.5px;line-height:1.4}
+.ch{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:8px;background:#f7fbff}.fc{position:relative;display:block;width:72px;height:72px;flex:none;padding:5px;background:var(--bg);border:2px solid #fff;border-radius:14px;box-sizing:border-box;box-shadow:0 3px 6px rgba(0,0,0,.25)}.fc img{width:100%;height:100%;border-radius:9px;object-fit:cover;display:block}.fc .sy{position:absolute;left:-3px;top:-3px;min-width:22px;height:22px;border-radius:50%;background:#fff;color:var(--bg);font:700 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}.ch h3{margin:0 0 2px;font-size:16px;color:var(--ink)}.ch p{margin:0;font-size:13.5px;line-height:1.4}
 table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef6fd}
 .cl{margin:2px 0 6px;color:#64728f;font-size:13px}
 </style>
@@ -101,7 +101,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border:1px soli
 </main>
 <script>
 const D=[['map','Thợ Vẽ Bản Đồ','Ngay khi đặt: lấy Bản Đồ Kho Báu về chỗ mình (nếu người khác đang giữ thì lấy của họ).'],['nav','Hoa Tiêu','Ngay khi đặt: nhận 2 xu cho mỗi Thợ Vẽ Bản Đồ đang có trên bảng của bạn.'],['cook','Đầu Bếp','Ngay khi đặt: nhận 1 xu cho mỗi nhân vật nằm trên cùng hàng ngang với Đầu Bếp, tính cả Đầu Bếp.'],['gun','Pháo Thủ','Ngay khi đặt: nhận 5 xu. Cuối ván: nếu bảng của bạn có từ 3 Pháo Thủ trở lên, bạn thua cả ván.'],['mon','Khỉ Tinh Nghịch','Ngay khi đặt: nhận 1 xu, rồi lật 1 thẻ nằm kề bên (trên, dưới, trái hoặc phải) và dùng hiệu ứng ngay của nhân vật vừa lộ ra.'],['par','Vẹt Biển','Ngay khi đặt: rút và chơi thêm 1 thẻ mới. Cuối ván: mất 1 xu.'],['swab','Lính Lau Sàn','Cuối ván: đếm số cột có ít nhất 1 Lính Lau Sàn. 1 cột được 1 xu, 2 cột 4 xu, 3 cột 9 xu, 4 cột 16 xu, 5 cột 25 xu.'],['carp','Thợ Mộc','Cuối ván: nhận 3 xu nếu trên cùng hàng ngang và cùng cột với Thợ Mộc không có Pháo Thủ nào.'],['look','Lính Gác Cột Buồm','Cuối ván: nhận 4 xu nếu phía trên Lính Gác trong cùng cột không còn thẻ nào.']];
-document.getElementById('chars').innerHTML=D.map(d=>`<div class="ch"><img src="assets/c_${d[0]}.svg" alt="${d[1]}" loading="lazy"><div><h3>${d[1]}</h3><p>${d[2]}</p></div></div>`).join('');
+const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
+document.getElementById('chars').innerHTML=D.map(d=>`<div class="ch"><span class="fc" style="--bg:${FC[d[0]][0]}"><img src="assets/c_${d[0]}.webp?v=3" alt="${d[1]}" loading="lazy"><b class="sy">${FC[d[0]][1]}</b></span><div><h3>${d[1]}</h3><p>${d[2]}</p></div></div>`).join('');
 </script>
 </body>
 </html>
