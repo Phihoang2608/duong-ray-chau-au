@@ -3907,7 +3907,7 @@ function dockUpd(){
   if (S.armed && S.armedAt !== f + ph) S.armed = null;
   if (S.armed && S.sel !== null && human){ const k = S.armed; S.armed = null; if (k === 'build'){ setTimeout(openBuildMenu, 0); } else { const b0 = side.querySelector(PFX.includes(k) ? `button[data-a^="${k}:"]:not([disabled])` : `button[data-a="${k}"]`); if (b0 && !b0.disabled) setTimeout(() => b0.click(), 0); } }
   const DKSPEC = {
-    cat: {craft: [['craft', 'Chế tạo', 'craft', 0]], day: [['recruit', 'Tuyển quân', 'recruit', 0], ['overwork', 'Thêm gỗ', 'overwork', 0], ['build', 'Xây dựng', 'build', 1], ['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1], ['extra', 'Bỏ bài +1', 'extra', 0], ['craft', 'Chế tạo', 'craft', 0]]},
+    cat: {craft: [['craft', 'Chế tạo', 'craft', 0], ['recruit', 'Tuyển quân', 'recruit', 0], ['overwork', 'Thêm gỗ', 'overwork', 0], ['build', 'Xây dựng', 'build', 1], ['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1], ['extra', 'Bỏ bài +1', 'extra', 0]], day: [['recruit', 'Tuyển quân', 'recruit', 0], ['overwork', 'Thêm gỗ', 'overwork', 0], ['build', 'Xây dựng', 'build', 1], ['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1], ['extra', 'Bỏ bài +1', 'extra', 0], ['craft', 'Chế tạo', 'craft', 0]]},
     bird: {morning: [['adddecree', 'Thêm Sắc Lệnh', 'adddecree', 0]], day: [['recruit', 'Tuyển quân', 'recruit', 1], ['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1], ['build:roost', 'Xây tổ', 'roost', 1], ['craft', 'Chế tạo', 'craft', 0]]},
     vag: {morning: [['move', 'Trượt', 'move', 1], ['forest', 'Vào rừng', 'rest', 0]], day: [['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1], ['explore', 'Lục soát', 'explore', 0], ['aid', 'Giúp đỡ', 'aid', 1], ['quest', 'Nhiệm vụ', 'quest', 0], ['strike', 'Bắn nỏ', 'strike', 1], ['repair', 'Sửa đồ', 'repair', 0]], evening: []},
     wood: {morning: [['revolt', 'Nổi dậy', 'revolt', 1], ['spread', 'Lan cảm tình', 'spread', 1]], day: [['mobilize', 'Huy động', 'mobilize', 0], ['train', 'Huấn luyện', 'train', 0], ['craft', 'Chế tạo', 'craft', 0]], evening: [['organize', 'Tổ chức', 'organize', 1], ['recruit', 'Tuyển quân', 'recruit', 1], ['move', 'Di chuyển', 'move', 1], ['attack', 'Tấn công', 'attack', 1]]}
@@ -3915,7 +3915,7 @@ function dockUpd(){
   const SPEC = human && DKSPEC[f] && DKSPEC[f][(f === 'cat' && ph === 'day' && S.cstep) ? 'craft' : ph], catFixed = !!SPEC;
   if (catFixed){ SPEC.forEach(([k, lab, ik, needSel]) => {
     const sel = PFX.includes(k) ? `button[data-a^="${k}:"]:not([disabled])` : `button[data-a="${k}"]`; const b = side.querySelector(sel);
-    const noAct = f === 'cat' ? !(S.actions > 0 || (k === 'move' && S.march > 0)) : (f === 'wood' && ph === 'evening' && S.actions <= 0);
+    const noAct = f === 'cat' ? (S.cstep ? k !== 'craft' : !(S.actions > 0 || (k === 'move' && S.march > 0))) : (f === 'wood' && ph === 'evening' && S.actions <= 0);
     const bAny = k === 'build' ? ['sawmill', 'workshop', 'recruiter'].some(t => { const x = side.querySelector(`button[data-a="build:${t}"]`); return x && !x.disabled; }) : false;
     const dis = k === 'build' ? (S.sel === null ? noAct : !bAny) : needSel ? (S.sel === null ? noAct : (!b || b.disabled)) : (!b || b.disabled);
     const why = b ? (b.title || '') : '';
