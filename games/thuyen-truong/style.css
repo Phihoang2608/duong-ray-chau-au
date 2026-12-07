@@ -215,3 +215,6 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .ab:has(.tg+.tg){font-size:19cqw!important}
 .fc .tg,.fc .tg.im:not(:only-child),.fc .tg.en:not(:only-child){height:1.95em;padding:0 .3em}
 .fc .tg .pi{height:1.2em}
+/* nhỏ lại 20% */
+.fc .ab{font-size:18.4cqw!important}
+.fc .ab:has(.tg+.tg){font-size:15.2cqw!important}
