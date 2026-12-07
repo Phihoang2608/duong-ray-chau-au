@@ -18,7 +18,7 @@ const L7ART=(()=>{
       <text ${tx} fill="url(#${id})" stroke="url(#${id})" stroke-width=".6">${txt}</text>
       <text ${tx} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7" transform="translate(-.5 -.7)">${txt}</text>`; }
   const cornerT=(txt,col,dk,big)=>{ const fs=big?7.6:10.4, dy=fs*.36, st='text-anchor="middle" '+F+' font-size="'+fs+'" fill="'+dk+'" stroke="#fff7dc" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"';
-    return `<text x="14.2" y="${14.2+dy}" ${st}>${txt}</text><text x="85.8" y="${126.6+dy}" ${st}>${txt}</text>`; };
+    return `<text x="13.8" y="${14+dy}" ${st}>${txt}</text><text x="87" y="${126+dy}" ${st}>${txt}</text>`; };
 
   const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big); };
   const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v),'n'+c.v);
