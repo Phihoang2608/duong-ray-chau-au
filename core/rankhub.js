@@ -22,6 +22,12 @@
   .rk-stage .st.off{opacity:.55}
   .rk-bg{position:absolute;z-index:1;left:22%;top:28%;width:56%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65));animation:rkFloat 3.6s ease-in-out infinite}
   @keyframes rkFloat{50%{transform:translateY(-3%)}}
+  .rk-stage .rk-bg{animation:rkFloat 4.2s ease-in-out infinite,rkGlow 4.2s ease-in-out infinite}
+  @keyframes rkGlow{0%,100%{filter:drop-shadow(0 10px 14px rgba(0,0,0,.65)) drop-shadow(0 0 0 rgba(255,214,110,0))}50%{filter:drop-shadow(0 10px 14px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(255,214,110,.55))}}
+  .rk-sh{position:absolute;z-index:2;left:22%;top:28%;width:56%;aspect-ratio:1;pointer-events:none;-webkit-mask:var(--b) center/contain no-repeat;mask:var(--b) center/contain no-repeat;
+    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) 160% 0/250% 100% no-repeat;mix-blend-mode:soft-light;animation:rkFloat 4.2s ease-in-out infinite,rkShine 5.5s ease-in-out 1s infinite}
+  @keyframes rkShine{0%{background-position:160% 0}35%,100%{background-position:-60% 0}}
+  @media (prefers-reduced-motion:reduce){.rk-stage .rk-bg,.rk-sh{animation:none}}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -87,7 +93,7 @@
     const gap=Math.min(40,300/Math.max(1,cnt-1)), mid=(cnt-1)/2;
     for(let i=0;i<cnt;i++){ const d=i-mid, x=190+d*gap, y=44+d*d*(cnt>6?1.5:2.4), sz=(cnt>6?31:36)+(i===cnt-1?3:0), on=i<lit, rot=d*(cnt>6?5:7);
       body+=`<image class="st ${on?'on':'off'}" style="--i:${i};--r:${rot.toFixed(1)}deg" href="brand/rank/star-${on?'on':'off'}.webp" x="${(x-sz/2).toFixed(1)}" y="${(y-sz/2).toFixed(1)}" width="${sz}" height="${sz}"/>`; }
-    return `<div class="rk-stage"><svg viewBox="0 0 380 350" aria-hidden="true">${body}</svg><img class="rk-bg" src="${esc(T.badge)}" alt="Rank ${esc(T.full)}"></div>`; }
+    return `<div class="rk-stage"><svg viewBox="0 0 380 350" aria-hidden="true">${body}</svg><img class="rk-bg" src="${esc(T.badge)}" alt="Rank ${esc(T.full)}"><i class="rk-sh" style="--b:url('${esc(T.badge)}')"></i></div>`; }
   let LIST=null, LISTERR=false, lastKey='';
   const P=()=>window.PBG;
   const T0=()=>{ const p=P(); return (p&&p.prog)?p.prog.rtier({rp:0}):null; };
