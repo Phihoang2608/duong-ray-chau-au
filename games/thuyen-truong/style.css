@@ -224,3 +224,8 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg.en{background:color-mix(in srgb,var(--bg) 22%,#dde7f4)!important;border-radius:.2em;clip-path:polygon(.55em 0,calc(100% - .55em) 0,100% 50%,calc(100% - .55em) 100%,.55em 100%,0 50%);padding:0 .65em!important;box-shadow:none!important}
 .fc .tg.en:has(.sg){clip-path:none;border-radius:.4em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.3)!important;padding:.1em .3em!important}
 .fc .ab{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+/* chỉ 2 màu: VÀNG = dùng ngay, XANH = tính cuối ván */
+.fc .tg.im{background:#ffd95a!important}
+.fc .tg.en{background:#9cc0f2!important}
+.fc .tg.en:has(.sg){background:#a9c9f5!important}
+.fc .tg.en:not(:has(.sg)){padding:0 .5em!important;clip-path:polygon(.35em 0,calc(100% - .35em) 0,100% 50%,calc(100% - .35em) 100%,.35em 100%,0 50%)}
