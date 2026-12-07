@@ -155,3 +155,12 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 @media (max-width:380px){.fc .ab{font-size:13px}}
 .fc .tg .sg{font-size:.66em;gap:0 3px;color:#1d2c47}
 .fc .tg.en:has(.sg){background:#d3deee}
+/* ký hiệu rõ hơn: ô to hơn, viền đậm + vòng trắng ngoài để không chìm vào ảnh */
+.fc .ab{font-size:18px;gap:4px;left:3px;bottom:3px}
+.fc .tg{height:1.3em;padding:0 .24em;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.55)}
+.fc .tg.im{background:#ffd640;border:2px solid #b87a00}
+.fc .tg.en{background:#8fb6f0;border:2px solid #1f4a94}
+.fc .tg.en:has(.sg){background:#9fc1f4}
+.fc .tg .sg{color:#0f2349;font-size:.7em}
+.card3d .fc .ab{font-size:26px}
+@media (max-width:380px){.fc .ab{font-size:15px}}
