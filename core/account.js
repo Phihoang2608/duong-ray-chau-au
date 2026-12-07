@@ -119,6 +119,13 @@
   .pbg-tabs button{border:0;border-radius:10px;background:#F2F6FC;color:#64728F;font:600 13px "Be Vietnam Pro",sans-serif}
   .pbg-tabs button.on{background:#FF8A1E;color:#fff}
   .pbg-body{border-top:1px solid #DFE6F1}
+  .right-rail.docked{padding:0!important;gap:0!important;overflow:hidden!important}
+  .right-rail.docked>*:not(#pbg-dr){display:none!important}
+  #pbg-dr.dock{position:relative;top:auto;right:auto;bottom:auto;width:100%;flex:1;min-height:0;transform:none!important;box-shadow:none!important;border-left:0!important;z-index:1}
+  #pbg-dr.dock .pbg-x{display:none}
+  #pbg-dr.dock .pbg-tabs{overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px}#pbg-dr.dock .pbg-tabs::-webkit-scrollbar{display:none}
+  #pbg-dr.dock .pbg-tabs button{flex:1 1 auto;padding:7px 6px;font-size:12px;white-space:nowrap}
+  #pbg-dr.dock .pbg-body{padding:8px}
   .pbg-row{border-bottom:1px solid #DFE6F1}
   .pbg-b{border:1.5px solid #DFE6F1;background:#fff;color:#1D2A4A;font:600 12.5px "Be Vietnam Pro",sans-serif;border-radius:10px}
   .pbg-b:hover{border-color:#2E8BDA;color:#1D6AB0}
@@ -306,11 +313,20 @@
 
   /* ---------- ngăn kéo: online / bạn bè / thành tích / BXH ---------- */
   let TAB='on';
-  function openDr(t){ if(t) TAB=t; $('#pbg-dr').classList.add('open'); $('#pbg-dim').classList.add('open'); drawDr(); }
-  function closeDr(){ $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
+  /* thanh bên phải (màn rộng, trang chủ, đã đăng nhập): ghim cố định, có tab Rank + BXH ở trong */
+  const DOCKMQ=window.matchMedia('(min-width:1281px)'); let DOCKED=false, HUBHOME=null;
+  function dockSync(){ const hub=document.getElementById('rkHub'), rail=document.querySelector('.right-rail'), d=$('#pbg-dr'); if(!d) return;
+    if(hub&&!HUBHOME&&!d.contains(hub)) HUBHOME={p:hub.parentNode,n:hub.nextSibling};
+    const want=!!(hub&&rail&&P.user&&DOCKMQ.matches); if(want===DOCKED) return; DOCKED=want;
+    if(want){ rail.classList.add('docked'); rail.appendChild(d); d.classList.add('dock','open'); $('#pbg-dim').classList.remove('open'); if(TAB==='on') TAB='rank'; }
+    else { if(rail) rail.classList.remove('docked'); document.body.appendChild(d); d.classList.remove('dock','open');
+      if(hub&&HUBHOME){ hub.style.display=''; HUBHOME.p.insertBefore(hub,HUBHOME.n&&HUBHOME.n.parentNode===HUBHOME.p?HUBHOME.n:null); } if(TAB==='rank') TAB='on'; } }
+  (DOCKMQ.addEventListener?DOCKMQ.addEventListener('change',()=>{ dockSync(); drawDr(); }):DOCKMQ.addListener(()=>{ dockSync(); drawDr(); }));
+  function openDr(t){ if(t) TAB=t; dockSync(); $('#pbg-dr').classList.add('open'); if(!DOCKED) $('#pbg-dim').classList.add('open'); drawDr(); }
+  function closeDr(){ if(DOCKED) return; $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
   P.open=openDr;
   function incoming(){ return Object.values(P.friends).filter(f=>f.status==='incoming'); }
-  function drawDr(){ const d=$('#pbg-dr'); if(!d.classList.contains('open')) return; const pr=P.prof||{};
+  function drawDr(){ const d=$('#pbg-dr'); try{ dockSync(); }catch(e){} if(!d.classList.contains('open')) return; const pr=P.prof||{}; if(TAB==='rank'&&!DOCKED) TAB='on';
     const nIn=incoming().length, nOn=Object.keys(P.online).length;
     let body='';
     if(TAB==='on'){ const L=Object.values(P.online).sort((a,b)=>a.since-b.since);
@@ -331,10 +347,13 @@
        <div class="pbg-h">Lịch sử ván chơi</div>${histHTML()}
        <div style="margin-top:14px"><button class="pbg-b" data-out>Đăng xuất</button></div>`; }
     else if(TAB==='chat'){ P.unread=0; body=`<div class="pbg-h">Trò chuyện chung</div>`+chatBox('pbg-chat-dr'); }
+    else if(TAB==='rank'){ body=`<div data-rk-slot></div>`; }
     else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
+    const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
     d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar)}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div><button class="pbg-x">×</button></div>
-      <div class="pbg-tabs"><button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button><button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button><button data-t="top" class="${TAB==='top'?'on':''}">BXH</button></div>
+      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button><button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
+    const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     d.querySelector('.pbg-x').onclick=closeDr;
     d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; drawDr(); });
     d.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFriend(b.dataset.add));
