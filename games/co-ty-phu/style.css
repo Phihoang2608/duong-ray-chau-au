@@ -182,3 +182,6 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .sh{border:3px solid transparent;background:linear-gradient(180deg,#fffaf0,#f3e6c2) padding-box,linear-gradient(135deg,#fff3b0,#b8841a 40%,#ffeaa0 65%,#7a5010) border-box}
 .c .ico{width:calc(var(--bw)*.036);height:calc(var(--bw)*.036)}.tp-board.big .c .ico{width:calc(var(--bw)*.04);height:calc(var(--bw)*.04)}
 .tp-board.big .c .nm{line-height:1;margin-top:1px}.c.k-r .nm,.c.k-u .nm{font-size:calc(var(--bw)*.0125)}
+
+.dph img,.mi img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}.dph{height:auto;aspect-ratio:16/9}.mc .mi{overflow:hidden}
+.side .dph{max-height:190px}.sh .dph{max-height:170px}
