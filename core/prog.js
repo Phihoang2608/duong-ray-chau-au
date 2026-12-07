@@ -28,7 +28,7 @@
   const PER=[4,6,9,13,18,22,27,33,40,49], TA_STARS=220;
   const TS=PER.map(n=>n*4).concat([TA_STARS]);                                  // số sao cả bậc
   const START=[]; (()=>{ let x=0; TS.forEach(n=>{ START.push(x); x+=n; }); START.push(x); })();   // START[i] = sao bắt đầu bậc i; START[11]=Thánh Đế
-  const DIV=['IV','III','II','I'], APEX1=START[10], APEX2=START[11], DECAY_FROM=START[9], BOT_CAP=START[4]-0.01, DECAY_DAY=2;
+  const DIV=['IV','III','II','I'], APEX1=START[10], APEX2=START[11], DECAY_FROM=START[9], DECAY_DAY=2;
   // Hệ số sao khi thua theo bậc: Đồng thua không mất sao, Bạc mất 1/4 sao, Vàng 1/2, Bạch Kim 3/4, từ Hồng Ngọc trở lên mất 1 sao.
   const LOSSF=[0,0.25,0.5,0.75,1,1,1,1,1,1,1,1];
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
@@ -50,14 +50,13 @@
   // ---- tính sao sau mỗi ván xếp hạng ----
   function rankGame(win,online,opt){ opt=opt||{}; const g=G(), rk=g.rk=g.rk||{w:0,l:0,pl:0,sh:0,ws:0,t:0};
     if(g.rp==null) g.rp=0;
-    if(opt.f===0) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};
-    const wt=(online?1:0.5)*(opt.f==null?1:opt.f), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);
+    if(opt.f===0||!online) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};   // đấu với máy hoặc game không tính rank: không đổi sao
+    const wt=(opt.f==null?1:opt.f), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);
     rk.t=now; rk.dt=now; rk.pl=(rk.pl||0)+1;
     if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }
     let d= win ? 1*wt : -(LOSSF[i0]==null?1:LOSSF[i0])*wt; d=Math.round(d*100)/100;
     let np=g.rp+d;
     if(win) rk.sh=0;
-    if(!online&&win) np=Math.min(np,Math.max(g.rp,BOT_CAP));  // đánh với máy: chỉ lên tới hết Bạch Kim
     if(g.rp>=APEX2){ if(np<APEX2) np=APEX2; }                 // Thánh Đế: sàn là đầu Thánh Đế
     else { const floor=START[i0];
       if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else { rk.sh=0; np=floor-(PER[Math.max(0,i0-1)]||1)/4; } } } // khiên: thua 3 ván ở 0 sao mới rớt bậc
@@ -302,7 +301,7 @@
     const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính theo thắng thua. Thắng được cộng sao, thua bị trừ sao. Đủ sao thì lên hạng. Bậc càng cao càng nhiều sao, nên càng lên càng khó. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
       <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
-      <div class="pj-h">Cách tính sao</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+1 sao</b>. Thua: <b style="display:inline">−1 sao</b> (Đồng thua không mất sao, Bạc mất ¼ sao, Vàng ½ sao, Bạch Kim ¾ sao)<br>Bàn đông thắng được nhiều hơn 1 sao, thua mất ít hơn; game dài tính nhiều hơn game ngắn<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 10.000 ván để lên Thánh Đế<br>Chơi với máy: chỉ được 50% sao và tối đa tới Bạch Kim<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 sao (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 2 sao mỗi ngày</div></div>
+      <div class="pj-h">Cách tính sao</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+1 sao</b>. Thua: <b style="display:inline">−1 sao</b> (Đồng thua không mất sao, Bạc mất ¼ sao, Vàng ½ sao, Bạch Kim ¾ sao)<br>Bàn đông thắng được nhiều hơn 1 sao, thua mất ít hơn; game dài tính nhiều hơn game ngắn<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 10.000 ván để lên Thánh Đế<br>Chơi với máy: không tính sao, chỉ nhận EXP và xu<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 sao (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 2 sao mỗi ngày</div></div>
       <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
@@ -333,7 +332,7 @@
     const gw=GAMEW[o.game]==null?1:GAMEW[o.game], long=(o.mins!=null&&o.mins<MIN_MINS);
     const f=long?0:gw*(o.win?(1-e)/0.5:e/0.5);                  // thắng ở bàn đông được nhiều hơn, thua mất ít hơn (cân bằng kỳ vọng)
     const R=rankGame(!!o.win,online,{f});
-    setTimeout(()=>{ fly((R.skip?'Không tính rank  +':(R.lp>=0?'+':'−')+fs(Math.abs(R.lp))+' sao  +')+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
+    setTimeout(()=>{ fly((R.skip?'Đấu máy không tính sao  +':(R.lp>=0?'+':'−')+fs(Math.abs(R.lp))+' sao  +')+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
       if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
   function start(){ G(); decay(); refresh(); checkAch();
