@@ -2921,6 +2921,7 @@ function doRevolt(cid){
     const n = cl.w[f]; if (f === 'cat') catK = n; if (n){ cl.w[f] = 0; S.sup[f].w += n; vKillWarriors(cid, f, n); killed += n; }
     if (f === 'cat' && cl.keep){ cl.keep = false; vp++; if (vis.keep){ const k = vis.keep; shrinkOut(k, () => scene.remove(k)); vis.keep = null; } }
     cl.slots.forEach((s, i) => { if (s && s.fac === f){ cl.slots[i] = null; S.sup[f][s.type]++; vRemoveBuilding(cid, i); vp++; } });
+    if (f === 'cat' && S.wd[cid] > 0){ vp += S.wd[cid]; S.wd[cid] = 0; S.res.cat = woodSum(); }   // token gỗ cũng bị loại và tính điểm
   });
   if (ACTIVE.vag && S.vag.at === cid) takeHits(cid, 'vag', 3);   // Lãng khách không bị loại nhưng hỏng 3 vật phẩm
   const i = cl.slots.indexOf(null); cl.slots[i] = {type: 'base_' + suit, fac: 'wood'}; S.sup.wood['base_' + suit]--; vBuild(cid, i, 'base_' + suit, 'wood');
