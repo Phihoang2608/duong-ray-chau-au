@@ -5,7 +5,7 @@ const TTUI=(()=>{
   const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci" src="${AS}treasure.svg" alt="bản đồ">`;
   const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
     map:[TR,0], nav:[`+2${CO}`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
-    par:[`🃏+1`,0], swab:[`1→25${CO}`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
+    par:[`🃏+1`,0], swab:[`<s>1→1 · 2→4 · 3→9</s><s>4→16 · 5→25${CO}</s>`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
   const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}</span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];

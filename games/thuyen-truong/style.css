@@ -108,3 +108,8 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .ab i.en{color:#ffe7a0}
 .card3d .fc .ab i,.card3d .fc .ab i.en{font-size:13px;line-height:17px;padding:12px 0 2px}
 .fc .ab s{font-size:9px}
+
+.fc .ab i:has(s){flex-direction:column;gap:0;align-items:center;padding-top:10px}
+.fc .ab i s{display:flex;align-items:center;gap:2px;white-space:nowrap;font-size:8.5px;line-height:11px;letter-spacing:-.2px}
+.card3d .fc .ab i s{font-size:11.5px;line-height:15px;letter-spacing:0}
+.fc .ab i s .ci{width:10px;height:10px}
