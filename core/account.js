@@ -331,7 +331,7 @@
        <div class="pbg-h">Lịch sử ván chơi</div>${histHTML()}
        <div style="margin-top:14px"><button class="pbg-b" data-out>Đăng xuất</button></div>`; }
     else if(TAB==='chat'){ P.unread=0; body=`<div class="pbg-h">Trò chuyện chung</div>`+chatBox('pbg-chat-dr'); }
-    else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo cấp & EXP)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
+    else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
     d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar)}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div><button class="pbg-x">×</button></div>
       <div class="pbg-tabs"><button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button><button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button><button data-t="top" class="${TAB==='top'?'on':''}">BXH</button></div>
       <div class="pbg-body">${body}</div>`;
@@ -374,7 +374,7 @@
       box.querySelectorAll('[data-add2]').forEach(b=>b.onclick=()=>{ const me=myCard(), at=Date.now(), uid=b.dataset.add2;
         Promise.all([uref(uid).collection('friends').doc(P.user.uid).set({status:'incoming',name:me.name,av:me.av,at}),uref(P.user.uid).collection('friends').doc(uid).set({status:'outgoing',name:b.dataset.n,av:b.dataset.a||'👤',at})]).then(()=>{ send(uid,{t:'freq'}); toast('Đã gửi lời mời kết bạn'); b.disabled=true; b.textContent='Đã gửi'; }); }); })
       .catch(e=>box.innerHTML='<div class="pbg-empty">Lỗi tìm kiếm: '+esc(e.message)+'</div>'); }
-  function loadTop(box){ uref('x').parent.orderBy('prog.xp','desc').limit(30).get().then(s=>{ box.className=''; box.innerHTML=s.docs.length?s.docs.map((d,i)=>{ const v=d.data(), st=v.stats||{}, T=P.prog&&P.prog.badgeOf(v.prog), L=P.prog&&P.prog.lvl((v.prog||{}).xp||0); return `<div class="pbg-row"><b style="width:26px;text-align:center;color:${i<3?'#e08a00':'#999'}">${i+1}</b>${avHTML(v.avatar,'sm')}<div class="i"><div class="n">${esc(v.name)}${P.user&&d.id===P.user.uid?' (bạn)':''}</div><div class="s">${st.games||0} ván · ${Math.floor((st.minutes||0)/60)}g${(st.minutes||0)%60}p</div></div>${T?`<span class="pj-bd" title="${esc(T.full)}"><img src="${T.badge}" alt="">Cấp ${L.lv}</span>`:`<b>${st.wins||0}</b>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai trên bảng xếp hạng.</div>'; }).catch(e=>{ box.textContent='Không tải được: '+e.message; }); }
+  function loadTop(box){ uref('x').parent.orderBy('prog.rp','desc').limit(30).get().then(s=>{ box.className=''; box.innerHTML=s.docs.length?s.docs.map((d,i)=>{ const v=d.data(), st=v.stats||{}, T=P.prog&&P.prog.badgeOf(v.prog), L=T; return `<div class="pbg-row"><b style="width:26px;text-align:center;color:${i<3?'#e08a00':'#999'}">${i+1}</b>${avHTML(v.avatar,'sm')}<div class="i"><div class="n">${esc(v.name)}${P.user&&d.id===P.user.uid?' (bạn)':''}</div><div class="s">${st.games||0} ván · ${Math.floor((st.minutes||0)/60)}g${(st.minutes||0)%60}p</div></div>${T?`<span class="pj-bd" title="${esc(T.full)}"><img src="${T.badge}" alt="">${T.full} · ${T.k>=8?T.lp+' LP':T.lp+' LP'}</span>`:`<b>${st.wins||0}</b>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai trên bảng xếp hạng.</div>'; }).catch(e=>{ box.textContent='Không tải được: '+e.message; }); }
   function addStats(o){ if(!P.user) return; const inc=firebase.firestore.FieldValue.increment, u={stats:{}};
     if(o.games) u.stats.games=inc(o.games); if(o.wins) u.stats.wins=inc(o.wins); if(o.minutes) u.stats.minutes=inc(o.minutes);
     if(o.game){ u.byGame={}; u.byGame[o.game]={title:o.title||o.game,games:inc(o.games||0),wins:inc(o.wins||0)}; }
@@ -605,7 +605,7 @@
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
             P.prof=pr; if(pr.name) ls.set('bg-name',pr.name); beat();
-            (P.prog?Promise.resolve():load(BASE+'prog.js?v=4')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
+            (P.prog?Promise.resolve():load(BASE+'prog.js?v=5')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
           P.myId=u.uid; republishId();
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); });
         });
