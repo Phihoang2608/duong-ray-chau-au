@@ -401,7 +401,7 @@ body.inmenu #top,body.inmenu #tools,body.inmenu #sideOpen,body.inmenu #hand,body
 #menu .fc .chi{height:130px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 5px #0006)}
 #over .wi{height:190px;margin-bottom:6px;filter:drop-shadow(0 6px 8px #0008)}
 </style>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/room.js"></script>
 <script type="importmap">
 {"imports":{"three":"http://localhost:8765/node_modules/three/build/three.module.js","three/addons/":"http://localhost:8765/node_modules/three/examples/jsm/"}}
@@ -2290,11 +2290,13 @@ function newGame(corner){
     vp: new Proxy({cat: 0, bird: 0, wood: 0, vag: 0}, {set: (t, k, v) => { if (S && S.dom && S.dom[k]) return true; t[k] = v; return true; }}), wd: CL.map(() => 0), res: {cat: 0, bird: 0, wood: 0, vag: 0}, supp: {fox: 0, rabbit: 0, mouse: 0, bird: 0}, off: 0,
     sup: {cat: {w: 25, sawmill: 6, workshop: 6, recruiter: 6}, bird: {w: 20, roost: 7}, wood: {w: 10, sym: 10, base_fox: 1, base_rabbit: 1, base_mouse: 1}, vag: {}},
     cl: CL.map(c => ({w: {cat: 0, bird: 0, wood: 0}, slots: Array(c.slots).fill(null), keep: false, sym: false, quest: false, looted: false})),
-    vag: {ch: Math.floor(grnd() * 3), at: -1, fo: Math.floor(grnd() * FORESTS.length), items: [{k: 'boots', st: 'r'}, {k: 'sword', st: 'r'}, {k: 'torch', st: 'r'}, {k: 'tea', st: 'r'}, {k: 'crossbow', st: 'r'}], rel: {cat: 0, bird: 0, wood: 0}, aidN: {cat: 0, bird: 0, wood: 0}, qd: {fox: 0, rabbit: 0, mouse: 0}},
+    vag: {ch: Math.floor(grnd() * 3), at: -1, fo: Math.floor(grnd() * FORESTS.length), items: [{k: 'boots', st: 'r'}, {k: 'sword', st: 'r'}, {k: 'torch', st: 'r'}, {k: 'tea', st: 'r'}, {k: 'crossbow', st: 'r'}], rel: {cat: 0, bird: 0, wood: 0}, aidN: {cat: 0, bird: 0, wood: 0}, qd: {fox: 0, rabbit: 0, mouse: 0}, qf: [], qdeck: [], ruinItem: {}},
     phase: 'morning', dom: {}, coal: null, deck: makeDeck(), disc: [], hand: {cat: [], bird: [], wood: [], vag: []}, decree: {recruit: [], move: [], attack: [], build: []}, leader: 0, leaderUsed: [], cur: null, pick: null, pend: false, slip: 0, addN: 0, addBird: 0, restUsed: false, fin: false,
     sel: null, mode: null, moveN: 1, busy: false, lock: false, over: false, ai: S ? S.ai : {...AIFLAG}, logs: [],
   };
   Object.assign(S, {tab: {cat: [], bird: [], wood: [], vag: []}, fit: {cat: [], bird: [], wood: []}, isup: {sword: 2, crossbow: 1, hammer: 2, boots: 2, bag: 2, tea: 2, coin: 2}, domAv: [], cu: {}, used: {}, fm: 0, freeAtk: false});
+  S.vag.qdeck = shuffleArr(QUESTS.map(q => Object.assign({}, q))); S.vag.qf = S.vag.qdeck.splice(0, 3);
+  { const its = shuffleArr(['bag', 'boots', 'hammer', 'sword']); CL.forEach((c, i) => { if (c.ruinAt) S.vag.ruinItem[i] = its.pop() || 'coin'; }); }
   CL.forEach((c, i) => { if (c.ruinAt){ const g = makeRuin(); g.scale.setScalar(BSC); g.position.set(c.x + c.ruinAt[0], GY, c.z + c.ruinAt[1]); scene.add(g); vis.ruins.push(g); vis.ruinAt[i] = g; } });
   const place = (cid, fac, n) => { S.cl[cid].w[fac] += n; S.sup[fac].w -= n; for (let i = 0; i < n; i++) vSpawnWarrior(cid, fac); };
   const build = (cid, fac, type) => { const i = S.cl[cid].slots.indexOf(null); S.cl[cid].slots[i] = {type, fac}; S.sup[fac][type]--; vBuild(cid, i, type, fac); };
@@ -2360,7 +2362,14 @@ const woodConn = cid => woodComp(cid).reduce((n, i) => n + S.wd[i], 0);
 function payWood(cid, n){ const comp = woodComp(cid).reverse(); for (const i of comp){ while (n > 0 && S.wd[i] > 0){ S.wd[i]--; n--; } } S.res.cat = woodSum(); }
 function trimSupp(){
   if (totalB('wood') > 0) return;
-  while (suppTotal() > 5){ const ks = Object.keys(S.supp).filter(k => S.supp[k] > 0); S.supp[ks[Math.floor(grnd() * ks.length)]]--; }
+  while (suppTotal() > 5){
+    const ks = Object.keys(S.supp).filter(k => S.supp[k] > 0);
+    if (!S.ai.wood && ks.length > 1){
+      ask(`Quá giới hạn 5 lá Ủng hộ. Bỏ lá nào?`, ks.map(k => [`${({bird: 'Chim', fox: 'Cáo', rabbit: 'Thỏ', mouse: 'Chuột'})[k] || k} (${S.supp[k]})`, () => { S.supp[k]--; suppSync(); trimSupp(); refresh(); }]), 'wood');
+      return;
+    }
+    S.supp[ks[Math.floor(grnd() * ks.length)]]--;
+  }
 }
 function suppAdd(suit){ S.supp[suit]++; trimSupp(); suppSync(); }
 const suppHave = suit => S.supp[suit] + S.supp.bird;   // lá chim là lá bài đa năng
@@ -2968,19 +2977,30 @@ function doAid(e){
   if (e !== 'vag' && S.fit[e] && S.fit[e].length){ const k = S.fit[e].shift(); S.vag.items.push({k, st: 'r'}); syncStock(); log(`Lãng khách lấy ${ITEMS[k].n} do ${FAC[e].short} chế tạo.`); }
   log(`Lãng khách tiếp tế ${FAC[e].name}: đưa 1 lá ${SUITVN[c]} (${msg || relName(e)}).`); after(); return true;
 }
-function canQuest(){ const w = noAct('quest'); return w || (S.cl[S.vag.at].quest ? 'Nhiệm vụ nơi này đã xong' : cheapReady(2).length < 2 ? 'Cần 2 vật phẩm chưa dùng' : ''); }
-function doQuest(){
-  if (canQuest()) return false; const cid = S.vag.at, suit = CL[cid].suit; cheapReady(2).forEach(i => i.st = 'x'); S.vag.qd[suit]++; const vp = S.vag.qd[suit];
-  S.cl[cid].quest = true; vQuestMark(cid); if (vis.vag) setExpr(vis.vag, 'happy', 1.5);
-  const pts = () => { S.vp.vag += vp; log(`Lãng khách hoàn thành nhiệm vụ ${SUIT[suit].name} tại #${cid + 1} (+${vp} điểm).`); after(); };
-  if (S.ai.vag) { pts(); return true; }
-  ask(`Hoàn thành nhiệm vụ ${SUIT[suit].name}! Chọn phần thưởng:`, [[`Nhận ${vp} điểm`, pts], ['Rút 2 lá bài', () => { draw('vag', 2); log(`Lãng khách hoàn thành nhiệm vụ ${SUIT[suit].name} tại #${cid + 1} và rút 2 lá bài.`); after(); }]], 'vag');
+const QUESTS = [{"n": "Quyên góp", "s": "fox", "i": ["tea", "coin"]}, {"n": "Chạy việc", "s": "fox", "i": ["tea", "boots"]}, {"n": "Hỗ trợ hậu cần", "s": "fox", "i": ["boots", "bag"]}, {"n": "Sửa nhà kho", "s": "fox", "i": ["torch", "hammer"]}, {"n": "Diễn thuyết", "s": "fox", "i": ["torch", "tea"]}, {"n": "Canh gác", "s": "rabbit", "i": ["torch", "sword"]}, {"n": "Chạy việc", "s": "rabbit", "i": ["tea", "boots"]}, {"n": "Diễn thuyết", "s": "rabbit", "i": ["torch", "tea"]}, {"n": "Đuổi gấu", "s": "rabbit", "i": ["torch", "crossbow"]}, {"n": "Đuổi cướp", "s": "rabbit", "i": ["sword", "sword"]}, {"n": "Đuổi cướp", "s": "mouse", "i": ["sword", "sword"]}, {"n": "Canh gác", "s": "mouse", "i": ["torch", "sword"]}, {"n": "Đuổi gấu", "s": "mouse", "i": ["torch", "crossbow"]}, {"n": "Hộ tống", "s": "mouse", "i": ["boots", "boots"]}, {"n": "Hỗ trợ hậu cần", "s": "mouse", "i": ["boots", "bag"]}];
+const qItems = q => q.i.map(k => ITEMS[k].ic + ITEMS[k].n).join(' + ');
+function questReady(q){ const used = []; return q.i.every(k => { const it = S.vag.items.find(x => x.k === k && x.st === 'r' && !used.includes(x)); if (it) used.push(it); return !!it; }); }
+const questsHere = cid => S.vag.qf.map((q, i) => ({q, i})).filter(x => x.q.s === CL[cid].suit);
+function canQuest(){ const w = noAct('quest'); if (w) return w; const h = questsHere(S.vag.at); return !h.length ? 'Không có nhiệm vụ cùng loại khu vực' : h.some(x => questReady(x.q)) ? '' : 'Thiếu vật phẩm chưa dùng cho nhiệm vụ'; }
+function finishQuest(i){
+  const q = S.vag.qf[i], cid = S.vag.at, suit = q.s, used = [];
+  q.i.forEach(k => { const it = S.vag.items.find(x => x.k === k && x.st === 'r' && !used.includes(x)); if (it){ it.st = 'x'; used.push(it); } });
+  S.vag.qd[suit]++; const vp = S.vag.qd[suit]; S.vag.qf.splice(i, 1); if (S.vag.qdeck.length) S.vag.qf.push(S.vag.qdeck.shift());
+  if (!S.cl[cid].quest){ S.cl[cid].quest = true; vQuestMark(cid); } if (vis.vag) setExpr(vis.vag, 'happy', 1.5);
+  const pts = () => { S.vp.vag += vp; log(`Lãng khách hoàn thành nhiệm vụ "${q.n}" tại #${cid + 1} (+${vp} điểm).`); after(); };
+  if (S.ai.vag){ pts(); return true; }
+  ask(`Xong nhiệm vụ "${q.n}"! Chọn phần thưởng:`, [[`Nhận ${vp} điểm`, pts], ['Rút 2 lá bài', () => { draw('vag', 2); log(`Lãng khách hoàn thành nhiệm vụ "${q.n}" tại #${cid + 1} và rút 2 lá bài.`); after(); }]], 'vag');
   return true;
+}
+function doQuest(){
+  if (canQuest()) return false; const h = questsHere(S.vag.at).filter(x => questReady(x.q));
+  if (h.length === 1 || S.ai.vag) return finishQuest(h[0].i);
+  ask('Chọn nhiệm vụ để làm:', h.map(x => [`${x.q.n}: ${qItems(x.q)}`, () => finishQuest(x.i)]).concat([['Hủy', () => {}]]), 'vag'); return true;
 }
 function canExplore(){ const cid = S.vag.at, w = noAct('explore'); return w || (!vReady('torch') ? 'Cần Đuốc chưa dùng' : !CL[cid].ruinAt ? 'Không có tàn tích' : S.cl[cid].looted ? 'Đã lục soát' : ''); }
 function doExplore(){
   if (canExplore()) return false; const cid = S.vag.at; vReady('torch').st = 'x'; S.cl[cid].looted = true;
-  const ks = ['boots', 'sword', 'torch', 'tea', 'crossbow', 'hammer', 'bag', 'coin'], k = ks[Math.floor(grnd() * ks.length)]; S.vag.items.push({k, st: 'r'}); S.vp.vag++;
+  const k = S.vag.ruinItem[cid] || 'coin'; S.vag.items.push({k, st: 'r'}); S.vp.vag++;
   const g = vis.ruinAt[cid]; if (g) shrinkOut(g, () => scene.remove(g));
   syncStock(); log(`Lãng khách lục soát tàn tích tại #${cid + 1}: nhận ${ITEMS[k].ic} ${ITEMS[k].n}, +1 điểm.`); after(); return true;
 }
@@ -3206,7 +3226,7 @@ function pickVag(){
   const A = bestAttack('vag', 1.4); if (A && vSwords() >= 2) return () => doAttack(A[0], A[1]);
   const st = FOES('vag').find(e => !canStrike(e) && v.rel[e] < 0 && warriors(at, e) <= 2); if (st) return () => doStrike(st);
   if (!canRepair()) return () => doRepair();
-  const nxt = stepToward(at, j => (CL[j].ruinAt && !S.cl[j].looted) || (!S.cl[j].quest && j !== at));
+  const nxt = stepToward(at, j => (CL[j].ruinAt && !S.cl[j].looted) || (questsHere(j).some(x => questReady(x.q)) && j !== at));
   if (nxt !== null && nxt !== undefined && vReady('boots')) return () => doMove(at, nxt, 1);
   return null;
 }
@@ -3233,7 +3253,7 @@ async function aiMorning(f){
       if (!a) break; await aiAct(a);
     }
   } else if (f === 'vag'){
-    const nxt = stepToward(S.vag.at, j => (CL[j].ruinAt && !S.cl[j].looted) || (!S.cl[j].quest && j !== S.vag.at));
+    const nxt = stepToward(S.vag.at, j => (CL[j].ruinAt && !S.cl[j].looted) || (questsHere(j).some(x => questReady(x.q)) && j !== S.vag.at));
     if (nxt !== null && nxt !== undefined && grnd() < .6) await aiAct(() => doMove(S.vag.at, nxt, 1));
   }
 }
@@ -3730,7 +3750,7 @@ function renderPanel(){
       if (ks.includes('revolt')) h += btn('revolt', 'Nổi dậy (2 lá cùng loài)', off(canRevolt(S.sel)), 'Xoá mọi quân và công trình Mèo/Chim ở đây, dựng căn cứ');
     }
     if (f === 'vag' && S.vag.at === S.sel){
-      if (ks.includes('quest')) h += btn('quest', 'Làm nhiệm vụ (2 vật phẩm)', off(canQuest()));
+      if (ks.includes('quest')) h += btn('quest', 'Làm nhiệm vụ', off(canQuest()));
       if (ks.includes('explore')) h += btn('explore', 'Lục soát tàn tích (Đuốc)', off(canExplore()));
       if (ks.includes('aid')) FOES('vag').forEach(e => { if (here(S.sel, e)) h += btn('aid:' + e, `Giúp đỡ ${FAC[e].short} (${relName(e)})`, off(canAid(e))); });
       if (ks.includes('strike')) FOES('vag').forEach(e => { if (here(S.sel, e)) h += btn('strike:' + e, `Bắn nỏ ${FAC[e].short}`, off(canStrike(e))); });
