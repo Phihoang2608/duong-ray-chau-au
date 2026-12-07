@@ -37,6 +37,26 @@
   @media (prefers-reduced-motion:reduce){.rk-w,.rk-bw{animation:none}}
   .rk-card{background:radial-gradient(78% 58% at 50% 36%,var(--rkh,#6a1a30) 0%,var(--rkc,#2a0a12) 62%,rgba(0,0,0,.55) 135%)!important;transition:background .6s}
   .rk-tt{font-weight:700!important;letter-spacing:.04em;color:#ffd978;opacity:1!important;margin-right:4px}
+  .rk-es{width:min(90%,330px);margin:2px auto 0;position:relative}
+  .rk-eh{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 5px;font:800 14px "Baloo 2",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#bfeaff;text-shadow:0 0 10px rgba(110,200,255,.6)}
+  .rk-eh em{font-style:normal;color:#ffe58a;margin-right:3px;text-shadow:0 0 8px #ffd24a}
+  .rk-eh b{font:800 21px "Baloo 2",sans-serif;color:#fff;letter-spacing:0;text-shadow:0 0 12px rgba(120,210,255,.8)}.rk-eh small{font-size:13px;opacity:.75;font-weight:700}
+  .rk-es .rk-pb{width:100%;height:20px;border-radius:12px;margin:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,40,90,.55));border:1.5px solid rgba(160,220,255,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 0 14px rgba(90,170,255,.35);overflow:visible}
+  .rk-es .rk-pb i{border-radius:12px;background:linear-gradient(180deg,#9df0ff 0%,#3aa8ff 45%,#6a4dff 100%);box-shadow:0 0 14px rgba(90,190,255,.95),inset 0 2px 3px rgba(255,255,255,.7);overflow:hidden}
+  .rk-es .rk-pb i::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) -120% 0/60% 100% no-repeat;animation:rkEsw 2.2s linear infinite}
+  @keyframes rkEsw{to{background-position:260% 0}}
+  .rk-es .rk-pb i::after{right:-9px;width:26px;height:26px;margin-top:-13px;background:radial-gradient(#fff 0 22%,#aef 38%,rgba(120,200,255,.0) 70%);animation:rkOrb 1.4s ease-in-out infinite}
+  @keyframes rkOrb{50%{transform:scale(1.35);opacity:.8}}
+  .rk-tk{position:absolute;top:3px;bottom:3px;width:1px;background:rgba(255,255,255,.28);z-index:1}
+  .rk-sp{position:absolute;left:var(--x);top:-5px;width:9px;height:9px;pointer-events:none;z-index:2;background:radial-gradient(#fff 0 25%,transparent 26%),linear-gradient(#fff,#fff) 50% 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50% 50%/100% 2px no-repeat;opacity:0;animation:rkSp 2.4s ease-in-out var(--d) infinite;filter:drop-shadow(0 0 4px #bfeaff)}
+  @keyframes rkSp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}70%{opacity:0;transform:scale(.4) rotate(90deg)}}
+  .rk-es.burst .rk-pb{animation:rkFlash .9s ease-out}
+  @keyframes rkFlash{0%{box-shadow:0 0 0 rgba(255,230,140,0)}30%{box-shadow:0 0 34px 10px rgba(255,226,130,.95),inset 0 0 12px #fff}100%{box-shadow:0 0 14px rgba(90,170,255,.35)}}
+  .rk-bp{position:absolute;right:0;top:50%;width:10px;height:10px;margin:-5px 0 0;background:radial-gradient(#fff 0 25%,transparent 26%),linear-gradient(#ffe58a,#ffe58a) 50% 50%/2px 100% no-repeat,linear-gradient(#ffe58a,#ffe58a) 50% 50%/100% 2px no-repeat;filter:drop-shadow(0 0 5px #ffd24a);pointer-events:none;z-index:5;animation:rkBp 1.2s cubic-bezier(.1,.7,.3,1) forwards}
+  @keyframes rkBp{from{transform:translate(0,0) scale(.2)}35%{opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(180deg);opacity:0}}
+  .rk-up{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:900 22px "Baloo 2",sans-serif;color:#ffe58a;text-shadow:0 0 14px #ffb300,0 2px 0 #7a4a00;white-space:nowrap;pointer-events:none;animation:rkUp 1.7s ease-out forwards;z-index:6}
+  @keyframes rkUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.rk-es .rk-pb i::before,.rk-es .rk-pb i::after,.rk-sp{animation:none}}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -124,8 +144,8 @@
     const rate=(w+l)?Math.round(w*100/(w+l)):(games?Math.round((stt.wins||0)*100/games):0), tm=mins>=60?(Math.floor(mins/60)+'g'+(mins%60)+'p'):(mins+'p');
     const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
     const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
-    const es=Math.min(99,Math.floor(rk.es||0)), pct=es;
-    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt"><small class="rk-tt">Tinh túy</small> ${es}<small>/100</small></div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${(rk.lg||rk.eg)?`<div class="rk-lg ${rk.lg<0?'dn':'up'}">${rk.lg?`Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}`:''}${(rk.lg&&rk.eg)?' · ':''}${rk.eg?`Tinh túy +${rk.eg}`:''}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
+    const es=Math.min(99,Math.floor(rk.es||0)), pct=es, an=!!rk.an;
+    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-es" data-from="${an?Math.min(99,Math.floor(rk.pe||0)):es}" data-up="${an&&rk.up?1:0}"><div class="rk-eh"><span><em>✦</em> Tinh túy</span><b>${es}<small>/100</small></b></div><div class="rk-pb"><i data-w="${pct}"></i><u class="rk-tk" style="left:25%"></u><u class="rk-tk" style="left:50%"></u><u class="rk-tk" style="left:75%"></u><s class="rk-sp" style="--x:12%;--d:0s"></s><s class="rk-sp" style="--x:31%;--d:.7s"></s><s class="rk-sp" style="--x:49%;--d:1.4s"></s><s class="rk-sp" style="--x:67%;--d:.3s"></s><s class="rk-sp" style="--x:84%;--d:1.1s"></s></div></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${(rk.lg||rk.eg)?`<div class="rk-lg ${rk.lg<0?'dn':'up'}">${rk.lg?`Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}`:''}${(rk.lg&&rk.eg)?' · ':''}${rk.eg?`Tinh túy +${rk.eg}`:''}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
       <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
       <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
@@ -138,14 +158,26 @@
     return `<div class="rk-list">`+LIST.map((u,i)=>{ const T=pg.rtier(u.prog), av=pg.framedAv?pg.framedAv(u.avatar,32,u.prog):'';
       return `<div class="rk-row ${u.id===myId?'me':''}"><span class="rk-no">${i+1}</span><span class="rk-av">${av}</span><span class="rk-nmx"><b>${esc(u.name||'Người chơi')}</b><small>${esc(T.full)}</small></span><span class="rk-mini"><img src="${esc(T.badge)}" alt=""><span>${Math.floor(T.rp)} sao</span></span></div>`; }).join('')+`</div>`;
   }
+  function burst(es){ const bar=es.querySelector('.rk-pb'); if(!bar) return; const n=16;
+    for(let k=0;k<n;k++){ const d=document.createElement('b'); d.className='rk-bp'; const a=k/n*Math.PI*2+Math.random()*.4, r=34+Math.random()*34;
+      d.style.cssText=`--dx:${Math.cos(a)*r*1.6}px;--dy:${Math.sin(a)*r}px;--s:${.6+Math.random()*.9}`; bar.appendChild(d); setTimeout(()=>d.remove(),1400); }
+    const st=document.createElement('div'); st.className='rk-up'; st.textContent='+1 SAO'; es.appendChild(st); setTimeout(()=>st.remove(),1800); }
   function render(force){
     const p=P(); if(!p||!p.prog) return;
     const g=(p.user&&p.prof)?p.prog.G():{};
-    const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
+    const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,g.rk&&g.rk.es,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
     if(!force&&key===lastKey) return; lastKey=key;
     box.innerHTML=`<div class="rk-me"><div class="rk-h">Rank của bạn</div>${meHTML()}</div><div class="rk-top"><div class="rk-h">Bảng xếp hạng<small>Top 10 theo sao</small></div>${topHTML()}</div>`;
     box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else if(k==='me') p.open&&p.open('me'); else p.prog.rankOpen(); });
-    requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.rk-pb i').forEach(i=>{ i.style.width=i.dataset.w+'%'; })));
+    box.querySelectorAll('.rk-es').forEach(es=>{ const i=es.querySelector('.rk-pb i'), tgt=+i.dataset.w, from=+es.dataset.from, up=es.dataset.up==='1';
+      i.style.transition='none'; i.style.width=from+'%';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!up){ i.style.transition=''; i.style.width=tgt+'%'; return; }
+        i.style.transition='width 1.1s cubic-bezier(.3,.7,.2,1)'; i.style.width='100%';
+        setTimeout(()=>{ es.classList.add('burst'); burst(es);
+          setTimeout(()=>{ i.style.transition='none'; i.style.width='0%'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ i.style.transition='width 1s cubic-bezier(.3,.7,.2,1)'; i.style.width=tgt+'%'; })); },700);
+          setTimeout(()=>es.classList.remove('burst'),1800); },1150); })); });
+    const gg=(p.user&&p.prof)?p.prog.G():null; if(gg&&gg.rk) gg.rk.an=0;
   }
   function load(){
     const p=P(); if(!p||!p.db||!p.user) { LISTERR=!(p&&p.user); render(); return; }
