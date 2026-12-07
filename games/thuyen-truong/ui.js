@@ -3,11 +3,27 @@ const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
   const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci tr" src="${AS}treasure.png?v=7" alt="bản đồ">`;
-  const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
-    map:[`Lấy ${TR}`,0], nav:[`+2${CO} ×${TR}`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
-    par:[`🃏+1`,0], swab:[`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
-  const TOP={look:'▲ trống'};
-  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}${cls!=='g'&&TOP[id]?`<span class="at">${TOP[id]}</span>`:''}</span>`; };
+  // ===== Ký hiệu kiểu bản gốc: ô VÀNG = hiệu ứng ngay, ô XANH XÁM = hiệu ứng cuối ván =====
+  const sv=(w,b)=>`<svg class="pi" viewBox="0 0 ${w} 20" style="width:${w/20}em" aria-hidden="true">${b}</svg>`;
+  const coinS=(n,x=10)=>`<circle cx="${x}" cy="10" r="9" fill="#f7c531" stroke="#b8860b" stroke-width="1.6"/><text x="${x}" y="${String(n).length>1?14:14.6}" text-anchor="middle" font-size="${String(n).length>1?9.5:12.5}" font-weight="800" font-family="Arial" fill="#6b4300">${n}</text>`;
+  const bombS=(x=0,sc=1)=>`<g transform="translate(${x} 0) scale(${sc})"><circle cx="9" cy="12" r="7" fill="#2b2b33"/><path d="M12 6 q3-4 6-2" stroke="#8a6a3a" stroke-width="1.6" fill="none"/><circle cx="18" cy="4" r="1.8" fill="#ff8a1f"/><circle cx="6.5" cy="9.5" r="1.6" fill="#fff" opacity=".5"/></g>`;
+  const skullS=(x=0)=>`<g transform="translate(${x} 0)"><circle cx="10" cy="9" r="7.5" fill="#f1f1f1" stroke="#444" stroke-width="1"/><rect x="6" y="14" width="8" height="5" rx="1.2" fill="#f1f1f1" stroke="#444" stroke-width="1"/><circle cx="7.4" cy="9" r="2.2" fill="#222"/><circle cx="12.6" cy="9" r="2.2" fill="#222"/></g>`;
+  const IM={ // ô vàng
+    map:`${TR}`,
+    nav:sv(48,coinS(2)+`<path d="M24 6l8 8M32 6l-8 8" stroke="#6b4300" stroke-width="2" stroke-linecap="round"/>`)+TR,
+    cook:sv(46,`<path d="M1 10l7-6v12z" fill="#7a5a1a"/>${coinS(1,23)}<path d="M45 10l-7-6v12z" fill="#7a5a1a"/>`),
+    gun:sv(20,coinS(5)),
+    mon:sv(46,coinS(1)+`<rect x="26" y="3" width="14" height="14" rx="3" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M29.5 10a3.5 3.5 0 1 1 1.2 2.6" stroke="#6b4300" stroke-width="1.5" fill="none"/><path d="M28.5 7.5v3h3" stroke="#6b4300" stroke-width="1.5" fill="none"/>`),
+    par:sv(20,`<rect x="4" y="2" width="12" height="16" rx="2.5" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="#2fa66a" stroke-width="2.4" stroke-linecap="round"/>`)};
+  const EN={ // ô xanh xám (cuối ván)
+    gun:sv(54,bombS(0,.7)+bombS(9,.7)+bombS(18,.7)+`<g transform="translate(32 0)">${skullS(0)}</g>`),
+    par:sv(20,coinS('−1')),
+    carp:sv(20,bombS(0,.95)+`<path d="M2 2l16 16" stroke="#e03131" stroke-width="2.6" stroke-linecap="round"/>`)+sv(20,coinS(3)),
+    look:sv(20,`<path d="M4 1.5l8 7M12 1.5l-8 7" stroke="#e03131" stroke-width="2.4" stroke-linecap="round"/><path d="M8 19V10M3.5 13.5L8 9l4.5 4.5" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)+sv(20,coinS(4)),
+    swab:`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
+  const AB=Object.fromEntries(Object.keys(FC).map(k=>[k,[IM[k]||'',EN[k]||'']]));
+  const tg=(k,h)=>h?`<span class="tg ${k}">${h}</span>`:'';
+  const img=(id,cls)=>{ const f=FC[id]||['#888','']; const a=AB[id]; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!a?'':`<span class="ab">${tg('im',a[0])}${tg('en',a[1])}</span>`}</span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
