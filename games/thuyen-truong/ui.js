@@ -6,21 +6,22 @@ const TTUI=(()=>{
   // ===== Ký hiệu kiểu bản gốc: ô VÀNG = hiệu ứng ngay, ô XANH XÁM = hiệu ứng cuối ván =====
   const sv=(w,b)=>`<svg class="pi" viewBox="0 0 ${w} 20" style="width:${w/20}em" aria-hidden="true">${b}</svg>`;
   const coinS=(n,x=10)=>`<circle cx="${x}" cy="10" r="9" fill="#f7c531" stroke="#b8860b" stroke-width="1.6"/><text x="${x}" y="${String(n).length>1?14:14.6}" text-anchor="middle" font-size="${String(n).length>1?9.5:12.5}" font-weight="800" font-family="Arial" fill="#6b4300">${n}</text>`;
-  const bombS=(x=0,sc=1)=>`<g transform="translate(${x} 0) scale(${sc})"><circle cx="9" cy="12" r="7" fill="#2b2b33"/><path d="M12 6 q3-4 6-2" stroke="#8a6a3a" stroke-width="1.6" fill="none"/><circle cx="18" cy="4" r="1.8" fill="#ff8a1f"/><circle cx="6.5" cy="9.5" r="1.6" fill="#fff" opacity=".5"/></g>`;
+  const bombS=(x=0,sc=1,y=0)=>`<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="9" cy="12" r="7" fill="#2b2b33"/><path d="M12 6 q3-4 6-2" stroke="#8a6a3a" stroke-width="1.6" fill="none"/><circle cx="18" cy="4" r="1.8" fill="#ff8a1f"/><circle cx="6.5" cy="9.5" r="1.6" fill="#fff" opacity=".5"/></g>`;
   const skullS=(x=0)=>`<g transform="translate(${x} 0)"><circle cx="10" cy="9" r="7.5" fill="#f1f1f1" stroke="#444" stroke-width="1"/><rect x="6" y="14" width="8" height="5" rx="1.2" fill="#f1f1f1" stroke="#444" stroke-width="1"/><circle cx="7.4" cy="9" r="2.2" fill="#222"/><circle cx="12.6" cy="9" r="2.2" fill="#222"/></g>`;
+  const arrS=(cx,c)=>`<g fill="${c}"><path d="M${cx} .5L${cx-2.6} 4h5.2z"/><path d="M${cx} 19.5L${cx-2.6} 16h5.2z"/><path d="M${cx-11.5} 10l3.5-2.6v5.2z"/><path d="M${cx+11.5} 10l-3.5-2.6v5.2z"/></g>`;
   const IM={ // ô vàng
     map:`${TR}`,
     nav:sv(32,coinS(2)+`<path d="M22 6l7 8M29 6l-7 8" stroke="#6b4300" stroke-width="2.2" stroke-linecap="round"/>`)+TR,
     cook:sv(46,`<path d="M1 10l7-6v12z" fill="#7a5a1a"/>${coinS(1,23)}<path d="M45 10l-7-6v12z" fill="#7a5a1a"/>`),
     gun:sv(20,coinS(5)),
-    mon:sv(46,coinS(1)+`<rect x="26" y="3" width="14" height="14" rx="3" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M29.5 10a3.5 3.5 0 1 1 1.2 2.6" stroke="#6b4300" stroke-width="1.5" fill="none"/><path d="M28.5 7.5v3h3" stroke="#6b4300" stroke-width="1.5" fill="none"/>`),
+    mon:sv(46.5,coinS(1)+arrS(35,'#6b4300')+`<rect x="29.5" y="4.5" width="11" height="11" rx="2.5" fill="#fff" stroke="#6b4300" stroke-width="1.4"/><circle cx="35" cy="10" r="3" fill="none" stroke="#6b4300" stroke-width="1.3" stroke-dasharray="14.5 4.3" transform="rotate(-50 35 10)"/><path d="M35.2 5.8l2.7 1.3-2.3 2z" fill="#6b4300"/>`),
     par:sv(20,`<rect x="4" y="2" width="12" height="16" rx="2.5" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="#2fa66a" stroke-width="2.4" stroke-linecap="round"/>`)};
   const EN={ // ô xanh xám (cuối ván)
-    gun:sv(54,bombS(0,.7)+bombS(9,.7)+bombS(18,.7)+`<g transform="translate(32 0)">${skullS(0)}</g>`),
+    gun:sv(54,bombS(0,.7,1.9)+bombS(9,.7,1.9)+bombS(18,.7,1.9)+`<g transform="translate(32 0)">${skullS(0)}</g>`),
     par:sv(20,coinS('−1')),
-    carp:sv(20,bombS(0,.95)+`<path d="M2 2l16 16" stroke="#e03131" stroke-width="2.6" stroke-linecap="round"/>`)+sv(20,coinS(3)),
+    carp:sv(24,arrS(12,'#3b4a63')+bombS(5.5,.72,1.4)+`<path d="M7.4 5.2l9.2 9.6" stroke="#e03131" stroke-width="2" stroke-linecap="round"/>`)+sv(20,coinS(3)),
     look:sv(20,`<path d="M4 1.5l8 7M12 1.5l-8 7" stroke="#e03131" stroke-width="2.4" stroke-linecap="round"/><path d="M8 19V10M3.5 13.5L8 9l4.5 4.5" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)+sv(20,coinS(4)),
-    swab:`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
+    swab:`<span class="sg"><u>▲</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
   const AB=Object.fromEntries(Object.keys(FC).map(k=>[k,[IM[k]||'',EN[k]||'']]));
   const tg=(k,h)=>h?`<span class="tg ${k}">${h}</span>`:'';
   const img=(id,cls)=>{ const f=FC[id]||['#888','']; const a=AB[id]; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!a?'':`<span class="ab">${tg('im',a[0])}${tg('en',a[1])}</span>`}</span>`; };
@@ -59,12 +60,15 @@ const TTUI=(()=>{
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
-    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-bhead">`;
-    B.cols.forEach((cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
-      h+=`<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; });
-    h+='</div><div class="tt-grid">';
+    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-grid">`;
+    // ô thưởng nằm ngay trên đỉnh mỗi cột; cột không có thưởng thì không có ô
+    const chip=(cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
+      return `<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; };
+    const extra=B.cols.some(cs=>cs.b&&cs.r+cs.n>=rows);
+    if(extra) B.cols.forEach((cs,c)=>{ h+=(cs.b&&cs.r+cs.n>=rows)?`<div class="cell bhc top">${chip(cs,c)}</div>`:'<div class="cell void bhc top"></div>'; });
     for(let dr=0;dr<rows;dr++){ const r=rows-1-dr;
       B.cols.forEach((cs,c)=>{ const k=r-cs.r;
+        if(cs.b&&r===cs.r+cs.n){ h+=`<div class="cell bhc">${chip(cs,c)}</div>`; return; }
         if(k<0||k>=cs.n){ h+='<div class="cell void"></div>'; return; }
         const col=S.B[view][c], t=col[k];
         if(t){ const f=G.face(t), pk=pickSet&&pickSet.has(c+'_'+k), np=newPlaced&&newPlaced.c===c&&newPlaced.k===k;
