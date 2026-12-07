@@ -102,15 +102,16 @@ const L7UI=(()=>{
     else { const w=S.seats.filter((p,i)=>!S.ready[i]).map(p=>esc(p.name)); h+=`<div class="wait">Chờ ${w.join(', ')||'mọi người'}…</div>`; }
     return h+'</div></div>'; }
 
+  function banner(cls,big,sub){ document.querySelectorAll('.f7-bn').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='f7-bn '+cls; d.innerHTML='<b>'+big+'</b><span>'+sub+'</span>'; document.body.appendChild(d); if(cls==='bust'){ const v=document.createElement('div'); v.className='f7-vg'; document.body.appendChild(v); setTimeout(()=>v.remove(),900); } setTimeout(()=>d.remove(),cls==='win'?3600:1900); }
   function effects(S,ME,api){
     const e=S.ev; if(!e) return; if(!primed){ primed=true; lastEv=e.n; return; } if(e.n===lastEv) return; lastEv=e.n;
     const flash=sel=>{ const el=root.querySelector(sel); if(el){ el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); } };
     if(e.t==='draw') sfx('draw');
-    else if(e.t==='bust'){ sfx('error'); flash(`.f7-b[data-seat="${e.seat}"]`); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> bùng!'); }
-    else if(e.t==='save'){ sfx('chime'); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> dùng Cơ Hội Thứ Hai!'); }
-    else if(e.t==='flip7'){ sfx('fanfare'); confetti(70); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> LẬT 7!'); }
+    else if(e.t==='bust'){ sfx('error'); flash(`.f7-b[data-seat="${e.seat}"]`); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> bùng!'); banner('bust','BÙNG!',api.esc(S.seats[e.seat].name)+(e.seat===ME?' (bạn) mất hết điểm vòng này':' mất hết điểm vòng này')); }
+    else if(e.t==='save'){ sfx('chime'); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> dùng Cơ Hội Thứ Hai!'); banner('save','CƠ HỘI THỨ HAI',api.esc(S.seats[e.seat].name)+' thoát bùng!'); }
+    else if(e.t==='flip7'){ sfx('fanfare'); confetti(70); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> LẬT 7!'); banner('f7','LẬT 7!',api.esc(S.seats[e.seat].name)+' đủ 7 số, thưởng +15'); }
     else if(e.t==='give'||e.t==='stay') sfx('pop');
-    else if(e.t==='win'){ sfx('fanfare'); confetti(90); }
+    else if(e.t==='win'){ sfx('fanfare'); confetti(120); banner('win','CHIẾN THẮNG!',api.esc(S.seats[S.winner>=0?S.winner:0].name)+(S.winner===ME?' (bạn)':'')+' thắng cuộc'); }
     else if(e.t==='round') sfx('flip'); }
 
   const TIP={back:['Mặt sau lá bài','Lá úp trong chồng rút. Bạn không biết trước sẽ rút trúng lá nào.'],
