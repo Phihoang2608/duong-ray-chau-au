@@ -90,8 +90,8 @@ const L7UI=(()=>{
     root.classList.remove('tight','tight2','tiny'); let k=0;
     const set=()=>{ root.style.setProperty('--bcw',b+'px'); root.style.setProperty('--mcw',m+'px'); };
     const mn=document.getElementById('f7m'), over=()=>(mn||root).offsetHeight+14>avail;
-    while(over()&&k++<40&&(b>18||m>28)){ b=Math.max(18,b-2); m=Math.max(28,m-3); set(); }
-    ['tight','tight2','tiny'].forEach(cl=>{ if(!over()) return; root.classList.add(cl); k=0; while(over()&&k++<20&&(b>18||m>28)){ b=Math.max(18,b-2); m=Math.max(28,m-3); set(); } }); }
+    while(over()&&k++<40&&(b>16||m>30)){ b=Math.max(16,b-3); m=Math.max(30,m-1); set(); }
+    ['tight','tight2','tiny'].forEach(cl=>{ if(!over()) return; root.classList.add(cl); k=0; while(over()&&k++<20&&(b>16||m>30)){ b=Math.max(16,b-3); m=Math.max(30,m-1); set(); } }); }
   function resultHTML(S,ME,api){ const esc=api.esc, rs=S.rs, over=S.phase==='over', best=Math.max(...rs.rows.map(r=>r.pts));
     let h=`<div class="f7-ov"><div class="rp"><h3>${over?esc(S.seats[S.winner].name)+' thắng cuộc!':'Hết ván '+rs.round}</h3><div class="why">${esc(rs.why)}${over?' · Đạt '+S.tot[S.winner]+' điểm':''}</div>`;
     rs.rows.forEach((r,i)=>{ const cds=r.nums.map(v=>A.mini(v)).join('')+(r.dup!=null?A.mini(r.dup).replace('class="f7c n sm','class="f7c n sm bx'):'')+r.mods.map(t=>A.miniMod(t)).join('');

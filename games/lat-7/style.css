@@ -179,3 +179,6 @@ table.hs td.z{color:#ff9a9a}table.hs tr.me td{color:#fff3c4;font-weight:bold}
 @media (max-width:600px){.f7-pile .f7c{--cw:44px}.f7-pile .ct{font-size:13px}.f7-cnt{gap:1px}.f7-cnt i{font-size:11px;padding:2px 0 1px;border-width:1px;letter-spacing:-.5px}.f7-cnt i b{font-size:14px}}
 .f7-cnt{display:grid!important;grid-template-columns:repeat(13,minmax(0,1fr));max-width:100%;box-sizing:border-box}
 .f7-cnt i{max-width:none!important;min-width:0}
+/* ảnh nền lá bài */
+.f7c img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:.11em;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.f7c svg{z-index:1}
