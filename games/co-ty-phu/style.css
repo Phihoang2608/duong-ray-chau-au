@@ -185,3 +185,20 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 
 .dph img,.mi img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}.dph{height:auto;aspect-ratio:16/9}.mc .mi{overflow:hidden}
 .side .dph{max-height:190px}.sh .dph{max-height:170px}
+
+/* ====== v5: bàn cờ mới, ảnh 3D trong ô ====== */
+.c .in{position:relative;overflow:hidden;justify-content:flex-start}
+.c .cim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;-webkit-user-drag:none}
+.c .in>.nm,.c .in>.pr,.c .in>.hs{position:relative;z-index:2}
+.c .in>.nm{width:100%;background:linear-gradient(180deg,#140609dd,#14060999);color:#fff;text-shadow:0 1px 2px #000;margin-top:0;padding:1px 2px}
+.c .in>.pr{margin-top:auto;margin-bottom:calc(var(--bw)*.004);background:linear-gradient(180deg,#3a1018,#14060a);color:#ffe27a;border:1px solid #d4af37;border-radius:6px;padding:0 calc(var(--bw)*.006);text-shadow:0 1px 1px #000;box-shadow:0 1px 3px #000a}
+.c .in>.hs{margin-top:auto;position:absolute;left:0;right:0;top:2px;background:#0008;border-radius:6px;height:calc(var(--bw)*.026);width:max-content;margin:0 auto;padding:0 3px}
+.c .cico{width:86%;height:auto;max-height:80%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px #0008);z-index:1;position:relative}
+.c.k-chance .cico,.c.k-chest .cico,.c.k-tax .cico{width:92%;max-height:92%}
+.c.s-x .cico{width:78%}
+.c.s-x .in{justify-content:center}.c.k-chance .in,.c.k-chest .in,.c.k-tax .in{justify-content:center}
+.c.k-r,.c.k-u{background:#222}
+.mid{background:url(assets/felt.webp) center/cover no-repeat,#0a5a3e}
+.mid::before{display:none}
+.mid .logo{box-shadow:0 0 0 2px #7a5a14,0 8px 18px #000c,0 0 34px #ffd76a99}
+.dph{width:100%}.dph img{width:100%}

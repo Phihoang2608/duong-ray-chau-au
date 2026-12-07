@@ -11,8 +11,8 @@ const TPUI=(()=>{
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
   function cellInner(S,i){ const s=SQ[i];
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
-    const IK={go:'go',jail:'jail',park:'park',gojail:'gojail',chance:'chance',chest:'chest',tax:'tax',r:'r',u:s.n==='Điện lực'?'ue':'uw'};
-    const ic=s.k==='p'?'':`<span class="ico">${A.icon(IK[s.k])}</span>`+(s.k==='go'?'<b class="goT">XUẤT PHÁT</b>':s.k==='jail'?'<b class="cT">NHÀ TÙ</b>':s.k==='park'?'<b class="cT">BÃI ĐỖ XE</b>':s.k==='gojail'?'<b class="cT">VÀO TÙ</b>':'');
+    const k3=s.k==='p'||s.k==='r'||s.k==='u';
+    const ic=k3?`<img class="cim" src="assets/land/${i}.webp?v=3" alt="" draggable="false" decoding="async">`:`<img class="cico" src="assets/cells/${s.k}.webp?v=1" alt="" draggable="false" decoding="async">`+(s.k==='go'?'<b class="goT">XUẤT PHÁT</b>':s.k==='jail'?'<b class="cT">NHÀ TÙ</b>':s.k==='park'?'<b class="cT">BÃI ĐỖ XE</b>':s.k==='gojail'?'<b class="cT">VÀO TÙ</b>':'');
     const nm=(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail')?'':`<span class="nm">${s.n}</span>`;
     const pr=s.pr?`<span class="pr">${s.pr}</span>`:(s.k==='tax'?`<span class="pr">${s.amt}</span>`:'');
     return `${s.k==='p'?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${COL[s.g]},${COL[s.g]}cc)"></i>`:''}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
