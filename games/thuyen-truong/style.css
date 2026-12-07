@@ -243,3 +243,7 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg .sg{font-size:.95em!important;row-gap:0!important}
 .fc .tg .sg b{font-size:.82em!important;letter-spacing:-.4px}
 .fc .tg .sg{column-gap:2px!important}
+/* bo tròn góc: cả hai loại ô đều là viên thuốc bo tròn, bỏ hình lục giác */
+.fc .tg,.fc .tg.im,.fc .tg.en,.fc .tg.en:not(:has(.sg)),.fc .tg.en:has(.sg){clip-path:none!important;border-radius:999px!important}
+.fc .tg.en:has(.sg){border-radius:.9em!important}
+.fc .tg.en:not(:has(.sg)),.fc .tg.im{padding:0 .5em!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 1px 3px rgba(0,0,0,.3)!important}
