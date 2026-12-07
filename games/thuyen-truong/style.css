@@ -257,3 +257,9 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 /* giữ nguyên cỡ ô ký hiệu như trước khi làm viền mỏng */
 .fc .ab{font-size:16.1cqw!important}
 .fc .ab:has(.tg+.tg){font-size:13.3cqw!important}
+/* ô thưởng nằm ngay trên đỉnh cột */
+.tt-grid{margin-top:0}
+.cell.bhc{aspect-ratio:auto;display:flex;align-items:flex-end;justify-content:center}
+.cell.bhc.top{align-items:stretch}
+.cell.void.bhc{visibility:hidden;min-height:0;height:0}
+.cell.bhc .bh{width:100%;min-height:34px;height:auto;padding:3px 2px 2px}

@@ -60,12 +60,15 @@ const TTUI=(()=>{
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
-    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-bhead">`;
-    B.cols.forEach((cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
-      h+=`<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; });
-    h+='</div><div class="tt-grid">';
+    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-grid">`;
+    // ô thưởng nằm ngay trên đỉnh mỗi cột; cột không có thưởng thì không có ô
+    const chip=(cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
+      return `<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; };
+    const extra=B.cols.some(cs=>cs.b&&cs.r+cs.n>=rows);
+    if(extra) B.cols.forEach((cs,c)=>{ h+=(cs.b&&cs.r+cs.n>=rows)?`<div class="cell bhc top">${chip(cs,c)}</div>`:'<div class="cell void bhc top"></div>'; });
     for(let dr=0;dr<rows;dr++){ const r=rows-1-dr;
       B.cols.forEach((cs,c)=>{ const k=r-cs.r;
+        if(cs.b&&r===cs.r+cs.n){ h+=`<div class="cell bhc">${chip(cs,c)}</div>`; return; }
         if(k<0||k>=cs.n){ h+='<div class="cell void"></div>'; return; }
         const col=S.B[view][c], t=col[k];
         if(t){ const f=G.face(t), pk=pickSet&&pickSet.has(c+'_'+k), np=newPlaced&&newPlaced.c===c&&newPlaced.k===k;
