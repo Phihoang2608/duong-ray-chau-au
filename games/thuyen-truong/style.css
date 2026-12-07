@@ -164,3 +164,26 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg .sg{color:#0f2349;font-size:.7em}
 .card3d .fc .ab{font-size:26px}
 @media (max-width:380px){.fc .ab{font-size:15px}}
+/* nhỏ gọn, không che nhân vật */
+.fc .ab{font-size:12.5px;gap:3px;left:3px;bottom:3px}
+.fc .tg{height:1.25em;padding:0 .18em;border-width:1.5px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.5)}
+.fc .tg .sg{font-size:.62em}
+.card3d .fc .ab{font-size:19px}
+@media (max-width:380px){.fc .ab{font-size:11px}}
+.fc .tg.en:has(.sg){padding:1px 2px;min-width:0;overflow:hidden}
+.fc .tg .sg{font-size:.5em;gap:0 1px;width:100%;min-width:0;grid-template-columns:auto repeat(5,minmax(0,1fr))}
+.fc .tg .sg img.ci{width:1.5em;height:1.5em}
+/* ký hiệu to, trải hết dải dưới của lá bài */
+.fc .ab{left:3px;right:3px;bottom:3px;flex-wrap:nowrap;font-size:20px;gap:3px;justify-content:stretch}
+.fc .tg{flex:1 1 auto;min-width:0;justify-content:center;height:1.4em;padding:0 .12em;gap:3px}
+.fc .tg .pi{flex:0 1 auto;min-width:0;max-width:100%}
+.fc .tg img.ci.tr,.cell.tile .fc .tg img.ci.tr{width:1.15em;height:1.15em}
+.fc .tg .sg{font-size:.62em;gap:0 2px;width:100%}
+.fc .tg.en:has(.sg){height:auto;padding:2px 3px}
+.card3d .fc .ab{font-size:30px}
+@media (max-width:380px){.fc .ab{font-size:16px}}
+.fc .tg .pi{flex:none}
+.fc .tg.en .pi:only-child{flex:0 1 auto}
+.fc .tg.im:not(:only-child){flex:none}
+.fc .tg.en:not(:only-child){flex:1 1 0;overflow:hidden}
+.fc .tg .sg,.fc .tg .sg u,.fc .tg .sg b{color:#0f2349!important;text-shadow:none!important;font-weight:800}

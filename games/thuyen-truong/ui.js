@@ -10,7 +10,7 @@ const TTUI=(()=>{
   const skullS=(x=0)=>`<g transform="translate(${x} 0)"><circle cx="10" cy="9" r="7.5" fill="#f1f1f1" stroke="#444" stroke-width="1"/><rect x="6" y="14" width="8" height="5" rx="1.2" fill="#f1f1f1" stroke="#444" stroke-width="1"/><circle cx="7.4" cy="9" r="2.2" fill="#222"/><circle cx="12.6" cy="9" r="2.2" fill="#222"/></g>`;
   const IM={ // ô vàng
     map:`${TR}`,
-    nav:sv(48,coinS(2)+`<path d="M24 6l8 8M32 6l-8 8" stroke="#6b4300" stroke-width="2" stroke-linecap="round"/>`)+TR,
+    nav:sv(32,coinS(2)+`<path d="M22 6l7 8M29 6l-7 8" stroke="#6b4300" stroke-width="2.2" stroke-linecap="round"/>`)+TR,
     cook:sv(46,`<path d="M1 10l7-6v12z" fill="#7a5a1a"/>${coinS(1,23)}<path d="M45 10l-7-6v12z" fill="#7a5a1a"/>`),
     gun:sv(20,coinS(5)),
     mon:sv(46,coinS(1)+`<rect x="26" y="3" width="14" height="14" rx="3" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M29.5 10a3.5 3.5 0 1 1 1.2 2.6" stroke="#6b4300" stroke-width="1.5" fill="none"/><path d="M28.5 7.5v3h3" stroke="#6b4300" stroke-width="1.5" fill="none"/>`),
