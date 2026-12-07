@@ -164,3 +164,12 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg .sg{color:#0f2349;font-size:.7em}
 .card3d .fc .ab{font-size:26px}
 @media (max-width:380px){.fc .ab{font-size:15px}}
+/* nhỏ gọn, không che nhân vật */
+.fc .ab{font-size:12.5px;gap:3px;left:3px;bottom:3px}
+.fc .tg{height:1.25em;padding:0 .18em;border-width:1.5px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.5)}
+.fc .tg .sg{font-size:.62em}
+.card3d .fc .ab{font-size:19px}
+@media (max-width:380px){.fc .ab{font-size:11px}}
+.fc .tg.en:has(.sg){padding:1px 2px;min-width:0;overflow:hidden}
+.fc .tg .sg{font-size:.5em;gap:0 1px;width:100%;min-width:0;grid-template-columns:auto repeat(5,minmax(0,1fr))}
+.fc .tg .sg img.ci{width:1.5em;height:1.5em}
