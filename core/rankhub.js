@@ -60,6 +60,18 @@
   .rk-hub{background:radial-gradient(120% 140% at 0% 0%,#1b4590 0%,#0c2150 55%,#071331 100%)!important;box-shadow:0 10px 28px rgba(8,24,70,.4),inset 0 0 0 1px rgba(255,214,120,.2)!important}
   .rk-bar{background:#08183c!important}
   .rk-card{box-shadow:inset 0 0 26px rgba(0,0,0,.45),0 0 0 1px rgba(150,200,255,.18)!important}
+  .rk-hab{width:100%;border-radius:14px;padding:9px 11px;background:rgba(0,0,0,.28);border:1px solid rgba(150,200,255,.25);text-align:left}
+  .rk-hr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .rk-fr,.rk-mu,.rk-ic{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font:800 13.5px "Baloo 2",sans-serif;background:rgba(255,255,255,.08);color:#cfd8ea;border:1px solid rgba(255,255,255,.18)}
+  .rk-fr img{width:18px;height:18px;filter:grayscale(1) opacity(.7)}.rk-fr.on{color:#ffd24a;border-color:rgba(255,200,80,.6);background:rgba(255,160,40,.14)}.rk-fr.on img{filter:none;animation:rkFire 1.4s ease-in-out infinite}
+  @keyframes rkFire{50%{transform:scale(1.18) rotate(-6deg)}}
+  .rk-mu{color:#bfeaff;border-color:rgba(130,200,255,.55);background:rgba(60,140,255,.16)}.rk-ic{color:#9fd8ff}
+  .rk-nx{margin:6px 0 0;font-size:12px;color:#aebfdc;text-align:center}
+  .rk-qs{margin-top:7px;display:grid;gap:4px}.rk-qs b{font:800 13px "Baloo 2",sans-serif;color:#ffe9b0;letter-spacing:.02em}
+  .rk-qs .q{display:flex;align-items:center;gap:7px;font-size:12.8px;color:#dfe8f8;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.05)}
+  .rk-qs .q i{font-style:normal;width:16px;text-align:center;color:#8fa3c4}.rk-qs .q em{margin-left:auto;font-style:normal;font-weight:700;color:#bfeaff}
+  .rk-qs .q.ok{background:rgba(70,200,120,.16);color:#c8f5d8}.rk-qs .q.ok i{color:#5ae08a}.rk-qs .q.ok{text-decoration:line-through;text-decoration-color:rgba(90,224,138,.5)}
+  .rk-acts button{flex:1 1 30%;min-width:0;position:relative}.rk-acts button.wide{flex-basis:100%}.rk-dot{position:absolute;top:5px;right:7px;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 6px #ff4d5e}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -141,6 +153,12 @@
     if(n<=9){ let h=''; for(let i=0;i<n;i++) h+=`<span class="rk-st ${i<lit?'pop':'off'}" style="--i:${i}"></span>`; return `<div class="rk-stars">${h}</div><div class="rk-bn"><span>${lit}/${n} sao</span><span>Còn ${n-lit} sao để lên hạng</span></div>`; }
     return `<div class="rk-bar"><i data-w="${T.pct}"></i></div><div class="rk-bn"><span>${lit}/${n} sao</span><span>Còn ${n-lit} sao để lên hạng</span></div>`;
   }
+  const fmul=x=>String(x).replace('.',',');
+  function habitHTML(p){ let H; try{ H=p.prog.habit&&p.prog.habit(); }catch(e){} if(!H) return '';
+    const nq=H.qs.filter(q=>q.ok).length, nx=H.next;
+    return `<div class="rk-hab"><div class="rk-hr"><span class="rk-fr ${H.hot?'on':''}" title="${H.hot?'Hôm nay đã giữ chuỗi!':'Chơi 1 ván hôm nay để giữ chuỗi'}"><img src="brand/ic/i-fire.webp" alt="">${H.st} ngày</span>${H.mul>1?`<span class="rk-mu">Tinh túy ×${fmul(H.mul)}</span>`:''}<span class="rk-ic" title="Băng giữ chuỗi: tự dùng khi lỡ ngày, hoặc giữ bậc khi thua">❄ ${H.frz}/2 băng</span></div>
+      ${nx?`<div class="rk-nx">Còn ${nx[0]-H.st} ngày tới mốc ${nx[0]} ngày: thưởng ✦${nx[1]} tinh túy</div>`:''}
+      <div class="rk-qs"><b>Nhiệm vụ hôm nay · ${nq}/3</b>${H.qs.map(q=>`<span class="q ${q.ok?'ok':''}"><i>${q.ok?'✓':'○'}</i>${esc(q.n)}<em>✦+${q.es}</em></span>`).join('')}</div></div>`; }
   function meHTML(){
     const p=P(), pg=p&&p.prog; if(!pg) return `<div class="rk-empty">Đang tải rank…</div>`;
     const logged=!!(p.user&&p.prof), g=logged?pg.G():{}, T=pg.rtier(g), rk=g.rk||{}, w=rk.w||0, l=rk.l||0, stt=(logged&&p.prof.stats)||{}, games=stt.games||0, mins=stt.minutes||0;
@@ -148,9 +166,10 @@
     const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
     const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
     const es=Math.min(99,Math.floor(rk.es||0)), pct=es, an=!!rk.an;
-    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-es" data-from="${an?Math.min(99,Math.floor(rk.pe||0)):es}" data-up="${an&&rk.up?1:0}"><div class="rk-eh"><span><em>✦</em> Tinh túy</span><b>${es}<small>/100</small></b></div><div class="rk-pb"><i data-w="${pct}"></i><u class="rk-tk" style="left:25%"></u><u class="rk-tk" style="left:50%"></u><u class="rk-tk" style="left:75%"></u><s class="rk-sp" style="--x:12%;--d:0s"></s><s class="rk-sp" style="--x:31%;--d:.7s"></s><s class="rk-sp" style="--x:49%;--d:1.4s"></s><s class="rk-sp" style="--x:67%;--d:.3s"></s><s class="rk-sp" style="--x:84%;--d:1.1s"></s></div></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.eg?`<div class="rk-lg up">Tinh túy +${rk.eg}</div>`:''}${(rk.lg&&rk.eg)?' · ':''}${rk.eg?`Tinh túy +${rk.eg}`:''}</div>`:''}${T.k>=12?'<div class="rk-pill">Bạn đang ở đỉnh</div>':''}</div>
+    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-es" data-from="${an?Math.min(99,Math.floor(rk.pe||0)):es}" data-up="${an&&rk.up?1:0}"><div class="rk-eh"><span><em>✦</em> Tinh túy</span><b>${es}<small>/100</small></b></div><div class="rk-pb"><i data-w="${pct}"></i><u class="rk-tk" style="left:25%"></u><u class="rk-tk" style="left:50%"></u><u class="rk-tk" style="left:75%"></u><s class="rk-sp" style="--x:12%;--d:0s"></s><s class="rk-sp" style="--x:31%;--d:.7s"></s><s class="rk-sp" style="--x:49%;--d:1.4s"></s><s class="rk-sp" style="--x:67%;--d:.3s"></s><s class="rk-sp" style="--x:84%;--d:1.1s"></s></div></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.eg?`<div class="rk-lg up">Tinh túy +${rk.eg}</div>`:''}${T.k>=12?'<div class="rk-pill">Bạn đang ở đỉnh</div>':''}</div>
+      ${logged?habitHTML(p):''}
       <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
-      <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
+      <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="chest">Rương tối${(()=>{ try{ return p.prog.habit().chest.ready?'<i class="rk-dot"></i>':''; }catch(e){ return ''; } })()}</button><button class="g" data-rk="lg">Giải tuần</button><button class="g" data-rk="frz">Mua băng</button><button class="g wide" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
   function topHTML(){
     const p=P(), pg=p&&p.prog;
@@ -168,10 +187,10 @@
   function render(force){
     const p=P(); if(!p||!p.prog) return;
     const g=(p.user&&p.prof)?p.prog.G():{};
-    const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,g.rk&&g.rk.es,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
+    const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,g.rk&&g.rk.es,g.pst,g.q1,g.q2,g.q3,g.frz,g.cd,g.wes,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
     if(!force&&key===lastKey) return; lastKey=key;
     box.innerHTML=`<div class="rk-me"><div class="rk-h">Rank của bạn</div>${meHTML()}</div><div class="rk-top"><div class="rk-h">Bảng xếp hạng<small>Top 10 theo sao</small></div>${topHTML()}</div>`;
-    box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else if(k==='me') p.open&&p.open('me'); else p.prog.rankOpen(); });
+    box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else if(k==='me') p.open&&p.open('me'); else if(k==='chest') p.prog.chestOpen(); else if(k==='lg') p.prog.leagueOpen(); else if(k==='frz') p.prog.buyFreeze(); else p.prog.rankOpen(); });
     box.querySelectorAll('.rk-es').forEach(es=>{ const i=es.querySelector('.rk-pb i'), tgt=+i.dataset.w, from=+es.dataset.from, up=es.dataset.up==='1';
       i.style.transition='none'; i.style.width=from+'%';
       requestAnimationFrame(()=>requestAnimationFrame(()=>{

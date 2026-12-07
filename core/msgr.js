@@ -9,7 +9,7 @@
   const $=s=>document.querySelector(s), esc=s=>P.esc(s), av=(a,c)=>P.avHTML(a,c);
   const ls={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
   const ROOT=P.ROOT||'./';
-  const GAMES=[['chess','Cờ Vua Pha Lê'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['rung-tranh-ba','Rừng Tranh Bá'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
+  const GAMES=[['co-tuong','Cờ Tướng'],['co-vay','Cờ Vây'],['chess','Cờ Vua Pha Lê'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['rung-tranh-ba','Rừng Tranh Bá'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
     ['tien-len','Tú Lơ Khơ'],['phom','Phỏm'],['poker',"Poker Texas Hold'em"],['xi-dach','Xì Dách'],['ba-cay','Ba Cây'],['the-gang','Băng Cướp'],
     ['bang','Bang! Miền Viễn Tây'],['meo-no','Mèo Nổ'],['side-effects','Side Effects'],['ganh-xiec','Gánh Xiếc'],['lat-7','Lật 7'],['bien-muoi','Biển Muối & Thuyền Giấy'],['ma-soi','Ma Sói'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú'],['thuyen-truong','Thuyền Trưởng Lật Thẻ']];
   const IC={
@@ -204,7 +204,7 @@
       </div><div class="msr-foot"><button class="msr-btn pri" data-a="${add?'doadd':'docreate'}" ${M.pick.size?'':'disabled'}>${add?'Thêm vào nhóm':'Tạo nhóm'}${M.pick.size?' ('+M.pick.size+')':''}</button></div>`; }
   function roomPick(c){ return `<div class="msr-h th"><button class="msr-ic" data-a="tothread" aria-label="Quay lại">${IC.back}</button><b>Mở phòng chơi</b><span class="sp"></span><button class="msr-ic" data-a="close" aria-label="Đóng">${IC.x}</button></div>
       <div class="msr-body"><p class="msr-note">Chọn game. Phòng mới được mở và thẻ mời gửi vào ${c.meta.type==='g'?'nhóm':'cuộc trò chuyện'} <b>${esc(cname(c))}</b>, ai bấm là vào cùng bàn.</p>
-      <div class="msr-games">${GAMES.map(([id,t])=>`<button data-game="${id}"><img src="${ROOT}games/${id}/assets/${id==='chess'?'thumb.webp':'cover.jpg'}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div></div>`; }
+      <div class="msr-games">${GAMES.map(([id,t])=>`<button data-game="${id}"><img src="${ROOT}games/${id}/assets/${(id==='chess'||id==='co-vay')?'thumb.webp':'cover.jpg'}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div></div>`; }
 
   function onInput(e){ const t=e.target; if(t.classList.contains('msr-q')){ M.q=t.value; draw(); } else if(t.classList.contains('msr-q2')){ M.q2=t.value; draw(); } else if(t.classList.contains('msr-gname')) M.gname=t.value; }
   function onSubmit(e){ e.preventDefault(); const i=$('#msr .msr-txt'); if(!i) return; const x=i.value.trim(); if(!x) return; i.value=''; post(M.view.cid,{k:'t',x:x.slice(0,500)}); setTimeout(()=>{ const j=$('#msr .msr-txt'); j&&j.focus(); },20); }

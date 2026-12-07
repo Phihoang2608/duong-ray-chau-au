@@ -1,0 +1,82 @@
+/* Cờ Vây — nền tối, bàn gỗ, viền vàng; Times New Roman cỡ 15 */
+[hidden]{display:none!important}
+body.covay{background:
+ radial-gradient(ellipse 60% 50% at 30% 45%,rgba(230,194,93,.12),transparent 70%),
+ radial-gradient(ellipse 45% 55% at 85% 20%,rgba(122,24,40,.22),transparent 70%),
+ repeating-conic-gradient(rgba(230,194,93,.04) 0 25%,transparent 0 50%) 0 0/84px 84px,
+ linear-gradient(180deg,#120a0b,#060405 70%)!important;background-attachment:fixed!important;color:#efe5cc;font-family:"Times New Roman",Times,serif;font-size:15px}
+body.covay .tb-bg{display:none}
+body.covay .tb-top{background:rgba(18,10,10,.92);border-bottom:1px solid #5a3a1c;backdrop-filter:none}
+body.covay .tb-top h1{background:linear-gradient(90deg,#fff1c2,#d9ad3f);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.covay .tb-top .tbtn{background:#1a1210;color:#f0dfa8;border-color:#5a4824}
+body.covay .tb-top .code,body.covay #tb-code{color:#cdbf9a}
+.gv{display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:10px 14px 24px;max-width:1160px;margin:0 auto}
+.gleft{flex:0 1 auto;min-width:0;width:min(100%,calc((100vh - 225px)*.99));min-width:min(100%,300px)}
+.gright{flex:0 0 290px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gcard{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #5a3a1c;border-radius:12px;background:rgba(255,255,255,.035);min-height:48px}
+.gcard.on{border-color:#e6c25d;box-shadow:0 0 14px rgba(230,194,93,.35)}
+.gav .av{width:34px;height:34px;font-size:16px}
+.gnm{display:flex;flex-direction:column;min-width:0;flex:1}
+.gnm b{color:#fff3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:normal;font-size:16px}
+.gnm small{color:#b7a97f;font-size:12.5px}
+.gcap{display:flex;align-items:center;gap:5px;color:#e6c25d;font-size:16px}
+.gcap b{font-weight:normal}
+.gico{width:22px;height:22px;flex:none;display:block}
+.gclk{font-size:21px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:#14110c;border:1px solid #5a3a1c;color:#e9dcb8;min-width:68px;text-align:center}
+.gclk.run{border-color:#e6c25d;color:#fff3cf}.gclk.low{color:#ff8a8a;border-color:#b94a4a}
+.gboardwrap{position:relative;margin:4px 0}
+.gboard{width:100%;aspect-ratio:1/1;user-select:none;-webkit-user-select:none;touch-action:manipulation;border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.6),0 0 0 2px rgba(230,194,93,.35)}
+.gboard svg{width:100%;height:100%;display:block;touch-action:manipulation}
+#ghit{cursor:pointer}
+.st{animation:gdrop .22s ease-out;transform-box:fill-box;transform-origin:center}
+.st.dead{opacity:.5}
+@keyframes gdrop{from{transform:scale(1.25);opacity:.4}to{transform:none;opacity:1}}
+.gcapfx{animation:gfade .5s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes gfade{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(.4)}}
+.gover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);z-index:60;border-radius:18px}
+.ovp{background:linear-gradient(180deg,#3a0f20,#1d060f);border:1.5px solid #c9a24e;border-radius:16px;padding:14px 18px;text-align:center;color:#f6ead0;box-shadow:0 14px 40px rgba(0,0,0,.6);max-width:92%}
+.ovp h2{margin:0 0 6px;color:#ffe08a;font-size:26px}
+.ovp p{margin:0 0 12px;color:#e9d9b0}
+.ovp div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gstat,.gscore{border:1px solid #5a3a1c;border-radius:12px;background:rgba(255,255,255,.035);padding:10px 14px}
+.gstat h3{margin:0 0 4px;font-size:19px;color:#ffe08a}
+.gstat p{margin:0;color:#cdbf9a;font-weight:normal}
+.gstat .chk{color:#ff9d8a;font-weight:bold}
+.sc .scr{display:flex;justify-content:space-between;align-items:center;font-size:17px;padding:2px 0}
+.sc .scr span{display:flex;align-items:center;gap:8px}
+.sc b{color:#ffe08a;font-weight:normal}
+.sc small{display:block;color:#8f8160;margin-top:4px;font-size:12.5px}
+.gmoves{border:1px solid #5a3a1c;border-radius:12px;background:rgba(0,0,0,.28);padding:6px 10px;height:200px;overflow-y:auto}
+.mr{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;padding:1px 0;font-size:15px}
+.mn{color:#8f8160}.mm{color:#efe5cc}.mm.cur{color:#ffe08a;background:rgba(230,194,93,.15);border-radius:4px;padding:0 4px}
+.mute{color:#8f8160;padding:8px 0}
+.gbtns{display:flex;flex-wrap:wrap;gap:8px}
+.gb{border:1px solid #5a4824;background:linear-gradient(180deg,#2a2114,#17120a);color:#f0dfa8;border-radius:10px;padding:8px 14px;cursor:pointer;font:15px "Times New Roman",serif}
+.gb:hover{border-color:#e6c25d}.gb:disabled{opacity:.45;cursor:default}
+.gb.pri{background:linear-gradient(180deg,#22c55e,#0f7a43);color:#fff;border-color:#bbf7d0}
+@media (min-width:861px){
+  .gv{display:grid;grid-template-columns:auto minmax(320px,400px);grid-template-rows:auto 1fr auto;grid-template-areas:"b top" "b right" "b bot";gap:12px 26px;justify-content:center;max-width:none;padding:10px 24px 16px}
+  .gleft{display:contents}
+  .gboardwrap{grid-area:b;width:min(calc(100vw - 520px),calc((100vh - 96px)*.99));margin:0}
+  #gtop{grid-area:top}#gbot{grid-area:bot;align-self:end}
+  .gright{grid-area:right;flex:none;width:auto;min-height:0}
+  .gmoves{flex:1 1 120px;min-height:90px;height:auto}
+}
+@media (max-width:860px){
+  .gv{flex-direction:column;align-items:center;padding:6px 8px 20px;gap:10px}
+  .gleft{width:100%;flex:none}
+  .gright{flex:none;width:100%;max-width:640px}
+  .gmoves{height:120px}
+}
+/* chat trong phòng (online) */
+body.covay #tb-chatbtn{display:none!important}
+body.covay .gright .tb-chat{position:static;width:auto;max-width:none;box-shadow:none;background:rgba(0,0,0,.28);border:1px solid #5a3a1c;border-radius:12px;color:#efe5cc;font-family:"Times New Roman",serif}
+body.covay .gright .tb-chat .hd{border-bottom:1px solid #5a3a1c;color:#ffe08a;padding:6px 12px}
+body.covay .gright .tb-chat #tb-chatx{display:none}
+body.covay .gright .tb-chat .ls{height:110px}
+body.covay .gright .tb-chat .cm{background:#2a1a10;color:#efe5cc}
+body.covay .gright .tb-chat .cm.me{background:#5a4620}
+body.covay .gright .tb-chat .cm b{color:#e6c25d}
+body.covay .gright .tb-chat .qk button{background:#1a1210;color:#f0dfa8;border-color:#5a4824}
+body.covay .gright .tb-chat form{border-top:1px solid #5a3a1c}
+body.covay .gright .tb-chat input{background:#14110c;color:#f3e6c0;border-color:#5a4824}
