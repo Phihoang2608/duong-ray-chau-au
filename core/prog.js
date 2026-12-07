@@ -24,43 +24,38 @@
     {k:10,uk:7,name:'Kim Cương', bi:'h_kc',  col:'#9fe8f5',col2:'#2a7f93'},
     {k:11,uk:7,name:'Tinh Anh',  bi:'r6',    col:'#b57bff',col2:'#5b2aa8'},
     {k:12,uk:8,name:'Thánh Đế',  bi:'r8',    col:'#ffd84a',col2:'#ff7a1e'}];
-  const DIV=['IV','III','II','I'], TIER_PTS=400, APEX1=4000, APEX2=4600, DECAY_FROM=3600, PLACE_N=5;
+  // Thiết kế "đường dài": 1 hạng = 1400 LP, 1 bậc = 4 hạng = 5600 LP. Ai cũng bắt đầu từ Đồng IV.
+  // Mỗi ván chỉ thắng/thua khoảng 6–16 LP, nên người thắng 55% cần cỡ 10.000 ván để lên Thánh Đế.
+  const DIV=['IV','III','II','I'], DIV_PTS=1400, TIER_PTS=DIV_PTS*4, APEX1=TIER_PTS*10, APEX2=APEX1+TIER_PTS, DECAY_FROM=TIER_PTS*9, BOT_CAP=TIER_PTS*4-1, DECAY_DAY=195, MMR_STEP=94;
   const needXP=lv=>80+lv*20;                       // EXP vẫn dùng cho cấp, xu, thành tích
   function lvl(xp){ let lv=1, x=xp||0; while(x>=needXP(lv)){ x-=needXP(lv); lv++; } return {lv,cur:x,need:needXP(lv)}; }
-  const UNR={k:0,uk:0,name:'Chưa xếp hạng',bi:'h0',col:'#9aa4b2',col2:'#5b6572'};
-  // nhận cả đối tượng prog (g) — trả về bậc rank hiện tại
-  function rtier(g){ g=g||{}; const rk=g.rk||{}; if(g.rp==null||(rk.pl||0)<PLACE_N&&g.rp==null){ const n=Math.min(PLACE_N,rk.pl||0);
-      return Object.assign({},UNR,{sub:'',lp:0,pct:Math.round(n*100/PLACE_N),full:'Chưa xếp hạng',badge:ROOT+'brand/rank/h0.webp',placing:n}); }
-    const rp=Math.max(0,g.rp|0); let t,sub='',lp,pct;
+  // nhận cả đối tượng prog (g) — trả về bậc rank hiện tại (chưa có rp thì là Đồng IV, 0 LP)
+  function rtier(g){ g=g||{}; const rp=Math.max(0,Math.round(g.rp||0)); let t,sub='',lp,pct;
     if(rp>=APEX2){ t=TIERS[11]; lp=rp-APEX2; pct=100; }
-    else if(rp>=APEX1){ t=TIERS[10]; lp=rp-APEX1; pct=Math.min(100,Math.round(lp*100/(APEX2-APEX1))); }
-    else { t=TIERS[Math.floor(rp/TIER_PTS)]; const r=rp%TIER_PTS; sub=DIV[Math.floor(r/100)]; lp=r%100; pct=lp; }
+    else if(rp>=APEX1){ t=TIERS[10]; lp=rp-APEX1; pct=Math.min(100,Math.round(lp*100/TIER_PTS)); }
+    else { t=TIERS[Math.floor(rp/TIER_PTS)]; const r=rp%TIER_PTS; sub=DIV[Math.floor(r/DIV_PTS)]; lp=r%DIV_PTS; pct=Math.round(lp*100/DIV_PTS); }
     return Object.assign({},t,{sub,lp,pct,rp,full:t.name+(sub?' '+sub:''),badge:ROOT+'brand/rank/'+t.bi+'.webp'}); }
-  const tier=lv=>rtier({rp:Math.max(0,(lv-1)*40)});  // tương thích ngược (không dùng cho rank thật)
-  const lpText=T=>T.k===0?('Xếp hạng '+(T.placing||0)+'/'+PLACE_N+' trận'):(T.k>=11?T.lp+' LP':T.lp+'/100 LP');
+  const tier=lv=>rtier({rp:Math.max(0,(lv-1)*TIER_PTS/8)});  // tương thích ngược
+  const lpText=T=>T.k>=11?(T.lp+' LP'):(T.lp+'/'+DIV_PTS+' LP');
 
   // ---- tính LP sau mỗi ván xếp hạng ----
-  function rankGame(win,online){ const g=G(), rk=g.rk=g.rk||{mmr:800,w:0,l:0,pl:0,sh:0,ws:0,t:0};
-    const wt=online?1:0.5, now=Date.now(), T0=rtier(g); rk.t=now; rk.dt=now;
+  function rankGame(win,online){ const g=G(), rk=g.rk=g.rk||{mmr:0,w:0,l:0,pl:0,sh:0,ws:0,t:0};
+    if(g.rp==null) g.rp=0; if(rk.mmr==null) rk.mmr=g.rp;
+    const wt=online?1:0.5, now=Date.now(), T0=rtier(g); rk.t=now; rk.dt=now; rk.pl=(rk.pl||0)+1;
     if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }
-    if(g.rp==null){                                           // đang xếp hạng (5 trận đầu)
-      rk.pl++; rk.mmr=Math.max(300,Math.min(1500,rk.mmr+(win?90:-45)*wt));
-      let delta=win?Math.round(90*wt):-Math.round(45*wt);
-      if(rk.pl>=PLACE_N){ g.rp=Math.max(0,Math.min(1100,Math.round(rk.mmr))); rk.sh=0; }
-      return {delta,T0,T1:rtier(g),placed:rk.pl>=PLACE_N,lp:delta}; }
-    const gap=rk.mmr-g.rp;                                    // MMR ẩn cao hơn rank => lên nhanh, thua ít
+    const gap=(rk.mmr-g.rp)/(DIV_PTS*0.15);                   // MMR ẩn cao hơn rank => thắng được nhiều, thua mất ít
     let d;
-    if(win){ d=Math.max(12,Math.min(32,Math.round(22+gap/15))); if(rk.ws>=3) d+=3; d=Math.round(d*wt); rk.mmr+=Math.round(18*wt); rk.sh=0; }
-    else { d=-Math.max(12,Math.min(30,Math.round(20-gap/15))); d=Math.round(d*wt); rk.mmr-=Math.round(18*wt); }
+    if(win){ d=Math.max(6,Math.min(16,Math.round(11+gap/2))); if(rk.ws>=3) d+=2; d=Math.round(d*wt); rk.mmr+=Math.round(MMR_STEP*wt); rk.sh=0; }
+    else { d=-Math.max(6,Math.min(15,Math.round(10-gap/2))); d=Math.round(d*wt); rk.mmr-=Math.round(MMR_STEP*wt); }
     let np=g.rp+d;
-    if(!online&&win) np=Math.min(np,Math.max(g.rp,1599));     // đánh với máy: tối đa tới hết Bạch Kim I
-    const floor=Math.floor(Math.min(g.rp,APEX1-1)/TIER_PTS)*TIER_PTS;   // đầu bậc hiện tại
-    if(g.rp>=APEX1) { /* hạng đỉnh: sàn là 4000 */ if(np<APEX1){ np=APEX1; } }
-    else if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else { rk.sh=0; np=floor-25; } } // khiên: thua 3 ván ở 0 LP mới rớt bậc
-    g.rp=Math.max(0,np); return {delta:g.rp-(T0.rp||0),T0,T1:rtier(g),lp:d}; }
-  // phai rank: từ Kim Cương trở lên, 14 ngày không chơi xếp hạng, mỗi ngày -25 LP
+    if(!online&&win) np=Math.min(np,Math.max(g.rp,BOT_CAP));  // đánh với máy: chỉ lên tới hết Bạch Kim I
+    if(g.rp>=APEX1){ if(np<APEX1) np=APEX1; }                 // hạng đỉnh: sàn là đầu Tinh Anh
+    else { const floor=Math.floor(g.rp/TIER_PTS)*TIER_PTS;
+      if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else { rk.sh=0; np=floor-DIV_PTS/4; } } } // khiên: thua 3 ván ở 0 LP mới rớt bậc
+    if(np<0) np=0; g.rp=np; return {delta:np-(T0.rp||0),T0,T1:rtier(g),lp:d,placed:false}; }
+  // phai rank: từ Kim Cương trở lên, 14 ngày không chơi, mỗi ngày -195 LP (không thấp hơn đầu Kim Cương)
   function decay(){ const g=G(), rk=g.rk; if(!rk||g.rp==null||g.rp<DECAY_FROM||!rk.t) return; const base=Math.max(rk.t,rk.dt||0);
-    const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-25*days); rk.dt=Date.now()-0; rk.t=rk.t; save(); } }
+    const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-DECAY_DAY*days); rk.dt=Date.now(); save(); } }
 
 
   /* ---------- tủ ảnh đại diện ---------- */
@@ -295,10 +290,10 @@
 
   /* ---------- bảng rank & thành tích ---------- */
   function rankOpen(){ const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
-    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính theo thắng thua. Thắng cộng LP, thua trừ LP. Đủ 100 LP lên hạng. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
-      <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>${T.k===0?'5 trận đầu tiên để xác định rank khởi điểm.':'Chuỗi thắng: <b style="display:inline">'+(rk.ws||0)+'</b>'}</div></div>
-      <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=11?(t.k===11?'từ 4000 điểm':'từ 4600 điểm'):'4 hạng IV→I'}</small></div>`).join('')}</div>
-      <div class="pj-h">Cách tính LP</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+12 đến +32 LP</b>, thua: <b style="display:inline">−12 đến −30 LP</b> (hệ số MMR ẩn: thắng nhiều so với rank thì lên nhanh hơn)<br>Thắng liên tiếp 3 ván trở lên: +3 LP mỗi ván<br>Chơi với máy: chỉ được 50% LP và tối đa tới Bạch Kim I<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 LP (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 25 LP mỗi ngày</div></div>
+    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính theo thắng thua. Thắng cộng LP, thua trừ LP. Đủ 1400 LP lên hạng, 4 hạng là một bậc. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
+      <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
+      <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=11?(t.k===11?'từ 56.000 điểm':'từ 61.600 điểm'):'4 hạng IV→I'}</small></div>`).join('')}</div>
+      <div class="pj-h">Cách tính LP</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+6 đến +16 LP</b>, thua: <b style="display:inline">−6 đến −15 LP</b> (MMR ẩn cao hơn rank thì lên nhanh hơn)<br>Thắng liên tiếp 3 ván trở lên: +2 LP mỗi ván<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 10.000 ván để lên Thánh Đế<br>Chơi với máy: chỉ được 50% LP và tối đa tới Bạch Kim I<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 LP (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 195 LP mỗi ngày</div></div>
       <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
@@ -314,7 +309,7 @@
     const dr=document.getElementById('pj-dr'); if(dr){ dr.innerHTML=cardHTML(); bindCard(dr); }
     const L=lvl(g.xp), S=dailyState();
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
-      c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${T.k===0?'Xếp hạng '+(T.placing||0)+'/'+PLACE_N:T.lp+' LP'}</small></span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
+      c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${T.lp} LP</small></span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
     const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
     const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
     const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
@@ -326,8 +321,8 @@
     let xp=20+(o.win?40:0), xu=3+(o.win?10:0); if(online){ xp=Math.round(xp*1.5); }
     g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
     const R=rankGame(!!o.win,online);
-    setTimeout(()=>{ fly((R.T0.k===0&&!R.placed?'Trận xếp hạng':(R.lp>=0?'+':'')+R.lp+' LP')+'  +'+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
-      if(R.placed||R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k>0&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
+    setTimeout(()=>{ fly((R.lp>=0?'+':'')+R.lp+' LP  +'+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
+      if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
   function start(){ G(); decay(); refresh(); checkAch();
     const isHub=!!document.querySelector('.stat-card');
