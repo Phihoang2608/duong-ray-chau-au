@@ -3,17 +3,10 @@ const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
   const CO=`<img class="ci" src="${AS}coin.svg" alt="xu">`, TR=`<img class="ci" src="${AS}treasure.svg" alt="bản đồ">`;
-  const AB={ // ký hiệu hiệu ứng: ▶ ngay khi đặt, ⚑ tính cuối ván
-    map:[`▶ ${TR}`],
-    nav:[`▶ +2${CO}/${TR}`],
-    cook:[`▶ +1${CO} ↔`],
-    gun:[`▶ +5${CO}`,`⚑ 3💣=☠`],
-    mon:[`▶ +1${CO} ↻`],
-    par:[`▶ 🃏+1`,`⚑ −1${CO}`],
-    swab:[`⚑<s>1·4·9·16·25</s>`],
-    carp:[`⚑ +3${CO} ✕💣`],
-    look:[`⚑ +4${CO} ▲∅`]};
-  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b>${cls==='g'?'':`<span class="ab">${(AB[id]||[]).map(t=>`<i>${t}</i>`).join('')}</span>`}</span>`; };
+  const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
+    map:[TR,0], nav:[`+2${CO}`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
+    par:[`🃏+1`,0], swab:[`1→25${CO}`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
+  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b>${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}</span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
@@ -79,7 +72,7 @@ const TTUI=(()=>{
         (o.f.lose?`<li class="lose"><span>Có ${o.f.gun} Pháo Thủ: thua cả ván</span><i>✗</i></li>`:'')+`</ul></div>`).join('')+`</div>
       <button class="tt-btn pri" data-a="again">Chơi lại</button></div>`; }
 
-  function guide(){ return `<div class="tt-guide"><p class="leg"><b>▶</b> hiệu ứng ngay khi đặt · <b>⚑</b> tính cuối ván · ↔ cùng hàng · ↻ lật thẻ kề · 🃏 thẻ mới · ▲∅ phía trên trống · 3💣=☠ từ 3 Pháo Thủ là thua</p>`+G.CH.map(id=>`<div class="gi">${img(id)}<div><h4>${G.NAME[id]}</h4><p>${G.TXT[id]}</p></div></div>`).join('')+`</div>`; }
+  function guide(){ return `<div class="tt-guide"><p class="leg">Nhãn tối: dùng ngay khi đặt. Nhãn viền vàng: tính cuối ván. 3☠: có 3 Pháo Thủ là thua.</p>`+G.CH.map(id=>`<div class="gi">${img(id)}<div><h4>${G.NAME[id]}</h4><p>${G.TXT[id]}</p></div></div>`).join('')+`</div>`; }
 
   function floatTxt(el,txt,cls){ if(!el) return; const d=document.createElement('span'); d.className='flt '+(cls||''); d.textContent=txt; el.appendChild(d); setTimeout(()=>d.remove(),1400); }
 
