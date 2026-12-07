@@ -6,7 +6,7 @@ const TTUI=(()=>{
   const AB={ // một nhãn gọn cho mỗi nhân vật; [chữ, 1 = tính cuối ván]
     map:[TR,0], nav:[`+2${CO}`,0], cook:[`+1${CO}`,0], gun:[`+5${CO} · 3☠`,0], mon:[`+1${CO}`,0],
     par:[`🃏+1`,0], swab:[`1→25${CO}`,1], carp:[`+3${CO}`,1], look:[`+4${CO}`,1]};
-  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b>${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}</span>`; };
+  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!AB[id]?'':`<span class="ab"><i class="${AB[id][1]?'en':''}">${AB[id][0]}</i></span>`}</span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
