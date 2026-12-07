@@ -35,7 +35,7 @@
   const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,
     'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
-  const needXP=lv=>80+lv*20;                       // EXP vẫn dùng cho cấp, xu, thành tích
+  const needXP=lv=>Math.round(120+2.5*lv*lv);                       // EXP vẫn dùng cho cấp, xu, thành tích
   const MAXLV=30;                                   // cấp tối đa
   function lvl(xp){ let lv=1, x=xp||0; while(lv<MAXLV&&x>=needXP(lv)){ x-=needXP(lv); lv++; } return lv>=MAXLV?{lv,cur:needXP(lv),need:needXP(lv),max:true}:{lv,cur:x,need:needXP(lv)}; }
   const tierIdx=rp=>{ let i=0; while(i<11&&rp>=START[i+1]) i++; return i; };
@@ -404,7 +404,7 @@
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
       <div class="pj-h">Cách tính sao</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+1 sao</b>. Thua: <b style="display:inline">−1 sao</b> (Đồng thua không mất sao, Bạc mất ¼ sao, Vàng ½ sao, Bạch Kim ¾ sao)<br>Bàn đông thắng được nhiều hơn 1 sao, thua mất ít hơn; game dài tính nhiều hơn game ngắn<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 3.500 ván để lên Thánh Đế<br>Chơi với máy: không tính sao, chỉ nhận EXP và xu<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 sao (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 2 sao mỗi ngày</div></div>
       <div class="pj-h">Tinh túy nối mọi thứ lại</div><div class="pj-ach"><div class="ic">${IC('i-fire',28)}</div><div class="t">Tinh túy đủ 100 thì <b style="display:inline">+1 sao</b>. Kiếm tinh túy bằng: chơi ván online (bàn đông, ván lâu, thắng được nhiều hơn), <b style="display:inline">nhiệm vụ ngày</b>, <b style="display:inline">rương tối</b>, <b style="display:inline">mốc chuỗi 7 · 14 · 30 · 60 · 100 ngày</b> và <b style="display:inline">giải tuần</b>.<br>Chuỗi ngày chơi nhân tinh túy: 3 ngày ×1,1 · 7 ngày ×1,2 · 14 ngày ×1,3 · 30 ngày ×1,5.<br>Băng giữ chuỗi vừa giữ chuỗi ngày, vừa cứu bạn khỏi rớt bậc khi thua (200 xu, giữ tối đa 2).<br><b style="display:inline">Cấp</b> tối đa là ${MAXLV}: mỗi cấp mới thưởng ${LV_XU} xu và ${LV_ES} tinh túy, và mỗi cấp cộng 1% tinh túy mỗi ván (cấp ${MAXLV}: +${MAXLV}%). Đã max cấp thì EXP thừa đổi thành xu.<br><b style="display:inline">Xu</b> dùng để mua băng giữ chuỗi, <b style="display:inline">Thẻ ×2</b> (${DBL_PRICE} xu: ${DBL_N} ván rank tiếp theo gấp đôi tinh túy), khung và ảnh đại diện.</div></div>
-      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
+      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b><br>Ván càng lâu EXP càng nhiều (ván dài nhất ×1,8, ván chớp nhoáng ×0,5)<br>Cấp càng cao càng cần nhiều EXP, lên cấp ${MAXLV} là tối đa</div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
@@ -445,6 +445,7 @@
     const qdone=[];
     QUESTS.forEach(q=>{ const ok=q[0]==='q1'||(q[0]==='q2'&&o.win)||(q[0]==='q3'&&online); if(ok&&!g[q[0]]){ g[q[0]]=1; qdone.push([q[1],q[2],q[3],q[4]]); } });
     let xp=20+(o.win?40:0), xu=3+(o.win?10:0); if(online){ xp=Math.round(xp*1.5); }
+    if(o.mins!=null){ xp=Math.round(xp*Math.min(1.8,Math.max(0.5,0.4+o.mins/12))); }   // ván càng lâu EXP càng nhiều (ván chớp nhoáng ×0,5, ván 17 phút trở lên ×1,8)
     let tired='';
     if(!online){ if(g.bgd!==t){ g.bgd=t; g.bg=0; } g.bg=(g.bg||0)+1;
       if(g.bg>20){ xp=Math.round(xp/4); xu=Math.round(xu/4); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/4. Chơi online với người thật để nhận đủ!'; }

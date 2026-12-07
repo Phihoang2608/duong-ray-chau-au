@@ -77,6 +77,16 @@
   .rk-lv .co{display:inline-flex;align-items:center;gap:4px;color:#ffd24a}.rk-lv .co img{width:18px;height:18px}.rk-lv b{color:#fff;font-size:16px}
   .rk-mu.x2{color:#ffe58a;border-color:rgba(255,215,100,.6);background:rgba(255,190,50,.14)}
   .rk-acts button.h{flex-basis:46%}
+  .rk-me .rk-acts button{flex:1 1 30%;min-width:0;padding:9px 4px;line-height:1.2}
+  .rk-me .rk-acts button.h{flex-basis:46%}.rk-me .rk-acts button.wide{flex-basis:100%}
+
+  .rk-tg{display:block;width:100%;margin:8px 0 0;padding:7px;border:1px solid rgba(255,214,120,.4);border-radius:12px;background:rgba(255,255,255,.06);color:#ffe9b0;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer}
+  .rk-me.cmp .rk-card{grid-template-columns:112px minmax(0,1fr);justify-items:stretch;align-items:center;text-align:left;padding:10px 12px;gap:10px;cursor:pointer}
+  .rk-me.cmp .rk-stage{width:112px;margin:0}
+  .rk-me.cmp .rk-inf{min-width:0;text-align:left}
+  .rk-me.cmp .rk-nm{font-size:19px;margin-top:6px}
+  .rk-me.cmp .rk-es{width:100%;margin:0}
+  .rk-me.cmp .rk-sub,.rk-me.cmp .rk-hab,.rk-me.cmp .rk-chips,.rk-me.cmp .rk-acts,.rk-me.cmp .rk-lg,.rk-me.cmp .rk-pill{display:none}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -164,6 +174,7 @@
     return `<div class="rk-hab"><div class="rk-lv"><span class="lv">Cấp <b>${H.lv}</b>${H.lmax?' · MAX':''}</span><span class="xb"><i style="width:${H.lpct}%"></i></span><span class="co"><img src="brand/ic/i-coin.webp" alt="">${H.xu}</span></div><div class="rk-hr"><span class="rk-fr ${H.hot?'on':''}" title="${H.hot?'Hôm nay đã giữ chuỗi!':'Chơi 1 ván hôm nay để giữ chuỗi'}"><img src="brand/ic/i-fire.webp" alt="">${H.st} ngày</span>${(H.mul>1||H.lv>1)?`<span class="rk-mu" title="Chuỗi ngày ×${fmul(H.mul)} · cấp +${H.lv}%">Tinh túy ×${fmul(Math.round(H.mul*H.lmul*100)/100)}</span>`:''}${H.dbl?`<span class="rk-mu x2">Thẻ ×2 · ${H.dbl} ván</span>`:''}<span class="rk-ic" title="Băng giữ chuỗi: tự dùng khi lỡ ngày, hoặc giữ bậc khi thua">❄ ${H.frz}/2 băng</span></div>
       ${nx?`<div class="rk-nx">Còn ${nx[0]-H.st} ngày tới mốc ${nx[0]} ngày: thưởng ✦${nx[1]} tinh túy</div>`:''}
       <div class="rk-qs"><b>Nhiệm vụ hôm nay · ${nq}/3</b>${H.qs.map(q=>`<span class="q ${q.ok?'ok':''}"><i>${q.ok?'✓':'○'}</i>${esc(q.n)}<em>✦+${q.es}</em></span>`).join('')}</div></div>`; }
+  let OPEN=false;
   function meHTML(){
     const p=P(), pg=p&&p.prog; if(!pg) return `<div class="rk-empty">Đang tải rank…</div>`;
     const logged=!!(p.user&&p.prof), g=logged?pg.G():{}, T=pg.rtier(g), rk=g.rk||{}, w=rk.w||0, l=rk.l||0, stt=(logged&&p.prof.stats)||{}, games=stt.games||0, mins=stt.minutes||0;
@@ -194,7 +205,10 @@
     const g=(p.user&&p.prof)?p.prog.G():{};
     const key=JSON.stringify([!!p.user,g.rp,g.rk&&g.rk.w,g.rk&&g.rk.l,g.rk&&g.rk.es,g.pst,g.dbl,g.xu,g.xp,g.q1,g.q2,g.q3,g.frz,g.cd,g.wes,LIST&&LIST.map(u=>u.id+':'+(u.prog&&u.prog.rp)),LISTERR]);
     if(!force&&key===lastKey) return; lastKey=key;
-    box.innerHTML=`<div class="rk-me"><div class="rk-h">Rank của bạn</div>${meHTML()}</div><div class="rk-top"><div class="rk-h">Bảng xếp hạng<small>Top 10 theo sao</small></div>${topHTML()}</div>`;
+    box.innerHTML=`<div class="rk-me ${OPEN?'open':'cmp'}"><div class="rk-h">Rank của bạn</div>${meHTML()}<button class="rk-tg" type="button">${OPEN?'Thu gọn ▴':'Chạm để xem đầy đủ ▾'}</button></div><div class="rk-top"><div class="rk-h">Bảng xếp hạng<small>Top 10 theo sao</small></div>${topHTML()}</div>`;
+    const tg=()=>{ OPEN=!OPEN; render(true); };
+    const tb=box.querySelector('.rk-tg'); if(tb) tb.onclick=tg;
+    const cd=box.querySelector('.rk-me.cmp .rk-card'); if(cd) cd.onclick=tg;
     box.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rk; if(k==='login') p.login&&p.login(); else if(k==='daily') p.prog.dailyOpen(); else if(k==='av') p.prog.avOpen(); else if(k==='me') p.open&&p.open('me'); else if(k==='chest') p.prog.chestOpen(); else if(k==='lg') p.prog.leagueOpen(); else if(k==='frz') p.prog.buyFreeze(); else if(k==='dbl') p.prog.buyDouble(); else p.prog.rankOpen(); });
     box.querySelectorAll('.rk-es').forEach(es=>{ const i=es.querySelector('.rk-pb i'), tgt=+i.dataset.w, from=+es.dataset.from, up=es.dataset.up==='1';
       i.style.transition='none'; i.style.width=from+'%';
