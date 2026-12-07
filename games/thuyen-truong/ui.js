@@ -74,7 +74,9 @@ const TTUI=(()=>{
   function render(S,ME,a){
     api=a; S0=S; window.__TS=S;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="tt" id="tt"></div>'; root=$('#tt'); root.addEventListener('click',onClick); lastEv=S.evN||0; }
+    if((S.evN||0)<lastEv) lastEv=0;   // ván mới (chơi lại): đặt lại mốc sự kiện
     const my=S.phase==='play'&&ME>=0&&S.turn===ME;
+    if(my&&S.step==='pick'&&userView>=0&&userView!==ME) userView=-1;   // đang chọn thẻ để lật: quay về bảng của mình
     const tk=S.turns+':'+S.turn+':'+S.phase; if(tk!==viewKey){ viewKey=tk; userView=-1; selCol=-1; infoSel=null; }
     const view=userView>=0?userView:(S.phase==='play'?S.turn:(ME>=0?ME:S.winner));
     // sự kiện mới
