@@ -140,3 +140,18 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .card3d .fc .ab img.ci.tr{width:26px;height:26px;margin:-5px 0}
 .fc .ab img.ci.tr,.cell.tile .fc .ab img.ci.tr{width:14px;height:14px;margin:-2px 0}
 .card3d .fc .ab img.ci.tr{width:18px;height:18px;margin:-3px 0}
+/* ===== Ký hiệu kiểu bản gốc: ô vàng = ngay, ô xanh xám = cuối ván ===== */
+.fc .ab{position:absolute;left:4px;right:4px;bottom:4px;top:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px;overflow:visible;border-radius:0;background:none;font-size:15px;pointer-events:none}
+.fc .tg{display:inline-flex;align-items:center;gap:2px;height:1.25em;padding:0 .22em;border-radius:.45em;box-shadow:0 1px 3px rgba(0,0,0,.45);max-width:100%}
+.fc .tg.im{background:#ffe680;border:1.5px solid #d9a521}
+.fc .tg.en{background:#c6d3e6;border:1.5px solid #7d93b5}
+.fc .tg .pi{height:1em;flex:none;display:block}
+.fc .tg img.ci.tr,.cell.tile .fc .tg img.ci.tr{width:1em;height:1em;margin:0;flex:none}
+.fc .tg.en:has(.sg){height:auto;padding:1px .2em}
+.fc .tg .sg{display:grid;grid-template-columns:auto repeat(5,1fr);gap:0 2px;align-items:center;justify-items:center;font:700 .5em/1.25 Arial,sans-serif;color:#26364f;padding:0}
+.fc .tg .sg u,.fc .tg .sg b{text-decoration:none;font-weight:800}
+.fc .tg .sg img.ci{width:1.3em;height:1.3em}
+.card3d .fc .ab{font-size:21px;left:7px;bottom:7px}
+@media (max-width:380px){.fc .ab{font-size:13px}}
+.fc .tg .sg{font-size:.66em;gap:0 3px;color:#1d2c47}
+.fc .tg.en:has(.sg){background:#d3deee}
