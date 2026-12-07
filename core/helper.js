@@ -23,7 +23,7 @@
     IDF={}; const N=DATA.length; for(const w in df) IDF[w]=Math.log(1+N/df[w]);
   }
   const ALIAS={'tien-len':['tien len','tu lo kho','tlmn'],'phom':['phom','ta la'],'poker':['poker','texas','hold em','xi to'],'xi-dach':['xi dach','blackjack','xi zach'],'ba-cay':['ba cay','3 cay','bai cao'],'bau-cua':['bau cua'],
-    'chess':['co vua','chess'],'da-quy':['da quy','splendor','thuong nhan'],'dao-khai-hoang':['dao khai hoang','catan','khai hoang'],'duong-ray-chau-au':['duong ray chau au','ticket to ride','chau au'],'duong-ray-bac-my':['duong ray bac my','bac my'],
+    'chess':['co vua','chess'],'co-vay':['co vay','go','weiqi','baduk'],'da-quy':['da quy','splendor','thuong nhan'],'dao-khai-hoang':['dao khai hoang','catan','khai hoang'],'duong-ray-chau-au':['duong ray chau au','ticket to ride','chau au'],'duong-ray-bac-my':['duong ray bac my','bac my'],
     'duong-mon':['duong mon','parks','bon mua'],'thung-lung':['thung lung','harmonies','hoa sac'],'rung-tranh-ba':['rung tranh ba','root','chien tranh bat doi xung','woodland'],'tiec-sushi':['sushi','sushi go'],'meo-no':['meo no','exploding kittens','meo'],'the-gang':['the gang','bang cuop'],'bang':['bang mien vien tay','bang!','vien tay','bang'],
     'side-effects':['side effects','side effect'],'ganh-xiec':['ganh xiec','xiec'],'lat-7':['lat 7','flip 7','flip seven','lat bay'],'bien-muoi':['bien muoi','thuyen giay'],'co-ty-phu':['co ty phu','monopoly','ty phu'],'thuyen-truong':['thuyen truong','lat the','hai tac'],'ma-soi':['ma soi','werewolf','soi']};
   function gameFromQuery(q){ const nq=' '+norm(q)+' '; let best=null, bl=0;
