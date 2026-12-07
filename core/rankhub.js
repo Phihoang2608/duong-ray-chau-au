@@ -57,6 +57,9 @@
   .rk-up{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:900 22px "Baloo 2",sans-serif;color:#ffe58a;text-shadow:0 0 14px #ffb300,0 2px 0 #7a4a00;white-space:nowrap;pointer-events:none;animation:rkUp 1.7s ease-out forwards;z-index:6}
   @keyframes rkUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
   @media (prefers-reduced-motion:reduce){.rk-es .rk-pb i::before,.rk-es .rk-pb i::after,.rk-sp{animation:none}}
+  .rk-hub{background:radial-gradient(120% 140% at 0% 0%,#1b4590 0%,#0c2150 55%,#071331 100%)!important;box-shadow:0 10px 28px rgba(8,24,70,.4),inset 0 0 0 1px rgba(255,214,120,.2)!important}
+  .rk-bar{background:#08183c!important}
+  .rk-card{box-shadow:inset 0 0 26px rgba(0,0,0,.45),0 0 0 1px rgba(150,200,255,.18)!important}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -114,7 +117,7 @@
 
   const pt=(a,r,cx=190,cy=205)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
   const WG={1:[20.2,79.9],2:[20.2,79.9],3:[20.2,79.8],4:[21.2,78.8],5:[22.9,77.2],6:[22.9,77.2],7:[22.8,77.3],8:[22.9,77.2],9:[27.9,72.2],10:[28.5,71.7],11:[28.5,71.6],12:[29.5,70.7]};
-  const BG={1:['#0d2548','#22559e']};
+  const BG={1:['#0d2a5c','#2a63b8']};
   function bwHTML(T){const m=/k(\d+)\.webp/.exec(T.badge||''),w=m&&WG[+m[1]]||[24,76],u=esc(T.badge),a=esc('Rank '+T.full),N=8,L=w[0],R=w[1];let h='';
     for(let i=0;i<N;i++){const x0=L*i/N,x1=L*(i+1)/N+(i===N-1?3:.7),k=1-(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${x0.toFixed(2)}%;--x1:${x1.toFixed(2)}%;--k:${k.toFixed(3)};--sg:1;--px:${L}%">`;
       const y0=R+(100-R)*i/N-(i===0?3:.7),y1=R+(100-R)*(i+1)/N,k2=(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${y0.toFixed(2)}%;--x1:${y1.toFixed(2)}%;--k:${k2.toFixed(3)};--sg:-1;--px:${R}%">`;}
