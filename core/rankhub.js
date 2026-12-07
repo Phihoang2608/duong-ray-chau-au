@@ -29,12 +29,11 @@
   @keyframes rkShine{0%{background-position:160% 0}35%,100%{background-position:-60% 0}}
   @media (prefers-reduced-motion:reduce){.rk-stage .rk-bg,.rk-sh{animation:none}}
   .rk-bw{position:absolute;z-index:1;left:22%;top:28%;width:56%;aspect-ratio:1;animation:rkFloat 4.2s ease-in-out infinite,rkGlow 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
-  .rk-w{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-  .rk-w.wc{clip-path:inset(0 calc(100% - var(--R)) 0 var(--L))}
-  .rk-w.wl{clip-path:inset(0 calc(100% - var(--L)) 0 0);transform-origin:var(--L) 50%;animation:rkFlapL 2.6s ease-in-out infinite}
-  .rk-w.wr{clip-path:inset(0 0 0 var(--R));transform-origin:var(--R) 50%;animation:rkFlapR 2.6s ease-in-out infinite}
-  @keyframes rkFlapL{0%,100%{transform:rotate(0)}22%{transform:rotate(8deg) scaleY(.97)}48%{transform:rotate(-2deg)}70%{transform:rotate(3deg)}}
-  @keyframes rkFlapR{0%,100%{transform:rotate(0)}22%{transform:rotate(-8deg) scaleY(.97)}48%{transform:rotate(2deg)}70%{transform:rotate(-3deg)}}
+  @property --fa{syntax:'<number>';inherits:true;initial-value:0}
+  .rk-bw{animation:rkFloat 4.2s ease-in-out infinite,rkGlow 4.2s ease-in-out infinite,rkFlap 2.6s ease-in-out infinite}
+  .rk-w{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;clip-path:inset(0 calc(100% - var(--x1)) 0 var(--x0));transform-origin:var(--px) 50%;transform:rotate(calc(var(--fa)*var(--k)*var(--sg)*1deg))}
+  .rk-w.wc{clip-path:inset(0 calc(100% - var(--R)) 0 var(--L));transform:none}
+  @keyframes rkFlap{0%,100%{--fa:0}22%{--fa:9}48%{--fa:-2}70%{--fa:3.5}}
   @media (prefers-reduced-motion:reduce){.rk-w,.rk-bw{animation:none}}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
@@ -93,8 +92,10 @@
 
   const pt=(a,r,cx=190,cy=205)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
   const WG={1:[20.2,79.9],2:[20.2,79.9],3:[20.2,79.8],4:[21.2,78.8],5:[22.9,77.2],6:[22.9,77.2],7:[22.8,77.3],8:[22.9,77.2],9:[27.9,72.2],10:[28.5,71.7],11:[28.5,71.6],12:[29.5,70.7]};
-  function bwHTML(T){const m=/k(\d+)\.webp/.exec(T.badge||''),w=m&&WG[+m[1]]||[24,76],u=esc(T.badge),a=esc('Rank '+T.full);
-    return `<div class="rk-bw" style="--L:${w[0]}%;--R:${w[1]}%"><img class="rk-w wl" src="${u}" alt=""><img class="rk-w wr" src="${u}" alt=""><img class="rk-w wc" src="${u}" alt="${a}"></div>`;}
+  function bwHTML(T){const m=/k(\d+)\.webp/.exec(T.badge||''),w=m&&WG[+m[1]]||[24,76],u=esc(T.badge),a=esc('Rank '+T.full),N=8,L=w[0],R=w[1];let h='';
+    for(let i=0;i<N;i++){const x0=L*i/N,x1=L*(i+1)/N+(i===N-1?3:.7),k=1-(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${x0.toFixed(2)}%;--x1:${x1.toFixed(2)}%;--k:${k.toFixed(3)};--sg:1;--px:${L}%">`;
+      const y0=R+(100-R)*i/N-(i===0?3:.7),y1=R+(100-R)*(i+1)/N,k2=(i+.5)/N;h+=`<img class="rk-w" src="${u}" alt="" style="--x0:${y0.toFixed(2)}%;--x1:${y1.toFixed(2)}%;--k:${k2.toFixed(3)};--sg:-1;--px:${R}%">`;}
+    return `<div class="rk-bw" style="--L:${L}%;--R:${R}%">${h}<img class="rk-w wc" src="${u}" alt="${a}"></div>`;}
   function ringHTML(T){
     const n=T.div, many=n>9, cnt=many?5:n, lit=many?Math.floor(T.pct/20):Math.floor(T.lp), R=170;
     let sig=''; for(let i=0;i<60;i++){ const a=i*6, l=i%5===0?10:5, [x1,y1]=pt(a,150), [x2,y2]=pt(a,150-l); sig+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e7c06a" stroke-width="${i%5===0?1.6:.8}" opacity=".55"/>`; }
