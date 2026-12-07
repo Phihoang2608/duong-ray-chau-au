@@ -9,15 +9,18 @@ const TPUI=(()=>{
   const side=i=>i===0||i===10||i===20||i===30?'x':(i<10?'b':i<20?'l':i<30?'t':'r');
   const colOf=s=>s.g?COL[s.g]:(COL[s.k]||'#999');
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
+  const MIXW=c=>{ const m=/^#([0-9a-f]{6})$/i.exec(c); if(!m) return c; return '#'+[0,2,4].map(k=>Math.round(parseInt(m[1].substr(k,2),16)*.78+255*.22).toString(16).padStart(2,'0')).join(''); };
   function cellInner(S,i){ const s=SQ[i];
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
     const IK={go:'go',jail:'jail',park:'park',gojail:'gojail',chance:'chance',chest:'chest',tax:'tax',r:'r',u:s.n==='Điện lực'?'ue':'uw'};
     const ic=(s.k==='p'||s.k==='r'||s.k==='u')?`<span class="cimg">${A.scene(i)}</span>`:`<span class="ico2">${A.icon(IK[s.k])}</span>`+(s.k==='go'?'<b class="goT">XUẤT PHÁT</b>':s.k==='jail'?'<b class="cT">NHÀ TÙ</b>':s.k==='park'?'<b class="cT">BÃI ĐỖ XE</b>':s.k==='gojail'?'<b class="cT">VÀO TÙ</b>':'');
     const nm=(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail')?'':`<span class="nm">${s.n}</span>`;
-    const pr=s.pr?`<span class="pr">${s.pr}</span>`:(s.k==='tax'?`<span class="pr">${s.amt}</span>`:'');
-    return `${s.k==='p'?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${COL[s.g]},${COL[s.g]}cc)"></i>`:''}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
+    const pr=s.k==='tax'?`<span class="pr">${s.amt}</span>`:'';
+    const bandBg=s.k==='p'?COL[s.g]:(s.k==='r'?COL.r:(s.k==='u'?COL.u:''));
+    const band=bandBg?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${MIXW(bandBg)},${bandBg})"><b class="bp">${s.pr}</b></i>`:'';
+    return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
