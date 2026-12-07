@@ -1,3 +1,4 @@
+const __e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
@@ -10,7 +11,8 @@ const TPUI=(()=>{
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
   function cellInner(S,i){ const s=SQ[i];
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
-    const ic={go:'<b class="goT">XUẤT<br>PHÁT</b><span class="arr">➜</span>',jail:'<span class="bars">▥</span><b class="cT">NHÀ TÙ</b>',park:'<span class="e">🅿️</span><b class="cT">BÃI ĐỖ XE</b>',gojail:'<span class="e">👮</span><b class="cT">VÀO TÙ</b>',chance:'<b class="qm">?</b>',chest:'<span class="e">📦</span>',tax:'<span class="e">💰</span>',r:'<span class="e">🚂</span>',u:s.n==='Điện lực'?'<span class="e">💡</span>':'<span class="e">🚰</span>'}[s.k]||'';
+    const IK={go:'go',jail:'jail',park:'park',gojail:'gojail',chance:'chance',chest:'chest',tax:'tax',r:'r',u:s.n==='Điện lực'?'ue':'uw'};
+    const ic=s.k==='p'?'':`<span class="ico">${A.icon(IK[s.k])}</span>`+(s.k==='go'?'<b class="goT">XUẤT PHÁT</b>':s.k==='jail'?'<b class="cT">NHÀ TÙ</b>':s.k==='park'?'<b class="cT">BÃI ĐỖ XE</b>':s.k==='gojail'?'<b class="cT">VÀO TÙ</b>':'');
     const nm=(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail')?'':`<span class="nm">${s.n}</span>`;
     const pr=s.pr?`<span class="pr">${s.pr}</span>`:(s.k==='tax'?`<span class="pr">${s.amt}</span>`:'');
     return `${s.k==='p'?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${COL[s.g]},${COL[s.g]}cc)"></i>`:''}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
@@ -75,14 +77,14 @@ const TPUI=(()=>{
     const wideSide=W>=980, bw=Math.floor(wideSide?Math.max(420,Math.min(W-420,innerHeight-175,880)):Math.min(W-4,760,Math.max(330,innerHeight-130))), bd=$('#bd'); bd.style.setProperty('--bw',bw+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',bw/12>=44); bd.classList.toggle('tilt',wideSide); $('#stage').classList.toggle('ws',wideSide); $('.left',root).style.width=bw+'px'; if(wideSide){ $('#side').style.width=Math.min(600,W-bw-40)+'px'; $('#side').style.maxHeight=(innerHeight-120)+'px'; } else { $('#side').style.width=''; $('#side').style.maxHeight=''; } wideNow=wideSide;
     $('#cells').innerHTML=cellsHTML(S);
     // dice
-    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.die(d[0],'dd a')+A.die(d[1],'dd b'):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
+    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.dice3(d[0],0)+A.dice3(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     // thẻ rút được
-    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${cp.deck==='chance'?'?':'📦'}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
+    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${A.icon(cp.deck)}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
     // hud
     const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
-      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':'$'+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
+      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
     syncTokens(S);
     $('#sfeat').innerHTML=featured(S,ME,esc);
     const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel+'|'+S.seats.map(p=>p.name).join(); if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S,esc); }

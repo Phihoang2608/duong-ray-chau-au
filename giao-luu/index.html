@@ -579,7 +579,7 @@ function pmenu(id,anchor){ document.querySelectorAll('.pmenu').forEach(x=>x.remo
     if(a==='prof'){ const p=P(); if(p.profile&&m.uid) p.profile(m.uid,{name:m.name,av:m.av}); }
     if(a==='block'){ if(R.blocked[id]) delete R.blocked[id]; else R.blocked[id]=1; const q=R.peers[id]; if(q&&q.audio) q.audio.muted=!R.listen||!!R.blocked[id]; drawAll(); toast(R.blocked[id]?'Đã chặn '+m.name+' (chỉ với bạn)':'Đã bỏ chặn'); }
     if(a==='mute'){ pub(base()+'ev',{t:'mute',to:id,by:me().name}); toast('Đã nhắc '+m.name+' tắt mic'); }
-    if(a==='kick'){ pub(base()+'ev',{t:'kick',to:id,by:me().name}); sys(me().name+' đã mời '+m.name+' ra khỏi phòng.'); } };
+    if(a==='kick'){ pub(base()+'ev',{t:'kick',to:id,by:me().name}); sys(esc(me().name)+' đã mời '+esc(m.name)+' ra khỏi phòng.'); } };
   setTimeout(()=>document.addEventListener('click',()=>d.remove(),{once:true}),10); }
 function onEv(m){ if(!m||!R.code) return;
   if(m.t==='join'&&m.id!==R.id) sys(esc(m.name)+' đã vào phòng.');

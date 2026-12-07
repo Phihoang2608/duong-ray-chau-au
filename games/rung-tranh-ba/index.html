@@ -404,7 +404,7 @@ body.inmenu #top,body.inmenu #tools,body.inmenu #sideOpen,body.inmenu #hand,body
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/room.js"></script>
 <script type="importmap">
-{"imports":{"three":"http://localhost:8765/node_modules/three/build/three.module.js","three/addons/":"http://localhost:8765/node_modules/three/examples/jsm/"}}
+{"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
 </head>
 <body>
@@ -1968,7 +1968,7 @@ function makeSprCat(key = 'cat'){
   s.center.set(.5, .5); s.scale.set(W, H, 1); s.position.y = H / 2; root.add(s);
   g.add(blobShadow(H * .3, H * .1, .25));
   const dm = () => new THREE.Group();
-  g.userData = {root, fac: key, lite: LITE, spr4: true, spr: s, T, H, W, vi: -1, dieT: 0, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac: 'cat'};
+  g.userData = {root, fac: key, lite: LITE, spr4: true, spr: s, T, H, W, vi: -1, dieT: 0, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0};
   return g;
 }
 function sprCatStep(p, u, dt, moving){

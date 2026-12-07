@@ -2180,7 +2180,7 @@ function isLandPhone(){ return innerHeight<=520 && innerWidth>innerHeight; }
 const UIS = { holdSc:{}, doneAll:null, hl:null, stationMode:false, claimAt:{}, lastFx:0, modalKey:null, myDone:null, shownEnd:false, prevScores:[], prevMarket:[], prevHand:null, gain:[], waiting:false, botT:null };
 function resetUI(){ Object.assign(UIS,{holdSc:{}, doneAll:null, focus:null, tkHTML:null, hl:null, stationMode:false, claimAt:{}, lastFx:0, modalKey:null, myDone:null, shownEnd:false, prevScores:[], prevMarket:[], prevHand:null, gain:[], waiting:false}); hideModal(); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function cleanName(s){ return String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16) || 'Khách'; }
+function cleanName(s){ return String(s||'').replace(/[<>"'`&\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16) || 'Khách'; }
 function myName(){ return cleanName($('#pname').value)||'Bạn'; }
 function isMyTurn(){ return G && G.phase==='play' && ME>=0 && G.cur===ME && !G.pending && !G.tunnel && !UIS.waiting; }
 function who(pi){ return pi===ME ? 'Bạn' : G.players[pi].name; }
