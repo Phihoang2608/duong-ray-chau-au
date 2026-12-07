@@ -138,3 +138,5 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .bh .bn img[src*="treasure"]{width:24px;height:24px}
 .fc .ab img.ci.tr,.cell.tile .fc .ab img.ci.tr{width:20px;height:20px;margin:-3px 0}
 .card3d .fc .ab img.ci.tr{width:26px;height:26px;margin:-5px 0}
+.fc .ab img.ci.tr,.cell.tile .fc .ab img.ci.tr{width:14px;height:14px;margin:-2px 0}
+.card3d .fc .ab img.ci.tr{width:18px;height:18px;margin:-3px 0}
