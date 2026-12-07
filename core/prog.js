@@ -60,7 +60,7 @@
     if(g.rp>=APEX2){ if(np<APEX2) np=APEX2; }                 // Thánh Đế: sàn là đầu Thánh Đế
     else { const floor=START[i0];
       if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else { rk.sh=0; np=floor-(PER[Math.max(0,i0-1)]||1)/4; } } } // khiên: thua 3 ván ở 0 sao mới rớt bậc
-    if(np<0) np=0; g.rp=np; return {delta:np-(T0.rp||0),T0,T1:rtier(g),lp:d,placed:false}; }
+    if(np<0) np=0; g.rp=np; rk.lg=d; return {delta:np-(T0.rp||0),T0,T1:rtier(g),lp:d,placed:false}; }
   // phai rank: từ Kim Cương trở lên, 14 ngày không chơi, mỗi ngày −2 sao (không thấp hơn đầu Kim Cương)
   function decay(){ const g=G(), rk=g.rk; if(!rk||g.rp==null||g.rp<DECAY_FROM||!rk.t) return; const base=Math.max(rk.t,rk.dt||0);
     const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-DECAY_DAY*days); rk.dt=Date.now(); save(); } }

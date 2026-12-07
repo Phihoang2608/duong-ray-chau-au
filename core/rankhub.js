@@ -26,6 +26,7 @@
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
   .rk-pb i::after{content:"";position:absolute;right:-4px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(#fff,#ffe58a 55%,transparent 70%)}
+  .rk-lg{margin-top:8px;font:800 15px "Baloo 2",sans-serif}.rk-lg.up{color:#ffd24a}.rk-lg.dn{color:#ff9a8a}
   .rk-pill{display:inline-block;margin-top:9px;padding:5px 22px;border-radius:999px;font-size:14px;color:#ffe9b0;background:linear-gradient(180deg,rgba(255,214,120,.22),rgba(255,214,120,.08));border:1px solid rgba(255,214,120,.55)}
   .rk-pill b{color:#ffd24a}
   .rk-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
@@ -103,7 +104,7 @@
     const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
     const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
     const pct=T.k>=12?100:Math.min(100,Math.round(lit*100/T.div));
-    return `<div class="rk-card">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div><div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
+    return `<div class="rk-card">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.lg?`<div class="rk-lg ${rk.lg>0?'up':'dn'}">Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
       <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
       <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
