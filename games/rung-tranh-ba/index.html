@@ -308,6 +308,8 @@ button.primary:hover:not(:disabled){background:#c9822a}
 #stock .pl .cn img{width:26px;height:26px;object-fit:contain}
 #stock .sk{display:flex;flex-direction:column;align-items:center;line-height:1.1;margin-left:8px;align-self:center;background:#f1e3b8;border:2px solid #8a6a35;border-radius:8px;padding:2px 6px}#stock .sk b{font-size:16px;color:#6b3a10}#stock .sk small{font-size:11px;color:#5a4528}
 #stock .sk{display:flex;flex-direction:column;align-items:center;line-height:1.1}#stock .sk b{font-size:18px;color:var(--gold)}#stock .sk small{font-size:12px;color:var(--muted)}
+#undoBtn{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:55;background:linear-gradient(#fff3cf,#e8c878);color:#4a2c0e;border:2px solid #b8832e;border-radius:18px;padding:6px 16px;font:700 15px Georgia,'Times New Roman',serif;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}
+#chipRound .dkc{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:13px;font-weight:700;color:#6a2a18}#chipRound .dkc img{width:15px;height:21px;display:block;filter:drop-shadow(0 1px 1px #0006)}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#3a2410;color:#fff0cc;padding:8px 18px;border-radius:20px;display:none}
 .abx{background:linear-gradient(#f1e3b8,#e4cf98);color:var(--ink);border-color:#8a6a35}
 #over .box{background:linear-gradient(#f1e3b8,#e4cf98);color:var(--ink);border-color:#8a6a35}
@@ -1265,12 +1267,12 @@ function makeTent3(){
     const tri = (w, h, hex, z, ry) => { const sh = new THREE.Shape(); sh.moveTo(-w, 0); sh.lineTo(w, 0); sh.lineTo(0, h); sh.closePath(); return Pt(new THREE.ShapeGeometry(sh), hex, [0, y0, z], [0, ry, 0]); };
     P.push(tri(HW, HH, c.wallD, -D / 2 + .02, Math.PI), tri(HW, HH, c.wall, D / 2 - .02, 0), tri(HW * .62, HH * .66, c.glass, D / 2 + .01, 0), tri(HW * .08, HH * .5, c.fire, D / 2 + .03, 0));
     P.push(bx(.34, .34, D + .3, c.cream, 0, y0 + HH - .12, 0));
-    P.push(cyl(.07, .07, 3.6, c.woodD, 0, y0 + HH, 0, 6), bx(1.5, .85, .06, c.roof, .8, y0 + HH + 2.6, 0), bx(.4, .4, .08, c.cream, .55, y0 + HH + 2.82, 0));
+    P.push(cyl(.07, .07, 2.2, c.woodD, 0, y0 + HH, 0, 6), bx(1.5, .85, .06, c.roof, .8, y0 + HH + 1.6, 0), bx(.4, .4, .08, c.cream, .55, y0 + HH + 1.82, 0));
     P.push(Pt(new THREE.CylinderGeometry(.09, .09, 2.4, 6), c.woodD, [-1.0, y0 + 1.1, D / 2 + .9], [0, 0, .5]), Pt(new THREE.CylinderGeometry(.09, .09, 2.4, 6), c.woodD, [-1.5, y0 + 1.1, D / 2 + .9], [0, 0, -.5]));
     P.push(bx(1.1, .8, .8, c.wood, 2.1, y0, D / 2 + 1.0), bx(1.2, .12, .9, c.cream, 2.1, y0 + .8, D / 2 + 1.0), bx(.3, 1.4, .06, c.iron, 2.5, y0 + .8, D / 2 + 1.0, .3));
     CG.tent = bmesh(P);
   }
-  const m = CG.tent.clone(); m.scale.set(.66, 1.6, .66); g.add(m); return g;
+  const m = CG.tent.clone(); m.scale.set(.6, 1.0, .6); g.add(m); return g;
 }
 function makeBuilding(fac, key){
   if (fac === 'bird' && key === 'roost') return LITE ? makeFlat('roost', 7.6, true) : makeRoost3();
@@ -2391,12 +2393,13 @@ function drawBonus(f){
 }
 /* hộp hỏi (có/không) và chọn lá bài từ tay */
 function ask(msg, opts, f){
-  S.pend = true; S.askF = f || null; const box = document.getElementById('askBox');
+  UNDO = null; S.pend = true; S.askF = f || null; const box = document.getElementById('askBox');
   box.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div>${opts.map((o, i) => `<button data-ask="${i}">${o[0]}</button>`).join('')}</div></div>`; box.classList.add('on');
   box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on'); S.pend = false; o[1](); refresh(); };
   refresh();
 }
 function pickCard(f, prompt, ok, cb, cancel){
+  UNDO = null;
   S.pick = {f, prompt, ok, cb, cancel}; S.pend = true; refresh();
 }
 function pickDone(){ S.pick = null; S.pend = false; }
@@ -2791,7 +2794,25 @@ function doAddDecree(i, col){
   log(`Đội Chim thêm 1 lá ${SUITVN[c]} vào cột ${COLN[col]} của Sắc Lệnh.`); refresh(); return true;
 }
 
+
+/* ---------- HOÀN TÁC bước đi của Mèo (chỉ ván với máy, trước khi làm việc khác) ---------- */
+let UNDO = null;
 function doMove(a, b, n){
+  const f = S.turn, snap = {a, b, n, f, actions: S.actions, march: S.march, acted: S.acted, freeAtk: S.freeAtk, fm: S.fm, sel: S.sel, phase: S.phase, round: S.round};
+  const r = doMove0(a, b, n);
+  UNDO = (r && f === 'cat' && !NET.on && !S.ai.cat && !S.over && !(S.cl[b].sym && ACTIVE.wood)) ? snap : null;
+  return r;
+}
+function undoOK(){ const u = UNDO; return !!u && S && !S.over && !S.busy && !S.lock && !S.pend && !S.pick && !NET.on && S.turn === u.f && S.phase === u.phase && S.round === u.round && S.cl[u.b].w[u.f] >= u.n; }
+function doUndo(){
+  if (!undoOK()) return; const u = UNDO; UNDO = null;
+  S.cl[u.a].w[u.f] += u.n; S.cl[u.b].w[u.f] -= u.n; vMoveWarriors(u.b, u.a, u.f, u.n);
+  S.actions = u.actions; S.march = u.march; S.acted = u.acted; S.freeAtk = u.freeAtk; S.fm = u.fm; S.sel = u.a; S.mode = null;
+  log(`Hoàn tác: ${u.n} lính về lại #${u.a + 1}.`); toast('Đã hoàn tác bước đi'); refresh();
+}
+(function(){ const b = document.createElement('button'); b.id = 'undoBtn'; b.textContent = '↶ Hoàn tác'; b.style.display = 'none'; document.body.appendChild(b); b.onclick = doUndo;
+  setInterval(() => { b.style.display = undoOK() ? 'block' : 'none'; }, 250); })();
+function doMove0(a, b, n){
   const f = S.turn; if (!(a < 0 ? (f === 'vag' && S.vag.fo >= 0 && FORESTS[S.vag.fo].cl.includes(b)) : ADJ[a].includes(b))) return false;
   if (f === 'vag'){
     if (S.vag.at !== a) return false;
@@ -2949,8 +2970,11 @@ function doAid(e){
 function canQuest(){ const w = noAct('quest'); return w || (S.cl[S.vag.at].quest ? 'Nhiệm vụ nơi này đã xong' : cheapReady(2).length < 2 ? 'Cần 2 vật phẩm chưa dùng' : ''); }
 function doQuest(){
   if (canQuest()) return false; const cid = S.vag.at, suit = CL[cid].suit; cheapReady(2).forEach(i => i.st = 'x'); S.vag.qd[suit]++; const vp = S.vag.qd[suit];
-  S.cl[cid].quest = true; vQuestMark(cid); S.vp.vag += vp; if (vis.vag) setExpr(vis.vag, 'happy', 1.5);
-  log(`Lãng khách hoàn thành nhiệm vụ ${SUIT[suit].name} tại #${cid + 1} (+${vp} điểm).`); after(); return true;
+  S.cl[cid].quest = true; vQuestMark(cid); if (vis.vag) setExpr(vis.vag, 'happy', 1.5);
+  const pts = () => { S.vp.vag += vp; log(`Lãng khách hoàn thành nhiệm vụ ${SUIT[suit].name} tại #${cid + 1} (+${vp} điểm).`); after(); };
+  if (S.ai.vag) { pts(); return true; }
+  ask(`Hoàn thành nhiệm vụ ${SUIT[suit].name}! Chọn phần thưởng:`, [[`Nhận ${vp} điểm`, pts], ['Rút 2 lá bài', () => { draw('vag', 2); log(`Lãng khách hoàn thành nhiệm vụ ${SUIT[suit].name} tại #${cid + 1} và rút 2 lá bài.`); after(); }]], 'vag');
+  return true;
 }
 function canExplore(){ const cid = S.vag.at, w = noAct('explore'); return w || (!vReady('torch') ? 'Cần Đuốc chưa dùng' : !CL[cid].ruinAt ? 'Không có tàn tích' : S.cl[cid].looted ? 'Đã lục soát' : ''); }
 function doExplore(){
@@ -3057,8 +3081,8 @@ function attackVis(cid, f, e, rd, ra, aHits, dHits){
   setTimeout(() => {
     wa.forEach(p => { startSwing(p, 1); setExpr(p, 'angry', 1.6); }); wd.forEach(p => { startSwing(p, -1); setExpr(p, 'angry', 1.6); });
     brawlCloud([...wa, ...wd], 2.8, cid);        // đám mây bụi che cả trận, to nhỏ theo số quân
-  }, 1300);
-  setTimeout(() => { clashFx(cid, FAC[f].col, FAC[e].col, ra.w + ra.gained, rd.w + rd.gained); if (rd.w) pawnsOf(cid, e).forEach(startHit); if (ra.w) pawnsOf(cid, f).forEach(startHit); }, 1720);
+  }, 1000);
+  setTimeout(() => { clashFx(cid, FAC[f].col, FAC[e].col, ra.w + ra.gained, rd.w + rd.gained); if (rd.w) pawnsOf(cid, e).forEach(startHit); if (ra.w) pawnsOf(cid, f).forEach(startHit); }, 1300);
   setTimeout(() => {
     [[e, rd], [f, ra]].forEach(([v, r]) => {
       if (v === 'vag'){ if (r.w && vis.vag) setExpr(vis.vag, 'sad', 2); } else if (r.w) _kill(cid, v, r.w, false);
@@ -3068,7 +3092,7 @@ function attackVis(cid, f, e, rd, ra, aHits, dHits){
     const aWin = aHits >= dHits;
     pawnsOf(cid, f).forEach(p => aWin ? cheer(p) : slump(p));
     pawnsOf(cid, e).forEach(p => aWin ? slump(p) : cheer(p));
-  }, 2050);
+  }, 1600);
 }
 const ambIdx = (f, cid) => S.hand[f].findIndex(c => ckind(c) === 'amb' && (csuit(c) === CL[cid].suit || csuit(c) === 'bird'));
 function doAttack(cid, e){
@@ -3111,8 +3135,8 @@ function fightApply(cid, f, e, d1, d2, guer, aHits, dHits){
   if (f === 'vag' && e !== 'vag' && rd.w > 0) S.vag.rel[e] = -1; if (e === 'vag' && f !== 'vag' && ra.w > 0) S.vag.rel[f] = -1;   // chỉ thành Thù địch khi loại 1 lính
   afterLoss(e, rd, cid, f); afterLoss(f, ra, cid, e);
   spend(); showDice(d1, d2); syncStock();
-  vq(() => attackVis(cid, f, e, rd, ra, aHits, dHits), 4300);          // hoạt cảnh chạy theo hàng đợi
-  vq(() => { relayout(cid); if (vis.vag && vis.vag.userData.home) tweenTo(vis.vag, vis.vag.userData.home, .9, .3, () => { vis.vag.userData.faceTgt = vis.vag.userData.face || 0; }); }, 1800);   // sau đó 1 giây quân còn sống mới về chỗ
+  vq(() => attackVis(cid, f, e, rd, ra, aHits, dHits), 3000);          // hoạt cảnh chạy theo hàng đợi
+  vq(() => { relayout(cid); if (vis.vag && vis.vag.userData.home) tweenTo(vis.vag, vis.vag.userData.home, .9, .3, () => { vis.vag.userData.faceTgt = vis.vag.userData.face || 0; }); }, 1200);   // sau đó 1 giây quân còn sống mới về chỗ
   const lost = (v, r) => `${v === 'vag' ? `Lãng khách bị hỏng ${r.w} vật phẩm` : `${FAC[v].name} mất ${r.w} lính`}${r.gained ? ` và ${r.gained} công trình/token (+${r.gained} điểm cho đối thủ)` : ''}`;
   log(`${FAC[f].name} tấn công ${FAC[e].name} tại #${cid + 1}: xúc xắc ${d1}-${d2}${guer ? ' (du kích)' : ''}. ${lost(e, rd)}; ${lost(f, ra)}.`);
   if (e === 'cat') hospital(cid, rd.w); if (f === 'cat') hospital(cid, ra.w);
@@ -3510,7 +3534,7 @@ const ptH = f => `<span class="pt" style="--c:${FAC[f].css};background-image:url
 const sI = k => IMG.suit[k] ? `<img class="si" src="${IMG.suit[k]}">` : ICS[k];
 const FICON = {cat: '🐱', bird: '🐦', wood: '🌿', vag: '🦡'};
 function refresh(){
-  document.getElementById('chipRound').textContent = `Vòng ${S.round}`;
+  document.getElementById('chipRound').innerHTML = `Vòng ${S.round}<span class="dkc" title="Chồng bài rút: ${S.deck.length} lá"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238c2230'/%3E%3Cstop offset='1' stop-color='%234a0f1a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='57' height='81' rx='7' fill='url(%23g)' stroke='%23e8c46a' stroke-width='3'/%3E%3Crect x='7' y='7' width='46' height='70' rx='4' fill='none' stroke='%23e8c46a' stroke-width='1.2'/%3E%3Cpath d='M30 18 L44 42 L30 66 L16 42 Z' fill='none' stroke='%23e8c46a' stroke-width='1.6'/%3E%3Ccircle cx='30' cy='42' r='7' fill='%23e8c46a'/%3E%3Cpath d='M30 12 v6 M30 66 v6 M12 42 h-3 M51 42 h-3' stroke='%23e8c46a' stroke-width='1.4'/%3E%3C/svg%3E" alt="">${S.deck.length}</span>`;
   FACS.forEach(f => { const el = document.getElementById('chip_' + f); el.style.display = S.order.includes(f) ? '' : 'none'; el.classList.toggle('turn', S.turn === f); el.classList.add('fp'); el.classList.add('big'); { const c = FCOL[f]; el.style.setProperty('--c1', c[0]); el.style.setProperty('--c2', c[1]); el.style.setProperty('--cd', c[2]); } el.style.setProperty('--c', FAC[f].css);
     let ex = '';
     if (f === 'bird'){ const nR = S.sup.bird.roost !== undefined ? S.sup.bird.roost : 0; ex = `<span class="cx"><span style="flex-basis:100%;display:flex;gap:6px;align-items:center"><span class="bt"><img class="bi" src="${DASH.roost}">${nR}</span><span style="opacity:.95">Sắc lệnh</span></span>` + COLS.map(c => `<span class="dcol"><u>${({recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'})[c]}</u><div>${S.decree[c].map(cd => `<span class="dsl${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}${cd.viz ? '<i>★</i>' : ''}</span>`).join('') || '<span style="opacity:.6">–</span>'}</div></span>`).join('') + `</span>`; }
@@ -3834,7 +3858,7 @@ function mvBarUpd(){
   bar.style.display = 'flex';
 }
 function sideAct(a){
-  const f = S.turn;
+  const f = S.turn; if (!['move', 'plus', 'minus', 'undo'].includes(a)) UNDO = null;
   if (a === 'catboard') openCatBoard();
   else if (a === 'birdboard') openBirdBoard();
   else if (a === 'woodboard') openWoodBoard();
@@ -4096,7 +4120,7 @@ if (location.hash === '#catalog'){
   }, 300);
 }
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, PDX: () => PD, splitBody, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, baseSup, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, H, RIV, riverS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, baseSup, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {slotMarks, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, PDX: () => PD, splitBody, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, baseSup, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, H, RIV, riverS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, baseSup, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 </script>
 <div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div></div>
 <script>
