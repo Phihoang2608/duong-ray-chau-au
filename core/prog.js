@@ -29,6 +29,10 @@
   const TS=[308,460,690,1035,1550,2325,3485,5230,7845,11770,17650];   // số LP của từng bậc (Đồng … Tinh Anh), mỗi bậc chia 4 hạng
   const START=[]; (()=>{ let x=0; TS.forEach(n=>{ START.push(x); x+=n; }); START.push(x); })();   // START[i] = điểm bắt đầu bậc i; START[11]=Thánh Đế
   const DIV=['IV','III','II','I'], APEX1=START[10], APEX2=START[11], DECAY_FROM=START[9], BOT_CAP=START[4]-1, DECAY_DAY=250;
+  // Hệ số LP theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
+  const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,
+    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
+  const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
   const BONUS=[6,5,4,3,2,1];                                         // thưởng người mới: bậc thấp được cộng LP khi thắng, bớt trừ khi thua
   const needXP=lv=>80+lv*20;                       // EXP vẫn dùng cho cấp, xu, thành tích
   function lvl(xp){ let lv=1, x=xp||0; while(x>=needXP(lv)){ x-=needXP(lv); lv++; } return {lv,cur:x,need:needXP(lv)}; }
@@ -42,9 +46,10 @@
   const lpText=T=>T.k>=11?(T.lp+' LP'):(T.lp+'/'+T.div+' LP');
 
   // ---- tính LP sau mỗi ván xếp hạng ----
-  function rankGame(win,online){ const g=G(), rk=g.rk=g.rk||{mmr:0,w:0,l:0,pl:0,sh:0,ws:0,t:0};
+  function rankGame(win,online,opt){ opt=opt||{}; const g=G(), rk=g.rk=g.rk||{mmr:0,w:0,l:0,pl:0,sh:0,ws:0,t:0};
     if(g.rp==null) g.rp=0; if(rk.mmr==null) rk.mmr=g.rp;
-    const wt=online?1:0.5, now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp), dv=Math.max(TS[Math.min(i0,10)]/4,100), bn=BONUS[i0]||0;
+    if(opt.f===0) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};
+    const wt=(online?1:0.5)*(opt.f==null?1:opt.f), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp), dv=Math.max(TS[Math.min(i0,10)]/4,100), bn=BONUS[i0]||0;
     rk.t=now; rk.dt=now; rk.pl=(rk.pl||0)+1;
     if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }
     const gap=(rk.mmr-g.rp)/(dv*0.6);                         // MMR ẩn cao hơn rank => thắng được nhiều, thua mất ít
@@ -325,8 +330,11 @@
   function onGame(o){ if(!P.user||!P.prof) return; const g=G(); const online=!!o.online;
     let xp=20+(o.win?40:0), xu=3+(o.win?10:0); if(online){ xp=Math.round(xp*1.5); }
     g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
-    const R=rankGame(!!o.win,online);
-    setTimeout(()=>{ fly((R.lp>=0?'+':'')+R.lp+' LP  +'+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
+    const n=Math.max(2,o.n||2), e=1/n;                          // tỉ lệ thắng "công bằng" khi n người chơi: 1/n
+    const gw=GAMEW[o.game]==null?1:GAMEW[o.game], long=(o.mins!=null&&o.mins<MIN_MINS);
+    const f=long?0:gw*(o.win?(1-e)/0.5:e/0.5);                  // thắng ở bàn đông được nhiều hơn, thua mất ít hơn (cân bằng kỳ vọng)
+    const R=rankGame(!!o.win,online,{f});
+    setTimeout(()=>{ fly((R.skip?'Không tính rank  +':(R.lp>=0?'+':'')+R.lp+' LP  +')+xp+' EXP  +'+xu+' xu'); grant({xp,xu}); checkAch();
       if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
   function start(){ G(); decay(); refresh(); checkAch();

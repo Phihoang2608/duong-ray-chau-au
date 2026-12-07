@@ -11,3 +11,9 @@
 - Phai rank: từ Kim Cương trở lên, 14 ngày không chơi, mỗi ngày -250 LP (không thấp hơn đầu Kim Cương).
 - Khung viền/ảnh mở theo nhóm bậc (uk) dùng lại 8 khung cũ; cần vẽ khung riêng cho 12 bậc nếu muốn.
 - Dữ liệu: users/{uid}.prog.rp (điểm rank), prog.rk {mmr,w,l,pl,sh,ws,t,dt}. Bảng xếp hạng sắp theo prog.rp.
+
+## Phân bổ theo game
+- Mọi game dùng chung một rank. Mỗi ván tính LP nhân với hệ số f = hệ số game × hệ số số người chơi.
+- Hệ số số người: thắng ở bàn n người nhân (1−1/n)/0,5; thua nhân (1/n)/0,5 (2 người: 1 và 1; 4 người: thắng ×1,5, thua ×0,5). Kỳ vọng LP của người chơi ngang tài là 0 ở mọi bàn.
+- Hệ số game: Đảo Khai Hoang, Rừng Tranh Bá 1,5; Cờ Tỷ Phú, Đường Ray (2 bản), Ma Sói 1,25; Poker 0,5; Bầu Cua, Ba Cây, Xì Dách 0 (không tính rank); các game còn lại 1.
+- Ván dưới 3 phút không tính rank. Đánh với máy vẫn 50% LP như cũ.
