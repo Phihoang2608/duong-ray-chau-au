@@ -20,7 +20,7 @@ const TTUI=(()=>{
     par:sv(20,coinS('−1')),
     carp:sv(20,bombS(0,.95)+`<path d="M2 2l16 16" stroke="#e03131" stroke-width="2.6" stroke-linecap="round"/>`)+sv(20,coinS(3)),
     look:sv(20,`<path d="M4 1.5l8 7M12 1.5l-8 7" stroke="#e03131" stroke-width="2.4" stroke-linecap="round"/><path d="M8 19V10M3.5 13.5L8 9l4.5 4.5" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)+sv(20,coinS(4)),
-    swab:`<span class="sg"><u>con</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
+    swab:`<span class="sg"><u>▲</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
   const AB=Object.fromEntries(Object.keys(FC).map(k=>[k,[IM[k]||'',EN[k]||'']]));
   const tg=(k,h)=>h?`<span class="tg ${k}">${h}</span>`:'';
   const img=(id,cls)=>{ const f=FC[id]||['#888','']; const a=AB[id]; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!a?'':`<span class="ab">${tg('im',a[0])}${tg('en',a[1])}</span>`}</span>`; };

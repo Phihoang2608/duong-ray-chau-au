@@ -229,3 +229,17 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg.en{background:#9cc0f2!important}
 .fc .tg.en:has(.sg){background:#a9c9f5!important}
 .fc .tg.en:not(:has(.sg)){padding:0 .5em!important;clip-path:polygon(.35em 0,calc(100% - .35em) 0,100% 50%,calc(100% - .35em) 100%,.35em 100%,0 50%)}
+/* bảng Lính Lau Sàn: chữ to, dễ đọc */
+.fc .tg .sg{font-size:.9em!important;line-height:1.15;gap:0 1px;grid-template-columns:auto repeat(5,minmax(0,1fr))}
+.fc .tg .sg u{font-size:.85em;opacity:.8}
+.fc .tg .sg b{font-size:1em}
+.fc .tg .sg img.ci{width:1.1em;height:1.1em}
+.fc .tg.en:has(.sg){padding:.15em .25em!important}
+.fc .tg .sg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0 3px!important;font-size:1em!important}
+.fc .tg .sg>u:first-child,.fc .tg .sg>img.ci{display:none}
+.fc .tg .sg>u:first-child,.fc .tg .sg>img.ci,.cell.tile .fc .ab .sg img.ci{display:none!important}
+.fc .tg .sg u,.fc .tg .sg b{line-height:1.2!important;font-size:1em!important;font-family:Arial,sans-serif}
+.fc .tg .sg u{font-weight:700;opacity:.75;font-size:.8em!important}
+.fc .tg .sg{font-size:.95em!important;row-gap:0!important}
+.fc .tg .sg b{font-size:.82em!important;letter-spacing:-.4px}
+.fc .tg .sg{column-gap:2px!important}
