@@ -1844,11 +1844,11 @@ function makePawn(fac){
 
 
 /* ---------- CHẾ ĐỘ MÁY YẾU (2D): token phẳng, bỏ cây/bóng ---------- */
-let LITE = (() => { try { const v = localStorage.getItem('rtb_lite'); if (v === '1') return true; if (v === '0') return false; } catch (e){}
+let LITE = (() => { try { const v = localStorage.getItem('rtb_lite2'); if (v === '1') return true; if (v === '0') return false; } catch (e){}
   /* máy yếu (RAM ≤2GB, ≤2 nhân, hoặc card đồ họa phần mềm) tự vào chế độ nhẹ */
   const dm = navigator.deviceMemory || 8, hc = navigator.hardwareConcurrency || 8; let sw = false;
   try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); if (ext) sw = /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)); } catch (e){}
-  return dm <= 2 || hc <= 2 || sw; })();
+  return sw; })();
 const liteTex = {};
 function liteTexture(key, size, draw){
   if (liteTex[key]) return liteTex[key];
@@ -2095,7 +2095,7 @@ function applyLite(){
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 }
 async function setLite(v){
-  LITE = !!v; try { localStorage.setItem('rtb_lite', LITE ? '1' : '0'); } catch (e){}
+  LITE = !!v; try { localStorage.setItem('rtb_lite2', LITE ? '1' : '0'); } catch (e){}
   if (!LITE && !CATSKIN){ toast('Đang tải mô hình 3D…'); await loadSkins(); }
   applyLite();
   if (gameStarted){ newGame(S.kc); setTimeout(() => { scene.children.slice().forEach(o => { const u = o.userData; if (u && u.root && !!u.lite !== LITE) scene.remove(o); }); }, 50); fitCam(); refresh(); }
@@ -4205,7 +4205,7 @@ renderer.setAnimationLoop(() => {
         else if (Q.lv === 2) thin(.55);
         else if (Q.lv === 3){ thin(.3); brawlLite = true; }
         else if (Q.lv === 4) renderer.setPixelRatio(1);
-        else { setLite(true); toast('Máy hơi yếu: đã chuyển sang chế độ nhẹ cho mượt'); }
+        else { thin(.15); }
         renderer.setSize(innerWidth, innerHeight, false); } } }
   { const dd = camera.position.distanceTo(controls.target), nn = Math.max(.3, Math.min(4, dd * .03)); if (Math.abs(nn - camera.near) > .05){ camera.near = nn; camera.updateProjectionMatrix(); } }
   const sh = shake * .6, sx = (Math.random() - .5) * sh, sz = (Math.random() - .5) * sh; camera.position.x += sx; camera.position.z += sz; cntPos(); renderer.render(scene, camera); camera.position.x -= sx; camera.position.z -= sz;
