@@ -20,13 +20,18 @@ const L7ART=(()=>{
   const cornerT=(txt,col,dk,big)=>{ const fs=big?7.6:10.4, dy=fs*.36, st='text-anchor="middle" '+F+' font-size="'+fs+'" fill="'+dk+'" stroke="#fff7dc" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"';
     return `<text x="13.8" y="${14+dy}" ${st}>${txt}</text><text x="87" y="${126+dy}" ${st}>${txt}</text>`; };
 
-  const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big); };
+  const star=(x,y,r)=>{ let p=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, R=i%2?r*.45:r; p+=(x+R*Math.cos(a)).toFixed(2)+','+(y+R*Math.sin(a)+.3).toFixed(2)+' '; } return p; };
+  const gem=(id,x,y,col,dk)=>`<polygon points="${star(x,y,4.6)}" fill="${col}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
+  const dot=(x,y,col,dk)=>`<circle cx="${x}" cy="${y}" r="3.9" fill="${col}" stroke="${dk}" stroke-width=".7"/>`;
+  const gems=(id,col,dk)=>dot(86.2,14,col,dk)+dot(13,126,col,dk);
+
+  const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big)+gems('ge'+v,COL[v],DK[v]); };
   const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v),'n'+c.v);
 
   const modLabel=c=>c.t==='x'?'×2':'+'+c.v;
   const modSvg=t=>{ const long=t.length>2, fs=long?46:t==='×2'?62:64;
     return bigText('gm'+t,t,'#e39a14','#5a2c00',50,long?78:82,fs,'#ffe38a')
-      +`<text x="50" y="130.6" text-anchor="middle" ${F} font-size="11" fill="#ffe9a8" textLength="52" lengthAdjust="spacing">THƯỞNG</text>`; };
+      +gem('gmA'+t,13.8,14,'#e39a14','#5a2c00')+gem('gmB'+t,86.2,14,'#e39a14','#5a2c00')+`<text x="50" y="130.6" text-anchor="middle" ${F} font-size="11" fill="#ffe9a8" textLength="52" lengthAdjust="spacing">THƯỞNG</text>`; };
   const mod=(c,o={})=>wrap('m '+(o.cls||''),c.id,'fm',modSvg(modLabel(c)),c.t==='x'?'mx':'m'+c.v);
 
   const ACT={freeze:['ffreeze','ĐÓNG BĂNG',11,58],flip3:['fflip3','LẬT BA',12,44],second:['fsecond','CƠ HỘI THỨ HAI',9.5,72]};
