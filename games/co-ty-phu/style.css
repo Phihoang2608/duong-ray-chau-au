@@ -307,3 +307,14 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .c.s-x .cT,.c.s-x .goT{font-size:calc(var(--bw)*.0125);white-space:normal;text-align:center;line-height:1.02}
 .c.s-x .ico2{width:calc(var(--bw)*.05);height:calc(var(--bw)*.05)}
 .side .dph,.sh .dph{aspect-ratio:2/1}
+/* ====== v13: mỗi ô một vật thể 2D, không nền ====== */
+.c .cimg{aspect-ratio:5/4!important;width:calc(100% - 4px)!important;margin:2px auto 0!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible!important}
+.c .cimg svg{overflow:visible;filter:drop-shadow(0 1px 1px #0003)}
+.tp-board.big .c .in>.pr{margin-top:calc(var(--bw)*-.018)!important}
+.dph{aspect-ratio:5/3!important;background:radial-gradient(ellipse at 50% 60%,#fffdf4,#f1e4bd)!important;padding:6px 0 0;border-top:2px solid #b8841a;border-bottom:2px solid #b8841a}
+.dph svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.mc .mi{background:radial-gradient(ellipse at 50% 60%,#fffdf4,#efdfb2)!important;aspect-ratio:5/4!important}
+.mc .mi svg{inset:2px 2px 14px;width:calc(100% - 4px);height:calc(100% - 16px)}
+.c .cimg{aspect-ratio:7/4!important;width:calc(100% - 10px)!important}
+.tp-board.big .c .in>.nm{font-size:calc(var(--bw)*.0128)!important;margin-top:1px!important;line-height:1!important}
+.tp-board.big .c .in>.pr{font-size:calc(var(--bw)*.0148)!important}
