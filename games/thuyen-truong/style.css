@@ -194,3 +194,24 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .fc .tg.en:has(.sg){flex:1 1 auto;height:auto}
 .card3d .fc .ab{font-size:28px}
 @media (max-width:380px){.fc .ab{font-size:15px}}
+/* ký hiệu cao và rộng hơn */
+.fc .ab{font-size:24px;gap:4px;bottom:4px}
+.fc .tg,.fc .tg.im:not(:only-child),.fc .tg.en:not(:only-child){height:1.55em;padding:0 .5em;gap:.3em;border-radius:.6em}
+.fc .tg .pi{height:1.1em}
+.fc .tg img.ci.tr,.cell.tile .fc .tg img.ci.tr{width:1.3em;height:1.3em}
+.fc .tg.en:has(.sg){height:auto;padding:.1em .3em}
+.fc .tg .sg{font-size:.5em}
+.card3d .fc .ab{font-size:34px}
+@media (max-width:380px){.fc .ab{font-size:18px}}
+/* cỡ ký hiệu theo bề ngang lá bài (mọi kích thước lá đều vừa) */
+.fc{container-type:inline-size}
+.fc .ab{font-size:16cqw!important;gap:.25em;bottom:.2em;left:.2em;right:.2em}
+.fc .tg,.fc .tg.im:not(:only-child),.fc .tg.en:not(:only-child){height:1.8em;padding:0 .4em;gap:.25em;border-radius:.6em}
+.fc .tg .pi{height:1.15em}
+.fc .tg img.ci.tr,.cell.tile .fc .tg img.ci.tr{width:1.3em;height:1.3em}
+.fc .tg.en:has(.sg){height:auto;padding:.1em .3em}
+.fc .tg .sg{font-size:.5em}
+.fc .ab{font-size:23cqw!important}
+.fc .ab:has(.tg+.tg){font-size:19cqw!important}
+.fc .tg,.fc .tg.im:not(:only-child),.fc .tg.en:not(:only-child){height:1.95em;padding:0 .3em}
+.fc .tg .pi{height:1.2em}
