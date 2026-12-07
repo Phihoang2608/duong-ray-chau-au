@@ -250,3 +250,10 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 /* ký hiệu: bỏ bóng đổ */
 .fc .ab{filter:none!important}
 .fc .tg,.fc .tg.im,.fc .tg.en,.fc .tg.en:has(.sg),.fc .tg.en:not(:has(.sg)),.fc .tg.im:not(:only-child){box-shadow:none!important}
+/* viền màu nhân vật mỏng */
+.fc{padding:2px!important;border-width:1.5px!important;border-radius:12px!important}
+.fc img,.cell.tile .fc img,.card3d .fc img,.tt-guide .gi .fc img,.ch .fc img{border-radius:9px!important}
+.fc .ab{left:3px!important;right:3px!important;bottom:3px!important}
+/* giữ nguyên cỡ ô ký hiệu như trước khi làm viền mỏng */
+.fc .ab{font-size:16.1cqw!important}
+.fc .ab:has(.tg+.tg){font-size:13.3cqw!important}
