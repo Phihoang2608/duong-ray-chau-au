@@ -36,6 +36,7 @@
   @keyframes rkFlap{0%,100%{--fa:0}22%{--fa:9}48%{--fa:-2}70%{--fa:3.5}}
   @media (prefers-reduced-motion:reduce){.rk-w,.rk-bw{animation:none}}
   .rk-card{background:radial-gradient(78% 58% at 50% 36%,var(--rkh,#6a1a30) 0%,var(--rkc,#2a0a12) 62%,rgba(0,0,0,.55) 135%)!important;transition:background .6s}
+  .rk-tt{font-weight:700!important;letter-spacing:.04em;color:#ffd978;opacity:1!important;margin-right:4px}
   .rk-pt{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff3d6;letter-spacing:.02em}.rk-pt small{font-weight:600;opacity:.75}
   .rk-pb{position:relative;width:min(78%,300px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin:5px auto 0}
   .rk-pb i{position:absolute;left:0;top:0;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#b57d12,#ffe58a);box-shadow:0 0 10px rgba(255,214,110,.9);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
@@ -123,8 +124,8 @@
     const rate=(w+l)?Math.round(w*100/(w+l)):(games?Math.round((stt.wins||0)*100/games):0), tm=mins>=60?(Math.floor(mins/60)+'g'+(mins%60)+'p'):(mins+'p');
     const sub=T.k>=12?'Bậc cao nhất':(T.k===11?'Hạng đơn · đủ sao lên Thánh Đế':'Bậc '+T.k+'/12'), lit=Math.floor(T.lp);
     const note=T.k>=12?`<b>${lit}</b> sao · bạn đang ở đỉnh`:`<b>${lit}/${T.div}</b> sao · còn ${T.div-lit} sao để lên hạng`;
-    const pct=T.k>=12?100:Math.min(100,Math.round(lit*100/T.div));
-    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt">${lit}${T.k>=12?'':`<small>/${T.div}</small>`}</div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${rk.lg?`<div class="rk-lg ${rk.lg>0?'up':'dn'}">Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
+    const es=Math.min(99,Math.floor(rk.es||0)), pct=es;
+    return `<div class="rk-card" style="--rkc:${(BG[T.k]||BG[1])[0]};--rkh:${(BG[T.k]||BG[1])[1]}">${ringHTML(T)}<div class="rk-inf"><div class="rk-pt"><small class="rk-tt">Tinh túy</small> ${es}<small>/100</small></div><div class="rk-pb"><i data-w="${pct}"></i></div><div class="rk-nm">${esc(T.full)}</div><div class="rk-sub">${esc(sub)}</div>${(rk.lg||rk.eg)?`<div class="rk-lg ${rk.lg<0?'dn':'up'}">${rk.lg?`Sao ${rk.lg>0?'+':'−'}${Math.round(Math.abs(rk.lg)*100)/100}`:''}${(rk.lg&&rk.eg)?' · ':''}${rk.eg?`Tinh túy +${rk.eg}`:''}</div>`:''}<div class="rk-pill">${T.k>=12?'Bạn đang ở đỉnh':`Còn <b>${T.div-lit}</b> sao để lên hạng`}</div></div>
       <div class="rk-chips"><div class="rk-chip"><b>${w||(stt.wins||0)}</b><span>Chiến thắng</span></div><div class="rk-chip"><b>${rate}%</b><span>Tỉ lệ thắng</span></div><div class="rk-chip"><b>${tm}</b><span>Thời gian</span></div></div></div>
       <div class="rk-acts">${logged?`<button data-rk="daily">Quà hằng ngày</button><button class="g" data-rk="av">Tủ đồ</button><button class="g" data-rk="rank">Chi tiết rank</button><button class="g" data-rk="me">Hồ sơ & lịch sử</button>`:`<button data-rk="login">Đăng nhập để tính rank</button><button class="g" data-rk="rank">Xem các bậc</button>`}</div>`;
   }
