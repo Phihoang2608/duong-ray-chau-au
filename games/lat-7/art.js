@@ -6,7 +6,7 @@ const L7ART=(()=>{
   const mix=(h,t)=>{ const n=parseInt(h.slice(1),16), f=a=>Math.round(a+(255-a)*t).toString(16).padStart(2,'0'); return '#'+f(n>>16)+f((n>>8)&255)+f(n&255); };
   const F='font-family="\'Times New Roman\',Times,Georgia,serif" font-weight="bold"';
   const IMG='assets/cards/';
-  const wrap=(cls,id,img,svg)=>`<div class="f7c ${cls}" ${id?`data-id="${id}"`:''}><img src="${IMG}${img}.webp" alt="" draggable="false"><svg viewBox="0 0 100 140" aria-hidden="true">${svg}</svg></div>`;
+  const wrap=(cls,id,img,svg,tp)=>`<div class="f7c ${cls}" ${id?`data-id="${id}"`:''} ${tp?`data-tp="${tp}"`:''}><img src="${IMG}${img}.webp" alt="" draggable="false"><svg viewBox="0 0 100 140" aria-hidden="true">${svg}</svg></div>`;
 
   /* chữ số lớn: viền kem ngoài, viền tối, tô chuyển màu, bóng đổ, ánh sáng */
   function bigText(id,txt,col,dk,x,y,fs,light){
@@ -22,21 +22,21 @@ const L7ART=(()=>{
       <text x="84.5" y="${big?127:128}" text-anchor="middle" ${F} font-size="${fs}" fill="${dk}" stroke="#fff7dc" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round" transform="rotate(180 84.5 ${big?121:122})">${txt}</text>`; };
 
   const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big); };
-  const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v));
+  const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v),'n'+c.v);
 
   const modLabel=c=>c.t==='x'?'×2':'+'+c.v;
   const modSvg=t=>{ const long=t.length>2, fs=long?46:t==='×2'?62:64;
     return bigText('gm'+t,t,'#e39a14','#5a2c00',50,long?78:82,fs,'#ffe38a')
       +`<text x="50" y="124.5" text-anchor="middle" ${F} font-size="11.5" fill="#ffe9a8" letter-spacing="1">THƯỞNG</text>`; };
-  const mod=(c,o={})=>wrap('m '+(o.cls||''),c.id,'fm',modSvg(modLabel(c)));
+  const mod=(c,o={})=>wrap('m '+(o.cls||''),c.id,'fm',modSvg(modLabel(c)),c.t==='x'?'mx':'m'+c.v);
 
   const ACT={freeze:['ffreeze','ĐÓNG BĂNG',11.5],flip3:['fflip3','LẬT BA',13],second:['fsecond','CƠ HỘI THỨ HAI',9]};
   const act=(c,o={})=>{ const a=ACT[c.t];
-    return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="124.5" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" letter-spacing=".6">${a[1]}</text>`); };
+    return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="124.5" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" letter-spacing=".6">${a[1]}</text>`,'a'+c.t); };
 
   const card=(c,o)=>c.k==='n'?num(c,o):c.k==='m'?mod(c,o):act(c,o);
-  const back=(o={})=>wrap('back '+(o.cls||''),'','fback',bigText('gb','7','#e6a41e','#5a2c00',50,87,62,'#ffe38a'));
-  const mini=v=>wrap('n sm '+(v>=10?'w2':''),'','f'+v,numSvg(v));
-  const miniMod=t=>wrap('m sm','','fm',modSvg(t));
+  const back=(o={})=>wrap('back '+(o.cls||''),'','fback',bigText('gb','7','#e6a41e','#5a2c00',50,87,62,'#ffe38a'),'back');
+  const mini=v=>wrap('n sm '+(v>=10?'w2':''),'','f'+v,numSvg(v),'n'+v);
+  const miniMod=t=>wrap('m sm','','fm',modSvg(t),t==='×2'?'mx':'m'+String(t).replace('+',''));
   return {COL,DK,card,num,mod,act,back,mini,miniMod};
 })();
