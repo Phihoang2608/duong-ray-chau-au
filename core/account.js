@@ -318,7 +318,7 @@
   function dockSync(){ const hub=document.getElementById('rkHub'), rail=document.querySelector('.right-rail'), d=$('#pbg-dr'); if(!d) return;
     if(hub&&!HUBHOME&&!d.contains(hub)) HUBHOME={p:hub.parentNode,n:hub.nextSibling};
     const want=!!(hub&&rail&&P.user&&DOCKMQ.matches); if(want===DOCKED) return; DOCKED=want;
-    if(want){ rail.classList.add('docked'); rail.appendChild(d); d.classList.add('dock','open'); $('#pbg-dim').classList.remove('open'); if(TAB==='on') TAB='rank'; }
+    if(want){ rail.classList.add('docked'); rail.appendChild(d); d.classList.add('dock','open'); $('#pbg-dim').classList.remove('open'); if(TAB==='on'||TAB==='fr') TAB='rank'; }
     else { if(rail) rail.classList.remove('docked'); document.body.appendChild(d); d.classList.remove('dock','open');
       if(hub&&HUBHOME){ hub.style.display=''; HUBHOME.p.insertBefore(hub,HUBHOME.n&&HUBHOME.n.parentNode===HUBHOME.p?HUBHOME.n:null); } if(TAB==='rank') TAB='on'; } }
   (DOCKMQ.addEventListener?DOCKMQ.addEventListener('change',()=>{ dockSync(); drawDr(); }):DOCKMQ.addListener(()=>{ dockSync(); drawDr(); }));
@@ -326,20 +326,22 @@
   function closeDr(){ if(DOCKED) return; $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
   P.open=openDr;
   function incoming(){ return Object.values(P.friends).filter(f=>f.status==='incoming'); }
-  function drawDr(){ const d=$('#pbg-dr'); try{ dockSync(); }catch(e){} if(!d.classList.contains('open')) return; const pr=P.prof||{}; if(TAB==='rank'&&!DOCKED) TAB='on';
+  function drawDr(){ const d=$('#pbg-dr'); try{ dockSync(); }catch(e){} if(!d.classList.contains('open')) return; const pr=P.prof||{}; if(TAB==='rank'&&!DOCKED) TAB='on'; if(TAB==='on'&&DOCKED) TAB='fr';
     const nIn=incoming().length, nOn=Object.keys(P.online).length;
     let body='';
-    if(TAB==='on'){ const L=Object.values(P.online).sort((a,b)=>a.since-b.since);
-      body=`<div class="pbg-sub">${nOn} người đang online</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
+    const onHTML=()=>{ const L=Object.values(P.online).sort((a,b)=>a.since-b.since);
+      return `<div class="pbg-sub">${nOn} người đang online</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
         return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">Online ${ago(Date.now()-o.since)}${o.game?' · đang ở '+esc(o.game):' · ở sảnh'}</div></div>
-          ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); }
+          ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); };
+    if(TAB==='on'){ body=onHTML(); }
     else if(TAB==='fr'){ const F=Object.entries(P.friends);
       const inc=F.filter(([,f])=>f.status==='incoming'), fr=F.filter(([,f])=>f.status==='friend'), out=F.filter(([,f])=>f.status==='outgoing');
       const onl=uid=>Object.values(P.online).find(o=>o.uid===uid);
       body=`<div class="pbg-h">Tìm bạn theo tên</div><div style="display:flex;gap:6px"><input class="pbg-in" data-q placeholder="Nhập tên người chơi…"><button class="pbg-b" data-find>Tìm</button></div><div data-res></div>`
        +(inc.length?`<div class="pbg-h">Lời mời kết bạn (${inc.length})</div>`+inc.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div></div><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button><button class="pbg-b" data-rm="${esc(id)}">Từ chối</button></div>`).join(''):'')
-       +sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</div><div class="s">${o?'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Vào tab Online bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
-       +(out.length?`<div class="pbg-h">Đã gửi lời mời</div>`+out.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div><div class="s">Đang chờ đồng ý</div></div><button class="pbg-b" data-rm="${esc(id)}">Hủy</button></div>`).join(''):''); }
+       +sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</div><div class="s">${o?'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
+       +(out.length?`<div class="pbg-h">Đã gửi lời mời</div>`+out.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div><div class="s">Đang chờ đồng ý</div></div><button class="pbg-b" data-rm="${esc(id)}">Hủy</button></div>`).join(''):'')
+       +(DOCKED?`<div class="pbg-h">Đang online (${nOn})</div>`+onHTML():''); }
     else if(TAB==='me'){ const s=pr.stats||{}, g=s.games||0, w=s.wins||0, by=pr.byGame||{};
       body=`<div class="pbg-h">Hồ sơ</div><input class="pbg-in" data-nm maxlength="18" value="${esc(pr.name||'')}" placeholder="Tên hiển thị"><div id="pj-dr" style="margin:10px 0"></div><button class="pbg-b g" data-save>Lưu hồ sơ</button>
        <div class="pbg-h">Thống kê</div><div class="pbg-st"><div><b>${g}</b><span>Ván đã chơi</span></div><div><b>${w}</b><span>Ván thắng</span></div><div><b>${g?Math.round(w*100/g):0}%</b><span>Tỉ lệ thắng</span></div><div><b>${Math.floor((s.minutes||0)/60)}g ${(s.minutes||0)%60}p</b><span>Thời gian chơi</span></div><div><b>${Object.values(P.friends).filter(f=>f.status==='friend').length}</b><span>Bạn bè</span></div><div><b>${pr.createdAt?new Date(pr.createdAt).toLocaleDateString('vi-VN'):'—'}</b><span>Ngày tham gia</span></div></div>
@@ -351,7 +353,7 @@
     else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
     const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
     d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar)}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div><button class="pbg-x">×</button></div>
-      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button><button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
+      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${DOCKED?` · ${nOn} online`:''}${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
     const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     d.querySelector('.pbg-x').onclick=closeDr;
