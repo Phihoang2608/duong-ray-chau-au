@@ -26,8 +26,8 @@
 
   /* ---------- rương quà tối ---------- */
   function chestInfo(){ const g=G(), t=today(); let h=0; const sd=((P.user&&P.user.uid)||'x')+t; for(let i=0;i<sd.length;i++) h=(h*31+sd.charCodeAt(i))>>>0;
-    const hr=19+h%4, mn=h%60; const op=new Date(); op.setHours(hr,mn,0,0);
-    return {claimed:g.cd===t, ready:Date.now()>=op.getTime(), at:op.getTime(), hh:String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0'), xu:20+h%31, xp:20}; }
+    const hr=19+h%4, mn=h%60; const base=new Date(NOW()+7*3600e3); base.setUTCHours(hr,mn,0,0); const at=base.getTime()-7*3600e3;
+    return {claimed:g.cd===t, ready:NOW()>=at, at:at+DRIFT, hh:String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0'), xu:20+h%31, xp:20}; }
   function chestOpen(){ const C=chestInfo(), g=G();
     const b=open(`<div class="pj-up">${IC('i-chest',96)}<div class="big">RƯƠNG QUÀ TỐI</div>
       ${C.claimed?'<div class="sub">Hôm nay bạn đã mở rương rồi. Tối mai lại có rương mới!</div>':C.ready?`<div class="sub">Rương đã mở! Bên trong có:</div><div class="pj-gain"><span class="pj-xu">+${C.xu}</span><span>${IC('i-exp',18)}+${C.xp} EXP</span></div>`:`<div class="sub">Mỗi tối có 1 rương quà. Rương hôm nay mở lúc <b>${C.hh}</b> — quay lại nhận nhé!</div>`}
@@ -45,7 +45,7 @@
   /* ---------- giải đấu tuần ---------- */
   async function leagueOpen(){ const g=G(); rollWeek(g); save();
     const b=open(`<h3>Giải đấu tuần</h3><div class="sub">Đua <b>EXP kiếm trong tuần</b> (thứ Hai → Chủ nhật). Sang tuần mới, top nhận thưởng: hạng 1 <b>+200 xu</b>, hạng 2 +120, hạng 3 +80, hạng 4–10 +40.</div><div id="pj-lg" style="margin-top:8px"><div class="sub">Đang tải bảng đấu…</div></div>`);
-    let rows=[]; try{ const qs=await P.db.collection('users').orderBy('prog.wxp','desc').limit(30).get();
+    let rows=[]; try{ let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wxp','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wxp','desc').limit(30).get(); }
       qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wxp||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,xp:u.prog.wxp||0}); }); }catch(e){}
     if(P.user&&!rows.some(r=>r.uid===P.user.uid)) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,xp:g.wxp||0});
     rows.sort((x,y)=>y.xp-x.xp);
@@ -53,7 +53,7 @@
     el.innerHTML=rows.slice(0,20).map((r,i)=>{ const T=tier(lvl((r.prog&&r.prog.xp)||0).lv); const me=P.user&&r.uid===P.user.uid;
       return `<div class="pj-lr ${me?'me':''}"><b class="no">${i+1}</b><span class="avv">${framedAv(r.av,26,r.prog)}</span><span class="nm">${esc(me?(r.name+' (bạn)'):r.name)}</span><img class="bgg" src="${ROOT}brand/rank/r${T.k}.webp" alt="" title="${esc(T.full)}"><span class="xpp">${IC('i-exp',16)}${r.xp}</span></div>`; }).join('')||'<div class="sub">Tuần này chưa ai ghi điểm — chơi 1 ván để mở màn!</div>'; }
   async function weeklyPrize(){ const g=G(); rollWeek(g); if(!P.user||!P.db||!g.pwk||g.pwC||!((g.pwxp||0)>0)) return; g.pwC=1; save();
-    let pos=0; try{ const qs=await P.db.collection('users').orderBy('prog.pwxp','desc').limit(30).get(); const rows=[];
+    let pos=0; try{ let qs; try{ qs=await P.db.collection('users').where('prog.pwk','==',g.pwk).orderBy('prog.pwxp','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.pwxp','desc').limit(30).get(); } const rows=[];
       qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.pwk===g.pwk&&(u.prog.pwxp||0)>0) rows.push({uid:d.id,xp:u.prog.pwxp||0}); });
       rows.sort((x,y)=>y.xp-x.xp); pos=rows.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){}
     if(!pos) return; const xu=pos===1?200:pos===2?120:pos===3?80:pos<=10?40:0;
@@ -113,10 +113,17 @@
   const DAILY=[{xu:50},{xp:60},{xu:80},{xp:100},{xu:120},{xp:150},{xu:200,xp:200,av:'kylan'}];
 
   /* ---------- trạng thái ---------- */
-  const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-  const yest=()=>{ const d=new Date(Date.now()-864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-  const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
-  const weekId=()=>{ const d=new Date(); const m=new Date(d); m.setDate(d.getDate()-((d.getDay()+6)%7)); return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0'); };
+  const today=()=>vnD();
+  const yest=()=>vnD(NOW()-864e5);
+  let DRIFT=0; const NOW=()=>Date.now()-DRIFT;
+  const vnD=t=>{ const d=new Date((t==null?NOW():t)+7*3600e3); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+  async function clockSync(){ try{ if(!P.user||!P.db||!window.firebase||!firebase.firestore||!firebase.firestore.FieldValue) return;
+    const ref=P.db.collection('users').doc(P.user.uid);
+    await ref.set({prog:{tt:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true});
+    const d=await ref.get(); const tt=d.data()&&d.data().prog&&d.data().prog.tt; const ms=tt&&tt.toMillis?tt.toMillis():0;
+    if(ms){ const dr=Date.now()-ms; if(Math.abs(dr)>5*60e3){ DRIFT=dr; refresh(); } } }catch(e){} }
+    const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+  const weekId=()=>{ const d=new Date(NOW()+7*3600e3); const m=new Date(d); m.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); return m.getUTCFullYear()+'-'+String(m.getUTCMonth()+1).padStart(2,'0')+'-'+String(m.getUTCDate()).padStart(2,'0'); };
   function rollWeek(g){ const w=weekId(); if(g.wk!==w){ if(g.wk){ g.pwk=g.wk; g.pwxp=g.wxp||0; g.pwC=0; } g.wk=w; g.wxp=0; } }
   const SNOW='<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px"><g stroke="#3fa9dd" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M12 3l-1.8 1.8M12 3l1.8 1.8M12 21l-1.8-1.8M12 21l1.8-1.8"/></g></svg>';
   function G(){ const pr=P.prof||{}; const g=pr.prog=pr.prog||{}; g.xp=g.xp||0; g.xu=g.xu||0; g.own=g.own||[]; g.ach=g.ach||{}; g.ws=g.ws||0; g.onw=g.onw||0; g.streak=g.streak||0; return g; }
@@ -311,7 +318,7 @@
   function rankOpen(){ const g=G(), L=lvl(g.xp), T=tier(L.lv), s=stats();
     const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Chơi ván nào cũng được EXP, thắng được nhiều hơn. Lên cấp để leo rank và mở ảnh đại diện.</div>${cardHTML(true)}
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/r${t.k}.webp" alt="">${t.name}<small>từ cấp ${t.from}</small></div>`).join('')}</div>
-      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
+      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Từ ván máy thứ 11 trong ngày thưởng giảm một nửa, từ ván 21 còn 1/4. Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=tier(L.lv), S=dailyState();
@@ -353,14 +360,21 @@
     if(o.win&&!g.q2){ g.q2=1; qdone.push(['Thắng 1 ván',30,15]); }
     if(online&&!g.q3){ g.q3=1; qdone.push(['Chơi online với người thật',40,20]); }
     let xp=20+(o.win?40:0), xu=3+(o.win?10:0); if(online){ xp=Math.round(xp*1.5); }
+    let tired='';
+    if(!online){ if(g.bgd!==t){ g.bgd=t; g.bg=0; } g.bg=(g.bg||0)+1;
+      if(g.bg>20){ xp=Math.round(xp/4); xu=Math.round(xu/4); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/4. Chơi online với người thật để nhận đủ!'; }
+      else if(g.bg>10){ xp=Math.round(xp/2); xu=Math.round(xu/2); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/2. Chơi online với người thật để nhận đủ!'; } }
     qdone.forEach(q=>{ xp+=q[1]; xu+=q[2]; });
     g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
+    markDay();
     setTimeout(()=>{ fly('+'+xp+' EXP  +'+xu+' xu'); grant({xp,xu});
       if(frozen) P.toast&&P.toast('Băng giữ chuỗi đã cứu chuỗi '+g.pst+' ngày của bạn! (−'+frozen+' băng)');
+      if(tired) setTimeout(()=>P.toast&&P.toast(tired),200);
       qdone.forEach((q,i)=>setTimeout(()=>P.toast&&P.toast('Xong nhiệm vụ: '+q[0]+' (+'+q[1]+' EXP, +'+q[2]+' xu)'),400+i*1200));
       checkAch(); },1200); }
 
-  function start(){ const g=G(); rollWeek(g); refresh(); checkAch(); schedChest();
+  function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
+  function start(){ const g=G(); rollWeek(g); markDay(); clockSync(); refresh(); checkAch(); schedChest();
     const isHub=!!document.querySelector('.stat-card');
     if(isHub) weeklyPrize();
     if(isHub&&!dailyState().claimed) setTimeout(()=>later(()=>dailyOpen(true)),900); }
