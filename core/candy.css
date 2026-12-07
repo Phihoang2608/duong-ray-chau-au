@@ -1,154 +1,194 @@
-/* ===== Giao diện KẸO cho 1 Ván Board Game (tự thiết kế, không dùng hình hay font của game khác) =====
-   Cách tắt nhanh: xóa dòng <link ... candy.css> và <script ... candy.js> trong index.html */
+/* ===== Giao diện KẸO nhiều màu cho 1 Ván Board Game (tự thiết kế, không dùng hình hay font của game khác) =====
+   Chọn màu: bấm nút 🎨 góc dưới bên phải, hoặc thêm ?theme=bien vào đường link.
+   Tắt hẳn: xóa các dòng candy.css / candy.js trong index.html. */
+
+/* ---------- Bảng màu mặc định: Kẹo hồng ---------- */
 :root{
-  --paper:#FFF1FA;
-  --card:#FFFFFF;
-  --ink:#3B1E5C;
-  --slate:#7A6592;
-  --line:#F4D3EC;
-  --line-2:#E8B9DD;
-  --orange:#FF5FA2;      /* hồng kẹo: màu nút chính */
-  --orange-d:#C92E7A;
-  --sun:#FFD43B;
-  --blue:#8B5CF6;        /* tím nho: màu phụ */
-  --blue-d:#6232D6;
-  --blue-soft:#EFE7FF;
-  --green:#12B886;
-  --mint:#5EEAD4;
-  --candy-sky:#7DD3FC;
-  --candy-lemon:#FFE066;
-  --r-xl:30px;--r-lg:24px;--r-md:16px;
+  --k1:#FF9BCB; --k2:#FF5FA2; --k2b:#F0408C; --k3:#B3246F;      /* màu chính: sáng, vừa, sâu, gờ */
+  --s1:#B9A2FF; --s2:#8B5CF6; --s2b:#6F3FEA; --s3:#4C25B8;      /* màu phụ */
+  --s-on:#fff;                                                    /* màu chữ trên nền màu phụ */
+  --stroke:#7A2FB5; --hstroke:#B02A7A;                            /* viền chữ tiêu đề */
+  --ink:#3B1E5C; --slate:#7A6592;
+  --line:#F4D3EC; --line-2:#E8B9DD; --edge:#E6A6D6;
+  --paper:#FFF1FA; --soft:#FFE4F4; --bg0:#FFE3F4;
+  --bg1:#FFD9EF; --bg2:#F3DCFF; --bg3:#D8EEFF; --bg4:#DDFBEF;
+  --ov:90,20,110;
+}
+html[data-candy="bien"]{
+  --k1:#8FD3FF; --k2:#3FA9F5; --k2b:#1F8AE0; --k3:#14609F;
+  --s1:#A8F0D9; --s2:#19C3A0; --s2b:#0FA586; --s3:#0A6F5B;
+  --stroke:#14609F; --hstroke:#14609F; --ink:#17315C; --slate:#5B7499;
+  --line:#CFE6FA; --line-2:#A9D2F2; --edge:#9CC8EC; --paper:#EEF7FF; --soft:#DDF0FF; --bg0:#DDF1FF;
+  --bg1:#CFEBFF; --bg2:#DCE8FF; --bg3:#D8FBF2; --bg4:#FFF6D6; --ov:15,50,100;
+}
+html[data-candy="tim"]{
+  --k1:#C9A8FF; --k2:#9B5CF6; --k2b:#7E3AE0; --k3:#52209E;
+  --s1:#FFB3DC; --s2:#FF5FA2; --s2b:#F0408C; --s3:#B3246F;
+  --stroke:#52209E; --hstroke:#52209E; --ink:#2E1A5C; --slate:#75649A;
+  --line:#E4D6FA; --line-2:#CDB5F2; --edge:#C3A7EC; --paper:#F6F0FF; --soft:#EEE3FF; --bg0:#EADCFF;
+  --bg1:#E6D5FF; --bg2:#FBD9F0; --bg3:#D5E4FF; --bg4:#E4F6FF; --ov:50,20,100;
+}
+html[data-candy="bacha"]{
+  --k1:#7DF0C4; --k2:#1FCB8C; --k2b:#0FA874; --k3:#07704E;
+  --s1:#8FD3FF; --s2:#3FA9F5; --s2b:#1F8AE0; --s3:#14609F;
+  --stroke:#07704E; --hstroke:#07704E; --ink:#11433A; --slate:#4F8077;
+  --line:#C9F0E1; --line-2:#9FE0C8; --edge:#8DD6BB; --paper:#EEFFF8; --soft:#DBFAEC; --bg0:#D9FBEC;
+  --bg1:#D2F9E6; --bg2:#E0F7FF; --bg3:#FFF7D6; --bg4:#FFE6F3; --ov:10,70,60;
+}
+html[data-candy="cam"]{
+  --k1:#FFC285; --k2:#FF8A1E; --k2b:#F26A00; --k3:#B34700;
+  --s1:#FF9AA8; --s2:#F0506E; --s2b:#D92D50; --s3:#9E1530;
+  --stroke:#B34700; --hstroke:#B34700; --ink:#5A2A06; --slate:#946A4C;
+  --line:#FFE0BD; --line-2:#FFCB92; --edge:#F5BE86; --paper:#FFF6EA; --soft:#FFEAD2; --bg0:#FFEBD1;
+  --bg1:#FFE1BF; --bg2:#FFF1C2; --bg3:#FFE0EA; --bg4:#FFF7E0; --ov:110,50,10;
+}
+html[data-candy="do"]{                       /* đỏ rượu + vàng kim: bản sang trọng */
+  --k1:#E0707A; --k2:#B3243A; --k2b:#8F1428; --k3:#5C0A18;
+  --s1:#FFE08A; --s2:#F0B429; --s2b:#D69A12; --s3:#8A5F00; --s-on:#4A2A00;
+  --stroke:#5C0A18; --hstroke:#5C0A18; --ink:#3A0F18; --slate:#8A6068;
+  --line:#F3D6D0; --line-2:#E6B5AE; --edge:#DDA59D; --paper:#FFF6F1; --soft:#FDE8E2; --bg0:#FBE5DE;
+  --bg1:#FBDAD2; --bg2:#FFF0C9; --bg3:#FFE3E3; --bg4:#FFF5DD; --ov:70,10,25;
+}
+
+/* ---------- Nối vào biến cũ của trang ---------- */
+:root{
+  --card:#FFFFFF; --orange:var(--k2); --orange-d:var(--k3); --sun:#FFD43B;
+  --blue:var(--s2); --blue-d:var(--s2b); --blue-soft:var(--soft);
+  --green:#12B886; --candy-lemon:#FFE066;
+  --r-xl:30px; --r-lg:24px; --r-md:16px;
   --display:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;
 }
-html{background:#FFE3F4}
+html{background:var(--bg0)}
 body{
   color:var(--ink);
   background:
     radial-gradient(circle at 12% 8%,rgba(255,255,255,.9) 0 2px,transparent 3px) 0 0/46px 46px,
     radial-gradient(circle at 70% 60%,rgba(255,255,255,.7) 0 2px,transparent 3px) 0 0/62px 62px,
-    linear-gradient(165deg,#FFD9EF 0%,#F3DCFF 38%,#D8EEFF 72%,#DDFBEF 100%) fixed;
+    linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 38%,var(--bg3) 72%,var(--bg4) 100%) fixed;
 }
-/* bóng kẹo trang trí ở góc, rất nhạt, không bắt chuột */
-body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;opacity:.55;filter:blur(.3px)}
-body::before{width:220px;height:220px;left:-70px;bottom:-60px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#FF9AD0,#FF5FA2 70%)}
-body::after{width:170px;height:170px;right:-50px;top:90px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#B9A2FF,#8B5CF6 70%)}
+body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;opacity:.55}
+body::before{width:220px;height:220px;left:-70px;bottom:-60px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,var(--k1),var(--k2) 70%)}
+body::after{width:170px;height:170px;right:-50px;top:90px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,var(--s1),var(--s2) 70%)}
 .app-shell{position:relative;z-index:1}
 
-/* ---- chữ dày, có viền như tiêu đề kẹo ---- */
+/* ---------- Chữ dày có viền ---------- */
 h1,h2,h3{color:var(--ink)}
-.sec-head h2,.rooms-head h3{
-  font-weight:800;color:#fff;font-size:26px;
-  -webkit-text-stroke:5px #7A2FB5;paint-order:stroke fill;
-  text-shadow:0 3px 0 #7A2FB5;letter-spacing:.01em;
-}
-.hero-title{
-  color:#fff;-webkit-text-stroke:7px #B02A7A;paint-order:stroke fill;
-  text-shadow:0 4px 0 #B02A7A,0 8px 14px rgba(120,20,90,.35);
-}
+.sec-head h2,.rooms-head h3{font-weight:800;color:#fff;font-size:26px;-webkit-text-stroke:4.5px var(--stroke);paint-order:stroke fill;text-shadow:0 3px 0 var(--stroke);letter-spacing:.01em}
+.stat-card .sec-head h2{font-size:20px;-webkit-text-stroke:3.5px var(--stroke);text-shadow:0 2px 0 var(--stroke)}
+.hero-title{color:#fff;-webkit-text-stroke:7px var(--hstroke);paint-order:stroke fill;text-shadow:0 4px 0 var(--hstroke),0 8px 14px rgba(var(--ov),.35)}
 .hero-badge{background:linear-gradient(#FFE97A,#FFC21F);color:#6B3A00;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #D99A00;border-radius:999px}
 
-/* ---- khung trái và phải: kính mờ pastel ---- */
-.left-rail,.right-rail{background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border-color:#F4C6E8;border-width:0 3px 0 0;border-style:solid}
-.right-rail{border-width:0 0 0 3px}
-.rail-btn{border-radius:18px;font-weight:700;color:#6B4D8F}
-.rail-btn:hover{background:#FFE4F4;color:var(--orange-d)}
-.rail-btn.active{background:linear-gradient(#FF8CC4,#FF5FA2);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--orange-d)}
+/* ---------- Khung trái, phải ---------- */
+.left-rail,.right-rail{background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border:0 solid var(--line-2);border-right-width:3px}
+.right-rail{border-right-width:0;border-left-width:3px}
+.rail-btn{border-radius:18px;font-weight:700;color:var(--slate)}
+.rail-btn:hover{background:var(--soft);color:var(--k3)}
+.rail-btn.active{background:linear-gradient(var(--k1),var(--k2));color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--k3)}
 .rail-btn.active::before{display:none}
 .side-games a{border-radius:14px;font-weight:600}
-.side-games a:hover{background:#F3E8FF}
+.side-games a:hover{background:var(--soft)}
 
-/* ---- nút bấm kẹo: bóng, có gờ dày, lún khi nhấn ---- */
+/* ---------- Nút bấm kẹo ---------- */
 .btn-pill,.hero-play,.g-act.pri,.room-act,.stat-cta{
-  background:linear-gradient(#FF9BCB 0%,#FF5FA2 55%,#F0408C 100%);
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(150,20,90,.25),0 5px 0 #B3246F,0 9px 14px rgba(179,36,111,.28);
-  text-shadow:0 2px 0 rgba(150,20,90,.45);
-  border-radius:999px;
-}
-.btn-pill:active,.hero-play:active,.g-act.pri:active,.room-act:active,.stat-cta:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 1px 0 #B3246F}
+  background:linear-gradient(var(--k1) 0%,var(--k2) 55%,var(--k2b) 100%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.12),0 5px 0 var(--k3),0 9px 14px rgba(var(--ov),.25);
+  text-shadow:0 2px 0 rgba(0,0,0,.28);border-radius:999px}
+.btn-pill:active,.hero-play:active,.g-act.pri:active,.room-act:active,.stat-cta:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 1px 0 var(--k3)}
 .hero-play{font-size:20px;padding:13px 32px}
 .hero-play:hover{animation:candyWig .5s}
-.room-act.watch{background:linear-gradient(#B9A2FF,#8B5CF6 60%,#6F3FEA);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #4C25B8}
-.g-act{border:2.5px solid #EBC8F2;background:#fff;border-radius:14px;color:#6B3FA0;font-weight:700}
-.g-act:hover{border-color:var(--blue);color:var(--blue-d);background:#F6F0FF}
-.icon-circle,.me-av{border:3px solid #F0BDE3;background:#fff}
-.icon-circle:hover{border-color:var(--blue);color:var(--blue-d);transform:rotate(-6deg) scale(1.06)}
-.me-av{border-color:var(--blue)}
+.room-act.watch{background:linear-gradient(var(--s1),var(--s2) 60%,var(--s2b));color:var(--s-on);text-shadow:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 var(--s3)}
+.g-act{border:2.5px solid var(--line-2);background:#fff;border-radius:14px;color:var(--s2b);font-weight:700}
+.g-act:hover{border-color:var(--s2);color:var(--s2b);background:var(--paper)}
+.icon-circle,.me-av{border:3px solid var(--line-2);background:#fff}
+.icon-circle:hover{border-color:var(--s2);color:var(--s2b);transform:rotate(-6deg) scale(1.06)}
+.me-av{border-color:var(--s2)}
 
-/* ---- ô tìm, nhập mã: viên thuốc bóng ---- */
-.search-bar,.quick-join-form,.g-search{background:#fff;border:3px solid #F0BDE3;border-radius:999px;box-shadow:0 4px 0 #E6A6D6}
-.search-bar:focus-within,.g-search:focus-within{border-color:var(--blue);box-shadow:0 4px 0 #6F3FEA,0 0 0 5px var(--blue-soft)}
-.quick-join-form input.code-in{border-left:2px solid var(--line);color:var(--orange-d)}
+/* ---------- Ô tìm, nhập mã ---------- */
+.search-bar,.quick-join-form,.g-search{background:#fff;border:3px solid var(--line-2);border-radius:999px;box-shadow:0 4px 0 var(--edge)}
+.search-bar:focus-within,.g-search:focus-within{border-color:var(--s2);box-shadow:0 4px 0 var(--s2b),0 0 0 5px var(--soft)}
+.quick-join-form input.code-in{border-left:2px solid var(--line);color:var(--k3)}
 
-/* ---- băng nổi bật ---- */
-.hero-banner{border:5px solid #fff;border-radius:34px;box-shadow:0 0 0 4px #FF8CC4,0 14px 30px rgba(177,42,122,.28)}
-.hero-banner::after{background:linear-gradient(90deg,rgba(90,20,110,.82) 0%,rgba(90,20,110,.5) 40%,rgba(90,20,110,0) 74%),linear-gradient(0deg,rgba(90,20,110,.45),rgba(90,20,110,0) 45%)}
+/* ---------- Băng nổi bật ---------- */
+.hero-banner{border:5px solid #fff;border-radius:34px;box-shadow:0 0 0 4px var(--k1),0 14px 30px rgba(var(--ov),.28)}
+.hero-banner::after{background:linear-gradient(90deg,rgba(var(--ov),.82) 0%,rgba(var(--ov),.5) 40%,rgba(var(--ov),0) 74%),linear-gradient(0deg,rgba(var(--ov),.45),rgba(var(--ov),0) 45%)}
 .hero-dots i.on{background:var(--candy-lemon)}
 
-/* ---- thẻ game: như hộp kẹo, mỗi thẻ một màu viền ---- */
-.g-card{border:4px solid var(--cc,#FFB3DC);border-radius:28px;background:#fff;padding:8px;box-shadow:0 6px 0 var(--ccd,#E983BD),0 12px 18px rgba(120,40,120,.12);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+/* ---------- Thẻ game: mỗi thẻ một màu viền (vòng 6 màu cầu vồng) ---------- */
+.g-card{border:4px solid var(--cc,#FFB3DC);border-radius:28px;background:#fff;padding:8px;box-shadow:0 6px 0 var(--ccd,#E983BD),0 12px 18px rgba(var(--ov),.12);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 .games-grid .g-card:nth-child(6n+1){--cc:#FFB3DC;--ccd:#E983BD}
 .games-grid .g-card:nth-child(6n+2){--cc:#C9B6FF;--ccd:#9C82E8}
 .games-grid .g-card:nth-child(6n+3){--cc:#9BE3FF;--ccd:#5DBDE8}
 .games-grid .g-card:nth-child(6n+4){--cc:#9CF0C8;--ccd:#55CB98}
 .games-grid .g-card:nth-child(6n+5){--cc:#FFE184;--ccd:#E5BB2E}
 .games-grid .g-card:nth-child(6n+6){--cc:#FFC49A;--ccd:#EE9250}
-.g-card:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--cc,#FFB3DC);box-shadow:0 10px 0 var(--ccd,#E983BD),0 18px 24px rgba(120,40,120,.2)}
+.g-card:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--cc,#FFB3DC);box-shadow:0 10px 0 var(--ccd,#E983BD),0 18px 24px rgba(var(--ov),.2)}
 .g-card:active{transform:translateY(2px);box-shadow:0 3px 0 var(--ccd,#E983BD)}
 .g-cover{border-radius:20px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
 .g-cover::after{content:"";position:absolute;left:8%;right:8%;top:5px;height:26%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
 .g-body h3{font-size:21px;color:var(--ink)}
-.g-tag{background:linear-gradient(#B9A2FF,#8B5CF6);box-shadow:0 2px 0 #4C25B8;font-weight:700}
-.g-rule{background:#fff;color:var(--blue-d);box-shadow:0 2px 0 #D9C8F5;font-weight:700}
+.g-tag{background:linear-gradient(var(--s1),var(--s2));color:var(--s-on);box-shadow:0 2px 0 var(--s3);font-weight:700}
+.g-rule{background:#fff;color:var(--s2b);box-shadow:0 2px 0 var(--line-2);font-weight:700}
 .g-rule:hover{background:var(--candy-lemon)}
-.g-heart{box-shadow:0 2px 0 #F2C4DD}
+.g-heart{box-shadow:0 2px 0 var(--line-2)}
 .g-card.soon{opacity:.75;filter:saturate(.7)}
 
-/* ---- thanh chọn nhóm game ---- */
-.g-cats button{border:2.5px solid #EBC8F2;background:#fff;border-radius:999px;color:#7A4DB0;font-weight:700;box-shadow:0 3px 0 #E6C0EC;transition:transform .12s}
+/* ---------- Thanh nhóm game ---------- */
+.g-cats button{border:2.5px solid var(--line-2);background:#fff;border-radius:999px;color:var(--s2b);font-weight:700;box-shadow:0 3px 0 var(--edge);transition:transform .12s}
 .g-cats button:active{transform:translateY(3px);box-shadow:none}
-.g-cats button.on{background:linear-gradient(#B9A2FF,#8B5CF6 60%,#6F3FEA);border-color:#6232D6;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #4C25B8}
+.g-cats button.on{background:linear-gradient(var(--s1),var(--s2) 60%,var(--s2b));border-color:var(--s2b);color:var(--s-on);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 var(--s3)}
 .g-gh h3{color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
 
-/* ---- thẻ phòng, thành tích, thông báo ---- */
-.room-item,.stat-card,.room-empty{border:3px solid #F0C9EA;border-radius:24px;background:#fff;box-shadow:0 5px 0 #E8B3DD}
+/* ---------- Phòng, thành tích, thông báo ---------- */
+.room-item,.stat-card,.room-empty{border:3px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 5px 0 var(--edge)}
 .room-empty{border-style:dashed;box-shadow:none}
-.rooms-tabs{border:3px solid #F0C9EA;background:#fff}
-.rooms-tabs button.on{background:linear-gradient(#B9A2FF,#8B5CF6);box-shadow:0 2px 0 #4C25B8}
-.s-badge{background:#FFF1FA;border:2px solid #F7D3EE;border-radius:18px}
-.stat-ring::before{background:conic-gradient(#FF5FA2,#FFD43B,#5EEAD4,#8B5CF6,#FF5FA2)}
+.rooms-tabs{border:3px solid var(--line);background:#fff}
+.rooms-tabs button.on{background:linear-gradient(var(--s1),var(--s2));color:var(--s-on);box-shadow:0 2px 0 var(--s3)}
+.s-badge{background:var(--paper);border:2px solid var(--line);border-radius:18px}
+.stat-ring::before{background:conic-gradient(var(--k2),#FFD43B,#5EEAD4,var(--s2),var(--k2))}
 .live-pill{background:#D8FBEA;border:2.5px solid #9BE9C6;font-weight:700}
 .gl-card{border-radius:26px;box-shadow:0 6px 0 rgba(60,20,120,.35),0 12px 20px rgba(60,20,120,.2)}
-.hp-card{background:linear-gradient(120deg,#FF5FA2 0%,#FF8A5C 70%,#FFC15C 100%)}
-.toast{border-radius:999px;background:var(--ink);box-shadow:0 5px 0 #1d0c33}
+.hp-card{background:linear-gradient(120deg,var(--k2) 0%,var(--k1) 100%)}
+.toast{border-radius:999px;background:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.4)}
 
-/* ---- thanh điều hướng điện thoại ---- */
-.mobile-dock{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:3px solid #F0BDE3}
-.md-btn.active{color:var(--orange-d)}
-.md-btn.center{background:linear-gradient(#FF9BCB,#FF5FA2);color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 #B3246F}
+/* ---------- Thanh điều hướng điện thoại ---------- */
+.mobile-dock{background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-top:3px solid var(--line-2)}
+.md-btn.active{color:var(--k3)}
+.md-btn.center{background:linear-gradient(var(--k1),var(--k2));color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 var(--k3)}
 
-/* ---- hoạt ảnh: nảy nhẹ, lấp lánh ---- */
+/* ---------- Nút chọn màu 🎨 ---------- */
+#candy-sw{position:fixed;right:16px;bottom:16px;z-index:100000;font-family:var(--display)}
+#candy-sw .cs-btn{width:54px;height:54px;border-radius:50%;border:4px solid #fff;cursor:pointer;font-size:26px;line-height:1;
+  background:conic-gradient(#FF5FA2,#FFD43B,#1FCB8C,#3FA9F5,#9B5CF6,#FF5FA2);box-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 14px rgba(0,0,0,.2);transition:transform .12s}
+#candy-sw .cs-btn:active{transform:translateY(3px)}
+#candy-sw .cs-panel{position:absolute;right:0;bottom:66px;width:276px;padding:12px;border-radius:24px;background:#fff;border:3px solid var(--line-2);box-shadow:0 6px 0 var(--edge),0 14px 24px rgba(0,0,0,.18);display:none}
+#candy-sw.open .cs-panel{display:block}
+#candy-sw .cs-t{margin:0 0 8px;font-size:17px;font-weight:800;color:var(--ink)}
+#candy-sw .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#candy-sw .cs-o{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;border:2.5px solid var(--line);background:#fff;cursor:pointer;font:700 14px var(--display);color:var(--ink);text-align:left;white-space:nowrap}
+#candy-sw .cs-o:hover{border-color:var(--s2)}
+#candy-sw .cs-o.on{border-color:var(--k2);background:var(--soft)}
+#candy-sw .cs-o i{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.2)}
+
+/* ---------- Hoạt ảnh ---------- */
 @keyframes candyWig{0%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.05)}60%{transform:rotate(2.5deg) scale(1.05)}100%{transform:rotate(0)}}
 @keyframes candyStar{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--rot))}}
-.candy-star{position:fixed;z-index:99999;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px;
-  background:var(--c);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);
-  animation:candyStar .7s ease-out forwards}
+.candy-star{position:fixed;z-index:99999;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--c);
+  clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);animation:candyStar .7s ease-out forwards}
 @media (prefers-reduced-motion:reduce){
   .g-card,.g-card:hover,.hero-play:hover,.icon-circle:hover{transition:none;animation:none;transform:none}
   .candy-star{display:none}
 }
 body.fx-off .candy-star{display:none}
 
-/* ---- điện thoại: bớt viền và bóng cho nhẹ ---- */
+/* ---------- Điện thoại ---------- */
 @media (max-width:860px){
   body::before,body::after{display:none}
   .left-rail,.right-rail{border-width:0}
-  .hero-banner{border-width:3px;border-radius:26px;box-shadow:0 0 0 3px #FF8CC4,0 8px 16px rgba(177,42,122,.25)}
-  .hero-title{-webkit-text-stroke:5px #B02A7A;font-size:34px}
-  .sec-head h2,.rooms-head h3{font-size:22px;-webkit-text-stroke:4px #7A2FB5}
+  .hero-banner{border-width:3px;border-radius:26px;box-shadow:0 0 0 3px var(--k1),0 8px 16px rgba(var(--ov),.25)}
+  .hero-title{-webkit-text-stroke:5px var(--hstroke);font-size:34px}
+  .sec-head h2,.rooms-head h3{font-size:22px;-webkit-text-stroke:4px var(--stroke)}
   .g-card{border-width:3px;border-radius:24px}
   .g-card:hover{transform:none}
+  #candy-sw{right:12px;bottom:92px}
+  #candy-sw .cs-btn{width:48px;height:48px;font-size:22px}
 }
-
-/* tiêu đề nhỏ ở cột phải: viền mỏng hơn cho dễ đọc */
-.stat-card .sec-head h2{font-size:20px;-webkit-text-stroke:3.5px #7A2FB5;text-shadow:0 2px 0 #7A2FB5}
-.sec-head h2,.rooms-head h3{-webkit-text-stroke:4.5px #7A2FB5}

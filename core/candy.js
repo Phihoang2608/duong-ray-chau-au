@@ -19,3 +19,30 @@
     }
   },{passive:true});
 })();
+
+/* ---- Nút chọn màu giao diện ---- */
+(function(){
+  var T=[['keo','Kẹo hồng','#FF5FA2'],['bien','Biển xanh','#3FA9F5'],['tim','Tím nho','#9B5CF6'],['bacha','Bạc hà','#1FCB8C'],['cam','Cam chanh','#FF8A1E'],['do','Đỏ vàng kim','#B3243A']];
+  function apply(k){
+    if(k==='keo')document.documentElement.removeAttribute('data-candy');
+    else document.documentElement.setAttribute('data-candy',k);
+    try{localStorage.setItem('candy-theme',k)}catch(e){}
+    var os=document.querySelectorAll('#candy-sw .cs-o');
+    for(var i=0;i<os.length;i++)os[i].classList.toggle('on',os[i].getAttribute('data-k')===k);
+  }
+  function build(){
+    if(document.getElementById('candy-sw'))return;
+    var cur='keo';try{cur=localStorage.getItem('candy-theme')||'keo'}catch(e){}
+    var d=document.createElement('div');d.id='candy-sw';
+    d.innerHTML='<div class="cs-panel"><p class="cs-t">Chọn màu</p><div class="cs-grid">'+
+      T.map(function(t){return '<button type="button" class="cs-o" data-k="'+t[0]+'"><i style="background:'+t[2]+'"></i>'+t[1]+'</button>'}).join('')+
+      '</div></div><button type="button" class="cs-btn" aria-label="Chọn màu giao diện">🎨</button>';
+    document.body.appendChild(d);
+    d.querySelector('.cs-btn').addEventListener('click',function(e){e.stopPropagation();d.classList.toggle('open')});
+    d.querySelector('.cs-panel').addEventListener('click',function(e){
+      var b=e.target.closest('.cs-o');if(b)apply(b.getAttribute('data-k'));e.stopPropagation()});
+    document.addEventListener('click',function(){d.classList.remove('open')});
+    apply(cur);
+  }
+  if(document.body)build();else document.addEventListener('DOMContentLoaded',build);
+})();
