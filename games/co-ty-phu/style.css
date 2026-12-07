@@ -275,3 +275,11 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .dph{display:none}
 .deed .dh{padding:12px 8px 14px;border-bottom:3px solid #b8841a}
 .deed .dh::before{content:"◆ ◆ ◆";display:block;font-size:9px;letter-spacing:.5em;opacity:.7;margin-bottom:2px}
+
+/* v11: ô rộng hơn */
+.grid{grid-template-columns:1.25fr repeat(9,1fr) 1.25fr!important;grid-template-rows:1.25fr repeat(9,1fr) 1.25fr!important}
+.mid{left:10.87%!important;top:10.87%!important;width:78.26%!important;height:78.26%!important}
+.side.two{grid-template-columns:300px 1fr}
+.c.s-x .cT,.c.s-x .goT{font-size:calc(var(--bw)*.0145);line-height:1;white-space:nowrap;letter-spacing:0}
+.c.s-x .ico2{width:calc(var(--bw)*.055);height:calc(var(--bw)*.055)}
+.c.s-x .in{padding:1px 0}
