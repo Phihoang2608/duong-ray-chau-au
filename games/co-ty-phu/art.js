@@ -68,7 +68,8 @@ const TPART=(()=>{
     5:()=>train('#c62828','#8a1a1a'), 15:()=>train('#1e5fbf','#123a7a'), 25:()=>train('#2e8f4a','#1a5a2e'), 35:()=>train('#e8801a','#a85a0a'),
     12:()=>sky('#15204a','#3a4a8a','s'+(sid++))+sun(80,40,22,'#ffe27a')+`<path d="M80 20L62 78H98z" fill="none" stroke="#cfd6e8" stroke-width="2.5"/><path d="M70 50H90M66 64H94M74 36H86" stroke="#cfd6e8" stroke-width="2"/>`+'<path d="M30 20L22 36 30 36 24 54" stroke="#ffe27a" stroke-width="3" fill="none"/><path d="M128 28L120 44 128 44 122 62" stroke="#ffe27a" stroke-width="3" fill="none"/>'+rect(0,80,160,10,'#0b1330'),
     28:()=>sky('#8ccdf5','#e4f5ff','s'+(sid++))+sea(56,'#2d9bd6','#126aa6','w'+(sid++))+'<path d="M80 12Q56 40 80 52Q104 40 80 12z" fill="#7fd3ff" stroke="#fff" stroke-width="2"/>'+[0,1,2,3].map(i=>`<path d="M${i*44-6} 70Q${i*44+8} 62 ${i*44+22} 70" stroke="#fff" stroke-width="2" fill="none"/>`).join('')};
-  const BIRDS=[1,3,13,14,19,23,24,39,16,27]; const scene=i=>{ if(!SC[i]) return ''; if(!cache[i]){ gid=1000*(i+1); cache[i]=HEAD+SC[i]()+(BIRDS.includes(i)?birds(96,14):'')+FOOT; } return cache[i]; };
-  return {die,house,hotel,pawn,scene,icon,coin,dice3};
+  const BIRDS=[1,3,13,14,19,23,24,39,16,27]; const scene=i=>{ if(!SC[i]) return ''; return `<img class="ph" src="assets/land/${i}.webp?v=3" alt="" loading="lazy" decoding="async" draggable="false">`; };
+  const sceneSvg=i=>{ if(!SC[i]) return ''; if(!cache[i]){ gid=1000*(i+1); cache[i]=HEAD+SC[i]()+(BIRDS.includes(i)?birds(96,14):'')+FOOT; } return cache[i]; };
+  return {die,house,hotel,pawn,scene,sceneSvg,icon,coin,dice3};
 
 })();

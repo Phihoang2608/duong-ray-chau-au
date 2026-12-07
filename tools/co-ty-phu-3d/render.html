@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,skyTex,setSeed} from './lib.js'; import {Ctx} from './lib.js'; import {S} from './scenes.js';
+const W=1280,H=720; const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.setPixelRatio(1); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.15; r.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+window.render=(id)=>{ setSeed(id); const sc=new THREE.Scene(); const c=new Ctx(); const o=S[id](c); sc.add(c.g);
+  sc.background=skyTex(o.sky[0],o.sky[1],o.sky[2]); sc.fog=new THREE.Fog(new THREE.Color(o.sky[1]),26,60);
+  const h=new THREE.HemisphereLight(o.hemi[0],o.hemi[1],o.hemi[2]); sc.add(h);
+  const d=new THREE.DirectionalLight(o.sun[0],o.sun[1]); d.position.set(...o.sun[2]); d.castShadow=true; d.shadow.mapSize.set(2048,2048); const sh=d.shadow.camera; sh.left=-9;sh.right=9;sh.top=9;sh.bottom=-9;sh.near=1;sh.far=40; d.shadow.bias=-.0004; d.shadow.normalBias=.03; sc.add(d);
+  const rim=new THREE.DirectionalLight('#9ac8ff',.5); rim.position.set(-6,4,-6); sc.add(rim);
+  const cam=new THREE.PerspectiveCamera(30,W/H,.1,100); cam.position.set(13.0,10.4,15.7); cam.lookAt(0,1.5,0); r.render(sc,cam); return true; };
+window.ready=true;
+</script></body></html>
