@@ -61,7 +61,7 @@ const TP=(()=>{
   const rd=()=>1+Math.floor(Math.random()*6);
 
   function newGame(seats,t){
-    const n=seats.length, S={seats:seats.map(s=>Object.assign({},s)),phase:'play',winner:-1,log:['Ván Cờ Tỷ Phú bắt đầu. Mỗi người có 1500.'],turnAt:t,turn:0,step:'roll',
+    const n=seats.length, S={gid:Math.random().toString(36).slice(2,9),seats:seats.map(s=>Object.assign({},s)),phase:'play',winner:-1,log:['Ván Cờ Tỷ Phú bắt đầu. Mỗi người có 1500.'],turnAt:t,turn:0,step:'roll',
       pos:Array(n).fill(0),cash:Array(n).fill(1500),jail:Array(n).fill(-1),ow:Array(40).fill(-1),hs:Array(40).fill(0),mg:Array(40).fill(0),
       gj:[...Array(n)].map(()=>[]),dk:{chance:shuffle([...Array(16).keys()]),chest:shuffle([...Array(16).keys()])},
       doubles:0,dbl:false,dice:[0,0],bk:Array(n).fill(0),hl:32,tl:12,auction:null,trade:null,debt:null,buy:-1,card:null,turns:0,rolled:0};
@@ -130,11 +130,14 @@ const TP=(()=>{
   /* ---- đấu giá ---- */
   function startAuction(S,sq){ const out=S.seats.map((_,i)=>S.bk[i]?1:0); const a=alive(S); let c=S.turn; do{ c=(c+1)%S.seats.length; }while(out[c]);
     S.auction={sq,bid:0,bidder:-1,out,cur:c}; S.step='auction'; S.buy=-1; log(S,'🔨 Đấu giá '+SQ[sq].n+'. Giá khởi điểm 1.'); auctionSettle(S); }
-  function auctionSettle(S){ const A=S.auction; A.out.forEach((o,i)=>{ if(!o&&S.cash[i]<=A.bid) A.out[i]=1; });
-    const rem=alive(S).filter(i=>!A.out[i]);
-    if(A.bidder>=0&&(rem.length<=1)){ const w=A.bidder; S.cash[w]-=A.bid; S.ow[A.sq]=w; log(S,'🔨 '+nm(S,w)+' thắng đấu giá '+SQ[A.sq].n+' với giá '+fmt(A.bid)+'.'); S.auction=null; S.step='roll'; finishAct(S); return; }
-    if(A.bidder<0&&rem.length===0){ log(S,'Không ai mua '+SQ[A.sq].n+'.'); S.auction=null; S.step='roll'; finishAct(S); return; }
-    if(A.out[A.cur]||A.cur===A.bidder){ let c=A.cur; do{ c=(c+1)%S.seats.length; }while(A.out[c]||c===A.bidder&&rem.length>1&&false); if(c===A.bidder&&rem.length>1){ do{ c=(c+1)%S.seats.length; }while(A.out[c]||c===A.bidder); } A.cur=c; } }
+  function auctionSettle(S){ const A=S.auction, n=S.seats.length;
+    alive(S).forEach(i=>{ if(i!==A.bidder&&S.cash[i]<=A.bid) A.out[i]=1; });
+    const rem=alive(S).filter(i=>!A.out[i]&&i!==A.bidder); // những người còn có thể trả giá cao hơn
+    if(!rem.length){
+      if(A.bidder>=0){ const w=A.bidder; S.cash[w]-=A.bid; S.ow[A.sq]=w; log(S,'🔨 '+nm(S,w)+' thắng đấu giá '+SQ[A.sq].n+' với giá '+fmt(A.bid)+'.'); }
+      else log(S,'Không ai mua '+SQ[A.sq].n+'.');
+      S.auction=null; S.step='roll'; finishAct(S); return; }
+    if(!rem.includes(A.cur)){ let c=A.cur, k=0; do{ c=(c+1)%n; k++; }while(!rem.includes(c)&&k<=n); A.cur=c; } }
 
   /* ---- xây dựng, thế chấp ---- */
   const grpMin=(S,g)=>Math.min(...GROUPS[g].map(i=>S.hs[i])), grpMax=(S,g)=>Math.max(...GROUPS[g].map(i=>S.hs[i]));
@@ -148,11 +151,14 @@ const TP=(()=>{
     for(let i=0;i<40;i++) if(S.ow[i]===p&&S.hs[i]>0){ const s=SQ[i]; if(S.hs[i]===5){ S.tl++; } else S.hl+=S.hs[i]; S.cash[p]+=s.hc*S.hs[i]/2; S.hs[i]=0; }
     if(cr>=0){ S.cash[cr]+=S.cash[p]; for(let i=0;i<40;i++) if(S.ow[i]===p){ S.ow[i]=cr; if(S.mg[i]){ const f=Math.ceil(mgVal(i)*.1); S.cash[cr]-=Math.min(f,S.cash[cr]); } } S.gj[cr]=S.gj[cr].concat(S.gj[p]); }
     else { for(let i=0;i<40;i++) if(S.ow[i]===p){ S.ow[i]=-1; S.mg[i]=0; } S.gj[p].forEach(dk=>{ const idx=DECKS[dk].findIndex(c=>c.gj); S.dk[dk].push(idx); }); }
-    S.gj[p]=[]; S.cash[p]=0; S.bk[p]=1; S.debt=null; log(S,'💥 '+nm(S,p)+' phá sản'+(cr>=0?', toàn bộ tài sản chuyển cho '+nm(S,cr):', tài sản trả về ngân hàng')+'.');
+    S.gj[p]=[]; S.cash[p]=0; S.bk[p]=1; S.debt=null; S.afterDebt=''; S.forceEnd=0; log(S,'💥 '+nm(S,p)+' phá sản'+(cr>=0?', toàn bộ tài sản chuyển cho '+nm(S,cr):', tài sản trả về ngân hàng')+'.');
     if(checkEnd(S)) return; if(S.turn===p){ S.auction=null; nextTurn(S); } else { S.step='end'; } }
 
   /* ---- trao đổi ---- */
-  function tradeOk(S,T){ const {from,to}=T; if(S.bk[from]||S.bk[to]||from===to) return false;
+  function tradeOk(S,T){ const {from,to}=T; const n=S.seats.length, I=x=>Number.isInteger(x);
+    if(!I(from)||!I(to)||from<0||to<0||from>=n||to>=n||S.bk[from]||S.bk[to]||from===to) return false;
+    if(![T.gc,T.wc,T.gj,T.wj].every(I)||!Array.isArray(T.gp)||!Array.isArray(T.wp)) return false;
+    if(!T.gp.concat(T.wp).every(i=>I(i)&&i>=0&&i<40)||new Set(T.gp.concat(T.wp)).size!==T.gp.length+T.wp.length) return false;
     if(T.gc<0||T.wc<0||S.cash[from]<T.gc||S.cash[to]<T.wc) return false;
     const chk=(arr,o)=>arr.every(i=>SQ[i]&&SQ[i].pr&&S.ow[i]===o&&!(SQ[i].g&&GROUPS[SQ[i].g].some(j=>S.hs[j]>0)));
     if(!chk(T.gp,from)||!chk(T.wp,to)) return false; if(T.gj>S.gj[from].length||T.wj>S.gj[to].length) return false;
@@ -176,7 +182,7 @@ const TP=(()=>{
       if((a.t==='reject'&&seat===T.to)||(a.t==='cancel'&&seat===T.from)){ log(S,a.t==='reject'?nm(S,T.to)+' từ chối trao đổi.':nm(S,T.from)+' rút lại đề nghị.'); S.trade=null; return true; }
       return false; }
     if(S.auction){ const A=S.auction; if(seat!==A.cur) return false;
-      if(a.t==='bid'){ const amt=Math.floor(+a.amt); if(!(amt>A.bid)||amt>S.cash[seat]) return false; A.bid=amt; A.bidder=seat; log(S,nm(S,seat)+' trả '+fmt(amt)+'.'); let c=seat; do{ c=(c+1)%S.seats.length; }while(A.out[c]||c===seat); A.cur=c; auctionSettle(S); return true; }
+      if(a.t==='bid'){ const amt=Math.floor(+a.amt); if(!(amt>A.bid)||amt>S.cash[seat]) return false; A.bid=amt; A.bidder=seat; log(S,nm(S,seat)+' trả '+fmt(amt)+'.'); auctionSettle(S); return true; }
       if(a.t==='pass'){ A.out[seat]=1; auctionSettle(S); return true; }
       return false; }
     if(seat!==p||S.bk[seat]) return false;
@@ -186,7 +192,7 @@ const TP=(()=>{
       if(mt==='sellb'&&canSell(S,p,a.sq)){ const s=SQ[a.sq]; S.cash[p]+=s.hc/2; if(S.hs[a.sq]===5){ S.tl++; S.hl-=4; } else S.hl++; S.hs[a.sq]--; log(S,nm(S,p)+' bán '+(S.hs[a.sq]===4?'khách sạn':'một nhà')+' ở '+s.n+', nhận '+fmt(s.hc/2)+'.'); return true; }
       if(mt==='mort'&&canMort(S,p,a.sq)){ S.mg[a.sq]=1; S.cash[p]+=mgVal(a.sq); log(S,nm(S,p)+' thế chấp '+SQ[a.sq].n+', nhận '+fmt(mgVal(a.sq))+'.'); return true; }
       if(mt==='unmort'&&S.step!=='debt'&&canUnmort(S,p,a.sq)){ S.mg[a.sq]=0; S.cash[p]-=umCost(a.sq); log(S,nm(S,p)+' chuộc '+SQ[a.sq].n+' với '+fmt(umCost(a.sq))+'.'); return true; }
-      if(mt==='offer'&&S.step!=='debt'){ const T={from:p,to:+a.to,gc:Math.max(0,Math.floor(+a.gc||0)),wc:Math.max(0,Math.floor(+a.wc||0)),gp:(a.gp||[]).map(Number),wp:(a.wp||[]).map(Number),gj:+a.gj||0,wj:+a.wj||0};
+      if(mt==='offer'&&S.step!=='debt'){ const T={from:p,to:Number(a.to),gc:Math.max(0,Math.floor(+a.gc||0)),wc:Math.max(0,Math.floor(+a.wc||0)),gp:Array.isArray(a.gp)?a.gp.map(Number):null,wp:Array.isArray(a.wp)?a.wp.map(Number):null,gj:Math.floor(+a.gj)||0,wj:Math.floor(+a.wj)||0};
         if(!tradeOk(S,T)) return false; S.trade=T; log(S,'🤝 '+nm(S,p)+' đề nghị trao đổi với '+nm(S,T.to)+'.'); return true; } }
     if(S.step==='roll'){
       if(S.jail[p]>=0){
