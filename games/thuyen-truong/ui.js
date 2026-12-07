@@ -1,7 +1,8 @@
 /* ===================== THUYỀN TRƯỞNG LẬT THẺ — GIAO DIỆN ===================== */
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
-  const img=(id,cls)=>`<img class="${cls||''}" src="${AS}c_${id}.svg" alt="${G.NAME[id]}" draggable="false">`;
+  const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};
+  const img=(id,cls)=>{ const f=FC[id]||['#888','']; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=2" alt="${G.NAME[id]}" draggable="false"><b class="sy">${f[1]}</b></span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
   const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
@@ -74,7 +75,9 @@ const TTUI=(()=>{
   function render(S,ME,a){
     api=a; S0=S; window.__TS=S;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="tt" id="tt"></div>'; root=$('#tt'); root.addEventListener('click',onClick); lastEv=S.evN||0; }
+    if((S.evN||0)<lastEv) lastEv=0;   // ván mới (chơi lại): đặt lại mốc sự kiện
     const my=S.phase==='play'&&ME>=0&&S.turn===ME;
+    if(my&&S.step==='pick'&&userView>=0&&userView!==ME) userView=-1;   // đang chọn thẻ để lật: quay về bảng của mình
     const tk=S.turns+':'+S.turn+':'+S.phase; if(tk!==viewKey){ viewKey=tk; userView=-1; selCol=-1; infoSel=null; }
     const view=userView>=0?userView:(S.phase==='play'?S.turn:(ME>=0?ME:S.winner));
     // sự kiện mới

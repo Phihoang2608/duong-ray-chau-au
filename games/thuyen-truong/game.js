@@ -100,7 +100,7 @@ const TT=(()=>{
     const tile=drawTile(S);
     if(!tile){ log(S,'Túi vải đã hết thẻ.'); return 'go'; }
     S.cur=tile; S.flipped=false; ev(S,{t:'draw',s:sd,again:1}); log(S,nm(S,sd)+' rút thêm 1 thẻ'+(why?' ('+why+')':'')+'.'); enterHand(S,t);
-    return S.step==='hand'?'wait':'go'; }
+    return 'wait'; }  // luôn dừng: hoặc chờ người chơi đặt thẻ, hoặc enterHand đã tự xử lý xong lượt
   function runEff(S,sd,e,t){
     if(e.t==='eff'){ const {id,c,k}=e;
       if(id==='map'){ takeMap(S,sd); return 'go'; }
