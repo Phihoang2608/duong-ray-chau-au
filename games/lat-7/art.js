@@ -17,9 +17,8 @@ const L7ART=(()=>{
       <text ${tx} fill="${dk}" stroke="${dk}" stroke-width="4.4" stroke-linejoin="round">${txt}</text>
       <text ${tx} fill="url(#${id})" stroke="url(#${id})" stroke-width=".6">${txt}</text>
       <text ${tx} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7" transform="translate(-.5 -.7)">${txt}</text>`; }
-  const cornerT=(txt,col,dk,big)=>{ const fs=big?13:17;
-    return `<text x="15.5" y="${big?21:22}" text-anchor="middle" ${F} font-size="${fs}" fill="${dk}" stroke="#fff7dc" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${txt}</text>
-      <text x="84.5" y="${big?127:128}" text-anchor="middle" ${F} font-size="${fs}" fill="${dk}" stroke="#fff7dc" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round" transform="rotate(180 84.5 ${big?121:122})">${txt}</text>`; };
+  const cornerT=(txt,col,dk,big)=>{ const fs=big?7.6:10.4, dy=fs*.36, st='text-anchor="middle" '+F+' font-size="'+fs+'" fill="'+dk+'" stroke="#fff7dc" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"';
+    return `<text x="13.8" y="${14+dy}" ${st}>${txt}</text><text x="87" y="${126+dy}" ${st}>${txt}</text>`; };
 
   const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big); };
   const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v),'n'+c.v);
@@ -27,12 +26,12 @@ const L7ART=(()=>{
   const modLabel=c=>c.t==='x'?'×2':'+'+c.v;
   const modSvg=t=>{ const long=t.length>2, fs=long?46:t==='×2'?62:64;
     return bigText('gm'+t,t,'#e39a14','#5a2c00',50,long?78:82,fs,'#ffe38a')
-      +`<text x="50" y="124.5" text-anchor="middle" ${F} font-size="11.5" fill="#ffe9a8" letter-spacing="1">THƯỞNG</text>`; };
+      +`<text x="50" y="130.6" text-anchor="middle" ${F} font-size="11" fill="#ffe9a8" textLength="52" lengthAdjust="spacing">THƯỞNG</text>`; };
   const mod=(c,o={})=>wrap('m '+(o.cls||''),c.id,'fm',modSvg(modLabel(c)),c.t==='x'?'mx':'m'+c.v);
 
-  const ACT={freeze:['ffreeze','ĐÓNG BĂNG',11.5],flip3:['fflip3','LẬT BA',13],second:['fsecond','CƠ HỘI THỨ HAI',9]};
+  const ACT={freeze:['ffreeze','ĐÓNG BĂNG',11,58],flip3:['fflip3','LẬT BA',12,44],second:['fsecond','CƠ HỘI THỨ HAI',9.5,72]};
   const act=(c,o={})=>{ const a=ACT[c.t];
-    return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="124.5" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" letter-spacing=".6">${a[1]}</text>`,'a'+c.t); };
+    return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="${126.8+a[2]*.35}" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" textLength="${a[3]}" lengthAdjust="spacingAndGlyphs">${a[1]}</text>`,'a'+c.t); };
 
   const card=(c,o)=>c.k==='n'?num(c,o):c.k==='m'?mod(c,o):act(c,o);
   const back=(o={})=>wrap('back '+(o.cls||''),'','fback',bigText('gb','7','#e6a41e','#5a2c00',50,87,62,'#ffe38a'),'back');
