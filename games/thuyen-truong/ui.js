@@ -14,12 +14,12 @@ const TTUI=(()=>{
     nav:sv(32,coinS(2)+`<path d="M22 6l7 8M29 6l-7 8" stroke="#6b4300" stroke-width="2.2" stroke-linecap="round"/>`)+TR,
     cook:sv(46,`<path d="M1 10l7-6v12z" fill="#7a5a1a"/>${coinS(1,23)}<path d="M45 10l-7-6v12z" fill="#7a5a1a"/>`),
     gun:sv(20,coinS(5)),
-    mon:sv(46.5,coinS(1)+arrS(35,'#6b4300')+`<rect x="30" y="5" width="10" height="10" rx="2.2" fill="#fff" stroke="#6b4300" stroke-width="1.4"/><path d="M31.6 10a3.4 3.4 0 1 1 1.1 2.5" stroke="#6b4300" stroke-width="1.2" fill="none"/>`),
+    mon:sv(46.5,coinS(1)+arrS(35,'#6b4300')+`<rect x="29.5" y="4.5" width="11" height="11" rx="2.5" fill="#fff" stroke="#6b4300" stroke-width="1.4"/><circle cx="35" cy="10" r="3" fill="none" stroke="#6b4300" stroke-width="1.3" stroke-dasharray="14.5 4.3" transform="rotate(-50 35 10)"/><path d="M35.2 5.8l2.7 1.3-2.3 2z" fill="#6b4300"/>`),
     par:sv(20,`<rect x="4" y="2" width="12" height="16" rx="2.5" fill="#fff" stroke="#6b4300" stroke-width="1.6"/><path d="M10 6.5v7M6.5 10h7" stroke="#2fa66a" stroke-width="2.4" stroke-linecap="round"/>`)};
   const EN={ // ô xanh xám (cuối ván)
     gun:sv(54,bombS(0,.7,1.9)+bombS(9,.7,1.9)+bombS(18,.7,1.9)+`<g transform="translate(32 0)">${skullS(0)}</g>`),
     par:sv(20,coinS('−1')),
-    carp:sv(24,arrS(12,'#3b4a63')+bombS(4.1,.72,2.4)+`<path d="M8 5.5l8 9" stroke="#e03131" stroke-width="2" stroke-linecap="round"/>`)+sv(20,coinS(3)),
+    carp:sv(24,arrS(12,'#3b4a63')+bombS(5.5,.72,1.4)+`<path d="M7.4 5.2l9.2 9.6" stroke="#e03131" stroke-width="2" stroke-linecap="round"/>`)+sv(20,coinS(3)),
     look:sv(20,`<path d="M4 1.5l8 7M12 1.5l-8 7" stroke="#e03131" stroke-width="2.4" stroke-linecap="round"/><path d="M8 19V10M3.5 13.5L8 9l4.5 4.5" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)+sv(20,coinS(4)),
     swab:`<span class="sg"><u>▲</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u>${CO}<b>1</b><b>4</b><b>9</b><b>16</b><b>25</b></span>`};
   const AB=Object.fromEntries(Object.keys(FC).map(k=>[k,[IM[k]||'',EN[k]||'']]));
