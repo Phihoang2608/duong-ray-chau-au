@@ -35,9 +35,9 @@ const TTUI=(()=>{
 
   const bonusChip=(b,compact)=>{ if(!b) return '<span class="bn none">—</span>';
     const C=`<img src="${AS}coin.svg" alt="">`;
-    const m={coin:`<span class="bn">${C}<b>+${b.n}</b></span>`,
+    const m={coin:`<span class="bn">${C}<b>${b.n}</b></span>`,
       map:`<span class="bn"><img src="${AS}treasure.png?v=7" alt=""></span>`,
-      xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>rồi ${b.y}</i></span>`,
+      xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>›</i><b>${b.y}</b><span class="c2">${C}${C}</span></span>`,
       perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
       perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
       pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
@@ -63,7 +63,7 @@ const TTUI=(()=>{
     const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-grid">`;
     // ô thưởng nằm ngay trên đỉnh mỗi cột; cột không có thưởng thì không có ô
     const chip=(cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
-      return `<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; };
+      return `<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}" title="${cs.b?G.BTXT[cs.b.k](cs.b):'Cột này không có phần thưởng.'}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; };
     const extra=B.cols.some(cs=>cs.b&&cs.r+cs.n>=rows);
     if(extra) B.cols.forEach((cs,c)=>{ h+=(cs.b&&cs.r+cs.n>=rows)?`<div class="cell bhc top">${chip(cs,c)}</div>`:'<div class="cell void bhc top"></div>'; });
     for(let dr=0;dr<rows;dr++){ const r=rows-1-dr;

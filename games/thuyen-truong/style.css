@@ -263,3 +263,13 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .cell.bhc.top{align-items:stretch}
 .cell.void.bhc{visibility:hidden;min-height:0;height:0}
 .cell.bhc .bh{width:100%;min-height:34px;height:auto;padding:3px 2px 2px}
+
+.b-A .tt-field{background-image:url(assets/bg_A.jpg?v=2);background-size:cover;background-position:center}
+.b-B .tt-field{background-image:url(assets/bg_B.jpg?v=2);background-size:cover;background-position:center}
+.b-C .tt-field{background-image:url(assets/bg_C.jpg?v=1);background-size:cover;background-position:center}
+.b-D .tt-field{background-image:url(assets/bg_D.jpg?v=1);background-size:cover;background-position:center}
+.b-E .tt-field{background-image:url(assets/bg_E.jpg?v=1);background-size:cover;background-position:center}
+.bh .no{display:none!important}
+.bn.xy{gap:1px;flex-wrap:nowrap}.bn.xy i{font-size:13px;font-weight:800;color:#7a89a6;margin:0 1px}
+.bn.xy{gap:0}.bn.xy img{width:15px;height:15px}.bn.xy b{font-size:14px;margin-right:1px}.bn.xy i{font-size:12px;margin:0 1px}
+.bn.xy .c2{display:inline-flex;align-items:center}.bn.xy .c2 img+img{margin-left:-9px}
