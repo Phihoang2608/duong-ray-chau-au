@@ -8,34 +8,106 @@
   const $=s=>document.querySelector(s);
   const IC=(n,s,cls)=>`<img class="pj-ic ${cls||''}" src="${ROOT}brand/ic/${n}.webp" alt="" style="width:${s||22}px;height:${s||22}px">`;
 
-  /* ---------- rank (theo cấp) ---------- */
+  /* ---------- RANK v2: theo thắng/thua, tính bằng SAO (kiểu Liên Quân), một rank chung ---------- */
+  // rp = số sao tích lũy. Mỗi bậc thường có 4 hạng (IV→I); đủ số sao của hạng thì lên hạng kế tiếp.
+  // Thắng +1 sao, thua −1 sao. Bậc thấp thua ít mất sao hơn. Tinh Anh và Thánh Đế là hạng đơn.
   const TIERS=[
-    {k:1,name:'Đồng',      from:1, col:'#c2773a',col2:'#7a4220'},
-    {k:2,name:'Bạc',       from:4, col:'#b9c3cf',col2:'#6c7787'},
-    {k:3,name:'Vàng',      from:7, col:'#f4c430',col2:'#a8740c'},
-    {k:4,name:'Bạch Kim',  from:11,col:'#6fe0d4',col2:'#2a8f8a'},
-    {k:5,name:'Kim Cương', from:16,col:'#5aa8ff',col2:'#2147b8'},
-    {k:6,name:'Tinh Anh',  from:22,col:'#b57bff',col2:'#5b2aa8'},
-    {k:7,name:'Cao Thủ',   from:29,col:'#ff5a4a',col2:'#8f1d18'},
-    {k:8,name:'Thách Đấu', from:37,col:'#ffd84a',col2:'#ff7a1e'}];
-  const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
-  const needXP=lv=>80+lv*20;                       // EXP cần để từ cấp lv lên lv+1
-  function lvl(xp){ let lv=1, x=xp||0; while(x>=needXP(lv)){ x-=needXP(lv); lv++; } return {lv,cur:x,need:needXP(lv)}; }
-  function tier(lv){ let t=TIERS[0]; TIERS.forEach(T=>{ if(lv>=T.from) t=T; }); const nx=TIERS[t.k]; const span=nx?nx.from-t.from:99; const step=lv-t.from;
-    return Object.assign({},t,{sub:nx?ROMAN[Math.max(0,span-1-step)]:'',badge:ROOT+'brand/rank/r'+t.k+'.webp',full:t.name+(nx?' '+ROMAN[Math.max(0,span-1-step)]:'')}); }
+    {k:1, uk:1,name:'Đồng',      bi:'k1',    col:'#c2773a',col2:'#7a4220'},
+    {k:2, uk:2,name:'Bạc',       bi:'k2',    col:'#b9c3cf',col2:'#6c7787'},
+    {k:3, uk:3,name:'Vàng',      bi:'k3',    col:'#f4c430',col2:'#a8740c'},
+    {k:4, uk:4,name:'Bạch Kim',  bi:'k4',    col:'#6fe0d4',col2:'#2a8f8a'},
+    {k:5, uk:4,name:'Ngọc Trai', bi:'k5',col:'#f3e3d3',col2:'#8a6f5a'},
+    {k:6, uk:5,name:'Lam Ngọc',  bi:'k6',    col:'#5aa8ff',col2:'#2147b8'},
+    {k:7, uk:5,name:'Lục Bảo',   bi:'k7', col:'#4cd37a',col2:'#16703a'},
+    {k:8, uk:6,name:'Hắc Ngọc',  bi:'k8',    col:'#9a9ab8',col2:'#2a2a44'},
+    {k:9, uk:6,name:'Hồng Ngọc', bi:'k9',    col:'#ff6fa3',col2:'#a8204f'},
+    {k:10,uk:7,name:'Kim Cương', bi:'k10',  col:'#9fe8f5',col2:'#2a7f93'},
+    {k:11,uk:7,name:'Tinh Anh',  bi:'k11',    col:'#b57bff',col2:'#5b2aa8'},
+    {k:12,uk:8,name:'Thánh Đế',  bi:'k12',    col:'#ffd84a',col2:'#ff7a1e'}];
+  // số sao mỗi HẠNG của từng bậc (Đồng … Kim Cương); Tinh Anh là một hạng đơn dài 220 sao rồi lên Thánh Đế
+  const PER=[4,4,4,5,5,5,6,6,6,6], TA_STARS=220;
+  const TS=PER.map(n=>n*4).concat([TA_STARS]);                                  // số sao cả bậc
+  const START=[]; (()=>{ let x=0; TS.forEach(n=>{ START.push(x); x+=n; }); START.push(x); })();   // START[i] = sao bắt đầu bậc i; START[11]=Thánh Đế
+  const DIV=['IV','III','II','I'], APEX1=START[10], APEX2=START[11], DECAY_FROM=START[9], DECAY_DAY=2;
+  // Hệ số sao khi thua theo bậc: Đồng thua không mất sao, Bạc mất 1/4 sao, Vàng 1/2, Bạch Kim 3/4, từ Hồng Ngọc trở lên mất 1 sao.
+  const LOSSF=[0,0.25,0.5,0.75,1,1,1,1,1,1,1,1];
+  // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
+  const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,
+    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
+  const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
+  const needXP=lv=>Math.round(120+2.5*lv*lv);                       // EXP vẫn dùng cho cấp, xu, thành tích
+  const MAXLV=30;                                   // cấp tối đa
+  function lvl(xp){ let lv=1, x=xp||0; while(lv<MAXLV&&x>=needXP(lv)){ x-=needXP(lv); lv++; } return lv>=MAXLV?{lv,cur:needXP(lv),need:needXP(lv),max:true}:{lv,cur:x,need:needXP(lv)}; }
+  const tierIdx=rp=>{ let i=0; while(i<11&&rp>=START[i+1]) i++; return i; };
+  const fs=x=>{ const v=Math.round(x*10)/10; return (v%1===0?String(v):v.toFixed(1)).replace('.',','); };
+  // nhận cả đối tượng prog (g) — trả về bậc rank hiện tại (chưa có rp thì là Đồng IV, 0 sao)
+  function rtier(g){ g=g||{}; const rp=Math.max(0,+g.rp||0); const i=tierIdx(rp), t=TIERS[i]; let sub='',lp,pct,div=0;
+    if(i===11){ lp=rp-APEX2; pct=100; }
+    else if(i===10){ lp=rp-APEX1; div=TS[10]; pct=Math.min(100,Math.round(lp*100/TS[10])); }
+    else { div=PER[i]; const r=rp-START[i]; sub=DIV[Math.min(3,Math.floor(r/div))]; lp=r-Math.floor(r/div)*div; pct=Math.round(lp*100/div); }
+    return Object.assign({},t,{sub,lp,pct,rp,div,full:t.name+(sub?' '+sub:''),badge:ROOT+'brand/rank/'+t.bi+'.webp'}); }
+  const lpText=T=>T.k>=12?(Math.floor(T.lp)+' sao'):(Math.floor(T.lp)+'/'+T.div+' sao');
+
+  // ---- tính sao sau mỗi ván xếp hạng ----
+  function rankGame(win,online,opt){ opt=opt||{}; const g=G(), rk=g.rk=g.rk||{w:0,l:0,pl:0,sh:0,ws:0,t:0};
+    if(g.rp==null) g.rp=0;
+    if(opt.f===0||!online) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};   // đấu với máy hoặc game không tính rank: không đổi sao
+    const wt=(opt.f==null?1:opt.f), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);
+    rk.t=now; rk.dt=now; rk.pl=(rk.pl||0)+1;
+    if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }
+    let d= win ? 1*wt : -(LOSSF[i0]==null?1:LOSSF[i0])*wt; d=Math.round(d*100)/100;
+    let np=g.rp+d, iced=0;
+    if(win) rk.sh=0;
+    if(g.rp>=APEX2){ if(np<APEX2) np=APEX2; }                 // Thánh Đế: sàn là đầu Thánh Đế
+    else { const floor=START[i0];
+      if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else if((g.frz||0)>0){ g.frz--; np=floor; iced=1; } else { rk.sh=0; np=floor-(PER[Math.max(0,i0-1)]||1)/4; } } } // khiên: thua 3 ván ở 0 sao mới rớt bậc; hết khiên thì dùng 1 băng giữ chuỗi để giữ bậc
+    if(np<0) np=0; g.rp=np; rk.lg=d; return {delta:np-(T0.rp||0),T0,T1:rtier(g),lp:d,placed:false,iced}; }
+  // phai rank: từ Kim Cương trở lên, 14 ngày không chơi, mỗi ngày −2 sao (không thấp hơn đầu Kim Cương)
+  function decay(){ const g=G(), rk=g.rk; if(!rk||g.rp==null||g.rp<DECAY_FROM||!rk.t) return; const base=Math.max(rk.t,rk.dt||0);
+    const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-DECAY_DAY*days); rk.dt=Date.now(); save(); } }
+
+
+  /* ---------- HỆ THỐNG GỘP: Tinh túy là "nhiên liệu" nối rank với chuỗi ngày, nhiệm vụ, rương, giải tuần ---------- */
+  // nhiệm vụ ngày: [khóa, tên, EXP, xu, tinh túy]
+  const QUESTS=[['q1','Chơi 1 ván',10,5,6],['q2','Thắng 1 ván',30,15,10],['q3','Chơi online với người thật',40,20,18]];
+  // hệ số tinh túy theo chuỗi ngày chơi
+  const stMul=n=>n>=30?1.5:n>=14?1.3:n>=7?1.2:n>=3?1.1:1;
+  // mốc chuỗi: thưởng tinh túy 1 lần cho mỗi mốc
+  const ST_MS=[[7,40],[14,60],[30,100],[60,150],[100,250]];
+  // thưởng giải tuần theo hạng: [xu, tinh túy]
+  const LG_PRIZE=pos=>pos===1?[200,60]:pos===2?[120,40]:pos===3?[80,25]:pos<=10?[40,10]:[0,0];
+  const LV_XU=30, LV_ES=10, lvMul=lv=>1+lv/100;   // lên cấp: +30 xu, +10 tinh túy; mỗi cấp cộng thêm 1% tinh túy mỗi ván (cấp 30: +30%)
+  const DBL_PRICE=150, DBL_N=3;
+  const fm=x=>String(Math.round(x*100)/100).replace('.',',');
+  // cộng tinh túy; đủ 100 thì +1 sao. Trả về số sao được thêm.
+  function pushEss(g,n){ const rk=g.rk=g.rk||{w:0,l:0,pl:0,sh:0,ws:0,t:0}; if(g.rp==null) g.rp=0; rollWeek(g);
+    rk.pe=rk.es||0; rk.es=(rk.es||0)+n; rk.eg=n; rk.an=1; let st=0; while(rk.es>=100){ rk.es-=100; st++; } rk.up=st; if(st) g.rp+=st; g.wes=(g.wes||0)+n; return st; }
+  // thưởng tinh túy lẻ (rương, giải tuần): có báo lên hạng nếu qua bậc
+  function bonusEss(n,why){ if(!n) return; const g=G(), T0=rtier(g), st=pushEss(g,n), T1=rtier(g); save(); refresh();
+    if(st&&(T1.k>T0.k||T1.sub!==T0.sub)) later(()=>rankUp({T0,T1,lp:st,delta:st})); }
+  // thông tin cho khối hiển thị (hub rank + thẻ Hành trình)
+  function habit(){ const g=G(), t=today(), st=stShow(g), qd=g.qd===t, CI=chestInfo();
+    const L=lvl(g.xp);
+    return {st, hot:g.pd===t, mul:stMul(st), lv:L.lv, lmax:!!L.max, lpct:L.max?100:Math.round(L.cur*100/L.need), lmul:lvMul(L.lv), xu:g.xu||0, dbl:g.dbl||0, frz:g.frz||0, wes:(g.wk===weekId()?(g.wes||0):0), chest:{ready:CI.ready&&!CI.claimed, claimed:CI.claimed, hh:CI.hh},
+      next:ST_MS.find(m=>m[0]>st)||null,
+      qs:QUESTS.map(q=>({ok:!!(qd&&g[q[0]]),n:q[1],xp:q[2],xu:q[3],es:q[4]}))}; }
 
   /* ---------- rương quà tối ---------- */
   function chestInfo(){ const g=G(), t=today(); let h=0; const sd=((P.user&&P.user.uid)||'x')+t; for(let i=0;i<sd.length;i++) h=(h*31+sd.charCodeAt(i))>>>0;
     const hr=19+h%4, mn=h%60; const base=new Date(NOW()+7*3600e3); base.setUTCHours(hr,mn,0,0); const at=base.getTime()-7*3600e3;
-    return {claimed:g.cd===t, ready:NOW()>=at, at:at+DRIFT, hh:String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0'), xu:20+h%31, xp:20}; }
+    return {claimed:g.cd===t, ready:NOW()>=at, at:at+DRIFT, hh:String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0'), xu:20+h%31, xp:20, es:15+h%21}; }
   function chestOpen(){ const C=chestInfo(), g=G();
     const b=open(`<div class="pj-up">${IC('i-chest',96)}<div class="big">RƯƠNG QUÀ TỐI</div>
-      ${C.claimed?'<div class="sub">Hôm nay bạn đã mở rương rồi. Tối mai lại có rương mới!</div>':C.ready?`<div class="sub">Rương đã mở! Bên trong có:</div><div class="pj-gain"><span class="pj-xu">+${C.xu}</span><span>${IC('i-exp',18)}+${C.xp} EXP</span></div>`:`<div class="sub">Mỗi tối có 1 rương quà. Rương hôm nay mở lúc <b>${C.hh}</b> — quay lại nhận nhé!</div>`}
+      ${C.claimed?'<div class="sub">Hôm nay bạn đã mở rương rồi. Tối mai lại có rương mới!</div>':C.ready?`<div class="sub">Rương đã mở! Bên trong có:</div><div class="pj-gain"><span class="pj-xu">+${C.xu}</span><span>${IC('i-exp',18)}+${C.xp} EXP</span><span>✦ +${C.es} tinh túy</span></div>`:`<div class="sub">Mỗi tối có 1 rương quà. Rương hôm nay mở lúc <b>${C.hh}</b> — quay lại nhận nhé!</div>`}
       ${(!C.claimed&&C.ready)?'<button class="pj-ok" data-ok>Mở rương</button>':''}
       ${(!C.claimed&&!C.ready&&window.Notification&&Notification.permission==='default')?'<button class="pj-ok alt" data-nt>Nhắc tôi khi rương mở</button>':''}</div>`);
-    const ok=b.querySelector('[data-ok]'); if(ok) ok.onclick=()=>{ g.cd=today(); fly('+'+C.xu+' xu'); grant({xu:C.xu,xp:C.xp}); try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} close(); };
+    const ok=b.querySelector('[data-ok]'); if(ok) ok.onclick=()=>{ g.cd=today(); fly('+'+C.xu+' xu  +'+C.es+' tinh túy'); grant({xu:C.xu,xp:C.xp}); bonusEss(C.es); try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} close(); };
     const nt=b.querySelector('[data-nt]'); if(nt) nt.onclick=()=>{ try{ Notification.requestPermission().then(st=>{ if(st==='granted'){ P.toast&&P.toast('Sẽ nhắc bạn khi rương mở (nếu web còn mở).'); schedChest(); } }); }catch(e){} nt.remove(); }; }
   function schedChest(){ try{ const C=chestInfo(); if(C.claimed||C.ready||!window.Notification||Notification.permission!=='granted') return; const dt=C.at-Date.now(); if(dt>0&&dt<6*36e5) setTimeout(()=>{ try{ new Notification('Rương quà tối đã mở!',{body:'Vào 1 Ván Board Game mở rương nhận xu nào!',icon:ROOT+'brand/ic/i-chest.webp'}); }catch(e){} },dt); }catch(e){} }
+
+  /* ---------- thẻ nhân đôi tinh túy (xu → rank) ---------- */
+  function buyDouble(){ const g=G(); if((g.dbl||0)>=2*DBL_N) return P.toast&&P.toast('Bạn đang có tối đa '+2*DBL_N+' lượt Thẻ ×2 rồi.');
+    buy(DBL_PRICE,'Thẻ ×2 tinh túy — '+DBL_N+' ván rank tiếp theo được gấp đôi tinh túy',()=>{ g.dbl=(g.dbl||0)+DBL_N; save(); refresh(); P.toast&&P.toast('Đã mua Thẻ ×2: '+DBL_N+' ván tiếp theo được gấp đôi tinh túy.'); }); }
 
   /* ---------- băng giữ chuỗi ---------- */
   function stShow(g){ const t=today(); if(!g.pd) return 0; if(g.pd===t||g.pd===yest()) return g.pst||0; const gap=dayDiff(g.pd,t)-1; return gap<=(g.frz||0)?(g.pst||0):0; }
@@ -44,20 +116,20 @@
 
   /* ---------- giải đấu tuần ---------- */
   async function leagueOpen(){ const g=G(); rollWeek(g); save();
-    const b=open(`<h3>Giải đấu tuần</h3><div class="sub">Đua <b>EXP kiếm trong tuần</b> (thứ Hai → Chủ nhật). Sang tuần mới, top nhận thưởng: hạng 1 <b>+200 xu</b>, hạng 2 +120, hạng 3 +80, hạng 4–10 +40.</div><div id="pj-lg" style="margin-top:8px"><div class="sub">Đang tải bảng đấu…</div></div>`);
-    let rows=[]; try{ let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wxp','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wxp','desc').limit(30).get(); }
-      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wxp||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,xp:u.prog.wxp||0}); }); }catch(e){}
-    if(P.user&&!rows.some(r=>r.uid===P.user.uid)) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,xp:g.wxp||0});
+    const b=open(`<h3>Giải đấu tuần</h3><div class="sub">Đua <b>tinh túy kiếm trong tuần</b> (thứ Hai → Chủ nhật): chơi với người thật, bàn đông, ván lâu và giữ chuỗi ngày thì tinh túy càng nhiều. Sang tuần mới, top nhận thưởng: hạng 1 <b>+200 xu và +60 tinh túy</b>, hạng 2 +120 xu +40 tinh túy, hạng 3 +80 xu +25 tinh túy, hạng 4–10 +40 xu +10 tinh túy.</div><div id="pj-lg" style="margin-top:8px"><div class="sub">Đang tải bảng đấu…</div></div>`);
+    let rows=[]; try{ let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wes','desc').limit(30).get(); }
+      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wes||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,xp:u.prog.wes||0}); }); }catch(e){}
+    if(P.user&&!rows.some(r=>r.uid===P.user.uid)) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,xp:g.wes||0});
     rows.sort((x,y)=>y.xp-x.xp);
     const el=b.querySelector('#pj-lg'); if(!el) return;
-    el.innerHTML=rows.slice(0,20).map((r,i)=>{ const T=tier(lvl((r.prog&&r.prog.xp)||0).lv); const me=P.user&&r.uid===P.user.uid;
-      return `<div class="pj-lr ${me?'me':''}"><b class="no">${i+1}</b><span class="avv">${framedAv(r.av,26,r.prog)}</span><span class="nm">${esc(me?(r.name+' (bạn)'):r.name)}</span><img class="bgg" src="${ROOT}brand/rank/r${T.k}.webp" alt="" title="${esc(T.full)}"><span class="xpp">${IC('i-exp',16)}${r.xp}</span></div>`; }).join('')||'<div class="sub">Tuần này chưa ai ghi điểm — chơi 1 ván để mở màn!</div>'; }
-  async function weeklyPrize(){ const g=G(); rollWeek(g); if(!P.user||!P.db||!g.pwk||g.pwC||!((g.pwxp||0)>0)) return; g.pwC=1; save();
-    let pos=0; try{ let qs; try{ qs=await P.db.collection('users').where('prog.pwk','==',g.pwk).orderBy('prog.pwxp','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.pwxp','desc').limit(30).get(); } const rows=[];
-      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.pwk===g.pwk&&(u.prog.pwxp||0)>0) rows.push({uid:d.id,xp:u.prog.pwxp||0}); });
+    el.innerHTML=rows.slice(0,20).map((r,i)=>{ const T=rtier(r.prog); const me=P.user&&r.uid===P.user.uid;
+      return `<div class="pj-lr ${me?'me':''}"><b class="no">${i+1}</b><span class="avv">${framedAv(r.av,26,r.prog)}</span><span class="nm">${esc(me?(r.name+' (bạn)'):r.name)}</span><img class="bgg" src="${T.badge}" alt="" title="${esc(T.full)}"><span class="xpp">✦ ${r.xp}</span></div>`; }).join('')||'<div class="sub">Tuần này chưa ai ghi điểm — chơi 1 ván để mở màn!</div>'; }
+  async function weeklyPrize(){ const g=G(); rollWeek(g); if(!P.user||!P.db||!g.pwk||g.pwC||!((g.pwes||0)>0)) return; g.pwC=1; save();
+    let pos=0; try{ let qs; try{ qs=await P.db.collection('users').where('prog.pwk','==',g.pwk).orderBy('prog.pwes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.pwes','desc').limit(30).get(); } const rows=[];
+      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.pwk===g.pwk&&(u.prog.pwes||0)>0) rows.push({uid:d.id,xp:u.prog.pwes||0}); });
       rows.sort((x,y)=>y.xp-x.xp); pos=rows.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){}
-    if(!pos) return; const xu=pos===1?200:pos===2?120:pos===3?80:pos<=10?40:0;
-    if(xu) later(()=>{ const b=open(`<div class="pj-up">${IC('i-trophy',96)}<div class="big">GIẢI ĐẤU TUẦN</div><h3>Tuần trước bạn đứng hạng #${pos}!</h3><div class="pj-gain"><span class="pj-xu">+${xu}</span></div><button class="pj-ok" data-ok>Nhận thưởng</button></div>`); try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=()=>{ grant({xu}); close(); }; });
+    if(!pos) return; const [xu,es]=LG_PRIZE(pos);
+    if(xu) later(()=>{ const b=open(`<div class="pj-up">${IC('i-trophy',96)}<div class="big">GIẢI ĐẤU TUẦN</div><h3>Tuần trước bạn đứng hạng #${pos}!</h3><div class="pj-gain"><span class="pj-xu">+${xu}</span><span>✦ +${es} tinh túy</span></div><button class="pj-ok" data-ok>Nhận thưởng</button></div>`); try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=()=>{ grant({xu}); bonusEss(es); close(); }; });
     else P.toast&&P.toast('Giải tuần trước bạn đứng hạng #'+pos+'. Tuần này cố lên nhé!'); }
 
   /* ---------- tủ ảnh đại diện ---------- */
@@ -124,16 +196,16 @@
     if(ms){ const dr=Date.now()-ms; if(Math.abs(dr)>5*60e3){ DRIFT=dr; refresh(); } } }catch(e){} }
     const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
   const weekId=()=>{ const d=new Date(NOW()+7*3600e3); const m=new Date(d); m.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); return m.getUTCFullYear()+'-'+String(m.getUTCMonth()+1).padStart(2,'0')+'-'+String(m.getUTCDate()).padStart(2,'0'); };
-  function rollWeek(g){ const w=weekId(); if(g.wk!==w){ if(g.wk){ g.pwk=g.wk; g.pwxp=g.wxp||0; g.pwC=0; } g.wk=w; g.wxp=0; } }
+  function rollWeek(g){ const w=weekId(); if(g.wk!==w){ if(g.wk){ g.pwk=g.wk; g.pwxp=g.wxp||0; g.pwes=g.wes||0; g.pwC=0; } g.wk=w; g.wxp=0; g.wes=0; } }
   const SNOW='<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px"><g stroke="#3fa9dd" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M12 3l-1.8 1.8M12 3l1.8 1.8M12 21l-1.8-1.8M12 21l1.8-1.8"/></g></svg>';
   function G(){ const pr=P.prof||{}; const g=pr.prog=pr.prog||{}; g.xp=g.xp||0; g.xu=g.xu||0; g.own=g.own||[]; g.ach=g.ach||{}; g.ws=g.ws||0; g.onw=g.onw||0; g.streak=g.streak||0; return g; }
   function save(){ if(!P.user||!P.db) return; try{ P.db.collection('users').doc(P.user.uid).set({prog:G()},{merge:true}).catch(()=>{}); }catch(e){} }
-  function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return tier(lvl(g.xp).lv).k>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
-  function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return tier(lvl(g.xp).lv).k>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
-  function curFrame(prog){ prog=prog||G(); if(prog.fr) return prog.fr; return 'f'+tier(lvl(prog.xp||0).lv).k; }
+  function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
+  function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
+  function curFrame(prog){ prog=prog||G(); if(prog.fr) return prog.fr; return 'f'+Math.max(1,rtier(prog).uk); }
   function avInner(av){ const u=window.PBGav&&PBGav(av); return u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:esc(av||'👤'); }
   function framedAv(av,size,prog){ return framed(avInner(av),curFrame(prog),size); }
-  function lockText(a){ const h=a.how; if(h.startsWith('tier:')) return 'Đạt rank '+TIERS[+h.slice(5)-1].name; if(h.startsWith('coin:')) return h.slice(5)+' xu'; if(h==='daily') return 'Quà ngày thứ 7'; if(h.startsWith('ach:')){ const A=ACH.find(x=>x.id===h.slice(4)); return 'Thành tích: '+(A?A.n:''); } return ''; }
+  function lockText(a){ const h=a.how; if(h.startsWith('tier:')) return 'Đạt rank '+(TIERS.find(t=>t.uk===+h.slice(5))||TIERS[0]).name; if(h.startsWith('coin:')) return h.slice(5)+' xu'; if(h==='daily') return 'Quà ngày thứ 7'; if(h.startsWith('ach:')){ const A=ACH.find(x=>x.id===h.slice(4)); return 'Thành tích: '+(A?A.n:''); } return ''; }
   function stats(){ const pr=P.prof||{}, s=pr.stats||{}, g=G(); return {games:s.games||0,wins:s.wins||0,ws:g.ws,onw:g.onw,ng:Object.keys(pr.byGame||{}).length,streak:g.streak,pst:g.pst||0,fr:Object.values(P.friends||{}).filter(f=>f.status==='friend').length}; }
 
   /* ---------- giao diện ---------- */
@@ -264,13 +336,24 @@
   const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'<span></span>',r.xp?`<span>${IC('i-exp',18)}+${r.xp} EXP</span>`:'<span></span>'].join(' ');
 
   /* ---------- cộng thưởng (có báo lên cấp / lên rank) ---------- */
-  function grant(r,why){ const g=G(); rollWeek(g); const L0=lvl(g.xp), T0=tier(L0.lv);
-    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); g.xu+=r.xu||0; if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
-    const L1=lvl(g.xp), T1=tier(L1.lv); save(); refresh();
-    if(L1.lv>L0.lv) later(()=>levelUp(L1,T1,T1.k>T0.k)); }
-  function levelUp(L,T,newTier){ const un=newTier?AVS.filter(a=>a.how==='tier:'+T.k):[];
-    const b=open(`<div class="pj-up"><img class="bg" src="${T.badge}" alt=""><div class="big">${newTier?'LÊN RANK!':'LÊN CẤP!'}</div><h3>${esc(T.full)} · Cấp ${L.lv}</h3>
+  function grant(r,why){ const g=G(); rollWeek(g); const L0=lvl(g.xp);
+    let ex=0; if(L0.max&&(r.xp||0)>0){ ex=Math.floor(r.xp/10); }                 // đã max cấp: EXP thừa đổi thành xu (10 EXP = 1 xu)
+    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); g.xu+=(r.xu||0)+ex; if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
+    const L1=lvl(g.xp), T1=rtier(g), gained=L1.lv-L0.lv; if(gained>0) g.xu+=gained*LV_XU;   // mỗi cấp mới: +xu và +tinh túy
+    save(); refresh();
+    if(gained>0){ later(()=>levelUp(L1,T1,false,gained)); bonusEss(gained*LV_ES); }
+    if(ex) setTimeout(()=>P.toast&&P.toast('Đã max cấp '+MAXLV+': EXP thừa đổi thành +'+ex+' xu'),600); }
+
+  function levelUp(L,T,newTier,gained){ const un=newTier?AVS.filter(a=>a.how==='tier:'+T.k):[];
+    const b=open(`<div class="pj-up"><img class="bg" src="${T.badge}" alt=""><div class="big">${newTier?'LÊN RANK!':'LÊN CẤP!'}</div><h3>${esc(T.full)} · Cấp ${L.lv}${L.max?' · MAX':''}</h3>${gained?`<div class="pj-gain"><span class="pj-xu">+${gained*LV_XU}</span><span>✦ +${gained*LV_ES} tinh túy</span><span>Tinh túy mỗi ván +${L.lv}%</span></div>`:''}
       ${un.length?`<div class="sub">Mở khóa ảnh đại diện mới:</div><div style="display:flex;justify-content:center;gap:10px">${un.map(a=>`<div class="pj-av"><img src="${a.src}" alt=""><span>${esc(a.n)}</span></div>`).join('')}</div>`:'<div class="sub">Chơi tiếp để leo rank cao hơn!</div>'}
+      <button class="pj-ok" data-ok>Tuyệt vời!</button></div>`);
+    try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=close; }
+
+  function rankUp(R){ const T=R.T1, up=R.T1.k>R.T0.k, un=up?AVS.filter(a=>a.how==='tier:'+T.uk&&T.uk>R.T0.uk):[];
+    const title=R.placed?'XẾP HẠNG XONG!':(up?'LÊN BẬC RANK!':'THĂNG HẠNG!');
+    const b=open(`<div class="pj-up"><img class="bg" src="${T.badge}" alt=""><div class="big">${title}</div><h3>${esc(T.full)}</h3><div class="sub">${esc(lpText(T))}</div>
+      ${un.length?`<div class="sub">Mở khóa ảnh đại diện mới:</div><div style="display:flex;justify-content:center;gap:10px">${un.map(a=>`<div class="pj-av"><img src="${a.src}" alt=""><span>${esc(a.n)}</span></div>`).join('')}</div>`:''}
       <button class="pj-ok" data-ok>Tuyệt vời!</button></div>`);
     try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=close; }
 
@@ -315,17 +398,20 @@
   function pick(av){ if(!P.user) return; P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}); refresh(); avOpen(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
 
   /* ---------- bảng rank & thành tích ---------- */
-  function rankOpen(){ const g=G(), L=lvl(g.xp), T=tier(L.lv), s=stats();
-    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Chơi ván nào cũng được EXP, thắng được nhiều hơn. Lên cấp để leo rank và mở ảnh đại diện.</div>${cardHTML(true)}
-      <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/r${t.k}.webp" alt="">${t.name}<small>từ cấp ${t.from}</small></div>`).join('')}</div>
-      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Từ ván máy thứ 11 trong ngày thưởng giảm một nửa, từ ván 21 còn 1/4. Chơi online với người thật: <b style="display:inline">EXP x1,5</b></div></div>
+  function rankOpen(){ const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
+    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính theo thắng thua. Thắng được cộng sao, thua bị trừ sao. Đủ sao thì lên hạng. Bậc càng cao càng nhiều sao, nên càng lên càng khó. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
+      <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
+      <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
+      <div class="pj-h">Cách tính sao</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+1 sao</b>. Thua: <b style="display:inline">−1 sao</b> (Đồng thua không mất sao, Bạc mất ¼ sao, Vàng ½ sao, Bạch Kim ¾ sao)<br>Bàn đông thắng được nhiều hơn 1 sao, thua mất ít hơn; game dài tính nhiều hơn game ngắn<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 3.500 ván để lên Thánh Đế<br>Chơi với máy: không tính sao, chỉ nhận EXP và xu<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 sao (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 2 sao mỗi ngày</div></div>
+      <div class="pj-h">Tinh túy nối mọi thứ lại</div><div class="pj-ach"><div class="ic">${IC('i-fire',28)}</div><div class="t">Tinh túy đủ 100 thì <b style="display:inline">+1 sao</b>. Kiếm tinh túy bằng: chơi ván online (bàn đông, ván lâu, thắng được nhiều hơn), <b style="display:inline">nhiệm vụ ngày</b>, <b style="display:inline">rương tối</b>, <b style="display:inline">mốc chuỗi 7 · 14 · 30 · 60 · 100 ngày</b> và <b style="display:inline">giải tuần</b>.<br>Chuỗi ngày chơi nhân tinh túy: 3 ngày ×1,1 · 7 ngày ×1,2 · 14 ngày ×1,3 · 30 ngày ×1,5.<br>Băng giữ chuỗi vừa giữ chuỗi ngày, vừa cứu bạn khỏi rớt bậc khi thua (200 xu, giữ tối đa 2).<br><b style="display:inline">Cấp</b> tối đa là ${MAXLV}: mỗi cấp mới thưởng ${LV_XU} xu và ${LV_ES} tinh túy, và mỗi cấp cộng 1% tinh túy mỗi ván (cấp ${MAXLV}: +${MAXLV}%). Đã max cấp thì EXP thừa đổi thành xu.<br><b style="display:inline">Xu</b> dùng để mua băng giữ chuỗi, <b style="display:inline">Thẻ ×2</b> (${DBL_PRICE} xu: ${DBL_N} ván rank tiếp theo gấp đôi tinh túy), khung và ảnh đại diện.</div></div>
+      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b><br>Ván càng lâu EXP càng nhiều (ván dài nhất ×1,8, ván chớp nhoáng ×0,5)<br>Cấp càng cao càng cần nhiều EXP, lên cấp ${MAXLV} là tối đa</div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
-  function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=tier(L.lv), S=dailyState();
-    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">Cấp ${L.lv} · ${L.cur}/${L.need} EXP · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${Math.round(L.cur*100/L.need)}%"></i></div></div></div>
+  function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
+    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · Cấp ${L.lv} · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div></div>
       <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
       ${(()=>{ const CI=chestInfo(), st=stShow(g), hot=g.pd===today();
-        const qd=g.qd===today(), qs=[[qd&&g.q1,'Chơi 1 ván','+10 EXP · +5 xu'],[qd&&g.q2,'Thắng 1 ván','+30 EXP · +15 xu'],[qd&&g.q3,'Chơi online với người thật','+40 EXP · +20 xu']], nq=qs.filter(q=>q[0]).length;
+        const qd=g.qd===today(), qs=QUESTS.map(q=>[qd&&g[q[0]],q[1],'+'+q[2]+' EXP · +'+q[3]+' xu · ✦+'+q[4]]), nq=qs.filter(q=>q[0]).length;
         return `<div class="pj-row pj-row2">
           <span class="pj-st ${hot?'on':''}" title="Chuỗi ngày có chơi game. ${hot?'Hôm nay đã giữ chuỗi!':'Chơi 1 ván hôm nay để giữ chuỗi!'}">${IC('i-fire',22)}<b>${st}</b> ngày</span>
           <button class="pj-btn sm" data-pj="frz" title="Băng giữ chuỗi: lỡ 1 ngày không chơi, chuỗi vẫn giữ. 200 xu/cái, tối đa 2.">${SNOW}${g.frz||0}/2 · Mua băng</button>
@@ -335,13 +421,13 @@
   function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='av') avOpen(); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
 
   /* ---------- gắn vào trang ---------- */
-  function refresh(){ if(!P.user||!P.prof) return; const g=G(), T=tier(lvl(g.xp).lv);
+  function refresh(){ if(!P.user||!P.prof) return; const g=G(), T=rtier(g);
     document.documentElement.style.setProperty('--pjf',T.col);
     const sc=document.querySelector('.stat-card'); if(sc){ let box=document.getElementById('pj-hub'); if(!box){ box=document.createElement('div'); box.id='pj-hub'; box.style.cssText='width:100%;margin-bottom:12px;grid-column:1/-1;align-self:stretch'; const h=sc.querySelector('.sec-head'); h?h.after(box):sc.prepend(box); } box.innerHTML=cardHTML(); bindCard(box); }
     const dr=document.getElementById('pj-dr'); if(dr){ dr.innerHTML=cardHTML(); bindCard(dr); }
     const L=lvl(g.xp), S=dailyState();
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
-      c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>Cấp ${L.lv}</small></span><span class="pj-st ${g.pd===today()?'on':''}">${IC('i-fire',16)}${stShow(g)}</span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
+      c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${lpText(T)}</small></span><span class="pj-st ${g.pd===today()?'on':''}">${IC('i-fire',16)}${stShow(g)}</span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
     const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
     const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
     const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
@@ -351,34 +437,47 @@
   /* ---------- ván chơi kết thúc ---------- */
   function onGame(o){ if(!P.user||!P.prof) return; const g=G(); const online=!!o.online;
     /* chuỗi ngày chơi (băng giữ chuỗi tự dùng khi lỡ ngày) */
-    const t=today(); let frozen=0;
-    if(g.pd!==t){ if(!g.pd) g.pst=1; else { const gap=dayDiff(g.pd,t); if(gap<=1) g.pst=(g.pst||0)+1; else { const miss=gap-1; if(miss<=(g.frz||0)){ g.frz-=miss; frozen=miss; g.pst=(g.pst||0)+1; } else g.pst=1; } } g.pd=t; if((g.pst||0)>(g.bst||0)) g.bst=g.pst; }
-    /* nhiệm vụ ngày */
+    const t=today(); let frozen=0, msb=0, msd=0;
+    if(g.pd!==t){ if(!g.pd){ g.pst=1; g.smk=0; } else { const gap=dayDiff(g.pd,t); if(gap<=1) g.pst=(g.pst||0)+1; else { const miss=gap-1; if(miss<=(g.frz||0)){ g.frz-=miss; frozen=miss; g.pst=(g.pst||0)+1; } else { g.pst=1; g.smk=0; } } } g.pd=t; if((g.pst||0)>(g.bst||0)) g.bst=g.pst; }
+    ST_MS.forEach(m=>{ if((g.pst||0)>=m[0]&&(g.smk||0)<m[0]){ g.smk=m[0]; msb+=m[1]; msd=m[0]; } });   // mốc chuỗi: thưởng tinh túy 1 lần
+    /* nhiệm vụ ngày: xong việc nào thưởng EXP + xu + tinh túy */
     if(g.qd!==t){ g.qd=t; g.q1=0; g.q2=0; g.q3=0; }
     const qdone=[];
-    if(!g.q1){ g.q1=1; qdone.push(['Chơi 1 ván',10,5]); }
-    if(o.win&&!g.q2){ g.q2=1; qdone.push(['Thắng 1 ván',30,15]); }
-    if(online&&!g.q3){ g.q3=1; qdone.push(['Chơi online với người thật',40,20]); }
+    QUESTS.forEach(q=>{ const ok=q[0]==='q1'||(q[0]==='q2'&&o.win)||(q[0]==='q3'&&online); if(ok&&!g[q[0]]){ g[q[0]]=1; qdone.push([q[1],q[2],q[3],q[4]]); } });
     let xp=20+(o.win?40:0), xu=3+(o.win?10:0); if(online){ xp=Math.round(xp*1.5); }
+    if(o.mins!=null){ xp=Math.round(xp*Math.min(1.8,Math.max(0.5,0.4+o.mins/12))); }   // ván càng lâu EXP càng nhiều (ván chớp nhoáng ×0,5, ván 17 phút trở lên ×1,8)
     let tired='';
     if(!online){ if(g.bgd!==t){ g.bgd=t; g.bg=0; } g.bg=(g.bg||0)+1;
       if(g.bg>20){ xp=Math.round(xp/4); xu=Math.round(xu/4); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/4. Chơi online với người thật để nhận đủ!'; }
       else if(g.bg>10){ xp=Math.round(xp/2); xu=Math.round(xu/2); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/2. Chơi online với người thật để nhận đủ!'; } }
     qdone.forEach(q=>{ xp+=q[1]; xu+=q[2]; });
     g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
+    const n=Math.max(2,o.n||2), e=1/n;                          // tỉ lệ thắng "công bằng" khi n người chơi: 1/n
+    const gw=GAMEW[o.game]==null?1:GAMEW[o.game], long=(o.mins!=null&&o.mins<MIN_MINS);
+    const f=long?0:gw*(o.win?(1-e)/0.5:e/0.5);                  // thắng ở bàn đông được nhiều hơn, thua mất ít hơn (cân bằng kỳ vọng)
+    const R=rankGame(!!o.win,online,{f});
+    /* Tinh túy = nhiên liệu chung: ván rank (bàn đông, ván lâu, thắng +20%, nhân hệ số chuỗi ngày) + nhiệm vụ ngày + mốc chuỗi. Đủ 100 thì +1 sao rồi làm lại. */
+    const mul=stMul(g.pst||0)*lvMul(lvl(g.xp).lv), qe=qdone.reduce((a,q)=>a+q[3],0); let dbl=0;
+    let base=0; if(!R.skip){ const m=o.mins!=null?o.mins:10, pf=Math.min(8,n)*3, df=Math.min(2.5,0.6+m/15); base=Math.max(1,Math.round(pf*df*(o.win?1.2:1)*mul)); if((g.dbl||0)>0){ g.dbl--; base*=2; dbl=1; } }
+    const eg=base+qe+msb;
+    if(eg>0){ const st=pushEss(g,eg); R.T1=rtier(g); if(st){ R.lp=(R.lp||0)+st; g.rk.lg=R.lp; } } else (g.rk=g.rk||{}).eg=0;
     markDay();
-    setTimeout(()=>{ fly('+'+xp+' EXP  +'+xu+' xu'); grant({xp,xu});
+    setTimeout(()=>{ fly((R.skip&&!eg?'Đấu máy không tính rank  +':(eg?'+'+eg+' tinh túy  +':''))+xp+' EXP  +'+xu+' xu'); grant({xp,xu});
       if(frozen) P.toast&&P.toast('Băng giữ chuỗi đã cứu chuỗi '+g.pst+' ngày của bạn! (−'+frozen+' băng)');
+      if(R.iced) setTimeout(()=>P.toast&&P.toast('Băng đã giữ bậc cho bạn, lần thua này không bị rớt hạng! (−1 băng)'),300);
+      if(dbl) setTimeout(()=>P.toast&&P.toast('Thẻ ×2: tinh túy ván này được gấp đôi! (còn '+(g.dbl||0)+' ván)'),400);
+      if(msd) setTimeout(()=>P.toast&&P.toast('Chuỗi '+msd+' ngày! Thưởng '+msb+' tinh túy.'),500);
       if(tired) setTimeout(()=>P.toast&&P.toast(tired),200);
-      qdone.forEach((q,i)=>setTimeout(()=>P.toast&&P.toast('Xong nhiệm vụ: '+q[0]+' (+'+q[1]+' EXP, +'+q[2]+' xu)'),400+i*1200));
-      checkAch(); },1200); }
+      qdone.forEach((q,i)=>setTimeout(()=>P.toast&&P.toast('Xong nhiệm vụ: '+q[0]+' (+'+q[1]+' EXP, +'+q[2]+' xu, +'+q[3]+' tinh túy)'),700+i*1200));
+      checkAch();
+      if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
-  function start(){ const g=G(); rollWeek(g); markDay(); clockSync(); refresh(); checkAch(); schedChest();
+  function start(){ const g=G(); rollWeek(g); markDay(); clockSync(); decay(); refresh(); checkAch(); schedChest();
     const isHub=!!document.querySelector('.stat-card');
     if(isHub) weeklyPrize();
     if(isHub&&!dailyState().claimed) setTimeout(()=>later(()=>dailyOpen(true)),900); }
 
-  P.prog={ start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, tier, TIERS, AVS, G,
-    badgeOf:(prog)=>tier(lvl((prog&&prog.xp)||0).lv), framedAv, FRAMES };
+  P.prog={ habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+    badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
