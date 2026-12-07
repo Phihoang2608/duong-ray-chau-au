@@ -214,7 +214,7 @@ const KHUI=(()=>{
     if(isNew){ lastEv=ev.n;
       if(ev.k==='roll'){ SFX.clack(3); const sum=ev.d[0]+ev.d[1]; if(sum===7){ banner('<img src="assets/robber.webp?v=2026112823y" alt=""><span>RA SỐ 7!</span>','seven',1750); const ks=ev.disc?Object.keys(ev.disc):[]; say(ks.length?'Ra 7! '+ks.map(i=>'<b>'+api.esc(S.seats[i].name)+'</b>').join(', ')+' có hơn 7 lá, phải bỏ một nửa':'Ra 7! <b>Kẻ cướp</b> xuất hiện'); if(ev.disc&&ev.disc[ME]!=null) SFX.ding&&SFX.ding(); }
         if(ev.got){ prodFX(S,sum); if(ME>=0&&KH.tot(ev.got[ME])) setTimeout(()=>SFX.ding(),3900); } }
-      else if(ev.k==='award'){ banner('<span>'+api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành ĐƯỜNG DÀI NHẤT!':' giành QUÂN ĐỘI MẠNH NHẤT!')+'</span>','award',1450); setTimeout(()=>congrats(S,ev,ME),1250); }
+      else if(ev.k==='award'){ SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); banner('<span>'+api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành ĐƯỜNG DÀI NHẤT!':' giành QUÂN ĐỘI MẠNH NHẤT!')+'</span>','award',1450); setTimeout(()=>congrats(S,ev,ME),1250); }
       else if(ev.k==='nodeal'){ if(ev.seat===ME) say('Không ai đồng ý đổi — bạn có thể đổi loại khác hoặc dùng Ngân hàng'); }
       else if(ev.k==='offer'){ if(ev.seat===ME&&!S.offer) say('Chưa ai có đủ lá để đổi lại với bạn — thử đổi loại khác'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); say(api.esc(S.seats[ev.seat].name)+' muốn đổi tài nguyên — xem ở khung Trò chuyện'); } }
       else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); buildTag(S,ev); }
@@ -224,7 +224,6 @@ const KHUI=(()=>{
           setTimeout(()=>{ if(ev.vic===ME) say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> lấy của bạn 1 '+KH_RES[ev.r]); else if(ev.seat===ME) say('Bạn lấy được 1 '+KH_RES[ev.r]+' của <b>'+api.esc(S.seats[ev.vic].name)+'</b>'); else say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> lấy 1 lá của <b>'+api.esc(S.seats[ev.vic].name)+'</b>'); },T0+1150); }
         else say('<b>'+api.esc(S.seats[ev.vic].name)+'</b> không có lá nào để lấy'); }
       else if(ev.k==='buydev'){ SFX.flip(); if(ev.seat===ME){ say('Bạn nhận thẻ: '+KH_DEVN[ev.d],true); fly(rectOf('[data-a="buydev"]'),rectOf('.dv')||rectOf('.hand'),A.devCard(ev.d),56,78,0); } }
-      else if(ev.k==='award'){ SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); }
       else if(ev.k==='over'){ SFX.ding(); if(S.winner===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.4,140); } }
       else if(ev.k==='dev'||ev.k==='trade'){ SFX.pop(); if(ev.k==='dev'){ banner('<div class="kdc">'+A.devCard(ev.d)+'<i class="sp s1">✦</i><i class="sp s2">✦</i><i class="sp s3">✧</i><i class="sp s4">✦</i></div>','devc',2050); say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> dùng thẻ '+KH_DEVN[ev.d]); try{SFX.chime&&SFX.chime();}catch(e){} } }
       if(my && (S.step==='roll'||S.phase==='setup'&&S.step==='town') && ev.k!=='roll' && SFX.hiss) SFX.hiss(); }

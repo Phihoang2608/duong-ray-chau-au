@@ -22,7 +22,8 @@ const L7ART=(()=>{
 
   const star=(x,y,r)=>{ let p=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, R=i%2?r*.45:r; p+=(x+R*Math.cos(a)).toFixed(2)+','+(y+R*Math.sin(a)+.3).toFixed(2)+' '; } return p; };
   const gem=(id,x,y,col,dk)=>`<polygon points="${star(x,y,4.6)}" fill="${col}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-  const gems=(id,col,dk)=>gem(id+'a',86.2,14,col,dk)+gem(id+'b',13,126,col,dk);
+  const dot=(x,y,col,dk)=>`<circle cx="${x}" cy="${y}" r="3.9" fill="${col}" stroke="${dk}" stroke-width=".7"/>`;
+  const gems=(id,col,dk)=>dot(86.2,14,col,dk)+dot(13,126,col,dk);
 
   const numSvg=v=>{ const big=v>=10; return bigText('g'+v,v,COL[v],DK[v],50,big?93:106,big?74:112)+cornerT(v,COL[v],DK[v],big)+gems('ge'+v,COL[v],DK[v]); };
   const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'f'+c.v,numSvg(c.v),'n'+c.v);
@@ -38,7 +39,7 @@ const L7ART=(()=>{
     return wrap('a '+c.t+' '+(o.cls||''),c.id,a[0],`<text x="50" y="${126.8+a[2]*.35}" text-anchor="middle" ${F} font-size="${a[2]}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".5" textLength="${a[3]}" lengthAdjust="spacingAndGlyphs">${a[1]}</text>`,'a'+c.t); };
 
   const card=(c,o)=>c.k==='n'?num(c,o):c.k==='m'?mod(c,o):act(c,o);
-  const back=(o={})=>wrap('back '+(o.cls||''),'','fback',bigText('gb','7','#e6a41e','#5a2c00',50,87,62,'#ffe38a'),'back');
+  const back=(o={})=>wrap('back '+(o.cls||''),'','fback','','back');
   const mini=v=>wrap('n sm '+(v>=10?'w2':''),'','f'+v,numSvg(v),'n'+v);
   const miniMod=t=>wrap('m sm','','fm',modSvg(t),t==='×2'?'mx':'m'+String(t).replace('+',''));
   return {COL,DK,card,num,mod,act,back,mini,miniMod};

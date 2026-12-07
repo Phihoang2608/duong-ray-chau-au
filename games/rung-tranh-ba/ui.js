@@ -1,3 +1,4 @@
+const __e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ===================== RỪNG TRANH BÁ — GIAO DIỆN ===================== */
 const RTUI=(()=>{
   const A=RTART, $=s=>document.querySelector(s);
@@ -31,7 +32,7 @@ const RTUI=(()=>{
     if(f===3){ h+=`<div class="trk">Nhân vật: <b>${F.char||'—'}</b> · ${F.loc>=12?'Đang ở Rừng '+(F.loc-11):(F.loc>=0?'Ở khoảng '+(F.loc+1):'')}</div><div class="its">`+F.it.map(x=>`<span class="it ${x.st}" data-it="${x.id}" title="${x.st==='r'?'sẵn sàng':x.st==='x'?'đã dùng':'hỏng'}">${ico(x.n)}</span>`).join('')+'</div><div class="trk">Quan hệ: '+[0,1,2].filter(g=>S.seatOf[g]>=0).map(g=>RT.FSHORT[g]+' '+['Thù địch','Trung lập','Thân 1','Thân 2','Đồng minh'][F.rel[g]+1]).join(' · ')+'</div>'+
       `<div class="qs">`+F.qv.map((q,qi)=>`<div class="q" style="background:${A.SU[q.s].c}">${A.SU[q.s].e} ${q.nm}<br>${ico(q.a)}${ico(q.b)}</div>`).join('')+'</div>'; }
     return h; }
-  function pub(S,i){ const f=S.seats[i].fac, P=S.P[i], F=S.F[f]; let h=`<h3>${A.fac(f,28)} ${S.seats[i].name} — ${RT.FNAME[f]} · ${P.vp} điểm</h3><div class="trk">Bài trên tay: ${P.hand.length} · Đồ đã chế: ${Object.keys(P.items).filter(k=>P.items[k]>0).map(k=>ico(k)+'×'+P.items[k]).join(' ')||'chưa có'}</div>`;
+  function pub(S,i){ const f=S.seats[i].fac, P=S.P[i], F=S.F[f]; let h=`<h3>${A.fac(f,28)} ${__e(S.seats[i].name)} — ${RT.FNAME[f]} · ${P.vp} điểm</h3><div class="trk">Bài trên tay: ${P.hand.length} · Đồ đã chế: ${Object.keys(P.items).filter(k=>P.items[k]>0).map(k=>ico(k)+'×'+P.items[k]).join(' ')||'chưa có'}</div>`;
     if(P.effc.length) h+=`<div class="trk"><b>Hiệu ứng kéo dài</b>: ${P.effc.map(c=>c.nm).join(', ')}</div>`; if(P.domOn) h+=`<div class="trk">👑 Đã kích hoạt Thống trị (${A.SU[P.domOn.s].n})</div>`;
     if(f===0) h+=`<div class="trk">Xưởng cưa ${RT.onMap(S,0,'M:S')}/6 · Xưởng thợ ${RT.onMap(S,0,'M:W')}/6 · Trại lính ${RT.onMap(S,0,'M:R')}/6</div>`;
     if(f===2) h+=`<div class="trk">Người ủng hộ ${F.sup.length} · Sĩ quan ${F.off} · Thiện cảm ${RT.onMap(S,2,'sy')}/10</div>`;
@@ -87,7 +88,7 @@ const RTUI=(()=>{
   function controls(S,ME,f){ const st=S.st, F=S.F[f]; let h='';
     if(S.pend){ const p=S.pend, bt=p.bt; const P=S.P[ME];
       if(p.k==='amb'||p.k==='cnt'){ const ai=P.hand.map((c,i)=>(c.k==='amb'&&RT.fits(c,RT.CL[bt.c].s)&&(p.k==='cnt'?bt.amb:true))?i:-1).filter(i=>i>=0); const sc=S.pend.k==='amb'&&S.P[bt.a].eff.indexOf('scout')>=0;
-        h+=`<div class="trk">${S.seats[bt.a].name} tấn công ở khoảng ${bt.c+1}.</div><div class="row">`;
+        h+=`<div class="trk">${__e(S.seats[bt.a].name)} tấn công ở khoảng ${bt.c+1}.</div><div class="row">`;
         if(!sc||p.k==='cnt') ai.forEach(i=>{ h+=`<button class="rb2" data-pend="${p.k}" data-i="${i}">Phục kích (${P.hand[i].nm})</button>`; });
         if(P.eff.indexOf('armor')>=0) h+=`<label class="ck"><input type="checkbox" id="ck-arm"> Dùng Giáp sắt</label>`; if(p.k==='amb'&&P.eff.indexOf('sapper')>=0) h+=`<label class="ck"><input type="checkbox" id="ck-sap"> Dùng Đặc công</label>`;
         h+=`<button class="rb2 end" data-pend="${p.k}" data-i="-1">Không phục kích</button></div>`; }

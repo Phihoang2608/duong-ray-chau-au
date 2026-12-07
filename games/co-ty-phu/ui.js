@@ -1,3 +1,4 @@
+const __e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
