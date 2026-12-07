@@ -74,3 +74,12 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .cell.slot{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.8)}
 
 .cell.slot img.g{border-radius:12px;opacity:.75;object-fit:cover}.tt-guide .gi img,.ch img{border-radius:14px;border:2px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);object-fit:cover}
+
+.fc{position:relative;display:block;width:100%;height:100%;padding:5px;background:var(--bg);border:2px solid #fff;border-radius:14px;box-sizing:border-box;box-shadow:0 4px 6px rgba(0,0,0,.3)}
+.fc img,.cell.tile .fc img,.card3d .fc img,.tt-guide .gi .fc img,.ch .fc img{width:100%;height:100%;border:0;border-radius:9px;box-shadow:none;filter:none;object-fit:cover;display:block}
+.fc .sy{position:absolute;left:-3px;top:-3px;min-width:22px;height:22px;padding:0 3px;border-radius:50%;background:#fff;color:var(--bg);font:700 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4);box-sizing:border-box}
+.card3d .fc .sy{min-width:30px;height:30px;font-size:21px;line-height:30px;left:-6px;top:-6px}
+.fc.g{opacity:.75;box-shadow:none}
+.gi .fc{width:62px;height:62px;flex:none}.ch .fc{width:72px;height:72px;flex:none}
+.cell.pickable .fc{filter:drop-shadow(0 0 8px #fff3a8)}
+@media (max-width:380px){.fc .sy{min-width:18px;height:18px;font-size:12px;line-height:18px}}
