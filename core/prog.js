@@ -451,6 +451,7 @@
       if(g.bg>20){ xp=Math.round(xp/4); xu=Math.round(xu/4); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/4. Chơi online với người thật để nhận đủ!'; }
       else if(g.bg>10){ xp=Math.round(xp/2); xu=Math.round(xu/2); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/2. Chơi online với người thật để nhận đủ!'; } }
     qdone.forEach(q=>{ xp+=q[1]; xu+=q[2]; });
+    mAdd(o);
     g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
     const n=Math.max(2,o.n||2), e=1/n;                          // tỉ lệ thắng "công bằng" khi n người chơi: 1/n
     const gw=GAMEW[o.game]==null?1:GAMEW[o.game], long=(o.mins!=null&&o.mins<MIN_MINS);
@@ -478,6 +479,58 @@
     if(isHub) weeklyPrize();
     if(isHub&&!dailyState().claimed) setTimeout(()=>later(()=>dailyOpen(true)),900); }
 
-  P.prog={ habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+
+  /* ---------- HỆ THỐNG NHIỆM VỤ: ngày (xoay vòng) + tuần (có thưởng trọn bộ), nhận thưởng thủ công ---------- */
+  // [id, tên, chỉ số, mục tiêu, EXP, xu, tinh túy]
+  const MISS_D=[['d_p3','Chơi 3 ván','play',3,30,10,8],['d_p5','Chơi 5 ván','play',5,50,20,12],['d_w2','Thắng 2 ván','win',2,50,20,12],
+    ['d_o2','Chơi 2 ván online với người thật','onl',2,60,25,15],['d_ow1','Thắng 1 ván online','onw',1,70,30,18],['d_g2','Chơi 2 game khác nhau','gms',2,40,15,10],
+    ['d_g3','Chơi 3 game khác nhau','gms',3,60,25,15],['d_l1','Có 1 ván kéo dài từ 10 phút','long',1,50,20,12]];
+  const MISS_W=[['w_p15','Chơi 15 ván','play',15,150,60,25],['w_w7','Thắng 7 ván','win',7,200,80,30],['w_o6','Chơi 6 ván online với người thật','onl',6,200,80,30],
+    ['w_g4','Thử 4 game khác nhau','gms',4,150,60,25],['w_d5','Chơi 5 ngày trong tuần','days',5,250,100,40]];
+  const W_BONUS=[300,150,60];                     // EXP, xu, tinh túy khi xong cả 5 nhiệm vụ tuần
+  function mState(){ const g=G(), t=today(), w=weekId();
+    if(!g.mq||g.mq.d!==t) g.mq={d:t,p:{},c:{},gs:[]};
+    if(!g.mw||g.mw.w!==w) g.mw={w:w,p:{},c:{},gs:[],ds:[],b:0};
+    return g; }
+  function dailyPick(){ const g=G(), sd=((P.user&&P.user.uid)||'x')+today(); let h=0; for(let i=0;i<sd.length;i++) h=(h*31+sd.charCodeAt(i))>>>0;
+    const idx=[]; let k=h; while(idx.length<3){ const j=k%MISS_D.length; if(idx.indexOf(j)<0) idx.push(j); k=Math.floor(k/7)+13+idx.length; } return idx; }
+  function mAdd(o){ if(!P.user||!P.prof) return; if(o.mins!=null&&o.mins<MIN_MINS) return;   // ván chớp nhoáng không tính nhiệm vụ
+    const g=mState(); [g.mq,g.mw].forEach(S=>{ const a=(m,n)=>{ S.p[m]=(S.p[m]||0)+n; };
+      a('play',1); if(o.win) a('win',1); if(o.online){ a('onl',1); if(o.win) a('onw',1); } if((o.mins||0)>=10) a('long',1);
+      if(o.game&&S.gs.indexOf(o.game)<0){ S.gs.push(o.game); S.p.gms=S.gs.length; } });
+    const t=today(); if(g.mw.ds.indexOf(t)<0){ g.mw.ds.push(t); g.mw.p.days=g.mw.ds.length; } }
+  function mk(m,S){ const p=Math.min(m[3],S.p[m[2]]||0); return {id:m[0],n:m[1],p:p,t:m[3],xp:m[4],xu:m[5],es:m[6],done:p>=m[3],got:!!S.c[m[0]]}; }
+  function missions(){ const g=mState(); const d=dailyPick().map(i=>mk(MISS_D[i],g.mq)), w=MISS_W.map(m=>mk(m,g.mw));
+    return {d:d, w:w, wb:{ready:w.every(x=>x.got), got:!!g.mw.b}}; }
+  function questBadge(){ try{ const M=missions(); return M.d.concat(M.w).filter(x=>x.done&&!x.got).length+((M.wb.ready&&!M.wb.got)?1:0); }catch(e){ return 0; } }
+  function missionClaim(id){ const g=mState(), all=MISS_D.concat(MISS_W), m=all.find(x=>x[0]===id); if(!m) return;
+    const S=id[0]==='d'?g.mq:g.mw, v=mk(m,S); if(!v.done||v.got) return; S.c[id]=1;
+    fly('+'+v.xp+' EXP  +'+v.xu+' xu  ✦+'+v.es); grant({xp:v.xp,xu:v.xu}); bonusEss(v.es); try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} }
+  function weekBonusClaim(){ const g=mState(), M=missions(); if(!M.wb.ready||g.mw.b) return; g.mw.b=1;
+    fly('Trọn bộ tuần!  +'+W_BONUS[0]+' EXP  +'+W_BONUS[1]+' xu  ✦+'+W_BONUS[2]); grant({xp:W_BONUS[0],xu:W_BONUS[1]}); bonusEss(W_BONUS[2]); }
+  function questHTML(){ if(!P.user||!P.prof) return '<div class="qs-e">Đăng nhập để nhận nhiệm vụ.</div>';
+    const g=G(), t=today(), qd=g.qd===t, M=missions();
+    const core=QUESTS.map(q=>({n:q[1],ok:!!(qd&&g[q[0]]),xp:q[2],xu:q[3],es:q[4]}));
+    const row=v=>`<div class="qs-r ${v.got?'got':v.done?'rdy':''}"><div class="qs-t"><b>${esc(v.n)}</b><span class="qs-rw">+${v.xp} EXP · +${v.xu} xu · ✦${v.es}</span>
+        <div class="qs-b"><i style="width:${Math.round(v.p*100/v.t)}%"></i></div></div>
+        ${v.got?'<span class="qs-ok">✓ Đã nhận</span>':v.done?`<button class="qs-go" data-mc="${v.id}">Nhận</button>`:`<span class="qs-n">${v.p}/${v.t}</span>`}</div>`;
+    const dn=M.d.filter(x=>x.got).length, wn=M.w.filter(x=>x.got).length;
+    return `<style>.qs-h{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 7px;font:800 15px "Baloo 2",sans-serif;color:#1D2A4A}.qs-h small{font:600 12px "Be Vietnam Pro",sans-serif;color:#64728F}
+      .qs-r{display:flex;align-items:center;gap:10px;padding:9px 11px;margin:0 0 7px;border:1.5px solid #DFE6F1;border-radius:14px;background:#fff}.qs-r.rdy{border-color:#FF8A1E;background:#FFF7EE}.qs-r.got{opacity:.62}
+      .qs-t{flex:1;min-width:0}.qs-t b{display:block;font:700 13.5px "Be Vietnam Pro",sans-serif;color:#1D2A4A}.qs-rw{display:block;margin:1px 0 5px;font:600 11.5px "Be Vietnam Pro",sans-serif;color:#7C8AA8}
+      .qs-b{height:7px;border-radius:5px;background:#E9EEF7;overflow:hidden}.qs-b i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FFB547,#FF8A1E)}
+      .qs-n{font:800 13px "Be Vietnam Pro",sans-serif;color:#64728F;min-width:34px;text-align:right}.qs-ok{font:700 12px "Be Vietnam Pro",sans-serif;color:#2E9E5B;white-space:nowrap}
+      .qs-go{border:0;border-radius:10px;padding:8px 14px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:linear-gradient(180deg,#FFA23A,#FF7A00);box-shadow:0 3px 0 #C25A00;cursor:pointer}.qs-go:active{transform:translateY(2px);box-shadow:none}
+      .qs-c{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 0 5px;border-radius:10px;background:#F2F6FC;font:600 12.5px "Be Vietnam Pro",sans-serif;color:#64728F}.qs-c.ok{color:#2E9E5B}.qs-c em{margin-left:auto;font-style:normal;font-weight:700}
+      .qs-wb{margin:6px 0 10px;padding:11px;border-radius:14px;text-align:center;font:700 13px "Be Vietnam Pro",sans-serif;color:#7A5200;background:linear-gradient(180deg,#FFF3C9,#FFE08A);border:1.5px solid #E6B93A}.qs-wb button{margin-top:8px}.qs-e{padding:20px;text-align:center;color:#64728F}</style>
+      <div class="qs-h">Mỗi ngày<small>${dn}/3 · đổi lúc 0 giờ</small></div>
+      ${core.map(c=>`<div class="qs-c ${c.ok?'ok':''}">${c.ok?'✓':'○'} ${esc(c.n)}<em>tự nhận · ✦${c.es}</em></div>`).join('')}
+      ${M.d.map(row).join('')}
+      <div class="qs-h">Mỗi tuần<small>${wn}/5 · đổi thứ Hai</small></div>
+      ${M.w.map(row).join('')}
+      <div class="qs-wb">Xong cả 5 nhiệm vụ tuần: <b>+${W_BONUS[0]} EXP · +${W_BONUS[1]} xu · ✦${W_BONUS[2]}</b><br>${M.wb.got?'<span class="qs-ok">✓ Đã nhận thưởng trọn bộ</span>':M.wb.ready?'<button class="qs-go" data-mb="1">Nhận thưởng trọn bộ</button>':`<small>Còn ${5-wn} nhiệm vụ nữa</small>`}</div>`; }
+  function questBind(root){ root.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{ missionClaim(b.dataset.mc); try{ P.drawDr&&P.drawDr(); }catch(e){} });
+    root.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{ weekBonusClaim(); try{ P.drawDr&&P.drawDr(); }catch(e){} }); }
+  P.prog={ questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
