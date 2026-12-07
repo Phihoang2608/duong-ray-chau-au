@@ -1275,7 +1275,7 @@ function makeTent3(){
   const m = CG.tent.clone(); m.scale.set(.6, 1.0, .6); g.add(m); return g;
 }
 function makeBuilding(fac, key){
-  if (fac === 'bird' && key === 'roost') return LITE ? makeFlat('roost', 7.6, true) : makeRoost3();
+  if (fac === 'bird' && key === 'roost' && (LITE || !(CHARS.props && CHARS.props.roost))) return LITE ? makeFlat('roost', 7.6, true) : makeRoost3();
   if (fac === 'cat' && key === 'recruiter') return LITE ? makeTent() : makeTent3();
   if (fac === 'cat' && SPRD[key] && LITE) return makeSprBuilding(key);
   if (LITE) return liteBuilding(fac, key);
