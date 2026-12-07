@@ -10,7 +10,7 @@ const L7ART=(()=>{
   const wrap=(cls,id,style,inner)=>`<div class="f7c ${cls}" ${id?`data-id="${id}"`:''} ${style?`style="${style}"`:''}><svg viewBox="0 0 100 140" aria-hidden="true">${inner}</svg></div>`;
 
   /* ----- lá số ----- */
-  function numInner(v){ const c=COL[v], d=DK[v], lt=mix(c,.55), pl=mix(c,.88), big=v>=10, fs=big?56:74, y=big?93:100, cnt=v===0?1:v;
+  function numInner(v){ const c=COL[v], d=DK[v], lt=mix(c,.55), pl=mix(c,.88), big=v>=10, fs=big?72:104, y=big?96:106, cnt=v===0?1:v;
     let dots=''; const rows=cnt>6?[6,cnt-6]:[cnt];
     rows.forEach((k,ri)=>{ const yy=rows.length>1?(ri?128:119):124; for(let i=0;i<k;i++){ const x=50+(i-(k-1)/2)*9;
       dots+=v===0?`<circle cx="${x}" cy="${yy}" r="3.2" fill="none" stroke="${d}" stroke-width="1.4"/>`:`<circle cx="${x}" cy="${yy}" r="2.8" fill="${c}" stroke="${d}" stroke-width=".8"/><circle cx="${x-.8}" cy="${yy-.9}" r=".9" fill="#fff" fill-opacity=".8"/>`; } });
@@ -22,9 +22,9 @@ const L7ART=(()=>{
       <rect x="10" y="10" width="80" height="120" rx="5" fill="none" stroke="${c}" stroke-opacity=".5"/>
       <polygon points="${star(50,72,40,27,14)}" fill="${c}" fill-opacity=".14"/>
       <circle cx="50" cy="72" r="31" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="1.4" stroke-dasharray="2 3.2"/>
-      <text x="17" y="26" text-anchor="middle" ${F} font-size="14" fill="${d}">${v}</text><text x="83" y="124" text-anchor="middle" ${F} font-size="14" fill="${d}" transform="rotate(180 83 119)">${v}</text>
+      <text x="17" y="${big?26:28}" text-anchor="middle" ${F} font-size="${big?17:21}" fill="${d}">${v}</text><text x="83" y="124" text-anchor="middle" ${F} font-size="${big?17:21}" fill="${d}" transform="rotate(180 83 119)">${v}</text>
       <text x="52" y="${y+3}" text-anchor="middle" ${F} font-size="${fs}" fill="${d}" fill-opacity=".35">${v}</text>
-      <text x="50" y="${y}" text-anchor="middle" ${F} font-size="${fs}" fill="url(#nt${v})" stroke="${d}" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${v}</text>
+      <text x="50" y="${y}" text-anchor="middle" ${F} font-size="${fs}" fill="url(#nt${v})" stroke="${d}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${v}</text>
       <text x="50" y="${y}" text-anchor="middle" ${F} font-size="${fs}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".7">${v}</text>
       ${dots}<path d="M6 12Q6 6 12 6H88Q94 6 94 12V52Q50 38 6 58Z" fill="#fff" fill-opacity=".2"/>`; }
   const num=(c,o={})=>wrap('n '+(c.v>=10?'w2 ':'')+(o.cls||''),c.id,'',numInner(c.v));
