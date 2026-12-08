@@ -146,3 +146,5 @@ body.c3{background:
 .pp button{font-size:calc(var(--u,5px)*9);line-height:1;padding:4px 14px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Times New Roman",serif}
 .pp button.w{color:#f4efe6;text-shadow:0 0 2px #000}.pp button.b{color:#15182a;text-shadow:0 0 2px #aab8ee}
 .chb.pri{background:linear-gradient(180deg,#ff7a2a,#e04b00);border-color:#ffc9a3}
+@media (max-width:860px) and (orientation:landscape){ .chleft{display:flex;flex-direction:column;align-items:center} .chboardwrap{width:min(100%,calc((100vh - 150px)*1.1));margin:0 auto} .chboard{width:100%} }
+@media (max-width:860px) and (orientation:portrait){ .chboardwrap{width:100%} }
