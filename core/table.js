@@ -461,7 +461,12 @@ const Table = (()=>{
   function act(a){
     SFX.init(); if (!S) return false;
     if (MODE==='watcher'){ toast('Bạn đang ở chế độ xem, không thể thực hiện lượt chơi'); return false; }
-    if (MODE==='client'){ if (waiting) return false; seq++; waiting=true; ROOM.presence({act:Object.assign({},a,{n:seq})}).catch(()=>{ waiting=false; }); setTimeout(()=>{ waiting=false; },4000); return true; }
+    if (MODE==='client'){ if (waiting) return false; seq++; waiting=true; const pkt=Object.assign({},a,{n:seq}); const snd=()=>{ try{ ROOM.presence({act:pkt}).catch(()=>{}); }catch(e){} }, v0=S.v;
+      ROOM.presence({act:pkt}).catch(()=>{ waiting=false; });
+      /* máy chủ phòng chậm/mạng rớt gói: tự gửi lại cùng một lệnh (cùng số n nên chủ phòng không xử lý hai lần) và báo cho người chơi biết */
+      setTimeout(()=>{ if(waiting&&S&&S.v===v0) snd(); },1400);
+      setTimeout(()=>{ if(waiting&&S&&S.v===v0){ snd(); toast('Mạng hoặc máy chủ phòng đang chậm — đang gửi lại…'); } },2800);
+      setTimeout(()=>{ waiting=false; },4500); return true; }
     const ok=CFG.apply(S, ME, a, now()); if (ok) commit(); else SFX.error(); return ok;
   }
   function onHostPeers(){
@@ -495,7 +500,10 @@ const Table = (()=>{
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
       if ((p.bot || away) && t-lastBot>(CFG.botDelay||900)){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }
-      else if (CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000 && CFG.timeoutAction){ const a=CFG.timeoutAction(S,seat,t); if(a && CFG.apply(S,seat,a,t)){ ch=true; toast(esc(p.name)+' hết giờ — tự động đi'); break; } }
+      else if (CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000 && CFG.timeoutAction){ let a=CFG.timeoutAction(S,seat,t), ok=!!(a && CFG.apply(S,seat,a,t));
+        /* lưới an toàn: nếu hết giờ mà lệnh tự động không chạy được (kẹt trạng thái), sau 6 giây nhờ máy đánh thay để ván không đứng */
+        if(!ok && CFG.botAction && t-S.turnAt>(CFG.turnLimit+6)*1000){ a=CFG.botAction(S,seat,t); ok=!!(a && CFG.apply(S,seat,a,t)); }
+        if(ok){ ch=true; toast(esc(p.name)+' hết giờ — tự động đi'); break; } }
     }
     if (ch) commit(); else CFG.tickView && CFG.tickView(S,ME,API);
   }, 400);
