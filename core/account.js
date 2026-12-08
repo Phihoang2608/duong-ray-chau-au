@@ -501,10 +501,11 @@
   P.rel=uid=>{ const f=P.friends[uid]; return f?f.status:null; };
   P.addFriend=(uid,info)=>{ if(info&&!Object.values(P.online).some(o=>o.uid===uid)&&!seenAll()[uid]) ls.set('pbg-sn:'+uid,JSON.stringify({uid,name:info.name,av:info.av,last:Date.now(),first:Date.now()})); addFriend(uid); };
   P.acceptFriend=uid=>acceptFriend(uid);
-  P.renderInvite=function(box){ if(!P.user){ box.innerHTML='<div class="mute" style="padding:6px 2px">Đăng nhập để mời bạn bè. <button class="tbtn sm" data-il>Đăng nhập</button></div>'; box.querySelector('[data-il]').onclick=()=>openLogin(); return; }
+  P.renderInvite=function(box){ if(!P.user){ const lh='<div class="mute" style="padding:6px 2px">Đăng nhập để mời bạn bè. <button class="tbtn sm" data-il>Đăng nhập</button></div>'; if(box._ih===lh) return; box._ih=lh; box.innerHTML=lh; box.querySelector('[data-il]').onclick=()=>openLogin(); return; }
     const L=Object.values(P.online).filter(o=>o.id!==P.myId&&!(P.room&&o.game&&o.game.includes(P.room.code))); const fr=L.filter(o=>o.uid&&P.rel(o.uid)==='friend'), ot=L.filter(o=>!(o.uid&&P.rel(o.uid)==='friend'));
     const row=(o,isF)=>`<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${o.game?esc(o.game):'ở sảnh'}</small><button class="tbtn sm pri" data-iv="${esc(o.id)}">Mời chơi</button>${!isF&&P.user?(o.guest?`<button class="tbtn sm" data-ng="${esc(o.id)}">Mời kết bạn</button>`:P.rel(o.uid)==='outgoing'?'':`<button class="tbtn sm" data-ia="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`;
-    box.innerHTML=(fr.length?`<div class="pbg-h2">Bạn bè đang online</div>`+fr.map(o=>row(o,true)).join(''):`<div class="mute" style="padding:6px 2px">Chưa có bạn bè nào đang online.</div>`)+(ot.length?`<div class="pbg-h2">Người khác đang online</div>`+ot.slice(0,20).map(o=>row(o,false)).join(''):'');
+    const ih=(fr.length?`<div class="pbg-h2">Bạn bè đang online</div>`+fr.map(o=>row(o,true)).join(''):`<div class="mute" style="padding:6px 2px">Chưa có bạn bè nào đang online.</div>`)+(ot.length?`<div class="pbg-h2">Người khác đang online</div>`+ot.slice(0,20).map(o=>row(o,false)).join(''):'');
+    if(box._ih===ih) return; box._ih=ih; box.innerHTML=ih;
     box.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ invite(b.dataset.iv); b.disabled=true; b.textContent='Đã mời'; });
     box.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{ addFriend(b.dataset.ia); b.disabled=true; b.textContent='Đã gửi'; });
     box.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{ const o=P.online[b.dataset.ng]; if(o) nudgeGuest(o); b.disabled=true; b.textContent='Đã mời'; });

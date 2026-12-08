@@ -374,7 +374,8 @@ const Table = (()=>{
   }
   function fresh(peer){ const p=peer&&PEERS.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt<25000); }
   function hostPeer(){ return PEERS.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
-  function guests(){ return PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && fresh(p.peer)); }
+  const seenAt={};
+  function guests(){ const g=PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && fresh(p.peer)); g.forEach(p=>{ if(!seenAt[p.peer]) seenAt[p.peer]=Date.now()+Math.random(); }); return g.sort((a,b)=>seenAt[a.peer]-seenAt[b.peer]); }
   function inviteLink(){ return location.origin+location.pathname+'#p-'+CODE; }
   function announce(){
     if (MODE!=='host' || !ROOM || !ROOM.announce) return;
@@ -573,8 +574,27 @@ const Table = (()=>{
     PEERS.forEach(pe=>{ const arr=pe.presence&&pe.presence.chat; if(!Array.isArray(arr)) return; arr.slice(-3).forEach(m=>{ if(!m||typeof m.x!=='string') return; const k=pe.peer+':'+m.i; if(chatSeen.has(k)) return; chatSeen.add(k);
       chatList.push({me:pe.sameTab, name:clean(pe.presence.name), x:String(m.x).slice(0,80), t:+m.i||Date.now()}); if(!pe.sameTab && chatPrimed){ fresh++; if(!$('#tb-chat').classList.contains('show')) unread++; toast(`<b>${esc(clean(pe.presence.name))}:</b> ${isStk(m.x)?stkImg(m.x).replace('class="cstk"','class="cstk sm"'):esc(String(m.x).slice(0,80))}`); } }); });
     chatPrimed=true; if(fresh) SFX.chatPing(); chatList.sort((a,b)=>a.t-b.t); chatList=chatList.slice(-60); renderChat(); }
-  function renderChat(){ const l2=$('#l-chatls'); if(l2){ l2.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${cmsg(m)}</div>`).join('')||'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'; l2.scrollTop=l2.scrollHeight; } const ls=$('#tb-chatls'); if(!ls) return; ls.innerHTML=chatList.map(m=>`<div class="cm ${m.me?'me':''}"><b>${esc(m.me?'Bạn':m.name)}</b>${cmsg(m)}</div>`).join('')||'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>'; ls.scrollTop=ls.scrollHeight;
-    const u=$('#tb-unread'); u.style.display=unread?'':'none'; u.textContent=unread; }
+  function chatKey(m){ return (m.t||0)+'|'+(m.me?1:0)+'|'+m.name+'|'+m.x; }
+  function chatItem(m){ return `<div class="cm ${m.me?'me':''}" data-k="${esc(chatKey(m))}"><b>${esc(m.me?'Bạn':m.name)}</b>${cmsg(m)}</div>`; }
+  /* Vẽ khung chat theo kiểu cập nhật từng phần: chỉ thêm tin mới, không vẽ lại cả khung (tránh nhấp nháy khi nhắn dồn dập) */
+  function paintChat(el,emptyHtml){ if(!el) return;
+    const ks=chatList.map(chatKey), old=el._ks||null;
+    if(old && old.length===ks.length && old.every((k,i)=>k===ks[i])) return;
+    const nearEnd=el.scrollHeight-el.scrollTop-el.clientHeight<48, first=!old;
+    let done=false;
+    if(old && old.length && ks.length){
+      for(let d=0; d<old.length && !done; d++){ const keep=old.length-d; if(keep>ks.length) continue;
+        let ok=true; for(let i=0;i<keep;i++){ if(old[d+i]!==ks[i]){ ok=false; break; } }
+        if(!ok) continue;
+        const kids=el.querySelectorAll(':scope > .cm'); for(let i=0;i<d&&i<kids.length;i++) kids[i].remove();
+        const add=chatList.slice(keep); if(add.length) el.insertAdjacentHTML('beforeend',add.map(chatItem).join(''));
+        done=true; }
+    }
+    if(!done) el.innerHTML=chatList.length?chatList.map(chatItem).join(''):emptyHtml;
+    el._ks=ks;
+    if(first||nearEnd||(chatList.length&&chatList[chatList.length-1].me)) el.scrollTop=el.scrollHeight; }
+  function renderChat(){ paintChat($('#l-chatls'),'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'); paintChat($('#tb-chatls'),'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>');
+    const u=$('#tb-unread'); if(u){ u.style.display=unread?'':'none'; u.textContent=unread; } }
   function copyTxt(t,msg){ const ok=()=>toast(msg||'Đã sao chép'); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+CODE); }catch(e){ toast('Mã phòng: '+CODE); } };
     try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
   function setTop(){ const on=MODE!=='local'; $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&CODE?`Phòng <b>${esc(CODE)}</b>${MODE==='watcher'?' · Đang xem':''}`:''; if(!on) $('#tb-chat').classList.remove('show'); }
