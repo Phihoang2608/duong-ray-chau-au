@@ -68,11 +68,19 @@ const Table = (()=>{
     #tb-box.hero .hr-h{display:flex;align-items:center;gap:8px;color:#ffd77a;font-size:16px}
     html body #tb-screen #tb-box.hero .hr-d{margin:4px 0 0;color:#e8c9bd!important;font-size:13px}
     #tb-box.hero .hr-vid{display:none}
+    html body #tb-screen #tb-box.hero .hr-tabs{background:rgba(0,0,0,.28)}
+    html body #tb-screen #tb-box.hero .hr-tabs button{background:transparent!important;border:0!important;color:#e8c9bd!important;box-shadow:none!important}
+    html body #tb-screen #tb-box.hero .hr-tabs button.on{background:linear-gradient(#ffd77a,#f0a53a)!important;color:#3a1a08!important}
     .hr-art{display:block;position:relative;overflow:hidden;background:#111}
     .hr-art i{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(22px) brightness(.7)}
     .hr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     .hr-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,15,20,.55),transparent 22%)}
   }
+  .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
+  .hr-tabs button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:700 14px var(--v-body,inherit);color:#64728F;cursor:pointer}
+  .hr-tabs button.on{background:#fff;color:#1D2A4A;box-shadow:0 2px 6px rgba(29,42,74,.15)}
+  #tb-box.hero .hr-sec{display:none}#tb-box.hero[data-tab="on"] .hr-sec[data-pane="on"],#tb-box.hero[data-tab="bot"] .hr-sec[data-pane="bot"]{display:block}
+  #tb-box.hero .hr-sec .hr-h{display:none}
   .hr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hr-row:has(>div:only-child){grid-template-columns:1fr}
   .hr-sec{margin-top:14px}.hr-sec+.hr-sec{border-top:1px solid #DFE6F1;padding-top:6px}.hr-h{font-weight:700;margin-top:6px}.hr-d{font-size:13px;color:#64728F;margin:2px 0 0}html body #tb-screen #tb-box .hr-d{color:#64728F!important}
   .hr-vid{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 10px;display:block;background:#0b0f1d}
@@ -272,16 +280,20 @@ const Table = (()=>{
     const cover=CFG.cover||CFG.teaserPoster||'assets/cover.jpg';
     box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(CFG.teaserPoster)}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
-      <div class="hr-sec"><div class="hr-h"><span>🌐</span><b>Chơi online với người khác</b></div>
+      <div class="hr-tabs"><button type="button" data-tab="on">🌐 Chơi online</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
+      <div class="hr-sec" data-pane="on"><div class="hr-h"><span>🌐</span><b>Chơi online với người khác</b></div>
         <p class="hr-d">Tạo phòng rồi gửi mã cho bạn bè, hoặc nhập mã để vào phòng có sẵn.</p>
         <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng chơi với bạn bè</button>
           <button class="tbtn full" id="m-join">Vào phòng bằng mã</button>
           ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}</div></div>
-      <div class="hr-sec"><div class="hr-h"><span>🤖</span><b>Chơi một mình với máy</b></div>
+      <div class="hr-sec" data-pane="bot"><div class="hr-h"><span>🤖</span><b>Chơi một mình với máy</b></div>
         <div class="hr-row"><div><label>Số máy chơi cùng</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select></div>${CFG.difficulty?`<div><label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>${optHtml('m')}
         <div class="tb-grid"><button class="tbtn full" id="m-local">▶ Chơi với máy</button></div></div></div>
       <div class="hr-art" aria-hidden="true"><i style="background-image:url('${esc(cover)}')"></i><img src="${esc(cover)}" alt="" onerror="this.style.display='none'"></div>`);
     $('#tb-box').classList.add('hero');
+    const setTab=t=>{ ls.set('bg-hrtab',t); const bx=$('#tb-box'); bx.dataset.tab=t; bx.querySelectorAll('.hr-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); };
+    $('#tb-box').querySelectorAll('.hr-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+    setTab(ls.get('bg-hrtab')==='bot'?'bot':'on');
     const nm=()=>{
       let v=clean($('#m-name').value) || myName();
       if(!v) v='Khách'+Math.floor(100+Math.random()*900);
