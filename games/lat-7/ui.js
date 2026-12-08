@@ -35,7 +35,7 @@ const L7UI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="f7" id="f7"></div>'; root=$('#f7'); root.addEventListener('click',onClick); }
     window.__GS=S; curApi=api; const esc=api.esc;
     if(S.round!==seenRound){ seen=new Set(); seenRound=S.round; }
-    const wide=(root.clientWidth||innerWidth)>=900, W=Math.max(260,(root.clientWidth||innerWidth)-4-(wide?276:0)), others=S.seats.map((_,i)=>i).filter(i=>i!==ME), n=others.length;
+    const wide=(root.clientWidth||innerWidth)>=900&&innerWidth<1180, W=Math.max(260,(root.clientWidth||innerWidth)-4-(wide?276:0)), others=S.seats.map((_,i)=>i).filter(i=>i!==ME), n=others.length;
     const cols=W>=720?Math.max(1,Math.min(n,3)):(n<=2?1:2);
     const bw=(W-20-(cols-1)*8)/cols-22, bcw=Math.round(Math.max(24,Math.min(W>=700?64:50,bw/(1+6*.74)))), mcw=Math.round(Math.max(36,Math.min(W>=700?92:66,(W-40)/(1+6*.74))));
     root.style.setProperty('--cols',cols); root.style.setProperty('--bcw',bcw+'px'); root.style.setProperty('--mcw',mcw+'px');
@@ -44,11 +44,19 @@ const L7UI=(()=>{
     const pend=S.pend, myPick=pend&&pend.ch===ME;
     let h=`<div class="f7-wrap"><div class="f7-main" id="f7m"><div class="f7-hd"><span>Ván <b>${S.round}</b></span><span>Đích <b>${G.TARGET}</b> điểm</span><span>Chia bài: <b>${esc(S.seats[S.dealer].name)}</b></span></div>`;
     h+=`<div class="f7-note">${esc(S.log[0]||'')}</div>`;
-    h+=`<div class="f7-boards">`+others.map(i=>board(S,i,ME,api,nw,!!(pend&&pend.ch===ME&&pend.elig.includes(i)),bcw,bw)).join('')+`</div>`;
+    { const nS=S.seats.length, me0=Math.max(0,ME);
+      h+=`<div class="ov-tbl f7-oval">`+others.map(i=>{ const P=S.P[i], p=S.seats[i], rel=(i-me0+nS)%nS, Q=Oval.pos(nS,rel), turn=S.phase==='play'&&S.step==='turn'&&S.turn===i&&!S.pend, tg=!!(pend&&pend.ch===ME&&pend.elig.includes(i));
+        const stTxt=P.st==='stay'&&P.fz?'Đóng băng':ST[P.st], pts=G.score(P), cr=cardsRow(S,i,nw,24,170);
+        const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.tot[i]+' điểm', l3:stTxt+' · '+(P.st==='bust'?0:pts)+'đ ván này', turn, dealer:S.dealer===i, out:P.st==='bust', cls:tg?'tg':''});
+        const row=`<div class="f7-mini row nums" style="--n:${cr.n}">${cr.h||''}</div>`;
+        return `<div class="ov-seat f7-seat ${Q.y<50?'top':'bot'} ${tg?'tg':''}" data-seat="${i}" ${tg?`data-tg="${i}"`:''} style="left:${Q.x}%;top:${Q.y}%">${Q.y<50?pl+row:row+pl}</div>`; }).join('');
+      if(ME>=0){ const P=S.P[ME], Q=Oval.pos(nS,0), turn=S.phase==='play'&&S.step==='turn'&&S.turn===ME&&!S.pend; h+=`<div class="ov-seat f7-seat bot me" style="left:${Q.x}%;top:${Q.y}%">${Oval.plate({av:api.avatar(S.seats[ME].name,ME), name:S.seats[ME].name, me:true, l2:S.tot[ME]+' điểm', l3:(P.st==='stay'&&P.fz?'Đóng băng':ST[P.st])+' · '+(P.st==='bust'?0:G.score(P))+'đ ván này', turn, dealer:S.dealer===ME, out:P.st==='bust'})}</div>`; }
+      h+=`<div class="ov-mid">`; }
     // giữa bàn
     const ld=S.lastDraw; let last='';
     if(ld&&S.step!=='roundend'){ const AN=G.AN; const how=ld.ctx==='deal'?'nhận khi chia':ld.ctx==='f3'?'lật (Lật Ba)':'rút'; last=`<div class="f7-last">${A.card(ld.card,{})}<div class="tx"><b>${esc(S.seats[ld.seat].name)}</b> ${how} ${ld.card.k==='n'?'số <b>'+ld.card.v+'</b>':ld.card.k==='m'?'lá thưởng <b>'+G.cname(ld.card)+'</b>':'<b>'+AN[ld.card.t]+'</b>'}</div></div>`; }
     h+=`<div class="f7-mid"><div class="f7-pile"><span class="stk">${A.back()}</span><span class="ct">Chồng rút ${S.deck.length}</span></div><div class="f7-pile"><span class="stk" style="opacity:.8">${S.disc.length?A.back():'<div class="f7c" style="border:2px dashed #ffffff55;border-radius:6px"></div>'}</span><span class="ct">Bỏ ${S.disc.length}</span></div>${last}${wide?'':'<button class="bxb" data-bx="1">BXH</button>'}</div>`;
+    h+=`</div></div>`;
     const cnt=G.counts(S), mine=ME>=0?S.P[ME]:null;
     h+=`<div class="f7-cnt" title="Số lá còn trong chồng rút">`+cnt.map((c,v)=>`<i class="${mine&&mine.nums.some(x=>x.v===v)?'have':''} ${c?'':'zero'}" style="--c:${A.COL[v]}"><span>${v}</span><b>${c}</b></i>`).join('')+`</div>`;
     if(mine&&mine.st==='act'&&S.phase==='play'&&S.step!=='roundend'){ const b=G.bustInfo(S,ME), pc=Math.round(b.p*100), cl=pc<=15?'lo':pc<=33?'md':'hi';
@@ -72,7 +80,9 @@ const L7UI=(()=>{
     // bảng kết quả
     if(S.rs&&(S.step==='roundend'||S.phase==='over')) h+=resultHTML(S,ME,api);
     // ghi nhớ id đã hiển thị
+    Oval.use('lat7');
     root.innerHTML=h;
+    Oval.side(S,ME,api,{rowsTab:'Xếp hạng', rowsTitle:'Đích '+G.TARGET+' điểm', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.tot[i], i===ME]).sort((x,y)=>y[1]-x[1]), log:S.log});
     S.P.forEach(P=>{ P.nums.concat(P.mods,P.acts,P.sc?[P.sc]:[],P.dup?[P.dup]:[]).forEach(c=>seen.add(c.id)); });
     fit(bcw,mcw);
     effects(S,ME,api);

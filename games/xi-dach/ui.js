@@ -32,7 +32,7 @@ const XDUI=(()=>{
         <button class="tbtn pri" data-a="hit" ${my&&hd.length<5&&v<=21?'':'disabled'}>Rút thêm</button><button class="tbtn" data-a="stand" ${my&&(v>=16||hd.length>=5)?'':'disabled'}>${v>=16||hd.length>=5?'Dằn':'Dằn (cần đủ 16)'}</button></div></div>`;
     }
     h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng xu ảo để giải trí, không quy đổi thành tiền.</p>`;
-    root.innerHTML=h;
+    root.innerHTML=h; Oval.adapt(root,{theme:'xidach', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Xu', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
     const key=S.round+S.phase+S.turn+S.dealer.length+S.hands.map(x=>x.length).join();
     if(key!==last){ last=key; if(S.phase==='play'||S.phase==='dealer') SFX.flip(); if(S.phase==='play'&&S.turn===ME) SFX.turn();
       if(S.phase==='result'&&S.res&&S.res[ME]){ const d=S.res[ME].d; if(d>0){ SFX.reward(); api.toast('Bạn thắng +'+d+' xu!',true); FX.confetti(innerWidth/2, innerHeight*.6, 60); } else if(d<0){ SFX.error(); api.toast('Bạn thua '+(-d)+' xu'); } else api.toast('Hoà'); } }

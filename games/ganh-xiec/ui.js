@@ -49,15 +49,19 @@ const GXUI=(()=>{
     else hint='Chạm lá (chạm tiếp lá khác để chọn cả dãy), rồi bấm Đánh';
     const note=`<div class="gx-note">${esc(S.log[0]||'')}</div>`; let h='';
     // đối thủ
-    h+='<div class="gx-ops">'+S.seats.map((p,i)=>i===ME?'':`<div data-seat="${i}" class="gx-op ${S.turn===i&&S.phase==='play'?'turn':''}"><div class="top">${api.avatar(p.name,i)}<b>${esc(p.name)}</b><span class="sc">${S.scores[i]}</span></div><div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div><small>vé ${S.tok[i]} · ăn ${S.pts[i]}</small></div>`).join('')+'</div>';
+    const nS=S.seats.length, me0=Math.max(0,ME);
+    let ops=S.seats.map((p,i)=>{ if(i===ME) return ''; const P=Oval.pos(nS,(i-me0+nS)%nS), turn=S.turn===i&&S.phase==='play';
+      return `<div data-seat="${i}" class="gx-op ov-seat ${P.y<50?'top':'bot'} ${turn?'turn':''}" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.scores[i]+' điểm', l3:'vé '+S.tok[i]+' · ăn '+S.pts[i], turn})}<div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div></div>`; }).join('');
+    if(ME>=0){ const P=Oval.pos(nS,0), turn=S.turn===ME&&S.phase==='play'; ops+=`<div class="gx-op ov-seat bot me" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(S.seats[ME].name,ME), name:S.seats[ME].name, me:true, l2:S.scores[ME]+' điểm', l3:'vé '+S.tok[ME]+' · ăn '+S.pts[ME], turn})}</div>`; }
+    h+='<div class="ov-tbl gx-ov">'+ops+'<div class="ov-mid gx-mid">';
     // sàn diễn
-    const W=Math.max(240,(root.clientWidth||innerWidth)-28), tw=Math.min(W>=700?118:80,Math.max(46,Math.floor((.7*availH()-250-100)/1.4)),Math.floor((W-24)/(Math.max(T.length,3)*.8+.2)));
+    const W=Math.max(220,((root.clientWidth||innerWidth)-28)*(innerWidth>760?.56:.84)), tw=Math.min(W>=700?118:80,Math.max(46,Math.floor((.7*availH()-250-100)/1.4)),Math.floor((W-24)/(Math.max(T.length,3)*.8+.2)));
     h+=`<div class="gx-arena" id="gxarena"><div class="hd"><span>Vòng ${Math.min(S.round,S.rounds)}/${S.rounds}</span>${T.length?`<span class="tag">${KN(curK)}</span>`:''}</div>`;
     h+=note;
     if(T.length){ h+=`<div class="row" style="--tw:${tw}px">`+T.map((c,i)=>{ const isEnd=canScout&&(i===0||i===T.length-1), side=T.length===1?'L':(i===0?'L':'R'), on=endSel&&((endSel==='L'&&i===0)||(endSel==='R'&&i===T.length-1));
         return A.card(c,{u:on&&flipSel?1-c.u:c.u,cls:(isEnd?'end ':'')+(on?'on':''),attr:isEnd?`data-end="${side}"`:''}); }).join('')+`</div><div class="own">của <b>${esc(S.seats[S.table.owner].name)}</b></div>`; }
     else h+='<div class="empty">Chưa có bộ nào trên bàn<br><small>Bạn đánh bộ nào cũng được</small></div>';
-    h+='</div>';
+    h+='</div></div></div>';
     // điều khiển
     if(my&&S.phase==='play'){ h+='<div class="gx-ctl">';
       if(S.step==='flip') h+=`<button class="tb" data-pre="1">${pre?'Lật lại':'Lật thử'}</button><button class="tb pri" data-done="1">Xong</button>`;
@@ -79,7 +83,9 @@ const GXUI=(()=>{
       h+=`<div class="gx-res"><div class="rp"><h3>${over?esc(S.seats[S.winner].name)+' thắng!':'Hết vòng '+S.rs.round}</h3><div style="font-size:13px;color:#7a5a2a">${esc(S.rs.why)}</div>`
         +rows.map(x=>`<div class="rr ${over&&x.i===S.winner?'w':''}"><b>${esc(x.p.name)}</b><span>${S.scores[x.i]}</span><small>Vòng này ${x.r.total>=0?'+':''}${x.r.total} (ăn ${x.r.cap} · vé ${x.r.tok} · còn ${x.r.hand} lá)</small></div>`).join('')
         +(over?(api.mode()!=='client'?'<button class="tb pri" data-again="1">Chơi ván mới</button>':'<p style="color:#7a5a2a">Chờ chủ phòng bắt đầu ván mới</p>'):'<button class="tb pri" data-ok="1">Tiếp tục</button>')+'</div></div>'; }
+    Oval.use('xiec',{keepBg:true});
     root.innerHTML=h;
+    Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Vòng '+Math.min(S.round,S.rounds)+'/'+S.rounds, rows:S.seats.map((p,i)=>[esc(p.name)+(i===ME?' (bạn)':''), S.scores[i], i===ME]).sort((x,y)=>y[1]-x[1]), log:S.log});
     fitArena();
     if(isPlay) flyIn(playOwner,ME);
   }

@@ -9,7 +9,7 @@ const BCYUI=(()=>{
     let h=`<div class="felt tbl"><div class="arc">BA TIÊN LỚN NHẤT · RÔ &gt; CƠ &gt; BÍCH &gt; NHÉP</div>
       <div class="center"><div class="pot">${Cards.chip(S.ante)}<div><b>${S.pot}</b> xu trên bàn</div></div>
       <div class="st">${S.phase==='look'?`Lật bài — còn <b class="cd">${Math.max(0,Math.ceil((BCY_LOOK_MS-(t-S.phaseAt))/1000))}</b> giây`:'Ván '+S.round+': '+api.esc(S.seats[S.res.w].name)+' thắng!'}</div></div>`;
-    S.seats.forEach((p,i)=>{ const P=Cards.seatXY(n,(i-me+n)%n), open=S.open[i], win=S.res&&S.res.w===i;
+    S.seats.forEach((p,i)=>{ const P=Oval.pos(n,(i-me+n)%n), open=S.open[i], win=S.res&&S.res.w===i;
       h+=`<div class="seatbox ${win?'turn':''}" style="left:${P.x}%;top:${P.y}%">
         <div class="cards">${S.hands[i].map((c,k)=>open?Cards.face(c,(S.phase==='show'?'flip':'deal')+(win?' hl':''),k):Cards.back('deal',k)).join('')}</div>
         ${open?`<div class="tag ${win?'win':'info'}">${BCY.label(S.hands[i])}</div>`:''}
@@ -18,7 +18,7 @@ const BCYUI=(()=>{
     if (ME>=0) h+=`<div class="ctrl"><div class="btns"><span>Xu của bạn: <b>${S.coins[ME]}</b></span><button class="tbtn pri" data-a="open" ${S.phase==='look'&&!S.open[ME]?'':'disabled'}>Lật bài</button>
       ${ME===0&&api.mode()!=='client'?`<span>Mức cược:</span>${BCY_ANTES.map(v=>`<button class="tbtn ${v===S.ante?'pri':''}" data-ante="${v}" ${S.phase==='look'?'disabled':''}>${v}</button>`).join('')}`:''}</div></div>`;
     h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng xu ảo để giải trí, không quy đổi thành tiền.</p>`;
-    root.innerHTML=h;
+    root.innerHTML=h; Oval.adapt(root,{theme:'bacay', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Xu', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
     const key=S.round+S.phase+S.open.join();
     if(key!==last){ const prevRound=last.split(/[a-z]/)[0]; last=key; SFX.flip();
       if(S.phase==='look'&&String(S.round)!==prevRound){ SFX.clack(3); }

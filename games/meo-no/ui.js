@@ -184,14 +184,14 @@ const MNUI=(()=>{
     const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
     const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
     const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Mèo Nổ!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
-    const SEATP={1:[[50,12]],2:[[20,30],[80,30]],3:[[13,52],[50,11],[87,52]],4:[[13,60],[32,15],[68,15],[87,60]]};
     const nP=S.seats.length, order=[]; for(let k=1;k<nP;k++) order.push((v+k)%nP);
-    const spos=SEATP[order.length]||[];
-    const opps=order.map((o,j)=>{ const p=S.seats[o], xy=spos[j]||[50,12], dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o)), n=S.hand[o].length;
-      return `<div class="seat mo ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="left:${xy[0]}%;top:${xy[1]}%;--sc:${p.color||'#888'}">
-        <div class="avw">${api.avatar(p.name,o)}${dead?'<i class="skull">💀</i>':''}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
-        <div class="sh">${dead?'<span class="rip">bị loại</span>':`<span class="fan">${Array.from({length:Math.min(5,n)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${n}</b>`}</div>
-        ${turn&&S.turns>1?`<div class="turns">còn ${S.turns} lượt</div>`:''}${turn?'<div class="turnmark">ĐANG ĐI</div>':''}${tg?'<div class="gv">'+(tgt===o?'Đã chọn':'Chọn người này')+'</div>':''}</div>`; }).join('');
+    const tleft=Math.max(0,45-Math.floor((api.now()-S.turnAt)/1000));
+    const opps=order.map((o,j)=>{ const p=S.seats[o], P=Oval.pos(nP,j+1), dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o)), n=S.hand[o].length, top=P.y<50;
+      const pl=Oval.plate({av:api.avatar(p.name,o)+(dead?'<i class="skull">💀</i>':''), name:p.name, bot:p.bot, l2:dead?'Đã bị loại':n+' lá trên tay', l3:turn?(S.turns>1?'Đang đi · còn '+S.turns+' lượt':'Đang đi'):(dead?'':'Chờ lượt'), turn, tmr:turn?tleft:null, out:dead});
+      const extra=`<span class="fan">${dead?'':Array.from({length:Math.min(5,n)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span>${tg?'<div class="gv">'+(tgt===o?'Đã chọn':'Chọn người này')+'</div>':''}`;
+      return `<div class="seat mo ov-seat ${top?'top':'bot'} ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="left:${P.x}%;top:${P.y}%">${top?pl+extra:extra+pl}</div>`; }).join('')
+      + (v>=0&&v<nP ? (()=>{ const P=Oval.pos(nP,0), turn=S.cur===v&&S.phase!=='over'&&S.alive[v];
+          return `<div class="seat ov-seat bot memo" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(me.name,v), name:me.name, me:ME>=0, l2:hand.length+' lá trên tay', l3:turn?(S.turns>1?'Lượt của bạn · còn '+S.turns+' lượt':'Lượt của bạn'):(S.alive[v]?'Chờ lượt':'Đã bị loại'), turn, tmr:turn?tleft:null, out:!S.alive[v]})}</div>`; })() : '');
 
     /* ---- khung trạng thái giữa bàn ---- */
     let stat='';
@@ -225,9 +225,10 @@ const MNUI=(()=>{
       return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
     prevCnt=seenCnt;
     const prd=S.disc.length?S.disc[S.disc.length-1]:null;
+    Oval.use('meo');
     root.innerHTML=`<div class="mnv ${S.phase==='over'?'over':''}">
       <div class="mnbar">${feed}</div>
-      <div class="mntable ${myTurn?'myturn':''}">
+      <div class="mntable ov-tbl ${myTurn?'myturn':''}">
         <div class="felt"><div class="dz">Thả bài lên bàn để đánh</div>
           <div class="piles">
             <div class="pile drawp ${myTurn?'can':''}" ${myTurn?'data-a="draw"':''}><div class="stack">${MNArt.back('pl')}${MNArt.back('pl p2')}${MNArt.back('pl p3')}</div><em>${S.deck.length}</em><small>Chồng rút</small></div>
@@ -241,6 +242,7 @@ const MNUI=(()=>{
       ${act}
       <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button></p></div>`;
     const sc2=root.querySelector('.mnhand'); if(sc2) sc2.scrollLeft=scrollL;
+    Oval.side(S,ME,api,{rowsTab:'Người chơi', rowsTitle:'Còn '+S.alive.filter(Boolean).length+' người', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.alive[i]?S.hand[i].length+' lá':'💀', i===ME]), log:S.feed.map(f=>(f.seat>=0&&S.seats[f.seat]?S.seats[f.seat].name+' ':'')+String(f.txt||'').replace(/<[^>]*>/g,''))});
     document.body.classList.toggle('mn-lite',lite());
     if(fresh){ fxq.push({e:{k:'start'},names:S.seats.map(s=>s.name),ME,card:'',cname:'',peek:null}); runQ(); }
     enqueue(S,ME);
@@ -250,7 +252,8 @@ const MNUI=(()=>{
   }
   function tickView(S,ME,api){ const el=$('#mncd'); if(!el) return; const t=api.now();
     if(S.phase==='window'&&S.pending) el.textContent=(Math.min(S.pending.until-S.pending.born,Math.max(0,S.pending.until-t))/1000).toFixed(1);
-    else if(S.phase!=='over') el.textContent='⏱ '+Math.max(0,45-Math.floor((t-S.turnAt)/1000))+'s'; }
+    else if(S.phase!=='over') el.textContent='⏱ '+Math.max(0,45-Math.floor((t-S.turnAt)/1000))+'s';
+    if(S.phase!=='over') Oval.tick(Math.max(0,45-Math.floor((t-S.turnAt)/1000))); }
 
   function onClick(e){ if(Date.now()-suppress<350) return; const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
     const fb=e.target.closest('[data-fx]'); if(fb){ const m=fxMode(); try{ localStorage.setItem('mn-fx',m==='auto'?'lite':m==='lite'?'full':'auto'); }catch(x){} render(S,ME,api); return; }

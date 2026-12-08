@@ -101,3 +101,16 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 
 @media(max-width:760px){body.ingame #pbg-fab{display:none!important}}
 @media(min-width:760px) and (max-height:760px){.gx-op{padding:5px 12px 6px}.gx-op .fan{height:34px}.gx-op .fan .gxc{width:26px}}
+
+/* ===== bàn bầu dục rộng (core/oval.js) ===== */
+.gx-ov.ov-tbl{width:100%;max-width:1300px;margin:44px auto 40px;aspect-ratio:2.2/1;max-height:calc(100vh - 300px);min-height:330px}
+.gx-ov .gx-mid{width:60%;top:48%}
+.gx-ov .gx-arena{width:100%;min-height:120px;max-height:none;background:rgba(20,8,8,.35)!important;border:2px dashed rgba(255,209,102,.35)!important;border-radius:999px!important;box-shadow:none!important;padding:10px 30px}
+.gx-ov .gx-op{position:absolute;padding:0;border:0;background:none;box-shadow:none;width:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.gx-ov .gx-op .fan{position:relative;height:56px;width:150px}
+.gx-ov .gx-op .fan i{position:absolute;right:-6px;top:-6px}
+.gx-ov .gx-op .ov-plate{font-family:inherit}
+.gx-ov .gx-op.tg .ov-plate,.gx-ov .gx-op.drop .ov-plate{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166}
+@media (max-width:760px){ .gx-ov.ov-tbl{aspect-ratio:.9/1;max-height:none;margin:24px auto 26px} .gx-ov .gx-mid{width:84%} .gx-ov .gx-op .fan{display:none} .gx-ov .gx-arena{border-radius:24px!important;padding:6px} }
+@media (orientation:landscape) and (max-height:520px){ .gx-ov.ov-tbl{min-height:0;margin:18px auto 18px} .gx-ov .gx-op .fan{display:none} }
+.gx-ov .gx-op::before,.gx-ov .gx-op::after{display:none!important}

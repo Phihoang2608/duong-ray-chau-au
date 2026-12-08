@@ -30,8 +30,9 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261202f5"></script>
 <script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=3"></script>
 <script src="game.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=20261208o"></script>
 <script>
 const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);height:min(560px,calc(100vh - 230px));min-height:380px}
 .tbl .arc{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:12.5px;letter-spacing:.18em;color:rgba(255,255,255,.45);white-space:nowrap}
@@ -58,6 +59,18 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 .ctrl .rz{gap:10px}.ctrl .rz input{width:min(360px,60vw);accent-color:#8a5cf6}.tbtn.sm{padding:4px 10px;font-size:13px}
 @media (max-height:520px){ .pk .center{top:36%} .pk .board .pc,.pk .slot{--cw:36px;width:36px} .pk .board{margin-bottom:4px} .pk .st{display:none} .pk .pot{font-size:13px;margin:0} .ctrl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px} .ctrl .rz input{width:150px} }
 .tbtn.gold{border:none;color:#3d2a00;background:linear-gradient(135deg,#fde047,#f59e0b);font-weight:bold}
+
+/* bàn bầu dục mới */
+body.ov .ctrl.ov-ctrl{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border-color:rgba(255,255,255,.12);margin-top:6px}
+body.ov .ctrl .btns span{color:#c9d1de}body.ov .ctrl .btns span b{color:var(--ov-acc)}
+.ov-tbl.pk .board{display:flex;gap:8px;justify-content:center}.ov-tbl.pk .board .pc,.ov-tbl.pk .ov-slot{--cw:clamp(40px,4.4vw,64px)}
+.pk-seat .cards{display:flex;gap:3px}.pk-seat .cards .pc{--cw:clamp(30px,3vw,44px)}
+.pk-seat.me .cards .pc{--cw:clamp(50px,5vw,72px)}.pk-seat.me .cards{gap:6px}
+.pk-seat .cards .pc.back{transform:rotate(-4deg)}.pk-seat .cards .pc.back+.pc.back{transform:rotate(5deg);margin-left:-14px}
+.pk-seat .betc{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:bold;color:#fde047}.pk-seat .betc .chip{width:24px;height:24px;min-width:24px;font-size:8.5px;border-width:2px}
+.ov-tbl.pk .pc.hl{box-shadow:0 0 0 3px #fde047,0 0 18px rgba(253,224,71,.8)}
+@media (max-width:760px){ .pk-seat .cards .pc{--cw:26px} .pk-seat.me .cards .pc{--cw:46px} .ov-tbl.pk .board .pc,.ov-tbl.pk .ov-slot{--cw:38px} .ov-tbl.pk .board{gap:4px} }
+@media (max-height:520px){ .ov-tbl.pk .board .pc,.ov-tbl.pk .ov-slot{--cw:34px} .pk-seat .cards .pc{--cw:24px} .pk-seat.me .cards .pc{--cw:38px} .ov-tbl.pk .ov-st{display:none} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'poker', prefix:'pk', title:'Poker Texas Hold\'em', tagline:'2 lá tẩy, 5 lá chung — tố, theo hay bỏ',
   minPlayers:2, maxPlayers:8, botOptions:[1,2,3,4,5,6,7], defaultBots:4, turnLimit:30, botDelay:400, css:CSS,

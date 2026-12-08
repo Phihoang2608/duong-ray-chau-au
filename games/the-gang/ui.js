@@ -21,9 +21,12 @@ const TGUI=(()=>{
     const nm = S.hands[i] && open && !res ? `<div class="hn">${TG.name(S.hands[i],TG.boardAt(S,r))}</div>` : '';
     const tags=(S.muscle===i?'<span class="tgtag">💪 Cơ bắp</span>':'')+(S.gq&&S.gq.top===i&&!res?'<span class="tgtag">🎯 Đang bị đoán</span>':'');
     const prev = mine&&S.prevHands&&!res ? `<div class="tgprev">Trước khi trộn: ${S.prevHands[i].map(c=>TGArt.card(c,'mini')).join('')}</div>` : '';
-    return `<div class="tgseat ${mine?'me':''} ${rd&&!res?'rd':''}" style="--sc:${p.color||'#888'}">
-      <div class="tgnm">${api.avatar(p.name,i)}<b>${api.esc(p.name)}</b>${mine?'<em>bạn</em>':''}${p.bot?'<em class="bot">máy</em>':''}</div>
-      <div class="tgcards">${cards}</div>${nm}${tags}${prev}<div class="tghist">${hist}</div>${st}</div>`;
+    const P=Oval.pos(S.n,(i-Math.max(0,ME)+S.n)%S.n), top=P.y<50;
+    const l2 = held ? 'Giữ chip '+held : 'Chưa có chip';
+    const l3 = res||S.phase==='guess' ? (S.hands[i]&&open?TG.name(S.hands[i],TG.boardAt(S,r)):'') : (!held?'Chưa chọn':rd?'✔ Đã chốt':'Đang cân nhắc…');
+    const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2, l3, turn:mine&&!rd&&!res, cls:rd&&!res?'rd':''});
+    const body=`<div class="tgcards">${cards}</div>${nm}${tags}${prev}<div class="tghist">${hist}</div>`;
+    return `<div class="ov-seat tgseat ${top?'top':'bot'} ${mine?'me':''} ${rd&&!res?'rd':''}" style="left:${P.x}%;top:${P.y}%;--sc:${p.color||'#888'}">${top?pl+body:body+pl}</div>`;
   }
 
   /* các lá đang có hiệu lực */
@@ -91,8 +94,8 @@ const TGUI=(()=>{
     d.onclick=e=>{ if(e.target.closest('button')||e.target===d) d.remove(); }; document.body.appendChild(d); try{ SFX.flip(); }catch(e){} }
 
   function render(S,ME,api){
-    TGArt.defs();
-    if(!root){ document.getElementById('tb-game').innerHTML='<div id="tg"></div>'; root=$('#tg'); root.addEventListener('click',onClick); root.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.s; if(k) sel[k]=e.target.value; }); }
+    TGArt.defs(); Oval.use('gang');
+    if(!root){ document.getElementById('tb-game').innerHTML='<div id="tg" class="ov-stage"></div>'; root=$('#tg'); root.addEventListener('click',onClick); root.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.s; if(k) sel[k]=e.target.value; }); }
     const n=S.n, r=S.round, res=S.res, me=ME, gp=S.phase==='guess';
     const myHeld = me>=0 ? S.pick[r][me] : 0;
     let steps=''; for(let q=0;q<4;q++){ const skip=!S.seq.includes(q); steps+=`<div class="step ${skip?'skip':''} ${!skip&&(q<r||res||gp)?'done':''} ${q===r&&!res&&!gp?'now':''}"><div class="sc">${TGArt.chip(q,q+1,'sm')}</div><b>${STEP[q]}</b></div>`; if(q<3) steps+='<span class="sln"></span>'; }
@@ -107,14 +110,14 @@ const TGUI=(()=>{
     let h=`<div class="tgroot ${res?'isres':''}">
       <div class="tghead"><div class="tglogo">${TGArt.mask(54)}<div><h1>BĂNG CƯỚP</h1><small>THE GANG · ${TG.MODES[S.mode]||'Cơ bản'}</small></div></div><div class="steps">${steps}</div><div class="trk" title="Mở 3 két để thắng, ${S.alarmMax} lần báo động là thua"><div class="tv">${[0,1,2].map(q=>`<span class="${q<S.vault?'on':''}">${TGArt.vaultDoor(30)}</span>`).join('')}</div><div class="ta">${[...Array(S.alarmMax)].map((_,q)=>`<span class="${q<S.alarm?'on':''}">${TGArt.siren(26)}</span>`).join('')}</div></div></div>
       ${actHtml(S)}
-      <div class="tgvl"><div class="vwall">${TGArt.vaultDoor(150)}</div><div class="board">${bd}</div>${lab}</div>`;
+`;
+    h+=`<div class="ov-tbl tg-ov"><div class="ov-mid"><div class="tgvl"><div class="vwall">${TGArt.vaultDoor(150)}</div><div class="board">${bd}</div>${lab}</div></div>${S.seats.map((_,i)=>seatHtml(S,i,ME,api,!!res)).join('')}</div>`;
     h+=`<div class="tgfeed"><div class="fh">📣 Hoạt động của cả băng · phi vụ ${S.heist}</div>${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}`:`<span class="fd sys">★</span>${api.esc(f.txt)}`}</div>`).join('')}</div>`;
     if(!res) h+=spHtml(S,me,api);
     if(gp) h+=guessHtml(S,me,api);
     if(!res&&!gp){
       h+=`<div class="tgrack ${S.pre?'off':''}"><div class="rkh"><span class="rdot" style="--c:${TGArt.CH[r].b}"></span>Chip <b>${TGArt.CH[r].n}</b>, vòng ${STEP[r]}: chip <b>1</b> = bài yếu nhất, chip <b>${n}</b> = bài mạnh nhất${S.pre?' · <i>làm xong lá Chuyên gia ở trên rồi mới lấy chip</i>':''}</div><div class="rks">${rack}</div></div>`;
     }
-    h+=`<div class="tgseats">${S.seats.map((_,i)=>seatHtml(S,i,ME,api,!!res)).join('')}</div>`;
     if(!res&&!gp){
       const dkMine=myHeld&&TG.isDark(S,r,myHeld), wait=S.prop||S.pend?' <i>Đang chờ xong lá Chuyên gia.</i>':'';
       h+=`<div class="tgctl"><div class="ctxt">${me>=0?`Bài bạn lúc này: <b>${myName}</b>. `:''}${!allPick?'Mỗi người cần giữ <b>1 chip</b>. Bấm chip trống để lấy, bấm chip người khác để giật.':`Đã chốt <b>${rdy}/${n}</b>. Ai đổi chip thì cả băng phải chốt lại.`}${dkMine?' Chip của bạn là <b>mặt tối</b>, giữ luôn.':''}${wait}</div>
@@ -123,6 +126,7 @@ const TGUI=(()=>{
     h+=`<div class="tglog">${S.log.slice(0,4).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div>
       <p class="tgnote">Mở ${TG.NEED} két trước khi báo động ${S.alarmMax} lần là thắng. Không được nói trực tiếp bài của mình, chỉ trao đổi bằng chip!</p></div>`;
     root.innerHTML=h;
+    Oval.side(S,ME,api,{rowsTab:'Phi vụ', rowsTitle:'Phi vụ '+S.heist, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.pick[S.round]&&S.pick[S.round][i]?'chip '+S.pick[S.round][i]:'–', i===ME]), log:S.feed.map(f=>(f.seat>=0?S.seats[f.seat].name+' ':'')+f.txt).concat(S.log)});
     if(S.phase==='play') intro(S);
     const key=S.gid+'|'+S.round+'|'+S.phase+'|'+(S.lastAct?S.lastAct.n:0);
     if(key!==last){ const first=last===''; last=key;
