@@ -363,3 +363,22 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .side.two>.sh4:nth-of-type(2){grid-column:1;grid-row:5!important;align-self:start}
 .side.two>.slog{grid-column:1;grid-row:6!important;align-self:start}
 .stage:not(.ws){justify-content:center!important}
+
+/* ====== v16: 3 nhóm đất ====== */
+.mgh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;padding:5px 10px;border-radius:8px;color:#fff;font-size:14.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:bold;text-shadow:0 1px 1px #0006}
+.mgh:first-child{margin-top:0}
+.mgh b{background:#0003;border-radius:10px;padding:0 9px;font-size:13px;letter-spacing:0}
+.mgh.g1{background:linear-gradient(90deg,#1e8f4a,#2fae5e)}
+.mgh.g2{background:linear-gradient(90deg,#c0392b,#e0623a)}
+.mgh.g3{background:linear-gradient(90deg,#6b6f7c,#8c90a0)}
+.mge{grid-column:1/-1;font-size:13.5px;color:#c9a96a;padding:2px 6px 4px;font-style:italic}
+.mc.mg{filter:none;opacity:.78}
+.side:not(.two) .sfeat .dph{aspect-ratio:3.2/1!important}
+.side:not(.two) .sfeat .deed{max-width:none;display:grid;grid-template-columns:1fr 1fr}
+.side:not(.two) .sfeat .deed .dh{grid-column:1/-1;padding:6px 8px 8px}
+.side:not(.two) .sfeat .deed .dph{grid-column:1/-1}
+.side:not(.two) .sfeat .deed table{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.side:not(.two) .sfeat .deed table tr{display:flex;justify-content:space-between;border-bottom:1px solid #0001}
+.side:not(.two) .sfeat .deed table td{padding:1px 6px;font-size:13px}
+.side:not(.two) .sfeat .deed .own{grid-column:1/-1}
+.side .sfeat .deed .dh::before{display:none}
