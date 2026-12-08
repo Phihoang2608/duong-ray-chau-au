@@ -278,7 +278,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
   <nav class="mbbar" id="mbbar"></nav>
 </div>
 
-<script src="../core/turn.js?v=2"></script>
+<script src="../core/turn.js?v=4"></script>
 <script src="../core/account.js"></script>
 <script>
 (function(){
@@ -368,6 +368,7 @@ $('#loginBtn').onclick=()=>{ const p=P(); if(p.login) p.login(); };
 const R={ code:null, name:'', priv:false, isHost:false, hostId:null, id:null, joined:0, peers:{}, members:{}, stream:null, mic:false, cam:null, scr:null, listen:true, speaking:false, an:null, ctx:null, msgs:[], blocked:{}, ICE:STUN, pinned:null };
 window.__R=R;
 async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extra=TURN_CFG.servers.slice();
+  if(TURN_CFG.get){ try{ const g=await Promise.race([TURN_CFG.get(),new Promise(r=>setTimeout(()=>r([]),6000))]); if(Array.isArray(g)&&g.length) extra=g.concat(extra); }catch(e){} }
   if(TURN_CFG.url){ try{ const c=new AbortController(); setTimeout(()=>c.abort(),5000); const r=await fetch(TURN_CFG.url,{signal:c.signal}); const j=await r.json(); if(Array.isArray(j)) extra=extra.concat(j); }catch(e){} }
   R.ICE=STUN.concat(extra.length?extra:TURN_FREE); }
 const base=()=>NS+'r/'+R.code+'/';

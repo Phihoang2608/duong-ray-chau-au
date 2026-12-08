@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Hồ sơ người chơi: ai đăng nhập cũng xem được (tìm bạn, bảng xếp hạng), chỉ chủ tài khoản được sửa
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size() < 60;
+      allow delete: if false;
+      // Danh sách bạn bè: chủ tài khoản xem; chủ hoặc chính người bạn đó được ghi dòng của mình
+      match /friends/{fid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if request.auth != null && (request.auth.uid == uid || request.auth.uid == fid);
+      }
+    }
+
+    // Tin nhắn riêng và nhóm chat: CHỈ thành viên của cuộc trò chuyện được đọc và gửi
+    function signedIn() { return request.auth != null; }
+    function isMember(d) { return signedIn() && request.auth.uid in d.mids; }
+    function convOk(cid, d) {
+      return d.mids is list && d.mids.size() >= 1 && d.mids.size() <= 50
+        && d.members is list && d.members.size() == d.mids.size()
+        && d.type in ['dm', 'g']
+        && (d.type != 'dm' || (d.mids.size() == 2 && cid == 'd-' + d.mids[0] + '-' + d.mids[1]))
+        && d.keys().hasOnly(['type', 'name', 'owner', 'members', 'mids', 'v', 'at', 'last']);
+    }
+    match /convs/{cid} {
+      allow read: if isMember(resource.data);
+      // tạo cuộc trò chuyện: người tạo phải là thành viên
+      allow create: if isMember(request.resource.data) && convOk(cid, request.resource.data);
+      // sửa (thêm người, đổi tên, rời nhóm, cập nhật tin mới nhất): phải đang là thành viên
+      allow update: if isMember(resource.data) && convOk(cid, request.resource.data)
+        && request.resource.data.type == resource.data.type;
+      allow delete: if false;
+
+      match /msgs/{mid} {
+        allow read: if isMember(get(/databases/$(database)/documents/convs/$(cid)).data);
+        // gửi tin: phải là thành viên, chỉ được gửi dưới tên chính mình, tin không quá dài
+        allow create: if isMember(get(/databases/$(database)/documents/convs/$(cid)).data)
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.keys().hasOnly(['id', 'u', 'n', 'a', 't', 'k', 'x', 'g', 'title', 'code'])
+          && (!('x' in request.resource.data) || (request.resource.data.x is string && request.resource.data.x.size() <= 1000));
+        allow update, delete: if false;
+      }
+    }
+  }
+}
