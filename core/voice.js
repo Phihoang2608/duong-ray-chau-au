@@ -40,6 +40,8 @@
   #pbgv-t.show{display:block}
   #pbgv.dock{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;flex-direction:row!important;gap:8px;z-index:auto}
   body #pbgv.dock button{width:40px;height:40px;opacity:1;cursor:pointer;box-shadow:none;border:1.5px solid rgba(255,220,160,.35)}
+  #pbgv.dock{padding:3px;border-radius:999px;background:rgba(255,215,122,.12);border:1.5px solid rgba(255,215,122,.45)}
+  body #pbgv.dock button{border-color:transparent!important}
   #pbgv.dock button svg{width:20px;height:20px}
   #pbgv.dock #pbgv-t{left:auto!important;right:0!important;top:46px;z-index:50}
   #pbgv.dock #pbgv-spk i{right:-4px;top:-4px;min-width:16px;height:16px;font-size:10px;line-height:16px}
@@ -53,8 +55,8 @@
   const IC=(p,f)=>'<svg viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
   const MIC=IC('<rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>');
   const MICX=IC('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8M3 3l18 18"/>');
-  const SPK=IC('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>');
-  const SPKX=IC('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>');
+  const SPK=IC('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8" fill="currentColor"/>');
+  const SPKX=IC('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/><path d="M3 3l18 18"/>');
   const box=document.createElement('div'); box.id='pbgv'; box.innerHTML='<div id="pbgv-t"></div><button id="pbgv-mic" type="button"></button><button id="pbgv-spk" type="button"></button>';
   let tt; function toast(m){ const t=$('#pbgv-t'); if(!t) return; t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),5000); }
   function mount(){ if(!document.body){ return document.addEventListener('DOMContentLoaded',mount); } document.body.appendChild(box);
@@ -75,9 +77,9 @@
     box.classList.toggle('show',!!V.room);
     if(V.err&&V.err!==V._e){ V._e=V.err; toast(V.err); }
     const m=$('#pbgv-mic'), s=$('#pbgv-spk'); if(!m||!s) return;
-    const mt=!V.stream?'Bấm để nói':(V.muted?'Mic đang tắt (bấm để nói)':'Đang nói (bấm để tắt mic)');
+    const mt=!V.stream?'Nói chuyện (bật mic)':(V.muted?'Mic đang tắt (bấm để nói)':'Đang nói (bấm để tắt mic)');
     m.className=V.stream?(V.muted?'mute':'on'):''; m.innerHTML=(V.stream&&V.muted)?MICX:MIC; m.title=mt; m.setAttribute('aria-label',mt);
-    const n=Object.keys(V.peers).filter(i=>V.peers[i].ok).length, st=V.listen?('Đang nghe'+(n?' ('+n+' người)':'')+' · bấm để tắt loa'):'Loa đang tắt (bấm để nghe)';
+    const n=Object.keys(V.peers).filter(i=>V.peers[i].ok).length, st=V.listen?('Đang nghe bạn bè'+(n?' ('+n+' người)':'')+' · bấm để tắt loa'):'Tai nghe: nghe bạn bè nói (đang tắt)';
     s.className=(V.listen?'on':'off')+(V.listen&&n?' n':''); s.innerHTML=(V.listen?SPK:SPKX)+'<i>'+n+'</i>'; s.title=st; s.setAttribute('aria-label',st);
   }
   function paint(){ const m=$('#pbgv-mic'), s=$('#pbgv-spk'); if(!m||!s) return; m.classList.toggle('talk',!!(V.stream&&!V.muted&&V.speaking));
