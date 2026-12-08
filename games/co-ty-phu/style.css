@@ -382,3 +382,10 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .side:not(.two) .sfeat .deed table td{padding:1px 6px;font-size:13px}
 .side:not(.two) .sfeat .deed .own{grid-column:1/-1}
 .side .sfeat .deed .dh::before{display:none}
+
+/* ====== v17: token động vật và phương tiện ====== */
+.tkn{width:calc(var(--bw)*.075)!important;transform:translate(-50%,-78%)!important;filter:drop-shadow(0 2px 2px #0007)!important}
+.tkn svg{width:100%;display:block}
+.pl .pdot{background:#fffdf4!important;border:2px solid var(--pc)!important;padding:1px;overflow:hidden}
+.pl .pdot svg{width:100%;height:100%;display:block}
+.stage:not(.ws) .pl .pdot{width:24px;height:24px}
