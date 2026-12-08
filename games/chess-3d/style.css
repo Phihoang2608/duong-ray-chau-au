@@ -1,0 +1,148 @@
+/* Cờ Vua 3D — giao diện tối, viền vàng; Times New Roman cỡ 15 */
+[hidden]{display:none!important}
+body.c3{background:radial-gradient(ellipse at 50% -10%,#241d12 0,#0c0b0a 55%,#070707 100%);color:#efe5cc;font-family:"Times New Roman",Times,serif;font-size:15px}
+body.c3 .tb-bg{display:none}
+body.c3 .tb-top{background:rgba(12,10,8,.92);border-bottom:1px solid #4a3c1f;backdrop-filter:none}
+body.c3 .tb-top h1{background:linear-gradient(90deg,#fff1c2,#d9ad3f);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.c3 .tb-top .tbtn{background:#1a1610;color:#f0dfa8;border-color:#5a4824}
+body.c3 .tb-top .code,body.c3 #tb-code{color:#cdbf9a}
+.chv{display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:10px 14px 24px;max-width:1160px;margin:0 auto}
+.chleft{flex:0 1 auto;min-width:0;width:min(100%,calc((100vh - 225px)*.99));min-width:min(100%,300px)}
+.chright{flex:0 0 290px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.chcard{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #4a3c1f;border-radius:12px;background:rgba(255,255,255,.035);min-height:48px}
+.chcard.on{border-color:#e6c25d;box-shadow:0 0 14px rgba(230,194,93,.35)}
+.chav .av{width:34px;height:34px;font-size:16px}
+.chnm{display:flex;flex-direction:column;min-width:0;flex:1}
+.chnm b{color:#fff3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:normal;font-size:16px}
+.chnm small{color:#b7a97f;font-size:12.5px}
+.chcap{display:flex;align-items:center;padding-right:9px;min-height:26px}
+.cci{height:26px;width:auto;margin-right:-9px}
+.chadv{margin-left:16px;color:#e6c25d;font-size:14px}
+.chclk{font-size:21px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:#14110c;border:1px solid #4a3c1f;color:#e9dcb8;min-width:68px;text-align:center}
+.chclk.run{border-color:#e6c25d;color:#fff3cf}.chclk.low{color:#ff8a8a;border-color:#b94a4a}
+.chboardwrap{position:relative;padding-top:3.4%;margin:2px 0}
+.chboard{position:relative;width:100%;aspect-ratio:612/596;--u:5px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+.chbg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.chlabels i{position:absolute;font-style:normal;font-size:calc(var(--u)*2.3);line-height:1;color:#ead493;transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 2px #000}
+.chlabels .lf{top:96.2%}.chlabels .lr{left:4.1%}
+.chhl,.chpcs{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;pointer-events:none}
+.hl.last{background:rgba(246,215,122,.24)}
+.hl.sel{background:rgba(255,232,150,.42);box-shadow:inset 0 0 0 2px #ffe08a}
+.hl.chk{background:radial-gradient(circle,rgba(255,60,60,.75) 0,rgba(255,60,60,.25) 55%,transparent 75%)}
+.chp{position:absolute;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.chpromo,.chover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);z-index:60}
+.pp,.ovp{background:linear-gradient(180deg,#3a0f20,#1d060f);border:1.5px solid #c9a24e;border-radius:16px;padding:14px 18px;text-align:center;color:#f6ead0;box-shadow:0 14px 40px rgba(0,0,0,.6);max-width:92%}
+.pp b{display:block;margin-bottom:8px;font-weight:bold;color:#ffe08a}
+.pp div{display:flex;gap:10px;justify-content:center}
+.pp button{background:#140609;border:1px solid #c9a24e;border-radius:12px;padding:6px 10px;cursor:pointer}
+.pp button:hover{background:#2a0c16}
+.pp img{height:calc(var(--u)*13);width:auto;display:block}
+.ovp h2{margin:0 0 6px;color:#ffe08a;font-size:26px}
+.ovp p{margin:0 0 12px;color:#e9d9b0}
+.chstat{border:1px solid #4a3c1f;border-radius:12px;background:rgba(255,255,255,.035);padding:10px 14px}
+.chstat h3{margin:0 0 4px;font-size:19px;color:#ffe08a}
+.chstat p{margin:0;color:#cdbf9a;font-weight:normal}
+.chstat .chk{color:#ff8a8a;font-weight:bold}
+.chstat.over h3,.st.over h3{color:#ffd96b}
+.chmoves{border:1px solid #4a3c1f;border-radius:12px;background:rgba(0,0,0,.28);padding:6px 10px;height:230px;overflow-y:auto}
+.mr{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;padding:1px 0;font-size:15px}
+.mn{color:#8f8160}.mm{color:#efe5cc}.mm.cur{color:#ffe08a;background:rgba(230,194,93,.15);border-radius:4px;padding:0 4px}
+.mute{color:#8f8160;padding:8px 0}
+.chbtns{display:flex;flex-wrap:wrap;gap:8px}
+.chb{border:1px solid #5a4824;background:linear-gradient(180deg,#2a2114,#17120a);color:#f0dfa8;border-radius:10px;padding:8px 14px;cursor:pointer;font:15px "Times New Roman",serif}
+.chb:hover{border-color:#e6c25d}
+.chb.pri{background:linear-gradient(180deg,#22c55e,#0f7a43);color:#fff;border-color:#bbf7d0}
+.dr{flex:1 1 100%;border:1px solid #c9a24e;border-radius:10px;padding:8px 10px;background:rgba(201,162,78,.08)}
+.dr div{margin-top:6px;display:flex;gap:8px}
+@media (min-width:861px){
+  .chv{display:grid;grid-template-columns:auto minmax(320px,400px);grid-template-rows:auto 1fr auto;grid-template-areas:"b top" "b right" "b bot";gap:12px 26px;justify-content:center;max-width:none;padding:10px 24px 16px}
+  .chleft{display:contents}
+  .chboardwrap{grid-area:b;width:min(calc(100vw - 520px),calc((100vh - 96px)*.99));margin:0}
+  #chtop{grid-area:top}#chbot{grid-area:bot;align-self:end}
+  .chright{grid-area:right;flex:none;width:auto;min-height:0}
+  .chmoves{flex:1 1 120px;min-height:90px;height:auto}
+}
+@media (max-width:860px){
+  .chv{flex-direction:column;align-items:center;padding:6px 8px 20px;gap:10px}
+  .chleft{width:100%;flex:none}
+  .chright{flex:none;width:100%;max-width:640px}
+  .chmoves{height:130px}
+  .chcap{display:none}
+}
+
+/* tăng độ tương phản: bàn dịu lại, quân đậm và có viền */
+.chbg{filter:brightness(.66) contrast(.82) saturate(.7)}
+.chp.pw{filter:brightness(1.12) contrast(1.15) drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000) drop-shadow(0 3px 3px rgba(0,0,0,.75))}
+.chp.pb{filter:brightness(.8) contrast(1.35) drop-shadow(0 0 1.2px #f3dfa2) drop-shadow(0 0 2px rgba(255,236,170,.75)) drop-shadow(0 3px 3px rgba(0,0,0,.8))}
+.chlabels *{text-shadow:0 1px 2px #000}
+
+/* vùng đi được: ô xanh lá */
+.hl.dot{background:rgba(70,220,130,.30);box-shadow:inset 0 0 0 2px rgba(120,255,180,.75),inset 0 0 14px rgba(60,230,130,.55)}
+.hl.dot::after{content:"";position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);border-radius:50%;background:#9bffc4;box-shadow:0 0 10px #4ade80}
+.hl.cap{background:rgba(255,80,80,.30);box-shadow:inset 0 0 0 2px rgba(255,130,130,.85),inset 0 0 14px rgba(255,70,70,.55)}
+.hl.sel{background:rgba(255,224,120,.38);box-shadow:inset 0 0 0 3px #ffe08a,0 0 14px rgba(255,224,120,.6)}
+.hl.chk{animation:chpulse 1s ease-in-out infinite}
+@keyframes chpulse{50%{opacity:.55}}
+.chp.chghost{pointer-events:none}
+
+/* thông báo góc phải */
+#chtoasts{position:fixed;top:64px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;width:min(330px,calc(100vw - 32px));pointer-events:none}
+.cht{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid #6b5521;border-left:5px solid #c9a24e;background:linear-gradient(135deg,rgba(40,30,14,.96),rgba(18,13,6,.96));color:#f3e6c0;box-shadow:0 10px 28px rgba(0,0,0,.55);font:15px "Times New Roman",serif;animation:chin .35s cubic-bezier(.2,.8,.3,1)}
+.cht b{font-size:17px;color:#ffe08a;font-weight:bold}.cht span{color:#d9cba2}.cht i{font-style:normal;color:#fff;font-weight:normal;background:rgba(255,255,255,.1);padding:0 6px;border-radius:5px}
+.cht.w{border-left-color:#e8eef5}.cht.b{border-left-color:#7a5cc4}
+.cht.chk{border-color:#c0392b;border-left:5px solid #ff5a4d;background:linear-gradient(135deg,rgba(90,16,16,.97),rgba(34,6,6,.97));box-shadow:0 0 0 1px rgba(255,90,77,.5),0 12px 34px rgba(255,60,50,.35)}
+.cht.chk b{font-size:21px;color:#ff9d92;letter-spacing:.5px;animation:chpulse 1s ease-in-out 3}
+.cht.dr{border-left-color:#4ade80}
+.cht.out{opacity:0;transform:translateX(30px);transition:.4s}
+@keyframes chin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+
+/* chat trong phòng (online), đặt gọn ở cột phải */
+body.c3 #tb-chatbtn{display:none!important}
+body.c3 .chright .tb-chat{position:static;width:auto;max-width:none;box-shadow:none;background:rgba(0,0,0,.28);border:1px solid #4a3c1f;border-radius:12px;color:#efe5cc;font-family:"Times New Roman",serif}
+body.c3 .chright .tb-chat .hd{border-bottom:1px solid #4a3c1f;color:#ffe08a;padding:6px 12px}
+body.c3 .chright .tb-chat #tb-chatx{display:none}
+body.c3 .chright .tb-chat .ls{height:110px}
+body.c3 .chright .tb-chat .cm{background:#241c10;color:#efe5cc}
+body.c3 .chright .tb-chat .cm.me{background:#5a4620}
+body.c3 .chright .tb-chat .cm b{color:#e6c25d}
+body.c3 .chright .tb-chat .qk button{background:#1a1610;color:#f0dfa8;border-color:#5a4824}
+body.c3 .chright .tb-chat form{border-top:1px solid #4a3c1f}
+body.c3 .chright .tb-chat input{background:#14110c;color:#f3e6c0;border-color:#5a4824}
+@media (max-width:860px){ #chtoasts{top:auto;bottom:12px;right:8px;left:8px;width:auto} }
+
+/* nền */
+body.c3{background:
+ radial-gradient(ellipse 60% 50% at 30% 45%,rgba(230,194,93,.13),transparent 70%),
+ radial-gradient(ellipse 45% 55% at 85% 20%,rgba(122,92,196,.16),transparent 70%),
+ repeating-conic-gradient(rgba(230,194,93,.045) 0 25%,transparent 0 50%) 0 0/84px 84px,
+ linear-gradient(180deg,#0d0a08,#050405 70%)!important;background-attachment:fixed!important}
+.chboardwrap::before{content:"";position:absolute;inset:-2% -2%;border-radius:24px;background:radial-gradient(ellipse at center,rgba(230,194,93,.25),transparent 68%);filter:blur(18px);z-index:-1}
+
+.chnote{display:flex;flex-direction:column;gap:2px;justify-content:center;min-height:62px;padding:9px 14px;border-radius:12px;border:1px solid #6b5521;border-left:5px solid #c9a24e;background:linear-gradient(135deg,rgba(40,30,14,.96),rgba(18,13,6,.96));color:#f3e6c0;font:15px "Times New Roman",serif;animation:chnin .35s cubic-bezier(.2,.8,.3,1)}
+.chnote b{font-size:17px;color:#ffe08a;font-weight:bold}.chnote span{color:#d9cba2}.chnote i{font-style:normal;color:#fff;background:rgba(255,255,255,.1);padding:0 6px;border-radius:5px}
+.chnote.w{border-left-color:#e8eef5}.chnote.b{border-left-color:#7a5cc4}.chnote.dr{border-left-color:#4ade80}
+.chnote.chk{border-color:#c0392b;border-left:5px solid #ff5a4d;background:linear-gradient(135deg,rgba(100,18,18,.97),rgba(38,6,6,.97));box-shadow:0 0 0 1px rgba(255,90,77,.5),0 0 26px rgba(255,60,50,.4)}
+.chnote.chk b{font-size:21px;color:#ff9d92;animation:chpulse 1s ease-in-out 4}
+@keyframes chnin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+/* ===== riêng Cờ Vua 3D ===== */
+body.c3{background:
+ radial-gradient(ellipse 55% 40% at 70% 18%,rgba(255,110,40,.16),transparent 70%),
+ radial-gradient(ellipse 50% 45% at 18% 30%,rgba(70,110,255,.22),transparent 70%),
+ linear-gradient(115deg,transparent 30%,rgba(120,140,255,.07) 38%,transparent 46%),
+ linear-gradient(180deg,#0b1020,#060812 75%)!important;background-attachment:fixed!important}
+.chboardwrap{padding-top:0}
+.chboardwrap::before{display:none}
+.chboard{aspect-ratio:11/10;cursor:grab;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,rgba(60,80,150,.25),transparent 70%)}
+.chboard:active{cursor:grabbing}
+#c3cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:none}
+.c3hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12.5px;color:#8b94b8;pointer-events:none;opacity:.85}
+.c3err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:70}
+.c3err a{display:inline-block;margin-top:8px;text-decoration:none}
+@media (min-width:861px){ .chboardwrap{width:min(calc(100vw - 520px),calc((100vh - 110px)*1.1))} }
+.cci{height:auto;width:auto;margin-right:0;font-size:22px;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Times New Roman",serif}
+.cci.w{color:#f4efe6;text-shadow:0 0 2px #000,0 0 3px #000}.cci.b{color:#2a3048;text-shadow:0 0 2px #8fa0d8,0 0 3px #8fa0d8}
+.pp button{font-size:calc(var(--u,5px)*9);line-height:1;padding:4px 14px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Times New Roman",serif}
+.pp button.w{color:#f4efe6;text-shadow:0 0 2px #000}.pp button.b{color:#15182a;text-shadow:0 0 2px #aab8ee}
+.chb.pri{background:linear-gradient(180deg,#ff7a2a,#e04b00);border-color:#ffc9a3}
