@@ -54,9 +54,10 @@ const Table = (()=>{
   .tb-panel input:focus{border-color:#8a5cf6;box-shadow:0 0 0 3px rgba(138,92,246,.15)}
   /* màn vào game kiểu 2 cột (máy tính) */
   .hr-art{display:none}
+  #tb-box.hero .tb-pc{animation:none!important}
   @media (min-width:900px){
     html body #tb-screen #tb-box.hero{display:grid!important;grid-template-columns:minmax(400px,450px) 1fr;max-width:1040px!important;width:min(1040px,94vw)!important;min-height:0;padding:0!important;overflow:hidden!important;border-radius:28px!important;background:#2a0f14!important;border:0!important;color:#fff!important}
-    #tb-box.hero .hr-main{padding:22px 30px;background:linear-gradient(160deg,#4a1820,#2a0f14);overflow:auto;max-height:calc(100vh - 80px)}
+    #tb-box.hero .hr-main{scrollbar-width:none;padding:22px 30px;background:linear-gradient(160deg,#4a1820,#2a0f14);overflow:auto;max-height:calc(100vh - 80px)}
     html body #tb-screen #tb-box.hero h2,:root:root body #tb-screen #tb-box.hero h2{color:#ffd77a!important;-webkit-text-fill-color:#ffd77a!important;font-size:30px;margin:0 0 2px;text-align:left}
     html body #tb-screen #tb-box.hero .sub{color:#e8c9bd!important;text-align:left;margin:0 0 6px}
     html body #tb-screen #tb-box.hero label{color:#ffd9a0!important}
@@ -64,6 +65,8 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero select option{color:#222}
     html body #tb-screen #tb-box.hero .tb-grid .tbtn:not(.pri),html body #tb-screen #tb-box.hero .tbtn:not(.pri){background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,220,160,.35)!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .tbtn.pri{background:linear-gradient(#ffd77a,#f0a53a)!important;color:#3a1a08!important;border:0!important;box-shadow:0 4px 0 #b9741d!important}
+    #tb-box.hero .hr-main::-webkit-scrollbar{display:none}
+    #tb-box.hero .tb-pc{animation:none!important}
     #tb-box.hero .hr-sec{margin-top:12px;padding:12px 16px;min-height:166px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,220,160,.18)}
     #tb-box.hero .hr-h{display:flex;align-items:center;gap:8px;color:#ffd77a;font-size:16px}
     html body #tb-screen #tb-box.hero .hr-d{margin:4px 0 0;color:#e8c9bd!important;font-size:13px}
@@ -276,7 +279,7 @@ const Table = (()=>{
   function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
   function coverUrl(){ return CFG.cover||CFG.teaserPoster||'assets/cover.jpg'; }
   function artHtml(){ const c=esc(coverUrl()); return `<div class="hr-art" aria-hidden="true"><i style="background-image:url('${c}')"></i><img src="${c}" alt="" onerror="this.style.display='none'"></div>`; }
-  function box(html,hero){ document.body.classList.remove('ingame'); const b=$('#tb-box'); b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
+  function box(html,hero){ document.body.classList.remove('ingame'); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null; b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 
   /* ---------- Menu ---------- */
