@@ -40,7 +40,7 @@
 <script src="game.js?v=20261201a"></script>
 <script src="ui.js?v=20261201a"></script>
 <script>
-Table.init({ id:'chess', prefix:'cv', title:'Cờ Vua Pha Lê', tagline:'Bộ cờ pha lê sang trọng — đấu với máy hoặc mời bạn bè đánh online.',
+Table.init({ cover:'assets/cover.webp', id:'chess', prefix:'cv', title:'Cờ Vua Pha Lê', tagline:'Bộ cờ pha lê sang trọng — đấu với máy hoặc mời bạn bè đánh online.',
   minPlayers:2, maxPlayers:2, botOptions:[1], defaultBots:1, botDelay:700, difficulty:true,
   options:[{id:'clock',label:'Thời gian mỗi bên',choices:[['0','Không giới hạn'],['180','3 phút'],['300','5 phút'],['600','10 phút'],['900','15 phút']],def:'0'}],
   newGame:CHG.newGame, apply:CHG.apply, tick:CHG.tick, whoActs:CHG.whoActs, botAction:CHG.botAction,
