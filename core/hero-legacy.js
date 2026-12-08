@@ -19,7 +19,7 @@
   '.hl-tabs{display:flex;gap:6px;background:#1c0a0e;border-radius:14px;padding:4px;margin:14px 0 10px}',
   'html body #menu .mpanel .hl-tabs button{margin:0!important;border:0!important;background:transparent!important;color:#d9bfa6!important;padding:9px 6px!important;border-radius:10px!important}',
   'html body #menu .mpanel .hl-tabs button.on{background:var(--th-acc,#ffd77a)!important;color:var(--th-on,#3a1408)!important;font-weight:800!important}',
-  '.hl-pane{display:none;min-height:150px}.hl-pane.on{display:block}',
+  'html body #menu .mpanel .ghost{background:transparent!important;border-style:dashed!important}.hl-det{margin-top:12px}.hl-det summary{cursor:pointer;font-size:13px;color:#d9bfa6}',
   '.hl-more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.hl-more>*{margin:8px 0 0!important}',
   'html body #menu .mpanel .hl-more #hubBtn{grid-column:1/-1}',
   'html body #lobby .lbox .invite .code{background:var(--th-acc,#ffd77a)!important;color:var(--th-on,#3a1408)!important;box-shadow:none!important;animation:none!important;font-size:38px!important;padding:6px 18px 6px 28px;border-radius:12px;display:inline-block}',
@@ -29,17 +29,19 @@
   'html body #lobby .lbox .ilink{background:#3a1820!important;border:1px dashed #6a3340!important;color:#d9bfa6!important}',
   'html body #lobby .lbox .lp{background:#3a1820!important;color:#fff!important;animation:none!important}',
   'html body #lobby .lbox .lbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}html body #lobby .lbox .lbtns button{margin:0!important}',
+  'html body #lobby .lbox .lbtns button:first-child:nth-last-child(3){display:none}html body #lobby .lbox .lbtns button.primary{grid-column:1/-1}',
   'html body #lobby .lbox .lchat{border-top:1px solid #5a2a34!important}',
   'html body #lobby .lbox .chatList,html body #lobby .lbox .chatBox{background:#1c0a0e!important;color:#f6e6d0!important;border:1px solid #5a2a34!important;border-radius:12px}html body #lobby .lbox .cmempty,html body #lobby .lbox .cmx{color:#d9bfa6!important}html body #lobby .lbox .chatForm{display:flex;gap:6px;margin-top:6px}html body #lobby .lbox .chatForm button{width:auto;margin:0!important}html body #lobby .lbox .quick button{width:auto;display:inline-block;padding:6px 10px!important;font-size:12.5px!important}',
   '@media(min-width:900px){',
   ' #menu{display:grid;grid-template-columns:minmax(400px,500px) 1fr;padding:0!important;background:var(--th-bg,#2a0f14)!important;align-items:stretch!important;justify-content:stretch!important}',
   ' #menu.hidden{display:none!important}',
   ' #menu::before{display:none!important}',
-  ' #menu::after,#lobby:not(.hidden)::after{content:"";background:var(--hl-cover) center/contain no-repeat var(--th-bg,#2a0f14);display:block;grid-column:2}',
+  ' #menu::after,#lobby:not(.hidden)::after{content:"";background:var(--hl-cover) center/cover no-repeat var(--th-bg,#2a0f14);display:block;grid-column:2}',
   ' html body #menu .mpanel{grid-column:1;border-radius:0!important;max-width:none!important;width:auto!important;height:100%;padding:48px 44px!important;overflow:auto;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}',
   ' #lobby:not(.hidden){display:grid!important;grid-template-columns:minmax(400px,520px) 1fr;padding:0!important;background:var(--th-bg,#2a0f14)!important;align-items:stretch!important;justify-content:stretch!important;backdrop-filter:none!important}',
   ' html body #lobby .lbox{grid-column:1;border-radius:0!important;max-width:none!important;width:auto!important;max-height:none!important;height:100%;padding:36px 40px!important;overflow:auto;box-sizing:border-box}',
   '}',
+  '@media(min-width:900px){html body #lobby:not(.hidden) .lbox .lchat{position:absolute;right:20px;top:20px;bottom:20px;width:min(380px,calc(100% - 580px));margin:0;padding:14px;border-radius:20px;background:rgba(28,10,14,.78)!important;border:1px solid rgba(255,220,160,.25)!important;backdrop-filter:blur(8px);display:flex;flex-direction:column;z-index:2}html body #lobby .lbox .lchat .chatBox{flex:1;min-height:0;display:flex;flex-direction:column}html body #lobby .lbox .lchat .chatList{flex:1;height:auto!important}}',
   '@media(max-width:899px){',
   ' #menu::before{background:rgba(20,6,10,.55)!important}',
   ' html body #menu .mpanel,html body #lobby .lbox{border-radius:20px!important;padding:22px 20px!important;max-width:460px!important;box-shadow:0 20px 50px rgba(0,0,0,.5)!important}',
@@ -54,22 +56,18 @@
     var m=$('#menu'), p=m&&$('.mpanel',m); if(!p) return;
     var sub=$('.sub',p), nameL=$('label[for=pname]',p), nameI=$('#pname',p);
     var nbL=$('label[for=nbots]',p), nbS=$('#nbots',p);
-    var cr=$('#createBtn',p), jn=$('#joinBtn',p), rs=$('#resumeBtn',p), go=$('#startBtn',p);
+    var cr=$('#createBtn',p), jn=$('#joinBtn',p), rs=$('#resumeBtn',p), startB=$('#startBtn',p);
     var more=document.createElement('div'); more.className='hl-more';
     ['#rulesBtn2','#soundBtn2','#hubBtn'].forEach(function(s){var e=$(s,p); if(e) more.appendChild(e)});
-    var tabs=document.createElement('div'); tabs.className='hl-tabs';
-    tabs.innerHTML='<button type="button" data-t="on">👥 Chơi với bạn bè</button><button type="button" data-t="bot">🤖 Chơi với máy</button>';
-    var pOn=document.createElement('div'); pOn.className='hl-pane'; pOn.dataset.t='on';
-    var pBot=document.createElement('div'); pBot.className='hl-pane'; pBot.dataset.t='bot';
-    [cr,jn,rs].forEach(function(e){ if(e){ e.style.gridColumn=''; pOn.appendChild(e);} });
-    [nbL,nbS,go].forEach(function(e){ if(e) pBot.appendChild(e); });
-    if(nbL) nbL.textContent='Số đối thủ máy';
+    var go=document.createElement('div'); go.className='hl-go';
+    if(cr){ cr.style.gridColumn=''; cr.textContent='👥 Tạo phòng'; go.appendChild(cr); }
+    if(startB){ startB.classList.remove('big'); startB.textContent='🤖 Chơi với máy'; go.appendChild(startB); }
+    if(rs) go.appendChild(rs);
+    if(jn){ jn.style.gridColumn=''; jn.classList.add('ghost'); go.appendChild(jn); }
+    var det=document.createElement('details'); det.className='hl-det'; det.innerHTML='<summary>Tuỳ chỉnh khi chơi với máy</summary>';
+    if(nbL){ nbL.textContent='Số đối thủ máy'; det.appendChild(nbL);} if(nbS) det.appendChild(nbS);
+    go.appendChild(det);
     var junk=$('.mgrid',p); if(junk) junk.remove();
-    p.appendChild(tabs); p.appendChild(pOn); p.appendChild(pBot); p.appendChild(more);
-    function set(t){ try{localStorage.setItem('bg-hrtab',t)}catch(e){}
-      [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.t===t)});
-      pOn.classList.toggle('on',t==='on'); pBot.classList.toggle('on',t==='bot'); }
-    tabs.onclick=function(e){var b=e.target.closest('button'); if(b) set(b.dataset.t)};
-    var t0='on'; try{t0=localStorage.getItem('bg-hrtab')||'on'}catch(e){} set(t0==='bot'?'bot':'on');
+    p.appendChild(go); p.appendChild(more);
   }};
 })();

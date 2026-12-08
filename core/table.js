@@ -68,7 +68,7 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero select option{color:#222}
     html body #tb-screen #tb-box.hero .tb-grid .tbtn:not(.pri),html body #tb-screen #tb-box.hero .tbtn:not(.pri){background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,220,160,.35)!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .tbtn.pri{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border:0!important;box-shadow:0 4px 0 var(--th-acc3,#b9741d)!important}
-    @media(min-width:1100px){
+    @media(min-width:900px){
     html body #tb-screen #tb-box.hero{position:relative}
     html body #tb-screen #tb-box.hero .tb-chatw{position:absolute;right:20px;bottom:20px;top:20px;width:min(380px,calc(100% - 490px));display:flex;flex-direction:column;padding:14px;border-radius:20px;background:rgba(28,10,14,.78);border:1px solid rgba(255,220,160,.25);backdrop-filter:blur(8px);z-index:2}
     html body #tb-screen #tb-box.hero .tb-chatw>label{margin:0 0 8px!important}

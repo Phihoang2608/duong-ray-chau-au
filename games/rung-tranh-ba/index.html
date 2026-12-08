@@ -426,6 +426,8 @@ body.inmenu #top,body.inmenu #tools,body.inmenu #sideOpen,body.inmenu #hand,body
 #menu .hp-pane{display:none;min-height:122px}#menu .hp-pane.on{display:block}
 #menu .hp input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:12px;border:1.5px solid #5a2a34;background:#3a1820;color:#fff;font:700 20px "Be Vietnam Pro",sans-serif;text-align:center}
 #menu .hp.rm{width:min(520px,94vw);text-align:center}#menu .hp.rm .fcs{width:100%;grid-template-columns:repeat(2,1fr)}#menu .hp.rm .mb{width:100%}#menu .hp.rm h2{margin:0 0 4px;color:#ffd77a;text-shadow:none;font-family:"Baloo 2",Georgia,serif}#menu .hp.rm .muted{color:#d9bfa6!important;text-shadow:none!important;margin-bottom:8px}#menu .hp button.fc{display:flex;margin:0;padding:12px 8px;border:2.5px solid var(--c);background:#3a1820;color:#f6e6d0}#menu .hp .fc small{color:#d9bfa6}#menu .hp .fc b{color:#fff}#menu .hp button.fc:hover{color:#f6e6d0}
+#menu .hp .hp-join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#menu .hp .hp-join input{margin:0}#menu .hp .hp-join button{margin:0;width:auto}
+#menu .hp-det{margin-top:12px;color:#d9bfa6}#menu .hp-det summary{cursor:pointer;font-size:13px;color:#d9bfa6!important}#menu .hp-det label{display:block;margin:8px 0 4px;font-size:13px}#menu .hp-det select{width:100%;padding:10px;border-radius:12px;border:1.5px solid #5a2a34;background:#3a1820;color:#fff;font:600 15px "Be Vietnam Pro",sans-serif}
 #menu .hp-err{margin-top:8px;color:#ffb4a0;font-size:13px;text-align:center}
 #menu .hp-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}#menu .hp-more button{margin-top:8px}
 @media(max-height:480px){#menu .hp{padding:10px 16px;width:min(460px,92vw)}#menu .hp .ttl{font-size:22px}#menu .hp .sub{display:none}#menu .hp button{padding:6px 10px;margin-top:5px}#menu .hp-pane{min-height:0}#menu .hp-tabs{margin-top:6px}}
@@ -3514,7 +3516,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 document.getElementById('tSnd').onclick = () => { auInit(); setSound(!AU.on); };
 
 /* ---------- MÀN HÌNH CHÍNH ---------- */
-let gameStarted = false, RTAB = (()=>{ try{ return localStorage.getItem('bg-hrtab')==='bot'?'bot':'on'; }catch(e){ return 'on'; } })();
+let gameStarted = false, RFAC = (()=>{ try{ return localStorage.getItem('rtb-fac')||'cat'; }catch(e){ return 'cat'; } })();
 const menuEl = document.getElementById('menu');
 const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quân đông, thống trị rừng.'], bird: ['Đội Chim', 'Đại Bàng: lập Sắc Lệnh, giữ kỷ luật, xây tổ.'], wood: ['Liên minh Rừng', 'Cáo, Thỏ, Chuột: gây thiện cảm, nổi dậy.'], vag: ['Lãng khách', 'Một mình phiêu lưu, làm nhiệm vụ, kết bạn hoặc thù.']};
 
@@ -3627,12 +3629,14 @@ setInterval(() => { if (NET.on) netPump(); }, 200);
 function menuStep(st){
   let h = '';
   if (st === 'home' || (st === 'online' && !NET.room && typeof PeerRoom !== 'undefined')){
-    const live = gameStarted && S && !S.over, tab = (st === 'online' || RTAB === 'on') ? 'on' : 'bot';
+    const live = gameStarted && S && !S.over;
     h = `<div class="hp"><div class="ttl">Rừng Tranh Bá</div><div class="sub">Bốn phe · bốn cách chơi · một cánh rừng để tranh giành</div>
       ${live ? '<button class="big" data-m="resume">▶ Tiếp tục ván</button>' : ''}
-      <div class="hp-tabs"><button data-m="tab:on" class="${tab === 'on' ? 'on' : ''}">👥 Chơi với bạn bè</button><button data-m="tab:bot" class="${tab === 'bot' ? 'on' : ''}">🤖 Chơi với máy</button></div>
-      <div class="hp-pane ${tab === 'on' ? 'on' : ''}"><button class="big" data-m="n:mk">➕ Tạo phòng</button><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào phòng bằng mã</button>${NET.err ? `<div class="hp-err">${NET.err}</div>` : ''}</div>
-      <div class="hp-pane ${tab === 'bot' ? 'on' : ''}"><button class="big" data-m="pick">⚔️ ${live ? 'Ván mới với máy' : 'Chơi với máy'}</button></div>
+      <button class="big" data-m="n:mk">👥 Tạo phòng</button>
+      <button data-m="bot">🤖 Chơi với máy</button>
+      <div class="hp-join"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào</button></div>
+      ${NET.err ? `<div class="hp-err">${NET.err}</div>` : ''}
+      <details class="hp-det"><summary>Tuỳ chỉnh khi chơi với máy</summary><label>Phe của bạn</label><select id="rfac">${FACS.map(f => `<option value="${f}" ${f === RFAC ? 'selected' : ''}>${MENU_F[f][0]}</option>`).join('')}</select></details>
       <div class="hp-more"><button data-m="guide">📖 Cách chơi</button><button data-m="snd">${AU.on ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt'}</button><button data-m="lite" style="grid-column:1/-1">${LITE ? '🟢 Máy yếu (2D): bật' : '⚪ Máy yếu (2D): tắt'}</button></div></div>`;
   }
   else if (st === 'pick') h = `<h2>Chọn phe của bạn</h2><div class="fcs">${FACS.map(f => `<button class="fc" data-f="${f}" style="--c:${FAC[f].css}"><img class="chi" src="${IMG.ch[f]}"><b>${MENU_F[f][0]}</b><small>${MENU_F[f][1]}</small></button>`).join('')}</div><div class="mb" style="margin-top:14px"><button data-m="home">← Quay lại</button></div>`;
@@ -3665,7 +3669,7 @@ menuEl.addEventListener('click', e => {
   if (b.dataset.f) return startPlay(b.dataset.f);
   const m = b.dataset.m;
   if (m && m.startsWith('n:')) return netClick(m.slice(2));
-  if (m && m.startsWith('tab:')){ RTAB = m.slice(4); try{ localStorage.setItem('bg-hrtab', RTAB); }catch(e){} NET.err = ''; return menuStep('home'); }
+  if (m === 'bot'){ const sel = document.getElementById('rfac'); if (sel){ RFAC = sel.value; try{ localStorage.setItem('rtb-fac', RFAC); }catch(e){} } return startPlay(FACS.includes(RFAC) ? RFAC : 'cat'); }
   if (m === 'lite'){ setLite(!LITE); menuStep('home'); return; }
   if (m === 'resume') hideMenu(); else if (m === 'snd'){ setSound(!AU.on); menuStep('home'); }
   else if (m === 'to2d') window.open('https://phihoang2608.github.io/duong-ray-chau-au/games/rung-tranh-ba/index.html', '_blank');
