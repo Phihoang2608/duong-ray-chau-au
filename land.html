@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="pwa/apple-icon.png">
+<title>1 Ván Board Game</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0f17;overscroll-behavior:none;touch-action:none}
+#f{position:fixed;top:0;left:0;border:0;display:block;background:#0b0f17;transform-origin:0 0}
+</style>
+</head>
+<body>
+<iframe id="f" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; display-capture; screen-wake-lock; web-share" allowfullscreen></iframe>
+<script>
+/* Khung ngang cho điện thoại: mọi trang của web chạy trong iframe này.
+   Máy cầm dọc → iframe xoay 90° và có kích thước của màn ngang, nên trang bên trong luôn bố cục ngang. */
+(function(){
+  var f=document.getElementById('f');
+  var raw=''; try{ raw=decodeURIComponent(location.hash.slice(1)); }catch(e){}
+  var url='index.html';
+  try{ var u=new URL(raw||'index.html', location.href); if(u.origin===location.origin) url=u.href; }catch(e){}
+  f.src=url;
+  function size(){
+    var w=window.innerWidth, h=window.innerHeight;
+    if(h>w){ /* dọc: xoay theo chiều kim đồng hồ, cạnh dài thành chiều ngang */
+      f.style.width=h+'px'; f.style.height=w+'px'; f.style.transform='translateX('+w+'px) rotate(90deg)';
+    } else { f.style.width=w+'px'; f.style.height=h+'px'; f.style.transform='none'; }
+  }
+  size(); addEventListener('resize',function(){ size(); setTimeout(size,250); });
+  addEventListener('orientationchange',function(){ setTimeout(size,250); });
+  /* giữ địa chỉ trang đang xem để tải lại vẫn đúng chỗ, đồng bộ tiêu đề */
+  f.addEventListener('load',function(){ try{ var w=f.contentWindow; history.replaceState(null,'','#'+encodeURIComponent(w.location.href)); document.title=w.document.title||document.title;
+      var tc=w.document.querySelector('meta[name="theme-color"]'); if(tc) document.querySelector('meta[name="theme-color"]').content=tc.content;
+      w.addEventListener('hashchange',function(){ try{ history.replaceState(null,'','#'+encodeURIComponent(w.location.href)); }catch(e){} });
+    }catch(e){} });
+  /* Android: chạm lần đầu → toàn màn hình + khoá ngang (iPhone không hỗ trợ, vẫn dùng khung xoay) */
+  window.__landLock=function(){
+    var d=document.documentElement, rq=d.requestFullscreen||d.webkitRequestFullscreen;
+    var lock=function(){ try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} setTimeout(size,300); };
+    try{ if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){ var p=rq.call(d,{navigationUI:'hide'}); if(p&&p.then) p.then(lock,lock); else lock(); } else lock(); }catch(e){ lock(); }
+  };
+})();
+</script>
+</body>
+</html>
