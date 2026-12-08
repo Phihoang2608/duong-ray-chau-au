@@ -1,16 +1,16 @@
-/* ===================== BANG! MIỀN VIỄN TÂY — LUẬT CHƠI + MÁY ===================== */
+/* ===================== BẮN! MIỀN VIỄN TÂY — LUẬT CHƠI + MÁY ===================== */
 // Bộ 80 lá: 63 lá nâu (dùng ngay) + 17 lá xanh (đặt trước mặt).
 const BG_TYPES=[
-  {k:'bang',n:25,blue:0,name:'BANG!',sh:'Bắn 1 người trong tầm súng'},
-  {k:'missed',n:12,blue:0,name:'Trượt rồi!',sh:'Né 1 phát BANG!'},
+  {k:'bang',n:25,blue:0,name:'BẮN!',sh:'Bắn 1 người trong tầm súng'},
+  {k:'missed',n:12,blue:0,name:'Trượt rồi!',sh:'Né 1 phát BẮN!'},
   {k:'beer',n:6,blue:0,name:'Bia',sh:'Hồi 1 máu'},
   {k:'panic',n:4,blue:0,name:'Đe dọa',sh:'Lấy 1 lá của người ở khoảng cách 1'},
   {k:'cat',n:4,blue:0,name:'Quậy phá',sh:'Bắt 1 người bỏ 1 lá'},
   {k:'stage',n:2,blue:0,name:'Xe ngựa',sh:'Rút 2 lá'},
   {k:'wells',n:1,blue:0,name:'Chuyến hàng lớn',sh:'Rút 3 lá'},
-  {k:'gatling',n:1,blue:0,name:'Súng máy',sh:'BANG! tất cả người khác'},
-  {k:'indians',n:2,blue:0,name:'Bộ lạc tấn công',sh:'Mỗi người bỏ 1 BANG! hoặc mất 1 máu'},
-  {k:'duel',n:3,blue:0,name:'Đấu súng',sh:'Thay nhau bỏ BANG!, ai hết trước mất 1 máu'},
+  {k:'gatling',n:1,blue:0,name:'Súng máy',sh:'BẮN! tất cả người khác'},
+  {k:'indians',n:2,blue:0,name:'Bộ lạc tấn công',sh:'Mỗi người bỏ 1 BẮN! hoặc mất 1 máu'},
+  {k:'duel',n:3,blue:0,name:'Đấu súng',sh:'Thay nhau bỏ BẮN!, ai hết trước mất 1 máu'},
   {k:'store',n:2,blue:0,name:'Chợ phiên',sh:'Lật bài, mỗi người chọn 1 lá'},
   {k:'saloon',n:1,blue:0,name:'Quán rượu',sh:'Mọi người hồi 1 máu'},
   {k:'barrel',n:2,blue:1,name:'Thùng gỗ',sh:'Bị bắn: rút thử, ra ♥ là né'},
@@ -18,29 +18,29 @@ const BG_TYPES=[
   {k:'mustang',n:2,blue:1,name:'Ngựa chiến',sh:'Người khác nhìn bạn xa hơn 1'},
   {k:'jail',n:3,blue:1,name:'Nhà tù',sh:'Nhốt 1 người: rút thử ♥ mới thoát'},
   {k:'dyn',n:1,blue:1,name:'Thuốc nổ',sh:'Rút thử ♠2–9 là nổ, mất 3 máu'},
-  {k:'volc',n:2,blue:1,name:'Súng liên thanh',sh:'Tầm 1, bắn BANG! không giới hạn',gun:1},
+  {k:'volc',n:2,blue:1,name:'Súng liên thanh',sh:'Tầm 1, bắn BẮN! không giới hạn',gun:1},
   {k:'scho',n:3,blue:1,name:'Súng lục',sh:'Tầm bắn 2',gun:2},
   {k:'remi',n:1,blue:1,name:'Súng trường',sh:'Tầm bắn 3',gun:3},
   {k:'carb',n:1,blue:1,name:'Súng các-bin',sh:'Tầm bắn 4',gun:4},
   {k:'winc',n:1,blue:1,name:'Súng bắn tỉa',sh:'Tầm bắn 5',gun:5},
   // ===== Bản mở rộng "Dodge City" (thiết kế riêng) =====
   {k:'dodge',n:3,blue:0,x:1,name:'Né Nhanh',sh:'Như Trượt rồi!, rút thêm 1 lá'},
-  {k:'punch',n:3,blue:0,x:1,name:'Cú Đấm',sh:'BANG! người ở khoảng cách 1'},
-  {k:'longshot',n:2,blue:0,x:1,name:'Phát Bắn Tầm Xa',sh:'BANG! bất kỳ ai, mọi khoảng cách'},
+  {k:'punch',n:3,blue:0,x:1,name:'Cú Đấm',sh:'BẮN! người ở khoảng cách 1'},
+  {k:'longshot',n:2,blue:0,x:1,name:'Phát Bắn Tầm Xa',sh:'BẮN! bất kỳ ai, mọi khoảng cách'},
   {k:'whisky',n:2,blue:0,x:1,name:'Rượu Mạnh',sh:'Hồi 2 máu'},
   {k:'tequila',n:2,blue:0,x:1,name:'Rượu Tequila',sh:'Cho 1 người khác hồi 1 máu'},
   {k:'brawl',n:2,blue:0,x:1,name:'Ẩu Đả',sh:'Mọi người khác bỏ 1 lá trên tay'},
   {k:'rag',n:2,blue:0,x:1,name:'Bàn Tay Nhanh',sh:'Lấy 1 lá của ai cũng được, không kể khoảng cách'},
   {k:'pony',n:2,blue:0,x:1,name:'Ngựa Trạm',sh:'Rút 3 lá'},
-  {k:'plate',n:3,blue:1,x:1,name:'Giáp Sắt',sh:'Tự chắn 1 phát BANG!, rồi bị bỏ'},
+  {k:'plate',n:3,blue:1,x:1,name:'Giáp Sắt',sh:'Tự chắn 1 phát BẮN!, rồi bị bỏ'},
   {k:'calumet',n:1,blue:1,x:1,name:'Ống Điếu Hòa Bình',sh:'Miễn nhiễm Bộ lạc tấn công và Súng máy'}];
 // Sự kiện: High Noon (đổi mỗi vòng, áp dụng cho cả bàn) và A Fistful of Cards (đổi mỗi lượt, áp dụng cho người đang đi)
 const BG_HN=[
   {k:'noon',n:'Chính Ngọ',d:'Đầu lượt của mỗi người, người đó mất 1 máu.'},
   {k:'thirst',n:'Cơn Khát',d:'Rút bài đầu lượt chỉ được 1 lá.'},
   {k:'train',n:'Tàu Đến Ga',d:'Rút bài đầu lượt được 3 lá.'},
-  {k:'shootout',n:'Cuộc Đấu Súng',d:'Mỗi lượt được bắn tối đa 2 BANG!.'},
-  {k:'sermon',n:'Buổi Giảng Đạo',d:'Không ai được đánh BANG! trong lượt của mình.'},
+  {k:'shootout',n:'Cuộc Đấu Súng',d:'Mỗi lượt được bắn tối đa 2 BẮN!.'},
+  {k:'sermon',n:'Buổi Giảng Đạo',d:'Không ai được đánh BẮN! trong lượt của mình.'},
   {k:'bless',n:'Phước Lành',d:'Mọi lá "rút thử" đều tính là ♥.'},
   {k:'curse',n:'Lời Nguyền',d:'Mọi lá "rút thử" đều tính là ♠.'},
   {k:'feast',n:'Ngày Hội Bia',d:'Bia hồi thêm 1 máu.'},
@@ -49,8 +49,8 @@ const BG_HN=[
 const BG_FC=[
   {k:'lucky',n:'Ngày May Mắn',d:'Lượt này rút bài đầu lượt được 3 lá.'},
   {k:'hard',n:'Ngày Khó Khăn',d:'Lượt này rút bài đầu lượt chỉ được 1 lá.'},
-  {k:'trigger',n:'Ngón Tay Nhanh',d:'Lượt này được bắn tối đa 2 BANG!.'},
-  {k:'peace',n:'Ngày Hòa Bình',d:'Lượt này không được đánh BANG!.'},
+  {k:'trigger',n:'Ngón Tay Nhanh',d:'Lượt này được bắn tối đa 2 BẮN!.'},
+  {k:'peace',n:'Ngày Hòa Bình',d:'Lượt này không được đánh BẮN!.'},
   {k:'feast',n:'Tiệc Mừng',d:'Lượt này Bia hồi thêm 1 máu.'},
   {k:'tax',n:'Thu Thuế',d:'Đầu lượt phải bỏ 1 lá trên tay (nếu có).'},
   {k:'medic',n:'Thầy Thuốc Ghé Qua',d:'Đầu lượt hồi 1 máu.'},
@@ -64,7 +64,7 @@ const BG_ROLES={4:['sher','ren','out','out'],5:['sher','ren','out','out','dep'],
 const BG_CHARS=[
   {k:'bart',n:'Gã Lì Đòn',hp:4,ab:'Mỗi lần mất 1 máu, rút 1 lá từ chồng bài.'},
   {k:'black',n:'Kẻ Đỏ Bài',hp:4,ab:'Khi rút bài đầu lượt, lật lá thứ hai cho mọi người xem: nếu là ♥ hoặc ♦ thì rút thêm 1 lá.'},
-  {k:'cala',n:'Cô Nàng Hai Súng',hp:4,ab:'Dùng BANG! như Trượt rồi! và Trượt rồi! như BANG!.'},
+  {k:'cala',n:'Cô Nàng Hai Súng',hp:4,ab:'Dùng BẮN! như Trượt rồi! và Trượt rồi! như BẮN!.'},
   {k:'gringo',n:'Gã Báo Thù',hp:3,ab:'Mỗi lần mất 1 máu vì người khác, rút ngẫu nhiên 1 lá trên tay người đó.'},
   {k:'jesse',n:'Kẻ Móc Túi',hp:4,ab:'Lá đầu tiên khi rút bài có thể lấy ngẫu nhiên từ tay một người chơi.'},
   {k:'jour',n:'Lão Né Đạn',hp:4,ab:'Luôn như có sẵn một Thùng gỗ: bị bắn thì rút thử, ra ♥ là né.'},
@@ -74,10 +74,10 @@ const BG_CHARS=[
   {k:'pedro',n:'Gã Nhặt Bài',hp:4,ab:'Lá đầu tiên khi rút bài có thể lấy lá trên cùng của chồng bỏ.'},
   {k:'rose',n:'Nữ Xạ Thủ',hp:4,ab:'Luôn như có sẵn một Ống ngắm: bạn nhìn người khác gần hơn 1.'},
   {k:'sid',n:'Thầy Thuốc Rong',hp:4,ab:'Bỏ 2 lá bất kỳ để hồi 1 máu, lúc nào cũng được.'},
-  {k:'slab',n:'Sát Thủ Lạnh Lùng',hp:4,ab:'Người bị bạn bắn BANG! phải dùng 2 lá Trượt rồi! mới né được.'},
+  {k:'slab',n:'Sát Thủ Lạnh Lùng',hp:4,ab:'Người bị bạn bắn BẮN! phải dùng 2 lá Trượt rồi! mới né được.'},
   {k:'suzy',n:'Cô Chủ Quán',hp:4,ab:'Hễ trên tay hết bài là rút ngay 1 lá.'},
   {k:'vult',n:'Lão Kền Kền',hp:4,ab:'Khi có người chết, lấy hết bài trên tay và trước mặt người đó.'},
-  {k:'willy',n:'Cậu Bé Súng Nhanh',hp:4,ab:'Được bắn bao nhiêu BANG! tùy thích trong lượt của mình.'},
+  {k:'willy',n:'Cậu Bé Súng Nhanh',hp:4,ab:'Được bắn bao nhiêu BẮN! tùy thích trong lượt của mình.'},
   // 12 nhân vật của bản mở rộng Dodge City
   {k:'miner',n:'Thợ Mỏ Vàng',hp:4,x:1,ab:'Khi rút bài đầu lượt mà trên tay còn ≤ 1 lá, rút thêm 1 lá.'},
   {k:'cardsharp',n:'Tay Bài Lão Luyện',hp:4,x:1,ab:'Cuối lượt được giữ thêm 1 lá (tối đa số máu + 1).'},
@@ -88,7 +88,7 @@ const BG_CHARS=[
   {k:'gambler',n:'Con Bạc Liều',hp:4,x:1,ab:'Mỗi lần "rút thử" thất bại, rút 1 lá.'},
   {k:'vet',n:'Cựu Binh Nội Chiến',hp:5,x:1,ab:'Không thể bị tống vào Nhà tù.'},
   {k:'barkeep',n:'Bà Chủ Quán Bar',hp:4,x:1,ab:'Khi bạn mở Quán rượu, bạn hồi thêm 1 máu.'},
-  {k:'lefty',n:'Tay Súng Thuận Trái',hp:4,x:1,ab:'Được bắn tối đa 2 BANG! mỗi lượt.'},
+  {k:'lefty',n:'Tay Súng Thuận Trái',hp:4,x:1,ab:'Được bắn tối đa 2 BẮN! mỗi lượt.'},
   {k:'underdog',n:'Kẻ Yếu Thế',hp:4,x:1,ab:'Đầu lượt, nếu bạn ít máu nhất bàn (không hòa), hồi 1 máu.'},
   {k:'tinker',n:'Thợ Sửa Súng',hp:4,x:1,ab:'Khi rút bài đầu lượt, nếu chưa có súng thì rút thêm 1 lá.'}];
 const BG_SUIT={h:'♥',d:'♦',c:'♣',s:'♠'};
@@ -155,7 +155,7 @@ const BG=(()=>{
   const rmEq=(P,id)=>{ const k=P.eq.indexOf(id); if(k<0) return false; P.eq.splice(k,1); return true; };
   const isBang=(P,id)=>kOf(id)==='bang'||(P.ch==='cala'&&kOf(id)==='missed');
   const isMiss=(P,id)=>kOf(id)==='missed'||kOf(id)==='dodge'||(P.ch==='cala'&&kOf(id)==='bang');
-  // số BANG! tối đa mỗi lượt (Infinity = không giới hạn; 0 = bị cấm)
+  // số BẮN! tối đa mỗi lượt (Infinity = không giới hạn; 0 = bị cấm)
   const bangCap=(S,i)=>{ if(S.evH==='sermon'||(S.evF==='peace'&&S.turn===i)) return 0; if(S.P[i].ch==='willy'||eqK(S.P[i],'volc')!=null) return Infinity; return (S.P[i].ch==='lefty'||S.evH==='shootout'||(S.evF==='trigger'&&S.turn===i))?2:1; };
   const unlimited=(S,i)=>bangCap(S,i)===Infinity;
   const limit=(S,i)=>S.P[i].life+(S.P[i].ch==='cardsharp'?1:0);
@@ -263,8 +263,8 @@ const BG=(()=>{
       if(p.k==='shot'){ if(p.got>=p.need){ ev(S,{k:'dodge',seat:p.who}); nextQ(S,t); continue; }
         const have=W.hand.filter(id=>isMiss(W,id)).length; if(have<needMiss(S)){ hitShot(S,t); continue; }
         S.step='resp'; return; }
-      if(p.k==='ind'){ if(!W.hand.some(id=>isBang(W,id))){ log(S,'🏹 '+nm(S,p.who)+' không có BANG!, mất 1 máu.'); hurt(S,p.who,1,p.from,t); nextQ(S,t); continue; } S.step='resp'; return; }
-      if(p.k==='duel'){ if(!W.hand.some(id=>isBang(W,id))){ const o=p.who===p.a?p.b:p.a; log(S,'⚔️ '+nm(S,p.who)+' hết BANG!, thua đấu súng và mất 1 máu.'); hurt(S,p.who,1,o,t); S.pend=null; continue; } S.step='resp'; return; }
+      if(p.k==='ind'){ if(!W.hand.some(id=>isBang(W,id))){ log(S,'🏹 '+nm(S,p.who)+' không có BẮN!, mất 1 máu.'); hurt(S,p.who,1,p.from,t); nextQ(S,t); continue; } S.step='resp'; return; }
+      if(p.k==='duel'){ if(!W.hand.some(id=>isBang(W,id))){ const o=p.who===p.a?p.b:p.a; log(S,'⚔️ '+nm(S,p.who)+' hết BẮN!, thua đấu súng và mất 1 máu.'); hurt(S,p.who,1,o,t); S.pend=null; continue; } S.step='resp'; return; }
       S.pend=null; } }
   function hitShot(S,t){ const p=S.pend; log(S,'🔫 '+nm(S,p.who)+' trúng đạn, mất 1 máu.'); hurt(S,p.who,1,p.from,t); nextQ(S,t); }
   function nextQ(S,t){ const p=S.pend; if(!p) return; if(p.q&&p.q.length){ const nx=p.q.shift(); if(p.k==='shot'){ p.who=nx; p.got=0; p.need=1; S.turnAt=t; autoBarrel(S); } else { p.who=nx; S.turnAt=t; } return; } S.pend=null; }
@@ -295,7 +295,7 @@ const BG=(()=>{
   function play(S,i,id,tg,tc,t){ const P=S.P[i], k=kOf(id), who=nm(S,i);
     rmHand(P,id); S.flip=null;
     const T=tg!=null?S.P[tg]:null;
-    if(tg!=null&&isShot(P,id)){ P.bangs++; S.stats[i].bang++; hostile(S,i,tg); disc(S,id); log(S,'🔫 '+who+' bắn BANG! vào '+nm(S,tg)+'.'); ev(S,{k:'bang',seat:i,tg,id}); beginShot(S,i,tg,'bang',t); settle(S,t); return; }
+    if(tg!=null&&isShot(P,id)){ P.bangs++; S.stats[i].bang++; hostile(S,i,tg); disc(S,id); log(S,'🔫 '+who+' bắn BẮN! vào '+nm(S,tg)+'.'); ev(S,{k:'bang',seat:i,tg,id}); beginShot(S,i,tg,'bang',t); settle(S,t); return; }
     switch(k){
       case 'beer': disc(S,id); P.life=Math.min(P.max,P.life+1+(P.ch==='priest'?1:0)+(S.evH==='feast'||S.evF==='feast'?1:0)); S.stats[i].beer++; log(S,'🍺 '+who+' uống Bia, hồi 1 máu.'); ev(S,{k:'beer',seat:i,id}); break;
       case 'panic': case 'cat': case 'rag': { disc(S,id); hostile(S,i,tg); let got;
@@ -360,11 +360,11 @@ const BG=(()=>{
             ids.forEach(id=>{ rmHand(P,id); disc(S,id); }); ids.forEach(id=>{ if(kOf(id)==='dodge') draw(S,seat,1); }); if(P.ch==='drover') draw(S,seat,ids.length); S.stats[seat].miss+=ids.length; p.got+=ids.length; log(S,'💨 '+nm(S,seat)+' né được: Trượt rồi!'); ev(S,{k:'miss',seat,ids}); settle(S,t); return true; }
           return false; }
         if(p.k==='ind'){ if(a.t==='take'){ log(S,'🏹 '+nm(S,seat)+' chịu mất 1 máu.'); hurt(S,seat,1,p.from,t); nextQ(S,t); settle(S,t); return true; }
-          if(a.t==='giveb'){ if(!P.hand.includes(a.id)||!isBang(P,a.id)) return false; rmHand(P,a.id); disc(S,a.id); log(S,'🏹 '+nm(S,seat)+' bỏ 1 BANG! đuổi Bộ lạc.'); ev(S,{k:'giveb',seat,id:a.id}); nextQ(S,t); settle(S,t); return true; }
+          if(a.t==='giveb'){ if(!P.hand.includes(a.id)||!isBang(P,a.id)) return false; rmHand(P,a.id); disc(S,a.id); log(S,'🏹 '+nm(S,seat)+' bỏ 1 BẮN! đuổi Bộ lạc.'); ev(S,{k:'giveb',seat,id:a.id}); nextQ(S,t); settle(S,t); return true; }
           return false; }
         if(p.k==='duel'){ const o=seat===p.a?p.b:p.a;
           if(a.t==='take'){ log(S,'⚔️ '+nm(S,seat)+' chịu thua đấu súng, mất 1 máu.'); hurt(S,seat,1,o,t); S.pend=null; settle(S,t); return true; }
-          if(a.t==='giveb'){ if(!P.hand.includes(a.id)||!isBang(P,a.id)) return false; rmHand(P,a.id); disc(S,a.id); log(S,'⚔️ '+nm(S,seat)+' bắn trả BANG!'); ev(S,{k:'giveb',seat,id:a.id}); p.who=o; S.turnAt=t; settle(S,t); return true; }
+          if(a.t==='giveb'){ if(!P.hand.includes(a.id)||!isBang(P,a.id)) return false; rmHand(P,a.id); disc(S,a.id); log(S,'⚔️ '+nm(S,seat)+' bắn trả BẮN!'); ev(S,{k:'giveb',seat,id:a.id}); p.who=o; S.turnAt=t; settle(S,t); return true; }
           return false; }
         return false; }
       case 'store': { const st=S.store; if(!st||st.who!==seat||a.t!=='pick'||!st.ids.includes(a.id)) return false;
@@ -407,7 +407,7 @@ const BG=(()=>{
       case 'kit': return {t:'kit',keep:S.kit.slice().sort((a,b)=>VAL[kOf(b)]-VAL[kOf(a)]).slice(0,Math.min(S.kitKeep||2,S.kit.length))};
       case 'resp': { const p=S.pend; if(!p||p.who!==seat) return null;
         if(p.k==='shot'){ const ms=P.hand.filter(id=>isMiss(P,id)); const n=p.need-p.got; if(ms.length>=n) return {t:'miss',ids:ms.slice(0,n)}; return {t:'take'}; }
-        const bs=P.hand.filter(id=>isBang(P,id)); if(bs.length){ // Cô Nàng ưu tiên bỏ BANG! giữ Trượt
+        const bs=P.hand.filter(id=>isBang(P,id)); if(bs.length){ // Cô Nàng ưu tiên bỏ BẮN! giữ Trượt
           const pick=bs.find(id=>kOf(id)==='bang')||bs[0]; if(L==='easy'&&Math.random()<.2&&P.life>2) return {t:'take'}; return {t:'giveb',id:pick}; }
         return {t:'take'}; }
       case 'store': { const st=S.store; if(!st||st.who!==seat) return null; const pick=st.ids.slice().sort((a,b)=>VAL[kOf(b)]-VAL[kOf(a)])[L==='easy'?Math.floor(Math.random()*st.ids.length):0]; return {t:'pick',id:pick}; }
@@ -456,7 +456,7 @@ const BG=(()=>{
       if(L==='easy'||e>f||(P.role==='out')||(e>=1&&f===0)) if((a=tryP(id))) return a; }
     // đấu súng
     if(has('duel')){ const bangs=H.filter(id=>isBang(P,id)).length; const e=bestTarget(S,i,os,L); if(e!=null&&(bangs>=2||L==='easy'||S.P[e].hand.length<=1)) if((a=tryP(has('duel'),e))) return a; }
-    // BANG!
+    // BẮN!
     const bangIds=H.filter(id=>isShot(P,id));
     if(bangIds.length&&P.bangs<bangCap(S,i)){ for(const id of bangIds.slice().sort((x,y)=>(kOf(x)==='bang'?0:1)-(kOf(y)==='bang'?0:1))){
         const inR=os.filter(j=>canPlay(S,i,id,j)); const e=bestTarget(S,i,inR,L); if(e!=null&&(a=tryP(id,e))) return a; } }

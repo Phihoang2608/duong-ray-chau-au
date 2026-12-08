@@ -1,4 +1,4 @@
-/* ===================== BANG! — ÂM THANH & NHẠC MIỀN TÂY (tổng hợp bằng Web Audio) ===================== */
+/* ===================== BẮN! — ÂM THANH & NHẠC MIỀN TÂY (tổng hợp bằng Web Audio) ===================== */
 const BGS=(()=>{
   let C=null, OUT=null, REV=null, ECHO=null, MUS=null, musOn=true, musTimer=null, musNext=0, musStep=0;
   const ok=()=>typeof SFX!=='undefined'&&SFX.on!==false&&SFX.ctx&&SFX.ctx.state==='running';

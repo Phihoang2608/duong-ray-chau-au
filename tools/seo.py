@@ -10,44 +10,44 @@ TODAY = datetime.date.today().isoformat()
 
 # id: (tên game, tiêu đề tìm kiếm, mô tả, số người, thể loại, ảnh og, gợi ý từ khóa luật)
 G = {
- 'da-quy': ('Thương Nhân Đá Quý', 'Thương Nhân Đá Quý – chơi board game kiểu Splendor online',
-   'Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, đủ 90 lá theo bộ gốc Splendor. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.', '2–4', 'Board game chiến thuật', 'assets/cover-16x9.jpg', 'Splendor'),
- 'duong-ray-chau-au': ('Đường Ray Châu Âu', 'Đường Ray Châu Âu – Ticket to Ride Europe online tiếng Việt',
-   'Chơi Đường Ray Châu Âu online miễn phí: gom bài toa tàu, chiếm tuyến đường sắt, nối các thành phố châu Âu. Lối chơi kiểu Ticket to Ride Europe, chơi cùng bạn bè.', '2–5', 'Board game xây đường', 'assets/og.jpg', 'Ticket to Ride Europe'),
- 'duong-ray-bac-my': ('Đường Ray Bắc Mỹ', 'Đường Ray Bắc Mỹ – Ticket to Ride online tiếng Việt',
-   'Chơi Đường Ray Bắc Mỹ online miễn phí: chinh phục mạng đường sắt từ Vancouver đến La Habana. Lối chơi kiểu Ticket to Ride, chơi cùng bạn bè hoặc máy.', '2–5', 'Board game xây đường', 'assets/cover.jpg', 'Ticket to Ride'),
- 'dao-khai-hoang': ('Đảo Khai Hoang', 'Đảo Khai Hoang – board game kiểu Catan online',
-   'Chơi Đảo Khai Hoang online miễn phí: đổ xúc xắc lấy tài nguyên, xây làng, thành phố, mở đường và trao đổi. Lối chơi kiểu Catan, chơi cùng bạn bè.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Catan'),
- 'bang': ('Bang! Miền Viễn Tây', 'Bang! Miền Viễn Tây – chơi Bang online tiếng Việt',
-   'Chơi Bang! online tiếng Việt miễn phí: Cảnh sát trưởng, Phó, Thổ phỉ, Kẻ phản bội với vai bí mật và 16 nhân vật. Chơi 4–7 người cùng bạn bè.', '4–7', 'Game bài vai trò ẩn', 'assets/cover.jpg', 'Bang'),
+ 'da-quy': ('Thương Nhân Đá Quý', 'Thương Nhân Đá Quý – board game buôn đá quý online',
+   'Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, 90 thẻ phát triển. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.', '2–4', 'Board game chiến thuật', 'assets/cover-16x9.jpg', 'Splendor'),
+ 'duong-ray-chau-au': ('Đường Ray Châu Âu', 'Đường Ray Châu Âu – board game xây đường sắt online tiếng Việt',
+   'Chơi Đường Ray Châu Âu online miễn phí: gom bài toa tàu, chiếm tuyến đường sắt, nối các thành phố châu Âu. Có ga tàu, đường hầm, phà, chơi cùng bạn bè.', '2–5', 'Board game xây đường', 'assets/og.jpg', 'Ticket to Ride Europe'),
+ 'duong-ray-bac-my': ('Đường Ray Bắc Mỹ', 'Đường Ray Bắc Mỹ – board game đường sắt online tiếng Việt',
+   'Chơi Đường Ray Bắc Mỹ online miễn phí: chinh phục mạng đường sắt từ Vancouver đến La Habana. Chơi cùng bạn bè hoặc máy.', '2–5', 'Board game xây đường', 'assets/cover.jpg', 'Ticket to Ride'),
+ 'dao-khai-hoang': ('Đảo Khai Hoang', 'Đảo Khai Hoang – board game xây làng, trao đổi tài nguyên online',
+   'Chơi Đảo Khai Hoang online miễn phí: đổ xúc xắc lấy tài nguyên, xây làng, thành phố, mở đường và trao đổi. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Catan'),
+ 'bang': ('Miền Viễn Tây', 'Miền Viễn Tây – game bài đấu súng vai trò ẩn online tiếng Việt',
+   'Chơi Miền Viễn Tây online tiếng Việt miễn phí: Cảnh sát trưởng, Phó, Thổ phỉ, Kẻ phản bội với vai bí mật và 16 nhân vật. Chơi 4–7 người cùng bạn bè.', '4–7', 'Game bài vai trò ẩn', 'assets/cover.jpg', 'Bang'),
  'tien-len': ('Tú Lơ Khơ (Tiến Lên)', 'Tiến Lên Miền Nam online – đánh bài Tú Lơ Khơ với bạn bè',
    'Chơi Tiến Lên miền Nam (Tú Lơ Khơ) online miễn phí với bạn bè: chặt heo bằng tứ quý, đôi thông. Chơi giải trí, không dùng tiền thật.', '2–4', 'Game bài', 'assets/cover.jpg', 'Tiến Lên'),
  'poker': ("Poker Texas Hold'em", "Poker Texas Hold'em online miễn phí với bạn bè",
    "Chơi Poker Texas Hold'em online miễn phí: 2 lá tẩy, 5 lá chung, 4 vòng tố. Tạo phòng chơi với bạn bè, chơi giải trí, không dùng tiền thật.", '2–8', 'Game bài', 'assets/cover.jpg', 'Poker'),
- 'side-effects': ('Side Effects', 'Side Effects – game bài tâm lý online tiếng Việt',
-   'Chơi Side Effects online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
- 'meo-no': ('Mèo Nổ', 'Mèo Nổ online – Exploding Kittens tiếng Việt',
-   'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Lối chơi kiểu Exploding Kittens, chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
- 'the-gang': ('Băng Cướp (The Gang)', 'Băng Cướp (The Gang) – game poker hợp tác online',
-   'Chơi Băng Cướp (The Gang) online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
+ 'side-effects': ('Tác Dụng Phụ', 'Tác Dụng Phụ – game bài tâm lý online tiếng Việt',
+   'Chơi Tác Dụng Phụ online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
+ 'meo-no': ('Mèo Nổ', 'Mèo Nổ online – game bài né bom tiếng Việt',
+   'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
+ 'the-gang': ('Băng Cướp', 'Băng Cướp – game poker hợp tác online',
+   'Chơi Băng Cướp online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
  'ma-soi': ('Ma Sói', 'Ma Sói online tiếng Việt – chơi với bạn bè, quản trò tự động',
    'Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.', '5–12', 'Game suy luận', 'assets/cover.jpg', 'Werewolf'),
- 'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài kiểu Scout online',
-   'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Lối chơi kiểu Scout.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
- 'lat-7': ('Lật 7', 'Lật 7 – game bài đẩy vận may kiểu Flip 7 online',
-   'Chơi Lật 7 online miễn phí: rút thêm hay dừng lại, gom số khác nhau, trùng số là bùng, Lật 7 thưởng 15 điểm. Lối chơi kiểu Flip 7, 3–8 người, thêm máy nếu thiếu.', '3–8', 'Game bài', 'assets/cover.jpg', 'Flip 7'),
+ 'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài xếp bộ online',
+   'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Chơi cùng bạn bè hoặc máy.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'lat-7': ('Lật 7', 'Lật 7 – game bài đẩy vận may online',
+   'Chơi Lật 7 online miễn phí: rút thêm hay dừng lại, gom số khác nhau, trùng số là bùng, Lật 7 thưởng 15 điểm. 3–8 người, thêm máy nếu thiếu.', '3–8', 'Game bài', 'assets/cover.jpg', 'Flip 7'),
  'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',
    'Chơi Rừng Tranh Bá online: 4 phe Mèo, Chim, Liên Minh, Lang Thang với 4 cách chơi khác nhau trên cùng bản đồ rừng, đạt 30 điểm để thắng. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Root'),
  'thuyen-truong': ('Thuyền Trưởng Lật Thẻ', 'Thuyền Trưởng Lật Thẻ – game thẻ hải tặc lật và xếp cột online',
    'Chơi Thuyền Trưởng Lật Thẻ online miễn phí: rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. 2–5 người, thêm máy nếu thiếu người.', '2–5', 'Game thẻ', 'assets/cover.jpg', 'Lật thẻ hải tặc'),
- 'co-ty-phu': ('Cờ Tỷ Phú', 'Cờ Tỷ Phú – game mua đất kiểu Monopoly online',
-   'Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. Luật Monopoly chuẩn, 2–6 người.', '2–6', 'Board game kinh tế', 'assets/cover.jpg', 'Monopoly'),
- 'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game kiểu Harmonies online',
-   'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật. Lối chơi kiểu Harmonies, có bản mở rộng.', '2–4', 'Board game xếp ô', 'assets/cover.jpg', 'Harmonies'),
- 'tiec-sushi': ('Tiệc Sushi Chuyền Tay', 'Tiệc Sushi Chuyền Tay – Sushi Go online tiếng Việt',
-   'Chơi Tiệc Sushi Chuyền Tay online: chọn 1 lá rồi chuyền bài, gom nigiri, tempura, sashimi qua 3 vòng. Lối chơi kiểu Sushi Go, chơi cùng bạn bè.', '2–5', 'Game bài', 'assets/cover.jpg', 'Sushi Go'),
- 'bien-muoi': ('Biển Muối & Thuyền Giấy', 'Biển Muối & Thuyền Giấy – Sea Salt & Paper online',
-   'Chơi Biển Muối & Thuyền Giấy online: rút bài, đánh cặp lấy lợi thế, gom bộ sưu tập rồi hô DỪNG hoặc CƠ HỘI CUỐI. Lối chơi kiểu Sea Salt & Paper.', '2–4', 'Game bài', 'assets/cover.jpg', 'Sea Salt & Paper'),
+ 'co-ty-phu': ('Cờ Tỷ Phú', 'Cờ Tỷ Phú – game mua đất xây nhà online',
+   'Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. 2–6 người.', '2–6', 'Board game kinh tế', 'assets/cover.jpg', 'Monopoly'),
+ 'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game xếp đất nuôi thú online',
+   'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật. Có bản mở rộng.', '2–4', 'Board game xếp ô', 'assets/cover.jpg', 'Harmonies'),
+ 'tiec-sushi': ('Tiệc Sushi Chuyền Tay', 'Tiệc Sushi Chuyền Tay – game bài chọn và chuyền bài online',
+   'Chơi Tiệc Sushi Chuyền Tay online: chọn 1 lá rồi chuyền bài, gom nigiri, tempura, sashimi qua 3 vòng. Chơi cùng bạn bè hoặc máy.', '2–5', 'Game bài', 'assets/cover.jpg', 'Sushi Go'),
+ 'bien-muoi': ('Biển Muối & Thuyền Giấy', 'Biển Muối & Thuyền Giấy – game bài gom bộ sưu tập online',
+   'Chơi Biển Muối & Thuyền Giấy online: rút bài, đánh cặp lấy lợi thế, gom bộ sưu tập rồi hô DỪNG hoặc CƠ HỘI CUỐI. Chơi cùng bạn bè hoặc máy.', '2–4', 'Game bài', 'assets/cover.jpg', 'Sea Salt & Paper'),
  'phom': ('Phỏm (Tá Lả)', 'Phỏm (Tá Lả) online – đánh phỏm với bạn bè',
    'Chơi Phỏm (Tá Lả) online miễn phí với bạn bè: bốc, ăn bài, xếp phỏm, ù sớm nhất. Chơi giải trí, không dùng tiền thật.', '2–4', 'Game bài', 'assets/cover.jpg', 'Phỏm'),
  'bau-cua': ('Bầu Cua Tôm Cá', 'Bầu Cua Tôm Cá online – chơi cùng bạn bè ngày Tết',
@@ -65,12 +65,12 @@ G = {
 }
 NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
 HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè'
-HUB_DESC = 'Chơi board game online miễn phí với bạn bè trên điện thoại và máy tính: Mèo Nổ, Đường Ray (Ticket to Ride), Thương Nhân Đá Quý (Splendor), Đảo Khai Hoang (Catan), Bang!, Tiến Lên và nhiều game khác. Không cần cài đặt.'
+HUB_DESC = 'Chơi board game online miễn phí với bạn bè trên điện thoại và máy tính: Mèo Nổ, Đường Ray Châu Âu, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Tiến Lên và nhiều game khác. Không cần cài đặt.'
 FAQ = [
  ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
  ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
  ('Không đủ người thì chơi được không?', 'Được. Mỗi game đều có máy chơi cùng với 3 mức dễ, vừa, khó, nên bạn có thể chơi một mình bất cứ lúc nào.'),
- ('Web có những board game nào?', 'Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Bang! Miền Viễn Tây, Side Effects, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Biển Muối & Thuyền Giấy cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
+ ('Web có những board game nào?', 'Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Tác Dụng Phụ, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Biển Muối & Thuyền Giấy cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
  ('Có cài thành app trên điện thoại được không?', 'Được. Bấm nút Tải app trên web để thêm 1 Ván Board Game ra màn hình chính, mở toàn màn hình như một ứng dụng.'),
 ]
 A = html.escape
@@ -124,7 +124,7 @@ for gid, (name, title, desc, players, genre, img, kw) in G.items():
     apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
     if os.path.exists(os.path.join(ROOT, d + 'luat.html')):
         t = f'Luật chơi {name}: cách chơi chi tiết, dễ hiểu | {BRAND}'
-        ds = f'Luật chơi {name} ({kw}) bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.' if kw not in name else f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.'
+        ds = f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.' if kw not in name else f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.'
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'Luật chơi {name}', 'description': ds, 'inLanguage': 'vi', 'image': BASE + d + img,
                'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND}, 'dateModified': TODAY, 'mainEntityOfPage': url(d + 'luat.html')}
         apply(d + 'luat.html', head_block(d + 'luat.html', t, ds, d + img, 'article', [art, crumbs([(BRAND, BASE), (name, url(d + 'index.html')), ('Luật chơi', url(d + 'luat.html'))])])); pages.append((d + 'luat.html', '0.8'))

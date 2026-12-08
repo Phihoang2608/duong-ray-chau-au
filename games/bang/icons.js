@@ -1,4 +1,4 @@
-/* ===================== BANG! — BỘ BIỂU TƯỢNG RIÊNG (SVG, phong cách huy hiệu đồng miền Tây) ===================== */
+/* ===================== BẮN! — BỘ BIỂU TƯỢNG RIÊNG (SVG, phong cách huy hiệu đồng miền Tây) ===================== */
 const BGI=(()=>{
   const INK='#3a1a08', BR1='#ffe9a8', BR2='#e0a83a', BR3='#9a6414';
   let gid=0;

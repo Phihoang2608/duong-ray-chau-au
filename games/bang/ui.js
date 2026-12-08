@@ -1,4 +1,4 @@
-/* ===================== BANG! MIỀN VIỄN TÂY — GIAO DIỆN CHƠI ===================== */
+/* ===================== BẮN! MIỀN VIỄN TÂY — GIAO DIỆN CHƠI ===================== */
 const BGUI=(()=>{
   const A=BGART, K=id=>BG.kOf(id), TN=k=>BG.TYPE[k].name;
   let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='';
@@ -64,8 +64,8 @@ const BGUI=(()=>{
   function muzzle(p,ang){ if(!p) return; const e=mk('bgmuzzle',null,p.x,p.y); e.animate([{transform:`translate(-50%,-50%) rotate(${ang||0}deg) scale(.3)`,opacity:1},{transform:`translate(-50%,-50%) rotate(${ang||0}deg) scale(1.3)`,opacity:1,offset:.3},{transform:`translate(-50%,-50%) rotate(${ang||0}deg) scale(1.6)`,opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>e.remove(); smoke(p,3); }
   function hole(i){ const el=seatEl(i); if(!el||LITE) return; const r=el.getBoundingClientRect(); const e=mk('bghole',`<svg viewBox="0 0 60 60"><path d="${STAR(9,26,8,30,30)}" fill="none" stroke="rgba(40,20,5,.7)" stroke-width="1.6"/><circle cx="30" cy="30" r="8" fill="#1a0c04" stroke="#5a3a1a" stroke-width="2"/><circle cx="28" cy="28" r="3" fill="#000"/></svg>`,r.left+r.width*(.3+Math.random()*.4),r.top+r.height*(.35+Math.random()*.3));
     e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(1.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.1},{opacity:1,offset:.8},{opacity:0}],{duration:1600}).onfinish=()=>e.remove(); }
-  /* đạn bay có vệt khói, xong thì nổ chữ BANG! */
-  function shoot(from,to,{delay=0,word='BANG!',small=false,kind='bullet',onHit}={}){ later(delay,()=>{ const a=ctr(rectOfSeat(from)), b=ctr(rectOfSeat(to)); if(!a||!b) return; const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  /* đạn bay có vệt khói, xong thì nổ chữ BẮN! */
+  function shoot(from,to,{delay=0,word='BẮN!',small=false,kind='bullet',onHit}={}){ later(delay,()=>{ const a=ctr(rectOfSeat(from)), b=ctr(rectOfSeat(to)); if(!a||!b) return; const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
       if(kind==='bullet'){ muzzle(a,ang); if(!small) flash('#fff3c0',180,.55); BGS.gun(0,small?.6:1); }
       const el=mk('bgshot2 '+(kind==='arrow'?'arw':''),kind==='arrow'?ARROW:BULLET,a.x,a.y); const dist=Math.hypot(b.x-a.x,b.y-a.y), dur=Math.max(260,Math.min(520,dist*.9));
       const tr=mk('bgtrail'+(LITE?' lite':''),null,a.x,a.y); tr.style.width=dist+'px'; tr.style.transform=`translate(0,-50%) rotate(${ang}deg) scaleX(0)`;
@@ -127,8 +127,8 @@ const BGUI=(()=>{
       if(k==='discard'){ (e.ids||[]).forEach(id=>toDisc(e.seat,id)); }
       if(k==='bang'||k==='gatling'||k==='duel') lastShooter=e.seat;
       if(k==='bang'){ const dl=d+250; if(S.P[e.seat].role==='sher') later(d,()=>BGS.sheriff()); else if(S.P[e.tg].role==='sher') later(d,()=>BGS.yeehaw()); later(dl-120,()=>BGS.cock()); shoot(e.seat,e.tg,{delay:dl}); d=dl+500; }
-      else if(k==='gatling'){ banner(BGI.ic('gun','bn')+' Súng máy!',N(e.seat)+' xả đạn vào tất cả'); later(d,()=>BGS.gatling()); S.seats.forEach((_,j)=>{ if(j!==e.seat&&!S.P[j].dead) shoot(e.seat,j,{delay:d+200+j*90,small:true,word:'BANG!'}); }); flash('#ffe0a0',300,.5); later(d+300,()=>screenShake(10,700)); d+=900; }
-      else if(k==='indians'){ banner('Bộ lạc tấn công!','Mỗi người bỏ 1 BANG! hoặc mất 1 máu'); later(d,()=>BGS.arrows()); S.seats.forEach((_,j)=>{ if(j!==e.seat&&!S.P[j].dead) shoot(e.seat,j,{delay:d+150+j*100,kind:'arrow',small:true,word:''}); }); d+=800; }
+      else if(k==='gatling'){ banner(BGI.ic('gun','bn')+' Súng máy!',N(e.seat)+' xả đạn vào tất cả'); later(d,()=>BGS.gatling()); S.seats.forEach((_,j)=>{ if(j!==e.seat&&!S.P[j].dead) shoot(e.seat,j,{delay:d+200+j*90,small:true,word:'BẮN!'}); }); flash('#ffe0a0',300,.5); later(d+300,()=>screenShake(10,700)); d+=900; }
+      else if(k==='indians'){ banner('Bộ lạc tấn công!','Mỗi người bỏ 1 BẮN! hoặc mất 1 máu'); later(d,()=>BGS.arrows()); S.seats.forEach((_,j)=>{ if(j!==e.seat&&!S.P[j].dead) shoot(e.seat,j,{delay:d+150+j*100,kind:'arrow',small:true,word:''}); }); d+=800; }
       else if(k==='duel'){ banner(BGI.ic('gun','bn')+' Đấu súng!',N(e.seat)+' thách '+N(e.tg)); later(d,()=>{ BGS.spurs(); BGS.whistle&&BGS.whistle(); }); d+=600; }
       else if(k==='giveb'&&S.pend&&S.pend.k==='duel'){ shoot(e.seat,e.seat===S.pend.a?S.pend.b:S.pend.a,{delay:d+200,small:true}); d+=500; }
       else if(k==='giveb'&&S.pend&&S.pend.k==='ind'){ later(d,()=>BGS.gun(0,.5)); }
@@ -161,14 +161,14 @@ const BGUI=(()=>{
     return BG.canPlay(S,ME,id,j,null); }); }
   function whyNot(S,ME,id){ const P=S.P[ME], k=K(id);
     if(k==='missed'&&P.ch!=='cala') return 'Trượt rồi! chỉ dùng khi bạn bị bắn.';
-    if(S.evH==='sermon'||S.evF==='peace') if(BG.isShot(P,id)) return 'Sự kiện đang diễn ra: lượt này không ai được bắn BANG!.';
+    if(S.evH==='sermon'||S.evF==='peace') if(BG.isShot(P,id)) return 'Sự kiện đang diễn ra: lượt này không ai được bắn BẮN!.';
     if(k==='punch') return P.bangs>=BG.bangCap(S,ME)?'Bạn đã bắn đủ số lần cho phép trong lượt này.':'Cú Đấm chỉ đánh được người ở khoảng cách 1.';
     if(k==='dodge') return 'Né Nhanh dùng khi bị bắn (như Trượt rồi!, rồi rút thêm 1 lá).';
     if(k==='tequila') return 'Chọn 1 người khác đang bị thương.';
     if(k==='whisky') return 'Máu bạn đang đầy.';
     if(k==='brawl') return 'Không ai khác còn bài trên tay.';
     if(k==='rag') return 'Không ai có bài để lấy.';
-    if(BG.isShot(P,id)){ if(P.bangs>=BG.bangCap(S,ME)) return BG.bangCap(S,ME)>1?'Bạn đã bắn đủ '+BG.bangCap(S,ME)+' BANG! trong lượt này.':'Mỗi lượt chỉ được bắn 1 BANG! (trừ khi có Súng liên thanh).'; return 'Không có ai trong tầm súng ('+BG.range(S,ME)+'). Hãy trang bị súng tầm xa hơn.'; }
+    if(BG.isShot(P,id)){ if(P.bangs>=BG.bangCap(S,ME)) return BG.bangCap(S,ME)>1?'Bạn đã bắn đủ '+BG.bangCap(S,ME)+' BẮN! trong lượt này.':'Mỗi lượt chỉ được bắn 1 BẮN! (trừ khi có Súng liên thanh).'; return 'Không có ai trong tầm súng ('+BG.range(S,ME)+'). Hãy trang bị súng tầm xa hơn.'; }
     if(k==='beer') return alive(S)<=2?'Khi chỉ còn 2 người, Bia không có tác dụng.':'Máu bạn đang đầy.';
     if(k==='panic') return 'Không ai ở khoảng cách 1 có bài để lấy (Đe dọa chỉ dùng ở khoảng cách 1).';
     if(k==='jail') return 'Không thể bỏ tù Cảnh sát trưởng hoặc người đã ở tù.';
@@ -241,10 +241,10 @@ const BGUI=(()=>{
     const sid=P.ch==='sid'&&P.life<P.max&&P.hand.length>=2&&(S.turn===ME||(S.pend&&S.pend.who===ME))?`<button class="bgbtn" data-a="sid">${BGI.ic('heal')} Bỏ 2 lá hồi máu</button>`:'';
     if(mode==='sid') return `<div class="msg">Chọn <b>2 lá</b> để bỏ và hồi 1 máu (${picks.length}/2).</div><button class="bgbtn pri" data-a="sidok" ${picks.length===2?'':'disabled'}>Hồi máu</button><button class="bgbtn" data-a="cancel">Thôi</button>`;
     if(S.step==='resp'&&S.pend&&S.pend.who===ME){ const p=S.pend;
-      if(p.k==='shot'){ const need=p.need-p.got, ms=P.hand.filter(id=>BG.isMiss(P,id)); return `<div class="msg">${BGI.ic('gun')} ${N(p.from)} ${p.kind==='gat'?'xả Súng máy':'bắn BANG!'} vào bạn! Cần <b>${need} lá Trượt rồi!</b>${P.ch==='cala'?' (hoặc BANG!)':''} để né.</div>
+      if(p.k==='shot'){ const need=p.need-p.got, ms=P.hand.filter(id=>BG.isMiss(P,id)); return `<div class="msg">${BGI.ic('gun')} ${N(p.from)} ${p.kind==='gat'?'xả Súng máy':'bắn BẮN!'} vào bạn! Cần <b>${need} lá Trượt rồi!</b>${P.ch==='cala'?' (hoặc BẮN!)':''} để né.</div>
         <button class="bgbtn pri" data-a="miss" ${ms.length>=need?'':'disabled'}>${BGI.ic('dodge')} Né (${need} lá)</button><button class="bgbtn red" data-a="take">Chịu mất 1 máu</button>${sid}`; }
-      if(p.k==='ind') return `<div class="msg">Bộ lạc tấn công! Bỏ 1 lá <b>BANG!</b> hoặc mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bỏ 1 BANG!</button><button class="bgbtn red" data-a="take">Mất 1 máu</button>${sid}`;
-      if(p.k==='duel'){ const o=ME===p.a?p.b:p.a; return `<div class="msg">${BGI.ic('gun')} Đấu súng với ${N(o)}! Bỏ 1 lá <b>BANG!</b> để bắn trả, hoặc chịu thua mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bắn trả BANG!</button><button class="bgbtn red" data-a="take">Chịu thua</button>${sid}`; } }
+      if(p.k==='ind') return `<div class="msg">Bộ lạc tấn công! Bỏ 1 lá <b>BẮN!</b> hoặc mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bỏ 1 BẮN!</button><button class="bgbtn red" data-a="take">Mất 1 máu</button>${sid}`;
+      if(p.k==='duel'){ const o=ME===p.a?p.b:p.a; return `<div class="msg">${BGI.ic('gun')} Đấu súng với ${N(o)}! Bỏ 1 lá <b>BẮN!</b> để bắn trả, hoặc chịu thua mất 1 máu.</div><button class="bgbtn pri" data-a="giveb">Bắn trả BẮN!</button><button class="bgbtn red" data-a="take">Chịu thua</button>${sid}`; } }
     if(S.step==='store'&&S.store) return `<div class="msg">${BGI.ic('bag')} Chợ phiên: ${S.store.who===ME?'<b>chọn 1 lá</b> bạn muốn lấy.':N(S.store.who)+' đang chọn…'}</div>`;
     if(S.turn!==ME){ return ''; }
     if(S.step==='draw'){ let b=`<div class="msg">Chọn cách rút bài đầu lượt (${BG.CH[P.ch].n}):</div><button class="bgbtn pri" data-src="deck">Rút 2 lá chồng bài</button>`;
@@ -321,11 +321,11 @@ const BGUI=(()=>{
     const C=BG.CARDS[id], t=BG.TYPE[C.k]; ov.innerHTML=`<div class="zc">${A.card(id,'')}</div><div class="zi"><h3>${t.name}</h3><p>${RULE[C.k]||t.sh}</p><p><i>${t.blue?'Lá xanh: đặt trước mặt, có tác dụng lâu dài.':'Lá nâu: dùng một lần rồi bỏ.'} Chất ${BG_SUIT[C.s]} ${BG_RANK(C.r)}.</i></p></div><small>Chạm để đóng</small>`; ov.classList.add('on'); }
   function zoomChar(k){ let ov=document.getElementById('bgzoom'); if(!ov){ ov=document.createElement('div'); ov.id='bgzoom'; document.body.appendChild(ov); ov.addEventListener('click',()=>ov.classList.remove('on')); }
     const C=BG.CH[k]; ov.innerHTML=`<div class="zp">${A.portrait(k)}</div><div class="zi"><h3>${C.n}</h3><p>${C.ab}</p><p><i>Máu gốc: ${C.hp} (Cảnh sát trưởng +1)</i></p></div><small>Chạm để đóng</small>`; ov.classList.add('on'); }
-  const RULE={dodge:'Dùng như Trượt rồi! để né 1 phát bắn, rồi rút thêm 1 lá. (Dodge City)',punch:'Bắn BANG! vào người ở khoảng cách 1 (không cần súng). Tính vào giới hạn BANG! mỗi lượt.',longshot:'Bắn BANG! vào bất kỳ ai, mọi khoảng cách. Tính vào giới hạn BANG! mỗi lượt.',whisky:'Hồi 2 máu cho bản thân.',tequila:'Chọn 1 người khác: người đó hồi 1 máu.',brawl:'Mọi người khác phải bỏ 1 lá ngẫu nhiên trên tay.',rag:'Như Đe dọa nhưng ở mọi khoảng cách: lấy 1 lá trên tay (ngẫu nhiên) hoặc 1 lá trước mặt người đó.',pony:'Rút 3 lá.',plate:'Đặt trước mặt. Tự động chắn 1 phát BANG!/Súng máy, sau đó vỡ và bị bỏ.',calumet:'Đặt trước mặt. Bạn miễn nhiễm với Bộ lạc tấn công và Súng máy.',bang:'Bắn 1 người trong tầm súng của bạn. Người đó phải đánh Trượt rồi! hoặc mất 1 máu. Mỗi lượt chỉ được bắn 1 lần (trừ Súng liên thanh).',missed:'Đánh ngay khi bị bắn để né 1 phát BANG! (kể cả Súng máy).',beer:'Hồi 1 máu (không quá máu tối đa). Khi sắp chết có thể uống ngay để thoát chết. Còn 2 người thì Bia vô tác dụng.',
+  const RULE={dodge:'Dùng như Trượt rồi! để né 1 phát bắn, rồi rút thêm 1 lá. (Dodge City)',punch:'Bắn BẮN! vào người ở khoảng cách 1 (không cần súng). Tính vào giới hạn BẮN! mỗi lượt.',longshot:'Bắn BẮN! vào bất kỳ ai, mọi khoảng cách. Tính vào giới hạn BẮN! mỗi lượt.',whisky:'Hồi 2 máu cho bản thân.',tequila:'Chọn 1 người khác: người đó hồi 1 máu.',brawl:'Mọi người khác phải bỏ 1 lá ngẫu nhiên trên tay.',rag:'Như Đe dọa nhưng ở mọi khoảng cách: lấy 1 lá trên tay (ngẫu nhiên) hoặc 1 lá trước mặt người đó.',pony:'Rút 3 lá.',plate:'Đặt trước mặt. Tự động chắn 1 phát BẮN!/Súng máy, sau đó vỡ và bị bỏ.',calumet:'Đặt trước mặt. Bạn miễn nhiễm với Bộ lạc tấn công và Súng máy.',bang:'Bắn 1 người trong tầm súng của bạn. Người đó phải đánh Trượt rồi! hoặc mất 1 máu. Mỗi lượt chỉ được bắn 1 lần (trừ Súng liên thanh).',missed:'Đánh ngay khi bị bắn để né 1 phát BẮN! (kể cả Súng máy).',beer:'Hồi 1 máu (không quá máu tối đa). Khi sắp chết có thể uống ngay để thoát chết. Còn 2 người thì Bia vô tác dụng.',
     panic:'Lấy 1 lá của người ở khoảng cách 1: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt họ.',cat:'Bắt bất kỳ ai bỏ 1 lá: lá ngẫu nhiên trên tay hoặc 1 lá trước mặt (không kể khoảng cách).',stage:'Rút 2 lá.',wells:'Rút 3 lá.',gatling:'Bắn mọi người khác. Mỗi người phải đánh Trượt rồi! hoặc mất 1 máu.',
-    indians:'Mỗi người khác phải bỏ 1 lá BANG! hoặc mất 1 máu.',duel:'Thách 1 người bất kỳ. Người đó bỏ BANG! trước, rồi tới bạn, thay phiên nhau. Ai không bỏ được thì mất 1 máu.',store:'Lật số lá bằng số người còn sống. Từ bạn, theo chiều kim đồng hồ, mỗi người chọn 1 lá.',saloon:'Mọi người còn sống hồi 1 máu.',
+    indians:'Mỗi người khác phải bỏ 1 lá BẮN! hoặc mất 1 máu.',duel:'Thách 1 người bất kỳ. Người đó bỏ BẮN! trước, rồi tới bạn, thay phiên nhau. Ai không bỏ được thì mất 1 máu.',store:'Lật số lá bằng số người còn sống. Từ bạn, theo chiều kim đồng hồ, mỗi người chọn 1 lá.',saloon:'Mọi người còn sống hồi 1 máu.',
     barrel:'Khi bị bắn, rút thử: ra ♥ là né được như đánh Trượt rồi!.',scope:'Bạn nhìn mọi người khác gần hơn 1.',mustang:'Mọi người khác nhìn bạn xa hơn 1.',jail:'Đặt trước mặt 1 người (không phải Cảnh sát trưởng). Đầu lượt, người đó rút thử: ra ♥ thì thoát và chơi bình thường, không thì mất lượt.',
-    dyn:'Đặt trước mặt bạn. Đầu lượt rút thử: ra ♠ từ 2 đến 9 thì nổ, mất 3 máu; không thì chuyền sang người bên trái.',volc:'Súng tầm 1, được bắn bao nhiêu BANG! tùy thích mỗi lượt.',scho:'Súng tầm bắn 2.',remi:'Súng tầm bắn 3.',carb:'Súng tầm bắn 4.',winc:'Súng tầm bắn 5.'};
+    dyn:'Đặt trước mặt bạn. Đầu lượt rút thử: ra ♠ từ 2 đến 9 thì nổ, mất 3 máu; không thì chuyền sang người bên trái.',volc:'Súng tầm 1, được bắn bao nhiêu BẮN! tùy thích mỗi lượt.',scho:'Súng tầm bắn 2.',remi:'Súng tầm bắn 3.',carb:'Súng tầm bắn 4.',winc:'Súng tầm bắn 5.'};
   function showHist(){ const api=Table.API, S=window.__S; if(!S) return; api.modal('📜 Nhật ký ván đấu',`<div class="bghist">${S.log.map((l,i)=>{ const x=logLine(l); return `<div><i>${S.log.length-i}</i>${BGI.ic(x.ic)} ${E(x.t)}</div>`; }).join('')}</div>`,[{t:'Đóng',pri:1}]); }
   function showRole(S,ME){ const P=S.P[ME], R=BG_ROLE[P.role]; Table.API.modal('Vai của bạn: '+R.n,`<div style="text-align:center">${A.role(P.role,'').replace('<img','<img style="width:110px;height:110px"')}</div><p><b>Mục tiêu:</b> ${R.goal}.</p><p>${P.role==='sher'?'Mọi người đều biết bạn là Cảnh sát trưởng. Bạn có thêm 1 máu.':'Vai của bạn được giữ bí mật cho tới khi bạn gục ngã.'}</p>`,[{t:'Đã hiểu',pri:1}]); }
   /* ---------- toàn màn hình ---------- */
@@ -354,7 +354,7 @@ const BGUI=(()=>{
     const acts=BG.whoActs(S);
     const tg=(P&&sel!=null&&mode==null&&S.step==='play'&&S.turn===ME&&needsTarget(P,sel))?targetsFor(S,ME,sel):null;
     const n=S.seats.length, order=[]; if(ME>=0){ for(let k=1;k<n;k++) order.push((ME+k)%n); } else for(let k=0;k<n;k++) order.push(k);
-    let h=`<div class="bgtools"><b class="ttl"><span class="tf">Bang! Miền Viễn Tây</span><span class="ts">Bang!</span></b><a href="../../index.html" title="Menu trò chơi">${BGI.ic('home')}</a><button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">${BGI.ic('chat')}<i class="cu"></i></button>
+    let h=`<div class="bgtools"><b class="ttl"><span class="tf">Miền Viễn Tây</span><span class="ts">Miền Viễn Tây</span></b><a href="../../index.html" title="Menu trò chơi">${BGI.ic('home')}</a><button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">${BGI.ic('chat')}<i class="cu"></i></button>
       <button data-tool="app" data-pbg-app title="Tải app">${BGI.ic('app')}</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">${BGI.ic('acc')}</button><button data-tool="fs" title="Toàn màn hình">${BGI.ic('fs')}</button><button data-a="hist" title="Nhật ký ván">${BGI.ic('log')}</button><button data-tool="snd" title="Âm thanh">${BGI.ic(SFX.on===false?'sndoff':'snd')}</button><button data-tool="mus" title="Nhạc nền" class="${BGS.musicOn?'':'off'}">${BGI.ic('mus')}</button><button data-tool="rules" title="Luật chơi">${BGI.ic('rules')}</button></div>
       <div class="bgmain">`;
     { const opp=order.filter(i=>i!==ME), G=geo(opp.length); h+=`<div class="bgtable" style="height:${G.H}px;width:${G.W}px"><div class="felt" style="left:${G.sw*.42}px;right:${G.sw*.42}px;top:${G.sh*.4}px;bottom:-30px"></div>${opp.map((i,k)=>seatHtml(S,i,ME,api,acts,tg,G.pos[k],G)).join('')}${centerHtml(S,ME,api,G)}</div>`; }
@@ -386,7 +386,7 @@ const BGUI=(()=>{
       if(a==='kitok'){ const keep=kitPick.slice(); kitPick=[]; api.act({t:'kit',keep}); return; }
       if(a==='take'){ api.act({t:'take'}); return; }
       if(a==='miss'){ const p=S.pend, need=p.need-p.got; const ms=P.hand.filter(id=>BG.isMiss(P,id)); ms.sort((x,y)=>(K(x)==='missed'?0:1)-(K(y)==='missed'?0:1)); api.act({t:'miss',ids:ms.slice(0,need)}); return; }
-      if(a==='giveb'){ const bs=P.hand.filter(id=>BG.isBang(P,id)); bs.sort((x,y)=>(K(x)==='bang'?0:1)-(K(y)==='bang'?0:1)); if(bs.length) api.act({t:'giveb',id:bs[0]}); else api.toast('Bạn không có lá BANG! nào'); return; }
+      if(a==='giveb'){ const bs=P.hand.filter(id=>BG.isBang(P,id)); bs.sort((x,y)=>(K(x)==='bang'?0:1)-(K(y)==='bang'?0:1)); if(bs.length) api.act({t:'giveb',id:bs[0]}); else api.toast('Bạn không có lá BẮN! nào'); return; }
       return; }
     const src=e.target.closest('[data-src]'); if(src){ SND.pop(); const v=src.dataset.src; api.act({t:'src',src:v==='deck'||v==='disc'?v:+v}); return; }
     const kc=e.target.closest('[data-kit]'); if(kc){ const id=+kc.dataset.kit; if(kitPick.includes(id)) kitPick=kitPick.filter(x=>x!==id); else if(kitPick.length<2) kitPick.push(id); SND.pop(); rr(); return; }

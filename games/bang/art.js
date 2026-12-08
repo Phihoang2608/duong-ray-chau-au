@@ -1,4 +1,4 @@
-/* ===================== BANG! MIỀN VIỄN TÂY — HÌNH VẼ (SVG tự vẽ) ===================== */
+/* ===================== BẮN! MIỀN VIỄN TÂY — HÌNH VẼ (SVG tự vẽ) ===================== */
 const BGART=(()=>{
   let uid=0; const U=p=>p+(++uid);
   /* ---------- biểu tượng minh hoạ cho từng loại lá (viewBox 0 0 100 100) ---------- */
@@ -16,7 +16,7 @@ const BGART=(()=>{
     ${len>70?`<rect x="${50-len/2+12}" y="38" width="22" height="5" rx="2.5" fill="${IRON2}"/><circle cx="${50-len/2+12}" cy="40.5" r="3.5" fill="#9fd3ff" stroke="${IRON2}" stroke-width="1.5"/>`:''}</g>`;
   const burst=(x,y,r,c)=>{ let d=''; for(let k=0;k<16;k++){ const a=k/16*Math.PI*2, rr=k%2?r*.5:r; d+=(k?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1); } return `<path d="${d}z" fill="${c||'#ffcf3a'}" stroke="#d2541a" stroke-width="2" stroke-linejoin="round"/>`; };
   const ICON={
-    bang:()=>`${burst(30,40,26)}<text x="30" y="46" font-size="15" text-anchor="middle" font-weight="bold" fill="#b3200f" font-family="Times New Roman">BANG!</text>${revolver(64,58,1,-12)}`,
+    bang:()=>`${burst(30,40,26)}<text x="30" y="46" font-size="15" text-anchor="middle" font-weight="bold" fill="#b3200f" font-family="Times New Roman">BẮN!</text>${revolver(64,58,1,-12)}`,
     missed:()=>`<path d="M14 40h30M8 50h36M16 60h28" stroke="#b08b5a" stroke-width="3" stroke-linecap="round" opacity=".7"/><g transform="translate(52 50) rotate(-6)"><path d="M0-7h18q12 0 14 7q-2 7-14 7h-18z" fill="#d8a243" stroke="#7a5518" stroke-width="2"/><rect x="-10" y="-7" width="12" height="14" fill="#c2873a" stroke="#7a5518" stroke-width="2"/></g>
       <g transform="translate(70 24)"><ellipse cx="0" cy="10" rx="22" ry="5" fill="#6b4423"/><path d="M-12 10q0-16 12-16t12 16z" fill="#7d5130" stroke="#3f2611" stroke-width="2"/><circle cx="4" cy="2" r="3" fill="#2b1708"/></g>`,
     beer:()=>`<path d="M28 34h36v44q0 6-6 6H34q-6 0-6-6z" fill="#f3b23a" stroke="#7a4a12" stroke-width="2.5"/><path d="M64 44h8q8 0 8 10v8q0 10-8 10h-8" fill="none" stroke="#7a4a12" stroke-width="5"/>
@@ -85,7 +85,7 @@ const BGART=(()=>{
   function back(cls){ return `<div class="bgc back ${cls||''}"><div class="bk">${IMG('cd/back','bkimg')}</div></div>`; }
   function backSvg(cls){ return `<div class="bgc back ${cls||''}"><div class="bk"><svg viewBox="0 0 60 84"><defs><pattern id="bkp" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 1l1.5 3.5L11 5l-3 2.5 1 4L6 9.5 3 11.5l1-4L1 5l3.5-.5z" fill="#a8742f" opacity=".45"/></pattern></defs>
       <rect x="3" y="3" width="54" height="78" rx="5" fill="url(#bkp)" stroke="#e0b04a" stroke-width="1.5"/><circle cx="30" cy="42" r="15" fill="#5a1408" stroke="#e0b04a" stroke-width="1.6"/>
-      <text x="30" y="46.5" font-size="11" text-anchor="middle" fill="#ffd877" font-weight="bold" font-family="Times New Roman">BANG!</text></svg></div></div>`; }
+      <text x="30" y="46.5" font-size="11" text-anchor="middle" fill="#ffd877" font-weight="bold" font-family="Times New Roman">BẮN!</text></svg></div></div>`; }
 
   /* ---------- chân dung nhân vật (ghép từ các phần) ---------- */
   const SKIN={a:'#f1c7a0',b:'#d9a272',c:'#a86f45',d:'#7a4a2a',e:'#e7b48a'};
