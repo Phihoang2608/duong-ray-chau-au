@@ -25,8 +25,8 @@ const Oval = (()=>{
     sushi:   {bg:'#140b08', bg2:'#22140e', rim:'#2e1b12', rim2:'#4a2d1e', f1:'#3f2a1d', f2:'#21140c', acc:'#ff7a59', hi:'#ff9b80', b1:'#7a2e1e', b2:'#f5e6c8'},
   };
   const CSS = `
-  html body.ov.ingame{background:radial-gradient(120% 90% at 50% 0%,var(--ov-bg2) 0%,var(--ov-bg) 60%)!important;background-attachment:fixed!important;color:#e8ecf3}
-  html body.ov.ingame .tb-bg{display:none!important}
+  html body.ov.ingame:not(.ov-keepbg){background:radial-gradient(120% 90% at 50% 0%,var(--ov-bg2) 0%,var(--ov-bg) 60%)!important;background-attachment:fixed!important;color:#e8ecf3}
+  html body.ov.ingame:not(.ov-keepbg) .tb-bg{display:none!important}
   html body.ov.ingame .tb-top{background:rgba(8,11,18,.6)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;backdrop-filter:blur(12px)!important;color:#e8ecf3!important}
   html body.ov.ingame .tb-top .tbtn{background:rgba(255,255,255,.06)!important;color:#e8ecf3!important;border:1px solid rgba(255,255,255,.14)!important}
   html body.ov.ingame .tb-top .tbtn:hover{background:rgba(255,255,255,.13)!important;color:#fff!important}
@@ -103,17 +103,18 @@ const Oval = (()=>{
   @media (min-width:1180px){
     body.ov-hasside #tb-game{padding-right:286px;box-sizing:border-box}
     body.ov-hasside .ov-side{display:flex;flex-direction:column;position:fixed;right:16px;top:70px;bottom:16px;width:256px;z-index:20;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);color:#e8ecf3;overflow:hidden}
-    .ov-side .tabs{display:flex;gap:2px;padding:12px 12px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
-    .ov-side .tabs button{flex:1;background:none;border:0;color:#9aa6b8;font:inherit;font-size:14px;padding:6px 4px;border-radius:8px;cursor:pointer}
-    .ov-side .tabs button.on{color:#fff;font-weight:bold;background:rgba(255,255,255,.08)}
-    .ov-side .bd{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-    .ov-side .row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);font-size:13.5px}
-    .ov-side .row .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ov-side .row .v{font-weight:bold;color:var(--ov-acc)}
-    .ov-side .row.me{border-color:color-mix(in srgb,var(--ov-acc) 45%,transparent)}
-    .ov-side .lg{font-size:13px;line-height:1.4;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04);color:#cfd6e2}
-    .ov-side .hint{color:#8590a3;font-size:12.5px;text-align:center;padding:10px}
-    .ov-side .h{font-size:12px;color:#8590a3;text-transform:none;margin:4px 2px}
+    body.ov-keepbg .ov-side{background:color-mix(in srgb,var(--ov-bg) 88%,transparent)!important}
+    .ov-side .ov-tabs{display:flex;gap:2px;padding:12px 12px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .ov-side .ov-tabs button{flex:1;background:none;border:0;color:#9aa6b8;font:inherit;font-size:14px;padding:6px 4px;border-radius:8px;cursor:pointer}
+    .ov-side .ov-tabs button.on{color:#fff;font-weight:bold;background:rgba(255,255,255,.08)}
+    .ov-side .ov-bd{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+    .ov-side .ov-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);font-size:13.5px}
+    .ov-side .ov-row .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ov-side .ov-row .v{font-weight:bold;color:var(--ov-acc)}
+    .ov-side .ov-row.me{border-color:color-mix(in srgb,var(--ov-acc) 45%,transparent)}
+    .ov-side .ov-lg{font-size:13px;line-height:1.4;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04);color:#cfd6e2}
+    .ov-side .ov-hint{color:#8590a3;font-size:12.5px;text-align:center;padding:10px}
+    .ov-side .ov-h{font-size:12px;color:#8590a3;text-transform:none;margin:4px 2px}
     body.ov-hasside.ov-chat .tb-chat{display:flex!important;right:17px!important;top:118px!important;bottom:17px!important;width:254px!important;max-width:none!important;border-radius:0 0 15px 15px!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:21!important;flex-direction:column}
     body.ov-hasside.ov-chat .tb-chat .hd{display:none!important}
     body.ov-hasside.ov-chat .tb-chat .ls{flex:1;height:auto!important}
@@ -144,14 +145,14 @@ const Oval = (()=>{
     .ov-seat.top{transform:translate(-50%,-22px)}.ov-seat.bot{transform:translate(-50%,calc(-100% + 22px))}
   }`;
   let injected=false, cur=null, tab='rows';
-  function use(name){
-    const t=TH[name]||TH.poker;
+  function use(name,opt){
+    const t=TH[name]||TH.poker; if(opt&&opt.keepBg) document.body.classList.add('ov-keepbg');
     if(!injected){ injected=true; const st=document.createElement('style'); st.id='ov-css'; st.textContent=CSS; document.head.appendChild(st); }
     if(cur!==name){ cur=name; const r=document.body.style;
       r.setProperty('--ov-bg',t.bg); r.setProperty('--ov-bg2',t.bg2); r.setProperty('--ov-rim',t.rim); r.setProperty('--ov-rim2',t.rim2);
       r.setProperty('--ov-f1',t.f1); r.setProperty('--ov-f2',t.f2); r.setProperty('--ov-acc',t.acc); r.setProperty('--ov-hi',t.hi);
       r.setProperty('--ov-b1',t.b1); r.setProperty('--ov-b2',t.b2);
-      document.body.classList.add('ov','ov-'+name);
+      document.body.classList.add('ov','ovt-'+name);
       const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=t.bg; }
   }
   /* ghế quanh mép bàn: 0 = bạn ở dưới giữa, đi theo chiều kim đồng hồ */
@@ -179,11 +180,11 @@ const Oval = (()=>{
         if(tab==='chat'){ const c=document.getElementById('tb-chat'); if(c&&!c.classList.contains('show')){ const cb=document.getElementById('tb-chatbtn'); if(cb) cb.click(); else c.classList.add('show'); } }
         side.last&&side(side.last[0],side.last[1],side.last[2],side.last[3]); }); }
     side.last=[S,ME,api,o];
-    const rows=(o.rows||[]).map(r=>`<div class="row ${r[2]?'me':''}"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('');
-    const log=(o.log||[]).slice(0,40).map(l=>`<div class="lg">${E(l)}</div>`).join('');
-    const body= tab==='rows' ? (o.rowsTitle?`<div class="h">${E(o.rowsTitle)}</div>`:'')+(rows||'<div class="hint">Chưa có điểm.</div>')
-              : tab==='log' ? (log||'<div class="hint">Chưa có diễn biến.</div>') : '';
-    el.innerHTML=`<div class="tabs"><button data-ovt="rows" class="${tab==='rows'?'on':''}">${E(o.rowsTab||'Điểm')}</button><button data-ovt="log" class="${tab==='log'?'on':''}">Lịch sử</button><button data-ovt="chat" class="${tab==='chat'?'on':''}">Chat</button></div><div class="bd">${body}</div>`;
+    const rows=(o.rows||[]).map(r=>`<div class="ov-row ${r[2]?'me':''}"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('');
+    const log=(o.log||[]).slice(0,40).map(l=>`<div class="ov-lg">${E(l)}</div>`).join('');
+    const body= tab==='rows' ? (o.rowsTitle?`<div class="ov-h">${E(o.rowsTitle)}</div>`:'')+(rows||'<div class="ov-hint">Chưa có điểm.</div>')
+              : tab==='log' ? (log||'<div class="ov-hint">Chưa có diễn biến.</div>') : '';
+    el.innerHTML=`<div class="ov-tabs"><button data-ovt="rows" class="${tab==='rows'?'on':''}">${E(o.rowsTab||'Điểm')}</button><button data-ovt="log" class="${tab==='log'?'on':''}">Lịch sử</button><button data-ovt="chat" class="${tab==='chat'?'on':''}">Chat</button></div><div class="ov-bd">${body}</div>`;
   }
   function tick(left){ document.querySelectorAll('.ov-plate.turn [data-ovtm]').forEach(e=>{ e.textContent=left; e.classList.toggle('hot', left<=10); }); }
   /* chuyển giao diện cũ (.felt.tbl + .seatbox .nm/.sub) sang bàn mới, không phải viết lại luật vẽ của từng game */

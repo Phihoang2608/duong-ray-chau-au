@@ -294,3 +294,18 @@ img.sec.back{aspect-ratio:420/652;background:#15100c;border:0}
 @keyframes tbm{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(1.05)}}
 @media(max-width:640px){.turnbn.me{padding:20px 30px}.turnbn.me b{font-size:30px}}
 .drawc{z-index:9997}
+
+/* ===== bàn bầu dục rộng (core/oval.js) ===== */
+body.ov .sev .tbl{height:clamp(470px,64vh,680px)!important;width:100%;max-width:1280px;align-self:center;margin:30px auto 6px}
+body.ov .sev .felt{left:2%!important;right:2%!important;top:6%!important;bottom:6%!important;border-radius:999px!important;border:0!important;
+  background:radial-gradient(ellipse at 50% 42%,var(--ov-f1) 0%,var(--ov-f2) 78%)!important;
+  box-shadow:0 0 0 14px var(--ov-rim),0 0 0 15px rgba(255,255,255,.1),0 30px 70px rgba(0,0,0,.55),inset 0 10px 40px rgba(0,0,0,.45)!important}
+body.ov .sev .felt::before{inset:14px!important;border-radius:999px!important;border:1px dashed rgba(255,255,255,.12)!important;background:none!important}
+body.ov .sev .felt::after{content:"✦ TÁC DỤNG PHỤ ✦"!important;color:rgba(255,255,255,.14)!important;bottom:12%!important}
+body.ov .sev .seat{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(10px);border-radius:12px!important;box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
+body.ov .sev .seat.turn{border-color:var(--ov-hi)!important;box-shadow:0 0 0 1px var(--ov-hi),0 0 26px color-mix(in srgb,var(--ov-hi) 45%,transparent)!important}
+body.ov .sev .seat .sh{color:#fff}
+body.ov .sev .seat .sh .av{width:34px;height:34px}
+@media (max-width:640px){ body.ov .sev .tbl{height:480px!important;margin:16px 4px 4px} body.ov .sev .felt{left:1%!important;right:1%!important;top:3%!important;bottom:3%!important;border-radius:46%/30%!important;box-shadow:0 0 0 8px var(--ov-rim),0 20px 40px rgba(0,0,0,.5)!important} }
+@media (orientation:landscape) and (max-height:520px){ body.ov .sev .tbl{height:calc(100vh - 120px)!important} }
+@media (min-width:641px){ body.ov .sev .center{bottom:auto!important;top:50%!important;transform:translate(-50%,-38%)!important} body.ov .sev .tbl>.mid{bottom:7%} }

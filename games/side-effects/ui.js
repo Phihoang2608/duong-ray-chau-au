@@ -121,7 +121,8 @@ const SEUI=(()=>{
   function seatPos(i,n){ /* i: 0..n-1 đối thủ, xếp theo vòng cung trên bàn */
     if(innerWidth<640){ const per=n<=3?n:Math.ceil(n/2), row=Math.floor(i/per), k=i-row*per, cnt=row?n-per:per;
       return {x:(k+.5)*100/cnt, y:row?33:12}; }
-    if(n>=1) return {x:(i+.5)*100/n,y:2};
+    if(n===1) return {x:50,y:14};
+    { const a0=n===2?0.78:0.9, a=Math.PI*(a0-(2*a0-1)*i/(n-1)); return {x:50+36*Math.cos(a), y:50-38*Math.sin(a)}; }
     const a0=Math.PI*(n>=4?0.98:0.86), a1=Math.PI*(n>=4?0.02:0.14), t=i/(n-1), a=a0+(a1-a0)*t;
     return {x:50+42*Math.cos(a), y:54-44*Math.sin(a)}; }
   function evCard(ev){ if(!ev||!ev.k) return null; if(ev.k==='give') return 'd:'+ev.d; if(ev.k==='drug') return 'r:'+ev.d; if(ev.k==='ther') return 't'; if(ev.k==='epi') return 'e'; return null; }
@@ -157,6 +158,7 @@ const SEUI=(()=>{
     snap=now;
     const flag=i=>{ const s=S.skip[i]; let f=''; if(s.sit) f+='<span class="flag">nghỉ lượt</span>'; if(s.noPlay) f+='<span class="flag">không đánh</span>'; if(s.noDraw) f+='<span class="flag">không rút</span>'; return f; };
     const opps=S.seats.map((_,o)=>o).filter(o=>o!==v).sort((a,b)=>((a-v+S.n)%S.n)-((b-v+S.n)%S.n));
+    Oval.use('side');
     let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl" style="--n:${S.n-1}"><div class="felt"></div>`;
     opps.forEach((o,i)=>{ const p=S.seats[o], pos=seatPos(i,opps.length), turn=S.cur===o&&S.phase!=='over', giveOk=T.give.has(o);
       h+=`<div class="seat ${turn?'turn':''} ${giveOk?'tgt give':''}" data-give="${o}" style="left:${pos.x}%;top:${pos.y}%;--sc:${p.color||'#888'}">
@@ -182,6 +184,7 @@ const SEUI=(()=>{
       <div class="sefeed">${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<b>${api.esc(S.seats[f.seat].name)}</b> `:''}${api.esc(f.txt)}</div>`).join('')}</div>
       <p class="senote">Trò chơi chỉ để giải trí. Các vấn đề tâm lý ngoài đời thật rất đáng được quan tâm; nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
     root.innerHTML=h;
+    Oval.side(S,ME,api,{rowsTab:'Bệnh', rowsTitle:'Số bệnh đã chữa', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.psy[i].filter(x=>x.tr).length+'/'+S.psy[i].length, i===ME]), log:S.feed.map(f=>(f.seat>=0&&S.seats[f.seat]?S.seats[f.seat].name+' ':'')+String(f.txt||'').replace(/<[^>]*>/g,''))});
     const evNew=S.ev.n!==lastEv;
     if(evNew){ const first=lastEv<0; lastEv=S.ev.n; if(!first) playFx(S.ev,S,ME); }
     if(S.phase!=='over'&&lastCur>=0&&S.cur!==lastCur&&lastLens){ turnFx(S,ME,lastCur,evNew?1500:150,S.hand[S.cur].length-lastLens[S.cur]); }

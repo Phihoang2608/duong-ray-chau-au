@@ -198,3 +198,17 @@ table.hs td.z{color:#ff9a9a}table.hs tr.me td{color:#fff3c4;font-weight:bold}
 @keyframes f7bn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(3deg)}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1.05)}}
 .f7-vg{position:fixed;inset:0;z-index:75;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,30,30,.55));animation:f7vg .9s both}
 @keyframes f7vg{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+/* ===== bàn bầu dục rộng (core/oval.js) ===== */
+.f7-oval.ov-tbl{width:100%;max-width:1200px;margin:40px auto 44px;aspect-ratio:2.3/1;max-height:calc(100vh - 340px);min-height:300px}
+.f7-oval .ov-mid{width:56%;top:48%}
+.f7-oval .f7-seat{gap:5px}
+.f7-oval .f7-mini{display:flex;justify-content:center;min-height:0;padding:0;background:none;border:0}
+.f7-oval .f7-mini .f7c{--cw:24px}
+.f7-oval .f7-seat.tg .ov-plate{border-color:#ff9f43;box-shadow:0 0 0 2px #ff9f43,0 0 20px rgba(255,159,67,.5);cursor:pointer}
+.f7-oval .ov-plate{font-family:inherit}
+@media (max-width:760px){ .f7-oval.ov-tbl{aspect-ratio:.95/1;max-height:none;margin:24px auto 28px} .f7-oval .ov-mid{width:80%} .f7-oval .f7-mini{display:none} }
+@media (orientation:landscape) and (max-height:520px){ .f7-oval.ov-tbl{min-height:0;margin:18px auto} .f7-oval .f7-mini{display:none} }
+.f7-wrap,.f7-main,#f7m{overflow:visible!important}
+.f7-oval.ov-tbl{width:calc(100% - 120px)}
+@media (max-width:760px){ .f7-oval.ov-tbl{width:calc(100% - 40px)} }

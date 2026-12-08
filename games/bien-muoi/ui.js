@@ -87,6 +87,12 @@ const BMUI=(()=>{
   const card=(id,cls,attr)=>{ const h=A.card(id,cls); return attr?h.replace('<div class="bmc','<div '+attr+' class="bmc'):h; };
   function groupRow(ids,cls){ return sortIds(ids).map(id=>card(id,cls||'')).join(''); }
   function clockHtml(S,api){ const el=Math.min(60,Math.max(0,(api.now()-S.turnAt)/1000)); return `<span class="tmr">${A.clock(el.toFixed(2))}</span>`; }
+  function bmSeats(S,ME,api,my){ const n=S.seats.length, me0=Math.max(0,ME), vic=my&&S.step==='shark'?BM.victims(S,ME):[];
+    return S.seats.map((p,i)=>{ const Q=S.P[i], rel=(i-me0+n)%n, P=Oval.pos(n,rel), mine=i===ME, turn=S.turn===i&&S.phase==='play'&&S.step!=='roundover', show=mine||S.rev[i]||S.step==='roundover'||S.phase==='over';
+      const live=mine||show?BM.myPts(S,i):BM.tablePts(S,i), tg=vic.includes(i);
+      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:Q.pts+'/'+S.target+' điểm', l3:Q.hand.length+' lá · bàn '+live, turn, cls:tg?'tg':''});
+      const row=mine?'':`<div class="bm-mini">${groupRow(Q.table,'mini')}</div>`;
+      return `<div class="ov-seat bm-seat ${P.y<50?'top':'bot'} ${mine?'me':''} ${tg?'tgt':''}" ${tg?`data-v="${i}"`:''} style="left:${P.x}%;top:${P.y}%">${P.y<50?pl+row:row+pl}</div>`; }).join(''); }
   function seatOrder(S,ME){ const n=S.seats.length, o=[]; const st=ME>=0?ME:0; for(let k=0;k<n;k++) o.push((st+k)%n); return o; }
   function actKinds(S,ME){ const P=S.P[ME], pr=BM.pairsOf(P), kinds={}; pr.forEach(p=>{ kinds[p.kind]=kinds[p.kind]||p; }); return kinds; }
   const FN={cua:'Đôi Cua = 1đ. Đánh ra: lấy 1 lá chồng bỏ',thuyen:'Đôi Thuyền = 1đ. Đánh ra: đi thêm lượt',ca:'Đôi Cá = 1đ. Đánh ra: rút thêm 1 lá',map:'Cá mập + Người bơi = 1đ. Đánh ra: rút trộm 1 lá',boi:'Người bơi + Cá mập = 1đ. Đánh ra: rút trộm 1 lá',vo:'Vỏ sò: 2 lá = 2đ, 3 = 4đ, 4 = 6đ…',bt:'Bạch tuộc: 2 lá = 3đ, 3 = 6đ…',cc:'Cánh cụt: 1 lá = 1đ, 2 = 3đ, 3 = 5đ',tt:'Thủy thủ: 2 lá = 5đ',hd:'Hải đăng: +1đ mỗi Thuyền',dc:'Đàn cá: +1đ mỗi Cá',dcc:'Đàn cánh cụt: +2đ mỗi Cánh cụt',tn:'Thuyền trưởng: +3đ mỗi Thủy thủ',tf:'Tiên cá: đủ 4 là thắng'};
@@ -128,8 +134,8 @@ const BMUI=(()=>{
       <button data-tool="chat" class="bmchatb" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="bmcu"></i></button>
       <button data-tool="fx" title="Mức hiệu ứng">✨</button><button data-tool="app" data-pbg-app title="Tải app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử ván">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button><button data-tool="zin" title="Phóng to">＋</button><button data-tool="zout" title="Thu nhỏ">－</button></div>
       <div class="bmmain"><div class="bmnote">${note}</div><div class="bmtab"><div class="bminfo">Ván <b>${S.round}</b> · Đích <b>${S.target}</b> điểm</div>
-      <div class="bmbody"><div class="bmpiles"><div class="pile deck ${my&&S.step==='draw'&&S.deck.length?'go':''}" data-deck="1">${A.back('big')}<small>Bài</small></div>${pileHtml(S,0,ME,my)}${pileHtml(S,1,ME,my)}</div>
-      <div class="bmside">${my&&S.step==='keep'?'':`<div class="bmstat">${statusText(S,ME,api)}</div>`}</div></div>${my&&S.step==='keep'?`<div class="bmdrawn bmpick">${S.pend.map((id,i)=>card(id,'big '+(sel<0?'lt':(sel===i?'pk':'dis')),`data-pend="${i}"`)).join('')}</div>`:''}`;
+      <div class="ov-tbl bm-oval">${bmSeats(S,ME,api,my)}<div class="ov-mid bm-mid"><div class="bmbody"><div class="bmpiles"><div class="pile deck ${my&&S.step==='draw'&&S.deck.length?'go':''}" data-deck="1">${A.back('big')}<small>Bài</small></div>${pileHtml(S,0,ME,my)}${pileHtml(S,1,ME,my)}</div>
+      <div class="bmside">${my&&S.step==='keep'?'':`<div class="bmstat">${statusText(S,ME,api)}</div>`}</div></div></div></div>${my&&S.step==='keep'?`<div class="bmdrawn bmpick">${S.pend.map((id,i)=>card(id,'big '+(sel<0?'lt':(sel===i?'pk':'dis')),`data-pend="${i}"`)).join('')}</div>`:''}`;
     if(my&&S.step==='play'){ h+=`<div class="bmacts">`+Object.keys(kinds).filter(k=>k!=='ms'||BM.victims(S,ME).length).map(k=>`<button class="tbtn gold" data-duo="${k}" title="${KIND[k][2]}">${KIND[k][1]}</button>`).join('')
       +`<button class="tbtn pri" data-a="end">Kết thúc lượt</button>`
       +(!S.call?`<button class="tbtn stop" data-a="stop" ${mypts>=BM_MIN_END?'':'disabled'} title="Cần từ ${BM_MIN_END} điểm">🛑 DỪNG</button><button class="tbtn last" data-a="last" ${mypts>=BM_MIN_END?'':'disabled'} title="Cần từ ${BM_MIN_END} điểm">⏳ CƠ HỘI CUỐI</button>`:'')+`</div>`; }
@@ -141,7 +147,7 @@ const BMUI=(()=>{
     h+=`<div class="bmpl">`;
 
     const order=seatOrder(S,ME), victimsOk=my&&S.step==='shark'?BM.victims(S,ME):[];
-    order.forEach(i=>{ const p=S.seats[i], Q=S.P[i], mine=i===ME, turn=S.turn===i&&S.phase==='play'&&S.step!=='roundover', show=mine||S.rev[i]||S.step==='roundover'||S.phase==='over';
+    order.forEach(i=>{ if(i!==ME&&ME>=0) return; const p=S.seats[i], Q=S.P[i], mine=i===ME, turn=S.turn===i&&S.phase==='play'&&S.step!=='roundover', show=mine||S.rev[i]||S.step==='roundover'||S.phase==='over';
       const live=mine||show?BM.myPts(S,i):BM.tablePts(S,i);
       h+=`<div class="pl ${mine?'me':'op'} ${turn?'turn':''} ${S.phase==='over'&&S.winner===i?'win':''} ${victimsOk.includes(i)?'tgt':''}" data-p="${i}" ${victimsOk.includes(i)?`data-v="${i}"`:''} style="--pc:${p.color||'#38bdf8'}">
         <div class="ph">${api.avatar(p.name,i)}<b class="pn">${api.esc(p.name)}</b>${mine?'<span class="mebadge">BẠN</span>':''}${turn?`<i class="tbadge">${mine?'Lượt bạn':'Đang đi'}</i>`:''}${S.call&&S.call.by===i&&S.phase==='play'?'<i class="cbadge">CƠ HỘI CUỐI</i>':''}<span class="live" title="${mine||show?'Điểm các lá đang có (tay + bàn)':'Điểm các lá đã đánh ra bàn'}">${mine||show?'Lá':'Bàn'} <b>${live}</b></span><span class="pts" title="Tổng điểm / điểm đích"><b>${Q.pts}</b><small>/${S.target}</small></span>${turn?clockHtml(S,api):''}</div>`;
@@ -149,7 +155,8 @@ const BMUI=(()=>{
       else { h+=`<div class="bmrow"><div class="bmopb ${show?'':'bk'}" title="Bài trên tay">${show?groupRow(Q.hand,'mini'):Q.hand.map(()=>A.back('mini')).join('')}${show||Q.hand.length?'':'<span class="bmempty">Tay trống</span>'}</div><span class="hcnt" title="Số lá trên tay">${Q.hand.length} lá</span><div class="bmtabl">${groupRow(Q.table,'mini')||'<span class="bmempty">Chưa đánh cặp</span>'}</div></div>`; }
       h+=`</div>`; });
     h+=`</div></div></div>`;
-    if(root.firstChild) morph(root,h); else root.innerHTML=h; if(ZM!==1){ const w=root.querySelector('.bmwrap'); if(w) w.style.zoom=ZM; }
+    Oval.use('bien');
+    if(root.firstChild) morph(root,h); else root.innerHTML=h;
     // đồng hồ + kích thước
     fit(); lastSec=-1; syncResult(S,ME,api); hintArrow(S,ME);
     // chọn lá từ chồng bỏ khi đánh đôi Cua
