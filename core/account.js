@@ -164,6 +164,19 @@
   #pbg-gate{z-index:2147483500!important}
   #pbg-login .box{width:min(400px,100%)!important;padding:26px 26px 20px!important;text-align:left}
   #pbg-login .lg-logo{display:block;width:150px;height:auto;margin:0 auto 6px}
+  @media(max-height:480px){
+    #pbg-login{align-items:center!important;padding:6px!important}
+    #pbg-login .box{width:min(440px,96vw)!important;max-height:98vh!important;padding:8px 20px 6px!important}
+    #pbg-login .box .lg-logo{width:70px!important;margin:0 auto 0!important}
+    #pbg-login .box h3{font-size:17px!important;margin:0 0 1px!important;line-height:1.2!important}
+    #pbg-login .box .lead{font-size:11.5px!important;margin:0 0 2px!important}
+    #pbg-login .box .fl{margin:3px 0 1px!important;font-size:11.5px!important}
+    #pbg-login .box .pbg-in{padding:6px 12px!important;font-size:14px!important}
+    #pbg-login .box .main{padding:7px!important;font-size:15px!important;margin-top:2px!important}
+    #pbg-login .box .gbtn{padding:6px!important;font-size:13px!important}
+    #pbg-login .box p,#pbg-login .box .or,#pbg-login .box .sw{margin:3px 0!important;font-size:12px!important}
+    #pbg-login .box .row{margin:3px 0!important}
+  }
   #pbg-login h3{font-size:27px!important;text-align:center!important;margin:2px 0 2px!important;letter-spacing:-.01em}
   #pbg-login .lead{text-align:center;color:#64728F;font-size:14px;margin:0 0 16px}
   #pbg-login .fl{display:block;font-size:13.5px;font-weight:600;color:#1D2A4A;margin:12px 0 5px}

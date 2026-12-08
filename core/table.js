@@ -58,7 +58,7 @@ const Table = (()=>{
   /* màn vào game kiểu 2 cột (máy tính) */
   .hr-art{display:none}
   #tb-box.hero .tb-pc{animation:none!important}
-  @media (min-width:900px){
+  @media (min-width:900px),(max-height:480px) and (min-width:560px){
     html body #tb-screen #tb-box.hero{display:grid!important;grid-template-columns:minmax(400px,450px) 1fr;max-width:1040px!important;width:min(1040px,94vw)!important;min-height:0;padding:0!important;overflow:hidden!important;border-radius:28px!important;background:var(--th-bg,#2a0f14)!important;border:0!important;color:#fff!important}
     #tb-box.hero .hr-main{scrollbar-width:none;padding:22px 30px;background:linear-gradient(160deg,var(--th-bg2,#4a1820),var(--th-bg,#2a0f14));overflow:auto;max-height:calc(100vh - 80px)}
     html body #tb-screen #tb-box.hero h2,:root:root body #tb-screen #tb-box.hero h2{color:var(--th-acc,#ffd77a)!important;-webkit-text-fill-color:var(--th-acc,#ffd77a)!important;font-size:30px;margin:0 0 2px;text-align:left}
@@ -68,7 +68,21 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero select option{color:#222}
     html body #tb-screen #tb-box.hero .tb-grid .tbtn:not(.pri),html body #tb-screen #tb-box.hero .tbtn:not(.pri){background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,220,160,.35)!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .tbtn.pri{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border:0!important;box-shadow:0 4px 0 var(--th-acc3,#b9741d)!important}
-    @media(min-width:900px){
+    @media(min-width:900px),(max-height:480px) and (min-width:560px){
+    @media(max-height:480px){
+      html body #tb-screen #tb-box.hero{grid-template-columns:minmax(300px,380px) 1fr!important;border-radius:16px!important;max-height:calc(100dvh - 56px)}
+      #tb-box.hero .hr-main{padding:12px 18px!important;max-height:calc(100dvh - 56px)!important}
+      html body #tb-screen #tb-box.hero h2{font-size:20px!important;margin:0!important}
+      html body #tb-screen #tb-box.hero .hr-sub,#tb-box.hero .hr-vid,#tb-box.hero .hr-main>p:not(.mute){display:none!important}
+      html body #tb-screen #tb-box.hero .hr-go .tbtn{padding:8px 12px!important;margin-top:7px!important;font-size:14px!important}
+      html body #tb-screen #tb-box.hero .tb-chatw{width:min(300px,calc(100% - 420px))!important;top:10px!important;bottom:10px!important;right:10px!important;padding:8px!important}
+      html body .tb-top{min-height:0!important;padding:4px 10px!important}
+      html body .tb-top .tbtn,body .tb-top #pbgv button{width:34px!important;height:34px!important}
+      #tb-box.hero .tb-lobby p{display:none!important}
+      #tb-box.hero .tb-lobby h2{font-size:20px!important}
+      #tb-box.hero .tb-lobby .code,#tb-box.hero .tb-lobby #l-code{font-size:26px!important}
+      html body .tb-top h1{font-size:15px!important}
+    }
     html body #tb-screen #tb-box.hero{position:relative}
     html body #tb-screen #tb-box.hero .tb-chatw{position:absolute;right:20px;bottom:20px;top:20px;width:min(380px,calc(100% - 490px));display:flex;flex-direction:column;padding:14px;border-radius:20px;background:rgba(28,10,14,.78);border:1px solid rgba(255,220,160,.25);backdrop-filter:blur(8px);z-index:2}
     html body #tb-screen #tb-box.hero .tb-chatw>label{margin:0 0 8px!important}
