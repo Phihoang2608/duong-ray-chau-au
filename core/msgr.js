@@ -22,7 +22,7 @@
     add:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c.6-3.4 3.4-5.2 7-5.2 1.3 0 2.5.2 3.5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v7M14.5 16.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
     fr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19c.6-3.3 3.1-5 6.2-5s5.6 1.7 6.2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 14.2c2.6.2 4.3 1.8 4.7 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
-  const M={convs:{}, view:{k:'list'}, open:false, q:'', pick:new Set(), ready:false, sub:new Set(), shownAt:Date.now()};
+  const M={convs:{}, view:{k:'list'}, open:false, q:'', pick:new Set(), ready:false, shownAt:Date.now()};
   P.msgr=M;
   const me=()=>P.user&&P.user.uid;
   const card=()=>{ const c=P.myCard(); return {uid:me(),name:c.name,av:c.av}; };
@@ -45,25 +45,38 @@
   const lastMsg=c=>c.msgs[c.msgs.length-1];
   const preview=m=>!m?'':(m.u===me()?'Bạn: ':'')+(m.k==='r'?'🎲 Mở phòng '+(m.title||''):m.k==='s'?m.x:m.x);
 
-  /* ---------- kết nối ---------- */
-  function mq(){ return P.mq&&P.mq.connected?P.mq:null; }
-  function subAll(c){ if(!c||!me()) return; c.subscribe(T()+'ibx/'+me()+'/+'); Object.keys(M.convs).forEach(cid=>c.subscribe(T()+'cv/'+cid)); M.sub=new Set(Object.keys(M.convs)); }
-  function subConv(cid){ const c=mq(); if(c&&!M.sub.has(cid)){ c.subscribe(T()+'cv/'+cid); M.sub.add(cid); } }
-  P.onMq=c=>{ try{ subAll(c); }catch(e){} };
-  P.onAuth=u=>{ M.convs={}; M.sub=new Set(); M.view={k:'list'}; if(u){ loadRead(); let L=[]; try{ L=JSON.parse(ls.get(cidKey())||'[]'); }catch(e){}
+  /* ---------- kết nối: tin nhắn lưu trên Firebase, có khóa — chỉ thành viên cuộc trò chuyện mới đọc/gửi được ----------
+     convs/{cid}: {type,name,owner,members:[{uid,name,av}],mids:[uid],v,at,last}   convs/{cid}/msgs/{id}: {id,u,n,a,t,k,x,g,title,code} */
+  const db=()=>P.db;
+  const cref=cid=>db().collection('convs').doc(cid);
+  let unConvs=null; const unMsgs={};
+  function stopAll(){ try{ unConvs&&unConvs(); }catch(e){} unConvs=null; Object.keys(unMsgs).forEach(k=>{ try{ unMsgs[k](); }catch(e){} delete unMsgs[k]; }); }
+  function stopConv(cid){ if(unMsgs[cid]){ try{ unMsgs[cid](); }catch(e){} delete unMsgs[cid]; } }
+  function listenMsgs(cid){ if(unMsgs[cid]||!db()) return;
+    unMsgs[cid]=cref(cid).collection('msgs').orderBy('t','desc').limit(60).onSnapshot(s=>{ const c=M.convs[cid]; if(!c) return;
+      merge(cid,{meta:c.meta,msgs:s.docs.map(d=>d.data())},true); },()=>stopConv(cid)); }
+  function dropConv(cid){ stopConv(cid); delete M.convs[cid]; try{ localStorage.removeItem('msr-c:'+cid); }catch(e){} saveCids(); if(M.view.cid===cid) M.view={k:'list'}; }
+  function listenConvs(){ if(!db()||!me()||unConvs) return;
+    unConvs=db().collection('convs').where('mids','array-contains',me()).onSnapshot(s=>{ const seen=new Set();
+      s.docs.forEach(d=>{ const x=d.data(), cid=d.id; seen.add(cid);
+        const meta={type:x.type,name:x.name||'',owner:x.owner||'',members:x.members||[],v:x.v||1};
+        let c=M.convs[cid]; if(!c){ c=M.convs[cid]={cid,meta,msgs:[]}; saveCids(); } else if((meta.v||0)>=(c.meta.v||0)) c.meta=meta;
+        c.remote=true; c.fresh=false; cache(c); listenMsgs(cid); });
+      Object.keys(M.convs).forEach(cid=>{ const c=M.convs[cid]; if(c.remote&&!seen.has(cid)) dropConv(cid); });   /* đã rời / bị mời ra */
+      M.ready=true; draw(); bubble(); },e=>{ try{ console.warn('msgr',e&&e.code); }catch(x){} }); }
+  /* dọn tin nhắn cũ còn lưu trên máy chủ MQTT công cộng (cách lưu cũ, ai cũng đọc được) */
+  function wipeOld(c){ if(!c||!me()) return; let done={}; try{ done=JSON.parse(ls.get('msr-wiped')||'{}'); }catch(e){}
+    let n=0; Object.keys(M.convs).concat(Object.keys(done.pending||{})).forEach(cid=>{ if(done[cid]) return; try{ c.publish(T()+'cv/'+cid,'',{retain:true,qos:1}); c.publish(T()+'ibx/'+me()+'/'+cid,'',{retain:true,qos:1}); done[cid]=1; n++; }catch(e){} });
+    if(n) ls.set('msr-wiped',JSON.stringify(done)); }
+  P.onMq=c=>{ try{ wipeOld(c); }catch(e){} };
+  P.onAuth=u=>{ stopAll(); M.convs={}; M.view={k:'list'}; M.ready=false; if(u){ loadRead(); let L=[]; try{ L=JSON.parse(ls.get(cidKey())||'[]'); }catch(e){}
       L.forEach(cid=>{ let c=null; try{ c=JSON.parse(ls.get('msr-c:'+cid)||'null'); }catch(e){} if(c&&c.meta) M.convs[cid]={cid,meta:c.meta,msgs:c.msgs||[]}; });
-      const c=mq(); if(c) subAll(c); } draw(); bubble(); };
+      listenConvs(); const q=P.mq&&P.mq.connected?P.mq:null; if(q) wipeOld(q); } draw(); bubble(); };
   function cache(c){ ls.set('msr-c:'+c.cid,JSON.stringify({meta:c.meta,msgs:c.msgs.slice(-40)})); }
-  P.msgrMsg=(t,m)=>{
-    const tp=T(); if(!t.startsWith(tp+'cv/')&&!t.startsWith(tp+'ibx/')) return false;
-    if(!me()) return true;
-    if(t.startsWith(tp+'ibx/')){ const cid=t.split('/').pop(); if(!m){ return true; } if(!M.convs[cid]) subConv(cid); else subConv(cid); return true; }
-    const cid=t.slice((tp+'cv/').length); let d; try{ d=JSON.parse(m); }catch(e){ return true; } if(!d||!d.meta) return true;
-    if(!d.meta.members.some(x=>x.uid===me())){ if(M.convs[cid]){ delete M.convs[cid]; saveCids(); if(M.view.cid===cid) M.view={k:'list'}; draw(); bubble(); } return true; }
-    merge(cid,d,true); return true; };
+  /* chủ đề tin nhắn cũ trên MQTT: bỏ qua, không đọc nữa */
+  P.msgrMsg=(t)=>{ const tp=T(); return t.startsWith(tp+'cv/')||t.startsWith(tp+'ibx/'); };
   function merge(cid,d,remote){
-    let c=M.convs[cid]; const isNew=!c;
-    if(!c){ c=M.convs[cid]={cid,meta:d.meta,msgs:[]}; saveCids(); }
+    let c=M.convs[cid]; if(!c) return;
     if((d.meta.v||0)>=(c.meta.v||0)) c.meta=d.meta;
     const ids=new Set(c.msgs.map(x=>x.id)); const fresh=(d.msgs||[]).filter(x=>x&&x.id&&!ids.has(x.id));
     if(fresh.length){ c.msgs=c.msgs.concat(fresh).sort((a,b)=>a.t-b.t).slice(-80); }
@@ -73,29 +86,42 @@
       if(viewing&&fresh.length){ READ[cid]=Date.now(); saveRead(); }
       else if(newOthers.length){ const x=newOthers[newOthers.length-1]; peek(c,x); try{ SFX&&SFX.tone?SFX.tone(880,.08,{vol:.07}):0; setTimeout(()=>{ try{ SFX.tone(1320,.1,{vol:.06}); }catch(e){} },90); }catch(e){} } }
     draw(); bubble(); }
-  function publish(c){ const q=mq(); if(!q){ P.toast('Đang kết nối lại máy chủ tin nhắn… thử lại sau vài giây.'); return false; }
-    q.publish(T()+'cv/'+c.cid,JSON.stringify({meta:c.meta,msgs:c.msgs.slice(-60)}),{retain:true,qos:1}); return true; }
-  function point(c,uids){ const q=mq(); if(!q) return; (uids||c.meta.members.map(x=>x.uid)).forEach(u=>q.publish(T()+'ibx/'+u+'/'+c.cid,JSON.stringify({at:Date.now()}),{retain:true,qos:1})); }
-  function post(cid,msg){ const c=M.convs[cid]; if(!c) return; const mc=card(); const m=Object.assign({id:rid(),u:mc.uid,n:mc.name,a:mc.av,t:Date.now()},msg);
-    c.msgs.push(m); c.msgs=c.msgs.slice(-80); READ[cid]=Date.now(); saveRead(); cache(c);
-    if(c.msgs.length===1||c.fresh){ c.fresh=false; point(c); }
-    publish(c); draw(); bubble(); }
+  const clip=(v,n)=>String(v==null?'':v).slice(0,n);
+  function docOf(c){ const members=c.meta.members.map(x=>({uid:x.uid,name:clip(x.name||'Người chơi',40),av:clip(x.av||'👤',300)}));
+    let mids=members.map(x=>x.uid); if(c.meta.type==='dm') mids=mids.slice().sort();
+    if(c.meta.type==='dm'){ const by={}; members.forEach(x=>by[x.uid]=x); members.length=0; mids.forEach(u=>members.push(by[u])); }
+    return {type:c.meta.type,name:clip(c.meta.name||'',40),owner:c.meta.owner||'',members,mids,v:c.meta.v||1}; }
+  /* bảo đảm cuộc trò chuyện đã có trên máy chủ (tin nhắn riêng mới, hoặc cuộc cũ từ thời lưu trên MQTT) */
+  function ensure(c){ if(c.remote) return Promise.resolve(); if(!db()) return Promise.reject(new Error('nodb'));
+    return cref(c.cid).set(Object.assign(docOf(c),{at:Date.now()}),{merge:true}).then(()=>{ c.remote=true; c.fresh=false; listenMsgs(c.cid); }); }
+  function fail(e){ try{ console.warn('msgr',e); }catch(x){} P.toast('Chưa gửi được tin nhắn. Kiểm tra mạng rồi thử lại nhé.'); }
+  function post(cid,msg){ const c=M.convs[cid]; if(!c) return; const mc=card(); const m=Object.assign({id:rid(),u:mc.uid,n:clip(mc.name,40),a:clip(mc.av,300),t:Date.now()},msg);
+    Object.keys(m).forEach(k=>{ if(m[k]===undefined) delete m[k]; }); if(m.x!=null) m.x=clip(m.x,1000);
+    c.msgs.push(m); c.msgs=c.msgs.slice(-80); READ[cid]=Date.now(); saveRead(); cache(c); draw(); bubble();
+    return ensure(c).then(()=>{ const b=db().batch(); b.set(cref(cid).collection('msgs').doc(m.id),m);
+      b.set(cref(cid),{at:m.t,last:{u:m.u,t:m.t,x:clip(preview(m),80)}},{merge:true}); return b.commit(); }).catch(fail); }
+  /* sửa thông tin cuộc trò chuyện (thêm người, đổi tên, rời nhóm) */
+  function saveMeta(c){ return ensure(c).then(()=>cref(c.cid).set(docOf(c),{merge:true})); }
 
   /* ---------- hành động ---------- */
   function need(f){ if(!me()){ P.openLogin('Đăng nhập để nhắn tin với mọi người.'); return; } f(); }
   function openDM(u){ need(()=>{ if(!u||!u.uid||u.uid===me()) return; const cid=dmId(me(),u.uid);
-    if(!M.convs[cid]){ M.convs[cid]={cid,meta:{type:'dm',members:[card(),{uid:u.uid,name:u.name||'Người chơi',av:u.av||'👤'}],v:1},msgs:[],fresh:true}; saveCids(); subConv(cid); }
+    if(!M.convs[cid]){ M.convs[cid]={cid,meta:{type:'dm',members:[card(),{uid:u.uid,name:u.name||'Người chơi',av:u.av||'👤'}],v:1},msgs:[],fresh:true}; saveCids(); }
     M.view={k:'th',cid}; openPanel(); }); }
   P.openDM=openDM;
+  P._msgrT={createGroup:(n,m)=>createGroup(n,m),addMembers:(c,m)=>addMembers(c,m),leave:c=>leave(c),rename:(c,n)=>rename(c,n),post:(c,m)=>post(c,m)};
   function createGroup(name,members){ const cid='g-'+rid()+rid().slice(0,3);
-    const c=M.convs[cid]={cid,meta:{type:'g',name:name||'',members:[card()].concat(members),owner:me(),v:1},msgs:[]}; saveCids(); subConv(cid);
-    point(c); post(cid,{k:'s',x:card().name+' đã tạo nhóm'+(name?' "'+name+'"':'')}); M.view={k:'th',cid}; draw(); }
+    const c=M.convs[cid]={cid,meta:{type:'g',name:name||'',members:[card()].concat(members).slice(0,50),owner:me(),v:1},msgs:[]}; saveCids();
+    post(cid,{k:'s',x:card().name+' đã tạo nhóm'+(name?' "'+name+'"':'')}); M.view={k:'th',cid}; draw(); }
   function addMembers(cid,members){ const c=M.convs[cid]; if(!c) return; const have=new Set(c.meta.members.map(x=>x.uid)); const add=members.filter(x=>!have.has(x.uid)); if(!add.length) return;
-    c.meta=Object.assign({},c.meta,{members:c.meta.members.concat(add),v:(c.meta.v||1)+1}); point(c,add.map(x=>x.uid)); post(cid,{k:'s',x:card().name+' đã thêm '+add.map(x=>x.name).join(', ')+' vào nhóm'}); }
+    c.meta=Object.assign({},c.meta,{members:c.meta.members.concat(add).slice(0,50),v:(c.meta.v||1)+1});
+    saveMeta(c).then(()=>post(cid,{k:'s',x:card().name+' đã thêm '+add.map(x=>x.name).join(', ')+' vào nhóm'})).catch(fail); }
   function leave(cid){ const c=M.convs[cid]; if(!c) return; const mine=me();
-    post(cid,{k:'s',x:card().name+' đã rời nhóm'}); c.meta=Object.assign({},c.meta,{members:c.meta.members.filter(x=>x.uid!==mine),v:(c.meta.v||1)+1}); publish(c);
-    const q=mq(); if(q){ q.publish(T()+'ibx/'+mine+'/'+cid,'',{retain:true}); q.unsubscribe&&q.unsubscribe(T()+'cv/'+cid); } delete M.convs[cid]; M.sub.delete(cid); saveCids(); M.view={k:'list'}; draw(); bubble(); }
-  function rename(cid,name){ const c=M.convs[cid]; if(!c) return; c.meta=Object.assign({},c.meta,{name:name.slice(0,40),v:(c.meta.v||1)+1}); post(cid,{k:'s',x:card().name+' đã đổi tên nhóm thành "'+name.slice(0,40)+'"'}); }
+    const done=()=>{ dropConv(cid); M.view={k:'list'}; draw(); bubble(); };
+    Promise.resolve(post(cid,{k:'s',x:card().name+' đã rời nhóm'})).then(()=>{ c.meta=Object.assign({},c.meta,{members:c.meta.members.filter(x=>x.uid!==mine),v:(c.meta.v||1)+1});
+      return c.meta.members.length?saveMeta(c):null; }).then(done,e=>{ fail(e); done(); }); }
+  function rename(cid,name){ const c=M.convs[cid]; if(!c) return; c.meta=Object.assign({},c.meta,{name:name.slice(0,40),v:(c.meta.v||1)+1});
+    saveMeta(c).then(()=>post(cid,{k:'s',x:card().name+' đã đổi tên nhóm thành "'+name.slice(0,40)+'"'})).catch(fail); }
   function openRoom(cid,g){ const title=(GAMES.find(x=>x[0]===g)||[g,g])[1]; const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[Math.floor(Math.random()*A.length)];
     post(cid,{k:'r',g,title,code}); setTimeout(()=>{ location.href=ROOT+'games/'+g+'/index.html#mk-'+code; },350); }
   function roomLink(m){ return ROOT+'games/'+m.g+'/index.html#p-'+m.code; }
