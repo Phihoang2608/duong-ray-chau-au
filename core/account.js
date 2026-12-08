@@ -637,6 +637,7 @@
             P.prof=pr; if(pr.name) ls.set('bg-name',pr.name); beat();
             (P.prog?Promise.resolve():load(BASE+'prog.js?v=16')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
           P.myId=u.uid; republishId();
+          setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=4').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); });
         });
       }).catch(()=>{ unGate(); fab(); }); });
