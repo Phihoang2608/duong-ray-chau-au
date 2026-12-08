@@ -75,6 +75,10 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat .ls{flex:1;height:auto!important;min-height:0}
     html body #tb-screen #tb-box.hero .tb-chatw .stkr{scrollbar-width:thin;scrollbar-color:#6a3340 transparent}
         html body #tb-screen #tb-box.hero .tb-grid #l-start{grid-column:1/-1}
+    html body #tb-screen #tb-box.hero .hr-go .tbtn{margin-top:10px;display:block;width:100%;box-sizing:border-box;padding:13px 14px}
+    html body #tb-screen #tb-box.hero .hr-go .tbtn.ghost{background:transparent!important;border-style:dashed!important}
+    html body #tb-screen #tb-box.hero .hr-more{margin-top:14px;color:#e8c9bd}
+    html body #tb-screen #tb-box.hero .hr-more summary{cursor:pointer;font-size:13px;color:#d9bfa6}
     #tb-box.hero .hr-main::-webkit-scrollbar{display:none}
     #tb-box.hero .tb-pc{animation:none!important}
     #tb-box.hero .hr-sec{margin-top:12px;padding:12px 16px;min-height:166px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,220,160,.18)}
@@ -317,14 +321,14 @@ const Table = (()=>{
     const cover=CFG.cover||CFG.teaserPoster||'assets/cover.jpg';
     box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(CFG.teaserPoster)}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
-      <div class="hr-tabs"><button type="button" data-tab="on">👥 Chơi với bạn bè</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
-      <div class="hr-sec" data-pane="on"><div class="hr-h"><span>🌐</span><b>Chơi online với người khác</b></div>
-        <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng</button>
-          <button class="tbtn full" id="m-join">Vào phòng bằng mã</button>
-          ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}</div></div>
-      <div class="hr-sec" data-pane="bot"><div class="hr-h"><span>🤖</span><b>Chơi một mình với máy</b></div>
-        <div class="hr-row"><div><label>Số máy chơi cùng</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select></div>${CFG.difficulty?`<div><label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>${optHtml('m')}
-        <div class="tb-grid"><button class="tbtn full" id="m-local">▶ Chơi với máy</button></div></div></div>
+      <div class="hr-go">
+        <button class="tbtn pri full" id="m-create">👥 Tạo phòng</button>
+        <button class="tbtn full" id="m-local">🤖 Chơi với máy</button>
+        ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}
+        <button class="tbtn full ghost" id="m-join">Vào phòng bằng mã</button>
+        <details class="hr-more"><summary>Tuỳ chỉnh khi chơi với máy</summary>
+          <div class="hr-row"><div><label>Số máy chơi cùng</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select></div>${CFG.difficulty?`<div><label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>${optHtml('m')}
+        </details></div></div>
       ${artHtml()}`);
     $('#tb-box').classList.add('hero');
     const setTab=t=>{ ls.set('bg-hrtab',t); const bx=$('#tb-box'); bx.dataset.tab=t; bx.querySelectorAll('.hr-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); };
