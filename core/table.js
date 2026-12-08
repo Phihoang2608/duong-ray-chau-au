@@ -74,10 +74,7 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat{flex:1;display:flex;flex-direction:column;min-height:0;background:transparent!important;border:0!important}
     html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat .ls{flex:1;height:auto!important;min-height:0}
     html body #tb-screen #tb-box.hero .tb-chatw .stkr{scrollbar-width:thin;scrollbar-color:#6a3340 transparent}
-    html body #tb-screen #tb-box.hero #l-copy{display:none!important}
-    html body #tb-screen #tb-box.hero .tb-grid #l-start{grid-column:1/-1}
-    @media(min-width:900px){body:has(#tb-box.hero .tb-lobby) #tb-chatbtn{display:none!important}}
-    body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
+        html body #tb-screen #tb-box.hero .tb-grid #l-start{grid-column:1/-1}
     #tb-box.hero .hr-main::-webkit-scrollbar{display:none}
     #tb-box.hero .tb-pc{animation:none!important}
     #tb-box.hero .hr-sec{margin-top:12px;padding:12px 16px;min-height:166px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,220,160,.18)}
@@ -105,6 +102,9 @@ const Table = (()=>{
     .hr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
     .hr-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,15,20,.55),transparent 22%)}
   }
+    body:has(#tb-box.hero .tb-lobby) #tb-chatbtn,body:has(#tb-box.hero .tb-lobby) #tb-leave{display:none!important}
+    @media(min-width:900px){body:has(#tb-box.hero .tb-lobby) #l-copy{display:none!important}}
+    body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
   .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
   .hr-tabs button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:700 14px var(--v-body,inherit);color:#64728F;cursor:pointer}
   .hr-tabs button.on{background:#fff;color:#1D2A4A;box-shadow:0 2px 6px rgba(29,42,74,.15)}
@@ -148,7 +148,7 @@ const Table = (()=>{
   .tb-modal.show{display:flex}.tb-modal .tb-panel{max-width:520px;max-height:90vh;overflow:auto;animation:tbpop .3s}
   #fxcanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:65}
   #tmsg{display:none}
-  @media (max-width:640px){ .tb-top{flex-wrap:wrap;gap:6px;padding:6px 8px} .tb-top h1{font-size:16px;white-space:normal;flex:1 1 100%;order:5;text-align:center} .tb-top .sp{display:none} .tb-top .tbtn{font-size:13px;padding:6px 9px} .tb-top .code{display:none} }
+  @media (max-width:640px){ .tb-top .tbtn,body .tb-top #pbgv button{width:36px!important;height:36px!important} .tb-top #pbgv{gap:6px!important} .tb-top{flex-wrap:wrap;gap:6px;padding:6px 8px} .tb-top h1{font-size:16px;white-space:normal;flex:1 1 100%;order:5;text-align:center} .tb-top .sp{display:none} .tb-top .tbtn{font-size:13px} .tb-top .code{display:none} }
   /* ===== giao diện 1 Ván: sáng, cam + xanh theo logo ===== */
   :root{--v-ink:#1D2A4A;--v-slate:#64728F;--v-line:#DFE6F1;--v-paper:#F2F6FC;--v-or:#FF8A1E;--v-or-d:#D96A00;--v-blue:#2E8BDA;--v-blue-d:#1D6AB0;--v-sun:#FFC93C;--v-disp:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;--v-body:"Be Vietnam Pro",system-ui,sans-serif}
   .tb-panel{background:#fff!important;border:1.5px solid var(--v-line)!important;color:var(--v-ink)!important;box-shadow:0 18px 50px rgba(29,42,74,.18)!important;font-family:var(--v-body);border-radius:22px!important}
@@ -259,7 +259,7 @@ const Table = (()=>{
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../index.html" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>
-      <button class="tbtn" id="tb-sound" title="Âm thanh: bật" aria-label="Âm thanh">${TI.sndOn}</button><button class="tbtn" id="tb-rules" title="Luật chơi" aria-label="Luật chơi">${TI.rules}</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi" aria-label="Hỏi đáp luật chơi">${TI.ask}</button><button class="tbtn" id="tb-leave" style="display:none" title="Rời phòng" aria-label="Rời phòng">${TI.leave}</button></header>
+      <button class="tbtn" id="tb-sound" title="Nhạc và hiệu ứng: bật" aria-label="Nhạc và hiệu ứng">${TI.sndOn}</button><button class="tbtn" id="tb-rules" title="Luật chơi" aria-label="Luật chơi">${TI.rules}</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi" aria-label="Hỏi đáp luật chơi">${TI.ask}</button><button class="tbtn" id="tb-leave" style="display:none" title="Rời phòng" aria-label="Rời phòng">${TI.leave}</button></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
@@ -267,7 +267,7 @@ const Table = (()=>{
       <form id="tb-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
-    $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=SFX.on?TI.sndOn:TI.sndOff; $('#tb-sound').title='Âm thanh: '+(SFX.on?'bật':'tắt'); };
+    $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=SFX.on?TI.sndOn:TI.sndOff; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
     $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-leave').onclick=askLeave;
@@ -615,8 +615,8 @@ const Table = (()=>{
     home:_s('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>'),
     chat:_s('<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>'),
     friends:_s('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.5-3.4 3-5.2 6-5.2s5.5 1.8 6 5.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.6.2 4.2 1.8 4.5 4.3"/>'),
-    sndOn:_s('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>'),
-    sndOff:_s('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>'),
+    sndOn:_s('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+    sndOff:_s('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/>'),
     rules:_s('<path d="M12 6.5C10 5 7 4.7 3.5 5.5v13c3.5-.8 6.5-.5 8.5 1 2-1.5 5-1.8 8.5-1v-13C17 4.7 14 5 12 6.5z"/><path d="M12 6.5V19.5"/>'),
     ask:_s('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/>'),
     leave:_s('<path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H21M18 8.5l3.5 3.5-3.5 3.5"/>')
