@@ -69,7 +69,12 @@ const TPUI=(()=>{
     if(sel>=0&&!wideNow){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${deed(S,sel,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}</div>`; }
     return ''; }
   const ORDER=['brown','lblue','pink','orange','red','yellow','green','dblue'], LIST=[...ORDER.flatMap(g=>TP.GROUPS[g]),5,15,25,35,12,28];
-  function miniCards(S,esc){ return LIST.map(i=>{ const s=SQ[i],o=S.ow[i],h=S.hs[i]; return `<div class="mc${sel===i?' on':''}${S.mg[i]?' mg':''}${o>=0?' ow':''}" data-a="sel" data-sq="${i}" style="--g:${colOf(s)}${o>=0?`;--o:${S.seats[o].color}`:''}"><div class="mh" style="color:${dark(s)?'#222':'#fff'}">${s.n}</div><div class="mi">${A.scene(i)}<b class="mpv">$${s.pr}</b>${h?`<span class="mhs">${h===5?A.hotel():A.house().repeat(h)}</span>`:''}${o>=0?`<span class="mo">${esc(S.seats[o].name)}</span>`:''}</div></div>`; }).join(''); }
+  function miniCards(S,esc,ME){
+    const card=i=>{ const s=SQ[i],o=S.ow[i],h=S.hs[i]; return `<div class="mc${sel===i?' on':''}${S.mg[i]?' mg':''}${o>=0?' ow':''}" data-a="sel" data-sq="${i}" style="--g:${colOf(s)}${o>=0?`;--o:${S.seats[o].color}`:''}"><div class="mh" style="color:${dark(s)?'#222':'#fff'}">${s.n}</div><div class="mi">${A.scene(i)}<b class="mpv">$${s.pr}</b>${h?`<span class="mhs">${h===5?A.hotel():A.house().repeat(h)}</span>`:''}${o>=0?`<span class="mo">${esc(S.seats[o].name)}</span>`:''}</div></div>`; };
+    const mine=LIST.filter(i=>ME>=0&&S.ow[i]===ME), other=LIST.filter(i=>S.ow[i]>=0&&S.ow[i]!==ME), free=LIST.filter(i=>S.ow[i]<0);
+    const grp=(t,cls,arr,empty)=>`<div class="mgh ${cls}"><span>${t}</span><b>${arr.length}</b></div>`+(arr.length?arr.map(card).join(''):`<div class="mge">${empty}</div>`);
+    return grp('Đất của bạn','g1',mine,'Bạn chưa có đất nào')+grp('Đất của người chơi khác','g2',other,'Chưa ai khác có đất')+grp('Chưa có chủ','g3',free,'Tất cả đất đã có chủ');
+  }
   function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
   function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
@@ -109,7 +114,7 @@ const TPUI=(()=>{
       return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
     syncTokens(S);
     $('#sfeat').innerHTML=featured(S,ME,esc);
-    const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel+'|'+S.seats.map(p=>p.name).join(); if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S,esc); }
+    const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel+'|'+ME+'|'+S.seats.map(p=>p.name).join(); if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S,esc,ME); }
     $('#slog').innerHTML=S.log.slice(0,10).map(x=>`<div>${esc(x)}</div>`).join('');
     // thanh nút
     let bar='';
