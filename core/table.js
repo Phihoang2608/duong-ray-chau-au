@@ -215,6 +215,12 @@ const Table = (()=>{
   .tb-top{font-family:var(--v-body)}
   .tb-top h1{font-family:var(--v-disp);font-weight:800;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--v-ink)!important}
   .tb-top .tbtn{font-family:var(--v-body);font-weight:600;border-radius:999px}
+  :root:root:root body .tb-top{background:linear-gradient(90deg,#3a1219,#2a0f14)!important;border-bottom:1px solid rgba(255,220,160,.25)!important;box-shadow:0 4px 18px rgba(0,0,0,.25)!important}
+  :root:root:root body .tb-top h1,:root:root:root body .tb-top h1 *{color:#ffd77a!important;-webkit-text-fill-color:#ffd77a!important}
+  :root:root:root body .tb-top a,:root:root:root body .tb-top button,:root:root:root body .tb-top .tbtn{background:rgba(255,255,255,.1)!important;color:#ffe6bf!important;border:1.5px solid rgba(255,220,160,.35)!important}
+  :root:root:root body .tb-top a:hover,:root:root:root body .tb-top button:hover{background:rgba(255,215,122,.2)!important;border-color:#ffd77a!important;color:#fff!important}
+  :root:root:root body .tb-top .code,:root:root:root body .tb-top .code b{color:#ffd9a0!important}
+  :root:root:root body .tb-top .code b{color:#ffd77a!important}
   .tbtn.pri{background:var(--v-or);box-shadow:0 4px 0 var(--v-or-d)}
   .tb-bg i:nth-child(1){background:#FFE2C2}.tb-bg i:nth-child(2){background:#CFE4FA}.tb-bg i:nth-child(3){background:#FFF1C2}.tb-bg i:nth-child(4){background:#D9ECFF}
   .tb-modal{background:rgba(29,42,74,.45)}
@@ -568,7 +574,7 @@ const Table = (()=>{
     const u=$('#tb-unread'); u.style.display=unread?'':'none'; u.textContent=unread; }
   function copyTxt(t,msg){ const ok=()=>toast(msg||'Đã sao chép'); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+CODE); }catch(e){ toast('Mã phòng: '+CODE); } };
     try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
-  function setTop(){ const on=MODE!=='local'; $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&CODE?`Phòng <b>${esc(CODE)}</b> <button class="tb-cpmini" title="Sao chép mã phòng" aria-label="Sao chép mã phòng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>${MODE==='watcher'?' · Đang xem':''}`:''; { const cb=document.querySelector('#tb-code .tb-cpmini'); if(cb) cb.onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); } if(!on) $('#tb-chat').classList.remove('show'); }
+  function setTop(){ const on=MODE!=='local'; $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&CODE?`Phòng <b>${esc(CODE)}</b>${MODE==='watcher'?' · Đang xem':''}`:''; if(!on) $('#tb-chat').classList.remove('show'); }
 
   const API={ act, now, toast, modal, esc, avatar, me:()=>ME, mode:()=>MODE, isMine:seat=>seat===ME, menu, rematch:()=>{ if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng bắt đầu ván mới'); const pidMe=S.seats[ME]&&S.seats[ME].pid; S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); } };
   /* Chủ phòng thoát giữa ván: một người chơi còn lại được chọn ngẫu nhiên (giống nhau trên mọi máy) làm chủ phòng mới */
