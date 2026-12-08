@@ -1,0 +1,74 @@
+/* Giao diện vào phòng kiểu "hero" cho các game có menu riêng (Đường Ray Châu Âu / Bắc Mỹ).
+   Cột trái tối + ảnh lớn bên phải, 2 tab: Chơi với bạn bè / Chơi với máy. Không đổi logic game. */
+(function(){
+  var css = [
+  ':root{--hl-cover:none}',
+  'html body #menu .mpanel,html body #lobby .lbox{background:#2a0f14!important;color:#f6e6d0!important;border:0!important;box-shadow:none!important;font-family:"Be Vietnam Pro",system-ui,sans-serif!important;text-align:left!important;animation:none!important;scrollbar-width:none}',
+  'html body #menu .mpanel::-webkit-scrollbar,html body #lobby .lbox::-webkit-scrollbar{display:none}',
+  'html body #menu .mtrainrow,html body #menu .scene{display:none!important}',
+  'html body #menu .mpanel h1,html body #lobby .lbox h2{font-family:"Baloo 2",sans-serif!important;font-weight:800!important;font-size:30px!important;color:#ffd77a!important;-webkit-text-fill-color:#ffd77a!important;background:none!important;text-shadow:none!important;margin:0 0 6px!important;animation:none!important}',
+  'html body #menu .mpanel .sub,html body #lobby .lbox p{color:#d9bfa6!important;font-style:normal!important;font-size:14px;margin:0 0 14px}',
+  'html body #lobby .lbox h3{color:#ffd77a!important;font-size:14px;margin:14px 0 6px}',
+  'html body #menu .mpanel label,html body #lobby .lbox label{color:#d9bfa6!important;font-size:13px;font-weight:600!important;display:block;margin:10px 0 4px}',
+  'html body #menu .mpanel input,html body #menu .mpanel select,html body #lobby .lbox input,html body #lobby .lbox select{background:#3a1820!important;border:1.5px solid #5a2a34!important;color:#fff!important;border-radius:12px!important;padding:10px 12px;width:100%;box-sizing:border-box;font:600 15px "Be Vietnam Pro",sans-serif}',
+  'html body #menu .mpanel button,html body #lobby .lbox button,html body #menu .mpanel #hubBtn{background:#3a1820!important;color:#f6e6d0!important;border:1.5px solid #6a3340!important;border-radius:12px!important;box-shadow:none!important;text-shadow:none!important;font:600 15px "Be Vietnam Pro",sans-serif!important;padding:11px 14px!important;cursor:pointer;width:100%;box-sizing:border-box;display:block;margin:8px 0 0;text-align:center;text-decoration:none}',
+  'html body #menu .mpanel button:hover,html body #lobby .lbox button:hover{border-color:#ffd77a!important;color:#ffd77a!important}',
+  'html body #menu .mpanel button.primary,html body #lobby .lbox button.primary,html body #lobby .lbox button.cpcode{background:#ffd77a!important;color:#3a1408!important;border:0!important;font-weight:800!important;box-shadow:0 3px 0 #b8892a!important}',
+  'html body #menu .mpanel button.big{font-size:16px!important}',
+  'html body #menu .mpanel #resumeBtn[style*="display: none"]{display:none!important}',
+  '.hl-tabs{display:flex;gap:6px;background:#1c0a0e;border-radius:14px;padding:4px;margin:14px 0 10px}',
+  'html body #menu .mpanel .hl-tabs button{margin:0!important;border:0!important;background:transparent!important;color:#d9bfa6!important;padding:9px 6px!important;border-radius:10px!important}',
+  'html body #menu .mpanel .hl-tabs button.on{background:#ffd77a!important;color:#3a1408!important;font-weight:800!important}',
+  '.hl-pane{display:none;min-height:150px}.hl-pane.on{display:block}',
+  '.hl-more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.hl-more>*{margin:8px 0 0!important}',
+  'html body #menu .mpanel .hl-more #hubBtn{grid-column:1/-1}',
+  'html body #lobby .lbox .invite .code{background:#ffd77a!important;color:#3a1408!important;box-shadow:none!important;animation:none!important;font-size:38px!important;padding:6px 18px 6px 28px;border-radius:12px;display:inline-block}',
+  'html body #lobby .lbox .invite{text-align:left}',
+  'html body #lobby .lbox .ilab{color:#d9bfa6;font-size:12px}',
+  'html body #lobby .lbox .steps{color:#d9bfa6;font-size:13.5px}html body #lobby .lbox .steps b{color:#ffd77a}',
+  'html body #lobby .lbox .ilink{background:#3a1820!important;border:1px dashed #6a3340!important;color:#d9bfa6!important}',
+  'html body #lobby .lbox .lp{background:#3a1820!important;color:#fff!important;animation:none!important}',
+  'html body #lobby .lbox .lbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}html body #lobby .lbox .lbtns button{margin:0!important}',
+  'html body #lobby .lbox .lchat{border-top:1px solid #5a2a34!important}',
+  'html body #lobby .lbox .chatList,html body #lobby .lbox .chatBox{background:#1c0a0e!important;color:#f6e6d0!important;border:1px solid #5a2a34!important;border-radius:12px}html body #lobby .lbox .cmempty,html body #lobby .lbox .cmx{color:#d9bfa6!important}html body #lobby .lbox .chatForm{display:flex;gap:6px;margin-top:6px}html body #lobby .lbox .chatForm button{width:auto;margin:0!important}html body #lobby .lbox .quick button{width:auto;display:inline-block;padding:6px 10px!important;font-size:12.5px!important}',
+  '@media(min-width:900px){',
+  ' #menu{display:grid;grid-template-columns:minmax(400px,500px) 1fr;padding:0!important;background:#2a0f14!important;align-items:stretch!important;justify-content:stretch!important}',
+  ' #menu.hidden{display:none!important}',
+  ' #menu::before{display:none!important}',
+  ' #menu::after,#lobby:not(.hidden)::after{content:"";background:var(--hl-cover) center/contain no-repeat #2a0f14;display:block;grid-column:2}',
+  ' html body #menu .mpanel{grid-column:1;border-radius:0!important;max-width:none!important;width:auto!important;height:100%;padding:48px 44px!important;overflow:auto;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}',
+  ' #lobby:not(.hidden){display:grid!important;grid-template-columns:minmax(400px,520px) 1fr;padding:0!important;background:#2a0f14!important;align-items:stretch!important;justify-content:stretch!important;backdrop-filter:none!important}',
+  ' html body #lobby .lbox{grid-column:1;border-radius:0!important;max-width:none!important;width:auto!important;max-height:none!important;height:100%;padding:36px 40px!important;overflow:auto;box-sizing:border-box}',
+  '}',
+  '@media(max-width:899px){',
+  ' #menu::before{background:rgba(20,6,10,.55)!important}',
+  ' html body #menu .mpanel,html body #lobby .lbox{border-radius:20px!important;padding:22px 20px!important;max-width:460px!important;box-shadow:0 20px 50px rgba(0,0,0,.5)!important}',
+  ' #lobby{background:rgba(20,6,10,.8)!important}',
+  '}'
+  ].join('\n');
+  function $(s,r){return (r||document).querySelector(s)}
+  window.HeroLegacy = { init:function(o){
+    var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+    document.documentElement.style.setProperty('--hl-cover','url("'+o.cover+'")');
+    var m=$('#menu'), p=m&&$('.mpanel',m); if(!p) return;
+    var sub=$('.sub',p), nameL=$('label[for=pname]',p), nameI=$('#pname',p);
+    var nbL=$('label[for=nbots]',p), nbS=$('#nbots',p);
+    var cr=$('#createBtn',p), jn=$('#joinBtn',p), rs=$('#resumeBtn',p), go=$('#startBtn',p);
+    var more=document.createElement('div'); more.className='hl-more';
+    ['#rulesBtn2','#soundBtn2','#hubBtn'].forEach(function(s){var e=$(s,p); if(e) more.appendChild(e)});
+    var tabs=document.createElement('div'); tabs.className='hl-tabs';
+    tabs.innerHTML='<button type="button" data-t="on">👥 Chơi với bạn bè</button><button type="button" data-t="bot">🤖 Chơi với máy</button>';
+    var pOn=document.createElement('div'); pOn.className='hl-pane'; pOn.dataset.t='on';
+    var pBot=document.createElement('div'); pBot.className='hl-pane'; pBot.dataset.t='bot';
+    [cr,jn,rs].forEach(function(e){ if(e){ e.style.gridColumn=''; pOn.appendChild(e);} });
+    [nbL,nbS,go].forEach(function(e){ if(e) pBot.appendChild(e); });
+    if(nbL) nbL.textContent='Số đối thủ máy';
+    var junk=$('.mgrid',p); if(junk) junk.remove();
+    p.appendChild(tabs); p.appendChild(pOn); p.appendChild(pBot); p.appendChild(more);
+    function set(t){ try{localStorage.setItem('bg-hrtab',t)}catch(e){}
+      [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+      pOn.classList.toggle('on',t==='on'); pBot.classList.toggle('on',t==='bot'); }
+    tabs.onclick=function(e){var b=e.target.closest('button'); if(b) set(b.dataset.t)};
+    var t0='on'; try{t0=localStorage.getItem('bg-hrtab')||'on'}catch(e){} set(t0==='bot'?'bot':'on');
+  }};
+})();

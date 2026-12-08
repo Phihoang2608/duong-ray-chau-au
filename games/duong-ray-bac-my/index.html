@@ -2960,8 +2960,8 @@ function hostOnPeers(){
 function hostStart(){
   const guests=guestsHere().slice(0,4);
   const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID}, ...guests.map(g=>({name:cleanName(g.presence.name), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
-  const nb=Math.max(0, Math.min(+$('#lobbyBots').value, 5-seats.length)); for(let i=0;i<nb;i++) seats.push({name:BOT_NAMES[i], bot:true});
-  if (seats.length<2){ toast('Cần ít nhất 2 người chơi — chờ bạn bè vào hoặc thêm bot.'); return; }
+  
+  if (seats.length<2){ toast('Cần ít nhất 2 người chơi — hãy chờ bạn bè vào phòng.'); return; }
   guests.forEach(g=>NET.lastAct[g.peer]=g.presence.act&&g.presence.act.n||0);
   NET.lobby=false; NET.inGame=true; NET.startAt=Date.now(); announceRoom(); resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
 }
@@ -3030,11 +3030,11 @@ function chatWidgetHTML(){
 
 /* ----- Màn hình sảnh chờ ----- */
 function showLobbyView(html, buttons){
-  const l=$('#lobby'); l.classList.remove('hidden'); $('#menu').classList.add('hidden');
+  const l=$('#lobby'); const lk=html+'|'+buttons.map(b=>b.label).join(); if(!l.classList.contains('hidden') && l._lk===lk) return; l._lk=lk; l.classList.remove('hidden'); $('#menu').classList.add('hidden');
   l.querySelector('.lmain').innerHTML=html+'<div class="lbtns"></div>';
   const bw=l.querySelector('.lbtns'); buttons.forEach(b=>{ const e=document.createElement('button'); e.innerHTML=b.label; e.className=b.cls||''; e.onclick=b.onClick; if(b.id) e.id=b.id; bw.appendChild(e); });
 }
-function hideLobby(){ $('#lobby').classList.add('hidden'); $('#menu').classList.add('hidden'); }
+function hideLobby(){ $('#lobby')._lk=null; $('#lobby').classList.add('hidden'); $('#menu').classList.add('hidden'); }
 function lobbyPeople(){
   const list=[]; const h = NET.mode==='host' ? {name:NET.name, me:true, host:true} : (hostPeer() && {name:cleanName(hostPeer().presence.name), host:true});
   if (h) list.push(h);
@@ -3052,7 +3052,7 @@ function showLobby(){
     <li>Gửi cho bạn bè link trang game và mã phòng <b>${esc(NET.code)}</b>.</li><li>Bạn bè mở trang → bấm <b>“Vào phòng bằng mã”</b> → nhập mã.</li></ol>`;
   if (NET.mode==='host'){
     showLobbyView(`<h2>Phòng chơi online</h2>${invite}<h3>Người trong phòng (${people.length}/5)</h3><div class="lpeople">${ppl}</div>
-      <label>Thêm bot cho đủ người: <select id="lobbyBots">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===(people.length>1?0:1)?'selected':''}>${n} bot</option>`).join('')}</select></label>`,
+      `,
       [{label:'Sao chép lời mời', onClick:copyInvite},{label:'Bắt đầu ván', cls:'primary', onClick:hostStart},{label:'Rời phòng', onClick:askLeave}]);
   } else {
     const h=hostPeer();
@@ -3216,5 +3216,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 </script>
 <script src="../../core/account.js"></script>
+<script src="../../core/hero-legacy.js?v=1"></script>
+<script>HeroLegacy.init({cover:"assets/cover.jpg"});</script>
 </body>
 </html>
