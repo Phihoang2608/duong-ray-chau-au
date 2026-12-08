@@ -444,7 +444,9 @@ const Table = (()=>{
       els.forEach((el,k)=>{ el.querySelector('.rk').textContent=k+1; el.querySelector('.nm').insertAdjacentHTML('beforeend',` <small style="font-weight:normal;color:#8a5a2b">— đi thứ ${k+1}</small>`); });
       ov.classList.add('done'); }, tDone);
     const close=()=>{ clearInterval(spin); ov.style.transition='opacity .3s'; ov.style.opacity='0'; setTimeout(()=>ov.remove(),300); };
-    ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+1800, left-200));
+    ov.querySelector('.go').onclick=close; ov.addEventListener('click',e=>{ if(ov.classList.contains('done')&&e.target===ov) close(); });
+    /* trần thời gian: đồng hồ máy khách lệch với chủ phòng thì lớp phủ này vẫn tự tắt, không che kín màn hình làm đơ mọi nút */
+    setTimeout(close, Math.min(Math.max(tDone+1800, left-200), DICE_MS+1500)); setTimeout(()=>{ const o=document.getElementById('dice-ov'); if(o) o.remove(); }, DICE_MS+4500);
   }
   function startGame(seats, mode){
     if (CFG.shuffleSeats!==false){ for(let i=seats.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [seats[i],seats[j]]=[seats[j],seats[i]]; } }
