@@ -114,3 +114,6 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 @media (max-width:760px){ .gx-ov.ov-tbl{aspect-ratio:.9/1;max-height:none;margin:24px auto 26px} .gx-ov .gx-mid{width:84%} .gx-ov .gx-op .fan{display:none} .gx-ov .gx-arena{border-radius:24px!important;padding:6px} }
 @media (orientation:landscape) and (max-height:520px){ .gx-ov.ov-tbl{min-height:0;margin:18px auto 18px} .gx-ov .gx-op .fan{display:none} }
 .gx-ov .gx-op::before,.gx-ov .gx-op::after{display:none!important}
+body.ov .gx{max-width:1300px}
+@media (orientation:landscape) and (max-height:520px){ body.ov .gx{height:auto!important;min-height:calc(100vh - 40px);justify-content:flex-start!important;overflow:visible!important} }
+@media (max-width:760px){ body.ov .gx{height:auto!important;min-height:calc(100vh - 60px);justify-content:flex-start!important} }
