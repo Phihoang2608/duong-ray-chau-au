@@ -62,4 +62,4 @@ const PeerRoom = {
   }
 };
 
-(function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ if(!window.PBG_TURN){ const t=document.createElement('script'); t.src=cs.src.replace(/room\.js(\?.*)?$/,'turn.js?v=2'); t.async=false; document.head.appendChild(t); } const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=8'); v.async=false; document.head.appendChild(v); } }catch(e){} })();
+(function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ if(!window.PBG_TURN){ const t=document.createElement('script'); t.src=cs.src.replace(/room\.js(\?.*)?$/,'turn.js?v=3'); t.async=false; document.head.appendChild(t); } const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=9'); v.async=false; document.head.appendChild(v); } }catch(e){} })();
