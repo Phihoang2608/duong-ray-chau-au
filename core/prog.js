@@ -34,6 +34,7 @@
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
   const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,
     'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
+  const BOT_F=0.5;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
   const needXP=lv=>Math.round(120+2.5*lv*lv);                       // EXP vẫn dùng cho cấp, xu, thành tích
   const MAXLV=30;                                   // cấp tối đa
@@ -51,9 +52,10 @@
   // ---- tính sao sau mỗi ván xếp hạng ----
   function rankGame(win,online,opt){ opt=opt||{}; const g=G(), rk=g.rk=g.rk||{w:0,l:0,pl:0,sh:0,ws:0,t:0};
     if(g.rp==null) g.rp=0;
-    if(opt.f===0||!online) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};   // đấu với máy hoặc game không tính rank: không đổi sao
-    const wt=(opt.f==null?1:opt.f), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);
-    rk.t=now; rk.dt=now; rk.pl=(rk.pl||0)+1;
+    if(opt.f===0) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};   // game không tính rank (hoặc ván quá ngắn): không đổi sao
+    if(opt.draw){ rk.act=Date.now(); return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true,draw:true}; }   // ván hòa: không cộng, không trừ sao
+    const wt=(opt.f==null?1:opt.f)*(online?1:BOT_F), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);   // đấu với máy: cộng/trừ sao bằng một nửa
+    rk.t=now; rk.dt=now; rk.act=now; rk.pl=(rk.pl||0)+1;
     if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }
     let d= win ? 1*wt : -(LOSSF[i0]==null?1:LOSSF[i0])*wt; d=Math.round(d*100)/100;
     let np=g.rp+d, iced=0;
@@ -63,8 +65,9 @@
       if(np<floor&&floor>0){ if((rk.sh||0)<3){ rk.sh=(rk.sh||0)+1; np=floor; } else if((g.frz||0)>0){ g.frz--; np=floor; iced=1; } else { rk.sh=0; np=floor-(PER[Math.max(0,i0-1)]||1)/4; } } } // khiên: thua 3 ván ở 0 sao mới rớt bậc; hết khiên thì dùng 1 băng giữ chuỗi để giữ bậc
     if(np<0) np=0; g.rp=np; rk.lg=d; return {delta:np-(T0.rp||0),T0,T1:rtier(g),lp:d,placed:false,iced}; }
   // phai rank: từ Kim Cương trở lên, 14 ngày không chơi, mỗi ngày −2 sao (không thấp hơn đầu Kim Cương)
-  function decay(){ const g=G(), rk=g.rk; if(!rk||g.rp==null||g.rp<DECAY_FROM||!rk.t) return; const base=Math.max(rk.t,rk.dt||0);
-    const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-DECAY_DAY*days); rk.dt=Date.now(); save(); } }
+  // (tính cả ván đấu máy là có chơi; mỗi ngày quá hạn trừ đúng 2 sao, đồng hồ dời tiến theo số ngày đã trừ)
+  function decay(){ const g=G(), rk=g.rk; if(!rk||g.rp==null||g.rp<DECAY_FROM||!(rk.t||rk.act)) return; const base=Math.max(rk.t||0,rk.dt||0,rk.act||0);
+    const days=Math.floor((Date.now()-base)/864e5)-14; if(days>0){ g.rp=Math.max(DECAY_FROM,g.rp-DECAY_DAY*days); rk.dt=base+days*864e5; save(); } }
 
 
   /* ---------- HỆ THỐNG GỘP: Tinh túy là "nhiên liệu" nối rank với chuỗi ngày, nhiệm vụ, rương, giải tuần ---------- */
@@ -125,9 +128,11 @@
     el.innerHTML=rows.slice(0,20).map((r,i)=>{ const T=rtier(r.prog); const me=P.user&&r.uid===P.user.uid;
       return `<div class="pj-lr ${me?'me':''}"><b class="no">${i+1}</b><span class="avv">${framedAv(r.av,26,r.prog)}</span><span class="nm">${esc(me?(r.name+' (bạn)'):r.name)}</span><img class="bgg" src="${T.badge}" alt="" title="${esc(T.full)}"><span class="xpp">✦ ${r.xp}</span></div>`; }).join('')||'<div class="sub">Tuần này chưa ai ghi điểm — chơi 1 ván để mở màn!</div>'; }
   async function weeklyPrize(){ const g=G(); rollWeek(g); if(!P.user||!P.db||!g.pwk||g.pwC||!((g.pwes||0)>0)) return; g.pwC=1; save();
-    let pos=0; try{ let qs; try{ qs=await P.db.collection('users').where('prog.pwk','==',g.pwk).orderBy('prog.pwes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.pwes','desc').limit(30).get(); } const rows=[];
-      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.pwk===g.pwk&&(u.prog.pwes||0)>0) rows.push({uid:d.id,xp:u.prog.pwes||0}); });
-      rows.sort((x,y)=>y.xp-x.xp); pos=rows.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){}
+    let pos=0; try{ const rows=new Map(), grab=async(f1,f2)=>{ let qs; try{ qs=await P.db.collection('users').where('prog.'+f1,'==',g.pwk).orderBy('prog.'+f2,'desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.'+f2,'desc').limit(60).get(); }
+        qs.forEach(d=>{ const u=d.data()||{}, pr=u.prog||{}; if(pr[f1]===g.pwk&&(pr[f2]||0)>0) rows.set(d.id,Math.max(rows.get(d.id)||0,pr[f2]||0)); }); };
+      // người đã vào web từ tuần mới: điểm tuần trước nằm ở pwes; người CHƯA vào: điểm tuần trước vẫn còn ở wes (wk = tuần trước)
+      await Promise.all([grab('pwk','pwes'),grab('wk','wes')]);
+      const list=[...rows].map(([uid,xp])=>({uid,xp})).sort((x,y)=>y.xp-x.xp); pos=list.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){}
     if(!pos) return; const [xu,es]=LG_PRIZE(pos);
     if(xu) later(()=>{ const b=open(`<div class="pj-up">${IC('i-trophy',96)}<div class="big">GIẢI ĐẤU TUẦN</div><h3>Tuần trước bạn đứng hạng #${pos}!</h3><div class="pj-gain"><span class="pj-xu">+${xu}</span><span>✦ +${es} tinh túy</span></div><button class="pj-ok" data-ok>Nhận thưởng</button></div>`); try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=()=>{ grant({xu}); bonusEss(es); close(); }; });
     else P.toast&&P.toast('Giải tuần trước bạn đứng hạng #'+pos+'. Tuần này cố lên nhé!'); }
@@ -452,18 +457,19 @@
       else if(g.bg>10){ xp=Math.round(xp/2); xu=Math.round(xu/2); tired='Ván máy thứ '+g.bg+' hôm nay: thưởng còn 1/2. Chơi online với người thật để nhận đủ!'; } }
     qdone.forEach(q=>{ xp+=q[1]; xu+=q[2]; });
     mAdd(o);
-    g.ws=o.win?(g.ws||0)+1:0; if(o.win&&online) g.onw=(g.onw||0)+1;
+    g.ws=o.win?(g.ws||0)+1:(o.draw?(g.ws||0):0); if(o.win&&online) g.onw=(g.onw||0)+1;
+    g.pg=null;   // ván này đã kết thúc bình thường: không còn "ván dang dở"
     const n=Math.max(2,o.n||2), e=1/n;                          // tỉ lệ thắng "công bằng" khi n người chơi: 1/n
     const gw=GAMEW[o.game]==null?1:GAMEW[o.game], long=(o.mins!=null&&o.mins<MIN_MINS);
     const f=long?0:gw*(o.win?(1-e)/0.5:e/0.5);                  // thắng ở bàn đông được nhiều hơn, thua mất ít hơn (cân bằng kỳ vọng)
-    const R=rankGame(!!o.win,online,{f});
+    const R=rankGame(!!o.win,online,{f,draw:!!o.draw});
     /* Tinh túy = nhiên liệu chung: ván rank (bàn đông, ván lâu, thắng +20%, nhân hệ số chuỗi ngày) + nhiệm vụ ngày + mốc chuỗi. Đủ 100 thì +1 sao rồi làm lại. */
     const mul=stMul(g.pst||0)*lvMul(lvl(g.xp).lv), qe=qdone.reduce((a,q)=>a+q[3],0); let dbl=0;
-    let base=0; if(!R.skip){ const m=o.mins!=null?o.mins:10, pf=Math.min(8,n)*3, df=Math.min(2.5,0.6+m/15); base=Math.max(1,Math.round(pf*df*(o.win?1.2:1)*mul)); if((g.dbl||0)>0){ g.dbl--; base*=2; dbl=1; } }
+    let base=0; if(!R.skip||R.draw){ const m=o.mins!=null?o.mins:10, pf=Math.min(8,n)*3, df=Math.min(2.5,0.6+m/15); base=Math.max(1,Math.round(pf*df*(o.win?1.2:1)*mul*(online?1:BOT_F)*((!o.win&&n>=5)?0.5:1))); if((g.dbl||0)>0){ g.dbl--; base*=2; dbl=1; } }
     const eg=base+qe+msb;
     if(eg>0){ const st=pushEss(g,eg); R.T1=rtier(g); if(st){ R.lp=(R.lp||0)+st; g.rk.lg=R.lp; } } else (g.rk=g.rk||{}).eg=0;
     markDay(); try{ fsLoad(true); }catch(e){}
-    setTimeout(()=>{ fly((R.skip&&!eg?'Đấu máy không tính rank  +':(eg?'+'+eg+' tinh túy  +':''))+xp+' EXP  +'+xu+' xu'); grant({xp,xu});
+    setTimeout(()=>{ fly((R.draw?'Ván hòa: giữ nguyên sao  ':'')+(R.skip&&!eg&&!R.draw?'Ván này không tính rank  +':(eg?'+'+eg+' tinh túy  +':''))+xp+' EXP  +'+xu+' xu'); grant({xp,xu});
       if(frozen) P.toast&&P.toast('Băng giữ chuỗi đã cứu chuỗi '+g.pst+' ngày của bạn! (−'+frozen+' băng)');
       if(R.iced) setTimeout(()=>P.toast&&P.toast('Băng đã giữ bậc cho bạn, lần thua này không bị rớt hạng! (−1 băng)'),300);
       if(dbl) setTimeout(()=>P.toast&&P.toast('Thẻ ×2: tinh túy ván này được gấp đôi! (còn '+(g.dbl||0)+' ván)'),400);
@@ -473,8 +479,22 @@
       checkAch();
       if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
+
+  /* ---------- ván online đang chơi: thoát/tắt trang quá 5 phút không quay lại thì tính thua ---------- */
+  const LEAVE_MS=5*60e3; let liveAt=0, liveSave=0;
+  function live(o){ if(!P.user||!P.prof||!o||!o.online) return; const g=G(), now=NOW();
+    if(!g.pg||g.pg.s!==o.s){ g.pg={game:o.game,n:o.n,s:o.s,seen:now}; liveSave=0; } else g.pg.seen=now;
+    liveAt=Date.now(); if(Date.now()-liveSave>6e4){ liveSave=Date.now(); save(); } }
+  function pendingLoss(){ const g=G(), pg=g.pg; if(!pg||!P.user||!P.prof) return;
+    if(NOW()-pg.seen<LEAVE_MS) return;                                   // còn trong 5 phút: vẫn được quay lại
+    g.pg=null; if((pg.seen-pg.s)<MIN_MINS*60e3){ save(); return; }       // ván dưới 3 phút không tính
+    const n=Math.max(2,pg.n||2), e=1/n, gw=GAMEW[pg.game]==null?1:GAMEW[pg.game];
+    const R=rankGame(false,true,{f:gw*(e/0.5)}); save(); refresh();
+    if(!R.skip) later(()=>{ P.toast&&P.toast('Bạn đã rời một ván online quá 5 phút nên ván đó tính là thua'+(R.delta?' (−'+fs(Math.abs(R.delta))+' sao)':'')+'.'); }); }
+  setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
+
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
-  function start(){ const g=G(); rollWeek(g); markDay(); clockSync(); decay(); refresh(); checkAch(); schedChest();
+  function start(){ const g=G(); rollWeek(g); markDay(); clockSync(); decay(); pendingLoss(); refresh(); checkAch(); schedChest();
     const isHub=!!document.querySelector('.stat-card');
     if(isHub) weeklyPrize();
     if(isHub&&!dailyState().claimed) setTimeout(()=>later(()=>dailyOpen(true)),900); }
@@ -568,6 +588,6 @@
       ${T.length?T.map(card).join(''):'<div class="fsw-i">Hôm nay cùng chơi ít nhất 1 ván với một người bạn để bắt đầu chuỗi. Lỡ một ngày thì chuỗi với người đó về 0.</div>'}
       <div class="fsw-i" style="margin-top:8px"><b>Bảng thưởng</b> (nhận 1 lần cho mỗi bạn):</div>
       <div class="fsm">${FS_MS.map(m=>`<div class="${best>=m[0]?'ok':''}"><b>${best>=m[0]?'✓ ':''}${m[0]} ngày</b>${rw(m)}</div>`).join('')}</div></div>`; }
-  P.prog={ fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, buyDouble, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();

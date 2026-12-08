@@ -2,9 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Hồ sơ người chơi: ai đăng nhập cũng xem được (tìm bạn, bảng xếp hạng), chỉ chủ tài khoản được sửa
+    // Giới hạn tiến độ (prog): mỗi lần ghi chỉ được TĂNG sao/xu/EXP/tinh túy tuần trong mức hợp lý (giảm thì tự do vì còn tiêu xu).
+    // Chặn kiểu F12 đặt thẳng sao = 99999, xu = 1.000.000; giá trị phải là số, không phải chuỗi. Không thay được việc tính thưởng ở máy chủ.
+    function pv(d, k) { return ('prog' in d && d.prog is map) ? d.prog.get(k, 0) : 0; }
+    function numOk(d, k, mx) { return pv(d, k) is number && pv(d, k) >= 0 && pv(d, k) <= mx; }
+    function progOk(n) { return numOk(n, 'rp', 3000) && numOk(n, 'xu', 1000000) && numOk(n, 'xp', 500000) && numOk(n, 'wes', 100000) && numOk(n, 'pwes', 100000); }
+    function progStep(n, o) {
+      return pv(n, 'rp') - pv(o, 'rp') <= 40 && pv(n, 'xu') - pv(o, 'xu') <= 3000
+        && pv(n, 'xp') - pv(o, 'xp') <= 4000 && pv(n, 'wes') - pv(o, 'wes') <= 400;
+    }
     match /users/{uid} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size() < 60;
+      allow create: if request.auth != null && request.auth.uid == uid && request.resource.size() < 60
+        && progOk(request.resource.data) && pv(request.resource.data, 'rp') <= 40 && pv(request.resource.data, 'xu') <= 3000 && pv(request.resource.data, 'xp') <= 4000;
+      allow update: if request.auth != null && request.auth.uid == uid && request.resource.size() < 60
+        && progOk(request.resource.data) && progStep(request.resource.data, resource.data);
       allow delete: if false;
       // Danh sách bạn bè: chủ tài khoản xem; chủ hoặc chính người bạn đó được ghi dòng của mình
       match /friends/{fid} {
