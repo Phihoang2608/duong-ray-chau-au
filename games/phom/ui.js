@@ -42,7 +42,7 @@ const PHUI=(()=>{
         <button class="tbtn" data-a="sort">${mode==='meld'?'Xếp theo số':'Xếp theo phỏm'}</button></div></div>`; }
     if (R) h+=`<div class="ctrl"><div class="btns"><span>Ván mới sau <b class="cd">${Math.max(0,Math.ceil((PH_RES_MS-(t-S.phaseAt))/1000))}</b> giây · Xu của bạn: <b>${ME>=0?S.coins[ME]:'-'}</b></span></div></div>`;
     h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng xu ảo để giải trí, không quy đổi thành tiền.</p>`;
-    root.innerHTML=h;
+    root.innerHTML=h; Oval.adapt(root,{theme:'phom', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Xu', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
     const ev=S.lastEv; if (ev && ev.n!==lastEv){ lastEv=ev.n;
       if (ev.k==='draw') SFX.flip(); else if (ev.k==='discard') SFX.clack(1);
       else if (ev.k==='eat'){ SFX.ding(); if(ev.seat===ME) api.toast('Bạn ăn được '+Cards.name(ev.c)+' (+'+ev.pay+' xu)',true); else if(ev.from===ME) api.toast(api.esc(S.seats[ev.seat].name)+' ăn lá của bạn (−'+ev.pay+' xu)'); }

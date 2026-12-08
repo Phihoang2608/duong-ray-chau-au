@@ -146,3 +146,21 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
 .rk.dk.taken .own::before{content:"🔒 "}
 .tgintro .ib>button{position:sticky;bottom:0;box-shadow:0 -6px 16px rgba(4,10,20,.8)}
 @media (max-width:560px){.tgintro .ic{width:40vw}.tgintro .ic p{font-size:12.5px}.tgintro h3{font-size:19px}}
+
+/* ===== bàn bầu dục (core/oval.js) ===== */
+#tg.ov-stage{max-width:1320px}
+.tg-ov.ov-tbl{margin:44px auto 54px}
+.tg-ov .ov-mid{width:52%;top:40%}
+.tg-ov .tgseat.me .tgcards>*{transform:scale(.86);margin:-5px -4px}
+.tg-ov .tgvl{background:none;border:0;box-shadow:none;padding:6px 0 0}
+.tg-ov .tgvl .board{gap:8px}
+.tg-ov .ov-seat.tgseat{position:absolute;padding:0;border:0;background:none;box-shadow:none;gap:5px;width:auto;border-radius:0}
+.tg-ov .tgseat .tgcards{display:flex;gap:4px}
+.tg-ov .tgseat:not(.me) .tgcards>*{transform:scale(.72);margin:-10px -9px}
+.tg-ov .tgseat .tghist{display:flex;gap:3px;transform:scale(.85)}
+.tg-ov .tgseat .hn{font-size:12.5px;color:#ffe9a8;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 10px}
+.tg-ov .tgseat.rd .ov-plate{border-color:#35c27a;box-shadow:0 0 0 1px #35c27a,0 0 20px rgba(53,194,122,.35)}
+.tg-ov .tgseat .ov-plate{font-family:"Times New Roman",serif}
+@media (min-width:1180px){ body.ov-hasside .tgfeed{display:none} }
+@media (max-width:760px){ .tg-ov .ov-mid{width:80%} .tg-ov .tgvl .board{gap:3px} .tg-ov .tgseat:not(.me) .tgcards>*{transform:scale(.5);margin:-22px -18px} .tg-ov .tgseat .tghist{transform:scale(.62);margin:-6px -14px} .tg-ov .tgseat.me .tgcards>*{transform:scale(.8);margin:-6px -6px} .tg-ov .tgseat .hn{display:none} }
+@media (max-height:520px){ .tg-ov .tgseat:not(.me) .tgcards>*{transform:scale(.5);margin:-22px -18px} .tg-ov .tgseat .tghist{display:none} .tg-ov .tgseat.me .tgcards>*{transform:scale(.7);margin:-10px -8px} }

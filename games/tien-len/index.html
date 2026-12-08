@@ -29,8 +29,9 @@
 <script src="../../core/audio.js"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261202f5"></script>
+<script src="../../core/oval.js?v=1"></script>
 <script src="game.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=20261208o"></script>
 <script>
 const CSS=`
 .tl-table{position:relative;height:calc(100vh - 56px);min-height:520px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -75,6 +76,19 @@ const CSS=`
 .rt{width:100%;border-collapse:collapse}.rt td,.rt th{padding:6px;border-bottom:1px solid #eee;text-align:left}.rt tr.w td{background:#fff6d6}
 @media (max-width:900px){ .tlog{display:none} .seat.left,.seat.right{top:38%} .seat .fan{display:none} }
 @media (max-height:520px){ .round{display:none} .seat.top{top:6px} .center{top:47%!important} .center .pc{--cw:42px} .plabel{font-size:13px}  .tl-table{height:calc(100vh - 50px);min-height:0;padding:4px} .pc{--cw:clamp(40px,5vw,60px)} .seat .fan{display:none} .mine{bottom:4px;gap:3px} .center{top:40%} .tlog{display:none} }
+
+/* bàn bầu dục mới */
+.tl-ov .ov-tbl.felt{flex:none;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.tl-ov .ov-tbl.felt.shake{animation:fsh .6s}
+.tl-seat .fan{display:flex;--cw:30px}.tl-seat .fan .pc{--cw:30px;margin-left:-20px;transform:rotate(calc((var(--i) - 6) * 3deg))}.tl-seat .fan .pc:first-child{margin-left:0}
+.tl-ov .center{color:#fff}.tl-ov .center .pc{--cw:clamp(44px,5vw,70px)}
+.tl-ov .ov-st.big{font-size:17px;padding:8px 18px}
+.tl-ov .mine{position:static;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:1100px}
+.tl-ov .mine .hint{background:rgba(0,0,0,.25);padding:5px 14px;border-radius:14px;font-size:15px;color:#e8ecf3}
+.tl-ov .mine.turn{border-color:var(--ov-hi);box-shadow:0 0 0 1px var(--ov-hi),0 0 24px color-mix(in srgb,var(--ov-hi) 35%,transparent)}
+.tl-ov .hand .pc{--cw:clamp(46px,5.6vw,76px)}
+@media (max-width:760px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:38px} .tl-ov .hand .pc{--cw:46px} }
+@media (max-height:520px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:36px} .tl-ov .hand .pc{--cw:44px} .tl-ov .mine{gap:4px;padding:6px 10px} .tl-ov .ov-pot{display:none} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Khơ — Tiến Lên', tagline:'Tiến Lên miền Nam: ai đánh hết bài trước sẽ thắng',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:3, turnLimit:30, botDelay:1100, css:CSS,

@@ -187,6 +187,10 @@ const BGUI=(()=>{
     const sw=ph?Math.min(128,Math.floor((W-12)/3)):(W<1000?150:168), sh=ph?92:214, g=ph?6:12;
     if(ph){ const cols=n<=2?n:3, rows=Math.ceil(n/cols), cw=Math.floor((W-(cols-1)*g)/cols), pos=[]; for(let k=0;k<n;k++){ const r=Math.floor(k/cols), c=k%cols, inRow=Math.min(cols,n-r*cols), off=(W-(inRow*cw+(inRow-1)*g))/2; pos.push({x:off+c*(cw+g),y:10+r*(sh+g+8)}); }
       const top=10+rows*(sh+g+8); return {W,H:top+80,sw:cw,sh,ph,pos,cx0:0,cx1:0,cy0:top,strip:true}; }
+    if(!ph){ /* bàn bầu dục rộng: tay súng ngồi quanh mép bàn, từ trái qua trên sang phải */
+      const H=Math.max(560, sh*2+170), cx=W/2, cy=H-sh*.32, rx=W/2-sw/2-4, ry=cy-sh/2-6, pos=[];
+      for(let k=0;k<n;k++){ const a=Math.PI-(k+.5)*Math.PI/n; pos.push({x:Math.round(cx+rx*Math.cos(a)-sw/2), y:Math.round(cy-ry*Math.sin(a)-sh/2)}); }
+      return {W,H,sw,sh,ph,pos,cx0:Math.round(W*.26),cx1:Math.round(W*.26),cy0:Math.round(H*.36),oval:true}; }
     let Lc,Tc,Rc; if(ph){ [Lc,Tc,Rc]={1:[0,1,0],2:[1,0,1],3:[1,1,1],4:[1,2,1],5:[2,1,2],6:[2,2,2]}[n]||[1,1,1]; } else { Lc=n>=2?1:0; Rc=n>=2?1:0; Tc=n-Lc-Rc; }
     const sideN=Math.max(Lc,Rc), topH=Tc?sh+g:0, H=topH+Math.max(1,sideN)*(sh+g)+(ph?0:20);
     const pos=[]; const sideY=j=>topH+j*(sh+g);
@@ -357,7 +361,7 @@ const BGUI=(()=>{
     let h=`<div class="bgtools"><b class="ttl"><span class="tf">Miền Viễn Tây</span><span class="ts">Miền Viễn Tây</span></b><a href="../../index.html" title="Menu trò chơi">${BGI.ic('home')}</a><button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">${BGI.ic('chat')}<i class="cu"></i></button>
       <button data-tool="app" data-pbg-app title="Tải app">${BGI.ic('app')}</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">${BGI.ic('acc')}</button><button data-tool="fs" title="Toàn màn hình">${BGI.ic('fs')}</button><button data-a="hist" title="Nhật ký ván">${BGI.ic('log')}</button><button data-tool="snd" title="Âm thanh">${BGI.ic(SFX.on===false?'sndoff':'snd')}</button><button data-tool="mus" title="Nhạc nền" class="${BGS.musicOn?'':'off'}">${BGI.ic('mus')}</button><button data-tool="rules" title="Luật chơi">${BGI.ic('rules')}</button></div>
       <div class="bgmain">`;
-    { const opp=order.filter(i=>i!==ME), G=geo(opp.length); h+=`<div class="bgtable" style="height:${G.H}px;width:${G.W}px"><div class="felt" style="left:${G.sw*.42}px;right:${G.sw*.42}px;top:${G.sh*.4}px;bottom:-30px"></div>${opp.map((i,k)=>seatHtml(S,i,ME,api,acts,tg,G.pos[k],G)).join('')}${centerHtml(S,ME,api,G)}</div>`; }
+    { const opp=order.filter(i=>i!==ME), G=geo(opp.length); h+=`<div class="bgtable ${G.oval?'ov':''}" style="height:${G.H}px;width:${G.W}px"><div class="felt" style="${G.oval?`left:${Math.round(G.sw*.3)}px;right:${Math.round(G.sw*.3)}px;top:${Math.round(G.sh*.42)}px;bottom:-24px`:`left:${G.sw*.42}px;right:${G.sw*.42}px;top:${G.sh*.4}px;bottom:-30px`}"></div>${opp.map((i,k)=>seatHtml(S,i,ME,api,acts,tg,G.pos[k],G)).join('')}${centerHtml(S,ME,api,G)}</div>`; }
     if(P){ const dsc=S.step==='discard'&&S.turn===ME&&S.phase==='play'; h+=mePanel(S,ME,api,acts)+`<div class="bgbar ${dsc?'disc':''}">${logBar(S)}${barHtml(S,ME,api)}</div>`+handHtml(S,ME).replace('class="bghand"',`class="bghand ${dsc?'disc':''}"`); } else h+=`<div class="bgbar">${logBar(S)}</div>`;
     h+=`</div>${overlays(S,ME)}`;
     const res=document.getElementById('bgres'); if(res) res.remove();

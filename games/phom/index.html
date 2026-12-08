@@ -30,8 +30,9 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/table.js?v=20261202f5"></script>
 <script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=1"></script>
 <script src="game.js"></script>
-<script src="ui.js"></script>
+<script src="ui.js?v=20261208o"></script>
 <script>
 const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);height:min(560px,calc(100vh - 230px));min-height:380px}
 .tbl .arc{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:12.5px;letter-spacing:.18em;color:rgba(255,255,255,.45);white-space:nowrap}
@@ -68,6 +69,7 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 .tbtn.gold{border:none;color:#3d2a00;background:linear-gradient(135deg,#fde047,#f59e0b);font-weight:bold}
 @media (max-height:520px){ .ph{height:calc(100vh - 205px);min-height:200px;margin-top:8px} .ph .arc{display:none} .pc.mini{--cw:26px} .ph .disc{min-height:38px} .ph .disc i{width:26px;height:37px} .ph .fan .pc{--cw:22px} .ph .deckp{height:44px} .ph .center{left:31%;top:74%} .ph .st{display:none}.ph .deckp .pc{--cw:32px} .ph .st{font-size:13px;padding:3px 10px}
   .myhand{margin-top:6px;gap:6px}.myhand .pc{--cw:40px}.myhand .grp{gap:0}.myhand .grp .pc+.pc{margin-left:-11px} .ctrl{margin-top:6px} .ph .lay .grp{padding:1px} }
+@media (max-width:560px){ .myhand .grp{gap:0;padding:3px} .myhand .grp .pc+.pc{margin-left:calc(var(--cw)*-.3)} .myhand{width:100%;gap:4px} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'phom', prefix:'ph', title:'Phỏm (Tá Lả)', tagline:'Bốc, ăn, đánh — ghép phỏm để ít điểm rác nhất',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:3, turnLimit:30, botDelay:500, css:CSS,
@@ -82,5 +84,5 @@ Table.init({ rulesUrl:'luat.html', id:'phom', prefix:'ph', title:'Phỏm (Tá L�
   <p>Bản này bỏ luật gửi bài và chuyển lượt để dễ chơi. <b>Xu ảo chỉ để giải trí.</b></p>` });
 </script>
 </body>
-</html>@media (max-width:560px){ .myhand .grp{gap:0;padding:3px} .myhand .grp .pc+.pc{margin-left:calc(var(--cw)*-.3)} .myhand{width:100%;gap:4px} }
+</html>
 
