@@ -665,7 +665,7 @@
         firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
         P.auth.onAuthStateChanged(u=>{ P.user=u; P.friends={}; setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
           if(!u){ P.prof=null; P.myId=ls.get('pbg-id'); republishId(); fab(); drawDr(); drawChat(); if(IS_GAME){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')) openLogin('Đăng nhập để vào chơi. Chỉ mất vài giây!'); } return; }
-          if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; setTimeout(()=>location.reload(),300); } }
+          if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=true; try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok) setTimeout(()=>location.reload(),300); } }
           if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
