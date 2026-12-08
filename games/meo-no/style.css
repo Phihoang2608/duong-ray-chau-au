@@ -182,3 +182,8 @@ body.ov .mnme .mn2{display:none}
 .mc .tb{position:absolute;left:3.5%;top:2.5%;width:30%;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .mc .tb.cat{width:21%;opacity:.95}
 .mc.tcat{border-color:#fff8e6}
+/* tên lá có màu theo loại */
+.mc .cn{font-weight:normal}
+.mc.k-bomb .cn{color:#ff7a5c}.mc.k-defuse .cn{color:#6cf5d8}.mc.k-nope .cn{color:#ff8091}.mc.k-attack .cn{color:#ffb24d}
+.mc.k-skip .cn{color:#cfa6ff}.mc.k-favor .cn{color:#ffa7c9}.mc.k-shuffle .cn{color:#ff8ae4}.mc.k-future .cn{color:#9db9ff}
+.mc.tcat .cn{color:#ffe9b8}

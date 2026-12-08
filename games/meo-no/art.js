@@ -145,10 +145,10 @@ const MNArt=(()=>{
   const CATPAW=`<g fill="#c9972b"><ellipse cx="0" cy="7" rx="11" ry="8.5"/><ellipse cx="-13" cy="-5" rx="4.8" ry="6.2"/><ellipse cx="-4.5" cy="-11" rx="4.8" ry="6.2"/><ellipse cx="4.5" cy="-11" rx="4.8" ry="6.2"/><ellipse cx="13" cy="-5" rx="4.8" ry="6.2"/></g>`;
   const tyBadge=id=>{ if(id==='back') return '';
     if(/^cat/.test(id)) return `<svg class="tb cat" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fff8e6" stroke="#c9972b" stroke-width="3"/><g transform="translate(30 31) scale(.82)">${CATPAW}</g></svg>`;
-    const h=id==='attack'?94:60, c=BCOL[id]||'#3a1b5c';
+    const c=BCOL[id]||'#3a1b5c';
     let o=`<circle cx="30" cy="30" r="25" fill="${c}" stroke="#fff" stroke-width="3.5"/><g transform="translate(30 30) scale(.76)">${ICON[id]?ICON[id]():''}</g>`;
-    if(id==='attack') o+=`<circle cx="30" cy="76" r="14" fill="#ffd60a" stroke="#fff" stroke-width="3"/><text x="30" y="83" text-anchor="middle" font-family="'Times New Roman',serif" font-size="19" font-weight="700" fill="#c1121f">x2</text>`;
-    return `<svg class="tb" viewBox="0 0 60 ${h}">${o}</svg>`; };
+    if(id==='attack') o+=`<circle cx="49" cy="50" r="13" fill="#ffd60a" stroke="#fff" stroke-width="3"/><text x="49" y="56.5" text-anchor="middle" font-family="'Times New Roman',serif" font-size="18" font-weight="700" fill="#c1121f">x2</text>`;
+    return `<svg class="tb" viewBox="0 0 64 64">${o}</svg>`; };
   const orn=(x,y)=>`<path transform="translate(${x} ${y})" d="M0 -7 L5 0 L0 7 L-5 0Z" fill="#e8c15a" stroke="${OL}" stroke-width="1.500"/>`;
   const frame=`<rect x="5" y="5" width="190" height="270" rx="12" fill="none" stroke="#f6e7b4" stroke-width="10"/><rect x="5" y="5" width="190" height="270" rx="12" fill="none" stroke="${OL}" stroke-width="2" transform="translate(0 0)" opacity=".0"/><rect x="11" y="11" width="178" height="258" rx="8" fill="none" stroke="#c9972b" stroke-width="2.500"/><rect x="0.5" y="0.5" width="199" height="279" rx="16" fill="none" stroke="${OL}" stroke-width="2"/>${orn(18,18)}${orn(182,18)}${orn(18,262)}${orn(182,262)}<path d="M11 246 H189 V262 Q189 269 182 269 H18 Q11 269 11 262Z" fill="#2b1346" opacity=".72"/><path d="M11 246 H189" stroke="#e8c15a" stroke-width="2"/>`;
   let done=false;
@@ -156,7 +156,7 @@ const MNArt=(()=>{
     let s='',k=0; for(const id in CARDS){ const [bg,ray,fn]=CARDS[id]; s+=`<symbol id="mnc-${id}" viewBox="0 0 200 280"><defs><radialGradient id="mg-${id}" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="${ray}"/><stop offset=".55" stop-color="${bg}"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><pattern id="md-${id}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><circle cx="6" cy="6" r="3.500" fill="#fff" opacity=".2"/><circle cx="17" cy="17" r="3.500" fill="#fff" opacity=".2"/></pattern></defs><rect width="200" height="280" fill="${bg}"/><rect width="200" height="280" fill="url(#mg-${id})"/>${rays(ray).replace('fill="'+ray+'"','fill="#fff" opacity=".13"')}<g transform="translate(30 56) scale(.7)">${id==='back'?'':''}${fn()}</g>${frame}</symbol>`; }
     const d=document.createElement('div'); d.style.cssText='position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>${s}</defs></svg>`; document.body.appendChild(d); }
   /* Một lá bài: tranh + tên (chữ HTML nằm ở dải trống phía dưới) */
-  function card(id,o){ o=o||{}; const nm=(typeof MN!=='undefined'&&MN.I[id])?MN.I[id].n:id;
+  function card(id,o){ o=o||{}; const nm=/^cat/.test(id)?'Mèo Thường':((typeof MN!=='undefined'&&MN.I[id])?MN.I[id].n:id);
     const art=MN_IMG[id]?`<img src="${MN_IMG[id]}" alt="" draggable="false">`:`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice"><use href="#mnc-${id}"/></svg>`;
     const cat=/^cat/.test(id), fn=!cat&&id!=='back';
     return `<div class="mc k-${id} ${cat?'tcat':fn?'tfn':''} ${o.cls||''}" data-id="${id}"${fn?` style="border-color:${BCOL[id]}"`:''}><div class="art">${art}</div>${tyBadge(id)}${id==='back'?'':`<div class="cn">${nm}</div>`}${o.badge?`<i class="bdg">${o.badge}</i>`:''}</div>`; }
