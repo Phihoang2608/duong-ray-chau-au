@@ -187,3 +187,6 @@ body.ov .mnme .mn2{display:none}
 .mc.k-bomb .cn{color:#ff7a5c}.mc.k-defuse .cn{color:#6cf5d8}.mc.k-nope .cn{color:#ff8091}.mc.k-attack .cn{color:#ffb24d}
 .mc.k-skip .cn{color:#cfa6ff}.mc.k-favor .cn{color:#ffa7c9}.mc.k-shuffle .cn{color:#ff8ae4}.mc.k-future .cn{color:#9db9ff}
 .mc.tcat .cn{color:#ffe9b8}
+/* mèo thường tông nhạt dịu */
+.mc.tcat{border-color:#fffaf0}
+.mc.tcat .cn{color:#fff3d6;opacity:.95}
