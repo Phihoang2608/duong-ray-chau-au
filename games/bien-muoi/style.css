@@ -211,3 +211,9 @@ body.ov .bmpl{flex:1 1 auto!important}
 .bm-oval .bmpiles{--pw:min(var(--pw,120px),110px)!important}
 @media (min-width:761px){ .bm-oval .bmpiles{--pw:104px!important} }
 body.ov .bmacts{justify-content:center}
+@media (orientation:landscape) and (max-height:520px){
+  body.ov .bmmain{overflow-y:auto!important}
+  body.ov .bmpl{flex:0 0 auto!important;min-height:200px}
+  .bm-oval.ov-tbl{min-height:220px!important;max-height:calc(100vh - 120px)!important;aspect-ratio:2.6/1;width:calc(100% - 60px);margin:26px auto 26px}
+  .bm-oval .bmpiles{--pw:62px!important}
+}

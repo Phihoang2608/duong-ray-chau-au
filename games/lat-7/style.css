@@ -212,3 +212,4 @@ table.hs td.z{color:#ff9a9a}table.hs tr.me td{color:#fff3c4;font-weight:bold}
 .f7-wrap,.f7-main,#f7m{overflow:visible!important}
 .f7-oval.ov-tbl{width:calc(100% - 120px)}
 @media (max-width:760px){ .f7-oval.ov-tbl{width:calc(100% - 40px)} }
+@media (orientation:landscape) and (max-height:520px){ .f7-oval.ov-tbl{min-height:220px!important;max-height:calc(100vh - 120px)!important;aspect-ratio:2.6/1;width:calc(100% - 60px)} .f7-oval .ov-mid{width:52%} }
