@@ -68,6 +68,19 @@ const Table = (()=>{
     #tb-box.hero .hr-h{display:flex;align-items:center;gap:8px;color:#ffd77a;font-size:16px}
     html body #tb-screen #tb-box.hero .hr-d{margin:4px 0 0;color:#e8c9bd!important;font-size:13px}
     #tb-box.hero .hr-vid{display:none}
+    html body #tb-screen #tb-box.hero .tb-code{margin:0}
+    html body #tb-screen #tb-box.hero .tb-link{background:rgba(255,255,255,.08)!important;border-color:rgba(255,220,160,.3)!important;color:#e8c9bd!important}
+    html body #tb-screen #tb-box.hero .tb-pc{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,220,160,.22)!important}
+    html body #tb-screen #tb-box.hero .tb-pc.me{border-color:#ffd77a!important}
+    html body #tb-screen #tb-box.hero .tb-pc b{color:#fff!important}html body #tb-screen #tb-box.hero .tb-pc .nm i{color:#e8c9bd!important}
+    html body #tb-screen #tb-box.hero .tb-pc .tag{background:rgba(255,255,255,.12);color:#ffd9a0;border-color:rgba(255,220,160,.3)}
+    html body #tb-screen #tb-box.hero .tb-inv,html body #tb-screen #tb-box.hero .tb-lchat{background:rgba(0,0,0,.25)!important;border:1px solid rgba(255,220,160,.2)!important}
+    html body #tb-screen #tb-box.hero .tb-inv .hrow,html body #tb-screen #tb-box.hero .tb-inv .pbg-h2,html body #tb-screen #tb-box.hero .mute{color:#e8c9bd!important}
+    html body #tb-screen #tb-box.hero .tb-lchat .cm{background:rgba(255,255,255,.12);border-color:rgba(255,220,160,.25);color:#fff}
+    html body #tb-screen #tb-box.hero .tb-lchat .cm.me{background:#f0a53a;border-color:#f0a53a;color:#3a1a08}
+    html body #tb-screen #tb-box.hero .tb-lchat .qk button{background:rgba(255,255,255,.1);border-color:rgba(255,220,160,.3);color:#ffe6bf}
+    html body #tb-screen #tb-box.hero .tb-lchat form{border-top-color:rgba(255,220,160,.2)}
+    html body #tb-screen #tb-box.hero .warn{color:#ffb4a8!important}
     html body #tb-screen #tb-box.hero .hr-tabs{background:rgba(0,0,0,.28)}
     html body #tb-screen #tb-box.hero .hr-tabs button{background:transparent!important;border:0!important;color:#e8c9bd!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .hr-tabs button.on{background:linear-gradient(#ffd77a,#f0a53a)!important;color:#3a1a08!important}
@@ -255,7 +268,9 @@ const Table = (()=>{
   function acct(){ const P=window.PBG; return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null}:{uid:null,av:null}; }
   let lastAcct=''; setInterval(()=>{ const a=acct(), k=a.uid+'|'+a.av; if(k!==lastAcct){ lastAcct=k; if(ROOM) ROOM.presence(a).catch(()=>{}); if(inLobby()) lobby(); } },1500);
   function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
-  function box(html){ document.body.classList.remove('ingame'); const b=$('#tb-box'); b.classList.remove('hero'); b.innerHTML=html; }
+  function coverUrl(){ return CFG.cover||CFG.teaserPoster||'assets/cover.jpg'; }
+  function artHtml(){ const c=esc(coverUrl()); return `<div class="hr-art" aria-hidden="true"><i style="background-image:url('${c}')"></i><img src="${c}" alt="" onerror="this.style.display='none'"></div>`; }
+  function box(html,hero){ document.body.classList.remove('ingame'); const b=$('#tb-box'); b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 
   /* ---------- Menu ---------- */
@@ -280,16 +295,15 @@ const Table = (()=>{
     const cover=CFG.cover||CFG.teaserPoster||'assets/cover.jpg';
     box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(CFG.teaserPoster)}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
-      <div class="hr-tabs"><button type="button" data-tab="on">🌐 Chơi online</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
+      <div class="hr-tabs"><button type="button" data-tab="on">🏠 Tạo phòng</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
       <div class="hr-sec" data-pane="on"><div class="hr-h"><span>🌐</span><b>Chơi online với người khác</b></div>
-        <p class="hr-d">Tạo phòng rồi gửi mã cho bạn bè, hoặc nhập mã để vào phòng có sẵn.</p>
-        <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng chơi với bạn bè</button>
+        <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng</button>
           <button class="tbtn full" id="m-join">Vào phòng bằng mã</button>
           ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}</div></div>
       <div class="hr-sec" data-pane="bot"><div class="hr-h"><span>🤖</span><b>Chơi một mình với máy</b></div>
         <div class="hr-row"><div><label>Số máy chơi cùng</label><select id="m-bots">${bots.map(n=>`<option value="${n}" ${n===(CFG.defaultBots||bots[Math.min(1,bots.length-1)])?'selected':''}>${n} máy</option>`).join('')}</select></div>${CFG.difficulty?`<div><label>Độ khó của máy</label><select id="m-diff">${[['easy','Dễ'],['med','Trung bình'],['hard','Khó']].map(([v,t])=>`<option value="${v}" ${(ls.get('bg-diff')||'med')===v?'selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>${optHtml('m')}
         <div class="tb-grid"><button class="tbtn full" id="m-local">▶ Chơi với máy</button></div></div></div>
-      <div class="hr-art" aria-hidden="true"><i style="background-image:url('${esc(cover)}')"></i><img src="${esc(cover)}" alt="" onerror="this.style.display='none'"></div>`);
+      ${artHtml()}`);
     $('#tb-box').classList.add('hero');
     const setTab=t=>{ ls.set('bg-hrtab',t); const bx=$('#tb-box'); bx.dataset.tab=t; bx.querySelectorAll('.hr-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); };
     $('#tb-box').querySelectorAll('.hr-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -379,13 +393,13 @@ const Table = (()=>{
         <div class="tb-linkrow"><div class="tb-link">${esc(inviteLink())}</div><button class="tbtn tb-cpy" id="l-cplink">Sao chép link</button></div>
         <label>Người trong phòng (${people.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         ${optHtml('l')}
-        <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`); lobbyBind(cv,cf);
+        <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
       $('#l-copy').onclick=()=>copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi bạn bè');
       $('#l-cpcode').onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); $('#l-cplink').onclick=()=>copyTxt(inviteLink(),'Đã sao chép link phòng');
       $('#l-start').onclick=hostStart; $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. Chờ chủ phòng bắt đầu…</p><div class="spin"></div>`:'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>'}
-        <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`);
+        <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`,1);
       $('#tb-box').firstElementChild&&$('#tb-box').classList.add('lob'); lobbyBind(cv,cf); $('#l-leave').onclick=askLeave;
     }
   }

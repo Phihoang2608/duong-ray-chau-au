@@ -257,6 +257,6 @@ footer{text-align:center;color:#e9d6ae;font-size:14px;margin-top:10px}
 <footer>Đường Ray Bắc Mỹ · 1 Ván Board Game</footer>
 </main>
 <script>if(innerWidth>760){var d=document.getElementById('tkall');if(d)d.open=true;}</script>
-<script>/*ingame*/(function(){if(window.top===window)return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+<script>/*ingame*/(function(){if(window.parent===window||!(function(){try{return parent.document.getElementById('tb-rpage')}catch(_){}})())return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
 </body>
 </html>
