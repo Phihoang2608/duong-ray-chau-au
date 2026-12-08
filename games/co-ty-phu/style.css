@@ -337,3 +337,29 @@ body.ingame .tb-top{background:linear-gradient(180deg,#1a0508ee,#2a0710ee);borde
 .c .cimg{aspect-ratio:2/1!important;margin:1px auto 0!important}
 .tp-board.big .c .in>.nm{line-height:1.02!important;max-height:2.1em;overflow:visible!important;padding-bottom:1px}
 .tp-board.big .c .in{justify-content:space-between!important}
+
+/* ====== v15: vừa khít màn hình, không cuộn ====== */
+body.ingame{overflow:hidden!important;height:100dvh}
+.tp{padding:0!important;max-width:none!important;margin:0 auto}
+.stage{height:100%;align-items:center}
+.stage.ws{align-items:flex-start;justify-content:center;padding:6px 10px 0 12px!important;gap:14px;box-sizing:border-box}
+.stage:not(.ws){flex-direction:column;justify-content:flex-start;gap:4px;padding-top:2px}
+.stage.ws .side{overflow:auto;box-sizing:border-box}
+.stage:not(.ws) .left{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stage:not(.ws) .tp-board{margin:0 auto}
+.stage:not(.ws) .bar,.side .bar{position:static!important;left:auto;right:auto;bottom:auto;background:none!important;padding:0 0 6px!important;pointer-events:auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.stage:not(.ws) .bar{padding:2px 0 calc(4px + env(safe-area-inset-bottom))!important;width:100%}
+.stage:not(.ws) .hud{gap:3px;margin:0;width:100%;justify-content:center}
+.stage:not(.ws) .pl{padding:2px 8px 2px 3px;gap:4px;flex:0 1 auto}
+.stage:not(.ws) .pl .pdot{width:20px;height:20px;font-size:12px}
+.stage:not(.ws) .pl .pn{font-size:11px;max-width:54px}.stage:not(.ws) .pl .cs{font-size:13px}.stage:not(.ws) .pl .ps{display:none}
+.stage:not(.ws) .pl.turn{transform:none}
+.stage:not(.ws) .bm .tbtn.big{font-size:16px;padding:8px 16px}.stage:not(.ws) .bs .tbtn{padding:6px 10px;font-size:14px}
+.stage:not(.ws) .bm.wait{font-size:14px}
+.bar{display:flex}.bm,.bs{display:flex;gap:8px;align-items:center}
+.side.two>.sfeat{grid-row:3/span 2!important}
+.side.two>.sh4:nth-of-type(1){grid-row:3!important}
+.side.two>.mcg{grid-row:4/span 3!important;align-content:start}
+.side.two>.sh4:nth-of-type(2){grid-column:1;grid-row:5!important;align-self:start}
+.side.two>.slog{grid-column:1;grid-row:6!important;align-self:start}
+.stage:not(.ws){justify-content:center!important}
