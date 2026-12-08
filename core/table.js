@@ -308,7 +308,7 @@ const Table = (()=>{
     modal('Rời phòng?', MODE==='host'?'Bạn là <b>chủ phòng</b>. Khi bạn rời, ván tạm dừng cho tới khi bạn bấm <b>Vào lại phòng</b> ở menu.':MODE==='watcher'?'Bạn đang xem với tư cách khán giả, rời phòng sẽ không ảnh hưởng đến người chơi.':'Ghế của bạn vẫn được giữ; vắng quá 15 giây máy sẽ đánh thay. Bấm <b>Vào lại phòng</b> ở menu để quay lại.',
       [{t:'Xác nhận rời phòng',pri:1,f:()=>{ if(MODE==='host' && S && !LOBBY) savedS=S; if(MODE!=='watcher') saveLast(MODE==='host'?'host':'guest'); leaveQuiet(); MODE='local'; S=null; menu(); }},{t:'Ở lại'}]);
   }
-  function fresh(peer){ const p=peer&&PEERS.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt<25000); }
+  function fresh(peer){ const p=peer&&PEERS.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt<30000); }
   function hostPeer(){ return PEERS.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
   function guests(){ return PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && fresh(p.peer)); }
   function inviteLink(){ return location.origin+location.pathname+'#p-'+CODE; }

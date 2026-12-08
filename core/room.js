@@ -10,16 +10,18 @@ const PeerRoom = {
       if (typeof mqtt==='undefined') return reject(new Error('Chưa tải được thư viện kết nối'));
       const base = 'duongraychauau/v3/' + name + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-      const S = { members:{}, ts:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null };
+      const S = { members:{}, ts:{}, q:{}, sts:{}, sk:{}, qn:0, handlers:[], last:[], me:{}, done:false, clients:[], hb:null };
+      /* QUAN TRỌNG: ts[id] = giờ NHẬN trên máy này (không phải giờ của người gửi), nên đồng hồ điện thoại lệch/sai giờ không làm người ta bị coi là 'mất kết nối'.
+         sk[id] = các mẫu độ lệch đồng hồ giữa người gửi và máy này, dùng để chỉnh giờ ván cho khớp với chủ phòng. */
       const emit = ()=>{
         const now = Date.now();
-        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; } });
+        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.q[id]; delete S.sts[id]; delete S.sk[id]; } });
         S.members[myId] = S.me;
-        S.last = Object.keys(S.members).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now }));
+        S.last = Object.keys(S.members).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now, skew:(id===myId?0:(S.sk[id]&&S.sk[id].length?Math.max.apply(null,S.sk[id]):null)) }));
         S.handlers.forEach(h=>{ try{ h({peers:S.last, joined:[], left:[], updated:[]}); }catch(e){ console.error(e); } });
       };
       // Gửi lên MỌI máy chủ đang nối được: chỉ cần 2 người chung 1 máy chủ là thấy nhau
-      const pub = ()=>{ const msg=JSON.stringify(Object.assign({}, S.me, {_ts:Date.now()})); S.clients.forEach(c=>{ if (c.connected) c.publish(base+myId, msg, {retain:true, qos:0}); }); };
+      const pub = ()=>{ const msg=JSON.stringify(Object.assign({}, S.me, {_ts:Date.now(), _q:++S.qn})); S.clients.forEach(c=>{ if (c.connected) c.publish(base+myId, msg, {retain:true, qos:0}); }); };
       // Thông báo phòng đang mở lên sảnh chính (giữ lại trên máy chủ, tự hết hạn nếu không làm mới)
       S.annTopic = 'duongraychauau/v3hub/rooms/' + name;
       const pubAnn = ()=>{ const msg = S.ann ? JSON.stringify(Object.assign({}, S.ann, {_ts:Date.now()})) : ''; S.clients.forEach(c=>{ if (c.connected) c.publish(S.annTopic, msg, {retain:true, qos:0}); }); };
@@ -37,13 +39,20 @@ const PeerRoom = {
         announce(obj){ S.ann = obj; pubAnn(); },
         leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} clearInterval(S.hb); clearInterval(S.wd); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
-      const onMsg = (topic, buf)=>{
+      const onMsg = (topic, buf, pkt)=>{
         S.lastIn = Date.now();   // còn nhận được tin (kể cả tin do chính mình gửi vọng lại) = đường truyền còn sống
         const id = topic.slice(base.length); if (!id || id===myId) return;
         const txt = buf ? buf.toString() : '';
-        if (!txt){ delete S.members[id]; delete S.ts[id]; emit(); return; }
-        try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
-          if (Date.now()-t > 40000 || t < (S.ts[id]||0)) return; delete p._ts; S.members[id]=p; S.ts[id]=t; emit(); }catch(e){}
+        if (!txt){ delete S.members[id]; delete S.ts[id]; delete S.q[id]; delete S.sts[id]; delete S.sk[id]; emit(); return; }
+        try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0, q=+p._q||0, retained=!!(pkt&&pkt.retain);
+          // thứ tự tin: ưu tiên số thứ tự _q của người gửi (không phụ thuộc đồng hồ); bản cũ chưa có _q thì dùng _ts như trước
+          if (q){ if (S.q[id]!=null && q<=S.q[id]) return; S.q[id]=q; } else { if (t < (S.sts[id]||0)) return; }
+          S.sts[id]=t; delete p._ts; delete p._q;
+          const first = S.ts[id]==null;
+          // tin "giữ lại" từ lần vào trước có thể là của người đã thoát: chỉ cho sống thêm ~13 giây, nếu người đó còn thật thì nhịp 10 giây sẽ làm mới
+          S.ts[id] = Date.now() - ((retained && first) ? 12000 : 0);
+          if (!retained && t){ const a = S.sk[id] || (S.sk[id]=[]); a.push(t - Date.now()); if (a.length>6) a.shift(); }
+          S.members[id]=p; emit(); }catch(e){}
       };
       BROKERS.forEach((url,i)=>{
         let c; try{ c = mqtt.connect(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,
