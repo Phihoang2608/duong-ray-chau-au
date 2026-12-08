@@ -178,3 +178,7 @@ body.ov .mnme .mn2{display:none}
 @media (max-width:760px){ .mntable.ov-tbl{margin:24px auto 30px;aspect-ratio:1.05/1;max-height:none} .mntable .seat.ov-seat .fan{display:none} }
 @media (orientation:landscape) and (max-height:520px){ .mntable.ov-tbl{margin:20px auto 24px} .mntable .seat.ov-seat .fan{display:none} }
 @media (orientation:landscape) and (max-height:520px){ .mntable.ov-tbl{margin-bottom:42px!important} }
+/* ký hiệu loại lá: huy hiệu đè góc trên trái; lá chức năng viền màu, lá mèo thường viền trắng giản dị */
+.mc .tb{position:absolute;left:3.5%;top:2.5%;width:30%;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.mc .tb.cat{width:21%;opacity:.95}
+.mc.tcat{border-color:#fff8e6}
