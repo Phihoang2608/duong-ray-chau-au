@@ -38,6 +38,17 @@
   #pbgv-spk.n i{display:block}
   #pbgv-t{position:absolute;left:50px;top:0;width:max-content;max-width:min(240px,60vw);background:#1f2937;color:#fecaca;border:1px solid #6b7280;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;display:none}
   #pbgv-t.show{display:block}
+  #pbgv.dock{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;flex-direction:row!important;gap:8px;z-index:auto}
+  body #pbgv.dock button{width:40px;height:40px;opacity:1;cursor:pointer;box-shadow:none;border:1.5px solid rgba(255,220,160,.35)}
+  #pbgv.dock button svg{width:20px;height:20px}
+  #pbgv.dock #pbgv-t{left:auto!important;right:0!important;top:46px;z-index:50}
+  #pbgv.dock #pbgv-spk i{right:-4px;top:-4px;min-width:16px;height:16px;font-size:10px;line-height:16px}
+  :root:root:root:root body .tb-top #pbgv-mic.on{background:#16a34a!important;border-color:#bbf7d0!important;color:#fff!important}
+  :root:root:root:root body .tb-top #pbgv-mic.mute,:root:root:root:root body .tb-top #pbgv-spk.off{background:#b91c1c!important;border-color:#fecaca!important;color:#fff!important}
+  :root:root:root:root body .tb-top #pbgv-spk.on{background:#2563eb!important;border-color:#bfdbfe!important;color:#fff!important}
+  :root:root:root:root body .tb-top #pbgv-mic.talk{box-shadow:0 0 0 3px rgba(74,222,128,.6)!important}
+  :root:root:root:root body .tb-top #pbgv-spk.hear{box-shadow:0 0 0 3px rgba(96,165,250,.65)!important}
+  body:has(#pbgv.dock) .tb-screen{padding-bottom:0!important}
   `; document.head.appendChild(css);
   const IC=(p,f)=>'<svg viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
   const MIC=IC('<rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>');
@@ -52,13 +63,15 @@
     try{ const sv=JSON.parse(localStorage.getItem('pbgv-pos')||'null'); if(sv) place(sv[0]*innerWidth,sv[1]*innerHeight); }catch(e){}
     addEventListener('resize',()=>{ if(box.style.top){ const r=box.getBoundingClientRect(); place(r.left,r.top); } });
     const wire=(btn,tap)=>{
-      btn.addEventListener('pointerdown',e=>{ const r=box.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top}; moved=false; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
+      btn.addEventListener('pointerdown',e=>{ if(box.classList.contains('dock')) return; const r=box.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top}; moved=false; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
       btn.addEventListener('pointermove',e=>{ if(!st) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; if(!moved&&Math.hypot(dx,dy)<6) return; moved=true; box.classList.add('drag'); place(st.l+dx,st.t+dy); });
       const up=()=>{ if(!st) return; st=null; box.classList.remove('drag'); if(moved){ const r=box.getBoundingClientRect(); try{ localStorage.setItem('pbgv-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight])); }catch(_){} } };
       btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
       btn.onclick=()=>{ if(moved){ moved=false; return; } tap(); }; };
     wire($('#pbgv-mic'),micToggle); wire($('#pbgv-spk'),listenToggle); ui(); }
+  function dock(){ const tb=document.querySelector('.tb-top'), at=tb&&tb.querySelector('#tb-sound'); if(!at) return; if(box.nextSibling!==at||box.parentNode!==tb){ tb.insertBefore(box,at); box.classList.add('dock'); box.style.cssText=''; } }
   function ui(){
+    dock();
     box.classList.toggle('show',!!V.room);
     if(V.err&&V.err!==V._e){ V._e=V.err; toast(V.err); }
     const m=$('#pbgv-mic'), s=$('#pbgv-spk'); if(!m||!s) return;

@@ -68,6 +68,12 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero select option{color:#222}
     html body #tb-screen #tb-box.hero .tb-grid .tbtn:not(.pri),html body #tb-screen #tb-box.hero .tbtn:not(.pri){background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,220,160,.35)!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .tbtn.pri{background:linear-gradient(#ffd77a,#f0a53a)!important;color:#3a1a08!important;border:0!important;box-shadow:0 4px 0 #b9741d!important}
+    html body #tb-screen #tb-box.hero{position:relative}
+    html body #tb-screen #tb-box.hero .tb-chatw{position:absolute;right:20px;bottom:20px;top:20px;width:min(380px,calc(100% - 450px - 40px));display:flex;flex-direction:column;padding:14px;border-radius:20px;background:rgba(28,10,14,.78);border:1px solid rgba(255,220,160,.25);backdrop-filter:blur(8px);z-index:2}
+    html body #tb-screen #tb-box.hero .tb-chatw>label{margin:0 0 8px!important}
+    html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat{flex:1;display:flex;flex-direction:column;min-height:0;background:transparent!important;border:0!important}
+    html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat .ls{flex:1;height:auto!important;min-height:0}
+    html body #tb-screen #tb-box.hero .tb-chatw .stkr{scrollbar-width:thin;scrollbar-color:#6a3340 transparent}
     #tb-box.hero .hr-main::-webkit-scrollbar{display:none}
     #tb-box.hero .tb-pc{animation:none!important}
     #tb-box.hero .hr-sec{margin-top:12px;padding:12px 16px;min-height:166px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,220,160,.18)}
@@ -91,8 +97,8 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero .hr-tabs button{background:transparent!important;border:0!important;color:#e8c9bd!important;box-shadow:none!important}
     html body #tb-screen #tb-box.hero .hr-tabs button.on{background:linear-gradient(#ffd77a,#f0a53a)!important;color:#3a1a08!important}
     .hr-art{display:block;position:relative;overflow:hidden;background:#111}
-    .hr-art i{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(22px) brightness(.7)}
-    .hr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .hr-art i{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(26px) brightness(.85) saturate(1.1)}
+    .hr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
     .hr-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,15,20,.55),transparent 22%)}
   }
   .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
@@ -397,7 +403,7 @@ const Table = (()=>{
       const r=P.rel(p.uid); return (r==='friend'?'<span class="tag fr">Bạn bè</span>':r==='outgoing'?'<span class="tag">Đã gửi</span>':r==='incoming'?`<button class="tbtn sm pri" data-pacc="${esc(p.uid)}">Đồng ý kết bạn</button>`:`<button class="tbtn sm" data-padd="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">+ Kết bạn</button>`)+`<button class="tbtn sm" data-pprof="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">Hồ sơ</button>`; };
     const ppl=people.map((p,i)=>`<div class="tb-pc ${p.me?'me':''}">${avHTML(p.av,p.name,i)}<div class="nm"><b>${esc(p.name)}</b>${p.host?'<i>Chủ phòng</i>':''}</div><div class="ac">${relBtn(p)}</div></div>`).join('');
     const ci=$('#l-chatf input'), cv=ci?ci.value:'', cf=ci&&document.activeElement===ci;
-    const chatBlock=`<label>Trò chuyện trong phòng</label><div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div><form id="l-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>`;
+    const chatBlock=`<div class="tb-chatw"><label>Trò chuyện trong phòng</label><div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div><form id="l-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div></div>`;
     const inviteBlock=`<label>Mời bạn bè vào phòng</label><div class="tb-inv" id="l-inv"></div>`;
     if (MODE==='host'){
       const free=Math.max(0, CFG.maxPlayers-people.length), def=people.length>=CFG.minPlayers?0:Math.min(free,Math.max(1,CFG.minPlayers-people.length));
