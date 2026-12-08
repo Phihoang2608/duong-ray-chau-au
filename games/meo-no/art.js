@@ -2,7 +2,7 @@
    Phong cách: vector phẳng hoạt hình, nét viền đậm, màu tươi rực trên nền đơn sắc, một nhân vật ở giữa,
    chừa trống phía trên và phía dưới. Tranh KHÔNG có chữ, số, logo hay khung bài (tên lá bài là chữ HTML đè lên).
    Nếu sau này có ảnh thật, đặt vào games/meo-no/assets/cards/<mã lá>.jpg rồi thêm mã vào MN_IMG bên dưới. */
-const MN_IMG=(()=>{ const V='?v=1', o={}; ['bomb','defuse','nope','attack','skip','favor','shuffle','future','cat1','cat2','cat3','cat4','cat5','back'].forEach(k=>o[k]='assets/cards/'+k+'.webp'+V); return o; })();
+const MN_IMG=(()=>{ const V='?v=2', o={}; ['bomb','defuse','nope','attack','skip','favor','shuffle','future','cat1','cat2','cat3','cat4','cat5','back'].forEach(k=>o[k]='assets/cards/'+k+'.webp'+V); return o; })();
 const MNArt=(()=>{
   const OL='#2b1346';
   const S=(w=5)=>`stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
