@@ -57,7 +57,8 @@ const Oval = (()=>{
   .ov-av{position:relative;flex:none;width:46px;height:46px}
   .ov-av .av{width:46px!important;height:46px!important;font-size:19px!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
   .ov-av .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-  .ov-tx{min-width:0;line-height:1.25}
+  .ov-tx{min-width:0;line-height:1.25;overflow:hidden}
+  .ov-l2,.ov-l3{overflow:hidden;text-overflow:ellipsis}
   .ov-n{font-weight:bold;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ov-n small{font-weight:normal;color:#9aa6b8;font-size:11.5px;margin-left:3px}
   .ov-l2{font-size:12.5px;font-weight:bold;color:var(--ov-acc);white-space:nowrap}
@@ -123,6 +124,16 @@ const Oval = (()=>{
     body.ov-hasside #tb-chatbtn{display:none!important}
   }
 
+  /* điện thoại xoay ngang: thanh trên gọn lại, bong bóng tin nhắn nhỏ lại, bàn không bị ép dẹt */
+  @media (max-height:520px) and (orientation:landscape){
+    html body.ov.ingame .tb-top{padding:3px 10px!important;gap:6px!important;min-height:0!important}
+    html body.ov.ingame .tb-top .tbtn{padding:3px 10px!important;font-size:12.5px!important}
+    html body.ov.ingame .tb-top h1{font-size:15px!important}
+    body.ov.ingame #msr-bub{width:40px!important;height:40px!important;opacity:.88}
+    body.ov.ingame #msr-bub .core svg{width:22px;height:22px}
+    .ov-tbl{min-height:220px!important;max-height:calc(100vh - 128px)!important;margin-bottom:36px!important}
+  }
+
   /* điện thoại */
   @media (max-width:760px){
     .ov-stage{padding:6px 6px 4px}
@@ -153,6 +164,7 @@ const Oval = (()=>{
       r.setProperty('--ov-f1',t.f1); r.setProperty('--ov-f2',t.f2); r.setProperty('--ov-acc',t.acc); r.setProperty('--ov-hi',t.hi);
       r.setProperty('--ov-b1',t.b1); r.setProperty('--ov-b2',t.b2);
       document.body.classList.add('ov','ovt-'+name);
+      document.documentElement.style.backgroundColor=t.bg;
       const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=t.bg; }
   }
   /* ghế quanh mép bàn: 0 = bạn ở dưới giữa, đi theo chiều kim đồng hồ */

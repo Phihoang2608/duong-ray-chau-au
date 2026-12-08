@@ -681,3 +681,39 @@
     try{ if(old&&c.connected) c.publish(TP+'on/'+old,'',{retain:true},()=>{ try{ c.end(true); }catch(e){} }); else c.end(true); }catch(e){} P.online={}; P.firstSync=true; mqttStart(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
+
+/* ===== Điện thoại: mặc định chơi màn ngang =====
+   Android: bấm nút là toàn màn hình + khoá ngang. iPhone không cho web tự xoay, nên hiện lời nhắc xoay máy.
+   Ai muốn dùng màn dọc bấm "Vẫn dùng màn dọc" (nhớ trong phiên này). */
+(function(){
+  try{
+    const coarse=matchMedia('(pointer:coarse)').matches, small=Math.min(screen.width,screen.height)<=820;
+    if(!coarse||!small) return;
+    const canLock=!!(screen.orientation&&screen.orientation.lock)&&!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+    const iOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const portrait=()=>innerHeight>innerWidth;
+    const skip=()=>{ try{ return sessionStorage.getItem('pbg-doc')==='1'; }catch(e){ return false; } };
+    let el=null;
+    async function goLand(){ const d=document.documentElement, rq=d.requestFullscreen||d.webkitRequestFullscreen;
+      try{ if(!document.fullscreenElement&&!document.webkitFullscreenElement&&rq) await rq.call(d,{navigationUI:'hide'}); }catch(e){}
+      try{ await screen.orientation.lock('landscape'); }catch(e){} setTimeout(upd,350); }
+    function build(){ el=document.createElement('div'); el.id='pbg-rot';
+      el.innerHTML=`<style>#pbg-rot{position:fixed;inset:0;z-index:2147483600;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;
+        background:radial-gradient(120% 90% at 50% 0%,#1d2a44,#0b0f17 70%);color:#eef2f8;font-family:"Be Vietnam Pro","Times New Roman",serif}
+        #pbg-rot.on{display:flex}#pbg-rot .ph{width:62px;height:104px;border:4px solid #e8ecf3;border-radius:14px;position:relative;animation:pbgrot 2.2s ease-in-out infinite}
+        #pbg-rot .ph::after{content:"";position:absolute;left:50%;bottom:7px;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#e8ecf3}
+        @keyframes pbgrot{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+        #pbg-rot h3{margin:6px 0 0;font-size:22px}#pbg-rot p{margin:0;font-size:15px;color:#b8c2d3;max-width:300px;line-height:1.45}
+        #pbg-rot button{font:inherit;font-size:16px;border-radius:999px;padding:11px 22px;cursor:pointer;border:0}
+        #pbg-rot .go{background:#ffc93c;color:#2a1c00;font-weight:bold}#pbg-rot .no{background:none;color:#9aa6b8;border:1px solid rgba(255,255,255,.2);font-size:14px;padding:8px 16px}</style>
+        <div class="ph"></div><h3>Xoay ngang điện thoại</h3>
+        <p>${canLock&&!iOS?'Bàn chơi hiện rộng và rõ nhất khi để ngang. Bấm nút dưới để chuyển sang màn ngang, toàn màn hình.':'Bàn chơi hiện rộng và rõ nhất khi để ngang. Hãy xoay ngang máy (nếu máy đang khoá xoay, mở khoá xoay ở Trung tâm điều khiển).'}</p>
+        ${canLock&&!iOS?'<button class="go" data-go>Chơi màn ngang</button>':''}<button class="no" data-no>Vẫn dùng màn dọc</button>`;
+      el.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) goLand(); else if(e.target.closest('[data-no]')){ try{ sessionStorage.setItem('pbg-doc','1'); }catch(x){} upd(); } });
+      document.body.appendChild(el); }
+    function upd(){ if(!document.body) return; if(!el) build(); el.classList.toggle('on', portrait()&&!skip()); }
+    addEventListener('resize',()=>setTimeout(upd,120)); addEventListener('orientationchange',()=>setTimeout(upd,250));
+    document.addEventListener('fullscreenchange',()=>setTimeout(upd,300));
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',upd); else upd();
+  }catch(e){}
+})();
