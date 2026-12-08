@@ -186,6 +186,39 @@
   #pbg-login .or::before,#pbg-login .or::after{content:"";flex:1;height:1px;background:#DFE6F1}
   #pbg-login .gbtn{width:100%;padding:12px!important;border:1.5px solid #DFE6F1!important;border-radius:14px!important;background:#fff!important;color:#1D2A4A!important;font:600 15px "Be Vietnam Pro",sans-serif!important;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
   #pbg-login .gbtn:hover{border-color:#C9D4E5!important;background:#F6F8FC!important}
+
+  /* ===== đăng nhập kiểu 2 cột trên máy tính ===== */
+  #pbg-login .lg-art{display:none}
+  @media (min-width:900px){
+    #pbg-login .box:has(>.lg-main){display:grid!important;grid-template-columns:minmax(380px,430px) 1fr;width:min(1040px,94vw)!important;height:min(640px,90vh);max-height:none!important;padding:0!important;overflow:hidden!important;border-radius:28px!important;background:#2a0f14!important;box-shadow:0 30px 80px rgba(0,0,0,.55)!important}
+    #pbg-login .lg-main{position:relative;overflow:auto;padding:30px 44px 24px;color:#f6e7c4;background:linear-gradient(180deg,#2c1014,#47191c 60%,#2c1014)}
+    #pbg-login .lg-main:after{content:"";position:absolute;right:0;top:0;bottom:0;width:26px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.35));pointer-events:none}
+    #pbg-login .lg-logo{width:130px;margin:0 auto 4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+    #pbg-login .lg-main h3{color:#ffd166!important;font-size:34px!important;text-shadow:0 3px 0 #6a3d00,0 6px 14px rgba(0,0,0,.5)}
+    #pbg-login .lg-main .lead,#pbg-login .lg-main .rw label,#pbg-login .lg-main .or,#pbg-login .lg-main .foot{color:#e9cf9c!important}
+    #pbg-login .lg-main .fl{color:#ffd9a0}
+    #pbg-login .lg-main .pbg-in{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,209,102,.35)!important;color:#fff3d6!important;border-radius:14px!important}
+    #pbg-login .lg-main .pbg-in::placeholder{color:#c79a62}
+    #pbg-login .lg-main .pbg-in:focus{border-color:#ffd166!important;background:rgba(255,255,255,.14)!important;box-shadow:0 0 0 4px rgba(255,209,102,.2)}
+    #pbg-login .lg-main .show,#pbg-login .lg-main .lnk{color:#ffd166}
+    #pbg-login .lg-main .rw input{accent-color:#ffb13b}
+    #pbg-login .lg-main .main{background:linear-gradient(180deg,#ffd873,#f2a81f);color:#4a2400;box-shadow:0 5px 0 #a8650c,0 10px 20px rgba(0,0,0,.35);border-radius:16px}
+    #pbg-login .lg-main .or::before,#pbg-login .lg-main .or::after{background:rgba(255,209,102,.3)}
+    #pbg-login .lg-main .gbtn{background:rgba(255,255,255,.09)!important;border:1.5px solid rgba(255,209,102,.35)!important;color:#fff3d6!important}
+    #pbg-login .lg-main .gbtn:hover{background:rgba(255,255,255,.16)!important}
+    #pbg-login .lg-main .gbtn.fbb{background:#1877f2!important;border-color:#1877f2!important;color:#fff!important}
+    #pbg-login .lg-main .err{color:#ff9a8a!important}
+    #pbg-login .lg-main .back{color:#ffd166}
+    #pbg-login .lg-art{display:block;position:relative;overflow:hidden}
+    #pbg-login .lg-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+    #pbg-login .lg-art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 28%,transparent 70%,rgba(0,0,0,.35))}
+    #pbg-login .lg-plate{display:none!important}
+    #pbg-login .lg-plate{position:absolute;z-index:2;left:50%;top:34px;transform:translateX(-50%);min-width:340px;white-space:nowrap;padding:14px 30px 12px;text-align:center;border-radius:22px 22px 30px 30px;background:linear-gradient(180deg,#fff7dc,#ead29a);border:3px solid #b8862a;box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 2px 0 #fff}
+    #pbg-login .lg-plate small{display:block;font:600 13px "Be Vietnam Pro",sans-serif;color:#7a5a20;letter-spacing:.08em;text-transform:uppercase}
+    #pbg-login .lg-plate b{display:block;font:800 40px/1.1 "Baloo 2","Times New Roman",serif;color:#5a2a0a;text-shadow:0 2px 0 #fff}
+    #pbg-login .lg-plate span{display:block;margin-top:2px;font:600 14px "Be Vietnam Pro",sans-serif;color:#7a5a20}
+    #pbg-login .box>.close{z-index:5;right:16px;top:14px;background:rgba(255,255,255,.9)}
+  }
   #topBellBtn .nb{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#EF4444;color:#fff;font:700 11px/18px "Be Vietnam Pro",sans-serif;display:none;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:content-box}
   #pbg-notes{position:fixed;z-index:2147483000;width:340px;max-width:calc(100vw - 16px);max-height:min(70vh,520px);display:none;flex-direction:column;background:#fff;border:1px solid #DFE6F1;border-radius:18px;box-shadow:0 18px 50px rgba(29,42,74,.18);font:14px/1.4 "Be Vietnam Pro",sans-serif;color:#1D2A4A;overflow:hidden}
   #pbg-notes.open{display:flex}
@@ -276,7 +309,7 @@
     const back=LOCK?`<a class="back" href="${ROOT}index.html">← Về trang chủ xem các game</a>`:'';
     if(!P.fbOK){ b.innerHTML=`${close}${logo}<h3>Đang kết nối</h3><p class="lead">Hệ thống đăng nhập đang tải, bạn thử lại sau vài giây nhé.</p>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin; $('#pbg-login').classList.add('open'); return; }
     const pwF=(k,ph,ac)=>`<div class="fi"><input class="pbg-in" ${k} type="password" placeholder="${ph}" autocomplete="${ac}"><button class="show" type="button">Hiện</button></div>`;
-    const gbtn=`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button><button class="gbtn fbb" type="button" data-fb><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V14h2.7v8z"/></svg>Tiếp tục với Facebook</button>`;
+    const gbtn=`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button>`;
     let body='';
     if(mode==='up') body=`<h3>Tạo tài khoản</h3><p class="lead">Đăng ký miễn phí để bắt đầu chơi cùng bạn bè.</p>
       <form data-f novalidate><label class="fl">Tên hiển thị</label><input class="pbg-in" data-n maxlength="18" placeholder="Tên bạn bè sẽ thấy" autocomplete="nickname">
@@ -295,7 +328,7 @@
       <div class="rw"><label><input type="checkbox" data-r ${ls.get('pbg-rem')==='0'?'':'checked'}> Nhớ đăng nhập</label><button class="lnk" type="button" data-m="fg">Quên mật khẩu?</button></div>
       <div class="err"></div><button class="main" type="submit">Đăng nhập</button></form>
       <div class="or">hoặc</div>${gbtn}<p class="foot">Chưa có tài khoản? <button class="lnk" type="button" data-m="up">Đăng ký</button></p>`;
-    b.innerHTML=close+logo+body.replace('@G@','@@G@@')+back;
+    b.innerHTML=close+'<div class="lg-main">'+logo+body.replace('@G@','@@G@@')+back+'</div><div class="lg-art" aria-hidden="true"><img src="'+ROOT+'brand/login-dao.jpg?v=1" alt=""><div class="lg-plate"><small>Đang chờ bạn tại</small><b>Đảo Khai Hoang</b><span>Xây nhà · Mở đường · Chiếm đảo</span></div></div>';
     b.innerHTML=b.innerHTML.replace('@@G@@',GICON);
     const q=x=>b.querySelector(x), err=(m,ok)=>{ const e=q('.err'); if(e){ e.textContent=m; e.classList.toggle('ok',!!ok); } };
     const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ đăng nhập bị chặn hoặc đã đóng. Thử lại.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('.main'); if(m) m.disabled=false; };
@@ -304,7 +337,7 @@
     b.querySelectorAll('.show').forEach(x=>x.onclick=()=>{ const i=x.previousElementSibling; const h=i.type==='password'; i.type=h?'text':'password'; x.textContent=h?'Ẩn':'Hiện'; });
     const rem=()=>{ const r=q('[data-r]'); const keep=!r||r.checked; ls.set('pbg-rem',keep?'1':'0'); return P.auth.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION).catch(()=>{}); };
     const g=q('[data-g]'); if(g) g.onclick=()=>{ const pr=new firebase.auth.GoogleAuthProvider(); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ if((e.code||'').includes('popup-blocked')) P.auth.signInWithRedirect(pr); else fe(e); }); };
-    const fb=q('[data-fb]'); if(fb) fb.onclick=()=>{ const pr=new firebase.auth.FacebookAuthProvider(); pr.addScope('public_profile'); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ const c=e.code||''; if(c.includes('popup-blocked')) P.auth.signInWithRedirect(pr); else if(c.includes('account-exists')) err('Email này đã đăng nhập bằng Google hoặc mật khẩu. Hãy dùng cách cũ.'); else if(c.includes('operation-not-allowed')) err('Đăng nhập Facebook đang được cài đặt, bạn dùng Google hoặc email trước nhé.'); else fe(e); }); };
+    const fb=null; if(fb) fb.onclick=()=>{ const pr=new firebase.auth.FacebookAuthProvider(); pr.addScope('public_profile'); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ const c=e.code||''; if(c.includes('popup-blocked')) P.auth.signInWithRedirect(pr); else if(c.includes('account-exists')) err('Email này đã đăng nhập bằng Google hoặc mật khẩu. Hãy dùng cách cũ.'); else if(c.includes('operation-not-allowed')) err('Đăng nhập Facebook đang được cài đặt, bạn dùng Google hoặc email trước nhé.'); else fe(e); }); };
     const v=k=>{ const i=q(k); return i?i.value.trim():''; }, pv=k=>{ const i=q(k); return i?i.value:''; };
     q('[data-f]').onsubmit=e=>{ e.preventDefault(); err(''); const m=q('.main');
       if(mode==='fg'){ if(!v('[data-e]')) return err('Nhập email của bạn.'); m.disabled=true; P.auth.sendPasswordResetEmail(v('[data-e]')).then(()=>{ m.disabled=false; err('Đã gửi link. Mở email và làm theo hướng dẫn.',true); }).catch(fe); return; }
