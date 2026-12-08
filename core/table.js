@@ -74,6 +74,10 @@ const Table = (()=>{
     html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat{flex:1;display:flex;flex-direction:column;min-height:0;background:transparent!important;border:0!important}
     html body #tb-screen #tb-box.hero .tb-chatw .tb-lchat .ls{flex:1;height:auto!important;min-height:0}
     html body #tb-screen #tb-box.hero .tb-chatw .stkr{scrollbar-width:thin;scrollbar-color:#6a3340 transparent}
+    html body #tb-screen #tb-box.hero #l-copy{display:none!important}
+    html body #tb-screen #tb-box.hero .tb-grid #l-start{grid-column:1/-1}
+    @media(min-width:900px){body:has(#tb-box.hero .tb-lobby) #tb-chatbtn{display:none!important}}
+    body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
     #tb-box.hero .hr-main::-webkit-scrollbar{display:none}
     #tb-box.hero .tb-pc{animation:none!important}
     #tb-box.hero .hr-sec{margin-top:12px;padding:12px 16px;min-height:166px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,220,160,.18)}
