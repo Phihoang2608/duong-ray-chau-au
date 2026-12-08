@@ -18,8 +18,8 @@ const C3UI=(()=>{
 
   /* ================= SÂN KHẤU 3D ================= */
   let T=null, R=null, scene=null, cam=null, canvas=null, ok=false, raf=0;
-  let piecesG=null, hlG=null, sqMeshes=[], cur=new Array(64).fill(null), tweens=[], mats=null, geos={}, keyL=null, fillL=null;
-  let az=0, el=.93, dist=1, tAz=0, uAz=0, uEl=0, uDist=1, drag=null, prevN=-1, vw=0, vh=0, ro=null;
+  let HL=null, piecesG=null, hlG=null, sqMeshes=[], cur=new Array(64).fill(null), tweens=[], mats=null, geos={}, keyL=null, fillL=null;
+  let kingDown=false, az=0, el=.93, dist=1, tAz=0, uAz=0, uEl=0, uDist=1, drag=null, prevN=-1, vw=0, vh=0, ro=null;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const sx=sq=>(sq&7)-3.5, sz=sq=>(sq>>3)-3.5, TOP=.1;
 
@@ -78,12 +78,16 @@ const C3UI=(()=>{
     const rim2=new T.PointLight(0x4d7bff,1.0,26); rim2.position.set(-8,4,-5); scene.add(rim2);
     fillL=new T.PointLight(0xbfd0ff,.18,30); fillL.position.set(0,6,9); scene.add(fillL);
     // bàn cờ
-    const base=new T.Mesh(new T.BoxGeometry(9.4,.4,9.4),new T.MeshStandardMaterial({color:0x0a0d15,roughness:.5,metalness:.4})); base.position.y=-.2; base.receiveShadow=!lite; scene.add(base);
+    const base=new T.Mesh(new T.BoxGeometry(9.4,.4,9.4),new T.MeshStandardMaterial({color:0x0a0d15,roughness:.5,metalness:.4})); base.position.y=-.2; base.receiveShadow=true; scene.add(base);
     const lab=new T.Mesh(new T.PlaneGeometry(9.4,9.4),new T.MeshBasicMaterial({map:labelsTexture()})); lab.rotation.x=-Math.PI/2; lab.position.y=.004; scene.add(lab);
     const mL=new T.MeshStandardMaterial({color:0x232a40,roughness:.34,metalness:.3}), mD=new T.MeshStandardMaterial({color:0x080b14,roughness:.3,metalness:.35});
-    for(let sq=0;sq<64;sq++){ const r=sq>>3,c=sq&7, m=new T.Mesh(new T.BoxGeometry(1,.1,1),((r+c)&1)?mD:mL); m.position.set(sx(sq),.05,sz(sq)); m.receiveShadow=!lite; m.userData.sq=sq; scene.add(m); sqMeshes.push(m); }
+    for(let sq=0;sq<64;sq++){ const r=sq>>3,c=sq&7, m=new T.Mesh(new T.BoxGeometry(1,.1,1),((r+c)&1)?mD:mL); m.position.set(sx(sq),.05,sz(sq)); m.receiveShadow=true; m.userData.sq=sq; scene.add(m); sqMeshes.push(m); }
+    HL={ tile:new T.PlaneGeometry(1,1), ring:new T.RingGeometry(.36,.47,40), dot:new T.CircleGeometry(.15,28), mm:null };
+    const hm=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}); HL.mm={last0:hm(0xf0c85a,.22),last1:hm(0xf0c85a,.34),chk:hm(0xff2a2a,.55),sel:hm(0xffe08a,.55),ring:hm(0xff4d4d,.95),dot:hm(0x35e0a1,.95)};
     piecesG=new T.Group(); scene.add(piecesG); hlG=new T.Group(); scene.add(hlG);
     // điều khiển camera
+    canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); });
+    canvas.addEventListener('webglcontextrestored',()=>{ resize(); kick(); });
     canvas.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,az:uAz,el:uEl,moved:false}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
     canvas.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(!drag.moved&&Math.hypot(dx,dy)>7) drag.moved=true;
       if(drag.moved){ uAz=clamp(drag.az-dx*.006,-1.25,1.25); if(e.pointerType==='mouse') uEl=clamp(drag.el+dy*.004,-.35,.4); kick(); } });
@@ -116,7 +120,8 @@ const C3UI=(()=>{
   function rebuild(S){
     (window.__c3stat||{}).rebuilds++; clearPieces();
     for(let sq=0;sq<64;sq++){ const ch=S.b[sq]; if(ch==='.') continue; const m=makePiece(ch); place(m,sq); piecesG.add(m); cur[sq]=m; }
-    if(S.phase==='over'&&S.winner>=0){ const loser=S.winner===0?'k':'K', ks=S.b.indexOf(loser); if(ks>=0&&cur[ks]){ cur[ks].userData.inner.rotation.z=(ks&7)>3?-1.4:1.4; cur[ks].position.y=TOP+.02; } }
+    kingDown=false;
+    if(S.phase==='over'&&S.winner>=0){ const loser=S.winner===0?'k':'K', ks=S.b.indexOf(loser); if(ks>=0&&cur[ks]){ cur[ks].userData.inner.rotation.z=(ks&7)>3?-1.4:1.4; cur[ks].position.y=TOP+.02; kingDown=true; } }
     kick(); }
   function slide(m,to,arc,dur,done){
     const x0=m.position.x,z0=m.position.z,x1=sx(to),z1=sz(to); m.userData.sq=to;
@@ -132,22 +137,22 @@ const C3UI=(()=>{
       if(k==='k'&&Math.abs((t&7)-(f&7))===2){ const row=f>>3, rf=row*8+(t>f?7:0), rt=row*8+(t>f?(t&7)-1:(t&7)+1), rk=cur[rf]; if(rk){ cur[rf]=null; cur[rt]=rk; slide(rk,rt,.15,420); } }
       const nw=S.b[t]; if(nw!==ch){ m.userData.ch=nw; }
       slide(m,t,k==='n'?.85:.35,430,()=>{ if(m.userData.ch!==ch&&cur[t]===m){ const np=makePiece(nw); place(np,t); piecesG.remove(m); piecesG.add(np); cur[t]=np; kick(); } });
-      if(S.phase==='over'&&S.winner>=0){ const loser=S.winner===0?'k':'K', ks=S.b.indexOf(loser); if(ks>=0&&cur[ks]){ const kk=cur[ks]; setTimeout(()=>{ const to=(ks&7)>3?-1.4:1.4; tween(700,(e)=>{ kk.userData.inner.rotation.z=to*e; }); },520); } }
     } else if(prevN!==n||cur.every(x=>!x)||!consistent(S)){ rebuild(S); }
     prevN=n;
-    if(!consistent(S)) rebuild(S); }
+    if(!consistent(S)) rebuild(S);
+    if(S.phase!=='over'||S.winner<0) kingDown=false;
+    else if(!kingDown){ const loser=S.winner===0?'k':'K', ks=S.b.indexOf(loser); if(ks>=0&&cur[ks]){ kingDown=true; const kk=cur[ks], to=(ks&7)>3?-1.4:1.4; setTimeout(()=>{ tween(700,(e)=>{ kk.userData.inner.rotation.z=to*e; }); },S.reason==='chiếu hết'?520:150); } } }
   window.__c3stat={rebuilds:0};
   function consistent(S){ for(let i=0;i<64;i++){ const c=S.b[i], m=cur[i]; if(c==='.'){ if(m) return false; } else if(!m||m.userData.ch!==c) return false; } return true; }
 
   /* ---------------- vùng sáng: nước đi, chọn quân ---------------- */
   function drawHL(S,ME){
     if(!hlG) return; while(hlG.children.length) hlG.remove(hlG.children[0]);
-    const tile=(sq,color,op,y)=>{ const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:color,transparent:true,opacity:op,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(sx(sq),y||TOP+.004,sz(sq)); hlG.add(m); };
-    if(S.last){ tile(S.last.f,0xf0c85a,.22); tile(S.last.t,0xf0c85a,.34); }
-    if(S.chk){ const ki=S.b.indexOf(S.turn===0?'K':'k'); if(ki>=0){ tile(ki,0xff2a2a,.55,TOP+.006); } }
-    if(sel>=0) tile(sel,0xffe08a,.55,TOP+.008);
-    targets.forEach(t=>{ if(t.cap){ const r=new T.Mesh(new T.RingGeometry(.36,.47,40),new T.MeshBasicMaterial({color:0xff4d4d,transparent:true,opacity:.95,depthWrite:false})); r.rotation.x=-Math.PI/2; r.position.set(sx(t.to),TOP+.012,sz(t.to)); hlG.add(r); }
-      else { const d=new T.Mesh(new T.CircleGeometry(.15,28),new T.MeshBasicMaterial({color:0x35e0a1,transparent:true,opacity:.95,depthWrite:false})); d.rotation.x=-Math.PI/2; d.position.set(sx(t.to),TOP+.012,sz(t.to)); hlG.add(d); } });
+    const tile=(sq,mat,y)=>{ const m=new T.Mesh(HL.tile,mat); m.rotation.x=-Math.PI/2; m.position.set(sx(sq),y||TOP+.004,sz(sq)); hlG.add(m); };
+    if(S.last){ tile(S.last.f,HL.mm.last0); tile(S.last.t,HL.mm.last1); }
+    if(S.chk){ const ki=S.b.indexOf(S.turn===0?'K':'k'); if(ki>=0) tile(ki,HL.mm.chk,TOP+.006); }
+    if(sel>=0) tile(sel,HL.mm.sel,TOP+.008);
+    targets.forEach(t=>{ const g=t.cap?HL.ring:HL.dot, m=new T.Mesh(g,t.cap?HL.mm.ring:HL.mm.dot); m.rotation.x=-Math.PI/2; m.position.set(sx(t.to),TOP+.012,sz(t.to)); hlG.add(m); });
     kick(); }
 
   /* ---------------- nhấn vào bàn ---------------- */
