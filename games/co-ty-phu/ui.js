@@ -30,7 +30,7 @@ const TPUI=(()=>{
       el.style.left=((cst(c)+cw/2)/TOT*100+ox*.55)+'%'; el.style.top=((cst(r)+rh/2)/TOT*100+oy*.55)+'%'; el.classList.toggle('act',S.phase==='play'&&S.turn===k); }); }
   function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; if(fwd===0){ moving[k]=false; placeAll(); return; }
       if(fwd>14){ disp[k]=t; placeAll(); moving[k]=false; return; } disp[k]=(disp[k]+1)%40; placeAll(); snd('step'); setTimeout(step,150); }; step(); }
-  function syncTokens(S){ S.seats.forEach((p,k)=>{ if(!document.getElementById('tk'+k)){ const d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.innerHTML=A.pawn(p.color,k+1); $('#tkl').appendChild(d); }
+  function syncTokens(S){ S.seats.forEach((p,k)=>{ if(!document.getElementById('tk'+k)){ const d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.innerHTML=A.token(k,p.color); $('#tkl').appendChild(d); }
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
   /* ---- thẻ đất ---- */
@@ -111,7 +111,7 @@ const TPUI=(()=>{
     const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${A.icon(cp.deck)}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
     // hud
     const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
-      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${i+1}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
+      return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${A.tokenMini(i)}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
     syncTokens(S);
     $('#sfeat').innerHTML=featured(S,ME,esc);
     const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel+'|'+ME+'|'+S.seats.map(p=>p.name).join(); if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S,esc,ME); }

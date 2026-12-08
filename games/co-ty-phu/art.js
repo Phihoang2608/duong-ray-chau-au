@@ -70,6 +70,24 @@ const TPART=(()=>{
     28:()=>sky('#8ccdf5','#e4f5ff','s'+(sid++))+sea(56,'#2d9bd6','#126aa6','w'+(sid++))+'<path d="M80 12Q56 40 80 52Q104 40 80 12z" fill="#7fd3ff" stroke="#fff" stroke-width="2"/>'+[0,1,2,3].map(i=>`<path d="M${i*44-6} 70Q${i*44+8} 62 ${i*44+22} 70" stroke="#fff" stroke-width="2" fill="none"/>`).join('')};
   const BIRDS=[1,3,13,14,19,23,24,39,16,27]; const scene=i=>{ return ''; return `<img class="ph" src="assets/land/${i}.webp?v=3" alt="" loading="lazy" decoding="async" draggable="false">`; };
   const sceneSvg=i=>{ if(!SC[i]) return ''; if(!cache[i]){ gid=1000*(i+1); cache[i]=HEAD+SC[i]()+(BIRDS.includes(i)?birds(96,14):'')+FOOT; } return cache[i]; };
-  return {die,house,hotel,pawn,scene,sceneSvg,icon,coin,dice3};
+
+  /* ---- 6 token người chơi: mèo, chó, thỏ, ô tô, tàu hỏa, tàu thủy (viền đậm kiểu Monopoly) ---- */
+  const TK='#2b1a10', TS=`stroke="${TK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  const tE=(x,y,rx,ry,f,w=2)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${TK}" stroke-width="${w}"/>`;
+  const tP=(d,f,w=2)=>`<path d="${d}" fill="${f}" stroke="${TK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const tR=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${TK}" stroke-width="2"/>`;
+  const tC=(x,y,r,f,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${TK}" stroke-width="${w}"/>`;
+  const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.7" fill="${TK}"/><circle cx="${x+.6}" cy="${y-.6}" r=".55" fill="#fff"/>`;
+  const TOK=[
+    ()=>tP('M12 38Q8 24 16 22H24Q32 24 28 38z','#f4a640')+tP('M10 14L12 4L19 10z','#f4a640')+tP('M30 14L28 4L21 10z','#f4a640')+tE(20,17,10.5,9,'#f4a640')+tP('M11 7l1 4l3-2z','#f48aa0',1.2)+tP('M29 7l-1 4l-3-2z','#f48aa0',1.2)+eye(16,16)+eye(24,16)+tP('M18.6 20h2.8l-1.4 1.8z','#e0607a',1.2)+'<path d="M15 21q-5 0-7-2M15 22q-5 1-7 3M25 21q5 0 7-2M25 22q5 1 7 3" stroke="'+TK+'" stroke-width="1.1" fill="none"/>'+tP('M12 30q8 3 16 0','#fff',1.2)+tP('M28 36q9-1 8-10','#f4a640',2),
+    ()=>tP('M13 38Q10 26 16 24H24Q30 26 27 38z','#c98a52')+tE(20,16,10,9,'#d9a066')+tP('M9 9Q4 12 6 22Q12 22 13 12z','#7a4a24')+tP('M31 9Q36 12 34 22Q28 22 27 12z','#7a4a24')+tE(20,19.5,6,4.4,'#f6e4c8',1.6)+tC(20,18.2,1.9,'#2a1a10',1)+eye(15.5,14)+eye(24.5,14)+tP('M20 22v2q-2 1.5-3.4 0M20 24q2 1.5 3.4 0','none',1.2)+tP('M20 25q-1 4 0 5q1-1 0-5z','#f06a7a',1)+tP('M28 36q8-2 7-10','#c98a52',2),
+    ()=>tP('M13 38Q10 26 16 24H24Q30 26 27 38z','#f4f4f4')+tP('M13 12Q9 -2 13 -2Q17 -2 18 10z','#f4f4f4')+tP('M27 12Q31 -2 27 -2Q23 -2 22 10z','#f4f4f4')+tP('M13.4 10Q11.6 2 13 1Q15 2 16 9z','#f6a0b4',1)+tP('M26.6 10Q28.4 2 27 1Q25 2 24 9z','#f6a0b4',1)+tE(20,17,10,9,'#fafafa')+eye(15.5,16)+eye(24.5,16)+tP('M18.6 20h2.8l-1.4 1.8z','#f06a8a',1.1)+'<path d="M20 22v1.5M17.5 24q2.5 1.6 5 0" stroke="'+TK+'" stroke-width="1.2" fill="none"/>'+tC(33,34,3.6,'#fff',1.6),
+    ()=>tP('M3 28Q4 22 10 21L14 14Q15 12 19 12H27Q31 12 33 20L37 22Q39 24 39 28V33H3z','#e8392c')+tP('M15 14.4L18 12.8H26Q28 12.8 29.4 19H13.6z','#bfe6ff',1.6)+'<path d="M22 13V19" stroke="'+TK+'" stroke-width="1.6"/>'+tR(3,30,36,4,'#ffd23a',1)+tC(11,35,5.2,'#3a3a44')+tC(11,35,1.9,'#ccc',1)+tC(31,35,5.2,'#3a3a44')+tC(31,35,1.9,'#ccc',1)+tC(37,27,1.8,'#ffe14a',1.4),
+    ()=>tR(3,19,24,17,'#2f6bd8',2)+tR(3,19,24,5,'#f4f4f4',1)+tR(26,12,12,24,'#2f6bd8',2)+tR(28,15,8,8,'#bfe6ff',1)+tR(24,8,16,5,'#f4c63a',1)+tR(10,6,6,8,'#6a6f7c',1)+tE(13,5,5,2,'#9aa0ae',1.4)+tC(10,37,4.8,'#3a3a44')+tC(10,37,1.7,'#ccc',1)+tC(21,37,4.8,'#3a3a44')+tC(21,37,1.7,'#ccc',1)+tC(33,37,4.8,'#3a3a44')+tC(33,37,1.7,'#ccc',1)+tC(39,29,1.7,'#ffe14a',1.3),
+    ()=>tP('M4 28H36L32 38H8z','#e8392c')+tR(4,25,32,5,'#f4f4f4',1)+tR(10,13,20,12,'#f4f4f4',2)+tC(15,19,2.2,'#bfe6ff',1.4)+tC(20,19,2.2,'#bfe6ff',1.4)+tC(25,19,2.2,'#bfe6ff',1.4)+tR(16,4,8,9,'#f4c63a',1)+tR(15,3,10,3,'#2b1a10',1)+'<path d="M8 36q3-2 6 0t6 0t6 0t6 0" stroke="#fff" stroke-width="1.6" fill="none"/>'
+  ];
+  const token=(k,color)=>{ const b=color||'#888'; return `<svg viewBox="0 0 44 56" xmlns="http://www.w3.org/2000/svg"><ellipse cx="22" cy="51" rx="19" ry="4.6" fill="#0006"/><ellipse cx="22" cy="48" rx="19" ry="5.6" fill="${b}" stroke="${TK}" stroke-width="2"/><ellipse cx="22" cy="46.4" rx="14" ry="3" fill="#fff" opacity=".28"/><g transform="translate(2 4)">${TOK[(k||0)%6]()}</g></svg>`; };
+  const tokenMini=(k)=>`<svg viewBox="0 0 44 46" xmlns="http://www.w3.org/2000/svg"><g transform="translate(2 2) scale(1)">${TOK[(k||0)%6]()}</g></svg>`;
+  return {die,house,hotel,pawn,scene,sceneSvg,icon,coin,dice3,token,tokenMini};
 
 })();

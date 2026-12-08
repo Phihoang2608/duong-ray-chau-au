@@ -2,7 +2,7 @@
    Phong cách: vector phẳng hoạt hình, nét viền đậm, màu tươi rực trên nền đơn sắc, một nhân vật ở giữa,
    chừa trống phía trên và phía dưới. Tranh KHÔNG có chữ, số, logo hay khung bài (tên lá bài là chữ HTML đè lên).
    Nếu sau này có ảnh thật, đặt vào games/meo-no/assets/cards/<mã lá>.jpg rồi thêm mã vào MN_IMG bên dưới. */
-const MN_IMG=(()=>{ const V='?v=2', o={}; ['bomb','defuse','nope','attack','skip','favor','shuffle','future','cat1','cat2','cat3','cat4','cat5','back'].forEach(k=>o[k]='assets/cards/'+k+'.webp'+V); return o; })();
+const MN_IMG=(()=>{ const V='?v=2', o={}; ['bomb','defuse','nope','attack','skip','favor','shuffle','future','cat1','cat2','cat3','cat4','cat5','back'].forEach(k=>o[k]='assets/cards/'+k+'.webp'+V); o.bomb='assets/cards/bomb.webp?v=3'; return o; })();
 const MNArt=(()=>{
   const OL='#2b1346';
   const S=(w=5)=>`stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -124,7 +124,7 @@ const MNArt=(()=>{
       o+=`<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${sc.toFixed(2)})">${g}</g>`; } return o; };
   /* ----- ký hiệu lớn ở phía trên mỗi lá (vẽ quanh gốc 0,0, cỡ ±24) ----- */
   const ICON={
-    bomb:()=>`<circle cx="-2" cy="4" r="17" fill="#ff5d3b" ${S(4)}/><ellipse cx="-8" cy="-2" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-30 -8 -2)"/><rect x="-8" y="-17" width="12" height="8" rx="2" fill="#8d6e63" ${S(3)}/><path d="M-2 -17 Q2 -26 12 -26" fill="none" ${S(3.500)}/>${star(15,-27,8,3.500,6,'#ffe66d',0,2.500)}`,
+    bomb:()=>`<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M-19 -17 L19 17 M19 -17 L-19 17"/></g><circle cx="-19" cy="-17" r="4" fill="#fff"/><circle cx="19" cy="-17" r="4" fill="#fff"/><circle cx="-19" cy="17" r="4" fill="#fff"/><circle cx="19" cy="17" r="4" fill="#fff"/><path d="M-13 -4 Q-13 -19 0 -19 Q13 -19 13 -4 Q13 4 8 7 L8 13 Q8 16 5 16 L-5 16 Q-8 16 -8 13 L-8 7 Q-13 4 -13 -4Z" fill="#fff" ${S(3)}/><circle cx="-5.5" cy="-4" r="4" fill="${OL}"/><circle cx="5.5" cy="-4" r="4" fill="${OL}"/><path d="M0 2 L-2.5 6 H2.5Z" fill="${OL}"/><path d="M-3 16 V11 M0 16 V11 M3 16 V11" stroke="${OL}" stroke-width="1.6"/>`,
     defuse:()=>`<path d="M-4 2 L-20 -20 M4 2 L20 -20" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M-4 2 L-20 -20 M4 2 L20 -20" stroke="#e9ecef" stroke-width="4.500" stroke-linecap="round"/><circle cx="-10" cy="16" r="9" fill="none" stroke="${OL}" stroke-width="9"/><circle cx="10" cy="16" r="9" fill="none" stroke="${OL}" stroke-width="9"/><circle cx="-10" cy="16" r="9" fill="none" stroke="#2ec4b6" stroke-width="4.500"/><circle cx="10" cy="16" r="9" fill="none" stroke="#2ec4b6" stroke-width="4.500"/><path d="M-4 2 L-12 14 M4 2 L12 14" stroke="${OL}" stroke-width="3"/>`,
     nope:()=>`<circle cx="0" cy="0" r="22" fill="#fff" ${S(5)}/><circle cx="0" cy="0" r="22" fill="none" stroke="#e63946" stroke-width="7"/><path d="M-15 -15 L15 15" stroke="#e63946" stroke-width="8" stroke-linecap="round"/><path d="M-6 8 V-8 M0 8 V-12 M6 8 V-8" stroke="${OL}" stroke-width="3.500" stroke-linecap="round" opacity=".0"/>`,
     attack:()=>`<g transform="rotate(45)"><path d="M0 -26 L6 -20 V8 H-6 V-20Z" fill="#f1f3f5" ${S(3.500)}/><rect x="-14" y="8" width="28" height="7" rx="3" fill="#ffb703" ${S(3.500)}/><rect x="-3.500" y="15" width="7" height="12" rx="2" fill="#e63946" ${S(3.500)}/></g><g transform="rotate(-45)"><path d="M0 -26 L6 -20 V8 H-6 V-20Z" fill="#f1f3f5" ${S(3.500)}/><rect x="-14" y="8" width="28" height="7" rx="3" fill="#ffb703" ${S(3.500)}/><rect x="-3.500" y="15" width="7" height="12" rx="2" fill="#e63946" ${S(3.500)}/></g>`,
@@ -144,7 +144,7 @@ const MNArt=(()=>{
   const BCOL={bomb:'#1d1530',defuse:'#2ec4b6',nope:'#d90429',attack:'#ff8500',skip:'#9d4edd',favor:'#ff5d8f',shuffle:'#d63aba',future:'#4361ee'};
   const CATPAW=`<g fill="#c9972b"><ellipse cx="0" cy="7" rx="11" ry="8.5"/><ellipse cx="-13" cy="-5" rx="4.8" ry="6.2"/><ellipse cx="-4.5" cy="-11" rx="4.8" ry="6.2"/><ellipse cx="4.5" cy="-11" rx="4.8" ry="6.2"/><ellipse cx="13" cy="-5" rx="4.8" ry="6.2"/></g>`;
   const tyBadge=id=>{ if(id==='back') return '';
-    if(/^cat/.test(id)) return `<svg class="tb cat" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fff8e6" stroke="#c9972b" stroke-width="3"/><g transform="translate(30 31) scale(.82)">${CATPAW}</g></svg>`;
+    if(/^cat/.test(id)) return `<svg class="tb cat" viewBox="0 0 64 64"><circle cx="30" cy="30" r="25" fill="#fffaf0" stroke="#e3c893" stroke-width="2.5"/><g transform="translate(30 31) scale(.82)">${CATPAW.replace('#c9972b','#dfbd85')}</g><circle cx="49" cy="50" r="13" fill="#fff3d0" stroke="#e3c893" stroke-width="2.5"/><text x="49" y="56.5" text-anchor="middle" font-family="'Times New Roman',serif" font-size="18" font-weight="700" fill="#c08a3e">x2</text></svg>`;
     const c=BCOL[id]||'#3a1b5c';
     let o=`<circle cx="30" cy="30" r="25" fill="${c}" stroke="#fff" stroke-width="3.5"/><g transform="translate(30 30) scale(.76)">${ICON[id]?ICON[id]():''}</g>`;
     if(id==='attack') o+=`<circle cx="49" cy="50" r="13" fill="#ffd60a" stroke="#fff" stroke-width="3"/><text x="49" y="56.5" text-anchor="middle" font-family="'Times New Roman',serif" font-size="18" font-weight="700" fill="#c1121f">x2</text>`;
