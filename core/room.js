@@ -35,9 +35,10 @@ const PeerRoom = {
         peers(){ return S.last; },
         connected(){ return S.clients.some(c=>c.connected); },
         announce(obj){ S.ann = obj; pubAnn(); },
-        leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} clearInterval(S.hb); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
+        leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} clearInterval(S.hb); clearInterval(S.wd); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
       const onMsg = (topic, buf)=>{
+        S.lastIn = Date.now();   // còn nhận được tin (kể cả tin do chính mình gửi vọng lại) = đường truyền còn sống
         const id = topic.slice(base.length); if (!id || id===myId) return;
         const txt = buf ? buf.toString() : '';
         if (!txt){ delete S.members[id]; delete S.ts[id]; emit(); return; }
@@ -57,7 +58,16 @@ const PeerRoom = {
         c.on('message', onMsg); c.on('error', ()=>{});
       });
       setTimeout(()=>{ if (!S.done){ S.done=true; S.clients.forEach(c=>{ try{ c.end(true); }catch(e){} }); reject(new Error('Không kết nối được máy chủ')); } }, 15000);
-      document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) S.clients.forEach(c=>{ if (!c.connected){ try{ c.reconnect(); }catch(e){} } }); });
+      /* Điện thoại: khóa màn hình, đổi app hoặc đổi mạng làm đường truyền "chết lặng" (vẫn báo đang kết nối nhưng không còn nhận tin) →
+         màn hình đứng, bấm nút không ăn. Tự phát hiện và nối lại, không cần người chơi làm gì. */
+      S.lastIn = Date.now();
+      const kick = why=>{ S.lastIn = Date.now() - 12000; S.clients.forEach(c=>{ try{ c.reconnect(); }catch(e){} }); };
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', ()=>{ if (document.hidden){ hiddenAt = Date.now(); return; }
+        S.clients.forEach(c=>{ if (!c.connected){ try{ c.reconnect(); }catch(e){} } });
+        if (hiddenAt && Date.now()-hiddenAt > 4000) kick('visible'); hiddenAt = 0; });
+      window.addEventListener('online', ()=>kick('online')); window.addEventListener('pageshow', e=>{ if (e.persisted) kick('pageshow'); });
+      S.wd = setInterval(()=>{ if (!S.done || document.hidden) return; if (Date.now()-S.lastIn > 18000){ kick('silent'); } }, 4000);
     });
   }
 };
