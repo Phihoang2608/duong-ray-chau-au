@@ -188,5 +188,9 @@ body.ov .mnme .mn2{display:none}
 .mc.k-skip .cn{color:#cfa6ff}.mc.k-favor .cn{color:#ffa7c9}.mc.k-shuffle .cn{color:#ff8ae4}.mc.k-future .cn{color:#9db9ff}
 .mc.tcat .cn{color:#ffe9b8}
 /* mèo thường tông nhạt dịu */
-.mc.tcat{border-color:#fffaf0}
+.mc.tcat{border-color:#ffffff}
 .mc.tcat .cn{color:#fff3d6;opacity:.95}
+/* khung màu kiểu lá bài: viền ngoài dày theo màu loại + chỉ viền sáng bên trong */
+.mc{border-width:max(3px,calc(var(--cw)*.04))}
+.mc::after{content:'';position:absolute;inset:calc(var(--cw)*.008);border:calc(var(--cw)*.011) solid rgba(255,255,255,.55);border-radius:calc(var(--cw)*.055);pointer-events:none;z-index:3}
+.mc.tcat::after{border-color:rgba(255,248,230,.5)}
