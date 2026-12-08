@@ -629,7 +629,7 @@
 
   /* ---------- nút nổi ---------- */
   function topFr(){ const tb=document.querySelector('.tb-top'); if(!tb) return; let b=document.getElementById('pbg-topfr'); if(!b){ b=document.createElement('button'); b.className='tbtn'; b.id='pbg-topfr'; b.title='Bạn bè, online, lời mời'; b.onclick=()=>openDr(P.user?'fr':'on'); const ref=document.getElementById('tb-sound'); tb.insertBefore(b,ref||null); }
-    const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length+(P.noteNew||0); b.innerHTML='Bạn bè'+(inc?`<span class="bd">${inc>9?'9+':inc}</span>`:''); }
+    const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length+(P.noteNew||0); b.setAttribute('aria-label','Bạn bè'); b.innerHTML=((window.TB_ICO&&window.TB_ICO.friends)||'Bạn bè')+(inc?`<span class="bd">${inc>9?'9+':inc}</span>`:''); }
   let lastRel=''; function fab(){ try{ try{ topFr(); }catch(e){} const k=JSON.stringify(Object.entries(P.friends).map(([a,b])=>a+b.status))+(P.user?P.user.uid:''); if(k!==lastRel){ lastRel=k; window.dispatchEvent(new Event('pbg-rel')); } }catch(e){} try{ hubSide(); }catch(e){} try{ const inv=document.getElementById('l-inv'); if(inv&&!inv.contains(document.activeElement)) P.renderInvite(inv); }catch(e){} const f=$('#pbg-fab'); if(!f) return; const pr=P.prof; f.querySelector('.av').innerHTML=pr?(PBGav(pr.avatar)?`<img src="${esc(PBGav(pr.avatar))}">`:esc(pr.avatar||'👤')):'👤';
     f.querySelector('.nm').textContent=P.user?(pr&&pr.name||'…'):'Đăng nhập'; f.querySelector('.on').textContent=Object.keys(P.online).length;
     const n=incoming().length+(P.unread||0), bd=f.querySelector('.bd'); bd.textContent=n; bd.style.display=n?'inline-flex':'none'; }
