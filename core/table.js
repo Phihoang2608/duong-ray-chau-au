@@ -280,10 +280,9 @@ const Table = (()=>{
     const cover=CFG.cover||CFG.teaserPoster||'assets/cover.jpg';
     box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(CFG.teaserPoster)}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
-      <div class="hr-tabs"><button type="button" data-tab="on">🌐 Chơi online</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
+      <div class="hr-tabs"><button type="button" data-tab="on">🏠 Tạo phòng</button><button type="button" data-tab="bot">🤖 Chơi với máy</button></div>
       <div class="hr-sec" data-pane="on"><div class="hr-h"><span>🌐</span><b>Chơi online với người khác</b></div>
-        <p class="hr-d">Tạo phòng rồi gửi mã cho bạn bè, hoặc nhập mã để vào phòng có sẵn.</p>
-        <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng chơi với bạn bè</button>
+        <div class="tb-grid"><button class="tbtn pri full" id="m-create">Tạo phòng</button>
           <button class="tbtn full" id="m-join">Vào phòng bằng mã</button>
           ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}</div></div>
       <div class="hr-sec" data-pane="bot"><div class="hr-h"><span>🤖</span><b>Chơi một mình với máy</b></div>
