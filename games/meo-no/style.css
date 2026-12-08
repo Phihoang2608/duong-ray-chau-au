@@ -194,3 +194,6 @@ body.ov .mnme .mn2{display:none}
 .mc{border-width:max(3px,calc(var(--cw)*.04))}
 .mc::after{content:'';position:absolute;inset:calc(var(--cw)*.008);border:calc(var(--cw)*.011) solid rgba(255,255,255,.55);border-radius:calc(var(--cw)*.055);pointer-events:none;z-index:3}
 .mc.tcat::after{border-color:rgba(255,248,230,.5)}
+/* khung vàng kim trang trí */
+.mc::after{content:none}
+.mc .fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}

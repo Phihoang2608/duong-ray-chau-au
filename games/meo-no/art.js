@@ -159,7 +159,8 @@ const MNArt=(()=>{
   function card(id,o){ o=o||{}; const nm=/^cat/.test(id)?'Mèo Thường':((typeof MN!=='undefined'&&MN.I[id])?MN.I[id].n:id);
     const art=MN_IMG[id]?`<img src="${MN_IMG[id]}" alt="" draggable="false">`:`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice"><use href="#mnc-${id}"/></svg>`;
     const cat=/^cat/.test(id), fn=!cat&&id!=='back';
-    return `<div class="mc k-${id} ${cat?'tcat':fn?'tfn':''} ${o.cls||''}" data-id="${id}"${fn?` style="border-color:${BCOL[id]}"`:''}><div class="art">${art}</div>${tyBadge(id)}${id==='back'?'':`<div class="cn">${nm}</div>`}${o.badge?`<i class="bdg">${o.badge}</i>`:''}</div>`; }
+    const gold=`<svg class="fr" viewBox="0 0 200 280"><rect x="4" y="4" width="192" height="272" rx="10" fill="none" stroke="#e8c15a" stroke-width="3"/><rect x="8.5" y="8.5" width="183" height="263" rx="7" fill="none" stroke="#c9972b" stroke-width="1.3"/>${[[14,14],[186,14],[14,266],[186,266]].map(([x,y])=>`<path d="M${x} ${y-7} L${x+5.5} ${y} L${x} ${y+7} L${x-5.5} ${y}Z" fill="#e8c15a" stroke="#8a6414" stroke-width="1.2"/>`).join('')}${[[100,6],[100,274]].map(([x,y])=>`<path d="M${x} ${y-4} L${x+4} ${y} L${x} ${y+4} L${x-4} ${y}Z" fill="#e8c15a" stroke="#8a6414" stroke-width="1"/>`).join('')}</svg>`;
+    return `<div class="mc k-${id} ${cat?'tcat':fn?'tfn':''} ${o.cls||''}" data-id="${id}"${fn?` style="border-color:${BCOL[id]}"`:''}><div class="art">${art}</div>${gold}${tyBadge(id)}${id==='back'?'':`<div class="cn">${nm}</div>`}${o.badge?`<i class="bdg">${o.badge}</i>`:''}</div>`; }
   function back(cls){ return card('back',{cls:'back '+(cls||'')}); }
   /* Chữ viết tắt biểu tượng nhỏ (dùng ở danh sách chọn tên) */
   return { defs, card, back, CARDS, star, sparkle };

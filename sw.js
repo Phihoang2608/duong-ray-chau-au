@@ -1,5 +1,5 @@
 /* Service worker 1 Ván Board Game: luôn lấy bản mới từ mạng, mất mạng thì dùng bản đã lưu */
-const C='pbg-v192';
+const C='pbg-v193';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin||/\.mp4(\?|$)/.test(r.url)) return;
