@@ -88,7 +88,7 @@ const TPUI=(()=>{
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      bw=Math.floor(Math.max(200,Math.min(W*.64,H-4,1200)));
+      bw=Math.floor(Math.max(200,Math.min(W*.64,H-40,1200)));
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
       side.style.display=''; side.style.width=Math.max(300,Math.min(1100,W-bw-40))+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
       side.classList.toggle('two',W-bw-40>=700); lf.style.width=bw+'px';

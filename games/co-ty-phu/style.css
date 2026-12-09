@@ -531,3 +531,21 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .tkimg::before{height:13%!important;bottom:0!important}
 
 .tkn:has(.tkimg){width:calc(var(--bw)*.042)!important}
+
+/* v31: sắp lại ô — 4 cạnh giống nhau: dải giá ngang trên, hình giữa, tên dưới */
+.stage.ws{padding-top:38px!important}
+.c.s-l,.c.s-r{flex-direction:column!important}
+.s-l .bd,.s-r .bd{width:100%!important;height:25%!important}
+.s-l .bd .bp,.s-r .bd .bp{writing-mode:horizontal-tb!important;transform:none!important}
+.c .bd{height:25%!important}
+.c .bp{font-size:calc(var(--bw)*.0215)!important;letter-spacing:0!important;text-shadow:0 1px 1px #0008}
+.tp-board.big .c .in{justify-content:space-between!important;padding:1px 2px 2px!important}
+.c .cimg,.tp-board.big .c.s-l .cimg,.tp-board.big .c.s-r .cimg{flex:1 1 0!important;aspect-ratio:auto!important;width:100%!important;margin:0!important;min-height:0}
+.c .cimg svg{transform:scale(1.04)!important}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{font-size:calc(var(--bw)*.0158)!important;line-height:1.02!important;font-weight:bold;min-height:2.04em;display:flex!important;align-items:center;justify-content:center;text-align:center!important;letter-spacing:0!important;padding:0}
+.spt{font-size:calc(var(--bw)*.0158)!important}
+.c .taxp{font-size:calc(var(--bw)*.019)!important}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{min-height:0!important}
+.c .bd{height:22%!important}.s-l .bd,.s-r .bd,.s-b .bd,.s-t .bd{height:22%!important}
+.c .bp{font-size:calc(var(--bw)*.02)!important}
+.c .cimg svg{transform:scale(1.15)!important}
