@@ -523,3 +523,11 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .tkn:has(.tkimg){width:calc(var(--bw)*.075)!important}
 .c.k-tax .spt{white-space:normal!important;font-size:calc(var(--bw)*.0165)!important;line-height:1}
 .c.k-tax .spm{max-height:46%!important}
+
+/* v30: quân cờ nhỏ ~50% ô, đứng mép dưới ô */
+.tkn:has(.tkimg){width:calc(var(--bw)*.047)!important;transform:translate(-50%,-100%)!important}
+.tkn.act:has(.tkimg){animation:tpb3 .8s ease-in-out infinite alternate!important}
+@keyframes tpb3{to{transform:translate(-50%,-115%)}}
+.tkimg::before{height:13%!important;bottom:0!important}
+
+.tkn:has(.tkimg){width:calc(var(--bw)*.042)!important}
