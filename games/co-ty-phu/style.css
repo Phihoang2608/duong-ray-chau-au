@@ -698,8 +698,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .sfeat .deed table tr{border-bottom:1px solid #d4af3733!important}
 
 .spsolid.chest,.spsolid.chance{box-shadow:none!important;background-color:transparent!important}
-.spsolid.chest{background-image:url(assets/tiles/chest.webp?v=13)!important}
-.spsolid.chance{background-image:url(assets/tiles/chance.webp?v=13)!important}
+.spsolid.chest{background-image:url(assets/tiles/chest.webp?v=14)!important}
+.spsolid.chance{background-image:url(assets/tiles/chance.webp?v=14)!important}
 .spsolid.chest b,.spsolid.chance b{position:absolute;top:3.9%;height:21.7%;left:0;right:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bw)*.0155)}
 .mid .decks{display:flex;gap:calc(var(--bw)*.05);align-items:center;justify-content:center}
 .mid .dkc{position:relative;width:calc(var(--bw)*.2);aspect-ratio:560/410;filter:drop-shadow(0 6px 8px #000a);box-shadow:3px 3px 0 #0006,6px 6px 0 #0004;border-radius:10px}
