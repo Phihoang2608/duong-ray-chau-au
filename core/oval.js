@@ -17,7 +17,7 @@ const Oval = (()=>{
     bacay:   {bg:'#06121a', bg2:'#0b1f2b', rim:'#112836', rim2:'#1e4154', f1:'#123447', f2:'#081b26', acc:'#4cc9f0', hi:'#7fdcff', b1:'#14405a', b2:'#1b5675'},
     gang:    {bg:'#06101c', bg2:'#0d2038', rim:'#4a3512', rim2:'#9a7226', f1:'#1f5e4b', f2:'#0b2a24', acc:'#f2c14e', hi:'#ffd36b', b1:'#173a5e', b2:'#0c2b47'},
     west:    {bg:'#160e07', bg2:'#24170c', rim:'#3b2410', rim2:'#5e3a1a', f1:'#6b4a2b', f2:'#3e2914', acc:'#ffb454', hi:'#ffc977', b1:'#6b3a17', b2:'#8a4c1f'},
-    meo:     {bg:'#130b24', bg2:'#21123d', rim:'#2c1a52', rim2:'#4a2b85', f1:'#3a2370', f2:'#1d1140', acc:'#ffcf3f', hi:'#ffd84d', b1:'#4b2a8c', b2:'#ff6aa2'},
+    meo:     {bg:'#fff6e9', bg2:'#ffebd0', rim:'#c97a1e', rim2:'#f0a95a', f1:'#ffe7bc', f2:'#f6c87e', acc:'#ff8a1e', hi:'#ffad5c', b1:'#ffb25c', b2:'#e8842a'},
     side:    {bg:'#071417', bg2:'#0d2227', rim:'#123038', rim2:'#1f4d58', f1:'#14404a', f2:'#0a2228', acc:'#5eead4', hi:'#7af2df', b1:'#155563', b2:'#1d7181'},
     xiec:    {bg:'#170a0a', bg2:'#271212', rim:'#3a1616', rim2:'#5c2424', f1:'#5a1d1d', f2:'#2e0d0d', acc:'#ffd166', hi:'#ffdf8a', b1:'#7a1f1f', b2:'#f2c14e'},
     lat7:    {bg:'#0a1020', bg2:'#111a33', rim:'#18244a', rim2:'#2a3b75', f1:'#1b2b5c', f2:'#0d1533', acc:'#ff9f43', hi:'#ffb76b', b1:'#253c86', b2:'#ff9f43'},
