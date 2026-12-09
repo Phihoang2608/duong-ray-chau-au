@@ -2,7 +2,7 @@ const __e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'
 /* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
-  let curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
+  let lastKey2='', sheetAt=0, lastActAt=0, curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
   const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
   const CW=[1.25,1,1,1,1,1,1,1,1,1,1.25], TOT=11.5, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
@@ -28,7 +28,7 @@ const TPUI=(()=>{
       const i=disp[k], r=pos(i)[0], c=pos(i)[1], g=by[i], idx=g.indexOf(k), n=g.length, cw=CW[c-1], rh=CW[r-1];
       const ox=n>1?((idx%3)-(Math.min(n,3)-1)/2)*3.2:0, oy=n>3?(idx>=3?2.2:-1.6):(n>1?(idx%2?1.2:-1.2):0);
       el.style.left=((cst(c)+cw/2)/TOT*100+ox*.55)+'%'; el.style.top=((cst(r)+rh/2)/TOT*100+oy*.55)+'%'; el.classList.toggle('act',S.phase==='play'&&S.turn===k); }); }
-  function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; if(fwd===0){ moving[k]=false; placeAll(); return; }
+  function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; if(fwd===0){ moving[k]=false; placeAll(); if(!moving.some(Boolean)) setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },260); return; }
       if(fwd>14){ disp[k]=t; placeAll(); moving[k]=false; return; } disp[k]=(disp[k]+1)%40; placeAll(); snd('step'); setTimeout(step,150); }; step(); }
   function syncTokens(S){ S.seats.forEach((p,k)=>{ if(!document.getElementById('tk'+k)){ const d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.innerHTML=A.token(k,p.color); $('#tkl').appendChild(d); }
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
@@ -108,7 +108,7 @@ const TPUI=(()=>{
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     // thẻ rút được
-    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${A.icon(cp.deck)}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
+    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${A.icon(cp.deck)}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
     // hud
     const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
       return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${A.tokenMini(i)}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
@@ -123,11 +123,15 @@ const TPUI=(()=>{
     else if(play) bar=`<div class="bm wait">Chờ <b>${esc(S.seats[S.trade?S.trade.to:S.auction?S.auction.cur:S.turn].name)}</b>…</div>`;
     if(ME>=0&&!S.bk[ME]&&play) bar+=`<div class="bs"><button class="tbtn" data-a="assets">🏠 Tài sản</button><button class="tbtn nlog" data-a="logb">📜</button>${mgmtOK(S,ME)&&S.step!=='debt'?'<button class="tbtn" data-a="trade">🤝 Trao đổi</button>':''}</div>`;
     $('#bar').innerHTML=bar; layout(wideNow,W);
-    const sh=sheet(S,ME,esc), ov=$('#ov'); const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; ov.classList.toggle('on',!!sh);
+    const hold=play&&S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
+    const sh=hold?'':sheet(S,ME,esc), ov=$('#ov');  const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; if(sh&&key!==lastKey2) sheetAt=Date.now(); lastKey2=key; ov.classList.toggle('on',!!sh);
     if(ov.dataset.k!==key||true){ const st=ov.firstElementChild?ov.firstElementChild.scrollTop:0; ov.innerHTML=sh; ov.dataset.k=key; if(ov.firstElementChild&&ov.dataset.same==='1') ov.firstElementChild.style.animation='none'; if(ov.firstElementChild) ov.firstElementChild.scrollTop=st; ov.dataset.same=sh?'1':'0'; } }
   function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); }
   function rr(){ render(curS,curME,curApi); }
   function onClick(e){ const el=e.target.closest('[data-a]'); if(!el&&e.target.classList.contains('ov')){ sel=-1; um=''; tr=null; rr(); return; } if(!el||!curApi) return; const S=curS, a=el.dataset.a, api=curApi, sq=+el.dataset.sq, ME=curME;
+    const DEC=['buy','decline','bid','pass','accept','reject','settle','bankrupt','offer','sellb','mort','unmort','build'];
+    if(DEC.includes(a)&&Date.now()-sheetAt<900){ return; }
+    if(['roll','end','jailpay','jailcard'].includes(a)){ if(Date.now()-lastActAt<900) return; lastActAt=Date.now(); }
     if(a==='sel'){ sel=sq; snd('pop'); rr(); return; }
     if(a==='cardx'){ $('#cardp').innerHTML=''; return; }
     if(a==='close'){ sel=-1; um=''; tr=null; rr(); return; }
