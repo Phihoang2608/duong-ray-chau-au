@@ -11,6 +11,8 @@ const TPUI=(()=>{
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
   const MIXW=c=>{ const m=/^#([0-9a-f]{6})$/i.exec(c); if(!m) return c; return '#'+[0,2,4].map(k=>Math.round(parseInt(m[1].substr(k,2),16)*.78+255*.22).toString(16).padStart(2,'0')).join(''); };
   function cellInner(S,i){ const s=SQ[i];
+    if(s.k==='chance'||s.k==='chest'||s.k==='tax'){ const key=s.k==='tax'?(s.amt>=200?'tax1':'tax2'):s.k, ttl=s.k==='chance'?'CƠ HỘI':s.k==='chest'?'KHÍ VẬN':s.n.toUpperCase();
+      return `<div class="spc"><b class="spt">${ttl}</b><img class="spm" src="assets/cells/${key}_m.webp?v=1" alt="" draggable="false">${s.k==='tax'?`<b class="taxp">${s.amt}</b>`:''}</div>`; }
     if(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail') return `<img class="cornimg" src="assets/corners/${s.k}.webp?v=2" alt="${s.n}" draggable="false">`;
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
     const IK={go:'go',jail:'jail',park:'park',gojail:'gojail',chance:'chance',chest:'chest',tax:'tax',r:'r',u:s.n==='Điện lực'?'ue':'uw'};
@@ -21,7 +23,7 @@ const TPUI=(()=>{
     const band=bandBg?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${MIXW(bandBg)},${bandBg})"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
@@ -109,7 +111,8 @@ const TPUI=(()=>{
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     // thẻ rút được
-    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); $('#cardp').innerHTML=`<div class="cd ${cp.deck}" data-a="cardx"><div class="ch">${cp.deck==='chance'?'CƠ HỘI':'KHÍ VẬN'}</div><div class="cm">${A.icon(cp.deck)}</div><p>${esc(cp.t)}</p><small>${esc(S.seats[cp.seat].name)}</small></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
+    const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); const fr=cp.deck==='chest'?'khivan':'coho';
+      $('#cardp').innerHTML=`<div class="cdimg" data-a="cardx"><div class="cdf"><div class="cdface front" style="background-image:url(assets/cards/${fr}.webp?v=2)"><div class="cdt${cp.t.length>62?' long':''}"><span>${esc(cp.t)}</span><small>${esc(S.seats[cp.seat].name)}</small></div></div><div class="cdface back" style="background-image:url(assets/cards/back.webp?v=1)"></div></div></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },5200); }
     // hud
     const dl=[]; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:S.cash[i]-prevCash[i]; prevCash[i]=S.cash[i]; const n=[...Array(40).keys()].filter(k=>S.ow[k]===i).length;
       return `<div class="pl${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--pc:${p.color}"><span class="pdot">${A.tokenMini(i)}</span><div class="pi"><b class="pn">${esc(p.name)}</b><span class="cs">${S.bk[i]?'Phá sản':A.coin()+S.cash[i]}</span></div><small class="ps">${S.bk[i]?'':n+' đất'+(S.jail[i]>=0?' 🚔':'')+(S.gj[i].length?' 🎫':'')}</small>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div>`; }).join('');
