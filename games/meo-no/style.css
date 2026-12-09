@@ -268,3 +268,22 @@ body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
   .mnact .inf{font-size:13px}
   .mbtn.big{padding:10px 16px;font-size:17px}
 }
+
+/* ===== hiệu ứng rút bài nhỏ gọn ===== */
+.drawfx .dwrap{display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
+.drawfx .dnm{font-family:var(--mn-disp);font-weight:800;font-size:clamp(16px,4.2vw,22px);color:var(--mn-ord);background:rgba(255,255,255,.96);border:2px solid var(--mn-sun);border-radius:999px;padding:4px 18px;box-shadow:0 6px 16px rgba(60,35,10,.25)}
+.drawfx .dimbg.soft{background:rgba(40,28,12,.38)}
+/* ===== điện thoại: nén thêm cho vừa màn ===== */
+@media (max-width:640px){
+  html body .tb-top{flex-wrap:nowrap!important;gap:4px!important;padding:4px 8px!important}
+  html body .tb-top h1{flex:0 1 auto!important;order:0!important;font-size:15px!important;text-align:left!important;white-space:nowrap!important}
+  html body .tb-top .sp{display:block!important;flex:1 1 0!important}
+  html body .tb-top .tbtn,html body .tb-top #pbgv button{width:31px!important;height:31px!important;font-size:13px!important}
+  #mn{padding-top:30px;padding-bottom:6px}
+  .mnv{gap:6px}
+  .mnbar .bl.old{display:none}
+  .mntable.ov-tbl{max-height:26vh;max-height:26dvh;min-height:168px;margin:4px auto 12px!important}
+  .mnstat .st{padding:6px 10px}.st h2,.st h3{font-size:16.5px}.st p{font-size:13.5px}
+  .mnact{padding:7px 10px;gap:5px}
+  .senote{display:none}
+}
