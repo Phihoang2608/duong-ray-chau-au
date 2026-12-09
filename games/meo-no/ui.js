@@ -71,22 +71,9 @@ const MNUI=(()=>{
     if(!mine){ SFX.flip();
       fly(MNArt.back('fl'),p,target,{w:Math.min(64,p?p.width:64),s:.55,dur:650,fade:true});
       ov('mini draw2',`<div class="sub big">${api.esc(it.names[e.seat])} rút 1 lá bài</div>`,L?700:900); return 800; }
-    SND.draw(); const nm=MN.name(e.card), W=Math.min(108,innerWidth*.26);
-    const d=document.createElement('div'); d.className='mnfx drawfx'+(L?' lt':'');
-    d.innerHTML=`<div class="dimbg soft"></div><div class="dwrap"><div class="dcard" style="--mcw:${W}px"><div class="fr">${MNArt.card(e.card)}</div><div class="bk">${MNArt.back()}</div></div><div class="dnm">${api.esc(nm)}</div></div>`;
-    document.body.appendChild(d);
-    const card=d.querySelector('.dcard'), dim=d.querySelector('.dimbg'), top=null, nmEl=d.querySelector('.dnm');
-    const cr=card.getBoundingClientRect(), a=pt(p), b=pt(cr), t=pt(target);
-    const s0=p?p.width/cr.width:.4, T=L?950:1250;
-    const an=card.animate([
-      {transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${s0}) rotateY(180deg)`,offset:0},
-      {transform:'translate(0,0) scale(1.08) rotateY(0deg)',offset:.28},
-      {transform:'translate(0,0) scale(1) rotateY(0deg)',offset:.62},
-      {transform:`translate(${t.x-b.x}px,${t.y-b.y}px) scale(${Math.max(.3,(target?target.width:60)/cr.width)}) rotateY(0deg)`,offset:1}
-    ],{duration:T,easing:'ease-in-out',fill:'both'});
-    [dim,nmEl].forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.62},{opacity:0}],{duration:T,fill:'both'}));
-    an.onfinish=()=>{ d.remove(); holdOff(); };
-    return T-150; }
+    SND.draw(); const dur=L?480:640, w=Math.min(96,Math.max(64,target?target.width:80));
+    fly(MNArt.card(e.card),p,target,{w:w,s:1,dur:dur,rot:(Math.random()*10-5),done:holdOff});
+    return dur+120; }
   /* lá bài đang bay về tay thì ẩn lá thật trong tay đến khi nó đáp xuống */
   let holdCard=null;
   function holdOff(){ holdCard=null; document.querySelectorAll('.hc.hold').forEach(el=>{ el.classList.remove('hold'); el.classList.add('newc'); }); }
