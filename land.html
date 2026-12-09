@@ -23,7 +23,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="dbg" style="display:none;position:fixed;left:4px;top:4px;z-index:9;background:#000a;color:#fff;font:11px monospace;padding:3px"></div>
 <iframe id="f" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; display-capture; screen-wake-lock; web-share" allowfullscreen></iframe>
 <script>
-(function(){try{var r=decodeURIComponent(location.hash.slice(1)),u=new URL(r||'index.html',location.href);if(u.origin===location.origin&&window.top===window.self){location.replace(u.href);return}}catch(e){}})();
+(function(){try{var r=decodeURIComponent(location.hash.slice(1)),u=new URL(r||'index.html',location.href);if(u.origin===location.origin&&window.top===window.self){u.searchParams.set('doc','1');location.replace(u.href);return}}catch(e){}})();
 /* Khung ngang cho điện thoại: mọi trang của web chạy trong iframe này.
    Máy cầm dọc → iframe xoay 90° và có kích thước của màn ngang, nên trang bên trong luôn bố cục ngang. */
 (function(){
