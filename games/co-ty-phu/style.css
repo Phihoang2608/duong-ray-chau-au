@@ -753,3 +753,5 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .lcm{font-size:3cqw}.lcf{font-size:3.6cqw;padding:.6cqw}
 .lcb{overflow:hidden}
 #mid.mid{background:url(assets/centre.webp?v=1) center/106% 106% no-repeat,#0a4a35!important}
+.lc{width:calc(var(--bw)*.54)!important}
+.tp-board:not(.big) .lc{width:calc(var(--bw)*.6)!important}
