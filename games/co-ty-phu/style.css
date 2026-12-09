@@ -755,3 +755,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #mid.mid{background:url(assets/centre.webp?v=1) center/106% 106% no-repeat,#0a4a35!important}
 .lc{width:calc(var(--bw)*.54)!important}
 .tp-board:not(.big) .lc{width:calc(var(--bw)*.6)!important}
+/* ký hiệu nhà của chủ đất */
+.c{position:relative}
+.c .ob{position:absolute;right:1%;top:28%;width:40%;aspect-ratio:24/22;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 2px #000a)}
+.c .ob svg{width:100%;height:100%;display:block}
+.c.s-l .ob,.c.s-r .ob{top:32%}
