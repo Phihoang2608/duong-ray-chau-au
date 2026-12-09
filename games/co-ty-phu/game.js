@@ -17,7 +17,7 @@ const TP=(()=>{
     P('Phan Thiết','yellow',260,[22,110,330,800,975,1150],150), P('Vũng Tàu','yellow',260,[22,110,330,800,975,1150],150), U('Nước sạch'), P('Buôn Ma Thuột','yellow',280,[24,120,360,850,1025,1200],150),
     {k:'gojail',n:'Vào tù'},
     P('Cần Thơ','green',300,[26,130,390,900,1100,1275],200), P('Phú Quốc','green',300,[26,130,390,900,1100,1275],200), {k:'chest',n:'Khí Vận'}, P('Côn Đảo','green',320,[28,150,450,1000,1200,1400],200),
-    R('Ga Sài Gòn'), {k:'chance',n:'Cơ Hội'}, P('Quận 1 Sài Gòn','dblue',350,[35,175,500,1100,1300,1500],200), {k:'tax',n:'Thuế xa xỉ',amt:100}, P('Phố Cổ Hà Nội','dblue',400,[50,200,600,1400,1700,2000],200)];
+    R('Ga Sài Gòn'), {k:'chance',n:'Cơ Hội'}, P('Sài Gòn','dblue',350,[35,175,500,1100,1300,1500],200), {k:'tax',n:'Thuế xa xỉ',amt:100}, P('Phố Cổ Hà Nội','dblue',400,[50,200,600,1400,1700,2000],200)];
   const COL={brown:'#8a5a3b',lblue:'#8fd3f4',pink:'#e0489f',orange:'#f2892a',red:'#d6322f',yellow:'#f4d51a',green:'#1f9d57',dblue:'#2a59c9',r:'#3b3b46',u:'#8a8f9c'};
   const GROUPS={}; SQ.forEach((s,i)=>{ if(s.g){ (GROUPS[s.g]=GROUPS[s.g]||[]).push(i); } });
   const RR=[5,15,25,35], UT=[12,28], JAIL=10;
