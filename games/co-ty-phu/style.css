@@ -584,3 +584,15 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c .tnm,.c .tpr{overflow:hidden}
 /* v37: thanh giá phủ kín dải nâu, không lộ hai bên */
 .c .tpr{left:4.6%!important;right:4.6%!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#6b4121,#4a2a14)!important;top:3.2%!important;height:23%!important;border-bottom:1px solid #c9a14a}
+/* v38: ô bo tròn góc, khe đều */
+.tp-board{border-radius:16px!important;border:2px solid #b8923a!important;background:#1d120a!important}
+.tp-board .bi{border-radius:13px;overflow:hidden;background:#1d120a}
+.grid{gap:calc(var(--bw)*.0042)!important;padding:calc(var(--bw)*.0042);background:#1d120a!important;box-sizing:border-box}
+.c,.c.k-r,.c.k-u,.c.s-x{border-radius:calc(var(--bw)*.0105)!important;overflow:hidden!important}
+.c{box-shadow:inset 0 0 0 1px #0000001a,0 1px 2px #0007!important}
+.c.k-chance,.c.k-chest,.c.k-tax.t200,.c.k-tax.t100{box-shadow:inset 0 0 0 1.5px #f0cf70,0 1px 2px #0007!important}
+.c.s-x{box-shadow:0 1px 3px #000a!important}
+.c .cornimg{border-radius:calc(var(--bw)*.0105)}
+.c.sel{outline-offset:-2px;border-radius:calc(var(--bw)*.0105)}
+.c.now::after{border-radius:calc(var(--bw)*.0105)}
+.mid{border-radius:calc(var(--bw)*.016)!important;overflow:hidden;box-shadow:inset 0 0 0 2px #b8923a55,inset 0 0 30px #000b!important}
