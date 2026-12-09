@@ -635,3 +635,31 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c .tpr{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;left:4.6%!important;right:4.6%!important;overflow:visible!important;font-size:calc(var(--bw)*.0175)!important;color:var(--pt,#fff7dc)!important}
 .c .tnm{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;font-size:calc(var(--bw)*.0135)!important;color:#3a2410!important;left:12%!important;right:12%!important}
 .c .tnm{font-size:calc(var(--bw)*.0108)!important;font-weight:bold;letter-spacing:0;line-height:1!important}
+
+/* ===== v40: ô góc to, bàn to, panel gọn, thẻ mới ===== */
+.tp-board,.tp-board .bi{overflow:visible!important}
+.tp-board{margin:calc(var(--bw)*.03) auto!important}
+.stage.ws{gap:calc(var(--bw)*.035)!important}
+.c.s-x{z-index:3;transition:none}
+.c.s-x.k-go{transform-origin:0 0;transform:scale(1.1,1.32)}
+.c.s-x.k-jail{transform-origin:100% 0;transform:scale(1.1,1.32)}
+.c.s-x.k-park{transform-origin:100% 100%;transform:scale(1.1,1.32)}
+.c.s-x.k-gojail{transform-origin:0 100%;transform:scale(1.1,1.32)}
+.c.s-x .cornimg{filter:drop-shadow(0 4px 6px #000a)!important;border-radius:calc(var(--bw)*.012)!important}
+.stage.ws .side{max-width:420px;padding:10px}
+.side .sfeat .dph{display:none!important}
+.side .sfeat .deed{max-width:none;font-size:.92em}
+.side .slog div:nth-child(n+5){display:none}
+.side .bs .tbtn{font-size:13px;padding:6px 10px}
+.side .hud{gap:6px}
+/* thẻ Khí Vận / Cơ Hội */
+.cdbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(0,0,0,.28),rgba(0,0,0,.55));pointer-events:auto;cursor:pointer;z-index:6}
+.cdbk .cdimg{width:calc(var(--bw)*.7)!important;aspect-ratio:720/470}
+.tp-board:not(.big) .cdbk .cdimg{width:calc(var(--bw)*.86)!important}
+.cdimg .cdt{left:9%;width:82%;top:38%;height:54%;gap:1.6cqw}
+.cdimg .cdt .cdh{font-size:4.6cqw;letter-spacing:.22em;color:#0b7f70;line-height:1}
+.cdimg .cdt .cdh::after{content:"";display:block;width:34cqw;height:.5cqw;margin:1.6cqw auto 0;background:linear-gradient(90deg,transparent,#c9a14a,transparent)}
+.cdimg .cdface.front[style*="coho"] .cdh{color:#c85a00}
+.cdimg .cdt span{font-size:6.2cqw;line-height:1.25}
+.cdimg .cdt.long span{font-size:5cqw}
+.cdimg .cdt small{font-size:3.8cqw}
