@@ -1644,3 +1644,6 @@ html,body,*{-webkit-tap-highlight-color:transparent}
 .dm-table,.dm-table *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dm-table button:focus,.dm-table [tabindex]:focus,.dm-table canvas:focus{outline:none}
 .dm-table ::selection{background:transparent}
+
+.dmtake{position:fixed;z-index:412;pointer-events:none;border-radius:12px;box-shadow:0 0 0 3px var(--pc,#e07a2a),0 12px 24px rgba(0,0,0,.35);background:#fffaf0}
+.dmtake-l{position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;background:var(--pc,#e07a2a);color:#fff;border-radius:999px;padding:2px 10px;font:700 13px "Baloo 2",sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3)}
