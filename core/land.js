@@ -13,7 +13,7 @@
       var me = document.currentScript && document.currentScript.src || '';
       var base = me.replace(/core\/land\.js.*$/, '');
       document.documentElement.style.background = '#0b0f17';
-      location.replace(base + 'land.html?v=3#' + encodeURIComponent(location.href));
+      location.replace(base + 'land.html?v=4#' + encodeURIComponent(location.href));
       /* phần còn lại của trang chỉ còn là chữ, không chạy script nào nữa (tránh kết nối thừa trước khi chuyển) */
       try{ document.write('<plaintext style="display:none">'); }catch(e){}
       return;

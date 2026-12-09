@@ -12,7 +12,8 @@
 <title>1 Ván Board Game</title>
 <style>
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0f17;overscroll-behavior:none;touch-action:none}
-#f{position:fixed;top:0;left:0;border:0;display:block;background:#0b0f17;transform-origin:0 0}
+#f{position:fixed;top:0;left:0;border:0;display:block;background:#0b0f17;transform-origin:0 0;width:100vw;height:100vh;width:100dvw;height:100dvh}
+@media (orientation:portrait){#f{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -39,13 +40,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
     if(/[?&]dbg=1/.test(location.search+location.hash)){ var g=document.getElementById('dbg'); g.style.display='block'; g.textContent=[innerWidth,innerHeight,screen.width,screen.height,w,h].join(' / '); }
     return [w,h];
   }
-  function size(){
-    var d=dims(), w=d[0], h=d[1];
-    if(w===lw&&h===lh) return; lw=w; lh=h;
-    if(h>w){ /* dọc: xoay theo chiều kim đồng hồ, cạnh dài thành chiều ngang */
-      f.style.width=h+'px'; f.style.height=w+'px'; f.style.transform='translateX('+w+'px) rotate(90deg)';
-    } else { f.style.width=w+'px'; f.style.height=h+'px'; f.style.transform='none'; }
-  }
+  function size(){ if(/[?&]dbg=1/.test(location.search+location.hash)){ var d=dims(),g=document.getElementById('dbg'); g.style.display='block'; g.textContent=[innerWidth,innerHeight,screen.width,screen.height,d[0],d[1]].join(' / '); } }
   size(); addEventListener('resize',function(){ size(); setTimeout(size,250); setTimeout(size,800); });
   if(window.visualViewport) visualViewport.addEventListener('resize',size);
   addEventListener('orientationchange',function(){ setTimeout(size,250); setTimeout(size,800); });
