@@ -554,3 +554,13 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .grid{grid-template-columns:1.5fr repeat(9,1fr) 1.5fr!important;grid-template-rows:1.5fr repeat(9,1fr) 1.5fr!important}
 .mid{left:12.5%!important;top:12.5%!important;width:75%!important;height:75%!important}
 .c.s-x .cornimg{object-fit:contain!important}
+
+/* v33: mọi ô cùng một hình chữ nhật; bàn là chữ nhật ngang */
+.tp-board{height:var(--bhh,var(--bww))!important}
+.grid{grid-template-columns:repeat(11,1fr)!important;grid-template-rows:repeat(11,1fr)!important}
+.mid{left:9.0909%!important;top:9.0909%!important;width:81.818%!important;height:81.818%!important}
+.mid .mascot{height:calc(var(--bw)*.27)!important}
+.mid .logo{font-size:calc(var(--bw)*.036)!important}
+.mid .dice{--S:calc(var(--bw)*.052)!important}
+.mid .who{font-size:calc(var(--bw)*.03)!important}
+.c.s-x .cornimg{object-fit:fill!important}
