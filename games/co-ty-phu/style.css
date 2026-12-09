@@ -698,8 +698,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .sfeat .deed table tr{border-bottom:1px solid #d4af3733!important}
 
 .spsolid.chest,.spsolid.chance{box-shadow:none!important;background-color:transparent!important}
-.spsolid.chest{background-image:url(assets/tiles/chest.webp?v=14)!important}
-.spsolid.chance{background-image:url(assets/tiles/chance.webp?v=14)!important}
+.spsolid.chest{background-image:url(assets/tiles/chest.webp?v=15)!important}
+.spsolid.chance{background-image:url(assets/tiles/chance.webp?v=15)!important}
 .spsolid.chest b,.spsolid.chance b{position:absolute;top:3.9%;height:21.7%;left:0;right:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bw)*.0155)}
 .mid .decks{display:flex;gap:calc(var(--bw)*.05);align-items:center;justify-content:center}
 .mid .dkc{position:relative;width:calc(var(--bw)*.2);aspect-ratio:560/410;filter:drop-shadow(0 6px 8px #000a);box-shadow:3px 3px 0 #0006,6px 6px 0 #0004;border-radius:10px}
@@ -716,3 +716,6 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .spsolid.chest,.spsolid.chance,.mid .dkc{container-type:size}
 .spsolid.chest b,.spsolid.chance b,.mid .dkc b{top:66.5%!important;height:13.5%!important;left:26%!important;right:26%!important;font-size:8.2cqw!important;letter-spacing:0!important;white-space:nowrap;overflow:visible;line-height:1;padding:0!important;color:#3a1c00!important;text-shadow:0 1px 0 #fff7!important}
 .spsolid.chest b,.spsolid.chance b{top:6%!important;height:16%!important;left:8%!important;right:8%!important;font-size:12.5cqw!important;font-weight:bold;color:#fff8e0!important;-webkit-text-stroke:2.2px #4a2600;paint-order:stroke fill;text-shadow:0 1px 3px #000a!important}
+/* v: ký hiệu + chữ ở dải dưới */
+.spsolid.chest b,.spsolid.chance b,.mid .dkc b{top:75.4%!important;height:21.2%!important;left:6%!important;right:6%!important;font-size:12cqw!important;font-weight:bold;letter-spacing:.02em!important;color:#fff!important;-webkit-text-stroke:0!important;paint-order:normal;text-shadow:0 1px 2px #0007!important;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;line-height:1;padding:0!important}
+.mid .dkc{box-shadow:none}
