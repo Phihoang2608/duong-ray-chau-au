@@ -4,13 +4,14 @@ const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
   let lastKey2='', sheetAt=0, lastActAt=0, curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
   const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
-  const CW=[1.25,1,1,1,1,1,1,1,1,1,1.25], TOT=11.5, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
+  const CW=[1.7,1,1,1,1,1,1,1,1,1,1.7], TOT=12.4, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
   const side=i=>i===0||i===10||i===20||i===30?'x':(i<10?'b':i<20?'l':i<30?'t':'r');
   const colOf=s=>s.g?COL[s.g]:(COL[s.k]||'#999');
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
   const MIXW=c=>{ const m=/^#([0-9a-f]{6})$/i.exec(c); if(!m) return c; return '#'+[0,2,4].map(k=>Math.round(parseInt(m[1].substr(k,2),16)*.78+255*.22).toString(16).padStart(2,'0')).join(''); };
   function cellInner(S,i){ const s=SQ[i];
+    if(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail') return `<img class="cornimg" src="assets/corners/${s.k}.webp?v=2" alt="${s.n}" draggable="false">`;
     const h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
     const IK={go:'go',jail:'jail',park:'park',gojail:'gojail',chance:'chance',chest:'chest',tax:'tax',r:'r',u:s.n==='Điện lực'?'ue':'uw'};
     const ic=(s.k==='p'||s.k==='r'||s.k==='u')?`<span class="cimg">${A.scene(i)}</span>`:`<span class="ico2">${A.icon(IK[s.k])}</span>`+(s.k==='go'?'<b class="goT">XUẤT PHÁT</b>':s.k==='jail'?'<b class="cT">NHÀ TÙ</b>':s.k==='park'?'<b class="cT">BÃI ĐỖ XE</b>':s.k==='gojail'?'<b class="cT">VÀO TÙ</b>':'');
