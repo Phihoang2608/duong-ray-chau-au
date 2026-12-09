@@ -32,7 +32,11 @@ const TPUI=(()=>{
     const band=bandBg?`<i class="bd" style="background:${bandBg}"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${o>=0?' owned':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${o>=0?`<i class="ob" style="--oc:${S.seats[o].color}"><img src="assets/homes/h${o%6}.webp?v=1" alt="" draggable="false"></i>`:''}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+    return h; }
+  function ownHTML(S){ let h=''; const cell=100/TOT, z=cell*.86; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const [r,c]=pos(i), sd=side(i), cx=(cst(c)+CW[c-1]/2)/TOT*100, cy=(cst(r)+CW[r-1]/2)/TOT*100; let x=cx,y=cy; const g=cell*.58;
+      if(sd==='b') y=cst(r)/TOT*100-g*.55; else if(sd==='t') y=(cst(r)+CW[r-1])/TOT*100+g*.55; else if(sd==='l') x=(cst(c)+CW[c-1])/TOT*100+g*.55; else x=cst(c)/TOT*100-g*.55;
+      h+=`<div class="oh${S.mg[i]?' mg':''}" style="left:${x}%;top:${y}%;width:${z*.8}%;--oc:${S.seats[o].color}"><img src="assets/homes/h${o%6}.webp?v=1" alt="" draggable="false"></div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
@@ -95,7 +99,7 @@ const TPUI=(()=>{
   }
   function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
-  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=15" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=15" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
+  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=15" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=15" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?top.offsetHeight:52, H=Math.max(280,innerHeight-topH-2);
@@ -120,7 +124,7 @@ const TPUI=(()=>{
     if(S.gid!==curGid){ curGid=S.gid; lastRn=-1; lastCard=0; lastLand=''; disp=[]; moving=[]; prevCash=[]; sel=-1; tr=null; um=''; bkAsk=false; sideSig=''; clearTimeout(cardTimer); const cpe=$('#cardp'); if(cpe) cpe.innerHTML=''; document.querySelectorAll('.tkn').forEach(e=>e.remove()); }
     const esc=api.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME, W=Math.max(300,root.clientWidth||innerWidth);
     const wideSide=(W>=900)||(W>=640&&W/innerHeight>1.4); layout(wideSide,W); const bw=curBw;
-    $('#cells').innerHTML=cellsHTML(S);
+    $('#cells').innerHTML=cellsHTML(S); $('#own').innerHTML=ownHTML(S);
     // dice
     if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.dice3(d[0],0)+A.dice3(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';

@@ -765,3 +765,12 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c.owned .tpr{padding-right:34%!important;box-sizing:border-box}
 .c .ob{top:1%;right:2%;width:34%}
 .c .ob{top:3%;right:7%;width:31%;box-shadow:0 0 0 .09em #f3d27a,0 0 0 .15em #5a3a0a,0 .15em .4em #000b}
+
+/* nhà của chủ đất đặt trên khung giữa bàn */
+.c .ob{display:none!important}
+.c.owned .tpr{padding-right:0!important}
+#own{position:absolute;inset:0;pointer-events:none;z-index:3}
+#own .oh{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+#own .oh::before{content:"";position:absolute;left:4%;right:4%;bottom:6%;height:22%;border-radius:50%;background:var(--oc);box-shadow:0 0 0 2px #fff9,0 2px 5px #000b}
+#own .oh img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #000a)}
+#own .oh.mg{opacity:.5;filter:grayscale(.8)}
