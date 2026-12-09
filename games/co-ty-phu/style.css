@@ -663,3 +663,12 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .cdimg .cdt span{font-size:6.2cqw;line-height:1.25}
 .cdimg .cdt.long span{font-size:5cqw}
 .cdimg .cdt small{font-size:3.8cqw}
+
+/* ===== v41: ô Khí Vận / Cơ Hội một màu, nền bàn phẳng, bớt rối ===== */
+.spsolid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 0 0 calc(var(--bw)*.003) #e9c46a}
+.spsolid.chest{background:linear-gradient(180deg,#14c4ab,#03a08a)}
+.spsolid.chance{background:linear-gradient(180deg,#ff8a1a,#f06a00)}
+.spsolid b{font-family:"Times New Roman",serif;font-weight:bold;color:#fff;line-height:1.04;letter-spacing:.03em;font-size:calc(var(--bw)*.029);text-shadow:0 1px 2px #0006}
+.tp-board .mid{background:#0e6b49!important;box-shadow:inset 0 0 0 2px #0006!important}
+.tp-board .mid::before,.tp-board .mid::after{display:none!important}
+.side .pl .ps{display:none}
