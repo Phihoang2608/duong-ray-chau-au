@@ -549,3 +549,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c .bd{height:22%!important}.s-l .bd,.s-r .bd,.s-b .bd,.s-t .bd{height:22%!important}
 .c .bp{font-size:calc(var(--bw)*.02)!important}
 .c .cimg svg{transform:scale(1.15)!important}
+
+/* v32: 4 ô góc to 1.5 lần */
+.grid{grid-template-columns:1.5fr repeat(9,1fr) 1.5fr!important;grid-template-rows:1.5fr repeat(9,1fr) 1.5fr!important}
+.mid{left:12.5%!important;top:12.5%!important;width:75%!important;height:75%!important}
+.c.s-x .cornimg{object-fit:contain!important}
