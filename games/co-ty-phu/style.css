@@ -399,3 +399,14 @@ body.ingame{overflow:hidden!important;height:100dvh}
 
 .tkn:has(.tkimg){width:calc(var(--bw)*.068)!important;transform:translate(-50%,-90%)!important}
 .tkimg::before{bottom:-1%!important;height:11%!important}
+
+/* ====== v18: khung vàng 3D, nhân vật giữa bàn ====== */
+.tp-board{box-sizing:border-box!important;width:var(--bww)!important;height:var(--bww)!important;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+  border:solid transparent;border-width:calc(var(--bww)*.075);border-image:url(assets/frame.webp?v=1) 14.2% / calc(var(--bww)*.075) round;filter:drop-shadow(0 10px 18px #000a)}
+.tp-board::before{display:none!important}
+.tp-board .bi{background:#0a3a28;border-radius:0;box-shadow:none}
+.mid .mascot{height:calc(var(--bw)*.33);width:auto;display:block;filter:drop-shadow(0 8px 8px #0009);margin-top:calc(var(--bw)*-.01)}
+.mid{gap:calc(var(--bw)*.012)!important;justify-content:center!important}
+.mid .logo{font-size:calc(var(--bw)*.042)!important}
+.mid .dice{--S:calc(var(--bw)*.062)!important;min-height:calc(var(--S)*1.25)!important}
+.mid .who{font-size:calc(var(--bw)*.034)!important}

@@ -77,7 +77,7 @@ const TPUI=(()=>{
   }
   function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
-  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
+  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><img class="mascot" src="assets/mascot.webp?v=1" alt="" draggable="false"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600;
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?top.offsetHeight:52, H=Math.max(280,innerHeight-topH-2);
@@ -94,7 +94,7 @@ const TPUI=(()=>{
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
       bw=Math.floor(Math.max(150,Math.min(W-6,760,H-hd.offsetHeight-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
     }
-    curBw=bw; bd.style.setProperty('--bw',bw+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',bw/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
+    curBw=bw; const inner=Math.round(bw*.85); bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
   }
   function render(S,ME,api){
     curApi=api; curS=S; curME=ME; window.__GS=S;
