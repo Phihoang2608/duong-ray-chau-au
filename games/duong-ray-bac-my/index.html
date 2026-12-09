@@ -2957,9 +2957,10 @@ function hostOnPeers(){
   });
   if (changed) afterChange(); else { renderPlayers(); scheduleBots(); }
 }
-function hostStart(){
+function hostStart(withBots){
   const guests=guestsHere().slice(0,4);
   const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID}, ...guests.map(g=>({name:cleanName(g.presence.name), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
+  if(withBots===true){ for(let i=0;seats.length<3&&i<3;i++) seats.push({name:BOT_NAMES[i],bot:true}); }
   
   if (seats.length<2){ toast('Cần ít nhất 2 người chơi — hãy chờ bạn bè vào phòng.'); return; }
   guests.forEach(g=>NET.lastAct[g.peer]=g.presence.act&&g.presence.act.n||0);
@@ -3053,7 +3054,7 @@ function showLobby(){
   if (NET.mode==='host'){
     showLobbyView(`<h2>Phòng chơi online</h2>${invite}<h3>Người trong phòng (${people.length}/5)</h3><div class="lpeople">${ppl}</div>
       `,
-      [{label:'Sao chép lời mời', onClick:copyInvite},{label:'Bắt đầu ván', cls:'primary', onClick:hostStart},{label:'Rời phòng', onClick:askLeave}]);
+      [{label:'Sao chép lời mời', onClick:copyInvite},{label:'Bắt đầu ván', cls:'primary', onClick:()=>hostStart()},{label:'🤖 Chơi với máy', cls:'primary', onClick:()=>hostStart(true)},{label:'Rời phòng', onClick:askLeave}]);
   } else {
     const h=hostPeer();
     showLobbyView(`<h2>Phòng ${esc(NET.code)}</h2>${h?`<p>Đã vào phòng của <b>${esc(cleanName(h.presence.name))}</b>. Chờ chủ phòng bắt đầu ván…</p><div class="spinner"></div>`:'<p class="warn">Chưa thấy chủ phòng. Kiểm tra lại mã phòng, hoặc chờ chủ phòng mở lại.</p>'}
@@ -3199,6 +3200,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       if (!UIS.botT) scheduleBots(); } }, 2000);
   const h=(location.hash||'').match(/^#p-([a-z0-9]{4,6})$/i); if (h) askJoin(h[1].toUpperCase());
   const mk=(location.hash||'').match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ setTimeout(()=>{ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} createRoom(mk[1].toUpperCase()); },500); }
+  if(!h&&!mk&&!/^#go-/.test(location.hash||'')) setTimeout(()=>{ const b=$('#createBtn'); if(b) b.click(); },350);
   const g=(location.hash||'').match(/^#go-(create|local|join|rules)$/);
   if(g){ setTimeout(()=>{ const b={create:'#createBtn',local:'#startBtn',join:'#joinBtn'}[g[1]]; if(g[1]==='rules') showRules(); else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); }
 });
@@ -3217,7 +3219,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 </script>
 <script src="../../core/account.js"></script>
 <script src="../../core/themes.js?v=2"></script>
-<script src="../../core/hero-legacy.js?v=4"></script>
+<script src="../../core/hero-legacy.js?v=5"></script>
 <script>HeroLegacy.init({id:"duong-ray-bac-my",cover:"assets/cover.jpg"});</script>
 </body>
 </html>

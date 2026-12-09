@@ -29,7 +29,7 @@
   'html body #lobby .lbox .ilink{background:#3a1820!important;border:1px dashed #6a3340!important;color:#d9bfa6!important}',
   'html body #lobby .lbox .lp{background:#3a1820!important;color:#fff!important;animation:none!important}',
   'html body #lobby .lbox .lbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}html body #lobby .lbox .lbtns button{margin:0!important}',
-  'html body #lobby .lbox .lbtns button:first-child:nth-last-child(3){display:none}html body #lobby .lbox .lbtns button.primary{grid-column:1/-1}',
+  'html body #lobby .lbox .lbtns button:first-child{display:none}html body #lobby .lbox .lbtns button.primary{grid-column:1/-1}',
   'html body #lobby .lbox .lchat{border-top:1px solid #5a2a34!important}',
   'html body #lobby .lbox .chatList,html body #lobby .lbox .chatBox{background:#1c0a0e!important;color:#f6e6d0!important;border:1px solid #5a2a34!important;border-radius:12px}html body #lobby .lbox .cmempty,html body #lobby .lbox .cmx{color:#d9bfa6!important}html body #lobby .lbox .chatForm{display:flex;gap:6px;margin-top:6px}html body #lobby .lbox .chatForm button{width:auto;margin:0!important}html body #lobby .lbox .quick button{width:auto;display:inline-block;padding:6px 10px!important;font-size:12.5px!important}',
   '@media(min-width:900px){',
