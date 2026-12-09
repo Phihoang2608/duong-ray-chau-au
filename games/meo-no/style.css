@@ -162,8 +162,8 @@ html body{font-family:var(--mn-body);font-size:15px;font-weight:normal;color:var
 .mnfx.draw2 .sub.big{font-size:clamp(20px,5vw,32px);padding:8px 22px;background:rgba(255,255,255,.96);border:2px solid var(--mn-sun)}.mnfx.draw2{justify-content:flex-start;padding-top:22vh}
 /* xáo bài */
 .mnfx.shufl .rif{position:relative;width:200px;height:170px;z-index:2}
-.rif i{position:absolute;left:50%;top:50%;width:78px;margin:-55px 0 0 -39px;aspect-ratio:5/7;border-radius:9px;border:3px solid #fff;overflow:hidden;box-shadow:0 5px 10px rgba(80,50,15,.4);background:#FFF1DC;opacity:0;animation-duration:1.5s;animation-fill-mode:both;animation-timing-function:ease-in-out;animation-delay:calc(var(--i)*70ms)}
-.rif i svg{width:100%;height:100%;display:block}
+.rif i{position:absolute;left:50%;top:50%;width:78px;margin:-55px 0 0 -39px;aspect-ratio:5/7;opacity:0;animation-duration:1.5s;animation-fill-mode:both;animation-timing-function:ease-in-out;animation-delay:calc(var(--i)*70ms)}
+.rif i svg{width:100%;height:100%;display:block}.rif i .mc{--cw:78px;box-shadow:0 5px 10px rgba(80,50,15,.4)}
 .rif i.l{animation-name:rifl}.rif i.r{animation-name:rifr}
 @keyframes rifl{0%{opacity:1;transform:translate(-78px,-4px) rotate(-8deg)}35%{opacity:1;transform:translate(-70px,-4px) rotate(-8deg)}60%{opacity:1;transform:translate(-30px,-58px) rotate(-3deg)}100%{opacity:1;transform:translate(0,calc(var(--i)*-1.5px)) rotate(0)}}
 @keyframes rifr{0%{opacity:1;transform:translate(78px,-4px) rotate(8deg)}35%{opacity:1;transform:translate(70px,-4px) rotate(8deg)}60%{opacity:1;transform:translate(30px,-58px) rotate(3deg)}100%{opacity:1;transform:translate(0,calc(var(--i)*-1.5px)) rotate(0)}}
@@ -271,7 +271,7 @@ body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
 
 /* ===== hiệu ứng rút bài nhỏ gọn ===== */
 .drawfx .dwrap{display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
-.drawfx .dnm{font-family:var(--mn-disp);font-weight:800;font-size:clamp(16px,4.2vw,22px);color:var(--mn-ord);background:rgba(255,255,255,.96);border:2px solid var(--mn-sun);border-radius:999px;padding:4px 18px;box-shadow:0 6px 16px rgba(60,35,10,.25)}
+.drawfx .dnm{font-family:var(--mn-disp);font-weight:800;font-size:clamp(14px,3.8vw,19px);color:var(--mn-ord);background:rgba(255,255,255,.96);border:2px solid var(--mn-sun);border-radius:999px;padding:4px 18px;box-shadow:0 6px 16px rgba(60,35,10,.25)}
 .drawfx .dimbg.soft{background:rgba(40,28,12,.38)}
 /* ===== điện thoại: nén thêm cho vừa màn ===== */
 @media (max-width:640px){

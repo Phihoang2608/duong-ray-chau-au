@@ -63,7 +63,7 @@ const MNUI=(()=>{
     const an=d.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-30}px) scale(${(1+s)/2+.1}) rotate(${(o.rot||0)/2}deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(${o.rot||0}deg)`,opacity:o.fade?0:1}],{duration:dur,delay:o.delay||0,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
     an.onfinish=()=>{ d.remove(); if(o.done) try{ o.done(); }catch(e){} }; return d; }
   /* hiệu ứng xáo bài: hai nửa chồng bài chen vào nhau */
-  function shuffleFx(text,ms){ const cards=Array.from({length:lite()?6:10},(_,k)=>`<i class="${k%2?'r':'l'}" style="--i:${k}"><svg viewBox="0 0 200 280"><use href="#mnc-back"/></svg></i>`).join('');
+  function shuffleFx(text,ms){ const cards=Array.from({length:lite()?6:10},(_,k)=>`<i class="${k%2?'r':'l'}" style="--i:${k}">${MNArt.back()}</i>`).join('');
     ov('shufl',`<div class="dimbg soft"></div><div class="rif">${cards}</div><div class="bigtxt sm">XÁO BÀI</div><div class="sub">${text}</div>`,ms); }
   /* hiệu ứng RÚT BÀI: lá bài lật lên giữa màn hình, báo to, rồi bay về tay */
   function drawFx(e,it){ const ME=it.ME, mine=e.seat===ME, api=Table.API, L=lite();
@@ -71,13 +71,13 @@ const MNUI=(()=>{
     if(!mine){ SFX.flip();
       fly(MNArt.back('fl'),p,target,{w:Math.min(64,p?p.width:64),s:.55,dur:650,fade:true});
       ov('mini draw2',`<div class="sub big">${api.esc(it.names[e.seat])} rút 1 lá bài</div>`,L?700:900); return 800; }
-    SND.draw(); const nm=MN.name(e.card), W=Math.min(148,innerWidth*.34);
+    SND.draw(); const nm=MN.name(e.card), W=Math.min(108,innerWidth*.26);
     const d=document.createElement('div'); d.className='mnfx drawfx'+(L?' lt':'');
     d.innerHTML=`<div class="dimbg soft"></div><div class="dwrap"><div class="dcard" style="--mcw:${W}px"><div class="fr">${MNArt.card(e.card)}</div><div class="bk">${MNArt.back()}</div></div><div class="dnm">${api.esc(nm)}</div></div>`;
     document.body.appendChild(d);
     const card=d.querySelector('.dcard'), dim=d.querySelector('.dimbg'), top=null, nmEl=d.querySelector('.dnm');
     const cr=card.getBoundingClientRect(), a=pt(p), b=pt(cr), t=pt(target);
-    const s0=p?p.width/cr.width:.4, T=L?1100:1450;
+    const s0=p?p.width/cr.width:.4, T=L?950:1250;
     const an=card.animate([
       {transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${s0}) rotateY(180deg)`,offset:0},
       {transform:'translate(0,0) scale(1.08) rotateY(0deg)',offset:.28},
