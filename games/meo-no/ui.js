@@ -71,22 +71,21 @@ const MNUI=(()=>{
     if(!mine){ SFX.flip();
       fly(MNArt.back('fl'),p,target,{w:Math.min(64,p?p.width:64),s:.55,dur:650,fade:true});
       ov('mini draw2',`<div class="sub big">${api.esc(it.names[e.seat])} rút 1 lá bài</div>`,L?700:900); return 800; }
-    SND.draw(); const nm=MN.name(e.card), W=Math.min(210,innerWidth*.46);
+    SND.draw(); const nm=MN.name(e.card), W=Math.min(148,innerWidth*.34);
     const d=document.createElement('div'); d.className='mnfx drawfx'+(L?' lt':'');
-    d.innerHTML=`<div class="dimbg soft"></div><div class="dtop"><div class="bigtxt sm">BẠN RÚT ĐƯỢC</div></div><div class="dcard" style="--mcw:${W}px"><div class="fr">${MNArt.card(e.card)}</div><div class="bk">${MNArt.back()}</div></div><div class="dname">${api.esc(nm)}</div>`;
+    d.innerHTML=`<div class="dimbg soft"></div><div class="dwrap"><div class="dcard" style="--mcw:${W}px"><div class="fr">${MNArt.card(e.card)}</div><div class="bk">${MNArt.back()}</div></div><div class="dnm">${api.esc(nm)}</div></div>`;
     document.body.appendChild(d);
-    const card=d.querySelector('.dcard'), dim=d.querySelector('.dimbg'), top=d.querySelector('.dtop'), nmEl=d.querySelector('.dname');
+    const card=d.querySelector('.dcard'), dim=d.querySelector('.dimbg'), top=null, nmEl=d.querySelector('.dnm');
     const cr=card.getBoundingClientRect(), a=pt(p), b=pt(cr), t=pt(target);
-    const s0=p?p.width/cr.width:.4, T=L?1500:2000;
+    const s0=p?p.width/cr.width:.4, T=L?1100:1450;
     const an=card.animate([
       {transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${s0}) rotateY(180deg)`,offset:0},
       {transform:'translate(0,0) scale(1.08) rotateY(0deg)',offset:.28},
       {transform:'translate(0,0) scale(1) rotateY(0deg)',offset:.62},
       {transform:`translate(${t.x-b.x}px,${t.y-b.y}px) scale(${Math.max(.3,(target?target.width:60)/cr.width)}) rotateY(0deg)`,offset:1}
     ],{duration:T,easing:'ease-in-out',fill:'both'});
-    [dim,top,nmEl].forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.62},{opacity:0}],{duration:T,fill:'both'}));
+    [dim,nmEl].forEach(x=>x.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.62},{opacity:0}],{duration:T,fill:'both'}));
     an.onfinish=()=>{ d.remove(); holdOff(); };
-    if(!L){ try{ FX.confetti(innerWidth/2,innerHeight*.42,14,['#ffe66d','#fff','#ff9f1c']); }catch(x){} }
     return T-150; }
   /* lá bài đang bay về tay thì ẩn lá thật trong tay đến khi nó đáp xuống */
   let holdCard=null;
@@ -319,4 +318,16 @@ const MNUI=(()=>{
     else back();
     render(S,ME,api); }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView:(S,ME,api)=>{ window.__S=S; tickView(S,ME,api); } };
+})();
+/* toàn màn hình: tự bật khi chạm lần đầu + nút bật tắt trên thanh trên */
+(function(){ const de=document.documentElement, can=de.requestFullscreen||de.webkitRequestFullscreen; if(!can) return;
+  const fs1=e=>{ if(document.fullscreenElement){ document.removeEventListener('pointerdown',fs1,true); return; } document.removeEventListener('pointerdown',fs1,true); try{ Promise.resolve((de.requestFullscreen||de.webkitRequestFullscreen).call(de)).catch(()=>{}); }catch(err){} };
+  document.addEventListener('pointerdown',fs1,true);
+  const addBtn=()=>{ const tb=document.querySelector('.tb-top'); if(!tb||document.getElementById('mn-fsbtn')) return;
+    const f=document.createElement('button'); f.className='tbtn'; f.id='mn-fsbtn'; f.title='Toàn màn hình';
+    const upd=()=>{ f.textContent=document.fullscreenElement?'⤡':'⛶'; }; upd();
+    document.addEventListener('fullscreenchange',upd);
+    f.onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else (de.requestFullscreen?de.requestFullscreen():de.webkitRequestFullscreen()); };
+    const snd=document.getElementById('tb-sound'); if(snd&&snd.parentNode) snd.parentNode.insertBefore(f,snd); else tb.appendChild(f); };
+  if(document.readyState!=='loading') setTimeout(addBtn,400); else document.addEventListener('DOMContentLoaded',()=>setTimeout(addBtn,400));
 })();

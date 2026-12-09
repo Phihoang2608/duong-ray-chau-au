@@ -236,3 +236,54 @@ body.ovt-meo #tb-ord .o{background:#FFF6E6;color:var(--mn-ink)}
 body.ovt-meo #tb-ord .o b{background:#D9C5A0}
 body.ovt-meo #tb-ord .o.on{background:var(--mn-or);color:#fff}
 body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
+
+/* ===== GỌN GÀNG: vừa khung hình, đỡ phải lướt ===== */
+.mnv{gap:8px}
+#mn{padding-bottom:10px}
+.mnstat .st{padding:7px 12px;gap:3px;min-height:0}
+.st h2,.st h3{font-size:18px}
+.mnact{padding:8px 12px;gap:6px}
+.mnact .inf{font-size:14px;line-height:1.3}
+.mnhand{padding:22px 10px 8px}
+.mnbar{padding:5px 12px}
+.mnbar .bl.old:nth-of-type(n+3){display:none}
+@media (max-width:760px){
+  .mntable.ov-tbl{aspect-ratio:1.5/1!important;max-height:31vh;max-height:31dvh;min-height:185px;margin:6px auto 14px!important}
+}
+@media (max-height:840px){
+  .mntable.ov-tbl{max-height:30vh;max-height:30dvh;margin:8px auto 16px!important}
+  .mnbar .bl.old{font-size:12px}
+  .mnbar .bl.big{font-size:16px}
+}
+@media (min-width:641px) and (max-height:760px){
+  :root{--mcw:84px}
+  .mntable.ov-tbl{max-height:27vh;min-height:170px;margin:4px auto 12px!important}
+  .mnhand{padding:18px 10px 6px}
+}
+@media (max-width:640px){
+  :root{--mcw:74px}
+  #mn{padding-top:32px}
+  .mnbar .bl.big{font-size:15px}
+  .mnhand{padding:20px 8px 6px}
+  .mnact .inf{font-size:13px}
+  .mbtn.big{padding:10px 16px;font-size:17px}
+}
+
+/* ===== hiệu ứng rút bài nhỏ gọn ===== */
+.drawfx .dwrap{display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
+.drawfx .dnm{font-family:var(--mn-disp);font-weight:800;font-size:clamp(16px,4.2vw,22px);color:var(--mn-ord);background:rgba(255,255,255,.96);border:2px solid var(--mn-sun);border-radius:999px;padding:4px 18px;box-shadow:0 6px 16px rgba(60,35,10,.25)}
+.drawfx .dimbg.soft{background:rgba(40,28,12,.38)}
+/* ===== điện thoại: nén thêm cho vừa màn ===== */
+@media (max-width:640px){
+  html body .tb-top{flex-wrap:nowrap!important;gap:4px!important;padding:4px 8px!important}
+  html body .tb-top h1{flex:0 1 auto!important;order:0!important;font-size:15px!important;text-align:left!important;white-space:nowrap!important}
+  html body .tb-top .sp{display:block!important;flex:1 1 0!important}
+  html body .tb-top .tbtn,html body .tb-top #pbgv button{width:31px!important;height:31px!important;font-size:13px!important}
+  #mn{padding-top:30px;padding-bottom:6px}
+  .mnv{gap:6px}
+  .mnbar .bl.old{display:none}
+  .mntable.ov-tbl{max-height:26vh;max-height:26dvh;min-height:168px;margin:4px auto 12px!important}
+  .mnstat .st{padding:6px 10px}.st h2,.st h3{font-size:16.5px}.st p{font-size:13.5px}
+  .mnact{padding:7px 10px;gap:5px}
+  .senote{display:none}
+}
