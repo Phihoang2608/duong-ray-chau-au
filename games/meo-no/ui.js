@@ -225,7 +225,7 @@ const MNUI=(()=>{
       return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
     prevCnt=seenCnt;
     const prd=S.disc.length?S.disc[S.disc.length-1]:null;
-    Oval.use('meo');
+    Oval.use('meo',{keepBg:true});
     root.innerHTML=`<div class="mnv ${S.phase==='over'?'over':''}">
       <div class="mnbar">${feed}</div>
       <div class="mntable ov-tbl ${myTurn?'myturn':''}">
