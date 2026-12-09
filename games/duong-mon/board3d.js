@@ -192,7 +192,7 @@ function resize(){ if(!root) return; const w=root.clientWidth||600; const port=w
   if(port){ h=Math.min(Math.round(innerHeight*0.6), Math.round(w*BW()/(BH()+4.2))); }
   else { h=Math.round(w*(TD+0.62)/BW()); }
   if(slot&&Math.abs(slot.clientHeight-h)>2) slot.style.height=h+'px';
-  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(resize._w!==w||resize._h!==h||resize._p!==port){ resize._w=w; resize._h=h; resize._p=port; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
   const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   if(port){ camera.up.set(-1,0,0); cam.fit=Math.max((BW()/2)/tf, ((BH()+4.2)/2)/tf/camera.aspect); cam.cz=-1.6; }
   else { camera.up.set(0,0,-1); cam.fit=Math.max((BW()/2)/tf/camera.aspect, ((TD+0.62)/2)/tf); cam.cz=-0.29; }
