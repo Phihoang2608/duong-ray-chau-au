@@ -4304,7 +4304,7 @@ renderer.setAnimationLoop(() => {
 if (!LITE) await loadSkins();
 newGame();
 side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); showMenu();
-if (!location.hash) setTimeout(() => { try{ netClick('mk'); }catch(e){} }, 700);
+if (!location.hash) setTimeout(() => { try{ const b=document.querySelector('[data-m="bot"]'); if(b) b.click(); }catch(e){} }, 700);
 setTimeout(() => { try { startParade(); setTimeout(() => { if (paradeOn) stopParade(); }, 60000); } catch (e){ console.warn(e); } }, 1500);
 document.getElementById('loading').remove();
 
