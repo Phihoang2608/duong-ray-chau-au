@@ -316,7 +316,7 @@ const Table = (()=>{
   function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
   function coverUrl(){ return CFG.cover||CFG.teaserPoster||'assets/cover.jpg'; }
   function artHtml(){ const c=esc(coverUrl()); return `<div class="hr-art" aria-hidden="true"><i style="background-image:url('${c}')"></i><img src="${c}" alt="" onerror="this.style.display='none'"></div>`; }
-  function box(html,hero){ document.body.classList.remove('ingame'); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null; b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
+  function box(html,hero){ document.body.classList.remove('ingame'); const _o=document.getElementById('tb-ord'); if(_o) _o.remove(); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null; b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 
   /* ---------- Menu ---------- */
@@ -559,7 +559,17 @@ const Table = (()=>{
   // giữ các ô người chơi luôn nằm trong màn hình (không tràn viền trên điện thoại)
   function keepIn(){ try{ const W=document.documentElement.clientWidth; document.querySelectorAll('#tb-game [class*="seat"]').forEach(el=>{ if(el.parentElement&&el.parentElement.closest('[class*="seat"]')) return; el.style.translate=''; const r=el.getBoundingClientRect(); if(!r.width||r.width>W-8) return; let dx=0; if(r.left<4) dx=4-r.left; else if(r.right>W-4) dx=W-4-r.right; if(dx) el.style.translate=dx.toFixed(1)+'px 0'; }); }catch(e){} }
   addEventListener('resize',()=>requestAnimationFrame(keepIn));
-  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(keepIn); try{ showDice(S); }catch(e){} try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
+  function orderBar(){ try{
+    let el=document.getElementById('tb-ord');
+    if(!S||!S.ordDice||!S.ordDice.rows||S.ordDice.rows.length<2||S.phase==='over'){ if(el) el.remove(); return; }
+    if(!el){ el=document.createElement('div'); el.id='tb-ord'; document.body.appendChild(el);
+      if(!document.getElementById('tb-ord-css')){ const st=document.createElement('style'); st.id='tb-ord-css'; st.textContent='#tb-ord{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:flex;gap:4px;align-items:center;max-width:96vw;overflow:hidden;padding:3px 8px;border-radius:999px;background:rgba(14,18,28,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);font:700 12px/1.2 "Baloo 2",system-ui,sans-serif;color:#e8edf7;pointer-events:none;white-space:nowrap}#tb-ord i{font-style:normal;opacity:.65;margin:0 1px}#tb-ord .o{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}#tb-ord .o b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#7b8aa6;color:#fff;font-size:11px}#tb-ord .o.on{background:#FF8A1E;color:#fff}#tb-ord .o.on b{background:#fff;color:#FF8A1E}#tb-ord .o.on::after{content:"đang đi";font-weight:600;font-size:10px;opacity:.95;margin-left:2px}@media(max-height:480px){#tb-ord{font-size:11px;padding:2px 6px}}'; document.head.appendChild(st); } }
+    let act=[]; try{ act=(CFG.whoActs?CFG.whoActs(S):[])||[]; }catch(e){}
+    const actNames=act.map(i=>S.seats&&S.seats[i]&&S.seats[i].name);
+    el.innerHTML=S.ordDice.rows.map((x,k)=>`<span class="o${actNames.includes(x.name)?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
+    const t=document.querySelector('.tb-top'); el.style.top=((t?t.getBoundingClientRect().bottom:48)+4)+'px';
+  }catch(e){} }
+  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(keepIn); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
     SFX.init(); if (!S) return false;
     if (MODE==='watcher'){ toast('Bạn đang ở chế độ xem, không thể thực hiện lượt chơi'); return false; }
