@@ -81,6 +81,8 @@ const Table = (()=>{
       #tb-box.hero .tb-lobby p{display:none!important}
       #tb-box.hero .tb-lobby h2{font-size:20px!important}
       #tb-box.hero .tb-lobby .code,#tb-box.hero .tb-lobby #l-code{font-size:26px!important}
+      html body #tb-screen #tb-box.hero .tb-grid #l-start{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 14px var(--th-bg,#2a0f14)}
+      #tb-box.hero .tb-lobby .tb-linkrow{margin:6px 0!important}
       html body .tb-top h1{font-size:15px!important}
     }
     html body #tb-screen #tb-box.hero{position:relative}
