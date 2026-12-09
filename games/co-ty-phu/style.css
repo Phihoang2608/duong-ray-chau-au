@@ -564,3 +564,9 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .mid .dice{--S:calc(var(--bw)*.052)!important}
 .mid .who{font-size:calc(var(--bw)*.03)!important}
 .c.s-x .cornimg{object-fit:fill!important}
+
+/* v34: ô ảnh Gemini hoàn chỉnh (Cao Bằng, Lạng Sơn): giá lên dải, tên vào ô kem */
+.c .tileimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;-webkit-user-drag:none;z-index:0}
+.c .tpr{position:absolute;left:8%;right:8%;display:flex;align-items:center;justify-content:center;z-index:2;color:#fff7dc;font-family:"Times New Roman",serif;font-weight:bold;font-size:calc(var(--bw)*.0155);text-shadow:0 1px 2px #000b;line-height:1}
+.c .tnm{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2;color:#3a2410;font-family:"Times New Roman",serif;font-weight:bold;font-size:calc(var(--bw)*.0125);text-align:center;line-height:1;white-space:nowrap}
+.c .hs{z-index:3}

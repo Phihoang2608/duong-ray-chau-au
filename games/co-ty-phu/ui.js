@@ -10,7 +10,10 @@ const TPUI=(()=>{
   const colOf=s=>s.g?COL[s.g]:(COL[s.k]||'#999');
   const dark=s=>s.g==='lblue'||s.g==='yellow'||s.k==='u';
   const MIXW=c=>{ const m=/^#([0-9a-f]{6})$/i.exec(c); if(!m) return c; return '#'+[0,2,4].map(k=>Math.round(parseInt(m[1].substr(k,2),16)*.78+255*.22).toString(16).padStart(2,'0')).join(''); };
+  const TILES={1:{b:[6.1,20.5],l:[79.5,94],x:[5,95]},3:{b:[5.7,22.4],l:[81.3,94.5],x:[11,89]}};
   function cellInner(S,i){ const s=SQ[i];
+    if(TILES[i]){ const T=TILES[i], h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
+      return `<img class="tileimg" src="assets/tiles/${i}.webp?v=1" alt="" draggable="false"><b class="tpr" style="top:${T.b[0]}%;height:${T.b[1]-T.b[0]}%">${s.pr}</b><span class="tnm" style="top:${T.l[0]}%;height:${T.l[1]-T.l[0]}%;left:${T.x[0]}%;right:${100-T.x[1]}%">${s.n}</span>${hs}`; }
     if(s.k==='chance'||s.k==='chest'||s.k==='tax'){ const key=s.k==='tax'?(s.amt>=200?'tax1':'tax2'):s.k, ttl=s.k==='chance'?'CƠ HỘI':s.k==='chest'?'KHÍ VẬN':s.n.toUpperCase();
       return `<div class="spc"><b class="spt">${ttl}</b><img class="spm" src="assets/cells/${key}_m.webp?v=1" alt="" draggable="false">${s.k==='tax'?`<b class="taxp">${s.amt}</b>`:''}</div>`; }
     if(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail') return `<img class="cornimg" src="assets/corners/${s.k}.webp?v=2" alt="${s.n}" draggable="false">`;
