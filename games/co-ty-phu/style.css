@@ -461,3 +461,41 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c.s-l .spt,.c.s-r .spt{flex:1;order:2}
 .c .taxp{right:50%;transform:translateX(50%);bottom:calc(var(--bw)*.006)}
 .c.s-l .taxp,.c.s-r .taxp{right:calc(var(--bw)*.008);transform:none;bottom:calc(var(--bw)*.006)}
+
+/* v26: bỏ khung vàng, 40 ô hình vuông bằng nhau */
+.tp-board{border:2px solid #8a6a2a!important;border-image:none!important;border-radius:8px!important;filter:drop-shadow(0 8px 14px #000a)!important;background:#2a1a10!important;overflow:hidden}
+.tp-board .bi{border-radius:0}
+.grid{grid-template-columns:repeat(11,1fr)!important;grid-template-rows:repeat(11,1fr)!important}
+.mid{left:9.0909%!important;top:9.0909%!important;width:81.818%!important;height:81.818%!important}
+/* ô hai bên quay về bố cục dọc như ô trên dưới */
+.tp-board.big .c.s-l .in,.tp-board.big .c.s-r .in{flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:0!important;padding:0 2px 2px!important}
+.tp-board.big .c.s-l .cimg,.tp-board.big .c.s-r .cimg{width:calc(100% - 8px)!important;aspect-ratio:5/2!important;margin:1px auto 0!important;flex:none}
+.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{flex:none;text-align:center!important;width:100%!important;margin-top:1px!important}
+.tp-board.big .c.s-l .in>.hs,.tp-board.big .c.s-r .in>.hs{position:static!important}
+.c.s-l .spc,.c.s-r .spc{flex-direction:column!important}
+.c.s-l .spm,.c.s-r .spm{width:92%!important;max-height:62%!important;order:0!important}
+.c.s-l .spt,.c.s-r .spt{flex:none!important;order:0!important}
+.c .taxp,.c.s-l .taxp,.c.s-r .taxp{right:50%!important;transform:translateX(50%)!important;bottom:calc(var(--bw)*.005)!important}
+.c .cimg{aspect-ratio:5/2!important}
+.s-b .bd,.s-t .bd{height:24%!important}.s-l .bd,.s-r .bd{width:24%!important}
+/* v26b: hình không được ép chiều cao ô */
+.c .cimg{position:relative;min-height:0!important;flex:none}
+.c .cimg svg{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+
+/* v27: to ra */
+.c .bp{font-size:calc(var(--bw)*.0215)!important}
+.s-b .bd,.s-t .bd{height:21%!important}.s-l .bd,.s-r .bd{width:21%!important}
+.c .cimg{aspect-ratio:5/2.2!important;width:calc(100% - 4px)!important;margin:1px auto 0!important}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{font-size:calc(var(--bw)*.0165)!important;line-height:1.02!important;max-height:none!important;font-weight:bold}
+.c .ico2{width:calc(var(--bw)*.05)!important;height:calc(var(--bw)*.05)!important}
+.spt{font-size:calc(var(--bw)*.0168)!important}
+.c .taxp{font-size:calc(var(--bw)*.02)!important}
+.tkn:has(.tkimg){width:calc(var(--bw)*.085)!important}
+/* v28: hình địa danh lớn hơn, tên 1 dòng nhỏ gọn */
+.c .cimg{aspect-ratio:auto!important;flex:1 1 0!important;min-height:0!important;width:calc(100% - 2px)!important;margin:1px auto 0!important}
+.c .cimg svg{inset:0}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{font-size:calc(var(--bw)*.0148)!important;flex:none;padding-bottom:1px}
+.tp-board.big .c .in{justify-content:flex-start!important}
+.spc .spm{max-height:58%!important}
+#tb-order,.tb-order,[class*="turn-order"],[id*="order"]{top:auto!important}
+.tkn:has(.tkimg){width:calc(var(--bw)*.066)!important}

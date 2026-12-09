@@ -4,7 +4,7 @@ const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
   let lastKey2='', sheetAt=0, lastActAt=0, curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
   const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
-  const CW=[1.7,1,1,1,1,1,1,1,1,1,1.7], TOT=12.4, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
+  const CW=[1,1,1,1,1,1,1,1,1,1,1], TOT=11, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
   const side=i=>i===0||i===10||i===20||i===30?'x':(i<10?'b':i<20?'l':i<30?'t':'r');
   const colOf=s=>s.g?COL[s.g]:(COL[s.k]||'#999');
@@ -88,7 +88,7 @@ const TPUI=(()=>{
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      bw=Math.floor(Math.max(200,Math.min(W*.58,H-16,1120)));
+      bw=Math.floor(Math.max(200,Math.min(W*.64,H-4,1200)));
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
       side.style.display=''; side.style.width=Math.max(300,Math.min(1100,W-bw-40))+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
       side.classList.toggle('two',W-bw-40>=700); lf.style.width=bw+'px';
@@ -97,7 +97,7 @@ const TPUI=(()=>{
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
       bw=Math.floor(Math.max(150,Math.min(W-6,760,H-hd.offsetHeight-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
     }
-    curBw=bw; const inner=Math.round(bw*.85); bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
+    curBw=bw; const inner=bw-4; bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
   }
   function render(S,ME,api){
     curApi=api; curS=S; curME=ME; window.__GS=S;
