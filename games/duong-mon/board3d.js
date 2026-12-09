@@ -153,7 +153,7 @@ function init(){
   if(B.ok) return true;
   try{
     root=document.createElement('div'); root.className='d3-root';
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)); renderer.shadowMap.enabled=true; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace; root.appendChild(renderer.domElement);
     overlay=document.createElement('div'); overlay.className='d3-ov'; root.appendChild(overlay);
     scene=new THREE.Scene(); camera=new THREE.PerspectiveCamera(36,2,0.1,200);
@@ -200,9 +200,9 @@ function resize(){ if(!root) return; try{ B.kick(); }catch(e){} const w=root.cli
 function pick(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ptr,camera);
   const ms=Object.values(meeples).filter(m=>m.userData.pickable); const hm=raycaster.intersectObjects(ms,false); if(hm.length&&hikerCb){ hikerCb(hm[0].object.userData.h); return; }
   const hit=raycaster.intersectObjects(tiles.map(t=>t.box),false); if(hit.length&&pickCb) pickCb(hit[0].object.userData.tile); }
-let _ft=0,_fForce=0;
-B.kick=function(){ _fForce=performance.now()+1500; };
-function frame(t){ if(document.hidden||!root||!root.isConnected) return; { const now=performance.now(); let act=!!dieAnim||now<_fForce; if(!act){ const ms=Object.values(meeples); for(let i=0;i<ms.length;i++){ const m=ms[i], u=m.userData; if(u.sel||m.position.distanceToSquared(u.to)>1e-6){ act=true; break; } } } const gap=act?15:250; if(t-_ft<gap) return; _ft=t; } glowT=t/1000; 
+let _ft=0,_fForce=0,_shDirty=true;
+B.kick=function(){ _fForce=performance.now()+1500; _shDirty=true; };
+function frame(t){ if(document.hidden||!root||!root.isConnected) return; { const now=performance.now(); let lvl=(dieAnim||now<_fForce)?2:0; if(lvl<2){ const ms=Object.values(meeples); for(let i=0;i<ms.length;i++){ const m=ms[i], u=m.userData; { const dx=m.position.x-u.to.x, dz=m.position.z-u.to.z; if(dx*dx+dz*dz>1e-6){ lvl=2; break; } } if(u.sel) lvl=1; } } const gap=lvl===2?15:lvl===1?50:250; if(t-_ft<gap) return; _ft=t; if(lvl>0||_shDirty){ renderer.shadowMap.needsUpdate=true; _shDirty=false; } } glowT=t/1000; 
   const tgt=new THREE.Vector3(cam.tx,0,cam.cz||0); camera.position.set(cam.tx, cam.dist, (cam.cz||0)+0.001); camera.lookAt(tgt);
   tiles.forEach((T,i)=>{ const go=state&&state.dest.has(i); const p=.5+.5*Math.sin(glowT*4); T.ring.material.opacity=0; T.top.emissive.setRGB(0,0,0); });
   Object.values(meeples).forEach(m=>{ const u=m.userData; m.position.lerp(u.to,0.18); if(u.sel){ m.position.y=u.to.y+0.1+0.06*Math.sin(glowT*6); } m.rotation.set(-Math.PI/2,0,u.ry+(u.sel?Math.sin(glowT*3)*.15:0)); });
