@@ -630,3 +630,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 /* v40: thanh giá theo màu dải của từng ảnh */
 .c .tpr{background:var(--pc,#5a3318)!important;color:var(--pt,#fff7dc)!important;top:inherit}
 .c .tpr,.c .tnm{text-shadow:none!important}
+
+/* v41: giá và tên ghi thẳng lên ảnh gốc, không thêm thanh nền */
+.c .tpr{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;left:4.6%!important;right:4.6%!important;overflow:visible!important;font-size:calc(var(--bw)*.0175)!important;color:var(--pt,#fff7dc)!important}
+.c .tnm{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;font-size:calc(var(--bw)*.0135)!important;color:#3a2410!important;left:12%!important;right:12%!important}
+.c .tnm{font-size:calc(var(--bw)*.0108)!important;font-weight:bold;letter-spacing:0;line-height:1!important}
