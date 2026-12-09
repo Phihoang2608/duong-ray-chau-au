@@ -58,6 +58,7 @@ const Table = (()=>{
   /* màn vào game kiểu 2 cột (máy tính) */
   .hr-art{display:none}
   #tb-box.hero .tb-pc{animation:none!important}
+  @media(max-width:600px) and (orientation:portrait){html body #tb-screen #tb-box .hr-go .tbtn,html body #tb-screen #tb-box .hr-go .tbtn.ghost{display:block;width:100%!important;box-sizing:border-box;text-align:center}}
   @media (min-width:900px),(max-height:480px) and (min-width:560px){
     html body #tb-screen #tb-box.hero{display:grid!important;grid-template-columns:minmax(400px,450px) 1fr;max-width:1040px!important;width:min(1040px,94vw)!important;min-height:0;padding:0!important;overflow:hidden!important;border-radius:28px!important;background:var(--th-bg,#2a0f14)!important;border:0!important;color:#fff!important}
     #tb-box.hero .hr-main{scrollbar-width:none;padding:22px 30px;background:linear-gradient(160deg,var(--th-bg2,#4a1820),var(--th-bg,#2a0f14));overflow:auto;max-height:calc(100vh - 80px)}

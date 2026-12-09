@@ -8,16 +8,7 @@
     var inFrame = window.top !== window.self;
     var coarse = matchMedia('(pointer:coarse)').matches, small = Math.min(screen.width, screen.height) <= 820;
     if(!coarse || !small) return;
-    if(!inFrame){
-      if(/[?&]doc=1/.test(location.search)) return;
-      var me = document.currentScript && document.currentScript.src || '';
-      var base = me.replace(/core\/land\.js.*$/, '');
-      document.documentElement.style.background = '#0b0f17';
-      location.replace(base + 'land.html?v=4#' + encodeURIComponent(location.href));
-      /* phần còn lại của trang chỉ còn là chữ, không chạy script nào nữa (tránh kết nối thừa trước khi chuyển) */
-      try{ document.write('<plaintext style="display:none">'); }catch(e){}
-      return;
-    }
+    if(!inFrame) return; /* đã bỏ ép xoay ngang: web chạy theo đúng chiều máy */
     /* đang ở trong khung: chạm lần đầu thì nhờ khung xin toàn màn hình + khoá ngang (Android) */
     var asked = false;
     function ask(){ if(asked) return; asked = true; try{ window.top.__landLock && window.top.__landLock(); }catch(e){} }
