@@ -431,12 +431,12 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .tp-board.big .c.s-l .in>.hs,.tp-board.big .c.s-r .in>.hs{position:absolute;right:2px;top:1px}
 
 /* v23: lá Khí Vận ảnh Gemini, chữ ghi bằng code */
-.cdimg{pointer-events:auto;position:relative;width:calc(var(--bw)*.44);aspect-ratio:609/930;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 14px 22px #000c) drop-shadow(0 0 26px #ffd76a66);animation:tpc .55s cubic-bezier(.2,.9,.3,1.2);container-type:inline-size;cursor:pointer}
-.tp-board:not(.big) .cdimg{width:calc(var(--bw)*.56)}
-.cdimg .cdt{position:absolute;left:15%;width:69%;top:58.5%;height:28.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2410;font-family:"Times New Roman",serif;line-height:1.22;gap:2.5cqw}
-.cdimg .cdt span{font-size:7.1cqw;font-weight:bold;text-shadow:0 1px 0 #fff9}
-.cdimg .cdt.long span{font-size:6.1cqw}
-.cdimg .cdt small{font-size:4.6cqw;color:#8a6a3a;font-weight:normal}
+.cdimg{pointer-events:auto;position:relative;width:calc(var(--bw)*.62);aspect-ratio:720/470;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 14px 22px #000c) drop-shadow(0 0 26px #ffd76a66);animation:tpc .55s cubic-bezier(.2,.9,.3,1.2);container-type:inline-size;cursor:pointer}
+.tp-board:not(.big) .cdimg{width:calc(var(--bw)*.74)}
+.cdimg .cdt{position:absolute;left:8%;width:84%;top:39%;height:52%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2410;font-family:"Times New Roman",serif;line-height:1.22;gap:2.5cqw}
+.cdimg .cdt span{font-size:6.4cqw;font-weight:bold;text-shadow:0 1px 0 #fff9}
+.cdimg .cdt.long span{font-size:5.3cqw}
+.cdimg .cdt small{font-size:4cqw;color:#8a6a3a;font-weight:normal}
 
 /* v24: ô đặc biệt ảnh Gemini, lá bài lật 2 mặt */
 .c.k-chance{background:#e88a2c!important}.c.k-chest{background:#58b2d8!important}.c.k-tax.t200{background:#7c1a24!important}.c.k-tax.t100{background:#16346c!important}
