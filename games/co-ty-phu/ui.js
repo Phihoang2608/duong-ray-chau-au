@@ -32,7 +32,7 @@ const TPUI=(()=>{
     const band=bandBg?`<i class="bd" style="background:${bandBg}"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${o>=0?`<i class="ob" style="--oc:${S.seats[o].color}"><svg viewBox="0 0 24 22"><path d="M12 1.5 1.5 10.5h3V20.5h6v-6h3v6h6V10.5h3z" fill="var(--oc)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></i>`:''}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${o>=0?' owned':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${o>=0?`<i class="ob" style="--oc:${S.seats[o].color}"><img src="assets/homes/h${o%6}.webp?v=1" alt="" draggable="false"></i>`:''}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });

@@ -755,8 +755,13 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #mid.mid{background:url(assets/centre.webp?v=1) center/106% 106% no-repeat,#0a4a35!important}
 .lc{width:calc(var(--bw)*.54)!important}
 .tp-board:not(.big) .lc{width:calc(var(--bw)*.6)!important}
-/* ký hiệu nhà của chủ đất */
+/* ô nhà của chủ đất: khung vàng, nền màu người chơi, nhà theo nhân vật */
 .c{position:relative}
-.c .ob{position:absolute;right:1%;top:28%;width:40%;aspect-ratio:24/22;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 2px #000a)}
-.c .ob svg{width:100%;height:100%;display:block}
-.c.s-l .ob,.c.s-r .ob{top:32%}
+.c .ob{position:absolute;right:2%;top:-3%;width:33%;aspect-ratio:1;z-index:6;pointer-events:none;border-radius:32%;background:radial-gradient(circle at 35% 25%,#fff8 0,transparent 45%),var(--oc);box-shadow:0 0 0 .14em #f3d27a,0 0 0 .22em #5a3a0a,0 .2em .5em #000b;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bw)*.05)}
+.c .ob img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 1px 1px #0008);margin-top:-4%}
+.c .ob{right:1%;top:-6%;width:36%;border-radius:26%;background:var(--oc)!important}
+.c .ob::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 35% 25%,#fff7,transparent 50%)}
+.c .ob img{position:relative;width:96%;height:96%;margin-top:-6%}
+.c.owned .tpr{padding-right:34%!important;box-sizing:border-box}
+.c .ob{top:1%;right:2%;width:34%}
+.c .ob{top:3%;right:7%;width:31%;box-shadow:0 0 0 .09em #f3d27a,0 0 0 .15em #5a3a0a,0 .15em .4em #000b}
