@@ -596,3 +596,33 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c.sel{outline-offset:-2px;border-radius:calc(var(--bw)*.0105)}
 .c.now::after{border-radius:calc(var(--bw)*.0105)}
 .mid{border-radius:calc(var(--bw)*.016)!important;overflow:hidden;box-shadow:inset 0 0 0 2px #b8923a55,inset 0 0 30px #000b!important}
+
+/* v39: thiết kế phẳng — một mặt phẳng, không đổ bóng, không chuyển sắc, không viền đôi */
+.c,.c.k-r,.c.k-u{background:#fffdf7!important;box-shadow:none!important}
+.c.k-chance{background:#f39a30!important;box-shadow:none!important}
+.c.k-chest{background:#58b0dc!important;box-shadow:none!important}
+.c.k-tax.t200{background:#8c1f2e!important;box-shadow:none!important}
+.c.k-tax.t100{background:#1f3d78!important;box-shadow:none!important}
+.c.s-x{box-shadow:none!important}
+.c .bd{box-shadow:none!important;background-image:none}
+.c .bp{text-shadow:none!important}
+.dark .bp,.c.dkc .bp{color:#2a1a10!important}
+.spt{text-shadow:none!important}
+.spm{filter:none!important}
+.c .cornimg{filter:none!important}
+.c .ico2,.c .cimg svg{filter:none!important}
+.c .taxp{background:#f6dd8a!important;border:none!important;box-shadow:none!important}
+.c .tpr{background:#5a3318!important;border-bottom:none!important;box-shadow:none!important;text-shadow:none!important}
+.c .tnm{background:#fbf3dc!important;box-shadow:none!important}
+.c.sel{outline:3px solid #2b1a10!important;outline-offset:-3px}
+.c.now::after{border:3px solid #ffb300!important;animation:none!important;background:none!important}
+.tp-board{filter:none!important;border:2px solid #b8923a!important}
+.mid{box-shadow:none!important}
+/* nút bấm phẳng */
+.tp .tbtn,.ov .tbtn{background:#f3e3b0!important;border:none!important;box-shadow:none!important;text-shadow:none!important;color:#4a1a1a}
+.tp .tbtn:active,.ov .tbtn:active{transform:none!important;background:#e6d28f!important}
+.tbtn.pri{background:#c62828!important;color:#fff!important;box-shadow:none!important}
+.tbtn.danger{background:#8a1a1a!important;box-shadow:none!important}
+.pl{box-shadow:none!important}.pl.turn{box-shadow:none!important;outline:2px solid #ffb300}
+.sh,.pan{box-shadow:none!important}
+.deed{box-shadow:none!important}

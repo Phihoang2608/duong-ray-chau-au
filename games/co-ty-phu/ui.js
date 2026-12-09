@@ -23,7 +23,7 @@ const TPUI=(()=>{
     const nm=(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail')?'':`<span class="nm">${s.n}</span>`;
     const pr=s.k==='tax'?`<span class="pr">${s.amt}</span>`:'';
     const bandBg=s.k==='p'?COL[s.g]:(s.k==='r'?COL.r:(s.k==='u'?COL.u:''));
-    const band=bandBg?`<i class="bd" style="background:linear-gradient(${side(i)==='b'?'180deg':side(i)==='t'?'0deg':side(i)==='l'?'270deg':'90deg'},${MIXW(bandBg)},${bandBg})"><b class="bp">${s.pr}</b></i>`:'';
+    const band=bandBg?`<i class="bd" style="background:${bandBg}"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
       h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
