@@ -561,12 +561,13 @@ const Table = (()=>{
   addEventListener('resize',()=>requestAnimationFrame(keepIn));
   function orderBar(){ try{
     let el=document.getElementById('tb-ord');
-    if(!S||!S.ordDice||!S.ordDice.rows||S.ordDice.rows.length<2||S.phase==='over'){ if(el) el.remove(); return; }
+    const rows=(S&&S.ordDice&&S.ordDice.rows&&S.ordDice.rows.length>=2)?S.ordDice.rows:((S&&Array.isArray(S.seats)&&S.seats.length>=2)?S.seats.map(p=>({name:p.name||'?'})):null);
+    if(!rows||S.phase==='over'||S.winner>=0&&S.winner!=null&&S.phase==='over'){ if(el) el.remove(); return; }
     if(!el){ el=document.createElement('div'); el.id='tb-ord'; document.body.appendChild(el);
       if(!document.getElementById('tb-ord-css')){ const st=document.createElement('style'); st.id='tb-ord-css'; st.textContent='#tb-ord{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:flex;gap:4px;align-items:center;max-width:96vw;overflow:hidden;padding:3px 8px;border-radius:999px;background:rgba(14,18,28,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);font:700 12px/1.2 "Baloo 2",system-ui,sans-serif;color:#e8edf7;pointer-events:none;white-space:nowrap}#tb-ord i{font-style:normal;opacity:.65;margin:0 1px}#tb-ord .o{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}#tb-ord .o b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#7b8aa6;color:#fff;font-size:11px}#tb-ord .o.on{background:#FF8A1E;color:#fff}#tb-ord .o.on b{background:#fff;color:#FF8A1E}#tb-ord .o.on::after{content:"đang đi";font-weight:600;font-size:10px;opacity:.95;margin-left:2px}@media(max-height:480px){#tb-ord{font-size:11px;padding:2px 6px}}'; document.head.appendChild(st); } }
     let act=[]; try{ act=(CFG.whoActs?CFG.whoActs(S):[])||[]; }catch(e){}
     const actNames=act.map(i=>S.seats&&S.seats[i]&&S.seats[i].name);
-    el.innerHTML=S.ordDice.rows.map((x,k)=>`<span class="o${actNames.includes(x.name)?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
+    el.innerHTML=rows.map((x,k)=>`<span class="o${(S.ordDice?actNames.includes(x.name):act.includes(k))?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
     const t=document.querySelector('.tb-top'); el.style.top=((t?t.getBoundingClientRect().bottom:48)+4)+'px';
   }catch(e){} }
   function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(keepIn); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
