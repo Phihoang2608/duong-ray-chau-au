@@ -626,3 +626,7 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .pl{box-shadow:none!important}.pl.turn{box-shadow:none!important;outline:2px solid #ffb300}
 .sh,.pan{box-shadow:none!important}
 .deed{box-shadow:none!important}
+
+/* v40: thanh giá theo màu dải của từng ảnh */
+.c .tpr{background:var(--pc,#5a3318)!important;color:var(--pt,#fff7dc)!important;top:inherit}
+.c .tpr,.c .tnm{text-shadow:none!important}
