@@ -389,3 +389,10 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .pl .pdot{background:#fffdf4!important;border:2px solid var(--pc)!important;padding:1px;overflow:hidden}
 .pl .pdot svg{width:100%;height:100%;display:block}
 .stage:not(.ws) .pl .pdot{width:24px;height:24px}
+
+/* token ảnh 3D */
+.tkimg{position:relative;width:100%;filter:drop-shadow(0 3px 2px #0008)}
+.tkimg img{display:block;width:100%;height:auto;position:relative;z-index:1;-webkit-user-drag:none}
+.tkimg::before{content:"";position:absolute;left:2%;right:2%;bottom:-3%;height:15%;border-radius:50%;background:var(--b);border:2px solid #2b1a10;z-index:0}
+.tkn:has(.tkimg){width:calc(var(--bw)*.058)!important;transform:translate(-50%,-84%)!important}
+.pl .pdot .tmi{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.25) translateY(2px)}
