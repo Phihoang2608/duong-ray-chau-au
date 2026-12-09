@@ -538,7 +538,7 @@ const Table = (()=>{
     const els=[...list.children]; const H=els[0]?els[0].getBoundingClientRect().height+12:52;
     els.forEach((el,k)=>{ el.style.transform=`translateY(${(shuf.indexOf(k)-k)*H}px)`; });
     try{ SFX&&SFX.init&&SFX.init(); }catch(e){}
-    let tk=0; const spin=setInterval(()=>{ tk++; els.forEach(el=>{ if(!el.classList.contains('rolling')) return; el.querySelector('.dd').innerHTML=dieSVG(1+Math.floor(Math.random()*6))+dieSVG(1+Math.floor(Math.random()*6)); }); },110);
+    let tk=0; const spin=setInterval(()=>{ tk++; els.forEach(el=>{ if(!el.classList.contains('rolling')) return; el.querySelector('.dd').innerHTML=dieSVG(1+Math.floor(Math.random()*6))+dieSVG(1+Math.floor(Math.random()*6)); }); },200);
     els.forEach((el,k)=>{ setTimeout(()=>{ const r=rows[k].r, last=r[r.length-1]; el.classList.remove('rolling'); el.querySelector('.dd').innerHTML=dieSVG(last[0])+dieSVG(last[1]);
       el.querySelector('.sm').innerHTML=r.length>1?`<span class="tie">${r.slice(0,-1).map(a=>a[0]+a[1]).join(' → ')} hòa, tung lại →</span> ${last[0]+last[1]}`:(last[0]+last[1]); }, 900+shuf.indexOf(k)*280); });
     const tDone=900+n*280+250;
@@ -546,7 +546,7 @@ const Table = (()=>{
       els.forEach((el,k)=>{ el.querySelector('.rk').textContent=k+1; el.querySelector('.nm').insertAdjacentHTML('beforeend',` <small style="font-weight:normal;color:#8a5a2b">— đi thứ ${k+1}</small>`); });
       ov.classList.add('done'); }, tDone);
     const close=()=>{ clearInterval(spin); ov.style.transition='opacity .3s'; ov.style.opacity='0'; setTimeout(()=>ov.remove(),300); };
-    ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+1800, left-200));
+    ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+4000, left-200));
   }
   function startGame(seats, mode){
     if (CFG.shuffleSeats!==false){ for(let i=seats.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [seats[i],seats[j]]=[seats[j],seats[i]]; } }
