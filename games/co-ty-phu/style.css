@@ -499,3 +499,27 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .spc .spm{max-height:58%!important}
 #tb-order,.tb-order,[class*="turn-order"],[id*="order"]{top:auto!important}
 .tkn:has(.tkimg){width:calc(var(--bw)*.066)!important}
+/* v29: chữ, giá, hình trong ô to hơn ~50% */
+.s-b .bd,.s-t .bd{height:27%!important}.s-l .bd,.s-r .bd{width:27%!important}
+.c .bp{font-size:calc(var(--bw)*.032)!important}
+.c .cimg{width:calc(100% - 2px)!important;margin:0 auto!important}
+.c .cimg svg{transform:scale(1.18)}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{font-size:calc(var(--bw)*.0215)!important;line-height:1!important;letter-spacing:-.01em}
+.tp-board.big .c .in{padding:0 1px 1px!important}
+.spt{font-size:calc(var(--bw)*.0235)!important}
+.spm{max-height:62%!important}
+.c .taxp{font-size:calc(var(--bw)*.028)!important}
+.c .ico2{width:calc(var(--bw)*.07)!important;height:calc(var(--bw)*.07)!important}
+.tkn:has(.tkimg){width:calc(var(--bw)*.09)!important}
+.tp-board.big .c .in>.hs{height:calc(var(--bw)*.03)!important}
+/* v29b: cân lại */
+.s-b .bd,.s-t .bd{height:24%!important}.s-l .bd,.s-r .bd{width:24%!important}
+.c .bp{font-size:calc(var(--bw)*.0285)!important}
+.tp-board.big .c .in>.nm,.tp-board.big .c.s-l .in>.nm,.tp-board.big .c.s-r .in>.nm{font-size:calc(var(--bw)*.0178)!important}
+.c .cimg svg{transform:scale(1.1)}
+.spt{font-size:calc(var(--bw)*.0185)!important;white-space:nowrap}
+.spm{max-height:56%!important}
+.c .taxp{font-size:calc(var(--bw)*.024)!important}
+.tkn:has(.tkimg){width:calc(var(--bw)*.075)!important}
+.c.k-tax .spt{white-space:normal!important;font-size:calc(var(--bw)*.0165)!important;line-height:1}
+.c.k-tax .spm{max-height:46%!important}
