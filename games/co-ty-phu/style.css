@@ -575,3 +575,12 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c .tnm{top:78%!important;height:18%!important;left:6%!important;right:6%!important;font-size:calc(var(--bw)*.0185)!important;background:linear-gradient(180deg,#fffaf0,#f0e3c0);border-radius:5px;box-shadow:inset 0 0 0 1px #c9a14a;overflow:hidden}
 .c .tpr{top:2.5%!important;height:25%!important;font-size:calc(var(--bw)*.0175)!important}
 .c .tnm{top:75%!important;height:22%!important;font-size:calc(var(--bw)*.0145)!important;left:5%!important;right:5%!important}
+/* v36: chống chữ tràn ô */
+.s-b .bd,.s-t .bd,.s-l .bd,.s-r .bd,.c .bd{height:25%!important;overflow:hidden}
+.c .bp{font-size:calc(var(--bw)*.0172)!important;line-height:1!important}
+.spc{overflow:hidden}
+.c.k-tax .spt{font-size:calc(var(--bw)*.0128)!important;line-height:1.02!important;white-space:normal;max-height:2.1em;overflow:hidden}
+.c.k-tax .spm{max-height:32%!important}
+.c .tnm,.c .tpr{overflow:hidden}
+/* v37: thanh giá phủ kín dải nâu, không lộ hai bên */
+.c .tpr{left:4.6%!important;right:4.6%!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#6b4121,#4a2a14)!important;top:3.2%!important;height:23%!important;border-bottom:1px solid #c9a14a}
