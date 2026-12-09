@@ -16,6 +16,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </style>
 </head>
 <body>
+<div id="pr" style="position:fixed;left:0;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none"></div>
 <iframe id="f" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; display-capture; screen-wake-lock; web-share" allowfullscreen></iframe>
 <script>
 /* Khung ngang cho điện thoại: mọi trang của web chạy trong iframe này.
@@ -26,14 +27,24 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   var url='index.html';
   try{ var u=new URL(raw||'index.html', location.href); if(u.origin===location.origin) url=u.href; }catch(e){}
   f.src=url;
+  var pr=document.getElementById('pr'), lw=0, lh=0;
+  function dims(){
+    var vv=window.visualViewport, w=Math.max(window.innerWidth||0, document.documentElement.clientWidth||0), h=Math.max(window.innerHeight||0, document.documentElement.clientHeight||0);
+    try{ var r=pr.getBoundingClientRect(); if(r.width) w=Math.max(w,Math.round(r.width)); if(r.height) h=Math.max(h,Math.round(r.height)); }catch(e){}
+    if(vv){ w=Math.max(w,Math.round(vv.width)); h=Math.max(h,Math.round(vv.height)); }
+    return [w,h];
+  }
   function size(){
-    var w=window.innerWidth, h=window.innerHeight;
+    var d=dims(), w=d[0], h=d[1];
+    if(w===lw&&h===lh) return; lw=w; lh=h;
     if(h>w){ /* dọc: xoay theo chiều kim đồng hồ, cạnh dài thành chiều ngang */
       f.style.width=h+'px'; f.style.height=w+'px'; f.style.transform='translateX('+w+'px) rotate(90deg)';
     } else { f.style.width=w+'px'; f.style.height=h+'px'; f.style.transform='none'; }
   }
-  size(); addEventListener('resize',function(){ size(); setTimeout(size,250); });
-  addEventListener('orientationchange',function(){ setTimeout(size,250); });
+  size(); addEventListener('resize',function(){ size(); setTimeout(size,250); setTimeout(size,800); });
+  if(window.visualViewport) visualViewport.addEventListener('resize',size);
+  addEventListener('orientationchange',function(){ setTimeout(size,250); setTimeout(size,800); });
+  setInterval(size,500);
   /* giữ địa chỉ trang đang xem để tải lại vẫn đúng chỗ, đồng bộ tiêu đề */
   f.addEventListener('load',function(){ try{ var w=f.contentWindow; history.replaceState(null,'','#'+encodeURIComponent(w.location.href)); document.title=w.document.title||document.title;
       var tc=w.document.querySelector('meta[name="theme-color"]'); if(tc) document.querySelector('meta[name="theme-color"]').content=tc.content;
@@ -42,7 +53,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   /* Android: chạm lần đầu → toàn màn hình + khoá ngang (iPhone không hỗ trợ, vẫn dùng khung xoay) */
   window.__landLock=function(){
     var d=document.documentElement, rq=d.requestFullscreen||d.webkitRequestFullscreen;
-    var lock=function(){ try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} setTimeout(size,300); };
+    var lock=function(){ try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} lw=0; setTimeout(size,300); };
     try{ if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){ var p=rq.call(d,{navigationUI:'hide'}); if(p&&p.then) p.then(lock,lock); else lock(); } else lock(); }catch(e){ lock(); }
   };
 })();
