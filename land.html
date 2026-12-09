@@ -17,6 +17,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </head>
 <body>
 <div id="pr" style="position:fixed;left:0;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none"></div>
+<div id="pr2" style="position:fixed;left:0;top:0;width:100dvw;height:100dvh;visibility:hidden;pointer-events:none"></div>
+<div id="pr3" style="position:fixed;left:0;top:0;width:100lvw;height:100lvh;visibility:hidden;pointer-events:none"></div>
+<div id="dbg" style="display:none;position:fixed;left:4px;top:4px;z-index:9;background:#000a;color:#fff;font:11px monospace;padding:3px"></div>
 <iframe id="f" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; display-capture; screen-wake-lock; web-share" allowfullscreen></iframe>
 <script>
 /* Khung ngang cho điện thoại: mọi trang của web chạy trong iframe này.
@@ -31,7 +34,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   function dims(){
     var vv=window.visualViewport, w=Math.max(window.innerWidth||0, document.documentElement.clientWidth||0), h=Math.max(window.innerHeight||0, document.documentElement.clientHeight||0);
     try{ var r=pr.getBoundingClientRect(); if(r.width) w=Math.max(w,Math.round(r.width)); if(r.height) h=Math.max(h,Math.round(r.height)); }catch(e){}
+    ['pr2','pr3'].forEach(function(id){ try{ var q=document.getElementById(id).getBoundingClientRect(); if(q.width>w*0.5) w=Math.max(w,Math.round(q.width)); if(q.height) h=Math.max(h,Math.round(q.height)); }catch(e){} });
     if(vv){ w=Math.max(w,Math.round(vv.width)); h=Math.max(h,Math.round(vv.height)); }
+    if(/[?&]dbg=1/.test(location.search+location.hash)){ var g=document.getElementById('dbg'); g.style.display='block'; g.textContent=[innerWidth,innerHeight,screen.width,screen.height,w,h].join(' / '); }
     return [w,h];
   }
   function size(){
