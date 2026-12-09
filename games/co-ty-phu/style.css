@@ -570,3 +570,8 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .c .tpr{position:absolute;left:8%;right:8%;display:flex;align-items:center;justify-content:center;z-index:2;color:#fff7dc;font-family:"Times New Roman",serif;font-weight:bold;font-size:calc(var(--bw)*.0155);text-shadow:0 1px 2px #000b;line-height:1}
 .c .tnm{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2;color:#3a2410;font-family:"Times New Roman",serif;font-weight:bold;font-size:calc(var(--bw)*.0125);text-align:center;line-height:1;white-space:nowrap}
 .c .hs{z-index:3}
+/* v35: giá và tên trên ô ảnh to hơn, có nền riêng */
+.c .tpr{top:3.5%!important;height:19%!important;left:7%!important;right:7%!important;font-size:calc(var(--bw)*.0235)!important;background:linear-gradient(180deg,#6a4020,#3e2210);border-radius:5px;box-shadow:inset 0 0 0 1px #d9b45a,0 1px 2px #0006;text-shadow:0 1px 2px #000}
+.c .tnm{top:78%!important;height:18%!important;left:6%!important;right:6%!important;font-size:calc(var(--bw)*.0185)!important;background:linear-gradient(180deg,#fffaf0,#f0e3c0);border-radius:5px;box-shadow:inset 0 0 0 1px #c9a14a;overflow:hidden}
+.c .tpr{top:2.5%!important;height:25%!important;font-size:calc(var(--bw)*.0175)!important}
+.c .tnm{top:75%!important;height:22%!important;font-size:calc(var(--bw)*.0145)!important;left:5%!important;right:5%!important}
