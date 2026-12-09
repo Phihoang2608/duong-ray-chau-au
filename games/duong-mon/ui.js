@@ -14,7 +14,7 @@ const DMUI=(()=>{
   addEventListener('orientationchange',()=>setTimeout(()=>{ if(S0&&api) render(S0,ME0,api); },300));
   const fitW=()=>document.documentElement.clientWidth||innerWidth;
   const applyZ=()=>{ if(!root) return; if(!ZM){ root.classList.remove('dm-zm'); root.style.zoom=''; const t0=document.querySelector('.tb-top'); if(t0) t0.style.zoom=''; root.style.width=''; window.DM_Z=1; return; }
-    const z=fitW()/DW*uzGet(); window.DM_Z=z; root.classList.add('dm-zm'); root.style.width=DW+'px'; root.style.zoom=z; root.style.setProperty('--dmz',z); const tt=document.querySelector('.tb-top'); if(tt) tt.style.zoom=Math.max(.6,fitW()/DW); if(root.querySelector('.dm-table.side')) try{ fitPage(); }catch(e){} };
+    const z=fitW()/DW*uzGet(); window.DM_Z=z; root.classList.add('dm-zm'); root.style.width=DW+'px'; root.style.zoom=z; root.style.setProperty('--dmz',z); const tt=document.querySelector('.tb-top'); if(tt) tt.style.zoom=''; if(root.querySelector('.dm-table.side')) try{ fitPage(); }catch(e){} };
   const VW=()=>ZM?DW:innerWidth;
   const layOf=()=>{ if(isPhone()){ const land=matchMedia('(orientation: landscape)').matches; document.body.classList.toggle('dm-phone',true); window.DM_PHONE=true; ZM=land; if(!land) return 'rotate'; return 'wide'; } ZM=false; return innerWidth>=1100?'wide':innerWidth<620?'phone':'mid'; }; addEventListener('resize',()=>{ if(S0&&api&&layOf()!==lastLay) render(S0,ME0,api); else applyZ(); }); const pcol=i=>{ const P=PC&&PC.P[i]; return P&&P.col!=null?A.PCOL[P.col]:((PC&&PC.seats[i].color)||'#888'); };
   function render(S,ME,API){ PC=S; api=API; S0=S; ME0=ME;
