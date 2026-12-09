@@ -18,7 +18,7 @@ const TPUI=(()=>{
     if(s.k==='chance'||s.k==='chest') return `<div class="spsolid ${s.k}"><b>${s.k==='chest'?'KHÍ<br>VẬN':'CƠ<br>HỘI'}</b></div>`;
     const SP=(s.k==='chance'||s.k==='chest'||s.k==='tax')?SPEC[s.k==='tax'?(s.amt>=200?'tax1':'tax2'):s.k]:null; if(TILES[i]||SP){ const T=SP||TILES[i], pr0=SP?(s.k==='tax'?'THUẾ':(s.k==='chance'?'CƠ HỘI':'KHÍ VẬN')):s.pr, nm0=SP?(s.k==='tax'?s.n.replace(/^Thuế /,'').replace(/^./,c=>c.toUpperCase())+' '+s.amt:'Rút thẻ'):s.n, imgk=SP?SP.k:([5,15,25,35].includes(+i)?'station':i), h=S.hs[i], hs=h===5?`<span class="hs">${A.hotel()}</span>`:(h?`<span class="hs">${A.house().repeat(h)}</span>`:'');
       const bh=T.b[1]-T.b[0], lh=T.l[1]-T.l[0], nl=Math.max(6,String(nm0).length), pl=Math.max(5,String(pr0).length), pw=((T.x[1]-T.x[0])/100*.0833/(pl*.52)).toFixed(5), pf=(Math.min(bh,21)*.00079).toFixed(5), nfh=(Math.min(lh,18)*.00079).toFixed(5), nfw=((T.x[1]-T.x[0])/100*.0833/(nl*.5)).toFixed(5);
-      return `<img class="tileimg" src="assets/tiles/${imgk}.webp?v=8" alt="" draggable="false"><b class="tpr" style="top:${T.b[0]}%!important;height:${bh}%!important;font-size:min(calc(var(--bhh)*${pf}),calc(var(--bw)*${pw}))!important;white-space:nowrap;--pt:${T.t}">${pr0}</b><span class="tnm" style="top:${T.l[0]}%!important;height:${lh}%!important;left:${T.x[0]}%!important;right:${100-T.x[1]}%!important;font-size:min(calc(var(--bhh)*${nfh}),calc(var(--bw)*${nfw}))!important;${SP?'':`color:${T.t}!important`}">${nm0}</span>${hs}`; }
+      return `<img class="tileimg" src="assets/tiles/${imgk}.webp?v=9" alt="" draggable="false"><b class="tpr" style="top:${T.b[0]}%!important;height:${bh}%!important;font-size:min(calc(var(--bhh)*${pf}),calc(var(--bw)*${pw}))!important;white-space:nowrap;--pt:${T.t}">${pr0}</b><span class="tnm" style="top:${T.l[0]}%!important;height:${lh}%!important;left:${T.x[0]}%!important;right:${100-T.x[1]}%!important;font-size:min(calc(var(--bhh)*${nfh}),calc(var(--bw)*${nfw}))!important;${SP?'':`color:${T.t}!important`}">${nm0}</span>${hs}`; }
     if(s.k==='chance'||s.k==='chest'||s.k==='tax'){ const key=s.k==='tax'?(s.amt>=200?'tax1':'tax2'):s.k, ttl=s.k==='chance'?'CƠ HỘI':s.k==='chest'?'KHÍ VẬN':s.n.toUpperCase();
       return `<div class="spc"><b class="spt">${ttl}</b><img class="spm" src="assets/cells/${key}_m.webp?v=1" alt="" draggable="false">${s.k==='tax'?`<b class="taxp">${s.amt}</b>`:''}</div>`; }
     if(s.k==='go'||s.k==='jail'||s.k==='park'||s.k==='gojail') return `<img class="cornimg" src="assets/corners/${s.k}.webp?v=2" alt="${s.n}" draggable="false">`;
@@ -96,7 +96,7 @@ const TPUI=(()=>{
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      ASP=1.2; const sw=Math.round(Math.max(320,Math.min(400,W*.26))); bw=Math.floor(Math.max(200,Math.min(W-sw-60,(H-78)*ASP,1800)));
+      ASP=1.2; const sw=Math.round(Math.max(300,Math.min(360,W*.21))); bw=Math.floor(Math.max(200,Math.min(W-sw-34,(H-72)*ASP,2400)));
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
       side.style.display=''; side.style.width=sw+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
       side.classList.remove('two'); lf.style.width=bw+'px';
