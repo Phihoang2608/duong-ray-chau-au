@@ -60,6 +60,7 @@ const Table = (()=>{
   #tb-box.hero .tb-pc{animation:none!important}
   html body .tb-top #dm-fsbtn,html body .tb-top #dm-logbtn{font-size:0!important;overflow:hidden}html body .tb-top #dm-fsbtn::before{content:'⛶';font-size:17px}html body .tb-top #dm-logbtn::before{content:'📜';font-size:16px}html body .tb-top .dm-zbtns{display:inline-flex;gap:4px}
   html,body,*{-webkit-tap-highlight-color:transparent}
+  html body #tb-screen #tb-box.hero .tb-grid #l-bot{grid-column:1/-1}
   @media(max-width:600px) and (orientation:portrait){html body #tb-screen #tb-box .hr-go .tbtn,html body #tb-screen #tb-box .hr-go .tbtn.ghost{display:block;width:100%!important;box-sizing:border-box;text-align:center}}
   @media (min-width:900px),(max-height:480px) and (min-width:560px){
     html body #tb-screen #tb-box.hero{display:grid!important;grid-template-columns:minmax(400px,450px) 1fr;max-width:1040px!important;width:min(1040px,94vw)!important;min-height:0;padding:0!important;overflow:hidden!important;border-radius:28px!important;background:var(--th-bg,#2a0f14)!important;border:0!important;color:#fff!important}
@@ -408,7 +409,7 @@ const Table = (()=>{
   function leaveQuiet(){ try{ ROOM && ROOM.leave(); }catch(e){} ROOM=null; PEERS=[]; annKey=''; }
   function askLeave(){
     modal('Rời phòng?', MODE==='host'?'Bạn là <b>chủ phòng</b>. Khi bạn rời, ván tạm dừng cho tới khi bạn bấm <b>Vào lại phòng</b> ở menu.':MODE==='watcher'?'Bạn đang xem với tư cách khán giả, rời phòng sẽ không ảnh hưởng đến người chơi.':'Ghế của bạn vẫn được giữ; vắng quá 15 giây máy sẽ đánh thay. Bấm <b>Vào lại phòng</b> ở menu để quay lại.',
-      [{t:'Xác nhận rời phòng',pri:1,f:()=>{ if(MODE==='host' && S && !LOBBY) savedS=S; if(MODE!=='watcher') saveLast(MODE==='host'?'host':'guest'); leaveQuiet(); MODE='local'; S=null; menu(); }},{t:'Ở lại'}]);
+      [{t:'Xác nhận rời phòng',pri:1,f:()=>{ if(MODE==='host' && S && !LOBBY) savedS=S; if(MODE!=='watcher') saveLast(MODE==='host'?'host':'guest'); const wasGame=!!(S&&!LOBBY); leaveQuiet(); MODE='local'; S=null; if(!wasGame&&!savedS){ location.href=ROOTP+'index.html'; return; } menu(); }},{t:'Ở lại'}]);
   }
   function fresh(peer){ const p=peer&&PEERS.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt<25000); }
   function hostPeer(){ return PEERS.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
@@ -441,10 +442,10 @@ const Table = (()=>{
         <div class="tb-linkrow"><div class="tb-link">${esc(inviteLink())}</div><button class="tbtn tb-cpy" id="l-cplink">Sao chép link</button></div>
         <label>Người trong phòng (${people.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         ${optHtml('l')}
-        <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
+        <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start">Bắt đầu ván</button><button class="tbtn" id="l-bot">🤖 Chơi với máy</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
       $('#l-copy').onclick=()=>copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi bạn bè');
       $('#l-cpcode').onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); $('#l-cplink').onclick=()=>copyTxt(inviteLink(),'Đã sao chép link phòng');
-      $('#l-start').onclick=hostStart; $('#l-leave').onclick=askLeave;
+      $('#l-start').onclick=()=>hostStart(); if($('#l-bot')) $('#l-bot').onclick=()=>hostStart(true); $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. Chờ chủ phòng bắt đầu…</p><div class="spin"></div>`:'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>'}
         <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`,1);
@@ -459,10 +460,10 @@ const Table = (()=>{
     const inv=$('#l-inv'); if(inv){ if(P&&P.renderInvite) P.renderInvite(inv); else inv.innerHTML='<div class="mute">Đang tải…</div>'; }
     renderChat(); const f=$('#l-chatf'); if(f){ const i=f.querySelector('input'); if(cv) i.value=cv; if(cf) i.focus({preventScroll:true}); f.onsubmit=e=>{ e.preventDefault(); const v=i.value; i.value=''; if(!chatSend(v)) i.value=v; else { const n=$('#l-chatf input'); if(n){ n.value=''; n.focus({preventScroll:true}); } } }; }
     b.querySelectorAll('.tb-lchat .qk button').forEach(x=>x.onclick=()=>chatSend(x.dataset.q)); }
-  function hostStart(){ if($('#l-diff')) ls.set('bg-diff',$('#l-diff').value); optSave('l');
+  function hostStart(withBots){ if($('#l-diff')) ls.set('bg-diff',$('#l-diff').value); optSave('l');
     const gs=guests().slice(0, CFG.maxPlayers-1);
     const seats=[{name:myName(),pid:PID,peer:MYPEER}, ...gs.map(g=>({name:clean(g.presence.name), peer:g.peer, pid:String(g.presence.pid||'').slice(0,20)}))];
-    const nb=Math.min(+($('#l-bots')||{value:0}).value, CFG.maxPlayers-seats.length); for(let i=0;i<nb;i++) seats.push({name:(CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én'])[i], bot:true});
+    let nb=Math.min(+($('#l-bots')||{value:0}).value, CFG.maxPlayers-seats.length); if(withBots===true){ nb=Math.min(CFG.maxPlayers-seats.length, Math.max(CFG.minPlayers-seats.length, (CFG.defaultBots||2)-(seats.length-1))); if(nb<0) nb=0; } for(let i=0;i<nb;i++) seats.push({name:(CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én'])[i], bot:true});
     if (seats.length<CFG.minPlayers){ toast(`Cần ít nhất ${CFG.minPlayers} người chơi — hãy chờ thêm bạn bè vào phòng`); return; }
     gs.forEach(g=>lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0);
     LOBBY=false; startGame(seats,'host');
@@ -682,6 +683,6 @@ const Table = (()=>{
     b=document.createElement('div'); b.id='tb-rj'; b.innerHTML='<span>Mất kết nối phòng <b>'+esc(CODE||'')+'</b></span><button type="button">Vào lại phòng</button>'; document.body.appendChild(b);
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
   function rejoinChk(){ migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
-  function init(cfg){ CFG=cfg; try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})$/i); if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else menu(); const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); setTimeout(()=>{ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
+  function init(cfg){ CFG=cfg; try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})$/i); if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(!/^#(go-|mk-)/.test(h)&&!CFG.noAuto){ const b=$('#m-create'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); setTimeout(()=>{ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
   return { init, API, opt:getOpt };
 })();
