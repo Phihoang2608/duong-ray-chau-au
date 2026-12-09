@@ -32,7 +32,7 @@ const TPUI=(()=>{
     const band=bandBg?`<i class="bd" style="background:${bandBg}"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   function ownHTML(S){ let h=''; const cell=100/TOT, z=cell*.86; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const [r,c]=pos(i), sd=side(i), cx=(cst(c)+CW[c-1]/2)/TOT*100, cy=(cst(r)+CW[r-1]/2)/TOT*100; let x=cx,y=cy; const g=cell*.58;
       if(sd==='b') y=cst(r)/TOT*100-g*.55; else if(sd==='t') y=(cst(r)+CW[r-1])/TOT*100+g*.55; else if(sd==='l') x=(cst(c)+CW[c-1])/TOT*100+g*.55; else x=cst(c)/TOT*100-g*.55;
