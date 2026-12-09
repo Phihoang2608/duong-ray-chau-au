@@ -68,7 +68,7 @@ const DMUI=(()=>{
     const use3d=window.DM3D&&!window.DM3D.fail;
     let hMap='', hSel=''; if(use3d) hMap=`<div class="dm-map-wrap"><div class="dm-3d" id="dm3dSlot"></div>${endP}</div>`;
     else hMap=`<div class="dm-map-wrap"><div class="dm-map" id="dmTrail"><div class="mp-in" style="width:${E*W}px;height:${H}px">${A.mapBg(S.trail.slice(0,E),W,H,ys)}${stops}</div></div>${endP}</div>`;
-    if(myTurn&&!S.pend){ const hs=[...new Set(moves.map(m=>m.h))]; if(hs.length>1) hSel=`<div class="dm-hsel">Chọn người leo núi: ${hs.map(x=>`<button class="hb ${x===selH?'on':''}" data-hiker="${x}">${A.hiker(pcol(ME),18)} Người ${x+1} <small>(ở ${S.trail[P.h[x]]==='dau'?'Đầu đường':DM_SITE_N[S.trail[P.h[x]]]})</small></button>`).join('')}<span class="fire-st">${A.fire(P.fire,20)} Lửa trại ${P.fire?'còn cháy':'đã tắt'}</span></div>`; }
+    { let act=myTurn&&!S.pend; let hs=act?[...new Set(moves.map(m=>m.h))]:[]; if(hs.length<2&&P&&P.h&&P.h.length>1){ hs=P.h.map((_,i)=>i); act=false; } if(hs.length>1) hSel=`<div class="dm-hsel${act?'':' idle'}"${act?'':' style="opacity:.75;pointer-events:none"'}>Chọn người leo núi: ${hs.map(x=>`<button class="hb ${x===selH?'on':''}" data-hiker="${x}">${A.hiker(pcol(ME),18)} Người ${x+1} <small>(ở ${S.trail[P.h[x]]==='dau'?'Đầu đường':DM_SITE_N[S.trail[P.h[x]]]})</small></button>`).join('')}<span class="fire-st">${A.fire(P.fire,20)} Lửa trại ${P.fire?'còn cháy':'đã tắt'}</span></div>`; }
     /* ---- bảng hành động ---- */
     const hSheet=sheet(S,ME,P,myTurn);
     /* ---- hành trang ---- */
@@ -187,7 +187,7 @@ const DMUI=(()=>{
   const DIE_FACE=['rotateY(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
   function cube(f){ return `<div class="dcube"><div class="dc-in" data-f="${f}">${DM.DICE.map((d,i)=>`<div class="dc-f" style="transform:${DIE_FACE[i]} translateZ(34px)">${A.diceFace(i,i===2?24:26)}</div>`).join('')}</div></div>`; }
   const rc=sel=>{ const e=document.querySelector(sel); return e?e.getBoundingClientRect():null; };
-  function flyTok(from,to,k,delay){ if(!from||!to) return; const el=document.createElement('div'); el.className='dmfly'; const zz=Math.max(.55,Math.min(1,window.DM_Z||1)); const sz=Math.round(26*zz); el.style.width=el.style.height=sz+'px'; el.innerHTML=A.tok(k,sz);
+  function flyTok(from,to,k,delay){ return; if(!from||!to) return; const el=document.createElement('div'); el.className='dmfly'; const zz=Math.max(.55,Math.min(1,window.DM_Z||1)); const sz=Math.round(26*zz); el.style.width=el.style.height=sz+'px'; el.innerHTML=A.tok(k,sz);
     const x0=from.left+from.width/2-sz/2, y0=from.top+from.height/2-sz/2, x1=to.left+to.width/2-sz/2, y1=to.top+to.height/2-sz/2; Object.assign(el.style,{left:x0+'px',top:y0+'px'}); document.body.appendChild(el);
     el.animate([{transform:'translate(0,0) scale(.8)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1,offset:.12},{transform:`translate(${(x1-x0)*.5}px,${(y1-y0)*.5-18}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.85)`,opacity:1,offset:.92},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.7)`,opacity:0}],{duration:950,delay,easing:'ease-in-out',fill:'both'}).onfinish=()=>el.remove(); }
   function popBadge(to,k,n,delay){ if(!to) return; const b=document.createElement('div'); b.className='dmbadge'; b.innerHTML=A.tok(k,18)+'<b>+'+n+'</b>'; Object.assign(b.style,{left:(to.left+to.width*.55)+'px',top:(to.top+to.height*.2)+'px',animationDelay:delay+'ms'}); document.body.appendChild(b); setTimeout(()=>b.remove(),2300+delay); }
