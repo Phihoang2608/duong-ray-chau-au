@@ -1638,3 +1638,9 @@ html.dm-fit .dm-tmain>.dm-sheet{position:absolute!important;left:0;right:0;botto
 .dm-table .mp-end.go{box-shadow:0 0 0 3px #ffc83c,0 0 12px rgba(255,200,60,.6)!important}
 /* vùng chạm của lều rộng hơn nhiều so với hình */
 .dm-table .d3-b .d3-camp{padding:12px 18px!important;margin:0!important;background:none!important}
+
+/* bỏ vệt xanh nước biển khi chạm trên điện thoại */
+html,body,*{-webkit-tap-highlight-color:transparent}
+.dm-table,.dm-table *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dm-table button:focus,.dm-table [tabindex]:focus,.dm-table canvas:focus{outline:none}
+.dm-table ::selection{background:transparent}
