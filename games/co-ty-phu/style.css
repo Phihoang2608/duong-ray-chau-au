@@ -1105,3 +1105,16 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .tp .tbtn.big{font-size:21px;padding:11px 34px}
 .tp .tbtn:disabled,.ov .tbtn:disabled{filter:grayscale(.7) brightness(.85);transform:none!important}
 .side .bs .tbtn{font-size:15px;padding:7px 20px}
+
+/* XÚC XẮC nhìn từ trên xuống, nằm riêng phía dưới bảng chiếu; thẻ đất dời lên trên để không che */
+#cardp{align-items:flex-start!important;padding-top:calc(var(--bw)*.125)}
+.mid .dice{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(var(--bw)*.118);margin:0!important;min-height:0!important;height:auto!important;gap:calc(var(--bw)*.05)!important;perspective:none!important;z-index:3;--S:calc(var(--bw)*.082)}
+.td{width:var(--S);height:var(--S);position:relative;transform:rotate(var(--r));animation:tdr .7s cubic-bezier(.2,.8,.3,1.1) both}
+.td1{animation-delay:.07s}
+@keyframes tdr{0%{transform:translateY(calc(var(--S)*-1.4)) rotate(calc(var(--r) + 420deg)) scale(1.25);opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(var(--r)) scale(1)}}
+.td::before{content:"";position:absolute;left:8%;right:-6%;top:12%;bottom:-8%;border-radius:20%;background:#000b;filter:blur(calc(var(--S)*.08))}
+.tdf{position:absolute;inset:0;border-radius:20%;background:linear-gradient(145deg,#ffffff 0%,#fbf1d4 45%,#e6d199 100%);box-shadow:0 0 0 calc(var(--S)*.035) #d9a521,0 0 0 calc(var(--S)*.06) #7a4e0c,inset 0 calc(var(--S)*.04) 0 #fff,inset 0 calc(var(--S)*-.06) calc(var(--S)*.08) #b8801a77}
+.tdf::after{content:"";position:absolute;left:10%;right:10%;top:6%;height:34%;border-radius:999px;background:linear-gradient(180deg,#ffffffa8,#fff0);pointer-events:none}
+.tdf i{position:absolute;width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#4a4a4a,#050505 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #000,0 calc(var(--S)*.012) 0 #fff9}
+.tdf i.r{width:26%;height:26%;background:radial-gradient(circle at 38% 32%,#ff7a6a,#b3180f 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #5b0d0d,0 calc(var(--S)*.012) 0 #fff9}
+.cdbk{align-items:flex-start!important;padding-top:calc(var(--bw)*.115);box-sizing:border-box}

@@ -90,6 +90,8 @@ const TPUI=(()=>{
     if(sel>=0&&!wideNow){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${b.length?`<div class="row c shtop">${b.join('')}</div>`:''}${deed(S,sel,esc)}</div>`; }
     return ''; }
   const ORDER=['brown','lblue','pink','orange','red','yellow','green','dblue'], LIST=[...ORDER.flatMap(g=>TP.GROUPS[g]),5,15,25,35,12,28];
+  const PP={1:[[50,50]],2:[[27,27],[73,73]],3:[[27,27],[50,50],[73,73]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[27,25],[73,25],[27,50],[73,50],[27,75],[73,75]]};
+  function topDie(v,i){ return `<div class="td td${i}" style="--r:${i?-14:11}deg"><div class="tdf">${(PP[v]||[]).map(([x,y])=>`<i${v===1?' class="r"':''} style="left:${x}%;top:${y}%"></i>`).join('')}</div></div>`; }
   function landMini(S,i,esc){ const s=SQ[i],o=S.ow[i],h=S.hs[i]; const T=TILES[i], ik=[5,15,25,35].includes(+i)?'station':i; return `<div class="mc mt${sel===i?' on':''}${S.mg[i]?' mg':''}${o>=0?' ow':''}" data-a="sel" data-sq="${i}" style="--g:${colOf(s)}${o>=0?`;--o:${S.seats[o].color}`:''}"><img class="mtile" src="assets/tiles/${ik}.webp?v=16" alt="" draggable="false"><b class="mtp" style="color:${T?T.t:'#fff'}">${s.pr}D</b><b class="mtn" style="color:${T?T.t:'#fff'}">${s.n}</b>${h?`<span class="mhs"><img src="assets/homes/${h===5?'t':'h'}${o>=0?o%6:0}.webp?v=1" alt="" draggable="false">${h===5?'':`<b>${h}</b>`}</span>`:''}${o>=0?`<span class="mo">${esc(S.seats[o].name)}</span>`:''}</div>`; }
   function miniCards(S,esc,ME){
     const card=i=>landMini(S,i,esc);
@@ -132,7 +134,7 @@ const TPUI=(()=>{
     const wideSide=(W>=900)||(W>=640&&W/innerHeight>1.4); layout(wideSide,W); const bw=curBw;
     $('#cells').innerHTML=cellsHTML(S); $('#own').innerHTML=ownHTML(S);
     // dice
-    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.dice3(d[0],0)+A.dice3(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
+    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?topDie(d[0],0)+topDie(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     { const tv=$('#tvc'); if(tv){ const sq=S.seats[S.turn]; const act=S.phase==='over'?'Ván đấu đã kết thúc':(S.log[0]||'Ván Cờ Tỷ Phú bắt đầu'); tv.innerHTML=(play&&sq?`<span class="tvw"><i style="background:${sq.color}"></i>LƯỢT · <b>${esc(sq.name)}</b></span>`:'<span class="tvw">CỜ TỶ PHÚ</span>')+`<span class="tva">${esc(act)}</span>`; } }
