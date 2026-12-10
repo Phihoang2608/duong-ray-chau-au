@@ -36,8 +36,8 @@ const TPUI=(()=>{
     return h; }
   function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const [r,c]=pos(i), sd=side(i), cx=(cst(c)+CW[c-1]/2)/TOT*100, cy=(cst(r)+CW[r-1]/2)/TOT*100; let x=cx,y=cy,tf='-50%,-50%';
       if(sd==='b'){ y=cst(r)/TOT*100; tf='-50%,-100%'; } else if(sd==='t'){ y=(cst(r)+CW[r-1])/TOT*100; tf='-50%,0'; } else if(sd==='l'){ x=(cst(c)+CW[c-1])/TOT*100; tf='0,-50%'; } else { x=cst(c)/TOT*100; tf='-100%,-50%'; }
-      const hz=sd==='b'||sd==='t', n=S.hs[i], slots=n===5?'<img class="bk" src="assets/homes/bk.webp?v=1" alt="">':[0,1,2,3].map(k=>k<n?'<img src="assets/homes/bh.webp?v=1" alt="">':'<u></u>').join('');
-      h+=`<div class="oh ${hz?'hz':'vt'}${S.mg[i]?' mg':''}${i==11||i==39?' cu':''}${i==19||i==31?' cd':''}" style="left:${x}%;top:${y}%;transform:translate(${tf});--oc:${S.seats[o].color}"><div class="och"><img src="assets/homes/h${o%6}.webp?v=1" alt="" draggable="false"></div><div class="obd${n===5?' htl':''}">${slots}</div></div>`; }
+      const hz=sd==='b'||sd==='t', n=S.hs[i];
+      h+=`<div class="oh ${hz?'hz':'vt'} s${sd}${S.mg[i]?' mg':''}${i==11||i==39?' cu':''}${i==19||i==31?' cd':''}" style="left:${x}%;top:${y}%;transform:translate(${tf});--oc:${S.seats[o].color}"><img class="och" src="assets/homes/h${o%6}.webp?v=1" alt="" draggable="false">${n===5?'<img class="obk" src="assets/homes/bk.webp?v=1" alt="">':`<b class="${n?'':'z'}">${n}</b>`}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });

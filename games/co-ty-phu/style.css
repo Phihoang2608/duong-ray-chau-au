@@ -827,3 +827,24 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #own .oh.vt{height:8.2%!important}
 #own .oh.vt.cu{margin-top:calc(var(--bw)*-.05)}
 #own .oh.vt.cd{margin-top:calc(var(--bw)*.05)}
+/* ===== gọn: 1 nhà + số, dính liền ô đất ===== */
+.tp-board #mid.mid::after{box-shadow:inset 0 0 18px #000a!important}
+#own .oh{padding:0!important;gap:3px!important;display:flex!important;align-items:center;justify-content:center;background:var(--oc)!important;box-shadow:0 2px 4px #0008,inset 0 0 0 1.5px #fff6!important;overflow:visible!important;margin:0}
+#own .oh.hz{width:7.4%!important;height:calc(var(--bw)*.052)!important;flex-direction:row!important}
+#own .oh.vt{width:calc(var(--bw)*.052)!important;height:7.4%!important;flex-direction:column!important}
+#own .oh.sb{border-radius:9px 9px 0 0!important}
+#own .oh.st{border-radius:0 0 9px 9px!important}
+#own .oh.sl{border-radius:0 9px 9px 0!important}
+#own .oh.sr{border-radius:9px 0 0 9px!important}
+#own .oh .och{flex:none!important;width:auto!important;height:78%!important;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #000a)}
+#own .oh.vt .och{width:78%!important;height:auto!important}
+#own .oh b{font:bold calc(var(--bw)*.03)/1 "Times New Roman",serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+#own .oh b.z{opacity:.45}
+#own .oh .obk{height:80%;width:auto;filter:drop-shadow(0 1px 1px #000a)}
+#own .oh.vt .obk{height:auto;width:70%}
+#own .oh.vt.cu{margin-top:calc(var(--bw)*-.03)}
+#own .oh.vt.cd{margin-top:calc(var(--bw)*.03)}
+#own .oh.vt.cu{margin-top:calc(var(--bw)*-.065)}
+#own .oh.vt.cd{margin-top:calc(var(--bw)*.065)}
+#own .oh.vt .obk{height:auto;width:auto;max-width:78%;max-height:50%}
+#own .oh.hz .obk{max-height:80%}
