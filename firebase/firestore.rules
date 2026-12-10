@@ -2,14 +2,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Hồ sơ người chơi: ai đăng nhập cũng xem được (tìm bạn, bảng xếp hạng), chỉ chủ tài khoản được sửa
-    // Giới hạn tiến độ (prog): mỗi lần ghi chỉ được TĂNG sao/xu/EXP/tinh túy tuần trong mức hợp lý (giảm thì tự do vì còn tiêu xu).
+    // Giới hạn tiến độ (prog): mỗi lần ghi chỉ được TĂNG sao/xu (≤700, cách nhau ≥10 giây)/EXP/tinh túy tuần trong mức hợp lý (giảm thì tự do vì còn tiêu xu).
     // Chặn kiểu F12 đặt thẳng sao = 99999, xu = 1.000.000; giá trị phải là số, không phải chuỗi. Không thay được việc tính thưởng ở máy chủ.
     function pv(d, k) { return ('prog' in d && d.prog is map) ? d.prog.get(k, 0) : 0; }
     function numOk(d, k, mx) { return pv(d, k) is number && pv(d, k) >= 0 && pv(d, k) <= mx; }
     function progOk(n) { return numOk(n, 'rp', 3000) && numOk(n, 'xu', 1000000) && numOk(n, 'xp', 500000) && numOk(n, 'wes', 100000) && numOk(n, 'pwes', 100000); }
     function progStep(n, o) {
-      return pv(n, 'rp') - pv(o, 'rp') <= 40 && pv(n, 'xu') - pv(o, 'xu') <= 3000
-        && pv(n, 'xp') - pv(o, 'xp') <= 4000 && pv(n, 'wes') - pv(o, 'wes') <= 400;
+      return pv(n, 'rp') - pv(o, 'rp') <= 40 && pv(n, 'xu') - pv(o, 'xu') <= 700
+        && pv(n, 'xp') - pv(o, 'xp') <= 4000 && pv(n, 'wes') - pv(o, 'wes') <= 400 && xuTime(n, o);
+    }
+    // Ví xu: mỗi lần xu TĂNG phải ghi kèm prog.xt = giờ máy chủ và cách lần tăng trước ít nhất 10 giây.
+    // Lần ghi không tăng xu thì không được sửa prog.xt (tránh lùi mốc giờ để lách).
+    function hasXt(d) { return 'prog' in d && d.prog is map && 'xt' in d.prog; }
+    function xuTime(n, o) {
+      return pv(n, 'xu') <= pv(o, 'xu')
+        ? pv(n, 'xt') == pv(o, 'xt')
+        : (hasXt(n) && n.prog.xt == request.time && (!hasXt(o) || request.time > o.prog.xt + duration.value(10, 's')));
     }
     match /users/{uid} {
       allow read: if request.auth != null;

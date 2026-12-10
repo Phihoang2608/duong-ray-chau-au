@@ -199,7 +199,18 @@
   function rollWeek(g){ const w=weekId(); if(g.wk!==w){ if(g.wk){ g.pwk=g.wk; g.pwxp=g.wxp||0; g.pwes=g.wes||0; g.pwC=0; } g.wk=w; g.wxp=0; g.wes=0; } }
   const SNOW='<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px"><g stroke="#3fa9dd" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M12 3l-1.8 1.8M12 3l1.8 1.8M12 21l-1.8-1.8M12 21l1.8-1.8"/></g></svg>';
   function G(){ const pr=P.prof||{}; const g=pr.prog=pr.prog||{}; g.xp=g.xp||0; g.xu=g.xu||0; g.own=g.own||[]; g.ach=g.ach||{}; g.ws=g.ws||0; g.onw=g.onw||0; g.streak=g.streak||0; return g; }
-  function save(){ if(!P.user||!P.db) return; try{ P.db.collection('users').doc(P.user.uid).set({prog:G()},{merge:true}).catch(()=>{}); }catch(e){} }
+  /* Lưu tiến độ. Luật Firebase chỉ cho xu TĂNG tối đa 700 mỗi lần ghi và cách lần tăng trước ít nhất 10 giây (mốc giờ máy chủ prog.xt).
+     Vì vậy xu tăng được gửi dần: mỗi 12 giây tối đa +700, phần còn lại gửi ở lần sau (số xu trên máy vẫn hiện đủ). */
+  const XU_STEP=700, XT_MS=12000; let srvXu=null, xuTm=null, xuTry=0;
+  const lastXt=()=>{ try{ return +localStorage.getItem('pbg-xt:'+P.user.uid)||0; }catch(e){ return 0; } };
+  function save(){ if(!P.user||!P.db) return; try{ const g=G(); if(srvXu==null) srvXu=g.xu;
+    const d=Object.assign({},g); delete d.xt; delete d.tt; let more=0;
+    if(d.xu>srvXu){ const wait=XT_MS-(Date.now()-lastXt());
+      if(wait>0){ d.xu=srvXu; more=wait; }
+      else { d.xu=Math.min(d.xu,srvXu+XU_STEP); if(d.xu<g.xu) more=XT_MS; const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue; if(FV&&FV.serverTimestamp) d.xt=FV.serverTimestamp(); try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(e){} } }
+    const prev=srvXu; srvXu=d.xu;
+    P.db.collection('users').doc(P.user.uid).set({prog:d},{merge:true}).then(()=>{ xuTry=0; }).catch(e=>{ srvXu=prev; if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } });
+    if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){} }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
   function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
   function curFrame(prog){ prog=prog||G(); if(prog.fr) return prog.fr; return 'f'+Math.max(1,rtier(prog).uk); }
@@ -507,7 +518,7 @@
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
-  function start(){ const g=G(); rollWeek(g); markDay();
+  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
     if(g.rkb==null){ g.rkb=rOrd(rtier(g)); save(); }
     try{ betSettleOld(); }catch(e){} applySkins(); clockSync(); decay(); pendingLoss(); refresh(); checkAch(); schedChest();
