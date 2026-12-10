@@ -24,38 +24,38 @@ const TP=(()=>{
   SQ.forEach((s,i)=>{ s.i=i; });
   const CHANCE=[
     {t:'Tiến thẳng tới Phố Cổ Hà Nội.',mv:39},
-    {t:'Tiến tới ô XUẤT PHÁT và nhận 200.',mv:0},
-    {t:'Tiến tới Đà Lạt. Nếu đi qua XUẤT PHÁT, nhận 200.',mv:24},
-    {t:'Tiến tới Hải Phòng. Nếu đi qua XUẤT PHÁT, nhận 200.',mv:11},
+    {t:'Tiến tới ô XUẤT PHÁT, nhận 200D.',mv:0},
+    {t:'Tiến tới Đà Lạt. Nếu đi qua XUẤT PHÁT, nhận 200D.',mv:24},
+    {t:'Tiến tới Hải Phòng. Nếu đi qua XUẤT PHÁT, nhận 200D.',mv:11},
     {t:'Tiến tới công ty điện nước gần nhất. Chưa có chủ thì được mua. Có chủ thì tung xúc xắc và trả chủ 10 lần số xúc xắc.',nu:1},
     {t:'Tiến tới ga gần nhất. Chưa có chủ thì được mua. Có chủ thì trả chủ gấp đôi tiền thuê.',nr:1},
     {t:'Tiến tới ga gần nhất. Chưa có chủ thì được mua. Có chủ thì trả chủ gấp đôi tiền thuê.',nr:1},
-    {t:'Đổ tiền! Ngân hàng tung tiền lên trời, mỗi người chộp được ngẫu nhiên từ 0 đến 100.',grab:1},
+    {t:'Đổ tiền! Ngân hàng tung tiền lên trời, mỗi người chộp được ngẫu nhiên từ 0 đến 100D.',grab:1},
     {t:'Thẻ ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
     {t:'Lùi lại 3 ô.',back:3},
-    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200.',jail:1},
-    {t:'Sửa chữa chung toàn bộ nhà đất: mỗi nhà trả 25, mỗi khách sạn trả 100.',rep:[25,100]},
-    {t:'Phạt chạy quá tốc độ. Trả 15.',pay:15},
-    {t:'Đi chuyến tàu tới Ga Hà Nội. Nếu đi qua XUẤT PHÁT, nhận 200.',mv:5},
-    {t:'Bạn được bầu làm chủ tịch. Trả mỗi người chơi 50.',each:-50},
-    {t:'Khoản vay xây dựng đáo hạn. Nhận 150.',gain:150}];
+    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
+    {t:'Sửa chữa nhà đất: mỗi nhà trả 25D, mỗi khách sạn trả 100D.',rep:[25,100]},
+    {t:'Phạt chạy quá tốc độ: nộp 15D.',pay:15},
+    {t:'Đi chuyến tàu tới Ga Hà Nội. Nếu đi qua XUẤT PHÁT, nhận 200D.',mv:5},
+    {t:'Bạn được bầu làm chủ tịch: trả mỗi người chơi 50D.',each:-50},
+    {t:'Khoản vay xây dựng đáo hạn: nhận 150D.',gain:150}];
   const CHEST=[
-    {t:'Tiến tới ô XUẤT PHÁT và nhận 200.',mv:0},
-    {t:'Ngân hàng nhầm có lợi cho bạn. Nhận 200.',gain:200},
-    {t:'Phí bác sĩ. Trả 50.',pay:50},
-    {t:'Bán cổ phiếu, bạn nhận 50.',gain:50},
+    {t:'Tiến tới ô XUẤT PHÁT, nhận 200D.',mv:0},
+    {t:'Ngân hàng tính nhầm có lợi cho bạn: nhận 200D.',gain:200},
+    {t:'Trả phí bác sĩ 50D.',pay:50},
+    {t:'Bán cổ phiếu, nhận 50D.',gain:50},
     {t:'Thẻ ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
-    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200.',jail:1},
-    {t:'Quỹ nghỉ lễ đáo hạn. Nhận 100.',gain:100},
-    {t:'Hoàn thuế thu nhập. Nhận 20.',gain:20},
-    {t:'Hôm nay là sinh nhật bạn! Mỗi người chơi tặng bạn 10.',each:10},
-    {t:'Bảo hiểm nhân thọ đáo hạn. Nhận 100.',gain:100},
-    {t:'Viện phí. Trả 100.',pay:100},
-    {t:'Học phí. Trả 50.',pay:50},
-    {t:'Nhận 25 tiền phí tư vấn.',gain:25},
-    {t:'Bạn bị thu phí sửa đường: mỗi nhà trả 40, mỗi khách sạn trả 115.',rep:[40,115]},
-    {t:'Bạn đạt giải nhì cuộc thi sắc đẹp. Nhận 10.',gain:10},
-    {t:'Bạn được thừa kế 100.',gain:100}];
+    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
+    {t:'Quỹ nghỉ lễ đáo hạn: nhận 100D.',gain:100},
+    {t:'Được hoàn thuế thu nhập: nhận 20D.',gain:20},
+    {t:'Sinh nhật bạn! Mỗi người chơi tặng bạn 10D.',each:10},
+    {t:'Bảo hiểm nhân thọ đáo hạn: nhận 100D.',gain:100},
+    {t:'Trả viện phí 100D.',pay:100},
+    {t:'Trả học phí 50D.',pay:50},
+    {t:'Nhận 25D tiền phí tư vấn.',gain:25},
+    {t:'Phí sửa đường: mỗi nhà trả 40D, mỗi khách sạn trả 115D.',rep:[40,115]},
+    {t:'Bạn đạt giải nhì cuộc thi sắc đẹp: nhận 10D.',gain:10},
+    {t:'Bạn được thừa kế 100D.',gain:100}];
   const DECKS={chance:CHANCE,chest:CHEST};
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const rd=()=>1+Math.floor(Math.random()*6);
@@ -70,7 +70,7 @@ const TP=(()=>{
   const alive=S=>S.seats.map((_,i)=>i).filter(i=>!S.bk[i]);
   const log=(S,m)=>{ S.log.unshift(m); if(S.log.length>60) S.log.length=60; };
   const nm=(S,i)=>S.seats[i].name;
-  const fmt=n=>'$'+n;
+  const fmt=n=>n+'D';
   const grp=(S,p,g)=>GROUPS[g].every(i=>S.ow[i]===p);
   const count=(S,p,arr)=>arr.filter(i=>S.ow[i]===p).length;
   function rentOf(S,sq,dsum,mult){
@@ -94,7 +94,7 @@ const TP=(()=>{
   function worth(S,p){ let w=S.cash[p]; for(let i=0;i<40;i++) if(S.ow[i]===p){ const s=SQ[i]; w+=S.mg[i]?0:s.pr/2; if(s.hc) w+=S.hs[i]*s.hc/2; } return w; }
 
   /* ---- di chuyển ---- */
-  function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
+  function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
   function goJail(S,p){ S.pos[p]=JAIL; S.jail[p]=0; S.dbl=false; S.doubles=0; log(S,'🚔 '+nm(S,p)+' vào tù.'); S.forceEnd=1; }
   function draw(S,p,deck){
     const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,seat:p,n:(S.card?S.card.n:0)+1};
@@ -204,7 +204,7 @@ const TP=(()=>{
           log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+', vẫn ở trong tù.'); S.step='end'; S.dbl=false; return true; }
         S.dbl=dbl; if(dbl) S.doubles++; else S.doubles=0;
         if(S.doubles>=3){ log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+' đôi lần thứ ba, vào tù!'); goJail(S,p); finishAct(S); return true; }
-        const old=S.pos[p]; S.pos[p]=(old+a1+b1)%40; if(S.pos[p]<old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200.'); }
+        const old=S.pos[p]; S.pos[p]=(old+a1+b1)%40; if(S.pos[p]<old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); }
         log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+(dbl?' (đôi)':'')+', đến '+SQ[S.pos[p]].n+'.'); land(S,p,{}); finishAct(S); return true; }
       if(mt==='end'&&S.rolled&&false) return false;
       return false; }
