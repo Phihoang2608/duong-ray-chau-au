@@ -188,7 +188,7 @@ const TPUI=(()=>{
   function goBonus(k){ const S=curS; if(!S||S.bk[k]) return; const cell=document.querySelector('#cells .c[data-sq="0"]'), pb=document.querySelectorAll('#hud .pb')[k]; holdUntil=Math.max(holdUntil,Date.now()+3600); showBanner('Chúc mừng! Nhận 200D','gold',3000); fireworks(3200); snd('cash');
     if(cell&&pb){ setTimeout(()=>{ coinBurst(cell.getBoundingClientRect(),pb.getBoundingClientRect(),9,()=>{ pb.classList.remove('paid'); void pb.offsetWidth; pb.classList.add('paid'); snd('cash'); const f=document.createElement('div'); f.className='cashfly up'; f.textContent='+200D'; pb.appendChild(f); setTimeout(()=>f.remove(),1600); }); },800); }
     setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },3700); }
-  window.__cardMoney=cardMoney; window.__goBonus=goBonus; window.__jailFx=(k)=>jailFx(k);
+  window.__cardMoney=cardMoney; window.__landCard=landCard; window.__goBonus=goBonus; window.__jailFx=(k)=>jailFx(k);
   function jailFx(k){ const S=curS; if(!S) return; holdUntil=Math.max(holdUntil,Date.now()+3200); showBanner(S.seats[k].name+' vào tù!','red',2600); snd('pop'); const bd=$('#bd'); if(bd){ const sr=document.createElement('div'); sr.id='siren'; bd.appendChild(sr); setTimeout(()=>sr.remove(),2800); }
     const cell=document.querySelector('#cells .c[data-sq="10"]'); if(cell){ const r=cell.getBoundingClientRect(), cg=document.createElement('div'); cg.className='cage'; cg.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`; document.body.appendChild(cg); setTimeout(()=>{ cg.classList.add('out'); },2100); setTimeout(()=>cg.remove(),2700); }
     setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },3250); }
