@@ -1641,3 +1641,8 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 #hud .pb .pbn{font-size:16px!important;overflow:visible;text-overflow:clip}
 #hud .pb .pbm{min-width:88px}
 #hud .pb .pbl{max-height:calc(var(--bw)*.16)}
+/* v47: ván nhiều người — thẻ người không đến lượt gọn hơn để nhật ký không bị đẩy xuống */
+#hud .pb:not(.turn){padding:4px 12px!important;margin-bottom:6px!important}
+#hud .pb:not(.turn) .pbr{min-height:42px}
+#hud .pb:not(.turn) .pbl{max-height:calc(var(--bw)*.05)}
+#hud .pb.turn .pbl{max-height:calc(var(--bw)*.13)}
