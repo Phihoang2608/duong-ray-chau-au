@@ -21,21 +21,21 @@ const XDUI=(()=>{
       h+=`<div class="seatbox ${S.turn===i?'turn':''} ${S.phase!=='bet'&&!S.bet[i]?'out':''}" style="left:${P.x}%;top:${P.y}%">
         <div class="cards">${hd.map((c,k)=>vis?Cards.face(c,'deal',k):Cards.back('deal',k)).join('')}</div>${tag}
         <div class="nm">${api.avatar(p.name,i)}<b>${api.esc(p.name)}</b>${mine?' (bạn)':''}${left!=null?` <span class="tmr">${left}</span>`:''}</div>
-        <div class="sub">${S.coins[i]} xu${S.bet[i]?` · cược ${S.bet[i]}`:''}${S.phase==='bet'?(S.ready[i]?' · sẵn sàng':''):''}</div>
+        <div class="sub">${S.coins[i]} phỉnh${S.bet[i]?` · cược ${S.bet[i]}`:''}${S.phase==='bet'?(S.ready[i]?' · sẵn sàng':''):''}</div>
         ${S.bet[i]?`<div class="betc">${Cards.chip(S.bet[i])}</div>`:''}</div>`; });
     const st = S.phase==='bet'?`Đặt cược — còn <b class="cd">${Math.max(0,Math.ceil((XD_BET_MS-(t-S.phaseAt))/1000))}</b> giây`:S.phase==='play'?(S.turn===ME?'Lượt của bạn: Rút thêm hay Dằn?':'Đang chờ '+api.esc(S.seats[S.turn]?S.seats[S.turn].name:'')):S.phase==='dealer'?'Nhà cái đang rút bài…':'Kết quả ván '+S.round;
     h+=`<div class="center"><div class="st">${st}</div></div></div>`;
     if (ME>=0){ const hd=S.hands[ME], v=XD.val(hd), my=S.phase==='play'&&S.turn===ME;
       if (S.phase==='bet') h+=`<div class="ctrl"><div class="chips">${XD_CHIPS.map(c=>`<button class="ch ${c===chip?'on':''}" data-chip="${c}" ${S.coins[ME]<c||S.ready[ME]?'disabled':''}>${Cards.chip(c)}</button>`).join('')}</div>
-        <div class="btns"><span>Xu: <b>${S.coins[ME]}</b> · Cược: <b>${S.bet[ME]}</b></span><button class="tbtn" data-a="bet" ${S.ready[ME]||S.coins[ME]<chip?'disabled':''}>Đặt thêm ${chip}</button><button class="tbtn" data-a="clear" ${S.ready[ME]||!S.bet[ME]?'disabled':''}>Huỷ</button><button class="tbtn pri" data-a="ready" ${S.ready[ME]||!S.bet[ME]?'disabled':''}>Chia bài</button><button class="tbtn" data-a="skip" ${S.ready[ME]?'disabled':''}>Ngồi xem ván này</button></div></div>`;
+        <div class="btns"><span>Phỉnh: <b>${S.coins[ME]}</b> · Cược: <b>${S.bet[ME]}</b></span><button class="tbtn" data-a="bet" ${S.ready[ME]||S.coins[ME]<chip?'disabled':''}>Đặt thêm ${chip}</button><button class="tbtn" data-a="clear" ${S.ready[ME]||!S.bet[ME]?'disabled':''}>Huỷ</button><button class="tbtn pri" data-a="ready" ${S.ready[ME]||!S.bet[ME]?'disabled':''}>Chia bài</button><button class="tbtn" data-a="skip" ${S.ready[ME]?'disabled':''}>Ngồi xem ván này</button></div></div>`;
       else h+=`<div class="ctrl"><div class="btns"><span>${hd.length?'Bài của bạn: <b>'+XD.label(hd)+'</b>':'Bạn ngồi xem ván này'}</span>
         <button class="tbtn pri" data-a="hit" ${my&&hd.length<5&&v<=21?'':'disabled'}>Rút thêm</button><button class="tbtn" data-a="stand" ${my&&(v>=16||hd.length>=5)?'':'disabled'}>${v>=16||hd.length>=5?'Dằn':'Dằn (cần đủ 16)'}</button></div></div>`;
     }
-    h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng xu ảo để giải trí, không quy đổi thành tiền.</p>`;
-    root.innerHTML=h; Oval.adapt(root,{theme:'xidach', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Xu', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
+    h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Phỉnh đổi từ xu trong ví: 1 xu = 100 phỉnh. Rời bàn, phỉnh còn lại đổi ngược ra xu. Chỉ để giải trí, không quy đổi thành tiền thật.</p>`;
+    root.innerHTML=h+(window.PBGbet?PBGbet({game:'xi-dach',name:'Xì Dách',S,ME,api,chips:S.coins,min:10}):''); Oval.adapt(root,{theme:'xidach', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Phỉnh', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
     const key=S.round+S.phase+S.turn+S.dealer.length+S.hands.map(x=>x.length).join();
     if(key!==last){ last=key; if(S.phase==='play'||S.phase==='dealer') SFX.flip(); if(S.phase==='play'&&S.turn===ME) SFX.turn();
-      if(S.phase==='result'&&S.res&&S.res[ME]){ const d=S.res[ME].d; if(d>0){ SFX.reward(); api.toast('Bạn thắng +'+d+' xu!',true); FX.confetti(innerWidth/2, innerHeight*.6, 60); } else if(d<0){ SFX.error(); api.toast('Bạn thua '+(-d)+' xu'); } else api.toast('Hoà'); } }
+      if(S.phase==='result'&&S.res&&S.res[ME]){ const d=S.res[ME].d; if(d>0){ SFX.reward(); api.toast('Bạn thắng +'+d+' phỉnh!',true); FX.confetti(innerWidth/2, innerHeight*.6, 60); } else if(d<0){ SFX.error(); api.toast('Bạn thua '+(-d)+' phỉnh'); } else api.toast('Hoà'); } }
   }
   function tickView(S,ME,api){ if(!root) return; const t=api.now(); const c=root.querySelector('.cd'); if(c) c.textContent=Math.max(0,Math.ceil((XD_BET_MS-(t-S.phaseAt))/1000)); const m=root.querySelector('.tmr'); if(m) m.textContent=Math.max(0,20-Math.floor((t-S.turnAt)/1000)); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const c=e.target.closest('[data-chip]'); if(c&&!c.disabled){ chip=+c.dataset.chip; SFX.pop(); render(S,api.me(),api); return; }
