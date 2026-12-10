@@ -127,7 +127,7 @@ const TPUI=(()=>{
       const od=document.getElementById('tb-ord'); if(od&&(od.parentNode!==side||od.nextSibling!==br)) side.insertBefore(od,br);
     } else {
       side.style.display='none'; side.classList.remove('two');
-      { const od=document.getElementById('tb-ord'); if(od&&od.parentNode!==document.body) document.body.appendChild(od); }
+      { const od=document.getElementById('tb-ord'), tp=document.querySelector('.tb-top'); if(od&&tp){ if(od.parentNode!==tp){ const h1=tp.querySelector('h1'); tp.insertBefore(od,h1||tp.firstChild); } } else if(od&&od.parentNode!==document.body) document.body.appendChild(od); }
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
       ASP=1; bw=Math.floor(Math.max(150,Math.min(W-6,760,H-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
     }

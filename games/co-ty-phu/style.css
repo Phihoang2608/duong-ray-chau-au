@@ -1188,3 +1188,9 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .tp .tbtn:disabled,.ov .tbtn:disabled{filter:grayscale(.8) brightness(.7)}
 .tp .tbtn.big{font-size:22px;padding:13px 38px 15px}
 .mid .tvact{gap:calc(var(--bw)*.03)}
+
+/* ĐIỆN THOẠI: bỏ chữ Cờ Tỷ Phú, thanh thứ tự lượt nằm trong thanh trên cùng, không che bàn cờ */
+@media(max-width:999px){
+body.ingame .tb-top h1{display:none!important}
+body.ingame .tb-top #tb-ord{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;order:-1;flex:1 1 100%;max-width:100%;justify-content:center;margin:0 0 2px;font-size:13px;pointer-events:none}
+}
