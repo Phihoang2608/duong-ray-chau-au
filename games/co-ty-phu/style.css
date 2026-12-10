@@ -1527,3 +1527,19 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .dd.pop .dr span .dhi:first-of-type{margin-left:3px!important}
 .dd.pop .dr span .dhi.kh{height:24px!important;margin:-4px 0 -4px 3px!important}
 .dd.pop .dr span i{min-width:12px!important;height:12px!important;font-size:10px!important}
+
+/* ===== DIEN THOAI: nhe may (het lag) + thanh nut chung 1 hang ===== */
+@media (max-width:760px),(pointer:coarse){
+  .tp-board .led i{animation:none!important;opacity:.95;box-shadow:0 0 calc(var(--bw)*.005) var(--c)!important;filter:none!important}
+  .tp-board::before{animation:none!important;filter:none!important}
+  .tkn.act,.tkn.act:has(.tkimg){will-change:transform}
+  .tb-top,.tb-modal,.tb-panel,#tb-ord{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .tb-bg,.tb-bg i{display:none!important}
+}
+@media (max-width:760px){
+  html body .tb-top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:4px 6px!important;min-height:0!important}
+  html body .tb-top>.tbtn,html body .tb-top>#pbgv,html body .tb-top>.dm-zbtns{order:1!important;flex:0 0 auto!important}
+  html body .tb-top>.tbtn,html body .tb-top button.tbtn{width:min(36px,calc((100vw - 60px)/10))!important;height:min(36px,calc((100vw - 60px)/10))!important;margin:0!important}
+  html body .tb-top>#tb-ord{order:5!important;flex:1 1 100%!important;margin:0!important}
+  html body .tb-top>h1{display:none!important}
+}
