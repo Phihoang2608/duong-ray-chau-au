@@ -1118,3 +1118,18 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .tdf i{position:absolute;width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#4a4a4a,#050505 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #000,0 calc(var(--S)*.012) 0 #fff9}
 .tdf i.r{width:26%;height:26%;background:radial-gradient(circle at 38% 32%,#ff7a6a,#b3180f 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #5b0d0d,0 calc(var(--S)*.012) 0 #fff9}
 .cdbk{align-items:flex-start!important;padding-top:calc(var(--bw)*.115);box-sizing:border-box}
+
+/* xúc xắc lăn ở GIỮA bàn; khi có thẻ hiện lên thì tự lùi xuống dưới thẻ */
+.mid .dice{top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;--S:calc(var(--bw)*.1)!important;gap:calc(var(--bw)*.06)!important;transition:top .35s,transform .35s}
+.bi:has(#cardp .cdbk) .mid .dice{top:auto!important;bottom:calc(var(--bw)*.118)!important;transform:translateX(-50%)!important;--S:calc(var(--bw)*.082)!important}
+@keyframes tdr{0%{transform:translate(calc(var(--S)*-2.4),calc(var(--S)*-1.6)) rotate(calc(var(--r) + 540deg)) scale(1.3);opacity:0}35%{opacity:1;transform:translate(calc(var(--S)*.5),calc(var(--S)*.4)) rotate(calc(var(--r) + 300deg)) scale(1.1)}65%{transform:translate(calc(var(--S)*-.25),calc(var(--S)*-.2)) rotate(calc(var(--r) + 110deg)) scale(1.04)}100%{transform:none;transform:rotate(var(--r)) scale(1)}}
+
+/* nút Mua / Đấu giá nằm ngay trên bảng chiếu, không còn khung phủ */
+.mid .tvact{position:absolute;left:4%;right:4%;bottom:calc(var(--bw)*.115);display:flex;justify-content:center;gap:calc(var(--bw)*.018);flex-wrap:wrap;z-index:5;pointer-events:auto}
+.mid .tvact:empty{display:none}
+.mid .tvact .tbtn{font-size:calc(var(--bw)*.026)!important;padding:calc(var(--bw)*.011) calc(var(--bw)*.03)!important}
+.mid .tvact .tbtn.big{font-size:calc(var(--bw)*.032)!important}
+.bi:has(#tvact:not(:empty)) .mid .dice{display:none}
+.bi:has(#tvact:not(:empty)) #cardp{display:none}
+.mid .tva{font-size:calc(var(--bw)*.02)}
+.mid .tvact{bottom:auto;top:50%;transform:translateY(-50%)}
