@@ -1566,3 +1566,42 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .slog div:first-child{color:#d9ccaa}
 .slog .lb{border-left-color:#3fb37a!important}.slog .lh{border-left-color:#e2a23a!important}.slog .lt{border-left-color:#6aa8ff!important}.slog .lr{border-left-color:#e0605a!important}.slog .lc{border-left-color:#b78cf0!important}
 .sh4{letter-spacing:.14em;color:var(--tp-gold)}
+
+/* ===== v45: DESIGN TOKENS — hệ thống giao diện thống nhất ===== */
+:root{
+ --ds-bg:#0b4a36;            /* xanh ngọc lục bảo đậm: nền chính */
+ --ds-panel:#2a1410;         /* nâu đỏ trầm: nền bảng thông tin */
+ --ds-panel-2:#3a1d17;
+ --ds-gold:#e2c06a;          /* vàng kim / champagne: màu nhấn */
+ --ds-gold-soft:#f1dfae;
+ --ds-ink:#f6ecd2;           /* kem sáng: chữ chính */
+ --ds-ink-dim:#cdbf9c;
+ --ds-line:#e2c06a40;
+ --ds-r:12px;--ds-r-sm:8px;  /* bo góc thống nhất */
+ --ds-sh:0 2px 6px #0006;    /* bóng đổ tiết chế */
+ --ds-gap:10px;
+ --ds-font:"Times New Roman","Noto Serif",Georgia,serif;
+ --ds-t:.22s ease;
+}
+.stage.ws #side,aside.side{font-family:var(--ds-font);color:var(--ds-ink)}
+/* thẻ người chơi: cùng nền, cùng bo góc; người đang chơi nổi bật, còn lại dịu */
+#hud .pb{background:var(--ds-panel)!important;border:1px solid var(--ds-line)!important;border-radius:var(--ds-r)!important;box-shadow:none!important;color:var(--ds-ink);padding:10px 12px!important;margin:0 0 var(--ds-gap)!important;opacity:.82;transition:opacity var(--ds-t),border-color var(--ds-t)}
+#hud .pb.turn{opacity:1;background:var(--ds-panel-2)!important;border:2px solid var(--ds-gold)!important;box-shadow:var(--ds-sh)!important}
+#hud .pb.bk{opacity:.4}
+/* tiền: thông tin nổi bật nhất */
+.stage.ws #hud .pb .pbm u{font-size:30px!important;color:var(--ds-gold-soft);text-decoration:none;font-weight:bold;letter-spacing:.01em}
+.stage.ws #hud .pb .pbm .xu{width:26px!important;height:26px!important}
+#hud .pb .pbn{color:var(--ds-ink);font-size:17px}
+#hud .pb:not(.turn) .pbm u{font-size:24px!important;color:var(--ds-ink)}
+/* biểu tượng tài sản đồng nhất */
+#hud .pb .pbh span{display:inline-flex;align-items:center;gap:4px;font-size:15px;color:var(--ds-ink-dim)}
+#hud .pb .pbh img{width:20px;height:20px;object-fit:contain}
+/* tiêu đề mục */
+.sh4{font-family:var(--ds-font);color:var(--ds-gold);border-color:var(--ds-line)}
+/* nút: cùng kích thước, bo góc, trạng thái rõ */
+.stage.ws .tbtn,#bar .tbtn{border-radius:var(--ds-r-sm)!important;min-height:44px;font-family:var(--ds-font);transition:transform var(--ds-t),filter var(--ds-t)}
+.tbtn:disabled{opacity:.4;filter:grayscale(.6)!important;cursor:not-allowed}
+.tbtn:not(:disabled):active{transform:scale(.97)}
+/* thông báo mới nhất: cùng ngôn ngữ màu */
+.stage.ws #ntc{border-radius:var(--ds-r)!important;border:1px solid var(--ds-gold)!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
