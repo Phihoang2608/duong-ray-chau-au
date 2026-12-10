@@ -1419,3 +1419,6 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .lc .lcr .on{box-shadow:0 0 0 .4cqw #fff9!important}
 .lc .lcb img{border-radius:calc(var(--bw)*.02)!important;border-color:var(--gc)!important}
 .lc .lcf{border-radius:calc(var(--bw)*.02)!important;border:0!important}
+.lc .lci{left:1.6%!important;right:1.6%!important;top:2.2%!important;bottom:2.2%!important;padding:1.4cqw!important}
+.lc{box-shadow:0 calc(var(--bw)*.012) calc(var(--bw)*.035) #000a!important}
+#cardp .cdbk.hitc{animation:hitc .5s}@keyframes hitc{0%,100%{transform:none}25%{transform:translateX(-8px) rotate(-1.5deg)}75%{transform:translateX(8px) rotate(1.5deg)}}
