@@ -108,7 +108,7 @@ const TPUI=(()=>{
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(280,innerHeight-topH-2);
     const stage=$('#stage'), side=$('#side'), hd=$('#hud'), br=$('#bar'), lf=$('.left',root), bd=$('#bd');
-    root.style.height=H+'px'; root.style.overflow='hidden'; fsBtn(); stage.classList.toggle('ws',wideSide);
+    root.style.height=H+'px'; root.style.overflowX='hidden'; root.style.overflowY=wideSide?'hidden':'auto'; fsBtn(); stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
       ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-12)/1.03,(H-6)/.86,2600))); const sw=Math.max(300,W-Math.round(bw*1.03)-12);
@@ -120,7 +120,7 @@ const TPUI=(()=>{
       side.style.display='none'; side.classList.remove('two');
       { const od=document.getElementById('tb-ord'); if(od&&od.parentNode!==document.body) document.body.appendChild(od); }
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
-      ASP=1; bw=Math.floor(Math.max(150,Math.min(W-6,760,H-hd.offsetHeight-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
+      ASP=1; bw=Math.floor(Math.max(150,Math.min(W-6,760,H-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
     }
     curBw=bw; const inner=bw-4; bd.style.setProperty('--bhh',Math.round(bw/ASP)+'px'); bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
   }
