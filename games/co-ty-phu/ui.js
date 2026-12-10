@@ -157,7 +157,7 @@ const TPUI=(()=>{
     if(play&&my&&!S.trade&&!S.auction&&S.step==='roll'){ const j=S.jail[ME]>=0; bar=`<div class="bm"><button class="tbtn pri big" data-a="roll">${j?'Tung thoát tù':S.rolled?'Tung tiếp':'Tung xúc xắc'}</button>${j?`<button class="tbtn" data-a="jailpay" ${S.cash[ME]>=50?'':'disabled'}>Nộp 50</button>${S.gj[ME].length?'<button class="tbtn" data-a="jailcard">Thẻ ra tù</button>':''}`:''}</div>`; }
     else if(play&&my&&!S.trade&&!S.auction&&S.step==='end') bar=`<div class="bm"><button class="tbtn pri big" data-a="end">Kết thúc lượt</button></div>`;
     else if(play) bar=`<div class="bm wait">Chờ <b>${esc(S.seats[S.trade?S.trade.to:S.auction?S.auction.cur:S.turn].name)}</b>…</div>`;
-    if(ME>=0&&!S.bk[ME]&&play) bar+=`<div class="bs"><button class="tbtn" data-a="assets">Tài sản</button><button class="tbtn nlog" data-a="logb">Nhật ký</button>${mgmtOK(S,ME)&&S.step!=='debt'?'<button class="tbtn" data-a="trade">Trao đổi</button>':''}</div>`;
+    if(ME>=0&&!S.bk[ME]&&play) bar+=`<div class="bs">${mgmtOK(S,ME)&&S.step!=='debt'?'<button class="tbtn" data-a="trade">Trao đổi</button>':''}</div>`;
     $('#bar').innerHTML=bar; layout(wideNow,W);
     const hold=play&&S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
     const sh=hold?'':sheet(S,ME,esc), ov=$('#ov');  const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; if(sh&&key!==lastKey2) sheetAt=Date.now(); lastKey2=key; ov.classList.toggle('on',!!sh);
