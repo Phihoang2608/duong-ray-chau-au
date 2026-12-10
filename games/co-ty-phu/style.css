@@ -996,3 +996,27 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mc.mt{aspect-ratio:493/406!important;border-radius:12.2%/14.8%!important;overflow:hidden!important;box-shadow:inset 0 0 0 1px #0000000d,0 1px 2px #0005!important}
 .mc.mt .mtile{border-radius:0}
 .mc.mt.on{overflow:hidden!important}
+
+/* bỏ vạch màu chủ ở đáy; thêm viền vàng kim loại + bóng như ô trên bàn */
+.mc.mt.ow::after,.mc.mt::after{content:"";position:absolute;inset:0;left:0;right:0;top:0;bottom:0;height:auto;background:linear-gradient(165deg,#ffffff55 0%,#ffffff14 38%,#0000 50%,#00000030 100%),linear-gradient(115deg,#0000 38%,#ffffff40 47%,#0000 56%);border-radius:inherit;box-shadow:inset 0 0 0 1.5px #e9c25a,inset 0 0 0 2.5px #7a5410aa,inset 0 2px 2px #fff8;pointer-events:none;z-index:3}
+
+/* nhà trên ô nhỏ: dùng đúng ảnh nhà (chó, thỏ...) như trên bàn */
+.mc.mt .mhs{top:26%!important;left:0!important;right:0!important;height:48%!important;justify-content:center;align-items:center;background:none!important;padding:0!important;gap:0}
+.mc.mt .mhs img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
+.mc.mt .mhs b{position:absolute;top:-4%;right:calc(50% - 26px);min-width:12px;height:12px;line-height:12px;border-radius:7px;background:#fff;color:#3a2410;font-size:9px;text-align:center;box-shadow:0 1px 2px #0008;padding:0 2px}
+
+/* tiền: tờ tiền riêng của game, đặt cạnh tên người chơi */
+.pb .pbm{display:flex;align-items:center;gap:6px;min-width:150px;height:40px;padding:0 12px 0 6px;font-size:24px;text-align:left;background:url(assets/money/to.svg?v=2) center/100% 100% no-repeat;border-radius:9px;box-shadow:0 2px 5px #0008;color:#fff8d8}
+.pb .pbm .xu{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 2px #0008)}
+.pb .pbm u{text-decoration:none;flex:1;text-align:right;text-shadow:0 1px 2px #000b,0 0 6px #0a3}
+.pb .pbm .dl{position:absolute;right:6px;top:-10px;font-size:13px;background:#000a;border-radius:8px;padding:0 5px}
+.pb .pbm em{color:#fff;padding:0 8px}
+.pb .pbn{flex:0 1 auto;min-width:0;max-width:34%}
+.pb .pbr{gap:10px}
+.pb .pbh{margin-left:auto}
+.stage:not(.ws) .pb .pbm{min-width:0;height:24px;font-size:14px}.stage:not(.ws) .pb .pbm .xu{width:18px;height:18px}
+
+/* số trước, xu sau, không khung */
+.pb .pbm{background:none!important;box-shadow:none!important;min-width:0;height:auto;padding:0;gap:6px;color:#fff;margin-left:6px}
+.pb .pbm u{flex:none;text-align:left;font-size:30px;text-shadow:0 2px 3px #000a}
+.pb .pbm .xu{width:28px;height:28px}
