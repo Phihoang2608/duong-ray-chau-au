@@ -1139,3 +1139,5 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mid .tvw{background:#0000002e!important;color:#fff!important;text-shadow:0 1px 3px #000c!important;box-shadow:inset calc(var(--bw)*-.002) 0 0 #ffffff66!important;font-size:calc(var(--bw)*.0235);letter-spacing:.01em}
 .mid .tvw b,.mid .tvw i{display:none}
 .mid .tva{color:#fff!important;text-shadow:0 1px 3px #000c!important}
+/* ô tên người chơi: màu nổi bật tách khỏi thanh */
+.mid .tvw{background:linear-gradient(180deg,#fffdf0 0%,#fbeab0 55%,#e9c25a 100%)!important;color:color-mix(in srgb,var(--pc,#444),#000 45%)!important;text-shadow:0 1px 0 #fff!important;font-weight:bold;box-shadow:inset calc(var(--bw)*-.003) 0 0 #fff,0 0 0 calc(var(--bw)*.002) #7a4e0c,calc(var(--bw)*.004) 0 calc(var(--bw)*.01) #0006!important;position:relative;z-index:2}
