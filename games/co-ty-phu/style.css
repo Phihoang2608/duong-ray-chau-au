@@ -1060,3 +1060,12 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .stage.ws .pb .pbl{gap:3px!important}
 .stage.ws .slog,.stage.ws .side .sh4{display:none}
 }
+
+/* thẻ thuê/thẻ bài: nhỏ lại, không phủ tối, các ô xung quanh vẫn sáng */
+.cdbk{background:none!important;pointer-events:none!important}
+.cdbk .lc,.cdbk .cdimg{pointer-events:auto}
+.lc{width:calc(var(--bw)*.44)!important}
+.tp-board:not(.big) .lc{width:calc(var(--bw)*.5)!important}
+.cdbk .cdimg{width:calc(var(--bw)*.4)!important}
+.tp-board:not(.big) .cdbk .cdimg{width:calc(var(--bw)*.5)!important}
+@media(max-width:999px){.lc{width:calc(var(--bw)*.62)!important}.cdbk .cdimg{width:calc(var(--bw)*.55)!important}}
