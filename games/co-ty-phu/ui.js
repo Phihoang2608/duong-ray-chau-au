@@ -35,7 +35,7 @@ const TPUI=(()=>{
       h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const [r,c]=pos(i), cx=(cst(c)+CW[c-1]/2)/TOT*100, cy=(cst(r)+CW[r-1]/2)/TOT*100, n=S.hs[i];
-      h+=`<div class="ho${S.mg[i]?' mg':''}" style="left:${cx}%;top:${cy}%;--oc:${['#e08a2e','#9a6130','#e8789c','#c0301f','#2f6fd6','#2f8a4c'][o%6]}"><img class="hi${n===5?' kh':''}" src="assets/homes/${n===5?'t':'h'}${o%6}.webp?v=1" alt="" draggable="false">${n===5?'<b class="ks">KS</b>':(n>0?`<b>${n}</b>`:'')}</div>`; }
+      h+=`<div class="ho${S.mg[i]?' mg':''}" style="left:${cx}%;top:${cy}%;--oc:${['#e08a2e','#9a6130','#e8789c','#c0301f','#2f6fd6','#2f8a4c'][o%6]}"><img class="hi${n===5?' kh':''}" src="assets/homes/${n===5?'t':'h'}${o%6}.webp?v=1" alt="" draggable="false">${n===5?'':(n>0?`<b>${n}</b>`:'')}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
