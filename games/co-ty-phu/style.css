@@ -1517,3 +1517,13 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 #pickov .pk-c img{width:min(22vw,92px);height:min(22vw,92px);object-fit:contain}
 #pickov .pk-c b{font-size:17px}#pickov .pk-c small{font-size:12px;min-height:14px;opacity:.85}
 #pickov .pk-ok{margin-top:14px;padding:10px 28px;font:bold 18px "Times New Roman",serif;color:#3a0c12;background:linear-gradient(#ffd56a,#e2ad2e);border:none;border-radius:999px;cursor:pointer;box-shadow:0 4px 12px #0008}
+/* the tien thue: so 4 chu so + 4 nha van vua khung */
+.dd.pop{grid-template-columns:minmax(0,30%) minmax(0,1fr)!important}
+.dd.pop .drs{max-width:none!important;min-width:0}
+.dd.pop .dr{padding:1px 6px!important;font-size:13px!important;gap:4px!important;grid-template-columns:minmax(0,1fr) auto!important}
+.dd.pop .dr b{font-size:15px!important;display:inline-flex;align-items:center;gap:2px}
+.dd.pop .dr b .cn{height:14px!important;width:14px!important}
+.dd.pop .dr span .dhi{height:14px!important;margin-left:0!important}
+.dd.pop .dr span .dhi:first-of-type{margin-left:3px!important}
+.dd.pop .dr span .dhi.kh{height:24px!important;margin:-4px 0 -4px 3px!important}
+.dd.pop .dr span i{min-width:12px!important;height:12px!important;font-size:10px!important}
