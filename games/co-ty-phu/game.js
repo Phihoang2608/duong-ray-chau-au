@@ -64,7 +64,7 @@ const TP=(()=>{
     const n=seats.length, S={gid:Math.random().toString(36).slice(2,9),seats:seats.map(s=>Object.assign({},s)),phase:'play',winner:-1,log:['Ván Cờ Tỷ Phú bắt đầu. Mỗi người có 1500.'],turnAt:t,turn:0,step:'roll',
       pos:Array(n).fill(0),cash:Array(n).fill(1500),jail:Array(n).fill(-1),ow:Array(40).fill(-1),hs:Array(40).fill(0),mg:Array(40).fill(0),
       gj:[...Array(n)].map(()=>[]),dk:{chance:shuffle([...Array(16).keys()]),chest:shuffle([...Array(16).keys()])},
-      doubles:0,dbl:false,dice:[0,0],bk:Array(n).fill(0),hl:32,tl:12,auction:null,trade:null,debt:null,buy:-1,card:null,turns:0,rolled:0};
+      tk:seats.map((_,i)=>i%6),pk:seats.map(x=>x&&x.bot?1:0),pkUntil:t+40000,doubles:0,dbl:false,dice:[0,0],bk:Array(n).fill(0),hl:32,tl:12,auction:null,trade:null,debt:null,buy:-1,card:null,turns:0,rolled:0};
     return S; }
 
   const alive=S=>S.seats.map((_,i)=>i).filter(i=>!S.bk[i]);
@@ -175,7 +175,10 @@ const TP=(()=>{
   /* ---- hành động ---- */
   const MAN=['roll','end','debt'];
   function apply(S,seat,a,t){
-    if(S.phase!=='play'||!a) return false; const ok=(()=>{
+    if(S.phase!=='play'||!a) return false;
+    if(a.t==='pick'){ const c=+a.c; if(!(c>=0&&c<6)||!S.tk||S.turns>0||S.rolled||!S.seats[seat]) return false; const cur=S.tk[seat], j=S.tk.findIndex((v,i)=>i!==seat&&v===c); if(j>=0) S.tk[j]=cur; S.tk[seat]=c; S.pk[seat]=1; log(S,nm(S,seat)+' chọn nhân vật.'); return true; }
+    if(S.pk&&S.pkUntil&&t<S.pkUntil&&S.turns===0&&S.seats.some((q,i)=>!q.bot&&!S.pk[i])) return false;
+    const ok=(()=>{
     const p=S.turn;
     if(S.trade){ const T=S.trade;
       if(a.t==='accept'&&seat===T.to){ if(!tradeOk(S,T)||!tradeDo(S,T)){ S.trade=null; log(S,'Giao dịch không còn hợp lệ.'); return true; } log(S,'🤝 '+nm(S,T.to)+' đồng ý trao đổi với '+nm(S,T.from)+'.'); S.trade=null; return true; }
