@@ -991,3 +991,8 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .pb .pbl .mc.mt .mtp{font-size:10.5px!important}.pb .pbl .mc.mt .mtn{font-size:8.5px!important}
 .pb .pbl .mc.mt .mhs{top:26%!important}.pb .pbl .mc.mt .mhs svg{width:11px!important;height:11px!important}
 .pb .pbl .mc.mt.on{transform:translateY(-1px) scale(1.08)}
+
+/* ô đất nhỏ: cùng tỉ lệ + bo góc + đổ bóng như ô trên bàn */
+.mc.mt{aspect-ratio:493/406!important;border-radius:12.2%/14.8%!important;overflow:hidden!important;box-shadow:inset 0 0 0 1px #0000000d,0 1px 2px #0005!important}
+.mc.mt .mtile{border-radius:0}
+.mc.mt.on{overflow:hidden!important}
