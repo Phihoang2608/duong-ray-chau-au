@@ -99,7 +99,7 @@ const TPUI=(()=>{
   }
   function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
-  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=16" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=16" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div id="ntc"></div><div class="sfeat" id="sfeat"></div><h4 class="sh4" id="h4lands">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
+  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=16" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=16" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div><div class="tvc" id="tvc"></div></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div id="ntc"></div><div class="sfeat" id="sfeat"></div><h4 class="sh4" id="h4lands">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
   function fsBtn(){ const top=document.querySelector('.tb-top'); if(!top||document.getElementById('tp-fs')||!document.fullscreenEnabled) return; const b=document.createElement('button'); b.className='tbtn'; b.id='tp-fs'; b.title='Toàn màn hình'; b.setAttribute('aria-label','Toàn màn hình');
     b.innerHTML='<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -108,7 +108,7 @@ const TPUI=(()=>{
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(280,innerHeight-topH-2);
     const stage=$('#stage'), side=$('#side'), hd=$('#hud'), br=$('#bar'), lf=$('.left',root), bd=$('#bd');
-    root.style.height=H+'px'; root.style.overflow='hidden'; fsBtn(); stage.classList.toggle('ws',wideSide);
+    root.style.height=H+'px'; root.style.overflowX='hidden'; root.style.overflowY=wideSide?'hidden':'auto'; fsBtn(); stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
       ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-12)/1.03,(H-6)/.86,2600))); const sw=Math.max(300,W-Math.round(bw*1.03)-12);
@@ -120,7 +120,7 @@ const TPUI=(()=>{
       side.style.display='none'; side.classList.remove('two');
       { const od=document.getElementById('tb-ord'); if(od&&od.parentNode!==document.body) document.body.appendChild(od); }
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
-      ASP=1; bw=Math.floor(Math.max(150,Math.min(W-6,760,H-hd.offsetHeight-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
+      ASP=1; bw=Math.floor(Math.max(150,Math.min(W-6,760,H-br.offsetHeight-14))); lf.style.width=Math.min(W-2,Math.max(bw,300))+'px';
     }
     curBw=bw; const inner=bw-4; bd.style.setProperty('--bhh',Math.round(bw/ASP)+'px'); bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
   }
@@ -135,6 +135,7 @@ const TPUI=(()=>{
     if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?A.dice3(d[0],0)+A.dice3(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
+    { const tv=$('#tvc'); if(tv){ const sq=S.seats[S.turn]; const act=S.phase==='over'?'Ván đấu đã kết thúc':(S.log[0]||'Ván Cờ Tỷ Phú bắt đầu'); tv.innerHTML=(play&&sq?`<span class="tvw"><i style="background:${sq.color}"></i>LƯỢT · <b>${esc(sq.name)}</b></span>`:'<span class="tvw">CỜ TỶ PHÚ</span>')+`<span class="tva">${esc(act)}</span>`; } }
     // thẻ rút được
     const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); const fr=cp.jail?'vaotu':cp.gj?'ratu':cp.deck==='chest'?'khivan':'coho';
       $('#cardp').innerHTML=`<div class="cdbk" data-a="cardx"><div class="cdimg"><div class="cdf"><div class="cdface front" style="background-image:url(assets/cards/${fr}2.webp?v=8)"><div class="cdt${cp.t.length>62?' long':''}"><b class="cdh" style="color:${cp.deck==='chest'?'#0f9c86':'#7a45d8'}">${cp.deck==='chest'?'KHÍ VẬN':'CƠ HỘI'}</b><span>${esc(cp.t)}</span><small>${esc(S.seats[cp.seat].name)}</small></div></div><div class="cdface back" style="background-image:url(assets/cards/back.webp?v=2)"></div></div></div></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },8000); }
