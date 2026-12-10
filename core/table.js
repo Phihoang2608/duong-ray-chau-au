@@ -609,7 +609,7 @@ const Table = (()=>{
     const who=CFG.whoActs(S)||[];
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
-      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900)){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }
+      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy())){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }
       else if (CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000 && CFG.timeoutAction){ const a=CFG.timeoutAction(S,seat,t); if(a && CFG.apply(S,seat,a,t)){ ch=true; toast(esc(p.name)+' hết giờ — tự động đi'); break; } }
     }
     if (ch) commit(); else CFG.tickView && CFG.tickView(S,ME,API);
