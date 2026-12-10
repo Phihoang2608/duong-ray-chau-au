@@ -100,16 +100,20 @@ const TPUI=(()=>{
   /* ---- vẽ ---- */
   function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=15" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=15" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
+  function fsBtn(){ const top=document.querySelector('.tb-top'); if(!top||document.getElementById('tp-fs')||!document.fullscreenEnabled) return; const b=document.createElement('button'); b.className='tbtn'; b.id='tp-fs'; b.title='Toàn màn hình'; b.setAttribute('aria-label','Toàn màn hình');
+    b.innerHTML='<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    b.onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){} };
+    const h=top.querySelector('.home'); top.insertBefore(b,h?h.nextSibling:top.firstChild); }
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(280,innerHeight-topH-2);
     const stage=$('#stage'), side=$('#side'), hd=$('#hud'), br=$('#bar'), lf=$('.left',root), bd=$('#bd');
-    root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
+    root.style.height=H+'px'; root.style.overflow='hidden'; fsBtn(); stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-34)/1.05,(H-46)/.89,2600))); const sw=Math.max(300,W-Math.round(bw*1.05)-34);
+      ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-12)/1.03,(H-6)/.86,2600))); const sw=Math.max(300,W-Math.round(bw*1.03)-12);
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
-      side.style.display=''; side.style.width=sw+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
-      side.classList.remove('two'); lf.style.width=Math.round(bw*1.05)+'px';
+      side.style.display=''; side.style.width=sw+'px'; side.style.height=(H-8)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
+      side.classList.remove('two'); lf.style.width=Math.round(bw*1.03)+'px';
     } else {
       side.style.display='none'; side.classList.remove('two');
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);

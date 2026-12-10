@@ -931,3 +931,8 @@ body.ingame .tb-top #pbgv{display:flex!important;flex-direction:column!important
 body.ingame #tb-game{padding-right:62px;box-sizing:border-box}
 body.ingame #tb-ord{left:calc((100% - 62px)/2)!important}
 }
+/* sát mép: bỏ phần thừa quanh bàn cờ */
+.stage.ws{padding:2px 4px 2px 2px!important;gap:6px!important}
+.stage.ws .tp-board{margin:calc(var(--bw)*.015) 0 0 calc(var(--bw)*.015)!important}
+.stage.ws .side{padding-top:38px!important}
+@media(min-width:1000px){ body.ingame #tb-ord{left:auto!important;right:74px!important;transform:none!important;top:6px!important} body.ingame #tb-game{padding-right:62px}}
