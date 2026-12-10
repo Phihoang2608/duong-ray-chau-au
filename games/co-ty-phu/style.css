@@ -1479,3 +1479,8 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .ddip{top:4%;font-size:12cqw}.ddin{bottom:3%;font-size:11cqw}
 .ddip{font-size:8cqw!important;top:3%}.ddin{font-size:7.5cqw!important;bottom:2.5%}
 .dd::after{background:linear-gradient(100deg,#fff0,#ffffff33,#fff0)!important}
+/* the dat nho gon, khong che xuc xac; banner hien thi thi the an ngay */
+.cdbk .dd.pop{zoom:.78}
+#cardp{padding-top:calc(var(--bw)*.07)!important}
+.cdbk{padding-top:calc(var(--bw)*.07)!important}
+.bi:has(#bnr.on) #cardp{visibility:hidden!important}
