@@ -1548,3 +1548,21 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .c.ownd{transform:scale(.9);transition:transform .35s ease,filter .35s}
 .c.ownd::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border:calc(var(--bw)*.006) solid var(--oc);border-radius:calc(var(--bw)*.0105);box-shadow:inset 0 0 calc(var(--bw)*.012) var(--oc),inset 0 calc(var(--bw)*.004) calc(var(--bw)*.008) #0008}
 .c.ownd{box-shadow:0 0 calc(var(--bw)*.014) var(--oc),0 0 calc(var(--bw)*.004) var(--oc)!important}
+
+/* ===== v44: tinh chỉnh UI theo brief — dịu nền, viền thanh lịch, nhật ký phân loại ===== */
+:root{--tp-gold:#e2c06a;--tp-gold-d:#9c7a2c;--tp-ink:#f6ecd2;--tp-line:#ffffff1f}
+/* nền bàn: giảm tương phản hoa văn ~50% */
+.tp-board #mid.mid{background:linear-gradient(rgba(7,46,32,.52),rgba(7,46,32,.52)),url(assets/centre.webp?v=2) center/100% 100% no-repeat,#0a4a35!important}
+/* viền: bỏ đèn LED nhiều màu → hàng chấm vàng champagne đứng yên, mờ */
+.tp-board .led i{animation:none!important;--c:#e8cf8a!important;opacity:.55;transform:none;filter:none;box-shadow:0 0 calc(var(--bw)*.003) var(--c)!important;width:calc(var(--bw)*.006);height:calc(var(--bw)*.006);margin:calc(var(--bw)*-.003) 0 0 calc(var(--bw)*-.003)}
+.tp-board .led{border-width:calc(var(--bw)*.006)!important;box-shadow:0 0 0 calc(var(--bw)*.0014) var(--tp-gold),0 0 0 calc(var(--bw)*.003) #3a2606!important}
+.tp-board::before{animation:none!important;opacity:.0!important}
+/* ô đã mua: chỉ viền màu chủ, bỏ quầng sáng */
+.c.ownd{box-shadow:none!important;filter:none}
+.c.ownd::before{box-shadow:none;border-width:calc(var(--bw)*.005)}
+/* nhật ký: có cuộn, phân loại màu */
+#slog{max-height:34vh;overflow-y:auto;padding-right:4px}
+.slog div{padding:5px 8px 5px 10px;margin:2px 0;border:0!important;border-left:3px solid #ffffff33!important;border-radius:4px;background:#ffffff0a;font-size:13px;line-height:1.35;color:#d9ccaa}
+.slog div:first-child{color:#d9ccaa}
+.slog .lb{border-left-color:#3fb37a!important}.slog .lh{border-left-color:#e2a23a!important}.slog .lt{border-left-color:#6aa8ff!important}.slog .lr{border-left-color:#e0605a!important}.slog .lc{border-left-color:#b78cf0!important}
+.sh4{letter-spacing:.14em;color:var(--tp-gold)}

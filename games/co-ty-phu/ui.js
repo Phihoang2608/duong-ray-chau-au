@@ -247,7 +247,8 @@ const TPUI=(()=>{
     syncTokens(S);
     $('#sfeat').innerHTML=sel>=0?featured(S,ME,esc):'';
     const sg=S.ow.join()+S.hs.join()+S.mg.join()+'|'+sel+'|'+ME+'|'+S.seats.map(p=>p.name).join(); if(sg!==sideSig){ sideSig=sg; $('#mcg').innerHTML=miniCards(S,esc,ME); }
-    $('#slog').innerHTML=S.log.slice(0,10).map(x=>`<div>${esc(x)}</div>`).join('');
+    const lgk=x=>/mua |đấu giá|trúng/i.test(x)?'lb':/xây|khách sạn|bán nhà/i.test(x)?'lh':/trao đổi|đề nghị/i.test(x)?'lt':/thuê|trả|nộp|thuế|phá sản|thiếu/i.test(x)?'lr':/Cơ Hội|Khí Vận|XUẤT PHÁT|tù/i.test(x)?'lc':'ld';
+    $('#slog').innerHTML=S.log.slice(1,41).map(x=>`<div class="${lgk(x)}">${esc(x)}</div>`).join('')||'<div class="ld">Chưa có diễn biến cũ.</div>';
     // thanh nút
     let bar='';
     if(play&&my&&!S.trade&&!S.auction&&S.step==='roll'){ const j=S.jail[ME]>=0; bar=`<div class="bm"><button class="tbtn pri big" data-a="roll">${j?'Tung thoát tù':S.rolled?'Tung tiếp':'Tung xúc xắc'}</button>${j?`<button class="tbtn" data-a="jailpay" ${S.cash[ME]>=50?'':'disabled'}>Nộp 50</button>${S.gj[ME].length?'<button class="tbtn" data-a="jailcard">Thẻ ra tù</button>':''}`:''}</div>`; }
