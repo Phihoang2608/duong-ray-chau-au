@@ -1015,3 +1015,8 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .pb .pbr{gap:10px}
 .pb .pbh{margin-left:auto}
 .stage:not(.ws) .pb .pbm{min-width:0;height:24px;font-size:14px}.stage:not(.ws) .pb .pbm .xu{width:18px;height:18px}
+
+/* số trước, xu sau, không khung */
+.pb .pbm{background:none!important;box-shadow:none!important;min-width:0;height:auto;padding:0;gap:6px;color:#fff;margin-left:6px}
+.pb .pbm u{flex:none;text-align:left;font-size:30px;text-shadow:0 2px 3px #000a}
+.pb .pbm .xu{width:28px;height:28px}
