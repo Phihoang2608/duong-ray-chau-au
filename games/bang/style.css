@@ -767,3 +767,11 @@ html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8p
 .ctr.side .pile{width:calc(var(--pw,30px) + 14px);min-width:0;box-sizing:border-box;align-items:center}
 .ctr.side .pile.dk small,.ctr.side .pile.dis small{width:100%;max-width:100%;white-space:normal;text-align:center;font-size:9.5px;line-height:1.1;overflow-wrap:anywhere}
 .ctr.side .pile.chk{width:100%}
+/* v2: nhãn Cảnh sát trưởng gọn, không che nội dung ô */
+.seat.sher .srib i{font-style:normal}
+.seat.sher{padding-bottom:16px}
+@media (max-width:699px),(max-height:520px){
+  .seat.sher .srib{font-size:8.5px;letter-spacing:0;padding:1px 0;bottom:-8px;left:10px;right:10px;border-width:1px;clip-path:none;border-radius:4px;line-height:1.2}
+  .seat.sher .srib i{display:none}
+  .seat.sher{padding-bottom:9px}
+}
