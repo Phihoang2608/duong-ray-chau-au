@@ -923,3 +923,11 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .stage.ws .side{max-width:none!important;flex:0 0 auto}
 .sfeat .deed table{display:table!important;width:100%!important}
 .sfeat .deed table tr{display:table-row!important}
+/* thanh trên cùng đổi thành cột nút bên phải (màn rộng) để bàn cờ chiếm toàn chiều cao */
+@media(min-width:1000px){
+body.ingame .tb-top{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:62px!important;height:auto!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;padding:12px 6px!important;gap:12px!important;border-bottom:0!important;border-left:2px solid #d4af37!important;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;z-index:50!important;background:linear-gradient(180deg,#2a0710,#12050a)!important;box-shadow:-4px 0 16px #000a!important}
+body.ingame .tb-top h1,body.ingame .tb-top .sp,body.ingame .tb-top .code{display:none!important}
+body.ingame .tb-top #pbgv{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:center}
+body.ingame #tb-game{padding-right:62px;box-sizing:border-box}
+body.ingame #tb-ord{left:calc((100% - 62px)/2)!important}
+}

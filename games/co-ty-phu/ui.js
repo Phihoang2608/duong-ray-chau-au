@@ -101,7 +101,7 @@ const TPUI=(()=>{
   function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=15" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=15" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div class="sfeat" id="sfeat"></div><h4 class="sh4">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
   function layout(wideSide,W){
-    const top=document.querySelector('.tb-top'), topH=top?top.offsetHeight:52, H=Math.max(280,innerHeight-topH-2);
+    const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(280,innerHeight-topH-2);
     const stage=$('#stage'), side=$('#side'), hd=$('#hud'), br=$('#bar'), lf=$('.left',root), bd=$('#bd');
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
