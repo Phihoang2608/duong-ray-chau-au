@@ -1090,3 +1090,31 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mid .tvw i{box-shadow:0 0 0 calc(var(--bw)*.003) #fff,0 0 calc(var(--bw)*.012) currentColor;animation:tvb 1.6s ease-in-out infinite}
 @keyframes tvb{50%{transform:scale(.7);opacity:.7}}
 .mid .tva{padding:0 calc(var(--bw)*.026);color:#fff1c4;font-size:calc(var(--bw)*.0225);letter-spacing:.01em}
+
+/* NÚT BẤM: nổi 3D, bóng kim loại, viền vàng */
+.tp .tbtn,.ov .tbtn{position:relative;font-family:"Times New Roman",serif;font-weight:bold;letter-spacing:.02em;border:none!important;border-radius:999px!important;padding:9px 22px;color:#4a2606!important;text-shadow:0 1px 0 #fff9!important;overflow:hidden;
+ background:linear-gradient(180deg,#fff3c4 0%,#f6d56a 48%,#e0a82a 52%,#f1c850 100%)!important;
+ box-shadow:0 0 0 2px #fff3b0,0 0 0 3.5px #8a5a10,0 5px 0 #7a4e0c,0 9px 14px #000a,inset 0 2px 0 #fff,inset 0 -3px 5px #b8801a66!important;transition:transform .12s,box-shadow .12s,filter .12s}
+.tp .tbtn::before,.ov .tbtn::before{content:"";position:absolute;left:6%;right:6%;top:6%;height:44%;border-radius:999px;background:linear-gradient(180deg,#ffffffb0,#ffffff10);pointer-events:none}
+.tp .tbtn:hover,.ov .tbtn:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.tp .tbtn:active,.ov .tbtn:active{transform:translateY(4px)!important;background:linear-gradient(180deg,#fff3c4 0%,#f6d56a 48%,#e0a82a 52%,#f1c850 100%)!important;box-shadow:0 0 0 2px #fff3b0,0 0 0 3.5px #8a5a10,0 1px 0 #7a4e0c,0 3px 6px #000a,inset 0 2px 0 #fff,inset 0 -3px 5px #b8801a66!important}
+.tp .tbtn.pri,.ov .tbtn.pri{color:#fff!important;text-shadow:0 1px 2px #5b0d0d!important;
+ background:linear-gradient(180deg,#ff8a7a 0%,#e5372e 48%,#b3180f 52%,#d62a20 100%)!important;
+ box-shadow:0 0 0 2px #ffd9a0,0 0 0 3.5px #7a1008,0 5px 0 #5b0d0d,0 9px 14px #000a,inset 0 2px 0 #ffc2b8,inset 0 -3px 5px #7a100888!important}
+.tp .tbtn.pri:active,.ov .tbtn.pri:active{background:linear-gradient(180deg,#ff8a7a 0%,#e5372e 48%,#b3180f 52%,#d62a20 100%)!important;box-shadow:0 0 0 2px #ffd9a0,0 0 0 3.5px #7a1008,0 1px 0 #5b0d0d,0 3px 6px #000a,inset 0 2px 0 #ffc2b8!important}
+.tp .tbtn.big{font-size:21px;padding:11px 34px}
+.tp .tbtn:disabled,.ov .tbtn:disabled{filter:grayscale(.7) brightness(.85);transform:none!important}
+.side .bs .tbtn{font-size:15px;padding:7px 20px}
+
+/* XÚC XẮC nhìn từ trên xuống, nằm riêng phía dưới bảng chiếu; thẻ đất dời lên trên để không che */
+#cardp{align-items:flex-start!important;padding-top:calc(var(--bw)*.125)}
+.mid .dice{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(var(--bw)*.118);margin:0!important;min-height:0!important;height:auto!important;gap:calc(var(--bw)*.05)!important;perspective:none!important;z-index:3;--S:calc(var(--bw)*.082)}
+.td{width:var(--S);height:var(--S);position:relative;transform:rotate(var(--r));animation:tdr .7s cubic-bezier(.2,.8,.3,1.1) both}
+.td1{animation-delay:.07s}
+@keyframes tdr{0%{transform:translateY(calc(var(--S)*-1.4)) rotate(calc(var(--r) + 420deg)) scale(1.25);opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(var(--r)) scale(1)}}
+.td::before{content:"";position:absolute;left:8%;right:-6%;top:12%;bottom:-8%;border-radius:20%;background:#000b;filter:blur(calc(var(--S)*.08))}
+.tdf{position:absolute;inset:0;border-radius:20%;background:linear-gradient(145deg,#ffffff 0%,#fbf1d4 45%,#e6d199 100%);box-shadow:0 0 0 calc(var(--S)*.035) #d9a521,0 0 0 calc(var(--S)*.06) #7a4e0c,inset 0 calc(var(--S)*.04) 0 #fff,inset 0 calc(var(--S)*-.06) calc(var(--S)*.08) #b8801a77}
+.tdf::after{content:"";position:absolute;left:10%;right:10%;top:6%;height:34%;border-radius:999px;background:linear-gradient(180deg,#ffffffa8,#fff0);pointer-events:none}
+.tdf i{position:absolute;width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#4a4a4a,#050505 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #000,0 calc(var(--S)*.012) 0 #fff9}
+.tdf i.r{width:26%;height:26%;background:radial-gradient(circle at 38% 32%,#ff7a6a,#b3180f 70%);box-shadow:inset 0 calc(var(--S)*-.02) calc(var(--S)*.03) #5b0d0d,0 calc(var(--S)*.012) 0 #fff9}
+.cdbk{align-items:flex-start!important;padding-top:calc(var(--bw)*.115);box-sizing:border-box}
