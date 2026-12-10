@@ -1500,3 +1500,10 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .dd.pop{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important}
 .dd .dr{min-width:0;padding-right:12px!important}.dd .dr b{flex-shrink:0}
 .ddip,.ddin{color:#fff!important;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000!important}
+.gjk{flex:none;margin-left:6px;filter:drop-shadow(0 1px 3px #000a);animation:gjp .7s cubic-bezier(.2,1.6,.4,1)}
+.gjc{display:none}
+.pb .pbn{max-width:none!important;flex:1 1 auto!important;min-width:0}
+.pb .pbn b{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+.pb .pbn b .gjk{margin-left:5px}
+.pbn small .gjw{display:inline-flex;align-items:center;vertical-align:middle}
+.pbn small .gjk{width:20px;height:20px;margin:0 2px 0 0;vertical-align:middle}
