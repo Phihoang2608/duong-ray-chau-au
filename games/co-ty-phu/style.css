@@ -1385,3 +1385,8 @@ aside.side>*{flex:none!important}aside.side{overflow-y:auto}#sfeat .dd .ddi{aspe
 #hud{position:relative;padding-top:42px!important}
 .fbtn{position:absolute!important;right:6px!important;top:2px!important;bottom:auto!important;width:38px!important;height:38px!important;z-index:5;margin:0!important}
 .fbtn::after{content:"Đất trống";position:absolute;right:46px;top:50%;transform:translateY(-50%);white-space:nowrap;font:bold 14px "Times New Roman",serif;color:#ffe9b0;text-shadow:0 1px 2px #000}
+.pb .cashfly.up{color:#6dff9a;font-size:30px;right:36%;top:10%}
+/* trả thẻ đất đang xem về chỗ cũ */
+aside.side{display:block!important}aside.side>*{flex:initial!important}
+#tb-ord,#bar,#sfeat{order:0!important}
+.pb .cashfly.up{right:4%!important;top:-6px!important;font-size:26px}
