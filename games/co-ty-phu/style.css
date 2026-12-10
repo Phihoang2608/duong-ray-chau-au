@@ -848,3 +848,12 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #own .oh.vt.cd{margin-top:calc(var(--bw)*.065)}
 #own .oh.vt .obk{height:auto;width:auto;max-width:78%;max-height:50%}
 #own .oh.hz .obk{max-height:80%}
+#own .oh.vt{width:calc(var(--bw)*.056)!important;height:calc(var(--bw)*.04)!important;flex-direction:row!important}
+#own .oh.vt .och{width:auto!important;height:82%!important}
+#own .oh.vt.cu,#own .oh.vt.cd{margin-top:0!important}
+#own .oh.vt .obk{height:86%!important;width:auto!important;max-height:none!important;max-width:none!important}
+#own .oh.cu.sl,#own .oh.cd.sl{border-radius:0 9px 9px 0!important}
+#own .oh.hz{height:calc(var(--bw)*.04)!important}
+#own .oh.vt{height:calc(var(--bw)*.03)!important;width:calc(var(--bw)*.05)!important}
+#own .oh.vt.cu,#own .oh.vt.cd{height:calc(var(--bw)*.03)!important}
+#own .oh b{font-size:calc(var(--bw)*.026)!important}
