@@ -2,7 +2,7 @@ const __e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'
 /* ===================== CỜ TỶ PHÚ — GIAO DIỆN KIỂU APP ===================== */
 const TPUI=(()=>{
   const SQ=TP.SQ, COL=TP.COL, A=TPART, $=s=>document.querySelector(s);
-  let flt='all', lastKey2='', sheetAt=0, lastActAt=0, curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, lastLand='', cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
+  let rollAt=0, flt='all', lastKey2='', sheetAt=0, lastActAt=0, curGid=null, wideNow=false, sideSig='', root=null, curApi=null, curS=null, curME=-1, sel=-1, tr=null, bkAsk=false, um='', lastRn=-1, lastCard=0, lastLand='', cardTimer=0, disp=[], moving=[], prevCash=[], boardW=0;
   const snd=n=>{ try{ if(n==='dice') SFX.noise(.3,{vol:.35,freq:1500,sweep:500,q:.8}); else if(n==='cash') SFX.tone(880,.09,{type:'triangle',vol:.22}); else if(n==='step') SFX.tone(520,.04,{type:'sine',vol:.1}); else SFX.pop(); }catch(e){} };
   const CW=[1,1,1,1,1,1,1,1,1,1,1], TOT=11, cst=c=>CW.slice(0,c-1).reduce((a,b)=>a+b,0);
   function pos(i){ if(i<=10) return [11,11-i]; if(i<=20) return [11-(i-10),1]; if(i<=30) return [1,1+(i-20)]; return [1+(i-30),11]; }
@@ -39,7 +39,7 @@ const TPUI=(()=>{
     return h; }
   /* ---- quân cờ ---- */
   let pulseT=-1, landT=-1, pulseTm=0, landTm=0;
-  function markCells(){ const S=curS; if(!S) return; const occ=new Set(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==undefined) occ.add(disp[k]); });
+  function markCells(){ const S=curS; if(!S) return; const occ=new Set(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==undefined&&!moving[k]&&disp[k]===S.pos[k]) occ.add(disp[k]); });
     document.querySelectorAll('#cells .c').forEach(e=>{ const i=+e.dataset.sq; e.classList.toggle('occ',occ.has(i)); e.classList.toggle('pls',i===pulseT); e.classList.toggle('lnd',i===landT); }); }
   function pulseCell(i){ pulseT=i; clearTimeout(pulseTm); pulseTm=setTimeout(()=>{ pulseT=-1; markCells(); },330); markCells(); }
   function landCell(i){ landT=i; clearTimeout(landTm); landTm=setTimeout(()=>{ landT=-1; markCells(); },1800); markCells(); }
@@ -48,8 +48,8 @@ const TPUI=(()=>{
       const i=disp[k], r=pos(i)[0], c=pos(i)[1], g=by[i], idx=g.indexOf(k), n=g.length, cw=CW[c-1], rh=CW[r-1];
       const cell=100/TOT, ox=n>1?((idx%3)-(Math.min(n,3)-1)/2)*cell*.36:0, oy=n>3?(idx>=3?cell*.12:-cell*.1):0;
       el.style.left=((cst(c)+cw/2)/TOT*100+ox)+'%'; el.style.top=((cst(r)+rh*.76)/TOT*100+oy)+'%'; el.classList.toggle('act',S.phase==='play'&&S.turn===k); }); markCells(); }
-  function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; if(fwd===0){ moving[k]=false; placeAll(); landCell(disp[k]); tvFill(); { const e=document.getElementById('tk'+k); if(e){ e.classList.remove('hp'); void e.offsetWidth; e.classList.add('hp'); } } if(!moving.some(Boolean)) setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },260); return; }
-      if(fwd>14){ disp[k]=t; placeAll(); moving[k]=false; tvFill(); return; } disp[k]=(disp[k]+1)%40; placeAll(); snd('step'); { const e=document.getElementById('tk'+k); if(e){ e.classList.remove('hp'); void e.offsetWidth; e.classList.add('hp'); } } setTimeout(()=>pulseCell(disp[k]),230); setTimeout(step,420); }; step(); }
+  function walk(k){ if(moving[k]) return; moving[k]=true; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; { const w=rollAt+2300-Date.now(); if(fwd>0&&w>0){ setTimeout(step,w); return; } } if(fwd===0){ moving[k]=false; placeAll(); landCell(disp[k]); tvFill(); { const e=document.getElementById('tk'+k); if(e){ e.classList.remove('hp'); void e.offsetWidth; e.classList.add('hp'); } } if(!moving.some(Boolean)) setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },260); return; }
+      if(fwd>14){ disp[k]=t; placeAll(); moving[k]=false; tvFill(); return; } disp[k]=(disp[k]+1)%40; placeAll(); snd('step'); { const e=document.getElementById('tk'+k); if(e){ e.classList.remove('hp'); void e.offsetWidth; e.classList.add('hp'); } } { const dk=disp[k]; setTimeout(()=>pulseCell(dk),390); } setTimeout(step,420); }; step(); }
   function syncTokens(S){ S.seats.forEach((p,k)=>{ if(!document.getElementById('tk'+k)){ const d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.innerHTML=A.token(k,p.color); $('#tkl').appendChild(d); }
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
@@ -166,10 +166,11 @@ const TPUI=(()=>{
     coins(a,c,n,()=>{ cell.classList.remove('paidc'); void cell.offsetWidth; cell.classList.add('paidc'); setTimeout(()=>cell.classList.remove('paidc'),900); snd('cash'); pop(c,'-'+amt+'D','#ff5555');
       if(owner>=0){ const pb2=document.querySelectorAll('#hud .pb')[owner]; if(pb2){ const b=pb2.getBoundingClientRect(); coins(c,b,n,()=>{ pb2.classList.remove('paid'); void pb2.offsetWidth; pb2.classList.add('paid'); snd('cash'); pop(b,'+'+amt+'D','#6dff9a'); }); } } }); }
   function tvFill(){ const S=curS, ME=curME; if(!S||!curApi) return; const esc=curApi.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME; const arrived=!S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
-    { const tv=$('#tvc'); if(tv){ const sq=S.seats[S.turn]; let act=S.phase==='over'?'Ván đấu đã kết thúc':(S.log[0]||'Ván Cờ Tỷ Phú bắt đầu'); let btn='';
+    { const tv=$('#tvc'); if(tv){ const sq=S.seats[S.turn]; let act=S.phase==='over'?'Ván đấu đã kết thúc':(S.log[0]||'Ván Cờ Tỷ Phú bắt đầu'); act=act.replace(/tung (\d+)\+(\d+)( đôi)?/,(m,a,b,d)=>'ra số '+(+a+ +b)+(d?' (đôi)':'')).replace(/\(đôi\)/,'(đôi)'); let btn='';
       if(S.auction){ const Z=S.auction, mineA=Z.cur===ME; act=`Đấu giá ${SQ[Z.sq].n} · giá hiện tại ${Z.bid}D${Z.bidder>=0?' · '+S.seats[Z.bidder].name:' · chưa ai trả'}`+(mineA?'':` · đến lượt ${S.seats[Z.cur].name}`);
         if(mineA) btn='<div class="tvb">'+[1,10,50,100].map(x=>`<button class="tbtn ${Z.bid+x<=S.cash[ME]?'pri':''}" data-a="bid" data-inc="${x}" ${Z.bid+x<=S.cash[ME]?'':'disabled'}>+${x}</button>`).join('')+'<button class="tbtn" data-a="pass">Bỏ qua</button></div>'; }
       else if(S.step==='buy'&&play){ const q=SQ[S.buy]; if(!arrived){ act=`${S.seats[S.turn].name} đang di chuyển…`; } else { act=`${S.seats[S.turn].name} đến ${q.n} · giá ${q.pr}D`+(my?'':' · đang cân nhắc'); btn=`<div class="tvdeed">${landMini(S,S.buy,esc)}</div>`+(my?`<div class="tvb"><button class="tbtn pri big" data-a="buy" ${S.cash[ME]>=q.pr?'':'disabled'}>Mua ${q.pr}D</button><button class="tbtn big" data-a="decline">Đấu giá</button></div>`:''); } }
+      if(Date.now()<rollAt+2300&&S.phase==='play'&&!S.auction){ act=sq.name+' đang tung xúc xắc…'; btn=''; }
       const ta=$('#tvact'); if(ta&&ta.dataset.h!==btn){ ta.dataset.h=btn; ta.innerHTML=btn; } const clean=t=>String(t).replace(/[\u{1F000}-\u{1FFFF}\u2190-\u2BFF\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim(); tv.style.setProperty('--pc',play&&sq?['#e08a2e','#9a6130','#e8789c','#c0301f','#2f6fd6','#2f8a4c'][S.turn%6]:'#6b4a14'); tv.innerHTML=(play&&sq?`<span class="tvw">${esc(sq.name)}</span>`:'')+`<span class="tva">${esc(clean(act))}</span>`; } }
   }
   function render(S,ME,api){
@@ -181,7 +182,7 @@ const TPUI=(()=>{
     const wideSide=(W>=900)||(W>=640&&W/innerHeight>1.4); layout(wideSide,W); const bw=curBw;
     $('#cells').innerHTML=cellsHTML(S); $('#own').innerHTML=ownHTML(S);
     // dice
-    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?topDie(d[0],0)+topDie(d[1],1):''; if(lastRn>=0&&d[0]) snd('dice'); lastRn=S.rn; }
+    if(S.rn!==lastRn){ const d=S.dice; $('#dice').innerHTML=d[0]?topDie(d[0],0)+topDie(d[1],1):''; if(lastRn>=0&&d[0]){ snd('dice'); rollAt=Date.now(); window.__ra=rollAt; tvFill(); setTimeout(tvFill,2350); } lastRn=S.rn; }
     $('#who').innerHTML=play?`Lượt của <b style="color:${S.seats[S.turn].color}">${esc(S.seats[S.turn].name)}</b>`:'';
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     { const po=window.__pOw; if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.ow[i]>=0&&po.ow[i]<0){ const seat=S.ow[i], dd=(po.cash[seat]||0)-S.cash[seat]; const de=document.querySelector('#tvact .tvdeed'); const tvr=(de||$('#tvc')||document.body).getBoundingClientRect(); const html=landMini(S,i,esc);

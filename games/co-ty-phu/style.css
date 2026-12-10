@@ -1313,3 +1313,6 @@ body.ingame .tb-top #tp-msg{position:relative}
 .fcr span.cur{background:linear-gradient(#ffe58a,#d9a02a);color:#3a0f14;border-color:#fff3b0;box-shadow:0 0 8px #ffd34d}.fcr span.cur small{color:#5a3a0a}
 @media(max-width:420px){.frg{grid-template-columns:1fr 1fr!important;gap:6px}.fc{padding:4px}.fcn{font-size:14px}.fco{font-size:11px}.fcr span{min-width:0;flex:1 1 28%;font-size:12px;padding:0 1px}.fcr span small{font-size:9px}.fcp{font-size:12px}.ftab{font-size:12px;padding:5px 8px}}
 .fbtn{width:40px!important;height:40px!important;right:8px;bottom:8px;opacity:.92}.fbtn svg{width:22px;height:22px}
+.c.now::after{display:none!important}
+.td{animation-duration:1.9s!important}
+.td.td1{animation-delay:.12s!important}
