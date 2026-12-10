@@ -691,7 +691,7 @@
     g.tset=[T.id].concat((g.tset||[]).filter(x=>x!==T.id)).slice(0,8);
     wallet(cr,'Rời bàn '+T.name+' ('+T.chips+' phỉnh'+(cr<back?', bàn máy: lời tính 1/3':'')+')'); save(); refresh(); return cr; }
   function betSettleOld(){ const T=G().tbl; if(!T) return; if(T.path!==location.pathname||NOW()-(T.at||0)>10*60e3){ const n=T.chips, cr=betSettle(); setTimeout(()=>P.toast&&P.toast('Đã đổi '+n+' phỉnh ở bàn '+T.name+' thành '+cr+' xu.'),1800); } }
-  function betSaveSoon(){ clearTimeout(betTm); if(Date.now()-betSaveT>8e3){ betSaveT=Date.now(); save(); } else betTm=setTimeout(()=>{ betSaveT=Date.now(); save(); },8e3); }
+  function betSaveSoon(){ clearTimeout(betTm); if(Date.now()-betSaveT>3e3){ betSaveT=Date.now(); save(); } else betTm=setTimeout(()=>{ betSaveT=Date.now(); save(); },3e3); }
   // gọi trong render() của game cược. Trả về HTML (thanh mua phỉnh / màn chặn) để chèn vào cuối khung game.
   function bet(o){ const S=o.S, ME=o.ME; if(!S||ME==null||ME<0||!S.seats||!S.seats[ME]||!document.body.classList.contains('ingame')) return '';
     betApi=o.api; const chips=Math.max(0,+(o.chips[ME])||0), tid=S.tid||(o.game+'-cu'), bot=S.seats.every((p,i)=>i===ME||p.bot);
@@ -711,6 +711,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
