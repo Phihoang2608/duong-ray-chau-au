@@ -106,10 +106,10 @@ const TPUI=(()=>{
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      ASP=1.2; const sw=Math.round(Math.max(300,Math.min(360,W*.21))); bw=Math.floor(Math.max(200,Math.min(W-sw-34,(H-72)*ASP,2400)));
+      ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-34)/1.05,(H-8)/.89,2600))); const sw=Math.max(300,W-Math.round(bw*1.05)-34);
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
       side.style.display=''; side.style.width=sw+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
-      side.classList.remove('two'); lf.style.width=bw+'px';
+      side.classList.remove('two'); lf.style.width=Math.round(bw*1.05)+'px';
     } else {
       side.style.display='none'; side.classList.remove('two');
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);

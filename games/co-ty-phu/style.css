@@ -885,3 +885,41 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .cdimg .cdface.front[style*="vaotu"] .cdh{color:#3f4fb0}
 .cdimg .cdface.front[style*="ratu"] .cdh{color:#1b8f52}
 .cdimg .cdface.front[style*="vaotu"] .cdt span,.cdimg .cdface.front[style*="ratu"] .cdt span,.cdimg .cdface.front[style*="vaotu"] .cdt .cdh,.cdimg .cdface.front[style*="ratu"] .cdt .cdh,.cdimg .cdface.front[style*="vaotu"] .cdt small,.cdimg .cdface.front[style*="ratu"] .cdt small{text-shadow:0 0 3px #f8f5e8,0 0 3px #f8f5e8,0 0 5px #f8f5e8,0 0 6px #f8f5e8,0 0 8px #f8f5e8!important}
+/* ===== thẻ thuê: sáng, kiểu giấy kem + viền vàng ===== */
+.lc{background:linear-gradient(180deg,#fffdf5,#f7ecd0) padding-box,linear-gradient(135deg,#fff3b0,#b8841a 40%,#ffeaa0 65%,#8a5e10) border-box!important;border:.9cqw solid transparent;border-radius:3.2cqw;color:#3a2410!important;filter:drop-shadow(0 14px 22px #000b) drop-shadow(0 0 22px #ffd76a66)!important}
+.lc .lci{left:3.6%!important;right:3.6%!important;top:4.5%!important;bottom:4.5%!important;gap:1.6cqw!important}
+.lc .lct{border-radius:2.2cqw!important;box-shadow:inset 0 -.5cqw 1cqw #0003,0 .4cqw 1cqw #0003!important;padding:1.4cqw 1cqw 1.6cqw!important;text-shadow:0 .2cqw .4cqw #0004}
+.lc .lct small{font-size:2.8cqw!important;letter-spacing:.3em;opacity:.95}
+.lc .lct b{font-size:6.8cqw!important}
+.lc .lcb{gap:2.6cqw!important;overflow:visible!important}
+.lc .lcb img{width:38%!important;border:.7cqw solid #e2c167;border-radius:2.2cqw;background:#fff;filter:drop-shadow(0 .6cqw 1cqw #0004)!important;object-fit:cover!important;align-self:center}
+.lc .lcr{font-size:3.9cqw!important;justify-content:space-between!important;gap:.5cqw}
+.lc .lcr div{padding:.5cqw 1.8cqw!important;border:0!important;border-radius:1.4cqw;background:#f3e6c2;color:#3a2410}
+.lc .lcr div:nth-child(even){background:#faf1d8}
+.lc .lcr em{color:#8a1a1a!important;font-weight:bold}
+.lc .lcr .on{background:linear-gradient(90deg,#ffe58a,#f0b82a)!important;color:#2a1405!important;box-shadow:0 0 0 .5cqw #c8901a,0 0 2cqw #ffd76a!important;transform:scale(1.03)}
+.lc .lcr .on em{color:#2a1405!important}
+.lc .lcm{font-size:3.2cqw!important;color:#6b4a1f!important;opacity:1!important;border-top:.4cqw dashed #d9b866;padding-top:1cqw}
+.lc .lcm b{color:#8a1a1a!important}
+.lc .lcf{font-size:3.8cqw!important;background:#fff3cf!important;color:#3a2410!important;border:.4cqw solid #e2c167;padding:.9cqw!important}
+.lc .lcf b{color:#2a1405!important}.lc .lcf .due{color:#c0201a!important;font-size:1.2em}
+/* thẻ đất bên bảng điều khiển: sáng */
+.sfeat .deed,.sfeat .dph{background:linear-gradient(180deg,#fffdf5,#f7ecd0)!important;color:#2b1a0c!important}
+.sfeat .deed :not(.dh):not(.dh *){color:#2b1a0c!important}
+.sfeat .deed td+td{color:#8a1a1a!important;font-weight:bold}
+.sfeat .deed tr:nth-child(even) td{background:#f8eed3}
+.sfeat .deed .own{background:#fff3cf!important}
+.lc .lcr{font-size:3.5cqw!important;gap:.3cqw!important}
+.lc .lcr div{padding:.15cqw 1.6cqw!important}
+.lc .lcm{padding-top:.5cqw!important;font-size:3cqw!important}
+.lc .lcb{min-height:0}
+.lc .lcb img{width:36%!important}
+.sfeat .deed tr:nth-child(even) td{background:transparent!important}
+.sfeat .deed tr:nth-child(even){background:#f8eed3}
+.sfeat .deed td{padding:3px 12px!important}
+/* bàn cờ to hết cỡ, thanh bên phải lấp phần còn lại */
+.stage.ws{padding:4px 8px 4px 8px!important;gap:10px!important;justify-content:flex-start!important;width:100%!important;box-sizing:border-box!important;align-items:flex-start!important}
+.stage.ws .tp-board{margin:calc(var(--bw)*.035) 0 0 calc(var(--bw)*.03)!important}
+.stage.ws .side{max-width:none!important;flex:0 0 auto}
+.sfeat .deed table{display:table!important;width:100%!important}
+.sfeat .deed table tr{display:table-row!important}
