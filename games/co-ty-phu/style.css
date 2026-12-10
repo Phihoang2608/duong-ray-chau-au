@@ -1004,3 +1004,14 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mc.mt .mhs{top:26%!important;left:0!important;right:0!important;height:48%!important;justify-content:center;align-items:center;background:none!important;padding:0!important;gap:0}
 .mc.mt .mhs img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
 .mc.mt .mhs b{position:absolute;top:-4%;right:calc(50% - 26px);min-width:12px;height:12px;line-height:12px;border-radius:7px;background:#fff;color:#3a2410;font-size:9px;text-align:center;box-shadow:0 1px 2px #0008;padding:0 2px}
+
+/* tiền: tờ tiền riêng của game, đặt cạnh tên người chơi */
+.pb .pbm{display:flex;align-items:center;gap:6px;min-width:150px;height:40px;padding:0 12px 0 6px;font-size:24px;text-align:left;background:url(assets/money/to.svg?v=2) center/100% 100% no-repeat;border-radius:9px;box-shadow:0 2px 5px #0008;color:#fff8d8}
+.pb .pbm .xu{width:30px;height:30px;flex:none;filter:drop-shadow(0 1px 2px #0008)}
+.pb .pbm u{text-decoration:none;flex:1;text-align:right;text-shadow:0 1px 2px #000b,0 0 6px #0a3}
+.pb .pbm .dl{position:absolute;right:6px;top:-10px;font-size:13px;background:#000a;border-radius:8px;padding:0 5px}
+.pb .pbm em{color:#fff;padding:0 8px}
+.pb .pbn{flex:0 1 auto;min-width:0;max-width:34%}
+.pb .pbr{gap:10px}
+.pb .pbh{margin-left:auto}
+.stage:not(.ws) .pb .pbm{min-width:0;height:24px;font-size:14px}.stage:not(.ws) .pb .pbm .xu{width:18px;height:18px}
