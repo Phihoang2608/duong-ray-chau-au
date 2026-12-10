@@ -1351,3 +1351,18 @@ body.ingame .tb-top #tp-msg{position:relative}
 .ddb b{color:#ffd96a;font-size:22px}
 .ddx{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 14px 2px;padding:4px 12px;border:1.5px dashed #f0c85a88;border-radius:10px;font-size:15px}.ddx b{color:#ffd96a}
 .ddm.mg{border-top:0}
+.dr span{gap:2px}.dr span .dhi{margin-left:3px;height:22px}.dr span .dhi.kh{height:34px;margin:-6px 0 -6px 4px}
+.dr:has(.kh){padding-top:0;padding-bottom:0}
+.dr span{white-space:nowrap}.dr span .dhi{height:18px;margin-left:1px}.dr span .dhi:first-of-type{margin-left:5px}.dr span .dhi.kh{height:32px;margin-left:5px}.drs{max-width:272px!important;padding-left:8px;padding-right:8px}
+/* thẻ đất theo màu nhóm */
+.dd{border-color:var(--gc)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 52%,#120406),color-mix(in srgb,var(--gc) 26%,#120406))!important;box-shadow:0 0 0 1px #000a,0 0 22px color-mix(in srgb,var(--gc) 60%,transparent),0 8px 20px #000a!important}
+.dd .ddh{border-bottom-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}
+.dd .ddb,.dd .ddo{border-color:color-mix(in srgb,var(--gc) 70%,#fff)!important}
+.dd .ddx{border-color:color-mix(in srgb,var(--gc) 55%,#fff)!important}
+.dd .dr{background:color-mix(in srgb,var(--gc) 30%,#0009)!important}
+.dd .dr.on,.sfeat .dd .dr.on{background:var(--gc)!important;box-shadow:0 0 12px var(--gc),inset 0 0 0 2px #fff8!important}
+.dd .dr.on,.dd .dr.on *,.sfeat .dd .dr.on,.sfeat .dd .dr.on *{color:var(--gt)!important}
+.dd,.dd :not(.ddh):not(.ddh *){color:#fff4d6}
+.dd .dr b,.dd .ddb b,.dd .ddx b,.dd .ddm b{color:#fff!important;text-shadow:0 1px 2px #000a}
+.dd .dr.on b{color:var(--gt)!important;text-shadow:none}
+.ddi{border-bottom:3px solid var(--gc)}

@@ -55,8 +55,8 @@ const TPUI=(()=>{
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
   /* ---- thẻ đất ---- */
   function deed(S,i,esc){ const s=SQ[i], o=S.ow[i], h0=S.hs[i]||0, CN='<img class="cn" src="assets/money/xu.svg" alt="" draggable="false">', ik=[5,15,25,35].includes(+i)?'station':i, oc=o>=0?o%6:0;
-    const hi=(t,n)=>`<img class="dhi" src="assets/homes/${t}${oc}.webp?v=1" alt="" draggable="false">${n?'<i>'+n+'</i>':''}`;
-    const row=(l,v,on,ic)=>`<div class="dr${on?' on':''}"><span>${ic||''}${l}</span><b>${v}${typeof v==='number'?CN:''}</b></div>`;
+    const hi=(t,n)=>t==='t'?`<img class="dhi kh" src="assets/homes/t${oc}.webp?v=1" alt="" draggable="false">`:`<img class="dhi" src="assets/homes/h${oc}.webp?v=1" alt="" draggable="false">`.repeat(n);
+    const row=(l,v,on,ic)=>`<div class="dr${on?' on':''}"><span>${l}${ic||''}</span><b>${v}${typeof v==='number'?CN:''}</b></div>`;
     let h=`<div class="dd" style="--gc:${colOf(s)};--gt:${dark(s)?'#2a1a05':'#fff'}"><div class="ddh"><small>${s.k==='p'?'GIẤY CHỦ QUYỀN':s.k==='r'?'GA TÀU':s.k==='u'?'TIỆN ÍCH':''}</small><b>${esc(s.n)}</b></div>`;
     const img=(TILES[i]||s.pr)?`<div class="ddi"><img src="assets/tiles/${ik}.webp?v=16" alt="" draggable="false">${h0?`<span class="ddh2"><img src="assets/homes/${h0===5?'t':'h'}${oc}.webp?v=1" alt="" draggable="false">${h0===5?'':'<b>'+h0+'</b>'}</span>`:''}</div>`:''; h+=img+(s.pr?`<div class="ddb"><span>Giá mua</span><b>${s.pr}${CN}</b></div>`:'');
     if(s.k==='p'){ const R=s.rent, full=o>=0&&GR(S,o,s.g), cur=o>=0&&!S.mg[i]?(h0>0?h0+1:(full?1:0)):-1; h+=`<div class="drs">`+row('Tiền thuê',R[0],cur===0)+row('Đủ bộ màu',R[0]*2,cur===1&&h0===0)+[1,2,3,4].map(k=>row('Với '+k+' nhà',R[k],cur===k+1,hi('h',k))).join('')+row('Khách sạn',R[5],cur===6,hi('t',0))+`</div><div class="ddx"><span>Xây mỗi nhà</span><b>${s.hc}${CN}</b></div>`; }
