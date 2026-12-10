@@ -55,7 +55,7 @@ const TPUI=(()=>{
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
   /* ---- thẻ đất ---- */
-  function deed(S,i,esc){ const s=SQ[i], o=S.ow[i], h0=S.hs[i]||0, CN='<img class="cn" src="assets/money/xu.svg" alt="" draggable="false">', ik=[5,15,25,35].includes(+i)?'station':i, oc=o>=0?o%6:0;
+  function deed(S,i,esc,foot){ const s=SQ[i], o=S.ow[i], h0=S.hs[i]||0, CN='<img class="cn" src="assets/money/xu.svg" alt="" draggable="false">', ik=[5,15,25,35].includes(+i)?'station':i, oc=o>=0?o%6:0;
     const hi=(t,n)=>t==='t'?`<img class="dhi kh" src="assets/homes/t${oc}.webp?v=1" alt="" draggable="false">`:`<img class="dhi" src="assets/homes/h${oc}.webp?v=1" alt="" draggable="false">`.repeat(n);
     const row=(l,v,on,ic)=>`<div class="dr${on?' on':''}"><span>${l}${ic||''}</span><b>${v}${typeof v==='number'?CN:''}</b></div>`;
     let h=`<div class="dd" style="--gc:${colOf(s)};--gt:${dark(s)?'#2a1a05':'#fff'}"><div class="ddh"><small>${s.k==='p'?'GIẤY CHỦ QUYỀN':s.k==='r'?'GA TÀU':s.k==='u'?'TIỆN ÍCH':''}</small><b>${esc(s.n)}</b></div>`;
@@ -64,14 +64,14 @@ const TPUI=(()=>{
     else if(s.k==='r'){ const n=o>=0&&!S.mg[i]?Math.max(1,[5,15,25,35].filter(k=>S.ow[k]===o).length):0; h+=`<div class="drs">`+[25,50,100,200].map((x,k)=>row('Có '+(k+1)+' ga',x,n===k+1)).join('')+`</div>`; }
     else if(s.k==='u') h+=`<div class="drs">${row('Có 1 công ty','4 × xúc xắc')}${row('Có cả 2 công ty','10 × xúc xắc')}</div>`;
     else h+=`<p class="ddt">${s.k==='tax'?'Nộp '+s.amt+'D cho ngân hàng.':s.k==='go'?'Mỗi lần đi qua nhận 200D.':s.k==='jail'?'Ghé thăm nhà tù. Ai bị bắt thì ở đây.':s.k==='gojail'?'Đi thẳng vào tù, không nhận 200D.':s.k==='park'?'Nghỉ ngơi, không có gì xảy ra.':'Rút một thẻ.'}</p>`;
-    if(s.pr) h+=`<div class="ddm mg"><span>Thế chấp <b>${s.pr/2}${CN}</b></span></div><div class="ddo">${o>=0?`<i style="background:${S.seats[o].color}"></i>Chủ: <b>${esc(S.seats[o].name)}</b>${S.mg[i]?' (đang thế chấp)':''}${h0?' · '+(h0===5?'khách sạn':h0+' nhà'):''}`:'<em>Chưa có chủ</em>'}</div>`;
+    if(s.pr) h+=`<div class="ddm mg"><span>Thế chấp <b>${s.pr/2}${CN}</b></span></div><div class="ddo">${foot?foot:(o>=0?`<i style="background:${S.seats[o].color}"></i>Chủ: <b>${esc(S.seats[o].name)}</b>${S.mg[i]?' (đang thế chấp)':''}${h0?' · '+(h0===5?'khách sạn':h0+' nhà'):''}`:'<em>Chưa có chủ</em>')}</div>`;
     return h+'</div>'; }
   function landCard(S,i,esc){ const s=SQ[i], o=S.ow[i], gc=colOf(s), who=S.seats[S.turn], ik=[5,15,25,35].includes(+i)?'station':i; let rows=[], cur=-1, due='';
     if(s.k==='p'){ const R=s.rent, full=o>=0&&GR(S,o,s.g); rows=[['Tiền thuê',R[0]],['Đủ bộ màu',R[0]*2],...[1,2,3,4].map(k=>['Với '+k+' nhà',R[k]]),['Khách sạn',R[5]]]; if(o>=0&&!S.mg[i]) cur=S.hs[i]>0?S.hs[i]+1:(full?1:0); if(cur>=0) due=rows[cur][1]; }
     else if(s.k==='r'){ rows=[['Có 1 ga',25],['Có 2 ga',50],['Có 3 ga',100],['Có 4 ga',200]]; if(o>=0&&!S.mg[i]){ cur=Math.max(0,[5,15,25,35].filter(k=>S.ow[k]===o).length-1); due=rows[cur][1]; } }
     else { rows=[['Có 1 công ty','4 × xúc xắc'],['Có cả 2 công ty','10 × xúc xắc']]; if(o>=0&&!S.mg[i]) cur=[12,28].filter(k=>S.ow[k]===o).length>1?1:0; }
     const foot=o<0?'Chưa có chủ — có thể mua':(S.mg[i]?'Đang thế chấp, không thu thuê':(o===S.turn?'Đất của '+esc(who.name):'Chủ: <b style="color:'+S.seats[o].color+'">'+esc(S.seats[o].name)+'</b>'+(due!==''?' · phải trả <b class="due">'+due+'</b>':'')));
-    return `<div class="cdbk" data-a="cardx"><div class="lc" style="--gc:${gc};--gt:${dark(s)?'#2a1a05':'#fff'}"><div class="lci"><div class="lct"><small>${s.k==='p'?'GIẤY THUÊ ĐẤT':s.k==='r'?'GA TÀU':'TIỆN ÍCH'}</small><b>${esc(s.n)}</b></div><div class="lcb"><img src="assets/tiles/${ik}.webp?v=16" alt="" draggable="false"><div class="lcr">${rows.map((r,k)=>`<div class="${k===cur?'on':''}"><span>${r[0]}</span><em>${r[1]}</em></div>`).join('')}</div></div><div class="lcm">${s.k==='p'?`Giá mua <b>${s.pr}</b> · Xây nhà <b>${s.hc}</b> · Thế chấp <b>${s.pr/2}</b>`:`Giá mua <b>${s.pr}</b> · Thế chấp <b>${s.pr/2}</b>`}</div><div class="lcf">${foot}</div></div></div></div>`; }
+    return `<div class="cdbk" data-a="cardx">${deed(S,i,esc,foot).replace('class="dd"','class="dd pop"')}</div>`; }
   const mgmtOK=(S,ME)=>ME>=0&&S.turn===ME&&['roll','end','debt'].includes(S.step)&&!S.trade&&!S.auction&&S.phase==='play';
   function mbtns(S,ME,i){ if(!mgmtOK(S,ME)||S.ow[i]!==ME) return []; const s=SQ[i], b=[];
     if(TP.canBuild(S,ME,i)&&S.step!=='debt') b.push(`<button class="tbtn pri" data-a="build" data-sq="${i}">🏠 Xây ${S.hs[i]===4?'khách sạn':'nhà'} (${s.hc})</button>`);
