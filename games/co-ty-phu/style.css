@@ -1396,3 +1396,16 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .cage.out{transition:opacity .5s,transform .5s;opacity:0;transform:translateY(-30%)}
 @keyframes cagedrop{0%{transform:translateY(-260%)}100%{transform:none}}
 @keyframes cageshake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* thẻ thuê trên bàn: theo màu nhóm đất, dòng sát nhau */
+.lc{background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 55%,#fff),var(--gc) 45%,color-mix(in srgb,var(--gc) 65%,#000))!important;box-shadow:0 0 0 .6cqw #000a,0 0 4cqw color-mix(in srgb,var(--gc) 70%,transparent),0 2cqw 4cqw #000a!important}
+.lc .lci{background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 50%,#120406),color-mix(in srgb,var(--gc) 24%,#120406))!important;border-radius:3cqw;padding:2cqw!important;color:#fff4d6}
+.lc .lcb{align-items:center!important}
+.lc .lcr{justify-content:center!important;align-self:center!important;gap:.8cqw!important;height:auto!important;flex:1}
+.lc .lcr div{background:color-mix(in srgb,var(--gc) 30%,#0009)!important;color:#fff4d6!important;transform:none}
+.lc .lcr div:nth-child(even){background:color-mix(in srgb,var(--gc) 24%,#000b)!important}
+.lc .lcr em{color:#fff!important}
+.lc .lcr .on{background:var(--gc)!important;color:var(--gt)!important;box-shadow:0 0 0 .5cqw #fff9,0 0 2.5cqw var(--gc)!important;transform:scale(1.03)}
+.lc .lcr .on em,.lc .lcr .on span{color:var(--gt)!important}
+.lc .lcm{color:#ffe9b0!important;border-top-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}.lc .lcm b{color:#fff!important}
+.lc .lcf{background:#0005!important;color:#fff4d6!important;border-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}.lc .lcf b{color:#fff!important}.lc .lcf .due{color:#ff7b6b!important}
+.lc .lcb img{border-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}
