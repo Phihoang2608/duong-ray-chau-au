@@ -1133,3 +1133,9 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .bi:has(#tvact:not(:empty)) #cardp{display:none}
 .mid .tva{font-size:calc(var(--bw)*.02)}
 .mid .tvact{bottom:auto;top:50%;transform:translateY(-50%)}
+
+/* thanh phụ đề đổi màu theo người đang đi */
+.mid .tvc{background:linear-gradient(180deg,color-mix(in srgb,var(--pc,#444),#fff 28%) 0%,var(--pc,#444) 46%,color-mix(in srgb,var(--pc,#444),#000 38%) 100%)!important;box-shadow:0 0 0 calc(var(--bw)*.002) #fff8,0 0 0 calc(var(--bw)*.0055) color-mix(in srgb,var(--pc,#444),#000 45%),0 calc(var(--bw)*.008) calc(var(--bw)*.02) #000c,inset 0 calc(var(--bw)*.003) 0 #ffffff55!important;transition:background .4s}
+.mid .tvw{background:#0000002e!important;color:#fff!important;text-shadow:0 1px 3px #000c!important;box-shadow:inset calc(var(--bw)*-.002) 0 0 #ffffff66!important;font-size:calc(var(--bw)*.0235);letter-spacing:.01em}
+.mid .tvw b,.mid .tvw i{display:none}
+.mid .tva{color:#fff!important;text-shadow:0 1px 3px #000c!important}
