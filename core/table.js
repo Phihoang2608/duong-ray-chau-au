@@ -570,7 +570,7 @@ const Table = (()=>{
     let act=[]; try{ act=(CFG.whoActs?CFG.whoActs(S):[])||[]; }catch(e){}
     const actNames=act.map(i=>S.seats&&S.seats[i]&&S.seats[i].name);
     el.innerHTML=rows.map((x,k)=>`<span class="o${(S.ordDice?actNames.includes(x.name):act.includes(k))?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
-    const t=document.querySelector('.tb-top'); el.style.top=((t?t.getBoundingClientRect().bottom:48)+4)+'px';
+    const t=document.querySelector('.tb-top'), bt=document.querySelector('.bgtools'); el.style.top=((bt&&(innerWidth<700||innerHeight<=520)?bt.getBoundingClientRect().bottom-1:(t?t.getBoundingClientRect().bottom:48))+4)+'px';
   }catch(e){} }
   function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(keepIn); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
