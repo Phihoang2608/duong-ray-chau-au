@@ -810,3 +810,17 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #own .oh.vt{height:calc(var(--bw)*.118)}
 .tp-board #mid.mid::after{box-shadow:inset 0 0 0 calc(var(--bw)*.092) #03231899,inset 0 0 0 calc(var(--bw)*.092 + 2px) #8fe0b044,inset 0 0 18px #000a!important}
 #own .oh .obd.htl{display:block;width:100%}
+/* gọn: bệ nhỏ hơn ô, hai ô cạnh nhau không dính */
+.tp-board #mid.mid::after{box-shadow:inset 0 0 0 calc(var(--bw)*.062) #03231899,inset 0 0 0 calc(var(--bw)*.062 + 2px) #8fe0b044,inset 0 0 18px #000a!important}
+#own .oh{padding:1.2%!important;gap:3%!important;border-radius:calc(var(--bw)*.008)!important}
+#own .oh.hz{width:7.6%!important;height:calc(var(--bw)*.05)!important;flex-direction:row!important}
+#own .oh.hz .och{flex:0 0 40%!important}
+#own .oh.hz .obd{flex:1 1 0!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;gap:6%!important}
+#own .oh.hz .obd.htl{display:block!important}
+#own .oh.vt{width:calc(var(--bw)*.05)!important;height:7.4%!important;flex-direction:column!important}
+#own .oh.vt .och{flex:0 0 42%!important}
+#own .oh.vt .obd{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:1fr!important;flex:1 1 0!important}
+#own .oh.vt .obd.htl{display:block!important}
+#own .oh.vt{height:9.2%!important}
+#own .oh.vt .och{flex:0 0 36%!important}
+#own .oh.vt .obd{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important}
