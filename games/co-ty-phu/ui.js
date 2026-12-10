@@ -35,7 +35,7 @@ const TPUI=(()=>{
       h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const [r,c]=pos(i), cx=(cst(c)+CW[c-1]/2)/TOT*100, cy=(cst(r)+CW[r-1]/2)/TOT*100, n=S.hs[i];
-      h+=`<div class="ho${S.mg[i]?' mg':''}" style="left:${cx}%;top:${cy}%;--oc:${['#e08a2e','#9a6130','#e8789c','#c0301f','#2f6fd6','#2f8a4c'][o%6]}"><img class="hi${n===5?' kh':''}" src="assets/homes/${n===5?'t':'h'}${o%6}.webp?v=1" alt="" draggable="false">${n===5?'':(n>0?`<b>${n}</b>`:'')}</div>`; }
+      h+=`<div class="ho${S.mg[i]?' mg':''}" data-i="${i}" style="left:${cx}%;top:${cy}%;--oc:${['#e08a2e','#9a6130','#e8789c','#c0301f','#2f6fd6','#2f8a4c'][o%6]}"><img class="hi${n===5?' kh':''}" src="assets/homes/${n===5?'t':'h'}${o%6}.webp?v=1" alt="" draggable="false">${n===5?'':(n>0?`<b>${n}</b>`:'')}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   let pulseT=-1, landT=-1, pulseTm=0, landTm=0;
@@ -173,7 +173,8 @@ const TPUI=(()=>{
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     { const po=window.__pOw; if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.ow[i]>=0&&po.ow[i]<0){ const seat=S.ow[i], dd=(po.cash[seat]||0)-S.cash[seat]; const de=document.querySelector('#tvact .tvdeed'); const tvr=(de||$('#tvc')||document.body).getBoundingClientRect(); const html=landMini(S,i,esc);
         setTimeout(()=>flyDeed(html,tvr,seat,dd),30); } } if(po.turn!==S.turn||S.ow.some((o,i)=>o>=0&&po.ow[i]<0)){ const cp2=$('#cardp'); if(cp2) cp2.innerHTML=''; clearTimeout(cardTimer); } }
-      window.__pOw={gid:S.gid,ow:S.ow.slice(),cash:S.cash.slice(),turn:S.turn}; }
+      if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.hs[i]>(po.hs[i]||0)&&S.ow[i]>=0){ setTimeout(()=>{ const e=document.querySelector('#own .ho[data-i="'+i+'"]'); if(!e) return; e.classList.add('build'); const d=document.createElement('i'); d.className='dust'; e.appendChild(d); setTimeout(()=>{ e.classList.remove('build'); d.remove(); },1100); snd('cash'); },60); } } }
+      window.__pOw={gid:S.gid,ow:S.ow.slice(),cash:S.cash.slice(),turn:S.turn,hs:S.hs.slice()}; }
     curME=ME; tvFill();
     // thẻ rút được
     const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); const fr=cp.jail?'vaotu':cp.gj?'ratu':cp.deck==='chest'?'khivan':'coho';
