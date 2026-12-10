@@ -3,6 +3,15 @@
    vào lại phòng, trò chuyện, máy đánh thay người vắng, đồng hồ lượt, đồng bộ trạng thái.
    Game chỉ cần khai báo: newGame, apply, whoActs, botAction, render (và tuỳ chọn tick, timeoutAction).
    Cần nạp trước: mqtt, core/room.js, core/audio.js, core/effects.js */
+/* ví xu cho game cược (Poker, Xì Dách, Ba Cây, Bầu Cua): uỷ quyền cho PBG.prog.bet; chưa đăng nhập thì chỉ nhắc đăng nhập */
+window.PBGbet=function(o){ try{ if(window.PBG&&PBG.prog&&PBG.prog.bet) return PBG.prog.bet(o); }catch(e){ console.warn(e); }
+  if(o.ME>=0&&o.chips&&o.chips[o.ME]<o.min) return '<div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:rgba(14,18,28,.94);color:#fff;border-radius:999px;padding:10px 18px;font:15px Times New Roman,serif">Bạn đã hết phỉnh. Đăng nhập để mua phỉnh bằng xu.</div>';
+  return ''; };
+window.PBG_STKP=window.PBG_STKP||[
+  {k:'meo',n:'Mèo Lầy',e:['😸','😹','😻','🙀','😿','😼','😽','😾']},
+  {k:'an',n:'Ăn Uống',e:['🍜','🧋','🍕','🍗','🍉','🍦','🥟','🍻']},
+  {k:'vui',n:'Ăn Mừng',e:['🎉','🥳','🏆','💪','🔥','👑','💯','🚀']},
+  {k:'cay',n:'Cay Cú',e:['😤','🤬','😭','🥲','🤡','💀','🙈','🫠']}];
 const Table = (()=>{
   let CFG=null, S=null, ME=-1, MODE='local', ROOM=null, CODE=null, PEERS=[], MYPEER=null, LOBBY=false, OFFSET=0;
   let lastAct={}, seq=0, waiting=false, lastBot=0, savedS=null, annKey='', first={}, chatMine=[], chatSeen=new Set(), chatList=[], chatPrimed=false, unread=0;
@@ -11,6 +20,8 @@ const Table = (()=>{
   const clean=s=>String(s||'').replace(/[<>"'`&\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16);
   const ls={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
   const ROOTP=(()=>{ try{ const s=document.currentScript&&document.currentScript.src; if(s) return s.replace(/core\/table\.js.*$/,''); }catch(e){} return '../../'; })();
+  function stkRow(){ let own=[]; try{ own=(window.PBG&&PBG.prog&&PBG.prog.stkOwned)?PBG.prog.stkOwned():[]; }catch(e){}
+    return STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')+own.map(p=>p.e.map((e,i)=>`<button type="button" class="ce" data-stk="e-${p.k}-${i}">${e}</button>`).join('')).join(''); }
   const STKS=['s-haha','s-love','s-khoc','s-gian','s-wow','s-like','s-gg','s-thua','s-nghi','s-ngu','s-chao','s-xucxac','s-tien','s-sohai','s-camon','s-tiec'];
   const PID=(()=>{ let v=ls.get('bg-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); ls.set('bg-pid',v); } return v; })();
   const now=()=>Date.now()+OFFSET;
@@ -159,6 +170,7 @@ const Table = (()=>{
   .stkr button:hover{background:rgba(255,138,30,.18)}
   .stkr img{width:100%;height:100%;object-fit:contain}
   .cstk{display:block;width:72px;height:72px;object-fit:contain;margin-top:2px}
+  .stkr button.ce{font-size:28px;line-height:1}.cstk.ce{width:auto;height:auto;font-size:52px;line-height:1.1}.cstk.ce.sm{font-size:26px}
   .cstk.sm{display:inline-block;width:34px;height:34px;vertical-align:middle;margin:0}
   .tb-chat .ls{height:210px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
   .cm{max-width:90%;background:#f3f0fb;border-radius:12px 12px 12px 3px;padding:3px 9px;align-self:flex-start;line-height:1.3}
@@ -289,7 +301,7 @@ const Table = (()=>{
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
-      <div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div>
+      <div class="stkr">${stkRow()}</div>
       <form id="tb-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
@@ -297,7 +309,7 @@ const Table = (()=>{
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
     $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-leave').onclick=askLeave;
-    $('#tb-chatbtn').onclick=()=>{ $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
+    $('#tb-chatbtn').onclick=()=>{ $$('#tb-chat .stkr').forEach(r=>r.innerHTML=stkRow()); $('#tb-chat').classList.toggle('show'); unread=0; renderChat(); };
     $('#tb-chatx').onclick=()=>$('#tb-chat').classList.remove('show');
     document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-stk]'); if(!b) return; if(Date.now()-(window.__stkT||0)<1500) return; window.__stkT=Date.now(); chatSend('::'+b.dataset.stk); });
     $('#tb-chatf').onsubmit=e=>{ e.preventDefault(); const i=$('#tb-chatf input'); if(chatSend(i.value)) i.value=''; };
@@ -616,7 +628,7 @@ const Table = (()=>{
   }, 400);
 
   /* ---------- Trò chuyện ---------- */
-  const isStk=x=>/^::s-[a-z]+$/.test(x||''); const stkImg=x=>`<img class="cstk" src="${ROOTP}brand/stk/${x.slice(2)}.webp" alt="nhãn dán">`;
+  const isStk=x=>/^::(s-[a-z]+|e-[a-z]+-\d)$/.test(x||''); const stkImg=x=>{ const m=/^::e-([a-z]+)-(\d)$/.exec(x); if(m){ const pk=(window.PBG_STKP||[]).find(p=>p.k===m[1]); return `<span class="cstk ce">${pk?pk.e[+m[2]]||'':''}</span>`; } return `<img class="cstk" src="${ROOTP}brand/stk/${x.slice(2)}.webp" alt="nhãn dán">`; };
   const cmsg=m=>isStk(m.x)?stkImg(m.x):esc(m.x);
   function resetChat(){ chatMine=[]; chatSeen=new Set(); chatList=[]; chatPrimed=false; unread=0; renderChat(); }
   function chatSend(t){ t=String(t||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,80); if(!t) return false; if(!ROOM){ chatList.push({me:true,name:'Bạn',x:t,t:Date.now()}); chatList=chatList.slice(-60); renderChat(); return true; } chatMine.push({i:Date.now(),x:t}); chatMine=chatMine.slice(-3); ROOM.presence({chat:chatMine}).catch(()=>{}); return true; }

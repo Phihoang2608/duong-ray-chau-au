@@ -4,16 +4,17 @@ const BC_CHIPS=[10,50,100,500];
 const BET_MS=20000, ROLL_MS=2600, SHOW_MS=5200, START=1000;
 const BC = {
   newGame(seats, t, prev){
-    const S={ seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>START),
+    const S={ tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>START),
       round:0, history:prev?prev.history.slice(0,12):[], log:[] };
     BC.newRound(S,t); return S;
   },
   newRound(S,t){
     S.round++; S.phase='bet'; S.phaseAt=t; S.bets=S.seats.map(()=>[0,0,0,0,0,0]); S.ready=S.seats.map(()=>false); S.dice=null; S.delta=null;
-    S.seats.forEach((p,i)=>{ if (S.coins[i]<10){ S.coins[i]+=500; S.log.unshift(`${p.name} được tiếp tế 500 xu.`); } });
+    S.seats.forEach((p,i)=>{ if (p.bot&&S.coins[i]<10){ S.coins[i]+=500; S.log.unshift(`${p.name} được tiếp tế 500 phỉnh.`); } });
   },
   apply(S, seat, a, t){
-    if (S.phase!=='bet' || seat<0 || S.ready[seat]) return false;
+    if(a.t==='rebuy'){ if(seat<0||S.seats[seat].bot||S.coins[seat]>=10) return false; S.coins[seat]+=1000; S.log.unshift(S.seats[seat].name+' mua thêm 1000 phỉnh.'); return true; }
+        if (S.phase!=='bet' || seat<0 || S.ready[seat]) return false;
     if (a.t==='bet'){ const s=+a.s, v=+a.v; if(!(s>=0&&s<6) || !BC_CHIPS.includes(v) || S.coins[seat]<v) return false;
       S.coins[seat]-=v; S.bets[seat][s]+=v; return true; }
     if (a.t==='undo'){ const sum=S.bets[seat].reduce((x,y)=>x+y,0); if(!sum) return false; S.coins[seat]+=sum; S.bets[seat]=[0,0,0,0,0,0]; return true; }
@@ -29,7 +30,7 @@ const BC = {
       S.delta=S.seats.map((_,i)=>{ let d=0; S.bets[i].forEach((b,s)=>{ if(!b) return; if(cnt[s]) { S.coins[i]+=b+b*cnt[s]; d+=b*cnt[s]; } else d-=b; }); return d; });
       S.history.unshift(S.dice.slice()); if (S.history.length>12) S.history.length=12;
       const best=S.delta.reduce((m,d,i)=>d>S.delta[m]?i:m,0);
-      S.log.unshift(`Ván ${S.round}: ${S.dice.map(d=>BC_SYM[d].name).join(' – ')}${S.delta[best]>0?` · ${S.seats[best].name} thắng ${S.delta[best]} xu`:''}`); if(S.log.length>20) S.log.length=20;
+      S.log.unshift(`Ván ${S.round}: ${S.dice.map(d=>BC_SYM[d].name).join(' – ')}${S.delta[best]>0?` · ${S.seats[best].name} thắng ${S.delta[best]} phỉnh`:''}`); if(S.log.length>20) S.log.length=20;
       return true;
     } else if (S.phase==='show' && t-S.phaseAt>SHOW_MS){ BC.newRound(S,t); return true; }
     return false;
