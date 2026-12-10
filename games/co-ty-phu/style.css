@@ -1369,3 +1369,15 @@ body.ingame .tb-top #tp-msg{position:relative}
 .pb .pbh span:nth-child(2) img{width:38px!important;height:38px!important;margin:-8px -3px -8px -4px}
 .stage.ws .pb .pbh span:nth-child(2) img{width:34px!important;height:34px!important}
 .pb .pbh span:nth-child(2){padding-right:6px}
+/* khách sạn căn đẹp trong ô người chơi */
+.pb .pbh span{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 9px 0 5px!important;box-sizing:border-box}
+.pb .pbh span img{margin:0!important;flex:none}
+.pb .pbh span:nth-child(1) img{width:26px!important;height:26px!important}
+.pb .pbh span:nth-child(2) img{width:36px!important;height:36px!important;margin:0 -2px 0 0!important;position:relative;top:-1px}
+/* thẻ đất đang xem lên đầu cột bên phải (máy tính) */
+aside.side{display:flex!important;flex-direction:column}
+#tb-ord{order:-4}#bar{order:-3}#sfeat{order:-2}
+#sfeat:not(:empty){margin:6px 0}
+#sfeat .dd{width:100%;max-width:none}
+aside.side>*{flex:none!important}aside.side{overflow-y:auto}#sfeat .dd .ddi{aspect-ratio:3.2/1}
+.pb .pbh span{padding:0 6px 0 3px!important;height:30px}.pb .pbh span:nth-child(1) img{width:22px!important;height:22px!important}.pb .pbh span:nth-child(2) img{width:30px!important;height:30px!important}.pb .pbh{gap:3px!important}
