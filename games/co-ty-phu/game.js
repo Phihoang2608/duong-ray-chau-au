@@ -31,9 +31,9 @@ const TP=(()=>{
     {t:'Tiến tới ga gần nhất. Chưa có chủ thì được mua. Có chủ thì trả chủ gấp đôi tiền thuê.',nr:1},
     {t:'Tiến tới ga gần nhất. Chưa có chủ thì được mua. Có chủ thì trả chủ gấp đôi tiền thuê.',nr:1},
     {t:'Đổ tiền! Ngân hàng tung tiền lên trời, mỗi người chộp được ngẫu nhiên từ 0 đến 100D.',grab:1},
-    {t:'Thẻ ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
+    {t:'Được ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
     {t:'Lùi lại 3 ô.',back:3},
-    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
+    {t:'Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
     {t:'Sửa chữa nhà đất: mỗi nhà trả 25D, mỗi khách sạn trả 100D.',rep:[25,100]},
     {t:'Phạt chạy quá tốc độ: nộp 15D.',pay:15},
     {t:'Đi chuyến tàu tới Ga Hà Nội. Nếu đi qua XUẤT PHÁT, nhận 200D.',mv:5},
@@ -44,8 +44,8 @@ const TP=(()=>{
     {t:'Ngân hàng tính nhầm có lợi cho bạn: nhận 200D.',gain:200},
     {t:'Trả phí bác sĩ 50D.',pay:50},
     {t:'Bán cổ phiếu, nhận 50D.',gain:50},
-    {t:'Thẻ ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
-    {t:'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
+    {t:'Được ra tù miễn phí. Giữ đến khi cần, hoặc đổi, hoặc bán.',gj:1},
+    {t:'Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.',jail:1},
     {t:'Quỹ nghỉ lễ đáo hạn: nhận 100D.',gain:100},
     {t:'Được hoàn thuế thu nhập: nhận 20D.',gain:20},
     {t:'Sinh nhật bạn! Mỗi người chơi tặng bạn 10D.',each:10},
@@ -97,7 +97,7 @@ const TP=(()=>{
   function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
   function goJail(S,p){ S.pos[p]=JAIL; S.jail[p]=0; S.dbl=false; S.doubles=0; log(S,'🚔 '+nm(S,p)+' vào tù.'); S.forceEnd=1; }
   function draw(S,p,deck){
-    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,seat:p,n:(S.card?S.card.n:0)+1};
+    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,jail:c.jail,gj:c.gj,seat:p,n:(S.card?S.card.n:0)+1};
     log(S,(deck==='chance'?'🎴 Cơ Hội: ':'📦 Khí Vận: ')+c.t);
     if(c.gj){ S.gj[p].push(deck); return; }
     dk.push(idx);

@@ -882,3 +882,5 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .cdimg .cdt{justify-content:center!important;padding-top:12cqw!important;box-sizing:border-box!important;top:36%!important;height:60%!important}
 .cdimg .cdt .cdh{position:absolute!important;top:2.4cqw!important;left:0;right:0;text-align:center}
 .cdimg .cdt.long span{font-size:4.5cqw!important;line-height:1.2}
+.cdimg .cdface.front[style*="vaotu"] .cdh{color:#3f4fb0}
+.cdimg .cdface.front[style*="ratu"] .cdh{color:#1b8f52}
