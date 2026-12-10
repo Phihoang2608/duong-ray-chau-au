@@ -1474,3 +1474,6 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 @keyframes ddshine{from{left:-40%}to{left:130%}}
 .dd .ddh{background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 70%,#fff),var(--gc) 55%,color-mix(in srgb,var(--gc) 80%,#000))!important;box-shadow:inset 0 1px 0 #fff9}
 .dd .dr.on{box-shadow:0 0 14px var(--gc),inset 0 0 0 2px #fff9,inset 0 6px 8px #ffffff55!important}
+.ddi{container-type:inline-size}
+.ddip,.ddin{position:absolute;left:0;right:0;text-align:center;font-family:"Times New Roman",serif;font-weight:bold;line-height:1;text-shadow:0 1px 2px #0009;pointer-events:none}
+.ddip{top:4%;font-size:12cqw}.ddin{bottom:3%;font-size:11cqw}
