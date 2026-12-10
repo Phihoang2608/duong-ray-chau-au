@@ -824,3 +824,6 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #own .oh.vt{height:9.2%!important}
 #own .oh.vt .och{flex:0 0 36%!important}
 #own .oh.vt .obd{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important}
+#own .oh.vt{height:8.2%!important}
+#own .oh.vt.cu{margin-top:calc(var(--bw)*-.05)}
+#own .oh.vt.cd{margin-top:calc(var(--bw)*.05)}
