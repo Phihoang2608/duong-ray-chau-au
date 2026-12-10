@@ -1390,3 +1390,9 @@ aside.side>*{flex:none!important}aside.side{overflow-y:auto}#sfeat .dd .ddi{aspe
 aside.side{display:block!important}aside.side>*{flex:initial!important}
 #tb-ord,#bar,#sfeat{order:0!important}
 .pb .cashfly.up{right:4%!important;top:-6px!important;font-size:26px}
+#siren{position:absolute;inset:0;z-index:28;pointer-events:none;border-radius:inherit;animation:siren .5s steps(1) 5;mix-blend-mode:screen}
+@keyframes siren{0%{background:radial-gradient(circle at 0 0,#ff1f3dcc,#0000 60%),radial-gradient(circle at 100% 100%,#1f6bffcc,#0000 60%)}50%{background:radial-gradient(circle at 100% 0,#1f6bffcc,#0000 60%),radial-gradient(circle at 0 100%,#ff1f3dcc,#0000 60%)}}
+.cage{position:fixed;z-index:99998;pointer-events:none;border-radius:8px;border:3px solid #333;background:repeating-linear-gradient(90deg,#0000 0 8px,#111 8px 12px,#8a8a8a 12px 13px,#0000 13px 20px);box-shadow:0 0 14px #000,inset 0 0 12px #0008;animation:cagedrop .7s cubic-bezier(.3,1.6,.5,1) both,cageshake .5s .75s 2}
+.cage.out{transition:opacity .5s,transform .5s;opacity:0;transform:translateY(-30%)}
+@keyframes cagedrop{0%{transform:translateY(-260%)}100%{transform:none}}
+@keyframes cageshake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
