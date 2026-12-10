@@ -918,7 +918,7 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .sfeat .deed tr:nth-child(even){background:#f8eed3}
 .sfeat .deed td{padding:3px 12px!important}
 /* bàn cờ to hết cỡ, thanh bên phải lấp phần còn lại */
-.stage.ws{padding:4px 8px 4px 8px!important;gap:10px!important;justify-content:flex-start!important;width:100%!important;box-sizing:border-box!important;align-items:flex-start!important}
+.stage.ws{padding:36px 8px 4px 8px!important;gap:10px!important;justify-content:flex-start!important;width:100%!important;box-sizing:border-box!important;align-items:flex-start!important}
 .stage.ws .tp-board{margin:calc(var(--bw)*.035) 0 0 calc(var(--bw)*.03)!important}
 .stage.ws .side{max-width:none!important;flex:0 0 auto}
 .sfeat .deed table{display:table!important;width:100%!important}
