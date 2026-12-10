@@ -23,14 +23,16 @@ const PK = {
   best(cards){ let best=-1, bc=null; const n=cards.length;
     for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++)for(let e=d+1;e<n;e++){ const h=[cards[a],cards[b],cards[c],cards[d],cards[e]]; const v=PK.eval5(h); if(v>best){ best=v; bc=h; } }
     return {v:best, cards:bc, cat:Math.floor(best/Math.pow(13,5))}; },
-  newGame(seats,t,prev){ const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), chips:prev?prev.chips.slice():seats.map(()=>PK_START), btn:prev?prev.btn:-1, handNo:prev?prev.handNo:0, log:[]}; PK.newHand(S,t); return S; },
+  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), chips:prev?prev.chips.slice():seats.map(()=>PK_START), btn:prev?prev.btn:-1, handNo:prev?prev.handNo:0, log:[]}; PK.newHand(S,t); return S; },
   nextFrom(S,i,pred){ const n=S.seats.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(pred(j)) return j; } return -1; },
   newHand(S,t){
     S.handNo++; const n=S.seats.length;
-    S.seats.forEach((p,i)=>{ if(S.chips[i]<=0){ S.chips[i]=PK_START; S.log.unshift(p.name+' mua thêm '+PK_START+' phỉnh.'); } });
-    S.inHand=S.seats.map(()=>true); S.folded=S.seats.map(()=>false); S.allin=S.seats.map(()=>false); S.bet=S.seats.map(()=>0); S.contrib=S.seats.map(()=>0); S.acted=S.seats.map(()=>false);
-    S.btn=PK.nextFrom(S,S.btn,()=>true); S.deck=Cards.deck(); S.hands=S.seats.map(()=>[S.deck.pop(),S.deck.pop()]); S.board=[]; S.street=0; S.result=null; S.phase='hand'; S.lastAct=null;
-    const heads=n===2; const sb=heads?S.btn:PK.nextFrom(S,S.btn,()=>true), bb=PK.nextFrom(S,sb,()=>true);
+    S.seats.forEach((p,i)=>{ if(p.bot&&S.chips[i]<=0){ S.chips[i]=PK_START; S.log.unshift(p.name+' mua thêm '+PK_START+' phỉnh.'); } });   // người thật hết phỉnh phải tự mua bằng xu
+    const has=i=>S.chips[i]>0;
+    if (S.seats.filter((_,i)=>has(i)).length<2){ S.phase='wait'; S.phaseAt=t; S.toAct=-1; S.result=null; S.board=[]; S.hands=S.seats.map(()=>[]); S.bet=S.seats.map(()=>0); S.folded=S.seats.map((_,i)=>!has(i)); S.allin=S.seats.map(()=>false); S.contrib=S.seats.map(()=>0); S.handNo--; return; }
+    S.inHand=S.seats.map((_,i)=>has(i)); S.folded=S.seats.map((_,i)=>!has(i)); S.allin=S.seats.map(()=>false); S.bet=S.seats.map(()=>0); S.contrib=S.seats.map(()=>0); S.acted=S.seats.map(()=>false);
+    S.btn=PK.nextFrom(S,S.btn,has); S.deck=Cards.deck(); S.hands=S.seats.map(()=>[S.deck.pop(),S.deck.pop()]); S.board=[]; S.street=0; S.result=null; S.phase='hand'; S.lastAct=null;
+    const heads=S.inHand.filter(Boolean).length===2; const sb=heads?S.btn:PK.nextFrom(S,S.btn,has), bb=PK.nextFrom(S,sb,has);
     PK.put(S,sb,PK_SB); PK.put(S,bb,PK_BB); S.cur=PK_BB; S.minRaise=PK_BB; S.sbSeat=sb; S.bbSeat=bb;
     S.toAct=PK.nextFrom(S,bb,j=>PK.canAct(S,j)); S.turnAt=t; S.phaseAt=t;
     if (S.toAct<0) PK.endStreet(S,t);
@@ -40,6 +42,7 @@ const PK = {
   live(S){ return S.seats.map((_,i)=>i).filter(i=>!S.folded[i]); },
   pot(S){ return S.contrib.reduce((a,b)=>a+b,0); },
   apply(S,seat,a,t){
+    if (a.t==='rebuy'){ if(seat<0||S.seats[seat].bot||S.chips[seat]>=PK_BB||(S.phase==='hand'&&!S.folded[seat])) return false; S.chips[seat]+=PK_START; S.log.unshift(S.seats[seat].name+' mua thêm '+PK_START+' phỉnh.'); return true; }
     if (S.phase!=='hand' || seat!==S.toAct) return false;
     const need=S.cur-S.bet[seat], name=S.seats[seat].name; let txt;
     if (a.t==='fold'){ S.folded[seat]=true; txt='bỏ bài'; }
@@ -85,7 +88,7 @@ const PK = {
     }
     S.phase='result'; S.phaseAt=t; S.toAct=-1; S._riverDone=false;
   },
-  tick(S,t){ if (S.phase==='result' && t-S.phaseAt>PK_RES_MS){ PK.newHand(S,t); return true; } return false; },
+  tick(S,t){ if (S.phase==='result' && t-S.phaseAt>PK_RES_MS){ PK.newHand(S,t); return true; } if (S.phase==='wait' && t-S.phaseAt>1500 && S.chips.filter(c=>c>0).length>=2){ PK.newHand(S,t); return true; } return false; },
   whoActs(S){ return S.phase==='hand'&&S.toAct>=0 ? [S.toAct] : []; },
   equity(S,seat,sims){ const known=S.hands[seat].concat(S.board); const opp=PK.live(S).filter(i=>i!==seat).length; if(!opp) return 1;
     const rest=Array.from({length:52},(_,i)=>i).filter(c=>!known.includes(c)); let win=0;

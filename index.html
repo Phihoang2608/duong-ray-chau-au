@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script src="core/land.js?v=5"></script>
-<script src="core/beta.js?v=4"></script>
+<script src="core/beta.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
@@ -550,7 +550,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 </nav>
 
 <div class="toast" id="toast"></div>
-<script src="core/rankhub.js?v=30"></script>
+<script src="core/rankhub.js?v=32"></script>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -584,7 +584,7 @@ const THUMBS={
   'bang':big=>`<img class="wide" src="games/bang/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Miền Viễn Tây" loading="${big?'eager':'lazy'}" decoding="async">`,
   'tiec-sushi':big=>`<img class="wide" src="games/tiec-sushi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Tiệc Sushi Chuyền Tay" loading="${big?'eager':'lazy'}" decoding="async">`,
   'bien-muoi':big=>`<img class="wide" src="games/bien-muoi/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Biển Muối & Thuyền Giấy" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'co-ty-phu':big=>`<img class="wide" src="games/co-ty-phu/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cờ Tỷ Phú" loading="${big?'eager':'lazy'}" decoding="async">`
+  'co-ty-phu':big=>`<img class="wide" src="games/co-ty-phu/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Tỷ Phú" loading="${big?'eager':'lazy'}" decoding="async">`
 };
 
 const GAMES = [
@@ -904,7 +904,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
 </script>
-<script src="core/account.js?v=21"></script>
+<script src="core/account.js?v=26"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;

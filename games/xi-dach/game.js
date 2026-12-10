@@ -10,9 +10,9 @@ const XD = {
     const v=XD.val(h); if(v>21) return 'bust'; if(h.length===5) return 'ngulinh'; return 'normal'; },
   label(h){ const k=XD.kind(h), v=XD.val(h); return {xiban:'Xì bàn',xidach:'Xì dách',ngulinh:'Ngũ linh',bust:'Quắc ('+v+')',normal:v+' điểm'}[k]; },
   rankOf(h){ return {xiban:5,xidach:4,ngulinh:3,normal:2,bust:0}[XD.kind(h)]; },
-  newGame(seats,t,prev){ const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, log:[]}; XD.newRound(S,t); return S; },
+  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, log:[]}; XD.newRound(S,t); return S; },
   newRound(S,t){ S.round++; S.phase='bet'; S.phaseAt=t; S.bet=S.seats.map(()=>0); S.ready=S.seats.map(()=>false); S.hands=S.seats.map(()=>[]); S.done=S.seats.map(()=>false); S.dealer=[]; S.res=null; S.turn=-1; S.reveal=false;
-    S.seats.forEach((p,i)=>{ if(S.coins[i]<10){ S.coins[i]+=500; S.log.unshift(p.name+' được tiếp tế 500 xu.'); } }); },
+    S.seats.forEach((p,i)=>{ if(p.bot&&S.coins[i]<10){ S.coins[i]+=500; S.log.unshift(p.name+' được tiếp tế 500 phỉnh.'); } }); },
   draw(S){ if(!S.deck.length) S.deck=Cards.deck(); return S.deck.pop(); },
   deal(S,t){ S.deck=Cards.deck(); const act=S.seats.map((_,i)=>i).filter(i=>S.bet[i]>0);
     for(let k=0;k<2;k++){ act.forEach(i=>S.hands[i].push(XD.draw(S))); S.dealer.push(XD.draw(S)); }
@@ -29,6 +29,7 @@ const XD = {
     S.phase='result'; S.phaseAt=t; S.turn=-1;
     const w=S.res.map((r,i)=>r&&r.d>0?S.seats[i].name+' +'+r.d:null).filter(Boolean); S.log.unshift(`Ván ${S.round}: nhà cái ${XD.label(S.dealer)}${w.length?' · thắng: '+w.join(', '):''}`); if(S.log.length>20) S.log.length=20; },
   apply(S,seat,a,t){
+    if(a.t==='rebuy'){ if(seat<0||S.seats[seat].bot||S.coins[seat]>=10) return false; S.coins[seat]+=1000; S.log.unshift(S.seats[seat].name+' mua thêm 1000 phỉnh.'); return true; }
     if (S.phase==='bet'){ if(S.ready[seat]) return false;
       if(a.t==='bet'){ const v=+a.v; if(!XD_CHIPS.includes(v)||S.coins[seat]<v) return false; S.coins[seat]-=v; S.bet[seat]+=v; return true; }
       if(a.t==='clear'){ if(!S.bet[seat]) return false; S.coins[seat]+=S.bet[seat]; S.bet[seat]=0; return true; }

@@ -1647,3 +1647,25 @@ html,body,*{-webkit-tap-highlight-color:transparent}
 
 .dmtake{position:fixed;z-index:412;pointer-events:none;border-radius:12px;box-shadow:0 0 0 3px var(--pc,#e07a2a),0 12px 24px rgba(0,0,0,.35);background:#fffaf0}
 .dmtake-l{position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;background:var(--pc,#e07a2a);color:#fff;border-radius:999px;padding:2px 10px;font:700 13px "Baloo 2",sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+
+/* ===== thông báo + bảng chọn hành động dồn về góc dưới trái (cạnh Đam mê & lửa trại), chữ to hơn ===== */
+#dmSay{top:auto;bottom:18px;left:14px;right:auto;transform:translate(0,24px) scale(.95);text-align:left;font-size:18px;line-height:1.45;max-width:min(540px,72vw)}
+#dmSay.on{transform:translate(0,0) scale(1)}
+#dmCanq{inset:auto;left:12px;bottom:12px;right:auto;padding:0;background:none;pointer-events:none;justify-content:flex-start}
+#dmCanq .dm-canq{pointer-events:auto;box-shadow:0 0 0 3px #2fa3d8,0 14px 40px rgba(0,0,0,.45)}
+.dm-canq h4{font-size:20px}
+.dm-canq p{font-size:15.5px}
+.dm-sheet p,.dm-sheet .am-t{font-size:15.5px}
+.dm-sheet .am-h{font-size:18px}
+@media(max-width:620px){#dmSay{left:8px;right:8px;max-width:none;font-size:16px}#dmCanq{left:8px;right:8px}}
+/* ===== nút "Người 1 / Người 2" bấm được chắc chắn, to hơn ===== */
+.dm-hsel{position:relative;z-index:45}
+.dm-hsel .hb{padding:8px 16px;font-size:15px;min-height:40px;cursor:pointer}
+.dm-hsel .hb:active{transform:scale(.96)}
+.dm-hsel.idle{opacity:.75}
+/* ===== lều nhỏ lại, không đè và không chặn chạm vào người leo núi ===== */
+.d3-b .d3-camp{pointer-events:none}
+.d3-b .d3-camp[data-aq],.d3-b .d3-camp.cq-pick{pointer-events:auto}
+.d3-b .d3-camp svg{width:24px!important;height:20px!important}
+.dm-table .d3-b .d3-camp svg{width:22px!important;height:18px!important}
+.d3-b .d3-camp.cq-pick svg{width:34px!important;height:28px!important}

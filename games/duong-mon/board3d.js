@@ -248,7 +248,7 @@ B.update=function(S,o){ if(!B.ok) return; B.kick(); if(S.turns!==cam.turns){ cam
     const n=list.length, col=j%3, row=Math.floor(j/3); const p=posOf(+x); p.x+=(col-(Math.min(n,3)-1)/2)*0.62; p.z+=0.4+row*0.5-(n>3?0.3:0); p.y=0.2; m.userData.to=p; m.userData.h=hi; m.visible=+x!==10;
     m.userData.pickable=pi===o.me&&o.pickH.includes(hi); m.userData.sel=pi===o.me&&hi===o.selH&&o.pickH.length>0; }));
   Object.keys(meeples).forEach(id=>{ if(!seen.has(id)){ scene.remove(meeples[id]); delete meeples[id]; } });
-  overlay.innerHTML=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('')+Object.entries(S.wx||{}).map(([i,k])=>k&&typeof DMART!=="undefined"?`<div class="d3-w" data-w="${i}">${DMART.tok(k,44)}</div>`:'').join('');
+  { const bh=o.badges.map((b,i)=>b?`<div class="d3-b ${b.cls||''}" data-i="${i}" ${b.to!=null?`data-to="${b.to}"`:''}>${b.html}</div>`:'').join('')+Object.entries(S.wx||{}).map(([i,k])=>k&&typeof DMART!=="undefined"?`<div class="d3-w" data-w="${i}">${DMART.tok(k,44)}</div>`:'').join(''); if(overlay._bh!==bh){ overlay._bh=bh; overlay.innerHTML=bh; overlay._hl=null; } }
   placeOverlay(); };
 B.focus=function(){};
 /* ---------- xúc xắc 3D trên mặt bàn + bảng chú giải ---------- */

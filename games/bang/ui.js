@@ -179,12 +179,21 @@ const BGUI=(()=>{
     return P.hand.filter(id=>needsTarget(P,id)?targetsFor(S,ME,id).length>0:BG.canPlay(S,ME,id,null,null)); }
   /* ---------- các khối giao diện ---------- */
   function eqChip(id,attr){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqc ${bad?'bad':''}" data-zc="${id}" ${attr||''} title="${TN(k)}: ${BG.TYPE[k].sh}">${A.icon(k,'')}${TN(k)}${g?' ('+g+')':''}</span>`; }
-  function clock(S,api){ const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); return `<span class="tmr ${left<=10?'low':''}">${BGI.ic('clock')}<b class="tms">${left}</b></span>`; }
+  function clock(S,api){ const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); return `<span class="tmr ${left<=10?'low':''}">${BGI.ic('clock')}<b class="tms">${left}</b><i>s</i></span>`; }
   const eqHas=(P,k)=>BG.eqK(P,k)!=null;
   function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
-  function geo(n){ const LP=innerHeight<=520&&innerWidth>innerHeight; const W=LP?Math.floor((innerWidth-24)/2):Math.min(innerWidth,1300)-12, ph=W<700||innerHeight<=520;
+  const WIDE=()=>innerWidth>=1100&&innerHeight>=560&&innerWidth/innerHeight>=1.45;
+  function geo(n){ if(WIDE()){ const total=Math.min(innerWidth,1900)-16, right=Math.max(430,Math.min(640,Math.round(total*.38))), W=total-right-10, H=Math.max(470,Math.min(760,innerHeight-70)), sw=Math.min(190,Math.round(W*.2)), sh=Math.min(214,Math.round(H*.31)), cx=W/2, cy=H-sh*.3, rx=W/2-sw/2-6, ry=cy-sh/2-14, pos=[];
+      for(let k=0;k<n;k++){ const a=Math.PI-(k+.5)*Math.PI/n; pos.push({x:Math.round(cx+rx*Math.cos(a)-sw/2), y:Math.round(cy-ry*Math.sin(a)-sh/2)}); }
+      return {W,H,sw,sh,ph:false,pos,cx0:sw+22,cx1:sw+22,cy0:Math.round(H*.4),oval:true,wide:true}; }
+    const LP=innerHeight<=520&&innerWidth>innerHeight; const W=LP?Math.floor((innerWidth-24)/2):Math.min(innerWidth,1300)-12, ph=W<700||innerHeight<=520;
     const sw=ph?Math.min(128,Math.floor((W-12)/3)):(W<1000?150:168), sh=ph?92:214, g=ph?6:12;
+    if(ph&&!LP&&innerWidth<700&&n>=2){ /* điện thoại dọc: 2 người bên cạnh ở hai bên, những người còn lại ở hàng trên, mình ngồi dưới */
+      const g=6, sw=Math.floor((W-2*g)/3), sh=100, m=n-2, rowsTop=m?Math.ceil(m/3):0, pos=new Array(n), rowH=sh+g+10, top=10+rowsTop*rowH;
+      for(let k=0;k<m;k++){ const r=Math.floor(k/3), c=k%3, inRow=Math.min(3,m-r*3), off=(W-(inRow*sw+(inRow-1)*g))/2; pos[1+k]={x:Math.round(off+c*(sw+g)),y:10+r*rowH}; }
+      pos[0]={x:4,y:top+22}; pos[n-1]={x:W-sw-4,y:top+22};
+      return {W,H:top+sh+62,sw,sh,ph:true,pos,cx0:sw+g,cx1:sw+g,cy0:top,side:true}; }
     if(ph){ const cols=n<=2?n:3, rows=Math.ceil(n/cols), cw=Math.floor((W-(cols-1)*g)/cols), pos=[]; for(let k=0;k<n;k++){ const r=Math.floor(k/cols), c=k%cols, inRow=Math.min(cols,n-r*cols), off=(W-(inRow*cw+(inRow-1)*g))/2; pos.push({x:off+c*(cw+g),y:10+r*(sh+g+8)}); }
       const top=10+rows*(sh+g+8); return {W,H:top+80,sw:cw,sh,ph,pos,cx0:0,cx1:0,cy0:top,strip:true}; }
     if(!ph){ /* bàn bầu dục rộng: tay súng ngồi quanh mép bàn, từ trái qua trên sang phải */
@@ -201,9 +210,9 @@ const BGUI=(()=>{
   function seatHtml(S,i,ME,api,acts,tg,p0,G){ const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch];
     const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1, inR=d!=null&&d<=r;
     const tgOn=tg&&tg.includes(i);
-    return `<div class="seat ${P.role==='sher'?'sher':''} ${eqHas(P,'jail')?'jailed':''} ${eqHas(P,'dyn')?'dynd':''} ${S.turn===i&&S.phase==='play'?'turn':''} ${acts.includes(i)&&S.turn!==i?'act':''} ${P.dead?'dead':''} ${tg?(tgOn?'tgt':'notgt'):''}" data-p="${i}" ${tgOn?`data-tg="${i}"`:''} style="left:${p0.x}px;top:${p0.y}px;width:${G.sw}px;height:${G.sh}px">
+    return `<div class="seat ${P.role==='sher'?'sher':''} ${eqHas(P,'jail')?'jailed':''} ${eqHas(P,'dyn')?'dynd':''} ${S.turn===i&&S.phase==='play'?'turn':''} ${acts.includes(i)&&S.turn!==i?'act':''} ${P.dead?'dead':''} ${tg?(tgOn?'tgt':'notgt'):''}" data-p="${i}" ${tgOn?`data-tg="${i}"`:''} style="${P.role==='sher'&&!G.ph?`left:${p0.x-8}px;top:${Math.max(0,p0.y-6)}px;width:${G.sw+16}px;height:${G.sh+10}px`:`left:${p0.x}px;top:${p0.y}px;width:${G.sw}px;height:${G.sh}px`}">
       ${S.turn===i&&S.phase==='play'?`<span class="trn">${acts.includes(i)?'ĐANG ĐI':'LƯỢT'} ${clock(S,api)}</span>`:acts.includes(i)&&S.phase==='play'?`<span class="trn or">ĐANG ĐỠ ${clock(S,api)}</span>`:''}
-      ${tgOn?'<span class="aim">'+BGI.ic('tap')+'Chạm để chọn</span>':''}${P.role==='sher'?`<span class="sbadge">${A.role('sher','')}</span><span class="srib">CẢNH SÁT TRƯỞNG</span>`:''}
+      ${tgOn?'<span class="aim">'+BGI.ic('tap')+'Chạm để chọn</span>':''}${P.role==='sher'?`<span class="sbadge">${A.role('sher','')}</span><span class="srib"><i>★</i> CẢNH SÁT TRƯỞNG <i>★</i></span>`:''}
       <div class="sn"><b>${E(p.name)}</b><small>${C.n}</small></div>${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}
       <span class="srng" title="Tầm bắn của ${E(p.name)}: bắn được người cách ≤ ${BG.range(S,i)}">${BGI.ic('range')}Tầm ${BG.range(S,i)}</span><div class="sr"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span><div class="sc">${A.bullets(P.life,P.max)}<span class="hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length} lá</span></div></div>
       ${d==null?'':`<span class="dc ${inR?'in':''}" title="Khoảng cách từ bạn tới người này">${inR?BGI.ic('ok'):BGI.ic('no')}Cách bạn ${d}<i class="lt"><br>${inR?'Trong tầm':'Ngoài tầm'}</i></span>`}
@@ -225,7 +234,7 @@ const BGUI=(()=>{
       ${slotsHtml(S,ME)}</div>`; }
   function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
-    return `<div class="ctr ${G.strip?'strip':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?40:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-110)/3.5,(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
+    return `<div class="ctr ${G.strip?'strip':''} ${G.side?'side':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?40:G.side?30:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-(G.wide?60:110))/(G.wide?5.2:3.5),(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
       <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
       <div class="pile chk ${f?'on':''}"><div class="row">${f?(f.ids||[f.pick]).map(id=>A.card(id,'sm '+(id===f.pick&&(f.ids||[]).length>1?'pk':''))).join(''):'<div class="bgc empty chke"></div>'}</div><small>${f?`<i>${E(S.seats[f.seat].name)}</i> rút thử ${f.why}:<br><b class="${f.ok?'ok':'no'}">${f.ok?'THÀNH CÔNG':'THẤT BẠI'}</b>`:'Ô rút thử'}</small></div></div>
       ${evChip(S)}<div class="ctt">${statusLine(S,ME)}</div></div>`; }

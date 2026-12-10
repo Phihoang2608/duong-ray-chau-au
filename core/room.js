@@ -5,7 +5,9 @@
    Không nối thẳng máy với máy nên mạng 4G hay Wi-Fi đều vào được; tạm thoát ra Zalo rồi quay lại vẫn tự nối lại. */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const PeerRoom = {
-  join(name, opts){
+  join(name, opts){ return PeerRoom._waitMqtt().then(()=>PeerRoom._join(name, opts)); },
+  _waitMqtt(){ return new Promise(res=>{ if(typeof mqtt!=='undefined') return res(); let n=0; const iv=setInterval(()=>{ if(typeof mqtt!=='undefined'||++n>60){ clearInterval(iv); res(); } },200); }); },
+  _join(name, opts){
     return new Promise((resolve, reject)=>{
       if (typeof mqtt==='undefined') return reject(new Error('Chưa tải được thư viện kết nối'));
       const base = 'duongraychauau/v3/' + name + '/p/';
