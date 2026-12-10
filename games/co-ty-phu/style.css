@@ -1409,3 +1409,13 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .lc .lcm{color:#ffe9b0!important;border-top-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}.lc .lcm b{color:#fff!important}
 .lc .lcf{background:#0005!important;color:#fff4d6!important;border-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}.lc .lcf b{color:#fff!important}.lc .lcf .due{color:#ff7b6b!important}
 .lc .lcb img{border-color:color-mix(in srgb,var(--gc) 60%,#fff)!important}
+/* xúc xắc: chỉ lăn một lần lúc tung, sau đó nằm im một chỗ */
+.bi .mid .dice,.bi:has(#cardp .cdbk) .mid .dice{top:auto!important;bottom:calc(var(--bw)*.118)!important;left:50%!important;transform:translateX(-50%)!important;--S:calc(var(--bw)*.082)!important;transition:none!important}
+/* thẻ thuê: một màu, bo tròn đẹp */
+.lc{background:var(--gc)!important;border-radius:calc(var(--bw)*.05)!important;box-shadow:0 0 0 calc(var(--bw)*.004) color-mix(in srgb,var(--gc) 50%,#fff),0 calc(var(--bw)*.015) calc(var(--bw)*.04) #000a!important;overflow:hidden}
+.lc .lci{background:color-mix(in srgb,var(--gc) 32%,#150608)!important;border-radius:calc(var(--bw)*.038)!important;box-shadow:inset 0 0 0 calc(var(--bw)*.003) color-mix(in srgb,var(--gc) 60%,#fff)}
+.lc .lct{background:var(--gc)!important;border-radius:calc(var(--bw)*.03)!important;box-shadow:none!important}
+.lc .lcr div,.lc .lcr div:nth-child(even){background:color-mix(in srgb,var(--gc) 22%,#0008)!important;border-radius:calc(var(--bw)*.014)!important}
+.lc .lcr .on{box-shadow:0 0 0 .4cqw #fff9!important}
+.lc .lcb img{border-radius:calc(var(--bw)*.02)!important;border-color:var(--gc)!important}
+.lc .lcf{border-radius:calc(var(--bw)*.02)!important;border:0!important}
