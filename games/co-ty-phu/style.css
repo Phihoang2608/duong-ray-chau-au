@@ -1605,3 +1605,39 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 /* thông báo mới nhất: cùng ngôn ngữ màu */
 .stage.ws #ntc{border-radius:var(--ds-r)!important;border:1px solid var(--ds-gold)!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== v46: tinh chỉnh tiếp (không thiết kế lại) ===== */
+/* 1. nền: giảm thêm ~18% tương phản hoa văn */
+.tp-board #mid.mid{background:linear-gradient(rgba(7,46,32,.64),rgba(7,46,32,.64)),url(assets/centre.webp?v=2) center/100% 100% no-repeat,#0a4a35!important}
+/* 2. viền: thưa bóng đèn, rất mờ */
+.tp-board .led i:nth-child(even){display:none}
+.tp-board .led i{opacity:.32!important;width:calc(var(--bw)*.0048)!important;height:calc(var(--bw)*.0048)!important;margin:calc(var(--bw)*-.0024) 0 0 calc(var(--bw)*-.0024)!important;box-shadow:none!important}
+/* 3. thông báo giữa: nhỏ ~13% */
+#bnr{font-size:calc(var(--bw)*.0435)!important;padding:calc(var(--bw)*.012) calc(var(--bw)*.034)!important;box-shadow:0 0 calc(var(--bw)*.03) #ffd34daa,0 calc(var(--bw)*.006) calc(var(--bw)*.012) #0008!important}
+/* 4. thẻ người chơi: cùng trục, cao đều, số tiền không chồng chữ */
+#hud .pb .pbr{display:flex;align-items:center;gap:10px;min-height:52px}
+#hud .pb .pbch{width:44px!important;height:44px!important;flex:none}
+#hud .pb .pbn{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#hud .pb .pbn small,#hud .pb .pbn b+*{display:block}
+#hud .pb .pbm{flex:none;display:flex;align-items:center;gap:6px;position:relative;min-width:96px;justify-content:flex-end}
+#hud .pb .pbm u{line-height:1;white-space:nowrap}
+#hud .pb .pbh{flex:none;display:flex;align-items:center;gap:8px}
+#hud .pb .pbh span{min-width:34px;justify-content:flex-start}
+/* chênh lệch tiền: nổi phía trên, không đè lên số */
+#hud .pb .pbm .dl{top:-16px!important;right:2px!important;font-size:13px!important;z-index:7}
+/* người không đến lượt: thu gọn */
+#hud .pb:not(.turn){padding:6px 12px!important}
+#hud .pb:not(.turn) .pbr{min-height:44px}
+#hud .pb:not(.turn) .pbch{width:36px!important;height:36px!important}
+/* danh sách đất: lưới đều, cuộn khi nhiều */
+#hud .pb .pbl{display:flex;flex-wrap:wrap;gap:4px!important;max-height:calc(var(--bw)*.2);overflow-y:auto;margin-top:6px;padding-right:2px;scrollbar-width:thin}
+#hud .pb:not(.turn) .pbl{max-height:calc(var(--bw)*.075)}
+/* 5. nhật ký: thoáng, dễ đọc */
+.slog div{padding:7px 10px 7px 12px!important;margin:3px 0!important;font-size:14px!important;line-height:1.45!important;color:#e4d8b6!important}
+#slog{max-height:36vh;scrollbar-width:thin}
+/* v46b: cùng một trục avatar/tên/tiền cho mọi thẻ */
+#hud .pb .pbch,#hud .pb:not(.turn) .pbch{width:40px!important;height:40px!important}
+#hud .pb .pbr,#hud .pb:not(.turn) .pbr{min-height:46px}
+#hud .pb .pbn{font-size:16px!important;overflow:visible;text-overflow:clip}
+#hud .pb .pbm{min-width:88px}
+#hud .pb .pbl{max-height:calc(var(--bw)*.16)}
