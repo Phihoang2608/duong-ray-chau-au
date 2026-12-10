@@ -985,3 +985,9 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .pb .pbl .mc.mt .mtp{font-size:15px!important}.pb .pbl .mc.mt .mtn{font-size:13px!important}
 .pb .pbl .mc.mt .mhs svg{width:20px;height:20px}
 .pb .pbl .mc .mo{display:none}
+/* thẻ đất trong thanh người chơi: nhỏ như ô trên bản đồ, chứa được nhiều */
+.pb .pbl{gap:4px!important;padding:0 2px 2px!important}
+.pb .pbl .mc.mt{width:66px!important}
+.pb .pbl .mc.mt .mtp{font-size:10.5px!important}.pb .pbl .mc.mt .mtn{font-size:8.5px!important}
+.pb .pbl .mc.mt .mhs{top:26%!important}.pb .pbl .mc.mt .mhs svg{width:11px!important;height:11px!important}
+.pb .pbl .mc.mt.on{transform:translateY(-1px) scale(1.08)}
