@@ -9,6 +9,7 @@
   const TP='phibg/v1/';
   const AV=['🦁','🐯','🦊','🐼','🐨','🐸','🐵','🦉','🐲','🦄','🐙','🐬','🦅','🐺','🐻','🐰','👑','💎','🎲','🃏','⚔️','🛡️','🌟','🔥'];
   const ls={ get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
+  try{ const r=new URLSearchParams(location.search).get('ref'); if(r&&/^[A-Za-z0-9_-]{10,64}$/.test(r)) ls.set('pbg-ref',r); }catch(e){}   // link mời bạn: ?ref=<uid người mời>
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $=s=>document.querySelector(s);
   const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
@@ -441,7 +442,7 @@
     Promise.all([uref(uid).collection('friends').doc(P.user.uid).set({status:'incoming',name:me.name,av:me.av,at}),uref(P.user.uid).collection('friends').doc(uid).set({status:'outgoing',name:o.name||'Người chơi',av:o.av||'👤',at})])
       .then(()=>{ send(uid,{t:'freq'}); toast('Đã gửi lời mời kết bạn'); }).catch(e=>toast('Không gửi được: '+e.message)); }
   function acceptFriend(uid){ const f=P.friends[uid]||{}; const me=myCard();
-    Promise.all([uref(P.user.uid).collection('friends').doc(uid).set({status:'friend',name:f.name||'Người chơi',av:f.av||'👤',at:Date.now()}),uref(uid).collection('friends').doc(P.user.uid).set({status:'friend',name:me.name,av:me.av,at:Date.now()})])
+    Promise.all([uref(P.user.uid).collection('friends').doc(uid).set({status:'friend',name:f.name||'Người chơi',av:f.av||'👤',at:Date.now()},{merge:true}),uref(uid).collection('friends').doc(P.user.uid).set({status:'friend',name:me.name,av:me.av,at:Date.now()})])
       .then(()=>{ send(uid,{t:'facc'}); toast('Đã thành bạn bè với '+esc(f.name||'')); }); }
   function removeFriend(uid){ Promise.all([uref(P.user.uid).collection('friends').doc(uid).delete(),uref(uid).collection('friends').doc(P.user.uid).delete()]).catch(()=>{}); }
   function findUser(q,box){ if(!q) return; box.innerHTML='<div class="pbg-empty">Đang tìm…</div>'; const ql=q.toLowerCase();
@@ -683,7 +684,7 @@
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
             P.prof=pr; if(pr.name) ls.set('bg-name',pr.name); beat();
-            (P.prog?Promise.resolve():load(BASE+'prog.js?v=18')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
+            (P.prog?Promise.resolve():load(BASE+'prog.js?v=20')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
           P.myId=u.uid; republishId();
           setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); });

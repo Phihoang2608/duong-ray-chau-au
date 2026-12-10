@@ -36,7 +36,7 @@
     'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
   const BOT_F=0.5;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
-  const needXP=lv=>Math.round(120+2.5*lv*lv);                       // EXP vẫn dùng cho cấp, xu, thành tích
+  const needXP=lv=>lv<20?Math.round(120+2.5*lv*lv):1800+50*(lv-20);   // cấp 1–19 lên nhanh; từ cấp 20 mỗi cấp cần ~30 ván (1800–2250 EXP)                       // EXP vẫn dùng cho cấp, xu, thành tích
   const MAXLV=30;                                   // cấp tối đa
   function lvl(xp){ let lv=1, x=xp||0; while(lv<MAXLV&&x>=needXP(lv)){ x-=needXP(lv); lv++; } return lv>=MAXLV?{lv,cur:needXP(lv),need:needXP(lv),max:true}:{lv,cur:x,need:needXP(lv)}; }
   const tierIdx=rp=>{ let i=0; while(i<11&&rp>=START[i+1]) i++; return i; };
@@ -72,7 +72,7 @@
 
   /* ---------- HỆ THỐNG GỘP: Tinh túy là "nhiên liệu" nối rank với chuỗi ngày, nhiệm vụ, rương, giải tuần ---------- */
   // nhiệm vụ ngày: [khóa, tên, EXP, xu, tinh túy]
-  const QUESTS=[['q1','Chơi 1 ván',10,5,6],['q2','Thắng 1 ván',30,15,10],['q3','Chơi online với người thật',40,20,18]];
+  const QUESTS=[['q1','Chơi 1 ván',10,10,6],['q2','Thắng 1 ván',30,25,10],['q3','Chơi online với người thật',40,30,18]];
   // hệ số tinh túy theo chuỗi ngày chơi
   const stMul=n=>n>=30?1.5:n>=14?1.3:n>=7?1.2:n>=3?1.1:1;
   // mốc chuỗi: thưởng tinh túy 1 lần cho mỗi mốc
@@ -248,6 +248,7 @@
   .pj-sp{border:1px solid #eadfcb;border-radius:14px;padding:8px 10px;margin:8px 0;background:#fffaf0}.pj-sp .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.pj-sp .ok{color:#2e7d32;font-weight:bold;font-size:14px}.pj-sp .e{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:30px;line-height:1}
   .pj-ok.sm{padding:6px 12px;font-size:14px;margin:0;width:auto;display:inline-flex;align-items:center;gap:4px}
   .pj-wal .bal{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;color:#a86a00;margin:4px 0 8px}.pj-wal .bal span{font-size:18px}
+  .pj-ref{background:#eef8ec;border:1px solid #bfe1b8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px;color:#24461f}.pj-ref .s{font-size:14px;margin:2px 0 6px}.pj-ref .r{display:flex;gap:6px;align-items:center}.pj-ref input{flex:1;min-width:0;border:1px solid #bfe1b8;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
   .pj-wal .how{background:#fff7e3;border:1px solid #efdcb1;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;color:#5a4630}
   .pj-xl{max-height:260px;overflow:auto;border:1px solid #eadfcb;border-radius:12px}.pj-xl .r{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f1e8d6;font-size:14px}.pj-xl .r:last-child{border:0}.pj-xl .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj-xl .t{color:#9a8a72;font-size:12px}.pj-xl b.p{color:#2e7d32}.pj-xl b.m{color:#c62828}
   .pj-bbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(14,18,28,.94);color:#f2f4f8;border:1px solid rgba(255,214,107,.55);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:15px "Times New Roman",serif;max-width:calc(100vw - 20px)}.pj-bbar b{color:#ffd86b}
@@ -430,8 +431,8 @@
       <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
       <div class="pj-h">Cách tính sao</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Thắng: <b style="display:inline">+1 sao</b>. Thua: <b style="display:inline">−1 sao</b> (Đồng thua không mất sao, Bạc mất ¼ sao, Vàng ½ sao, Bạch Kim ¾ sao)<br>Bàn đông thắng được nhiều hơn 1 sao, thua mất ít hơn; game dài tính nhiều hơn game ngắn<br>Ai cũng bắt đầu từ Đồng IV. Người thắng khoảng 55% cần cỡ 3.500 ván để lên Thánh Đế<br>Chơi với máy: không tính sao, chỉ nhận EXP và xu<br>Rớt bậc: phải thua 3 ván liên tiếp ở 0 sao (khiên bảo vệ)<br>Từ Kim Cương trở lên, 14 ngày không chơi sẽ bị trừ 2 sao mỗi ngày</div></div>
-      <div class="pj-h">Tinh túy nối mọi thứ lại</div><div class="pj-ach"><div class="ic">${IC('i-fire',28)}</div><div class="t">Tinh túy đủ 100 thì <b style="display:inline">+1 sao</b>. Kiếm tinh túy bằng: chơi ván online (bàn đông, ván lâu, thắng được nhiều hơn), <b style="display:inline">nhiệm vụ ngày</b>, <b style="display:inline">rương tối</b>, <b style="display:inline">mốc chuỗi 7 · 14 · 30 · 60 · 100 ngày</b> và <b style="display:inline">giải tuần</b>.<br>Chuỗi ngày chơi nhân tinh túy: 3 ngày ×1,1 · 7 ngày ×1,2 · 14 ngày ×1,3 · 30 ngày ×1,5.<br>Băng giữ chuỗi vừa giữ chuỗi ngày, vừa cứu bạn khỏi rớt bậc khi thua (200 xu, giữ tối đa 2).<br><b style="display:inline">Cấp</b> tối đa là ${MAXLV}: mỗi cấp mới thưởng ${LV_XU} xu và ${LV_ES} tinh túy, và mỗi cấp cộng 1% tinh túy mỗi ván (cấp ${MAXLV}: +${MAXLV}%). Đã max cấp thì EXP thừa đổi thành xu.<br><b style="display:inline">Xu</b> dùng để mua băng giữ chuỗi, <b style="display:inline">Thẻ ×2</b> (${DBL_PRICE} xu: ${DBL_N} ván rank tiếp theo gấp đôi tinh túy), khung và ảnh đại diện.</div></div>
-      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP, +3 xu</b><br>Thắng thêm: <b style="display:inline">+40 EXP, +10 xu</b><br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b><br>Ván càng lâu EXP càng nhiều (ván dài nhất ×1,8, ván chớp nhoáng ×0,5)<br>Cấp càng cao càng cần nhiều EXP, lên cấp ${MAXLV} là tối đa</div></div>
+      <div class="pj-h">Tinh túy nối mọi thứ lại</div><div class="pj-ach"><div class="ic">${IC('i-fire',28)}</div><div class="t">Tinh túy đủ 100 thì <b style="display:inline">+1 sao</b>. Kiếm tinh túy bằng: chơi ván online (bàn đông, ván lâu, thắng được nhiều hơn), <b style="display:inline">nhiệm vụ ngày</b>, <b style="display:inline">rương tối</b>, <b style="display:inline">mốc chuỗi 7 · 14 · 30 · 60 · 100 ngày</b> và <b style="display:inline">giải tuần</b>.<br>Chuỗi ngày chơi nhân tinh túy: 3 ngày ×1,1 · 7 ngày ×1,2 · 14 ngày ×1,3 · 30 ngày ×1,5.<br>Băng giữ chuỗi vừa giữ chuỗi ngày, vừa cứu bạn khỏi rớt bậc khi thua (200 xu, giữ tối đa 2).<br><b style="display:inline">Cấp</b> tối đa là ${MAXLV}: mỗi cấp mới thưởng ${LV_XU} xu và ${LV_ES} tinh túy, và mỗi cấp cộng 1% tinh túy mỗi ván (cấp ${MAXLV}: +${MAXLV}%). Đã max cấp thì EXP thừa đổi thành xu.<br><b style="display:inline">Xu</b> dùng để mua băng giữ chuỗi, ảnh đại diện, khung, lưng bài, màu bàn, nhãn dán và để vào các bàn cược. Xu không giúp leo rank.</div></div>
+      <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP</b>, thắng thêm <b style="display:inline">+40 EXP</b><br>Xu theo thứ hạng ván: hạng 1 <b style="display:inline">+20</b>, hạng 2 +10, hạng 3 +5, còn lại +2 (chơi với máy: 1/3)<br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b><br>Ván càng lâu EXP càng nhiều (ván dài nhất ×1,8, ván chớp nhoáng ×0,5)<br>Nhiệm vụ ngày và tuần đều có thưởng xu<br>Tối đa cấp ${MAXLV}. Từ cấp 20 trở lên mỗi cấp cần khoảng 30 ván</div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
@@ -520,6 +521,7 @@
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
   function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
+    try{ refJoin(g); }catch(e){} setTimeout(()=>{ try{ refCheck(); }catch(e){} },4000);
     if(g.rkb==null){ g.rkb=rOrd(rtier(g)); save(); }
     try{ betSettleOld(); }catch(e){} applySkins(); clockSync(); decay(); pendingLoss(); refresh(); checkAch(); schedChest();
     const isHub=!!document.querySelector('.stat-card');
@@ -529,9 +531,9 @@
 
   /* ---------- HỆ THỐNG NHIỆM VỤ: ngày (xoay vòng) + tuần (có thưởng trọn bộ), nhận thưởng thủ công ---------- */
   // [id, tên, chỉ số, mục tiêu, EXP, xu, tinh túy]
-  const MISS_D=[['d_p3','Chơi 3 ván','play',3,30,10,8],['d_p5','Chơi 5 ván','play',5,50,20,12],['d_w2','Thắng 2 ván','win',2,50,20,12],
-    ['d_o2','Chơi 2 ván online với người thật','onl',2,60,25,15],['d_ow1','Thắng 1 ván online','onw',1,70,30,18],['d_g2','Chơi 2 game khác nhau','gms',2,40,15,10],
-    ['d_g3','Chơi 3 game khác nhau','gms',3,60,25,15],['d_l1','Có 1 ván kéo dài từ 10 phút','long',1,50,20,12]];
+  const MISS_D=[['d_p3','Chơi 3 ván','play',3,30,20,8],['d_p5','Chơi 5 ván','play',5,50,30,12],['d_w2','Thắng 2 ván','win',2,50,30,12],
+    ['d_o2','Chơi 2 ván online với người thật','onl',2,60,40,15],['d_ow1','Thắng 1 ván online','onw',1,70,50,18],['d_g2','Chơi 2 game khác nhau','gms',2,40,20,10],
+    ['d_g3','Chơi 3 game khác nhau','gms',3,60,35,15],['d_l1','Có 1 ván kéo dài từ 10 phút','long',1,50,30,12]];
   const MISS_W=[['w_p15','Chơi 15 ván','play',15,150,60,25],['w_w7','Thắng 7 ván','win',7,200,80,30],['w_o6','Chơi 6 ván online với người thật','onl',6,200,80,30],
     ['w_g4','Thử 4 game khác nhau','gms',4,150,60,25],['w_d5','Chơi 5 ngày trong tuần','days',5,250,100,40]];
   const W_BONUS=[300,150,60];                     // EXP, xu, tinh túy khi xong cả 5 nhiệm vụ tuần
@@ -571,7 +573,7 @@
       .qs-c{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 0 5px;border-radius:10px;background:#F2F6FC;font:600 12.5px "Be Vietnam Pro",sans-serif;color:#64728F}.qs-c.ok{color:#2E9E5B}.qs-c em{margin-left:auto;font-style:normal;font-weight:700}
       .qs-wb{margin:6px 0 10px;padding:11px;border-radius:14px;text-align:center;font:700 13px "Be Vietnam Pro",sans-serif;color:#7A5200;background:linear-gradient(180deg,#FFF3C9,#FFE08A);border:1.5px solid #E6B93A}.qs-wb button{margin-top:8px}.qs-e{padding:20px;text-align:center;color:#64728F}</style>
       <div class="qs-h">Mỗi ngày<small>${dn}/3 · đổi lúc 0 giờ</small></div>
-      ${core.map(c=>`<div class="qs-c ${c.ok?'ok':''}">${c.ok?'✓':'○'} ${esc(c.n)}<em>tự nhận · ✦${c.es}</em></div>`).join('')}
+      ${core.map(c=>`<div class="qs-c ${c.ok?'ok':''}">${c.ok?'✓':'○'} ${esc(c.n)}<em>tự nhận · +${c.xu} xu · ✦${c.es}</em></div>`).join('')}
       ${M.d.map(row).join('')}
       <div class="qs-h">Mỗi tuần<small>${wn}/5 · đổi thứ Hai</small></div>
       ${M.w.map(row).join('')}
@@ -649,8 +651,8 @@
     if(tab==='cb') return `<div class="sub" style="margin:0">Lưng bài dùng cho các game bài tây (Poker, Tiến Lên, Phỏm, Xì Dách, Ba Cây).</div><div class="pj-avs">`+CBACKS.map(C=>{ const ok=!C.p||has('cb:'+C.k), on=(g.cb||'cb0')===C.k; return `<button class="pj-av ${ok?'':'lk'} ${on?'on':''}" data-cb="${C.k}">${cbPrev(C)}<span>${esc(C.n)}</span>${ok?'':`<span class="lt">${IC('i-coin',13)} ${C.p} xu</span>`}</button>`; }).join('')+'</div>';
     if(tab==='tb') return `<div class="sub" style="margin:0">Màu bàn thay mặt bàn hình bầu dục trong các game bài.</div><div class="pj-avs">`+TSKINS.map(T=>{ const ok=!T.p||has('tb:'+T.k), on=(g.tb||'t0')===T.k; return `<button class="pj-av ${ok?'':'lk'} ${on?'on':''}" data-tb="${T.k}">${tbPrev(T)}<span>${esc(T.n)}</span>${ok?'':`<span class="lt">${IC('i-coin',13)} ${T.p} xu</span>`}</button>`; }).join('')+'</div>';
     if(tab==='sp') return `<div class="sub" style="margin:0">Gói nhãn dán dùng trong khung trò chuyện của phòng chơi. Mỗi gói ${STK_PRICE} xu.</div>`+STKP.map(p=>{ const ok=has('sp:'+p.k); return `<div class="pj-sp"><div class="h"><b>${esc(p.n)}</b>${ok?'<span class="ok">Đã có</span>':`<button class="pj-ok sm" data-sp="${p.k}">${IC('i-coin',14)} ${STK_PRICE} xu</button>`}</div><div class="e">${p.e.map(x=>`<span>${x}</span>`).join('')}</div></div>`; }).join('');
-    if(tab==='vi'){ const L=(g.xl||[]); return `<div class="pj-wal"><div class="bal">${IC('i-coin',34)}<b>${g.xu}</b><span>xu</span></div>
-      <div class="how"><div><b>Kiếm xu</b></div><div>Đăng nhập mỗi ngày: +50</div><div>Ván với người: hạng 1 +20, hạng 2 +10, hạng 3 +5, còn lại +2 (2 người: thắng +20, thua +2)</div><div>Ván với máy: 1/3 số trên</div><div>Lên cấp: +30 · Lên bậc rank: +50 · Lên rank mới: +200</div><div>Giải tuần: top 1 +200, top 2 +120, top 3 +80, top 10 +40</div><div>Bàn cược: 1 xu đổi 100 phỉnh, rời bàn đổi ngược lại</div></div>
+    if(tab==='vi'){ const L=(g.xl||[]); return `<div class="pj-wal"><div class="bal">${IC('i-coin',34)}<b>${g.xu}</b><span>xu</span></div>${refHTML()}
+      <div class="how"><div><b>Kiếm xu</b></div><div>Đăng nhập mỗi ngày: +50</div><div>Ván với người: hạng 1 +20, hạng 2 +10, hạng 3 +5, còn lại +2 (2 người: thắng +20, thua +2)</div><div>Ván với máy: 1/3 số trên</div><div>Nhiệm vụ ngày: +10 đến +50 xu mỗi nhiệm vụ</div><div>Mời bạn tạo tài khoản: +100 xu mỗi người (cả bạn và người được mời)</div><div>Lên cấp: +30 · Lên bậc rank: +50 · Lên rank mới: +200</div><div>Giải tuần: top 1 +200, top 2 +120, top 3 +80, top 10 +40</div><div>Bàn cược: 1 xu đổi 100 phỉnh, rời bàn đổi ngược lại</div></div>
       <div class="pj-h">Lịch sử gần đây</div>${L.length?`<div class="pj-xl">`+L.slice(0,30).map(x=>{ const d=new Date(x.t+7*3600e3); return `<div class="r"><span class="w">${esc(x.w||'')}</span><span class="t">${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}</span><b class="${x.n>0?'p':'m'}">${x.n>0?'+':''}${x.n}</b></div>`; }).join('')+'</div>':'<div class="sub">Chưa có giao dịch nào.</div>'}</div>`; }
     return ''; }
   function skinBind(b){ const g=G();
@@ -659,6 +661,28 @@
     b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{ const p=STKP.find(c=>c.k===x.dataset.sp); buy(STK_PRICE,'Gói nhãn dán '+p.n,()=>{ g.own.push('sp:'+p.k); save(); avOpen(); }); }); }
   function walletOpen(){ avOpen('vi'); }
 
+
+  /* ---------- MỜI BẠN: bạn mới tạo tài khoản qua link mời -> mỗi người +100 xu (người mời tối đa 20 bạn) ---------- */
+  const REF_XU=100, REF_MAX=20;
+  const refLink=()=>{ try{ return new URL(ROOT+'index.html',location.href).href.split('#')[0].split('?')[0]+'?ref='+encodeURIComponent(P.user.uid); }catch(e){ return ''; } };
+  function refJoin(g){ let r=null; try{ r=localStorage.getItem('pbg-ref'); localStorage.removeItem('pbg-ref'); }catch(e){}
+    if(!r||!P.user||r===P.user.uid||g.rfb) return;
+    const ct=Date.parse((P.user.metadata&&P.user.metadata.creationTime)||'')||0; if(ct&&Date.now()-ct>3*864e5) return;   // chỉ tài khoản mới tạo
+    g.rfb=r; wallet(REF_XU,'Quà tạo tài khoản qua link mời'); save(); refresh();
+    try{ const pr=P.prof||{}, at=Date.now(); P.db.collection('users').doc(r).collection('friends').doc(P.user.uid).set({status:'incoming',name:pr.name||'Người chơi',av:pr.avatar||'👤',at,ref:1},{merge:true}).catch(()=>{});
+      P.db.collection('users').doc(P.user.uid).collection('friends').doc(r).set({status:'outgoing',name:'Người mời bạn',av:'👤',at},{merge:true}).catch(()=>{}); }catch(e){}
+    setTimeout(()=>P.toast&&P.toast('Bạn được tặng '+REF_XU+' xu vì tạo tài khoản qua link mời của bạn bè!'),2200); }
+  let refBusy=false;
+  async function refCheck(){ if(refBusy||!P.user||!P.db||!P.friends) return; const g=G(); g.rfd=Array.isArray(g.rfd)?g.rfd:[];
+    const ids=Object.keys(P.friends).filter(id=>P.friends[id]&&P.friends[id].ref&&g.rfd.indexOf(id)<0); if(!ids.length||g.rfd.length>=REF_MAX) return;
+    refBusy=true; try{ for(const id of ids){ if(g.rfd.length>=REF_MAX) break;
+      const d=await P.db.collection('users').doc(id).get(); const u=d.exists?(d.data()||{}):{};
+      if(u.prog&&u.prog.rfb===P.user.uid&&g.rfd.indexOf(id)<0){ g.rfd.push(id); wallet(REF_XU,'Mời bạn: '+String(u.name||'bạn mới').slice(0,24)); save(); refresh(); P.toast&&P.toast(esc(u.name||'Một người bạn')+' đã tạo tài khoản qua link mời của bạn: +'+REF_XU+' xu!'); } } }catch(e){} refBusy=false; }
+  setInterval(()=>{ try{ refCheck(); }catch(e){} },20e3);
+  function refHTML(){ const g=G(), n=(g.rfd||[]).length; return `<div class="pj-ref"><div><b>Mời bạn bè, mỗi người +${REF_XU} xu</b></div><div class="s">Bạn bè tạo tài khoản mới qua link này: bạn được ${REF_XU} xu, bạn ấy cũng được ${REF_XU} xu. Đã mời ${n}/${REF_MAX}.</div><div class="r"><input readonly value="${esc(refLink())}"><button class="pj-ok sm" data-ref-copy>Sao chép</button>${navigator.share?'<button class="pj-ok sm" data-ref-share>Chia sẻ</button>':''}</div></div>`; }
+  document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-ref-copy],[data-ref-share]'); if(!c) return; const L=refLink();
+    if(c.hasAttribute('data-ref-share')){ navigator.share({title:'1 Ván Board Game',text:'Vào chơi board game với mình! Tạo tài khoản qua link này để nhận '+REF_XU+' xu.',url:L}).catch(()=>{}); return; }
+    const done=()=>P.toast&&P.toast('Đã sao chép link mời'); try{ navigator.clipboard.writeText(L).then(done,()=>{ const i=c.parentNode.querySelector('input'); i.select(); document.execCommand('copy'); done(); }); }catch(_){ } });
   /* ---------- BÀN CƯỢC: vào bàn bằng xu (1 xu = 100 phỉnh), rời bàn đổi phỉnh ra xu. Bàn máy: tiền lời chỉ tính 1/3 ---------- */
   const PH=100, REBUY=1000, RB_XU=REBUY/PH;
   let betApi=null, betSaveT=0, betTm=null;
