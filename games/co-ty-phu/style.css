@@ -1258,3 +1258,9 @@ body.ingame .tb-top #tp-msg{position:relative}
 .mid .tvact .tvb{display:flex;gap:calc(var(--bw)*.02);justify-content:center;animation:deedpop .5s .15s both}
 @keyframes deedpop{0%{opacity:0;transform:scale(.4) translateY(30%)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
 #cells .c.occ{outline:calc(var(--bw)*.004) solid #ffe58a;outline-offset:calc(var(--bw)*-.004);box-shadow:0 0 calc(var(--bw)*.02) #ffd34d,inset 0 0 calc(var(--bw)*.012) #ffe9a0}
+.pb{position:relative}
+.pb.paid{animation:paidflash .9s ease-out}
+@keyframes paidflash{0%{box-shadow:0 0 0 0 #ffd34d}30%{box-shadow:0 0 22px 6px #ffd34d;transform:scale(1.03)}100%{box-shadow:0 0 0 0 #ffd34d00}}
+.pb .cashfly{position:absolute;right:30%;top:20%;font:bold 24px 'Times New Roman',serif;color:#ff4d4d;text-shadow:0 0 6px #000,0 2px 0 #400;pointer-events:none;z-index:20;animation:cashfly 1.4s ease-out forwards}
+@keyframes cashfly{0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.25)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.flydeed .mc{width:100%;box-shadow:0 0 24px #ffd34d}
