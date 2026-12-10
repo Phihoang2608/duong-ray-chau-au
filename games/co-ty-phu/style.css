@@ -1646,3 +1646,58 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 #hud .pb:not(.turn) .pbr{min-height:42px}
 #hud .pb:not(.turn) .pbl{max-height:calc(var(--bw)*.05)}
 #hud .pb.turn .pbl{max-height:calc(var(--bw)*.13)}
+
+/* ===== v48: nhật ký → nút bấm; điện thoại không cuộn ===== */
+#slog{display:none!important}
+.sbtns{display:flex;gap:8px;margin:8px 0 2px}
+.sbt{flex:1;min-height:44px;border-radius:var(--ds-r-sm,8px);border:1px solid var(--ds-gold,#e2c06a);background:#2a1410;color:var(--ds-gold-soft,#f1dfae);font:bold 16px "Times New Roman",serif;cursor:pointer;transition:filter .2s,transform .12s}
+.sbt:hover{filter:brightness(1.15)}.sbt:active{transform:scale(.97)}
+.sh .slog{max-height:58vh;overflow-y:auto;display:block!important}
+.sh .slog div{padding:7px 10px;margin:3px 0;border-left:3px solid #0003;border-radius:4px;background:#0000000a;line-height:1.45;font-size:15px}
+.sh .slog .lb{border-left-color:#2e9e6a}.sh .slog .lh{border-left-color:#d08a1e}.sh .slog .lt{border-left-color:#3b82e0}.sh .slog .lr{border-left-color:#d04a44}.sh .slog .lc{border-left-color:#9a6ae0}
+@media(max-width:899px){
+  .stage:not(.ws) .pb{padding:4px 10px!important;margin:0 0 5px!important;opacity:1}
+  .stage:not(.ws) .pb .pbl,.stage:not(.ws) .pb .pbh{display:none!important}
+  .stage:not(.ws) .pb .pbr{min-height:38px!important;gap:8px}
+  .stage:not(.ws) .pb .pbch{width:32px!important;height:32px!important}
+  .stage:not(.ws) .pb .pbn{font-size:15px!important}
+  .stage:not(.ws) .pb .pbm u{font-size:19px!important}
+  .stage:not(.ws) .pb.turn{border-width:2px!important}
+  .stage:not(.ws) #h4lands{display:none}
+}
+/* v48b: điện thoại gọn để vừa một màn hình */
+@media(max-width:899px){
+  .stage:not(.ws) .pb{padding:2px 10px!important;margin:0 0 3px!important;border-radius:10px!important}
+  .stage:not(.ws) .pb .pbr{min-height:32px!important}
+  .stage:not(.ws) .pb .pbch{width:26px!important;height:26px!important}
+  .stage:not(.ws) .pb .pbn{font-size:14px!important}
+  .stage:not(.ws) .pb .pbn small{display:none!important}
+  .stage:not(.ws) .pb .pbm u{font-size:17px!important}
+  .stage:not(.ws) .pb .pbm .xu{width:18px!important;height:18px!important}
+  .stage:not(.ws) #ntc:empty{display:none}
+  .stage:not(.ws) #ntc{min-height:0!important;padding:4px 10px!important;font-size:13px!important}
+  .stage:not(.ws) .sbtns{margin:4px 0 2px}.stage:not(.ws) .sbt{min-height:36px;font-size:14px}
+  .stage:not(.ws) .sfeat{transform-origin:left top}
+}
+/* v48c: nút nhật ký nằm cạnh nút Đất trống */
+.sbtns{display:none!important}
+.fbtn.lbtn{left:6px!important;right:auto!important}
+.fbtn.lbtn::after{content:"Nhật ký";left:46px;right:auto}
+@media(max-width:899px){
+  .stage:not(.ws) .pb .pbav{width:24px!important;height:24px!important;font-size:12px!important}
+  .stage:not(.ws) .pb .pbr{gap:6px!important}
+  #hud .pb .pbm{min-width:0!important}
+}
+@media(max-width:899px){
+  #hud .pb .pbch,#hud .pb:not(.turn) .pbch{width:28px!important;height:28px!important}
+  #hud .pb .pbr,#hud .pb:not(.turn) .pbr{min-height:32px!important}
+  #hud .pb,#hud .pb:not(.turn){padding:2px 10px!important;margin:0 0 3px!important}
+  #hud .pb .pbn{font-size:14px!important}
+  #hud .pb .pbm u,#hud .pb:not(.turn) .pbm u{font-size:17px!important}
+}
+@media(max-width:899px){.stage:not(.ws) #side{display:none!important}}
+@media(max-width:899px) and (max-height:780px){
+  #hud .pb .pbr,#hud .pb:not(.turn) .pbr{min-height:28px!important}
+  #hud .pb .pbch,#hud .pb:not(.turn) .pbch{width:24px!important;height:24px!important}
+  #hud .pb,#hud .pb:not(.turn){margin:0 0 2px!important}
+}
