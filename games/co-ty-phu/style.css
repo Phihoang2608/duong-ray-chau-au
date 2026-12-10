@@ -1276,3 +1276,11 @@ body.ingame .tb-top #tp-msg{position:relative}
 @keyframes bpop{0%{transform:scale(0)}70%{transform:scale(1.5)}100%{transform:scale(1)}}
 #own .ho .dust{position:absolute;left:50%;top:78%;width:130%;aspect-ratio:2/1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(#fff9 0,#ffd98a66 45%,#0000 70%);opacity:0;animation:dust .9s .4s ease-out both;pointer-events:none}
 @keyframes dust{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.fbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:68px;border-radius:50%;margin:10px auto 4px;border:3px solid #fff3b0;background:radial-gradient(circle at 35% 25%,#fff6c8,#e0a92e 55%,#8a5a10);box-shadow:0 5px 0 #6b4310,0 8px 14px #0008,inset 0 2px 4px #fff9;color:#4a2a06;font-family:"Times New Roman",serif;cursor:pointer;line-height:1}
+.fbtn b{font-size:17px}.fbtn small{font-size:12px}.fbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #6b4310}
+.frl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:58vh;overflow:auto}
+.fr{display:flex;gap:8px;align-items:stretch;background:#fff8;border:1px solid #d4af37;border-radius:10px;padding:5px 8px;cursor:pointer}
+.fr>i{width:10px;border-radius:5px;flex:none}.fr small{display:block;font-size:13px}.fr b{font-size:16px}
+.frr{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.frr span{background:#2b1a0c;color:#ffe9a0;border-radius:6px;padding:1px 6px;font-size:13px}
+#cells .c.paidc{animation:paidc .9s ease-out}
+@keyframes paidc{0%{box-shadow:0 0 0 0 #ff5555}30%{box-shadow:0 0 26px 8px #ff5555;filter:brightness(1.3)}100%{box-shadow:0 0 0 0 #ff555500}}

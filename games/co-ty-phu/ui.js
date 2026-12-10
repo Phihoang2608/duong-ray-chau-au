@@ -92,6 +92,7 @@ const TPUI=(()=>{
       let h=`<div class="sh"><button class="x" data-a="close">✕</button><h3>Trao đổi</h3><div class="lbl">Chọn người</div><div class="chips">${S.seats.map((p,i)=>i!==ME&&!S.bk[i]?`<button class="chip${tr.to===i?' on':''}" data-a="tto" data-to="${i}"><i style="--g:${p.color};background:${p.color}"></i>${esc(p.name)}</button>`:'').join('')}</div>`;
       if(tr.to>=0) h+=`<div class="lbl">Bạn đưa</div><div class="chips">${mine.map(i=>chip(i,tr.gp.includes(i),`data-a="trp" data-k="gp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền (D): <input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" value="${tr.gc||''}" placeholder="0"></label><div class="lbl">Bạn nhận</div><div class="chips">${their.map(i=>chip(i,tr.wp.includes(i),`data-a="trp" data-k="wp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền (D): <input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" value="${tr.wc||''}" placeholder="0"></label><div class="row c"><button class="tbtn pri" data-a="offer">Gửi đề nghị</button></div>`;
       return h+'</div>'; }
+    if(um==='free'){ const L=LIST.filter(i=>S.ow[i]<0&&SQ[i].pr); return `<div class="sh"><button class="x" data-a="close">✕</button><h3>Đất chưa có chủ (${L.length})</h3><div class="frl">${L.map(i=>{ const q=SQ[i]; let rt=''; if(q.k==='p'&&q.rent) rt=q.rent.map(x=>`<span>${x}</span>`).join(''); else if(q.k==='r') rt='<span>25</span><span>50</span><span>100</span><span>200</span>'; else rt='<span>4×xúc xắc</span><span>10×nếu đủ 2</span>'; return `<div class="fr" data-a="sel" data-sq="${i}"><i style="background:${colOf(q)}"></i><div><b>${esc(q.n)}</b><small>Giá ${q.pr}D · thuê:</small><div class="frr">${rt}</div></div></div>`; }).join('')||'<p class="sm">Tất cả đất đã có chủ.</p>'}</div><p class="sm">Đất: thuê đất trống · 1 · 2 · 3 · 4 nhà · khách sạn</p></div>`; }
     if(um==='log'){ return `<div class="sh"><button class="x" data-a="close">✕</button><h3>📜 Diễn biến</h3><div class="slog" style="color:#2b1a0c">${S.log.slice(0,14).map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`; }
     if(um==='assets'&&ME>=0){ return `<div class="sh"><button class="x" data-a="close">✕</button><h3>Tài sản của bạn</h3><p class="sm">Tiền mặt: <b>${S.cash[ME]}D</b></p>${assets(S,ME,esc)}</div>`; }
     if(sel>=0&&!wideNow){ const b=mbtns(S,ME,sel); return `<div class="sh"><button class="x" data-a="close">✕</button>${b.length?`<div class="row c shtop">${b.join('')}</div>`:''}${deed(S,sel,esc)}</div>`; }
@@ -152,6 +153,14 @@ const TPUI=(()=>{
     const sc=Math.max(.25,Math.min(.4,t.height/Math.max(r.height,80)));
     const an=el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${(t.left+t.width*.3-r.left)*.5}px,${(t.top-r.top)*.5-40}px) scale(.8) rotate(-6deg)`,opacity:1,offset:.5},{transform:`translate(${t.left+t.width*.25-r.left}px,${t.top+t.height*.2-r.top}px) scale(${sc}) rotate(0)`,opacity:.9}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)'});
     an.onfinish=()=>{ el.remove(); pb.classList.remove('paid'); void pb.offsetWidth; pb.classList.add('paid'); snd&&snd('cash'); if(dd>0){ const f=document.createElement('div'); f.className='cashfly'; f.textContent='-'+dd+'D'; pb.appendChild(f); setTimeout(()=>f.remove(),1500); } }; }
+  function flyMoney(seat,sqi,owner,amt){ const pb=document.querySelectorAll('#hud .pb')[seat], cell=document.querySelector('#cells .c[data-sq="'+sqi+'"]'); if(!pb||!cell) return; const a=pb.getBoundingClientRect(), c=cell.getBoundingClientRect();
+    const coins=(from,to,n,done)=>{ let left=n; for(let j=0;j<n;j++){ const el=document.createElement('img'); el.src='assets/money/xu.svg'; el.style.cssText=`position:fixed;left:${from.left+from.width*.3}px;top:${from.top+from.height*.3}px;width:26px;height:26px;z-index:99999;pointer-events:none;filter:drop-shadow(0 2px 3px #000a)`; document.body.appendChild(el);
+        const dx=to.left+to.width/2-(from.left+from.width*.3)-13+(Math.random()*20-10), dy=to.top+to.height/2-(from.top+from.height*.3)-13+(Math.random()*20-10);
+        const an=el.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx*.5}px,${dy*.5-50}px) scale(1.1) rotate(180deg)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.8) rotate(360deg)`,opacity:.9}],{duration:750,delay:j*90,easing:'ease-in-out',fill:'backwards'}); an.onfinish=()=>{ el.remove(); if(--left===0&&done) done(); }; } };
+    const pop=(r,txt,col)=>{ const f=document.createElement('div'); f.textContent=txt; f.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;transform:translate(-50%,-50%);font:bold 24px 'Times New Roman',serif;color:${col};text-shadow:0 0 6px #000,0 2px 0 #300;z-index:99999;pointer-events:none`; document.body.appendChild(f); f.animate([{opacity:0,transform:'translate(-50%,-30%) scale(.6)'},{opacity:1,transform:'translate(-50%,-70%) scale(1.2)',offset:.25},{opacity:0,transform:'translate(-50%,-190%) scale(1)'}],{duration:1400}).onfinish=()=>f.remove(); };
+    const n=Math.min(8,Math.max(3,Math.round(amt/40)));
+    coins(a,c,n,()=>{ cell.classList.remove('paidc'); void cell.offsetWidth; cell.classList.add('paidc'); setTimeout(()=>cell.classList.remove('paidc'),900); snd('cash'); pop(c,'-'+amt+'D','#ff5555');
+      if(owner>=0){ const pb2=document.querySelectorAll('#hud .pb')[owner]; if(pb2){ const b=pb2.getBoundingClientRect(); coins(c,b,n,()=>{ pb2.classList.remove('paid'); void pb2.offsetWidth; pb2.classList.add('paid'); snd('cash'); pop(b,'+'+amt+'D','#6dff9a'); }); } } }); }
   function tvFill(){ const S=curS, ME=curME; if(!S||!curApi) return; const esc=curApi.esc, play=S.phase==='play', my=play&&ME>=0&&S.turn===ME; const arrived=!S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
     { const tv=$('#tvc'); if(tv){ const sq=S.seats[S.turn]; let act=S.phase==='over'?'Ván đấu đã kết thúc':(S.log[0]||'Ván Cờ Tỷ Phú bắt đầu'); let btn='';
       if(S.auction){ const Z=S.auction, mineA=Z.cur===ME; act=`Đấu giá ${SQ[Z.sq].n} · giá hiện tại ${Z.bid}D${Z.bidder>=0?' · '+S.seats[Z.bidder].name:' · chưa ai trả'}`+(mineA?'':` · đến lượt ${S.seats[Z.cur].name}`);
@@ -173,6 +182,7 @@ const TPUI=(()=>{
     $('#lg').innerHTML=S.log.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('');
     { const po=window.__pOw; if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.ow[i]>=0&&po.ow[i]<0){ const seat=S.ow[i], dd=(po.cash[seat]||0)-S.cash[seat]; const de=document.querySelector('#tvact .tvdeed'); const tvr=(de||$('#tvc')||document.body).getBoundingClientRect(); const html=landMini(S,i,esc);
         setTimeout(()=>flyDeed(html,tvr,seat,dd),30); } } if(po.turn!==S.turn||S.ow.some((o,i)=>o>=0&&po.ow[i]<0)){ const cp2=$('#cardp'); if(cp2) cp2.innerHTML=''; clearTimeout(cardTimer); } }
+      if(po&&po.gid===S.gid&&!S.ow.some((o,i)=>o>=0&&po.ow[i]<0)&&!S.hs.some((h,i)=>h>(po.hs[i]||0))){ S.seats.forEach((pl,k)=>{ const dd=(po.cash[k]||0)-S.cash[k]; if(dd<=0||S.bk[k]) return; const t=S.pos[k], q=SQ[t]; if(!q) return; let owner=-1; if(q.k==='tax'){} else if((q.k==='p'||q.k==='r'||q.k==='u')&&S.ow[t]>=0&&S.ow[t]!==k) owner=S.ow[t]; else return; setTimeout(()=>flyMoney(k,t,owner,dd),80); }); }
       if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.hs[i]>(po.hs[i]||0)&&S.ow[i]>=0){ setTimeout(()=>{ const e=document.querySelector('#own .ho[data-i="'+i+'"]'); if(!e) return; e.classList.add('build'); const d=document.createElement('i'); d.className='dust'; e.appendChild(d); setTimeout(()=>{ e.classList.remove('build'); d.remove(); },1100); snd('cash'); },60); } } }
       window.__pOw={gid:S.gid,ow:S.ow.slice(),cash:S.cash.slice(),turn:S.turn,hs:S.hs.slice()}; }
     curME=ME; tvFill();
@@ -187,6 +197,7 @@ const TPUI=(()=>{
       const own=[]; for(let k=0;k<40;k++){ if(S.ow[k]===i) own.push(k); }
       const chips=own.map(k=>landMini(S,k,esc)).join('');
       return `<div class="pb${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="--hc:${HC[i%6]}"><div class="pbr">${avOf(p,i)}<span class="pbch">${A.tokenMini(i)}</span><div class="pbn"><b>${esc(p.name)}</b><small>${S.bk[i]?'Phá sản':nl+' đất'+(S.jail[i]>=0?' · Tù':'')+(S.gj[i].length?' · Thẻ':'')}</small></div><div class="pbm">${S.bk[i]?'<em>Phá sản</em>':'<u>'+S.cash[i]+'</u><img class="xu" src="assets/money/xu.svg?v=1" alt="">'}${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</div><div class="pbh"><span><img src="assets/homes/h${i%6}.webp?v=1" alt="">${nh}</span><span><img src="assets/homes/t${i%6}.webp?v=1" alt="">${nk}</span></div></div>${chips?`<div class="pbl">${chips}</div>`:''}</div>`; }).join('');
+    { const hd=$('#hud'); if(hd&&!hd.querySelector('.fbtn')){ const b=document.createElement('button'); b.className='fbtn'; b.dataset.a='free'; b.innerHTML='<b>ĐẤT</b><small>trống</small>'; hd.appendChild(b); } }
     { const nt=document.getElementById('ntc'); if(nt) nt.innerHTML='<span>🔔</span><b>'+esc(S.log[0]||'Chào mừng đến Cờ Tỷ Phú')+'</b>'; }
     syncTokens(S);
     $('#sfeat').innerHTML=sel>=0?featured(S,ME,esc):'';
@@ -199,7 +210,7 @@ const TPUI=(()=>{
     else if(play) bar=`<div class="bm wait">Chờ <b>${esc(S.seats[S.trade?S.trade.to:S.auction?S.auction.cur:S.turn].name)}</b>…</div>`;
     if(ME>=0&&!S.bk[ME]&&play) bar+=`<div class="bs">${mgmtOK(S,ME)&&S.step!=='debt'?'<button class="tbtn" data-a="trade">Trao đổi</button>':''}</div>`;
     $('#bar').innerHTML=bar; layout(wideNow,W);
-    const hold=play&&S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
+    const hold=um!=='free'&&play&&S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
     const sh=hold?'':sheet(S,ME,esc), ov=$('#ov');  const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; if(sh&&key!==lastKey2) sheetAt=Date.now(); lastKey2=key; ov.classList.toggle('on',!!sh);
     if(ov.dataset.k!==key||true){ const st=ov.firstElementChild?ov.firstElementChild.scrollTop:0; ov.innerHTML=sh; ov.dataset.k=key; if(ov.firstElementChild&&ov.dataset.same==='1') ov.firstElementChild.style.animation='none'; if(ov.firstElementChild) ov.firstElementChild.scrollTop=st; ov.dataset.same=sh?'1':'0'; } }
   function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); }
@@ -212,6 +223,7 @@ const TPUI=(()=>{
     if(a==='cardx'){ $('#cardp').innerHTML=''; return; }
     if(a==='close'){ sel=-1; um=''; tr=null; rr(); return; }
     if(a==='assets'){ um='assets'; sel=-1; rr(); return; }
+    if(a==='free'){ um='free'; sel=-1; snd('pop'); rr(); return; }
     if(a==='logb'){ um='log'; sel=-1; rr(); return; }
     if(a==='trade'){ um='trade'; tr={to:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; rr(); return; }
     if(a==='bkask'){ bkAsk=true; rr(); return; }
