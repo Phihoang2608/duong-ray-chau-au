@@ -965,3 +965,17 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .stage:not(.ws) .pb{flex:1;min-width:0;padding:2px 4px;gap:3px;border-radius:10px}
 .stage:not(.ws) .pb .pbav,.stage:not(.ws) .pb .pbn small,.stage:not(.ws) .pb .pbh{display:none}
 .stage:not(.ws) .pb .pbch{width:26px;height:26px}.stage:not(.ws) .pb .pbn b{font-size:11px}.stage:not(.ws) .pb .pbm{font-size:14px;min-width:0}
+/* đất nằm trong thanh người chơi */
+#h4lands,#mcg{display:none!important}
+.pb{flex-direction:column!important;align-items:stretch!important;gap:6px!important}
+.pb .pbr{display:flex;align-items:center;gap:8px;min-width:0}
+.pb .pbl{display:flex;flex-wrap:wrap;gap:4px}
+.pb .pc{position:relative;display:flex;align-items:center;gap:4px;max-width:128px;padding:2px 7px 2px 0;border-radius:8px;background:#fffaf0;color:#3a2410;font-size:12.5px;font-weight:bold;cursor:pointer;box-shadow:0 1px 3px #0008;overflow:hidden;text-shadow:none}
+.pb .pc i{flex:none;align-self:stretch;width:8px;background:var(--g)}
+.pb .pc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb .pc em{font-style:normal;font-size:11px;background:#3a2410;color:#fff;border-radius:6px;padding:0 4px}
+.pb .pc.on{box-shadow:0 0 0 2px #ffe27a,0 0 10px #ffd76a}
+.pb .pc.mg{opacity:.55;text-decoration:line-through}
+.stage:not(.ws) .pb .pbl{display:none}
+.stage:not(.ws) .pb .pbr{gap:3px}
+.pb .pc{font-size:14px!important;padding:3px 9px 3px 0!important;max-width:150px!important}.pb .pc i{width:10px!important}
