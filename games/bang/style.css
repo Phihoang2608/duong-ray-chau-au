@@ -762,3 +762,8 @@ html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8p
 .ctr.side .pile.chk{flex:1 1 100%;flex-direction:row;gap:4px}
 .ctr.side .pile.chk .bgc.chke{--cw:26px}
 .ctr.side .ctt{font-size:11px;padding:2px 5px;max-width:100%}
+/* v2: thanh thứ tự lượt nằm dưới thanh công cụ trên điện thoại, nhãn chồng bài không tràn */
+@media (max-width:699px),(max-height:520px){.bgmain{padding-top:32px}}
+.ctr.side .pile{width:calc(var(--pw,30px) + 14px);min-width:0;box-sizing:border-box;align-items:center}
+.ctr.side .pile.dk small,.ctr.side .pile.dis small{width:100%;max-width:100%;white-space:normal;text-align:center;font-size:9.5px;line-height:1.1;overflow-wrap:anywhere}
+.ctr.side .pile.chk{width:100%}
