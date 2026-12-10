@@ -754,3 +754,11 @@ html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8p
 @media (min-width:700px) and (min-height:521px){.seat .trn{left:8px;transform:none}.seat.sher .srng,.seat.sher.turn .srng,.seat.sher.act .srng{top:auto!important;bottom:30px!important;left:auto!important;right:8px!important}}
 .bgme.sher .mn::after{display:none!important}
 .bgme.sher .mr small{background:linear-gradient(180deg,#b3261a,#7a1008);color:#ffe9a0;padding:2px 7px;font-size:12px;font-weight:bold;border-radius:6px;border:1.5px solid #f6d77a;white-space:nowrap;letter-spacing:.03em}
+/* v2: điện thoại dọc, 2 người bên cạnh ở hai bên */
+.ctr.side{padding:2px;gap:2px;justify-content:flex-start}
+.ctr.side .piles{padding:5px 5px 3px;gap:4px;border-width:4px;border-radius:12px;flex-wrap:wrap;justify-content:center;align-items:flex-end;max-width:100%;box-sizing:border-box}
+.ctr.side .pile{padding:2px;border-radius:8px;border-width:1.5px}
+.ctr.side .pile small{font-size:10px;line-height:1.1}
+.ctr.side .pile.chk{flex:1 1 100%;flex-direction:row;gap:4px}
+.ctr.side .pile.chk .bgc.chke{--cw:26px}
+.ctr.side .ctt{font-size:11px;padding:2px 5px;max-width:100%}
