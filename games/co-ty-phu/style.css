@@ -1487,3 +1487,4 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 @media(max-width:999px){.cdbk .dd.pop{width:380px!important;max-width:none!important;zoom:.7}#cardp,.cdbk{padding-top:calc(var(--bw)*.045)!important}}
 .cdbk .dd.pop{zoom:.68}
 @media(max-width:999px){.cdbk .dd.pop{zoom:.6}}
+#sfeat .dd,.sh .dd{width:min(280px,100%)!important;max-width:280px!important;margin:0 auto!important}
