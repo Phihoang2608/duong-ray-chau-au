@@ -1080,3 +1080,13 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mid .tvw i{width:calc(var(--bw)*.016);height:calc(var(--bw)*.016);border-radius:50%;box-shadow:0 0 0 calc(var(--bw)*.002) #fff,0 0 calc(var(--bw)*.01) currentColor;display:inline-block}
 .mid .tva{flex:1;min-width:0;display:flex;align-items:center;padding:0 calc(var(--bw)*.018);color:#f4f0dc;font-size:calc(var(--bw)*.0215);line-height:1.1;overflow:hidden;text-shadow:0 1px 2px #000}
 .cdbk{z-index:6}
+
+/* gọn: bỏ chữ CỜ TỶ PHÚ và hai chồng bài phía sau; phụ đề đẹp hơn */
+.mid .logo,.mid .decks,.mid .deckp,.mid .mascot{display:none!important}
+.mid .tvc{height:calc(var(--bw)*.066);background:linear-gradient(180deg,#1d2a25f5,#070d0af5);border-radius:calc(var(--bw)*.033);box-shadow:0 0 0 calc(var(--bw)*.002) #f6dc8a,0 0 0 calc(var(--bw)*.0055) #6b4a14,0 calc(var(--bw)*.008) calc(var(--bw)*.02) #000c,inset 0 calc(var(--bw)*.003) 0 #ffffff26;left:6%;right:6%;bottom:5%}
+.mid .tvc::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,#ffffff1f,#fff0);pointer-events:none}
+.mid .tvw{background:linear-gradient(180deg,#ffe58a,#d9a521 55%,#b07c12);color:#3a1f05;border-radius:calc(var(--bw)*.033) 0 0 calc(var(--bw)*.033);padding:0 calc(var(--bw)*.022) 0 calc(var(--bw)*.016);text-shadow:0 1px 0 #fff8;box-shadow:inset 0 0 0 calc(var(--bw)*.0015) #fff8}
+.mid .tvw b{color:#5a0f14}
+.mid .tvw i{box-shadow:0 0 0 calc(var(--bw)*.003) #fff,0 0 calc(var(--bw)*.012) currentColor;animation:tvb 1.6s ease-in-out infinite}
+@keyframes tvb{50%{transform:scale(.7);opacity:.7}}
+.mid .tva{padding:0 calc(var(--bw)*.026);color:#fff1c4;font-size:calc(var(--bw)*.0225);letter-spacing:.01em}
