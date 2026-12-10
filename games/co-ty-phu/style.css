@@ -996,3 +996,6 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .mc.mt{aspect-ratio:493/406!important;border-radius:12.2%/14.8%!important;overflow:hidden!important;box-shadow:inset 0 0 0 1px #0000000d,0 1px 2px #0005!important}
 .mc.mt .mtile{border-radius:0}
 .mc.mt.on{overflow:hidden!important}
+
+/* bỏ vạch màu chủ ở đáy; thêm viền vàng kim loại + bóng như ô trên bàn */
+.mc.mt.ow::after,.mc.mt::after{content:"";position:absolute;inset:0;left:0;right:0;top:0;bottom:0;height:auto;background:linear-gradient(165deg,#ffffff55 0%,#ffffff14 38%,#0000 50%,#00000030 100%),linear-gradient(115deg,#0000 38%,#ffffff40 47%,#0000 56%);border-radius:inherit;box-shadow:inset 0 0 0 1.5px #e9c25a,inset 0 0 0 2.5px #7a5410aa,inset 0 2px 2px #fff8;pointer-events:none;z-index:3}
