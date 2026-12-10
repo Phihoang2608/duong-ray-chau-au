@@ -1020,3 +1020,7 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 .pb .pbm{background:none!important;box-shadow:none!important;min-width:0;height:auto;padding:0;gap:6px;color:#fff;margin-left:6px}
 .pb .pbm u{flex:none;text-align:left;font-size:30px;text-shadow:0 2px 3px #000a}
 .pb .pbm .xu{width:28px;height:28px}
+
+/* khung mua/đấu giá: bỏ hình cũ, nút nằm trên cùng, thấy ngay không cần cuộn */
+.sh .dph{display:none!important}
+.sh .shtop{position:sticky;top:0;z-index:5;margin:4px 0 10px;padding:6px 0;background:linear-gradient(180deg,#fffaf0 70%,#fffaf000)}
