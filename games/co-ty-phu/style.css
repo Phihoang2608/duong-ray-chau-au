@@ -870,3 +870,5 @@ body.ingame{overflow:hidden!important;height:100dvh}
 #own .ho{transform:translate(-50%,-60%)}
 #own .ho b{bottom:auto;top:-8%;right:-26%}
 #own .ho .hk{bottom:auto;top:-10%;right:-44%}
+#own .ho .hi.kh{transform:scale(1.18);transform-origin:50% 80%}
+#own .ho b.ks{min-width:62%;border-radius:8px;font-size:calc(var(--bw)*.016)}
