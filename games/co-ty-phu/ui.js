@@ -26,7 +26,7 @@ const TPUI=(()=>{
     const band=bandBg?`<i class="bd" style="background:${bandBg}"><b class="bp">${s.pr}</b></i>`:'';
     return `${band}<div class="in">${hs}${ic}${nm}${pr}</div>`; }
   function cellsHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i], [r,c]=pos(i), sd=side(i), s=SQ[i];
-      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`box-shadow:inset 0 0 0 3px ${S.seats[o].color},inset 0 0 0 4px #fff8`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
+      h+=`<div class="c s-${sd} k-${s.k}${s.k==='tax'?' t'+s.amt:''}${s.g==='lblue'||s.g==='yellow'?' dkc':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}${o>=0?' ownd':''}" data-a="sel" data-sq="${i}" style="grid-row:${r};grid-column:${c};${o>=0?`--oc:${S.seats[o].color}`:''}">${cellInner(S,i)}${S.mg[i]?'<em class="mgl">T.CHẤP</em>':''}</div>`; }
     return h; }
   /* ---- quân cờ ---- */
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
@@ -91,10 +91,10 @@ const TPUI=(()=>{
     root.style.height=H+'px'; root.style.overflow='hidden'; stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
-      ASP=1.2; bw=Math.floor(Math.max(200,Math.min(W*.66,(H-40)*ASP,1400)));
+      ASP=1.2; bw=Math.floor(Math.max(200,Math.min(W-312,(H-50)*ASP,2200)));
       if(hd.parentNode!==side) side.prepend(hd); if(br.parentNode!==side) side.prepend(br);
-      side.style.display=''; side.style.width=Math.max(300,Math.min(1100,W-bw-40))+'px'; side.style.height=(H-16)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
-      side.classList.toggle('two',W-bw-40>=700); lf.style.width=bw+'px';
+      side.style.display=''; side.style.width=Math.max(300,Math.min(1100,W-bw-12))+'px'; side.style.height=(H-46)+'px'; side.style.maxHeight=''; side.style.position='relative'; side.style.top='';
+      side.classList.toggle('two',W-bw-12>=700); lf.style.width=bw+'px';
     } else {
       side.style.display='none'; side.classList.remove('two');
       if(hd.parentNode!==lf) lf.prepend(hd); if(br.parentNode!==lf) lf.appendChild(br);
