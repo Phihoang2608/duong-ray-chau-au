@@ -1236,3 +1236,15 @@ body.ingame .tb-top #tp-msg{position:relative}
 .stage.ws .pb .pbm{margin-left:2px;gap:4px}.stage.ws .pb .pbm u{font-size:24px}.stage.ws .pb .pbm .xu{width:22px;height:22px}
 .stage.ws .pb .pbh{gap:4px;font-size:15px}.stage.ws .pb .pbh span{padding:1px 5px 1px 1px}.stage.ws .pb .pbh img{width:22px;height:22px}
 }
+
+/* ====== VIỀN BÀN CỜ: DÀN BÓNG ĐÈN RIÊNG LẺ NHẤP NHÁY CHẠY VÒNG (kiểu đèn rạp / đèn sân khấu) ====== */
+.tp-board .led{inset:calc(var(--bw)*-.0145)!important;border-radius:calc(var(--bw)*.02)!important;padding:0!important;background:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important;filter:none!important;
+ border:calc(var(--bw)*.0095) solid #1b1208;box-sizing:border-box;box-shadow:0 0 0 calc(var(--bw)*.0018) #e2b546,0 0 0 calc(var(--bw)*.0036) #5a3a0a,inset 0 0 0 calc(var(--bw)*.0014) #d9a52188,0 0 calc(var(--bw)*.03) #ffb30033}
+.tp-board .led::before,.tp-board .led::after{display:none!important}
+.tp-board .led i{position:absolute;width:calc(var(--bw)*.0105);height:calc(var(--bw)*.0105);margin:calc(var(--bw)*-.00525) 0 0 calc(var(--bw)*-.00525);border-radius:50%;
+ --c:#ffd76a;background:radial-gradient(circle at 36% 30%,#fff 0 12%,var(--c) 42%,color-mix(in srgb,var(--c),#000 45%) 100%);
+ box-shadow:0 0 calc(var(--bw)*.006) calc(var(--bw)*.0015) var(--c),0 0 calc(var(--bw)*.016) calc(var(--bw)*.004) color-mix(in srgb,var(--c),transparent 45%);
+ animation:bulb 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.075s)}
+.tp-board .led i:nth-child(5n+1){--c:#ff3d5e}.tp-board .led i:nth-child(5n+2){--c:#ffc02e}.tp-board .led i:nth-child(5n+3){--c:#36e8a0}.tp-board .led i:nth-child(5n+4){--c:#38b6ff}.tp-board .led i:nth-child(5n){--c:#c07bff}
+@keyframes bulb{0%,100%{opacity:.22;transform:scale(.78);filter:saturate(.7)}12%{opacity:1;transform:scale(1.18);filter:saturate(1.4) brightness(1.4)}30%{opacity:.85;transform:scale(1)}55%{opacity:.35;transform:scale(.85)}}
+@media(prefers-reduced-motion:reduce){.tp-board .led i{animation:none;opacity:.9}}
