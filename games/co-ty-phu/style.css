@@ -1488,3 +1488,7 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 .cdbk .dd.pop{zoom:.68}
 @media(max-width:999px){.cdbk .dd.pop{zoom:.6}}
 #sfeat .dd,.sh .dd{width:min(280px,100%)!important;max-width:280px!important;margin:0 auto!important}
+.dd:has(.ddin) .ddh b{display:none}
+.dd:has(.ddin) .ddh small{font-size:15px;letter-spacing:.14em;padding:4px 0;display:block}
+.dd:has(.ddin) .ddb{display:none}
+.dd.pop:has(.ddin) .ddi{grid-area:2/1/4/2;align-self:center;margin:8px}
