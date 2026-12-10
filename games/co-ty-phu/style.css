@@ -1484,3 +1484,6 @@ aside.side{display:block!important}aside.side>*{flex:initial!important}
 #cardp{padding-top:calc(var(--bw)*.07)!important}
 .cdbk{padding-top:calc(var(--bw)*.07)!important}
 .bi:has(#bnr.on) #cardp{visibility:hidden!important}
+@media(max-width:999px){.cdbk .dd.pop{width:380px!important;max-width:none!important;zoom:.7}#cardp,.cdbk{padding-top:calc(var(--bw)*.045)!important}}
+.cdbk .dd.pop{zoom:.68}
+@media(max-width:999px){.cdbk .dd.pop{zoom:.6}}
