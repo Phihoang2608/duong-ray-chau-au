@@ -1194,3 +1194,45 @@ body.ingame .side #tb-ord{position:static!important;transform:none!important;lef
 body.ingame .tb-top h1{display:none!important}
 body.ingame .tb-top #tb-ord{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;order:-1;flex:1 1 100%;max-width:100%;justify-content:center;margin:0 0 2px;font-size:13px;pointer-events:none}
 }
+
+/* ====== NÚT BẤM BẢN MỚI: phím vàng sâm panh / phím đỏ ruby, nét và sang ====== */
+.tp .tbtn,.ov .tbtn{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 24px!important;border-radius:14px!important;font-family:"Times New Roman",serif;font-weight:bold;font-size:18px;letter-spacing:.03em;line-height:1;position:relative;overflow:hidden!important;border:none!important;
+ color:#4a2a06!important;text-shadow:0 1px 0 #fff9!important;
+ background:linear-gradient(180deg,#fff6d6 0%,#fadf8a 36%,#e6b13a 60%,#f4cd5c 100%)!important;
+ box-shadow:inset 0 1.5px 0 #fff,inset 0 -2px 0 #b9831a99,0 0 0 1.5px #9a6a12,0 4px 0 1.5px #6e4609,0 9px 12px -2px #000a!important;
+ transform:translateY(0);transition:transform .09s,box-shadow .09s,filter .15s!important}
+.tp .tbtn::before,.ov .tbtn::before{content:"";position:absolute;left:0;right:0;top:0;height:52%;border-radius:14px 14px 40% 40%/14px 14px 22% 22%;background:linear-gradient(180deg,#ffffffa6,#ffffff12);pointer-events:none}
+.tp .tbtn::after,.ov .tbtn::after{content:"";position:relative;order:-1;width:1.15em;height:1.15em;flex:none;background:none no-repeat center/contain}
+.tp .tbtn[data-a="roll"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4.5' fill='%23fff6dc' stroke='%23f3cf78' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='8' r='1.8' fill='%23b3170f'/%3E%3Ccircle cx='16' cy='8' r='1.8' fill='%23b3170f'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23b3170f'/%3E%3Ccircle cx='8' cy='16' r='1.8' fill='%23b3170f'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23b3170f'/%3E%3C/svg%3E")}
+.tp .tbtn[data-a="trade"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a2a06' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14l-4-4M20 16H6l4 4'/%3E%3C/svg%3E")}
+.tp .tbtn:not([data-a="roll"]):not([data-a="trade"]):not(.big)::after,.ov .tbtn::after{display:none}
+.tp .tbtn:hover,.ov .tbtn:hover{filter:brightness(1.06) saturate(1.05);transform:translateY(-1px)}
+.tp .tbtn:active,.ov .tbtn:active{transform:translateY(4px)!important;background:linear-gradient(180deg,#fff0c0 0%,#f2d072 36%,#d9a22d 60%,#ecc24f 100%)!important;box-shadow:inset 0 2px 4px #8a5d0f88,0 0 0 1.5px #9a6a12,0 0 0 1.5px #6e4609,0 1px 0 1.5px #6e4609,0 3px 5px -1px #000a!important}
+.tp .tbtn.pri,.ov .tbtn.pri{color:#fff6dc!important;text-shadow:0 1px 1px #5b0d0d,0 0 10px #ff9a8a66!important;
+ background:linear-gradient(180deg,#ff8574 0%,#e63b2d 38%,#b2160e 62%,#d92a1e 100%)!important;
+ box-shadow:inset 0 1.5px 0 #ffd5cc,inset 0 -2px 0 #7a0f08aa,0 0 0 1.5px #f3cf78,0 0 0 3px #7a1008,0 5px 0 3px #4d0a05,0 11px 16px -2px #000b,0 0 22px #ff3b2a44!important}
+.tp .tbtn.pri::before,.ov .tbtn.pri::before{background:linear-gradient(180deg,#ffffff80,#ffffff0a)}
+.tp .tbtn.pri:active,.ov .tbtn.pri:active{background:linear-gradient(180deg,#f06b5a 0%,#cf2f22 38%,#9f130c 62%,#c2241a 100%)!important;box-shadow:inset 0 2px 5px #4a0804aa,0 0 0 1.5px #f3cf78,0 0 0 3px #7a1008,0 1px 0 3px #4d0a05,0 4px 6px -1px #000b,0 0 26px #ff3b2a88!important}
+.tp .tbtn.big,.ov .tbtn.big{min-height:54px;font-size:22px;padding:0 34px!important}
+.tp .tbtn:disabled,.ov .tbtn:disabled{filter:grayscale(.85) brightness(.75);transform:none!important}
+.side .bs .tbtn{font-size:17px;min-height:44px;padding:0 22px!important}
+.stage:not(.ws) .bs .tbtn{font-size:16px;min-height:42px}
+.stage:not(.ws) .bm .tbtn.big{font-size:19px;min-height:50px}
+.bar{gap:14px}
+
+/* bỏ bong bóng tin nhắn nổi (màu cam); tin nhắn mở từ nút trên thanh công cụ */
+#msr-bub,#msr-peek{display:none!important}
+body.ingame .tb-top #tp-msg{position:relative}
+
+/* thanh người chơi luôn nằm gọn trong cột bên phải, không bị cắt mép */
+.stage.ws .pb{box-sizing:border-box;max-width:100%;min-width:0}
+.stage.ws .pb .pbr{min-width:0;flex-wrap:nowrap}
+.stage.ws .pb .pbn{min-width:0;flex:1 1 auto}
+@media(min-width:1000px) and (max-width:1600px){
+.stage.ws .pb{padding-left:6px;padding-right:6px}
+.stage.ws .pb .pbr{gap:6px}
+.stage.ws .pb .pbr>*:first-child{transform:scale(.85);transform-origin:left center;margin-right:-8px}
+.stage.ws .pb .pbn b{font-size:15px}.stage.ws .pb .pbn small{font-size:11px}
+.stage.ws .pb .pbm{margin-left:2px;gap:4px}.stage.ws .pb .pbm u{font-size:24px}.stage.ws .pb .pbm .xu{width:22px;height:22px}
+.stage.ws .pb .pbh{gap:4px;font-size:15px}.stage.ws .pb .pbh span{padding:1px 5px 1px 1px}.stage.ws .pb .pbh img{width:22px;height:22px}
+}

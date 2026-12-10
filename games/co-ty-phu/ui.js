@@ -110,6 +110,12 @@ const TPUI=(()=>{
   /* ---- vẽ ---- */
   function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="left"><div class="hud" id="hud"></div><div class="tp-board" id="bd"><div class="bi"><div class="grid" id="cells"></div><div class="mid" id="mid"><div class="logo"><small>★ ★ ★</small>CỜ TỶ PHÚ</div><div class="decks"><div class="dkc dkch"><img src="assets/tiles/chance.webp?v=16" alt="" draggable="false"><b>CƠ HỘI</b></div><div class="dkc dkct"><img src="assets/tiles/chest.webp?v=16" alt="" draggable="false"><b>KHÍ VẬN</b></div></div><div class="dice" id="dice"></div><div class="who" id="who"></div><div class="lg" id="lg"></div><div class="tvact" id="tvact"></div><div class="tvc" id="tvc"></div></div><div class="led" aria-hidden="true"></div><div id="own"></div><div id="tkl"></div><div id="cardp"></div></div></div></div><aside class="side" id="side"><div id="ntc"></div><div class="sfeat" id="sfeat"></div><h4 class="sh4" id="h4lands">Các ô đất</h4><div class="mcg" id="mcg"></div><h4 class="sh4">Diễn biến</h4><div class="slog" id="slog"></div></aside></div><div class="bar" id="bar"></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
+  function msgBtn(){ const top=document.querySelector('.tb-top'); if(!top) return; let b=document.getElementById('tp-msg');
+    if(!b){ b=document.createElement('button'); b.className='tbtn'; b.id='tp-msg'; b.title='Tin nhắn'; b.setAttribute('aria-label','Tin nhắn');
+      b.innerHTML='<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span class="bd" style="display:none"></span>';
+      b.onclick=()=>{ try{ window.PBG&&PBG.openMsgr&&PBG.openMsgr(); }catch(_){} };
+      if(!window.__tpMsgPoll) window.__tpMsgPoll=setInterval(()=>{ const m=document.getElementById('tp-msg'), src=document.querySelector('#msr-bub .bd'); if(!m) return; const bd=m.querySelector('.bd'), t=src?(src.textContent||'').trim():''; const on=!!t&&getComputedStyle(src).display!=='none'&&src.offsetWidth!==undefined&&(src.classList.contains('on')||t!==''); bd.textContent=t; bd.style.display=on&&t?'':'none'; },1500); }
+    if(b.parentNode!==top) top.appendChild(b); }
   function fsBtn(){ const top=document.querySelector('.tb-top'); if(!top||document.getElementById('tp-fs')||!document.fullscreenEnabled) return; const b=document.createElement('button'); b.className='tbtn'; b.id='tp-fs'; b.title='Toàn màn hình'; b.setAttribute('aria-label','Toàn màn hình');
     b.innerHTML='<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
     b.onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){} };
@@ -117,7 +123,7 @@ const TPUI=(()=>{
   function layout(wideSide,W){
     const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(280,innerHeight-topH-2);
     const stage=$('#stage'), side=$('#side'), hd=$('#hud'), br=$('#bar'), lf=$('.left',root), bd=$('#bd');
-    root.style.height=H+'px'; root.style.overflowX='hidden'; root.style.overflowY=wideSide?'hidden':'auto'; fsBtn(); stage.classList.toggle('ws',wideSide);
+    msgBtn(); root.style.height=H+'px'; root.style.overflowX='hidden'; root.style.overflowY=wideSide?'hidden':'auto'; fsBtn(); stage.classList.toggle('ws',wideSide);
     let bw;
     if(wideSide){
       ASP=1.2; bw=Math.floor(Math.max(200,Math.min((W-300-12)/1.03,(H-6)/.86,2600))); const sw=Math.max(300,W-Math.round(bw*1.03)-12);
@@ -133,7 +139,11 @@ const TPUI=(()=>{
     }
     curBw=bw; const inner=bw-4; bd.style.setProperty('--bhh',Math.round(bw/ASP)+'px'); bd.style.setProperty('--bw',inner+'px'); bd.style.setProperty('--bww',bw+'px'); bd.classList.toggle('big',inner/12>=44); bd.classList.remove('tilt'); wideNow=wideSide;
   }
+  function fixOd(){ const od=document.getElementById('tb-ord'); if(!od) return; const side=$('#side'), br=$('#bar'), tp=document.querySelector('.tb-top');
+    if(wideNow){ if(side&&br&&br.parentNode===side&&(od.parentNode!==side||od.nextSibling!==br)) side.insertBefore(od,br); }
+    else if(tp&&od.parentNode!==tp){ const h1=tp.querySelector('h1'); tp.insertBefore(od,h1||tp.firstChild); } }
   function render(S,ME,api){
+    setTimeout(fixOd,0); setTimeout(fixOd,350);
     curApi=api; curS=S; curME=ME; window.__GS=S;
     if(!root||!document.getElementById('tp')){ document.getElementById('tb-game').innerHTML='<div class="tp" id="tp"></div>'; root=$('#tp'); root.addEventListener('click',onClick); root.addEventListener('input',onInput); build(); addEventListener('resize',()=>{ clearTimeout(window.__tpr); window.__tpr=setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },150); }); disp=[]; moving=[]; lastRn=-1; lastCard=0; lastLand=''; }
     if(S.gid!==curGid){ curGid=S.gid; lastRn=-1; lastCard=0; lastLand=''; disp=[]; moving=[]; prevCash=[]; sel=-1; tr=null; um=''; bkAsk=false; sideSig=''; clearTimeout(cardTimer); const cpe=$('#cardp'); if(cpe) cpe.innerHTML=''; document.querySelectorAll('.tkn').forEach(e=>e.remove()); }
@@ -148,7 +158,7 @@ const TPUI=(()=>{
       if(S.auction){ const Z=S.auction, mineA=Z.cur===ME; act=`Đấu giá ${SQ[Z.sq].n} · giá hiện tại ${Z.bid}D${Z.bidder>=0?' · '+S.seats[Z.bidder].name:' · chưa ai trả'}`+(mineA?'':` · đến lượt ${S.seats[Z.cur].name}`);
         if(mineA) btn=[1,10,50,100].map(x=>`<button class="tbtn ${Z.bid+x<=S.cash[ME]?'pri':''}" data-a="bid" data-inc="${x}" ${Z.bid+x<=S.cash[ME]?'':'disabled'}>+${x}</button>`).join('')+'<button class="tbtn" data-a="pass">Bỏ qua</button>'; }
       else if(S.step==='buy'&&play){ const q=SQ[S.buy]; act=`${S.seats[S.turn].name} đến ${q.n} · giá ${q.pr}D`+(my?'':' · đang cân nhắc'); if(my) btn=`<button class="tbtn pri big" data-a="buy" ${S.cash[ME]>=q.pr?'':'disabled'}>Mua ${q.pr}D</button><button class="tbtn big" data-a="decline">Đấu giá</button>`; }
-      const ta=$('#tvact'); if(ta) ta.innerHTML=btn; const clean=t=>String(t).replace(/[\u{1F000}-\u{1FFFF}\u2190-\u2BFF\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim(); tv.style.setProperty('--pc',play&&sq?sq.color:'#6b4a14'); tv.innerHTML=(play&&sq?`<span class="tvw">${esc(sq.name)}</span>`:'')+`<span class="tva">${esc(clean(act))}</span>`; } }
+      const ta=$('#tvact'); if(ta) ta.innerHTML=btn; const clean=t=>String(t).replace(/[\u{1F000}-\u{1FFFF}\u2190-\u2BFF\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim(); tv.style.setProperty('--pc',play&&sq?HC[S.turn%6]:'#6b4a14'); tv.innerHTML=(play&&sq?`<span class="tvw">${esc(sq.name)}</span>`:'')+`<span class="tva">${esc(clean(act))}</span>`; } }
     // thẻ rút được
     const cp=S.card; if(cp&&cp.n!==lastCard&&S.phase==='play'&&S.rolled!==undefined&&!(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]))){ lastCard=cp.n; clearTimeout(cardTimer); const fr=cp.jail?'vaotu':cp.gj?'ratu':cp.deck==='chest'?'khivan':'coho';
       $('#cardp').innerHTML=`<div class="cdbk" data-a="cardx"><div class="cdimg"><div class="cdf"><div class="cdface front" style="background-image:url(assets/cards/${fr}2.webp?v=8)"><div class="cdt${cp.t.length>62?' long':''}"><b class="cdh" style="color:${cp.deck==='chest'?'#0f9c86':'#7a45d8'}">${cp.deck==='chest'?'KHÍ VẬN':'CƠ HỘI'}</b><span>${esc(cp.t)}</span><small>${esc(S.seats[cp.seat].name)}</small></div></div><div class="cdface back" style="background-image:url(assets/cards/back.webp?v=2)"></div></div></div></div>`; cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },8000); }
