@@ -939,3 +939,29 @@ body.ingame #tb-ord{left:calc((100% - 62px)/2)!important}
 /* thanh thứ tự lượt nằm ngay trên nút tung xúc xắc */
 .stage.ws .side{padding-top:10px!important}
 body.ingame .side #tb-ord{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;margin:0 auto 8px!important;width:max-content;max-width:100%;pointer-events:none}
+/* ===== bảng người chơi: mỗi người một thanh dài, cùng màu nhà ===== */
+.hud{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%}
+.pb{position:relative;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:14px;background:linear-gradient(90deg,var(--hc),color-mix(in srgb,var(--hc) 55%,#000));border:2px solid color-mix(in srgb,var(--hc) 60%,#fff);color:#fff;font-family:"Times New Roman",serif;box-shadow:0 3px 8px #0009,inset 0 1px 0 #ffffff55;min-width:0}
+.pb.turn{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd76acc;transform:none}
+.pb.bk{filter:grayscale(1);opacity:.6}
+.pb .pbav{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;background:#444;color:#fff}
+.pb .pbav img{width:100%;height:100%;object-fit:cover}
+.pb .pbch{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 3px #0008)}
+.pb .pbch img,.pb .pbch svg{width:100%;height:100%;object-fit:contain}
+.pb .pbn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;text-shadow:0 1px 2px #0008}
+.pb .pbn b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb .pbn small{font-size:12px;opacity:.92}
+.pb .pbh{flex:none;display:flex;gap:8px;align-items:center;font-size:17px;font-weight:bold;text-shadow:0 1px 2px #0008}
+.pb .pbh span{display:flex;align-items:center;gap:2px;background:#0003;border-radius:10px;padding:1px 6px 1px 2px}
+.pb .pbh img{width:26px;height:26px;object-fit:contain}
+.pb .pbm{flex:none;min-width:84px;text-align:right;font-size:28px;font-weight:bold;color:#fff;text-shadow:0 2px 3px #000a;line-height:1;position:relative}
+.pb .pbm i{font-style:normal;font-size:.55em;opacity:.9;margin-right:3px}.pb .pbm em{font-style:normal;font-size:.5em}
+.pb .dl{position:absolute;right:0;top:-12px;font-size:12px;padding:0 5px;border-radius:8px;background:#000a}.pb .dl.up{color:#6dff9a}.pb .dl.dn{color:#ff8f8f}
+#ntc{display:none}
+.stage.ws #ntc{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:2px 0 8px;border-radius:12px;background:linear-gradient(180deg,#fffdf5,#f7ecd0);border:2px solid #d4af37;color:#3a2410;font-size:15px;line-height:1.25;box-shadow:0 2px 8px #0008}
+#ntc b{font-weight:normal}
+.stage.ws .side>.hud{margin-bottom:6px}
+/* màn hẹp: gọn lại */
+.stage:not(.ws) .hud{flex-direction:row!important;gap:3px!important}
+.stage:not(.ws) .pb{flex:1;min-width:0;padding:2px 4px;gap:3px;border-radius:10px}
+.stage:not(.ws) .pb .pbav,.stage:not(.ws) .pb .pbn small,.stage:not(.ws) .pb .pbh{display:none}
+.stage:not(.ws) .pb .pbch{width:26px;height:26px}.stage:not(.ws) .pb .pbn b{font-size:11px}.stage:not(.ws) .pb .pbm{font-size:14px;min-width:0}
