@@ -884,3 +884,4 @@ body.ingame{overflow:hidden!important;height:100dvh}
 .cdimg .cdt.long span{font-size:4.5cqw!important;line-height:1.2}
 .cdimg .cdface.front[style*="vaotu"] .cdh{color:#3f4fb0}
 .cdimg .cdface.front[style*="ratu"] .cdh{color:#1b8f52}
+.cdimg .cdface.front[style*="vaotu"] .cdt span,.cdimg .cdface.front[style*="ratu"] .cdt span,.cdimg .cdface.front[style*="vaotu"] .cdt .cdh,.cdimg .cdface.front[style*="ratu"] .cdt .cdh,.cdimg .cdface.front[style*="vaotu"] .cdt small,.cdimg .cdface.front[style*="ratu"] .cdt small{text-shadow:0 0 3px #f8f5e8,0 0 3px #f8f5e8,0 0 5px #f8f5e8,0 0 6px #f8f5e8,0 0 8px #f8f5e8!important}
