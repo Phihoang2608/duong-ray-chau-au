@@ -32,7 +32,7 @@ const BCUI=(()=>{
         <div class="cbtn"><span class="mc">Phỉnh của bạn: <b>${S.coins[ME]}</b>${placed?` · đang cược ${placed}`:''}</span><button class="tbtn" data-a="undo" ${dis||!placed?'disabled':''}>Huỷ cược</button><button class="tbtn pri" data-a="ready" ${dis?'disabled':''}>Chốt cược</button></div></div>`; }
     h+=`<p class="note">Phỉnh đổi từ xu trong ví: 1 xu = 100 phỉnh. Rời bàn, phỉnh còn lại đổi ngược ra xu. Chỉ để giải trí, không quy đổi thành tiền thật.</p></div>`;
     h+=`<aside class="bc-side"><h3>Người chơi</h3>${S.seats.map((p,i)=>{ const d=S.delta&&S.phase==='show'?S.delta[i]:null; const b=S.bets[i].reduce((a,c)=>a+c,0);
-        return `<div class="pl ${i===ME?'me':''}">${api.avatar(p.name,i)}<div class="pi"><b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}${p.bot?' <small>máy</small>':''}<div class="pc2">${S.coins[i]} phỉnh${b&&S.phase!=='show'?` · cược ${b}`:''}</div></div>
+        return `<div class="pl ${i===ME?'me':''}">${api.avatar(p.name,i)}<div class="pi"><b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}${p.bot&&!/^máy\s/i.test(p.name||'')?' <small>máy</small>':''}<div class="pc2">${S.coins[i]} phỉnh${b&&S.phase!=='show'?` · cược ${b}`:''}</div></div>
           ${d!=null&&d!==0?`<span class="dl ${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:(S.phase==='bet'?`<span class="rd ${S.ready[i]?'y':''}">${S.ready[i]?'Đã chốt':'Đang cược'}</span>`:'')}</div>`; }).join('')}
       <h3>Diễn biến</h3><div class="lg">${S.log.slice(0,8).map(l=>`<div>${api.esc(l)}</div>`).join('')||'<div>Ván đầu tiên — đặt cược nào!</div>'}</div></aside>`;
     root.innerHTML=h+(window.PBGbet?PBGbet({game:'bau-cua',name:'Bầu Cua',S,ME,api,chips:S.coins,min:10}):'');

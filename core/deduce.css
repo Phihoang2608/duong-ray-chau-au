@@ -107,3 +107,16 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-hand{margin:8px 2px}.nj-hand>b{display:block;margin-bottom:5px}.nj-hand>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nj-tk{display:inline-flex;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;font:bold 19px "Times New Roman",serif;background:radial-gradient(circle at 35% 30%,#fff3b0,#c89a3a);color:#3a2a08;border:3px solid #fff3b0}
 .nj-sum{margin-left:8px;font-weight:bold}
+
+/* điện thoại xoay ngang: thẻ vai trò nằm bên trái, chữ bên phải, nút luôn thấy */
+@media (max-height:520px) and (orientation:landscape){
+  .dd-md,.ww-md{align-items:flex-start;padding:8px}
+  .dd-md .in,.ww-md .in{margin:auto;padding:10px 14px}
+  .dd-md .in:has(>div:first-child),.ww-md .in:has(>div:first-child){width:min(720px,100%);display:grid;grid-template-columns:minmax(140px,30%) 1fr;column-gap:16px;align-items:center;text-align:left}
+  .dd-md .in:has(>div:first-child)>*,.ww-md .in:has(>div:first-child)>*{grid-column:2}
+  .dd-md .in:has(>div:first-child)>div:first-child,.ww-md .in:has(>div:first-child)>div:first-child{grid-column:1;grid-row:1/span 9;padding:6px;margin:0}
+  .dd-md .in>div:first-child svg,.dd-md .in>div:first-child img,.ww-md .in>div:first-child svg,.ww-md .in>div:first-child img{max-height:40vh;width:auto;max-width:100%}
+  .dd-md .in>div:first-child b,.ww-md .in>div:first-child b{font-size:20px;margin-top:2px}
+  .dd-md .in p,.ww-md .in p{font-size:15px;line-height:1.35;margin:4px 0}
+  .dd-md .in h3,.ww-md .in h3{font-size:22px}
+}

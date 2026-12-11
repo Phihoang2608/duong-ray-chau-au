@@ -463,6 +463,11 @@
     try{ P.onProgRefresh&&P.onProgRefresh(); }catch(e){} }
 
   /* ---------- ván chơi kết thúc ---------- */
+  /* EXP mỗi lượt (game chia nhiều lượt: Poker, Xì Dách, Ba Cây, Bầu Cua). Mỗi ngày tối đa RX_CAP EXP từ lượt, để không cày quá nhanh. */
+  const RX_CAP=300;
+  function onRound(o){ if(!P.user||!P.prof) return; const g=G(), t=today(); if(g.rxd!==t){ g.rxd=t; g.rxp=0; }
+    if((g.rxp||0)>=RX_CAP) return; let xp=o.win?8:4; xp=o.online?Math.round(xp*1.5):Math.ceil(xp/2);
+    xp=Math.min(xp,RX_CAP-(g.rxp||0)); g.rxp=(g.rxp||0)+xp; fly('+'+xp+' EXP'); grant({xp},'Lượt '+(o.title||'')); }
   function onGame(o){ if(!P.user||!P.prof) return; const g=G(); const online=!!o.online;
     /* chuỗi ngày chơi (băng giữ chuỗi tự dùng khi lỡ ngày) */
     const t=today(); let frozen=0, msb=0, msd=0;
@@ -711,6 +716,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();

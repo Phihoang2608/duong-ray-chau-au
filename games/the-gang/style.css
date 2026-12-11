@@ -164,3 +164,12 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
 @media (min-width:1180px){ body.ov-hasside .tgfeed{display:none} }
 @media (max-width:760px){ .tg-ov .ov-mid{width:80%} .tg-ov .tgvl .board{gap:3px} .tg-ov .tgseat:not(.me) .tgcards>*{transform:scale(.5);margin:-22px -18px} .tg-ov .tgseat .tghist{transform:scale(.62);margin:-6px -14px} .tg-ov .tgseat.me .tgcards>*{transform:scale(.8);margin:-6px -6px} .tg-ov .tgseat .hn{display:none} }
 @media (max-height:520px){ .tg-ov .tgseat:not(.me) .tgcards>*{transform:scale(.5);margin:-22px -18px} .tg-ov .tgseat .tghist{display:none} .tg-ov .tgseat.me .tgcards>*{transform:scale(.7);margin:-10px -8px} }
+
+/* điện thoại xoay ngang: bàn bên trái, chip và nút bên phải */
+@media (max-height:520px) and (orientation:landscape){
+  .tgroot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-auto-rows:min-content;gap:6px 10px;align-items:start}
+  .tgroot>.tghead{grid-column:1/-1}
+  .tgroot>.tg-ov{grid-column:1;grid-row:2/span 5;margin:14px 0 18px!important;max-height:calc(100vh - 140px)!important}
+  .tgroot>*:not(.tghead):not(.tg-ov){grid-column:2;margin-top:0!important;margin-bottom:0!important}
+  .tgroot>.tglog,.tgroot>.tgnote{display:none}
+}

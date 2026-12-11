@@ -309,3 +309,15 @@ body.ov .sev .seat .sh .av{width:34px;height:34px}
 @media (max-width:640px){ body.ov .sev .tbl{height:480px!important;margin:16px 4px 4px} body.ov .sev .felt{left:1%!important;right:1%!important;top:3%!important;bottom:3%!important;border-radius:46%/30%!important;box-shadow:0 0 0 8px var(--ov-rim),0 20px 40px rgba(0,0,0,.5)!important} }
 @media (orientation:landscape) and (max-height:520px){ body.ov .sev .tbl{height:calc(100vh - 120px)!important} }
 @media (min-width:641px){ body.ov .sev .center{bottom:auto!important;top:50%!important;transform:translate(-50%,-38%)!important} body.ov .sev .tbl>.mid{bottom:7%} }
+
+/* điện thoại xoay ngang: bàn bên trái, bệnh và tay bài bên phải */
+@media (max-height:520px) and (orientation:landscape){
+  .sev{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-auto-rows:min-content;gap:6px 10px;align-items:start}
+  .sev>.tbl{grid-column:1;grid-row:1/span 5;margin:0!important}
+  .sev>*:not(.tbl){grid-column:2;margin-top:0!important;margin-bottom:0!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+  html body .sev .tbl .seat{width:40%!important;max-width:200px!important;padding:3px 4px 4px!important}
+  html body .sev .tbl .seat .psyrow.small .pw{max-width:38px!important}
+  html body .sev .tbl .seat .sh{font-size:12px}html body.ov .sev .seat .sh .av{width:24px;height:24px}
+}
