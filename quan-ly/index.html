@@ -186,10 +186,18 @@ async function save(r){
 }
 async function del(id){S.sales=S.sales.filter(x=>x.id!==id);try{await fdb.collection(COL).doc(id).delete()}catch(e){toast("Chưa xóa được")}}
 function gate(msg,showLogin,showOut){$("#gmsg").textContent=msg;$("#glogin").style.display=showLogin?"":"none";$("#gout").style.display=showOut?"":"none";$("#gate").classList.remove("hide")}
+let seeding=false;
+async function seedNow(){
+  try{const b=fdb.batch();
+    BUILTIN_SALES.forEach(r=>b.set(fdb.collection(COL).doc(r.id),r));
+    b.set(fdb.collection(META).doc("trips"),{items:BUILTIN_TRIPS});
+    b.set(fdb.collection(META).doc("catalog"),{items:BUILTIN_CAT});
+    await b.commit()}catch(e){seeding=false;toast("Chưa lưu được dữ liệu ban đầu, kiểm tra mạng")}
+}
 function startData(){
   unsub.forEach(f=>f());unsub=[];
   const fail=e=>{if(e&&e.code==="permission-denied")gate("Tài khoản "+(fauth.currentUser&&fauth.currentUser.email||"")+" chưa được cấp quyền xem trang này.",false,true)};
-  unsub.push(fdb.collection(COL).onSnapshot(sn=>{fresh=true;S.sales=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(!S.sales.length)S.sales=BUILTIN_SALES.map(r=>Object.assign({},r));ui.loaded=true;$("#gate").classList.add("hide");render()},fail));
+  unsub.push(fdb.collection(COL).onSnapshot(sn=>{fresh=true;S.sales=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(!S.sales.length){S.sales=BUILTIN_SALES.map(r=>Object.assign({},r));if(!sn.metadata.fromCache&&!seeding){seeding=true;seedNow()}}ui.loaded=true;$("#gate").classList.add("hide");render()},fail));
   unsub.push(fdb.collection(META).doc("trips").onSnapshot(d=>{S.trips=(d.exists&&d.data().items&&d.data().items.length)?d.data().items:BUILTIN_TRIPS;render()},()=>{}));
   unsub.push(fdb.collection(META).doc("catalog").onSnapshot(d=>{S.cat=(d.exists&&d.data().items&&d.data().items.length)?d.data().items:BUILTIN_CAT;render()},()=>{}));
 }
