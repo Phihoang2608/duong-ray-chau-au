@@ -573,7 +573,7 @@ const Table = (()=>{
   // giữ các ô người chơi luôn nằm trong màn hình (không tràn viền trên điện thoại)
   /* điện thoại xoay ngang: nếu ván dài hơn màn hình thì thu nhỏ vừa khung (không áp dụng game có canvas/3D) */
   const LANDQ=window.matchMedia?matchMedia('(max-height:520px) and (orientation:landscape)'):null;
-  function fitLand(){ try{ const g=document.getElementById('tb-game'); if(!g) return; if(!LANDQ||!LANDQ.matches||CFG.noFit||g.querySelector('canvas')){ if(g.style.zoom) g.style.zoom=''; return; }
+  function fitLand(){ try{ const g=document.getElementById('tb-game'); if(!g) return; if(!LANDQ||!LANDQ.matches||CFG.noFit||g.querySelector('canvas,.dd-md,.ww-md')){ if(g.style.zoom) g.style.zoom=''; return; }
     g.style.zoom=''; const top=g.getBoundingClientRect().top+scrollY, h=Math.max(g.scrollHeight+top,document.documentElement.scrollHeight), avail=innerHeight;
     if(h>avail+4){ const z=Math.max(.62,(avail-top)/(h-top)); g.style.zoom=z.toFixed(3); } }catch(e){} }
   if(LANDQ&&LANDQ.addEventListener) LANDQ.addEventListener('change',()=>{ fitLand(); });
