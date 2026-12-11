@@ -95,7 +95,11 @@
       qs:QUESTS.map(q=>({ok:!!(qd&&g[q[0]]),n:q[1],xp:q[2],xu:q[3],es:q[4]}))}; }
 
   // dữ liệu cho màn Chuỗi lửa (core/streak.js)
-  function streakInfo(){ const g=G(), t=today(); return {st:stShow(g), best:Math.max(g.bst||0,stShow(g)), hot:g.pd===t, frz:g.frz||0, days:(g.days||[]).slice(), today:t, now:NOW(), next:ST_MS.find(m=>m[0]>stShow(g))||null, ms:ST_MS}; }
+  // các ngày CÓ CHƠI ván (không tính ngày chỉ mở web). Dữ liệu cũ chưa có pdays: bù theo độ dài chuỗi hiện tại.
+  function playDays(g){ const L=(Array.isArray(g.pdays)?g.pdays:[]).slice(), st=stShow(g); if(!g.pd||!st) return L;
+    const first=L.length?L[0]:null, fm=s=>{ const a=s.split('-'); return Date.UTC(+a[0],+a[1]-1,+a[2]); }, ymd=ms=>{ const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+    const end=first?fm(first)-864e5:fm(g.pd), add=[]; for(let i=0;i<st&&add.length+L.length<st;i++){ const k=ymd(end-i*864e5); if(L.indexOf(k)<0) add.unshift(k); } return add.concat(L); }
+  function streakInfo(){ const g=G(), t=today(); return {st:stShow(g), best:Math.max(g.bst||0,stShow(g)), hot:g.pd===t, frz:g.frz||0, days:playDays(g), today:t, now:NOW(), next:ST_MS.find(m=>m[0]>stShow(g))||null, ms:ST_MS}; }
   function fsAll(){ const g=G(), t=today(), y=yest(); return Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).map(id=>{ const e=g.fs[id]; return {id, name:(P.friends[id]||{}).name||'Bạn', av:(P.friends[id]||{}).av, n:fsOf(id), done:e.l===t, risk:e.l===y}; }).sort((a,b)=>b.n-a.n); }
 
   /* ---------- rương quà tối ---------- */
@@ -472,7 +476,7 @@
   function onGame(o){ if(!P.user||!P.prof) return; const g=G(); const online=!!o.online;
     /* chuỗi ngày chơi (băng giữ chuỗi tự dùng khi lỡ ngày) */
     const t=today(); let frozen=0, msb=0, msd=0; const newDay=(g.pd!==t);
-    if(g.pd!==t){ if(!g.pd){ g.pst=1; g.smk=0; } else { const gap=dayDiff(g.pd,t); if(gap<=1) g.pst=(g.pst||0)+1; else { const miss=gap-1; if(miss<=(g.frz||0)){ g.frz-=miss; frozen=miss; g.pst=(g.pst||0)+1; } else { g.pst=1; g.smk=0; } } } g.pd=t; if((g.pst||0)>(g.bst||0)) g.bst=g.pst; }
+    if(g.pd!==t){ if(!g.pd){ g.pst=1; g.smk=0; } else { const gap=dayDiff(g.pd,t); if(gap<=1) g.pst=(g.pst||0)+1; else { const miss=gap-1; if(miss<=(g.frz||0)){ g.frz-=miss; frozen=miss; g.pst=(g.pst||0)+1; } else { g.pst=1; g.smk=0; } } } g.pd=t; g.pdays=Array.isArray(g.pdays)?g.pdays:[]; if(g.pdays[g.pdays.length-1]!==t){ g.pdays.push(t); while(g.pdays.length>62) g.pdays.shift(); } if((g.pst||0)>(g.bst||0)) g.bst=g.pst; }
     ST_MS.forEach(m=>{ if((g.pst||0)>=m[0]&&(g.smk||0)<m[0]){ g.smk=m[0]; msb+=m[1]; msd=m[0]; } });   // mốc chuỗi: thưởng tinh túy 1 lần
     /* nhiệm vụ ngày: xong việc nào thưởng EXP + xu + tinh túy */
     if(g.qd!==t){ g.qd=t; g.q1=0; g.q2=0; g.q3=0; }
