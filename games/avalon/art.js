@@ -22,7 +22,8 @@ const AVART=(()=>{
     oberon:'Phe Mordred nhưng làm việc một mình: bạn không biết đồng bọn và họ cũng không biết bạn. Merlin vẫn nhìn thấy bạn.',
     minion:'Phe Mordred. Bạn biết đồng bọn (trừ Oberon). Hãy làm nhiệm vụ thất bại mà không bị lộ.'
   };
-  const card=(r,cls)=>'<div class="dd-rc '+(cls||'')+'" style="--c1:'+C[r][0]+';--c2:'+C[r][1]+'">'+icon(r)+'<b>'+AV.RN[r]+'</b><small>'+(AV.isEvil(r)?'Phe Mordred':'Phe Chính Nghĩa')+'</small></div>';
+  const card=(r,cls)=>'<div class="rc2 '+(AV.isEvil(r)?'evil':'good')+'"><span class="md">'+icon(r)+'</span><b>'+AV.RN[r]+'</b><small>'+(AV.isEvil(r)?'Phe Mordred':'Phe Chính Nghĩa')+'</small></div>';
+  const TK={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',bad:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'};
   const SKY={k:'av',h:'<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="avg"><stop offset="0" stop-color="#e8c45a" stop-opacity=".35"/><stop offset="1" stop-color="#e8c45a" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="150" r="140" fill="url(#avg)"/><circle cx="200" cy="150" r="110" fill="none" stroke="#e8c45a" stroke-opacity=".35" stroke-width="3"/><circle cx="200" cy="150" r="80" fill="none" stroke="#e8c45a" stroke-opacity=".25" stroke-width="2"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{ const a=i/12*Math.PI*2; return `<circle cx="${200+110*Math.cos(a)}" cy="${150+110*Math.sin(a)}" r="5" fill="#e8c45a" fill-opacity=".5"/>`; }).join('')+'</svg>'};
-  return {C,icon,card,DESC,SKY};
+  return {C,icon,card,DESC,SKY,TK};
 })();

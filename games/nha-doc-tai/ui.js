@@ -3,7 +3,7 @@ const SHUI=(()=>{
   const A=SHART, $=s=>document.querySelector(s);
   let curApi=null, sel=-1, lastKey='', seenGid='', showRole=false;
   const NAME=(S,i)=>S.seats[i].name;
-  function tracks(S){ const P=SH.POW[S.N]; const sl=(n,cls,filled,labels)=>'<div class="sh-row '+cls+'"><b>'+(cls==='L'?'Luật Tự Do':'Luật Độc Tài')+'</b><div>'+Array.from({length:n},(_,i)=>'<span class="'+(i<filled?'on':'')+'">'+(i<filled?(cls==='L'?'✓':'✗'):(labels&&labels[i]?labels[i]:(i+1)))+'</span>').join('')+'</div></div>';
+  function tracks(S){ const P=SH.POW[S.N]; const sl=(n,cls,filled,labels)=>'<div class="sh-row '+cls+'"><b>'+(cls==='L'?'Luật Tự Do':'Luật Độc Tài')+'</b><div>'+Array.from({length:n},(_,i)=>'<span class="'+(i<filled?'on':'')+'">'+(i<filled?A.GL[cls]:(labels&&labels[i]?labels[i]:(i+1)))+'</span>').join('')+'</div></div>';
     const pl={inv:'Điều tra',spec:'Chọn TT',peek:'Xem 3 lá',exec:'Hành quyết'};
     const fl=[0,1,2,3,4,5].map(i=>i===5?'Thắng':(i===2&&!P[2]?'Chú ý':(P[i]?pl[P[i]]:'')));
     fl[2]=(P[2]?pl[P[2]]:'')+(P[2]?'':'')||'';
