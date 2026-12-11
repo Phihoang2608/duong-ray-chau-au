@@ -2838,6 +2838,8 @@ function showEndModal(){
     if (me.borrowed.length) detail+=`<p>Nhà ga đã mượn: ${me.borrowed.map(id=>esc(rname(ROUTES[id]))).join(', ')}</p>`;
   }
   const win = me && res[0].pi===ME;
+  try{ const k=res.map(r=>r.pi+':'+r.total).join(',')+'|'+G.players.length; if(me&&window.__xpKey!==k&&window.PBG&&PBG.prog&&PBG.prog.onGame){ window.__xpKey=k; const bots=G.players.every((p,i)=>i===ME||p.isBot);
+    PBG.prog.onGame({win:!!win,place:res.indexOf(me)+1,n:G.players.length,online:NET.mode!=='local'&&!bots,game:'duong-ray-chau-au',title:'Đường Ray Châu Âu',mins:30}); } }catch(e){}
   const m=showModal(win?'Bạn thắng rồi!':`${esc(res[0].name)} thắng!`, pod+`<table class="res"><tr><th>Người chơi</th><th>Tuyến</th><th>Vé</th>${HAS_ST?'<th>Ga</th>':''}<th>Dài nhất</th><th>Tổng</th></tr>${rows}</table>${detail}`,
     [{label:NET.mode==='client'?'Chờ ván mới':'Chơi ván mới', cls:'primary', onClick:()=>{ hideModal(); if (NET.mode==='host'){ hostBackToLobby(); } else if (NET.mode==='client'){ showLobby(); } else { goMenu(); } }}, {label:'Xem bản đồ', onClick:()=>hideModal()}], {center:true, key:'endm'});
   m.querySelectorAll('.count').forEach(el=>{ const to=+el.dataset.to; const t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/1600); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); });

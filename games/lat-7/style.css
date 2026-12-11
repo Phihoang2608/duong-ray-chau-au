@@ -213,3 +213,13 @@ table.hs td.z{color:#ff9a9a}table.hs tr.me td{color:#fff3c4;font-weight:bold}
 .f7-oval.ov-tbl{width:calc(100% - 120px)}
 @media (max-width:760px){ .f7-oval.ov-tbl{width:calc(100% - 40px)} }
 @media (orientation:landscape) and (max-height:520px){ .f7-oval.ov-tbl{min-height:220px!important;max-height:calc(100vh - 120px)!important;aspect-ratio:2.6/1;width:calc(100% - 60px)} .f7-oval .ov-mid{width:52%} }
+
+/* điện thoại xoay ngang: bàn bên trái, dãy số, tay bài và nút bên phải */
+@media (max-height:520px) and (orientation:landscape){
+  .f7-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-auto-rows:min-content;gap:6px 10px;align-items:start}
+  .f7-main>.f7-oval{grid-column:1;grid-row:1/span 5;margin:14px 0 18px!important;max-height:calc(100vh - 80px)!important}
+  .f7-main>*:not(.f7-oval){grid-column:2;margin-top:0!important;margin-bottom:0!important}
+  .f7-main>.f7-cnt{flex-wrap:wrap;row-gap:2px}
+  .f7-oval .ov-mid>*{zoom:.72}
+  .f7-oval .ov-mid{width:56%!important}
+}

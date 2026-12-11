@@ -51,7 +51,7 @@ const PH = {
     if (a.t==='eat'){ if(S.step!=='draw') return false; const from=PH.prevSeat(S,seat), c=PH.topDiscard(S); if(c==null||!PH.canEat(H,S.eaten[seat],c)) return false;
       S.discards[from].pop(); H.push(c); S.eaten[seat].push(c);
       const last = S.dc[seat]===PH_ROUNDS-1; const pay=PH_UNIT*(last?4:1); PH.pay(S,from,seat,pay);
-      S.log.unshift(name+' ăn '+Cards.name(c)+' của '+S.seats[from].name+(last?' (ăn chốt)':'')+' · +'+pay+' xu.'); S.step='discard'; S.turnAt=t; PH.ev(S,{k:'eat',seat,from,c,pay});
+      S.log.unshift(name+' ăn '+Cards.name(c)+' của '+S.seats[from].name+(last?' (ăn chốt)':'')+' · +'+pay+' điểm.'); S.step='discard'; S.turnAt=t; PH.ev(S,{k:'eat',seat,from,c,pay});
       const u=PH.isU(H,S.eaten[seat]); if(u!=null){ PH.finishU(S,seat,t,'ù'); } return true; }
     if (a.t==='discard'){ if(S.step!=='discard') return false; const c=a.c; const i=H.indexOf(c); if(i<0||S.eaten[seat].includes(c)) return false;
       const test=H.filter(x=>x!==c); if(!PH.solve(test,S.eaten[seat])) return false; // không được phá phỏm có lá ăn
@@ -67,7 +67,7 @@ const PH = {
     const res=S.seats.map((_,i)=>({melds:[],rest:S.hands[i].slice().sort((a,b)=>PH.sortKey(a)-PH.sortKey(b)),dead:0,place:2,delta:0,label:''}));
     res[seat]={melds:sol.melds,rest:[],dead:0,place:1,delta:0,label:'Ù!'};
     S.seats.forEach((_,i)=>{ if(i!==seat){ const p=PH.pay(S,i,seat,PH_UNIT*5); res[i].delta-=p; res[seat].delta+=p; res[i].label='Đền ù'; } });
-    S.log.unshift(S.seats[seat].name+' '+how.toUpperCase()+'! Mỗi người trả '+PH_UNIT*5+' xu.');
+    S.log.unshift(S.seats[seat].name+' '+how.toUpperCase()+'! Mỗi người trả '+PH_UNIT*5+' điểm.');
     S.res={rows:res, u:seat}; S.phase='result'; S.phaseAt=t; S.turn=-1; S.nextStart=seat; PH.ev(S,{k:'u',seat});
   },
   finish(S,t){
