@@ -94,6 +94,10 @@
       next:ST_MS.find(m=>m[0]>st)||null,
       qs:QUESTS.map(q=>({ok:!!(qd&&g[q[0]]),n:q[1],xp:q[2],xu:q[3],es:q[4]}))}; }
 
+  // dữ liệu cho màn Chuỗi lửa (core/streak.js)
+  function streakInfo(){ const g=G(), t=today(); return {st:stShow(g), best:Math.max(g.bst||0,stShow(g)), hot:g.pd===t, frz:g.frz||0, days:(g.days||[]).slice(), today:t, now:NOW(), next:ST_MS.find(m=>m[0]>stShow(g))||null, ms:ST_MS}; }
+  function fsAll(){ const g=G(), t=today(), y=yest(); return Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).map(id=>{ const e=g.fs[id]; return {id, name:(P.friends[id]||{}).name||'Bạn', av:(P.friends[id]||{}).av, n:fsOf(id), done:e.l===t, risk:e.l===y}; }).sort((a,b)=>b.n-a.n); }
+
   /* ---------- rương quà tối ---------- */
   function chestInfo(){ const g=G(), t=today(); let h=0; const sd=((P.user&&P.user.uid)||'x')+t; for(let i=0;i<sd.length;i++) h=(h*31+sd.charCodeAt(i))>>>0;
     const hr=19+h%4, mn=h%60; const base=new Date(NOW()+7*3600e3); base.setUTCHours(hr,mn,0,0); const at=base.getTime()-7*3600e3;
@@ -332,6 +336,7 @@
   #pbg-fab .pj-fx{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding-left:6px;border-left:1px solid rgba(255,255,255,.35)}
   #pbg-fab .pj-fx img{width:20px;height:20px;object-fit:contain}
   #pbg-fab .pj-fx .pj-xu{color:#ffd54a}
+  #pbg-fab .pj-fx .pj-st{margin-left:3px;color:#ffb066;font-size:13px}#pbg-fab .pj-fx .pj-st.on{color:#ffd9a8}#pbg-fab .pj-fx .pj-st img{width:17px;height:17px}
   @media(max-width:1500px) and (min-width:861px){.pj-chip .l{display:none}}
   @media(max-width:600px){.pj-chip{height:38px;padding:0 9px 0 4px;font-size:12.5px;gap:4px}.pj-chip img.b{width:28px;height:28px}.pj-chip .l{display:none}}
   .me-av.pj-meav{overflow:visible!important;border:0!important;background:none!important}
@@ -457,7 +462,7 @@
     const L=lvl(g.xp), S=dailyState();
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
       c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${lpText(T)}</small></span><span class="pj-st ${g.pd===today()?'on':''}">${IC('i-fire',16)}${stShow(g)}</span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
-    const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
+    const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span><span class="pj-st ${g.pd===today()?'on':''}" title="Chuỗi lửa">${IC('i-fire',17)}<b>${stShow(g)}</b></span>`; }
     const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
     const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
     ['#pbg-fab .av','#rightMeAv'].forEach(s=>{ const e=$(s); if(e) e.classList.add('fr'); });
@@ -466,7 +471,7 @@
   /* ---------- ván chơi kết thúc ---------- */
   function onGame(o){ if(!P.user||!P.prof) return; const g=G(); const online=!!o.online;
     /* chuỗi ngày chơi (băng giữ chuỗi tự dùng khi lỡ ngày) */
-    const t=today(); let frozen=0, msb=0, msd=0;
+    const t=today(); let frozen=0, msb=0, msd=0; const newDay=(g.pd!==t);
     if(g.pd!==t){ if(!g.pd){ g.pst=1; g.smk=0; } else { const gap=dayDiff(g.pd,t); if(gap<=1) g.pst=(g.pst||0)+1; else { const miss=gap-1; if(miss<=(g.frz||0)){ g.frz-=miss; frozen=miss; g.pst=(g.pst||0)+1; } else { g.pst=1; g.smk=0; } } } g.pd=t; if((g.pst||0)>(g.bst||0)) g.bst=g.pst; }
     ST_MS.forEach(m=>{ if((g.pst||0)>=m[0]&&(g.smk||0)<m[0]){ g.smk=m[0]; msb+=m[1]; msd=m[0]; } });   // mốc chuỗi: thưởng tinh túy 1 lần
     /* nhiệm vụ ngày: xong việc nào thưởng EXP + xu + tinh túy */
@@ -503,6 +508,7 @@
       if(tired) setTimeout(()=>P.toast&&P.toast(tired),200);
       qdone.forEach((q,i)=>setTimeout(()=>P.toast&&P.toast('Xong nhiệm vụ: '+q[0]+' (+'+q[1]+' EXP, +'+q[2]+' xu, +'+q[3]+' tinh túy)'),700+i*1200));
       checkAch();
+      if(newDay) setTimeout(()=>{ try{ window.PBG_STREAK&&PBG_STREAK.celebrate(); }catch(e){} },2800);
       if(R.T1.k>R.T0.k||(R.T1.k===R.T0.k&&R.T1.k<11&&R.T1.rp>R.T0.rp&&R.T1.sub!==R.T0.sub)) later(()=>rankUp(R)); },1200); }
 
 
@@ -520,7 +526,7 @@
     if(!R.skip) later(()=>{ P.toast&&P.toast('Bạn đã rời một ván online quá 5 phút nên ván đó tính là thua'+(R.delta?' (−'+fs(Math.abs(R.delta))+' sao)':'')+'.'); }); }
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
-  function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>30) g.days.shift(); save(); } }
+  function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>62) g.days.shift(); save(); } }
   function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
     try{ refJoin(g); }catch(e){} setTimeout(()=>{ try{ refCheck(); }catch(e){} },4000);
@@ -597,14 +603,14 @@
     if(ch){ save(); got.forEach((x,i)=>{ const nm=(P.friends[x[0]]||{}).name||'bạn'; setTimeout(()=>{ P.toast&&P.toast('Chuỗi '+x[1][0]+' ngày với '+nm+'! +'+x[1][1]+' xu, +'+x[1][2]+' EXP, ✦+'+x[1][3]); grant({xu:x[1][1],xp:x[1][2]}); bonusEss(x[1][3]); },900+i*1200); }); refresh(); try{ P.drawDr&&P.drawDr(); }catch(e){} } }
   function fsOf(id){ const g=G(), e=g.fs&&g.fs[id]; if(!e) return 0; const t=today(); return (e.l===t||e.l===yest())?e.n:0; }
   function fsBadge(id){ const n=fsOf(id); if(!n) return ''; const done=(G().fs[id].l===today());
-    return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px"> ${n}</span>`; }
+    return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px${done?'':';filter:grayscale(.8)'}"> ${n}${done?'':' ⏳'}</span>`; }
   function fsNext(n){ return FS_MS.find(m=>m[0]>n)||null; }
   function fsPrev(n){ let p=0; FS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
   function fsTop(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',n:fsOf(id)})); }
   function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(), g=G(), best=Math.max(0,...Object.values(g.fs||{}).map(e=>e.m||0));
     const rw=m=>`+${m[1]} xu · +${m[2]} EXP · ✦${m[3]}`;
     const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today());
-      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
+      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
         <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div>
         <div class="fsc-s">${nx?`Còn <b>${nx[0]-x.n}</b> ngày tới mốc ${nx[0]}: ${rw(nx)}`:'Đã đạt mốc cao nhất!'}${done?'':' · hôm nay chưa cùng chơi'}</div></div>`; };
     return `<style>.fsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
@@ -713,6 +719,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
