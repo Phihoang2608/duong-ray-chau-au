@@ -49,17 +49,23 @@ const AVUI=(()=>{
     h+=track(S); h+=DD.note(esc,S.lg[0]||'',S.lg[1]&&!over?S.lg[1]:'');
     h+=panel(S,ME,esc);
     const kt=knowTxt(S,ME,esc); if(kt&&!over) h+=DD.pn(kt,'info');
-    h+='<div class="dd-grid">'+S.seats.map((p,i)=>{ const tg=[]; let can=false;
-      if(i===ME) tg.push('<i class="me">Bạn</i>');
-      if(!over&&i!==ME&&k[i]==='evil') tg.push('<i class="bad">Phe Mordred</i>'); if(!over&&i!==ME&&k[i]==='mm') tg.push('<i class="blu">Merlin hoặc Morgana</i>');
-      if(over) tg.push('<i class="'+(AV.isEvil(S.role[i])?'bad':'blu')+'">'+AV.RN[S.role[i]]+'</i>');
-      if(['propose','vote','vres','quest'].includes(S.stage)&&S.team.includes(i)) tg.push('<i class="ok">Trong đội</i>');
-      if(S.stage==='vote'&&S.votes[i]!=null) tg.push('<i>Đã bỏ phiếu</i>');
-      if(S.stage==='vres'){ if(S.vres.ap.includes(i)) tg.push('<i class="ok">Đồng ý</i>'); else tg.push('<i class="bad">Từ chối</i>'); }
-      if(S.stage==='quest'&&S.team.includes(i)&&S.plays[i]!=null) tg.push('<i>Đã nộp lá</i>');
-      if(S.stage==='assassin'&&S.killed===i) tg.push('<i class="bad">Bị ám sát</i>');
+    const qi=S.q, qst=S.res[qi]!=null?S.res[qi]:null;
+    h+='<div class="av-mp"><div class="av-mt"><span>Màn '+(qi+1)+'</span><b>'+A.MAPN[qi]+'</b><em>'+AV.TEAM[S.N][qi]+' người đi</em></div>'+A.mapSvg(qi,qst)+'</div>';
+    const N=S.seats.length, base=ME>=0?ME:0;
+    h+='<div class="av-tb"><div class="av-ring"><div class="av-ctr"><svg viewBox="0 0 100 100"><path d="M50 8 L56 56 H44Z" fill="#e6e9f0" stroke="#fff" stroke-width="1.5"/><rect x="38" y="56" width="24" height="6" rx="2" fill="#c89a3a"/><path d="M26 92 Q30 66 50 64 Q70 66 74 92Z" fill="#8a8a98" stroke="#3a3a48" stroke-width="2"/></svg><b>Nhiệm vụ '+(qi+1)+'</b><div class="av-rj sm">'+[0,1,2,3,4].map(i=>'<i class="'+(i<S.rej?'on':'')+'"></i>').join('')+'</div></div>'+S.seats.map((p,i)=>{ const tg=[], cl=[]; let can=false;
+      const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
+      let bd='';
+      if(i===ME) cl.push('me');
+      if(!over&&i!==ME&&k[i]==='evil'){ cl.push('evl'); tg.push('Phe Mordred'); } if(!over&&i!==ME&&k[i]==='mm'){ cl.push('mm'); tg.push('Merlin/Morgana'); }
+      if(over) tg.push(AV.RN[S.role[i]]);
+      if(over) cl.push(AV.isEvil(S.role[i])?'evl':'gd');
+      if(['propose','vote','vres','quest'].includes(S.stage)&&S.team.includes(i)){ cl.push('tm'); bd='⚔'; }
+      if(S.stage==='vote'&&S.votes[i]!=null) bd='✉';
+      if(S.stage==='vres') bd=S.vres.ap.includes(i)?'👍':'👎';
+      if(S.stage==='quest'&&S.team.includes(i)&&S.plays[i]!=null) bd='✔';
+      if(S.stage==='assassin'&&S.killed===i){ bd='☠'; cl.push('dead'); }
       if(S.stage==='propose'&&ME===S.leader) can=true; if(S.stage==='assassin'&&me_is(S,ME,'assassin')&&i!==ME) can=true;
-      return '<div class="dd-p '+(can?'can':'')+(sel.includes(i)?' sel':'')+(i===ME?' me':'')+(i===S.leader&&S.phase==='play'?' lead':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+DD.av(S,i,esc)+'<b>'+esc(p.name)+'</b><div class="tg">'+tg.join('')+'</div></div>'; }).join('')+'</div>';
+      return '<div class="av-st '+cl.join(' ')+(can?' can':'')+(sel.includes(i)?' sel':'')+(i===S.leader&&S.phase==='play'?' lead':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'><div class="av-ch"></div>'+DD.av(S,i,esc)+(bd?'<s>'+bd+'</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+(tg.length?'<i>'+tg.join(' · ')+'</i>':'')+'</div>'; }).join('')+'</div></div>';
     if(S.hist.length){ h+='<details class="dd-lg"><summary>Lịch sử các đội đã đề cử ('+S.hist.length+')</summary>'+S.hist.slice().reverse().slice(0,14).map(x=>'<p><b>NV '+(x.q+1)+'</b> · '+esc(NAME(S,x.leader))+' đề cử '+x.team.map(i=>esc(NAME(S,i))).join(', ')+' → '+(x.ok?'<b>thông qua</b>':'<b>bị từ chối</b>')+'<br><small>Đồng ý: '+(x.ap.map(i=>esc(NAME(S,i))).join(', ')||'không ai')+' · Từ chối: '+(x.rj.map(i=>esc(NAME(S,i))).join(', ')||'không ai')+'</small></p>').join('')+'</details>'; }
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký ván</summary>'+S.lg.slice(0,12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     h+=DD.dock();
