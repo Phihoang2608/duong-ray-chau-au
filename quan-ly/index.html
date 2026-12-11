@@ -214,6 +214,8 @@ table tbody tr:nth-child(even) td{background-color:#fbfbff}
 .wrap:has(.tg){display:inline-block;max-width:100%}
 .ro .sw,.ro .ri,.ro .ts input.ci:not(.ct){pointer-events:none}.ro .ts input.ci:not(.ct),.ro .ri input{border-color:transparent!important;background:transparent!important;box-shadow:none!important}.ro .ts .act{display:none!important}.ro .ts .ri em{display:inline}
 .ro .ri{background:transparent!important;border-color:transparent!important;box-shadow:none!important}.ro .sw{opacity:.85}
+.hb{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid #eeeef6}.hb:last-child{border-bottom:0}.hb .n{flex:1;font-weight:400;color:#17163f}.hb b{font-weight:700;color:#17163f}
+.kc{min-height:0!important;height:auto!important;padding-bottom:16px}.grid .card{align-self:start}
 </style>
 
 <div class="app">
@@ -467,27 +469,19 @@ function viewDash(){
   const kc=(t,v,d,svg,ic,col)=>`<div class="card kc"><div class="kt"><span>${t}</span><span class="chip" style="background:${col}1f"><svg viewBox="0 0 24 24" style="stroke:${col}">${IC[ic]}</svg></span></div><div class="kv">${v}</div><div class="kd ${d[1]||""}">${d[0]}</div>${svg}</div>`;
   return banner()+
   `<div class="grid g6">
-   ${kc("Doanh thu",money(rev),[`↑ ${sold.length} sản phẩm đã bán`],dotWave(),'coin','#5b4ef0')}
-   ${kc("Đã bán",`${sold.length}/${A.length}`,[`${Math.round(rate*100)}% đã bán hết`,"m"],dotGrid(rate),'bag','#8b5cf6')}
-   ${kc("Lợi nhuận",money(prof),[`↑ Biên lãi ${(margin*100).toFixed(1)}%`],area(cumP),'up','#10b981')}
-   ${kc("Biên lãi",(margin*100).toFixed(1)+"%",[`Giá vốn ${money(cost)}`,"m"],lineS(tm),'pct','#3b82f6')}
-   ${kc("Vốn trong kho",money(tied),[`${stock.length} sản phẩm tồn`,stock.length?"b":""],barsS(barV),'truck','#f59e0b')}
-   ${kc("Lãi dự kiến kho",money(exp),[`Nếu bán hết hàng tồn`,"m"],gauge(rate),'target','#ec4899')}
+   ${kc("Doanh thu",money(rev),[`↑ ${sold.length} sản phẩm đã bán`],"",'coin','#5b4ef0')}
+   ${kc("Đã bán",`${sold.length}/${A.length}`,[`${Math.round(rate*100)}% đã bán hết`,"m"],"",'bag','#8b5cf6')}
+   ${kc("Lợi nhuận",money(prof),[`↑ Biên lãi ${(margin*100).toFixed(1)}%`],"",'up','#10b981')}
+   ${kc("Biên lãi",(margin*100).toFixed(1)+"%",[`Giá vốn ${money(cost)}`,"m"],"",'pct','#3b82f6')}
+   ${kc("Vốn trong kho",money(tied),[`${stock.length} sản phẩm tồn`,stock.length?"b":""],"",'truck','#f59e0b')}
+   ${kc("Lãi dự kiến kho",money(exp),[`Nếu bán hết hàng tồn`,"m"],"",'target','#ec4899')}
   </div>
   <div class="grid g3">
-   <div class="card"><div class="ch"><h3>Doanh thu theo game</h3><span class="pill">${ui.dt?"Chuyến "+ui.dt:"Tất cả chuyến"}</span></div>${rev?`<div class="donut-w">${donut(top3,rev)}<div class="leg">${top3.map((x,i)=>`<div><i style="background:${cols[i%4]}"></i><span>${esc(x.n)}</span><span class="mut">${(x.v/rev*100).toFixed(1)}%</span><small>${money(x.v)}</small></div>`).join("")}</div></div>`:`<div class="empty">Chưa có đơn đã bán.</div>`}</div>
-   <div class="card"><div class="ch"><h3>Từ tìm giá đến bán được</h3></div>
-    <div class="fun">${[["Game đã tra giá",fv[0]],["Có giá 1688",fv[1]],["Đã nhập về",fv[2]],["Đã bán",fv[3]]].map((x,i)=>`<div><div class="mut">${i+1}. ${x[0]}</div><div class="n">${x[1]}</div><span class="c">${i?pc(x[1],fv[i-1]):"100%"}</span></div>`).join("")}</div>
-    ${funnel(fv)}
-    <div style="border:1px solid var(--line);border-radius:12px;padding:9px 14px;display:flex;justify-content:space-between;margin-top:6px"><span>Tỷ lệ từ tra giá đến bán</span><span style="color:var(--ok)">${pc(fv[3],fv[0])}</span></div></div>
-   <div class="card"><div class="ch"><h3>Sức khỏe kinh doanh</h3></div>${hexa(H,overall)}<div class="hexl">${H.map((x,i)=>`<div title="Điểm trên thang 100"><i style="background:${hc[i]}"></i>${x.n}<b>${x.v}</b></div>`).join("")}</div></div>
+   <div class="card"><div class="ch"><h3>Doanh thu theo game</h3><span class="pill">${ui.dt?"Chuyến "+ui.dt:"Tất cả chuyến"}</span></div>${rev?top3.map(x=>`<div class="hb"><span class="n">${esc(x.n)}</span><b>${money(x.v)}</b><span class="mut" style="margin-left:8px">${(x.v/rev*100).toFixed(1)}%</span></div>`).join(""):`<div class="empty">Chưa có đơn đã bán.</div>`}</div>
+   <div class="card"><div class="ch"><h3>Game lãi cao nhất</h3><span class="pill">Đã bán</span></div>${topP.length?topP.map(x=>`<div class="hb"><span class="n">${esc(x.n)}</span><b>${money(x.p)}</b></div>`).join(""):`<div class="empty">Chưa có dữ liệu.</div>`}</div>
+   <div class="card"><div class="ch"><h3>Cơ cấu chi phí</h3></div>${A.length?order.map(x=>`<div class="hb"><span class="n">${esc(x.n)}</span><b>${money(x.v)}</b><span class="mut" style="margin-left:8px">${x.p.toFixed(1)}%</span></div>`).join(""):`<div class="empty">Chưa có dữ liệu.</div>`}</div>
   </div>
-  <div class="grid g4">
-   <div class="card"><div class="ch"><h3>Game lãi cao nhất</h3><span class="pill">Đã bán</span></div>${topP.length?topP.map(x=>`<div class="hb"><span class="n">${esc(x.n)}</span><b>${money(x.p)}</b><div class="tr"><i style="width:${x.p/mxp*100}%"></i></div></div>`).join(""):`<div class="empty">Chưa có dữ liệu.</div>`}</div>
-   <div class="card"><div class="ch"><h3>Cơ cấu chi phí</h3></div>${A.length?bubbles(order):`<div class="empty">Chưa có dữ liệu.</div>`}</div>
-   <div class="card"><div class="ch"><h3>Hoạt động chuyến hàng</h3><button class="lnk mut" data-go="chuyen-hang">Xem tất cả</button></div>${[...S.trips].reverse().slice(0,4).map(t=>{const n=S.sales.filter(r=>r.trip===t.trip).length;return `<div class="act"><span class="av">${t.trip}</span><div>Chuyến ${t.trip} về kho, ${n} sản phẩm<div class="mut">${t.days} ngày vận chuyển</div></div><span class="tm">${esc(t.arrived)}</span></div>`}).join("")||`<div class="empty">Chưa có chuyến hàng.</div>`}</div>
-   <div class="card ai"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="#5b4ef0"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7zM19 15l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/></svg>Nhận xét nhanh</h3><p>${esc(insight)}</p><button class="lnk" data-go="so-ban">Xem sổ nhập và bán →</button><div class="ring"></div></div>
-  </div>
+  <div class="card"><div class="ch"><h3>Nhận xét nhanh</h3></div><p style="margin:0">${esc(insight)}</p></div>
   <div class="card"><div class="ch"><h3>Game tồn kho cần chú ý</h3><button class="btn sm" data-act="leftall">Xem tất cả</button></div><div class="wrap">${watch.length?`<table><thead><tr><th>Game</th><th>Chuyến</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi dự kiến</th><th class="r">Biên lãi</th><th>Cảnh báo</th></tr></thead><tbody>${watch.map(r=>{const m=pf(r)/r.rev*100;return `<tr><td>${esc(r.name)}</td><td>${r.trip||"-"}</td><td class="r">${money(tc(r))}</td><td class="r">${money(r.rev)}</td><td class="r">${money(pf(r))}</td><td class="r">${m.toFixed(1)}%</td><td>${m<15?'<span class="badge r">Lãi thấp</span>':m<30?'<span class="badge y">Cân nhắc giá</span>':'<span class="badge g">Ổn</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Không còn hàng tồn kho.</div>`}</div></div>`;
 }
 
