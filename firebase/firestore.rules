@@ -62,5 +62,14 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // Quản lý doanh thu (trang /quan-ly/): CHỈ email trong danh sách dưới đây được đọc và ghi.
+    // Thay EMAIL_CUA_BAN bằng email Google thật rồi dán rule này vào Firebase (Firestore > Rules). Thêm người tin cậy: cách nhau bằng dấu phẩy.
+    function qlOk() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_CUA_BAN@gmail.com'];
+    }
+    match /qlbg_sales/{id} { allow read, write: if qlOk(); }
+    match /qlbg_meta/{id} { allow read, write: if qlOk(); }
   }
 }
