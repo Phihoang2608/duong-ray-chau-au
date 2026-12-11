@@ -1,0 +1,116 @@
+/* ===================== ĐÊM CỦA NHỮNG NINJA — GIAO DIỆN ===================== */
+const NJUI=(()=>{
+  const A=NJART; let curApi=null, sel=[], pickC=[], lastKey='', seenKey='', showHouse=false;
+  const NAME=(S,i)=>S.seats[i].name, hn=h=>NJ.houseName(h);
+  function head(S){ if(S.phase==='over') return ['Ván kết thúc',S.lg[0]||'',false];
+    const r='Vòng '+S.round;
+    if(S.stage==='draft1') return [r+' · Chọn bài (1/2)','Giữ 1 lá, chuyền 2 lá sang trái',true];
+    if(S.stage==='draft2') return [r+' · Chọn bài (2/2)','Giữ 1 lá, bỏ lá còn lại vào giữa bàn',true];
+    if(S.stage==='reveal') return [r+' · Lật Nhà','Ai thắng vòng này?',false];
+    if(S.stage==='between') return [r+' kết thúc','Chuẩn bị vòng kế tiếp',true];
+    const p=NJ.PN[NJ.PH[S.ph]]; if(S.sub==='mind') return [r+' · Trước bình minh','Ai lật Chủ Mưu?',true];
+    return [r+' · Đêm · Pha '+(S.ph+1)+'/5: '+p, S.sub==='choose'?'Ai có lá '+p+' hãy đánh ra':(S.cur?NAME(S,S.cur.seat)+' đang hành động':'Đang xử lý…'),!S.skip]; }
+  /* danh sách mục tiêu hợp lệ cho bước hiện tại */
+  function tgt(S,ME){ if(ME<0||S.stage!=='night'||S.sub!=='resolve'||!S.cur||S.cur.seat!==ME) return null; const c=S.cur,k=NJ.kind(c.card),n=NJ.num(c.card);
+    const oth=al=>S.seats.map((p,i)=>i).filter(i=>i!==ME&&(!al||S.alive[i]));
+    if(k==='spy'&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người bạn muốn xem lá Nhà.'};
+    if(k==='mys'&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người: xem Nhà của họ và 1 lá Ninja trên tay họ.'};
+    if(k==='shi'&&c.step===0) return {m:1,l:oth(true),t:'Chạm chọn người bạn muốn xem Nhà (có thể giết sau đó).'};
+    if(k==='bas') return {m:1,l:oth(true),t:'Chạm chọn người bạn muốn giết (không xem Nhà trước).'};
+    if(k==='trk'){ if(n===1&&c.step===0) return {m:2,l:S.seats.map((p,i)=>i),t:'Chạm chọn 2 người (có thể gồm cả bạn) để xem lá Nhà của họ.'};
+      if(n===3&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người bạn muốn xem lá Nhà.'};
+      if(n===4&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người để xem Nhà hoặc 1 token Honor của họ.'};
+      if(n===5) return {m:1,l:oth(true).filter(i=>S.tok[i].length>S.tok[ME].length),t:'Chạm chọn người đang có NHIỀU token hơn bạn để lấy 1 token ngẫu nhiên.'};
+      if(n===6) return {m:1,l:oth(true),t:'Chạm chọn người bạn muốn kết án tử.'}; }
+    return null; }
+  function actionPanel(S,ME,esc){ const T=tgt(S,ME); const c=S.cur; const k=c&&NJ.kind(c.card), n=c&&NJ.num(c.card);
+    const need=T.m, ok=sel.length===need;
+    const tx='<h4>Bạn dùng '+esc(NJ.cardName(c.card))+'</h4><p>'+T.t+(sel.length?' Đã chọn: <b>'+sel.map(i=>esc(NAME(S,i))).join(', ')+'</b>':'')+'</p>';
+    if(k==='trk'&&n===5) return DD.pn(tx+(T.l.length?'':'<p>Không ai có nhiều token hơn bạn.</p>')+'<div class="dd-bt"><button class="dd-b pri" data-go="tgt" '+(ok?'':'disabled')+'>Lấy token</button><button class="dd-b" data-go="skip">Bỏ qua</button></div>');
+    return DD.pn(tx+'<div class="dd-bt"><button class="dd-b pri" data-go="'+(need===2?'tgt2':'tgt')+'" '+(ok?'':'disabled')+'>Xác nhận</button></div>'); }
+  function stepPanel(S,ME,esc){ const c=S.cur, k=NJ.kind(c.card), n=NJ.num(c.card), st=c.step, h=esc, yn=(a,b,act)=>'<div class="dd-bt"><button class="dd-b grn" data-yn="'+act+':1">'+a+'</button><button class="dd-b pri" data-yn="'+act+':0">'+b+'</button></div>';
+    if(k==='mys'&&st===1){ const to=c.d.to, L=S.hand[to].length; return DD.pn('<h4>Pháp Sư</h4><p>Chọn 1 lá Ninja úp trên tay '+h(NAME(S,to))+' để xem.</p><div class="nj-bk">'+Array.from({length:L},(_,i)=>'<button class="nj-back" data-card="'+i+'">Lá '+(i+1)+'</button>').join('')+'</div>'); }
+    if(k==='shi'&&st===1) return DD.pn('<h4>Shinobi</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Giết người này?</p>'+yn('Giết','Không giết','kill'));
+    if(k!=='trk') return null;
+    if(n===1&&st===1) return DD.pn('<h4>Kẻ Đổi Dạng</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.a))+' và '+h(NAME(S,c.d.b))+'. Đổi chỗ hai lá Nhà (không ai hay biết)?</p>'+yn('Đổi','Không đổi','swap'));
+    if(n===2&&st===0) return DD.pn('<h4>Kẻ Đào Mộ</h4><p>Chọn 1 trong 2 lá trong chồng bài bỏ (ngẫu nhiên).</p><div class="nj-bk">'+c.d.opts.map((x,i)=>'<button class="nj-cdb" data-take="'+i+'">'+A.chip(x)+'</button>').join('')+'</div>');
+    if(n===2&&st===1) return DD.pn('<h4>Kẻ Đào Mộ</h4><p>Bạn lấy '+h(NJ.cardName(c.d.card))+'. Dùng ngay hay bỏ vào tay?</p>'+yn('Dùng ngay','Giữ lại','use'));
+    if(n===3&&st===1) return DD.pn('<h4>Kẻ Gây Rối</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Có lật công khai không?</p>'+yn('Lật công khai','Giữ bí mật','rev'));
+    if(n===4&&st===0) return null;
+    if(n===4&&st===1){ const to=c.d.to, L=S.tok[to].length; return DD.pn('<h4>Thương Nhân Linh Hồn</h4><p>Xem lá Nhà hoặc 1 token Honor của '+h(NAME(S,to))+'.</p><div class="dd-bt"><button class="dd-b pri" data-look="house">Xem lá Nhà</button></div>'+(L?'<div class="nj-bk">'+Array.from({length:L},(_,i)=>'<button class="nj-back" data-look="tk'+i+'">Token '+(i+1)+'</button>').join('')+'</div>':'')); }
+    if(n===4&&st===2) return DD.pn('<h4>Thương Nhân Linh Hồn</h4><p>Đổi 1 token của bạn lấy token vừa xem? Chọn token của bạn để đổi:</p><div class="nj-bk">'+S.tok[ME].map((v,i)=>'<button class="nj-back on" data-swapt="'+i+'">'+v+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b" data-swapt="-1">Không đổi</button></div>');
+    return null; }
+  function panel(S,ME,esc){
+    if(S.phase==='over') return ''; if(ME<0) return DD.pn('Bạn đang xem ván này.','info');
+    const st=S.stage, acts=NJ.whoActs(S).includes(ME);
+    if(st==='draft1'||st==='draft2'){ const L=st==='draft1'?S.d1[ME]:S.d2[ME];
+      if(!acts||!L.length) return DD.pn('Bạn đã chọn xong. Chờ mọi người ('+(st==='draft1'?S.keep.filter(x=>x!=null).length:Object.keys(S.pk).length)+'/'+S.N+')…','info');
+      return DD.pn('<h4>'+(st==='draft1'?'Chọn 1 lá giữ lại':'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn')+'</h4><div class="nj-bk">'+L.map((x,i)=>'<button class="nj-cdb" data-pick="'+i+'">'+A.chip(x)+'</button>').join('')+'</div>'); }
+    if(st==='reveal') return DD.pn('<p>'+esc(S.res.why)+'</p>','');
+    if(st==='between') return DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
+    if(st==='night'){ const sub=S.sub, p=NJ.PH[S.ph];
+      if(sub==='choose'){ if(S.skip) return DD.pn('Không ai có lá '+NJ.PN[p]+'. Chuyển pha…','sleep');
+        if(!acts){ const mine=S.hand[ME].some(c=>NJ.kind(c)===p); return DD.pn(mine&&S.dec[ME]?'Bạn đã chọn. Chờ mọi người…':'Bạn không có lá '+NJ.PN[p]+'. Chờ pha này kết thúc…','sleep'); }
+        const mine=S.hand[ME].filter(c=>NJ.kind(c)===p);
+        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>Chạm các lá bạn muốn đánh ra (có thể không đánh).</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x)+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b pri" data-go="plays">'+(pickC.length?'Đánh '+pickC.length+' lá':'Không đánh')+'</button></div>'); }
+      if(sub==='resolve'){ if(!S.cur) return DD.pn('Đang xử lý…','sleep'); if(S.cur.seat!==ME) return DD.pn(esc(NAME(S,S.cur.seat))+' đang dùng '+esc(NJ.cardName(S.cur.card))+'…','sleep');
+        return stepPanel(S,ME,esc)||actionPanel(S,ME,esc); }
+      if(sub==='react'){ const r=S.react; if(!r) return ''; if(r.tg!==ME) return DD.pn(esc(NAME(S,r.killer))+' đang nhắm vào '+esc(NAME(S,r.tg))+'…','sleep');
+        return DD.pn('<h4>'+esc(NAME(S,r.killer))+' sắp hạ bạn!</h4><p>Bạn có thể lật lá phản ứng:</p><div class="nj-bk">'+r.opts.map(x=>'<button class="nj-cdb" data-react="'+x+'">'+A.chip(x)+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b" data-react="">Không dùng</button></div>'); }
+      if(sub==='mind'){ if(!NJ.mindHolders(S).includes(ME)) return DD.pn('Sắp sáng. Ai giữ lá Chủ Mưu có thể lật nó…','sleep'); if(S.dec[ME]!=null) return DD.pn('Bạn đã quyết định.','info');
+        return DD.pn('<h4>Bạn có Chủ Mưu</h4><p>Lật ngay: Nhà của bạn thắng vòng này (nếu bạn còn sống và không phải Lãng Khách).</p><div class="dd-bt"><button class="dd-b grn" data-mind="1">Lật Chủ Mưu</button><button class="dd-b pri" data-mind="0">Giữ lại</button></div>'); } }
+    return ''; }
+  function notes(S,ME,esc){ const L=ME>=0?(S.priv[ME]||[]):[]; if(!L.length) return '';
+    const tx=x=>x.k==='house'?'Nhà của <b>'+esc(NAME(S,x.to))+'</b>: '+hn(x.h):x.k==='card'?'Lá Ninja của <b>'+esc(NAME(S,x.to))+'</b>: '+esc(NJ.cardName(x.card)):x.k==='token'?'Token của <b>'+esc(NAME(S,x.to))+'</b>: '+x.v+' điểm':x.k==='got'?'Bạn nhận token '+x.v+' điểm':x.k==='gd'?'Chồng bài bỏ: '+x.cards.map(c=>esc(NJ.cardName(c))).join(', '):'';
+    return '<details class="dd-lg" open><summary>Điều bạn biết (riêng bạn)</summary>'+L.slice().reverse().map(x=>'<p>'+tx(x)+'</p>').join('')+'</details>'; }
+  function render(S,ME,api){
+    const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
+    window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
+    const key=S.gid+':'+S.round+':'+S.stage+':'+S.ph+':'+S.sub+':'+(S.cur?S.cur.seat+S.cur.card+S.cur.step:'')+':'+S.qi; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='reveal') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; pickC=[]; }
+    const [ttl,sub,tmr]=head(S); DD.setTimer(false,0); const km=ME>=0?NJ.known(S,ME):{}; const T=tgt(S,ME);
+    const myH=ME>=0?S.kn[ME]:null;
+    let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,myH?'<button class="dd-chip" data-house="1" style="--c1:'+A.HC[myH[0]][0]+';--c2:'+A.HC[myH[0]][1]+'">'+A.IC[myH[0]]+'<span>'+hn(myH)+'</span></button>':'');
+    h+=DD.note(esc,(S.pub[0]||S.lg[0]||''),S.pub[1]&&!over?S.pub[1]:'');
+    h+=panel(S,ME,esc); h+=notes(S,ME,esc);
+    if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
+    if(ME>=0&&S.tok[ME].length) h+='<div class="nj-hand"><b>Token Honor của bạn</b><div>'+S.tok[ME].map(v=>'<span class="nj-tk">'+v+'</span>').join('')+'<span class="nj-sum">Tổng '+NJ.tot(S,ME)+' / '+NJ.WIN+'</span></div></div>';
+    const showAll=S.stage==='reveal'||S.stage==='between'||over;
+    h+='<div class="dd-grid">'+S.seats.map((p,i)=>{ const tg=[]; const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
+      if(i===ME) tg.push('<i class="me">Bạn</i>'); if(dead&&!showAll) tg.push('<i class="bad">Đã chết</i>');
+      const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)) tg.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
+      if(showAll&&dead) tg.push('<i class="bad">Đã chết</i>');
+      if(S.res&&S.res.gain&&S.res.gain[i]&&showAll) tg.push('<i class="ok">+1 token</i>');
+      tg.push('<i>'+S.tok[i].length+' token</i>');
+      if(S.stage==='night'&&S.sub==='resolve'&&S.cur&&S.cur.seat===i) tg.push('<i class="blu">Đang dùng bài</i>');
+      return '<div class="dd-p '+(can?'can':'')+(sel.includes(i)?' sel':'')+(i===ME?' me':'')+(dead?' dead':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+DD.av(S,i,esc)+'<b>'+esc(p.name)+'</b><div class="tg">'+tg.join('')+'</div></div>'; }).join('')+'</div>';
+    h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
+    if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
+    h+=DD.dock();
+    const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
+    if(showHouse&&myH) h+=DD.modal(A.houseCard(myH)+'<p>Mỗi người có 1 lá Nhà bí mật. Cuối đêm, Nhà (Hạc hoặc Sen) có người sống sót hạng cao nhất (số nhỏ nhất) thắng vòng. Thành viên Nhà thắng nhận 1 token Honor. Ai đạt '+NJ.WIN+' điểm Honor trước thắng ván.</p>'+(myH==='R'?'<p class="mt">Lãng Khách: không thuộc Nhà nào, nhưng nếu còn sống cuối đêm bạn luôn nhận 1 token.</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>');
+    if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
+    root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S); }
+  function tickView(S){ DD.tickView(curApi); }
+  function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
+    if(DD.dockClick(D,api,null)) return;
+    if('again' in D){ api.rematch(); return; }
+    if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showHouse=false; render(S,ME,api); return; }
+    if('house' in D){ showHouse=true; render(S,ME,api); return; }
+    const T=tgt(S,ME);
+    if('p' in D){ if(!T) return; const i=+D.p, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(T.m===1) sel=[i]; else if(sel.length<T.m) sel.push(i); else sel=[sel[1],i]; } DD.sfx.pick(); render(S,ME,api); return; }
+    if('pick' in D){ api.act({t:'pick',i:+D.pick}); return; }
+    if('play' in D){ const i=+D.play, k=pickC.indexOf(i); if(k>=0) pickC.splice(k,1); else pickC.push(i); render(S,ME,api); return; }
+    if('react' in D){ api.act({t:'react',c:D.react||null}); return; }
+    if('mind' in D){ api.act({t:'mind',ok:D.mind==='1'}); return; }
+    if('card' in D){ api.act({t:'card',i:+D.card}); return; }
+    if('take' in D){ api.act({t:'take',i:+D.take}); return; }
+    if('look' in D){ const v=D.look; if(v==='house') api.act({t:'look',what:'house'}); else api.act({t:'look',what:'token',i:+v.slice(2)}); return; }
+    if('swapt' in D){ api.act({t:'swap',mine:+D.swapt}); return; }
+    if('yn' in D){ const [a,v]=D.yn.split(':'), ok=v==='1'; api.act({t:a==='kill'?'kill':a==='swap'?'swap':a==='use'?'use':'rev',ok}); return; }
+    if('go' in D){ const g=D.go;
+      if(g==='plays'){ const p=NJ.PH[S.ph], mine=S.hand[ME].filter(c=>NJ.kind(c)===p); api.act({t:'plays',cs:pickC.map(i=>mine[i])}); pickC=[]; return; }
+      if(g==='skip'){ api.act({t:'skip'}); return; }
+      if(g==='tgt'){ if(sel.length!==1) return; api.act({t:'tgt',to:sel[0]}); sel=[]; return; }
+      if(g==='tgt2'){ if(sel.length!==2) return; api.act({t:'tgt2',a:sel[0],b:sel[1]}); sel=[]; } } }
+  return {render,tickView};
+})();

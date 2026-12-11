@@ -32,7 +32,7 @@
   // Hệ số sao khi thua theo bậc: Đồng thua không mất sao, Bạc mất 1/4 sao, Vàng 1/2, Bạch Kim 3/4, từ Hồng Ngọc trở lên mất 1 sao.
   const LOSSF=[0,0.25,0.5,0.75,1,1,1,1,1,1,1,1];
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
-  const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,
+  const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,'avalon':1.25,'nha-doc-tai':1.25,'dem-ninja':1.25,
     'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
   const BOT_F=0.5;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
