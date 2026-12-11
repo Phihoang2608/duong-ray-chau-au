@@ -106,6 +106,7 @@
     P.toast&&P.toast('Chuỗi lửa '+S.st+' ngày sắp mất! Chơi 1 ván trước 24h để giữ lửa.'); }
 
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.pj-st'); if(t&&!e.target.closest('#sk-ov')){ e.preventDefault(); e.stopPropagation(); open(); } },true);
-  setInterval(mark,30000); setTimeout(()=>{ mark(); warn(); },2500); new MutationObserver(()=>{ clearTimeout(window.__skm); window.__skm=setTimeout(mark,200); }).observe(document.body,{childList:true,subtree:true});
+  setInterval(()=>{ if(!document.hidden) mark(); },30000); setTimeout(()=>{ mark(); warn(); },2500);
+  { const o=P.onProgRefresh; P.onProgRefresh=function(){ try{ o&&o.apply(this,arguments); }catch(e){} try{ mark(); }catch(e){} }; }   // chỉ cập nhật khi rank/chuỗi đổi, không theo dõi DOM của game (nhẹ cho ván chơi)
   window.PBG_STREAK={open,celebrate,mark};
 })();

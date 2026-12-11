@@ -335,6 +335,7 @@
   #pbg-fab .pj-fx{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding-left:6px;border-left:1px solid rgba(255,255,255,.35)}
   #pbg-fab .pj-fx img{width:20px;height:20px;object-fit:contain}
   #pbg-fab .pj-fx .pj-xu{color:#ffd54a}
+  #pbg-fab .pj-fx .pj-st{margin-left:3px;color:#ffb066;font-size:13px}#pbg-fab .pj-fx .pj-st.on{color:#ffd9a8}#pbg-fab .pj-fx .pj-st img{width:17px;height:17px}
   @media(max-width:1500px) and (min-width:861px){.pj-chip .l{display:none}}
   @media(max-width:600px){.pj-chip{height:38px;padding:0 9px 0 4px;font-size:12.5px;gap:4px}.pj-chip img.b{width:28px;height:28px}.pj-chip .l{display:none}}
   .me-av.pj-meav{overflow:visible!important;border:0!important;background:none!important}
@@ -460,7 +461,7 @@
     const L=lvl(g.xp), S=dailyState();
     const ta=document.querySelector('.top-actions'); if(ta){ let c=document.getElementById('pj-chip'); if(!c){ c=document.createElement('button'); c.id='pj-chip'; c.className='pj-chip'; c.title='Rank, cấp và xu của bạn'; ta.prepend(c); c.onclick=()=>rankOpen(); }
       c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${lpText(T)}</small></span><span class="pj-st ${g.pd===today()?'on':''}">${IC('i-fire',16)}${stShow(g)}</span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
-    const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span>`; }
+    const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span><span class="pj-st ${g.pd===today()?'on':''}" title="Chuỗi lửa">${IC('i-fire',17)}<b>${stShow(g)}</b></span>`; }
     const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
     const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
     ['#pbg-fab .av','#rightMeAv'].forEach(s=>{ const e=$(s); if(e) e.classList.add('fr'); });
@@ -600,14 +601,14 @@
     if(ch){ save(); got.forEach((x,i)=>{ const nm=(P.friends[x[0]]||{}).name||'bạn'; setTimeout(()=>{ P.toast&&P.toast('Chuỗi '+x[1][0]+' ngày với '+nm+'! +'+x[1][1]+' xu, +'+x[1][2]+' EXP, ✦+'+x[1][3]); grant({xu:x[1][1],xp:x[1][2]}); bonusEss(x[1][3]); },900+i*1200); }); refresh(); try{ P.drawDr&&P.drawDr(); }catch(e){} } }
   function fsOf(id){ const g=G(), e=g.fs&&g.fs[id]; if(!e) return 0; const t=today(); return (e.l===t||e.l===yest())?e.n:0; }
   function fsBadge(id){ const n=fsOf(id); if(!n) return ''; const done=(G().fs[id].l===today());
-    return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px${done?'':';filter:grayscale(.8)'}"> ${n}${done?'':' ⏳'}</span>`; }
+    return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px${done?'':';filter:grayscale(.8)'}"> ${n}${done?'':' ⏳'}</span>`; }
   function fsNext(n){ return FS_MS.find(m=>m[0]>n)||null; }
   function fsPrev(n){ let p=0; FS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
   function fsTop(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',n:fsOf(id)})); }
   function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(), g=G(), best=Math.max(0,...Object.values(g.fs||{}).map(e=>e.m||0));
     const rw=m=>`+${m[1]} xu · +${m[2]} EXP · ✦${m[3]}`;
     const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today());
-      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
+      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
         <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div>
         <div class="fsc-s">${nx?`Còn <b>${nx[0]-x.n}</b> ngày tới mốc ${nx[0]}: ${rw(nx)}`:'Đã đạt mốc cao nhất!'}${done?'':' · hôm nay chưa cùng chơi'}</div></div>`; };
     return `<style>.fsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
