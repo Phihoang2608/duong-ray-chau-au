@@ -207,6 +207,7 @@ td.c1{border-left:0!important}
 table tbody tr:nth-child(even) td{background-color:#fbfbff}
 .guest .ts .act{display:none!important}
 .loginbar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e0;border:1.5px solid #f2d27a;border-radius:14px;padding:12px 16px;margin:0 0 14px;color:#7a5a00}.loginbar .btn{font-size:16px;padding:10px 18px}
+.est2{font-weight:400;font-style:italic;color:#7a7c9f}
 </style>
 
 <div class="app">
@@ -520,6 +521,7 @@ function viewTrips(){
 
 /* ---- Tra giá ---- */
 function landed(c){return c.vnd*1.01+num(ui.fee)+num(ui.pack)+num(ui.ship)}
+const sellOf=c=>{if(c.smin>0)return{v:c.smin,est:0};const m=BUILTIN_CMP.cmp.find(x=>fold(x.name)===fold(c.name.trim()));if(m&&m.price)return{v:m.price,est:1};if(c.vnd>0)return{v:Math.ceil((c.vnd*1.33+70000)/1000)*1000,est:1};return{v:0,est:0}};
 function viewCat(){
   const q=fold(ui.cq);const HAS=c=>c.vnd>0||c.cny>0||c.smin>0;let L=S.cat.filter(c=>HAS(c)&&(!q||fold(c.name+" "+c.kw+" "+c.zh).includes(q)));
   if(ui.cf==="1688")L=L.filter(c=>c.vnd>0);else if(ui.cf==="shopee")L=L.filter(c=>c.smin>0);else if(ui.cf==="both")L=L.filter(c=>c.vnd>0&&c.smin>0);
@@ -527,10 +529,10 @@ function viewCat(){
   const cmp={ten:(a,b)=>a.name.localeCompare(b.name),re:(a,b)=>(a.vnd||1e12)-(b.vnd||1e12),dat:(a,b)=>b.vnd-a.vnd,shopee:(a,b)=>(a.smin||1e12)-(b.smin||1e12),lai:(a,b)=>gain(b)-gain(a)}[ui.cs];
   L=[...L].sort(cmp);
   return head("Tra giá board game",`${S.cat.filter(HAS).length} game có dữ liệu, ${S.cat.filter(c=>c.vnd>0).length} game đã có giá 1688`)+
-  `<div class="est"><div class="row3"><div class="fld" style="margin:0"><label for="e-f">Phí ship TQ và cân nặng ước tính mỗi game (₫)</label><input id="e-f" type="number" value="${ui.fee}"></div><div class="fld" style="margin:0"><label for="e-p">Phí đóng gói (₫)</label><input id="e-p" type="number" value="${ui.pack}"></div><div class="fld" style="margin:0"><label for="e-s">Phí ship Shopee (₫)</label><input id="e-s" type="number" value="${ui.ship}"></div></div><div class="mut" style="margin-top:8px">Giá vốn ước tính = giá 1688 cộng 1% phí dịch vụ và các khoản trên. Giá bán lấy theo giá Shopee rẻ nhất.</div></div>
+  `<div class="est"><div class="row3"><div class="fld" style="margin:0"><label for="e-f">Phí ship TQ và cân nặng ước tính mỗi game (₫)</label><input id="e-f" type="number" value="${ui.fee}"></div><div class="fld" style="margin:0"><label for="e-p">Phí đóng gói (₫)</label><input id="e-p" type="number" value="${ui.pack}"></div><div class="fld" style="margin:0"><label for="e-s">Phí ship Shopee (₫)</label><input id="e-s" type="number" value="${ui.ship}"></div></div><div class="mut" style="margin-top:8px">Giá vốn ước tính = giá 1688 cộng 1% phí dịch vụ và các khoản trên. Giá bán: số đậm là giá Shopee rẻ nhất; số có dấu ~ là giá dự kiến (giá trong bảng so sánh, hoặc giá nhập cộng 33% và 70.000 ₫ lãi).</div></div>
   <div class="card"><div class="tools"><input id="cq" placeholder="Gõ tên game, có thể gõ không dấu" value="${esc(ui.cq)}"><select id="cf"><option value="">Tất cả game</option><option value="1688" ${ui.cf==="1688"?"selected":""}>Đã có giá 1688</option><option value="shopee" ${ui.cf==="shopee"?"selected":""}>Đã có giá Shopee</option><option value="both" ${ui.cf==="both"?"selected":""}>Có cả hai giá</option></select><select id="cs"><option value="ten" ${ui.cs==="ten"?"selected":""}>Sắp xếp theo tên</option><option value="re" ${ui.cs==="re"?"selected":""}>Giá 1688 thấp đến cao</option><option value="dat" ${ui.cs==="dat"?"selected":""}>Giá 1688 cao đến thấp</option><option value="shopee" ${ui.cs==="shopee"?"selected":""}>Giá Shopee thấp đến cao</option><option value="lai" ${ui.cs==="lai"?"selected":""}>Lãi dự kiến cao nhất</option></select></div>
   <div class="mut" style="margin-bottom:8px">Hiển thị ${L.length} game</div>
-  <div class="wrap">${L.length?`<table class="ts cc"><thead><tr><th class="h1">Tên game</th><th class="r h2">Giá nhập</th><th class="r">Giá tệ</th><th class="r k kk">Giá bán</th><th class="r">Chi phí</th></tr></thead><tbody>${L.map(c=>`<tr><td class="c1"><span class="gi">${esc((c.name.trim()[0]||"?").toUpperCase())}</span><span class="gn"><span class="gt">${esc(c.name.trim())}</span></span></td><td class="r k">${c.vnd?money(c.vnd):"-"}</td><td class="r">${c.cny?c.cny+" tệ":"-"}</td><td class="r k kk">${c.smin?money(c.smin):"-"}</td><td class="r">${c.vnd?money(landed(c)):"-"}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Không tìm thấy game nào.</div>`}</div></div>`;
+  <div class="wrap">${L.length?`<table class="ts cc"><thead><tr><th class="h1">Tên game</th><th class="r h2">Giá nhập</th><th class="r">Giá tệ</th><th class="r k kk">Giá bán</th><th class="r">Chi phí</th></tr></thead><tbody>${L.map(c=>`<tr><td class="c1"><span class="gi">${esc((c.name.trim()[0]||"?").toUpperCase())}</span><span class="gn"><span class="gt">${esc(c.name.trim())}</span></span></td><td class="r k">${c.vnd?money(c.vnd):""}</td><td class="r">${c.cny?c.cny+" tệ":""}</td><td class="r k kk">${(()=>{const s=sellOf(c);return s.v?(s.est?`<span class="est2" title="Giá bán dự kiến">~${money(s.v)}</span>`:money(s.v)):""})()}</td><td class="r">${c.vnd?money(landed(c)):""}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Không tìm thấy game nào.</div>`}</div></div>`;
 }
 
 
