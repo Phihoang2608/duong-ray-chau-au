@@ -123,11 +123,12 @@
     el.innerHTML=rows.slice(0,20).map((r,i)=>{ const T=rtier(r.prog); const me=P.user&&r.uid===P.user.uid;
       return `<div class="pj-lr ${me?'me':''}"><b class="no">${i+1}</b><span class="avv">${framedAv(r.av,26,r.prog)}</span><span class="nm">${esc(me?(r.name+' (bạn)'):r.name)}</span><img class="bgg" src="${T.badge}" alt="" title="${esc(T.full)}"><span class="xpp">✦ ${r.xp}</span></div>`; }).join('')||'<div class="sub">Tuần này chưa ai ghi điểm — chơi 1 ván để mở màn!</div>'; }
   async function weeklyPrize(){ const g=G(); rollWeek(g); if(!P.user||!P.db||!g.pwk||g.pwC||!((g.pwes||0)>0)) return; g.pwC=1; save();
-    let pos=0; try{ const rows=new Map(), grab=async(f1,f2)=>{ let qs; try{ qs=await P.db.collection('users').where('prog.'+f1,'==',g.pwk).orderBy('prog.'+f2,'desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.'+f2,'desc').limit(60).get(); }
+    let pos=0, qerr=false; try{ const rows=new Map(), grab=async(f1,f2)=>{ let qs; try{ qs=await P.db.collection('users').where('prog.'+f1,'==',g.pwk).orderBy('prog.'+f2,'desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.'+f2,'desc').limit(60).get(); }
         qs.forEach(d=>{ const u=d.data()||{}, pr=u.prog||{}; if(pr[f1]===g.pwk&&(pr[f2]||0)>0) rows.set(d.id,Math.max(rows.get(d.id)||0,pr[f2]||0)); }); };
       // người đã vào web từ tuần mới: điểm tuần trước nằm ở pwes; người CHƯA vào: điểm tuần trước vẫn còn ở wes (wk = tuần trước)
       await Promise.all([grab('pwk','pwes'),grab('wk','wes')]);
-      const list=[...rows].map(([uid,xp])=>({uid,xp})).sort((x,y)=>y.xp-x.xp); pos=list.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){}
+      const list=[...rows].map(([uid,xp])=>({uid,xp})).sort((x,y)=>y.xp-x.xp); pos=list.findIndex(r=>r.uid===P.user.uid)+1; }catch(e){ qerr=true; }
+    if(qerr){ g.pwC=0; save(); return; }   // lỗi mạng: để lần sau thử lại, không mất thưởng
     if(!pos) return; const [xu,es]=LG_PRIZE(pos);
     if(xu) later(()=>{ const b=open(`<div class="pj-up">${IC('i-trophy',96)}<div class="big">GIẢI ĐẤU TUẦN</div><h3>Tuần trước bạn đứng hạng #${pos}!</h3><div class="pj-gain"><span class="pj-xu">+${xu}</span><span>✦ +${es} tinh túy</span></div><button class="pj-ok" data-ok>Nhận thưởng</button></div>`); try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=()=>{ grant({xu},'Giải đấu tuần #'+pos); bonusEss(es); close(); }; });
     else P.toast&&P.toast('Giải tuần trước bạn đứng hạng #'+pos+'. Tuần này cố lên nhé!'); }
@@ -510,11 +511,12 @@
   function live(o){ if(!P.user||!P.prof||!o||!o.online) return; const g=G(), now=NOW();
     if(!g.pg||g.pg.s!==o.s){ g.pg={game:o.game,n:o.n,s:o.s,seen:now}; liveSave=0; } else g.pg.seen=now;
     liveAt=Date.now(); if(Date.now()-liveSave>6e4){ liveSave=Date.now(); save(); } }
+  function liveEnd(){ if(!P.user||!P.prof) return; const g=G(); if(g.pg){ g.pg=null; save(); } }   // xem lại phòng đã kết thúc: xóa ván dang dở cũ, tránh bị tính thua oan sau này
   function pendingLoss(){ const g=G(), pg=g.pg; if(!pg||!P.user||!P.prof) return;
     if(NOW()-pg.seen<LEAVE_MS) return;                                   // còn trong 5 phút: vẫn được quay lại
     g.pg=null; if((pg.seen-pg.s)<MIN_MINS*60e3){ save(); return; }       // ván dưới 3 phút không tính
     const n=Math.max(2,pg.n||2), e=1/n, gw=GAMEW[pg.game]==null?1:GAMEW[pg.game];
-    const R=rankGame(false,true,{f:gw*(e/0.5)}); save(); refresh();
+    g.ws=0; const R=rankGame(false,true,{f:gw*(e/0.5)}); save(); refresh();
     if(!R.skip) later(()=>{ P.toast&&P.toast('Bạn đã rời một ván online quá 5 phút nên ván đó tính là thua'+(R.delta?' (−'+fs(Math.abs(R.delta))+' sao)':'')+'.'); }); }
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
@@ -711,6 +713,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
