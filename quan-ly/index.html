@@ -194,6 +194,17 @@ input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(91,78
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;align-items:center}.brand{padding:0 10px 0 0}.grp,.side-f{display:none}.nav{display:flex;flex-wrap:wrap}main{padding:14px}.g3,.g4,.row2{grid-template-columns:1fr}.g6{grid-template-columns:1fr 1fr}.row3{grid-template-columns:1fr 1fr}.ai p{max-width:100%}.ring{opacity:.35}}
 #gate{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#f1efff,#eafaf3);display:flex;align-items:center;justify-content:center;padding:20px}#gate.hide{display:none}.gbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px 30px;text-align:center;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(60,50,140,.15);display:flex;flex-direction:column;gap:12px;align-items:center}.gbox h1{margin:4px 0 0;font-size:26px}.gbox p{margin:0}
 .side-f button{background:none;border:0;color:var(--pri);cursor:pointer;padding:0;text-decoration:underline}
+
+/* bảng có khung, mọi bảng */
+.wrap{border:1.5px solid #c9c8e6;border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse!important;border-spacing:0}
+table th,table td{border:1px solid #dcdbee!important}
+table thead th{border-bottom:2px solid #b9b7dc!important;background:#f1f0fb}
+table tr:first-child th,table tr:first-child td{border-top:0!important}
+table tr>*:first-child{border-left:0!important}table tr>*:last-child{border-right:0!important}
+table tbody tr:last-child td{border-bottom:0!important}
+td.c1{border-left:0!important}
+table tbody tr:nth-child(even) td{background-color:#fbfbff}
 </style>
 
 <div class="app">
