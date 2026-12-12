@@ -106,7 +106,7 @@ ${ticks}${rn}
     const b=document.createElement('div'); b.className='dqlast';
     b.innerHTML=`<div class="t">⚜ VÒNG CUỐI ⚜</div><div class="m"><b>${Table.API.esc(nm)}</b> đã đạt <b>${ev.pts} điểm</b>!</div><div class="s">${left>0?`Còn <b>${left}</b> lượt nữa — mọi người đi nốt vòng này rồi kết thúc.`:'Đây là lượt cuối cùng — tính điểm ngay!'}</div>`;
     document.body.appendChild(b); setTimeout(()=>b.classList.add('out'),3600); setTimeout(()=>b.remove(),4200);
-    if(SFX.ok&&SFX.ok()){ [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.35,{vol:.12,at:i*.13,type:'triangle'})); } }
+    if(SFX.ok&&SFX.ok()){ if(SFX.win){ SFX.win(); return; } [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.35,{vol:.12,at:i*.13,type:'triangle'})); } }
   function logH(l,api){ let h=api.esc(l); DQ_COL.forEach((n,c)=>{ h=h.split(n).join(`<span class="lg">${A.gemSVG(c,18,c)}<b class="lg${c}">${n}</b></span>`); }); return h; }
   function showHist(){ const api=Table.API, S=window.__S; if(!S) return; const L=S.log; api.modal('📜 Lịch sử ván chơi', `<div class="dqhist">${L.map((l,i)=>`<div><i>${L.length-i}</i>${logH(l,api)}</div>`).join('')}</div>`, [{t:'Đóng',pri:1}]); }
 
@@ -246,7 +246,7 @@ ${ticks}${rn}
   document.addEventListener('fullscreenchange',()=>{ document.documentElement.classList.toggle('dqfs',isFS()); const b=document.getElementById('dq-fs'); if(b) b.textContent=isFS()?'⛶ Thoát toàn màn hình':'⛶ Toàn màn hình'; setTimeout(()=>{ try{ fit(); }catch(e){} },300); });
   function ensureHdr(){ if(document.getElementById('dq-hist')) return; const snd=document.getElementById('tb-sound'); if(!snd) return; const b=document.createElement('button'); b.className='tbtn'; b.id='dq-hist'; b.textContent='📜 Lịch sử'; b.onclick=showHist; snd.parentNode.insertBefore(b,snd); const fx=document.createElement('button'); fx.className='tbtn'; fx.id='dq-fx'; fx.textContent=FXN[fxMode()]; fx.onclick=cycleFx; snd.parentNode.insertBefore(fx,b); const ap=document.createElement('button'); ap.className='tbtn'; ap.id='dq-app'; ap.setAttribute('data-pbg-app',''); ap.textContent='📲 Tải app'; ap.onclick=()=>window.PBG&&PBG.install(); snd.parentNode.insertBefore(ap,b); const ac=document.createElement('button'); ac.className='tbtn'; ac.id='dq-acc'; ac.textContent='👤 Tài khoản'; ac.onclick=()=>{ if(window.PBG) (PBG.user?PBG.open():PBG.login()); }; snd.parentNode.insertBefore(ac,b); const f=document.createElement('button'); f.className='tbtn'; f.id='dq-fs'; f.textContent='⛶ Toàn màn hình'; f.onclick=toggleFS; snd.parentNode.insertBefore(f,b); }
   const PREV=[];
-  function ting(){ if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); }
+  function ting(){ if(SFX.cue&&SFX.cue('ding'))return; if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); }
   function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
     if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); root.addEventListener('mousemove',onMove);
       root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid],[data-nb]'); if(el){ e.preventDefault(); zoomEl(el); } });
@@ -322,7 +322,7 @@ ${ticks}${rn}
   setInterval(syncChatBadge,700);
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000));
     if(left===lastSec&&!S.__dirty) return; root.querySelectorAll('.ckt').forEach(e=>e.textContent=left); root.querySelectorAll('.tms').forEach(e=>{ e.firstChild.textContent=left; e.classList.toggle('low',left<=10); }); root.querySelectorAll('.ckw').forEach(w=>w.classList.toggle('low',left<=10));
-    if(left!==lastSec){ lastSec=left; if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } } }
+    if(left!==lastSec){ lastSec=left; if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ if(SFX.cue&&SFX.cue('tick')) return; SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } } }
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const my=S.phase==='play'&&S.turn===ME;
     const tk=e.target.closest('[data-tok]'); if(tk){ if(!my||S.step!=='main') return; const c=+tk.dataset.tok; if(c===5){ api.toast('Vàng chỉ nhận được khi giữ chỗ thẻ'); return; }
       if (sel.length===1&&sel[0]===c){ if(S.bank[c]>=4) sel=[c,c]; else sel=[]; }
