@@ -175,3 +175,13 @@ const LIB=(()=>{
   document.addEventListener('visibilitychange',()=>vol());
   return {play,vol,MAP,prof,buf,SET,state:()=>({music:!!mus,gain:mg?mg.gain.value:null})};
 })();
+
+/* TIẾNG BÁO "ĐẾN LƯỢT BẠN" — dùng chung cho mọi game.
+   Nước đi của người khác phát đúng tiếng như nước đi của mình; riêng lúc sắp tới lượt mình thì có một tiếng chuông khác hẳn,
+   phát trễ một nhịp sau tiếng nước đi để không lẫn vào nhau. SFX.turn() và SFX.hiss() (tiếng báo lượt cũ) đều chuyển về đây. */
+(function(){ if(typeof SFX==='undefined') return; const base=SFX.turn;
+  SFX.myTurn=function(delay){ const now=Date.now(); if(now-(this._mt||0)<1800) return; this._mt=now;
+    setTimeout(()=>{ if(!SFX.ok()) return; try{ base.call(SFX); }catch(e){}
+      SFX.tone(1568,.14,{type:'sine',vol:.16}); SFX.tone(2093,.14,{type:'sine',vol:.16,at:.12}); SFX.tone(2637,.5,{type:'sine',vol:.18,at:.24}); SFX.tone(5274,.35,{type:'sine',vol:.04,at:.24}); }, delay==null?650:delay); };
+  SFX.turn=function(){ this.myTurn(); }; SFX.hiss=function(){ this.myTurn(); };
+})();
