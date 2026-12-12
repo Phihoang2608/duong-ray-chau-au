@@ -9,7 +9,7 @@ const SHART=(()=>{
   const DESC={lib:'Bạn là Phe Tự Do. Bạn không biết ai là ai, hãy dùng lý lẽ và phiếu bầu để tìm ra Nhà Độc Tài. Ban hành 5 Luật Tự Do, hoặc hành quyết Nhà Độc Tài để thắng.',
     fas:'Bạn là Phe Độc Tài. Bạn biết ai là đồng bọn và ai là Nhà Độc Tài. Ban hành 6 Luật Độc Tài, hoặc đưa Nhà Độc Tài làm Thủ Tướng sau khi có 3 Luật Độc Tài để thắng.',
     hit:'Bạn là Nhà Độc Tài. Hãy giấu thân phận. Với 5–6 người, Phe Độc Tài biết bạn và bạn biết họ. Với 7–10 người, bạn không biết ai là đồng bọn nhưng họ biết bạn.'};
-  const AS='assets/';const VQ="?v=4";
+  const AS='assets/';const VQ="?v=5";
   const portrait=(r,i)=>AS+(r==='lib'?'tudo'+((i||0)%6+1):r==='fas'?'doctai'+((i||0)%3+1):'nhadoctai')+'.webp'+VQ;
   const card=(r,i)=>'<div class="sh-rc"><img src="'+portrait(r,i)+'" alt="'+SH.RN[r]+'"></div>';
   const pol=(c,small)=>'<span class="sh-pol '+(c==='L'?'L':'F')+(small?' sm':'')+'"><img src="'+AS+(c==='L'?'cs-tudo':'cs-doctai')+'.webp'+VQ+'" alt="'+(c==='L'?'Luật Tự Do':'Luật Độc Tài')+'"></span>';
