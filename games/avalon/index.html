@@ -38,6 +38,7 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261212m"></script>
+<script src="../../core/autosfx.js?v=1"></script>
 <script src="../../core/deduce.js?v=1"></script>
 <script src="game.js?v=2"></script>
 <script src="art.js?v=7"></script>
@@ -47,7 +48,7 @@ Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'aval
   minPlayers:5, maxPlayers:10, botOptions:[4,5,6,7,8,9], defaultBots:5, botDelay:700, difficulty:true,
   botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'],
   newGame:AV.newGame, apply:AV.apply, tick:AV.tick, whoActs:AV.whoActs, botAction:AV.botAction, timeoutAction:AV.timeoutAction,
-  render:AVUI.render, tickView:AVUI.tickView,
+  render:AutoSFX.wrap(AVUI.render,{whoActs:AV.whoActs}), tickView:AVUI.tickView,
   rules:`<p><b>Mục tiêu:</b> Phe Chính Nghĩa phải hoàn thành 3 nhiệm vụ. Phe Mordred phá 3 nhiệm vụ, hoặc ám sát đúng Merlin, hoặc khiến 5 đội liên tiếp bị từ chối.</p><p><b>Mỗi vòng:</b> người dẫn đầu đề cử đội, cả bàn bỏ phiếu Đồng ý hoặc Từ chối. Đội được thông qua thì mỗi thành viên bí mật nộp Thành công hoặc Thất bại. Chỉ cần 1 lá Thất bại là nhiệm vụ hỏng (nhiệm vụ 4 với 7 người trở lên cần 2 lá).</p><p><b>Vai trò:</b> Merlin thấy phe Mordred · Percival thấy Merlin và Morgana nhưng không phân biệt được · Sát Thủ ám sát Merlin cuối ván · Morgana giả làm Merlin · Mordred ẩn với Merlin · Oberon không quen đồng bọn.</p><p>Bàn bạc bằng micro hoặc chat. Phe Chính Nghĩa chỉ được nộp Thành công.</p>` });
 </script>
 </body>
