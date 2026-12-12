@@ -25,16 +25,22 @@ const MNUI=(()=>{
   const SND={
     play(){ SFX.flip(); },
     draw(){ SFX.draw(); },
-    nope(){ if(SFX.cue&&SFX.cue('bad'))return; SFX.tone(150,.4,{type:'sawtooth',vol:.22,slide:62}); SFX.noise(.14,{vol:.55,freq:320,type:'lowpass'}); SFX.tone(540,.08,{type:'square',vol:.12,at:.03}); SFX.tone(330,.25,{type:'square',vol:.08,at:.12,slide:160}); },
+    /* tiếng mèo tự tổng hợp: khè, gào, cào, cắn */
+    hiss(at,d){ at=at||0; d=d||.5; SFX.noise(d,{vol:.42,freq:5200,type:'highpass',at}); SFX.noise(d,{vol:.3,freq:2800,q:1.4,sweep:6200,at}); },
+    yowl(at){ at=at||0; SFX.tone(480,.16,{type:'sawtooth',vol:.15,slide:1020,at}); SFX.tone(1020,.42,{type:'sawtooth',vol:.17,slide:390,at:at+.15}); SFX.tone(1530,.4,{type:'square',vol:.05,slide:600,at:at+.15}); SFX.noise(.5,{vol:.1,freq:2400,q:2,at}); },
+    scratch(at){ at=at||0; for(let k=0;k<4;k++){ SFX.noise(.15,{vol:.6,freq:1700,sweep:7600,q:2.6,at:at+k*.1}); SFX.noise(.1,{vol:.28,freq:6200,type:'highpass',at:at+k*.1+.03}); } },
+    bite(at){ at=at||0; [0,.14,.3].forEach((d,k)=>{ SFX.noise(.05,{vol:.85-k*.1,freq:950,type:'lowpass',at:at+d}); SFX.tone(190,.07,{type:'square',vol:.2,slide:85,at:at+d}); SFX.noise(.03,{vol:.4,freq:4200,type:'highpass',at:at+d+.02}); }); SFX.tone(98,.5,{type:'sawtooth',vol:.17,slide:72,at}); SFX.noise(.5,{vol:.12,freq:260,type:'lowpass',at}); },
+    nope(){ SFX.noise(.07,{vol:.95,freq:1300,type:'lowpass'}); SFX.noise(.04,{vol:.5,freq:5000,type:'highpass'}); SFX.tone(340,.15,{type:'square',vol:.2,slide:300,at:.05}); SFX.tone(200,.36,{type:'sawtooth',vol:.25,slide:105,at:.21}); SFX.tone(100,.36,{type:'square',vol:.1,slide:52,at:.21}); SND.hiss(.12,.4); },
     cancel(){ if(SFX.cue&&SFX.cue('hide'))return; SFX.tone(300,.3,{type:'triangle',vol:.16,slide:120}); },
     bomb(){ if(SFX.cue&&SFX.cue('boom'))return; SFX.noise(.14,{vol:.9,freq:7000,type:'highpass'}); SFX.noise(1.6,{vol:.85,freq:230,type:'lowpass',sweep:46}); SFX.tone(72,1.3,{type:'sawtooth',vol:.3,slide:26}); [0,.2,.4].forEach(a=>SFX.tone(880,.12,{type:'square',vol:.07,at:a})); },
     defuse(){ if(SFX.cue&&SFX.cue('defuse'))return; SFX.noise(.05,{vol:.5,freq:5200,q:6}); SFX.tone(1900,.05,{type:'square',vol:.14,at:.42}); SFX.noise(.05,{vol:.6,freq:6500,type:'highpass',at:.42}); setTimeout(()=>SFX.chime(),620); for(let i=0;i<4;i++) SFX.tone(R(2000,3400),.15,{vol:.05,at:.7+i*.09}); },
     hide(){ if(SFX.cue&&SFX.cue('hide'))return; SFX.tone(300,.18,{type:'triangle',vol:.14,slide:160}); SFX.noise(.1,{vol:.15,freq:1200}); },
-    attack(){ if(SFX.cue&&SFX.cue('slap'))return; [0,.14,.28].forEach(a=>SFX.noise(.18,{vol:.5,freq:2400,sweep:7200,q:1.2,at:a})); SFX.tone(230,.5,{type:'sawtooth',vol:.12,slide:90}); },
+    attack(){ SND.yowl(0); SND.scratch(.3); SND.hiss(.55,.35); },
     future(){ if(SFX.cue&&SFX.cue('magic'))return; [880,1175,1568,2093].forEach((f,i)=>SFX.tone(f,.7,{vol:.09,at:i*.11})); SFX.noise(.9,{vol:.05,freq:900,q:.5,sweep:3000}); },
     shuffle(){ if(SFX.cue&&SFX.cue('shuffle'))return; for(let i=0;i<7;i++) SFX.noise(.07,{vol:.22,freq:2600+i*220,q:1.5,at:i*.07}); },
     skip(){ if(SFX.cue&&SFX.cue('whoosh'))return; SFX.tone(420,.45,{type:'triangle',vol:.15,slide:200}); SFX.tone(630,.3,{type:'sine',vol:.08,at:.1,slide:300}); },
-    steal(){ if(SFX.cue&&SFX.cue('steal'))return; SFX.pop(); SFX.tone(700,.1,{slide:300,vol:.1,at:.05}); },
+    steal(){ SND.bite(0); SND.hiss(.42,.3); },
+    ask(){ SFX.tone(620,.12,{type:'sawtooth',vol:.12,slide:900}); SFX.tone(900,.22,{type:'sawtooth',vol:.13,slide:520,at:.11}); },
     out(){ if(SFX.cue&&SFX.cue('out'))return; [392,370,349,330].forEach((f,i)=>SFX.tone(f,.45,{type:'triangle',vol:.16,at:i*.22,slide:f*.88})); },
     win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
     turn(){ SFX.turn(); },
@@ -112,7 +118,7 @@ const MNUI=(()=>{
         ov('future',`<div class="dimbg"></div><div class="fcards">${cards}</div><div class="bigtxt sm">XEM TƯƠNG LAI</div><div class="sub">${mine?'Lá 1 là lá sẽ được rút kế tiếp':api.esc(who(e.seat))+' đang xem lén 3 lá trên cùng'}</div>`,mine?(L?2300:2900):1300); return mine?1800:900; }
       case 'shuffle': SND.shuffle(); shuffleFx(api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
       case 'skip': SND.skip(); ov('mini',`<div class="shuf">😴</div><div class="sub">${api.esc(who(e.seat))} bỏ lượt</div>`,L?900:1200); return 700;
-      case 'ask': SND.steal(); return 200;
+      case 'ask': SND.ask(); return 200;
       case 'steal':{ SND.steal(); const me=e.seat===ME, vic=e.from===ME;
         let t; if(e.kind==='favor') t=me?`<b>${api.esc(N[e.from])}</b> đưa bạn <b>${api.esc(it.cname)}</b>`:vic?`Bạn đã đưa <b>${api.esc(it.cname)}</b> cho ${api.esc(N[e.seat])}`:`${api.esc(N[e.from])} đưa 1 lá cho ${api.esc(N[e.seat])}`;
         else if(e.kind==='cat3'&&!e.hit) t=me?'Hụt rồi — họ không có lá đó':`${api.esc(who(e.seat))} gọi tên nhưng ${api.esc(who(e.from))} không có`;

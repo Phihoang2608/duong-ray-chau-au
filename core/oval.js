@@ -30,7 +30,7 @@ const Oval = (()=>{
     xito:    {bg:'#07121a', bg2:'#0c2230', rim:'#0f2e40', rim2:'#1c4d69', f1:'#0f4a5c', f2:'#072530', acc:'#5eead4', hi:'#8ff5e4', b1:'#5a1f2e', b2:'#7d2a40'},
     catte:   {bg:'#101008', bg2:'#1f1f0e', rim:'#34300f', rim2:'#57501c', f1:'#4d5a1e', f2:'#242b0d', acc:'#e6f08a', hi:'#f2f8b0', b1:'#5a2d12', b2:'#7d401b'},
     quan:    {bg:'#12100a', bg2:'#241d10', rim:'#3a2a12', rim2:'#6b4f22', f1:'#5a431f', f2:'#2a1f0e', acc:'#ffd36b', hi:'#ffe08a', b1:'#5a2d12', b2:'#7d401b'},
-    ngua:    {bg:'#59635f', bg2:'#8b9691', rim:'#4a5450', rim2:'#6f7a75', f1:'#8b9691', f2:'#59635f', acc:'#ffe08a', hi:'#fff0b8', b1:'#4a5450', b2:'#6f7a75'},
+    ngua:    {bg:'#0a1220', bg2:'#122038', rim:'#1b2f52', rim2:'#2d4d85', f1:'#1c3a63', f2:'#0d1c36', acc:'#ffd36b', hi:'#ffe08a', b1:'#253c86', b2:'#31509a'},
     ganh:    {bg:'#10140c', bg2:'#1c2414', rim:'#2a3a1a', rim2:'#47602b', f1:'#34502a', f2:'#182614', acc:'#c8f08a', hi:'#dcf8b0', b1:'#5a2d12', b2:'#7d401b'},
     loto:    {bg:'#1a0a0a', bg2:'#301212', rim:'#4a1616', rim2:'#7a2424', f1:'#7a1f1f', f2:'#3a0c0c', acc:'#ffd36b', hi:'#ffe08a', b1:'#7a1f1f', b2:'#f2c14e'},
     xocdia:  {bg:'#0c0a18', bg2:'#17122c', rim:'#221a40', rim2:'#392c6a', f1:'#2a1f55', f2:'#140e2a', acc:'#ffd36b', hi:'#ffe08a', b1:'#3a2a66', b2:'#4b3785'},
