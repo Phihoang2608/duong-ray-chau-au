@@ -303,6 +303,7 @@ const Table = (()=>{
   html body #tb-screen #tb-box .tb-bots .bc select,html body #tb-screen #tb-box .tb-bots .bc em{appearance:none;-webkit-appearance:none;border:0!important;border-radius:999px!important;padding:3px 9px!important;height:auto!important;min-height:0!important;width:auto!important;margin:0!important;
     font:800 11.5px system-ui!important;font-style:normal!important;background:var(--ba)!important;color:var(--bk)!important;cursor:pointer;box-shadow:none!important;text-align:center}
   html body #tb-screen #tb-box .tb-bots .bc select option{color:#222;background:#fff}
+  #tb-box .bi{width:24px;height:24px;object-fit:contain;vertical-align:-7px;margin-right:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none}.bh .bi{width:28px;height:28px;vertical-align:-9px}.bc .bi{width:20px;height:20px;margin:0 -1px 0 -4px;vertical-align:middle}.bc::before{display:none!important}
   /* ===== quản lý phòng: trao quyền, mời ra ===== */
   .tb-pc .ac .tbtn.sm.own{border-color:#e8b84a!important;color:#8a5a00!important;background:#fff8e1!important}
   .tb-pc .ac .tbtn.sm.kick{border-color:#f3b7ae!important;color:#b42318!important;background:#fff5f4!important}
@@ -386,8 +387,8 @@ const Table = (()=>{
   const botMin=()=>Math.max(1,(CFG.minPlayers||2)-1);
   function botsLoad(){ try{ const a=JSON.parse(ls.get(botKey())||'null'); if(Array.isArray(a)&&a.length&&a.every(x=>LVLS.some(l=>l[0]===x))) return a.slice(0,botMax()); }catch(e){}
     const o=CFG.botOptions||[1,2,3]; const n=Math.min(botMax(),Math.max(botMin(),CFG.defaultBots||o[Math.min(1,o.length-1)])); return Array(n).fill(ls.get('bg-diff')||'med'); }
-  function botsHTML(id,list,o){ return `<div class="tb-bots" id="${id}"><div class="bh"><b>🤖 Máy chơi cùng</b><span class="sp"></span>${o.ro?`<span class="n">${list.length}</span>`:`<button type="button" class="bb" data-bm="-" ${list.length<=o.min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${list.length}</span><button type="button" class="bb" data-bm="+" ${list.length>=o.max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>
-    ${list.length?`<div class="bl">${list.map((l,i)=>`<span class="bc ${l}"><i>${esc(BOTN()[i]||('Máy '+(i+1)))}</i>${o.ro?`<em>${LVT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
+  function botsHTML(id,list,o){ return `<div class="tb-bots" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Máy chơi cùng</b><span class="sp"></span>${o.ro?`<span class="n">${list.length}</span>`:`<button type="button" class="bb" data-bm="-" ${list.length<=o.min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${list.length}</span><button type="button" class="bb" data-bm="+" ${list.length>=o.max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>
+    ${list.length?`<div class="bl">${list.map((l,i)=>`<span class="bc ${l}"><img class="bi" src="../../core/img/bot-${l}.webp" alt="" draggable="false"><i>${esc(BOTN()[i]||('Máy '+(i+1)))}</i>${o.ro?`<em>${LVT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
   function botsBind(id,get,set,o){ const el=document.getElementById(id); if(!el) return;
     el.onclick=e=>{ const b=e.target.closest('[data-bm]'); if(!b||b.disabled) return; const L=get().slice(); const lim=typeof o.max==='function'?o.max():o.max;
       if(b.dataset.bm==='+'&&L.length<lim) L.push(L.length?L[L.length-1]:(ls.get('bg-diff')||'med')); else if(b.dataset.bm==='-'&&L.length>o.min) L.pop(); set(L); };
@@ -420,7 +421,7 @@ const Table = (()=>{
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
       <div class="hr-go">
         <button class="tbtn pri full" id="m-create">👥 Tạo phòng</button>
-        <button class="tbtn full" id="m-local">🤖 Chơi với máy</button>
+        <button class="tbtn full" id="m-local"><img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Chơi với máy</button>
         ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}
         <button class="tbtn full ghost" id="m-join">Vào phòng bằng mã</button>
         <div id="m-botsw"></div>

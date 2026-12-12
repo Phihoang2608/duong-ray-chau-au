@@ -61,7 +61,7 @@
     ['#rulesBtn2','#soundBtn2','#hubBtn'].forEach(function(s){var e=$(s,p); if(e) more.appendChild(e)});
     var go=document.createElement('div'); go.className='hl-go';
     if(cr){ cr.style.gridColumn=''; cr.textContent='👥 Tạo phòng'; go.appendChild(cr); }
-    if(startB){ startB.classList.remove('big'); startB.textContent='🤖 Chơi với máy'; go.appendChild(startB); }
+    if(startB){ startB.classList.remove('big'); startB.innerHTML='<img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Chơi với máy'; go.appendChild(startB); }
     if(rs) go.appendChild(rs);
     if(jn){ jn.style.gridColumn=''; jn.classList.add('ghost'); go.appendChild(jn); }
     var det=document.createElement('details'); det.className='hl-det'; det.innerHTML='<summary>Tuỳ chỉnh khi chơi với máy</summary>';
