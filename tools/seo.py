@@ -150,7 +150,7 @@ for gid, (name, title, desc, players, genre, img, kw) in G.items():
     d = f'games/{gid}/'
     game = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': name, 'url': url(d + 'index.html'), 'description': desc,
             'genre': genre, 'inLanguage': 'vi', 'gamePlatform': ['Trình duyệt web', 'Điện thoại', 'Máy tính'], 'applicationCategory': 'Game',
-            'playMode': ['MultiPlayer', 'SinglePlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': int(players.split('–')[0]), 'maxValue': int(players.split('–')[1])},
+            'playMode': ['MultiPlayer', 'SinglePlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': int(players.split('–')[0]), 'maxValue': int(players.split('–')[-1])},
             'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'url': BASE}}
     bc = crumbs([(BRAND, BASE), (name, url(d + 'index.html'))])
     apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
