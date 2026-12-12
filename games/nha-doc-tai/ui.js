@@ -13,7 +13,8 @@ const SHUI=(()=>{
     [322,466,608,750,893].forEach((cx,i)=>{ fb+=slot(cx,63,497,173,FY,FH,i<S.fas?A.img('cs-doctai'):'<b>'+(P[i]?pl[P[i]]:(i+1))+(i===4?'<br>+ Veto':'')+'</b>',i<S.fas?'on':'cv'); });
     if(S.fas>=6) fb+=slot(1035,63,497,173,FY,FH,A.img('cs-doctai'),'on');
     return '<div class="sh-tk"><div class="sh-bd">'+A.img('bang-tudo')+lb+'</div><div class="sh-bd">'+A.img('bang-doctai')+fb+'</div></div>'+
-      '<div class="sh-gv">'+(S.phase==='play'&&S.pres>=0?'<figure>'+A.img('tongthong')+'<figcaption>'+ESC(NAME(S,S.pres))+'</figcaption></figure>'+(S.chan>=0&&S.stage!=='nominate'?'<figure>'+A.img('thutuong')+'<figcaption>'+ESC(NAME(S,S.chan))+'</figcaption></figure>':''):'')+'</div>'+
+      '<div class="sh-gv">'+(S.phase==='play'&&S.pres>=0?'<figure class="pr">'+A.img('tongthong')+'<figcaption>'+ESC(NAME(S,S.pres))+'</figcaption></figure>'+(S.chan>=0&&S.stage!=='nominate'?'<figure class="cn">'+A.img('thutuong')+'<figcaption>'+ESC(NAME(S,S.chan))+'</figcaption></figure>':''):'')+'</div>'+
+      (S.fas>=3&&S.phase==='play'?'<div class="sh-warn"><b>Đã có '+S.fas+' Luật Độc Tài!</b> Nếu Nhà Độc Tài được bầu làm Thủ Tướng, Phe Độc Tài thắng ngay.</div>':'')+
       '<div class="av-rj"><span>Thanh bầu cử: '+S.track+'/3</span><span class="sh-dk">Còn '+S.deck.length+' lá trong chồng</span></div>'; }
   function head(S){ if(S.phase==='over') return [S.winTeam==='lib'?'Phe Tự Do thắng!':'Phe Độc Tài thắng!',S.why,false];
     const st=S.stage; if(st==='nominate') return ['Đề cử Thủ Tướng',NAME(S,S.pres)+' là Tổng Thống',true];
