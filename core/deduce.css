@@ -177,3 +177,11 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .sh-gv figure.cn img{filter:hue-rotate(95deg) saturate(1.5) drop-shadow(0 0 10px #4adf7a) drop-shadow(0 4px 6px #0009)}
 .sh-gv figure.pr figcaption{color:#9fd0ff}.sh-gv figure.cn figcaption{color:#9ff0b4}
 .sh-warn{margin:6px auto;max-width:640px;padding:9px 12px;border-radius:12px;border:3px solid #ff5a5a;background:linear-gradient(#7a1226,#4a0a18);color:#fff;font:16px/1.3 "Times New Roman",serif;text-align:center;animation:avp 1.4s infinite}
+.sh-st{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:8px auto;padding:10px 14px;border-radius:14px;border:3px solid #d9b45a;background:linear-gradient(#2a1a10,#150c07);box-shadow:inset 0 0 0 2px #0008,0 4px 12px #0008;color:#f6efdc;font-family:"Times New Roman",serif}
+.sh-el{flex:1;min-width:0}.sh-el>span{display:block;font:bold 16px "Times New Roman",serif;color:#ffd978}
+.sh-el>div{display:flex;gap:10px;margin:6px 0 4px}
+.sh-el i{width:38px;height:38px;border-radius:50%;border:3px solid #d9b45a;background:#f6efdc;color:#6b3a1a;font:bold 20px/32px "Times New Roman",serif;text-align:center;font-style:normal;box-shadow:inset 0 0 0 3px #e8d8b0}
+.sh-el i.on{background:radial-gradient(#ff6a6a,#b01d2e);color:#fff;border-color:#ffd978;box-shadow:0 0 10px 2px #ff5a5a}
+.sh-el small{font-size:12.5px;opacity:.8;line-height:1.2;display:block}
+.sh-dkc{display:flex;flex-direction:column;align-items:center;flex:none}.sh-dkc img{width:44px;filter:drop-shadow(0 2px 4px #000a)}
+.sh-dkc b{font-size:24px;color:#ffd978;line-height:1}.sh-dkc span{font-size:12px}

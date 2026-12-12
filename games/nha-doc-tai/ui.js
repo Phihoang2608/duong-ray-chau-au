@@ -15,7 +15,7 @@ const SHUI=(()=>{
     return '<div class="sh-tk"><div class="sh-bd">'+A.img('bang-tudo')+lb+'</div><div class="sh-bd">'+A.img('bang-doctai')+fb+'</div></div>'+
       '<div class="sh-gv">'+(S.phase==='play'&&S.pres>=0?'<figure class="pr">'+A.img('tongthong')+'<figcaption>'+ESC(NAME(S,S.pres))+'</figcaption></figure>'+(S.chan>=0&&S.stage!=='nominate'?'<figure class="cn">'+A.img('thutuong')+'<figcaption>'+ESC(NAME(S,S.chan))+'</figcaption></figure>':''):'')+'</div>'+
       (S.fas>=3&&S.phase==='play'?'<div class="sh-warn"><b>Đã có '+S.fas+' Luật Độc Tài!</b> Nếu Nhà Độc Tài được bầu làm Thủ Tướng, Phe Độc Tài thắng ngay.</div>':'')+
-      '<div class="av-rj"><span>Thanh bầu cử: '+S.track+'/3</span><span class="sh-dk">Còn '+S.deck.length+' lá trong chồng</span></div>'; }
+      '<div class="sh-st"><div class="sh-el"><span>Bầu cử bị từ chối</span><div>'+[0,1,2].map(i=>'<i class="'+(i<S.track?'on':'')+'">'+(i+1)+'</i>').join('')+'</div><small>3 lần liên tiếp: lá luật trên cùng được ban hành</small></div><div class="sh-dkc">'+A.img('lung-cs')+'<b>'+S.deck.length+'</b><span>lá trong chồng</span></div></div>'; }
   function head(S){ if(S.phase==='over') return [S.winTeam==='lib'?'Phe Tự Do thắng!':'Phe Độc Tài thắng!',S.why,false];
     const st=S.stage; if(st==='nominate') return ['Đề cử Thủ Tướng',NAME(S,S.pres)+' là Tổng Thống',true];
     if(st==='vote') return ['Bỏ phiếu chính phủ','Tổng Thống '+NAME(S,S.pres)+' · Thủ Tướng '+NAME(S,S.chan),true];
