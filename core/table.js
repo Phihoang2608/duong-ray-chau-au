@@ -471,6 +471,7 @@ const Table = (()=>{
 
   /* ---------- Kết nối phòng ---------- */
   async function api(){
+    if (window.PBG_WS){ for(let i=0;i<8 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); return PeerRoom; }
     for(let i=0;i<20 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250));
     if (typeof mqtt==='undefined'){ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; document.head.appendChild(s); for(let i=0;i<30 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); }
     return typeof mqtt==='undefined' ? null : PeerRoom;

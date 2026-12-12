@@ -3,6 +3,7 @@
 <head>
 <script src="core/land.js?v=5"></script>
 <script src="core/beta.js?v=7"></script>
+<script src="core/wsmqtt.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
@@ -911,10 +912,10 @@ setInterval(pubMe,15000);
 nameEl.addEventListener('change',()=>{ pubMe(); renderRooms(); });
 addEventListener('pagehide',()=>{ CLIENTS.forEach(c=>{ try{ c.publish(OTOPIC+MYID,'',{retain:true}); }catch(e){} }); });
 function connect(){
-  if(typeof mqtt==='undefined') return;
+  if(typeof mqtt==='undefined'&&!window.PBG_WS) return;
   let any=false;
-  BROKERS.forEach((u,i)=>{
-    let c; try{ c=mqtt.connect(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
+  (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((u,i)=>{
+    let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
     c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } });
     c.on('message',(topic,buf)=>{
@@ -949,9 +950,9 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
   document.getElementById('glRooms').addEventListener('click',e=>{ const s=e.target.closest('[data-gl]'); if(s){ e.preventDefault(); location.href='giao-luu/#'+s.dataset.gl; } });
   c.on('connect',()=>c.subscribe('phibg/v1/gl/idx/+')); c.on('message',(t,b)=>{ let m=null; try{ m=JSON.parse(b.toString()); }catch(e){} R[t.split('/').pop()]=m; draw(); }); setInterval(draw,15000); }
 setTimeout(glLive,1500);
-(function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
+(function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=32"></script>
+<script src="core/account.js?v=33"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;

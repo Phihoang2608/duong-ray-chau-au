@@ -1345,7 +1345,8 @@ body .modal .mbox button.primary{background:#FF8A1E!important;color:#fff!importa
 <div id="rotateHint"><div class="rbox"><div class="phone"><div class="scr"></div></div><h2>Xoay ngang điện thoại để chơi</h2><p>Bản đồ to và dễ bấm hơn khi màn hình nằm ngang.</p><button id="rotateOk">Vẫn chơi màn hình dọc</button></div></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>window.STANDALONE=true;</script>
-<script src="../../core/room.js"></script>
+<script src="../../core/wsmqtt.js?v=1"></script>
+<script src="../../core/room.js?v=4"></script>
 <script src="../../core/audio.js?v=20261212v"></script>
 <script src="../../core/effects.js"></script>
 <script>
@@ -2906,6 +2907,7 @@ function inviteLink(){ return STANDALONE ? location.origin+location.pathname+'#p
 function getRoomApi(){
   if (!ROOM_API_P) ROOM_API_P=(async()=>{
     if (STANDALONE){
+      if (window.PBG_WS){ for(let i=0;i<8 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); return PeerRoom; }
       for (let i=0;i<12 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250));
       if (typeof mqtt==='undefined'){ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; document.head.appendChild(sc);
         for (let i=0;i<32 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); }
