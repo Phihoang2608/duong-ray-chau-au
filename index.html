@@ -197,6 +197,14 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-tag{position:absolute;right:8px;bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(29,42,74,.82);color:#fff;font-size:12px;font-weight:600}
 .g-rule{position:absolute;left:8px;top:8px;height:28px;padding:0 11px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:600;z-index:3}
 .g-rule:hover{background:var(--sun)}
+.g-tsr{top:42px;background:#c0392b;color:#fff;display:flex;align-items:center;gap:5px}
+.g-tsr:hover{background:#e74c3c}
+#tsrOv{position:fixed;inset:0;background:rgba(8,8,14,.88);z-index:4000;display:none;align-items:center;justify-content:center;padding:18px}
+#tsrOv.on{display:flex}
+#tsrBox{position:relative;width:min(960px,96vw)}
+#tsrBox video{width:100%;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);background:#000;display:block}
+#tsrX{position:absolute;right:-6px;top:-40px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.92);font-size:17px;font-weight:700}
+#tsrNm{color:#fff;font-weight:700;margin:10px 4px 0;font-size:15px;text-align:center}
 .g-heart{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--slate);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
 .g-heart.on{color:#F43F5E}
 .g-body{padding:10px 4px 2px;display:flex;flex-direction:column;flex:1}
@@ -744,18 +752,36 @@ function ensureName(){
 }
 
 function favs(){ try{ return JSON.parse(localStorage.getItem('pbg-fav')||'[]'); }catch(e){ return []; } }
+const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi thung-lung tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang'.split(' ').forEach(s=>TSR[s]=1);
+function openTeaser(id){
+  const g=GAMES.find(x=>x.id===id);
+  let ov=document.getElementById('tsrOv');
+  if(!ov){ ov=document.createElement('div'); ov.id='tsrOv';
+    ov.innerHTML='<div id="tsrBox"><button id="tsrX" title="Đóng">✕</button><video controls playsinline></video><div id="tsrNm"></div></div>';
+    document.body.appendChild(ov);
+    const close=()=>{ const v=ov.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); ov.classList.remove('on'); };
+    ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
+    ov.querySelector('#tsrX').onclick=close;
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('on')) close(); });
+  }
+  const v=ov.querySelector('video');
+  v.src='games/'+id+'/assets/teaser.mp4';
+  ov.querySelector('#tsrNm').textContent=g?g.title:'';
+  ov.classList.add('on');
+  v.play().catch(()=>{});
+}
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
   if(lock) return `<div class="g-card beta lock" data-gid="${g.id}">
       <div class="g-cover">${THUMBS[g.id]?THUMBS[g.id]():''}<span class="g-beta">BETA</span><span class="g-tag">${g.players} người</span>
-        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button></div>
+        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}</div>
       <div class="g-body"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="g-foot beta-foot"><span>🔒 Đang thử nghiệm, sắp mở cho mọi người</span></div></div></div>`;
   if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
         ${THUMBS[g.id]?THUMBS[g.id]():''}
         ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
-        ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button><button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
+        ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
         <h3>${esc(g.title)}</h3>
@@ -805,6 +831,8 @@ document.addEventListener('click',e=>{
   if(s){ e.preventDefault(); toast('Trò chơi này đang hoàn thiện, sắp ra mắt!'); return; }
   const h=e.target.closest('[data-fav]');
   if(h){ e.preventDefault(); const id=h.dataset.fav; let F=favs(); F=F.includes(id)?F.filter(x=>x!==id):[id].concat(F); try{ localStorage.setItem('pbg-fav',JSON.stringify(F)); }catch(_){} renderGames(curQ()); toast(F.includes(id)?'Đã ghim lên mục Yêu thích':'Đã bỏ khỏi Yêu thích'); return; }
+  const tz=e.target.closest('[data-tsr]');
+  if(tz){ e.preventDefault(); e.stopPropagation(); openTeaser(tz.dataset.tsr); return; }
   const d=e.target.closest('[data-do]');
   if(d){ e.preventDefault(); openGame(d.dataset.g,d.dataset.do); return; }
   const o=e.target.closest('[data-open]');
