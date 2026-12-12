@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('o-an-quan')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Ô Ăn Quan | 1 Ván Board Game</title>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ô Ăn Quan">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script src="ui.js?v=20261212v1"></script>
+<script>
+const CSS=`.oq-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.oq-board{position:relative;display:flex;align-items:stretch;width:min(900px,96vw);aspect-ratio:7/2.15;padding:10px;box-sizing:border-box;border-radius:140px;background:linear-gradient(180deg,#d9ad6b,#a9743a);box-shadow:0 24px 56px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.25)}
+.oq-q{flex:1.15;display:flex}.oq-q .oq-c{flex:1}
+.oq-q.l .oq-c{border-radius:130px 0 0 130px}.oq-q.r .oq-c{border-radius:0 130px 130px 0}
+.oq-rows{flex:5;display:flex;flex-direction:column}.oq-row{flex:1;display:flex}
+.oq-c{flex:1;position:relative;border:2px solid #5b3a12;background:rgba(255,236,200,.28);transition:background .15s}
+.oq-c .st{position:absolute;inset:0;pointer-events:none}
+.oq-c .dan{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9aa3ad 70%,#5b6470);transform:translate(-50%,-50%);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.oq-c.q .dan{width:19%}
+.oq-c .quan{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1/1.25;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe9a8,#e08a1e 60%,#8a3d08);transform:translate(-50%,-50%);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.oq-c .num{position:absolute;right:5px;bottom:3px;min-width:20px;text-align:center;font-weight:bold;color:#fff;background:rgba(40,20,0,.62);border-radius:10px;padding:0 6px;font-size:14px;z-index:2}
+.oq-c.q .num{right:50%;transform:translateX(50%);bottom:8px}
+.oq-c.hl{background:rgba(255,255,255,.5)}.oq-c.eat{background:rgba(239,68,68,.6)}
+.oq-c.can{cursor:pointer;box-shadow:inset 0 0 0 3px #fde047}.oq-c.sel{background:rgba(253,224,71,.5);z-index:3}
+.oq-c .ar{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#fde047;color:#3a2600;display:flex;align-items:center;justify-content:center;font-size:17px;z-index:5;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.oq-c .ar.l{left:-16px}.oq-c .ar.r{right:-16px}
+.oq-hand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;border-radius:12px;padding:2px 12px;font-size:13.5px;pointer-events:none;z-index:6;white-space:nowrap}.oq-hand b{color:#fde047}
+.oq-st{text-align:center;width:min(900px,96vw);box-sizing:border-box;font-size:15.5px}
+@media (max-width:760px){ .oq-board{aspect-ratio:7/2.7;padding:6px;border-radius:70px} .oq-q.l .oq-c{border-radius:64px 0 0 64px}.oq-q.r .oq-c{border-radius:0 64px 64px 0} .oq-c .num{font-size:11.5px;padding:0 4px;min-width:14px;right:2px;bottom:1px} .oq-c .ar{width:30px;height:30px;font-size:13px}.oq-c .ar.l{left:-13px}.oq-c .ar.r{right:-13px} .oq-wrap{gap:8px} }
+@media (max-height:520px){ .oq-board{width:min(900px,calc((100vh - 170px) * 3.2),96vw)} .oq-wrap{gap:4px;padding:2px 0} .oq-st{padding:6px 10px;font-size:13.5px} }`;
+
+Table.init({ rulesUrl:'luat.html', id:'o-an-quan', prefix:'oq', title:'Ô Ăn Quan', tagline:'Rải sỏi, ăn dân, ăn quan: trò chơi dân gian đấu trí hai người',
+  minPlayers:2, maxPlayers:2, botOptions:[1], defaultBots:1, turnLimit:30, botDelay:900, difficulty:true, css:CSS,
+  newGame:OAQ.newGame, apply:OAQ.apply, whoActs:OAQ.whoActs, botAction:OAQ.botAction, timeoutAction:OAQ.timeoutAction,
+  render:OAQUI.render, tickView:OAQUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> ăn được nhiều điểm hơn đối thủ. Mỗi <b>dân</b> 1 điểm, mỗi <b>quan</b> 10 điểm.</p>
+  <p><b>Bàn chơi:</b> 10 ô dân (mỗi bên 5 ô, mỗi ô 5 dân) và 2 ô quan ở hai đầu (mỗi ô 1 quan). 5 ô hàng dưới là của bạn.</p>
+  <p><b>Lượt đi:</b> chạm một ô dân của mình, chọn hướng ◀ hoặc ▶. Bốc hết dân trong ô và rải lần lượt mỗi ô 1 dân theo hướng đó.</p>
+  <p><b>Rải xong viên cuối:</b></p>
+  <p>• Ô kế tiếp <b>có dân</b>: bốc cả ô đó rải tiếp.<br>• Ô kế tiếp là <b>ô quan</b> (còn quân): dừng, mất lượt.<br>• Ô kế tiếp <b>trống</b>, ô sau nó có quân: <b>ăn</b> ô đó. Nếu tiếp theo lại là một ô trống rồi một ô có quân thì ăn tiếp.<br>• <b>Hai ô trống liền nhau</b>: dừng, mất lượt.</p>
+  <p><b>Quan non:</b> ô quan còn quan mà có dưới 5 dân thì chưa được ăn.</p>
+  <p><b>Hết dân:</b> đến lượt mà 5 ô của bạn đều trống, bạn phải rải lại mỗi ô 1 dân (trừ 5 điểm, thiếu thì vay).</p>
+  <p><b>Kết thúc:</b> khi cả 2 quan đã bị ăn ("hết quan, tàn dân, thu quân"). Dân còn bên nào thuộc về bên đó. Mỗi lượt 30 giây.</p>` });
+</script>
+</body>
+</html>

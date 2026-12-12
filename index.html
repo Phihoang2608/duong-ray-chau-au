@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script src="core/land.js?v=5"></script>
-<script src="core/beta.js?v=5"></script>
+<script src="core/beta.js?v=6"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
@@ -559,6 +559,18 @@ const $=s=>document.querySelector(s);
 
 function card(x,y,r,rank,suit,red,w){ w=w||46; const hgt=w*1.4; return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w/2}" y="${-hgt/2}" width="${w}" height="${hgt}" rx="5" fill="#fff" stroke="#c9c2b4"/><text x="${-w/2+5}" y="${-hgt/2+15}" font-size="14" font-family="Times New Roman" font-weight="bold" fill="${red?'#c0392b':'#1b1b1b'}">${rank}</text><text x="0" y="8" text-anchor="middle" font-size="24" fill="${red?'#c0392b':'#1b1b1b'}">${suit}</text></g>`; }
 const THUMBS={
+  'tlmb':big=>`<img class="wide" src="games/tlmb/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Tiến Lên Miền Bắc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'sam-loc':big=>`<img class="wide" src="games/sam-loc/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Sâm Lốc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bai-tan':big=>`<img class="wide" src="games/bai-tan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bài Tấn" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'mau-binh':big=>`<img class="wide" src="games/mau-binh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Mậu Binh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lieng':big=>`<img class="wide" src="games/lieng/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Liêng" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xi-to':big=>`<img class="wide" src="games/xi-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xì Tố" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'cat-te':big=>`<img class="wide" src="games/cat-te/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cát Tê" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'o-an-quan':big=>`<img class="wide" src="games/o-an-quan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ô Ăn Quan" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ca-ngua':big=>`<img class="wide" src="games/ca-ngua/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cờ Cá Ngựa" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-ganh':big=>`<img class="wide" src="games/co-ganh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cờ Gánh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lo-to':big=>`<img class="wide" src="games/lo-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Lô Tô" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xoc-dia':big=>`<img class="wide" src="games/xoc-dia/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xóc Đĩa" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -623,13 +635,25 @@ const GAMES = [
   { id:'dem-ninja', title:'Đêm Của Những Ninja', players:'4–11', desc:'Hạc hay Sen? Dùng bài Ninja dò Nhà, hạ kẻ địch, tranh token Honor.', ready:true },
   { id:'ma-soi', title:'Ma Sói', players:'5–12', desc:'Đêm Sói cắn người, ngày cả làng bỏ phiếu tìm ra Sói. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn và quản trò tự động.', ready:true },
   { id:'thuyen-truong', title:'Thuyền Trưởng Lật Thẻ', players:'2–5', desc:'Rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. Xong 4 cột là chốt vòng cuối.', ready:true },
+  { id:'tlmb', title:'Tiến Lên Miền Bắc', players:'2–4', desc:'Tiến Lên kiểu Bắc: chặn bài phải đồng chất, đôi cùng màu, không được về bằng quân 2.', ready:true },
+  { id:'sam-loc', title:'Sâm Lốc', players:'2–5', desc:'Mỗi người 10 lá, báo Sâm để ăn cả làng. Tứ quý chặt 2, cẩn thận bị chặn Sâm.', ready:true },
+  { id:'bai-tan', title:'Bài Tấn', players:'2–6', desc:'Tấn công và đỡ bài bằng chất chủ. Ai còn bài cuối cùng là người thua.', ready:true },
+  { id:'mau-binh', title:'Mậu Binh', players:'2–4', desc:'Xếp 13 lá thành 3 chi rồi so từng chi với cả bàn. Sập hầm nhân đôi.', ready:true },
+  { id:'lieng', title:'Liêng', players:'2–6', desc:'Ba lá và một vòng tố: Sáp, Liêng, Ảnh hay tính điểm. Tố láo hay úp bài?', ready:true },
+  { id:'xi-to', title:'Xì Tố', players:'2–6', desc:'Bài 5 lá với một lá tẩy úp và bốn vòng tố. Đoán bài đối thủ qua 4 lá ngửa.', ready:true },
+  { id:'cat-te', title:'Cát Tê', players:'2–6', desc:'Sáu lá, sáu vòng. Phải thắng 1 trong 4 vòng đầu để sống, rồi giành vòng cuối.', ready:true },
+  { id:'o-an-quan', title:'Ô Ăn Quan', players:'2', desc:'Rải sỏi, ăn dân, ăn quan. Trò chơi dân gian đấu trí cho hai người.', ready:true },
+  { id:'ca-ngua', title:'Cờ Cá Ngựa', players:'2–4', desc:'Đổ xúc xắc, ra quân, đá ngựa đối thủ về chuồng và đưa 4 ngựa về đích.', ready:true },
+  { id:'co-ganh', title:'Cờ Gánh', players:'2', desc:'Cờ dân gian xứ Quảng: gánh hai quân, chẹt một quân, quân bị bắt đổi màu.', ready:true },
+  { id:'lo-to', title:'Lô Tô', players:'2–8', desc:'Nghe gọi số, dò vé, đủ 5 số một hàng thì hô Kinh. Vui như hội chợ Tết.', ready:true },
+  { id:'xoc-dia', title:'Xóc Đĩa', players:'1–8', desc:'Bốn đồng xu trong bát: đoán Chẵn hay Lẻ. Chơi vui bằng phỉnh ảo.', ready:true },
   { id:'co-ty-phu', title:'Cờ Tỷ Phú', players:'2–6', desc:'Tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê. Làm đối thủ phá sản để thành tỷ phú duy nhất.', ready:true }
 ];
 const CATS=[
   {k:'chienthuat',n:'Chiến thuật',d:'Board game tính toán, xây dựng, chiếm đất',ids:['co-tuong','co-vay','chess','chess-3d','da-quy','duong-ray-chau-au','duong-ray-bac-my','dao-khai-hoang','duong-mon','thung-lung','rung-tranh-ba','tiec-sushi','co-ty-phu','thuyen-truong']},
-  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','phom','poker','xi-dach','ba-cay','the-gang']},
+  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','poker','xi-to','lieng','xi-dach','ba-cay','the-gang']},
   {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['bang','meo-no','side-effects','lat-7','ganh-xiec','bien-muoi','ma-soi','avalon','nha-doc-tai','dem-ninja']},
-  {k:'dangian',n:'Dân gian',d:'Vui nhộn, may rủi, chơi cả nhóm',ids:['bau-cua']}];
+  {k:'dangian',n:'Trò chơi dân gian',d:'Ô ăn quan, cá ngựa, lô tô… vui cả nhà',ids:['o-an-quan','ca-ngua','co-ganh','lo-to','bau-cua','xoc-dia']}];
 const catOf=id=>(CATS.find(c=>c.ids.includes(id))||{}).k||'khac';
 
 
@@ -927,7 +951,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
 </script>
-<script src="core/account.js?v=29"></script>
+<script src="core/account.js?v=30"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -954,7 +978,7 @@ setTimeout(glLive,1500);
   setInterval(sync,1000); sync();
 })();
 </script>
-<script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } }</script>
+<script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=10'; a.onload=go; document.head.appendChild(a); } }</script>
 <script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
 </body>
 </html>

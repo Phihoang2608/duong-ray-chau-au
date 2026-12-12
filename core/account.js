@@ -673,7 +673,7 @@
     const S=o.S; if(!S) return; let ph=S.over?'over':S.phase;
     if(o.id==='phom'&&ph==='result') ph='over';            // phỏm: hết 1 ván = 1 lượt kết quả
     /* game chia lượt (Poker, Xì Dách, Ba Cây, Bầu Cua): hết mỗi lượt +vài EXP; cứ 8 lượt tính như 1 ván (nhiệm vụ, xu, thống kê) */
-    const RP={poker:'result','xi-dach':'result','ba-cay':'show','bau-cua':'show'}[o.id];
+    const RP={poker:'result','xi-dach':'result','ba-cay':'show','bau-cua':'show','lieng':'result','xi-to':'result','xoc-dia':'show'}[o.id];
     if(RP&&o.ME>=0){ const ch=+((S.chips||S.coins||[])[o.ME])||0, onl=o.mode!=='local'&&!(S.seats||[]).every((p,i)=>i===o.ME||p.bot);
       if(RD.id!==o.id+(o.code||'')){ RD={id:o.id+(o.code||''),ph:S.phase,ch,ch0:ch,n:0,t0:Date.now()}; }
       else if(S.phase===RP&&RD.ph!==RP){ const win=ch>RD.ch; try{ P.prog&&P.prog.onRound&&P.prog.onRound({win,online:onl,title:o.title,game:o.id}); }catch(e){}
@@ -698,7 +698,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=8').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=9').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
@@ -715,7 +715,7 @@
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
             P.prof=pr; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
-            (P.prog?Promise.resolve():load(BASE+'prog.js?v=26')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1'); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
+            (P.prog?Promise.resolve():load(BASE+'prog.js?v=27')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1'); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
           P.myId=u.uid; republishId();
           setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.prog.refCheck(); }catch(e){} });

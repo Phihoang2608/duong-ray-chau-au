@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('sam-loc')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Sâm Lốc online – đánh Sâm báo Sâm với bạn bè | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Sâm Lốc online miễn phí: mỗi người 10 lá, báo Sâm, báo 1, tứ quý chặt 2, ăn trắng. Chơi giải trí với bạn bè hoặc máy.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sâm Lốc online – đánh Sâm báo Sâm với bạn bè | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Sâm Lốc online miễn phí: mỗi người 10 lá, báo Sâm, báo 1, tứ quý chặt 2, ăn trắng. Chơi giải trí với bạn bè hoặc máy.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sâm Lốc online – đánh Sâm báo Sâm với bạn bè | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Sâm Lốc online miễn phí: mỗi người 10 lá, báo Sâm, báo 1, tứ quý chặt 2, ăn trắng. Chơi giải trí với bạn bè hoặc máy.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Sâm Lốc","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/","description":"Chơi Sâm Lốc online miễn phí: mỗi người 10 lá, báo Sâm, báo 1, tứ quý chặt 2, ăn trắng. Chơi giải trí với bạn bè hoặc máy.","genre":"Game bài","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":5},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Sâm Lốc","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/sam-loc/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sâm Lốc">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="../../core/leobai.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script>
+const CSS=`.sm-bid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ov-badge.sam{background:#fde047;color:#3a2600}`;
+const UI=Climb.ui(SM,{theme:'sam', foot:'Thua thường: mỗi lá còn lại −1, mỗi quân 2 còn trên tay −5. Cóng (chưa đánh lá nào), ăn trắng, báo Sâm: 20 điểm mỗi nhà.',
+  badge:(S,i)=>S.sam===i?'<span class="ov-badge sam">SÂM</span>':'',
+  tag:(S,i)=>S.phase==='bid'&&!S.over?(S.bid[i]==null?'':(S.bid[i]?'<div class="ov-tag win">Báo Sâm!</div>':'<div class="ov-tag info">Không báo</div>')):'',
+  mid:(S,ME,api)=>S.phase==='bid'?`<div class="ov-st">Báo Sâm? Còn <b data-cd="${SM_BID_MS}">${Math.max(0,Math.ceil((SM_BID_MS-(api.now()-S.phaseAt))/1000))}</b> giây</div>`:'',
+  ctrl:(S,ME,api)=>{ if(S.over||S.phase!=='bid'||ME<0) return ''; const hand=S.hands[ME];
+    return `<div class="bv-mine ov-ctrl turn"><div class="bv-hint">${S.bid[ME]==null?'<b>Báo Sâm</b> = cam kết đánh hết bài mà không ai chặn được.':'Đã chọn — chờ mọi người…'}</div>
+      <div class="bv-hand" style="--n:${hand.length}">${hand.map((c,i)=>BV.f3(c,'',i)).join('')}</div>
+      <div class="bv-acts"><button class="tbtn" data-a="nosam" ${S.bid[ME]==null?'':'disabled'}>Không báo</button><button class="tbtn gold" data-a="sam" ${S.bid[ME]==null?'':'disabled'}>Báo Sâm</button></div></div>`; } });
+Table.init({ rulesUrl:'luat.html', id:'sam-loc', prefix:'sm', title:'Sâm Lốc', tagline:'Mỗi người 10 lá, báo Sâm ăn cả làng, cẩn thận kẻo bị chặn',
+  minPlayers:2, maxPlayers:5, botOptions:[1, 2, 3, 4], defaultBots:3, turnLimit:30, botDelay:1100, difficulty:true, css:CSS,
+  newGame:SM.newGame, apply:SM.apply, tick:SM.tick, whoActs:SM.whoActs, botAction:SM.botAction, timeoutAction:SM.timeoutAction,
+  render:UI.render, tickView:UI.tickView,
+  rules:`<p><b>Mục tiêu:</b> đánh hết 10 lá trước mọi người.</p>
+  <p><b>Thứ tự:</b> 3 nhỏ nhất … K, A, <b>2 lớn nhất</b>. Sâm <b>không so chất</b>: cùng số thì không chặn được nhau.</p>
+  <p><b>Bộ bài:</b> lá lẻ, đôi, sám (3 lá), tứ quý, sảnh từ 3 lá liên tiếp (không cần cùng chất; A-2-3 là sảnh nhỏ nhất, Q-K-A lớn nhất).</p>
+  <p><b>Chặn:</b> cùng kiểu, cùng số lá, số lớn hơn. <b>Tứ quý chặt được một quân 2.</b></p>
+  <p><b>Báo Sâm:</b> đầu ván, ai tự tin đánh hết bài mà không bị chặn thì báo Sâm và được đánh trước. Thành công: ăn 20 điểm mỗi nhà. Bị ai chặn dù chỉ một lần: đền người đó 20 điểm cho mỗi nhà.</p>
+  <p><b>Báo 1:</b> khi nhà sau chỉ còn 1 lá, nếu bạn đánh lá lẻ thì phải đánh lá lớn nhất. <b>Không được về bằng quân 2.</b></p>
+  <p><b>Điểm:</b> mỗi lá còn lại −1, mỗi quân 2 −5 nữa, cóng −20. Ăn trắng (sảnh rồng, tứ quý 2, năm đôi, đồng màu): ăn 20 mỗi nhà.</p>` });
+</script>
+</body>
+</html>

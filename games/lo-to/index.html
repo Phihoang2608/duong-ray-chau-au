@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('lo-to')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Lô Tô | 1 Ván Board Game</title>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lô Tô">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script src="ui.js?v=20261212v1"></script>
+<script>
+const CSS=`.lt{max-width:980px}
+.lt-top{margin:8px 0}
+.lt-cur{display:flex;align-items:center;gap:14px;justify-content:center}
+.lt-ball{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#fff 46%,var(--c) 48%);color:#1b1b1b;font-weight:bold;font-size:14px;box-shadow:0 3px 6px rgba(0,0,0,.4);border:2px solid var(--c);box-sizing:border-box;flex:none}
+.lt-ball.xl{width:86px;height:86px;font-size:38px;border-width:4px}.lt-ball.q{--c:#888}
+.lt-ball.pop{animation:ltp .55s cubic-bezier(.2,1.5,.4,1)}@keyframes ltp{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.lt-say{color:#e8ecf3;font-size:16px;text-align:left;max-width:420px}.lt-say b{color:#fde047;font-size:21px}.lt-say small{display:block;color:#9aa6b8;font-size:13px;margin-top:2px}.lt-say small b{font-size:13px}
+.lt-hist{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0 6px}
+.lt-all{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:520px;margin:6px auto}
+.lt-all i{font-style:normal;text-align:center;font-size:12.5px;padding:2px 0;border-radius:6px;background:rgba(255,255,255,.06);color:#8792a5}.lt-all i.on{background:#fde047;color:#222;font-weight:bold}
+.lt-tk{display:flex;flex-direction:column;gap:2px;background:#fff8e6;padding:4px;border-radius:8px;border:2px solid #d97706}
+.lt-r{display:grid;grid-template-columns:repeat(9,1fr);gap:2px}.lt-r.win{outline:3px solid #22c55e;border-radius:4px}
+.lt-n{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:#fde9b8;color:#7a2e0e;font:bold 10px "Times New Roman",serif;padding:0;min-width:0}
+.lt-n.x{background:repeating-linear-gradient(45deg,#f6d9a0 0 3px,#efc67a 3px 6px);opacity:.55}
+.lt-n.on{background:#dc2626;color:#fff;border-radius:50%}
+.lt-tk.big{width:min(560px,94vw);padding:6px;gap:4px;box-sizing:border-box}.lt-tk.big .lt-r{gap:4px}
+.lt-tk.big .lt-n{font-size:clamp(15px,4vw,23px);cursor:pointer;border-radius:8px}.lt-tk.big .lt-n.on{border-radius:50%}
+.lt-tk.big .lt-n.due{animation:ltd .7s infinite;box-shadow:0 0 0 3px #22c55e}@keyframes ltd{50%{transform:scale(1.12)}}
+.lt-others{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.lt-o{width:150px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px;color:#fff;box-sizing:border-box}
+.lt-o .hd{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:3px}.lt-o .hd .av{width:22px!important;height:22px!important;font-size:11px!important;flex:none}
+.lt-o .hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt-o .hd span{color:#9aa6b8;white-space:nowrap}.lt-o em{color:#fde047;font-style:normal;font-weight:bold}.lt-o.win{border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.6)}
+.lt-me{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:620px!important}
+.lt-kinh{font-size:18px!important;min-width:120px!important}.lt-kinh.go{animation:ltk .5s infinite}@keyframes ltk{50%{transform:scale(1.12)}}
+@media (max-width:760px){ .lt-ball.xl{width:64px;height:64px;font-size:28px} .lt-say{font-size:14px} .lt-say b{font-size:17px} .lt-o{width:112px} .lt-n{font-size:8px} .lt-hist .lt-ball{width:28px;height:28px;font-size:12px} }
+@media (max-height:520px){ .lt{display:grid;grid-template-columns:1fr 1.2fr;gap:6px;align-items:start} .lt-top{margin:0} .lt-me{grid-row:1 / span 2;grid-column:2;gap:4px;padding:6px!important} .lt-others{margin:0} .lt-o{width:100px} .lt-ball.xl{width:48px;height:48px;font-size:22px} .lt-tk.big{width:100%} .lt-tk.big .lt-n{font-size:15px} .lt-hist{margin:4px 0} }`;
+
+Table.init({ rulesUrl:'luat.html', id:'lo-to', prefix:'lt', title:'Lô Tô', tagline:'Nghe gọi số, dò vé, đủ một hàng thì hô KINH',
+  minPlayers:2, maxPlayers:8, botOptions:[1, 2, 3, 4, 5, 6, 7], defaultBots:3, botDelay:350, difficulty:true, css:CSS,
+  newGame:LT.newGame, apply:LT.apply, tick:LT.tick, whoActs:LT.whoActs, botAction:LT.botAction,
+  render:LTUI.render, tickView:LTUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> là người đầu tiên dò đủ <b>5 số trên một hàng ngang</b> của vé và hô <b>KINH</b>.</p>
+  <p><b>Vé:</b> mỗi người một tờ vé 3 hàng, mỗi hàng 5 số, tổng 15 số trong khoảng 1 đến 90.</p>
+  <p><b>Gọi số:</b> cứ khoảng 4 giây máy gọi một số mới.</p>
+  <p><b>Dò số:</b> số nào có trên vé của bạn sẽ nhấp nháy, chạm vào để đánh dấu. Để <b>Tự dò số: Bật</b> thì máy đánh dấu giúp.</p>
+  <p><b>Hô Kinh:</b> đủ 5 số trên một hàng thì bấm <b>KINH!</b> thật nhanh. Ai bấm trước thì thắng. Bấm khi chưa đủ là <b>kinh hụt</b>.</p>
+  <p>Bấm <b>Đọc số: Bật</b> nếu muốn nghe đọc số (tùy máy có giọng tiếng Việt hay không).</p>` });
+</script>
+</body>
+</html>

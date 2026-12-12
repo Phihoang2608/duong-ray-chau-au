@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('tlmb')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Tiến Lên Miền Bắc online – đánh bài đồng chất với bạn bè | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Tiến Lên Miền Bắc online miễn phí: chặn bài đồng chất, đôi cùng màu, chặt 2 bằng tứ quý và đôi thông. Chơi giải trí với bạn bè hoặc máy.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tiến Lên Miền Bắc online – đánh bài đồng chất với bạn bè | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Tiến Lên Miền Bắc online miễn phí: chặn bài đồng chất, đôi cùng màu, chặt 2 bằng tứ quý và đôi thông. Chơi giải trí với bạn bè hoặc máy.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tiến Lên Miền Bắc online – đánh bài đồng chất với bạn bè | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Tiến Lên Miền Bắc online miễn phí: chặn bài đồng chất, đôi cùng màu, chặt 2 bằng tứ quý và đôi thông. Chơi giải trí với bạn bè hoặc máy.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Tiến Lên Miền Bắc","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/","description":"Chơi Tiến Lên Miền Bắc online miễn phí: chặn bài đồng chất, đôi cùng màu, chặt 2 bằng tứ quý và đôi thông. Chơi giải trí với bạn bè hoặc máy.","genre":"Game bài","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":4},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Tiến Lên Miền Bắc","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/tlmb/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiến Lên Miền Bắc">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="../../core/leobai.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script>
+const CSS=``;
+const UI=Climb.ui(MB,{theme:'tlmb', foot:'Mỗi lá còn lại trừ 1 điểm, mỗi quân 2 còn trên tay (thối 2) trừ thêm 5, bị cóng (chưa đánh lá nào) trừ gấp đôi.'});
+Table.init({ rulesUrl:'luat.html', id:'tlmb', prefix:'mb', title:'Tiến Lên Miền Bắc', tagline:'Đánh chặn đồng chất, đôi cùng màu, không được về bằng quân 2',
+  minPlayers:2, maxPlayers:4, botOptions:[1, 2, 3], defaultBots:3, turnLimit:30, botDelay:1100, difficulty:true, css:CSS,
+  newGame:MB.newGame, apply:MB.apply, whoActs:MB.whoActs, botAction:MB.botAction, timeoutAction:MB.timeoutAction,
+  render:UI.render, tickView:UI.tickView,
+  rules:`<p><b>Mục tiêu:</b> đánh hết 13 lá trước mọi người.</p>
+  <p><b>Thứ tự lá:</b> 3 nhỏ nhất … K, A, <b>2 lớn nhất</b>. Cùng số so chất: Bích ♠ &lt; Nhép ♣ &lt; Rô ♦ &lt; Cơ ♥.</p>
+  <p><b>Bộ bài:</b> lá lẻ; đôi (2 lá cùng số, <b>cùng màu</b>); ba; tứ quý; sảnh từ 3 lá liên tiếp <b>cùng chất</b> (không có 2); đôi thông từ 3 đôi liên tiếp.</p>
+  <p><b>Chặn bài:</b> cùng kiểu, cùng số lá, lớn hơn và phải <b>cùng chất</b> (lá lẻ, sảnh) hoặc <b>cùng màu</b> (đôi). Riêng quân 2 chặn được mọi lá lẻ, đôi 2 chặn mọi đôi.</p>
+  <p><b>Chặt 2:</b> tứ quý hoặc 3 đôi thông chặt một quân 2; 4 đôi thông chặt đôi 2, tứ quý và 3 đôi thông.</p>
+  <p><b>Lưu ý:</b> ván đầu người có lá nhỏ nhất đánh trước và phải đánh lá đó. Không được về (hết bài) bằng quân 2.</p>
+  <p><b>Tính điểm:</b> mỗi lá còn lại −1, mỗi quân 2 còn trên tay −5 nữa, cóng nhân đôi. Người thắng nhận hết. Mỗi lượt 30 giây.</p>` });
+</script>
+</body>
+</html>

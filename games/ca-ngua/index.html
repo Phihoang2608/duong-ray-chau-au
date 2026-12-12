@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('ca-ngua')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Cờ Cá Ngựa | 1 Ván Board Game</title>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cờ Cá Ngựa">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script src="ui.js?v=20261212v1"></script>
+<script>
+const CSS=`.cn{max-width:980px}
+.cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 10px;max-width:900px}
+.cn-pl{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);color:#fff;font-size:13.5px}
+.cn-pl i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.cn-pl b{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-pl small{color:#9aa6b8}.cn-pl span{color:#aab3c2;font-size:12px}
+.cn-pl.turn{border-color:var(--c);box-shadow:0 0 14px var(--c)}
+.cn-pl em{font-style:normal;background:#0b0f17;border:2px solid var(--c);border-radius:999px;min-width:24px;text-align:center;font-size:11.5px;font-weight:bold;padding:1px 3px}
+.cn-board{position:relative;width:min(94vw,calc(100vh - 255px),640px);min-width:280px;aspect-ratio:1;margin:0 auto;background:#f6ecd4;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 4px #8a5530}
+.cn-c{position:absolute;width:6.6667%;height:6.6667%;box-sizing:border-box;border:1px solid #b9a37a;background:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.6vw,12px);color:#8a7a5a;border-radius:22%}
+.cn-c.start{background:var(--c);color:#fff;border-color:rgba(0,0,0,.3)}
+.cn-c.home{background:color-mix(in srgb,var(--c) 28%,#fff);color:#444;font-weight:bold}
+.cn-c.home.goal{background:color-mix(in srgb,var(--c) 70%,#fff);color:#fff}
+.cn-st{position:absolute;width:33.333%;height:33.333%;border-radius:14%;background:color-mix(in srgb,var(--c) 26%,#fff);border:3px solid var(--c);box-sizing:border-box}
+.cn-st span{position:absolute;left:4px;right:4px;bottom:3px;text-align:center;font-size:clamp(9px,1.8vw,13px);color:#333;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cn-st.off{opacity:.3}
+.cn-mid{position:absolute;left:46.667%;top:46.667%;width:6.6667%;height:6.6667%;display:flex;align-items:center;justify-content:center;color:#b9a37a;font-size:clamp(10px,2.2vw,16px)}
+.cn-h{position:absolute;width:6%;height:6%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 58%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,2.7vw,20px);line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:0 2px 5px rgba(0,0,0,.45);border:1.5px solid rgba(0,0,0,.4);box-sizing:border-box;z-index:3}
+.cn-h.done{box-shadow:0 0 0 2px #fde047,0 2px 5px rgba(0,0,0,.45)}
+.cn-h.can{cursor:pointer;animation:cnp .8s infinite;z-index:5;box-shadow:0 0 0 3px #fff,0 0 14px 5px var(--c)}
+@keyframes cnp{50%{transform:translate(-50%,-50%) scale(1.3)}}
+.cn-h.mv{animation:cnm .45s}@keyframes cnm{from{transform:translate(-50%,-50%) scale(2)}}
+.cn-ctl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:min(94vw,640px);box-sizing:border-box;margin-top:12px!important}
+.cn-die{width:56px;height:56px;border-radius:12px;border:0;background:#fff;color:#1b1b1b;font-size:46px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4);padding:0 0 6px;font-family:inherit}
+.cn-die.can{cursor:pointer;box-shadow:0 0 0 3px #fde047,0 0 18px rgba(253,224,71,.8);animation:cnd 1s infinite}@keyframes cnd{50%{transform:scale(1.08)}}
+.cn-die.roll{animation:cnr .5s}@keyframes cnr{from{transform:rotate(-360deg) scale(.5)}}
+@media (max-height:520px){ .cn-board{width:min(94vw,calc(100vh - 150px));min-width:200px} .cn-pls{margin:2px auto 4px} .cn-pl{padding:2px 8px;font-size:12px} .cn-pl span{display:none} .cn-ctl{margin-top:4px!important;padding:4px 10px!important} .cn-die{width:40px;height:40px;font-size:32px} }`;
+
+Table.init({ rulesUrl:'luat.html', id:'ca-ngua', prefix:'cn', title:'Cờ Cá Ngựa', tagline:'Đổ xúc xắc, ra quân, đá ngựa đối thủ và đưa 4 ngựa về đích',
+  minPlayers:2, maxPlayers:4, botOptions:[1, 2, 3], defaultBots:3, turnLimit:30, botDelay:650, difficulty:true, css:CSS,
+  newGame:CN.newGame, apply:CN.apply, whoActs:CN.whoActs, botAction:CN.botAction, timeoutAction:CN.timeoutAction,
+  render:CNUI.render, tickView:CNUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> đưa cả <b>4 con ngựa</b> của mình đi hết một vòng bàn cờ và đứng vào 4 nấc cao nhất (3, 4, 5, 6) trên đường về đích.</p>
+  <p><b>Lượt đi:</b> bấm <b>Đổ xúc xắc</b>, rồi chạm con ngựa đang sáng để đi đúng số ô đổ được. Nếu chỉ có một nước, game tự đi.</p>
+  <p><b>Ra quân:</b> đổ được <b>1 hoặc 6</b> thì được đưa một ngựa từ chuồng ra ô xuất phát (ô có ngôi sao).</p>
+  <p><b>Đổ 6:</b> được đổ thêm một lượt (tối đa 3 lần liên tiếp).</p>
+  <p><b>Đá ngựa:</b> đi vào đúng ô có ngựa đối thủ thì ngựa đó bị đá về chuồng. Không được đi vào ô có ngựa của chính mình.</p>
+  <p><b>Về đích:</b> đi hết một vòng, ngựa rẽ vào đường về đích 6 nấc cùng màu. Phải đổ đủ số ô, không đi quá nấc 6 và không nhảy qua ngựa nhà trên đường về đích.</p>
+  <p>Không có nước đi nào thì mất lượt. Mỗi lượt 30 giây.</p>` });
+</script>
+</body>
+</html>

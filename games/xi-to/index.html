@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('xi-to')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Xì Tố online – bài 5 lá, 1 lá tẩy, 4 vòng tố | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Xì Tố (Xì Phé) online miễn phí: bộ bài 7 đến A, 1 lá tẩy úp, 4 lá ngửa, 4 vòng tố. Chơi giải trí bằng phỉnh ảo, không dùng tiền thật.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Xì Tố online – bài 5 lá, 1 lá tẩy, 4 vòng tố | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Xì Tố (Xì Phé) online miễn phí: bộ bài 7 đến A, 1 lá tẩy úp, 4 lá ngửa, 4 vòng tố. Chơi giải trí bằng phỉnh ảo, không dùng tiền thật.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Xì Tố online – bài 5 lá, 1 lá tẩy, 4 vòng tố | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Xì Tố (Xì Phé) online miễn phí: bộ bài 7 đến A, 1 lá tẩy úp, 4 lá ngửa, 4 vòng tố. Chơi giải trí bằng phỉnh ảo, không dùng tiền thật.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Xì Tố","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/","description":"Chơi Xì Tố (Xì Phé) online miễn phí: bộ bài 7 đến A, 1 lá tẩy úp, 4 lá ngửa, 4 vòng tố. Chơi giải trí bằng phỉnh ảo, không dùng tiền thật.","genre":"Game bài","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":6},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Xì Tố","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/xi-to/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xì Tố">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="../../core/tobai.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script>
+const CSS=`.tob .pc.mine-hid{outline:2px dashed #fde047;outline-offset:-4px}
+.tob .cards.fd{opacity:.4}
+.tob .pc.hl{box-shadow:0 0 0 3px #fde047,0 0 18px rgba(253,224,71,.8)}
+.tob .ov-mid{gap:8px}
+.tob .bv-seat:not(.me) .cards{gap:1px}`;
+const UI=BetUI.make({theme:'xito', id:'xi-to', name:'Xì Tố', min:XT_MIN, need:XT_ANTE+XT_MIN, up:(S,i,k,ME)=>k>0||i===ME, peek:(S,i)=>XT.CAT[XT.cat(XT.ev(S.hands[i]))], mid:S=>'lá thứ '+Math.min(5,(S.street||0)+2)+'/5'});
+Table.init({ rulesUrl:'luat.html', id:'xi-to', prefix:'xt', title:'Xì Tố', tagline:'Năm lá, một lá tẩy úp, bốn vòng tố căng não',
+  minPlayers:2, maxPlayers:6, botOptions:[1, 2, 3, 4, 5], defaultBots:3, turnLimit:30, botDelay:400, difficulty:true, css:CSS,
+  newGame:XT.newGame, apply:XT.apply, tick:XT.tick, whoActs:XT.whoActs, botAction:XT.botAction, timeoutAction:XT.timeoutAction,
+  render:UI.render, tickView:UI.tickView,
+  rules:`<p><b>Mục tiêu:</b> có bộ 5 lá mạnh nhất, hoặc tố cho mọi người úp bài.</p>
+  <p><b>Bộ bài:</b> 32 lá, từ 7 đến A.</p>
+  <p><b>Mỗi ván:</b> ai cũng góp tiền tẩy 10 phỉnh. Mỗi người nhận 1 lá úp (lá tẩy, viền vàng nét đứt, chỉ mình bạn thấy) và 1 lá ngửa, rồi tố. Sau đó chia thêm lá ngửa thứ 3, 4, 5, sau mỗi lá là một vòng tố. Tổng cộng 4 vòng tố.</p>
+  <p><b>Ai nói trước:</b> người có bài ngửa mạnh nhất.</p>
+  <p><b>Đến lượt:</b> <b>Úp bài</b>, <b>Xem</b>, <b>Theo</b> hoặc <b>Tố</b>. Hết 30 giây sẽ tự xem hoặc úp.</p>
+  <p><b>Thứ tự bộ (mạnh → yếu):</b> thùng phá sảnh, tứ quý, cù lũ, thùng, sảnh, sám cô, thú (hai đôi), một đôi, mậu thầu. A-7-8-9-10 là sảnh nhỏ nhất.</p>
+  <p><b>Phỉnh ảo chỉ để giải trí.</b></p>` });
+</script>
+</body>
+</html>

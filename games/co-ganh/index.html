@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('co-ganh')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Cờ Gánh | 1 Ván Board Game</title>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cờ Gánh">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script src="ui.js?v=20261212v1"></script>
+<script>
+const CSS=`.cg-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.cg-board{position:relative;width:min(88vw,calc(100vh - 330px),520px);min-width:240px;aspect-ratio:1;background:linear-gradient(160deg,#ecd09a,#c99a5b);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 5px #7a4a1e}
+.cg-board svg{position:absolute;inset:0;width:100%;height:100%}.cg-board line{stroke:#5b3a12;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-width:2px}
+.cg-p{position:absolute;width:13.5%;height:13.5%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 52%,rgba(0,0,0,.55) 150%);box-shadow:0 4px 8px rgba(0,0,0,.45);z-index:2;border:2px solid rgba(0,0,0,.35);box-sizing:border-box}
+.cg-p.can{cursor:pointer}.cg-p.sel{box-shadow:0 0 0 4px #fde047,0 4px 8px rgba(0,0,0,.45)}
+.cg-p.last{outline:3px solid rgba(255,255,255,.85);outline-offset:1px}
+.cg-p.flip{animation:cgf .7s}@keyframes cgf{0%{transform:translate(-50%,-50%) rotateY(180deg) scale(1.4);filter:brightness(2)}}
+.cg-p.mv{animation:cgm .3s}@keyframes cgm{from{transform:translate(-50%,-50%) scale(1.5)}}
+.cg-t{position:absolute;width:10%;height:10%;border-radius:50%;transform:translate(-50%,-50%);background:rgba(253,224,71,.9);box-shadow:0 0 12px #fde047;cursor:pointer;z-index:3;animation:cgt 1s infinite}@keyframes cgt{50%{opacity:.5}}
+.cg-from{position:absolute;width:5%;height:5%;border-radius:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.3)}
+.cg-st{text-align:center;width:min(92vw,560px);box-sizing:border-box;font-size:15.5px}.cg-st small{color:#9aa6b8}
+@media (max-height:520px){ .cg-wrap{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;padding:2px 0} .cg-board{width:min(60vw,calc(100vh - 120px));order:1} .cg-pl{order:2} .cg-st{order:3;width:100%;padding:4px 10px;font-size:13px} }`;
+
+Table.init({ rulesUrl:'luat.html', id:'co-ganh', prefix:'cg', title:'Cờ Gánh', tagline:'Gánh hai quân, chẹt một quân: cờ dân gian xứ Quảng',
+  minPlayers:2, maxPlayers:2, botOptions:[1], defaultBots:1, turnLimit:30, botDelay:800, difficulty:true, css:CSS,
+  newGame:CG.newGame, apply:CG.apply, whoActs:CG.whoActs, botAction:CG.botAction, timeoutAction:CG.timeoutAction,
+  render:CGUI.render, tickView:CGUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> biến toàn bộ quân đối thủ thành quân mình, hoặc làm đối thủ hết nước đi.</p>
+  <p><b>Bàn cờ:</b> 5 × 5 giao điểm, mỗi bên 8 quân. Quân đi trên các đường kẻ, kể cả đường chéo.</p>
+  <p><b>Cách đi:</b> chạm một quân của mình rồi chạm điểm sáng kề bên. Mỗi lượt đi 1 quân, 1 bước, tới điểm trống liền kề theo đường kẻ.</p>
+  <p><b>Gánh:</b> đi quân vào <b>giữa hai quân địch</b> trên cùng một đường thẳng: cả hai quân đó đổi thành quân mình.</p>
+  <p><b>Chẹt:</b> đi quân sao cho <b>một quân địch nằm kẹp giữa hai quân mình</b> trên một đường thẳng: quân đó đổi thành quân mình.</p>
+  <p><b>Vây:</b> quân hoặc nhóm quân địch bị bao kín, không còn điểm trống nào để đi, cũng bị bắt.</p>
+  <p><b>Kết thúc:</b> một bên hết quân hoặc hết nước đi thì thua. Sau 120 nước, bên nhiều quân hơn thắng. Mỗi lượt 30 giây.</p>` });
+</script>
+</body>
+</html>

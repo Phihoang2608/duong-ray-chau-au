@@ -33,7 +33,7 @@
   const LOSSF=[0,0.25,0.5,0.75,1,1,1,1,1,1,1,1];
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
   const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,'avalon':1.25,'nha-doc-tai':1.25,'dem-ninja':1.25,
-    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
+    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5,'xoc-dia':0,'lieng':0,'xi-to':0.5,'lo-to':0.5,'ca-ngua':0.75,'cat-te':0.75,'mau-binh':0.75};              // game không ghi ở đây: hệ số 1
   const BOT_F=0.5, BOT_CAP=10;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
   const needXP=lv=>lv<20?Math.round(120+2.5*lv*lv):1800+50*(lv-20);   // cấp 1–19 lên nhanh; từ cấp 20 mỗi cấp cần ~30 ván (1800–2250 EXP)                       // EXP vẫn dùng cho cấp, xu, thành tích

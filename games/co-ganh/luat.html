@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Luật chơi Cờ Gánh | 1 Ván Board Game</title>
+<!-- SEO:END -->
+<link rel="icon" href="../../pwa/icon-192.png">
+<style>
+:root{--bg:radial-gradient(120% 70% at 50% 20%,#a02a2a,#5e1018 60%,#2a060c) fixed;--top1:#c8433a;--top2:#6e1018;--gold:#f0c85a;--goldl:#fff2b8;--goldd:#b07a20;--cream:#fdeee0;--ink:#331018;--h2:#a02828;--h3:#1f6a4a;--box1:#fff6e6;--box2:#f2dcb8;--th1:#c8433a;--th2:#6e1018;--vd:#fff0d6;--vdb:#e8b868;--num1:#d64a3a;--num2:#6e1018;--stripe:}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.6;color:var(--cream);background:radial-gradient(120% 70% at 50% 20%,#a02a2a,#5e1018 60%,#2a060c) fixed}
+a{color:var(--goldl)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,var(--top1),var(--top2));border-bottom:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);flex-wrap:wrap}
+header.top .ttl{font-size:21px;font-weight:bold;color:var(--goldl);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header.top .ttl{display:none}header.top{justify-content:space-between}}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--top1),var(--top2));color:var(--goldl);font:bold 16px "Times New Roman",serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4)}
+.btn.pri{background:linear-gradient(180deg,var(--goldl),var(--gold) 60%,var(--goldd));color:#1a1208;border-color:#fff3cc}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;padding:22px;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,var(--top1),var(--top2));box-shadow:inset 0 0 0 6px rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 4px;font-size:42px;line-height:1.1;color:var(--goldl);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.18)}
+@media (max-width:520px){.hero h1{font-size:32px}}
+.hero .sub{margin:0 0 12px;font-style:italic;opacity:.92}
+.hero img.cv{width:100%;border-radius:14px;border:2px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.55);display:block}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.fact b{display:block;color:var(--gold);font-size:14px}
+nav.toc{margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--gold);text-decoration:none;font-size:15px;white-space:nowrap}
+section.box{margin:22px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--box1),var(--box2));color:var(--ink);border:3px solid var(--goldd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.45);scroll-margin-top:70px}
+section.box h2{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;font-size:28px;color:var(--h2);line-height:1.15}
+section.box h2 .no{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;color:var(--goldl);background:radial-gradient(circle at 35% 30%,var(--num1),var(--num2));border:2px solid var(--gold);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+section.box h3{margin:18px 0 6px;font-size:21px;color:var(--h3)}
+section.box p{margin:6px 0}
+section.box ul,section.box ol{margin:6px 0;padding-left:22px}
+section.box li{margin:4px 0}
+.vd{margin:12px 0;padding:12px 14px 12px 50px;border-radius:14px;background:var(--vd);border:2px solid var(--vdb);position:relative;font-style:italic}
+.vd::before{content:"Ví dụ";position:absolute;left:-2px;top:-2px;bottom:-2px;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;font-style:normal;color:var(--goldl);background:linear-gradient(180deg,var(--num1),var(--num2));border-radius:0 14px 14px 0}
+.note{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fde9e0;border-left:6px solid #a8321a}
+.tip{margin:12px 0;padding:10px 14px;border-radius:12px;background:#eaf6ea;border-left:6px solid #2f8a4c}
+table.t{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;border:2px solid var(--goldd);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.7)}
+table.t th{background:linear-gradient(180deg,var(--th1),var(--th2));color:var(--goldl);text-align:left;padding:8px 10px;font-size:16px}
+table.t td{padding:8px 10px;border-top:1px solid rgba(0,0,0,.12);vertical-align:middle}
+table.t tr:nth-child(even) td{background:rgba(0,0,0,.045)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:bold;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.big{font-size:34px;line-height:1;vertical-align:-4px}
+footer.end{text-align:center;opacity:.8;font-size:14px;margin-top:10px}
+@media print{
+ body{background:#fff!important;color:#000;font-size:12.5pt}
+ header.top,nav.toc,.btn{display:none!important}
+ .hero{background:#fff!important;border:2px solid #444;box-shadow:none;color:#000;break-inside:avoid}
+ .hero h1{color:#000;text-shadow:none}.fact{background:#fff;border:1px solid #888}.fact b{color:#000}
+ section.box{background:#fff!important;border:1.5px solid #666;box-shadow:none;break-inside:auto}
+ section.box h2,section.box h3{break-after:avoid}
+ .vd,.note,.tip,table.t tr{break-inside:avoid}
+ table.t th{background:#ddd!important;color:#000!important}
+ .vd::before{background:#999!important;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="btn" href="index.html">← Vào game</a><span class="ttl">Luật chơi Cờ Gánh</span><button class="btn" onclick="window.print()">🖨 In / Lưu PDF</button></header>
+<main>
+<div class="hero"><div><h1>Cờ Gánh</h1><p class="sub">Gánh hai quân, chẹt một quân: cờ dân gian xứ Quảng</p><div class="facts"><div class="fact"><b>Số người chơi</b>2 (hoặc chơi với máy)</div><div class="fact"><b>Quân cờ</b>Mỗi bên 8 quân trên bàn 5 × 5</div><div class="fact"><b>Thời gian</b>5 đến 10 phút một ván</div><div class="fact"><b>Mục tiêu</b>Bắt hết quân đối thủ</div></div></div><img class="cv" src="assets/cover.jpg" alt="Cờ Gánh"></div>
+<nav class="toc"><a href="#s1">1. Giới thiệu</a><a href="#s2">2. Bàn cờ và quân</a><a href="#s3">3. Cách đi quân</a><a href="#s4">4. Gánh</a><a href="#s5">5. Chẹt và vây</a><a href="#s6">6. Thắng thua</a><a href="#s7">7. Mẹo chơi</a></nav>
+<section class="box" id="s1"><h2><span class="no">1</span>Giới thiệu</h2><p>Cờ Gánh là trò cờ dân gian nổi tiếng của <b>Quảng Nam</b>. Bàn cờ nhỏ, luật ngắn, nhưng một nước đi có thể lật ngược cả thế trận vì quân bị bắt <b>không bị loại mà đổi màu</b> thành quân của người bắt.</p></section><section class="box" id="s2"><h2><span class="no">2</span>Bàn cờ và quân</h2><ul><li>Bàn cờ là lưới <b>5 × 5 giao điểm</b> (4 × 4 ô vuông), có thêm các đường chéo.</li><li>Quân đặt trên <b>giao điểm</b>, không đặt trong ô.</li><li>Mỗi bên có <b>8 quân</b>: 5 quân ở hàng sát mình, 2 quân ở hai đầu hàng thứ hai và 1 quân ở một đầu hàng giữa.</li><li>Quân của bạn luôn ở phía dưới màn hình.</li></ul></section><section class="box" id="s3"><h2><span class="no">3</span>Cách đi quân</h2><ol><li>Chạm một quân của mình. Các điểm đi được sẽ <b>sáng lên</b>.</li><li>Chạm điểm sáng để đi tới.</li></ol><p>Mỗi lượt chỉ đi <b>1 quân, 1 bước</b> tới giao điểm trống liền kề, theo đường kẻ ngang, dọc hoặc chéo. Lưu ý không phải điểm nào cũng có đường chéo: chỉ đi chéo được khi có đường kẻ nối.</p></section><section class="box" id="s4"><h2><span class="no">4</span>Gánh</h2><p><b>Gánh</b> là đi quân vào <b>điểm nằm giữa hai quân địch</b> trên cùng một đường thẳng (ngang, dọc hoặc chéo). Hai quân địch ở hai bên bị "gánh" và <b>đổi thành quân của bạn</b>.</p><div class="vd">Hai quân Đỏ đứng cách nhau đúng một điểm trống trên một hàng ngang. Bạn đi quân Xanh vào điểm trống đó: cả hai quân Đỏ thành Xanh.</div><p>Một nước đi có thể gánh nhiều cặp cùng lúc theo nhiều hướng.</p></section><section class="box" id="s5"><h2><span class="no">5</span>Chẹt và vây</h2><ul><li><b>Chẹt:</b> đi quân sao cho <b>một quân địch bị kẹp giữa</b> quân vừa đi và một quân khác của bạn trên cùng một đường thẳng. Quân bị kẹp đổi thành quân bạn.</li><li><b>Vây:</b> một quân hoặc một nhóm quân địch đứng liền nhau mà <b>không còn điểm trống nào kề bên</b> để đi thì bị bắt hết.</li></ul><div class="note">Quân bị bắt đổi màu ngay tại chỗ, nên thế cờ thay đổi rất nhanh. Hãy nhìn kỹ trước khi đi.</div></section><section class="box" id="s6"><h2><span class="no">6</span>Thắng thua</h2><ul><li>Bên nào <b>hết quân</b> hoặc <b>không còn nước đi</b> thì thua.</li><li>Sau <b>120 nước</b> mà chưa phân thắng bại, bên <b>nhiều quân hơn</b> thắng. Bằng quân thì hòa.</li><li>Mỗi lượt có 30 giây.</li></ul></section><section class="box" id="s7"><h2><span class="no">7</span>Mẹo chơi</h2><div class="tip">Đừng để hai quân của mình đứng cách nhau đúng một điểm trống mà quân địch đi vào được.</div><div class="tip">Giữ quân đứng thành cụm liền nhau thì khó bị gánh hơn.</div><div class="tip">Điểm giữa bàn có nhiều đường nhất, chiếm được sẽ rất lợi.</div></section>
+<p style="text-align:center;margin:26px 0"><a class="btn pri" href="index.html">Chơi Cờ Gánh ngay</a></p>
+<footer class="end">1 Ván Board Game · Luật chơi Cờ Gánh</footer>
+</main>
+<script>/*ingame*/(function(){if(window.parent===window||!(function(){try{return parent.document.getElementById('tb-rpage')}catch(_){}})())return;document.querySelectorAll('header a[href="index.html"]').forEach(function(a){a.style.display='none'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=(a.getAttribute('href')||'').replace('./','').split('#')[0].split('?')[0];if(h==='index.html'){e.preventDefault();try{var o=parent.document.getElementById('tb-rpage');if(o){o.style.display='none';return}}catch(_){}top.location.href=a.href}},true)})();</script>
+</body>
+</html>

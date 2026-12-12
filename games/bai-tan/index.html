@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=6"></script><script>PBG_BETA.gate('bai-tan')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Bài Tấn online – tấn công, đỡ bài bằng chất chủ | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Bài Tấn (Durak) online miễn phí: tấn thêm lá cùng số, đỡ bằng lá lớn hơn hoặc chất chủ, ai còn bài cuối cùng thì thua. 2–6 người.">
+<link rel="canonical" href="https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bài Tấn online – tấn công, đỡ bài bằng chất chủ | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Bài Tấn (Durak) online miễn phí: tấn thêm lá cùng số, đỡ bằng lá lớn hơn hoặc chất chủ, ai còn bài cuối cùng thì thua. 2–6 người.">
+<meta property="og:url" content="https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/">
+<meta property="og:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bài Tấn online – tấn công, đỡ bài bằng chất chủ | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Bài Tấn (Durak) online miễn phí: tấn thêm lá cùng số, đỡ bằng lá lớn hơn hoặc chất chủ, ai còn bài cuối cùng thì thua. 2–6 người.">
+<meta name="twitter:image" content="https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Bài Tấn","url":"https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/","description":"Chơi Bài Tấn (Durak) online miễn phí: tấn thêm lá cùng số, đỡ bằng lá lớn hơn hoặc chất chủ, ai còn bài cuối cùng thì thua. 2–6 người.","genre":"Game bài","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":6},"image":"https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://phihoang2608.github.io/duong-ray-chau-au/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://phihoang2608.github.io/duong-ray-chau-au/"},{"@type":"ListItem","position":2,"name":"Bài Tấn","item":"https://phihoang2608.github.io/duong-ray-chau-au/games/bai-tan/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bài Tấn">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+</head>
+<body>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/room.js"></script>
+<script src="../../core/audio.js?v=20261212t"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=3"></script>
+<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/cards.js"></script>
+<script src="../../core/oval.js?v=7"></script>
+<script src="../../core/baiviet.js?v=20261212v1"></script>
+<script src="game.js?v=20261212v1"></script>
+<script src="ui.js?v=20261212v1"></script>
+<script>
+const CSS=`.tan-row{display:flex;align-items:center;gap:16px;justify-content:center}
+.tan-deck{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:118px;flex:none}
+.tan-deck .pc{--cw:clamp(34px,3.6vw,48px)}.tan-deck .pc.tr{box-shadow:0 0 0 2px var(--ov-acc),0 6px 14px rgba(0,0,0,.4)}
+.tan-deck .cnt{position:absolute;right:2px;top:-9px;background:#fde047;color:#222;border-radius:10px;padding:0 7px;font-size:12.5px;font-weight:bold}
+.tan-deck .lb{width:100%;font-size:12.5px;color:#dfe6f2;text-align:center}
+.tan-su{font-size:46px;line-height:1;color:#fff}.tan-su.red{color:#ff6b7a}
+.tan-tb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-width:120px}
+.tan-tb .pair{position:relative;width:calc(clamp(38px,4.2vw,58px)*1.4);height:calc(clamp(38px,4.2vw,58px)*1.75)}
+.tan-tb .pair .pc{--cw:clamp(38px,4.2vw,58px);position:absolute;left:0;top:0}
+.tan-tb .pair .pc.df{left:32%;top:16%;transform:rotate(9deg)}
+.bv-hand .pc.trp::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 2px var(--ov-acc);pointer-events:none}
+.ov-badge.tan-a{background:#ef4444}.ov-badge.tan-d{background:#3b82f6}
+@media (max-width:760px){ .tan-row{gap:8px} .tan-deck{width:84px} .tan-deck .pc{--cw:30px} .tan-tb .pair{width:44px;height:56px} .tan-tb .pair .pc{--cw:32px} .tan-tb{gap:5px} }
+@media (max-height:520px){ .tan-deck{width:80px} .tan-deck .pc{--cw:28px} .tan-tb .pair{width:42px;height:52px} .tan-tb .pair .pc{--cw:30px} .tan-deck .lb{display:none} }`;
+
+Table.init({ rulesUrl:'luat.html', id:'bai-tan', prefix:'tn', title:'Bài Tấn', tagline:'Tấn công, đỡ bài bằng chất chủ. Ai còn bài cuối cùng là người thua',
+  minPlayers:2, maxPlayers:6, botOptions:[1, 2, 3, 4, 5], defaultBots:3, turnLimit:30, botDelay:1000, difficulty:true, css:CSS,
+  newGame:TAN.newGame, apply:TAN.apply, whoActs:TAN.whoActs, botAction:TAN.botAction, timeoutAction:TAN.timeoutAction,
+  render:TANUI.render, tickView:TANUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> thoát hết bài. Người cuối cùng còn bài trên tay là người thua.</p>
+  <p><b>Chuẩn bị:</b> mỗi người 8 lá. Lá dưới cùng của chồng bài lật lên làm <b>chất chủ</b>. Thứ tự: 2 nhỏ nhất, A lớn nhất.</p>
+  <p><b>Tấn:</b> người tấn đánh 1 lá vào người ngồi kế bên. Sau mỗi lần đỡ, người tấn và những người khác có thể <b>tấn thêm</b> lá <b>cùng số</b> với bất kỳ lá nào đang trên bàn (tối đa 6 lá, không quá số lá của người đỡ).</p>
+  <p><b>Đỡ:</b> dùng lá <b>cùng chất lớn hơn</b>, hoặc một lá <b>chất chủ</b> (chất chủ thắng mọi chất khác; chủ đỡ chủ phải lớn hơn).</p>
+  <p><b>Đỡ hết:</b> bài trên bàn bị bỏ, người đỡ trở thành người tấn. <b>Không đỡ được:</b> bấm Bốc bài, nhận hết bài trên bàn và mất lượt tấn.</p>
+  <p>Sau mỗi lượt mọi người rút bài cho đủ 8 lá (người tấn rút trước). Hết chồng bài, ai hết bài thì thoát.</p>
+  <p><b>Điểm:</b> thoát đầu tiên +2, thoát sau +1, người thua −3.</p>` });
+</script>
+</body>
+</html>

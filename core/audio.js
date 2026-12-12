@@ -107,6 +107,7 @@ const LIB=(()=>{
   };
   /* hồ sơ từng game: m = nhạc nền, k = kiểu tiếng, s = số lệch để mỗi game chọn mẫu khác nhau */
   const P={
+    'tlmb':{m:'jazz',k:'card',s:2},'sam-loc':{m:'jazz',k:'card',s:4},'bai-tan':{m:'elegant',k:'card',s:3},'mau-binh':{m:'elegant',k:'card',s:1},'lieng':{m:'jazz',k:'card',s:6},'xi-to':{m:'elegant',k:'card',s:4},'cat-te':{m:'jazz',k:'card',s:7},'o-an-quan':{m:'african',k:'wood',s:2},'ca-ngua':{m:'swing',k:'toon',s:3},'co-ganh':{m:'piano',k:'wood',s:4},'lo-to':{m:'swing',k:'toon',s:5},'xoc-dia':{m:'jazz',k:'toon',s:2},
     'chess':{m:'piano',k:'wood',s:0},'chess-3d':{m:'piano',k:'wood',s:3},'co-vay':{m:'piano',k:'wood',s:1},'co-tuong':{m:'piano',k:'wood',s:2},
     'da-quy':{m:'elegant',k:'strat',s:0},'poker':{m:'elegant',k:'card',s:0},'xi-dach':{m:'elegant',k:'card',s:2},'the-gang':{m:'elegant',k:'dark',s:1},
     'ba-cay':{m:'jazz',k:'card',s:1},'tien-len':{m:'jazz',k:'card',s:3},'phom':{m:'jazz',k:'card',s:5},'bau-cua':{m:'jazz',k:'toon',s:0},
