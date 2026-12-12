@@ -19,7 +19,7 @@ const CNUI=(()=>{
   function xy(S,seat,h){ const q=S.quad[seat], p=S.horses[seat][h];
     if (p<0){ return [STC[q][0]+SPOT[h][0]-.5, STC[q][1]+SPOT[h][1]-.5]; }
     if (p<=50) return PATH[CN.abs(q,p)]; return HOME[q](p-51); }
-  function rattle(ms){ try{ const hit=(v,f)=>{ if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:-900,q:2.2}); else SFX.clack(2); }; let t=0, g=55;
+  function rattle(ms){ try{ const hit=(v,f)=>{ if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:Math.max(300,f-900),q:2.2}); else SFX.clack(2); }; let t=0, g=55;
       while(t<ms-260){ const tt=t; setTimeout(()=>hit(.22+Math.random()*.2,2200+Math.random()*2200),tt); t+=g+Math.random()*45; g*=1.07; }
       [0,110,190].forEach((d,k)=>setTimeout(()=>hit(.5-k*.14,1500-k*250),ms-240+d)); }catch(e){} }
   function startRoll(S,api){
@@ -76,7 +76,7 @@ const CNUI=(()=>{
     const fly=fx.querySelector('.cn-fly'), mx=(A[0]+B[0])/2, my=Math.min(A[1],B[1])-22;
     try{ fly.animate([{left:A[0]+'%',top:A[1]+'%',transform:'translate(-50%,-74%) rotate(0) scale(1)'},{left:mx+'%',top:my+'%',transform:'translate(-50%,-74%) rotate(420deg) scale(1.9)',offset:.5},{left:B[0]+'%',top:B[1]+'%',transform:'translate(-50%,-74%) rotate(720deg) scale(1)'}],{duration:1000,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
     b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500);
-    try{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:-180,q:1}); SFX.rumble&&SFX.rumble(); }catch(e){}
+    try{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:90,q:1}); SFX.rumble&&SFX.rumble(); }catch(e){}
     if (mine){ setTimeout(()=>{ try{ SFX.reward&&SFX.reward(); }catch(e){} },250); try{ FX.confetti(rb.left+rb.width*A[0]/100, rb.top+rb.height*A[1]/100, 90); }catch(e){} }
     else if (hurt){ const h=document.getElementById('cn-hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); try{ navigator.vibrate&&navigator.vibrate([90,50,140]); }catch(e){} setTimeout(()=>{ try{ (SFX.lose||SFX.error||SFX.chime)(); }catch(e){} },300); }
     clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },2300);

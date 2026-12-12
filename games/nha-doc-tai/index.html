@@ -38,6 +38,7 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261212r"></script>
+<script src="../../core/autosfx.js?v=1"></script>
 <script src="../../core/deduce.js?v=1"></script>
 <script src="game.js?v=1"></script>
 <script src="art.js?v=5"></script>
@@ -47,7 +48,7 @@ Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'nha-
   minPlayers:5, maxPlayers:10, botOptions:[4,5,6,7,8,9], defaultBots:6, botDelay:700, difficulty:true,
   botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'],
   newGame:SH.newGame, apply:SH.apply, tick:SH.tick, whoActs:SH.whoActs, botAction:SH.botAction, timeoutAction:SH.timeoutAction,
-  render:SHUI.render, tickView:SHUI.tickView,
+  render:AutoSFX.wrap(SHUI.render,{whoActs:SH.whoActs}), tickView:SHUI.tickView,
   rules:`<p><b>Mục tiêu:</b> Phe Tự Do ban hành 5 Luật Tự Do hoặc hành quyết Nhà Độc Tài. Phe Độc Tài ban hành 6 Luật Độc Tài, hoặc đưa Nhà Độc Tài làm Thủ Tướng sau khi đã có 3 Luật Độc Tài.</p><p><b>Mỗi vòng:</b> Tổng Thống đề cử Thủ Tướng, cả bàn bỏ phiếu Ja/Nein. Được thông qua thì Tổng Thống rút 3 lá luật, bỏ 1 lá, đưa 2 lá cho Thủ Tướng; Thủ Tướng bỏ 1 lá và ban hành lá còn lại.</p><p><b>Bác bỏ 3 lần liên tiếp:</b> lá luật trên cùng được ban hành ngay.</p><p><b>Quyền lực:</b> khi ban hành Luật Độc Tài, Tổng Thống có thể điều tra, xem 3 lá, chỉ định Tổng Thống kế tiếp hoặc hành quyết (tuỳ số người). Từ Luật Độc Tài thứ 5 có thể Veto.</p>` });
 </script>
 </body>

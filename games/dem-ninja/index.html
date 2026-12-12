@@ -38,6 +38,7 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261212r"></script>
+<script src="../../core/autosfx.js?v=1"></script>
 <script src="../../core/deduce.js?v=1"></script>
 <script src="game.js?v=1"></script>
 <script src="art.js?v=1"></script>
@@ -47,7 +48,7 @@ Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'dem-
   minPlayers:4, maxPlayers:11, botOptions:[3,4,5,6,7,8,9,10], defaultBots:5, botDelay:700, difficulty:true,
   botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa','Máy Lan'],
   newGame:NJ.newGame, apply:NJ.apply, tick:NJ.tick, whoActs:NJ.whoActs, botAction:NJ.botAction, timeoutAction:NJ.timeoutAction,
-  render:NJUI.render, tickView:NJUI.tickView,
+  render:AutoSFX.wrap(NJUI.render,{whoActs:NJ.whoActs}), tickView:NJUI.tickView,
   rules:`<p><b>Mục tiêu:</b> Ai đạt 10 điểm Honor trước thì thắng. Mỗi vòng, Nhà thắng thì mọi thành viên của Nhà đó (kể cả người đã chết) nhận 1 token Honor.</p><p><b>Mỗi vòng:</b> mỗi người nhận 1 lá Nhà bí mật (Hạc hoặc Sen, kèm hạng) và chọn 2 lá bài Ninja. Đêm có 5 pha: Điệp Viên, Pháp Sư, Kẻ Lừa Lọc, Sát Thủ Mù, Shinobi. Mỗi pha, ai có lá của pha đó có thể đánh ra.</p><p><b>Thắng vòng:</b> Nhà có người sống sót hạng cao nhất (số nhỏ nhất) thắng. Ai giữ lá Chủ Mưu có thể lật nó trước bình minh để Nhà của mình thắng ngay.</p><p><b>Lãng Khách:</b> nếu còn sống cuối đêm, luôn nhận 1 token.</p>` });
 </script>
 </body>

@@ -39,6 +39,7 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261212r"></script>
+<script src="../../core/autosfx.js?v=1"></script>
 <script src="game.js?v=2f"></script>
 <script src="art.js?v=2f"></script>
 <script src="ui.js?v=2f"></script>
@@ -47,7 +48,7 @@ Table.init({ rulesUrl:'luat.html', diceOrder:true, id:'thung-lung', prefix:'tl',
   minPlayers:1, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:120, botDelay:700, difficulty:true,
   options:[{id:'mode',label:'Chọn phần chơi',def:'base',choices:[['base','Phần 1: Cơ bản (dễ, cho người mới)'],['full','Phần 2: Crescendo (thêm Đền thánh + Thì thầm)']]}],
   newGame:TL.newGame, apply:TL.apply, tick:TL.tick, whoActs:TL.whoActs, botAction:TL.botAction, timeoutAction:TL.timeoutAction,
-  render:TLUI.render, tickView:TLUI.tickView,
+  render:AutoSFX.wrap(TLUI.render,{whoActs:TL.whoActs}), tickView:TLUI.tickView,
   rules:`<p><b>PHẦN 1: CƠ BẢN</b></p><p><b>Mục tiêu:</b> xây thung lũng đẹp nhất để các con vật đến ở. Nhiều điểm nhất khi hết ván là thắng.</p>
   <p><b>Mảnh đất</b> là đĩa tròn 6 màu: <b>Nước</b> (xanh dương), <b>Đá</b> (xám), <b>Thân cây</b> (nâu), <b>Tán lá</b> (xanh lá), <b>Đồng lúa</b> (vàng), <b>Mái nhà</b> (đỏ).</p>
   <p><b>Mỗi lượt</b> (làm theo thứ tự nào cũng được):</p>
