@@ -117,6 +117,7 @@ const LIB=(()=>{
     'ma-soi':{m:'suspense',k:'dark',s:3},'dem-ninja':{m:'suspense',k:'dark',s:4},
     'rung-tranh-ba':{m:'tension',k:'dark',s:5},'side-effects':{m:'foxtrot',k:'card',s:4},'bien-muoi':{m:'foxtrot',k:'toon',s:6},'co-ty-phu':{m:'foxtrot',k:'strat',s:4}
   };
+  if(['thung-lung','rung-tranh-ba'].includes(gid)) return {off:1,vol(){},state:()=>({})};  /* hai game này giữ âm thanh riêng */
   const prof=P[gid]||{m:null,k:'card',s:0};
   /* mỗi game chỉ lấy 3 mẫu trong mỗi nhóm (xoay theo s) để các game nghe khác nhau */
   const pick=(name,n)=>{ const a=SET[name]; if(a.length<=n) return a; const o=[]; for(let i=0;i<n;i++) o.push(a[(prof.s+i*2)%a.length]); return o; };
@@ -153,6 +154,12 @@ const LIB=(()=>{
     SFX[k]=function(...a){ if(this.ok() && play(MAP[k],{vol:V[k]||.8})) return; return o.apply(this,a); }; });
   { const o=SFX.stone; SFX.stone=function(at=0,v=1){ if(this.ok() && play(MAP.stone,{vol:.9*v,at})) return; return o.call(this,at,v); }; }
   { const o=SFX.clack; SFX.clack=function(n){ if(this.ok() && MAP.stone.some(x=>buf[x])){ for(let i=0;i<n;i++) play(MAP.stone,{vol:.9,at:i*.16}); return; } return o.call(this,n); }; }
+  /* tiếng theo tình huống: SFX.cue('bad') ... trả về true nếu đã phát bằng file */
+  const CUE={ bad:()=>SET.pen, boom:()=>pick('hit',3).concat(pick('drop',2)), whoosh:()=>pick('card',5), slap:()=>pick('clk',3).concat(pick('card',2)),
+    good:()=>SET.rew, ding:()=>SET.ntf, magic:()=>SET.swell.concat(SET.ntf), steal:()=>pick('toon',3), out:()=>SET.lose, tick:()=>SET.mclk,
+    hide:()=>pick('toon',2), defuse:()=>SET.rew.concat(SET.ntf), shuffle:()=>pick('card',4), coin:()=>SET.rew, place:()=>K==='wood'?pick('wood',3):pick('clk',3) };
+  const CV={bad:.85,boom:1,whoosh:.75,slap:.9,good:.8,ding:.65,magic:.7,steal:.8,out:.9,tick:.3,hide:.7,defuse:.85,shuffle:.7,coin:.7,place:.85};
+  SFX.cue=function(n,o){ const l=CUE[n]; if(!l||!this.ok()) return false; return play(l(),Object.assign({vol:CV[n]||.8},o||{})); };
   SFX.win=function(){ if(!play(SET.win,{vol:1})) this.fanfare(); };
   SFX.lose=function(){ if(Date.now()-(this._lt||0)<3000) return; this._lt=Date.now(); if(!play(SET.lose,{vol:.95})) this.error(); };
   SFX.penalty=function(){ if(!play(SET.pen,{vol:.9})) this.error(); };
@@ -160,7 +167,7 @@ const LIB=(()=>{
   const oi=SFX.init;
   SFX.init=function(){ const r=oi.apply(this,arguments); if(this.ctx&&!ready){ ready=true;
     const need=new Set(['win1','win2','win3','win4','lose1','lose2','pen1','pen2','rew1','rew2','rew3','rew4','ntf1','ntf2','turn1','turn2','mclk1','mclk2','swell1']);
-    Object.values(MAP).forEach(a=>a.forEach(n=>need.add(n))); need.forEach(load); music(); }
+    Object.values(MAP).forEach(a=>a.forEach(n=>need.add(n))); Object.keys(CUE).forEach(k=>CUE[k]().forEach(n=>need.add(n))); need.forEach(load); music(); }
     return r; };
   document.addEventListener('visibilitychange',()=>vol());
   return {play,vol,MAP,prof,buf,SET,state:()=>({music:!!mus,gain:mg?mg.gain.value:null})};

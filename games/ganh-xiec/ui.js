@@ -2,8 +2,8 @@
 const GXUI=(()=>{
   const A=GXART, $=s=>document.querySelector(s);
   const snd=n=>{ try{ if(n==='pop') SFX.pop(); }catch(e){} };
-  const swoosh=()=>{ try{ SFX.noise(.26,{vol:.32,freq:900,sweep:5200,q:.7}); }catch(e){} };
-  const slap=(v=1)=>{ try{ SFX.noise(.07,{vol:.5*v,freq:2000,q:1.1}); SFX.tone(170,.11,{type:'sine',vol:.32*v,slide:80,attack:.002}); SFX.tone(1100,.04,{type:'triangle',vol:.1*v,attack:.001}); }catch(e){} };
+  const swoosh=()=>{ try{ if(SFX.cue&&SFX.cue('whoosh')) return; SFX.noise(.26,{vol:.32,freq:900,sweep:5200,q:.7}); }catch(e){} };
+  const slap=(v=1)=>{ try{ if(SFX.cue&&SFX.cue('slap',{vol:.9*v})) return; SFX.noise(.07,{vol:.5*v,freq:2000,q:1.1}); SFX.tone(170,.11,{type:'sine',vol:.32*v,slide:80,attack:.002}); SFX.tone(1100,.04,{type:'triangle',vol:.1*v,attack:.001}); }catch(e){} };
   let prevTbl=null;
   const cid=c=>Math.min(c.v[0],c.v[1])+'-'+Math.max(c.v[0],c.v[1]);
   function flyIn(owner,ME){ const cards=[...root.querySelectorAll('.gx-arena .row .gxc')], arena=root.querySelector('#gxarena'); if(!cards.length) return;

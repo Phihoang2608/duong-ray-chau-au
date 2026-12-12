@@ -27,11 +27,11 @@ const TTUI=(()=>{
   const img=(id,cls)=>{ const f=FC[id]||['#888','']; const a=AB[id]; return `<span class="fc ${cls||''}" style="--bg:${f[0]}"><img src="${AS}c_${id}.webp?v=6" alt="${G.NAME[id]}" draggable="false">${cls==='g'||!a?'':`<span class="ab">${tg('im',a[0])}${tg('en',a[1])}</span>`}</span>`; };
   let root=null, api=null, S0=null;
   let lastEv=-1, userView=-1, viewKey='', selCol=-1, infoSel=null, lastKey='', fxQ=[];
-  const sfx={ coin(){ try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
-    place(){ try{ SFX.noise(.07,{vol:.4,freq:1800,q:1}); SFX.tone(190,.1,{type:'sine',vol:.3,slide:90}); }catch(e){} },
+  const sfx={ coin(){ if(SFX.cue&&SFX.cue('coin'))return; try{ SFX.tone(1320,.09,{type:'triangle',vol:.2}); SFX.tone(1760,.12,{type:'triangle',vol:.18,at:.07}); }catch(e){} },
+    place(){ if(SFX.cue&&SFX.cue('place'))return; try{ SFX.noise(.07,{vol:.4,freq:1800,q:1}); SFX.tone(190,.1,{type:'sine',vol:.3,slide:90}); }catch(e){} },
     flip(){ try{ SFX.flip(); }catch(e){} }, draw(){ try{ SFX.draw(); }catch(e){} },
-    map(){ try{ SFX.tone(520,.12,{type:'sine',vol:.25}); SFX.tone(780,.2,{type:'sine',vol:.25,at:.1}); }catch(e){} },
-    win(){ try{ [523,659,784,1046].forEach((f,i)=>SFX.tone(f,.28,{type:'triangle',vol:.22,at:i*.12})); }catch(e){} } };
+    map(){ if(SFX.cue&&SFX.cue('ding'))return; try{ SFX.tone(520,.12,{type:'sine',vol:.25}); SFX.tone(780,.2,{type:'sine',vol:.25,at:.1}); }catch(e){} },
+    win(){ if(SFX.win&&SFX.ok&&SFX.ok()){ SFX.win(); return; } try{ [523,659,784,1046].forEach((f,i)=>SFX.tone(f,.28,{type:'triangle',vol:.22,at:i*.12})); }catch(e){} } };
 
   const bonusChip=(b,compact)=>{ if(!b) return '<span class="bn none">—</span>';
     const C=`<img src="${AS}coin.svg" alt="">`;
