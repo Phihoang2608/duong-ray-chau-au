@@ -39,10 +39,10 @@
 <script src="../../core/themes.js?v=3"></script>
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/cards.js"></script>
-<script src="../../core/oval.js?v=8"></script>
-<script src="../../core/baiviet.js?v=20261212v2"></script>
-<script src="game.js?v=20261212v2"></script>
-<script src="ui.js?v=20261212v2"></script>
+<script src="../../core/oval.js?v=9"></script>
+<script src="../../core/baiviet.js?v=20261212v3"></script>
+<script src="game.js?v=20261212v3"></script>
+<script src="ui.js?v=20261212v3"></script>
 <script>
 const CSS=`.cn{max-width:980px;position:relative}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 10px;max-width:900px}
@@ -72,8 +72,9 @@ const CSS=`.cn{max-width:980px;position:relative}
 @keyframes cnp{50%{transform:translate(-50%,-86%) scale(1.18)}}
 .cn-h.mv{animation:cnm .5s cubic-bezier(.3,1.6,.5,1)}@keyframes cnm{from{transform:translate(-50%,-140%) scale(1.35)}}
 .cn-h.hid{visibility:hidden}
-html body.ov.ovt-ngua.ingame:not(.ov-keepbg){background:radial-gradient(120% 90% at 50% 0%,#3fae62 0%,#1f7a40 45%,#0f3d22 100%)!important;background-attachment:fixed!important}
-.cn-pl{background:rgba(6,40,20,.55)!important}
+html body.ov.ovt-ngua.ingame:not(.ov-keepbg){background:radial-gradient(120% 90% at 50% 0%,#a3ada8 0%,#7f8a85 50%,#5f6965 100%)!important;background-attachment:fixed!important}
+.cn-pl{background:rgba(30,36,34,.6)!important}
+body.ovt-ngua .ov-side,body.ovt-ngua .cn-ctl{background:rgba(30,36,34,.6)!important}
 .cn-board.shake{animation:cnshake .45s}@keyframes cnshake{15%{transform:translate(-9px,4px) rotate(-.6deg)}35%{transform:translate(9px,-5px) rotate(.6deg)}55%{transform:translate(-6px,-3px)}75%{transform:translate(5px,3px)}}
 #cn-fx{position:absolute;z-index:70;pointer-events:none}
 .cn-boom{position:absolute;width:0;height:0}
