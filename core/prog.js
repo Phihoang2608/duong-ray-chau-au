@@ -705,6 +705,12 @@
     const done=()=>P.toast&&P.toast('Đã sao chép link mời'); try{ navigator.clipboard.writeText(L).then(done,()=>{ const i=c.parentNode.querySelector('input'); i.select(); document.execCommand('copy'); done(); }); }catch(_){ } });
   /* ---------- BÀN CƯỢC: vào bàn bằng xu (1 xu = 100 phỉnh), rời bàn đổi phỉnh ra xu. Bàn máy: tiền lời chỉ tính 1/3 ---------- */
   const PH=100, REBUY=1000, RB_XU=REBUY/PH;
+  /* hạn mức: mỗi ngày chỉ được đổi tối đa DAY_MAX xu sang phỉnh (tính cả lúc vào bàn và mua thêm) */
+  const DAY_MAX=500;
+  const dayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  function dayUsed(g){ return g.bday&&g.bday.d===dayKey()?(+g.bday.n||0):0; }
+  function dayLeft(g){ return Math.max(0,DAY_MAX-dayUsed(g)); }
+  function dayAdd(g,n){ g.bday={d:dayKey(),n:dayUsed(g)+n}; }
   let betApi=null, betSaveT=0, betTm=null;
   function betSettle(){ const g=G(), T=g.tbl; if(!T) return 0; g.tbl=null;
     const back=Math.round(Math.max(0,T.chips||0)/PH), cr=(T.bot&&back>T.buy)?T.buy+Math.floor((back-T.buy)/3):back;
@@ -720,15 +726,16 @@
     if(T&&T.id!==tid){ const n=T.chips, cr=betSettle(); P.toast&&P.toast('Đã đổi '+n+' phỉnh ở bàn cũ thành '+cr+' xu.'); T=null; }
     if(!T){ const cost=Math.round(chips/PH);
       if(g.xu<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Chưa đủ xu để vào bàn</h3><p>Vào bàn cần <b>${cost} xu</b> để đổi ${chips} phỉnh (1 xu = 100 phỉnh). Bạn đang có ${g.xu} xu.</p><p>Nhận 50 xu mỗi ngày khi đăng nhập, hoặc chơi các game khác để kiếm thêm.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
-      wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
-      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+chips+' phỉnh. Rời bàn sẽ được đổi lại thành xu.'),300); }
-    if(T.pend){ if(chips>=T.pend.c+REBUY){ wallet(-RB_XU,'Mua thêm '+REBUY+' phỉnh ('+o.name+')'); T.buy+=RB_XU; T.pend=null; save(); refresh(); } else if(NOW()-T.pend.t>20e3) T.pend=null; }
+      if(dayLeft(g)<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Hết hạn mức đổi xu hôm nay</h3><p>Mỗi ngày chỉ được đổi tối đa <b>${DAY_MAX} xu</b> sang phỉnh. Hôm nay bạn đã đổi <b>${dayUsed(g)} xu</b>, vào bàn này cần thêm ${cost} xu.</p><p>Hạn mức sẽ được làm mới vào ngày mai. Bạn vẫn chơi được các game không dùng phỉnh.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
+      wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); dayAdd(g,cost); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
+      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+chips+' phỉnh. Hôm nay còn đổi được '+dayLeft(G())+'/'+DAY_MAX+' xu.'),300); }
+    if(T.pend){ if(chips>=T.pend.c+REBUY){ wallet(-RB_XU,'Mua thêm '+REBUY+' phỉnh ('+o.name+')'); dayAdd(g,RB_XU); T.buy+=RB_XU; T.pend=null; save(); refresh(); } else if(NOW()-T.pend.t>20e3) T.pend=null; }
     T.bot=T.bot&&bot; if(T.chips!==chips){ T.chips=chips; T.at=NOW(); betSaveSoon(); } else if(NOW()-T.at>60e3){ T.at=NOW(); betSaveSoon(); }
-    if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu)</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
+    if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':dayLeft(g)<RB_XU?`<span>Hôm nay đã đổi đủ ${DAY_MAX} xu, mai mới đổi tiếp được.</span>`:(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu) · hôm nay còn ${dayLeft(g)} xu</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
     return ''; }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-bet-rebuy],[data-bet-login]'); if(!t) return;
     if(t.hasAttribute('data-bet-login')){ P.login&&P.login(); return; }
-    const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
+    const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
   P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,
