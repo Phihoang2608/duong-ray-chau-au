@@ -427,7 +427,15 @@ body.inmenu #top,body.inmenu #tools,body.inmenu #sideOpen,body.inmenu #hand,body
 #menu .hp input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:12px;border:1.5px solid #5a2a34;background:#3a1820;color:#fff;font:700 20px "Be Vietnam Pro",sans-serif;text-align:center}
 #menu .hp.rm{width:min(520px,94vw);text-align:center}#menu .hp.rm .fcs{width:100%;grid-template-columns:repeat(2,1fr)}#menu .hp.rm .mb{width:100%}#menu .hp.rm h2{margin:0 0 4px;color:#ffd77a;text-shadow:none;font-family:"Baloo 2",Georgia,serif}#menu .hp.rm .muted{color:#d9bfa6!important;text-shadow:none!important;margin-bottom:8px}#menu .hp button.fc{display:flex;margin:0;padding:12px 8px;border:2.5px solid var(--c);background:#3a1820;color:#f6e6d0}#menu .hp .fc small{color:#d9bfa6}#menu .hp .fc b{color:#fff}#menu .hp button.fc:hover{color:#f6e6d0}
 #menu .hp .hp-join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#menu .hp .hp-join input{margin:0}#menu .hp .hp-join button{margin:0;width:auto}
-#menu .hp-det{margin-top:12px;color:#d9bfa6}#menu .hp-det summary{cursor:pointer;font-size:13px;color:#d9bfa6!important}#menu .hp-det label{display:block;margin:8px 0 4px;font-size:13px}#menu .hp-det select{width:100%;padding:10px;border-radius:12px;border:1.5px solid #5a2a34;background:#3a1820;color:#fff;font:600 15px "Be Vietnam Pro",sans-serif}
+#menu .hp-det{margin-top:12px;color:#d9bfa6}
+html body .rbx{margin:8px 0 4px;padding:8px 10px 9px;border-radius:14px;background:linear-gradient(150deg,#56573e,#333324);border:1.5px solid #827747;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.25);color:#fff;text-align:left;font-family:inherit}
+html body .rbx .bh{display:flex;align-items:center;gap:7px;font-size:14px;color:#edd982}html body .rbx .bh b{flex:1;white-space:nowrap;color:#edd982;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+html body .rbx .bh .n{min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(0,0,0,.3);color:#fff;font-weight:800;border:1px solid #827747}
+html body .rbx button.bb{width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;flex:none!important;padding:0!important;margin:0!important;border-radius:9px!important;border:0!important;background:#edd982!important;color:#333324!important;font:900 18px/1 system-ui!important;box-shadow:0 2px 0 #827747!important;cursor:pointer}html body .rbx button.bb:disabled{opacity:.3;box-shadow:none!important}
+html body .rbx .bl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}html body .rbx .bc{display:inline-flex;align-items:center;gap:5px;padding:3px 3px 3px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid #827747;font-size:12.5px;color:#fff;white-space:nowrap}
+html body .rbx .bc::before{content:"";width:7px;height:7px;border-radius:50%;background:#edd982}html body .rbx .bc.easy::before{background:#6fdc8c}html body .rbx .bc.hard::before{background:#ff6b5a;box-shadow:0 0 6px #ff6b5a}
+html body .rbx .bc select,html body .rbx .bc em{appearance:none;-webkit-appearance:none;border:0!important;border-radius:999px!important;padding:3px 9px!important;font:800 11.5px system-ui!important;font-style:normal!important;background:#edd982!important;color:#333324!important;width:auto!important;margin:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;cursor:pointer}html body .rbx .bc select option{color:#222;background:#fff}
+html body .rbn{display:inline-flex;gap:4px;margin-left:4px}html body .rbn button{font:600 11px system-ui!important;padding:2px 7px!important;border-radius:999px!important;min-height:0!important;width:auto!important;margin:0!important;border:1px solid #e8b84a!important;background:#fff4d6!important;color:#8a5a00!important;box-shadow:none!important}html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!important;color:#b42318!important}#menu .hp-det summary{cursor:pointer;font-size:13px;color:#d9bfa6!important}#menu .hp-det label{display:block;margin:8px 0 4px;font-size:13px}#menu .hp-det select{width:100%;padding:10px;border-radius:12px;border:1.5px solid #5a2a34;background:#3a1820;color:#fff;font:600 15px "Be Vietnam Pro",sans-serif}
 #menu .hp-err{margin-top:8px;color:#ffb4a0;font-size:13px;text-align:center}
 #menu .hp-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}#menu .hp-more button{margin-top:8px}
 @media(max-height:480px){#menu .hp{padding:10px 16px;width:min(460px,92vw)}#menu .hp .ttl{font-size:22px}#menu .hp .sub{display:none}#menu .hp button{padding:6px 10px;margin-top:5px}#menu .hp-pane{min-height:0}#menu .hp-tabs{margin-top:6px}}
@@ -3314,7 +3322,9 @@ function warriorMove(f){
   return mv && canAct() ? () => doMove(mv[0], mv[1], mv[2]) : null;
 }
 const aiWait = async () => { await vqIdle(); while ((S.pend || S.pick) && !S.over) await sleep(200); };
-async function aiAct(fn){ await aiWait(); await sleep(480); if (S.over) return false; return fn(); }
+const AILV = {cat: 'med', bird: 'med', wood: 'med', vag: 'med'}; let AICNT = 0;
+const aiCap = f => ({easy: 2, med: 6, hard: 99})[AILV[f] || 'med'];
+async function aiAct(fn){ await aiWait(); await sleep(480); if (S.over) return false; AICNT++; return fn(); }
 function pickCat(){
   const A = bestAttack('cat', 0.9);
   if (!canOverwork() && S.res.cat < 6) return () => doOverwork(overworkCards()[0].i);
@@ -3383,8 +3393,9 @@ async function aiMorning(f){
   }
 }
 async function aiDay(f){
-  const alive = () => !S.over && S.turn === f && S.phase === 'day';
-  await aiCraft(f); await aiTabs(f, 'day'); await aiWait(); if (!alive()) return;
+  AICNT = 0; const lv = AILV[f] || 'med';
+  const alive = () => !S.over && S.turn === f && S.phase === 'day' && AICNT < aiCap(f);
+  if (lv !== 'easy' || grnd() < .3) await aiCraft(f); await aiTabs(f, 'day'); await aiWait(); if (!alive()) return;
   if (f === 'cat'){
     for (let g = 0; g < 40 && alive(); g++){
       await aiWait();
@@ -3543,6 +3554,10 @@ async function netJoin(code, host){
   } catch (e){ NET.err = 'Không vào được phòng: ' + (e && e.message || e); NET.room = null; menuStep('online'); }
 }
 function netOnPeers(){
+  const me = NET.room && NET.room.id, hp0 = netPeers().find(x => x.p.host && !x.me);
+  if (hp0 && Array.isArray(hp0.p.kick) && hp0.p.kick.includes(me)){ try { NET.room.leave(); } catch (e){} NET.room = null; NET.on = false; NET.started = false; NET.err = 'Bạn đã được chủ phòng mời ra khỏi phòng.'; showMenu && showMenu(); menuStep('home'); return; }
+  const xf = netPeers().find(x => !x.me && x.p.xfer && x.p.xfer.id === me && Date.now() - (+x.p.xfer.t || 0) < 90000);
+  if (xf && !NET.host && !NET.started && !hp0){ NET.host = true; NBL = Array.isArray(xf.p.xfer.bots) ? xf.p.xfer.bots : []; NET.room.presence({host: 1, bots: NBL}); toast('Bạn đã được trao quyền chủ phòng'); }
   if (NET.on){ netPump(); return; }
   const h = netPeers().find(x => x.p.host && x.p.start);
   if (h && !NET.started){ netBegin(h.p.start); return; }
@@ -3559,8 +3574,12 @@ function netHTML(st){
   const tiles = FACS.map(f => { const o = own[f]; const who = o ? (o.id === myId ? 'Bạn' : ((ps.find(x => x.id === o.id) || {p: {}}).p.nm || 'Người chơi')) : 'Máy';
     return `<button class="fc" data-m="n:f:${f}" style="--c:${FAC[f].css}${o ? '' : ';opacity:.7'}"><img class="chi" src="${IMG.ch[f]}"><b>${MENU_F[f][0]}</b><small>${who}</small></button>`; }).join('');
   const ok = ps.length > 0 && ps.every(x => x.p.fac && own[x.p.fac] && own[x.p.fac].id === x.id);
-  const act = NET.host ? `<button class="big" data-m="n:start"${ok ? '' : ' disabled style="opacity:.5"'}>▶ Bắt đầu (${ps.length} người)</button>` : '<div class="muted" style="text-align:center">Chờ chủ phòng bắt đầu…</div>';
-  return `<h2 style="color:#ffe9b0;text-shadow:0 2px 8px #000,0 0 2px #000">Phòng ${NET.code}</h2><div class="muted" style="text-align:center;color:#f6e8c8;text-shadow:0 1px 5px #000,0 0 2px #000">Chạm một phe để chọn. Phe không ai chọn do máy chơi.</div><div class="fcs">${tiles}</div><div class="mb">${act}<button data-m="n:leave">← Rời phòng</button></div>`;
+  const hp = ps.find(x => x.p.host && !x.me), gb = NET.host ? NBL : ((hp && Array.isArray(hp.p.bots)) ? hp.p.bots : []);
+  if (NET.host && NBL.length > 4 - ps.length) NBL = NBL.slice(0, Math.max(0, 4 - ps.length));
+  const ppl = ps.map(x => `<span class="bc" style="display:inline-flex;align-items:center;gap:4px;margin:2px;padding:3px 8px;border-radius:999px;background:rgba(255,248,236,.92);color:#2b2116;font:13px system-ui">${x.p.host ? '👑 ' : ''}${(x.p.nm || 'Người chơi').replace(/</g, '')}${x.me ? ' (bạn)' : ''}${NET.host && !x.me ? `<span class="rbn"><button data-nx="${x.id}">👑 Trao quyền</button><button class="k" data-nk="${x.id}">Mời ra</button></span>` : ''}</span>`).join('');
+  const bots = NET.host ? rbxHTML('rbxr', NBL, 0, Math.max(0, 4 - ps.length), []) : (gb.length ? rbxHTML('rbxro', gb, 0, 0, [], 1) : '');
+  const act = NET.host ? `<button class="big" data-m="n:start"${ok && ps.length + NBL.length >= 2 ? '' : ' disabled style="opacity:.5"'}>▶ Bắt đầu (${ps.length} người${NBL.length ? ' + ' + NBL.length + ' máy' : ''})</button>` : '<div class="muted" style="text-align:center">Chờ chủ phòng bắt đầu…</div>';
+  return `<h2 style="color:#ffe9b0;text-shadow:0 2px 8px #000,0 0 2px #000">Phòng ${NET.code}</h2><div class="muted" style="text-align:center;color:#f6e8c8;text-shadow:0 1px 5px #000,0 0 2px #000">Chạm một phe để chọn. Máy chơi các phe còn trống.</div><div style="text-align:center;margin:4px 0">${ppl}</div><div class="fcs">${tiles}</div>${bots}<div class="mb">${act}<button data-m="n:leave">← Rời phòng</button></div>`;
 }
 function netClick(a){
   if (a === 'mk') return netJoin(String(Math.floor(1000 + Math.random() * 9000)), true);
@@ -3576,7 +3595,10 @@ function netHostStart(){
   const own = netOwners(), ps = netPeers();
   if (!ps.every(x => x.p.fac && own[x.p.fac] && own[x.p.fac].id === x.id)) return toast('Mỗi người cần chọn một phe');
   const seats = {}; FACS.forEach(f => { seats[f] = own[f] ? own[f].id : null; });
-  const st = {seed: 1 + Math.floor(Math.random() * 2147483000), seats};
+  if (ps.length + NBL.length < 2) return toast('Cần ít nhất 2 phe — bấm + để thêm máy');
+  const free = FACS.filter(f => !own[f]), act = {}, lv = {}; FACS.forEach(f => { act[f] = !!own[f]; });
+  free.slice(0, NBL.length).forEach((f, i) => { act[f] = true; lv[f] = NBL[i]; });
+  const st = {seed: 1 + Math.floor(Math.random() * 2147483000), seats, act, lv};
   NET.room.presence({start: st}); netBegin(st);
 }
 function netBegin(st){
@@ -3584,7 +3606,7 @@ function netBegin(st){
   NET.fac = FACS.find(f => st.seats[f] === NET.room.id) || null; NET.on = true; NET.applied = 0; NET.acts = [];
   NET.room.presence({acts: []});
   window.__seed = st.seed;
-  FACS.forEach(x => { ACTIVE[x] = true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; });
+  FACS.forEach(x => { ACTIVE[x] = st.act ? !!st.act[x] : true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; AILV[x] = (st.lv && st.lv[x]) || 'med'; });
   document.getElementById('over').style.display = 'none';
   auInit(); sfx('start'); if (paradeOn) stopParade();
   newGame(KEEPC[st.seed % KEEPC.length]); window.__seed = null;
@@ -3626,6 +3648,15 @@ async function netPump(){
 }
 setInterval(() => { if (NET.on) netPump(); }, 200);
 
+/* máy chơi cùng: số máy + độ khó (Dễ / Trung bình / Khó) */
+const RLV = [['easy', 'Dễ'], ['med', 'Trung bình'], ['hard', 'Khó']], RLT = v => (RLV.find(x => x[0] === v) || RLV[1])[1];
+let RBL = (() => { try { const a = JSON.parse(localStorage.getItem('rtb-bots') || 'null'); if (Array.isArray(a) && a.length && a.length <= 3) return a; } catch (e){} return ['med', 'med', 'med']; })();
+let NBL = []; const NKICK = new Set();
+function rbxHTML(id, L, min, max, names, ro){ return `<div class="rbx" id="${id}"><div class="bh"><b>🤖 Máy chơi cùng</b>${ro ? `<span class="n">${L.length}</span>` : `<button type="button" class="bb" data-bm="-" ${L.length <= min ? 'disabled' : ''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length >= max ? 'disabled' : ''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length ? `<div class="bl">${L.map((l, i) => `<span class="bc ${l}">${names[i] || ('Máy ' + (i + 1))}${ro ? `<em>${RLT(l)}</em>` : `<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>` : ''}</div>`; }
+function rbxBind(id, get, set, min, maxF){ const el = document.getElementById(id); if (!el) return;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (!b || b.disabled) return; e.stopPropagation(); const L = get().slice(); if (b.dataset.bm === '+' && L.length < maxF()) L.push(L.length ? L[L.length - 1] : 'med'); else if (b.dataset.bm === '-' && L.length > min) L.pop(); set(L); }, true);
+  el.addEventListener('change', e => { const s = e.target.closest('[data-bl]'); if (!s) return; const L = get().slice(); L[+s.dataset.bl] = s.value; set(L); }); }
+function botFacs(me){ return FACS.filter(x => x !== me); }
 function menuStep(st){
   let h = '';
   if (st === 'home' || (st === 'online' && !NET.room && typeof PeerRoom !== 'undefined')){
@@ -3634,6 +3665,7 @@ function menuStep(st){
       ${live ? '<button class="big" data-m="resume">▶ Tiếp tục ván</button>' : ''}
       <button class="big" data-m="n:mk">👥 Tạo phòng</button>
       <button data-m="bot">🤖 Chơi với máy</button>
+      ${rbxHTML('rbxm', RBL, 1, 3, botFacs(RFAC).map(x => MENU_F[x][0]))}
       <div class="hp-join"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào</button></div>
       ${NET.err ? `<div class="hp-err">${NET.err}</div>` : ''}
       <details class="hp-det"><summary>Tuỳ chỉnh khi chơi với máy</summary><label>Phe của bạn</label><select id="rfac">${FACS.map(f => `<option value="${f}" ${f === RFAC ? 'selected' : ''}>${MENU_F[f][0]}</option>`).join('')}</select></details>
@@ -3644,6 +3676,11 @@ function menuStep(st){
   else if (st === 'online' || st === 'room') h = netHTML(st);
   if (st === 'room') h = '<div class="hp rm">' + h + '</div>';
   menuEl.innerHTML = h;
+  rbxBind('rbxm', () => RBL, L => { RBL = L; try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); } catch (e){} menuStep('home'); }, 1, () => 3);
+  const rf = document.getElementById('rfac'); if (rf) rf.onchange = () => { RFAC = rf.value; try { localStorage.setItem('rtb-fac', RFAC); } catch (e){} menuStep('home'); };
+  rbxBind('rbxr', () => NBL, L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL}); menuStep('room'); }, 0, () => Math.max(0, 4 - netPeers().length));
+  menuEl.querySelectorAll('[data-nk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Mời người này ra khỏi phòng?')) return; NKICK.add(b.dataset.nk); NET.room.presence({kick: [...NKICK]}); menuStep('room'); });
+  menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL}}); menuStep('room'); });
 }
 function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; controls.autoRotate = true; controls.autoRotateSpeed = .45; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
 function hideMenu(){ document.body.classList.remove('inmenu'); menuEl.style.display = 'none'; controls.autoRotate = false; }
@@ -3659,7 +3696,9 @@ function showTip(f){ try{ if (localStorage.getItem('rtb_tip_'+f)) return; localS
   t.innerHTML = '<b>' + MENU_F[f][0] + '</b><ul>' + TIPS[f].map(x => '<li>' + x + '</li>').join('') + '</ul><u>Chạm để đóng</u>'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 14000); }
 function startPlay(f){
   auInit(); sfx('start'); if (paradeOn) stopParade();
-  FACS.forEach(x => { ACTIVE[x] = true; S.ai[x] = x !== f; AIFLAG[x] = x !== f; });
+  const bf = botFacs(f).slice(0, Math.max(1, RBL.length));
+  FACS.forEach(x => { ACTIVE[x] = x === f || bf.includes(x); S.ai[x] = x !== f; AIFLAG[x] = x !== f; AILV[x] = 'med'; });
+  bf.forEach((x, i) => { AILV[x] = RBL[i] || 'med'; });
   document.getElementById('over').style.display = 'none';
   const go = c => { newGame(c); gameStarted = true; document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); toast(`Bạn chơi ${MENU_F[f][0]}. Bấm "Hành động" để chọn việc.`); showTip(f); };
   if (f === 'cat'){ hideMenu(); cornerPick(go); } else go();

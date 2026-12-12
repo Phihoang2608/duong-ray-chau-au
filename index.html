@@ -166,6 +166,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .room-stack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .room-item{scroll-snap-align:start;display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:10px 12px}
 .room-item:hover{border-color:var(--line-2)}
+.room-item.sched{border-style:dashed;border-color:#F0C27A;background:linear-gradient(90deg,#FFF8EC,var(--card))}.room-sub .sat{color:#C2410C}.room-sub .cdn{font-variant-numeric:tabular-nums;color:#1D2A4A}.room-sech{grid-column:1/-1;font-weight:700;font-size:13px;color:#8a5a00;margin:8px 2px 2px}
 .room-thumb{width:62px;height:42px;border-radius:9px;overflow:hidden}
 .room-thumb img,.room-thumb svg{width:100%;height:100%;object-fit:cover;display:block}
 .room-info{min-width:0}
@@ -462,6 +463,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
             <button class="on" data-f="all">Tất cả</button>
             <button data-f="open">Đang chờ</button>
             <button data-f="play">Đang chơi</button>
+            <button data-f="sched">📅 Hẹn giờ</button>
           </div>
         </div>
         <div class="room-stack" id="roomList"></div>
@@ -773,6 +775,7 @@ $('#searchGame').addEventListener('input',e=>{ $('#gSearch').value=e.target.valu
 $('#gSearch').addEventListener('input',e=>{ $('#searchGame').value=e.target.value; $('#gSearchX').hidden=!e.target.value; renderGames(e.target.value); });
 $('#gSearchX').onclick=()=>{ $('#gSearch').value=''; $('#searchGame').value=''; $('#gSearchX').hidden=true; renderGames(''); $('#gSearch').focus(); };
 document.addEventListener('click',e=>{
+  if(!document.contains(e.target)||(e.target.closest&&e.target.closest('#msr,#hen-ov,#pbg-login'))) return;
   const s=e.target.closest('[data-soon]');
   if(s){ e.preventDefault(); toast('Trò chơi này đang hoàn thiện, sắp ra mắt!'); return; }
   const h=e.target.closest('[data-fav]');
@@ -786,35 +789,49 @@ document.addEventListener('click',e=>{
 });
 
 const ROOMS={};
-let FILTER='all';
+let FILTER='all', SCHED=[];
+function schAt(t){ const d=new Date(t); const k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' '+(k===0?'hôm nay':k===1?'ngày mai':k===2?'ngày kia':d.getDate()+'/'+(d.getMonth()+1)); }
+function schLeft(ms){ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); return h?h+' giờ '+m+' phút':m+':'+String(s).padStart(2,'0'); }
+function loadSched(){ const P=window.PBG; if(P&&P.sched&&P.user) P.sched.list().then(L=>{ SCHED=L||[]; renderRooms(); }); }
+setInterval(loadSched,30000); setTimeout(loadSched,2500); window.addEventListener('pbg-sched',()=>setTimeout(loadSched,800));
+setInterval(()=>{ document.querySelectorAll('#roomList .cdn[data-at]').forEach(e=>{ const l=+e.dataset.at-Date.now(); e.textContent=l>0?schLeft(l):'0:00'; }); },1000);
 const ONLINE={};
 const MYID='h'+Math.random().toString(36).slice(2,10);
 
 const PAGE_T=Date.now();
 function renderRooms(){
   const now=Date.now();
-  const list=Object.values(ROOMS).filter(r=>now-r._ts<45000).sort((a,b)=>(b.open-a.open)||((+b.n||0)-(+a.n||0))||(b._ts-a._ts));
+  const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&!r.hide).sort((a,b)=>(b.open-a.open)||((+b.n||0)-(+a.n||0))||(b._ts-a._ts));
   const open=list.filter(r=>r.open);
   $('#sRooms').textContent=open.length;
   $('#cRooms').textContent=list.length;
-  const shown=list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open));
-  if(!shown.length){
+  const shown=FILTER==='sched'?[]:list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open));
+  const live=new Set(list.map(r=>r.g+'|'+r.code));
+  const sch=(FILTER==='all'||FILTER==='sched')?SCHED.filter(x=>x.at>now-2*3600e3&&!live.has(x.g+'|'+x.code)):[];
+  const schHtml=sch.length?`<div class="room-sech">📅 Phòng hẹn giờ</div>`+sch.map(x=>{ const g=GAMES.find(y=>y.id===x.g); if(!g) return ''; const left=x.at-now;
+      return `<div class="room-item sched"><div class="room-thumb">${THUMBS[g.id]?THUMBS[g.id]():''}</div><div class="room-info"><div class="room-title"><span>${esc(x.code)}</span>${esc(g.title)}</div>
+      <div class="room-sub"><b class="sat">${schAt(x.at)}</b> · ${left>0?'còn <b class="cdn" data-at="'+x.at+'">'+schLeft(left)+'</b>':'đã đến giờ'} · ${esc(clean(x.host||''))}</div></div>
+      ${(window.PBG&&PBG.user&&x.uid===PBG.user.uid)?`<a class="room-act" href="games/${esc(x.g)}/index.html#mk-${esc(x.code)}" data-go="${esc(x.g)}">Mở phòng</a>`:`<a class="room-act" href="games/${esc(x.g)}/index.html#p-${esc(x.code)}~${+x.at}" data-go="${esc(x.g)}">Vào chờ</a>`}</div>`; }).join(''):'';
+  if(!shown.length&&FILTER==='sched'){
+    $('#roomList').innerHTML=schHtml||`<div class="room-empty">Chưa có phòng hẹn giờ nào.<br><small>Vào một game, chọn <b>📅 Hẹn giờ mở phòng</b> để đặt trước một bàn.</small></div>`;
+  } else if(!shown.length&&schHtml){ $('#roomList').innerHTML=schHtml;
+  } else if(!shown.length){
     $('#roomList').innerHTML=`<div class="room-empty">Chưa có phòng nào đang mở.<br><a class="btn-pill" style="display:inline-block;margin-top:8px" href="games/da-quy/index.html" data-go="da-quy">+ Tạo phòng Đá Quý ngay</a></div>`;
   } else {
     $('#roomList').innerHTML=shown.map(r=>{
       const g=GAMES.find(x=>x.id===r.g)||GAMES[0];
       const n=+r.n||0, mx=+r.max||5;
       const names=(Array.isArray(r.names)?r.names:[r.host]).map(clean).filter(Boolean);
-      const canJoin=r.open&&n<mx;
+      const canJoin=r.open&&n<mx; const sat=+r.sat||0;
       return `<div class="room-item">
         <div class="room-thumb">${THUMBS[g.id]?THUMBS[g.id]():''}</div>
         <div class="room-info">
           <div class="room-title"><span>${esc(r.code)}</span>${esc(g.title)}</div>
-          <div class="room-sub">${r.open?'Đang chờ':'Đang chơi'} (${n}/${mx}) · ${esc(names.join(', '))}</div>
+          <div class="room-sub">${sat&&r.open?`<b class="sat">📅 ${schAt(sat)}</b>${sat>now?' · còn <b class="cdn" data-at="'+sat+'">'+schLeft(sat-now)+'</b>':''} · `:''}${r.open?'Đang chờ':'Đang chơi'} (${n}/${mx}) · ${esc(names.join(', '))}</div>
         </div>
         <a class="room-act ${canJoin?'':'watch'}" href="${gameUrl(r.g,r.code,!canJoin)}" data-go="${esc(r.g)}">${canJoin?'Vào':'Xem'}</a>
       </div>`;
-    }).join('');
+    }).join('')+schHtml;
   }
 
   const P=window.PBG;
@@ -910,7 +927,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
 </script>
-<script src="core/account.js?v=27"></script>
+<script src="core/account.js?v=28"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -922,7 +939,7 @@ setTimeout(glLive,1500);
 /* phải đăng nhập mới được vào chơi; chưa đăng nhập vẫn xem web bình thường */
 (function(){
   const P=()=>window.PBG;
-  const isPlay=el=>{ if(!el) return null;
+  const isPlay=el=>{ if(!el||!document.contains(el)||el.closest('#msr,#hen-ov')) return null;
     const b=el.closest('[data-do]'); if(b) return b.dataset.do==='rules'?null:b;
     const a=el.closest('a[data-go],#sideGames a,.room-act,.hero-play'); if(a) return a;
     const c=el.closest('[data-open]'); if(c&&!el.closest('.g-rule,.g-heart,[data-fav]')) return el;

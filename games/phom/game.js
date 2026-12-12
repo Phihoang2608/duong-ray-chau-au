@@ -31,7 +31,7 @@ const PH = {
   isU(hand, eaten){ // 10 lá: bỏ 1 lá thì 9 lá còn lại đều nằm trong phỏm
     for (const x of hand){ if (eaten.includes(x)) continue; const rest=hand.filter(c=>c!==x); const s=PH.solve(rest,eaten); if (s && s.cnt===0) return x; } return null; },
   newGame(seats,t,prev){
-    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>PH_START), round:prev?prev.round:0, start:prev?prev.nextStart:0, log:prev?prev.log.slice(0,8):[]};
+    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>PH_START), round:prev?prev.round:0, start:prev?prev.nextStart:0, log:prev?prev.log.slice(0,8):[]};
     PH.deal(S,t); return S; },
   deal(S,t){
     const n=S.seats.length; S.round++; S.coins=S.coins.map(c=>c<=0?PH_START:c);
@@ -96,4 +96,9 @@ const PH = {
   },
   timeoutAction(S,seat){ return S.step==='draw'?{t:'draw'}:{t:'discard',c:PH.bestDiscard(S,seat)}; }
 };
+(function(){ const base=PH.botAction; PH.botAction=function(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med'; if(lv==='hard') return base(S,seat,t);
+  if(t-S.turnAt<800) return null; const R=Math.random(), H=S.hands[seat], E=S.eaten[seat];
+  const rnd=()=>{ const L=H.filter(c=>!E.includes(c)&&PH.solve(H.filter(x=>x!==c),E)); return L.length?L[Math.floor(Math.random()*L.length)]:PH.bestDiscard(S,seat); };
+  if(S.step==='draw'){ const c=PH.topDiscard(S); if(c!=null&&PH.canEat(H,E,c)&&R<(lv==='easy'?0.25:0.7)) return {t:'eat'}; return {t:'draw'}; }
+  if(R<(lv==='easy'?0.75:0.3)) return {t:'discard',c:rnd()}; return base(S,seat,t); }; })();
 if (typeof module!=='undefined') module.exports=PH;

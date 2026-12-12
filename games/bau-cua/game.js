@@ -4,7 +4,7 @@ const BC_CHIPS=[10,50,100,500];
 const BET_MS=20000, ROLL_MS=2600, SHOW_MS=5200, START=1000;
 const BC = {
   newGame(seats, t, prev){
-    const S={ tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>START),
+    const S={ tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>START),
       round:0, history:prev?prev.history.slice(0,12):[], log:[] };
     BC.newRound(S,t); return S;
   },
@@ -45,4 +45,8 @@ const BC = {
     return {t:'bet', s:Math.floor(Math.random()*6), v:chips[Math.floor(Math.random()*chips.length)]};
   }
 };
+(function(){ const base=BC.botAction; BC.botAction=function(S,seat,t){ const p=S.seats[seat]; if(!p||!p.bot||(p.lvl||'med')==='med') return base(S,seat,t);
+  if(t-S.phaseAt<1500+seat*500) return null; const placed=S.bets[seat].reduce((x,y)=>x+y,0);
+  if(p.lvl==='easy'){ const budget=Math.max(10,Math.floor(S.coins[seat]*0.18)); if(placed>=budget||S.coins[seat]<10) return {t:'ready'}; const ch=BC_CHIPS.filter(c=>c<=S.coins[seat]&&c<=budget-placed+10); if(!ch.length) return {t:'ready'}; return {t:'bet',s:Math.floor(Math.random()*6),v:ch[ch.length-1]}; }
+  const budget=Math.max(10,Math.floor(S.coins[seat]*0.04)); if(placed>=budget||S.coins[seat]<10) return {t:'ready'}; return {t:'bet',s:(seat*2+Math.floor(t/1e4))%6,v:10}; }; })();
 if (typeof module!=='undefined') module.exports=BC;

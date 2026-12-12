@@ -7,7 +7,7 @@ const BCY = {
   strength(h){ if(h.every(BCY.isFace)) return 100+BCY.top(h)/100; return h.reduce((a,c)=>a+BCY.pts(c),0)%10 + BCY.top(h)/100; },
   top(h){ return Math.max(...h.map(c=>BCY.SUITW[c&3]*13 + ((c>>2)===12?13:(c>>2)+1))); },
   label(h){ if(h.every(BCY.isFace)) return 'Ba tiên'; const p=h.reduce((a,c)=>a+BCY.pts(c),0)%10; return p===0?'Bù (0 nút)':p+' nút'; },
-  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, ante:prev?prev.ante:50, log:[]}; BCY.newRound(S,t); return S; },
+  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, ante:prev?prev.ante:50, log:[]}; BCY.newRound(S,t); return S; },
   newRound(S,t){ S.seats.forEach((p,i)=>{ if(p.bot&&S.coins[i]<S.ante){ S.coins[i]+=500; S.log.unshift(p.name+' được tiếp tế 500 phỉnh.'); } });
     S.out=S.seats.map((_,i)=>S.coins[i]<S.ante);                 // người thật hết phỉnh: ngồi ngoài cho tới khi mua thêm
     if(S.out.filter(x=>!x).length<2){ S.phase='wait'; S.phaseAt=t; S.res=null; S.open=S.seats.map(()=>false); S.hands=S.seats.map(()=>[]); S.pot=0; return; }
