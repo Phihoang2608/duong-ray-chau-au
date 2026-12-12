@@ -31,8 +31,8 @@ const BMUI=(()=>{
   function cycleFx(){ const o=['full','lite','off'], m=o[(o.indexOf(fxMode())+1)%3]; try{ localStorage.setItem('bm-fx',m); }catch(e){} applyFx(); Table.API.toast(FXN[m]); }
   applyFx();
   /* ---------- âm thanh ---------- */
-  const SND={ tach(){ if(!SFX.ok||!SFX.ok()) return; SFX.noise(.045,{vol:.38,freq:4200,q:2}); SFX.noise(.035,{vol:.22,freq:1700,q:1,at:.035}); SFX.tone(1900,.03,{type:'triangle',vol:.05,at:.002}); },
-    tinh(){ if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); },
+  const SND={ tach(){ if(SFX.cue&&SFX.cue('place'))return; if(!SFX.ok||!SFX.ok()) return; SFX.noise(.045,{vol:.38,freq:4200,q:2}); SFX.noise(.035,{vol:.22,freq:1700,q:1,at:.035}); SFX.tone(1900,.03,{type:'triangle',vol:.05,at:.002}); },
+    tinh(){ if(SFX.cue&&SFX.cue('ding'))return; if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); },
     pop(){ if(SFX.pop) SFX.pop(); } };
   /* ---------- hiệu ứng bay / nổi ---------- */
   const rectOf=sel=>{ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; };
@@ -214,7 +214,7 @@ const BMUI=(()=>{
   /* ---------- nhịp đồng hồ ---------- */
   function tickView(S,ME,api){ if(!root||S.phase!=='play'||S.step==='roundover') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000));
     if(left===lastSec) return; lastSec=left; root.querySelectorAll('.ckt').forEach(e=>e.textContent=left); root.querySelectorAll('.ckw').forEach(w=>w.classList.toggle('low',left<=10));
-    if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } }
+    if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ if(SFX.cue&&SFX.cue('tick')){} else SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } }
   function syncChatBadge(){ const u=document.getElementById('tb-unread'); const n=u&&u.style.display!=='none'?u.textContent:''; document.querySelectorAll('.bmcu').forEach(e=>{ e.textContent=n; e.style.display=n?'':'none'; }); }
   setInterval(syncChatBadge,700);
   /* ---------- bấm ---------- */
