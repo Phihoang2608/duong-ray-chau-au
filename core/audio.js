@@ -135,11 +135,11 @@ const LIB=(()=>{
   const buf={}, loading={}; let ready=false;
   function load(name){ if(buf[name]||loading[name]||!SFX.ctx) return; loading[name]=1;
     fetch(base+'sfx/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>SFX.ctx.decodeAudioData(b,ok,no))).then(d=>{ buf[name]=d; }).catch(()=>{ loading[name]=0; }); }
-  function play(list,{vol=1,at=0,rate=1}={}){
+  function play(list,{vol=1,at=0,rate=1,lp=0}={}){
     if(!SFX.ok()||!list||!list.length) return false;
     const have=list.filter(n=>buf[n]); if(!have.length) return false;
     const n=have[Math.floor(Math.random()*have.length)], c=SFX.ctx, s=c.createBufferSource(), g=c.createGain();
-    s.buffer=buf[n]; s.playbackRate.value=rate*(.95+Math.random()*.1); g.gain.value=vol; s.connect(g); g.connect(SFX.master); s.start(c.currentTime+at); return true; }
+    s.buffer=buf[n]; s.playbackRate.value=rate*(.95+Math.random()*.1); g.gain.value=vol; if(lp){ const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=lp; s.connect(f); f.connect(g); } else s.connect(g); g.connect(SFX.master); s.start(c.currentTime+at); return true; }
   /* nhạc nền */
   let mus=null, mg=null, mname=null;
   function music(){
@@ -149,17 +149,19 @@ const LIB=(()=>{
       mus=c.createBufferSource(); mus.buffer=d; mus.loop=true; mus.connect(mg); mus.start(); LIB.vol(); }).catch(()=>{ mname=null; }); }
   function vol(){ if(!mg||!SFX.ctx) return; const t=SFX.ctx.currentTime, want=(SFX._on!==false&&!document.hidden)?.3:0; mg.gain.cancelScheduledValues(t); mg.gain.setTargetAtTime(want,t,.6); }
   /* gắn vào SFX cũ: có file thì phát file, chưa có thì dùng tiếng tổng hợp */
-  const V={flip:.8,draw:.8,paper:.7,stone:.9,pop:.7,tick:.35,turn:.8,chime:.7,ding:.7,chimeSoft:.55,chatPing:.55,reward:.85,fanfare:1,whistle:.9,error:.8,hiss:.6,rumble:.85,horn:.8};
+  const SOFT={flip:3800,draw:3800,paper:3800};
+  const V={flip:.4,draw:.32,paper:.3,stone:.9,pop:.7,tick:.35,turn:.8,chime:.7,ding:.7,chimeSoft:.55,chatPing:.55,reward:.85,fanfare:1,whistle:.9,error:.8,hiss:.6,rumble:.85,horn:.8};
   Object.keys(MAP).forEach(k=>{ const o=SFX[k]; if(typeof o!=='function') return;
-    SFX[k]=function(...a){ if(this.ok() && play(MAP[k],{vol:V[k]||.8})) return; return o.apply(this,a); }; });
+    SFX[k]=function(...a){ if(this.ok() && play(MAP[k],{vol:V[k]||.8,lp:SOFT[k]||0})) return; return o.apply(this,a); }; });
   { const o=SFX.stone; SFX.stone=function(at=0,v=1){ if(this.ok() && play(MAP.stone,{vol:.9*v,at})) return; return o.call(this,at,v); }; }
   { const o=SFX.clack; SFX.clack=function(n){ if(this.ok() && MAP.stone.some(x=>buf[x])){ for(let i=0;i<n;i++) play(MAP.stone,{vol:.9,at:i*.16}); return; } return o.call(this,n); }; }
   /* tiếng theo tình huống: SFX.cue('bad') ... trả về true nếu đã phát bằng file */
   const CUE={ bad:()=>SET.pen, boom:()=>pick('hit',3).concat(pick('drop',2)), whoosh:()=>pick('card',5), slap:()=>pick('clk',3).concat(pick('card',2)),
     good:()=>SET.rew, ding:()=>SET.ntf, magic:()=>SET.swell.concat(SET.ntf), steal:()=>pick('toon',3), out:()=>SET.lose, tick:()=>SET.mclk,
     hide:()=>pick('toon',2), defuse:()=>SET.rew.concat(SET.ntf), shuffle:()=>pick('card',4), coin:()=>SET.rew, place:()=>K==='wood'?pick('wood',3):pick('clk',3) };
-  const CV={bad:.85,boom:1,whoosh:.75,slap:.9,good:.8,ding:.65,magic:.7,steal:.8,out:.9,tick:.3,hide:.7,defuse:.85,shuffle:.7,coin:.7,place:.85};
-  SFX.cue=function(n,o){ const l=CUE[n]; if(!l||!this.ok()) return false; return play(l(),Object.assign({vol:CV[n]||.8},o||{})); };
+  const SOFTC={whoosh:3800,slap:5000,shuffle:3800,hide:5000};
+  const CV={bad:.85,boom:1,whoosh:.35,slap:.6,good:.8,ding:.65,magic:.7,steal:.8,out:.9,tick:.3,hide:.7,defuse:.85,shuffle:.35,coin:.7,place:.85};
+  SFX.cue=function(n,o){ const l=CUE[n]; if(!l||!this.ok()) return false; return play(l(),Object.assign({vol:CV[n]||.8,lp:SOFTC[n]||0},o||{})); };
   SFX.win=function(){ if(!play(SET.win,{vol:1})) this.fanfare(); };
   SFX.lose=function(){ if(Date.now()-(this._lt||0)<3000) return; this._lt=Date.now(); if(!play(SET.lose,{vol:.95})) this.error(); };
   SFX.penalty=function(){ if(!play(SET.pen,{vol:.9})) this.error(); };
