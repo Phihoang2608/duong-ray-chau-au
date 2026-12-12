@@ -39,10 +39,10 @@
 <script src="../../core/themes.js?v=3"></script>
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/cards.js"></script>
-<script src="../../core/oval.js?v=7"></script>
-<script src="../../core/baiviet.js?v=20261212v1"></script>
-<script src="game.js?v=20261212v1"></script>
-<script src="ui.js?v=20261212v1"></script>
+<script src="../../core/oval.js?v=8"></script>
+<script src="../../core/baiviet.js?v=20261212v2"></script>
+<script src="game.js?v=20261212v2"></script>
+<script src="ui.js?v=20261212v2"></script>
 <script>
 const CSS=`.cn{max-width:980px;position:relative}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 10px;max-width:900px}
@@ -71,6 +71,25 @@ const CSS=`.cn{max-width:980px;position:relative}
 .cn-h.can::after{content:"";position:absolute;left:-30%;right:-30%;top:-15%;bottom:-25%}
 @keyframes cnp{50%{transform:translate(-50%,-86%) scale(1.18)}}
 .cn-h.mv{animation:cnm .5s cubic-bezier(.3,1.6,.5,1)}@keyframes cnm{from{transform:translate(-50%,-140%) scale(1.35)}}
+.cn-h.hid{visibility:hidden}
+html body.ov.ovt-ngua.ingame:not(.ov-keepbg){background:radial-gradient(120% 90% at 50% 0%,#3fae62 0%,#1f7a40 45%,#0f3d22 100%)!important;background-attachment:fixed!important}
+.cn-pl{background:rgba(6,40,20,.55)!important}
+.cn-board.shake{animation:cnshake .45s}@keyframes cnshake{15%{transform:translate(-9px,4px) rotate(-.6deg)}35%{transform:translate(9px,-5px) rotate(.6deg)}55%{transform:translate(-6px,-3px)}75%{transform:translate(5px,3px)}}
+#cn-fx{position:absolute;z-index:70;pointer-events:none}
+.cn-boom{position:absolute;width:0;height:0}
+.cn-boom::before{content:"";position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fde047 30%,rgba(255,120,0,.75) 55%,transparent 70%);animation:cnboom .55s ease-out forwards}
+@keyframes cnboom{from{transform:scale(.1);opacity:1}to{transform:scale(1.7);opacity:0}}
+.cn-boom i{position:absolute;left:0;top:0;font-style:normal;font-size:22px;color:var(--c);text-shadow:0 0 6px #fff;animation:cnstar .8s ease-out forwards}
+@keyframes cnstar{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(calc(-50% + var(--dx)*8),calc(-50% + var(--dy)*8)) scale(1.2) rotate(200deg);opacity:0}}
+.cn-boom b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:900 34px/1 "Baloo 2","Times New Roman",serif;color:#fff;-webkit-text-stroke:2px #c2410c;text-shadow:0 3px 0 #7c2d12,0 0 16px #fde047;animation:cnda .9s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
+@keyframes cnda{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}40%{transform:translate(-50%,-90%) scale(1.25) rotate(6deg)}80%{opacity:1}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
+.cn-fly{position:absolute;width:6.4%;height:8.64%;transform:translate(-50%,-74%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}.cn-fly svg{width:100%;height:100%;overflow:visible}
+.cn-ban{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:92%;padding:8px 18px;border-radius:999px;background:rgba(14,18,28,.92);color:#fff;font:bold clamp(13px,3.4vw,18px)/1.25 "Times New Roman",serif;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);animation:cnban 2.2s ease forwards}
+.cn-ban.good{background:linear-gradient(180deg,#fde047,#f59e0b);color:#3a2600;border-color:#fff}
+.cn-ban.bad{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
+@keyframes cnban{0%{transform:translateX(-50%) translateY(-30px) scale(.6);opacity:0}12%{transform:translateX(-50%) scale(1.08);opacity:1}20%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+#cn-hurt{position:fixed;inset:0;z-index:65;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 50px rgba(239,68,68,.85)}
+#cn-hurt.on{animation:cnhurt 1s ease-out}@keyframes cnhurt{0%{opacity:0}12%{opacity:1}35%{opacity:.35}50%{opacity:.9}100%{opacity:0}}
 .cn-ctl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:min(94vw,660px);box-sizing:border-box;margin-top:12px!important}
 .cn-d{width:var(--sz,48px);height:var(--sz,48px);box-sizing:border-box;padding:14%;border-radius:20%;background:linear-gradient(145deg,#fff,#e9e6dc);box-shadow:inset 0 -4px 6px rgba(0,0,0,.18),inset 0 3px 4px #fff,0 5px 12px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6%}
 .cn-d i{border-radius:50%}.cn-d i.p{background:radial-gradient(circle at 38% 32%,#555,#111 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}

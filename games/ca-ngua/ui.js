@@ -1,6 +1,6 @@
 /* ===================== GIAO DIỆN CỜ CÁ NGỰA ===================== */
 const CNUI=(()=>{
-  let root=null, main=null, dice=null, lastSeq=-1, lastOver=false, autoT=null, rollT=null, rollEnd=0, first=true;
+  let root=null, main=null, dice=null, fx=null, kickHide=null, lastSeq=-1, lastOver=false, autoT=null, rollT=null, rollEnd=0, first=true;
   // 52 ô vòng ngoài trên lưới 15×15, bắt đầu từ ô xuất phát của góc dưới trái
   const PATH=(()=>{ const p=[]; const seg=(x0,y0,dx,dy,n)=>{ for(let k=0;k<n;k++) p.push([x0+dx*k,y0+dy*k]); };
     seg(6,13,0,-1,5); seg(5,8,-1,0,6); seg(0,7,0,0,1); seg(0,6,1,0,6); seg(6,5,0,-1,6); seg(7,0,0,0,1); seg(8,0,0,1,6); seg(9,6,1,0,6); seg(14,7,0,0,1); seg(14,8,-1,0,6); seg(8,9,0,1,6); seg(7,14,0,0,1); seg(6,14,0,0,1); return p; })();
@@ -31,7 +31,7 @@ const CNUI=(()=>{
   }
   function render(S,ME,api){
     BV.css(); Oval.use('ngua');
-    if(!root){ document.getElementById('tb-game').innerHTML='<div class="ov-stage cn" id="cn"><div id="cn-main"></div><div id="cn-dice" class="cn-roll"></div></div>'; root=document.getElementById('cn'); main=document.getElementById('cn-main'); dice=document.getElementById('cn-dice'); root.addEventListener('click',onClick); }
+    if(!root){ document.getElementById('tb-game').innerHTML='<div class="ov-stage cn" id="cn"><div id="cn-main"></div><div id="cn-dice" class="cn-roll"></div><div id="cn-fx"></div><div id="cn-hurt"></div></div>'; root=document.getElementById('cn'); fx=document.getElementById('cn-fx'); main=document.getElementById('cn-main'); dice=document.getElementById('cn-dice'); root.addEventListener('click',onClick); }
     const fresh=S.last&&S.last.seq!==lastSeq, newRoll=fresh&&S.last.k==='roll'&&!first&&api.now()<S.rollUntil;
     const rolling=newRoll||Date.now()<rollEnd;
     const t=api.now(), my=!S.over&&S.turn===ME, left=Math.min(30,Math.max(0,30-Math.floor((t-S.turnAt)/1000)));
@@ -41,9 +41,11 @@ const CNUI=(()=>{
       cells+=`<div class="cn-c ${st>=0?'start':''} ${gate?'gate':''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;--c:${CN_COL[st>=0?st:gate?(own+1)%4:own]}">${st>=0?'★':''}</div>`; });
     for (let q=0;q<4;q++){ for (let k=0;k<6;k++){ const [x,y]=HOME[q](k); cells+=`<div class="cn-c home ${k>=2?'goal':''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;--c:${CN_COL[q]}">${k+1}</div>`; }
       const used=S.quad.indexOf(q); cells+=`<div class="cn-st ${used<0?'off':''}" style="left:${STC[q][0]/15*100}%;top:${STC[q][1]/15*100}%;--c:${CN_COL[q]}">${HORSE(CN_COL[q],'wm')}<span>${used>=0?api.esc(S.seats[used].name):''}</span></div>`; }
+    if (fresh&&S.last.k==='move'&&S.last.kick&&!first) kickHide={s:S.last.kick.s,h:S.last.kick.h,until:Date.now()+1050};
     let hs='';
     S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++){ const [x,y]=xy(S,s,h), can=!rolling&&my&&s===ME&&S.phase==='move'&&S.moves.includes(h), mv=fresh&&S.last.k==='move'&&S.last.seat===s&&S.last.h===h;
-      hs+=`<div class="cn-h ${can?'can':''} ${mv?'mv':''} ${S.horses[s][h]>=53?'done':''}" data-h="${can?h:''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;z-index:${10+Math.round(y*2)}">${HORSE(CN_COL[S.quad[s]])}</div>`; } });
+      const hid=kickHide&&kickHide.s===s&&kickHide.h===h&&Date.now()<kickHide.until;
+      hs+=`<div class="cn-h ${hid?'hid':''} ${can?'can':''} ${mv?'mv':''} ${S.horses[s][h]>=53?'done':''}" data-h="${can?h:''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;z-index:${10+Math.round(y*2)}">${HORSE(CN_COL[S.quad[s]])}</div>`; } });
     const st=S.over?api.esc(S.note):rolling?api.esc(S.seats[roller].name)+' đang tung xúc xắc…':S.phase==='roll'?(my?'Lượt bạn — tung xúc xắc':'Chờ '+api.esc(S.seats[S.turn].name)+' tung xúc xắc…'):(my?'Bạn tung được '+S.die+' — chạm con ngựa đang sáng để đi':api.esc(S.seats[S.turn].name)+' tung được '+S.die);
     const canRoll=my&&S.phase==='roll'&&!rolling;
     main.innerHTML=`<div class="cn-pls">${S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}"><i></i><b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}<span>${S.horses[i].filter(x=>x>=53).length}/4 về đích${S.scores[i]?' · thắng '+S.scores[i]:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:''}</div>`).join('')}</div>
@@ -52,12 +54,30 @@ const CNUI=(()=>{
     Oval.side(S,ME,api,{rowsTab:'Về đích', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.horses[i].filter(x=>x>=53).length+'/4', i===ME]), log:S.log});
     if (fresh){ lastSeq=S.last.seq;
       if (S.last.k==='roll'){ if(newRoll) startRoll(S,api); if(S.last.none&&S.last.seat===ME) setTimeout(()=>api.toast('Tung được '+S.last.d+' — không có nước đi'),CN_ROLL_MS); }
-      else if(!first){ SFX.pop(); setTimeout(()=>SFX.pop(),90); if(S.last.kick){ SFX.rumble&&SFX.rumble(); api.toast(api.esc(S.seats[S.last.seat].name)+' đá ngựa của '+api.esc(S.seats[S.last.kick.s].name)+' về chuồng!',S.last.seat===ME); } if(S.last.to>=53) SFX.ding&&SFX.ding(); }
+      else if(!first){ SFX.pop(); setTimeout(()=>SFX.pop(),90); if(S.last.kick) kickFx(S,ME,api); if(S.last.to>=53) SFX.ding&&SFX.ding(); }
       if(!S.over&&S.turn===ME&&S.phase==='roll') setTimeout(()=>SFX.turn(),Math.max(0,S.rollUntil-api.now())); }
     first=false;
     clearTimeout(autoT); if (my&&S.phase==='move'&&S.moves.length===1) autoT=setTimeout(()=>{ const T=window.__S; if(T&&!T.over&&T.turn===ME&&T.phase==='move'&&T.seq===S.seq) api.act({t:'move',h:T.moves[0]}); },Math.max(900,S.rollUntil-api.now()+900));
     if (S.over && !lastOver){ lastOver=true; setTimeout(()=>api.modal(S.winner===ME?'Bạn thắng!':api.esc(S.seats[S.winner].name)+' thắng!',`<p>${api.esc(S.note)}</p><table class="rt"><tr><th>Người chơi</th><th>Ngựa về đích</th><th>Số ván thắng</th></tr>${S.seats.map((p,i)=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(p.name,i)} ${api.esc(p.name)}</td><td>${S.horses[i].filter(x=>x>=53).length}/4</td><td>${S.scores[i]}</td></tr>`).join('')}</table>`,[{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp',pri:1,f:()=>api.rematch()},{t:'Xem bàn'}]),900); if(S.winner===ME){ SFX.fanfare(); FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
+  }
+  /* hiệu ứng đá ngựa: nổ tại ô, ngựa bị đá bay về chuồng, băng chữ; mình đá thì pháo giấy, mình bị đá thì chớp đỏ + rung */
+  function kickFx(S,ME,api){
+    const L=S.last, K=L.kick, b=main.querySelector('.cn-board'); if(!b) return; const rb=b.getBoundingClientRect(), rr=root.getBoundingClientRect();
+    fx.style.cssText=`left:${rb.left-rr.left}px;top:${rb.top-rr.top}px;width:${rb.width}px;height:${rb.height}px`;
+    const pc=([x,y])=>[(x+.5)/15*100,(y+.5)/15*100], A=pc(xy(S,L.seat,L.h)), B=pc(xy(S,K.s,K.h)), col=CN_COL[S.quad[K.s]];
+    const mine=L.seat===ME, hurt=K.s===ME, me=mine?'good':hurt?'bad':'';
+    const txt=mine?'Bạn đá ngựa của '+api.esc(S.seats[K.s].name)+' về chuồng!':hurt?api.esc(S.seats[L.seat].name)+' đá ngựa của bạn về chuồng!':api.esc(S.seats[L.seat].name)+' đá ngựa của '+api.esc(S.seats[K.s].name)+'!';
+    let stars=''; for(let k=0;k<10;k++){ const a=k/10*6.283, d=9+Math.random()*7; stars+=`<i style="--dx:${Math.cos(a)*d}%;--dy:${Math.sin(a)*d}%;--c:${k%2?'#fde047':col}">★</i>`; }
+    fx.innerHTML=`<div class="cn-boom" style="left:${A[0]}%;top:${A[1]}%">${stars}<b>ĐÁ!</b></div><div class="cn-fly" style="left:${A[0]}%;top:${A[1]}%">${HORSE(col)}</div><div class="cn-ban ${me}">${txt}</div>`;
+    const fly=fx.querySelector('.cn-fly'), mx=(A[0]+B[0])/2, my=Math.min(A[1],B[1])-22;
+    try{ fly.animate([{left:A[0]+'%',top:A[1]+'%',transform:'translate(-50%,-74%) rotate(0) scale(1)'},{left:mx+'%',top:my+'%',transform:'translate(-50%,-74%) rotate(420deg) scale(1.9)',offset:.5},{left:B[0]+'%',top:B[1]+'%',transform:'translate(-50%,-74%) rotate(720deg) scale(1)'}],{duration:1000,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
+    b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500);
+    try{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:-180,q:1}); SFX.rumble&&SFX.rumble(); }catch(e){}
+    if (mine){ setTimeout(()=>{ try{ SFX.reward&&SFX.reward(); }catch(e){} },250); try{ FX.confetti(rb.left+rb.width*A[0]/100, rb.top+rb.height*A[1]/100, 90); }catch(e){} }
+    else if (hurt){ const h=document.getElementById('cn-hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); try{ navigator.vibrate&&navigator.vibrate([90,50,140]); }catch(e){} setTimeout(()=>{ try{ (SFX.lose||SFX.error||SFX.chime)(); }catch(e){} },300); }
+    clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },2300);
+    setTimeout(()=>{ const T=window.__S; if(T&&Date.now()>=rollEnd) { const e=main.querySelector('.cn-h.hid'); if(e) e.classList.remove('hid'); } },1060);
   }
   function tickView(S,ME,api){ if(!root||S.over) return; const e=root.querySelector('[data-ovtm]'); if(e) e.textContent=Math.min(30,Math.max(0,30-Math.floor((api.now()-S.turnAt)/1000))); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me(); if(S.turn!==ME||Date.now()<rollEnd) return;
