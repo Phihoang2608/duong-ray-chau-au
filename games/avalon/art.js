@@ -22,7 +22,7 @@ const AVART=(()=>{
     oberon:'Phe Mordred nhưng làm việc một mình: bạn không biết đồng bọn và họ cũng không biết bạn. Merlin vẫn nhìn thấy bạn.',
     minion:'Phe Mordred. Bạn biết đồng bọn (trừ Oberon). Hãy làm nhiệm vụ thất bại mà không bị lộ.'
   };
-  const AS='assets/',VQ='?v=1';
+  const AS='assets/',VQ='?v=2';
   const file=(r,i)=>r==='servant'?'servant'+((i||0)%2+1):r;
   const img=(n,c)=>'<img class="'+(c||'')+'" src="'+AS+n+'.webp'+VQ+'" alt="">';
   const card=(r,cls,i)=>'<div class="av-rcard '+(cls||'')+'">'+img(file(r,i))+'<small>'+(AV.isEvil(r)?'Phe Mordred':'Phe Chính Nghĩa')+'</small></div>';
