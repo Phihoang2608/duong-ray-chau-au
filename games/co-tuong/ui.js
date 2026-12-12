@@ -15,7 +15,7 @@ const XQUI=(()=>{
     move(){ SFX.stone(0,.9); },
     cap(){ SFX.stone(0,1); SFX.stone(.06,.8); SFX.noise(.08,{vol:.18,freq:900,q:.8}); },
     check(){ SFX.tone(880,.12,{type:'triangle',vol:.14}); SFX.tone(1175,.2,{type:'triangle',vol:.12,at:.1}); },
-    win(){ SFX.fanfare(); }, lose(){ [392,349,311].forEach((f,i)=>SFX.tone(f,.5,{type:'triangle',vol:.14,at:i*.22,slide:f*.9})); }, draw(){ SFX.chime(); }
+    win(){ SFX.fanfare(); }, lose(){ SFX.lose(); }, draw(){ SFX.chime(); }
   };
   const isRed=ch=>ch!=='.'&&ch===ch.toUpperCase();
   const KIND={K:1,A:2,B:3,N:4,R:5,C:6,P:7};
