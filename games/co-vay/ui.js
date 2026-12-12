@@ -7,7 +7,7 @@ const GOUI=(()=>{
   const reduced=()=>{ try{ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
   const SND={
     put(){ SFX.stone(0,1); }, cap(n){ SFX.stone(0,1); for(let i=0;i<Math.min(n,4);i++) SFX.stone(.07+i*.05,.7); },
-    pass(){ SFX.flip(); }, win(){ SFX.fanfare(); }, lose(){ [392,349,311].forEach((f,i)=>SFX.tone(f,.5,{type:'triangle',vol:.14,at:i*.22,slide:f*.9})); }, draw(){ SFX.chime(); } };
+    pass(){ SFX.flip(); }, win(){ SFX.fanfare(); }, lose(){ SFX.lose(); }, draw(){ SFX.chime(); } };
   const xy=(N,p)=>({x:M+(p%N)*CELL, y:M+((p/N)|0)*CELL});
   const hoshi=N=>{ const a=N===9?[2,4,6]:N===13?[3,6,9]:[3,9,15]; const o=[]; if(N===9){ [[2,2],[6,2],[2,6],[6,6],[4,4]].forEach(q=>o.push(q)); } else a.forEach(r=>a.forEach(c=>o.push([c,r]))); return o; };
   const side=N=>M*2+(N-1)*CELL;
