@@ -130,6 +130,13 @@ main{padding-bottom:96px}
 .instbtn{bottom:calc(78px + env(safe-area-inset-bottom));right:12px;padding:10px 16px}
 .insthelp{bottom:calc(130px + env(safe-area-inset-bottom))}
 }
+.slin{width:100%;font-size:19px;padding:16px 18px;border:2px solid var(--pri);border-radius:16px;background:#fff;font-family:inherit;outline:none}
+.slres{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.slc{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fafaff}
+.sli{flex:none;display:inline-flex}
+.slt{min-width:0}.sln{font-size:16px;font-weight:400;overflow-wrap:anywhere}
+.sls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sls b{background:var(--lav);color:var(--pri);padding:6px 12px;border-radius:10px;font-size:20px;font-weight:700}
 </style>
 </head>
 <body>
@@ -710,12 +717,15 @@ function viewSleeves(){
   const sizes=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length||a.localeCompare(b));
   const L=all.filter(c=>(!q||fold(c.name+" "+c.kw+" "+c.zh).includes(q))&&(!o.sz||slSizes(c).includes(o.sz))).sort((a,b)=>a.name.localeCompare(b.name));
   const none=S.cat.filter(c=>!slSizes(c).length&&(c.vnd>0||c.cny>0||c.smin>0)).length;
-  return head("Tra cứu sleeves",`${all.length} game đã có kích cỡ bọc bài, ${sizes.length} cỡ khác nhau`)+
-  `<div class="card"><div class="ch"><h3>Mua bọc theo cỡ</h3><span class="pill">Bấm một cỡ để lọc</span></div>
-  <div class="wrap"><table class="ts cc tg"><thead><tr><th>Kích cỡ</th><th class="r">Số game</th><th>Game dùng cỡ này</th></tr></thead><tbody>${sizes.map(s=>`<tr class="${o.sz===s?"odon":""}"><td><a class="lk" data-slsz="${esc(s)}" style="cursor:pointer"><b>${esc(s)}</b></a></td><td class="r">${grp[s].length}</td><td class="sm">${esc(grp[s].slice(0,6).map(c=>c.name.trim()).join(", "))}${grp[s].length>6?`, và ${grp[s].length-6} game khác`:""}</td></tr>`).join("")}</tbody></table></div></div>
-  <div class="card"><div class="tools"><input id="slq" placeholder="Gõ tên game" value="${esc(o.q)}">${o.sz?`<span class="pill">Đang lọc: ${esc(o.sz)}</span><a class="lk" data-slsz="${esc(o.sz)}" style="cursor:pointer">Bỏ lọc</a>`:""}</div>
-  <div class="wrap"><table class="ts cc tg"><thead><tr><th>Tên game</th><th>Kích cỡ sleeves</th><th>Xem trên BGG</th></tr></thead><tbody>${L.map(c=>`<tr><td class="gname"><span style="display:inline-flex;align-items:center;gap:10px">${gimg(c)}${esc(c.name.trim())}</span></td><td class="k kk"><b>${esc(slSizes(c).join("  ·  "))}</b></td><td>${c.bgg&&safe(c.bgg)?`<a class="lk" href="${esc(c.bgg)}" target="_blank" rel="noopener">Mở link</a>`:""}</td></tr>`).join("")||'<tr><td colspan="3" class="mut">Không có game nào khớp.</td></tr>'}</tbody></table></div>
-  ${none?`<div class="mut sm" style="margin-top:10px">${none} game có giá nhưng chưa có kích cỡ sleeves.</div>`:""}</div>`;
+  const res=L.slice(0,o.q?60:12);
+  return head("Tra sleeves","Gõ tên game là hiện ngay cỡ bọc bài")+
+  `<div class="card slbig"><input id="slq" class="slin" placeholder="Gõ tên game, ví dụ: Splendor" value="${esc(o.q)}" autocomplete="off">
+  ${o.sz?`<div style="margin-top:10px"><span class="pill">Đang lọc cỡ: ${esc(o.sz)}</span> <a class="lk" data-slsz="${esc(o.sz)}" style="cursor:pointer">Bỏ lọc</a></div>`:""}
+  <div class="slres">${res.map(c=>`<div class="slc"><span class="sli">${gimg(c)}</span><div class="slt"><div class="sln">${esc(c.name.trim())}</div><div class="sls">${slSizes(c).map(x=>`<b>${esc(x)}</b>`).join("")}</div></div></div>`).join("")||'<div class="mut" style="padding:14px 4px">Không có game nào khớp. Thử gõ ngắn hơn hoặc tên tiếng Anh.</div>'}</div>
+  ${!o.q&&L.length>12?`<div class="mut sm" style="margin-top:10px">Đang hiện 12 game đầu. Gõ tên để tìm trong ${L.length} game.</div>`:""}
+  ${none?`<div class="mut sm" style="margin-top:6px">${none} game có giá nhưng chưa có kích cỡ sleeves.</div>`:""}</div>
+  <div class="card"><div class="ch"><h3>Mua bọc theo cỡ</h3><span class="pill">Bấm một cỡ để lọc</span></div>
+  <div class="wrap"><table class="ts cc tg"><thead><tr><th>Kích cỡ</th><th class="r">Số game</th><th>Game dùng cỡ này</th></tr></thead><tbody>${sizes.map(s=>`<tr class="${o.sz===s?"odon":""}"><td><a class="lk" data-slsz="${esc(s)}" style="cursor:pointer"><b>${esc(s)}</b></a></td><td class="r">${grp[s].length}</td><td class="sm">${esc(grp[s].slice(0,6).map(c=>c.name.trim()).join(", "))}${grp[s].length>6?`, và ${grp[s].length-6} game khác`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 /* ---- biên lợi nhuận ---- */
 function avgSold(name){const a=S.sales.filter(r=>r.sold&&fold(r.name.trim())===fold(name.trim()));return a.length?Math.round(sum(a,r=>r.rev)/a.length):0}
