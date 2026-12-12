@@ -49,7 +49,7 @@ const SHUI=(()=>{
     const key=S.gid+':'+S.stage+':'+S.pol.length+':'+S.track+':'+S.lg.length; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='vres') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=-1; }
     const [ttl,sub,tmr]=head(S), meRole=ME>=0?S.role[ME]:null; const k=ME>=0?SH.know(S,ME):{};
     DD.setTimer(false,0);
-    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.img(A.portrait(meRole,ME).slice(7,-5),'avi')+'<span>'+SH.RN[meRole]+'</span></button>':'');
+    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+'<img class="avi" src="'+A.portrait(meRole,ME)+'" alt="">'+'<span>'+SH.RN[meRole]+'</span></button>':'');
     h+=tracks(S); h+=DD.note(esc,S.lg[0]||'',S.lg[1]&&!over?S.lg[1]:''); h+=panel(S,ME,esc);
     if(ME>=0&&!over&&SH.isFas(meRole)&&Object.keys(k).length){ h+=DD.pn('Đồng bọn của bạn: <b>'+Object.keys(k).map(i=>esc(NAME(S,i))+' ('+(k[i]==='hit'?'Nhà Độc Tài':'Phe Độc Tài')+')').join(', ')+'</b>','info'); }
     else if(ME>=0&&!over&&meRole==='hit'&&S.N>6) h+=DD.pn('Bạn không biết đồng bọn là ai, nhưng họ biết bạn.','info');
