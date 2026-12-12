@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị · 1 Ván Board Game</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1410;--bg2:#2a1f17;--card:#33261c;--line:#5a4430;--gold:#e8b85a;--ink:#f6ead8;--mut:#bba68b;--red:#ff7a6a;--grn:#79d68f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#3a2a1c,transparent),var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+header h1{font:800 18px "Be Vietnam Pro";margin:0;color:var(--gold);letter-spacing:.02em}header .sp{flex:1}header a{color:var(--mut);text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.st b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums}.st span{font-size:12.5px;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}input,select{background:#1e1712;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit}input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{background:var(--gold);color:#2a1a08;border:0;border-radius:10px;padding:9px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}button.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}button.red{background:var(--red);color:#2a0a05}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(90,68,48,.55);font-size:14px}th{color:var(--mut);font-weight:600;font-size:12.5px;background:rgba(0,0,0,.2)}
+tr.u{cursor:pointer}tr.u:hover td{background:rgba(232,184,90,.07)}td.n{font-variant-numeric:tabular-nums;text-align:right}th.n{text-align:right}
+.ban{color:var(--red);font-weight:700;font-size:12px}.ok0{color:var(--red)}.pos{color:var(--grn)}.neg{color:var(--red)}
+.msg{max-width:520px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}.msg code{background:#1e1712;padding:2px 6px;border-radius:6px;user-select:all}
+#det{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:9}#det.on{display:flex}
+#det .box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:min(720px,100%);padding:18px}
+#det h2{margin:0 0 4px;color:var(--gold);font-size:20px}#det .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+small{color:var(--mut)}
+</style></head><body>
+<header><h1>Quản trị 1 Ván Board Game</h1><span class="sp"></span><span id="who"></span><a href="../index.html">← Về trang chủ</a></header>
+<main id="app"><div class="msg">Đang tải…</div></main>
+<div id="det"><div class="box" id="detBox"></div></div>
+<script src="../core/wsmqtt.js?v=2"></script>
+<script src="../core/account.js?v=33"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('vi-VN'), when=t=>t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'—';
+const API=()=>window.PBG_API;
+async function call(path,body){ const tok=await PBG.user.getIdToken(); const r=await fetch(API()+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:body?JSON.stringify(body):undefined}); const j=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(j.err||r.status),{st:r.status,j}); return j; }
+let Q='', ORD='seen';
+async function boot(){
+  if(!API()) return $('#app').innerHTML='<div class="msg"><h2>Máy chủ chưa bật</h2><p>Trang quản trị cần máy chủ riêng (Cloudflare Worker) đang chạy.</p></div>';
+  if(!window.PBG||!PBG.user) return $('#app').innerHTML='<div class="msg"><h2>Đăng nhập</h2><p>Đăng nhập bằng tài khoản quản trị để tiếp tục.</p><button onclick="PBG.login()">Đăng nhập</button></div>';
+  $('#who').textContent=(PBG.prof&&PBG.prof.name)||PBG.user.email||'';
+  let w; try{ w=await call('/api/whoami',{}); }catch(e){ return $('#app').innerHTML='<div class="msg"><h2>Không nối được máy chủ</h2><p>'+esc(e.message)+'</p></div>'; }
+  if(!w.admin) return $('#app').innerHTML=`<div class="msg"><h2>Chưa có quyền quản trị</h2><p>Tài khoản này chưa được cấp quyền. Gửi mã dưới đây cho người cài máy chủ để thêm vào danh sách quản trị:</p><p><code>${esc(w.uid)}</code></p><p><small>${esc(w.email)}</small></p></div>`;
+  $('#app').innerHTML=`<div class="stats" id="stats"></div>
+    <div class="bar"><input id="q" placeholder="Tìm tên hoặc mã người chơi" aria-label="Tìm người chơi" style="flex:1;min-width:200px"><select id="o" aria-label="Sắp xếp"><option value="seen">Mới hoạt động</option><option value="xu">Nhiều xu nhất</option></select><button class="gh" id="rf">Tải lại</button></div>
+    <table><thead><tr><th>Người chơi</th><th class="n">Xu</th><th class="n">EXP</th><th>Hoạt động</th><th>Tạo lúc</th></tr></thead><tbody id="rows"></tbody></table>`;
+  $('#q').oninput=()=>{ Q=$('#q').value; clearTimeout(boot.t); boot.t=setTimeout(load,300); }; $('#o').onchange=()=>{ ORD=$('#o').value; load(); }; $('#rf').onclick=load;
+  load(); }
+async function load(){
+  const [s,u]=await Promise.all([call('/api/admin/stats'),call('/api/admin/users?q='+encodeURIComponent(Q)+'&o='+ORD)]);
+  $('#stats').innerHTML=[['Người chơi',s.users],['Hoạt động 24 giờ',s.active24h],['Tổng xu đang có',s.totalXu],['Xu phát ra hôm nay',s.earnedToday],['Giao dịch bị chặn 24 giờ',s.capped24h],['Tài khoản bị khoá',s.banned]].map(([t,v])=>`<div class="st"><b>${fmt(v)}</b><span>${t}</span></div>`).join('');
+  $('#rows').innerHTML=u.rows.length?u.rows.map(r=>`<tr class="u" tabindex="0" data-u="${esc(r.uid)}"><td>${esc(r.av&&r.av.length<4?r.av:'')} ${esc(r.name||'(chưa đặt tên)')} ${r.banned?'<span class="ban">ĐÃ KHOÁ</span>':''}<br><small>${esc(r.uid)}</small></td><td class="n">${fmt(r.xu)}</td><td class="n">${fmt(r.xp)}</td><td>${when(r.seen)}</td><td>${when(r.created)}</td></tr>`).join(''):'<tr><td colspan="5">Không có ai khớp.</td></tr>';
+  document.querySelectorAll('tr.u').forEach(tr=>{ tr.onclick=()=>detail(tr.dataset.u); tr.onkeydown=e=>{ if(e.key==='Enter') detail(tr.dataset.u); }; }); }
+async function detail(uid,res){ const d=res||await call('/api/admin/user?uid='+encodeURIComponent(uid)); const u=d.user;
+  $('#detBox').innerHTML=`<h2>${esc(u.name||'(chưa đặt tên)')} ${u.banned?'<span class="ban">ĐÃ KHOÁ</span>':''}</h2><small>${esc(u.uid)}</small>
+    <div class="row"><b style="font-size:22px;color:var(--gold)">${fmt(u.xu)} xu</b><span>· ${fmt(u.xp)} EXP</span></div>
+    <div class="row"><input id="nx" type="number" min="0" value="${u.xu}" aria-label="Số xu mới" style="width:140px"><input id="why" placeholder="Lý do (bắt buộc)" aria-label="Lý do" style="flex:1;min-width:160px"><button id="sx">Đặt số xu</button></div>
+    <div class="row"><button class="${u.banned?'gh':'red'}" id="bn">${u.banned?'Mở khoá tài khoản':'Khoá cộng xu'}</button><span class="sp" style="flex:1"></span><button class="gh" id="cl">Đóng</button></div>
+    <table><thead><tr><th>Lúc</th><th>Nội dung</th><th class="n">Xu</th><th class="n">EXP</th></tr></thead><tbody>${d.tx.map(t=>`<tr><td>${when(t.t)}</td><td>${esc(t.why)}${t.ok?'':' <span class="ok0">(bị giới hạn)</span>'}</td><td class="n ${t.n>0?'pos':t.n<0?'neg':''}">${t.n>0?'+':''}${fmt(t.n)}</td><td class="n">${t.xp?'+'+fmt(t.xp):''}</td></tr>`).join('')||'<tr><td colspan="4">Chưa có giao dịch.</td></tr>'}</tbody></table>`;
+  $('#det').classList.add('on');
+  $('#cl').onclick=()=>$('#det').classList.remove('on');
+  $('#sx').onclick=async()=>{ const why=$('#why').value.trim(); if(!why) return $('#why').focus(); if(!confirm('Đặt số xu của '+(u.name||u.uid)+' thành '+fmt($('#nx').value)+'?')) return; detail(uid,await call('/api/admin/user',{uid,xu:+$('#nx').value,why})); load(); };
+  $('#bn').onclick=async()=>{ if(!confirm(u.banned?'Mở khoá tài khoản này?':'Khoá tài khoản này? Họ sẽ không được cộng thêm xu/EXP.')) return; detail(uid,await call('/api/admin/user',{uid,banned:!u.banned})); load(); }; }
+$('#det').onclick=e=>{ if(e.target.id==='det') $('#det').classList.remove('on'); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('#det').classList.remove('on'); });
+(function wait(n){ if(window.PBG&&PBG.auth&&(PBG.authReady||n>40)) return boot(); if(window.PBG&&PBG.auth&&PBG.auth.onAuthStateChanged&&!wait.h){ wait.h=1; PBG.auth.onAuthStateChanged(()=>setTimeout(boot,300)); } setTimeout(()=>wait(n+1),250); })(0);
+</script></body></html>

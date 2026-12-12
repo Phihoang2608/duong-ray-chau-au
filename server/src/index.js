@@ -24,7 +24,8 @@ export function match(pattern, topic) {
   }
   return a.length === b.length;
 }
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' };
+export { Bank } from './bank.js';
 
 export default {
   async fetch(req, env) {
@@ -37,6 +38,7 @@ export default {
       if (!ns) return new Response('Thiếu ns', { status: 400, headers: CORS });
       return env.HUB.get(env.HUB.idFromName(ns)).fetch(req);
     }
+    if (url.pathname.startsWith('/api/')) return env.BANK.get(env.BANK.idFromName('bank-v1')).fetch(req);
     return new Response('Không có', { status: 404, headers: CORS });
   }
 };

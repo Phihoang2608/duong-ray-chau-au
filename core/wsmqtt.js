@@ -6,6 +6,8 @@
   // Địa chỉ máy chủ riêng. Để trống = chưa bật (chỉ dùng MQTT công cộng).
   const SERVER = window.PBG_SERVER_WS || '';
   window.PBG_WS = SERVER;
+  // API ngân hàng xu cùng máy chủ: wss://host/ws -> https://host
+  if (SERVER && !window.PBG_API) window.PBG_API = SERVER.replace(/^ws(s?):/,'http$1:').replace(/\/ws(\?.*)?$/,'');
   const nsOf = t => { const p=String(t||'').split('/');
     if (p[0]==='duongraychauau'&&p[1]==='v3'&&p[2]&&p[2]!=='+'&&p[2]!=='#') return 'room:'+p[2];
     if (p[0]==='duongraychauau'&&p[1]==='v3hub') return 'hub';

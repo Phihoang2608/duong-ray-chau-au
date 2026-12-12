@@ -9,3 +9,16 @@ class_name = "Hub"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Hub"]
+
+[[durable_objects.bindings]]
+name = "BANK"
+class_name = "Bank"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Bank"]
+
+[vars]
+FB_PROJECT = "phiboardgames"
+ADMIN_UIDS = ""
+ADMIN_EMAILS = ""

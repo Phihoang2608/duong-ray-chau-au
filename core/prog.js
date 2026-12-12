@@ -371,11 +371,36 @@
   const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'<span></span>',r.xp?`<span>${IC('i-exp',18)}+${r.xp} EXP</span>`:'<span></span>'].join(' ');
 
   /* ---------- VÍ XU: mọi khoản cộng/trừ đi qua đây và được ghi vào lịch sử ---------- */
-  function wallet(n,why){ n=Math.round(+n||0); if(!n) return; const g=G(); g.xu=Math.max(0,(g.xu||0)+n); g.xl=Array.isArray(g.xl)?g.xl:[]; g.xl.unshift({t:NOW(),n,w:String(why||'').slice(0,60)}); if(g.xl.length>40) g.xl.length=40; }
+  function wallet(n,why){ n=Math.round(+n||0); if(!n) return; obPush(n,0,why); const g=G(); g.xu=Math.max(0,(g.xu||0)+n); g.xl=Array.isArray(g.xl)?g.xl:[]; g.xl.unshift({t:NOW(),n,w:String(why||'').slice(0,60)}); if(g.xl.length>40) g.xl.length=40; }
+
+  /* ---------- NGÂN HÀNG XU TRÊN MÁY CHỦ (khi đã bật máy chủ riêng) ----------
+     Mọi thay đổi xu/EXP xếp vào hàng chờ, gửi lên máy chủ; máy chủ kiểm hạn mức rồi trả số dư thật.
+     Số dư trên máy người chơi luôn = số dư máy chủ + các giao dịch chưa gửi kịp. */
+  const BAPI=()=>window.PBG_API||'';
+  let OBX=null, OBU=null, obT=null, obBusy=false, bankWarn={};
+  const OBK=()=>'pbg-obx:'+(P.user&&P.user.uid);
+  function obLoad(){ const u=P.user&&P.user.uid; if(OBX&&OBU===u) return OBX; OBU=u; try{ OBX=JSON.parse(localStorage.getItem(OBK())||'[]'); if(!Array.isArray(OBX)) OBX=[]; }catch(e){ OBX=[]; } return OBX; }
+  function obSave(){ try{ localStorage.setItem(OBK(),JSON.stringify(obLoad().slice(-300))); }catch(e){} }
+  function obPush(n,xp,why){ if(!BAPI()||!P.user) return; obLoad().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n:n||0,xp:xp||0,why:String(why||'').slice(0,80)}); obSave(); clearTimeout(obT); obT=setTimeout(obFlush,1200); }
+  async function bankCall(path,body){ const tok=await P.user.getIdToken(); const r=await fetch(BAPI()+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})}); if(!r.ok) throw new Error('bank '+r.status); return r.json(); }
+  function bankMe(){ const pr=P.prof||{}; return {name:pr.name||'',av:pr.avatar||''}; }
+  function obApply(r){ if(!r||r.xu==null) return; const g=G(), pend=obLoad();
+    const nx=Math.max(0,r.xu+pend.reduce((s,t)=>s+(t.n||0),0)), nxp=Math.max(0,r.xp+pend.reduce((s,t)=>s+(t.xp||0),0));
+    const ch=nx!==g.xu||nxp!==g.xp; g.xu=nx; g.xp=nxp; P.bank={on:true,banned:!!r.banned,used:r.used,caps:r.caps,day:r.day};
+    if(r.banned&&!bankWarn.ban){ bankWarn.ban=1; setTimeout(()=>P.toast&&P.toast('Tài khoản của bạn đang bị khoá cộng xu. Liên hệ quản trị viên nếu có nhầm lẫn.'),800); }
+    if(ch){ srvXu=null; save(); refresh(); } }
+  async function obFlush(){ if(obBusy||!BAPI()||!P.user) return; const L=obLoad(); if(!L.length) return; obBusy=true; const batch=L.slice(0,50);
+    try{ const r=await bankCall('/api/tx',Object.assign({tx:batch},bankMe())); const ids=new Set(batch.map(b=>b.id)); OBX=obLoad().filter(t=>!ids.has(t.id)); obSave();
+      const cut=(r.res||[]).filter(x=>x.r&&x.r.ok===0&&!x.r.dup); if(cut.length&&!bankWarn[r.day]){ bankWarn[r.day]=1; setTimeout(()=>P.toast&&P.toast('Hôm nay bạn đã nhận đủ hạn mức xu/EXP. Phần vượt sẽ không được cộng, mai nhận tiếp nhé!'),600); }
+      obApply(r); }
+    catch(e){ clearTimeout(obT); obT=setTimeout(obFlush,15000); }
+    obBusy=false; if(obLoad().length) { clearTimeout(obT); obT=setTimeout(obFlush,600); } }
+  async function bankStart(){ if(!BAPI()||!P.user) return; try{ const r=await bankCall('/api/me',bankMe()); obApply(r); obFlush(); }catch(e){ setTimeout(bankStart,30000); } }
+  addEventListener('pagehide',()=>{ try{ if(BAPI()&&P.user&&obLoad().length) obFlush(); }catch(e){} });
   /* ---------- cộng thưởng (có báo lên cấp / lên rank) ---------- */
   function grant(r,why){ const g=G(); rollWeek(g); const L0=lvl(g.xp);
     let ex=0; if(L0.max&&(r.xp||0)>0){ ex=Math.floor(r.xp/10); }                 // đã max cấp: EXP thừa đổi thành xu (10 EXP = 1 xu)
-    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); wallet(r.xu||0,why||'Phần thưởng'); wallet(ex,'EXP thừa đổi xu'); if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
+    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); if(r.xp>0) obPush(0,r.xp,why||'EXP'); wallet(r.xu||0,why||'Phần thưởng'); wallet(ex,'EXP thừa đổi xu'); if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
     const L1=lvl(g.xp), T1=rtier(g), gained=L1.lv-L0.lv; if(gained>0) wallet(gained*LV_XU,'Lên cấp '+L1.lv);   // mỗi cấp mới: +xu và +tinh túy
     save(); refresh();
     if(gained>0){ later(()=>levelUp(L1,T1,false,gained)); bonusEss(gained*LV_ES); }
@@ -539,7 +564,7 @@
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>62) g.days.shift(); save(); } }
-  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay();
+  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay(); bankStart();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
     try{ refJoin(g); }catch(e){} setTimeout(()=>{ try{ refCheck(); }catch(e){} },4000);
     if(g.rkb==null){ g.rkb=rOrd(rtier(g)); save(); }
