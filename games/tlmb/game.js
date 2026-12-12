@@ -53,9 +53,10 @@ const MB = {
     const n=seats.length, deck=BV.shuffle(Array.from({length:52},(_,i)=>i)), hands=seats.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b));
     const low=Math.min(...[].concat(...hands)); const first=!(prev && prev.winner!=null && prev.winner>=0);
     const lead = first ? hands.findIndex(h=>h.includes(low)) : prev.winner;
-    return { seats:BV.seats(seats), hands, turn:lead, pile:null, passed:Array(n).fill(false), must:first?low:null, played:Array(n).fill(0),
+    const S={ seats:BV.seats(seats), hands, turn:lead, pile:null, passed:Array(n).fill(false), must:first?low:null, played:Array(n).fill(0),
       last:null, over:false, winner:null, result:null, scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, turnAt:t, seq:0,
       log:[`Ván ${prev?prev.round+1:1} bắt đầu. ${seats[lead].name} đánh trước${first?' (có lá '+MB.name(low)+')':''}.`] };
+    BV.Stake.init(S,prev,10); return S;
   },
   nextTurn(S,t){
     const n=S.seats.length;
@@ -65,6 +66,7 @@ const MB = {
     S.turnAt=t;
   },
   apply(S, seat, a, t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (S.over || seat!==S.turn) return false;
     if (a.t==='pass'){ if(!S.pile) return false; S.passed[seat]=true; S.seq++; S.last={seat,pass:true,seq:S.seq}; BV.log(S,`${S.seats[seat].name} bỏ lượt.`); MB.nextTurn(S,t); return true; }
     if (a.t==='play'){
@@ -85,7 +87,7 @@ const MB = {
     S.over=true; S.winner=w; let gain=0;
     const res=S.seats.map((p,i)=>{ if(i===w) return {i,left:0,pen:0}; const h=S.hands[i]; const twos=h.filter(c=>MB.rk(c)===12).length;
       let pen=h.length + twos*5; const cong=S.played[i]===0; if (cong) pen*=2; gain+=pen; return {i,left:h.length,twos,pen,cong}; });
-    res[w].pen=-gain; res.forEach(r=>S.scores[r.i]-=r.pen);
+    res[w].pen=-gain; res.forEach(r=>S.scores[r.i]-=r.pen); BV.Stake.settle(S,res.map(r=>-r.pen));
     S.result=res; BV.log(S,`${S.seats[w].name} hết bài — thắng ván!`);
   },
   whoActs(S){ return S.over ? [] : [S.turn]; },

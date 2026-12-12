@@ -15,7 +15,7 @@ const TAN = {
       over:false, winner:null, scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, turnAt:t, seq:0, last:null, log:[] };
     let best=-1, bv=99; hands.forEach((h,i)=>h.forEach(c=>{ if((c&3)===trump && (c>>2)<bv){ bv=c>>2; best=i; } }));
     const first = prev && prev.loser>=0 && prev.loser<n ? (prev.loser+n-1)%n : (best>=0?best:0);       // ván sau: người ngồi trước kẻ thua tấn trước (kẻ thua phải đỡ)
-    TAN.sortAll(S); TAN.startBout(S,first,t);
+    BV.Stake.init(S,prev,20); TAN.sortAll(S); TAN.startBout(S,first,t);
     BV.log(S,`Ván ${S.round}: chất chủ là ${Cards.SU[trump]}. ${S.seats[S.att].name} tấn ${S.seats[S.def].name} trước.`);
     return S;
   },
@@ -30,6 +30,7 @@ const TAN = {
   canThrow(S,seat){ if (S.table.length>=S.limit) return []; if (!S.table.length) return S.hands[seat].slice(); const rs=TAN.ranksOn(S); return S.hands[seat].filter(c=>rs.has(c>>2)); },
   open(S){ return S.table.find(p=>p.d==null); },
   apply(S,seat,a,t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (S.over) return false; const hand=S.hands[seat], nm=S.seats[seat]&&S.seats[seat].name;
     if (S.phase==='att'){
       if (seat!==S.thrower) return false;
@@ -63,7 +64,8 @@ const TAN = {
     S.seats.forEach((_,j)=>{ if(!S.hands[j].length && !S.order.includes(j)){ S.order.push(j); BV.log(S,`${S.seats[j].name} đã hết bài — thoát!`); } });
     const left=S.seats.map((_,j)=>j).filter(j=>S.hands[j].length);
     if (left.length<=1){ S.over=true; S.loser=left.length?left[0]:-1; if(left.length) S.order.push(left[0]); S.winner=S.order[0];
-      S.order.forEach((j,p)=>{ S.scores[j]+= j===S.loser ? -3 : (p===0?2:1); });
+      const pts=S.seats.map(()=>0); if (S.loser>=0){ S.order.forEach((j,p)=>{ if(j!==S.loser) pts[j]=p===0?2:1; }); pts[S.loser]=-pts.reduce((x,y)=>x+y,0); }
+      S.pts=pts; pts.forEach((v,j)=>S.scores[j]+=v); BV.Stake.settle(S,pts);
       S.note=S.loser>=0?`${S.seats[S.loser].name} còn bài cuối cùng — thua ván!`:'Hòa: mọi người cùng hết bài.'; BV.log(S,S.note); return; }
     TAN.startBout(S, ok?def:TAN.nextWith(S,def), t);
   },

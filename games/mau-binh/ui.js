@@ -13,7 +13,7 @@ const MBHUI=(()=>{
     const left=Math.max(0,Math.ceil((MBH_MS-(t-S.phaseAt))/1000));
     let h='<div class="ov-tbl">';
     S.seats.forEach((p,i)=>{ const P=Oval.pos(n,(i-me+n)%n), top=P.y<50, mine=i===ME;
-      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:(S.scores[i]>=0?'+':'')+S.scores[i]+' điểm', l3:res?'Ván này '+sgn(res.pts[i]):(S.done[i]?'Đã xếp xong':'Đang xếp bài…'), turn:!S.over&&!S.done[i]});
+      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:BV.Stake.l2(S,i), l3:res?'Ván này '+sgn(S.pay[i])+' phỉnh':(S.done[i]?'Đã xếp xong':'Đang xếp bài…'), turn:!S.over&&!S.done[i]});
       let body='', tag='';
       if (res){ if(!mine||ME<0) body=rowsHTML(S.arr[i],true,res,i); tag=res.bad[i]?'<div class="ov-tag lose">Binh lủng</div>':res.sap[i].length?`<div class="ov-tag win">Sập ${res.sap[i].length} nhà</div>`:`<div class="ov-tag ${res.pts[i]>0?'win':res.pts[i]<0?'lose':'info'}">${sgn(res.pts[i])} chi</div>`; }
       else { if(!mine) body=`<div class="fan">${BV.backs(13)}</div>`; tag=S.done[i]?'<div class="ov-tag win">Xong</div>':''; }
@@ -27,14 +27,14 @@ const MBHUI=(()=>{
           <div class="mb-edit">${ROWS.map(([s,e,lb,k])=>`<div class="mb-row"><span class="lb">${lb}<br><b>${MBH.CAT[MBH.cat(v[k])]}</b></span><div class="cs">${ord.slice(s,e).map((c,j)=>Cards.face(c,(s+j===pick?'sel':''),j).replace('data-c=','data-p="'+(s+j)+'" data-c=')).join('')}</div></div>`).join('')}</div>
           <div class="bv-acts"><button class="tbtn" data-a="auto">Tự xếp</button><button class="tbtn" data-a="sort">Xếp theo số</button><button class="tbtn pri" data-a="ok">Xong</button></div></div>`; }
     } else h+='<div class="bv-mine ov-ctrl"><div class="bv-hint">Bạn đang xem ván này.</div></div>';
-    root.innerHTML=h;
-    Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), (S.scores[i]>=0?'+':'')+S.scores[i], i===ME]).sort((x,y)=>parseInt(y[1])-parseInt(x[1])), log:S.log});
+    root.innerHTML=h+BV.Stake.NOTE+BV.Stake.bar(S,ME,api,'mau-binh','Mậu Binh');
+    Oval.side(S,ME,api,{rowsTab:'Phỉnh', rowsTitle:'Ván '+S.round+' · 1 chi = '+S.stake+' phỉnh', rows:BV.Stake.rows(S,ME,api), log:S.log});
     const dk=S.round+S.done.join(); if (dk!==lastDone){ lastDone=dk; SFX.flip(); }
     if (S.over && !lastOver){ lastOver=true; SFX.clack(3); setTimeout(()=>endModal(S,ME,api),2600); if(ME>=0&&res.pts[ME]>0){ SFX.fanfare(); if(S.winner===ME) FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
   }
   function endModal(S,ME,api){ if(!S.over||!S.res) return; const r=S.res, o=S.seats.map((_,i)=>i).sort((a,b)=>r.pts[b]-r.pts[a]);
-    api.modal(ME>=0?(r.pts[ME]>0?'Bạn thắng '+r.pts[ME]+' chi!':r.pts[ME]<0?'Bạn thua '+(-r.pts[ME])+' chi':'Bạn hòa ván này'):api.esc(S.note), `<table class="rt"><tr><th>Người chơi</th><th>Chi đầu</th><th>Chi giữa</th><th>Chi cuối</th><th>Ván này</th><th>Tổng</th></tr>${o.map(i=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(S.seats[i].name,i)} ${api.esc(S.seats[i].name)}${r.bad[i]?' <small>(lủng)</small>':''}</td>${[0,1,2].map(k=>`<td>${r.names[i][k]}<br><small>${sgn(r.chi[i][k])}</small></td>`).join('')}<td><b>${sgn(r.pts[i])}</b></td><td>${S.scores[i]}</td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Thắng cả 3 chi của một người (sập hầm) được nhân đôi. Tứ quý, thùng phá sảnh, cù lũ chi giữa, sám chi cuối được thưởng thêm chi.</p>`,
+    api.modal(ME>=0?(r.pts[ME]>0?'Bạn thắng '+r.pts[ME]+' chi!':r.pts[ME]<0?'Bạn thua '+(-r.pts[ME])+' chi':'Bạn hòa ván này'):api.esc(S.note), `<table class="rt"><tr><th>Người chơi</th><th>Chi đầu</th><th>Chi giữa</th><th>Chi cuối</th><th>Số chi</th><th>Phỉnh</th></tr>${o.map(i=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(S.seats[i].name,i)} ${api.esc(S.seats[i].name)}${r.bad[i]?' <small>(lủng)</small>':''}</td>${[0,1,2].map(k=>`<td>${r.names[i][k]}<br><small>${sgn(r.chi[i][k])}</small></td>`).join('')}<td>${sgn(r.pts[i])}</td><td><b>${sgn(S.pay[i])}</b> <small>(còn ${S.chips[i]})</small></td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Thắng cả 3 chi của một người (sập hầm) được nhân đôi. Tứ quý, thùng phá sảnh, cù lũ chi giữa, sám chi cuối được thưởng thêm chi.</p>`,
       [{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp', pri:1, f:()=>api.rematch()},{t:'Xem bàn'}]); }
   function tickView(S,ME,api){ if(!root||S.over) return; const cd=root.querySelector('[data-cd]'); if(cd){ const l=Math.max(0,Math.ceil((MBH_MS-(api.now()-S.phaseAt))/1000)); cd.textContent=l; if(l<=10&&l>0&&l!==tickView.l&&ME>=0&&!S.done[ME]){ tickView.l=l; SFX.tick(l%2,true); } } }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me(); if(ME<0||S.done[ME]) return;

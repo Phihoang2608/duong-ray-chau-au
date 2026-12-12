@@ -51,10 +51,12 @@ const MBH = {
   tidy(a){ const srt=cs=>{ const cnt={}; cs.forEach(c=>cnt[c>>2]=(cnt[c>>2]||0)+1); return cs.slice().sort((x,y)=>cnt[y>>2]-cnt[x>>2]||(y>>2)-(x>>2)||y-x); }; return srt(a.slice(0,5)).concat(srt(a.slice(5,10)),srt(a.slice(10,13))); },
   newGame(seats,t,prev){
     const n=seats.length, deck=Cards.deck(), hands=seats.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>(b>>2)-(a>>2)||b-a));
-    return { seats:BV.seats(seats), hands, arr:seats.map(()=>null), done:Array(n).fill(false), phase:'arrange', phaseAt:t, turnAt:t, over:false, winner:null, res:null,
+    const S={ seats:BV.seats(seats), hands, arr:seats.map(()=>null), done:Array(n).fill(false), phase:'arrange', phaseAt:t, turnAt:t, over:false, winner:null, res:null,
       scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, log:[`Ván ${prev?prev.round+1:1}: mỗi người xếp 13 lá thành 3 chi.`] };
+    BV.Stake.init(S,prev,20); return S;
   },
   apply(S,seat,a,t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (S.over || S.phase!=='arrange' || seat<0 || S.done[seat]) return false;
     if (a.t==='set'){ const x=(a.a||[]).map(Number); if (x.length!==13 || x.slice().sort((p,q)=>p-q).join()!==S.hands[seat].slice().sort((p,q)=>p-q).join()) return false;
       S.arr[seat]=x; S.done[seat]=true; BV.log(S,S.seats[seat].name+' đã xếp xong.'); if (S.done.every(Boolean)) MBH.score(S,t); return true; }
@@ -72,7 +74,7 @@ const MBH = {
       if (all){ sum*=2; sap[all>0?i:j].push(all>0?j:i); }
       pts[i]+=sum; pts[j]-=sum; d.forEach((x,k)=>{ chi[i][k]+=x; chi[j][k]-=x; });
     }
-    pts.forEach((p,i)=>S.scores[i]+=p);
+    pts.forEach((p,i)=>S.scores[i]+=p); BV.Stake.settle(S,pts);
     const w=pts.indexOf(Math.max(...pts));
     S.res={pts, chi, bad, sap, names:V.map(v=>v.map(x=>MBH.CAT[MBH.cat(x)]))}; S.phase='show'; S.phaseAt=t; S.over=true; S.winner=pts[w]>0?w:-1;
     S.note=S.winner>=0?`${S.seats[w].name} thắng nhiều chi nhất: +${pts[w]}`:'Ván hòa'; BV.log(S,S.note);

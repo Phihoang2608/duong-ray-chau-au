@@ -59,6 +59,7 @@ const SM = {
     const lead = prev && prev.winner!=null && prev.winner>=0 && prev.winner<n ? prev.winner : Math.floor(Math.random()*n);
     const S={ seats:BV.seats(seats), hands, turn:lead, start:lead, pile:null, passed:Array(n).fill(false), played:Array(n).fill(0), phase:'bid', phaseAt:t, bid:Array(n).fill(null), sam:-1,
       last:null, over:false, winner:null, result:null, scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, turnAt:t, seq:0, log:[`Ván ${prev?prev.round+1:1} bắt đầu. Ai muốn báo Sâm?`] };
+    BV.Stake.init(S,prev,5);
     for (let k=0;k<n;k++){ const i=(lead+k)%n, w=SM.white(hands[i]); if (w){ S.phase='play'; SM.settle(S,i,{white:w}); break; } }
     return S;
   },
@@ -75,6 +76,7 @@ const SM = {
     S.turnAt=t;
   },
   apply(S, seat, a, t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (S.over) return false;
     if (S.phase==='bid'){ if (seat<0 || S.bid[seat]!=null || (a.t!=='sam'&&a.t!=='nosam')) return false; S.bid[seat]=a.t==='sam'; if (S.bid.every(b=>b!=null)) SM.startPlay(S,t); return true; }
     if (seat!==S.turn) return false;
@@ -102,7 +104,7 @@ const SM = {
     else if (S.sam===w){ res=S.seats.map((_,i)=>({i,left:S.hands[i].length,pen:i===w?-SM_BIG*(n-1):SM_BIG})); S.note=`${S.seats[w].name} báo Sâm thành công!`; }
     else { let gain=0; res=S.seats.map((_,i)=>{ if(i===w) return {i,left:0,pen:0}; const h=S.hands[i], twos=h.filter(c=>SM.rk(c)===12).length, cong=S.played[i]===0;
         const pen=cong?SM_BIG:h.length+twos*5; gain+=pen; return {i,left:h.length,twos,pen,cong}; }); res[w].pen=-gain; S.note=`${S.seats[w].name} hết bài — thắng ván!`; }
-    res.forEach(r=>S.scores[r.i]-=r.pen); S.result=res; BV.log(S,S.note);
+    res.forEach(r=>S.scores[r.i]-=r.pen); BV.Stake.settle(S,res.map(r=>-r.pen)); S.result=res; BV.log(S,S.note);
   },
   tick(S,t){ if (!S.over && S.phase==='bid' && t-S.phaseAt>SM_BID_MS){ S.bid=S.bid.map(b=>b==null?false:b); SM.startPlay(S,t); return true; } return false; },
   whoActs(S){ if (S.over) return []; if (S.phase==='bid') return S.seats.map((_,i)=>i).filter(i=>S.bid[i]==null); return [S.turn]; },

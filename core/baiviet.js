@@ -71,6 +71,25 @@ const BV = (()=>{
     }
   };
 
+  /* ---------- phỉnh cho game tính điểm: mỗi điểm = S.stake phỉnh ---------- */
+  const Stake={
+    START:1000,
+    init(S,prev,stake){ const n=S.seats.length; S.tid=(prev&&prev.tid)||Math.random().toString(36).slice(2,10); S.stake=stake; S.pay=null;
+      S.chips=prev&&prev.chips&&prev.chips.length===n?prev.chips.slice():S.seats.map(()=>Stake.START);
+      S.seats.forEach((p,i)=>{ if(p.bot&&S.chips[i]<stake*10){ S.chips[i]+=Stake.START; if(S.log) S.log.unshift(p.name+' mua thêm '+Stake.START+' phỉnh.'); } }); },
+    /* pts: điểm ván này của từng ghế (tổng bằng 0). Người thua trả tối đa số phỉnh đang có, người thắng chia theo tỉ lệ điểm */
+    settle(S,pts){ const owe=pts.map((p,i)=>p<0?Math.min(Math.max(0,S.chips[i]),Math.round(-p*S.stake)):0), pool=owe.reduce((a,b)=>a+b,0), gain=pts.reduce((a,p)=>a+(p>0?p:0),0);
+      const pay=pts.map((p,i)=>p<0?-owe[i]:(gain&&p>0?Math.floor(pool*p/gain):0)); let rest=pool-pay.reduce((a,p)=>a+(p>0?p:0),0);
+      if (rest>0){ const w=pts.indexOf(Math.max(...pts)); if(pts[w]>0) pay[w]+=rest; else { const l=owe.indexOf(Math.max(...owe)); pay[l]+=rest; } }
+      pay.forEach((p,i)=>S.chips[i]+=p); S.pay=pay; return pay; },
+    rebuy(S,seat){ if(seat<0||!S.seats[seat]||S.seats[seat].bot||S.chips[seat]>=S.stake*5) return false; S.chips[seat]+=Stake.START; if(S.log) S.log.unshift(S.seats[seat].name+' mua thêm '+Stake.START+' phỉnh.'); return true; },
+    l2(S,i){ return S.chips[i]+' phỉnh'; },
+    sgn(x){ return (x>0?'+':x<0?'−':'')+Math.abs(x); },
+    rows(S,ME,api){ return S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.chips[i], i===ME]).sort((x,y)=>y[1]-x[1]); },
+    bar(S,ME,api,game,name){ return (typeof window!=='undefined'&&window.PBGbet)?PBGbet({game,name,S,ME,api,chips:S.chips,min:S.stake*5}):''; },
+    NOTE:'<p class="ov-note">Phỉnh đổi từ xu trong ví: 1 xu = 100 phỉnh. Rời bàn, phỉnh còn lại được đổi ngược ra xu. Chơi để giải trí, không quy đổi thành tiền thật.</p>'
+  };
+
   const CSS=`
   .bv-seat .fan{display:flex;--cw:28px}.bv-seat .fan .pc{--cw:28px;margin-left:-19px;transform:rotate(calc((var(--i) - 5) * 3deg))}.bv-seat .fan .pc:first-child{margin-left:0}
   .bv-seat .cards{display:flex;gap:3px;justify-content:center}.bv-seat .cards .pc{--cw:clamp(28px,3vw,42px)}
@@ -109,6 +128,6 @@ const BV = (()=>{
   @media (max-height:520px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:34px} .bv-hand .pc{--cw:42px} .bv-hand{padding-top:10px} .bv-mine{gap:4px!important;padding:6px 10px!important} .ov-pot{display:none} .bv-seat .cards .pc{--cw:23px} .bv-seat.me .cards .pc{--cw:36px} }
   `;
   let injected=false; function css(){ if(injected||typeof document==='undefined') return; injected=true; if(typeof Cards!=='undefined') Cards.css(); const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); }
-  return { R3, SU, seats, shuffle, f3, backs, log, Bet, css };
+  return { R3, SU, seats, shuffle, f3, backs, log, Bet, Stake, css };
 })();
 if (typeof module!=='undefined') module.exports=BV;

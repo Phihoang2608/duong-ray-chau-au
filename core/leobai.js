@@ -13,7 +13,7 @@ const Climb = (()=>{
       const left=Math.max(0, 30-Math.floor((t-S.turnAt)/1000));
       let html=`<div class="ov-tbl">`;
       S.seats.forEach((p,i)=>{ const rel=(i-me+n)%n, P=Oval.pos(n,rel), top=P.y<50, mine=i===ME, turn=playing&&S.turn===i;
-        const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:(S.scores[i]>=0?'+':'')+S.scores[i]+' điểm', l3:S.hands[i].length+' lá trên tay', turn, tmr:turn?left:null, out:S.passed[i]&&playing, badge:o.badge?o.badge(S,i):''});
+        const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:BV.Stake.l2(S,i), l3:S.hands[i].length+' lá trên tay', turn, tmr:turn?left:null, out:S.passed[i]&&playing, badge:o.badge?o.badge(S,i):''});
         const fan=mine?'':(S.over&&S.hands[i].length?`<div class="cards">${S.hands[i].map((c,k)=>BV.f3(c,'',k)).join('')}</div>`:`<div class="fan">${BV.backs(S.hands[i].length)}</div>`);
         const tg=o.tag?o.tag(S,i):''; const bub=tg||(S.passed[i]&&playing?'<div class="ov-tag lose">Bỏ lượt</div>':(S.hands[i].length===1&&playing?'<div class="ov-tag win">Còn 1 lá</div>':''));
         html+=`<div class="ov-seat bv-seat ${top?'top':'bot'} ${mine?'me':''}" style="left:${P.x}%;top:${P.y}%">${top?pl+bub+fan:fan+bub+pl}</div>`; });
@@ -34,8 +34,8 @@ const Climb = (()=>{
           <div class="bv-acts"><button class="tbtn hb" data-a="hintS" ${my?'':'disabled'}>Gợi ý dây</button><button class="tbtn hb" data-a="hintG" ${my?'':'disabled'}>Gợi ý đôi, bộ</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
             <button class="tbtn" data-a="pass" ${my&&S.pile?'':'disabled'}>Bỏ lượt</button><button class="tbtn pri" data-a="play" ${can?'':'disabled'}>Đánh bài</button></div></div>`;
       } else html+=`<div class="bv-mine ov-ctrl"><div class="bv-hint">Bạn đang xem ván này.</div></div>`;
-      root.innerHTML=html;
-      Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), (S.scores[i]>=0?'+':'')+S.scores[i], i===ME]).sort((x,y)=>parseInt(y[1])-parseInt(x[1])), log:S.log});
+      root.innerHTML=html+BV.Stake.NOTE+BV.Stake.bar(S,ME,api,o.id,o.name);
+      Oval.side(S,ME,api,{rowsTab:'Phỉnh', rowsTitle:'Ván '+S.round+' · 1 điểm = '+S.stake+' phỉnh', rows:BV.Stake.rows(S,ME,api), log:S.log});
       if (fresh){ lastSeq=L.seq;
         if (L.pass) SFX.pop(); else { SFX.flip(); setTimeout(()=>SFX.flip(),70); if (L.cards.length>=3) setTimeout(()=>SFX.clack(2),120); }
         if (L.chop){ SFX.rumble&&SFX.rumble(); api.toast('CHẶT! '+api.esc(S.seats[L.seat].name)+' — '+L.label, true); const fl=$('.ov-tbl'); if(fl) fl.classList.add('shake'); const pe=$('.bv-pile'); if(pe){ const r=pe.getBoundingClientRect(); FX.confetti(r.left+r.width/2, r.top+r.height/2, 60); } } }
@@ -48,7 +48,7 @@ const Climb = (()=>{
       if (S.turn===ME && left<=10 && left>0 && left!==tickView.l){ tickView.l=left; SFX.tick(left%2, true); } }
     function endModal(S, ME, api){
       if (!S.over || !S.result) return; const res=S.result.slice().sort((a,b)=>a.pen-b.pen);
-      api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `${S.note?`<p><b>${api.esc(S.note)}</b></p>`:''}<table class="rt"><tr><th>Người chơi</th><th>Còn lại</th><th>Ván này</th><th>Tổng</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.left?r.left+' lá'+(r.twos?` (${r.twos} quân 2)`:'')+(r.cong?' — cóng':''):'Hết bài'}</td><td><b>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</b></td><td>${S.scores[r.i]}</td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">${o.foot||''}</p>`,
+      api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `${S.note?`<p><b>${api.esc(S.note)}</b></p>`:''}<table class="rt"><tr><th>Người chơi</th><th>Còn lại</th><th>Điểm</th><th>Phỉnh</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.left?r.left+' lá'+(r.twos?` (${r.twos} quân 2)`:'')+(r.cong?' — cóng':''):'Hết bài'}</td><td>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</td><td><b>${BV.Stake.sgn(S.pay[r.i])}</b> <small>(còn ${S.chips[r.i]})</small></td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">${o.foot||''}</p>`,
         [{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp', pri:1, f:()=>api.rematch()},{t:'Xem bàn'}]);
     }
     function onClick(e){

@@ -6,7 +6,7 @@ const CT = {
     const lead=prev&&prev.winner!=null&&prev.winner>=0&&prev.winner<n?prev.winner:Math.floor(Math.random()*n);
     const S={ seats:BV.seats(seats), hands, alive:Array(n).fill(true), won:Array(n).fill(0), round:1, lead, turn:lead, trick:[], best:null, lastTrick:null, final:null,
       over:false, winner:null, scores:prev?prev.scores.slice():Array(n).fill(0), gno:prev?prev.gno+1:1, turnAt:t, seq:0, log:[] };
-    BV.log(S,`Ván ${S.gno}: ${S.seats[lead].name} đánh trước.`);
+    BV.Stake.init(S,prev,30); BV.log(S,`Ván ${S.gno}: ${S.seats[lead].name} đánh trước.`);
     for (let k=0;k<n;k++){ const i=(lead+k)%n, w=CT.white(hands[i]); if (w){ CT.finish(S,i,w); break; } }
     return S;
   },
@@ -14,6 +14,7 @@ const CT = {
   canBeat(S,c){ return S.best && (c&3)===(S.best.c&3) && (c>>2)>(S.best.c>>2); },
   nextAlive(S,i){ const n=S.seats.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(S.alive[j]) return j; } return -1; },
   apply(S,seat,a,t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (S.over || seat!==S.turn || a.t!=='play') return false;
     const c=+a.c, hand=S.hands[seat]; if(!hand.includes(c)) return false;
     let down=!!a.down;
@@ -37,7 +38,7 @@ const CT = {
   finish(S,w,why){
     S.over=true; S.winner=w; const n=S.seats.length, white=why==='Tứ quý'||why==='Đồng chất 6 lá'; let gain=0;
     S.result=S.seats.map((_,i)=>{ if(i===w) return {i,pen:0}; const pen=white?3:S.alive[i]?1:2; gain+=pen; return {i,pen,dead:!S.alive[i]}; }); S.result[w].pen=-gain;
-    S.result.forEach(r=>S.scores[r.i]-=r.pen); S.note=`${S.seats[w].name} thắng ván (${why})!`; BV.log(S,S.note);
+    S.result.forEach(r=>S.scores[r.i]-=r.pen); BV.Stake.settle(S,S.result.map(r=>-r.pen)); S.note=`${S.seats[w].name} thắng ván (${why})!`; BV.log(S,S.note);
   },
   whoActs(S){ return S.over?[]:[S.turn]; },
   botAction(S,seat){

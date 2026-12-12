@@ -9,7 +9,7 @@ const TANUI=(()=>{
     let h='<div class="ov-tbl">';
     S.seats.forEach((p,i)=>{ const P=Oval.pos(n,(i-me+n)%n), top=P.y<50, mine=i===ME, out=!S.hands[i].length&&(S.order.includes(i)||S.over);
       const role=S.over?'':(i===S.def?'<span class="ov-badge tan-d">Đỡ</span>':i===S.att?'<span class="ov-badge tan-a">Tấn</span>':'');
-      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:(S.scores[i]>=0?'+':'')+S.scores[i]+' điểm', l3:out?'Đã thoát':S.hands[i].length+' lá', turn:act===i, tmr:act===i?left:null, out, badge:role});
+      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:BV.Stake.l2(S,i), l3:out?'Đã thoát':S.hands[i].length+' lá', turn:act===i, tmr:act===i?left:null, out, badge:role});
       const fan=mine?'':(S.over&&S.hands[i].length?`<div class="cards">${S.hands[i].slice(0,10).map((c,k)=>Cards.face(c,'',k)).join('')}</div>`:`<div class="fan">${BV.backs(S.hands[i].length,10)}</div>`);
       const tag=S.over&&i===S.loser?'<div class="ov-tag lose">Thua</div>':out?`<div class="ov-tag win">Thoát thứ ${S.order.indexOf(i)+1}</div>`:'';
       h+=`<div class="ov-seat bv-seat ${top?'top':'bot'} ${mine?'me':''}" style="left:${P.x}%;top:${P.y}%">${top?pl+tag+fan:fan+tag+pl}</div>`; });
@@ -23,15 +23,15 @@ const TANUI=(()=>{
         <div class="bv-hand" style="--n:${Math.max(2,hand.length)}">${hand.map((c,i)=>Cards.face(c,(my&&!ok.has(c)?'off ':'')+(TAN.isTrump(S,c)?'trp':''),i)).join('')}</div>
         <div class="bv-acts"><button class="tbtn" data-a="done" ${my&&S.phase==='att'&&S.table.length?'':'disabled'}>Thôi tấn</button><button class="tbtn pri" data-a="take" ${my&&S.phase==='def'?'':'disabled'}>Bốc bài</button></div></div>`;
     } else h+='<div class="bv-mine ov-ctrl"><div class="bv-hint">Bạn đang xem ván này.</div></div>';
-    root.innerHTML=h;
-    Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), (S.scores[i]>=0?'+':'')+S.scores[i], i===ME]).sort((x,y)=>parseInt(y[1])-parseInt(x[1])), log:S.log});
+    root.innerHTML=h+BV.Stake.NOTE+BV.Stake.bar(S,ME,api,'bai-tan','Bài Tấn');
+    Oval.side(S,ME,api,{rowsTab:'Phỉnh', rowsTitle:'Ván '+S.round+' · 1 phần = '+S.stake+' phỉnh', rows:BV.Stake.rows(S,ME,api), log:S.log});
     if (fresh){ lastSeq=S.last.seq; const k=S.last.k; if(k==='atk'){ SFX.flip(); } else if(k==='beat'){ SFX.flip(); setTimeout(()=>SFX.pop(),80); } else if(k==='take'){ SFX.clack(3); api.toast(api.esc(S.seats[S.last.seat].name)+' bốc hết bài trên bàn'); } else SFX.pop(); }
     const key=act+':'+S.phase; if (key!==lastKey){ lastKey=key; if(act===ME) SFX.turn(); }
     if (S.over && !lastOver){ lastOver=true; setTimeout(()=>endModal(S,ME,api),900); if(S.loser!==ME&&ME>=0){ SFX.fanfare(); if(S.winner===ME) FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
   }
   function endModal(S,ME,api){ if(!S.over) return;
-    api.modal(S.loser===ME?'Bạn thua ván này':S.winner===ME?'Bạn thoát đầu tiên!':api.esc(S.note), `<table class="rt"><tr><th>Thứ tự</th><th>Người chơi</th><th>Ván này</th><th>Tổng</th></tr>${S.order.map((j,p)=>`<tr class="${p===0?'w':''}"><td>${j===S.loser?'Thua':'Thoát thứ '+(p+1)}</td><td>${api.avatar(S.seats[j].name,j)} ${api.esc(S.seats[j].name)}</td><td><b>${j===S.loser?'−3':p===0?'+2':'+1'}</b></td><td>${S.scores[j]}</td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Thoát đầu tiên +2 điểm, thoát sau +1, người còn bài cuối cùng −3.</p>`,
+    api.modal(S.loser===ME?'Bạn thua ván này':S.winner===ME?'Bạn thoát đầu tiên!':api.esc(S.note), `<table class="rt"><tr><th>Thứ tự</th><th>Người chơi</th><th>Phần</th><th>Phỉnh</th></tr>${S.order.map((j,p)=>`<tr class="${p===0?'w':''}"><td>${j===S.loser?'Thua':'Thoát thứ '+(p+1)}</td><td>${api.avatar(S.seats[j].name,j)} ${api.esc(S.seats[j].name)}</td><td>${BV.Stake.sgn(S.pts[j])}</td><td><b>${BV.Stake.sgn(S.pay[j])}</b> <small>(còn ${S.chips[j]})</small></td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Người thua trả cho người thoát đầu tiên 2 phần, mỗi người thoát sau 1 phần. Mỗi phần = ${S.stake} phỉnh.</p>`,
       [{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp', pri:1, f:()=>api.rematch()},{t:'Xem bàn'}]); }
   function tickView(S,ME,api){ if(!root||S.over) return; Oval.tick(Math.max(0,30-Math.floor((api.now()-S.turnAt)/1000))); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me();

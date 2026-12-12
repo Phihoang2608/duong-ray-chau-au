@@ -9,7 +9,7 @@ const CTUI=(()=>{
     if (ME<0 || !S.hands[ME].includes(sel)) sel=-1;
     let h='<div class="ov-tbl">';
     S.seats.forEach((p,i)=>{ const P=Oval.pos(n,(i-me+n)%n), top=P.y<50, mine=i===ME, turn=!S.over&&S.turn===i;
-      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:(S.scores[i]>=0?'+':'')+S.scores[i]+' điểm', l3:S.alive[i]?'Thắng '+S.won[i]+' vòng':'Bị loại', turn, tmr:turn?left:null, out:!S.alive[i]});
+      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:BV.Stake.l2(S,i), l3:S.alive[i]?'Thắng '+S.won[i]+' vòng':'Bị loại', turn, tmr:turn?left:null, out:!S.alive[i]});
       const fan=mine?'':(S.over&&S.hands[i].length?`<div class="cards">${S.hands[i].map((c,k)=>Cards.face(c,'',k)).join('')}</div>`:`<div class="fan">${BV.backs(S.hands[i].length,6)}</div>`);
       const tag=S.over&&i===S.winner?'<div class="ov-tag win">Thắng ván</div>':!S.alive[i]?'<div class="ov-tag lose">Tùng</div>':S.won[i]?`<div class="ov-tag info">${'★'.repeat(S.won[i])}</div>`:'';
       h+=`<div class="ov-seat bv-seat ${top?'top':'bot'} ${mine?'me':''}" style="left:${P.x}%;top:${P.y}%">${top?pl+tag+fan:fan+tag+pl}</div>`; });
@@ -23,15 +23,15 @@ const CTUI=(()=>{
         <div class="bv-hand" style="--n:${Math.max(2,hand.length)}">${hand.map((c,i)=>Cards.face(c,(c===sel?'sel ':'')+(my&&!lead&&!CT.canBeat(S,c)?'off':''),i)).join('')}</div>
         <div class="bv-acts"><button class="tbtn" data-a="down" ${my&&!lead&&sel>=0?'':'disabled'}>Úp lá này</button><button class="tbtn pri" data-a="up" ${canUp?'':'disabled'}>${lead?'Đánh':'Chặn'}</button></div></div>`;
     } else h+='<div class="bv-mine ov-ctrl"><div class="bv-hint">Bạn đang xem ván này.</div></div>';
-    root.innerHTML=h;
-    Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Ván '+S.gno, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), (S.scores[i]>=0?'+':'')+S.scores[i], i===ME]).sort((x,y)=>parseInt(y[1])-parseInt(x[1])), log:S.log});
+    root.innerHTML=h+BV.Stake.NOTE+BV.Stake.bar(S,ME,api,'cat-te','Cát Tê');
+    Oval.side(S,ME,api,{rowsTab:'Phỉnh', rowsTitle:'Ván '+S.gno+' · 1 điểm = '+S.stake+' phỉnh', rows:BV.Stake.rows(S,ME,api), log:S.log});
     if (S.seq!==lastSeq){ lastSeq=S.seq; SFX.flip(); if(!S.trick.length&&S.lastTrick&&!S.over) setTimeout(()=>SFX.ding&&SFX.ding(),150); }
     const tk=S.turn+':'+S.seq; if(tk!==lastTurn){ lastTurn=tk; if(!S.over&&S.turn===ME) SFX.turn(); }
     if (S.over && !lastOver){ lastOver=true; setTimeout(()=>endModal(S,ME,api),1500); if(S.winner===ME){ SFX.fanfare(); FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
   }
   function endModal(S,ME,api){ if(!S.over) return; const res=S.result.slice().sort((a,b)=>a.pen-b.pen);
-    api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `<p><b>${api.esc(S.note)}</b></p><table class="rt"><tr><th>Người chơi</th><th>Kết quả</th><th>Ván này</th><th>Tổng</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.i===S.winner?'Thắng':r.dead?'Bị loại (tùng)':'Thua vòng cuối'}</td><td><b>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</b></td><td>${S.scores[r.i]}</td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Người thắng nhận điểm của cả bàn. Thua ở vòng cuối −1, bị loại sau 4 vòng −2, bị thắng trắng −3.</p>`,
+    api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `<p><b>${api.esc(S.note)}</b></p><table class="rt"><tr><th>Người chơi</th><th>Kết quả</th><th>Điểm</th><th>Phỉnh</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.i===S.winner?'Thắng':r.dead?'Bị loại (tùng)':'Thua vòng cuối'}</td><td>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</td><td><b>${BV.Stake.sgn(S.pay[r.i])}</b> <small>(còn ${S.chips[r.i]})</small></td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Người thắng nhận điểm của cả bàn. Thua ở vòng cuối −1, bị loại sau 4 vòng −2, bị thắng trắng −3.</p>`,
       [{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp', pri:1, f:()=>api.rematch()},{t:'Xem bàn'}]); }
   function tickView(S,ME,api){ if(!root||S.over) return; Oval.tick(Math.max(0,30-Math.floor((api.now()-S.turnAt)/1000))); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me();

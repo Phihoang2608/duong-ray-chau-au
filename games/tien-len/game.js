@@ -38,8 +38,9 @@ const TL = {
   newGame(seats, t, prev){
     const n=seats.length, deck=TL.shuffle(Array.from({length:52},(_,i)=>i)), hands=seats.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b));
     let lead = prev && prev.winner!=null ? prev.winner : hands.findIndex(h=>h.includes(Math.min(...[].concat(...hands))));
-    return { seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), hands, turn:lead, pile:null, passed:Array(n).fill(false),
+    const S={ seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), hands, turn:lead, pile:null, passed:Array(n).fill(false),
       last:null, over:false, winner:null, result:null, scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, turnAt:t, seq:0, log:[`Ván ${prev?prev.round+1:1} bắt đầu. ${seats[lead].name} đánh trước.`] };
+    BV.Stake.init(S,prev,10); return S;
   },
   nextTurn(S,t){
     const n=S.seats.length;
@@ -49,6 +50,7 @@ const TL = {
     S.turnAt=t;
   },
   apply(S, seat, a, t){
+    if (a.t==='rebuy') return BV.Stake.rebuy(S,seat);
     if (a.t==='next') return false;
     if (S.over || seat!==S.turn) return false;
     if (a.t==='pass'){ if(!S.pile) return false; S.passed[seat]=true; S.seq++; S.last={seat,pass:true,seq:S.seq}; S.log.unshift(`${S.seats[seat].name} bỏ lượt.`); TL.nextTurn(S,t); return true; }
@@ -70,7 +72,7 @@ const TL = {
     S.over=true; S.winner=w; let gain=0;
     const res=S.seats.map((p,i)=>{ if(i===w) return {i,left:0,pen:0}; const h=S.hands[i]; const twos=h.filter(c=>rk(c)===12).length;
       let pen=h.length + twos*4; if (h.length===13) pen*=2; gain+=pen; return {i,left:h.length,twos,pen,cong:h.length===13}; });
-    res[w].pen=-gain; res.forEach(r=>S.scores[r.i]-=r.pen);
+    res[w].pen=-gain; res.forEach(r=>S.scores[r.i]-=r.pen); BV.Stake.settle(S,res.map(r=>-r.pen));
     S.result=res; S.log.unshift(`${S.seats[w].name} hết bài — thắng ván!`);
   },
   whoActs(S){ return S.over ? [] : [S.turn]; },

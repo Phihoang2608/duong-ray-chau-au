@@ -32,8 +32,9 @@
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/oval.js?v=6"></script>
-<script src="game.js?v=lv1"></script>
-<script src="ui.js?v=20261212h"></script>
+<script src="../../core/baiviet.js?v=20261212v7"></script>
+<script src="game.js?v=20261212p"></script>
+<script src="ui.js?v=20261212p"></script>
 <script>
 const CSS=`
 .tl-table{position:relative;height:calc(100vh - 56px);min-height:520px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -102,6 +103,7 @@ Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Kh
   <p><b>Chặn bài:</b> đánh cùng kiểu, cùng số lá nhưng lớn hơn. Không chặn được thì bỏ lượt — đã bỏ thì chờ vòng sau. Khi mọi người bỏ hết, người đánh cuối được ra bài mới.</p>
   <p><b>Chặt heo:</b> 3 đôi thông hoặc tứ quý chặt được 1 heo; tứ quý hoặc 4 đôi thông chặt được đôi heo; tứ quý chặt 3 đôi thông; 4 đôi thông chặt tứ quý.</p>
   <p><b>Tính điểm:</b> người thua mất 1 điểm mỗi lá còn lại, mỗi heo còn trên tay mất thêm 4, chưa đánh lá nào (cóng) bị nhân đôi. Người thắng nhận hết.</p>
+  <p><b>Phỉnh:</b> mỗi điểm = 10 phỉnh. Vào bàn đổi 10 xu lấy 1.000 phỉnh, rời bàn phỉnh còn lại đổi ngược ra xu. Chỉ để giải trí, không quy đổi thành tiền thật.</p>
   <p><b>Mỗi lượt có 30 giây.</b> Hết giờ thì tự bỏ lượt (hoặc tự đánh lá nhỏ nhất nếu đang được ra bài).</p>` });
 </script>
 </body>

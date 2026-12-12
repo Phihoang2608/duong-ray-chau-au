@@ -40,13 +40,13 @@
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/cards.js"></script>
 <script src="../../core/oval.js?v=10"></script>
-<script src="../../core/baiviet.js?v=20261212v6"></script>
-<script src="../../core/leobai.js?v=20261212v6"></script>
-<script src="game.js?v=20261212v6"></script>
+<script src="../../core/baiviet.js?v=20261212v7"></script>
+<script src="../../core/leobai.js?v=20261212v7"></script>
+<script src="game.js?v=20261212v7"></script>
 <script>
 const CSS=`.sm-bid{display:flex;flex-direction:column;align-items:center;gap:8px}
 .ov-badge.sam{background:#fde047;color:#3a2600}`;
-const UI=Climb.ui(SM,{theme:'sam', foot:'Thua thường: mỗi lá còn lại −1, mỗi quân 2 còn trên tay −5. Cóng (chưa đánh lá nào), ăn trắng, báo Sâm: 20 điểm mỗi nhà.',
+const UI=Climb.ui(SM,{theme:'sam', id:'sam-loc', name:'Sâm Lốc', foot:'Thua thường: mỗi lá còn lại −1, mỗi quân 2 còn trên tay −5. Cóng (chưa đánh lá nào), ăn trắng, báo Sâm: 20 điểm mỗi nhà.',
   badge:(S,i)=>S.sam===i?'<span class="ov-badge sam">SÂM</span>':'',
   tag:(S,i)=>S.phase==='bid'&&!S.over?(S.bid[i]==null?'':(S.bid[i]?'<div class="ov-tag win">Báo Sâm!</div>':'<div class="ov-tag info">Không báo</div>')):'',
   mid:(S,ME,api)=>S.phase==='bid'?`<div class="ov-st">Báo Sâm? Còn <b data-cd="${SM_BID_MS}">${Math.max(0,Math.ceil((SM_BID_MS-(api.now()-S.phaseAt))/1000))}</b> giây</div>`:'',
@@ -65,7 +65,8 @@ Table.init({ rulesUrl:'luat.html', id:'sam-loc', prefix:'sm', title:'Sâm Lốc'
   <p><b>Gợi ý:</b> bấm <b>Gợi ý dây</b> để máy chọn sảnh; bấm <b>Gợi ý đôi, bộ</b> để chọn đôi, sám, tứ quý. Máy luôn gợi ý bộ đánh được nhiều lá nhất trước; bấm lại để xem gợi ý khác.</p>
   <p><b>Báo Sâm:</b> đầu ván, ai tự tin đánh hết bài mà không bị chặn thì báo Sâm và được đánh trước. Thành công: ăn 20 điểm mỗi nhà. Bị ai chặn dù chỉ một lần: đền người đó 20 điểm cho mỗi nhà.</p>
   <p><b>Báo 1:</b> khi nhà sau chỉ còn 1 lá, nếu bạn đánh lá lẻ thì phải đánh lá lớn nhất. <b>Không được về bằng quân 2.</b></p>
-  <p><b>Điểm:</b> mỗi lá còn lại −1, mỗi quân 2 −5 nữa, cóng −20. Ăn trắng (sảnh rồng, tứ quý 2, năm đôi, đồng màu): ăn 20 mỗi nhà.</p>` });
+  <p><b>Điểm:</b> mỗi lá còn lại −1, mỗi quân 2 −5 nữa, cóng −20. Ăn trắng (sảnh rồng, tứ quý 2, năm đôi, đồng màu): ăn 20 mỗi nhà.</p>
+  <p><b>Phỉnh:</b> mỗi điểm = 5 phỉnh. Vào bàn đổi 10 xu lấy 1.000 phỉnh, rời bàn phỉnh còn lại đổi ngược ra xu. Chỉ để giải trí, không quy đổi thành tiền thật.</p>` });
 </script>
 </body>
 </html>
