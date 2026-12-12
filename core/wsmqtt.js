@@ -4,7 +4,13 @@
    một bên rớt thì bên kia vẫn chạy. */
 (function(){
   // Địa chỉ máy chủ riêng. Để trống = chưa bật (chỉ dùng MQTT công cộng).
-  const SERVER = window.PBG_SERVER_WS || '';
+  // Máy chủ riêng tự bật khi đã chạy: kiểm tra /health ngầm, lần tải trang sau mới dùng (để không bao giờ làm chậm/hỏng trang)
+  const HOST = 'https://1van-server.phialeister.workers.dev';
+  let okAt = 0; try { okAt = +localStorage.getItem('pbg-srv-ok') || 0; } catch (e) {}
+  if (!window.PBG_SERVER_WS && !/[?&]noserver/.test(location.search)) {
+    try { fetch(HOST + '/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { try { if (j && j.ok) localStorage.setItem('pbg-srv-ok', String(Date.now())); else localStorage.removeItem('pbg-srv-ok'); } catch (e) {} }).catch(() => { try { localStorage.removeItem('pbg-srv-ok'); } catch (e) {} }); } catch (e) {}
+  }
+  const SERVER = window.PBG_SERVER_WS || ((Date.now() - okAt < 6 * 3600e3) ? HOST.replace(/^https/, 'wss') + '/ws' : '');
   window.PBG_WS = SERVER;
   // API ngân hàng xu cùng máy chủ: wss://host/ws -> https://host
   if (SERVER && !window.PBG_API) window.PBG_API = SERVER.replace(/^ws(s?):/,'http$1:').replace(/\/ws(\?.*)?$/,'');
