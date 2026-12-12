@@ -16,9 +16,9 @@ const CHUI=(()=>{
   const SND={
     move(){ SFX.stone(0,.9); },
     cap(){ SFX.stone(0,1); SFX.stone(.06,.8); SFX.noise(.08,{vol:.18,freq:900,q:.8}); },
-    check(){ SFX.tone(880,.12,{type:'triangle',vol:.14}); SFX.tone(1175,.2,{type:'triangle',vol:.12,at:.1}); },
+    check(){ if(SFX.cue&&SFX.cue('ding'))return; SFX.tone(880,.12,{type:'triangle',vol:.14}); SFX.tone(1175,.2,{type:'triangle',vol:.12,at:.1}); },
     castle(){ SFX.stone(0,.9); SFX.stone(.12,.8); },
-    win(){ SFX.fanfare(); }, lose(){ [392,349,311].forEach((f,i)=>SFX.tone(f,.5,{type:'triangle',vol:.14,at:i*.22,slide:f*.9})); }, draw(){ SFX.chime(); }
+    win(){ SFX.fanfare(); }, lose(){ SFX.lose(); }, draw(){ SFX.chime(); }
   };
   const pieceAt=(S,i)=>S.b[i];
   const isWhite=ch=>ch!=='.'&&ch===ch.toUpperCase();
