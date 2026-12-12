@@ -34,7 +34,7 @@
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
   const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,'avalon':1.25,'nha-doc-tai':1.25,'dem-ninja':1.25,
     'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
-  const BOT_F=0.5;                                                 // đấu với máy: sao và tinh túy tính một nửa
+  const BOT_F=0.5, BOT_CAP=10;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
   const needXP=lv=>lv<20?Math.round(120+2.5*lv*lv):1800+50*(lv-20);   // cấp 1–19 lên nhanh; từ cấp 20 mỗi cấp cần ~30 ván (1800–2250 EXP)                       // EXP vẫn dùng cho cấp, xu, thành tích
   const MAXLV=30;                                   // cấp tối đa
@@ -54,6 +54,9 @@
     if(g.rp==null) g.rp=0;
     if(opt.f===0) return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true};   // game không tính rank (hoặc ván quá ngắn): không đổi sao
     if(opt.draw){ rk.act=Date.now(); return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true,draw:true}; }   // ván hòa: không cộng, không trừ sao
+    if(!online){ const td=today(); g.bc=(g.bc&&g.bc.d===td)?g.bc:{d:td,n:0};   // chống cày sao với máy: mỗi ngày chỉ 10 ván với máy được tính sao
+      if(g.bc.n>=BOT_CAP){ if(!g.bc.w){ g.bc.w=1; P.toast&&P.toast('Hôm nay bạn đã đủ '+BOT_CAP+' ván với máy tính sao. Đấu với người thật để lên rank tiếp nhé!'); } return {delta:0,T0:rtier(g),T1:rtier(g),lp:0,skip:true,cap:true}; }
+      g.bc.n++; }
     const wt=(opt.f==null?1:opt.f)*(online?1:BOT_F), now=Date.now(), T0=rtier(g), i0=tierIdx(g.rp);   // đấu với máy: cộng/trừ sao bằng một nửa
     rk.t=now; rk.dt=now; rk.act=now; rk.pl=(rk.pl||0)+1;
     if(win){ rk.w++; rk.ws=(rk.ws||0)+1; } else { rk.l++; rk.ws=0; }

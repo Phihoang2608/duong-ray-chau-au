@@ -13,3 +13,5 @@
 - Giải tuần: tính cả người chưa vào web từ tuần mới (điểm tuần trước còn ở wes), để thứ hạng không lệch theo người vào sớm hay muộn.
 - Mục tiêu: người thắng 55% cần khoảng 9.900 ván lên Thánh Đế; thắng 60% khoảng 5.200; thắng 65% khoảng 3.500; thắng liền tối thiểu 1.104 ván.
 - Dữ liệu: users/{uid}.prog.rp (số sao), prog.rk {w,l,pl,sh,ws,t,dt,act}, prog.pg (ván online dang dở).
+
+**Giới hạn đấu máy:** mỗi ngày (giờ Việt Nam) chỉ 10 ván đấu với máy đầu tiên được tính sao (mỗi ván bằng một nửa). Từ ván thứ 11 trở đi trong ngày không đổi sao và không có tinh túy; đấu với người thật không bị giới hạn. Dữ liệu: `prog.bc = {d, n, w}`.
