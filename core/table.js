@@ -281,21 +281,28 @@ const Table = (()=>{
   .tb-chat{font-family:var(--v-body)}
   @media (max-width:520px){ .tb-pc{flex-wrap:wrap}.tb-pc .ac{flex:1 1 100%;justify-content:flex-start;padding-left:43px} .tb-code{font-size:36px} }
   
-  /* ===== máy chơi cùng (gọn) ===== */
-  .tb-bots{margin:8px 0 2px;padding:7px 9px;border-radius:12px;background:var(--v-paper,#fff8ef);border:1.5px dashed var(--v-line,#e6d6c2)}
-  .tb-bots .bh{display:flex;align-items:center;gap:6px;font-size:13.5px}.tb-bots .bh b{font-weight:700}
-  .tb-bots .bh .n{min-width:22px;text-align:center;font-weight:800;color:var(--v-or-d,#c2410c)}
-  .tb-bots .bh .sp{flex:1}
-  .tb-bots .bb{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--v-line,#e6d6c2);background:#fff;font:800 17px/1 system-ui;color:var(--v-ink,#2b2b2b);cursor:pointer;padding:0}
-  .tb-bots .bb:disabled{opacity:.35;cursor:not-allowed}
-  .tb-bots .bl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .tb-bots .bc{display:inline-flex;align-items:center;gap:4px;padding:2px 3px 2px 8px;border-radius:999px;background:#fff;border:1px solid var(--v-line,#e6d6c2);font-size:12.5px}
-  .tb-bots .bc i{font-style:normal;white-space:nowrap}
-  .tb-bots .bc select{border:0;background:#f4efe8;border-radius:999px;padding:2px 4px;font-size:12px;font-weight:700;color:var(--v-ink,#333);cursor:pointer;max-width:96px}
-  .tb-bots .bc em{font-style:normal;font-size:11.5px;font-weight:700;background:#f4efe8;border-radius:999px;padding:1px 7px}
-  .tb-bots .bc.easy select,.tb-bots .bc.easy em{background:#e6f6e8;color:#1e7a34}.tb-bots .bc.hard select,.tb-bots .bc.hard em{background:#fde4e1;color:#b42318}
-  html body #tb-screen #tb-box .tb-bots{background:#fffaf2!important;border:1.5px dashed #e0c9a6!important}
-  html body #tb-screen #tb-box .tb-bots .bh,html body #tb-screen #tb-box .tb-bots .bh b{color:#3a2a14!important}html body #tb-screen #tb-box .tb-bots .bh .n{color:#c2410c!important}
+  /* ===== máy chơi cùng: theo màu từng game (--th-bg / --th-bg2 / --th-acc của themes.js) ===== */
+  .tb-bots .bh .sp{display:none}
+  html body #tb-screen #tb-box .tb-bots{--bk:var(--th-bg,#2b2f45);--bk2:var(--th-bg2,#3c4263);--ba:var(--th-acc,#f5c46b);--ba3:var(--th-acc3,#9a7a40);
+    margin:8px 0 2px!important;padding:8px 10px 9px!important;border-radius:14px!important;position:relative;overflow:hidden;
+    background:var(--th-glyph,none),linear-gradient(150deg,var(--bk2),var(--bk))!important;background-size:46px 46px,auto!important;
+    border:1.5px solid var(--ba3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.18)!important;color:#fff!important}
+  html body #tb-screen #tb-box .tb-bots .bh{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ba)!important}
+  html body #tb-screen #tb-box .tb-bots .bh b{flex:1;color:var(--ba)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  html[data-kind=elegant] body #tb-screen #tb-box .tb-bots .bh b{font-family:"Times New Roman",serif!important;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  html[data-kind=playful] body #tb-screen #tb-box .tb-bots{border-radius:18px!important;border-width:2px!important}
+  html[data-kind=casino] body #tb-screen #tb-box .tb-bots{border-style:double!important;border-width:3px!important}
+  html body #tb-screen #tb-box .tb-bots .bh .n{min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(0,0,0,.28);color:#fff!important;font-weight:800;font-size:14px;border:1px solid var(--ba3)}
+  html body #tb-screen #tb-box .tb-bots .bb{width:28px!important;height:28px!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:9px!important;border:0!important;background:var(--ba)!important;color:var(--bk)!important;font:900 18px/1 system-ui!important;cursor:pointer;box-shadow:0 2px 0 var(--ba3)!important;flex:none}
+  html body #tb-screen #tb-box .tb-bots .bb:active{transform:translateY(2px);box-shadow:none!important}html body #tb-screen #tb-box .tb-bots .bb:disabled{opacity:.3;cursor:not-allowed;box-shadow:none!important}
+  html body #tb-screen #tb-box .tb-bots .bl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  html body #tb-screen #tb-box .tb-bots .bc{display:inline-flex;align-items:center;gap:5px;padding:3px 3px 3px 9px!important;border-radius:999px!important;background:rgba(0,0,0,.26)!important;border:1px solid var(--ba3)!important;font-size:12.5px;color:#fff!important}
+  html body #tb-screen #tb-box .tb-bots .bc i{font-style:normal;color:#fff!important;white-space:nowrap}
+  html body #tb-screen #tb-box .tb-bots .bc::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ba);flex:none;margin-right:-1px}
+  html body #tb-screen #tb-box .tb-bots .bc.easy::before{background:#6fdc8c}html body #tb-screen #tb-box .tb-bots .bc.hard::before{background:#ff6b5a;box-shadow:0 0 6px #ff6b5a}
+  html body #tb-screen #tb-box .tb-bots .bc select,html body #tb-screen #tb-box .tb-bots .bc em{appearance:none;-webkit-appearance:none;border:0!important;border-radius:999px!important;padding:3px 9px!important;height:auto!important;min-height:0!important;width:auto!important;margin:0!important;
+    font:800 11.5px system-ui!important;font-style:normal!important;background:var(--ba)!important;color:var(--bk)!important;cursor:pointer;box-shadow:none!important;text-align:center}
+  html body #tb-screen #tb-box .tb-bots .bc select option{color:#222;background:#fff}
   /* ===== quản lý phòng: trao quyền, mời ra ===== */
   .tb-pc .ac .tbtn.sm.own{border-color:#e8b84a!important;color:#8a5a00!important;background:#fff8e1!important}
   .tb-pc .ac .tbtn.sm.kick{border-color:#f3b7ae!important;color:#b42318!important;background:#fff5f4!important}
@@ -313,11 +320,6 @@ const Table = (()=>{
   .tb-sform input[type=time]{font-size:20px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--v-line,#e6d6c2);width:100%;box-sizing:border-box}
   .tb-sform .hint{font-size:12.5px;color:var(--v-slate,#6b7280);margin-top:4px}
   #tb-manage{display:none}
-  html body #tb-screen #tb-box .tb-bots .bc{background:#fffaf2!important;border:1px solid #ead9bf!important;color:#3a2a14!important}
-  html body #tb-screen #tb-box .tb-bots .bc i{color:#3a2a14!important}
-  html body #tb-screen #tb-box .tb-bots .bc select{background:#f4efe8!important;border:0!important;color:#3a2a14!important;padding:2px 4px!important;height:auto!important;min-height:0!important;width:auto!important;font-size:12px!important;border-radius:999px!important;margin:0!important}
-  html body #tb-screen #tb-box .tb-bots .bc.easy select{background:#e6f6e8!important;color:#1e7a34!important}html body #tb-screen #tb-box .tb-bots .bc.hard select{background:#fde4e1!important;color:#b42318!important}
-  html body #tb-screen #tb-box .tb-bots .bb{background:#fff!important;color:#3a2a14!important;border:1.5px solid #ead9bf!important}
   .tb-pc .nm{min-width:64px}.tb-pc .ac{max-width:72%}
   html body #tb-screen #tb-box .tb-pc .ac .tbtn.sm.own{background:#fff4d6!important;color:#8a5a00!important;border-color:#e8b84a!important}
   html body #tb-screen #tb-box .tb-pc .ac .tbtn.sm.kick{background:#fff1ef!important;color:#b42318!important;border-color:#f3b7ae!important}
