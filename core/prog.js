@@ -307,7 +307,7 @@
   .pj-av{border:0;background:#fff;border-radius:16px;padding:6px 4px 7px;cursor:pointer;box-shadow:0 0 0 1.5px #ead9b8;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11.5px "Be Vietnam Pro",sans-serif;color:#2b2140;position:relative}
   .pj-av img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#f3ead6}
   .pj-av.on{box-shadow:0 0 0 3px #ff8a1e}
-  .pj-av.lk img{filter:grayscale(1) brightness(.75)}
+  .pj-av.lk img{filter:grayscale(1) brightness(.75)}.pj-shop .pj-av.lk img{filter:none}.pj-shop .pj-av.lk::before{display:none}
   .pj-av.lk::before{content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);width:30px;height:30px;background:url(${ROOT}brand/ic/i-lock.webp) center/contain no-repeat;z-index:1}
   .pj-av .lt{font-size:10.5px;color:#a0522d;font-weight:800}
   .pj-av .em{font-size:40px;width:70px;height:70px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3ead6}
@@ -440,16 +440,24 @@
   /* ---------- tủ ảnh đại diện ---------- */
   let AVTAB='av';
   function avOpen(tab){ if(tab) AVTAB=tab; const g=G(), pr=P.prof||{}, cur=pr.avatar;
-    const tabs=`<div class="pj-tabs">${[['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']].map(([k,n])=>`<button data-tab="${k}" class="${AVTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
+    const tabs=`<div class="pj-tabs">${[['sh','Cửa hàng'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']].map(([k,n])=>`<button data-tab="${k}" class="${AVTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
     let body='';
-    if(AVTAB==='av'){ const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
+    if(AVTAB==='sh'){ const lt=n=>`<span class="lt">${IC('i-coin',13)} ${n} xu</span>`, cf=curFrame();
+      const sec=[['Ảnh đại diện',AVS.filter(a=>a.how.startsWith('coin:')&&!owns(a)).map(a=>`<button class="pj-av lk" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy" decoding="async"><span>${esc(a.n)}</span>${lt(a.how.slice(5))}</button>`)],
+        ['Khung viền',FRAMES.filter(F=>F.how.startsWith('coin:')&&!ownsF(F)).map(F=>`<button class="pj-av lk" data-f="${F.k}">${framed(avInner(cur),F.k,58)}<span>${esc(F.n)}</span>${lt(F.how.slice(5))}</button>`)],
+        ['Lưng bài',CBACKS.filter(C=>C.p&&!has('cb:'+C.k)).map(C=>`<button class="pj-av lk" data-cb="${C.k}">${cbPrev(C)}<span>${esc(C.n)}</span>${lt(C.p)}</button>`)],
+        ['Màu bàn',TSKINS.filter(T=>T.p&&!has('tb:'+T.k)).map(T=>`<button class="pj-av lk" data-tb="${T.k}">${tbPrev(T)}<span>${esc(T.n)}</span>${lt(T.p)}</button>`)]];
+      const stk=STKP.filter(p=>!has('sp:'+p.k)).map(p=>`<div class="pj-sp"><div class="h"><b>${esc(p.n)}</b><button class="pj-ok sm" data-sp="${p.k}">${IC('i-coin',14)} ${STK_PRICE} xu</button></div><div class="e">${p.e.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+      body=`<div class="pj-shop"><div class="sub" style="margin:0">Mua bằng xu. Bấm vào món đồ để mua, mua xong dùng được ngay.</div>`+sec.filter(x=>x[1].length).map(([t,L])=>`<div class="pj-h">${t} (${L.length})</div><div class="pj-avs">${L.join('')}</div>`).join('')+(stk?`<div class="pj-h">Nhãn dán</div>${stk}`:'')+
+        `<div class="pj-h">Vật phẩm</div><div class="pj-sp"><div class="h"><b>Băng giữ chuỗi (${g.frz||0}/2)</b><button class="pj-ok sm" data-shfrz>${IC('i-coin',14)} 200 xu</button></div><div class="e" style="font-size:13px">Lỡ 1 ngày không chơi, chuỗi ngày vẫn giữ.</div></div></div>`; }
+    else if(AVTAB==='av'){ const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
       body=groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+AVS.filter(f).map(a=>{ const ok=owns(a); return `<button class="pj-av ${ok?'':'lk'} ${cur===a.id?'on':''}" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy" decoding="async"><span>${esc(a.n)}</span>${ok?'':`<span class="lt">${a.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(a))}</span>`}</button>`; }).join('')+'</div>').join('')+
       (P.user&&P.user.photoURL?`<div class="pj-h">Ảnh tài khoản</div><div class="pj-avs"><button class="pj-av ${cur===P.user.photoURL?'on':''}" data-url="${esc(P.user.photoURL)}"><img src="${esc(P.user.photoURL)}"><span>Ảnh Google/Facebook</span></button></div>`:''); }
     else if(AVTAB!=='fr') body=skinBody(AVTAB);
     else { const cf=curFrame(); const groups=[['Khung theo rank',F=>F.how==='free'||F.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',F=>F.how.startsWith('coin:')]];
       body=`<div class="sub" style="margin:0">Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!</div>`+groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+FRAMES.filter(f).map(F=>{ const ok=ownsF(F); return `<button class="pj-av ${ok?'':'lk'} ${cf===F.k?'on':''}" data-f="${F.k}">${framed(avInner(cur),F.k,58)}<span>${esc(F.n)}</span>${ok?'':`<span class="lt">${F.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(F))}</span>`}</button>`; }).join('')+'</div>').join(''); }
     const b=open(`<h3>Tủ đồ & Ví xu</h3><div class="sub">Bạn có <span class="pj-xu">${g.xu}</span> xu</div>${tabs}${body}`);
-    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avOpen(); }); skinBind(b);
+    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avOpen(); }); skinBind(b); const fz=b.querySelector('[data-shfrz]'); if(fz) fz.onclick=()=>buyFreeze();
     b.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{ const a=AVS.find(x=>x.k===btn.dataset.a);
       if(owns(a)) return pick(a.id);
       if(a.how.startsWith('coin:')) return buy(+a.how.slice(5),a.n,()=>{ g.own.push(a.k); pick(a.id); });
@@ -476,7 +484,7 @@
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
     return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · Cấp ${L.lv} · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div></div>
-      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
+      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="shop">${IC('i-coin',22)}Cửa hàng</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
       ${(()=>{ const CI=chestInfo(), st=stShow(g), hot=g.pd===today();
         const qd=g.qd===today(), qs=QUESTS.map(q=>[qd&&g[q[0]],q[1],'+'+q[2]+' EXP · +'+q[3]+' xu · ✦+'+q[4]]), nq=qs.filter(q=>q[0]).length;
         return `<div class="pj-row pj-row2">
@@ -485,7 +493,7 @@
           <button class="pj-btn sm" data-pj="chest">${IC('i-chest',20)}Rương tối${(!CI.claimed&&CI.ready)?'<span class="dot"></span>':''}</button>
           <button class="pj-btn sm" data-pj="lg">${IC('i-trophy',20)}Giải tuần</button></div>
         <div class="pj-qs"><b class="qh">Nhiệm vụ hôm nay · ${nq}/3</b>${qs.map(q=>`<span class="q ${q[0]?'ok':''}">${IC(q[0]?'i-check':'i-clock',15)}${q[1]}<i>${q[2]}</i></span>`).join('')}</div>`; })()}`; }
-  function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='av') avOpen(); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
+  function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='shop') avOpen('sh'); else if(k==='av') avOpen('av'); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
 
   /* ---------- gắn vào trang ---------- */
   function refresh(){ if(!P.user||!P.prof) return; const g=G(), T=rtier(g);
