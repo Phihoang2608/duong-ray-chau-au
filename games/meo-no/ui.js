@@ -158,6 +158,22 @@ const MNUI=(()=>{
     return {err:'Không ghép được các lá này.'}; }
   const chipsPos=L=>{ const o=[[0,'Trên cùng (người kế rút ngay!)'],[1,'Lá thứ 2'],[2,'Lá thứ 3']]; if(L>6) o.push([Math.floor(L/2),'Giữa chồng']); o.push([L,'Dưới cùng']); return o; };
 
+  /* ---- MỘT MÀN HÌNH: đo phần màn hình còn lại, xếp chồng tay bài cho vừa bề ngang, co nhẹ nếu vẫn thiếu chỗ ---- */
+  function fit(){ if(!root) return; const v=root.querySelector('.mnv'); if(!v) return;
+    const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    const top=root.getBoundingClientRect().top+(window.scrollY||0);
+    root.style.setProperty('--mnH',Math.max(260,Math.floor(vh-top))+'px');
+    const h=root.querySelector('.mnhand');
+    if(h){ const cs=h.querySelectorAll('.hc'), n=cs.length; h.style.removeProperty('--hov');
+      if(n>1){ const cw=cs[0].offsetWidth, st=getComputedStyle(h), av=h.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-2;
+        const need=n*cw+(n-1)*7; if(need>av){ const step=Math.max(cw*.42,(av-cw)/(n-1)); h.style.setProperty('--hov',(step-cw).toFixed(1)+'px'); } } }
+    v.style.transform=''; v.style.width=''; v.style.height='';
+    const cst=getComputedStyle(root), avH=root.clientHeight-parseFloat(cst.paddingTop)-parseFloat(cst.paddingBottom);
+    let need=0; const vt=v.getBoundingClientRect().top; [...v.children].forEach(k=>{ if(getComputedStyle(k).position!=='absolute'&&!k.classList.contains('mntable')) need=Math.max(need,k.getBoundingClientRect().bottom-vt); });
+    if(need>avH+1&&avH>0){ const z=Math.max(.6,avH/need); v.style.transform='scale('+z.toFixed(4)+')'; v.style.width=(100/z)+'%'; v.style.height=(avH/z)+'px'; } }
+  let fitT=0; const refit=()=>{ clearTimeout(fitT); fitT=setTimeout(fit,60); };
+  window.addEventListener('resize',refit); window.addEventListener('orientationchange',refit);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',refit);
   function render(S,ME,api){
     MNArt.defs();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="mn"></div>'; root=$('#mn'); root.addEventListener('click',onClick); root.addEventListener('pointerdown',onDown); root.addEventListener('dragstart',e=>e.preventDefault()); }
@@ -208,10 +224,10 @@ const MNUI=(()=>{
       let tp=''; if(cb&&!cb.err&&cb.need) tp=`<div class="chips"><span class="lb">Chọn người:</span>${victims.length?victims.map(o=>`<button class="mbtn ${tgt===o?'pri':''}" data-t="${o}">${api.esc(S.seats[o].name)} (${S.hand[o].length})</button>`).join(''):'<span class="warn">Không ai còn bài để lấy</span>'}</div>`;
       if(cb&&cb.name) tp+=`<div class="chips"><span class="lb">Gọi tên:</span>${MN.NAMEABLE.map(n=>`<button class="mbtn sm ${nameSel===n?'pri':''}" data-n="${n}">${MN.name(n)}</button>`).join('')}</div>`;
       const can=cb&&!cb.err&&(!cb.need||victims.includes(tgt));
-      act=`<div class="mnact"><div class="inf">${info}</div>${tp}<div class="btns">${cb&&!cb.err?`<button class="mbtn pri" data-a="play" ${can?'':'disabled'}>Đánh ${cb.kind==='one'?MN.name(cb.id):(cb.kind==='cat2'?'đôi mèo':'bộ ba mèo')}</button>`:''}<button class="mbtn gold" data-a="draw">Rút bài & kết thúc lượt</button></div></div>`; }
+      act=`<div class="mnact"><div class="inf ${cb?'':'dflt'}">${info}</div>${tp}<div class="btns">${cb&&!cb.err?`<button class="mbtn pri" data-a="play" ${can?'':'disabled'}>Đánh ${cb.kind==='one'?MN.name(cb.id):(cb.kind==='cat2'?'đôi mèo':'bộ ba mèo')}</button>`:''}<button class="mbtn gold" data-a="draw">Rút bài & kết thúc lượt</button></div></div>`; }
     else if(giveMode) act=`<div class="mnact"><div class="inf">Chạm vào 1 lá trên tay để đưa cho ${api.esc(S.seats[P.to].name)}.</div></div>`;
     else if(!iAlive&&ME>=0) act=`<div class="mnact"><div class="inf">💀 Bạn đã bị loại. Cứ ở lại xem các bạn chơi nhé!</div></div>`;
-    else act=`<div class="mnact"><div class="inf">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
+    else act=`<div class="mnact"><div class="inf ${S.phase==='window'&&canNope?'':'dflt'}">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
 
     const curCnt={}; const seenCnt={}; const handHtml=hand.map((c,i)=>{ seenCnt[c]=(seenCnt[c]||0)+1; const isNew=prevCnt===null||seenCnt[c]>(prevCnt[c]||0); const lastOf=(c===holdCard&&i===hand.lastIndexOf(c)); const isSel=sel.includes(i); const usable=giveMode||(myTurn&&!['defuse','nope'].includes(c))||(canNope&&c==='nope');
       return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
@@ -233,6 +249,7 @@ const MNUI=(()=>{
         <div class="mnhand ${giveMode?'give':''}">${handHtml}</div></div>
       ${act}
       <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button></p></div>`;
+    fit();
     const sc2=root.querySelector('.mnhand'); if(sc2) sc2.scrollLeft=scrollL;
     Oval.side(S,ME,api,{rowsTab:'Người chơi', rowsTitle:'Còn '+S.alive.filter(Boolean).length+' người', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.alive[i]?S.hand[i].length+' lá':'💀', i===ME]), log:S.feed.map(f=>(f.seat>=0&&S.seats[f.seat]?S.seats[f.seat].name+' ':'')+String(f.txt||'').replace(/<[^>]*>/g,''))});
     document.body.classList.toggle('mn-lite',lite());
