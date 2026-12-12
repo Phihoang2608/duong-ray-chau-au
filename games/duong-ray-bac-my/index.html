@@ -1241,6 +1241,15 @@ body.portphone #mapScroll{-webkit-overflow-scrolling:touch;overscroll-behavior:c
 .mgrid button:hover,.mgrid #hubBtn:hover{filter:brightness(1.12)}
 body.landphone .mtrainrow{display:none}
 @media (max-width:480px){.mpanel h1{font-size:31px}.mtrainrow img{height:22px}}
+
+/* Bảng chọn vé hành trình: đứng yên, không rung lắc (bỏ phóng to tiêu đề, mũi tên chạy, vé nghiêng khi rê chuột) */
+.pkcall{animation:none!important;transform:none!important}
+#tkPick h2::before,#tkPick h2::after{animation:none!important;transform:none!important}
+.tpick{transition:border-color .2s,background-color .2s,box-shadow .2s!important;transform:none!important}
+.tpick .vticket,.tpick .vticket:hover,.tpick .vticket.imgt:hover{transform:none!important;transition:box-shadow .2s!important}
+.tpick .vticket:hover .stamp{animation:none!important}
+.modal.dock,#tkPick{overflow-x:hidden!important}
+.modal.dock .mbox,#tkPick .mbox{animation:none!important}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <style id="v1-light">
