@@ -40,9 +40,9 @@
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/cards.js"></script>
 <script src="../../core/oval.js?v=10"></script>
-<script src="../../core/baiviet.js?v=20261212v4"></script>
-<script src="game.js?v=20261212v4"></script>
-<script src="ui.js?v=20261212v4"></script>
+<script src="../../core/baiviet.js?v=20261212v5"></script>
+<script src="game.js?v=20261212v5"></script>
+<script src="ui.js?v=20261212v5"></script>
 <script>
 const CSS=`.cn{max-width:980px;position:relative}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 10px;max-width:900px}
@@ -93,7 +93,9 @@ const CSS=`.cn{max-width:980px;position:relative}
 .cn-d i{border-radius:50%}.cn-d i.p{background:radial-gradient(circle at 38% 32%,#555,#111 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .cn-d.v1 i.p{background:radial-gradient(circle at 38% 32%,#ff7a7a,#c81e1e 70%);transform:scale(1.5)}
 .cn-d.q{opacity:.55}
-.cn-die{border:0;background:none;padding:0;border-radius:12px;--sz:50px;font-family:inherit}
+.cn-two{display:flex;gap:calc(var(--sz,48px)*.16);width:max-content}.cn-two .cn-d{flex:none}.cn-roll{width:max-content}.cn-roll .cn-two .cn-d:nth-child(2){animation-delay:-.17s;animation-direction:reverse}
+.cn-h.pick{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #22c55e)!important}
+.cn-die{border:0;background:none;padding:3px;border-radius:12px;--sz:42px;font-family:inherit}
 .cn-die.can{cursor:pointer;box-shadow:0 0 0 3px #fde047,0 0 18px rgba(253,224,71,.8);animation:cnd 1s infinite}@keyframes cnd{50%{transform:scale(1.08)}}
 .cn-roll{position:absolute;z-index:80;transform:translate(-50%,-50%);pointer-events:none;display:none;--sz:120px}
 .cn-roll.on{display:block}
@@ -102,18 +104,18 @@ const CSS=`.cn{max-width:980px;position:relative}
 .cn-roll.spin .cn-d{animation:cnspin .34s linear infinite}
 @keyframes cnspin{0%{transform:translate(-14%,6%) rotate(0) scale(1.05)}25%{transform:translate(12%,-14%) rotate(95deg) scale(.86)}50%{transform:translate(16%,10%) rotate(185deg) scale(1.1)}75%{transform:translate(-12%,-10%) rotate(275deg) scale(.9)}100%{transform:translate(-14%,6%) rotate(360deg) scale(1.05)}}
 .cn-roll.land .cn-d{animation:cnland .45s cubic-bezier(.3,1.7,.5,1)}@keyframes cnland{from{transform:scale(1.5) rotate(-18deg)}}
-@media (max-height:520px){ .cn-wood{width:min(94vw,calc(100vh - 150px));min-width:200px} .cn-pls{margin:2px auto 4px} .cn-pl{padding:2px 8px;font-size:12px} .cn-pl span{display:none} .cn-ctl{margin-top:4px!important;padding:4px 10px!important} .cn-die{--sz:36px} }`;
+@media (max-height:520px){ .cn-wood{width:min(94vw,calc(100vh - 150px));min-width:200px} .cn-pls{margin:2px auto 4px} .cn-pl{padding:2px 8px;font-size:12px} .cn-pl span{display:none} .cn-ctl{margin-top:4px!important;padding:4px 10px!important} .cn-die{--sz:30px} }`;
 
-Table.init({ rulesUrl:'luat.html', id:'ca-ngua', prefix:'cn', title:'Cờ Cá Ngựa', tagline:'Đổ xúc xắc, ra quân, đá ngựa đối thủ và đưa 4 ngựa về đích',
+Table.init({ rulesUrl:'luat.html', id:'ca-ngua', prefix:'cn', title:'Cờ Cá Ngựa', tagline:'Tung hai xúc xắc, ra quân, đá ngựa đối thủ và đưa 4 ngựa về đích',
   minPlayers:2, maxPlayers:4, botOptions:[1, 2, 3], defaultBots:3, turnLimit:30, botDelay:650, difficulty:true, css:CSS,
   newGame:CN.newGame, apply:CN.apply, whoActs:CN.whoActs, botAction:CN.botAction, timeoutAction:CN.timeoutAction,
   render:CNUI.render, tickView:CNUI.tickView,
   rules:`<p><b>Mục tiêu:</b> đưa cả <b>4 con ngựa</b> của mình đi hết một vòng bàn cờ và đứng vào 4 nấc cao nhất (3, 4, 5, 6) trên đường về đích.</p>
-  <p><b>Lượt đi:</b> bấm <b>Tung xúc xắc</b>, chờ xúc xắc dừng, rồi chạm con ngựa đang sáng để đi đúng số ô đổ được. Nếu chỉ có một nước, game tự đi.</p>
-  <p><b>Ra quân:</b> đổ được <b>1 hoặc 6</b> thì được đưa một ngựa từ chuồng ra ô xuất phát (ô có ngôi sao).</p>
-  <p><b>Đổ 6:</b> được đổ thêm một lượt (tối đa 3 lần liên tiếp).</p>
+  <p><b>Lượt đi:</b> bấm <b>Tung xúc xắc</b> để tung <b>2 viên</b>. Chờ xúc xắc dừng rồi chạm con ngựa đang sáng: ngựa đi số ô bằng <b>tổng hai viên</b>. Nếu chỉ có một nước, game tự đi.</p>
+  <p><b>Ra quân:</b> tung được <b>đôi</b> (hai viên giống nhau) hoặc <b>1 và 6</b> thì được đưa một ngựa từ chuồng ra ô xuất phát (ô có ngôi sao).</p>
+  <p><b>Tung thêm:</b> tung được đôi hoặc 1 và 6 thì đi xong được tung thêm một lượt (tối đa 3 lần liên tiếp).</p>
   <p><b>Đá ngựa:</b> đi vào đúng ô có ngựa đối thủ thì ngựa đó bị đá về chuồng. Không được đi vào ô có ngựa của chính mình.</p>
-  <p><b>Về đích:</b> đi hết một vòng, ngựa rẽ vào đường về đích 6 nấc cùng màu. Phải đổ đủ số ô, không đi quá nấc 6 và không nhảy qua ngựa nhà trên đường về đích.</p>
+  <p><b>Về đích:</b> đi hết một vòng, ngựa rẽ vào đường về đích 6 nấc cùng màu, không được đi quá nấc 6. Ngựa đã ở trên đường về đích được chọn đi theo <b>tổng</b> hoặc theo <b>từng viên</b> xúc xắc.</p>
   <p>Không có nước đi nào thì mất lượt. Mỗi lượt 30 giây.</p>` });
 </script>
 </body>

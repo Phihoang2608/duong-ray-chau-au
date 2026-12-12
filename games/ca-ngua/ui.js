@@ -9,6 +9,8 @@ const CNUI=(()=>{
   const SPOT=[[-1.25,-1.05],[1.25,-1.05],[-1.25,1.25],[1.25,1.25]];
   const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   const die=(v,cls)=>`<div class="cn-d ${cls||''} v${v}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${v&&PIPS[v].includes(k)?'p':''}"></i>`).join('')}</div>`;
+  const two=(a,b,cls)=>`<div class="cn-two">${die(a,cls)}${die(b,cls)}</div>`, rnd=()=>1+Math.floor(Math.random()*6);
+  let pickH=-1;
   const HORSE=(c,cls)=>`<svg class="${cls||''}" viewBox="0 0 40 54" aria-hidden="true"><ellipse cx="20" cy="49.5" rx="15" ry="4" fill="rgba(0,0,0,.28)"/>
     <path d="M7.5 47.5c0-3 2.6-4.6 4.6-7.2 2.3-3 2.6-6.6 1.9-10.3-2.6.9-5.4 3.2-8 2.2-2.3-.9-2.3-3.7-.6-5.7l7.3-8.6c-.2-3.6.8-7.2 3.3-9.8l2.5 4.300c8.2.3 14.2 6.8 14.2 16.2 0 7.2-3.3 10.8-3.3 14.3 0 2.3 3.2 2.7 3.2 4.600z" fill="${c}" stroke="rgba(0,0,0,.5)" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M19.5 9.500c6.5 1 10.5 6.5 10.5 13.5 0 5-1.8 8.5-2.8 11.5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>
@@ -23,11 +25,11 @@ const CNUI=(()=>{
   function startRoll(S,api){
     const remain=Math.max(350,Math.min(CN_ROLL_MS,S.rollUntil-api.now())); rollEnd=Date.now()+remain; clearInterval(rollT);
     const b=main.querySelector('.cn-board'), rb=b.getBoundingClientRect(), rr=root.getBoundingClientRect();
-    dice.style.left=(rb.left-rr.left+rb.width/2)+'px'; dice.style.top=(rb.top-rr.top+rb.height/2)+'px'; dice.style.setProperty('--sz',Math.round(rb.width*.2)+'px');
-    dice.className='cn-roll on spin'; dice.innerHTML=die(1+Math.floor(Math.random()*6)); rattle(remain);
-    rollT=setInterval(()=>{ if(Date.now()>=rollEnd-180){ clearInterval(rollT); rollT=null; const T=window.__S; dice.innerHTML=die(T.die); dice.className='cn-roll on land'; SFX.pop();
+    dice.style.left=(rb.left-rr.left+rb.width/2)+'px'; dice.style.top=(rb.top-rr.top+rb.height/2)+'px'; dice.style.setProperty('--sz',Math.round(rb.width*.17)+'px');
+    dice.className='cn-roll on spin'; dice.innerHTML=two(rnd(),rnd()); rattle(remain);
+    rollT=setInterval(()=>{ if(Date.now()>=rollEnd-180){ clearInterval(rollT); rollT=null; const T=window.__S; dice.innerHTML=two(T.dice[0],T.dice[1]); dice.className='cn-roll on land'; SFX.pop();
         setTimeout(()=>{ rollEnd=0; dice.className='cn-roll'; const T2=window.__S; if(T2) render(T2,Table.API.me(),Table.API); },650); return; }
-      dice.innerHTML=die(1+Math.floor(Math.random()*6)); },85);
+      dice.innerHTML=two(rnd(),rnd()); },85);
   }
   function render(S,ME,api){
     BV.css(); Oval.use('ngua');
@@ -43,21 +45,22 @@ const CNUI=(()=>{
       const used=S.quad.indexOf(q); cells+=`<div class="cn-st ${used<0?'off':''}" style="left:${STC[q][0]/15*100}%;top:${STC[q][1]/15*100}%;--c:${CN_COL[q]}">${HORSE(CN_COL[q],'wm')}<span>${used>=0?api.esc(S.seats[used].name):''}</span></div>`; }
     if (fresh&&S.last.k==='move'&&S.last.kick&&!first) kickHide={s:S.last.kick.s,h:S.last.kick.h,until:Date.now()+1050};
     let hs='';
-    S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++){ const [x,y]=xy(S,s,h), can=!rolling&&my&&s===ME&&S.phase==='move'&&S.moves.includes(h), mv=fresh&&S.last.k==='move'&&S.last.seat===s&&S.last.h===h;
+    S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++){ const [x,y]=xy(S,s,h), can=!rolling&&my&&s===ME&&S.phase==='move'&&S.moves.some(m=>m[0]===h), mv=fresh&&S.last.k==='move'&&S.last.seat===s&&S.last.h===h;
       const hid=kickHide&&kickHide.s===s&&kickHide.h===h&&Date.now()<kickHide.until;
-      hs+=`<div class="cn-h ${hid?'hid':''} ${can?'can':''} ${mv?'mv':''} ${S.horses[s][h]>=53?'done':''}" data-h="${can?h:''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;z-index:${10+Math.round(y*2)}">${HORSE(CN_COL[S.quad[s]])}</div>`; } });
-    const st=S.over?api.esc(S.note):rolling?api.esc(S.seats[roller].name)+' đang tung xúc xắc…':S.phase==='roll'?(my?'Lượt bạn — tung xúc xắc':'Chờ '+api.esc(S.seats[S.turn].name)+' tung xúc xắc…'):(my?'Bạn tung được '+S.die+' — chạm con ngựa đang sáng để đi':api.esc(S.seats[S.turn].name)+' tung được '+S.die);
+      hs+=`<div class="cn-h ${hid?'hid':''} ${can?'can':''} ${can&&pickH===h?'pick':''} ${mv?'mv':''} ${S.horses[s][h]>=53?'done':''}" data-h="${can?h:''}" style="left:${(x+.5)/15*100}%;top:${(y+.5)/15*100}%;z-index:${10+Math.round(y*2)}">${HORSE(CN_COL[S.quad[s]])}</div>`; } });
+    const st=S.over?api.esc(S.note):rolling?api.esc(S.seats[roller].name)+' đang tung xúc xắc…':S.phase==='roll'?(my?'Lượt bạn — tung xúc xắc':'Chờ '+api.esc(S.seats[S.turn].name)+' tung xúc xắc…'):(my?'Bạn tung được '+S.dice[0]+' và '+S.dice[1]+(CN.special(S.dice)?' (được ra quân, tung thêm)':'')+' — chạm con ngựa đang sáng':api.esc(S.seats[S.turn].name)+' tung được '+S.dice[0]+' và '+S.dice[1]);
+    if (!(my&&S.phase==='move')||rolling) pickH=-1; const popts=pickH>=0?S.moves.filter(m=>m[0]===pickH):[];
     const canRoll=my&&S.phase==='roll'&&!rolling;
     main.innerHTML=`<div class="cn-pls">${S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}"><i></i><b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}<span>${S.horses[i].filter(x=>x>=53).length}/4 về đích${S.scores[i]?' · thắng '+S.scores[i]:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:''}</div>`).join('')}</div>
       <div class="cn-wood"><div class="cn-board">${cells}<div class="cn-mid"></div>${hs}</div></div>
-      <div class="ov-ctrl cn-ctl"><button class="cn-die ${canRoll?'can':''}" data-a="roll" ${canRoll?'':'disabled'}>${S.die&&!rolling?die(S.die):die(0,'q')}</button><div class="bv-hint">${st}</div>${canRoll?'<button class="tbtn pri" data-a="roll">Tung xúc xắc</button>':''}</div>`;
+      <div class="ov-ctrl cn-ctl"><button class="cn-die ${canRoll?'can':''}" data-a="roll" ${canRoll?'':'disabled'}>${S.dice&&!rolling?two(S.dice[0],S.dice[1]):two(0,0,'q')}</button><div class="bv-hint">${st}</div>${canRoll?'<button class="tbtn pri" data-a="roll">Tung xúc xắc</button>':''}${popts.length>1?popts.map(m=>`<button class="tbtn pri" data-d="${m[1]}">Đi ${m[1]} ô</button>`).join(''):''}</div>`;
     Oval.side(S,ME,api,{rowsTab:'Về đích', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.horses[i].filter(x=>x>=53).length+'/4', i===ME]), log:S.log});
     if (fresh){ lastSeq=S.last.seq;
-      if (S.last.k==='roll'){ if(newRoll) startRoll(S,api); if(S.last.none&&S.last.seat===ME) setTimeout(()=>api.toast('Tung được '+S.last.d+' — không có nước đi'),CN_ROLL_MS); }
+      if (S.last.k==='roll'){ if(newRoll) startRoll(S,api); if(S.last.none&&S.last.seat===ME) setTimeout(()=>api.toast('Tung được '+S.last.d[0]+' và '+S.last.d[1]+' — không có nước đi'),CN_ROLL_MS); }
       else if(!first){ SFX.pop(); setTimeout(()=>SFX.pop(),90); if(S.last.kick) kickFx(S,ME,api); if(S.last.to>=53) SFX.ding&&SFX.ding(); }
       if(!S.over&&S.turn===ME&&S.phase==='roll') setTimeout(()=>SFX.turn(),Math.max(0,S.rollUntil-api.now())); }
     first=false;
-    clearTimeout(autoT); if (my&&S.phase==='move'&&S.moves.length===1) autoT=setTimeout(()=>{ const T=window.__S; if(T&&!T.over&&T.turn===ME&&T.phase==='move'&&T.seq===S.seq) api.act({t:'move',h:T.moves[0]}); },Math.max(900,S.rollUntil-api.now()+900));
+    clearTimeout(autoT); if (my&&S.phase==='move'&&S.moves.length===1) autoT=setTimeout(()=>{ const T=window.__S; if(T&&!T.over&&T.turn===ME&&T.phase==='move'&&T.seq===S.seq) api.act({t:'move',h:T.moves[0][0],d:T.moves[0][1]}); },Math.max(900,S.rollUntil-api.now()+900));
     if (S.over && !lastOver){ lastOver=true; setTimeout(()=>api.modal(S.winner===ME?'Bạn thắng!':api.esc(S.seats[S.winner].name)+' thắng!',`<p>${api.esc(S.note)}</p><table class="rt"><tr><th>Người chơi</th><th>Ngựa về đích</th><th>Số ván thắng</th></tr>${S.seats.map((p,i)=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(p.name,i)} ${api.esc(p.name)}</td><td>${S.horses[i].filter(x=>x>=53).length}/4</td><td>${S.scores[i]}</td></tr>`).join('')}</table>`,[{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp',pri:1,f:()=>api.rematch()},{t:'Xem bàn'}]),900); if(S.winner===ME){ SFX.fanfare(); FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
   }
@@ -82,6 +85,7 @@ const CNUI=(()=>{
   function tickView(S,ME,api){ if(!root||S.over) return; const e=root.querySelector('[data-ovtm]'); if(e) e.textContent=Math.min(30,Math.max(0,30-Math.floor((api.now()-S.turnAt)/1000))); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me(); if(S.turn!==ME||Date.now()<rollEnd) return;
     const b=e.target.closest('[data-a="roll"]'); if(b&&!b.disabled){ api.act({t:'roll'}); return; }
-    const hEl=e.target.closest('.cn-h.can'); if(hEl){ clearTimeout(autoT); api.act({t:'move',h:+hEl.dataset.h}); } }
+    const dB=e.target.closest('[data-d]'); if(dB&&pickH>=0){ const h=pickH; pickH=-1; api.act({t:'move',h,d:+dB.dataset.d}); return; }
+    const hEl=e.target.closest('.cn-h.can'); if(hEl){ clearTimeout(autoT); const h=+hEl.dataset.h, o=S.moves.filter(m=>m[0]===h); if(o.length>1){ pickH=h; SFX.pop(); render(S,ME,api); return; } api.act({t:'move',h,d:o[0][1]}); } }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
 })();
