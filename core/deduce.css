@@ -147,3 +147,29 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
   .dd-md .in p,.ww-md .in p{font-size:15px;line-height:1.35;margin:4px 0}
   .dd-md .in h3,.ww-md .in h3{font-size:22px}
 }
+/* ===== Nhà Độc Tài: ảnh Gemini ===== */
+.sh-tk{gap:10px;max-width:640px;margin:10px auto 4px}
+.sh-bd{position:relative;container-type:inline-size;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px #0008;line-height:0}
+.sh-bd>img{width:100%;display:block}
+.sh-sl{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px}
+.sh-sl img{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 4px #0008)}
+.sh-sl.cv{background:linear-gradient(#8e1f2c,#6a1420);border:2px solid #e8c45a;color:#f6efdc;text-align:center;line-height:1.15;font:bold 2.9cqw "Times New Roman",serif}
+.sh-rg{position:absolute;border:3px solid #ffd978;border-radius:50%;box-shadow:0 0 10px 3px #ffd978;animation:avp 1.2s infinite}
+@keyframes shpop{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
+.sh-gv{display:flex;gap:14px;justify-content:center;margin:2px 0}
+.sh-gv figure{margin:0;text-align:center;width:min(150px,38%)}
+.sh-gv img{width:100%;display:block;filter:drop-shadow(0 4px 6px #0009)}
+.sh-gv figcaption{font:bold 15px "Times New Roman",serif;color:#fff;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-pol,.sh-pol.L,.sh-pol.F{background:none;border:0;padding:0;border-radius:0}
+.sh-pol img{width:84px;display:block;filter:drop-shadow(0 2px 4px #0008)}
+.sh-pol.sm img{width:30px;display:inline-block;vertical-align:middle}
+.sh-card{background:none;border:0;padding:4px;min-width:0}
+.sh-card .sh-pol{display:block;padding:0}.sh-card .sh-pol img{width:min(30vw,120px)}.sh-card small{color:#fff;font-size:14px}
+.sh-card:active img{transform:scale(.95)}
+.sh-vb{background:none;border:0;color:#fff;cursor:pointer;font:bold 15px "Times New Roman",serif;padding:4px;width:min(40%,140px)}
+.sh-vb img{width:100%;display:block;filter:drop-shadow(0 3px 5px #0009);transition:transform .15s}
+.sh-vb:active img{transform:scale(.94)}.sh-vb span{display:block;margin-top:4px}
+.dd-bt:has(.sh-vb){justify-content:center;gap:14px}
+.sh-rc{display:flex;justify-content:center}.sh-rc img{width:min(250px,72%);display:block;filter:drop-shadow(0 6px 10px #000a)}
+.dd-chip img.avi{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 38%;border:2px solid #ffd978}
+.sh-iv{display:flex;gap:10px;align-items:center}.sh-iv img{width:58px;flex:none}

@@ -1,14 +1,20 @@
 /* ===================== NHÀ ĐỘC TÀI — GIAO DIỆN ===================== */
 const SHUI=(()=>{
   const A=SHART, $=s=>document.querySelector(s);
+  const ESC=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let curApi=null, sel=-1, lastKey='', seenGid='', showRole=false;
   const NAME=(S,i)=>S.seats[i].name;
-  function tracks(S){ const P=SH.POW[S.N]; const sl=(n,cls,filled,labels)=>'<div class="sh-row '+cls+'"><b>'+(cls==='L'?'Luật Tự Do':'Luật Độc Tài')+'</b><div>'+Array.from({length:n},(_,i)=>'<span class="'+(i<filled?'on':'')+'">'+(i<filled?(cls==='L'?'✓':'✗'):(labels&&labels[i]?labels[i]:(i+1)))+'</span>').join('')+'</div></div>';
-    const pl={inv:'Điều tra',spec:'Chọn TT',peek:'Xem 3 lá',exec:'Hành quyết'};
-    const fl=[0,1,2,3,4,5].map(i=>i===5?'Thắng':(i===2&&!P[2]?'Chú ý':(P[i]?pl[P[i]]:'')));
-    fl[2]=(P[2]?pl[P[2]]:'')+(P[2]?'':'')||'';
-    let h='<div class="sh-tk">'+sl(5,'L',S.lib,['','','','','Thắng'])+sl(6,'F',S.fas,[P[0]?pl[P[0]]:'',P[1]?pl[P[1]]:'',P[2]?pl[P[2]]:'Từ đây Độc Tài làm TT thắng',P[3]?pl[P[3]]:'',(P[4]?pl[P[4]]:'')+' · Veto','Thắng'])+'</div>';
-    h+='<div class="av-rj"><span>Thanh bầu cử</span>'+[0,1,2].map(i=>'<i class="'+(i<S.track?'on':'')+(i===2?' last':'')+'"></i>').join('')+'<span class="sh-dk">Còn '+(S.deck.length)+' lá trong chồng</span></div>'; return h; }
+  function tracks(S){ const P=SH.POW[S.N], pl={inv:'Điều tra',spec:'Chọn TT',peek:'Xem 3 lá',exec:'Hành quyết'};
+    const X0=207,W=931,LY=40,LH=328,FY=390,FH=326;
+    const slot=(cx,hw,top,h,y0,H,inner,cls)=>'<div class="sh-sl '+(cls||'')+'" style="left:'+((cx-hw-X0)/W*100).toFixed(2)+'%;top:'+((top-y0)/H*100).toFixed(2)+'%;width:'+(hw*2/W*100).toFixed(2)+'%;height:'+(h/H*100).toFixed(2)+'%">'+inner+'</div>';
+    let lb='',fb='';
+    [372,522,671,820,968].forEach((cx,i)=>{ if(i<S.lib) lb+=slot(cx,59,135,167,LY,LH,A.img('cs-tudo'),'on'); });
+    if(S.track>0&&S.track<4) lb+='<i class="sh-rg" style="left:'+(((649+(S.track-1)*56)-25-X0)/W*100).toFixed(2)+'%;top:'+((341-25-LY)/LH*100).toFixed(2)+'%;width:'+(50/W*100).toFixed(2)+'%;height:'+(50/LH*100).toFixed(2)+'%"></i>';
+    [322,466,608,750,893].forEach((cx,i)=>{ fb+=slot(cx,63,497,173,FY,FH,i<S.fas?A.img('cs-doctai'):'<b>'+(P[i]?pl[P[i]]:(i+1))+(i===4?'<br>+ Veto':'')+'</b>',i<S.fas?'on':'cv'); });
+    if(S.fas>=6) fb+=slot(1035,63,497,173,FY,FH,A.img('cs-doctai'),'on');
+    return '<div class="sh-tk"><div class="sh-bd">'+A.img('bang-tudo')+lb+'</div><div class="sh-bd">'+A.img('bang-doctai')+fb+'</div></div>'+
+      '<div class="sh-gv">'+(S.phase==='play'&&S.pres>=0?'<figure>'+A.img('tongthong')+'<figcaption>'+ESC(NAME(S,S.pres))+'</figcaption></figure>'+(S.chan>=0&&S.stage!=='nominate'?'<figure>'+A.img('thutuong')+'<figcaption>'+ESC(NAME(S,S.chan))+'</figcaption></figure>':''):'')+'</div>'+
+      '<div class="av-rj"><span>Thanh bầu cử: '+S.track+'/3</span><span class="sh-dk">Còn '+S.deck.length+' lá trong chồng</span></div>'; }
   function head(S){ if(S.phase==='over') return [S.winTeam==='lib'?'Phe Tự Do thắng!':'Phe Độc Tài thắng!',S.why,false];
     const st=S.stage; if(st==='nominate') return ['Đề cử Thủ Tướng',NAME(S,S.pres)+' là Tổng Thống',true];
     if(st==='vote') return ['Bỏ phiếu chính phủ','Tổng Thống '+NAME(S,S.pres)+' · Thủ Tướng '+NAME(S,S.chan),true];
@@ -18,7 +24,7 @@ const SHUI=(()=>{
     if(st==='veto') return ['Đề nghị Veto','Tổng Thống '+NAME(S,S.pres)+' quyết định',true];
     return ['Quyền lực Tổng Thống',NAME(S,S.pres)+' dùng quyền lực',true]; }
   function privNotes(S,ME,esc){ if(ME<0) return ''; const L=S.priv[ME]||[]; if(!L.length) return '';
-    return '<details class="dd-lg" open><summary>Thông tin riêng của bạn</summary>'+L.slice().reverse().map(x=>x.k==='inv'?'<p>Điều tra '+esc(NAME(S,x.to))+': thuộc <b>'+(x.party==='fas'?'Phe Độc Tài':'Phe Tự Do')+'</b></p>':'<p>3 lá trên cùng chồng bài: '+x.cards.map(c=>A.pol(c,1)).join(' ')+'</p>').join('')+'</details>'; }
+    return '<details class="dd-lg" open><summary>Thông tin riêng của bạn</summary>'+L.slice().reverse().map(x=>x.k==='inv'?'<p class="sh-iv">'+A.img(x.party==='fas'?'dang-doctai':'dang-tudo')+'<span>Điều tra '+esc(NAME(S,x.to))+': thuộc <b>'+(x.party==='fas'?'Phe Độc Tài':'Phe Tự Do')+'</b></span></p>':'<p>3 lá trên cùng chồng bài: '+x.cards.map(c=>A.pol(c,1)).join(' ')+'</p>').join('')+'</details>'; }
   function polBtns(S,list,act){ return '<div class="sh-hand">'+list.map((c,i)=>'<button class="sh-card '+(c==='L'?'L':'F')+'" data-disc="'+i+'">'+A.pol(c)+'<small>'+act+'</small></button>').join('')+'</div>'; }
   function panel(S,ME,esc){
     if(S.phase==='over') return ''; if(ME<0) return DD.pn('Bạn đang xem ván này.','info');
@@ -26,7 +32,7 @@ const SHUI=(()=>{
     if(st==='nominate'){ if(ME!==S.pres) return DD.pn(esc(NAME(S,S.pres))+' đang chọn Thủ Tướng. Hãy bàn bạc bằng chat hoặc micro.','info');
       return DD.pn('<h4>Bạn là Tổng Thống</h4><p>Chạm vào một người để đề cử làm Thủ Tướng'+(sel>=0?': <b>'+esc(NAME(S,sel))+'</b>':'')+'.</p><div class="dd-bt"><button class="dd-b pri" data-nom="1" '+(sel>=0?'':'disabled')+'>Đề cử</button></div>'); }
     if(st==='vote'){ if(!acts) return DD.pn('Bạn '+(S.alive[ME]?'đã bỏ phiếu':'đã bị hành quyết')+'. Chờ mọi người…','info');
-      return DD.pn('<h4>Chính phủ đề xuất</h4><p>Tổng Thống <b>'+esc(NAME(S,S.pres))+'</b> · Thủ Tướng <b>'+esc(NAME(S,S.chan))+'</b></p><div class="dd-bt"><button class="dd-b grn" data-vote="1">Ja! (Đồng ý)</button><button class="dd-b pri" data-vote="0">Nein! (Từ chối)</button></div>'); }
+      return DD.pn('<h4>Chính phủ đề xuất</h4><p>Tổng Thống <b>'+esc(NAME(S,S.pres))+'</b> · Thủ Tướng <b>'+esc(NAME(S,S.chan))+'</b></p><div class="dd-bt"><button class="sh-vb" data-vote="1">'+A.img('ja')+'<span>Ja! (Đồng ý)</span></button><button class="sh-vb" data-vote="0">'+A.img('nein')+'<span>Nein! (Từ chối)</span></button></div>'); }
     if(st==='vres') return DD.pn('<p>'+(S.vres.ok?'Chính phủ được thông qua.':'Chính phủ bị bác bỏ, thanh bầu cử tăng.')+' Phiếu của từng người hiện trên tên.</p>','');
     if(st==='pdisc'){ if(ME!==S.pres) return DD.pn('Tổng Thống đang xem 3 lá luật…','sleep'); return DD.pn('<h4>Bỏ 1 lá</h4><p>Chạm vào lá luật bạn muốn BỎ. 2 lá còn lại chuyển cho Thủ Tướng.</p>'+polBtns(S,S.hand,'Bỏ lá này')); }
     if(st==='cdisc'){ if(ME!==S.chan) return DD.pn('Thủ Tướng đang chọn luật…','sleep'); return DD.pn('<h4>Ban hành 1 lá</h4><p>Chạm vào lá luật bạn muốn BỎ. Lá còn lại sẽ được ban hành.</p>'+polBtns(S,S.hand,'Bỏ lá này')+(S.veto&&!S.vetoTried?'<div class="dd-bt"><button class="dd-b pri" data-veto="1">Đề nghị Veto</button></div>':'')); }
@@ -42,7 +48,7 @@ const SHUI=(()=>{
     const key=S.gid+':'+S.stage+':'+S.pol.length+':'+S.track+':'+S.lg.length; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='vres') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=-1; }
     const [ttl,sub,tmr]=head(S), meRole=ME>=0?S.role[ME]:null; const k=ME>=0?SH.know(S,ME):{};
     DD.setTimer(false,0);
-    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.IC[meRole]+'<span>'+SH.RN[meRole]+'</span></button>':'');
+    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.img(A.portrait(meRole,ME).slice(7,-5),'avi')+'<span>'+SH.RN[meRole]+'</span></button>':'');
     h+=tracks(S); h+=DD.note(esc,S.lg[0]||'',S.lg[1]&&!over?S.lg[1]:''); h+=panel(S,ME,esc);
     if(ME>=0&&!over&&SH.isFas(meRole)&&Object.keys(k).length){ h+=DD.pn('Đồng bọn của bạn: <b>'+Object.keys(k).map(i=>esc(NAME(S,i))+' ('+(k[i]==='hit'?'Nhà Độc Tài':'Phe Độc Tài')+')').join(', ')+'</b>','info'); }
     else if(ME>=0&&!over&&meRole==='hit'&&S.N>6) h+=DD.pn('Bạn không biết đồng bọn là ai, nhưng họ biết bạn.','info');
@@ -60,7 +66,7 @@ const SHUI=(()=>{
     if(S.pol.length) h+='<div class="sh-his"><b>Luật đã ban hành:</b> '+S.pol.map(c=>A.pol(c,1)).join(' ')+'</div>';
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký ván</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>'+DD.dock();
     if(ME>=0&&seenGid!==S.gid&&!over){ showRole=true; seenGid=S.gid; }
-    if(showRole&&meRole){ const fk=Object.keys(k); h+=DD.modal(A.card(meRole)+'<p>'+esc(A.DESC[meRole])+'</p>'+(SH.isFas(meRole)&&fk.length?'<p class="mt">Đồng bọn: <b>'+fk.map(i=>esc(NAME(S,i))+' ('+(k[i]==='hit'?'Nhà Độc Tài':'Phe Độc Tài')+')').join(', ')+'</b></p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>'); }
+    if(showRole&&meRole){ const fk=Object.keys(k); h+=DD.modal(A.card(meRole,ME)+'<p>'+esc(A.DESC[meRole])+'</p>'+(SH.isFas(meRole)&&fk.length?'<p class="mt">Đồng bọn: <b>'+fk.map(i=>esc(NAME(S,i))+' ('+(k[i]==='hit'?'Nhà Độc Tài':'Phe Độc Tài')+')').join(', ')+'</b></p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>'); }
     if(over) h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.why)+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(p.name.charAt(0).toUpperCase())+'</span><b>'+esc(p.name)+'</b><span>'+SH.RN[S.role[i]]+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'));
     root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S); }
   function tickView(S){ DD.tickView(curApi); }
