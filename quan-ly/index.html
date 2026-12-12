@@ -453,11 +453,12 @@ async function seedNow(have){
 }
 function startData(){
   unsub.forEach(f=>f());unsub=[];
-  const fail=e=>{if(e&&e.code==="permission-denied")gate("Tài khoản "+(fauth.currentUser&&fauth.currentUser.email||"")+" chưa được cấp quyền xem trang này.",false,true)};
+  const fail=e=>{if(e&&e.code==="permission-denied")gate("Tài khoản "+(fauth.currentUser&&fauth.currentUser.email||"")+" chưa được cấp quyền xem trang này.",false,true);else if(e)gate("Chưa tải được dữ liệu ("+(e.code||e.message||"lỗi")+"). Kiểm tra mạng rồi tải lại trang.",false,true)};
+  clearTimeout(window.__gw);window.__gw=setTimeout(()=>{if(!ui.loaded||!$("#gate").classList.contains("hide"))gate("Tải dữ liệu quá lâu. Hãy tải lại trang, hoặc đăng xuất rồi đăng nhập lại. Nếu vẫn bị, báo cho chủ app.",false,true)},15000);
   unsub.push(fdb.collection(COL).onSnapshot(sn=>{fresh=true;S.sales=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(!sn.metadata.fromCache&&!seeding){seeding=true;seedNow()}
     if(S.sales.length&&s6!==true)EXTRA6.rows.forEach(x=>{if(!S.sales.some(r=>r.id===x.id))S.sales.push(Object.assign({},x))});
     if(!sn.metadata.fromCache&&s6===null){s6=false;seed6()}
-    if(!S.sales.length)S.sales=BUILTIN_SALES.map(r=>Object.assign({},r));ui.loaded=true;$("#gate").classList.add("hide");render()},fail));
+    if(!S.sales.length)S.sales=BUILTIN_SALES.map(r=>Object.assign({},r));ui.loaded=true;clearTimeout(window.__gw);$("#gate").classList.add("hide");render()},fail));
   unsub.push(fdb.collection(META).doc("trips").onSnapshot(d=>{S.trips=(d.exists&&d.data().items&&d.data().items.length)?d.data().items:BUILTIN_TRIPS;render()},()=>{}));
   window.tkStart&&window.tkStart();
   unsub.push(fdb.collection(META).doc("catalog").onSnapshot(d=>{S.cat=fixCat((d.exists&&d.data().items&&d.data().items.length)?d.data().items:BUILTIN_CAT);render()},()=>{}));
