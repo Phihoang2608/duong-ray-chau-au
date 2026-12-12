@@ -117,3 +117,4 @@ body.ingame .tb-top button,body.ingame .tb-top a,body.ingame .tb-top .tb-btn{tex
 body.ov .gx{max-width:1300px}
 @media (orientation:landscape) and (max-height:520px){ body.ov .gx{height:auto!important;min-height:calc(100vh - 40px);justify-content:flex-start!important;overflow:visible!important} }
 @media (max-width:760px){ body.ov .gx{height:auto!important;min-height:calc(100vh - 60px);justify-content:flex-start!important} }
+

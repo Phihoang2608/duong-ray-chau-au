@@ -28,24 +28,24 @@ const PHUI=(()=>{
       const disc=`<div class="disc">${S.discards[i].map((c,k)=>mini(c,c===top&&k===S.discards[i].length-1?'top':'')).join('')}${Array(Math.max(0,PH_ROUNDS-S.dc[i])).fill('<i></i>').join('')}</div>`;
       h+=`<div class="seatbox ${S.turn===i?'turn':''} ${mine?'me':''}" style="left:${P.x}%;top:${P.y}%">${mine&&!row?'':inner}
         <div class="nm">${api.avatar(p.name,i)}<b>${api.esc(p.name)}</b>${mine?' (bạn)':''}${left!=null?` <span class="tmr">${left}</span>`:''}</div>
-        <div class="sub">${S.coins[i]} xu</div>${R?'':disc}</div>`; });
+        <div class="sub">${S.coins[i]} điểm</div>${R?'':disc}</div>`; });
     h+=`</div>`;
     if (ME>=0 && !R){ const my=S.phase==='play'&&S.turn===ME, H=S.hands[ME], E=S.eaten[ME], sh=sortHand(S,ME);
       if (sel!=null && !H.includes(sel)) sel=null;
       const canEat = my && S.step==='draw' && top!=null && PH.canEat(H,E,top);
       const okDisc = my && S.step==='discard' && sel!=null && !E.includes(sel) && !!PH.solve(H.filter(x=>x!==sel),E);
       h+=`<div class="myhand">${sh.groups.map((g,gi)=>`<div class="grp ${gi<(sh.nm||0)?'m':''}">${g.map((c,k)=>Cards.face(c,(fresh?'deal ':'')+(c===sel?'sel ':'')+(E.includes(c)?'eat':''),k).replace('class="pc','data-card="'+c+'" class="pc')).join('')}</div>`).join('')}</div>
-      <div class="ctrl"><div class="btns"><span>Xu: <b>${S.coins[ME]}</b></span>
+      <div class="ctrl"><div class="btns"><span>Điểm: <b>${S.coins[ME]}</b></span>
         <button class="tbtn pri" data-a="draw" ${my&&S.step==='draw'?'':'disabled'}>Bốc bài</button>
         <button class="tbtn gold" data-a="eat" ${canEat?'':'disabled'}>Ăn${top!=null&&canEat?' '+Cards.name(top):''}</button>
         <button class="tbtn pri" data-a="discard" ${okDisc?'':'disabled'}>Đánh${sel!=null?' '+Cards.name(sel):''}</button>
         <button class="tbtn" data-a="sort">${mode==='meld'?'Xếp theo số':'Xếp theo phỏm'}</button></div></div>`; }
-    if (R) h+=`<div class="ctrl"><div class="btns"><span>Ván mới sau <b class="cd">${Math.max(0,Math.ceil((PH_RES_MS-(t-S.phaseAt))/1000))}</b> giây · Xu của bạn: <b>${ME>=0?S.coins[ME]:'-'}</b></span></div></div>`;
-    h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng xu ảo để giải trí, không quy đổi thành tiền.</p>`;
-    root.innerHTML=h; Oval.adapt(root,{theme:'phom', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Xu', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
+    if (R) h+=`<div class="ctrl"><div class="btns"><span>Ván mới sau <b class="cd">${Math.max(0,Math.ceil((PH_RES_MS-(t-S.phaseAt))/1000))}</b> giây · Điểm của bạn: <b>${ME>=0?S.coins[ME]:'-'}</b></span></div></div>`;
+    h+=`<div class="xlog">${S.log.slice(0,5).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div><p class="note">Chơi bằng điểm ảo để giải trí, không quy đổi thành tiền.</p>`;
+    root.innerHTML=h; Oval.adapt(root,{theme:'phom', S, ME, api, rowsTitle:'Ván '+(S.round||1), rowsTab:'Điểm', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.coins[i], i===ME]).sort((x,y)=>y[1]-x[1])});
     const ev=S.lastEv; if (ev && ev.n!==lastEv){ lastEv=ev.n;
       if (ev.k==='draw') SFX.flip(); else if (ev.k==='discard') SFX.clack(1);
-      else if (ev.k==='eat'){ SFX.ding(); if(ev.seat===ME) api.toast('Bạn ăn được '+Cards.name(ev.c)+' (+'+ev.pay+' xu)',true); else if(ev.from===ME) api.toast(api.esc(S.seats[ev.seat].name)+' ăn lá của bạn (−'+ev.pay+' xu)'); }
+      else if (ev.k==='eat'){ SFX.ding(); if(ev.seat===ME) api.toast('Bạn ăn được '+Cards.name(ev.c)+' (+'+ev.pay+' điểm)',true); else if(ev.from===ME) api.toast(api.esc(S.seats[ev.seat].name)+' ăn lá của bạn (−'+ev.pay+' điểm)'); }
       else if (ev.k==='u'||ev.k==='end'){ const w=ev.k==='u'?ev.seat:R.rows.findIndex(r=>r.place===1); SFX.ding(); if(w===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.5,90); api.toast(ev.k==='u'?'Bạn Ù!':'Bạn về Nhất!',true); } }
       if (S.phase==='play' && S.turn===ME && S.step==='draw' && SFX.hiss) SFX.hiss(); }
   }

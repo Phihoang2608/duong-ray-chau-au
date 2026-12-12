@@ -131,7 +131,7 @@ const Oval = (()=>{
     html body.ov.ingame .tb-top h1{font-size:15px!important}
     body.ov.ingame #msr-bub{width:40px!important;height:40px!important;opacity:.88}
     body.ov.ingame #msr-bub .core svg{width:22px;height:22px}
-    .ov-tbl{min-height:220px!important;max-height:calc(100vh - 128px)!important;margin-bottom:36px!important}
+    .ov-tbl{min-height:170px!important;max-height:calc(100vh - 170px)!important;margin-top:12px!important;margin-bottom:28px!important}
   }
 
   /* điện thoại */
@@ -179,7 +179,7 @@ const Oval = (()=>{
     const cls=['ov-plate', o.turn?'turn':'', o.me?'me':'', o.out?'out':'', o.cls||''].join(' ');
     const tm=o.tmr!=null?`<span class="ov-tm tmr ${o.tmr<=10?'hot':''}" data-ovtm>${o.tmr}</span>`:'';
     return `<div class="${cls}">${o.dealer?'<span class="ov-d">D</span>':''}<div class="ov-av">${o.av||''}${tm}</div>
-      <div class="ov-tx"><div class="ov-n">${E(o.name)}${o.me?' <small>(bạn)</small>':o.bot?' <small>máy</small>':''}${o.badge||''}</div>
+      <div class="ov-tx"><div class="ov-n">${E(o.name)}${o.me?' <small>(bạn)</small>':o.bot&&!/^máy\s/i.test(o.name||'')?' <small>máy</small>':''}${o.badge||''}</div>
       ${o.l2!=null?`<div class="ov-l2">${o.l2}</div>`:''}${o.l3!=null?`<div class="ov-l3">${o.l3}</div>`:''}</div></div>`;
   }
   /* cột phải: Điểm / Lịch sử / Chat */

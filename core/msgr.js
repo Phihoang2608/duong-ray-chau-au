@@ -262,6 +262,7 @@
 
   const CSS=`
 #msr-bub{position:fixed;z-index:2147482500;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#FF9F3D,#FF7A00);color:#fff;box-shadow:0 8px 22px rgba(255,122,0,.42),0 2px 6px rgba(29,42,74,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .18s}
+@media (max-height:520px) and (orientation:landscape){body.ingame #msr-bub{top:3px!important;left:calc(50% - 17px)!important;right:auto!important;bottom:auto!important;width:34px!important;height:34px!important;box-shadow:0 3px 10px rgba(255,122,0,.4)!important}body.ingame #msr-bub .core svg{width:19px;height:19px}body.ingame #msr-bub .bd{transform:scale(.8);top:-6px;right:-6px}}
 #msr-bub .core{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden}
 #msr-bub .core svg{width:30px;height:30px}
 #msr-bub.has{background:#fff;padding:3px}#msr-bub.has .core .pbg-av{width:100%;height:100%;border:0;box-shadow:none;font-size:26px}
