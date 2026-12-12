@@ -67,9 +67,11 @@ service cloud.firestore {
     // Thay EMAIL_CUA_BAN bằng email Google thật rồi dán rule này vào Firebase (Firestore > Rules). Thêm người tin cậy: cách nhau bằng dấu phẩy.
     function qlOk() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email in ['EMAIL_CUA_BAN@gmail.com'];
+        && request.auth.token.email in ['EMAIL_CUA_BAN@gmail.com', 'hiencongduongluong@gmail.com'];
     }
     match /qlbg_sales/{id} { allow read, write: if qlOk(); }
     match /qlbg_meta/{id} { allow read, write: if qlOk(); }
+    // Giao việc cho nhân viên (tab Giao việc trong /quan-ly/): cùng danh sách email ở trên
+    match /qlbg_tasks/{id} { allow read, write: if qlOk(); }
   }
 }

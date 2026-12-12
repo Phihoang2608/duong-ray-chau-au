@@ -22,7 +22,13 @@ const AVART=(()=>{
     oberon:'Phe Mordred nhưng làm việc một mình: bạn không biết đồng bọn và họ cũng không biết bạn. Merlin vẫn nhìn thấy bạn.',
     minion:'Phe Mordred. Bạn biết đồng bọn (trừ Oberon). Hãy làm nhiệm vụ thất bại mà không bị lộ.'
   };
-  const card=(r,cls)=>'<div class="dd-rc '+(cls||'')+'" style="--c1:'+C[r][0]+';--c2:'+C[r][1]+'">'+icon(r)+'<b>'+AV.RN[r]+'</b><small>'+(AV.isEvil(r)?'Phe Mordred':'Phe Chính Nghĩa')+'</small></div>';
+  const AS='assets/',VQ='?v=1';
+  const file=(r,i)=>r==='servant'?'servant'+((i||0)%2+1):r;
+  const img=(n,c)=>'<img class="'+(c||'')+'" src="'+AS+n+'.webp'+VQ+'" alt="">';
+  const card=(r,cls,i)=>'<div class="av-rcard '+(cls||'')+'">'+img(file(r,i))+'<small>'+(AV.isEvil(r)?'Phe Mordred':'Phe Chính Nghĩa')+'</small></div>';
+  const NUM=[[50,102],[97,52],[164,34],[232,52],[280,102]], REJ=[[83,265],[121,285],[164,292],[208,285],[246,265]];
+  const pc=(p,s)=>'left:'+(p[0]/328*100).toFixed(2)+'%;top:'+(p[1]/328*100).toFixed(2)+'%;width:'+(s/328*100).toFixed(2)+'%';
+  const disc=(S)=>'<div class="av-dw">'+img('disc','av-disc')+[0,1,2,3,4].map(i=>S.res[i]===true?'<img class="av-mk" style="'+pc(NUM[i],46)+'" src="'+AS+'coin-good.webp'+VQ+'" alt="">':S.res[i]===false?'<img class="av-mk" style="'+pc(NUM[i],46)+'" src="'+AS+'coin-evil.webp'+VQ+'" alt="">':'').join('')+(S.phase==='play'?'<i class="av-cur" style="'+pc(NUM[S.q],54)+'"></i>':'')+(S.rej>0?'<i class="av-rg" style="'+pc(REJ[Math.min(S.rej,5)-1],36)+'"></i>':'')+'</div>';
   const SKY={k:'av',h:'<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="avg"><stop offset="0" stop-color="#e8c45a" stop-opacity=".35"/><stop offset="1" stop-color="#e8c45a" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="150" r="140" fill="url(#avg)"/><circle cx="200" cy="150" r="110" fill="none" stroke="#e8c45a" stroke-opacity=".35" stroke-width="3"/><circle cx="200" cy="150" r="80" fill="none" stroke="#e8c45a" stroke-opacity=".25" stroke-width="2"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{ const a=i/12*Math.PI*2; return `<circle cx="${200+110*Math.cos(a)}" cy="${150+110*Math.sin(a)}" r="5" fill="#e8c45a" fill-opacity=".5"/>`; }).join('')+'</svg>'};
 
   /* ===== bản đồ 5 màn (SVG tự vẽ, kiểu da cổ Trung Cổ) ===== */
@@ -37,5 +43,5 @@ const AVART=(()=>{
   ];
   const mapSvg=(q,st,need)=>{ const i=Math.max(0,Math.min(4,q)); const stamp=st===true?'<g transform="rotate(-12 330 160)"><rect x="268" y="140" width="124" height="38" rx="6" fill="none" stroke="#1f9b5a" stroke-width="5"/><text x="330" y="168" text-anchor="middle" font-family="Times New Roman,serif" font-size="26" font-weight="bold" fill="#1f9b5a">THÀNH CÔNG</text></g>':st===false?'<g transform="rotate(-12 330 160)"><rect x="276" y="140" width="116" height="38" rx="6" fill="none" stroke="#c0283a" stroke-width="5"/><text x="334" y="168" text-anchor="middle" font-family="Times New Roman,serif" font-size="26" font-weight="bold" fill="#c0283a">THẤT BẠI</text></g>':'';
     return '<svg viewBox="0 0 400 200" class="avmap" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="avmc"><rect width="400" height="200" rx="10"/></clipPath></defs><g clip-path="url(#avmc)">'+SCN[i]()+'<rect width="400" height="200" fill="url(#none)"/>'+stamp+'</g></svg>'; };
-  return {C,icon,card,DESC,SKY,MAPN,mapSvg};
+  return {C,icon,card,DESC,SKY,MAPN,mapSvg,img,file,disc};
 })();
