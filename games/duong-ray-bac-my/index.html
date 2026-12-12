@@ -3073,7 +3073,7 @@ function chatWidgetHTML(){
 const RLV=[['easy','Dễ'],['med','Trung bình'],['hard','Khó']], RLT=v=>(RLV.find(x=>x[0]===v)||RLV[1])[1];
 let RB=(()=>{ try{ const a=JSON.parse(localStorage.getItem('dr-bots')||'null'); if(Array.isArray(a)&&a.length&&a.every(x=>RLV.some(l=>l[0]===x))) return a.slice(0,4); }catch(e){} return ['med','med']; })();
 let LBOTS=[]; const KICKED=new Set(); let XDONE=0;
-function rbHTML(id,L,min,max,ro){ return `<div class="rbots" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Máy chơi cùng</b>${ro?`<span class="n">${L.length}</span>`:`<button type="button" class="bb" data-bm="-" ${L.length<=min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length>=max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length?`<div class="bl">${L.map((l,i)=>`<span class="bc ${l}"><img class="bi" src="../../core/img/bot-${l}.webp" alt="" draggable="false">${esc(BOT_NAMES[i])}${ro?`<em>${RLT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
+function rbHTML(id,L,min,max,ro){ return `<div class="rbots" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Máy chơi cùng</b>${ro?`<span class="n">${L.length}</span>`:`<button type="button" class="bb" data-bm="-" ${L.length<=min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length>=max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length?`<div class="bl">${L.map((l,i)=>`<span class="bc ${l}"><img class="bi" src="../../core/img/bot/adventure-${l}.webp" alt="" draggable="false">${esc(BOT_NAMES[i])}${ro?`<em>${RLT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
 function rbBind(id,get,set,min,maxF){ const el=document.getElementById(id); if(!el) return;
   el.onclick=e=>{ const b=e.target.closest('[data-bm]'); if(!b||b.disabled) return; const L=get().slice(); if(b.dataset.bm==='+'&&L.length<maxF()) L.push(L.length?L[L.length-1]:'med'); else if(b.dataset.bm==='-'&&L.length>min) L.pop(); set(L); };
   el.onchange=e=>{ const s=e.target.closest('[data-bl]'); if(!s) return; const L=get().slice(); L[+s.dataset.bl]=s.value; set(L); }; }
@@ -3283,7 +3283,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 </script>
 <script src="../../core/account.js"></script>
 <script src="../../core/themes.js?v=2"></script>
-<script src="../../core/hero-legacy.js?v=7"></script>
+<script src="../../core/hero-legacy.js?v=8"></script>
 <script>HeroLegacy.init({id:"duong-ray-bac-my",cover:"assets/cover.jpg"});</script>
 </body>
 </html>
