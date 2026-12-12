@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-title" content="Mèo Nổ">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=20261211a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=20261212fit">
 </head>
 <body>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -39,10 +39,10 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=3"></script>
 <script src="../../core/table.js?v=20261212t"></script>
-<script src="game.js?v=20261129f"></script>
+<script src="game.js?v=20261212fit"></script>
 <script src="../../core/oval.js?v=6"></script>
 <script src="art.js?v=20261208i"></script>
-<script src="ui.js?v=20261212cat"></script>
+<script src="ui.js?v=20261212fit"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', id:'meo-no', prefix:'mn', title:'Mèo Nổ', tagline:'Rút bài, né Mèo Nổ — ai sống sót đến cuối là người thắng!',
   minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:2, turnLimit:45, botDelay:1100, difficulty:true,
@@ -55,7 +55,7 @@ Table.init({ rulesUrl:'luat.html', id:'meo-no', prefix:'mn', title:'Mèo Nổ', 
   <p><b>Lượt chơi:</b> đánh bao nhiêu lá tùy ý (hoặc không đánh lá nào), rồi <b>bắt buộc rút 1 lá</b> từ chồng để kết thúc lượt.</p>
   <p><b>Rút trúng Mèo Nổ:</b> phải đánh Gỡ Bom để cứu, rồi tự giấu lá Mèo Nổ trở lại vị trí bất kỳ trong chồng rút. Không có Gỡ Bom thì bị loại.</p>
   <p><b>Tấn Công:</b> kết thúc lượt mà không rút, người kế tiếp phải chơi 2 lượt. <b>Bỏ Lượt:</b> kết thúc lượt mà không rút. <b>Nhờ Vả:</b> chọn 1 người, họ tự chọn 1 lá đưa bạn. <b>Xáo Bài:</b> xáo chồng rút. <b>Xem Tương Lai:</b> xem lén 3 lá trên cùng.</p>
-  <p><b>Từ Chối:</b> hủy 1 lá vừa đánh (trừ Mèo Nổ và Gỡ Bom), và có thể bị Từ Chối lại. Mỗi lá đánh ra có cửa sổ chờ khoảng 3 giây để mọi người kịp chặn.</p>
+  <p><b>Từ Chối:</b> hủy 1 lá vừa đánh (trừ Mèo Nổ và Gỡ Bom), và có thể bị Từ Chối lại. Mỗi lá đánh ra có cửa sổ chờ gần 4 giây để mọi người kịp chặn.</p>
   <p><b>Bài mèo:</b> đánh 2 lá giống nhau thì lấy ngẫu nhiên 1 lá từ tay người bạn chọn; đánh 3 lá giống nhau thì gọi tên 1 loại bài để lấy, nếu họ có thì phải đưa.</p>` });
 </script>
 </body>
