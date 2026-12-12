@@ -38,7 +38,7 @@ const TL = {
   newGame(seats, t, prev){
     const n=seats.length, deck=TL.shuffle(Array.from({length:52},(_,i)=>i)), hands=seats.map((_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>a-b));
     let lead = prev && prev.winner!=null ? prev.winner : hands.findIndex(h=>h.includes(Math.min(...[].concat(...hands))));
-    return { seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), hands, turn:lead, pile:null, passed:Array(n).fill(false),
+    return { seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), hands, turn:lead, pile:null, passed:Array(n).fill(false),
       last:null, over:false, winner:null, result:null, scores:prev?prev.scores.slice():Array(n).fill(0), round:prev?prev.round+1:1, turnAt:t, seq:0, log:[`Ván ${prev?prev.round+1:1} bắt đầu. ${seats[lead].name} đánh trước.`] };
   },
   nextTurn(S,t){
@@ -96,4 +96,12 @@ const TL = {
   },
   timeoutAction(S, seat){ return S.pile ? {t:'pass'} : {t:'play', c:[S.hands[seat][0]]}; }
 };
+/* độ khó máy: Dễ đánh bừa, hay bỏ lượt; Trung bình thỉnh thoảng đánh bừa; Khó tính toán (mặc định) */
+(function(){ const base=TL.botAction; TL.botAction=function(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med', R=Math.random();
+  if(lv==='hard') return base(S,seat,t);
+  const hand=S.hands[seat], all=TL.combos(hand), ok=S.pile?all.filter(x=>TL.beats(x.cb,S.pile)):all;
+  if(lv==='easy'){ if(S.pile&&(R<0.45||!ok.length)) return {t:'pass'}; if(!S.pile){ const big=hand.slice().sort((a,b)=>b-a); const pick=R<0.6?[big[0]]:(ok[Math.floor(Math.random()*ok.length)]||{cards:[big[0]]}).cards; return {t:'play',c:pick}; }
+    const p=ok[Math.floor(Math.random()*ok.length)]; return {t:'play',c:p.cards}; }
+  if(R<0.25){ if(S.pile&&(!ok.length||R<0.1)) return {t:'pass'}; const p=ok[Math.floor(Math.random()*ok.length)]; if(p) return {t:'play',c:p.cards}; }
+  return base(S,seat,t); }; })();
 if (typeof module!=='undefined') module.exports=TL;

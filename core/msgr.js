@@ -43,7 +43,7 @@
   const cav=(c,cls)=>{ if(c.meta.type==='dm') return av(other(c).av,cls); const m=c.meta.members.filter(x=>x.uid!==me()).slice(0,2);
     return `<span class="msr-gav ${cls||''}">${m.map(x=>av(x.av,'xs')).join('')||av('👥',cls)}</span>`; };
   const lastMsg=c=>c.msgs[c.msgs.length-1];
-  const preview=m=>!m?'':(m.u===me()?'Bạn: ':'')+(m.k==='r'?'🎲 Mở phòng '+(m.title||''):m.k==='s'?m.x:m.x);
+  const preview=m=>!m?'':(m.u===me()?'Bạn: ':'')+(m.k==='r'?'🎲 Mở phòng '+(m.title||''):m.k==='h'?'⚔️ Hẹn đấu '+(m.title||''):m.k==='h2'?'⚔️ '+({ok:'Đã nhận lời hẹn đấu',no:'Đã từ chối hẹn đấu',huy:'Đã huỷ hẹn đấu'}[m.x]||''):m.k==='s'?m.x:m.x);
 
   /* ---------- kết nối: tin nhắn lưu trên Firebase, có khóa — chỉ thành viên cuộc trò chuyện mới đọc/gửi được ----------
      convs/{cid}: {type,name,owner,members:[{uid,name,av}],mids:[uid],v,at,last}   convs/{cid}/msgs/{id}: {id,u,n,a,t,k,x,g,title,code} */
@@ -185,6 +185,8 @@
     else if(v.k==='th'&&M.convs[v.cid]) box.innerHTML=thread(M.convs[v.cid]);
     else if(v.k==='new'||v.k==='add') box.innerHTML=picker(v);
     else if(v.k==='room'&&M.convs[v.cid]) box.innerHTML=roomPick(M.convs[v.cid]);
+    else if(v.k==='hen'&&M.convs[v.cid]) box.innerHTML=henForm(M.convs[v.cid]);
+    else if(v.k==='cal') box.innerHTML=henCal();
     else { M.view={k:'list'}; box.innerHTML=list(); }
     const t2=$('#msr .msr-txt'); if(t2&&draft) t2.value=draft;
     if(focCls){ const el=box.querySelector('.'+focCls.trim().split(/\s+/)[0]); if(el){ el.focus(); try{ if(selS!=null) el.setSelectionRange(selS,selS); }catch(e){} } }
@@ -201,7 +203,7 @@
     `<div class="msr-body"><label class="msr-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="msr-q" placeholder="Tìm người chơi, nhóm…" value="${esc(M.q)}" autocomplete="off"></label>
       ${!q&&on.length?`<div class="msr-on">${on.map(x=>`<button data-dm="${esc(x.uid)}" data-n="${esc(x.name)}" data-av="${esc(x.av)}">${av(x.av,'md')}<i class="dot"></i><span>${esc(x.name.split(' ').slice(-1)[0])}</span></button>`).join('')}</div>`:''}
       ${q&&(pf.length||rf.length)?`<div class="msr-sec">Người chơi</div>${pf.concat(rf).map(x=>`<button class="msr-row" data-dm="${esc(x.uid)}" data-n="${esc(x.name)}" data-av="${esc(x.av)}">${av(x.av,'md')}${isOn(x.uid)?'<i class="dot"></i>':''}<div class="tx"><b>${esc(x.name)}</b><span>${isOn(x.uid)?'Đang online':'Nhắn tin'}</span></div></button>`).join('')}`:''}
-      ${!q?`<button class="msr-row pin" data-a="global"><span class="pbg-av md msr-glob">🌏</span><div class="tx"><b>Chat chung</b><span>Trò chuyện với mọi người trên 1 Ván</span></div></button>`:''}
+      ${!q?henPin():''}${!q?`<button class="msr-row pin" data-a="global"><span class="pbg-av md msr-glob">🌏</span><div class="tx"><b>Chat chung</b><span>Trò chuyện với mọi người trên 1 Ván</span></div></button>`:''}
       ${Cf.length?(q?'<div class="msr-sec">Cuộc trò chuyện</div>':'')+Cf.map(c=>{ const lm=lastMsg(c), n=unread(c), o=other(c);
         return `<button class="msr-row ${n?'un':''}" data-open="${esc(c.cid)}">${cav(c,'md')}${o&&isOn(o.uid)?'<i class="dot"></i>':''}<div class="tx"><b>${esc(cname(c))}</b><span>${esc(preview(lm)||'Chưa có tin nhắn')}</span></div><div class="mt"><small>${lm?tm(lm.t):''}</small>${n?`<em>${n>9?'9+':n}</em>`:''}</div></button>`; }).join('')
       :(!q?`<div class="msr-empty sm"><p>Chưa có tin nhắn nào. Chạm vào một người đang online ở trên để nhắn, hoặc tạo nhóm để rủ cả hội vào phòng chơi.</p><button class="msr-btn pri" data-a="new">${IC.grp} Tạo nhóm chat</button></div>`:(pf.length||rf.length?'':'<div class="msr-empty sm"><p>Không tìm thấy.</p></div>'))}
@@ -209,10 +211,11 @@
   function thread(c){ const g=c.meta.type==='g', o=other(c), mine=me();
     const sub=g?`${c.meta.members.length} thành viên`:(isOn(o.uid)?'<i class="dot in"></i> Đang online':'Không online');
     const right=g?`<button class="msr-ic" data-a="room" title="Mở phòng chơi cho nhóm" aria-label="Mở phòng">${IC.dice}</button><button class="msr-ic" data-a="add" title="Thêm người vào nhóm" aria-label="Thêm người">${IC.add}</button><button class="msr-ic" data-a="more" aria-label="Tùy chọn nhóm">${IC.more}</button>`
-      :`<button class="msr-ic" data-a="room" title="Mời chơi 1 ván" aria-label="Mời chơi">${IC.dice}</button>`;
+      :`<button class="msr-ic hen" data-a="hen" title="Hẹn đấu" aria-label="Hẹn đấu">⚔️</button><button class="msr-ic" data-a="room" title="Mời chơi 1 ván" aria-label="Mời chơi">${IC.dice}</button>`;
     let prev=null; const rows=c.msgs.map(m=>{ if(m.k==='s') { prev=null; return `<div class="msr-sys">${esc(m.x)}</div>`; }
       const me1=m.u===mine, cont=prev&&prev.u===m.u&&m.t-prev.t<120000; const gap=!prev||m.t-prev.t>15*60000; prev=m;
-      const body=m.k==='r'?`<div class="msr-card"><div class="ttl">${IC.dice}<b>${esc(m.title||'')}</b></div><div class="cd">Phòng <b>${esc(m.code)}</b></div>${me1?'<small>Bạn đã mở phòng này</small>':''}<a class="msr-btn pri" href="${esc(roomLink(m))}" data-go="1">${me1?'Vào lại phòng':'Vào phòng chơi'}</a></div>`
+      if(m.k==='h2'){ prev=null; return `<div class="msr-sys hen2 ${m.x}">⚔️ ${esc(me1?'Bạn':m.n)} ${({ok:'đã nhận lời hẹn đấu',no:'đã từ chối hẹn đấu',huy:'đã huỷ hẹn đấu'}[m.x]||'')} <button data-hen="${esc(c.cid)}|${esc(m.code||'')}">Xem lịch</button></div>`; }
+      const body=m.k==='h'?henCard(c,m,me1):m.k==='r'?`<div class="msr-card"><div class="ttl">${IC.dice}<b>${esc(m.title||'')}</b></div><div class="cd">Phòng <b>${esc(m.code)}</b></div>${me1?'<small>Bạn đã mở phòng này</small>':''}<a class="msr-btn pri" href="${esc(roomLink(m))}" data-go="1">${me1?'Vào lại phòng':'Vào phòng chơi'}</a></div>`
         :`<div class="bb">${esc(m.x)}</div>`;
       return `${gap?`<div class="msr-time">${tm(m.t)}</div>`:''}<div class="msr-m ${me1?'me':''} ${cont&&!gap?'cont':''}">${me1?'':(cont&&!gap?'<span class="avs"></span>':`<span class="avs" data-prof="${esc(m.u)}">${av(m.a,'xs')}</span>`)}<div class="col">${g&&!me1&&!(cont&&!gap)?`<i class="nm">${esc(m.n)}</i>`:''}${body}</div></div>`; }).join('');
     const menu=M.more?`<div class="msr-menu"><button data-a="rename">Đổi tên nhóm</button><div class="mem">${c.meta.members.map(x=>`<span>${av(x.av,'xs')}${esc(x.name)}${x.uid===mine?' (bạn)':''}</span>`).join('')}</div><button class="red" data-a="leave">Rời nhóm</button></div>`:'';
@@ -232,9 +235,11 @@
       <div class="msr-body"><p class="msr-note">Chọn game. Phòng mới được mở và thẻ mời gửi vào ${c.meta.type==='g'?'nhóm':'cuộc trò chuyện'} <b>${esc(cname(c))}</b>, ai bấm là vào cùng bàn.</p>
       <div class="msr-games">${GAMES.map(([id,t])=>`<button data-game="${id}"><img src="${ROOT}games/${id}/assets/${(id==='chess'||id==='co-vay')?'thumb.webp':'cover.jpg'}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div></div>`; }
 
-  function onInput(e){ const t=e.target; if(t.classList.contains('msr-q')){ M.q=t.value; draw(); } else if(t.classList.contains('msr-q2')){ M.q2=t.value; draw(); } else if(t.classList.contains('msr-gname')) M.gname=t.value; }
+  function onInput(e){ const t=e.target; if(t.classList.contains('hen-hm')){ HF.hm=t.value; HF.t='c'; const w=$('#msr .hen-when'); if(w) w.innerHTML=henWhenTxt(); const sb=$('#msr [data-a="hensend"]'); if(sb) sb.disabled=!henOk(); return; } if(t.classList.contains('hen-note')){ HF.note=t.value; return; } if(t.classList.contains('msr-q')){ M.q=t.value; draw(); } else if(t.classList.contains('msr-q2')){ M.q2=t.value; draw(); } else if(t.classList.contains('msr-gname')) M.gname=t.value; }
   function onSubmit(e){ e.preventDefault(); const i=$('#msr .msr-txt'); if(!i) return; const x=i.value.trim(); if(!x) return; i.value=''; post(M.view.cid,{k:'t',x:x.slice(0,500)}); setTimeout(()=>{ const j=$('#msr .msr-txt'); j&&j.focus(); },20); }
-  function onClick(e){ const el=e.target.closest('[data-a],[data-dm],[data-open],[data-pick],[data-unpick],[data-game],[data-prof],a[data-go]'); if(!el) { if(M.more&&!e.target.closest('.msr-menu')){ M.more=false; draw(); } return; }
+  function onClick(e){ const hz=e.target.closest('[data-hen]'); if(hz){ const [cid,code]=hz.dataset.hen.split('|'); henOpen(cid,code); return; }
+    const hg=e.target.closest('[data-hg],[data-ht],[data-hd]'); if(hg&&M.view.k==='hen'){ if(hg.dataset.hg) HF.g=hg.dataset.hg; if(hg.dataset.ht) HF.t=hg.dataset.ht; if(hg.dataset.hd!=null&&hg.dataset.hd!=='') { HF.d=+hg.dataset.hd; HF.t='c'; } draw(); return; }
+    const el=e.target.closest('[data-a],[data-dm],[data-open],[data-pick],[data-unpick],[data-game],[data-prof],a[data-go]'); if(!el) { if(M.more&&!e.target.closest('.msr-menu')){ M.more=false; draw(); } return; }
     if(el.matches('a[data-go]')){ closePanel(); return; }
     if(el.dataset.dm){ openDM({uid:el.dataset.dm,name:el.dataset.n,av:el.dataset.av}); return; }
     if(el.dataset.open){ M.view={k:'th',cid:el.dataset.open}; M.more=false; draw(); return; }
@@ -250,6 +255,9 @@
     else if(a==='new'){ M.pick=new Map(); M.q2=''; M.gname=''; M.view={k:'new'}; draw(); }
     else if(a==='add'){ M.pick=new Map(); M.q2=''; M.view={k:'add',cid}; draw(); }
     else if(a==='room'){ M.view={k:'room',cid}; draw(); }
+    else if(a==='hen'){ HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; draw(); }
+    else if(a==='hensend'){ henSend(cid); }
+    else if(a==='cal'){ M.view={k:'cal'}; draw(); }
     else if(a==='more'){ M.more=!M.more; draw(); }
     else if(a==='friends'){ closePanel(); P.open&&P.open('fr'); }
     else if(a==='global'){ closePanel(); P.open&&P.open('chat'); }
@@ -259,6 +267,103 @@
     else if(a==='rename'){ M.more=false; const c=M.convs[cid]; const n=prompt('Tên nhóm mới',c&&c.meta.name||''); if(n&&n.trim()) rename(cid,n.trim()); else draw(); }
   }
   M.pick=new Map();
+
+
+  /* ================= HẸN ĐẤU =================
+     k:'h'  lời hẹn  {g,title,code,x:JSON{at,note,host}}   (người gửi = người đề xuất; đổi giờ = gửi lời hẹn mới cùng code)
+     k:'h2' trả lời  {code,x:'ok'|'no'|'huy'} */
+  let HF={g:'',t:'30',d:0,hm:'',note:''};
+  const GT=g=>(GAMES.find(x=>x[0]===g)||[g,g])[1];
+  const gimg=g=>`${ROOT}games/${g}/assets/${(g==='chess'||g==='co-vay')?'thumb.webp':'cover.jpg'}`;
+  const hhmm=t=>{ const d=new Date(t); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); };
+  const dayTxt=t=>{ const a=new Date(t).setHours(0,0,0,0), b=new Date().setHours(0,0,0,0), k=Math.round((a-b)/864e5); return k===0?'Hôm nay':k===1?'Ngày mai':k===2?'Ngày kia':k===-1?'Hôm qua':new Date(t).getDate()+'/'+(new Date(t).getMonth()+1); };
+  const left=ms=>{ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
+  function hx(m){ try{ const o=JSON.parse(m.x||'{}'); return {at:+o.at||m.t, note:String(o.note||'').slice(0,120), host:o.host||m.u}; }catch(e){ return {at:m.t,note:'',host:m.u}; } }
+  function henState(c,code){ const L=c.msgs.filter(m=>m.code===code&&(m.k==='h'||m.k==='h2')); let h=null, i0=-1;
+    L.forEach((m,i)=>{ if(m.k==='h'){ h=m; i0=i; } }); if(!h) return null; const o=hx(h); let st='wait', by=null;
+    L.slice(i0+1).forEach(m=>{ if(m.k==='h2'){ st=m.x; by=m; } });
+    if(st==='wait'&&o.at<Date.now()-15*6e4) st='late'; if(st==='ok'&&o.at<Date.now()-3*36e5) st='done';
+    return {c,code,h,g:h.g,title:h.title||GT(h.g),at:o.at,note:o.note,host:o.host,from:h.u,fromN:h.n,fromA:h.a,st,by}; }
+  function henAll(){ const R=[]; Object.values(M.convs).forEach(c=>{ const seen=new Set(); c.msgs.forEach(m=>{ if(m.k==='h'&&m.code&&!seen.has(m.code)){ seen.add(m.code); const s=henState(c,m.code); if(s) R.push(s); } }); });
+    return R.sort((a,b)=>a.at-b.at); }
+  const henLive=()=>henAll().filter(s=>(s.st==='ok'||s.st==='wait')&&s.at>Date.now()-3*36e5);
+  const ST={wait:['Chờ trả lời','w'],ok:['Đã nhận lời','ok'],no:['Đã từ chối','no'],huy:['Đã huỷ','no'],late:['Đã quá giờ','no'],done:['Đã qua','no']};
+  function henCard(c,m,me1){ const s=henState(c,m.code), latest=s&&s.h.id===m.id, o=hx(m);
+    const stt=latest?ST[s.st]:['Đã đổi giờ','no'];
+    return `<div class="msr-card hen ${latest?'':'old'}"><button class="hen-tt" data-hen="${esc(c.cid)}|${esc(m.code)}">⚔️ HẸN ĐẤU</button>
+      <div class="hen-gm"><img src="${gimg(m.g)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span><b>${esc(m.title||GT(m.g))}</b><small>${dayTxt(o.at)} · ${hhmm(o.at)}</small></span></div>
+      ${o.note?`<div class="hen-nt">“${esc(o.note)}”</div>`:''}<div class="hen-row"><em class="hen-st ${stt[1]}">${stt[0]}</em><button class="msr-btn pri sm" data-hen="${esc(c.cid)}|${esc(m.code)}">${latest&&s.st==='wait'&&!me1?'Trả lời':'Xem lịch hẹn'}</button></div></div>`; }
+  function henPin(){ const L=henLive(); if(!L.length) return ''; const n=L.filter(s=>s.st==='wait'&&s.from!==me()).length;
+    return `<button class="msr-row pin hen" data-a="cal"><span class="pbg-av md msr-glob hen">⚔️</span><div class="tx"><b>Lịch hẹn đấu</b><span>${L.length} trận sắp tới${n?' · '+n+' lời hẹn chờ bạn trả lời':''}</span></div>${n?`<div class="mt"><em>${n}</em></div>`:''}</button>`; }
+  function henCal(){ const L=henAll().filter(s=>s.at>Date.now()-3*36e5||s.st==='wait').slice(-30);
+    return `<div class="msr-h th"><button class="msr-ic" data-a="back" aria-label="Quay lại">${IC.back}</button><b>⚔️ Lịch hẹn đấu</b><span class="sp"></span><button class="msr-ic" data-a="close" aria-label="Đóng">${IC.x}</button></div>
+      <div class="msr-body">${L.length?L.map(s=>{ const o=other(s.c)||{name:cname(s.c),av:'👥'}; const t=ST[s.st]; return `<button class="msr-row hen-it" data-hen="${esc(s.c.cid)}|${esc(s.code)}"><span class="hen-tm"><b>${hhmm(s.at)}</b><small>${dayTxt(s.at)}</small></span><div class="tx"><b>${esc(s.title)}</b><span>với ${esc(o.name)}</span></div><em class="hen-st ${t[1]}">${t[0]}</em></button>`; }).join('')
+      :`<div class="msr-empty sm"><p>Chưa có trận hẹn nào. Mở cuộc trò chuyện với một người rồi bấm ⚔️ để hẹn đấu.</p></div>`}</div>`; }
+  function henAt(){ const now=Date.now(); if(HF.t==='0') return now; if(HF.t==='30') return now+30*6e4; if(HF.t==='60') return now+60*6e4;
+    if(HF.t==='20h'){ const d=new Date(); d.setHours(20,0,0,0); if(d<=now+5*6e4) d.setDate(d.getDate()+1); return d.getTime(); }
+    const [h,m]=(HF.hm||'20:00').split(':').map(Number); const d=new Date(); d.setDate(d.getDate()+(HF.d||0)); d.setHours(h||0,m||0,0,0); return d.getTime(); }
+  const henOk=()=>{ const a=henAt(), n=Date.now(); return !!HF.g&&a>=n-6e4&&a<=n+48*36e5+6e4&&(HF.t!=='c'||a>n+2*6e4); };
+  function henWhenTxt(){ const a=henAt(), n=Date.now(); if(HF.t==='c'&&a<=n+2*6e4) return '<span class="bad">Giờ hẹn phải sau bây giờ.</span>'; if(a>n+48*36e5+6e4) return '<span class="bad">Chỉ hẹn được trong vòng 2 ngày.</span>';
+    return HF.t==='0'?'Vào chơi ngay khi bạn ấy nhận lời.':`Hẹn lúc <b>${hhmm(a)} ${dayTxt(a).toLowerCase()}</b>`; }
+  function henForm(c){ const o=other(c)||{name:cname(c)}; if(!HF.hm){ const d=new Date(Date.now()+90*6e4); d.setMinutes(d.getMinutes()<30?30:0,0,0); if(d.getMinutes()===0) d.setHours(d.getHours()+1); HF.hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+    return `<div class="msr-h th"><button class="msr-ic" data-a="tothread" aria-label="Quay lại">${IC.back}</button><b>⚔️ Hẹn đấu với ${esc(o.name)}</b><span class="sp"></span><button class="msr-ic" data-a="close" aria-label="Đóng">${IC.x}</button></div>
+      <div class="msr-body hen-f"><div class="msr-sec">Chọn game</div><div class="hen-gs">${GAMES.map(([id,t])=>`<button data-hg="${id}" class="${HF.g===id?'on':''}"><img src="${gimg(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="msr-sec">Khi nào</div><div class="hen-seg">${[['0','Ngay bây giờ'],['30','30 phút nữa'],['60','1 tiếng nữa'],['20h','8 giờ tối']].map(([v,t])=>`<button data-ht="${v}" class="${HF.t===v?'on':''}">${t}</button>`).join('')}</div>
+      <div class="hen-seg sm">${['Hôm nay','Ngày mai','Ngày kia'].map((t,i)=>`<button data-hd="${i}" class="${HF.t==='c'&&HF.d===i?'on':''}">${t}</button>`).join('')}<input type="time" class="hen-hm ${HF.t==='c'?'on':''}" value="${esc(HF.hm)}" step="300" aria-label="Giờ hẹn"></div>
+      <div class="hen-when">${henWhenTxt()}</div>
+      <input class="msr-gname hen-note" maxlength="120" placeholder="Lời nhắn (không bắt buộc), vd: Chấp 1 xe nhé!" value="${esc(HF.note||'')}">
+      </div><div class="msr-foot"><button class="msr-btn pri" data-a="hensend" ${henOk()?'':'disabled'}>⚔️ Gửi lời hẹn đấu${HF.g?' · '+esc(GT(HF.g)):''}</button></div>`; }
+  function newCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+  function henSend(cid){ if(!henOk()) return; const at=HF.t==='0'?Date.now():henAt(); const code=newCode();
+    post(cid,{k:'h',g:HF.g,title:GT(HF.g),code,x:JSON.stringify({at,note:(HF.note||'').trim().slice(0,120),host:me()})});
+    HF.note=''; M.view={k:'th',cid}; draw(); P.toast('Đã gửi lời hẹn đấu ⚔️'); }
+  function henReply(cid,code,x){ post(cid,{k:'h2',code,x}); }
+  function henLink(s){ return ROOT+'games/'+s.g+'/index.html#'+(s.host===me()?'mk-':'p-')+s.code; }
+  /* thẻ hẹn đấu kiểu Liên Quân */
+  let HO=null, hoT=null;
+  function henOpen(cid,code){ HO={cid,code,re:false}; henDraw(); clearInterval(hoT); hoT=setInterval(()=>{ if(!document.getElementById('hen-ov')||!document.getElementById('hen-ov').classList.contains('on')){ clearInterval(hoT); return; } henTick(); },1000); }
+  function henClose(){ const o=document.getElementById('hen-ov'); if(o) o.classList.remove('on'); clearInterval(hoT); HO=null; }
+  function henTick(){ const s=HO&&M.convs[HO.cid]&&henState(M.convs[HO.cid],HO.code); const el=document.querySelector('#hen-ov .cdn'); if(!s||!el) return; const d=s.at-Date.now();
+    el.innerHTML=s.st==='ok'||s.st==='wait'?(d>0?`<small>Bắt đầu sau</small>${left(d)}`:`<small>Đã đến giờ</small>VÀO TRẬN!`):'';
+    const go=document.querySelector('#hen-ov [data-ho="go"]'); if(go) go.disabled=!(s.st==='ok'&&d<15*6e4); }
+  function henDraw(){ let ov=document.getElementById('hen-ov'); if(!ov){ ov=document.createElement('div'); ov.id='hen-ov'; document.body.appendChild(ov);
+      ov.addEventListener('click',e=>{ if(e.target===ov) return henClose(); const b=e.target.closest('[data-ho]'); if(!b) return; henAct(b.dataset.ho); });
+      ov.addEventListener('input',e=>{ if(e.target.classList.contains('re-hm')&&HO){ HO.hm=e.target.value; } }); }
+    const c=HO&&M.convs[HO.cid], s=c&&henState(c,HO.code); if(!s){ henClose(); return; }
+    const o=other(c)||{name:cname(c),av:'👥'}, mine=me(), meC=card();
+    const L={uid:s.from,name:s.from===mine?meC.name:s.fromN,av:s.from===mine?meC.av:s.fromA}, R=s.from===mine?o:{uid:mine,name:meC.name,av:meC.av};
+    const t=ST[s.st], fromMe=s.from===mine;
+    let btns='';
+    if(HO.re){ const d=new Date(s.at>Date.now()?s.at:Date.now()+36e5); const v=HO.hm||String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); HO.hm=v; HO.rd=HO.rd==null?Math.max(0,Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5)):HO.rd;
+      btns=`<div class="re"><div class="seg">${['Hôm nay','Ngày mai','Ngày kia'].map((x,i)=>`<button data-ho="rd${i}" class="${HO.rd===i?'on':''}">${x}</button>`).join('')}</div><input type="time" class="re-hm" value="${v}" step="300" aria-label="Giờ mới"><div class="bt"><button class="hb gold" data-ho="resend">Gửi giờ mới</button><button class="hb" data-ho="recancel">Thôi</button></div></div>`; }
+    else if(s.st==='wait'&&!fromMe) btns=`<div class="bt"><button class="hb gold" data-ho="ok">✔ Chấp nhận</button><button class="hb" data-ho="re">🕑 Đổi giờ</button><button class="hb red" data-ho="no">✖ Từ chối</button></div>`;
+    else if(s.st==='wait') btns=`<div class="bt"><button class="hb" data-ho="re">🕑 Đổi giờ</button><button class="hb red" data-ho="huy">Huỷ lời hẹn</button></div>`;
+    else if(s.st==='ok') btns=`<div class="bt"><button class="hb gold big" data-ho="go">⚔️ Vào phòng ${esc(s.code)}</button><button class="hb" data-ho="re">🕑 Đổi giờ</button><button class="hb red" data-ho="huy">Huỷ hẹn</button></div><p class="tip">${s.host===mine?'Bạn là chủ phòng. Nút Vào phòng sáng lên trước giờ hẹn 15 phút.':'Đối thủ là chủ phòng. Nút Vào phòng sáng lên trước giờ hẹn 15 phút.'}</p>`;
+    else btns=`<div class="bt"><button class="hb gold" data-ho="again">⚔️ Hẹn trận khác</button></div>`;
+    ov.innerHTML=`<div class="hen-c ${t[1]}"><button class="x" data-ho="close" aria-label="Đóng">✕</button>
+      <div class="hd"><span>HẸN ĐẤU</span><em class="pill ${t[1]}">${t[0]}</em></div>
+      <div class="gm" style="background-image:url('${gimg(s.g)}')"><b>${esc(s.title)}</b></div>
+      <div class="vs"><div class="sd l">${av(L.av,'lg')}<b>${esc(L.name||'')}</b><small>Người hẹn</small></div><div class="mid"><i>VS</i></div><div class="sd r">${av(R.av,'lg')}<b>${esc(R.name||'')}</b><small>Được hẹn</small></div></div>
+      <div class="tm"><div><small>${dayTxt(s.at)}</small><b>${hhmm(s.at)}</b></div><div class="cdn"></div></div>
+      ${s.note?`<div class="nt">“${esc(s.note)}”</div>`:''}${btns}</div>`;
+    ov.classList.add('on'); henTick(); }
+  function henAct(a){ const c=HO&&M.convs[HO.cid], s=c&&henState(c,HO.code); if(a==='close') return henClose(); if(!s) return;
+    if(a==='ok'||a==='no'||a==='huy'){ if(a!=='ok'&&!confirm(a==='no'?'Từ chối lời hẹn đấu này?':'Huỷ trận hẹn này?')) return; henReply(HO.cid,s.code,a); P.toast(a==='ok'?'Đã nhận lời hẹn đấu! Đến giờ nhớ vào nhé ⚔️':a==='no'?'Đã từ chối lời hẹn':'Đã huỷ trận hẹn'); setTimeout(henDraw,50); }
+    else if(a==='re'){ HO.re=true; HO.hm=''; HO.rd=null; henDraw(); }
+    else if(a==='recancel'){ HO.re=false; henDraw(); }
+    else if(/^rd\d$/.test(a)){ HO.rd=+a.slice(2); henDraw(); }
+    else if(a==='resend'){ const [h,m]=(HO.hm||'20:00').split(':').map(Number); const d=new Date(); d.setDate(d.getDate()+(HO.rd||0)); d.setHours(h||0,m||0,0,0); const at=d.getTime();
+      if(at<Date.now()+2*6e4){ P.toast('Giờ mới phải sau bây giờ'); return; } if(at>Date.now()+48*36e5+6e4){ P.toast('Chỉ hẹn được trong vòng 2 ngày'); return; }
+      post(HO.cid,{k:'h',g:s.g,title:s.title,code:s.code,x:JSON.stringify({at,note:'Đổi giờ hẹn',host:s.host})}); HO.re=false; P.toast('Đã gửi giờ mới'); setTimeout(henDraw,50); }
+    else if(a==='go'){ henClose(); closePanel(); location.href=henLink(s); }
+    else if(a==='again'){ henClose(); HF={g:s.g,t:'30',d:0,hm:'',note:''}; M.view={k:'hen',cid:HO?HO.cid:c.cid}; M.view.cid=c.cid; openPanel(); } }
+  /* nhắc trận hẹn sắp đến giờ */
+  setInterval(()=>{ if(!me()) return; henLive().forEach(s=>{ if(s.st!=='ok') return; const d=s.at-Date.now(); const k='hen-rm:'+s.code+':'+s.at;
+      if(d<=10*6e4&&d>-30*6e4&&!ls.get(k)){ ls.set(k,'1'); const o=other(s.c)||{name:cname(s.c)};
+        try{ P.note&&P.note({av:o.av,html:`⚔️ Trận hẹn <b>${esc(s.title)}</b> với <b>${esc(o.name)}</b> ${d>0?'bắt đầu lúc '+hhmm(s.at):'đã đến giờ'}`,btn:{a:'link',t:'Vào phòng'},link:henLink(s)}); }catch(e){}
+        P.toast(`⚔️ Trận hẹn ${esc(s.title)} với ${esc(o.name)} ${d>0?'sắp bắt đầu':'đã đến giờ'}!`); } }); },20000);
+  P.challenge=u=>need(()=>{ if(!u||!u.uid||u.uid===me()) return; openDM(u); HF={g:((location.pathname.match(/games\/([a-z0-9-]+)\//)||[])[1]||''),t:'30',d:0,hm:'',note:''}; M.view={k:'hen',cid:dmId(me(),u.uid)}; draw(); });
+  P.henList=()=>henLive();
 
   const CSS=`
 #msr-bub{position:fixed;z-index:2147482500;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#FF9F3D,#FF7A00);color:#fff;box-shadow:0 8px 22px rgba(255,122,0,.42),0 2px 6px rgba(29,42,74,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .18s}
@@ -340,7 +445,49 @@
 .msr-games button{border:1.5px solid #DFE6F1;background:#fff;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:600 13px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
 .msr-games button:hover{border-color:#FF8A1E}.msr-games img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#F2F6FC;display:block}.msr-games span{padding:6px 9px 8px}
 @media(max-width:639px){ .msr-h .who b{max-width:120px} }
-@media print{#msr-bub,#msr,#msr-peek{display:none!important}}
+
+.msr-ic.hen{font-size:19px;background:#FFF1E0}
+.msr-btn.sm{padding:6px 11px;font-size:12.5px;border-radius:11px}
+.msr-card.hen{border-color:#E8C46A;background:linear-gradient(160deg,#fffaf0,#fff);min-width:220px;max-width:260px}.msr-card.hen.old{opacity:.6}
+.hen-tt{border:0;background:linear-gradient(90deg,#1b2a52,#3a2a6b);color:#ffd77a;font:800 13px/1 "Baloo 2",sans-serif;letter-spacing:.12em;padding:6px 10px;border-radius:9px;cursor:pointer;align-self:flex-start;text-decoration:underline dotted rgba(255,215,122,.6);text-underline-offset:3px}
+.hen-gm{display:flex;gap:9px;align-items:center}.hen-gm img{width:64px;height:40px;object-fit:cover;border-radius:8px;background:#F2F6FC;flex:none}.hen-gm b{display:block;font-size:14.5px}.hen-gm small{color:#C25A00;font-weight:700;font-size:13px}
+.hen-nt{font-size:13px;color:#4A5876;font-style:italic}
+.hen-row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.hen-st{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#FFF1D6;color:#A15C00;white-space:nowrap}.hen-st.ok{background:#E3F7E9;color:#17803D}.hen-st.no{background:#F1F3F7;color:#7A859C}
+.msr-sys.hen2{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.msr-sys.hen2.ok{color:#17803D;font-weight:600}.msr-sys.hen2 button{border:0;background:#F2F6FC;border-radius:999px;font:600 11.5px "Be Vietnam Pro",sans-serif;padding:2px 9px;cursor:pointer;color:#C25A00}
+.msr-row.pin.hen{background:linear-gradient(90deg,#1b2a52,#34306a);color:#fff}.msr-row.pin.hen .tx span{color:#ffe2a8}.msr-row.pin.hen:hover{filter:brightness(1.08)}.msr-glob.hen{background:#ffd77a!important}
+.hen-it .hen-tm{flex:none;width:54px;text-align:center;background:#FFF4E2;border-radius:12px;padding:5px 0}.hen-it .hen-tm b{display:block;font-size:16px;color:#C25A00}.hen-it .hen-tm small{font-size:11px;color:#64728F}
+.hen-gs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:228px;overflow:auto;padding:2px}
+.hen-gs button{border:1.5px solid #DFE6F1;background:#fff;border-radius:11px;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;font:600 11.5px/1.2 "Be Vietnam Pro",sans-serif;color:#1D2A4A;text-align:left}
+.hen-gs button.on{border-color:#FF7A00;box-shadow:0 0 0 2px #FFB46B}.hen-gs img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#F2F6FC}.hen-gs span{padding:4px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hen-seg{display:flex;flex-wrap:wrap;gap:5px;margin:2px 2px 6px}.hen-seg button{flex:1 1 auto;border:1.5px solid #DFE6F1;background:#fff;border-radius:11px;padding:8px 8px;font:600 13px "Be Vietnam Pro",sans-serif;color:#1D2A4A;cursor:pointer}
+.hen-seg button.on{background:#FF8A1E;border-color:#FF8A1E;color:#fff}.hen-seg.sm button{padding:6px 6px;font-size:12.5px}
+.hen-seg input{flex:1 1 90px;border:1.5px solid #DFE6F1;border-radius:11px;padding:5px 8px;font:600 15px "Be Vietnam Pro",sans-serif;min-width:90px}.hen-seg input.on{border-color:#FF8A1E}
+.hen-when{margin:2px 4px 8px;font-size:13.5px;color:#4A5876}.hen-when b{color:#C25A00}.hen-when .bad{color:#D92D20}
+#hen-ov{position:fixed;inset:0;z-index:2147482700;background:rgba(6,10,28,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:12px;font-family:"Be Vietnam Pro",sans-serif}
+#hen-ov.on{display:flex;animation:msrIn .22s ease}
+.hen-c{position:relative;width:min(420px,100%);max-height:calc(100vh - 24px);overflow:auto;border-radius:22px;color:#fff;background:radial-gradient(120% 70% at 50% 0%,#33408a 0%,#161d45 55%,#0c1030 100%);border:2px solid #c9a24a;box-shadow:0 0 0 4px rgba(201,162,74,.22),0 30px 70px rgba(0,0,0,.55);padding:14px 16px 16px}
+.hen-c .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,215,122,.4);background:rgba(255,255,255,.08);color:#ffd77a;cursor:pointer;font-size:15px}
+.hen-c .hd{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px 0 10px}.hen-c .hd span{font:900 24px/1 "Baloo 2",sans-serif;letter-spacing:.18em;background:linear-gradient(180deg,#fff3c4,#e6b544 60%,#a8741c);-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:4px}
+.hen-c .pill{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#ffd77a;color:#3a2600}.hen-c .pill.ok{background:#3ddc84;color:#053d1d}.hen-c .pill.no{background:#5b6386;color:#e7e9f3}
+.hen-c .gm{height:74px;border-radius:14px;background:#222 center/cover;position:relative;overflow:hidden;display:flex;align-items:flex-end;border:1px solid rgba(255,215,122,.35)}
+.hen-c .gm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(8,10,30,.85))}.hen-c .gm b{position:relative;z-index:1;padding:8px 12px;font:800 18px "Baloo 2",sans-serif;text-shadow:0 2px 6px #000}
+.hen-c .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:14px 0 10px}
+.hen-c .sd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}.hen-c .sd .pbg-av{width:76px!important;height:76px!important;font-size:40px;border:3px solid #e6b544!important;box-shadow:0 0 18px rgba(230,181,68,.55)}
+.hen-c .sd.r .pbg-av{border-color:#6fa8ff!important;box-shadow:0 0 18px rgba(111,168,255,.55)}
+.hen-c .sd b{font-size:14.5px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hen-c .sd small{font-size:11px;color:#aeb6dc}
+.hen-c .mid i{font:900 italic 40px/1 "Baloo 2",sans-serif;background:linear-gradient(180deg,#fff,#ffd77a 45%,#e2572b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,140,60,.6));padding:4px 4px 0}
+.hen-c .tm{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,122,.25);border-radius:14px;padding:9px 14px}
+.hen-c .tm small{display:block;font-size:11.5px;color:#aeb6dc}.hen-c .tm b{font:800 28px/1 "Baloo 2",sans-serif;color:#ffd77a}
+.hen-c .cdn{text-align:right;font:800 22px/1.05 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.hen-c .nt{margin:10px 2px 0;font-style:italic;color:#d9def5;font-size:13.5px;text-align:center}
+.hen-c .bt{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.hen-c .hb{flex:1 1 30%;border:1px solid rgba(255,215,122,.45);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:10px 8px;font:700 13.5px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.hen-c .hb.gold{background:linear-gradient(180deg,#ffe08a,#e2a93b);color:#3a2300;border-color:#ffe9a8;box-shadow:0 3px 0 #9c6a14}.hen-c .hb.big{flex:1 1 100%;font-size:16px;padding:12px}
+.hen-c .hb.red{border-color:rgba(255,120,110,.55);color:#ffb3ab}.hen-c .hb:disabled{opacity:.45;cursor:default;box-shadow:none}
+.hen-c .tip{margin:8px 2px 0;font-size:12px;color:#aeb6dc;text-align:center}
+.hen-c .re{margin-top:12px}.hen-c .re .seg{display:flex;gap:5px}.hen-c .re .seg button{flex:1;border:1px solid rgba(255,215,122,.4);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:7px 4px;font:600 12.5px "Be Vietnam Pro",sans-serif;cursor:pointer}.hen-c .re .seg button.on{background:#ffd77a;color:#3a2300}
+.hen-c .re input{width:100%;box-sizing:border-box;margin-top:7px;border-radius:10px;border:1px solid rgba(255,215,122,.4);background:rgba(255,255,255,.95);padding:7px 10px;font:700 18px "Be Vietnam Pro",sans-serif}
+@media print{#msr-bub,#msr,#msr-peek,#hen-ov{display:none!important}}
 `;
   function start(){ ui(); bubble(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&M.open) draw(); }); setInterval(()=>{ if(M.open&&M.view.k==='list') draw(); },30000); if(P.user) P.onAuth(P.user); }
   P.msgrStart=()=>{ if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); };

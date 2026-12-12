@@ -10,7 +10,7 @@ const XD = {
     const v=XD.val(h); if(v>21) return 'bust'; if(h.length===5) return 'ngulinh'; return 'normal'; },
   label(h){ const k=XD.kind(h), v=XD.val(h); return {xiban:'Xì bàn',xidach:'Xì dách',ngulinh:'Ngũ linh',bust:'Quắc ('+v+')',normal:v+' điểm'}[k]; },
   rankOf(h){ return {xiban:5,xidach:4,ngulinh:3,normal:2,bust:0}[XD.kind(h)]; },
-  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, log:[]}; XD.newRound(S,t); return S; },
+  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>1000), round:0, log:[]}; XD.newRound(S,t); return S; },
   newRound(S,t){ S.round++; S.phase='bet'; S.phaseAt=t; S.bet=S.seats.map(()=>0); S.ready=S.seats.map(()=>false); S.hands=S.seats.map(()=>[]); S.done=S.seats.map(()=>false); S.dealer=[]; S.res=null; S.turn=-1; S.reveal=false;
     S.seats.forEach((p,i)=>{ if(p.bot&&S.coins[i]<10){ S.coins[i]+=500; S.log.unshift(p.name+' được tiếp tế 500 phỉnh.'); } }); },
   draw(S){ if(!S.deck.length) S.deck=Cards.deck(); return S.deck.pop(); },
@@ -53,4 +53,8 @@ const XD = {
     if (t-S.turnAt<900) return null; const v=XD.val(S.hands[seat]); return (v<16 || (v===16&&Math.random()<.5)) && S.hands[seat].length<5 ? {t:'hit'} : {t:'stand'}; },
   timeoutAction(S,seat){ if(S.phase!=='play') return null; return XD.val(S.hands[seat])<16?{t:'hit'}:{t:'stand'}; }
 };
+(function(){ const base=XD.botAction; XD.botAction=function(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med'; if(S.phase==='bet'||lv==='med') return base(S,seat,t);
+  if(t-S.turnAt<900) return null; const v=XD.val(S.hands[seat]), n=S.hands[seat].length;
+  if(lv==='easy') return (v<19&&n<5&&Math.random()<0.85)||v<12 ? {t:'hit'} : {t:'stand'};
+  const dv=S.dealer&&S.dealer.length?XD.val([S.dealer[0]]):10; return n<5&&(v<15||(v<17&&dv>=7)) ? {t:'hit'} : {t:'stand'}; }; })();
 if (typeof module!=='undefined') module.exports=XD;

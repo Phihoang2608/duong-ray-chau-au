@@ -29,7 +29,7 @@ const KH = (()=>{
     const n=seats.length, hex=makeBoard();
     const ports=shuffle([-1,-1,-1,-1,0,1,2,3,4]); // -1 = 3:1
     const dev=shuffle([].concat(Array(14).fill('knight'),Array(5).fill('vp'),Array(2).fill('road'),Array(2).fill('plenty'),Array(2).fill('mono')));
-    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})),
+    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
       hex, robber:hex.findIndex(h=>h.res===5), ports, vo:V.map(()=>null), eo:E.map(()=>-1), dev,
       P:seats.map(()=>({res:[0,0,0,0,0], dev:[], newDev:[], knights:0, roads:15, towns:5, cities:4, vp:0, lr:0})),
       phase:'setup', setupStep:0, setupV:-1, turn:0, step:'town', dice:null, rolled:false, devPlayed:false, free:0, largest:-1, longest:-1,
@@ -163,7 +163,12 @@ const KH = (()=>{
   function need(S,p,cost){ const P=S.P[p]; return cost.map((c,i)=>Math.max(0,c-P.res[i])); }
   function tradeFor(S,p,cost){ const P=S.P[p], r=rates(S,p), nd=need(S,p,cost); const want=nd.findIndex(x=>x>0); if(want<0) return null; if(tot(nd)>2) return null;
     for(let g=0;g<5;g++){ if(P.res[g]-cost[g]>=r[g]) return {t:'trade',give:g,get:want}; } return null; }
-  function botAction(S,seat,t){
+  function botAction(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med', a=botCore(S,seat,t); if(!a||lv==='hard') return a;
+    if(S.phase==='setup'&&a.t==='town'&&lv==='easy'){ const L=V.map((_,v)=>v).filter(v=>townOK(S,seat,v)); if(L.length) return {t:'town',v:L[Math.floor(Math.random()*L.length)]}; }
+    if(S.phase==='play'&&S.step==='main'&&!S.offer&&['city','town','buydev','trade','road','knight','plenty','mono','roaddev'].includes(a.t)&&Math.random()<(lv==='easy'?0.6:0.3)) return a.t==='trade'?{t:'end'}:(S._tr=0,{t:'end'});
+    if(a.t==='answer'&&lv==='easy') return {t:'answer',ok:false};
+    return a; }
+  function botCore(S,seat,t){
     if (S.step==='discard'&&S.disc&&S.disc[seat]!=null){ if(t-S.turnAt<900) return null; return {t:'discard',res:autoLost(S.P[seat],S.disc[seat])}; }
     if (t-S.turnAt<650) return null; const P=S.P[seat];
     if (S.offer&&S.offer.from!==seat){ const o=S.offer; if(!pending(S).includes(seat)) return null; const hasT=S.vo.some(x=>x&&x.p===seat&&!x.city), keep=(P.cities>0&&hasT)?KH_COST.city:KH_COST.town;

@@ -23,7 +23,7 @@ const PK = {
   best(cards){ let best=-1, bc=null; const n=cards.length;
     for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++)for(let e=d+1;e<n;e++){ const h=[cards[a],cards[b],cards[c],cards[d],cards[e]]; const v=PK.eval5(h); if(v>best){ best=v; bc=h; } }
     return {v:best, cards:bc, cat:Math.floor(best/Math.pow(13,5))}; },
-  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color})), chips:prev?prev.chips.slice():seats.map(()=>PK_START), btn:prev?prev.btn:-1, handNo:prev?prev.handNo:0, log:[]}; PK.newHand(S,t); return S; },
+  newGame(seats,t,prev){ const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), chips:prev?prev.chips.slice():seats.map(()=>PK_START), btn:prev?prev.btn:-1, handNo:prev?prev.handNo:0, log:[]}; PK.newHand(S,t); return S; },
   nextFrom(S,i,pred){ const n=S.seats.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(pred(j)) return j; } return -1; },
   newHand(S,t){
     S.handNo++; const n=S.seats.length;
@@ -110,4 +110,8 @@ const PK = {
   },
   timeoutAction(S,seat){ return S.cur-S.bet[seat]>0 ? {t:'fold'} : {t:'check'}; }
 };
+(function(){ const base=PK.botAction; PK.botAction=function(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med'; if(lv==='hard') return base(S,seat,t);
+  if(t-S.turnAt<900) return null; const need=S.cur-S.bet[seat], R=Math.random();
+  if(lv==='easy'){ if(need<=0) return R<0.12?{t:'raise',to:S.cur+S.minRaise}:{t:'check'}; if(R<0.2) return {t:'fold'}; return S.chips[seat]>0?{t:'call'}:{t:'fold'}; }
+  if(R<0.2){ if(need<=0) return {t:'check'}; return R<0.1?{t:'call'}:{t:'fold'}; } return base(S,seat,t); }; })();
 if (typeof module!=='undefined') module.exports=PK;

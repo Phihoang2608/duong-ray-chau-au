@@ -66,7 +66,7 @@
     if(jn){ jn.style.gridColumn=''; jn.classList.add('ghost'); go.appendChild(jn); }
     var det=document.createElement('details'); det.className='hl-det'; det.innerHTML='<summary>Tuỳ chỉnh khi chơi với máy</summary>';
     if(nbL){ nbL.textContent='Số đối thủ máy'; det.appendChild(nbL);} if(nbS) det.appendChild(nbS);
-    go.appendChild(det);
+    if(nbS) go.appendChild(det);
     var junk=$('.mgrid',p); if(junk) junk.remove();
     p.appendChild(go); p.appendChild(more);
   }};
