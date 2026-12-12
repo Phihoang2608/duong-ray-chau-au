@@ -150,11 +150,11 @@ const LIB=(()=>{
   function vol(){ if(!mg||!SFX.ctx) return; const t=SFX.ctx.currentTime, want=(SFX._on!==false&&!document.hidden)?.3:0; mg.gain.cancelScheduledValues(t); mg.gain.setTargetAtTime(want,t,.6); }
   /* gắn vào SFX cũ: có file thì phát file, chưa có thì dùng tiếng tổng hợp */
   const SOFT={flip:3000,draw:3000,paper:3000};
-  const V={flip:.22,draw:.17,paper:.17,stone:.9,pop:.7,tick:.35,turn:.8,chime:.7,ding:.7,chimeSoft:.55,chatPing:.55,reward:.85,fanfare:1,whistle:.9,error:.8,hiss:.6,rumble:.85,horn:.8};
+  const V={flip:.22,draw:.17,paper:.17,stone:.45,pop:.5,tick:.35,turn:.8,chime:.7,ding:.7,chimeSoft:.55,chatPing:.55,reward:.85,fanfare:1,whistle:.9,error:.8,hiss:.6,rumble:.85,horn:.8};
   Object.keys(MAP).forEach(k=>{ const o=SFX[k]; if(typeof o!=='function') return;
     SFX[k]=function(...a){ if(this.ok() && play(MAP[k],{vol:V[k]||.8,lp:SOFT[k]||0})) return; return o.apply(this,a); }; });
-  { const o=SFX.stone; SFX.stone=function(at=0,v=1){ if(this.ok() && play(MAP.stone,{vol:.9*v,at})) return; return o.call(this,at,v); }; }
-  { const o=SFX.clack; SFX.clack=function(n){ if(this.ok() && MAP.stone.some(x=>buf[x])){ for(let i=0;i<n;i++) play(MAP.stone,{vol:.9,at:i*.16}); return; } return o.call(this,n); }; }
+  { const o=SFX.stone; SFX.stone=function(at=0,v=1){ if(this.ok() && play(MAP.stone,{vol:.45*v,at,lp:6000})) return; return o.call(this,at,v); }; }
+  { const o=SFX.clack; SFX.clack=function(n){ if(this.ok() && MAP.stone.some(x=>buf[x])){ for(let i=0;i<n;i++) play(MAP.stone,{vol:.45,at:i*.16,lp:6000}); return; } return o.call(this,n); }; }
   /* tiếng theo tình huống: SFX.cue('bad') ... trả về true nếu đã phát bằng file */
   const CUE={ bad:()=>SET.pen, boom:()=>pick('hit',3).concat(pick('drop',2)), whoosh:()=>pick('card',5), slap:()=>pick('clk',3).concat(pick('card',2)),
     good:()=>SET.rew, ding:()=>SET.ntf, magic:()=>SET.swell.concat(SET.ntf), steal:()=>pick('toon',3), out:()=>SET.lose, tick:()=>SET.mclk,
