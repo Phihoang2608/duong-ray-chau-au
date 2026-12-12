@@ -27,7 +27,7 @@ small{color:var(--mut)}
 <main id="app"><div class="msg">Đang tải…</div></main>
 <div id="det"><div class="box" id="detBox"></div></div>
 <script src="../core/wsmqtt.js?v=3"></script>
-<script src="../core/account.js?v=33"></script>
+<script src="../core/account.js?v=34"></script>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('vi-VN'), when=t=>t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'—';

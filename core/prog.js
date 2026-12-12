@@ -263,6 +263,7 @@
   .pj-ref{background:#eef8ec;border:1px solid #bfe1b8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px;color:#24461f}.pj-ref .s{font-size:14px;margin:2px 0 6px}.pj-ref .r{display:flex;gap:6px;align-items:center}.pj-ref input{flex:1;min-width:0;border:1px solid #bfe1b8;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
   .pj-wal .how{background:#fff7e3;border:1px solid #efdcb1;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;color:#5a4630}
   .pj-xl{max-height:260px;overflow:auto;border:1px solid #eadfcb;border-radius:12px}.pj-xl .r{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f1e8d6;font-size:14px}.pj-xl .r:last-child{border:0}.pj-xl .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj-xl .t{color:#9a8a72;font-size:12px}.pj-xl b.p{color:#2e7d32}.pj-xl b.m{color:#c62828}
+  .pj-buys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}.pj-buyb{border:2px solid #c9a227;background:#fff;border-radius:12px;padding:9px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:#3a2a18}.pj-buyb b{font-size:17px;color:#7f1a21}.pj-buyb span{font-size:12px;color:#7a6a4a}.pj-buyb:hover:not(:disabled){background:#fff3cf}.pj-buyb:disabled{opacity:.38;cursor:not-allowed;border-color:#bbb}.pj-buyn{font-size:12px;color:#7a6a4a;margin:4px 0 0}@media(max-height:430px){.pj-buy svg{display:none}.pj-buy h3{margin:0 0 2px;font-size:16px}.pj-buy p{margin:2px 0;font-size:12px}.pj-buys{grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px}.pj-buyb{padding:6px 2px}.pj-buyb b{font-size:14px}.pj-buyb span{font-size:10px}}
   .pj-bbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(14,18,28,.94);color:#f2f4f8;border:1px solid rgba(255,214,107,.55);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:15px "Times New Roman",serif;max-width:calc(100vw - 20px)}.pj-bbar b{color:#ffd86b}
   .pj-bblk{position:fixed;inset:0;z-index:70;background:rgba(6,8,14,.78);display:flex;align-items:center;justify-content:center;padding:16px}.pj-bblk .bx{background:#fffaf0;color:#3a2a18;border-radius:20px;max-width:420px;padding:20px 22px;text-align:center;font:16px/1.5 "Times New Roman",serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}.pj-bblk h3{margin:6px 0}.pj-bblk .pj-ok{display:inline-block;text-decoration:none}
   .pj-xu{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#a86a00;vertical-align:middle;line-height:1;position:relative;top:-1px}
@@ -730,6 +731,7 @@
     const done=()=>P.toast&&P.toast('Đã sao chép link mời'); try{ navigator.clipboard.writeText(L).then(done,()=>{ const i=c.parentNode.querySelector('input'); i.select(); document.execCommand('copy'); done(); }); }catch(_){ } });
   /* ---------- BÀN CƯỢC: vào bàn bằng xu (1 xu = 100 phỉnh), rời bàn đổi phỉnh ra xu. Bàn máy: tiền lời chỉ tính 1/3 ---------- */
   const PH=100, REBUY=1000, RB_XU=REBUY/PH;
+  const BUYS=[10,20,50,100,200,500]; let binAsk=null, betCtx=null;
   /* hạn mức: mỗi ngày chỉ được đổi tối đa DAY_MAX xu sang phỉnh (tính cả lúc vào bàn và mua thêm) */
   const DAY_MAX=500;
   const dayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
@@ -752,11 +754,15 @@
   function betSaveSoon(){ clearTimeout(betTm); if(Date.now()-betSaveT>3e3){ betSaveT=Date.now(); save(); } else betTm=setTimeout(()=>{ betSaveT=Date.now(); save(); },3e3); }
   // gọi trong render() của game cược. Trả về HTML (thanh mua phỉnh / màn chặn) để chèn vào cuối khung game.
   function bet(o){ const S=o.S, ME=o.ME; if(!S||ME==null||ME<0||!S.seats||!S.seats[ME]||!document.body.classList.contains('ingame')) return '';
-    betApi=o.api; const chips=Math.max(0,+(o.chips[ME])||0), tid=S.tid||(o.game+'-cu'), bot=S.seats.every((p,i)=>i===ME||p.bot);
+    betApi=o.api; betCtx=S.tid||(o.game+'-cu'); const chips=Math.max(0,+(o.chips[ME])||0), tid=S.tid||(o.game+'-cu'), bot=S.seats.every((p,i)=>i===ME||p.bot);
     if(!P.user||!P.prof) return chips<o.min?`<div class="pj-bbar"><span>Bạn đã hết phỉnh.</span><button class="pj-ok sm" data-bet-login>Đăng nhập để mua phỉnh bằng xu</button></div>`:'';
     const g=G(); let T=g.tbl;
     if(T&&T.id!==tid){ const n=T.chips, cr=betSettle(); P.toast&&P.toast('Đã đổi '+n+' phỉnh ở bàn cũ thành '+cr+' xu.'); T=null; }
-    if(!T){ const cost=Math.round(chips/PH);
+    if(!T){ const me=S.seats[ME], bk=me.pid||('s'+ME), got=S.bin?S.bin[bk]:0, MIN=BUYS[0];
+      if(S.bin&&!got&&!(binAsk&&binAsk.tid===tid&&NOW()-binAsk.t>5000)&&g.xu>=MIN&&dayLeft(g)>=MIN){
+        if(binAsk&&binAsk.tid===tid) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Đang đổi ${binAsk.c} xu lấy phỉnh…</h3></div></div>`;
+        return `<div class="pj-bblk"><div class="bx pj-buy">${IC('i-coin',56)}<h3>Bạn muốn đổi bao nhiêu xu thành phỉnh?</h3><p>1 xu = 100 phỉnh. Ví đang có <b>${g.xu} xu</b>. Hôm nay còn đổi được <b>${dayLeft(g)}/${DAY_MAX} xu</b>.</p><div class="pj-buys">${BUYS.map(c=>{ const ok=g.xu>=c&&dayLeft(g)>=c; return `<button class="pj-buyb" data-bet-buy="${c}" ${ok?'':'disabled'}><b>${c} xu</b><span>${(c*PH).toLocaleString('vi-VN')} phỉnh</span></button>`; }).join('')}</div><p class="pj-buyn">Rời bàn, phỉnh còn lại sẽ được đổi về xu.</p></div></div>`; }
+      const cost=got&&binAsk&&binAsk.tid===tid?got:Math.round(chips/PH); binAsk=null;
       if(g.xu<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Chưa đủ xu để vào bàn</h3><p>Vào bàn cần <b>${cost} xu</b> để đổi ${chips} phỉnh (1 xu = 100 phỉnh). Bạn đang có ${g.xu} xu.</p><p>Nhận 50 xu mỗi ngày khi đăng nhập, hoặc chơi các game khác để kiếm thêm.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
       if(dayLeft(g)<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Hết hạn mức đổi xu hôm nay</h3><p>Mỗi ngày chỉ được đổi tối đa <b>${DAY_MAX} xu</b> sang phỉnh. Hôm nay bạn đã đổi <b>${dayUsed(g)} xu</b>, vào bàn này cần thêm ${cost} xu.</p><p>Hạn mức sẽ được làm mới vào ngày mai. Bạn vẫn chơi được các game không dùng phỉnh.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
       wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); dayAdd(g,cost); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
@@ -765,6 +771,8 @@
     T.bot=T.bot&&bot; if(T.chips!==chips){ T.chips=chips; T.at=NOW(); betSaveSoon(); } else if(NOW()-T.at>60e3){ T.at=NOW(); betSaveSoon(); }
     if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':dayLeft(g)<RB_XU?`<span>Hôm nay đã đổi đủ ${DAY_MAX} xu, mai mới đổi tiếp được.</span>`:(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu) · hôm nay còn ${dayLeft(g)} xu</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
     return ''; }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bet-buy]'); if(!b||b.disabled||!betApi||!betCtx) return; const c=+b.getAttribute('data-bet-buy'), g=G();
+    if(BUYS.indexOf(c)<0||g.xu<c||dayLeft(g)<c) return; binAsk={tid:betCtx,c,t:NOW()}; b.closest('.bx').innerHTML='<h3>Đang đổi '+c+' xu lấy phỉnh…</h3>'; betApi.act({t:'buyin',c}); setTimeout(()=>{ try{ refresh(); }catch(e){} },5200); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-bet-rebuy],[data-bet-login]'); if(!t) return;
     if(t.hasAttribute('data-bet-login')){ P.login&&P.login(); return; }
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
