@@ -173,8 +173,8 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .sh-rc{display:flex;justify-content:center}.sh-rc img{width:min(250px,72%);display:block;filter:drop-shadow(0 6px 10px #000a)}
 .dd-chip img.avi{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 38%;border:2px solid #ffd978}
 .sh-iv{display:flex;gap:10px;align-items:center}.sh-iv img{width:58px;flex:none}
-.sh-gv figure.pr img{filter:hue-rotate(175deg) saturate(1.5) drop-shadow(0 0 10px #4aa3ff) drop-shadow(0 4px 6px #0009)}
-.sh-gv figure.cn img{filter:hue-rotate(95deg) saturate(1.5) drop-shadow(0 0 10px #4adf7a) drop-shadow(0 4px 6px #0009)}
+.sh-gv figure.pr img{filter:drop-shadow(0 0 10px #4aa3ff) drop-shadow(0 4px 6px #0009)}
+.sh-gv figure.cn img{filter:drop-shadow(0 0 10px #4adf7a) drop-shadow(0 4px 6px #0009)}
 .sh-gv figure.pr figcaption{color:#9fd0ff}.sh-gv figure.cn figcaption{color:#9ff0b4}
 .sh-warn{margin:6px auto;max-width:640px;padding:9px 12px;border-radius:12px;border:3px solid #ff5a5a;background:linear-gradient(#7a1226,#4a0a18);color:#fff;font:16px/1.3 "Times New Roman",serif;text-align:center;animation:avp 1.4s infinite}
 .sh-st{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:8px auto;padding:10px 14px;border-radius:14px;border:3px solid #d9b45a;background:linear-gradient(#2a1a10,#150c07);box-shadow:inset 0 0 0 2px #0008,0 4px 12px #0008;color:#f6efdc;font-family:"Times New Roman",serif}
