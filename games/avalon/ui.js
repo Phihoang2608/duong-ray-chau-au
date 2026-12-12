@@ -45,14 +45,14 @@ const AVUI=(()=>{
     const key=S.gid+':'+S.stage+':'+S.q+':'+S.rej+':'+S.hist.length; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='vres') DD.sfx.ding(); if(S.stage==='qres') DD.sfx[S.res[S.q]?'ding':'low'](); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; }
     const [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null; const k=ME>=0?AV.know(S,ME):{};
     const acts=ME>=0?AV.whoActs(S):[]; DD.setTimer(false,0);
-    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.icon(meRole)+'<span>'+AV.RN[meRole]+'</span></button>':'');
+    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.img(A.file(meRole,ME),'avi')+'<span>'+AV.RN[meRole]+'</span></button>':'');
     h+=track(S); h+=DD.note(esc,S.lg[0]||'',S.lg[1]&&!over?S.lg[1]:'');
     h+=panel(S,ME,esc);
     const kt=knowTxt(S,ME,esc); if(kt&&!over) h+=DD.pn(kt,'info');
     const qi=S.q, qst=S.res[qi]!=null?S.res[qi]:null;
     h+='<div class="av-mp"><div class="av-mt"><span>Màn '+(qi+1)+'</span><b>'+A.MAPN[qi]+'</b><em>'+AV.TEAM[S.N][qi]+' người đi</em></div>'+A.mapSvg(qi,qst)+'</div>';
     const N=S.seats.length, base=ME>=0?ME:0;
-    h+='<div class="av-tb"><div class="av-ring"><div class="av-ctr"><svg viewBox="0 0 100 100"><path d="M50 8 L56 56 H44Z" fill="#e6e9f0" stroke="#fff" stroke-width="1.5"/><rect x="38" y="56" width="24" height="6" rx="2" fill="#c89a3a"/><path d="M26 92 Q30 66 50 64 Q70 66 74 92Z" fill="#8a8a98" stroke="#3a3a48" stroke-width="2"/></svg><b>Nhiệm vụ '+(qi+1)+'</b><div class="av-rj sm">'+[0,1,2,3,4].map(i=>'<i class="'+(i<S.rej?'on':'')+'"></i>').join('')+'</div></div>'+S.seats.map((p,i)=>{ const tg=[], cl=[]; let can=false;
+    h+='<div class="av-tb"><div class="av-ring">'+A.disc(S)+''+S.seats.map((p,i)=>{ const tg=[], cl=[]; let can=false;
       const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
       let bd='';
       if(i===ME) cl.push('me');
@@ -70,7 +70,7 @@ const AVUI=(()=>{
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký ván</summary>'+S.lg.slice(0,12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     h+=DD.dock();
     if(ME>=0&&seenGid!==S.gid&&!over){ showRole=true; seenGid=S.gid; }
-    if(showRole&&meRole){ const kt2=knowTxt(S,ME,esc); h+=DD.modal(A.card(meRole,'big')+'<p>'+esc(A.DESC[meRole])+'</p>'+(kt2?'<p class="mt">'+kt2+'</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>'); }
+    if(showRole&&meRole){ const kt2=knowTxt(S,ME,esc); h+=DD.modal(A.card(meRole,'big',ME)+'<p>'+esc(A.DESC[meRole])+'</p>'+(kt2?'<p class="mt">'+kt2+'</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>'); }
     if(over){ h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(p.name.charAt(0).toUpperCase())+'</span><b>'+esc(p.name)+'</b><span>'+AV.RN[S.role[i]]+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
     root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S);
   }
