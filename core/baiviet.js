@@ -105,7 +105,7 @@ const BV = (()=>{
     .ov-stage.mbh .ov-tbl{aspect-ratio:1.35/1} .ov-stage.mbh .ov-mid{top:50%}
     .ov-stage.tob .ov-mid{top:41%;width:34%;gap:4px} .ov-stage.tob .ov-pot{font-size:12px} .ov-stage.tob .ov-pot .x{display:none} .ov-stage.tob .ov-st{font-size:12px;padding:3px 8px;border-radius:10px}
   }
-  @media (max-width:760px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:36px} .bv-hand .pc{--cw:46px} .bv-seat .cards .pc{--cw:25px} .bv-seat.me .cards .pc{--cw:42px} .bv-acts .tbtn{min-width:72px;padding-left:10px;padding-right:10px} }
+  @media (max-width:760px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:36px} .bv-hand .pc{--cw:46px} .bv-seat .cards .pc{--cw:25px} .bv-seat.me .cards .pc{--cw:42px} .bv-acts .tbtn{min-width:0;padding-left:9px;padding-right:9px;font-size:13.5px} .bv-acts{gap:5px} }
   @media (max-height:520px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:34px} .bv-hand .pc{--cw:42px} .bv-hand{padding-top:10px} .bv-mine{gap:4px!important;padding:6px 10px!important} .ov-pot{display:none} .bv-seat .cards .pc{--cw:23px} .bv-seat.me .cards .pc{--cw:36px} }
   `;
   let injected=false; function css(){ if(injected||typeof document==='undefined') return; injected=true; if(typeof Cards!=='undefined') Cards.css(); const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); }

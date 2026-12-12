@@ -2,7 +2,7 @@
    Climb.ui(G, o): G là luật (classify, why, label, legal), o = {theme, title, ctrl(S,ME,api) (tuỳ chọn: khung riêng thay cho tay bài), foot, onAct} */
 const Climb = (()=>{
   function ui(G, o){
-    let sel=new Set(), lastSeq=-1, lastTurnKey='', lastOver=false, root=null, hintI=0;
+    let sel=new Set(), lastSeq=-1, lastTurnKey='', lastOver=false, root=null, hintI=0, hintK='';
     const $=s=>root.querySelector(s);
     function render(S, ME, api){
       BV.css(); Oval.use(o.theme);
@@ -31,7 +31,7 @@ const Climb = (()=>{
         html+=`<div class="bv-mine ov-ctrl ${my?'turn':''}">
           <div class="bv-hint">${my?(cs.length?(why?'<span class="no">'+why+'</span>':'<span class="ok">'+G.label(cb)+'</span>'):(S.pile?'Chọn bài lớn hơn để chặn, hoặc bỏ lượt':'Lượt của bạn — chọn bài để đánh')):(S.over?'Ván đã xong':'Chờ '+api.esc(S.seats[S.turn].name)+' đánh…')}</div>
           <div class="bv-hand" style="--n:${Math.max(2,hand.length)}">${hand.map((c,i)=>BV.f3(c, sel.has(c)?'sel':'', i)).join('')}</div>
-          <div class="bv-acts"><button class="tbtn" data-a="hint" ${my?'':'disabled'}>Gợi ý</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
+          <div class="bv-acts"><button class="tbtn hb" data-a="hintS" ${my?'':'disabled'}>Gợi ý dây</button><button class="tbtn hb" data-a="hintG" ${my?'':'disabled'}>Gợi ý đôi, bộ</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
             <button class="tbtn" data-a="pass" ${my&&S.pile?'':'disabled'}>Bỏ lượt</button><button class="tbtn pri" data-a="play" ${can?'':'disabled'}>Đánh bài</button></div></div>`;
       } else html+=`<div class="bv-mine ov-ctrl"><div class="bv-hint">Bạn đang xem ván này.</div></div>`;
       root.innerHTML=html;
@@ -59,9 +59,12 @@ const Climb = (()=>{
       if (a==='clear'){ sel.clear(); render(S,ME,api); }
       else if (a==='pass'){ sel.clear(); api.act({t:'pass'}); }
       else if (a==='play'){ const cs=[...sel]; sel.clear(); api.act({t:'play', c:cs}); }
-      else if (a==='hint'){ const all=G.legal(S,ME).sort((x,y)=>x.cb.top-y.cb.top||x.cards.length-y.cards.length);
-        if (!all.length){ api.toast('Không có bài nào chặn được — hãy bỏ lượt'); return; }
-        sel=new Set(all[(hintI++)%all.length].cards); render(S,ME,api); }
+      else if (a==='hintS'||a==='hintG'){ const seq=a==='hintS', isSeq=x=>x.cb.type==='straight'||x.cb.type==='dseq', isGrp=x=>x.cb.type==='pair'||x.cb.type==='triple'||x.cb.type==='quad';
+        const legal=G.legal(S,ME); if (!legal.length){ api.toast(S.pile?'Không có bài nào chặn được — hãy bỏ lượt':'Không có nước đi hợp lệ'); return; }
+        let all=legal.filter(seq?isSeq:isGrp);
+        if (seq) all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); else all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top);
+        if (!all.length){ api.toast(seq?'Không có dây (sảnh) nào đánh được lúc này':'Không có đôi, ba hay tứ quý nào đánh được lúc này'); all=legal.slice().sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); }
+        if (hintK!==a){ hintK=a; hintI=0; } sel=new Set(all[(hintI++)%all.length].cards); SFX.pop(); render(S,ME,api); }
       else { SFX.pop(); api.act({t:a}); }
     }
     return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };

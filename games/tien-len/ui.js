@@ -31,7 +31,7 @@ const TLUI = (()=>{
       html+=`<div class="mine ov-ctrl ${my?'turn':''}">
         <div class="hint">${my?(sel.size?(cb?(TL.beats(cb,S.pile)?'<span class="ok">'+TL.label(cb)+'</span>':'<span class="no">'+TL.label(cb)+' — chưa đủ lớn</span>'):'<span class="no">Bộ bài không hợp lệ</span>'):(S.pile?'Chọn bài lớn hơn để chặn, hoặc bỏ lượt':'Lượt của bạn — chọn bài để đánh')):(S.over?'Ván đã xong':'Chờ '+api.esc(S.seats[S.turn].name)+' đánh…')}</div>
         <div class="hand" style="--n:${hand.length}">${hand.map((c,i)=>cardHTML(c, sel.has(c)?'sel':'', i)).join('')}</div>
-        <div class="acts"><button class="tbtn" data-a="hint" ${my?'':'disabled'}>Gợi ý</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
+        <div class="acts"><button class="tbtn hb" data-a="hintS" ${my?'':'disabled'}>Gợi ý dây</button><button class="tbtn hb" data-a="hintG" ${my?'':'disabled'}>Gợi ý đôi, bộ</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
           <button class="tbtn" data-a="pass" ${my&&S.pile?'':'disabled'}>Bỏ lượt</button><button class="tbtn pri" data-a="play" ${can?'':'disabled'}>Đánh bài</button></div></div>`;
     } else html+=`<div class="mine ov-ctrl"><div class="hint">Bạn đang xem ván này.</div></div>`;
     root.innerHTML=html;
@@ -62,9 +62,12 @@ const TLUI = (()=>{
     if (a==='clear'){ sel.clear(); render(S,ME,api); }
     if (a==='pass'){ sel.clear(); api.act({t:'pass'}); }
     if (a==='play'){ const cs=[...sel]; sel.clear(); api.act({t:'play', c:cs}); }
-    if (a==='hint'){ const all=TL.combos(S.hands[ME]).filter(x=>TL.beats(x.cb,S.pile)).sort((x,y)=>x.cb.top-y.cb.top);
-      if (!all.length){ api.toast('Không có bài nào chặn được — hãy bỏ lượt'); return; }
-      const i=(onClick.h=(onClick.h||0)+1)%all.length; sel=new Set(all[i].cards); render(S,ME,api); }
+    if (a==='hintS'||a==='hintG'){ const seq=a==='hintS', isSeq=x=>x.cb.type==='straight'||x.cb.type==='dseq', isGrp=x=>x.cb.type==='pair'||x.cb.type==='triple'||x.cb.type==='quad';
+      const legal=TL.combos(S.hands[ME]).filter(x=>TL.beats(x.cb,S.pile)); if (!legal.length){ api.toast('Không có bài nào chặn được — hãy bỏ lượt'); return; }
+      let all=legal.filter(seq?isSeq:isGrp);
+      if (seq) all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); else all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top);
+      if (!all.length){ api.toast(seq?'Không có dây (sảnh) nào đánh được lúc này':'Không có đôi, ba hay tứ quý nào đánh được lúc này'); all=legal.slice().sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); }
+      if (onClick.k!==a){ onClick.k=a; onClick.h=0; } sel=new Set(all[(onClick.h++)%all.length].cards); SFX.pop(); render(S,ME,api); }
   }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
 })();

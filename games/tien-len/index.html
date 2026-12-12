@@ -33,7 +33,7 @@
 <script src="../../core/table.js?v=20261212m"></script>
 <script src="../../core/oval.js?v=6"></script>
 <script src="game.js?v=lv1"></script>
-<script src="ui.js?v=20261208o"></script>
+<script src="ui.js?v=20261212h"></script>
 <script>
 const CSS=`
 .tl-table{position:relative;height:calc(100vh - 56px);min-height:520px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -89,7 +89,7 @@ const CSS=`
 .tl-ov .mine .hint{background:rgba(0,0,0,.25);padding:5px 14px;border-radius:14px;font-size:15px;color:#e8ecf3}
 .tl-ov .mine.turn{border-color:var(--ov-hi);box-shadow:0 0 0 1px var(--ov-hi),0 0 24px color-mix(in srgb,var(--ov-hi) 35%,transparent)}
 .tl-ov .hand .pc{--cw:clamp(46px,5.6vw,76px)}
-@media (max-width:760px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:38px} .tl-ov .hand .pc{--cw:46px} }
+@media (max-width:760px){ .acts{gap:5px} .acts .tbtn{min-width:0;padding-left:9px;padding-right:9px;font-size:13.5px} .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:38px} .tl-ov .hand .pc{--cw:46px} }
 @media (max-height:520px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:36px} .tl-ov .hand .pc{--cw:44px} .tl-ov .mine{gap:4px;padding:6px 10px} .tl-ov .ov-pot{display:none} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Khơ — Tiến Lên', tagline:'Tiến Lên miền Nam: ai đánh hết bài trước sẽ thắng',
