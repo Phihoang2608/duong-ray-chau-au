@@ -44,7 +44,7 @@
 <script src="game.js?v=20261212v1"></script>
 <script src="ui.js?v=20261212v1"></script>
 <script>
-const CSS=`.cn{max-width:980px}
+const CSS=`.cn{max-width:980px;position:relative}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px auto 10px;max-width:900px}
 .cn-pl{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);color:#fff;font-size:13.5px}
 .cn-pl i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
@@ -52,32 +52,47 @@ const CSS=`.cn{max-width:980px}
 .cn-pl small{color:#9aa6b8}.cn-pl span{color:#aab3c2;font-size:12px}
 .cn-pl.turn{border-color:var(--c);box-shadow:0 0 14px var(--c)}
 .cn-pl em{font-style:normal;background:#0b0f17;border:2px solid var(--c);border-radius:999px;min-width:24px;text-align:center;font-size:11.5px;font-weight:bold;padding:1px 3px}
-.cn-board{position:relative;width:min(94vw,calc(100vh - 255px),640px);min-width:280px;aspect-ratio:1;margin:0 auto;background:#f6ecd4;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 4px #8a5530}
-.cn-c{position:absolute;width:6.6667%;height:6.6667%;box-sizing:border-box;border:1px solid #b9a37a;background:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.6vw,12px);color:#8a7a5a;border-radius:22%}
-.cn-c.start{background:var(--c);color:#fff;border-color:rgba(0,0,0,.3)}
-.cn-c.home{background:color-mix(in srgb,var(--c) 28%,#fff);color:#444;font-weight:bold}
-.cn-c.home.goal{background:color-mix(in srgb,var(--c) 70%,#fff);color:#fff}
-.cn-st{position:absolute;width:33.333%;height:33.333%;border-radius:14%;background:color-mix(in srgb,var(--c) 26%,#fff);border:3px solid var(--c);box-sizing:border-box}
-.cn-st span{position:absolute;left:4px;right:4px;bottom:3px;text-align:center;font-size:clamp(9px,1.8vw,13px);color:#333;font-weight:bold;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cn-st.off{opacity:.3}
-.cn-mid{position:absolute;left:46.667%;top:46.667%;width:6.6667%;height:6.6667%;display:flex;align-items:center;justify-content:center;color:#b9a37a;font-size:clamp(10px,2.2vw,16px)}
-.cn-h{position:absolute;width:6%;height:6%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 58%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,2.7vw,20px);line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:0 2px 5px rgba(0,0,0,.45);border:1.5px solid rgba(0,0,0,.4);box-sizing:border-box;z-index:3}
-.cn-h.done{box-shadow:0 0 0 2px #fde047,0 2px 5px rgba(0,0,0,.45)}
-.cn-h.can{cursor:pointer;animation:cnp .8s infinite;z-index:5;box-shadow:0 0 0 3px #fff,0 0 14px 5px var(--c)}
-@keyframes cnp{50%{transform:translate(-50%,-50%) scale(1.3)}}
-.cn-h.mv{animation:cnm .45s}@keyframes cnm{from{transform:translate(-50%,-50%) scale(2)}}
-.cn-ctl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:min(94vw,640px);box-sizing:border-box;margin-top:12px!important}
-.cn-die{width:56px;height:56px;border-radius:12px;border:0;background:#fff;color:#1b1b1b;font-size:46px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4);padding:0 0 6px;font-family:inherit}
+.cn-wood{width:min(94vw,calc(100vh - 262px),660px);min-width:280px;margin:0 auto;padding:2.2%;box-sizing:border-box;border-radius:18px;background:repeating-linear-gradient(92deg,#c98a45 0 38px,#b87a38 38px 41px,#d19550 41px 86px,#bd8040 86px 88px);box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.25)}
+.cn-board{position:relative;width:100%;aspect-ratio:1;background:#fbfaf4;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 0 0 1px #d9d4c4}
+.cn-c{position:absolute;width:5.5%;height:5.5%;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--c);background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold clamp(8px,1.7vw,13px)/1 "Times New Roman",serif;color:#fff}
+.cn-c.start{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--c)}
+.cn-c.gate{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.cn-c.home{width:6.4%;height:6%;border-radius:18%;background:var(--c);border-color:rgba(0,0,0,.18);font-size:clamp(10px,2.5vw,19px);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.cn-c.home.goal{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.cn-st{position:absolute;width:32%;height:32%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--c) 14%,#fff));border:3px solid var(--c);box-sizing:border-box;box-shadow:0 0 0 5px #fbfaf4,0 0 0 6.5px color-mix(in srgb,var(--c) 55%,#fff)}
+.cn-st .wm{position:absolute;left:24%;top:16%;width:52%;height:62%;opacity:.16}
+.cn-st span{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;font:bold clamp(9px,1.8vw,13px)/1.1 "Times New Roman",serif;color:color-mix(in srgb,var(--c) 70%,#000);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cn-st.off{opacity:.28;filter:grayscale(.7)}
+.cn-mid{position:absolute;left:46.667%;top:46.667%;width:6.6667%;height:6.6667%;background:conic-gradient(from 45deg,#2faa5f 0 25%,#e5484d 0 50%,#2f7de1 0 75%,#f2b233 0);border-radius:50%;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #c9c3b0;transform:scale(.62)}
+.cn-h{position:absolute;width:6.4%;height:8.640%;transform:translate(-50%,-74%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cn-h svg{width:100%;height:100%;display:block;overflow:visible}
+.cn-h.done{filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cn-h.can{pointer-events:auto;cursor:pointer;animation:cnp .8s infinite;z-index:60!important;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #fde047)}
+.cn-h.can::after{content:"";position:absolute;left:-30%;right:-30%;top:-15%;bottom:-25%}
+@keyframes cnp{50%{transform:translate(-50%,-86%) scale(1.18)}}
+.cn-h.mv{animation:cnm .5s cubic-bezier(.3,1.6,.5,1)}@keyframes cnm{from{transform:translate(-50%,-140%) scale(1.35)}}
+.cn-ctl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:min(94vw,660px);box-sizing:border-box;margin-top:12px!important}
+.cn-d{width:var(--sz,48px);height:var(--sz,48px);box-sizing:border-box;padding:14%;border-radius:20%;background:linear-gradient(145deg,#fff,#e9e6dc);box-shadow:inset 0 -4px 6px rgba(0,0,0,.18),inset 0 3px 4px #fff,0 5px 12px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6%}
+.cn-d i{border-radius:50%}.cn-d i.p{background:radial-gradient(circle at 38% 32%,#555,#111 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.cn-d.v1 i.p{background:radial-gradient(circle at 38% 32%,#ff7a7a,#c81e1e 70%);transform:scale(1.5)}
+.cn-d.q{opacity:.55}
+.cn-die{border:0;background:none;padding:0;border-radius:12px;--sz:50px;font-family:inherit}
 .cn-die.can{cursor:pointer;box-shadow:0 0 0 3px #fde047,0 0 18px rgba(253,224,71,.8);animation:cnd 1s infinite}@keyframes cnd{50%{transform:scale(1.08)}}
-.cn-die.roll{animation:cnr .5s}@keyframes cnr{from{transform:rotate(-360deg) scale(.5)}}
-@media (max-height:520px){ .cn-board{width:min(94vw,calc(100vh - 150px));min-width:200px} .cn-pls{margin:2px auto 4px} .cn-pl{padding:2px 8px;font-size:12px} .cn-pl span{display:none} .cn-ctl{margin-top:4px!important;padding:4px 10px!important} .cn-die{width:40px;height:40px;font-size:32px} }`;
+.cn-roll{position:absolute;z-index:80;transform:translate(-50%,-50%);pointer-events:none;display:none;--sz:120px}
+.cn-roll.on{display:block}
+.cn-roll.on::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--sz)*2.3);height:calc(var(--sz)*2.3);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.42),transparent 68%)}
+.cn-roll .cn-d{position:relative}
+.cn-roll.spin .cn-d{animation:cnspin .34s linear infinite}
+@keyframes cnspin{0%{transform:translate(-14%,6%) rotate(0) scale(1.05)}25%{transform:translate(12%,-14%) rotate(95deg) scale(.86)}50%{transform:translate(16%,10%) rotate(185deg) scale(1.1)}75%{transform:translate(-12%,-10%) rotate(275deg) scale(.9)}100%{transform:translate(-14%,6%) rotate(360deg) scale(1.05)}}
+.cn-roll.land .cn-d{animation:cnland .45s cubic-bezier(.3,1.7,.5,1)}@keyframes cnland{from{transform:scale(1.5) rotate(-18deg)}}
+@media (max-height:520px){ .cn-wood{width:min(94vw,calc(100vh - 150px));min-width:200px} .cn-pls{margin:2px auto 4px} .cn-pl{padding:2px 8px;font-size:12px} .cn-pl span{display:none} .cn-ctl{margin-top:4px!important;padding:4px 10px!important} .cn-die{--sz:36px} }`;
 
 Table.init({ rulesUrl:'luat.html', id:'ca-ngua', prefix:'cn', title:'Cờ Cá Ngựa', tagline:'Đổ xúc xắc, ra quân, đá ngựa đối thủ và đưa 4 ngựa về đích',
   minPlayers:2, maxPlayers:4, botOptions:[1, 2, 3], defaultBots:3, turnLimit:30, botDelay:650, difficulty:true, css:CSS,
   newGame:CN.newGame, apply:CN.apply, whoActs:CN.whoActs, botAction:CN.botAction, timeoutAction:CN.timeoutAction,
   render:CNUI.render, tickView:CNUI.tickView,
   rules:`<p><b>Mục tiêu:</b> đưa cả <b>4 con ngựa</b> của mình đi hết một vòng bàn cờ và đứng vào 4 nấc cao nhất (3, 4, 5, 6) trên đường về đích.</p>
-  <p><b>Lượt đi:</b> bấm <b>Đổ xúc xắc</b>, rồi chạm con ngựa đang sáng để đi đúng số ô đổ được. Nếu chỉ có một nước, game tự đi.</p>
+  <p><b>Lượt đi:</b> bấm <b>Tung xúc xắc</b>, chờ xúc xắc dừng, rồi chạm con ngựa đang sáng để đi đúng số ô đổ được. Nếu chỉ có một nước, game tự đi.</p>
   <p><b>Ra quân:</b> đổ được <b>1 hoặc 6</b> thì được đưa một ngựa từ chuồng ra ô xuất phát (ô có ngôi sao).</p>
   <p><b>Đổ 6:</b> được đổ thêm một lượt (tối đa 3 lần liên tiếp).</p>
   <p><b>Đá ngựa:</b> đi vào đúng ô có ngựa đối thủ thì ngựa đó bị đá về chuồng. Không được đi vào ô có ngựa của chính mình.</p>
