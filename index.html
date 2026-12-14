@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <script src="core/land.js?v=5"></script>
-<script src="core/beta.js?v=5"></script>
+<script src="core/beta.js?v=7"></script>
+<script src="core/wsmqtt.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
@@ -143,6 +144,12 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .gl-card:hover{transform:translateY(-1px)}
 .hp-card{width:100%;border:0;cursor:pointer;font:inherit;text-align:left;margin-top:10px;background:linear-gradient(120deg,#c2560e 0%,#f07c1a 60%,#ffa449 100%)}
 .hp-card .hp-ic{background:rgba(255,255,255,.2)}
+.shop-card{width:100%;border:0;cursor:pointer;font:inherit;text-align:left;margin-top:10px;background:linear-gradient(120deg,#0b6b58 0%,#12967a 58%,#3cc79c 100%)}
+.shop-card .shop-ic{background:rgba(255,255,255,.2)}
+.shop-card .shop-ic img{width:30px;height:30px;display:block}
+.shop-xu{display:none;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:700;font-style:normal;vertical-align:middle;white-space:nowrap}
+.shop-xu img{width:15px;height:15px}
+.shop-xu.on{display:inline-flex}
 .gl-ic{width:54px;height:54px;border-radius:16px;background:linear-gradient(180deg,#FFA23E,#FF7A1E);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .gl-ic svg{width:30px;height:30px;color:#fff}
 .gl-live{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#3ee07a;border:2.5px solid #1b2238;display:none}
@@ -196,6 +203,14 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-tag{position:absolute;right:8px;bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(29,42,74,.82);color:#fff;font-size:12px;font-weight:600}
 .g-rule{position:absolute;left:8px;top:8px;height:28px;padding:0 11px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:600;z-index:3}
 .g-rule:hover{background:var(--sun)}
+.g-tsr{top:42px;background:#c0392b;color:#fff;display:flex;align-items:center;gap:5px}
+.g-tsr:hover{background:#e74c3c}
+#tsrOv{position:fixed;inset:0;background:rgba(8,8,14,.88);z-index:4000;display:none;align-items:center;justify-content:center;padding:18px}
+#tsrOv.on{display:flex}
+#tsrBox{position:relative;width:min(960px,96vw)}
+#tsrBox video{width:100%;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);background:#000;display:block}
+#tsrX{position:absolute;right:-6px;top:-40px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.92);font-size:17px;font-weight:700}
+#tsrNm{color:#fff;font-weight:700;margin:10px 4px 0;font-size:15px;text-align:center}
 .g-heart{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--slate);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
 .g-heart.on{color:#F43F5E}
 .g-body{padding:10px 4px 2px;display:flex;flex-direction:column;flex:1}
@@ -392,6 +407,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
       <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="badge" style="display:inline-flex;background:#ff8a1e;color:#fff;font-size:10px;padding:0 6px;border-radius:8px">MỚI</em></a>
       <button class="rail-btn" data-nav="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span></button>
       <button class="rail-btn" data-nav="chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>Trò chuyện</span><em class="badge" id="railChatBd"></em></button>
+      <button class="rail-btn" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span>Shop vật phẩm</span></button>
       <button class="rail-btn" data-nav="toprank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Bảng xếp hạng</span></button>
     </nav>
     <div class="nav-h">Trò chơi</div>
@@ -449,6 +465,12 @@ body.fx-off .gl-card.live .gl-live{animation:none}
         <span class="gl-tx"><b>Phòng giao lưu <em>MỚI</em></b><small id="glSub">Nói chuyện, bật camera, chia sẻ màn hình và rủ nhau chơi game · tối đa 10 người</small><span class="gl-rooms" id="glRooms"></span></span>
         <span class="gl-go">Vào ngay</span>
       </a>
+
+      <button type="button" class="gl-card shop-card" id="shopCard" onclick="shopOpen()">
+        <span class="gl-ic shop-ic"><img src="brand/ic/i-gift.webp" alt="" width="30" height="30"></span>
+        <span class="gl-tx"><b>Shop vật phẩm <em>MỚI</em><i class="shop-xu" id="shopXu"><img src="brand/ic/i-coin.webp" alt=""><span></span></i></b><small>Dùng xu mua ảnh đại diện, khung viền, lưng bài, màu bàn và nhãn dán</small></span>
+        <span class="gl-go">Vào shop</span>
+      </button>
 
       <button type="button" class="gl-card hp-card" id="hpCard" onclick="hpOpen()">
         <span class="gl-ic hp-ic"><svg viewBox="0 0 40 40" width="24" height="24"><path d="M6 8 Q6 4 10 4 H30 Q34 4 34 8 V24 Q34 28 30 28 H17 L9 35 V28 Q6 28 6 24 Z" fill="#fff"/><path d="M15.5 12.5 Q16 8.5 20.3 8.5 Q24.6 8.7 24.6 12.4 Q24.6 15 21.6 16.2 Q20.4 16.8 20.4 18.6" stroke="#f07c1a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20.4" cy="23" r="1.9" fill="#f07c1a"/></svg></span>
@@ -513,7 +535,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 <h1>1 Ván Board Game – chơi board game online miễn phí với bạn bè</h1>
 <p>1 Ván Board Game là nơi chơi board game và game bài online bằng tiếng Việt, ngay trên trình duyệt điện thoại hoặc máy tính, không cần cài đặt. Tạo phòng, gửi mã cho bạn bè là cùng ngồi vào bàn, hoặc chơi với máy khi chưa đủ người. Rảnh không? Làm 1 ván!</p>
 <h2>Các game đang có</h2>
-<ul><li><a class="sx-g" href="games/da-quy/index.html"><b>Thương Nhân Đá Quý</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/da-quy/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/duong-ray-chau-au/index.html"><b>Đường Ray Châu Âu</b><span>2–5 người · Board game xây đường</span></a><a class="sx-r" href="games/duong-ray-chau-au/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/duong-ray-bac-my/index.html"><b>Đường Ray Bắc Mỹ</b><span>2–5 người · Board game xây đường</span></a><a class="sx-r" href="games/duong-ray-bac-my/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/dao-khai-hoang/index.html"><b>Đảo Khai Hoang</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/dao-khai-hoang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bang/index.html"><b>Miền Viễn Tây</b><span>4–7 người · Game bài vai trò ẩn</span></a><a class="sx-r" href="games/bang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/tien-len/index.html"><b>Tú Lơ Khơ (Tiến Lên)</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/tien-len/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/poker/index.html"><b>Poker Texas Hold&#x27;em</b><span>2–8 người · Game bài</span></a><a class="sx-r" href="games/poker/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/side-effects/index.html"><b>Tác Dụng Phụ</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/side-effects/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/meo-no/index.html"><b>Mèo Nổ</b><span>2–5 người · Game bài</span></a><a class="sx-r" href="games/meo-no/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/the-gang/index.html"><b>Băng Cướp</b><span>2–6 người · Game bài hợp tác</span></a><a class="sx-r" href="games/the-gang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/avalon/index.html"><b>Hiệp Sĩ Bàn Tròn</b><span>5–10 người · Game suy luận</span></a><a class="sx-r" href="games/avalon/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/nha-doc-tai/index.html"><b>Bí Mật Của Nhà Độc Tài</b><span>5–10 người · Game suy luận</span></a><a class="sx-r" href="games/nha-doc-tai/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/dem-ninja/index.html"><b>Đêm Của Những Ninja</b><span>4–11 người · Game suy luận</span></a><a class="sx-r" href="games/dem-ninja/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ma-soi/index.html"><b>Ma Sói</b><span>5–12 người · Game suy luận</span></a><a class="sx-r" href="games/ma-soi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ganh-xiec/index.html"><b>Gánh Xiếc</b><span>3–5 người · Game bài</span></a><a class="sx-r" href="games/ganh-xiec/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/lat-7/index.html"><b>Lật 7</b><span>3–8 người · Game bài</span></a><a class="sx-r" href="games/lat-7/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/rung-tranh-ba/index.html"><b>Rừng Tranh Bá</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/rung-tranh-ba/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/thuyen-truong/index.html"><b>Thuyền Trưởng Lật Thẻ</b><span>2–5 người · Game thẻ</span></a><a class="sx-r" href="games/thuyen-truong/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-ty-phu/index.html"><b>Cờ Tỷ Phú</b><span>2–6 người · Board game kinh tế</span></a><a class="sx-r" href="games/co-ty-phu/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/thung-lung/index.html"><b>Thung Lũng Hòa Sắc</b><span>2–4 người · Board game xếp ô</span></a><a class="sx-r" href="games/thung-lung/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/tiec-sushi/index.html"><b>Tiệc Sushi Chuyền Tay</b><span>2–5 người · Game bài</span></a><a class="sx-r" href="games/tiec-sushi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bien-muoi/index.html"><b>Biển Muối &amp; Thuyền Giấy</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/bien-muoi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/phom/index.html"><b>Phỏm (Tá Lả)</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/phom/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bau-cua/index.html"><b>Bầu Cua Tôm Cá</b><span>1–6 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/bau-cua/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/xi-dach/index.html"><b>Xì Dách</b><span>1–7 người · Game bài</span></a><a class="sx-r" href="games/xi-dach/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-tuong/index.html"><b>Cờ Tướng</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/co-tuong/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/chess-3d/index.html"><b>Cờ Vua 3D</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/chess-3d/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/chess/index.html"><b>Cờ Vua Pha Lê</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/chess/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-vay/index.html"><b>Cờ Vây</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/co-vay/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ba-cay/index.html"><b>Ba Cây</b><span>2–8 người · Game bài</span></a><a class="sx-r" href="games/ba-cay/luat.html">Luật chơi</a></li></ul>
+<ul><li><a class="sx-g" href="games/tlmb/index.html"><b>Tiến Lên Miền Bắc</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/tlmb/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/sam-loc/index.html"><b>Sâm Lốc</b><span>2–5 người · Game bài</span></a><a class="sx-r" href="games/sam-loc/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bai-tan/index.html"><b>Bài Tấn</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/bai-tan/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/mau-binh/index.html"><b>Mậu Binh</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/mau-binh/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/lieng/index.html"><b>Liêng</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/lieng/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/xi-to/index.html"><b>Xì Tố</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/xi-to/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/cat-te/index.html"><b>Cát Tê</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/cat-te/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/o-an-quan/index.html"><b>Ô Ăn Quan</b><span>2 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/o-an-quan/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ca-ngua/index.html"><b>Cờ Cá Ngựa</b><span>2–4 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/ca-ngua/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-ganh/index.html"><b>Cờ Gánh</b><span>2 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/co-ganh/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/lo-to/index.html"><b>Lô Tô</b><span>2–8 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/lo-to/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/xoc-dia/index.html"><b>Xóc Đĩa</b><span>1–8 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/xoc-dia/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/da-quy/index.html"><b>Thương Nhân Đá Quý</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/da-quy/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/duong-ray-chau-au/index.html"><b>Đường Ray Châu Âu</b><span>2–5 người · Board game xây đường</span></a><a class="sx-r" href="games/duong-ray-chau-au/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/duong-ray-bac-my/index.html"><b>Đường Ray Bắc Mỹ</b><span>2–5 người · Board game xây đường</span></a><a class="sx-r" href="games/duong-ray-bac-my/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/dao-khai-hoang/index.html"><b>Đảo Khai Hoang</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/dao-khai-hoang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bang/index.html"><b>Miền Viễn Tây</b><span>4–7 người · Game bài vai trò ẩn</span></a><a class="sx-r" href="games/bang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/tien-len/index.html"><b>Tú Lơ Khơ (Tiến Lên)</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/tien-len/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/poker/index.html"><b>Poker Texas Hold&#x27;em</b><span>2–8 người · Game bài</span></a><a class="sx-r" href="games/poker/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/side-effects/index.html"><b>Tác Dụng Phụ</b><span>2–6 người · Game bài</span></a><a class="sx-r" href="games/side-effects/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/meo-no/index.html"><b>Mèo Nổ</b><span>2–5 người · Game bài</span></a><a class="sx-r" href="games/meo-no/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/the-gang/index.html"><b>Băng Cướp</b><span>2–6 người · Game bài hợp tác</span></a><a class="sx-r" href="games/the-gang/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/avalon/index.html"><b>Hiệp Sĩ Bàn Tròn</b><span>5–10 người · Game suy luận</span></a><a class="sx-r" href="games/avalon/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/nha-doc-tai/index.html"><b>Bí Mật Của Nhà Độc Tài</b><span>5–10 người · Game suy luận</span></a><a class="sx-r" href="games/nha-doc-tai/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/dem-ninja/index.html"><b>Đêm Của Những Ninja</b><span>4–11 người · Game suy luận</span></a><a class="sx-r" href="games/dem-ninja/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ma-soi/index.html"><b>Ma Sói</b><span>5–12 người · Game suy luận</span></a><a class="sx-r" href="games/ma-soi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ganh-xiec/index.html"><b>Gánh Xiếc</b><span>3–5 người · Game bài</span></a><a class="sx-r" href="games/ganh-xiec/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/lat-7/index.html"><b>Lật 7</b><span>3–8 người · Game bài</span></a><a class="sx-r" href="games/lat-7/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/rung-tranh-ba/index.html"><b>Rừng Tranh Bá</b><span>2–4 người · Board game chiến thuật</span></a><a class="sx-r" href="games/rung-tranh-ba/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/thuyen-truong/index.html"><b>Thuyền Trưởng Lật Thẻ</b><span>2–5 người · Game thẻ</span></a><a class="sx-r" href="games/thuyen-truong/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-ty-phu/index.html"><b>Cờ Tỷ Phú</b><span>2–6 người · Board game kinh tế</span></a><a class="sx-r" href="games/co-ty-phu/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/thung-lung/index.html"><b>Thung Lũng Hòa Sắc</b><span>2–4 người · Board game xếp ô</span></a><a class="sx-r" href="games/thung-lung/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/tiec-sushi/index.html"><b>Tiệc Sushi Chuyền Tay</b><span>2–5 người · Game bài</span></a><a class="sx-r" href="games/tiec-sushi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bien-muoi/index.html"><b>Biển Muối &amp; Thuyền Giấy</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/bien-muoi/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/phom/index.html"><b>Phỏm (Tá Lả)</b><span>2–4 người · Game bài</span></a><a class="sx-r" href="games/phom/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/bau-cua/index.html"><b>Bầu Cua Tôm Cá</b><span>1–6 người · Trò chơi dân gian</span></a><a class="sx-r" href="games/bau-cua/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/xi-dach/index.html"><b>Xì Dách</b><span>1–7 người · Game bài</span></a><a class="sx-r" href="games/xi-dach/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-tuong/index.html"><b>Cờ Tướng</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/co-tuong/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/chess-3d/index.html"><b>Cờ Vua 3D</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/chess-3d/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/chess/index.html"><b>Cờ Vua Pha Lê</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/chess/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/co-vay/index.html"><b>Cờ Vây</b><span>2–2 người · Cờ chiến thuật</span></a><a class="sx-r" href="games/co-vay/luat.html">Luật chơi</a></li><li><a class="sx-g" href="games/ba-cay/index.html"><b>Ba Cây</b><span>2–8 người · Game bài</span></a><a class="sx-r" href="games/ba-cay/luat.html">Luật chơi</a></li></ul>
 <h2>Câu hỏi thường gặp</h2>
 <details><summary>Chơi board game online ở 1 Ván Board Game có mất phí không?</summary><p>Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.</p></details><details><summary>Làm sao để chơi cùng bạn bè?</summary><p>Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.</p></details><details><summary>Không đủ người thì chơi được không?</summary><p>Được. Mỗi game đều có máy chơi cùng với 3 mức dễ, vừa, khó, nên bạn có thể chơi một mình bất cứ lúc nào.</p></details><details><summary>Web có những board game nào?</summary><p>Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Tác Dụng Phụ, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Biển Muối &amp; Thuyền Giấy cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.</p></details><details><summary>Có cài thành app trên điện thoại được không?</summary><p>Được. Bấm nút Tải app trên web để thêm 1 Ván Board Game ra màn hình chính, mở toàn màn hình như một ứng dụng.</p></details>
 </section>
@@ -559,6 +581,18 @@ const $=s=>document.querySelector(s);
 
 function card(x,y,r,rank,suit,red,w){ w=w||46; const hgt=w*1.4; return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w/2}" y="${-hgt/2}" width="${w}" height="${hgt}" rx="5" fill="#fff" stroke="#c9c2b4"/><text x="${-w/2+5}" y="${-hgt/2+15}" font-size="14" font-family="Times New Roman" font-weight="bold" fill="${red?'#c0392b':'#1b1b1b'}">${rank}</text><text x="0" y="8" text-anchor="middle" font-size="24" fill="${red?'#c0392b':'#1b1b1b'}">${suit}</text></g>`; }
 const THUMBS={
+  'tlmb':big=>`<img class="wide" src="games/tlmb/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Tiến Lên Miền Bắc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'sam-loc':big=>`<img class="wide" src="games/sam-loc/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Sâm Lốc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bai-tan':big=>`<img class="wide" src="games/bai-tan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bài Tấn" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'mau-binh':big=>`<img class="wide" src="games/mau-binh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Mậu Binh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lieng':big=>`<img class="wide" src="games/lieng/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Liêng" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xi-to':big=>`<img class="wide" src="games/xi-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xì Tố" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'cat-te':big=>`<img class="wide" src="games/cat-te/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cát Tê" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'o-an-quan':big=>`<img class="wide" src="games/o-an-quan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ô Ăn Quan" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ca-ngua':big=>`<img class="wide" src="games/ca-ngua/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Cá Ngựa" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-ganh':big=>`<img class="wide" src="games/co-ganh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cờ Gánh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lo-to':big=>`<img class="wide" src="games/lo-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Lô Tô" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xoc-dia':big=>`<img class="wide" src="games/xoc-dia/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xóc Đĩa" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -623,13 +657,25 @@ const GAMES = [
   { id:'dem-ninja', title:'Đêm Của Những Ninja', players:'4–11', desc:'Hạc hay Sen? Dùng bài Ninja dò Nhà, hạ kẻ địch, tranh token Honor.', ready:true },
   { id:'ma-soi', title:'Ma Sói', players:'5–12', desc:'Đêm Sói cắn người, ngày cả làng bỏ phiếu tìm ra Sói. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn và quản trò tự động.', ready:true },
   { id:'thuyen-truong', title:'Thuyền Trưởng Lật Thẻ', players:'2–5', desc:'Rút thẻ hải tặc hai mặt, lật hoặc đặt vào 5 cột trên bảng phiêu lưu, gom xu và Bản Đồ Kho Báu. Xong 4 cột là chốt vòng cuối.', ready:true },
+  { id:'tlmb', title:'Tiến Lên Miền Bắc', players:'2–4', desc:'Tiến Lên kiểu Bắc: chặn bài phải đồng chất, đôi cùng màu, không được về bằng quân 2.', ready:true },
+  { id:'sam-loc', title:'Sâm Lốc', players:'2–5', desc:'Mỗi người 10 lá, báo Sâm để ăn cả làng. Tứ quý chặt 2, cẩn thận bị chặn Sâm.', ready:true },
+  { id:'bai-tan', title:'Bài Tấn', players:'2–6', desc:'Tấn công và đỡ bài bằng chất chủ. Ai còn bài cuối cùng là người thua.', ready:true },
+  { id:'mau-binh', title:'Mậu Binh', players:'2–4', desc:'Xếp 13 lá thành 3 chi rồi so từng chi với cả bàn. Sập hầm nhân đôi.', ready:true },
+  { id:'lieng', title:'Liêng', players:'2–6', desc:'Ba lá và một vòng tố: Sáp, Liêng, Ảnh hay tính điểm. Tố láo hay úp bài?', ready:true },
+  { id:'xi-to', title:'Xì Tố', players:'2–6', desc:'Bài 5 lá với một lá tẩy úp và bốn vòng tố. Đoán bài đối thủ qua 4 lá ngửa.', ready:true },
+  { id:'cat-te', title:'Cát Tê', players:'2–6', desc:'Sáu lá, sáu vòng. Phải thắng 1 trong 4 vòng đầu để sống, rồi giành vòng cuối.', ready:true },
+  { id:'o-an-quan', title:'Ô Ăn Quan', players:'2', desc:'Rải sỏi, ăn dân, ăn quan. Trò chơi dân gian đấu trí cho hai người.', ready:true },
+  { id:'ca-ngua', title:'Cờ Cá Ngựa', players:'2–4', desc:'Tung hai xúc xắc, ra quân, đá ngựa đối thủ về chuồng và đưa 4 ngựa về đích.', ready:true },
+  { id:'co-ganh', title:'Cờ Gánh', players:'2', desc:'Cờ dân gian xứ Quảng: gánh hai quân, chẹt một quân, quân bị bắt đổi màu.', ready:true },
+  { id:'lo-to', title:'Lô Tô', players:'2–8', desc:'Nghe gọi số, dò vé, đủ 5 số một hàng thì hô Kinh. Vui như hội chợ Tết.', ready:true },
+  { id:'xoc-dia', title:'Xóc Đĩa', players:'1–8', desc:'Bốn đồng xu trong bát: đoán Chẵn hay Lẻ. Chơi vui bằng phỉnh ảo.', ready:true },
   { id:'co-ty-phu', title:'Cờ Tỷ Phú', players:'2–6', desc:'Tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê. Làm đối thủ phá sản để thành tỷ phú duy nhất.', ready:true }
 ];
 const CATS=[
   {k:'chienthuat',n:'Chiến thuật',d:'Board game tính toán, xây dựng, chiếm đất',ids:['co-tuong','co-vay','chess','chess-3d','da-quy','duong-ray-chau-au','duong-ray-bac-my','dao-khai-hoang','duong-mon','thung-lung','rung-tranh-ba','tiec-sushi','co-ty-phu','thuyen-truong']},
-  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','phom','poker','xi-dach','ba-cay','the-gang']},
+  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','poker','xi-to','lieng','xi-dach','ba-cay','the-gang']},
   {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['bang','meo-no','side-effects','lat-7','ganh-xiec','bien-muoi','ma-soi','avalon','nha-doc-tai','dem-ninja']},
-  {k:'dangian',n:'Dân gian',d:'Vui nhộn, may rủi, chơi cả nhóm',ids:['bau-cua']}];
+  {k:'dangian',n:'Trò chơi dân gian',d:'Ô ăn quan, cá ngựa, lô tô… vui cả nhà',ids:['o-an-quan','ca-ngua','co-ganh','lo-to','bau-cua','xoc-dia']}];
 const catOf=id=>(CATS.find(c=>c.ids.includes(id))||{}).k||'khac';
 
 
@@ -719,18 +765,36 @@ function ensureName(){
 }
 
 function favs(){ try{ return JSON.parse(localStorage.getItem('pbg-fav')||'[]'); }catch(e){ return []; } }
+const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi thung-lung tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang'.split(' ').forEach(s=>TSR[s]=1);
+function openTeaser(id){
+  const g=GAMES.find(x=>x.id===id);
+  let ov=document.getElementById('tsrOv');
+  if(!ov){ ov=document.createElement('div'); ov.id='tsrOv';
+    ov.innerHTML='<div id="tsrBox"><button id="tsrX" title="Đóng">✕</button><video controls playsinline></video><div id="tsrNm"></div></div>';
+    document.body.appendChild(ov);
+    const close=()=>{ const v=ov.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); ov.classList.remove('on'); };
+    ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
+    ov.querySelector('#tsrX').onclick=close;
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('on')) close(); });
+  }
+  const v=ov.querySelector('video');
+  v.src='games/'+id+'/assets/teaser.mp4';
+  ov.querySelector('#tsrNm').textContent=g?g.title:'';
+  ov.classList.add('on');
+  v.play().catch(()=>{});
+}
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
   if(lock) return `<div class="g-card beta lock" data-gid="${g.id}">
       <div class="g-cover">${THUMBS[g.id]?THUMBS[g.id]():''}<span class="g-beta">BETA</span><span class="g-tag">${g.players} người</span>
-        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button></div>
+        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}</div>
       <div class="g-body"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="g-foot beta-foot"><span>🔒 Đang thử nghiệm, sắp mở cho mọi người</span></div></div></div>`;
   if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
         ${THUMBS[g.id]?THUMBS[g.id]():''}
         ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
-        ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button><button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
+        ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
         <h3>${esc(g.title)}</h3>
@@ -780,6 +844,8 @@ document.addEventListener('click',e=>{
   if(s){ e.preventDefault(); toast('Trò chơi này đang hoàn thiện, sắp ra mắt!'); return; }
   const h=e.target.closest('[data-fav]');
   if(h){ e.preventDefault(); const id=h.dataset.fav; let F=favs(); F=F.includes(id)?F.filter(x=>x!==id):[id].concat(F); try{ localStorage.setItem('pbg-fav',JSON.stringify(F)); }catch(_){} renderGames(curQ()); toast(F.includes(id)?'Đã ghim lên mục Yêu thích':'Đã bỏ khỏi Yêu thích'); return; }
+  const tz=e.target.closest('[data-tsr]');
+  if(tz){ e.preventDefault(); e.stopPropagation(); openTeaser(tz.dataset.tsr); return; }
   const d=e.target.closest('[data-do]');
   if(d){ e.preventDefault(); openGame(d.dataset.g,d.dataset.do); return; }
   const o=e.target.closest('[data-open]');
@@ -874,6 +940,7 @@ document.querySelectorAll('[data-nav]').forEach(btn=>{
     else if(k==='friends') P?P.open('fr'):$('#socialArea').scrollIntoView({behavior:'smooth'});
     else if(k==='chat') P?P.open('chat'):$('#socialArea').scrollIntoView({behavior:'smooth'});
     else if(k==='toprank') P&&P.open('top');
+    else if(k==='shop') shopOpen();
     else if(k==='app') P&&P.install();
     else if(k==='profile') P?(P.user?P.open('me'):P.login()):null;
   };
@@ -887,10 +954,10 @@ setInterval(pubMe,15000);
 nameEl.addEventListener('change',()=>{ pubMe(); renderRooms(); });
 addEventListener('pagehide',()=>{ CLIENTS.forEach(c=>{ try{ c.publish(OTOPIC+MYID,'',{retain:true}); }catch(e){} }); });
 function connect(){
-  if(typeof mqtt==='undefined') return;
+  if(typeof mqtt==='undefined'&&!window.PBG_WS) return;
   let any=false;
-  BROKERS.forEach((u,i)=>{
-    let c; try{ c=mqtt.connect(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
+  (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((u,i)=>{
+    let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
     c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } });
     c.on('message',(topic,buf)=>{
@@ -925,9 +992,9 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
   document.getElementById('glRooms').addEventListener('click',e=>{ const s=e.target.closest('[data-gl]'); if(s){ e.preventDefault(); location.href='giao-luu/#'+s.dataset.gl; } });
   c.on('connect',()=>c.subscribe('phibg/v1/gl/idx/+')); c.on('message',(t,b)=>{ let m=null; try{ m=JSON.parse(b.toString()); }catch(e){} R[t.split('/').pop()]=m; draw(); }); setInterval(draw,15000); }
 setTimeout(glLive,1500);
-(function load(){ if(typeof mqtt!=='undefined') return connect(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=connect; document.head.appendChild(s); })();
+(function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=29"></script>
+<script src="core/account.js?v=36"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -954,7 +1021,9 @@ setTimeout(glLive,1500);
   setInterval(sync,1000); sync();
 })();
 </script>
-<script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } }</script>
+<script>function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.login(); return; } if(P.prog&&P.prog.avOpen) P.prog.avOpen('sh'); else { P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); } }
+setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok) el.querySelector('span').textContent=(P.prog.G().xu||0)+' xu'; }catch(e){} },1500);</script>
+<script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=10'; a.onload=go; document.head.appendChild(a); } }</script>
 <script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
 </body>
 </html>

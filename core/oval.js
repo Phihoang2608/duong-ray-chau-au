@@ -22,6 +22,18 @@ const Oval = (()=>{
     xiec:    {bg:'#170a0a', bg2:'#271212', rim:'#3a1616', rim2:'#5c2424', f1:'#5a1d1d', f2:'#2e0d0d', acc:'#ffd166', hi:'#ffdf8a', b1:'#7a1f1f', b2:'#f2c14e'},
     lat7:    {bg:'#0a1020', bg2:'#111a33', rim:'#18244a', rim2:'#2a3b75', f1:'#1b2b5c', f2:'#0d1533', acc:'#ff9f43', hi:'#ffb76b', b1:'#253c86', b2:'#ff9f43'},
     bien:    {bg:'#06121f', bg2:'#0b2033', rim:'#10304d', rim2:'#1d4c78', f1:'#16466e', f2:'#0a243b', acc:'#9be7ff', hi:'#b8eeff', b1:'#1b4f80', b2:'#e8f4ff'},
+    tlmb:    {bg:'#0a1410', bg2:'#11261c', rim:'#3a2a12', rim2:'#6b4f22', f1:'#1c5a3c', f2:'#0c2a1c', acc:'#ffd36b', hi:'#ffe08a', b1:'#7a1f1f', b2:'#a82c2c'},
+    sam:     {bg:'#160a12', bg2:'#28111f', rim:'#32152a', rim2:'#532447', f1:'#4a1c3e', f2:'#230c1d', acc:'#ff9ecf', hi:'#ffc0e0', b1:'#6a2259', b2:'#8a2f74'},
+    tan:     {bg:'#120c08', bg2:'#22160d', rim:'#3a2410', rim2:'#5f3b1a', f1:'#2f5d3a', f2:'#142a1b', acc:'#ffb454', hi:'#ffc977', b1:'#243a6e', b2:'#31509a'},
+    binh:    {bg:'#090d1a', bg2:'#111a33', rim:'#1b2550', rim2:'#2e3f85', f1:'#1c2a63', f2:'#0d1536', acc:'#8fb4ff', hi:'#b3ccff', b1:'#7a1f3a', b2:'#a82c52'},
+    lieng:   {bg:'#140808', bg2:'#261010', rim:'#3a1414', rim2:'#5e2222', f1:'#6a1f1f', f2:'#300c0c', acc:'#ffd36b', hi:'#ffe08a', b1:'#1f2f5a', b2:'#2c4285'},
+    xito:    {bg:'#07121a', bg2:'#0c2230', rim:'#0f2e40', rim2:'#1c4d69', f1:'#0f4a5c', f2:'#072530', acc:'#5eead4', hi:'#8ff5e4', b1:'#5a1f2e', b2:'#7d2a40'},
+    catte:   {bg:'#101008', bg2:'#1f1f0e', rim:'#34300f', rim2:'#57501c', f1:'#4d5a1e', f2:'#242b0d', acc:'#e6f08a', hi:'#f2f8b0', b1:'#5a2d12', b2:'#7d401b'},
+    quan:    {bg:'#12100a', bg2:'#241d10', rim:'#3a2a12', rim2:'#6b4f22', f1:'#5a431f', f2:'#2a1f0e', acc:'#ffd36b', hi:'#ffe08a', b1:'#5a2d12', b2:'#7d401b'},
+    ngua:    {bg:'#0a1220', bg2:'#122038', rim:'#1b2f52', rim2:'#2d4d85', f1:'#1c3a63', f2:'#0d1c36', acc:'#ffd36b', hi:'#ffe08a', b1:'#253c86', b2:'#31509a'},
+    ganh:    {bg:'#10140c', bg2:'#1c2414', rim:'#2a3a1a', rim2:'#47602b', f1:'#34502a', f2:'#182614', acc:'#c8f08a', hi:'#dcf8b0', b1:'#5a2d12', b2:'#7d401b'},
+    loto:    {bg:'#1a0a0a', bg2:'#301212', rim:'#4a1616', rim2:'#7a2424', f1:'#7a1f1f', f2:'#3a0c0c', acc:'#ffd36b', hi:'#ffe08a', b1:'#7a1f1f', b2:'#f2c14e'},
+    xocdia:  {bg:'#0c0a18', bg2:'#17122c', rim:'#221a40', rim2:'#392c6a', f1:'#2a1f55', f2:'#140e2a', acc:'#ffd36b', hi:'#ffe08a', b1:'#3a2a66', b2:'#4b3785'},
     sushi:   {bg:'#140b08', bg2:'#22140e', rim:'#2e1b12', rim2:'#4a2d1e', f1:'#3f2a1d', f2:'#21140c', acc:'#ff7a59', hi:'#ff9b80', b1:'#7a2e1e', b2:'#f5e6c8'},
   };
   const CSS = `

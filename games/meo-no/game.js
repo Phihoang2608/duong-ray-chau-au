@@ -3,7 +3,7 @@
    'favor' Nhờ Vả, 'shuffle' Xáo Bài, 'future' Xem Tương Lai, 'cat1'..'cat5' bài mèo.
    Chồng rút: phần tử CUỐI mảng là lá trên cùng.
    Giai đoạn (S.phase): play | window (cửa sổ Từ Chối) | favor | defuse | insert | over */
-const MN_WIN=3000;      /* cửa sổ chờ Từ Chối (ms) */
+const MN_WIN=3750;      /* cửa sổ chờ Từ Chối (ms) — tăng 25% so với 3000 (12/12) */
 const MN_WIN_FAST=900;  /* khi không ai còn Từ Chối trên tay */
 const MN_CATS=['cat1','cat2','cat3','cat4','cat5'];
 const MN_INFO={

@@ -2,7 +2,7 @@
 const GOUI=(()=>{
   const $=s=>document.querySelector(s);
   const M=70, CELL=100, R=45;                 // lề, cạnh 1 ô, bán kính quân (đơn vị viewBox)
-  let A=null, root=null, lastS=null, pend=-1, hideOver=false, lastKey='', prevCount=null, curN=0, shownCap=-1;
+  let animKey='', hintP=-2, hintC=false, A=null, root=null, lastS=null, pend=-1, hideOver=false, lastKey='', prevCount=null, curN=0, shownCap=-1;
   const lite=()=>{ try{ return (navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2; }catch(e){ return false; } };
   const reduced=()=>{ try{ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
   const SND={
@@ -40,16 +40,16 @@ const GOUI=(()=>{
     g+=`<g class="glab" font-size="26" fill="#5a3a10" text-anchor="middle" font-family="Times New Roman,serif">${lab}</g>`;
     g+=`<g id="gmarks"></g><g id="gstones"></g><g id="gfx"></g><g id="ghint"></g><rect id="ghit" x="0" y="0" width="${W}" height="${W}" fill="transparent"/>`;
     const el=$('#gb'); el.innerHTML=`<svg viewBox="0 0 ${W} ${W}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bàn cờ vây ${N}x${N}">${g}</svg>`;
-    const hit=$('#ghit'); hit.addEventListener('pointerdown',onDown); hit.addEventListener('pointermove',onMove); hit.addEventListener('pointerleave',()=>{ if(!pendTouch) setHint(-1); }); }
+    hintP=-2; const hit=$('#ghit'); hit.addEventListener('pointerdown',onDown); hit.addEventListener('pointermove',onMove); hit.addEventListener('pointerleave',()=>{ if(!pendTouch) setHint(-1); }); }
   let pendTouch=false;
   const pointFromEvent=e=>{ const svg=$('#gb svg'), rc=svg.getBoundingClientRect(), N=lastS.n, W=side(N);
     const x=(e.clientX-rc.left)/rc.width*W, y=(e.clientY-rc.top)/rc.height*W; const c=Math.round((x-M)/CELL), r=Math.round((y-M)/CELL);
     if(c<0||c>=N||r<0||r>=N) return -1; return r*N+c; };
   const myTurn=S=>{ const ME=A.me(); return ME>=0&&S.phase==='play'&&S.turn===ME; };
   function setHint(p,confirm){
-    const S=lastS, h=$('#ghint'); if(!h) return; if(p<0||!S){ h.innerHTML=''; return; }
+    const S=lastS, h=$('#ghint'); if(!h) return; if(p===hintP&&!!confirm===hintC) return; hintP=p; hintC=!!confirm; if(p<0||!S){ h.innerHTML=''; return; }
     const {x,y}=xy(S.n,p), me=A.me(); const fill=me===0?'url(#gblk)':'url(#gwht)';
-    h.innerHTML=`<circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" opacity="${confirm?.78:.5}"/>${confirm?`<circle cx="${x}" cy="${y}" r="${R+5}" fill="none" stroke="#38d27a" stroke-width="5" stroke-dasharray="14 8"/>`:''}`; }
+    h.innerHTML=confirm?`<circle cx="${x}" cy="${y}" r="${R+3}" fill="none" stroke="#38d27a" stroke-width="5"/><circle cx="${x}" cy="${y}" r="7" fill="#38d27a"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="#f3d38a" opacity=".85"/>`; }
   function legalHere(S,p){ const b=GO.toArr(S.b); if(b[p]!==0||p===S.ko) return false; const me=A.me(), c=me===0?1:2, r=GO.play(b,S.n,p,c); if(r===null) return false; return !S.hist.includes(GO.hashStr(GO.toStr(b)+(2-me))); }
   function onMove(e){ const S=lastS; if(!S||e.pointerType==='touch'||!myTurn(S)||pendTouch) return; const p=pointFromEvent(e); if(p>=0&&S.b[p]==='.'&&legalHere(S,p)) setHint(p); else setHint(-1); }
   function onDown(e){
@@ -68,8 +68,9 @@ const GOUI=(()=>{
   /* ---------------- vẽ quân, dấu ---------------- */
   function drawStones(S){
     const N=S.n, dead=new Set(S.dead), lite_=lite(); let h='', m='';
+    const mk=S.moves.length+'|'+(S.last?S.last.p:-1), newP=(mk!==animKey&&S.last&&S.last.p>=0&&S.phase!=='count')?S.last.p:-1; animKey=mk;
     for(let p=0;p<N*N;p++){ const ch=S.b[p]; if(ch==='.') continue; const {x,y}=xy(N,p), isDead=dead.has(p);
-      h+=`<g class="st${isDead?' dead':''}" data-p="${p}"><circle cx="${x+4}" cy="${y+6}" r="${R}" fill="#000" opacity=".28"/><circle cx="${x}" cy="${y}" r="${R}" fill="url(#${ch==='B'?'gblk':'gwht'})"${ch==='W'?' stroke="#8f8e84" stroke-width="1.5"':''}/>${isDead?`<path d="M${x-18} ${y-18}L${x+18} ${y+18}M${x+18} ${y-18}L${x-18} ${y+18}" stroke="#e23b3b" stroke-width="7" stroke-linecap="round"/>`:''}</g>`; }
+      h+=`<g class="st${isDead?' dead':''}${(p===newP)?' nw':''}" data-p="${p}"><circle cx="${x+4}" cy="${y+6}" r="${R}" fill="#000" opacity=".28"/><circle cx="${x}" cy="${y}" r="${R}" fill="url(#${ch==='B'?'gblk':'gwht'})"${ch==='W'?' stroke="#8f8e84" stroke-width="1.5"':''}/>${isDead?`<path d="M${x-18} ${y-18}L${x+18} ${y+18}M${x+18} ${y-18}L${x-18} ${y+18}" stroke="#e23b3b" stroke-width="7" stroke-linecap="round"/>`:''}</g>`; }
     if(S.last&&S.last.p>=0&&S.phase!=='count'){ const {x,y}=xy(N,S.last.p), ch=S.b[S.last.p]; h+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${ch==='B'?'#f4d27a':'#c0392b'}" stroke-width="6"/>`; }
     if(S.ko>=0&&S.phase==='play'){ const {x,y}=xy(N,S.ko); h+=`<rect x="${x-14}" y="${y-14}" width="28" height="28" fill="none" stroke="#e23b3b" stroke-width="5"/>`; }
     $('#gstones').innerHTML=h;

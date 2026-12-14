@@ -33,7 +33,7 @@
   const LOSSF=[0,0.25,0.5,0.75,1,1,1,1,1,1,1,1];
   // Hệ số sao theo game: dài/chiến thuật sâu tính nhiều hơn, may rủi ngắn tính ít hoặc không tính.
   const GAMEW={'dao-khai-hoang':1.5,'rung-tranh-ba':1.5,'co-ty-phu':1.25,'duong-ray-chau-au':1.25,'duong-ray-bac-my':1.25,'ma-soi':1.25,'avalon':1.25,'nha-doc-tai':1.25,'dem-ninja':1.25,
-    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5};              // game không ghi ở đây: hệ số 1
+    'bau-cua':0,'ba-cay':0,'xi-dach':0,'poker':0.5,'xoc-dia':0,'lieng':0,'xi-to':0.5,'lo-to':0.5,'ca-ngua':0.75,'cat-te':0.75,'mau-binh':0.75};              // game không ghi ở đây: hệ số 1
   const BOT_F=0.5, BOT_CAP=10;                                                 // đấu với máy: sao và tinh túy tính một nửa
   const MIN_MINS=3;                                                // ván dưới 3 phút không tính rank (chống bỏ cuộc/cày ảo)
   const needXP=lv=>lv<20?Math.round(120+2.5*lv*lv):1800+50*(lv-20);   // cấp 1–19 lên nhanh; từ cấp 20 mỗi cấp cần ~30 ván (1800–2250 EXP)                       // EXP vẫn dùng cho cấp, xu, thành tích
@@ -263,6 +263,7 @@
   .pj-ref{background:#eef8ec;border:1px solid #bfe1b8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px;color:#24461f}.pj-ref .s{font-size:14px;margin:2px 0 6px}.pj-ref .r{display:flex;gap:6px;align-items:center}.pj-ref input{flex:1;min-width:0;border:1px solid #bfe1b8;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
   .pj-wal .how{background:#fff7e3;border:1px solid #efdcb1;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;color:#5a4630}
   .pj-xl{max-height:260px;overflow:auto;border:1px solid #eadfcb;border-radius:12px}.pj-xl .r{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f1e8d6;font-size:14px}.pj-xl .r:last-child{border:0}.pj-xl .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj-xl .t{color:#9a8a72;font-size:12px}.pj-xl b.p{color:#2e7d32}.pj-xl b.m{color:#c62828}
+  .pj-buys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}.pj-buyb{border:2px solid #c9a227;background:#fff;border-radius:12px;padding:9px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:#3a2a18}.pj-buyb b{font-size:17px;color:#7f1a21}.pj-buyb span{font-size:12px;color:#7a6a4a}.pj-buyb:hover:not(:disabled){background:#fff3cf}.pj-buyb:disabled{opacity:.38;cursor:not-allowed;border-color:#bbb}.pj-buyn{font-size:12px;color:#7a6a4a;margin:4px 0 0}@media(max-height:430px){.pj-buy svg{display:none}.pj-buy h3{margin:0 0 2px;font-size:16px}.pj-buy p{margin:2px 0;font-size:12px}.pj-buys{grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px}.pj-buyb{padding:6px 2px}.pj-buyb b{font-size:14px}.pj-buyb span{font-size:10px}}
   .pj-bbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(14,18,28,.94);color:#f2f4f8;border:1px solid rgba(255,214,107,.55);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:15px "Times New Roman",serif;max-width:calc(100vw - 20px)}.pj-bbar b{color:#ffd86b}
   .pj-bblk{position:fixed;inset:0;z-index:70;background:rgba(6,8,14,.78);display:flex;align-items:center;justify-content:center;padding:16px}.pj-bblk .bx{background:#fffaf0;color:#3a2a18;border-radius:20px;max-width:420px;padding:20px 22px;text-align:center;font:16px/1.5 "Times New Roman",serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}.pj-bblk h3{margin:6px 0}.pj-bblk .pj-ok{display:inline-block;text-decoration:none}
   .pj-xu{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#a86a00;vertical-align:middle;line-height:1;position:relative;top:-1px}
@@ -306,7 +307,7 @@
   .pj-av{border:0;background:#fff;border-radius:16px;padding:6px 4px 7px;cursor:pointer;box-shadow:0 0 0 1.5px #ead9b8;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11.5px "Be Vietnam Pro",sans-serif;color:#2b2140;position:relative}
   .pj-av img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#f3ead6}
   .pj-av.on{box-shadow:0 0 0 3px #ff8a1e}
-  .pj-av.lk img{filter:grayscale(1) brightness(.75)}
+  .pj-av.lk img{filter:grayscale(1) brightness(.75)}.pj-shop .pj-av.lk img{filter:none}.pj-shop .pj-av.lk::before{display:none}
   .pj-av.lk::before{content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);width:30px;height:30px;background:url(${ROOT}brand/ic/i-lock.webp) center/contain no-repeat;z-index:1}
   .pj-av .lt{font-size:10.5px;color:#a0522d;font-weight:800}
   .pj-av .em{font-size:40px;width:70px;height:70px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3ead6}
@@ -371,11 +372,36 @@
   const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'<span></span>',r.xp?`<span>${IC('i-exp',18)}+${r.xp} EXP</span>`:'<span></span>'].join(' ');
 
   /* ---------- VÍ XU: mọi khoản cộng/trừ đi qua đây và được ghi vào lịch sử ---------- */
-  function wallet(n,why){ n=Math.round(+n||0); if(!n) return; const g=G(); g.xu=Math.max(0,(g.xu||0)+n); g.xl=Array.isArray(g.xl)?g.xl:[]; g.xl.unshift({t:NOW(),n,w:String(why||'').slice(0,60)}); if(g.xl.length>40) g.xl.length=40; }
+  function wallet(n,why){ n=Math.round(+n||0); if(!n) return; obPush(n,0,why); const g=G(); g.xu=Math.max(0,(g.xu||0)+n); g.xl=Array.isArray(g.xl)?g.xl:[]; g.xl.unshift({t:NOW(),n,w:String(why||'').slice(0,60)}); if(g.xl.length>40) g.xl.length=40; }
+
+  /* ---------- NGÂN HÀNG XU TRÊN MÁY CHỦ (khi đã bật máy chủ riêng) ----------
+     Mọi thay đổi xu/EXP xếp vào hàng chờ, gửi lên máy chủ; máy chủ kiểm hạn mức rồi trả số dư thật.
+     Số dư trên máy người chơi luôn = số dư máy chủ + các giao dịch chưa gửi kịp. */
+  const BAPI=()=>window.PBG_API||'';
+  let OBX=null, OBU=null, obT=null, obBusy=false, bankWarn={};
+  const OBK=()=>'pbg-obx:'+(P.user&&P.user.uid);
+  function obLoad(){ const u=P.user&&P.user.uid; if(OBX&&OBU===u) return OBX; OBU=u; try{ OBX=JSON.parse(localStorage.getItem(OBK())||'[]'); if(!Array.isArray(OBX)) OBX=[]; }catch(e){ OBX=[]; } return OBX; }
+  function obSave(){ try{ localStorage.setItem(OBK(),JSON.stringify(obLoad().slice(-300))); }catch(e){} }
+  function obPush(n,xp,why){ if(!BAPI()||!P.user) return; obLoad().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n:n||0,xp:xp||0,why:String(why||'').slice(0,80)}); obSave(); clearTimeout(obT); obT=setTimeout(obFlush,1200); }
+  async function bankCall(path,body){ const tok=await P.user.getIdToken(); const r=await fetch(BAPI()+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})}); if(!r.ok) throw new Error('bank '+r.status); return r.json(); }
+  function bankMe(){ const pr=P.prof||{}; return {name:pr.name||'',av:pr.avatar||''}; }
+  function obApply(r){ if(!r||r.xu==null) return; const g=G(), pend=obLoad();
+    const nx=Math.max(0,r.xu+pend.reduce((s,t)=>s+(t.n||0),0)), nxp=Math.max(0,r.xp+pend.reduce((s,t)=>s+(t.xp||0),0));
+    const ch=nx!==g.xu||nxp!==g.xp; g.xu=nx; g.xp=nxp; P.bank={on:true,banned:!!r.banned,used:r.used,caps:r.caps,day:r.day};
+    if(r.banned&&!bankWarn.ban){ bankWarn.ban=1; setTimeout(()=>P.toast&&P.toast('Tài khoản của bạn đang bị khoá cộng xu. Liên hệ quản trị viên nếu có nhầm lẫn.'),800); }
+    if(ch){ srvXu=null; save(); refresh(); } }
+  async function obFlush(){ if(obBusy||!BAPI()||!P.user) return; const L=obLoad(); if(!L.length) return; obBusy=true; const batch=L.slice(0,50);
+    try{ const r=await bankCall('/api/tx',Object.assign({tx:batch},bankMe())); const ids=new Set(batch.map(b=>b.id)); OBX=obLoad().filter(t=>!ids.has(t.id)); obSave();
+      const cut=(r.res||[]).filter(x=>x.r&&x.r.ok===0&&!x.r.dup); if(cut.length&&!bankWarn[r.day]){ bankWarn[r.day]=1; setTimeout(()=>P.toast&&P.toast('Hôm nay bạn đã nhận đủ hạn mức xu/EXP. Phần vượt sẽ không được cộng, mai nhận tiếp nhé!'),600); }
+      obApply(r); }
+    catch(e){ clearTimeout(obT); obT=setTimeout(obFlush,15000); }
+    obBusy=false; if(obLoad().length) { clearTimeout(obT); obT=setTimeout(obFlush,600); } }
+  async function bankStart(){ if(!BAPI()||!P.user) return; try{ const r=await bankCall('/api/me',bankMe()); obApply(r); obFlush(); }catch(e){ setTimeout(bankStart,30000); } }
+  addEventListener('pagehide',()=>{ try{ if(BAPI()&&P.user&&obLoad().length) obFlush(); }catch(e){} });
   /* ---------- cộng thưởng (có báo lên cấp / lên rank) ---------- */
   function grant(r,why){ const g=G(); rollWeek(g); const L0=lvl(g.xp);
     let ex=0; if(L0.max&&(r.xp||0)>0){ ex=Math.floor(r.xp/10); }                 // đã max cấp: EXP thừa đổi thành xu (10 EXP = 1 xu)
-    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); wallet(r.xu||0,why||'Phần thưởng'); wallet(ex,'EXP thừa đổi xu'); if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
+    g.xp+=r.xp||0; g.wxp=(g.wxp||0)+(r.xp||0); if(r.xp>0) obPush(0,r.xp,why||'EXP'); wallet(r.xu||0,why||'Phần thưởng'); wallet(ex,'EXP thừa đổi xu'); if(r.av&&g.own.indexOf(r.av)<0) g.own.push(r.av);
     const L1=lvl(g.xp), T1=rtier(g), gained=L1.lv-L0.lv; if(gained>0) wallet(gained*LV_XU,'Lên cấp '+L1.lv);   // mỗi cấp mới: +xu và +tinh túy
     save(); refresh();
     if(gained>0){ later(()=>levelUp(L1,T1,false,gained)); bonusEss(gained*LV_ES); }
@@ -414,16 +440,24 @@
   /* ---------- tủ ảnh đại diện ---------- */
   let AVTAB='av';
   function avOpen(tab){ if(tab) AVTAB=tab; const g=G(), pr=P.prof||{}, cur=pr.avatar;
-    const tabs=`<div class="pj-tabs">${[['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']].map(([k,n])=>`<button data-tab="${k}" class="${AVTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
+    const tabs=`<div class="pj-tabs">${[['sh','Shop vật phẩm'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']].map(([k,n])=>`<button data-tab="${k}" class="${AVTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
     let body='';
-    if(AVTAB==='av'){ const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
+    if(AVTAB==='sh'){ const lt=n=>`<span class="lt">${IC('i-coin',13)} ${n} xu</span>`, cf=curFrame();
+      const sec=[['Ảnh đại diện',AVS.filter(a=>a.how.startsWith('coin:')&&!owns(a)).map(a=>`<button class="pj-av lk" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy" decoding="async"><span>${esc(a.n)}</span>${lt(a.how.slice(5))}</button>`)],
+        ['Khung viền',FRAMES.filter(F=>F.how.startsWith('coin:')&&!ownsF(F)).map(F=>`<button class="pj-av lk" data-f="${F.k}">${framed(avInner(cur),F.k,58)}<span>${esc(F.n)}</span>${lt(F.how.slice(5))}</button>`)],
+        ['Lưng bài',CBACKS.filter(C=>C.p&&!has('cb:'+C.k)).map(C=>`<button class="pj-av lk" data-cb="${C.k}">${cbPrev(C)}<span>${esc(C.n)}</span>${lt(C.p)}</button>`)],
+        ['Màu bàn',TSKINS.filter(T=>T.p&&!has('tb:'+T.k)).map(T=>`<button class="pj-av lk" data-tb="${T.k}">${tbPrev(T)}<span>${esc(T.n)}</span>${lt(T.p)}</button>`)]];
+      const stk=STKP.filter(p=>!has('sp:'+p.k)).map(p=>`<div class="pj-sp"><div class="h"><b>${esc(p.n)}</b><button class="pj-ok sm" data-sp="${p.k}">${IC('i-coin',14)} ${STK_PRICE} xu</button></div><div class="e">${p.e.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+      body=`<div class="pj-shop"><div class="sub" style="margin:0">Mua bằng xu. Bấm vào món đồ để mua, mua xong dùng được ngay.</div>`+sec.filter(x=>x[1].length).map(([t,L])=>`<div class="pj-h">${t} (${L.length})</div><div class="pj-avs">${L.join('')}</div>`).join('')+(stk?`<div class="pj-h">Nhãn dán</div>${stk}`:'')+
+        `<div class="pj-h">Vật phẩm</div><div class="pj-sp"><div class="h"><b>Băng giữ chuỗi (${g.frz||0}/2)</b><button class="pj-ok sm" data-shfrz>${IC('i-coin',14)} 200 xu</button></div><div class="e" style="font-size:13px">Lỡ 1 ngày không chơi, chuỗi ngày vẫn giữ.</div></div></div>`; }
+    else if(AVTAB==='av'){ const groups=[['Miễn phí',a=>a.how==='free'],['Mở theo rank',a=>a.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',a=>a.how.startsWith('coin:')],['Quà & thành tích',a=>a.how==='daily'||a.how.startsWith('ach:')]];
       body=groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+AVS.filter(f).map(a=>{ const ok=owns(a); return `<button class="pj-av ${ok?'':'lk'} ${cur===a.id?'on':''}" data-a="${a.k}"><img src="${a.src}" alt="" loading="lazy" decoding="async"><span>${esc(a.n)}</span>${ok?'':`<span class="lt">${a.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(a))}</span>`}</button>`; }).join('')+'</div>').join('')+
       (P.user&&P.user.photoURL?`<div class="pj-h">Ảnh tài khoản</div><div class="pj-avs"><button class="pj-av ${cur===P.user.photoURL?'on':''}" data-url="${esc(P.user.photoURL)}"><img src="${esc(P.user.photoURL)}"><span>Ảnh Google/Facebook</span></button></div>`:''); }
     else if(AVTAB!=='fr') body=skinBody(AVTAB);
     else { const cf=curFrame(); const groups=[['Khung theo rank',F=>F.how==='free'||F.how.startsWith('tier:')],['Cửa hàng (đổi bằng xu)',F=>F.how.startsWith('coin:')]];
       body=`<div class="sub" style="margin:0">Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!</div>`+groups.map(([t,f])=>`<div class="pj-h">${t}</div><div class="pj-avs">`+FRAMES.filter(f).map(F=>{ const ok=ownsF(F); return `<button class="pj-av ${ok?'':'lk'} ${cf===F.k?'on':''}" data-f="${F.k}">${framed(avInner(cur),F.k,58)}<span>${esc(F.n)}</span>${ok?'':`<span class="lt">${F.how.startsWith('coin:')?IC('i-coin',13)+' ':''}${esc(lockText(F))}</span>`}</button>`; }).join('')+'</div>').join(''); }
-    const b=open(`<h3>Tủ đồ & Ví xu</h3><div class="sub">Bạn có <span class="pj-xu">${g.xu}</span> xu</div>${tabs}${body}`);
-    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avOpen(); }); skinBind(b);
+    const b=open(`<h3>${AVTAB==='sh'?'Shop vật phẩm':'Tủ đồ & Ví xu'}</h3><div class="sub">Bạn có <span class="pj-xu">${g.xu}</span> xu</div>${tabs}${body}`);
+    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avOpen(); }); skinBind(b); const fz=b.querySelector('[data-shfrz]'); if(fz) fz.onclick=()=>buyFreeze();
     b.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{ const a=AVS.find(x=>x.k===btn.dataset.a);
       if(owns(a)) return pick(a.id);
       if(a.how.startsWith('coin:')) return buy(+a.how.slice(5),a.n,()=>{ g.own.push(a.k); pick(a.id); });
@@ -450,7 +484,7 @@
     bindCard(b); }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
     return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · Cấp ${L.lv} · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div></div>
-      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
+      <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="shop">${IC('i-coin',22)}Shop vật phẩm</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
       ${(()=>{ const CI=chestInfo(), st=stShow(g), hot=g.pd===today();
         const qd=g.qd===today(), qs=QUESTS.map(q=>[qd&&g[q[0]],q[1],'+'+q[2]+' EXP · +'+q[3]+' xu · ✦+'+q[4]]), nq=qs.filter(q=>q[0]).length;
         return `<div class="pj-row pj-row2">
@@ -459,7 +493,7 @@
           <button class="pj-btn sm" data-pj="chest">${IC('i-chest',20)}Rương tối${(!CI.claimed&&CI.ready)?'<span class="dot"></span>':''}</button>
           <button class="pj-btn sm" data-pj="lg">${IC('i-trophy',20)}Giải tuần</button></div>
         <div class="pj-qs"><b class="qh">Nhiệm vụ hôm nay · ${nq}/3</b>${qs.map(q=>`<span class="q ${q[0]?'ok':''}">${IC(q[0]?'i-check':'i-clock',15)}${q[1]}<i>${q[2]}</i></span>`).join('')}</div>`; })()}`; }
-  function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='av') avOpen(); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
+  function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='shop') avOpen('sh'); else if(k==='av') avOpen('av'); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
 
   /* ---------- gắn vào trang ---------- */
   function refresh(){ if(!P.user||!P.prof) return; const g=G(), T=rtier(g);
@@ -539,7 +573,7 @@
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>62) g.days.shift(); save(); } }
-  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay();
+  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay(); bankStart();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
     try{ refJoin(g); }catch(e){} setTimeout(()=>{ try{ refCheck(); }catch(e){} },4000);
     if(g.rkb==null){ g.rkb=rOrd(rtier(g)); save(); }
@@ -705,30 +739,51 @@
     const done=()=>P.toast&&P.toast('Đã sao chép link mời'); try{ navigator.clipboard.writeText(L).then(done,()=>{ const i=c.parentNode.querySelector('input'); i.select(); document.execCommand('copy'); done(); }); }catch(_){ } });
   /* ---------- BÀN CƯỢC: vào bàn bằng xu (1 xu = 100 phỉnh), rời bàn đổi phỉnh ra xu. Bàn máy: tiền lời chỉ tính 1/3 ---------- */
   const PH=100, REBUY=1000, RB_XU=REBUY/PH;
+  const BUYS=[10,20,50,100,200,500]; let binAsk=null, betCtx=null;
+  /* hạn mức: mỗi ngày chỉ được đổi tối đa DAY_MAX xu sang phỉnh (tính cả lúc vào bàn và mua thêm) */
+  const DAY_MAX=500;
+  const dayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  function dayUsed(g){ return g.bday&&g.bday.d===dayKey()?(+g.bday.n||0):0; }
+  function dayLeft(g){ return Math.max(0,DAY_MAX-dayUsed(g)); }
+  function dayAdd(g,n){ g.bday={d:dayKey(),n:dayUsed(g)+n}; }
+  /* hạn mức chiều ngược lại: mỗi ngày chỉ được đổi phỉnh ra tối đa OUT_MAX xu */
+  const OUT_MAX=1000;
+  function outUsed(g){ return g.bout&&g.bout.d===dayKey()?(+g.bout.n||0):0; }
+  function outLeft(g){ return Math.max(0,OUT_MAX-outUsed(g)); }
   let betApi=null, betSaveT=0, betTm=null;
   function betSettle(){ const g=G(), T=g.tbl; if(!T) return 0; g.tbl=null;
     const back=Math.round(Math.max(0,T.chips||0)/PH), cr=(T.bot&&back>T.buy)?T.buy+Math.floor((back-T.buy)/3):back;
     g.tset=[T.id].concat((g.tset||[]).filter(x=>x!==T.id)).slice(0,8);
-    wallet(cr,'Rời bàn '+T.name+' ('+T.chips+' phỉnh'+(cr<back?', bàn máy: lời tính 1/3':'')+')'); save(); refresh(); return cr; }
+    const paid=Math.min(cr,outLeft(g)); g.bout={d:dayKey(),n:outUsed(g)+paid};
+    wallet(paid,'Rời bàn '+T.name+' ('+T.chips+' phỉnh'+(cr<back?', bàn máy: lời tính 1/3':'')+(paid<cr?', vượt hạn mức '+OUT_MAX+' xu/ngày: chỉ nhận '+paid+' xu':'')+')'); save(); refresh();
+    if(paid<cr) setTimeout(()=>P.toast&&P.toast('Hôm nay bạn đã đổi phỉnh ra đủ '+OUT_MAX+' xu. Lần này chỉ nhận được '+paid+'/'+cr+' xu, phần còn lại không được tính.'),2200);
+    return paid; }
   function betSettleOld(){ const T=G().tbl; if(!T) return; if(T.path!==location.pathname||NOW()-(T.at||0)>10*60e3){ const n=T.chips, cr=betSettle(); setTimeout(()=>P.toast&&P.toast('Đã đổi '+n+' phỉnh ở bàn '+T.name+' thành '+cr+' xu.'),1800); } }
   function betSaveSoon(){ clearTimeout(betTm); if(Date.now()-betSaveT>3e3){ betSaveT=Date.now(); save(); } else betTm=setTimeout(()=>{ betSaveT=Date.now(); save(); },3e3); }
   // gọi trong render() của game cược. Trả về HTML (thanh mua phỉnh / màn chặn) để chèn vào cuối khung game.
   function bet(o){ const S=o.S, ME=o.ME; if(!S||ME==null||ME<0||!S.seats||!S.seats[ME]||!document.body.classList.contains('ingame')) return '';
-    betApi=o.api; const chips=Math.max(0,+(o.chips[ME])||0), tid=S.tid||(o.game+'-cu'), bot=S.seats.every((p,i)=>i===ME||p.bot);
+    betApi=o.api; betCtx=S.tid||(o.game+'-cu'); const chips=Math.max(0,+(o.chips[ME])||0), tid=S.tid||(o.game+'-cu'), bot=S.seats.every((p,i)=>i===ME||p.bot);
     if(!P.user||!P.prof) return chips<o.min?`<div class="pj-bbar"><span>Bạn đã hết phỉnh.</span><button class="pj-ok sm" data-bet-login>Đăng nhập để mua phỉnh bằng xu</button></div>`:'';
     const g=G(); let T=g.tbl;
     if(T&&T.id!==tid){ const n=T.chips, cr=betSettle(); P.toast&&P.toast('Đã đổi '+n+' phỉnh ở bàn cũ thành '+cr+' xu.'); T=null; }
-    if(!T){ const cost=Math.round(chips/PH);
+    if(!T){ const me=S.seats[ME], bk=me.pid||('s'+ME), got=S.bin?S.bin[bk]:0, MIN=BUYS[0];
+      if(S.bin&&!got&&!(binAsk&&binAsk.tid===tid&&NOW()-binAsk.t>5000)&&g.xu>=MIN&&dayLeft(g)>=MIN){
+        if(binAsk&&binAsk.tid===tid) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Đang đổi ${binAsk.c} xu lấy phỉnh…</h3></div></div>`;
+        return `<div class="pj-bblk"><div class="bx pj-buy">${IC('i-coin',56)}<h3>Bạn muốn đổi bao nhiêu xu thành phỉnh?</h3><p>1 xu = 100 phỉnh. Ví đang có <b>${g.xu} xu</b>. Hôm nay còn đổi được <b>${dayLeft(g)}/${DAY_MAX} xu</b>.</p><div class="pj-buys">${BUYS.map(c=>{ const ok=g.xu>=c&&dayLeft(g)>=c; return `<button class="pj-buyb" data-bet-buy="${c}" ${ok?'':'disabled'}><b>${c} xu</b><span>${(c*PH).toLocaleString('vi-VN')} phỉnh</span></button>`; }).join('')}</div><p class="pj-buyn">Rời bàn, phỉnh còn lại sẽ được đổi về xu.</p></div></div>`; }
+      const cost=got&&binAsk&&binAsk.tid===tid?got:Math.round(chips/PH); binAsk=null;
       if(g.xu<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Chưa đủ xu để vào bàn</h3><p>Vào bàn cần <b>${cost} xu</b> để đổi ${chips} phỉnh (1 xu = 100 phỉnh). Bạn đang có ${g.xu} xu.</p><p>Nhận 50 xu mỗi ngày khi đăng nhập, hoặc chơi các game khác để kiếm thêm.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
-      wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
-      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+chips+' phỉnh. Rời bàn sẽ được đổi lại thành xu.'),300); }
-    if(T.pend){ if(chips>=T.pend.c+REBUY){ wallet(-RB_XU,'Mua thêm '+REBUY+' phỉnh ('+o.name+')'); T.buy+=RB_XU; T.pend=null; save(); refresh(); } else if(NOW()-T.pend.t>20e3) T.pend=null; }
+      if(dayLeft(g)<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Hết hạn mức đổi xu hôm nay</h3><p>Mỗi ngày chỉ được đổi tối đa <b>${DAY_MAX} xu</b> sang phỉnh. Hôm nay bạn đã đổi <b>${dayUsed(g)} xu</b>, vào bàn này cần thêm ${cost} xu.</p><p>Hạn mức sẽ được làm mới vào ngày mai. Bạn vẫn chơi được các game không dùng phỉnh.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
+      wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); dayAdd(g,cost); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
+      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+chips+' phỉnh. Hôm nay còn đổi vào được '+dayLeft(G())+'/'+DAY_MAX+' xu, đổi ra được '+outLeft(G())+'/'+OUT_MAX+' xu.'),300); }
+    if(T.pend){ if(chips>=T.pend.c+REBUY){ wallet(-RB_XU,'Mua thêm '+REBUY+' phỉnh ('+o.name+')'); dayAdd(g,RB_XU); T.buy+=RB_XU; T.pend=null; save(); refresh(); } else if(NOW()-T.pend.t>20e3) T.pend=null; }
     T.bot=T.bot&&bot; if(T.chips!==chips){ T.chips=chips; T.at=NOW(); betSaveSoon(); } else if(NOW()-T.at>60e3){ T.at=NOW(); betSaveSoon(); }
-    if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu)</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
+    if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':dayLeft(g)<RB_XU?`<span>Hôm nay đã đổi đủ ${DAY_MAX} xu, mai mới đổi tiếp được.</span>`:(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu) · hôm nay còn ${dayLeft(g)} xu</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
     return ''; }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bet-buy]'); if(!b||b.disabled||!betApi||!betCtx) return; const c=+b.getAttribute('data-bet-buy'), g=G();
+    if(BUYS.indexOf(c)<0||g.xu<c||dayLeft(g)<c) return; binAsk={tid:betCtx,c,t:NOW()}; b.closest('.bx').innerHTML='<h3>Đang đổi '+c+' xu lấy phỉnh…</h3>'; betApi.act({t:'buyin',c}); setTimeout(()=>{ try{ refresh(); }catch(e){} },5200); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-bet-rebuy],[data-bet-login]'); if(!t) return;
     if(t.hasAttribute('data-bet-login')){ P.login&&P.login(); return; }
-    const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; }
+    const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
   P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, bindCard, lvl, rtier, TIERS, AVS, G,

@@ -6,10 +6,10 @@
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const PeerRoom = {
   join(name, opts){ return PeerRoom._waitMqtt().then(()=>PeerRoom._join(name, opts)); },
-  _waitMqtt(){ return new Promise(res=>{ if(typeof mqtt!=='undefined') return res(); let n=0; const iv=setInterval(()=>{ if(typeof mqtt!=='undefined'||++n>60){ clearInterval(iv); res(); } },200); }); },
+  _waitMqtt(){ return new Promise(res=>{ if(typeof mqtt!=='undefined'||window.PBG_WS) return res(); let n=0; const iv=setInterval(()=>{ if(typeof mqtt!=='undefined'||++n>60){ clearInterval(iv); res(); } },200); }); },
   _join(name, opts){
     return new Promise((resolve, reject)=>{
-      if (typeof mqtt==='undefined') return reject(new Error('Chưa tải được thư viện kết nối'));
+      if (typeof mqtt==='undefined'&&!window.PBG_WS) return reject(new Error('Chưa tải được thư viện kết nối'));
       const base = 'duongraychauau/v3/' + name + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       const S = { members:{}, ts:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null };
@@ -46,8 +46,8 @@ const PeerRoom = {
         try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
           if (Date.now()-t > 40000 || t < (S.ts[id]||0)) return; delete p._ts; S.members[id]=p; S.ts[id]=t; emit(); }catch(e){}
       };
-      BROKERS.forEach((url,i)=>{
-        let c; try{ c = mqtt.connect(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,
+      (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((url,i)=>{
+        let c; try{ c = (window.pbgConnect||mqtt.connect.bind(mqtt))(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,
           will:{ topic:base+myId, payload:'', retain:true, qos:0 } }); }catch(e){ return; }
         S.clients.push(c);
         c.on('connect', ()=>{

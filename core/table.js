@@ -304,6 +304,17 @@ const Table = (()=>{
     font:800 11.5px system-ui!important;font-style:normal!important;background:var(--ba)!important;color:var(--bk)!important;cursor:pointer;box-shadow:none!important;text-align:center}
   html body #tb-screen #tb-box .tb-bots .bc select option{color:#222;background:#fff}
   #tb-box .bi{width:24px;height:24px;object-fit:contain;vertical-align:-7px;margin-right:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none}.bh .bi{width:28px;height:28px;vertical-align:-9px}.bc .bi{width:20px;height:20px;margin:0 -1px 0 -4px;vertical-align:middle}.bc::before{display:none!important}
+  /* ===== hẹn giờ: theo màu từng game ===== */
+  html[data-kind] body #tb-screen #tb-box:has(.tb-sform){background:var(--th-glyph,none),linear-gradient(160deg,var(--th-bg2),var(--th-bg))!important;background-size:52px 52px,auto!important;border:1.5px solid var(--th-acc3)!important;color:#fff!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sform h2{color:var(--th-acc)!important;-webkit-text-fill-color:var(--th-acc)!important;background:none!important;text-shadow:0 2px 4px rgba(0,0,0,.35)!important}html[data-kind] body #tb-screen #tb-box .tb-sform .sub,html[data-kind] body #tb-screen #tb-box .tb-sform label,html[data-kind] body #tb-screen #tb-box .tb-sform .hint{color:rgba(255,255,255,.78)!important}html[data-kind] body #tb-screen #tb-box .tb-sform .hint b{color:var(--th-acc)}
+  html[data-kind] body #tb-screen #tb-box .tb-sform .seg button{background:rgba(0,0,0,.25)!important;border:1.5px solid var(--th-acc3)!important;color:#fff!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sform .seg button.on{background:var(--th-acc)!important;border-color:var(--th-acc)!important;color:var(--th-bg)!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sform input[type=time]{background:rgba(255,255,255,.94)!important;border:1.5px solid var(--th-acc3)!important;color:#222!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sform .tbtn.pri{background:var(--th-acc)!important;color:var(--th-bg)!important;border-color:var(--th-acc)!important;box-shadow:0 3px 0 var(--th-acc3)!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sform .tbtn:not(.pri){background:rgba(0,0,0,.25)!important;color:#fff!important;border:1.5px solid var(--th-acc3)!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sch{background:var(--th-glyph,none),linear-gradient(150deg,var(--th-bg2),var(--th-bg))!important;background-size:46px 46px,auto!important;border:1.5px solid var(--th-acc3)!important;color:#fff!important}
+  html[data-kind] body #tb-screen #tb-box .tb-sch b{color:var(--th-acc)!important}html[data-kind] body #tb-screen #tb-box .tb-sch small{color:rgba(255,255,255,.78)!important}html[data-kind] body #tb-screen #tb-box .tb-sch .cd{color:#fff!important}html[data-kind] body #tb-screen #tb-box .tb-sch .cd span{color:var(--th-acc)!important}
+  html[data-kind] body #tb-screen #tb-box .tb-myss .r{background:rgba(0,0,0,.22)!important;border-color:var(--th-acc3)!important}
   /* ===== quản lý phòng: trao quyền, mời ra ===== */
   .tb-pc .ac .tbtn.sm.own{border-color:#e8b84a!important;color:#8a5a00!important;background:#fff8e1!important}
   .tb-pc .ac .tbtn.sm.kick{border-color:#f3b7ae!important;color:#b42318!important;background:#fff5f4!important}
@@ -379,6 +390,8 @@ const Table = (()=>{
 
 
   /* ---------- Máy chơi cùng: danh sách máy, mỗi máy một độ khó (Dễ / Trung bình / Khó) ---------- */
+  const BKIND=()=>{ const k=document.documentElement.getAttribute('data-kind'); return ['casino','elegant','playful','adventure'].includes(k)?k:'adventure'; };
+  const BIMG=n=>'../../core/img/bot/'+BKIND()+'-'+n+'.webp';
   const LVLS=[['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
   const LVT=v=>(LVLS.find(x=>x[0]===v)||LVLS[1])[1];
   const BOTN=()=>CFG.botNames||['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phúc','Máy Giang','Máy Hà','Máy Khang'];
@@ -387,8 +400,8 @@ const Table = (()=>{
   const botMin=()=>Math.max(1,(CFG.minPlayers||2)-1);
   function botsLoad(){ try{ const a=JSON.parse(ls.get(botKey())||'null'); if(Array.isArray(a)&&a.length&&a.every(x=>LVLS.some(l=>l[0]===x))) return a.slice(0,botMax()); }catch(e){}
     const o=CFG.botOptions||[1,2,3]; const n=Math.min(botMax(),Math.max(botMin(),CFG.defaultBots||o[Math.min(1,o.length-1)])); return Array(n).fill(ls.get('bg-diff')||'med'); }
-  function botsHTML(id,list,o){ return `<div class="tb-bots" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Máy chơi cùng</b><span class="sp"></span>${o.ro?`<span class="n">${list.length}</span>`:`<button type="button" class="bb" data-bm="-" ${list.length<=o.min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${list.length}</span><button type="button" class="bb" data-bm="+" ${list.length>=o.max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>
-    ${list.length?`<div class="bl">${list.map((l,i)=>`<span class="bc ${l}"><img class="bi" src="../../core/img/bot-${l}.webp" alt="" draggable="false"><i>${esc(BOTN()[i]||('Máy '+(i+1)))}</i>${o.ro?`<em>${LVT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
+  function botsHTML(id,list,o){ return `<div class="tb-bots" id="${id}"><div class="bh"><b><img class="bi" src="${BIMG('bot')}" alt="" draggable="false">Máy chơi cùng</b><span class="sp"></span>${o.ro?`<span class="n">${list.length}</span>`:`<button type="button" class="bb" data-bm="-" ${list.length<=o.min?'disabled':''} aria-label="Bớt 1 máy">−</button><span class="n">${list.length}</span><button type="button" class="bb" data-bm="+" ${list.length>=o.max?'disabled':''} aria-label="Thêm 1 máy">+</button>`}</div>
+    ${list.length?`<div class="bl">${list.map((l,i)=>`<span class="bc ${l}"><img class="bi" src="${BIMG(l)}" alt="" draggable="false"><i>${esc(BOTN()[i]||('Máy '+(i+1)))}</i>${o.ro?`<em>${LVT(l)}</em>`:`<select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>`:''}</div>`; }
   function botsBind(id,get,set,o){ const el=document.getElementById(id); if(!el) return;
     el.onclick=e=>{ const b=e.target.closest('[data-bm]'); if(!b||b.disabled) return; const L=get().slice(); const lim=typeof o.max==='function'?o.max():o.max;
       if(b.dataset.bm==='+'&&L.length<lim) L.push(L.length?L[L.length-1]:(ls.get('bg-diff')||'med')); else if(b.dataset.bm==='-'&&L.length>o.min) L.pop(); set(L); };
@@ -421,11 +434,11 @@ const Table = (()=>{
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
       <div class="hr-go">
         <button class="tbtn pri full" id="m-create">👥 Tạo phòng</button>
-        <button class="tbtn full" id="m-local"><img class="bi" src="../../core/img/bot-bot.webp" alt="" draggable="false">Chơi với máy</button>
+        <button class="tbtn full" id="m-local"><img class="bi" src="${BIMG('bot')}" alt="" draggable="false">Chơi với máy</button>
         ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}
         <button class="tbtn full ghost" id="m-join">Vào phòng bằng mã</button>
         <div id="m-botsw"></div>
-        <button class="tbtn full ghost" id="m-sched">📅 Hẹn giờ mở phòng</button>
+        <button class="tbtn full ghost" id="m-sched"><img class="bi" src="${BIMG('cal')}" alt="" draggable="false">Hẹn giờ mở phòng</button>
         <div id="m-myss"></div>
         ${(CFG.options||[]).length?`<details class="hr-more"><summary>Tuỳ chỉnh ván chơi</summary>${optHtml('m')}</details>`:''}</div></div>
       ${artHtml()}`);
@@ -458,6 +471,7 @@ const Table = (()=>{
 
   /* ---------- Kết nối phòng ---------- */
   async function api(){
+    if (window.PBG_WS){ for(let i=0;i<8 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); return PeerRoom; }
     for(let i=0;i<20 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250));
     if (typeof mqtt==='undefined'){ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; document.head.appendChild(s); for(let i=0;i<30 && typeof mqtt==='undefined';i++) await new Promise(r=>setTimeout(r,250)); }
     return typeof mqtt==='undefined' ? null : PeerRoom;
@@ -583,7 +597,7 @@ const Table = (()=>{
     return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} ${dd===0?'hôm nay':dd===1?'ngày mai':dd===2?'ngày kia':d.getDate()+'/'+(d.getMonth()+1)}`; }
   function schedLocal(code){ try{ const v=JSON.parse(sessionStorage.getItem('bg-sat-'+code)||'null'); if(v&&v.at) return v; }catch(e){} try{ const x=window.PBG&&PBG.sched&&PBG.sched.findCode&&PBG.sched.findCode(code); if(x) return {at:x.at}; }catch(e){} return null; }
   const cdFmt=ms=>{ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), x=Math.floor(ms%6e4/1e3); return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
-  function schedBanner(at){ const left=at-Date.now(); return `<div class="tb-sch"><span class="ic">📅</span><span><b>Phòng hẹn lúc ${fmtAt(at)}</b><small>${left>0?'Mọi người cứ vào phòng chờ trước':'Đã đến giờ hẹn'}</small></span><span class="cd" id="l-schcd">${left>0?cdFmt(left):'Bắt đầu được!'}<span>${left>0?'còn lại':''}</span></span></div>`; }
+  function schedBanner(at){ const left=at-Date.now(); return `<div class="tb-sch"><span class="ic"><img src="${BIMG('cal')}" alt="" style="width:40px;height:40px;object-fit:contain;display:block"></span><span><b>Phòng hẹn lúc ${fmtAt(at)}</b><small>${left>0?'Mọi người cứ vào phòng chờ trước':'Đã đến giờ hẹn'}</small></span><span class="cd" id="l-schcd">${left>0?cdFmt(left):'Bắt đầu được!'}<span>${left>0?'còn lại':''}</span></span></div>`; }
   setInterval(()=>{ const cd=document.getElementById('l-schcd'); if(!cd) return; const sc=MODE==='host'?SCHED:((hostPeer()&&hostPeer().presence.sched)||schedLocal(CODE)); if(!sc) return; const left=sc.at-Date.now();
     cd.innerHTML=left>0?`${cdFmt(left)}<span>còn lại</span>`:'Bắt đầu được!';
     const st=document.getElementById('l-start'); if(st&&MODE==='host'){ if(left<=0&&st.disabled){ st.disabled=false; st.textContent='Bắt đầu ván'; toast('⏰ Đã đến giờ hẹn — bấm Bắt đầu ván',true); try{ SFX.chatPing(); }catch(e){} } } },1000);
@@ -591,7 +605,7 @@ const Table = (()=>{
     const n=new Date(); const def=new Date(n.getTime()+60*60e3); def.setMinutes(def.getMinutes()<30?30:60,0,0);
     const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     let day=def.getDate()===n.getDate()?0:1, pub=1;
-    box(`<div class="tb-sform"><h2>📅 Hẹn giờ mở phòng</h2><p class="sub">Phòng được tạo trước, mọi người vào chờ. Đến giờ, chủ phòng bấm Bắt đầu là vào ván.</p>
+    box(`<div class="tb-sform"><h2><img class="bi" style="width:34px;height:34px;vertical-align:-8px" src="${BIMG('cal')}" alt="" draggable="false">Hẹn giờ mở phòng</h2><p class="sub">Phòng được tạo trước, mọi người vào chờ. Đến giờ, chủ phòng bấm Bắt đầu là vào ván.</p>
       <label>Ngày</label><div class="seg" id="s-day">${['Hôm nay','Ngày mai','Ngày kia'].map((t,i)=>`<button type="button" data-d="${i}" class="${i===day?'on':''}">${t}</button>`).join('')}</div>
       <label>Giờ bắt đầu</label><input type="time" id="s-time" value="${hhmm(def)}" step="300">
       <label>Ai được vào</label><div class="seg" id="s-pub"><button type="button" data-p="1" class="on">Mọi người (hiện ở sảnh)</button><button type="button" data-p="0">Chỉ người có mã</button></div>
@@ -607,7 +621,7 @@ const Table = (()=>{
       const done=()=>{ toast('Đã tạo phòng hẹn '+code+' lúc '+fmtAt(at),true); createRoom(code,{at,pub:!!pub}); };
       if(P.sched&&P.sched.add) P.sched.add({code,g:CFG.id,t:CFG.title,at,pub:!!pub,max:CFG.maxPlayers}).then(done,()=>{ toast('Chưa lưu được lịch, thử lại nhé'); }); else done(); }; }
   function drawMySched(){ const w=$('#m-myss'); if(!w) return; let L=[]; try{ L=(window.PBG&&PBG.sched&&PBG.sched.mine())||[]; }catch(e){} L=L.filter(x=>x.g===CFG.id&&!x.started&&x.at>Date.now()-2*3600e3);
-    w.innerHTML=L.length?`<div class="tb-myss">${L.map(x=>`<div class="r"><b>📅 Phòng ${esc(x.code)} · ${fmtAt(x.at)}</b><button class="tbtn sm pri" data-so="${esc(x.code)}">Mở phòng chờ</button><button class="tbtn sm" data-sx="${esc(x.code)}">Huỷ</button></div>`).join('')}</div>`:'';
+    w.innerHTML=L.length?`<div class="tb-myss">${L.map(x=>`<div class="r"><b><img class="bi" src="${BIMG('cal')}" alt="" draggable="false">Phòng ${esc(x.code)} · ${fmtAt(x.at)}</b><button class="tbtn sm pri" data-so="${esc(x.code)}">Mở phòng chờ</button><button class="tbtn sm" data-sx="${esc(x.code)}">Huỷ</button></div>`).join('')}</div>`:'';
     w.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.code===b.dataset.so); if(x) createRoom(x.code,{at:x.at,pub:x.pub}); });
     w.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>modal('Huỷ phòng hẹn '+esc(b.dataset.sx)+'?','Phòng sẽ không còn hiện ở sảnh nữa.',[{t:'Huỷ phòng hẹn',pri:1,f:()=>{ PBG.sched.remove(b.dataset.sx).then(drawMySched); }},{t:'Giữ lại'}])); }
   window.addEventListener('pbg-sched',()=>{ if(MODE==='local'&&!S&&$('#m-myss')) drawMySched(); });
@@ -843,6 +857,16 @@ const Table = (()=>{
     b=document.createElement('div'); b.id='tb-rj'; b.innerHTML='<span>Mất kết nối phòng <b>'+esc(CODE||'')+'</b></span><button type="button">Vào lại phòng</button>'; document.body.appendChild(b);
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
   function rejoinChk(){ migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
-  function init(cfg){ CFG=cfg; setTimeout(()=>{ const iv=$('#tb-invite'); if(iv) iv.onclick=()=>modal('Mời bạn bè chơi cùng?','Bạn sẽ tạo một phòng mới để gửi mã hoặc link cho bạn bè. Ván đang chơi với máy sẽ dừng lại.',[{t:'Tạo phòng mời bạn',pri:1,f:()=>createRoom()},{t:'Chơi tiếp với máy'}]); },0); try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})(?:~(\d{12,14}))?$/i); if(m&&m[2]){ try{ sessionStorage.setItem('bg-sat-'+m[1].toUpperCase(),JSON.stringify({at:+m[2]})); }catch(e){} } if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(!/^#(go-|mk-)/.test(h)&&!CFG.noAuto){ const b=$('#m-local'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); setTimeout(()=>{ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
+  /* Đổi xu lấy phỉnh khi vào phòng: {t:'buyin',c} với c ∈ 10,20,50,100,200,500 xu (1 xu = 100 phỉnh, bàn phát sẵn 1000). */
+  const BUYIN=[10,20,50,100,200,500];
+  function buyinWrap(cfg){ if(cfg.__bw||!cfg.apply||!cfg.newGame) return; cfg.__bw=1; const ap=cfg.apply, ng=cfg.newGame;
+    cfg.newGame=function(seats,t,prev){ const S=ng.apply(this,arguments); if(S&&S.tid&&(Array.isArray(S.chips)||Array.isArray(S.coins))) S.bin=(prev&&prev.bin&&prev.tid===S.tid)?prev.bin:{}; return S; };
+    cfg.apply=function(S,seat,a,t){ if(a&&a.t==='buyin'){ const arr=S&&(Array.isArray(S.chips)?S.chips:S.coins), p=S&&S.seats&&S.seats[seat];
+        if(!arr||!p||p.bot||!S.bin||BUYIN.indexOf(a.c)<0) return false; const k=p.pid||('s'+seat); if(S.bin[k]) return false;
+        const add=a.c*100-1000; S.bin[k]=a.c; arr[seat]+=add;
+        const bb=S.bin._bot||0; if(add>bb){ S.seats.forEach((q,i)=>{ if(q.bot) arr[i]+=add-bb; }); S.bin._bot=add; }
+        if(Array.isArray(S.log)) S.log.unshift(p.name+' đổi '+a.c+' xu lấy '+(a.c*100)+' phỉnh.'); return true; }
+      return ap.apply(this,arguments); }; }
+  function init(cfg){ CFG=cfg; buyinWrap(cfg); setTimeout(()=>{ const iv=$('#tb-invite'); if(iv) iv.onclick=()=>modal('Mời bạn bè chơi cùng?','Bạn sẽ tạo một phòng mới để gửi mã hoặc link cho bạn bè. Ván đang chơi với máy sẽ dừng lại.',[{t:'Tạo phòng mời bạn',pri:1,f:()=>createRoom()},{t:'Chơi tiếp với máy'}]); },0); try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})(?:~(\d{12,14}))?$/i); if(m&&m[2]){ try{ sessionStorage.setItem('bg-sat-'+m[1].toUpperCase(),JSON.stringify({at:+m[2]})); }catch(e){} } if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(!/^#(go-|mk-)/.test(h)&&!CFG.noAuto){ const b=$('#m-local'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); setTimeout(()=>{ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
   return { init, API, opt:getOpt };
 })();
