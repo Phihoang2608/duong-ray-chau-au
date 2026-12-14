@@ -204,3 +204,6 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .av-bn{display:block;margin:-6px auto 6px;height:120px;width:auto;filter:drop-shadow(0 4px 8px #000a)}
 #dd-sky[data-k="av3"] svg{opacity:1}
 #dd-sky[data-k="av3"] .vg{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,12,.55) 100%)}
+
+#dd-sky[data-k="nj2"] svg{opacity:1}
+#dd-sky[data-k="nj2"] .vg{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(10,0,6,.55) 100%)}
