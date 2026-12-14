@@ -81,7 +81,7 @@ const MNUI=(()=>{
     fly(MNArt.card(e.card),p,target,{w:w,s:1,dur:dur,rot:(Math.random()*10-5),done:holdOff});
     return dur+120; }
   /* lá bài đang bay về tay thì ẩn lá thật trong tay đến khi nó đáp xuống */
-  let holdCard=null;
+  let holdCard=null, holdT=0;
   function holdOff(){ holdCard=null; document.querySelectorAll('.hc.hold').forEach(el=>{ el.classList.remove('hold'); el.classList.add('newc'); }); }
   /* chia bài khi mở ván mới */
   function dealFx(S,ME){ const n=S.seats.length, v=ME>=0?ME:0, p=rectOf(pileEl()); if(!p) return; const rounds=lite()?2:4; let k=0;
@@ -116,7 +116,7 @@ const MNUI=(()=>{
       case 'future':{ SND.future(); const mine=e.seat===ME&&it.peek;
         const cards=mine?it.peek.map((c,i)=>`<div class="fc" style="--i:${i}">${MNArt.card(c,{cls:'fl'})}</div>`).join(''):[0,1,2].map(i=>`<div class="fc" style="--i:${i}">${MNArt.back('fl')}</div>`).join('');
         ov('future',`<div class="dimbg"></div><div class="fcards">${cards}</div><div class="bigtxt sm">XEM TƯƠNG LAI</div><div class="sub">${mine?'Lá 1 là lá sẽ được rút kế tiếp':api.esc(who(e.seat))+' đang xem lén 3 lá trên cùng'}</div>`,mine?(L?2300:2900):1300); return mine?1800:900; }
-      case 'shuffle': SND.shuffle(); shuffleFx(api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
+      case 'shuffle': SND.shuffle(); shuffleFx(e.seat<0?'Chồng rút hết — xáo chồng bỏ làm chồng rút mới':api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
       case 'skip': SND.skip(); ov('mini',`<div class="shuf">😴</div><div class="sub">${api.esc(who(e.seat))} bỏ lượt</div>`,L?900:1200); return 700;
       case 'ask': SND.ask(); return 200;
       case 'steal':{ SND.steal(); const me=e.seat===ME, vic=e.from===ME;
@@ -140,7 +140,7 @@ const MNUI=(()=>{
       const it={e,names:N,ME,card:e.card?MN.name(e.card):'',cname:e.card?MN.name(e.card):'',peek:null};
       if(e.k==='future'&&S.peek&&S.peek.seat===e.seat) it.peek=S.peek.cards.slice();
       if(e.k==='cancel') it.card=MN.name(e.card);
-      if(e.k==='draw'&&e.seat===ME&&e.card) holdCard=e.card;
+      if(e.k==='draw'&&e.seat===ME&&e.card){ holdCard=e.card; clearTimeout(holdT); holdT=setTimeout(holdOff,2600); }
       fxq.push(it); });
     runQ(); }
 
@@ -185,7 +185,7 @@ const MNUI=(()=>{
     const cb=myTurn?combo(hand,sel):null;
     const victims=S.alive.map((a,i)=>a&&i!==v&&S.hand[i].length?i:-1).filter(i=>i>=0);
     if(!(cb&&cb.need&&victims.includes(tgt))) tgt=(cb&&cb.need&&victims.length===1)?victims[0]:(victims.includes(tgt)?tgt:-1);
-    const canNope=ME>=0&&iAlive&&S.phase==='window'&&hand.includes('nope');
+    const canNope=ME>=0&&MN.canNope(S,ME), ownTop=S.phase==='window'&&ME>=0&&MN.topOwner(S)===ME;
     const giveMode=S.phase==='favor'&&P&&P.from===ME;
     const sc=root?root.querySelector('.mnhand'):null; if(sc) scrollL=sc.scrollLeft;
 
@@ -209,7 +209,7 @@ const MNUI=(()=>{
       const lab=P.count===1?MN.name(c):(P.count===2?'đôi '+MN.name(c):'bộ ba '+MN.name(c));
       stat=`<div class="st win2"><div class="wc">${MNArt.card(c,{cls:'wcard'})}${pl}</div><div class="wt"><div class="wh">${api.esc(P.seat===ME?'Bạn':S.seats[P.seat].name)} đánh <b>${api.esc(lab)}</b>${P.to>=0?' lên '+api.esc(P.to===ME?'BẠN':S.seats[P.to].name):''}${P.name?' (gọi '+api.esc(MN.name(P.name))+')':''}</div>
         <div class="wn">${P.nopes?`Từ Chối ×${P.nopes} · `:''}${eff} · <span id="mncd">${(Math.min(P.until-P.born,Math.max(0,P.until-api.now()))/1000).toFixed(1)}</span>s</div><div class="bar"><i style="animation-duration:${Math.max(300,P.until-P.born)}ms;animation-delay:-${Math.min(Math.max(0,api.now()-P.born),Math.max(0,P.until-P.born-50))}ms"></i></div>
-        ${canNope?`<button class="mbtn red big" data-a="nope">✋ TỪ CHỐI!</button>`:(ME>=0&&iAlive?'<div class="mute">Bạn không có lá Từ Chối.</div>':'')}</div></div>`; }
+        ${canNope?`<button class="mbtn red big" data-a="nope">✋ TỪ CHỐI!</button>`:(ME>=0&&iAlive?`<div class="mute">${ownTop?'Không thể Từ Chối lá bạn vừa đánh ra.':'Bạn không có lá Từ Chối.'}</div>`:'')}</div></div>`; }
     else if(S.phase==='favor'){ stat=`<div class="st"><h3>Nhờ vả</h3><p>${P.from===ME?`<b>${api.esc(S.seats[P.to].name)}</b> nhờ bạn. Hãy chọn 1 lá trên tay để đưa.`:`${api.esc(S.seats[P.from].name)} đang chọn 1 lá để đưa cho ${api.esc(P.to===ME?'bạn':S.seats[P.to].name)}…`}</p></div>`; }
     else if(S.phase==='defuse'){ stat=P.seat===ME?`<div class="st alert"><h3>💣 Mèo Nổ!</h3><p>Dùng Gỡ Bom để cắt dây cứu mạng!</p><div class="mdef">${MNArt.card('defuse',{cls:'wcard'})}</div><button class="mbtn green big" data-a="defuse">✂ Dùng Gỡ Bom</button></div>`:`<div class="st alert"><h3>💣 ${api.esc(S.seats[P.seat].name)} rút trúng Mèo Nổ!</h3><p>Đang cắt dây…</p></div>`; }
     else if(S.phase==='insert'){ stat=P.seat===ME?`<div class="st"><h3>Giấu Mèo Nổ lại vào chồng</h3><p>Chọn vị trí (chồng còn ${S.deck.length} lá). Không ai nhìn thấy bạn giấu ở đâu.</p><div class="chips">${chipsPos(S.deck.length).map(([p,t])=>`<button class="mbtn" data-pos="${p}">${t}</button>`).join('')}<button class="mbtn" data-pos="rnd">Ngẫu nhiên</button></div></div>`:`<div class="st"><h3>${api.esc(S.seats[P.seat].name)} đang giấu Mèo Nổ…</h3></div>`; }
@@ -282,7 +282,7 @@ const MNUI=(()=>{
     const h=e.target.closest('[data-h]');
     if(h){ const i=+h.dataset.h;
       if(S.phase==='favor'&&P&&P.from===ME){ api.act({t:'give',i}); SND.pick(); return; }
-      if(S.phase==='window'&&hand[i]==='nope'&&ME>=0&&S.alive[ME]){ api.act({t:'nope'}); return; }
+      if(S.phase==='window'&&hand[i]==='nope'&&ME>=0&&S.alive[ME]){ if(MN.canNope(S,ME)) api.act({t:'nope'}); else api.toast('Không thể Từ Chối lá bạn vừa đánh ra.'); return; }
       if(myTurn){ const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(sel.length&&hand[sel[0]]!==hand[i]) sel=[i]; else if(sel.length<3) sel.push(i); else sel=[i]; } SND.pick(); render(S,ME,api); return; } }
     const o=e.target.closest('.seat[data-o]'); if(o&&myTurn){ const oi=+o.dataset.o, cb=combo(hand,sel); if(cb&&cb.need&&S.alive[oi]&&S.hand[oi].length){ tgt=oi; render(S,ME,api); } }
   }
@@ -294,7 +294,7 @@ const MNUI=(()=>{
     if(api.act(m)){ sel=[]; SND.play(); return true; } return false; }
   function onDown(e){ const h=e.target.closest('.hc'); if(!h||(e.pointerType==='mouse'&&e.button>0)) return; const S=window.__S, api=Table.API; if(!S) return; const ME=api.me(); if(ME<0||!S.alive[ME]) return;
     const hand=S.hand[ME], i=+h.dataset.h, c=hand[i], P=S.pending;
-    const myTurn=S.cur===ME&&S.phase==='play', give=S.phase==='favor'&&P&&P.from===ME, nope=S.phase==='window'&&c==='nope';
+    const myTurn=S.cur===ME&&S.phase==='play', give=S.phase==='favor'&&P&&P.from===ME, nope=c==='nope'&&MN.canNope(S,ME);
     if(!(give||nope||(myTurn&&!['defuse','nope'].includes(c)))) return;
     drag={i,c,sx:e.clientX,sy:e.clientY,id:e.pointerId,started:false,el:h,touch:e.pointerType!=='mouse',clone:null};
     window.addEventListener('pointermove',onMove); window.addEventListener('pointerup',onUp); window.addEventListener('pointercancel',onUp); }
@@ -316,7 +316,7 @@ const MNUI=(()=>{
     const hand=S.hand[ME], P=S.pending, i=d.i, s=document.elementFromPoint(e.clientX,e.clientY), se=s&&s.closest&&s.closest('.seat.tg');
     let ok=false;
     if(S.phase==='favor'&&P&&P.from===ME){ ok=api.act({t:'give',i}); }
-    else if(S.phase==='window'&&hand[i]==='nope'){ ok=api.act({t:'nope'}); }
+    else if(S.phase==='window'&&hand[i]==='nope'){ ok=MN.canNope(S,ME)&&api.act({t:'nope'}); }
     else if(S.phase==='play'&&S.cur===ME){
       if(!sel.includes(i)) sel=[i]; else if(sel.some(k=>hand[k]!==hand[i])) sel=[i];
       const cb=combo(hand,sel), vic=victimsOf(S,ME);

@@ -51,7 +51,11 @@ const MN={
     if(S.turns>0){ MN.say(S,S.cur,'còn '+S.turns+' lượt nữa.'); S.phase='play'; S.pending=null; }
     else MN.passTurn(S,MN.nextAlive(S,S.cur),1,t); },
   checkWin(S){ if(MN.aliveCount(S)===1){ S.winner=S.alive.indexOf(true); S.phase='over'; S.pending=null; MN.say(S,S.winner,'là người sống sót cuối cùng — CHIẾN THẮNG!'); MN.ev(S,'win',{seat:S.winner}); return true; } return false; },
-  winMs(S){ return S.alive.some((a,i)=>a&&S.hand[i].includes('nope'))?MN_WIN:MN_WIN_FAST; },
+  /* chủ của lá đang nằm trên cùng: người đánh lá gốc, hoặc người vừa tung Từ Chối gần nhất */
+  topOwner(S){ const P=S.pending; if(!P) return -1; return P.chain&&P.chain.length?P.chain[P.chain.length-1]:P.seat; },
+  /* không ai được Từ Chối chính lá mình vừa đánh ra (kể cả lá Từ Chối của mình) */
+  canNope(S,seat){ return S.phase==='window'&&!!S.pending&&seat>=0&&!!S.alive[seat]&&S.hand[seat].includes('nope')&&MN.topOwner(S)!==seat; },
+  winMs(S){ const o=MN.topOwner(S); return S.alive.some((a,i)=>a&&i!==o&&S.hand[i].includes('nope'))?MN_WIN:MN_WIN_FAST; },
 
   /* ---------- Thực hiện hành động ---------- */
   apply(S,seat,a,t){
@@ -59,7 +63,7 @@ const MN={
     const P=S.pending, h=S.hand[seat];
     if(!h||!S.alive[seat]) return false;
     if(S.phase==='window'){
-      if(a.t!=='nope') return false; const i=h.indexOf('nope'); if(i<0) return false;
+      if(a.t!=='nope'||!MN.canNope(S,seat)) return false; const i=h.indexOf('nope'); if(i<0) return false;
       h.splice(i,1); S.disc.push('nope'); P.nopes++; P.chain.push(seat); P.dec={}; P.born=t; P.until=t+MN.winMs(S);
       MN.say(S,seat,'tung TỪ CHỐI!'); MN.ev(S,'nope',{seat,depth:P.nopes}); return true; }
     if(S.phase==='favor'){
@@ -82,8 +86,15 @@ const MN={
     }
     return false;
   },
+  /* An toàn: chồng rút lúc nào cũng phải còn (số người sống − 1) Mèo Nổ. Nếu chồng rút cạn hoặc thiếu Mèo Nổ
+     thì xáo chồng bỏ thành chồng rút mới và bù đủ Mèo Nổ, để ván luôn chơi tiếp được tới khi còn 1 người. */
+  refill(S){ const need=Math.max(0,MN.aliveCount(S)-1), have=S.deck.filter(c=>c==='bomb').length;
+    if(S.deck.length>0&&have>=need) return false;
+    if(S.deck.length===0){ const back=S.disc.filter(c=>c!=='bomb'); S.disc=S.disc.filter(c=>c==='bomb').slice(-1); S.deck=back; }
+    for(let k=have;k<need;k++) S.deck.push('bomb');
+    MN.shuffle(S.deck); MN.say(S,-1,'Chồng rút đã hết — xáo chồng bỏ thành chồng rút mới.'); MN.ev(S,'shuffle',{seat:-1}); return true; },
   doDraw(S,seat,t){
-    S.peek=null; const c=S.deck.pop(); if(!c){ MN.afterDraw(S,t); return true; }
+    S.peek=null; MN.refill(S); const c=S.deck.pop(); if(!c){ MN.afterDraw(S,t); return true; }
     if(c==='bomb'){
       MN.say(S,seat,'rút trúng MÈO NỔ!');
       if(S.hand[seat].includes('defuse')){ S.phase='defuse'; S.pending={type:'defuse',seat}; S.turnAt=t; MN.ev(S,'bomb',{seat,saved:true}); return true; }
@@ -158,7 +169,7 @@ const MN={
     if(!S.alive[seat]||S.phase==='over') return null;
     const lvl=S.seats[seat].lvl||'med', P=S.pending, h=S.hand[seat], rnd=Math.random;
     if(S.phase==='window'){
-      if(!h.includes('nope')||P.dec[seat]) return null;
+      if(!MN.canNope(S,seat)||P.dec[seat]) return null;
       if(t-P.born<900+rnd()*700) return null;
       P.dec[seat]=1;
       const mine=P.seat===seat, tgt=P.to===seat, nextVictim=P.card==='attack'&&MN.nextAlive(S,P.seat)===seat;
