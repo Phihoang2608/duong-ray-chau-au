@@ -439,7 +439,7 @@
 
   /* ---------- tủ ảnh đại diện ---------- */
   let AVTAB='av';
-  function avOpen(tab){ if(tab) AVTAB=tab; const g=G(), pr=P.prof||{}, cur=pr.avatar;
+  function avOpen(tab){ if(tab) AVTAB=tab; const SH=spHost(); if(SH) return avPage(SH); if(AVTAB==='all') AVTAB='sh'; const g=G(), pr=P.prof||{}, cur=pr.avatar;
     const tabs=`<div class="pj-tabs">${[['sh','Shop vật phẩm'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']].map(([k,n])=>`<button data-tab="${k}" class="${AVTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
     let body='';
     if(AVTAB==='sh'){ const lt=n=>`<span class="lt">${IC('i-coin',13)} ${n} xu</span>`, cf=curFrame();
@@ -467,6 +467,131 @@
       if(F.how.startsWith('coin:')) return buy(+F.how.slice(5),F.n,()=>{ g.own.push('fr:'+F.k); g.fr=F.k; save(); refresh(); avOpen(); });
       P.toast&&P.toast('Khung này mở khi: '+esc(lockText(F))); });
     const u=b.querySelector('[data-url]'); if(u) u.onclick=()=>pick(u.dataset.url); }
+  /* ---------- SHOP DẠNG TRANG RIÊNG (trang chủ, body.shop-mode) ---------- */
+  const SPCSS=`
+  .sp-page{--sp-ink:#1D2540;--sp-sub:#46516B;--sp-line:#E3E7F0;--sp-or:#FF7A1A;color:var(--sp-ink);font-family:"Be Vietnam Pro",sans-serif}
+  .sp-crumb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sp-sub);margin:2px 0 10px}
+  .sp-crumb button{border:1px solid var(--sp-line);background:#fff;border-radius:10px;padding:6px 12px;font:600 14px inherit;font-family:inherit;color:var(--sp-ink);cursor:pointer}
+  .sp-crumb button:hover{border-color:#FFB571;background:#FFF6EC}
+  .sp-crumb b{color:var(--sp-ink)}
+  .sp-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px;border-radius:22px;background:linear-gradient(120deg,#13806B,#1FA37F 55%,#3CC39A);color:#fff;box-shadow:0 10px 28px rgba(19,128,107,.25)}
+  .sp-head h1{margin:0;font:800 30px "Baloo 2",sans-serif;line-height:1.1}
+  .sp-head p{margin:4px 0 0;font-size:14.5px;color:rgba(255,255,255,.92)}
+  .sp-bal{display:flex;align-items:center;gap:10px;background:#fff;color:#7A4B00;border-radius:16px;padding:10px 16px 10px 12px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+  .sp-bal small{display:block;font-size:12.5px;color:#6B5A3E;font-weight:600}
+  .sp-bal b{font:800 24px "Baloo 2",sans-serif;line-height:1}
+  .sp-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 2px 12px;margin:0 0 4px;background:var(--paper,#F4F6FB);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .sp-tabs::-webkit-scrollbar{height:4px}.sp-tabs::-webkit-scrollbar-thumb{background:#d5dae6;border-radius:4px}
+  .sp-tabs button{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sp-line);background:#fff;border-radius:999px;padding:9px 16px;font:700 14.5px inherit;font-family:inherit;color:var(--sp-ink);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+  .sp-tabs button:hover{border-color:#FFB571}
+  .sp-tabs button i{font-style:normal;font-size:12px;font-weight:700;min-width:22px;padding:1px 7px;border-radius:999px;background:#EEF1F7;color:var(--sp-sub)}
+  .sp-tabs button.on{background:linear-gradient(180deg,#FF9A3C,#FF7A1A);border-color:#F26A0C;color:#fff;box-shadow:0 4px 12px rgba(255,122,26,.35)}
+  .sp-tabs button.on i{background:rgba(255,255,255,.25);color:#fff}
+  .sp-tabs button:focus-visible,.sp-card:focus-visible,.sp-crumb button:focus-visible{outline:3px solid #2F6FEB;outline-offset:2px}
+  .sp-note{font-size:14.5px;color:var(--sp-sub);margin:4px 0 6px}
+  .sp-sec{display:flex;align-items:baseline;gap:10px;margin:22px 0 12px}
+  .sp-sec h2{margin:0;font:800 20px "Baloo 2",sans-serif;color:var(--sp-ink)}
+  .sp-sec span{font-size:13.5px;color:var(--sp-sub);font-weight:600}
+  .sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+  .sp-card{position:relative;display:flex;flex-direction:column;text-align:left;border:1px solid var(--sp-line);background:#fff;border-radius:18px;padding:10px;cursor:pointer;font-family:inherit;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
+  .sp-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(29,37,64,.10);border-color:#FFC48F}
+  .sp-card.on{border:2px solid var(--sp-or);padding:9px}
+  .sp-prev{height:150px;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#FFFFFF,#F3EEE4 75%)}
+  .sp-prev.t-fr{background:radial-gradient(circle at 50% 40%,#FFFFFF,#ECE8FA 75%)}
+  .sp-prev.t-cb{background:linear-gradient(160deg,#2F3A57,#1C2338)}
+  .sp-prev.t-tb{background:linear-gradient(160deg,#EAF4EE,#D6E9DD)}
+  .sp-prev.t-sp{background:linear-gradient(160deg,#FFF5E5,#FFE6C7)}
+  .sp-prev.t-it{background:linear-gradient(160deg,#E7F3FF,#CFE6FF)}
+  .sp-prev .av{width:112px;height:112px;border-radius:50%;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.12);background:#f3ead6}
+  .sp-prev.lk .av,.sp-prev.lk .pj-fw{filter:grayscale(.7);opacity:.8}
+  .sp-prev .pj-cb{transform:scale(1.6);margin:0}
+  .sp-prev .pj-tbp{transform:scale(1.65);margin:0}
+  .sp-prev .emo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:30px;line-height:1}
+  .sp-prev .big{font-size:64px}
+  .sp-nm{margin:10px 2px 2px;font-weight:700;font-size:15px;line-height:1.3;color:var(--sp-ink);min-height:39px}
+  .sp-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 2px 0;min-height:30px}
+  .sp-price{display:inline-flex;align-items:center;gap:5px;font:800 17px "Baloo 2",sans-serif;color:#9A5B00}
+  .sp-price .pj-ic{width:20px!important;height:20px!important}
+  .sp-buy{font-size:13px;font-weight:700;color:#fff;background:var(--sp-or);border-radius:999px;padding:5px 12px}
+  .sp-st{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px}
+  .sp-st.on{background:#FFF0E0;color:#C25400}
+  .sp-st.ok{background:#E6F6EC;color:#16803C}
+  .sp-st.lk{background:#EEF1F7;color:#46516B;font-weight:600}
+  .sp-tag{position:absolute;top:16px;left:16px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.95);color:#C25400;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .sp-empty{padding:28px;border:1.5px dashed #D5DAE6;border-radius:16px;text-align:center;color:var(--sp-sub);font-size:15px;background:#fff}
+  .sp-page .pj-wal,.sp-page .pj-sp{background:#fff;border:1px solid var(--sp-line);border-radius:18px;padding:16px}
+  .sp-page .pj-wal .how{font-size:14.5px;color:#3E3526}
+  .sp-page .pj-xl .r{font-size:14px}
+  /* hộp xác nhận */
+  .sp-dlg{text-align:center;min-width:min(380px,82vw)}
+  .sp-dlg .sp-prev{height:170px;margin:4px 0 12px}
+  .sp-dlg h3{margin:0 0 2px!important}
+  .sp-dlg .st{display:inline-block;margin:4px 0 10px}
+  .sp-dlg .bill{border:1px solid #EADFCB;background:#FFFAF0;border-radius:14px;padding:10px 14px;text-align:left;font-size:14.5px;color:#3E3526;margin:0 0 14px}
+  .sp-dlg .bill div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .sp-dlg .bill .t{border-top:1px dashed #E0CFAE;margin-top:4px;padding-top:7px;font-weight:800}
+  .sp-dlg .bill .neg{color:#C0392B}
+  .sp-dlg .warn{color:#C0392B;font-size:14px;margin:-6px 0 12px;font-weight:600}
+  .sp-dlg .acts{display:flex;gap:10px;justify-content:center}
+  .sp-dlg .acts .pj-ok{margin:0}
+  .sp-dlg .acts .no{background:#EEF1F7!important;color:#1D2540!important;box-shadow:0 4px 0 #D3D8E3!important}
+  .sp-dlg .note{font-size:13.5px;color:#46516B;margin:-4px 0 12px}
+  @media(max-width:860px){.sp-head{padding:16px}.sp-head h1{font-size:24px}.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-prev{height:124px}.sp-prev .av{width:92px;height:92px}.sp-nm{font-size:14px}.sp-price{font-size:15px}.sp-buy{display:none}}
+  @media(prefers-reduced-motion:reduce){.sp-card{transition:none}.sp-card:hover{transform:none}}
+  `;
+  function spItems(){ const g=G(), cur=(P.prof||{}).avatar, cf=curFrame(); const L=[];
+    AVS.forEach(a=>{ const ok=owns(a); L.push({t:'av',k:a.k,n:a.n,grp:a.how==='free'?'Miễn phí':a.how.startsWith('tier:')?'Mở theo rank':a.how.startsWith('coin:')?'Cửa hàng':'Quà & thành tích',
+      price:a.how.startsWith('coin:')?+a.how.slice(5):0,lock:lockText(a),own:ok,use:cur===a.id,prev:`<img class="av" src="${a.src}" alt="" loading="lazy" decoding="async">`,
+      buy:()=>{ g.own.push(a.k); pick(a.id); },useIt:()=>pick(a.id)}); });
+    if(P.user&&P.user.photoURL) L.push({t:'av',k:'url',n:'Ảnh Google/Facebook',grp:'Ảnh tài khoản',price:0,own:true,use:cur===P.user.photoURL,prev:`<img class="av" src="${esc(P.user.photoURL)}" alt="">`,useIt:()=>pick(P.user.photoURL)});
+    FRAMES.forEach(F=>{ L.push({t:'fr',k:F.k,n:F.n,grp:F.how.startsWith('coin:')?'Cửa hàng':'Khung theo rank',price:F.how.startsWith('coin:')?+F.how.slice(5):0,lock:lockText(F),own:ownsF(F),use:cf===F.k,prev:framed(avInner(cur),F.k,76),
+      buy:()=>{ g.own.push('fr:'+F.k); g.fr=F.k; save(); refresh(); },useIt:()=>{ g.fr=F.k; save(); refresh(); }}); });
+    CBACKS.forEach(C=>{ L.push({t:'cb',k:C.k,n:C.n,grp:C.p?'Cửa hàng':'Miễn phí',price:C.p||0,own:!C.p||has('cb:'+C.k),use:(g.cb||'cb0')===C.k,prev:cbPrev(C),note:'Dùng cho các game bài tây.',
+      buy:()=>{ g.own.push('cb:'+C.k); g.cb=C.k; save(); applySkins(); },useIt:()=>{ g.cb=C.k; save(); applySkins(); }}); });
+    TSKINS.forEach(T=>{ L.push({t:'tb',k:T.k,n:T.n,grp:T.p?'Cửa hàng':'Miễn phí',price:T.p||0,own:!T.p||has('tb:'+T.k),use:(g.tb||'t0')===T.k,prev:tbPrev(T),note:'Đổi mặt bàn trong các game bài.',
+      buy:()=>{ g.own.push('tb:'+T.k); g.tb=T.k; save(); applySkins(); },useIt:()=>{ g.tb=T.k; save(); applySkins(); }}); });
+    STKP.forEach(p=>{ L.push({t:'sp',k:p.k,n:'Gói nhãn dán '+p.n,grp:'Gói nhãn dán',price:STK_PRICE,own:has('sp:'+p.k),use:false,prev:`<span class="emo">${p.e.slice(0,8).map(x=>`<span>${x}</span>`).join('')}</span>`,note:'Dùng trong khung trò chuyện của phòng chơi.',
+      buy:()=>{ g.own.push('sp:'+p.k); save(); }}); });
+    L.push({t:'it',k:'frz',n:'Băng giữ chuỗi ('+(g.frz||0)+'/2)',grp:'Vật phẩm',price:200,own:false,use:false,max:(g.frz||0)>=2,prev:'<span class="big">🧊</span>',note:'Lỡ 1 ngày không chơi, chuỗi ngày vẫn được giữ (tự dùng).',
+      buy:()=>{ g.frz=(g.frz||0)+1; save(); refresh(); }});
+    return L; }
+  const SPT={av:'Ảnh đại diện',fr:'Khung viền',cb:'Lưng bài',tb:'Màu bàn',sp:'Nhãn dán',it:'Vật phẩm'};
+  function spCard(it,i){ const st=it.use?'<span class="sp-st on">Đang dùng</span>':it.own?`<span class="sp-st ok">${it.t==='sp'?'Đã có':'Đã có · Dùng'}</span>`:it.max?'<span class="sp-st lk">Đã đủ 2/2</span>':it.price?`<span class="sp-price">${IC('i-coin',20)}${it.price}</span><span class="sp-buy">Mua</span>`:`<span class="sp-st lk">🔒 ${esc(it.lock||'')}</span>`;
+    return `<button class="sp-card ${it.use?'on':''}" data-spi="${i}" aria-label="${esc(it.n)}"><span class="sp-prev t-${it.t} ${!it.own&&!it.price?'lk':''}">${it.prev}</span><span class="sp-nm">${esc(it.n)}</span><span class="sp-foot">${st}</span></button>`; }
+  function spDlg(it,host){ const g=G(), can=it.price&&!it.own&&!it.max, left=g.xu-(it.price||0);
+    const st=it.use?'<span class="sp-st on st">Đang dùng</span>':it.own?'<span class="sp-st ok st">Đã sở hữu</span>':it.price?'<span class="sp-st lk st">Chưa sở hữu</span>':`<span class="sp-st lk st">🔒 ${esc(it.lock||'')}</span>`;
+    let body='', acts='';
+    if(can){ body=`<div class="bill"><div><span>Giá</span><b>${it.price} xu</b></div><div><span>Bạn đang có</span><span>${g.xu} xu</span></div><div class="t"><span>Còn lại sau khi mua</span><span class="${left<0?'neg':''}">${left} xu</span></div></div>`+(left<0?`<div class="warn">Bạn còn thiếu ${-left} xu. Chơi game và nhận quà hằng ngày để có thêm xu nhé!</div>`:'');
+      acts=`<button class="pj-ok" data-y ${left<0?'disabled':''}>${it.t==='sp'||it.t==='it'?'Mua ngay':'Mua & dùng ngay'}</button><button class="pj-ok no" data-n>Thôi</button>`; }
+    else if(it.own&&!it.use&&it.useIt) acts=`<button class="pj-ok" data-u>Dùng ngay</button><button class="pj-ok no" data-n>Đóng</button>`;
+    else acts=`<button class="pj-ok no" data-n>Đóng</button>`;
+    const b=open(`<div class="sp-dlg"><div class="sp-prev t-${it.t}">${it.prev}</div><h3>${esc(it.n)}</h3><div style="font-size:13.5px;color:#46516B">${SPT[it.t]||''}</div>${st}${it.note?`<div class="note">${esc(it.note)}</div>`:''}${it.max?'<div class="note">Bạn đã có tối đa 2 băng giữ chuỗi.</div>':''}${body}<div class="acts">${acts}</div></div>`);
+    const n=b.querySelector('[data-n]'); if(n) n.onclick=close;
+    const u=b.querySelector('[data-u]'); if(u) u.onclick=()=>{ close(); it.useIt(); avOpen(); P.toast&&P.toast('Đã dùng: '+esc(it.n)); };
+    const y=b.querySelector('[data-y]'); if(y) y.onclick=()=>{ const g2=G(); if(g2.xu<it.price) return; wallet(-it.price,'Mua: '+it.n); save(); close(); it.buy(); refresh(); avOpen(); P.toast&&P.toast('Đã mua thành công: '+esc(it.n)); };
+    const f=b.querySelector('[data-y],[data-u],[data-n]'); if(f) f.focus({preventScroll:true}); }
+  function avPage(host){ if(ov.classList.contains('open')) close();
+    if(!document.getElementById('sp-css')){ const s=document.createElement('style'); s.id='sp-css'; s.textContent=SPCSS; document.head.appendChild(s); }
+    const g=G(), L=spItems(); if(AVTAB==='sh') AVTAB='all';
+    const forSale=L.filter(it=>it.price);
+    const cnt={all:forSale.length,av:L.filter(x=>x.t==='av').length,fr:L.filter(x=>x.t==='fr').length,cb:L.filter(x=>x.t==='cb').length,tb:L.filter(x=>x.t==='tb').length,sp:L.filter(x=>x.t==='sp').length};
+    const tabs=[['all','Tất cả'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']];
+    const grid=list=>`<div class="sp-grid">${list.map(it=>spCard(it,L.indexOf(it))).join('')}</div>`;
+    const sec=(t,list,sub)=>list.length?`<div class="sp-sec"><h2>${t}</h2><span>${sub||list.length+' món'}</span></div>${grid(list)}`:'';
+    let body='';
+    if(AVTAB==='all'){ body=`<p class="sp-note">Bấm vào món đồ để xem trước và mua. Mua xong dùng được ngay.</p>`+['av','fr','cb','tb','sp','it'].map(t=>{ const l=forSale.filter(x=>x.t===t); const nOwn=l.filter(x=>x.own).length; return sec(SPT[t],l,l.length+' món'+(nOwn?' · đã có '+nOwn:'')); }).join(''); }
+    else if(AVTAB==='vi') body=skinBody('vi');
+    else { const l=L.filter(x=>x.t===AVTAB); const grps=[...new Set(l.map(x=>x.grp))];
+      body=`<p class="sp-note">${AVTAB==='fr'?'Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!':AVTAB==='av'?'Ảnh đại diện hiện ở trang cá nhân, phòng chơi và bảng xếp hạng.':(l[0]&&l[0].note)||''}</p>`+grps.map(gp=>sec(gp,l.filter(x=>x.grp===gp))).join(''); }
+    host.innerHTML=`<div class="sp-page"><nav class="sp-crumb" aria-label="Đường dẫn"><button data-sp-back>← Trang chủ</button><span>/</span><b>Shop vật phẩm</b></nav>
+      <header class="sp-head"><div><h1>Shop vật phẩm</h1><p>Dùng xu mua ảnh đại diện, khung viền, lưng bài, màu bàn và nhãn dán.</p></div><div class="sp-bal">${IC('i-coin',40)}<div><small>Bạn có</small><b>${g.xu}</b> <span style="font-weight:700">xu</span></div></div></header>
+      <div class="sp-tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${AVTAB===k}" data-tab="${k}" class="${AVTAB===k?'on':''}">${n}${cnt[k]!=null?`<i>${cnt[k]}</i>`:''}</button>`).join('')}</div>
+      <div class="sp-body">${body||'<div class="sp-empty">Chưa có món nào ở mục này.</div>'}</div></div>`;
+    const tb=host.querySelector('.sp-tabs'), on=tb.querySelector('.on'); if(on&&on.scrollIntoView) tb.scrollLeft=Math.max(0,on.offsetLeft-40);
+    host.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avPage(host); });
+    host.querySelectorAll('[data-spi]').forEach(c=>c.onclick=()=>spDlg(L[+c.dataset.spi],host));
+    const bk=host.querySelector('[data-sp-back]'); if(bk) bk.onclick=()=>{ if(window.shopClose) shopClose(); else history.back(); }; }
+  function spHost(){ return document.body&&document.body.classList.contains('shop-mode')?document.getElementById('shopView'):null; }
   function buy(price,name,done){ const g=G(); if(g.xu<price){ P.toast&&P.toast('Chưa đủ xu: cần '+price+', bạn có '+g.xu+'. Chơi game và nhận quà hằng ngày để có thêm xu nhé!'); return; }
     const b=open(`<div class="pj-up"><img src="${ROOT}brand/ic/i-coin.webp" style="width:80px;height:80px" alt=""><h3>Đổi ${price} xu?</h3><div class="sub">Lấy "${esc(name)}". Bạn đang có ${g.xu} xu.</div><div style="display:flex;gap:10px;justify-content:center"><button class="pj-ok" data-y>Đổi ngay</button><button class="pj-ok" data-n style="background:#e9dfcd;color:#5a4630;box-shadow:0 4px 0 #cbbfae">Thôi</button></div></div>`);
     b.querySelector('[data-n]').onclick=()=>avOpen(); b.querySelector('[data-y]').onclick=()=>{ wallet(-price,'Mua: '+name); save(); done(); refresh(); P.toast&&P.toast('Đã đổi thành công: '+esc(name)); }; }

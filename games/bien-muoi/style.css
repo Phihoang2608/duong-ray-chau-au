@@ -156,7 +156,7 @@ body{font-family:"Times New Roman",Times,serif;background:radial-gradient(120% 9
 .pile.hot .bmc{box-shadow:0 0 0 4px #7dffb0,0 0 20px #7dffb0;transform:scale(1.08)}
 .pile.drop small{font-size:12px}
 .bmpick{justify-content:center;gap:18px;padding:6px 0 4px}.bmpick .bmc{--w:calc(var(--pw)*1.15)}
-#bm img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+#bm img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .bmnote{text-align:center;font-size:14px;padding:5px 8px;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:none;margin:0}.bmnote b{color:var(--gold2)}
 .pile small{font-size:12px;font-weight:bold;color:#ffe9a8}
 #bmcrab .cpb{display:flex;gap:12px;justify-content:center;margin:8px 0}#bmcrab .cpb .tbtn{font-size:16px;padding:10px 18px}
@@ -199,16 +199,72 @@ body:not(.ingame) #tb-box .tb-or{color:#cfe8f7!important}
 body.ov .bmmain{flex-direction:column!important}
 body.ov .bmtab{flex:0 0 auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 6px!important}
 body.ov .bmpl{flex:1 1 auto!important}
-.bm-oval.ov-tbl{width:calc(100% - 120px);max-width:1200px;margin:40px auto 40px;aspect-ratio:2.4/1;max-height:calc(100vh - 330px);min-height:260px}
+.bm-oval.ov-tbl{width:calc(100% - 120px);max-width:1200px;margin:26px auto 26px;aspect-ratio:2.4/1;max-height:calc(100vh - 440px);min-height:240px}
 .bm-oval .bm-mid{width:58%;top:48%}
 .bm-oval .bmbody{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .bm-oval .bm-seat{gap:5px}
 .bm-oval .bm-mini{display:flex;gap:2px;max-width:220px;flex-wrap:wrap;justify-content:center}
 .bm-oval .bm-seat.tgt .ov-plate{border-color:#9be7ff;box-shadow:0 0 0 2px #9be7ff,0 0 20px rgba(155,231,255,.5);cursor:pointer}
 .bm-oval .ov-plate{font-family:inherit}
+@media (min-width:761px){
+  .bm-oval .ov-plate{min-width:216px;max-width:290px;padding:11px 18px 11px 11px;border-radius:15px}
+  .bm-oval .ov-av,.bm-oval .ov-av .av{width:58px!important;height:58px!important}
+  .bm-oval .ov-av .av{font-size:24px!important}
+  .bm-oval .ov-n{font-size:17.5px}
+  .bm-oval .ov-n small{font-size:13px}
+  .bm-oval .ov-l2{font-size:15px}
+  .bm-oval .ov-l3{font-size:14.5px;color:#c8d4e2}
+  body.ov #bm:not(.stkeep) .bmpl{min-height:215px}
+  body.ov .bmhand{padding-top:8px}
+}
+@media (max-width:760px){ body.ov .bmpl{min-height:150px} }
+body.ov .pile small{font-size:13px;color:#fff3dd;text-shadow:0 1px 3px rgba(60,30,5,.8);font-weight:bold}
+body.ov .bmempty{color:#ffe9c4;text-shadow:0 1px 2px rgba(60,30,5,.7)}
+body.ov .bmstat{color:#fff;text-shadow:0 1px 3px rgba(60,30,5,.75)}
+body.ov .bmc.empty{border-color:rgba(255,236,190,.75);background:rgba(255,244,214,.14)}
+/* ===== bàn chơi dưới biển ===== */
+body.ov .bm-oval.ov-tbl::after{background:
+  radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 50%),
+  radial-gradient(ellipse at 50% 42%,var(--ov-f1) 0%,var(--ov-f2) 78%)!important;
+  box-shadow:inset 0 0 0 1px rgba(155,231,255,.18),inset 0 10px 60px rgba(0,30,70,.55),inset 0 -20px 60px rgba(10,80,120,.45)!important}
+body.ov .bm-oval.ov-tbl{position:relative;overflow:visible}
+/* tia sáng mặt nước (caustics) */
+body.ov .bm-oval.ov-tbl::before{
+  background:linear-gradient(180deg,var(--ov-rim2),var(--ov-rim))!important}
+.bm-oval .bm-sea{position:absolute;inset:3.2% 2.2%;border-radius:999px;pointer-events:none;overflow:hidden;z-index:1}
+.bm-oval .bm-sea .ray{position:absolute;top:-6%;left:var(--rx,50%);width:var(--rw,70px);height:120%;background:linear-gradient(180deg,rgba(255,255,220,.45),rgba(200,240,255,.12) 50%,rgba(255,255,255,0) 90%);transform:translateX(-50%) rotate(var(--rr,-10deg));filter:blur(4px);animation:raysway 7s ease-in-out infinite alternate;opacity:.55;mix-blend-mode:screen}
+.bm-oval .bm-sea .ray.r2{--rx:28%;--rw:52px;--rr:-6deg;animation-duration:9s;animation-delay:-2s;opacity:.55}
+.bm-oval .bm-sea .ray.r3{--rx:68%;--rw:90px;--rr:-14deg;animation-duration:11s;animation-delay:-4s;opacity:.6}
+.bm-oval .bm-sea .ray.r4{--rx:84%;--rw:46px;--rr:-8deg;animation-duration:8s;animation-delay:-3s;opacity:.4}
+@keyframes raysway{from{transform:translateX(-50%) rotate(var(--rr)) translateX(-6px)}to{transform:translateX(-50%) rotate(var(--rr)) translateX(10px)}}
+/* bọt nước lăn tăn */
+.bm-oval .bm-sea .bub{position:absolute;bottom:-14px;left:var(--bx,50%);width:var(--bw,12px);height:var(--bw,12px);border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,1),rgba(200,240,255,.55) 45%,rgba(155,231,255,.15) 70%,rgba(255,255,255,0) 85%);box-shadow:0 0 6px rgba(200,240,255,.5);animation:bubup var(--bd,10s) linear infinite;opacity:.95}
+.bm-oval .bm-sea .bub.b2{--bx:18%;--bw:6px;--bd:12s;animation-delay:-3s}
+.bm-oval .bm-sea .bub.b3{--bx:35%;--bw:10px;--bd:14s;animation-delay:-7s}
+.bm-oval .bm-sea .bub.b4{--bx:62%;--bw:7px;--bd:11s;animation-delay:-1s}
+.bm-oval .bm-sea .bub.b5{--bx:78%;--bw:9px;--bd:13s;animation-delay:-5s}
+.bm-oval .bm-sea .bub.b6{--bx:92%;--bw:5px;--bd:15s;animation-delay:-9s}
+@keyframes bubup{from{transform:translateX(-50%) translateY(0) scale(.6);opacity:0}10%{opacity:.8}90%{opacity:.8}to{transform:translateX(-50%) translateY(-200%) scale(1.1);opacity:0}}
+/* rong rêu dưới đáy */
+.bm-oval .bm-sea .weed{position:absolute;bottom:0;left:var(--wx,10%);width:5px;height:var(--wh,55px);background:linear-gradient(180deg,rgba(80,230,140,0),rgba(50,200,120,.95));border-radius:3px;transform-origin:50% 100%;animation:wsway 4s ease-in-out infinite alternate;box-shadow:0 0 6px rgba(80,230,140,.4)}
+.bm-oval .bm-sea .weed.w2{--wx:22%;--wh:45px;animation-duration:5s;animation-delay:-1s}
+.bm-oval .bm-sea .weed.w3{--wx:88%;--wh:60px;animation-duration:4.5s;animation-delay:-2s}
+.bm-oval .bm-sea .weed.w4{--wx:75%;--wh:40px;animation-duration:5.5s;animation-delay:-.5s}
+@keyframes wsway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.bm-oval .ov-seat,.bm-oval .ov-mid,.bm-oval .bm-mid,.bm-oval .bmbody{z-index:5}
+.bm-oval .ov-seat{position:absolute}
+/* chữ trên bàn dễ đọc trên nền biển */
+body.ov .pile small{font-size:13px;color:#f0faff;text-shadow:0 1px 3px rgba(5,30,60,.95);font-weight:bold}
+body.ov .bmempty{color:#cff4ff;text-shadow:0 1px 2px rgba(5,30,60,.85)}
+body.ov .bmstat{color:#eafcff;text-shadow:0 1px 3px rgba(5,30,60,.85)}
+body.ov .bmc.empty{border-color:rgba(155,231,255,.75);background:rgba(155,231,255,.1)}
+/* giảm hiệu ứng khi người dùng muốn lite/off */
+.bmoff .bm-sea .ray,.bmoff .bm-sea .bub,.bmoff .bm-sea .weed,.bmlite .bm-sea .ray,.bmlite .bm-sea .bub,.bmlite .bm-sea .weed{animation:none}
+.bmoff .bm-sea{display:none}
+
 @media (max-width:760px){ .bm-oval.ov-tbl{width:calc(100% - 30px);aspect-ratio:1/1;max-height:none;margin:22px auto 24px} .bm-oval .bm-mid{width:82%} .bm-oval .bm-mini{display:none} }
 @media (orientation:landscape) and (max-height:520px){ .bm-oval.ov-tbl{min-height:0;margin:16px auto} .bm-oval .bm-mini{display:none} }
-.bm-oval .bmpiles{--pw:min(var(--pw,120px),110px)!important}
+.bm-oval .bmpiles{--pw:min(17vw,104px)!important}
 @media (min-width:761px){ .bm-oval .bmpiles{--pw:104px!important} }
 body.ov .bmacts{justify-content:center}
 @media (orientation:landscape) and (max-height:520px){
