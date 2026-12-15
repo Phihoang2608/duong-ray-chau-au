@@ -27,6 +27,8 @@
 <!-- SEO:END -->
 <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
 <link rel="apple-touch-icon" href="brand/apple-icon.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/baloo-2-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -385,6 +387,32 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 @media (max-width:1280px){.right-rail .stat-card{grid-column:1/-1;background:var(--card);border:1.5px solid var(--line);grid-template-columns:120px 1fr}.right-rail .stat-ring{width:110px;height:110px}}
 @media (max-width:860px){.topbar{flex-wrap:wrap}.right-rail .stat-card{grid-template-columns:92px 1fr}}
 @media (prefers-reduced-motion:reduce){.hero-art-box .hs,.hero-text{transition:none}*{scroll-behavior:auto}}
+/* thanh Rank: chưa có nội dung thì ẩn, không để lại dải xanh trống */
+.rk-hub:empty{display:none!important}
+.gl-rooms:empty{display:none}
+/* máy tính và máy tính bảng: 3 ô Giao lưu, Shop, Trợ lý xếp cạnh nhau thay vì 3 dải chồng lên nhau */
+@media (min-width:861px){
+  .hero-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .hero-row>.hero-banner,.hero-row>.app-strip,.hero-row>.rooms-panel{grid-column:1/-1}
+  .hero-row>.rooms-panel{margin-top:8px}
+  .hero-row>.gl-card{margin:0;width:auto;flex-wrap:wrap;align-items:flex-start;align-content:space-between;gap:10px 12px;padding:14px}
+  .hero-row>.gl-card .gl-ic{width:46px;height:46px;border-radius:14px}
+  .hero-row>.gl-card .gl-tx b{font-size:17px}
+  .hero-row>.gl-card .gl-tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hero-row>.gl-card .gl-go{flex:1 0 100%;text-align:center;padding:9px 12px}
+}
+/* điện thoại: ảnh game ở trên, chữ ở dưới, không che tên game vẽ trên ảnh */
+@media (max-width:860px){
+  .hero-banner{flex-direction:column;align-items:stretch;min-height:0}
+  .hero-banner::after{display:none}
+  .hero-art{position:relative;inset:auto;order:-1;z-index:0;aspect-ratio:1200/630}
+  .hero-text{max-width:none;padding:14px 16px 16px}
+  .hero-badge{display:none}
+  .hero-title{font-size:25px;margin-bottom:6px}
+  .hero-desc{font-size:14px;margin-bottom:14px;-webkit-line-clamp:2}
+  .hero-play{padding:10px 20px;font-size:16px}
+  .hero-dots{margin-top:12px}
+}
 .app-strip{display:none}
 @media(max-width:860px){.app-strip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:8px 10px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
 .app-strip img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 6px rgba(29,42,74,.12)}
@@ -618,49 +646,49 @@ const $=s=>document.querySelector(s);
 
 function card(x,y,r,rank,suit,red,w){ w=w||46; const hgt=w*1.4; return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w/2}" y="${-hgt/2}" width="${w}" height="${hgt}" rx="5" fill="#fff" stroke="#c9c2b4"/><text x="${-w/2+5}" y="${-hgt/2+15}" font-size="14" font-family="Times New Roman" font-weight="bold" fill="${red?'#c0392b':'#1b1b1b'}">${rank}</text><text x="0" y="8" text-anchor="middle" font-size="24" fill="${red?'#c0392b':'#1b1b1b'}">${suit}</text></g>`; }
 const THUMBS={
-  'tlmb':big=>`<img class="wide" src="games/tlmb/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Tiến Lên Miền Bắc" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'sam-loc':big=>`<img class="wide" src="games/sam-loc/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Sâm Lốc" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'bai-tan':big=>`<img class="wide" src="games/bai-tan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Bài Tấn" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'mau-binh':big=>`<img class="wide" src="games/mau-binh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Mậu Binh" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'lieng':big=>`<img class="wide" src="games/lieng/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Liêng" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'xi-to':big=>`<img class="wide" src="games/xi-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xì Tố" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'cat-te':big=>`<img class="wide" src="games/cat-te/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cát Tê" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'o-an-quan':big=>`<img class="wide" src="games/o-an-quan/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Ô Ăn Quan" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'ca-ngua':big=>`<img class="wide" src="games/ca-ngua/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Cá Ngựa" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'co-ganh':big=>`<img class="wide" src="games/co-ganh/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Cờ Gánh" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'lo-to':big=>`<img class="wide" src="games/lo-to/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Lô Tô" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'xoc-dia':big=>`<img class="wide" src="games/xoc-dia/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xóc Đĩa" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'avalon':big=>`<img class="wide" src="games/avalon/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Hiệp Sĩ Bàn Tròn" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'nha-doc-tai':big=>`<img class="wide" src="games/nha-doc-tai/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Bí Mật Của Nhà Độc Tài" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'dem-ninja':big=>`<img class="wide" src="games/dem-ninja/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đêm Của Những Ninja" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'da-quy':big=>`<img class="wide" src="games/da-quy/assets/${big?'cover':'thumb'}-16x9.jpg?v=2" alt="Thương Nhân Đá Quý" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'lat-7':big=>`<img class="wide" src="games/lat-7/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Lật 7" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'ganh-xiec':big=>`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=1" poster="games/ganh-xiec/assets/${big?'cover':'thumb'}.jpg?v=9" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`,
-  'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=8" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'thuyen-truong':big=>`<img class="wide" src="games/thuyen-truong/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Thuyền Trưởng Lật Thẻ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'rung-tranh-ba':big=>`<img class="wide" src="games/rung-tranh-ba/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Rừng Tranh Bá" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'poker':big=>`<img class="wide" src="games/poker/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Poker Texas Hold'em" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'side-effects':big=>`<img class="wide" src="games/side-effects/assets/${big?'cover':'thumb'}.jpg?v=5" alt="Tác Dụng Phụ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'co-tuong':big=>`<img class="wide" src="games/co-tuong/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Tướng" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'chess-3d':big=>`<img class="wide" src="games/chess-3d/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Vua 3D" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'chess':big=>`<img class="wide" src="games/chess/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Vua Pha Lê" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'co-vay':big=>`<img class="wide" src="games/co-vay/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Cờ Vây" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'meo-no':big=>`<img class="wide" src="games/meo-no/assets/${big?'cover':'thumb'}.jpg?v=30261130f" alt="Mèo Nổ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'the-gang':big=>`<img class="wide" src="games/the-gang/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Băng Cướp" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'xi-dach':big=>`<img class="wide" src="games/xi-dach/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Xì Dách" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'tien-len':big=>`<img class="wide" src="games/tien-len/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Tú Lơ Khơ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'phom':big=>`<img class="wide" src="games/phom/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Phỏm" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'ba-cay':big=>`<img class="wide" src="games/ba-cay/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Ba Cây" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'bau-cua':big=>`<img class="wide" src="games/bau-cua/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Bầu Cua Tôm Cá" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'bang':big=>`<img class="wide" src="games/bang/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Miền Viễn Tây" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'tiec-sushi':big=>`<img class="wide" src="games/tiec-sushi/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Tiệc Sushi Chuyền Tay" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'bien-muoi':big=>`<img class="wide" src="games/bien-muoi/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Biển Muối & Thuyền Giấy" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'co-ty-phu':big=>`<img class="wide" src="games/co-ty-phu/assets/${big?'cover':'thumb'}.jpg?v=9" alt="Cờ Tỷ Phú" loading="${big?'eager':'lazy'}" decoding="async">`
+  'tlmb':big=>`<img class="wide" src="games/tlmb/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Tiến Lên Miền Bắc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'sam-loc':big=>`<img class="wide" src="games/sam-loc/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Sâm Lốc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bai-tan':big=>`<img class="wide" src="games/bai-tan/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Bài Tấn" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'mau-binh':big=>`<img class="wide" src="games/mau-binh/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Mậu Binh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lieng':big=>`<img class="wide" src="games/lieng/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Liêng" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xi-to':big=>`<img class="wide" src="games/xi-to/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Xì Tố" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'cat-te':big=>`<img class="wide" src="games/cat-te/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Cát Tê" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'o-an-quan':big=>`<img class="wide" src="games/o-an-quan/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Ô Ăn Quan" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ca-ngua':big=>`<img class="wide" src="games/ca-ngua/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Cờ Cá Ngựa" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-ganh':big=>`<img class="wide" src="games/co-ganh/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Cờ Gánh" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lo-to':big=>`<img class="wide" src="games/lo-to/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Lô Tô" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xoc-dia':big=>`<img class="wide" src="games/xoc-dia/assets/${big?'cover':'thumb'}-home.webp?v=1" alt="Xóc Đĩa" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}-home.webp?v=6" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}-home.webp?v=6" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'avalon':big=>`<img class="wide" src="games/avalon/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Hiệp Sĩ Bàn Tròn" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'nha-doc-tai':big=>`<img class="wide" src="games/nha-doc-tai/assets/${big?'cover':'thumb'}-home.webp?v=3" alt="Bí Mật Của Nhà Độc Tài" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'dem-ninja':big=>`<img class="wide" src="games/dem-ninja/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Đêm Của Những Ninja" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'da-quy':big=>`<img class="wide" src="games/da-quy/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Thương Nhân Đá Quý" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'lat-7':big=>`<img class="wide" src="games/lat-7/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Lật 7" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ganh-xiec':big=>`<video class="wide lzv" data-src="games/ganh-xiec/assets/teaser.mp4?v=1" poster="games/ganh-xiec/assets/${big?'cover':'thumb'}-home.webp?v=9" muted loop playsinline preload="none" disablepictureinpicture aria-label="Gánh Xiếc"></video>`,
+  'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}-home.webp?v=8" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'thuyen-truong':big=>`<img class="wide" src="games/thuyen-truong/assets/${big?'cover':'thumb'}-home.webp?v=4" alt="Thuyền Trưởng Lật Thẻ" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'rung-tranh-ba':big=>`<img class="wide" src="games/rung-tranh-ba/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Rừng Tranh Bá" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'poker':big=>`<img class="wide" src="games/poker/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Poker Texas Hold'em" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'side-effects':big=>`<img class="wide" src="games/side-effects/assets/${big?'cover':'thumb'}-home.webp?v=5" alt="Tác Dụng Phụ" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-tuong':big=>`<img class="wide" src="games/co-tuong/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Cờ Tướng" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'chess-3d':big=>`<img class="wide" src="games/chess-3d/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Cờ Vua 3D" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'chess':big=>`<img class="wide" src="games/chess/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Cờ Vua Pha Lê" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-vay':big=>`<img class="wide" src="games/co-vay/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Cờ Vây" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'meo-no':big=>`<img class="wide" src="games/meo-no/assets/${big?'cover':'thumb'}-home.webp?v=30261130f" alt="Mèo Nổ" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'the-gang':big=>`<img class="wide" src="games/the-gang/assets/${big?'cover':'thumb'}-home.webp?v=3" alt="Băng Cướp" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'xi-dach':big=>`<img class="wide" src="games/xi-dach/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Xì Dách" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'tien-len':big=>`<img class="wide" src="games/tien-len/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Tú Lơ Khơ" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'phom':big=>`<img class="wide" src="games/phom/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Phỏm" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'ba-cay':big=>`<img class="wide" src="games/ba-cay/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Ba Cây" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bau-cua':big=>`<img class="wide" src="games/bau-cua/assets/${big?'cover':'thumb'}-home.webp?v=4" alt="Bầu Cua Tôm Cá" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bang':big=>`<img class="wide" src="games/bang/assets/${big?'cover':'thumb'}-home.webp?v=4" alt="Miền Viễn Tây" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'tiec-sushi':big=>`<img class="wide" src="games/tiec-sushi/assets/${big?'cover':'thumb'}-home.webp?v=3" alt="Tiệc Sushi Chuyền Tay" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'bien-muoi':big=>`<img class="wide" src="games/bien-muoi/assets/${big?'cover':'thumb'}-home.webp?v=2" alt="Biển Muối & Thuyền Giấy" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'co-ty-phu':big=>`<img class="wide" src="games/co-ty-phu/assets/${big?'cover':'thumb'}-home.webp?v=9" alt="Cờ Tỷ Phú" loading="${big?'eager':'lazy'}" decoding="async">`
 };
 
 const GAMES = [
@@ -713,6 +741,7 @@ const CATS=[
   {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','poker','xi-to','lieng','xi-dach','ba-cay','the-gang']},
   {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['bang','meo-no','side-effects','lat-7','ganh-xiec','bien-muoi','ma-soi','avalon','nha-doc-tai','dem-ninja']},
   {k:'dangian',n:'Trò chơi dân gian',d:'Ô ăn quan, cá ngựa, lô tô… vui cả nhà',ids:['o-an-quan','ca-ngua','co-ganh','lo-to','bau-cua','xoc-dia']}];
+{ const hs=document.getElementById('hpSub'); if(hs) hs.textContent='Hỏi gì về luật '+GAMES.filter(g=>g.ready).length+' game và cách dùng web, trả lời ngay'; }
 const catOf=id=>(CATS.find(c=>c.ids.includes(id))||{}).k||'khac';
 
 
@@ -736,14 +765,28 @@ function heroList(){
   if(items.length<3) ['da-quy','duong-ray-chau-au','dao-khai-hoang','duong-ray-bac-my'].forEach(id=>{ if(items.length<3&&!items.some(x=>x.id===id)) items.push({id,recent:false}); });
   return items;
 }
+/* Mạng yếu / bật tiết kiệm dữ liệu: không tự chạy video xem trước */
+const LITE_NET=!!(navigator.connection&&(navigator.connection.saveData||/(^|-)2g$/.test(navigator.connection.effectiveType||'')));
+/* Video xem trước trong danh sách game: chỉ tải và chạy khi đang hiện trên màn hình và đủ to để xem */
+(function lazyVideo(){
+  if(LITE_NET||!('IntersectionObserver' in window)) return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target;
+    if(e.isIntersecting&&v.clientWidth>=120){ if(!v.src) v.src=v.dataset.src; v.play().catch(()=>{}); } else if(v.src) v.pause(); }),{threshold:.25});
+  const seen=new WeakSet();
+  const scan=()=>document.querySelectorAll('video.lzv').forEach(v=>{ if(seen.has(v)||v.closest('.hs')) return; seen.add(v); io.observe(v); });
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true}); scan();
+})();
 (function heroSlider(){
   const items=heroList(), box=$('#heroThumb'), dots=$('#heroDots'), tx=$('#heroText'); if(!items.length) return;
-  box.innerHTML=items.map(it=>`<div class="hs">${THUMBS[it.id](true)}</div>`).join('');
+  /* chỉ ảnh đầu tải ngay (ưu tiên cao), ảnh sau tải trước 1 nhịp khi sắp tới lượt */
+  box.innerHTML=items.map((it,i)=>`<div class="hs">${i===0?THUMBS[it.id](true).replace('<img ','<img fetchpriority="high" '):''}</div>`).join('');
   dots.innerHTML=items.map((_,i)=>`<i data-i="${i}"></i>`).join('');
   const sl=[...box.children], dt=[...dots.children]; let cur=-1, timer=null;
+  const fill=k=>{ const e=sl[k]; if(e&&!e.firstElementChild) e.innerHTML=THUMBS[items[k].id](true); };
   function show(i){
     if(i===cur) return; const first=cur<0; cur=i; const it=items[i], g=GAMES.find(x=>x.id===it.id);
-    sl.forEach((e,k)=>e.classList.toggle('on',k===i)); dt.forEach((e,k)=>e.classList.toggle('on',k===i));
+    fill(i); setTimeout(()=>fill((i+1)%items.length),1500);
+    sl.forEach((e,k)=>{ e.classList.toggle('on',k===i); const v=e.querySelector('video'); if(!v) return; if(k===i&&!LITE_NET){ if(!v.src) v.src=v.dataset.src; v.play().catch(()=>{}); } else v.pause(); }); dt.forEach((e,k)=>e.classList.toggle('on',k===i));
     const apply=()=>{ $('#heroBadge').textContent=it.recent?'Chơi gần đây':'Nổi bật nhất'; $('#heroTitle').textContent=g.title; $('#heroDesc').textContent=g.desc; const a=$('#heroPlay'); a.href=gameUrl(g.id); a.dataset.go=g.id; $('#heroMeta').textContent=g.players+' người · Online & Máy'; tx.classList.remove('out'); };
     if(first) apply(); else { tx.classList.add('out'); setTimeout(apply,300); }
   }
