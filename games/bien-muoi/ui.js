@@ -42,7 +42,8 @@ const BMUI=(()=>{
     const mx=(x1-x0)/2, my=(y1-y0)/2-Math.min(120,Math.abs(x1-x0)*.2+40);
     const an=el.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${mx}px,${my}px) scale(1.15) rotate(${(Math.random()-.5)*24}deg)`,opacity:1,offset:.45},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.55) rotate(0)`,opacity:.25}],{duration:720,delay:delay||0,easing:'cubic-bezier(.4,.1,.3,1)',fill:'both'});
     if(delay) setTimeout(SND.tach,delay); else SND.tach();
-    an.onfinish=()=>{ el.remove(); done&&done(); }; }
+    let fin=0; const end=()=>{ if(fin) return; fin=1; try{ el.remove(); }catch(e){} done&&done(); };
+    an.onfinish=end; an.oncancel=end; setTimeout(end,(delay||0)+720+600); }
   const cw=sel=>{ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect().width:56; };
   function ptsPop(seat,n,sel){ const e=root&&root.querySelector(`.pl[data-p="${seat}"] ${sel||'.pts'}`); if(!e||n<=0) return; const r=e.getBoundingClientRect(); const b=document.createElement('div'); b.className='bmpp'; b.textContent='+'+n; document.body.appendChild(b);
     b.style.left=(r.left+r.width/2-b.offsetWidth/2)+'px'; b.style.top=(r.top-2)+'px';
@@ -109,7 +110,7 @@ const BMUI=(()=>{
     return lc+`Chờ <b>${nm}</b>${who}`; }
   function pileHtml(S,p,ME,my){ const d=S.disc[p], top=d.length?d[d.length-1]:null; const go=my&&(S.step==='draw'||(S.step==='crab'&&crabP<0))&&top!=null, dropT=my&&S.step==='keep'&&sel>=0;
     return `<div class="pile ${go?'go':''} ${dropT?'drop':''}" data-pile="${p}">${top!=null?card(top,'big'):'<div class="bmc empty"><div class="art"></div></div>'}${my&&S.step==='draw'&&top!=null?`<button class="tbtn pri bmtake" data-take="${p}">Lấy ${p+1}</button>`:`<small>${dropT?'Thả vào đây':'Bỏ '+(p+1)}</small>`}</div>`; }
-  function render(S,ME,api){ window.__S=S; document.documentElement.classList.add('bmingame'); applyFx();
+  function render(S,ME,api){ try{ root.classList.toggle('stkeep', S&&S.phase==='play'&&S.turn===ME&&S.step==='keep'); }catch(e){} window.__S=S; document.documentElement.classList.add('bmingame'); applyFx();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick);
       root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid]'); if(el){ e.preventDefault(); zoomCard(+el.dataset.cid); } });
       let lp=null; document.addEventListener('touchstart',e=>{ const el=e.target.closest&&e.target.closest('#bm [data-cid]'); if(!el) return; lp=setTimeout(()=>{ lp='done'; zoomCard(+el.dataset.cid); },550); },{passive:true});

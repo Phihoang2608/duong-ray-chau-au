@@ -21,7 +21,7 @@ const Oval = (()=>{
     side:    {bg:'#071417', bg2:'#0d2227', rim:'#123038', rim2:'#1f4d58', f1:'#14404a', f2:'#0a2228', acc:'#5eead4', hi:'#7af2df', b1:'#155563', b2:'#1d7181'},
     xiec:    {bg:'#170a0a', bg2:'#271212', rim:'#3a1616', rim2:'#5c2424', f1:'#5a1d1d', f2:'#2e0d0d', acc:'#ffd166', hi:'#ffdf8a', b1:'#7a1f1f', b2:'#f2c14e'},
     lat7:    {bg:'#0a1020', bg2:'#111a33', rim:'#18244a', rim2:'#2a3b75', f1:'#1b2b5c', f2:'#0d1533', acc:'#ff9f43', hi:'#ffb76b', b1:'#253c86', b2:'#ff9f43'},
-    bien:    {bg:'#06121f', bg2:'#0b2033', rim:'#10304d', rim2:'#1d4c78', f1:'#16466e', f2:'#0a243b', acc:'#9be7ff', hi:'#b8eeff', b1:'#1b4f80', b2:'#e8f4ff'},
+    bien:    {bg:'#0d2338', bg2:'#15364f', rim:'#5a3517', rim2:'#a06c33', f1:'#cf9552', f2:'#9c6426', acc:'#ffe9c4', hi:'#ffd98a', b1:'#1b4f80', b2:'#e8f4ff'},
     tlmb:    {bg:'#0a1410', bg2:'#11261c', rim:'#3a2a12', rim2:'#6b4f22', f1:'#1c5a3c', f2:'#0c2a1c', acc:'#ffd36b', hi:'#ffe08a', b1:'#7a1f1f', b2:'#a82c2c'},
     sam:     {bg:'#160a12', bg2:'#28111f', rim:'#32152a', rim2:'#532447', f1:'#4a1c3e', f2:'#230c1d', acc:'#ff9ecf', hi:'#ffc0e0', b1:'#6a2259', b2:'#8a2f74'},
     tan:     {bg:'#120c08', bg2:'#22160d', rim:'#3a2410', rim2:'#5f3b1a', f1:'#2f5d3a', f2:'#142a1b', acc:'#ffb454', hi:'#ffc977', b1:'#243a6e', b2:'#31509a'},
