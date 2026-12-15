@@ -3,7 +3,7 @@
    Vị trí ngựa p: -1 = trong chuồng, 0..50 = trên vòng (0 là ô xuất phát, 50 là ô cửa chuồng đích), 51..56 = 6 nấc đường về đích.
    Tung 2 xúc xắc: đi bằng tổng; đổ đôi hoặc 1–6 thì được ra quân và tung thêm.
    Ô tuyệt đối trên vòng = (q*13 + p) % 52. Thắng khi 4 ngựa đứng ở 4 nấc cao nhất (53..56). */
-const CN_ROLL_MS=1500;
+const CN_ROLL_MS=1700, CN_STEP_MS=210;
 const CN_COL=['#e5484d','#2f7de1','#f2b233','#2faa5f'], CN_NAME=['Đỏ','Xanh dương','Vàng','Xanh lá'];
 const CN = {
   quads(n){ return n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3]; },
@@ -49,7 +49,8 @@ const CN = {
       S.horses[seat][h]=np; S.seq++; S.last={k:'move',seat,h,from,to:np,kick,seq:S.seq};
       BV.log(S,`${nm} tung ${S.dice[0]} và ${S.dice[1]}: ${from<0?'ra quân':np>50?'lên nấc '+(np-50):'đi '+d+' ô'}${kick?' và đá ngựa của '+S.seats[kick.s].name+' về chuồng':''}.`);
       if (S.horses[seat].every(p=>p>=53)){ S.over=true; S.winner=seat; S.scores[seat]++; S.note=`${nm} đưa cả 4 ngựa về đích — thắng!`; BV.log(S,S.note); return true; }
-      CN.pass(S,t); return true; }
+      /* chờ ngựa đi từng bước xong (và hiệu ứng đá) rồi mới tới lượt tung tiếp */
+      const until=t+(from<0?1:np-from)*CN_STEP_MS+350+(kick?1100:0); S.rollUntil=until; CN.pass(S,until); return true; }
     return false;
   },
   whoActs(S){ return S.over?[]:[S.turn]; },
