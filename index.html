@@ -731,9 +731,9 @@ function heroList(){
   let rec=[]; try{ rec=JSON.parse(localStorage.getItem('pbg-recent')||'[]'); }catch(e){}
   try{ JSON.parse(localStorage.getItem('pbg-hist')||'[]').forEach(h=>{ if(h&&h.game&&!rec.includes(h.game)) rec.push(h.game); }); }catch(e){}
   const ok=id=>GAMES.some(g=>g.id===id&&g.ready&&THUMBS[id]);
-  rec=rec.filter(ok).slice(0,5);
-  const items=rec.map(id=>({id,recent:true}));
-  if(items.length<3) ['ganh-xiec','da-quy','duong-ray-chau-au','dao-khai-hoang','duong-ray-bac-my'].forEach(id=>{ if(items.length<3&&!items.some(x=>x.id===id)) items.push({id,recent:false}); });
+  rec=rec.filter(ok&&(id=>id!=='ganh-xiec')).filter(ok).slice(0,4);
+  const items=[{id:'ganh-xiec',recent:false}].concat(rec.map(id=>({id,recent:true})));
+  if(items.length<3) ['da-quy','duong-ray-chau-au','dao-khai-hoang','duong-ray-bac-my'].forEach(id=>{ if(items.length<3&&!items.some(x=>x.id===id)) items.push({id,recent:false}); });
   return items;
 }
 (function heroSlider(){
