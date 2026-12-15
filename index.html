@@ -35,7 +35,7 @@
   --paper:#F2F6FC;
   --card:#FFFFFF;
   --ink:#1D2A4A;
-  --slate:#64728F;
+  --slate:#4E5A75;
   --line:#DFE6F1;
   --line-2:#C9D4E5;
   --orange:#FF8A1E;
@@ -216,7 +216,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-body{padding:10px 4px 2px;display:flex;flex-direction:column;flex:1}
 .g-body h3{margin:0 0 2px;font-size:19px;line-height:1.2;cursor:pointer}
 .g-body p{margin:0 0 10px;font-size:13.5px;color:var(--slate);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.g-acts{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin-top:auto;padding-bottom:4px}
+.g-acts{display:flex;gap:6px;margin-top:auto;padding-bottom:4px}.g-acts .g-act.pri{flex:1}
 .g-act{min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2;transition:border-color .15s,color .15s}
 .g-act:hover{border-color:var(--blue);color:var(--blue-d)}
 .g-act.pri{border-radius:10px;font-size:14px;padding:7px 2px}
@@ -242,7 +242,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail{grid-area:right;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:12px;padding:18px 16px;background:var(--card);border-left:1px solid var(--line);z-index:20;min-height:0}
 .rr-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-weight:800;font-size:18px}
 .friend-avatars{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;min-height:50px}
-.friend-avatars:empty::before{content:"Chưa có ai khác online";font-size:13px;color:var(--slate);align-self:center}
+.friend-avatars:empty{display:none}
 .f-av{position:relative;width:42px;height:42px;border-radius:50%;background:var(--blue-soft);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex:none}
 .f-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .f-av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid #fff}
@@ -348,9 +348,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail .s-badge{background:#fff;padding:6px 2px}
 .right-rail .s-badge i{font-size:14px}.right-rail .s-badge b{font-size:15px}.right-rail .s-badge span{font-size:10.5px}
 .right-rail .stat-cta{grid-column:1/-1;margin-top:8px;padding:8px;font-size:14px}
-.g-acts{grid-template-columns:1fr 1fr!important}
+.g-acts{display:flex!important}
 .g-act{white-space:nowrap;padding:8px 4px}
-.g-act.pri{grid-column:1/-1;order:-1;font-size:15px;padding:8px 4px}
+.g-act.pri{font-size:15px;padding:8px 4px}
 .right-rail .stat-ring small{display:none}
 .quick-join-form input.code-in{width:86px}
 .rr-h{margin-top:4px}
@@ -393,6 +393,31 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-beta{position:absolute;left:10px;bottom:10px;z-index:3;background:linear-gradient(#ffd56a,#e2ad2e);color:#3a0c12;font-weight:800;letter-spacing:.12em;font-size:12px;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .g-card.lock .g-cover>img,.g-card.lock .g-cover>video{filter:grayscale(.45) brightness(.85)}
 .beta-foot span{color:#b86a00;font-weight:600}
+
+
+.room-empty.re2{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;flex-wrap:wrap}
+.re2 .re-ic{font-size:30px;width:52px;height:52px;border-radius:14px;background:var(--bg,#F2F6FC);display:grid;place-items:center;flex:none}
+.re2 .re-tx{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.re2 .re-tx b{color:var(--ink);font-size:16px}.re2 .re-tx span{color:var(--slate);font-size:14px}
+.re2 .re-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.re2 .btn-pill{display:inline-block;padding:9px 18px;margin:0;text-decoration:none}
+.re2 .re-alt{color:var(--blue-d,#1D6AB0);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rr-h .rr-n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;margin-left:6px;border-radius:999px;background:#22C55E;color:#fff;font:800 14px/1 var(--display)}
+.rr-h{flex-wrap:wrap;justify-content:flex-start!important;gap:2px}.rr-h .rr-sub{flex-basis:100%;font:500 13px/1.3 var(--body,inherit);color:var(--slate)}
+/* thẻ game gọn: 1 nút chính + menu ⋯ */
+.g-tag{left:8px;right:auto}
+.g-heart{top:auto;bottom:8px;right:8px;width:32px;height:32px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.g-more{flex:none;width:42px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:800 18px/1 system-ui;cursor:pointer;letter-spacing:1px}
+.g-more:hover,.g-more[aria-expanded="true"]{border-color:var(--blue);color:var(--blue-d)}
+.g-more:focus-visible,.g-heart:focus-visible,.g-act:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.g-act-sm{padding:5px 10px;font-size:12.5px;flex:none}
+.beta-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#gMenu{position:fixed;z-index:9000;min-width:220px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(29,42,74,.18);padding:6px}
+#gMenu .gm-h{font:700 12.5px var(--body,inherit);color:var(--slate);padding:6px 10px 4px}
+#gMenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:10px;font:600 14.5px inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+#gMenu button small{font-weight:500;color:var(--slate);font-size:12px;margin-left:4px}
+#gMenu button:hover,#gMenu button:focus{background:rgba(42,111,219,.08);outline:none}
+#gMenu .mi{width:22px;text-align:center}
+.g-body p{color:var(--slate);font-size:14px}
+.g-tag{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -785,28 +810,42 @@ function openTeaser(id){
 }
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
+  const more=`<button class="g-more" data-more="${g.id}" aria-haspopup="menu" aria-label="Thêm lựa chọn cho ${esc(g.title)}" title="Thêm lựa chọn">⋯</button>`;
   if(lock) return `<div class="g-card beta lock" data-gid="${g.id}">
-      <div class="g-cover">${THUMBS[g.id]?THUMBS[g.id]():''}<span class="g-beta">BETA</span><span class="g-tag">${g.players} người</span>
-        <button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}</div>
-      <div class="g-body"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="g-foot beta-foot"><span>🔒 Đang thử nghiệm, sắp mở cho mọi người</span></div></div></div>`;
+      <div class="g-cover">${THUMBS[g.id]?THUMBS[g.id]():''}<span class="g-beta">BETA</span><span class="g-tag">${g.players} người</span></div>
+      <div class="g-body"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="g-foot beta-foot"><span>🔒 Đang thử nghiệm, sắp mở cho mọi người</span><button class="g-act g-act-sm" data-do="rules" data-g="${g.id}">Luật chơi</button></div></div></div>`;
   if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
         ${THUMBS[g.id]?THUMBS[g.id]():''}
         ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
-        ${g.ready?`<button class="g-rule" data-do="rules" data-g="${g.id}" title="Xem luật chơi">Luật chơi</button>${TSR[g.id]?`<button class="g-rule g-tsr" data-tsr="${g.id}" title="Xem teaser">▶ Teaser</button>`:``}<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
+        ${g.ready?`<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
         <h3>${esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
-        ${g.ready?`<div class="g-acts">
-          <button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>
-          <button class="g-act" data-do="join" data-g="${g.id}">Quyết đấu</button>
-          <button class="g-act" data-do="local" data-g="${g.id}">Chơi với máy</button>
-        </div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
+        ${g.ready?`<div class="g-acts"><button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
     </div>`;
 }
+/* menu "⋯" của thẻ game: các lựa chọn phụ */
+function gMenuClose(){ const m=document.getElementById('gMenu'); if(m){ m.hidden=true; const b=document.querySelector('.g-more[aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded','false'); } }
+function gMenuOpen(btn){
+  const id=btn.dataset.more, g=GAMES.find(x=>x.id===id); if(!g) return;
+  let m=document.getElementById('gMenu'); if(!m){ m=document.createElement('div'); m.id='gMenu'; m.setAttribute('role','menu'); document.body.appendChild(m); }
+  if(!m.hidden&&m.dataset.g===id){ gMenuClose(); return; }
+  gMenuClose(); m.dataset.g=id;
+  const it=(act,ic,t,extra)=>`<button role="menuitem" ${extra||`data-do="${act}" data-g="${id}"`}><span class="mi">${ic}</span>${t}</button>`;
+  m.innerHTML=`<div class="gm-h">${esc(g.title)}</div>`+it('join','⚔️','Quyết đấu <small>vào phòng đang chờ</small>')+it('local','🤖','Chơi với máy')+it('rules','📖','Luật chơi')+(TSR[id]?it('','▶','Xem teaser',`data-tsr="${id}"`):'');
+  m.hidden=false; btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  let x=Math.min(innerWidth-w-8,Math.max(8,r.right-w)), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
+  m.style.left=x+'px'; m.style.top=y+'px'; gMenuAt=Date.now(); const f=m.querySelector('[role=menuitem]'); if(f) f.focus({preventScroll:true});
+}
+let gMenuAt=0; addEventListener('scroll',()=>{ if(Date.now()-gMenuAt>400) gMenuClose(); },{passive:true}); addEventListener('resize',gMenuClose);
+document.addEventListener('keydown',e=>{ const m=document.getElementById('gMenu'); if(!m||m.hidden) return;
+  if(e.key==='Escape'){ const b=document.querySelector('.g-more[aria-expanded="true"]'); gMenuClose(); if(b) b.focus(); }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const L=[...m.querySelectorAll('[role=menuitem]')]; const i=L.indexOf(document.activeElement); L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus(); } });
 let GCAT=(()=>{ try{ return localStorage.getItem('pbg-gcat')||'all'; }catch(e){ return 'all'; } })();
 function drawCats(){ const cnt=k=>GAMES.filter(g=>g.ready&&(k==='all'||catOf(g.id)===k)).length;
   $('#gCats').innerHTML=[{k:'all',n:'Tất cả'}].concat(CATS).map(c=>`<button role="tab" class="${GCAT===c.k?'on':''}" data-cat="${c.k}" aria-selected="${GCAT===c.k}">${c.n}<i>${cnt(c.k)}</i></button>`).join('');
@@ -840,6 +879,9 @@ $('#gSearch').addEventListener('input',e=>{ $('#searchGame').value=e.target.valu
 $('#gSearchX').onclick=()=>{ $('#gSearch').value=''; $('#searchGame').value=''; $('#gSearchX').hidden=true; renderGames(''); $('#gSearch').focus(); };
 document.addEventListener('click',e=>{
   if(!document.contains(e.target)||(e.target.closest&&e.target.closest('#msr,#hen-ov,#pbg-login'))) return;
+  const mo=e.target.closest('[data-more]');
+  if(mo){ e.preventDefault(); e.stopPropagation(); gMenuOpen(mo); return; }
+  if(!e.target.closest('#gMenu')) gMenuClose(); else setTimeout(gMenuClose,0);
   const s=e.target.closest('[data-soon]');
   if(s){ e.preventDefault(); toast('Trò chơi này đang hoàn thiện, sắp ra mắt!'); return; }
   const h=e.target.closest('[data-fav]');
@@ -882,7 +924,9 @@ function renderRooms(){
     $('#roomList').innerHTML=schHtml||`<div class="room-empty">Chưa có phòng hẹn giờ nào.<br><small>Vào một game, chọn <b>📅 Hẹn giờ mở phòng</b> để đặt trước một bàn.</small></div>`;
   } else if(!shown.length&&schHtml){ $('#roomList').innerHTML=schHtml;
   } else if(!shown.length){
-    $('#roomList').innerHTML=`<div class="room-empty">Chưa có phòng nào đang mở.<br><a class="btn-pill" style="display:inline-block;margin-top:8px" href="games/da-quy/index.html" data-go="da-quy">+ Tạo phòng Đá Quý ngay</a></div>`;
+    const lastG=(()=>{ try{ const r=JSON.parse(localStorage.getItem('pbg-recent')||'[]'); const id=Array.isArray(r)?(r[0]&&(r[0].id||r[0])):null; return GAMES.find(g=>g.id===id&&g.ready); }catch(e){ return null; } })()||GAMES.find(g=>g.id==='da-quy');
+    $('#roomList').innerHTML=`<div class="room-empty re2"><div class="re-ic" aria-hidden="true">🎲</div><div class="re-tx"><b>Chưa có phòng nào đang mở</b><span>Tạo phòng rồi gửi mã cho bạn bè, hoặc chơi luôn với máy.</span></div>
+      <div class="re-act"><a class="btn-pill" href="games/${lastG.id}/index.html#go-create" data-go="${lastG.id}">+ Tạo phòng ${esc(lastG.title)}</a><a class="re-alt" href="#games" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'});return false">Chọn game khác</a></div></div>`;
   } else {
     $('#roomList').innerHTML=shown.map(r=>{
       const g=GAMES.find(x=>x.id===r.g)||GAMES[0];
@@ -901,8 +945,9 @@ function renderRooms(){
   }
 
   const P=window.PBG;
-  const pbgList=(P&&P.online)?Object.values(P.online).filter(o=>o.id!==P.myId):[];
-  const totalOnline=Math.max(pbgList.length+1, Object.keys(ONLINE).length);
+  const pbgList=(P&&P.onlineOthers)?P.onlineOthers():((P&&P.online)?Object.values(P.online).filter(o=>o.id!==P.myId):[]);
+  const totalOnline=pbgList.length+1;
+  const rh=$('.right-rail .rr-h'); if(rh) rh.innerHTML=`Đang online <span class="rr-n">${totalOnline}</span>`+`<small class="rr-sub">${pbgList.length?'Bạn và '+pbgList.length+' người khác':'Chỉ có bạn, chưa có ai khác'}</small>`;
   $('#sPlayers').textContent=totalOnline;
   const railAvs=$('#rightOnlineAvs');
   if(railAvs){
@@ -994,11 +1039,11 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=36"></script>
+<script src="core/account.js?v=37"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
-  box.innerHTML=CATS.map(c=>{ const gs=GAMES.filter(g=>g.ready&&c.ids.includes(g.id)); return gs.length?`<div class="sg-h">${c.n}</div>`+gs.map(A).join(''):''; }).join('');
+  const seen=new Set(); box.innerHTML=CATS.map(c=>{ const gs=GAMES.filter(g=>g.ready&&c.ids.includes(g.id)&&!seen.has(g.id)&&!seen.has(g.title)&&seen.add(g.id)&&seen.add(g.title)); return gs.length?`<div class="sg-h">${c.n}</div>`+gs.map(A).join(''):''; }).join('');
   box.querySelectorAll('video').forEach(v=>{ v.removeAttribute('autoplay'); v.pause&&v.pause(); });
 })();
 </script>
@@ -1009,7 +1054,7 @@ setTimeout(glLive,1500);
   const isPlay=el=>{ if(!el||!document.contains(el)||el.closest('#msr,#hen-ov')) return null;
     const b=el.closest('[data-do]'); if(b) return b.dataset.do==='rules'?null:b;
     const a=el.closest('a[data-go],#sideGames a,.room-act,.hero-play'); if(a) return a;
-    const c=el.closest('[data-open]'); if(c&&!el.closest('.g-rule,.g-heart,[data-fav]')) return el;
+    const c=el.closest('[data-open]'); if(c&&!el.closest('.g-rule,.g-heart,[data-fav],.g-more,[data-more]')) return el;
     return null; };
   document.addEventListener('click',e=>{ const t=isPlay(e.target); if(!t) return; const p=P(); if(!p||p.user) return;
     e.preventDefault(); e.stopImmediatePropagation();
