@@ -78,6 +78,14 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .rail-btn .rail-xu{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11.5px;font-weight:700;color:#8A5A00;background:#FFF4D6;border-radius:10px;padding:1px 7px 1px 3px}
 .rail-btn .rail-xu img{width:14px;height:14px}
 .m-quick{display:none}
+/* Shop dạng trang riêng */
+#shopView{display:none}
+body.shop-mode #shopView{display:block}
+body.shop-mode .main-stage>*:not(#shopView){display:none!important}
+body.shop-mode .right-rail{display:none!important}
+@media (min-width:861px){ body.shop-mode .app-shell{grid-template-columns:240px minmax(0,1fr)!important;grid-template-areas:"nav main"!important} }
+@media (min-width:861px) and (max-width:1024px){ body.shop-mode .app-shell{grid-template-columns:220px minmax(0,1fr)!important} }
+
 @media (max-width:860px){
   .m-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
   .m-quick>*{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;text-decoration:none;cursor:pointer}
@@ -460,6 +468,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   </aside>
 
   <main class="main-stage" id="top">
+    <section id="shopView" aria-label="Shop vật phẩm"></section>
     <header class="topbar">
       <a class="top-logo" href="./" title="1 Ván Board Game – trang chủ"><img src="brand/logo.webp" alt="Logo 1 Ván Board Game" width="600" height="278"></a>
       <div class="greet">Chào, <b id="greetName">Bạn</b></div>
@@ -1039,7 +1048,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=37"></script>
+<script src="core/account.js?v=38"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -1066,7 +1075,20 @@ setTimeout(glLive,1500);
   setInterval(sync,1000); sync();
 })();
 </script>
-<script>function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.login(); return; } if(P.prog&&P.prog.avOpen) P.prog.avOpen('sh'); else { P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); } }
+<script>
+function shopEnter(){ const P=window.PBG; if(!P||!P.user||!P.prog||!P.prog.avOpen) return false;
+  document.body.classList.add('shop-mode'); document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='shop'));
+  P.prog.avOpen('sh'); window.scrollTo(0,0); return true; }
+function shopClose(){ if(location.hash==='#shop'){ if(history.state&&history.state.pbgShop) history.back(); else history.replaceState(null,'',location.pathname+location.search); } shopLeave(); }
+function shopLeave(){ if(!document.body.classList.contains('shop-mode')) return; document.body.classList.remove('shop-mode'); const v=document.getElementById('shopView'); if(v) v.innerHTML='';
+  document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='top')); window.scrollTo(0,0); }
+function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.login(); return; }
+  if(!(P.prog&&P.prog.avOpen)){ P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); return; }
+  if(location.hash!=='#shop') history.pushState({pbgShop:1},'',location.pathname+location.search+'#shop'); shopEnter(); }
+window.addEventListener('popstate',()=>{ if(location.hash==='#shop') shopEnter(); else shopLeave(); });
+document.addEventListener('click',e=>{ const n=e.target.closest('[data-nav]'); if(n&&n.dataset.nav!=='shop'&&document.body.classList.contains('shop-mode')) shopClose(); },true);
+if(location.hash==='#shop'){ let n=0; const t=setInterval(()=>{ if(shopEnter()||++n>40) clearInterval(t); },300); }
+
 setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok){ el.querySelector('span').textContent=(P.prog.G().xu||0); el.title=(P.prog.G().xu||0)+' xu'; } }catch(e){} },1500);</script>
 <script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=10'; a.onload=go; document.head.appendChild(a); } }</script>
 <script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
