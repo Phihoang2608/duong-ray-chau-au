@@ -112,7 +112,7 @@ const BMUI=(()=>{
     return `<div class="pile ${go?'go':''} ${dropT?'drop':''}" data-pile="${p}">${top!=null?card(top,'big'):'<div class="bmc empty"><div class="art"></div></div>'}${my&&S.step==='draw'&&top!=null?`<button class="tbtn pri bmtake" data-take="${p}">Lấy ${p+1}</button>`:`<small>${dropT?'Thả vào đây':'Bỏ '+(p+1)}</small>`}</div>`; }
   function render(S,ME,api){ try{ root.classList.toggle('stkeep', S&&S.phase==='play'&&S.turn===ME&&S.step==='keep'); }catch(e){} window.__S=S; document.documentElement.classList.add('bmingame'); applyFx();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick);
-      root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid]'); if(el){ e.preventDefault(); zoomCard(+el.dataset.cid); } });
+      root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid]'); if(el){ e.preventDefault(); zoomCard(+el.dataset.cid); } else { e.preventDefault(); } });
       let lp=null; document.addEventListener('touchstart',e=>{ const el=e.target.closest&&e.target.closest('#bm [data-cid]'); if(!el) return; lp=setTimeout(()=>{ lp='done'; zoomCard(+el.dataset.cid); },550); },{passive:true});
       const cancel=()=>{ if(lp&&lp!=='done') clearTimeout(lp); }; document.addEventListener('touchend',e=>{ if(lp==='done') e.preventDefault(); cancel(); lp=null; }); document.addEventListener('touchmove',cancel,{passive:true}); }
     const t=api.now(), my=S.phase==='play'&&S.turn===ME&&S.step!=='roundover';

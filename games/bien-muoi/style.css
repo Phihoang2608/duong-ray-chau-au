@@ -156,7 +156,7 @@ body{font-family:"Times New Roman",Times,serif;background:radial-gradient(120% 9
 .pile.hot .bmc{box-shadow:0 0 0 4px #7dffb0,0 0 20px #7dffb0;transform:scale(1.08)}
 .pile.drop small{font-size:12px}
 .bmpick{justify-content:center;gap:18px;padding:6px 0 4px}.bmpick .bmc{--w:calc(var(--pw)*1.15)}
-#bm img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+#bm img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .bmnote{text-align:center;font-size:14px;padding:5px 8px;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:none;margin:0}.bmnote b{color:var(--gold2)}
 .pile small{font-size:12px;font-weight:bold;color:#ffe9a8}
 #bmcrab .cpb{display:flex;gap:12px;justify-content:center;margin:8px 0}#bmcrab .cpb .tbtn{font-size:16px;padding:10px 18px}
