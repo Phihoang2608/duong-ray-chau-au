@@ -33,7 +33,7 @@ const NJUI=(()=>{
     if(k==='shi'&&st===1) return DD.pn('<h4>Shinobi</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Giết người này?</p>'+yn('Giết','Không giết','kill'));
     if(k!=='trk') return null;
     if(n===1&&st===1) return DD.pn('<h4>Kẻ Đổi Dạng</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.a))+' và '+h(NAME(S,c.d.b))+'. Đổi chỗ hai lá Nhà (không ai hay biết)?</p>'+yn('Đổi','Không đổi','swap'));
-    if(n===2&&st===0) return DD.pn('<h4>Kẻ Đào Mộ</h4><p>Chọn 1 trong 2 lá trong chồng bài bỏ (ngẫu nhiên).</p><div class="nj-bk">'+c.d.opts.map((x,i)=>'<button class="nj-cdb" data-take="'+i+'">'+A.chip(x)+'</button>').join('')+'</div>');
+    if(n===2&&st===0) return DD.pn('<h4>Kẻ Đào Mộ</h4><p>Chọn 1 trong 2 lá trong chồng bài bỏ (ngẫu nhiên).</p><div class="nj-bk">'+c.d.opts.map((x,i)=>'<button class="nj-cdb" data-take="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div>');
     if(n===2&&st===1) return DD.pn('<h4>Kẻ Đào Mộ</h4><p>Bạn lấy '+h(NJ.cardName(c.d.card))+'. Dùng ngay hay bỏ vào tay?</p>'+yn('Dùng ngay','Giữ lại','use'));
     if(n===3&&st===1) return DD.pn('<h4>Kẻ Gây Rối</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Có lật công khai không?</p>'+yn('Lật công khai','Giữ bí mật','rev'));
     if(n===4&&st===0) return null;
@@ -45,18 +45,18 @@ const NJUI=(()=>{
     const st=S.stage, acts=NJ.whoActs(S).includes(ME);
     if(st==='draft1'||st==='draft2'){ const L=st==='draft1'?S.d1[ME]:S.d2[ME];
       if(!acts||!L.length) return DD.pn('Bạn đã chọn xong. Chờ mọi người ('+(st==='draft1'?S.keep.filter(x=>x!=null).length:Object.keys(S.pk).length)+'/'+S.N+')…','info');
-      return DD.pn('<h4>'+(st==='draft1'?'Chọn 1 lá giữ lại':'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn')+'</h4><div class="nj-bk">'+L.map((x,i)=>'<button class="nj-cdb" data-pick="'+i+'">'+A.chip(x)+'</button>').join('')+'</div>'); }
+      return DD.pn('<h4>'+(st==='draft1'?'Chọn 1 lá giữ lại':'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn')+'</h4><div class="nj-bk">'+L.map((x,i)=>'<button class="nj-cdb" data-pick="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div>'); }
     if(st==='reveal') return DD.pn('<p>'+esc(S.res.why)+'</p>','');
     if(st==='between') return DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
     if(st==='night'){ const sub=S.sub, p=NJ.PH[S.ph];
       if(sub==='choose'){ if(S.skip) return DD.pn('Không ai có lá '+NJ.PN[p]+'. Chuyển pha…','sleep');
         if(!acts){ const mine=S.hand[ME].some(c=>NJ.kind(c)===p); return DD.pn(mine&&S.dec[ME]?'Bạn đã chọn. Chờ mọi người…':'Bạn không có lá '+NJ.PN[p]+'. Chờ pha này kết thúc…','sleep'); }
         const mine=S.hand[ME].filter(c=>NJ.kind(c)===p);
-        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>Chạm các lá bạn muốn đánh ra (có thể không đánh).</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x)+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b pri" data-go="plays">'+(pickC.length?'Đánh '+pickC.length+' lá':'Không đánh')+'</button></div>'); }
+        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>Chạm các lá bạn muốn đánh ra (có thể không đánh).</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b pri" data-go="plays">'+(pickC.length?'Đánh '+pickC.length+' lá':'Không đánh')+'</button></div>'); }
       if(sub==='resolve'){ if(!S.cur) return DD.pn('Đang xử lý…','sleep'); if(S.cur.seat!==ME) return DD.pn(esc(NAME(S,S.cur.seat))+' đang dùng '+esc(NJ.cardName(S.cur.card))+'…','sleep');
         return stepPanel(S,ME,esc)||actionPanel(S,ME,esc); }
       if(sub==='react'){ const r=S.react; if(!r) return ''; if(r.tg!==ME) return DD.pn(esc(NAME(S,r.killer))+' đang nhắm vào '+esc(NAME(S,r.tg))+'…','sleep');
-        return DD.pn('<h4>'+esc(NAME(S,r.killer))+' sắp hạ bạn!</h4><p>Bạn có thể lật lá phản ứng:</p><div class="nj-bk">'+r.opts.map(x=>'<button class="nj-cdb" data-react="'+x+'">'+A.chip(x)+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b" data-react="">Không dùng</button></div>'); }
+        return DD.pn('<h4>'+esc(NAME(S,r.killer))+' sắp hạ bạn!</h4><p>Bạn có thể lật lá phản ứng:</p><div class="nj-bk">'+r.opts.map(x=>'<button class="nj-cdb" data-react="'+x+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b" data-react="">Không dùng</button></div>'); }
       if(sub==='mind'){ if(!NJ.mindHolders(S).includes(ME)) return DD.pn('Sắp sáng. Ai giữ lá Chủ Mưu có thể lật nó…','sleep'); if(S.dec[ME]!=null) return DD.pn('Bạn đã quyết định.','info');
         return DD.pn('<h4>Bạn có Chủ Mưu</h4><p>Lật ngay: Nhà của bạn thắng vòng này (nếu bạn còn sống và không phải Lãng Khách).</p><div class="dd-bt"><button class="dd-b grn" data-mind="1">Lật Chủ Mưu</button><button class="dd-b pri" data-mind="0">Giữ lại</button></div>'); } }
     return ''; }
