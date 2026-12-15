@@ -4,7 +4,7 @@ const AVUI=(()=>{
   let root=null, curApi=null, sel=[], lastKey='', seenGid='', showRole=false, lastLen=0;
   const NAME=(S,i)=>S.seats[i].name;
   function track(S){ let h='<div class="av-tr">'; for(let q=0;q<5;q++){ const r=S.res[q], cur=q===S.q&&S.phase==='play'&&r==null; const need=AV.TEAM[S.N][q], two=S.N>=7&&q===3;
-      h+='<div class="q '+(r===true?'ok':r===false?'bad':'')+(cur?' cur':'')+'"><span>'+(r===true?'✓':r===false?'✗':need)+'</span><small>NV '+(q+1)+(two&&r==null?' · cần 2 lá Thất bại':'')+(r!=null&&S.fl[q]?' · '+S.fl[q]+' Thất bại':'')+'</small></div>'; }
+      h+='<div class="q '+(r===true?'ok':r===false?'bad':'')+(cur?' cur':'')+'"><span>'+(r===true?A.TK.ok:r===false?A.TK.bad:need)+'</span><small>NV '+(q+1)+(two&&r==null?' · cần 2 lá Thất bại':'')+(r!=null&&S.fl[q]?' · '+S.fl[q]+' Thất bại':'')+'</small></div>'; }
     h+='</div><div class="av-rj"><span>Đội bị từ chối liên tiếp</span>'+[0,1,2,3,4].map(i=>'<i class="'+(i<S.rej?'on':'')+(i===4?' last':'')+'"></i>').join('')+'</div>'; return h; }
   function head(S,ME){ const q=S.q+1;
     if(S.phase==='over') return [S.winTeam==='good'?'Phe Chính Nghĩa thắng!':'Phe Mordred thắng!','Ván đã kết thúc',false];
