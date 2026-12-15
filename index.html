@@ -72,6 +72,20 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .rail-btn.active{background:#FFF1E2;color:var(--orange-d)}
 .rail-btn.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--orange)}
 .rail-btn .tip{display:none}
+.rail-btn>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-btn .rail-n:empty,.rail-btn .rail-xu:not(.on){display:none}
+.rail-btn .rail-n{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#22B357;color:#fff;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.rail-btn .rail-xu{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11.5px;font-weight:700;color:#8A5A00;background:#FFF4D6;border-radius:10px;padding:1px 7px 1px 3px}
+.rail-btn .rail-xu img{width:14px;height:14px}
+.m-quick{display:none}
+@media (max-width:860px){
+  .m-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+  .m-quick>*{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;text-decoration:none;cursor:pointer}
+  .m-quick span{font-size:12.5px;font-weight:600;color:#46516B}
+  .m-quick .glN{position:absolute;top:4px;right:6px;font-style:normal;min-width:18px;height:18px;border-radius:9px;background:#22B357;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .m-quick .glN:empty{display:none}
+}
+
 .rail-btn .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#EF4444;color:#fff;font:700 11px/20px var(--body);display:none;text-align:center}
 .rail-btn .badge.show{display:inline-block}
 .nav-h{margin:18px 12px 6px;font-size:12.5px;font-weight:600;color:var(--slate)}
@@ -429,10 +443,11 @@ body.fx-off .gl-card.live .gl-live{animation:none}
       <button class="rail-btn active" data-nav="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
       <button class="rail-btn" data-nav="games"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
       <button class="rail-btn" data-nav="rooms"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1"/></svg><span>Phòng đang mở</span></button>
-      <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="badge" style="display:inline-flex;background:#ff8a1e;color:#fff;font-size:10px;padding:0 6px;border-radius:8px">MỚI</em></a>
+      <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="glN rail-n" title="Số phòng giao lưu đang mở"></em></a>
       <button class="rail-btn" data-nav="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span></button>
       <button class="rail-btn" data-nav="chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>Trò chuyện</span><em class="badge" id="railChatBd"></em></button>
       <button class="rail-btn" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span>Shop vật phẩm</span></button>
+      <button class="rail-btn" onclick="hpOpen()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.2"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span>Trợ lý luật chơi</span></button>
       <button class="rail-btn" data-nav="toprank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Bảng xếp hạng</span></button>
     </nav>
     <div class="nav-h">Trò chơi</div>
@@ -485,23 +500,11 @@ body.fx-off .gl-card.live .gl-live{animation:none}
         </div>
       </div>
 
-      <a class="gl-card" id="glCard" href="giao-luu/">
-        <span class="gl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3" fill="currentColor"/><path d="M15 10l6-3v10l-6-3z" fill="currentColor"/></svg><i class="gl-live"></i></span>
-        <span class="gl-tx"><b>Phòng giao lưu <em>MỚI</em></b><small id="glSub">Nói chuyện, bật camera, chia sẻ màn hình và rủ nhau chơi game · tối đa 10 người</small><span class="gl-rooms" id="glRooms"></span></span>
-        <span class="gl-go">Vào ngay</span>
-      </a>
-
-      <button type="button" class="gl-card shop-card" id="shopCard" onclick="shopOpen()">
-        <span class="gl-ic shop-ic"><img src="brand/ic/i-gift.webp" alt="" width="30" height="30"></span>
-        <span class="gl-tx"><b>Shop vật phẩm <em>MỚI</em><i class="shop-xu" id="shopXu"><img src="brand/ic/i-coin.webp" alt=""><span></span></i></b><small>Dùng xu mua ảnh đại diện, khung viền, lưng bài, màu bàn và nhãn dán</small></span>
-        <span class="gl-go">Vào shop</span>
-      </button>
-
-      <button type="button" class="gl-card hp-card" id="hpCard" onclick="hpOpen()">
-        <span class="gl-ic hp-ic"><svg viewBox="0 0 40 40" width="24" height="24"><path d="M6 8 Q6 4 10 4 H30 Q34 4 34 8 V24 Q34 28 30 28 H17 L9 35 V28 Q6 28 6 24 Z" fill="#fff"/><path d="M15.5 12.5 Q16 8.5 20.3 8.5 Q24.6 8.7 24.6 12.4 Q24.6 15 21.6 16.2 Q20.4 16.8 20.4 18.6" stroke="#f07c1a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20.4" cy="23" r="1.9" fill="#f07c1a"/></svg></span>
-        <span class="gl-tx"><b>Trợ lý luật chơi <em>MỚI</em></b><small>Hỏi gì về luật 22 game và cách dùng web, trả lời ngay</small></span>
-        <span class="gl-go">Hỏi ngay</span>
-      </button>
+      <nav class="m-quick" aria-label="Lối tắt">
+        <a href="giao-luu/">🎥<span>Giao lưu</span><em class="glN"></em></a>
+        <button type="button" onclick="shopOpen()">🎁<span>Shop</span></button>
+        <button type="button" onclick="hpOpen()">❓<span>Hỏi luật</span></button>
+      </nav>
 
       <div class="rooms-panel" id="roomsSec">
         <div class="rooms-head">
@@ -1031,10 +1034,7 @@ $('#joinForm').addEventListener('submit',e=>{
 /* Phòng giao lưu: hiện phòng đang mở ngay trên trang chủ */
 function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); let c; try{ c=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'glh'+Math.random().toString(36).slice(2,9),clean:true,keepalive:60,reconnectPeriod:5000}); }catch(e){ return; }
   const R={}; const draw=()=>{ const now=Date.now(); const L=Object.entries(R).filter(([k,r])=>r&&r.n&&now-r.t<70000).sort((x,y)=>y[1].n-x[1].n); const ppl=L.reduce((s,[k,r])=>s+r.n,0);
-    const card=document.getElementById('glCard'); if(!card) return; card.classList.toggle('live',L.length>0);
-    document.getElementById('glSub').textContent=L.length?(L.length+' phòng đang mở · '+ppl+' người đang trò chuyện. Bấm vào 1 phòng để vào ngay!'):'Nói chuyện, bật camera, chia sẻ màn hình và rủ nhau chơi game · tối đa 10 người';
-    document.getElementById('glRooms').innerHTML=L.slice(0,4).map(([k,r])=>`<span data-gl="${k}">${String(r.name||'Phòng').replace(/[<>&"]/g,'')} · ${r.n}/10</span>`).join(''); };
-  document.getElementById('glRooms').addEventListener('click',e=>{ const s=e.target.closest('[data-gl]'); if(s){ e.preventDefault(); location.href='giao-luu/#'+s.dataset.gl; } });
+    document.querySelectorAll('.glN').forEach(e=>{ e.textContent=L.length?String(L.length):''; e.title=L.length?(L.length+' phòng · '+ppl+' người đang trò chuyện'):''; }); };
   c.on('connect',()=>c.subscribe('phibg/v1/gl/idx/+')); c.on('message',(t,b)=>{ let m=null; try{ m=JSON.parse(b.toString()); }catch(e){} R[t.split('/').pop()]=m; draw(); }); setInterval(draw,15000); }
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
@@ -1067,7 +1067,7 @@ setTimeout(glLive,1500);
 })();
 </script>
 <script>function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.login(); return; } if(P.prog&&P.prog.avOpen) P.prog.avOpen('sh'); else { P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); } }
-setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok) el.querySelector('span').textContent=(P.prog.G().xu||0)+' xu'; }catch(e){} },1500);</script>
+setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok){ el.querySelector('span').textContent=(P.prog.G().xu||0); el.title=(P.prog.G().xu||0)+' xu'; } }catch(e){} },1500);</script>
 <script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=10'; a.onload=go; document.head.appendChild(a); } }</script>
 <script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
 </body>
