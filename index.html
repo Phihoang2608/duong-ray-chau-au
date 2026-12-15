@@ -637,7 +637,7 @@ const THUMBS={
   'nha-doc-tai':big=>`<img class="wide" src="games/nha-doc-tai/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Bí Mật Của Nhà Độc Tài" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dem-ninja':big=>`<img class="wide" src="games/dem-ninja/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đêm Của Những Ninja" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'da-quy':big=>`<img class="wide" src="games/da-quy/assets/${big?'cover':'thumb'}-16x9.jpg?v=2" alt="Thương Nhân Đá Quý" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'da-quy':big=>big?`<video class="wide" src="games/da-quy/assets/teaser.mp4?v=3" poster="games/da-quy/assets/cover-16x9.jpg?v=2" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/da-quy/assets/teaser.mp4?v=3" poster="games/da-quy/assets/thumb-16x9.jpg?v=2" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'lat-7':big=>`<img class="wide" src="games/lat-7/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Lật 7" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ganh-xiec':big=>big?`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/cover.jpg?v=9" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/thumb.jpg?v=9" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=8" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -815,7 +815,7 @@ function openTeaser(id){
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('on')) close(); });
   }
   const v=ov.querySelector('video');
-  v.src='games/'+id+'/assets/teaser.mp4';
+  v.src='games/'+id+'/assets/teaser.mp4?v=3';
   ov.querySelector('#tsrNm').textContent=g?g.title:'';
   ov.classList.add('on');
   v.play().catch(()=>{});
