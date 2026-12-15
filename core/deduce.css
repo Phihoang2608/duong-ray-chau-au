@@ -214,12 +214,13 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc .ar{position:absolute;inset:0;background:linear-gradient(170deg,var(--c),#000a);display:flex;align-items:flex-start;justify-content:center;padding-top:20%}
 .njc .ar i{font-style:normal;font-size:calc(var(--w)*.4);opacity:.75}
 .njc .ar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.njc.tk .ar img{object-position:50% 40%}
+.njc.tk .ar img{object-position:50% 33%}
 .njc.rl .ar img{object-position:50% 30%}
-.njc .bd{position:absolute;left:0;right:0;bottom:0;height:40%;padding:calc(var(--w)*.13) calc(var(--w)*.06) calc(var(--w)*.03);background:#f5f1e8;border-radius:50% 50% 0 0/ 15% 15% 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 -2px 3px #0005)}
-.njc .bd em{font:italic 700 calc(var(--w)*.125)/1.05 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
-.njc .bd small{font-size:calc(var(--w)*.083);line-height:1.12;color:#4a4050;margin-top:2px}
-.njc .no{position:absolute;right:calc(var(--w)*.06);top:calc(var(--w)*-.12);width:calc(var(--w)*.24);height:calc(var(--w)*.24);border-radius:50%;background:var(--c);color:#fff;font:700 calc(var(--w)*.15)/calc(var(--w)*.24) "Times New Roman",serif;box-shadow:0 2px 4px #0007,inset 0 0 0 2px #fff9}
+.njc .bd{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--w)*.07) calc(var(--w)*.05) calc(var(--w)*.04);background:#f5f1e8;border-radius:50% 50% 0 0/calc(var(--w)*.09);display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 -2px 3px #0005)}
+.njc .hd{display:flex;align-items:center;justify-content:center;gap:calc(var(--w)*.04)}
+.njc .bd em{font:italic 700 calc(var(--w)*.115)/1.05 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
+.njc .bd small{font-size:calc(var(--w)*.074);line-height:1.1;color:#4a4050}
+.njc .no{flex:none;display:inline-block;width:calc(var(--w)*.17);height:calc(var(--w)*.17);border-radius:50%;background:var(--c);color:#fff;font:700 calc(var(--w)*.115)/calc(var(--w)*.17) "Times New Roman",serif;box-shadow:inset 0 0 0 1.5px #fff9}
 .njc.wh .ar{background:linear-gradient(170deg,#eef2f8,#9aa6b6)}
 .njc.wh{box-shadow:0 4px 10px #0009,0 0 0 2px #fff}
 .njh{--w:210px;display:inline-block;position:relative;width:var(--w);font-family:"Times New Roman",serif;filter:drop-shadow(0 6px 10px #000a)}
@@ -228,5 +229,6 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njh em{position:absolute;left:0;right:0;top:80%;font:italic 700 calc(var(--w)*.14)/1 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
 .njh small{position:absolute;left:0;right:0;top:91%;font-size:calc(var(--w)*.075);color:#5a5060}
 .njh{text-align:center}
+.njh.rn em{color:#e8e0f0}.njh.rn small{color:#b8aecb}
 .nj-cdb .njc{display:flex}
 .nj-hand>div{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 10px}
