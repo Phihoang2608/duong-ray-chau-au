@@ -639,7 +639,7 @@ const THUMBS={
   'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
   'da-quy':big=>`<img class="wide" src="games/da-quy/assets/${big?'cover':'thumb'}-16x9.jpg?v=2" alt="Thương Nhân Đá Quý" loading="${big?'eager':'lazy'}" decoding="async">`,
   'lat-7':big=>`<img class="wide" src="games/lat-7/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Lật 7" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'ganh-xiec':big=>`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/${big?'cover':'thumb'}.jpg?v=9" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`,
+  'ganh-xiec':big=>big?`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/cover.jpg?v=9" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/thumb.jpg?v=9" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=8" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
   'thuyen-truong':big=>`<img class="wide" src="games/thuyen-truong/assets/${big?'cover':'thumb'}.jpg?v=4" alt="Thuyền Trưởng Lật Thẻ" loading="${big?'eager':'lazy'}" decoding="async">`,
   'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -733,7 +733,7 @@ function heroList(){
   const ok=id=>GAMES.some(g=>g.id===id&&g.ready&&THUMBS[id]);
   rec=rec.filter(ok).slice(0,5);
   const items=rec.map(id=>({id,recent:true}));
-  if(items.length<3) ['da-quy','duong-ray-chau-au','dao-khai-hoang','duong-ray-bac-my'].forEach(id=>{ if(items.length<3&&!items.some(x=>x.id===id)) items.push({id,recent:false}); });
+  if(items.length<3) ['ganh-xiec','da-quy','duong-ray-chau-au','dao-khai-hoang','duong-ray-bac-my'].forEach(id=>{ if(items.length<3&&!items.some(x=>x.id===id)) items.push({id,recent:false}); });
   return items;
 }
 (function heroSlider(){
@@ -820,6 +820,16 @@ function openTeaser(id){
   ov.classList.add('on');
   v.play().catch(()=>{});
 }
+/* Video giới thiệu trên thẻ game: máy tính rê chuột vào thì chạy, điện thoại chạy khi cuộn tới */
+(function(){
+  const play=v=>{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }, stop=v=>{ v.pause(); try{ v.currentTime=0; }catch(e){} };
+  document.addEventListener('mouseover',e=>{ const c=e.target.closest&&e.target.closest('.g-card'); if(!c) return; const v=c.querySelector('video[data-hv]'); if(v&&v.paused) play(v); });
+  document.addEventListener('mouseout',e=>{ const c=e.target.closest&&e.target.closest('.g-card'); if(!c||c.contains(e.relatedTarget)) return; const v=c.querySelector('video[data-hv]'); if(v) stop(v); });
+  if(!matchMedia('(hover:none)').matches||!('IntersectionObserver' in window)) return;
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ const v=en.target; if(en.isIntersecting&&en.intersectionRatio>=.6) play(v); else stop(v); }),{threshold:[0,.6]});
+  const scan=()=>document.querySelectorAll('video[data-hv]:not([data-io])').forEach(v=>{ v.dataset.io=1; io.observe(v); });
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true}); scan();
+})();
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
   const more=`<button class="g-more" data-more="${g.id}" aria-haspopup="menu" aria-label="Thêm lựa chọn cho ${esc(g.title)}" title="Thêm lựa chọn">⋯</button>`;
