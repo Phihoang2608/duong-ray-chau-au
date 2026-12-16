@@ -13,7 +13,7 @@ setTimeout(()=>{ const w=f.contentWindow;
       P.prog.missions(); const g=P.prof.prog; g.qd=g.mq.d; g.q1=1;
       g.mq.p={play:3,win:1,onl:2,gms:1,long:0,onw:0}; g.mw.p={play:6,win:2,onl:1,gms:2,days:2}; g.mq.c={d_p3:1}; }
     P.user=P.user||{uid:'test-nv'};
-    if(++n===8){ w.openQsPage(); } if(n===12) D.style.display='none';
+    if(++n===8){ w.openQsPage(); } if(n===12) D.style.display='none'; if(n===16&&q.get('y')) w.scrollTo(0,+q.get('y'));
   }catch(e){ D.textContent='ERR '+e.message; } },250);
 },300);
 </script></body></html>
