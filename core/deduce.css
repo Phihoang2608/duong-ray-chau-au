@@ -219,10 +219,10 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc .ar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .njc.tk .ar img{object-position:50% 58%}
 .njc.rl .ar img{object-position:50% var(--py,100%)}
-.njc .bd{position:absolute;left:0;right:0;bottom:0;height:24%;box-sizing:border-box;justify-content:center;padding:calc(var(--w)*.045) calc(var(--w)*.04) calc(var(--w)*.02);background:#f5f1e8;border-radius:50% 50% 0 0/calc(var(--w)*.09);display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 -2px 3px #0005)}
+.njc .bd{position:absolute;left:0;right:0;bottom:0;height:27%;box-sizing:border-box;justify-content:center;padding:calc(var(--w)*.045) calc(var(--w)*.04) calc(var(--w)*.02);background:#f5f1e8;border-radius:50% 50% 0 0/calc(var(--w)*.09);display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 -2px 3px #0005)}
 .njc .hd{display:flex;align-items:center;justify-content:center;gap:calc(var(--w)*.04)}
-.njc .bd em{font: 400 calc(var(--w)*.07)/1.05 'NjInk','Segoe Script',cursive;color:#2a2230}
-.njc .bd small{font-family:'NjInk','Times New Roman',serif;font-size:calc(var(--w)*.05);line-height:1.1;color:#4a4050}
+.njc .bd em{font: 400 calc(var(--w)*.09)/1.05 'NjInk','Segoe Script',cursive;color:#2a2230}
+.njc .bd small{font-family:'NjInk','Times New Roman',serif;font-size:calc(var(--w)*.064);line-height:1.1;color:#4a4050}
 .njc .no{position:absolute;left:calc(var(--w)*-.01);top:calc(var(--w)*-.17);width:calc(var(--w)*.3);height:calc(var(--w)*.26);display:block;margin:0;pointer-events:none}
 .njc .no img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .njc .no img.bl{opacity:.8;filter:saturate(.9) blur(.35px);-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%)}
