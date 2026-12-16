@@ -260,8 +260,8 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-st .nj-hf-no{display:none}
 /* Avatar đặt vào VÒNG TRÒN TO ở giữa thân chùa (~y 60% của khung .nj-hf height 140 = 84px,
    trừ bán kính avatar 20 → top 64; tâm seat ở y=90 (margin-top:-90) → avatar hơi lệch lên */
-/* Avatar vào TÂM vòng tròn to: y=54%×180=97px từ seat top → avatar top=97-23=74 */
-.nj-st .av{display:flex;position:absolute;left:50%;top:74px;transform:translateX(-50%);margin:0;z-index:2;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.4);overflow:hidden}
+/* Avatar NHỎ TRÒN, căn đúng tâm vòng chùa — đặt SAU chùa (z-index 1) để nếu lệch vẫn núp sau */
+.nj-st .av{display:flex;position:absolute;left:50%;top:97px;transform:translate(-50%,-50%);margin:0;z-index:1;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;font:bold 14px "Times New Roman",serif;color:#fff;border:0;box-shadow:none;overflow:hidden}
 .nj-st .av.em{font-size:24px;color:#3a1414;text-shadow:0 1px 2px #fff6;background:transparent!important;border-color:transparent;box-shadow:none}
 .nj-st .av.em img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* Tên + chip nằm trong flow BÊN DƯỚI chùa (sau padding-top) */
