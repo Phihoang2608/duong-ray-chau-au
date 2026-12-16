@@ -58,6 +58,7 @@ const Table = (()=>{
   html body #tb-screen #tb-box .tb-share .rsh-ic{flex:none;width:46px;height:46px;border-radius:13px;border:0;background:#FF8A1E;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #D96C0B;padding:0}
   html body #tb-screen #tb-box .tb-share .rsh-ic:active,html body #tb-screen #tb-box .tb-share .rsh-chip:active{transform:translateY(2px);box-shadow:none}
   html body #tb-screen #tb-box .tb-share .rsh-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  html body #tb-screen #tb-box .tb-share .rsh-row.one{grid-template-columns:1fr}
   html body #tb-screen #tb-box .tb-share .rsh-chip{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;padding:6px 10px 6px 12px;border-radius:12px;border:1.5px solid rgba(255,138,30,.55);background:rgba(255,255,255,.92);color:#1D2A4A;font:700 14.5px inherit;font-family:inherit;cursor:pointer;min-width:0;box-shadow:0 2px 0 rgba(255,138,30,.3)}
   html body #tb-screen #tb-box .tb-share .rsh-chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html body #tb-screen #tb-box .tb-share .rsh-chip svg{flex:none;color:#E87510}
@@ -617,7 +618,7 @@ const Table = (()=>{
       if(people.length+LB.length>CFG.maxPlayers) LB=LB.slice(0,Math.max(0,CFG.maxPlayers-people.length));
       const early=SCHED&&SCHED.at>Date.now();
       box(`<div class="tb-lobby"><div class="tb-share"><div class="rsh-top"><span class="rsh-lb">Mã phòng</span><div class="tb-code">${esc(CODE)}</div><button type="button" class="rsh-ic" id="l-cpcode" title="Sao chép mã phòng" aria-label="Sao chép mã phòng">${CPI}</button></div>
-        <div class="rsh-row"><button type="button" class="rsh-chip" id="l-cplink" title="Sao chép link phòng"><span class="t">Link</span>${CPI}</button><button type="button" class="rsh-chip" id="l-copy" title="Sao chép lời mời"><span class="t">Lời mời</span>${CPI}</button></div></div>
+        <div class="rsh-row one"><button type="button" class="rsh-chip" id="l-copy" title="Sao chép lời mời kèm link phòng"><span class="t">Link mời bạn bè</span>${CPI}</button></div></div>
         ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
         ${optHtml('l')}
@@ -625,8 +626,8 @@ const Table = (()=>{
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
-      $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời'); };
-      $('#l-cpcode').onclick=e=>{ cpFx(e.currentTarget); copyTxt(CODE,'Đã sao chép mã phòng '+CODE); }; $('#l-cplink').onclick=e=>{ cpFx(e.currentTarget); copyTxt(inviteLink(),'Đã sao chép link phòng'); };
+      $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời kèm link, dán vào Zalo/Messenger để gửi'); };
+      $('#l-cpcode').onclick=e=>{ cpFx(e.currentTarget); copyTxt(CODE,'Đã sao chép mã phòng '+CODE); };
       $('#l-start').onclick=()=>hostStart(); $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${schBlock}${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. ${sch&&sch.at>Date.now()?'Đến giờ hẹn chủ phòng sẽ bắt đầu ván.':'Chờ chủ phòng bắt đầu…'}</p><div class="spin"></div>`:(sch&&sch.at?'<p class="sub" style="text-align:center">Chủ phòng chưa vào. Bạn cứ ở đây chờ, đến giờ hẹn chủ phòng vào là bắt đầu được.</p>':'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>')}
