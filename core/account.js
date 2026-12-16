@@ -513,7 +513,7 @@
 
   /* ---------- online qua MQTT ---------- */
   function presence(){ const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,since:P.since,game:P.gameTitle||null,ts:Date.now()}); }
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,since:P.since,game:P.gameTitle||null,gid:P.gameId||null,ts:Date.now()}); }
   function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
   function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); }
   function invite(id){ const o=P.online[id]; if(!o||!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
@@ -727,7 +727,8 @@
   /* ---------- nút nổi ---------- */
   function topFr(){ const tb=document.querySelector('.tb-top'); if(!tb) return; let b=document.getElementById('pbg-topfr'); if(!b){ b=document.createElement('button'); b.className='tbtn'; b.id='pbg-topfr'; b.title='Bạn bè, online, lời mời'; b.onclick=()=>openDr(P.user?'fr':'on'); const ref=document.getElementById('tb-sound'); tb.insertBefore(b,ref||null); }
     const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length+(P.noteNew||0); b.setAttribute('aria-label','Bạn bè'); b.innerHTML=((window.TB_ICO&&window.TB_ICO.friends)||'Bạn bè')+(inc?`<span class="bd">${inc>9?'9+':inc}</span>`:''); }
-  let lastRel=''; function fab(){ try{ try{ topFr(); }catch(e){} const k=JSON.stringify(Object.entries(P.friends).map(([a,b])=>a+b.status))+(P.user?P.user.uid:''); if(k!==lastRel){ lastRel=k; window.dispatchEvent(new Event('pbg-rel')); } }catch(e){} try{ hubSide(); }catch(e){} try{ const inv=document.getElementById('l-inv'); if(inv&&!inv.contains(document.activeElement)) P.renderInvite(inv); }catch(e){} const f=$('#pbg-fab'); if(!f) return; const pr=P.prof; f.querySelector('.av').innerHTML=pr?(PBGav(pr.avatar)?`<img src="${esc(PBGav(pr.avatar))}">`:esc(pr.avatar||'👤')):'👤';
+  let liveT=0; function liveEv(){ if(liveT) return; liveT=setTimeout(()=>{ liveT=0; try{ window.dispatchEvent(new Event('pbg-online')); }catch(e){} },400); }
+  let lastRel=''; function fab(){ liveEv(); try{ try{ topFr(); }catch(e){} const k=JSON.stringify(Object.entries(P.friends).map(([a,b])=>a+b.status))+(P.user?P.user.uid:''); if(k!==lastRel){ lastRel=k; window.dispatchEvent(new Event('pbg-rel')); } }catch(e){} try{ hubSide(); }catch(e){} try{ const inv=document.getElementById('l-inv'); if(inv&&!inv.contains(document.activeElement)) P.renderInvite(inv); }catch(e){} const f=$('#pbg-fab'); if(!f) return; const pr=P.prof; f.querySelector('.av').innerHTML=pr?(PBGav(pr.avatar)?`<img src="${esc(PBGav(pr.avatar))}">`:esc(pr.avatar||'👤')):'👤';
     f.querySelector('.nm').textContent=P.user?(pr&&pr.name||'…'):'Đăng nhập'; f.querySelector('.on').textContent=Object.keys(P.online).length;
     const n=incoming().length+(P.unread||0), bd=f.querySelector('.bd'); bd.textContent=n; bd.style.display=n?'inline-flex':'none'; }
 
@@ -767,6 +768,7 @@
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
+    if(IS_GAME){ const m=location.pathname.match(/\/games\/([\w-]+)/); P.gameId=m?m[1]:null; }
     const unGate=()=>{ const g=document.getElementById('pbg-gate'); if(g) g.remove(); document.body.classList.remove('pbg-locked'); LOCK=false; };
     if(IS_GAME){ const g=document.createElement('div'); g.id='pbg-gate'; g.innerHTML=`<img src="${ROOT}brand/logo.webp" alt=""><span>Đang kiểm tra đăng nhập…</span>`; document.body.appendChild(g); document.body.classList.add('pbg-locked'); setTimeout(()=>{ if(!P.fbOK) unGate(); },12000); }
     mqttStart();

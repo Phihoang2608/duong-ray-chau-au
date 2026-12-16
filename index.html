@@ -683,6 +683,15 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 #gMenu .mi{width:22px;text-align:center}
 .g-body p{color:var(--slate);font-size:14px}
 .g-tag{font-size:12.5px}
+/* người đang chơi game này: tối đa 3 avatar ở góc trên trái ảnh game */
+.g-live{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(20,12,8,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:auto;cursor:default}
+.g-live .gl-av{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#F6E7C8;display:grid;place-items:center;overflow:hidden;font-size:14px;line-height:1;margin-left:-8px;flex:none}
+.g-live .gl-av:first-child{margin-left:0}
+.g-live .gl-av img{width:100%;height:100%;object-fit:cover;display:block}
+.g-live .gl-n{margin-left:6px;color:#fff;font:700 11.5px/1 "Be Vietnam Pro",sans-serif;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.g-live .gl-n::before{content:"";width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:glPulse 1.8s infinite}
+@keyframes glPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@media (max-width:640px){.g-live{left:6px;top:6px;padding:2px 6px 2px 2px}.g-live .gl-av{width:22px;height:22px;font-size:12px;margin-left:-7px}.g-live .gl-n{font-size:10.5px;margin-left:4px}}
 
 /* ===== sidebar phải kiểu game: icon dọc, click bung panel ===== */
 .rr-ic{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;border:0;background:#F6F1E8;color:#2D1E0E;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .2s;box-shadow:0 1px 2px rgba(29,42,74,.06),0 3px 8px rgba(29,42,74,.08)}
@@ -1233,6 +1242,25 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
 .fsk-note-h{font:800 14px "Baloo 2","Be Vietnam Pro",sans-serif;color:#7A4A00;margin:0 0 7px}
 .fsk-note ul{margin:0;padding-left:20px}
 .fsk-note li{font:600 12.5px "Be Vietnam Pro",sans-serif;color:#64728F;line-height:1.55;margin-bottom:3px}
+.rkg-src{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.rkg-s{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#FFFCF6;border:1.5px solid #F0DDB8;border-radius:14px}
+.rkg-i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:linear-gradient(#FFE7B0,#F5C66A);color:#7A4A00}
+.rkg-s b{display:block;font:800 13.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#4A2A00}
+.rkg-s small{display:block;font:600 12px/1.45 "Be Vietnam Pro",sans-serif;color:#64728F;margin-top:2px}
+.rkg-g{margin:0 0 10px;padding:11px 12px;border-radius:14px;background:#fff;border:1.5px solid #EFE3CC}
+.rkg-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px}
+.rkg-x{flex:none;min-width:46px;text-align:center;padding:3px 8px;border-radius:999px;font:800 13px/1.2 "Baloo 2","Be Vietnam Pro",sans-serif;color:#fff}
+.rkg-gh b{font:800 13.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#4A2A00}
+.rkg-gh small{flex-basis:100%;font:600 11.5px/1.4 "Be Vietnam Pro",sans-serif;color:#8A7550}
+.rkg-ls{display:flex;flex-wrap:wrap;gap:6px}
+.rkg-c{padding:4px 10px;border-radius:999px;font:600 12px/1.3 "Be Vietnam Pro",sans-serif;background:#F7F1E6;color:#4A3A20;border:1px solid #EADCC2}
+.rkg-g.g15{border-color:#F3C35A;background:linear-gradient(#FFF8E6,#fff)}.g15 .rkg-x{background:linear-gradient(#F7B733,#E08A00)}
+.g125 .rkg-x{background:linear-gradient(#5BA8F0,#2A6FDB)}
+.g1 .rkg-x{background:linear-gradient(#6ACB8A,#2E9B5A)}
+.g075 .rkg-x{background:linear-gradient(#A9B4C8,#7C889E)}
+.g05 .rkg-x{background:linear-gradient(#C2A98A,#94785A)}
+.rkg-g.g0{background:#F6F6F8;border-style:dashed;border-color:#D5D8E0}.g0 .rkg-x{background:#9AA1AE}.g0 .rkg-c{background:#EDEEF2;color:#6B7280;border-color:#DFE1E7}
+@media (max-width:640px){.rkg-src{grid-template-columns:1fr;gap:8px}.rkg-s{padding:10px}.rkg-c{font-size:11.5px;padding:3px 9px}}
 .fsk-empty{padding:30px 20px;text-align:center;font:600 13px "Be Vietnam Pro",sans-serif;color:#8A6A30;background:#FFFCF6;border:1.5px dashed #F0DDB8;border-radius:14px}
 @media (max-width:420px){
   .fskms-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1915,6 +1943,22 @@ function drawCats(){ const cnt=k=>GAMES.filter(g=>g.ready&&(k==='all'||catOf(g.i
   $('#gCats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ GCAT=b.dataset.cat; try{ localStorage.setItem('pbg-gcat',GCAT); }catch(e){} drawCats(); renderGames(curQ()); }); }
 const curQ=()=>($('#gSearch').value||$('#searchGame').value||'');
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+/* người đang chơi: tối đa 3 avatar ở góc ảnh game (lấy từ danh sách online, khớp theo id game; bản cũ chưa có id thì khớp theo tên) */
+function drawLive(){ const P=window.PBG; if(!P||!P.online) return; const me=P.myId, myU=P.user&&P.user.uid, now=Date.now(), by={};
+  const T=GAMES.filter(g=>g.ready).map(g=>({id:g.id,t:norm(g.title)})).sort((a,b)=>b.t.length-a.t.length);
+  Object.entries(P.online).forEach(([k,o])=>{ if(!o||k===me||(myU&&o.uid===myU)||now-(o.ts||0)>200000) return;
+    let id=o.gid&&GAMES.some(g=>g.id===o.gid)?o.gid:null;
+    if(!id&&o.game){ const n=norm(o.game); const h=T.find(x=>n.startsWith(x.t)); if(h) id=h.id; }
+    if(!id) return; const L=by[id]=by[id]||[]; if(!L.some(x=>o.uid&&x.uid===o.uid)) L.push(o); });
+  document.querySelectorAll('.g-card[data-gid]').forEach(c=>{ const cv=c.querySelector('.g-cover'); if(!cv) return; let el=cv.querySelector('.g-live'); const L=by[c.dataset.gid]||[];
+    if(!L.length){ if(el) el.remove(); return; }
+    L.sort((a,b)=>(b.uid?1:0)-(a.uid?1:0)||(a.since||0)-(b.since||0));
+    const av=o=>{ const u=window.PBGav&&PBGav(o.av); return `<span class="gl-av" title="${esc(o.name||'Người chơi')}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(o.av||'👤')}</span>`; };
+    const nm=L.slice(0,3).map(o=>o.name||'Người chơi').join(', ')+(L.length>3?' và '+(L.length-3)+' người khác':'');
+    const h=L.slice(0,3).map(av).join('')+`<span class="gl-n">${L.length} đang chơi</span>`;
+    if(!el){ el=document.createElement('div'); el.className='g-live'; cv.appendChild(el); }
+    if(el.innerHTML!==h) el.innerHTML=h; el.title=nm+' đang chơi'; el.setAttribute('aria-label',nm+' đang chơi'); }); }
+addEventListener('pbg-online',drawLive);
 function renderGames(q=''){
   q=norm(q.trim());
   const F=favs();
@@ -1929,6 +1973,7 @@ function renderGames(q=''){
     const groups=CATS.map(c=>({c,gs:list.filter(g=>c.ids.includes(g.id))})).concat([{c:{n:'Sắp ra mắt',d:'Đang hoàn thiện'},gs:list.filter(g=>catOf(g.id)==='khac')}]).filter(x=>x.gs.length);
     $('#gameList').innerHTML=groups.map(x=>`<div class="g-group"><div class="g-gh"><h3>${x.c.n}</h3><span>${x.c.d}</span></div><div class="games-grid">${x.gs.map(g=>card(g,F.includes(g.id))).join('')}</div></div>`).join('');
   } else $('#gameList').innerHTML=`<div class="games-grid">${list.map(g=>card(g,F.includes(g.id))).join('')}</div>`;
+  try{ drawLive(); }catch(e){}
 }
 
 function openGame(id,act){
