@@ -201,10 +201,10 @@ const NJUI=(()=>{
     if(showHouse&&myH){
       const hasR=S.house.some(x=>x==='R');
       let tx='';
-      if(myH[0]==='C') tx='Bạn thuộc <b>Nhà Hạc (đỏ)</b>. Hãy phối hợp cùng Hạc để hạ phe <b>Sen (xanh)</b>.';
-      else if(myH[0]==='L') tx='Bạn thuộc <b>Nhà Sen (xanh)</b>. Hãy phối hợp cùng Sen để hạ phe <b>Hạc (đỏ)</b>.';
-      else tx='Bạn là <b>Lãng Khách (tím)</b>. Không thuộc Nhà nào — sống sót đến sáng là thắng điểm.';
-      if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách (tím)</b>.';
+      if(myH[0]==='C') tx='Bạn thuộc <b>Nhà Hạc</b>, giết phe <b>Sen</b>.';
+      else if(myH[0]==='L') tx='Bạn thuộc <b>Nhà Sen</b>, giết phe <b>Hạc</b>.';
+      else tx='Bạn là <b>Lãng Khách</b>, không thuộc Nhà nào. Sống sót đến sáng là thắng điểm.';
+      if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách</b>.';
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
