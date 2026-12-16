@@ -900,10 +900,12 @@ const Table = (()=>{
     } else { S=null; lobby(); }
   }
   /* Máy đánh thay, hết giờ, nhịp game */
+  let holdSync=0;
   setInterval(()=>{
     if (!S || MODE==='client' || MODE==='watcher') { if(S) CFG.render && CFG.tickView && CFG.tickView(S,ME,API); return; }
     let ch=false; const t=now();
     if (S.diceUntil && t<S.diceUntil){ CFG.tickView && CFG.tickView(S,ME,API); return; }
+    if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>1500){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
     if (CFG.tick && CFG.tick(S,t)) ch=true;
     const who=CFG.whoActs(S)||[];
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
@@ -989,12 +991,16 @@ const Table = (()=>{
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
   function rejoinChk(){ selfChk(); migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
   /* Đổi xu lấy phỉnh khi vào phòng: {t:'buyin',c} với c ∈ 10,20,50,100,200,500 xu (1 xu = 100 phỉnh, bàn phát sẵn 1000). */
-  const BUYIN=[10,20,50,100,200,500];
+  const BUYIN=[10,20,50,100,200,500], BUY_HOLD=45000;
+  function buyHold(S,t){ const w=S&&S.bin&&S.bin._w; if(!w) return false; return Object.keys(w).some(k=>!S.bin[k]&&t-w[k]<BUY_HOLD); }
   function buyinWrap(cfg){ if(cfg.__bw||!cfg.apply||!cfg.newGame) return; cfg.__bw=1; const ap=cfg.apply, ng=cfg.newGame;
     cfg.newGame=function(seats,t,prev){ const S=ng.apply(this,arguments); if(S&&S.tid&&(Array.isArray(S.chips)||Array.isArray(S.coins))) S.bin=(prev&&prev.bin&&prev.tid===S.tid)?prev.bin:{}; return S; };
-    cfg.apply=function(S,seat,a,t){ if(a&&a.t==='buyin'){ const arr=S&&(Array.isArray(S.chips)?S.chips:S.coins), p=S&&S.seats&&S.seats[seat];
+    cfg.apply=function(S,seat,a,t){
+      /* người chơi đang mở bảng đổi xu: tạm dừng bàn (tối đa BUY_HOLD) để đồng hồ không chạy, máy không lật bài thay */
+      if(a&&a.t==='bwait'){ const p=S&&S.seats&&S.seats[seat]; if(!p||p.bot||!S.bin) return false; const k=p.pid||('s'+seat); if(S.bin[k]) return false; const w=S.bin._w=S.bin._w||{}; if(w[k]) return false; w[k]=t; return true; }
+      if(a&&a.t==='buyin'){ const arr=S&&(Array.isArray(S.chips)?S.chips:S.coins), p=S&&S.seats&&S.seats[seat];
         if(!arr||!p||p.bot||!S.bin||BUYIN.indexOf(a.c)<0) return false; const k=p.pid||('s'+seat); if(S.bin[k]) return false;
-        const add=a.c*100-1000; S.bin[k]=a.c; arr[seat]+=add;
+        const add=a.c*100-1000; S.bin[k]=a.c; arr[seat]+=add; if(S.bin._w) delete S.bin._w[k];
         const bb=S.bin._bot||0; if(add>bb){ S.seats.forEach((q,i)=>{ if(q.bot) arr[i]+=add-bb; }); S.bin._bot=add; }
         if(Array.isArray(S.log)) S.log.unshift(p.name+' đổi '+a.c+' xu lấy '+(a.c*100)+' phỉnh.'); return true; }
       return ap.apply(this,arguments); }; }

@@ -1217,7 +1217,7 @@
   const OUT_MAX=1000;
   function outUsed(g){ return g.bout&&g.bout.d===dayKey()?(+g.bout.n||0):0; }
   function outLeft(g){ return Math.max(0,OUT_MAX-outUsed(g)); }
-  let betApi=null, betSaveT=0, betTm=null;
+  let betApi=null, betSaveT=0, betTm=null, binWait=null;
   function betSettle(){ const g=G(), T=g.tbl; if(!T) return 0; g.tbl=null;
     const back=Math.round(Math.max(0,T.chips||0)/PH), cr=(T.bot&&back>T.buy)?T.buy+Math.floor((back-T.buy)/3):back;
     g.tset=[T.id].concat((g.tset||[]).filter(x=>x!==T.id)).slice(0,8);
@@ -1236,12 +1236,13 @@
     if(!T){ const me=S.seats[ME], bk=me.pid||('s'+ME), got=S.bin?S.bin[bk]:0, MIN=BUYS[0];
       if(S.bin&&!got&&!(binAsk&&binAsk.tid===tid&&NOW()-binAsk.t>5000)&&g.xu>=MIN&&dayLeft(g)>=MIN){
         if(binAsk&&binAsk.tid===tid) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Đang đổi ${binAsk.c} xu lấy phỉnh…</h3></div></div>`;
+        if(binWait!==tid&&o.api&&o.api.act){ binWait=tid; setTimeout(()=>{ try{ o.api.act({t:'bwait'}); }catch(e){} },0); }
         return `<div class="pj-bblk"><div class="bx pj-buy">${IC('i-coin',56)}<h3>Bạn muốn đổi bao nhiêu xu thành phỉnh?</h3><p>1 xu = 100 phỉnh. Ví đang có <b>${g.xu} xu</b>. Hôm nay còn đổi được <b>${dayLeft(g)}/${DAY_MAX} xu</b>.</p><div class="pj-buys">${BUYS.map(c=>{ const ok=g.xu>=c&&dayLeft(g)>=c; return `<button class="pj-buyb" data-bet-buy="${c}" ${ok?'':'disabled'}><b>${c} xu</b><span>${(c*PH).toLocaleString('vi-VN')} phỉnh</span></button>`; }).join('')}</div><p class="pj-buyn">Rời bàn, phỉnh còn lại sẽ được đổi về xu.</p></div></div>`; }
       const cost=got&&binAsk&&binAsk.tid===tid?got:Math.round(chips/PH); binAsk=null;
       if(g.xu<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Chưa đủ xu để vào bàn</h3><p>Vào bàn cần <b>${cost} xu</b> để đổi ${chips} phỉnh (1 xu = 100 phỉnh). Bạn đang có ${g.xu} xu.</p><p>Nhận 50 xu mỗi ngày khi đăng nhập, hoặc chơi các game khác để kiếm thêm.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
       if(dayLeft(g)<cost) return `<div class="pj-bblk"><div class="bx">${IC('i-coin',64)}<h3>Hết hạn mức đổi xu hôm nay</h3><p>Mỗi ngày chỉ được đổi tối đa <b>${DAY_MAX} xu</b> sang phỉnh. Hôm nay bạn đã đổi <b>${dayUsed(g)} xu</b>, vào bàn này cần thêm ${cost} xu.</p><p>Hạn mức sẽ được làm mới vào ngày mai. Bạn vẫn chơi được các game không dùng phỉnh.</p><a class="pj-ok" href="${ROOT}index.html">Về sảnh</a></div></div>`;
       wallet(-cost,'Vào bàn '+o.name+' ('+chips+' phỉnh)'); dayAdd(g,cost); T=g.tbl={id:tid,name:o.name,buy:cost,chips,bot,at:NOW(),path:location.pathname}; save(); refresh();
-      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+chips+' phỉnh. Hôm nay còn đổi vào được '+dayLeft(G())+'/'+DAY_MAX+' xu, đổi ra được '+outLeft(G())+'/'+OUT_MAX+' xu.'),300); }
+      setTimeout(()=>P.toast&&P.toast('Đã đổi '+cost+' xu lấy '+(cost*PH).toLocaleString('vi-VN')+' phỉnh. Hôm nay còn đổi vào được '+dayLeft(G())+'/'+DAY_MAX+' xu, đổi ra được '+outLeft(G())+'/'+OUT_MAX+' xu.'),300); }
     if(T.pend){ if(chips>=T.pend.c+REBUY){ wallet(-RB_XU,'Mua thêm '+REBUY+' phỉnh ('+o.name+')'); dayAdd(g,RB_XU); T.buy+=RB_XU; T.pend=null; save(); refresh(); } else if(NOW()-T.pend.t>20e3) T.pend=null; }
     T.bot=T.bot&&bot; if(T.chips!==chips){ T.chips=chips; T.at=NOW(); betSaveSoon(); } else if(NOW()-T.at>60e3){ T.at=NOW(); betSaveSoon(); }
     if(chips<o.min) return `<div class="pj-bbar"><span>Bạn đã hết phỉnh. Ví còn <b>${g.xu} xu</b>.</span>${T.pend?'<span>Đang mua…</span>':dayLeft(g)<RB_XU?`<span>Hôm nay đã đổi đủ ${DAY_MAX} xu, mai mới đổi tiếp được.</span>`:(g.xu>=RB_XU?`<button class="pj-ok sm" data-bet-rebuy>Mua ${REBUY} phỉnh (${RB_XU} xu) · hôm nay còn ${dayLeft(g)} xu</button>`:`<a class="pj-ok sm" href="${ROOT}index.html">Hết xu, về sảnh</a>`)}</div>`;
