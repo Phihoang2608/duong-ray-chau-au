@@ -668,6 +668,21 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 
 /* Thanh điện thoại: mặc định ẩn, chỉ hiện trong media query mobile */
 .mb-top,.mb-tst,.mb-search{display:none}
+
+/* Bỏ ô search trên top bar desktop, chỉ giữ 1 ô search trong Kho trò chơi.
+   Chuyển form "Mã phòng + Vào phòng" xuống ngay dưới ô search Kho. */
+@media (min-width:768px){
+  header.topbar .search-bar,header.topbar #searchGame{display:none!important}
+  header.topbar .quick-join-form#joinForm{display:none!important}
+}
+/* Kiểu form Vào phòng khi nằm trong khối Kho (dưới ô search) */
+.g-tools .quick-join-form{display:flex;gap:8px;align-items:center;margin:10px 0 0;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.g-tools .quick-join-form input{flex:1;min-width:120px;border:0;outline:0;background:transparent;font:600 14px var(--body);color:var(--ink);padding:8px 10px}
+.g-tools .quick-join-form input::placeholder{color:#94A3B8;font-weight:500}
+.g-tools .quick-join-form input#name{max-width:170px;border-right:1px solid var(--line)}
+.g-tools .quick-join-form .btn-pill{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:800 13.5px var(--body);cursor:pointer;flex:0 0 auto}
+.g-tools .quick-join-form .btn-pill:hover{background:var(--orange-d)}
+body.logged-in .g-tools .quick-join-form input#name{display:none}
 /* ========= REDESIGN MOBILE (<768px) ========= */
 @media (max-width:767px){
   /* grid chỉ còn main */
@@ -2059,11 +2074,27 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 
 <script>
 (function(){
-  if(innerWidth>=768) return;
-  function move(){ const f=document.getElementById('joinForm'); const top=document.querySelector('.mb-top'); if(f&&top&&top.nextSibling!==f) top.parentNode.insertBefore(f,top.nextSibling.nextSibling); }
-  move(); setTimeout(move,300); setTimeout(move,1000);
-  /* ẩn chat fab dù render muộn */
-  const cssE=document.createElement('style'); cssE.textContent='@media(max-width:767px){#pbg-fab,.pbg-fab,.chat-fab,.messenger-btn,[id*="chat"][class*="fab"]{display:none!important}}'; document.head.appendChild(cssE);
+  /* Trên MOBILE: đặt joinForm ngay sau mb-top. Trên DESKTOP: đặt joinForm ngay sau ô search Kho. */
+  function moveJoinForm(){
+    const f=document.getElementById('joinForm'); if(!f) return;
+    if(innerWidth<768){
+      const top=document.querySelector('.mb-top');
+      if(top && f.parentNode!==top.parentNode) top.parentNode.insertBefore(f, top.nextSibling);
+      f.classList.remove('in-kho');
+    } else {
+      const search=document.querySelector('.g-tools .g-search');
+      if(search && f.parentNode!==search.parentNode){
+        search.parentNode.insertBefore(f, search.nextSibling);
+      }
+      f.classList.add('in-kho');
+    }
+  }
+  moveJoinForm(); setTimeout(moveJoinForm,300); setTimeout(moveJoinForm,1000);
+  window.addEventListener('resize',moveJoinForm);
+  if(innerWidth<768){
+    /* ẩn chat fab dù render muộn */
+    const cssE=document.createElement('style'); cssE.textContent='@media(max-width:767px){#pbg-fab,.pbg-fab,.chat-fab,.messenger-btn,[id*="chat"][class*="fab"]{display:none!important}}'; document.head.appendChild(cssE);
+  }
 })();
 </script>
 
