@@ -12,5 +12,6 @@ S.alive=S.alive.map(()=>true);
 const api={esc:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),me:()=>0,now:()=>Date.now(),mode:()=>'host',toast:()=>{},act:()=>{},avatar:()=>'',rematch:()=>{}};
 NJUI.render(S,0,api);
 setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
-  if(F!=null) setTimeout(()=>{ document.getAnimations().forEach(a=>a.pause()); document.title='frozen '+F; },+F); },400);
+  const t0=Date.now();
+  if(F!=null) setTimeout(()=>{ const ft=t0+(+F); Date.now=()=>ft; const st=document.createElement('style'); st.textContent='.nj-sw,.nj-bl,.nj-st.hit .nj-hf,.nj-st.hit .av,.nj-bn{animation-play-state:paused!important}'; document.head.appendChild(st); NJUI.render(S,0,api); document.title='frozen '+F; },+F); },400);
 </script></body></html>

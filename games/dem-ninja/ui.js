@@ -161,11 +161,11 @@ const NJUI=(()=>{
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;
-    const dead=S.seats.map((p,i)=>i).filter(i=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<2600; });
+    /* Báo "đã bị hạ" chỉ khi mũi kiếm đã chạm (sau HIT ms) */ const dead=S.seats.map((p,i)=>i).filter(i=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0>=HIT&&now-t0<2600+HIT; });
     const pk=ak+':'+S.stage+':'+(S.stage==='night'?(S.sub==='mind'?'m':S.ph):''); if(phT[pk]==null) phT[pk]=now;
     const acts=!over&&ME>=0&&NJ.whoActs(S).includes(ME);
     if(over){ ttl='Ván kết thúc'; tx=S.lg[0]||''; }
-    else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã bị hạ!'; tx=S.pub[0]||''; wait=2600-(now-Math.max(...dead.map(i=>slT[ak+':'+i]))); }
+    else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã bị hạ!'; tx=S.pub[0]||''; wait=2600+HIT-(now-Math.max(...dead.map(i=>slT[ak+':'+i]))); }
     else if(acts){ kind='turn'; ttl='Đến lượt bạn'; const st=S.stage;
       tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Chọn lá '+NJ.PN[NJ.PH[S.ph]]+' muốn đánh ra (hoặc không đánh)':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
     /* Tên pha đã có ở thanh tiêu đề trên cùng ⇒ thanh này chỉ hiện tin mới (ai đánh gì, ai chết, ai thắng), không lặp lại tên pha */
