@@ -966,6 +966,94 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
 .me-mt .mck{display:none}
 
 /* Mobile 1 cột — trang "Tôi" gọn: Hồ sơ → Hằng ngày → Thống kê → Lối tắt, các khung cách đều 12px */
+/* ===== TRANG TRI KỶ ===== */
+.fsk-page{display:none}
+body.view-frsk .fsk-page,body.view-frsk .fsk-page[hidden]{display:block!important}
+body.view-frsk>header,body.view-frsk>main,body.view-frsk .hero,body.view-frsk #mePage,body.view-frsk .seo-about,body.view-frsk .tb-top,body.view-frsk #socialArea,body.view-frsk #rkHub,body.view-frsk #shopView{display:none!important}
+body.view-frsk #pbg-fab,body.view-frsk #msr-bub{display:none!important}
+.fsk-page{padding:0;background:linear-gradient(180deg,#FFF9EE 0%,#FFF4E0 60%,#FFE9C9 100%);min-height:100vh}
+
+/* Badge huy chương */
+.fs-bdg{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid;flex-shrink:0;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.fs-bdg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.45) 0%,transparent 55%);pointer-events:none}
+.fs-bdg img{display:block;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.fs-bdg.lk{filter:grayscale(.9) brightness(.6);opacity:.55}
+.fs-bdg.fs0{background:radial-gradient(circle at 35% 30%,#D9D9D9,#8B8B8B);border-color:#EAEAEA}
+.fs-bdg.fs2{background:radial-gradient(circle at 35% 30%,#9ACBF0,#3B6B99);border-color:#C7E3F5}
+.fs-bdg.fs3{background:radial-gradient(circle at 35% 30%,#FFB97A,#C25A00);border-color:#FFD7A8}
+.fs-bdg.fs5{background:radial-gradient(circle at 35% 30%,#9EE4CB,#17916B);border-color:#C8F2DF}
+.fs-bdg.fs7{background:radial-gradient(circle at 35% 30%,#D8B084,#8B5A2B);border-color:#ECCFA8}
+.fs-bdg.fs10{background:radial-gradient(circle at 35% 30%,#8EC5FF,#2A6ED6);border-color:#BFDDFF}
+.fs-bdg.fs14{background:radial-gradient(circle at 35% 30%,#CC8E8E,#6E2A2A);border-color:#E3B1B1}
+.fs-bdg.fs21{background:radial-gradient(circle at 35% 30%,#FFA0C0,#C83B7A);border-color:#FFC6DC}
+.fs-bdg.fs30{background:radial-gradient(circle at 35% 30%,#E8BE5A,#8B4513);border-color:#F4D77A}
+.fs-bdg.fs50{background:radial-gradient(circle at 35% 30%,#C9A0DC,#5B2A82);border-color:#DCC0EB}
+.fs-bdg.fs100{background:radial-gradient(circle at 35% 30%,#FFD86B,#B8860B);border-color:#FFF0A8;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.55),0 0 24px rgba(255,200,60,.4);animation:fsGlow 2.4s ease-in-out infinite}
+@keyframes fsGlow{0%,100%{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.55),0 0 24px rgba(255,200,60,.4)}50%{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.75),0 0 40px rgba(255,210,80,.75)}}
+
+/* Header "Hành trình Tri Kỷ" */
+.fskh{margin:8px 0 14px;padding:18px 18px 16px;border-radius:20px;background:linear-gradient(160deg,#7F1A21 0%,#4a0d12 100%);color:#FFF4CC;box-shadow:0 6px 20px rgba(80,15,20,.3);position:relative;overflow:hidden}
+.fskh::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(255,215,100,.25),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(255,150,100,.15),transparent 50%);pointer-events:none}
+.fskh-t{position:relative;display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.fskh-t b{font:800 22px "Baloo 2","Be Vietnam Pro",sans-serif;color:#FFD86B;letter-spacing:.3px}
+.fskh-t small{font:600 12.5px "Be Vietnam Pro",sans-serif;color:#F2CF94;opacity:.9}
+.fskh-you{position:relative;display:flex;gap:16px;align-items:center}
+.fskh-y{flex:1;min-width:0}
+.fskh-dh{font:800 24px "Baloo 2","Be Vietnam Pro",sans-serif;color:#FFD86B;line-height:1.15;margin-bottom:3px}
+.fskh-sub{font:600 13px "Be Vietnam Pro",sans-serif;color:#FFF4CC;opacity:.9}
+.fskh-sub b{color:#FFE4A0;font-weight:800}
+.fskh-bar{height:11px;margin:8px 0 5px;border-radius:7px;background:rgba(0,0,0,.3);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.fskh-bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#FFC24A,#FF7A00,#FFC24A);box-shadow:0 0 10px rgba(255,180,0,.8);animation:fskShim 2.2s linear infinite;background-size:200% 100%}
+@keyframes fskShim{0%{background-position:0% 0}100%{background-position:200% 0}}
+.fskh-nx{font:700 12.5px "Be Vietnam Pro",sans-serif;color:#FFE4A0}
+.fskh-nx b{color:#FFF}
+.fskh-nx.fskh-max{font-size:14px;color:#FFD86B}
+
+/* Danh sách bạn bè đang cùng chuỗi */
+.fsks{margin:0 0 14px}
+.fsks-h{font:800 15px "Baloo 2","Be Vietnam Pro",sans-serif;color:#7A4A00;margin:14px 2px 10px;display:flex;align-items:baseline;gap:8px}
+.fsks-h small{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#A27A3A;font-weight:600}
+.fskf{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:9px;background:#FFFCF6;border:1.5px solid #F0DDB8;border-radius:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.fskf-b{flex:1;min-width:0}
+.fskf-nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fskf-nm b{font:800 15px "Be Vietnam Pro",sans-serif;color:#1D2A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.fskf-ok{font:700 11.5px "Be Vietnam Pro",sans-serif;color:#C25A00;background:#FFF3C9;padding:2px 8px;border-radius:999px}
+.fskf-wt{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#8A6A30;background:#F8EACB;padding:2px 8px;border-radius:999px}
+.fskf-tl{font:700 13px "Be Vietnam Pro",sans-serif;color:#7A4A00;margin:3px 0 5px}
+.fskf-tl b{color:#C25A00;font-size:14px}
+.fskf-bar{height:8px;border-radius:6px;background:#F1E6CF;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.fskf-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC24A,#FF7A00)}
+.fskf-nx{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin-top:5px}
+.fskf-nx b{color:#C25A00;font-weight:800}
+
+/* Lưới 10 mốc danh hiệu */
+.fskms{margin:14px 0 16px;padding:16px 14px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94;border-radius:18px}
+.fskms-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:4px}
+.fskm{padding:12px 10px 10px;background:#fff;border:1.5px solid #F0DDB8;border-radius:14px;text-align:center;position:relative;transition:transform .15s}
+.fskm.ok{background:linear-gradient(180deg,#FFF9E8,#FFF0C6);border-color:#E8BE5A;box-shadow:0 3px 10px rgba(200,140,40,.2)}
+.fskm.now{outline:3px solid #FF7A00;outline-offset:-2px;box-shadow:0 0 0 2px #FFC24A,0 4px 14px rgba(255,140,0,.35)}
+.fskm:hover{transform:translateY(-2px)}
+.fskm .fs-bdg{margin:0 auto 7px}
+.fskm-ttl{font:800 13.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#1D2A4A;line-height:1.15;margin-bottom:2px}
+.fskm.ok .fskm-ttl{color:#7A4A00}
+.fskm-day{font:700 11.5px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin-bottom:5px}
+.fskm-rw{font:600 10.5px "Be Vietnam Pro",sans-serif;color:#64728F;line-height:1.3}
+.fskm-tag{margin-top:6px;padding:3px 7px;border-radius:999px;font:700 10.5px "Be Vietnam Pro",sans-serif;color:#2E9E5B;background:#EAF7EE;display:inline-block}
+.fskm-tag.now{color:#fff;background:linear-gradient(180deg,#FFA23A,#FF7A00)}
+
+/* Ghi chú luật */
+.fsk-note{margin:0 0 30px;padding:14px 16px;background:#FFFCF6;border:1.5px solid #F0DDB8;border-radius:14px}
+.fsk-note-h{font:800 14px "Baloo 2","Be Vietnam Pro",sans-serif;color:#7A4A00;margin:0 0 7px}
+.fsk-note ul{margin:0;padding-left:20px}
+.fsk-note li{font:600 12.5px "Be Vietnam Pro",sans-serif;color:#64728F;line-height:1.55;margin-bottom:3px}
+.fsk-empty{padding:30px 20px;text-align:center;font:600 13px "Be Vietnam Pro",sans-serif;color:#8A6A30;background:#FFFCF6;border:1.5px dashed #F0DDB8;border-radius:14px}
+@media (max-width:420px){
+  .fskms-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fskh-dh{font-size:20px}
+  .fskh-you{gap:12px}
+}
+
+/* Mobile 1 cột */
 @media (max-width:767px){
   .me-wrap{padding:4px 2px 24px}
   .me-h1{font-size:22px}
@@ -1230,6 +1318,17 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
             <a class="me-sh-row" href="xoa-du-lieu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg><b>Xóa dữ liệu</b><span class="me-ar">›</span></a>
           </div>
         </section>
+      </div>
+    </section>
+
+    <!-- ======= TRANG TRI KỶ (chuỗi bạn bè) ======= -->
+    <section class="fsk-page" id="frSkPage" hidden aria-label="Chuỗi bạn bè">
+      <div class="me-wrap">
+        <div class="me-top-row">
+          <button class="me-back" id="frSkBack" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg> Trang chủ</button>
+          <h1 class="me-h1">Tri Kỷ</h1>
+        </div>
+        <div id="frSkBody">Đang tải…</div>
       </div>
     </section>
 <!-- SEOHUB:BEGIN -->
@@ -2258,7 +2357,52 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     const plCard=document.getElementById('plCard'); if(plCard&&!plCard._mew){ plCard._mew=1; plCard.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); const P=window.PBG; if(!P||!P.user){ P&&P.login&&P.login(); return; } openMePage(); },true); }
     const mbAv=document.getElementById('mbAv'); if(mbAv&&!mbAv._mew){ mbAv._mew=1; /* Trên mobile avatar = huy hiệu rank → không mở trang Tôi, để handler Rank dropdown xử lý */ }
     const tsLv=document.getElementById('tsLv'); if(tsLv&&!tsLv._mew){ tsLv._mew=1; tsLv.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); openMePage(); },true); }
-    const P=window.PBG; if(P&&P.open&&!P._meHook){ P._meHook=1; const o=P.open; P.open=function(t){ if(t==='me'){ openMePage(); return; } return o.apply(this,arguments); }; }
+    const P=window.PBG; if(P&&P.open&&!P._meHook){ P._meHook=1; const o=P.open; P.open=function(t){ if(t==='me'){ openMePage(); return; } if(t==='fr-sk'||t==='trikỳ'||t==='triky'){ openFrSkPage(); return; } return o.apply(this,arguments); }; }
+  }
+  setInterval(hook,800); hook();
+})();
+</script>
+
+<!-- ======= TRANG TRI KỶ (chuỗi bạn bè) ======= -->
+<script>
+(function(){
+  function render(){ const b=document.getElementById('frSkBody'); if(!b) return;
+    const P=window.PBG; if(!P||!P.prog||!P.prog.fsPageHTML){ b.innerHTML='<div class="fsk-empty">Đang nạp dữ liệu…</div>'; return; }
+    try{ if(P.prog.fsLoad) P.prog.fsLoad(true); }catch(e){}
+    b.innerHTML = P.prog.fsPageHTML();
+  }
+  function openFrSkPage(){
+    document.body.classList.add('view-frsk');
+    if(document.body.classList.contains('view-me')) document.body.classList.remove('view-me');
+    if(typeof shopClose==='function') shopClose();
+    const rp=document.getElementById('rpPanel'); if(rp&&rp.classList.contains('on')) rp.classList.remove('on');
+    const ov=document.getElementById('rpOv'); if(ov) ov.classList.remove('on');
+    const dr=document.getElementById('pbg-dr'); if(dr&&dr.classList.contains('open')) dr.classList.remove('open');
+    const dm=document.getElementById('pbg-dim'); if(dm) dm.classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(location.hash!=='#tri-ky') history.pushState({frSk:1},'',location.pathname+location.search+'#tri-ky');
+    render(); setTimeout(render,500); setTimeout(render,1500);
+  }
+  function closeFrSkPage(){
+    if(!document.body.classList.contains('view-frsk')) return;
+    document.body.classList.remove('view-frsk');
+    if(location.hash==='#tri-ky'){ if(history.state&&history.state.frSk) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
+  }
+  window.openFrSkPage=openFrSkPage; window.closeFrSkPage=closeFrSkPage;
+  window.addEventListener('popstate',()=>{ if(location.hash==='#tri-ky') openFrSkPage(); else closeFrSkPage(); });
+  if(location.hash==='#tri-ky') setTimeout(openFrSkPage,500);
+  document.getElementById('frSkBack')?.addEventListener('click',()=>{ closeFrSkPage(); const h=document.querySelector('[data-md="home"]'); if(h) h.click(); });
+
+  // click vào nút "Mở trang Tri Kỷ" trong drawer bạn bè
+  document.addEventListener('click',e=>{
+    const n=e.target.closest('[data-fs-open]'); if(!n) return;
+    e.preventDefault(); e.stopPropagation(); openFrSkPage();
+  },true);
+
+  // nếu trang đang mở và drawer vẽ lại thì cập nhật
+  function hook(){
+    const P=window.PBG;
+    if(P&&P.drawDr&&!P._fskHook){ P._fskHook=1; const o=P.drawDr; P.drawDr=function(){ const r=o.apply(this,arguments); if(document.body.classList.contains('view-frsk')) render(); return r; }; }
   }
   setInterval(hook,800); hook();
 })();

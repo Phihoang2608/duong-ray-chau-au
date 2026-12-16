@@ -765,7 +765,25 @@
     root.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{ weekBonusClaim(); try{ P.drawDr&&P.drawDr(); }catch(e){} }); }
 
   /* ---------- CHUỖI BẠN BÈ: mỗi ngày cả hai cùng chơi ít nhất 1 ván thì chuỗi với người đó +1 ---------- */
-  const FS_MS=[[2,10,10,3],[3,15,15,5],[5,25,25,8],[7,40,40,12],[10,60,60,16],[14,90,90,22],[21,130,130,30],[30,200,200,40],[50,300,300,60],[100,600,600,100]];   // [ngày, xu, EXP, tinh túy] thưởng 1 lần cho mỗi bạn
+  // [ngày, xu, EXP, tinh túy, danh hiệu, mã emoji Twemoji, lớp CSS màu]
+  const FS_MS=[
+    [2,10,10,3,'Quen Mặt','1f91d','fs2'],
+    [3,15,15,5,'Người Chơi Cùng','1f3b2','fs3'],
+    [5,25,25,8,'Bạn Chơi Ăn Ý','1f0cf','fs5'],
+    [7,40,40,12,'Bạn Hiền','1f375','fs7'],
+    [10,60,60,16,'Bạn Tốt','1f31f','fs10'],
+    [14,90,90,22,'Chiến Hữu','2694','fs14'],
+    [21,130,130,30,'Bạn Thân','1f49e','fs21'],
+    [30,200,200,40,'Bằng Hữu','1f3c5','fs30'],
+    [50,300,300,60,'Tâm Giao','1fab7','fs50'],
+    [100,600,600,100,'Tri Kỷ','1f451','fs100']
+  ];
+  const FS_TW='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/';
+  function fsTier(n){ let cur=null; for(const m of FS_MS){ if(n>=m[0]) cur=m; else break; } return cur; }   // mốc cao nhất đã đạt
+  function fsTitle(n){ const c=fsTier(n); return c?c[4]:'Người Mới'; }
+  function fsBdg(m,size,locked){ size=size||56; const [d,,,,nm,code,cls]=m;
+    return `<span class="fs-bdg ${cls} ${locked?'lk':''}" style="width:${size}px;height:${size}px" title="${nm} · ${d} ngày"><img src="${FS_TW}${code}.png" alt="" loading="lazy" width="${Math.round(size*0.6)}" height="${Math.round(size*0.6)}"></span>`; }
+  function fsBdgOf(n,size){ const c=fsTier(n); if(!c) return `<span class="fs-bdg fs0" style="width:${size||56}px;height:${size||56}px" title="Chưa có mốc"><img src="${FS_TW}2728.png" alt="" width="${Math.round((size||56)*0.55)}" height="${Math.round((size||56)*0.55)}"></span>`; return fsBdg(c,size); }
   let FPD={}, FPT=0;                                            // ngày chơi gần nhất của bạn bè (lấy từ hồ sơ), nhớ tạm 3 phút
   function fsLoad(force){ if(!P.user||!P.db||!P.prof) return Promise.resolve();
     const ids=Object.entries(P.friends||{}).filter(([,f])=>f.status==='friend').map(([id])=>id).slice(0,30); if(!ids.length) return Promise.resolve();
@@ -777,29 +795,83 @@
         FS_MS.forEach(m=>{ if(e.n>=m[0]&&(e.m||0)<m[0]){ e.m=m[0]; got.push([id,m]); } }); } });
     if(ch){ save(); got.forEach((x,i)=>{ const nm=(P.friends[x[0]]||{}).name||'bạn'; setTimeout(()=>{ P.toast&&P.toast('Chuỗi '+x[1][0]+' ngày với '+nm+'! +'+x[1][1]+' xu, +'+x[1][2]+' EXP, ✦+'+x[1][3]); grant({xu:x[1][1],xp:x[1][2]}); bonusEss(x[1][3]); },900+i*1200); }); refresh(); try{ P.drawDr&&P.drawDr(); }catch(e){} } }
   function fsOf(id){ const g=G(), e=g.fs&&g.fs[id]; if(!e) return 0; const t=today(); return (e.l===t||e.l===yest())?e.n:0; }
-  function fsBadge(id){ const n=fsOf(id); if(!n) return ''; const done=(G().fs[id].l===today());
-    return `<span class="fs ${done?'on':''}" title="${done?'Hôm nay hai bạn đã cùng chơi':'Hôm nay cả hai cùng chơi 1 ván để giữ chuỗi'}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px${done?'':';filter:grayscale(.8)'}"> ${n}${done?'':' ⏳'}</span>`; }
+  function fsBadge(id){ const n=fsOf(id); if(!n) return ''; const done=(G().fs[id].l===today()), c=fsTier(n);
+    const title=(c?c[4]+' · ':'')+n+' ngày'+(done?' (đã chơi hôm nay)':' (hôm nay chưa chơi)');
+    return `<span class="fs ${done?'on':''}" title="${title}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:13px;height:13px;vertical-align:-2px${done?'':';filter:grayscale(.8)'}"> ${n}${done?'':' ⏳'}</span>`; }
   function fsNext(n){ return FS_MS.find(m=>m[0]>n)||null; }
   function fsPrev(n){ let p=0; FS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
-  function fsTop(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',n:fsOf(id)})); }
-  function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(), g=G(), best=Math.max(0,...Object.values(g.fs||{}).map(e=>e.m||0));
-    const rw=m=>`+${m[1]} xu · +${m[2]} EXP · ✦${m[3]}`;
-    const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today());
-      return `<div class="fsc"><div class="fsc-h"><b>${esc(x.name)}</b><span class="fs ${done?'on':''}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n} ngày</span></div>
-        <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div>
-        <div class="fsc-s">${nx?`Còn <b>${nx[0]-x.n}</b> ngày tới mốc ${nx[0]}: ${rw(nx)}`:'Đã đạt mốc cao nhất!'}${done?'':' · hôm nay chưa cùng chơi'}</div></div>`; };
+  function fsTop(k){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,k||3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',av:(P.friends[id]||{}).av||'',n:fsOf(id)})); }
+  function fsAll(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend').sort((a,b)=>fsOf(b)-fsOf(a)); return ids.map(id=>({id:id,name:(P.friends[id]||{}).name||'',av:(P.friends[id]||{}).av||'',n:fsOf(id)})); }
+  function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(3), g=G();
+    const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today()), tt=fsTier(x.n);
+      return `<div class="fsc"><div class="fsc-h">${fsBdgOf(x.n,34)}<div class="fsc-nm"><b>${esc(x.name)}</b><small>${tt?tt[4]:'Người Mới'}</small></div><span class="fs ${done?'on':''}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n}</span></div>
+        <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div></div>`; };
     return `<style>.fsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
       .fsw-t{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font:800 15px "Baloo 2",sans-serif;color:#7A4A00}.fsw-t small{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#A27A3A}
-      .fsc{padding:8px 10px;margin:0 0 7px;border-radius:12px;background:#fff;border:1px solid #F0DDB8}.fsc-h{display:flex;justify-content:space-between;align-items:center;font:700 13.5px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
-      .fsc-b{height:9px;margin:6px 0 4px;border-radius:6px;background:#F1E6CF;overflow:hidden}.fsc-b i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC24A,#FF7A00);box-shadow:0 0 6px rgba(255,140,0,.5)}
-      .fsc-s{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#8A6A30}.fsc-s b{color:#C25A00}
-      .fsm{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}.fsm div{padding:5px 7px;border-radius:9px;background:#fff;border:1px solid #F0DDB8;font:600 11px "Be Vietnam Pro",sans-serif;color:#7C6A48;line-height:1.35}
-      .fsm div b{display:block;color:#1D2A4A;font-size:12px}.fsm div.ok{background:#EAF7EE;border-color:#BFE3CB}.fsm div.ok b{color:#2E9E5B}
-      .fsw-i{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin:0 0 8px}</style>
+      .fsc{display:block;padding:8px 10px;margin:0 0 7px;border-radius:12px;background:#fff;border:1px solid #F0DDB8}
+      .fsc-h{display:flex;gap:8px;align-items:center;font:700 13.5px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
+      .fsc-nm{flex:1;min-width:0;display:flex;flex-direction:column}.fsc-nm b{line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsc-nm small{font:600 10.5px "Be Vietnam Pro",sans-serif;color:#A27A3A;margin-top:-1px}
+      .fsc-b{height:7px;margin:6px 0 0;border-radius:6px;background:#F1E6CF;overflow:hidden}.fsc-b i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC24A,#FF7A00);box-shadow:0 0 6px rgba(255,140,0,.5)}
+      .fsw-i{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin:0 0 8px}
+      .fsw-go{display:block;width:100%;margin-top:6px;padding:9px 12px;border:0;border-radius:11px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:linear-gradient(180deg,#B8860B,#8B4513);box-shadow:0 3px 0 #5a2d0a;cursor:pointer;text-align:center}.fsw-go:active{transform:translateY(2px);box-shadow:none}</style>
       <div class="fsw"><div class="fsw-t">Chuỗi bạn bè<small>cùng chơi mỗi ngày</small></div>
       ${T.length?T.map(card).join(''):'<div class="fsw-i">Hôm nay cùng chơi ít nhất 1 ván với một người bạn để bắt đầu chuỗi. Lỡ một ngày thì chuỗi với người đó về 0.</div>'}
-      <div class="fsw-i" style="margin-top:8px"><b>Bảng thưởng</b> (nhận 1 lần cho mỗi bạn):</div>
-      <div class="fsm">${FS_MS.map(m=>`<div class="${best>=m[0]?'ok':''}"><b>${best>=m[0]?'✓ ':''}${m[0]} ngày</b>${rw(m)}</div>`).join('')}</div></div>`; }
+      <button class="fsw-go" data-fs-open="1">Mở trang Tri Kỷ · 10 mốc danh hiệu</button></div>`; }
+  /* ---------- TRANG TRI KỶ: full page với 10 mốc danh hiệu, dải tiến độ, danh sách bạn ---------- */
+  function fsPageHTML(){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem chuỗi với bạn bè.</div>`;
+    const A=fsAll(), g=G(), best=Math.max(0,...Object.values(g.fs||{}).map(e=>e.m||0));
+    const rw=m=>`+${m[1]} xu · +${m[2]} EXP · ✦${m[3]}`;
+    const topN=A.length?Math.max(0,...A.map(x=>x.n)):0;
+    const curTier=fsTier(topN), nxTier=fsNext(topN);
+    const pctAll=nxTier?Math.round(topN*100/nxTier[0]):100;
+    const friendCard=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id]&&g.fs[x.id].l===today()), tt=fsTier(x.n);
+      return `<div class="fskf">
+        ${fsBdgOf(x.n,72)}
+        <div class="fskf-b">
+          <div class="fskf-nm"><b>${esc(x.name)}</b>${done?'<span class="fskf-ok">🔥 hôm nay đã chơi</span>':'<span class="fskf-wt">⏳ hôm nay cùng chơi để giữ chuỗi</span>'}</div>
+          <div class="fskf-tl">${tt?tt[4]:'Người Mới'} · <b>${x.n}</b> ngày</div>
+          <div class="fskf-bar"><i style="width:${Math.max(3,pct)}%"></i></div>
+          <div class="fskf-nx">${nx?`Còn <b>${nx[0]-x.n}</b> ngày lên <b>${nx[4]}</b> · ${rw(nx)}`:'Đã đạt mốc cao nhất — Tri Kỷ vĩnh viễn!'}</div>
+        </div>
+      </div>`; };
+    const milestone=m=>{ const ok=best>=m[0], now=curTier&&curTier[0]===m[0];
+      return `<div class="fskm ${ok?'ok':''} ${now?'now':''}">
+        ${fsBdg(m,78,!ok)}
+        <div class="fskm-ttl">${esc(m[4])}</div>
+        <div class="fskm-day">${m[0]} ngày</div>
+        <div class="fskm-rw">${rw(m)}</div>
+        ${ok?'<div class="fskm-tag">✓ Đã đạt</div>':now?'<div class="fskm-tag now">Hiện tại</div>':''}
+      </div>`; };
+    return `<div class="fskh">
+      <div class="fskh-t"><b>Hành trình Tri Kỷ</b><small>Chơi cùng nhau mỗi ngày — chuỗi lớn dần, tình bạn lên bậc</small></div>
+      <div class="fskh-you">
+        ${fsBdgOf(topN,96)}
+        <div class="fskh-y">
+          <div class="fskh-dh">${curTier?curTier[4]:'Người Mới'}</div>
+          <div class="fskh-sub">Chuỗi cao nhất hiện tại: <b>${topN}</b> ngày${A.length?` với ${esc(A[0].name)}`:''}</div>
+          ${nxTier?`<div class="fskh-bar"><i style="width:${pctAll}%"></i></div>
+          <div class="fskh-nx">Còn <b>${nxTier[0]-topN}</b> ngày để lên <b>${nxTier[4]}</b></div>`:'<div class="fskh-nx fskh-max">👑 Đã đạt mốc cao nhất — Tri Kỷ vĩnh viễn</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="fsks">
+      <div class="fsks-h">Bạn bè đang cùng chuỗi (${A.filter(x=>x.n>0).length})</div>
+      ${A.length?A.map(friendCard).join(''):'<div class="fsk-empty">Chưa có bạn nào trong chuỗi. Cùng chơi ít nhất 1 ván online với bạn bè mỗi ngày để bắt đầu chuỗi.</div>'}
+    </div>
+    <div class="fskms">
+      <div class="fsks-h">10 mốc danh hiệu <small>nhận thưởng 1 lần cho mỗi người bạn</small></div>
+      <div class="fskms-g">${FS_MS.map(milestone).join('')}</div>
+    </div>
+    <div class="fsk-note">
+      <div class="fsk-note-h">Luật chơi</div>
+      <ul>
+        <li>Mỗi ngày (giờ Việt Nam) cả hai cùng chơi ít nhất 1 ván online → chuỗi với người đó +1.</li>
+        <li>Lỡ 1 ngày → chuỗi với người đó về 0.</li>
+        <li>Chuỗi tính riêng cho từng người, không lẫn lộn.</li>
+        <li>Mỗi mốc chỉ nhận thưởng 1 lần cho mỗi người bạn — mất chuỗi rồi gây lại vẫn giữ thưởng đã nhận.</li>
+      </ul>
+    </div>`; }
   /* ---------- ĐỒ TRANG TRÍ: lưng bài, màu bàn, gói nhãn dán (mua bằng xu) ---------- */
   const CBACKS=[
     {k:'cb0',n:'Mặc định của game',p:0},
@@ -915,6 +987,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
