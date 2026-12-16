@@ -380,12 +380,15 @@ body.dd-slim #tb-menu{background:rgba(255,255,255,.1)!important;color:#ffe6bf!im
 .tb-mi svg{width:20px;height:20px;flex-shrink:0;color:#ffd978}
 .tb-mi span{flex:1;white-space:nowrap}
 
-/* B. Thanh thứ tự người chơi — gọn */
-body.dd-slim #tb-ord{font-size:10.5px!important;padding:2px 6px!important;gap:3px!important;top:46px!important;max-width:98vw!important}
-body.dd-slim #tb-ord .o{padding:1px 6px!important;gap:3px!important;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.dd-slim #tb-ord .o b{width:14px!important;height:14px!important;font-size:9.5px!important}
-body.dd-slim #tb-ord .o.on::after{font-size:9px!important}
-@media(max-width:600px){body.dd-slim #tb-ord{overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:none;max-width:calc(100vw - 16px)!important;justify-content:flex-start!important;left:8px!important;right:8px!important;transform:none!important}body.dd-slim #tb-ord::-webkit-scrollbar{display:none}body.dd-slim #tb-ord .o{scroll-snap-align:center;flex-shrink:0}}
+/* B. Thanh thứ tự người chơi — tông wine-red + vàng Nhật Bản, gọn */
+body.dd-slim #tb-ord{font-family:"Times New Roman",serif!important;font-size:10.5px!important;font-weight:400!important;padding:3px 10px!important;gap:3px!important;top:45px!important;max-width:98vw!important;background:linear-gradient(180deg,rgba(50,18,25,.92),rgba(14,6,10,.92))!important;border:1.5px solid #c89a3a!important;box-shadow:0 4px 10px #000a,inset 0 0 0 1px rgba(138,20,36,.6)!important;border-radius:999px!important;color:#ffe6bf!important;backdrop-filter:blur(8px)!important}
+body.dd-slim #tb-ord .o{padding:1px 7px 1px 2px!important;gap:3px!important;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(80,30,40,.35)!important;border:1px solid rgba(255,220,160,.22);border-radius:999px!important;color:#ffe6bf!important;font-weight:600!important}
+body.dd-slim #tb-ord .o b{width:15px!important;height:15px!important;font-size:10px!important;background:linear-gradient(180deg,#f6ecd4,#c89a3a)!important;color:#5a1014!important;border:1px solid #8a1424!important;font-weight:700!important}
+body.dd-slim #tb-ord .o.on{background:linear-gradient(180deg,#c42a3a,#6a0e18)!important;color:#fff!important;border-color:#ffd978!important;box-shadow:0 0 10px rgba(255,215,122,.5),inset 0 1px 0 rgba(255,255,255,.2)!important;font-weight:700!important}
+body.dd-slim #tb-ord .o.on b{background:linear-gradient(180deg,#ffd978,#c89a3a)!important;color:#5a1014!important;border-color:#ffd978!important}
+body.dd-slim #tb-ord .o.on::after{content:"đang đi"!important;font-style:italic!important;font-weight:400!important;font-size:9.5px!important;color:#ffd978!important;opacity:1!important;margin-left:3px!important}
+body.dd-slim #tb-ord i{color:#c89a3a!important;opacity:.6!important;font-style:normal!important;font-size:10px}
+@media(max-width:600px){body.dd-slim #tb-ord{overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:none;max-width:calc(100vw - 16px)!important;justify-content:flex-start!important;left:8px!important;right:8px!important;transform:none!important;font-size:10px!important;padding:2px 8px!important}body.dd-slim #tb-ord::-webkit-scrollbar{display:none}body.dd-slim #tb-ord .o{scroll-snap-align:center;flex-shrink:0}}
 
 /* C. Thanh pha + đồng hồ — nhỏ hơn 40% */
 body.dd-slim .dd{padding-top:14px!important;padding-bottom:76px!important;max-width:1280px}
@@ -399,8 +402,9 @@ body.dd-slim .dd-note{padding:3px 10px!important;margin:4px 2px!important;font-s
 body.dd-slim .dd-note small{font-size:12px!important;margin-top:1px!important}
 @media(max-width:600px){body.dd-slim .dd-hd h2{font-size:15px!important}body.dd-slim .dd-hd p{display:none}body.dd-slim .dd-hd .dd-tm{font-size:15px!important;padding:2px 8px!important}}
 
-/* D. Bỏ cuộn giấy "Đến lượt bạn" (riêng Ninja — kind turn) */
-body[data-th="ninja"].dd-slim .nj-bn.turn{display:none!important}
+/* D. "Đến lượt bạn" (kind turn): hiện 3s rồi tự biến mất với fade mượt */
+body[data-th="ninja"].dd-slim .nj-bn.turn{animation:njslide .4s cubic-bezier(.22,1,.36,1) both,njfadeout .5s 3s forwards!important;pointer-events:none}
+@keyframes njfadeout{to{opacity:0;transform:translateY(-14px) scale(.95);margin-top:-80px;margin-bottom:-10px}}
 
 /* E. Khung hành động xuống đáy */
 body.dd-slim .nj-lay{display:block!important}

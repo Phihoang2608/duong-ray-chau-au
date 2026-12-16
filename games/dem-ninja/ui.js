@@ -121,8 +121,11 @@ const NJUI=(()=>{
     else if(acts){ kind='turn'; ttl='Đến lượt bạn'; const st=S.stage;
       tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Chọn lá '+NJ.PN[NJ.PH[S.ph]]+' muốn đánh ra (hoặc không đánh)':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
     else { const n=phName(S); ttl=S.stage==='night'&&S.sub==='resolve'&&S.cur?NAME(S,S.cur.seat)+' đang hành động':n[0]; tx=S.pub[0]||S.lg[0]||n[1]; }
-    clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },wait+60);
     const bk=ak+':'+kind+':'+ttl; if(bnT[bk]==null) bnT[bk]=now;
+    /* "Đến lượt bạn": hiện 3.5s rồi tự biến mất */
+    if(kind==='turn'&&now-bnT[bk]>3500) return '';
+    if(kind==='turn') wait=Math.max(wait,3500-(now-bnT[bk])+100);
+    clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },wait+60);
     return '<div class="nj-bn '+kind+'" style="animation-delay:'+(-(now-bnT[bk]))+'ms"><div><b>'+esc(ttl)+'</b>'+(tx?'<span>'+esc(tx)+'</span>':'')+'</div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
