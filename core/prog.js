@@ -1032,7 +1032,7 @@
     <div class="fskms">
       <div class="fsks-h">12 bậc Rank <small>leo từ Đồng đến Thánh Đế</small></div>
       <div class="fsk-track-wrap"><div class="fsk-track-inner" style="min-width:1400px">
-        <div class="fsk-rail" style="--p:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}"><i style="width:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}%"></i></div>
+        <div class="fsk-rail fs-rkrail" style="--p:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}"><i style="width:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}%"></i></div>
         ${TIERS.map(node).join('')}
       </div></div>
       <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 12 bậc →</div>
