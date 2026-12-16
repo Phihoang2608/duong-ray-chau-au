@@ -1,36 +1,33 @@
 {
+ "id": "/index.html",
  "name": "1 Ván Board Game",
  "short_name": "1 Ván",
- "description": "Chơi board game online cùng bạn bè",
+ "description": "Chơi board game và game bài online miễn phí với bạn bè hoặc với máy: Mèo Nổ, Tú Lơ Khơ, Đường Ray Châu Âu, Thương Nhân Đá Quý và nhiều game khác.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
+ "display_override": ["standalone", "minimal-ui"],
  "orientation": "any",
- "background_color": "#F2F6FC",
- "theme_color": "#FF8A1E",
+ "background_color": "#FFFFFF",
+ "theme_color": "#F2F6FC",
  "lang": "vi",
+ "dir": "ltr",
+ "categories": ["games", "entertainment"],
+ "prefer_related_applications": false,
+ "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
  "icons": [
-  {
-   "src": "pwa/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png"
-  },
-  {
-   "src": "pwa/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "pwa/icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
+  { "src": "pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ],
+ "screenshots": [
+  { "src": "pwa/shots/dien-thoai.webp", "sizes": "486x900", "type": "image/webp", "form_factor": "narrow", "label": "Trang chủ 1 Ván Board Game trên điện thoại" },
+  { "src": "pwa/shots/may-tinh.webp", "sizes": "1350x850", "type": "image/webp", "form_factor": "wide", "label": "Trang chủ 1 Ván Board Game trên máy tính" }
  ],
  "shortcuts": [
-  {
-   "name": "Thương Nhân Đá Quý",
-   "url": "./games/da-quy/index.html"
-  }
+  { "name": "Mèo Nổ", "url": "./games/meo-no/index.html", "icons": [{ "src": "pwa/sc/meo-no.png", "sizes": "96x96", "type": "image/png" }] },
+  { "name": "Tú Lơ Khơ", "url": "./games/tien-len/index.html", "icons": [{ "src": "pwa/sc/tien-len.png", "sizes": "96x96", "type": "image/png" }] },
+  { "name": "Thương Nhân Đá Quý", "url": "./games/da-quy/index.html", "icons": [{ "src": "pwa/sc/da-quy.png", "sizes": "96x96", "type": "image/png" }] },
+  { "name": "Đường Ray Châu Âu", "url": "./games/duong-ray-chau-au/index.html", "icons": [{ "src": "pwa/sc/duong-ray-chau-au.png", "sizes": "96x96", "type": "image/png" }] }
  ]
 }
