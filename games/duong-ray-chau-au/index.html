@@ -2202,7 +2202,7 @@ function bgSVG(){
   s+=`<g transform="translate(195,52)" class="cartouche"><path d="M-150,-26 L150,-26 L165,0 L150,26 L-150,26 L-165,0Z" fill="#f7ecd2" stroke="${INK}" stroke-width="2"/><path d="M-144,-20 L144,-20 L157,0 L144,20 L-144,20 L-157,0Z" fill="none" stroke="${INK}" stroke-width=".8"/>
      <text y="8" text-anchor="middle">ĐƯỜNG RAY CHÂU ÂU</text></g>`;
   Object.keys(LANDMARKS).forEach(n=>{ s+=landmarkSVG(n); });
-  s+=SXT(pointsTableSVG(1128,872));
+  s+=pointsTableSVG(1128,872);
   }
   s+=`<rect width="${MAP_W}" height="${MAP_H}" fill="url(#vignette)" pointer-events="none"/>`;
   return s;
@@ -2210,17 +2210,20 @@ function bgSVG(){
 
 /* Bảng điểm mỗi tuyến vẽ thẳng trên bản đồ (vùng trống Thổ Nhĩ Kỳ) */
 function pointsTableSVG(x,y){
-  const NL=Math.max(...ROUTES.map(r=>r.len)), W=222, rowH=23, H=40+NL*rowH+30;
-  let s=`<g transform="translate(${x},${y}) scale(.84)" class="ptable"><rect x="3" y="4" width="${W}" height="${H}" rx="10" fill="#000" opacity=".15"/>
+  /* Vẽ thành 1 hình cố định (không dùng chung lớp chữ của bản đồ) để không bị giãn chữ và không nhấp nháy khi bản đồ vẽ lại */
+  const NL=Math.max(...ROUTES.map(r=>r.len)), W=222, rowH=23, H=40+NL*rowH+30, F='font-family:Times New Roman,Times,serif';
+  let t=`<rect x="3" y="4" width="${W}" height="${H}" rx="10" fill="#000" opacity=".15"/>
     <rect width="${W}" height="${H}" rx="10" fill="#fbf2dc" stroke="${INK}" stroke-width="2"/><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="7" fill="none" stroke="${INK}" stroke-width=".7" stroke-dasharray="3 2"/>
-    <text x="${W/2}" y="27" text-anchor="middle" class="pt-title">ĐIỂM MỖI TUYẾN</text>`;
+    <text x="${W/2}" y="27" text-anchor="middle" style="${F};font-size:17px;font-weight:bold;letter-spacing:1.5px" fill="#6b2a12">ĐIỂM MỖI TUYẾN</text>`;
   for(let n=1;n<=NL;n++){ const yy=40+(n-1)*rowH; const segW=12, gap=2;
-    s+=`<text x="16" y="${yy+15}" class="pt-n">${n} ô</text>`;
-    for(let i=0;i<n;i++) s+=`<rect x="${52+i*(segW+gap)}" y="${yy+5}" width="${segW}" height="10" rx="2" fill="#e9dcbc" stroke="#5b4227" stroke-width="1"/>`;
-    s+=`<text x="${W-14}" y="${yy+15}" text-anchor="end" class="pt-p2">${POINTS[n]} điểm</text>`;
+    t+=`<text x="16" y="${yy+15}" style="${F};font-size:15px;font-weight:bold" fill="#3b2414">${n} ô</text>`;
+    for(let i=0;i<n;i++) t+=`<rect x="${52+i*(segW+gap)}" y="${yy+5}" width="${segW}" height="10" rx="2" fill="#e9dcbc" stroke="#5b4227" stroke-width="1"/>`;
+    t+=`<text x="${W-14}" y="${yy+15}" text-anchor="end" style="${F};font-size:15px;font-weight:bold" fill="#2b1c0c">${POINTS[n]} điểm</text>`;
   }
-  s+=`<text x="${W/2}" y="${H-12}" text-anchor="middle" class="pt-x">Đường dài nhất +10${HAS_ST?' · Ga chưa xây +4':''}</text></g>`;
-  return s;
+  t+=`<text x="${W/2}" y="${H-12}" text-anchor="middle" style="${F};font-size:12.5px" fill="#5b4227">Đường dài nhất +10${HAS_ST?' · Ga chưa xây +4':''}</text>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${(W+4)*3}" height="${(H+5)*3}" viewBox="0 0 ${W+4} ${H+5}">${t}</svg>`;
+  const sc=.84, href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  return `<image class="ptable" x="${(x*SX).toFixed(1)}" y="${y}" width="${((W+4)*sc).toFixed(1)}" height="${((H+5)*sc).toFixed(1)}" href="${href}" preserveAspectRatio="none"/>`;
 }
 
 function decorNA(){
@@ -2239,7 +2242,7 @@ function decorNA(){
   s+=`<g transform="translate(570,52)" class="cartouche"><path d="M-150,-26 L150,-26 L165,0 L150,26 L-150,26 L-165,0Z" fill="#f7ecd2" stroke="${INK}" stroke-width="2"/><path d="M-144,-20 L144,-20 L157,0 L144,20 L-144,20 L-157,0Z" fill="none" stroke="${INK}" stroke-width=".8"/>
      <text y="8" text-anchor="middle">ĐƯỜNG RAY BẮC MỸ</text></g>`;
   s+='<g opacity=".72">'; Object.keys(LANDMARKS).forEach(n=>{ s+=landmarkSVG(n); }); s+='</g>';
-  s+=SXT(pointsTableSVG(30,745));
+  s+=pointsTableSVG(30,745);
   return s;
 }
 
