@@ -1006,14 +1006,13 @@
     </div>`; }
 
   /* ---------- TRANG XẾP HẠNG (full page) — 12 bậc rank ---------- */
-  const RK_EMOJI=['1f949','1f948','1f947','2728','1f4ab','1f30a','1f33f','26ab','2764','1f48e','2b50','1f451'];
   function rkPageHTML(){
     if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem xếp hạng.</div>`;
     const g=G(), L=lvl(g.xp), T=rtier(g), curIdx=T.k-1;
     const nxTier=TIERS[curIdx+1];
     const node=(t,i)=>{ const ok=i<=curIdx, now=i===curIdx, left=i/(TIERS.length-1)*100;
       return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
-        <span class="fs-bdg rk${t.k} ${ok?'':'lk'}" style="width:52px;height:52px;background:linear-gradient(135deg,${t.col},${t.col2});border-color:${t.col}"><img src="${FS_TW}${RK_EMOJI[i]}.png" alt="" width="30" height="30"></span>
+        <img class="fs-rkb ${ok?'':'lk'}" src="${ROOT}brand/rank/${t.bi}.webp" alt="${esc(t.name)}" width="60" height="60" loading="lazy">
         <div class="fsk-node-nm">${esc(t.name)}</div>
         <div class="fsk-node-dy">Bậc ${t.k}</div>
       </div>`; };
@@ -1021,7 +1020,7 @@
     return `<div class="fskh fskh-rk" style="background:linear-gradient(160deg,${T.col2} 0%,#1a0f2a 100%)!important">
       <div class="fskh-t"><b>Hành trình Rank</b><small>Thắng ván xếp hạng — leo bậc, lên sao</small></div>
       <div class="fskh-you">
-        <span class="fs-bdg" style="width:96px;height:96px;flex-shrink:0;background:linear-gradient(135deg,${T.col},${T.col2});border-color:${T.col}"><img src="${FS_TW}${RK_EMOJI[curIdx]}.png" alt="" width="58" height="58"></span>
+        <img class="fs-rkb fs-rkb-me" src="${ROOT}brand/rank/${TIERS[curIdx].bi}.webp" alt="${esc(T.name)}" width="104" height="104">
         <div class="fskh-y">
           <div class="fskh-dh" style="color:${T.col}!important">${esc(T.full||T.name)}</div>
           <div class="fskh-sub">Cấp <b>${L.lv}</b>${L.max?' (max)':''} · ${g.rp||0} sao tích lũy</div>

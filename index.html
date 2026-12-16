@@ -1194,6 +1194,10 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
 .fsk-node.ok .fs-bdg{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 10px rgba(200,140,40,.5),0 0 0 4px #FFF9E8}
 .fsk-node.now .fs-bdg{animation:fskNodeBounce 1.4s ease-in-out infinite;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 4px 14px rgba(255,140,0,.6),0 0 0 4px #FFD86B,0 0 0 6px #FF7A00}
 @keyframes fskNodeBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.08)}}
+.fs-rkb{display:block;width:60px;height:60px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.fs-rkb.lk{filter:grayscale(.85) brightness(.75);opacity:.55}
+.fsk-node.now .fs-rkb{animation:fskNodeBounce 1.4s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,170,40,.85)) drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.fs-rkb-me{width:104px;height:104px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
 .fsk-node-nm{font:800 12.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#1D2A4A;line-height:1.15;text-align:center;margin-top:7px;min-height:30px}
 .fsk-node.ok .fsk-node-nm{color:#7A4A00}
 .fsk-node.lk .fsk-node-nm{color:#B09A70}
@@ -1214,6 +1218,7 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
   @keyframes fskShimV{0%{background-position:0 0}100%{background-position:0 200%}}
   .fsk-node{position:relative;top:auto!important;left:auto!important;transform:none;display:grid;grid-template-columns:62px 1fr;column-gap:14px;row-gap:1px;width:100%;margin-bottom:14px;align-items:center;padding-left:4px;text-align:left}
   .fsk-node .fs-bdg{grid-column:1;grid-row:1/4;margin:0;align-self:center}
+  .fsk-node .fs-rkb{grid-column:1;grid-row:1/4;margin:0;align-self:center;justify-self:center}
   .fsk-node-nm{grid-column:2;grid-row:1;text-align:left;margin:0;min-height:auto;font-size:14.5px;align-self:end}
   .fsk-node-dy{grid-column:2;grid-row:2;text-align:left;font-size:12px}
   .fsk-node-rw{grid-column:2;grid-row:3;text-align:left;font-size:11px;margin-top:0;align-self:start}
