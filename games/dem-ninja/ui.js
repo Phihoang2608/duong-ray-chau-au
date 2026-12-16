@@ -77,12 +77,11 @@ const NJUI=(()=>{
       10:{b:3,r:2,t:3,l:2}, 11:{b:3,r:2,t:4,l:2}
     };
     const LY = LAYOUTS[N] || {b:1,r:1,t:Math.max(0,N-3),l:1};
-    /* Khung chữ nhật chứa seats — co giãn theo N để không chen chúc */
-    const BW = N<=4?0.70 : N<=6?0.80 : N<=8?0.82 : 0.84;
     /* Hàng trên và hàng dưới: y = GIỮA dải đỏ của khung bàn (đo từ pixel table.webp 1344×756:
        dải đỏ trên y 68→158 px ⇒ giữa 14.9%; dải đỏ dưới y 597→687 px ⇒ giữa 84.9%).
        CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
-    const xL=0.5-BW/2, xR=0.5+BW/2, yT=0.149, yB=0.849;
+    /* Cột trái, cột phải: x = GIỮA dải đỏ hai bên (đo pixel: dải trái x 133→225 px ⇒ giữa 13.3%; dải phải x 1118→1210 px ⇒ giữa 86.6%) */
+    const xL=0.133, xR=0.867, yT=0.149, yB=0.849;
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
@@ -144,32 +143,27 @@ const NJUI=(()=>{
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
       played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
         const sp=rectPos(e.seat), sx=sp.x, sy=sp.y;
-        const tx=50+(k-(n-1)/2)*step, ty=42+(k%2?3:-2), rot=(k-(n-1)/2)*6;
+        const tx=50+(k-(n-1)/2)*step, ty=50+(k%2?3:-2), rot=(k-(n-1)/2)*6;
         const fl=el<1000?' fly" style="--sx:'+sx.toFixed(1)+'%;--sy:'+sy.toFixed(1)+'%;animation-delay:'+(-el)+'ms;':'" style="';
         const state=k<S.qi?' done':(k===S.qi?' now':'');
         return '<div class="nj-pl'+state+fl+'left:'+tx.toFixed(1)+'%;top:'+ty.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;--pw:'+w+'px;z-index:'+(k+1)+'">'+A.chip(e.card,'mini')+'<u style="background:'+DD.col(S,e.seat)+'">'+esc(S.seats[e.seat].name.charAt(0).toUpperCase())+'</u></div>'; }).join(''); }
     const L=S.disc.length;
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
-    const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
+    /* Bỏ chữ pha/vòng giữa bàn: thanh tiêu đề trên cùng đã ghi rồi */
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
-  function phName(S){ if(S.stage==='draft1'||S.stage==='draft2') return ['Vòng '+S.round+' bắt đầu','Chọn bài Ninja cho đêm nay'];
-    if(S.stage==='reveal') return ['Trời sáng · Lật Nhà','Mọi lá Nhà được lật lên'];
-    if(S.stage==='between') return ['Vòng '+S.round+' kết thúc','Chuẩn bị vòng kế tiếp'];
-    if(S.sub==='mind'||S.ph>=5) return ['Trước bình minh','Ai giữ Chủ Mưu?'];
-    return ['Pha '+(S.ph+1)+'/5 · '+NJ.PN[NJ.PH[S.ph]],'Ai có lá '+NJ.PN[NJ.PH[S.ph]]+' hãy đánh ra']; }
   function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;
     const dead=S.seats.map((p,i)=>i).filter(i=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<2600; });
     const pk=ak+':'+S.stage+':'+(S.stage==='night'?(S.sub==='mind'?'m':S.ph):''); if(phT[pk]==null) phT[pk]=now;
     const acts=!over&&ME>=0&&NJ.whoActs(S).includes(ME);
     if(over){ ttl='Ván kết thúc'; tx=S.lg[0]||''; }
     else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã bị hạ!'; tx=S.pub[0]||''; wait=2600-(now-Math.max(...dead.map(i=>slT[ak+':'+i]))); }
-    else if(now-phT[pk]<2200){ const n=phName(S); ttl=n[0]; tx=n[1]; wait=2200-(now-phT[pk]); }
     else if(acts){ kind='turn'; ttl='Đến lượt bạn'; const st=S.stage;
       tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Chọn lá '+NJ.PN[NJ.PH[S.ph]]+' muốn đánh ra (hoặc không đánh)':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
-    else { const n=phName(S); ttl=S.stage==='night'&&S.sub==='resolve'&&S.cur?NAME(S,S.cur.seat)+' đang hành động':n[0]; tx=S.pub[0]||S.lg[0]||n[1]; }
+    /* Tên pha đã có ở thanh tiêu đề trên cùng ⇒ thanh này chỉ hiện tin mới (ai đánh gì, ai chết, ai thắng), không lặp lại tên pha */
+    else { const nw=S.pub[0]||''; if(!nw||/^Pha \d+: /.test(nw)||nw==='Màn đêm buông xuống…') return ''; ttl=nw; }
     const bk=ak+':'+kind+':'+ttl; if(bnT[bk]==null) bnT[bk]=now;
     /* "Đến lượt bạn": hiện 3.5s rồi tự biến mất */
     if(kind==='turn'&&now-bnT[bk]>3500) return '';
