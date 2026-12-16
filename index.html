@@ -969,8 +969,38 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
 /* ===== TRANG TRI KỶ ===== */
 .fsk-page{display:none;padding:0;background:linear-gradient(180deg,#FFF9EE 0%,#FFF4E0 60%,#FFE9C9 100%);min-height:100vh}
 body.view-frsk .fsk-page,body.view-frsk .fsk-page[hidden]{display:block!important}
-body.view-frsk .hero-row,body.view-frsk #games,body.view-frsk #roomsSec,body.view-frsk #rkHub,body.view-frsk .quick-join-form,body.view-frsk .pl-card,body.view-frsk .hero-banner,body.view-frsk #shopView,body.view-frsk .m-quick,body.view-frsk .app-strip,body.view-frsk #seohub,body.view-frsk .seo-about,body.view-frsk [id="gioi-thieu"],body.view-frsk .cat-sec,body.view-frsk .cat-grid,body.view-frsk footer,body.view-frsk .site-footer,body.view-frsk #mePage,body.view-frsk #socialArea{display:none!important}
+body.view-frsk .hero-row,body.view-frsk #games,body.view-frsk #roomsSec,body.view-frsk #rkHub,body.view-frsk .quick-join-form,body.view-frsk .pl-card,body.view-frsk .hero-banner,body.view-frsk #shopView,body.view-frsk .m-quick,body.view-frsk .app-strip,body.view-frsk #seohub,body.view-frsk .seo-about,body.view-frsk [id="gioi-thieu"],body.view-frsk .cat-sec,body.view-frsk .cat-grid,body.view-frsk footer,body.view-frsk .site-footer,body.view-frsk #mePage,body.view-frsk #socialArea,body.view-frsk #qsPage{display:none!important}
 body.view-frsk #pbg-fab,body.view-frsk #msr-bub{display:none!important}
+/* ===== TRANG NHIỆM VỤ: cùng CSS base .fsk-page, chỉ đổi tông banner thành xanh dương ===== */
+body.view-qs .fsk-page.qs-page,body.view-qs .fsk-page.qs-page[hidden]{display:block!important}
+body.view-qs .hero-row,body.view-qs #games,body.view-qs #roomsSec,body.view-qs #rkHub,body.view-qs .quick-join-form,body.view-qs .pl-card,body.view-qs .hero-banner,body.view-qs #shopView,body.view-qs .m-quick,body.view-qs .app-strip,body.view-qs #seohub,body.view-qs .seo-about,body.view-qs [id="gioi-thieu"],body.view-qs .cat-sec,body.view-qs .cat-grid,body.view-qs footer,body.view-qs .site-footer,body.view-qs #mePage,body.view-qs #socialArea,body.view-qs #frSkPage{display:none!important}
+body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
+.qs-page{background:linear-gradient(180deg,#F0F5FF 0%,#DDEAFF 60%,#C9DDFF 100%)!important}
+.qs-page .fskh-qs{background:linear-gradient(160deg,#1B3A6B 0%,#0D1F3E 100%)!important;box-shadow:0 6px 20px rgba(20,40,80,.3)!important}
+.qs-page .fskh-qs::before{background:radial-gradient(ellipse at 20% 0%,rgba(100,180,255,.25),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(100,160,255,.15),transparent 50%)!important}
+.qs-page .fskh-qs .fskh-t b{color:#8DC4FF!important}
+.qs-page .fskh-qs .fskh-t small{color:#A8CCFF!important}
+.qs-page .fskh-qs .fskh-dh{color:#8DC4FF!important}
+.qs-page .fskh-qs .fskh-sub{color:#E0ECFF!important}
+.qs-page .fskh-qs .fskh-sub b{color:#C8DEFF!important}
+.qs-page .fskh-qs .fskh-bar i{background:linear-gradient(90deg,#4DA3FF,#2A6ED4,#4DA3FF)!important;background-size:200% 100%!important;box-shadow:0 0 10px rgba(80,170,255,.8)!important}
+.qs-page .fskh-qs .fskh-nx{color:#C8DEFF!important}
+.qs-page .fskh-qs .fskh-nx b{color:#fff!important}
+.qs-page .fskh-qs .fskh-nx.fskh-max{color:#8DC4FF!important}
+.qs-page .fsks-h{color:#1B3A6B!important}
+.qs-page .fsks-h small{color:#4A6EA0!important}
+.qs-page .fskms{background:linear-gradient(180deg,#EAF3FF,#D6E6FF)!important;border-color:#A8C6EB!important}
+.qs-page .fsk-rail{background:linear-gradient(180deg,#C8D8EB,#95B0D4)!important}
+.qs-page .fsk-rail i{background:linear-gradient(90deg,#4DA3FF,#2A6ED4,#6FB4FF,#2A6ED4)!important;box-shadow:0 0 12px rgba(80,170,255,.7)!important}
+.qs-page .fsk-node.now .fs-bdg{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 4px 14px rgba(40,130,220,.6),0 0 0 4px #8DC4FF,0 0 0 6px #2A6ED4!important}
+.qs-page .fsk-node-nm{color:#1B3A6B!important}
+.qs-page .fsk-node.ok .fsk-node-nm{color:#1B3A6B!important}
+.qs-page .fsk-node-dy{color:#4A6EA0!important}
+.qs-page .fsk-qs-box{padding:12px;background:#fff;border:1.5px solid #A8C6EB;border-radius:16px}
+@media (max-width:640px){
+  .qs-page .fsk-rail{background:linear-gradient(180deg,#C8D8EB,#95B0D4)!important}
+  .qs-page .fsk-rail i{background:linear-gradient(180deg,#4DA3FF,#2A6ED4,#6FB4FF)!important}
+}
 
 /* Badge huy chương */
 .fs-bdg{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid;flex-shrink:0;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.2);position:relative;overflow:hidden}
@@ -988,6 +1018,18 @@ body.view-frsk #pbg-fab,body.view-frsk #msr-bub{display:none!important}
 .fs-bdg.fs30{background:radial-gradient(circle at 35% 30%,#E8BE5A,#8B4513);border-color:#F4D77A}
 .fs-bdg.fs50{background:radial-gradient(circle at 35% 30%,#C9A0DC,#5B2A82);border-color:#DCC0EB}
 .fs-bdg.fs100{background:radial-gradient(circle at 35% 30%,#FFD86B,#B8860B);border-color:#FFF0A8;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.55),0 0 24px rgba(255,200,60,.4);animation:fsGlow 2.4s ease-in-out infinite}
+/* 10 huy chương cho trang NHIỆM VỤ */
+.fs-bdg.qc0{background:radial-gradient(circle at 35% 30%,#D9D9D9,#8B8B8B);border-color:#EAEAEA}
+.fs-bdg.qc1{background:radial-gradient(circle at 35% 30%,#A5E884,#4F9838);border-color:#C8F0B2}
+.fs-bdg.qc2{background:radial-gradient(circle at 35% 30%,#FFC888,#C25A00);border-color:#FFE4B8}
+.fs-bdg.qc3{background:radial-gradient(circle at 35% 30%,#96E4CB,#0E8C6B);border-color:#C0F0DE}
+.fs-bdg.qc4{background:radial-gradient(circle at 35% 30%,#FF9EB8,#B82E55);border-color:#FFC6D4}
+.fs-bdg.qc5{background:radial-gradient(circle at 35% 30%,#FF9A45,#C83614);border-color:#FFCCB0}
+.fs-bdg.qc6{background:radial-gradient(circle at 35% 30%,#A0D8FF,#2A6ED4);border-color:#C8E4FF}
+.fs-bdg.qc7{background:radial-gradient(circle at 35% 30%,#C8A0DC,#582A82);border-color:#E0C0EB}
+.fs-bdg.qc8{background:radial-gradient(circle at 35% 30%,#FFE090,#B8820B);border-color:#FFEFC0}
+.fs-bdg.qc9{background:radial-gradient(circle at 35% 30%,#FFF4B0,#D4A520);border-color:#FFF8D0}
+.fs-bdg.qc10{background:radial-gradient(circle at 35% 30%,#FFD86B,#C8591A);border-color:#FFF0A8;box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,100,0,.55),0 0 24px rgba(255,150,30,.45);animation:fsGlow 2.4s ease-in-out infinite}
 @keyframes fsGlow{0%,100%{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.55),0 0 24px rgba(255,200,60,.4)}50%{box-shadow:inset 0 -4px 10px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.35),0 3px 14px rgba(255,180,0,.75),0 0 40px rgba(255,210,80,.75)}}
 
 /* Header "Hành trình Tri Kỷ" */
@@ -1353,6 +1395,17 @@ body.view-frsk #pbg-fab,body.view-frsk #msr-bub{display:none!important}
           <h1 class="me-h1">Tri Kỷ</h1>
         </div>
         <div id="frSkBody">Đang tải…</div>
+      </div>
+    </section>
+
+    <!-- ======= TRANG NHIỆM VỤ ======= -->
+    <section class="fsk-page qs-page" id="qsPage" hidden aria-label="Nhiệm vụ">
+      <div class="me-wrap">
+        <div class="me-top-row">
+          <button class="me-back" id="qsBack" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg> Trang chủ</button>
+          <h1 class="me-h1">Nhiệm Vụ</h1>
+        </div>
+        <div id="qsBody">Đang tải…</div>
       </div>
     </section>
 <!-- SEOHUB:BEGIN -->
@@ -2387,6 +2440,51 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 })();
 </script>
 
+<!-- ======= TRANG NHIỆM VỤ ======= -->
+<script>
+(function(){
+  function render(){ const b=document.getElementById('qsBody'); if(!b) return;
+    const P=window.PBG; if(!P||!P.prog||!P.prog.qsPageHTML){ b.innerHTML='<div class="fsk-empty">Đang nạp dữ liệu…</div>'; return; }
+    b.innerHTML = P.prog.qsPageHTML();
+    // bind nút Nhận thưởng trong questHTML
+    try{ if(P.prog.questBind) P.prog.questBind(b); }catch(e){}
+  }
+  function openQsPage(){
+    document.body.classList.add('view-qs');
+    ['view-me','view-frsk'].forEach(c=>document.body.classList.remove(c));
+    if(typeof shopClose==='function') shopClose();
+    const rp=document.getElementById('rpPanel'); if(rp) rp.classList.remove('on');
+    const ov=document.getElementById('rpOv'); if(ov) ov.classList.remove('on');
+    const dr=document.getElementById('pbg-dr'); if(dr) dr.classList.remove('open');
+    const dm=document.getElementById('pbg-dim'); if(dm) dm.classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(location.hash!=='#nhiem-vu') history.pushState({qsPage:1},'',location.pathname+location.search+'#nhiem-vu');
+    render(); setTimeout(render,400); setTimeout(render,1200);
+  }
+  function closeQsPage(){
+    if(!document.body.classList.contains('view-qs')) return;
+    document.body.classList.remove('view-qs');
+    if(location.hash==='#nhiem-vu'){ if(history.state&&history.state.qsPage) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
+  }
+  window.openQsPage=openQsPage; window.closeQsPage=closeQsPage;
+  window.addEventListener('popstate',()=>{ if(location.hash==='#nhiem-vu') openQsPage(); else closeQsPage(); });
+  if(location.hash==='#nhiem-vu') setTimeout(openQsPage,500);
+  document.getElementById('qsBack')?.addEventListener('click',()=>{ closeQsPage(); const h=document.querySelector('[data-md="home"]'); if(h) h.click(); });
+
+  document.addEventListener('click',e=>{
+    const n=e.target.closest('[data-qs-open]'); if(!n) return;
+    e.preventDefault(); e.stopPropagation(); openQsPage();
+  },true);
+
+  function hook(){
+    const P=window.PBG;
+    if(P&&P.open&&!P._qsHook){ P._qsHook=1; const o=P.open; P.open=function(t){ if(t==='nhiem-vu'||t==='qs'){ openQsPage(); return; } return o.apply(this,arguments); }; }
+    if(P&&P.drawDr&&!P._qsDrHook){ P._qsDrHook=1; const o=P.drawDr; P.drawDr=function(){ const r=o.apply(this,arguments); if(document.body.classList.contains('view-qs')) render(); return r; }; }
+  }
+  setInterval(hook,800); hook();
+})();
+</script>
+
 <!-- ======= TRANG TRI KỶ (chuỗi bạn bè) ======= -->
 <script>
 (function(){
@@ -2640,7 +2738,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
       const d=!!done[id]; if(d) ok++;
       return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button" style="width:100%"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||ess||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(ess?' · +'+ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
     }).join('');
-    body.innerHTML='<h4>Nhiệm vụ hôm nay <span class="me-cnt" style="font-size:12px">'+ok+'/'+list.length+'</span></h4><div class="ts-sub">Bấm từng nhiệm vụ để xem thưởng chi tiết.</div><div class="me-ms">'+(items||'<div class="ts-empty">Chưa có nhiệm vụ hôm nay.</div>')+'</div>';
+    body.innerHTML='<h4>Nhiệm vụ hôm nay <span class="me-cnt" style="font-size:12px">'+ok+'/'+list.length+'</span></h4><div class="ts-sub">Bấm từng nhiệm vụ để xem thưởng chi tiết.</div><div class="me-ms">'+(items||'<div class="ts-empty">Chưa có nhiệm vụ hôm nay.</div>')+'</div><button data-qs-open style="display:block;width:100%;margin-top:10px;padding:10px 14px;border:0;border-radius:11px;font:800 13px \'Be Vietnam Pro\',sans-serif;color:#fff;background:linear-gradient(180deg,#4DA3FF,#2A6ED4);box-shadow:0 3px 0 #164c90;cursor:pointer;text-align:center">Mở trang Siêng Năng · 10 mốc danh hiệu</button>';
     body.querySelectorAll('[data-mex]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
   }
   window._renderMs=renderMs;

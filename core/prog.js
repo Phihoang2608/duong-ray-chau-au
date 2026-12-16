@@ -663,6 +663,7 @@
       if(g.bg>20){ xp=Math.round(xp/4); tired='Ván máy thứ '+g.bg+' hôm nay: EXP còn 1/4. Chơi online với người thật để nhận đủ!'; }
       else if(g.bg>10){ xp=Math.round(xp/2); tired='Ván máy thứ '+g.bg+' hôm nay: EXP còn 1/2. Chơi online với người thật để nhận đủ!'; } }
     qdone.forEach(q=>{ xp+=q[1]; xu+=q[2]; });
+    if(qdone.length){ g.qt=(g.qt||0)+qdone.length; setTimeout(()=>{ try{ qsGrant(); }catch(e){} },900); }
     mAdd(o);
     g.ws=o.win?(g.ws||0)+1:(o.draw?(g.ws||0):0); if(o.win&&online) g.onw=(g.onw||0)+1;
     g.pg=null;   // ván này đã kết thúc bình thường: không còn "ván dang dở"
@@ -737,7 +738,8 @@
   function questBadge(){ try{ const M=missions(); return M.d.concat(M.w).filter(x=>x.done&&!x.got).length+((M.wb.ready&&!M.wb.got)?1:0); }catch(e){ return 0; } }
   function missionClaim(id){ const g=mState(), all=MISS_D.concat(MISS_W), m=all.find(x=>x[0]===id); if(!m) return;
     const S=id[0]==='d'?g.mq:g.mw, v=mk(m,S); if(!v.done||v.got) return; S.c[id]=1;
-    fly('+'+v.xp+' EXP  +'+v.xu+' xu  ✦+'+v.es); grant({xp:v.xp,xu:v.xu},'Nhiệm vụ'); bonusEss(v.es); try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} }
+    fly('+'+v.xp+' EXP  +'+v.xu+' xu  ✦+'+v.es); grant({xp:v.xp,xu:v.xu},'Nhiệm vụ'); bonusEss(v.es); try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){}
+    try{ qsBump(1); }catch(e){} }
   function weekBonusClaim(){ const g=mState(), M=missions(); if(!M.wb.ready||g.mw.b) return; g.mw.b=1;
     fly('Trọn bộ tuần!  +'+W_BONUS[0]+' EXP  +'+W_BONUS[1]+' xu  ✦+'+W_BONUS[2]); grant({xp:W_BONUS[0],xu:W_BONUS[1]},'Trọn bộ nhiệm vụ tuần'); bonusEss(W_BONUS[2]); }
   function questHTML(){ if(!P.user||!P.prof) return '<div class="qs-e">Đăng nhập để nhận nhiệm vụ.</div>';
@@ -883,6 +885,88 @@
         <li>Mỗi mốc chỉ nhận thưởng 1 lần cho mỗi người bạn — mất chuỗi rồi gây lại vẫn giữ thưởng đã nhận.</li>
       </ul>
     </div>`; }
+
+  /* ---------- SIÊNG NĂNG: tổng nhiệm vụ đã hoàn thành — 10 mốc danh hiệu ---------- */
+  // [số nhiệm vụ, xu, tinh túy, danh hiệu, mã Twemoji, lớp CSS màu]
+  const QS_MS=[
+    [10,30,5,'Người Khởi Đầu','1f331','qc1'],
+    [25,60,10,'Siêng Năng','1f4dd','qc2'],
+    [50,100,15,'Chăm Chỉ','1f4aa','qc3'],
+    [100,200,25,'Kiên Trì','1f3af','qc4'],
+    [200,350,40,'Hăng Say','1f525','qc5'],
+    [400,600,60,'Không Mệt Mỏi','26a1','qc6'],
+    [700,900,85,'Chuyên Cần','1f3c6','qc7'],
+    [1200,1400,120,'Thợ Lành Nghề','1f947','qc8'],
+    [2000,2200,180,'Huyền Thoại','1f31f','qc9'],
+    [3650,4000,300,'Vua Nhiệm Vụ','1f451','qc10']
+  ];
+  function qsCount(){ return (G().qt||0); }
+  function qsTier(n){ let cur=null; for(const m of QS_MS){ if(n>=m[0]) cur=m; else break; } return cur; }
+  function qsNext(n){ return QS_MS.find(m=>m[0]>n)||null; }
+  function qsPrev(n){ let p=0; QS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
+  function qsBdg(m,size,locked){ size=size||56; const [d,,,nm,code,cls]=m;
+    return `<span class="fs-bdg ${cls} ${locked?'lk':''}" style="width:${size}px;height:${size}px" title="${nm} · ${d} nhiệm vụ"><img src="${FS_TW}${code}.png" alt="" loading="lazy" width="${Math.round(size*0.6)}" height="${Math.round(size*0.6)}"></span>`; }
+  function qsBdgOf(n,size){ const c=qsTier(n); if(!c) return `<span class="fs-bdg qc0" style="width:${size||56}px;height:${size||56}px" title="Mới bắt đầu"><img src="${FS_TW}2728.png" alt="" width="${Math.round((size||56)*0.55)}" height="${Math.round((size||56)*0.55)}"></span>`; return qsBdg(c,size); }
+  function qsGrant(){ const g=G(), n=qsCount(); let ch=false;
+    QS_MS.forEach(m=>{ if(n>=m[0]&&(g.qtm||0)<m[0]){ g.qtm=m[0]; ch=true;
+      setTimeout(()=>{ P.toast&&P.toast('🏅 Đạt danh hiệu '+m[3]+'! Thưởng +'+m[1]+' xu, ✦+'+m[2]); grant({xu:m[1]}); bonusEss(m[2]); },700); } });
+    if(ch) save(); }
+  function qsBump(n){ const g=G(); g.qt=(g.qt||0)+(n||1); save(); qsGrant(); }
+
+  /* ---------- TRANG NHIỆM VỤ (full page) ---------- */
+  function qsPageHTML(){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem nhiệm vụ.</div>`;
+    const g=G(), n=qsCount(), curTier=qsTier(n), nxTier=qsNext(n);
+    const pctAll=nxTier?Math.round(n*100/nxTier[0]):100;
+    const rw=m=>`+${m[1]} xu · ✦${m[2]}`;
+    const idx = curTier ? QS_MS.findIndex(m=>m[0]===curTier[0]) : -1;
+    let prog;
+    if(idx<0){ prog = n>0 ? Math.min(11, (n/QS_MS[0][0])*11) : 0; }
+    else if(idx===9){ prog = 100; }
+    else { const cd=QS_MS[idx][0], nd=QS_MS[idx+1][0]; prog = idx/9*100 + Math.min(1,(n-cd)/(nd-cd))*(1/9)*100; }
+    const node=(m,i)=>{ const ok=(g.qtm||0)>=m[0], now=curTier&&curTier[0]===m[0], left=i/9*100;
+      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
+        ${qsBdg(m,58,!ok)}
+        <div class="fsk-node-nm">${esc(m[3])}</div>
+        <div class="fsk-node-dy">${m[0]} nv</div>
+        <div class="fsk-node-rw">+${m[1]}xu · ✦${m[2]}</div>
+      </div>`; };
+    return `<div class="fskh fskh-qs">
+      <div class="fskh-t"><b>Hành trình Siêng Năng</b><small>Hoàn thành nhiệm vụ mỗi ngày — tích lũy lên danh hiệu</small></div>
+      <div class="fskh-you">
+        ${qsBdgOf(n,96)}
+        <div class="fskh-y">
+          <div class="fskh-dh">${curTier?curTier[3]:'Người Mới'}</div>
+          <div class="fskh-sub">Tổng nhiệm vụ đã hoàn thành: <b>${n}</b></div>
+          ${nxTier?`<div class="fskh-bar"><i style="width:${pctAll}%"></i></div>
+          <div class="fskh-nx">Còn <b>${nxTier[0]-n}</b> nhiệm vụ nữa để lên <b>${nxTier[3]}</b></div>`:'<div class="fskh-nx fskh-max">👑 Đã đạt danh hiệu cao nhất — Vua Nhiệm Vụ!</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="fsks">
+      <div class="fsks-h">Nhiệm vụ hôm nay & tuần này</div>
+      <div class="fsk-qs-box">${questHTML()}</div>
+    </div>
+    <div class="fskms">
+      <div class="fsks-h">10 mốc danh hiệu <small>nhận thưởng 1 lần khi đạt mốc</small></div>
+      <div class="fsk-track-wrap">
+        <div class="fsk-track-inner">
+          <div class="fsk-rail" style="--p:${prog.toFixed(1)}"><i style="width:${prog.toFixed(1)}%"></i></div>
+          ${QS_MS.map(node).join('')}
+        </div>
+      </div>
+      <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 10 mốc →</div>
+    </div>
+    <div class="fsk-note">
+      <div class="fsk-note-h">Luật đếm nhiệm vụ</div>
+      <ul>
+        <li>Mỗi nhiệm vụ cốt lõi tự nhận (Chơi 1 ván, Thắng 1 ván, Chơi online với người thật) được tính khi hoàn thành.</li>
+        <li>Nhiệm vụ ngày (3/8) và nhiệm vụ tuần (5) được tính khi bạn bấm Nhận thưởng.</li>
+        <li>Thưởng trọn bộ tuần KHÔNG tính như 1 nhiệm vụ (nó là thưởng gộp).</li>
+        <li>Mỗi mốc chỉ nhận thưởng 1 lần, tích lũy từ trước đến giờ. Không reset.</li>
+      </ul>
+    </div>`; }
+
   /* ---------- ĐỒ TRANG TRÍ: lưng bài, màu bàn, gói nhãn dán (mua bằng xu) ---------- */
   const CBACKS=[
     {k:'cb0',n:'Mặc định của game',p:0},
@@ -998,6 +1082,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, qsCount, qsTier, qsBdgOf, QS_MS, qsGrant, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
