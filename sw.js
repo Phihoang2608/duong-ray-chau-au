@@ -3,7 +3,7 @@
    - Ảnh, font, âm thanh: hiện ngay bản đã lưu cho nhanh, đồng thời tải bản mới về để lần sau dùng.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. App đã cài ngoài màn hình chính sẽ tự nhận bản mới
      và hiện "Đã có bản mới" (core/account.js, phần swSetup). */
-const V = 251;
+const V = 252;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */

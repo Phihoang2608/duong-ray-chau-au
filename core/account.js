@@ -12,6 +12,10 @@
   try{ const r=new URLSearchParams(location.search).get('ref'); if(r&&/^[A-Za-z0-9_-]{10,64}$/.test(r)) ls.set('pbg-ref',r); }catch(e){}   // link mời bạn: ?ref=<uid người mời>
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $=s=>document.querySelector(s);
+  /* Trình duyệt bên trong Messenger/Zalo/Facebook/Instagram: Google không đăng nhập được ở đây (trang trắng) */
+  const UA=navigator.userAgent||'';
+  const INAPP=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo|MicroMessenger|Line\/|Twitter|; wv\)/i.test(UA)||(/iPhone|iPad|iPod/.test(UA)&&!/Safari/.test(UA));
+  const INAPP_NAME=/Messenger|FBAN|FBAV|FB_IAB/i.test(UA)?'Messenger':/Zalo/i.test(UA)?'Zalo':/Instagram/i.test(UA)?'Instagram':'ứng dụng này';
   const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   const ago=ms=>{ const m=Math.floor(ms/60000); if(m<1) return 'vừa vào'; if(m<60) return m+' phút'; const h=Math.floor(m/60); return h+' giờ '+(m%60)+' phút'; };
 
@@ -29,6 +33,9 @@
   #pbg-fab .on::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
   #pbg-fab .bd{min-width:16px;height:16px;border-radius:8px;background:#ef4444;color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
   #pbg-fab{display:none!important}
+  #pbg-login .inapp{background:#FFF4D6;border:1.5px solid #F5C451;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#5b3b00;font-size:14px;line-height:1.45;text-align:left}
+  #pbg-login .inapp .main{margin-top:8px}
+  #pbg-login .inapp .ext-msg{display:block;margin-top:6px;color:#2b6b2b;font-weight:600}
   body:not(.ingame) .tb-screen{padding-bottom:76px!important}
   #pbg-topfr .bd{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#EF4444;color:#fff;font-size:11px;padding:0 4px;margin-left:4px}
   #pbg-dr{position:fixed;top:0;right:0;bottom:0;width:min(360px,94vw);z-index:9500;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;
@@ -338,7 +345,8 @@
     const back=LOCK?`<a class="back" href="${ROOT}index.html">← Về trang chủ xem các game</a>`:'';
     if(!P.fbOK){ b.innerHTML=`${close}${logo}<h3>Đang kết nối</h3><p class="lead">Hệ thống đăng nhập đang tải, bạn thử lại sau vài giây nhé.</p>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin; $('#pbg-login').classList.add('open'); return; }
     const pwF=(k,ph,ac)=>`<div class="fi"><input class="pbg-in" ${k} type="password" placeholder="${ph}" autocomplete="${ac}"><button class="show" type="button">Hiện</button></div>`;
-    const gbtn=`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button>`;
+    const gbtn=INAPP?'':`<button class="gbtn" type="button" data-g>@G@Tiếp tục với Google</button>`;
+    const inapp=INAPP?`<div class="inapp"><b>Bạn đang mở trong ${INAPP_NAME}</b><br>Google không đăng nhập được trong ứng dụng này. Hãy mở bằng Chrome hoặc Safari để đăng nhập bằng Google, hoặc đăng nhập bằng email bên dưới.<button class="main" type="button" data-ext>Mở bằng trình duyệt</button><small class="ext-msg"></small></div>`:'';
     let body='';
     if(mode==='up') body=`<h3>Tạo tài khoản</h3><p class="lead">Đăng ký miễn phí để bắt đầu chơi cùng bạn bè.</p>
       <form data-f novalidate><label class="fl">Tên hiển thị</label><input class="pbg-in" data-n maxlength="18" placeholder="Tên bạn bè sẽ thấy" autocomplete="nickname">
@@ -346,7 +354,7 @@
       <label class="fl">Mật khẩu</label>${pwF('data-p','Ít nhất 6 ký tự','new-password')}
       <label class="fl">Nhập lại mật khẩu</label>${pwF('data-p2','Nhập lại mật khẩu','new-password')}
       <div class="err">${esc(msg||'')}</div><button class="main" type="submit">Tạo tài khoản</button></form>
-      <div class="or">hoặc</div>${gbtn}<p class="foot">Đã có tài khoản? <button class="lnk" type="button" data-m="in">Đăng nhập</button></p>`;
+      ${gbtn?'<div class="or">hoặc</div>'+gbtn:''}<p class="foot">Đã có tài khoản? <button class="lnk" type="button" data-m="in">Đăng nhập</button></p>`;
     else if(mode==='fg') body=`<h3>Quên mật khẩu</h3><p class="lead">Nhập email, chúng tôi gửi link để bạn đặt mật khẩu mới.</p>
       <form data-f novalidate><label class="fl">Email</label><input class="pbg-in" data-e type="email" placeholder="Nhập email của bạn" autocomplete="email">
       <div class="err">${esc(msg||'')}</div><button class="main" type="submit">Gửi link đặt lại</button></form>
@@ -356,12 +364,13 @@
       <label class="fl">Mật khẩu</label>${pwF('data-p','Nhập mật khẩu','current-password')}
       <div class="rw"><label><input type="checkbox" data-r ${ls.get('pbg-rem')==='0'?'':'checked'}> Nhớ đăng nhập</label><button class="lnk" type="button" data-m="fg">Quên mật khẩu?</button></div>
       <div class="err"></div><button class="main" type="submit">Đăng nhập</button></form>
-      <div class="or">hoặc</div>${gbtn}<p class="foot">Chưa có tài khoản? <button class="lnk" type="button" data-m="up">Đăng ký</button></p>`;
-    b.innerHTML=close+'<div class="lg-main">'+logo+body.replace('@G@','@@G@@')+back+'</div><div class="lg-art" aria-hidden="true"><img src="'+ROOT+'brand/login-dao.jpg?v=1" alt=""><div class="lg-plate"><small>Đang chờ bạn tại</small><b>Đảo Khai Hoang</b><span>Xây nhà · Mở đường · Chiếm đảo</span></div></div>';
+      ${gbtn?'<div class="or">hoặc</div>'+gbtn:''}<p class="foot">Chưa có tài khoản? <button class="lnk" type="button" data-m="up">Đăng ký</button></p>`;
+    b.innerHTML=close+'<div class="lg-main">'+logo+inapp+body.replace('@G@','@@G@@')+back+'</div><div class="lg-art" aria-hidden="true"><img src="'+ROOT+'brand/login-dao.jpg?v=1" alt=""><div class="lg-plate"><small>Đang chờ bạn tại</small><b>Đảo Khai Hoang</b><span>Xây nhà · Mở đường · Chiếm đảo</span></div></div>';
     b.innerHTML=b.innerHTML.replace('@@G@@',GICON);
     const q=x=>b.querySelector(x), err=(m,ok)=>{ const e=q('.err'); if(e){ e.textContent=m; e.classList.toggle('ok',!!ok); } };
     const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ đăng nhập bị chặn hoặc đã đóng. Thử lại.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('.main'); if(m) m.disabled=false; };
     const c=q('.close'); if(c) c.onclick=closeLogin;
+    const ext=q('[data-ext]'); if(ext) ext.onclick=()=>{ const href=location.href; if(/Android/i.test(UA)){ location.href='intent://'+href.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; return; } try{ navigator.clipboard.writeText(href); }catch(e){} const m=q('.ext-msg'); if(m) m.textContent='Đã chép link. Hãy mở Safari và dán link vào thanh địa chỉ rồi đăng nhập.'; };
     b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>openLogin('',x.dataset.m));
     b.querySelectorAll('.show').forEach(x=>x.onclick=()=>{ const i=x.previousElementSibling; const h=i.type==='password'; i.type=h?'text':'password'; x.textContent=h?'Ẩn':'Hiện'; });
     const rem=()=>{ const r=q('[data-r]'); const keep=!r||r.checked; ls.set('pbg-rem',keep?'1':'0'); return P.auth.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION).catch(()=>{}); };
