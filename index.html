@@ -62,7 +62,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* khung 3 cột */
-.app-shell{display:grid;grid-template-columns:240px minmax(0,1fr) 312px;grid-template-areas:"nav main right";min-height:100vh;max-width:1680px;margin:0 auto}
+.app-shell{display:grid;grid-template-columns:240px minmax(0,1fr) 72px;grid-template-areas:"nav main right";min-height:100vh;max-width:1680px;margin:0 auto}
 .left-rail{grid-area:nav;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--line);padding:18px 14px 14px;z-index:30;overflow:hidden}
 .brand-logo{display:block;padding:2px 6px 14px;line-height:0}
 .brand-logo img{width:100%;height:auto;max-width:190px}
@@ -82,7 +82,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 #shopView{display:none}
 body.shop-mode #shopView{display:block}
 body.shop-mode .main-stage>*:not(#shopView){display:none!important}
-body.shop-mode .right-rail{display:none!important}
+body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 @media (min-width:861px){ body.shop-mode .app-shell{grid-template-columns:240px minmax(0,1fr)!important;grid-template-areas:"nav main"!important} }
 @media (min-width:861px) and (max-width:1024px){ body.shop-mode .app-shell{grid-template-columns:220px minmax(0,1fr)!important} }
 
@@ -215,8 +215,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .sec-head .sub{font-size:13.5px;color:var(--slate)}
 .sec-head .sub b{color:var(--ink)}
 .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.g-card{position:relative;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
-.g-card:hover{border-color:var(--line-2);box-shadow:0 10px 24px rgba(29,42,74,.10)}
+.g-card{position:relative;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;transition:transform .2s cubic-bezier(.2,1,.3,1),border-color .2s,box-shadow .25s;box-shadow:0 1px 2px rgba(29,42,74,.06),0 4px 10px rgba(29,42,74,.06)}
+.g-card:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:0 2px 4px rgba(29,42,74,.08),0 10px 20px rgba(29,42,74,.1),0 24px 40px rgba(255,138,30,.18),0 0 0 1px rgba(255,138,30,.18)}
+.g-card:active{transform:translateY(-1px);box-shadow:0 1px 2px rgba(29,42,74,.08),0 6px 14px rgba(29,42,74,.14)}
 .g-card.soon{opacity:.7}
 .g-cover{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:var(--line);cursor:pointer}
 .g-cover img,.g-cover video,.g-cover svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
@@ -261,7 +262,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .stat-cta{width:100%;padding:10px;font-size:15px}
 
 /* cột phải: online + trò chuyện */
-.right-rail{grid-area:right;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:12px;padding:18px 16px;background:var(--card);border-left:1px solid var(--line);z-index:20;min-height:0}
+.right-rail,.icon-rail{grid-area:right;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--card);border-left:1px solid var(--line);z-index:20;min-height:0;overflow:hidden}
 .rr-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-weight:800;font-size:18px}
 .friend-avatars{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;min-height:50px}
 .friend-avatars:empty{display:none}
@@ -440,6 +441,55 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 #gMenu .mi{width:22px;text-align:center}
 .g-body p{color:var(--slate);font-size:14px}
 .g-tag{font-size:12.5px}
+
+/* ===== sidebar phải kiểu game: icon dọc, click bung panel ===== */
+.rr-ic{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;border:0;background:#F6F1E8;color:#2D1E0E;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .2s;box-shadow:0 1px 2px rgba(29,42,74,.06),0 3px 8px rgba(29,42,74,.08)}
+.rr-ic:hover{transform:translateY(-2px);background:#FFEFD8;box-shadow:0 2px 4px rgba(29,42,74,.08),0 8px 18px rgba(255,138,30,.25)}
+.rr-ic svg{width:26px;height:26px}
+.rr-ic img{width:30px;height:30px;object-fit:contain}
+/* nhóm mục quan trọng (giao lưu, shop) nổi bật */
+.rr-ic.hot{background:linear-gradient(180deg,#FFB65C,#FF7A1E);color:#fff;box-shadow:0 2px 4px rgba(255,100,20,.25),0 6px 14px rgba(255,138,30,.35)}
+.rr-ic.hot:hover{background:linear-gradient(180deg,#FFC070,#FF8A32);box-shadow:0 3px 6px rgba(255,100,20,.3),0 10px 22px rgba(255,138,30,.45)}
+.rr-ic.gold{background:linear-gradient(180deg,#F9D871,#D9A023);color:#3F2500;box-shadow:0 2px 4px rgba(155,100,20,.2),0 6px 14px rgba(217,160,35,.28)}
+.rr-ic.gold:hover{background:linear-gradient(180deg,#FFDE7B,#E6AD2A);box-shadow:0 3px 6px rgba(155,100,20,.25),0 10px 22px rgba(217,160,35,.35)}
+.rr-ic.blue{background:linear-gradient(180deg,#7CC3F8,#3E8CD6);color:#fff;box-shadow:0 2px 4px rgba(30,80,150,.2),0 6px 14px rgba(62,140,214,.3)}
+.rr-ic.blue:hover{background:linear-gradient(180deg,#8ECCFA,#4D9BE0);box-shadow:0 3px 6px rgba(30,80,150,.25),0 10px 22px rgba(62,140,214,.4)}
+.rr-ic.green{background:linear-gradient(180deg,#8CE0A6,#34A95B);color:#fff;box-shadow:0 2px 4px rgba(30,120,60,.2),0 6px 14px rgba(52,169,91,.28)}
+.rr-ic.green:hover{background:linear-gradient(180deg,#9DE6B4,#3DB867);box-shadow:0 3px 6px rgba(30,120,60,.25),0 10px 22px rgba(52,169,91,.4)}
+.rr-ic.active{outline:2.5px solid var(--orange);outline-offset:-2.5px}
+.rr-ic .rr-lab{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%) scale(.92);background:#1D2A4A;color:#fff;font:700 13px var(--body);padding:5px 11px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .14s,transform .14s;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.rr-ic .rr-lab::after{content:"";position:absolute;left:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-left-color:#1D2A4A}
+.rr-ic:hover .rr-lab{opacity:1;transform:translateY(-50%) scale(1)}
+.rr-ic .rr-bd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#EF4444;color:#fff;font:700 11px/20px var(--body);text-align:center;pointer-events:none;box-shadow:0 2px 6px rgba(239,68,68,.55)}
+.rr-ic .rr-bd:empty{display:none}
+.rr-sep{width:28px;height:2px;background:var(--line);border-radius:2px;margin:4px 0}
+.rr-ava{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;cursor:pointer;border:2.5px solid var(--orange);background:#f7eee0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1D2A4A;box-shadow:0 2px 6px rgba(29,42,74,.15)}
+.rr-ava img{width:100%;height:100%;object-fit:cover}
+.rr-ava.guest{border-color:#cfd6ea;color:#8aa0b8}
+
+/* panel trượt từ phải ra */
+.rp-ov{position:fixed;inset:0;background:rgba(10,18,36,0);z-index:1000;display:none;transition:background .18s}
+.rp-ov.on{display:block;background:rgba(10,18,36,.4)}
+.rp{position:fixed;top:0;right:-380px;width:360px;max-width:92vw;height:100vh;background:#fff;box-shadow:-18px 0 50px rgba(0,0,0,.22);z-index:1001;transition:right .22s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column}
+.rp.on{right:72px}
+@media(max-width:860px){.rp.on{right:0}}
+.rp-h{flex:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1.5px solid var(--line);background:linear-gradient(180deg,#FFF8ED,#fff)}
+.rp-h h3{margin:0;font:800 18px var(--display);color:var(--ink);flex:1}
+.rp-x{width:32px;height:32px;border:0;background:var(--paper);border-radius:9px;cursor:pointer;color:var(--slate);font-size:18px;font-weight:700}
+.rp-x:hover{background:#FFE4C8;color:var(--ink)}
+.rp-body{flex:1 1 auto;overflow:auto;padding:14px 14px 24px}
+
+/* ẩn right-rail cũ trên mobile; thu gọn khi màn hình hẹp */
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr!important;grid-template-areas:"main"!important}
+  .left-rail,.right-rail,.icon-rail{display:none!important}
+}
+@media(min-width:861px) and (max-width:1024px){
+  .app-shell{grid-template-columns:220px minmax(0,1fr) 64px}
+  .icon-rail{padding:10px 6px}
+  .rr-ic{width:48px;height:48px}
+}
+
 </style>
 </head>
 <body>
@@ -450,13 +500,6 @@ body.fx-off .gl-card.live .gl-live{animation:none}
     <nav class="rail-nav" aria-label="Điều hướng chính">
       <button class="rail-btn active" data-nav="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
       <button class="rail-btn" data-nav="games"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
-      <button class="rail-btn" data-nav="rooms"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1"/></svg><span>Phòng đang mở</span></button>
-      <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="glN rail-n" title="Số phòng giao lưu đang mở"></em></a>
-      <button class="rail-btn" data-nav="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span></button>
-      <button class="rail-btn" data-nav="chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>Trò chuyện</span><em class="badge" id="railChatBd"></em></button>
-      <button class="rail-btn" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span>Shop vật phẩm</span></button>
-      <button class="rail-btn" onclick="hpOpen()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.2"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span>Trợ lý luật chơi</span></button>
-      <button class="rail-btn" data-nav="toprank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Bảng xếp hạng</span></button>
     </nav>
     <div class="nav-h">Trò chơi</div>
     <nav class="side-games" id="sideGames" aria-label="Danh sách trò chơi"></nav>
@@ -579,28 +622,27 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 <!-- SEOHUB:END -->
   </main>
 
-  <aside class="right-rail" aria-label="Bạn bè và trò chuyện">
-    <aside class="stat-card">
-        <div class="sec-head" style="width:100%;margin-bottom:4px">
-          <h2 style="font-size:19px">Thành tích của bạn</h2>
-          <a href="#" id="openStatMore" style="font-size:13.5px">Chi tiết</a>
-        </div>
-        <div class="stat-ring">
-          <small>Tổng ván đã chơi</small>
-          <b id="stGames">0 ván</b>
-        </div>
-        <div class="stat-badges">
-          <div class="s-badge"><i><img src="brand/ic/i-trophy.webp" alt="" style="width:24px;height:24px"></i><b id="stWins">0</b><span>Chiến thắng</span></div>
-          <div class="s-badge"><i><img src="brand/ic/i-chart.webp" alt="" style="width:24px;height:24px"></i><b id="stRate">0%</b><span>Tỉ lệ thắng</span></div>
-          <div class="s-badge"><i><img src="brand/ic/i-clock.webp" alt="" style="width:24px;height:24px"></i><b id="stTime">0p</b><span>Thời gian</span></div>
-        </div>
-        <button class="btn-pill stat-cta" id="statAccountBtn">Đăng nhập để lưu thành tích</button>
-      </aside>
-    <div class="rr-h">Đang online</div>
-    <div class="friend-avatars" id="rightOnlineAvs"></div>
-    <aside class="side" id="rooms"></aside>
+  <aside class="icon-rail" aria-label="Thanh điều hướng nhanh">
+    <button class="rr-ava guest" id="rrAva" title="Hồ sơ cá nhân" aria-label="Hồ sơ cá nhân">?</button>
+    <div class="rr-sep"></div>
+    <button class="rr-ic hot" data-rp="rooms" aria-label="Phòng đang mở"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg><em class="rr-bd" id="rrRoomsN"></em><span class="rr-lab">Phòng đang mở</span></button>
+    <button class="rr-ic gold" data-rp="giaoluu" aria-label="Phòng giao lưu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><em class="rr-bd" id="rrGlN"></em><span class="rr-lab">Phòng giao lưu</span></button>
+    <button class="rr-ic blue" data-rp="friends" aria-label="Bạn bè"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><em class="rr-bd" id="rrFrN"></em><span class="rr-lab">Bạn bè</span></button>
+    <button class="rr-ic" data-rp="chat" aria-label="Trò chuyện"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><em class="rr-bd" id="rrChatBd"></em><span class="rr-lab">Trò chuyện</span></button>
+    <button class="rr-ic green" data-rp="shop" aria-label="Shop vật phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span class="rr-lab">Shop vật phẩm</span></button>
+    <button class="rr-ic" data-rp="toprank" aria-label="Bảng xếp hạng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="rr-lab">Bảng xếp hạng</span></button>
+    <button class="rr-ic" data-rp="stats" aria-label="Thành tích"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="5" y="12" width="4" height="8"/><rect x="11" y="7" width="4" height="13"/><rect x="17" y="10" width="4" height="10"/></svg><span class="rr-lab">Thành tích</span></button>
+    <div class="rr-sep"></div>
+    <button class="rr-ic" data-rp="help" aria-label="Trợ lý luật chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.2"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span class="rr-lab">Trợ lý luật chơi</span></button>
   </aside>
 </div>
+
+<!-- panel trượt từ phải ra -->
+<div class="rp-ov" id="rpOv"></div>
+<aside class="rp" id="rpPanel" aria-hidden="true">
+  <div class="rp-h"><h3 id="rpTitle">Panel</h3><button class="rp-x" id="rpClose" aria-label="Đóng">✕</button></div>
+  <div class="rp-body" id="rpBody"></div>
+</aside>
 
 <nav class="mobile-dock" aria-label="Điều hướng">
   <button class="md-btn active" data-nav="top" aria-label="Trang chủ"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
@@ -1102,5 +1144,53 @@ if(location.hash==='#shop'){ let n=0; const t=setInterval(()=>{ if(shopEnter()||
 setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok){ el.querySelector('span').textContent=(P.prog.G().xu||0); el.title=(P.prog.G().xu||0)+' xu'; } }catch(e){} },1500);</script>
 <script>function hpOpen(){ const go=()=>HELP.open(''); if(window.HELP) go(); else { const a=document.createElement('script'); a.src='core/helper.js?v=10'; a.onload=go; document.head.appendChild(a); } }</script>
 <script>window.PBG_BETA&&PBG_BETA.watch(()=>{ try{ drawCats(); renderGames(curQ()); }catch(e){} });</script>
+
+<script>
+/* ======= panel phải: mở nội dung tương ứng cho từng icon ======= */
+(function(){
+  const ov=document.getElementById('rpOv');
+  const pn=document.getElementById('rpPanel');
+  const ti=document.getElementById('rpTitle');
+  const bd=document.getElementById('rpBody');
+  if(!ov||!pn) return;
+  function close(){ pn.classList.remove('on'); ov.classList.remove('on'); pn.setAttribute('aria-hidden','true'); document.querySelectorAll('.rr-ic.active').forEach(x=>x.classList.remove('active')); }
+  function open(k, btn){
+    document.querySelectorAll('.rr-ic.active').forEach(x=>x.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    const P=window.PBG;
+    const stat=document.querySelector('.stat-card');
+    if(k==='rooms'){ ti.textContent='Phòng đang mở'; bd.innerHTML=''; const R=document.getElementById('rooms'); if(R) bd.appendChild(R.cloneNode(true)); }
+    else if(k==='giaoluu'){ window.location.href='giao-luu/'; return; }
+    else if(k==='friends'){ if(P){ close(); P.open('fr'); return; } ti.textContent='Bạn bè'; bd.textContent='Đăng nhập để thấy bạn bè.'; }
+    else if(k==='chat'){ if(P){ close(); P.open('chat'); return; } ti.textContent='Trò chuyện'; bd.textContent='Đăng nhập để trò chuyện.'; }
+    else if(k==='shop'){ close(); if(typeof shopOpen==='function') shopOpen(); return; }
+    else if(k==='toprank'){ if(P){ close(); P.open('top'); return; } ti.textContent='Bảng xếp hạng'; bd.textContent='Đăng nhập để xem bảng xếp hạng.'; }
+    else if(k==='stats'){ ti.textContent='Thành tích của bạn'; bd.innerHTML=''; if(stat) bd.appendChild(stat.cloneNode(true)); }
+    else if(k==='help'){ close(); if(typeof hpOpen==='function') hpOpen(); return; }
+    pn.classList.add('on'); ov.classList.add('on'); pn.setAttribute('aria-hidden','false');
+  }
+  document.querySelectorAll('.rr-ic[data-rp]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); open(b.dataset.rp,b);}));
+  ov.addEventListener('click',close);
+  document.getElementById('rpClose').addEventListener('click',close);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pn.classList.contains('on')) close();});
+  /* đồng bộ badge: số phòng, giao lưu, chat */
+  function sync(){
+    const glN=document.querySelector('.glN'); const dst=document.getElementById('rrGlN'); if(glN&&dst) dst.textContent=glN.textContent||'';
+    const chN=document.getElementById('railChatBd')||document.getElementById('mobChatBd'); const dst2=document.getElementById('rrChatBd'); if(chN&&dst2){ dst2.textContent=chN.textContent||''; }
+    const R=document.getElementById('rooms'); const n=R?R.querySelectorAll('.room-item').length:0; const dst3=document.getElementById('rrRoomsN'); if(dst3) dst3.textContent=n?String(n):'';
+  }
+  setInterval(sync,1500); sync();
+  /* avatar user */
+  function ava(){ const P=window.PBG; const el=document.getElementById('rrAva'); if(!el) return;
+    if(P&&P.user){ const nm=(P.prof&&P.prof.name)||P.user.email||'?'; const av=P.prof&&P.prof.av;
+      if(av) el.innerHTML='<img src="'+av+'" alt="">'; else el.textContent=(nm[0]||'?').toUpperCase();
+      el.classList.remove('guest');
+    } else { el.textContent='?'; el.classList.add('guest'); }
+  }
+  document.getElementById('rrAva').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
+  setInterval(ava,1500); ava();
+})();
+</script>
+
 </body>
 </html>
