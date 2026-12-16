@@ -1,18 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#333}iframe{border:0;display:block;margin:0 auto;background:#fff}</style></head><body>
-<iframe id="f"></iframe>
+<div id="dbg" style="position:fixed;left:0;bottom:0;z-index:9;background:#000;color:#0f0;font:12px monospace;padding:2px 6px;max-width:100%">...</div><iframe id="f"></iframe>
 <script>
 const q=new URLSearchParams(location.search), W=+q.get('w')||0;
 const f=document.getElementById('f'); f.style.width=W?W+'px':'100vw'; f.style.height='100vh';
 f.src='index.html?t='+Date.now();
 f.onload=()=>{ const w=f.contentWindow;
   w.localStorage.setItem('pbg-skip','1');
-  let n=0; const iv=setInterval(()=>{ const P=w.PBG; if(!P||!P.prog) return;
+  const D=document.getElementById('dbg');
+  let n=0; const iv=setInterval(()=>{ try{ const P=w.PBG; D.textContent='n='+n+' PBG='+!!P+' prog='+!!(P&&P.prog)+' open='+typeof w.openQsPage; if(!P||!P.prog) return;
     if(!P.prof||!P.prof._t){ P.user={uid:'test-nv',displayName:'Phi'}; P.prof={_t:1,name:'Phi',prog:{xp:500,xu:320}}; 
       P.prog.missions(); const g=P.prof.prog; g.qd=g.mq.d; g.q1=1;
       g.mq.p={play:3,win:1,onl:2,gms:1,long:0,onw:0}; g.mw.p={play:6,win:2,onl:1,gms:2,days:2}; g.mq.c={d_p3:1}; }
     P.user=P.user||{uid:'test-nv'};
-    if(++n===8){ w.openQsPage(); }
-  },250);
+    if(++n===8){ w.openQsPage(); } if(n===12) D.style.display='none';
+  }catch(e){ D.textContent='ERR '+e.message; } },250);
 };
 </script></body></html>
