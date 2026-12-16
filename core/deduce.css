@@ -623,6 +623,8 @@ body.dd-slim .nj-lgs>.dd-lg>summary{padding:6px 10px;font-size:13px;list-style:n
 body.dd-slim .nj-lgs>.dd-lg[open]>summary::before{content:"▼ "}body.dd-slim .nj-lgs>.dd-lg:not([open])>summary::before{content:"▶ "}
 body.dd-slim .nj-lgs>.dd-lg:not([open]){padding:0}
 body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
+/* Đợt 6: ba ô nhật ký nằm ngay dưới Bài trên tay (không nổi đè lên lá bài nữa) */
+body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px;margin:12px 6px 18px;pointer-events:auto}
 @media(max-width:700px){
   /* Bàn rộng ra sát hai mép màn hình (ảnh bàn có viền bóng trong suốt ~10% mỗi bên) */
   body.dd-slim .nj-l{overflow-x:clip}
