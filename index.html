@@ -1175,7 +1175,7 @@ const THUMBS={
   'xoc-dia':big=>`<img class="wide" src="games/xoc-dia/assets/${big?'cover':'thumb'}.jpg?v=1" alt="Xóc Đĩa" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dao-khai-hoang':big=>`<img class="wide" src="games/dao-khai-hoang/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đảo Khai Hoang" loading="${big?'eager':'lazy'}" decoding="async">`,
   'duong-ray-bac-my':big=>`<img class="wide" src="games/duong-ray-bac-my/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đường Ray Bắc Mỹ" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'duong-ray-chau-au':big=>`<img class="wide w195" src="games/duong-ray-chau-au/assets/${big?'cover':'thumb'}.jpg?v=6" alt="Đường Ray Châu Âu" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'duong-ray-chau-au':big=>big?`<video class="wide" src="games/duong-ray-chau-au/assets/teaser.mp4?v=7" poster="games/duong-ray-chau-au/assets/cover.jpg?v=6" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/duong-ray-chau-au/assets/teaser.mp4?v=7" poster="games/duong-ray-chau-au/assets/thumb.jpg?v=6" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'avalon':big=>`<img class="wide" src="games/avalon/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Hiệp Sĩ Bàn Tròn" loading="${big?'eager':'lazy'}" decoding="async">`,
   'nha-doc-tai':big=>`<img class="wide" src="games/nha-doc-tai/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Bí Mật Của Nhà Độc Tài" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dem-ninja':big=>`<img class="wide" src="games/dem-ninja/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đêm Của Những Ninja" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -1354,7 +1354,7 @@ function openTeaser(id){
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('on')) close(); });
   }
   const v=ov.querySelector('video');
-  v.src='games/'+id+'/assets/teaser.mp4?v=6';
+  v.src='games/'+id+'/assets/teaser.mp4?v=7';
   ov.querySelector('#tsrNm').textContent=g?g.title:'';
   ov.classList.add('on');
   v.play().catch(()=>{});
