@@ -72,6 +72,10 @@ const NJUI=(()=>{
     prevAl={k:ak,a:aliveNow};
     let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>1500) return ''; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
       return '<div class="nj-sl" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(now-t0))+'ms"><svg viewBox="0 0 100 100"><path class="a" d="M8 12 L92 88"/><path class="b" d="M92 14 L10 90"/></svg><i></i></div>'; }).join('');
+    const houseH=S.seats.map((p,i)=>{ const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+28*Math.cos(ang), y=50+28*Math.sin(ang);
+      const h=showAll?S.house[i]:(i===ME?S.kn[ME]:km[i]); if(S.stage==='draft1'&&!h) return ''; const w=showAll||i===ME?(N>8?40:48):(N>8?30:36);
+      const inner=h?A.houseCard(h):'<span class="cb c1"></span>';
+      return '<div class="nj-hs'+(h?' up':' bk')+(showAll?' flip':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--hw:'+w+'px;--d:'+(i*90)+'ms">'+inner+'</div>'; }).join('');
     let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
       const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
       if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
@@ -94,7 +98,7 @@ const NJUI=(()=>{
     const L=S.disc.length;
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
-    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+houseH+played+seatsH+slashH+'</div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';

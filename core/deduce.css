@@ -304,3 +304,10 @@ body[data-th="ninja"] .dd-note{margin:6px 0;padding:4px 10px}
 @keyframes njcut{to{stroke-dashoffset:0}}
 @keyframes njfl{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 @keyframes njslw{0%,70%{opacity:1}100%{opacity:0}}
+/* Lá Nhà trên bàn */
+.nj-hs{position:absolute;transform:translate(-50%,-50%);z-index:3;width:var(--hw);pointer-events:none}
+.nj-hs .njh{--w:var(--hw)}
+.nj-hs .njh em,.nj-hs .njh small{display:none}
+.nj-hs.bk .cb{display:block;position:relative;width:var(--hw);height:calc(var(--hw)*1.45);margin:0}
+.nj-hs.flip{animation:njhf .7s var(--d,0ms) both}
+@keyframes njhf{0%{transform:translate(-50%,-50%) rotateY(90deg) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) rotateY(0) scale(1);opacity:1}}
