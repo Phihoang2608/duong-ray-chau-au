@@ -27,6 +27,8 @@ const NJART=(()=>{
     const fname=s==='R'?'bai-R':'bai-'+s+'-'+Math.max(1,Math.min(6,+r||1));
     return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp?v=1" alt="" draggable="false"></span>'; };
 const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false">';
+/* Đợt 7: bàn dọc cho điện thoại đứng (cùng khung đỏ, lòng bàn cao hơn) */
+const TBLP='<img class="tbl" src="assets/table-p.webp?v=2" alt="" draggable="false">';
   const SKY={k:'nj3',h:'<img class="njbg" src="assets/bg.webp?v=1" alt="">'};
   /* ---- Khung "ngôi nhà" bao quanh avatar (ô ghế) ---- */
   /* h: 'C' (Hạc đỏ) | 'L' (Sen xanh) | 'R' (Lãng tím) | null (chưa biết, đen) */
@@ -47,16 +49,16 @@ const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false"
   /* Kiếm 3 màu + vệt máu (dùng cho animation giết) */
   const SW={b:AS+'sw-b.webp'+VQ,p:AS+'sw-p.webp'+VQ,w:AS+'sw-w.webp'+VQ};
   const BLOOD=AS+'blood.webp'+VQ;
-  /* Thanh katana vẽ bằng SVG (sắc nét mọi cỡ). Mũi kiếm ở mép phải (x=160, y=11).
+  /* Thanh katana vẽ bằng SVG (sắc nét mọi cỡ), lưỡi ngắn gọn. Mũi kiếm ở mép phải (x=128, y=11).
      c: b = chuôi xanh (Shinobi, Sát Thủ Mù) | p = chuôi tím (Kẻ Lừa Lọc) | w = chuôi trắng (Tăng Gương phản đòn) */
   function katana(c){ const H={b:'#1f4596',p:'#5b2b8f',w:'#ece4cf'}[c]||'#1f4596', W=c==='w'?'#7a6a4a':'#f1e3bd';
-    let wrap=''; for(let i=0;i<6;i++) wrap+='<path d="M'+(9+i*6.6)+' 8.2l3 3.3-3 3.3-3-3.3z" fill="'+W+'" opacity=".85"/>';
-    return '<svg viewBox="0 0 160 22" aria-hidden="true"><defs><linearGradient id="njkb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d3dae2"/><stop offset="1" stop-color="#6f7a87"/></linearGradient></defs>'
-      +'<path d="M60 8.4Q112 5.2 160 11Q111 12.4 60 14.6Z" fill="url(#njkb)" stroke="#3c434c" stroke-width=".5"/>'
-      +'<path d="M62 12.7Q110 10.6 152 11.2" fill="none" stroke="#fff" stroke-width=".8" opacity=".75"/>'
-      +'<rect x="54" y="8.3" width="6.5" height="6.4" rx="1" fill="#c99a3a" stroke="#5a3a10" stroke-width=".5"/>'
-      +'<ellipse cx="51.5" cy="11.5" rx="3.2" ry="9.6" fill="#2a2018" stroke="#d6aa4a" stroke-width="1.3"/>'
-      +'<rect x="4" y="7.7" width="44" height="7.6" rx="3.4" fill="'+H+'" stroke="#111" stroke-width=".7"/>'+wrap
+    let wrap=''; for(let i=0;i<5;i++) wrap+='<path d="M'+(9+i*6.6)+' 8.2l3 3.3-3 3.3-3-3.3z" fill="'+W+'" opacity=".85"/>';
+    return '<svg viewBox="0 0 128 22" aria-hidden="true"><defs><linearGradient id="njkb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d3dae2"/><stop offset="1" stop-color="#6f7a87"/></linearGradient></defs>'
+      +'<path d="M53 8.4Q92 5.6 128 11Q91 12.4 53 14.6Z" fill="url(#njkb)" stroke="#3c434c" stroke-width=".5"/>'
+      +'<path d="M55 12.7Q90 10.8 121 11.2" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/>'
+      +'<rect x="47" y="8.3" width="6.5" height="6.4" rx="1" fill="#c99a3a" stroke="#5a3a10" stroke-width=".5"/>'
+      +'<ellipse cx="44.5" cy="11.5" rx="3" ry="8.8" fill="#2a2018" stroke="#d6aa4a" stroke-width="1.3"/>'
+      +'<rect x="4" y="7.7" width="37" height="7.6" rx="3.4" fill="'+H+'" stroke="#111" stroke-width=".7"/>'+wrap
       +'<rect x="1" y="7.2" width="5" height="8.6" rx="1.8" fill="#d6aa4a" stroke="#5a3a10" stroke-width=".5"/></svg>'; }
-  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,houseFrame,SHU,shu,SW,BLOOD,katana};
+  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,TBLP,houseFrame,SHU,shu,SW,BLOOD,katana};
 })();
