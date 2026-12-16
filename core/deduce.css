@@ -618,6 +618,10 @@ body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
   body.dd-slim .nj-l{overflow-x:clip}
   body.dd-slim .nj-tb{width:118%!important;max-width:none!important;margin-left:-9%!important;margin-right:-9%!important}
   body.dd-slim .nj-lgs>.dd-lg>summary{padding:5px 9px;font-size:12px}
+  /* Đợt 5: lá bài đánh ra nhỏ lại cho lọt giữa tên chùa hàng trên và mái chùa hàng dưới */
+  body.dd-slim .nj-pl{width:calc(var(--pw)*var(--k,1)*.75)}
+  body.dd-slim .nj-pl .njc{--w:calc(var(--pw)*var(--k,1)*.75)}
+  body.dd-slim .nj-pl u{width:16px;height:16px;margin-left:-8px;bottom:-7px;font-size:10px;line-height:16px}
   /* Tiêu đề đủ chữ, không bị cắt */
   body[data-th="ninja"].dd-slim .dd-hd h2{font-size:13.5px!important;letter-spacing:.1px}
   /* Tên chùa cột trái/phải bám vào phía trong bàn, không bị mép màn hình cắt */
