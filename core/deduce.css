@@ -281,8 +281,12 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-st.act .av{box-shadow:0 0 0 2.5px #3fd68a,0 0 18px 5px #3fd68acc;animation:njglow 1.3s ease-in-out infinite}
 .nj-st.act .nj-hf{filter:drop-shadow(0 0 6px #3fd68a) drop-shadow(0 4px 5px #000c)}
 @keyframes njglow{50%{box-shadow:0 0 0 2.5px #3fd68a,0 0 26px 9px #3fd68a66}}
-.nj-st.dead{opacity:.6;filter:grayscale(.75)}
-.nj-st.dead .nj-hf{filter:drop-shadow(0 3px 4px #000c) saturate(.3) brightness(.4)}
+.nj-st.dead{opacity:.45;filter:grayscale(1)}
+.nj-st.dead .nj-hf{filter:drop-shadow(0 3px 4px #000c) saturate(0) brightness(.22)}
+.nj-st.dead>b{opacity:.65;color:#9aa0b0}
+.nj-st.dead>s{display:none}
+.nj-st.dead>em.hc{display:none}
+.nj-st.dead>i.tk{display:none}
 .nj-st.can{cursor:pointer}.nj-st.can .av{animation:njglow 1.1s ease-in-out infinite;box-shadow:0 0 0 2.5px #ffd978,0 0 14px 3px #ffd978aa}
 .nj-st.can .nj-hf{filter:drop-shadow(0 0 5px #ffd978) drop-shadow(0 4px 5px #000c)}
 .nj-st.sel .av{box-shadow:0 0 0 3px #ff5c5c,0 0 20px 5px #ff5c5caa}
@@ -492,9 +496,9 @@ body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;b
 @keyframes njbl{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(5deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:.6;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 
 /* ===== Token shuriken có số (ảnh) thay SVG + chữ cũ ===== */
-.nj-shu-img{display:block;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a);transition:transform .25s cubic-bezier(.2,1,.3,1.4)}
+.nj-shu-img{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 4px #000c) drop-shadow(0 0 3px #f5d57866);transition:transform .25s cubic-bezier(.2,1,.3,1.4)}
 .nj-st>i.tk{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;top:auto}
-.nj-st>i.tk .nj-shu-img{width:28px;height:28px}
+.nj-st>i.tk .nj-shu-img{width:40px;height:40px}
 /* Khi điểm tăng, shuriken pulse nhẹ */
 .nj-st>i.tk .nj-shu-img{animation:njshupop .5s ease-out}
 @keyframes njshupop{0%{transform:scale(1.4);filter:drop-shadow(0 0 6px #ffd978) drop-shadow(0 2px 3px #000a)}70%{transform:scale(.95)}100%{transform:scale(1)}}

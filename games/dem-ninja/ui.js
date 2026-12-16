@@ -101,9 +101,7 @@ const NJUI=(()=>{
       const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
       if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
       const act=(night&&S.sub==='resolve'&&S.cur&&S.cur.seat===i)||(night&&S.sub==='react'&&S.react&&S.react.tg===i); if(act) cl.push('act');
-      const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)) l1.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
-      if(dead) l1.push('<i class="bad">Đã chết</i>');
-      if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
+      const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)&&!dead) l1.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
       const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
       /* khung "ngôi nhà" bao quanh avatar:
