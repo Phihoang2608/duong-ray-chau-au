@@ -541,3 +541,8 @@ body.dd-slim .dd-md .njh img{width:100%!important;height:auto!important;display:
 body.dd-slim .dd-md .nj-hint{margin:8px 0 10px!important;font-size:14px!important;line-height:1.4;color:#3a1414!important;text-align:center}
 body.dd-slim .dd-md .nj-hint b{color:#8a1424!important;font-weight:700}
 body.dd-slim .dd-md .dd-b{margin-top:4px}
+
+/* ===== Scale seat theo số người chơi (tránh chen chúc) ===== */
+.nj-st{transform-origin:center 97px}
+.nj-st{transform:scale(var(--sc,1))}
+/* Khi scale, giữ title (tooltip) vị trí; scale tất cả child cùng */

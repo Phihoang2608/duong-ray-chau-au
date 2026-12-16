@@ -67,6 +67,9 @@ const NJUI=(()=>{
   const flyT={}, slT={}; let prevAl=null;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
+    /* Radius vòng seat + scale seat theo số người chơi để chia đều không chen */
+    const RAD = N<=4?32 : N<=6?40 : N<=8?44 : 47;
+    const SC  = N<=6?1  : N<=8?.82 : N<=10?.70 : .62;
     const ak=S.gid+':'+S.round, aliveNow=S.alive.slice();
     if(prevAl&&prevAl.k===ak&&S.stage!=='draft1'&&S.stage!=='draft2') aliveNow.forEach((a,i)=>{ if(!a&&prevAl.a[i]&&slT[ak+':'+i]==null){ slT[ak+':'+i]=now; try{DD.sfx.ding();}catch(e){} } });
     prevAl={k:ak,a:aliveNow};
@@ -75,7 +78,7 @@ const NJUI=(()=>{
     /* Kiếm bay + vệt máu khi có người bị hạ.
        Màu kiếm: b=xanh (Shinobi/Sát Thủ), p=tím (Kẻ Lừa Lọc kết án tử), w=trắng (Tăng Gương phản đòn) */
     let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>2400) return ''; const el=now-t0;
-      const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
+      const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+RAD*Math.cos(ang), y=50+RAD*Math.sin(ang);
       let killer=-1, swcol='b';
       const info=S.killMeta&&S.killMeta[i];
       if(info){ killer=info.by; const c=info.card;
@@ -85,7 +88,7 @@ const NJUI=(()=>{
         else swcol='b';
       }
       let kx=50, ky=50;
-      if(killer>=0&&killer!==i){ const a2=Math.PI/2+((killer-base+N)%N)/N*Math.PI*2; kx=50+43*Math.cos(a2); ky=50+43*Math.sin(a2); }
+      if(killer>=0&&killer!==i){ const a2=Math.PI/2+((killer-base+N)%N)/N*Math.PI*2; kx=50+RAD*Math.cos(a2); ky=50+RAD*Math.sin(a2); }
       const dx=x-kx, dy=y-ky, rot=Math.atan2(dy,dx)*180/Math.PI;
       const swH='<img class="nj-sw" src="'+A.SW[swcol]+'" alt="" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--tx:'+(x-kx).toFixed(1)+'%;--ty:'+(y-ky).toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">';
       const blH=el>750?'<img class="nj-bl" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-750))+'ms">':'';
@@ -94,7 +97,7 @@ const NJUI=(()=>{
       const h=showAll?S.house[i]:(i===ME?S.kn[ME]:km[i]); if(S.stage==='draft1'&&!h) return ''; const w=showAll||i===ME?(N>8?40:48):(N>8?30:36);
       const inner=h?A.houseCard(h):'<span class="cb c1"></span>';
       return '<div class="nj-hs'+(h?' up':' bk')+(showAll?' flip':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--hw:'+w+'px;--d:'+(i*90)+'ms">'+inner+'</div>'; }).join('');
-    let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
+    let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+RAD*Math.cos(ang), y=50+RAD*Math.sin(ang);
       const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
       if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
       const act=(night&&S.sub==='resolve'&&S.cur&&S.cur.seat===i)||(night&&S.sub==='react'&&S.react&&S.react.tg===i); if(act) cl.push('act');
@@ -111,12 +114,12 @@ const NJUI=(()=>{
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Bỏ tên dưới chùa — chùa đã là 'thân phận'. Tên vào tooltip (title của seat). */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" title="'+esc(p.name)+(i===ME?' (bạn)':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+l1.join('')+tkHTML+'</div>'; }).join('');
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" title="'+esc(p.name)+(i===ME?' (bạn)':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+l1.join('')+tkHTML+'</div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
       played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
-        const a2=Math.PI/2+((e.seat-base+N)%N)/N*Math.PI*2, sx=50+43*Math.cos(a2), sy=50+43*Math.sin(a2);
+        const a2=Math.PI/2+((e.seat-base+N)%N)/N*Math.PI*2, sx=50+RAD*Math.cos(a2), sy=50+RAD*Math.sin(a2);
         const tx=50+(k-(n-1)/2)*step, ty=42+(k%2?3:-2), rot=(k-(n-1)/2)*6;
         const fl=el<1000?' fly" style="--sx:'+sx.toFixed(1)+'%;--sy:'+sy.toFixed(1)+'%;animation-delay:'+(-el)+'ms;':'" style="';
         const state=k<S.qi?' done':(k===S.qi?' now':'');
