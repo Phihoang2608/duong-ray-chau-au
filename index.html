@@ -151,12 +151,14 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .ts-lv .ts-ico{color:#2563EB}
 .ts-st .ts-ico{color:#EA580C}
 
-/* Viên rank: huy hiệu + tên + thanh tiến độ màu đồng */
+/* Viên rank: huy hiệu + tên nhỏ + thanh tiến độ tinh túy (xanh lấp lánh) */
 .ts-rk{padding-right:11px}
 .ts-rk .rk-bd{width:22px;height:22px;flex:0 0 auto;border-radius:50%;object-fit:cover}
-.ts-rk .rk-nm{font-weight:800;color:#1f2937}
-.ts-rk .rk-bar{display:inline-block;width:62px;height:5px;background:#E5E7EB;border-radius:999px;overflow:hidden}
-.ts-rk .rk-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rk-c1,#c2773a),var(--rk-c2,#e09a5a));border-radius:999px;transition:width .25s}
+.ts-rk .rk-nm{font:800 13px var(--body);color:#1f2937}
+.ts-rk .rk-bar{position:relative;display:inline-block;width:62px;height:6px;background:#E5E7EB;border-radius:999px;overflow:hidden}
+.ts-rk .rk-bar i{display:block;height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA,#93C5FD);border-radius:999px;transition:width .25s;position:relative;box-shadow:0 0 6px rgba(96,165,250,.55)}
+.ts-rk .rk-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.75) 50%,transparent 100%);transform:translateX(-100%);animation:tsShim 1.8s infinite linear}
+@keyframes tsShim{to{transform:translateX(100%)}}
 
 /* ====== DROPDOWN CHUNG ====== */
 .ts-dd{position:fixed;z-index:200;width:360px;max-width:calc(100vw - 24px);background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);padding:14px;font-family:var(--body);color:var(--ink);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .15s,transform .15s}
