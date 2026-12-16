@@ -213,7 +213,7 @@ const NJUI=(()=>{
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
     /* Bàn hẹp (điện thoại): chùa không co nhỏ quá (sàn kmin theo số người), còn tên thì nhỏ lại cho cân với chùa */
-    const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, kmin=w<700?(n<=6?.74:n<=8?.66:.6):.55;
+    const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, kmin=w<700?(n<=4?.63:n<=6?.74:n<=8?.66:.6):.55;
     const k=Math.max(kmin,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3));
     const lf=w<700?.8:sc0; r.style.setProperty('--ik',(lf/(sc0*k)).toFixed(3));
     /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
