@@ -359,7 +359,7 @@ body[data-th="ninja"] .dd-note{margin:6px 0;padding:4px 10px}
 .nj-bn span{display:block;font-size:13px;line-height:1.2;opacity:.95;word-wrap:break-word;overflow-wrap:anywhere}
 .nj-bn.phase{--l:1.15;--r:.75;color:#dfe6f5}.nj-bn.phase b{color:#ffe2a0;text-shadow:0 1px 2px #000}
 .nj-bn.turn{--l:.95;--r:.72;border-image-source:url(../games/dem-ninja/assets/bn-turn.webp?v=1);border-image-slice:0 170 0 210 fill;color:#4a2c14}.nj-bn.turn b{color:#8a1c28;font-size:19.5px}
-.nj-bn.kill{--l:.9;--r:.8;border-image-source:url(../games/dem-ninja/assets/bn-kill.webp?v=1);border-image-slice:0 190 0 200 fill;color:#ffe9d0}.nj-bn.kill b{color:#fff;text-shadow:0 1px 3px #000;font-size:19.5px}
+.nj-bn.kill{--l:1.2;--r:.6;border-image-source:url(../games/dem-ninja/assets/bn-kill.webp?v=2);border-image-slice:0 180 0 400 fill;color:#ffe9d0}.nj-bn.kill b{color:#fff;text-shadow:0 1px 3px #000;font-size:19.5px}
 .nj-bn.kill{animation:njslide .45s cubic-bezier(.22,1,.36,1) both,njshake .5s .35s ease-in-out,njfloat 3.6s ease-in-out .9s infinite}
 @keyframes njslide{0%{transform:translateY(-18px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes njfloat{50%{transform:translateY(-3px)}}
@@ -478,7 +478,7 @@ body.dd-slim .nj-tb{max-width:min(calc(78vh*1.78),1120px)!important;margin:4px a
 
 /* Thanh pha — dùng ảnh giấy cắt Nhật Bản (Gemini) wine-red thay vì gradient tự vẽ */
 body.dd-slim .dd-hd{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 100px 10px 100px!important;border-radius:0!important;position:relative;filter:drop-shadow(0 5px 8px #000b)}
-body.dd-slim .dd-hd::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../games/dem-ninja/assets/bn-kill.webp?v=1) center/100% 100% no-repeat;border-image:url(../games/dem-ninja/assets/bn-kill.webp?v=1) 50 180 50 200 fill/18px 60px 18px 85px stretch;border-style:solid;border-width:18px 60px 18px 85px;border-radius:0}
+body.dd-slim .dd-hd::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../games/dem-ninja/assets/bn-kill.webp?v=2) center/100% 100% no-repeat;border-image:url(../games/dem-ninja/assets/bn-kill.webp?v=2) 20 160 20 400 fill/14px 50px 14px 120px stretch;border-style:solid;border-width:14px 50px 14px 120px;border-radius:0}
 body.dd-slim .dd-hd h2{color:#ffe4b0!important;text-shadow:0 1px 2px #000,0 2px 4px #0008}
 body.dd-slim .dd-hd p{color:#f5dcc0!important;text-shadow:0 1px 2px #000a}
 body.dd-slim .dd-tm{background:rgba(10,5,8,.65)!important;color:#ffd978!important;border:2px solid #ffd978!important;box-shadow:0 1px 2px #000}

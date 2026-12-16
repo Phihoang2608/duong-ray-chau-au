@@ -67,22 +67,31 @@ const NJUI=(()=>{
   const flyT={}, slT={}; let prevAl=null;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
-    /* Bố cục HÌNH CHỮ NHẬT: seats bao quanh 4 cạnh của bàn vuông/chữ nhật.
-       ME luôn ở bottom-center; thứ tự seats đi NGƯỢC chiều kim đồng hồ bắt đầu từ ME. */
-    const SC  = N<=6?.82 : N<=8?.74 : N<=10?.66 : .6;
-    const BW=0.80, BH=0.58;  /* khung chữ nhật chứa seats — chùa KHÔNG tràn khung bàn */
-    const halfW=BW/2, halfH=BH/2, perim=2*(BW+BH);
-    function rectPos(i){
-      const t=((i-base+N)%N)/N;
-      let d=t*perim, x,y;
-      // path: bottom-center → bottom-right → right-up → top-right → top-left → left-down → bottom-left → bottom-center
-      if(d<halfW){ x=0.5+d; y=0.5+halfH; }
-      else if(d<halfW+BH){ x=0.5+halfW; y=0.5+halfH-(d-halfW); }
-      else if(d<halfW+BH+BW){ x=0.5+halfW-(d-halfW-BH); y=0.5-halfH; }
-      else if(d<halfW+BH+BW+BH){ x=0.5-halfW; y=0.5-halfH+(d-halfW-BH-BW); }
-      else { x=0.5-halfW+(d-halfW-BH-BW-BH); y=0.5+halfH; }
-      return {x:x*100, y:y*100};
-    }
+    /* Hệ thống bố cục bàn chữ nhật — hỗ trợ 4..10 người.
+       ME luôn ở BOTTOM-CENTER. Thứ tự seats đi NGƯỢC kim đồng hồ bắt đầu từ ME. */
+    const SC  = N<=4?.95 : N<=6?.82 : N<=8?.72 : N<=10?.64 : .58;
+    /* Phân phối cứng: {b, r, t, l} — bottom/right/top/left */
+    const LAYOUTS = {
+      4:{b:1,r:1,t:1,l:1}, 5:{b:1,r:1,t:2,l:1}, 6:{b:2,r:1,t:2,l:1},
+      7:{b:3,r:1,t:2,l:1}, 8:{b:2,r:2,t:2,l:2}, 9:{b:3,r:2,t:2,l:2},
+      10:{b:3,r:2,t:3,l:2}
+    };
+    const LY = LAYOUTS[N] || {b:1,r:1,t:Math.max(0,N-3),l:1};
+    /* Khung chữ nhật chứa seats — co giãn theo N để không chen chúc */
+    const BW = N<=4?0.70 : N<=6?0.80 : N<=8?0.82 : 0.84;
+    const BH = N<=4?0.48 : N<=6?0.58 : N<=8?0.60 : 0.62;
+    const xL=0.5-BW/2, xR=0.5+BW/2, yT=0.5-BH/2, yB=0.5+BH/2;
+    /* Danh sách slot (x,y) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center */
+    const slots=[]; slots.push({x:0.5, y:yB});   // 0 = ME
+    const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
+    for(let i=0;i<bRight;i++){ const t=(i+1)/(bRight+1); slots.push({x:0.5+t*(xR-0.5), y:yB}); }
+    for(let i=0;i<LY.r;i++){ const t=(i+1)/(LY.r+1); slots.push({x:xR, y:yB-t*(yB-yT)}); }
+    for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT}); }
+    for(let i=0;i<LY.l;i++){ const t=(i+1)/(LY.l+1); slots.push({x:xL, y:yT+t*(yB-yT)}); }
+    for(let i=0;i<bLeft;i++){ const t=(i+1)/(bLeft+1); slots.push({x:xL+t*(0.5-xL), y:yB}); }
+    /* Nếu số slot sinh ra ít hơn N (edge case), bổ sung quanh viền đều */
+    while(slots.length<N){ const k=slots.length, a=k*2*Math.PI/N; slots.push({x:0.5+0.35*Math.cos(a), y:0.5+0.25*Math.sin(a)}); }
+    function rectPos(i){ const k=(i-base+N)%N; const s=slots[k]||slots[0]; return {x:s.x*100, y:s.y*100}; }
     const RAD = 0;  /* unused, kept for compat */
     const ak=S.gid+':'+S.round, aliveNow=S.alive.slice();
     if(prevAl&&prevAl.k===ak&&S.stage!=='draft1'&&S.stage!=='draft2') aliveNow.forEach((a,i)=>{ if(!a&&prevAl.a[i]&&slT[ak+':'+i]==null){ slT[ak+':'+i]=now; try{DD.sfx.ding();}catch(e){} } });
