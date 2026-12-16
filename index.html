@@ -864,6 +864,8 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 
   /* đảm bảo .rp (panel phải) full screen trên mobile */
   .rp{width:100%!important;max-width:100vw!important;top:0!important;bottom:0!important;height:100vh!important}
+  /* bảng trượt rộng 100% màn hình nên phải giấu hẳn ra ngoài; trước đây chỉ lùi 380px nên máy rộng hơn 380px bị lòi một dải ở mép phải */
+  .rp:not(.on){right:-110vw!important;box-shadow:none!important}
   .rp.on{right:0!important}
 
   /* đệm dưới */
@@ -958,15 +960,58 @@ body.view-me #mePage{display:block!important}
 body.view-me #mePage[hidden]{display:block!important}
 body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
 
-/* Mobile 1 cột */
+.me-dm{display:none}
+.me-sh-app{display:none}
+.me-icbtn[hidden]{display:none}
+.me-mt .mck{display:none}
+
+/* Mobile 1 cột — trang "Tôi" gọn: Hồ sơ → Hằng ngày → Thống kê → Lối tắt, các khung cách đều 12px */
 @media (max-width:767px){
-  .me-wrap{padding:4px 2px 100px}
+  .me-wrap{padding:4px 2px 24px}
   .me-h1{font-size:22px}
-  .me-sec{padding:14px 14px;border-radius:14px}
-  .me-2col{grid-template-columns:1fr;gap:12px}
+  .me-back{display:none}                       /* thanh đáy đã có Trang chủ */
+  .me-top-row{margin:2px 2px 10px}
+  .me-sec{padding:14px 14px;border-radius:14px;margin-bottom:12px}
+  .me-2col{grid-template-columns:1fr;gap:12px;margin-bottom:12px}
   .me-st-grid{grid-template-columns:repeat(2,1fr)}
-  .me-pf{gap:12px}
-  .me-nm{font-size:18px}
+  /* Hồ sơ: hàng 1 = avatar 64px + tên + bút chì (căn giữa dọc); hàng 2 = thẻ rank rộng hết khung */
+  .me-pf{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;column-gap:12px;row-gap:12px}
+  .me-pf-info{display:contents}
+  .me-pf-av{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+  .me-nm-row{margin:0;min-width:0;flex-wrap:nowrap}
+  .me-nm-row:has(.me-nm-i:not([hidden])){flex-wrap:wrap}   /* đang sửa tên: ô nhập xuống hàng riêng */
+  .me-nm[hidden]{display:none!important}
+  .me-nm{font-size:19px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .me-nm-i{min-width:0;width:100%;max-width:none;flex:1 1 100%}
+  .me-rk{grid-column:1/-1;margin:0;min-width:0}
+  .me-rk .pj-card .lv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Hằng ngày */
+  .me-btns{display:none}
+  .me-dm{display:block;margin-bottom:4px}
+  .me-dm-daily{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:800 16px var(--display);cursor:pointer;box-shadow:0 4px 0 var(--orange-d);animation:mePul 1.6s infinite}
+  .me-dm-daily.got{animation:none}
+  .me-dm-daily:active{transform:translateY(3px);box-shadow:0 1px 0 var(--orange-d)}
+  .me-dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin-top:12px}
+  .me-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:78px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#F8FAFC;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .me-tile .tl{display:flex;align-items:center;gap:6px;font:600 13px/1.25 var(--body);color:var(--slate);min-width:0}
+  .me-tile .tl img{flex:none}
+  .me-tile b{font:800 18px/1.1 var(--display);color:var(--ink)}
+  .me-tile small{font:500 11.5px/1.3 var(--body);color:var(--slate)}
+  .me-tile-lk{border:0;background:none;padding:2px 0;font:700 12.5px var(--body);color:var(--orange-d);text-decoration:underline;cursor:pointer}
+  /* Nhiệm vụ: tên tối đa 2 dòng; xong = dấu tích + chữ mờ, không gạch ngang */
+  .me-mt{gap:10px}
+  .me-mt .mck{display:inline-flex;flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2,#cbd5e1);align-items:center;justify-content:center;box-sizing:border-box}
+  .me-mt .mck img{width:20px;height:20px;display:none}
+  .me-mt.done .mck{border:0}.me-mt.done .mck img{display:block}
+  .me-mt .mnm{white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .me-mt.done{opacity:1}
+  .me-mt.done .mnm,.me-mt.done .mxu{opacity:.5;text-decoration:none}
+  /* Lối tắt: Shop đã có ở thanh đáy */
+  .me-sh-shop{display:none}
+  .me-sh-app{display:flex}
+  @media (display-mode:standalone){ .me-sh-app{display:none} }   /* đang mở bằng app đã cài thì không cần nút này */
+  .me-sec:last-child{margin-bottom:0}
+  body.view-me .main-stage{padding-bottom:0!important}   /* app-shell đã chừa 84px cho thanh đáy, không cộng thêm khoảng trống */
 }
 
 </style>
@@ -1142,6 +1187,16 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
           <!-- 2. HẰNG NGÀY -->
           <section class="me-sec">
             <h3 class="me-h2">Hằng ngày</h3>
+            <!-- Điện thoại: nút Quà rộng hết hàng + lưới 2 cột (máy tính dùng .me-btns bên dưới) -->
+            <div class="me-dm">
+              <button class="me-dm-daily" id="meBtnDailyM" data-mepg="daily" type="button"><img src="brand/ic/i-gift.webp" width="22" height="22" alt="">Quà hằng ngày</button>
+              <div class="me-dm-grid">
+                <button class="me-tile" data-mepg="streak" type="button"><span class="tl"><img src="brand/ic/i-fire.webp" width="18" height="18" alt="">Chuỗi ngày</span><b id="meStN">0 ngày</b></button>
+                <div class="me-tile"><span class="tl"><img src="brand/ic/i-clock.webp" width="18" height="18" alt="">Băng giữ chuỗi</span><b id="meFrzM">0/2</b><button class="me-tile-lk" data-mepg="buyfrz" type="button">Mua thêm</button></div>
+                <button class="me-tile" data-mepg="chest" type="button"><span class="tl"><img src="brand/ic/i-chest.webp" width="18" height="18" alt="">Rương tối</span><small>Quà bất ngờ mở trong ngày</small></button>
+                <button class="me-tile" data-mepg="league" type="button"><span class="tl"><img src="brand/ic/i-trophy.webp" width="18" height="18" alt="">Giải tuần</span></button>
+              </div>
+            </div>
             <div class="me-btns">
               <button class="me-btn pri" id="meBtnDaily" data-mepg="daily" hidden><img src="brand/ic/i-gift.webp" width="18" height="18" alt="">Quà hằng ngày</button>
               <button class="me-btn" data-mepg="streak"><img src="brand/ic/i-fire.webp" width="18" height="18" alt="">Chuỗi ngày chơi</button>
@@ -1167,9 +1222,10 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
         <section class="me-sec">
           <h3 class="me-h2">Lối tắt</h3>
           <div class="me-sh">
-            <button class="me-sh-row" data-mepg="shop"><img src="brand/ic/i-coin.webp" width="22" height="22" alt=""><b>Shop vật phẩm</b><span class="me-ar">›</span></button>
+            <button class="me-sh-row me-sh-shop" data-mepg="shop"><img src="brand/ic/i-coin.webp" width="22" height="22" alt=""><b>Shop vật phẩm</b><span class="me-ar">›</span></button>
             <button class="me-sh-row" data-mepg="wardrobe"><img src="brand/ic/i-avatar.webp" width="22" height="22" alt=""><b>Tủ đồ</b><span class="me-ar">›</span></button>
             <button class="me-sh-row" data-mepg="rank"><img src="brand/ic/i-trophy.webp" width="22" height="22" alt=""><b>Rank &amp; thành tích</b><span class="me-ar">›</span></button>
+            <button class="me-sh-row me-sh-app" data-mepg="app" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg><b>Cài thành app</b><span class="me-ar">›</span></button>
             <a class="me-sh-row" href="chinh-sach-rieng-tu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/></svg><b>Quyền riêng tư</b><span class="me-ar">›</span></a>
             <a class="me-sh-row" href="xoa-du-lieu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg><b>Xóa dữ liệu</b><span class="me-ar">›</span></a>
           </div>
@@ -2119,11 +2175,12 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     const P=window.PBG; if(!(P&&P.user)){ const v=document.getElementById('meNmView'); if(v) v.textContent='Khách'; return; }
     const pr=P.prof||{}, g=(P.prog&&P.prog.G&&P.prog.G())||{}, s=pr.stats||{};
     const avEl=document.getElementById('mePfAv');
-    if(avEl){ if(P.prog&&P.prog.framedAv){ avEl.innerHTML=P.prog.framedAv(pr.avatar||pr.av||'👤',96,g); }
+    const meMob=matchMedia('(max-width:767px)').matches; /* điện thoại: bố cục gọn; máy tính giữ nguyên */
+    if(avEl){ if(P.prog&&P.prog.framedAv){ avEl.innerHTML=P.prog.framedAv(pr.avatar||pr.av||'👤',meMob?46:96,g); } /* khung avatar rộng = cỡ × 1,4 → 46 cho ra ~64px */
       else avEl.innerHTML='<div style="width:96px;height:96px;border-radius:50%;background:#FFF4EA;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font:800 36px var(--display);color:var(--orange-d)">'+esc(((pr.name||P.user.email||'?')[0]||'?').toUpperCase())+'</div>'; }
     const nmV=document.getElementById('meNmView');
     if(nmV&&!nmV.classList.contains('editing')) nmV.textContent=pr.name||P.user.email||'Người chơi';
-    try{ if(P.prog&&P.prog.cardHTML){ const r=document.getElementById('meRkCard'); if(r){ r.innerHTML=P.prog.cardHTML(); if(P.prog.bindCard) P.prog.bindCard(r); } } }catch(e){}
+    try{ if(P.prog&&P.prog.cardHTML){ const r=document.getElementById('meRkCard'); if(r){ if(meMob&&P.prog.rankHTML){ r.innerHTML=P.prog.rankHTML(); } else { r.innerHTML=P.prog.cardHTML(); if(P.prog.bindCard) P.prog.bindCard(r); } } } }catch(e){}
     const frzEl=document.getElementById('meFrzN'); if(frzEl){ frzEl.textContent=(g.frz||0)+'/2'; }
     try{
       const h=P.prog&&P.prog.habit&&P.prog.habit();
@@ -2131,7 +2188,11 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
       if(btn){ const show=h && (h.qr===undefined ? !h.qdone : h.qr!==0); btn.hidden = !show; }
     }catch(e){}
     try{
-      const Q=P.prog&&P.prog.QUESTS; const t=new Date().toISOString().slice(0,10); const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
+      /* Nhiệm vụ xong hay chưa: lấy từ P.prog.habit().qs (đúng dữ liệu thật, cùng nguồn với thẻ Hành trình).
+         Trước đây đọc g.qd.done / g.q.done — các trường này không tồn tại (g.qd là chuỗi ngày, cờ xong là g.q1/g.q2/g.q3) nên luôn ra 0/3. */
+      const Q=P.prog&&P.prog.QUESTS; const done={}; try{ const hq=P.prog.habit(); (hq.qs||[]).forEach((q,i)=>{ const id=q.id||(Q&&Q[i]&&Q[i][0]); if(id&&q.ok) done[id]=1; });
+        const sn=document.getElementById('meStN'); if(sn) sn.textContent=(hq.st||0)+' ngày'; const fm=document.getElementById('meFrzM'); if(fm) fm.textContent=(hq.frz||0)+'/2';
+        const dm=document.getElementById('meBtnDailyM'); if(dm) dm.classList.toggle('got',!!(hq.daily&&hq.daily.claimed)); }catch(e){}
       const ms=document.getElementById('meMs'); const cntEl=document.getElementById('meMsCnt');
       if(Q&&ms){
         const list=Array.isArray(Q)?Q.slice(0,3):[];
@@ -2140,7 +2201,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
           const isArr=Array.isArray(q);
           const id=isArr?q[0]:(q.id||''), nm=isArr?q[1]:(q.name||q.n||'Nhiệm vụ'), xp=isArr?q[2]:(q.xp||0), xu=isArr?q[3]:(q.xu||0), ess=isArr?q[4]:(q.ess||0), desc=isArr?'':(q.desc||q.d||'');
           const d=!!done[id]; if(d) ok++;
-          return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||ess||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(ess?' · +'+ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
+          return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button"><span class="mck"><img src="brand/ic/i-check.webp" alt="'+(d?'Đã xong':'')+'"></span><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||ess||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(ess?' · +'+ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
         }).join('');
         ms.innerHTML=items||'<div style="padding:8px;font-size:13px;color:var(--slate)">Chưa có nhiệm vụ hôm nay.</div>';
         cntEl.textContent=ok+'/'+list.length;
@@ -2183,10 +2244,11 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   document.querySelectorAll('[data-mepg]').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.mepg, P=window.PBG; if(!P) return;
     if(k==='shop'){ if(typeof shopOpen==='function') shopOpen(); return; }
+    if(k==='app'){ try{ if(P.install) P.install(); }catch(e){} return; }
     if(k==='wardrobe'){ closeMePage(); if(P.prog&&P.prog.avOpen) P.prog.avOpen('av'); return; }
     if(k==='rank'){ closeMePage(); if(P.open) P.open('top'); return; }
     if(k==='daily'){ closeMePage(); if(P.prog&&P.prog.dailyOpen) P.prog.dailyOpen(); return; }
-    if(k==='streak'){ closeMePage(); try{ P.prog&&P.prog.openStreak&&P.prog.openStreak(); }catch(e){} return; }
+    if(k==='streak'){ try{ if(window.PBG_STREAK&&PBG_STREAK.open){ closeMePage(); PBG_STREAK.open(); } else if(window.openStreakDD) openStreakDD(b); }catch(e){} return; }
     if(k==='freeze'||k==='buyfrz'){ closeMePage(); try{ P.prog&&P.prog.buyFreeze&&P.prog.buyFreeze(); }catch(e){} return; }
     if(k==='chest'){ closeMePage(); try{ P.prog&&P.prog.chestOpen&&P.prog.chestOpen(); }catch(e){} return; }
     if(k==='league'){ closeMePage(); try{ P.prog&&P.prog.leagueOpen&&P.prog.leagueOpen(); }catch(e){} return; }
