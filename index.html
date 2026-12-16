@@ -269,6 +269,10 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 /* 2 nút cạnh avatar: Quà hằng ngày + Nhiệm vụ */
 .top-daily,.top-ms{display:inline-flex;align-items:center;gap:7px;padding:0 16px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13.5px var(--body);cursor:pointer;line-height:1;white-space:nowrap;transition:transform .08s,box-shadow .15s,filter .15s}
 .top-daily{border:0;color:#fff;font:800 14px var(--body);padding:0 18px 0 14px;background:linear-gradient(180deg,#FFA340 0%,#FF8A1E 50%,#F26A00 100%);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.14) inset,0 4px 10px rgba(255,138,30,.4),0 2px 4px rgba(255,138,30,.3);animation:tdpul 1.8s infinite;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+/* Đã nhận quà: nút tối xám, không nhấp nháy */
+.top-daily.done{background:linear-gradient(180deg,#6B7280 0%,#4B5563 50%,#374151 100%);box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 2px 4px rgba(0,0,0,.15);animation:none;color:#E5E7EB;cursor:default;opacity:.85;text-shadow:none}
+.top-daily.done:hover{filter:none;transform:none;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 2px 4px rgba(0,0,0,.15)}
+.top-daily.done .td-ic{filter:grayscale(1) brightness(.8) drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 .top-daily .td-ic{flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .top-daily img{display:none}
 .top-daily:hover{filter:brightness(1.06) saturate(1.1);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.16) inset,0 6px 14px rgba(255,138,30,.5),0 2px 6px rgba(255,138,30,.35);transform:translateY(-1px)}
@@ -1855,8 +1859,8 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     if(!tdB||!tmB) return;
     if(!(P&&P.user)){ tdB.hidden=true; tmB.hidden=true; return; }
     const g=(P.prog&&P.prog.G&&P.prog.G())||{};
-    // Quà hằng ngày
-    try{ const h=P.prog&&P.prog.habit&&P.prog.habit(); const show=h&&(h.qr===undefined?!h.qdone:h.qr!==0); tdB.hidden=!show; }catch(e){ tdB.hidden=true; }
+    // Quà hằng ngày: luôn hiện, nhưng đã nhận → tối xám, không nhấp nháy
+    try{ const h=P.prog&&P.prog.habit&&P.prog.habit(); const show=h&&(h.qr===undefined?!h.qdone:h.qr!==0); tdB.hidden=false; tdB.classList.toggle('done', !show); tdB.title = show ? 'Quà hằng ngày — bấm để nhận' : 'Đã nhận quà hôm nay — quay lại ngày mai'; }catch(e){ tdB.hidden=false; tdB.classList.add('done'); }
     // Nhiệm vụ: luôn hiện khi đăng nhập
     try{
       const Q=P.prog&&P.prog.QUESTS||[];
