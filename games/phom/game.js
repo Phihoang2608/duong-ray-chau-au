@@ -31,10 +31,10 @@ const PH = {
   isU(hand, eaten){ // 10 lá: bỏ 1 lá thì 9 lá còn lại đều nằm trong phỏm
     for (const x of hand){ if (eaten.includes(x)) continue; const rest=hand.filter(c=>c!==x); const s=PH.solve(rest,eaten); if (s && s.cnt===0) return x; } return null; },
   newGame(seats,t,prev){
-    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>PH_START), round:prev?prev.round:0, start:prev?prev.nextStart:0, log:prev?prev.log.slice(0,8):[]};
+    const S={tid:(prev&&prev.tid)||Math.random().toString(36).slice(2,10), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})), coins:prev?prev.coins.slice():seats.map(()=>PH_START), round:prev?prev.round:0, start:prev?prev.nextStart:0, log:prev?prev.log.slice(0,8):[]};
     PH.deal(S,t); return S; },
   deal(S,t){
-    const n=S.seats.length; S.round++; S.coins=S.coins.map(c=>c<=0?PH_START:c);
+    const n=S.seats.length; S.round++; S.coins=S.coins.map((c,i)=>S.seats[i].bot&&c<PH_UNIT*5?c+PH_START:c);
     S.deck=Cards.deck(); S.hands=S.seats.map((_,i)=>{ const h=[]; for(let k=0;k<(i===S.start?10:9);k++) h.push(S.deck.pop()); return h; });
     S.eaten=S.seats.map(()=>[]); S.discards=S.seats.map(()=>[]); S.dc=S.seats.map(()=>0); S.turn=S.start; S.step='discard'; S.phase='play'; S.res=null; S.turnAt=t; S.lastEv=null; S.evN=(S.evN||0)+1;
     S.log.unshift('Ván '+S.round+': '+S.seats[S.start].name+' đánh trước (10 lá).');
@@ -44,6 +44,7 @@ const PH = {
   topDiscard(S){ const p=S.discards[PH.prevSeat(S,S.turn)]; return p.length?p[p.length-1]:null; },
   ev(S,o){ S.evN++; S.lastEv=Object.assign({n:S.evN},o); },
   apply(S,seat,a,t){
+    if (a.t==='rebuy'){ if(seat<0||S.seats[seat].bot||S.coins[seat]>=PH_UNIT*5) return false; S.coins[seat]+=1000; S.log.unshift(S.seats[seat].name+' mua thêm 1000 phỉnh.'); return true; }
     if (S.phase!=='play'||seat!==S.turn) return false;
     const n=S.seats.length, name=S.seats[seat].name, H=S.hands[seat];
     if (a.t==='draw'){ if(S.step!=='draw'||!S.deck.length) return false; const c=S.deck.pop(); H.push(c); S.step='discard'; S.turnAt=t; PH.ev(S,{k:'draw',seat});

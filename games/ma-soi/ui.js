@@ -4,11 +4,11 @@ const WWUI=(()=>{
   let root=null, curApi=null, sel=-1, lastKey='', seenGid='', showRole=false, lastDead=-1, tmEl=null, tmDl=0, tmOn=false;
   const tone=(f,d,o)=>{ try{ SFX.tone(f,d,o); }catch(e){} };
   const sfx={
-    night(){ tone(240,1.5,{type:'sine',vol:.22,slide:420,attack:.25}); setTimeout(()=>tone(300,1.1,{type:'sine',vol:.16,slide:560,attack:.2}),900); },
-    day(){ tone(880,.5,{type:'triangle',vol:.2}); setTimeout(()=>tone(1180,.7,{type:'triangle',vol:.16}),220); },
-    die(){ tone(120,.7,{type:'sawtooth',vol:.18,slide:-40}); },
+    night(){ if(SFX.cue&&SFX.cue('magic'))return; tone(240,1.5,{type:'sine',vol:.22,slide:420,attack:.25}); setTimeout(()=>tone(300,1.1,{type:'sine',vol:.16,slide:560,attack:.2}),900); },
+    day(){ if(SFX.cue&&SFX.cue('ding'))return; tone(880,.5,{type:'triangle',vol:.2}); setTimeout(()=>tone(1180,.7,{type:'triangle',vol:.16}),220); },
+    die(){ if(SFX.cue&&SFX.cue('boom'))return; tone(120,.7,{type:'sawtooth',vol:.18,slide:-40}); },
     pick(){ try{ SFX.pop(); }catch(e){} },
-    win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.35,{type:'triangle',vol:.2}),i*160)); }
+    win(){ try{ if(SFX.win&&SFX.ok&&SFX.ok()){ SFX.win(); return; } }catch(e){} [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.35,{type:'triangle',vol:.2}),i*160)); }
   };
   function act(S,ME){ if(ME<0||S.phase!=='play'||!WW.whoActs(S).includes(ME)) return null;
     if(S.stage==='night'){

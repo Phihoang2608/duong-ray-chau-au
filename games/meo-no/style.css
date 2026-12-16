@@ -295,3 +295,69 @@ body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
   .mnv>*:not(.mntable){grid-column:2;margin-top:0!important;margin-bottom:0!important}
   .mnv>.senote{display:none}
 }
+
+/* ===== MỘT MÀN HÌNH (12/12): cả ván nằm gọn trong khung nhìn, không phải kéo lên kéo xuống =====
+   #mn cao đúng bằng phần màn hình còn lại (ui.js đo và đặt --mnH); bàn tự co giãn, các khối khác gọn lại. */
+:root{--mcw:min(clamp(54px,12.5vh,104px),20vw)}
+#mn{position:relative;box-sizing:border-box;height:var(--mnH,calc(100vh - 57px));height:var(--mnH,calc(100dvh - 57px));padding-bottom:8px!important;overflow:hidden}
+#mn .mnv{height:100%;gap:6px;min-height:0;transform-origin:0 0}
+#mn .mnv>*{flex:none;min-width:0}
+#mn .mnv>.mntable.ov-tbl{flex:1 1 0;min-height:118px!important;max-height:min(56vh,84vw)!important;aspect-ratio:auto!important;height:auto!important;width:100%;margin:2px auto 26px!important;container-type:size}
+#mn .mntable .piles{--mcw:min(104px,36cqh)}
+#mn .mntable .pile small{font-size:12px;line-height:1}
+#mn .mnstat .st{padding:6px 12px;gap:3px;flex-basis:auto}
+#mn .st h2,#mn .st h3{font-size:17px;line-height:1.2}#mn .st p{font-size:14px;line-height:1.3}
+#mn .st.win2{gap:10px}#mn .wcard{--mcw:clamp(40px,7.5vh,64px)}#mn .tiny{--mcw:clamp(34px,6.5vh,52px)}
+#mn .st.win2 .mbtn.big{padding:7px 16px;font-size:16px}
+#mn .st.alert{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:2px}
+#mn .st.alert .mdef{grid-column:1;grid-row:1/span 3}#mn .st.alert>:not(.mdef){grid-column:2;justify-self:start}
+#mn .st.win{padding:8px 12px}
+#mn .peek{margin-top:2px;gap:8px;flex-wrap:nowrap}#mn .peek span{font-size:13px}
+#mn .mnme{padding:2px 6px 2px;border-radius:16px}
+#mn .mnhand{padding:20px 10px 8px;gap:0;scrollbar-width:none}#mn .mnhand::-webkit-scrollbar{display:none}
+#mn .mnhand .hc{margin-left:var(--hov,7px);position:relative}#mn .mnhand .hc:first-child{margin-left:0}
+#mn .mnhand .hc.sel{z-index:3}#mn .mnhand .hc.ok:hover{z-index:4}
+#mn .mnact{position:static!important;max-height:none!important;overflow:visible;padding:6px 12px;gap:5px;box-shadow:0 0 0 1.5px var(--mn-line)}
+#mn .mnact .inf{font-size:13.5px;line-height:1.25}
+#mn .mnact .chips{gap:4px}#mn .mnact .chips .mbtn{padding:5px 10px;font-size:13.5px}#mn .mnact .chips .mbtn.sm{padding:4px 8px;font-size:12.5px}
+#mn .mnact .btns .mbtn{padding:7px 14px}
+#mn .mnbar{padding:4px 12px}#mn .mnbar .bl.old{display:none}#mn .mnbar .bl.big{font-size:15.5px}
+#mn .senote{position:absolute;right:10px;top:5px;margin:0;z-index:4}#mn .senote .mbtn{padding:3px 10px;font-size:12px}
+@media (max-width:900px){#mn .senote{display:none}}
+@media (max-width:640px){
+  #mn{padding-left:6px;padding-right:6px}
+  #mn .mnv{gap:5px}
+  #mn .mnv>.mntable.ov-tbl{margin:2px auto 22px!important}
+  #mn .st p{font-size:13px}#mn .st h2,#mn .st h3{font-size:16px}
+  #mn .mnact .inf{font-size:12.5px}
+}
+/* màn thấp (laptop nhỏ, điện thoại nhỏ): bỏ bớt chữ hướng dẫn mặc định */
+@media (max-height:700px){ #mn .mnact .inf.dflt{display:none} #mn .mnact:has(.inf.dflt:only-child){display:none} }
+/* điện thoại xoay ngang: bàn bên trái, mọi thứ khác xếp cột bên phải, vừa đúng chiều cao */
+@media (max-height:520px) and (orientation:landscape){
+  :root{--mcw:clamp(42px,15.5vh,70px)}
+  #mn{padding-top:8px!important}
+  #mn .mnv{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:auto auto auto auto;align-content:center;gap:5px 10px;align-items:stretch}
+  #mn .mnv>.mntable.ov-tbl{grid-column:1;grid-row:1/-1;max-height:none!important;min-height:0!important;margin:26px 0 24px!important;align-self:stretch}
+  #mn .mnv>*:not(.mntable){grid-column:2}
+  #mn .mnhand{padding:14px 8px 5px}
+  #mn .wcard{--mcw:38px}#mn .tiny{--mcw:32px}
+  #mn .st h2,#mn .st h3{font-size:15px}#mn .st p{font-size:12.5px}
+  #mn .mnact .inf{font-size:12px}
+  #mn .mnact .chips .mbtn.sm{padding:3px 7px;font-size:12px}
+}
+/* bảng tên không chạm mép màn hình; nút chọn trong khung trạng thái gọn hơn */
+#mn .st .chips{gap:4px}#mn .st .chips .mbtn{padding:5px 11px;font-size:13.5px}
+@media (max-width:640px){ #mn .mnv>.mntable.ov-tbl{width:auto;align-self:stretch;margin:2px 5px 22px!important} #mn .wh{font-size:14.5px;line-height:1.25} }
+@media (max-height:520px) and (orientation:landscape){
+  #mn .mnv>.mntable.ov-tbl{width:auto;margin:26px 6px 24px 16px!important}
+  #mn .wh{font-size:13px;line-height:1.2}#mn .wn{font-size:12px}
+  #mn .st.win2 .mbtn.big{padding:5px 14px;font-size:14.5px}
+  #mn .st .chips .mbtn{padding:4px 9px;font-size:12.5px}
+  #mn .mnstat .st{padding:5px 10px;gap:2px}
+}
+#mn .senote{right:auto;left:10px}
+@media (max-height:520px) and (orientation:landscape){ #mn .mnv>.mntable.ov-tbl{margin-right:16px!important} }
+/* đang chọn người / gọi tên lá: màn thấp thì ẩn khung "Lượt của bạn" để nhường chỗ cho các nút chọn */
+@media (max-height:700px){ #mn .mnv:has(.mnact .chips) .mnstat{display:none} }
+@media (max-height:520px) and (orientation:landscape){ #mn .mnact:has(.chips) .inf{display:none} #mn .mnact .lb{font-size:12px} }

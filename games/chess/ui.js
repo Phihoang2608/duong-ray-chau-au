@@ -16,7 +16,7 @@ const CHUI=(()=>{
   const SND={
     move(){ SFX.stone(0,.9); },
     cap(){ SFX.stone(0,1); SFX.stone(.06,.8); SFX.noise(.08,{vol:.18,freq:900,q:.8}); },
-    check(){ SFX.tone(880,.12,{type:'triangle',vol:.14}); SFX.tone(1175,.2,{type:'triangle',vol:.12,at:.1}); },
+    check(){ if(SFX.cue&&SFX.cue('ding'))return; SFX.tone(880,.12,{type:'triangle',vol:.14}); SFX.tone(1175,.2,{type:'triangle',vol:.12,at:.1}); },
     castle(){ SFX.stone(0,.9); SFX.stone(.12,.8); },
     win(){ SFX.fanfare(); }, lose(){ SFX.lose(); }, draw(){ SFX.chime(); }
   };

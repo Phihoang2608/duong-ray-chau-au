@@ -202,3 +202,34 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .av-vb.q img{width:130px}
 .av-vb:active img{transform:scale(.94)}
 .av-bn{display:block;margin:-6px auto 6px;height:120px;width:auto;filter:drop-shadow(0 4px 8px #000a)}
+#dd-sky[data-k="av3"] svg{opacity:1}
+#dd-sky[data-k="av3"] .vg{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,12,.55) 100%)}
+
+#dd-sky[data-k="nj2"] svg{opacity:1}
+#dd-sky[data-k="nj2"] .vg{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(10,0,6,.55) 100%)}
+
+/* ===== Ninja: lá bài giấy cắt ===== */
+.njc{--w:112px;display:inline-flex;width:var(--w);aspect-ratio:5/8.3;border-radius:calc(var(--w)*.075);overflow:hidden;position:relative;background:#f5f1e8;box-shadow:0 4px 10px #0009,0 0 0 2px #fff7;vertical-align:top;text-align:center;font-family:"Times New Roman",serif;color:#2a2230}
+.njc.big{--w:132px}
+.njc .ar{position:absolute;inset:0;background:linear-gradient(170deg,var(--c),#000a);display:flex;align-items:flex-start;justify-content:center;padding-top:20%}
+.njc .ar i{font-style:normal;font-size:calc(var(--w)*.4);opacity:.75}
+.njc .ar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.njc.tk .ar img{object-position:50% 58%}
+.njc.rl .ar img{object-position:50% var(--py,100%)}
+.njc .bd{position:absolute;left:0;right:0;bottom:0;height:24%;box-sizing:border-box;justify-content:center;padding:calc(var(--w)*.045) calc(var(--w)*.04) calc(var(--w)*.02);background:#f5f1e8;border-radius:50% 50% 0 0/calc(var(--w)*.09);display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 -2px 3px #0005)}
+.njc .hd{display:flex;align-items:center;justify-content:center;gap:calc(var(--w)*.04)}
+.njc .bd em{font:italic 700 calc(var(--w)*.085)/1.05 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
+.njc .bd small{font-size:calc(var(--w)*.05);line-height:1.08;color:#4a4050}
+.njc .no{position:absolute;left:calc(var(--w)*-.01);top:calc(var(--w)*-.17);width:calc(var(--w)*.3);height:calc(var(--w)*.26);display:block;margin:0;pointer-events:none;filter:drop-shadow(0 1px 2px #0007)}
+.njc .no img{width:100%;height:100%;object-fit:contain;display:block}
+.njc.wh .ar{background:linear-gradient(170deg,#eef2f8,#9aa6b6)}
+.njc.wh{box-shadow:0 4px 10px #0009,0 0 0 2px #fff}
+.njh{--w:210px;display:inline-block;position:relative;width:var(--w);font-family:"Times New Roman",serif;filter:drop-shadow(0 6px 10px #000a)}
+.njh img{display:block;width:100%;height:auto}
+.njh .win{position:absolute;left:50%;top:42.7%;transform:translate(-50%,-50%);font:700 calc(var(--w)*.15)/1 "Times New Roman",serif;color:#fff;text-shadow:0 0 5px #000,0 0 3px #000;padding:0 calc(var(--w)*.05);background:#1a1420d9;border-radius:4px}
+.njh em{position:absolute;left:0;right:0;top:80%;font:italic 700 calc(var(--w)*.14)/1 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
+.njh small{position:absolute;left:0;right:0;top:91%;font-size:calc(var(--w)*.075);color:#5a5060}
+.njh{text-align:center}
+.njh.rn em{color:#e8e0f0}.njh.rn small{color:#b8aecb}
+.nj-cdb .njc{display:flex}
+.nj-hand>div{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 10px}

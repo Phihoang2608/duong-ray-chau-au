@@ -98,7 +98,12 @@ const DMUI=(()=>{
       h+=`${hTop}${hHint}${hSheet}<div class="dm-tabc">${mTab==='map'?hMap+hSel+hCamp+hSeas:mTab==='board'?boardH:hInv+hLog}</div><nav class="dm-tabs">${tb('map',A.hiker(pcol(ME),22),'Đường mòn')}${tb('board',A.parkIcon(20),'Thẻ & đồ dùng')}${tb('inv',A.backpack(pcol(ME),22),'Hành trang')}</nav>`; }
     if(lay==='mid') h+=`<div class="dm-mid">${hTop}${hHint}${hUp}${hMap}${hSel}${hSheet}${hInv}${hLog}</div>`;
     /* ---- chọn Đam mê ---- */
-    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p class="pc-mycol">${A.hiker(pcol(ME),22)}${A.hiker(pcol(ME),22)} Màu của bạn ván này: <b style="color:${pcol(ME)}">${DM_PCOLS[P.col].n}</b></p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<div class="pc-desc"><b>${DM_PAS[p].name}</b><span>${DM_PAS_REQ(DM_PAS[p])}</span></div><button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
+    if(S.phase==='color'){ const ct=DM.colTurn(S), mineC=ct===ME, who=esc(nmOf(S,ct,ME)), left=Math.max(0,120-Math.floor((api.now()-S.turnAt)/1000));
+      const done=S.P.map((q,i)=>q.col!=null?`<span class="cc-d">${A.hiker(pcol(i),18)}${esc(nmOf(S,i,ME))}</span>`:'').join('');
+      h+=`<div class="dm-ov"><div class="bx cc"><h3>${mineC?'Chọn màu nhân vật của bạn':'Đang chọn màu nhân vật'}</h3><p class="cc-s">${mineC?'Bạn được chọn 1 trong 2 màu dưới đây.':who+' đang chọn 1 trong 2 màu…'}</p>
+        <div class="cc-row">${S.copts.map(c=>`<button type="button" class="cc-opt" ${mineC?`data-col="${c}"`:'disabled'} style="--pc:${A.PCOL[c]}"><span class="cc-h">${A.hiker(A.PCOL[c],64)}${A.hiker(A.PCOL[c],64)}</span><b>${DM_PCOLS[c].n}</b>${mineC?'<i>Chọn</i>':''}</button>`).join('')}</div>
+        <p class="cc-n">Còn ${S.cpool.length} màu chưa ai chọn${done?' · Đã chọn: ':''}${done}</p></div></div>`; }
+    if(S.phase==='passion'&&P&&P.pas==null) h+=`<div class="dm-ov"><div class="bx"><h3>Chọn thẻ Đam mê</h3><p class="pc-mycol">${A.hiker(pcol(ME),22)}${A.hiker(pcol(ME),22)} Màu bạn đã chọn: <b style="color:${pcol(ME)}">${DM_PCOLS[P.col].n}</b></p><div class="yrs">${P.popts.map(p=>`<div class="pc-pick">${A.pasCard(p,{cls:'pick'})}<div class="pc-desc"><b>${DM_PAS[p].name}</b><span>${DM_PAS_REQ(DM_PAS[p])}</span></div><button class="b go" data-pas="${p}">Chọn</button></div>`).join('')}</div></div></div>`;
     /* ---- kết quả ---- */
     if(S.phase==='over'){ const rows=S.seats.map((s,i)=>({s,i,c:DM.score(S,i,true)})).sort((a,b)=>b.c.total-a.c.total);
       h+=`<div class="dm-ov"><div class="bx res"><h3>${esc(S.seats[S.winner].name)} thắng!</h3><table><tr><th></th><th>Phong cảnh</th><th>Ảnh</th><th>Thưởng ảnh</th><th>Đam mê</th><th>Mùa thu</th><th>Đi đầu</th><th>Tổng</th></tr>${rows.map(r=>`<tr class="${r.i===ME?'me':''}"><td><span class="rdot" style="background:${pcol(r.i)}"></span>${esc(nmOf(S,r.i,ME))}<small>${S.P[r.i].pas!=null?DM_PAS[S.P[r.i].pas].name+(S.P[r.i].pflip?'':' (chưa xong)'):''}</small></td><td>${r.c.parks}</td><td>${r.c.photos}</td><td>${r.c.pbonus}</td><td>${r.c.pas}</td><td>${r.c.fall}</td><td>${r.c.first}</td><td><b>${r.c.total}</b></td></tr>`).join('')}</table>
@@ -123,6 +128,7 @@ const DMUI=(()=>{
   }
   function hint(S,ME,P,moves){ const E=S.trail.length-1;
     if(S.phase==='over') return 'Ván đã kết thúc.';
+    if(S.phase==='color') return DM.colTurn(S)===ME?'Chọn 1 trong 2 màu nhân vật.':'Chờ '+api.esc(nmOf(S,DM.colTurn(S),ME))+' chọn màu nhân vật…';
     if(S.phase==='passion') return P&&P.pas==null?'Chọn 1 thẻ Đam mê.':'Chờ mọi người chọn thẻ Đam mê…';
     if(S.turn!==ME) return 'Lượt của <b>'+api.esc(S.seats[S.turn].name)+'</b>.';
     const pd=S.pend; if(!pd){ if(!moves.length) return 'Không còn nước đi.'; return DM.lastOnTrail(S,ME)?'Chỉ còn bạn trên đường: đi thẳng tới Cuối đường, mỗi người leo núi làm 1 hành động ở đó.':'Lượt của bạn: chạm một <b>điểm sáng</b> để đi tới (không đi lùi). Điểm đã có người chỉ vào được khi dập lửa trại.'; }
@@ -384,6 +390,7 @@ const DMUI=(()=>{
 
     if((el=e.target.closest('[data-seainfo]'))){ openTip(el); return; }
     if(!e.target.closest('[data-pas]')&&(el=e.target.closest('[data-pasinfo]'))){ openTip(el); return; }
+    if((el=e.target.closest('[data-col]'))){ api.act({t:'color',c:+el.dataset.col}); return; }
     if((el=e.target.closest('[data-pas]'))){ api.act({t:'pas',p:+el.dataset.pas}); return; }
     if(!P) return;
     if((el=e.target.closest('[data-hiker]'))){ selH=+el.dataset.hiker; render(S,ME,api); return; }

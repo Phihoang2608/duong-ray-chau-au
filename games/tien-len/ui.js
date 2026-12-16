@@ -16,7 +16,7 @@ const TLUI = (()=>{
     const left=Math.max(0, 30-Math.floor((t-S.turnAt)/1000));
     let html=`<div class="ov-tbl felt tl">`;
     S.seats.forEach((p,i)=>{ const rel=(i-me+n)%n, P=Oval.pos(n,rel), top=P.y<50, mine=i===ME, turn=S.turn===i&&!S.over;
-      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:(S.scores[i]>=0?'+':'')+S.scores[i]+' điểm', l3:S.hands[i].length+' lá trên tay', turn, tmr:turn?left:null, out:S.passed[i]&&!S.over});
+      const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:BV.Stake.l2(S,i), l3:S.hands[i].length+' lá trên tay', turn, tmr:turn?left:null, out:S.passed[i]&&!S.over});
       const fan=mine?'':`<div class="fan">${backs(S.hands[i].length)}</div>`;
       const bub=S.passed[i]&&!S.over?'<div class="ov-tag lose">Bỏ lượt</div>':'';
       html+=`<div class="ov-seat tl-seat ${top?'top':'bot'} ${mine?'me':''}" style="left:${P.x}%;top:${P.y}%">${top?pl+bub+fan:fan+bub+pl}</div>`; });
@@ -31,11 +31,11 @@ const TLUI = (()=>{
       html+=`<div class="mine ov-ctrl ${my?'turn':''}">
         <div class="hint">${my?(sel.size?(cb?(TL.beats(cb,S.pile)?'<span class="ok">'+TL.label(cb)+'</span>':'<span class="no">'+TL.label(cb)+' — chưa đủ lớn</span>'):'<span class="no">Bộ bài không hợp lệ</span>'):(S.pile?'Chọn bài lớn hơn để chặn, hoặc bỏ lượt':'Lượt của bạn — chọn bài để đánh')):(S.over?'Ván đã xong':'Chờ '+api.esc(S.seats[S.turn].name)+' đánh…')}</div>
         <div class="hand" style="--n:${hand.length}">${hand.map((c,i)=>cardHTML(c, sel.has(c)?'sel':'', i)).join('')}</div>
-        <div class="acts"><button class="tbtn" data-a="hint" ${my?'':'disabled'}>Gợi ý</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
+        <div class="acts"><button class="tbtn hb" data-a="hintS" ${my?'':'disabled'}>Gợi ý dây</button><button class="tbtn hb" data-a="hintG" ${my?'':'disabled'}>Gợi ý đôi, bộ</button><button class="tbtn" data-a="clear" ${sel.size?'':'disabled'}>Bỏ chọn</button>
           <button class="tbtn" data-a="pass" ${my&&S.pile?'':'disabled'}>Bỏ lượt</button><button class="tbtn pri" data-a="play" ${can?'':'disabled'}>Đánh bài</button></div></div>`;
     } else html+=`<div class="mine ov-ctrl"><div class="hint">Bạn đang xem ván này.</div></div>`;
-    root.innerHTML=html;
-    Oval.side(S,ME,api,{rowsTab:'Điểm', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), (S.scores[i]>=0?'+':'')+S.scores[i], i===ME]).sort((x,y)=>parseInt(y[1])-parseInt(x[1])), log:S.log});
+    root.innerHTML=html+BV.Stake.NOTE+BV.Stake.bar(S,ME,api,'tien-len','Tiến Lên');
+    Oval.side(S,ME,api,{rowsTab:'Phỉnh', rowsTitle:'Ván '+S.round+' · 1 điểm = '+S.stake+' phỉnh', rows:BV.Stake.rows(S,ME,api), log:S.log});
     // hiệu ứng & âm thanh
     if (fresh){ lastSeq=L.seq;
       if (L.pass) SFX.pop(); else { SFX.flip(); setTimeout(()=>SFX.flip(),70); if (L.cards.length>=3) setTimeout(()=>SFX.clack(2),120); }
@@ -50,7 +50,7 @@ const TLUI = (()=>{
     if (S.turn===ME && left<=10 && left>0 && left!==tickView.l){ tickView.l=left; SFX.tick(left%2, true); } }
   function endModal(S, ME, api){
     const res=S.result.slice().sort((a,b)=>a.pen-b.pen);
-    api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `<table class="rt"><tr><th>Người chơi</th><th>Còn lại</th><th>Ván này</th><th>Tổng</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.i===S.winner?'Hết bài':r.left+' lá'+(r.twos?` (${r.twos} heo)`:'')+(r.cong?' — cóng':'')}</td><td><b>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</b></td><td>${S.scores[r.i]}</td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Mỗi lá còn lại trừ 1 điểm, mỗi heo (lá 2) còn lại trừ thêm 4, bị cóng (chưa đánh lá nào) trừ gấp đôi.</p>`,
+    api.modal(S.winner===ME?'Bạn thắng ván này!':api.esc(S.seats[S.winner].name)+' thắng ván!', `<table class="rt"><tr><th>Người chơi</th><th>Còn lại</th><th>Điểm</th><th>Phỉnh</th></tr>${res.map(r=>`<tr class="${r.i===S.winner?'w':''}"><td>${api.avatar(S.seats[r.i].name,r.i)} ${api.esc(S.seats[r.i].name)}</td><td>${r.i===S.winner?'Hết bài':r.left+' lá'+(r.twos?` (${r.twos} heo)`:'')+(r.cong?' — cóng':'')}</td><td>${r.pen<=0?'+':'−'}${Math.abs(r.pen)}</td><td><b>${BV.Stake.sgn(S.pay[r.i])}</b> <small>(còn ${S.chips[r.i]})</small></td></tr>`).join('')}</table><p style="font-size:13.5px;color:#555268">Mỗi lá còn lại trừ 1 điểm, mỗi heo (lá 2) còn lại trừ thêm 4, bị cóng (chưa đánh lá nào) trừ gấp đôi. Mỗi điểm = ${S.stake} phỉnh.</p>`,
       [{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp', pri:1, f:()=>api.rematch()},{t:'Xem bàn'}]);
   }
   function onClick(e){
@@ -62,9 +62,12 @@ const TLUI = (()=>{
     if (a==='clear'){ sel.clear(); render(S,ME,api); }
     if (a==='pass'){ sel.clear(); api.act({t:'pass'}); }
     if (a==='play'){ const cs=[...sel]; sel.clear(); api.act({t:'play', c:cs}); }
-    if (a==='hint'){ const all=TL.combos(S.hands[ME]).filter(x=>TL.beats(x.cb,S.pile)).sort((x,y)=>x.cb.top-y.cb.top);
-      if (!all.length){ api.toast('Không có bài nào chặn được — hãy bỏ lượt'); return; }
-      const i=(onClick.h=(onClick.h||0)+1)%all.length; sel=new Set(all[i].cards); render(S,ME,api); }
+    if (a==='hintS'||a==='hintG'){ const seq=a==='hintS', isSeq=x=>x.cb.type==='straight'||x.cb.type==='dseq', isGrp=x=>x.cb.type==='pair'||x.cb.type==='triple'||x.cb.type==='quad';
+      const legal=TL.combos(S.hands[ME]).filter(x=>TL.beats(x.cb,S.pile)); if (!legal.length){ api.toast('Không có bài nào chặn được — hãy bỏ lượt'); return; }
+      let all=legal.filter(seq?isSeq:isGrp);
+      if (seq) all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); else all.sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top);
+      if (!all.length){ api.toast(seq?'Không có dây (sảnh) nào đánh được lúc này':'Không có đôi, ba hay tứ quý nào đánh được lúc này'); all=legal.slice().sort((x,y)=>y.cards.length-x.cards.length||x.cb.top-y.cb.top); }
+      if (onClick.k!==a){ onClick.k=a; onClick.h=0; } sel=new Set(all[(onClick.h++)%all.length].cards); SFX.pop(); render(S,ME,api); }
   }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
 })();

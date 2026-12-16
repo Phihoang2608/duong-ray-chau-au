@@ -428,6 +428,7 @@ body.inmenu #top,body.inmenu #tools,body.inmenu #sideOpen,body.inmenu #hand,body
 #menu .hp.rm{width:min(520px,94vw);text-align:center}#menu .hp.rm .fcs{width:100%;grid-template-columns:repeat(2,1fr)}#menu .hp.rm .mb{width:100%}#menu .hp.rm h2{margin:0 0 4px;color:#ffd77a;text-shadow:none;font-family:"Baloo 2",Georgia,serif}#menu .hp.rm .muted{color:#d9bfa6!important;text-shadow:none!important;margin-bottom:8px}#menu .hp button.fc{display:flex;margin:0;padding:12px 8px;border:2.5px solid var(--c);background:#3a1820;color:#f6e6d0}#menu .hp .fc small{color:#d9bfa6}#menu .hp .fc b{color:#fff}#menu .hp button.fc:hover{color:#f6e6d0}
 #menu .hp .hp-join{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#menu .hp .hp-join input{margin:0}#menu .hp .hp-join button{margin:0;width:auto}
 #menu .hp-det{margin-top:12px;color:#d9bfa6}
+html body .bi{width:24px;height:24px;object-fit:contain;vertical-align:-7px;margin-right:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none}html body .bh .bi{width:28px;height:28px;vertical-align:-9px}html body .bc .bi{width:20px;height:20px;margin:0 -1px 0 -4px;vertical-align:middle}html body .bc::before{display:none!important}
 html body .rbx{margin:8px 0 4px;padding:8px 10px 9px;border-radius:14px;background:linear-gradient(150deg,#56573e,#333324);border:1.5px solid #827747;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.25);color:#fff;text-align:left;font-family:inherit}
 html body .rbx .bh{display:flex;align-items:center;gap:7px;font-size:14px;color:#edd982}html body .rbx .bh b{flex:1;white-space:nowrap;color:#edd982;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 html body .rbx .bh .n{min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(0,0,0,.3);color:#fff;font-weight:800;border:1px solid #827747}
@@ -445,9 +446,40 @@ html body .rbn{display:inline-flex;gap:4px;margin-left:4px}html body .rbn button
 .si{width:28px;height:28px;vertical-align:middle;border-radius:50%}.it .si{border-radius:6px;width:30px;height:30px}.dc .si{width:22px;height:22px}
 #menu .fc .chi{height:130px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 5px #0006)}
 #over .wi{height:190px;margin-bottom:6px;filter:drop-shadow(0 6px 8px #0008)}
+
+/* phòng riêng chơi với máy */
+#menu .brx{width:min(500px,94vw);max-height:calc(100vh - 24px);overflow:auto;padding-bottom:0!important}
+#menu .brx .brr-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#f3d38c;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px 12px 3px 4px;margin-bottom:4px}
+#menu .brx .brr-tag img{width:24px;height:24px}
+#menu .brx .brr-sec{margin:10px 0 0;padding:11px 13px;border-radius:14px;background:linear-gradient(150deg,#56573e,#333324);border:1.5px solid #827747}
+#menu .brx .brr-lb{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:#f3d38c;margin-bottom:8px}
+#menu .brx .brr-lb small{font-weight:600;font-size:12.5px;color:rgba(255,255,255,.8)}
+#menu .brx .brr-cnt{display:flex;gap:7px}
+#menu .brx .brr-cnt button,#menu .brx .brr-seg button,#menu .brx .brr-fac button{width:auto;min-width:46px;height:42px;margin:0!important;padding:0 10px!important;border-radius:12px!important;border:1.5px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800!important;font-size:16px!important;cursor:pointer;box-shadow:none!important}
+#menu .brx .brr-cnt button.on,#menu .brx .brr-seg button.on{background:linear-gradient(#f3d38c,#d9a440)!important;color:#3a2208!important;border-color:transparent!important}
+#menu .brx .brr-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#menu .brx .brr-seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px!important;white-space:nowrap;width:100%}
+#menu .brx .brr-seg img{width:22px;height:22px}
+#menu .brx .brr-fac{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#menu .brx .brr-fac button{height:auto!important;padding:6px 4px!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px!important;width:100%}
+#menu .brx .brr-fac button img{width:42px;height:42px;object-fit:contain}
+#menu .brx .brr-fac button.on{border-color:var(--c,#f3d38c)!important;background:rgba(255,255,255,.18)!important;box-shadow:0 0 0 2px var(--c,#f3d38c)!important}
+#menu .brx .brr-seats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#menu .brx .brr-seat{display:grid;grid-template-columns:36px 1fr;column-gap:8px;row-gap:2px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15)}
+#menu .brx .brr-seat.me{border-color:#f3d38c}#menu .brx .brr-seat.easy{border-color:rgba(111,220,140,.6)}#menu .brx .brr-seat.hard{border-color:rgba(255,107,90,.7)}
+#menu .brx .brr-seat .av{grid-row:1/3;width:36px;height:36px;object-fit:contain}
+#menu .brx .brr-seat b{color:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .brx .brr-seat em{font-style:normal;font-size:12.5px;font-weight:700;color:#f3d38c}
+#menu .brx .brr-seat select{appearance:none;-webkit-appearance:none;margin:0!important;height:26px!important;padding:0 22px 0 9px!important;width:100%;max-width:120px;border-radius:999px!important;border:0!important;font-size:12.5px!important;font-weight:700;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 8px center!important;color:#fff!important}
+#menu .brx .brr-seat select option{color:#222;background:#fff}
+#menu .brx .brr-acts{position:sticky;bottom:0;display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:12px;padding:10px 0 16px;background:linear-gradient(transparent,rgba(42,15,20,.98) 35%)}
+#menu .brx .brr-acts button{margin:0!important}
+#menu .brx button:focus-visible,#menu .brx select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:420px){#menu .brx .brr-seg img{display:none}}
 </style>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="../../core/room.js"></script>
+<script src="../../core/wsmqtt.js?v=3"></script>
+<script src="../../core/room.js?v=4"></script>
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -3652,7 +3684,7 @@ setInterval(() => { if (NET.on) netPump(); }, 200);
 const RLV = [['easy', 'Dễ'], ['med', 'Trung bình'], ['hard', 'Khó']], RLT = v => (RLV.find(x => x[0] === v) || RLV[1])[1];
 let RBL = (() => { try { const a = JSON.parse(localStorage.getItem('rtb-bots') || 'null'); if (Array.isArray(a) && a.length && a.length <= 3) return a; } catch (e){} return ['med', 'med', 'med']; })();
 let NBL = []; const NKICK = new Set();
-function rbxHTML(id, L, min, max, names, ro){ return `<div class="rbx" id="${id}"><div class="bh"><b>🤖 Máy chơi cùng</b>${ro ? `<span class="n">${L.length}</span>` : `<button type="button" class="bb" data-bm="-" ${L.length <= min ? 'disabled' : ''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length >= max ? 'disabled' : ''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length ? `<div class="bl">${L.map((l, i) => `<span class="bc ${l}">${names[i] || ('Máy ' + (i + 1))}${ro ? `<em>${RLT(l)}</em>` : `<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>` : ''}</div>`; }
+function rbxHTML(id, L, min, max, names, ro){ return `<div class="rbx" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Máy chơi cùng</b>${ro ? `<span class="n">${L.length}</span>` : `<button type="button" class="bb" data-bm="-" ${L.length <= min ? 'disabled' : ''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length >= max ? 'disabled' : ''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length ? `<div class="bl">${L.map((l, i) => `<span class="bc ${l}"><img class="bi" src="../../core/img/bot/adventure-${l}.webp" alt="" draggable="false">${names[i] || ('Máy ' + (i + 1))}${ro ? `<em>${RLT(l)}</em>` : `<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>` : ''}</div>`; }
 function rbxBind(id, get, set, min, maxF){ const el = document.getElementById(id); if (!el) return;
   el.addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (!b || b.disabled) return; e.stopPropagation(); const L = get().slice(); if (b.dataset.bm === '+' && L.length < maxF()) L.push(L.length ? L[L.length - 1] : 'med'); else if (b.dataset.bm === '-' && L.length > min) L.pop(); set(L); }, true);
   el.addEventListener('change', e => { const s = e.target.closest('[data-bl]'); if (!s) return; const L = get().slice(); L[+s.dataset.bl] = s.value; set(L); }); }
@@ -3664,19 +3696,32 @@ function menuStep(st){
     h = `<div class="hp"><div class="ttl">Rừng Tranh Bá</div><div class="sub">Bốn phe · bốn cách chơi · một cánh rừng để tranh giành</div>
       ${live ? '<button class="big" data-m="resume">▶ Tiếp tục ván</button>' : ''}
       <button class="big" data-m="n:mk">👥 Tạo phòng</button>
-      <button data-m="bot">🤖 Chơi với máy</button>
-      ${rbxHTML('rbxm', RBL, 1, 3, botFacs(RFAC).map(x => MENU_F[x][0]))}
+      <button data-m="bot"><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Chơi với máy</button>
       <div class="hp-join"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào</button></div>
       ${NET.err ? `<div class="hp-err">${NET.err}</div>` : ''}
-      <details class="hp-det"><summary>Tuỳ chỉnh khi chơi với máy</summary><label>Phe của bạn</label><select id="rfac">${FACS.map(f => `<option value="${f}" ${f === RFAC ? 'selected' : ''}>${MENU_F[f][0]}</option>`).join('')}</select></details>
       <div class="hp-more"><button data-m="guide">📖 Cách chơi</button><button data-m="snd">${AU.on ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt'}</button><button data-m="lite" style="grid-column:1/-1">${LITE ? '🟢 Máy yếu (2D): bật' : '⚪ Máy yếu (2D): tắt'}</button></div></div>`;
   }
+  else if (st === 'bot'){ const all = RBL.every(x => x === RBL[0]) ? RBL[0] : '', bf = botFacs(RFAC), LV = [['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
+    h = `<div class="hp brx" role="dialog" aria-label="Phòng chơi với máy"><div class="brr-tag"><img src="../../core/img/bot/adventure-bot.webp" alt="">Phòng riêng · chỉ có bạn và máy</div>
+      <div class="ttl">Chơi với máy</div><div class="sub">Chọn phe, số máy và độ khó, rồi bấm Bắt đầu.</div>
+      <div class="brr-sec"><div class="brr-lb">Phe của bạn</div><div class="brr-fac">${FACS.map(f => `<button type="button" data-bf="${f}" class="${f === RFAC ? 'on' : ''}" aria-pressed="${f === RFAC}" style="--c:${FAC[f].css}"><img src="${IMG.ch[f]}" alt=""><span>${MENU_F[f][0]}</span></button>`).join('')}</div></div>
+      <div class="brr-sec"><div class="brr-lb">Số máy chơi cùng<small>từ 1 đến 3 máy</small></div><div class="brr-cnt">${[1,2,3].map(n => `<button type="button" data-bn="${n}" class="${n === RBL.length ? 'on' : ''}" aria-pressed="${n === RBL.length}">${n}</button>`).join('')}</div></div>
+      <div class="brr-sec"><div class="brr-lb">Độ khó${RBL.length > 1 ? '<small>chọn chung cho tất cả máy</small>' : ''}</div><div class="brr-seg">${LV.map(([v, t]) => `<button type="button" data-ball="${v}" class="${all === v ? 'on' : ''}" aria-pressed="${all === v}"><img src="../../core/img/bot/adventure-${v}.webp" alt="">${t}</button>`).join('')}</div></div>
+      <div class="brr-sec"><div class="brr-lb">Người chơi trong ván<small>${RBL.length + 1} người</small></div><div class="brr-seats">
+        <div class="brr-seat me"><img class="av" src="${IMG.ch[RFAC]}" alt=""><b>Bạn</b><em>${MENU_F[RFAC][0]}</em></div>
+        ${RBL.map((l, i) => `<div class="brr-seat ${l}"><img class="av" src="${IMG.ch[bf[i]]}" alt=""><b>${MENU_F[bf[i]][0]}</b><select data-bl="${i}" aria-label="Độ khó của ${MENU_F[bf[i]][0]}">${LV.map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>
+      <div class="brr-acts"><button class="big" data-m="botgo">▶ Bắt đầu chơi</button><button data-m="home">← Quay lại</button></div></div>`; }
   else if (st === 'pick') h = `<h2>Chọn phe của bạn</h2><div class="fcs">${FACS.map(f => `<button class="fc" data-f="${f}" style="--c:${FAC[f].css}"><img class="chi" src="${IMG.ch[f]}"><b>${MENU_F[f][0]}</b><small>${MENU_F[f][1]}</small></button>`).join('')}</div><div class="mb" style="margin-top:14px"><button data-m="home">← Quay lại</button></div>`;
   else if (st === 'guide'){ const g = document.getElementById('guideD'); h = `<h2>Cách chơi</h2><div class="gbox">${g ? g.innerHTML.replace(/<summary>.*?<\/summary>/, '') : ''}</div><div class="mb"><button data-m="home">← Quay lại</button></div>`; }
   else if (st === 'online' || st === 'room') h = netHTML(st);
   if (st === 'room') h = '<div class="hp rm">' + h + '</div>';
   menuEl.innerHTML = h;
   rbxBind('rbxm', () => RBL, L => { RBL = L; try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); } catch (e){} menuStep('home'); }, 1, () => 3);
+  if (st === 'bot'){ const sv = () => { try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); localStorage.setItem('rtb-fac', RFAC); } catch (e){} };
+    menuEl.querySelectorAll('[data-bf]').forEach(b => b.onclick = e => { e.stopPropagation(); RFAC = b.dataset.bf; sv(); menuStep('bot'); });
+    menuEl.querySelectorAll('[data-bn]').forEach(b => b.onclick = e => { e.stopPropagation(); const n = +b.dataset.bn, d = RBL[RBL.length - 1] || 'med'; while (RBL.length < n) RBL.push(d); RBL.length = n; sv(); menuStep('bot'); });
+    menuEl.querySelectorAll('[data-ball]').forEach(b => b.onclick = e => { e.stopPropagation(); RBL = RBL.map(() => b.dataset.ball); sv(); menuStep('bot'); });
+    menuEl.querySelectorAll('.brx [data-bl]').forEach(x => { x.onclick = e => e.stopPropagation(); x.onchange = () => { RBL[+x.dataset.bl] = x.value; sv(); menuStep('bot'); }; }); }
   const rf = document.getElementById('rfac'); if (rf) rf.onchange = () => { RFAC = rf.value; try { localStorage.setItem('rtb-fac', RFAC); } catch (e){} menuStep('home'); };
   rbxBind('rbxr', () => NBL, L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL}); menuStep('room'); }, 0, () => Math.max(0, 4 - netPeers().length));
   menuEl.querySelectorAll('[data-nk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Mời người này ra khỏi phòng?')) return; NKICK.add(b.dataset.nk); NET.room.presence({kick: [...NKICK]}); menuStep('room'); });
@@ -3708,7 +3753,8 @@ menuEl.addEventListener('click', e => {
   if (b.dataset.f) return startPlay(b.dataset.f);
   const m = b.dataset.m;
   if (m && m.startsWith('n:')) return netClick(m.slice(2));
-  if (m === 'bot'){ const sel = document.getElementById('rfac'); if (sel){ RFAC = sel.value; try{ localStorage.setItem('rtb-fac', RFAC); }catch(e){} } return startPlay(FACS.includes(RFAC) ? RFAC : 'cat'); }
+  if (m === 'bot') return menuStep('bot');
+  if (m === 'botgo') return startPlay(FACS.includes(RFAC) ? RFAC : 'cat');
   if (m === 'lite'){ setLite(!LITE); menuStep('home'); return; }
   if (m === 'resume') hideMenu(); else if (m === 'snd'){ setSound(!AU.on); menuStep('home'); }
   else if (m === 'to2d') window.open('https://phihoang2608.github.io/duong-ray-chau-au/games/rung-tranh-ba/index.html', '_blank');
@@ -4342,7 +4388,7 @@ renderer.setAnimationLoop(() => {
 
 if (!LITE) await loadSkins();
 newGame();
-side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); showMenu();
+side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); showMenu(); { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); if (gh){ if (gh[1] === 'local') menuStep('bot'); else if (gh[1] === 'create'){ const b = menuEl.querySelector('[data-m="n:mk"]'); if (b) b.click(); } else menuStep('guide'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e){} } }
 if (!location.hash) setTimeout(() => { try{ const b=document.querySelector('[data-m="bot"]'); if(b) b.click(); }catch(e){} }, 700);
 setTimeout(() => { try { startParade(); setTimeout(() => { if (paradeOn) stopParade(); }, 60000); } catch (e){ console.warn(e); } }, 1500);
 document.getElementById('loading').remove();

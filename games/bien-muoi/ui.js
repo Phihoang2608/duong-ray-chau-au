@@ -31,8 +31,8 @@ const BMUI=(()=>{
   function cycleFx(){ const o=['full','lite','off'], m=o[(o.indexOf(fxMode())+1)%3]; try{ localStorage.setItem('bm-fx',m); }catch(e){} applyFx(); Table.API.toast(FXN[m]); }
   applyFx();
   /* ---------- âm thanh ---------- */
-  const SND={ tach(){ if(!SFX.ok||!SFX.ok()) return; SFX.noise(.045,{vol:.38,freq:4200,q:2}); SFX.noise(.035,{vol:.22,freq:1700,q:1,at:.035}); SFX.tone(1900,.03,{type:'triangle',vol:.05,at:.002}); },
-    tinh(){ if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); },
+  const SND={ tach(){ if(SFX.cue&&SFX.cue('place'))return; if(!SFX.ok||!SFX.ok()) return; SFX.noise(.045,{vol:.38,freq:4200,q:2}); SFX.noise(.035,{vol:.22,freq:1700,q:1,at:.035}); SFX.tone(1900,.03,{type:'triangle',vol:.05,at:.002}); },
+    tinh(){ if(SFX.cue&&SFX.cue('ding'))return; if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); },
     pop(){ if(SFX.pop) SFX.pop(); } };
   /* ---------- hiệu ứng bay / nổi ---------- */
   const rectOf=sel=>{ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; };
@@ -42,7 +42,8 @@ const BMUI=(()=>{
     const mx=(x1-x0)/2, my=(y1-y0)/2-Math.min(120,Math.abs(x1-x0)*.2+40);
     const an=el.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${mx}px,${my}px) scale(1.15) rotate(${(Math.random()-.5)*24}deg)`,opacity:1,offset:.45},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.55) rotate(0)`,opacity:.25}],{duration:720,delay:delay||0,easing:'cubic-bezier(.4,.1,.3,1)',fill:'both'});
     if(delay) setTimeout(SND.tach,delay); else SND.tach();
-    an.onfinish=()=>{ el.remove(); done&&done(); }; }
+    let fin=0; const end=()=>{ if(fin) return; fin=1; try{ el.remove(); }catch(e){} done&&done(); };
+    an.onfinish=end; an.oncancel=end; setTimeout(end,(delay||0)+720+600); }
   const cw=sel=>{ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect().width:56; };
   function ptsPop(seat,n,sel){ const e=root&&root.querySelector(`.pl[data-p="${seat}"] ${sel||'.pts'}`); if(!e||n<=0) return; const r=e.getBoundingClientRect(); const b=document.createElement('div'); b.className='bmpp'; b.textContent='+'+n; document.body.appendChild(b);
     b.style.left=(r.left+r.width/2-b.offsetWidth/2)+'px'; b.style.top=(r.top-2)+'px';
@@ -109,9 +110,9 @@ const BMUI=(()=>{
     return lc+`Chờ <b>${nm}</b>${who}`; }
   function pileHtml(S,p,ME,my){ const d=S.disc[p], top=d.length?d[d.length-1]:null; const go=my&&(S.step==='draw'||(S.step==='crab'&&crabP<0))&&top!=null, dropT=my&&S.step==='keep'&&sel>=0;
     return `<div class="pile ${go?'go':''} ${dropT?'drop':''}" data-pile="${p}">${top!=null?card(top,'big'):'<div class="bmc empty"><div class="art"></div></div>'}${my&&S.step==='draw'&&top!=null?`<button class="tbtn pri bmtake" data-take="${p}">Lấy ${p+1}</button>`:`<small>${dropT?'Thả vào đây':'Bỏ '+(p+1)}</small>`}</div>`; }
-  function render(S,ME,api){ window.__S=S; document.documentElement.classList.add('bmingame'); applyFx();
+  function render(S,ME,api){ try{ root.classList.toggle('stkeep', S&&S.phase==='play'&&S.turn===ME&&S.step==='keep'); }catch(e){} window.__S=S; document.documentElement.classList.add('bmingame'); applyFx();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick);
-      root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid]'); if(el){ e.preventDefault(); zoomCard(+el.dataset.cid); } });
+      root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-cid]'); if(el){ e.preventDefault(); zoomCard(+el.dataset.cid); } else { e.preventDefault(); } });
       let lp=null; document.addEventListener('touchstart',e=>{ const el=e.target.closest&&e.target.closest('#bm [data-cid]'); if(!el) return; lp=setTimeout(()=>{ lp='done'; zoomCard(+el.dataset.cid); },550); },{passive:true});
       const cancel=()=>{ if(lp&&lp!=='done') clearTimeout(lp); }; document.addEventListener('touchend',e=>{ if(lp==='done') e.preventDefault(); cancel(); lp=null; }); document.addEventListener('touchmove',cancel,{passive:true}); }
     const t=api.now(), my=S.phase==='play'&&S.turn===ME&&S.step!=='roundover';
@@ -134,7 +135,7 @@ const BMUI=(()=>{
       <button data-tool="chat" class="bmchatb" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="bmcu"></i></button>
       <button data-tool="fx" title="Mức hiệu ứng">✨</button><button data-tool="app" data-pbg-app title="Tải app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử ván">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button><button data-tool="zin" title="Phóng to">＋</button><button data-tool="zout" title="Thu nhỏ">－</button></div>
       <div class="bmmain"><div class="bmnote">${note}</div><div class="bmtab"><div class="bminfo">Ván <b>${S.round}</b> · Đích <b>${S.target}</b> điểm</div>
-      <div class="ov-tbl bm-oval">${bmSeats(S,ME,api,my)}<div class="ov-mid bm-mid"><div class="bmbody"><div class="bmpiles"><div class="pile deck ${my&&S.step==='draw'&&S.deck.length?'go':''}" data-deck="1">${A.back('big')}<small>Bài</small></div>${pileHtml(S,0,ME,my)}${pileHtml(S,1,ME,my)}</div>
+      <div class="ov-tbl bm-oval"><div class="bm-sea"><i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i><i class="ray r4"></i><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i><i class="bub b4"></i><i class="bub b5"></i><i class="bub b6"></i><i class="weed w1"></i><i class="weed w2"></i><i class="weed w3"></i><i class="weed w4"></i></div>${bmSeats(S,ME,api,my)}<div class="ov-mid bm-mid"><div class="bmbody"><div class="bmpiles"><div class="pile deck ${my&&S.step==='draw'&&S.deck.length?'go':''}" data-deck="1">${A.back('big')}<small>Bài</small></div>${pileHtml(S,0,ME,my)}${pileHtml(S,1,ME,my)}</div>
       <div class="bmside">${my&&S.step==='keep'?'':`<div class="bmstat">${statusText(S,ME,api)}</div>`}</div></div></div></div>${my&&S.step==='keep'?`<div class="bmdrawn bmpick">${S.pend.map((id,i)=>card(id,'big '+(sel<0?'lt':(sel===i?'pk':'dis')),`data-pend="${i}"`)).join('')}</div>`:''}`;
     if(my&&S.step==='play'){ h+=`<div class="bmacts">`+Object.keys(kinds).filter(k=>k!=='ms'||BM.victims(S,ME).length).map(k=>`<button class="tbtn gold" data-duo="${k}" title="${KIND[k][2]}">${KIND[k][1]}</button>`).join('')
       +`<button class="tbtn pri" data-a="end">Kết thúc lượt</button>`
@@ -214,7 +215,7 @@ const BMUI=(()=>{
   /* ---------- nhịp đồng hồ ---------- */
   function tickView(S,ME,api){ if(!root||S.phase!=='play'||S.step==='roundover') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000));
     if(left===lastSec) return; lastSec=left; root.querySelectorAll('.ckt').forEach(e=>e.textContent=left); root.querySelectorAll('.ckw').forEach(w=>w.classList.toggle('low',left<=10));
-    if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } }
+    if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ if(SFX.cue&&SFX.cue('tick')){} else SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } }
   function syncChatBadge(){ const u=document.getElementById('tb-unread'); const n=u&&u.style.display!=='none'?u.textContent:''; document.querySelectorAll('.bmcu').forEach(e=>{ e.textContent=n; e.style.display=n?'':'none'; }); }
   setInterval(syncChatBadge,700);
   /* ---------- bấm ---------- */

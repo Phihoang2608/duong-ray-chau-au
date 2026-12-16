@@ -40,6 +40,18 @@
   .pbg-av.sm{width:30px;height:30px;font-size:16px;border-width:1px}
   .pbg-nm{font-weight:bold;font-size:17px;color:#ffe08a}.pbg-sub{font-size:12px;opacity:.75}
   .pbg-x{margin-left:auto;background:none;border:none;color:#f6e3a6;font-size:24px;cursor:pointer}
+  .pbg-pin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:8px 10px 0;max-height:72px;background:linear-gradient(90deg,rgba(255,224,138,.12),rgba(255,224,138,.04));border:1px solid rgba(255,224,138,.35);border-radius:10px;cursor:pointer;color:#ffe08a;font:bold 12.5px "Times New Roman",serif;text-align:left;width:calc(100% - 20px)}
+  .pbg-pin:hover{background:linear-gradient(90deg,rgba(255,224,138,.22),rgba(255,224,138,.08));border-color:#ffe08a}
+  .pbg-pin .pbg-pin-l{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1}
+  .pbg-pin .pbg-pin-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;font-size:11.5px}
+  .pbg-pin img{border-radius:50%}
+  .pbg-pin .pn-nm{font-weight:bold;white-space:nowrap}
+  .pbg-pin .pn-bar{display:inline-block;width:60px;height:5px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden}
+  .pbg-pin .pn-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd37a,#ffb03c);border-radius:999px}
+  .pbg-pin .pn-xu{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.3);padding:2px 7px;border-radius:999px;font-weight:bold}
+  .pbg-pin .pn-ms{opacity:.85}
+  .pbg-pin .pn-gift{background:#FF8A1E;color:#fff;padding:3px 9px;border-radius:999px;font-weight:bold;animation:pbgPinPul 1.4s infinite}
+  @keyframes pbgPinPul{50%{transform:scale(1.05)}}
   .pbg-tabs{display:flex;gap:2px;padding:8px 8px 0}
   .pbg-tabs button{flex:1;padding:7px 2px;border:1px solid rgba(201,162,78,.5);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(0,0,0,.25);color:#e9d9b0;font:bold 13px "Times New Roman",serif;cursor:pointer;position:relative}
   .pbg-tabs button.on{background:#5e1730;color:#ffe08a}
@@ -137,12 +149,15 @@
   .pbg-b{border:1.5px solid #DFE6F1;background:#fff;color:#1D2A4A;font:600 12.5px "Be Vietnam Pro",sans-serif;border-radius:10px}
   .pbg-b:hover{border-color:#2E8BDA;color:#1D6AB0}
   .pbg-b.g{background:#FF8A1E;color:#fff;border-color:#FF8A1E}.pbg-b.y{background:#FFC93C;color:#3A2600;border-color:#FFC93C}.pbg-b.hen{background:linear-gradient(180deg,#2b3a78,#151c44);color:#ffd77a;border-color:#c9a24a}
-  .pbg-h,.pbg-h2{color:#64728F!important}
+  .pbg-h,.pbg-h2{color:#46516B!important}
   .pbg-in{border:1.5px solid #DFE6F1;background:#F2F6FC;color:#1D2A4A;font:15px "Be Vietnam Pro",sans-serif;border-radius:10px}
   .pbg-avs button{background:#F2F6FC}.pbg-avs button.on{border-color:#FF8A1E;background:#FFF1E2}
   .pbg-st div{background:#F2F6FC;border:0}.pbg-st b{color:#1D2A4A;font-family:"Baloo 2",sans-serif}
   .pbg-msg .bb{background:#F2F6FC!important;border:1px solid #DFE6F1!important}.pbg-msg.me .bb{background:#2E8BDA!important;border-color:#2E8BDA!important}
   .pbg-msg .nm{color:#1D6AB0!important}.pbg-msg .tx{color:#1D2A4A!important}.pbg-msg.me .nm,.pbg-msg.me .tx{color:#fff!important}
+  .pbg-msg .nm i{opacity:1!important;color:#4E5A75!important;font-weight:500!important;font-size:11.5px}.pbg-msg.me .nm i{color:rgba(255,255,255,.88)!important}
+  .pbg-empty{color:#4E5A75!important;font-size:13.5px!important}.hrow small,.pbg-row small{color:#4E5A75!important}
+  .pbg-greet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.pbg-greet button{border:1.5px solid #DFE6F1;background:#fff;color:#1D2A4A;border-radius:999px;padding:5px 11px;font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer}.pbg-greet button:hover{border-color:#2E8BDA;color:#1D6AB0}
   .pbg-cin input{background:#F2F6FC!important;color:#1D2A4A!important;border:1.5px solid #DFE6F1!important;font-family:"Be Vietnam Pro",sans-serif!important}
   .hrow{border-bottom:1px solid #DFE6F1!important}
   .pl-n[data-prof]:not([data-prof=""]):hover{color:#1D6AB0}
@@ -375,15 +390,15 @@
     else { if(rail) rail.classList.remove('docked'); document.body.appendChild(d); d.classList.remove('dock','open');
       if(hub&&HUBHOME){ hub.style.display=''; HUBHOME.p.insertBefore(hub,HUBHOME.n&&HUBHOME.n.parentNode===HUBHOME.p?HUBHOME.n:null); } if(TAB==='rank') TAB='on'; } }
   (DOCKMQ.addEventListener?DOCKMQ.addEventListener('change',()=>{ dockSync(); drawDr(); }):DOCKMQ.addListener(()=>{ dockSync(); drawDr(); }));
-  function openDr(t){ if(t) TAB=t; dockSync(); $('#pbg-dr').classList.add('open'); if(!DOCKED) $('#pbg-dim').classList.add('open'); drawDr(); }
+  function openDr(t){ if(t==='me'){ if(window.openMePage){ window.openMePage(); return; } t='fr'; } if(t) TAB=t; dockSync(); $('#pbg-dr').classList.add('open'); if(!DOCKED) $('#pbg-dim').classList.add('open'); drawDr(); }
   function closeDr(){ if(DOCKED) return; $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
   P.open=openDr; P.drawDr=()=>drawDr();
   function incoming(){ return Object.values(P.friends).filter(f=>f.status==='incoming'); }
   function drawDr(){ const d=$('#pbg-dr'); try{ dockSync(); }catch(e){} if(!d.classList.contains('open')) return; const pr=P.prof||{}; if(TAB==='rank'&&!DOCKED) TAB='on'; if(TAB==='on'&&DOCKED) TAB='fr';
-    const nIn=incoming().length, nOn=Object.keys(P.online).length;
+    const OTH=onlineOthers(), nIn=incoming().length, nOn=OTH.length+1;
     let body='';
-    const onHTML=()=>{ const L=Object.values(P.online).sort((a,b)=>a.since-b.since);
-      return `<div class="pbg-sub">${nOn} người đang online</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
+    const onHTML=()=>{ const meO=P.online[P.myId]; const L=(meO?[meO]:[]).concat(OTH);
+      return `<div class="pbg-sub">${OTH.length?'Bạn và '+OTH.length+' người khác đang online':'Chỉ có bạn, chưa có ai khác online'}</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
         return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">Online ${ago(Date.now()-o.since)}${o.game?' · đang ở '+esc(o.game):' · ở sảnh'}</div></div>
           ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); };
     if(TAB==='on'){ body=onHTML(); }
@@ -406,9 +421,26 @@
     else if(TAB==='quest'){ body=P.prog&&P.prog.questHTML?P.prog.questHTML():'<div class="pbg-empty">Đang tải…</div>'; }
     else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
     const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
-    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
-      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button>${DOCKED?'':`<button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button>`}<button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
+    // Thẻ ghim tóm tắt (Rank/xu/nhiệm vụ/quà) — click để mở trang "Tôi"
+    let pinned='';
+    try{
+      if(P.user&&P.prog&&P.prog.G){
+        const g=P.prog.G()||{}, T=P.prog.rtier?P.prog.rtier(g):null, h=P.prog.habit&&P.prog.habit(), Q=P.prog.QUESTS||[];
+        const es=Math.min(100,Math.floor((g.rk&&g.rk.es)||0));
+        const t=new Date().toISOString().slice(0,10); const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
+        const total=Array.isArray(Q)?Math.min(3,Q.length):0; let ok=0; if(total) Q.slice(0,total).forEach(q=>{ if(done[q.id]) ok++; });
+        const hasGift = h && (h.qr===undefined ? !h.qdone : h.qr!==0);
+        pinned = `<button class="pbg-pin" data-pin-me type="button" aria-label="Mở trang Tôi">
+          <div class="pbg-pin-l">${T&&T.badge?`<img src="${esc(T.badge)}" alt="" width="28" height="28">`:''}<span class="pn-nm">${esc(T?T.full:'')}</span><span class="pn-bar"><i style="width:${es}%"></i></span><span class="pn-xu"><img src="brand/ic/i-coin.webp" alt="" width="14" height="14">${(g.xu||0)}</span></div>
+          <div class="pbg-pin-r"><span class="pn-ms">Nhiệm vụ hôm nay ${ok}/${total}</span>${hasGift?`<span class="pn-gift">🎁 Quà hằng ngày</span>`:''}</div>
+        </button>`;
+      }
+    }catch(e){ pinned=''; }
+    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-pin-me class="lo" type="button">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
+      ${pinned}
+      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
+    d.querySelectorAll('[data-pin-me]').forEach(b=>b.onclick=()=>{ if(typeof closeDr==='function') closeDr(); if(window.openMePage) window.openMePage(); });
     const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     if(TAB==='fr'&&P.prog&&P.prog.fsLoad&&!d._fsq){ d._fsq=1; P.prog.fsLoad().then(()=>{ d._fsq=0; }); }
     if(TAB==='quest'&&P.prog&&P.prog.questBind) P.prog.questBind(d);
@@ -588,7 +620,7 @@
   function sendChat(text){ text=String(text||'').trim().slice(0,200); if(!text||!P.mq) return; if(!P.user){ openLogin('Đăng nhập để trò chuyện cùng mọi người.'); return; }
     const me=myCard(), m={id:P.user.uid.slice(0,6)+Date.now().toString(36)+Math.random().toString(36).slice(2,5),uid:P.user.uid,name:me.name,av:me.av,t:Date.now(),text};
     addChat(m,false); P.mq.publish(TP+'chat',JSON.stringify(m)); P.mq.publish(TP+'chathist',JSON.stringify(P.chat.slice(-40)),{retain:true}); drawChat(); }
-  function chatHTML(){ return P.chat.length?P.chat.slice(-60).map(m=>{ const me=P.user&&m.uid===P.user.uid, tm=new Date(m.t); return `<div class="pbg-msg ${me?'me':''}">${avHTML(m.av,'xs')}<div class="bb"><div class="nm">${esc(m.name)} <i>${tm.getHours()}:${String(tm.getMinutes()).padStart(2,'0')}</i></div><div class="tx">${esc(m.text)}</div></div></div>`; }).join(''):'<div class="pbg-empty">Chưa có tin nhắn nào. Hãy chào mọi người đi! 👋</div>'; }
+  function chatHTML(){ return P.chat.length?P.chat.slice(-60).map(m=>{ const me=P.user&&m.uid===P.user.uid, tm=new Date(m.t); return `<div class="pbg-msg ${me?'me':''}">${avHTML(m.av,'xs')}<div class="bb"><div class="nm">${esc(m.name)} <i>${tm.getHours()}:${String(tm.getMinutes()).padStart(2,'0')}</i></div><div class="tx">${esc(m.text)}</div></div></div>`; }).join(''):`<div class="pbg-empty" style="text-align:center">Sảnh đang yên tĩnh. Gửi một lời chào để rủ mọi người vào chơi nhé!${P.user?`<div class="pbg-greet">${['Chào mọi người 👋','Có ai làm một ván không?','Phòng mình còn chỗ, vào chơi nhé!'].map(t=>`<button type="button" data-greet="${t}">${t}</button>`).join('')}</div>`:''}</div>`; }
   function chatBox(id){ return `<div class="pbg-chat" id="${id}"><div class="pbg-msgs">${chatHTML()}</div><form class="pbg-cin"><input maxlength="200" placeholder="${P.user?'Nhập tin nhắn…':'Đăng nhập để trò chuyện'}" ${P.user?'':'readonly'}><button class="pbg-b g">Gửi</button></form></div>`; }
   function bindChat(root){ if(!root) return; const f=root.querySelector('.pbg-cin'), inp=f.querySelector('input'); const ms=root.querySelector('.pbg-msgs'); ms.scrollTop=ms.scrollHeight;
     inp.onfocus=()=>{ if(!P.user) openLogin('Đăng nhập để trò chuyện cùng mọi người.'); };
@@ -599,19 +631,24 @@
 
 
   /* ---------- trang chủ: khung Bạn bè + Trò chuyện + nút trên thanh đầu ---------- */
+  /* danh sách người khác đang online — MỘT nguồn dùng chung cho mọi khối trên trang (cột phải, Bạn bè & Online, số liệu) */
+  function onlineOthers(){ const others=Object.values(P.online||{}).filter(o=>o.id!==P.myId).sort((a,b)=>a.since-b.since);
+    (P.recent||[]).filter(r=>Date.now()-r.last<200000&&(!P.user||r.uid!==P.user.uid)&&!others.some(o=>o.uid===r.uid)).forEach(r=>others.push({id:'r_'+r.uid,uid:r.uid,name:r.name,av:r.av,since:r.last,game:r.game,guest:false}));
+    const seen=new Set(); return others.filter(o=>{ const k=o.uid||o.id; if(seen.has(k)) return false; seen.add(k); return true; }); }
+  P.onlineOthers=onlineOthers;
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-greet]'); if(!b) return; const box=b.closest('.pbg-chat'); const i=box&&box.querySelector('.pbg-cin input'); if(i){ i.value=b.dataset.greet; i.focus(); } });
   function hubSide(){ const side=document.querySelector('aside.side#rooms'); if(!side) return;
     let fp=document.getElementById('pbg-hub-fr'); if(!fp){ fp=document.createElement('div'); fp.className='pane glass'; fp.id='pbg-hub-fr'; side.appendChild(fp);
       const cp=document.createElement('div'); cp.className='pane glass'; cp.id='pbg-hub-chat'; side.appendChild(cp); cp.innerHTML=`<div class="ph"><h3>Trò chuyện chung</h3><span class="cnt" id="pbg-cc">${P.chat.length}</span></div>`+chatBox('pbg-chat-hub'); bindChat(document.getElementById('pbg-chat-hub'));
       const old=document.getElementById('onlineList'); if(old){ const pane=old.closest('.pane'); if(pane) pane.style.display='none'; } }
     const cc=document.getElementById('pbg-cc'); if(cc) cc.textContent=P.chat.length;
     const F=Object.entries(P.friends), fr=F.filter(([,f])=>f.status==='friend'), inc=F.filter(([,f])=>f.status==='incoming'); const onl=uid=>Object.values(P.online).find(o=>o.uid===uid)||((P.recent||[]).find(r=>r.uid===uid&&Date.now()-r.last<200000));
-    const others=Object.values(P.online).filter(o=>o.id!==P.myId).sort((a,b)=>a.since-b.since);
-    (P.recent||[]).filter(r=>Date.now()-r.last<200000&&!others.some(o=>o.uid===r.uid)).forEach(r=>others.push({id:'r_'+r.uid,uid:r.uid,name:r.name,av:r.av,since:r.last,game:r.game,guest:false}));
-    fp.innerHTML=`<div class="ph"><h3>Bạn bè & Online</h3><span class="cnt">${others.length+1}</span></div>
+    const others=onlineOthers();
+    fp.innerHTML=`<div class="ph"><h3>Bạn bè & Online</h3><span class="cnt" title="Số người đang online, tính cả bạn">${others.length+1} online</span></div>
       ${!P.user?`<div class="pbg-empty" style="color:inherit">Đăng nhập để kết bạn, mời bạn vào phòng và lưu thành tích.</div><button class="pbg-b g" data-hlogin style="width:100%;padding:9px">Đăng nhập / Tạo tài khoản</button>`:''}
       ${inc.length?`<div class="pbg-h2">Lời mời kết bạn</div>`+inc.map(([id,f])=>`<div class="hrow">${avHTML(f.av,'xs')}<b>${esc(f.name)}</b><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button></div>`).join(''):''}
       ${P.user?`<div class="pbg-h2">Bạn bè (${fr.length})</div>`+(fr.length?fr.map(([id,f])=>{ const o=onl(id); return `<div class="hrow">${avHTML(f.av,'xs')}<b class="pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</b><small>${o?(o.game?esc(o.game):'ở sảnh'):'offline'}</small></div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chưa có bạn — bấm "Kết bạn" ở người đang online bên dưới.</div>'):''}
-      ${sugHTML()}<div class="pbg-h2">Đang online (${others.length+1})</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${ago(Date.now()-o.since)}${o.game?' · '+esc(o.game):''}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chỉ có bạn đang online.</div>'}
+      ${sugHTML()}<div class="pbg-h2">Đang online: bạn${others.length?' + '+others.length+' người khác':''}</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${ago(Date.now()-o.since)}${o.game?' · '+esc(o.game):''}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Gửi mã phòng hoặc lời mời để rủ bạn bè vào chơi nhé!</div>'}
       ${P.user?`<button class="pbg-b" data-hfr style="width:100%;margin-top:8px;padding:8px">Tìm bạn theo tên · Xem tất cả</button>`:''}`;
     fp.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFriend(b.dataset.add));
     fp.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{ const o=P.online[b.dataset.nudge]; if(o) nudgeGuest(o); b.disabled=true; b.textContent='Đã mời'; });
@@ -673,7 +710,7 @@
     const S=o.S; if(!S) return; let ph=S.over?'over':S.phase;
     if(o.id==='phom'&&ph==='result') ph='over';            // phỏm: hết 1 ván = 1 lượt kết quả
     /* game chia lượt (Poker, Xì Dách, Ba Cây, Bầu Cua): hết mỗi lượt +vài EXP; cứ 8 lượt tính như 1 ván (nhiệm vụ, xu, thống kê) */
-    const RP={poker:'result','xi-dach':'result','ba-cay':'show','bau-cua':'show'}[o.id];
+    const RP={poker:'result','xi-dach':'result','ba-cay':'show','bau-cua':'show','lieng':'result','xi-to':'result','xoc-dia':'show'}[o.id];
     if(RP&&o.ME>=0){ const ch=+((S.chips||S.coins||[])[o.ME])||0, onl=o.mode!=='local'&&!(S.seats||[]).every((p,i)=>i===o.ME||p.bot);
       if(RD.id!==o.id+(o.code||'')){ RD={id:o.id+(o.code||''),ph:S.phase,ch,ch0:ch,n:0,t0:Date.now()}; }
       else if(S.phase===RP&&RD.ph!==RP){ const win=ch>RD.ch; try{ P.prog&&P.prog.onRound&&P.prog.onRound({win,online:onl,title:o.title,game:o.id}); }catch(e){}
@@ -698,7 +735,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=8').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=9').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
@@ -715,7 +752,7 @@
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
             P.prof=pr; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
-            (P.prog?Promise.resolve():load(BASE+'prog.js?v=26')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1'); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
+            (P.prog?Promise.resolve():load(BASE+'prog.js?v=34')).then(()=>{ try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1'); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); });
           P.myId=u.uid; republishId();
           setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.prog.refCheck(); }catch(e){} });

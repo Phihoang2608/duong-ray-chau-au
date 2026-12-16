@@ -12,7 +12,7 @@ const SEUI=(()=>{
 
   /* ---------------- ÂM THANH ---------------- */
   const SND={
-    give(d){ const T=(f,du,o)=>SFX.tone(f,du,o), N=(du,o)=>SFX.noise(du,o);
+    give(d){ if(SFX.cue&&SFX.cue('bad'))return; const T=(f,du,o)=>SFX.tone(f,du,o), N=(du,o)=>SFX.noise(du,o);
       T(196,1.3,{type:'sawtooth',vol:.09,slide:98}); T(207.7,1.3,{type:'sawtooth',vol:.07,slide:104}); N(1.1,{vol:.22,freq:260,type:'lowpass',sweep:90});
       if(d==='madness') for(let i=0;i<10;i++) T(R(260,900),.12,{type:'square',vol:.05,at:i*.09});
       else if(d==='despair'){ N(1.6,{vol:.16,freq:5200,q:.4,type:'highpass'}); T(110,1.6,{vol:.2,slide:80}); }
@@ -22,11 +22,11 @@ const SEUI=(()=>{
       else if(d==='anxiety'){ for(let i=0;i<4;i++){ T(60,.18,{vol:.5,at:i*.42}); T(54,.15,{vol:.4,at:i*.42+.17}); } T(4200,1.6,{vol:.025}); }
       else if(d==='impotence'){ [[311,0],[293,.4],[277,.8]].forEach(a=>T(a[0],.4,{type:'sawtooth',vol:.1,slide:a[0]-14,at:a[1]})); T(262,1,{type:'sawtooth',vol:.1,slide:180,at:1.2}); }
       else if(d==='anorexia'){ N(1.8,{vol:.22,freq:380,sweep:1600,q:3}); T(147,1.8,{vol:.1}); } },
-    drug(){ SFX.tone(500,.1,{slide:1000,vol:.2}); SFX.tone(1000,.08,{vol:.15,at:.1}); SFX.noise(.25,{vol:.15,freq:4000,at:.05}); setTimeout(()=>SFX.chimeSoft(),180); for(let i=0;i<5;i++) SFX.tone(R(2000,3200),.1,{vol:.06,at:.3+i*.08}); },
-    ther(){ [523.25,659.25,783.99,987.77].forEach((f,i)=>SFX.tone(f,2.2,{vol:.09,attack:.45,at:i*.05})); SFX.tone(2093,1.5,{vol:.04,at:.3}); for(let i=0;i<5;i++) SFX.tone(R(1600,3000),.4,{vol:.04,at:.4+i*.22}); SFX.noise(1.2,{vol:.05,freq:900,q:.5,sweep:2600}); },
-    epi(d){ SFX.noise(.12,{vol:.8,freq:6500,type:'highpass'}); SFX.noise(1.4,{vol:.7,freq:190,type:'lowpass',sweep:55}); SFX.tone(70,1,{type:'sawtooth',vol:.28,slide:30}); SFX.tone(880,.3,{type:'square',vol:.09,slide:200});
+    drug(){ if(SFX.cue&&SFX.cue('ding'))return; SFX.tone(500,.1,{slide:1000,vol:.2}); SFX.tone(1000,.08,{vol:.15,at:.1}); SFX.noise(.25,{vol:.15,freq:4000,at:.05}); setTimeout(()=>SFX.chimeSoft(),180); for(let i=0;i<5;i++) SFX.tone(R(2000,3200),.1,{vol:.06,at:.3+i*.08}); },
+    ther(){ if(SFX.cue&&SFX.cue('magic'))return; [523.25,659.25,783.99,987.77].forEach((f,i)=>SFX.tone(f,2.2,{vol:.09,attack:.45,at:i*.05})); SFX.tone(2093,1.5,{vol:.04,at:.3}); for(let i=0;i<5;i++) SFX.tone(R(1600,3000),.4,{vol:.04,at:.4+i*.22}); SFX.noise(1.2,{vol:.05,freq:900,q:.5,sweep:2600}); },
+    epi(d){ if(SFX.cue&&SFX.cue('boom'))return; SFX.noise(.12,{vol:.8,freq:6500,type:'highpass'}); SFX.noise(1.4,{vol:.7,freq:190,type:'lowpass',sweep:55}); SFX.tone(70,1,{type:'sawtooth',vol:.28,slide:30}); SFX.tone(880,.3,{type:'square',vol:.09,slide:200});
       setTimeout(()=>SND.give(d),380); },
-    steal(){ SFX.tone(700,.12,{slide:300,vol:.15}); SFX.noise(.1,{vol:.2,freq:2500}); },
+    steal(){ if(SFX.cue&&SFX.cue('steal'))return; SFX.tone(700,.12,{slide:300,vol:.15}); SFX.noise(.1,{vol:.2,freq:2500}); },
     win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
     pick(){ SFX.flip(); }
   };

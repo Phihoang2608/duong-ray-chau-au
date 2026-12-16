@@ -25,17 +25,23 @@ const MNUI=(()=>{
   const SND={
     play(){ SFX.flip(); },
     draw(){ SFX.draw(); },
-    nope(){ SFX.tone(150,.4,{type:'sawtooth',vol:.22,slide:62}); SFX.noise(.14,{vol:.55,freq:320,type:'lowpass'}); SFX.tone(540,.08,{type:'square',vol:.12,at:.03}); SFX.tone(330,.25,{type:'square',vol:.08,at:.12,slide:160}); },
-    cancel(){ SFX.tone(300,.3,{type:'triangle',vol:.16,slide:120}); },
-    bomb(){ SFX.noise(.14,{vol:.9,freq:7000,type:'highpass'}); SFX.noise(1.6,{vol:.85,freq:230,type:'lowpass',sweep:46}); SFX.tone(72,1.3,{type:'sawtooth',vol:.3,slide:26}); [0,.2,.4].forEach(a=>SFX.tone(880,.12,{type:'square',vol:.07,at:a})); },
-    defuse(){ SFX.noise(.05,{vol:.5,freq:5200,q:6}); SFX.tone(1900,.05,{type:'square',vol:.14,at:.42}); SFX.noise(.05,{vol:.6,freq:6500,type:'highpass',at:.42}); setTimeout(()=>SFX.chime(),620); for(let i=0;i<4;i++) SFX.tone(R(2000,3400),.15,{vol:.05,at:.7+i*.09}); },
-    hide(){ SFX.tone(300,.18,{type:'triangle',vol:.14,slide:160}); SFX.noise(.1,{vol:.15,freq:1200}); },
-    attack(){ [0,.14,.28].forEach(a=>SFX.noise(.18,{vol:.5,freq:2400,sweep:7200,q:1.2,at:a})); SFX.tone(230,.5,{type:'sawtooth',vol:.12,slide:90}); },
-    future(){ [880,1175,1568,2093].forEach((f,i)=>SFX.tone(f,.7,{vol:.09,at:i*.11})); SFX.noise(.9,{vol:.05,freq:900,q:.5,sweep:3000}); },
-    shuffle(){ for(let i=0;i<7;i++) SFX.noise(.07,{vol:.22,freq:2600+i*220,q:1.5,at:i*.07}); },
-    skip(){ SFX.tone(420,.45,{type:'triangle',vol:.15,slide:200}); SFX.tone(630,.3,{type:'sine',vol:.08,at:.1,slide:300}); },
-    steal(){ SFX.pop(); SFX.tone(700,.1,{slide:300,vol:.1,at:.05}); },
-    out(){ [392,370,349,330].forEach((f,i)=>SFX.tone(f,.45,{type:'triangle',vol:.16,at:i*.22,slide:f*.88})); },
+    /* tiếng mèo tự tổng hợp: khè, gào, cào, cắn */
+    hiss(at,d){ at=at||0; d=d||.5; SFX.noise(d,{vol:.42,freq:5200,type:'highpass',at}); SFX.noise(d,{vol:.3,freq:2800,q:1.4,sweep:6200,at}); },
+    yowl(at){ at=at||0; SFX.tone(480,.16,{type:'sawtooth',vol:.15,slide:1020,at}); SFX.tone(1020,.42,{type:'sawtooth',vol:.17,slide:390,at:at+.15}); SFX.tone(1530,.4,{type:'square',vol:.05,slide:600,at:at+.15}); SFX.noise(.5,{vol:.1,freq:2400,q:2,at}); },
+    scratch(at){ at=at||0; for(let k=0;k<4;k++){ SFX.noise(.15,{vol:.6,freq:1700,sweep:7600,q:2.6,at:at+k*.1}); SFX.noise(.1,{vol:.28,freq:6200,type:'highpass',at:at+k*.1+.03}); } },
+    bite(at){ at=at||0; [0,.14,.3].forEach((d,k)=>{ SFX.noise(.05,{vol:.85-k*.1,freq:950,type:'lowpass',at:at+d}); SFX.tone(190,.07,{type:'square',vol:.2,slide:85,at:at+d}); SFX.noise(.03,{vol:.4,freq:4200,type:'highpass',at:at+d+.02}); }); SFX.tone(98,.5,{type:'sawtooth',vol:.17,slide:72,at}); SFX.noise(.5,{vol:.12,freq:260,type:'lowpass',at}); },
+    nope(){ SFX.noise(.07,{vol:.95,freq:1300,type:'lowpass'}); SFX.noise(.04,{vol:.5,freq:5000,type:'highpass'}); SFX.tone(340,.15,{type:'square',vol:.2,slide:300,at:.05}); SFX.tone(200,.36,{type:'sawtooth',vol:.25,slide:105,at:.21}); SFX.tone(100,.36,{type:'square',vol:.1,slide:52,at:.21}); SND.hiss(.12,.4); },
+    cancel(){ if(SFX.cue&&SFX.cue('hide'))return; SFX.tone(300,.3,{type:'triangle',vol:.16,slide:120}); },
+    bomb(){ if(SFX.cue&&SFX.cue('boom'))return; SFX.noise(.14,{vol:.9,freq:7000,type:'highpass'}); SFX.noise(1.6,{vol:.85,freq:230,type:'lowpass',sweep:46}); SFX.tone(72,1.3,{type:'sawtooth',vol:.3,slide:26}); [0,.2,.4].forEach(a=>SFX.tone(880,.12,{type:'square',vol:.07,at:a})); },
+    defuse(){ if(SFX.cue&&SFX.cue('defuse'))return; SFX.noise(.05,{vol:.5,freq:5200,q:6}); SFX.tone(1900,.05,{type:'square',vol:.14,at:.42}); SFX.noise(.05,{vol:.6,freq:6500,type:'highpass',at:.42}); setTimeout(()=>SFX.chime(),620); for(let i=0;i<4;i++) SFX.tone(R(2000,3400),.15,{vol:.05,at:.7+i*.09}); },
+    hide(){ if(SFX.cue&&SFX.cue('hide'))return; SFX.tone(300,.18,{type:'triangle',vol:.14,slide:160}); SFX.noise(.1,{vol:.15,freq:1200}); },
+    attack(){ SND.yowl(0); SND.scratch(.3); SND.hiss(.55,.35); },
+    future(){ if(SFX.cue&&SFX.cue('magic'))return; [880,1175,1568,2093].forEach((f,i)=>SFX.tone(f,.7,{vol:.09,at:i*.11})); SFX.noise(.9,{vol:.05,freq:900,q:.5,sweep:3000}); },
+    shuffle(){ if(SFX.cue&&SFX.cue('shuffle'))return; for(let i=0;i<7;i++) SFX.noise(.07,{vol:.22,freq:2600+i*220,q:1.5,at:i*.07}); },
+    skip(){ if(SFX.cue&&SFX.cue('whoosh'))return; SFX.tone(420,.45,{type:'triangle',vol:.15,slide:200}); SFX.tone(630,.3,{type:'sine',vol:.08,at:.1,slide:300}); },
+    steal(){ SND.bite(0); SND.hiss(.42,.3); },
+    ask(){ SFX.tone(620,.12,{type:'sawtooth',vol:.12,slide:900}); SFX.tone(900,.22,{type:'sawtooth',vol:.13,slide:520,at:.11}); },
+    out(){ if(SFX.cue&&SFX.cue('out'))return; [392,370,349,330].forEach((f,i)=>SFX.tone(f,.45,{type:'triangle',vol:.16,at:i*.22,slide:f*.88})); },
     win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
     turn(){ SFX.turn(); },
     pick(){ SFX.flip(); }
@@ -75,7 +81,7 @@ const MNUI=(()=>{
     fly(MNArt.card(e.card),p,target,{w:w,s:1,dur:dur,rot:(Math.random()*10-5),done:holdOff});
     return dur+120; }
   /* lá bài đang bay về tay thì ẩn lá thật trong tay đến khi nó đáp xuống */
-  let holdCard=null;
+  let holdCard=null, holdT=0;
   function holdOff(){ holdCard=null; document.querySelectorAll('.hc.hold').forEach(el=>{ el.classList.remove('hold'); el.classList.add('newc'); }); }
   /* chia bài khi mở ván mới */
   function dealFx(S,ME){ const n=S.seats.length, v=ME>=0?ME:0, p=rectOf(pileEl()); if(!p) return; const rounds=lite()?2:4; let k=0;
@@ -110,9 +116,9 @@ const MNUI=(()=>{
       case 'future':{ SND.future(); const mine=e.seat===ME&&it.peek;
         const cards=mine?it.peek.map((c,i)=>`<div class="fc" style="--i:${i}">${MNArt.card(c,{cls:'fl'})}</div>`).join(''):[0,1,2].map(i=>`<div class="fc" style="--i:${i}">${MNArt.back('fl')}</div>`).join('');
         ov('future',`<div class="dimbg"></div><div class="fcards">${cards}</div><div class="bigtxt sm">XEM TƯƠNG LAI</div><div class="sub">${mine?'Lá 1 là lá sẽ được rút kế tiếp':api.esc(who(e.seat))+' đang xem lén 3 lá trên cùng'}</div>`,mine?(L?2300:2900):1300); return mine?1800:900; }
-      case 'shuffle': SND.shuffle(); shuffleFx(api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
+      case 'shuffle': SND.shuffle(); shuffleFx(e.seat<0?'Chồng rút hết — xáo chồng bỏ làm chồng rút mới':api.esc(who(e.seat))+' xáo chồng rút',L?1500:1900); return L?1500:1900;
       case 'skip': SND.skip(); ov('mini',`<div class="shuf">😴</div><div class="sub">${api.esc(who(e.seat))} bỏ lượt</div>`,L?900:1200); return 700;
-      case 'ask': SND.steal(); return 200;
+      case 'ask': SND.ask(); return 200;
       case 'steal':{ SND.steal(); const me=e.seat===ME, vic=e.from===ME;
         let t; if(e.kind==='favor') t=me?`<b>${api.esc(N[e.from])}</b> đưa bạn <b>${api.esc(it.cname)}</b>`:vic?`Bạn đã đưa <b>${api.esc(it.cname)}</b> cho ${api.esc(N[e.seat])}`:`${api.esc(N[e.from])} đưa 1 lá cho ${api.esc(N[e.seat])}`;
         else if(e.kind==='cat3'&&!e.hit) t=me?'Hụt rồi — họ không có lá đó':`${api.esc(who(e.seat))} gọi tên nhưng ${api.esc(who(e.from))} không có`;
@@ -134,7 +140,7 @@ const MNUI=(()=>{
       const it={e,names:N,ME,card:e.card?MN.name(e.card):'',cname:e.card?MN.name(e.card):'',peek:null};
       if(e.k==='future'&&S.peek&&S.peek.seat===e.seat) it.peek=S.peek.cards.slice();
       if(e.k==='cancel') it.card=MN.name(e.card);
-      if(e.k==='draw'&&e.seat===ME&&e.card) holdCard=e.card;
+      if(e.k==='draw'&&e.seat===ME&&e.card){ holdCard=e.card; clearTimeout(holdT); holdT=setTimeout(holdOff,2600); }
       fxq.push(it); });
     runQ(); }
 
@@ -152,6 +158,22 @@ const MNUI=(()=>{
     return {err:'Không ghép được các lá này.'}; }
   const chipsPos=L=>{ const o=[[0,'Trên cùng (người kế rút ngay!)'],[1,'Lá thứ 2'],[2,'Lá thứ 3']]; if(L>6) o.push([Math.floor(L/2),'Giữa chồng']); o.push([L,'Dưới cùng']); return o; };
 
+  /* ---- MỘT MÀN HÌNH: đo phần màn hình còn lại, xếp chồng tay bài cho vừa bề ngang, co nhẹ nếu vẫn thiếu chỗ ---- */
+  function fit(){ if(!root) return; const v=root.querySelector('.mnv'); if(!v) return;
+    const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    const top=root.getBoundingClientRect().top+(window.scrollY||0);
+    root.style.setProperty('--mnH',Math.max(260,Math.floor(vh-top))+'px');
+    const h=root.querySelector('.mnhand');
+    if(h){ const cs=h.querySelectorAll('.hc'), n=cs.length; h.style.removeProperty('--hov');
+      if(n>1){ const cw=cs[0].offsetWidth, st=getComputedStyle(h), av=h.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-2;
+        const need=n*cw+(n-1)*7; if(need>av){ const step=Math.max(cw*.42,(av-cw)/(n-1)); h.style.setProperty('--hov',(step-cw).toFixed(1)+'px'); } } }
+    v.style.transform=''; v.style.width=''; v.style.height='';
+    const cst=getComputedStyle(root), avH=root.clientHeight-parseFloat(cst.paddingTop)-parseFloat(cst.paddingBottom);
+    let need=0; const vt=v.getBoundingClientRect().top; [...v.children].forEach(k=>{ if(getComputedStyle(k).position!=='absolute'&&!k.classList.contains('mntable')) need=Math.max(need,k.getBoundingClientRect().bottom-vt); });
+    if(need>avH+1&&avH>0){ const z=Math.max(.6,avH/need); v.style.transform='scale('+z.toFixed(4)+')'; v.style.width=(100/z)+'%'; v.style.height=(avH/z)+'px'; } }
+  let fitT=0; const refit=()=>{ clearTimeout(fitT); fitT=setTimeout(fit,60); };
+  window.addEventListener('resize',refit); window.addEventListener('orientationchange',refit);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',refit);
   function render(S,ME,api){
     MNArt.defs();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="mn"></div>'; root=$('#mn'); root.addEventListener('click',onClick); root.addEventListener('pointerdown',onDown); root.addEventListener('dragstart',e=>e.preventDefault()); }
@@ -163,7 +185,7 @@ const MNUI=(()=>{
     const cb=myTurn?combo(hand,sel):null;
     const victims=S.alive.map((a,i)=>a&&i!==v&&S.hand[i].length?i:-1).filter(i=>i>=0);
     if(!(cb&&cb.need&&victims.includes(tgt))) tgt=(cb&&cb.need&&victims.length===1)?victims[0]:(victims.includes(tgt)?tgt:-1);
-    const canNope=ME>=0&&iAlive&&S.phase==='window'&&hand.includes('nope');
+    const canNope=ME>=0&&MN.canNope(S,ME), ownTop=S.phase==='window'&&ME>=0&&MN.topOwner(S)===ME;
     const giveMode=S.phase==='favor'&&P&&P.from===ME;
     const sc=root?root.querySelector('.mnhand'):null; if(sc) scrollL=sc.scrollLeft;
 
@@ -187,7 +209,7 @@ const MNUI=(()=>{
       const lab=P.count===1?MN.name(c):(P.count===2?'đôi '+MN.name(c):'bộ ba '+MN.name(c));
       stat=`<div class="st win2"><div class="wc">${MNArt.card(c,{cls:'wcard'})}${pl}</div><div class="wt"><div class="wh">${api.esc(P.seat===ME?'Bạn':S.seats[P.seat].name)} đánh <b>${api.esc(lab)}</b>${P.to>=0?' lên '+api.esc(P.to===ME?'BẠN':S.seats[P.to].name):''}${P.name?' (gọi '+api.esc(MN.name(P.name))+')':''}</div>
         <div class="wn">${P.nopes?`Từ Chối ×${P.nopes} · `:''}${eff} · <span id="mncd">${(Math.min(P.until-P.born,Math.max(0,P.until-api.now()))/1000).toFixed(1)}</span>s</div><div class="bar"><i style="animation-duration:${Math.max(300,P.until-P.born)}ms;animation-delay:-${Math.min(Math.max(0,api.now()-P.born),Math.max(0,P.until-P.born-50))}ms"></i></div>
-        ${canNope?`<button class="mbtn red big" data-a="nope">✋ TỪ CHỐI!</button>`:(ME>=0&&iAlive?'<div class="mute">Bạn không có lá Từ Chối.</div>':'')}</div></div>`; }
+        ${canNope?`<button class="mbtn red big" data-a="nope">✋ TỪ CHỐI!</button>`:(ME>=0&&iAlive?`<div class="mute">${ownTop?'Không thể Từ Chối lá bạn vừa đánh ra.':'Bạn không có lá Từ Chối.'}</div>`:'')}</div></div>`; }
     else if(S.phase==='favor'){ stat=`<div class="st"><h3>Nhờ vả</h3><p>${P.from===ME?`<b>${api.esc(S.seats[P.to].name)}</b> nhờ bạn. Hãy chọn 1 lá trên tay để đưa.`:`${api.esc(S.seats[P.from].name)} đang chọn 1 lá để đưa cho ${api.esc(P.to===ME?'bạn':S.seats[P.to].name)}…`}</p></div>`; }
     else if(S.phase==='defuse'){ stat=P.seat===ME?`<div class="st alert"><h3>💣 Mèo Nổ!</h3><p>Dùng Gỡ Bom để cắt dây cứu mạng!</p><div class="mdef">${MNArt.card('defuse',{cls:'wcard'})}</div><button class="mbtn green big" data-a="defuse">✂ Dùng Gỡ Bom</button></div>`:`<div class="st alert"><h3>💣 ${api.esc(S.seats[P.seat].name)} rút trúng Mèo Nổ!</h3><p>Đang cắt dây…</p></div>`; }
     else if(S.phase==='insert'){ stat=P.seat===ME?`<div class="st"><h3>Giấu Mèo Nổ lại vào chồng</h3><p>Chọn vị trí (chồng còn ${S.deck.length} lá). Không ai nhìn thấy bạn giấu ở đâu.</p><div class="chips">${chipsPos(S.deck.length).map(([p,t])=>`<button class="mbtn" data-pos="${p}">${t}</button>`).join('')}<button class="mbtn" data-pos="rnd">Ngẫu nhiên</button></div></div>`:`<div class="st"><h3>${api.esc(S.seats[P.seat].name)} đang giấu Mèo Nổ…</h3></div>`; }
@@ -202,10 +224,10 @@ const MNUI=(()=>{
       let tp=''; if(cb&&!cb.err&&cb.need) tp=`<div class="chips"><span class="lb">Chọn người:</span>${victims.length?victims.map(o=>`<button class="mbtn ${tgt===o?'pri':''}" data-t="${o}">${api.esc(S.seats[o].name)} (${S.hand[o].length})</button>`).join(''):'<span class="warn">Không ai còn bài để lấy</span>'}</div>`;
       if(cb&&cb.name) tp+=`<div class="chips"><span class="lb">Gọi tên:</span>${MN.NAMEABLE.map(n=>`<button class="mbtn sm ${nameSel===n?'pri':''}" data-n="${n}">${MN.name(n)}</button>`).join('')}</div>`;
       const can=cb&&!cb.err&&(!cb.need||victims.includes(tgt));
-      act=`<div class="mnact"><div class="inf">${info}</div>${tp}<div class="btns">${cb&&!cb.err?`<button class="mbtn pri" data-a="play" ${can?'':'disabled'}>Đánh ${cb.kind==='one'?MN.name(cb.id):(cb.kind==='cat2'?'đôi mèo':'bộ ba mèo')}</button>`:''}<button class="mbtn gold" data-a="draw">Rút bài & kết thúc lượt</button></div></div>`; }
+      act=`<div class="mnact"><div class="inf ${cb?'':'dflt'}">${info}</div>${tp}<div class="btns">${cb&&!cb.err?`<button class="mbtn pri" data-a="play" ${can?'':'disabled'}>Đánh ${cb.kind==='one'?MN.name(cb.id):(cb.kind==='cat2'?'đôi mèo':'bộ ba mèo')}</button>`:''}<button class="mbtn gold" data-a="draw">Rút bài & kết thúc lượt</button></div></div>`; }
     else if(giveMode) act=`<div class="mnact"><div class="inf">Chạm vào 1 lá trên tay để đưa cho ${api.esc(S.seats[P.to].name)}.</div></div>`;
     else if(!iAlive&&ME>=0) act=`<div class="mnact"><div class="inf">💀 Bạn đã bị loại. Cứ ở lại xem các bạn chơi nhé!</div></div>`;
-    else act=`<div class="mnact"><div class="inf">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
+    else act=`<div class="mnact"><div class="inf ${S.phase==='window'&&canNope?'':'dflt'}">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
 
     const curCnt={}; const seenCnt={}; const handHtml=hand.map((c,i)=>{ seenCnt[c]=(seenCnt[c]||0)+1; const isNew=prevCnt===null||seenCnt[c]>(prevCnt[c]||0); const lastOf=(c===holdCard&&i===hand.lastIndexOf(c)); const isSel=sel.includes(i); const usable=giveMode||(myTurn&&!['defuse','nope'].includes(c))||(canNope&&c==='nope');
       return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
@@ -227,6 +249,7 @@ const MNUI=(()=>{
         <div class="mnhand ${giveMode?'give':''}">${handHtml}</div></div>
       ${act}
       <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button></p></div>`;
+    fit();
     const sc2=root.querySelector('.mnhand'); if(sc2) sc2.scrollLeft=scrollL;
     Oval.side(S,ME,api,{rowsTab:'Người chơi', rowsTitle:'Còn '+S.alive.filter(Boolean).length+' người', rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.alive[i]?S.hand[i].length+' lá':'💀', i===ME]), log:S.feed.map(f=>(f.seat>=0&&S.seats[f.seat]?S.seats[f.seat].name+' ':'')+String(f.txt||'').replace(/<[^>]*>/g,''))});
     document.body.classList.toggle('mn-lite',lite());
@@ -259,7 +282,7 @@ const MNUI=(()=>{
     const h=e.target.closest('[data-h]');
     if(h){ const i=+h.dataset.h;
       if(S.phase==='favor'&&P&&P.from===ME){ api.act({t:'give',i}); SND.pick(); return; }
-      if(S.phase==='window'&&hand[i]==='nope'&&ME>=0&&S.alive[ME]){ api.act({t:'nope'}); return; }
+      if(S.phase==='window'&&hand[i]==='nope'&&ME>=0&&S.alive[ME]){ if(MN.canNope(S,ME)) api.act({t:'nope'}); else api.toast('Không thể Từ Chối lá bạn vừa đánh ra.'); return; }
       if(myTurn){ const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(sel.length&&hand[sel[0]]!==hand[i]) sel=[i]; else if(sel.length<3) sel.push(i); else sel=[i]; } SND.pick(); render(S,ME,api); return; } }
     const o=e.target.closest('.seat[data-o]'); if(o&&myTurn){ const oi=+o.dataset.o, cb=combo(hand,sel); if(cb&&cb.need&&S.alive[oi]&&S.hand[oi].length){ tgt=oi; render(S,ME,api); } }
   }
@@ -271,7 +294,7 @@ const MNUI=(()=>{
     if(api.act(m)){ sel=[]; SND.play(); return true; } return false; }
   function onDown(e){ const h=e.target.closest('.hc'); if(!h||(e.pointerType==='mouse'&&e.button>0)) return; const S=window.__S, api=Table.API; if(!S) return; const ME=api.me(); if(ME<0||!S.alive[ME]) return;
     const hand=S.hand[ME], i=+h.dataset.h, c=hand[i], P=S.pending;
-    const myTurn=S.cur===ME&&S.phase==='play', give=S.phase==='favor'&&P&&P.from===ME, nope=S.phase==='window'&&c==='nope';
+    const myTurn=S.cur===ME&&S.phase==='play', give=S.phase==='favor'&&P&&P.from===ME, nope=c==='nope'&&MN.canNope(S,ME);
     if(!(give||nope||(myTurn&&!['defuse','nope'].includes(c)))) return;
     drag={i,c,sx:e.clientX,sy:e.clientY,id:e.pointerId,started:false,el:h,touch:e.pointerType!=='mouse',clone:null};
     window.addEventListener('pointermove',onMove); window.addEventListener('pointerup',onUp); window.addEventListener('pointercancel',onUp); }
@@ -293,7 +316,7 @@ const MNUI=(()=>{
     const hand=S.hand[ME], P=S.pending, i=d.i, s=document.elementFromPoint(e.clientX,e.clientY), se=s&&s.closest&&s.closest('.seat.tg');
     let ok=false;
     if(S.phase==='favor'&&P&&P.from===ME){ ok=api.act({t:'give',i}); }
-    else if(S.phase==='window'&&hand[i]==='nope'){ ok=api.act({t:'nope'}); }
+    else if(S.phase==='window'&&hand[i]==='nope'){ ok=MN.canNope(S,ME)&&api.act({t:'nope'}); }
     else if(S.phase==='play'&&S.cur===ME){
       if(!sel.includes(i)) sel=[i]; else if(sel.some(k=>hand[k]!==hand[i])) sel=[i];
       const cb=combo(hand,sel), vic=victimsOf(S,ME);

@@ -26,14 +26,16 @@
 </head>
 <body>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="../../core/room.js"></script>
-<script src="../../core/audio.js?v=20261212s"></script>
+<script src="../../core/wsmqtt.js?v=3"></script>
+<script src="../../core/room.js?v=4"></script>
+<script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
-<script src="../../core/table.js?v=20261212k"></script>
+<script src="../../core/table.js?v=20261216br"></script>
 <script src="../../core/oval.js?v=6"></script>
-<script src="game.js?v=lv1"></script>
-<script src="ui.js?v=20261208o"></script>
+<script src="../../core/baiviet.js?v=20261212v7"></script>
+<script src="game.js?v=20261212p"></script>
+<script src="ui.js?v=20261212p"></script>
 <script>
 const CSS=`
 .tl-table{position:relative;height:calc(100vh - 56px);min-height:520px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -89,7 +91,7 @@ const CSS=`
 .tl-ov .mine .hint{background:rgba(0,0,0,.25);padding:5px 14px;border-radius:14px;font-size:15px;color:#e8ecf3}
 .tl-ov .mine.turn{border-color:var(--ov-hi);box-shadow:0 0 0 1px var(--ov-hi),0 0 24px color-mix(in srgb,var(--ov-hi) 35%,transparent)}
 .tl-ov .hand .pc{--cw:clamp(46px,5.6vw,76px)}
-@media (max-width:760px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:38px} .tl-ov .hand .pc{--cw:46px} }
+@media (max-width:760px){ .acts{gap:5px} .acts .tbtn{min-width:0;padding-left:9px;padding-right:9px;font-size:13.5px} .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:38px} .tl-ov .hand .pc{--cw:46px} }
 @media (max-height:520px){ .tl-seat .fan{display:none} .tl-ov .center .pc{--cw:36px} .tl-ov .hand .pc{--cw:44px} .tl-ov .mine{gap:4px;padding:6px 10px} .tl-ov .ov-pot{display:none} }
 `;
 Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Khơ — Tiến Lên', tagline:'Tiến Lên miền Nam: ai đánh hết bài trước sẽ thắng',
@@ -102,6 +104,7 @@ Table.init({ rulesUrl:'luat.html', id:'tien-len', prefix:'tl', title:'Tú Lơ Kh
   <p><b>Chặn bài:</b> đánh cùng kiểu, cùng số lá nhưng lớn hơn. Không chặn được thì bỏ lượt — đã bỏ thì chờ vòng sau. Khi mọi người bỏ hết, người đánh cuối được ra bài mới.</p>
   <p><b>Chặt heo:</b> 3 đôi thông hoặc tứ quý chặt được 1 heo; tứ quý hoặc 4 đôi thông chặt được đôi heo; tứ quý chặt 3 đôi thông; 4 đôi thông chặt tứ quý.</p>
   <p><b>Tính điểm:</b> người thua mất 1 điểm mỗi lá còn lại, mỗi heo còn trên tay mất thêm 4, chưa đánh lá nào (cóng) bị nhân đôi. Người thắng nhận hết.</p>
+  <p><b>Phỉnh:</b> mỗi điểm = 10 phỉnh. Vào bàn đổi 10 xu lấy 1.000 phỉnh, rời bàn phỉnh còn lại đổi ngược ra xu. Chỉ để giải trí, không quy đổi thành tiền thật.</p>
   <p><b>Mỗi lượt có 30 giây.</b> Hết giờ thì tự bỏ lượt (hoặc tự đánh lá nhỏ nhất nếu đang được ra bài).</p>` });
 </script>
 </body>
