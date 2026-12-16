@@ -23,8 +23,9 @@ const NJART=(()=>{
   const HCN={C:'Nhà Hạc',L:'Nhà Sen',R:'Lãng Khách'};
   /* Lá bài Nhà của BẠN (hiển thị modal đầu vòng) — ảnh có chữ "Bạn" và số hạng viết mực tay */
   const houseCard=h=>{ const s=h[0], r=h.slice(1);
-    const fname=s==='R'?'hfme-R':'hfme-'+s+'-'+Math.max(1,Math.min(6,+r||1));
-    return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp'+VQ+'" alt="" draggable="false"></span>'; };
+    /* Lá bài phe chỉ hiện ở màn đầu ván (ảnh Phi chọn): tím = Lãng Khách, xanh = Sen 1-6, đỏ = Hạc 1-6 */
+    const fname=s==='R'?'bai-R':'bai-'+s+'-'+Math.max(1,Math.min(6,+r||1));
+    return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp?v=1" alt="" draggable="false"></span>'; };
 const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false">';
   const SKY={k:'nj3',h:'<img class="njbg" src="assets/bg.webp?v=1" alt="">'};
   /* ---- Khung "ngôi nhà" bao quanh avatar (ô ghế) ---- */
