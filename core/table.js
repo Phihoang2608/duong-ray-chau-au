@@ -905,7 +905,7 @@ const Table = (()=>{
     if (!S || MODE==='client' || MODE==='watcher') { if(S) CFG.render && CFG.tickView && CFG.tickView(S,ME,API); return; }
     let ch=false; const t=now();
     if (S.diceUntil && t<S.diceUntil){ CFG.tickView && CFG.tickView(S,ME,API); return; }
-    if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>1500){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
+    if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>5000){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
     if (CFG.tick && CFG.tick(S,t)) ch=true;
     const who=CFG.whoActs(S)||[];
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
