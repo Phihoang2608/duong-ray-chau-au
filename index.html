@@ -1405,7 +1405,7 @@ function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.
   if(!(P.prog&&P.prog.avOpen)){ P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); return; }
   if(location.hash!=='#shop') history.pushState({pbgShop:1},'',location.pathname+location.search+'#shop'); shopEnter(); }
 window.addEventListener('popstate',()=>{ if(location.hash==='#shop') shopEnter(); else shopLeave(); });
-document.addEventListener('click',e=>{ const n=e.target.closest('[data-nav]'); if(n&&n.dataset.nav!=='shop'&&document.body.classList.contains('shop-mode')) shopClose(); },true);
+document.addEventListener('click',e=>{ const n=e.target.closest('[data-nav],[data-go],[data-md],[data-rp],[data-mm]'); if(!n||!document.body.classList.contains('shop-mode')) return; const k=n.dataset.nav||n.dataset.go||n.dataset.md||n.dataset.rp||n.dataset.mm; if(k!=='shop') shopClose(); },true);
 if(location.hash==='#shop'){ let n=0; const t=setInterval(()=>{ if(shopEnter()||++n>40) clearInterval(t); },300); }
 
 setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu'); if(!el) return; const ok=!!(P&&P.user&&P.prog&&P.prog.G); el.classList.toggle('on',ok); if(ok){ el.querySelector('span').textContent=(P.prog.G().xu||0); el.title=(P.prog.G().xu||0)+' xu'; } }catch(e){} },1500);</script>
