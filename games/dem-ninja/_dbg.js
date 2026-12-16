@@ -1,5 +1,6 @@
 /* CHỈ ĐỂ THỬ: dò chữ/lá bài đè nhau hoặc tràn màn hình, ghi kết quả vào #dbg */
 (function(){
+{const c=new URLSearchParams(location.search).get('css');if(c){const st=document.createElement('style');st.textContent=c;document.head.appendChild(st);}}
 function R(e){const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
 function shrink(r,fx,fy){const dx=r.w*fx,dy=r.h*fy;return {l:r.l+dx,r:r.r-dx,t:r.t+dy,b:r.b-dy,w:r.w-2*dx,h:r.h-2*dy};}
 function ov(a,b){const x=Math.min(a.r,b.r)-Math.max(a.l,b.l),y=Math.min(a.b,b.b)-Math.max(a.t,b.t);return x>1&&y>1?Math.round(x)+'x'+Math.round(y):'';}
@@ -8,14 +9,15 @@ function nm(e){const st=e.closest('.nj-st');if(st){const b=st.querySelector('.la
 window.njCheck=function(){
  const vw=innerWidth,vh=innerHeight,out=[];
  const q=s=>[...document.querySelectorAll(s)].filter(vis);
- const labs=q('.nj-st .lab b'),hcs=q('.nj-st em.hc'),hfs=q('.nj-st .nj-hf'),pls=q('.nj-pl'),pile=q('.nj-pile'),fixed=q('.dd-hd,.nj-bn,.nj-r .dd-pn,.nj-lgs>details>summary,.dd-modal .in,.dd-dock');
+ const labs=q('.nj-st .lab b'),hcs=q('.nj-st em.hc'),hfs=q('.nj-st .nj-hf'),pls=q('.nj-pl'),pile=q('.nj-pile,.nj-pile small'),fixed=q('.dd-hd,.nj-bn,.nj-r .dd-pn,.nj-lgs>details>summary,.dd-modal .in,.dd-dock');
  [...labs,...hcs,...pls,...pile,...hfs,...fixed,...q('.nj-hand')].forEach(e=>{const r=R(e);if(r.l<-0.5||r.r>vw+0.5)out.push('TRAN '+nm(e)+' '+Math.round(r.l)+'..'+Math.round(r.r));});
  [...labs,...hcs,...pls,...pile].forEach(e=>{const r=R(e);let a=e.parentElement;while(a&&a!==document.body){const cs=getComputedStyle(a);if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){const ar=R(a);if(r.l<ar.l-0.5||r.r>ar.r+0.5||r.t<ar.t-0.5||r.b>ar.b+0.5){out.push('BI_CAT '+nm(e)+' boi '+(a.className||a.tagName).toString().split(' ')[0]);break;}}a=a.parentElement;}});
  labs.forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('CAT_CHU '+nm(e));});
  const items=[...labs.map(e=>[e,R(e)]),...hcs.map(e=>[e,R(e)]),...pls.map(e=>[e,shrink(R(e),.04,.03)]),...pile.map(e=>[e,R(e)]),...hfs.map(e=>[e,shrink(R(e),.26,.12)])];
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const [a,ra]=items[i],[b,rb]=items[j];
    if(a.closest('.nj-st')&&a.closest('.nj-st')===b.closest('.nj-st'))continue;
-   if(a.closest('.nj-pl')&&b.closest('.nj-pl'))continue; /* lá chồng quạt là cố ý */
+   if(a.closest('.nj-pl')&&b.closest('.nj-pl'))continue;
+   if(a.closest('.nj-pile')&&b.closest('.nj-pile'))continue; /* lá chồng quạt là cố ý */
    const o=ov(ra,rb);if(o)out.push('DE '+nm(a)+' + '+nm(b)+' '+o);}
  const tb=document.querySelector('.nj-tb');const tr=tb?R(tb):null;
  fixed.forEach(e=>{if(!tr)return;const r=R(e);const o=ov(r,tr);if(o&&!e.matches('.dd-hd'))out.push('PANEL_DE_BAN '+nm(e)+' '+o);});
