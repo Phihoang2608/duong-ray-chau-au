@@ -23,7 +23,14 @@ const Table = (()=>{
   function stkRow(){ let own=[]; try{ own=(window.PBG&&PBG.prog&&PBG.prog.stkOwned)?PBG.prog.stkOwned():[]; }catch(e){}
     return STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')+own.map(p=>p.e.map((e,i)=>`<button type="button" class="ce" data-stk="e-${p.k}-${i}">${e}</button>`).join('')).join(''); }
   const STKS=['s-haha','s-love','s-khoc','s-gian','s-wow','s-like','s-gg','s-thua','s-nghi','s-ngu','s-chao','s-xucxac','s-tien','s-sohai','s-camon','s-tiec'];
-  const PID=(()=>{ let v=ls.get('bg-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); ls.set('bg-pid',v); } return v; })();
+  /* Danh tính người chơi. Đã đăng nhập: lấy theo TÀI KHOẢN, nên cùng một tài khoản mở ở tab/máy nào cũng chỉ là MỘT người trong phòng.
+     Chưa đăng nhập: lấy theo trình duyệt như cũ. */
+  const PID0=(()=>{ let v=ls.get('bg-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); ls.set('bg-pid',v); } return v; })();
+  const uidPid=u=>'a'+String(u).replace(/[^A-Za-z0-9]/g,'').slice(0,19);
+  let PID=(()=>{ const u=ls.get('pbg-uid'); return u?uidPid(u):PID0; })();
+  function syncPid(){ const P=window.PBG; if(!P||!P.authKnown) return; PID=P.user?uidPid(P.user.uid):PID0; }
+  /* chờ biết chắc đã đăng nhập hay chưa (tối đa 4 giây) rồi mới vào phòng, để danh tính luôn đúng tài khoản */
+  function idReady(){ return new Promise(res=>{ const t0=Date.now(); (function w(){ const P=window.PBG; if(!P||P.authKnown||P.fbFail||Date.now()-t0>4000){ syncPid(); res(); } else setTimeout(w,120); })(); }); }
   const now=()=>Date.now()+OFFSET;
   const COLORS=['#ff5f8f','#8a5cf6','#22b38a','#ff9f43','#3fa9f5','#e84393'];
 
@@ -469,7 +476,7 @@ const Table = (()=>{
   const KICK=new Set(); let XFER=null, XDONE=0, SCHED=null;
   /* ---------- Menu ---------- */
   function lastRoom(){ try{ const v=JSON.parse(ls.get(CFG.prefix+'-last')||'null'); if(v && Date.now()-v.t<6*3600e3) return v; }catch(e){} return null; }
-  function saveLast(role){ ls.set(CFG.prefix+'-last', JSON.stringify({code:CODE, role, t:Date.now()})); }
+  function saveLast(role){ ls.set(CFG.prefix+'-last', JSON.stringify({code:CODE, role, t:Date.now(), pid:PID})); }
   function myName(){
     const P=window.PBG;
     const accName=P&&P.user&&P.prof&&P.prof.name ? clean(P.prof.name) : '';
@@ -561,10 +568,10 @@ const Table = (()=>{
   function fail(msg, retry){ box(`<h2>Chưa kết nối được</h2><p class="warn" style="text-align:center">${msg}</p><div class="tb-grid"><button class="tbtn pri" id="f-r">Thử lại</button><button class="tbtn" id="f-b">Về menu</button></div>`); $('#f-r').onclick=retry; $('#f-b').onclick=menu; }
   let MKCODE=null;
   async function createRoom(fixed, sched){ SCHED=sched||null; if(!fixed){ KICK.clear(); }
-    box('<h2>Đang tạo phòng…</h2><div class="spin"></div>');
+    box('<h2>Đang tạo phòng…</h2><div class="spin"></div>'); await idReady();
     const A=await api(); if(!A) return fail('Không tải được phần kết nối. Kiểm tra mạng rồi thử lại.', ()=>createRoom(fixed));
     const code=fixed||MKCODE||genCode(); MKCODE=null; let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:true}); }catch(e){ return fail('Không kết nối được máy chủ phòng chơi.', ()=>createRoom(fixed)); }
-    leaveQuiet(); ROOM=r; CODE=code; MODE='host'; LOBBY=true; lastAct={}; resetChat(); saveLast('host'); document.body.classList.add('online'); if(!SCHED){ try{ const sx=window.PBG&&PBG.sched&&PBG.sched.mineByCode(code); if(sx&&!sx.started) SCHED={at:sx.at,pub:sx.pub}; }catch(e){} } LB=[];
+    leaveQuiet(); ROOM=r; CODE=code; MODE='host'; LOBBY=true; lastAct={}; resetChat(); saveLast('host'); selfReset(); document.body.classList.add('online'); if(!SCHED){ try{ const sx=window.PBG&&PBG.sched&&PBG.sched.mineByCode(code); if(sx&&!sx.started) SCHED={at:sx.at,pub:sx.pub}; }catch(e){} } LB=[];
     r.onPeers(ch=>{ if(ROOM!==r) return; PEERS=ch.peers; const me=PEERS.find(p=>p.sameTab); if(me) MYPEER=me.peer; MODE==='host'?onHostPeers():onClientPeers(); });
     if (fixed && savedS){ S=savedS; savedS=null; LOBBY=false; const mine=S.seats.find(p=>p.pid===PID); if(mine) mine.peer=null; setTimeout(()=>{ if(mine) mine.peer=MYPEER; ME=S.seats.indexOf(mine); commit(); },500); return; }
     hostPresence(true);
@@ -573,23 +580,47 @@ const Table = (()=>{
   }
   async function joinRoom(code, watch=false){
     code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length<4){ toast('Mã phòng gồm 4 ký tự'); return; }
-    box(`<h2>Đang vào phòng ${esc(code)}…</h2><div class="spin"></div>`);
+    box(`<h2>Đang vào phòng ${esc(code)}…</h2><div class="spin"></div>`); await idReady();
+    const lr0=lastRoom(), wasHost=!watch&&!!lr0&&lr0.code===code&&lr0.role==='host'&&lr0.pid===PID; /* trước đó chính máy này là chủ phòng này */
     const A=await api(); if(!A) return fail('Không tải được phần kết nối.', ()=>joinRoom(code, watch));
     let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:false}); }catch(e){ return fail('Không vào được phòng '+esc(code)+'. Kiểm tra lại mã và mạng.', ()=>joinRoom(code, watch)); }
-    leaveQuiet(); ROOM=r; CODE=code; MODE=watch?'watcher':'client'; S=null; ME=-1; seq=0; resetChat(); if(!watch) saveLast('guest'); document.body.classList.add('online');
+    leaveQuiet(); ROOM=r; CODE=code; MODE=watch?'watcher':'client'; S=null; ME=-1; seq=0; resetChat(); selfReset(); if(!watch) saveLast(wasHost?'host':'guest'); document.body.classList.add('online');
     r.onPeers(ch=>{ if(ROOM!==r) return; PEERS=ch.peers; const me=PEERS.find(p=>p.sameTab); if(me) MYPEER=me.peer; MODE==='host'?onHostPeers():onClientPeers(); });
     r.presence(Object.assign({role:watch?'viewer':'guest', name:myName(), pid:PID, act:null},acct())).catch(()=>{});
     if(!S) lobby(); setTimeout(()=>{ if((MODE==='client'||MODE==='watcher') && !hostPeer() && !S) lobby(); },5000);
+    /* Mình vốn là chủ phòng này mà vào lại không còn thấy chủ phòng nào (tab cũ đã đóng): tự nhận lại quyền chủ phòng */
+    if(wasHost){ let n=0; const iv=setInterval(()=>{ if(ROOM!==r||MODE!=='client'||S||++n>40){ clearInterval(iv); return; } if(n<2) return; const h=hostPeer(); if(h&&fresh(h.peer)) return;
+      if(PEERS.some(p=>!p.sameTab&&p.presence&&p.presence.xfer&&fresh(p.peer))) return; clearInterval(iv); createRoom(code); },1800); }
   }
   function leaveQuiet(){ try{ ROOM && ROOM.leave(); }catch(e){} ROOM=null; PEERS=[]; annKey=''; }
   function askLeave(){
     modal('Rời phòng?', MODE==='host'?'Bạn là <b>chủ phòng</b>. Khi bạn rời, ván tạm dừng cho tới khi bạn bấm <b>Vào lại phòng</b> ở menu.':MODE==='watcher'?'Bạn đang xem với tư cách khán giả, rời phòng sẽ không ảnh hưởng đến người chơi.':'Ghế của bạn vẫn được giữ; vắng quá 15 giây máy sẽ đánh thay. Bấm <b>Vào lại phòng</b> ở menu để quay lại.',
       [{t:'Xác nhận rời phòng',pri:1,f:()=>{ if(MODE==='host' && S && !LOBBY) savedS=S; if(MODE!=='watcher') saveLast(MODE==='host'?'host':'guest'); const wasGame=!!(S&&!LOBBY); leaveQuiet(); MODE='local'; S=null; if(!wasGame&&!savedS){ location.href=ROOTP+'index.html'; return; } menu(); }},{t:'Ở lại'}]);
   }
+  /* ===== MỘT TÀI KHOẢN = MỘT NGƯỜI TRONG PHÒNG =====
+     Cùng tài khoản vào phòng lần nữa (tab khác, máy khác, mở lại link): phiên MỚI thay phiên CŨ.
+     Phiên cũ là chủ phòng thì tự trao quyền (kèm ván đang chơi) cho phiên mới rồi rút lui, nên bạn vẫn là chủ phòng. */
+  let JOINT=0; const SELF_OLD=new Set();
+  function selfReset(){ JOINT=Date.now(); SELF_OLD.clear(); }
+  function selfPeers(){ return PEERS.filter(p=>!p.sameTab&&p.presence&&!p.presence.gone&&(p.presence.role==='host'||p.presence.role==='guest')&&String(p.presence.pid||'')===PID&&fresh(p.peer)); }
+  function selfChk(){ if(!ROOM||(MODE!=='host'&&MODE!=='client')) return false;
+    const sp=selfPeers(); if(Date.now()-JOINT<4000){ sp.forEach(p=>SELF_OLD.add(p.peer)); return false; } /* ai có mặt sẵn lúc mình vào là phiên cũ hơn mình */
+    const nw=sp.find(p=>!SELF_OLD.has(p.peer)); if(!nw) return false;
+    if(MODE==='host'&&nw.presence.role==='guest'){ const inGame=!!(S&&!LOBBY);
+      ROOM.presence({role:'guest', gone:1, xfer:{pid:PID,peer:nw.peer,self:1,t:Date.now(),lobby:!inGame,bots:LB,sched:SCHED,st:inGame?S:null,kick:[...KICK].slice(-20)}, lobby:null, st:null, kick:null, bots:null, sched:null, act:null}).catch(()=>{});
+      retire(9000); }
+    else { ROOM.presence({gone:1, act:null}).catch(()=>{}); retire(1500); }
+    return true; }
+  function retire(ms){ const r=ROOM, code=CODE; ROOM=null; PEERS=[]; annKey=''; MODE='local'; S=null; ME=-1; LOBBY=false; savedS=null; document.body.classList.remove('online'); try{ setTop(); }catch(e){}
+    setTimeout(()=>{ try{ r&&r.leave(); }catch(e){} },ms||1500);
+    box(`<h2>Bạn đang ở phòng này trên máy khác</h2><p class="sub" style="text-align:center">Tài khoản của bạn vừa vào phòng <b>${esc(code||'')}</b> ở một tab hoặc thiết bị khác, nên ở đây tạm dừng để bạn không bị thành hai người.</p><div class="tb-grid"><button class="tbtn pri full" id="rt-here">Chơi ở đây</button><button class="tbtn full" id="rt-home">Về trang chủ</button></div>`);
+    const h=$('#rt-here'); if(h) h.onclick=()=>joinRoom(code); const g=$('#rt-home'); if(g) g.onclick=()=>{ location.href=ROOTP+'index.html'; }; }
   function fresh(peer){ const p=peer&&PEERS.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt<25000); }
   function hostPeer(){ return PEERS.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
   const seenAt={};
-  function guests(){ const g=PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && fresh(p.peer) && !KICK.has(String(p.presence.pid||''))); g.forEach(p=>{ if(!seenAt[p.peer]) seenAt[p.peer]=Date.now()+Math.random(); }); return g.sort((a,b)=>seenAt[a.peer]-seenAt[b.peer]); }
+  function guests(){ let g=PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && !p.presence.gone && String(p.presence.pid||'')!==PID && fresh(p.peer) && !KICK.has(String(p.presence.pid||''))); g.forEach(p=>{ if(!seenAt[p.peer]) seenAt[p.peer]=Date.now()+Math.random(); });
+    const last={}; g.forEach(p=>{ const k=String(p.presence.pid||''); if(k&&(!last[k]||seenAt[p.peer]>seenAt[last[k].peer])) last[k]=p; }); g=g.filter(p=>{ const k=String(p.presence.pid||''); return !k||last[k]===p; });
+    return g.sort((a,b)=>seenAt[a.peer]-seenAt[b.peer]); }
   /* Link mời gọn: <web>/v#<thư mục game>-<mã phòng>; trang v/ tự chuyển vào đúng phòng. Không ra được tên game thì dùng link dài cũ. */
   function inviteLink(){ const m=location.pathname.match(/^(.*\/)games\/([a-z0-9-]+)\/(?:index\.html)?$/); return m?location.origin+m[1]+'v#'+m[2]+'-'+CODE:location.origin+location.pathname+'#p-'+CODE; }
   function announce(){
@@ -604,7 +635,10 @@ const Table = (()=>{
     setTop();
     const A0=acct(), P=window.PBG, pv=pr=>({uid:pr.uid||null,av:pr.av||null});
     const people = MODE==='host' ? [Object.assign({name:myName(),host:1,me:1},A0), ...guests().map(g=>Object.assign({name:clean(g.presence.name),pid:String(g.presence.pid||'')},pv(g.presence)))]
-      : (hostPeer()?[Object.assign({name:clean(hostPeer().presence.name),host:1},pv(hostPeer().presence))]:[]).concat(PEERS.filter(p=>p.presence&&p.presence.role==='guest'&&fresh(p.peer)).map(p=>Object.assign({name:clean(p.presence.name),me:p.sameTab},p.sameTab?A0:pv(p.presence))));
+      : (()=>{ const out=[], seen=new Set(), hp=hostPeer(); /* mỗi tài khoản chỉ hiện 1 dòng */
+          if(hp){ const k=String(hp.presence.pid||''), mine=k===PID; out.push(Object.assign({name:clean(hp.presence.name),host:1,me:mine},mine?A0:pv(hp.presence))); if(k) seen.add(k); }
+          PEERS.filter(p=>p.presence&&p.presence.role==='guest'&&!p.presence.gone&&fresh(p.peer)).sort((a,b)=>(b.sameTab?1:0)-(a.sameTab?1:0)).forEach(p=>{ const k=String(p.presence.pid||'')||p.peer; if(seen.has(k)) return; seen.add(k); out.push(Object.assign({name:clean(p.presence.name),me:p.sameTab},p.sameTab?A0:pv(p.presence))); });
+          return out; })();
     const relBtn=p=>{ if(p.me) return '<span class="tag me">Bạn</span>'; if(!p.uid) return '<span class="tag">Khách</span>'; if(!P||!P.user) return `<button class="tbtn sm" data-plogin>Đăng nhập để kết bạn</button>`;
       const r=P.rel(p.uid); return (r==='friend'?'<span class="tag fr">Bạn bè</span>'+((P.prog&&P.prog.fsBadge)?P.prog.fsBadge(p.uid):''):r==='outgoing'?'<span class="tag">Đã gửi</span>':r==='incoming'?`<button class="tbtn sm pri" data-pacc="${esc(p.uid)}">Đồng ý kết bạn</button>`:`<button class="tbtn sm" data-padd="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">+ Kết bạn</button>`)+`<button class="tbtn sm" data-pprof="${esc(p.uid)}" data-pn="${esc(p.name)}" data-pa="${esc(p.av||'')}">Hồ sơ</button>`; };
     const hostAc=p=>(MODE==='host'&&!p.me&&p.pid)?`<button class="tbtn sm own" data-xfer="${esc(p.pid)}" data-pn="${esc(p.name)}" title="Trao quyền chủ phòng">👑 Trao quyền</button><button class="tbtn sm kick" data-kick="${esc(p.pid)}" data-pn="${esc(p.name)}" title="Mời ra khỏi phòng">Mời ra</button>`:'';
@@ -826,7 +860,7 @@ const Table = (()=>{
     const ok=CFG.apply(S, ME, a, now()); if (ok) commit(); else SFX.error(); return ok;
   }
   function onHostPeers(){
-    chatIngest(); announce();
+    if(selfChk()) return; chatIngest(); announce();
     if (LOBBY){ lobby(); return; }
     if (!S) return; let ch=false, ack=false;
     guests().forEach(g=>{ first[g.peer]=first[g.peer]||Date.now(); });
@@ -841,12 +875,14 @@ const Table = (()=>{
   function kickedOut(){ const code=CODE; leaveQuiet(); try{ ls.set(CFG.prefix+'-last',''); }catch(e){} MODE='local'; S=null; ME=-1; document.body.classList.remove('online'); menu();
     modal('Bạn đã được mời ra khỏi phòng','Chủ phòng <b>'+esc(code||'')+'</b> đã mời bạn ra khỏi phòng. Bạn có thể tạo phòng mới hoặc vào phòng khác.',[{t:'Đã hiểu',pri:1}]); }
   function xferChk(){ if(MODE!=='client'||!ROOM) return false;
-    const x=PEERS.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&fresh(p.peer)&&p.presence.xfer.pid===PID&&Date.now()-(+p.presence.xfer.t||0)<90000&&p.presence.xfer.t!==XDONE);
-    if(!x||(hostPeer()&&fresh(hostPeer().peer))) return false; XDONE=x.presence.xfer.t;
-    if(S&&!x.presence.xfer.lobby){ becomeHost('Bạn đã được trao quyền chủ phòng'); return true; }
-    MODE='host'; LOBBY=true; S=null; ME=-1; lastAct={}; saveLast('host'); SCHED=x.presence.xfer.sched||null; LB=Array.isArray(x.presence.xfer.bots)?x.presence.xfer.bots:[]; hostPresence(); toast('Bạn đã được trao quyền chủ phòng',true); lobby(); return true; }
+    const x=PEERS.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&fresh(p.peer)&&p.presence.xfer.pid===PID&&(p.presence.xfer.peer?p.presence.xfer.peer===MYPEER:Date.now()-(+p.presence.xfer.t||0)<90000)&&p.presence.xfer.t!==XDONE);
+    if(!x||(hostPeer()&&fresh(hostPeer().peer))) return false; const xf=x.presence.xfer; XDONE=xf.t;
+    const msg=xf.self?'Bạn vẫn là chủ phòng':'Bạn đã được trao quyền chủ phòng';
+    if(xf.self){ SELF_OLD.add(x.peer); if(Array.isArray(xf.kick)) xf.kick.forEach(k=>KICK.add(String(k))); if(!xf.lobby&&xf.st&&(!S||(xf.st.v||0)>=(S.v||0))) S=xf.st; }
+    if(S&&!xf.lobby){ const mine=S.seats.find(p=>!p.bot&&p.pid===PID); if(mine){ mine.peer=MYPEER; becomeHost(msg); return true; } }
+    MODE='host'; LOBBY=true; S=null; ME=-1; lastAct={}; saveLast('host'); SCHED=xf.sched||null; LB=Array.isArray(xf.bots)?xf.bots:[]; hostPresence(); toast(msg,true); lobby(); return true; }
   function onClientPeers(){
-    chatIngest(); const h=hostPeer();
+    if(selfChk()) return; chatIngest(); const h=hostPeer();
     if (h&&Array.isArray(h.presence.kick)&&h.presence.kick.includes(PID)) return kickedOut();
     if (xferChk()) return;
     if (!h){ if(!S) lobby(); return; }
@@ -935,13 +971,13 @@ const Table = (()=>{
     if(PEERS.some(p=>p.presence&&p.presence.xfer&&Date.now()-(+p.presence.xfer.t||0)<20000)) return;
     const hp=h&&h.peer; const cand=S.seats.filter(p=>!p.bot&&p.pid&&p.peer&&p.peer!==hp&&fresh(p.peer)).map(p=>p.pid).sort(); if(!cand.length) return;
     const pick=cand[hashStr(CODE+':'+cand.join(','))%cand.length]; if(pick===PID) becomeHost(); }
-  function dupHostChk(){ if(MODE!=='host'||!ROOM) return; const o=hostPeer(); if(!o||!fresh(o.peer)||o.presence.lobby&&!LOBBY) return; const ov=(o.presence.st&&o.presence.st.v)||0, mv=(S&&S.v)||0; if(LOBBY||ov>mv||(ov===mv&&String(o.presence.pid)<String(PID))){ const code=CODE; leaveQuiet(); MODE='local'; S=null; joinRoom(code); } }
+  function dupHostChk(){ if(MODE!=='host'||!ROOM) return; const o=hostPeer(); if(!o||!fresh(o.peer)||o.presence.lobby&&!LOBBY) return; if(String(o.presence.pid||'')===PID){ selfChk(); return; } /* 2 chủ phòng cùng tài khoản: phiên mới hơn giữ phòng */ const ov=(o.presence.st&&o.presence.st.v)||0, mv=(S&&S.v)||0; if(LOBBY||ov>mv||(ov===mv&&String(o.presence.pid)<String(PID))){ const code=CODE; leaveQuiet(); MODE='local'; S=null; joinRoom(code); } }
   let offSince=0;
   function rejoinBar(show){ let b=document.getElementById('tb-rj'); if(!show){ if(b) b.remove(); return; } if(b) return;
     if(!document.getElementById('tb-rj-css')){ const st=document.createElement('style'); st.id='tb-rj-css'; st.textContent='#tb-rj{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:10px;max-width:94vw;padding:8px 12px;border-radius:14px;background:linear-gradient(#7a1d1d,#4d0f0f);border:2px solid #ffcf6b;color:#fff;font:700 14px/1.2 inherit;box-shadow:0 6px 18px rgba(0,0,0,.5)}#tb-rj button{border:0;border-radius:10px;padding:8px 12px;font:800 14px inherit;color:#3b1d00;background:linear-gradient(#ffe08a,#f2a81d);cursor:pointer;white-space:nowrap}'; document.head.appendChild(st); }
     b=document.createElement('div'); b.id='tb-rj'; b.innerHTML='<span>Mất kết nối phòng <b>'+esc(CODE||'')+'</b></span><button type="button">Vào lại phòng</button>'; document.body.appendChild(b);
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
-  function rejoinChk(){ migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
+  function rejoinChk(){ selfChk(); migrateChk(); dupHostChk(); if(!ROOM||MODE==='local'||typeof ROOM.connected!=='function'){ offSince=0; rejoinBar(false); return; } if(ROOM.connected()){ offSince=0; rejoinBar(false); return; } if(!offSince) offSince=Date.now(); if(Date.now()-offSince>=4000) rejoinBar(true); }
   /* Đổi xu lấy phỉnh khi vào phòng: {t:'buyin',c} với c ∈ 10,20,50,100,200,500 xu (1 xu = 100 phỉnh, bàn phát sẵn 1000). */
   const BUYIN=[10,20,50,100,200,500];
   function buyinWrap(cfg){ if(cfg.__bw||!cfg.apply||!cfg.newGame) return; cfg.__bw=1; const ap=cfg.apply, ng=cfg.newGame;

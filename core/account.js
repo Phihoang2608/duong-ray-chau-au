@@ -775,7 +775,7 @@
         firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
         /* Luôn giữ phiên đăng nhập trên máy — không bắt đăng nhập lại mỗi lần mở app PWA */
         try{ P.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
-        P.auth.onAuthStateChanged(u=>{ P.user=u; P.authKnown=true; P.friends={}; try{ if(u&&u.email) ls.set('pbg-last-email',u.email); window.dispatchEvent(new Event('pbg-auth')); }catch(e){} setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
+        P.auth.onAuthStateChanged(u=>{ P.user=u; P.authKnown=true; P.friends={}; try{ ls.set('pbg-uid',u?u.uid:''); if(u&&u.email) ls.set('pbg-last-email',u.email); window.dispatchEvent(new Event('pbg-auth')); }catch(e){} setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
           if(!u){ P.prof=null; P.myId=ls.get('pbg-id'); republishId(); fab(); drawDr(); drawChat(); if(IS_GAME){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')) openLogin('Đăng nhập để vào chơi. Chỉ mất vài giây!'); } return; }
           if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=true; try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok) setTimeout(()=>location.reload(),300); } }
           if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
