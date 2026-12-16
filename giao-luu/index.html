@@ -232,6 +232,7 @@ body.mb .mb-note{display:block;margin:0 10px 6px;font-size:12.5px;color:#8c97b8;
     <svg class="deco" viewBox="0 0 200 160"><circle cx="70" cy="60" r="34" fill="#ff8a1e"/><circle cx="130" cy="70" r="30" fill="#2e8bda"/><circle cx="100" cy="110" r="28" fill="#1fae6a"/><path d="M50 60q20-26 40 0M112 70q18-22 36 0M84 110q16-20 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
   </div>
   <div id="inapp" class="warn hide"><div><b>Bạn đang mở trong Messenger/Zalo/Facebook.</b> Trình duyệt này hay chặn mic và camera. Hãy mở bằng Chrome hoặc Safari để nói chuyện được.</div><button class="btn o" id="openExt">Mở bằng trình duyệt</button></div>
+  <div id="gchk" class="card gate hide"><p class="note" style="margin:0">Đang kiểm tra đăng nhập…</p></div>
   <div id="gate" class="card gate hide"><h2>Đăng nhập để vào phòng</h2><p class="note">Phòng giao lưu chỉ dành cho người đã có tài khoản, để mọi người biết đang nói chuyện với ai.</p><button class="btn o" id="loginBtn">Đăng nhập</button></div>
   <div id="lobbyMain">
     <div class="grid2">
@@ -359,11 +360,13 @@ function drawRooms(){ const now=Date.now(); const list=Object.values(ROOMS).filt
 async function lobbyListen(){ try{ await mq(); }catch(e){ $('#rooms').innerHTML='<div class="empty">Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.</div>'; return; }
   sub(NS+'idx/+',(t,m)=>{ const c=t.split('/').pop(); if(!m||!m.n) delete ROOMS[c]; else ROOMS[c]=Object.assign(m,{code:c}); drawRooms(); });
   setTimeout(drawRooms,2500); setInterval(drawRooms,10000); }
-$('#mkRoom').onclick=()=>{ if(!need()) return; const nm=($('#rName').value||'').trim()||('Phòng của '+me().name); enter(genCode(),{name:nm,priv:PRIV==='1',host:true}); };
+$('#mkRoom').onclick=()=>{ if(!need(()=>$('#mkRoom').click())) return; const nm=($('#rName').value||'').trim()||('Phòng của '+me().name); enter(genCode(),{name:nm,priv:PRIV==='1',host:true}); };
 $('#jBtn').onclick=()=>{ const c=($('#jCode').value||'').trim().toUpperCase(); if(c.length<4) return toast('Nhập mã phòng 5 ký tự'); enter(c); };
 $('#jCode').onkeydown=e=>{ if(e.key==='Enter') $('#jBtn').click(); };
-function need(){ const p=P(); if(!p.user){ $('#gate').classList.remove('hide'); toast('Bạn cần đăng nhập trước'); return false; } return true; }
-$('#loginBtn').onclick=()=>{ const p=P(); if(p.login) p.login(); };
+/* Chưa đăng nhập: mở NGAY khung đăng nhập đầy đủ; đăng nhập xong tự làm tiếp việc đang dở (cb) */
+const LMSG='Đăng nhập để vào phòng giao lưu.';
+function need(cb){ const p=P(); if(p.user) return true; if(p.need) p.need(cb||null,LMSG); else toast('Trang đang tải, đợi vài giây rồi bấm lại nhé'); return false; }
+$('#loginBtn').onclick=()=>{ const p=P(); if(p.user){ boot(); return; } if(p.login) p.login(LMSG); else toast('Trang đang tải, đợi vài giây rồi bấm lại nhé'); };
 
 /* ================== TRONG PHÒNG ================== */
 const R={ code:null, name:'', priv:false, isHost:false, hostId:null, id:null, joined:0, peers:{}, members:{}, stream:null, mic:false, cam:null, scr:null, listen:true, speaking:false, an:null, ctx:null, msgs:[], blocked:{}, ICE:STUN, pinned:null };
@@ -374,7 +377,7 @@ async function loadIce(){ let extra=[]; if(Array.isArray(TURN_CFG.servers)) extr
   R.ICE=STUN.concat(extra.length?extra:TURN_FREE); }
 const base=()=>NS+'r/'+R.code+'/';
 
-async function enter(code,opt){ if(!need()) return; opt=opt||{}; code=String(code).toUpperCase();
+async function enter(code,opt){ if(!need(()=>enter(code,opt))) return; opt=opt||{}; code=String(code).toUpperCase();
   try{ const ban=JSON.parse(localStorage.getItem('gl-ban')||'{}'); if(ban[code]&&Date.now()-ban[code]<10*60000) return toast('Bạn đã bị mời ra khỏi phòng này. Thử lại sau 10 phút.'); }catch(e){}
   toast('Đang vào phòng…',8000);
   try{ await mq(); }catch(e){ return toast('Không kết nối được máy chủ, thử lại sau.'); }
@@ -631,10 +634,12 @@ function gamePick(){ const ov=document.createElement('div'); ov.className='ov';
     window.open('../games/'+g[0]+'/index.html#mk-'+code,'_blank','noopener'); ov.remove(); }); }
 
 /* ================== KHỞI ĐỘNG ================== */
-function boot(){ const p=P(); const logged=!!p.user;
-  $('#gate').classList.toggle('hide',logged);
+function boot(){ const p=P(); const logged=!!p.user; const known=logged||p.authKnown||p.fbFail||boot.late;
+  $('#gate').classList.toggle('hide',logged||!known); $('#gchk').classList.toggle('hide',!!known);
   if(logged){ const h=(location.hash||'').replace('#','').toUpperCase(); if(/^[A-Z0-9]{4,6}$/.test(h)&&!R.code&&!boot.done){ boot.done=true; setTimeout(()=>enter(h),400); } } }
-let tries=0; const bt=setInterval(()=>{ tries++; boot(); if((P().user&&P().prof)||tries>40) clearInterval(bt); },500);
+/* Không hiện "Đăng nhập" khi máy còn đang khôi phục tài khoản đã nhớ; quá 15 giây mới coi như chưa đăng nhập */
+let tries=0; const bt=setInterval(()=>{ tries++; if(tries>30) boot.late=true; boot(); const p=P(); if((p.user&&p.prof)||(p.authKnown&&!p.user&&tries>30)) clearInterval(bt); },500);
+window.addEventListener('pbg-auth',()=>{ boot(); try{ drawBar(); }catch(e){} }); boot();
 lobbyListen(); drawBar(); window.__GL=R;
 })();
 </script>
