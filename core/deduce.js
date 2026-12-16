@@ -15,7 +15,7 @@ const DD=(()=>{
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';
   const note=(esc,a,b)=>'<div class="dd-note">'+esc(a||'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>';
   const pn=(html,cls)=>'<div class="dd-pn '+(cls||'')+'">'+html+'</div>';
-  const dock=()=>'<div class="dd-dock"><button class="dd-dk" data-chat="1" title="Chat chữ">'+IC.chat+'<span>Chat</span></button><button class="dd-dk" id="ddmic" data-mic="1" title="Nói bằng micro">'+IC.mic+'<span>Mic</span></button><button class="dd-dk" id="ddspk" data-spk="1" title="Nghe mọi người">'+IC.spk+'<span>Loa</span></button><button class="dd-dk dd-fs" id="ddfs" data-fs="1" title="Toàn màn hình (F11)"><span class="fsi">'+IC.fs+'</span><span class="fsx">'+IC.fsx+'</span><span>Phóng</span></button></div>';
+  const dock=()=>'<div class="dd-dock"><button class="dd-dk" data-chat="1" title="Chat chữ">'+IC.chat+'<span>Chat</span></button><button class="dd-dk" id="ddmic" data-mic="1" title="Nói bằng micro">'+IC.mic+'<span>Mic</span></button><button class="dd-dk" id="ddspk" data-spk="1" title="Nghe mọi người">'+IC.spk+'<span>Loa</span></button></div>';
   const col=(S,i)=>COL[i%COL.length];
   const av=(S,i,esc,over)=>'<span class="av" style="background:'+col(S,i)+'">'+esc((S.seats[i].name||'?').charAt(0).toUpperCase())+(over||'')+'</span>';
   function syncDock(){ ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('dd'+k); if(s&&d) d.className='dd-dk '+s.className.replace(/\bshow\b/,''); }); }

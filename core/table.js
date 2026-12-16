@@ -414,7 +414,7 @@ const Table = (()=>{
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../index.html" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-manage" title="Quản lý phòng: trao quyền, mời ra" aria-label="Quản lý phòng">👑</button><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>
-      <button class="tbtn" id="tb-invite" title="Mời bạn bè chơi cùng" aria-label="Mời bạn bè chơi cùng" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></button><button class="tbtn" id="tb-sound" title="Nhạc và hiệu ứng: bật" aria-label="Nhạc và hiệu ứng">${TI.sndOn}</button><button class="tbtn" id="tb-rules" title="Luật chơi" aria-label="Luật chơi">${TI.rules}</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi" aria-label="Hỏi đáp luật chơi">${TI.ask}</button><button class="tbtn" id="tb-leave" style="display:none" title="Rời phòng" aria-label="Rời phòng">${TI.leave}</button></header>
+      <button class="tbtn" id="tb-invite" title="Mời bạn bè chơi cùng" aria-label="Mời bạn bè chơi cùng" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></button><button class="tbtn" id="tb-sound" title="Nhạc và hiệu ứng: bật" aria-label="Nhạc và hiệu ứng">${TI.sndOn}</button><button class="tbtn" id="tb-fs" title="Toàn màn hình (F11)" aria-label="Toàn màn hình">${TI.fs}</button><button class="tbtn" id="tb-rules" title="Luật chơi" aria-label="Luật chơi">${TI.rules}</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi" aria-label="Hỏi đáp luật chơi">${TI.ask}</button><button class="tbtn" id="tb-leave" style="display:none" title="Rời phòng" aria-label="Rời phòng">${TI.leave}</button></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
@@ -423,6 +423,14 @@ const Table = (()=>{
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
     $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=SFX.on?TI.sndOn:TI.sndOff; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
+    /* Nút toàn màn hình */
+    const fsBtn=$('#tb-fs'); if(fsBtn){
+      const tgl=()=>{ try{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} };
+      const sync=()=>{ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); fsBtn.innerHTML=on?TI.fsx:TI.fs; fsBtn.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; fsBtn.setAttribute('aria-label',fsBtn.title); fsBtn.classList.toggle('on',on); };
+      fsBtn.onclick=tgl;
+      if(!document.__tbfsBind){ document.__tbfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ const b=document.getElementById('tb-fs'); if(b){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.innerHTML=on?TI.fsx:TI.fs; b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; b.setAttribute('aria-label',b.title); b.classList.toggle('on',on); } })); }
+      sync();
+    }
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
     $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-leave').onclick=askLeave; $('#tb-manage').onclick=manageRoom;
@@ -950,6 +958,8 @@ const Table = (()=>{
     sndOff:_s('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/>'),
     rules:_s('<path d="M12 6.5C10 5 7 4.7 3.5 5.5v13c3.5-.8 6.5-.5 8.5 1 2-1.5 5-1.8 8.5-1v-13C17 4.7 14 5 12 6.5z"/><path d="M12 6.5V19.5"/>'),
     ask:_s('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/>'),
+    fs:_s('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+    fsx:_s('<path d="M9 4v5H4M15 9V4h5M15 20v-5h5M4 15h5v5"/>'),
     leave:_s('<path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H21M18 8.5l3.5 3.5-3.5 3.5"/>')
   };
   function setTop(){ const on=MODE!=='local'; { const iv=$('#tb-invite'); if(iv) iv.style.display=(!on&&S)?'':'none'; } $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&MODE==='watcher'?'Đang xem':''; if(!on) $('#tb-chat').classList.remove('show'); }
