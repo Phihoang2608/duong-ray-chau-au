@@ -65,8 +65,11 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .dd-fs .fsx{display:none}.dd-fs.on .fsi{display:none}.dd-fs.on .fsx{display:inline-flex}
 .dd-fs.on{background:linear-gradient(#60a5fa,#1e3a8a);color:#fff;border-color:#bfdbfe}
 /* Khi ở toàn màn hình: tối màu nền ngoài game, chống rỗng */
-:root:fullscreen{background:#0a0510}
-:root:-webkit-full-screen{background:#0a0510}
+:fullscreen #dd-sky,:-webkit-full-screen #dd-sky{z-index:0}
+:fullscreen .dd,:-webkit-full-screen .dd{position:relative;z-index:2}
+:fullscreen .tb-top,:-webkit-full-screen .tb-top{position:relative;z-index:3}
+:fullscreen #tb-ord,:-webkit-full-screen #tb-ord{z-index:50}
+:fullscreen #dd-fab,:-webkit-full-screen #dd-fab{z-index:51}
 .dd-md{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle,rgba(30,20,60,.78),rgba(3,6,20,.93));overflow:auto}
 .dd-md .in{width:min(420px,100%);padding:16px;border-radius:18px;text-align:center;color:var(--dd-ink);background:radial-gradient(120% 140% at 30% 0%,var(--dd-paper1),var(--dd-paper2) 70%,var(--dd-paper3));border:5px solid var(--dd-line);box-shadow:0 0 0 3px var(--dd-acc),0 18px 44px #000c;max-height:96vh;overflow:auto;animation:ddpop .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes ddpop{from{transform:scale(.7);opacity:0}}
@@ -237,12 +240,11 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc .no img.dg{filter:drop-shadow(0 1px 1.5px #000a)}
 .njc.wh .ar{background:linear-gradient(170deg,#eef2f8,#9aa6b6)}
 .njc.wh{box-shadow:0 4px 10px #0009,0 0 0 2px #fff}
-.njh{--w:210px;display:inline-block;position:relative;width:var(--w);font-family:"Times New Roman",serif;filter:drop-shadow(0 6px 10px #000a)}
-.njh img{display:block;width:100%;height:auto}
-.njh .win{position:absolute;left:50%;top:42.7%;transform:translate(-50%,-50%);font:700 calc(var(--w)*.15)/1 "Times New Roman",serif;color:#fff;text-shadow:0 0 5px #000,0 0 3px #000;padding:0 calc(var(--w)*.05);background:#1a1420d9;border-radius:4px}
-.njh em{position:absolute;left:0;right:0;top:80%;font:italic 700 calc(var(--w)*.14)/1 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
-.njh small{position:absolute;left:0;right:0;top:91%;font-size:calc(var(--w)*.075);color:#5a5060}
-.njh{text-align:center}
+.njh{--w:200px;display:inline-block;position:relative;width:var(--w);padding-bottom:calc(var(--w)*.5);font-family:"Times New Roman",serif;filter:drop-shadow(0 6px 10px #000a);text-align:center}
+.njh img{display:block;width:100%;height:auto;aspect-ratio:192/240;object-fit:contain}
+.njh .win{position:absolute;left:50%;top:9%;transform:translate(-50%,0);min-width:calc(var(--w)*.14);height:calc(var(--w)*.14);line-height:calc(var(--w)*.14);font:700 calc(var(--w)*.1)/1 "Times New Roman",serif;color:#3a1414;text-shadow:none;padding:0 calc(var(--w)*.03);background:#f6ecd4;border:2px solid #8a1424;border-radius:50%;box-shadow:0 2px 4px #000a}
+.njh em{position:absolute;left:0;right:0;bottom:calc(var(--w)*.25);font:italic 700 calc(var(--w)*.13)/1 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#f6ecd4;text-shadow:0 2px 4px #000}
+.njh small{position:absolute;left:0;right:0;bottom:calc(var(--w)*.14);font-size:calc(var(--w)*.07);color:#d8ceb0;text-shadow:0 1px 2px #000}
 .njh.rn em{color:#e8e0f0}.njh.rn small{color:#b8aecb}
 .nj-cdb .njc{display:flex}
 .nj-hand>div{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 10px}
@@ -252,11 +254,12 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-ring{position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size}
 .nj-ring>svg.tbl,.nj-ring>img.tbl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 16px #000d)}
 .nj-st{position:absolute;width:96px;margin:-40px 0 0 -48px;text-align:center;z-index:3;transition:transform .2s}
-.nj-st .nj-hf{position:absolute;left:0;top:-14px;width:96px;height:74px;pointer-events:none;filter:drop-shadow(0 4px 5px #000c);transition:filter .5s ease,opacity .5s ease}
-.nj-st .nj-hf.off{filter:drop-shadow(0 3px 4px #000c) grayscale(1) brightness(.35)}
+.nj-st .nj-hf{position:absolute;left:50%;top:-30px;width:84px;height:106px;margin-left:-42px;pointer-events:none;display:block;filter:drop-shadow(0 6px 8px #000d);transition:filter .5s ease,opacity .5s ease}
+.nj-st .nj-hf img{width:100%;height:100%;display:block;-webkit-user-drag:none;object-fit:contain;object-position:50% 100%}
+.nj-st .nj-hf .nj-hf-no{position:absolute;left:50%;top:6px;transform:translateX(-50%);min-width:20px;height:20px;line-height:20px;padding:0 4px;border-radius:50%;background:#f6ecd4;color:#3a1414;font:700 12px/20px NjInk,"Times New Roman",serif;text-align:center;border:1.5px solid #8a1424;box-shadow:0 2px 3px #000a;font-style:normal}
 .nj-st .nj-hf.on{animation:njhf .55s cubic-bezier(.22,1.1,.3,1) both}
-@keyframes njhf{0%{transform:scale(.6) rotateY(90deg);opacity:0;filter:drop-shadow(0 3px 4px #000c) brightness(1.6)}60%{opacity:1}100%{transform:none;filter:drop-shadow(0 4px 5px #000c)}}
-.nj-st .av{display:flex;position:relative;z-index:2;width:42px;height:42px;margin:24px auto 0;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:2.5px solid #f6ecd4;box-shadow:0 0 0 1.5px #000c,0 4px 7px #000b}
+@keyframes njhf{0%{transform:scale(.55) rotateY(90deg);opacity:0;filter:drop-shadow(0 3px 4px #000c) brightness(1.5)}60%{opacity:1}100%{transform:none;filter:drop-shadow(0 6px 8px #000d)}}
+.nj-st .av{display:flex;position:relative;z-index:2;width:40px;height:40px;margin:42px auto 0;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:2.5px solid #f6ecd4;box-shadow:0 0 0 1.5px #000c,0 4px 7px #000b}
 .nj-st>b{position:relative;z-index:2;display:block;margin:4px auto 0;max-width:94px;padding:1px 6px;font-size:11.5px;line-height:1.2;color:#f6ecd4;white-space:normal;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a0a10f0,#0b0407f0);border:1px solid #8a6a2a;border-radius:6px;font-family:"Times New Roman",serif}
 .nj-st>i{position:relative;z-index:2;display:block;margin:2px auto 0;font-style:normal;font-size:10px;line-height:1.2;padding:1px 6px;border-radius:999px;background:#000d;color:#fff3d0;max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #6a5a3a88}
 .nj-st>i.bad{background:#7a1420;border-color:#f3b0b8}.nj-st>i.blu{background:#1d4a8a;border-color:#b0d0f3}.nj-st>i.ok{background:#1d7a44;border-color:#b0f3cc}
@@ -294,7 +297,7 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc.mini .bd em{font-size:calc(var(--w)*.17);line-height:1}
 .njc.mini .bd small{display:none}
 .njc.mini .no{width:calc(var(--w)*.34);height:calc(var(--w)*.3);top:calc(var(--w)*-.2)}
-@media(max-width:400px){.nj-st{width:82px;margin:-34px 0 0 -41px}.nj-st .nj-hf{width:82px;height:62px;top:-10px}.nj-st .av{width:36px;height:36px;font-size:18px;margin-top:20px}.nj-st>b{font-size:10.5px;max-width:80px}.nj-st>i{max-width:80px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}}
+@media(max-width:400px){.nj-st{width:76px;margin:-40px 0 0 -38px}.nj-st .nj-hf{width:68px;height:88px;top:-26px;margin-left:-34px}.nj-st .av{width:34px;height:34px;font-size:17px;margin-top:36px}.nj-st>b{font-size:10.5px;max-width:74px}.nj-st>i{max-width:74px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}.nj-st .nj-hf .nj-hf-no{width:18px;height:18px;line-height:18px;font-size:11px}}
 /* Ninja: bàn bên trái, bài/nút bên phải (máy tính) */
 @media(min-width:900px){
 body[data-th="ninja"] .dd{max-width:1280px}
@@ -439,3 +442,13 @@ body.dd-slim .nj-tb{max-width:min(78vh,620px)!important;margin:4px auto 8px!impo
   body.dd-slim .tb-top .tbtn{width:30px!important;height:30px!important}
   body.dd-slim .dd{padding-top:8px!important}
 }
+
+/* Thanh pha — dùng ảnh giấy cắt Nhật Bản (Gemini) wine-red thay vì gradient tự vẽ */
+body.dd-slim .dd-hd{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 100px 10px 100px!important;border-radius:0!important;position:relative;filter:drop-shadow(0 5px 8px #000b)}
+body.dd-slim .dd-hd::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../games/dem-ninja/assets/bn-kill.webp?v=1) center/100% 100% no-repeat;border-image:url(../games/dem-ninja/assets/bn-kill.webp?v=1) 50 180 50 200 fill/18px 60px 18px 85px stretch;border-style:solid;border-width:18px 60px 18px 85px;border-radius:0}
+body.dd-slim .dd-hd h2{color:#ffe4b0!important;text-shadow:0 1px 2px #000,0 2px 4px #0008}
+body.dd-slim .dd-hd p{color:#f5dcc0!important;text-shadow:0 1px 2px #000a}
+body.dd-slim .dd-tm{background:rgba(10,5,8,.65)!important;color:#ffd978!important;border:2px solid #ffd978!important;box-shadow:0 1px 2px #000}
+body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;background:rgba(80,5,10,.7)!important;animation:ddtmp .9s ease-in-out infinite}
+@keyframes ddtmp{50%{box-shadow:0 0 8px #ff5a5a}}
+@media(max-width:600px){body.dd-slim .dd-hd{padding:6px 60px 8px 70px!important}body.dd-slim .dd-hd::before{border-width:14px 40px 14px 55px}}
