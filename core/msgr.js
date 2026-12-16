@@ -233,7 +233,7 @@
       </div><div class="msr-foot"><button class="msr-btn pri" data-a="${add?'doadd':'docreate'}" ${M.pick.size?'':'disabled'}>${add?'Thêm vào nhóm':'Tạo nhóm'}${M.pick.size?' ('+M.pick.size+')':''}</button></div>`; }
   function roomPick(c){ return `<div class="msr-h th"><button class="msr-ic" data-a="tothread" aria-label="Quay lại">${IC.back}</button><b>Mở phòng chơi</b><span class="sp"></span><button class="msr-ic" data-a="close" aria-label="Đóng">${IC.x}</button></div>
       <div class="msr-body"><p class="msr-note">Chọn game. Phòng mới được mở và thẻ mời gửi vào ${c.meta.type==='g'?'nhóm':'cuộc trò chuyện'} <b>${esc(cname(c))}</b>, ai bấm là vào cùng bàn.</p>
-      <div class="msr-games">${GAMES.map(([id,t])=>`<button data-game="${id}"><img src="${ROOT}games/${id}/assets/${(id==='chess'||id==='co-vay')?'thumb.webp':'cover.jpg'}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div></div>`; }
+      <div class="msr-games">${GAMES.map(([id,t])=>`<button data-game="${id}"><img src="${ROOT}games/${id}/assets/art.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t)}</span></button>`).join('')}</div></div>`; }
 
   function onInput(e){ const t=e.target; if(t.classList.contains('hen-hm')){ HF.hm=t.value; HF.t='c'; const w=$('#msr .hen-when'); if(w) w.innerHTML=henWhenTxt(); const sb=$('#msr [data-a="hensend"]'); if(sb) sb.disabled=!henOk(); return; } if(t.classList.contains('hen-note')){ HF.note=t.value; return; } if(t.classList.contains('msr-q')){ M.q=t.value; draw(); } else if(t.classList.contains('msr-q2')){ M.q2=t.value; draw(); } else if(t.classList.contains('msr-gname')) M.gname=t.value; }
   function onSubmit(e){ e.preventDefault(); const i=$('#msr .msr-txt'); if(!i) return; const x=i.value.trim(); if(!x) return; i.value=''; post(M.view.cid,{k:'t',x:x.slice(0,500)}); setTimeout(()=>{ const j=$('#msr .msr-txt'); j&&j.focus(); },20); }
@@ -274,7 +274,7 @@
      k:'h2' trả lời  {code,x:'ok'|'no'|'huy'} */
   let HF={g:'',t:'30',d:0,hm:'',note:''};
   const GT=g=>(GAMES.find(x=>x[0]===g)||[g,g])[1];
-  const gimg=g=>`${ROOT}games/${g}/assets/${(g==='chess'||g==='co-vay')?'thumb.webp':'cover.jpg'}`;
+  const gimg=g=>`${ROOT}games/${g}/assets/art.jpg`;
   const hhmm=t=>{ const d=new Date(t); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); };
   const dayTxt=t=>{ const a=new Date(t).setHours(0,0,0,0), b=new Date().setHours(0,0,0,0), k=Math.round((a-b)/864e5); return k===0?'Hôm nay':k===1?'Ngày mai':k===2?'Ngày kia':k===-1?'Hôm qua':new Date(t).getDate()+'/'+(new Date(t).getMonth()+1); };
   const left=ms=>{ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };

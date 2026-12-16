@@ -420,7 +420,9 @@ const Table = (()=>{
   function acct(){ const P=window.PBG; return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null}:{uid:null,av:null}; }
   let lastAcct=''; setInterval(()=>{ const a=acct(), k=a.uid+'|'+a.av; if(k!==lastAcct){ lastAcct=k; if(ROOM) ROOM.presence(a).catch(()=>{}); if(inLobby()) lobby(); } },1500);
   function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
-  function coverUrl(){ return CFG.cover||CFG.teaserPoster||'assets/cover.jpg'; }
+  /* ảnh game không có chữ tiêu đề (art-wide.jpg, tạo bằng tools/mkart.py) */
+  function noTitle(u){ return String(u||'').replace(/cover(-16x9)?\.jpg(\?v=\d+)?/,'art-wide.jpg?v=1'); }
+  function coverUrl(){ return noTitle(CFG.cover||CFG.teaserPoster||'assets/cover.jpg'); }
   function artHtml(){ const c=esc(coverUrl()); return `<div class="hr-art" aria-hidden="true"><i style="background-image:url('${c}')"></i><img src="${c}" alt="" onerror="this.style.display='none'"></div>`; }
   function box(html,hero){ document.body.classList.remove('ingame'); const _o=document.getElementById('tb-ord'); if(_o) _o.remove(); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null; b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
@@ -466,8 +468,8 @@ const Table = (()=>{
   function menu(){
     MODE='local'; S=null; document.body.classList.remove('online'); setTop();
     const lr=lastRoom(); const bots=CFG.botOptions||[1,2,3];
-    const cover=CFG.cover||CFG.teaserPoster||'assets/cover.jpg';
-    box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(CFG.teaserPoster)}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
+    const cover=coverUrl();
+    box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(noTitle(CFG.teaserPoster))}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
       <div class="hr-go">
         <button class="tbtn pri full" id="m-create">👥 Tạo phòng</button>

@@ -42,3 +42,22 @@ bg=Image.fromarray(o.clip(0,255).astype('uint8'))
 res=np.asarray(bg,dtype=np.float32); xs=int(W*.448); ramp=np.clip((np.arange(W)-xs)/(W*.028),0,1)[None,:,None]
 bg=Image.fromarray((src*(1-ramp)+res*ramp).clip(0,255).astype('uint8'))
 bg.save(a+'art.jpg',quality=88,progressive=True)
+
+# ================= ẢNH RỘNG KHÔNG CHỮ (art-wide.jpg) từ cover.jpg: dùng cho banner nổi bật trên máy tính và sảnh game =================
+TOPW={'thung-lung':.37,'tiec-sushi':.42,'bien-muoi':.41,'co-tuong':.30,'co-vay':.31,'chess':.31,'lat-7':.32,'ma-soi':.31,'nha-doc-tai':.30,'chess-3d':.29,'tien-len':.29,'poker':.29,'meo-no':.30,'the-gang':.30}
+for i in ids:
+    a=R+f'games/{i}/assets/'; src=a+('cover-16x9.jpg' if i=='da-quy' else 'cover.jpg')
+    if not os.path.exists(src): continue
+    im=Image.open(src).convert('RGB'); W,H=im.size
+    if i=='bau-cua':
+        s0=np.asarray(im,dtype=np.float32); o=s0.copy(); yT,yB=int(H*.04),int(H*.62); x0,x1=int(W*.035),int(W*.075)
+        strip=s0[yT:yB,x0:x1]; tile=np.concatenate([strip,strip[:,::-1]],axis=1); L,Rr=int(W*.03),int(W*.505)
+        fill=np.tile(tile,(1,(Rr-L)//tile.shape[1]+2,1))[:,:Rr-L]; ramp=np.clip((Rr-np.arange(L,Rr))/(W*.012),0,1)[None,:,None]
+        o[yT:yB,L:Rr]=s0[yT:yB,L:Rr]*(1-ramp)+fill*ramp; c=Image.fromarray(o.clip(0,255).astype('uint8'))
+    elif i in BOT:
+        s0=np.asarray(im,dtype=np.float32); y0=int(H*.775); e=int(W*.03)
+        edge=np.concatenate([s0[:,:e],s0[:,-e:]],axis=1).mean(axis=1); fill=np.repeat(edge[:,None,:],W,axis=1)
+        al=np.clip((np.arange(H)-y0)/(H*.05),0,1)[:,None,None]; c=Image.fromarray((s0*(1-al)+fill*al).clip(0,255).astype('uint8'))
+    else:
+        t=TOPW.get(i,.28); m=int(W*.012); c=im.crop((m,int(H*t),W-m,H-m))
+    c.save(a+'art-wide.jpg',quality=84,progressive=True)
