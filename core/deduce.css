@@ -447,8 +447,9 @@ body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center
   body.dd-slim .nj-r .dd-pn .nj-cdb{padding:1px}
   body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:clamp(78px,calc((100vw - 76px)/3),118px)}
   body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:6px}
-  /* Đợt 6: khi khung chọn nổi dưới đáy thì ẩn hai nút nhật ký nằm sau nó, không để đè nhau */
-  body.dd-slim .nj-r:has(.dd-pn:not(.info):not(.sleep):not(.act-done))>.nj-lgs{display:none}
+  /* Đợt 6: khung chọn nằm ngay dưới bàn (không nổi đè lên Bài trên tay hay bàn chơi) */
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:relative;left:auto;bottom:auto;transform:none;width:auto;max-width:none;max-height:none;overflow:visible;margin:8px 4px 12px!important;animation:njpnin .3s ease-out}
+  @keyframes njpnin{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 }
 
 /* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
