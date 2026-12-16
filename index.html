@@ -140,6 +140,30 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .top-shop{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);color:var(--slate);border-radius:999px;cursor:pointer;font:700 14px var(--body);transition:background .15s,color .15s,border-color .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(29,42,74,.05)}
 .top-shop:hover{background:#F4F6FC;color:var(--ink);border-color:var(--line-2);box-shadow:0 2px 6px rgba(29,42,74,.1)}
 .top-shop .ic{width:18px;height:18px}
+/* ====== menu điều hướng mới ====== */
+.rail-div{height:1px;background:var(--line);margin:10px 8px 6px}
+.rail-btn.active{background:#FFF1E2;color:var(--orange-d)}
+
+/* ====== tab chung (page tabs) ====== */
+.pg-tabs{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding-bottom:0}
+.pg-tab{position:relative;appearance:none;border:0;background:none;padding:10px 16px;font:700 14.5px var(--body);color:var(--slate);cursor:pointer;border-radius:10px 10px 0 0;transition:color .15s,background .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pg-tab:hover{background:var(--paper);color:var(--ink)}
+.pg-tab.on{color:var(--orange-d)}
+.pg-tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1.5px;height:3px;background:var(--orange);border-radius:3px 3px 0 0}
+.pg-tabn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#E5EAF2;color:var(--slate);font-style:normal;font-size:11.5px;font-weight:700}
+.pg-tab.on .pg-tabn{background:var(--orange);color:#fff}
+.pg-tabn:empty{display:none}
+@media(max-width:540px){.pg-tab{padding:9px 12px;font-size:13.5px}}
+
+/* ảnh ẩn/hiện khi đổi tab */
+body.kho-tab-rooms .fav-sec,body.kho-tab-rooms .g-tools,body.kho-tab-rooms .cat-wrap,body.kho-tab-rooms #gameList{display:none!important}
+body.kho-tab-rooms #khoRoomsPanel{display:block}
+body:not(.kho-tab-rooms) #khoRoomsPanel{display:none}
+
+/* panel điều hướng chung đã đẹp */
+.rp-tabs{display:flex;gap:6px;padding:0 16px;border-bottom:1.5px solid var(--line);flex:none}
+.rp-tabs .pg-tab{padding:12px 14px}
+
 .rk-hub{padding:12px!important;margin:16px 0 8px!important;border-radius:18px!important}
 .rk-hub .rk-h{font-size:14px!important;margin-bottom:4px!important}
 .rk-hub .rk-nm{font-size:17px!important}
@@ -494,7 +518,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .rp-ov{position:fixed;inset:0;background:rgba(10,18,36,0);z-index:1000;display:none;transition:background .18s}
 .rp-ov.on{display:block;background:rgba(10,18,36,.4)}
 .rp{position:fixed;top:0;right:-380px;width:360px;max-width:92vw;height:100vh;background:#fff;box-shadow:-18px 0 50px rgba(0,0,0,.22);z-index:1001;transition:right .22s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column}
-.rp.on{right:72px}
+.rp.on{right:0}
 @media(max-width:860px){.rp.on{right:0}}
 .rp-h{flex:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1.5px solid var(--line);background:linear-gradient(180deg,#FFF8ED,#fff)}
 .rp-h h3{margin:0;font:800 18px var(--display);color:var(--ink);flex:1}
@@ -521,15 +545,13 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   <aside class="left-rail">
     <a class="brand-logo" href="./" title="1 Ván Board Game – trang chủ"><img src="brand/logo.webp" alt="1 Ván Board Game" width="600" height="278"></a>
     <nav class="rail-nav" aria-label="Điều hướng chính">
-      <button class="rail-btn active" data-nav="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
-      <button class="rail-btn" data-nav="games"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
-      <button class="rail-btn" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span>Shop vật phẩm</span></button>
-      <button class="rail-btn" data-nav="rooms"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1"/></svg><span>Phòng đang mở</span></button>
+      <button class="rail-btn active" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
+      <button class="rail-btn" data-go="kho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
       <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="glN rail-n" title="Số phòng giao lưu đang mở"></em></a>
-      <button class="rail-btn" data-nav="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span></button>
-      <button class="rail-btn" data-nav="chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>Trò chuyện</span><em class="badge" id="railChatBd"></em></button>
-      <button class="rail-btn" data-nav="toprank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Bảng xếp hạng</span></button>
-      <button class="rail-btn" data-rp="stats"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="12" width="4" height="8"/><rect x="11" y="7" width="4" height="13"/><rect x="17" y="10" width="4" height="10"/></svg><span>Thành tích</span></button>
+      <button class="rail-btn" data-go="banbe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span><em class="badge" id="railChatBd"></em></button>
+      <button class="rail-btn" data-go="xephang"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Xếp hạng</span></button>
+      <button class="rail-btn" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg><span>Shop</span></button>
+      <div class="rail-div"></div>
       <button class="rail-btn" onclick="hpOpen()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3.2"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg><span>Trợ lý luật chơi</span></button>
     </nav>
     <nav class="side-games" id="sideGames" aria-label="Danh sách trò chơi" hidden></nav>
@@ -585,18 +607,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
         <button type="button" onclick="hpOpen()">❓<span>Hỏi luật</span></button>
       </nav>
 
-      <div class="rooms-panel" id="roomsSec">
-        <div class="rooms-head">
-          <h3>Phòng đang hoạt động (<span id="cRooms">0</span>)</h3>
-          <div class="rooms-tabs">
-            <button class="on" data-f="all">Tất cả</button>
-            <button data-f="open">Đang chờ</button>
-            <button data-f="play">Đang chơi</button>
-            <button data-f="sched">📅 Hẹn giờ</button>
-          </div>
-        </div>
-        <div class="room-stack" id="roomList"></div>
-      </div>
+
     </section>
 
     <section class="rk-hub" id="rkHub" aria-label="Rank và bảng xếp hạng"></section>
@@ -604,8 +615,12 @@ body.fx-off .gl-card.live .gl-live{animation:none}
     <section class="lower-row" id="games">
       <div>
         <div class="sec-head">
-          <h2>Danh sách trò chơi</h2>
+          <h2 id="khoTitle">Kho trò chơi</h2>
           <span class="sub"><b id="sRooms">0</b> phòng mở · <b id="sPlayers">1</b> đang online</span>
+        </div>
+        <div class="pg-tabs" role="tablist" aria-label="Kho trò chơi">
+          <button class="pg-tab on" data-tabk="all" role="tab" aria-selected="true">Tất cả trò chơi</button>
+          <button class="pg-tab" data-tabk="rooms" role="tab" aria-selected="false">Phòng đang mở <em id="pgTabRoomsN" class="pg-tabn"></em></button>
         </div>
         <div class="g-tools">
           <label class="g-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gSearch" type="search" placeholder="Tìm game theo tên…" autocomplete="off" aria-label="Tìm game"><button type="button" id="gSearchX" aria-label="Xóa tìm kiếm" hidden>×</button></label>
@@ -619,7 +634,19 @@ body.fx-off .gl-card.live .gl-live{animation:none}
       </div>
 
 
-    </section>
+                  <div class="rooms-panel" id="khoRoomsPanel" hidden>
+        <div class="rooms-head">
+          <h3>Phòng đang hoạt động (<span id="cRooms">0</span>)</h3>
+          <div class="rooms-tabs">
+            <button class="on" data-f="all">Tất cả</button>
+            <button data-f="open">Đang chờ</button>
+            <button data-f="play">Đang chơi</button>
+            <button data-f="sched">📅 Hẹn giờ</button>
+          </div>
+        </div>
+        <div class="room-stack" id="roomList"></div>
+      </div>
+      </section>
 
     <section class="social-row" id="socialArea"></section>
 <!-- SEOHUB:BEGIN -->
@@ -1212,6 +1239,82 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   }
   document.getElementById('rrAva').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
   setInterval(ava,1500); ava();
+})();
+</script>
+
+
+<script>
+/* ====== điều hướng gộp menu + tabs ====== */
+(function(){
+  const $=s=>document.querySelector(s);
+  const setActive=k=>document.querySelectorAll('.rail-btn[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===k));
+  const scrollTo=s=>{ const e=document.querySelector(s); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); };
+  /* tab Kho trò chơi */
+  function kho(tab){ tab=tab||'all'; document.body.classList.toggle('kho-tab-rooms',tab==='rooms');
+    document.querySelectorAll('.pg-tab[data-tabk]').forEach(b=>{b.classList.toggle('on',b.dataset.tabk===tab);b.setAttribute('aria-selected',b.dataset.tabk===tab);});
+    const t=document.getElementById('khoTitle'); if(t) t.textContent = tab==='rooms'?'Phòng đang mở':'Kho trò chơi';
+  }
+  document.querySelectorAll('.pg-tab[data-tabk]').forEach(b=>b.addEventListener('click',()=>{ kho(b.dataset.tabk); try{history.replaceState({},'',b.dataset.tabk==='rooms'?'#/kho/phong':'#/kho'); }catch(e){} }));
+  /* đồng bộ số phòng vào tab */
+  setInterval(()=>{ const n=document.querySelectorAll('#roomList .room-item').length; const t=document.getElementById('pgTabRoomsN'); if(t) t.textContent=n?String(n):''; },1500);
+
+  /* panel chung dùng cho Bạn bè & Xếp hạng — mượn rpPanel */
+  function openRP(title, html, cb){
+    const ov=document.getElementById('rpOv'), pn=document.getElementById('rpPanel'), ti=document.getElementById('rpTitle'), bd=document.getElementById('rpBody');
+    if(!ov||!pn) return;
+    ti.textContent=title; bd.innerHTML=html;
+    pn.classList.add('on'); ov.classList.add('on'); pn.setAttribute('aria-hidden','false');
+    if(cb) cb(bd);
+  }
+  function closeRP(){ const pn=document.getElementById('rpPanel'), ov=document.getElementById('rpOv'); if(pn){pn.classList.remove('on');ov&&ov.classList.remove('on');} }
+
+  /* Bạn bè: tab Bạn bè + Trò chuyện → dùng PBG.open */
+  function banbe(tab){
+    const P=window.PBG;
+    tab=tab||'fr';
+    if(P&&P.open){ P.open(tab==='chat'?'chat':'fr'); return; }
+    openRP('Bạn bè & Trò chuyện','<div class="pg-tabs rp-tabs"><button class="pg-tab on" data-bb="fr">Bạn bè</button><button class="pg-tab" data-bb="chat">Trò chuyện</button></div><div style="padding:18px">Đăng nhập để sử dụng tính năng này.</div>');
+  }
+  /* Xếp hạng: Bảng xếp hạng (mặc định) + Thành tích */
+  function xephang(tab){
+    const P=window.PBG;
+    tab=tab||'top';
+    if(tab==='top' && P&&P.open){ P.open('top'); return; }
+    if(tab==='stats'){
+      const stat=document.querySelector('.stat-card');
+      const inner=stat?('<div class="pg-tabs rp-tabs"><button class="pg-tab" data-xh="top">Bảng xếp hạng</button><button class="pg-tab on" data-xh="stats">Thành tích</button></div><div style="padding:14px">'+stat.outerHTML+'</div>'):('<div class="pg-tabs rp-tabs"><button class="pg-tab" data-xh="top">Bảng xếp hạng</button><button class="pg-tab on" data-xh="stats">Thành tích</button></div><div style="padding:18px">Chưa có dữ liệu thành tích. Chơi vài ván để bắt đầu nhé.</div>');
+      openRP('Xếp hạng', inner, bd=>{
+        bd.querySelectorAll('.pg-tab[data-xh]').forEach(b=>b.addEventListener('click',()=>xephang(b.dataset.xh)));
+      });
+      return;
+    }
+    // top mà chưa có PBG
+    openRP('Xếp hạng','<div class="pg-tabs rp-tabs"><button class="pg-tab on" data-xh="top">Bảng xếp hạng</button><button class="pg-tab" data-xh="stats">Thành tích</button></div><div style="padding:18px">Đăng nhập để xem bảng xếp hạng.</div>',bd=>{
+      bd.querySelectorAll('.pg-tab[data-xh]').forEach(b=>b.addEventListener('click',()=>xephang(b.dataset.xh)));
+    });
+  }
+
+  /* xử lý click mục menu mới */
+  document.querySelectorAll('.rail-btn[data-go]').forEach(b=>b.addEventListener('click',e=>{
+    const k=b.dataset.go; setActive(k);
+    if(k==='home'){ window.scrollTo({top:0,behavior:'smooth'}); try{history.replaceState({},'','#/'); }catch(e){} }
+    else if(k==='kho'){ kho('all'); scrollTo('#games'); try{history.replaceState({},'','#/kho'); }catch(e){} }
+    else if(k==='banbe'){ banbe('fr'); try{history.replaceState({},'','#/ban-be'); }catch(e){} }
+    else if(k==='xephang'){ xephang('top'); try{history.replaceState({},'','#/xep-hang'); }catch(e){} }
+  }));
+
+  /* route theo hash để link cũ không hỏng */
+  function route(){
+    const hh=(location.hash||'').toLowerCase().replace(/^#\/?/,'');
+    if(hh.startsWith('kho/phong')||hh==='rooms'){ setActive('kho'); kho('rooms'); scrollTo('#games'); }
+    else if(hh.startsWith('kho')||hh==='games'){ setActive('kho'); kho('all'); scrollTo('#games'); }
+    else if(hh.startsWith('ban-be/chat')||hh==='chat'){ setActive('banbe'); banbe('chat'); }
+    else if(hh.startsWith('ban-be')||hh==='friends'){ setActive('banbe'); banbe('fr'); }
+    else if(hh.startsWith('xep-hang/thanh-tich')||hh==='stats'){ setActive('xephang'); xephang('stats'); }
+    else if(hh.startsWith('xep-hang')||hh==='toprank'){ setActive('xephang'); xephang('top'); }
+    else if(hh==='shop'){ if(typeof shopOpen==='function') shopOpen(); }
+  }
+  window.addEventListener('hashchange',route); setTimeout(route,400);
 })();
 </script>
 
