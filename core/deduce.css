@@ -534,7 +534,7 @@ body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;b
 .nj-st>i.tk{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;top:auto}
 .nj-st>i.tk .nj-shu-img{width:36px;height:36px}
 /* Phi tiêu (điểm Honor) đứng ngay cạnh tên người chơi */
-.nj-st>.lab>.nm>i.tk .nj-shu-img{width:24px;height:24px}
+.nj-st>.lab>.nm>i.tk .nj-shu-img{width:31px;height:31px;margin:-4px 0}
 /* Khi điểm tăng, shuriken pulse nhẹ */
 .nj-st>i.tk .nj-shu-img{animation:njshupop .5s ease-out}
 @keyframes njshupop{0%{transform:scale(1.4);filter:drop-shadow(0 0 6px #ffd978) drop-shadow(0 2px 3px #000a)}70%{transform:scale(.95)}100%{transform:scale(1)}}
@@ -679,3 +679,6 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 @media(max-width:520px){.nj-bns{--bh:60px}}
 @media(max-width:400px){.nj-bns{--bh:54px}}
 @media(min-width:900px){.nj-bns{--bh:62px;height:auto;min-height:calc(var(--bh) + 10px)}.nj-bns>.nj-bn{position:relative;margin:6px auto 4px}}
+/* Dấu tích "đã chọn xong" nằm sát thân chùa (bên trái, đối diện số lá trên tay); cột phải thì sang bên phải */
+.nj-st>s{top:62px;left:10px;margin-left:0;font-size:17px;line-height:1;transform:scale(var(--ik,1));transform-origin:50% 50%}
+.nj-st.eR>s{left:auto;right:10px}
