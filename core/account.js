@@ -672,7 +672,44 @@
   function pwaSetup(){ try{ if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href=ROOT+'manifest.json'; document.head.appendChild(l); }
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
       if(!document.querySelector('meta[name=theme-color]')){ const m=document.createElement('meta'); m.name='theme-color'; m.content='#5e1730'; document.head.appendChild(m); }
-      if('serviceWorker' in navigator) navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{}); }catch(e){} }
+      if('serviceWorker' in navigator) swSetup(); }catch(e){} }
+  /* ---------- app tự cập nhật: mỗi lần mở lại app thì hỏi máy chủ có bản mới không ----------
+     Có bản mới (sw.js đổi số V, hoặc trang đang xem đã được sửa):
+     - ở trang chủ, vừa mở lại app, không mở khung nào: tự tải lại luôn;
+     - đang trong game / phòng giao lưu: chỉ hiện thanh "Đã có bản mới", người chơi tự bấm khi xong ván. */
+  let swNew=false, swShownAt=Date.now(), pageTag=null;
+  function swSetup(){
+    const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) newVer('sw'); });
+    navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT,updateViaCache:'none'}).then(reg=>{
+      let last=Date.now();
+      const chk=force=>{ if(!force&&Date.now()-last<60e3) return; last=Date.now(); try{ reg.update().catch(()=>{}); }catch(e){} tagChk(); };
+      document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ swShownAt=Date.now(); chk(); if(swNew) newVer('back'); } });
+      addEventListener('online',()=>chk(true));
+      setInterval(()=>{ if(document.visibilityState==='visible') chk(true); },15*60e3);
+      setTimeout(tagChk,4000);
+      P.checkUpdate=()=>chk(true);
+    }).catch(()=>{});
+  }
+  function tagOf(r){ return r&&r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''; }
+  function tagChk(){ try{ fetch(location.pathname+location.search,{method:'HEAD',cache:'no-store',credentials:'same-origin'}).then(r=>{ const t=tagOf(r); if(!t) return; if(pageTag===null){ pageTag=t; return; } if(t!==pageTag) newVer('page'); }).catch(()=>{}); }catch(e){} }
+  function newVer(why){ swNew=true;
+    const inGame=/\/(games|giao-luu|quan-ly|admin)\//.test(location.pathname)||document.documentElement.classList.contains('bmingame')||!!document.querySelector('.bmwrap');
+    const busy=!!document.querySelector('#pbg-dr.open,#pbg-login.open,#pj-ov.open,#pbg-notes.open,#tb-rpage.open,#msr.open,input:focus,textarea:focus');
+    const justBack=Date.now()-swShownAt<4000||document.visibilityState!=='visible';
+    let lastAuto=0; try{ lastAuto=+sessionStorage.getItem('pbg-upd-at')||0; }catch(e){}
+    if(!inGame&&!busy&&justBack&&Date.now()-lastAuto>10*60e3){
+      if(document.visibilityState!=='visible') return; /* chờ người dùng mở lại app rồi mới tải lại */
+      try{ sessionStorage.setItem('pbg-upd-at',String(Date.now())); }catch(e){} location.reload(); return; }
+    updBar(inGame); }
+  function updBar(inGame){ if(document.getElementById('pbg-upd')) return;
+    if(!document.getElementById('pbg-upd-css')){ const st=document.createElement('style'); st.id='pbg-upd-css'; st.textContent='#pbg-upd{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 8px 8px 12px;border-radius:999px;background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:600 14px/1.25 "Be Vietnam Pro",sans-serif;box-shadow:0 8px 24px rgba(29,42,74,.22);animation:pbgupd .4s ease-out}#pbg-upd img{width:26px;height:26px;border-radius:7px;flex:0 0 auto}#pbg-upd span{min-width:0}#pbg-upd small{display:block;font-weight:400;font-size:12px;color:#4E5A75}#pbg-upd button{font:700 14px "Baloo 2",sans-serif;border:0;border-radius:999px;cursor:pointer;flex:0 0 auto}#pbg-upd .go{background:#FF8A1E;color:#fff;padding:7px 14px;box-shadow:0 2px 0 #D96A00}#pbg-upd .x{background:transparent;color:#4E5A75;padding:6px 8px;font-size:16px}@keyframes pbgupd{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}'; document.head.appendChild(st); }
+    const b=document.createElement('div'); b.id='pbg-upd'; b.setAttribute('role','status');
+    b.innerHTML='<img src="'+ROOT+'pwa/icon-192.png" alt=""><span>Đã có bản mới<small>'+(inGame?'Bấm cập nhật khi chơi xong ván':'Bấm để dùng bản mới nhất')+'</small></span><button class="go">Cập nhật</button><button class="x" aria-label="Để sau">✕</button>';
+    b.querySelector('.go').onclick=()=>{ try{ sessionStorage.setItem('pbg-upd-at',String(Date.now())); }catch(e){} location.reload(); };
+    b.querySelector('.x').onclick=()=>b.remove();
+    (document.body||document.documentElement).appendChild(b); }
+  P.newVer=newVer;
   function installApp(){ if(standalone()){ toast('Bạn đang dùng app rồi'); return; }
     if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); }); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), inapp=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
