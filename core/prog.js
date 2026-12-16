@@ -1037,13 +1037,38 @@
       </div></div>
       <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 12 bậc →</div>
     </div>
+    ${rkGuideHTML()}
+    </div>`; }
+
+  /* ---------- HƯỚNG DẪN LÊN RANK: lấy thẳng từ GAMEW / PER / LOSSF nên luôn khớp với cách tính thật ---------- */
+  const RKG=[[1.5,'Nhiều sao nhất','g15'],[1.25,'Nhiều sao','g125'],[1,'Bình thường','g1'],[0.75,'Ít sao hơn','g075'],[0.5,'Nửa sao','g05'],[0,'Không tính rank','g0']];
+  function rkGuideHTML(){
+    const GL=(window.GAMES||[]).filter(x=>x.ready), wOf=id=>GAMEW[id]==null?1:GAMEW[id], nm=x=>String(x.title||x.id).replace(/\s*\(.*\)\s*$/,'');
+    const grp=RKG.map(([w,lb,c])=>{ const L=GL.filter(x=>wOf(x.id)===w); if(!L.length) return '';
+      const tag=w?('×'+String(w).replace('.',',')):'×0';
+      const sub=w===0?'Không được sao, không được tinh túy. Chỉ nhận xu và EXP.':w===1?'Mỗi ván tính đủ sao.':w>1?'Mỗi ván được thêm '+Math.round((w-1)*100)+'% sao, thua cũng mất thêm '+Math.round((w-1)*100)+'%.':'Mỗi ván chỉ tính '+Math.round(w*100)+'% số sao.';
+      return `<div class="rkg-g ${c}"><div class="rkg-gh"><span class="rkg-x">${tag}</span><b>${lb}</b><small>${sub}</small></div><div class="rkg-ls">${L.map(x=>`<span class="rkg-c">${esc(nm(x))}</span>`).join('')}</div></div>`; }).join('');
+    const per=(a,b)=>PER.slice(a,b+1)[0];
+    return `<div class="fsks rkg">
+      <div class="fsks-h">Cách lên rank <small>3 nguồn sao</small></div>
+      <div class="rkg-src">
+        <div class="rkg-s"><span class="rkg-i">⭐</span><div><b>Thắng ván</b><small>Thắng được sao, thua mất sao. Bàn càng đông, thắng càng được nhiều sao, thua mất ít hơn.</small></div></div>
+        <div class="rkg-s"><span class="rkg-i">✦</span><div><b>Tinh túy</b><small>Ván nào có tính rank cũng cho tinh túy, kể cả khi thua. Đủ 100 tinh túy là +1 sao.</small></div></div>
+        <div class="rkg-s"><span class="rkg-i">🎯</span><div><b>Nhiệm vụ, chuỗi ngày, rương, giải tuần</b><small>Thưởng thêm tinh túy, góp vào sao.</small></div></div>
+      </div>
+      <div class="fsks-h">Chơi game nào được nhiều sao? <small>hệ số sao mỗi ván</small></div>
+      ${grp}
+    </div>
     <div class="fsk-note">
-      <div class="fsk-note-h">Cách leo bậc</div>
+      <div class="fsk-note-h">Luật tính sao</div>
       <ul>
-        <li>Mỗi ván xếp hạng online, thắng được nhiều sao hơn thua. Bàn đông người, ván dài, giữ chuỗi → sao nhiều hơn.</li>
-        <li>Ván dưới 3 phút không tính. Đấu với máy tính nửa sao.</li>
-        <li>Từ bậc Hồng Ngọc trở lên, thua MẤT 1 sao. Bậc Đồng không mất sao khi thua.</li>
-        <li>Mỗi hạng (IV/III/II/I) cần đủ số sao mới lên. Lên đủ 4 hạng thì lên bậc mới.</li>
+        <li>Mỗi bậc có 4 hạng IV, III, II, I. Đồng, Bạc, Vàng cần ${per(0,2)} sao mỗi hạng; Bạch Kim, Ngọc Trai, Lam Ngọc cần ${PER[3]} sao; Lục Bảo tới Kim Cương cần ${PER[6]} sao. Tinh Anh cần ${TA_STARS} sao để lên Thánh Đế.</li>
+        <li>Thua mất sao theo bậc: Đồng không mất, Bạc mất 1/4, Vàng 1/2, Bạch Kim 3/4, từ Ngọc Trai trở lên mất đủ.</li>
+        <li>Khiên giữ bậc: đang ở 0 sao của bậc, thua 3 ván vẫn giữ bậc. Ván thua thứ 4 mới rớt, trừ khi còn Băng giữ chuỗi.</li>
+        <li>Đấu với máy: tính nửa sao và nửa tinh túy, mỗi ngày tối đa ${BOT_CAP} ván máy được tính.</li>
+        <li>Ván dưới ${MIN_MINS} phút và ván hòa không đổi sao. Bỏ ván online quá 5 phút thì tính là thua.</li>
+        <li>Tinh túy nhiều hơn khi: bàn đông (tối đa 8 người), ván dài (tới khoảng 30 phút), thắng (+20%), giữ chuỗi ngày (×1,1 tới ×1,5), cấp cao (+1% mỗi cấp).</li>
+        <li>Từ Kim Cương trở lên, 14 ngày không chơi thì mỗi ngày mất ${DECAY_DAY} sao, nhưng không rớt khỏi Kim Cương.</li>
       </ul>
     </div>`; }
 
