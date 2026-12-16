@@ -24,7 +24,7 @@ const L7UI=(()=>{
     const stTxt=P.st==='stay'&&P.fz?'Đóng băng':ST[P.st], stCls=P.st==='stay'&&P.fz?'fz':P.st;
     let h=`<div class="${cls.join(' ')}" data-seat="${i}" style="--aw:${Math.round(aw)}px" ${tg?`data-tg="${i}"`:''}>`;
     h+=`<div class="bh">${api.avatar(p.name,i)}<b class="nm">${esc(p.name)}${i===ME?' (bạn)':''}</b>${S.dealer===i?'<span class="dl">chia</span>':''}<span class="tot">${S.tot[i]}</span></div>`;
-    h+=`<div class="bs"><span class="st ${stCls}">${stTxt}</span><span class="pp"><i class="stt">${P.st==='bust'?'Bùng':P.st==='stay'?(P.fz?'Băng':'Dừng'):''} </i><em>${P.st==='bust'?0:pts}</em> điểm${P.nums.length>=7?' (+15)':''} · ${P.nums.length}/7 số</span></div>`;
+    h+=`<div class="bs"><span class="st ${stCls}">${stTxt}</span><span class="pp"><i class="stt">${P.st==='bust'?'Bùng':P.st==='stay'?(P.fz?'Băng':'Dừng'):''} </i><em>${P.st==='bust'?0:pts}</em>đ · ${P.nums.length}/7</span></div>`;
     const cr=cardsRow(S,i,nw,cw,aw);
     h+=`<div class="row nums" style="--n:${cr.n}">${cr.h||'<span style="font-size:12px;opacity:.55;padding:6px 2px">chưa có lá nào</span>'}</div>`;
     const ax=auxRow(S,i,nw); if(ax) h+=`<div class="row aux">${ax}</div>`;
@@ -42,38 +42,35 @@ const L7UI=(()=>{
     const nw=c=>seen.has(c.id)?'':'nw'; const mark=[];
     const my=ME>=0&&S.phase==='play'&&S.step==='turn'&&S.turn===ME&&!S.pend&&S.P[ME].st==='act';
     const pend=S.pend, myPick=pend&&pend.ch===ME;
-    let h=`<div class="f7-wrap"><div class="f7-main" id="f7m"><div class="f7-hd"><span>Ván <b>${S.round}</b></span><span>Đích <b>${G.TARGET}</b> điểm</span><span>Chia bài: <b>${esc(S.seats[S.dealer].name)}</b></span></div>`;
+    let h=`<div class="f7-wrap"><div class="f7-main" id="f7m"><div class="f7-hd"><span>Ván <b>${S.round}</b></span><span>Đích <b>${G.TARGET}</b>đ</span></div>`;
     h+=`<div class="f7-note">${esc(S.log[0]||'')}</div>`;
     { const nS=S.seats.length, me0=Math.max(0,ME);
       h+=`<div class="ov-tbl f7-oval">`+others.map(i=>{ const P=S.P[i], p=S.seats[i], rel=(i-me0+nS)%nS, Q=Oval.pos(nS,rel), turn=S.phase==='play'&&S.step==='turn'&&S.turn===i&&!S.pend, tg=!!(pend&&pend.ch===ME&&pend.elig.includes(i));
         const stTxt=P.st==='stay'&&P.fz?'Đóng băng':ST[P.st], pts=G.score(P), cr=cardsRow(S,i,nw,24,170);
-        const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.tot[i]+' điểm', l3:stTxt+' · '+(P.st==='bust'?0:pts)+'đ ván này', turn, dealer:S.dealer===i, out:P.st==='bust', cls:tg?'tg':''});
+        const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.tot[i]+'đ', l3:(P.st==='bust'?0:pts)+'đ · '+P.nums.length+'/7', turn, dealer:S.dealer===i, out:P.st==='bust', cls:tg?'tg':''});
         const row=`<div class="f7-mini row nums" style="--n:${cr.n}">${cr.h||''}</div>`;
         return `<div class="ov-seat f7-seat ${Q.y<50?'top':'bot'} ${tg?'tg':''}" data-seat="${i}" ${tg?`data-tg="${i}"`:''} style="left:${Q.x}%;top:${Q.y}%">${Q.y<50?pl+row:row+pl}</div>`; }).join('');
-      if(ME>=0){ const P=S.P[ME], Q=Oval.pos(nS,0), turn=S.phase==='play'&&S.step==='turn'&&S.turn===ME&&!S.pend; h+=`<div class="ov-seat f7-seat bot me" style="left:${Q.x}%;top:${Q.y}%">${Oval.plate({av:api.avatar(S.seats[ME].name,ME), name:S.seats[ME].name, me:true, l2:S.tot[ME]+' điểm', l3:(P.st==='stay'&&P.fz?'Đóng băng':ST[P.st])+' · '+(P.st==='bust'?0:G.score(P))+'đ ván này', turn, dealer:S.dealer===ME, out:P.st==='bust'})}</div>`; }
+      if(ME>=0){ const P=S.P[ME], Q=Oval.pos(nS,0), turn=S.phase==='play'&&S.step==='turn'&&S.turn===ME&&!S.pend; h+=`<div class="ov-seat f7-seat bot me" style="left:${Q.x}%;top:${Q.y}%">${Oval.plate({av:api.avatar(S.seats[ME].name,ME), name:S.seats[ME].name, me:true, l2:S.tot[ME]+'đ', l3:(P.st==='bust'?0:G.score(P))+'đ · '+P.nums.length+'/7', turn, dealer:S.dealer===ME, out:P.st==='bust'})}</div>`; }
       h+=`<div class="ov-mid">`; }
     // giữa bàn
     const ld=S.lastDraw; let last='';
-    if(ld&&S.step!=='roundend'){ const AN=G.AN; const how=ld.ctx==='deal'?'nhận khi chia':ld.ctx==='f3'?'lật (Lật Ba)':'rút'; last=`<div class="f7-last">${A.card(ld.card,{})}<div class="tx"><b>${esc(S.seats[ld.seat].name)}</b> ${how} ${ld.card.k==='n'?'số <b>'+ld.card.v+'</b>':ld.card.k==='m'?'lá thưởng <b>'+G.cname(ld.card)+'</b>':'<b>'+AN[ld.card.t]+'</b>'}</div></div>`; }
-    h+=`<div class="f7-mid"><div class="f7-pile"><span class="stk">${A.back()}</span><span class="ct">Chồng rút ${S.deck.length}</span></div><div class="f7-pile"><span class="stk" style="opacity:.8">${S.disc.length?A.back():'<div class="f7c" style="border:2px dashed #ffffff55;border-radius:6px"></div>'}</span><span class="ct">Bỏ ${S.disc.length}</span></div>${last}${wide?'':'<button class="bxb" data-bx="1">BXH</button>'}</div>`;
+    if(ld&&S.step!=='roundend'){ const AN=G.AN; const how=ld.ctx==='deal'?'nhận':ld.ctx==='f3'?'lật':'rút'; last=`<div class="f7-last">${A.card(ld.card,{})}<div class="tx"><b>${esc(S.seats[ld.seat].name)}</b> ${how} ${ld.card.k==='n'?'số <b>'+ld.card.v+'</b>':ld.card.k==='m'?'<b>'+G.cname(ld.card)+'</b>':'<b>'+AN[ld.card.t]+'</b>'}</div></div>`; }
+    h+=`<div class="f7-mid"><div class="f7-pile"><span class="stk">${A.back()}</span><span class="ct">${S.deck.length}</span></div><div class="f7-pile"><span class="stk" style="opacity:.8">${S.disc.length?A.back():'<div class="f7c" style="border:2px dashed #ffffff55;border-radius:6px"></div>'}</span><span class="ct">${S.disc.length}</span></div>${last}${wide?'':'<button class="bxb" data-bx="1">BXH</button>'}</div>`;
     h+=`</div></div>`;
-    const cnt=G.counts(S), mine=ME>=0?S.P[ME]:null;
-    h+=`<div class="f7-cnt" title="Số lá còn trong chồng rút">`+cnt.map((c,v)=>`<i class="${mine&&mine.nums.some(x=>x.v===v)?'have':''} ${c?'':'zero'}" style="--c:${A.COL[v]}"><span>${v}</span><b>${c}</b></i>`).join('')+`</div>`;
-    if(mine&&mine.st==='act'&&S.phase==='play'&&S.step!=='roundend'){ const b=G.bustInfo(S,ME), pc=Math.round(b.p*100), cl=pc<=15?'lo':pc<=33?'md':'hi';
-      h+=`<div class="f7-risk">Rút thêm: nguy cơ bùng <b class="${cl}">${b.sc?'0% (có Cơ Hội Thứ Hai)':pc+'%'}</b>${b.sc?'':` <small>(${b.n}/${b.D} lá trùng)</small>`}</div>`; }
+    /* bỏ thanh đếm lá và % bùng — giao diện gọn hơn */
     if(ME>=0) h+=board(S,ME,ME,api,nw,!!(pend&&pend.ch===ME&&pend.elig.includes(ME)),mcw,W-52);
     // thanh nút
     h+='<div class="f7-dock">';
     if(myPick){ const c=pend.card; h+=`<div class="f7-pick"><h4><span class="ci">${A.card(c,{})}</span><span>Bạn rút <b>${G.AN[c.t]}</b><small>Chọn người nhận</small></span></h4><div class="opts">`
-        +pend.elig.map(i=>`<button class="tb" data-tg="${i}">${esc(S.seats[i].name)}${i===ME?' (bạn)':''} · ${G.score(S.P[i])}đ</button>`).join('')+`</div><p style="margin:8px 0 0;font-size:14px">${NOTE[c.t]}</p></div>`; }
+        +pend.elig.map(i=>`<button class="tb" data-tg="${i}">${esc(S.seats[i].name)}${i===ME?' (bạn)':''} · ${G.score(S.P[i])}đ</button>`).join('')+`</div></div>`; }
     else if(my){ const P=S.P[ME], sc=G.score(P);
-      h+=`<div class="f7-ctl"><button class="tb hit" data-act="hit">Rút thêm</button><button class="tb stay" data-act="stay" ${G.front(P)<1?'disabled':''}>Dừng · giữ ${sc}đ</button></div>`; }
+      h+=`<div class="f7-ctl"><button class="tb hit" data-act="hit">Rút</button><button class="tb stay" data-act="stay" ${G.front(P)<1?'disabled':''}>Dừng · ${sc}đ</button></div>`; }
     let hint='';
     if(S.phase==='over') hint='';
     else if(S.step==='roundend') hint='';
-    else if(pend&&!myPick) hint=`Chờ <b>${esc(S.seats[pend.ch].name)}</b> chọn người nhận ${G.AN[pend.card.t]}…`;
-    else if(S.step==='turn'&&!my) hint=`Chờ <b>${esc(S.seats[S.turn].name)}</b> quyết định…`;
-    else if(my) hint='Rút thêm hoặc dừng để giữ điểm. Trùng số là bùng!';
+    else if(pend&&!myPick) hint=`Chờ <b>${esc(S.seats[pend.ch].name)}</b> chọn…`;
+    else if(S.step==='turn'&&!my) hint=`Chờ <b>${esc(S.seats[S.turn].name)}</b>…`;
+    else if(my) hint='Trùng số là bùng!';
     h+=`<div class="f7-hint">${hint}</div></div>`;
     h+=`</div>${wide?`<aside class="f7-side">${bxh(S,ME,api)}</aside>`:''}</div>`;
     if(!wide&&showB) h+=`<div class="f7-ov" data-bx="1"><div class="rp"><div class="bxh">${bxh(S,ME,api)}</div><button class="tb" data-bx="1">Đóng</button></div></div>`;
