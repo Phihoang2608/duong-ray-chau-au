@@ -270,8 +270,21 @@ const NJUI=(()=>{
       mt=Math.max(mt,Math.ceil(p+bh+12)); }
     /* Cùng số người, cùng bề rộng thì khoảng chừa chỉ được tăng, không giảm (chùa đang rung khi bị đâm không làm bàn nhích) */
     const fk=n+'|'+w+'|'+(bs&&bs.offsetHeight===0?1:0); if(fitM.k===fk) mt=Math.max(mt,fitM.v); fitM={k:fk,v:mt};
-    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); }
+    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); fitLabels(r); }
   let fitM={k:'',v:0};
+  /* Tên dài (người thật) trên màn hẹp: đo tên từng chùa, chỗ nào chạm tên / phi tiêu / mái chùa bên cạnh thì rút ngắn tên lại (hiện "…") cho vừa khoảng trống */
+  function fitLabels(r){ const L=[...r.querySelectorAll('.nj-st>.lab>.nm')]; if(!L.length) return;
+    L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
+    const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
+    const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>0&&y>0?x:0; };
+    const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ const h=st.querySelector(':scope>.nj-hf'); if(h) obs.push({st,e:h,fx:.26,fy:.12}); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>obs.push({st,e})); });
+    for(let pass=0;pass<8;pass++){ let moved=false;
+      L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(m); let need=0;
+        L.forEach((m2,j)=>{ if(j===i) return; const o=ov(R,box(m2)); if(o&&m.offsetWidth>=m2.offsetWidth-1) need=Math.max(need,o); });
+        obs.forEach(o=>{ if(o.st===st) return; need=Math.max(need,ov(R,box(o.e,o.fx,o.fy))); });
+        if(need>0){ const sc=b.getBoundingClientRect().width/b.offsetWidth||1, cen=getComputedStyle(m.parentNode).alignItems==='center';
+          const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
+      if(!moved) break; } }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
