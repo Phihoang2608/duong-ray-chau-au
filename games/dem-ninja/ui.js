@@ -63,6 +63,33 @@ const NJUI=(()=>{
   function notes(S,ME,esc){ const L=ME>=0?(S.priv[ME]||[]):[]; if(!L.length) return '';
     const tx=x=>x.k==='house'?'Nhà của <b>'+esc(NAME(S,x.to))+'</b>: '+hn(x.h):x.k==='card'?'Lá Ninja của <b>'+esc(NAME(S,x.to))+'</b>: '+esc(NJ.cardName(x.card)):x.k==='token'?'Token của <b>'+esc(NAME(S,x.to))+'</b>: '+x.v+' điểm':x.k==='got'?'Bạn nhận token '+x.v+' điểm':x.k==='gd'?'Chồng bài bỏ: '+x.cards.map(c=>esc(NJ.cardName(c))).join(', '):'';
     return '<details class="dd-lg" open><summary>Điều bạn biết (riêng bạn)</summary>'+L.slice().reverse().map(x=>'<p>'+tx(x)+'</p>').join('')+'</details>'; }
+
+  const flyT={};
+  function table(S,ME,esc,km,T,showAll){
+    const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
+    let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
+      const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
+      if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
+      const act=(night&&S.sub==='resolve'&&S.cur&&S.cur.seat===i)||(night&&S.sub==='react'&&S.react&&S.react.tg===i); if(act) cl.push('act');
+      const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)) l1.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
+      if(dead) l1.push('<i class="bad">Đã chết</i>');
+      if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
+      const hc=night&&S.hand[i]?S.hand[i].length:0;
+      const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
+      return '<div class="nj-st '+cl.join(' ')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'><div class="zb"></div>'+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+'<i class="tk">● '+S.tok[i].length+'</i></div>'; }).join('');
+    /* bài đã đánh ra giữa bàn */
+    let played='';
+    if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
+      played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
+        const a2=Math.PI/2+((e.seat-base+N)%N)/N*Math.PI*2, sx=50+43*Math.cos(a2), sy=50+43*Math.sin(a2);
+        const tx=50+(k-(n-1)/2)*step, ty=42+(k%2?3:-2), rot=(k-(n-1)/2)*6;
+        const fl=el<1000?' fly" style="--sx:'+sx.toFixed(1)+'%;--sy:'+sy.toFixed(1)+'%;animation-delay:'+(-el)+'ms;':'" style="';
+        const state=k<S.qi?' done':(k===S.qi?' now':'');
+        return '<div class="nj-pl'+state+fl+'left:'+tx.toFixed(1)+'%;top:'+ty.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;--pw:'+w+'px;z-index:'+(k+1)+'">'+A.chip(e.card,'mini')+'<u style="background:'+DD.col(S,e.seat)+'">'+esc(S.seats[e.seat].name.charAt(0).toUpperCase())+'</u></div>'; }).join(''); }
+    const L=S.disc.length;
+    const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
+    const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
+    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+played+seatsH+'</div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
@@ -71,18 +98,11 @@ const NJUI=(()=>{
     const myH=ME>=0?S.kn[ME]:null;
     let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,myH?'<button class="dd-chip" data-house="1" style="--c1:'+A.HC[myH[0]][0]+';--c2:'+A.HC[myH[0]][1]+'">'+A.IC[myH[0]]+'<span>'+hn(myH)+'</span></button>':'');
     h+=DD.note(esc,(S.pub[0]||S.lg[0]||''),S.pub[1]&&!over?S.pub[1]:'');
+    const showAll=S.stage==='reveal'||S.stage==='between'||over;
+    h+=table(S,ME,esc,km,T,showAll);
     h+=panel(S,ME,esc); h+=notes(S,ME,esc);
     if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
     if(ME>=0&&S.tok[ME].length) h+='<div class="nj-hand"><b>Token Honor của bạn</b><div>'+S.tok[ME].map(v=>'<span class="nj-tk">'+v+'</span>').join('')+'<span class="nj-sum">Tổng '+NJ.tot(S,ME)+' / '+NJ.WIN+'</span></div></div>';
-    const showAll=S.stage==='reveal'||S.stage==='between'||over;
-    h+='<div class="dd-grid">'+S.seats.map((p,i)=>{ const tg=[]; const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
-      if(i===ME) tg.push('<i class="me">Bạn</i>'); if(dead&&!showAll) tg.push('<i class="bad">Đã chết</i>');
-      const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)) tg.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
-      if(showAll&&dead) tg.push('<i class="bad">Đã chết</i>');
-      if(S.res&&S.res.gain&&S.res.gain[i]&&showAll) tg.push('<i class="ok">+1 token</i>');
-      tg.push('<i>'+S.tok[i].length+' token</i>');
-      if(S.stage==='night'&&S.sub==='resolve'&&S.cur&&S.cur.seat===i) tg.push('<i class="blu">Đang dùng bài</i>');
-      return '<div class="dd-p '+(can?'can':'')+(sel.includes(i)?' sel':'')+(i===ME?' me':'')+(dead?' dead':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+DD.av(S,i,esc)+'<b>'+esc(p.name)+'</b><div class="tg">'+tg.join('')+'</div></div>'; }).join('')+'</div>';
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     h+=DD.dock();
