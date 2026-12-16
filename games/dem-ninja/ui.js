@@ -280,7 +280,8 @@ const NJUI=(()=>{
     L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
     const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
     const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>0&&y>0?x:0; };
-    const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ const h=st.querySelector(':scope>.nj-hf'); if(h) obs.push({st,e:h,fx:.26,fy:.12}); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>obs.push({st,e})); });
+    const vis=e=>{ const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>.05&&e.getClientRects().length; };
+    const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ st.querySelectorAll(':scope>.nj-hf').forEach(h=>{ if(vis(h)) obs.push({st,e:h,fx:.26,fy:.12}); }); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>{ if(vis(e)) obs.push({st,e}); }); });
     for(let pass=0;pass<8;pass++){ let moved=false;
       L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(m); let need=0;
         L.forEach((m2,j)=>{ if(j===i) return; const o=ov(R,box(m2)); if(o&&m.offsetWidth>=m2.offsetWidth-1) need=Math.max(need,o); });
