@@ -17,5 +17,5 @@ const Q=+(q.get('q')||0); if(Q){ S.sub='resolve'; S.queue=Array.from({length:Q},
 NJUI.render(S,0,api);
 if(K>=0&&!H&&ST==='night') setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
   const t0=Date.now();
-  if(F!=null) setTimeout(()=>{ const ft=t0+(+F); Date.now=()=>ft; const st=document.createElement('style'); st.textContent='.nj-sw,.nj-sw::before,.nj-ht,.nj-ht>i,.nj-bl,.nj-st.hit .nj-hf,.nj-st.hit .av,.nj-bn{animation-play-state:paused!important}'; document.head.appendChild(st); window.setTimeout=()=>0; NJUI.render(S,0,api); document.title='frozen '+F; },+F); },400);
+  if(F!=null) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title='frozen '+F; },+F); },400);
 </script><script src="_dbg.js?v=7"></script></body></html>

@@ -123,8 +123,8 @@ const NJUI=(()=>{
       let kx=50, ky=50;
       if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
       const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
-      const swH='<div class="nj-sw" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
-      const blH=el>HIT?'<div class="nj-ht" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms"><i></i><i></i></div><img class="nj-bl" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
+      const swH='<div class="nj-sw" data-an="1" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
+      const blH=el>HIT?'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
       return swH+blH; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
@@ -233,9 +233,14 @@ const NJUI=(()=>{
         let f=null; for(let j=i+1;j<a.childNodes.length;j++){ if(same(a.childNodes[j],nb)){ f=a.childNodes[j]; break; } }
         if(f){ a.insertBefore(f,na); na=f; } else { a.insertBefore(nb.cloneNode(true),na); continue; } }
       if(na.nodeType!==1){ if(na.nodeValue!==nb.nodeValue) na.nodeValue=nb.nodeValue; continue; }
+      /* Kiếm, vệt máu, loé chém đang chạy: giữ nguyên, không đổi animation-delay (đổi sẽ làm hiệu ứng nhảy cóc tới cuối) */
+      if(na.hasAttribute('data-an')&&na.getAttribute('data-v')===nb.getAttribute('data-v')&&na.getAttribute('data-k')===nb.getAttribute('data-k')) continue;
       const det=na.nodeName==='DETAILS', fit=na.hasAttribute('data-fit');
       for(const at of [...na.attributes]){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; if(!nb.hasAttribute(n)) na.removeAttribute(n); }
-      for(const at of nb.attributes){ const n=at.name; if(det&&n==='open') continue; if(na.getAttribute(n)!==at.value) na.setAttribute(n,at.value); }
+      for(const at of nb.attributes){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; let v=at.value;
+        /* Chùa đang rung (--hd): giữ độ trễ cũ để cú rung chạy trọn */
+        if(n==='style'){ const o=na.getAttribute('style')||'', m=o.match(/--hd:[^;]*/); if(m&&v.indexOf('--hd:')>=0) v=v.replace(/--hd:[^;]*/,m[0]); }
+        if(na.getAttribute(n)!==v) na.setAttribute(n,v); }
       /* ô thu gọn: giữ trạng thái người chơi bấm mở/đóng, chỉ đổi khi game muốn mở hay đóng khác lần trước */
       if(det){ const w=nb.hasAttribute('open'); if(na.__o!==w){ na.__o=w; na.open=w; } }
       morph(na,nb); }
