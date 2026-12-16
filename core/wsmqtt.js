@@ -7,8 +7,11 @@
   // Máy chủ riêng tự bật khi đã chạy: kiểm tra /health ngầm, lần tải trang sau mới dùng (để không bao giờ làm chậm/hỏng trang)
   const HOST = 'https://1van-server.phialeister.workers.dev';
   let okAt = 0; try { okAt = +localStorage.getItem('pbg-srv-ok') || 0; } catch (e) {}
-  if (!window.PBG_SERVER_WS && !/[?&]noserver/.test(location.search)) {
-    try { fetch(HOST + '/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { try { if (j && j.ok) localStorage.setItem('pbg-srv-ok', String(Date.now())); else localStorage.removeItem('pbg-srv-ok'); } catch (e) {} }).catch(() => { try { localStorage.removeItem('pbg-srv-ok'); } catch (e) {} }); } catch (e) {}
+  // Máy chủ chưa chạy thì lần kiểm tra hỏng sẽ hiện lỗi đỏ (CORS) trong trình duyệt: hỏng rồi thì 1 ngày sau mới thử lại
+  let failAt = 0; try { failAt = +localStorage.getItem('pbg-srv-fail') || 0; } catch (e) {}
+  const bad = () => { try { localStorage.removeItem('pbg-srv-ok'); localStorage.setItem('pbg-srv-fail', String(Date.now())); } catch (e) {} };
+  if (!window.PBG_SERVER_WS && !/[?&]noserver/.test(location.search) && Date.now() - failAt > 24 * 3600e3) {
+    try { fetch(HOST + '/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { try { if (j && j.ok) { localStorage.setItem('pbg-srv-ok', String(Date.now())); localStorage.removeItem('pbg-srv-fail'); } else bad(); } catch (e) {} }).catch(bad); } catch (e) {}
   }
   const SERVER = window.PBG_SERVER_WS || ((Date.now() - okAt < 6 * 3600e3) ? HOST.replace(/^https/, 'wss') + '/ws' : '');
   window.PBG_WS = SERVER;
