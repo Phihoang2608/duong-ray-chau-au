@@ -932,7 +932,7 @@ const THUMBS={
   'nha-doc-tai':big=>`<img class="wide" src="games/nha-doc-tai/assets/${big?'cover':'thumb'}.jpg?v=3" alt="Bí Mật Của Nhà Độc Tài" loading="${big?'eager':'lazy'}" decoding="async">`,
   'dem-ninja':big=>`<img class="wide" src="games/dem-ninja/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Đêm Của Những Ninja" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ma-soi':big=>`<img class="wide" src="games/ma-soi/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Ma Sói" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'da-quy':big=>big?`<video class="wide" src="games/da-quy/assets/teaser.mp4?v=6" poster="games/da-quy/assets/cover-16x9.jpg?v=2" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/da-quy/assets/teaser.mp4?v=6" poster="games/da-quy/assets/thumb-16x9.jpg?v=2" muted loop playsinline preload="none" disablepictureinpicture></video>`,
+  'da-quy':big=>big?`<video class="wide" src="games/da-quy/assets/teaser.mp4?v=5" poster="games/da-quy/assets/cover-16x9.jpg?v=2" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/da-quy/assets/teaser.mp4?v=5" poster="games/da-quy/assets/thumb-16x9.jpg?v=2" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'lat-7':big=>`<img class="wide" src="games/lat-7/assets/${big?'cover':'thumb'}.jpg?v=2" alt="Lật 7" loading="${big?'eager':'lazy'}" decoding="async">`,
   'ganh-xiec':big=>big?`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/cover.jpg?v=9" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/thumb.jpg?v=9" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'cover':'thumb'}.jpg?v=8" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -1106,7 +1106,7 @@ function openTeaser(id){
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('on')) close(); });
   }
   const v=ov.querySelector('video');
-  v.src='games/'+id+'/assets/teaser.mp4?v=6';
+  v.src='games/'+id+'/assets/teaser.mp4?v=5';
   ov.querySelector('#tsrNm').textContent=g?g.title:'';
   ov.classList.add('on');
   v.play().catch(()=>{});
@@ -1582,7 +1582,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     if(P&&P.user){ const nm=(P.prof&&P.prof.name)||P.user.email||'?', pr=P.prof||{};
       if(pr.av){ lbl.innerHTML='<img src="'+pr.av+'" alt="">'; } else { lbl.textContent=(nm[0]||'?').toUpperCase(); }
       if(P.prog&&P.prog.rtier){ const T=P.prog.rtier(P.prog.G()); if(T&&T.badge){ rk.src=T.badge; rk.hidden=false; } else rk.hidden=true; }
-    } else { lbl.textContent='?'; rk.hidden=true; }
+    } else { lbl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'; rk.hidden=true; }
   }
   setInterval(syncAv,1500); syncAv();
   document.getElementById('mbAv').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
