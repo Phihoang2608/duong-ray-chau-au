@@ -46,8 +46,10 @@ const NJUI=(()=>{
     if(st==='draft1'||st==='draft2'){ const L=st==='draft1'?S.d1[ME]:S.d2[ME];
       if(!acts||!L.length) return DD.pn('Bạn đã chọn xong. Chờ mọi người ('+(st==='draft1'?S.keep.filter(x=>x!=null).length:Object.keys(S.pk).length)+'/'+S.N+')…','info');
       return DD.pn('<h4>'+(st==='draft1'?'Chọn 1 lá giữ lại':'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn')+'</h4><div class="nj-bk">'+L.map((x,i)=>'<button class="nj-cdb" data-pick="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div>'); }
-    if(st==='reveal') return DD.pn('<p>'+esc(S.res.why)+'</p>','');
-    if(st==='between') return DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
+    /* Đợt 6: câu ai thắng vòng đã hiện ở thanh tin trên bàn thì không lặp lại ở khung dưới */
+    const dup=S.res&&S.pub&&S.pub[0]===S.res.why;
+    if(st==='reveal') return dup?'':DD.pn('<p>'+esc(S.res.why)+'</p>','');
+    if(st==='between') return dup?DD.pn('Vòng mới sắp bắt đầu.','info'):DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
     if(st==='night'){ const sub=S.sub, p=NJ.PH[S.ph];
       if(sub==='choose'){ if(S.skip) return DD.pn('Không ai có lá '+NJ.PN[p]+'. Chuyển pha…','sleep');
         if(!acts){ const mine=S.hand[ME].some(c=>NJ.kind(c)===p); return DD.pn(mine&&S.dec[ME]?'Bạn đã chọn. Chờ mọi người…':'Bạn không có lá '+NJ.PN[p]+'. Chờ pha này kết thúc…','sleep'); }
