@@ -40,6 +40,18 @@
   .pbg-av.sm{width:30px;height:30px;font-size:16px;border-width:1px}
   .pbg-nm{font-weight:bold;font-size:17px;color:#ffe08a}.pbg-sub{font-size:12px;opacity:.75}
   .pbg-x{margin-left:auto;background:none;border:none;color:#f6e3a6;font-size:24px;cursor:pointer}
+  .pbg-pin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:8px 10px 0;max-height:72px;background:linear-gradient(90deg,rgba(255,224,138,.12),rgba(255,224,138,.04));border:1px solid rgba(255,224,138,.35);border-radius:10px;cursor:pointer;color:#ffe08a;font:bold 12.5px "Times New Roman",serif;text-align:left;width:calc(100% - 20px)}
+  .pbg-pin:hover{background:linear-gradient(90deg,rgba(255,224,138,.22),rgba(255,224,138,.08));border-color:#ffe08a}
+  .pbg-pin .pbg-pin-l{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1}
+  .pbg-pin .pbg-pin-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;font-size:11.5px}
+  .pbg-pin img{border-radius:50%}
+  .pbg-pin .pn-nm{font-weight:bold;white-space:nowrap}
+  .pbg-pin .pn-bar{display:inline-block;width:60px;height:5px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden}
+  .pbg-pin .pn-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd37a,#ffb03c);border-radius:999px}
+  .pbg-pin .pn-xu{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.3);padding:2px 7px;border-radius:999px;font-weight:bold}
+  .pbg-pin .pn-ms{opacity:.85}
+  .pbg-pin .pn-gift{background:#FF8A1E;color:#fff;padding:3px 9px;border-radius:999px;font-weight:bold;animation:pbgPinPul 1.4s infinite}
+  @keyframes pbgPinPul{50%{transform:scale(1.05)}}
   .pbg-tabs{display:flex;gap:2px;padding:8px 8px 0}
   .pbg-tabs button{flex:1;padding:7px 2px;border:1px solid rgba(201,162,78,.5);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(0,0,0,.25);color:#e9d9b0;font:bold 13px "Times New Roman",serif;cursor:pointer;position:relative}
   .pbg-tabs button.on{background:#5e1730;color:#ffe08a}
@@ -378,7 +390,7 @@
     else { if(rail) rail.classList.remove('docked'); document.body.appendChild(d); d.classList.remove('dock','open');
       if(hub&&HUBHOME){ hub.style.display=''; HUBHOME.p.insertBefore(hub,HUBHOME.n&&HUBHOME.n.parentNode===HUBHOME.p?HUBHOME.n:null); } if(TAB==='rank') TAB='on'; } }
   (DOCKMQ.addEventListener?DOCKMQ.addEventListener('change',()=>{ dockSync(); drawDr(); }):DOCKMQ.addListener(()=>{ dockSync(); drawDr(); }));
-  function openDr(t){ if(t) TAB=t; dockSync(); $('#pbg-dr').classList.add('open'); if(!DOCKED) $('#pbg-dim').classList.add('open'); drawDr(); }
+  function openDr(t){ if(t==='me'){ if(window.openMePage){ window.openMePage(); return; } t='fr'; } if(t) TAB=t; dockSync(); $('#pbg-dr').classList.add('open'); if(!DOCKED) $('#pbg-dim').classList.add('open'); drawDr(); }
   function closeDr(){ if(DOCKED) return; $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
   P.open=openDr; P.drawDr=()=>drawDr();
   function incoming(){ return Object.values(P.friends).filter(f=>f.status==='incoming'); }
@@ -409,9 +421,26 @@
     else if(TAB==='quest'){ body=P.prog&&P.prog.questHTML?P.prog.questHTML():'<div class="pbg-empty">Đang tải…</div>'; }
     else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
     const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
-    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
-      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button>${DOCKED?'':`<button data-t="me" class="${TAB==='me'?'on':''}">Tôi</button>`}<button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
+    // Thẻ ghim tóm tắt (Rank/xu/nhiệm vụ/quà) — click để mở trang "Tôi"
+    let pinned='';
+    try{
+      if(P.user&&P.prog&&P.prog.G){
+        const g=P.prog.G()||{}, T=P.prog.rtier?P.prog.rtier(g):null, h=P.prog.habit&&P.prog.habit(), Q=P.prog.QUESTS||[];
+        const es=Math.min(100,Math.floor((g.rk&&g.rk.es)||0));
+        const t=new Date().toISOString().slice(0,10); const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
+        const total=Array.isArray(Q)?Math.min(3,Q.length):0; let ok=0; if(total) Q.slice(0,total).forEach(q=>{ if(done[q.id]) ok++; });
+        const hasGift = h && (h.qr===undefined ? !h.qdone : h.qr!==0);
+        pinned = `<button class="pbg-pin" data-pin-me type="button" aria-label="Mở trang Tôi">
+          <div class="pbg-pin-l">${T&&T.badge?`<img src="${esc(T.badge)}" alt="" width="28" height="28">`:''}<span class="pn-nm">${esc(T?T.full:'')}</span><span class="pn-bar"><i style="width:${es}%"></i></span><span class="pn-xu"><img src="brand/ic/i-coin.webp" alt="" width="14" height="14">${(g.xu||0)}</span></div>
+          <div class="pbg-pin-r"><span class="pn-ms">Nhiệm vụ hôm nay ${ok}/${total}</span>${hasGift?`<span class="pn-gift">🎁 Quà hằng ngày</span>`:''}</div>
+        </button>`;
+      }
+    }catch(e){ pinned=''; }
+    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-pin-me class="lo" type="button">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
+      ${pinned}
+      <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
+    d.querySelectorAll('[data-pin-me]').forEach(b=>b.onclick=()=>{ if(typeof closeDr==='function') closeDr(); if(window.openMePage) window.openMePage(); });
     const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     if(TAB==='fr'&&P.prog&&P.prog.fsLoad&&!d._fsq){ d._fsq=1; P.prog.fsLoad().then(()=>{ d._fsq=0; }); }
     if(TAB==='quest'&&P.prog&&P.prog.questBind) P.prog.questBind(d);
