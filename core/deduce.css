@@ -294,3 +294,13 @@ body[data-th="ninja"] .dd-note{margin:6px 0;padding:4px 10px}
 .nj-r .nj-hand .njc{--w:84px}
 .nj-r .dd-pn .njc,.nj-r .dd-pn .njh{--w:96px}
 }
+/* Hiệu ứng chém */
+.nj-sl{position:absolute;width:30%;aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:30;pointer-events:none;animation:njslw 1.5s linear both}
+.nj-sl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #ff2a2a)}
+.nj-sl path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:130;stroke-dashoffset:130}
+.nj-sl path.a{animation:njcut .28s .05s ease-out forwards}
+.nj-sl path.b{animation:njcut .28s .28s ease-out forwards;stroke:#ff4a4a}
+.nj-sl i{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(#ff3b3b99,#ff3b3b00 70%);opacity:0;animation:njfl .5s .05s ease-out}
+@keyframes njcut{to{stroke-dashoffset:0}}
+@keyframes njfl{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@keyframes njslw{0%,70%{opacity:1}100%{opacity:0}}
