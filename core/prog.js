@@ -885,19 +885,13 @@
     </div>`; }
 
   /* ---------- TRANG NHIỆM VỤ: 3 section các thanh nhiệm vụ đẹp ---------- */
-  // emoji cho từng ID nhiệm vụ
-  const QS_IC={
-    q1:'1f3b2', q2:'1f3c6', q3:'1f465',   // cốt lõi: xúc xắc / cúp / 2 người
-    d_p3:'1f3b2', d_p5:'1f3b2', d_w2:'1f947', d_o2:'1f310', d_ow1:'26a1', d_g2:'1f3af', d_g3:'1f3af', d_l1:'23f3',
-    w_p15:'1f3b2', w_w7:'1f3c6', w_o6:'1f310', w_g4:'1f3af', w_d5:'1f4c5'
-  };
   const QS_CLS={
     q1:'qc6', q2:'qc9', q3:'qc3',
     d_p3:'qc6', d_p5:'qc6', d_w2:'qc9', d_o2:'qc3', d_ow1:'qc5', d_g2:'qc4', d_g3:'qc4', d_l1:'qc2',
     w_p15:'qc6', w_w7:'qc9', w_o6:'qc3', w_g4:'qc4', w_d5:'qc1'
   };
-  function qsIcon(id,size){ size=size||44; const code=QS_IC[id]||'2728', cls=QS_CLS[id]||'qc6';
-    return `<span class="fs-bdg ${cls}" style="width:${size}px;height:${size}px;flex-shrink:0"><img src="${FS_TW}${code}.png" alt="" loading="lazy" width="${Math.round(size*0.6)}" height="${Math.round(size*0.6)}"></span>`; }
+  // dải màu dọc bên trái thay cho icon (lớp qsl-qcN)
+  function qsCls(id){ return 'qsl-'+(QS_CLS[id]||'qc6'); }
 
   function qsPageHTML(){
     if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem nhiệm vụ.</div>`;
@@ -909,8 +903,7 @@
     const bar=(p,t)=>`<div class="qsp-bar"><i style="width:${Math.min(100,Math.round(p*100/t))}%"></i></div>`;
 
     // Thanh nhiệm vụ cốt lõi (tự nhận)
-    const coreRow=c=>`<div class="qsp-row ${c.ok?'done':''}">
-      ${qsIcon(c.id,50)}
+    const coreRow=c=>`<div class="qsp-row ${qsCls(c.id)} ${c.ok?'done':''}">
       <div class="qsp-b">
         <div class="qsp-t"><b>${esc(c.n)}</b>${c.ok?'<span class="qsp-tag ok">✓ Đã xong</span>':'<span class="qsp-tag auto">Tự nhận</span>'}</div>
         <div class="qsp-rw">+${c.xp} EXP · +${c.xu} xu · ✦${c.es}</div>
@@ -919,8 +912,7 @@
     </div>`;
 
     // Thanh nhiệm vụ ngày/tuần
-    const msRow=v=>`<div class="qsp-row ${v.got?'done':v.done?'rdy':''}">
-      ${qsIcon(v.id,50)}
+    const msRow=v=>`<div class="qsp-row ${qsCls(v.id)} ${v.got?'done':v.done?'rdy':''}">
       <div class="qsp-b">
         <div class="qsp-t"><b>${esc(v.n)}</b>${v.got?'<span class="qsp-tag ok">✓ Đã nhận</span>':v.done?`<button class="qsp-go" data-mc="${v.id}">Nhận thưởng</button>`:`<span class="qsp-tag pg">${v.p}/${v.t}</span>`}</div>
         <div class="qsp-rw">+${v.xp} EXP · +${v.xu} xu · ✦${v.es}</div>
@@ -929,24 +921,24 @@
     </div>`;
 
     return `<div class="qsp-sum">
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">🎯</span><div class="qsp-sum-b"><b>Nhiệm vụ cốt lõi</b><small>${coreDone}/3 xong hôm nay · tự nhận khi chơi</small></div></div>
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">📅</span><div class="qsp-sum-b"><b>Nhiệm vụ ngày</b><small>${dDone}/3 đã nhận · đổi lúc 0 giờ</small></div></div>
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">🗓</span><div class="qsp-sum-b"><b>Nhiệm vụ tuần</b><small>${wDone}/5 đã nhận · đổi thứ Hai</small></div></div>
+      <div class="qsp-sum-row"><span class="qsp-sum-ic">🎯</span><div class="qsp-sum-b"><b>Nhiệm vụ cốt lõi</b><small>${coreDone}/3</small></div></div>
+      <div class="qsp-sum-row"><span class="qsp-sum-ic">📅</span><div class="qsp-sum-b"><b>Nhiệm vụ ngày</b><small>${dDone}/3</small></div></div>
+      <div class="qsp-sum-row"><span class="qsp-sum-ic">🗓</span><div class="qsp-sum-b"><b>Nhiệm vụ tuần</b><small>${wDone}/5</small></div></div>
     </div>
     <div class="qsp-sec">
-      <div class="qsp-h">Cốt lõi hôm nay <small>·  tự nhận khi hoàn thành</small></div>
+      <div class="qsp-h">Cốt lõi <small>${coreDone}/3</small></div>
       ${core.map(coreRow).join('')}
     </div>
     <div class="qsp-sec">
-      <div class="qsp-h">Mỗi ngày <small>· ${dDone}/3 nhận · đổi lúc 0 giờ</small></div>
+      <div class="qsp-h">Mỗi ngày <small>${dDone}/3</small></div>
       ${M.d.map(msRow).join('')}
     </div>
     <div class="qsp-sec">
-      <div class="qsp-h">Mỗi tuần <small>· ${wDone}/5 nhận · đổi thứ Hai</small></div>
+      <div class="qsp-h">Mỗi tuần <small>${wDone}/5</small></div>
       ${M.w.map(msRow).join('')}
       <div class="qsp-wb ${M.wb.got?'got':M.wb.ready?'rdy':''}">
         <span class="qsp-wb-ic">🎁</span>
-        <div class="qsp-wb-b"><b>Thưởng trọn bộ tuần</b><small>Xong cả 5 nhiệm vụ tuần</small>
+        <div class="qsp-wb-b"><b>Thưởng trọn bộ tuần</b>
           <div class="qsp-wb-rw">+${W_BONUS[0]} EXP · +${W_BONUS[1]} xu · ✦${W_BONUS[2]}</div></div>
         ${M.wb.got?'<span class="qsp-tag ok">✓ Đã nhận</span>':M.wb.ready?'<button class="qsp-go lg" data-mb="1">Nhận</button>':`<span class="qsp-tag pg">${wDone}/5</span>`}
       </div>

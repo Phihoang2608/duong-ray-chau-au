@@ -995,6 +995,10 @@ body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
 /* Thanh 1 nhiệm vụ */
 .qsp-row{display:flex;gap:12px;align-items:center;padding:12px;margin-bottom:10px;background:linear-gradient(180deg,#F5F9FF,#EAF2FF);border:1.5px solid #D4E2F5;border-radius:14px;transition:transform .12s}
 .qsp-row:last-child{margin-bottom:0}
+.qsp-row{position:relative;overflow:hidden;padding-left:20px;--qsl:#2A6ED4}
+.qsp-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--qsl)}
+.qsp-row.qsl-qc1{--qsl:#4F9838}.qsp-row.qsl-qc2{--qsl:#E07A12}.qsp-row.qsl-qc3{--qsl:#0E8C6B}.qsp-row.qsl-qc4{--qsl:#C83A63}.qsp-row.qsl-qc5{--qsl:#D4481C}.qsp-row.qsl-qc6{--qsl:#2A6ED4}.qsp-row.qsl-qc9{--qsl:#D4A520}
+.qsp-row.done{--qsl:#A9B7CB}
 .qsp-row:hover{transform:translateX(2px)}
 .qsp-row.rdy{background:linear-gradient(180deg,#FFF9E8,#FFF0C6);border-color:#E8BE5A;box-shadow:0 3px 10px rgba(200,140,40,.2);animation:qspPulse 2s ease-in-out infinite}
 .qsp-row.done{background:#F0F4FB;border-color:#DFE6F1;opacity:.68}
