@@ -84,7 +84,7 @@ const NJUI=(()=>{
        CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
     /* Cột trái, cột phải: x = GIỮA dải đỏ hai bên (đo pixel: dải trái x 133→225 px ⇒ giữa 13.3%; dải phải x 1118→1210 px ⇒ giữa 86.6%) */
     /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1108): (1344×1344): dải đỏ trên y 68→158 ⇒ giữa 8.4%, dải dưới y 1186→1275 ⇒ giữa 91.5% */
-    const PORT=isPort(), xL=0.133, xR=0.867, yT=PORT?0.084:0.149, yB=PORT?0.915:0.849;
+    const PORT=isPort(), xL=PORT?0.15:0.133, xR=PORT?0.85:0.867, yT=PORT?0.084:0.149, yB=PORT?0.915:0.849;
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
@@ -162,7 +162,7 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     /* Bỏ chữ pha/vòng giữa bàn: thanh tiêu đề trên cùng đã ghi rồi */
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb" data-fit="1"><div class="nj-ring" data-fit="1" data-port="'+(PORT?1:0)+'" data-yt="'+yT+'" data-sc="'+SC+'" data-n="'+N+'" data-top="'+(LY.t>0?1:0)+'">'+(PORT?A.TBLP:A.TBL)+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring" data-fit="1" data-port="'+(PORT?1:0)+'" data-yt="'+yT+'" data-sc="'+SC+'" data-n="'+N+'" data-top="'+(LY.t>0?1:0)+'">'+(PORT?A.TBLP:A.TBL)+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;

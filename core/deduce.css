@@ -648,6 +648,7 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .nj-ring[data-port="1"]{aspect-ratio:1/1}
 .nj-ring[data-port="1"] .nj-pile{left:50%;top:31%}
 @media(max-width:700px){
+  body.dd-slim .nj-tb[data-port="1"]{width:112%!important;margin-left:-6%!important;margin-right:-6%!important}
   body.dd-slim .nj-ring[data-port="1"] .nj-pl{width:calc(var(--pw)*var(--k,1)*.95)}
   body.dd-slim .nj-ring[data-port="1"] .nj-pl .njc{--w:calc(var(--pw)*var(--k,1)*.95)}
 }
