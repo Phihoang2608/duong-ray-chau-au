@@ -557,8 +557,12 @@ body.dd-slim .dd-md .dd-b{margin-top:4px}
 .nj-st.eT,.nj-st.eB{margin-top:calc(-97px - 61px*var(--sc,1)*var(--k,1))}
 /* Tên + chip giữ cỡ chữ đọc được khi chùa co theo bàn nhỏ */
 .nj-st>.lab{transform:translateX(-50%) scale(var(--ik,1));transform-origin:50% 0}
-/* Hàng dưới: tên + chip + phi tiêu xếp NGANG, căn giữa ngay trên dải đỏ (chân chùa) để không tràn ra ngoài bàn */
-.nj-st.eB>.lab{top:158px;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:3px;width:max-content;transform:translate(-50%,-50%) scale(var(--ik,1));transform-origin:50% 50%}
-.nj-st.eB>.lab>i.tk{margin-top:0;min-width:0}
-.nj-st.eB>.lab>i.tk .nj-shu-img{width:26px;height:26px}
+/* Hàng dưới: tên + chip căn giữa NGAY TRÊN dải đỏ (chân chùa) để không tràn ra ngoài bàn;
+   phi tiêu (điểm Honor) đặt sát góc phải chân chùa, không làm label rộng ra đè người bên cạnh */
+.nj-st.eB>.lab{top:158px;gap:1px;transform:translate(-50%,-50%) scale(var(--ik,1));transform-origin:50% 50%}
+.nj-st.eB>.lab>i.tk{position:absolute;left:50%;bottom:100%;margin:0 0 -4px 34px;min-width:0}
+.nj-st.eB>.lab>i.tk .nj-shu-img{width:28px;height:28px}
+/* Chồng bài bỏ: co theo bàn, đặt lệch phải chùa của bạn để không bị chùa che */
+.nj-pile{left:60%;top:69%;transform:scale(var(--k,1))}
+.nj-pile small{font-size:calc(10px*var(--ik,1))}
 /* Khi scale, giữ title (tooltip) vị trí; scale tất cả child cùng */
