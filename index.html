@@ -908,7 +908,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 
 /* Lối tắt */
 .me-sh{display:flex;flex-direction:column;gap:8px}
-.me-sh-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.me-sh-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;text-decoration:none}
 .me-sh-row:hover{border-color:var(--orange);background:#FFF8F0}
 .me-sh-row b{flex:1;font:700 14.5px var(--body)}
 .me-sh-row .me-ar{font-size:22px;color:var(--slate);line-height:1}
@@ -951,7 +951,6 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
     <div class="rail-foot">
       <button class="rail-btn" data-nav="app" data-pbg-app><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/></svg><span>Tải app về máy</span></button>
       <button class="rail-btn" data-nav="profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Hồ sơ cá nhân</span></button>
-      <div class="legal"><a href="chinh-sach-rieng-tu.html">Quyền riêng tư</a><a href="xoa-du-lieu.html">Xóa dữ liệu</a></div>
     </div>
   </aside>
 
@@ -1157,6 +1156,8 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
             <button class="me-sh-row" data-mepg="shop"><img src="brand/ic/i-coin.webp" width="22" height="22" alt=""><b>Shop vật phẩm</b><span class="me-ar">›</span></button>
             <button class="me-sh-row" data-mepg="wardrobe"><img src="brand/ic/i-avatar.webp" width="22" height="22" alt=""><b>Tủ đồ</b><span class="me-ar">›</span></button>
             <button class="me-sh-row" data-mepg="rank"><img src="brand/ic/i-trophy.webp" width="22" height="22" alt=""><b>Rank &amp; thành tích</b><span class="me-ar">›</span></button>
+            <a class="me-sh-row" href="chinh-sach-rieng-tu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/></svg><b>Quyền riêng tư</b><span class="me-ar">›</span></a>
+            <a class="me-sh-row" href="xoa-du-lieu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg><b>Xóa dữ liệu</b><span class="me-ar">›</span></a>
           </div>
         </section>
       </div>
