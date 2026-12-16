@@ -5,7 +5,7 @@
 <script>
 /* Trang thử: dựng ván ở pha đêm, rồi cho người K giết người V để xem kiếm đâm. ?n=6&k=2&v=4&f=700 (f: dừng hình ở ms thứ f) */
 const q=new URLSearchParams(location.search), N=+(q.get('n')||6), K=+(q.get('k')||2), V=+(q.get('v')||4), F=q.get('f'), C=q.get('c')||'shi';
-const names=['Phi Hoàng','Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'];
+const names=q.get('ln')?['Hoàng Dương Phi','Nguyễn Thị Phương Anh','Trần Minh Khôi','Lê Hoàng Bảo Ngọc','Phạm Quốc Trung','Võ Thanh Hương','Đặng Gia Huy','Bùi Ngọc Minh Thư','Đỗ Khánh Linh','Huỳnh Tấn Phát']:['Phi Hoàng','Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'];
 let t=Date.now(); const S=NJ.newGame(names.slice(0,N).map((n,i)=>({name:n,bot:i>0,lvl:'easy'})),t);
 const H=q.get('h'); if(H){ S.house[0]=H; S.kn[0]=H; }
 const ST=q.get('st')||'night', RD=+(q.get('r')||1);
@@ -21,4 +21,4 @@ NJUI.render(S,0,api);
 if(K>=0&&!H&&ST==='night') setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
   const t0=Date.now();
   if(F!=null) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title="frozen "+F; },+F); },+(q.get("d")||400));
-</script><script src="_dbg.js?v=8"></script></body></html>
+</script><script src="_dbg.js?v=9"></script></body></html>
