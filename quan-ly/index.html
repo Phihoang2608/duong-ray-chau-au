@@ -714,7 +714,7 @@ function viewCmp(){
   const TS=new Set(S.sales.map(r=>{const k=String(r.name||"").trim().toLowerCase();return ALIAS[k]||k}));
   const inT=n=>ui.cAll||TS.has(String(n||"").trim().toLowerCase());
   const CM=D.cmp.filter(x=>inT(x.name)),DXI=BUILTIN_DX.items.filter(x=>ui.cAll||(x.key&&inT(x.key)));
-  const only=`<label class="chk" style="margin:0;white-space:nowrap"><input type="checkbox" id="cOnly" ${ui.cAll?"":"checked"}> Chỉ game có trong chuyến</label>`;
+  const only=`<label class="chk" style="margin:0;white-space:nowrap;position:relative;cursor:pointer"><input type="checkbox" id="cOnly" ${ui.cAll?"":"checked"} style="position:absolute;opacity:0;width:1px;height:1px"><b style="color:${ui.cAll?"#8a8fb0":"#5b54e6"};font-size:18px;margin-right:6px">${ui.cAll?"☐":"☑"}</b>Chỉ game có trong chuyến</label>`;
   const tabs=`<div class="tabs"><button class="tab ${tab==="cmp"?"on":""}" data-tab="cmp">So sánh với đối thủ (${CM.length})</button><button class="tab ${tab==="dx"?"on":""}" data-tab="dx">Đối thủ Duy Xuyên (${DXI.length})</button><button class="tab ${tab==="mine"?"on":""}" data-tab="mine">Chỉ mình có (${D.mine.length})</button><button class="tab ${tab==="theirs"?"on":""}" data-tab="theirs">Chỉ đối thủ có (${D.theirs.length})</button></div>`;
   const hd=head("So sánh giá với đối thủ","Giá nhập 1688 của bạn so với giá bán của Nguyễn Phan, cập nhật ngày 23/10/2026")+tabs;
   if(tab==="dx"){
