@@ -146,10 +146,10 @@ const NJUI=(()=>{
       return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
-    if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
+    if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,44/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
       played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
         const sp=rectPos(e.seat), sx=sp.x, sy=sp.y;
-        const tx=50+(k-(n-1)/2)*step, ty=50+(k%2?3:-2), rot=(k-(n-1)/2)*6;
+        const tx=50+(k-(n-1)/2)*step, ty=40+(k%2?3:-2), rot=(k-(n-1)/2)*6;
         const fl=el<1000?' fly" style="--sx:'+sx.toFixed(1)+'%;--sy:'+sy.toFixed(1)+'%;animation-delay:'+(-el)+'ms;':'" style="';
         const state=k<S.qi?' done':(k===S.qi?' now':'');
         return '<div class="nj-pl'+state+fl+'left:'+tx.toFixed(1)+'%;top:'+ty.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;--pw:'+w+'px;z-index:'+(k+1)+'">'+A.chip(e.card,'mini')+'<u style="background:'+DD.col(S,e.seat)+'">'+esc(S.seats[e.seat].name.charAt(0).toUpperCase())+'</u></div>'; }).join(''); }
@@ -157,7 +157,7 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     /* Bỏ chữ pha/vòng giữa bàn: thanh tiêu đề trên cùng đã ghi rồi */
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-n="'+N+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;
@@ -188,12 +188,14 @@ const NJUI=(()=>{
     const tbH=table(S,ME,esc,km,T,showAll);
     h+=banner(S,ME,esc,T,over);
     h+='<div class="nj-lay"><div class="nj-l">'+tbH+'</div><div class="nj-r">';
-    h+=panel(S,ME,esc); h+=notes(S,ME,esc);
+    h+=panel(S,ME,esc);
     if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
     if(ME>=0&&S.tok[ME].length) h+='<div class="nj-hand"><b>Token Honor của bạn</b><div>'+S.tok[ME].map(v=>'<span class="nj-tk">'+v+'</span>').join('')+'<span class="nj-sum">Tổng '+NJ.tot(S,ME)+' / '+NJ.WIN+'</span></div></div>';
+    /* Ba ô thu gọn (Điều bạn biết, Diễn biến công khai, Nhật ký ván) xếp thành một hàng ở góc dưới, không chồng lên nhau */
+    h+='<div class="nj-lgs">'+notes(S,ME,esc);
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
-    h+='</div></div>';
+    h+='</div></div></div>';
     h+=DD.dock();
     const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
     if(showHouse&&myH){
@@ -210,7 +212,10 @@ const NJUI=(()=>{
   /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
-    const k=Math.max(.55,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/k).toFixed(3));
+    /* Bàn hẹp (điện thoại): chùa không co nhỏ quá (sàn kmin theo số người), còn tên thì nhỏ lại cho cân với chùa */
+    const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, kmin=w<700?(n<=6?.74:n<=8?.66:.6):.55;
+    const k=Math.max(kmin,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3));
+    const lf=w<700?.8:sc0; r.style.setProperty('--ik',(lf/(sc0*k)).toFixed(3));
     /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
        để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
     const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-.149*r.clientHeight:0, tb=r.parentNode;
