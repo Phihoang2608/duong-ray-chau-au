@@ -590,7 +590,8 @@ const Table = (()=>{
   function hostPeer(){ return PEERS.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
   const seenAt={};
   function guests(){ const g=PEERS.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && fresh(p.peer) && !KICK.has(String(p.presence.pid||''))); g.forEach(p=>{ if(!seenAt[p.peer]) seenAt[p.peer]=Date.now()+Math.random(); }); return g.sort((a,b)=>seenAt[a.peer]-seenAt[b.peer]); }
-  function inviteLink(){ return location.origin+location.pathname+'#p-'+CODE; }
+  /* Link mời gọn: <web>/v#<thư mục game>-<mã phòng>; trang v/ tự chuyển vào đúng phòng. Không ra được tên game thì dùng link dài cũ. */
+  function inviteLink(){ const m=location.pathname.match(/^(.*\/)games\/([a-z0-9-]+)\/(?:index\.html)?$/); return m?location.origin+m[1]+'v#'+m[2]+'-'+CODE:location.origin+location.pathname+'#p-'+CODE; }
   function announce(){
     if (MODE!=='host' || !ROOM || !ROOM.announce) return;
     const names = (!LOBBY && S) ? S.seats.filter(p=>!p.bot && (p.peer===MYPEER || fresh(p.peer))).map(p=>p.name) : [myName(), ...guests().map(g=>clean(g.presence.name))];
@@ -626,7 +627,7 @@ const Table = (()=>{
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
-      $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời kèm link, dán vào Zalo/Messenger để gửi'); };
+      $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi ${CFG.title} với mình nhé: ${inviteLink()}`,'Đã sao chép lời mời kèm link, dán vào Zalo/Messenger để gửi'); };
       $('#l-cpcode').onclick=e=>{ cpFx(e.currentTarget); copyTxt(CODE,'Đã sao chép mã phòng '+CODE); };
       $('#l-start').onclick=()=>hostStart(); $('#l-leave').onclick=askLeave;
     } else {

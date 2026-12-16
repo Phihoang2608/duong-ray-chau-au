@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vào phòng chơi · 1 Ván Board Game</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Bạn được mời vào phòng chơi board game online trên 1 Ván Board Game. Bấm để vào chơi ngay.">
+<meta property="og:title" content="Bạn được mời vào phòng chơi · 1 Ván Board Game">
+<meta property="og:description" content="Bấm vào link, nhập tên là vào chơi cùng bạn bè.">
+<meta property="og:image" content="https://1vanbgvn.com/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#7f1a21">
+<link rel="icon" href="../pwa/icon-192.png">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F2F6FC;color:#1D2A4A;font:16px/1.5 system-ui,sans-serif;text-align:center}img{width:150px;height:auto}a{color:#E87510;font-weight:700}</style>
+</head>
+<body>
+<div><img src="../brand/logo.webp" alt="1 Ván Board Game"><p id="m">Đang vào phòng…</p></div>
+<script>
+/* Link mời gọn: 1vanbgvn.com/v#<game>-<MÃ PHÒNG>  →  mở đúng phòng của game đó.
+   Ví dụ: /v#avalon-5K4X  →  /games/avalon/index.html#p-5K4X */
+(function(){
+  var h=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();
+  var m=h.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)-([A-Za-z0-9]{4,6})$/);
+  if(m){ location.replace('../games/'+m[1]+'/index.html#p-'+m[2].toUpperCase()); return; }
+  document.getElementById('m').innerHTML='Link mời chưa đúng. <a href="../">Về trang chủ</a>';
+})();
+</script>
+</body>
+</html>
