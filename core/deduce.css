@@ -238,7 +238,7 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
    Dùng pseudo ::before làm vệt (bị mask), digit img đè lên ko bị mask */
 .njc .no{position:absolute;left:calc(var(--w)*-.01);top:calc(var(--w)*-.17);width:calc(var(--w)*.32);height:calc(var(--w)*.28);display:block;margin:0;pointer-events:none}
 .njc .no::before{content:"";position:absolute;inset:0;background-color:var(--nc,#ec7a2c);opacity:.55;-webkit-mask:url(../games/dem-ninja/assets/no-mask.webp?v=15) center/contain no-repeat;mask:url(../games/dem-ninja/assets/no-mask.webp?v=15) center/contain no-repeat}
-.njc .no img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:2}
+.njc .no img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:2;opacity:1;filter:contrast(1.25) brightness(.85) drop-shadow(0 1px 1px #fff8)}
 .njc .no img.bl{opacity:.8;filter:saturate(.9) blur(.35px);-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%)}
 .njc .no img.dg{filter:drop-shadow(0 1px 1.5px #000a)}
 .njc.wh .ar{background:linear-gradient(170deg,#eef2f8,#9aa6b6)}
