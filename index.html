@@ -267,11 +267,13 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .pl-card.top-pl .pl-tx small{font-size:11px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-card.top-pl .pl-arr{width:16px;height:16px;flex:0 0 auto;color:var(--slate)}
 /* 2 nút cạnh avatar: Quà hằng ngày + Nhiệm vụ */
-.top-daily,.top-ms{display:inline-flex;align-items:center;gap:6px;padding:0 13px;height:38px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13px var(--body);cursor:pointer;line-height:1;white-space:nowrap}
-.top-daily{background:var(--orange);border-color:var(--orange);color:#fff;animation:tdpul 1.6s infinite;box-shadow:0 2px 0 var(--orange-d)}
-.top-daily:hover{background:var(--orange-d);border-color:var(--orange-d)}
-.top-daily img{filter:brightness(0) invert(1)}
-@keyframes tdpul{50%{transform:scale(1.04)}}
+.top-daily,.top-ms{display:inline-flex;align-items:center;gap:7px;padding:0 16px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 13.5px var(--body);cursor:pointer;line-height:1;white-space:nowrap;transition:transform .08s,box-shadow .15s,filter .15s}
+.top-daily{border:0;color:#fff;font:800 14px var(--body);padding:0 18px 0 14px;background:linear-gradient(180deg,#FFA340 0%,#FF8A1E 50%,#F26A00 100%);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.14) inset,0 4px 10px rgba(255,138,30,.4),0 2px 4px rgba(255,138,30,.3);animation:tdpul 1.8s infinite;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.top-daily::before{content:"🎁";font-size:16px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.top-daily img{display:none}
+.top-daily:hover{filter:brightness(1.06) saturate(1.1);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.16) inset,0 6px 14px rgba(255,138,30,.5),0 2px 6px rgba(255,138,30,.35);transform:translateY(-1px)}
+.top-daily:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 rgba(0,0,0,.14) inset,0 2px 4px rgba(255,138,30,.3)}
+@keyframes tdpul{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .top-ms{background:#EEF4FF;border-color:#B6D0F7;color:#1D4ED8}
 .top-ms:hover{background:#DDE8FF;border-color:#7fa6ea}
 .top-ms .tm-cnt{font-weight:800;background:rgba(37,99,235,.15);color:#1D4ED8;padding:2px 7px;border-radius:999px;font-size:11.5px;font-style:normal}
