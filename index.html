@@ -142,6 +142,15 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .top-shop .ic{width:18px;height:18px}
 /* ====== menu điều hướng mới ====== */
 .rail-div{height:1px;background:var(--line);margin:10px 8px 6px}
+.pl-card{width:100%;display:flex;align-items:center;gap:10px;padding:10px;margin:0 0 12px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;text-align:left;font-family:inherit;color:inherit}
+.pl-card:hover{border-color:var(--orange);background:#FFF8F0;box-shadow:0 2px 6px rgba(29,42,74,.08),0 8px 18px rgba(255,138,30,.18)}
+.pl-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue-soft);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font:800 17px var(--body);color:var(--ink);overflow:hidden}
+.pl-av img{width:100%;height:100%;object-fit:cover}
+.pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pl-tx b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-tx small{font-size:11.5px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-arr{width:16px;height:16px;flex:none;color:var(--slate)}
+
 .rail-btn.active{background:#FFF1E2;color:var(--orange-d)}
 
 /* ====== tab chung (page tabs) ====== */
@@ -544,6 +553,14 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 <div class="app-shell">
   <aside class="left-rail">
     <a class="brand-logo" href="./" title="1 Ván Board Game – trang chủ"><img src="brand/logo.webp" alt="1 Ván Board Game" width="600" height="278"></a>
+    <button class="pl-card" id="plCard" aria-label="Hồ sơ cá nhân">
+      <div class="pl-av" id="plAv">?</div>
+      <div class="pl-tx">
+        <b id="plNm">Khách</b>
+        <small id="plSub">Đăng nhập để lưu thành tích</small>
+      </div>
+      <svg class="pl-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <nav class="rail-nav" aria-label="Điều hướng chính">
       <button class="rail-btn active" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
       <button class="rail-btn" data-go="kho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
@@ -1315,6 +1332,28 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     else if(hh==='shop'){ if(typeof shopOpen==='function') shopOpen(); }
   }
   window.addEventListener('hashchange',route); setTimeout(route,400);
+})();
+</script>
+
+
+<script>
+(function(){
+  const card=document.getElementById('plCard'); if(!card) return;
+  const av=document.getElementById('plAv'), nm=document.getElementById('plNm'), sub=document.getElementById('plSub');
+  function sync(){ const P=window.PBG;
+    if(P&&P.user){ const n=(P.prof&&P.prof.name)||P.user.email||'Bạn';
+      nm.textContent=n;
+      const pr=P.prof||{};
+      if(pr.av){ av.innerHTML='<img src="'+pr.av+'" alt="">'; } else { av.innerHTML=''; av.textContent=(n[0]||'?').toUpperCase(); }
+      const g=P.prog&&P.prog.G&&P.prog.G();
+      if(g&&P.prog.rtier){ const T=P.prog.rtier(g); sub.textContent=T.full+' · ✦'+Math.floor((g.rk&&g.rk.es)||0); }
+      else sub.textContent='Xem hồ sơ của bạn';
+    } else {
+      nm.textContent='Khách'; sub.textContent='Đăng nhập để lưu thành tích'; av.innerHTML=''; av.textContent='?';
+    }
+  }
+  card.addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
+  setInterval(sync,1500); sync();
 })();
 </script>
 
