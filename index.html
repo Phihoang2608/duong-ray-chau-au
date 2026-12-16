@@ -675,14 +675,21 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   header.topbar .search-bar,header.topbar #searchGame{display:none!important}
   header.topbar .quick-join-form#joinForm{display:none!important}
 }
-/* Kiểu form Vào phòng khi nằm trong khối Kho (dưới ô search) */
-.g-tools .quick-join-form{display:flex;gap:8px;align-items:center;margin:10px 0 0;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}
-.g-tools .quick-join-form input{flex:1;min-width:120px;border:0;outline:0;background:transparent;font:600 14px var(--body);color:var(--ink);padding:8px 10px}
+/* 1 hàng ngang: ô tìm kiếm trái + form Vào phòng phải */
+.g-tools{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.g-tools .g-search{flex:1 1 300px;min-width:240px}
+.g-tools .quick-join-form{flex:0 1 360px;display:flex;gap:6px;align-items:center;margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;height:44px;box-sizing:border-box}
+.g-tools .quick-join-form input#name{display:none}
+.g-tools .quick-join-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 14px var(--body);color:var(--ink);padding:8px 2px}
 .g-tools .quick-join-form input::placeholder{color:#94A3B8;font-weight:500}
-.g-tools .quick-join-form input#name{max-width:170px;border-right:1px solid var(--line)}
-.g-tools .quick-join-form .btn-pill{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:800 13.5px var(--body);cursor:pointer;flex:0 0 auto}
+.g-tools .quick-join-form .btn-pill{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:0 18px;height:36px;font:800 13.5px var(--body);cursor:pointer;flex:0 0 auto}
 .g-tools .quick-join-form .btn-pill:hover{background:var(--orange-d)}
-body.logged-in .g-tools .quick-join-form input#name{display:none}
+.g-tools .g-cats{width:100%;order:3}
+@media (max-width:767px){
+  .g-tools{flex-wrap:wrap}
+  .g-tools .g-search,.g-tools .quick-join-form{flex:1 1 100%}
+  .g-tools .quick-join-form{order:2}
+}
 /* ========= REDESIGN MOBILE (<768px) ========= */
 @media (max-width:767px){
   /* grid chỉ còn main */
