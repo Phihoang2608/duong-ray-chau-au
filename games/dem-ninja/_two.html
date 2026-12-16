@@ -1,0 +1,3 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#222;display:flex;gap:8px;padding:4px}iframe{border:0;background:#000;flex:none;width:360px;height:740px}</style></head><body>
+<script>/* CHỈ ĐỂ THỬ: hai khung điện thoại cạnh nhau. a=..., b=... là tham số cho từng khung */
+const q=new URLSearchParams(location.search);['a','b'].forEach(k=>{const v=q.get(k);if(v)document.write('<iframe src="_test-kill.html?'+v+'"></iframe>');});</script></body></html>
