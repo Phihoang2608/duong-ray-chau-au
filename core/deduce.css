@@ -60,6 +60,13 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .dd-dk svg{width:26px;height:26px}.dd-dk:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
 .dd-dk.on{background:linear-gradient(#6fe09d,#15803d);color:#fff;border-color:#bbf7d0}.dd-dk.mute,.dd-dk.off{background:linear-gradient(#f87171,#991b1b);color:#fff;border-color:#fecaca}
 .dd-dk.talk{box-shadow:0 0 0 4px #4ade8099,0 3px 0 #0006}.dd-dk.hear{box-shadow:0 0 0 4px #60a5fa99,0 3px 0 #0006}
+.dd-fs .fsi,.dd-fs .fsx{display:inline-flex;align-items:center;justify-content:center}
+.dd-fs .fsi svg,.dd-fs .fsx svg{width:26px;height:26px}
+.dd-fs .fsx{display:none}.dd-fs.on .fsi{display:none}.dd-fs.on .fsx{display:inline-flex}
+.dd-fs.on{background:linear-gradient(#60a5fa,#1e3a8a);color:#fff;border-color:#bfdbfe}
+/* Khi ở toàn màn hình: tối màu nền ngoài game, chống rỗng */
+:root:fullscreen{background:#0a0510}
+:root:-webkit-full-screen{background:#0a0510}
 .dd-md{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle,rgba(30,20,60,.78),rgba(3,6,20,.93));overflow:auto}
 .dd-md .in{width:min(420px,100%);padding:16px;border-radius:18px;text-align:center;color:var(--dd-ink);background:radial-gradient(120% 140% at 30% 0%,var(--dd-paper1),var(--dd-paper2) 70%,var(--dd-paper3));border:5px solid var(--dd-line);box-shadow:0 0 0 3px var(--dd-acc),0 18px 44px #000c;max-height:96vh;overflow:auto;animation:ddpop .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes ddpop{from{transform:scale(.7);opacity:0}}
