@@ -5,9 +5,9 @@
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
 <<<<<<< HEAD
-const V = 266;
+const V = 267;
 =======
-const V = 263;
+const V = 267;
 >>>>>>> 758427db (Ninja: nền, bàn, thanh thông báo vẽ bằng Gemini (giấy cắt))
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */

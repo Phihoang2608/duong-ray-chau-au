@@ -96,8 +96,8 @@ G = {
    'Chơi Ba Cây online với bạn bè: chia 3 lá so nút, ba tiên lớn nhất bàn. Ván nhanh gọn, chơi giải trí bằng điểm, không dùng tiền thật.', '2–8', 'Game bài', 'assets/cover.jpg', 'Ba Cây'),
 }
 NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
-HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè'
-HUB_DESC = 'Chơi board game online miễn phí với bạn bè trên điện thoại và máy tính: Mèo Nổ, Đường Ray Châu Âu, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Tiến Lên và nhiều game khác. Không cần cài đặt.'
+HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè | 1vanbgvn.com'
+HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Mèo Nổ, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 30+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
 FAQ = [
  ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
  ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
@@ -154,7 +154,12 @@ def crumbs(items):
 
 pages = []
 # Trang chủ
-site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND, 'alternateName': ['1vanboardgame', 'Một Ván Board Game'], 'url': BASE, 'inLanguage': 'vi'}
+site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND,
+        'alternateName': ['1vanboardgame', 'Một Ván Board Game', '1 Van Board Game', '1van', '1vanbgvn',
+                          'board game online tiếng Việt', 'chơi board game online'],
+        'url': BASE, 'inLanguage': 'vi',
+        'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': BASE + '#{search_term_string}'},
+                            'query-input': 'required name=search_term_string'}}
 faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
 apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, faq])); pages.append(('index.html', '1.0'))
 for gid, (name, title, desc, players, genre, img, kw) in G.items():
@@ -184,6 +189,11 @@ for p in NOINDEX:
 
 if os.path.exists(os.path.join(ROOT, 'games/duong-mon/index.html')):
     pages.append(('games/duong-mon/index.html', '0.9')); ensure_h1('games/duong-mon/index.html', 'Thiên Nhiên Gọi Mời – board game du lịch danh thắng Việt Nam online')
+
+# Trang phụ: giao lưu, chính sách
+for extra_page, extra_pr in [('giao-luu/index.html', '0.7'), ('chinh-sach-rieng-tu.html', '0.3'), ('xoa-du-lieu.html', '0.3')]:
+    if os.path.exists(os.path.join(ROOT, extra_page)):
+        pages.append((extra_page, extra_pr))
 
 # Sitemap + robots
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
