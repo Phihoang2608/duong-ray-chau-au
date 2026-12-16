@@ -83,8 +83,8 @@ const NJUI=(()=>{
        dải đỏ trên y 68→158 px ⇒ giữa 14.9%; dải đỏ dưới y 597→687 px ⇒ giữa 84.9%).
        CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
     /* Cột trái, cột phải: x = GIỮA dải đỏ hai bên (đo pixel: dải trái x 133→225 px ⇒ giữa 13.3%; dải phải x 1118→1210 px ⇒ giữa 86.6%) */
-    /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1108): dải đỏ trên y 68→158 ⇒ giữa 10.2%, dải dưới y 950→1039 ⇒ giữa 89.7% */
-    const PORT=isPort(), xL=0.133, xR=0.867, yT=PORT?0.102:0.149, yB=PORT?0.897:0.849;
+    /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1108): (1344×1344): dải đỏ trên y 68→158 ⇒ giữa 8.4%, dải dưới y 1186→1275 ⇒ giữa 91.5% */
+    const PORT=isPort(), xL=0.133, xR=0.867, yT=PORT?0.084:0.149, yB=PORT?0.915:0.849;
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
