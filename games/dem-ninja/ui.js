@@ -66,7 +66,7 @@ const NJUI=(()=>{
     const tx=x=>x.k==='house'?'Nhà của <b>'+esc(NAME(S,x.to))+'</b>: '+hn(x.h):x.k==='card'?'Lá Ninja của <b>'+esc(NAME(S,x.to))+'</b>: '+esc(NJ.cardName(x.card)):x.k==='token'?'Token của <b>'+esc(NAME(S,x.to))+'</b>: '+x.v+' điểm':x.k==='got'?'Bạn nhận token '+x.v+' điểm':x.k==='gd'?'Chồng bài bỏ: '+x.cards.map(c=>esc(NJ.cardName(c))).join(', '):'';
     return '<details class="dd-lg" open><summary>Điều bạn biết (riêng bạn)</summary>'+L.slice().reverse().map(x=>'<p>'+tx(x)+'</p>').join('')+'</details>'; }
 
-  const flyT={}, slT={}; let prevAl=null, swTm=null; const HIT=900;
+  const flyT={}, slT={}; let prevAl=null, swTm=null; const HIT=1400, SWL=3000;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
     /* Hệ thống bố cục bàn chữ nhật — hỗ trợ 4..10 người.
@@ -111,7 +111,7 @@ const NJUI=(()=>{
     /* Kiếm đâm: thanh katana bay từ chùa kẻ giết, lùi lấy đà rồi đâm thẳng vào chùa nạn nhân.
        Đến lúc mũi kiếm chạm (HIT ms) chùa nạn nhân mới rung, tối lại và hiện vệt máu.
        Toạ độ px thật được placeSwords() đo lại sau khi vẽ (tâm avatar trong chùa). */
-    let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>2400) return ''; const el=now-t0;
+    let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>SWL) return ''; const el=now-t0;
       const pp=rectPos(i), x=pp.x, y=pp.y;
       let killer=-1, swcol='b';
       const info=S.killMeta&&S.killMeta[i];
@@ -123,8 +123,8 @@ const NJUI=(()=>{
       let kx=50, ky=50;
       if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
       const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
-      const swH='<div class="nj-sw" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
-      const blH=el>HIT?'<img class="nj-bl" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
+      const swH='<div class="nj-sw" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
+      const blH=el>HIT?'<div class="nj-ht" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms"><i></i><i></i></div><img class="nj-bl" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
       return swH+blH; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
@@ -270,7 +270,7 @@ const NJUI=(()=>{
       const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
-    r.querySelectorAll('.nj-bl').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
+    r.querySelectorAll('.nj-bl,.nj-ht').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
