@@ -1231,9 +1231,9 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
     <em>Trang chủ</em>
   </button>
-  <button class="md-btn" data-md="games" aria-label="Trò chơi">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg>
-    <em>Trò chơi</em>
+  <button class="md-btn" data-md="shop" aria-label="Shop">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg>
+    <em>Shop</em>
   </button>
   <button class="md-btn" data-md="giaoluu" aria-label="Giao lưu">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg>
@@ -1727,10 +1727,10 @@ setTimeout(glLive,1500);
 </script>
 <script>
 function shopEnter(){ const P=window.PBG; if(!P||!P.user||!P.prog||!P.prog.avOpen) return false;
-  document.body.classList.add('shop-mode'); document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='shop'));
+  document.body.classList.add('shop-mode'); document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='shop')); document.querySelectorAll('.md-btn').forEach(b=>b.classList.toggle('active',b.dataset.md==='shop'));
   P.prog.avOpen('sh'); window.scrollTo(0,0); return true; }
 function shopClose(){ if(location.hash==='#shop'){ if(history.state&&history.state.pbgShop) history.back(); else history.replaceState(null,'',location.pathname+location.search); } shopLeave(); }
-function shopLeave(){ if(!document.body.classList.contains('shop-mode')) return; document.body.classList.remove('shop-mode'); const v=document.getElementById('shopView'); if(v) v.innerHTML='';
+function shopLeave(){ if(!document.body.classList.contains('shop-mode')) return; document.body.classList.remove('shop-mode'); document.querySelectorAll('.md-btn').forEach(b=>{ if(b.dataset.md==='shop'&&b.classList.contains('active')){ b.classList.remove('active'); const h=document.querySelector('.md-btn[data-md="home"]'); if(h) h.classList.add('active'); } }); const v=document.getElementById('shopView'); if(v) v.innerHTML='';
   document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='top')); window.scrollTo(0,0); }
 function shopOpen(){ const P=window.PBG; if(!P) return; if(!P.user){ P.login&&P.login(); return; }
   if(!(P.prog&&P.prog.avOpen)){ P.toast&&P.toast('Shop đang tải, bạn bấm lại sau 1 giây nhé'); return; }
@@ -2070,7 +2070,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     const k=b.dataset.md; setMD(k);
     if(k!=='me') closeMePage();
     if(k==='home'){ window.scrollTo({top:0,behavior:'smooth'}); }
-    else if(k==='games'){ const g=document.querySelector('[data-go="kho"]'); if(g) g.click(); else document.getElementById('games')?.scrollIntoView({behavior:'smooth'}); }
+    else if(k==='shop'){ shopOpen(); if(!document.body.classList.contains('shop-mode')) setMD('home'); }
     else if(k==='giaoluu'){ location.href='giao-luu/'; }
     else if(k==='banbe'){ const P=window.PBG; if(P&&P.open) P.open('fr'); else { const x=document.querySelector('[data-go="banbe"]'); if(x) x.click(); } }
     else if(k==='me'){ openMePage(); }
