@@ -658,3 +658,10 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
   body[data-th="ninja"].ingame #msr-bub{top:2px!important;bottom:auto!important;right:10px!important;left:auto!important;width:30px!important;height:30px!important;box-shadow:0 3px 10px rgba(255,122,0,.4)!important}
   body[data-th="ninja"].ingame #msr-bub .core svg{width:18px!important;height:18px!important}
 }
+/* Đợt 7: ô cố định cho thanh thông báo. Điện thoại: thanh nổi trên khoảng trời phía trên bàn, không đẩy bàn.
+   Máy tính: ô luôn giữ sẵn chiều cao, thanh hiện hay tắt bàn cũng không nhảy. */
+.nj-bns{--bh:70px;position:relative;height:0;z-index:40}
+.nj-bns>.nj-bn{position:absolute;left:0;right:0;top:0;margin:6px auto 0}
+@media(max-width:520px){.nj-bns{--bh:60px}}
+@media(max-width:400px){.nj-bns{--bh:54px}}
+@media(min-width:900px){.nj-bns{--bh:62px;height:auto;min-height:calc(var(--bh) + 10px)}.nj-bns>.nj-bn{position:relative;margin:6px auto 4px}}

@@ -193,7 +193,8 @@ const NJUI=(()=>{
     let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,'');
     const showAll=S.stage==='reveal'||S.stage==='between'||over;
     const tbH=table(S,ME,esc,km,T,showAll);
-    h+=banner(S,ME,esc,T,over);
+    /* Thanh thông báo nằm trong một ô cố định: hiện hay tắt cũng không đẩy bàn lên xuống */
+    h+='<div class="nj-bns">'+banner(S,ME,esc,T,over)+'</div>';
     h+='<div class="nj-lay"><div class="nj-l">'+tbH+'</div><div class="nj-r">';
     h+=panel(S,ME,esc);
     if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
@@ -222,9 +223,15 @@ const NJUI=(()=>{
     if(!root.firstChild){ root.appendChild(tp.content); return; } morph(root,tp.content); }
   const key=n=>n.nodeType===1?(n.getAttribute('data-seat')||'')+'|'+(n.className&&n.className.baseVal==null?String(n.className).split(' ')[0]:''):'';
   function morph(a,b){ const B=[...b.childNodes];
-    for(let i=0;i<B.length;i++){ const nb=B[i], na=a.childNodes[i];
+    const same=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&key(x)===key(y);
+    for(let i=0;i<B.length;i++){ const nb=B[i]; let na=a.childNodes[i];
       if(!na){ a.appendChild(nb.cloneNode(true)); continue; }
-      if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName||key(na)!==key(nb)){ a.replaceChild(nb.cloneNode(true),na); continue; }
+      /* Có khối mới chen vào hay khối cũ mất đi (thanh thông báo, ô bài trên tay...): chỉ thêm hoặc bớt đúng khối đó,
+         không thay luôn mọi khối phía sau (trước đây làm cả bàn và chùa bị dựng lại, chớp giật) */
+      if(!same(na,nb)){
+        if(na.nodeType===1&&!B.slice(i).some(x=>same(na,x))){ a.removeChild(na); i--; continue; }
+        let f=null; for(let j=i+1;j<a.childNodes.length;j++){ if(same(a.childNodes[j],nb)){ f=a.childNodes[j]; break; } }
+        if(f){ a.insertBefore(f,na); na=f; } else { a.insertBefore(nb.cloneNode(true),na); continue; } }
       if(na.nodeType!==1){ if(na.nodeValue!==nb.nodeValue) na.nodeValue=nb.nodeValue; continue; }
       const det=na.nodeName==='DETAILS', fit=na.hasAttribute('data-fit');
       for(const at of [...na.attributes]){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; if(!nb.hasAttribute(n)) na.removeAttribute(n); }
@@ -245,7 +252,13 @@ const NJUI=(()=>{
     /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
        để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
     const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-(+r.dataset.yt||.149)*r.clientHeight:0, tb=r.parentNode;
-    if(tb) tb.style.setProperty('margin-top',Math.max(6,Math.ceil(up)+4)+'px','important'); }
+    /* Đợt 7: trên điện thoại thanh thông báo nổi đè lên khoảng trời phía trên bàn. Chừa đủ chỗ cho cả thanh lẫn phần chùa nhô lên,
+       để thanh hiện hay tắt thì bàn vẫn đứng im một chỗ. Đo phần chùa nhô thật trên màn hình. */
+    let mt=Math.max(6,Math.ceil(up)+4); const bs=document.querySelector('#dd-nj .nj-bns');
+    if(bs&&bs.offsetHeight===0){ const bh=parseFloat(getComputedStyle(bs).getPropertyValue('--bh'))||60, rt=r.getBoundingClientRect().top; let p=0;
+      r.querySelectorAll('.nj-st').forEach(e=>{ [e,...e.children].forEach(c=>{ const t=rt-c.getBoundingClientRect().top; if(t>p) p=t; }); });
+      mt=Math.max(mt,Math.ceil(p+bh+12)); }
+    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
