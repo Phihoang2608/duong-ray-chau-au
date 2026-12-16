@@ -4,7 +4,7 @@ Chạy lại bất cứ lúc nào: python3 tools/seo.py
 Khi gắn tên miền mới, chỉ cần đổi BASE bên dưới rồi chạy lại."""
 import os, re, json, html, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.environ.get('SEO_BASE', 'https://phihoang2608.github.io/duong-ray-chau-au/')
+BASE = os.environ.get('SEO_BASE', 'https://1vanbgvn.com/')
 BRAND = '1 Ván Board Game'
 TODAY = datetime.date.today().isoformat()
 

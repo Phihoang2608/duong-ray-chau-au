@@ -2,7 +2,7 @@
    Khóa bí mật Metered chỉ nằm trong biến môi trường METERED_SECRET của Worker, không bao giờ xuống trình duyệt.
    Biến cần đặt trong Cloudflare: METERED_SECRET (Secret), METERED_HOST (vd 1vanboardgame.metered.live). */
 const PROJECT = 'phiboardgames';
-const ORIGINS = ['https://phihoang2608.github.io', 'https://1vanboardgame.com', 'https://www.1vanboardgame.com'];
+const ORIGINS = ['https://phihoang2608.github.io', 'https://1vanbgvn.com', 'https://www.1vanbgvn.com', 'https://1vanboardgame.com', 'https://www.1vanboardgame.com'];
 const TTL = 86400;            // mã sống 24 giờ
 const REUSE = 20 * 3600;      // dùng lại mã cũ trong 20 giờ
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
