@@ -83,7 +83,8 @@ const NJUI=(()=>{
        dải đỏ trên y 68→158 px ⇒ giữa 14.9%; dải đỏ dưới y 597→687 px ⇒ giữa 84.9%).
        CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
     /* Cột trái, cột phải: x = GIỮA dải đỏ hai bên (đo pixel: dải trái x 133→225 px ⇒ giữa 13.3%; dải phải x 1118→1210 px ⇒ giữa 86.6%) */
-    const xL=0.133, xR=0.867, yT=0.149, yB=0.849;
+    /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1108): dải đỏ trên y 68→158 ⇒ giữa 10.2%, dải dưới y 950→1039 ⇒ giữa 89.7% */
+    const PORT=isPort(), xL=0.133, xR=0.867, yT=PORT?0.102:0.149, yB=PORT?0.897:0.849;
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
@@ -153,7 +154,7 @@ const NJUI=(()=>{
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,32/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
       played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
         const sp=rectPos(e.seat), sx=sp.x, sy=sp.y;
-        const tx=50+(k-(n-1)/2)*step, ty=45+(k%2?2:-1), rot=(k-(n-1)/2)*6;
+        const tx=50+(k-(n-1)/2)*step, ty=(PORT?52:45)+(k%2?2:-1), rot=(k-(n-1)/2)*6;
         const fl=el<1000?' fly" style="--sx:'+sx.toFixed(1)+'%;--sy:'+sy.toFixed(1)+'%;animation-delay:'+(-el)+'ms;':'" style="';
         const state=k<S.qi?' done':(k===S.qi?' now':'');
         return '<div class="nj-pl'+state+fl+'left:'+tx.toFixed(1)+'%;top:'+ty.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;--pw:'+w+'px;z-index:'+(k+1)+'">'+A.chip(e.card,'mini')+'<u style="background:'+DD.col(S,e.seat)+'">'+esc(S.seats[e.seat].name.charAt(0).toUpperCase())+'</u></div>'; }).join(''); }
@@ -161,7 +162,7 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     /* Bỏ chữ pha/vòng giữa bàn: thanh tiêu đề trên cùng đã ghi rồi */
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-n="'+N+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb" data-fit="1"><div class="nj-ring" data-fit="1" data-port="'+(PORT?1:0)+'" data-yt="'+yT+'" data-sc="'+SC+'" data-n="'+N+'" data-top="'+(LY.t>0?1:0)+'">'+(PORT?A.TBLP:A.TBL)+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;
@@ -212,7 +213,24 @@ const NJUI=(()=>{
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    root.innerHTML=h; fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
+    patch(root,h); fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
+  /* Đợt 7: không xoá rồi dựng lại cả màn hình mỗi lần máy đi (làm chùa, ảnh bàn chớp giật).
+     Chỉ sửa đúng chỗ thay đổi: chùa, ảnh bàn, lá bài giữ nguyên, ảnh không phải tải lại, hiệu ứng không chạy lại từ đầu. */
+  function patch(root,h){ const tp=document.createElement('template'); tp.innerHTML=h;
+    if(!root.firstChild){ root.appendChild(tp.content); return; } morph(root,tp.content); }
+  const key=n=>n.nodeType===1?(n.getAttribute('data-seat')||'')+'|'+(n.className&&n.className.baseVal==null?String(n.className).split(' ')[0]:''):'';
+  function morph(a,b){ const B=[...b.childNodes];
+    for(let i=0;i<B.length;i++){ const nb=B[i], na=a.childNodes[i];
+      if(!na){ a.appendChild(nb.cloneNode(true)); continue; }
+      if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName||key(na)!==key(nb)){ a.replaceChild(nb.cloneNode(true),na); continue; }
+      if(na.nodeType!==1){ if(na.nodeValue!==nb.nodeValue) na.nodeValue=nb.nodeValue; continue; }
+      const det=na.nodeName==='DETAILS', fit=na.hasAttribute('data-fit');
+      for(const at of [...na.attributes]){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; if(!nb.hasAttribute(n)) na.removeAttribute(n); }
+      for(const at of nb.attributes){ const n=at.name; if(det&&n==='open') continue; if(na.getAttribute(n)!==at.value) na.setAttribute(n,at.value); }
+      /* ô thu gọn: giữ trạng thái người chơi bấm mở/đóng, chỉ đổi khi game muốn mở hay đóng khác lần trước */
+      if(det){ const w=nb.hasAttribute('open'); if(na.__o!==w){ na.__o=w; na.open=w; } }
+      morph(na,nb); }
+    while(a.childNodes.length>B.length) a.removeChild(a.lastChild); }
   /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
@@ -222,7 +240,7 @@ const NJUI=(()=>{
     const lf=w<700?.8:sc0; r.style.setProperty('--ik',(lf/(sc0*k)).toFixed(3));
     /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
        để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
-    const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-.149*r.clientHeight:0, tb=r.parentNode;
+    const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-(+r.dataset.yt||.149)*r.clientHeight:0, tb=r.parentNode;
     if(tb) tb.style.setProperty('margin-top',Math.max(6,Math.ceil(up)+4)+'px','important'); }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
@@ -233,7 +251,11 @@ const NJUI=(()=>{
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
     r.querySelectorAll('.nj-bl').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
-  if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSwords(); }); }
+  /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
+  const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
+  function isPort(){ return !!(PQ&&PQ.matches); }
+  if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSwords(); });
+    if(PQ&&PQ.addEventListener) PQ.addEventListener('change',()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); }); }
   function tickView(S){ DD.tickView(curApi); }
   function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
     if(DD.dockClick(D,api,null)) return;

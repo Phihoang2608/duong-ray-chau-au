@@ -27,6 +27,8 @@ const NJART=(()=>{
     const fname=s==='R'?'bai-R':'bai-'+s+'-'+Math.max(1,Math.min(6,+r||1));
     return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp?v=1" alt="" draggable="false"></span>'; };
 const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false">';
+/* Đợt 7: bàn dọc cho điện thoại đứng (cùng khung đỏ, lòng bàn cao hơn) */
+const TBLP='<img class="tbl" src="assets/table-p.webp?v=1" alt="" draggable="false">';
   const SKY={k:'nj3',h:'<img class="njbg" src="assets/bg.webp?v=1" alt="">'};
   /* ---- Khung "ngôi nhà" bao quanh avatar (ô ghế) ---- */
   /* h: 'C' (Hạc đỏ) | 'L' (Sen xanh) | 'R' (Lãng tím) | null (chưa biết, đen) */
@@ -58,5 +60,5 @@ const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false"
       +'<ellipse cx="51.5" cy="11.5" rx="3.2" ry="9.6" fill="#2a2018" stroke="#d6aa4a" stroke-width="1.3"/>'
       +'<rect x="4" y="7.7" width="44" height="7.6" rx="3.4" fill="'+H+'" stroke="#111" stroke-width=".7"/>'+wrap
       +'<rect x="1" y="7.2" width="5" height="8.6" rx="1.8" fill="#d6aa4a" stroke="#5a3a10" stroke-width=".5"/></svg>'; }
-  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,houseFrame,SHU,shu,SW,BLOOD,katana};
+  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,TBLP,houseFrame,SHU,shu,SW,BLOOD,katana};
 })();
