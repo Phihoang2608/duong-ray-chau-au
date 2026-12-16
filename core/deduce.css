@@ -599,7 +599,7 @@ body[data-th="ninja"].dd-slim .dd-hd .dd-tm{position:absolute;right:42px;top:50%
 .nj-pl{width:calc(var(--pw)*var(--k,1))}
 .nj-pl .njc{--w:calc(var(--pw)*var(--k,1))}
 /* Chồng bài bỏ lên nửa trên lòng bàn, để không bị chùa hàng dưới che */
-.nj-pile{left:27%;top:30%}
+.nj-pile{left:25%;top:30%}
 /* Chùa cột phải: số lá bài trên tay để sang bên trái chùa cho khỏi sát mép màn hình */
 .nj-st.eR>em.hc{right:auto;left:-2px;transform:rotate(-9deg)}
 /* Ba ô thu gọn ở góc dưới: một hàng, không chồng lên nhau */
