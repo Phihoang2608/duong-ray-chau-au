@@ -110,6 +110,7 @@ const NJUI=(()=>{
        Màu kiếm: b=xanh (Shinobi/Sát Thủ), p=tím (Kẻ Lừa Lọc kết án tử), w=trắng (Tăng Gương phản đòn) */
     /* Kiếm đâm: thanh katana bay từ chùa kẻ giết, lùi lấy đà rồi đâm thẳng vào chùa nạn nhân.
        Đến lúc mũi kiếm chạm (HIT ms) chùa nạn nhân mới rung, tối lại và hiện vệt máu.
+       Loé chém và vệt máu được tạo cùng lúc với kiếm (trễ HIT-el ms) để chạy chung một nhịp với kiếm.
        Toạ độ px thật được placeSwords() đo lại sau khi vẽ (tâm avatar trong chùa). */
     let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>SWL) return ''; const el=now-t0;
       const pp=rectPos(i), x=pp.x, y=pp.y;
@@ -124,7 +125,7 @@ const NJUI=(()=>{
       if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
       const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
       const swH='<div class="nj-sw" data-an="1" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
-      const blH=el>HIT?'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
+      const blH='<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
       return swH+blH; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
