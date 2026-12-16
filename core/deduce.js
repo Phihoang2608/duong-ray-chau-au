@@ -9,8 +9,37 @@ const DD=(()=>{
   function mount(id,theme){ const g=document.getElementById('tb-game'); let r=document.getElementById(id);
     if(!r||!g.contains(r)){ g.innerHTML='<div class="dd" id="'+id+'"></div>'; r=document.getElementById(id); }
     document.body.setAttribute('data-th',theme);
+    document.body.classList.add('dd-slim');
     if(!document.getElementById('dd-sky')){ const s=document.createElement('div'); s.id='dd-sky'; s.innerHTML='<div class="vg"></div>'; document.body.insertBefore(s,document.body.firstChild); }
+    queueMicrotask(buildSlim);
     return r; }
+  /* ===== Slim layout cho các game Deduce (Ninja, Nhà Độc Tài, Avalon) ===== */
+  function buildSlim(){
+    const top=document.querySelector('.tb-top'); if(!top||top.dataset.slim) return; top.dataset.slim='1';
+    const h1=top.querySelector('h1'); if(h1) h1.style.display='none';
+    /* Tạo menu ☰ gom các nút */
+    if(!document.getElementById('tb-menu')){
+      const btn=document.createElement('button'); btn.id='tb-menu'; btn.className='tbtn'; btn.title='Menu'; btn.setAttribute('aria-label','Menu'); btn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      top.appendChild(btn);
+      const pop=document.createElement('div'); pop.id='tb-menu-pop'; document.body.appendChild(pop);
+      const ITEMS=[['tb-invite','Mời bạn bè'],['tb-manage','Quản lý phòng'],['tb-chatbtn','Trò chuyện'],['tb-sound','Nhạc & SFX'],['tb-fs','Toàn màn hình'],['tb-rules','Luật chơi'],['tb-ask','Hỏi đáp luật'],['tb-leave','Rời phòng']];
+      btn.onclick=e=>{ e.stopPropagation(); pop.innerHTML=ITEMS.map(([id,nm])=>{ const b=document.getElementById(id); if(!b||b.style.display==='none') return ''; return '<button class="tb-mi" data-tg="'+id+'">'+b.innerHTML+'<span>'+nm+'</span></button>'; }).join(''); pop.classList.toggle('open'); };
+      pop.onclick=e=>{ const it=e.target.closest('[data-tg]'); if(!it) return; const tg=document.getElementById(it.dataset.tg); if(tg) tg.click(); pop.classList.remove('open'); };
+      document.addEventListener('click',e=>{ if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target)) pop.classList.remove('open'); });
+    }
+    /* Thu Chat/Mic/Loa thành 1 nút ở góc dưới phải — xử lý khi dock() được render */
+    if(!document.__ddDockObs){ document.__ddDockObs=1;
+      const obs=new MutationObserver(()=>wrapDock());
+      obs.observe(document.body,{childList:true,subtree:true}); wrapDock();
+    }
+  }
+  function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1';
+    const fab=document.createElement('button'); fab.id='dd-fab'; fab.className='dd-fab'; fab.setAttribute('aria-label','Chat & Thoại'); fab.title='Chat & Thoại';
+    fab.innerHTML=IC.chat+'<span class="dot" id="dd-fab-dot" style="display:none"></span>';
+    document.body.appendChild(fab);
+    fab.onclick=e=>{ e.stopPropagation(); dk.classList.toggle('open'); };
+    document.addEventListener('click',e=>{ if(!dk.contains(e.target)&&e.target!==fab&&!fab.contains(e.target)) dk.classList.remove('open'); });
+  }
   function sky(svg){ const s=document.getElementById('dd-sky'); if(s&&s.getAttribute('data-k')!==svg.k){ s.setAttribute('data-k',svg.k); const old=s.querySelector('svg'); if(old) old.remove(); s.insertAdjacentHTML('afterbegin',svg.h); } }
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';
   const note=(esc,a,b)=>'<div class="dd-note">'+esc(a||'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>';

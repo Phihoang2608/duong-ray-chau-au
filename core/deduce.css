@@ -349,3 +349,93 @@ body[data-th="ninja"] .dd-note{margin:6px 0;padding:4px 10px}
 @media(max-width:520px){.nj-bn{--h:60px;--l:.92;--r:.74;margin:8px auto;max-width:96%}.nj-bn>div{padding:4px 6px}.nj-bn b{font-size:15px}.nj-bn.turn b,.nj-bn.kill b{font-size:16px}.nj-bn span{font-size:11.5px}}
 @media(max-width:400px){.nj-bn{--h:54px;--l:.85;--r:.68}.nj-bn b{font-size:14px}.nj-bn.turn b,.nj-bn.kill b{font-size:15px}.nj-bn span{font-size:11px}}
 @media(min-width:900px){.nj-bn{margin:6px auto 4px;--h:62px}.nj-l .nj-tb{max-width:min(100%,calc(100vh - 330px))}.nj-r{max-height:calc(100vh - 300px)}}
+
+/* ============================================================
+   SLIM LAYOUT — Áp cho 3 game Deduce (Ninja, Nhà Độc Tài, Avalon)
+   Mục A: top bar mỏng + gộp menu ☰
+   Mục B: thanh thứ tự người chơi gọn
+   Mục C: thanh pha + đồng hồ nhỏ hơn 40%
+   Mục D: bỏ cuộn giấy "Đến lượt bạn"
+   Mục E: khung hành động xuống đáy
+   Mục F: "Điều bạn biết" thu gọn
+   Mục G: Chat/Mic/Loa → 1 nút FAB góc dưới phải
+   Mục I: bàn giãn chiếm tối đa
+   ============================================================ */
+
+/* A. Top bar mỏng */
+body.dd-slim .tb-top{min-height:40px!important;padding:3px 8px!important;gap:6px!important}
+body.dd-slim .tb-top h1{display:none!important}
+body.dd-slim .tb-top .tbtn{width:34px!important;height:34px!important}
+body.dd-slim .tb-top .tbtn svg{width:17px;height:17px}
+body.dd-slim .tb-top #tb-sound,body.dd-slim .tb-top #tb-fs,body.dd-slim .tb-top #tb-rules,body.dd-slim .tb-top #tb-ask,body.dd-slim .tb-top #tb-leave,body.dd-slim .tb-top #tb-invite,body.dd-slim .tb-top #tb-manage,body.dd-slim .tb-top #tb-chatbtn{display:none!important}
+body.dd-slim #tb-menu{background:rgba(255,255,255,.1)!important;color:#ffe6bf!important;border:1.5px solid rgba(255,220,160,.5)!important;font-size:0}
+#tb-menu-pop{position:fixed;top:44px;right:8px;z-index:60;min-width:170px;padding:6px;border-radius:14px;background:linear-gradient(180deg,#3a1a22,#12060a);border:2px solid #e8c45a;box-shadow:0 10px 24px #000c;display:none}
+#tb-menu-pop.open{display:block;animation:ddpop .18s ease-out}
+@keyframes ddpop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.tb-mi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:transparent;color:#ffe6bf;font:14px/1.2 "Times New Roman",serif;cursor:pointer;border-radius:8px;text-align:left}
+.tb-mi:hover{background:rgba(255,215,122,.18)}
+.tb-mi svg{width:20px;height:20px;flex-shrink:0;color:#ffd978}
+.tb-mi span{flex:1;white-space:nowrap}
+
+/* B. Thanh thứ tự người chơi — gọn */
+body.dd-slim #tb-ord{font-size:10.5px!important;padding:2px 6px!important;gap:3px!important;top:46px!important;max-width:98vw!important}
+body.dd-slim #tb-ord .o{padding:1px 6px!important;gap:3px!important;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dd-slim #tb-ord .o b{width:14px!important;height:14px!important;font-size:9.5px!important}
+body.dd-slim #tb-ord .o.on::after{font-size:9px!important}
+@media(max-width:600px){body.dd-slim #tb-ord{overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:none;max-width:calc(100vw - 16px)!important;justify-content:flex-start!important;left:8px!important;right:8px!important;transform:none!important}body.dd-slim #tb-ord::-webkit-scrollbar{display:none}body.dd-slim #tb-ord .o{scroll-snap-align:center;flex-shrink:0}}
+
+/* C. Thanh pha + đồng hồ — nhỏ hơn 40% */
+body.dd-slim .dd{padding-top:14px!important;padding-bottom:76px!important;max-width:1280px}
+body.dd-slim .dd-hd{padding:5px 12px!important;gap:8px!important;border-width:2px!important;border-radius:11px!important;margin-top:28px!important}
+body.dd-slim .dd-hd h2{font-size:17px!important;line-height:1.1}
+body.dd-slim .dd-hd p{font-size:12px!important;margin-top:1px!important}
+body.dd-slim .dd-tm{font-size:17px!important;padding:3px 10px!important;min-width:46px}
+body.dd-slim .dd-chip{padding:3px 8px!important;font-size:12px!important}
+body.dd-slim .dd-chip img.avi{width:30px!important;height:30px!important}
+body.dd-slim .dd-note{padding:3px 10px!important;margin:4px 2px!important;font-size:13.5px!important;min-height:32px!important}
+body.dd-slim .dd-note small{font-size:12px!important;margin-top:1px!important}
+@media(max-width:600px){body.dd-slim .dd-hd h2{font-size:15px!important}body.dd-slim .dd-hd p{display:none}body.dd-slim .dd-hd .dd-tm{font-size:15px!important;padding:2px 8px!important}}
+
+/* D. Bỏ cuộn giấy "Đến lượt bạn" (riêng Ninja — kind turn) */
+body[data-th="ninja"].dd-slim .nj-bn.turn{display:none!important}
+
+/* E. Khung hành động xuống đáy */
+body.dd-slim .nj-lay{display:block!important}
+body.dd-slim .nj-l{width:100%}
+body.dd-slim .nj-r{max-height:none!important;max-width:none!important;overflow:visible!important;padding:0!important}
+body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:760px;max-height:140px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}
+body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center;font-size:13px;padding:8px 12px;margin:6px 4px}
+@keyframes ddactin{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+/* Panel hành động: hướng dẫn trái, nút phải (desktop) */
+@media(min-width:720px){body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep){display:flex;align-items:center;gap:10px}body.dd-slim .nj-r .dd-pn h4{margin:0;font-size:15px}body.dd-slim .nj-r .dd-pn p{margin:0;font-size:13px;flex:1}body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:0;flex-shrink:0}}
+
+/* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
+body.dd-slim .nj-r>.dd-lg{position:fixed;left:8px;bottom:60px;z-index:47;max-width:min(340px,calc(100vw - 16px));margin:0!important;background:rgba(10,5,8,.92)!important;backdrop-filter:blur(8px);border:1.5px solid #8a6a2a!important;border-radius:12px!important;box-shadow:0 6px 18px #000b;max-height:min(50vh,360px);overflow:auto}
+body.dd-slim .nj-r>.dd-lg>summary{padding:6px 10px;font-size:13px;list-style:none;cursor:pointer}
+body.dd-slim .nj-r>.dd-lg[open]>summary::before{content:"▼ "}body.dd-slim .nj-r>.dd-lg:not([open])>summary::before{content:"▶ "}
+body.dd-slim .nj-r>.dd-lg:not([open]){padding:0}
+body.dd-slim .nj-r>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
+/* Hand (bài trên tay) nổi dưới */
+body.dd-slim .nj-r .nj-hand{position:relative;z-index:46;margin:6px 0 0;background:rgba(14,8,10,.7);border-radius:10px;padding:6px 8px}
+
+/* G. Chat/Mic/Loa — nút FAB góc dưới phải */
+body.dd-slim .dd-dock{position:fixed!important;right:8px!important;bottom:60px!important;left:auto!important;transform:none!important;flex-direction:column!important;gap:6px!important;padding:5px!important;border-radius:14px!important;display:none!important;z-index:49}
+body.dd-slim .dd-dock.open{display:flex!important;animation:ddpop .18s ease-out}
+body.dd-slim .dd-dock .dd-dk{width:72px!important;padding:4px 0 2px!important;font-size:11.5px!important;border-radius:10px!important}
+.dd-fab{position:fixed;right:10px;bottom:8px;width:46px;height:46px;border-radius:50%;z-index:50;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f6e4a8,#c89a3a);color:#3a2410;border:2.5px solid #7a1424;box-shadow:0 4px 10px #000c;cursor:pointer;padding:0}
+.dd-fab svg{width:22px;height:22px}
+.dd-fab .dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#e24040;border:2px solid #fff}
+.dd-fab:active{transform:scale(.95)}
+
+/* I. Bàn chơi giãn */
+body.dd-slim .nj-tb{max-width:min(78vh,620px)!important;margin:4px auto 8px!important}
+@media(min-width:900px){body.dd-slim .nj-tb{max-width:min(calc(100vh - 160px),720px)!important}}
+@media(max-width:600px){body.dd-slim .nj-tb{max-width:96vw!important}body.dd-slim .dd{padding-top:10px!important;padding-bottom:88px!important}}
+
+/* J. Mobile — 3 tầng */
+@media(max-width:768px){
+  body.dd-slim #pbgv{display:none!important}
+  body.dd-slim .tb-top{padding:2px 6px!important;min-height:36px!important}
+  body.dd-slim .tb-top .tbtn{width:30px!important;height:30px!important}
+  body.dd-slim .dd{padding-top:8px!important}
+}
