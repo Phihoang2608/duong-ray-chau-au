@@ -1196,7 +1196,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     else if(k==='help'){ close(); if(typeof hpOpen==='function') hpOpen(); return; }
     pn.classList.add('on'); ov.classList.add('on'); pn.setAttribute('aria-hidden','false');
   }
-  document.querySelectorAll('.rr-ic[data-rp]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); open(b.dataset.rp,b);}));
+  document.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault(); open(b.dataset.rp,b);}));
   ov.addEventListener('click',close);
   document.getElementById('rpClose').addEventListener('click',close);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pn.classList.contains('on')) close();});
