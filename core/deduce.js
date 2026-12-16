@@ -46,7 +46,12 @@ const DD=(()=>{
   const pn=(html,cls)=>'<div class="dd-pn '+(cls||'')+'">'+html+'</div>';
   const dock=()=>'<div class="dd-dock"><button class="dd-dk" data-chat="1" title="Chat chữ">'+IC.chat+'<span>Chat</span></button><button class="dd-dk" id="ddmic" data-mic="1" title="Nói bằng micro">'+IC.mic+'<span>Mic</span></button><button class="dd-dk" id="ddspk" data-spk="1" title="Nghe mọi người">'+IC.spk+'<span>Loa</span></button></div>';
   const col=(S,i)=>COL[i%COL.length];
-  const av=(S,i,esc,over)=>'<span class="av" style="background:'+col(S,i)+'">'+esc((S.seats[i].name||'?').charAt(0).toUpperCase())+(over||'')+'</span>';
+  const av=(S,i,esc,over)=>{ const p=S.seats[i]; let txt=esc((p.name||'?').charAt(0).toUpperCase()), bg=col(S,i), emoji=false;
+    try{
+      if(p.av){ txt=p.av; emoji=true; }
+      else if(!p.bot&&window.PBG&&PBG.prof&&PBG.prof.avatar&&(p.me||(PBG.prof.pid&&p.pid===PBG.prof.pid)||(!p.pid))){ txt=PBG.prof.avatar; emoji=true; }
+    }catch(e){}
+    return '<span class="av'+(emoji?' em':'')+'" style="background:'+(emoji?'linear-gradient(145deg,#fff6d8,#e8c45a)':bg)+'">'+txt+(over||'')+'</span>'; };
   function syncDock(){ ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('dd'+k); if(s&&d) d.className='dd-dk '+s.className.replace(/\bshow\b/,''); }); }
   let tmEl=null, tmDl=0, tmOn=false;
   function setTimer(on,dl){ tmEl=document.getElementById('ddtm'); tmOn=on&&!!tmEl; tmDl=dl; }

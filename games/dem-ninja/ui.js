@@ -85,8 +85,9 @@ const NJUI=(()=>{
       if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
       const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
-      /* khung "ngôi nhà" bao quanh avatar — TẤT CẢ đen cho đến hết ván (reveal) */
-      const hvis = showAll?S.house[i]:null;
+      /* khung "ngôi nhà" bao quanh avatar — người khác đen cho đến reveal,
+         nhà của CHÍNH MÌNH (ME) sáng luôn vì mình biết Nhà mình */
+      const hvis = (showAll||i===ME)?S.house[i]:null;
       const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
       const tn = S.tok[i].length;
@@ -103,7 +104,8 @@ const NJUI=(()=>{
     const L=S.disc.length;
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
-    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+houseH+played+seatsH+slashH+'</div></div>'; }
+    /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
+    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function phName(S){ if(S.stage==='draft1'||S.stage==='draft2') return ['Vòng '+S.round+' bắt đầu','Chọn bài Ninja cho đêm nay'];
