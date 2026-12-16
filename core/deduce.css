@@ -254,12 +254,10 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-ring{position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size}
 .nj-ring>svg.tbl,.nj-ring>img.tbl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 16px #000d)}
 .nj-st{position:absolute;width:96px;margin:-40px 0 0 -48px;text-align:center;z-index:3;transition:transform .2s}
-.nj-st .nj-hf{position:absolute;left:50%;top:-30px;width:84px;height:106px;margin-left:-42px;pointer-events:none;display:block;filter:drop-shadow(0 6px 8px #000d);transition:filter .5s ease,opacity .5s ease}
+.nj-st .nj-hf{position:absolute;left:50%;top:-18px;width:60px;height:76px;margin-left:-30px;pointer-events:none;display:block;filter:drop-shadow(0 4px 6px #000d)}
 .nj-st .nj-hf img{width:100%;height:100%;display:block;-webkit-user-drag:none;object-fit:contain;object-position:50% 100%}
-.nj-st .nj-hf .nj-hf-no{position:absolute;left:50%;top:6px;transform:translateX(-50%);min-width:20px;height:20px;line-height:20px;padding:0 4px;border-radius:50%;background:#f6ecd4;color:#3a1414;font:700 12px/20px NjInk,"Times New Roman",serif;text-align:center;border:1.5px solid #8a1424;box-shadow:0 2px 3px #000a;font-style:normal}
-.nj-st .nj-hf.on{animation:njhf .55s cubic-bezier(.22,1.1,.3,1) both}
-@keyframes njhf{0%{transform:scale(.55) rotateY(90deg);opacity:0;filter:drop-shadow(0 3px 4px #000c) brightness(1.5)}60%{opacity:1}100%{transform:none;filter:drop-shadow(0 6px 8px #000d)}}
-.nj-st .av{display:flex;position:relative;z-index:2;width:40px;height:40px;margin:42px auto 0;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:2.5px solid #f6ecd4;box-shadow:0 0 0 1.5px #000c,0 4px 7px #000b}
+.nj-st .nj-hf .nj-hf-no{position:absolute;left:50%;top:3px;transform:translateX(-50%);min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:50%;background:#f6ecd4;color:#3a1414;font:700 10.5px/17px NjInk,"Times New Roman",serif;text-align:center;border:1.2px solid #8a1424;box-shadow:0 1px 2px #000a;font-style:normal}
+.nj-st .av{display:flex;position:relative;z-index:2;width:40px;height:40px;margin:30px auto 0;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:2.5px solid #f6ecd4;box-shadow:0 0 0 1.5px #000c,0 4px 7px #000b}
 .nj-st>b{position:relative;z-index:2;display:block;margin:4px auto 0;max-width:94px;padding:1px 6px;font-size:11.5px;line-height:1.2;color:#f6ecd4;white-space:normal;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a0a10f0,#0b0407f0);border:1px solid #8a6a2a;border-radius:6px;font-family:"Times New Roman",serif}
 .nj-st>i{position:relative;z-index:2;display:block;margin:2px auto 0;font-style:normal;font-size:10px;line-height:1.2;padding:1px 6px;border-radius:999px;background:#000d;color:#fff3d0;max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #6a5a3a88}
 .nj-st>i.bad{background:#7a1420;border-color:#f3b0b8}.nj-st>i.blu{background:#1d4a8a;border-color:#b0d0f3}.nj-st>i.ok{background:#1d7a44;border-color:#b0f3cc}
@@ -297,7 +295,7 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc.mini .bd em{font-size:calc(var(--w)*.17);line-height:1}
 .njc.mini .bd small{display:none}
 .njc.mini .no{width:calc(var(--w)*.34);height:calc(var(--w)*.3);top:calc(var(--w)*-.2)}
-@media(max-width:400px){.nj-st{width:76px;margin:-40px 0 0 -38px}.nj-st .nj-hf{width:68px;height:88px;top:-26px;margin-left:-34px}.nj-st .av{width:34px;height:34px;font-size:17px;margin-top:36px}.nj-st>b{font-size:10.5px;max-width:74px}.nj-st>i{max-width:74px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}.nj-st .nj-hf .nj-hf-no{width:18px;height:18px;line-height:18px;font-size:11px}}
+@media(max-width:400px){.nj-st{width:72px;margin:-32px 0 0 -36px}.nj-st .nj-hf{width:52px;height:66px;top:-14px;margin-left:-26px}.nj-st .av{width:34px;height:34px;font-size:17px;margin-top:26px}.nj-st>b{font-size:10.5px;max-width:70px}.nj-st>i{max-width:70px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}.nj-st .nj-hf .nj-hf-no{width:15px;height:15px;line-height:15px;font-size:10px}}
 /* Ninja: bàn bên trái, bài/nút bên phải (máy tính) */
 @media(min-width:900px){
 body[data-th="ninja"] .dd{max-width:1280px}
@@ -406,15 +404,26 @@ body.dd-slim .dd-note small{font-size:12px!important;margin-top:1px!important}
 body[data-th="ninja"].dd-slim .nj-bn.turn{animation:njslide .4s cubic-bezier(.22,1,.36,1) both,njfadeout .5s 3s forwards!important;pointer-events:none}
 @keyframes njfadeout{to{opacity:0;transform:translateY(-14px) scale(.95);margin-top:-80px;margin-bottom:-10px}}
 
-/* E. Khung hành động xuống đáy */
+/* E. Khung hành động — desktop: cột PHẢI, mobile: thanh dưới */
 body.dd-slim .nj-lay{display:block!important}
 body.dd-slim .nj-l{width:100%}
 body.dd-slim .nj-r{max-height:none!important;max-width:none!important;overflow:visible!important;padding:0!important}
-body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:760px;max-height:140px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}
 body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center;font-size:13px;padding:8px 12px;margin:6px 4px}
 @keyframes ddactin{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
-/* Panel hành động: hướng dẫn trái, nút phải (desktop) */
-@media(min-width:720px){body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep){display:flex;align-items:center;gap:10px}body.dd-slim .nj-r .dd-pn h4{margin:0;font-size:15px}body.dd-slim .nj-r .dd-pn p{margin:0;font-size:13px;flex:1}body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:0;flex-shrink:0}}
+@keyframes ddactinR{from{transform:translate(20px,-50%);opacity:0}to{transform:translate(0,-50%);opacity:1}}
+/* Desktop: action panel cột PHẢI (tận dụng khoảng trống bên phải bàn tròn) */
+@media(min-width:900px){
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;right:10px;left:auto;top:50%;bottom:auto;transform:translateY(-50%);width:min(290px,26vw);max-width:290px;max-height:72vh;overflow:auto;z-index:48;margin:0!important;box-shadow:-4px 0 18px #000b;border-radius:14px 10px 10px 14px!important;animation:ddactinR .3s ease-out both}
+  body.dd-slim .nj-r .dd-pn h4{margin:0 0 6px;font-size:15px}
+  body.dd-slim .nj-r .dd-pn p{margin:0 0 8px;font-size:13px}
+  body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  body.dd-slim .nj-r .dd-pn .nj-bk{display:flex;flex-wrap:wrap;gap:6px}
+  body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:84px}
+}
+/* Mobile: action panel vẫn nổi dưới đáy */
+@media(max-width:899px){
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}
+}
 
 /* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
 body.dd-slim .nj-r>.dd-lg{position:fixed;left:8px;bottom:60px;z-index:47;max-width:min(340px,calc(100vw - 16px));margin:0!important;background:rgba(10,5,8,.92)!important;backdrop-filter:blur(8px);border:1.5px solid #8a6a2a!important;border-radius:12px!important;box-shadow:0 6px 18px #000b;max-height:min(50vh,360px);overflow:auto}
@@ -425,14 +434,17 @@ body.dd-slim .nj-r>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
 /* Hand (bài trên tay) nổi dưới */
 body.dd-slim .nj-r .nj-hand{position:relative;z-index:46;margin:6px 0 0;background:rgba(14,8,10,.7);border-radius:10px;padding:6px 8px}
 
-/* G. Chat/Mic/Loa — nút FAB góc dưới phải */
-body.dd-slim .dd-dock{position:fixed!important;right:8px!important;bottom:60px!important;left:auto!important;transform:none!important;flex-direction:column!important;gap:6px!important;padding:5px!important;border-radius:14px!important;display:none!important;z-index:49}
-body.dd-slim .dd-dock.open{display:flex!important;animation:ddpop .18s ease-out}
+/* G. Chat/Mic/Loa — FAB góc dưới TRÁI, dock expand sang phải/lên */
+body.dd-slim .dd-dock{position:fixed!important;left:8px!important;bottom:60px!important;right:auto!important;transform:none!important;flex-direction:column!important;gap:6px!important;padding:5px!important;border-radius:14px!important;display:none!important;z-index:49}
+body.dd-slim .dd-dock.open{display:flex!important;animation:ddpopL .18s ease-out}
 body.dd-slim .dd-dock .dd-dk{width:72px!important;padding:4px 0 2px!important;font-size:11.5px!important;border-radius:10px!important}
-.dd-fab{position:fixed;right:10px;bottom:8px;width:46px;height:46px;border-radius:50%;z-index:50;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f6e4a8,#c89a3a);color:#3a2410;border:2.5px solid #7a1424;box-shadow:0 4px 10px #000c;cursor:pointer;padding:0}
+@keyframes ddpopL{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.dd-fab{position:fixed;left:10px;right:auto;bottom:8px;width:46px;height:46px;border-radius:50%;z-index:50;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f6e4a8,#c89a3a);color:#3a2410;border:2.5px solid #7a1424;box-shadow:0 4px 10px #000c;cursor:pointer;padding:0}
 .dd-fab svg{width:22px;height:22px}
 .dd-fab .dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#e24040;border:2px solid #fff}
 .dd-fab:active{transform:scale(.95)}
+/* "Điều bạn biết" (details) — chuyển xuống dưới cùng để tránh đè FAB */
+body.dd-slim .nj-r>.dd-lg{position:fixed;left:68px;bottom:14px;top:auto;z-index:47;max-width:min(300px,calc(100vw - 80px))}
 
 /* I. Bàn chơi giãn */
 body.dd-slim .nj-tb{max-width:min(78vh,620px)!important;margin:4px auto 8px!important}
