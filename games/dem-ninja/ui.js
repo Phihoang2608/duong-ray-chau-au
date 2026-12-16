@@ -290,8 +290,7 @@ const NJUI=(()=>{
       L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(b); let need=0;
         /* Hai tên chạm nhau thì mỗi tên nhường một nửa; tên của bạn ("(bạn)") được giữ, tên kia nhường hết */
         const me=!!b.querySelector('.me');
-        L.forEach((m2,j)=>{ if(j===i) return; const b2=m2.querySelector('b'), me2=!!(b2&&b2.querySelector('.me')); P[j].forEach(q=>{ const o=ov(R,q); if(!o) return; const isB=b2&&q===P[j][0];
-          if(!isB) need=Math.max(need,o); else if(me) return; else need=Math.max(need,me2?o:o/2+1); }); });
+        L.forEach((m2,j)=>{ if(j===i) return; const b2=m2.querySelector('b'), me2=!!(b2&&b2.querySelector('.me')); P[i].forEach(a=>P[j].forEach(q=>{ const o=ov(a,q); if(!o||me&&!me2) return; need=Math.max(need,me2?o:o/2+1); })); });
         obs.forEach(o=>{ if(o.st===st) return; const q=box(o.e,o.fx,o.fy); P[i].forEach(a=>{ const v=ov(a,q); need=Math.max(need,v); }); });
         if(need>1.5){ const sc=b.getBoundingClientRect().width/b.offsetWidth||1, cen=getComputedStyle(m.parentNode).alignItems==='center';
           const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
