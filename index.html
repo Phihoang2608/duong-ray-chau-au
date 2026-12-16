@@ -159,6 +159,11 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .pl-card:hover{border-color:var(--orange);background:#FFF8F0;box-shadow:0 2px 6px rgba(29,42,74,.08),0 8px 18px rgba(255,138,30,.18)}
 .pl-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue-soft);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font:800 17px var(--body);color:var(--ink);overflow:hidden}
 .pl-av img{width:100%;height:100%;object-fit:cover}
+/* Khung viền avatar (dùng chung) */
+.pj-fw{position:relative;display:inline-flex;flex:none;box-sizing:border-box}
+.pj-fi{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3ead6;font-size:28px}
+.pj-fi img{width:100%;height:100%;object-fit:cover}
+.pj-frm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .pl-tx b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-tx small{font-size:11.5px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1543,13 +1548,19 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   function sync(){ const P=window.PBG;
     if(P&&P.user){ const n=(P.prof&&P.prof.name)||P.user.email||'Bạn';
       nm.textContent=n;
-      const pr=P.prof||{};
-      if(pr.av){ av.innerHTML='<img src="'+pr.av+'" alt="">'; } else { av.innerHTML=''; av.textContent=(n[0]||'?').toUpperCase(); }
-      const g=P.prog&&P.prog.G&&P.prog.G();
+      const pr=P.prof||{}; const g=P.prog&&P.prog.G&&P.prog.G();
+      // Dùng framedAv để hiện cả avatar + khung đã mua/trang bị
+      if(P.prog&&P.prog.framedAv){
+        av.style.background='none'; av.style.border='0'; av.style.padding='0';
+        av.innerHTML=P.prog.framedAv(pr.avatar||pr.av||'👤',32,g);
+      } else if(pr.av||pr.avatar){
+        av.innerHTML='<img src="'+(pr.avatar||pr.av)+'" alt="">';
+      } else { av.innerHTML=''; av.textContent=(n[0]||'?').toUpperCase(); }
       if(g&&P.prog.rtier){ const T=P.prog.rtier(g); sub.textContent=T.full+' · ✦'+Math.floor((g.rk&&g.rk.es)||0); }
       else sub.textContent='Xem hồ sơ của bạn';
     } else {
-      nm.textContent='Khách'; sub.textContent='Đăng nhập để lưu thành tích'; av.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
+      nm.textContent='Khách'; sub.textContent='Đăng nhập để lưu thành tích'; av.style.background=''; av.style.border=''; av.style.padding='';
+      av.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
     }
   }
   card.addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
@@ -1623,10 +1634,15 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   /* avatar top + rank badge */
   function syncAv(){ const P=window.PBG, av=document.getElementById('mbAv'), lbl=document.getElementById('mbAvL'), rk=document.getElementById('mbRank');
     if(!av) return;
-    if(P&&P.user){ const nm=(P.prof&&P.prof.name)||P.user.email||'?', pr=P.prof||{};
-      if(pr.av){ lbl.innerHTML='<img src="'+pr.av+'" alt="">'; } else { lbl.textContent=(nm[0]||'?').toUpperCase(); }
-      if(P.prog&&P.prog.rtier){ const T=P.prog.rtier(P.prog.G()); if(T&&T.badge){ rk.src=T.badge; rk.hidden=false; } else rk.hidden=true; }
-    } else { lbl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'; rk.hidden=true; }
+    if(P&&P.user){ const nm=(P.prof&&P.prof.name)||P.user.email||'?', pr=P.prof||{}, g=P.prog&&P.prog.G&&P.prog.G();
+      // avatar + khung đã mua/trang bị
+      if(P.prog&&P.prog.framedAv){
+        lbl.style.background='none'; lbl.style.border='0';
+        lbl.innerHTML=P.prog.framedAv(pr.avatar||pr.av||'👤',28,g);
+      } else if(pr.avatar||pr.av){ lbl.innerHTML='<img src="'+(pr.avatar||pr.av)+'" alt="">'; }
+      else { lbl.textContent=(nm[0]||'?').toUpperCase(); }
+      if(P.prog&&P.prog.rtier){ const T=P.prog.rtier(g); if(T&&T.badge){ rk.src=T.badge; rk.hidden=false; } else rk.hidden=true; }
+    } else { lbl.style.background=''; lbl.style.border=''; lbl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'; rk.hidden=true; }
   }
   setInterval(syncAv,1500); syncAv();
   document.getElementById('mbAv').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
