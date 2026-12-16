@@ -10,6 +10,7 @@ window.njCheck=function(){
  const q=s=>[...document.querySelectorAll(s)].filter(vis);
  const labs=q('.nj-st .lab b'),hcs=q('.nj-st em.hc'),hfs=q('.nj-st .nj-hf'),pls=q('.nj-pl'),pile=q('.nj-pile'),fixed=q('.dd-hd,.nj-bn,.nj-r .dd-pn,.nj-lgs>details>summary,.dd-modal .in,.dd-dock');
  [...labs,...hcs,...pls,...pile,...hfs,...fixed,...q('.nj-hand')].forEach(e=>{const r=R(e);if(r.l<-0.5||r.r>vw+0.5)out.push('TRAN '+nm(e)+' '+Math.round(r.l)+'..'+Math.round(r.r));});
+ [...labs,...hcs,...pls,...pile].forEach(e=>{const r=R(e);let a=e.parentElement;while(a&&a!==document.body){const cs=getComputedStyle(a);if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){const ar=R(a);if(r.l<ar.l-0.5||r.r>ar.r+0.5||r.t<ar.t-0.5||r.b>ar.b+0.5){out.push('BI_CAT '+nm(e)+' boi '+(a.className||a.tagName).toString().split(' ')[0]);break;}}a=a.parentElement;}});
  labs.forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('CAT_CHU '+nm(e));});
  const items=[...labs.map(e=>[e,R(e)]),...hcs.map(e=>[e,R(e)]),...pls.map(e=>[e,shrink(R(e),.04,.03)]),...pile.map(e=>[e,R(e)]),...hfs.map(e=>[e,shrink(R(e),.26,.12)])];
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const [a,ra]=items[i],[b,rb]=items[j];
