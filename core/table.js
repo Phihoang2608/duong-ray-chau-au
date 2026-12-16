@@ -50,6 +50,24 @@ const Table = (()=>{
   .tbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
   .tbtn .bd{display:inline-block;min-width:18px;background:#e11d48;color:#fff;border-radius:9px;font-size:11px;padding:0 4px;margin-left:4px}
   html,body{overflow-x:clip}
+  /* Khung chia sẻ phòng: mã + link + lời mời gom 1 khung ở trên cùng, nút là ký hiệu sao chép */
+  html body #tb-screen #tb-box .tb-share{border:2px solid #FF8A1E;border-radius:16px;padding:10px 12px;margin:0 0 12px;background:rgba(255,138,30,.09);box-shadow:0 3px 0 rgba(255,138,30,.25)}
+  html body #tb-screen #tb-box .tb-share .rsh-top{display:flex;align-items:center;gap:10px}
+  html body #tb-screen #tb-box .tb-share .rsh-lb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;line-height:1.1;flex:none;max-width:46px}
+  html body #tb-screen #tb-box .tb-share .tb-code{flex:1;min-width:0;margin:0!important;font-size:34px!important;line-height:1;letter-spacing:.18em;text-align:center;font-weight:800;white-space:nowrap}
+  html body #tb-screen #tb-box .tb-share .rsh-ic{flex:none;width:46px;height:46px;border-radius:13px;border:0;background:#FF8A1E;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #D96C0B;padding:0}
+  html body #tb-screen #tb-box .tb-share .rsh-ic:active,html body #tb-screen #tb-box .tb-share .rsh-chip:active{transform:translateY(2px);box-shadow:none}
+  html body #tb-screen #tb-box .tb-share .rsh-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  html body #tb-screen #tb-box .tb-share .rsh-chip{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;padding:6px 10px 6px 12px;border-radius:12px;border:1.5px solid rgba(255,138,30,.55);background:rgba(255,255,255,.92);color:#1D2A4A;font:700 14.5px inherit;font-family:inherit;cursor:pointer;min-width:0;box-shadow:0 2px 0 rgba(255,138,30,.3)}
+  html body #tb-screen #tb-box .tb-share .rsh-chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body #tb-screen #tb-box .tb-share .rsh-chip svg{flex:none;color:#E87510}
+  html body #tb-screen #tb-box .tb-share .cpk{display:none}
+  html body #tb-screen #tb-box .tb-share .ok .cpi{display:none}html body #tb-screen #tb-box .tb-share .ok .cpk{display:block}
+  html body #tb-screen #tb-box .tb-share .rsh-ic.ok{background:#1FAE6A;box-shadow:0 3px 0 #15824e}
+  html body #tb-screen #tb-box .tb-share .rsh-chip.ok{border-color:#1FAE6A;color:#15824e}html body #tb-screen #tb-box .tb-share .rsh-chip.ok svg{color:#1FAE6A}
+  html body #tb-screen #tb-box.hero .tb-share{background:rgba(255,138,30,.13)}
+  html body #tb-screen #tb-box .tb-go{margin-top:10px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  html body #tb-screen #tb-box.hero .tb-go #l-start{grid-column:auto!important;position:static!important;box-shadow:none}
   .tb-codebox{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0}
   .tb-codebox .tb-code{margin:0}
   .tb-linkrow{display:flex;gap:8px;align-items:stretch}.tb-linkrow .tb-link{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -140,7 +158,6 @@ const Table = (()=>{
     .hr-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,15,20,.55),transparent 22%)}
   }
     body:has(#tb-box.hero .tb-lobby) #tb-chatbtn,body:has(#tb-box.hero .tb-lobby) #tb-leave{display:none!important}
-    @media(min-width:900px){body:has(#tb-box.hero .tb-lobby) #l-copy{display:none!important}}
     body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
   .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
   .hr-tabs button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:700 14px var(--v-body,inherit);color:#64728F;cursor:pointer}
@@ -599,17 +616,17 @@ const Table = (()=>{
     if (MODE==='host'){
       if(people.length+LB.length>CFG.maxPlayers) LB=LB.slice(0,Math.max(0,CFG.maxPlayers-people.length));
       const early=SCHED&&SCHED.at>Date.now();
-      box(`<div class="tb-lobby"><h2>Phòng chơi</h2><div class="tb-codebox"><div class="tb-code">${esc(CODE)}</div><button class="tbtn pri tb-cpy" id="l-cpcode" title="Sao chép mã phòng">Sao chép mã</button></div><p class="sub">Gửi mã phòng hoặc đường dẫn cho bạn bè — họ nhập tên là vào được</p>
-        <div class="tb-linkrow"><div class="tb-link">${esc(inviteLink())}</div><button class="tbtn tb-cpy" id="l-cplink">Sao chép link</button></div>
+      box(`<div class="tb-lobby"><div class="tb-share"><div class="rsh-top"><span class="rsh-lb">Mã phòng</span><div class="tb-code">${esc(CODE)}</div><button type="button" class="rsh-ic" id="l-cpcode" title="Sao chép mã phòng" aria-label="Sao chép mã phòng">${CPI}</button></div>
+        <div class="rsh-row"><button type="button" class="rsh-chip" id="l-cplink" title="Sao chép link phòng"><span class="t">Link</span>${CPI}</button><button type="button" class="rsh-chip" id="l-copy" title="Sao chép lời mời"><span class="t">Lời mời</span>${CPI}</button></div></div>
         ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
         ${optHtml('l')}
-        <div class="tb-grid"><button class="tbtn" id="l-copy">Sao chép lời mời</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button><button class="tbtn full" id="l-leave">Rời phòng</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
+        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
-      $('#l-copy').onclick=()=>copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi bạn bè');
-      $('#l-cpcode').onclick=()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE); $('#l-cplink').onclick=()=>copyTxt(inviteLink(),'Đã sao chép link phòng');
+      $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi "${CFG.title}" với mình nhé! Bấm link, nhập tên là vào: ${inviteLink()} (mã phòng ${CODE})`,'Đã sao chép lời mời'); };
+      $('#l-cpcode').onclick=e=>{ cpFx(e.currentTarget); copyTxt(CODE,'Đã sao chép mã phòng '+CODE); }; $('#l-cplink').onclick=e=>{ cpFx(e.currentTarget); copyTxt(inviteLink(),'Đã sao chép link phòng'); };
       $('#l-start').onclick=()=>hostStart(); $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${schBlock}${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. ${sch&&sch.at>Date.now()?'Đến giờ hẹn chủ phòng sẽ bắt đầu ván.':'Chờ chủ phòng bắt đầu…'}</p><div class="spin"></div>`:(sch&&sch.at?'<p class="sub" style="text-align:center">Chủ phòng chưa vào. Bạn cứ ở đây chờ, đến giờ hẹn chủ phòng vào là bắt đầu được.</p>':'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>')}
@@ -881,6 +898,9 @@ const Table = (()=>{
     if(first||nearEnd||(chatList.length&&chatList[chatList.length-1].me)) el.scrollTop=el.scrollHeight; }
   function renderChat(){ paintChat($('#l-chatls'),'<div class="mute" style="text-align:center;margin:auto">Chưa có tin nhắn — chào mọi người đi!</div>'); paintChat($('#tb-chatls'),'<div style="color:#8b889c;text-align:center;margin:auto">Chưa có tin nhắn</div>');
     const u=$('#tb-unread'); if(u){ u.style.display=unread?'':'none'; u.textContent=unread; } }
+  /* ký hiệu sao chép (2 ô vuông chồng nhau) + hiệu ứng "Đã sao chép" ngay trên nút */
+  const CPI='<svg class="cpi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><svg class="cpk" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function cpFx(b){ if(!b) return; const t=b.querySelector('.t'); if(t&&!b._t) b._t=t.textContent; b.classList.add('ok'); if(t) t.textContent="Đã chép"; clearTimeout(b._tm); b._tm=setTimeout(()=>{ b.classList.remove('ok'); if(t) t.textContent=b._t; },1600); }
   function copyTxt(t,msg){ const ok=()=>toast(msg||'Đã sao chép'); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+CODE); }catch(e){ toast('Mã phòng: '+CODE); } };
     try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
   const _s=(p)=>`<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
