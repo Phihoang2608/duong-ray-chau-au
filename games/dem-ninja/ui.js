@@ -74,24 +74,26 @@ const NJUI=(()=>{
     const LAYOUTS = {
       4:{b:1,r:1,t:1,l:1}, 5:{b:1,r:1,t:2,l:1}, 6:{b:2,r:1,t:2,l:1},
       7:{b:3,r:1,t:2,l:1}, 8:{b:2,r:2,t:2,l:2}, 9:{b:3,r:2,t:2,l:2},
-      10:{b:3,r:2,t:3,l:2}
+      10:{b:3,r:2,t:3,l:2}, 11:{b:3,r:2,t:4,l:2}
     };
     const LY = LAYOUTS[N] || {b:1,r:1,t:Math.max(0,N-3),l:1};
     /* Khung chữ nhật chứa seats — co giãn theo N để không chen chúc */
     const BW = N<=4?0.70 : N<=6?0.80 : N<=8?0.82 : 0.84;
-    const BH = N<=4?0.48 : N<=6?0.58 : N<=8?0.60 : 0.62;
-    const xL=0.5-BW/2, xR=0.5+BW/2, yT=0.5-BH/2, yB=0.5+BH/2;
-    /* Danh sách slot (x,y) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center */
-    const slots=[]; slots.push({x:0.5, y:yB});   // 0 = ME
+    /* Hàng trên và hàng dưới: y = GIỮA dải đỏ của khung bàn (đo từ pixel table.webp 1344×756:
+       dải đỏ trên y 68→158 px ⇒ giữa 14.9%; dải đỏ dưới y 597→687 px ⇒ giữa 84.9%).
+       CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
+    const xL=0.5-BW/2, xR=0.5+BW/2, yT=0.149, yB=0.849;
+    /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
+    const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
-    for(let i=0;i<bRight;i++){ const t=(i+1)/(bRight+1); slots.push({x:0.5+t*(xR-0.5), y:yB}); }
-    for(let i=0;i<LY.r;i++){ const t=(i+1)/(LY.r+1); slots.push({x:xR, y:yB-t*(yB-yT)}); }
-    for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT}); }
-    for(let i=0;i<LY.l;i++){ const t=(i+1)/(LY.l+1); slots.push({x:xL, y:yT+t*(yB-yT)}); }
-    for(let i=0;i<bLeft;i++){ const t=(i+1)/(bLeft+1); slots.push({x:xL+t*(0.5-xL), y:yB}); }
+    for(let i=0;i<bRight;i++){ const t=(i+1)/(bRight+1); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
+    for(let i=0;i<LY.r;i++){ const t=(i+1)/(LY.r+1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
+    for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
+    for(let i=0;i<LY.l;i++){ const t=(i+1)/(LY.l+1); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
+    for(let i=0;i<bLeft;i++){ const t=(i+1)/(bLeft+1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
     /* Nếu số slot sinh ra ít hơn N (edge case), bổ sung quanh viền đều */
     while(slots.length<N){ const k=slots.length, a=k*2*Math.PI/N; slots.push({x:0.5+0.35*Math.cos(a), y:0.5+0.25*Math.sin(a)}); }
-    function rectPos(i){ const k=(i-base+N)%N; const s=slots[k]||slots[0]; return {x:s.x*100, y:s.y*100}; }
+    function rectPos(i){ const k=(i-base+N)%N; const s=slots[k]||slots[0]; return {x:s.x*100, y:s.y*100, e:s.e||''}; }
     const RAD = 0;  /* unused, kept for compat */
     const ak=S.gid+':'+S.round, aliveNow=S.alive.slice();
     if(prevAl&&prevAl.k===ak&&S.stage!=='draft1'&&S.stage!=='draft2') aliveNow.forEach((a,i)=>{ if(!a&&prevAl.a[i]&&slT[ak+':'+i]==null){ slT[ak+':'+i]=now; try{DD.sfx.ding();}catch(e){} } });
@@ -121,7 +123,7 @@ const NJUI=(()=>{
     const houseH='';
     let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const pp=rectPos(i), x=pp.x, y=pp.y;
       const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
-      if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
+      if(pp.e) cl.push('e'+pp.e); if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
       const act=(night&&S.sub==='resolve'&&S.cur&&S.cur.seat===i)||(night&&S.sub==='react'&&S.react&&S.react.tg===i); if(act) cl.push('act');
       const hh=showAll?S.house[i]:km[i]; if(hh&&(i!==ME||showAll)&&!dead) l1.push('<i class="'+(hh[0]==='C'?'bad':hh[0]==='L'?'blu':'')+'">'+hn(hh)+'</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
@@ -150,7 +152,7 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function phName(S){ if(S.stage==='draft1'||S.stage==='draft2') return ['Vòng '+S.round+' bắt đầu','Chọn bài Ninja cho đêm nay'];
@@ -204,7 +206,16 @@ const NJUI=(()=>{
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S); }
+    root.innerHTML=h; fitSeats(); DD.setTimer(tmr,S.deadline); tickView(S); }
+  /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
+     --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
+  function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
+    const k=Math.max(.55,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/k).toFixed(3));
+    /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
+       để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
+    const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-.149*r.clientHeight:0, tb=r.parentNode;
+    if(tb) tb.style.setProperty('margin-top',Math.max(6,Math.ceil(up)+4)+'px','important'); }
+  if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',fitSeats); }
   function tickView(S){ DD.tickView(curApi); }
   function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
     if(DD.dockClick(D,api,null)) return;
