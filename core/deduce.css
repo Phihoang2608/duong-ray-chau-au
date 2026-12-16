@@ -660,6 +660,8 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .nj-ring[data-port="1"]{aspect-ratio:1/1}
 .nj-ring[data-port="1"] .nj-pile{left:50%;top:33%}
 .nj-ring[data-port="1"] .nj-pile[data-t="1"]{left:50%;top:34%}
+/* Bàn ít người (chùa to hơn): chồng bỏ xuống thấp hơn để không chạm tên hàng trên */
+.nj-ring[data-port="1"]:is([data-n="4"],[data-n="5"],[data-n="6"]) .nj-pile{top:38%}
 @media(max-width:700px){
   body.dd-slim .nj-tb[data-port="1"]{width:112%!important;margin-left:-6%!important;margin-right:-6%!important}
   body.dd-slim .nj-ring[data-port="1"] .nj-pl{width:calc(var(--pw)*var(--k,1)*.86)}
