@@ -6,7 +6,7 @@ function shrink(r,fx,fy){const dx=r.w*fx,dy=r.h*fy;return {l:r.l+dx,r:r.r-dx,t:r
 function ov(a,b){const x=Math.min(a.r,b.r)-Math.max(a.l,b.l),y=Math.min(a.b,b.b)-Math.max(a.t,b.t);return x>1&&y>1?Math.round(x)+'x'+Math.round(y):'';}
 function vis(e){const s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.05&&e.getClientRects().length;}
 function nm(e){const st=e.closest('.nj-st');if(st){const b=st.querySelector('.lab b');return (b?b.textContent:'seat')+'/'+(e.matches('.lab b')?'ten':e.matches('em.hc')?'so':e.matches('s')?'tich':e.matches('.nj-hf')?'chua':e.matches('i.tk')?'phitieu':e.className);} if(e.closest('.nj-pl'))return 'la'+[...document.querySelectorAll('.nj-pl')].indexOf(e.closest('.nj-pl')); return (e.className||e.tagName).toString().split(' ')[0];}
-window.__njFL=location.search.includes('fl=1')?[]:null;
+
 window.njCheck=function(){
  const vw=innerWidth,vh=innerHeight,out=[];
  const q=s=>[...document.querySelectorAll(s)].filter(vis);
