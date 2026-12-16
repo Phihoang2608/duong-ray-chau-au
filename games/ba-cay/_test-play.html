@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>test</title>
+<script>
+/* TEST ONLY: chuyển Firebase thật sang Firebase giả rồi nạp trang game thật */
+(function(){ const FAKE=new URL('../../_fakefb.js',location.href).href;
+  const d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');
+  Object.defineProperty(HTMLScriptElement.prototype,'src',{ set(v){ if(/gstatic\.com\/firebasejs/.test(v)) v=FAKE; d.set.call(this,v); }, get(){ return d.get.call(this); } });
+  window.__errs=[]; addEventListener('error',e=>{ __errs.push((e.message||'')+' '+(e.filename||e.target&&e.target.src||'')); },true);
+  addEventListener('unhandledrejection',e=>__errs.push('rej '+(e.reason&&e.reason.message||e.reason)));
+})();
+</script><script src="../../_fakemq.js"></script></head><body><div id="dbg" style="position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;max-width:100%;white-space:pre-wrap"></div>
+<script>
+fetch('index.html').then(r=>r.text()).then(h=>{ h=h.replace(/<script src="..\/..\/core\/land\.js[^"]*"><\/script>/,''); document.open(); document.write(h); document.close();
+  setInterval(()=>{ const D=document.getElementById('dbg')||(()=>{ const e=document.createElement('div'); e.id='dbg'; e.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;max-width:100%;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(e); return e; })(); const P=window.PBG; const g=P&&P.prof&&P.prof.prog; D.textContent='user='+!!(P&&P.user)+' prog='+!!(P&&P.prog)+' xu='+(g?g.xu:'-')+' xp='+(g?g.xp:'-')+' games='+(P&&P.prof&&P.prof.stats?P.prof.stats.games:'-')+' writes='+((window.__fbw||[]).length)+' errs='+(window.__errs||[]).length+((window.__errs||[]).slice(-3).map(x=>'\n'+x).join('')); },700);
+});
+</script></body></html>
