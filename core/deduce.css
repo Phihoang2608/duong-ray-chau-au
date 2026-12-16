@@ -270,10 +270,11 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 /* Tên + chip nằm trong flow BÊN DƯỚI chùa (sau padding-top) */
 /* Wrapper label ĐẶT TUYỆT ĐỐI sát chân chùa — không vào padding flow nên không chồng seat khác */
 .nj-st>.lab{position:absolute;left:50%;top:172px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;width:116px}
-.nj-st>.lab>b{display:block;max-width:108px;padding:2px 7px;font-size:11.5px;line-height:1.15;color:#f6ecd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a0a10f2,#0b0407f2);border:1px solid #8a6a2a;border-radius:6px;font-family:"Times New Roman",serif;box-shadow:0 2px 4px #000c}
+.nj-st>.lab>.nm{display:flex;align-items:center;justify-content:center;gap:3px;max-width:150px}
+.nj-st>.lab>.nm>b{display:block;max-width:108px;padding:2px 7px;font-size:11.5px;line-height:1.15;color:#f6ecd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a0a10f2,#0b0407f2);border:1px solid #8a6a2a;border-radius:6px;font-family:"Times New Roman",serif;box-shadow:0 2px 4px #000c}
 .nj-st>.lab>i{display:inline-block;font-style:normal;font-size:10px;line-height:1.2;padding:1px 7px;border-radius:999px;background:#000e;color:#fff3d0;max-width:108px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #6a5a3a88;box-shadow:0 2px 4px #000a}
 .nj-st>.lab>i.bad{background:#7a1420;border-color:#f3b0b8}.nj-st>.lab>i.blu{background:#1d4a8a;border-color:#b0d0f3}.nj-st>.lab>i.ok{background:#1d7a44;border-color:#b0f3cc}
-.nj-st>.lab>i.tk{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;min-width:26px;margin-top:1px}
+.nj-st>.lab>.nm>i.tk{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;min-width:0;margin:0;flex-shrink:0}
 .nj-st>i.tk .nj-shu{width:14px;height:14px;flex-shrink:0;animation:njspin 6s linear infinite}
 .nj-st>i.tk u{text-decoration:none;font-style:normal}
 @keyframes njspin{to{transform:rotate(360deg)}}
@@ -285,8 +286,8 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 @keyframes njglow{50%{box-shadow:0 0 0 2.5px #3fd68a,0 0 26px 9px #3fd68a66}}
 .nj-st.dead{opacity:.45;filter:grayscale(1)}
 .nj-st.dead .nj-hf{filter:drop-shadow(0 3px 4px #000c) saturate(0) brightness(.22)}
-.nj-st.dead>.lab>b{opacity:.65;color:#9aa0b0}
-.nj-st.dead>.lab>i{display:none}
+.nj-st.dead>.lab>.nm>b{opacity:.65;color:#9aa0b0}
+.nj-st.dead>.lab>i,.nj-st.dead>.lab>.nm>i.tk{display:none}
 .nj-st.dead>s{display:none}
 .nj-st.dead>em.hc{display:none}
 .nj-st.dead>i.tk{display:none}
@@ -500,7 +501,9 @@ body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;b
 /* ===== Token shuriken có số (ảnh) thay SVG + chữ cũ ===== */
 .nj-shu-img{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 4px #000c) drop-shadow(0 0 3px #f5d57866);transition:transform .25s cubic-bezier(.2,1,.3,1.4)}
 .nj-st>i.tk{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;top:auto}
-.nj-st>i.tk .nj-shu-img,.nj-st>.lab>i.tk .nj-shu-img{width:36px;height:36px}
+.nj-st>i.tk .nj-shu-img{width:36px;height:36px}
+/* Phi tiêu (điểm Honor) đứng ngay cạnh tên người chơi */
+.nj-st>.lab>.nm>i.tk .nj-shu-img{width:24px;height:24px}
 /* Khi điểm tăng, shuriken pulse nhẹ */
 .nj-st>i.tk .nj-shu-img{animation:njshupop .5s ease-out}
 @keyframes njshupop{0%{transform:scale(1.4);filter:drop-shadow(0 0 6px #ffd978) drop-shadow(0 2px 3px #000a)}70%{transform:scale(.95)}100%{transform:scale(1)}}
@@ -558,10 +561,8 @@ body.dd-slim .dd-md .dd-b{margin-top:4px}
 /* Tên + chip giữ cỡ chữ đọc được khi chùa co theo bàn nhỏ */
 .nj-st>.lab{transform:translateX(-50%) scale(var(--ik,1));transform-origin:50% 0}
 /* Hàng dưới: tên + chip căn giữa NGAY TRÊN dải đỏ (chân chùa) để không tràn ra ngoài bàn;
-   phi tiêu (điểm Honor) đặt sát góc phải chân chùa, không làm label rộng ra đè người bên cạnh */
+   phi tiêu (điểm Honor) nằm cạnh tên */
 .nj-st.eB>.lab{top:158px;gap:1px;transform:translate(-50%,-50%) scale(var(--ik,1));transform-origin:50% 50%}
-.nj-st.eB>.lab>i.tk{position:absolute;left:50%;bottom:100%;margin:0 0 -4px 34px;min-width:0}
-.nj-st.eB>.lab>i.tk .nj-shu-img{width:28px;height:28px}
 /* Chồng bài bỏ (bài chung của cả bàn): đặt ngay giữa bàn, co theo bàn */
 .nj-pile{left:50%;top:50%;transform:scale(var(--k,1))}
 .nj-pile small{font-size:calc(10px*var(--ik,1))}
