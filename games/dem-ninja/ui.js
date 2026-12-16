@@ -64,7 +64,7 @@ const NJUI=(()=>{
     const tx=x=>x.k==='house'?'Nhà của <b>'+esc(NAME(S,x.to))+'</b>: '+hn(x.h):x.k==='card'?'Lá Ninja của <b>'+esc(NAME(S,x.to))+'</b>: '+esc(NJ.cardName(x.card)):x.k==='token'?'Token của <b>'+esc(NAME(S,x.to))+'</b>: '+x.v+' điểm':x.k==='got'?'Bạn nhận token '+x.v+' điểm':x.k==='gd'?'Chồng bài bỏ: '+x.cards.map(c=>esc(NJ.cardName(c))).join(', '):'';
     return '<details class="dd-lg" open><summary>Điều bạn biết (riêng bạn)</summary>'+L.slice().reverse().map(x=>'<p>'+tx(x)+'</p>').join('')+'</details>'; }
 
-  const flyT={}, slT={}; let prevAl=null;
+  const flyT={}, slT={}; let prevAl=null, swTm=null; const HIT=900;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
     /* Hệ thống bố cục bàn chữ nhật — hỗ trợ 4..10 người.
@@ -101,28 +101,34 @@ const NJUI=(()=>{
        Khi kill: kiếm (màu theo kẻ giết: xanh=Shinobi, tím=Sát Thủ, trắng=phản đòn) bay từ seat kẻ giết → seat nạn nhân, kết thúc = vệt máu nhỏ xuất hiện */
     /* Kiếm bay + vệt máu khi có người bị hạ.
        Màu kiếm: b=xanh (Shinobi/Sát Thủ), p=tím (Kẻ Lừa Lọc kết án tử), w=trắng (Tăng Gương phản đòn) */
+    /* Kiếm đâm: thanh katana bay từ chùa kẻ giết, lùi lấy đà rồi đâm thẳng vào chùa nạn nhân.
+       Đến lúc mũi kiếm chạm (HIT ms) chùa nạn nhân mới rung, tối lại và hiện vệt máu.
+       Toạ độ px thật được placeSwords() đo lại sau khi vẽ (tâm avatar trong chùa). */
     let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>2400) return ''; const el=now-t0;
       const pp=rectPos(i), x=pp.x, y=pp.y;
       let killer=-1, swcol='b';
       const info=S.killMeta&&S.killMeta[i];
       if(info){ killer=info.by; const c=info.card;
         if(c==='monk') swcol='w';               // phản đòn → kiếm trắng
-        else if(c==='shi'||c==='bas') swcol='b'; // Shinobi, Sát Thủ Mù → kiếm xanh
         else if(c==='trk') swcol='p';            // Kẻ Lừa Lọc kết án → kiếm tím
-        else swcol='b';
+        else swcol='b';                          // Shinobi, Sát Thủ Mù → kiếm xanh
       }
       let kx=50, ky=50;
-      if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; }
-      const dx=x-kx, dy=y-ky, rot=Math.atan2(dy,dx)*180/Math.PI;
-      const swH='<img class="nj-sw" src="'+A.SW[swcol]+'" alt="" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--tx:'+(x-kx).toFixed(1)+'%;--ty:'+(y-ky).toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">';
-      const blH=el>750?'<img class="nj-bl" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-750))+'ms">':'';
+      if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
+      const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
+      const swH='<div class="nj-sw" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
+      const blH=el>HIT?'<img class="nj-bl" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-HIT))+'ms">':'';
       return swH+blH; }).join('');
+    /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
+    const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
+    clearTimeout(swTm); if(pend<1e9) swTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },pend+30);
     /* Bỏ layer lá-nhà phụ: hf (khung chùa quanh avatar) đã hiện đủ thông tin nhà cho mỗi seat.
        Vẫn giữ biến houseH='' cho dòng cũ không vỡ. */
     const houseH='';
     let seatsH=S.seats.map((p,i)=>{ const cl=[], l1=[]; const pp=rectPos(i), x=pp.x, y=pp.y;
-      const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]; const can=!!(T&&T.l.includes(i));
-      if(pp.e) cl.push('e'+pp.e); if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
+      const t0k=slT[ak+':'+i], ek=t0k==null?-1:now-t0k, fresh=ek>=0&&ek<HIT, hit=ek>=HIT&&ek<HIT+700;
+      const dead=S.stage!=='draft1'&&S.stage!=='draft2'&&!S.alive[i]&&!fresh; const can=!!(T&&T.l.includes(i));
+      if(pp.e) cl.push('e'+pp.e); if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(hit) cl.push('hit'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
       const act=(night&&S.sub==='resolve'&&S.cur&&S.cur.seat===i)||(night&&S.sub==='react'&&S.react&&S.react.tg===i); if(act) cl.push('act');
       /* Bỏ ô chữ thân phận (Hạc 3, Sen 3) dưới tên: ngôi chùa đã cho biết Nhà và hạng rồi */
       const hc=night&&S.hand[i]?S.hand[i].length:0;
@@ -137,7 +143,7 @@ const NJUI=(()=>{
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
@@ -200,7 +206,7 @@ const NJUI=(()=>{
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    root.innerHTML=h; fitSeats(); DD.setTimer(tmr,S.deadline); tickView(S); }
+    root.innerHTML=h; fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
   /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
@@ -209,6 +215,15 @@ const NJUI=(()=>{
        để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
     const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-.149*r.clientHeight:0, tb=r.parentNode;
     if(tb) tb.style.setProperty('margin-top',Math.max(6,Math.ceil(up)+4)+'px','important'); }
+  /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
+  function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
+    const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
+    const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);
+    r.querySelectorAll('.nj-sw').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; const kk=+el.dataset.k, a=kk>=0?cen(kk):[r.offsetWidth/2,r.offsetHeight/2]; if(!a) return;
+      const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
+      el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
+      el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
+    r.querySelectorAll('.nj-bl').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',fitSeats); }
   function tickView(S){ DD.tickView(curApi); }
   function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
