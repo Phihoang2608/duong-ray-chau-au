@@ -258,7 +258,10 @@ const NJUI=(()=>{
     if(bs&&bs.offsetHeight===0){ const bh=parseFloat(getComputedStyle(bs).getPropertyValue('--bh'))||60, rt=r.getBoundingClientRect().top; let p=0;
       r.querySelectorAll('.nj-st').forEach(e=>{ [e,...e.children].forEach(c=>{ const t=rt-c.getBoundingClientRect().top; if(t>p) p=t; }); });
       mt=Math.max(mt,Math.ceil(p+bh+12)); }
+    /* Cùng số người, cùng bề rộng thì khoảng chừa chỉ được tăng, không giảm (chùa đang rung khi bị đâm không làm bàn nhích) */
+    const fk=n+'|'+w+'|'+(bs&&bs.offsetHeight===0?1:0); if(fitM.k===fk) mt=Math.max(mt,fitM.v); fitM={k:fk,v:mt};
     if(tb) tb.style.setProperty('margin-top',mt+'px','important'); }
+  let fitM={k:'',v:0};
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
