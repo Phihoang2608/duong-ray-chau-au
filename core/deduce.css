@@ -616,4 +616,7 @@ body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
   body.dd-slim .nj-lgs>.dd-lg>summary{padding:5px 9px;font-size:12px}
   /* Tiêu đề đủ chữ, không bị cắt */
   body[data-th="ninja"].dd-slim .dd-hd h2{font-size:13.5px!important;letter-spacing:.1px}
+  /* Tên chùa cột trái/phải bám vào phía trong bàn, không bị mép màn hình cắt */
+  body.dd-slim .nj-st.eL>.lab{left:0;transform:scale(var(--ik,1));transform-origin:0 0;align-items:flex-start}
+  body.dd-slim .nj-st.eR>.lab{left:auto;right:0;transform:scale(var(--ik,1));transform-origin:100% 0;align-items:flex-end}
 }
