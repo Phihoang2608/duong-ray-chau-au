@@ -437,6 +437,8 @@ body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center
   body.dd-slim .nj-r .dd-pn .nj-bk{display:flex;flex-wrap:wrap;gap:6px}
   body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:84px}
 }
+/* Đợt 6: máy tính, khi có khung chọn bên phải thì bàn chơi lùi sang trái, không bị khung che */
+@media(min-width:900px) and (max-width:1699px){body.dd-slim .nj-lay:has(.nj-r .dd-pn:not(.info):not(.sleep):not(.act-done)) .nj-l{padding-right:calc(min(290px,26vw) + 24px);box-sizing:border-box}}
 /* Mobile: action panel vẫn nổi dưới đáy */
 @media(max-width:899px){
   body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}  /* Đợt 6: lá bài trong khung chọn hiện TRỌN lá, không phải cuộn; khung cao vừa đủ */
