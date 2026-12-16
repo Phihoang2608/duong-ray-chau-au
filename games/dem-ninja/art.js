@@ -8,7 +8,7 @@ const NJART=(()=>{
     R:svg('<path d="M50 10 L62 40 L92 40 L68 58 L78 88 L50 70 L22 88 L32 58 L8 40 L38 40Z" fill="#cfd6dd" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')};
   const PC={spy:'#4aa3df',mys:'#a66bd6',trk:'#e0a030',bas:'#d64a4a',shi:'#8f98a3',monk:'#3aa981',mart:'#d6704a',mind:'#c63a8a'};
   const PI={spy:'👁',mys:'🔮',trk:'🎭',bas:'🗡',shi:'⚔',monk:'🪞',mart:'🕯',mind:'🧠'};
-  const AS='assets/', VQ='?v=16';
+  const AS='assets/', VQ='?v=17';
   const KC={spy:'#e3b02c',mys:'#ec7a2c',trk:'#d9443c',bas:'#8e52d4',shi:'#3f82e4',monk:'#dfe5ee',mart:'#dfe5ee',mind:'#dfe5ee'};
   const KD={spy:'Xem lá Nhà của một người.',mys:'Xem lá Nhà của một người, rồi xem 1 lá Ninja úp của họ.',bas:'Giết một người mà không cần xem Nhà trước.',shi:'Xem Nhà của một người, rồi chọn giết hay không.',
     trk1:'Xem Nhà của 2 người, có thể đổi chỗ hai lá Nhà.',trk2:'Lấy 1 trong 2 lá ngẫu nhiên từ chồng bỏ, dùng ngay hoặc giữ.',trk3:'Xem Nhà của một người, có thể lật công khai.',trk4:'Xem Nhà hoặc 1 token của một người, có thể đổi token.',trk5:'Công khai lá Nhà của bạn, lấy 1 token của người nhiều token hơn.',trk6:'Công khai lá Nhà của bạn, kết án tử một người (không ai cứu được).',
