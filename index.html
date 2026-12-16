@@ -206,6 +206,12 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .rk-stars{display:flex;gap:2px;flex-wrap:wrap}
 .rk-stars span{font-size:16px;line-height:1;color:#D1D5DB}
 .rk-stars span.on{color:#F59E0B}
+/* Thanh tinh túy (xanh lấp lánh) trong bảng Rank */
+.rk-ess{margin-top:8px;font-size:11.5px;color:var(--slate);display:flex;align-items:center;gap:8px}
+.rk-ess b{color:#1D4ED8;font-weight:800}
+.rk-ess .rk-eb{position:relative;flex:1;height:7px;background:#E5E7EB;border-radius:999px;overflow:hidden}
+.rk-ess .rk-eb i{position:relative;display:block;height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA,#93C5FD);border-radius:999px;box-shadow:0 0 6px rgba(96,165,250,.55)}
+.rk-ess .rk-eb i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.75) 50%,transparent 100%);transform:translateX(-100%);animation:tsShim 1.8s infinite linear}
 .rk-next{font-size:12.5px;color:var(--slate);margin-bottom:10px}
 .rk-next b{color:var(--ink)}
 .rk-tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
@@ -2272,15 +2278,18 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
       const nextT = isApex?null : TIERS.find(x=>x.k===T.k+1);
       const nextSub = (!isApex&&T.sub!=='I') ? ({IV:'III',III:'II',II:'I'}[T.sub]) : null;
       const nextName = isApex?'đã max':(nextSub?T.name+' '+nextSub:(nextT?nextT.name+' IV':'—'));
+      // Thanh tinh túy: đủ 100 → +1 sao
+      const es=Math.max(0,Math.min(100,Math.floor((g.rk&&g.rk.es)||0)));
+      const essBar='<div class="rk-ess" title="Đủ 100 tinh túy = +1 sao"><span>✦ Tinh túy</span><div class="rk-eb"><i style="width:'+Math.max(2,es)+'%"></i></div><b>'+es+'/100</b></div>';
       const tiers=TIERS.map(x=>{
         const cls = x.k===T.k?'me':(x.k<T.k?'done':'lk');
         return '<div class="rk-tier '+cls+'"><img src="brand/rank/'+x.bi+'.webp" alt="">'+esc(x.name)+'</div>';
       }).join('');
       b.innerHTML=
-        '<div class="rk-pf"><img src="'+esc(T.badge)+'" alt=""><div class="rp-info"><div class="rp-nm">'+esc(T.full||'')+'</div>'+stars+'<div style="font-size:11.5px;color:var(--slate);margin-top:3px">'+lp+' / '+div+' sao</div></div></div>'+
+        '<div class="rk-pf"><img src="'+esc(T.badge)+'" alt=""><div class="rp-info"><div class="rp-nm">'+esc(T.full||'')+'</div>'+stars+'<div style="font-size:11.5px;color:var(--slate);margin-top:3px">'+lp+' / '+div+' sao</div>'+essBar+'</div></div>'+
         '<div class="rk-next">'+(isApex?'Bạn đã lên đến bậc cao nhất 🎉':('Còn <b>'+need+'</b> sao để lên <b>'+esc(nextName)+'</b>'))+'</div>'+
         '<div class="rk-tiers">'+tiers+'</div>'+
-        '<div class="rk-expl">Thắng 1 ván xếp hạng cộng khoảng <b>1 sao</b> (ván chiến thuật dài cộng nhiều hơn, ván ngắn/may rủi cộng ít). Thua: Đồng không mất sao, Bạc mất 1/4 sao, Vàng 1/2, Bạch Kim 3/4, từ Hồng Ngọc trở lên mất 1 sao mỗi ván thua.</div>';
+        '<div class="rk-expl">Thắng 1 ván xếp hạng cộng tinh túy (ván chiến thuật dài nhiều hơn, ván ngắn/may rủi ít). Đủ <b>100 tinh túy</b> được <b>+1 sao</b>. Thua: Đồng không mất sao, Bạc mất 1/4 sao, Vàng 1/2, Bạch Kim 3/4, từ Hồng Ngọc trở lên mất 1 sao.</div>';
     }
     function drawTop(){
       const b=document.getElementById('rkBody');
