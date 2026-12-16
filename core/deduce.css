@@ -220,7 +220,7 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc .hd{display:flex;align-items:center;justify-content:center;gap:calc(var(--w)*.04)}
 .njc .bd em{font:italic 700 calc(var(--w)*.085)/1.05 "Brush Script MT","Segoe Script","Comic Sans MS",cursive;color:#2a2230}
 .njc .bd small{font-size:calc(var(--w)*.05);line-height:1.08;color:#4a4050}
-.njc .no{flex:none;display:inline-block;width:calc(var(--w)*.12);height:calc(var(--w)*.12);border-radius:50%;background:var(--c);color:#fff;font:700 calc(var(--w)*.085)/calc(var(--w)*.12) "Times New Roman",serif;box-shadow:inset 0 0 0 1.5px #fff9}
+.njc .no{flex:none;display:inline-block;width:calc(var(--w)*.18);height:calc(var(--w)*.18);border-radius:50%;background:var(--c);color:#fff;font:700 calc(var(--w)*.13)/calc(var(--w)*.18) "Times New Roman",serif;box-shadow:inset 0 0 0 1.5px #fff9}
 .njc.wh .ar{background:linear-gradient(170deg,#eef2f8,#9aa6b6)}
 .njc.wh{box-shadow:0 4px 10px #0009,0 0 0 2px #fff}
 .njh{--w:210px;display:inline-block;position:relative;width:var(--w);font-family:"Times New Roman",serif;filter:drop-shadow(0 6px 10px #000a)}
