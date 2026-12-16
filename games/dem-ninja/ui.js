@@ -270,7 +270,7 @@ const NJUI=(()=>{
       mt=Math.max(mt,Math.ceil(p+bh+12)); }
     /* Cùng số người, cùng bề rộng thì khoảng chừa chỉ được tăng, không giảm (chùa đang rung khi bị đâm không làm bàn nhích) */
     const fk=n+'|'+w+'|'+(bs&&bs.offsetHeight===0?1:0); if(fitM.k===fk) mt=Math.max(mt,fitM.v); fitM={k:fk,v:mt};
-    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); fitLabels(r); }
+    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); fitLabels(r); clearTimeout(r.__ft2); r.__ft2=setTimeout(()=>fitLabels(r),320); }
   let fitM={k:'',v:0};
   /* Tên dài (người thật) trên màn hẹp: đo tên từng chùa, chỗ nào chạm tên / phi tiêu / mái chùa bên cạnh thì rút ngắn tên lại (hiện "…") cho vừa khoảng trống */
   function fitLabels(r){ const L=[...r.querySelectorAll('.nj-st>.lab>.nm')]; if(!L.length) return;
@@ -279,7 +279,6 @@ const NJUI=(()=>{
       if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r));
       /* Chùa co giãn có hiệu ứng .2s: đo lại khi hiệu ứng xong, không đo lúc chùa đang to dở */
       r.addEventListener('transitionend',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('nj-st')){ clearTimeout(r.__ft); r.__ft=setTimeout(()=>fitLabels(r),30); } }); }
-    clearTimeout(r.__ft2); r.__ft2=setTimeout(()=>fitLabels(r),320);
     L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
     const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
     const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>1&&y>1?x:0; };
