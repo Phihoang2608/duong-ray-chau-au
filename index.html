@@ -1848,7 +1848,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
       const t=new Date().toISOString().slice(0,10);
       const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
       const list=Array.isArray(Q)?Q.slice(0,3):[];
-      let ok=0; list.forEach(q=>{ if(done[q.id]) ok++; });
+      let ok=0; list.forEach(q=>{ const id=Array.isArray(q)?q[0]:q.id; if(done[id]) ok++; });
       tmB.hidden=false; if(tmN) tmN.textContent=ok+'/'+list.length;
     }catch(e){ tmB.hidden=false; }
   }
@@ -2057,9 +2057,11 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
       if(Q&&ms){
         const list=Array.isArray(Q)?Q.slice(0,3):[];
         let ok=0; const items=list.map(q=>{
-          const d=!!done[q.id]; if(d) ok++;
-          const xu=q.xu||q.xu2||q.coins||0, xp=q.xp||q.xp2||0, nm=q.name||q.n||q.title||'Nhiệm vụ', desc=q.desc||q.d||'';
-          return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(q.ess?' · +'+q.ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
+          // QUESTS từ prog.js là mảng [id, tên, xp, xu, tinh túy]
+          const isArr=Array.isArray(q);
+          const id=isArr?q[0]:(q.id||''), nm=isArr?q[1]:(q.name||q.n||'Nhiệm vụ'), xp=isArr?q[2]:(q.xp||0), xu=isArr?q[3]:(q.xu||0), ess=isArr?q[4]:(q.ess||0), desc=isArr?'':(q.desc||q.d||'');
+          const d=!!done[id]; if(d) ok++;
+          return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||ess||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(ess?' · +'+ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
         }).join('');
         ms.innerHTML=items||'<div style="padding:8px;font-size:13px;color:var(--slate)">Chưa có nhiệm vụ hôm nay.</div>';
         cntEl.textContent=ok+'/'+list.length;
@@ -2320,9 +2322,10 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
     const list=Array.isArray(Q)?Q.slice(0,3):[];
     let ok=0; const items=list.map(q=>{
-      const d=!!done[q.id]; if(d) ok++;
-      const xu=q.xu||q.xu2||0, xp=q.xp||q.xp2||0, nm=q.name||q.n||q.title||'Nhiệm vụ', desc=q.desc||q.d||'';
-      return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button" style="width:100%"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(q.ess?' · +'+q.ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
+      const isArr=Array.isArray(q);
+      const id=isArr?q[0]:(q.id||''), nm=isArr?q[1]:(q.name||q.n||'Nhiệm vụ'), xp=isArr?q[2]:(q.xp||0), xu=isArr?q[3]:(q.xu||0), ess=isArr?q[4]:(q.ess||0), desc=isArr?'':(q.desc||q.d||'');
+      const d=!!done[id]; if(d) ok++;
+      return '<button class="me-mt '+(d?'done':'')+'" data-mex type="button" style="width:100%"><span class="mnm">'+esc(nm)+'</span><span class="mxu"><img src="brand/ic/i-coin.webp" alt="">+'+xu+'</span>'+(xp||ess||desc?'<div class="mex">'+(xp?'+'+xp+' EXP':'')+(ess?' · +'+ess+' tinh túy':'')+(desc?' · '+esc(desc):'')+'</div>':'')+'</button>';
     }).join('');
     body.innerHTML='<h4>Nhiệm vụ hôm nay <span class="me-cnt" style="font-size:12px">'+ok+'/'+list.length+'</span></h4><div class="ts-sub">Bấm từng nhiệm vụ để xem thưởng chi tiết.</div><div class="me-ms">'+(items||'<div class="ts-empty">Chưa có nhiệm vụ hôm nay.</div>')+'</div>';
     body.querySelectorAll('[data-mex]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
