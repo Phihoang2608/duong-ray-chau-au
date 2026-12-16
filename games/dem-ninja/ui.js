@@ -83,12 +83,12 @@ const NJUI=(()=>{
        dải đỏ trên y 68→158 px ⇒ giữa 14.9%; dải đỏ dưới y 597→687 px ⇒ giữa 84.9%).
        CSS (.nj-st.eT/.eB) dời seat lên để CHÂN chùa (không phải tâm avatar) chạm đúng y này. */
     /* Cột trái, cột phải: x = GIỮA dải đỏ hai bên (đo pixel: dải trái x 133→225 px ⇒ giữa 13.3%; dải phải x 1118→1210 px ⇒ giữa 86.6%) */
-    /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1108): (1344×1344): dải đỏ trên y 68→158 ⇒ giữa 8.4%, dải dưới y 1186→1275 ⇒ giữa 91.5% */
+    /* Đợt 7: điện thoại cầm dọc dùng bàn dọc table-p.webp (1344×1344): dải đỏ trên y 68→158 ⇒ giữa 8.4%, dải dưới y 1186→1275 ⇒ giữa 91.5% */
     const PORT=isPort(), xL=PORT?0.15:0.133, xR=PORT?0.85:0.867, yT=PORT?0.084:0.149, yB=PORT?0.915:0.849;
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     /* Đợt 7: bàn dọc, chùa phụ hàng dưới lùi ra xa chùa của mình để tên không chạm nhau */
-    const tB=(i,c,lf)=>PORT&&c===1?(lf?.42:.58):(i+1)/(c+1);
+    const tB=(i,c,lf)=>PORT&&c===1?(lf?.42:.55):(i+1)/(c+1);
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
     for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
