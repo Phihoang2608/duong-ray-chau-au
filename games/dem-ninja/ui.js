@@ -67,9 +67,9 @@ const NJUI=(()=>{
   const flyT={}, slT={}; let prevAl=null;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
-    /* Radius vòng seat + scale seat theo số người chơi để chia đều không chen */
+    /* Radius vòng seat + scale seat theo số người chơi (nhà to hơn) */
     const RAD = N<=4?32 : N<=6?40 : N<=8?44 : 47;
-    const SC  = N<=6?1  : N<=8?.82 : N<=10?.70 : .62;
+    const SC  = N<=6?1.25 : N<=8?1.05 : N<=10?.92 : .82;
     const ak=S.gid+':'+S.round, aliveNow=S.alive.slice();
     if(prevAl&&prevAl.k===ak&&S.stage!=='draft1'&&S.stage!=='draft2') aliveNow.forEach((a,i)=>{ if(!a&&prevAl.a[i]&&slT[ak+':'+i]==null){ slT[ak+':'+i]=now; try{DD.sfx.ding();}catch(e){} } });
     prevAl={k:ak,a:aliveNow};
