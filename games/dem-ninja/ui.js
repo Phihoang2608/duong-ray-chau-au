@@ -274,6 +274,9 @@ const NJUI=(()=>{
   let fitM={k:'',v:0};
   /* Tên dài (người thật) trên màn hẹp: đo tên từng chùa, chỗ nào chạm tên / phi tiêu / mái chùa bên cạnh thì rút ngắn tên lại (hiện "…") cho vừa khoảng trống */
   function fitLabels(r){ const L=[...r.querySelectorAll('.nj-st>.lab>.nm')]; if(!L.length) return;
+    /* Đo lại khi bàn đổi cỡ (ảnh bàn vừa tải xong, xoay máy, phông chữ tải xong), vì lần vẽ đầu bàn có thể chưa đủ cao */
+    if(!r.__ro&&window.ResizeObserver){ let w0=-1,h0=-1; r.__ro=new ResizeObserver(()=>{ const w=r.clientWidth,h=r.clientHeight; if(w===w0&&h===h0) return; w0=w; h0=h; fitLabels(r); }); r.__ro.observe(r);
+      if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r)); }
     L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
     const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
     const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>0&&y>0?x:0; };
