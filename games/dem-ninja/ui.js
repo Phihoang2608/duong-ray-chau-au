@@ -284,6 +284,8 @@ const NJUI=(()=>{
     const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>1&&y>1?x:0; };
     const vis=e=>{ const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>.05&&e.getClientRects().length; };
     const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ st.querySelectorAll(':scope>.nj-hf').forEach(h=>{ if(vis(h)) obs.push({st,e:h,fx:.26,fy:.12}); }); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>{ if(vis(e)) obs.push({st,e}); }); });
+    /* Chồng bỏ giữa bàn (máy xoay ngang, bàn thấp) cũng là chỗ tên không được chạm */
+    r.querySelectorAll('.nj-pile,.nj-pile small').forEach(e=>{ if(vis(e)) obs.push({st:null,e}); });
     /* Đo đúng phần chữ tên (b) và phi tiêu (i.tk), không đo cả khung .nm vì khung này giãn rộng hơn chữ */
     const parts=m=>{ const a=[]; const b=m.querySelector('b'), t=m.querySelector('i.tk'); if(b&&b.offsetWidth) a.push(box(b)); if(t&&vis(t)) a.push(box(t,.12,.12)); return a; };
     for(let pass=0;pass<8;pass++){ let moved=false; const P=L.map(parts);
