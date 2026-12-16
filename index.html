@@ -150,6 +150,19 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .pl-tx b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-tx small{font-size:11.5px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-arr{width:16px;height:16px;flex:none;color:var(--slate)}
+.top-rank{display:none;align-items:center;gap:8px;height:36px;padding:0 10px 0 4px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;font-family:inherit;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s}
+.top-rank.on{display:inline-flex}
+#pj-chip{display:none!important}
+.top-rank:hover{background:#FFF8F0;border-color:var(--orange);box-shadow:0 2px 6px rgba(255,138,30,.18)}
+.top-rank .tr-bd{width:28px;height:28px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.top-rank .tr-nm{font:700 13.5px var(--body);color:var(--ink);white-space:nowrap}
+.top-rank .tr-bar{width:80px;height:8px;background:#E5EAF2;border-radius:6px;overflow:hidden;position:relative;flex:none}
+.top-rank .tr-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#9df0ff,#3aa8ff 50%,#6a4dff);border-radius:6px;transition:width .4s}
+@media(max-width:860px){.top-rank .tr-bar{display:none}.top-rank{padding:0 10px 0 4px}}
+
+#rkHub{display:none!important}
+body.page-xephang #rkHub{display:grid!important;margin:16px 24px 0!important}
+
 
 .rail-btn.active{background:#FFF1E2;color:var(--orange-d)}
 
@@ -595,6 +608,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
       </form>
       <div class="top-actions">
         <span class="live-pill off" id="live"><i></i><span>Đang nối…</span></span>
+        <button class="top-rank" id="topRank" aria-label="Xem rank của bạn" hidden><img class="tr-bd" id="trBd" src="brand/rank/k1.webp" alt="" width="28" height="28"><span class="tr-nm" id="trNm">Đồng IV</span><span class="tr-bar"><i id="trBar"></i></span></button>
         <button class="icon-circle" id="topBellBtn" title="Thông báo" aria-label="Thông báo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot" style="display:none"></span></button>
       </div>
     </header>
@@ -1354,6 +1368,35 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   }
   card.addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
   setInterval(sync,1500); sync();
+})();
+</script>
+
+
+<script>
+(function(){
+  const chip=document.getElementById('topRank'); if(!chip) return;
+  const bd=document.getElementById('trBd'), nm=document.getElementById('trNm'), bar=document.getElementById('trBar');
+  function sync(){
+    const P=window.PBG;
+    if(!(P&&P.user&&P.prog&&P.prog.G&&P.prog.rtier)){ chip.classList.remove('on'); return; }
+    const g=P.prog.G(), T=P.prog.rtier(g);
+    if(!T){ chip.classList.remove('on'); return; }
+    chip.classList.add('on');
+    if(T.badge) bd.src=T.badge;
+    nm.textContent=T.full||'Đồng IV';
+    const es=Math.min(100,Math.floor((g.rk&&g.rk.es)||0));
+    bar.style.width=es+'%';
+    chip.title=es+'/100 điểm · '+T.full;
+  }
+  chip.addEventListener('click',()=>{ const btn=document.querySelector('[data-go="xephang"]'); if(btn) btn.click(); else location.hash='#/xep-hang'; });
+  setInterval(sync,1500); sync();
+  /* đánh dấu body.page-xephang khi mở panel Xếp hạng */
+  const obs=new MutationObserver(()=>{
+    const pn=document.getElementById('rpPanel');
+    const ti=document.getElementById('rpTitle');
+    document.body.classList.toggle('page-xephang', !!(pn&&pn.classList.contains('on')&&ti&&(ti.textContent||'').toLowerCase().includes('xếp')));
+  });
+  const pn=document.getElementById('rpPanel'); if(pn) obs.observe(pn,{attributes:true,subtree:true,characterData:true,childList:true});
 })();
 </script>
 
