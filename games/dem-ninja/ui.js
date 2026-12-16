@@ -110,7 +110,8 @@ const NJUI=(()=>{
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+tkHTML+'</div>'; }).join('');
+      /* Bỏ tên dưới chùa — chùa đã là 'thân phận'. Tên vào tooltip (title của seat). */
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" title="'+esc(p.name)+(i===ME?' (bạn)':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+l1.join('')+tkHTML+'</div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
@@ -154,7 +155,8 @@ const NJUI=(()=>{
     const key=S.gid+':'+S.round+':'+S.stage+':'+S.ph+':'+S.sub+':'+(S.cur?S.cur.seat+S.cur.card+S.cur.step:'')+':'+S.qi; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='reveal') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; pickC=[]; }
     const [ttl,sub,tmr]=head(S); DD.setTimer(false,0); const km=ME>=0?NJ.known(S,ME):{}; const T=tgt(S,ME);
     const myH=ME>=0?S.kn[ME]:null;
-    let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,myH?'<button class="dd-chip" data-house="1" style="--c1:'+A.HC[myH[0]][0]+';--c2:'+A.HC[myH[0]][1]+'">'+A.IC[myH[0]]+'<span>'+hn(myH)+'</span></button>':'');
+    /* Bỏ chip Nhà 'Hạc 3' — chùa ME đã hiển thị sẵn số */
+    let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,'');
     const showAll=S.stage==='reveal'||S.stage==='between'||over;
     const tbH=table(S,ME,esc,km,T,showAll);
     h+=banner(S,ME,esc,T,over);

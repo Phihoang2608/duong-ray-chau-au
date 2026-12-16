@@ -511,3 +511,22 @@ body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;b
 .njh img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 16px #000c)}
 .nj-hint{margin:12px 2px;font:15px/1.4 "Times New Roman",serif;color:#f6ecd4;text-align:center}
 .nj-hint b{color:#ffd978}
+
+/* ===== Tắt chuyển động cho GAME TĨNH (chủ web yêu cầu không giật) ===== */
+body.dd-slim .nj-bn{animation:none!important}
+body.dd-slim .nj-bn.kill{animation:none!important}
+body.dd-slim .nj-pl.fly{animation:none!important}
+body.dd-slim .nj-hs.flip{animation:none!important}
+body.dd-slim .dd-md .in{animation:none!important}
+body.dd-slim .dd-pn{animation:none!important}
+body.dd-slim .nj-st>i.tk .nj-shu-img{animation:none!important}
+body.dd-slim .dd-dock.open{animation:none!important}
+/* Giữ: .njspin (shuriken xoay token), .njglow (seat active - đổi avatar), .njcut (slash khi giết) */
+
+/* Căn chữ thanh pha cho không bị lệch */
+body.dd-slim .dd-hd{justify-content:center!important;text-align:center!important}
+body.dd-slim .dd-hd>div{flex:1 1 auto;text-align:center}
+body.dd-slim .dd-hd h2,body.dd-slim .dd-hd p{text-align:center}
+
+/* Xóa sạch tên dưới chùa (nếu còn sót) */
+.nj-st>b{display:none!important}
