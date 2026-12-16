@@ -528,8 +528,7 @@ body.dd-slim .dd-hd{justify-content:center!important;text-align:center!important
 body.dd-slim .dd-hd>div{flex:1 1 auto;text-align:center}
 body.dd-slim .dd-hd h2,body.dd-slim .dd-hd p{text-align:center}
 
-/* Xóa sạch tên dưới chùa (nếu còn sót) */
-.nj-st>b{display:none!important}
+/* (bỏ) rule ẩn tên */
 
 /* ===== XÓA thanh thứ tự người chơi (nhấp nháy liên tục) ===== */
 body.dd-slim #tb-ord{display:none!important}

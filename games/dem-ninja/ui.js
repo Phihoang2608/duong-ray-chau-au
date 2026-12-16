@@ -106,15 +106,17 @@ const NJUI=(()=>{
       if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
       const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
-      /* khung "ngôi nhà" bao quanh avatar — người khác đen cho đến reveal,
-         nhà của CHÍNH MÌNH (ME) sáng luôn vì mình biết Nhà mình */
-      const hvis = (showAll||i===ME)?S.house[i]:null;
+      /* khung "ngôi nhà" bao quanh avatar:
+         - Chính mình (ME): sáng luôn (biết Nhà mình)
+         - Người khác: sáng khi ME đã xem (Điệp Viên, Pháp Sư...), hoặc reveal
+         - Còn lại: đen */
+      const hvis = (showAll||i===ME)?S.house[i] : (km[i]||null);
       const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
-      /* Bỏ tên dưới chùa — chùa đã là 'thân phận'. Tên vào tooltip (title của seat). */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" title="'+esc(p.name)+(i===ME?' (bạn)':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+l1.join('')+tkHTML+'</div>'; }).join('');
+      /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+tkHTML+'</div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
