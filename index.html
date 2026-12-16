@@ -683,8 +683,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   .mb-brand{display:flex;align-items:center;flex:0 0 auto}
   .mb-brand img{height:36px;width:auto;display:block}
   .mb-sp{flex:1}
-  .mb-xu{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#FFF4D6;color:#8A5A00;font:700 13px var(--body);min-height:32px;cursor:pointer}
+  .mb-xu{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#FFF4D6;color:#8A5A00;font:700 13px var(--body);min-height:32px;cursor:pointer;border:0}
   .mb-xu img{width:16px;height:16px}
+  .mb-st-chip{background:#FFEDE0;color:#C2410C}
   .mb-ic{width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;position:relative;flex:0 0 auto}
   .mb-ic:hover{background:var(--paper)}
   .mb-ic svg{width:22px;height:22px}
@@ -941,6 +942,7 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
       <a class="mb-brand" href="./"><img src="brand/logo.webp" alt="1 Ván Board Game"></a>
       <div class="mb-sp"></div>
       <div class="mb-xu" id="mbXu" title="Xu của bạn"><img src="brand/ic/i-coin.webp" alt=""><b id="mbXuN">0</b></div>
+      <button class="mb-xu mb-st-chip" id="mbStChip" type="button" title="Chuỗi ngày chơi — bấm xem" hidden><img src="brand/ic/i-fire.webp" alt=""><b id="mbStN">0</b></button>
       <button class="mb-ic" id="mbBell" aria-label="Thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="mb-dot" id="mbBellDot" hidden></i></button>
       <button class="mb-ic" id="mbSearch" aria-label="Tìm trò chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="mb-av" id="mbAv" aria-label="Hồ sơ cá nhân"><span id="mbAvL"></span><img class="mb-rank" id="mbRank" src="brand/rank/k1.webp" alt="" hidden></button>
@@ -1886,14 +1888,24 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   setInterval(syncAv,1500); syncAv();
   document.getElementById('mbAv').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
 
-  /* xu + chuông */
+  /* xu + chuông + lửa streak */
   function syncXu(){ const P=window.PBG, el=document.getElementById('mbXuN'); if(!el) return;
     const g=P&&P.prog&&P.prog.G&&P.prog.G(); el.textContent = (g&&g.xu)||0;
     const dot=document.getElementById('mbBellDot'); const n=(P&&(P.noteNew||0))|0; if(dot) dot.hidden=n<=0;
     const cd=document.getElementById('mdChatDot'); const unr=(P&&P.unread)||0; if(cd) cd.hidden=unr<=0;
+    // Lửa streak chỉ hiện khi đã đăng nhập
+    const stC=document.getElementById('mbStChip'), stN=document.getElementById('mbStN');
+    if(stC&&stN){
+      if(P&&P.user){ stC.hidden=false; let st=0; try{ st=(P.prog&&P.prog.streakInfo&&P.prog.streakInfo().st)||(g&&(g.pst||g.streak))||0; }catch(e){ st=(g&&(g.pst||g.streak))||0; } stN.textContent=st; }
+      else stC.hidden=true;
+    }
   }
   setInterval(syncXu,1200); syncXu();
   document.getElementById('mbBell').addEventListener('click',()=>{ const P=window.PBG; if(P&&P.openNotes) P.openNotes(); });
+  document.getElementById('mbStChip')?.addEventListener('click',e=>{ e.stopPropagation(); window.openStreakDD && window.openStreakDD(e.currentTarget); });
+  // Bấm avatar (có huy hiệu rank) ở mobile → mở Rank dropdown thay vì trang Tôi
+  const mbAv2=document.getElementById('mbAv');
+  if(mbAv2){ mbAv2.addEventListener('click',e=>{ const P=window.PBG; if(P&&P.user){ /* ưu tiên rank */ e.stopPropagation(); e.preventDefault(); window.openRankDD && window.openRankDD(e.currentTarget); } },true); }
 
   /* kính lúp → search panel */
   const sp=document.getElementById('mbSearchPanel'), si=document.getElementById('mbSearchInput');
