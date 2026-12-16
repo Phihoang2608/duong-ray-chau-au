@@ -253,16 +253,17 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-tb{width:100%;max-width:520px;margin:6px auto 12px}
 .nj-ring{position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size}
 .nj-ring>svg.tbl,.nj-ring>img.tbl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 16px #000d)}
-.nj-st{position:absolute;width:88px;margin:-80px 0 0 -44px;padding-top:120px;text-align:center;z-index:3;transition:transform .2s}
+.nj-st{position:absolute;width:98px;margin:-90px 0 0 -49px;padding-top:150px;text-align:center;z-index:3;transition:transform .2s}
 /* Khung chùa Nhật 3 tầng — background image bọc toàn seat phần trên */
-.nj-st .nj-hf{position:absolute;left:0;top:0;width:100%;height:130px;background-repeat:no-repeat;background-position:center top;background-size:contain;pointer-events:none;filter:drop-shadow(0 4px 6px #000d)}
-/* Số hạng (vòng tròn nhỏ trên đỉnh chùa) */
-.nj-st .nj-hf-no{position:absolute;left:50%;top:15px;transform:translateX(-50%);min-width:19px;height:19px;line-height:19px;padding:0 4px;border-radius:50%;background:transparent;color:#2a0a10;font:700 12.5px/19px NjInk,"Times New Roman",serif;text-align:center;font-style:normal;text-shadow:0 1px 1px #fff9}
+.nj-st .nj-hf{position:absolute;left:0;top:0;width:100%;height:160px;background-repeat:no-repeat;background-position:center top;background-size:contain;pointer-events:none;filter:drop-shadow(0 4px 6px #000d)}
+/* Số hạng (vòng tròn nhỏ trên đỉnh chùa — chỉ hiện khi reveal, chùa đen đã có '?') */
+.nj-st .nj-hf-no{position:absolute;left:50%;top:22px;transform:translateX(-50%);min-width:18px;height:18px;line-height:18px;padding:0 3px;border-radius:50%;background:transparent;color:#3a0a12;font:700 12px/18px NjInk,"Times New Roman",serif;text-align:center;font-style:normal;text-shadow:0 1px 1px #fff9}
 /* Avatar đặt vào VÒNG TRÒN TO ở giữa thân chùa (~y 60% của khung .nj-hf height 140 = 84px,
    trừ bán kính avatar 20 → top 64; tâm seat ở y=90 (margin-top:-90) → avatar hơi lệch lên */
-/* Avatar đặt vào VÒNG TRÒN TO ở giữa thân chùa (~55% của khung pagoda 130 = 72, trừ r=20 → top ~52) */
-.nj-st .av{display:flex;position:absolute;left:50%;top:50px;transform:translateX(-50%);z-index:2;width:40px;height:40px;margin:0;border-radius:50%;align-items:center;justify-content:center;font:bold 20px "Times New Roman",serif;color:#fff;border:2.5px solid #f6ecd4;box-shadow:0 0 0 1.5px #000c,0 4px 7px #000b;overflow:hidden}
-.nj-st .av.em{font-size:24px;color:#3a1414;text-shadow:0 1px 2px #fff6}
+/* Avatar đặt vào VÒNG TRÒN TO ở thân chùa (~45% của pagoda 160 = 72, trừ r=21 → top ~51)
+   "Chìm" vào chùa: không viền vàng, chỉ shadow nhẹ bên trong để đặt vừa khít lỗ tròn */
+.nj-st .av{display:flex;position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:2;width:42px;height:42px;margin:0;border-radius:50%;align-items:center;justify-content:center;font:bold 19px "Times New Roman",serif;color:#fff;border:1px solid rgba(255,220,160,.25);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5);overflow:hidden}
+.nj-st .av.em{font-size:24px;color:#3a1414;text-shadow:0 1px 2px #fff6;background:transparent!important;border-color:transparent;box-shadow:none}
 .nj-st .av.em img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* Tên + chip nằm trong flow BÊN DƯỚI chùa (sau padding-top) */
 .nj-st>b{position:relative;z-index:2;display:block;margin:0 auto;max-width:94px;padding:1px 6px;font-size:11.5px;line-height:1.2;color:#f6ecd4;white-space:normal;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#1a0a10f0,#0b0407f0);border:1px solid #8a6a2a;border-radius:6px;font-family:"Times New Roman",serif}
@@ -302,7 +303,7 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc.mini .bd em{font-size:calc(var(--w)*.17);line-height:1}
 .njc.mini .bd small{display:none}
 .njc.mini .no{width:calc(var(--w)*.34);height:calc(var(--w)*.3);top:calc(var(--w)*-.2)}
-@media(max-width:400px){.nj-st{width:72px;margin:-70px 0 0 -36px;padding-top:98px}.nj-st .nj-hf{height:108px;top:0}.nj-st .av{width:34px;height:34px;font-size:17px;top:42px}.nj-st>b{font-size:10.5px;max-width:78px}.nj-st>i{max-width:78px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}.nj-st .nj-hf-no{width:17px;height:17px;line-height:17px;font-size:11px;top:12px}}
+@media(max-width:400px){.nj-st{width:80px;margin:-74px 0 0 -40px;padding-top:124px}.nj-st .nj-hf{height:132px;top:0}.nj-st .av{width:35px;height:35px;font-size:17px;top:49px}.nj-st>b{font-size:10.5px;max-width:84px}.nj-st>i{max-width:84px;font-size:9.5px}.nj-st>i.tk .nj-shu{width:12px;height:12px}.nj-st .nj-hf-no{width:15px;height:15px;line-height:15px;font-size:10.5px;top:18px}}
 /* Ninja: bàn bên trái, bài/nút bên phải (máy tính) */
 @media(min-width:900px){
 body[data-th="ninja"] .dd{max-width:1280px}
