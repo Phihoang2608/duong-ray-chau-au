@@ -672,7 +672,15 @@
   function pwaSetup(){ try{ if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href=ROOT+'manifest.json'; document.head.appendChild(l); }
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
       if(!document.querySelector('meta[name=theme-color]')){ const m=document.createElement('meta'); m.name='theme-color'; m.content='#5e1730'; document.head.appendChild(m); }
-      if('serviceWorker' in navigator) navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{}); }catch(e){} }
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{});
+        /* Lắng nghe báo "có bản mới" từ sw và hiện toast cho user tải lại */
+        let shown=false;
+        navigator.serviceWorker.addEventListener('message',ev=>{
+          if(!ev||!ev.data||ev.data.t!=='nv'||shown) return; shown=true;
+          toast('Đã có bản mới của 1 Ván Board Game — bấm để tải lại',15000,[{t:'Tải lại',cls:'g',f:()=>location.reload()},{t:'Để sau'}]);
+        });
+      } }catch(e){} }
   function installApp(){ if(standalone()){ toast('Bạn đang dùng app rồi'); return; }
     if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); }); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), inapp=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
@@ -745,6 +753,8 @@
     load(BASE+'fbconfig.js').catch(()=>{}).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey){ unGate(); fab(); return; }
       return load(CDN+'firebase-app-compat.js').then(()=>Promise.all([load(CDN+'firebase-auth-compat.js'),load(CDN+'firebase-firestore-compat.js')])).then(()=>{
         firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
+        /* Luôn giữ phiên đăng nhập trên máy — không bắt đăng nhập lại mỗi lần mở app PWA */
+        try{ P.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
         P.auth.onAuthStateChanged(u=>{ P.user=u; P.friends={}; setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
           if(!u){ P.prof=null; P.myId=ls.get('pbg-id'); republishId(); fab(); drawDr(); drawChat(); if(IS_GAME){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')) openLogin('Đăng nhập để vào chơi. Chỉ mất vài giây!'); } return; }
           if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=true; try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok) setTimeout(()=>location.reload(),300); } }

@@ -1,16 +1,23 @@
 /* Service worker 1 Ván Board Game
-   - Trang, JS, CSS, JSON: luôn lấy bản mới từ mạng trước; mạng quá chậm hoặc mất mạng thì dùng bản đã lưu.
-   - Ảnh, font, âm thanh: hiện ngay bản đã lưu cho nhanh, đồng thời tải bản mới về để lần sau dùng.
-   - MỖI LẦN SỬA WEB: tăng số V dưới đây. App đã cài ngoài màn hình chính sẽ tự nhận bản mới
-     và hiện "Đã có bản mới" (core/account.js, phần swSetup). */
-const V = 251;
+   - MỞ CỰC NHANH: trang, JS, CSS, ảnh đều hiện NGAY bản đã lưu (stale-while-revalidate),
+     đồng thời tải bản mới ngầm ở nền. Có bản mới thì sw gửi {t:'nv'} xuống client để
+     hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
+   - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
+   - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
+const V = 252;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
 const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạm bản đã lưu */
 
+const PRECACHE = [
+  './', './index.html', './manifest.json',
+  './core/account.js', './core/prog.js', './core/table.js', './core/sfx.js', './core/fbconfig.js',
+  './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
+  './pwa/icon-192.png', './pwa/icon-512.png'
+];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll([new Request('./index.html', { cache: 'reload' })])).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -37,24 +44,31 @@ function offline() {
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-/* bản mới trước, chậm/mất mạng thì bản đã lưu */
-function netFirst(e, r) {
+/* bản đã lưu TRƯỚC (mở ngay), bản mới tải ngầm; đổi version báo client */
+function codeFirst(e, r) {
   const nav = r.mode === 'navigate';
-  const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
-    if (nav && res.redirected) return Response.redirect(res.url, 302);
-    if (res && res.ok && res.type === 'basic') { const cp = res.clone(); e.waitUntil(caches.open(C).then(c => c.put(r, cp)).catch(() => {})); }
-    return res;
+  const target = nav ? new Request('./index.html') : r;
+  return caches.match(target, { ignoreVary: true }).then(cached => {
+    const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+      if (res && res.ok && res.type === 'basic') {
+        const cp = res.clone();
+        e.waitUntil(caches.open(C).then(c => c.put(target, cp)).then(() => {
+          /* So sánh với cached để báo có bản mới */
+          if (cached) return cp.clone().text().then(nText => cached.clone().text().then(oText => {
+            if (nText !== oText) return notifyClients();
+          }).catch(() => {}));
+        }).catch(() => {}));
+      }
+      return res;
+    }).catch(() => null);
+    if (cached) { e.waitUntil(net); return cached; }
+    return net.then(res => res || (nav ? caches.match('./index.html').then(i => i || offline()) : Response.error()));
   });
-  e.waitUntil(net.catch(() => {}));
-  const saved = () => caches.match(r, { ignoreVary: true });
-  return new Promise(done => {
-    let over = false;
-    const finish = x => { if (!over && x) { over = true; done(x); } };
-    const t = setTimeout(() => saved().then(finish), SLOW_MS);
-    net.then(res => { clearTimeout(t); finish(res); }).catch(() => {
-      clearTimeout(t);
-      saved().then(m => m || (nav ? caches.match('./index.html').then(i => i || offline()) : Response.error())).then(finish);
-    });
+}
+
+function notifyClients() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    cs.forEach(c => { try { c.postMessage({ t: 'nv', v: V }); } catch (e) {} });
   });
 }
 
@@ -77,5 +91,5 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;                                     /* Firebase, MQTT, CDN: để nguyên */
   if (r.headers.has('range') || /\.(mp4|webm|m4a)$/i.test(u.pathname)) return; /* video phát dần: để trình duyệt tự lo */
   const code = r.mode === 'navigate' || u.pathname.endsWith('/') || /\.(html?|js|mjs|css|json|webmanifest|txt|xml)$/i.test(u.pathname);
-  e.respondWith(code ? netFirst(e, r) : savedFirst(e, r));
+  e.respondWith(code ? codeFirst(e, r) : savedFirst(e, r));
 });
