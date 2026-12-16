@@ -447,6 +447,8 @@ body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center
   body.dd-slim .nj-r .dd-pn .nj-cdb{padding:1px}
   body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:clamp(78px,calc((100vw - 76px)/3),118px)}
   body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:6px}
+  /* Đợt 6: khi khung chọn nổi dưới đáy thì ẩn hai nút nhật ký nằm sau nó, không để đè nhau */
+  body.dd-slim .nj-r:has(.dd-pn:not(.info):not(.sleep):not(.act-done))>.nj-lgs{display:none}
 }
 
 /* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
