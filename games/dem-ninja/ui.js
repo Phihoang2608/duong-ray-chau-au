@@ -94,7 +94,7 @@ const NJUI=(()=>{
     for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
     /* Điện thoại hẹp (360px): giãn thêm để tên chùa trên không chạm đỉnh chùa dưới */
-    const tS=(i,c,rt)=>c===2?(PORT?(rt?[.34,.695]:(LY.t>=3?[.31,.64]:[.24,.6])):[.26,.74])[i]:(i+1)/(c+1);
+    const tS=(i,c,rt)=>c===2?(PORT?(rt?(LY.b>=3?[.37,.7]:[.34,.695]):(LY.t>=3?[.345,.665]:[.24,.6])):[.26,.74])[i]:PORT&&c===1&&!rt?.44:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r,1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     /* Bàn dọc, hàng trên 3 chùa: giãn ra hai bên để tên + phi tiêu không chạm nhau */
     const tT=(i,c)=>PORT&&c===3?[.17,.5,.83][i]:(i+1)/(c+1);
