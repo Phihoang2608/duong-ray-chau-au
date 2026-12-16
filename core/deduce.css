@@ -439,7 +439,14 @@ body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center
 }
 /* Mobile: action panel vẫn nổi dưới đáy */
 @media(max-width:899px){
-  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}  /* Đợt 6: lá bài trong khung chọn hiện TRỌN lá, không phải cuộn; khung cao vừa đủ */
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){max-height:min(52vh,400px);padding:10px 10px 12px}
+  body.dd-slim .nj-r .dd-pn h4{margin:0 0 4px;font-size:16px}
+  body.dd-slim .nj-r .dd-pn p{margin:0 0 6px;font-size:13.5px}
+  body.dd-slim .nj-r .dd-pn .nj-bk{flex-wrap:nowrap;gap:6px;margin:4px 0}
+  body.dd-slim .nj-r .dd-pn .nj-cdb{padding:1px}
+  body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:clamp(78px,calc((100vw - 76px)/3),118px)}
+  body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:6px}
 }
 
 /* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
