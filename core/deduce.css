@@ -682,3 +682,9 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 /* Dấu tích "đã chọn xong" nằm sát thân chùa (bên trái, đối diện số lá trên tay); cột phải thì sang bên phải */
 .nj-st>s{top:80px;left:20px;margin-left:0;font-size:17px;line-height:1;transform:scale(var(--ik,1));transform-origin:50% 50%}
 .nj-st.eR>s{left:auto;right:20px}
+/* Ninja, điện thoại dọc: phi tiêu cạnh tên gối nhẹ lên mép tên, nhỏ hơn một chút, để tên các chùa đứng gần nhau không chạm nhau khi ai cũng có điểm */
+.nj-ring[data-port="1"] .nj-st>.lab>.nm{gap:0}
+.nj-ring[data-port="1"] .nj-st>.lab>.nm>i.tk{margin-left:-8px}
+.nj-ring[data-port="1"] .nj-st>.lab>.nm>i.tk .nj-shu-img{width:25px;height:25px}
+.nj-ring[data-port="1"] .nj-st:is(.eL,.eR)>.lab>.nm>i.tk{margin-left:-9px;transform:translateY(-7px)}
+.nj-ring[data-port="1"] .nj-st:is(.eL,.eR)>.lab>.nm>i.tk .nj-shu-img{width:23px;height:23px}

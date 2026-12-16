@@ -97,7 +97,7 @@ const NJUI=(()=>{
     const tS=(i,c,rt)=>c===2?(PORT?(rt?(LY.b>=3?[.37,.7]:[.34,.695]):(LY.t>=3?[.345,.665]:[.24,.6])):[.26,.74])[i]:PORT&&c===1&&!rt?.44:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r,1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     /* Bàn dọc, hàng trên 3 chùa: giãn ra hai bên để tên + phi tiêu không chạm nhau */
-    const tT=(i,c)=>PORT&&c===3?[.17,.5,.83][i]:(i+1)/(c+1);
+    const tT=(i,c)=>PORT&&c===3?[.175,.5,.825][i]:(i+1)/(c+1);
     for(let i=0;i<LY.t;i++){ const t=tT(i,LY.t); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
     for(let i=0;i<bLeft;i++){ const t=tB(i,bLeft,1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
