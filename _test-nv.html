@@ -8,7 +8,7 @@ f.src='index.html?t='+Date.now();
 setTimeout(()=>{ const w=f.contentWindow;
   try{w.localStorage.setItem('pbg-skip','1');}catch(e){}
   const D=document.getElementById('dbg');
-  let n=0; const iv=setInterval(()=>{ try{ const w=f.contentWindow; const P=w.PBG; D.textContent='n='+n+' PBG='+!!P+' prog='+!!(P&&P.prog)+' open='+typeof w.openQsPage; if(!P||!P.prog) return;
+  let n=0; const iv=setInterval(()=>{ try{ const w=f.contentWindow; const P=w.PBG; D.textContent='n='+n+' PBG='+!!P+' prog='+!!(P&&P.prog)+' open='+typeof w.openQsPage; if(P&&!P.prog&&!w.__ld){ w.__ld=1; const sc=w.document.createElement('script'); sc.src='core/prog.js?t='+Date.now(); w.document.head.appendChild(sc); } if(!P||!P.prog) return;
     if(!P.prof||!P.prof._t){ P.user={uid:'test-nv',displayName:'Phi'}; P.prof={_t:1,name:'Phi',prog:{xp:500,xu:320}}; 
       P.prog.missions(); const g=P.prof.prog; g.qd=g.mq.d; g.q1=1;
       g.mq.p={play:3,win:1,onl:2,gms:1,long:0,onw:0}; g.mw.p={play:6,win:2,onl:1,gms:2,days:2}; g.mq.c={d_p3:1}; }
