@@ -85,8 +85,8 @@ const NJUI=(()=>{
       if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
       const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
-      /* khung "ngôi nhà" bao quanh avatar — đen khi chưa biết, lộ màu + hạng khi reveal */
-      const hvis = showAll?S.house[i]:(i===ME?S.kn[ME]:km[i]);
+      /* khung "ngôi nhà" bao quanh avatar — TẤT CẢ đen cho đến hết ván (reveal) */
+      const hvis = showAll?S.house[i]:null;
       const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
       const tn = S.tok[i].length;

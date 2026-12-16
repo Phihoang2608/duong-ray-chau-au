@@ -28,11 +28,11 @@ const TBL='<img class="tbl" src="assets/table.webp?v=1" alt="" draggable="false"
   /* n: hạng (1..N), chỉ hiện khi đã reveal */
   const HFM={C:['#d4283a','#5a0e14','#ffd978'],L:['#2f66c6','#0b1a52','#9fc9ff'],R:['#8a2fbe','#2a0a4a','#d4b0ff']};
   function houseFrame(h,n){
-    /* Dùng ảnh pagoda cắt từ lá bài Nhà (phong cách giấy cắt Nhật Bản)
+    /* Chùa Nhật 3 tầng — vòng tròn to ở thân (chỗ avatar), vòng tròn nhỏ trên đỉnh (chỗ số hạng)
        h: 'C' (Hạc đỏ) | 'L' (Sen xanh) | 'R' (Lãng tím) | null (chưa biết → đen) */
     const key=h||'U', cls=h?'on':'off';
     const num=n?'<b class="nj-hf-no">'+n+'</b>':'';
-    return '<span class="nj-hf '+cls+'" data-h="'+key+'"><img src="'+AS+'hf-'+key+'.webp'+VQ+'" alt="" draggable="false">'+num+'</span>';
+    return '<span class="nj-hf '+cls+'" data-h="'+key+'" style="background-image:url('+AS+'hf-'+key+'.webp'+VQ+')">'+num+'</span>';
   }
   /* Shuriken (phi tiêu) — dùng cho token Honor */
   const SHU='<svg class="nj-shu" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="shr" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff2c4"/><stop offset=".55" stop-color="#e0a92a"/><stop offset="1" stop-color="#6a3a0e"/></radialGradient></defs><g transform="rotate(14 12 12)" stroke="#2a1408" stroke-width="0.5" stroke-linejoin="round"><path d="M12 1.2 L13.6 9.6 L22.8 11.2 L15.4 14.4 L17.6 22.8 L12 17.4 L6.4 22.8 L8.6 14.4 L1.2 11.2 L10.4 9.6 Z" fill="url(#shr)"/><circle cx="12" cy="12" r="2" fill="#2a1408"/><circle cx="12" cy="12" r="0.9" fill="#ffe9b0"/></g></svg>';
