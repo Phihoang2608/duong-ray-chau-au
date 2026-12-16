@@ -688,3 +688,7 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .nj-ring[data-port="1"] .nj-st>.lab>.nm>i.tk .nj-shu-img{width:25px;height:25px}
 .nj-ring[data-port="1"] .nj-st:is(.eL,.eR)>.lab>.nm>i.tk{margin-left:-9px;transform:translateY(-7px)}
 .nj-ring[data-port="1"] .nj-st:is(.eL,.eR)>.lab>.nm>i.tk .nj-shu-img{width:23px;height:23px}
+/* Ninja: tên dài bị rút thì chỉ rút phần tên, chữ "(bạn)" luôn còn */
+.nj-st>.lab>.nm>b{display:flex}
+.nj-st>.lab>.nm>b>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nj-st>.lab>.nm>b>span.me{flex-shrink:0;overflow:visible}
