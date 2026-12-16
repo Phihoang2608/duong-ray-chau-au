@@ -99,6 +99,26 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
     return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+houseH+played+seatsH+slashH+'</div></div>'; }
+  /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
+  const bnT={}, phT={}; let bnTm=null;
+  function phName(S){ if(S.stage==='draft1'||S.stage==='draft2') return ['Vòng '+S.round+' bắt đầu','Chọn bài Ninja cho đêm nay'];
+    if(S.stage==='reveal') return ['Trời sáng · Lật Nhà','Mọi lá Nhà được lật lên'];
+    if(S.stage==='between') return ['Vòng '+S.round+' kết thúc','Chuẩn bị vòng kế tiếp'];
+    if(S.sub==='mind'||S.ph>=5) return ['Trước bình minh','Ai giữ Chủ Mưu?'];
+    return ['Pha '+(S.ph+1)+'/5 · '+NJ.PN[NJ.PH[S.ph]],'Ai có lá '+NJ.PN[NJ.PH[S.ph]]+' hãy đánh ra']; }
+  function banner(S,ME,esc,T,over){ const now=Date.now(), ak=S.gid+':'+S.round; let kind='phase', ttl='', tx='', wait=0;
+    const dead=S.seats.map((p,i)=>i).filter(i=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<2600; });
+    const pk=ak+':'+S.stage+':'+(S.stage==='night'?(S.sub==='mind'?'m':S.ph):''); if(phT[pk]==null) phT[pk]=now;
+    const acts=!over&&ME>=0&&NJ.whoActs(S).includes(ME);
+    if(over){ ttl='Ván kết thúc'; tx=S.lg[0]||''; }
+    else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã bị hạ!'; tx=S.pub[0]||''; wait=2600-(now-Math.max(...dead.map(i=>slT[ak+':'+i]))); }
+    else if(now-phT[pk]<2200){ const n=phName(S); ttl=n[0]; tx=n[1]; wait=2200-(now-phT[pk]); }
+    else if(acts){ kind='turn'; ttl='Đến lượt bạn'; const st=S.stage;
+      tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Chọn lá '+NJ.PN[NJ.PH[S.ph]]+' muốn đánh ra (hoặc không đánh)':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
+    else { const n=phName(S); ttl=S.stage==='night'&&S.sub==='resolve'&&S.cur?NAME(S,S.cur.seat)+' đang hành động':n[0]; tx=S.pub[0]||S.lg[0]||n[1]; }
+    clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },wait+60);
+    const bk=ak+':'+kind+':'+ttl; if(bnT[bk]==null) bnT[bk]=now;
+    return '<div class="nj-bn '+kind+'" style="animation-delay:'+(-(now-bnT[bk]))+'ms"><div><b>'+esc(ttl)+'</b>'+(tx?'<span>'+esc(tx)+'</span>':'')+'</div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
@@ -106,9 +126,10 @@ const NJUI=(()=>{
     const [ttl,sub,tmr]=head(S); DD.setTimer(false,0); const km=ME>=0?NJ.known(S,ME):{}; const T=tgt(S,ME);
     const myH=ME>=0?S.kn[ME]:null;
     let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,myH?'<button class="dd-chip" data-house="1" style="--c1:'+A.HC[myH[0]][0]+';--c2:'+A.HC[myH[0]][1]+'">'+A.IC[myH[0]]+'<span>'+hn(myH)+'</span></button>':'');
-    h+=DD.note(esc,(S.pub[0]||S.lg[0]||''),S.pub[1]&&!over?S.pub[1]:'');
     const showAll=S.stage==='reveal'||S.stage==='between'||over;
-    h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,km,T,showAll)+'</div><div class="nj-r">';
+    const tbH=table(S,ME,esc,km,T,showAll);
+    h+=banner(S,ME,esc,T,over);
+    h+='<div class="nj-lay"><div class="nj-l">'+tbH+'</div><div class="nj-r">';
     h+=panel(S,ME,esc); h+=notes(S,ME,esc);
     if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
     if(ME>=0&&S.tok[ME].length) h+='<div class="nj-hand"><b>Token Honor của bạn</b><div>'+S.tok[ME].map(v=>'<span class="nj-tk">'+v+'</span>').join('')+'<span class="nj-sum">Tổng '+NJ.tot(S,ME)+' / '+NJ.WIN+'</span></div></div>';
