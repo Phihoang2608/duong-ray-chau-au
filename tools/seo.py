@@ -137,6 +137,17 @@ def apply(path, block):
     s = (head + rest).replace('Phi Board Games', BRAND)
     open(f, 'w', encoding='utf-8').write(s)
 
+def ensure_h1(path, text):
+    """Trang game là app toàn màn hình, không có tiêu đề H1: chèn H1 ẩn bằng CSS (đọc được bởi Google và trình đọc màn hình)."""
+    f = os.path.join(ROOT, path); s = open(f, encoding='utf-8').read()
+    s = re.sub(r'<h1 class="seo-h1">.*?</h1>\n?', '', s, flags=re.S)
+    if re.search(r'<h1[\s>]', s): open(f, 'w', encoding='utf-8').write(s); return
+    m = re.search(r'<body[^>]*>', s, re.I)
+    if not m: return
+    tag = '<h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">' + A(text) + '</h1>\n'
+    s = s[:m.end()] + '\n' + tag + s[m.end():]
+    open(f, 'w', encoding='utf-8').write(s)
+
 def crumbs(items):
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(items)]}
@@ -154,6 +165,7 @@ for gid, (name, title, desc, players, genre, img, kw) in G.items():
             'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'url': BASE}}
     bc = crumbs([(BRAND, BASE), (name, url(d + 'index.html'))])
     apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
+    ensure_h1(d + 'index.html', title)
     if os.path.exists(os.path.join(ROOT, d + 'luat.html')):
         t = f'Luật chơi {name}: cách chơi chi tiết, dễ hiểu | {BRAND}'
         ds = f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.' if kw not in name else f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.'
@@ -169,6 +181,9 @@ for p in NOINDEX:
         f = os.path.join(ROOT, p); s = open(f, encoding='utf-8').read()
         tt = re.search(r'<title>(.*?)</title>', s, re.S); t = (tt.group(1).strip() if tt else BRAND).replace('Phi Board Games', BRAND)
         apply(p, head_block(p, t, HUB_DESC, 'og.jpg', 'website', None, noindex=True))
+
+if os.path.exists(os.path.join(ROOT, 'games/duong-mon/index.html')):
+    pages.append(('games/duong-mon/index.html', '0.9')); ensure_h1('games/duong-mon/index.html', 'Thiên Nhiên Gọi Mời – board game du lịch danh thắng Việt Nam online')
 
 # Sitemap + robots
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
