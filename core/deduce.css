@@ -277,3 +277,20 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .njc.mini .bd small{display:none}
 .njc.mini .no{width:calc(var(--w)*.34);height:calc(var(--w)*.3);top:calc(var(--w)*-.2)}
 @media(max-width:400px){.nj-st{width:64px;margin:-32px 0 0 -32px}.nj-st .av{width:38px;height:38px;font-size:19px}.nj-st .zb{width:46px;height:46px;margin-left:-23px}.nj-st>b{font-size:10.5px;max-width:66px}.nj-st>i{max-width:66px;font-size:9.5px}}
+/* Ninja: bàn bên trái, bài/nút bên phải (máy tính) */
+@media(min-width:900px){
+body[data-th="ninja"] .dd{max-width:1280px}
+.nj-lay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.nj-l .nj-tb{max-width:min(100%,calc(100vh - 250px));margin:0 auto}
+.nj-r{max-height:calc(100vh - 230px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+}
+@media(min-width:900px){
+body[data-th="ninja"] .dd{padding-top:40px;padding-bottom:20px}
+body[data-th="ninja"] .dd-hd{margin-bottom:6px}
+body[data-th="ninja"] .dd-note{margin:6px 0;padding:4px 10px}
+.nj-l .nj-tb{max-width:min(100%,calc(100vh - 300px));margin:0 auto}
+.nj-r{max-height:calc(100vh - 270px)}
+.nj-r .nj-hand{margin:4px 2px}
+.nj-r .nj-hand .njc{--w:84px}
+.nj-r .dd-pn .njc,.nj-r .dd-pn .njh{--w:96px}
+}

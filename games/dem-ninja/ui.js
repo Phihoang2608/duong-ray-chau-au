@@ -99,12 +99,13 @@ const NJUI=(()=>{
     let h=DD.hd(esc,ttl,sub,tmr&&S.stage!=='between'||tmr,myH?'<button class="dd-chip" data-house="1" style="--c1:'+A.HC[myH[0]][0]+';--c2:'+A.HC[myH[0]][1]+'">'+A.IC[myH[0]]+'<span>'+hn(myH)+'</span></button>':'');
     h+=DD.note(esc,(S.pub[0]||S.lg[0]||''),S.pub[1]&&!over?S.pub[1]:'');
     const showAll=S.stage==='reveal'||S.stage==='between'||over;
-    h+=table(S,ME,esc,km,T,showAll);
+    h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,km,T,showAll)+'</div><div class="nj-r">';
     h+=panel(S,ME,esc); h+=notes(S,ME,esc);
     if(ME>=0&&S.hand[ME]&&S.hand[ME].length&&!over) h+='<div class="nj-hand"><b>Bài trên tay</b><div>'+S.hand[ME].map(x=>A.chip(x)).join('')+'</div></div>';
     if(ME>=0&&S.tok[ME].length) h+='<div class="nj-hand"><b>Token Honor của bạn</b><div>'+S.tok[ME].map(v=>'<span class="nj-tk">'+v+'</span>').join('')+'<span class="nj-sum">Tổng '+NJ.tot(S,ME)+' / '+NJ.WIN+'</span></div></div>';
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
+    h+='</div></div>';
     h+=DD.dock();
     const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
     if(showHouse&&myH) h+=DD.modal(A.houseCard(myH)+'<p>Mỗi người có 1 lá Nhà bí mật. Cuối đêm, Nhà (Hạc hoặc Sen) có người sống sót hạng cao nhất (số nhỏ nhất) thắng vòng. Thành viên Nhà thắng nhận 1 token Honor. Ai đạt '+NJ.WIN+' điểm Honor trước thắng ván.</p>'+(myH==='R'?'<p class="mt">Lãng Khách: không thuộc Nhà nào, nhưng nếu còn sống cuối đêm bạn luôn nhận 1 token.</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>');
