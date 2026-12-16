@@ -88,13 +88,15 @@ const NJUI=(()=>{
     /* Danh sách slot (x,y,e) theo thứ tự ngược chiều kim đồng hồ bắt đầu từ ME ở bottom-center; e = cạnh bàn */
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
-    for(let i=0;i<bRight;i++){ const t=(i+1)/(bRight+1); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
+    for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
-    const tS=(i,c)=>c===2?[.26,.74][i]:(i+1)/(c+1);
+    const tS=(i,c)=>c===2?(PORT?[.3,.7]:[.26,.74])[i]:(i+1)/(c+1);
+    /* Đợt 7: bàn dọc, chùa phụ hàng dưới lùi ra xa chùa của mình để tên không chạm nhau */
+    const tB=(i,c,lf)=>PORT&&c===1?(lf?.42:.58):(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
-    for(let i=0;i<bLeft;i++){ const t=(i+1)/(bLeft+1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
+    for(let i=0;i<bLeft;i++){ const t=tB(i,bLeft,1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
     /* Nếu số slot sinh ra ít hơn N (edge case), bổ sung quanh viền đều */
     while(slots.length<N){ const k=slots.length, a=k*2*Math.PI/N; slots.push({x:0.5+0.35*Math.cos(a), y:0.5+0.25*Math.sin(a)}); }
     function rectPos(i){ const k=(i-base+N)%N; const s=slots[k]||slots[0]; return {x:s.x*100, y:s.y*100, e:s.e||''}; }
