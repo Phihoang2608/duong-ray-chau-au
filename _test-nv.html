@@ -5,8 +5,8 @@
 const q=new URLSearchParams(location.search), W=+q.get('w')||0;
 const f=document.getElementById('f'); f.style.width=W?W+'px':'100vw'; f.style.height='100vh';
 f.src='index.html?t='+Date.now();
-f.onload=()=>{ const w=f.contentWindow;
-  w.localStorage.setItem('pbg-skip','1');
+setTimeout(()=>{ const w=f.contentWindow;
+  try{w.localStorage.setItem('pbg-skip','1');}catch(e){}
   const D=document.getElementById('dbg');
   let n=0; const iv=setInterval(()=>{ try{ const P=w.PBG; D.textContent='n='+n+' PBG='+!!P+' prog='+!!(P&&P.prog)+' open='+typeof w.openQsPage; if(!P||!P.prog) return;
     if(!P.prof||!P.prof._t){ P.user={uid:'test-nv',displayName:'Phi'}; P.prof={_t:1,name:'Phi',prog:{xp:500,xu:320}}; 
@@ -15,5 +15,5 @@ f.onload=()=>{ const w=f.contentWindow;
     P.user=P.user||{uid:'test-nv'};
     if(++n===8){ w.openQsPage(); } if(n===12) D.style.display='none';
   }catch(e){ D.textContent='ERR '+e.message; } },250);
-};
+},300);
 </script></body></html>
