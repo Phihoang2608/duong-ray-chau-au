@@ -601,7 +601,11 @@ body[data-th="ninja"].dd-slim .dd-hd .dd-tm{position:absolute;right:42px;top:50%
 /* Chồng bài bỏ lên nửa trên lòng bàn, để không bị chùa hàng dưới che */
 .nj-pile{left:25%;top:30%}
 /* Chùa cột phải: số lá bài trên tay để sang bên trái chùa cho khỏi sát mép màn hình */
-.nj-st.eR>em.hc{right:auto;left:-2px;transform:rotate(-9deg)}
+/* Đợt 5: số lá trên tay nằm sát thân chùa (ngang mái giữa), chữ vẫn đọc được khi chùa co nhỏ */
+.nj-st>em.hc{top:60px;right:8px;transform:rotate(9deg) scale(var(--ik,1));transform-origin:50% 50%}
+.nj-st.eR>em.hc{right:auto;left:8px;transform:rotate(-9deg) scale(var(--ik,1))}
+/* Đợt 5: chùa hàng trên đứng GIỮA dải đỏ (tâm chùa trùng giữa dải), không lơ lửng phía trên */
+.nj-st.eT{margin-top:-97px}
 /* Ba ô thu gọn ở góc dưới: một hàng, không chồng lên nhau */
 body.dd-slim .nj-r>.nj-lgs{position:fixed;left:68px;right:8px;bottom:14px;z-index:47;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:6px;pointer-events:none}
 body.dd-slim .nj-lgs>.dd-lg{position:static!important;pointer-events:auto;margin:0!important;max-width:min(320px,calc(100vw - 80px));max-height:min(46vh,340px);overflow:auto;background:rgba(10,5,8,.92)!important;backdrop-filter:blur(8px);border:1.5px solid #8a6a2a!important;border-radius:12px!important;box-shadow:0 6px 18px #000b}
@@ -614,12 +618,13 @@ body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
   body.dd-slim .nj-l{overflow-x:clip}
   body.dd-slim .nj-tb{width:118%!important;max-width:none!important;margin-left:-9%!important;margin-right:-9%!important}
   body.dd-slim .nj-lgs>.dd-lg>summary{padding:5px 9px;font-size:12px}
+  /* Đợt 5: lá bài đánh ra nhỏ lại cho lọt giữa tên chùa hàng trên và mái chùa hàng dưới */
+  body.dd-slim .nj-pl{width:calc(var(--pw)*var(--k,1)*.75)}
+  body.dd-slim .nj-pl .njc{--w:calc(var(--pw)*var(--k,1)*.75)}
+  body.dd-slim .nj-pl u{width:16px;height:16px;margin-left:-8px;bottom:-7px;font-size:10px;line-height:16px}
   /* Tiêu đề đủ chữ, không bị cắt */
   body[data-th="ninja"].dd-slim .dd-hd h2{font-size:13.5px!important;letter-spacing:.1px}
   /* Tên chùa cột trái/phải bám vào phía trong bàn, không bị mép màn hình cắt */
   body.dd-slim .nj-st.eL>.lab{left:0;transform:scale(var(--ik,1));transform-origin:0 0;align-items:flex-start}
   body.dd-slim .nj-st.eR>.lab{left:auto;right:0;transform:scale(var(--ik,1));transform-origin:100% 0;align-items:flex-end}
-  /* Số lá trên tay của chùa hai bên: để cạnh thân chùa, phía trong bàn, khỏi đè tên chùa phía trên */
-  body.dd-slim .nj-st.eL>em.hc{left:auto;right:-6px;top:70px;transform:rotate(9deg)}
-  body.dd-slim .nj-st.eR>em.hc{right:auto;left:-6px;top:70px;transform:rotate(-9deg)}
 }
