@@ -154,10 +154,13 @@ def crumbs(items):
 
 pages = []
 # Trang chủ
+org = {'@type': 'Organization', 'name': BRAND, 'url': BASE,
+       'logo': {'@type': 'ImageObject', 'url': BASE + 'brand/icon-512.png', 'width': 512, 'height': 512},
+       'image': BASE + 'og.jpg'}
 site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND,
         'alternateName': ['1vanboardgame', 'Một Ván Board Game', '1 Van Board Game', '1van', '1vanbgvn',
                           'board game online tiếng Việt', 'chơi board game online'],
-        'url': BASE, 'inLanguage': 'vi',
+        'url': BASE, 'inLanguage': 'vi', 'publisher': org,
         'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': BASE + '#{search_term_string}'},
                             'query-input': 'required name=search_term_string'}}
 faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
@@ -167,7 +170,7 @@ for gid, (name, title, desc, players, genre, img, kw) in G.items():
     game = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': name, 'url': url(d + 'index.html'), 'description': desc,
             'genre': genre, 'inLanguage': 'vi', 'gamePlatform': ['Trình duyệt web', 'Điện thoại', 'Máy tính'], 'applicationCategory': 'Game',
             'playMode': ['MultiPlayer', 'SinglePlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': int(players.split('–')[0]), 'maxValue': int(players.split('–')[-1])},
-            'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'url': BASE}}
+            'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': org}
     bc = crumbs([(BRAND, BASE), (name, url(d + 'index.html'))])
     apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
     ensure_h1(d + 'index.html', title)
@@ -175,7 +178,7 @@ for gid, (name, title, desc, players, genre, img, kw) in G.items():
         t = f'Luật chơi {name}: cách chơi chi tiết, dễ hiểu | {BRAND}'
         ds = f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.' if kw not in name else f'Luật chơi {name} bằng tiếng Việt: chuẩn bị, lượt chơi, cách tính điểm, có ví dụ minh họa. Đọc xong chơi thử online miễn phí với bạn bè.'
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'Luật chơi {name}', 'description': ds, 'inLanguage': 'vi', 'image': BASE + d + img,
-               'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND}, 'dateModified': TODAY, 'mainEntityOfPage': url(d + 'luat.html')}
+               'author': org, 'publisher': org, 'dateModified': TODAY, 'mainEntityOfPage': url(d + 'luat.html')}
         apply(d + 'luat.html', head_block(d + 'luat.html', t, ds, d + img, 'article', [art, crumbs([(BRAND, BASE), (name, url(d + 'index.html')), ('Luật chơi', url(d + 'luat.html'))])])); pages.append((d + 'luat.html', '0.8'))
     if os.path.exists(os.path.join(ROOT, d + 'tom-tat.html')):
         t = f'Tóm tắt luật {name} trong 1 trang | {BRAND}'
