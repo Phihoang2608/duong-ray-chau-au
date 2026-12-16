@@ -23,6 +23,6 @@ window.njCheck=function(){
  q('.nj-r .dd-pn').forEach(p=>{if(p.scrollHeight>p.clientHeight+2)out.push('PANEL_CUON '+p.scrollHeight+'>'+p.clientHeight);});
  if(document.documentElement.scrollWidth>vw+1)out.push('CUON_NGANG '+document.documentElement.scrollWidth);
  let d=document.getElementById('dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;margin:0;max-width:100vw;white-space:pre-wrap;font:11px monospace;background:#000c;color:#0f0;pointer-events:none';document.body.appendChild(d);}
- d.textContent='CHECK '+vw+'x'+vh+' loi='+out.length+'\n'+out.join('\n'); if(location.search.includes('hide'))d.style.display='none'; return out;};
+ d.textContent='CHECK '+vw+'x'+vh+' loi='+out.length+'\n'+out.join('\n'); if(location.search.includes('hide'))d.style.display='none'; if(location.search.includes('only'))[...document.body.children].forEach(c=>{if(c!==d&&c.tagName!=='SCRIPT')c.style.display='none';}); return out;};
 setTimeout(window.njCheck,+(new URLSearchParams(location.search).get('dt')||1800));
 })();
