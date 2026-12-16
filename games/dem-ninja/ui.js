@@ -276,7 +276,10 @@ const NJUI=(()=>{
   function fitLabels(r){ const L=[...r.querySelectorAll('.nj-st>.lab>.nm')]; if(!L.length) return;
     /* Đo lại khi bàn đổi cỡ (ảnh bàn vừa tải xong, xoay máy, phông chữ tải xong), vì lần vẽ đầu bàn có thể chưa đủ cao */
     if(!r.__ro&&window.ResizeObserver){ let w0=-1,h0=-1; r.__ro=new ResizeObserver(()=>{ const w=r.clientWidth,h=r.clientHeight; if(w===w0&&h===h0) return; w0=w; h0=h; fitLabels(r); }); r.__ro.observe(r);
-      if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r)); }
+      if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r));
+      /* Chùa co giãn có hiệu ứng .2s: đo lại khi hiệu ứng xong, không đo lúc chùa đang to dở */
+      r.addEventListener('transitionend',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('nj-st')){ clearTimeout(r.__ft); r.__ft=setTimeout(()=>fitLabels(r),30); } }); }
+    clearTimeout(r.__ft2); r.__ft2=setTimeout(()=>fitLabels(r),320);
     L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
     const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
     const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>1&&y>1?x:0; };
