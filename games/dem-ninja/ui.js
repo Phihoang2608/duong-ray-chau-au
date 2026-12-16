@@ -93,8 +93,8 @@ const NJUI=(()=>{
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
     for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
-    const tS=(i,c)=>c===2?(PORT?[.3,.64]:[.26,.74])[i]:(i+1)/(c+1);
-    for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
+    const tS=(i,c,rt)=>c===2?(PORT?(rt?[.36,.7]:[.3,.64]):[.26,.74])[i]:(i+1)/(c+1);
+    for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r,1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
     for(let i=0;i<bLeft;i++){ const t=tB(i,bLeft,1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
