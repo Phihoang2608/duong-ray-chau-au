@@ -437,9 +437,21 @@ body.dd-slim .nj-r .dd-pn.info,body.dd-slim .nj-r .dd-pn.sleep{text-align:center
   body.dd-slim .nj-r .dd-pn .nj-bk{display:flex;flex-wrap:wrap;gap:6px}
   body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:84px}
 }
+/* Đợt 6: máy tính, khi có khung chọn bên phải thì bàn chơi lùi sang trái, không bị khung che */
+@media(min-width:900px) and (max-width:1699px){body.dd-slim .nj-lay:has(.nj-r .dd-pn:not(.info):not(.sleep):not(.act-done)) .nj-l{padding-right:calc(min(290px,26vw) + 24px);box-sizing:border-box}}
 /* Mobile: action panel vẫn nổi dưới đáy */
 @media(max-width:899px){
-  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100vw - 20px);max-width:720px;max-height:200px;overflow:auto;z-index:48;margin:0!important;box-shadow:0 -4px 18px #000b;border-radius:14px 14px 10px 10px!important;animation:ddactin .3s ease-out}  /* Đợt 6: lá bài trong khung chọn hiện TRỌN lá, không phải cuộn; khung cao vừa đủ */
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){max-height:min(52vh,400px);padding:10px 10px 12px}
+  body.dd-slim .nj-r .dd-pn h4{margin:0 0 4px;font-size:16px}
+  body.dd-slim .nj-r .dd-pn p{margin:0 0 6px;font-size:13.5px}
+  body.dd-slim .nj-r .dd-pn .nj-bk{flex-wrap:nowrap;gap:6px;margin:4px 0}
+  body.dd-slim .nj-r .dd-pn .nj-cdb{padding:1px}
+  body.dd-slim .nj-r .dd-pn .nj-cdb .njc{--w:clamp(78px,calc((100vw - 76px)/3),118px)}
+  body.dd-slim .nj-r .dd-pn .dd-bt{margin-top:6px}
+  /* Đợt 6: khung chọn nằm ngay dưới bàn (không nổi đè lên Bài trên tay hay bàn chơi) */
+  body.dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:relative;left:auto;bottom:auto;transform:none;width:auto;max-width:none;max-height:none;overflow:visible;margin:8px 4px 12px!important;animation:njpnin .3s ease-out}
+  @keyframes njpnin{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 }
 
 /* F. "Điều bạn biết" (details.dd-lg) — thu gọn */
@@ -599,7 +611,8 @@ body[data-th="ninja"].dd-slim .dd-hd .dd-tm{position:absolute;right:42px;top:50%
 .nj-pl{width:calc(var(--pw)*var(--k,1))}
 .nj-pl .njc{--w:calc(var(--pw)*var(--k,1))}
 /* Chồng bài bỏ lên nửa trên lòng bàn, để không bị chùa hàng dưới che */
-.nj-pile{left:25%;top:30%}
+.nj-pile{left:24%;top:30%}
+/* Đợt 6: hàng lá đánh ra gom vào giữa (ui.js) để chữ Chồng bỏ không bị lá đè */
 /* Chùa cột phải: số lá bài trên tay để sang bên trái chùa cho khỏi sát mép màn hình */
 /* Đợt 5: số lá trên tay nằm sát thân chùa (ngang mái giữa), chữ vẫn đọc được khi chùa co nhỏ */
 .nj-st>em.hc{top:60px;right:8px;transform:rotate(9deg) scale(var(--ik,1));transform-origin:50% 50%}
@@ -613,6 +626,8 @@ body.dd-slim .nj-lgs>.dd-lg>summary{padding:6px 10px;font-size:13px;list-style:n
 body.dd-slim .nj-lgs>.dd-lg[open]>summary::before{content:"▼ "}body.dd-slim .nj-lgs>.dd-lg:not([open])>summary::before{content:"▶ "}
 body.dd-slim .nj-lgs>.dd-lg:not([open]){padding:0}
 body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
+/* Đợt 6: ba ô nhật ký nằm ngay dưới Bài trên tay (không nổi đè lên lá bài nữa) */
+body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px;margin:12px 6px 18px;pointer-events:auto}
 @media(max-width:700px){
   /* Bàn rộng ra sát hai mép màn hình (ảnh bàn có viền bóng trong suốt ~10% mỗi bên) */
   body.dd-slim .nj-l{overflow-x:clip}
@@ -625,6 +640,7 @@ body.dd-slim .nj-lgs>.dd-lg p{margin:3px 10px;font-size:12.5px;line-height:1.3}
   /* Tiêu đề đủ chữ, không bị cắt */
   body[data-th="ninja"].dd-slim .dd-hd h2{font-size:13.5px!important;letter-spacing:.1px}
   /* Tên chùa cột trái/phải bám vào phía trong bàn, không bị mép màn hình cắt */
-  body.dd-slim .nj-st.eL>.lab{left:0;transform:scale(var(--ik,1));transform-origin:0 0;align-items:flex-start}
-  body.dd-slim .nj-st.eR>.lab{left:auto;right:0;transform:scale(var(--ik,1));transform-origin:100% 0;align-items:flex-end}
+  /* Đợt 6: mép tên cách tâm chùa 22px về phía ngoài (đo trên màn hình, không đổi theo cỡ chùa) ⇒ tên luôn nằm trong khung bàn */
+  body.dd-slim .nj-st.eL>.lab{left:calc(56px - 22px / (var(--sc,1) * var(--k,1)));transform:scale(var(--ik,1));transform-origin:0 0;align-items:flex-start}
+  body.dd-slim .nj-st.eR>.lab{left:auto;right:calc(56px - 22px / (var(--sc,1) * var(--k,1)));transform:scale(var(--ik,1));transform-origin:100% 0;align-items:flex-end}
 }

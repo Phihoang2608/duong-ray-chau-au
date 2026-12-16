@@ -46,8 +46,10 @@ const NJUI=(()=>{
     if(st==='draft1'||st==='draft2'){ const L=st==='draft1'?S.d1[ME]:S.d2[ME];
       if(!acts||!L.length) return DD.pn('Bạn đã chọn xong. Chờ mọi người ('+(st==='draft1'?S.keep.filter(x=>x!=null).length:Object.keys(S.pk).length)+'/'+S.N+')…','info');
       return DD.pn('<h4>'+(st==='draft1'?'Chọn 1 lá giữ lại':'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn')+'</h4><div class="nj-bk">'+L.map((x,i)=>'<button class="nj-cdb" data-pick="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div>'); }
-    if(st==='reveal') return DD.pn('<p>'+esc(S.res.why)+'</p>','');
-    if(st==='between') return DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
+    /* Đợt 6: câu ai thắng vòng đã hiện ở thanh tin trên bàn thì không lặp lại ở khung dưới */
+    const dup=S.res&&S.pub&&S.pub[0]===S.res.why;
+    if(st==='reveal') return dup?'':DD.pn('<p>'+esc(S.res.why)+'</p>','');
+    if(st==='between') return dup?DD.pn('Vòng mới sắp bắt đầu.','info'):DD.pn('<p>'+esc(S.res.why)+' Vòng mới sắp bắt đầu.</p>','');
     if(st==='night'){ const sub=S.sub, p=NJ.PH[S.ph];
       if(sub==='choose'){ if(S.skip) return DD.pn('Không ai có lá '+NJ.PN[p]+'. Chuyển pha…','sleep');
         if(!acts){ const mine=S.hand[ME].some(c=>NJ.kind(c)===p); return DD.pn(mine&&S.dec[ME]?'Bạn đã chọn. Chờ mọi người…':'Bạn không có lá '+NJ.PN[p]+'. Chờ pha này kết thúc…','sleep'); }
@@ -86,9 +88,11 @@ const NJUI=(()=>{
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
     for(let i=0;i<bRight;i++){ const t=(i+1)/(bRight+1); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
-    for(let i=0;i<LY.r;i++){ const t=(i+1)/(LY.r+1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
+    /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
+    const tS=(i,c)=>c===2?[.26,.74][i]:(i+1)/(c+1);
+    for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
-    for(let i=0;i<LY.l;i++){ const t=(i+1)/(LY.l+1); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
+    for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
     for(let i=0;i<bLeft;i++){ const t=(i+1)/(bLeft+1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
     /* Nếu số slot sinh ra ít hơn N (edge case), bổ sung quanh viền đều */
     while(slots.length<N){ const k=slots.length, a=k*2*Math.PI/N; slots.push({x:0.5+0.35*Math.cos(a), y:0.5+0.25*Math.sin(a)}); }
@@ -146,7 +150,7 @@ const NJUI=(()=>{
       return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
-    if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,44/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
+    if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,32/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
       played=q.map((e,k)=>{ const key=S.gid+':'+S.round+':'+S.ph+':'+k; if(flyT[key]==null) flyT[key]=now+k*160; const el=now-flyT[key];
         const sp=rectPos(e.seat), sx=sp.x, sy=sp.y;
         const tx=50+(k-(n-1)/2)*step, ty=45+(k%2?2:-1), rot=(k-(n-1)/2)*6;
@@ -201,10 +205,10 @@ const NJUI=(()=>{
     if(showHouse&&myH){
       const hasR=S.house.some(x=>x==='R');
       let tx='';
-      if(myH[0]==='C') tx='Bạn thuộc <b>Nhà Hạc (đỏ)</b>. Hãy phối hợp cùng Hạc để hạ phe <b>Sen (xanh)</b>.';
-      else if(myH[0]==='L') tx='Bạn thuộc <b>Nhà Sen (xanh)</b>. Hãy phối hợp cùng Sen để hạ phe <b>Hạc (đỏ)</b>.';
-      else tx='Bạn là <b>Lãng Khách (tím)</b>. Không thuộc Nhà nào — sống sót đến sáng là thắng điểm.';
-      if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách (tím)</b>.';
+      if(myH[0]==='C') tx='Bạn thuộc <b>Nhà Hạc</b>, giết phe <b>Sen</b>.';
+      else if(myH[0]==='L') tx='Bạn thuộc <b>Nhà Sen</b>, giết phe <b>Hạc</b>.';
+      else tx='Bạn là <b>Lãng Khách</b>, không thuộc Nhà nào. Sống sót đến sáng là thắng điểm.';
+      if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách</b>.';
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
@@ -213,7 +217,7 @@ const NJUI=(()=>{
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
     /* Bàn hẹp (điện thoại): chùa không co nhỏ quá (sàn kmin theo số người), còn tên thì nhỏ lại cho cân với chùa */
-    const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, kmin=w<700?(n<=6?.74:n<=8?.66:.6):.55;
+    const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, kmin=w<700?(n<=4?.63:n<=6?.74:n<=8?.66:.6):.55;
     const k=Math.max(kmin,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3));
     const lf=w<700?.8:sc0; r.style.setProperty('--ik',(lf/(sc0*k)).toFixed(3));
     /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
