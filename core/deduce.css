@@ -260,9 +260,9 @@ body.ingame .tb-chat form button{font-size:16px!important;padding:8px 16px!impor
 .nj-st .nj-hf-no{position:absolute;left:50%;top:22px;transform:translateX(-50%);min-width:18px;height:18px;line-height:18px;padding:0 3px;border-radius:50%;background:transparent;color:#3a0a12;font:700 12px/18px NjInk,"Times New Roman",serif;text-align:center;font-style:normal;text-shadow:0 1px 1px #fff9}
 /* Avatar đặt vào VÒNG TRÒN TO ở giữa thân chùa (~y 60% của khung .nj-hf height 140 = 84px,
    trừ bán kính avatar 20 → top 64; tâm seat ở y=90 (margin-top:-90) → avatar hơi lệch lên */
-/* Avatar đặt vào VÒNG TRÒN TO ở thân chùa (~45% của pagoda 160 = 72, trừ r=21 → top ~51)
-   "Chìm" vào chùa: không viền vàng, chỉ shadow nhẹ bên trong để đặt vừa khít lỗ tròn */
-.nj-st .av{display:flex;position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:2;width:42px;height:42px;margin:0;border-radius:50%;align-items:center;justify-content:center;font:bold 19px "Times New Roman",serif;color:#fff;border:1px solid rgba(255,220,160,.25);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5);overflow:hidden}
+/* Avatar đặt vào VÒNG TRÒN TO (đã normalize center ở y=55% của pagoda 160 = 88, trừ r=22 → top ~66)
+   "Chìm" vào chùa: không viền vàng, chỉ shadow nhẹ bên trong để nằm khít lỗ tròn */
+.nj-st .av{display:flex;position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:2;width:44px;height:44px;margin:0;border-radius:50%;align-items:center;justify-content:center;font:bold 19px "Times New Roman",serif;color:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);overflow:hidden}
 .nj-st .av.em{font-size:24px;color:#3a1414;text-shadow:0 1px 2px #fff6;background:transparent!important;border-color:transparent;box-shadow:none}
 .nj-st .av.em img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* Tên + chip nằm trong flow BÊN DƯỚI chùa (sau padding-top) */
@@ -476,3 +476,36 @@ body.dd-slim .dd-tm{background:rgba(10,5,8,.65)!important;color:#ffd978!importan
 body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;background:rgba(80,5,10,.7)!important;animation:ddtmp .9s ease-in-out infinite}
 @keyframes ddtmp{50%{box-shadow:0 0 8px #ff5a5a}}
 @media(max-width:600px){body.dd-slim .dd-hd{padding:6px 60px 8px 70px!important}body.dd-slim .dd-hd::before{border-width:14px 40px 14px 55px}}
+
+/* ===== Animation KIẾM ĐÂM + VỆT MÁU ===== */
+.nj-sw{position:absolute;width:70px;height:auto;transform:translate(-50%,-50%);z-index:35;pointer-events:none;filter:drop-shadow(0 2px 4px #000c);animation:njsw 1.2s cubic-bezier(.22,.8,.3,1) both}
+@keyframes njsw{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--r,0deg) - 40deg)) scale(.5)}
+  15%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}
+  75%{opacity:1;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.05)}
+  85%{opacity:.9;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.1)}
+}
+.nj-bl{position:absolute;width:48px;height:auto;transform:translate(-50%,-50%);z-index:36;pointer-events:none;filter:drop-shadow(0 1px 2px #000a);animation:njbl .9s ease-out both}
+@keyframes njbl{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(5deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:.6;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+
+/* ===== Token shuriken có số (ảnh) thay SVG + chữ cũ ===== */
+.nj-shu-img{display:block;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a);transition:transform .25s cubic-bezier(.2,1,.3,1.4)}
+.nj-st>i.tk{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;top:auto}
+.nj-st>i.tk .nj-shu-img{width:28px;height:28px}
+/* Khi điểm tăng, shuriken pulse nhẹ */
+.nj-st>i.tk .nj-shu-img{animation:njshupop .5s ease-out}
+@keyframes njshupop{0%{transform:scale(1.4);filter:drop-shadow(0 0 6px #ffd978) drop-shadow(0 2px 3px #000a)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+/* Dock & panel: shuriken cỡ bình thường */
+.nj-tk{display:inline-flex!important;width:auto!important;height:auto!important;background:none!important;border:0!important;padding:0!important;filter:none!important}
+.nj-tk::before{display:none!important}
+.nj-tk .nj-shu-img{width:32px;height:32px}
+
+/* Modal "bạn là nhà X hạng Y": lá bài có chữ Bạn — giữ chỗ (áp sau) */
+.njh img{aspect-ratio:3/4;object-fit:contain}
+
+/* Modal lá bài "Bạn" */
+.njh{width:min(280px,70vw)!important}
+.njh img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 16px #000c)}
+.nj-hint{margin:12px 2px;font:15px/1.4 "Times New Roman",serif;color:#f6ecd4;text-align:center}
+.nj-hint b{color:#ffd978}

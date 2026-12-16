@@ -27,7 +27,7 @@ const NJ=(()=>{
     S.stage='draft1'; S.sub=''; S.turnAt=t; S.deadline=t+TM.draft*1000; S.cur=null; S.react=null; S.queue=[]; S.qi=0;
     S.lg.unshift('Vòng '+S.round+' bắt đầu. Mỗi người nhận 1 lá Nhà úp và 3 lá Ninja. Hãy chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái.'); }
   const note=(S,seat,n)=>{ (S.priv[seat]=S.priv[seat]||[]).push(n); };
-  function die(S,i,why){ S.alive[i]=false; S.pub.unshift(nm(S,i)+' đã chết'+(why?' ('+why+')':'')+'.'); }
+  function die(S,i,why,killer,by){ S.alive[i]=false; if(!S.killMeta) S.killMeta={}; if(killer!=null) S.killMeta[i]={by:killer,card:by||'bas',at:Date.now()}; S.pub.unshift(nm(S,i)+' đã chết'+(why?' ('+why+')':'')+'.'); }
   /* ---------- pha Đêm ---------- */
   function elig(S){ const k=PH[S.ph]; return S.alive.map((a,i)=>a&&S.hand[i].some(c=>kind(c)===k)?i:-1).filter(i=>i>=0); }
   function startNight(S,t){ S.stage='night'; S.ph=0; S.pub.unshift('Màn đêm buông xuống…'); startPhase(S,t); }
@@ -51,7 +51,7 @@ const NJ=(()=>{
     if(k==='trk'&&num(card)===5&&!others(S,seat,true).some(i=>S.tok[i].length>S.tok[seat].length)){ S.pub.unshift(nm(S,seat)+' không thể lấy token của ai.'); finishCur(S,t); return; }
     if(others(S,seat,k==='bas'||k==='shi'||(k==='trk'&&num(card)===6)).length===0){ finishCur(S,t); return; } }
   function attempt(S,killer,tg,by,t){ const h=S.hand[tg]; const opts=['monk','mart'].filter(c=>h.includes(c));
-    if(!opts.length){ die(S,tg,'bị '+nm(S,killer)+' hạ'); return false; }
+    if(!opts.length){ die(S,tg,'bị '+nm(S,killer)+' hạ',killer,by); return false; }
     S.react={tg,killer,by,opts}; S.sub='react'; S.turnAt=t; S.deadline=t+TM.react*1000; S.pub.unshift(nm(S,killer)+' nhắm vào '+nm(S,tg)+'…'); return true; }
   function drawTok(S,i){ if(!S.bag.length) return 0; const v=S.bag.pop(); S.tok[i].push(v); return v; }
   function act(S,seat,a,t){ const c=S.cur; if(!c||c.seat!==seat) return false; const k=kind(c.card), n=num(c.card), ok=(i,al)=>Number.isInteger(i)&&i>=0&&i<S.N&&i!==seat&&(!al||S.alive[i]);
@@ -105,9 +105,9 @@ const NJ=(()=>{
         for(const c of a.cs){ const i=pool.indexOf(c); if(i<0||kind(c)!==k) return false; pool.splice(i,1); cs.push(c); } S.dec[seat]=cs; if(elig(S).every(s=>S.dec[s])) resolveChoose(S,t); return true; }
       if(S.sub==='resolve') return act(S,seat,a,t);
       if(S.sub==='react'){ const r=S.react; if(!r||seat!==r.tg||a.t!=='react') return false; const c=a.c; if(c!==null&&!r.opts.includes(c)) return false;
-        if(c==='monk'){ S.hand[seat].splice(S.hand[seat].indexOf('monk'),1); S.pub.unshift(nm(S,seat)+' lật Tăng Gương! '+nm(S,r.killer)+' chết thay.'); S.alive[r.killer]=false; }
+        if(c==='monk'){ S.hand[seat].splice(S.hand[seat].indexOf('monk'),1); S.pub.unshift(nm(S,seat)+' lật Tăng Gương! '+nm(S,r.killer)+' chết thay.'); if(!S.killMeta) S.killMeta={}; S.killMeta[r.killer]={by:seat,card:'monk',at:Date.now()}; S.alive[r.killer]=false; }
         else if(c==='mart'){ S.hand[seat].splice(S.hand[seat].indexOf('mart'),1); S.alive[seat]=false; const v=drawTok(S,seat); S.pub.unshift(nm(S,seat)+' lật Người Tử Vì Đạo, ngã xuống và nhận 1 token Honor.'); if(v) note(S,seat,{k:'got',v}); }
-        else die(S,seat,'bị '+nm(S,r.killer)+' hạ');
+        else die(S,seat,'bị '+nm(S,r.killer)+' hạ',r.killer,r.by);
         finishCur(S,t); return true; }
       if(S.sub==='mind'){ if(S.skip||a.t!=='mind'||S.dec[seat]!=null||!mindHolders(S).includes(seat)) return false; S.dec[seat]=a.ok?1:0;
         if(a.ok){ S.hand[seat].splice(S.hand[seat].indexOf('mind'),1); S.mindBy=seat; S.pub.unshift(nm(S,seat)+' lật Chủ Mưu!'); }

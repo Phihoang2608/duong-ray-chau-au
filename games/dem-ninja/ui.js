@@ -70,8 +70,26 @@ const NJUI=(()=>{
     const ak=S.gid+':'+S.round, aliveNow=S.alive.slice();
     if(prevAl&&prevAl.k===ak&&S.stage!=='draft1'&&S.stage!=='draft2') aliveNow.forEach((a,i)=>{ if(!a&&prevAl.a[i]&&slT[ak+':'+i]==null){ slT[ak+':'+i]=now; try{DD.sfx.ding();}catch(e){} } });
     prevAl={k:ak,a:aliveNow};
-    let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>1500) return ''; const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
-      return '<div class="nj-sl" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(now-t0))+'ms"><svg viewBox="0 0 100 100"><path class="a" d="M8 12 L92 88"/><path class="b" d="M92 14 L10 90"/></svg><i></i></div>'; }).join('');
+    /* Animation kiếm đâm + vệt máu khi có người bị hạ.
+       Khi kill: kiếm (màu theo kẻ giết: xanh=Shinobi, tím=Sát Thủ, trắng=phản đòn) bay từ seat kẻ giết → seat nạn nhân, kết thúc = vệt máu nhỏ xuất hiện */
+    /* Kiếm bay + vệt máu khi có người bị hạ.
+       Màu kiếm: b=xanh (Shinobi/Sát Thủ), p=tím (Kẻ Lừa Lọc kết án tử), w=trắng (Tăng Gương phản đòn) */
+    let slashH=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; if(t0==null||now-t0>2400) return ''; const el=now-t0;
+      const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+43*Math.cos(ang), y=50+43*Math.sin(ang);
+      let killer=-1, swcol='b';
+      const info=S.killMeta&&S.killMeta[i];
+      if(info){ killer=info.by; const c=info.card;
+        if(c==='monk') swcol='w';               // phản đòn → kiếm trắng
+        else if(c==='shi'||c==='bas') swcol='b'; // Shinobi, Sát Thủ Mù → kiếm xanh
+        else if(c==='trk') swcol='p';            // Kẻ Lừa Lọc kết án → kiếm tím
+        else swcol='b';
+      }
+      let kx=50, ky=50;
+      if(killer>=0&&killer!==i){ const a2=Math.PI/2+((killer-base+N)%N)/N*Math.PI*2; kx=50+43*Math.cos(a2); ky=50+43*Math.sin(a2); }
+      const dx=x-kx, dy=y-ky, rot=Math.atan2(dy,dx)*180/Math.PI;
+      const swH='<img class="nj-sw" src="'+A.SW[swcol]+'" alt="" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--tx:'+(x-kx).toFixed(1)+'%;--ty:'+(y-ky).toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">';
+      const blH=el>750?'<img class="nj-bl" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(-(el-750))+'ms">':'';
+      return swH+blH; }).join('');
     const houseH=S.seats.map((p,i)=>{ const ang=Math.PI/2+((i-base+N)%N)/N*Math.PI*2, x=50+28*Math.cos(ang), y=50+28*Math.sin(ang);
       const h=showAll?S.house[i]:(i===ME?S.kn[ME]:km[i]); if(S.stage==='draft1'&&!h) return ''; const w=showAll||i===ME?(N>8?40:48):(N>8?30:36);
       const inner=h?A.houseCard(h):'<span class="cb c1"></span>';
@@ -90,8 +108,9 @@ const NJUI=(()=>{
       const hvis = (showAll||i===ME)?S.house[i]:null;
       const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
-      const tn = S.tok[i].length;
-      return '<div class="nj-st '+cl.join(' ')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+'<i class="tk" title="Token Honor">'+A.SHU+'<u>'+tn+'</u></i></div>'; }).join('');
+      const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
+      const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+tkHTML+'</div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
@@ -148,7 +167,15 @@ const NJUI=(()=>{
     h+='</div></div>';
     h+=DD.dock();
     const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
-    if(showHouse&&myH) h+=DD.modal(A.houseCard(myH)+'<p>Mỗi người có 1 lá Nhà bí mật. Cuối đêm, Nhà (Hạc hoặc Sen) có người sống sót hạng cao nhất (số nhỏ nhất) thắng vòng. Thành viên Nhà thắng nhận 1 token Honor. Ai đạt '+NJ.WIN+' điểm Honor trước thắng ván.</p>'+(myH==='R'?'<p class="mt">Lãng Khách: không thuộc Nhà nào, nhưng nếu còn sống cuối đêm bạn luôn nhận 1 token.</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>');
+    if(showHouse&&myH){
+      const hasR=S.house.some(x=>x==='R');
+      let tx='';
+      if(myH[0]==='C') tx='Bạn thuộc <b>Nhà Hạc (đỏ)</b>. Hãy phối hợp cùng Hạc để hạ phe <b>Sen (xanh)</b>.';
+      else if(myH[0]==='L') tx='Bạn thuộc <b>Nhà Sen (xanh)</b>. Hãy phối hợp cùng Sen để hạ phe <b>Hạc (đỏ)</b>.';
+      else tx='Bạn là <b>Lãng Khách (tím)</b>. Không thuộc Nhà nào — sống sót đến sáng là thắng điểm.';
+      if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách (tím)</b>.';
+      h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
+    }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
     root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S); }
   function tickView(S){ DD.tickView(curApi); }

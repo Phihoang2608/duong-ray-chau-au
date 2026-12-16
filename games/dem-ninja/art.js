@@ -8,7 +8,7 @@ const NJART=(()=>{
     R:svg('<path d="M50 10 L62 40 L92 40 L68 58 L78 88 L50 70 L22 88 L32 58 L8 40 L38 40Z" fill="#cfd6dd" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')};
   const PC={spy:'#4aa3df',mys:'#a66bd6',trk:'#e0a030',bas:'#d64a4a',shi:'#8f98a3',monk:'#3aa981',mart:'#d6704a',mind:'#c63a8a'};
   const PI={spy:'👁',mys:'🔮',trk:'🎭',bas:'🗡',shi:'⚔',monk:'🪞',mart:'🕯',mind:'🧠'};
-  const AS='assets/', VQ='?v=11';
+  const AS='assets/', VQ='?v=13';
   const KC={spy:'#e3b02c',mys:'#ec7a2c',trk:'#d9443c',bas:'#8e52d4',shi:'#3f82e4',monk:'#dfe5ee',mart:'#dfe5ee',mind:'#dfe5ee'};
   const KD={spy:'Xem lá Nhà của một người.',mys:'Xem lá Nhà của một người, rồi xem 1 lá Ninja úp của họ.',bas:'Giết một người mà không cần xem Nhà trước.',shi:'Xem Nhà của một người, rồi chọn giết hay không.',
     trk1:'Xem Nhà của 2 người, có thể đổi chỗ hai lá Nhà.',trk2:'Lấy 1 trong 2 lá ngẫu nhiên từ chồng bỏ, dùng ngay hoặc giữ.',trk3:'Xem Nhà của một người, có thể lật công khai.',trk4:'Xem Nhà hoặc 1 token của một người, có thể đổi token.',trk5:'Công khai lá Nhà của bạn, lấy 1 token của người nhiều token hơn.',trk6:'Công khai lá Nhà của bạn, kết án tử một người (không ai cứu được).',
@@ -19,8 +19,10 @@ const NJART=(()=>{
     const white=['monk','mart','mind'].includes(k);
     return '<span class="njc '+(white?'wh ':k==='trk'?'tk ':'rl ')+(cls||'')+'" style="--c:'+KC[k]+';--py:'+({spy:'33%',shi:'80%',mind:'70%',monk:'0%',mart:'0%',mys:'0%'}[k]||'100%')+'"><span class="ar"><i>'+PI[k]+'</i><img src="'+AS+f+'.webp'+VQ+'" alt="" onerror="this.remove()"></span><span class="bd"><span class="hd">'+(white?'':'<b class="no"><img class="bl" src="'+AS+'no-'+k+'-'+n+'.webp'+VQ+'" alt=""><img class="dg" src="'+AS+'nd-'+n+'.webp'+VQ+'" alt="'+n+'"></b>')+'<em>'+KN[key]+'</em></span><small>'+KD[key]+'</small></span></span>'; }
   const HCN={C:'Nhà Hạc',L:'Nhà Sen',R:'Lãng Khách'};
+  /* Lá bài Nhà của BẠN (hiển thị modal đầu vòng) — ảnh có chữ "Bạn" và số hạng viết mực tay */
   const houseCard=h=>{ const s=h[0], r=h.slice(1);
-    return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+'hf-'+s+'.webp'+VQ+'" alt=""><b class="win">'+(s==='R'?'X':r)+'</b><em>'+HCN[s]+'</em><small>'+(s==='R'?'Không thuộc Nhà nào':'Hạng '+r+(r==='1'?' (cao nhất)':''))+'</small></span>'; };
+    const fname=s==='R'?'hfme-R':'hfme-'+s+'-'+Math.max(1,Math.min(6,+r||1));
+    return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp'+VQ+'" alt="" draggable="false"></span>'; };
 const TBL='<img class="tbl" src="assets/table.webp?v=1" alt="" draggable="false">';
   const SKY={k:'nj3',h:'<img class="njbg" src="assets/bg.webp?v=1" alt="">'};
   /* ---- Khung "ngôi nhà" bao quanh avatar (ô ghế) ---- */
@@ -28,13 +30,19 @@ const TBL='<img class="tbl" src="assets/table.webp?v=1" alt="" draggable="false"
   /* n: hạng (1..N), chỉ hiện khi đã reveal */
   const HFM={C:['#d4283a','#5a0e14','#ffd978'],L:['#2f66c6','#0b1a52','#9fc9ff'],R:['#8a2fbe','#2a0a4a','#d4b0ff']};
   function houseFrame(h,n){
-    /* Chùa Nhật 3 tầng — vòng tròn to ở thân (chỗ avatar), vòng tròn nhỏ trên đỉnh (chỗ số hạng)
-       h: 'C' (Hạc đỏ) | 'L' (Sen xanh) | 'R' (Lãng tím) | null (chưa biết → đen) */
-    const key=h||'U', cls=h?'on':'off';
-    const num=n?'<b class="nj-hf-no">'+n+'</b>':'';
-    return '<span class="nj-hf '+cls+'" data-h="'+key+'" style="background-image:url('+AS+'hf-'+key+'.webp'+VQ+')">'+num+'</span>';
+    /* Chùa Nhật — ảnh Gemini đã có số sẵn trong vòng tròn nhỏ trên đỉnh
+       h: 'C' (Hạc đỏ 1-6) | 'L' (Sen xanh 1-6) | 'R' (Lãng tím) | null (chưa biết → đen có '?') */
+    let key, cls;
+    if(!h){ key='U'; cls='off'; }
+    else if(h==='R'){ key='R'; cls='on'; }
+    else { key=h+'-'+Math.max(1,Math.min(6,n||1)); cls='on'; }
+    return '<span class="nj-hf '+cls+'" data-h="'+(h||'U')+'" style="background-image:url('+AS+'hf-'+key+'.webp'+VQ+')"></span>';
   }
-  /* Shuriken (phi tiêu) — dùng cho token Honor */
-  const SHU='<svg class="nj-shu" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="shr" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff2c4"/><stop offset=".55" stop-color="#e0a92a"/><stop offset="1" stop-color="#6a3a0e"/></radialGradient></defs><g transform="rotate(14 12 12)" stroke="#2a1408" stroke-width="0.5" stroke-linejoin="round"><path d="M12 1.2 L13.6 9.6 L22.8 11.2 L15.4 14.4 L17.6 22.8 L12 17.4 L6.4 22.8 L8.6 14.4 L1.2 11.2 L10.4 9.6 Z" fill="url(#shr)"/><circle cx="12" cy="12" r="2" fill="#2a1408"/><circle cx="12" cy="12" r="0.9" fill="#ffe9b0"/></g></svg>';
-  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,houseFrame,SHU};
+  /* Shuriken (phi tiêu) có số — dùng cho token Honor; n=tổng điểm 0-20 */
+  function shu(n){ n=Math.max(0,Math.min(20,n|0)); if(n===0) return ''; return '<img class="nj-shu-img" src="'+AS+'shu-'+n+'.webp'+VQ+'" alt="'+n+'" draggable="false">'; }
+  const SHU='<img class="nj-shu-img" src="'+AS+'shu-1.webp'+VQ+'" alt="" draggable="false">';
+  /* Kiếm 3 màu + vệt máu (dùng cho animation giết) */
+  const SW={b:AS+'sw-b.webp'+VQ,p:AS+'sw-p.webp'+VQ,w:AS+'sw-w.webp'+VQ};
+  const BLOOD=AS+'blood.webp'+VQ;
+  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,houseFrame,SHU,shu,SW,BLOOD};
 })();
