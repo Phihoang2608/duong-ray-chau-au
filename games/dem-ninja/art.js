@@ -13,7 +13,7 @@ const NJART=(()=>{
   const KD={spy:'Xem lá Nhà của một người.',mys:'Xem lá Nhà của một người, rồi xem 1 lá Ninja úp của họ.',bas:'Giết một người mà không cần xem Nhà trước.',shi:'Xem Nhà của một người, rồi chọn giết hay không.',
     trk1:'Xem Nhà của 2 người, có thể đổi chỗ hai lá Nhà.',trk2:'Lấy 1 trong 2 lá ngẫu nhiên từ chồng bỏ, dùng ngay hoặc giữ.',trk3:'Xem Nhà của một người, có thể lật công khai.',trk4:'Xem Nhà hoặc 1 token của một người, có thể đổi token.',trk5:'Công khai lá Nhà của bạn, lấy 1 token của người nhiều token hơn.',trk6:'Công khai lá Nhà của bạn, kết án tử một người (không ai cứu được).',
     monk:'Khi bị nhắm tới, lật lá này: kẻ giết chết thay bạn.',mart:'Khi bị nhắm tới, lật lá này: bạn chết nhưng nhận 1 token Honor.',mind:'Còn sống đến sáng, lật lá này để Nhà của bạn thắng ngay.'};
-  const KN={spy:'Điệp Viên',mys:'Pháp Sư',bas:'Sát Thủ Mù',shi:'Shinobi',trk1:'Kẻ Đổi Dạng',trk2:'Kẻ Đào Mộ',trk3:'Kẻ Gây Rối',trk4:'Thương Nhân Linh Hồn',trk5:'Kẻ Trộm',trk6:'Thẩm Phán',monk:'Tăng Gương',mart:'Người Tử Vì Đạo',mind:'Chủ Mưu'};
+  const KN={spy:'Điệp Viên',mys:'Pháp Sư',bas:'Sát Thủ Mù',shi:'Shinobi',trk1:'Kẻ Lừa Lọc',trk2:'Kẻ Lừa Lọc',trk3:'Kẻ Lừa Lọc',trk4:'Kẻ Lừa Lọc',trk5:'Kẻ Lừa Lọc',trk6:'Kẻ Lừa Lọc',monk:'Tăng Gương',mart:'Người Tử Vì Đạo',mind:'Chủ Mưu'};
   const artFile=c=>{ const k=NJ.kind(c); return k==='trk'?'trk'+NJ.num(c):k; };
   function chip(c,cls){ const k=NJ.kind(c), n=NJ.num(c), key=k==='trk'?'trk'+n:k, f=artFile(c);
     const white=['monk','mart','mind'].includes(k);
