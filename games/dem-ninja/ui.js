@@ -89,7 +89,7 @@ const NJUI=(()=>{
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     /* Đợt 7: bàn dọc, chùa phụ hàng dưới lùi ra xa chùa của mình để tên không chạm nhau */
     /* Căn lại: lùi xa hơn nữa (tên + phi tiêu của chùa phụ không chạm tên ME) */
-    const tB=(i,c,lf)=>PORT&&c===1?(lf?.30:.68):(i+1)/(c+1);
+    const tB=(i,c,lf)=>PORT&&c===1?(lf?.25:.68):(i+1)/(c+1);
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
     for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
