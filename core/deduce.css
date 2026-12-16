@@ -530,3 +530,14 @@ body.dd-slim .dd-hd h2,body.dd-slim .dd-hd p{text-align:center}
 
 /* Xóa sạch tên dưới chùa (nếu còn sót) */
 .nj-st>b{display:none!important}
+
+/* ===== XÓA thanh thứ tự người chơi (nhấp nháy liên tục) ===== */
+body.dd-slim #tb-ord{display:none!important}
+
+/* ===== MODAL lá bài "Bạn" - nhỏ gọn, đẹp, không nhấp nháy ===== */
+body.dd-slim .dd-md .in{max-width:340px!important;padding:12px 14px!important;animation:none!important}
+body.dd-slim .dd-md .njh{width:200px!important;padding-bottom:0!important;margin:0 auto 6px!important;filter:drop-shadow(0 6px 12px #000c)}
+body.dd-slim .dd-md .njh img{width:100%!important;height:auto!important;display:block}
+body.dd-slim .dd-md .nj-hint{margin:8px 0 10px!important;font-size:14px!important;line-height:1.4;color:#3a1414!important;text-align:center}
+body.dd-slim .dd-md .nj-hint b{color:#8a1424!important;font-weight:700}
+body.dd-slim .dd-md .dd-b{margin-top:4px}
