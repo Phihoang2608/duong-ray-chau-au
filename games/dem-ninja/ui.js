@@ -85,7 +85,12 @@ const NJUI=(()=>{
       if(showAll&&S.res&&S.res.gain&&S.res.gain[i]) l1.push('<i class="ok">+1 token</i>');
       const hc=night&&S.hand[i]?S.hand[i].length:0;
       const dn=night&&S.sub==='choose'&&S.dec[i]!=null&&!S.skip;
-      return '<div class="nj-st '+cl.join(' ')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'><div class="zb"></div>'+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+'<i class="tk">● '+S.tok[i].length+'</i></div>'; }).join('');
+      /* khung "ngôi nhà" bao quanh avatar — đen khi chưa biết, lộ màu + hạng khi reveal */
+      const hvis = showAll?S.house[i]:(i===ME?S.kn[ME]:km[i]);
+      const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
+      const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
+      const tn = S.tok[i].length;
+      return '<div class="nj-st '+cl.join(' ')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+l1.join('')+'<i class="tk" title="Token Honor">'+A.SHU+'<u>'+tn+'</u></i></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(15,60/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
