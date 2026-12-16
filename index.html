@@ -1593,7 +1593,7 @@ function connect(){
   (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((u,i)=>{
     let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
-    c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } });
+    c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); if(l){ l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } } });
     c.on('message',(topic,buf)=>{
       const txt=buf?buf.toString():'';
       if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
