@@ -247,6 +247,13 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .pl-card:hover{border-color:var(--orange);background:#FFF8F0;box-shadow:0 2px 6px rgba(29,42,74,.08),0 8px 18px rgba(255,138,30,.18)}
 .pl-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue-soft);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font:800 17px var(--body);color:var(--ink);overflow:hidden}
 .pl-av img{width:100%;height:100%;object-fit:cover}
+/* pl-card khi đặt lên TOP BAR */
+.pl-card.top-pl{margin:0;padding:4px 10px 4px 4px;width:auto;gap:8px;height:44px;background:#F3F4F7;border-color:#E5E7EB;border-radius:999px;flex:0 0 auto}
+.pl-card.top-pl .pl-av{width:36px;height:36px;border-width:2px;font-size:14px}
+.pl-card.top-pl .pl-tx{display:flex;flex-direction:column;line-height:1.1;min-width:0;max-width:140px}
+.pl-card.top-pl .pl-tx b{font:800 13px var(--body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-card.top-pl .pl-tx small{font-size:11px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-card.top-pl .pl-arr{width:16px;height:16px;flex:0 0 auto;color:var(--slate)}
 /* Khung viền avatar (dùng chung) */
 .pj-fw{position:relative;display:inline-flex;flex:none;box-sizing:border-box}
 .pj-fi{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3ead6;font-size:28px}
@@ -675,20 +682,18 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   header.topbar .search-bar,header.topbar #searchGame{display:none!important}
   header.topbar .quick-join-form#joinForm{display:none!important}
 }
-/* 1 hàng ngang: ô tìm kiếm trái + form Vào phòng phải */
-.g-tools{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
-.g-tools .g-search{flex:1 1 300px;min-width:240px}
-.g-tools .quick-join-form{flex:0 1 360px;display:flex;gap:6px;align-items:center;margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;height:44px;box-sizing:border-box}
+/* 1 hàng ngang: ô tìm kiếm trái + form Vào phòng phải; chip phân loại xuống hàng 2 */
+.g-tools{display:grid;grid-template-columns:1fr minmax(260px,360px);grid-template-areas:'search join' 'cats cats';gap:10px;align-items:center}
+.g-tools .g-search{grid-area:search;width:auto;min-width:0}
+.g-tools .quick-join-form{grid-area:join;display:flex;gap:6px;align-items:center;margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;height:44px;box-sizing:border-box;min-width:0}
 .g-tools .quick-join-form input#name{display:none}
-.g-tools .quick-join-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 14px var(--body);color:var(--ink);padding:8px 2px}
+.g-tools .quick-join-form input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font:600 14px var(--body);color:var(--ink);padding:8px 2px}
 .g-tools .quick-join-form input::placeholder{color:#94A3B8;font-weight:500}
-.g-tools .quick-join-form .btn-pill{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:0 18px;height:36px;font:800 13.5px var(--body);cursor:pointer;flex:0 0 auto}
+.g-tools .quick-join-form .btn-pill{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:0 18px;height:36px;font:800 13.5px var(--body);cursor:pointer;flex:0 0 auto;white-space:nowrap}
 .g-tools .quick-join-form .btn-pill:hover{background:var(--orange-d)}
-.g-tools .g-cats{width:100%;order:3}
+.g-tools .g-cats{grid-area:cats;width:auto}
 @media (max-width:767px){
-  .g-tools{flex-wrap:wrap}
-  .g-tools .g-search,.g-tools .quick-join-form{flex:1 1 100%}
-  .g-tools .quick-join-form{order:2}
+  .g-tools{grid-template-columns:1fr;grid-template-areas:'search' 'join' 'cats'}
 }
 /* ========= REDESIGN MOBILE (<768px) ========= */
 @media (max-width:767px){
@@ -908,14 +913,6 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
 <div class="app-shell">
   <aside class="left-rail">
     <a class="brand-logo" href="./" title="1 Ván Board Game – trang chủ"><img src="brand/logo.webp" alt="1 Ván Board Game" width="600" height="278"></a>
-    <button class="pl-card" id="plCard" aria-label="Hồ sơ cá nhân">
-      <div class="pl-av" id="plAv"></div>
-      <div class="pl-tx">
-        <b id="plNm">Khách</b>
-        <small id="plSub">Đăng nhập để lưu thành tích</small>
-      </div>
-      <svg class="pl-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
     <nav class="rail-nav" aria-label="Điều hướng chính">
       <button class="rail-btn active" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
       <button class="rail-btn" data-go="kho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
@@ -938,7 +935,15 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
     <section id="shopView" aria-label="Shop vật phẩm"></section>
     <header class="topbar">
       <a class="top-logo" href="./" title="1 Ván Board Game – trang chủ"><img src="brand/logo.webp" alt="Logo 1 Ván Board Game" width="600" height="278"></a>
-      <div class="greet">Chào, <b id="greetName">Bạn</b></div>
+      <button class="pl-card top-pl" id="plCard" aria-label="Hồ sơ cá nhân" type="button">
+        <div class="pl-av" id="plAv"></div>
+        <div class="pl-tx">
+          <b id="plNm">Khách</b>
+          <small id="plSub">Đăng nhập để lưu thành tích</small>
+        </div>
+        <svg class="pl-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="greet" hidden>Chào, <b id="greetName">Bạn</b></div>
       <div class="search-bar">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="searchGame" placeholder="Tìm trò chơi: Mèo Nổ, Đường Ray, Poker…" autocomplete="off" aria-label="Tìm trò chơi">
