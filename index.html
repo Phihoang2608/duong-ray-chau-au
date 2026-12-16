@@ -838,17 +838,13 @@ function syncIdentity(){
   const avEl=$('#rightMeAv');
   if(P&&P.user&&P.prof){
     const av=P.prof.avatar||'👤';
-    if(P.prog){ const kk=av+'|'+JSON.stringify([(P.prof.prog||{}).fr,(P.prof.prog||{}).xp]); if(avEl.dataset.k!==kk){ avEl.dataset.k=kk; avEl.classList.add('pj-meav'); avEl.innerHTML=P.prog.framedAv(av,30); } } else avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
+    if(!avEl){} else if(P.prog){ const kk=av+'|'+JSON.stringify([(P.prof.prog||{}).fr,(P.prof.prog||{}).xp]); if(avEl.dataset.k!==kk){ avEl.dataset.k=kk; avEl.classList.add('pj-meav'); avEl.innerHTML=P.prog.framedAv(av,30); } } else avEl.innerHTML=(window.PBGav&&PBGav(av))?`<img src="${esc(PBGav(av))}">`:esc(av);
     const st=P.prof.stats||{}, g=st.games||0, w=st.wins||0, m=st.minutes||0;
-    $('#stGames').textContent=g+' ván';
-    $('#stWins').textContent=w;
-    $('#stRate').textContent=(g?Math.round(w*100/g):0)+'%';
-    $('#stTime').textContent=m>=60?(Math.floor(m/60)+'g'+(m%60)+'p'):(m+'p');
-    $('#statAccountBtn').textContent='Xem hồ sơ & Lịch sử';
-    $('#statAccountBtn').onclick=()=>P.open('me');
+    const setT=(sel,v)=>{ const e=$(sel); if(e) e.textContent=v; };
+    setT('#stGames',g+' ván'); setT('#stWins',w); setT('#stRate',(g?Math.round(w*100/g):0)+'%'); setT('#stTime',m>=60?(Math.floor(m/60)+'g'+(m%60)+'p'):(m+'p'));
+    { const sb=$('#statAccountBtn'); if(sb){ sb.textContent='Xem hồ sơ & Lịch sử'; sb.onclick=()=>P.open('me'); } }
   } else {
-    $('#statAccountBtn').textContent='Đăng nhập để lưu thành tích';
-    $('#statAccountBtn').onclick=()=>P&&P.login();
+    { const sb=$('#statAccountBtn'); if(sb){ sb.textContent='Đăng nhập để lưu thành tích'; sb.onclick=()=>P&&P.login(); } }
   }
 }
 nameEl.addEventListener('input',()=>{
@@ -1083,7 +1079,7 @@ document.querySelectorAll('[data-nav]').forEach(btn=>{
   };
 });
 $('#topBellBtn').onclick=e=>{ e.stopPropagation(); const P=window.PBG; if(P&&P.openNotes) P.openNotes(); else if(P) P.open('fr'); };
-$('#openStatMore').onclick=e=>{ e.preventDefault(); const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); };
+if($('#openStatMore')) $('#openStatMore').onclick=e=>{ e.preventDefault(); const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); };
 
 function pubMe(){ const nm=clean(nameEl.value); const msg=nm?JSON.stringify({name:nm,_ts:Date.now()}):''; CLIENTS.forEach(c=>{ if(c.connected) c.publish(OTOPIC+MYID,msg,{retain:true,qos:0}); }); }
 setInterval(pubMe,15000);
