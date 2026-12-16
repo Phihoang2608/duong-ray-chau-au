@@ -487,16 +487,23 @@ body.dd-slim .dd-tm.low{color:#ff8a8a!important;border-color:#ff5a5a!important;b
 @media(max-width:600px){body.dd-slim .dd-hd{padding:6px 60px 8px 70px!important}body.dd-slim .dd-hd::before{border-width:14px 40px 14px 55px}}
 
 /* ===== Animation KIẾM ĐÂM + VỆT MÁU ===== */
-.nj-sw{position:absolute;width:70px;height:auto;transform:translate(-50%,-50%);z-index:35;pointer-events:none;filter:drop-shadow(0 2px 4px #000c);animation:njsw 1.2s cubic-bezier(.22,.8,.3,1) both}
+.nj-sw{position:absolute;width:0;height:0;z-index:40;pointer-events:none;transform:rotate(var(--r,0deg)) scale(var(--s,1));filter:drop-shadow(0 3px 4px #000d) drop-shadow(0 0 3px #fff4);animation:njsw 1.35s ease-out both}
+.nj-sw>svg{position:absolute;left:-160px;top:-11px;width:160px;height:22px;overflow:visible}
+/* 0→40%: hiện ở chùa kẻ giết, lùi lấy đà · 40→66.7% (900ms): đâm thẳng vào chùa nạn nhân · rồi rút nhẹ và mờ dần */
 @keyframes njsw{
-  0%{opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--r,0deg) - 40deg)) scale(.5)}
-  15%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}
-  75%{opacity:1;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.05)}
-  85%{opacity:.9;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.1)}
-  100%{opacity:0;transform:translate(calc(-50% + var(--tx,0%)),calc(-50% + var(--ty,0%))) rotate(var(--r,0deg)) scale(1.1)}
+  0%{left:var(--sx);top:var(--sy);opacity:0;transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(-8px)}
+  14%{opacity:1}
+  40%{left:var(--sx);top:var(--sy);transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(-38px);animation-timing-function:cubic-bezier(.75,0,.95,.55)}
+  66.7%{left:var(--ex);top:var(--ey);transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(16px);animation-timing-function:ease-out}
+  74%{left:var(--ex);top:var(--ey);transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(9px)}
+  88%{opacity:1;left:var(--ex);top:var(--ey);transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(9px)}
+  100%{opacity:0;left:var(--ex);top:var(--ey);transform:rotate(var(--r,0deg)) scale(var(--s,1)) translateX(-10px)}
 }
-.nj-bl{position:absolute;width:48px;height:auto;transform:translate(-50%,-50%);z-index:36;pointer-events:none;filter:drop-shadow(0 1px 2px #000a);animation:njbl .9s ease-out both}
-@keyframes njbl{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(5deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:.6;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.nj-bl{position:absolute;width:52px;height:auto;transform:translate(-50%,-50%) scale(var(--s,1));z-index:39;pointer-events:none;filter:drop-shadow(0 1px 2px #000a);animation:njbl .9s ease-out both}
+@keyframes njbl{0%{opacity:0;transform:translate(-50%,-50%) scale(calc(var(--s,1)*.3)) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.2)) rotate(5deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(var(--s,1))}100%{opacity:.75;transform:translate(-50%,-50%) scale(var(--s,1))}}
+/* Chùa nạn nhân rung và loé đỏ lúc mũi kiếm chạm */
+.nj-st.hit .nj-hf,.nj-st.hit .av{animation:njhit .6s ease-out both;animation-delay:var(--hd,0ms)}
+@keyframes njhit{0%{translate:0 0;filter:brightness(1.8) drop-shadow(0 0 12px #ff2a2a)}18%{translate:-6px 0}36%{translate:6px 0}54%{translate:-4px 0}72%{translate:3px 0}100%{translate:0 0}}
 
 /* ===== Token shuriken có số (ảnh) thay SVG + chữ cũ ===== */
 .nj-shu-img{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 4px #000c) drop-shadow(0 0 3px #f5d57866);transition:transform .25s cubic-bezier(.2,1,.3,1.4)}
@@ -567,3 +574,22 @@ body.dd-slim .dd-md .dd-b{margin-top:4px}
 .nj-pile{left:50%;top:50%;transform:scale(var(--k,1))}
 .nj-pile small{font-size:calc(10px*var(--ik,1))}
 /* Khi scale, giữ title (tooltip) vị trí; scale tất cả child cùng */
+
+/* ===== Thanh tiêu đề Đêm Của Những Ninja: bảng sơn mài đỏ rượu viền vàng, gọn trong khung (thay ảnh giấy xé bị tràn) ===== */
+body[data-th="ninja"].dd-slim .dd-hd{max-width:min(720px,calc(100% - 16px));margin:28px auto 8px!important;padding:7px 110px 8px!important;border-radius:12px!important;background:radial-gradient(ellipse at 50% 0%,#a8283499,transparent 70%),linear-gradient(180deg,#86172a,#5a0c18 62%,#3d0710)!important;border:1.5px solid #d9b25e!important;box-shadow:inset 0 0 0 3px #3d0710,inset 0 0 0 4px #d9b25e77,0 6px 16px #000b!important;filter:none!important;box-sizing:border-box;min-height:0}
+body[data-th="ninja"].dd-slim .dd-hd::before,body[data-th="ninja"].dd-slim .dd-hd::after{content:"";position:absolute;top:50%;inset:auto;top:50%;width:11px;height:11px;margin-top:-6.5px;transform:rotate(45deg);background:#2a0509;border:1.5px solid #e8c45a;box-shadow:0 0 0 3px #5a0c18,0 0 0 4px #e8c45a66;border-image:none!important;z-index:1}
+body[data-th="ninja"].dd-slim .dd-hd::before{left:18px;right:auto}
+body[data-th="ninja"].dd-slim .dd-hd::after{right:18px;left:auto}
+body[data-th="ninja"].dd-slim .dd-hd>div{min-width:0}
+body[data-th="ninja"].dd-slim .dd-hd h2{color:#ffdf8a!important;font-size:19px!important;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000,0 2px 6px #000a!important}
+body[data-th="ninja"].dd-slim .dd-hd p{color:#f3dcc0!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-th="ninja"].dd-slim .dd-hd .dd-tm{position:absolute;right:42px;top:50%;transform:translateY(-50%);margin:0}
+@media(max-width:600px){
+  body[data-th="ninja"].dd-slim .dd-hd{padding:6px 66px 7px 36px!important;margin-top:26px!important}
+  body[data-th="ninja"].dd-slim .dd-hd h2{font-size:15px!important}
+  body[data-th="ninja"].dd-slim .dd-hd::before{left:11px}
+  body[data-th="ninja"].dd-slim .dd-hd::after{display:none}
+  body[data-th="ninja"].dd-slim .dd-hd .dd-tm{right:8px}
+  body[data-th="ninja"].dd-slim .dd-hd:not(:has(.dd-tm)){padding-right:36px!important}
+  body[data-th="ninja"].dd-slim .dd-hd:not(:has(.dd-tm))::after{display:block;right:11px}
+}
