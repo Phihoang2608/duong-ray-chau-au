@@ -13,5 +13,5 @@ const api={esc:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 NJUI.render(S,0,api);
 setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
   const t0=Date.now();
-  if(F!=null) setTimeout(()=>{ const ft=t0+(+F); Date.now=()=>ft; const st=document.createElement('style'); st.textContent='.nj-sw,.nj-bl,.nj-st.hit .nj-hf,.nj-st.hit .av,.nj-bn{animation-play-state:paused!important}'; document.head.appendChild(st); NJUI.render(S,0,api); document.title='frozen '+F; },+F); },400);
+  if(F!=null) setTimeout(()=>{ const ft=t0+(+F); Date.now=()=>ft; const st=document.createElement('style'); st.textContent='.nj-sw,.nj-bl,.nj-st.hit .nj-hf,.nj-st.hit .av,.nj-bn{animation-play-state:paused!important}'; document.head.appendChild(st); window.setTimeout=()=>0; NJUI.render(S,0,api); document.title='frozen '+F; },+F); },400);
 </script></body></html>
