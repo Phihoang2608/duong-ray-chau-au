@@ -2048,7 +2048,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 
   function hook(){
     const plCard=document.getElementById('plCard'); if(plCard&&!plCard._mew){ plCard._mew=1; plCard.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); const P=window.PBG; if(!P||!P.user){ P&&P.login&&P.login(); return; } openMePage(); },true); }
-    const mbAv=document.getElementById('mbAv'); if(mbAv&&!mbAv._mew){ mbAv._mew=1; mbAv.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); const P=window.PBG; if(!P||!P.user){ P&&P.login&&P.login(); return; } openMePage(); },true); }
+    const mbAv=document.getElementById('mbAv'); if(mbAv&&!mbAv._mew){ mbAv._mew=1; /* Trên mobile avatar = huy hiệu rank → không mở trang Tôi, để handler Rank dropdown xử lý */ }
     const tsLv=document.getElementById('tsLv'); if(tsLv&&!tsLv._mew){ tsLv._mew=1; tsLv.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); openMePage(); },true); }
     const P=window.PBG; if(P&&P.open&&!P._meHook){ P._meHook=1; const o=P.open; P.open=function(t){ if(t==='me'){ openMePage(); return; } return o.apply(this,arguments); }; }
   }
