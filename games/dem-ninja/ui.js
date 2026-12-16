@@ -256,7 +256,7 @@ const NJUI=(()=>{
        để thanh hiện hay tắt thì bàn vẫn đứng im một chỗ. Đo phần chùa nhô thật trên màn hình. */
     let mt=Math.max(6,Math.ceil(up)+4); const bs=document.querySelector('#dd-nj .nj-bns');
     if(bs&&bs.offsetHeight===0){ const bh=parseFloat(getComputedStyle(bs).getPropertyValue('--bh'))||60, rt=r.getBoundingClientRect().top; let p=0;
-      r.querySelectorAll('.nj-st').forEach(e=>{ [e,...e.children].forEach(c=>{ const t=rt-c.getBoundingClientRect().top; if(t>p) p=t; }); });
+      r.querySelectorAll('.nj-st>.nj-hf,.nj-st>em.hc').forEach(c=>{ const b=c.getBoundingClientRect(); if(!b.height) return; const t=rt-b.top; if(t>p&&t<r.clientHeight*.5) p=t; });
       mt=Math.max(mt,Math.ceil(p+bh+12)); }
     /* Cùng số người, cùng bề rộng thì khoảng chừa chỉ được tăng, không giảm (chùa đang rung khi bị đâm không làm bàn nhích) */
     const fk=n+'|'+w+'|'+(bs&&bs.offsetHeight===0?1:0); if(fitM.k===fk) mt=Math.max(mt,fitM.v); fitM={k:fk,v:mt};
