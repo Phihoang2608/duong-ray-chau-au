@@ -17,7 +17,7 @@ const NJART=(()=>{
   const artFile=c=>{ const k=NJ.kind(c); return k==='trk'?'trk'+NJ.num(c):k; };
   function chip(c,cls){ const k=NJ.kind(c), n=NJ.num(c), key=k==='trk'?'trk'+n:k, f=artFile(c);
     const white=['monk','mart','mind'].includes(k);
-    return '<span class="njc '+(white?'wh ':k==='trk'?'tk ':'rl ')+(cls||'')+'" style="--c:'+KC[k]+'"><span class="ar"><i>'+PI[k]+'</i><img src="'+AS+f+'.webp'+VQ+'" alt="" onerror="this.remove()"></span><span class="bd"><span class="hd">'+(white?'':'<b class="no">'+n+'</b>')+'<em>'+KN[key]+'</em></span><small>'+KD[key]+'</small></span></span>'; }
+    return '<span class="njc '+(white?'wh ':k==='trk'?'tk ':'rl ')+(cls||'')+'" style="--c:'+KC[k]+';--py:'+({spy:'33%',shi:'80%',mind:'70%'}[k]||'100%')+'"><span class="ar"><i>'+PI[k]+'</i><img src="'+AS+f+'.webp'+VQ+'" alt="" onerror="this.remove()"></span><span class="bd"><span class="hd">'+(white?'':'<b class="no">'+n+'</b>')+'<em>'+KN[key]+'</em></span><small>'+KD[key]+'</small></span></span>'; }
   const HCN={C:'Nhà Hạc',L:'Nhà Sen',R:'Lãng Khách'};
   const houseCard=h=>{ const s=h[0], r=h.slice(1);
     return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+'house-'+s+'.webp'+VQ+'" alt=""><b class="win">'+(s==='R'?'X':r)+'</b><em>'+HCN[s]+'</em><small>'+(s==='R'?'Không thuộc Nhà nào':'Hạng '+r+(r==='1'?' (cao nhất)':''))+'</small></span>'; };
