@@ -284,7 +284,8 @@ const NJUI=(()=>{
     for(let pass=0;pass<8;pass++){ let moved=false;
       L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(m); let need=0;
         L.forEach((m2,j)=>{ if(j===i) return; const o=ov(R,box(m2)); if(o&&m.offsetWidth>=m2.offsetWidth-1) need=Math.max(need,o); });
-        obs.forEach(o=>{ if(o.st===st) return; need=Math.max(need,ov(R,box(o.e,o.fx,o.fy))); });
+        obs.forEach(o=>{ if(o.st===st) return; const v=ov(R,box(o.e,o.fx,o.fy)); if(v&&window.__njFL) window.__njFL.push('  obs '+o.e.tagName+'.'+o.e.className+' of '+(o.st.querySelector('.lab b')||{}).textContent+' '+v.toFixed(1)); need=Math.max(need,v); });
+        if(need>0&&window.__njFL) window.__njFL.push(pass+' '+(b.textContent)+' need '+need.toFixed(1)+' w'+b.offsetWidth);
         if(need>0){ const sc=b.getBoundingClientRect().width/b.offsetWidth||1, cen=getComputedStyle(m.parentNode).alignItems==='center';
           const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
       if(!moved) break; } }
