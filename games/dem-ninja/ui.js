@@ -279,15 +279,15 @@ const NJUI=(()=>{
       if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r)); }
     L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
     const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
-    const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>0&&y>0?x:0; };
+    const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>1&&y>1?x:0; };
     const vis=e=>{ const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>.05&&e.getClientRects().length; };
     const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ st.querySelectorAll(':scope>.nj-hf').forEach(h=>{ if(vis(h)) obs.push({st,e:h,fx:.26,fy:.12}); }); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>{ if(vis(e)) obs.push({st,e}); }); });
     /* Đo đúng phần chữ tên (b) và phi tiêu (i.tk), không đo cả khung .nm vì khung này giãn rộng hơn chữ */
     const parts=m=>{ const a=[]; const b=m.querySelector('b'), t=m.querySelector('i.tk'); if(b&&b.offsetWidth) a.push(box(b)); if(t&&vis(t)) a.push(box(t,.12,.12)); return a; };
     for(let pass=0;pass<8;pass++){ let moved=false; const P=L.map(parts);
       L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(b); let need=0;
-        L.forEach((m2,j)=>{ if(j===i) return; const b2=m2.querySelector('b'); P[j].forEach(q=>{ const o=ov(R,q); if(o&&(!b2||b.offsetWidth>=b2.offsetWidth-1||q!==P[j][0])) need=Math.max(need,o); }); });
-        obs.forEach(o=>{ if(o.st===st) return; const q=box(o.e,o.fx,o.fy); P[i].forEach(a=>{ need=Math.max(need,ov(a,q)); }); });
+        L.forEach((m2,j)=>{ if(j===i) return; const b2=m2.querySelector('b'); P[j].forEach(q=>{ const o=ov(R,q); if(o&&(!b2||b.offsetWidth>=b2.offsetWidth-1||q!==P[j][0])){ if(window.__njFL) window.__njFL.push(pass+' '+b.textContent+' lab '+(b2||{}).textContent+' '+o.toFixed(1)); need=Math.max(need,o); } }); });
+        obs.forEach(o=>{ if(o.st===st) return; const q=box(o.e,o.fx,o.fy); P[i].forEach(a=>{ const v=ov(a,q); if(v&&window.__njFL) window.__njFL.push(pass+' '+b.textContent+' obs '+o.e.tagName+'.'+o.e.className+' of '+(o.st.querySelector('.lab b')||{}).textContent+' '+v.toFixed(1)+' y'+(Math.min(a.b,q.b)-Math.max(a.t,q.t)).toFixed(1)); need=Math.max(need,v); }); });
         if(need>1.5){ const sc=b.getBoundingClientRect().width/b.offsetWidth||1, cen=getComputedStyle(m.parentNode).alignItems==='center';
           const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
       if(!moved) break; } }
