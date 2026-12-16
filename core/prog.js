@@ -952,6 +952,200 @@
       </div>
     </div>`; }
 
+  /* ---------- TRANG CHUỖI NGÀY CHƠI (full page) — 5 mốc 7/14/30/60/100 ---------- */
+  // mốc chuỗi + tên danh hiệu + emoji + class
+  const ST_MST=[
+    [7,40,'Lửa Nhỏ','1f525','sc1'],
+    [14,60,'Lửa Bền','1f331','sc2'],
+    [30,100,'Lửa Vàng','1f3c5','sc3'],
+    [60,150,'Lửa Rực','1f3c6','sc4'],
+    [100,250,'Lửa Thánh','1f451','sc5']
+  ];
+  function stPageHTML(){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem chuỗi ngày chơi.</div>`;
+    const g=G(), st=stShow(g), best=Math.max(g.bst||0,st), frz=g.frz||0;
+    const pdays=g.pdays||[], t=today();
+    const curTier=ST_MST.filter(m=>st>=m[0]).pop();
+    const nxTier=ST_MST.find(m=>m[0]>st);
+    const pctAll=nxTier?Math.round(st*100/nxTier[0]):100;
+    const idx=curTier?ST_MST.findIndex(m=>m[0]===curTier[0]):-1;
+    let prog; if(idx<0) prog=st>0?Math.min(11,(st/7)*11):0;
+    else if(idx===4) prog=100;
+    else { const cd=ST_MST[idx][0], nd=ST_MST[idx+1][0]; prog=idx/4*100+Math.min(1,(st-cd)/(nd-cd))*(1/4)*100; }
+    const node=(m,i)=>{ const ok=(g.smk||0)>=m[0], now=curTier&&curTier[0]===m[0], left=i/4*100;
+      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
+        <span class="fs-bdg ${m[4]} ${ok?'':'lk'}" style="width:58px;height:58px"><img src="${FS_TW}${m[3]}.png" alt="" width="35" height="35"></span>
+        <div class="fsk-node-nm">${esc(m[2])}</div>
+        <div class="fsk-node-dy">${m[0]} ngày</div>
+        <div class="fsk-node-rw">✦${m[1]}</div>
+      </div>`; };
+    // lịch 28 ngày gần nhất
+    const cal=[]; for(let i=27;i>=0;i--){ const d=new Date((new Date(t+'T00:00:00').getTime())-i*864e5); const ds=d.toISOString().slice(0,10); cal.push({ds,on:pdays.indexOf(ds)>=0,today:ds===t}); }
+    return `<div class="fskh fskh-st">
+      <div class="fskh-t"><b>Chuỗi Lửa</b><small>Chơi mỗi ngày — giữ ngọn lửa cháy mãi</small></div>
+      <div class="fskh-you">
+        <span class="fs-bdg ${curTier?curTier[4]:'sc0'}" style="width:96px;height:96px;flex-shrink:0"><img src="${FS_TW}${curTier?curTier[3]:'1f525'}.png" alt="" width="58" height="58"></span>
+        <div class="fskh-y">
+          <div class="fskh-dh">${curTier?curTier[2]:'Mới bắt đầu'}</div>
+          <div class="fskh-sub">Chuỗi hiện tại: <b>${st}</b> ngày · Kỷ lục: <b>${best}</b> ngày · Băng giữ chuỗi: <b>${frz}</b> 🧊</div>
+          ${nxTier?`<div class="fskh-bar"><i style="width:${pctAll}%"></i></div>
+          <div class="fskh-nx">Còn <b>${nxTier[0]-st}</b> ngày để lên <b>${nxTier[2]}</b></div>`:'<div class="fskh-nx fskh-max">👑 Lửa Thánh vĩnh viễn</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="fskms">
+      <div class="fsks-h">5 mốc Chuỗi Lửa <small>nhận ✦ 1 lần khi đạt</small></div>
+      <div class="fsk-track-wrap"><div class="fsk-track-inner" style="min-width:600px">
+        <div class="fsk-rail" style="--p:${prog.toFixed(1)}"><i style="width:${prog.toFixed(1)}%"></i></div>
+        ${ST_MST.map(node).join('')}
+      </div></div>
+    </div>
+    <div class="fsks">
+      <div class="fsks-h">28 ngày gần đây <small>· chấm sáng = đã chơi</small></div>
+      <div class="st-cal">${cal.map(d=>`<span class="st-cd ${d.on?'on':''} ${d.today?'tod':''}" title="${d.ds}${d.on?' ·  đã chơi':''}"></span>`).join('')}</div>
+    </div>
+    <div class="fsk-note">
+      <div class="fsk-note-h">Luật chuỗi</div>
+      <ul>
+        <li>Chuỗi +1 mỗi ngày (giờ Việt Nam) khi bạn chơi ít nhất 1 ván.</li>
+        <li>Lỡ 1 ngày → chuỗi về 0, trừ khi bạn có <b>Băng giữ chuỗi</b> (mua 200 xu ở Shop, giữ tối đa 2 ngày).</li>
+        <li>Giữ chuỗi càng lâu → tinh túy mỗi ván nhân cao hơn (3 ngày ×1.1, 7 ngày ×1.2, 14 ngày ×1.3, 30 ngày ×1.5).</li>
+      </ul>
+    </div>`; }
+
+  /* ---------- TRANG XẾP HẠNG (full page) — 12 bậc rank ---------- */
+  const RK_EMOJI=['1f949','1f948','1f947','2728','1f4ab','1f30a','1f33f','26ab','2764','1f48e','2b50','1f451'];
+  function rkPageHTML(){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem xếp hạng.</div>`;
+    const g=G(), L=lvl(g.xp), T=rtier(g), curIdx=T.k-1;
+    const nxTier=TIERS[curIdx+1];
+    const node=(t,i)=>{ const ok=i<=curIdx, now=i===curIdx, left=i/(TIERS.length-1)*100;
+      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
+        <span class="fs-bdg rk${t.k} ${ok?'':'lk'}" style="width:52px;height:52px;background:linear-gradient(135deg,${t.col},${t.col2});border-color:${t.col}"><img src="${FS_TW}${RK_EMOJI[i]}.png" alt="" width="30" height="30"></span>
+        <div class="fsk-node-nm">${esc(t.name)}</div>
+        <div class="fsk-node-dy">Bậc ${t.k}</div>
+      </div>`; };
+    const pctInTier=T.pct||0;
+    return `<div class="fskh fskh-rk" style="background:linear-gradient(160deg,${T.col2} 0%,#1a0f2a 100%)!important">
+      <div class="fskh-t"><b>Hành trình Rank</b><small>Thắng ván xếp hạng — leo bậc, lên sao</small></div>
+      <div class="fskh-you">
+        <span class="fs-bdg" style="width:96px;height:96px;flex-shrink:0;background:linear-gradient(135deg,${T.col},${T.col2});border-color:${T.col}"><img src="${FS_TW}${RK_EMOJI[curIdx]}.png" alt="" width="58" height="58"></span>
+        <div class="fskh-y">
+          <div class="fskh-dh" style="color:${T.col}!important">${esc(T.full||T.name)}</div>
+          <div class="fskh-sub">Cấp <b>${L.lv}</b>${L.max?' (max)':''} · ${g.rp||0} sao tích lũy</div>
+          ${nxTier?`<div class="fskh-bar"><i style="width:${pctInTier}%"></i></div>
+          <div class="fskh-nx">Đạt ${pctInTier}% bậc hiện tại · Bậc kế: <b>${nxTier.name}</b></div>`:'<div class="fskh-nx fskh-max">👑 Bậc cao nhất — Thánh Đế</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="fskms">
+      <div class="fsks-h">12 bậc Rank <small>leo từ Đồng đến Thánh Đế</small></div>
+      <div class="fsk-track-wrap"><div class="fsk-track-inner" style="min-width:1400px">
+        <div class="fsk-rail" style="--p:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}"><i style="width:${((curIdx+pctInTier/100)/(TIERS.length-1)*100).toFixed(1)}%"></i></div>
+        ${TIERS.map(node).join('')}
+      </div></div>
+      <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 12 bậc →</div>
+    </div>
+    <div class="fsk-note">
+      <div class="fsk-note-h">Cách leo bậc</div>
+      <ul>
+        <li>Mỗi ván xếp hạng online, thắng được nhiều sao hơn thua. Bàn đông người, ván dài, giữ chuỗi → sao nhiều hơn.</li>
+        <li>Ván dưới 3 phút không tính. Đấu với máy tính nửa sao.</li>
+        <li>Từ bậc Hồng Ngọc trở lên, thua MẤT 1 sao. Bậc Đồng không mất sao khi thua.</li>
+        <li>Mỗi hạng (IV/III/II/I) cần đủ số sao mới lên. Lên đủ 4 hạng thì lên bậc mới.</li>
+      </ul>
+    </div>`; }
+
+  /* ---------- TRANG GIẢI TUẦN (full page) — top 20 ---------- */
+  async function lgLoad(){
+    try{ if(!P.user||!P.db) return [];
+      const g=G(); rollWeek(g);
+      let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wes','desc').limit(30).get(); }
+      const rows=[]; qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wes||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,es:u.prog.wes||0}); });
+      if(P.user&&!rows.some(r=>r.uid===P.user.uid)) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,es:g.wes||0});
+      rows.sort((x,y)=>y.es-x.es); return rows.slice(0,20);
+    }catch(e){ return []; } }
+  function lgPageHTML(rows){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem giải tuần.</div>`;
+    rows = rows || [];
+    const g=G(); const myES=g.wes||0; const myPos=rows.findIndex(r=>r.uid===P.user.uid)+1;
+    const prize=[['👑','Quán Quân','#FFD86B','#B8860B',200,60],['🥈','Hạng 2','#D0D5DC','#6B7280',120,40],['🥉','Hạng 3','#D8A378','#8B4513',80,25]];
+    const row=(r,i)=>{ const T=rtier(r.prog), me=P.user&&r.uid===P.user.uid;
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+      const pr=i<3?prize[i]:i<10?['','Top 10','#A0D8FF','#2A6ED4',40,10]:['','',''];
+      return `<div class="lgr ${me?'me':''} ${i<3?'top':''}">
+        <span class="lgr-no" style="${i<3?`background:linear-gradient(135deg,${pr[2]},${pr[3]});color:#fff`:''}">${medal}</span>
+        <span class="lgr-nm">${esc(me?(r.name+' (bạn)'):r.name)}</span>
+        <span class="lgr-tier" style="color:${T.col2}">${esc(T.name)}</span>
+        <span class="lgr-es">✦ ${r.es}</span>
+        ${i<10?`<span class="lgr-pz">+${pr[4]} xu · ✦${pr[5]}</span>`:'<span class="lgr-pz">—</span>'}
+      </div>`; };
+    return `<div class="fskh fskh-lg">
+      <div class="fskh-t"><b>Giải Đấu Tuần</b><small>Chủ nhật 23:59 trao thưởng — tuần mới bắt đầu</small></div>
+      <div class="fskh-you">
+        <span class="fs-bdg qc7" style="width:96px;height:96px;flex-shrink:0"><img src="${FS_TW}1f3c6.png" alt="" width="58" height="58"></span>
+        <div class="fskh-y">
+          <div class="fskh-dh">${myPos>0?`Hạng #${myPos}`:'Chưa có điểm'}</div>
+          <div class="fskh-sub">Tinh túy tuần này: <b>✦ ${myES}</b> · Tuần: ${g.wk||'—'}</div>
+          <div class="fskh-nx">${myPos>=1&&myPos<=10?`Đang ở top ${myPos<=3?'3':'10'} — cố gắng giữ hạng!`:'Chơi với người thật, bàn đông, ván lâu để leo top.'}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fsks">
+      <div class="fsks-h">Bảng xếp hạng tuần (top 20)</div>
+      <div class="lgbox">
+        ${rows.length?rows.map(row).join(''):'<div class="fsk-empty">Tuần này chưa ai có điểm. Chơi 1 ván online để mở màn!</div>'}
+      </div>
+    </div>
+    <div class="fskms">
+      <div class="fsks-h">Thưởng tuần (trao vào Chủ nhật 23:59)</div>
+      <div class="lgpz">
+        <div class="lgpz-c top1"><span>👑</span><b>Quán Quân</b><em>+200 xu · ✦60</em></div>
+        <div class="lgpz-c top2"><span>🥈</span><b>Hạng 2</b><em>+120 xu · ✦40</em></div>
+        <div class="lgpz-c top3"><span>🥉</span><b>Hạng 3</b><em>+80 xu · ✦25</em></div>
+        <div class="lgpz-c top10"><span>🏅</span><b>Top 4–10</b><em>+40 xu · ✦10</em></div>
+      </div>
+    </div>
+    <div class="fsk-note">
+      <div class="fsk-note-h">Luật giải tuần</div>
+      <ul>
+        <li>Xếp theo <b>tinh túy kiếm được trong tuần</b> (từ thứ Hai đến Chủ nhật).</li>
+        <li>Chơi với người thật, bàn đông, ván lâu, giữ chuỗi ngày → tinh túy nhân cao hơn.</li>
+        <li>Chủ nhật 23:59 chốt bảng, trao thưởng, tuần mới reset về 0.</li>
+      </ul>
+    </div>`; }
+
+  /* ---------- TRANG THÀNH TÍCH (full page) ---------- */
+  const ACH_IC=['1f3b2','1f947','1f4aa','1f3c6','1f525','1f30d','1f310','1f3c5','1f331','1f948','1f3c5','1f465'];
+  function achPageHTML(){
+    if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem thành tích.</div>`;
+    const g=G(), s=stats();
+    const got=ACH.filter(A=>g.ach&&g.ach[A.id]).length;
+    const row=(A,i)=>{ const ok=!!(g.ach&&g.ach[A.id]), code=ACH_IC[i]||'1f3c5';
+      return `<div class="achr ${ok?'got':''}">
+        <span class="fs-bdg ${ok?'qc8':'qc0'}" style="width:60px;height:60px;flex-shrink:0;${ok?'':'filter:grayscale(1);opacity:.5'}"><img src="${FS_TW}${code}.png" alt="" width="36" height="36"></span>
+        <div class="achr-b">
+          <div class="achr-h"><b>${esc(A.n)}</b>${ok?'<span class="achr-ok">✓ Đã đạt</span>':'<span class="achr-wt">Chưa đạt</span>'}</div>
+          <div class="achr-d">${esc(A.d)}</div>
+          <div class="achr-rw">+${A.xp} EXP · +${A.xu} xu${A.av?' · 🎁 ảnh đại diện':''}</div>
+        </div>
+      </div>`; };
+    return `<div class="fskh fskh-ach">
+      <div class="fskh-t"><b>Hành trình Thành Tích</b><small>Mở từng huy chương — chứng minh bạn là cao thủ</small></div>
+      <div class="fskh-you">
+        <span class="fs-bdg qc8" style="width:96px;height:96px;flex-shrink:0"><img src="${FS_TW}1f3c5.png" alt="" width="58" height="58"></span>
+        <div class="fskh-y">
+          <div class="fskh-dh">${got}/${ACH.length} huy chương</div>
+          <div class="fskh-sub">${s.games||0} ván · ${s.wins||0} thắng · ${s.ng||0} game khác nhau · ${s.fr||0} bạn</div>
+          <div class="fskh-bar"><i style="width:${Math.round(got*100/ACH.length)}%"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="fsks">
+      <div class="fsks-h">Danh sách thành tích</div>
+      <div class="achbox">${ACH.map(row).join('')}</div>
+    </div>`; }
+
   /* ---------- ĐỒ TRANG TRÍ: lưng bài, màu bàn, gói nhãn dán (mua bằng xu) ---------- */
   const CBACKS=[
     {k:'cb0',n:'Mặc định của game',p:0},
@@ -1067,6 +1261,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, G,
+  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();
