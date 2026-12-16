@@ -1,0 +1,27 @@
+/* CHỈ ĐỂ THỬ: dò chữ/lá bài đè nhau hoặc tràn màn hình, ghi kết quả vào #dbg */
+(function(){
+function R(e){const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
+function shrink(r,fx,fy){const dx=r.w*fx,dy=r.h*fy;return {l:r.l+dx,r:r.r-dx,t:r.t+dy,b:r.b-dy,w:r.w-2*dx,h:r.h-2*dy};}
+function ov(a,b){const x=Math.min(a.r,b.r)-Math.max(a.l,b.l),y=Math.min(a.b,b.b)-Math.max(a.t,b.t);return x>1&&y>1?Math.round(x)+'x'+Math.round(y):'';}
+function vis(e){const s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.05&&e.getClientRects().length;}
+function nm(e){const st=e.closest('.nj-st');if(st){const b=st.querySelector('.lab b');return (b?b.textContent:'seat')+'/'+(e.matches('.lab b')?'ten':e.matches('em.hc')?'so':e.matches('.nj-hf')?'chua':e.className);} if(e.closest('.nj-pl'))return 'la'+[...document.querySelectorAll('.nj-pl')].indexOf(e.closest('.nj-pl')); return (e.className||e.tagName).toString().split(' ')[0];}
+window.njCheck=function(){
+ const vw=innerWidth,vh=innerHeight,out=[];
+ const q=s=>[...document.querySelectorAll(s)].filter(vis);
+ const labs=q('.nj-st .lab b'),hcs=q('.nj-st em.hc'),hfs=q('.nj-st .nj-hf'),pls=q('.nj-pl'),pile=q('.nj-pile'),fixed=q('.dd-hd,.nj-bn,.nj-r .dd-pn,.nj-lgs>details>summary,.dd-modal .in,.dd-dock');
+ [...labs,...hcs,...pls,...pile,...hfs,...fixed,...q('.nj-hand')].forEach(e=>{const r=R(e);if(r.l<-0.5||r.r>vw+0.5)out.push('TRAN '+nm(e)+' '+Math.round(r.l)+'..'+Math.round(r.r));});
+ labs.forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('CAT_CHU '+nm(e));});
+ const items=[...labs.map(e=>[e,R(e)]),...hcs.map(e=>[e,R(e)]),...pls.map(e=>[e,shrink(R(e),.04,.03)]),...pile.map(e=>[e,R(e)]),...hfs.map(e=>[e,shrink(R(e),.26,.12)])];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const [a,ra]=items[i],[b,rb]=items[j];
+   if(a.closest('.nj-st')&&a.closest('.nj-st')===b.closest('.nj-st'))continue;
+   if(a.closest('.nj-pl')&&b.closest('.nj-pl'))continue; /* lá chồng quạt là cố ý */
+   const o=ov(ra,rb);if(o)out.push('DE '+nm(a)+' + '+nm(b)+' '+o);}
+ const tb=document.querySelector('.nj-tb');const tr=tb?R(tb):null;
+ fixed.forEach(e=>{if(!tr)return;const r=R(e);const o=ov(r,tr);if(o&&!e.matches('.dd-hd'))out.push('PANEL_DE_BAN '+nm(e)+' '+o);});
+ if(tr){[...labs,...hfs].forEach(e=>{const r=R(e);fixed.forEach(f=>{const o=ov(r,R(f));if(o)out.push('DE '+nm(e)+' + '+nm(f)+' '+o);});});}
+ q('.nj-r .dd-pn').forEach(p=>{if(p.scrollHeight>p.clientHeight+2)out.push('PANEL_CUON '+p.scrollHeight+'>'+p.clientHeight);});
+ if(document.documentElement.scrollWidth>vw+1)out.push('CUON_NGANG '+document.documentElement.scrollWidth);
+ let d=document.getElementById('dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;margin:0;max-width:100vw;white-space:pre-wrap;font:11px monospace;background:#000c;color:#0f0;pointer-events:none';document.body.appendChild(d);}
+ d.textContent='CHECK '+vw+'x'+vh+' loi='+out.length+'\n'+out.join('\n'); if(location.search.includes('hide'))d.style.display='none'; return out;};
+setTimeout(window.njCheck,+(new URLSearchParams(location.search).get('dt')||1800));
+})();
