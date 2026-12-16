@@ -835,13 +835,18 @@
           <div class="fskf-nx">${nx?`Còn <b>${nx[0]-x.n}</b> ngày lên <b>${nx[4]}</b> · ${rw(nx)}`:'Đã đạt mốc cao nhất — Tri Kỷ vĩnh viễn!'}</div>
         </div>
       </div>`; };
-    const milestone=m=>{ const ok=best>=m[0], now=curTier&&curTier[0]===m[0];
-      return `<div class="fskm ${ok?'ok':''} ${now?'now':''}">
-        ${fsBdg(m,78,!ok)}
-        <div class="fskm-ttl">${esc(m[4])}</div>
-        <div class="fskm-day">${m[0]} ngày</div>
-        <div class="fskm-rw">${rw(m)}</div>
-        ${ok?'<div class="fskm-tag">✓ Đã đạt</div>':now?'<div class="fskm-tag now">Hiện tại</div>':''}
+    // tính % tiến độ trên dải (10 mốc đều nhau 0..100%)
+    const idx = curTier ? FS_MS.findIndex(m=>m[0]===curTier[0]) : -1;
+    let prog;
+    if(idx<0){ prog = topN>0 ? Math.min(11, (topN/2)*11) : 0; }
+    else if(idx===9){ prog = 100; }
+    else { const cd=FS_MS[idx][0], nd=FS_MS[idx+1][0]; prog = idx/9*100 + Math.min(1,(topN-cd)/(nd-cd))*(1/9)*100; }
+    const node=(m,i)=>{ const ok=best>=m[0], now=curTier&&curTier[0]===m[0], left=i/9*100;
+      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
+        ${fsBdg(m,58,!ok)}
+        <div class="fsk-node-nm">${esc(m[4])}</div>
+        <div class="fsk-node-dy">${m[0]} ngày</div>
+        <div class="fsk-node-rw">+${m[1]}xu · ✦${m[3]}</div>
       </div>`; };
     return `<div class="fskh">
       <div class="fskh-t"><b>Hành trình Tri Kỷ</b><small>Chơi cùng nhau mỗi ngày — chuỗi lớn dần, tình bạn lên bậc</small></div>
@@ -861,7 +866,13 @@
     </div>
     <div class="fskms">
       <div class="fsks-h">10 mốc danh hiệu <small>nhận thưởng 1 lần cho mỗi người bạn</small></div>
-      <div class="fskms-g">${FS_MS.map(milestone).join('')}</div>
+      <div class="fsk-track-wrap">
+        <div class="fsk-track-inner">
+          <div class="fsk-rail" style="--p:${prog.toFixed(1)}"><i style="width:${prog.toFixed(1)}%"></i></div>
+          ${FS_MS.map(node).join('')}
+        </div>
+      </div>
+      <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 10 mốc →</div>
     </div>
     <div class="fsk-note">
       <div class="fsk-note-h">Luật chơi</div>
