@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../core/deduce.css?v=t2"><style>body{margin:0;background:#0b101b}</style></head><body>
+<div id="tb-game"></div>
+<script src="../../core/deduce.js?v=t2"></script><script src="game.js?v=t2"></script><script src="art.js?v=t2"></script><script src="ui.js?v=t2"></script>
+<script>
+/* Trang thử: dựng ván ở pha đêm, rồi cho người K giết người V để xem kiếm đâm. ?n=6&k=2&v=4&f=700 (f: dừng hình ở ms thứ f) */
+const q=new URLSearchParams(location.search), N=+(q.get('n')||6), K=+(q.get('k')||2), V=+(q.get('v')||4), F=q.get('f'), C=q.get('c')||'shi';
+const names=['Phi Hoàng','Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'];
+let t=Date.now(); const S=NJ.newGame(names.slice(0,N).map((n,i)=>({name:n,bot:i>0,lvl:'easy'})),t);
+for(let k=0;k<400&&S.stage!=='night';k++){ const w=NJ.whoActs(S); t+=800; if(w.length) w.forEach(s=>{ const a=NJ.botAction(S,s,t); if(a) NJ.apply(S,s,a,t); }); else NJ.tick(S,t+60000); }
+S.alive=S.alive.map(()=>true);
+const api={esc:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),me:()=>0,now:()=>Date.now(),mode:()=>'host',toast:()=>{},act:()=>{},avatar:()=>'',rematch:()=>{}};
+const Q=+(q.get('q')||0); if(Q){ S.sub='resolve'; S.queue=Array.from({length:Q},(_,j)=>({seat:(j+1)%N,card:'spy'+(j+1)})); S.qi=0; }
+NJUI.render(S,0,api);
+if(K>=0) setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
+  const t0=Date.now();
+  if(F!=null) setTimeout(()=>{ const ft=t0+(+F); Date.now=()=>ft; const st=document.createElement('style'); st.textContent='.nj-sw,.nj-bl,.nj-st.hit .nj-hf,.nj-st.hit .av,.nj-bn{animation-play-state:paused!important}'; document.head.appendChild(st); window.setTimeout=()=>0; NJUI.render(S,0,api); document.title='frozen '+F; },+F); },400);
+</script></body></html>
