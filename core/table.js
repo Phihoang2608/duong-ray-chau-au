@@ -283,6 +283,43 @@ const Table = (()=>{
   
   /* ===== máy chơi cùng: theo màu từng game (--th-bg / --th-bg2 / --th-acc của themes.js) ===== */
   .tb-bots .bh .sp{display:none}
+  /* phòng riêng chơi với máy */
+  html body #tb-screen #tb-box .br-wrap{--ba:var(--th-acc,#f5c46b)}
+  html body #tb-screen #tb-box .br-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ba)!important;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 12px 4px 6px;margin-bottom:8px}
+  html body #tb-screen #tb-box .br-tag .bi{width:22px;height:22px}
+  html body #tb-screen #tb-box .br-sec{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
+  html body #tb-screen #tb-box .br-lb{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:var(--ba)!important;margin-bottom:9px}
+  html body #tb-screen #tb-box .br-lb small{font-weight:600;font-size:12.5px;color:rgba(255,255,255,.78)!important}
+  html body #tb-screen #tb-box .br-one{color:#fff!important;font-size:14.5px}
+  html body #tb-screen #tb-box .br-cnt{display:flex;flex-wrap:wrap;gap:7px}
+  html body #tb-screen #tb-box .br-cnt button,html body #tb-screen #tb-box .br-seg button{min-width:44px!important;height:42px!important;padding:0 12px!important;margin:0!important;border-radius:12px!important;border:1.5px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800!important;font-size:16px!important;cursor:pointer;box-shadow:none!important;width:auto!important;flex:none}
+  html body #tb-screen #tb-box .br-cnt button.on,html body #tb-screen #tb-box .br-seg button.on{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border-color:transparent!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important}
+  html body #tb-screen #tb-box .br-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  html body #tb-screen #tb-box .br-seg button{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;font-size:14px!important;width:100%!important;padding:0 6px!important;white-space:nowrap}
+  html body #tb-screen #tb-box .br-seg .bi{width:22px;height:22px}
+  html body #tb-screen #tb-box .br-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+  html body #tb-screen #tb-box .br-seat{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;align-items:center;padding:7px 8px;border-radius:13px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);text-align:left}
+  html body #tb-screen #tb-box .br-seat .av{grid-row:1/3}
+  html body #tb-screen #tb-box .br-seat.me{border-color:var(--ba)}
+  html body #tb-screen #tb-box .br-seat.easy{border-color:rgba(111,220,140,.6)}html body #tb-screen #tb-box .br-seat.hard{border-color:rgba(255,107,90,.7)}
+  html body #tb-screen #tb-box .br-seat .av{width:38px!important;height:38px!important;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:800}
+  html body #tb-screen #tb-box .br-seat b{color:#fff!important;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html body #tb-screen #tb-box .br-seat em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ba)!important}
+  html body #tb-screen #tb-box .br-seat select{appearance:none;-webkit-appearance:none;margin:0!important;width:100%!important;max-width:130px;min-height:0!important;height:28px!important;padding:0 22px 0 10px!important;border-radius:999px!important;border:0!important;font-size:12.5px!important;font-weight:700;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 8px center!important;color:#fff!important;cursor:pointer}
+  html body #tb-screen #tb-box .br-seat select option{color:#222;background:#fff}
+  html body #tb-screen #tb-box .br-sec select:not([data-bl]){margin-bottom:4px}
+  html body #tb-screen #tb-box .br-acts{margin-top:16px;position:sticky;bottom:0;z-index:3;padding:10px 0 2px;background:linear-gradient(transparent,var(--th-bg,#2a0f14) 30%)}
+  @media (max-width:899px){html body #tb-screen #tb-box .br-wrap{background:linear-gradient(160deg,var(--th-bg2,#4a1820),var(--th-bg,#2a0f14));border-radius:18px;padding:16px 14px 6px;margin:-4px -4px 0;text-align:left}
+    html body #tb-screen #tb-box .br-wrap h2,:root:root body #tb-screen #tb-box .br-wrap h2{color:var(--th-acc,#ffd77a)!important;-webkit-text-fill-color:var(--th-acc,#ffd77a)!important;text-align:left}
+    html body #tb-screen #tb-box .br-wrap .sub{color:rgba(255,255,255,.85)!important;text-align:left}
+    html body #tb-screen #tb-box .br-wrap .br-sec label{color:rgba(255,255,255,.9)!important}
+    html body #tb-screen #tb-box .br-wrap .tbtn:not(.pri){background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.25)!important}
+    html body #tb-screen #tb-box .br-wrap .tbtn.pri{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border:0!important}
+    html body #tb-screen #tb-box .br-seats{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){html body #tb-screen #tb-box .br-seg .bi{display:none}html body #tb-screen #tb-box .br-seat{grid-template-columns:30px 1fr;column-gap:6px;padding:6px}html body #tb-screen #tb-box .br-seat .av{width:30px!important;height:30px!important;font-size:15px}}
+  html body #tb-screen #tb-box .br-sec label{color:rgba(255,255,255,.9)!important}
+  html body #tb-screen #tb-box .br-wrap button:focus-visible,html body #tb-screen #tb-box .br-wrap select:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+
   html body #tb-screen #tb-box .tb-bots{--bk:var(--th-bg,#2b2f45);--bk2:var(--th-bg2,#3c4263);--ba:var(--th-acc,#f5c46b);--ba3:var(--th-acc3,#9a7a40);
     margin:8px 0 2px!important;padding:8px 10px 9px!important;border-radius:14px!important;position:relative;overflow:hidden;
     background:var(--th-glyph,none),linear-gradient(150deg,var(--bk2),var(--bk))!important;background-size:46px 46px,auto!important;
@@ -437,7 +474,6 @@ const Table = (()=>{
         <button class="tbtn full" id="m-local"><img class="bi" src="${BIMG('bot')}" alt="" draggable="false">Chơi với máy</button>
         ${lr?`<button class="tbtn pri full" id="m-resume">Vào lại phòng ${esc(lr.code)}</button>`:''}
         <button class="tbtn full ghost" id="m-join">Vào phòng bằng mã</button>
-        <div id="m-botsw"></div>
         <button class="tbtn full ghost" id="m-sched"><img class="bi" src="${BIMG('cal')}" alt="" draggable="false">Hẹn giờ mở phòng</button>
         <div id="m-myss"></div>
         ${(CFG.options||[]).length?`<details class="hr-more"><summary>Tuỳ chỉnh ván chơi</summary>${optHtml('m')}</details>`:''}</div></div>
@@ -453,12 +489,37 @@ const Table = (()=>{
       ls.set('bg-name',v);
       return v;
     };
-    MB=botsLoad(); const drawMB=()=>{ const w=$('#m-botsw'); if(!w) return; w.innerHTML=botsHTML('m-bots',MB,{min:botMin(),max:botMax()}); botsBind('m-bots',()=>MB,L=>{ MB=L; ls.set(botKey(),JSON.stringify(MB)); drawMB(); },{min:botMin(),max:botMax()}); }; drawMB();
-    $('#m-local').onclick=()=>{ if(!nm()) return; optSave('m'); SFX.init(); ls.set(botKey(),JSON.stringify(MB)); startGame([{name:myName(),pid:PID}].concat(botSeats(MB)), 'local'); };
+    $('#m-local').onclick=()=>{ if(!nm()) return; optSave('m'); SFX.init(); botRoom(); };
     $('#m-sched').onclick=()=>{ if(nm()) schedForm(); }; drawMySched();
     $('#m-create').onclick=()=>{ if(nm()) createRoom(); };
     $('#m-join').onclick=()=>{ if(nm()) askJoin(''); };
     if (lr) $('#m-resume').onclick=()=>{ if(!nm()) return; lr.role==='host' ? createRoom(lr.code) : joinRoom(lr.code); };
+  }
+  /* ---------- Phòng riêng chơi với máy: chọn số máy, độ khó, thiết lập ván rồi mới bắt đầu ---------- */
+  function botRoom(){
+    MODE='local'; S=null; document.body.classList.remove('online'); setTop();
+    if(!MB) MB=botsLoad(); const mn=botMin(), mx=botMax();
+    const P=window.PBG, meAv=P&&P.prof&&P.prof.avatar;
+    const draw=()=>{ const all=MB.every(x=>x===MB[0])?MB[0]:'';
+      box(`<div class="br-wrap"><div class="br-tag"><img class="bi" src="${BIMG('bot')}" alt="" draggable="false">Phòng riêng · chỉ có bạn và máy</div>
+        <h2>${esc(CFG.title)}</h2><p class="sub">Chọn số máy và độ khó, rồi bấm Bắt đầu.</p>
+        <div class="br-sec"><div class="br-lb">Số máy chơi cùng${mn===mx?'':`<small>từ ${mn} đến ${mx} máy</small>`}</div>
+          ${mn===mx?`<div class="br-one">Ván ${mn+1} người: bạn đấu với ${mn} máy</div>`:`<div class="br-cnt" role="radiogroup" aria-label="Số máy">${Array.from({length:mx-mn+1},(_,i)=>mn+i).map(n=>`<button type="button" role="radio" aria-checked="${n===MB.length}" class="${n===MB.length?'on':''}" data-bn="${n}">${n}</button>`).join('')}</div>`}</div>
+        <div class="br-sec"><div class="br-lb">Độ khó${MB.length>1?'<small>chọn chung cho tất cả máy</small>':''}</div>
+          <div class="br-seg" role="radiogroup" aria-label="Độ khó">${LVLS.map(([v,t])=>`<button type="button" role="radio" aria-checked="${all===v}" class="${v} ${all===v?'on':''}" data-ball="${v}"><img class="bi" src="${BIMG(v)}" alt="" draggable="false">${t}</button>`).join('')}</div></div>
+        <div class="br-sec"><div class="br-lb">Người chơi trong ván<small>${MB.length+1} người</small></div>
+          <div class="br-seats"><div class="br-seat me">${meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0)}<b>${esc(myName()||'Bạn')}</b><em>Bạn</em></div>
+          ${MB.map((l,i)=>`<div class="br-seat ${l}"><img class="av" src="${BIMG(l)}" alt="" draggable="false"><b>${esc(BOTN()[i]||('Máy '+(i+1)))}</b><select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>
+        ${(CFG.options||[]).length?`<div class="br-sec"><div class="br-lb">Thiết lập ván</div>${optHtml('l')}</div>`:''}
+        <div class="tb-grid br-acts"><button class="tbtn pri" id="br-go">▶ Bắt đầu chơi</button><button class="tbtn" id="br-back">← Quay lại</button></div></div>`,true);
+      const save=()=>ls.set(botKey(),JSON.stringify(MB));
+      $$('#tb-box [data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn; const d=MB[MB.length-1]||ls.get('bg-diff')||'med'; while(MB.length<n) MB.push(d); MB.length=n; save(); SFX.click&&SFX.click(); draw(); });
+      $$('#tb-box [data-ball]').forEach(b=>b.onclick=()=>{ MB=MB.map(()=>b.dataset.ball); ls.set('bg-diff',b.dataset.ball); save(); draw(); });
+      $$('#tb-box [data-bl]').forEach(sl=>sl.onchange=()=>{ MB[+sl.dataset.bl]=sl.value; ls.set('bg-diff',sl.value); save(); draw(); });
+      $('#br-back').onclick=()=>menu();
+      $('#br-go').onclick=()=>{ optSave('l'); save(); SFX.init(); startGame([{name:myName(),pid:PID}].concat(botSeats(MB)), 'local'); };
+    };
+    draw(); const g=$('#br-go'); if(g) g.focus({preventScroll:true});
   }
   function askJoin(pre, watch=false){
     box(`<h2>${watch?'Xem phòng':'Vào phòng'}</h2><p class="sub">${watch?'Nhập tên hiển thị và mã phòng muốn theo dõi':'Nhập tên và mã phòng bạn bè gửi'}</p><label>Tên của bạn</label><input id="j-name" maxlength="16" value="${esc(myName())}">

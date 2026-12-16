@@ -1250,6 +1250,40 @@ body.landphone .mtrainrow{display:none}
 .tpick .vticket:hover .stamp{animation:none!important}
 .modal.dock,#tkPick{overflow-x:hidden!important}
 .modal.dock .mbox,#tkPick .mbox{animation:none!important}
+/* phòng riêng chơi với máy */
+#brr-ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,5,.72);backdrop-filter:blur(3px);overflow:auto;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+#brr-ov.open{display:flex}
+#brr-ov .brr{width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(170deg,#3d2516,#24150c);border:2px solid #b98b45;border-radius:20px;padding:18px 18px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);color:#fbe9c8}
+#brr-ov .brr h2{font:800 26px "Baloo 2",sans-serif;color:#f3d38c;margin:6px 0 0!important}
+#brr-ov .brr-sub{color:rgba(255,240,215,.88)!important}
+#brr-ov .brr-tag{background:rgba(0,0,0,.3)!important;color:#f3d38c!important;border-color:rgba(255,255,255,.15)!important}
+#brr-ov .brr-acts{position:sticky;bottom:0;display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:14px;padding:12px 0 16px;background:linear-gradient(transparent,#24150c 35%)}
+#brr-ov .brr-acts button{height:48px;margin:0;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 16px "Be Vietnam Pro",sans-serif;cursor:pointer}
+#brr-ov .brr-acts button.go{background:linear-gradient(#f3d38c,#d9a440);color:#3a2208;border:0;box-shadow:0 4px 0 #9a6a1c}
+#brr-ov button:focus-visible,#brr-ov select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#brr-ov .brr{--g:#e6be73;text-align:left}
+#brr-ov .brr h2{margin:4px 0 2px!important}
+#brr-ov .brr-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#7a4b12;background:#fbf0da;border:1px solid #ecd3a3;border-radius:999px;padding:3px 12px 3px 4px}
+#brr-ov .brr-tag img{width:24px;height:24px}
+#brr-ov .brr-sub{margin:0 0 6px;color:#46516B;font-size:14.5px}
+#brr-ov .brr-sec{margin:10px 0 0;padding:11px 13px;border-radius:14px;background:linear-gradient(150deg,#573723,#332014);border:1.5px solid #7e6840}
+#brr-ov .brr-lb{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:var(--g);margin-bottom:8px}
+#brr-ov .brr-lb small{font-weight:600;font-size:12.5px;color:rgba(255,255,255,.8)}
+#brr-ov .brr-cnt{display:flex;gap:7px;flex-wrap:wrap}
+#brr-ov .brr-cnt button,#brr-ov .brr-seg button{min-width:46px;height:42px;margin:0!important;padding:0 10px!important;border-radius:12px!important;border:1.5px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800!important;font-size:16px!important;cursor:pointer;box-shadow:none!important}
+#brr-ov .brr-cnt button.on,#brr-ov .brr-seg button.on{background:linear-gradient(#f3d38c,#d9a440)!important;color:#3a2208!important;border-color:transparent!important}
+#brr-ov .brr-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#brr-ov .brr-seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px!important;white-space:nowrap}
+#brr-ov .brr-seg img{width:22px;height:22px}
+#brr-ov .brr-seats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#brr-ov .brr-seat{display:grid;grid-template-columns:36px 1fr;column-gap:8px;row-gap:2px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15)}
+#brr-ov .brr-seat.me{border-color:var(--g)}#brr-ov .brr-seat.easy{border-color:rgba(111,220,140,.6)}#brr-ov .brr-seat.hard{border-color:rgba(255,107,90,.7)}
+#brr-ov .brr-seat .av{grid-row:1/3;width:36px;height:36px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#c0503a;color:#fff;font-weight:800}
+#brr-ov .brr-seat b{color:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brr-ov .brr-seat em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--g)}
+#brr-ov .brr-seat select{appearance:none;-webkit-appearance:none;margin:0!important;height:26px!important;min-height:0!important;padding:0 22px 0 9px!important;width:100%;max-width:120px;border-radius:999px!important;border:0!important;font-size:12.5px!important;font-weight:700;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 8px center!important;color:#fff!important}
+#brr-ov .brr-seat select option{color:#222;background:#fff}
+@media(max-width:420px){#brr-ov .brr-seg img{display:none}}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <style id="v1-light">
@@ -1333,7 +1367,6 @@ body .modal .mbox button.primary{background:#FF8A1E!important;color:#fff!importa
     <p class="sub">Xây mạng đường sắt khắp Bắc Mỹ, hoàn thành vé hành trình và trở thành ông trùm đường sắt!</p>
     <label for="pname">Tên của bạn</label>
     <input id="pname" value="Phi" maxlength="16">
-    <div id="rbotsw"></div>
     <div class="mgrid">
       <button id="createBtn" class="primary" style="grid-column:1/-1">Tạo phòng chơi với bạn bè</button>
       <button id="joinBtn" style="grid-column:1/-1">Vào phòng bằng mã</button>
@@ -3161,6 +3194,30 @@ function askLeave(){
      {label:'↩ Quay lại phòng', onClick:()=>hideModal()}], {center:true, key:'leave'});
 }
 function goMenu(){ refreshResume(); MUSIC.stop(); clearTimeout(UIS.botT); hideModal(); $('#lobby').classList.add('hidden'); $('#menu').classList.remove('hidden'); }
+/* Phòng riêng chơi với máy: chọn số máy, độ khó rồi mới bắt đầu */
+function botRoomRail(){
+  const save=()=>{ try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} };
+  let ov=document.getElementById('brr-ov'); if(!ov){ ov=document.createElement('div'); ov.id='brr-ov'; document.body.appendChild(ov); }
+  const close=()=>{ ov.classList.remove('open'); ov.innerHTML=''; };
+  const draw=()=>{ const all=RB.every(x=>x===RB[0])?RB[0]:''; const nm=cleanName($('#pname').value)||'Bạn';
+    ov.innerHTML=`<div class="brr" role="dialog" aria-modal="true" aria-labelledby="brr-h"><div class="brr-tag"><img src="../../core/img/bot/adventure-bot.webp" alt="">Phòng riêng · chỉ có bạn và máy</div>
+      <h2 id="brr-h">${esc(document.querySelector('.mpanel h1')?document.querySelector('.mpanel h1').textContent:'Chơi với máy')}</h2><p class="brr-sub">Chọn số máy và độ khó, rồi bấm Bắt đầu.</p>
+      <div class="brr-sec"><div class="brr-lb">Số máy chơi cùng<small>từ 1 đến 4 máy</small></div><div class="brr-cnt">${[1,2,3,4].map(n=>`<button type="button" data-bn="${n}" class="${n===RB.length?'on':''}" aria-pressed="${n===RB.length}">${n}</button>`).join('')}</div></div>
+      <div class="brr-sec"><div class="brr-lb">Độ khó${RB.length>1?'<small>chọn chung cho tất cả máy</small>':''}</div><div class="brr-seg">${RLV.map(([v,t])=>`<button type="button" data-ball="${v}" class="${v} ${all===v?'on':''}" aria-pressed="${all===v}"><img src="../../core/img/bot/adventure-${v}.webp" alt="">${t}</button>`).join('')}</div></div>
+      <div class="brr-sec"><div class="brr-lb">Người chơi trong ván<small>${RB.length+1} người</small></div><div class="brr-seats">
+        <div class="brr-seat me"><span class="av">${esc(nm.charAt(0).toUpperCase())}</span><b>${esc(nm)}</b><em>Bạn</em></div>
+        ${RB.map((l,i)=>`<div class="brr-seat ${l}"><img class="av" src="../../core/img/bot/adventure-${l}.webp" alt=""><b>${esc(BOT_NAMES[i])}</b><select data-bl="${i}" aria-label="Độ khó của ${esc(BOT_NAMES[i])}">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>
+      <div class="brr-acts"><button type="button" class="go" data-go>▶ Bắt đầu chơi</button><button type="button" data-back>← Quay lại</button></div></div>`;
+    ov.classList.add('open');
+    ov.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn, d=RB[RB.length-1]||'med'; while(RB.length<n) RB.push(d); RB.length=n; save(); draw(); });
+    ov.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{ RB=RB.map(()=>b.dataset.ball); save(); draw(); });
+    ov.querySelectorAll('[data-bl]').forEach(s=>s.onchange=()=>{ RB[+s.dataset.bl]=s.value; save(); draw(); });
+    ov.querySelector('[data-back]').onclick=close;
+    ov.querySelector('[data-go]').onclick=()=>{ save(); close(); startLocal(); };
+  };
+  draw(); const g=ov.querySelector('[data-go]'); if(g) g.focus({preventScroll:true});
+  ov.onkeydown=e=>{ if(e.key==='Escape') close(); };
+}
 function startLocal(){
   SFX.init(); leaveRoom(); const seats=[{name:myName()}].concat(RB.map((lv,i)=>({name:BOT_NAMES[i], bot:true, lvl:lv})));
   resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
@@ -3255,7 +3312,7 @@ function bind(){
   $('#pname').addEventListener('change', ()=>{ try{ localStorage.setItem('bg-name', cleanName($('#pname').value)); }catch(e){} });
   if (STANDALONE && $('#hubBtn')) $('#hubBtn').style.display='';
   refreshResume();
-  $('#startBtn').onclick=startLocal;
+  $('#startBtn').onclick=botRoomRail;
   $('#createBtn').onclick=()=>createRoom();
   $('#joinBtn').onclick=()=>askJoin('');
   document.addEventListener('pointerdown', ()=>SFX.init(), {once:false});
