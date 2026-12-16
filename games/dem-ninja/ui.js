@@ -152,7 +152,7 @@ const NJUI=(()=>{
     const pile='<div class="nj-pile">'+(L?'<span class="cb c3"></span>'+(L>1?'<span class="cb c2"></span>':'')+'<span class="cb c1"></span><b>'+L+'</b>':'<span class="cb e"></span>')+'<small>Chồng bỏ</small></div>';
     const lab=night?(S.ph>=5?'<div class="nj-lab">Trước bình minh<b>Chủ Mưu</b></div>':'<div class="nj-lab">Pha '+(S.ph+1)+'/5<b>'+esc(NJ.PN[NJ.PH[S.ph]])+'</b></div>'):(S.stage==='draft1'||S.stage==='draft2'?'<div class="nj-lab">Chọn bài<b>Vòng '+S.round+'</b></div>':'<div class="nj-lab">Vòng '+S.round+'<b>'+(S.stage==='reveal'?'Lật Nhà':'Nghỉ')+'</b></div>');
     /* Bỏ houseH (chùa nhỏ nổi trên đầu avatar) — chùa bao avatar đã đủ */
-    return '<div class="nj-tb"><div class="nj-ring">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
+    return '<div class="nj-tb"><div class="nj-ring" data-sc="'+SC+'" data-top="'+(LY.t>0?1:0)+'">'+A.TBL+(played?'':lab)+pile+played+seatsH+slashH+'</div></div>'; }
   /* thanh thông báo: ai bị hạ (đỏ) · chuyển pha/vòng (xanh đêm) · đến lượt bạn (giấy cuộn) */
   const bnT={}, phT={}; let bnTm=null;
   function phName(S){ if(S.stage==='draft1'||S.stage==='draft2') return ['Vòng '+S.round+' bắt đầu','Chọn bài Ninja cho đêm nay'];
@@ -210,7 +210,11 @@ const NJUI=(()=>{
   /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
   function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
-    const k=Math.max(.55,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/k).toFixed(3)); }
+    const k=Math.max(.55,Math.min(1,w/1150)); r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/k).toFixed(3));
+    /* Chùa hàng trên đứng trên dải đỏ nên nhô lên khỏi mép bàn: chừa đúng khoảng đó phía trên bàn
+       để chùa (và số lá bài) không đè lên thanh thông báo. Phần nhô = 158px×scale (đỉnh khung + số lá ~10px) − 14.9% chiều cao bàn. */
+    const sc=(+r.dataset.sc||1)*k, up=r.dataset.top==='1'?168*sc-.149*r.clientHeight:0, tb=r.parentNode;
+    if(tb) tb.style.setProperty('margin-top',Math.max(6,Math.ceil(up)+4)+'px','important'); }
   if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',fitSeats); }
   function tickView(S){ DD.tickView(curApi); }
   function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
