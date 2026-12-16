@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#333}iframe{border:0;display:block;margin:0 auto;background:#fff}</style></head><body><iframe id="f"></iframe>
+<script>
+const q=new URLSearchParams(location.search), W=+q.get('w')||0;
+const f=document.getElementById('f'); f.style.width=W?W+'px':'100vw'; f.style.height='100vh';
+f.src='index.html?t='+Date.now();
+setTimeout(()=>{ try{f.contentWindow.localStorage.setItem('pbg-skip','1');}catch(e){} },300);
+let n=0; const iv=setInterval(()=>{ try{ const w=f.contentWindow, P=w.PBG; if(!P||!P.online||!w.document.querySelector('.g-card')) return; n++;
+  const now=Date.now(), add=(k,o)=>P.online[k]=Object.assign({id:k,ts:now,since:now-6e4},o);
+  add('t1',{uid:'u1',name:'Minh',av:'a:1',gid:'da-quy',game:'Thương Nhân Đá Quý · phòng ABCD'});
+  add('t2',{uid:'u2',name:'Lan',av:'🦊',gid:'da-quy'});
+  add('t3',{uid:'u3',name:'Tuấn',av:'a:3',gid:'da-quy'});
+  add('t4',{uid:'u4',name:'Hà',av:'🐼',gid:'da-quy'});
+  add('t5',{uid:'u5',name:'Khoa',av:'a:5',gid:'duong-ray-chau-au'});
+  add('t6',{uid:'u6',name:'Vy',av:'🐯',gid:'duong-ray-chau-au'});
+  add('t7',{uid:null,guest:true,name:'Khách',av:'👤',game:'Tú Lơ Khơ'});
+  add('t8',{uid:'u8',name:'Nam',av:'a:2',gid:'tien-len'});
+  w.dispatchEvent(new Event('pbg-online')); if(n>3){ clearInterval(iv); if(q.get('y')) w.scrollTo(0,+q.get('y')); }
+}catch(e){} },700);
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#333}iframe{border:0;display:block;margin:0 auto;background:#fff}</style></head><body>
+<div id="dbg" style="position:fixed;left:0;bottom:0;z-index:9;background:#000;color:#0f0;font:12px monospace;padding:2px 6px;max-width:100%">...</div><iframe id="f"></iframe>
+<script>
+const q=new URLSearchParams(location.search), W=+q.get('w')||0;
+const f=document.getElementById('f'); f.style.width=W?W+'px':'100vw'; f.style.height='100vh';
+f.src='index.html?t='+Date.now();
+setTimeout(()=>{ const w=f.contentWindow;
+  try{w.localStorage.setItem('pbg-skip','1');}catch(e){}
+  const D=document.getElementById('dbg');
+  let n=0; const iv=setInterval(()=>{ try{ const w=f.contentWindow; const P=w.PBG; D.textContent='n='+n+' PBG='+!!P+' prog='+!!(P&&P.prog)+' open='+typeof w.openQsPage; if(P&&!P.prog&&!w.__ld){ w.__ld=1; const sc=w.document.createElement('script'); sc.src='core/prog.js?t='+Date.now(); w.document.head.appendChild(sc); } if(!P||!P.prog) return;
+    if(!P.prof||!P.prof._t){ P.user={uid:'test-nv',displayName:'Phi'}; P.prof={_t:1,name:'Phi',prog:{xp:4000,xu:320,rp:Number(q.get('rp')||7)}}; 
+      P.prog.missions(); const g=P.prof.prog; g.qd=g.mq.d; g.q1=1;
+      g.mq.p=q.get('full')?{play:5,win:2,onl:2,gms:3,long:1,onw:1}:{play:3,win:1,onl:2,gms:1,long:0,onw:0}; g.mw.p={play:6,win:2,onl:1,gms:2,days:2}; g.mq.c={d_p3:1}; }
+    P.user=P.user||{uid:'test-nv'};
+    if(++n===8){ w.openRkPage(); } if(n===12) D.style.display='none'; if(n===16&&q.get('y')) w.scrollTo(0,+q.get('y'));
+  }catch(e){ D.textContent='ERR '+e.message; } },250);
+},300);
+</script></body></html>
