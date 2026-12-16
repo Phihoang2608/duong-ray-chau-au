@@ -95,7 +95,9 @@ const NJUI=(()=>{
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
     const tS=(i,c,rt)=>c===2?(PORT?(rt?[.36,.7]:[.3,.64]):[.26,.74])[i]:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r,1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
-    for(let i=0;i<LY.t;i++){ const t=(i+1)/(LY.t+1); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
+    /* Bàn dọc, hàng trên 3 chùa: giãn ra hai bên để tên + phi tiêu không chạm nhau */
+    const tT=(i,c)=>PORT&&c===3?[.17,.5,.83][i]:(i+1)/(c+1);
+    for(let i=0;i<LY.t;i++){ const t=tT(i,LY.t); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
     for(let i=0;i<bLeft;i++){ const t=tB(i,bLeft,1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
     /* Nếu số slot sinh ra ít hơn N (edge case), bổ sung quanh viền đều */
