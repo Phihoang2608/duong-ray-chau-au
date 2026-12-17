@@ -11,6 +11,17 @@ function fake(i,mobile){ return `<script>(function(){
    setInterval(()=>{ f++; g.fillStyle=COL; g.fillRect(0,0,640,480); g.fillStyle='#ffe0bd'; g.beginPath(); g.arc(320,220,110+8*Math.sin(f/5),0,7); g.fill(); g.fillStyle='#222'; g.beginPath(); g.arc(280,200,14,0,7); g.arc(360,200,14,0,7); g.fill(); g.fillRect(270,270+10*Math.sin(f/3),100,14); g.fillStyle='#fff'; g.font='bold 44px sans-serif'; g.fillText(NAME,30,460); g.fillText(new Date().toLocaleTimeString(),360,60); },66);
    return c.captureStream(15).getVideoTracks()[0]; }
  function atrack(){ const ac=new AudioContext(); const o=ac.createOscillator(); o.frequency.value=300+${i}*120; const gg=ac.createGain(); gg.gain.value=0.3; const d=ac.createMediaStreamDestination(); o.connect(gg); gg.connect(d); o.start(); window.__fakeAc=ac; return d.stream.getAudioTracks()[0]; }
+
+ /* MQTT giả qua BroadcastChannel (máy thử không ra được máy chủ MQTT công cộng) */
+ function mt(f,t){ const a=f.split('/'), b=t.split('/'); for(let i=0;i<a.length;i++){ if(a[i]==='#') return true; if(a[i]==='+'){ if(b[i]==null) return false; continue; } if(a[i]!==b[i]) return false; } return a.length===b.length; }
+ window.mqtt={connect(){ const bc=new BroadcastChannel('fakemq'), h={}, subs=new Set(); const RT=()=>top.__ret||(top.__ret={});
+   const c={connected:false, on(e,f){ (h[e]=h[e]||[]).push(f); return c; }, once(e,f){ const g=(...a)=>{ h[e]=h[e].filter(x=>x!==g); f(...a); }; return c.on(e,g); },
+     emit(e,...a){ (h[e]||[]).slice().forEach(f=>f(...a)); },
+     subscribe(t){ (Array.isArray(t)?t:[t]).forEach(x=>{ subs.add(x); const R=RT(); Object.keys(R).forEach(k=>{ if(mt(x,k)) setTimeout(()=>c.emit('message',k,{toString:()=>R[k]}),0); }); }); },
+     unsubscribe(t){ subs.delete(t); }, end(){ bc.close(); },
+     publish(t,p,o){ if(o&&o.retain){ const R=RT(); if(p==='') delete R[t]; else R[t]=p; } bc.postMessage({t,p}); setTimeout(()=>dl(t,p),0); } };
+   function dl(t,p){ for(const x of subs) if(mt(x,t)){ c.emit('message',t,{toString:()=>p}); break; } }
+   bc.onmessage=e=>dl(e.data.t,e.data.p); setTimeout(()=>{ c.connected=true; c.emit('connect'); },50); return c; }};
  const md=navigator.mediaDevices||{}; md.getUserMedia=async c=>{ const s=new MediaStream(); if(c&&c.audio) s.addTrack(atrack()); if(c&&c.video) s.addTrack(vtrack()); return s; };
  window.PBG={ user:{uid:'test-'+${i},displayName:NAME,getIdToken:()=>Promise.reject()}, prof:{name:NAME,avatar:'👤'}, authKnown:true };
  setTimeout(()=>{ window.PBG.user=window.PBG.user; dispatchEvent(new Event('pbg-auth')); },300);
