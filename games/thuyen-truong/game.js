@@ -189,9 +189,9 @@ const TT=(()=>{
     let best=-1e9; S.final.forEach(f=>{ if(!f.lose&&f.total>best) best=f.total; });
     let ws=S.final.map((f,i)=>({f,i})).filter(o=>!o.f.lose&&o.f.total===best).map(o=>o.i);
     if(!ws.length){ best=Math.max(...S.final.map(f=>f.total)); ws=S.final.map((f,i)=>({f,i})).filter(o=>o.f.total===best).map(o=>o.i); }
-    if(ws.length>1&&ws.includes(S.map)) ws=[S.map];
+    S.tieMap=false; if(ws.length>1&&ws.includes(S.map)){ ws=[S.map]; S.tieMap=true; }
     S.winners=ws; S.winner=ws[0];
-    log(S,ws.length>1?'Hoà! '+ws.map(i=>nm(S,i)).join(', ')+' cùng thắng.':nm(S,ws[0])+' thắng với '+S.final[ws[0]].total+' xu!');
+    if(S.tieMap) log(S,'Bằng '+S.final[ws[0]].total+' xu, '+nm(S,ws[0])+' thắng vì đang giữ Bản Đồ Kho Báu.'); else log(S,ws.length>1?'Hoà! '+ws.map(i=>nm(S,i)).join(', ')+' cùng thắng.':nm(S,ws[0])+' thắng với '+S.final[ws[0]].total+' xu!');
     ev(S,{t:'over'});
   }
 

@@ -59,6 +59,7 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .tt-log{margin:0;padding:8px 12px 8px 26px;background:rgba(255,255,255,.7);border-radius:14px;font-size:13px;color:#51607f;line-height:1.4}.tt-log li{margin:1px 0}.tt-log li:first-child{color:var(--tt-ink);font-weight:600}
 /* kết thúc */
 .tt-end{text-align:center}.tt-end h2{font-size:24px;color:var(--tt-od)}.champ{margin:2px 0 8px;font-size:17px;font-family:"Baloo 2",sans-serif}
+.tt-end .tie{margin:-4px 0 10px;font-size:14px;color:#8a5a12}
 .rank{display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:10px}
 .rk{border:2px solid #d7e6f3;border-radius:14px;padding:6px 10px;background:#f7fbff}.rk.w{border-color:var(--tt-sun);background:#fff8e1}.rk.me{box-shadow:0 0 0 2px var(--tt-bl) inset}
 .rh{display:flex;gap:10px;align-items:center;font-family:"Baloo 2",sans-serif;font-size:17px}.rh .tot{font-size:24px;color:var(--tt-od);min-width:38px;text-align:center;background:#fff3de;border-radius:10px}

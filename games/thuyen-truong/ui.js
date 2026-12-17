@@ -84,9 +84,9 @@ const TTUI=(()=>{
       <div class="cinfo"><h3>${G.NAME[f]}</h3><p>${G.TXT[f]}</p><span class="bag"><img src="${AS}bag.svg" alt="">Còn ${S.bag.length} thẻ trong túi</span></div></div>`; }
 
   function finalPanel(S,ME){
-    const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total));
+    const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total)||(ws.includes(b.i)-ws.includes(a.i)));
     return `<div class="tt-end"><h2>${ws.length>1?'Hoà! Cùng thắng':'Thuyền trưởng chiến thắng'}</h2>
-      <p class="champ">${ws.map(i=>api.esc(S.seats[i].name)).join(' và ')} ${ws.includes(ME)?'— là bạn!':''}</p>
+      <p class="champ">${ws.map(i=>api.esc(S.seats[i].name)).join(' và ')} ${ws.includes(ME)?'— là bạn!':''}</p>${S.tieMap?`<p class="tie">Bằng điểm: người giữ Bản Đồ Kho Báu thắng.</p>`:''}
       <div class="rank">`+rows.map(o=>`<div class="rk${ws.includes(o.i)?' w':''}${o.i===ME?' me':''}">
         <div class="rh"><b class="tot">${o.f.total}</b><span>${ws.includes(o.i)?'👑 ':''}${api.esc(o.p.name)}${o.p.bot?' 🤖':''}</span></div>
         <ul><li><span>Xu đang có</span><i>${o.f.base}</i></li>`+o.f.rows.map(r=>`<li><span>${r.txt}</span><i class="${r.v<0?'neg':''}">${r.v>0?'+':''}${r.v}</i></li>`).join('')+
