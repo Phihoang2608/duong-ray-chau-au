@@ -457,7 +457,11 @@ const Table = (()=>{
   function noTitle(u){ return String(u||'').replace(/cover(-16x9)?\.jpg(\?v=\d+)?/,'art-wide.jpg?v=1'); }
   function coverUrl(){ return noTitle(CFG.cover||CFG.teaserPoster||'assets/cover.jpg'); }
   function artHtml(){ const c=esc(coverUrl()); return `<div class="hr-art" aria-hidden="true"><i style="background-image:url('${c}')"></i><img src="${c}" alt="" onerror="this.style.display='none'"></div>`; }
-  function box(html,hero){ document.body.classList.remove('ingame'); const _o=document.getElementById('tb-ord'); if(_o) _o.remove(); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null; b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero'); }
+  function box(html,hero){ document.body.classList.remove('ingame'); const _o=document.getElementById('tb-ord'); if(_o) _o.remove(); const b=$('#tb-box'); if(hero&&b.classList.contains('hero')&&b._last===html&&b.querySelector('.tb-lobby')) return; b._last=hero?html:null;
+    /* vẽ lại phòng chờ thì giữ nguyên chỗ đang cuộn (người khác vào phòng, chủ phòng đổi map…) để màn hình không nhảy lên đầu */
+    const same=hero&&b.classList.contains('hero')&&b.querySelector('.tb-lobby')&&html.indexOf('tb-lobby')>=0, om=same&&b.querySelector('.hr-main'), st=om?om.scrollTop:0, wy=window.scrollY;
+    b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero');
+    if(same){ const nm=b.querySelector('.hr-main'); if(nm&&st) nm.scrollTop=st; if(wy&&window.scrollY!==wy) window.scrollTo(0,wy); } }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 
 
