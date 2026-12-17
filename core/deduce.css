@@ -753,3 +753,19 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 /* Đêm Ninja: nút toàn màn hình hiện luôn trên thanh trên cùng (máy không hỗ trợ thì ẩn) */
 body[data-th="ninja"].dd-slim .tb-top #tb-fs{display:inline-flex!important}
 body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
+/* Đêm Ninja: Điệp Viên / Pháp Sư xem bài, có đếm ngược */
+.nj-pk{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:6px 0 4px}
+.nj-pk figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:njpkin .6s both}
+@keyframes njpkin{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.nj-pk figure+figure{animation-delay:.25s}
+.nj-pk img{width:92px;height:auto;filter:drop-shadow(0 4px 6px #0008)}
+.nj-pk .njc{--w:92px}
+.nj-pk .hs{position:relative;display:block}
+.nj-pk .hs i{position:absolute;left:50%;top:54%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff8e6,#e8d6a8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nj-pk .hs i svg{width:84%;height:84%}
+.nj-pk figcaption{font:bold 15px "Times New Roman",serif;color:var(--dd-red)}
+.nj-pk p{margin:0;max-width:120px;font-size:15px}
+.nj-pkt{display:flex;align-items:center;gap:8px;margin:6px auto 0;max-width:240px}
+.nj-pkt span{flex:1;height:8px;border-radius:99px;background:#0002;overflow:hidden}
+.nj-pkt i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#c0283a,#e8a23a);transition:width .25s linear}
+.nj-pkt b{font:bold 18px "Times New Roman",serif;color:var(--dd-red);min-width:34px;text-align:right}
