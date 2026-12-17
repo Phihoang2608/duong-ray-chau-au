@@ -138,7 +138,9 @@ const NJUI=(()=>{
       /* Lúc kiếm rút ra: loé sáng ở chùa kẻ ra tay (màu theo lá). Tăng Gương: thêm khiên gương trắng và chữ Phản công */
       const ouH=killer>=0?'<div class="nj-ou" data-an="1" data-c="'+swcol+'" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"></div>'+(swcol==='w'?'<div class="nj-mr" data-an="1" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"><i></i><b>Phản công!</b></div>':''):'';
       const blH=ouH+'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
-      return swH+blH; }).join('');
+      /* Chữ "Đã chết" mờ dần hiện ra ngay sau khi mũi kiếm chạm, không đợi hết hiệu ứng */
+      const dtH='<u class="nj-dt in" data-an="1" data-v="'+i+'" data-k="dt" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT+250-el)+'ms">Đã chết</u>';
+      return swH+blH+dtH; }).join('');
     /* Người đã chết: vệt máu ở lại trên chùa (không mất sau hiệu ứng chém), tới hết vòng */
     if(S.stage!=='draft1'&&S.stage!=='draft2') slashH+=S.seats.map((p,i)=>{ if(S.alive[i]) return ''; const t0=slT[ak+':'+i]; if(t0!=null&&now-t0<=SWL) return ''; const pp=rectPos(i);
       return '<img class="nj-bl keep" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%"><u class="nj-dt" data-v="'+i+'" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%">Đã chết</u>'; }).join('');
@@ -164,7 +166,8 @@ const NJUI=(()=>{
       const hrank = hvis?(hvis[0]==='R'?0:+hvis.slice(1)):0;
       const hf = A.houseFrame(hvis?hvis[0]:null, hrank);
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
-      const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
+      /* Luật gốc: token Honor úp mặt, người khác không biết điểm. Chỉ mình thấy điểm của mình; hết ván mới lộ */
+      const tkHTML = tot>0&&(i===ME||S.phase==='over') ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
       return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
