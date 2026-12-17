@@ -1,0 +1,109 @@
+/* ===================== MA SÓI — bàn chơi kiểu Trung Cổ (dựa trên bố cục Đêm Ninja) ===================== */
+@font-face{font-family:'MsGot';font-display:swap;src:url(assets/fonts/GrenzeGotisch.ttf) format('truetype')}
+body.ms-skin{--ms-gold:#e2b864;--ms-ink:#2b160c;--ms-blood:#8a1418;--ms-iron:#2a2a30}
+/* Trời: ảnh làng đêm hoặc ngày */
+#dd-sky[data-k="ms-n"],#dd-sky[data-k="ms-d"]{background:#0b0d14}
+#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:msfade .9s ease-out}
+#dd-sky[data-k="ms-n"] .vg{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.15) 40%,rgba(2,4,12,.72) 100%)}
+#dd-sky[data-k="ms-d"] .vg{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.05) 40%,rgba(20,10,0,.55) 100%)}
+@keyframes msfade{from{opacity:0}to{opacity:1}}
+
+/* Thanh tiêu đề: dải da thuộc nâu viền vàng, chữ Gothic */
+body.ms-skin.dd-slim .dd-hd{background:linear-gradient(180deg,#5a3a20,#3a2212 62%,#24140a)!important;border:2px solid var(--ms-gold)!important;box-shadow:0 6px 16px #000b,inset 0 0 0 2px #1a0c06,inset 0 0 18px #0008!important}
+body.ms-skin.dd-slim .dd-hd::before,body.ms-skin.dd-slim .dd-hd::after{background:#1a0c06!important;border-color:var(--ms-gold)!important;box-shadow:0 0 0 3px #3a2212,0 0 0 4px var(--ms-gold)!important}
+body.ms-skin.dd-slim .dd-hd h2{font-family:'MsGot',"Times New Roman",serif;font-weight:700;color:#ffdc8a!important;letter-spacing:.5px}
+body[data-ms="night"].ms-skin.dd-slim .dd-hd{background:linear-gradient(180deg,#23305a,#141c3a 62%,#0b1024)!important}
+
+/* Thanh thông báo: vẽ bằng CSS, bỏ ảnh kiểu Nhật */
+body.ms-skin .nj-bn{border:0!important;border-image:none!important;border-radius:6px;padding:0 26px;position:relative;box-shadow:0 6px 14px #000a}
+body.ms-skin .nj-bn::before,body.ms-skin .nj-bn::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg);border:2px solid currentColor;opacity:.75}
+body.ms-skin .nj-bn::before{left:8px}body.ms-skin .nj-bn::after{right:8px}
+body.ms-skin .nj-bn b{font-family:'MsGot',"Times New Roman",serif;letter-spacing:.3px}
+body.ms-skin .nj-bn.phase{color:#4a2c14;background:linear-gradient(180deg,#f3e3bd,#dcc08a);outline:2px solid #7a4e22;outline-offset:-5px}
+body.ms-skin .nj-bn.phase b{color:#3a1e0c;text-shadow:none}
+body.ms-skin .nj-bn.turn{color:#4a2c14;background:radial-gradient(ellipse at 50% 40%,#fff3d4,#e2c48a);outline:2px solid #b8862e;outline-offset:-5px}
+body.ms-skin .nj-bn.turn b{color:#7a1418}
+body.ms-skin .nj-bn.kill{color:#ffe0d0;background:linear-gradient(180deg,#8a1418,#4a080c);outline:2px solid #e2b864;outline-offset:-5px}
+body.ms-skin .nj-bn.kill b{color:#fff}
+
+/* Bàn */
+.ms-ring>img.tbl{object-fit:contain}
+.ms-cen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;text-align:center}
+.ms-cen b{display:block;font:700 clamp(15px,3.2cqi,30px) 'MsGot',"Times New Roman",serif;color:#ffe6a8;text-shadow:0 2px 6px #000,0 0 18px #000a;letter-spacing:.6px;padding:4px 14px;border-radius:999px;background:radial-gradient(ellipse,#000a,#0000 70%)}
+.ms-ring.night .ms-cen b{color:#cfe0ff;text-shadow:0 2px 6px #000,0 0 16px #6a8cff88}
+
+/* Ghế người chơi: khung chân dung tròn */
+.ms-st{position:absolute;width:112px;margin:-50px 0 0 -56px;z-index:3;text-align:center;transform:scale(calc(var(--sc,1)*var(--k,1)));transform-origin:50% 50px;transition:transform .2s}
+.ms-av{position:relative;display:block;width:100px;height:100px;margin:0 auto;border-radius:50%;padding:5px;box-sizing:border-box;
+  background:conic-gradient(from 210deg,#f6dc96,#a87a2e,#f6dc96,#7a5018,#f6dc96);box-shadow:0 6px 12px #000c,inset 0 0 0 2px #3a240c}
+.ms-av.kn{background:conic-gradient(from 210deg,color-mix(in srgb,var(--t1) 55%,#fff),var(--t2),var(--t1),var(--t2),color-mix(in srgb,var(--t1) 55%,#fff))}
+.ms-av>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 22%;background:#1a1410;box-shadow:inset 0 0 0 2px #0008;-webkit-user-drag:none;user-select:none}
+.ms-st>.av{position:absolute;left:50%;top:84px;margin-left:16px;width:26px;height:26px;font-size:12px;z-index:2;border:2px solid #f6dc96}
+.ms-st>.lab{position:absolute;left:50%;top:104px;transform:translateX(-50%) scale(calc(var(--ik,1) / (.5 + var(--sc,1) / 2)));transform-origin:50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;width:140px;pointer-events:none;z-index:4}
+.ms-st>.lab>b{display:flex;max-width:136px;padding:2px 9px;font-size:12.5px;line-height:1.2;color:#f6ecd4;background:linear-gradient(180deg,#2a1608f2,#140a04f2);border:1.5px solid #b8862e;border-radius:6px;box-shadow:0 2px 5px #000b;white-space:nowrap}
+.ms-st>.lab>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.ms-st>.lab>b>span.me{flex-shrink:0;color:#ffd978}
+.ms-st .tg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.ms-st .tg>i{font-style:normal;font-size:10.5px;line-height:1.25;padding:1px 7px;border-radius:999px;background:#000d;color:#fff3d0;border:1px solid #fff4;white-space:nowrap}
+.ms-st .tg>i.rl{background:var(--tc);border-color:#fff8;color:#fff}
+.ms-st .tg>i.wf{background:#8a1418;border-color:#f3b0b8}.ms-st .tg>i.ok{background:#1d6a3e;border-color:#b0f3cc}.ms-st .tg>i.ex{background:#5a4a2a;border-color:#e2cfa0}
+.ms-st>s{position:absolute;left:4px;top:2px;text-decoration:none;font-size:18px;line-height:1;z-index:5;filter:drop-shadow(0 1px 2px #000)}
+.ms-st>s.ok{color:#3fd68a}.ms-st>s.lv{left:auto;right:4px;color:#ff5c8a}.ms-st>s.dd{left:50%;top:30px;margin-left:-14px;font-size:30px;color:#e6e6e6}
+.ms-st>em.wv{position:absolute;right:2px;top:-4px;z-index:5;min-width:24px;height:24px;border-radius:50%;background:#8a1418;border:2px solid #ffd2a0;color:#fff;font:700 13px/20px "Times New Roman",serif;font-style:normal;box-shadow:0 2px 6px #000c}
+.ms-st.me .ms-av{box-shadow:0 0 0 3px #ffd978,0 0 18px 4px #ffd97888,0 6px 12px #000c}
+.ms-st.can{cursor:pointer}
+.ms-st.can .ms-av{animation:msglow 1.2s ease-in-out infinite}
+.ms-st.sel .ms-av{animation:none;box-shadow:0 0 0 4px #ff4a4a,0 0 22px 6px #ff4a4acc}
+.ms-st.act .ms-av{box-shadow:0 0 0 3px #3fd68a,0 0 18px 5px #3fd68acc}
+.ms-st.dead .ms-av>img{filter:grayscale(1) brightness(.45)}
+.ms-st.dead .ms-av{background:#3a3a3a}
+.ms-st.dead>.lab>b{opacity:.65;color:#a8a8a8}
+@keyframes msglow{0%,100%{box-shadow:0 0 0 3px #ffd978,0 0 10px 2px #ffd97888,0 6px 12px #000c}50%{box-shadow:0 0 0 3px #ffd978,0 0 22px 7px #ffd978cc,0 6px 12px #000c}}
+/* Hiệu ứng người chết */
+.ms-av>.fx{position:absolute;inset:-14px;border-radius:50%;pointer-events:none;animation:msfx 3.2s ease-out both}
+.ms-av>.fx.night{background:radial-gradient(circle,#b0102000 30%,#b01020cc 55%,#b0102000 72%)}
+.ms-av>.fx.fire{background:radial-gradient(circle,#ffb02000 30%,#ff8a20dd 55%,#ff400000 74%)}
+.ms-av>.fx.rope{background:radial-gradient(circle,#00000000 30%,#2a1a0add 56%,#00000000 74%)}
+.ms-av>.fx.shot{background:radial-gradient(circle,#ffffff00 25%,#fff6c0ee 45%,#ff602000 70%)}
+.ms-av>.fx.heart{background:radial-gradient(circle,#ff5c8a00 30%,#ff5c8add 55%,#ff5c8a00 74%)}
+.ms-st.hit{animation:mshit .5s ease-in-out 2}
+@keyframes msfx{0%{transform:scale(.6);opacity:0}15%{opacity:1}70%{transform:scale(1.25);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@keyframes mshit{25%{transform:scale(calc(var(--sc,1)*var(--k,1))) translateX(-5px)}75%{transform:scale(calc(var(--sc,1)*var(--k,1))) translateX(5px)}}
+
+/* Khung báo lớn khi sang bước mới */
+.ms-px{--pc:#22305e;--pd:2600ms;position:fixed;left:50%;top:44%;z-index:55;width:min(88vw,560px);transform:translate(-50%,-50%);display:flex;align-items:center;gap:16px;padding:16px 26px;box-sizing:border-box;pointer-events:none;
+  border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#f8ead0,#dcc08c);border:3px solid var(--pc);outline:2px solid #e2b864;outline-offset:-8px;box-shadow:0 14px 30px #000c;animation:mspx var(--pd) ease-out both}
+.ms-px>div{min-width:0}
+.ms-px b{display:block;font:700 28px/1.15 'MsGot',"Times New Roman",serif;color:#2a140a}
+.ms-px span{display:block;margin-top:4px;font-size:15px;color:color-mix(in srgb,var(--pc) 80%,#000)}
+.ms-px>.ic{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 3px #e2b864,0 3px 8px #000a;position:relative}
+.ms-px>.ic::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-style:normal;line-height:62px;text-align:center}
+.ms-px>.ic.moon::after{content:"☾";color:#f6eac0}.ms-px>.ic.wolf::after{content:"🐺"}.ms-px>.ic.sun::after{content:"☀";color:#ffe28a}
+.ms-px>.ic.rope::after{content:"⚖";color:#ffe2b0}.ms-px>.ic.shot::after{content:"🏹"}
+@keyframes mspx{0%{opacity:0;transform:translate(-50%,-40%) scale(.92)}8%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%)}}
+@media(max-width:520px){.ms-px{gap:10px;padding:12px 16px}.ms-px b{font-size:21px}.ms-px span{font-size:13px}.ms-px>.ic{width:46px;height:46px}.ms-px>.ic::after{font-size:24px;line-height:46px}}
+
+/* Khung bên phải */
+body.ms-skin .dd-pn h4{font-family:'MsGot',"Times New Roman",serif;font-size:20px;margin:0 0 4px}
+.ms-pt{font-size:13.5px;opacity:.9}
+.ms-w{color:#c0283a;font-weight:700}
+.ms-moon{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;box-shadow:inset -12px -4px 0 0 #f6eac0;transform:rotate(-20deg)}
+.ms-rc{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border-radius:12px;border:2px solid #e2b864;cursor:pointer;color:#fff;text-align:left;font:inherit;background:linear-gradient(135deg,var(--t1),var(--t2));box-shadow:0 4px 10px #000a}
+.ms-rc .wwi{width:52px;height:52px;border-radius:50%;border:2px solid #f6dc96;object-fit:cover}
+.ms-rc b{display:block;font:700 19px 'MsGot',"Times New Roman",serif}.ms-rc small{opacity:.9}
+.dd-b.grn{background:linear-gradient(180deg,#2f8a52,#1a5a32)!important;color:#fff!important}
+/* Cửa sổ xem vai */
+.dd-md .in.ms-role{display:block!important;width:auto!important;max-width:min(400px,94vw)!important;text-align:center!important;padding:12px 14px!important}
+.dd-md .in.ms-role>.wwcd{padding:0!important;margin:0 auto 8px!important}
+.dd-md .in.ms-role .wwcd img{width:auto!important;max-width:100%!important;height:min(64vh,460px)!important;max-height:none!important;aspect-ratio:2/3;border-radius:12px;box-shadow:0 10px 24px #000c;display:block;margin:0 auto}
+.dd-md .in.ms-role .dd-b{margin-top:6px}
+.ms-ds{font-size:15px;line-height:1.4;margin:6px 0}.ms-mt{font-size:15px;margin:4px 0}
+.ms-rr{border-left:4px solid var(--t1)}.ms-rr.w{background:#e2b86422}.ms-rr .wwi{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.wwi{display:block;object-fit:cover}
+.wwcd{margin:0 auto 4px}.wwcd img{display:block;width:min(280px,100%,calc(55vh*2/3));height:auto;aspect-ratio:2/3;margin:0 auto;border-radius:12px;box-shadow:0 10px 22px #0009}
+
+body.dd-slim .nj-tb.ms-tb[data-port="1"]{width:100%!important;max-width:min(100%,640px)!important;margin-left:auto!important;margin-right:auto!important}
+@media (max-width:700px) and (orientation:portrait){
+body.ms-skin .nj-bns{height:calc(var(--bh) + 8px)}
+.ms-st.eL>.lab{left:100px;top:50px;transform:translateY(-50%) scale(calc(var(--ik,1) / (.5 + var(--sc,1) / 2)));transform-origin:0 50%;align-items:flex-start}
+.ms-st.eR>.lab{left:auto;right:100px;top:50px;transform:translateY(-50%) scale(calc(var(--ik,1) / (.5 + var(--sc,1) / 2)));transform-origin:100% 50%;align-items:flex-end}
+}

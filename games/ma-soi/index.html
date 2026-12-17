@@ -29,7 +29,8 @@
 <meta name="apple-mobile-web-app-title" content="Ma Sói">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="../../core/deduce.css?v=51">
+<link rel="stylesheet" href="board.css?v=2">
 </head>
 <body>
 <h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Ma Sói online tiếng Việt – chơi với bạn bè, quản trò tự động</h1>
@@ -41,20 +42,22 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261216br"></script>
-<script src="game.js?v=4"></script>
-<script src="art.js?v=7"></script>
-<script src="ui.js?v=5"></script>
+<script src="../../core/autosfx.js?v=1"></script>
+<script src="../../core/deduce.js?v=1"></script>
+<script src="game.js?v=6"></script>
+<script src="art.js?v=8"></script>
+<script src="ui.js?v=7"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'ma-soi', prefix:'ms', title:'Ma Sói', tagline:'Ban đêm Sói cắn người, ban ngày cả làng tìm ra Sói. Quản trò tự động',
   minPlayers:5, maxPlayers:12, botOptions:[4,5,6,7,8,9,10,11], defaultBots:6, botDelay:600, difficulty:true,
   botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa','Máy Lan','Máy Minh'],
   newGame:WW.newGame, apply:WW.apply, tick:WW.tick, whoActs:WW.whoActs, botAction:WW.botAction, timeoutAction:WW.timeoutAction,
-  render:WWUI.render, tickView:WWUI.tickView,
-  rules:`<p><b>Mục tiêu:</b> Dân làng phải loại hết Ma Sói. Ma Sói phải cắn dần cho đến khi số Sói bằng hoặc hơn số người còn lại.</p>
-  <p><b>Vai trò:</b> <b>Ma Sói</b> (cắn người mỗi đêm) · <b>Tiên Tri</b> (soi 1 người mỗi đêm) · <b>Bảo Vệ</b> (che chắn 1 người) · <b>Phù Thủy</b> (1 bình cứu, 1 bình độc) · <b>Thợ Săn</b> (chết thì bắn 1 người) · <b>Dân Làng</b> (không có năng lực).</p>
-  <p><b>Ban đêm:</b> quản trò tự động gọi lần lượt Sói, Tiên Tri, Bảo Vệ, Phù Thủy. Ai chưa đến lượt thì nhắm mắt, im lặng.</p>
+  render:AutoSFX.wrap(WWUI.render,{whoActs:WW.whoActs}), tickView:WWUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> Dân làng phải loại hết Ma Sói. Ma Sói phải cắn dần cho đến khi số Sói bằng hoặc hơn số người còn lại. Kẻ Chán Đời thắng một mình nếu bị treo cổ.</p>
+  <p><b>Hai phe:</b> thẻ khung xanh là phe Dân Làng, thẻ khung đỏ là phe Ma Sói. Có 21 vai: Ma Sói, Sói Con, Phù Thủy Sói, Tay Sai, Tiên Tri, Tiên Tri Tập Sự, Bảo Vệ, Phù Thủy, Thợ Săn, Thần Tình Yêu, Hoàng Tử, Thằng Ngốc, Thị Trưởng, Bán Sói, Kẻ Bị Nguyền, Linh Mục, Bà Già, Hai Anh Em, Gã Cứng Đầu, Kẻ Chán Đời và Dân Làng. Bấm ô Vai của bạn để xem thẻ và năng lực.</p>
+  <p><b>Ban đêm:</b> quản trò tự động gọi lần lượt từng vai. Đến lượt bạn thì chạm chọn người trên bàn rồi bấm nút. Ai chưa đến lượt thì nhắm mắt, im lặng.</p>
   <p><b>Ban ngày:</b> báo ai chết đêm qua. Cả làng bàn luận bằng micro hoặc chat, rồi bỏ phiếu. Người nhiều phiếu nhất bị treo cổ, hòa phiếu thì không ai chết.</p>
-  <p><b>Số người:</b> 5 đến 12 (thiếu thì thêm máy). Vai đặc biệt tăng dần theo số người.</p>` });
+  <p><b>Số người:</b> 5 đến 12 (thiếu thì thêm máy). Vai đặc biệt được bốc ngẫu nhiên, mỗi ván một khác.</p>` });
 </script>
 </body>
 </html>
