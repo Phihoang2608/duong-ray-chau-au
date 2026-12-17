@@ -211,7 +211,7 @@ const NJUI=(()=>{
     else if(st==='night'&&S.sub==='mind'){ pk='m'; c='#c63a8a'; no='★'; ttl='Trước bình minh'; sub='Ai giữ Chủ Mưu có thể lật lá'; }
     else if(st==='night'){ const p=NJ.PH[S.ph]; pk='n'+S.ph; c=PXC[p]; no=''+(S.ph+1); ttl='Pha '+(S.ph+1)+' · '+NJ.PN[p]; sub='Ai có lá '+NJ.PN[p]+' hãy đánh ra'; }
     else if(st==='reveal'&&S.res){ const r=S.res, w=r.win, my=ME>=0?S.house[ME]:null; pk='rv'; dur=7000; cls=' win';
-      c=w==='C'?'#c8323c':w==='L'?'#3f82e4':'#8f98a3'; no=w==='C'?'鶴':w==='L'?'蓮':'—';
+      c=w==='C'?'#c8323c':w==='L'?'#3f82e4':'#8f98a3'; no=w==='C'?'Hạc':w==='L'?'Sen':'Hòa';
       ttl=w?HN[w]+' thắng vòng '+R+'!':'Không Nhà nào thắng vòng '+R; why=whyWin(S);
       if(my&&w&&NJ.side(my)===w) cg='Chúc mừng! Nhà của bạn thắng, bạn được rút token Honor.';
       else if(my==='R'&&S.alive[ME]) cg='Bạn là Lãng Khách còn sống, bạn được rút token Honor.';
@@ -219,9 +219,9 @@ const NJUI=(()=>{
     if(!pk) return ''; const k=S.gid+':'+R+':'+pk; if(pxT[k]==null) pxT[k]=now; const el=now-pxT[k]; if(el>dur) return '';
     clearTimeout(pxTm); pxTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },dur-el+80);
     const brush='<svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="njink" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.55" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></defs>'
-      +'<path class="b" d="M30 36 C170 14 470 10 622 28 L612 124 C460 140 170 138 16 120 C26 92 22 62 30 36Z" filter="url(#njink)"/>'
-      +'<path class="p" d="M44 46 C190 28 460 24 600 40 L592 112 C450 126 190 124 34 110 C42 88 38 66 44 46Z" filter="url(#njink)"/>'
-      +'<path class="u" d="M150 104 C260 96 400 96 500 102" filter="url(#njink)"/></svg>';
+      +'<path class="b" d="M26 14 C170 0 470 -2 626 12 L616 140 C460 152 170 150 12 136 C24 100 18 50 26 14Z" filter="url(#njink)"/>'
+      +'<path class="p" d="M42 24 C190 10 460 8 604 22 L596 128 C450 140 190 138 30 126 C40 96 34 56 42 24Z" filter="url(#njink)"/>'
+      +'</svg>';
     return '<div class="nj-px'+cls+'" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i>'+brush+'</i><div class="tx"><em>'+esc(no)+'</em><div><b>'+esc(ttl)+'</b>'+(cg?'<strong>'+esc(cg)+'</strong>':'')+(why?'<span>'+esc(why)+'</span>':sub?'<span>'+esc(sub)+'</span>':'')+'</div></div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
