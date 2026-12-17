@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Thử phòng giao lưu 4 người</title>
+<style>body{margin:0;font:14px system-ui;background:#0b0e1c;color:#fff}#sum{padding:8px 10px;white-space:pre;font:12px monospace;background:#11152a}
+#w{display:flex;flex-wrap:wrap;gap:6px;padding:6px}iframe{border:2px solid #333;background:#fff}iframe.pc{width:640px;height:400px}iframe.mb{width:375px;height:700px}</style></head><body>
+<div id="sum">Đang chuẩn bị…</div><div id="w"></div>
+<script>
+const NAMES=['Phi','Minh','Lan','Tú (điện thoại)'], COLORS=['#c0392b','#2e86de','#27ae60','#8e44ad'];
+function fake(i,mobile){ return `<script>(function(){
+ ${mobile?`Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});`:''}
+ const NAME=${JSON.stringify(NAMES[i])}, COL=${JSON.stringify(COLORS[i])};
+ function vtrack(){ const c=document.createElement('canvas'); c.width=640; c.height=480; const g=c.getContext('2d'); let f=0;
+   setInterval(()=>{ f++; g.fillStyle=COL; g.fillRect(0,0,640,480); g.fillStyle='#ffe0bd'; g.beginPath(); g.arc(320,220,110+8*Math.sin(f/5),0,7); g.fill(); g.fillStyle='#222'; g.beginPath(); g.arc(280,200,14,0,7); g.arc(360,200,14,0,7); g.fill(); g.fillRect(270,270+10*Math.sin(f/3),100,14); g.fillStyle='#fff'; g.font='bold 44px sans-serif'; g.fillText(NAME,30,460); g.fillText(new Date().toLocaleTimeString(),360,60); },66);
+   return c.captureStream(15).getVideoTracks()[0]; }
+ function atrack(){ const ac=new AudioContext(); const o=ac.createOscillator(); o.frequency.value=300+${i}*120; const gg=ac.createGain(); gg.gain.value=0.3; const d=ac.createMediaStreamDestination(); o.connect(gg); gg.connect(d); o.start(); window.__fakeAc=ac; return d.stream.getAudioTracks()[0]; }
+ const md=navigator.mediaDevices||{}; md.getUserMedia=async c=>{ const s=new MediaStream(); if(c&&c.audio) s.addTrack(atrack()); if(c&&c.video) s.addTrack(vtrack()); return s; };
+ window.PBG={ user:{uid:'test-'+${i},displayName:NAME,getIdToken:()=>Promise.reject()}, prof:{name:NAME,avatar:'👤'}, authKnown:true };
+ setTimeout(()=>{ window.PBG.user=window.PBG.user; dispatchEvent(new Event('pbg-auth')); },300);
+})();<\/script>`; }
+const base=new URL('../giao-luu/',location.href).href;
+async function make(i,mobile){ let h=await (await fetch(base+'index.html?'+Date.now())).text();
+  h=h.replace('<head>','<head><base href="'+base+'">'+fake(i,mobile)).replace('<script src="../core/account.js"></script>','');
+  const f=document.createElement('iframe'); f.className=mobile?'mb':'pc'; f.allow='camera; microphone; autoplay'; f.srcdoc=h; document.getElementById('w').appendChild(f);
+  await new Promise(r=>f.onload=r); await new Promise(r=>setTimeout(r,1500)); return f; }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let FR=[];
+(async()=>{
+  for(let i=0;i<4;i++) FR.push(await make(i,i===3));
+  const W=FR.map(f=>f.contentWindow), D=FR.map(f=>f.contentDocument);
+  D[0].querySelector('#rName').value='Thử 4 người tối nay'; D[0].querySelector('#mkRoom').click();
+  await sleep(5000); const code=W[0].__R.code; document.getElementById('sum').textContent='Mã phòng '+code;
+  D[0].querySelectorAll('.ov').forEach(x=>x.remove());
+  for(let i=1;i<4;i++){ D[i].querySelector('#jCode').value=code; D[i].querySelector('#jBtn').click(); await sleep(1200); }
+  await sleep(6000);
+  for(let i=0;i<4;i++){ D[i].querySelector('#bMic').click(); await sleep(300); D[i].querySelector('#bCam').click(); await sleep(300); }
+  setInterval(report,2000);
+})();
+async function report(){ const rows=[]; for(let i=0;i<4;i++){ const R=FR[i].contentWindow.__R; if(!R) continue; const ps=Object.values(R.peers);
+  let parts=[]; for(const q of ps){ const st=await q.pc.getStats(); let a=0,v=0; st.forEach(r=>{ if(r.type==='inbound-rtp'){ if(r.kind==='audio') a+=r.bytesReceived||0; else v+=r.bytesReceived||0; } });
+    const nm=(R.members[q.id]||{}).name||'?'; parts.push(nm+':'+q.pc.connectionState+' tiếng '+Math.round(a/1024)+'KB hình '+Math.round(v/1024)+'KB'); }
+  const vids=[...FR[i].contentDocument.querySelectorAll('.tile video')].filter(v=>v.videoWidth>0).length;
+  rows.push(NAMES[i]+' | thấy '+Object.keys(R.members).length+' người | khung hình đang chạy '+vids+' | '+parts.join(' ; ')); }
+  document.getElementById('sum').textContent=rows.join('\n'); window.__SUM=rows; }
+</script></body></html>
