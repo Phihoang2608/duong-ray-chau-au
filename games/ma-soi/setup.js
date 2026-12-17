@@ -15,6 +15,9 @@ const WWSET=(()=>{
   const WOLF=['wolf','wolfcub','wolfwitch','minion'];
   const VIL=['seer','apprentice','guard','witch','hunter','cupid','prince','idiot','mayor','lycan','cursed','priest','oldwoman','siblings','tough'];
   const SOLO=['tanner'];
+  /* Vai hay dùng hiện sẵn; các vai còn lại nằm trong mục Thêm vai khác */
+  const BASIC=['wolf','wolfcub','seer','guard','witch','hunter','cupid','idiot'];
+  let more=null, last='';
   const sug=n=>(SUG[Math.max(5,Math.min(12,n))]||SUG[12]).slice();
   const cnt=L=>{ const c={}; L.forEach(r=>c[r]=(c[r]||0)+1); return c; };
   const load=()=>{ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&v.mode) return v; }catch(e){} return {mode:'sug',pick:null,gm:false,talk:0}; };
@@ -60,27 +63,50 @@ const WWSET=(()=>{
   #tb-box .msv-q button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:16px;line-height:1;padding:0;cursor:pointer}
   #tb-box .msv-q button:disabled{opacity:.3;cursor:default}
   #tb-box .msv-q i{min-width:16px;text-align:center;font-style:normal;font-weight:900;color:#ffd77a;font-size:14px}
-  #tb-box .msv-x{grid-area:q;font-weight:900;color:#ffd77a;font-size:14px}`;
+  #tb-box .msv-x{grid-area:q;font-weight:900;color:#ffd77a;font-size:14px}
+  #tb-box .msv-r.pk{cursor:pointer;grid-template-columns:44px 1fr;min-height:58px;padding:7px 8px;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .15s}
+  #tb-box .msv-r.pk:active{transform:scale(.96)}
+  #tb-box .msv-r.pk img{width:44px;height:44px;opacity:.55;filter:grayscale(.6)}
+  #tb-box .msv-r.pk.on img{opacity:1;filter:none}
+  #tb-box .msv-r.pk .nm{font-size:14px}
+  #tb-box .msv-r.pk .nm small{font-size:11.5px}
+  #tb-box .msv-ck{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#2fae5a;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px #0008}
+  #tb-box .msv-r.pk .msv-q button{width:32px;height:30px;font-size:18px;border-radius:9px}
+  #tb-box .msv-r.pk .msv-q i{min-width:20px;font-size:16px}
+  #tb-box .msv-info{margin:8px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.25);border-left:4px solid var(--t1,#ffd77a);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)}
+  #tb-box .msv-info b{color:#ffd77a}
+  #tb-box .msv-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+  #tb-box .msv-btns button,#tb-box .msv-more{height:40px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;padding:0 8px}
+  #tb-box .msv-more{width:100%;margin-top:10px;border-style:solid;border-color:rgba(255,215,122,.5);color:#ffd77a}
+  #tb-box .msv-btns button:disabled{opacity:.35;cursor:default}`;
   function css(){ if(document.getElementById('msv-css')) return; const s=document.createElement('style'); s.id='msv-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(n0){ css(); const v=load(), n=players(n0), mode=v.mode, L=mode==='rand'?[]:list(n), c=cnt(L), vill=Math.max(0,n-L.length);
     const TEAM=WWART.TEAM, wolves=L.filter(r=>WOLF.includes(r)).length;
-    const row=(r,team)=>{ const k=c[r]||0, col=TEAM[team][0];
-      if(mode!=='pick'&&!k) return '';
-      const q=mode==='pick'?(r==='siblings'
-          ?`<div class="msv-q"><button type="button" data-msv="${r}" data-d="-2" ${k?'':'disabled'} aria-label="Bớt ${WW.RN[r]}">−</button><i>${k}</i><button type="button" data-msv="${r}" data-d="2" ${k?'disabled':''} aria-label="Thêm ${WW.RN[r]}">+</button></div>`
-          :`<div class="msv-q"><button type="button" data-msv="${r}" data-d="-1" ${k?'':'disabled'} aria-label="Bớt ${WW.RN[r]}">−</button><i>${k}</i><button type="button" data-msv="${r}" data-d="1" ${k>=maxOf(r,n)?'disabled':''} aria-label="Thêm ${WW.RN[r]}">+</button></div>`)
-        :(k>1?`<span class="msv-x">×${k}</span>`:'');
-      return `<div class="msv-r ${k?'on':''}" style="--t1:${col}" title="${esc(WWART.DESC[r]||'')}"><img src="assets/roles/${r}.webp?v=5" alt="" draggable="false" loading="lazy"><div class="nm">${WW.RN[r]}</div>${q}</div>`; };
+    const row=(r,team)=>{ const k=c[r]||0, col=TEAM[team][0], nm=WW.RN[r];
+      if(mode!=='pick'){ if(!k) return '';
+        return `<div class="msv-r on" style="--t1:${col}" title="${esc(WWART.DESC[r]||'')}"><img src="assets/roles/${r}.webp?v=5" alt="" draggable="false" loading="lazy"><div class="nm">${nm}</div>${k>1?`<span class="msv-x">×${k}</span>`:''}</div>`; }
+      const multi=maxOf(r,n)>1&&r!=='siblings';
+      const q=multi?`<div class="msv-q"><button type="button" data-msv="${r}" data-d="-1" ${k?'':'disabled'} aria-label="Bớt ${nm}">−</button><i>${k}</i><button type="button" data-msv="${r}" data-d="1" ${k>=maxOf(r,n)?'disabled':''} aria-label="Thêm ${nm}">+</button></div>`:'';
+      const sub=r==='siblings'?'<small>2 người</small>':(!multi?`<small>${k?'Bấm để bỏ':'Bấm để thêm'}</small>`:'');
+      return `<div class="msv-r pk ${k?'on':''}" style="--t1:${col}" role="button" tabindex="0" aria-pressed="${!!k}" data-msvc="${r}"><img src="assets/roles/${r}.webp?v=5" alt="" draggable="false" loading="lazy"><div class="nm">${nm}${sub}</div>${q}${k&&!multi?'<span class="msv-ck">✓</span>':''}</div>`; };
     const grp=(title,team,arr)=>{ const rows=arr.map(r=>row(r,team)).join(''); return rows?`<div class="msv-g" style="--t1:${TEAM[team][0]}">${title}</div><div class="msv-l">${rows}</div>`:''; };
     const vRow=vill?`<div class="msv-r on" style="--t1:${TEAM.village[0]}" title="${esc(WWART.DESC.vill)}"><img src="assets/roles/vill.webp?v=5" alt="" draggable="false" loading="lazy"><div class="nm">Dân Làng<small>tự thêm cho đủ</small></div><span class="msv-x">×${vill}</span></div>`:'';
     const warn=mode==='rand'?[]:check(n,L);
     let body;
     if(mode==='rand') body=`<p class="msv-note">Mỗi ván bốc ngẫu nhiên vai đặc biệt theo số người. Không ai biết trước trong ván có vai gì.</p>`;
-    else body=`<div class="msv-sum"><span>Ván <b>${n}</b> người</span><span>Phe Sói <b>${wolves}</b></span><span>Vai đặc biệt <b>${L.length-wolves}</b></span><span>Dân Làng <b>${vill}</b></span></div>`
-      +(warn.length?`<p class="msv-warn">${warn.join(' ')}</p>`:'')
-      +grp('Phe Ma Sói','wolf',WOLF)+grp('Phe Dân Làng','village',VIL)+(vRow?`<div class="msv-l" style="margin-top:6px">${vRow}</div>`:'')+grp('Phe riêng','tanner',SOLO)
-      +(mode==='sug'?`<p class="msv-note">Đây là bộ vai gợi ý cho ${n} người. Muốn đổi thì bấm Tự chọn.</p>`:`<p class="msv-note">Bấm + hoặc − để thêm bớt vai. Số Dân Làng tự tính cho đủ ${n} người.</p>`);
+    else { const sum=`<div class="msv-sum"><span>Ván <b>${n}</b> người</span><span>Phe Sói <b>${wolves}</b></span><span>Vai đặc biệt <b>${L.length-wolves}</b></span><span>Dân Làng <b>${vill}</b></span></div>`+(warn.length?`<p class="msv-warn">${warn.join(' ')}</p>`:'');
+      const vBox=vRow?`<div class="msv-l" style="margin-top:6px">${vRow}</div>`:'';
+      if(mode==='sug') body=sum+grp('Phe Ma Sói','wolf',WOLF)+grp('Phe Dân Làng','village',VIL)+vBox+grp('Phe riêng','tanner',SOLO)
+        +`<p class="msv-note">Đây là bộ vai gợi ý cho ${n} người, đã cân hai phe.</p><div class="msv-btns" style="grid-template-columns:1fr"><button type="button" data-msvm="pick">✎ Sửa bộ vai này</button></div>`;
+      else { const isB=r=>BASIC.includes(r), extra=[...WOLF,...VIL,...SOLO].filter(r=>!isB(r)), extraOn=extra.filter(r=>c[r]).length, open=more||extraOn>0&&more!==false;
+        const lr=last&&WW.RN[last]?last:'', lt=lr?WW.teamOf(lr):'';
+        body=sum+`<p class="msv-note" style="margin:0 0 4px">Bấm vào thẻ vai để thêm hoặc bỏ. Vai đã chọn có dấu ✓.</p>`
+          +(lr?`<div class="msv-info" style="--t1:${TEAM[lt]?TEAM[lt][0]:'#ffd77a'}"><b>${WW.RN[lr]}:</b> ${esc(WWART.DESC[lr]||'')}</div>`:'')
+          +grp('Phe Ma Sói','wolf',WOLF.filter(isB))+grp('Phe Dân Làng','village',VIL.filter(isB))+vBox
+          +`<button type="button" class="msv-more" data-msvx="1">${open?'▲ Ẩn bớt vai khác':'▼ Thêm vai khác ('+extra.length+' vai)'}${!open&&extraOn?' · đang chọn '+extraOn:''}</button>`
+          +(open?grp('Phe Ma Sói','wolf',WOLF.filter(r=>!isB(r)))+grp('Phe Dân Làng','village',VIL.filter(r=>!isB(r)))+grp('Phe riêng','tanner',SOLO):'')
+          +`<div class="msv-btns"><button type="button" data-msvr="sug">↺ Dùng bộ gợi ý</button><button type="button" data-msvr="clr">✕ Bỏ hết vai</button></div>`; } }
     const gmSec=`<div class="br-sec msv-gm"><div class="br-lb">Quản trò<small>người dẫn ván</small></div>
       <div class="msv-seg two" role="radiogroup" aria-label="Ai làm quản trò">${[[0,'Máy làm quản trò'],[1,'Bạn làm quản trò']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${!!v.gm===!!k}" class="${!!v.gm===!!k?'on':''}" data-msvg="${k}">${t}</button>`).join('')}</div>
       <p class="msv-note">${v.gm?(n0>=6?'Bạn không nhận vai. Bạn thấy vai của mọi người, đọc lời dẫn và tự bấm Tiếp để chuyển từng bước. Ván có '+n+' người chơi.':'Cần ít nhất 6 người (5 người chơi và bạn làm quản trò). Chưa đủ người thì máy sẽ làm quản trò.'):'Máy tự gọi từng vai ban đêm, tự đếm giờ và chuyển sang ngày, bỏ phiếu.'}</p></div>
@@ -90,12 +116,20 @@ const WWSET=(()=>{
     return gmSec+`<div class="br-sec msv" id="msv"><div class="br-lb">Vai trong ván<small>chủ phòng chọn</small></div>
       <div class="msv-seg" role="radiogroup" aria-label="Cách chọn vai">${[['sug','Gợi ý'],['pick','Tự chọn'],['rand','Ngẫu nhiên']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${mode===k}" class="${mode===k?'on':''}" data-msvm="${k}">${t}</button>`).join('')}</div>${body}</div>`; }
 
-  function bind(root,n0,redraw){ const box=root&&root.querySelector('#msv'); if(!box) return; const n=players(n0);
+  /* Vẽ lại mà giữ nguyên chỗ đang cuộn, để bấm vai ở dưới không bị nhảy lên đầu */
+  const keep=redraw=>()=>{ const q=()=>document.querySelector('#tb-box .hr-main'), b=document.getElementById('tb-box'), a=[q()?q().scrollTop:0,b?b.scrollTop:0,window.scrollY]; redraw(); if(q()) q().scrollTop=a[0]; if(b) b.scrollTop=a[1]; window.scrollTo(0,a[2]); };
+  function bind(root,n0,redraw0){ const box=root&&root.querySelector('#msv'); if(!box) return; const n=players(n0), redraw=keep(redraw0);
+    const setPick=f=>{ const v=load(); if(v.mode!=='pick') return; v.pick=v.pick||cnt(sug(n)); f(v.pick); save(v); redraw(); };
     root.querySelectorAll('[data-msvg]').forEach(b=>b.onclick=()=>{ const v=load(); v.gm=b.dataset.msvg==='1'; save(v); redraw(); });
     root.querySelectorAll('[data-msvt]').forEach(b=>b.onclick=()=>{ const v=load(); v.talk=+b.dataset.msvt; save(v); redraw(); });
-    box.querySelectorAll('[data-msvm]').forEach(b=>b.onclick=()=>{ const v=load(), m=b.dataset.msvm; if(m==='pick'&&v.mode!=='pick') v.pick=cnt(v.mode==='sug'||!v.pick?sug(n):list(n)||sug(n)); if(m==='pick'&&!v.pick) v.pick=cnt(sug(n)); v.mode=m; save(v); redraw(); });
-    box.querySelectorAll('[data-msv]').forEach(b=>b.onclick=()=>{ const v=load(); if(v.mode!=='pick') return; v.pick=v.pick||cnt(sug(n)); const r=b.dataset.msv, d=+b.dataset.d;
-      v.pick[r]=Math.max(0,Math.min(maxOf(r,n),Math.min(v.pick[r]||0,maxOf(r,n))+d)); if(!v.pick[r]) delete v.pick[r]; save(v); redraw(); }); }
+    box.querySelectorAll('[data-msvm]').forEach(b=>b.onclick=()=>{ const v=load(), m=b.dataset.msvm; if(m==='pick'&&v.mode!=='pick') v.pick=cnt(v.mode==='sug'||!v.pick?sug(n):list(n)||sug(n)); if(m==='pick'&&!v.pick) v.pick=cnt(sug(n)); v.mode=m; last=''; save(v); redraw(); });
+    box.querySelectorAll('[data-msv]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const r=b.dataset.msv, d=+b.dataset.d; last=r;
+      setPick(P=>{ P[r]=Math.max(0,Math.min(maxOf(r,n),Math.min(P[r]||0,maxOf(r,n))+d)); if(!P[r]) delete P[r]; }); });
+    box.querySelectorAll('[data-msvc]').forEach(el=>{ const go=()=>{ const r=el.dataset.msvc, mx=maxOf(r,n); last=r;
+        setPick(P=>{ const k=Math.min(P[r]||0,mx); if(r==='siblings') P[r]=k?0:2; else if(mx>1) P[r]=k>=mx?0:k+1; else P[r]=k?0:1; if(!P[r]) delete P[r]; }); };
+      el.onclick=go; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+    box.querySelectorAll('[data-msvx]').forEach(b=>b.onclick=()=>{ const c=load().pick||{}, on=[...WOLF,...VIL,...SOLO].some(r=>!BASIC.includes(r)&&c[r]); const open=more||on&&more!==false; more=!open; redraw(); });
+    box.querySelectorAll('[data-msvr]').forEach(b=>b.onclick=()=>{ const k=b.dataset.msvr; last=''; setPick(P=>{ Object.keys(P).forEach(r=>delete P[r]); if(k==='sug') Object.assign(P,cnt(sug(n))); else P.wolf=1; }); }); }
 
   return {html,bind,list,sug,check,opts};
 })();
