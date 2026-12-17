@@ -1,6 +1,6 @@
 /* ===================== ĐÊM CỦA NHỮNG NINJA — GIAO DIỆN ===================== */
 const NJUI=(()=>{
-  const A=NJART; let curApi=null, sel=[], pickC=[], lastKey='', seenKey='', showHouse=false;
+  const A=NJART; let curApi=null, sel=[], pickC=[], pickK='', lastKey='', seenKey='', showHouse=false;
   const NAME=(S,i)=>S.seats[i].name, hn=h=>NJ.houseName(h);
   function head(S){ if(S.phase==='over') return ['Ván kết thúc',S.lg[0]||'',false];
     const r='Vòng '+S.round;
@@ -54,7 +54,10 @@ const NJUI=(()=>{
       if(sub==='choose'){ if(S.skip) return DD.pn('Không ai có lá '+NJ.PN[p]+'. Chuyển pha…','sleep');
         if(!acts){ const mine=S.hand[ME].some(c=>NJ.kind(c)===p); return DD.pn(mine&&S.dec[ME]?'Bạn đã chọn. Chờ mọi người…':'Bạn không có lá '+NJ.PN[p]+'. Chờ pha này kết thúc…','sleep'); }
         const mine=S.hand[ME].filter(c=>NJ.kind(c)===p);
-        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>Chạm các lá bạn muốn đánh ra (có thể không đánh).</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt"><button class="dd-b pri" data-go="plays">'+(pickC.length?'Đánh '+pickC.length+' lá':'Không đánh')+'</button></div>'); }
+        /* Mặc định chọn sẵn TẤT CẢ lá đúng pha: bấm một nút là đánh luôn. Muốn giữ thì bấm "Giữ, không đánh". */
+        const pk=S.gid+':'+S.round+':'+S.ph; if(pickK!==pk){ pickK=pk; pickC=mine.map((_,i)=>i); }
+        const many=mine.length>1, n=pickC.length;
+        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>'+(many?'Cả '+mine.length+' lá đã được chọn sẵn. Chạm vào lá nào để bỏ chọn lá đó.':'Lá của bạn đã được chọn sẵn.')+'</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt nj-pb"><button class="dd-b pri" data-go="plays" '+(n?'':'disabled')+'>'+(n?(many?'Đánh '+n+' lá':'Đánh lá này'):'Chưa chọn lá')+'</button><button class="dd-b" data-go="keep">Giữ, không đánh</button></div>'); }
       if(sub==='resolve'){ if(!S.cur) return DD.pn('Đang xử lý…','sleep'); if(S.cur.seat!==ME) return DD.pn(esc(NAME(S,S.cur.seat))+' đang dùng '+esc(NJ.cardName(S.cur.card))+'…','sleep');
         return stepPanel(S,ME,esc)||actionPanel(S,ME,esc); }
       if(sub==='react'){ const r=S.react; if(!r) return ''; if(r.tg!==ME) return DD.pn(esc(NAME(S,r.killer))+' đang nhắm vào '+esc(NAME(S,r.tg))+'…','sleep');
@@ -368,6 +371,7 @@ const NJUI=(()=>{
     if('swapt' in D){ api.act({t:'swap',mine:+D.swapt}); return; }
     if('yn' in D){ const [a,v]=D.yn.split(':'), ok=v==='1'; api.act({t:a==='kill'?'kill':a==='swap'?'swap':a==='use'?'use':'rev',ok}); return; }
     if('go' in D){ const g=D.go;
+      if(g==='keep'){ api.act({t:'plays',cs:[]}); pickC=[]; return; }
       if(g==='plays'){ const p=NJ.PH[S.ph], mine=S.hand[ME].filter(c=>NJ.kind(c)===p); api.act({t:'plays',cs:pickC.map(i=>mine[i])}); pickC=[]; return; }
       if(g==='skip'){ api.act({t:'skip'}); return; }
       if(g==='tgt'){ if(sel.length!==1) return; api.act({t:'tgt',to:sel[0]}); sel=[]; return; }

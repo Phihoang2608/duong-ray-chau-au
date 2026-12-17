@@ -730,3 +730,8 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 @media(max-width:520px){.nj-px .tx{padding:14px 22px 16px 18px;gap:10px;min-height:64px}.nj-px .tx>em{width:42px;height:42px;font-size:18px}.nj-px b{font-size:21px}.nj-px strong{font-size:14.5px}.nj-px span{font-size:13px}.nj-px.win b{font-size:22px}.nj-px.win .tx>em{width:48px;height:48px;font-size:15px}.nj-px.win .tx{padding:16px 22px 20px 18px}}
 .nj-cg{font-size:20px;font-weight:700;color:#c8902a;margin:4px 0 6px;text-shadow:0 0 10px #ffd96a66}
 .nj-why{font-size:14px;opacity:.9;margin:2px 0 8px}
+/* Đêm Ninja: chọn lá đánh ra — mặc định chọn hết, lá bỏ chọn mờ đi; 2 nút Đánh / Giữ */
+.nj-cdb[data-play]{position:relative;transition:opacity .2s,filter .2s,transform .2s}
+.nj-cdb[data-play]:not(.on){opacity:.45;filter:grayscale(.6);transform:scale(.95)}
+.dd-bt.nj-pb{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
+.dd-bt.nj-pb .dd-b{flex:1 1 120px;max-width:220px;white-space:nowrap;padding-left:8px;padding-right:8px}
