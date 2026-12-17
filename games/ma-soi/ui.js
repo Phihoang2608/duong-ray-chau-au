@@ -1,7 +1,7 @@
 /* ===================== MA SÓI — GIAO DIỆN (bàn chơi kiểu Đêm Ninja, phong cách Trung Cổ) ===================== */
 const WWUI=(()=>{
   const A=WWART;
-  let curApi=null, sel=[], lastKey='', seenGid='', showRole=false, prevAl=null, lastDead=-1;
+  let curApi=null, sel=[], lastKey='', seenGid='', showRole=false, showCard='', showTeams=false, prevAl=null, lastDead=-1;
   const NAME=(S,i)=>S.seats[i].name;
   const tone=(f,d,o)=>{ try{ SFX.tone(f,d,o); }catch(e){} };
   const sfx={
@@ -119,7 +119,7 @@ const WWUI=(()=>{
       const t0=dieT[ak+':'+i], el=t0==null?-1:now-t0, fresh=el>=0&&el<HIT, fx=el>=0&&el<DIE;
       const dead=!S.alive[i]&&!fresh, v=vis(S,ME,i), r=S.role[i], can=!!(a&&a.pick&&a.pick(i));
       if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
-      if(fx) cl.push('hit'); if(S.stage==='hunter'&&S.hunt===i) cl.push('act');
+      if(fx) cl.push('hit'); if(S.stage==='hunter'&&S.hunt===i) cl.push('act'); if(v&&!can) cl.push('rv');
       const tm=v?WW.teamOf(r):'', col=v?A.TEAM[tm]:null;
       const img=v?'assets/roles/'+r+'.webp?v=5':A.UNK;
       const bd=[];
@@ -129,12 +129,12 @@ const WWUI=(()=>{
       if(love.includes(i)) bd.push('<s class="lv">❤</s>');
       if(dead) bd.push('<s class="dd">✝</s>');
       const tg=[];
-      if(v&&i!==ME) tg.push('<i class="rl" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
+      if(v&&i!==ME) tg.push('<i class="rl" data-rcard="'+r+'" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
       if(seen[i]) tg.push({w:'<i class="wf">Là Sói</i>',v:'<i class="ok">Không phải Sói</i>',s:'<i class="wf">Tiên Tri!</i>',n:'<i class="ok">Không phải Tiên Tri</i>'}[seen[i]]);
       if(S.exiled===i&&S.alive[i]) tg.push('<i class="ex">Bị đuổi</i>');
       if(S.noVote[i]&&S.alive[i]) tg.push('<i class="ex">Mất phiếu</i>');
       const o=S.out[i], fk=fx&&o?(FX[o.how]||'night'):'';
-      return '<div class="ms-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+(pp.x*100).toFixed(1)+'%;top:'+(pp.y*100).toFixed(1)+'%;--sc:'+SC+(col?';--t1:'+col[0]+';--t2:'+col[1]:'')+'" '+(can?'data-p="'+i+'"':'')+'>'
+      return '<div class="ms-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+(pp.x*100).toFixed(1)+'%;top:'+(pp.y*100).toFixed(1)+'%;--sc:'+SC+(col?';--t1:'+col[0]+';--t2:'+col[1]:'')+'" '+(can?'data-p="'+i+'"':v?'data-rcard="'+r+'"':'')+'>'
         +'<span class="ms-av'+(v?' kn':'')+'"><img src="'+img+'" alt="" draggable="false">'+(fk?'<i class="fx '+fk+'" data-an="1" data-v="'+i+'" data-k="'+fk+'" style="animation-delay:'+(-el)+'ms"></i>':'')+'</span>'
         +DD.av(S,i,esc)+bd.join('')
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
@@ -182,7 +182,7 @@ const WWUI=(()=>{
     h+=panel(S,ME,a,esc);
     if(meRole&&!over){ const tm=WW.teamOf(meRole), c=A.TEAM[tm];
       h+='<div class="nj-hand ms-me"><b>Vai của bạn</b><div><button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button></div></div>'; }
-    h+='<div class="nj-lgs">'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
+    h+='<div class="nj-lgs"><button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button>'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
     h+='</div></div>';
     h+='<div class="nj-pxs">'+splash(S,esc)+'</div>';
     h+=DD.dock();
@@ -191,7 +191,9 @@ const WWUI=(()=>{
       const lv=S.lovers.includes(ME)?S.lovers.find(x=>x!==ME):-1;
       h+=DD.modal(A.card(meRole,'big')+(M.length?'<p class="ms-mt">'+(meRole==='siblings'?'Người anh em của bạn':meRole==='minion'?'Bầy Sói là':'Đồng bọn của bạn')+': <b>'+M.join(', ')+'</b></p>':'')+(lv>=0?'<p class="ms-mt">Người yêu của bạn: <b>'+esc(NAME(S,lv))+'</b></p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>','ms-role'); }
     if(over){ const meW=ME>=0&&S.winners.includes(ME);
-      h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Phe của bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr ms-rr '+(S.winners.includes(i)?'w':'')+'" style="--t1:'+A.C[S.role[i]][0]+'">'+A.icon(S.role[i])+'<b>'+esc(p.name)+'</b><span>'+WW.RN[S.role[i]]+(S.alive[i]?'':' · đã chết')+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'),'ms-over'); }
+      h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Phe của bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr ms-rr '+(S.winners.includes(i)?'w':'')+'" data-rcard="'+S.role[i]+'" style="--t1:'+A.C[S.role[i]][0]+'">'+A.icon(S.role[i])+'<b>'+esc(p.name)+'</b><span>'+WW.RN[S.role[i]]+(S.alive[i]?'':' · đã chết')+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'),'ms-over'); }
+    if(showCard&&WW.RN[showCard]) h+=DD.modal(A.card(showCard,'big')+'<div class="ms-cb">'+(showTeams?'<button class="dd-b" data-teams="1">Các phe</button>':'')+'<button class="dd-b pri" data-close="1">Đóng</button></div>','ms-role');
+    else if(showTeams) h+=DD.modal(teams(S),'ms-teams');
     patch(root,h); fitSeats(); placeSplash(); DD.setTimer(tmOn,S.deadline); tickView(S); }
 
   function patch(root,h){ const tp=document.createElement('template'); tp.innerHTML=h; if(!root.firstChild){ root.appendChild(tp.content); return; } morph(root,tp.content); }
@@ -222,13 +224,21 @@ const WWUI=(()=>{
   if(!window.__msFit){ window.__msFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSplash(); }); if(PQ&&PQ.addEventListener) PQ.addEventListener('change',rerender); }
   function muteAtNight(S,ME,api){ try{ const m=document.getElementById('pbgv-mic'); if(ME>=0&&S.alive[ME]&&m&&m.classList.contains('on')){ m.click(); api.toast('Đêm xuống: mic đã tắt để giữ im lặng'); } const c=document.getElementById('tb-chat'); c&&c.classList.remove('show'); }catch(e){} }
   function tickView(S){ DD.tickView(curApi); }
-  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-p],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
+  function teams(S){ const inG={}; (S.role||[]).forEach(r=>{ if(r) inG[r]=(inG[r]||0)+1; });
+    const all=Object.keys(WW.RN), grp={village:[],wolf:[],tanner:[]}; all.forEach(r=>{ const t=WW.teamOf(r); (grp[t]||(grp[t]=[])).push(r); });
+    const sub={village:'Thắng khi loại hết Ma Sói.',wolf:'Thắng khi số Sói bằng hoặc hơn số người còn lại.',tanner:'Đứng một mình. Thắng nếu bị cả làng treo cổ.'};
+    const sec=t=>{ const L=grp[t].slice().sort((a,b)=>(inG[b]?1:0)-(inG[a]?1:0)); const c=A.TEAM[t];
+      return '<section class="ms-tg" style="--t1:'+c[0]+';--t2:'+c[1]+'"><h4>'+A.TN[t]+'</h4><p>'+sub[t]+'</p><div class="ms-tl">'+L.map(r=>'<button class="ms-tr'+(inG[r]?' on':'')+'" data-rcard="'+r+'">'+A.icon(r)+'<b>'+WW.RN[r]+'</b>'+(inG[r]?'<small>Có trong ván'+(inG[r]>1?' ×'+inG[r]:'')+'</small>':'')+'</button>').join('')+'</div></section>'; };
+    return '<h3>Các phe trong làng</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
+  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
     if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ api.toast('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
     if(DD.dockClick(D,api,()=>live&&S.stage==='night')) return;
     if('again' in D){ api.rematch(); return; }
-    if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showRole=false; render(S,ME,api); return; }
+    if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showRole=false; showCard=''; showTeams=false; render(S,ME,api); return; }
     if('role' in D){ showRole=true; render(S,ME,api); return; }
+    if('teams' in D){ showCard=''; showTeams=true; showRole=false; render(S,ME,api); return; }
+    if('rcard' in D&&!('p' in D)){ showCard=D.rcard; render(S,ME,api); return; }
     const a=act(S,ME);
     if('p' in D){ if(!a||!a.m) return; const i=+D.p, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else if(a.m===1) sel=[i]; else if(sel.length<a.m) sel.push(i); else sel=[sel[1],i]; sfx.pick(); render(S,ME,api); return; }
     if(!a) return;
