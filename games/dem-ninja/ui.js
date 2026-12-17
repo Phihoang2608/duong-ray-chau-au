@@ -30,7 +30,7 @@ const NJUI=(()=>{
     return DD.pn(tx+'<div class="dd-bt"><button class="dd-b pri" data-go="'+(need===2?'tgt2':'tgt')+'" '+(ok?'':'disabled')+'>Xác nhận</button></div>'); }
   function stepPanel(S,ME,esc){ const c=S.cur, k=NJ.kind(c.card), n=NJ.num(c.card), st=c.step, h=esc, yn=(a,b,act)=>'<div class="dd-bt"><button class="dd-b grn" data-yn="'+act+':1">'+a+'</button><button class="dd-b pri" data-yn="'+act+':0">'+b+'</button></div>';
     if((k==='spy'||k==='mys')&&st===9){ const d=c.d, hk=d.h==='R'?'R':d.h[0]+'-'+Math.max(1,Math.min(6,+d.h.slice(1)||1));
-      return DD.pn('<h4>Bạn xem bài của '+h(NAME(S,d.to))+'</h4><div class="nj-pk"><figure><img src="assets/hf-'+hk+'.webp?v=21" alt="" draggable="false"><figcaption>'+h(hn(d.h))+'</figcaption></figure>'
+      return DD.pn('<h4>Bạn xem bài của '+h(NAME(S,d.to))+'</h4><div class="nj-pk"><figure><span class="hs"><img src="assets/hf-'+hk+'.webp?v=21" alt="" draggable="false"><i>'+A.IC[d.h[0]]+'</i></span><figcaption>'+h(hn(d.h))+'</figcaption></figure>'
         +(k==='mys'?(d.card?'<figure>'+A.chip(d.card)+'<figcaption>Lá Ninja</figcaption></figure>':'<figure><p>Họ không còn lá Ninja.</p></figure>'):'')
         +'</div><div class="nj-pkt"><span><i data-pkbar></i></span><b data-pk>'+NJ.TM.peek+'s</b></div><div class="dd-bt"><button class="dd-b pri" data-go="ok">Đã xem</button></div>'); }
     if(k==='shi'&&st===1) return DD.pn('<h4>Shinobi</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Giết người này?</p>'+yn('Giết','Không giết','kill'));

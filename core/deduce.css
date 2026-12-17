@@ -760,6 +760,9 @@ body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 .nj-pk figure+figure{animation-delay:.25s}
 .nj-pk img{width:92px;height:auto;filter:drop-shadow(0 4px 6px #0008)}
 .nj-pk .njc{--w:92px}
+.nj-pk .hs{position:relative;display:block}
+.nj-pk .hs i{position:absolute;left:50%;top:54%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff8e6,#e8d6a8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nj-pk .hs i svg{width:84%;height:84%}
 .nj-pk figcaption{font:bold 15px "Times New Roman",serif;color:var(--dd-red)}
 .nj-pk p{margin:0;max-width:120px;font-size:15px}
 .nj-pkt{display:flex;align-items:center;gap:8px;margin:6px auto 0;max-width:240px}
