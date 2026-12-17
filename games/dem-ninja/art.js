@@ -46,6 +46,8 @@ const TBLP='<img class="tbl" src="assets/table-p.webp?v=2" alt="" draggable="fal
   /* Shuriken (phi tiêu) có số — dùng cho token Honor; n=tổng điểm 0-20 */
   function shu(n){ n=Math.max(0,Math.min(20,n|0)); if(n===0) return ''; return '<img class="nj-shu-img" src="'+AS+'shu-'+n+'.webp'+VQ+'" alt="'+n+'" draggable="false">'; }
   const SHU='<img class="nj-shu-img" src="'+AS+'shu-1.webp'+VQ+'" alt="" draggable="false">';
+  /* Phi tiêu úp (không số): token Honor của người khác */
+  const SHUB=AS+'shu-back.webp'+VQ;
   /* Kiếm 3 màu + vệt máu (dùng cho animation giết) */
   const SW={b:AS+'sw-b.webp'+VQ,p:AS+'sw-p.webp'+VQ,w:AS+'sw-w.webp'+VQ};
   const BLOOD=AS+'blood.webp'+VQ;
@@ -60,5 +62,5 @@ const TBLP='<img class="tbl" src="assets/table-p.webp?v=2" alt="" draggable="fal
       +'<ellipse cx="44.5" cy="11.5" rx="3" ry="8.8" fill="#2a2018" stroke="#d6aa4a" stroke-width="1.3"/>'
       +'<rect x="4" y="7.7" width="37" height="7.6" rx="3.4" fill="'+H+'" stroke="#111" stroke-width=".7"/>'+wrap
       +'<rect x="1" y="7.2" width="5" height="8.6" rx="1.8" fill="#d6aa4a" stroke="#5a3a10" stroke-width=".5"/></svg>'; }
-  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,TBLP,houseFrame,SHU,shu,SW,BLOOD,katana};
+  return {HC,IC,PC,PI,chip,houseCard,SKY,TBL,TBLP,houseFrame,SHU,SHUB,shu,SW,BLOOD,katana};
 })();

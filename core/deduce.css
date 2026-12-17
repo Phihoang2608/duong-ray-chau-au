@@ -775,3 +775,10 @@ body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 .nj-st.dead .av{filter:grayscale(1) brightness(.7);color:transparent;text-shadow:none}
 .nj-dt{position:absolute;transform:translate(-50%,-50%) scale(var(--s,1));z-index:5;pointer-events:none;white-space:nowrap;text-decoration:none;font:italic 400 13px/1 "Times New Roman",serif;letter-spacing:.6px;color:#ffe6e6;opacity:.72;text-shadow:0 0 4px #000,0 1px 2px #000}
 .nj-bl.keep{animation:none;opacity:.85;z-index:4}
+/* Đêm Ninja: chữ Đã chết mờ dần hiện ra ngay lúc kiếm chạm; bỏ vầng sáng quanh avatar của mình */
+.nj-dt.in{animation:njdtin .45s ease-out both}
+@keyframes njdtin{from{opacity:0;filter:blur(2px)}to{opacity:.72;filter:none}}
+.nj-st.me:not(.act):not(.can):not(.sel) .av{border-color:transparent;box-shadow:none}
+/* Đêm Ninja: hết vòng, phi tiêu úp bay từ giữa bàn vào chùa người được thưởng token */
+.nj-tf{position:absolute;width:30px;height:auto;z-index:75;pointer-events:none;transform:translate(-50%,-50%) scale(var(--s,1));filter:drop-shadow(0 2px 3px #000c) drop-shadow(0 0 5px #ffd978aa);animation:njtf 1.15s cubic-bezier(.3,.7,.3,1) both}
+@keyframes njtf{0%{left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(calc(var(--s,1)*.4)) rotate(0deg);opacity:0}12%{opacity:1}75%{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.35)) rotate(900deg)}99%{z-index:75}100%{left:var(--ex);top:var(--ey);transform:translate(-50%,-50%) scale(var(--s,1)) rotate(1080deg);opacity:1;z-index:6}}
