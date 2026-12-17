@@ -49,7 +49,8 @@ const TTUI=(()=>{
     return m[b.k]||''; };
 
   function chips(S,ME,view){
-    return `<div class="tt-chips" style="--n:${S.N}">`+S.seats.map((p,i)=>{
+    const N=S.seats.length, st=ME>=0&&ME<N?ME:0, ord=S.seats.map((_,k)=>(st+k)%N);   // người đang xem đứng đầu, giữ thứ tự lượt phía sau
+    return `<div class="tt-chips" style="--n:${S.N}">`+ord.map(i=>{ const p=S.seats[i];
       const act=S.phase==='play'&&S.turn===i, dn=G.doneCount(S,i), pk=S.endBy===i;
       return `<button class="chip${act?' act':''}${i===view?' view':''}${i===ME?' me':''}" data-v="${i}" data-seat="${i}">
         <span class="cav">${api.avatar(p.name,i)}</span>
