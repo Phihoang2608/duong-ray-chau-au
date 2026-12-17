@@ -139,6 +139,9 @@ const NJUI=(()=>{
       const ouH=killer>=0?'<div class="nj-ou" data-an="1" data-c="'+swcol+'" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"></div>'+(swcol==='w'?'<div class="nj-mr" data-an="1" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"><i></i><b>Phản công!</b></div>':''):'';
       const blH=ouH+'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
       return swH+blH; }).join('');
+    /* Người đã chết: vệt máu ở lại trên chùa (không mất sau hiệu ứng chém), tới hết vòng */
+    if(S.stage!=='draft1'&&S.stage!=='draft2') slashH+=S.seats.map((p,i)=>{ if(S.alive[i]) return ''; const t0=slT[ak+':'+i]; if(t0!=null&&now-t0<=SWL) return ''; const pp=rectPos(i);
+      return '<img class="nj-bl keep" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%">'; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
     clearTimeout(swTm); if(pend<1e9) swTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },pend+30);
@@ -163,7 +166,7 @@ const NJUI=(()=>{
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+(dead?'<u class="dt">Đã chết</u>':'')+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,32/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
