@@ -49,6 +49,7 @@ window.PBG={authKnown:true,user:null,fbFail:true,onState(){},sched:{},prog:null}
 <script src="../../core/deduce.js?v=2"></script>
 <script src="game.js?v=6"></script>
 <script>(function(){ const q=new URLSearchParams(location.search), want=q.get('role'), fast=q.get('fast');
+  const vr=q.get('vroom'); if(vr) setInterval(()=>{ const b=document.getElementById('pbgv'), m=document.getElementById('pbgv-mic'), k=document.getElementById('pbgv-spk'); if(!b||!m) return; b.classList.add('show'); m.className=vr==='off'?'':vr; if(vr==='on') m.classList.add('talk'); k.className='on n'; },300); /* chỉ để chụp ảnh trạng thái Mic/Loa */
   if(fast) Object.keys(WW.TM).forEach(k=>WW.TM[k]=Math.min(WW.TM[k],+fast));
   if(want){ const ng=WW.newGame; WW.newGame=function(seats,t){ const S=ng(seats,t); const me=S.seats.findIndex(x=>!x.bot); const j=S.role.indexOf(want);
     if(me>=0){ if(j>=0){ const x=S.role[me]; S.role[me]=want; S.role[j]=x; } else S.role[me]=want; S.role0=S.role.slice(); }
