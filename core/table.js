@@ -546,11 +546,13 @@ const Table = (()=>{
           <div class="br-seats"><div class="br-seat me">${meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0)}<b>${esc(myName()||'Bạn')}</b><em>Bạn</em></div>
           ${MB.map((l,i)=>`<div class="br-seat ${l}"><img class="av" src="${BIMG(l)}" alt="" draggable="false"><b>${esc(BOTN()[i]||('Máy '+(i+1)))}</b><select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>
         ${(CFG.options||[]).length?`<div class="br-sec"><div class="br-lb">Thiết lập ván</div>${optHtml('l')}</div>`:''}
+        ${CFG.setup?CFG.setup.html(MB.length+1):''}
         <div class="tb-grid br-acts"><button class="tbtn pri" id="br-go">▶ Bắt đầu chơi</button><button class="tbtn" id="br-back">← Quay lại</button></div></div>`,true);
       const save=()=>ls.set(botKey(),JSON.stringify(MB));
       $$('#tb-box [data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn; const d=MB[MB.length-1]||ls.get('bg-diff')||'med'; while(MB.length<n) MB.push(d); MB.length=n; save(); SFX.click&&SFX.click(); draw(); });
       $$('#tb-box [data-ball]').forEach(b=>b.onclick=()=>{ MB=MB.map(()=>b.dataset.ball); ls.set('bg-diff',b.dataset.ball); save(); draw(); });
       $$('#tb-box [data-bl]').forEach(sl=>sl.onchange=()=>{ MB[+sl.dataset.bl]=sl.value; ls.set('bg-diff',sl.value); save(); draw(); });
+      if(CFG.setup) CFG.setup.bind($('#tb-box'),MB.length+1,draw);
       $('#br-back').onclick=()=>menu();
       $('#br-go').onclick=()=>{ optSave('l'); save(); SFX.init(); startGame([{name:myName(),pid:PID}].concat(botSeats(MB)), 'local'); };
     };
@@ -664,8 +666,8 @@ const Table = (()=>{
         <div class="rsh-row one"><button type="button" class="rsh-chip" id="l-copy" title="Sao chép lời mời kèm link phòng"><span class="t">Link mời bạn bè</span>${CPI}</button></div></div>
         ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
-        ${optHtml('l')}
-        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf);
+        ${optHtml('l')}${CFG.setup?CFG.setup.html(people.length+LB.length):''}
+        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,lobby);
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));

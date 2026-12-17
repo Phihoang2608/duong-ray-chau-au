@@ -312,3 +312,12 @@ body[data-ms="night"] .ms-trk li.c{background:linear-gradient(180deg,#cfe0ff,#7f
 .ms-st.bit .ms-av{box-shadow:0 0 0 3px #e2484e,0 0 20px 6px #e2484e99,0 6px 12px #000c;animation:msbit 1.4s ease-in-out infinite}
 @keyframes msbit{50%{box-shadow:0 0 0 3px #ff7a7e,0 0 28px 10px #e2484ebb,0 6px 12px #000c}}
 body.dd-slim .nj-r .ms-trk{margin:6px 4px}
+/* Người làm quản trò */
+.ms-st .tg>i.gmt{background:#c9a23a;border-color:#fff3c0;color:#2a1a08;font-weight:700}
+.ms-st.gm{filter:none!important;opacity:1!important}
+.ms-gm h4{margin:0 0 6px;color:#ffdc8a;font-size:17px}
+.ms-gm .ms-gs{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#0006;border:1px dashed #e2b86488;line-height:1.45}
+.ms-gm .ms-gs q{color:#fff3d0;font-style:italic}
+.ms-gm .ms-gl{display:grid;gap:3px;margin:0 0 8px;font-size:14px}.ms-gm .ms-gl p{margin:0;overflow-wrap:anywhere}
+.ms-gm .ok{color:#8affb8}.ms-gm .wt{color:#ffd27a}.ms-gm .wf{color:#ff9aa6;font-weight:700}
+.ms-gm .ms-gw{margin:0 0 8px;font-size:13px;color:#e8c98a}

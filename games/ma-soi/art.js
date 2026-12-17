@@ -1,10 +1,10 @@
 /* ===================== MA SÓI — hình vai trò, bàn chơi, cảnh làng ===================== */
 const WWART=(()=>{
   /* Màu theo phe: Dân Làng xanh dương, Ma Sói đỏ thẫm, Kẻ Chán Đời (phe riêng) nâu xám */
-  const TEAM={village:['#3f74c8','#13285e'],wolf:['#c43a3a','#4a0c10'],tanner:['#8a7a62','#3a3024'],lovers:['#d4588a','#5a1030']};
+  const TEAM={village:['#3f74c8','#13285e'],wolf:['#c43a3a','#4a0c10'],tanner:['#8a7a62','#3a3024'],lovers:['#d4588a','#5a1030'],gm:['#c9a23a','#4a3510']};
   const C={}; Object.keys(WW.RN).forEach(r=>C[r]=TEAM[WW.teamOf(r)]);
-  const TN={village:'Phe Dân Làng',wolf:'Phe Ma Sói',tanner:'Phe riêng',lovers:'Phe Cặp Đôi'};
-  const icon=(r,cls='')=>`<img class="wwi ${cls}" src="assets/roles/${r}.webp?v=5" alt="${WW.RN[r]||''}" draggable="false" decoding="async">`;
+  const TN={village:'Phe Dân Làng',wolf:'Phe Ma Sói',tanner:'Phe riêng',lovers:'Phe Cặp Đôi',gm:'Người dẫn ván'};
+  const icon=(r,cls='')=>`<img class="wwi ${cls}" src="assets/roles/${r==='gm'?'unk':r}.webp?v=5" alt="${WW.RN[r]||''}" draggable="false" decoding="async">`;
   const DESC={
     wolf:'Mỗi đêm, cả bầy cùng chọn một người để cắn. Ban ngày giả làm dân thường, đừng để bị lộ. Thắng khi số Sói bằng hoặc hơn số người còn lại.',
     wolfcub:'Bạn là Sói, cùng bầy cắn người mỗi đêm. Nếu bạn chết, đêm sau bầy Sói được cắn hai người.',
@@ -26,6 +26,7 @@ const WWART=(()=>{
     siblings:'Hai anh em biết mặt nhau ngay từ đầu và cùng phe dân làng.',
     tough:'Bị Sói cắn bạn vẫn sống thêm một ngày, rồi gục khi đêm sau xuống.',
     tanner:'Bạn chán đời. Bạn thắng một mình nếu bị cả làng treo cổ.',
+    gm:'Bạn là quản trò: không nhận vai, không bỏ phiếu. Bạn thấy vai của mọi người, đọc lời dẫn cho cả làng nghe và bấm Tiếp để chuyển từng bước.',
     vill:'Không có năng lực đặc biệt. Dùng lý lẽ và lá phiếu để tìm ra Ma Sói.'
   };
   const card=(r,cls='')=>cls.includes('big')?`<div class="wwcd"><img src="assets/cards/${r}.webp?v=7" alt="${WW.RN[r]}" draggable="false" decoding="async"></div>`:`<div class="wwrc ${cls}" style="--c1:${C[r][0]};--c2:${C[r][1]}">${icon(r)}<b>${WW.RN[r]}</b><small>${TN[WW.teamOf(r)]}</small></div>`;

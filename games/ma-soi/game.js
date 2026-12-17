@@ -3,13 +3,14 @@ const WW=(()=>{
   const RN={wolf:'Ma Sói',seer:'Tiên Tri',guard:'Bảo Vệ',witch:'Phù Thủy',hunter:'Thợ Săn',vill:'Dân Làng',
     cupid:'Thần Tình Yêu',prince:'Hoàng Tử',idiot:'Thằng Ngốc',mayor:'Thị Trưởng',lycan:'Bán Sói',cursed:'Kẻ Bị Nguyền',
     apprentice:'Tiên Tri Tập Sự',priest:'Linh Mục',oldwoman:'Bà Già',siblings:'Hai Anh Em',tough:'Gã Cứng Đầu',
-    wolfcub:'Sói Con',wolfwitch:'Phù Thủy Sói',minion:'Tay Sai',tanner:'Kẻ Chán Đời'};
+    wolfcub:'Sói Con',wolfwitch:'Phù Thủy Sói',minion:'Tay Sai',tanner:'Kẻ Chán Đời',gm:'Quản Trò'};
   const TM={cupid:25,wolf:30,wolf2:30,wolfwitch:20,seer:20,guard:20,witch:25,priest:20,oldwoman:20,hunter:25,vote:40};   // giây
   const STEPS=['cupid','wolf','wolf2','wolfwitch','seer','guard','witch','priest','oldwoman'];
   const BITE=['wolf','wolfcub'];                       // những vai đi cắn người
   const WTEAM=['wolf','wolfcub','wolfwitch','minion']; // phe Sói
   const isBiter=r=>BITE.includes(r);
-  const teamOf=r=>WTEAM.includes(r)?'wolf':r==='tanner'?'tanner':'village';
+  const teamOf=r=>WTEAM.includes(r)?'wolf':r==='tanner'?'tanner':r==='gm'?'gm':'village';
+  const gmOn=S=>S.gm>=0;   // có người làm quản trò: mọi bước chờ quản trò bấm Tiếp
   const seenWolf=r=>isBiter(r)||r==='lycan';           // Tiên Tri soi thấy là Sói
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -40,11 +41,23 @@ const WW=(()=>{
     while(r.length<n) r.push('vill');
     return shuffle(r); }
 
-  function newGame(seats,t){ const N=seats.length, role=mix(N);
+  /* Bộ vai chủ phòng chọn: cắt cho vừa số người, thêm Dân Làng cho đủ, luôn có ít nhất 1 Sói đi cắn */
+  function fromList(n,L){ let r=L.filter(x=>RN[x]&&x!=='vill');
+    while(r.length>n){ let k=-1; for(let i=r.length-1;i>=0;i--){ if(!isBiter(r[i])){ k=i; break; } } r.splice(k>=0?k:r.length-1,1); }
+    if(r.filter(x=>x==='siblings').length===1) r=r.filter(x=>x!=='siblings');
+    if(!r.some(isBiter)){ if(r.length>=n){ const k=r.findIndex(x=>!WTEAM.includes(x)&&x!=='seer'); r.splice(k>=0?k:0,1); } r.unshift('wolf'); }
+    while(r.length<n) r.push('vill');
+    return shuffle(r); }
+  function chosen(n){ try{ const L=typeof WWSET!=='undefined'&&WWSET.list(n); return Array.isArray(L)?fromList(n,L):null; }catch(e){ return null; } }
+  function opts(){ try{ return typeof WWSET!=='undefined'&&WWSET.opts?WWSET.opts():{}; }catch(e){ return {}; } }
+  function newGame(seats,t,prev,o){ const N=seats.length; o=o||opts();
+    const gm=o.gm&&N>=6?0:-1, P=N-(gm>=0?1:0);           // người làm quản trò ngồi ghế đầu (chủ phòng), không nhận vai
+    const pr=chosen(P)||mix(P), role=gm>=0?['gm',...pr]:pr;
     const S={gid:Math.random().toString(36).slice(2,8),seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,
       role,role0:role.slice(),alive:seats.map(()=>true),night:1,stage:'night',step:'wolf',skip:false,deadline:0,nt:null,lastGuard:-1,heal:true,poi:true,
       seerLog:[],wwLog:[],notes:{},lovers:[],water:true,lastExile:-1,exiled:-1,noVote:{},revealed:{},rage:false,toughHit:-1,
       ready:{},votes:{},vres:null,vround:1,cands:null,hunt:-1,after:'',hDone:false,out:{},phase:'play',winner:-1,winners:[],winTeam:'',lg:[],turnAt:t};
+    S.gm=gm; S.talk=+o.talk||0; if(gm>=0){ S.alive[gm]=false; S.lg.push((S.seats[gm].name)+' làm quản trò ván này.'); }
     S.steps=STEPS.filter(s=>s==='wolf'||s==='wolf2'||role.includes(s)||(s==='seer'&&role.includes('apprentice')));
     S.role.forEach((r,i)=>{ if(r==='siblings'){ const o=S.role.findIndex((x,j)=>x==='siblings'&&j!==i); if(o>=0) note(S,i,'Người anh em của bạn là '+nm(S,o)+'.'); }
       if(r==='minion') note(S,i,'Bầy Sói là: '+S.role.map((x,j)=>isBiter(x)?nm(S,j):null).filter(Boolean).join(', ')+'.'); });
@@ -118,7 +131,7 @@ const WW=(()=>{
   const canSpeak=(S,i)=>S.alive[i]&&S.exiled!==i;
   const canVote=(S,i)=>canSpeak(S,i)&&!S.noVote[i];
   const voters=S=>alives(S).filter(i=>canVote(S,i));
-  function startTalk(S,t){ S.stage='talk'; S.step=''; S.ready={}; S.votes={}; S.turnAt=t; S.deadline=t+Math.min(150,40+alives(S).length*12)*1000;
+  function startTalk(S,t){ S.stage='talk'; S.step=''; S.ready={}; S.votes={}; S.turnAt=t; S.deadline=t+(S.talk>0?S.talk:Math.min(150,40+alives(S).length*12))*1000;
     if(!alives(S).some(i=>canSpeak(S,i))) startVote(S,t); }
   const votable=(S,i)=>S.alive[i]&&S.exiled!==i&&(!S.cands||S.cands.includes(i));
   function startVote(S,t){ S.stage='vote'; S.votes={}; S.vround=1; S.cands=null; S.turnAt=t; S.deadline=t+TM.vote*1000; S.lg.unshift('Đến giờ bỏ phiếu treo cổ.');
@@ -145,15 +158,16 @@ const WW=(()=>{
 
   function apply(S,seat,a,t){
     if(!S||S.phase!=='play'||!a||!(seat>=0&&seat<S.N)) return false;
+    if(gmOn(S)&&seat===S.gm){ if(a.t!=='next') return false; return advance(S,t); }
     if(!S.alive[seat]&&!(S.stage==='hunter'&&seat===S.hunt)) return false;
     const ok=i=>Number.isInteger(i)&&i>=0&&i<S.N&&S.alive[i], nt=S.nt;
     if(S.stage==='night'){ if(S.skip||nt.done[seat]||!actors(S).includes(seat)) return false;
-      const done=()=>{ nt.done[seat]=1; nextStep(S,t); return true; };
+      const done=()=>{ nt.done[seat]=1; if(!gmOn(S)) nextStep(S,t); return true; };
       switch(S.step){
         case 'wolf': if(a.t!=='kill'||!ok(a.to)||isBiter(S.role[a.to])) return false; nt.wv[seat]=a.to; nt.done[seat]=1;
-          if(wolvesAlive(S).every(w=>nt.wv[w]!=null)) endWolf(S,t); return true;
+          if(!gmOn(S)&&wolvesAlive(S).every(w=>nt.wv[w]!=null)) endWolf(S,t); return true;
         case 'wolf2': if(a.t!=='kill'||!ok(a.to)||isBiter(S.role[a.to])||a.to===nt.victim) return false; nt.wv2[seat]=a.to; nt.done[seat]=1;
-          if(wolvesAlive(S).every(w=>nt.wv2[w]!=null)) endWolf2(S,t); return true;
+          if(!gmOn(S)&&wolvesAlive(S).every(w=>nt.wv2[w]!=null)) endWolf2(S,t); return true;
         case 'cupid': if(a.t!=='pair'||!ok(a.a)||!ok(a.b)||a.a===a.b) return false; S.lovers=[a.a,a.b];
           note(S,a.a,'Thần Tình Yêu đã ghép bạn với '+nm(S,a.b)+'. Một người chết, người kia chết theo.');
           note(S,a.b,'Thần Tình Yêu đã ghép bạn với '+nm(S,a.a)+'. Một người chết, người kia chết theo.');
@@ -177,14 +191,15 @@ const WW=(()=>{
       }
       return false; }
     if(S.stage==='talk'){ if(a.t!=='ready'||S.ready[seat]||!canSpeak(S,seat)) return false; S.ready[seat]=true;
-      if(alives(S).filter(i=>canSpeak(S,i)).every(i=>S.ready[i])) startVote(S,t); return true; }
+      if(!gmOn(S)&&alives(S).filter(i=>canSpeak(S,i)).every(i=>S.ready[i])) startVote(S,t); return true; }
     if(S.stage==='vote'){ if(a.t!=='vote'||S.votes[seat]!=null||!canVote(S,seat)) return false; const to=a.to; if(to!==-1&&(!ok(to)||to===seat||!votable(S,to))) return false;
-      S.votes[seat]=to; if(voters(S).every(i=>S.votes[i]!=null)) resolveVote(S,t); return true; }
+      S.votes[seat]=to; if(!gmOn(S)&&voters(S).every(i=>S.votes[i]!=null)) resolveVote(S,t); return true; }
     if(S.stage==='hunter'){ if(seat!==S.hunt||a.t!=='shoot'||!ok(a.to)) return false; shoot(S,t,a.to); return true; }
     return false; }
   function shoot(S,t,to){ S.lg.unshift(nm(S,S.hunt)+' bắn hạ '+nm(S,to)+'.'); kill(S,to,'hunter'); const nx=S.after; S.hunt=-1; afterDeaths(S,t,nx); }
 
-  function whoActs(S){ if(!S||S.phase!=='play') return [];
+  function whoActs(S){ const L=whoActs0(S); return gmOn(S)&&S.phase==='play'&&!L.length?[S.gm]:L; }
+  function whoActs0(S){ if(!S||S.phase!=='play') return [];
     if(S.stage==='night'){ if(S.skip) return [];
       if(S.step==='wolf') return actors(S).filter(i=>S.nt.wv[i]==null);
       if(S.step==='wolf2') return actors(S).filter(i=>S.nt.wv2[i]==null);
@@ -194,7 +209,8 @@ const WW=(()=>{
     if(S.stage==='hunter') return [S.hunt];
     return []; }
 
-  function tick(S,t){ if(!S||S.phase!=='play'||t<S.deadline) return false;
+  function tick(S,t){ if(!S||S.phase!=='play'||gmOn(S)||t<S.deadline) return false; return advance(S,t); }
+  function advance(S,t){ if(!S||S.phase!=='play') return false;
     if(S.stage==='night'){
       if(!S.skip&&S.step==='cupid'){ const c=actors(S)[0]; if(c>=0&&!S.nt.done[c]){ apply(S,c,decide(S,c,t,true)||{t:'pair',a:-1,b:-1},t); if(S.step==='cupid') nextStep(S,t); return true; } }
       if(!S.skip&&S.step==='wolf') endWolf(S,t);
@@ -247,6 +263,6 @@ const WW=(()=>{
       const w=c.map(x=>lvl!=='easy'&&votedMe(S,x,seat)?4:1); return {t:'shoot',to:pickW(c,w)}; }
     return null; }
   const botAction=(S,seat,t)=>decide(S,seat,t,false);
-  const timeoutAction=(S,seat,t)=>decide(S,seat,t,true);
-  return {RN,STEPS,newGame,apply,whoActs,tick,botAction,timeoutAction,alives,wolvesAlive,TM,actors,teamOf,isBiter,canSpeak,canVote,mix,loveX,seatTeam,votable,checkWin};
+  const timeoutAction=(S,seat,t)=>gmOn(S)&&seat===S.gm?(t>=S.deadline?{t:'next'}:null):decide(S,seat,t,true);
+  return {RN,STEPS,newGame,apply,whoActs,tick,botAction,timeoutAction,alives,wolvesAlive,TM,actors,teamOf,isBiter,canSpeak,canVote,mix,loveX,seatTeam,votable,checkWin,fromList,whoActs0,gmOn};
 })();

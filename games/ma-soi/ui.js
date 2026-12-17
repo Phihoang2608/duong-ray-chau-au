@@ -19,7 +19,8 @@ const WWUI=(()=>{
   const FX={wolf:'night',poison:'night',water:'fire',vote:'rope',hunter:'shot',love:'heart'};
 
   /* hành động của mình ở bước hiện tại */
-  function act(S,ME){ if(ME<0||S.phase!=='play'||!WW.whoActs(S).includes(ME)) return null;
+  const isGM=(S,ME)=>ME>=0&&S.gm>=0&&ME===S.gm;
+  function act(S,ME){ if(ME<0||isGM(S,ME)||S.phase!=='play'||!WW.whoActs(S).includes(ME)) return null;
     const al=i=>S.alive[i], oth=i=>al(i)&&i!==ME, nb=i=>al(i)&&!WW.isBiter(S.role[i]), nt=S.nt, one=t=>s=>({t,to:s[0]});
     if(S.stage==='night') switch(S.step){
       case 'cupid': return {k:'cupid',m:2,pick:al,ttl:'Thần Tình Yêu',txt:'Chạm chọn hai người để ghép đôi (có thể gồm cả bạn).',go:'Ghép đôi',mk:s=>({t:'pair',a:s[0],b:s[1]})};
@@ -38,7 +39,7 @@ const WWUI=(()=>{
     return null; }
 
   /* ai được thấy vai của ai */
-  function vis(S,ME,i){ if(S.phase==='over'||S.revealed[i]) return true; if(ME<0) return false; if(i===ME) return true;
+  function vis(S,ME,i){ if(S.phase==='over'||S.revealed[i]||isGM(S,ME)) return true; if(i===S.gm) return false; if(ME<0) return false; if(i===ME) return true;
     const me=S.role[ME], r=S.role[i];
     if((WW.isBiter(me)||me==='minion')&&WW.isBiter(r)) return true;
     if(me==='siblings'&&r==='siblings') return true; return false; }
@@ -53,7 +54,7 @@ const WWUI=(()=>{
     return ['Thợ Săn ra tay','Phát súng cuối cùng',true]; }
 
   function panel(S,ME,a,esc){
-    if(S.phase==='over') return ''; if(ME<0) return DD.pn('Bạn đang xem ván này.','info');
+    if(S.phase==='over') return ''; if(isGM(S,ME)) return gmPanel(S,esc); if(ME<0) return DD.pn('Bạn đang xem ván này.','info');
     if(!S.alive[ME]&&!(a&&a.k==='hunter')) return DD.pn('Bạn đã chết. Hãy im lặng xem tiếp, không tiết lộ vai của ai nhé.','info');
     if(!a){
       if(S.stage==='night'){ const mine=WW.actors(S).includes(ME);
@@ -75,6 +76,34 @@ const WWUI=(()=>{
       return DD.pn(h); }
     h+='<p>'+esc(a.txt)+(nm?' Đã chọn: <b>'+nm+'</b>':'')+'</p><div class="dd-bt"><button class="dd-b pri" data-go="1" '+(ok?'':'disabled')+'>'+esc(a.go)+'</button>'+(a.skip?'<button class="dd-b" data-skip="1">'+esc(a.skip)+'</button>':'')+'</div>';
     return DD.pn(h); }
+
+  /* Bảng điều khiển của người làm quản trò: lời dẫn, ai đã chọn gì, nút Tiếp */
+  function gmPanel(S,esc){ const nt=S.nt||{}, N=i=>'<b>'+esc(NAME(S,i))+'</b>', R=i=>esc(WW.RN[S.role[i]]||''), L=[]; let say='', go='Tiếp', warn='';
+    if(S.stage==='night'){ const s=STEP[S.step]||['Màn đêm',''], ac=WW.actors(S), left=WW.whoActs0(S);
+      say=left.length||S.skip&&!ac.length?s[0]+'. '+s[1]+'.':(SN[S.step]||'')+' đi ngủ.';
+      if(!ac.length) L.push('Vai này không còn ai sống (hoặc không có trong ván). Vẫn đọc lời dẫn để không ai đoán được.');
+      ac.forEach(i=>{ const d=S.step==='wolf'?nt.wv[i]!=null:S.step==='wolf2'?nt.wv2[i]!=null:!!nt.done[i];
+        let what=''; if(S.step==='wolf'&&nt.wv[i]!=null) what=' chọn cắn '+N(nt.wv[i]); if(S.step==='wolf2'&&nt.wv2[i]!=null) what=' chọn cắn '+N(nt.wv2[i]);
+        L.push(N(i)+' ('+R(i)+'): '+(d?'<span class="ok">đã chọn</span>'+what:'<span class="wt">đang chọn…</span>')); });
+      const sl=S.seerLog.filter(x=>x.n===S.night), wl=S.wwLog.filter(x=>x.n===S.night);
+      if(S.step==='seer') sl.forEach(x=>L.push('Tiên Tri soi '+N(x.to)+': '+(x.wolf?'<span class="wf">là Sói</span>':'không phải Sói')));
+      if(S.step==='wolfwitch') wl.forEach(x=>L.push('Phù Thủy Sói soi '+N(x.to)+': '+(x.hit?'<span class="wf">là Tiên Tri</span>':'không phải Tiên Tri')));
+      if(S.step==='cupid'&&S.lovers.length===2) L.push('Ghép đôi '+N(S.lovers[0])+' và '+N(S.lovers[1])+'.');
+      if(S.step==='guard'&&nt.guard>=0) L.push('Bảo vệ '+N(nt.guard)+'.');
+      if(S.step==='witch'){ L.push('Bị cắn: '+((nt.victims||[]).filter(v=>v>=0).map(N).join(', ')||'không ai')+'.'); if(nt.healed.length) L.push('Phù Thủy cứu '+nt.healed.map(N).join(', ')+'.'); if(nt.poison>=0) L.push('Phù Thủy đầu độc '+N(nt.poison)+'.'); }
+      if(S.step==='priest'&&nt.water>=0) L.push('Tạt nước thánh vào '+N(nt.water)+'.');
+      if(S.step==='oldwoman'&&nt.exile>=0) L.push('Đuổi '+N(nt.exile)+' khỏi làng.');
+      if(left.length) warn='Còn người chưa chọn. Bấm Tiếp là bỏ qua lượt của họ'+(S.step==='wolf'||S.step==='wolf2'?' (Sói chưa chọn xong thì cắn ngẫu nhiên)':'')+'.';
+      go='Tiếp: gọi bước sau'; }
+    else if(S.stage==='talk'){ const sp=WW.alives(S).filter(i=>WW.canSpeak(S,i)), rd=sp.filter(i=>S.ready[i]).length;
+      say='Trời sáng. '+(S.lg.find(x=>/^Trời sáng/.test(x))||'').replace(/^Trời sáng\.\s*/,'')+' Cả làng bàn luận xem ai là Ma Sói.';
+      L.push('Đã sẵn sàng bỏ phiếu: '+rd+'/'+sp.length+' người.'); go='Bắt đầu bỏ phiếu'; }
+    else if(S.stage==='vote'){ const vs=WW.alives(S).filter(i=>WW.canVote(S,i)), vd=vs.filter(i=>S.votes[i]!=null);
+      say=S.vround>1?'Hòa phiếu. Cả làng bỏ phiếu lại giữa những người hòa.':'Đến giờ bỏ phiếu treo cổ.';
+      L.push('Đã bỏ phiếu: '+vd.length+'/'+vs.length+' người.'); vd.forEach(i=>L.push(N(i)+' → '+(S.votes[i]>=0?N(S.votes[i]):'bỏ phiếu trắng')));
+      if(vd.length<vs.length) warn='Ai chưa bỏ phiếu thì tính là bỏ phiếu trắng.'; go='Chốt phiếu'; }
+    else if(S.stage==='hunter'){ say='Thợ Săn '+esc(NAME(S,S.hunt))+' giương súng lên…'; L.push('Chờ Thợ Săn chọn người để bắn.'); warn='Bấm Tiếp thì súng tự bắn một người ngẫu nhiên.'; go='Tiếp'; }
+    return DD.pn('<h4>Bạn là quản trò</h4><p class="ms-gs">Đọc cho cả làng: <q>'+say+'</q></p>'+(L.length?'<div class="ms-gl">'+L.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+(warn?'<p class="ms-gw">'+warn+'</p>':'')+'<div class="dd-bt"><button class="dd-b pri" data-gm="1">'+esc(go)+'</button></div>','ms-gm'); }
 
   /* thứ tự các bước: đêm (theo vai có trong ván) và ngày */
   const SN={cupid:'Thần Tình Yêu',wolf:'Bầy Sói',wolf2:'Sói nổi điên',wolfwitch:'Phù Thủy Sói',seer:'Tiên Tri',guard:'Bảo Vệ',witch:'Phù Thủy',priest:'Linh Mục',oldwoman:'Bà Già'};
@@ -130,11 +159,11 @@ const WWUI=(()=>{
     const actNow=night?WW.actors(S).filter(i=>!S.nt.done[i]):[];
     const seats=S.seats.map((p,i)=>{ const pp=pos(i), cl=['e'+pp.e];
       const t0=dieT[ak+':'+i], el=t0==null?-1:now-t0, fresh=el>=0&&el<HIT, fx=el>=0&&el<DIE;
-      const dead=!S.alive[i]&&!fresh, v=vis(S,ME,i), r=S.role[i], can=!!(a&&a.pick&&a.pick(i));
-      if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel'); if(a&&a.k==='witch'&&S.nt.victims.includes(i)) cl.push('bit');
+      const gmS=i===S.gm, dead=!S.alive[i]&&!fresh&&!gmS, v=vis(S,ME,i), r=S.role[i], can=!!(a&&a.pick&&a.pick(i));
+      if(i===ME) cl.push('me'); if(gmS) cl.push('gm'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel'); if(a&&a.k==='witch'&&S.nt.victims.includes(i)) cl.push('bit');
       if(fx) cl.push('hit'); if(S.stage==='hunter'&&S.hunt===i) cl.push('act'); if(v&&!can) cl.push('rv');
       const tm=v?WW.teamOf(r):'', col=v?A.TEAM[tm]:null;
-      const img=v?'assets/roles/'+r+'.webp?v=5':A.UNK;
+      const img=v&&!gmS?'assets/roles/'+r+'.webp?v=5':A.UNK;
       const bd=[];
       if(wv[i]) bd.push('<em class="b wv" title="Số Sói chọn">'+wv[i]+'</em>');
       if(S.stage==='vote'&&S.alive[i]&&S.votes[i]!=null) bd.push('<s class="ok">✔</s>');
@@ -142,7 +171,8 @@ const WWUI=(()=>{
       if(love.includes(i)) bd.push('<s class="lv">❤</s>');
       if(dead) bd.push('<s class="dd">✝</s>');
       const tg=[];
-      if(v&&i!==ME) tg.push('<i class="rl" data-rcard="'+r+'" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
+      if(gmS) tg.push('<i class="gmt">Quản trò</i>');
+      if(v&&i!==ME&&!gmS) tg.push('<i class="rl" data-rcard="'+r+'" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
       if(seen[i]) tg.push({w:'<i class="wf">Là Sói</i>',v:'<i class="ok">Không phải Sói</i>',s:'<i class="wf">Tiên Tri!</i>',n:'<i class="ok">Không phải Tiên Tri</i>'}[seen[i]]);
       if(vc[i]) tg.push('<i class="vt"><u>'+vc[i]+'</u> phiếu</i>');
       if(a&&a.k==='witch'&&S.nt.victims.includes(i)) tg.push('<i class="wf">Bị Sói cắn</i>');
@@ -154,7 +184,7 @@ const WWUI=(()=>{
         +DD.av(S,i,esc)+bd.join('')
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
     /* giữa bàn: trăng hoặc mặt trời, số đêm/ngày */
-    const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b>'+(S.phase==='over'?'':'<small>Còn '+S.alive.filter(Boolean).length+'/'+N+' người</small>')+'</div>';
+    const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b>'+(S.phase==='over'?'':'<small>Còn '+S.alive.filter(Boolean).length+'/'+(N-(S.gm>=0?1:0))+' người</small>')+'</div>';
     return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
 
   /* hiệu ứng năng lực: chỉ người được biết mới thấy */
@@ -252,11 +282,12 @@ const WWUI=(()=>{
     h+='<div class="nj-pxs">'+(over?'':transition(S,night))+spx+voteBoard(S,ME,esc)+'</div>';
     h+=DD.dock();
     if(ME>=0&&seenGid!==S.gid&&!over){ showRole=true; seenGid=S.gid; }
-    if(showRole&&meRole){ const M=mates(S,ME).map(i=>esc(NAME(S,i)));
+    if(showRole&&meRole==='gm') h+=DD.modal('<h3>Bạn là quản trò</h3><p>'+esc(A.DESC.gm)+'</p><p>Trong ván này mọi bước đều chờ bạn bấm <b>Tiếp</b>. Bật mic để đọc lời dẫn cho cả làng nghe.</p><button class="dd-b pri" data-close="1">Đã hiểu</button>','ms-role');
+    else if(showRole&&meRole){ const M=mates(S,ME).map(i=>esc(NAME(S,i)));
       const lv=S.lovers.includes(ME)?S.lovers.find(x=>x!==ME):-1;
       h+=DD.modal(A.card(meRole,'big')+(M.length?'<p class="ms-mt">'+(meRole==='siblings'?'Người anh em của bạn':meRole==='minion'?'Bầy Sói là':'Đồng bọn của bạn')+': <b>'+M.join(', ')+'</b></p>':'')+(lv>=0?'<p class="ms-mt">Người yêu của bạn: <b>'+esc(NAME(S,lv))+'</b></p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>','ms-role'); }
     if(over){ const meW=ME>=0&&S.winners.includes(ME);
-      h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Phe của bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr ms-rr '+(S.winners.includes(i)?'w':'')+'" data-rcard="'+S.role[i]+'" style="--t1:'+A.C[S.role[i]][0]+'">'+A.icon(S.role[i])+'<b>'+esc(p.name)+'</b><span>'+WW.RN[S.role[i]]+(S.alive[i]?'':' · đã chết')+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'),'ms-over'); }
+      h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Phe của bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr ms-rr '+(S.winners.includes(i)?'w':'')+'" data-rcard="'+S.role[i]+'" style="--t1:'+A.C[S.role[i]][0]+'">'+A.icon(S.role[i])+'<b>'+esc(p.name)+'</b><span>'+WW.RN[S.role[i]]+(S.alive[i]||i===S.gm?'':' · đã chết')+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>'),'ms-over'); }
     if(showCard&&WW.RN[showCard]) h+=DD.modal(A.card(showCard,'big')+'<div class="ms-cb">'+(showTeams?'<button class="dd-b" data-teams="1">Các phe</button>':'')+'<button class="dd-b pri" data-close="1">Đóng</button></div>','ms-role');
     else if(showTeams) h+=DD.modal(teams(S),'ms-teams');
     patch(root,h); fitSeats(); placeSplash(); DD.setTimer(tmOn,S.deadline); tickView(S); }
@@ -303,7 +334,8 @@ const WWUI=(()=>{
     const ME=curApi?curApi.me():-1, lx=ME>=0&&WW.loveX(S)&&(S.lovers.includes(ME)||S.role[ME]==='cupid'), lc=A.TEAM.lovers;
     const lov=lx?'<section class="ms-tg" style="--t1:'+lc[0]+';--t2:'+lc[1]+'"><h4>'+A.TN.lovers+'</h4><p>Hai người yêu nhau ở hai phe khác nhau thành một phe riêng. Thắng khi trong làng chỉ còn hai người này sống sót.</p><div class="ms-tl">'+S.lovers.map(i=>'<span class="ms-tr on ms-lv"><i>❤</i><b>'+curApi.esc(NAME(S,i))+(i===ME?' (bạn)':'')+'</b></span>').join('')+'</div></section>':'';
     return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+lov+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
-  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
+  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready],[data-gm]'); if(!el) return; const D=el.dataset;
+    if('gm' in D){ if(isGM(S,ME)&&S.phase==='play') api.act({t:'next'}); return; }
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
     if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ DD.hint('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
     if(DD.dockClick(D,api,()=>live&&S.stage==='night')) return;
