@@ -833,6 +833,7 @@ const Table = (()=>{
     ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+4000, left-200));
   }
   function startGame(seats, mode){
+    if (seats[0]) seats[0].host=true;   // ghế đầu khi bắt đầu là chủ phòng (trước khi xáo chỗ)
     if (CFG.shuffleSeats!==false){ for(let i=seats.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [seats[i],seats[j]]=[seats[j],seats[i]]; } }
     const DL=ls.get('bg-diff')||'med'; seats.forEach(s=>{ if(s.bot&&!s.lvl) s.lvl=DL; });
     MODE=mode; S=newGameDice(seats.map((s,i)=>Object.assign({color:COLORS[i%COLORS.length]},s)), now()); S.v=1; ME=Math.max(0,S.seats.findIndex(p=>!p.bot&&p.pid===PID)); if(S.seats[ME]&&S.seats[ME].bot) ME=S.seats.findIndex(p=>!p.bot);

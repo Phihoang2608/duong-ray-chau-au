@@ -51,9 +51,10 @@ const WW=(()=>{
   function chosen(n){ try{ const L=typeof WWSET!=='undefined'&&WWSET.list(n); return Array.isArray(L)?fromList(n,L):null; }catch(e){ return null; } }
   function opts(){ try{ return typeof WWSET!=='undefined'&&WWSET.opts?WWSET.opts():{}; }catch(e){ return {}; } }
   function newGame(seats,t,prev,o){ const N=seats.length; o=o||opts();
-    const gm=o.gm&&N>=6?0:-1, P=N-(gm>=0?1:0);           // người làm quản trò ngồi ghế đầu (chủ phòng), không nhận vai
-    const pr=chosen(P)||mix(P), role=gm>=0?['gm',...pr]:pr;
-    const S={gid:Math.random().toString(36).slice(2,8),seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,
+    let gm=-1; if(o.gm&&N>=6){ gm=seats.findIndex(s=>s.host);            // chủ phòng làm quản trò, không nhận vai
+      if(gm<0&&prev&&prev.gm>=0&&prev.gm<N) gm=prev.gm; if(gm<0) gm=seats.findIndex(s=>!s.bot); if(gm<0) gm=0; }
+    const P=N-(gm>=0?1:0), pr=chosen(P)||mix(P), role=gm>=0?[...pr.slice(0,gm),'gm',...pr.slice(gm)]:pr;
+    const S={gid:Math.random().toString(36).slice(2,8),seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color,host:!!s.host})),N,
       role,role0:role.slice(),alive:seats.map(()=>true),night:1,stage:'night',step:'wolf',skip:false,deadline:0,nt:null,lastGuard:-1,heal:true,poi:true,
       seerLog:[],wwLog:[],notes:{},lovers:[],water:true,lastExile:-1,exiled:-1,noVote:{},revealed:{},rage:false,toughHit:-1,
       ready:{},votes:{},vres:null,vround:1,cands:null,hunt:-1,after:'',hDone:false,out:{},phase:'play',winner:-1,winners:[],winTeam:'',lg:[],turnAt:t};
