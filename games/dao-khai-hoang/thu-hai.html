@@ -1,6 +1,0 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Thử phòng 2 người</title>
-<style>body{margin:0;background:#222;display:flex;gap:10px;padding:8px;align-items:flex-start}iframe{border:2px solid #555;border-radius:14px;background:#000}</style></head><body>
-<script>const q=new URLSearchParams(location.search), c=q.get('c')||'KHT1', w1=+q.get('w1')||900, h1=+q.get('h1')||860, w2=+q.get('w2')||390, h2=+q.get('h2')||800;
-document.write('<iframe id="A" src="thu.html?who=A#mk-'+c+'" width="'+w1+'" height="'+h1+'"></iframe>');
-setTimeout(()=>{ const f=document.createElement('iframe'); f.id='B'; f.src='thu.html?who=B#p-'+c; f.width=w2; f.height=h2; document.body.appendChild(f); }, +q.get('d')||6000);
-</script></body></html>
