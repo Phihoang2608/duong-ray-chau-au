@@ -50,16 +50,17 @@ const WWSET=(()=>{
   #tb-box .msv-note{font-size:13px;color:rgba(255,255,255,.7);margin:6px 0 0;line-height:1.4}
   #tb-box .msv-g{font-size:12.5px;font-weight:800;letter-spacing:.02em;margin:10px 0 6px;color:var(--t1)}
   #tb-box .msv-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
-  #tb-box .msv-r{display:flex;align-items:center;gap:7px;padding:5px 6px 5px 5px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);min-width:0}
+  #tb-box .msv-r{display:grid;grid-template-columns:36px 1fr;grid-template-areas:'i n' 'i q';align-items:center;column-gap:7px;row-gap:3px;padding:6px 7px 6px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);min-width:0}
   #tb-box .msv-r.on{border-color:var(--t1);background:linear-gradient(135deg,color-mix(in srgb,var(--t1) 35%,transparent),rgba(0,0,0,.15))}
-  #tb-box .msv-r img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--t1)}
-  #tb-box .msv-r .nm{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.15;color:#fff;overflow:hidden;text-overflow:ellipsis}
+  #tb-box .msv-r img{grid-area:i;width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--t1)}
+  #tb-box .msv-r .nm{grid-area:n;min-width:0;font-size:13px;font-weight:700;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+  #tb-box .msv-r:not(:has(.msv-q,.msv-x)) .nm{grid-row:1/3}
   #tb-box .msv-r .nm small{display:block;font-weight:600;font-size:11.5px;color:rgba(255,255,255,.7)}
-  #tb-box .msv-q{display:flex;align-items:center;gap:3px;flex:none}
+  #tb-box .msv-q{grid-area:q;display:flex;align-items:center;gap:4px}
   #tb-box .msv-q button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:16px;line-height:1;padding:0;cursor:pointer}
   #tb-box .msv-q button:disabled{opacity:.3;cursor:default}
   #tb-box .msv-q i{min-width:16px;text-align:center;font-style:normal;font-weight:900;color:#ffd77a;font-size:14px}
-  #tb-box .msv-x{font-weight:900;color:#ffd77a;font-size:14px;flex:none;padding-right:4px}`;
+  #tb-box .msv-x{grid-area:q;font-weight:900;color:#ffd77a;font-size:14px}`;
   function css(){ if(document.getElementById('msv-css')) return; const s=document.createElement('style'); s.id='msv-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(n0){ css(); const v=load(), n=players(n0), mode=v.mode, L=mode==='rand'?[]:list(n), c=cnt(L), vill=Math.max(0,n-L.length);
