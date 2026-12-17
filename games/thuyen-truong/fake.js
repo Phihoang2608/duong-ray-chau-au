@@ -1,7 +1,7 @@
 /* TRANG THỬ: khách giả và chủ phòng giả chạy cùng trang, đi qua máy chủ MQTT thật, để thử phòng 2 người bằng 1 trình duyệt. Không đưa lên web chính. */
 (()=>{
   const st=document.createElement('div'); st.id='fk';
-  st.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99999;display:flex;gap:4px;flex-wrap:wrap;font:12px sans-serif';
+  st.style.cssText='position:fixed;right:2px;top:40%;z-index:99999;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:11px sans-serif;opacity:.85';
   const mk=(t,f)=>{ const b=document.createElement('button'); b.textContent=t; b.style.cssText='padding:4px 6px;border-radius:6px;border:1px solid #333;background:#ffe;color:#222'; b.onclick=f; st.appendChild(b); return b; };
   const lg=document.createElement('span'); lg.id='fk-log'; lg.style.cssText='background:#000a;color:#fff;padding:2px 6px;border-radius:6px;max-width:300px';
   const say=s=>{ lg.textContent=s; console.log('[fake]',s); };
