@@ -120,12 +120,24 @@ def head_block(path, title, desc, img, kind, extra=None, noindex=False):
            f'<meta property="og:image" content="{BASE + img}">', '<meta name="twitter:card" content="summary_large_image">',
            f'<meta name="twitter:title" content="{A(title)}">', f'<meta name="twitter:description" content="{A(desc)}">',
            f'<meta name="twitter:image" content="{BASE + img}">']
+    pre = '../' * path.count('/')
+    out += [f'<link rel="icon" href="{pre}favicon.ico" sizes="16x16 32x32 48x48">',
+            f'<link rel="icon" type="image/png" sizes="96x96" href="{pre}brand/favicon-96.png">',
+            f'<link rel="icon" type="image/png" sizes="192x192" href="{pre}brand/favicon-192.png">',
+            f'<link rel="image_src" href="{BASE + img}">',
+            f'<meta property="og:image:alt" content="{A(title)}">']
+    try:
+        from PIL import Image
+        iw, ih = Image.open(os.path.join(ROOT, img)).size
+        out += [f'<meta property="og:image:width" content="{iw}">', f'<meta property="og:image:height" content="{ih}">']
+    except Exception:
+        pass
     if extra: out += [ld(x) for x in extra]
     return '<!-- SEO:BEGIN -->\n' + '\n'.join(out) + '\n<!-- SEO:END -->'
 
 STRIP = [r'<!-- SEO:BEGIN -->.*?<!-- SEO:END -->\n?', r'<title>.*?</title>\n?', r'<meta\s+name="description"[^>]*>\n?',
          r'<meta\s+property="og:[^"]*"[^>]*>\n?', r'<meta\s+name="twitter:[^"]*"[^>]*>\n?', r'<link\s+rel="canonical"[^>]*>\n?',
-         r'<meta\s+name="robots"[^>]*>\n?']
+         r'<meta\s+name="robots"[^>]*>\n?', r'<link\s+rel="(?:shortcut )?icon"[^>]*>\n?', r'<link\s+rel="image_src"[^>]*>\n?']
 def apply(path, block):
     f = os.path.join(ROOT, path); s = open(f, encoding='utf-8').read()
     hd_end = s.lower().index('</head>'); head, rest = s[:hd_end], s[hd_end:]
@@ -154,17 +166,26 @@ def crumbs(items):
 
 pages = []
 # Trang chủ
-org = {'@type': 'Organization', 'name': BRAND, 'url': BASE,
-       'logo': {'@type': 'ImageObject', 'url': BASE + 'brand/icon-512.png', 'width': 512, 'height': 512},
-       'image': BASE + 'og.jpg'}
-site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND,
+ORG_ID = BASE + '#organization'
+org_full = {'@context': 'https://schema.org', '@type': 'Organization', '@id': ORG_ID, 'name': BRAND, 'url': BASE,
+       'alternateName': ['1 Ván', '1vanbgvn'],
+       'logo': {'@type': 'ImageObject', '@id': BASE + '#logo', 'url': BASE + 'brand/icon-512.png', 'width': 512, 'height': 512, 'caption': BRAND},
+       'image': {'@type': 'ImageObject', 'url': BASE + 'og.jpg', 'width': 1200, 'height': 630}}
+org = {'@type': 'Organization', '@id': ORG_ID, 'name': BRAND, 'url': BASE,
+       'logo': {'@type': 'ImageObject', 'url': BASE + 'brand/icon-512.png', 'width': 512, 'height': 512}}
+home_page = {'@context': 'https://schema.org', '@type': 'WebPage', '@id': BASE + '#webpage', 'url': BASE, 'name': None,
+             'inLanguage': 'vi', 'isPartOf': {'@id': BASE + '#website'}, 'about': {'@id': ORG_ID},
+             'primaryImageOfPage': {'@type': 'ImageObject', 'url': BASE + 'og.jpg', 'width': 1200, 'height': 630},
+             'image': BASE + 'og.jpg', 'thumbnailUrl': BASE + 'og.jpg'}
+site = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': BASE + '#website', 'name': BRAND,
         'alternateName': ['1vanboardgame', 'Một Ván Board Game', '1 Van Board Game', '1van', '1vanbgvn',
                           'board game online tiếng Việt', 'chơi board game online'],
-        'url': BASE, 'inLanguage': 'vi', 'publisher': org,
+        'url': BASE, 'inLanguage': 'vi', 'publisher': {'@id': ORG_ID},
         'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': BASE + '#{search_term_string}'},
                             'query-input': 'required name=search_term_string'}}
 faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
-apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, faq])); pages.append(('index.html', '1.0'))
+home_page['name'] = HUB_TITLE; home_page['description'] = HUB_DESC
+apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, org_full, home_page, faq])); pages.append(('index.html', '1.0'))
 for gid, (name, title, desc, players, genre, img, kw) in G.items():
     d = f'games/{gid}/'
     game = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': name, 'url': url(d + 'index.html'), 'description': desc,
@@ -209,7 +230,6 @@ open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDis
 f = os.path.join(ROOT, 'index.html'); s = open(f, encoding='utf-8').read()
 s = re.sub(r'<!-- SEOHUB:BEGIN -->.*?<!-- SEOHUB:END -->\n?', '', s, flags=re.S)
 s = s.replace('<h1 class="greet">', '<div class="greet">').replace('</b></h1>', '</b></div>', 1) if '<h1 class="greet">' in s else s
-cards = ''.join(f'<li><a class="sx-g" href="games/{gid}/index.html"><b>{A(v[0])}</b><span>{A(v[3])} người · {A(v[4])}</span></a><a class="sx-r" href="games/{gid}/luat.html">Luật chơi</a></li>' for gid, v in G.items())
 faqh = ''.join(f'<details><summary>{A(q)}</summary><p>{A(a)}</p></details>' for q, a in FAQ)
 sec = f'''<!-- SEOHUB:BEGIN -->
 <section class="seo-about" id="gioi-thieu">
@@ -218,13 +238,6 @@ sec = f'''<!-- SEOHUB:BEGIN -->
 .seo-about h1{{margin:0 0 8px;font-size:24px;color:var(--gold)}}
 .seo-about h2{{margin:20px 0 10px;font-size:19px;color:var(--cream)}}
 .seo-about p{{margin:0 0 8px}}
-.seo-about ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}}
-.seo-about li{{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-card);overflow:hidden}}
-.seo-about .sx-g{{flex:1;padding:9px 12px;color:var(--cream);text-decoration:none;display:flex;flex-direction:column}}
-.seo-about .sx-g span{{font-size:13px;color:var(--muted)}}
-.seo-about .sx-g:hover{{background:var(--bg-card-hover)}}
-.seo-about .sx-r{{display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--gold);text-decoration:none;border-left:1px solid var(--line)}}
-.seo-about .sx-r:hover{{background:var(--gold);color:#2a0d15}}
 .seo-about details{{border-top:1px solid var(--line);padding:8px 0}}
 .seo-about summary{{cursor:pointer;color:var(--cream);font-weight:bold}}
 .seo-about details p{{margin:6px 0 0}}
@@ -232,8 +245,6 @@ sec = f'''<!-- SEOHUB:BEGIN -->
 </style>
 <h1>{BRAND} – chơi board game online miễn phí với bạn bè</h1>
 <p>{BRAND} là nơi chơi board game và game bài online bằng tiếng Việt, ngay trên trình duyệt điện thoại hoặc máy tính, không cần cài đặt. Tạo phòng, gửi mã cho bạn bè là cùng ngồi vào bàn, hoặc chơi với máy khi chưa đủ người. Rảnh không? Làm 1 ván!</p>
-<h2>Các game đang có</h2>
-<ul>{cards}</ul>
 <h2>Câu hỏi thường gặp</h2>
 {faqh}
 </section>
