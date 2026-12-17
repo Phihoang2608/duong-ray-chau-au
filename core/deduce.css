@@ -746,7 +746,9 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
   body[data-th="ninja"].dd-slim .nj-r .nj-hand .njc{--w:76px}
   body[data-th="ninja"].dd-slim .nj-r>.nj-lgs{margin:0;flex:0 0 auto;justify-content:center}
   body[data-th="ninja"].dd-slim .nj-l{padding-right:calc(min(300px,26vw) + 22px)!important;box-sizing:border-box}
-  body[data-th="ninja"].dd-slim .nj-tb{max-width:min(calc((100vh - 300px)*1.78),100%)!important}
+  body[data-th="ninja"].dd-slim .nj-tb{max-width:min(calc((100vh - 290px)*1.78),100%)!important;margin-bottom:0!important}
+  body[data-th="ninja"].dd-slim .dd{max-width:none!important;padding-bottom:6px!important}
+  body[data-th="ninja"].dd-slim .dd-hd{margin-top:10px!important}
 }
 /* Đêm Ninja: nút toàn màn hình hiện luôn trên thanh trên cùng (máy không hỗ trợ thì ẩn) */
 body[data-th="ninja"].dd-slim .tb-top #tb-fs{display:inline-flex!important}
