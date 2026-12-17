@@ -27,40 +27,40 @@ const TTSET=(()=>{
   const title=bd=>bd.rand?'Map ngẫu nhiên':'Bảng '+esc(bd.key||bd.bg)+' – '+esc(bd.name)+(bd.mod?' (đã đổi chỗ cột)':'');
   const goalTxt=g=>g?`Ai có đủ <b>${g} xu</b> trước thì cả bàn chơi nốt vòng đó, rồi tính điểm cuối ván. Xong 4 cột vẫn kết thúc như thường.`:'Luật gốc: ai xong 4 cột trước thì cả bàn chơi nốt vòng đó.';
 
+  const P='html body #tb-screen #tb-box ';
   const CSS=`
-  #tb-box .tsm{margin:6px 0 4px}#tb-box .tsm-lb{font-weight:700;margin:10px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  #tb-box .tsm-lb small{font-weight:400;opacity:.75;font-size:13px;text-align:right}
-  #tb-box .tsm-seg{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:6px}
-  #tb-box .tsm-seg button,#tb-box .tsm-act button,#tb-box .tsm-goal button{min-height:42px;border-radius:12px;border:2px solid #d9c7a3;background:#fffaf0;color:#3b2a12;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}
-  #tb-box .tsm-seg button.on,#tb-box .tsm-goal button.on{background:#ff8a1e;border-color:#d96a00;color:#fff}
-  #tb-box .tsm-act{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:6px;margin-top:8px}
-  #tb-box .tsm-act .rnd{background:linear-gradient(180deg,#ffb347,#ff8a1e);border-color:#d96a00;color:#fff}
-  #tb-box .tsm-goal{display:grid;grid-template-columns:1.8fr repeat(5,1fr);gap:6px}
-  #tb-box .tsm-name{text-align:center;font-weight:700;margin:8px 0 4px}
-  #tb-box .tsm-map{position:relative;border-radius:16px;padding:8px;background:#3ea3cf center/cover no-repeat;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.18);max-width:420px;margin:0 auto}
-  #tb-box .tsm-map.bg-A{background-image:url(${AS}bg_A.jpg?v=2)}#tb-box .tsm-map.bg-B{background-image:url(${AS}bg_B.jpg?v=2)}#tb-box .tsm-map.bg-C{background-image:url(${AS}bg_C.jpg?v=1)}#tb-box .tsm-map.bg-D{background-image:url(${AS}bg_D.jpg?v=1)}#tb-box .tsm-map.bg-E{background-image:url(${AS}bg_E.jpg?v=1)}
-  #tb-box .tsm-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-  #tb-box .tsm-c{aspect-ratio:1.25;border-radius:9px;min-width:0}
-  #tb-box .tsm-c.sl{background:rgba(255,255,255,.55);border:2px dashed rgba(255,255,255,.95)}
-  #tb-box .tsm-c.bh{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);border:2px solid #ffc93c;padding:0;font:inherit;color:#1d2a4a;cursor:pointer}
-  #tb-box .tsm-c.bh.on{box-shadow:0 0 0 3px #ff8a1e}
-  #tb-box .tsm-b{display:flex;align-items:center;justify-content:center;gap:1px;font-size:13px;line-height:1;white-space:nowrap}
-  #tb-box .tsm-b img{width:17px;height:17px}#tb-box .tsm-b u{text-decoration:none;font-size:11px}#tb-box .tsm-b i{font-style:normal;opacity:.7}
-  #tb-box .tsm-b.pay b{color:#c62828}#tb-box .tsm-b.end{border-bottom:2px solid #ffc93c}
-  #tb-box .tsm-tip{font-size:14px;margin:6px 0 0;text-align:center}
-  #tb-box .tsm-note{font-size:13.5px;opacity:.85;margin:6px 0 0;line-height:1.4}
-  #tb-box .tsm-ro{font-size:13px;opacity:.75;text-align:center;margin:4px 0 0}
-  @media(max-width:420px){#tb-box .tsm-seg{grid-template-columns:repeat(3,1fr)}#tb-box .tsm-seg button:first-child{grid-column:span 3}
-    #tb-box .tsm-goal{grid-template-columns:repeat(5,1fr)}#tb-box .tsm-goal button:first-child{grid-column:span 5}
-    #tb-box .tsm-act{grid-template-columns:1fr 1fr}#tb-box .tsm-b{font-size:11.5px}#tb-box .tsm-b img{width:14px;height:14px}}`;
+  ${P}.tsm-lb small{font-weight:400;opacity:.8;font-size:13px;text-align:right;color:#fff}
+  ${P}.tsm-seg,${P}.tsm-goal{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:6px}
+  ${P}.tsm-act{display:grid;grid-template-columns:1.7fr 1.3fr 1fr 1fr;gap:6px;margin-top:10px}
+  ${P}.tsm-seg button,${P}.tsm-act button,${P}.tsm-goal button{min-width:0!important;width:100%!important;height:42px!important;padding:0 6px!important;margin:0!important;border-radius:12px!important;border:1.5px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+  ${P}.tsm-seg button.on,${P}.tsm-goal button.on{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border-color:transparent!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important}
+  ${P}.tsm-act button.rnd{background:linear-gradient(#ffb347,#ff8a1e)!important;border-color:transparent!important;color:#fff!important}
+  ${P}.tsm-name{text-align:center;font-weight:800;margin:10px 0 6px;color:#fff}
+  ${P}.tsm-map{position:relative;border-radius:16px;padding:8px;background:#3ea3cf center/cover no-repeat;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.25);max-width:400px;margin:0 auto}
+  ${P}.tsm-map.bg-A{background-image:url(${AS}bg_A.jpg?v=2)}${P}.tsm-map.bg-B{background-image:url(${AS}bg_B.jpg?v=2)}${P}.tsm-map.bg-C{background-image:url(${AS}bg_C.jpg?v=1)}${P}.tsm-map.bg-D{background-image:url(${AS}bg_D.jpg?v=1)}${P}.tsm-map.bg-E{background-image:url(${AS}bg_E.jpg?v=1)}
+  ${P}.tsm-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  ${P}.tsm-c{aspect-ratio:1.3;border-radius:9px;min-width:0}
+  ${P}.tsm-c.sl{background:rgba(255,255,255,.5);border:2px dashed rgba(255,255,255,.95)}
+  ${P}button.tsm-c.bh{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;background:rgba(255,255,255,.95)!important;border:2px solid #ffc93c!important;border-radius:9px!important;padding:0!important;color:#1d2a4a!important;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
+  ${P}button.tsm-c.bh.on{box-shadow:0 0 0 3px #ff8a1e!important}
+  ${P}.tsm-b{display:flex;align-items:center;justify-content:center;gap:1px;font-size:13px;line-height:1;white-space:nowrap;color:#1d2a4a}
+  ${P}.tsm-b b{color:#1d2a4a!important;font-weight:800}
+  ${P}.tsm-b img{width:17px;height:17px;margin:0}${P}.tsm-b u{text-decoration:none;font-size:11px;font-weight:700}${P}.tsm-b i{font-style:normal;opacity:.7}
+  ${P}.tsm-b.pay b{color:#c62828!important}${P}.tsm-b.end{border-bottom:2px solid #f0a53a}
+  ${P}.tsm-tip{font-size:14px;margin:8px 0 0;text-align:center;color:#fff;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}
+  ${P}.tsm-note{font-size:13.5px;opacity:.9;margin:8px 0 0;line-height:1.45;color:#fff}
+  ${P}.tsm-gap{height:6px}
+  @media(max-width:430px){${P}.tsm-seg{grid-template-columns:repeat(3,1fr)}${P}.tsm-seg button:first-child{grid-column:span 3}
+    ${P}.tsm-goal{grid-template-columns:repeat(5,1fr)}${P}.tsm-goal button:first-child{grid-column:span 5}
+    ${P}.tsm-act{grid-template-columns:1fr 1fr}${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}`;
   function css(){ if(document.getElementById('tsm-css')) return; const s=document.createElement('style'); s.id='tsm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load(), bd=v.bd, cur=bd.rand?'R':(bd.key||'');
-    return `<div class="tsm"><div class="tsm-lb">Bản đồ<small>Bấm Xáo map đến khi ưng</small></div>
+    return `<div class="br-sec tsm"><div class="br-lb tsm-lb">Bản đồ<small>Bấm Xáo map đến khi ưng</small></div>
       <div class="tsm-seg">${[['R','🎲 Ngẫu nhiên'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E']].map(([k,t])=>`<button type="button" data-tsk="${k}" class="${cur===k?'on':''}">${t}</button>`).join('')}</div>
       <div class="tsm-name">${title(bd)}</div>${preview(bd,true)}
       <div class="tsm-act"><button type="button" class="rnd" data-tsa="new">🎲 Xáo map khác</button><button type="button" data-tsa="flip">⇆ Xoay map</button><button type="button" data-tsa="l" aria-label="Dời các cột sang trái">◀ Dời</button><button type="button" data-tsa="r" aria-label="Dời các cột sang phải">Dời ▶</button></div>
-      <div class="tsm-lb">Điểm thắng</div>
+      </div><div class="br-sec tsm"><div class="br-lb tsm-lb">Điểm thắng<small>Chọn số xu để vào vòng cuối</small></div>
       <div class="tsm-goal">${GOALS.map(g=>`<button type="button" data-tsg="${g}" class="${v.goal===g?'on':''}">${g?g:'Luật gốc'}</button>`).join('')}</div>
       <p class="tsm-note">${goalTxt(v.goal)}</p></div>`; }
   function bind(box,n,redraw){
@@ -76,6 +76,6 @@ const TTSET=(()=>{
   /* gửi cho người trong phòng xem, và phần chỉ xem của họ */
   const share=()=>load();
   function view(d){ css(); if(!d||!TT.okBd(d.bd)) return ''; const g=GOALS.includes(+d.goal)?+d.goal:0;
-    return `<div class="tsm"><div class="tsm-lb">Map chủ phòng đang chọn<small>${g?'Thắng: '+g+' xu':'Luật gốc'}</small></div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}<p class="tsm-note">${goalTxt(g)}</p></div>`; }
+    return `<div class="br-sec tsm"><div class="br-lb tsm-lb">Map chủ phòng đang chọn<small>${g?'Thắng: '+g+' xu':'Luật gốc'}</small></div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}<p class="tsm-note">${goalTxt(g)}</p></div>`; }
   return {get,html,bind,share,view};
 })();
