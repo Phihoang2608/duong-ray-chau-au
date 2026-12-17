@@ -34,11 +34,13 @@ const DD=(()=>{
     }
   }
   function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1';
+    if(document.getElementById('dd-fab')) return;
     const fab=document.createElement('button'); fab.id='dd-fab'; fab.className='dd-fab'; fab.setAttribute('aria-label','Chat & Thoại'); fab.title='Chat & Thoại';
     fab.innerHTML=IC.chat+'<span class="dot" id="dd-fab-dot" style="display:none"></span>';
     document.body.appendChild(fab);
-    fab.onclick=e=>{ e.stopPropagation(); dk.classList.toggle('open'); };
-    document.addEventListener('click',e=>{ if(!dk.contains(e.target)&&e.target!==fab&&!fab.contains(e.target)) dk.classList.remove('open'); });
+    const cur=()=>document.querySelector('.dd-dock');
+    fab.onclick=e=>{ e.stopPropagation(); const d=cur(); if(d) d.classList.toggle('open'); };
+    document.addEventListener('click',e=>{ const d=cur(); if(d&&!d.contains(e.target)&&e.target!==fab&&!fab.contains(e.target)) d.classList.remove('open'); });
   }
   function sky(svg){ const s=document.getElementById('dd-sky'); if(s&&s.getAttribute('data-k')!==svg.k){ s.setAttribute('data-k',svg.k); const old=s.querySelector('svg'); if(old) old.remove(); s.insertAdjacentHTML('afterbegin',svg.h); } }
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';

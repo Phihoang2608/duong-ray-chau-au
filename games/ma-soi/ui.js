@@ -68,13 +68,23 @@ const WWUI=(()=>{
     const nm=sel.map(i=>esc(NAME(S,i))).join(', '), ok=sel.length===a.m;
     let h='<h4>'+esc(a.ttl)+'</h4>';
     if(a.k==='witch'){ const V=S.nt.victims.filter(v=>v>=0);
-      h+='<p>'+(V.length?'Đêm nay <b>'+V.map(v=>esc(NAME(S,v))).join(' và ')+'</b> bị Ma Sói cắn.':'Đêm nay Ma Sói không cắn ai.')+' Mỗi đêm chỉ dùng được một bình.</p><p class="ms-pt">Bình cứu: <b>'+(S.heal?'còn':'hết')+'</b> · Bình độc: <b>'+(S.poi?'còn':'hết')+'</b></p>';
+      h+='<p>'+(V.length?'Đêm nay <b>'+V.map(v=>esc(NAME(S,v))).join(' và ')+'</b> bị Ma Sói cắn.':'Đêm nay Ma Sói không cắn ai.')+' Mỗi đêm chỉ dùng được một bình.</p><div class="ms-pots"><span class="ms-pot h'+(S.heal?'':' off')+'"><i></i>Bình cứu<b>'+(S.heal?'còn':'đã dùng')+'</b></span><span class="ms-pot p'+(S.poi?'':' off')+'"><i></i>Bình độc<b>'+(S.poi?'còn':'đã dùng')+'</b></span></div>';
       if(S.poi) h+='<p>Muốn đầu độc ai thì chạm chọn người đó.'+(nm?' Đã chọn: <b>'+nm+'</b>':'')+'</p>';
       h+='<div class="dd-bt">'+(S.heal?V.map(v=>'<button class="dd-b grn" data-heal="'+v+'">Cứu '+esc(NAME(S,v))+'</button>').join(''):'')
         +(S.poi?'<button class="dd-b pri" data-go="1" '+(ok?'':'disabled')+'>Đầu độc</button>':'')+'<button class="dd-b" data-skip="1">Bỏ qua</button></div>';
       return DD.pn(h); }
     h+='<p>'+esc(a.txt)+(nm?' Đã chọn: <b>'+nm+'</b>':'')+'</p><div class="dd-bt"><button class="dd-b pri" data-go="1" '+(ok?'':'disabled')+'>'+esc(a.go)+'</button>'+(a.skip?'<button class="dd-b" data-skip="1">'+esc(a.skip)+'</button>':'')+'</div>';
     return DD.pn(h); }
+
+  /* thứ tự các bước: đêm (theo vai có trong ván) và ngày */
+  const SN={cupid:'Thần Tình Yêu',wolf:'Bầy Sói',wolf2:'Sói nổi điên',wolfwitch:'Phù Thủy Sói',seer:'Tiên Tri',guard:'Bảo Vệ',witch:'Phù Thủy',priest:'Linh Mục',oldwoman:'Bà Già'};
+  const SI={cupid:'cupid',wolf:'wolf',wolf2:'wolfcub',wolfwitch:'wolfwitch',seer:'seer',guard:'guard',witch:'witch',priest:'priest',oldwoman:'oldwoman'};
+  function track(S){ if(S.phase==='over') return ''; let L=[], cur=-1, ttl;
+    if(S.stage==='night'){ ttl='Đêm '+S.night+' · thứ tự gọi';
+      L=(S.steps||[]).filter(s=>!(s==='cupid'&&S.night>1)&&!(s==='wolf2'&&!(S.nt&&S.nt.rage))).map(s=>({k:s,n:SN[s],ic:SI[s]})); cur=L.findIndex(x=>x.k===S.step); }
+    else { ttl='Ngày '+S.night; L=[{k:'talk',n:'Bàn luận',ic:''},{k:'vote',n:S.vround>1?'Bỏ phiếu lại':'Bỏ phiếu',ic:''}]; if(S.stage==='hunter') L.push({k:'hunter',n:'Thợ Săn bắn',ic:'hunter'}); cur=L.findIndex(x=>x.k===S.stage); }
+    if(!L.length) return '';
+    return '<div class="ms-trk"><small>'+ttl+'</small><ol>'+L.map((x,j)=>'<li class="'+(j<cur?'d':j===cur?'c':'')+'">'+(x.ic&&WW.RN[x.ic]?A.icon(x.ic):'<i class="'+x.k+'"></i>')+'<span>'+x.n+'</span></li>').join('')+'</ol></div>'; }
 
   /* điều mình biết riêng: kết quả soi, ghi chú của quản trò */
   function notes(S,ME,esc){ if(ME<0) return ''; const L=[];
@@ -121,7 +131,7 @@ const WWUI=(()=>{
     const seats=S.seats.map((p,i)=>{ const pp=pos(i), cl=['e'+pp.e];
       const t0=dieT[ak+':'+i], el=t0==null?-1:now-t0, fresh=el>=0&&el<HIT, fx=el>=0&&el<DIE;
       const dead=!S.alive[i]&&!fresh, v=vis(S,ME,i), r=S.role[i], can=!!(a&&a.pick&&a.pick(i));
-      if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel');
+      if(i===ME) cl.push('me'); if(dead) cl.push('dead'); if(can) cl.push('can'); if(sel.includes(i)) cl.push('sel'); if(a&&a.k==='witch'&&S.nt.victims.includes(i)) cl.push('bit');
       if(fx) cl.push('hit'); if(S.stage==='hunter'&&S.hunt===i) cl.push('act'); if(v&&!can) cl.push('rv');
       const tm=v?WW.teamOf(r):'', col=v?A.TEAM[tm]:null;
       const img=v?'assets/roles/'+r+'.webp?v=5':A.UNK;
@@ -135,6 +145,7 @@ const WWUI=(()=>{
       if(v&&i!==ME) tg.push('<i class="rl" data-rcard="'+r+'" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
       if(seen[i]) tg.push({w:'<i class="wf">Là Sói</i>',v:'<i class="ok">Không phải Sói</i>',s:'<i class="wf">Tiên Tri!</i>',n:'<i class="ok">Không phải Tiên Tri</i>'}[seen[i]]);
       if(vc[i]) tg.push('<i class="vt"><u>'+vc[i]+'</u> phiếu</i>');
+      if(a&&a.k==='witch'&&S.nt.victims.includes(i)) tg.push('<i class="wf">Bị Sói cắn</i>');
       if(S.exiled===i&&S.alive[i]) tg.push('<i class="ex">Bị đuổi</i>');
       if(S.noVote[i]&&S.alive[i]) tg.push('<i class="ex">Mất phiếu</i>');
       const o=S.out[i], fk=fx&&o?(FX[o.how]||'night'):'';
@@ -143,7 +154,7 @@ const WWUI=(()=>{
         +DD.av(S,i,esc)+bd.join('')
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
     /* giữa bàn: trăng hoặc mặt trời, số đêm/ngày */
-    const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b></div>';
+    const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b>'+(S.phase==='over'?'':'<small>Còn '+S.alive.filter(Boolean).length+'/'+N+' người</small>')+'</div>';
     return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
 
   /* hiệu ứng năng lực: chỉ người được biết mới thấy */
@@ -232,7 +243,7 @@ const WWUI=(()=>{
     const spx=splash(S,esc);
     h+='<div class="nj-bns">'+banner(S,ME,a,over,!!spx||vrOn(S))+'</div>';
     h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,a)+'</div><div class="nj-r">';
-    h+=panel(S,ME,a,esc);
+    h+=panel(S,ME,a,esc)+track(S);
     if(meRole&&!over){ const tm=WW.seatTeam(S,ME), c=A.TEAM[tm];
       h+='<div class="nj-hand ms-me"><b>Vai của bạn</b><div><button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button></div></div>'; }
     h+='<div class="nj-lgs"><button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button>'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';

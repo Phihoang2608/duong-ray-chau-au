@@ -289,3 +289,26 @@ body.ms-skin .nj-bns>.nj-bn{position:absolute!important;left:0;right:0;top:0;mar
 
 /* Đợt 8c: thanh thông báo nhường chỗ khi mở bảng */
 #tb-game:has(.dd-md) .nj-pxs .ms-px{display:none!important}
+/* ===== bổ sung 12/2026: thứ tự đêm, bình thuốc, người bị cắn, số người còn sống ===== */
+.ms-st>.lab>b>span.me{margin-left:4px}
+.ms-cen small{display:block;margin-top:2px;font:400 clamp(10px,1.5cqi,13px) "Times New Roman",serif;color:#f3e2b8;opacity:.6;text-shadow:0 1px 4px #000}
+.ms-trk{margin:8px 4px 6px;padding:8px 10px 9px;border-radius:12px;background:linear-gradient(180deg,#1c1008e6,#0e0804e6);border:1px solid #b8862e88;box-shadow:0 3px 10px #0008}
+.ms-trk>small{display:block;font-size:11.5px;letter-spacing:.4px;color:#e9cf93;opacity:.75;margin:0 0 6px}
+.ms-trk ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.ms-trk li{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;font-size:12px;color:#f3e6c6;background:#ffffff0d;border:1px solid #ffffff1f;opacity:.62;transition:all .3s}
+.ms-trk li .wwi,.ms-trk li>i{width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#3a2a14 center/60% no-repeat}
+.ms-trk li>i.talk{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f3d89a'%3E%3Cpath d='M4 4h16v11H8l-4 4z'/%3E%3C/svg%3E")}
+.ms-trk li>i.vote{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f3d89a'%3E%3Cpath d='M5 10h14v10H5zM9 3h6v6H9z'/%3E%3C/svg%3E")}
+.ms-trk li.d{opacity:.42;text-decoration:line-through;text-decoration-color:#e9cf9388}
+.ms-trk li.c{opacity:1;color:#1a0e04;font-weight:700;background:linear-gradient(180deg,#ffe39a,#d9a645);border-color:#fff2c0;box-shadow:0 0 0 2px #ffd97855,0 0 14px #ffd97866}
+body[data-ms="night"] .ms-trk li.c{background:linear-gradient(180deg,#cfe0ff,#7f9be0);border-color:#e8f0ff;box-shadow:0 0 0 2px #9ab8ff55,0 0 14px #9ab8ff66}
+.ms-pots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.ms-pot{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;font-size:12.5px;color:#fff;border:1px solid #ffffff55}
+.ms-pot i{width:20px;height:20px;border-radius:50%;background:center/70% no-repeat;box-shadow:inset 0 0 0 1px #fff6}
+.ms-pot b{font-weight:700;margin-left:2px}
+.ms-pot.h{background:linear-gradient(180deg,#2f8a55,#155232)}.ms-pot.h i{background-color:#7be0a2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23104a2a'%3E%3Cpath d='M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z'/%3E%3C/svg%3E")}
+.ms-pot.p{background:linear-gradient(180deg,#7a2a8a,#3e0f4a)}.ms-pot.p i{background-color:#d79be8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233e0f4a'%3E%3Ccircle cx='12' cy='10' r='7'/%3E%3Crect x='8' y='15' width='8' height='6' rx='1'/%3E%3C/svg%3E")}
+.ms-pot.off{filter:grayscale(1) brightness(.7);opacity:.7}
+.ms-st.bit .ms-av{box-shadow:0 0 0 3px #e2484e,0 0 20px 6px #e2484e99,0 6px 12px #000c;animation:msbit 1.4s ease-in-out infinite}
+@keyframes msbit{50%{box-shadow:0 0 0 3px #ff7a7e,0 0 28px 10px #e2484ebb,0 6px 12px #000c}}
+body.dd-slim .nj-r .ms-trk{margin:6px 4px}
