@@ -72,7 +72,7 @@ const NJUI=(()=>{
     const tx=x=>x.k==='house'?'Nhà của <b>'+esc(NAME(S,x.to))+'</b>: '+hn(x.h):x.k==='card'?'Lá Ninja của <b>'+esc(NAME(S,x.to))+'</b>: '+esc(NJ.cardName(x.card)):x.k==='token'?'Token của <b>'+esc(NAME(S,x.to))+'</b>: '+x.v+' điểm':x.k==='got'?'Bạn nhận token '+x.v+' điểm':x.k==='gd'?'Chồng bài bỏ: '+x.cards.map(c=>esc(NJ.cardName(c))).join(', '):'';
     return '<details class="dd-lg" open><summary>Điều bạn biết (riêng bạn)</summary>'+L.slice().reverse().map(x=>'<p>'+tx(x)+'</p>').join('')+'</details>'; }
 
-  const flyT={}, slT={}; let prevAl=null, swTm=null; const HIT=1400, SWL=3000;
+  const flyT={}, slT={}, tfT={}; let prevAl=null, swTm=null; const HIT=1400, SWL=3000;
   function table(S,ME,esc,km,T,showAll){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night';
     /* Hệ thống bố cục bàn chữ nhật — hỗ trợ 4..10 người.
@@ -144,6 +144,12 @@ const NJUI=(()=>{
     /* Người đã chết: vệt máu ở lại trên chùa (không mất sau hiệu ứng chém), tới hết vòng */
     if(S.stage!=='draft1'&&S.stage!=='draft2') slashH+=S.seats.map((p,i)=>{ if(S.alive[i]) return ''; const t0=slT[ak+':'+i]; if(t0!=null&&now-t0<=SWL) return ''; const pp=rectPos(i);
       return '<img class="nj-bl keep" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%"><u class="nj-dt" data-v="'+i+'" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%">Đã chết</u>'; }).join('');
+    /* Hết vòng: phi tiêu (úp, không số) bay từ giữa bàn vào chùa từng người được thưởng token Honor, rồi nằm lại trên chùa tới hết vòng */
+    if((S.stage==='reveal'||S.stage==='between')&&S.res&&S.res.gain){
+      const gk=ak+':tf'; if(tfT[gk]==null) tfT[gk]=now; const el=now-tfT[gk];
+      Object.keys(S.res.gain).map(Number).sort((a,b)=>((a-base+N)%N)-((b-base+N)%N)).forEach((i,k)=>{ const pp=rectPos(i);
+        slashH+='<img class="nj-tf" data-an="1" data-v="'+i+'" data-k="tf" src="'+A.SHUB+'" alt="" draggable="false" style="--ex:'+pp.x.toFixed(1)+'%;--ey:'+pp.y.toFixed(1)+'%;left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%;animation-delay:'+(900+k*260-el)+'ms">'; });
+    }
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
     clearTimeout(swTm); if(pend<1e9) swTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },pend+30);
@@ -356,6 +362,13 @@ const NJUI=(()=>{
       const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
+    const pl=r.querySelector('.nj-pile');
+    r.querySelectorAll('.nj-tf').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; let a=[r.offsetWidth/2,r.offsetHeight/2];
+      if(pl){ const b=pl.getBoundingClientRect(); a=[(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; }
+      const ex=v[0]+24*s, ey=v[1]-36*s;
+      el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px');
+      el.style.setProperty('--ex',ex.toFixed(1)+'px'); el.style.setProperty('--ey',ey.toFixed(1)+'px');
+      el.style.left=ex.toFixed(1)+'px'; el.style.top=ey.toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); });
     r.querySelectorAll('.nj-bl,.nj-ht,.nj-ou,.nj-mr,.nj-dt').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
