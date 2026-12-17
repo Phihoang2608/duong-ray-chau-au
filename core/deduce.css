@@ -780,5 +780,5 @@ body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 @keyframes njdtin{from{opacity:0;filter:blur(2px)}to{opacity:.72;filter:none}}
 .nj-st.me:not(.act):not(.can):not(.sel) .av{border-color:transparent;box-shadow:none}
 /* Đêm Ninja: hết vòng, phi tiêu úp bay từ giữa bàn vào chùa người được thưởng token */
-.nj-tf{position:absolute;width:30px;height:auto;z-index:6;pointer-events:none;transform:translate(-50%,-50%) scale(var(--s,1));filter:drop-shadow(0 2px 3px #000c) drop-shadow(0 0 5px #ffd978aa);animation:njtf 1.15s cubic-bezier(.3,.7,.3,1) both}
+.nj-tf{position:absolute;width:30px;height:auto;z-index:75;pointer-events:none;transform:translate(-50%,-50%) scale(var(--s,1));filter:drop-shadow(0 2px 3px #000c) drop-shadow(0 0 5px #ffd978aa);animation:njtf 1.15s cubic-bezier(.3,.7,.3,1) both}
 @keyframes njtf{0%{left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(calc(var(--s,1)*.4)) rotate(0deg);opacity:0}12%{opacity:1}75%{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.35)) rotate(900deg)}100%{left:var(--ex);top:var(--ey);transform:translate(-50%,-50%) scale(var(--s,1)) rotate(1080deg);opacity:1}}

@@ -148,7 +148,7 @@ const NJUI=(()=>{
     if((S.stage==='reveal'||S.stage==='between')&&S.res&&S.res.gain){
       const gk=ak+':tf'; if(tfT[gk]==null) tfT[gk]=now; const el=now-tfT[gk];
       Object.keys(S.res.gain).map(Number).sort((a,b)=>((a-base+N)%N)-((b-base+N)%N)).forEach((i,k)=>{ const pp=rectPos(i);
-        slashH+='<img class="nj-tf" data-an="1" data-v="'+i+'" data-k="tf" src="'+A.SHUB+'" alt="" draggable="false" style="--ex:'+pp.x.toFixed(1)+'%;--ey:'+pp.y.toFixed(1)+'%;left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%;animation-delay:'+(900+k*260-el)+'ms">'; });
+        slashH+='<img class="nj-tf" data-an="1" data-v="'+i+'" data-k="tf" src="'+A.SHUB+'" alt="" draggable="false" style="--ex:'+pp.x.toFixed(1)+'%;--ey:'+pp.y.toFixed(1)+'%;left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%;animation-delay:'+(1100+k*260-el)+'ms">'; });
     }
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
@@ -364,7 +364,9 @@ const NJUI=(()=>{
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
     const pl=r.querySelector('.nj-pile');
     r.querySelectorAll('.nj-tf').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; let a=[r.offsetWidth/2,r.offsetHeight/2];
-      if(pl){ const b=pl.getBoundingClientRect(); a=[(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; }
+      /* Bay ra từ huy hiệu Nhà thắng trên thanh báo giữa màn hình; không có thanh báo thì từ chồng bài giữa bàn */
+      const src=document.querySelector('#dd-nj .nj-px .tx>em')||pl;
+      if(src){ const b=src.getBoundingClientRect(); if(b.width) a=[(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; }
       const ex=v[0]+24*s, ey=v[1]-36*s;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px');
       el.style.setProperty('--ex',ex.toFixed(1)+'px'); el.style.setProperty('--ey',ey.toFixed(1)+'px');
