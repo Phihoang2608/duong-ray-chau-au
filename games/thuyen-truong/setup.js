@@ -15,7 +15,7 @@ const TTSET=(()=>{
   function chip(b){ if(!b) return '';
     const m={coin:`${C}<b>${b.n}</b>`,map:MP,xy:`<b>${b.x}</b><i>›</i><b>${b.y}</b>${C}`,perCol:`${C}<b>${b.n}/cột</b>`,perDiff:`${C}<b>${b.n}/khác</b>`,
       pay:`${C}<b>−${b.n}</b>`,eqMap:`<b>=</b>${MP}`,neFlip:`<b>≠</b><u>lật</u>`,eqNew:`<b>=</b><u>+thẻ</u>`,endEq:`<b>=</b>${C}<b>${b.n}</b>`,endNe:`<b>≠</b>${C}<b>${b.n}</b>`};
-    return `<span class="tsm-b${b.k==='pay'?' pay':''}${b.k==='endEq'||b.k==='endNe'?' end':''}">${m[b.k]||''}</span>`; }
+    return `<span class="tsm-b${b.k==='perCol'||b.k==='perDiff'?' st':''}${b.k==='pay'?' pay':''}${b.k==='endEq'||b.k==='endNe'?' end':''}">${m[b.k]||''}</span>`; }
   function preview(bd,tap){
     const top=bd.cols.some(c=>c.b&&c.r+c.n>=5), rows=top?6:5; let h='';
     for(let r=rows-1;r>=0;r--) bd.cols.forEach((c,i)=>{
@@ -53,7 +53,10 @@ const TTSET=(()=>{
   ${P}.tsv .tsm-lb small b{color:var(--th-acc,#ffd77a)}
   ${P}.tsm-note{font-size:13.5px;opacity:.9;margin:8px 0 0;line-height:1.45;color:#fff}
   ${P}.tsm-gap{height:6px}
-  @media(max-width:430px){${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}`;
+  @media(max-width:430px){${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}
+  ${P}button.tsm-c.bh{container-type:inline-size;overflow:hidden}
+  ${P}.tsm-b{font-size:clamp(8px,27cqi,13px)}${P}.tsm-b img{width:1.25em;height:1.25em}${P}.tsm-b u{font-size:.85em}
+  ${P}.tsm-b.st{flex-direction:column;gap:0;font-size:clamp(8px,22cqi,13px)}${P}.tsm-b.st img{width:1.15em;height:1.15em}`;
   function css(){ if(document.getElementById('tsm-css')) return; const s=document.createElement('style'); s.id='tsm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load(), bd=v.bd, cur=bd.rand?'R':(bd.key||'');
