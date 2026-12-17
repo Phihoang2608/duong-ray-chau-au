@@ -755,7 +755,8 @@ body[data-th="ninja"].dd-slim .tb-top #tb-fs{display:inline-flex!important}
 body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 /* Đêm Ninja: Điệp Viên / Pháp Sư xem bài, có đếm ngược */
 .nj-pk{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:6px 0 4px}
-.nj-pk figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:njhf .6s both}
+.nj-pk figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:njpkin .6s both}
+@keyframes njpkin{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
 .nj-pk figure+figure{animation-delay:.25s}
 .nj-pk img{width:92px;height:auto;filter:drop-shadow(0 4px 6px #0008)}
 .nj-pk .njc{--w:92px}
