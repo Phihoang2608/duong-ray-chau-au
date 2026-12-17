@@ -37,9 +37,9 @@ const TTUI=(()=>{
     const C=`<img src="${AS}coin.svg" alt="">`;
     const m={coin:`<span class="bn">${C}<b>${b.n}</b></span>`,
       map:`<span class="bn"><img src="${AS}treasure.png?v=7" alt=""></span>`,
-      xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>›</i><b>${b.y}</b><span class="c2">${C}${C}</span></span>`,
-      perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
-      perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
+      xy:`<span class="bn xy"><b>${b.x}</b><i>›</i><b>${b.y}</b>${C}</span>`,
+      perCol:`<span class="bn lg">${C}<b>${b.n}/cột</b></span>`,
+      perDiff:`<span class="bn lg">${C}<b>${b.n}/khác</b></span>`,
       pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
       eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.png?v=7" alt=""></span>`,
       neFlip:`<span class="bn"><b>≠</b><u>lật</u></span>`,
@@ -49,7 +49,8 @@ const TTUI=(()=>{
     return m[b.k]||''; };
 
   function chips(S,ME,view){
-    return `<div class="tt-chips" style="--n:${S.N}">`+S.seats.map((p,i)=>{
+    const N=S.seats.length, st=ME>=0&&ME<N?ME:0, ord=S.seats.map((_,k)=>(st+k)%N);   // người đang xem đứng đầu, giữ thứ tự lượt phía sau
+    return `<div class="tt-chips" style="--n:${S.N}">`+ord.map(i=>{ const p=S.seats[i];
       const act=S.phase==='play'&&S.turn===i, dn=G.doneCount(S,i), pk=S.endBy===i;
       return `<button class="chip${act?' act':''}${i===view?' view':''}${i===ME?' me':''}" data-v="${i}" data-seat="${i}">
         <span class="cav">${api.avatar(p.name,i)}</span>
@@ -84,9 +85,9 @@ const TTUI=(()=>{
       <div class="cinfo"><h3>${G.NAME[f]}</h3><p>${G.TXT[f]}</p><span class="bag"><img src="${AS}bag.svg" alt="">Còn ${S.bag.length} thẻ trong túi</span></div></div>`; }
 
   function finalPanel(S,ME){
-    const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total));
+    const ws=S.winners||[], rows=S.seats.map((p,i)=>({p,i,f:S.final[i]})).sort((a,b)=>(a.f.lose-b.f.lose)||(b.f.total-a.f.total)||(ws.includes(b.i)-ws.includes(a.i)));
     return `<div class="tt-end"><h2>${ws.length>1?'Hoà! Cùng thắng':'Thuyền trưởng chiến thắng'}</h2>
-      <p class="champ">${ws.map(i=>api.esc(S.seats[i].name)).join(' và ')} ${ws.includes(ME)?'— là bạn!':''}</p>
+      <p class="champ">${ws.map(i=>api.esc(S.seats[i].name)).join(' và ')} ${ws.includes(ME)?'— là bạn!':''}</p>${S.tieMap?`<p class="tie">Bằng điểm: người giữ Bản Đồ Kho Báu thắng.</p>`:''}
       <div class="rank">`+rows.map(o=>`<div class="rk${ws.includes(o.i)?' w':''}${o.i===ME?' me':''}">
         <div class="rh"><b class="tot">${o.f.total}</b><span>${ws.includes(o.i)?'👑 ':''}${api.esc(o.p.name)}${o.p.bot?' 🤖':''}</span></div>
         <ul><li><span>Xu đang có</span><i>${o.f.base}</i></li>`+o.f.rows.map(r=>`<li><span>${r.txt}</span><i class="${r.v<0?'neg':''}">${r.v>0?'+':''}${r.v}</i></li>`).join('')+
