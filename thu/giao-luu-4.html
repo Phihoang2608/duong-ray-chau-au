@@ -53,6 +53,6 @@ async function report(){ const rows=[]; for(let i=0;i<4;i++){ const R=FR[i].cont
     const nm=(R.members[q.id]||{}).name||'?'; let lc=0; st.forEach(r=>{ if(r.type==='local-candidate') lc++; }); parts.push(nm+':'+q.pc.connectionState+'/'+q.pc.signalingState+'/'+q.pc.iceGatheringState+'/ứng viên '+lc+' '+' tiếng '+Math.round(a/1024)+'KB hình '+Math.round(v/1024)+'KB'); }
   const vids=[...FR[i].contentDocument.querySelectorAll('.tile video')].filter(v=>v.videoWidth>0).length;
   rows.push(NAMES[i]+' | thấy '+Object.keys(R.members).length+' người | khung hình đang chạy '+vids+' | '+parts.join(' ; ')); }
-  const dd=D[3].documentElement, cw=dd.clientWidth; let wide=[]; D[3].querySelectorAll('body *').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&r.right>cw+1&&wide.length<6) wide.push((e.id?'#'+e.id:'')+'.'+String(e.className).split(' ').join('.')+':'+Math.round(r.right)); });
+  const D=FR.map(f=>f.contentDocument), dd=D[3].documentElement, cw=dd.clientWidth; let wide=[]; D[3].querySelectorAll('body *').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&r.right>cw+1&&wide.length<6) wide.push((e.id?'#'+e.id:'')+'.'+String(e.className).split(' ').join('.')+':'+Math.round(r.right)); });
   document.getElementById('sum').textContent='ĐT rộng '+cw+' cuộn '+dd.scrollWidth+' tràn: '+wide.join(' | ')+'\n'+LOOP+'\n'+rows.join('\n'); window.__SUM=rows; }
 </script></body></html>

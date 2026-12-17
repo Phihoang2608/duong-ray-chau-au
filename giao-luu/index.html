@@ -194,7 +194,7 @@ body.inroom #pbg-fab,body.inroom #pbgv,body.inroom #pbg-ib{display:none!importan
 
 @media (max-width:700px){ body:not(.mb) #room{grid-template-columns:1fr;grid-template-rows:56px minmax(320px,58vh) 1fr} body:not(.mb) .chat{border-left:0;border-top:1px solid #262d47} .cb{width:46px;height:46px} .bar{gap:7px;padding:8px} }
 /* ---------- điện thoại: chỉ tiếng ---------- */
-body.mb #room{grid-template-columns:1fr;grid-template-rows:52px auto auto 1fr auto}
+body.mb #room{grid-template-columns:minmax(0,1fr);overflow-x:hidden;grid-template-rows:52px auto auto 1fr auto}
 body.mb #room header{padding:0 10px;padding-top:env(safe-area-inset-top)}
 body.mb #room header .cnt{display:none}
 body.mb .side{display:block;grid-row:3;border:0;padding:10px 10px 4px;background:var(--stage)}
@@ -561,7 +561,7 @@ function drawTiles(){ if(!R.code) return; const st=$('#stage'), T=$('#tiles'), S
   st.classList.toggle('has-scr',!!scr);
   if(MOBILE){ const vt=tiles.filter(t=>t.track); st.classList.toggle('mbv',!!(scr||vt.length)); T.innerHTML=''; S.innerHTML=''; S.classList.add('hide');
     const all=(scr?[{m:scr.m,track:scr.track,key:scr.key,scr:1}]:[]).concat(vt.map(t=>({m:t.m,track:t.track,key:'c'+t.m.id})));
-    const nc=vt.length; T.classList.toggle('m4',!scr&&nc>=3); T.style.setProperty('--mc',scr?`repeat(${Math.max(1,Math.min(4,nc))},1fr)`:(nc<=1?'1fr':nc<=4?'1fr 1fr':'1fr 1fr 1fr'));
+    const nc=vt.length; T.classList.toggle('m4',!scr&&nc>=3); T.style.setProperty('--mc',scr?`repeat(${Math.max(1,Math.min(4,nc))},minmax(0,1fr))`:(nc<=1?'minmax(0,1fr)':nc<=4?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))'));
     all.forEach(t=>{ const d=document.createElement('div'); d.className='tile'+(t.scr?' scr':'')+(t.m.id===R.id&&!t.scr?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id; d.appendChild(vid(t.key,t.track)); d.insertAdjacentHTML('beforeend',`<div class="lb">${t.scr?I.scr+' ':''}${esc(t.m.name)}${t.m.id===R.id?' (bạn)':''}</div>`); T.appendChild(d); });
     return; }
   const mk=(t,cls)=>{ const d=document.createElement('div'); d.className='tile '+(cls||'')+(t.m.id===R.id?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id;
