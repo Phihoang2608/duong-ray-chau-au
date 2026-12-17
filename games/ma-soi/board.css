@@ -133,3 +133,159 @@ body .dd-md .in.ms-teams{display:block!important;width:min(620px,94vw)!important
 .ms-st .tg>i.rl[data-rcard]{pointer-events:auto;cursor:pointer}
 .ms-st .tg>i.rl[data-rcard]:hover{filter:brightness(1.2)}
 @media (max-width:560px){.ms-tl{grid-template-columns:repeat(3,1fr);gap:6px}.ms-tr img,.ms-tr svg{width:44px;height:44px}.ms-tr b{font-size:11.5px}.ms-tr small{font-size:10px}}
+/* ===== Đợt 8: bàn to kín màn hình, mờ hoạ tiết, chuyển cảnh ngày đêm, bảng bỏ phiếu ===== */
+body.ms-skin.dd-slim .nj-tb.ms-tb,body.ms-skin.dd-slim .nj-tb.ms-tb[data-port="1"]{width:100%!important;max-width:none!important;margin:2px 0 6px!important}
+body.ms-skin.dd-slim .nj-l{overflow-x:visible}
+.nj-ring.ms-ring,.nj-ring.ms-ring[data-port="1"]{aspect-ratio:auto;width:100%;height:min(70vh,640px);margin:0 auto}
+.ms-ring>.ms-bd{position:absolute;inset:0;box-sizing:border-box;border:var(--fb,90px) solid transparent;border-image:url(assets/board/table9.webp?v=1) 110 fill / var(--fb,90px) round;filter:drop-shadow(0 10px 18px #000c) brightness(.62) saturate(.75) blur(.6px);pointer-events:none}
+.ms-ring>img.ms-em{position:absolute;left:50%;top:50%;width:var(--em,300px);height:var(--em,300px);transform:translate(-50%,-50%);opacity:.32;filter:blur(1.2px) saturate(.6);pointer-events:none;-webkit-user-drag:none;user-select:none}
+.ms-ring.night>.ms-bd{filter:drop-shadow(0 10px 18px #000c) brightness(.42) saturate(.55) hue-rotate(-12deg) blur(.6px)}
+.ms-ring.night>img.ms-em{opacity:.22}
+.ms-ring>.ms-bd,.ms-ring>img.ms-em{transition:filter 1.8s ease,opacity 1.8s ease}
+/* nền làng mờ đi, chuyển dần khi đổi ngày đêm */
+#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{filter:blur(3.5px) brightness(.6) saturate(.8);transform:scale(1.06);animation:msfade 2s ease-in-out both}
+#dd-sky img.njbg.out{animation:msout 2.2s ease-in-out forwards!important}
+@keyframes msout{from{opacity:1}to{opacity:0}}
+/* chữ phụ nhạt bớt */
+.ms-cen b{font-weight:400;opacity:.55;font-size:clamp(14px,2.6cqi,24px)}
+.ms-st>.lab>b{font-weight:600}
+body.ms-skin.dd-slim .dd-hd p{opacity:.72;font-weight:400}
+body.ms-skin .nj-lgs .dd-lg p{opacity:.72;font-weight:400}
+body.ms-skin .nj-lgs .dd-lg summary{font-weight:600;opacity:.85}
+body.ms-skin .dd-pn p{font-weight:400}
+/* số phiếu trên thanh tên */
+.ms-st .tg>i.vt{display:inline-flex;align-items:baseline;gap:3px;padding:1px 9px 2px!important;border-radius:999px!important;background:radial-gradient(circle at 35% 30%,#c0302a,#7a0c0c 70%)!important;color:#fbe3c4!important;border:1.5px solid #e2b864!important;box-shadow:0 2px 6px #000b,inset 0 1px 0 #ff9a8a66;font-style:normal;font-weight:500;font-size:11px!important;animation:msvt .35s ease-out}
+.ms-st .tg>i.vt u{text-decoration:none;font:700 15px/1 'MsGot',"Times New Roman",serif;color:#fff}
+@keyframes msvt{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* thanh thông báo trên cùng (thay khung giữa bàn) */
+.nj-pxs .ms-px{position:fixed!important;top:var(--njrt,70px)!important;left:50%!important;transform:translateX(-50%);width:min(94vw,620px);padding:8px 20px;gap:12px;border-radius:6px;z-index:57;animation:msbar var(--pd) cubic-bezier(.2,.8,.3,1) both!important}
+.nj-pxs .ms-px b{font-size:23px}
+.nj-pxs .ms-px span{font-size:13.5px;margin-top:1px;opacity:.8}
+.nj-pxs .ms-px>.ic{width:44px;height:44px}.nj-pxs .ms-px>.ic::after{font-size:24px;line-height:44px}
+@keyframes msbar{0%{transform:translate(-50%,-160%);opacity:0}12%{transform:translate(-50%,0);opacity:1}86%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-160%);opacity:0}}
+@media(max-width:520px){.nj-pxs .ms-px{padding:7px 14px}.nj-pxs .ms-px b{font-size:19px}.nj-pxs .ms-px span{font-size:12px}.nj-pxs .ms-px>.ic{width:36px;height:36px}.nj-pxs .ms-px>.ic::after{font-size:20px;line-height:36px}}
+/* chuyển cảnh */
+.ms-tz{position:absolute;inset:0;z-index:1;pointer-events:none;animation:mstz 3s ease-in-out both}
+.ms-tz.n{background:linear-gradient(180deg,#02040e 0%,#08123a 45%,#0b1a4aee 70%,#0b1a4a00 100%)}
+.ms-tz.d{background:radial-gradient(ellipse 120% 90% at 50% 110%,#fff1c0 0%,#ffc860cc 30%,#e08a3088 55%,#1a0a0000 85%)}
+.ms-tz.n{animation-name:mstzn}.ms-tz.d{animation-name:mstzd}
+@keyframes mstzn{0%{transform:translateY(-100%);opacity:1}40%{transform:translateY(0);opacity:1}62%{opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes mstzd{0%{opacity:0;filter:brightness(.6)}35%{opacity:1}60%{opacity:1;filter:brightness(1.25)}100%{opacity:0;filter:brightness(1)}}
+.ms-tz>i{position:absolute;left:50%;width:110px;height:110px;margin-left:-55px;border-radius:50%;animation:3s ease-out both}
+.ms-tz.n>i{top:26%;box-shadow:inset -28px -10px 0 0 #f4ecc8;transform:rotate(-20deg);filter:drop-shadow(0 0 22px #cfe0ffaa);animation-name:msmoon}
+.ms-tz.d>i{bottom:16%;background:radial-gradient(circle,#fff8d8 0 38%,#ffd060 55%,#ffb03000 72%);box-shadow:0 0 80px 30px #ffcc6088;animation-name:mssun}
+@keyframes msmoon{0%{opacity:0;transform:translateY(-60px) rotate(-20deg)}45%{opacity:1;transform:translateY(0) rotate(-20deg)}75%{opacity:1}100%{opacity:0;transform:translateY(0) rotate(-20deg)}}
+@keyframes mssun{0%{opacity:0;transform:translateY(120px) scale(.7)}50%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-20px) scale(1.1)}}
+/* bảng kết quả bỏ phiếu */
+.ms-vr{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#1a0a04aa,#000d);animation:msvr var(--vd,7500ms) ease both;padding:10px;box-sizing:border-box}
+@keyframes msvr{0%{opacity:0}5%{opacity:1}94%{opacity:1}100%{opacity:0}}
+.ms-vp{position:relative;width:min(560px,94vw);max-height:86vh;overflow:auto;padding:16px 18px 12px;box-sizing:border-box;border-radius:10px;background:radial-gradient(ellipse at 50% 20%,#f8ecd2,#dcc08a);color:#3a1e0c;border:3px solid #6a1410;outline:2px solid #e2b864;outline-offset:-9px;box-shadow:0 18px 40px #000e;animation:msvp .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes msvp{from{transform:translateY(-30px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.ms-vh{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1.5px solid #8a5a2a66}
+.ms-vh>.ic{flex:none;width:48px;height:48px;border-radius:50%;background:#5a1a12;box-shadow:inset 0 0 0 3px #e2b864,0 3px 8px #000a;position:relative}
+.ms-vh>.ic::after{content:"⚖";position:absolute;inset:0;text-align:center;font:26px/48px serif;color:#ffe2b0}
+.ms-vh small{display:block;font-size:12.5px;opacity:.65;letter-spacing:.3px}
+.ms-vh b{display:block;font:700 26px/1.15 'MsGot',"Times New Roman",serif;color:#6a1410}
+.ms-vs{margin:8px 2px 6px;font-size:13.5px;line-height:1.35;opacity:.75}
+.ms-vl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.ms-vw{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:8px;background:#fff5;border:1px solid #8a5a2a44}
+.ms-vw img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #8a5a2a}
+.ms-vw>div{flex:1;min-width:0}
+.ms-vw b{display:block;font-size:15px;font-weight:600}
+.ms-vw span{display:block;font-size:12.5px;opacity:.65;line-height:1.3}
+.ms-vw em{flex:none;font-style:normal;text-align:center;font:700 24px/1 'MsGot',"Times New Roman",serif;color:#6a1410;min-width:44px}
+.ms-vw em small{display:block;font:400 11px/1.2 system-ui,sans-serif;opacity:.7;color:#3a1e0c}
+.ms-vw.h{background:linear-gradient(90deg,#8a141833,#8a141811);border-color:#8a1418}
+.ms-vw.h img{border-color:#8a1418;box-shadow:0 0 0 2px #e2b864}
+.ms-vw.t{background:#e2b86444;border-color:#b8862e}
+.ms-va{margin:4px 2px 0;font-size:12.5px;opacity:.6}
+.ms-vc{display:block;margin:10px auto 0;padding:6px 22px;border-radius:8px;border:1.5px solid #6a1410;background:linear-gradient(#7a1a14,#4a0c08);color:#fbe6c0;font:600 14px inherit;cursor:pointer}
+@media(max-width:520px){.ms-vh b{font-size:21px}.ms-vw img{width:38px;height:38px}.ms-vw em{font-size:21px;min-width:38px}}
+/* thông báo nổi trên mép bàn, không chiếm chỗ của bàn */
+body.ms-skin .nj-bns,body.ms-skin.dd-slim .nj-bns{height:0!important;min-height:0!important}
+body.ms-skin .nj-bns>.nj-bn{position:absolute!important;left:0;right:0;top:0;margin:4px auto 0!important;z-index:41;animation:msbn .4s ease-out both!important}
+@keyframes msbn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== Đợt 8b: chuyển cảnh nền đẹp hơn (nằm sau bàn) ===== */
+.ms-tz{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;animation:none}
+.ms-tz.n{background:none}.ms-tz.d{background:none}
+.ms-tz::before,.ms-tz::after{content:"";position:absolute;pointer-events:none}
+/* đêm: màn xanh thẫm buông xuống, sao lấp lánh, trăng lên */
+.ms-tz.n::before{inset:0;background:linear-gradient(180deg,#040818f0 0%,#0a1640c8 55%,#0a164000 100%);animation:mstzc 3s ease-in-out both}
+.ms-tz.n::after{left:0;top:0;width:2px;height:2px;border-radius:50%;box-shadow:43vw 11vh 0 0px #fff9,8vw 6vh 0 1px #fff,48vw 39vh 0 0px #fff9,29vw 4vh 0 0px #fffc,55vw 6vh 0 0px #fff,72vw 29vh 0 0px #fff9,17vw 16vh 0 1px #fff9,76vw 5vh 0 1px #fff9,52vw 5vh 0 0px #fff,73vw 56vh 0 0px #fffc,55vw 11vh 0 1px #fff,75vw 21vh 0 1px #fff9,25vw 8vh 0 1px #fff9,83vw 14vh 0 0px #fff,72vw 47vh 0 0px #fff9,9vw 41vh 0 0px #fffc,89vw 36vh 0 0px #fffc,61vw 39vh 0 0px #fffc,40vw 17vh 0 0px #fff9,33vw 7vh 0 1px #fffc,69vw 33vh 0 0px #fff9,59vw 20vh 0 1px #fff,17vw 34vh 0 0px #fff,98vw 23vh 0 0px #fffc,55vw 4vh 0 1px #fff,73vw 38vh 0 0px #fffc,90vw 24vh 0 1px #fffc,76vw 53vh 0 0px #fff,13vw 19vh 0 0px #fff9,87vw 6vh 0 0px #fff9,91vw 21vh 0 1px #fff9,89vw 54vh 0 0px #fffc,93vw 26vh 0 1px #fffc,4vw 31vh 0 0px #fff,80vw 9vh 0 0px #fff,29vw 51vh 0 0px #fff,96vw 17vh 0 0px #fffc,65vw 7vh 0 0px #fffc,53vw 37vh 0 0px #fff,57vw 57vh 0 1px #fffc,92vw 28vh 0 0px #fff9,50vw 16vh 0 0px #fff,24vw 11vh 0 0px #fff9,31vw 2vh 0 0px #fff9,25vw 18vh 0 0px #fff,20vw 28vh 0 1px #fffc;animation:mstws 3s ease-in-out both}
+.ms-tz.n>i{left:auto;right:16%;top:auto;bottom:-140px;width:110px;height:110px;margin:0;border-radius:50%;background:none;box-shadow:inset -26px -8px 0 0 #f2e8c4;filter:drop-shadow(0 0 26px #cfe0ffaa);animation:msmoon2 3s cubic-bezier(.3,.7,.3,1) both}
+@keyframes mstzc{0%{transform:translateY(-100%);opacity:.9}45%{transform:translateY(0);opacity:1}75%{opacity:.85}100%{transform:translateY(0);opacity:0}}
+@keyframes mstws{0%,20%{opacity:0}45%{opacity:1}60%{opacity:.5}75%{opacity:1}100%{opacity:0}}
+@keyframes msmoon2{0%{transform:translate(0,0) rotate(-20deg);opacity:0}15%{opacity:1}60%{transform:translate(-40px,-62vh) rotate(-20deg);opacity:1}100%{transform:translate(-52px,-66vh) rotate(-20deg);opacity:0}}
+/* ngày: tia nắng quét từ chân trời, mặt trời nhô lên, ấm vừa phải */
+.ms-tz.d::before{left:50%;bottom:-60vmax;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd88a33 0 6deg,#ffd88a00 6deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,#000 30%,#0000 66%);mask:radial-gradient(circle,#000 0,#000 30%,#0000 66%);animation:msrays 3s ease-out both}
+.ms-tz.d::after{inset:0;background:linear-gradient(0deg,#ffb45066 0%,#ff9a4033 30%,#ffb45000 65%);animation:mswarm 3s ease-in-out both}
+.ms-tz.d>i{left:50%;top:auto;bottom:-130px;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0 40%,#ffd070 58%,#ffb04000 72%);box-shadow:0 0 70px 26px #ffc65866;animation:mssun2 3s cubic-bezier(.3,.7,.3,1) both}
+@keyframes msrays{0%{opacity:0;transform:rotate(-14deg) scale(.8)}40%{opacity:.9}100%{opacity:0;transform:rotate(10deg) scale(1)}}
+@keyframes mswarm{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+@keyframes mssun2{0%{transform:translateY(0) scale(.8);opacity:0}20%{opacity:1}65%{transform:translateY(-34vh) scale(1);opacity:1}100%{transform:translateY(-40vh) scale(1.05);opacity:0}}
+#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{animation:msbgin 2.6s ease-in-out both}
+@keyframes msbgin{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:scale(1.06)}}
+
+/* ===== Hiệu ứng năng lực trên chân dung ===== */
+.ms-av>.ax{position:absolute;inset:-16px;border-radius:50%;pointer-events:none;z-index:3;animation:msax 2.8s ease-out both}
+.ms-av>.ax::before,.ms-av>.ax::after,.ms-av>.ax>b{content:"";position:absolute;pointer-events:none}
+@keyframes msax{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.04)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+/* Tiên Tri: vòng phù văn xoay, mắt sáng, tia soi quét */
+.ax.see{background:radial-gradient(circle,#7ac8ff00 46%,#7ac8ff55 60%,#7ac8ff00 72%);box-shadow:0 0 22px 4px #6ab8ff88}
+.ax.see::before{inset:4px;border-radius:50%;background:repeating-conic-gradient(#bfe4ff 0 4deg,#0000 4deg 14deg);-webkit-mask:radial-gradient(circle,#0000 64%,#000 66% 70%,#0000 72%);mask:radial-gradient(circle,#0000 64%,#000 66% 70%,#0000 72%);animation:msspin 2.8s linear both}
+.ax.see::after{left:16px;right:16px;top:16px;height:10px;border-radius:50%;background:linear-gradient(90deg,#0000,#d8f0ff,#0000);box-shadow:0 0 14px 4px #8fd0ffcc;animation:msscan 2.8s ease-in-out both}
+.ax.see>b{left:50%;top:50%;width:44px;height:24px;margin:-12px 0 0 -22px;border-radius:50% / 50%;background:radial-gradient(circle,#0a2a5a 0 22%,#cfeeff 26% 48%,#0000 52%);border:2px solid #e8f6ff;box-shadow:0 0 16px #8fd0ff;animation:mseye 2.8s ease both}
+.ax.see2{background:radial-gradient(circle,#c04aff00 46%,#c04aff55 60%,#c04aff00 72%);box-shadow:0 0 22px 4px #a83aff88}
+.ax.see2::before{inset:4px;border-radius:50%;background:repeating-conic-gradient(#e6b8ff 0 4deg,#0000 4deg 14deg);-webkit-mask:radial-gradient(circle,#0000 64%,#000 66% 70%,#0000 72%);mask:radial-gradient(circle,#0000 64%,#000 66% 70%,#0000 72%);animation:msspin 2.8s linear both}
+.ax.see2>b{left:50%;top:50%;width:44px;height:24px;margin:-12px 0 0 -22px;border-radius:50%;background:radial-gradient(circle,#3a0a18 0 22%,#ff6a6a 26% 48%,#0000 52%);border:2px solid #ffd0e0;box-shadow:0 0 16px #ff4a8a;animation:mseye 2.8s ease both}
+@keyframes msspin{to{transform:rotate(200deg)}}
+@keyframes msscan{0%,10%{transform:translateY(0);opacity:0}20%{opacity:1}50%{transform:translateY(calc(100% + 80px))}80%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@keyframes mseye{0%,15%{transform:scaleY(0);opacity:0}30%{transform:scaleY(1);opacity:1}85%{opacity:1}100%{opacity:0}}
+/* Bảo Vệ: khiên ánh sáng bọc lấy người được bảo vệ */
+.ax.shield{border:3px solid #bfe2ff;box-shadow:0 0 18px 3px #6ab8ffcc,inset 0 0 26px #6ab8ffaa;background:radial-gradient(circle,#9fd4ff00 52%,#9fd4ff44 70%)}
+.ax.shield::before{inset:-10px;border-radius:50%;border:2px dashed #e6f4ffaa;animation:msspin 2.8s linear both}
+.ax.shield>b{left:50%;top:-30px;width:34px;height:40px;margin-left:-17px;background:linear-gradient(160deg,#f4e2a8,#b8862e);clip-path:path('M17 0 L34 6 L32 22 Q28 34 17 40 Q6 34 2 22 L0 6 Z');filter:drop-shadow(0 0 6px #ffe7a0);animation:msdrop 2.8s ease both}
+@keyframes msdrop{0%{transform:translateY(-18px);opacity:0}20%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0}}
+/* Phù Thủy: bình độc vỡ, khói xanh độc sủi lên */
+.ax.poison{background:radial-gradient(circle,#4aff6a00 40%,#3ad04a88 58%,#2a8a3a00 74%);box-shadow:0 0 22px 6px #3ad04a88}
+.ax.poison::before{left:50%;top:46%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#7aff6a;box-shadow:-22px 8px 0 2px #5ae04a,18px 4px 0 0 #9aff7a,-8px 20px 0 3px #3ac03a,24px 22px 0 1px #6aff5a,0 30px 0 -1px #aaff8a;animation:msbub 2.8s ease-out both}
+.ax.poison::after{inset:16px;border-radius:50%;background:radial-gradient(circle at 50% 70%,#2a6a1a99,#0000 70%);mix-blend-mode:multiply}
+.ax.poison>b{left:50%;top:-34px;width:22px;height:30px;margin-left:-11px;border-radius:40% 40% 46% 46%;background:radial-gradient(circle at 40% 60%,#9aff6a,#2a8a2a);border:2px solid #e2f0c8;border-top-width:6px;animation:msvial 2.8s ease both}
+@keyframes msbub{0%{transform:translateY(10px);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes msvial{0%{transform:translateY(-20px) rotate(-30deg);opacity:0}18%{transform:translateY(0) rotate(150deg);opacity:1}30%{transform:translateY(34px) rotate(180deg) scale(1.3);opacity:0}100%{opacity:0}}
+/* Phù Thủy: bình cứu, cột sáng hồi sinh */
+.ax.heal{background:radial-gradient(circle,#fff6c000 40%,#ffe88a77 58%,#ffe88a00 74%);box-shadow:0 0 26px 8px #ffe28a88}
+.ax.heal::before{left:50%;bottom:20%;width:56px;height:180px;margin-left:-28px;background:linear-gradient(0deg,#fff8d077,#ffeaa033 60%,#ffeaa000);filter:blur(3px);border-radius:28px;animation:msbeam 2.8s ease-out both}
+.ax.heal::after{left:50%;top:60%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff6c0;box-shadow:-24px 0 0 0 #c8ff9a,22px -6px 0 0 #fff6c0,-10px 14px 0 1px #ffe28a,14px 18px 0 0 #c8ff9a,0 -16px 0 1px #fff;animation:msbub 2.8s ease-out both}
+.ax.heal>b{left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;background:linear-gradient(#fff6c0,#ffe28a);clip-path:polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%);filter:drop-shadow(0 0 8px #fff3a0);animation:mseye 2.8s ease both}
+@keyframes msbeam{0%{transform:scaleY(0);transform-origin:50% 100%;opacity:0}25%{transform:scaleY(1);opacity:1}80%{opacity:.8}100%{opacity:0}}
+/* Linh Mục: nước thánh rơi, vòng toả */
+.ax.water{box-shadow:0 0 20px 4px #8fd8ffaa}
+.ax.water::before{left:50%;top:-40px;width:8px;height:12px;margin-left:-4px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#bfeaff;box-shadow:-18px -14px 0 0 #9fdcff,16px -24px 0 -1px #dff4ff,-6px -34px 0 0 #bfeaff,22px -6px 0 0 #9fdcff;animation:msrain 2.8s ease-in both}
+.ax.water::after{inset:10px;border-radius:50%;border:3px solid #cfeeff;animation:msring 2.8s ease-out both}
+@keyframes msrain{0%{transform:translateY(0);opacity:0}10%{opacity:1}45%{transform:translateY(80px);opacity:1}55%,100%{opacity:0;transform:translateY(90px)}}
+@keyframes msring{0%,40%{transform:scale(.4);opacity:0}50%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+/* Bà Già: bụi xoáy đuổi khỏi làng */
+.ax.exile{background:repeating-conic-gradient(#c8a06a55 0 10deg,#0000 10deg 30deg);-webkit-mask:radial-gradient(circle,#0000 40%,#000 55% 68%,#0000 74%);mask:radial-gradient(circle,#0000 40%,#000 55% 68%,#0000 74%);animation:msax 2.8s ease-out both,msspin 2.8s linear both}
+.ax.exile>b{left:50%;top:50%;width:40px;height:6px;margin:-3px 0 0 -20px;background:#e8c89a;border-radius:3px;box-shadow:0 0 8px #000;transform:rotate(45deg);animation:mseye 2.8s ease both}
+/* Thần Tình Yêu: tim bay lên */
+.ax.love{background:radial-gradient(circle,#ff5c8a00 46%,#ff5c8a66 60%,#ff5c8a00 74%);box-shadow:0 0 20px 4px #ff6c9a88}
+.ax.love::before,.ax.love::after,.ax.love>b{width:26px;height:26px;left:24%;top:50%;background:#ff6c9a;clip-path:path('M13 23 C3 16 0 10 3 5 C6 1 11 2 13 7 C15 2 20 1 23 5 C26 10 23 16 13 23Z');filter:drop-shadow(0 0 5px #ff9ab8);animation:msheart 2.8s ease-out both}
+.ax.love::after{left:60%;top:58%}.ax.love>b{left:42%;top:28%}
+@keyframes msheart{0%{transform:translateY(16px) scale(.4);opacity:0}25%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-60px) scale(.9);opacity:0}}
+/* Sói: ba vết cào đỏ */
+.ax.claw{inset:-4px}
+.ax.claw::before{inset:14px;background:repeating-linear-gradient(120deg,#0000 0 13px,#d01818 13px 17px,#0000 17px 24px);-webkit-mask:linear-gradient(120deg,#000 0 0);clip-path:inset(0 100% 0 0);filter:drop-shadow(0 0 4px #ff2020);animation:msslash 2.8s ease-out both}
+@keyframes msslash{0%{clip-path:inset(0 100% 0 0);opacity:1}18%{clip-path:inset(0 0 0 0)}80%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+/* Hoàng Tử / Thằng Ngốc lật bài */
+.ax.crown,.ax.fool{background:radial-gradient(circle,#ffe28a00 46%,#ffe28a77 60%,#ffe28a00 74%);box-shadow:0 0 26px 8px #ffd06099}
+.ax.crown>b{left:50%;top:-38px;width:46px;height:30px;margin-left:-23px;background:linear-gradient(#fff2b0,#d8a030);clip-path:polygon(0 100%,0 25%,25% 60%,50% 0,75% 60%,100% 25%,100% 100%);filter:drop-shadow(0 0 6px #ffe7a0);animation:msdrop 2.8s ease both}
+.ax.fool{background:radial-gradient(circle,#c08aff00 46%,#c08aff66 60%,#c08aff00 74%);box-shadow:0 0 22px 6px #b07aff88}
+.ax.fool>b{left:50%;top:-34px;width:46px;height:28px;margin-left:-23px;background:linear-gradient(90deg,#8a3ad0 50%,#e2b864 50%);clip-path:polygon(0 100%,10% 0,35% 70%,50% 10%,65% 70%,90% 0,100% 100%);animation:msdrop 2.8s ease both}
+/* Kẻ bị nguyền hoá Sói */
+.ax.wolfify{background:radial-gradient(circle,#8a141800 40%,#8a1418aa 60%,#2a000000 76%);box-shadow:0 0 30px 10px #a01010aa}
+.ax.wolfify::before{inset:10px;border-radius:50%;background:radial-gradient(circle at 36% 44%,#ff3a3a 0 4%,#0000 6%),radial-gradient(circle at 64% 44%,#ff3a3a 0 4%,#0000 6%);filter:drop-shadow(0 0 6px #ff0000);animation:mseye 2.8s ease both}
+
+/* Đợt 8c: thanh thông báo nhường chỗ khi mở bảng */
+#tb-game:has(.dd-md) .nj-pxs .ms-px{display:none!important}

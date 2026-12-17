@@ -87,7 +87,7 @@ const WWUI=(()=>{
   const dieT={}; let dieTm=null; const HIT=700, DIE=3200;
   function table(S,ME,esc,a){
     const N=S.seats.length, base=ME>=0?ME:0, now=Date.now(), night=S.stage==='night'&&S.phase==='play';
-    const SC=isPort()?(N<=6?1:N<=9?.86:.75):N<=5?.95:N<=7?.84:N<=9?.74:N<=11?.66:.6;
+    const SC=isPort()?(N<=6?1.12:N<=9?1:.9):N<=5?1.2:N<=7?1.1:N<=9?1:N<=11?.92:.86;
     const LAYOUTS={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:2,t:4,l:2},12:{b:3,r:2,t:5,l:2}};
     const PORT=isPort(), LP={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:3,t:2,l:3},12:{b:3,r:3,t:3,l:3}};
     const LY=(PORT?LP:LAYOUTS)[N]||{b:1,r:1,t:Math.max(0,N-3),l:1};
@@ -112,6 +112,8 @@ const WWUI=(()=>{
     clearTimeout(dieTm); if(pend<1e9) dieTm=setTimeout(rerender,Math.min(pend,HIT)+40);
     /* phiếu Sói đêm nay (chỉ bầy Sói thấy) */
     const wv={}; if(ME>=0&&WW.isBiter(S.role[ME])&&night&&(S.step==='wolf'||S.step==='wolf2')) Object.values(S.step==='wolf'?S.nt.wv:S.nt.wv2).forEach(v=>wv[v]=(wv[v]||0)+1);
+    const vc={}; if(S.stage==='vote'&&S.phase==='play') Object.keys(S.votes).forEach(f=>{ const v=S.votes[f]; if(v>=0) vc[v]=(vc[v]||0)+(S.role[f]==='mayor'?2:1); });
+    const AX=abilityFx(S,ME,now);
     const seen={}; if(ME>=0){ S.seerLog.filter(x=>x.by===ME).forEach(x=>seen[x.to]=x.wolf?'w':'v'); S.wwLog.filter(x=>x.by===ME).forEach(x=>seen[x.to]=x.hit?'s':'n'); }
     const love=ME>=0&&(S.lovers.includes(ME)||S.role[ME]==='cupid')?S.lovers:[];
     const actNow=night?WW.actors(S).filter(i=>!S.nt.done[i]):[];
@@ -131,34 +133,58 @@ const WWUI=(()=>{
       const tg=[];
       if(v&&i!==ME) tg.push('<i class="rl" data-rcard="'+r+'" style="--tc:'+col[0]+'">'+WW.RN[r]+'</i>');
       if(seen[i]) tg.push({w:'<i class="wf">Là Sói</i>',v:'<i class="ok">Không phải Sói</i>',s:'<i class="wf">Tiên Tri!</i>',n:'<i class="ok">Không phải Tiên Tri</i>'}[seen[i]]);
+      if(vc[i]) tg.push('<i class="vt"><u>'+vc[i]+'</u> phiếu</i>');
       if(S.exiled===i&&S.alive[i]) tg.push('<i class="ex">Bị đuổi</i>');
       if(S.noVote[i]&&S.alive[i]) tg.push('<i class="ex">Mất phiếu</i>');
       const o=S.out[i], fk=fx&&o?(FX[o.how]||'night'):'';
       return '<div class="ms-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+(pp.x*100).toFixed(1)+'%;top:'+(pp.y*100).toFixed(1)+'%;--sc:'+SC+(col?';--t1:'+col[0]+';--t2:'+col[1]:'')+'" '+(can?'data-p="'+i+'"':v?'data-rcard="'+r+'"':'')+'>'
-        +'<span class="ms-av'+(v?' kn':'')+'"><img src="'+img+'" alt="" draggable="false">'+(fk?'<i class="fx '+fk+'" data-an="1" data-v="'+i+'" data-k="'+fk+'" style="animation-delay:'+(-el)+'ms"></i>':'')+'</span>'
+        +'<span class="ms-av'+(v?' kn':'')+'"><img src="'+img+'" alt="" draggable="false">'+(AX[i]?'<i class="ax '+AX[i].k+'" data-an="1" data-v="'+AX[i].id+'" data-k="ax" style="animation-delay:'+(AX[i].t-now)+'ms"><b></b></i>':'')+(fk?'<i class="fx '+fk+'" data-an="1" data-v="'+i+'" data-k="'+fk+'" style="animation-delay:'+(-el)+'ms"></i>':'')+'</span>'
         +DD.av(S,i,esc)+bd.join('')
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
     /* giữa bàn: trăng hoặc mặt trời, số đêm/ngày */
-    const cen='<div class="ms-cen '+(night?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(night?'Đêm ':'Ngày ')+S.night)+'</b>'+(night&&actNow.length&&!S.skip?'':'')+'</div>';
-    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(night?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
+    const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b></div>';
+    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
+
+  /* hiệu ứng năng lực: chỉ người được biết mới thấy */
+  const axE=[]; let axP=null, axTm=null; const AXD=2800;
+  function abilityFx(S,ME,now){ const r=ME>=0?S.role[ME]:'', nt=S.nt||{}, cur={g:S.gid,sl:S.seerLog.length,wl:S.wwLog.length,gd:nt.guard,hl:(nt.healed||[]).join(','),po:nt.poison,wa:nt.water,ex:nt.exile,lv:S.lovers.join(','),wv:ME>=0&&nt.wv?nt.wv[ME]:null,wv2:ME>=0&&nt.wv2?nt.wv2[ME]:null,rv:Object.keys(S.revealed).join(','),xl:S.exiled,rl:r,th:S.toughHit};
+    const P=axP; axP=cur; const add=(i,k,t)=>{ if(i!=null&&i>=0) axE.push({i,k,t:t||now,id:k+i+':'+now}); };
+    if(P&&P.g===S.gid){ const mine=ME>=0;
+      if(mine&&S.seerLog.length>P.sl){ const e=S.seerLog[S.seerLog.length-1]; if(e.by===ME) add(e.to,'see'); }
+      if(mine&&S.wwLog.length>P.wl){ const e=S.wwLog[S.wwLog.length-1]; if(e.by===ME) add(e.to,'see2'); }
+      if(r==='guard'&&nt.guard!==P.gd&&nt.guard>=0) add(nt.guard,'shield');
+      if(r==='witch'&&cur.hl!==P.hl&&nt.healed.length) add(nt.healed[nt.healed.length-1],'heal');
+      if(r==='witch'&&nt.poison!==P.po&&nt.poison>=0) add(nt.poison,'poison');
+      if(r==='priest'&&nt.water!==P.wa&&nt.water>=0) add(nt.water,'water');
+      if(r==='oldwoman'&&nt.exile!==P.ex&&nt.exile>=0) add(nt.exile,'exile');
+      if(cur.lv!==P.lv&&S.lovers.length===2&&(r==='cupid'||S.lovers.includes(ME))) S.lovers.forEach(i=>add(i,'love'));
+      if(cur.wv!=null&&cur.wv!==P.wv) add(cur.wv,'claw'); if(cur.wv2!=null&&cur.wv2!==P.wv2) add(cur.wv2,'claw');
+      if(cur.rv!==P.rv){ const t0=vrOn(S)?vrT[S.gid+':'+S.vres.d]+VRD:now; Object.keys(S.revealed).filter(x=>!P.rv.split(',').includes(x)).forEach(x=>add(+x,S.role[x]==='idiot'?'fool':'crown',t0)); }
+      if(S.exiled!==P.xl&&S.exiled>=0&&S.stage!=='night') add(S.exiled,'exile');
+      if(P.rl==='cursed'&&r==='wolf') add(ME,'wolfify');
+      if(r==='tough'&&S.toughHit===ME&&P.th!==ME) add(ME,'claw'); }
+    const out={}; let nx=1e9; for(let j=axE.length-1;j>=0;j--){ const e=axE[j], el=now-e.t; if(el>AXD){ axE.splice(j,1); continue; } if(el<0){ nx=Math.min(nx,-el); continue; } if(!out[e.i]) out[e.i]=e; nx=Math.min(nx,AXD-el); }
+    clearTimeout(axTm); if(nx<1e9) axTm=setTimeout(rerender,nx+40); return out; }
 
   /* thanh thông báo: người chết (đỏ) · đến lượt bạn (giấy da) · tin mới (gỗ) */
   const bnT={}; let bnTm=null;
-  function banner(S,ME,a,over){ const now=Date.now(), ak=S.gid; let kind='phase', ttl='', tx='', wait=0;
+  function banner(S,ME,a,over,quiet){ const now=Date.now(), ak=S.gid; let kind='phase', ttl='', tx='', wait=0;
     const dead=S.seats.map((p,i)=>i).filter(i=>{ const t0=dieT[ak+':'+i]; return t0!=null&&now-t0>=HIT&&now-t0<DIE; });
     if(over){ ttl=S.lg[0]||''; }
     else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã chết'; const o=S.out[dead[0]]; tx=o?HOW[o.how]||'':''; if(tx) tx=tx.charAt(0).toUpperCase()+tx.slice(1); wait=DIE-(now-Math.max(...dead.map(i=>dieT[ak+':'+i]))); }
     else if(a){ kind='turn'; ttl='Đến lượt bạn'; tx=a.k==='talk'?'Bàn luận rồi bấm Sẵn sàng':a.k==='witch'?'Dùng bình cứu, bình độc, hay bỏ qua':a.txt||''; }
     else { const nw=S.lg[0]||''; if(!nw||/buông xuống, cả làng đi ngủ/.test(nw)||nw==='Đến giờ bỏ phiếu treo cổ.') return ''; ttl=nw; }
+    if(quiet&&kind!=='kill') return '';
     const bk=ak+':'+kind+':'+ttl; if(bnT[bk]==null) bnT[bk]=now;
-    if(kind==='turn'&&now-bnT[bk]>3500) return '';
-    if(kind==='turn') wait=Math.max(wait,3500-(now-bnT[bk])+100);
+    const life=kind==='turn'?3500:kind==='phase'&&!over?4500:0;
+    if(life&&now-bnT[bk]>life) return '';
+    if(life) wait=Math.max(wait,life-(now-bnT[bk])+100);
     clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(rerender,wait+60);
     return '<div class="nj-bn ms-bn '+kind+'"><div><b>'+curApi.esc(ttl)+'</b>'+(tx?'<span>'+curApi.esc(tx)+'</span>':'')+'</div></div>'; }
 
   /* khung báo lớn giữa bàn mỗi khi sang bước mới */
   const pxT={}; let pxTm=null;
-  function splash(S,esc){ if(S.phase==='over') return ''; const now=Date.now(); let pk='', ttl='', sub='', c='#2a3a6a', ic='moon';
+  function splash(S,esc){ if(S.phase==='over'||vrOn(S)) return ''; const now=Date.now(); let pk='', ttl='', sub='', c='#2a3a6a', ic='moon';
     if(S.stage==='night'){ const s=STEP[S.step]; if(!s) return ''; pk='n'+S.night+S.step; ttl=s[0]; sub='Đêm '+S.night+' · '+s[1]; c=S.step.startsWith('wolf')?'#7a1418':'#22305e'; ic=S.step.startsWith('wolf')?'wolf':'moon'; }
     else if(S.stage==='talk'){ pk='t'+S.night; ttl='Trời sáng · Ngày '+S.night; sub='Cả làng thức dậy bàn luận'; c='#8a5a14'; ic='sun'; }
     else if(S.stage==='vote'){ pk='v'+S.night; ttl='Bỏ phiếu treo cổ'; sub='Ai sẽ lên giá treo?'; c='#5a1a12'; ic='rope'; }
@@ -167,24 +193,50 @@ const WWUI=(()=>{
     clearTimeout(pxTm); pxTm=setTimeout(rerender,dur-el+80);
     return '<div class="ms-px" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i class="ic '+ic+'"></i><div><b>'+esc(ttl)+'</b><span>'+esc(sub)+'</span></div></div>'; }
 
+  /* bảng kết quả bỏ phiếu: ai bỏ ai, ai bị treo cổ */
+  const vrT={}, vrX={}; let vrTm=null; const VRD=7500;
+  function vrOn(S){ if(!S||!S.vres) return false; const k=S.gid+':'+S.vres.d, t=vrT[k]; return t!=null&&!vrX[k]&&Date.now()-t<VRD; }
+  function voteBoard(S,ME,esc){ if(!vrOn(S)) return ''; const k=S.gid+':'+S.vres.d, el=Date.now()-vrT[k];
+    clearTimeout(vrTm); vrTm=setTimeout(rerender,VRD-el+60);
+    const cnt={}, by={}, ab=[]; S.vres.rows.forEach(r=>{ if(r.to>=0){ cnt[r.to]=(cnt[r.to]||0)+(S.role[r.from]==='mayor'?2:1); (by[r.to]=by[r.to]||[]).push(r.from); } else ab.push(r.from); });
+    const T=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]), best=T.length?cnt[T[0]]:0, top=T.filter(x=>cnt[x]===best), hx=top.length===1?top[0]:-1;
+    const hanged=hx>=0&&!S.alive[hx]&&S.out[hx]&&S.out[hx].how==='vote';
+    const j=S.lg.indexOf('Đến giờ bỏ phiếu treo cổ.'); let q=j-1; if(q>=0&&/^Phiếu: /.test(S.lg[q])) q--; const res=q>=0?S.lg[q]:'';
+    const pic=i=>'<img src="'+(vis(S,ME,i)?'assets/roles/'+S.role[i]+'.webp?v=5':A.UNK)+'" alt="">';
+    const nm=i=>esc(NAME(S,i))+(i===ME?' (bạn)':'');
+    const ttl=hanged?nm(hx)+' bị treo cổ':hx>=0?nm(hx)+' được tha':best>0?'Hòa phiếu':'Không ai bị treo cổ';
+    return '<div class="ms-vr" data-an="1" data-v="'+esc(k)+'" data-k="vr" style="--vd:'+VRD+'ms;animation-delay:'+(-el)+'ms"><div class="ms-vp">'
+      +'<div class="ms-vh"><i class="ic rope"></i><div><small>Kết quả bỏ phiếu · Ngày '+S.vres.d+'</small><b>'+ttl+'</b></div></div>'
+      +(res?'<p class="ms-vs">'+esc(res)+'</p>':'')
+      +'<div class="ms-vl">'+T.map(x=>'<div class="ms-vw'+(x===hx?(hanged?' h':' t'):'')+'">'+pic(x)+'<div><b>'+nm(x)+'</b><span>'+by[x].map(f=>nm(f)+(S.role[f]==='mayor'?' ×2':'')).join(', ')+'</span></div><em>'+cnt[x]+'<small>phiếu</small></em></div>').join('')
+      +(ab.length?'<p class="ms-va">Không bỏ phiếu: '+ab.map(nm).join(', ')+'</p>':'')+(!T.length&&!ab.length?'<p class="ms-va">Không ai bỏ phiếu.</p>':'')+'</div>'
+      +'<button class="ms-vc" data-vrx="'+esc(k)+'">Đóng</button></div></div>'; }
+  /* chuyển cảnh ngày ↔ đêm */
+  let visNight=false, prevVN=null; const TZD=3000;
+  function transition(S,vn){ const now=Date.now();
+    if(prevVN&&prevVN.g===S.gid&&prevVN.n!==vn){ const sky=document.getElementById('dd-sky'); if(sky){ sky.querySelectorAll('.ms-tz').forEach(e=>e.remove()); const el=document.createElement('div'); el.className='ms-tz '+(vn?'n':'d'); el.innerHTML='<i></i>'; sky.appendChild(el); setTimeout(()=>el.remove(),TZD+100); } }
+    prevVN={g:S.gid,n:vn}; return ''; }
+
   function rerender(){ const S=window.__WS; if(S&&curApi) render(S,curApi.me(),curApi); }
   function render(S,ME,api){
     const root=DD.mount('dd-ms','ninja'); document.body.classList.add('ms-skin'); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__WS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
     const key=S.gid+':'+S.stage+':'+S.step+':'+S.night; if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
-      if(!first){ if(S.stage==='night'&&pst!=='night'){ sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night') sfx.day(); else if(S.stage==='over') sfx.win(); } }
-    const night=S.stage==='night'&&!over; const sk=night?A.SKY.night:A.SKY.day, se=document.getElementById('dd-sky'); if(se&&se.getAttribute('data-k')!==sk.k) se.querySelectorAll('img.njbg').forEach(e=>e.remove()); DD.sky(sk); document.body.setAttribute('data-ms',night?'night':'day');
+      if(!first&&pst==='vote'&&S.vres&&S.stage!=='over'&&S.vres.d===S.night-(S.stage==='night'?1:0)) vrT[S.gid+':'+S.vres.d]=Date.now();
+      if(!first){ if(S.stage==='night'&&pst!=='night'){ if(vrOn(S)) setTimeout(()=>sfx.night(),VRD-200); else sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night') sfx.day(); else if(S.stage==='over') sfx.win(); } }
+    const night=S.stage==='night'&&!over&&!vrOn(S); visNight=night; const sk=night?A.SKY.night:A.SKY.day, se=document.getElementById('dd-sky'); if(se&&se.getAttribute('data-k')!==sk.k) se.querySelectorAll('img.njbg:not(.out)').forEach(e=>{ e.classList.add('out'); setTimeout(()=>e.remove(),2400); }); DD.sky(sk); document.body.setAttribute('data-ms',night?'night':'day');
     const a=act(S,ME), [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null;
     const tmOn=tmr&&(S.stage!=='night'||!!a);
     let h=DD.hd(esc,ttl,sub,tmOn,'');
-    h+='<div class="nj-bns">'+banner(S,ME,a,over)+'</div>';
+    const spx=splash(S,esc);
+    h+='<div class="nj-bns">'+banner(S,ME,a,over,!!spx||vrOn(S))+'</div>';
     h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,a)+'</div><div class="nj-r">';
     h+=panel(S,ME,a,esc);
     if(meRole&&!over){ const tm=WW.teamOf(meRole), c=A.TEAM[tm];
       h+='<div class="nj-hand ms-me"><b>Vai của bạn</b><div><button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button></div></div>'; }
     h+='<div class="nj-lgs"><button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button>'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
     h+='</div></div>';
-    h+='<div class="nj-pxs">'+splash(S,esc)+'</div>';
+    h+='<div class="nj-pxs">'+(over?'':transition(S,night))+spx+voteBoard(S,ME,esc)+'</div>';
     h+=DD.dock();
     if(ME>=0&&seenGid!==S.gid&&!over){ showRole=true; seenGid=S.gid; }
     if(showRole&&meRole){ const M=mates(S,ME).map(i=>esc(NAME(S,i)));
@@ -213,12 +265,15 @@ const WWUI=(()=>{
       morph(na,nb); }
     while(a.childNodes.length>B.length) a.removeChild(a.lastChild); }
   /* ghế co giãn theo bề rộng bàn */
-  function fitSeats(){ const r=document.querySelector('#dd-ms .ms-ring'); if(!r) return; const hd=document.querySelector('#dd-ms .dd-hd'), nj=document.getElementById('dd-ms'); if(hd&&nj) nj.style.setProperty('--njrt',Math.round(hd.getBoundingClientRect().bottom+8)+'px');
-    const w=r.clientWidth||1000, port=r.dataset.port==='1', n=+r.dataset.n||8;
-    const kmin=port?.75:w<700?(n<=6?.7:.62):.62;
-    const k=Math.max(kmin,Math.min(1,w/1000)); r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/Math.max(k,.7)).toFixed(3)); }
-  function placeSplash(){ const p=document.querySelector('#dd-ms .ms-px'), r=document.querySelector('#dd-ms .ms-ring'); if(!p||!r) return;
-    const R=r.getBoundingClientRect(); p.style.top=Math.round(Math.min(Math.max(R.top+R.height/2,110),innerHeight-110))+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
+  function fitSeats(){ const r=document.querySelector('#dd-ms .ms-ring'); if(!r) return; const hd=document.querySelector('#dd-ms .dd-hd'), nj=document.getElementById('dd-ms'); if(hd&&nj) nj.style.setProperty('--njrt',Math.round(hd.getBoundingClientRect().top-2)+'px');
+    const tb=r.parentNode, port=r.dataset.port==='1', W=Math.max(280,tb.clientWidth||1000);
+    const top=tb.getBoundingClientRect().top+(window.scrollY||0), H=innerHeight-top-(port?14:10);
+    const w=W, h=Math.round(port?Math.max(W*1.05,Math.min(H,W*1.62)):Math.max(W*.3,Math.min(H,W*.68)));
+    if(r.style.width!==w+'px') r.style.width=w+'px'; if(r.style.height!==h+'px') r.style.height=h+'px';
+    r.style.setProperty('--fb',Math.round(Math.min(w,h)*(port?.12:.13))+'px'); r.style.setProperty('--em',Math.round(Math.min(w,h)*.5)+'px');
+    const k=port?Math.max(.68,Math.min(1,w/440,h/620)):Math.max(.6,Math.min(1.12,w/950,h/470));
+    r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/Math.max(k,.7)).toFixed(3)); }
+  function placeSplash(){}
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
   if(!window.__msFit){ window.__msFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSplash(); }); if(PQ&&PQ.addEventListener) PQ.addEventListener('change',rerender); }
@@ -227,16 +282,18 @@ const WWUI=(()=>{
   function teams(S){ const inG={}; (S.role||[]).forEach(r=>{ if(r) inG[r]=(inG[r]||0)+1; });
     const all=Object.keys(WW.RN), grp={village:[],wolf:[],tanner:[]}; all.forEach(r=>{ const t=WW.teamOf(r); (grp[t]||(grp[t]=[])).push(r); });
     const sub={village:'Thắng khi loại hết Ma Sói.',wolf:'Thắng khi số Sói bằng hoặc hơn số người còn lại.',tanner:'Đứng một mình. Thắng nếu bị cả làng treo cổ.'};
-    const sec=t=>{ const L=grp[t].slice().sort((a,b)=>(inG[b]?1:0)-(inG[a]?1:0)); const c=A.TEAM[t];
-      return '<section class="ms-tg" style="--t1:'+c[0]+';--t2:'+c[1]+'"><h4>'+A.TN[t]+'</h4><p>'+sub[t]+'</p><div class="ms-tl">'+L.map(r=>'<button class="ms-tr'+(inG[r]?' on':'')+'" data-rcard="'+r+'">'+A.icon(r)+'<b>'+WW.RN[r]+'</b>'+(inG[r]?'<small>Có trong ván'+(inG[r]>1?' ×'+inG[r]:'')+'</small>':'')+'</button>').join('')+'</div></section>'; };
-    return '<h3>Các phe trong làng</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
-  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
+    const any=Object.keys(inG).length>0;
+    const sec=t=>{ const L=grp[t].filter(r=>!any||inG[r]); if(!L.length) return ''; const c=A.TEAM[t];
+      return '<section class="ms-tg" style="--t1:'+c[0]+';--t2:'+c[1]+'"><h4>'+A.TN[t]+'</h4><p>'+sub[t]+'</p><div class="ms-tl">'+L.map(r=>'<button class="ms-tr'+(inG[r]?' on':'')+'" data-rcard="'+r+'">'+A.icon(r)+'<b>'+WW.RN[r]+'</b>'+(inG[r]>1?'<small>×'+inG[r]+'</small>':'')+'</button>').join('')+'</div></section>'; };
+    return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
+  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
     if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ api.toast('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
     if(DD.dockClick(D,api,()=>live&&S.stage==='night')) return;
     if('again' in D){ api.rematch(); return; }
     if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showRole=false; showCard=''; showTeams=false; render(S,ME,api); return; }
     if('role' in D){ showRole=true; render(S,ME,api); return; }
+    if('vrx' in D){ vrX[D.vrx]=1; render(S,ME,api); return; }
     if('teams' in D){ showCard=''; showTeams=true; showRole=false; render(S,ME,api); return; }
     if('rcard' in D&&!('p' in D)){ showCard=D.rcard; render(S,ME,api); return; }
     const a=act(S,ME);
