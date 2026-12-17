@@ -46,7 +46,8 @@ const KHSET=(()=>{
   ${P}.khv{background:linear-gradient(160deg,var(--th-bg2,#4a1820),var(--th-bg,#2a0f14))!important;border:0!important;margin:12px 0!important;text-align:left;color:#fff}
   ${P}.khv .khm-lb{color:var(--th-acc,#ffd77a)!important;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
   ${P}.khv .khm-lb small b{color:var(--th-acc,#ffd77a)}
-  @media(max-width:430px){${P}.khm-act button{font-size:13px!important;padding:0 3px!important;letter-spacing:-.2px}${P}.khm-goal button{font-size:14px!important;padding:0 2px!important}${P}.khm-goal button small{font-size:9px;letter-spacing:-.2px}}`;
+  @media(max-width:430px){${P}.khm-act button{font-size:13px!important;padding:0 3px!important;letter-spacing:-.2px}${P}.khm-goal button{font-size:14px!important;padding:0 2px!important}${P}.khm-goal button small{font-size:9px;letter-spacing:-.2px}}
+  @media(max-width:400px){${P}.khm-act{gap:5px}${P}.khm-act button{font-size:12px!important;letter-spacing:-.3px;padding:0 2px!important}}`;
   function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load();
