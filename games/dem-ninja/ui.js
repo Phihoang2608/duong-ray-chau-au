@@ -367,7 +367,7 @@ const NJUI=(()=>{
       /* Bay ra từ huy hiệu Nhà thắng trên thanh báo giữa màn hình; không có thanh báo thì từ chồng bài giữa bàn */
       const src=document.querySelector('#dd-nj .nj-px .tx>em')||pl;
       if(src){ const b=src.getBoundingClientRect(); if(b.width) a=[(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; }
-      const ex=v[0]+24*s, ey=v[1]-36*s;
+      const ex=v[0]+34*s, ey=v[1]-26*s;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px');
       el.style.setProperty('--ex',ex.toFixed(1)+'px'); el.style.setProperty('--ey',ey.toFixed(1)+'px');
       el.style.left=ex.toFixed(1)+'px'; el.style.top=ey.toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); });
