@@ -46,6 +46,15 @@
       while(H.S.phase==='play'&&TT.whoActs(H.S).includes(0)){ await pause(800); const a=TT.botAction(JSON.parse(JSON.stringify(H.S)),0,Date.now()); if(!a||!TT.apply(H.S,0,a,Date.now())) break; H.S.v++; H.pres(); }
     } finally{ H.busy=0; } }
 
-  mk('+ Khách thử',fakeGuest); mk('Mở phòng chủ thử',fakeHost); mk('Chủ thử xáo map',hostShuffle); mk('Chủ thử bắt đầu',hostStart); st.appendChild(lg);
+
+  /* ===== TỰ BẤM HỘ: bấm vào giao diện thật (chọn cột, Đặt thẻ, chọn thẻ) khi tới lượt trang này ===== */
+  let AU=null;
+  function autoClick(){ if(AU){ clearInterval(AU); AU=null; say('Tắt tự bấm'); return; } say('Bật tự bấm');
+    AU=setInterval(()=>{ const g=document.getElementById('tb-game'); if(!g) return;
+      const pk=g.querySelector('.cell.tile.pickable'); if(pk){ pk.click(); return; }
+      const pl=g.querySelector('[data-a="place"]'); if(pl&&!pl.disabled&&g.querySelector('.bh.sel,.cell.slot.ghost')){ pl.click(); return; }
+      const L=[...g.querySelectorAll('.bh.legal,.cell.slot.next')]; if(L.length&&pl&&!g.querySelector('.bh.sel,.cell.slot.ghost')) L[Math.floor(Math.random()*L.length)].click();
+    },900); }
+  mk('+ Khách thử',fakeGuest); mk('Mở phòng chủ thử',fakeHost); mk('Chủ thử xáo map',hostShuffle); mk('Chủ thử bắt đầu',hostStart); mk('Tự bấm hộ',autoClick); st.appendChild(lg);
   document.body.appendChild(st);
 })();
