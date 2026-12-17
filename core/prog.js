@@ -964,37 +964,45 @@
     let prog; if(idx<0) prog=st>0?Math.min(11,(st/7)*11):0;
     else if(idx===4) prog=100;
     else { const cd=ST_MST[idx][0], nd=ST_MST[idx+1][0]; prog=idx/4*100+Math.min(1,(st-cd)/(nd-cd))*(1/4)*100; }
-    const node=(m,i)=>{ const ok=(g.smk||0)>=m[0], now=curTier&&curTier[0]===m[0], left=i/4*100;
-      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
-        <span class="fs-bdg ${m[4]} ${ok?'':'lk'}" style="width:58px;height:58px"><img src="${FS_TW}${m[3]}.png" alt="" width="35" height="35"></span>
-        <div class="fsk-node-nm">${esc(m[2])}</div>
-        <div class="fsk-node-dy">${m[0]} ngày</div>
-        <div class="fsk-node-rw">✦${m[1]}</div>
+    // 5 mốc dạng danh sách: đã đạt = màu đậm, mốc kế tiếp = viền cam nhấp nháy, mốc sau = màu dịu + khóa. Đoạn nối nằm SAU huy hiệu, không đè.
+    const smk=Math.max(g.smk||0,st);
+    const node=(m,i)=>{ const ok=smk>=m[0], nx=!ok&&nxTier&&nxTier[0]===m[0], nm=ST_MST[i+1];
+      const f=nm?(smk>=nm[0]?1:Math.max(0,Math.min(1,(st-m[0])/(nm[0]-m[0])))):0;
+      const pill=ok?'<span class="stm-pl ok">✓ Đã đạt</span>':nx?`<span class="stm-pl nx">Còn ${m[0]-st} ngày</span>`:'<span class="stm-pl lk">Chưa mở</span>';
+      return `<div class="stm-r ${ok?'ok':nx?'nx':'lk'}" style="--f:${f.toFixed(3)}">
+        <span class="stm-ic"><span class="fs-bdg ${m[4]}"><img src="${FS_TW}${m[3]}.png" alt="" width="34" height="34"></span>${ok||nx?'':'<i class="stm-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></i>'}</span>
+        <span class="stm-b"><b>${esc(m[2])}</b><small>${m[0]} ngày liên tiếp</small></span>
+        <span class="stm-e"><span class="stm-rw">✦${m[1]}</span>${pill}</span>
       </div>`; };
-    // lịch 28 ngày gần nhất
-    const cal=[]; for(let i=27;i>=0;i--){ const d=new Date((new Date(t+'T00:00:00').getTime())-i*864e5); const ds=d.toISOString().slice(0,10); cal.push({ds,on:pdays.indexOf(ds)>=0,today:ds===t}); }
+    // lịch 4 tuần (Thứ Hai → Chủ nhật), tuần cuối là tuần này. Tính theo giờ Việt Nam, không lệch ngày.
+    const days=playDays(g), ymd=ms=>{ const d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+    const tA=t.split('-'), tMs=Date.UTC(+tA[0],+tA[1]-1,+tA[2]), wd=(new Date(tMs).getUTCDay()+6)%7, start=tMs-(21+wd)*864e5;
+    const cal=[]; for(let i=0;i<28;i++){ const ms=start+i*864e5, ds=ymd(ms); cal.push({ds,dn:new Date(ms).getUTCDate(),on:days.indexOf(ds)>=0,today:ds===t,fut:ms>tMs}); }
+    const played=cal.filter(d=>d.on).length;
     return `<div class="fskh fskh-st">
       <div class="fskh-t"><b>Chuỗi Lửa</b><small>Chơi mỗi ngày — giữ ngọn lửa cháy mãi</small></div>
       <div class="fskh-you">
-        <span class="fs-bdg ${curTier?curTier[4]:'sc0'}" style="width:96px;height:96px;flex-shrink:0"><img src="${FS_TW}${curTier?curTier[3]:'1f525'}.png" alt="" width="58" height="58"></span>
+        <span class="fs-bdg st-me ${curTier?curTier[4]:'sc0'}"><img src="${FS_TW}${curTier?curTier[3]:'1f525'}.png" alt="" width="54" height="54"></span>
         <div class="fskh-y">
           <div class="fskh-dh">${curTier?curTier[2]:'Mới bắt đầu'}</div>
-          <div class="fskh-sub">Chuỗi hiện tại: <b>${st}</b> ngày · Kỷ lục: <b>${best}</b> ngày · Băng giữ chuỗi: <b>${frz}</b> 🧊</div>
           ${nxTier?`<div class="fskh-bar"><i style="width:${pctAll}%"></i></div>
           <div class="fskh-nx">Còn <b>${nxTier[0]-st}</b> ngày để lên <b>${nxTier[2]}</b></div>`:'<div class="fskh-nx fskh-max">👑 Lửa Thánh vĩnh viễn</div>'}
         </div>
       </div>
+      <div class="st-sts">
+        <div class="st-s"><span>🔥</span><b>${st}</b><small>ngày liên tiếp</small></div>
+        <div class="st-s"><span>🏆</span><b>${best}</b><small>kỷ lục</small></div>
+        <div class="st-s"><span>🧊</span><b>${frz}</b><small>băng giữ chuỗi</small></div>
+      </div>
     </div>
-    <div class="fskms">
+    <div class="fskms stm-box">
       <div class="fsks-h">5 mốc Chuỗi Lửa <small>nhận ✦ 1 lần khi đạt</small></div>
-      <div class="fsk-track-wrap"><div class="fsk-track-inner" style="min-width:600px">
-        <div class="fsk-rail" style="--p:${prog.toFixed(1)}"><i style="width:${prog.toFixed(1)}%"></i></div>
-        ${ST_MST.map(node).join('')}
-      </div></div>
+      <div class="stm">${ST_MST.map(node).join('')}</div>
     </div>
-    <div class="fsks">
-      <div class="fsks-h">28 ngày gần đây <small>· chấm sáng = đã chơi</small></div>
-      <div class="st-cal">${cal.map(d=>`<span class="st-cd ${d.on?'on':''} ${d.today?'tod':''}" title="${d.ds}${d.on?' ·  đã chơi':''}"></span>`).join('')}</div>
+    <div class="fsks st-calw">
+      <div class="fsks-h">28 ngày gần đây <small>đã chơi ${played}/28 ngày</small></div>
+      <div class="st-cal">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span class="st-wd">${x}</span>`).join('')}${cal.map(d=>`<span class="st-cd ${d.on?'on':''} ${d.today?'tod':''} ${d.fut?'fut':''}" title="${d.ds}${d.on?' · đã chơi':''}">${d.dn}</span>`).join('')}</div>
+      <div class="st-lg"><span><i class="st-lg-on"></i>Đã chơi</span><span><i class="st-lg-off"></i>Chưa chơi</span><span><i class="st-lg-tod"></i>Hôm nay</span></div>
     </div>
     <div class="fsk-note">
       <div class="fsk-note-h">Luật chuỗi</div>
