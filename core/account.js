@@ -22,6 +22,9 @@
   window.PBGav=x=>!x?null:/^https?:/.test(x)?x:/^a:[\w-]+$/.test(x)?BASE.replace(/core\/$/,'')+'brand/av/'+x.slice(2)+'.webp':null;
   const P={ user:null, prof:null, db:null, auth:null, fbOK:false, online:{}, friends:{}, mq:null, myId:null, since:Date.now(), room:null, gameTitle:null, firstSync:true, playMin:0 };
   window.PBG=P;
+  /* Đang ở trong phòng giao lưu thì mở game/lời mời ở tab mới, để không bị văng khỏi phòng giao lưu */
+  P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
+  P.go=u=>{ if(!u) return; if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } location.href=u; if(u.split('#')[0]===location.href.split('#')[0]) location.reload(); };
 
   /* ---------- giao diện ---------- */
   const CSS=`
@@ -312,7 +315,7 @@
       inc.map(([uid,f])=>`<div class="ni fr">${avHTML(f.av,'sm')}<div class="nt"><b>${esc(f.name||'')}</b> muốn kết bạn<small>Lời mời kết bạn</small></div><button class="pbg-b g" data-acc="${esc(uid)}">Đồng ý</button></div>`).join('')+
       (P.notes.length?P.notes.map((n,i)=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`).join(''):(inc.length?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>'))+`</div>`;
     el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); acceptFriend(b.dataset.acc); setTimeout(()=>{ drawNotes(); bellUpd(); },600); });
-    el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ location.href=r.dataset.link; });
+    el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ P.go(r.dataset.link); });
     el.querySelectorAll('[data-uid]').forEach(r=>r.onclick=()=>{ closeNotes(); profile(r.dataset.uid); });
     el.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const n=P.notes[+b.dataset.act]; if(!n||!n.btn) return; noteAct(n); b.disabled=true; b.textContent=n.btn.done||'Đã gửi'; });
     const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; drawNotes(); };
@@ -322,7 +325,7 @@
     else if(a==='poke'){ if(!P.user) return openLogin(); const o=n.oid&&P.online[n.oid];
       if(P.room&&o) invite(n.oid); else send(n.uid||n.oid,{t:'poke'}); toast('Đã rủ '+(o?esc(o.name):'bạn ấy')+' chơi. Tạo phòng rồi bấm Mời để vào cùng nhau nhé!',5000); n.btn.done='Đã rủ'; }
     else if(a==='play'){ closeNotes(); const r=document.getElementById('roomsSec')||document.getElementById('games'); if(r) r.scrollIntoView({behavior:'smooth'}); else location.href=(BASE||'core/').replace(/core\/$/,'')+'index.html#games'; }
-    else if(a==='link'&&n.link) location.href=n.link; }
+    else if(a==='link'&&n.link) P.go(n.link); }
   // gợi ý định kỳ: kết bạn và rủ chơi
   let lastSug=0; const sugDone={};
   function suggest(){ if(!P.user||document.hidden||Date.now()-lastSug<6*60000) return;
@@ -556,7 +559,7 @@
         else note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> vừa vào ${where}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
-    if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ location.href=msg.link; if(msg.link&&msg.link.split('#')[0]===location.href.split('#')[0]) location.reload(); }},{t:'Để sau'}]); }
+    if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }
     else if(msg.t==='freq'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> gửi lời mời kết bạn`,k:'fr'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]); }
     else if(msg.t==='nudge'){ if(P.user){ if(msg.fuid&&!P.friends[msg.fuid]) addFriend(msg.fuid); return; } let L=[]; try{ L=JSON.parse(ls.get('pbg-nudge')||'[]'); }catch(e){} L.push({fuid:msg.fuid,name:msg.name,av:msg.av}); ls.set('pbg-nudge',JSON.stringify(L.slice(-10)));
       toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> muốn kết bạn với bạn — đăng nhập để đồng ý</span>`,20000,[{t:'Đăng nhập',cls:'g',f:()=>openLogin('Đăng nhập xong sẽ tự gửi lời mời kết bạn tới '+msg.name+'.')},{t:'Để sau'}]); }
