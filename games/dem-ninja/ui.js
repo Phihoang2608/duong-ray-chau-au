@@ -336,7 +336,7 @@ const NJUI=(()=>{
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   /* Thanh báo pha: đặt đúng giữa bàn (khoảng trống có con hạc), không đè thanh tiêu đề */
   function placeSplash(){ const p=document.querySelector('#dd-nj .nj-px'), r=document.querySelector('#dd-nj .nj-ring'); if(!p||!r) return;
-    const R=r.getBoundingClientRect(); p.style.top=Math.round(R.top+R.height/2)+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
+    const R=r.getBoundingClientRect(); p.style.top=Math.round(Math.min(Math.max(R.top+R.height/2,110),innerHeight-110))+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
     const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);
