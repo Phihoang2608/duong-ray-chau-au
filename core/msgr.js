@@ -123,7 +123,7 @@
   function rename(cid,name){ const c=M.convs[cid]; if(!c) return; c.meta=Object.assign({},c.meta,{name:name.slice(0,40),v:(c.meta.v||1)+1});
     saveMeta(c).then(()=>post(cid,{k:'s',x:card().name+' đã đổi tên nhóm thành "'+name.slice(0,40)+'"'})).catch(fail); }
   function openRoom(cid,g){ const title=(GAMES.find(x=>x[0]===g)||[g,g])[1]; const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[Math.floor(Math.random()*A.length)];
-    post(cid,{k:'r',g,title,code}); setTimeout(()=>{ location.href=ROOT+'games/'+g+'/index.html#mk-'+code; },350); }
+    post(cid,{k:'r',g,title,code}); setTimeout(()=>{ P.go?P.go(ROOT+'games/'+g+'/index.html#mk-'+code):location.href=ROOT+'games/'+g+'/index.html#mk-'+code; },350); }
   function roomLink(m){ return ROOT+'games/'+m.g+'/index.html#p-'+m.code; }
 
   /* ---------- người để chọn ---------- */
@@ -240,7 +240,7 @@
   function onClick(e){ const hz=e.target.closest('[data-hen]'); if(hz){ const [cid,code]=hz.dataset.hen.split('|'); henOpen(cid,code); return; }
     const hg=e.target.closest('[data-hg],[data-ht],[data-hd]'); if(hg&&M.view.k==='hen'){ if(hg.dataset.hg) HF.g=hg.dataset.hg; if(hg.dataset.ht) HF.t=hg.dataset.ht; if(hg.dataset.hd!=null&&hg.dataset.hd!=='') { HF.d=+hg.dataset.hd; HF.t='c'; } draw(); return; }
     const el=e.target.closest('[data-a],[data-dm],[data-open],[data-pick],[data-unpick],[data-game],[data-prof],a[data-go]'); if(!el) { if(M.more&&!e.target.closest('.msr-menu')){ M.more=false; draw(); } return; }
-    if(el.matches('a[data-go]')){ closePanel(); return; }
+    if(el.matches('a[data-go]')){ if(P.inGL&&P.inGL()){ e.preventDefault(); window.open(el.href,'_blank'); } closePanel(); return; }
     if(el.dataset.dm){ openDM({uid:el.dataset.dm,name:el.dataset.n,av:el.dataset.av}); return; }
     if(el.dataset.open){ M.view={k:'th',cid:el.dataset.open}; M.more=false; draw(); return; }
     if(el.dataset.pick){ const u=el.dataset.pick; M.pick.has(u)?M.pick.delete(u):M.pick.set(u,{uid:u,name:el.dataset.n,av:el.dataset.av}); draw(); return; }
@@ -355,7 +355,7 @@
     else if(a==='resend'){ const [h,m]=(HO.hm||'20:00').split(':').map(Number); const d=new Date(); d.setDate(d.getDate()+(HO.rd||0)); d.setHours(h||0,m||0,0,0); const at=d.getTime();
       if(at<Date.now()+2*6e4){ P.toast('Giờ mới phải sau bây giờ'); return; } if(at>Date.now()+48*36e5+6e4){ P.toast('Chỉ hẹn được trong vòng 2 ngày'); return; }
       post(HO.cid,{k:'h',g:s.g,title:s.title,code:s.code,x:JSON.stringify({at,note:'Đổi giờ hẹn',host:s.host})}); HO.re=false; P.toast('Đã gửi giờ mới'); setTimeout(henDraw,50); }
-    else if(a==='go'){ henClose(); closePanel(); location.href=henLink(s); }
+    else if(a==='go'){ henClose(); closePanel(); P.go?P.go(henLink(s)):location.href=henLink(s); }
     else if(a==='again'){ henClose(); HF={g:s.g,t:'30',d:0,hm:'',note:''}; M.view={k:'hen',cid:HO?HO.cid:c.cid}; M.view.cid=c.cid; openPanel(); } }
   /* nhắc trận hẹn sắp đến giờ */
   setInterval(()=>{ if(!me()) return; henLive().forEach(s=>{ if(s.st!=='ok') return; const d=s.at-Date.now(); const k='hen-rm:'+s.code+':'+s.at;

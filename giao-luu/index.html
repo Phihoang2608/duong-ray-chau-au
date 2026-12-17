@@ -136,7 +136,7 @@ input:focus{border-color:var(--blue)}
 .inv{margin-top:6px;display:flex;gap:10px;align-items:center;background:var(--stage3);border-radius:12px;padding:8px}
 .inv img{width:64px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .inv .t{flex:1;font-size:13px;line-height:1.3}
-.inv .btn{padding:8px 12px;font-size:13px}
+.inv .btn{padding:8px 12px;font-size:13px}.inv .btn.lt{margin-left:-4px}.inv{flex-wrap:wrap}.inv .t{flex:1 1 150px;min-width:0}body.mb .inv .btn{flex:1 1 0;text-align:center;justify-content:center;margin-left:0}.gw{display:flex;flex-direction:column;background:var(--paper);border-radius:14px;overflow:hidden}.gw .gm{border-radius:0;flex:1}.gw .lt{display:block;text-align:center;padding:6px 0 8px;font:700 12px var(--body);color:#c2410c;text-decoration:none;border-top:1px solid rgba(0,0,0,.06)}.gw .lt:hover{background:rgba(194,65,12,.07)}
 .chat form{display:flex;gap:8px;padding:10px;border-top:1px solid #262d47}
 .chat input{background:var(--stage2);border-color:#2f3757;color:#fff}
 .chat input::placeholder{color:#7a85a6}
@@ -194,7 +194,7 @@ body.inroom #pbg-fab,body.inroom #pbgv,body.inroom #pbg-ib{display:none!importan
 
 @media (max-width:700px){ body:not(.mb) #room{grid-template-columns:1fr;grid-template-rows:56px minmax(320px,58vh) 1fr} body:not(.mb) .chat{border-left:0;border-top:1px solid #262d47} .cb{width:46px;height:46px} .bar{gap:7px;padding:8px} }
 /* ---------- điện thoại: chỉ tiếng ---------- */
-body.mb #room{grid-template-columns:1fr;grid-template-rows:52px auto auto 1fr auto}
+body.mb #room{grid-template-columns:minmax(0,1fr);overflow-x:hidden;grid-template-rows:52px auto auto 1fr auto}
 body.mb #room header{padding:0 10px;padding-top:env(safe-area-inset-top)}
 body.mb #room header .cnt{display:none}
 body.mb .side{display:block;grid-row:3;border:0;padding:10px 10px 4px;background:var(--stage)}
@@ -561,7 +561,7 @@ function drawTiles(){ if(!R.code) return; const st=$('#stage'), T=$('#tiles'), S
   st.classList.toggle('has-scr',!!scr);
   if(MOBILE){ const vt=tiles.filter(t=>t.track); st.classList.toggle('mbv',!!(scr||vt.length)); T.innerHTML=''; S.innerHTML=''; S.classList.add('hide');
     const all=(scr?[{m:scr.m,track:scr.track,key:scr.key,scr:1}]:[]).concat(vt.map(t=>({m:t.m,track:t.track,key:'c'+t.m.id})));
-    const nc=vt.length; T.classList.toggle('m4',!scr&&nc>=3); T.style.setProperty('--mc',scr?`repeat(${Math.max(1,Math.min(4,nc))},1fr)`:(nc<=1?'1fr':nc<=4?'1fr 1fr':'1fr 1fr 1fr'));
+    const nc=vt.length; T.classList.toggle('m4',!scr&&nc>=3); T.style.setProperty('--mc',scr?`repeat(${Math.max(1,Math.min(4,nc))},minmax(0,1fr))`:(nc<=1?'minmax(0,1fr)':nc<=4?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))'));
     all.forEach(t=>{ const d=document.createElement('div'); d.className='tile'+(t.scr?' scr':'')+(t.m.id===R.id&&!t.scr?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id; d.appendChild(vid(t.key,t.track)); d.insertAdjacentHTML('beforeend',`<div class="lb">${t.scr?I.scr+' ':''}${esc(t.m.name)}${t.m.id===R.id?' (bạn)':''}</div>`); T.appendChild(d); });
     return; }
   const mk=(t,cls)=>{ const d=document.createElement('div'); d.className='tile '+(cls||'')+(t.m.id===R.id?' me':'')+(talking(t.m.id)?' talk':''); d.dataset.id=t.m.id;
@@ -622,13 +622,13 @@ $('#cform').onsubmit=e=>{ e.preventDefault(); const v=$('#cin').value.trim(); if
 const hm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function drawMsgs(){ const box=$('#msgs'); const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   box.innerHTML=R.msgs.slice(-120).map(m=>{ if(m.sys) return `<div class="m sys">${m.text}</div>`;
-    if(m.inv){ const g=m.inv; return `<div class="m"><span class="pic">${avPic(g.av)}</span><div style="flex:1"><b>${esc(g.name)}</b><small>${hm(m.t)}</small><div class="inv"><img src="../games/${esc(g.id)}/assets/art.jpg" alt=""><div class="t">Rủ cả phòng chơi <b style="color:#fff">${esc(g.title)}</b><br><small style="margin:0">Mã bàn ${esc(g.code)}</small></div><a class="btn o" target="_blank" rel="noopener" href="../games/${esc(g.id)}/index.html#${g.from===R.id?'mk':'p'}-${esc(g.code)}">${g.from===R.id?'Mở bàn':'Vào chơi'}</a></div></div></div>`; }
+    if(m.inv){ const g=m.inv; return `<div class="m"><span class="pic">${avPic(g.av)}</span><div style="flex:1"><b>${esc(g.name)}</b><small>${hm(m.t)}</small><div class="inv"><img src="../games/${esc(g.id)}/assets/art.jpg" alt=""><div class="t">Rủ cả phòng chơi <b style="color:#fff">${esc(g.title)}</b><br><small style="margin:0">Mã bàn ${esc(g.code)}</small></div><a class="btn o" target="_blank" rel="noopener" href="../games/${esc(g.id)}/index.html#${g.from===R.id?'mk':'p'}-${esc(g.code)}">${g.from===R.id?'Mở bàn':'Vào chơi'}</a><a class="btn w lt" target="_blank" rel="noopener" href="../games/${esc(g.id)}/luat.html">Luật chơi</a></div></div></div>`; }
     return `<div class="m"><span class="pic">${avPic(m.av)}</span><div><b>${esc(m.name)}</b><small>${hm(m.t)}</small>${m.st?`<img class="sk ${m.st[0]==='a'?'r':''}" src="${stkSrc(m.st)}" alt="nhãn dán">`:`<p>${esc(m.text)}</p>`}</div></div>`; }).join('');
   if(atEnd) box.scrollTop=box.scrollHeight; }
 
 /* ---------- chơi game cùng nhau ---------- */
 function gamePick(){ const ov=document.createElement('div'); ov.className='ov';
-  ov.innerHTML=`<div class="bx"><button class="x">×</button><h3>Chơi game cùng nhau</h3><div class="note" style="margin:0">Chọn 1 game: web mở bàn chơi cho bạn và gửi lời mời vào khung trò chuyện, mọi người bấm "Vào chơi" là vào chung bàn. Phòng giao lưu vẫn giữ tiếng nói chuyện.</div><div class="games">${GAMES.map(g=>`<button class="gm" data-g="${g[0]}"><img src="../games/${g[0]}/assets/art.jpg" alt="" loading="lazy">${esc(g[1])}<small>${g[2]} người</small></button>`).join('')}</div></div>`;
+  ov.innerHTML=`<div class="bx"><button class="x">×</button><h3>Chơi game cùng nhau</h3><div class="note" style="margin:0">Chọn 1 game: web mở bàn chơi cho bạn và gửi lời mời vào khung trò chuyện, mọi người bấm "Vào chơi" là vào chung bàn. Phòng giao lưu vẫn giữ tiếng nói chuyện.</div><div class="games">${GAMES.map(g=>`<div class="gw"><button class="gm" data-g="${g[0]}"><img src="../games/${g[0]}/assets/art.jpg" alt="" loading="lazy">${esc(g[1])}<small>${g[2]} người</small></button><a class="lt" target="_blank" rel="noopener" href="../games/${g[0]}/luat.html">Luật chơi</a></div>`).join('')}</div></div>`;
   document.body.appendChild(ov); ov.onclick=e=>{ if(e.target===ov||e.target.classList.contains('x')) ov.remove(); };
   ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ const g=GAMES.find(x=>x[0]===b.dataset.g); const code=genCode().slice(0,4); const m=me();
     const inv={t:'game',id:g[0],title:g[1],code,from:R.id,name:m.name,av:m.av}; pub(base()+'ev',inv);
