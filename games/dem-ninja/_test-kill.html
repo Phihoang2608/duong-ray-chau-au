@@ -20,9 +20,17 @@ const Q=+(q.get('q')||0); if(Q){ S.sub='resolve'; S.queue=Array.from({length:Q},
 if(q.get('ph')) S.ph=+q.get('ph'); if(q.get('mind')) S.sub='mind';
 const PK=q.get('pk'); if(PK){ S.stage='night';S.skip=false;S.sub='resolve';S.ph=PK==='mys'?1:0; S.cur={seat:0,card:PK+'3',step:9,d:{to:1,h:S.house[1]}}; if(PK==='mys') S.cur.d.card=S.hand[1][0]||'bas2'; S.turnAt=Date.now(); S.deadline=Date.now()+8000; setInterval(()=>NJUI.tickView(S),250); }
 const DD2=q.get('dd'); if(DD2) DD2.split(',').forEach(i=>S.alive[+i]=false);
-NJUI.render(S,0,api);
+window.__api=api; NJUI.render(S,0,api);
 if(F!=null&&(K<0||ST!=='night')) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title='frozen '+F; },+F);
 if(K>=0&&!H&&ST==='night') setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
   const t0=Date.now();
   if(F!=null) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title="frozen "+F; },+F); },+(q.get("d")||400));
+</script><script>
+(function(){const q=new URLSearchParams(location.search);
+addEventListener('unhandledrejection',e=>__errs.push('rej '+(e.reason&&e.reason.message||e.reason)));
+const oe=console.error;console.error=function(){__errs.push('cerr '+[...arguments].join(' ').slice(0,200));return oe.apply(console,arguments)};
+const show=()=>{let d=document.getElementById('errs');if(!d){d=document.createElement('pre');d.id='errs';d.style.cssText='position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#0f0;font:12px monospace;margin:0;padding:4px;max-width:100vw;white-space:pre-wrap';document.body.appendChild(d)}d.textContent='ERRS('+__errs.length+') '+__errs.slice(-6).join(' | ')+(window.__AS?' | stage='+__AS.stage+' r='+__AS.round+' ph='+__AS.phase:'');};
+setInterval(show,500);
+if(q.get('auto')){const sp=+(q.get('sp')||250);setInterval(()=>{const S=window.__AS;if(!S||S.phase==='over')return;const t=Date.now();try{const w=NJ.whoActs(S);if(w.length)w.forEach(s=>{const a=NJ.botAction(S,s,t);if(a)NJ.apply(S,s,a,t);});else NJ.tick(S,t+(+(q.get('tj')||0)));NJUI.render(S,0,window.__api);}catch(e){__errs.push('loop '+e.message+' '+(e.stack||'').split('\n')[1]);}},sp);}
+})();
 </script><script src="_dbg.js?v=12"></script></body></html>
