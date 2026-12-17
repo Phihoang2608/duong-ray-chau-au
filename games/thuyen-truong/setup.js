@@ -30,8 +30,8 @@ const TTSET=(()=>{
   const P='html body #tb-screen #tb-box ';
   const CSS=`
   ${P}.tsm-lb small{font-weight:400;opacity:.8;font-size:13px;text-align:right;color:#fff}
-  ${P}.tsm-seg,${P}.tsm-goal{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:6px}
-  ${P}.tsm-act{display:grid;grid-template-columns:1.7fr 1.3fr 1fr 1fr;gap:6px;margin-top:10px}
+  ${P}.tsm-seg,${P}.tsm-goal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}${P}.tsm-seg button:first-child,${P}.tsm-goal button:first-child{grid-column:span 5}
+  ${P}.tsm-act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
   ${P}.tsm-seg button,${P}.tsm-act button,${P}.tsm-goal button{min-width:0!important;width:100%!important;height:42px!important;padding:0 6px!important;margin:0!important;border-radius:12px!important;border:1.5px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer;white-space:nowrap;box-shadow:none!important}
   ${P}.tsm-seg button.on,${P}.tsm-goal button.on{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border-color:transparent!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important}
   ${P}.tsm-act button.rnd{background:linear-gradient(#ffb347,#ff8a1e)!important;border-color:transparent!important;color:#fff!important}
@@ -50,9 +50,7 @@ const TTSET=(()=>{
   ${P}.tsm-tip{font-size:14px;margin:8px 0 0;text-align:center;color:#fff;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}
   ${P}.tsm-note{font-size:13.5px;opacity:.9;margin:8px 0 0;line-height:1.45;color:#fff}
   ${P}.tsm-gap{height:6px}
-  @media(max-width:430px){${P}.tsm-seg{grid-template-columns:repeat(3,1fr)}${P}.tsm-seg button:first-child{grid-column:span 3}
-    ${P}.tsm-goal{grid-template-columns:repeat(5,1fr)}${P}.tsm-goal button:first-child{grid-column:span 5}
-    ${P}.tsm-act{grid-template-columns:1fr 1fr}${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}`;
+  @media(max-width:430px){${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}`;
   function css(){ if(document.getElementById('tsm-css')) return; const s=document.createElement('style'); s.id='tsm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load(), bd=v.bd, cur=bd.rand?'R':(bd.key||'');
