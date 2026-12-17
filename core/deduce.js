@@ -33,20 +33,14 @@ const DD=(()=>{
       obs.observe(document.body,{childList:true,subtree:true}); wrapDock();
     }
   }
-  function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1';
-    if(document.getElementById('dd-fab')) return;
-    const fab=document.createElement('button'); fab.id='dd-fab'; fab.className='dd-fab'; fab.setAttribute('aria-label','Chat & Thoại'); fab.title='Chat & Thoại';
-    fab.innerHTML=IC.chat+'<span class="dot" id="dd-fab-dot" style="display:none"></span>';
-    document.body.appendChild(fab);
-    const cur=()=>document.querySelector('.dd-dock');
-    fab.onclick=e=>{ e.stopPropagation(); const d=cur(); if(d) d.classList.toggle('open'); };
-    document.addEventListener('click',e=>{ const d=cur(); if(d&&!d.contains(e.target)&&e.target!==fab&&!fab.contains(e.target)) d.classList.remove('open'); });
-  }
+  /* Chat · Mic · Loa luôn hiện ở góc dưới trái: bấm Mic là nói, Loa bật sẵn để nghe mọi người */
+  function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1'; syncDock();
+    const f=document.getElementById('dd-fab'); if(f) f.remove(); }
   function sky(svg){ const s=document.getElementById('dd-sky'); if(s&&s.getAttribute('data-k')!==svg.k){ s.setAttribute('data-k',svg.k); const old=s.querySelector('svg'); if(old) old.remove(); s.insertAdjacentHTML('afterbegin',svg.h); } }
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';
   const note=(esc,a,b)=>'<div class="dd-note">'+esc(a||'')+(b?'<small>'+esc(b)+'</small>':'')+'</div>';
   const pn=(html,cls)=>'<div class="dd-pn '+(cls||'')+'">'+html+'</div>';
-  const dock=()=>'<div class="dd-dock"><button class="dd-dk" data-chat="1" title="Chat chữ">'+IC.chat+'<span>Chat</span></button><button class="dd-dk" id="ddmic" data-mic="1" title="Nói bằng micro">'+IC.mic+'<span>Mic</span></button><button class="dd-dk" id="ddspk" data-spk="1" title="Nghe mọi người">'+IC.spk+'<span>Loa</span></button></div>';
+  const dock=()=>'<div class="dd-dock"><button class="dd-dk" data-chat="1" title="Chat chữ">'+IC.chat+'<span>Chat</span></button><button class="dd-dk" id="ddmic" data-mic="1" title="Nói bằng micro">'+IC.mic+'<span>Bật mic</span></button><button class="dd-dk" id="ddspk" data-spk="1" title="Nghe mọi người">'+IC.spk+'<span>Loa</span></button></div>';
   const col=(S,i)=>COL[i%COL.length];
   const av=(S,i,esc,over)=>{ const p=S.seats[i]; let txt=esc((p.name||'?').charAt(0).toUpperCase()), bg=col(S,i), emoji=false;
     try{
@@ -54,7 +48,13 @@ const DD=(()=>{
       else if(!p.bot&&window.PBG&&PBG.prof&&PBG.prof.avatar&&(p.me||(PBG.prof.pid&&p.pid===PBG.prof.pid)||(!p.pid))){ txt=PBG.prof.avatar; emoji=true; }
     }catch(e){}
     return '<span class="av'+(emoji?' em':'')+'" style="background:'+(emoji?'linear-gradient(145deg,#fff6d8,#e8c45a)':bg)+'">'+txt+(over||'')+'</span>'; };
-  function syncDock(){ ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('dd'+k); if(s&&d) d.className='dd-dk '+s.className.replace(/\bshow\b/,''); }); }
+  function syncDock(){ const box=document.getElementById('pbgv'), live=!!(box&&box.classList.contains('show'));
+    ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('dd'+k); if(!d) return;
+      const c=s?s.className.replace(/\bshow\b/,'').trim():''; const cls='dd-dk '+c+(live?'':' na'); if(d.className!==cls) d.className=cls;
+      const lb=k==='mic'?(!live?'Mic':/\bon\b/.test(c)?'Đang nói':/\bmute\b/.test(c)?'Mic tắt':'Bật mic'):(!live?'Loa':/\boff\b/.test(c)?'Loa tắt':'Loa');
+      const sp=d.querySelector('span'); if(sp&&sp.textContent!==lb) sp.textContent=lb;
+      const t=k==='mic'?(!live?'Vào phòng có bạn bè để nói chuyện':/\bon\b/.test(c)?'Đang nói · bấm để tắt mic':'Bấm để bật mic và nói'):(/\boff\b/.test(c)?'Loa đang tắt · bấm để nghe mọi người':'Đang nghe mọi người · bấm để tắt loa');
+      if(d.title!==t){ d.title=t; d.setAttribute('aria-label',t); } }); }
   let tmEl=null, tmDl=0, tmOn=false;
   function setTimer(on,dl){ tmEl=document.getElementById('ddtm'); tmOn=on&&!!tmEl; tmDl=dl; }
   function tickView(api){ syncDock(); syncFs(); if(!tmEl||!tmOn||!api) return; const s=Math.max(0,Math.ceil((tmDl-api.now())/1000)); tmEl.textContent=s+'s'; tmEl.classList.toggle('low',s<=8); }

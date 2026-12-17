@@ -235,7 +235,7 @@ const WWUI=(()=>{
     window.__WS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
     const key=S.gid+':'+S.stage+':'+S.step+':'+S.night+':'+(S.vround||1); if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
       if(!first&&pst==='vote'&&S.vres&&S.vres.out&&vrT[vrK(S)]==null) vrT[vrK(S)]=Date.now();
-      if(!first){ if(S.stage==='night'&&pst!=='night'){ if(vrOn(S)) setTimeout(()=>sfx.night(),VRD-200); else sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night') sfx.day(); else if(S.stage==='over') sfx.win(); } }
+      if(!first){ if(S.stage==='night'&&pst!=='night'){ if(vrOn(S)) setTimeout(()=>sfx.night(),VRD-200); else sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night'){ sfx.day(); micAtDay(S,ME,api); } else if(S.stage==='over') sfx.win(); } }
     const night=S.stage==='night'&&!over&&!vrOn(S); visNight=night; const sk=night?A.SKY.night:A.SKY.day, se=document.getElementById('dd-sky'); if(se&&se.getAttribute('data-k')!==sk.k) se.querySelectorAll('img.njbg:not(.out)').forEach(e=>{ e.classList.add('out'); setTimeout(()=>e.remove(),2400); }); DD.sky(sk); document.body.setAttribute('data-ms',night?'night':'day');
     const a=act(S,ME), [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null;
     const tmOn=tmr&&(S.stage!=='night'||!!a);
@@ -289,7 +289,9 @@ const WWUI=(()=>{
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
   if(!window.__msFit){ window.__msFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSplash(); }); if(PQ&&PQ.addEventListener) PQ.addEventListener('change',rerender); }
-  function muteAtNight(S,ME,api){ try{ const m=document.getElementById('pbgv-mic'); if(ME>=0&&S.alive[ME]&&m&&m.classList.contains('on')){ m.click(); api.toast('Đêm xuống: mic đã tắt để giữ im lặng'); } const c=document.getElementById('tb-chat'); c&&c.classList.remove('show'); }catch(e){} }
+  let nightMuted=false;
+  function micAtDay(S,ME,api){ try{ const m=document.getElementById('pbgv-mic'); if(nightMuted&&ME>=0&&S.alive[ME]&&m&&m.classList.contains('mute')){ m.click(); api.toast('Trời sáng: mic đã bật lại, bạn nói được rồi'); } nightMuted=false; }catch(e){} }
+  function muteAtNight(S,ME,api){ try{ const m=document.getElementById('pbgv-mic'); nightMuted=false; if(ME>=0&&S.alive[ME]&&m&&m.classList.contains('on')){ m.click(); nightMuted=true; api.toast('Đêm xuống: mic tạm tắt, sáng ra sẽ tự bật lại'); } const c=document.getElementById('tb-chat'); c&&c.classList.remove('show'); }catch(e){} }
   function tickView(S){ DD.tickView(curApi); }
   function teams(S){ const inG={}; (S.role||[]).forEach(r=>{ if(r) inG[r]=(inG[r]||0)+1; });
     const all=Object.keys(WW.RN), grp={village:[],wolf:[],tanner:[]}; all.forEach(r=>{ const t=WW.teamOf(r); (grp[t]||(grp[t]=[])).push(r); });

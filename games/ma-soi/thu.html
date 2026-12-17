@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-title" content="Ma Sói">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="../../core/deduce.css?v=51">
+<link rel="stylesheet" href="../../core/deduce.css?v=52">
 <link rel="stylesheet" href="board.css?v=4">
 </head>
 <body>
@@ -46,7 +46,7 @@ window.PBG={authKnown:true,user:null,fbFail:true,onState(){},sched:{},prog:null}
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261216br"></script>
 <script src="../../core/autosfx.js?v=1"></script>
-<script src="../../core/deduce.js?v=1"></script>
+<script src="../../core/deduce.js?v=2"></script>
 <script src="game.js?v=6"></script>
 <script>(function(){ const q=new URLSearchParams(location.search), want=q.get('role'), fast=q.get('fast');
   if(fast) Object.keys(WW.TM).forEach(k=>WW.TM[k]=Math.min(WW.TM[k],+fast));
@@ -55,7 +55,7 @@ window.PBG={authKnown:true,user:null,fbFail:true,onState(){},sched:{},prog:null}
     return S; }; }
 })();</script>
 <script src="art.js?v=9"></script>
-<script src="ui.js?v=9"></script>
+<script src="ui.js?v=10"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'ma-soi', prefix:'ms', title:'Ma Sói', tagline:'Ban đêm Sói cắn người, ban ngày cả làng tìm ra Sói. Quản trò tự động',
   minPlayers:5, maxPlayers:12, botOptions:[4,5,6,7,8,9,10,11], defaultBots:6, botDelay:600, difficulty:true,

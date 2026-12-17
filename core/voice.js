@@ -163,9 +163,10 @@
     if(!r){ clearTimeout(V.lt); V.lt=setTimeout(()=>{ stop(); V.room=null; V.id=null; ui(); },4000); return; }
     clearTimeout(V.lt);
     if(V.room&&V.room.name===r.name){ V.room=r; if(V.id!==r.id){ V.id=r.id; if(V.active){ closeChannel(); connectMq(0); } } ui(); if(!V.active) join(); return; }
-    closeChannel(); V.active=false; V.room=r; V.id=r.id; ui(); join();
+    closeChannel(); V.active=false; V.room=r; V.id=r.id; if(!V.listen){ V.listen=true; try{ localStorage.setItem('pbgv-listen','1'); }catch(e){} } ui(); join();
   };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.play&&a.play().catch(()=>{}); }); hello(); } });
+  ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(V.active) wake(); },true));
   document.addEventListener('click',()=>{ if(V.active){ if(V.ctx&&V.ctx.state==='suspended') V.ctx.resume().catch(()=>{}); Object.keys(V.peers).forEach(id=>{ const a=V.peers[id].audio; a&&a.paused&&a.play().catch(()=>{}); }); } },true);
   window.addEventListener('beforeunload',()=>{ try{ closeChannel(); }catch(e){} });
   window.Voice=V; mount();
