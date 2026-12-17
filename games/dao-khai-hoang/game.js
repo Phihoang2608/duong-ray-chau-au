@@ -174,7 +174,10 @@ const KH = (()=>{
     if (a&&a.t==='undo'){ if(!UND||UND.seat!==seat||S.phase==='over'||S.offer) return false; const sn=JSON.parse(JSON.stringify(UND.snap)), n=(S.evN||0)+1; UND=null;
       Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,sn); S.undo=-1; S.evN=n; S.ev={n,k:'undo',seat}; S.log.unshift(S.seats[seat].name+' hoàn tác nước vừa đi.'); S.turnAt=t; return true; }
     const keep=a&&UNDOABLE.includes(a.t)&&seat===S.turn&&!S.offer&&S.phase!=='over'?JSON.parse(JSON.stringify(Object.assign({},S,{undo:-1}))):null;
-    const b0=S.P.map(P=>P.res.slice()), ph0=S.phase; const ok=apply0(S,seat,a,t); if(ok&&a) try{ track(S,seat,a,b0,ph0); }catch(e){}
+    const b0=S.P.map(P=>P.res.slice()), ph0=S.phase, turn0=S.turn; const ok=apply0(S,seat,a,t); if(ok&&a) try{ track(S,seat,a,b0,ph0); }catch(e){}
+    /* hết giờ: máy đã đi thay người đến lượt thì các bước còn lại của lượt đó đi nhanh (3 giây), để hết giờ là kết thúc lượt; người đó tự bấm lại thì đồng hồ chạy bình thường */
+    if (ok&&a&&a.t!=='undo'){ if(seat===turn0) S.tmo=a.auto?seat:-1; if(S.turn!==turn0) S.tmo=-1;
+      if(S.tmo===S.turn&&S.phase!=='over'&&!S.offer){ const w=whoActs(S); if(w.length===1&&w[0]===S.turn) S.turnAt=t-57000; } }
     /* đạt đủ điểm vào lượt của mình (kể cả khi được Con đường dài nhất trong lượt người khác) thì thắng ngay */
     if (ok&&S.phase==='play'&&S.step==='main'&&!S.offer) checkWin(S,t);
     if (ok&&a&&a.t!=='undo'){ if(keep&&S.phase!=='over'){ UND={seat,snap:keep}; S.undo=seat; } else { UND=null; S.undo=-1; } }
@@ -225,7 +228,8 @@ const KH = (()=>{
     if (!S._off && S.seats.some((s,i)=>i!==seat&&!s.bot)){ const nd=need(S,seat,goal), want=nd.findIndex(x=>x>0); if(want>=0&&tot(nd)<=2){ let sr=-1,sv=0; for(let r=0;r<5;r++){ const sp=P.res[r]-goal[r]; if(r!==want&&sp>sv){ sv=sp; sr=r; } } if(sr>=0){ S._off=1; const gv=[0,0,0,0,0], wv=[0,0,0,0,0]; gv[sr]=1; wv[want]=1; return {t:'offer',give:gv,get:wv,to:-1}; } } }
     if (P.roads>0 && canPay(P,KH_COST.road) && tot(P.res)>=5){ const r=bestRoadTo(S,seat); if(r) return {t:'road',e:r.e}; }
     S._tr=0; return {t:'end'}; }
-  function timeoutAction(S,seat,t){ if(S.step==='discard'&&S.disc&&S.disc[seat]!=null) return {t:'discard',res:autoLost(S.P[seat],S.disc[seat])}; if(S.offer) return seat===S.offer.from?{t:'cancel'}:{t:'answer',ok:false}; if(S.phase==='play'&&S.step==='main') return {t:'end'}; return botAction(S,seat,Infinity); }
+  /* đang có đề nghị trao đổi thì không cắt ngang: đề nghị tự hết hạn sau 30 giây (tick), rồi đồng hồ lượt mới tính tiếp */
+  function timeoutAction(S,seat,t){ if(S.step==='discard'&&S.disc&&S.disc[seat]!=null) return {t:'discard',res:autoLost(S.P[seat],S.disc[seat]),auto:1}; if(S.offer) return null; if(S.phase==='play'&&S.step==='main') return {t:'end',auto:1}; const a=botAction(S,seat,Infinity); if(a) a.auto=1; return a; }
   return {autoLost,makeBoard,okHex,okPorts,newPorts,renumber,rotHex,mirHex,swapHex,hotOK,goalOf,HEX,V,E,PORT_E,PIPS,newGame,apply,tick,whoActs,botAction,timeoutAction,townOK,roadOK,rates,vp,canPay,tot,victims};
 })();
 if (typeof module!=='undefined') module.exports=KH;
