@@ -4,7 +4,7 @@
    Luật xếp số giữ như game: số 6 và 8 không nằm cạnh nhau, sa mạc không có số. */
 const KHSET=(()=>{
   const KEY='kh-setup-v1', GOALS=[8,9,10,11,12], STD=10;
-  const VB='-336 -318 672 636';
+  const VB='-366 -346 732 692';
   let pick=-1, msg='';
   function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
       if(v&&KH.okHex(v.hex)) return {hex:v.hex,ports:KH.okPorts(v.ports)?v.ports:KH.newPorts(),goal:GOALS.includes(+v.goal)?+v.goal:STD}; }catch(e){}
@@ -33,7 +33,7 @@ const KHSET=(()=>{
   ${P}.khm-goal button.on{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a))!important;color:var(--th-on,#3a1a08)!important;border-color:transparent!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important}
   ${P}.khm-act button.rnd{background:linear-gradient(#ffb347,#ff8a1e)!important;border-color:transparent!important;color:#fff!important}
   ${P}.khm-map{position:relative;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.25);max-width:420px;margin:8px auto 0;background:#22b9e6;line-height:0}
-  ${P}.khm-map svg{display:block;width:100%;height:auto;aspect-ratio:672/636}
+  ${P}.khm-map svg{display:block;width:100%;height:auto;aspect-ratio:732/692}
   ${P}.khm-map text{font-family:"KhFont","Baloo 2","Arial Black",sans-serif;text-anchor:middle}
   ${P}.khm-map .nm{font-size:18px;font-weight:bold;fill:#2b2214}${P}.khm-map .nm.hot{fill:#c0262d}${P}.khm-map .nm.sh{fill:#fff;opacity:.8}
   ${P}.khm-map .pt{font-size:9.5px;font-weight:bold;fill:#3b2a14}
