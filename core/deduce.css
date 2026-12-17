@@ -709,3 +709,24 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .nj-st>.lab>.nm>b{display:flex}
 .nj-st>.lab>.nm>b>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nj-st>.lab>.nm>b>span.me{flex-shrink:0;overflow:visible}
+/* Đêm Ninja: thanh báo pha dạng vết mực (giấy + màu pha), hiện giữa màn hình rồi tan */
+.nj-pxs{position:fixed;left:0;right:0;top:0;height:0;z-index:70;pointer-events:none}
+.nj-px{--pc:#e3b02c;--pd:2800ms;position:fixed;left:50%;top:44%;width:min(94vw,620px);transform:translate(-50%,-50%);pointer-events:none;font-family:"Times New Roman",Times,serif;opacity:0;animation:njpx var(--pd) ease-out both}
+.nj-px>i{position:absolute;inset:-14px -8px;display:block;filter:drop-shadow(0 6px 12px #000a);animation:njpxw var(--pd) cubic-bezier(.3,.8,.3,1) both;animation-delay:inherit}
+.nj-px svg{width:100%;height:100%;overflow:visible}
+.nj-px svg .b{fill:var(--pc);opacity:.92}
+.nj-px svg .p{fill:#f1e4c4}
+.nj-px svg .u{fill:none;stroke:var(--pc);stroke-width:6;stroke-linecap:round;opacity:.75}
+.nj-px .tx{position:relative;display:flex;align-items:center;gap:14px;padding:18px 34px 20px 30px;min-height:76px;box-sizing:border-box;animation:njpxt var(--pd) ease-out both;animation-delay:inherit}
+.nj-px .tx>em{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:22px;color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc) 60%,color-mix(in srgb,var(--pc) 70%,#000));box-shadow:0 0 0 3px #f1e4c4,0 0 0 5px var(--pc),0 3px 6px #0006;text-shadow:0 1px 2px #0008}
+.nj-px .tx>div{min-width:0;flex:1;text-align:left}
+.nj-px b{display:block;font-size:27px;line-height:1.15;color:#2a1a10;letter-spacing:.3px;overflow-wrap:anywhere}
+.nj-px strong{display:block;margin-top:4px;font-size:17px;line-height:1.25;color:color-mix(in srgb,var(--pc) 75%,#000)}
+.nj-px span{display:block;margin-top:4px;font-size:15px;line-height:1.3;color:#4a3420;overflow-wrap:anywhere}
+.nj-px.win{top:40%;width:min(96vw,680px)}.nj-px.win b{font-size:30px}.nj-px.win .tx{padding:22px 36px 26px 30px}.nj-px.win .tx>em{width:60px;height:60px;font-size:28px}
+@keyframes njpx{0%{opacity:0}4%{opacity:1}86%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%)}}
+@keyframes njpxw{0%{clip-path:inset(0 100% 0 0)}16%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes njpxt{0%,10%{opacity:0;transform:translateX(-12px)}22%{opacity:1;transform:none}100%{opacity:1}}
+@media(max-width:520px){.nj-px .tx{padding:14px 22px 16px 18px;gap:10px;min-height:64px}.nj-px .tx>em{width:42px;height:42px;font-size:18px}.nj-px b{font-size:21px}.nj-px strong{font-size:14.5px}.nj-px span{font-size:13px}.nj-px.win b{font-size:22px}.nj-px.win .tx>em{width:46px;height:46px;font-size:22px}.nj-px.win .tx{padding:16px 22px 20px 18px}}
+.nj-cg{font-size:20px;font-weight:700;color:#c8902a;margin:4px 0 6px;text-shadow:0 0 10px #ffd96a66}
+.nj-why{font-size:14px;opacity:.9;margin:2px 0 8px}

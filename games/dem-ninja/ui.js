@@ -190,6 +190,39 @@ const NJUI=(()=>{
     if(kind==='turn') wait=Math.max(wait,3500-(now-bnT[bk])+100);
     clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },wait+60);
     return '<div class="nj-bn '+kind+'" style="animation-delay:'+(-(now-bnT[bk]))+'ms"><div><b>'+esc(ttl)+'</b>'+(tx?'<span>'+esc(tx)+'</span>':'')+'</div></div>'; }
+  /* Thanh báo pha: vết mực lớn giữa màn hình mỗi khi sang pha mới, hiện vài giây rồi tan.
+     Màu = giấy + màu của pha (Điệp Viên vàng, Pháp Sư cam, Kẻ Lừa Lọc đỏ, Sát Thủ Mù tím, Shinobi xanh).
+     Hết vòng: báo Nhà nào thắng, chúc mừng nếu là Nhà của bạn, và giải thích vì sao thắng. */
+  const pxT={}; let pxTm=null;
+  const PXC={spy:'#e3b02c',mys:'#ec7a2c',trk:'#d9443c',bas:'#8e52d4',shi:'#3f82e4'};
+  const HN={C:'Nhà Hạc',L:'Nhà Sen'};
+  function whyWin(S){ const r=S.res||{}; if(!r.win||r.mind>=0) return r.why||'';
+    const live=S.alive.map((a,i)=>a?i:-1).filter(i=>i>=0), rk=sd=>live.filter(i=>NJ.side(S.house[i])===sd).map(i=>NJ.rankOf(S.house[i])).sort((a,b)=>a-b);
+    const w=r.win, l=w==='C'?'L':'C', a=rk(w), b=rk(l);
+    if(!b.length) return HN[l]+' không còn ai sống, '+HN[w]+' còn người số '+a[0]+'.';
+    let i=0; while(i<a.length&&i<b.length&&a[i]===b[i]) i++;
+    if(i>=b.length) return 'Hai Nhà đều còn '+b.join(', ')+', nhưng '+HN[w]+' còn thêm người số '+a[i]+'.';
+    const pre=i?'Hai Nhà đều còn số '+a.slice(0,i).join(', ')+'. So người kế tiếp: ':'Người mạnh nhất còn sống: ';
+    return pre+HN[w]+' số '+a[i]+', '+HN[l]+' số '+b[i]+'. Số nhỏ hơn là hạng cao hơn, nên '+a[i]+' thắng '+b[i]+'.'; }
+  function splash(S,ME,esc,over){ if(over) return ''; const now=Date.now(), st=S.stage, R=S.round||1;
+    let pk='', c='#c9a24a', no='', ttl='', sub='', why='', cg='', dur=2800, cls='';
+    if(st==='draft1'){ pk='d1'; c='#3aa981'; no='V'+R; ttl='Vòng '+R+' · Chọn bài'; sub='Giữ 1 lá, chuyền 2 lá sang trái'; }
+    else if(st==='draft2'){ pk='d2'; c='#2f9c9a'; no='V'+R; ttl='Chọn bài lượt 2'; sub='Giữ 1 lá, bỏ 1 lá vào giữa bàn'; }
+    else if(st==='night'&&S.sub==='mind'){ pk='m'; c='#c63a8a'; no='★'; ttl='Trước bình minh'; sub='Ai giữ Chủ Mưu có thể lật lá'; }
+    else if(st==='night'){ const p=NJ.PH[S.ph]; pk='n'+S.ph; c=PXC[p]; no=''+(S.ph+1); ttl='Pha '+(S.ph+1)+' · '+NJ.PN[p]; sub='Ai có lá '+NJ.PN[p]+' hãy đánh ra'; }
+    else if(st==='reveal'&&S.res){ const r=S.res, w=r.win, my=ME>=0?S.house[ME]:null; pk='rv'; dur=7000; cls=' win';
+      c=w==='C'?'#c8323c':w==='L'?'#3f82e4':'#8f98a3'; no=w==='C'?'鶴':w==='L'?'蓮':'—';
+      ttl=w?HN[w]+' thắng vòng '+R+'!':'Không Nhà nào thắng vòng '+R; why=whyWin(S);
+      if(my&&w&&NJ.side(my)===w) cg='Chúc mừng! Nhà của bạn thắng, bạn được rút token Honor.';
+      else if(my==='R'&&S.alive[ME]) cg='Bạn là Lãng Khách còn sống, bạn được rút token Honor.';
+      else if(my&&w) cg='Nhà của bạn thua vòng này.'; }
+    if(!pk) return ''; const k=S.gid+':'+R+':'+pk; if(pxT[k]==null) pxT[k]=now; const el=now-pxT[k]; if(el>dur) return '';
+    clearTimeout(pxTm); pxTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },dur-el+80);
+    const brush='<svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="njink" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.55" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></defs>'
+      +'<path class="b" d="M30 36 C170 14 470 10 622 28 L612 124 C460 140 170 138 16 120 C26 92 22 62 30 36Z" filter="url(#njink)"/>'
+      +'<path class="p" d="M44 46 C190 28 460 24 600 40 L592 112 C450 126 190 124 34 110 C42 88 38 66 44 46Z" filter="url(#njink)"/>'
+      +'<path class="u" d="M150 104 C260 96 400 96 500 102" filter="url(#njink)"/></svg>';
+    return '<div class="nj-px'+cls+'" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i>'+brush+'</i><div class="tx"><em>'+esc(no)+'</em><div><b>'+esc(ttl)+'</b>'+(cg?'<strong>'+esc(cg)+'</strong>':'')+(why?'<span>'+esc(why)+'</span>':sub?'<span>'+esc(sub)+'</span>':'')+'</div></div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
@@ -211,6 +244,7 @@ const NJUI=(()=>{
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     h+='</div></div></div>';
+    h+='<div class="nj-pxs">'+splash(S,ME,esc,over)+'</div>';
     h+=DD.dock();
     const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
     if(showHouse&&myH){
@@ -222,7 +256,7 @@ const NJUI=(()=>{
       if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách</b>.';
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
-    if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
+    if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); const od=S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]), w0=od[0], w2=od.find(x=>!S.winners.includes(x[0])); const meW=ME>=0&&S.winners.includes(ME); const why=(S.winTeam==='honor'?'Đạt '+w0[1]+' điểm Honor, chạm mốc '+NJ.WIN+' điểm trước':'Túi token đã hết, người nhiều điểm nhất thắng với '+w0[1]+' điểm')+(w2?', hơn '+S.seats[w2[0]].name+' ('+w2[1]+' điểm).':'.'); h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><p class="nj-why">'+esc(why)+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
     patch(root,h); fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
   /* Đợt 7: không xoá rồi dựng lại cả màn hình mỗi lần máy đi (làm chùa, ảnh bàn chớp giật).
      Chỉ sửa đúng chỗ thay đổi: chùa, ảnh bàn, lá bài giữ nguyên, ảnh không phải tải lại, hiệu ứng không chạy lại từ đầu. */
