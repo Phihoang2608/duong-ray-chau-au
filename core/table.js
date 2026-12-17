@@ -667,7 +667,7 @@ const Table = (()=>{
         ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
         ${optHtml('l')}${CFG.setup?CFG.setup.html(people.length+LB.length):''}
-        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,lobby);
+        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,()=>{ if(CFG.setup.share) hostPresence(); lobby(); });
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
@@ -676,7 +676,7 @@ const Table = (()=>{
       $('#l-start').onclick=()=>hostStart(); $('#l-leave').onclick=askLeave;
     } else {
       box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${schBlock}${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. ${sch&&sch.at>Date.now()?'Đến giờ hẹn chủ phòng sẽ bắt đầu ván.':'Chờ chủ phòng bắt đầu…'}</p><div class="spin"></div>`:(sch&&sch.at?'<p class="sub" style="text-align:center">Chủ phòng chưa vào. Bạn cứ ở đây chờ, đến giờ hẹn chủ phòng vào là bắt đầu được.</p>':'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>')}
-        <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${gBots.length?botsHTML('l-botsro',gBots,{ro:1}):''}${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`,1);
+        <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${gBots.length?botsHTML('l-botsro',gBots,{ro:1}):''}${(CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):''}${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`,1);
       $('#tb-box').firstElementChild&&$('#tb-box').classList.add('lob'); lobbyBind(cv,cf); $('#l-leave').onclick=askLeave;
     }
   }
@@ -841,7 +841,7 @@ const Table = (()=>{
     document.body.classList.add('ingame'); setTop(); commit(); CFG.onStart && CFG.onStart();
   }
   function commit(){ S.v=(S.v||0)+1; if (MODE==='host'){ ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:false, st:S, now:Date.now(), kick:[...KICK].slice(-20), xfer:null, sched:null},acct())).catch(()=>{}); announce(); } draw(); }
-  function hostPresence(first){ if(MODE!=='host'||!ROOM) return; ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:true, xfer:null, act:null, kick:[...KICK].slice(-20), bots:LB, sched:SCHED?{at:SCHED.at}:null},acct(), first?{}:{})).catch(()=>{}); announce(); }
+  function hostPresence(first){ if(MODE!=='host'||!ROOM) return; ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:true, xfer:null, act:null, kick:[...KICK].slice(-20), bots:LB, sched:SCHED?{at:SCHED.at}:null},(CFG.setup&&CFG.setup.share)?{setup:CFG.setup.share()}:{},acct(), first?{}:{})).catch(()=>{}); announce(); }
   // giữ các ô người chơi luôn nằm trong màn hình (không tràn viền trên điện thoại)
   /* điện thoại xoay ngang: nếu ván dài hơn màn hình thì thu nhỏ vừa khung (không áp dụng game có canvas/3D) */
   const LANDQ=window.matchMedia?matchMedia('(max-height:520px) and (orientation:landscape)'):null;

@@ -41,10 +41,12 @@ const TT=(()=>{
   };
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const nm=(S,i)=>S.seats[i].name;
-  const spec=(S,c)=>BOARDS[S.board].cols[c];
+  const bdOf=S=>S.bd||BOARDS[S.board]||BOARDS.A;
+  const spec=(S,c)=>bdOf(S).cols[c];
   const face=t=>t.f[t.u];
   const rowOf=(S,c,k)=>spec(S,c).r+k;
   const filled=(S,i,c)=>S.B[i][c].length;
+  const bdTitle=S=>{ const b=bdOf(S); return b.rand?'Map ngẫu nhiên':'Bảng '+(b.key||S.board)+' – '+b.name+(b.mod?' (đã đổi chỗ cột)':''); };
   const isDone=(S,i,c)=>filled(S,i,c)>=spec(S,c).n;
   const doneCount=(S,i)=>{ let n=0; for(let c=0;c<5;c++) if(isDone(S,i,c)) n++; return n; };
 
@@ -58,15 +60,42 @@ const TT=(()=>{
   function gain(S,i,n,why){ if(!n) return; S.coins[i]+=n; ev(S,{t:'coin',s:i,n,why:why||''}); }
 
   /* ---------- ván mới ---------- */
+  /* ---------- map ngẫu nhiên: 5 cột, tổng khoảng 15 ô như các bảng gốc, phần thưởng hợp với độ cao cột ---------- */
+  const R=n=>Math.floor(Math.random()*n), pickR=a=>a[R(a.length)];
+  function genBoard(){
+    let ns; do{ ns=[0,0,0,0,0].map(()=>1+R(5)); }while(ns.reduce((a,b)=>a+b,0)<14||ns.reduce((a,b)=>a+b,0)>16||Math.max(...ns)<4||ns.filter(n=>n===1).length>1);
+    let mapUsed=0, payUsed=0, endUsed=0, xyUsed=0;
+    const cols=ns.map(n=>{ const r=Math.random()<.6?0:R(Math.min(2,5-n)+1);
+      const pool={1:[{k:'pay',n:1},{k:'coin',n:1},null],
+        2:[{k:'coin',n:2},{k:'map'},{k:'xy',x:1,y:0},{k:'eqNew'},{k:'eqMap'},null],
+        3:[{k:'coin',n:3},{k:'map'},{k:'xy',x:2,y:1},{k:'endEq',n:6},{k:'eqMap'},{k:'neFlip'},{k:'perDiff',n:1},{k:'eqNew'}],
+        4:[{k:'coin',n:4},{k:'xy',x:4,y:2},{k:'perCol',n:2},{k:'neFlip'},{k:'endNe',n:4},{k:'perDiff',n:1}],
+        5:[{k:'coin',n:5},{k:'xy',x:6,y:3},{k:'perDiff',n:1},{k:'endNe',n:5},{k:'perCol',n:2}]}[n];
+      let b=null; for(let g=0;g<20;g++){ b=pickR(pool); if(!b) break;
+        const isMap=b.k==='map'||b.k==='eqMap', isEnd=b.k==='endEq'||b.k==='endNe';
+        if(isMap&&mapUsed||b.k==='pay'&&payUsed||isEnd&&endUsed>=2||b.k==='xy'&&xyUsed>=3) continue; break; }
+      if(b){ if(b.k==='map'||b.k==='eqMap') mapUsed++; if(b.k==='pay') payUsed++; if(b.k==='endEq'||b.k==='endNe') endUsed++; if(b.k==='xy') xyUsed++; }
+      return b?{r,n,b:Object.assign({},b)}:{r,n}; });
+    if(!mapUsed){ const i=cols.findIndex(c=>c.n>=2&&c.n<=3); if(i>=0) cols[i].b={k:'map'}; }   // luôn có ít nhất 1 cột lấy Bản Đồ
+    return {name:'Map ngẫu nhiên',cols,bg:pickR(['A','B','C','D','E']),rand:1}; }
+  const copyBd=bd=>JSON.parse(JSON.stringify(bd));
+  function presetBd(k){ const b=copyBd(BOARDS[k]||BOARDS.A); b.bg=BOARDS[k]?k:'A'; b.key=b.bg; return b; }
+  function okBd(bd){ return bd&&Array.isArray(bd.cols)&&bd.cols.length===5&&bd.cols.every(c=>c&&c.n>=1&&c.n<=5&&c.r>=0&&c.r+c.n<=5&&(!c.b||BTXT[c.b.k])); }
+
+  /* ---------- ván mới ---------- */
   function newGame(seats,t){
-    let bd='A'; try{ if(typeof Table!=='undefined'&&Table.opt) bd=Table.opt('board')||'A'; }catch(e){}
-    if(bd==='R') bd='ABCD'[Math.floor(Math.random()*4)]; if(!BOARDS[bd]) bd='A';
+    let cfg=null; try{ if(typeof TTSET!=='undefined') cfg=TTSET.get(); }catch(e){}
+    let bdObj=cfg&&okBd(cfg.bd)?copyBd(cfg.bd):null;
+    if(!bdObj){ let bd='A'; try{ if(typeof Table!=='undefined'&&Table.opt) bd=Table.opt('board')||'A'; }catch(e){}
+      if(bd==='R') bd='ABCD'[Math.floor(Math.random()*4)]; bdObj=presetBd(bd); }
+    const goal=cfg&&+cfg.goal>0?+cfg.goal:0;
+    const bg=BOARDS[bdObj.bg]?bdObj.bg:'A';
     const N=seats.length;
-    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,board:bd,
+    const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,board:bg,bd:bdObj,goal,
       bag:makeBag(),B:seats.map(()=>[[],[],[],[],[]]),coins:seats.map(()=>0),map:-1,claim:{},
-      turn:0,step:'run',cur:null,flipped:false,q:[],pick:null,endBy:-1,phase:'play',winner:-1,winners:[],final:null,
+      turn:0,step:'run',cur:null,flipped:false,q:[],pick:null,endBy:-1,endWhy:'',phase:'play',winner:-1,winners:[],final:null,
       log:[],ev:[],evN:0,turnAt:t,turns:0,v:1};
-    log(S,'Bảng '+bd+' – '+BOARDS[bd].name+'. '+nm(S,0)+' cầm cờ hải tặc, đi đầu tiên.');
+    log(S,bdTitle(S)+'. '+(goal?'Ai có '+goal+' xu trước thì vào vòng cuối. ':'')+nm(S,0)+' cầm cờ hải tặc, đi đầu tiên.');
     startTurn(S,t); return S;
   }
   function startTurn(S,t){
@@ -129,7 +158,8 @@ const TT=(()=>{
   function endTurn(S,t){
     const sd=S.turn; S.cur=null; S.pick=null; S.step='run';
     if(S.map===sd){ gain(S,sd,1,'map'); log(S,nm(S,sd)+' nhận 1 xu nhờ giữ Bản Đồ Kho Báu.'); }
-    if(S.endBy<0 && doneCount(S,sd)>=4){ S.endBy=sd; log(S,nm(S,sd)+' đã xong 4 cột! Mọi người chơi nốt vòng này.'); ev(S,{t:'last',s:sd}); }
+    if(S.endBy<0 && doneCount(S,sd)>=4){ S.endBy=sd; S.endWhy='col'; log(S,nm(S,sd)+' đã xong 4 cột! Mọi người chơi nốt vòng này.'); ev(S,{t:'last',s:sd}); }
+    if(S.endBy<0 && S.goal>0 && S.coins[sd]>=S.goal){ S.endBy=sd; S.endWhy='goal'; log(S,nm(S,sd)+' đã có '+S.coins[sd]+' xu, đạt mốc '+S.goal+' xu! Mọi người chơi nốt vòng này.'); ev(S,{t:'last',s:sd}); }
     if(S.endBy>=0 && sd===S.N-1){ finish(S,t); return; }
     S.turn=(sd+1)%S.N; S.turns++; startTurn(S,t);
   }
@@ -147,7 +177,7 @@ const TT=(()=>{
     if(carp){ const v=3*carpOK; rows.push({id:'carp',txt:'Thợ Mộc ('+carpOK+'/'+carp+' đạt)',v}); tot+=v; }
     if(look){ const v=4*lookOK; rows.push({id:'look',txt:'Lính Gác ('+lookOK+'/'+look+' đạt)',v}); tot+=v; }
     if(par){ rows.push({id:'par',txt:'Vẹt Biển ('+par+')',v:-par}); tot-=par; }
-    if(S.board==='C'){ BOARDS.C.cols.forEach((cs,c)=>{ const b=cs.b; if(!b||!isDone(S,i,c)) return; const cf=colFaces(S,i,c);
+    { bdOf(S).cols.forEach((cs,c)=>{ const b=cs.b; if(!b||!isDone(S,i,c)) return; const cf=colFaces(S,i,c);
       if(b.k==='endEq'&&allSame(cf)){ rows.push({id:'bonus',txt:'Cột '+(c+1)+' giống hệt nhau',v:b.n}); tot+=b.n; }
       if(b.k==='endNe'&&allDiff(cf)){ rows.push({id:'bonus',txt:'Cột '+(c+1)+' khác hết nhau',v:b.n}); tot+=b.n; } }); }
     const lose=gun>=3;
@@ -192,7 +222,7 @@ const TT=(()=>{
     B.forEach((col,c)=>col.forEach((t,k)=>{ const f=face(t);
       if(f==='carp'){ const r=rowOf(S,c,k); v+=gunPos.some(g=>g.c===c||g.r===r)?0:2.6; }
       if(f==='look'){ if(k===col.length-1) v+=isDone(S,i,c)?4:1.6; else v+=0.25; } }));
-    if(S.board==='C'){ [1,3].forEach(c=>{ const b=spec(S,c).b, cf=colFaces(S,i,c); if(!cf.length) return; const ok=b.k==='endEq'?allSame(cf):allDiff(cf);
+    { [0,1,2,3,4].forEach(c=>{ const b=spec(S,c).b, cf=colFaces(S,i,c); if(!b||(b.k!=='endEq'&&b.k!=='endNe')||!cf.length) return; const ok=b.k==='endEq'?allSame(cf):allDiff(cf);
         if(ok) v+=isDone(S,i,c)?b.n:b.n*(cf.length/spec(S,c).n)*.6; else if(isDone(S,i,c)) v+=0; else v-=0.6; }); }
     return v; }
   const clone=S=>JSON.parse(JSON.stringify(S));
@@ -221,6 +251,6 @@ const TT=(()=>{
     try{ if(S.step==='pick'&&S.pick) return bestPick(S,seat,t); if(S.step==='hand'){ const cols=legalCols(S,seat); if(cols.length) return {t:'place',c:bestPlace(S,seat,t,.5).c}; } }catch(e){}
     if(S.step==='pick'&&S.pick) return {t:'pick',c:S.pick.opts[0].c,k:S.pick.opts[0].k};
     const cols=legalCols(S,seat); return cols.length?{t:'place',c:cols[0]}:null; }
-  return {CH,NAME,TXT,SHORT,IMM,END,BOARDS,BTXT,newGame,apply,whoActs,tick,botAction,timeoutAction,legalCols,scoreBoard,potential,neighbors,rowOf,face,doneCount,isDone,spec,allTiles,allSame,allDiff,colFaces};
+  return {CH,NAME,TXT,SHORT,IMM,END,BOARDS,BTXT,bdOf,bdTitle,genBoard,presetBd,okBd,newGame,apply,whoActs,tick,botAction,timeoutAction,legalCols,scoreBoard,potential,neighbors,rowOf,face,doneCount,isDone,spec,allTiles,allSame,allDiff,colFaces};
 })();
 if(typeof module!=='undefined') module.exports=TT;

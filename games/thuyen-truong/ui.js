@@ -60,7 +60,7 @@ const TTUI=(()=>{
       </button>`; }).join('')+'</div>'; }
 
   function board(S,ME,view,canPlace,pickSet,newPlaced){
-    const B=G.BOARDS[S.board], rows=5; let h=`<div class="tt-field"><div class="tt-grid">`;
+    const B=G.bdOf(S), rows=5; let h=`<div class="tt-field"><div class="tt-grid">`;
     // ô thưởng nằm ngay trên đỉnh mỗi cột; cột không có thưởng thì không có ô
     const chip=(cs,c)=>{ const done=G.isDone(S,view,c), legal=canPlace&&G.legalCols(S,view).includes(c);
       return `<button class="bh${done?' done':''}${legal?' legal':''}${selCol===c?' sel':''}" data-col="${c}" title="${cs.b?G.BTXT[cs.b.k](cs.b):'Cột này không có phần thưởng.'}"><span class="no">${c+1}</span>${bonusChip(cs.b)}${done?'<span class="ok">✓</span>':''}</button>`; };
@@ -117,7 +117,7 @@ const TTUI=(()=>{
     const pickSet=new Set(); const pk=S.step==='pick'&&S.pick;
     if(pk&&my&&bv===ME) S.pick.opts.forEach(o=>pickSet.add(o.c+'_'+o.k));
     const canPlace=my&&S.step==='hand'&&S.cur&&bv===ME;
-    const B=G.BOARDS[S.board];
+    const B=G.bdOf(S);
     let msg='';
     if(S.phase==='over') msg='Ván đã kết thúc.';
     else if(S.step==='pick'&&pk){ msg=my?(pk.kind==='mon'?'Khỉ: chạm vào 1 thẻ sáng kề bên Khỉ để lật.':'Cột khác hết nhau: chạm vào 1 thẻ bất kỳ trên bảng để lật.'):api.esc(S.seats[S.turn].name)+' đang chọn thẻ để lật…'; }
@@ -133,10 +133,10 @@ const TTUI=(()=>{
     const bonusTip=infoSel&&infoSel.bonus!=null?`<div class="tt-tip"><b>Cột ${infoSel.bonus+1}.</b> ${(B.cols[infoSel.bonus].b?G.BTXT[B.cols[infoSel.bonus].b.k](B.cols[infoSel.bonus].b):'Cột này không có phần thưởng.')}</div>`:'';
     const logs=S.log.slice(0,3).map(x=>`<li>${api.esc(x)}</li>`).join('');
     root.className='tt b-'+S.board;
-    root.innerHTML=`<div class="tt-top"><div class="tt-bn"><b>Bảng ${S.board}</b> ${B.name}</div><button class="tt-btn sm" data-a="guide">Nhân vật</button></div>
+    root.innerHTML=`<div class="tt-top"><div class="tt-bn">${B.rand?'<b>Map ngẫu nhiên</b>':`<b>Bảng ${B.key||S.board}</b> ${B.name}${B.mod?" (đã đổi)":""}`}${S.goal?`<span class="tt-goal"><img src="${AS}coin.svg" alt="">Thắng: ${S.goal} xu</span>`:''}</div><button class="tt-btn sm" data-a="guide">Nhân vật</button></div>
       ${chips(S,ME,bv)}
       <div class="tt-main"><div class="tt-bwrap">
-        <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối!</em>':''}</div>
+        <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối'+(S.endWhy==='goal'?' (đủ '+S.goal+' xu)':'')+'!</em>':''}</div>
         ${board(S,ME,bv,canPlace,pickSet,stillNew)}${info||bonusTip}</div>
         <div class="tt-side"><div class="tt-act">${actHtml}</div><ul class="tt-log">${logs}</ul></div></div>`;
     // hiệu ứng xu bay
