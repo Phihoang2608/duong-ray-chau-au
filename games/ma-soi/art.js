@@ -26,7 +26,7 @@ const WWART=(()=>{
     siblings:'Hai anh em biết mặt nhau ngay từ đầu và cùng phe dân làng.',
     tough:'Bị Sói cắn bạn vẫn sống thêm một ngày, rồi gục khi đêm sau xuống.',
     tanner:'Bạn chán đời. Bạn thắng một mình nếu bị cả làng treo cổ.',
-    gm:'Bạn là quản trò: không nhận vai, không bỏ phiếu. Bạn thấy vai của mọi người, đọc lời dẫn cho cả làng nghe và bấm Tiếp để chuyển từng bước.',
+    gm:'Không nhận vai, không bỏ phiếu. Bạn thấy vai của mọi người, đọc lời dẫn cho cả làng nghe và bấm Tiếp để chuyển từng bước.',
     vill:'Không có năng lực đặc biệt. Dùng lý lẽ và lá phiếu để tìm ra Ma Sói.'
   };
   const card=(r,cls='')=>cls.includes('big')?`<div class="wwcd"><img src="assets/cards/${r}.webp?v=7" alt="${WW.RN[r]}" draggable="false" decoding="async"></div>`:`<div class="wwrc ${cls}" style="--c1:${C[r][0]};--c2:${C[r][1]}">${icon(r)}<b>${WW.RN[r]}</b><small>${TN[WW.teamOf(r)]}</small></div>`;

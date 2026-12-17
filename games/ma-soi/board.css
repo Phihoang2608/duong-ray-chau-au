@@ -314,10 +314,9 @@ body[data-ms="night"] .ms-trk li.c{background:linear-gradient(180deg,#cfe0ff,#7f
 body.dd-slim .nj-r .ms-trk{margin:6px 4px}
 /* Người làm quản trò */
 .ms-st .tg>i.gmt{background:#c9a23a;border-color:#fff3c0;color:#2a1a08;font-weight:700}
-.ms-st.gm{filter:none!important;opacity:1!important}
-.ms-gm h4{margin:0 0 6px;color:#ffdc8a;font-size:17px}
-.ms-gm .ms-gs{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#0006;border:1px dashed #e2b86488;line-height:1.45}
-.ms-gm .ms-gs q{color:#fff3d0;font-style:italic}
+.ms-gm h4{margin:0 0 6px;color:#8a1418;font-size:17px}
+.ms-gm .ms-gs{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#5a3a2014;border:1px dashed #8a5a2a88;line-height:1.45;color:#3a2212}
+.ms-gm .ms-gs q{color:#2b160c;font-style:italic;font-weight:700}
 .ms-gm .ms-gl{display:grid;gap:3px;margin:0 0 8px;font-size:14px}.ms-gm .ms-gl p{margin:0;overflow-wrap:anywhere}
-.ms-gm .ok{color:#8affb8}.ms-gm .wt{color:#ffd27a}.ms-gm .wf{color:#ff9aa6;font-weight:700}
-.ms-gm .ms-gw{margin:0 0 8px;font-size:13px;color:#e8c98a}
+.ms-gm .ok{color:#1d6a3e;font-weight:700}.ms-gm .wt{color:#9a5a00;font-weight:700}.ms-gm .wf{color:#8a1418;font-weight:700}
+.ms-gm .ms-gw{margin:0 0 8px;font-size:13px;color:#7a4a1a}

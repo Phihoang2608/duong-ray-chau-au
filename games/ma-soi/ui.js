@@ -83,7 +83,7 @@ const WWUI=(()=>{
       say=left.length||S.skip&&!ac.length?s[0]+'. '+s[1]+'.':(SN[S.step]||'')+' đi ngủ.';
       if(!ac.length) L.push('Vai này không còn ai sống (hoặc không có trong ván). Vẫn đọc lời dẫn để không ai đoán được.');
       ac.forEach(i=>{ const d=S.step==='wolf'?nt.wv[i]!=null:S.step==='wolf2'?nt.wv2[i]!=null:!!nt.done[i];
-        let what=''; if(S.step==='wolf'&&nt.wv[i]!=null) what=' chọn cắn '+N(nt.wv[i]); if(S.step==='wolf2'&&nt.wv2[i]!=null) what=' chọn cắn '+N(nt.wv2[i]);
+        let what=''; if(S.step==='wolf'&&nt.wv[i]!=null) what=' cắn '+N(nt.wv[i]); if(S.step==='wolf2'&&nt.wv2[i]!=null) what=' cắn '+N(nt.wv2[i]);
         L.push(N(i)+' ('+R(i)+'): '+(d?'<span class="ok">đã chọn</span>'+what:'<span class="wt">đang chọn…</span>')); });
       const sl=S.seerLog.filter(x=>x.n===S.night), wl=S.wwLog.filter(x=>x.n===S.night);
       if(S.step==='seer') sl.forEach(x=>L.push('Tiên Tri soi '+N(x.to)+': '+(x.wolf?'<span class="wf">là Sói</span>':'không phải Sói')));
