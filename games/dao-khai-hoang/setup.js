@@ -18,8 +18,8 @@ const KHSET=(()=>{
     try{ s=KHART.board({hex:d.hex,ports:d.ports},{minX:-372,minY:-348,w:744,h:696}); }catch(e){ s=''; }
     const H=KH.HEX, R=KHART.R;
     const rob=d.hex.findIndex(h=>h.res===5); if(rob>=0){ try{ s+=KHART.robber(H[rob].x*R,H[rob].y*R+R*.14); }catch(e){} }
-    if(tap) s+=H.map((h,i)=>`<polygon class="khm-hit${pick===i?' on':''}" data-khx="${i}" points="${KHART.hexPts(h.x*R,h.y*R,R-3)}"/>`).join('');
-    return `<div class="khm-map${tap?' tap':''}"><svg viewBox="${VB}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Xem trước map">${s}</svg></div>`; }
+    if(tap) s+=H.map((h,i)=>`<polygon class="khm-hit${pick===i?' on':''}" data-khx="${i}" role="button" aria-label="Ô ${d.hex[i].res===5?'sa mạc':(KH_RES[d.hex[i].res]||'đất')+(d.hex[i].num?' số '+d.hex[i].num:'')}" points="${KHART.hexPts(h.x*R,h.y*R,R-3)}"/>`).join('');
+    return `<div class="khm-map${tap?' tap':''}"><svg viewBox="${VB}" preserveAspectRatio="xMidYMid meet" role="${tap?'group':'img'}" aria-label="Xem trước map">${s}</svg></div>`; }
   const goalTxt=g=>g===STD?'Luật gốc: ai đạt <b>10 điểm</b> trong lượt của mình trước thì thắng.':`Ván này ai đạt <b>${g} điểm</b> trong lượt của mình trước thì thắng${g<STD?' (ván ngắn hơn)':' (ván dài hơn)'}.`;
 
   const P='html body #tb-screen #tb-box ';
