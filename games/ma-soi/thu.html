@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../../core/land.js?v=5"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SEO:BEGIN -->
+<title>Chơi Ma Sói online miễn phí – tiếng Việt, quản trò tự động | 1 Ván Board Game</title>
+<meta name="description" content="Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.">
+<link rel="canonical" href="https://1vanbgvn.com/games/ma-soi/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="1 Ván Board Game">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chơi Ma Sói online miễn phí – tiếng Việt, quản trò tự động | 1 Ván Board Game">
+<meta property="og:description" content="Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.">
+<meta property="og:url" content="https://1vanbgvn.com/games/ma-soi/">
+<meta property="og:image" content="https://1vanbgvn.com/games/ma-soi/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chơi Ma Sói online miễn phí – tiếng Việt, quản trò tự động | 1 Ván Board Game">
+<meta name="twitter:description" content="Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.">
+<meta name="twitter:image" content="https://1vanbgvn.com/games/ma-soi/assets/cover.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Ma Sói","url":"https://1vanbgvn.com/games/ma-soi/","description":"Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.","genre":"Game suy luận","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":5,"maxValue":12},"image":"https://1vanbgvn.com/games/ma-soi/assets/cover.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"1 Ván Board Game","url":"https://1vanbgvn.com/","logo":{"@type":"ImageObject","url":"https://1vanbgvn.com/brand/icon-512.png","width":512,"height":512},"image":"https://1vanbgvn.com/og.jpg"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://1vanbgvn.com/"},{"@type":"ListItem","position":2,"name":"Ma Sói","item":"https://1vanbgvn.com/games/ma-soi/"}]}</script>
+<!-- SEO:END -->
+<meta name="theme-color" content="#7f1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma Sói">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+<link rel="stylesheet" href="../../core/deduce.css?v=51">
+<link rel="stylesheet" href="board.css?v=4">
+</head>
+<body>
+<h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Ma Sói online tiếng Việt – chơi với bạn bè, quản trò tự động</h1>
+
+<script>/* TRANG THỬ (chỉ để chụp ảnh, không đưa lên web chính) */
+window.PBG={authKnown:true,user:null,fbFail:true,onState(){},sched:{},prog:null};
+</script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../core/wsmqtt.js?v=3"></script>
+<script src="../../core/room.js?v=4"></script>
+<script src="../../core/audio.js?v=20261212y"></script>
+<script src="../../core/effects.js"></script>
+<script src="../../core/themes.js?v=2"></script>
+<script src="../../core/table.js?v=20261216br"></script>
+<script src="../../core/autosfx.js?v=1"></script>
+<script src="../../core/deduce.js?v=1"></script>
+<script src="game.js?v=6"></script>
+<script>(function(){ const q=new URLSearchParams(location.search), want=q.get('role'), fast=q.get('fast');
+  if(fast) Object.keys(WW.TM).forEach(k=>WW.TM[k]=Math.min(WW.TM[k],+fast));
+  if(want){ const ng=WW.newGame; WW.newGame=function(seats,t){ const S=ng(seats,t); const me=S.seats.findIndex(x=>!x.bot); const j=S.role.indexOf(want);
+    if(me>=0){ if(j>=0){ const x=S.role[me]; S.role[me]=want; S.role[j]=x; } else S.role[me]=want; S.role0=S.role.slice(); }
+    return S; }; }
+})();</script>
+<script src="art.js?v=9"></script>
+<script src="ui.js?v=9"></script>
+<script>
+Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'ma-soi', prefix:'ms', title:'Ma Sói', tagline:'Ban đêm Sói cắn người, ban ngày cả làng tìm ra Sói. Quản trò tự động',
+  minPlayers:5, maxPlayers:12, botOptions:[4,5,6,7,8,9,10,11], defaultBots:6, botDelay:600, difficulty:true,
+  botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa','Máy Lan','Máy Minh'],
+  newGame:WW.newGame, apply:WW.apply, tick:WW.tick, whoActs:WW.whoActs, botAction:WW.botAction, timeoutAction:WW.timeoutAction,
+  render:AutoSFX.wrap(WWUI.render,{whoActs:WW.whoActs}), tickView:WWUI.tickView,
+  rules:`<p><b>Mục tiêu:</b> Dân làng phải loại hết Ma Sói. Ma Sói phải cắn dần cho đến khi số Sói bằng hoặc hơn số người còn lại. Kẻ Chán Đời thắng một mình nếu bị treo cổ. Cặp đôi khác phe do Thần Tình Yêu ghép thắng khi chỉ còn hai người họ sống sót.</p>
+  <p><b>Hai phe:</b> thẻ khung xanh là phe Dân Làng, thẻ khung đỏ là phe Ma Sói. Có 21 vai: Ma Sói, Sói Con, Phù Thủy Sói, Tay Sai, Tiên Tri, Tiên Tri Tập Sự, Bảo Vệ, Phù Thủy, Thợ Săn, Thần Tình Yêu, Hoàng Tử, Thằng Ngốc, Thị Trưởng, Bán Sói, Kẻ Bị Nguyền, Linh Mục, Bà Già, Hai Anh Em, Gã Cứng Đầu, Kẻ Chán Đời và Dân Làng. Bấm ô Vai của bạn để xem thẻ và năng lực.</p>
+  <p><b>Ban đêm:</b> quản trò tự động gọi lần lượt từng vai. Đến lượt bạn thì chạm chọn người trên bàn rồi bấm nút. Ai chưa đến lượt thì nhắm mắt, im lặng.</p>
+  <p><b>Ban ngày:</b> báo ai chết đêm qua. Cả làng bàn luận bằng micro hoặc chat, rồi bỏ phiếu. Người nhiều phiếu nhất bị treo cổ. Hòa phiếu thì bỏ phiếu lại giữa những người hòa, lại hòa nữa thì không ai chết.</p>
+  <p><b>Số người:</b> 5 đến 12 (thiếu thì thêm máy). Vai đặc biệt được bốc ngẫu nhiên, mỗi ván một khác.</p>` });
+</script>
+</body>
+</html>
