@@ -736,7 +736,7 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .dd-bt.nj-pb{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
 .dd-bt.nj-pb .dd-b{flex:1 1 100px;max-width:180px;white-space:nowrap;padding-left:8px;padding-right:8px}
 /* Đêm Ninja, máy tính: gói trong MỘT màn hình, không phải cuộn. Bàn bên trái; cột phải giữ khung chọn bài, bài trên tay, token và nhật ký */
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:560px){
   body[data-th="ninja"].dd-slim .nj-r{position:fixed!important;right:10px;top:var(--njrt,120px);bottom:10px;width:min(300px,26vw);max-width:300px!important;display:flex;flex-direction:column;justify-content:safe center;gap:8px;overflow-y:auto!important;overflow-x:hidden!important;z-index:45;scrollbar-width:thin;padding:0 2px!important;box-sizing:border-box}
   body[data-th="ninja"].dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:static!important;transform:none!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;margin:0!important;flex:0 0 auto;animation:njpnin .3s ease-out}
   @keyframes njpnin{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
