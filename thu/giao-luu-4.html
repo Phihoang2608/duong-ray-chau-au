@@ -17,7 +17,7 @@ function fake(i,mobile){ return `<script>(function(){
 })();<\/script>`; }
 const base=new URL('../giao-luu/',location.href).href;
 async function make(i,mobile){ let h=await (await fetch(base+'index.html?'+Date.now())).text();
-  h=h.replace('<head>','<head><base href="'+base+'">'+fake(i,mobile)).replace('<script src="../core/account.js"></script>','');
+  h=h.replace('<head>','<head><base href="'+base+'">'+fake(i,mobile)).replace('<script src="../core/account.js"><'+'/script>','');
   const f=document.createElement('iframe'); f.className=mobile?'mb':'pc'; f.allow='camera; microphone; autoplay'; f.srcdoc=h; document.getElementById('w').appendChild(f);
   await new Promise(r=>f.onload=r); await new Promise(r=>setTimeout(r,1500)); return f; }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
