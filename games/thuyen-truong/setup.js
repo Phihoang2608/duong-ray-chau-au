@@ -55,8 +55,8 @@ const TTSET=(()=>{
   ${P}.tsm-gap{height:6px}
   @media(max-width:430px){${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}
   ${P}button.tsm-c.bh{container-type:inline-size;overflow:hidden}
-  ${P}.tsm-b{font-size:clamp(8px,27cqi,13px)}${P}.tsm-b img{width:1.25em;height:1.25em}${P}.tsm-b u{font-size:.85em}
-  ${P}.tsm-b.st{flex-direction:column;gap:0;font-size:clamp(8px,22cqi,13px)}${P}.tsm-b.st img{width:1.15em;height:1.15em}`;
+  ${P}.tsm-b{font-size:clamp(8px,31cqi,14px)}${P}.tsm-b img{width:1.25em;height:1.25em}${P}.tsm-b u{font-size:.85em}
+  ${P}.tsm-b.st{flex-direction:column;gap:0;font-size:clamp(8px,25cqi,13px)}${P}.tsm-b.st img{width:1.15em;height:1.15em}`;
   function css(){ if(document.getElementById('tsm-css')) return; const s=document.createElement('style'); s.id='tsm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load(), bd=v.bd, cur=bd.rand?'R':(bd.key||'');
