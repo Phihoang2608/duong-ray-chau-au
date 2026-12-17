@@ -257,7 +257,7 @@ const NJUI=(()=>{
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); const od=S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]), w0=od[0], w2=od.find(x=>!S.winners.includes(x[0])); const meW=ME>=0&&S.winners.includes(ME); const why=(S.winTeam==='honor'?'Đạt '+w0[1]+' điểm Honor, chạm mốc '+NJ.WIN+' điểm trước':'Túi token đã hết, người nhiều điểm nhất thắng với '+w0[1]+' điểm')+(w2?', hơn '+S.seats[w2[0]].name+' ('+w2[1]+' điểm).':'.'); h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><p class="nj-why">'+esc(why)+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    patch(root,h); fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
+    patch(root,h); fitSeats(); placeSwords(); placeSplash(); DD.setTimer(tmr,S.deadline); tickView(S); }
   /* Đợt 7: không xoá rồi dựng lại cả màn hình mỗi lần máy đi (làm chùa, ảnh bàn chớp giật).
      Chỉ sửa đúng chỗ thay đổi: chùa, ảnh bàn, lá bài giữ nguyên, ảnh không phải tải lại, hiệu ứng không chạy lại từ đầu. */
   function patch(root,h){ const tp=document.createElement('template'); tp.innerHTML=h;
@@ -334,6 +334,9 @@ const NJUI=(()=>{
           const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
       if(!moved) break; } }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
+  /* Thanh báo pha: đặt đúng giữa bàn (khoảng trống có con hạc), không đè thanh tiêu đề */
+  function placeSplash(){ const p=document.querySelector('#dd-nj .nj-px'), r=document.querySelector('#dd-nj .nj-ring'); if(!p||!r) return;
+    const R=r.getBoundingClientRect(); p.style.top=Math.round(R.top+R.height/2)+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
     const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);
