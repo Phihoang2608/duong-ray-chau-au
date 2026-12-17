@@ -227,7 +227,7 @@ const NJUI=(()=>{
       +'</svg>';
     return '<div class="nj-px'+cls+'" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i>'+brush+'</i><div class="tx"><em>'+esc(no)+'</em><div><b>'+esc(ttl)+'</b>'+(cg?'<strong>'+esc(cg)+'</strong>':'')+(why?'<span>'+esc(why)+'</span>':sub?'<span>'+esc(sub)+'</span>':'')+'</div></div></div>'; }
   function render(S,ME,api){
-    const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
+    const root=DD.mount('dd-nj','ninja'); if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)) document.body.classList.add('nj-nofs'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
     const key=S.gid+':'+S.round+':'+S.stage+':'+S.ph+':'+S.sub+':'+(S.cur?S.cur.seat+S.cur.card+S.cur.step:'')+':'+S.qi; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='reveal') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; pickC=[]; }
     const [ttl,sub,tmr]=head(S); DD.setTimer(false,0); const km=ME>=0?NJ.known(S,ME):{}; const T=tgt(S,ME);
@@ -291,7 +291,7 @@ const NJUI=(()=>{
     while(a.childNodes.length>B.length) a.removeChild(a.lastChild); }
   /* Chùa co giãn theo bề rộng bàn: bàn nhỏ (điện thoại) thì chùa nhỏ theo, để chân chùa vẫn đứng gọn trên dải đỏ.
      --k = hệ số co (0.55..1), --ik = 1/k để tên & chip giữ cỡ chữ dễ đọc. */
-  function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const w=r.clientWidth||1150;
+  function fitSeats(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; /* Máy tính: cột phải bắt đầu ngay dưới thanh tiêu đề */ const hd=document.querySelector('#dd-nj .dd-hd'), nj=document.getElementById('dd-nj'); if(hd&&nj) nj.style.setProperty('--njrt',Math.round(hd.getBoundingClientRect().bottom+8)+'px'); const w=r.clientWidth||1150;
     /* Bàn hẹp (điện thoại): chùa không co nhỏ quá (sàn kmin theo số người), còn tên thì nhỏ lại cho cân với chùa */
     const n=+r.dataset.n||6, sc0=+r.dataset.sc||1, port=r.dataset.port==='1';
     /* Đợt 7: bàn dọc cao hơn nên chùa được to hơn */
