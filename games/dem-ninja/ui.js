@@ -295,8 +295,10 @@ const NJUI=(()=>{
       /* Kiếm, vệt máu, loé chém đang chạy: giữ nguyên, không đổi animation-delay (đổi sẽ làm hiệu ứng nhảy cóc tới cuối) */
       if(na.hasAttribute('data-an')&&na.getAttribute('data-v')===nb.getAttribute('data-v')&&na.getAttribute('data-k')===nb.getAttribute('data-k')) continue;
       const det=na.nodeName==='DETAILS', fit=na.hasAttribute('data-fit');
-      for(const at of [...na.attributes]){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; if(!nb.hasAttribute(n)) na.removeAttribute(n); }
-      for(const at of nb.attributes){ const n=at.name; if(det&&n==='open') continue; if(fit&&n==='style') continue; let v=at.value;
+      /* Ô Chat/Mic/Loa: giữ dấu đã gắn nút và trạng thái đang mở, không để vẽ lại làm ô chat tự đóng */
+      const dk=na.classList.contains('dd-dock'), keep=n=>(det&&n==='open')||(fit&&n==='style')||(dk&&(n==='class'||n==='data-wrap'));
+      for(const at of [...na.attributes]){ const n=at.name; if(keep(n)) continue; if(!nb.hasAttribute(n)) na.removeAttribute(n); }
+      for(const at of nb.attributes){ const n=at.name; if(keep(n)) continue; let v=at.value;
         /* Chùa đang rung (--hd): giữ độ trễ cũ để cú rung chạy trọn */
         if(n==='style'){ const o=na.getAttribute('style')||'', m=o.match(/--hd:[^;]*/); if(m&&v.indexOf('--hd:')>=0) v=v.replace(/--hd:[^;]*/,m[0]); }
         if(na.getAttribute(n)!==v) na.setAttribute(n,v); }

@@ -33,12 +33,16 @@ const DD=(()=>{
       obs.observe(document.body,{childList:true,subtree:true}); wrapDock();
     }
   }
+  /* Một nút Chat & Thoại duy nhất cho cả ván: mỗi lần vẽ lại, ô Chat/Mic/Loa có thể được dựng mới, nhưng nút tròn thì dùng lại (trước đây mỗi lần vẽ lại thêm một nút chồng lên nhau, ô chat tự đóng, chấm đỏ báo tin mới không hiện). Ô đang mở thì vẽ lại vẫn giữ mở. */
   function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1';
-    const fab=document.createElement('button'); fab.id='dd-fab'; fab.className='dd-fab'; fab.setAttribute('aria-label','Chat & Thoại'); fab.title='Chat & Thoại';
-    fab.innerHTML=IC.chat+'<span class="dot" id="dd-fab-dot" style="display:none"></span>';
-    document.body.appendChild(fab);
-    fab.onclick=e=>{ e.stopPropagation(); dk.classList.toggle('open'); };
-    document.addEventListener('click',e=>{ if(!dk.contains(e.target)&&e.target!==fab&&!fab.contains(e.target)) dk.classList.remove('open'); });
+    if(document.__ddOpen) dk.classList.add('open');
+    let fab=document.getElementById('dd-fab');
+    if(!fab){ fab=document.createElement('button'); fab.id='dd-fab'; fab.className='dd-fab'; fab.setAttribute('aria-label','Chat & Thoại'); fab.title='Chat & Thoại';
+      fab.innerHTML=IC.chat+'<span class="dot" id="dd-fab-dot" style="display:none"></span>';
+      document.body.appendChild(fab);
+      fab.onclick=e=>{ e.stopPropagation(); const d=document.querySelector('.dd-dock'); if(!d) return; document.__ddOpen=d.classList.toggle('open'); };
+      document.addEventListener('click',e=>{ const d=document.querySelector('.dd-dock'), f=document.getElementById('dd-fab'); if(d&&!d.contains(e.target)&&!(f&&f.contains(e.target))){ d.classList.remove('open'); document.__ddOpen=false; } });
+    }
   }
   function sky(svg){ const s=document.getElementById('dd-sky'); if(s&&s.getAttribute('data-k')!==svg.k){ s.setAttribute('data-k',svg.k); const old=s.querySelector('svg'); if(old) old.remove(); s.insertAdjacentHTML('afterbegin',svg.h); } }
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';
