@@ -80,7 +80,7 @@ const WWUI=(()=>{
   /* Bảng điều khiển của người làm quản trò: lời dẫn, ai đã chọn gì, nút Tiếp */
   function gmPanel(S,esc){ const nt=S.nt||{}, N=i=>'<b>'+esc(NAME(S,i))+'</b>', R=i=>esc(WW.RN[S.role[i]]||''), L=[]; let say='', go='Tiếp', warn='';
     if(S.stage==='night'){ const s=STEP[S.step]||['Màn đêm',''], ac=WW.actors(S), left=WW.whoActs0(S);
-      say=left.length||S.skip&&!ac.length?s[0]+'. '+s[1]+'.':(SN[S.step]||'')+' đi ngủ.';
+      say=left.length||S.skip&&!ac.length?s[0]+'. '+s[1]+(/[.?!]$/.test(s[1])?'':'.'):(SN[S.step]||'')+' đi ngủ.';
       if(!ac.length) L.push('Vai này không còn ai sống (hoặc không có trong ván). Vẫn đọc lời dẫn để không ai đoán được.');
       ac.forEach(i=>{ const d=S.step==='wolf'?nt.wv[i]!=null:S.step==='wolf2'?nt.wv2[i]!=null:!!nt.done[i];
         let what=''; if(S.step==='wolf'&&nt.wv[i]!=null) what=' cắn '+N(nt.wv[i]); if(S.step==='wolf2'&&nt.wv2[i]!=null) what=' cắn '+N(nt.wv2[i]);
@@ -89,7 +89,7 @@ const WWUI=(()=>{
       if(S.step==='seer') sl.forEach(x=>L.push('Tiên Tri soi '+N(x.to)+': '+(x.wolf?'<span class="wf">là Sói</span>':'không phải Sói')));
       if(S.step==='wolfwitch') wl.forEach(x=>L.push('Phù Thủy Sói soi '+N(x.to)+': '+(x.hit?'<span class="wf">là Tiên Tri</span>':'không phải Tiên Tri')));
       if(S.step==='cupid'&&S.lovers.length===2) L.push('Ghép đôi '+N(S.lovers[0])+' và '+N(S.lovers[1])+'.');
-      if(S.step==='guard'&&nt.guard>=0) L.push('Bảo vệ '+N(nt.guard)+'.');
+      if(S.step==='guard'&&ac.some(i=>nt.done[i])) L.push(nt.guard>=0?'Bảo vệ '+N(nt.guard)+'.':'Đêm nay Bảo Vệ không che ai.');
       if(S.step==='witch'){ L.push('Bị cắn: '+((nt.victims||[]).filter(v=>v>=0).map(N).join(', ')||'không ai')+'.'); if(nt.healed.length) L.push('Phù Thủy cứu '+nt.healed.map(N).join(', ')+'.'); if(nt.poison>=0) L.push('Phù Thủy đầu độc '+N(nt.poison)+'.'); }
       if(S.step==='priest'&&nt.water>=0) L.push('Tạt nước thánh vào '+N(nt.water)+'.');
       if(S.step==='oldwoman'&&nt.exile>=0) L.push('Đuổi '+N(nt.exile)+' khỏi làng.');
@@ -344,7 +344,7 @@ const WWUI=(()=>{
     if('role' in D){ showRole=true; render(S,ME,api); return; }
     if('vrx' in D){ vrX[D.vrx]=1; render(S,ME,api); return; }
     if('teams' in D){ showCard=''; showTeams=true; showRole=false; render(S,ME,api); return; }
-    if('rcard' in D&&!('p' in D)){ showCard=D.rcard; render(S,ME,api); return; }
+    if('rcard' in D&&!('p' in D)){ if(D.rcard==='gm') return; showCard=D.rcard; render(S,ME,api); return; }
     const a=act(S,ME);
     if('p' in D){ if(!a||!a.m) return; const i=+D.p, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else if(a.m===1) sel=[i]; else if(sel.length<a.m) sel.push(i); else sel=[sel[1],i]; sfx.pick(); render(S,ME,api); return; }
     if(!a) return;
