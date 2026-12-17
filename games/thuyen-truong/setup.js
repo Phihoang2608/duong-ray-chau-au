@@ -61,7 +61,10 @@ const TTSET=(()=>{
       </div><div class="br-sec tsm"><div class="br-lb tsm-lb">Điểm thắng<small>Chọn số xu để vào vòng cuối</small></div>
       <div class="tsm-goal">${GOALS.map(g=>`<button type="button" data-tsg="${g}" class="${v.goal===g?'on':''}">${g?g:'Luật gốc'}</button>`).join('')}</div>
       <p class="tsm-note">${goalTxt(v.goal)}</p></div>`; }
-  function bind(box,n,redraw){
+  function bind(box,n,redraw0){
+    /* vẽ lại mà giữ nguyên chỗ đang cuộn, để bấm Xáo map không bị nhảy lên đầu khung */
+    const redraw=()=>{ const m=box.querySelector('.hr-main'), t=m?m.scrollTop:0, y=window.scrollY;
+      redraw0(); const m2=document.querySelector('#tb-box .hr-main'); if(m2) m2.scrollTop=t; window.scrollTo(0,y); };
     const v=load(), done=()=>{ save(v); if(typeof SFX!=='undefined'&&SFX.click) try{ SFX.click(); }catch(e){} redraw(); };
     box.querySelectorAll('[data-tsk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.tsk; tip=-1; v.bd=k==='R'?TT.genBoard():TT.presetBd(k); done(); });
     box.querySelectorAll('[data-tsa]').forEach(b=>b.onclick=()=>{ const a=b.dataset.tsa, c=v.bd.cols; tip=-1;

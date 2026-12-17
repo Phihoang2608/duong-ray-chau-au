@@ -7,6 +7,8 @@ body{background:linear-gradient(180deg,#bfe6f7 0,#e9f7fd 38%,#fff3de 100%) fixed
 .tt b{font-weight:600}.tt h2,.tt h3,.tt h4{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0;font-weight:800}
 .tt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .tt-bn{font-family:"Baloo 2",sans-serif;font-size:17px;font-weight:700}.tt-bn b{background:var(--tt-or);color:#fff;border-radius:10px;padding:1px 9px;margin-right:4px}
+.tt-goal{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 9px 1px 5px;border-radius:999px;background:#fff6d8;border:1.5px solid #e9b949;color:#7a4a05;font-size:14px;white-space:nowrap;vertical-align:middle}.tt-goal img{width:17px;height:17px}
+@media(max-width:600px){.tt-bn{font-size:15px}.tt-goal{font-size:12.5px;margin-left:4px}}
 .tt-btn{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:700;font-size:16px;border:2px solid #cfe0ef;background:#fff;color:var(--tt-ink);border-radius:14px;padding:9px 16px;cursor:pointer;min-height:44px;box-shadow:0 3px 0 #cfe0ef}
 .tt-btn.pri{background:var(--tt-or);border-color:var(--tt-or);color:#fff;box-shadow:0 4px 0 var(--tt-od)}
 .tt-btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}.tt-btn:disabled{opacity:.45;cursor:default}.tt-btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
