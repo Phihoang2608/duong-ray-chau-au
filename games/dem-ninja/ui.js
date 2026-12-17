@@ -1,4 +1,4 @@
-/* ===================== ĐÊM CỦA NHỮNG NINJA — GIAO DIỆN ===================== */
+/* ===================== TRĂNG MÁU — GIAO DIỆN ===================== */
 const NJUI=(()=>{
   const A=NJART; let curApi=null, sel=[], pickC=[], pickK='', lastKey='', seenKey='', showHouse=false;
   const NAME=(S,i)=>S.seats[i].name, hn=h=>NJ.houseName(h);

@@ -1,4 +1,4 @@
-/* ===================== LẬT 7 — GIAO DIỆN ===================== */
+/* ===================== LIỀU HAY DỪNG — GIAO DIỆN ===================== */
 const L7UI=(()=>{
   const A=L7ART, G=L7, $=s=>document.querySelector(s);
   let showB=false, root=null, curApi=null, seen=new Set(), seenRound=0, lastEv=-1, primed=false;
@@ -102,7 +102,7 @@ const L7UI=(()=>{
   function resultHTML(S,ME,api){ const esc=api.esc, rs=S.rs, over=S.phase==='over', best=Math.max(...rs.rows.map(r=>r.pts));
     let h=`<div class="f7-ov"><div class="rp"><h3>${over?esc(S.seats[S.winner].name)+' thắng cuộc!':'Hết ván '+rs.round}</h3><div class="why">${esc(rs.why)}${over?' · Đạt '+S.tot[S.winner]+' điểm':''}</div>`;
     rs.rows.forEach((r,i)=>{ const cds=r.nums.map(v=>A.mini(v)).join('')+(r.dup!=null?A.mini(r.dup).replace('class="f7c n sm','class="f7c n sm bx'):'')+r.mods.map(t=>A.miniMod(t)).join('');
-      const tags=(r.st==='bust'?'<span class="tagx">Bùng</span>':'')+(r.f7?'<span class="tagf">LẬT 7 +15</span>':'')+(r.fz?'<span class="tagx" style="background:#3b8fe8">Đóng băng</span>':'')+(r.sc?'<span class="tagx" style="background:#d62a4a">Giữ Cơ Hội</span>':'');
+      const tags=(r.st==='bust'?'<span class="tagx">Bùng</span>':'')+(r.f7?'<span class="tagf">ĐỦ BẢY +15</span>':'')+(r.fz?'<span class="tagx" style="background:#3b8fe8">Đóng băng</span>':'')+(r.sc?'<span class="tagx" style="background:#d62a4a">Giữ Cơ Hội</span>':'');
       h+=`<div class="rr ${(over&&i===S.winner)||(!over&&r.pts===best&&best>0)?'w':''}"><span class="nmr">${esc(S.seats[i].name)}${i===ME?' (bạn)':''}</span><span class="pt">+${r.pts} → <b>${r.tot}</b></span><div class="cds">${cds||'<small style="opacity:.6">không có lá nào</small>'} ${tags}</div></div>`; });
     if(over) h+=(api.mode()!=='client'&&ME>=0?'<button class="tb" data-again="1">Chơi ván mới</button>':'<div class="wait">Chờ chủ phòng bắt đầu ván mới</div>');
     else if(ME>=0&&!S.ready[ME]) h+='<button class="tb" data-next="1">Ván tiếp theo</button>';
@@ -116,7 +116,7 @@ const L7UI=(()=>{
     if(e.t==='draw') sfx('draw');
     else if(e.t==='bust'){ sfx('error'); flash(`.f7-b[data-seat="${e.seat}"]`); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> bùng!'); banner('bust','BÙNG!',api.esc(S.seats[e.seat].name)+(e.seat===ME?' (bạn) mất hết điểm vòng này':' mất hết điểm vòng này')); }
     else if(e.t==='save'){ sfx('chime'); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> dùng Cơ Hội Thứ Hai!'); banner('save','CƠ HỘI THỨ HAI',api.esc(S.seats[e.seat].name)+' thoát bùng!'); }
-    else if(e.t==='flip7'){ sfx('fanfare'); confetti(70); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> LẬT 7!'); banner('f7','LẬT 7!',api.esc(S.seats[e.seat].name)+' đủ 7 số, thưởng +15'); }
+    else if(e.t==='flip7'){ sfx('fanfare'); confetti(70); api.toast('<b>'+api.esc(S.seats[e.seat].name)+'</b> ĐỦ BẢY!'); banner('f7','ĐỦ BẢY!',api.esc(S.seats[e.seat].name)+' đủ 7 số, thưởng +15'); }
     else if(e.t==='give'||e.t==='stay') sfx('pop');
     else if(e.t==='win'){ sfx('fanfare'); confetti(120); banner('win','CHIẾN THẮNG!',api.esc(S.seats[S.winner>=0?S.winner:0].name)+(S.winner===ME?' (bạn)':'')+' thắng cuộc'); }
     else if(e.t==='round') sfx('flip'); }
@@ -127,7 +127,7 @@ const L7UI=(()=>{
     aflip3:['Lật ba','Chọn một người chơi (kể cả bạn): người đó phải lật liên tiếp 3 lá. Nếu trùng số thì bùng ngay.'],
     asecond:['Cơ hội thứ hai','Giữ lại bên mình. Khi rút phải số trùng, lá này tự hủy để cứu bạn khỏi bùng (cả lá trùng cũng bị bỏ).']};
   function tipOf(tp){ if(TIP[tp]) return TIP[tp]; if(tp[0]==='m') return ['Thưởng +'+tp.slice(1),'Cộng thêm '+tp.slice(1)+' điểm vào điểm vòng này nếu bạn dừng an toàn. Lá thưởng không bao giờ gây bùng.'];
-    const v=+tp.slice(1); return ['Lá số '+v, v===0?'Lá 0 chỉ có 1 lá, không cho điểm nhưng vẫn tính là một số khác nhau để tiến tới Lật 7.':'Cho '+v+' điểm. Có '+(v||1)+' lá số '+v+' trong bộ bài. Rút trúng số đã có trên bàn là bùng, mất hết điểm vòng này. Đủ 7 số khác nhau được thưởng +15.']; }
+    const v=+tp.slice(1); return ['Lá số '+v, v===0?'Lá 0 chỉ có 1 lá, không cho điểm nhưng vẫn tính là một số khác nhau để tiến tới Đủ Bảy.':'Cho '+v+' điểm. Có '+(v||1)+' lá số '+v+' trong bộ bài. Rút trúng số đã có trên bàn là bùng, mất hết điểm vòng này. Đủ 7 số khác nhau được thưởng +15.']; }
   function showTip(el,tp){ document.querySelectorAll('.f7-tip').forEach(x=>x.remove()); const t=tipOf(tp), d=document.createElement('div'); d.className='f7-tip'; d.innerHTML='<b>'+t[0]+'</b><span>'+t[1]+'</span>'; document.body.appendChild(d);
     const r=el.getBoundingClientRect(), w=d.offsetWidth, h=d.offsetHeight; let x=r.left+r.width/2-w/2; x=Math.max(8,Math.min(innerWidth-w-8,x)); let y=r.top-h-8; if(y<8) y=r.bottom+8; d.style.left=x+'px'; d.style.top=y+'px'; setTimeout(()=>d.remove(),4500); }
   document.addEventListener('click',e=>{ const c=e.target.closest('.f7c[data-tp]'); if(c&&!e.target.closest('[data-tg],[data-act],[data-bx]')&&document.getElementById('f7')&&document.getElementById('f7').contains(c)){ showTip(c,c.dataset.tp); } else if(!e.target.closest('.f7-tip')) document.querySelectorAll('.f7-tip').forEach(x=>x.remove()); });

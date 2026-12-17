@@ -1,4 +1,4 @@
-/* ===================== ĐÊM CỦA NHỮNG NINJA (Night of the Ninja) — luật, quản trò tự động và máy chơi ===================== */
+/* ===================== TRĂNG MÁU (Night of the Ninja) — luật, quản trò tự động và máy chơi ===================== */
 const NJ=(()=>{
   const PH=['spy','mys','trk','bas','shi'];
   const PN={spy:'Điệp Viên',mys:'Pháp Sư',trk:'Kẻ Lừa Lọc',bas:'Sát Thủ Mù',shi:'Shinobi'};

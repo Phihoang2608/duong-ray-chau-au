@@ -1,4 +1,4 @@
-/* ===================== LẬT 7 — luật và máy chơi (kiểu Flip 7) =====================
+/* ===================== LIỀU HAY DỪNG — luật và máy chơi (kiểu Flip 7) =====================
    Bộ bài 94 lá: 79 lá số (0 ×1, 1 ×1, 2 ×2 … 12 ×12), 6 lá điểm thưởng (+2 +4 +6 +8 +10 ×2),
    9 lá hành động (3 Đóng Băng, 3 Lật Ba, 3 Cơ Hội Thứ Hai).
    Trạng thái S là JSON thuần để gửi qua mạng. */
@@ -48,7 +48,7 @@ const L7=(()=>{
           if(S.f3&&S.f3.seat===seat){ S.f3.q.forEach(x=>S.disc.push(x)); S.f3=null; }
           S.pq=S.pq.filter(q=>{ if(q.ch===seat){ S.disc.push(q.card); return false; } return true; }); }
       } else { P.nums.push(c); log(S,who+' lật số '+c.v+'.');
-        if(P.nums.length>=7){ S.flip7=seat; log(S,who+' có đủ 7 số khác nhau — LẬT 7! +15 điểm, ván kết thúc.'); S.ev={n:++S.seq,t:'flip7',seat}; } }
+        if(P.nums.length>=7){ S.flip7=seat; log(S,who+' có đủ 7 số khác nhau — ĐỦ BẢY! +15 điểm, ván kết thúc.'); S.ev={n:++S.seq,t:'flip7',seat}; } }
     } else if(c.k==='m'){ P.mods.push(c); log(S,who+' nhận lá thưởng '+cname(c)+'.');
     } else if(c.t==='second'){
       if(!P.sc){ P.sc=c; log(S,who+' nhận Cơ Hội Thứ Hai.'); } else { log(S,who+' rút thêm Cơ Hội Thứ Hai nhưng đã có một lá.'); openPend(S,seat,c,t); }
@@ -77,7 +77,7 @@ const L7=(()=>{
   function run(S,t){ let guard=0;
     while(guard++<600){
       if(S.phase!=='play') return;
-      if(S.flip7>=0){ S.pend=null; endRound(S,t,'Có người Lật 7!'); return; }
+      if(S.flip7>=0){ S.pend=null; endRound(S,t,'Có người Đủ Bảy!'); return; }
       if(S.nodeck){ endRound(S,t,'Hết bài trong chồng rút.'); return; }
       if(S.pend) return;
       if(S.f3){ stepF3(S,t); continue; }

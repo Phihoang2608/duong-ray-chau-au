@@ -1,4 +1,4 @@
-/* ===================== THUYỀN TRƯỞNG LẬT THẺ — GIAO DIỆN ===================== */
+/* ===================== HẢI TẶC SĂN VÀNG — GIAO DIỆN ===================== */
 const TTUI=(()=>{
   const G=TT, $=s=>document.querySelector(s), AS='assets/';
   const FC={map:['#e8a33d','●'],nav:['#2f7fd1','▲'],cook:['#e2574c','■'],gun:['#5b6475','★'],mon:['#8e5bd0','◆'],par:['#2fa66a','✚'],swab:['#2bb5b0','♥'],carp:['#a8693a','⬢'],look:['#e5679d','☾']};

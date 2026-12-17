@@ -1,4 +1,4 @@
-/* ===================== THUYỀN TRƯỞNG LẬT THẺ — luật và máy chơi =====================
+/* ===================== HẢI TẶC SĂN VÀNG — luật và máy chơi =====================
    72 thẻ hai mặt (9 nhân vật, mỗi nhân vật 16 mặt), 5 cột trên mỗi bảng phiêu lưu, hoàn thành 4 cột là kết thúc vòng.
    Trạng thái S là JSON thuần để gửi qua mạng. Tên nhân vật, hình và bảng đều là thiết kế riêng của 1 Ván Board Game. */
 const TT=(()=>{

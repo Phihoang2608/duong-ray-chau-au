@@ -1,4 +1,4 @@
-/* ===================== LẬT 7 — hình lá bài =====================
+/* ===================== LIỀU HAY DỪNG — hình lá bài =====================
    Nền lá bài là ảnh vẽ sẵn (assets/cards/*.webp); số và chữ vẽ bằng SVG phía trên nên luôn sắc nét ở mọi cỡ. */
 const L7ART=(()=>{
   const COL=['#7d8294','#e8504a','#f28a30','#f2b632','#b4c42e','#5fbf4a','#2fb27e','#22b3c4','#3a8fe0','#5a6be0','#8d5bd6','#c05bc2','#e0559a'];

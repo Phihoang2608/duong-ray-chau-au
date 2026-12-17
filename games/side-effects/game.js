@@ -1,4 +1,4 @@
-/* ===================== SIDE EFFECTS — TÁC DỤNG PHỤ (luật chơi) ===================== */
+/* ===================== SIDE EFFECTS — PHÒNG KHÁM TÂM TRÍ (luật chơi) ===================== */
 /* Mỗi người có một "Tâm trí" (psyche) gồm các rối loạn. Ai điều trị hết rối loạn của mình trước thì thắng.
    Lá bài: 'd:x' rối loạn, 'r:x' thuốc của rối loạn x, 't' chữa lành, 'e' cơn kích phát. */
 const SE_DIS={

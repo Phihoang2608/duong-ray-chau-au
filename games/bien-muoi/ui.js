@@ -1,4 +1,4 @@
-/* ===================== GIAO DIỆN BIỂN MUỐI & THUYỀN GIẤY ===================== */
+/* ===================== GIAO DIỆN VỊNH GOM SÒ ===================== */
 const BMUI=(()=>{
   const A=BMART, $=s=>document.querySelector(s);
   const ORDER=BM_TYPES.map(t=>t.k);
@@ -131,7 +131,7 @@ const BMUI=(()=>{
         stop:()=>'🛑 '+N(e.seat)+' hô DỪNG',last:()=>'⏳ '+N(e.seat)+' hô CƠ HỘI CUỐI'}[k]; if(T) note=T(); }
     if(!note) note='Chào mừng! Bạn rút bài để bắt đầu';
     const kinds=my&&S.step==='play'?actKinds(S,ME):{}; const P=ME>=0?S.P[ME]:null, mypts=P?BM.myPts(S,ME):0;
-    let h=`<div class="bmwrap"><div class="bmtools"><b class="bmttl">Biển Muối &amp; Thuyền Giấy</b><a href="../../index.html" title="Menu trò chơi">🏠</a>
+    let h=`<div class="bmwrap"><div class="bmtools"><b class="bmttl">Vịnh Gom Sò</b><a href="../../index.html" title="Menu trò chơi">🏠</a>
       <button data-tool="chat" class="bmchatb" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="bmcu"></i></button>
       <button data-tool="fx" title="Mức hiệu ứng">✨</button><button data-tool="app" data-pbg-app title="Tải app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử ván">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button><button data-tool="zin" title="Phóng to">＋</button><button data-tool="zout" title="Thu nhỏ">－</button></div>
       <div class="bmmain"><div class="bmnote">${note}</div><div class="bmtab"><div class="bminfo">Ván <b>${S.round}</b> · Đích <b>${S.target}</b> điểm</div>

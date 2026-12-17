@@ -1,4 +1,4 @@
-/* ===================== BIỂN MUỐI & THUYỀN GIẤY — LUẬT CHƠI + MÁY ===================== */
+/* ===================== VỊNH GOM SÒ — LUẬT CHƠI + MÁY ===================== */
 // Bộ 58 lá. Loại lá (mã ngắn):
 //  Cặp đôi : cua(9) thuyen(8) ca(7) map(5, cá mập) boi(5, người bơi)
 //  Sưu tầm : vo(6, vỏ sò) bt(5, bạch tuộc) cc(3, chim cánh cụt) tt(2, thủy thủ)

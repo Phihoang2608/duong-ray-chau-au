@@ -1,4 +1,4 @@
-/* ===================== HÌNH VẼ — BIỂN MUỐI & THUYỀN GIẤY =====================
+/* ===================== HÌNH VẼ — VỊNH GOM SÒ =====================
    Hình tạm bằng vector tự vẽ (phong cách giấy gấp origami + màu nước). Nếu có ảnh
    assets/cards/<mã>.webp thì ảnh sẽ phủ lên trên hình vector này. */
 const BMART=(()=>{

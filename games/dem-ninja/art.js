@@ -1,4 +1,4 @@
-/* ===================== ĐÊM CỦA NHỮNG NINJA — HÌNH VẼ ===================== */
+/* ===================== TRĂNG MÁU — HÌNH VẼ ===================== */
 const NJART=(()=>{
   const svg=b=>'<svg class="avi" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+b+'</svg>';
   const HC={C:['#e8453c','#7a1410'],L:['#b05fd6','#4a1a73'],R:['#7b8794','#2b323a']};

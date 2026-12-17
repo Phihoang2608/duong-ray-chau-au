@@ -1,4 +1,4 @@
-/* ===================== MÈO NỔ — TRANH VẼ SVG NGUYÊN BẢN =====================
+/* ===================== BOM LÔNG XÙ — TRANH VẼ SVG NGUYÊN BẢN =====================
    Phong cách: vector phẳng hoạt hình, nét viền đậm, màu tươi rực trên nền đơn sắc, một nhân vật ở giữa,
    chừa trống phía trên và phía dưới. Tranh KHÔNG có chữ, số, logo hay khung bài (tên lá bài là chữ HTML đè lên).
    Nếu sau này có ảnh thật, đặt vào games/meo-no/assets/cards/<mã lá>.jpg rồi thêm mã vào MN_IMG bên dưới. */
