@@ -769,3 +769,9 @@ body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 .nj-pkt span{flex:1;height:8px;border-radius:99px;background:#0002;overflow:hidden}
 .nj-pkt i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#c0283a,#e8a23a);transition:width .25s linear}
 .nj-pkt b{font:bold 18px "Times New Roman",serif;color:var(--dd-red);min-width:34px;text-align:right}
+
+/* Đêm Ninja: người đã chết có chữ nhỏ "Đã chết", vệt máu ở lại */
+.nj-st.dead{opacity:1;filter:none}
+.nj-st.dead .av{filter:grayscale(1) brightness(.7)}
+.nj-st>.lab>u.dt{display:inline-block;margin-top:1px;padding:0 7px;border-radius:999px;text-decoration:none;font:italic 600 9.5px/1.45 "Times New Roman",serif;letter-spacing:.4px;color:#ffe3e3;background:linear-gradient(180deg,#8a1424,#4a0812);border:1px solid #e0606e;box-shadow:0 1px 3px #000b;white-space:nowrap}
+.nj-bl.keep{animation:none;opacity:.85;z-index:4}
