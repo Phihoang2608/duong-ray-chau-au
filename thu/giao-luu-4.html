@@ -45,7 +45,7 @@ let FR=[], LOOP='Thử nối 2 máy trong cùng trình duyệt: đang thử…';
   for(let i=1;i<4;i++){ D[i].querySelector('#jCode').value=code; D[i].querySelector('#jBtn').click(); await sleep(1200); }
   await sleep(6000);
   for(let i=0;i<4;i++){ D[i].querySelector('#bMic').click(); await sleep(300); D[i].querySelector('#bCam').click(); await sleep(300); }
-  if(location.hash==='#game'){ W[0].open=()=>({}); D[0].querySelector('#bGame').click(); await sleep(800); D[0].querySelector('[data-g]').click(); await sleep(2500); D[1].querySelector('#bGame').click(); await sleep(1500); for(const d of D){ const c=d.querySelector('#chat .msgs,#msgs,.msgs'); if(c) c.scrollTop=1e6; } }
+  if(location.hash==='#game'){ W[0].open=()=>({}); D[0].querySelector('#bGame').click(); await sleep(800); D[0].querySelector('[data-g]').click(); await sleep(2500); D[1].querySelector('#bGame').click(); await sleep(1500); FR[2].style.height='620px'; FR[3].style.height='820px'; await sleep(800); for(const i of [2,3]){ const v=D[i].querySelectorAll('.inv'); if(v.length) v[v.length-1].scrollIntoView({block:'center'}); } }
   setInterval(report,2000);
 })();
 async function report(){ const rows=[]; for(let i=0;i<4;i++){ const R=FR[i].contentWindow.__R; if(!R) continue; const ps=Object.values(R.peers);
