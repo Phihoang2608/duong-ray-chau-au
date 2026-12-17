@@ -47,6 +47,7 @@ const KHSET=(()=>{
   ${P}.khv .khm-lb{color:var(--th-acc,#ffd77a)!important;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
   ${P}.khv .khm-lb small b{color:var(--th-acc,#ffd77a)}
   @media(max-width:430px){${P}.khm-act button{font-size:13px!important;padding:0 3px!important;letter-spacing:-.2px}${P}.khm-goal button{font-size:14px!important;padding:0 2px!important}${P}.khm-goal button small{font-size:9px;letter-spacing:-.2px}}
+  @media(max-height:520px){${P}.khm-map{max-width:min(420px,calc((100vh - 170px)*1.06));max-width:min(420px,calc((100dvh - 170px)*1.06))}}
   @media(max-width:400px){${P}.khm-act{gap:5px}${P}.khm-act button{font-size:12px!important;letter-spacing:-.3px;padding:0 2px!important}}`;
   function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS; document.head.appendChild(s); }
 
