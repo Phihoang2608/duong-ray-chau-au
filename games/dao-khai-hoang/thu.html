@@ -38,6 +38,16 @@
 window.PBG={authKnown:true,user:null,fbFail:true,onState(){},sched:{},prog:null};
 (function(){const who=new URLSearchParams(location.search).get('who'); if(!who) return; const g=Storage.prototype.getItem,st=Storage.prototype.setItem,rm=Storage.prototype.removeItem;
 Storage.prototype.getItem=function(k){return g.call(this,who+':'+k)}; Storage.prototype.setItem=function(k,v){return st.call(this,who+':'+k,v)}; Storage.prototype.removeItem=function(k){return rm.call(this,who+':'+k)};
+/* máy chủ phòng giả (BroadcastChannel) để 2 khung trong cùng trang nói chuyện với nhau */
+const ret={}; const mt=(t,p)=>p===t||(p.endsWith('/+')&&t.startsWith(p.slice(0,-1))&&!t.slice(p.length-1).includes('/'))||(p.endsWith('/#')&&t.startsWith(p.slice(0,-1)));
+const fake=(url,opts)=>{ const h={}, subs=[], bc=new BroadcastChannel('khfake'); const fire=(e,...a)=>(h[e]||[]).forEach(f=>{try{f(...a)}catch(x){console.error(x)}});
+ const dl=(t,m)=>{ if(subs.some(p=>mt(t,p))) fire('message',t,{toString(){return m}}); };
+ bc.onmessage=ev=>{ const d=ev.data; if(d.k==='pub'){ if(d.r){ if(d.m) ret[d.t]=d.m; else delete ret[d.t]; } dl(d.t,d.m); } else if(d.k==='sync'){ Object.keys(ret).forEach(t=>{ if(mt(t,d.t)) bc.postMessage({k:'pub',t,m:ret[t]}); }); } };
+ const c={connected:false,on(e,f){(h[e]=h[e]||[]).push(f);return c;},subscribe(t,o,cb){ (Array.isArray(t)?t:[t]).forEach(x=>{subs.push(x); bc.postMessage({k:'sync',t:x}); Object.keys(ret).forEach(k=>{ if(mt(k,x)) dl(k,ret[k]); });}); if(typeof o==='function') o(null); else cb&&cb(null); return c;},
+  unsubscribe(t){ const i=subs.indexOf(t); if(i>=0) subs.splice(i,1); return c;}, publish(t,m,o){ m=String(m); const r=!!(o&&o.retain); if(r){ if(m) ret[t]=m; else delete ret[t]; } bc.postMessage({k:'pub',t,m,r}); dl(t,m); return c;},
+  end(){ try{ if(opts&&opts.will) bc.postMessage({k:'pub',t:opts.will.topic,m:'',r:true}); bc.close(); }catch(e){} c.connected=false; }, reconnect(){}, once(e,f){ return c.on(e,f); }, removeListener(){} };
+ setTimeout(()=>{ c.connected=true; fire('connect'); },60); return c; };
+Object.defineProperty(window,'pbgConnect',{get:()=>fake,set(){},configurable:true}); Object.defineProperty(window,'pbgBrokers',{get:()=>(()=>['fake://1']),set(){},configurable:true});
 if(!g.call(localStorage,who+':bg-name')) st.call(localStorage,who+':bg-name',who==='A'?'Phi':'Bạn B');})();
 </script>
 <h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Đảo Khai Hoang – board game xây làng, trao đổi tài nguyên online</h1>
