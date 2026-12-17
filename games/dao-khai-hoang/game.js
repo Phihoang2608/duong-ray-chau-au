@@ -111,6 +111,8 @@ const KH = (()=>{
     o.no.push(seat); if(!pending(S).length){ S.log.unshift('Không ai đồng ý đổi với '+S.seats[o.from].name+'.'); ev(S,{k:'nodeal',seat:o.from}); S.offer=null; S.turnAt=t; } return true; }
   function apply0(S,seat,a,t){
     if (!a||S.phase==='over') return false;
+    /* chỉ nhận số nguyên cho ô, đỉnh, cạnh, tài nguyên (chặn nước đi gian lận từ máy khác) */
+    for (const k of ['h','v','e','give','get','r','r1','r2']) if (a[k]!=null && !Number.isInteger(a[k])) return false;
     if (a.t==='answer') return answer(S,seat,!!a.ok,t);
     if (a.t==='discard') return discardAct(S,seat,a,t);
     if (S.step==='discard') return false;
@@ -173,6 +175,8 @@ const KH = (()=>{
       Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,sn); S.undo=-1; S.evN=n; S.ev={n,k:'undo',seat}; S.log.unshift(S.seats[seat].name+' hoàn tác nước vừa đi.'); S.turnAt=t; return true; }
     const keep=a&&UNDOABLE.includes(a.t)&&seat===S.turn&&!S.offer&&S.phase!=='over'?JSON.parse(JSON.stringify(Object.assign({},S,{undo:-1}))):null;
     const b0=S.P.map(P=>P.res.slice()), ph0=S.phase; const ok=apply0(S,seat,a,t); if(ok&&a) try{ track(S,seat,a,b0,ph0); }catch(e){}
+    /* đạt đủ điểm vào lượt của mình (kể cả khi được Con đường dài nhất trong lượt người khác) thì thắng ngay */
+    if (ok&&S.phase==='play'&&S.step==='main'&&!S.offer) checkWin(S,t);
     if (ok&&a&&a.t!=='undo'){ if(keep&&S.phase!=='over'){ UND={seat,snap:keep}; S.undo=seat; } else { UND=null; S.undo=-1; } }
     return ok; }
   function tick(S,t){ if(S&&S.offer&&t-S.offer.at>30000){ S.log.unshift('Yêu cầu đổi của '+S.seats[S.offer.from].name+' đã hết hạn.'); S.offer=null; S.turnAt=t; return true; } return false; }
