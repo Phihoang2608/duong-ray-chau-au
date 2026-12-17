@@ -17,6 +17,7 @@ const MY=q.get('my'); if(MY){ S.hand[0]=MY.split(','); S.sub='choose'; S.skip=fa
 const TK=q.get('tk'); if(TK) S.tok=S.tok.map(()=>TK.split('+').map(Number));
 const DN=q.get('dn'); if(DN){ S.stage='night'; S.sub='choose'; S.skip=false; S.dec={}; DN.split(',').forEach(i=>S.dec[+i]=0); S.deadline=Date.now()+40000; }
 const Q=+(q.get('q')||0); if(Q){ S.sub='resolve'; S.queue=Array.from({length:Q},(_,j)=>({seat:(j+1)%N,card:'spy'+(j+1)})); S.qi=0; }
+if(q.get('ph')) S.ph=+q.get('ph'); if(q.get('mind')) S.sub='mind';
 NJUI.render(S,0,api);
 if(F!=null&&(K<0||ST!=='night')) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title='frozen '+F; },+F);
 if(K>=0&&!H&&ST==='night') setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
