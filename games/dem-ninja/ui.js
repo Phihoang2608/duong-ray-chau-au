@@ -121,15 +121,17 @@ const NJUI=(()=>{
       let killer=-1, swcol='b';
       const info=S.killMeta&&S.killMeta[i];
       if(info){ killer=info.by; const c=info.card;
-        if(c==='monk') swcol='w';               // phản đòn → kiếm trắng
-        else if(c==='trk') swcol='p';            // Kẻ Lừa Lọc kết án → kiếm tím
-        else swcol='b';                          // Shinobi, Sát Thủ Mù → kiếm xanh
+        if(c==='monk') swcol='w';               // Tăng Gương phản công → tia trắng
+        else if(c==='bas'||c==='trk') swcol='p'; // Sát Thủ Mù → vệt tím
+        else swcol='b';                          // Shinobi → vệt xanh
       }
       let kx=50, ky=50;
       if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
       const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
       const swH='<div class="nj-sw" data-an="1" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
-      const blH='<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
+      /* Lúc kiếm rút ra: loé sáng ở chùa kẻ ra tay (màu theo lá). Tăng Gương: thêm khiên gương trắng và chữ Phản công */
+      const ouH=killer>=0?'<div class="nj-ou" data-an="1" data-c="'+swcol+'" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"></div>'+(swcol==='w'?'<div class="nj-mr" data-an="1" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"><i></i><b>Phản công!</b></div>':''):'';
+      const blH=ouH+'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
       return swH+blH; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
@@ -188,6 +190,39 @@ const NJUI=(()=>{
     if(kind==='turn') wait=Math.max(wait,3500-(now-bnT[bk])+100);
     clearTimeout(bnTm); if(wait>0) bnTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },wait+60);
     return '<div class="nj-bn '+kind+'" style="animation-delay:'+(-(now-bnT[bk]))+'ms"><div><b>'+esc(ttl)+'</b>'+(tx?'<span>'+esc(tx)+'</span>':'')+'</div></div>'; }
+  /* Thanh báo pha: vết mực lớn giữa màn hình mỗi khi sang pha mới, hiện vài giây rồi tan.
+     Màu = giấy + màu của pha (Điệp Viên vàng, Pháp Sư cam, Kẻ Lừa Lọc đỏ, Sát Thủ Mù tím, Shinobi xanh).
+     Hết vòng: báo Nhà nào thắng, chúc mừng nếu là Nhà của bạn, và giải thích vì sao thắng. */
+  const pxT={}; let pxTm=null;
+  const PXC={spy:'#e3b02c',mys:'#ec7a2c',trk:'#d9443c',bas:'#8e52d4',shi:'#3f82e4'};
+  const HN={C:'Nhà Hạc',L:'Nhà Sen'};
+  function whyWin(S){ const r=S.res||{}; if(!r.win||r.mind>=0) return r.why||'';
+    const live=S.alive.map((a,i)=>a?i:-1).filter(i=>i>=0), rk=sd=>live.filter(i=>NJ.side(S.house[i])===sd).map(i=>NJ.rankOf(S.house[i])).sort((a,b)=>a-b);
+    const w=r.win, l=w==='C'?'L':'C', a=rk(w), b=rk(l);
+    if(!b.length) return HN[l]+' không còn ai sống, '+HN[w]+' còn người số '+a[0]+'.';
+    let i=0; while(i<a.length&&i<b.length&&a[i]===b[i]) i++;
+    if(i>=b.length) return 'Hai Nhà đều còn '+b.join(', ')+', nhưng '+HN[w]+' còn thêm người số '+a[i]+'.';
+    const pre=i?'Hai Nhà đều còn số '+a.slice(0,i).join(', ')+'. So người kế tiếp: ':'Người mạnh nhất còn sống: ';
+    return pre+HN[w]+' số '+a[i]+', '+HN[l]+' số '+b[i]+'. Số nhỏ hơn là hạng cao hơn, nên '+a[i]+' thắng '+b[i]+'.'; }
+  function splash(S,ME,esc,over){ if(over) return ''; const now=Date.now(), st=S.stage, R=S.round||1;
+    let pk='', c='#c9a24a', no='', ttl='', sub='', why='', cg='', dur=2800, cls='';
+    if(st==='draft1'){ pk='d1'; c='#3aa981'; no='V'+R; ttl='Vòng '+R+' · Chọn bài'; sub='Giữ 1 lá, chuyền 2 lá sang trái'; }
+    else if(st==='draft2'){ pk='d2'; c='#2f9c9a'; no='V'+R; ttl='Chọn bài lượt 2'; sub='Giữ 1 lá, bỏ 1 lá vào giữa bàn'; }
+    else if(st==='night'&&S.sub==='mind'){ pk='m'; c='#c63a8a'; no='★'; ttl='Trước bình minh'; sub='Ai giữ Chủ Mưu có thể lật lá'; }
+    else if(st==='night'){ const p=NJ.PH[S.ph]; pk='n'+S.ph; c=PXC[p]; no=''+(S.ph+1); ttl='Pha '+(S.ph+1)+' · '+NJ.PN[p]; sub='Ai có lá '+NJ.PN[p]+' hãy đánh ra'; }
+    else if(st==='reveal'&&S.res){ const r=S.res, w=r.win, my=ME>=0?S.house[ME]:null; pk='rv'; dur=7000; cls=' win';
+      c=w==='C'?'#c8323c':w==='L'?'#3f82e4':'#8f98a3'; no=w==='C'?'Hạc':w==='L'?'Sen':'Hòa';
+      ttl=w?HN[w]+' thắng vòng '+R+'!':'Không Nhà nào thắng vòng '+R; why=whyWin(S);
+      if(my&&w&&NJ.side(my)===w) cg='Chúc mừng! Nhà của bạn thắng, bạn được rút token Honor.';
+      else if(my==='R'&&S.alive[ME]) cg='Bạn là Lãng Khách còn sống, bạn được rút token Honor.';
+      else if(my&&w) cg='Nhà của bạn thua vòng này.'; }
+    if(!pk) return ''; const k=S.gid+':'+R+':'+pk; if(pxT[k]==null) pxT[k]=now; const el=now-pxT[k]; if(el>dur) return '';
+    clearTimeout(pxTm); pxTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },dur-el+80);
+    const brush='<svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="njink" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.022 0.55" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></defs>'
+      +'<path class="b" d="M26 14 C170 0 470 -2 626 12 L616 140 C460 152 170 150 12 136 C24 100 18 50 26 14Z" filter="url(#njink)"/>'
+      +'<path class="p" d="M42 24 C190 10 460 8 604 22 L596 128 C450 140 190 138 30 126 C40 96 34 56 42 24Z" filter="url(#njink)"/>'
+      +'</svg>';
+    return '<div class="nj-px'+cls+'" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i>'+brush+'</i><div class="tx"><em>'+esc(no)+'</em><div><b>'+esc(ttl)+'</b>'+(cg?'<strong>'+esc(cg)+'</strong>':'')+(why?'<span>'+esc(why)+'</span>':sub?'<span>'+esc(sub)+'</span>':'')+'</div></div></div>'; }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
@@ -209,6 +244,7 @@ const NJUI=(()=>{
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Diễn biến công khai</summary>'+S.pub.slice(0,16).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     if(S.lg.length>1) h+='<details class="dd-lg"><summary>Nhật ký ván</summary>'+S.lg.slice(0,10).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
     h+='</div></div></div>';
+    h+='<div class="nj-pxs">'+splash(S,ME,esc,over)+'</div>';
     h+=DD.dock();
     const sk=S.gid+':'+S.round; if(ME>=0&&seenKey!==sk&&!over&&S.stage==='draft1'){ showHouse=true; seenKey=sk; }
     if(showHouse&&myH){
@@ -220,8 +256,8 @@ const NJUI=(()=>{
       if(hasR&&myH[0]!=='R') tx+=' Ván này có cả <b>Lãng Khách</b>.';
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
-    if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); h+=DD.modal('<h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    patch(root,h); fitSeats(); placeSwords(); DD.setTimer(tmr,S.deadline); tickView(S); }
+    if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); const od=S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]), w0=od[0], w2=od.find(x=>!S.winners.includes(x[0])); const meW=ME>=0&&S.winners.includes(ME); const why=(S.winTeam==='honor'?'Đạt '+w0[1]+' điểm Honor, chạm mốc '+NJ.WIN+' điểm trước':'Túi token đã hết, người nhiều điểm nhất thắng với '+w0[1]+' điểm')+(w2?', hơn '+S.seats[w2[0]].name+' ('+w2[1]+' điểm).':'.'); h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><p class="nj-why">'+esc(why)+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
+    patch(root,h); fitSeats(); placeSwords(); placeSplash(); DD.setTimer(tmr,S.deadline); tickView(S); }
   /* Đợt 7: không xoá rồi dựng lại cả màn hình mỗi lần máy đi (làm chùa, ảnh bàn chớp giật).
      Chỉ sửa đúng chỗ thay đổi: chùa, ảnh bàn, lá bài giữ nguyên, ảnh không phải tải lại, hiệu ứng không chạy lại từ đầu. */
   function patch(root,h){ const tp=document.createElement('template'); tp.innerHTML=h;
@@ -298,6 +334,9 @@ const NJUI=(()=>{
           const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
       if(!moved) break; } }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
+  /* Thanh báo pha: đặt đúng giữa bàn (khoảng trống có con hạc), không đè thanh tiêu đề */
+  function placeSplash(){ const p=document.querySelector('#dd-nj .nj-px'), r=document.querySelector('#dd-nj .nj-ring'); if(!p||!r) return;
+    const R=r.getBoundingClientRect(); p.style.top=Math.round(Math.min(Math.max(R.top+R.height/2,110),innerHeight-110))+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
     const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);
@@ -305,7 +344,7 @@ const NJUI=(()=>{
       const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
-    r.querySelectorAll('.nj-bl,.nj-ht').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
+    r.querySelectorAll('.nj-bl,.nj-ht,.nj-ou,.nj-mr').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
