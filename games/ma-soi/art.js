@@ -1,9 +1,9 @@
 /* ===================== MA SÓI — hình vai trò, bàn chơi, cảnh làng ===================== */
 const WWART=(()=>{
   /* Màu theo phe: Dân Làng xanh dương, Ma Sói đỏ thẫm, Kẻ Chán Đời (phe riêng) nâu xám */
-  const TEAM={village:['#3f74c8','#13285e'],wolf:['#c43a3a','#4a0c10'],tanner:['#8a7a62','#3a3024']};
+  const TEAM={village:['#3f74c8','#13285e'],wolf:['#c43a3a','#4a0c10'],tanner:['#8a7a62','#3a3024'],lovers:['#d4588a','#5a1030']};
   const C={}; Object.keys(WW.RN).forEach(r=>C[r]=TEAM[WW.teamOf(r)]);
-  const TN={village:'Phe Dân Làng',wolf:'Phe Ma Sói',tanner:'Phe riêng'};
+  const TN={village:'Phe Dân Làng',wolf:'Phe Ma Sói',tanner:'Phe riêng',lovers:'Phe Cặp Đôi'};
   const icon=(r,cls='')=>`<img class="wwi ${cls}" src="assets/roles/${r}.webp?v=5" alt="${WW.RN[r]||''}" draggable="false" decoding="async">`;
   const DESC={
     wolf:'Mỗi đêm, cả bầy cùng chọn một người để cắn. Ban ngày giả làm dân thường, đừng để bị lộ. Thắng khi số Sói bằng hoặc hơn số người còn lại.',

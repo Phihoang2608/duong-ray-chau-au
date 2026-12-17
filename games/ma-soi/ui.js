@@ -32,7 +32,8 @@ const WWUI=(()=>{
       case 'priest': return {k:'priest',m:1,pick:oth,ttl:'Linh Mục',txt:'Chạm chọn người để tạt nước thánh. Nếu là Ma Sói, người đó chết. Cả ván chỉ dùng được một lần.',go:'Tạt nước thánh',skip:'Để dành',mk:one('water')};
       case 'oldwoman': return {k:'exile',m:1,pick:i=>oth(i)&&i!==S.lastExile,ttl:'Bà Già',txt:'Chạm chọn người phải rời làng: ngày mai họ không được nói và không được bỏ phiếu.',go:'Đuổi khỏi làng',skip:'Không đuổi ai',mk:one('exile')}; }
     if(S.stage==='talk') return {k:'talk'};
-    if(S.stage==='vote') return {k:'vote',m:1,pick:oth,ttl:'Bỏ phiếu treo cổ',txt:'Chạm chọn người bạn nghi là Ma Sói.'+(S.role[ME]==='mayor'?' Phiếu của bạn tính là hai.':''),go:'Bỏ phiếu',skip:'Bỏ phiếu trắng',mk:one('vote')};
+    if(S.stage==='vote'){ const r2=S.vround>1;
+      return {k:'vote',m:1,pick:i=>oth(i)&&WW.votable(S,i),ttl:r2?'Bỏ phiếu lại':'Bỏ phiếu treo cổ',txt:(r2?'Hòa phiếu. Chỉ chọn một trong: '+S.cands.map(i=>NAME(S,i)).join(', ')+'.':'Chạm chọn người bạn nghi là Ma Sói.')+(S.role[ME]==='mayor'?' Phiếu của bạn tính là hai.':''),go:'Bỏ phiếu',skip:'Bỏ phiếu trắng',mk:one('vote')}; }
     if(S.stage==='hunter') return {k:'hunter',m:1,pick:al,ttl:'Thợ Săn',txt:'Bạn vừa gục xuống. Chọn một người để bắn!',go:'Bắn',mk:one('shoot')};
     return null; }
 
@@ -45,10 +46,10 @@ const WWUI=(()=>{
     ((WW.isBiter(me)||me==='minion')&&WW.isBiter(S.role[i]))||(me==='siblings'&&S.role[i]==='siblings'))); }
 
   function head(S,ME){ const n=S.night;
-    if(S.phase==='over') return [S.winTeam==='wolf'?'Ma Sói thắng!':S.winTeam==='tanner'?'Kẻ Chán Đời thắng!':'Dân làng thắng!','Ván đã kết thúc',false];
+    if(S.phase==='over') return [S.winTeam==='wolf'?'Ma Sói thắng!':S.winTeam==='tanner'?'Kẻ Chán Đời thắng!':S.winTeam==='lovers'?'Cặp Đôi thắng!':'Dân làng thắng!','Ván đã kết thúc',false];
     if(S.stage==='night'){ const s=STEP[S.step]||['Màn đêm','']; return ['Đêm '+n+' · '+s[0],s[1],true]; }
     if(S.stage==='talk') return ['Ngày '+n+' · Thảo luận','Bàn bằng micro hoặc chat xem ai là Ma Sói',true];
-    if(S.stage==='vote') return ['Ngày '+n+' · Bỏ phiếu','Chọn người sẽ bị treo cổ',true];
+    if(S.stage==='vote') return S.vround>1?['Ngày '+n+' · Bỏ phiếu lại','Chỉ chọn giữa những người hòa phiếu',true]:['Ngày '+n+' · Bỏ phiếu','Chọn người sẽ bị treo cổ',true];
     return ['Thợ Săn ra tay','Phát súng cuối cùng',true]; }
 
   function panel(S,ME,a,esc){
@@ -187,7 +188,7 @@ const WWUI=(()=>{
   function splash(S,esc){ if(S.phase==='over'||vrOn(S)) return ''; const now=Date.now(); let pk='', ttl='', sub='', c='#2a3a6a', ic='moon';
     if(S.stage==='night'){ const s=STEP[S.step]; if(!s) return ''; pk='n'+S.night+S.step; ttl=s[0]; sub='Đêm '+S.night+' · '+s[1]; c=S.step.startsWith('wolf')?'#7a1418':'#22305e'; ic=S.step.startsWith('wolf')?'wolf':'moon'; }
     else if(S.stage==='talk'){ pk='t'+S.night; ttl='Trời sáng · Ngày '+S.night; sub='Cả làng thức dậy bàn luận'; c='#8a5a14'; ic='sun'; }
-    else if(S.stage==='vote'){ pk='v'+S.night; ttl='Bỏ phiếu treo cổ'; sub='Ai sẽ lên giá treo?'; c='#5a1a12'; ic='rope'; }
+    else if(S.stage==='vote'){ pk='v'+S.night+'r'+S.vround; ttl=S.vround>1?'Bỏ phiếu lại':'Bỏ phiếu treo cổ'; sub=S.vround>1?'Chỉ chọn giữa những người hòa phiếu':'Ai sẽ lên giá treo?'; c='#5a1a12'; ic='rope'; }
     else if(S.stage==='hunter'){ pk='h'+S.night+S.hunt; ttl='Thợ Săn giương súng'; sub='Một phát bắn cuối cùng'; c='#5a3a12'; ic='shot'; }
     if(!pk) return ''; const k=S.gid+':'+pk; if(pxT[k]==null) pxT[k]=now; const el=now-pxT[k], dur=2600; if(el>dur) return '';
     clearTimeout(pxTm); pxTm=setTimeout(rerender,dur-el+80);
@@ -195,20 +196,20 @@ const WWUI=(()=>{
 
   /* bảng kết quả bỏ phiếu: ai bỏ ai, ai bị treo cổ */
   const vrT={}, vrX={}; let vrTm=null; const VRD=7500;
-  function vrOn(S){ if(!S||!S.vres) return false; const k=S.gid+':'+S.vres.d, t=vrT[k]; return t!=null&&!vrX[k]&&Date.now()-t<VRD; }
-  function voteBoard(S,ME,esc){ if(!vrOn(S)) return ''; const k=S.gid+':'+S.vres.d, el=Date.now()-vrT[k];
+  const vrK=S=>S.gid+':'+S.vres.d+':'+(S.vres.r||1);
+  function vrOn(S){ if(!S||!S.vres) return false; const k=vrK(S), t=vrT[k]; return t!=null&&!vrX[k]&&Date.now()-t<VRD; }
+  function voteBoard(S,ME,esc){ if(!vrOn(S)) return ''; const k=vrK(S), el=Date.now()-vrT[k];
     clearTimeout(vrTm); vrTm=setTimeout(rerender,VRD-el+60);
     const cnt={}, by={}, ab=[]; S.vres.rows.forEach(r=>{ if(r.to>=0){ cnt[r.to]=(cnt[r.to]||0)+(S.role[r.from]==='mayor'?2:1); (by[r.to]=by[r.to]||[]).push(r.from); } else ab.push(r.from); });
-    const T=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]), best=T.length?cnt[T[0]]:0, top=T.filter(x=>cnt[x]===best), hx=top.length===1?top[0]:-1;
-    const hanged=hx>=0&&!S.alive[hx]&&S.out[hx]&&S.out[hx].how==='vote';
-    const j=S.lg.indexOf('Đến giờ bỏ phiếu treo cổ.'); let q=j-1; if(q>=0&&/^Phiếu: /.test(S.lg[q])) q--; const res=q>=0?S.lg[q]:'';
+    const T=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]), V=S.vres, out=V.out||'none', hx=V.x!=null?V.x:-1, top=out==='tie'&&T.length?T.filter(x=>cnt[x]===cnt[T[0]]):[];
+    const hanged=out==='hang', res=V.msg||'';
     const pic=i=>'<img src="'+(vis(S,ME,i)?'assets/roles/'+S.role[i]+'.webp?v=5':A.UNK)+'" alt="">';
     const nm=i=>esc(NAME(S,i))+(i===ME?' (bạn)':'');
-    const ttl=hanged?nm(hx)+' bị treo cổ':hx>=0?nm(hx)+' được tha':best>0?'Hòa phiếu':'Không ai bị treo cổ';
+    const ttl=hanged?nm(hx)+' bị treo cổ':out==='spared'?nm(hx)+' được tha':out==='tie'?'Hòa phiếu · bỏ phiếu lại':V.r>1&&T.length?'Lại hòa phiếu':'Không ai bị treo cổ';
     return '<div class="ms-vr" data-an="1" data-v="'+esc(k)+'" data-k="vr" style="--vd:'+VRD+'ms;animation-delay:'+(-el)+'ms"><div class="ms-vp">'
-      +'<div class="ms-vh"><i class="ic rope"></i><div><small>Kết quả bỏ phiếu · Ngày '+S.vres.d+'</small><b>'+ttl+'</b></div></div>'
+      +'<div class="ms-vh"><i class="ic rope"></i><div><small>Kết quả bỏ phiếu'+(V.r>1?' vòng 2':'')+' · Ngày '+V.d+'</small><b>'+ttl+'</b></div></div>'
       +(res?'<p class="ms-vs">'+esc(res)+'</p>':'')
-      +'<div class="ms-vl">'+T.map(x=>'<div class="ms-vw'+(x===hx?(hanged?' h':' t'):'')+'">'+pic(x)+'<div><b>'+nm(x)+'</b><span>'+by[x].map(f=>nm(f)+(S.role[f]==='mayor'?' ×2':'')).join(', ')+'</span></div><em>'+cnt[x]+'<small>phiếu</small></em></div>').join('')
+      +'<div class="ms-vl">'+T.map(x=>'<div class="ms-vw'+(x===hx?(hanged?' h':' t'):top.includes(x)?' t':'')+'">'+pic(x)+'<div><b>'+nm(x)+'</b><span>'+by[x].map(f=>nm(f)+(S.role[f]==='mayor'?' ×2':'')).join(', ')+'</span></div><em>'+cnt[x]+'<small>phiếu</small></em></div>').join('')
       +(ab.length?'<p class="ms-va">Không bỏ phiếu: '+ab.map(nm).join(', ')+'</p>':'')+(!T.length&&!ab.length?'<p class="ms-va">Không ai bỏ phiếu.</p>':'')+'</div>'
       +'<button class="ms-vc" data-vrx="'+esc(k)+'">Đóng</button></div></div>'; }
   /* chuyển cảnh ngày ↔ đêm */
@@ -221,8 +222,8 @@ const WWUI=(()=>{
   function render(S,ME,api){
     const root=DD.mount('dd-ms','ninja'); document.body.classList.add('ms-skin'); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__WS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
-    const key=S.gid+':'+S.stage+':'+S.step+':'+S.night; if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
-      if(!first&&pst==='vote'&&S.vres&&S.stage!=='over'&&S.vres.d===S.night-(S.stage==='night'?1:0)) vrT[S.gid+':'+S.vres.d]=Date.now();
+    const key=S.gid+':'+S.stage+':'+S.step+':'+S.night+':'+(S.vround||1); if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
+      if(!first&&pst==='vote'&&S.vres&&S.vres.out&&vrT[vrK(S)]==null) vrT[vrK(S)]=Date.now();
       if(!first){ if(S.stage==='night'&&pst!=='night'){ if(vrOn(S)) setTimeout(()=>sfx.night(),VRD-200); else sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night') sfx.day(); else if(S.stage==='over') sfx.win(); } }
     const night=S.stage==='night'&&!over&&!vrOn(S); visNight=night; const sk=night?A.SKY.night:A.SKY.day, se=document.getElementById('dd-sky'); if(se&&se.getAttribute('data-k')!==sk.k) se.querySelectorAll('img.njbg:not(.out)').forEach(e=>{ e.classList.add('out'); setTimeout(()=>e.remove(),2400); }); DD.sky(sk); document.body.setAttribute('data-ms',night?'night':'day');
     const a=act(S,ME), [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null;
@@ -232,7 +233,7 @@ const WWUI=(()=>{
     h+='<div class="nj-bns">'+banner(S,ME,a,over,!!spx||vrOn(S))+'</div>';
     h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,a)+'</div><div class="nj-r">';
     h+=panel(S,ME,a,esc);
-    if(meRole&&!over){ const tm=WW.teamOf(meRole), c=A.TEAM[tm];
+    if(meRole&&!over){ const tm=WW.seatTeam(S,ME), c=A.TEAM[tm];
       h+='<div class="nj-hand ms-me"><b>Vai của bạn</b><div><button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button></div></div>'; }
     h+='<div class="nj-lgs"><button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button>'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
     h+='</div></div>';
@@ -285,7 +286,9 @@ const WWUI=(()=>{
     const any=Object.keys(inG).length>0;
     const sec=t=>{ const L=grp[t].filter(r=>!any||inG[r]); if(!L.length) return ''; const c=A.TEAM[t];
       return '<section class="ms-tg" style="--t1:'+c[0]+';--t2:'+c[1]+'"><h4>'+A.TN[t]+'</h4><p>'+sub[t]+'</p><div class="ms-tl">'+L.map(r=>'<button class="ms-tr'+(inG[r]?' on':'')+'" data-rcard="'+r+'">'+A.icon(r)+'<b>'+WW.RN[r]+'</b>'+(inG[r]>1?'<small>×'+inG[r]+'</small>':'')+'</button>').join('')+'</div></section>'; };
-    return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
+    const ME=curApi?curApi.me():-1, lx=ME>=0&&WW.loveX(S)&&(S.lovers.includes(ME)||S.role[ME]==='cupid'), lc=A.TEAM.lovers;
+    const lov=lx?'<section class="ms-tg" style="--t1:'+lc[0]+';--t2:'+lc[1]+'"><h4>'+A.TN.lovers+'</h4><p>Hai người yêu nhau ở hai phe khác nhau thành một phe riêng. Thắng khi trong làng chỉ còn hai người này sống sót.</p><div class="ms-tl">'+S.lovers.map(i=>'<span class="ms-tr on ms-lv"><i>❤</i><b>'+curApi.esc(NAME(S,i))+(i===ME?' (bạn)':'')+'</b></span>').join('')+'</div></section>':'';
+    return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+lov+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
   function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
     if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ api.toast('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
