@@ -57,7 +57,7 @@ const WW=(()=>{
     if(step==='seer'){ const s=seerSeat(S); return s>=0?[s]:[]; }
     if(step==='priest'){ const s=holder(S,'priest'); return s>=0&&S.water?[s]:[]; }
     const s=holder(S,step); return s>=0?[s]:[]; }
-  function stepOn(S,step){ if(step==='cupid') return S.night===1;      // Thần Tình Yêu chỉ gọi đêm đầu
+  function stepOn(S,step){ if(step==='cupid') return S.night===1&&S.steps.includes('cupid');      // Thần Tình Yêu chỉ gọi đêm đầu
     if(step==='wolf2') return !!S.nt.rage;                              // chỉ khi Sói Con vừa chết
     return S.steps.includes(step); }
 
