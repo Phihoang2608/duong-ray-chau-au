@@ -14,7 +14,7 @@ const NJUI=(()=>{
   function tgt(S,ME){ if(ME<0||S.stage!=='night'||S.sub!=='resolve'||!S.cur||S.cur.seat!==ME) return null; const c=S.cur,k=NJ.kind(c.card),n=NJ.num(c.card);
     const oth=al=>S.seats.map((p,i)=>i).filter(i=>i!==ME&&(!al||S.alive[i]));
     if(k==='spy'&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người bạn muốn xem lá Nhà.'};
-    if(k==='mys'&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người: xem Nhà của họ và 1 lá Ninja trên tay họ.'};
+    if(k==='mys'&&c.step===0) return {m:1,l:oth(false),t:'Chạm chọn người để xem lá Nhà và 1 lá Ninja của họ.'};
     if(k==='shi'&&c.step===0) return {m:1,l:oth(true),t:'Chạm chọn người bạn muốn xem Nhà (có thể giết sau đó).'};
     if(k==='bas') return {m:1,l:oth(true),t:'Chạm chọn người bạn muốn giết (không xem Nhà trước).'};
     if(k==='trk'){ if(n===1&&c.step===0) return {m:2,l:S.seats.map((p,i)=>i),t:'Chạm chọn 2 người (có thể gồm cả bạn) để xem lá Nhà của họ.'};
@@ -29,7 +29,10 @@ const NJUI=(()=>{
     if(k==='trk'&&n===5) return DD.pn(tx+(T.l.length?'':'<p>Không ai có nhiều token hơn bạn.</p>')+'<div class="dd-bt"><button class="dd-b pri" data-go="tgt" '+(ok?'':'disabled')+'>Lấy token</button><button class="dd-b" data-go="skip">Bỏ qua</button></div>');
     return DD.pn(tx+'<div class="dd-bt"><button class="dd-b pri" data-go="'+(need===2?'tgt2':'tgt')+'" '+(ok?'':'disabled')+'>Xác nhận</button></div>'); }
   function stepPanel(S,ME,esc){ const c=S.cur, k=NJ.kind(c.card), n=NJ.num(c.card), st=c.step, h=esc, yn=(a,b,act)=>'<div class="dd-bt"><button class="dd-b grn" data-yn="'+act+':1">'+a+'</button><button class="dd-b pri" data-yn="'+act+':0">'+b+'</button></div>';
-    if(k==='mys'&&st===1){ const to=c.d.to, L=S.hand[to].length; return DD.pn('<h4>Pháp Sư</h4><p>Chọn 1 lá Ninja úp trên tay '+h(NAME(S,to))+' để xem.</p><div class="nj-bk">'+Array.from({length:L},(_,i)=>'<button class="nj-back" data-card="'+i+'">Lá '+(i+1)+'</button>').join('')+'</div>'); }
+    if((k==='spy'||k==='mys')&&st===9){ const d=c.d, hk=d.h==='R'?'R':d.h[0]+'-'+Math.max(1,Math.min(6,+d.h.slice(1)||1));
+      return DD.pn('<h4>Bạn xem bài của '+h(NAME(S,d.to))+'</h4><div class="nj-pk"><figure><img src="assets/hf-'+hk+'.webp?v=21" alt="" draggable="false"><figcaption>'+h(hn(d.h))+'</figcaption></figure>'
+        +(k==='mys'?(d.card?'<figure>'+A.chip(d.card)+'<figcaption>Lá Ninja</figcaption></figure>':'<figure><p>Họ không còn lá Ninja.</p></figure>'):'')
+        +'</div><div class="nj-pkt"><span><i data-pkbar></i></span><b data-pk>'+NJ.TM.peek+'s</b></div><div class="dd-bt"><button class="dd-b pri" data-go="ok">Đã xem</button></div>'); }
     if(k==='shi'&&st===1) return DD.pn('<h4>Shinobi</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.to))+'. Giết người này?</p>'+yn('Giết','Không giết','kill'));
     if(k!=='trk') return null;
     if(n===1&&st===1) return DD.pn('<h4>Kẻ Đổi Dạng</h4><p>Bạn đã xem Nhà của '+h(NAME(S,c.d.a))+' và '+h(NAME(S,c.d.b))+'. Đổi chỗ hai lá Nhà (không ai hay biết)?</p>'+yn('Đổi','Không đổi','swap'));
@@ -353,7 +356,9 @@ const NJUI=(()=>{
   function isPort(){ return !!(PQ&&PQ.matches); }
   if(!window.__njFit){ window.__njFit=1; window.addEventListener('resize',()=>{ fitSeats(); placeSwords(); });
     if(PQ&&PQ.addEventListener) PQ.addEventListener('change',()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); }); }
-  function tickView(S){ DD.tickView(curApi); }
+  function tickView(S){ DD.tickView(curApi);
+    /* đếm ngược thời gian xem bài (Điệp Viên, Pháp Sư) */
+    const b=document.querySelector('[data-pk]'); if(b&&S&&S.deadline&&curApi){ const ms=Math.max(0,S.deadline-curApi.now()), tot=Math.max(1,S.deadline-S.turnAt); b.textContent=Math.ceil(ms/1000)+'s'; const r=document.querySelector('[data-pkbar]'); if(r) r.style.width=(100*ms/tot)+'%'; } }
   function onClick(e){ const api=curApi, S=window.__AS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-house],[data-p],[data-go],[data-pick],[data-play],[data-yn],[data-card],[data-take],[data-look],[data-swapt],[data-react],[data-mind]'); if(!el) return; const D=el.dataset;
     if(DD.dockClick(D,api,null)) return;
     if('again' in D){ api.rematch(); return; }
@@ -371,6 +376,7 @@ const NJUI=(()=>{
     if('swapt' in D){ api.act({t:'swap',mine:+D.swapt}); return; }
     if('yn' in D){ const [a,v]=D.yn.split(':'), ok=v==='1'; api.act({t:a==='kill'?'kill':a==='swap'?'swap':a==='use'?'use':'rev',ok}); return; }
     if('go' in D){ const g=D.go;
+      if(g==='ok'){ api.act({t:'ok'}); return; }
       if(g==='keep'){ api.act({t:'plays',cs:[]}); pickC=[]; return; }
       if(g==='plays'){ const p=NJ.PH[S.ph], mine=S.hand[ME].filter(c=>NJ.kind(c)===p); api.act({t:'plays',cs:pickC.map(i=>mine[i])}); pickC=[]; return; }
       if(g==='skip'){ api.act({t:'skip'}); return; }

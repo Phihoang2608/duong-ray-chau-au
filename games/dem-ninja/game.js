@@ -3,7 +3,7 @@ const NJ=(()=>{
   const PH=['spy','mys','trk','bas','shi'];
   const PN={spy:'Điệp Viên',mys:'Pháp Sư',trk:'Kẻ Lừa Lọc',bas:'Sát Thủ Mù',shi:'Shinobi'};
   const TRK={1:'Kẻ Đổi Dạng',2:'Kẻ Đào Mộ',3:'Kẻ Gây Rối',4:'Thương Nhân Linh Hồn',5:'Kẻ Trộm',6:'Thẩm Phán'};
-  const TM={draft:45,choose:30,act:45,react:20,mind:20,reveal:12,round:10};
+  const TM={draft:45,choose:30,act:45,react:20,mind:20,reveal:12,round:10,peek:8};
   const WIN=10;
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -55,9 +55,12 @@ const NJ=(()=>{
     S.react={tg,killer,by,opts}; S.sub='react'; S.turnAt=t; S.deadline=t+TM.react*1000; S.pub.unshift(nm(S,killer)+' nhắm vào '+nm(S,tg)+'…'); return true; }
   function drawTok(S,i){ if(!S.bag.length) return 0; const v=S.bag.pop(); S.tok[i].push(v); return v; }
   function act(S,seat,a,t){ const c=S.cur; if(!c||c.seat!==seat) return false; const k=kind(c.card), n=num(c.card), ok=(i,al)=>Number.isInteger(i)&&i>=0&&i<S.N&&i!==seat&&(!al||S.alive[i]);
-    if(k==='spy'){ if(a.t!=='tgt'||!ok(a.to)) return false; note(S,seat,{k:'house',to:a.to,h:S.house[a.to]}); finishCur(S,t); return true; }
-    if(k==='mys'){ if(c.step===0){ if(a.t!=='tgt'||!ok(a.to)) return false; note(S,seat,{k:'house',to:a.to,h:S.house[a.to]}); if(!S.hand[a.to].length){ finishCur(S,t); return true; } c.step=1; c.d.to=a.to; return true; }
-      if(a.t!=='card'||!(a.i>=0&&a.i<S.hand[c.d.to].length)) return false; note(S,seat,{k:'card',to:c.d.to,card:S.hand[c.d.to][a.i]}); finishCur(S,t); return true; }
+    /* Điệp Viên / Pháp Sư: chọn người xong là thấy ngay (Pháp Sư thêm 1 lá Ninja ngẫu nhiên), có PEEK giây đếm ngược để xem */
+    if((k==='spy'||k==='mys')&&c.step===9){ if(a.t!=='ok') return false; finishCur(S,t); return true; }
+    if(k==='spy'){ if(a.t!=='tgt'||!ok(a.to)) return false; note(S,seat,{k:'house',to:a.to,h:S.house[a.to]}); c.step=9; c.d={to:a.to,h:S.house[a.to]}; S.turnAt=t; S.deadline=t+TM.peek*1000; return true; }
+    if(k==='mys'){ if(a.t!=='tgt'||!ok(a.to)) return false; const to=a.to; note(S,seat,{k:'house',to,h:S.house[to]}); c.d={to,h:S.house[to]};
+      const H=S.hand[to]; if(H.length){ const cd=H[Math.floor(Math.random()*H.length)]; c.d.card=cd; note(S,seat,{k:'card',to,card:cd}); }
+      c.step=9; S.turnAt=t; S.deadline=t+TM.peek*1000; return true; }
     if(k==='shi'){ if(c.step===0){ if(a.t!=='tgt'||!ok(a.to,true)) return false; note(S,seat,{k:'house',to:a.to,h:S.house[a.to]}); c.step=1; c.d.to=a.to; return true; }
       if(a.t!=='kill') return false; if(a.ok){ if(attempt(S,seat,c.d.to,'shi',t)) return true; } finishCur(S,t); return true; }
     if(k==='bas'){ if(a.t!=='tgt'||!ok(a.to,true)) return false; if(attempt(S,seat,a.to,'bas',t)) return true; finishCur(S,t); return true; }
@@ -149,8 +152,8 @@ const NJ=(()=>{
     if(S.sub==='react'&&S.react&&S.react.tg===seat){ const o=S.react.opts; return {t:'react',c:o.includes('monk')?'monk':'mart'}; }
     if(S.sub==='mind'&&!S.skip&&S.dec[seat]==null&&mindHolders(S).includes(seat)){ if(!force&&wait) return null; return {t:'mind',ok:true}; }
     if(S.sub==='resolve'&&S.cur&&S.cur.seat===seat){ if(!force&&wait) return null; const c=S.cur, k=kind(c.card), n=num(c.card);
-      if(k==='spy') return {t:'tgt',to:pickUnknown(S,seat,km,false)};
-      if(k==='mys'){ if(c.step===0) return {t:'tgt',to:pickUnknown(S,seat,km,false)}; return {t:'card',i:Math.floor(Math.random()*S.hand[c.d.to].length)}; }
+      if((k==='spy'||k==='mys')&&c.step===9) return {t:'ok'};
+      if(k==='spy'||k==='mys') return {t:'tgt',to:pickUnknown(S,seat,km,false)};
       if(k==='bas'){ const to=pickTarget(S,seat,true,km,lvl); return to==null?null:{t:'tgt',to}; }
       if(k==='shi'){ if(c.step===0){ const to=pickTarget(S,seat,true,km,lvl); return to==null?null:{t:'tgt',to}; } const h=km[c.d.to]||S.house[c.d.to]; const my=side(S.kn[seat]); const bad=my!=='R'&&side(h)!==my&&side(h)!=='R'; return {t:'kill',ok:my==='R'?Math.random()<.5:bad}; }
       if(k==='trk'){
