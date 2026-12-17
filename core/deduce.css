@@ -735,3 +735,19 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 .nj-cdb[data-play]:not(.on){opacity:.45;filter:grayscale(.6);transform:scale(.95)}
 .dd-bt.nj-pb{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
 .dd-bt.nj-pb .dd-b{flex:1 1 100px;max-width:180px;white-space:nowrap;padding-left:8px;padding-right:8px}
+/* Đêm Ninja, máy tính: gói trong MỘT màn hình, không phải cuộn. Bàn bên trái; cột phải giữ khung chọn bài, bài trên tay, token và nhật ký */
+@media(min-width:900px){
+  body[data-th="ninja"].dd-slim .nj-r{position:fixed!important;right:10px;top:var(--njrt,120px);bottom:10px;width:min(300px,26vw);max-width:300px!important;display:flex;flex-direction:column;justify-content:safe center;gap:8px;overflow-y:auto!important;overflow-x:hidden!important;z-index:45;scrollbar-width:thin;padding:0 2px!important;box-sizing:border-box}
+  body[data-th="ninja"].dd-slim .nj-r .dd-pn:not(.info):not(.sleep):not(.act-done){position:static!important;transform:none!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;margin:0!important;flex:0 0 auto;animation:njpnin .3s ease-out}
+  @keyframes njpnin{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  body[data-th="ninja"].dd-slim .nj-r .dd-pn.info,body[data-th="ninja"].dd-slim .nj-r .dd-pn.sleep{margin:0!important;flex:0 0 auto}
+  body[data-th="ninja"].dd-slim .nj-r .nj-hand{margin:0;flex:0 0 auto;padding:6px 8px 8px}
+  body[data-th="ninja"].dd-slim .nj-r .nj-hand>div{flex-wrap:wrap;overflow:visible;padding:4px 0 0;justify-content:center}
+  body[data-th="ninja"].dd-slim .nj-r .nj-hand .njc{--w:76px}
+  body[data-th="ninja"].dd-slim .nj-r>.nj-lgs{margin:0;flex:0 0 auto;justify-content:center}
+  body[data-th="ninja"].dd-slim .nj-l{padding-right:calc(min(300px,26vw) + 22px)!important;box-sizing:border-box}
+  body[data-th="ninja"].dd-slim .nj-tb{max-width:min(calc((100vh - 300px)*1.78),100%)!important}
+}
+/* Đêm Ninja: nút toàn màn hình hiện luôn trên thanh trên cùng (máy không hỗ trợ thì ẩn) */
+body[data-th="ninja"].dd-slim .tb-top #tb-fs{display:inline-flex!important}
+body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
