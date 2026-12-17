@@ -18,6 +18,6 @@ const WWART=(()=>{
     hunter:'Khi chết (bị cắn, bị treo cổ hay bị độc) bạn được bắn một người khác đi cùng.',
     vill:'Không có năng lực đặc biệt. Dùng lý lẽ và lá phiếu để tìm ra Ma Sói.'
   };
-  const card=(r,cls='')=>cls.includes('big')?`<div class="wwcd"><img src="assets/cards/${r}.webp?v=5" alt="${WW.RN[r]}" draggable="false" decoding="async"></div>`:`<div class="wwrc ${cls}" style="--c1:${C[r][0]};--c2:${C[r][1]}">${icon(r)}<b>${WW.RN[r]}</b><small>${r==='wolf'?'Phe Ma Sói':'Phe Dân Làng'}</small></div>`;
+  const card=(r,cls='')=>cls.includes('big')?`<div class="wwcd"><img src="assets/cards/${r}.webp?v=7" alt="${WW.RN[r]}" draggable="false" decoding="async"></div>`:`<div class="wwrc ${cls}" style="--c1:${C[r][0]};--c2:${C[r][1]}">${icon(r)}<b>${WW.RN[r]}</b><small>${r==='wolf'?'Phe Ma Sói':'Phe Dân Làng'}</small></div>`;
   return {C,icon,card,DESC};
 })();
