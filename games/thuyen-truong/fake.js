@@ -7,6 +7,7 @@
   const say=s=>{ lg.textContent=s; console.log('[fake]',s); };
   const codeNow=()=>{ const e=document.querySelector('#tb-box .tb-code'); return e?e.textContent.trim():''; };
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  mk('Ẩn thử',()=>{ st.style.display='none'; });
 
   /* ===== KHÁCH GIẢ: vào phòng chủ (trang này) đang mở, tự chơi theo máy ===== */
   async function fakeGuest(){
