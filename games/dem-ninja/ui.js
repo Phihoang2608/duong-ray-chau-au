@@ -141,7 +141,7 @@ const NJUI=(()=>{
       return swH+blH; }).join('');
     /* Người đã chết: vệt máu ở lại trên chùa (không mất sau hiệu ứng chém), tới hết vòng */
     if(S.stage!=='draft1'&&S.stage!=='draft2') slashH+=S.seats.map((p,i)=>{ if(S.alive[i]) return ''; const t0=slT[ak+':'+i]; if(t0!=null&&now-t0<=SWL) return ''; const pp=rectPos(i);
-      return '<img class="nj-bl keep" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%">'; }).join('');
+      return '<img class="nj-bl keep" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%"><u class="nj-dt" data-v="'+i+'" style="left:'+pp.x.toFixed(1)+'%;top:'+pp.y.toFixed(1)+'%">Đã chết</u>'; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
     clearTimeout(swTm); if(pend<1e9) swTm=setTimeout(()=>{ const S2=window.__AS; if(S2&&curApi) render(S2,curApi.me(),curApi); },pend+30);
@@ -166,7 +166,7 @@ const NJUI=(()=>{
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+(dead?'<u class="dt">Đã chết</u>':'')+l1.join('')+'</div></div>'; }).join('');
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,32/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
@@ -353,7 +353,7 @@ const NJUI=(()=>{
       const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
-    r.querySelectorAll('.nj-bl,.nj-ht,.nj-ou,.nj-mr').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
+    r.querySelectorAll('.nj-bl,.nj-ht,.nj-ou,.nj-mr,.nj-dt').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
