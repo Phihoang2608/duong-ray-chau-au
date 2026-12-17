@@ -25,18 +25,41 @@ const KH = (()=>{
       const hot=hex.map((h,i)=>h.num===6||h.num===8?i:-1).filter(i=>i>=0);
       const bad=hot.some(i=>hot.some(j=>j!==i && HEX[i].v.filter(v=>HEX[j].v.includes(v)).length>=2));
       if(!bad) return hex; } }
+  /* ---------- chọn map trước ván (chủ phòng): kiểm tra, xáo số, xoay, lật, đổi chỗ ô ---------- */
+  const RES_N=[4,3,4,4,3,1], NUM_N={2:1,3:2,4:2,5:2,6:2,8:2,9:2,10:2,11:2,12:1};
+  function hotOK(hex){ const hot=hex.map((h,i)=>h.num===6||h.num===8?i:-1).filter(i=>i>=0);
+    return !hot.some(i=>hot.some(j=>j!==i && HEX[i].v.filter(v=>HEX[j].v.includes(v)).length>=2)); }
+  function okHex(hex){ if(!Array.isArray(hex)||hex.length!==HEX.length) return false; const rc=[0,0,0,0,0,0], nc={};
+    for(const h of hex){ if(!h||!Number.isInteger(h.res)||h.res<0||h.res>5) return false; rc[h.res]++;
+      if(h.res===5){ if(h.num!==0) return false; } else { if(!NUM_N[h.num]) return false; nc[h.num]=(nc[h.num]||0)+1; } }
+    return rc.every((x,i)=>x===RES_N[i]) && Object.keys(NUM_N).every(k=>(nc[k]||0)===NUM_N[k]) && hotOK(hex); }
+  function okPorts(p){ return Array.isArray(p)&&p.length===9&&[-1,0,1,2,3,4].every(t=>p.filter(x=>x===t).length===(t<0?4:1)); }
+  const newPorts=()=>shuffle([-1,-1,-1,-1,0,1,2,3,4]);
+  function renumber(hex){ for(let tries=0;tries<500;tries++){ const nums=shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]); let k=0;
+      const h2=hex.map(h=>({res:h.res,num:h.res===5?0:nums[k++]})); if(hotOK(h2)) return h2; } return hex; }
+  const hIdx=(q,r)=>HEX.findIndex(h=>h.q===q&&h.r===r);
+  const ROT=HEX.map(h=>hIdx(-h.r,-(-h.q-h.r))), MIR=HEX.map(h=>hIdx(-h.q-h.r,h.r));   // ô i chuyển sang ô ROT[i] / MIR[i]
+  function moveBy(hex,M){ const o=Array(hex.length); hex.forEach((h,i)=>{ o[M[i]]={res:h.res,num:h.num}; }); return o; }
+  const rotHex=(hex,n)=>{ n=((n%6)+6)%6; let o=hex; for(let k=0;k<n;k++) o=moveBy(o,ROT); return o; };
+  const mirHex=hex=>moveBy(hex,MIR);
+  function swapHex(hex,a,b){ const o=hex.map(h=>({res:h.res,num:h.num})); [o[a],o[b]]=[o[b],o[a]]; return o; }
+  function setupCfg(){ try{ if(typeof KHSET!=='undefined') return KHSET.get(); }catch(e){} return null; }
   function newGame(seats,t){ UND=null;
-    const n=seats.length, hex=makeBoard();
-    const ports=shuffle([-1,-1,-1,-1,0,1,2,3,4]); // -1 = 3:1
+    const n=seats.length, cfg=setupCfg();
+    const hex=cfg&&okHex(cfg.hex)?cfg.hex.map(h=>({res:h.res,num:h.num})):makeBoard();
+    const ports=cfg&&okPorts(cfg.ports)?cfg.ports.slice():newPorts(); // -1 = 3:1
+    const goal=cfg&&+cfg.goal>=5&&+cfg.goal<=20?+cfg.goal:KH_WIN;
     const dev=shuffle([].concat(Array(14).fill('knight'),Array(5).fill('vp'),Array(2).fill('road'),Array(2).fill('plenty'),Array(2).fill('mono')));
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.bot?(s.lvl||'med'):null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      hex, robber:hex.findIndex(h=>h.res===5), ports, vo:V.map(()=>null), eo:E.map(()=>-1), dev,
+      hex, robber:hex.findIndex(h=>h.res===5), ports, goal, vo:V.map(()=>null), eo:E.map(()=>-1), dev,
       P:seats.map(()=>({res:[0,0,0,0,0], dev:[], newDev:[], knights:0, roads:15, towns:5, cities:4, vp:0, lr:0})),
       phase:'setup', setupStep:0, setupV:-1, turn:0, step:'town', dice:null, rolled:false, devPlayed:false, free:0, largest:-1, longest:-1,
       turnAt:t, log:[], evN:0, ev:null, winner:-1, round:1, t0:t, dh:Array(13).fill(0), dr:[], sx:seats.map(()=>newSx())};
     S.order=[...Array(n).keys()].concat([...Array(n).keys()].reverse());
+    if(goal!==KH_WIN) S.log.unshift('Ván này ai đạt '+goal+' điểm trước thì thắng.');
     S.log.unshift('Xếp nhà đầu tiên: mỗi người đặt 1 nhà và 1 đường, rồi đi ngược lại lần hai.');
     return S; }
+  const goalOf=S=>S.goal||KH_WIN;
   function ev(S,o){ S.evN++; S.ev=Object.assign({n:S.evN},o); }
   const canPay=(P,c)=>c.every((x,i)=>P.res[i]>=x);
   const pay=(P,c)=>c.forEach((x,i)=>P.res[i]-=x);
@@ -62,7 +85,7 @@ const KH = (()=>{
     const ca=S.largest; let kb=ca>=0?S.P[ca].knights:2, kw=ca; S.P.forEach((P,i)=>{ if(P.knights>kb){ kb=P.knights; kw=i; } });
     if (kw!==ca){ S.log.unshift(S.seats[kw].name+' giành Quân đội mạnh nhất ('+kb+' hiệp sĩ)'+(ca>=0?' từ '+S.seats[ca].name:'')+'.'); ev(S,{k:'award',seat:kw,a:'army'}); } S.largest=kw; }
   function vp(S,i,hidden){ const P=S.P[i]; let v=0; S.vo.forEach(o=>{ if(o&&o.p===i) v+=o.city?2:1; }); if(S.longest===i) v+=2; if(S.largest===i) v+=2; if(hidden) v+=P.dev.filter(d=>d==='vp').length+P.newDev.filter(d=>d==='vp').length; return v; }
-  function checkWin(S,t){ const i=S.turn; if(vp(S,i,true)>=KH_WIN){ S.phase='over'; S.winner=i; S.tEnd=t; S.log.unshift(S.seats[i].name+' đạt '+vp(S,i,true)+' điểm và chiến thắng!'); ev(S,{k:'over'}); return true; } return false; }
+  function checkWin(S,t){ const i=S.turn; if(vp(S,i,true)>=goalOf(S)){ S.phase='over'; S.winner=i; S.tEnd=t; S.log.unshift(S.seats[i].name+' đạt '+vp(S,i,true)+' điểm và chiến thắng!'); ev(S,{k:'over'}); return true; } return false; }
   function produce(S,num){ const got=S.seats.map(()=>[0,0,0,0,0]);
     S.hex.forEach((h,hi)=>{ if(h.num!==num||hi===S.robber) return; HEX[hi].v.forEach(v=>{ const o=S.vo[v]; if(o){ got[o.p][h.res]+=o.city?2:1; } }); });
     got.forEach((g,i)=>g.forEach((x,r)=>S.P[i].res[r]+=x)); return got; }
@@ -172,7 +195,7 @@ const KH = (()=>{
     if (S.step==='discard'&&S.disc&&S.disc[seat]!=null){ if(t-S.turnAt<900) return null; return {t:'discard',res:autoLost(S.P[seat],S.disc[seat])}; }
     if (t-S.turnAt<650) return null; const P=S.P[seat];
     if (S.offer&&S.offer.from!==seat){ const o=S.offer; if(!pending(S).includes(seat)) return null; const hasT=S.vo.some(x=>x&&x.p===seat&&!x.city), keep=(P.cities>0&&hasT)?KH_COST.city:KH_COST.town;
-      const gain=o.give.reduce((s,x)=>s+x,0), lose=o.get.reduce((s,x)=>s+x,0); let ok=o.get.every((x,i)=>P.res[i]>=x)&&gain>=lose&&o.get.every((x,i)=>!x||P.res[i]-x>=keep[i])&&vp(S,o.from,true)<KH_WIN-2&&Math.random()<.85;
+      const gain=o.give.reduce((s,x)=>s+x,0), lose=o.get.reduce((s,x)=>s+x,0); let ok=o.get.every((x,i)=>P.res[i]>=x)&&gain>=lose&&o.get.every((x,i)=>!x||P.res[i]-x>=keep[i])&&vp(S,o.from,true)<goalOf(S)-2&&Math.random()<.85;
       return {t:'answer',ok}; }
     if (S.phase==='setup'){
       if (S.step==='town'){ let b=-1,bs=-1; V.forEach((_,v)=>{ if(townOK(S,seat,v)){ const s=vScore(S,v,seat)+Math.random()*.3; if(s>bs){bs=s;b=v;} } }); return {t:'town',v:b}; }
@@ -199,6 +222,6 @@ const KH = (()=>{
     if (P.roads>0 && canPay(P,KH_COST.road) && tot(P.res)>=5){ const r=bestRoadTo(S,seat); if(r) return {t:'road',e:r.e}; }
     S._tr=0; return {t:'end'}; }
   function timeoutAction(S,seat,t){ if(S.step==='discard'&&S.disc&&S.disc[seat]!=null) return {t:'discard',res:autoLost(S.P[seat],S.disc[seat])}; if(S.offer) return seat===S.offer.from?{t:'cancel'}:{t:'answer',ok:false}; if(S.phase==='play'&&S.step==='main') return {t:'end'}; return botAction(S,seat,Infinity); }
-  return {autoLost,HEX,V,E,PORT_E,PIPS,newGame,apply,tick,whoActs,botAction,timeoutAction,townOK,roadOK,rates,vp,canPay,tot,victims};
+  return {autoLost,makeBoard,okHex,okPorts,newPorts,renumber,rotHex,mirHex,swapHex,hotOK,goalOf,HEX,V,E,PORT_E,PIPS,newGame,apply,tick,whoActs,botAction,timeoutAction,townOK,roadOK,rates,vp,canPay,tot,victims};
 })();
 if (typeof module!=='undefined') module.exports=KH;
