@@ -37,9 +37,9 @@ const TTUI=(()=>{
     const C=`<img src="${AS}coin.svg" alt="">`;
     const m={coin:`<span class="bn">${C}<b>${b.n}</b></span>`,
       map:`<span class="bn"><img src="${AS}treasure.png?v=7" alt=""></span>`,
-      xy:`<span class="bn xy"><b>${b.x}</b>${C}<i>›</i><b>${b.y}</b><span class="c2">${C}${C}</span></span>`,
-      perCol:`<span class="bn">${C}<b>${b.n}/cột</b></span>`,
-      perDiff:`<span class="bn">${C}<b>${b.n}/khác</b></span>`,
+      xy:`<span class="bn xy"><b>${b.x}</b><i>›</i><b>${b.y}</b>${C}</span>`,
+      perCol:`<span class="bn lg">${C}<b>${b.n}/cột</b></span>`,
+      perDiff:`<span class="bn lg">${C}<b>${b.n}/khác</b></span>`,
       pay:`<span class="bn pay">${C}<b>−${b.n}</b></span>`,
       eqMap:`<span class="bn"><b>=</b><img src="${AS}treasure.png?v=7" alt=""></span>`,
       neFlip:`<span class="bn"><b>≠</b><u>lật</u></span>`,

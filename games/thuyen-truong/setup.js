@@ -13,7 +13,7 @@ const TTSET=(()=>{
 
   const C=`<img src="${AS}coin.svg" alt="">`, MP=`<img src="${AS}treasure.png?v=7" alt="">`;
   function chip(b){ if(!b) return '';
-    const m={coin:`${C}<b>${b.n}</b>`,map:MP,xy:`<b>${b.x}</b>${C}<i>›</i><b>${b.y}</b>`,perCol:`${C}<b>${b.n}/cột</b>`,perDiff:`${C}<b>${b.n}/khác</b>`,
+    const m={coin:`${C}<b>${b.n}</b>`,map:MP,xy:`<b>${b.x}</b><i>›</i><b>${b.y}</b>${C}`,perCol:`${C}<b>${b.n}/cột</b>`,perDiff:`${C}<b>${b.n}/khác</b>`,
       pay:`${C}<b>−${b.n}</b>`,eqMap:`<b>=</b>${MP}`,neFlip:`<b>≠</b><u>lật</u>`,eqNew:`<b>=</b><u>+thẻ</u>`,endEq:`<b>=</b>${C}<b>${b.n}</b>`,endNe:`<b>≠</b>${C}<b>${b.n}</b>`};
     return `<span class="tsm-b${b.k==='pay'?' pay':''}${b.k==='endEq'||b.k==='endNe'?' end':''}">${m[b.k]||''}</span>`; }
   function preview(bd,tap){
