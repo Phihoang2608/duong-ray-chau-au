@@ -231,6 +231,7 @@ const WWUI=(()=>{
 
   function rerender(){ const S=window.__WS; if(S&&curApi) render(S,curApi.me(),curApi); }
   function render(S,ME,api){
+    document.body.classList.toggle('dd-quiet',!!(S&&S.phase==='play'&&ME>=0&&S.alive[ME]&&S.stage==='night'));
     const root=DD.mount('dd-ms','ninja'); document.body.classList.add('ms-skin'); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__WS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
     const key=S.gid+':'+S.stage+':'+S.step+':'+S.night+':'+(S.vround||1); if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
@@ -304,7 +305,7 @@ const WWUI=(()=>{
     return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+lov+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
   function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready]'); if(!el) return; const D=el.dataset;
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
-    if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ api.toast('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
+    if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ DD.hint('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
     if(DD.dockClick(D,api,()=>live&&S.stage==='night')) return;
     if('again' in D){ api.rematch(); return; }
     if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showRole=false; showCard=''; showTeams=false; render(S,ME,api); return; }

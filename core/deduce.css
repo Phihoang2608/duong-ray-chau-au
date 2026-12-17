@@ -472,6 +472,8 @@ body.dd-slim .dd-dock .dd-dk svg{width:21px;height:21px}
 .dd-dk#ddmic.on.talk{animation:ddtalk 1s ease-in-out infinite}
 @keyframes ddtalk{50%{box-shadow:0 0 0 6px #4ade8066,0 2px 0 #0006}}
 .dd-fab{display:none!important}
+#dd-hint{position:fixed;left:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:62;max-width:min(320px,calc(100vw - 16px));padding:8px 12px;border-radius:12px;background:#fff6d8;color:#3a1a10;border:2px solid #c89a3a;box-shadow:0 6px 18px #000b;font:15px/1.35 "Times New Roman",serif;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s}
+#dd-hint.show{opacity:1;transform:none}
 /* "Điều bạn biết" (details) — nằm trên thanh Chat · Mic · Loa */
 body.dd-slim .nj-r>.dd-lg{position:fixed;left:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));top:auto;z-index:47;max-width:min(300px,calc(100vw - 16px))}
 

@@ -34,7 +34,13 @@ const DD=(()=>{
     }
   }
   /* Chat · Mic · Loa luôn hiện ở góc dưới trái: bấm Mic là nói, Loa bật sẵn để nghe mọi người */
-  function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1'; syncDock();
+  /* Lời nhắn nhỏ ngay trên thanh Chat · Mic · Loa (thông báo góc trên dễ bị bỏ sót trên điện thoại) */
+  let hintT=null;
+  function hint(msg){ let h=document.getElementById('dd-hint'); if(!h){ h=document.createElement('div'); h.id='dd-hint'; h.setAttribute('role','status'); document.body.appendChild(h); }
+    h.textContent=msg; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(()=>h.classList.remove('show'),4500); }
+  function watchVoiceMsg(){ const t=document.getElementById('pbgv-t'); if(!t||t.__dd) return; t.__dd=1;
+    new MutationObserver(()=>{ if(t.classList.contains('show')&&t.textContent) hint(t.textContent); }).observe(t,{attributes:true,childList:true,characterData:true,subtree:true}); }
+  function wrapDock(){ const dk=document.querySelector('.dd-dock'); if(!dk||dk.dataset.wrap) return; dk.dataset.wrap='1'; syncDock(); watchVoiceMsg();
     const f=document.getElementById('dd-fab'); if(f) f.remove(); }
   function sky(svg){ const s=document.getElementById('dd-sky'); if(s&&s.getAttribute('data-k')!==svg.k){ s.setAttribute('data-k',svg.k); const old=s.querySelector('svg'); if(old) old.remove(); s.insertAdjacentHTML('afterbegin',svg.h); } }
   const hd=(esc,ttl,sub,tmr,chip)=>'<div class="dd-hd"><div><h2>'+esc(ttl)+'</h2><p>'+esc(sub||'')+'</p></div>'+(tmr?'<span class="dd-tm" id="ddtm"></span>':'')+(chip||'')+'</div>';
@@ -50,8 +56,8 @@ const DD=(()=>{
     return '<span class="av'+(emoji?' em':'')+'" style="background:'+(emoji?'linear-gradient(145deg,#fff6d8,#e8c45a)':bg)+'">'+txt+(over||'')+'</span>'; };
   function syncDock(){ const box=document.getElementById('pbgv'), live=!!(box&&box.classList.contains('show'));
     ['mic','spk'].forEach(k=>{ const s=document.getElementById('pbgv-'+k), d=document.getElementById('dd'+k); if(!d) return;
-      const c=s?s.className.replace(/\bshow\b/,'').trim():''; const cls='dd-dk '+c+(live?'':' na'); if(d.className!==cls) d.className=cls;
-      const lb=k==='mic'?(!live?'Mic':/\bon\b/.test(c)?'Đang nói':/\bmute\b/.test(c)?'Mic tắt':'Bật mic'):(!live?'Loa':/\boff\b/.test(c)?'Loa tắt':'Loa');
+      const c=s?s.className.replace(/\bshow\b/,'').trim():''; const cls='dd-dk '+c+(live?'':' na')+(k==='mic'&&live&&document.body.classList.contains('dd-quiet')&&!/\bon\b/.test(c)?' na':''); if(d.className!==cls) d.className=cls;
+      const q=k==='mic'&&live&&document.body.classList.contains('dd-quiet')&&!/\bon\b/.test(c); const lb=q?'Đêm':k==='mic'?(!live?'Mic':/\bon\b/.test(c)?'Đang nói':/\bmute\b/.test(c)?'Mic tắt':'Bật mic'):(!live?'Loa':/\boff\b/.test(c)?'Loa tắt':'Loa');
       const sp=d.querySelector('span'); if(sp&&sp.textContent!==lb) sp.textContent=lb;
       const t=k==='mic'?(!live?'Vào phòng có bạn bè để nói chuyện':/\bon\b/.test(c)?'Đang nói · bấm để tắt mic':'Bấm để bật mic và nói'):(/\boff\b/.test(c)?'Loa đang tắt · bấm để nghe mọi người':'Đang nghe mọi người · bấm để tắt loa');
       if(d.title!==t){ d.title=t; d.setAttribute('aria-label',t); } }); }
@@ -61,9 +67,9 @@ const DD=(()=>{
   function toggleFs(){ try{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} }
   function syncFs(){ const b=document.getElementById('ddfs'); if(!b) return; const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.classList.toggle('on',on); b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; const sp=b.querySelector('span:last-child'); if(sp) sp.textContent=on?'Thu':'Phóng'; }
   if(!document.__ddfsBind){ document.__ddfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,syncFs)); }
-  function dockClick(D,api,quiet){ if('chat' in D){ if(quiet&&quiet()){ api.toast('Đang trong đêm, chưa được chat'); return true; } const c=document.getElementById('tb-chat'); if(c) c.classList.toggle('show'); return true; }
+  function dockClick(D,api,quiet){ if('chat' in D){ if(quiet&&quiet()){ hint('Đang là ban đêm nên chưa được chat. Trời sáng là chat được.'); return true; } const c=document.getElementById('tb-chat'); if(c) c.classList.toggle('show'); return true; }
     if('fs' in D){ toggleFs(); setTimeout(syncFs,250); return true; }
-    if('mic' in D||'spk' in D){ const id='pbgv-'+('mic' in D?'mic':'spk'), b=document.getElementById(id), box=document.getElementById('pbgv'); if(!b||!box||!box.classList.contains('show')){ api.toast('Hãy tạo phòng và mời bạn bè vào để nói chuyện bằng giọng'); return true; } if('mic' in D&&quiet&&quiet()){ api.toast('Đang trong đêm, chưa được bật mic'); return true; } b.click(); setTimeout(syncDock,200); return true; } return false; }
+    if('mic' in D||'spk' in D){ const id='pbgv-'+('mic' in D?'mic':'spk'), b=document.getElementById(id), box=document.getElementById('pbgv'); if(!b||!box||!box.classList.contains('show')){ hint('Bạn đang chơi với máy nên chưa có ai để nói. Tạo phòng và mời bạn bè vào là bấm Mic nói được ngay.'); return true; } if('mic' in D&&quiet&&quiet()){ hint('Đang là ban đêm nên cả làng phải im lặng. Trời sáng bấm Mic là nói được.'); return true; } if(!window.isSecureContext){ hint('Trang này chưa mở bằng https nên điện thoại không cho dùng mic.'); return true; } watchVoiceMsg(); b.click(); setTimeout(syncDock,200); setTimeout(syncDock,1500); return true; } return false; }
   const modal=(html,cls)=>'<div class="dd-md" data-close="1"><div class="in '+(cls||'')+'">'+html+'</div></div>';
-  return {IC,COL,sfx,tone,mount,sky,hd,note,pn,dock,av,col,syncDock,setTimer,tickView,dockClick,modal,SV};
+  return {hint,IC,COL,sfx,tone,mount,sky,hd,note,pn,dock,av,col,syncDock,setTimer,tickView,dockClick,modal,SV};
 })();
