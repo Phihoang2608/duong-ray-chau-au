@@ -56,8 +56,8 @@ const NJUI=(()=>{
         const mine=S.hand[ME].filter(c=>NJ.kind(c)===p);
         /* Mặc định chọn sẵn TẤT CẢ lá đúng pha: bấm một nút là đánh luôn. Muốn giữ thì bấm "Giữ, không đánh". */
         const pk=S.gid+':'+S.round+':'+S.ph; if(pickK!==pk){ pickK=pk; pickC=mine.map((_,i)=>i); }
-        const many=mine.length>1, n=pickC.length;
-        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><p>'+(many?'Cả '+mine.length+' lá đã được chọn sẵn. Chạm vào lá nào để bỏ chọn lá đó.':'Lá của bạn đã được chọn sẵn.')+'</p><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt nj-pb"><button class="dd-b pri" data-go="plays" '+(n?'':'disabled')+'>'+(n?(many?'Đánh '+n+' lá':'Đánh lá này'):'Chưa chọn lá')+'</button><button class="dd-b" data-go="keep">Giữ, không đánh</button></div>'); }
+        const n=pickC.length;
+        return DD.pn('<h4>Pha '+NJ.PN[p]+'</h4><div class="nj-bk">'+mine.map((x,i)=>'<button class="nj-cdb'+(pickC.includes(i)?' on':'')+'" data-play="'+i+'">'+A.chip(x,'big')+'</button>').join('')+'</div><div class="dd-bt nj-pb"><button class="dd-b pri" data-go="plays" '+(n?'':'disabled')+'>'+'Đánh '+n+' lá'+'</button><button class="dd-b" data-go="keep">Giữ</button></div>'); }
       if(sub==='resolve'){ if(!S.cur) return DD.pn('Đang xử lý…','sleep'); if(S.cur.seat!==ME) return DD.pn(esc(NAME(S,S.cur.seat))+' đang dùng '+esc(NJ.cardName(S.cur.card))+'…','sleep');
         return stepPanel(S,ME,esc)||actionPanel(S,ME,esc); }
       if(sub==='react'){ const r=S.react; if(!r) return ''; if(r.tg!==ME) return DD.pn(esc(NAME(S,r.killer))+' đang nhắm vào '+esc(NAME(S,r.tg))+'…','sleep');
@@ -184,7 +184,7 @@ const NJUI=(()=>{
     if(over){ ttl='Ván kết thúc'; tx=S.lg[0]||''; }
     else if(dead.length){ kind='kill'; ttl=dead.map(i=>NAME(S,i)+(i===ME?' (bạn)':'')).join(', ')+' đã bị hạ!'; tx=S.pub[0]||''; wait=2600+HIT-(now-Math.max(...dead.map(i=>slT[ak+':'+i]))); }
     else if(acts){ kind='turn'; ttl='Đến lượt bạn'; const st=S.stage;
-      tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Chọn lá '+NJ.PN[NJ.PH[S.ph]]+' muốn đánh ra (hoặc không đánh)':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
+      tx=st==='draft1'?'Chọn 1 lá giữ lại, 2 lá còn lại chuyền sang trái':st==='draft2'?'Chọn 1 lá giữ, lá kia bỏ vào giữa bàn':S.sub==='choose'?'Đánh hay giữ lá '+NJ.PN[NJ.PH[S.ph]]+'?':S.sub==='react'?'Bạn đang bị nhắm tới — có lật lá phản ứng không?':S.sub==='mind'?'Bạn có muốn lật Chủ Mưu không?':(T?T.t:'Hãy chọn hành động của bạn'); }
     /* Tên pha đã có ở thanh tiêu đề trên cùng ⇒ thanh này chỉ hiện tin mới (ai đánh gì, ai chết, ai thắng), không lặp lại tên pha */
     else { const nw=S.pub[0]||''; if(!nw||/^Pha \d+: /.test(nw)||nw==='Màn đêm buông xuống…') return ''; ttl=nw; }
     const bk=ak+':'+kind+':'+ttl; if(bnT[bk]==null) bnT[bk]=now;

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../core/deduce.css?v=t2"><style>body{margin:0;background:#0b101b}</style></head><body>
+<script>window.__njFL=location.search.includes("fl=1")?[]:null;window.__errs=[];addEventListener("error",e=>__errs.push(e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));</script><div id="tb-game"></div>
+<script src="../../core/deduce.js?v=t2"></script><script src="game.js?v=t2"></script><script src="art.js?v=t2"></script><script src="ui.js?v=t2"></script>
+<script>
+/* Trang thử: dựng ván ở pha đêm, rồi cho người K giết người V để xem kiếm đâm. ?n=6&k=2&v=4&f=700 (f: dừng hình ở ms thứ f) */
+const q=new URLSearchParams(location.search), N=+(q.get('n')||6), K=+(q.get('k')||2), V=+(q.get('v')||4), F=q.get('f'), C=q.get('c')||'shi';
+const names=q.get('ln')?['Hoàng Dương Phi','Nguyễn Thị Phương Anh','Trần Minh Khôi','Lê Hoàng Bảo Ngọc','Phạm Quốc Trung','Võ Thanh Hương','Đặng Gia Huy','Bùi Ngọc Minh Thư','Đỗ Khánh Linh','Huỳnh Tấn Phát']:['Phi Hoàng','Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa'];
+let t=Date.now(); const S=NJ.newGame(names.slice(0,N).map((n,i)=>({name:n,bot:i>0,lvl:'easy'})),t);
+const H=q.get('h'); if(H){ S.house[0]=H; S.kn[0]=H; }
+const ST=q.get('st')||'night', RD=+(q.get('r')||1);
+for(let k=0;k<3000&&!H&&!(S.stage===ST&&(S.round||1)>=RD);k++){ const w=NJ.whoActs(S); t+=800; if(w.length) w.forEach(s=>{ const a=NJ.botAction(S,s,t); if(a) NJ.apply(S,s,a,t); }); else NJ.tick(S,t+60000); }
+if(ST==='night') S.alive=S.alive.map(()=>true); if(H||ST!=='night') window.K_OFF=1;
+const HS=q.get('hs'); if(HS) S.house=HS.split(','); if(HS) S.kn=S.house.slice(); if(q.get('al')) S.alive=S.alive.map(()=>true);
+const api={esc:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),me:()=>0,now:()=>Date.now(),mode:()=>'host',toast:()=>{},act:()=>{},avatar:()=>'',rematch:()=>{}};
+const MY=q.get('my'); if(MY){ S.hand[0]=MY.split(','); S.sub='choose'; S.skip=false; S.dec={}; S.deadline=Date.now()+40000; }
+const TK=q.get('tk'); if(TK) S.tok=S.tok.map(()=>TK.split('+').map(Number));
+const DN=q.get('dn'); if(DN){ S.stage='night'; S.sub='choose'; S.skip=false; S.dec={}; DN.split(',').forEach(i=>S.dec[+i]=0); S.deadline=Date.now()+40000; }
+const Q=+(q.get('q')||0); if(Q){ S.sub='resolve'; S.queue=Array.from({length:Q},(_,j)=>({seat:(j+1)%N,card:'spy'+(j+1)})); S.qi=0; }
+if(q.get('ph')) S.ph=+q.get('ph'); if(q.get('mind')) S.sub='mind';
+NJUI.render(S,0,api);
+if(F!=null&&(K<0||ST!=='night')) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title='frozen '+F; },+F);
+if(K>=0&&!H&&ST==='night') setTimeout(()=>{ S.alive[V]=false; S.killMeta=S.killMeta||{}; S.killMeta[V]={by:K,card:C,at:Date.now()}; NJUI.render(S,0,api);
+  const t0=Date.now();
+  if(F!=null) setTimeout(()=>{ document.getAnimations().forEach(x=>x.pause()); const ft=Date.now(); Date.now=()=>ft; window.setTimeout=()=>0; document.title="frozen "+F; },+F); },+(q.get("d")||400));
+</script><script src="_dbg.js?v=12"></script></body></html>
