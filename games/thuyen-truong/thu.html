@@ -70,7 +70,7 @@ Table.init({ rulesUrl:'luat.html', teaser:null, teaserPoster:'assets/cover.jpg?v
   <p><b>Số người:</b> 2 đến 5 người, thiếu thì thêm máy.</p>` });
 </script>
 <script>/* xem thử phần người trong phòng thấy */
-if(location.hash==='#khach'){ setTimeout(()=>{ const b=document.getElementById('tb-box'); if(!b) return; b.innerHTML='<h2>Phòng ABCD</h2><p class="sub">Đã vào phòng của <b>Phi</b>. Chờ chủ phòng bắt đầu…</p>'+TTSET.view(TTSET.share()); },1500); }
+if(location.hash==='#khach'){ setTimeout(()=>{ const b=document.querySelector('#tb-box .hr-main')||document.getElementById('tb-box'); if(!b) return; b.innerHTML='<h2>Phòng ABCD</h2><p class="sub">Đã vào phòng của <b>Phi</b>. Chờ chủ phòng bắt đầu…</p>'+TTSET.view(TTSET.share()); },2500); }
 </script>
 </body>
 </html>
