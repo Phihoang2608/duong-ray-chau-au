@@ -48,6 +48,9 @@ const TTSET=(()=>{
   ${P}.tsm-b img{width:17px;height:17px;margin:0}${P}.tsm-b u{text-decoration:none;font-size:11px;font-weight:700}${P}.tsm-b i{font-style:normal;opacity:.7}
   ${P}.tsm-b.pay b{color:#c62828!important}${P}.tsm-b.end{border-bottom:2px solid #f0a53a}
   ${P}.tsm-tip{font-size:14px;margin:8px 0 0;text-align:center;color:#fff;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}
+  ${P}.tsv{background:linear-gradient(160deg,var(--th-bg2,#4a1820),var(--th-bg,#2a0f14))!important;border:0!important;margin:12px 0!important;text-align:left;color:#fff}
+  ${P}.tsv .tsm-lb{color:var(--th-acc,#ffd77a)!important;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+  ${P}.tsv .tsm-lb small b{color:var(--th-acc,#ffd77a)}
   ${P}.tsm-note{font-size:13.5px;opacity:.9;margin:8px 0 0;line-height:1.45;color:#fff}
   ${P}.tsm-gap{height:6px}
   @media(max-width:430px){${P}.tsm-b{font-size:11.5px}${P}.tsm-b img{width:14px;height:14px}}`;
@@ -77,6 +80,6 @@ const TTSET=(()=>{
   /* gửi cho người trong phòng xem, và phần chỉ xem của họ */
   const share=()=>load();
   function view(d){ css(); if(!d||!TT.okBd(d.bd)) return ''; const g=GOALS.includes(+d.goal)?+d.goal:0;
-    return `<div class="br-sec tsm"><div class="br-lb tsm-lb">Map chủ phòng đang chọn<small>${g?'Thắng: '+g+' xu':'Luật gốc'}</small></div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}<p class="tsm-note">${goalTxt(g)}</p></div>`; }
+    return `<div class="br-sec tsm tsv"><div class="br-lb tsm-lb">Map chủ phòng đang chọn<small>${g?'Thắng: <b>'+g+' xu</b>':'Luật gốc'}</small></div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}<p class="tsm-note">${goalTxt(g)}</p></div>`; }
   return {get,html,bind,share,view};
 })();
