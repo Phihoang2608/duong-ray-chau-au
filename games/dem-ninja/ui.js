@@ -121,15 +121,17 @@ const NJUI=(()=>{
       let killer=-1, swcol='b';
       const info=S.killMeta&&S.killMeta[i];
       if(info){ killer=info.by; const c=info.card;
-        if(c==='monk') swcol='w';               // phản đòn → kiếm trắng
-        else if(c==='trk') swcol='p';            // Kẻ Lừa Lọc kết án → kiếm tím
-        else swcol='b';                          // Shinobi, Sát Thủ Mù → kiếm xanh
+        if(c==='monk') swcol='w';               // Tăng Gương phản công → tia trắng
+        else if(c==='bas'||c==='trk') swcol='p'; // Sát Thủ Mù → vệt tím
+        else swcol='b';                          // Shinobi → vệt xanh
       }
       let kx=50, ky=50;
       if(killer>=0&&killer!==i){ const kp=rectPos(killer); kx=kp.x; ky=kp.y; } else killer=-1;
       const rot=Math.atan2(y-ky,x-kx)*180/Math.PI;
       const swH='<div class="nj-sw" data-an="1" data-c="'+swcol+'" data-k="'+killer+'" data-v="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;--sx:'+kx.toFixed(1)+'%;--sy:'+ky.toFixed(1)+'%;--ex:'+x.toFixed(1)+'%;--ey:'+y.toFixed(1)+'%;--r:'+rot.toFixed(1)+'deg;animation-delay:'+(-el)+'ms">'+A.katana(swcol)+'</div>';
-      const blH='<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
+      /* Lúc kiếm rút ra: loé sáng ở chùa kẻ ra tay (màu theo lá). Tăng Gương: thêm khiên gương trắng và chữ Phản công */
+      const ouH=killer>=0?'<div class="nj-ou" data-an="1" data-c="'+swcol+'" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"></div>'+(swcol==='w'?'<div class="nj-mr" data-an="1" data-v="'+killer+'" data-k="'+i+'" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%;animation-delay:'+(-el)+'ms"><i></i><b>Phản công!</b></div>':''):'';
+      const blH=ouH+'<div class="nj-ht" data-an="1" data-c="'+swcol+'" data-v="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms"><i></i><i></i></div><img class="nj-bl" data-an="1" data-v="'+i+'" src="'+A.BLOOD+'" alt="" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;animation-delay:'+(HIT-el)+'ms">';
       return swH+blH; }).join('');
     /* Vẽ lại đúng lúc mũi kiếm chạm để nạn nhân mới "chết" (tối chùa, hiện ☠) */
     const pend=S.seats.map((p,i)=>{ const t0=slT[ak+':'+i]; return t0!=null&&now-t0<HIT?HIT-(now-t0):1e9; }).reduce((m,v)=>Math.min(m,v),1e9);
@@ -305,7 +307,7 @@ const NJUI=(()=>{
       const rot=Math.atan2(v[1]-a[1],v[0]-a[0])*180/Math.PI;
       el.style.setProperty('--sx',a[0].toFixed(1)+'px'); el.style.setProperty('--sy',a[1].toFixed(1)+'px'); el.style.setProperty('--ex',v[0].toFixed(1)+'px'); el.style.setProperty('--ey',v[1].toFixed(1)+'px');
       el.style.left=a[0].toFixed(1)+'px'; el.style.top=a[1].toFixed(1)+'px'; el.style.setProperty('--r',rot.toFixed(1)+'deg'); el.style.setProperty('--s',s.toFixed(3)); });
-    r.querySelectorAll('.nj-bl,.nj-ht').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
+    r.querySelectorAll('.nj-bl,.nj-ht,.nj-ou,.nj-mr').forEach(el=>{ const v=cen(+el.dataset.v); if(!v) return; el.style.left=v[0].toFixed(1)+'px'; el.style.top=v[1].toFixed(1)+'px'; el.style.setProperty('--s',s.toFixed(3)); }); }
   /* Điện thoại cầm dọc: bàn dọc. Xoay máy thì vẽ lại theo bàn mới */
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
   function isPort(){ return !!(PQ&&PQ.matches); }
