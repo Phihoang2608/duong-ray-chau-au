@@ -733,5 +733,5 @@ body.dd-slim .nj-r>.nj-lgs{position:static;display:flex;flex-wrap:wrap;justify-c
 /* Đêm Ninja: chọn lá đánh ra — mặc định chọn hết, lá bỏ chọn mờ đi; 2 nút Đánh / Giữ */
 .nj-cdb[data-play]{position:relative;transition:opacity .2s,filter .2s,transform .2s}
 .nj-cdb[data-play]:not(.on){opacity:.45;filter:grayscale(.6);transform:scale(.95)}
-.dd-bt.nj-pl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.dd-bt.nj-pl .dd-b{min-width:140px}
+.dd-bt.nj-pb{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:8px}
+.dd-bt.nj-pb .dd-b{flex:1 1 130px;max-width:220px}
