@@ -32,7 +32,10 @@ async function make(i,mobile){ let h=await (await fetch(base+'index.html?'+Date.
   const f=document.createElement('iframe'); f.className=mobile?'mb':'pc'; f.allow='camera; microphone; autoplay'; f.srcdoc=h; document.getElementById('w').appendChild(f);
   await new Promise(r=>f.onload=r); await new Promise(r=>setTimeout(r,1500)); return f; }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let FR=[];
+let FR=[], LOOP='Thử nối 2 máy trong cùng trình duyệt: đang thử…';
+(async()=>{ try{ const a=new RTCPeerConnection(), b=new RTCPeerConnection(); let na=0; a.onicecandidate=e=>{ if(e.candidate){ na++; b.addIceCandidate(e.candidate); } }; b.onicecandidate=e=>{ if(e.candidate) a.addIceCandidate(e.candidate); };
+  a.createDataChannel('x'); await a.setLocalDescription(); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(); await a.setRemoteDescription(b.localDescription);
+  setTimeout(()=>{ LOOP='Thử nối 2 máy trong cùng trình duyệt: '+a.connectionState+' (ứng viên '+na+')'; },6000); }catch(e){ LOOP='Thử nối: lỗi '+e; } })();
 (async()=>{
   for(let i=0;i<4;i++) FR.push(await make(i,i===3));
   const W=FR.map(f=>f.contentWindow), D=FR.map(f=>f.contentDocument);
@@ -46,8 +49,8 @@ let FR=[];
 })();
 async function report(){ const rows=[]; for(let i=0;i<4;i++){ const R=FR[i].contentWindow.__R; if(!R) continue; const ps=Object.values(R.peers);
   let parts=[]; for(const q of ps){ const st=await q.pc.getStats(); let a=0,v=0; st.forEach(r=>{ if(r.type==='inbound-rtp'){ if(r.kind==='audio') a+=r.bytesReceived||0; else v+=r.bytesReceived||0; } });
-    const nm=(R.members[q.id]||{}).name||'?'; parts.push(nm+':'+q.pc.connectionState+' tiếng '+Math.round(a/1024)+'KB hình '+Math.round(v/1024)+'KB'); }
+    const nm=(R.members[q.id]||{}).name||'?'; let lc=0; st.forEach(r=>{ if(r.type==='local-candidate') lc++; }); parts.push(nm+':'+q.pc.connectionState+'/'+q.pc.signalingState+'/'+q.pc.iceGatheringState+'/ứng viên '+lc+' '+' tiếng '+Math.round(a/1024)+'KB hình '+Math.round(v/1024)+'KB'); }
   const vids=[...FR[i].contentDocument.querySelectorAll('.tile video')].filter(v=>v.videoWidth>0).length;
   rows.push(NAMES[i]+' | thấy '+Object.keys(R.members).length+' người | khung hình đang chạy '+vids+' | '+parts.join(' ; ')); }
-  document.getElementById('sum').textContent=rows.join('\n'); window.__SUM=rows; }
+  document.getElementById('sum').textContent=LOOP+'\n'+rows.join('\n'); window.__SUM=rows; }
 </script></body></html>
