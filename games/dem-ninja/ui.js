@@ -89,14 +89,15 @@ const NJUI=(()=>{
     const slots=[]; slots.push({x:0.5, y:yB, e:'B'});   // 0 = ME
     /* Đợt 7: bàn dọc, chùa phụ hàng dưới lùi ra xa chùa của mình để tên không chạm nhau */
     /* Căn lại: lùi xa hơn nữa (tên + phi tiêu của chùa phụ không chạm tên ME) */
-    const tB=(i,c,lf)=>PORT&&c===1?(lf?.25:.68):(i+1)/(c+1);
+    const tB=(i,c,lf)=>PORT&&c===1?(lf?.36:.68):(i+1)/(c+1);
     const bExtra=LY.b-1, bLeft=Math.ceil(bExtra/2), bRight=bExtra-bLeft;
     for(let i=0;i<bRight;i++){ const t=tB(i,bRight,0); slots.push({x:0.5+t*(xR-0.5), y:yB, e:'B'}); }
     /* Đợt 6: cột hai bên có 2 chùa thì giãn ra (26% và 74%) để tên chùa trên không đè mái chùa dưới */
-    const tS=(i,c,rt)=>c===2?(PORT?(rt?[.36,.68]:[.28,.6]):[.26,.74])[i]:(i+1)/(c+1);
+    /* Điện thoại hẹp (360px): giãn thêm để tên chùa trên không chạm đỉnh chùa dưới */
+    const tS=(i,c,rt)=>c===2?(PORT?(rt?(LY.b>=3?[.37,.7]:[.34,.695]):(LY.t>=3?[.345,.665]:[.24,.6])):[.26,.74])[i]:PORT&&c===1&&!rt?.44:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r,1); slots.push({x:xR, y:yB-t*(yB-yT), e:'R'}); }
     /* Bàn dọc, hàng trên 3 chùa: giãn ra hai bên để tên + phi tiêu không chạm nhau */
-    const tT=(i,c)=>PORT&&c===3?[.17,.5,.83][i]:(i+1)/(c+1);
+    const tT=(i,c)=>PORT&&c===3?[.175,.5,.825][i]:(i+1)/(c+1);
     for(let i=0;i<LY.t;i++){ const t=tT(i,LY.t); slots.push({x:xR-t*(xR-xL), y:yT, e:'T'}); }
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL, y:yT+t*(yB-yT), e:'L'}); }
     for(let i=0;i<bLeft;i++){ const t=tB(i,bLeft,1); slots.push({x:xL+t*(0.5-xL), y:yB, e:'B'}); }
@@ -154,7 +155,7 @@ const NJUI=(()=>{
       const tot = NJ.tot(S,i);  // tổng điểm Honor (0-20)
       const tkHTML = tot>0 ? '<i class="tk" title="'+tot+' điểm Honor">'+A.shu(tot)+'</i>' : '';
       /* Tên dưới chùa (ngắn gọn, (bạn) cho ME) */
-      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
+      return '<div class="nj-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--sc:'+SC+(hit?';--hd:'+(-(ek-HIT))+'ms':'')+'" '+(can?'data-p="'+i+'"':'')+'>'+hf+DD.av(S,i,esc)+(hc&&!dead?'<em class="hc" title="Số lá trên tay">'+hc+'</em>':'')+(dn?'<s>✔</s>':'')+(dead?'<s>☠</s>':'')+'<div class="lab"><span class="nm"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me">&nbsp;(bạn)</span>':'')+'</b>'+tkHTML+'</span>'+l1.join('')+'</div></div>'; }).join('');
     /* bài đã đánh ra giữa bàn */
     let played='';
     if(night&&S.queue&&S.queue.length&&(S.sub==='resolve'||S.sub==='react')){ const q=S.queue, n=q.length, step=Math.min(11,32/Math.max(n-1,1)), w=n>5?50:(n>3?58:66);
@@ -269,8 +270,33 @@ const NJUI=(()=>{
       mt=Math.max(mt,Math.ceil(p+bh+12)); }
     /* Cùng số người, cùng bề rộng thì khoảng chừa chỉ được tăng, không giảm (chùa đang rung khi bị đâm không làm bàn nhích) */
     const fk=n+'|'+w+'|'+(bs&&bs.offsetHeight===0?1:0); if(fitM.k===fk) mt=Math.max(mt,fitM.v); fitM={k:fk,v:mt};
-    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); }
+    if(tb) tb.style.setProperty('margin-top',mt+'px','important'); fitLabels(r); clearTimeout(r.__ft2); r.__ft2=setTimeout(()=>fitLabels(r),320); }
   let fitM={k:'',v:0};
+  /* Tên dài (người thật) trên màn hẹp: đo tên từng chùa, chỗ nào chạm tên / phi tiêu / mái chùa bên cạnh thì rút ngắn tên lại (hiện "…") cho vừa khoảng trống */
+  function fitLabels(r){ const L=[...r.querySelectorAll('.nj-st>.lab>.nm')]; if(!L.length) return;
+    /* Đo lại khi bàn đổi cỡ (ảnh bàn vừa tải xong, xoay máy, phông chữ tải xong), vì lần vẽ đầu bàn có thể chưa đủ cao */
+    if(!r.__ro&&window.ResizeObserver){ let w0=-1,h0=-1; r.__ro=new ResizeObserver(()=>{ const w=r.clientWidth,h=r.clientHeight; if(w===w0&&h===h0) return; w0=w; h0=h; fitLabels(r); }); r.__ro.observe(r);
+      if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitLabels(r));
+      /* Chùa co giãn có hiệu ứng .2s: đo lại khi hiệu ứng xong, không đo lúc chùa đang to dở */
+      r.addEventListener('transitionend',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('nj-st')){ clearTimeout(r.__ft); r.__ft=setTimeout(()=>fitLabels(r),30); } }); }
+    L.forEach(m=>{ const b=m.querySelector('b'); if(b) b.style.maxWidth=''; });
+    const box=(e,fx,fy)=>{ const q=e.getBoundingClientRect(), dx=q.width*(fx||0), dy=q.height*(fy||0); return {l:q.left+dx,r:q.right-dx,t:q.top+dy,b:q.bottom-dy}; };
+    const ov=(a,c)=>{ const x=Math.min(a.r,c.r)-Math.max(a.l,c.l), y=Math.min(a.b,c.b)-Math.max(a.t,c.t); return x>1&&y>1?x:0; };
+    const vis=e=>{ const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>.05&&e.getClientRects().length; };
+    const obs=[]; r.querySelectorAll('.nj-st').forEach(st=>{ st.querySelectorAll(':scope>.nj-hf').forEach(h=>{ if(vis(h)) obs.push({st,e:h,fx:.26,fy:.12}); }); st.querySelectorAll(':scope>em.hc,:scope>s').forEach(e=>{ if(vis(e)) obs.push({st,e}); }); });
+    /* Chồng bỏ giữa bàn (máy xoay ngang, bàn thấp) cũng là chỗ tên không được chạm */
+    r.querySelectorAll('.nj-pile,.nj-pile small').forEach(e=>{ if(vis(e)) obs.push({st:null,e}); });
+    /* Đo đúng phần chữ tên (b) và phi tiêu (i.tk), không đo cả khung .nm vì khung này giãn rộng hơn chữ */
+    const parts=m=>{ const a=[]; const b=m.querySelector('b'), t=m.querySelector('i.tk'); if(b&&b.offsetWidth) a.push(box(b)); if(t&&vis(t)) a.push(box(t,.12,.12)); return a; };
+    for(let pass=0;pass<8;pass++){ let moved=false; const P=L.map(parts);
+      L.forEach((m,i)=>{ const b=m.querySelector('b'); if(!b||!b.offsetWidth) return; const st=m.closest('.nj-st'), R=box(b); let need=0;
+        /* Hai tên chạm nhau thì mỗi tên nhường một nửa; tên của bạn ("(bạn)") được giữ, tên kia nhường hết */
+        const me=!!b.querySelector('.me');
+        L.forEach((m2,j)=>{ if(j===i) return; const b2=m2.querySelector('b'), me2=!!(b2&&b2.querySelector('.me')); P[i].forEach(a=>P[j].forEach(q=>{ const o=ov(a,q); if(!o||me&&!me2) return; need=Math.max(need,me2?o:o/2+1); })); });
+        obs.forEach(o=>{ if(o.st===st) return; const q=box(o.e,o.fx,o.fy); P[i].forEach(a=>{ const v=ov(a,q); need=Math.max(need,v); }); });
+        if(need>1.5){ const sc=b.getBoundingClientRect().width/b.offsetWidth||1, cen=getComputedStyle(m.parentNode).alignItems==='center';
+          const nw=Math.max(40,b.offsetWidth-(need+3)*(cen?2:1)/sc); if(nw<b.offsetWidth-.5){ b.style.maxWidth=nw.toFixed(1)+'px'; moved=true; } } });
+      if(!moved) break; } }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
