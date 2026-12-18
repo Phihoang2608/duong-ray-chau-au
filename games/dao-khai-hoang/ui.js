@@ -15,15 +15,13 @@ const KHUI=(()=>{
     .kh-prod-flight, .kh-prod-flight *, .kh-prod-receipt, .khm-map, .khm-map * {
       font-family:"KhFont","Baloo 2",Arial,sans-serif!important;
     }
-    #kh#kh #khd .kh-robber-layer.rjump{animation:kh-safe-robber-arrival .28s ease-out both!important}
-    @keyframes kh-safe-robber-arrival{from{opacity:.8}to{opacity:1}}
-    @media(prefers-reduced-motion:reduce){#kh#kh #khd .kh-robber-layer.rjump{animation:none!important}}
+    #kh#kh #khd .kh-robber-layer{pointer-events:none;animation:none!important}
   `;
   document.head.appendChild(fontStyle);
   let robberLayoutKey='', robberLayout=null;
   const PC=['#e11d48','#2563eb','#16a34a','#f8fafc'];
   const A=KHART, R=A.R;
-  let prevRob=-1, f1=v=>Math.round(v*10)/10, lastVp={}, lastArgs=null, root=null, prevAw={}, pop=null, mode=null, robH=null, lastEv=null, tg=0, tw=3, og=0, oq=1, ow=3, on=1, ot=-1, dsel=null, DP=[], boardSig='', sayTxt='', sayUntil=0, sayTm=null, dsc=[0,0,0,0,0];
+  let f1=v=>Math.round(v*10)/10, lastVp={}, lastArgs=null, root=null, prevAw={}, pop=null, mode=null, robH=null, lastEv=null, tg=0, tw=3, og=0, oq=1, ow=3, on=1, ot=-1, dsel=null, DP=[], boardSig='', sayTxt='', sayUntil=0, sayTm=null, dsc=[0,0,0,0,0];
   const KH_TIP={knight:'Hiệp sĩ: dời kẻ cướp sang ô khác và lấy trộm 1 lá của người có nhà ở ô đó. Ai dùng từ 3 hiệp sĩ trở lên và nhiều nhất sẽ nhận Quân đội mạnh nhất (+2 điểm).',vp:'Điểm thưởng: mỗi thẻ được +1 điểm ẩn, không cần dùng. Đủ điểm là thắng.',road:'Làm đường: xây ngay 2 đường miễn phí.',plenty:'Được mùa: lấy 2 tài nguyên bất kỳ từ ngân hàng.',mono:'Độc quyền: chọn 1 loại tài nguyên, mọi người phải đưa bạn toàn bộ số lá loại đó.'};
   const TIP_LR=mx=>`Đường dài nhất (+2 điểm): có chuỗi đường liền nhau dài từ 5 đoạn trở lên và dài hơn mọi người. Hiện cao nhất: ${mx}. Ai vượt qua sẽ lấy giải.`, TIP_LA=mk=>`Quân đội mạnh nhất (+2 điểm): đã dùng từ 3 hiệp sĩ trở lên và nhiều hơn mọi người. Hiện cao nhất: ${mk}. Ai vượt qua sẽ lấy giải.`;
   function zoomInit(){ const frame=root.querySelector('.frame'), svgs=[root.querySelector('#khs'),root.querySelector('#khd')], base=svgs[0]; if(!frame||!base) return;
@@ -55,7 +53,8 @@ const KHUI=(()=>{
   let noticeStatus='', noticeGame=null, noticeItems=[];
   function renderNotice(S,st,api){
     if(!root||!S)return;
-    if(noticeGame!==S.t0){noticeGame=S.t0;noticeItems=[];sayTxt='';sayUntil=0;clearTimeout(sayTm);}
+    const viewKey=S.t0+'|'+(lastArgs?lastArgs[1]:-1);
+    if(noticeGame!==viewKey){noticeGame=viewKey;noticeItems=[];sayTxt='';sayUntil=0;clearTimeout(sayTm);}
     noticeStatus=st;
     const waiting=!!diceAnim, log=Array.isArray(S.log)?S.log:[], me=lastArgs?lastArgs[1]:-1, o=S.offer;
     const seven=!!S.rolled&&S.dice&&S.dice[0]+S.dice[1]===7&&(S.step==='discard'||S.step==='robber'), own=me>=0&&S.turn===me&&S.phase==='play'&&!o&&!seven;
@@ -84,7 +83,7 @@ const KHUI=(()=>{
   // Chỉ hiện vị trí xây hợp lệ và đủ vật liệu; bảng công thức vẫn là lối tắt lọc.
   function buildReady(S,ME){ const P=ME>=0?S.P[ME]:null, main=!!P&&S.turn===ME&&S.phase==='play'&&S.step==='main'&&!S.offer;
     return {road:main&&P.roads>0&&(S.free>0||KH.canPay(P,KH_COST.road)),town:main&&P.towns>0&&KH.canPay(P,KH_COST.town),city:main&&P.cities>0&&KH.canPay(P,KH_COST.city)}; }
-  // Choose one collision-free layout for the blocked tile and its number.
+  // The tile number is immovable. Only the robber searches for space among pieces.
   function robberPosition(S,h){
     const H=KH.HEX,V=KH.V,E=KH.E,cx=X(H[h].x),cy=X(H[h].y),numbered=!!S.hex[h].num;
     const rect=(x,y,w,t)=>[x-w,y-t,x+w,y+t];
@@ -99,67 +98,72 @@ const KHUI=(()=>{
       const x=(b[0]+b[2])/2-o.x,y=(b[1]+b[3])/2-o.y,hw=(b[2]-b[0])/2,hh=(b[3]-b[1])/2,u=Math.abs(o.u),v=Math.abs(o.v);
       return Math.abs(x)<hw+o.w*u+o.t*v&&Math.abs(y)<hh+o.w*v+o.t*u&&Math.abs(x*o.u+y*o.v)<o.w+hw*u+hh*v&&Math.abs(-x*o.v+y*o.u)<o.t+hw*v+hh*u;
     };
-    const roadCircle=(x,y,r,o)=>{const dx=x-o.x,dy=y-o.y,a=dx*o.u+dy*o.v,b=-dx*o.v+dy*o.u;return Math.hypot(Math.max(0,Math.abs(a)-o.w),Math.max(0,Math.abs(b)-o.t))<r;};
     const others=H.flatMap((v,i)=>i!==h&&S.hex[i].num?[[X(v.x)-cx+1.5,X(v.y)-cy+2,24]]:[]);
     const portBounds=KH.PORT_E.flatMap(i=>{const e=E[i],a=V[e.a],b=V[e.b],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(mx,my),ux=mx/L,uy=my/L,px=X(mx+ux*1.08)-cx,py=X(my+uy*1.08)-cy;return [[px-24,py-43,px+24,py+16],rect(px+ux*43,py+uy*43,31,20)];});
-    const freeRect=b=>!portBounds.some(o=>cross(b,o))&&!houses.some(o=>cross(b,o))&&!roads.some(o=>roadRect(b,o))&&!others.some(([x,y,r])=>circleRect(b,x,y,r));
-    const freeCircle=(x,y,r)=>!houses.some(b=>circleRect(b,x,y,r))&&!roads.some(o=>roadCircle(x,y,r,o))&&!others.some(([a,b,t])=>Math.hypot(x-a,y-b)<r+t);
+    const freeHouseRect=b=>!portBounds.some(o=>cross(b,o))&&!houses.some(o=>cross(b,o))&&!others.some(([x,y,r])=>circleRect(b,x,y,r));
+    const freeRect=b=>freeHouseRect(b)&&!roads.some(o=>roadRect(b,o));
     const rb=(x,y,z)=>rect(x,y,25*z+1.5,37*z+1.5);
     const wholly=(b,r)=>inside(b[0],b[1],r)&&inside(b[0],b[3],r)&&inside(b[2],b[1],r)&&inside(b[2],b[3],r);
-    const tokenOptions=[];
-    if(numbered){
-      for(const scale of [1,.9,.82,.74,.68]){
-        const r=22.5*scale;
-        for(let y=-36;y<=36;y+=3)for(let x=-36;x<=36;x+=3){
-          if(!inside(x,y,R-r*.8)||!freeCircle(x+1.5*scale,y+2*scale,r))continue;
-          tokenOptions.push({x,y,scale,r,score:Math.hypot(x,y)+(1-scale)*55});
-        }
+    const make=(x,y,z)=>({x:cx+x,y:cy+y+15*z,z});
+    const candidates=[];
+    for(let y=-42;y<=42;y+=3)for(let x=-42;x<=42;x+=3)if(inside(x,y,R-1))
+      candidates.push({x,y,score:Math.hypot(x,y)+Math.max(0,Math.abs(y)-18)*.2});
+    candidates.sort((a,b)=>a.score-b.score);
+    // Own number may be covered. Prefer the full-size figure and the closest
+    // safe point inside the selected tile; houses and roads stay unobstructed.
+    const choose=(sizes,free)=>{
+      for(const z of sizes){
+        const p=candidates.find(({x,y})=>{const b=rb(x,y,z);return wholly(b,R+12)&&free(b);});
+        if(p)return make(p.x,p.y,z);
       }
-      tokenOptions.sort((a,b)=>a.score-b.score);
-    }else tokenOptions.push({x:0,y:0,scale:1,r:0,score:0});
-    const pair=(b,t)=>!numbered||!circleRect(b,t.x+1.5*t.scale,t.y+2*t.scale,t.r+2);
-    const make=(x,y,z,t,external=false)=>({x:cx+x,y:cy+y+15*z,z,tx:cx+t.x,ty:cy+t.y,ts:t.scale,external});
-    // Try full-sized robber first. Move the number token just enough to fit both.
-    for(const z of (numbered?[1.02,.96,.90,.84,.78,.72]:[1.224,1.12,1.02,.96,.90,.84,.78,.72])){
-      let best=null;
-      for(let y=-42;y<=42;y+=3)for(let x=-42;x<=42;x+=3){
-        if(!inside(x,y,R+1))continue;
-        const b=rb(x,y,z);if(!wholly(b,R+20)||!freeRect(b))continue;
-        const t=tokenOptions.find(t=>pair(b,t));if(!t)continue;
-        const score=Math.hypot(x,y)*.55+t.score+Math.max(0,Math.abs(y)-18)*.2;
-        if(!best||score<best.score)best={x,y,t,score};
-      }
-      if(best)return make(best.x,best.y,z,best.t);
+      return null;
+    };
+    const sizes=numbered?[1.02,.96,.90,.84,.78,.72,.66,.60]:[1.224,1.12,1.02,.96,.90,.84,.78,.72,.66,.60];
+    const safe=choose(sizes,freeRect)||choose([.84,.78,.72,.66,.60,.54,.48],freeHouseRect);
+    if(safe)return safe;
+    // Pathological congestion: never send the robber into another tile or
+    // hide it. Choose the smallest overlap with houses inside its own tile.
+    const overlap=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+    const z=.60;let best=null;
+    for(const p of candidates){const b=rb(p.x,p.y,z);if(!wholly(b,R+12))continue;
+      const score=houses.reduce((sum,o)=>sum+overlap(b,o)*20,0)+portBounds.reduce((sum,o)=>sum+overlap(b,o)*8,0)+roads.filter(o=>roadRect(b,o)).length*20+p.score;
+      if(!best||score<best.score)best={...p,score};
     }
-    // No usable space inside the tile: move the full-size figure into a safe
-    // nearby gap and connect it to the blocked hex. Never hide or shrink to a speck.
-    const t=tokenOptions[0]||{x:0,y:0,scale:.74,r:17,score:0};
-    const z=.96;
-    for(let rad=6;rad<=720;rad+=6){
-      const n=Math.max(8,Math.ceil(rad*Math.PI/3));
-      for(let i=0;i<n;i++){
-        const ang=i*2*Math.PI/n,x=Math.round(rad*Math.cos(ang)),y=Math.round(rad*Math.sin(ang));
-        if(cx+x<-342||cx+x>342||cy+y<-315||cy+y>315)continue;
-        const b=rb(x,y,z);
-        if(freeRect(b)&&pair(b,t))return make(x,y,z,t,true);
-      }
+    return best?make(best.x,best.y,z):make(0,0,z);
+  }
+  // A persistent SVG group avoids restarting or cutting off the move when
+  // an unrelated state update redraws the board. Coordinates are SVG units.
+  function syncRobber(layer,S,np){
+    const blocked=S.robber,tile=S.hex[blocked],last=layer.__robberView;
+    const next={game:S.t0,h:blocked,x:+f1(np.x),y:+f1(np.y),z:np.z};
+    if(last&&last.game===next.game&&last.h===next.h&&last.x===next.x&&last.y===next.y&&last.z===next.z)return;
+    const moving=last&&last.game===next.game&&last.h!==next.h;
+    let from=last;
+    if(moving){
+      try{const m=layer.transform.animVal.getItem(0).matrix;from={x:m.e,y:m.f};}catch(e){}
     }
-    // Last-resort reserved corner marker; this location is beyond all board pieces.
-    return make(-340-cx,-315-cy,z,t,true);
+    const old=layer.querySelector('animateTransform');if(old)old.remove();
+    layer.setAttribute('transform','translate('+next.x+' '+next.y+')');
+    setH(layer,`<title>Tên cướp${tile.num?' · ô số '+tile.num:''}</title>${A.robber(0,0,next.z)}`);
+    layer.__robberView=next;
+    if(!moving||window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const a=document.createElementNS('http://www.w3.org/2000/svg','animateTransform');
+    const mx=f1(from.x+(next.x-from.x)*.5),my=f1(from.y+(next.y-from.y)*.5-22);
+    const attrs={attributeName:'transform',type:'translate',begin:'indefinite',dur:'.72s',values:from.x+' '+from.y+';'+mx+' '+my+';'+next.x+' '+next.y,keyTimes:'0;.5;1',calcMode:'spline',keySplines:'.3 0 .65 1;.25 0 .3 1',fill:'remove'};
+    Object.entries(attrs).forEach(([k,v])=>a.setAttribute(k,v));
+    layer.appendChild(a);
+    a.addEventListener('endEvent',()=>a.remove(),{once:true});
+    try{a.beginElement();}catch(e){a.remove();}
   }
   function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s=''; const ready=buildReady(S,ME), show=k=>ready[k]&&(!mode||mode===k||(k==='road'&&S.free>0));
     if (ev&&ev.k==='roll'){ const sum=ev.d[0]+ev.d[1]; S.hex.forEach((h,i)=>{ if(h.num===sum) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-3)}" class="hot ${i===S.robber?'blocked':''}"/>`; }); }
     if (my && S.step==='robber' && robH==null) S.hex.forEach((h,i)=>{ if(i!==S.robber) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-4)}" class="pickh" data-h="${i}"/>`; });
     if (robH!=null) s+=`<polygon points="${A.hexPts(X(H[robH].x),X(H[robH].y),R-4)}" class="pickh on"/>`;
-    // Blocked terrain and its optional leader are below the buildings; the
-    // robber and number are drawn last, in a free position calculated from all pieces.
+    // Dim the blocked terrain below buildings. Its number remains at the tile center.
     const blocked=S.robber,tile=S.hex[blocked],ctr=H[blocked],cx=X(ctr.x),cy=X(ctr.y);
     const layoutKey=blocked+'|'+S.vo.map(o=>o?(o.city?'c':'h'):'-').join('')+'|'+S.eo.map(o=>o>=0?'1':'0').join('')+'|'+S.hex.map(h=>h.num?'1':'0').join('');
     if(layoutKey!==robberLayoutKey){robberLayout=robberPosition(S,blocked);robberLayoutKey=layoutKey;}
-    const np=robberLayout,mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
     s+=`<polygon points="${A.hexPts(cx,cy,R-2)}" class="rdim" pointer-events="none"><title>Ô bị tên cướp chặn</title></polygon>`;
-    if(np.external){const py=np.y-15*np.z; s+=`<g class="kh-robber-link" pointer-events="none"><line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(np.x)}" y2="${f1(py)}" stroke="#392415" stroke-width="4" stroke-linecap="round"/><line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(np.x)}" y2="${f1(py)}" stroke="#fff0b8" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/></g>`;}
-    prevRob=blocked;
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
     if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||show('road');
       if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b], mx=X((a.x+b.x)/2), my=X((a.y+b.y)/2), dx=X(b.x-a.x),dy=X(b.y-a.y), len=Math.hypot(dx,dy)||1; s+=`<line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="spot kh-road-guide" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.76+b.x*.24))}" y1="${f1(X(a.y*.76+b.y*.24))}" x2="${f1(X(a.x*.24+b.x*.76))}" y2="${f1(X(a.y*.24+b.y*.76))}" class="ehit" data-e="${i}"/><circle class="kh-build-mark kh-road-mark" cx="${mx}" cy="${my}" r="9" data-e="${i}" style="--pc:${PC[ME]}"><title>Xây đường</title></circle><path class="kh-build-glyph" d="M${mx-dx/len*5} ${my-dy/len*5} L${mx+dx/len*5} ${my+dy/len*5}"/>`; } }); }
@@ -172,8 +176,7 @@ const KHUI=(()=>{
         s+=`<g class="pglow" data-port="${i}" style="cursor:pointer"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" class="pgr"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" class="pgh"/><title>Đổi tài nguyên qua ngân hàng</title></g>`; }); }
     if (my){ const wantTown=(S.phase==='setup'&&S.step==='town')||show('town');
       if (wantTown) V.forEach((v,i)=>{ if(KH.townOK(S,ME,i)) s+=`<g data-v="${i}" style="cursor:pointer"><circle cx="${X(v.x)}" cy="${X(v.y)}" r="24" class="vhit"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="11" class="kh-build-mark" style="--pc:${PC[ME]}"/><path class="kh-build-glyph" d="M${X(v.x)-5} ${X(v.y)} h10 M${X(v.x)} ${X(v.y)-5} v10"/><title>Xây nhà</title></g>`; }); }
-    if(tile.num)s+=`<g class="kh-blocked-token" transform="translate(${f1(np.tx)} ${f1(np.ty)}) scale(${np.ts})" pointer-events="none">${A.token(0,0,tile.num)}</g>`;
-    s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none"><title>Tên cướp${tile.num?' · ô số '+tile.num:''}</title>${A.robber(np.x,np.y,np.z)}</g>`;
+    if(tile.num)s+=`<g class="kh-blocked-token" pointer-events="none">${A.token(cx,cy,tile.num)}</g>`;
     return s; }
   // Hiệu ứng tài nguyên chỉ đọc số lá thực tế từ ev.got.
   function prodTarget(seat){
@@ -242,6 +245,16 @@ const KHUI=(()=>{
     try{SFX.fanfare();}catch(e){}
     const c=ev.a==='road'?'lr':'la',m=root&&root.querySelector(`.pl[data-p="${ev.seat}"] .medal.${c}`);if(m)m.classList.add('land');
     const t=root&&root.querySelector(`.pl[data-p="${ev.seat}"] .vtk`);if(t){t.classList.remove('kpul');void t.offsetWidth;t.classList.add('kpul');setTimeout(()=>t.classList.remove('kpul'),700);}
+  }
+  function stealDisplay(S,ME,ev,api){
+    const thief=api.esc(S.seats[ev.seat].name), victim=api.esc(S.seats[ev.vic].name);
+    if(!Number.isInteger(ev.r)||ev.r<0||ev.r>=KH_RES.length)return {message:'<b>'+victim+'</b> không có lá nào để lấy',card:null};
+    const involved=ME>=0&&(ME===ev.seat||ME===ev.vic);
+    const card=involved?A.resCard(ev.r):A.devBack();
+    const message=ME===ev.vic?'<b>'+thief+'</b> lấy của bạn 1 '+KH_RES[ev.r]:
+      ME===ev.seat?'Bạn lấy được 1 '+KH_RES[ev.r]+' của <b>'+victim+'</b>':
+      '<b>'+thief+'</b> lấy 1 lá của <b>'+victim+'</b>';
+    return {message,card:`<div class="kstealc kh-steal-card" aria-label="${involved?'1 '+KH_RES[ev.r]:'1 tài nguyên úp'}">${card}</div>`};
   }
   function svgPt(x,y){ const svg=root.querySelector('#khd'); if(!svg) return null; const m=svg.getScreenCTM(); if(!m) return null; return {left:m.a*x+m.c*y+m.e-10,top:m.b*x+m.d*y+m.f-10,width:20,height:20}; }
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
@@ -326,10 +339,13 @@ const KHUI=(()=>{
       root.addEventListener('click',e=>{ if(!e.target.closest('.kh-notice')){const h=root.querySelector('.kh-notice-history');if(h&&!h.hidden){h.hidden=true;root.querySelector('.kh-notice-history-btn').setAttribute('aria-expanded','false');}} const b=e.target.closest('[data-kh-panel]'); if(b){ e.preventDefault(); const k=b.dataset.khPanel;if(k==='offer'&&!(window.__S&&window.__S.offer))return; panel=k==='close'||k==='players'||k===panel?'':k; syncPanel(); return; }
         onClick(e); const action=e.target.closest('[data-m],[data-a="buydev"]'); if(panel==='build'&&action&&!action.disabled){panel='';syncPanel();}
       }); tipInit(); zoomInit(); fit(); setTimeout(fit,300); root.addEventListener('change',onChange); }
+    if(lastArgs&&(lastArgs[0].t0!==S.t0||lastArgs[1]!==ME)){
+      lastEv=null;document.querySelectorAll('.kh-steal-card').forEach(e=>{const flight=e.closest('.khfly');if(flight)flight.remove();});
+    }
     lastArgs=[S,ME,api]; const sig=S.hex.map(h=>h.res+'.'+h.num).join()+S.ports.join()+(window.KH_LITE?'L':'F');
     if (sig!==boardSig){ boardSig=sig; root.querySelector('#khs').innerHTML=A.board(S,VB); }
-    // The blocked tile has a relocated number in the dynamic SVG. Never show
-    // a second copy at the original position underneath it.
+    // Paint the blocked tile's number above its shadow at the exact original
+    // size and coordinates; hide only the identical copy beneath the shadow.
     { const sourceTokens=[...root.querySelector('#khs').children].filter(el=>el.classList.contains('tok'));let ti=0;
       S.hex.forEach((h,i)=>{if(h.num){const el=sourceTokens[ti++];if(el)el.style.visibility=i===S.robber?'hidden':'';}}); }
 
@@ -344,7 +360,10 @@ const KHUI=(()=>{
     if (main&&P&&mode){ const C=KH_COST, okm={road:(KH.canPay(P,C.road)||S.free>0)&&P.roads>0, town:KH.canPay(P,C.town)&&P.towns>0, city:KH.canPay(P,C.city)&&P.cities>0}; if(okm[mode]===false) mode=null; }
     if (lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv; if(isNew){sayTxt='';sayUntil=0;clearTimeout(sayTm);}
     const pre={}; if(isNew&&ev.k==='steal') pre.vic=rectOf(`.pl[data-p="${ev.vic}"]`);
-    setH(root.querySelector('#khd'),dynSVG(S,ME,isNew?ev:null));
+    const dyn=root.querySelector('#khd');
+    if(!dyn.querySelector('.kh-board-dynamic'))dyn.innerHTML='<g class="kh-board-dynamic"></g><g class="kh-robber-layer" pointer-events="none"></g>';
+    setH(dyn.querySelector('.kh-board-dynamic'),dynSVG(S,ME,isNew?ev:null));
+    syncRobber(dyn.querySelector('.kh-robber-layer'),S,robberLayout);
     let st;
     if (S.phase==='over') st=`<b>${api.esc(S.seats[S.winner].name)}</b> chiến thắng với ${KH.vp(S,S.winner,true)} điểm!`;
     else if (S.phase==='setup') st=my?(S.step==='town'?'Đặt <b>nhà</b>':'Đặt <b>đường</b> nối nhà'):'Chờ '+api.esc(S.seats[S.turn].name)+' xếp nhà';
@@ -417,10 +436,10 @@ const KHUI=(()=>{
       else if(ev.k==='offer'){ if(!S.offer) say(ev.seat===ME?'Chưa ai đủ tài nguyên để trao đổi với bạn.':'Không ai đủ tài nguyên để trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); say(api.esc(S.seats[ev.seat].name)+' muốn trao đổi tài nguyên — bấm Trao đổi để xem'); } }
       else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
       else if(ev.k==='discard'){ SFX.pop&&SFX.pop(); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã bỏ '+(ev.count!=null?ev.count:KH.tot(ev.res||[]))+' lá'); }
-      else if(ev.k==='steal'){ SFX.flip(); const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), T0=650;
-        if(ev.r>=0){ fly(vr,tr,`<div class="kstealc">${A.resCard(ev.r)}</div>`,54,72,T0);
-          { if(ev.vic===ME) say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> lấy của bạn 1 '+KH_RES[ev.r]); else if(ev.seat===ME) say('Bạn lấy được 1 '+KH_RES[ev.r]+' của <b>'+api.esc(S.seats[ev.vic].name)+'</b>'); else say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> lấy 1 lá của <b>'+api.esc(S.seats[ev.vic].name)+'</b>'); } }
-        else say('<b>'+api.esc(S.seats[ev.vic].name)+'</b> không có lá nào để lấy'); }
+      else if(ev.k==='steal'){ SFX.flip(); const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), result=stealDisplay(S,ME,ev,api);
+        // Only the thief and victim see the resource face; other observers see a card back.
+        if(result.card)fly(vr,tr,result.card,54,72,750);
+        say(result.message); }
       else if(ev.k==='buydev'){ SFX.flip(); if(ev.seat===ME){ say('Bạn nhận thẻ: '+KH_DEVN[ev.d],true); fly(rectOf('[data-a="buydev"]'),rectOf('.dv')||rectOf('.hand'),A.devCard(ev.d),56,78,0); } }
       else if(ev.k==='over'){ SFX.ding(); if(S.winner===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.4,140); } }
       else if(ev.k==='dev'||ev.k==='trade'){ SFX.pop(); if(ev.k==='dev'){ say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> dùng thẻ '+KH_DEVN[ev.d]); try{SFX.chime&&SFX.chime();}catch(e){} } }
