@@ -5,7 +5,7 @@
 const KHSET=(()=>{
   const KEY='kh-setup-v1', GOALS=[8,9,10,11,12], STD=10;
   const VB='-366 -346 732 692';
-  let pick=-1, msg='';
+  let pick=-1, msg='', botDetailsOpen=false;
   function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
       if(v&&KH.okHex(v.hex)) return {hex:v.hex,ports:KH.okPorts(v.ports)?v.ports:KH.newPorts(),goal:GOALS.includes(+v.goal)?+v.goal:STD}; }catch(e){}
     const v={hex:KH.makeBoard(),ports:KH.newPorts(),goal:STD}; save(v); return v; }
@@ -51,18 +51,69 @@ const KHSET=(()=>{
   @media(max-width:430px){${P}.khm-act button{font-size:13px!important;padding:0 3px!important;letter-spacing:-.2px}${P}.khm-goal button{font-size:14px!important;padding:0 2px!important}${P}.khm-goal button small{font-size:9px;letter-spacing:-.2px}}
   @media(max-height:520px){${P}.khm-map{max-width:min(420px,calc((100vh - 170px)*1.06));max-width:min(420px,calc((100dvh - 170px)*1.06))}}
   @media(max-width:400px){${P}.khm-act{gap:5px}${P}.khm-act button{font-size:12px!important;letter-spacing:-.3px;padding:0 2px!important}}`;
-  function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS; document.head.appendChild(s); }
+
+  const COMPACT=`
+  ${P}.br-wrap.khm-compact{display:flex;flex-direction:column;gap:5px;margin:0!important;padding:8px!important;border-radius:12px!important;text-align:left;min-width:0}
+  html body #tb-screen:has(.khm-compact){padding:4px!important;min-height:calc(100dvh - 58px)!important;box-sizing:border-box}
+  html body #tb-screen #tb-box.hero:has(.khm-compact){display:block!important;width:min(98vw,470px)!important;max-width:470px!important;margin:0 auto!important;padding:0!important;min-height:0!important;border-radius:14px!important}
+  html body #tb-screen #tb-box.hero:has(.khm-compact) .hr-art{display:none!important}
+  html body #tb-screen #tb-box.hero:has(.khm-compact) .hr-main{padding:4px!important;max-height:calc(100dvh - 70px)!important;min-height:0!important;overflow:auto;scrollbar-width:none}
+  ${P}.khm-compact>.br-tag,${P}.khm-compact>.sub,${P}.khm-compact .br-lb small,${P}.khm-compact .khm-note{display:none!important}
+  ${P}.khm-compact>h2{font-size:21px!important;-webkit-text-stroke:0!important;text-shadow:none!important;line-height:1.1;margin:1px 0 3px!important;text-align:center!important}
+  ${P}.khm-compact .br-sec{padding:5px 7px!important;margin:0!important;border-radius:9px!important;min-width:0;background:#ffffff0a!important}
+  ${P}.khm-compact .br-lb{font-size:12px!important;line-height:1.15;margin:0!important;white-space:nowrap}
+  ${P}.khm-compact :is(.khm-count,.khm-level,.khm-edit-goal){display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:5px}
+  ${P}.khm-compact .br-cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  ${P}.khm-compact .br-seg,${P}.khm-compact .khm-goal{gap:4px}
+  ${P}.khm-compact :is(.br-cnt,.br-seg,.khm-goal,.khm-act) button{min-width:0!important;width:100%!important;height:33px!important;padding:0 3px!important;font-size:12px!important;border-radius:7px!important;box-shadow:none!important}
+  ${P}.khm-compact .br-seg .bi{display:none!important}
+  ${P}.khm-compact .khm-goal button small{font-size:9px!important;line-height:1}
+  ${P}.khm-compact .khm-edit-map .khm-lb{justify-content:space-between}
+  ${P}.khm-compact .khm-edit-map .khm-lb small{display:inline!important;font-size:10px!important}
+  ${P}.khm-compact .khm-map{width:min(100%,clamp(125px,calc((100dvh - 430px)*1.057),295px));max-width:none!important;margin:4px auto!important;box-sizing:border-box;border:1px solid #bda17b!important;border-radius:9px!important;background:#4a7380;box-shadow:none}
+  ${P}.khm-compact .khm-tip.idle{display:none!important}
+  ${P}.khm-compact .khm-tip:not(.bad){font-size:10px;margin:0;padding:0;background:none;line-height:1.1}
+  ${P}.khm-compact .khm-tip.bad{font-size:11px;padding:4px 6px;margin:3px 0}
+  ${P}.khm-compact .khm-act{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:5px;gap:4px}
+  ${P}.khm-compact .khm-bot-details{padding:4px 7px!important;border:1px solid #ffffff22;border-radius:9px!important;margin:0!important}
+  ${P}.khm-compact .khm-bot-details summary{font-size:12px;font-weight:700;color:#ffdfae;cursor:pointer;padding:2px 0}
+  ${P}.khm-compact .khm-bot-details .br-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+  ${P}.khm-compact .khm-bot-details .br-seat{display:flex;flex-direction:column;gap:3px;padding:4px;min-width:0;border-radius:7px}
+  ${P}.khm-compact .khm-bot-details .br-seat.me,${P}.khm-compact .khm-bot-details .av{display:none!important}
+  ${P}.khm-compact .khm-bot-details .br-seat select{max-width:100%;font-size:11px!important;padding-left:4px!important}
+  ${P}.khm-compact .br-acts{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;margin:0!important;padding:3px 0 0!important;position:sticky;bottom:0;gap:6px;background:var(--th-bg,#422d21)!important}
+  ${P}.khm-compact .br-acts button{min-width:0;width:100%!important;height:41px!important;min-height:41px!important;margin:0!important;padding:5px 4px!important;font-size:14px!important;box-shadow:none!important;border-radius:9px!important}
+  @media(orientation:landscape) and (min-width:680px){
+   html body #tb-screen #tb-box.hero:has(.khm-compact){width:min(95vw,810px)!important;max-width:810px!important}
+   ${P}.br-wrap.khm-compact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"title map" "count map" "level map" "details map" "goal map" "actions actions";align-items:center;gap:6px 12px;padding:12px!important}
+   ${P}.khm-compact>h2{grid-area:title;text-align:left!important}
+   ${P}.khm-compact .khm-count{grid-area:count}${P}.khm-compact .khm-level{grid-area:level}${P}.khm-compact .khm-bot-details{grid-area:details}${P}.khm-compact .khm-edit-map{grid-area:map;align-self:stretch}${P}.khm-compact .khm-edit-goal{grid-area:goal}${P}.khm-compact .br-acts{grid-area:actions}
+   ${P}.khm-compact .khm-map{width:min(100%,clamp(130px,calc((100dvh - 190px)*1.057),325px));margin:4px auto!important}
+   ${P}.khm-compact .br-acts{position:static}
+  }
+  @media(max-height:600px) and (orientation:portrait){${P}.khm-compact{gap:3px;padding:5px!important}${P}.khm-compact .br-sec{padding:4px!important}${P}.khm-compact .khm-map{width:min(100%,clamp(115px,calc((100dvh - 400px)*1.057),235px))}${P}.khm-compact :is(.br-cnt,.br-seg,.khm-goal,.khm-act) button{height:30px!important}}
+  `;
+  function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS+COMPACT; document.head.appendChild(s); }
 
   function html(){ css(); const v=load();
-    const tip=msg?`<p class="khm-tip${msg.bad?' bad':''}">${msg.t}</p>`:`<p class="khm-tip">${pick>=0?'Chạm thêm 1 ô nữa để đổi chỗ 2 ô (đất và số đi cùng nhau).':'Chạm 2 ô đất để đổi chỗ cho nhau.'}</p>`;
-    return `<div class="br-sec khm"><div class="br-lb khm-lb">Bản đồ<small>Bấm Xáo map đến khi ưng</small></div>
+    const tip=msg?`<p class="khm-tip${msg.bad?' bad':''}">${msg.t}</p>`:`<p class="khm-tip${pick<0?' idle':''}">${pick>=0?'Chọn ô thứ hai.':'Chạm hai ô để đổi chỗ.'}</p>`;
+    return `<div class="br-sec khm khm-edit-map"><div class="br-lb khm-lb">Bản đồ<small>Chạm 2 ô để đổi chỗ</small></div>
       ${preview(v,true)}${tip}
-      <div class="khm-act"><button type="button" class="rnd" data-kha="new">🎲 Xáo map khác</button><button type="button" data-kha="num">🔢 Xáo lại số</button><button type="button" data-kha="rot">⟳ Xoay map</button><button type="button" data-kha="mir">⇆ Lật map</button></div>
+      <div class="khm-act"><button type="button" class="rnd" data-kha="new">Xáo map</button><button type="button" data-kha="num">Xáo số</button><button type="button" data-kha="rot">Xoay</button><button type="button" data-kha="mir">Lật</button></div>
       <p class="khm-note">Số 6 và 8 không bao giờ nằm cạnh nhau. Kẻ cướp đứng ở sa mạc lúc đầu ván.</p>
-      </div><div class="br-sec khm"><div class="br-lb khm-lb">Điểm thắng<small>Ai đạt trước thì thắng</small></div>
-      <div class="khm-goal">${GOALS.map(g=>`<button type="button" data-khg="${g}" class="${v.goal===g?'on':''}">${g}${g===STD?'<small>luật gốc</small>':''}</button>`).join('')}</div>
+      </div><div class="br-sec khm khm-edit-goal"><div class="br-lb khm-lb">Điểm thắng<small>Ai đạt trước thì thắng</small></div>
+      <div class="khm-goal">${GOALS.map(g=>`<button type="button" data-khg="${g}" aria-pressed="${v.goal===g}" title="${g===STD?'10 điểm (luật gốc)':g+' điểm'}" class="${v.goal===g?'on':''}">${g}${g===STD?'<small>gốc</small>':''}</button>`).join('')}</div>
       <p class="khm-note">${goalTxt(v.goal)}</p></div>`; }
   function bind(box,n,redraw0){
+    const wrap=box.querySelector('.br-wrap');
+    if(wrap){
+      wrap.classList.add('khm-compact');
+      const title=wrap.querySelector('h2');if(title)title.textContent='Chơi với máy';
+      const cnt=wrap.querySelector('.br-cnt'), lvl=wrap.querySelector('.br-seg'), seats=wrap.querySelector('.br-seats');
+      if(cnt){const sec=cnt.closest('.br-sec');sec.classList.add('khm-count');const h=sec.querySelector('.br-lb');if(h)h.textContent='Số máy';}
+      if(lvl)lvl.closest('.br-sec').classList.add('khm-level');
+      if(seats){const sec=seats.closest('.br-sec'), details=document.createElement('details'), summary=document.createElement('summary');details.className='khm-bot-details';details.open=botDetailsOpen;summary.textContent='Độ khó từng máy · '+(n-1)+' máy';details.appendChild(summary);details.appendChild(seats);sec.replaceWith(details);details.addEventListener('toggle',()=>{botDetailsOpen=details.open;});}
+    }
     /* vẽ lại mà giữ nguyên chỗ đang cuộn, để bấm Xáo map không bị nhảy lên đầu khung */
     const redraw=()=>{ const m=box.querySelector('.hr-main'), t=m?m.scrollTop:0, y=window.scrollY;
       redraw0(); const m2=document.querySelector('#tb-box .hr-main'); if(m2) m2.scrollTop=t; window.scrollTo(0,y); };

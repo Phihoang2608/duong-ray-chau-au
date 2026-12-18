@@ -60,7 +60,7 @@ const KH = (()=>{
     S.log.unshift('Xếp nhà đầu tiên: mỗi người đặt 1 nhà và 1 đường, rồi đi ngược lại lần hai.');
     return S; }
   const goalOf=S=>S.goal||KH_WIN;
-  function ev(S,o){ S.evN++; S.ev=Object.assign({n:S.evN},o); }
+  function ev(S,o){ S.evN++; S.ev=Object.assign({},o,{n:S.evN}); }
   const canPay=(P,c)=>c.every((x,i)=>P.res[i]>=x);
   const pay=(P,c)=>c.forEach((x,i)=>P.res[i]-=x);
   function townFree(S,v){ return S.vo[v]==null && V[v].adj.every(u=>S.vo[u]==null); }
@@ -96,7 +96,7 @@ const KH = (()=>{
   function discardAct(S,seat,a,t){ if(S.step!=='discard'||!S.disc||S.disc[seat]==null) return false; const P=S.P[seat], n=S.disc[seat], v=a.res;
     if(!Array.isArray(v)||v.length!==5||!v.every((x,r)=>Number.isInteger(x)&&x>=0&&x<=P.res[r])||v.reduce((s,x)=>s+x,0)!==n) return false;
     v.forEach((x,r)=>{ P.res[r]-=x; }); delete S.disc[seat];
-    S.log.unshift(S.seats[seat].name+' bỏ '+n+' lá: '+v.map((x,r)=>x?x+' '+KH_RES[r]:'').filter(Boolean).join(', ')+'.'); ev(S,{k:'discard',seat,res:v,n});
+    S.log.unshift(S.seats[seat].name+' bỏ '+n+' lá: '+v.map((x,r)=>x?x+' '+KH_RES[r]:'').filter(Boolean).join(', ')+'.'); ev(S,{k:'discard',seat,res:v,count:n});
     if(!Object.keys(S.disc).length){ S.disc=null; S.step='robber'; S.log.unshift(S.seats[S.turn].name+' dời kẻ cướp.'); } S.turnAt=t; return true; }
   // ---------- đổi với người chơi ----------
   function vecOK(v){ return Array.isArray(v)&&v.length===5&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=9)&&v.reduce((s,x)=>s+x,0)>0; }
