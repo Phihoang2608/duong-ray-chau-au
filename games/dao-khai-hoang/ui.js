@@ -52,7 +52,10 @@ const KHUI=(()=>{
   const $=s=>document.querySelector(s);
   const VB={minX:-372,minY:-362,w:744,h:724};
   const X=v=>v*R;
-  function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s='', robG='';
+  // Chỉ hiện vị trí xây hợp lệ và đủ vật liệu; bảng công thức vẫn là lối tắt lọc.
+  function buildReady(S,ME){ const P=ME>=0?S.P[ME]:null, main=!!P&&S.turn===ME&&S.phase==='play'&&S.step==='main'&&!S.offer;
+    return {road:main&&P.roads>0&&(S.free>0||KH.canPay(P,KH_COST.road)),town:main&&P.towns>0&&KH.canPay(P,KH_COST.town),city:main&&P.cities>0&&KH.canPay(P,KH_COST.city)}; }
+  function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s='', robG=''; const ready=buildReady(S,ME), show=k=>ready[k]&&(!mode||mode===k||(k==='road'&&S.free>0));
     if (ev&&ev.k==='roll'){ const sum=ev.d[0]+ev.d[1]; S.hex.forEach((h,i)=>{ if(h.num===sum) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-3)}" class="hot ${i===S.robber?'blocked':''}"/>`; }); }
     if (my && S.step==='robber' && robH==null) S.hex.forEach((h,i)=>{ if(i!==S.robber) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-4)}" class="pickh" data-h="${i}"/>`; });
     if (robH!=null) s+=`<polygon points="${A.hexPts(X(H[robH].x),X(H[robH].y),R-4)}" class="pickh on"/>`;
@@ -60,18 +63,18 @@ const KHUI=(()=>{
       s+=`<polygon points="${A.hexPts(X(H[S.robber].x),X(H[S.robber].y),R-2)}" class="rdim ${mv?'fresh':''}" pointer-events="none"/>`;
       robG=`<g class="${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1],S.hex[S.robber].num ? .60 : .8)}</g>`; prevRob=S.robber; }
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
-    if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||(S.phase==='play'&&S.step==='main'&&(mode==='road'||S.free>0));
-      if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b]; s+=`<line x1="${X(a.x)}" y1="${X(a.y)}" x2="${X(b.x)}" y2="${X(b.y)}" class="spot" data-e="${i}" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="ehit" data-e="${i}"/>`; } }); }
-    V.forEach((v,i)=>{ const o=S.vo[i]; if(!o) return; const fresh=ev&&(ev.k==='town'||ev.k==='city')&&ev.v===i; const canUp=my&&mode==='city'&&o.p===ME&&!o.city;
-      s+=`<g class="${fresh?'newp':''}" ${canUp?`data-c="${i}" style="cursor:pointer"`:''}>${A.house(X(v.x),X(v.y),PC[o.p],o.city)}${canUp?`<circle cx="${X(v.x)}" cy="${X(v.y)}" r="18" class="vspot ring"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="26" class="vhit"/>`:''}</g>`;
+    if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||show('road');
+      if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b], mx=X((a.x+b.x)/2), my=X((a.y+b.y)/2), dx=X(b.x-a.x),dy=X(b.y-a.y), len=Math.hypot(dx,dy)||1; s+=`<line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="spot kh-road-guide" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.76+b.x*.24))}" y1="${f1(X(a.y*.76+b.y*.24))}" x2="${f1(X(a.x*.24+b.x*.76))}" y2="${f1(X(a.y*.24+b.y*.76))}" class="ehit" data-e="${i}"/><circle class="kh-build-mark kh-road-mark" cx="${mx}" cy="${my}" r="9" data-e="${i}" style="--pc:${PC[ME]}"><title>Xây đường</title></circle><path class="kh-build-glyph" d="M${mx-dx/len*5} ${my-dy/len*5} L${mx+dx/len*5} ${my+dy/len*5}"/>`; } }); }
+    V.forEach((v,i)=>{ const o=S.vo[i]; if(!o) return; const fresh=ev&&(ev.k==='town'||ev.k==='city')&&ev.v===i; const canUp=show('city')&&o.p===ME&&!o.city;
+      s+=`<g class="${fresh?'newp':''}" ${canUp?`data-c="${i}" style="cursor:pointer"`:''}>${A.house(X(v.x),X(v.y),PC[o.p],o.city)}${canUp?`<circle cx="${X(v.x)}" cy="${X(v.y)}" r="19" class="kh-city-ring"/><circle cx="${X(v.x)}" cy="${X(v.y)-22}" r="10" class="kh-build-mark"/><path class="kh-build-glyph" d="M${X(v.x)-5} ${X(v.y)-21} l5 -5 5 5 M${X(v.x)} ${X(v.y)-26} v10"/><circle cx="${X(v.x)}" cy="${X(v.y)-9}" r="30" class="vhit"/><title>Nâng cấp thành phố</title>`:''}</g>`;
       if (fresh) s+=[0,1,2,3,4,5].map(k=>`<circle class="dust" style="--dx:${Math.cos(k)*22}px;--dy:${Math.sin(k)*10}px" cx="${X(v.x)}" cy="${X(v.y)+8}" r="4"/>`).join(''); });
     s+=robG;
     if (my&&S.phase==='play'&&S.step==='main'&&!S.offer&&ME>=0){ const Pm=S.P[ME];
       KH.PORT_E.forEach((e,i)=>{ const E0=E[e]; if(![E0.a,E0.b].some(v=>S.vo[v]&&S.vo[v].p===ME)) return; const t=S.ports[i]; const ok=t>=0?Pm.res[t]>=2:Pm.res.some(x=>x>=3); if(!ok) return;
         const a=V[E0.a], b=V[E0.b], mx=(a.x+b.x)/2, my2=(a.y+b.y)/2, L=Math.hypot(mx,my2), px=(mx+mx/L*1.32)*R, py=(my2+my2/L*1.32)*R, ang=Math.atan2(my2,mx), cx=px+Math.cos(ang)*43, cy=py+Math.sin(ang)*43;
         s+=`<g class="pglow" data-port="${i}" style="cursor:pointer"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" class="pgr"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" class="pgh"/><title>Đổi tài nguyên qua ngân hàng</title></g>`; }); }
-    if (my){ const wantTown=(S.phase==='setup'&&S.step==='town')||(S.phase==='play'&&S.step==='main'&&mode==='town');
-      if (wantTown) V.forEach((v,i)=>{ if(KH.townOK(S,ME,i)) s+=`<g data-v="${i}" style="cursor:pointer"><circle cx="${X(v.x)}" cy="${X(v.y)}" r="24" class="vhit"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="9" class="vspot" style="--pc:${PC[ME]}"/></g>`; }); }
+    if (my){ const wantTown=(S.phase==='setup'&&S.step==='town')||show('town');
+      if (wantTown) V.forEach((v,i)=>{ if(KH.townOK(S,ME,i)) s+=`<g data-v="${i}" style="cursor:pointer"><circle cx="${X(v.x)}" cy="${X(v.y)}" r="24" class="vhit"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="11" class="kh-build-mark" style="--pc:${PC[ME]}"/><path class="kh-build-glyph" d="M${X(v.x)-5} ${X(v.y)} h10 M${X(v.x)} ${X(v.y)-5} v10"/><title>Xây nhà</title></g>`; }); }
     return s; }
   // Hiệu ứng tài nguyên chỉ đọc số lá thực tế từ ev.got.
   function prodTarget(seat){
@@ -180,10 +183,9 @@ const KHUI=(()=>{
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduced){ diceAnim=null; dock.classList.toggle('rolling',false); face(d[0],d[1],String(d[0]+d[1])); return; }
       dock.classList.toggle('rolling',false); void dock.offsetWidth; dock.classList.toggle('rolling',true);
-      const start=Date.now(); let n=0;
-      const tick=()=>{if(diceAnim!==token)return; if(Date.now()-start>=800||n>=10){diceAnim=null;dock.classList.toggle('rolling',false);face(d[0],d[1],String(d[0]+d[1]));if(lastArgs)renderNotice(lastArgs[0],noticeStatus,lastArgs[2]);return;}
-        face(1+((n*5+2)%6),1+((n*3+Math.floor(n/2)+4)%6),'…');n++;diceTimer=setTimeout(tick,80);};
-      tick();
+      // Dữ liệu mặt và tổng chỉ đặt một lần từ kết quả thật. CSS lăn, không đổi chấm.
+      face(d[0],d[1],String(d[0]+d[1]));
+      diceTimer=setTimeout(()=>{if(diceAnim!==token)return;diceAnim=null;dock.classList.toggle('rolling',false);if(lastArgs)renderNotice(lastArgs[0],noticeStatus,lastArgs[2]);},800);
     }else if(!diceAnim){ dock.classList.toggle('rolling',false); final(); }
   }
   function patchN(a,b){ const ac=a.childNodes, bc=b.childNodes; let i=0;
@@ -428,9 +430,9 @@ const KHUI=(()=>{
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const rr=()=>render(S,ME,api);
     const t=e.target.closest('[data-port],[data-v],[data-e],[data-c],[data-h],[data-vic],[data-m],[data-a],[data-dev],[data-pr]'); if(!t) return; const d=t.dataset;
     if (t.disabled) return;
-    if (d.v!=null){ mode=null; api.act({t:'town',v:+d.v}); rr(); return; }
-    if (d.e!=null){ api.act({t:'road',e:+d.e}); const S2=window.__S; if(!S2.free) mode=null; render(S2,ME,api); return; }
-    if (d.c!=null){ mode=null; api.act({t:'city',v:+d.c}); rr(); return; }
+    if (d.v!=null){ const v=+d.v; if(ME<0||S.turn!==ME||!KH.V[v]||!KH.townOK(S,ME,v)||!(S.phase==='setup'&&S.step==='town'||buildReady(S,ME).town))return; mode=null; api.act({t:'town',v:+d.v}); rr(); return; }
+    if (d.e!=null){ const i=+d.e; if(ME<0||S.turn!==ME||!KH.E[i]||!KH.roadOK(S,ME,i)||!(S.phase==='setup'&&S.step==='road'||buildReady(S,ME).road))return; mode=null; api.act({t:'road',e:+d.e}); const S2=window.__S; if(!S2.free) mode=null; render(S2,ME,api); return; }
+    if (d.c!=null){ const o=S.vo[+d.c]; if(!buildReady(S,ME).city||!o||o.p!==ME||o.city)return; mode=null; api.act({t:'city',v:+d.c}); rr(); return; }
     if (d.vic!=null){ api.act({t:'robber',h:robH,v:+d.vic}); robH=null; return; }
     if (d.port!=null){ const i=+d.port, t=S.ports[i], Pm=S.P[ME]; if(!Pm) return; const rp=KH.rates(S,ME); pop='bank';standardBankRate=false; if(t>=0) tg=t; else { const f=Pm.res.findIndex((x,r)=>x>=rp[r]); if(f>=0) tg=f; } if(tw===tg) tw=(tg+1)%5; rr(); return; }
     if (d.h!=null){ if(!(S.turn===ME&&S.step==='robber')) return; const h=+d.h; if(h===S.robber){ say('Hãy chọn ô khác ô hiện tại'); return; }
