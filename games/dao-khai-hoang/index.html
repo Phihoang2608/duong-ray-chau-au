@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout3"></script>
+<script src="ui.js?v=20261218layout4"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1308,6 +1308,34 @@ body #tb-ord{display:none!important}
 #kh .kh-trade-body .tbtn:disabled{opacity:.46!important}
 @media (max-width:760px) and (orientation:portrait){#kh .hov .tbar .kh-trade-pop{width:min(94vw,380px)!important;max-width:380px!important;bottom:max(124px,21dvh)!important}#kh .kh-trade-body{max-height:min(43dvh,320px)}}
 @media(max-height:520px) and (orientation:landscape){#kh .hov .tbar .kh-trade-pop{width:min(42vw,320px)!important;max-height:86dvh!important}#kh .kh-trade-body{max-height:65dvh}}
+
+/* Xúc xắc riêng, ngay trên khu vực chat; không chiếm chỗ trên bản đồ. */
+#kh .kh-dice-dock{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;box-sizing:border-box;background:#4b321f;border:1px solid #b38b53;border-radius:10px;padding:7px;color:#ffe6b8}
+#kh .kh-dice-display{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;background:none;border:0;padding:0;color:inherit;cursor:pointer;min-width:0;touch-action:manipulation}
+#kh .kh-die-slot{display:flex;align-items:center;justify-content:center;width:48px;height:48px;perspective:240px;flex:none;transform-origin:50% 50%}
+#kh .kh-die-slot .die{width:100%!important;height:100%!important;filter:drop-shadow(0 2px 2px #24140790);animation:none!important}
+#kh .kh-die-placeholder{display:grid;place-items:center;width:82%;height:82%;border-radius:8px;background:#f5dfad;color:#725531;font:900 24px/1 Arial,sans-serif;border:1px solid #cba66b}
+#kh .kh-dice-result{font:900 26px/1 Arial,sans-serif;min-width:30px;text-align:center;color:#ffdc8c;flex:none}
+#kh .kh-dice-roll{margin:0!important;min-height:35px;padding:5px 8px!important;font:700 12px/1.2 Arial,sans-serif!important;border-radius:8px!important;white-space:normal;min-width:0;flex:1 1 auto}
+#kh .kh-dice-roll:disabled{display:none}
+#kh .kh-dice-dock.rolling .kh-die-slot{animation:kh-dice-tumble .80s cubic-bezier(.17,.67,.35,1) both}
+#kh .kh-dice-dock.rolling .kh-die-two{animation-name:kh-dice-tumble-two}
+@keyframes kh-dice-tumble{0%{transform:translate(-10px,-8px) rotate(-90deg) scale(.78)}25%{transform:translate(7px,-13px) rotate(110deg) scale(1.06)}50%{transform:translate(-3px,4px) rotate(228deg) scale(.9)}75%{transform:translate(3px,-3px) rotate(346deg)}100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+@keyframes kh-dice-tumble-two{0%{transform:translate(9px,-6px) rotate(95deg) scale(.8)}25%{transform:translate(-5px,-11px) rotate(-90deg) scale(1.06)}50%{transform:translate(4px,4px) rotate(-238deg) scale(.88)}75%{transform:translate(-2px,-2px) rotate(-348deg)}100%{transform:translate(0,0) rotate(-360deg) scale(1)}}
+@media (min-width:901px) and (min-height:641px){#kh .kh-die-slot{width:56px;height:56px}#kh .kh-dice-result{font-size:30px}}
+@media (prefers-reduced-motion:reduce){#kh .kh-dice-dock.rolling .kh-die-slot{animation:none!important}}
+@media(orientation:portrait) and (max-width:900px){
+ #kh .khwrap{grid-template-rows:30px clamp(48px,7dvh,62px) minmax(0,1fr) clamp(44px,6.8dvh,58px) clamp(44px,7.8dvh,56px) clamp(64px,13dvh,96px)!important}
+ #kh .kh-dice-dock{grid-area:4/1;justify-self:end;align-self:stretch;z-index:8;margin:0 1px 0 0;padding:2px 7px;gap:3px}
+ #kh .kh-die-slot{width:clamp(34px,6dvh,47px);height:clamp(34px,6dvh,47px)}
+ #kh .kh-dice-result{font-size:clamp(22px,4dvh,29px)}
+ #kh .kh-dice-roll{display:none!important}
+ #kh .hov .tbar{grid-area:5/1!important}
+ #kh .hov .hand.box{grid-area:6/1!important}
+ #kh.kh-spectator .kh-side-tabs{grid-area:5/1!important}
+ #kh .hov .dtop{min-height:0;padding-left:5px}
+}
+@media(orientation:landscape) and (max-height:640px){#kh .kh-dice-dock{gap:4px;padding:3px 4px}#kh .kh-die-slot{width:32px;height:32px}#kh .kh-dice-result{font-size:19px;min-width:22px}#kh .kh-dice-roll{font-size:10px!important;min-height:28px;padding:3px 5px!important}}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
