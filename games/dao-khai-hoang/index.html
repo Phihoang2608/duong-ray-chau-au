@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout8"></script>
+<script src="ui.js?v=20261218layout9"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1412,6 +1412,38 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!imp
 #kh .kh-bank-after{font:700 11px/1.1 Arial,sans-serif!important;white-space:nowrap;border-radius:5px;padding:2px 4px;background:#493322!important;color:#f4e2c5!important}
 #kh .kh-bank-after.safe{color:#d7f3ad!important}
 #kh .kh-bank-after.risk{color:#ffdc9d!important}
+
+/* Thanh thao tác đồng bộ: cùng kiểu icon, chữ và chiều cao; không có nút lệch dòng. */
+#kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small){box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:4px 3px!important;min-width:0!important;border:1px solid #bc965e!important;border-radius:9px!important;background:#503620!important;color:#ffe9c4!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;transform:none!important;animation:none!important;filter:none!important;touch-action:manipulation;cursor:pointer}
+#kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small) svg{display:block;flex:none;width:21px!important;height:21px!important;min-width:0;filter:none!important}
+#kh .hov .tbar .kh-action-label{display:block;max-width:100%;font:700 11px/1.12 Arial,"KhFont",sans-serif!important;letter-spacing:0!important;white-space:nowrap;text-align:center;color:inherit;-webkit-text-stroke:0!important;text-shadow:none!important}
+#kh .hov .tbar>.kend{background:#e9c77c!important;border-color:#e9c77c!important;color:#362311!important}
+#kh .hov .tbar>.bt.bm.ring:not(:disabled){border-color:#e4bf76!important}
+#kh .hov .tbar>.bt.bm.on,#kh .hov .tbar>.kh-action-small[aria-pressed=true]{background:#76532f!important;border-color:#ffe0a0!important;outline:none!important}
+#kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small):disabled{opacity:.48!important;cursor:default}
+#kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small):focus-visible{outline:2px solid #fff0b9!important;outline-offset:1px}
+@media (orientation:portrait) and (max-width:900px){
+ #kh .hov .tbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1.35fr)) repeat(2,minmax(0,.8fr));grid-template-rows:minmax(0,1fr);gap:4px!important;align-items:stretch!important;justify-items:stretch!important;height:100%!important;min-height:0!important;padding:0!important}
+ #kh .hov .tbar:has(>.kundo){grid-template-columns:repeat(2,minmax(0,1.25fr)) repeat(3,minmax(0,.72fr))}
+ #kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small){width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;align-self:stretch!important;justify-self:stretch!important;grid-row:1;flex:none!important}
+ #kh .hov .tbar>.bt.bm{grid-column:1}
+ #kh .hov .tbar>.kend{grid-column:2}
+ #kh .hov .tbar>[data-kh-panel=build]{grid-column:3}
+ #kh .hov .tbar>[data-kh-panel=chat]{grid-column:4}
+ #kh .hov .tbar>.kundo{grid-column:5}
+ #kh .hov .tbar .kh-action-label{font-size:clamp(9px,2.8vw,12px)!important}
+ #kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small) svg{width:clamp(17px,5vw,23px)!important;height:clamp(17px,5vw,23px)!important}
+}
+@media (orientation:landscape),(min-width:901px){#kh .hov .tbar>.kh-action-small{display:none!important}}
+@media (min-width:901px),(orientation:landscape) and (max-height:640px){
+ #kh .hov .tbar>:is(.bm,.kend,.kundo){width:100%!important;height:49px!important;min-height:49px!important;max-height:49px!important;flex:0 0 49px!important}
+ #kh .hov .tbar>.bt.bm{order:1}#kh .hov .tbar>.kend{order:2}#kh .hov .tbar>.kundo{order:3}
+}
+@media (orientation:landscape) and (max-height:640px){
+ #kh .hov .tbar>:is(.bm,.kend,.kundo){height:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;gap:2px!important}
+ #kh .hov .tbar .kh-action-label{font-size:9px!important;white-space:normal!important}
+ #kh .hov .tbar>:is(.bm,.kend,.kundo) svg{width:18px!important;height:18px!important}
+}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
