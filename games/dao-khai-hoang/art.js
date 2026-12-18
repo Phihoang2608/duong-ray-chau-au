@@ -109,9 +109,9 @@ const KHART=(()=>{
   function board(S,box){ const H=KH.HEX, V=KH.V, E=KH.E; const {minX,minY,w,h}=box;
     let s=`<defs>${defs()}${H.map((hx,i)=>`<clipPath id="khc${i}"><polygon points="${hexPts(hx.x*R,hx.y*R,R)}"/></clipPath>`).join('')}<clipPath id="khIsl"><polygon points="${island()}"/></clipPath></defs>`;
     s+=`<rect x="${minX-500}" y="${minY-200}" width="${w+1000}" height="${h+400}" class="kh-sea" fill="url(#khSea)"/>`;
-    { const Ri=4.3*R, kh=Ri/496.5, kv=.866*Ri/407.5, W=1254*kh, Hh=1254*kv; // đảo nền: lót cát + vành bãi cát vẽ sẵn
-      s+=`<polygon points="${island(4.35/4.85)}" fill="#e9bf7c"/><image href="assets/island-ring.webp?v=2026112823y" x="${f(-626.5*kh)}" y="${f(-615.5*kv)}" width="${f(W)}" height="${f(Hh)}" preserveAspectRatio="none"/>`; }
-    s+=`<polygon points="${island(4.35/4.85)}" fill="#e9bf7c" opacity="0" clip-path="url(#khIsl)"/>`;
+    { const Ri=4.08*R, kh=Ri/496.5, kv=.866*Ri/407.5, W=1254*kh, Hh=1254*kv; // đảo nền: lót cát + vành bãi cát vẽ sẵn
+      s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a"/><image href="assets/island-ring.webp?v=2026112823y" opacity=".78" x="${f(-626.5*kh)}" y="${f(-615.5*kv)}" width="${f(W)}" height="${f(Hh)}" preserveAspectRatio="none"/>`; }
+    s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a" opacity="0" clip-path="url(#khIsl)"/>`;
     const leaf=(x,y,r,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="#1f4a14" stroke-width="2.2"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.3)}" r="${f(r*.45)}" fill="#b6e66a" opacity=".55"/>`;
     const fol=(x,y,sg)=>`<g>`+`<path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#5a3a1c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#8a5a2c" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`+[[-20,28,26,'#4fa83a'],[-58,6,24,'#5fba44'],[-30,-6,22,'#3f9632'],[-78,34,20,'#4fa83a'],[4,-4,20,'#5fba44'],[-46,50,18,'#3f9632']].map(([dx,dy,r,c])=>leaf(x+sg*dx,y+dy,r,c)).join('')+`</g>`;
     // cảng
