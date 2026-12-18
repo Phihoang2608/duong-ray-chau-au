@@ -112,7 +112,7 @@ const KH = (()=>{
   function apply0(S,seat,a,t){
     if (!a||S.phase==='over') return false;
     /* chỉ nhận số nguyên cho ô, đỉnh, cạnh, tài nguyên (chặn nước đi gian lận từ máy khác) */
-    for (const k of ['h','v','e','give','get','r','r1','r2']) if (a[k]!=null && !Number.isInteger(a[k])) return false;
+    for (const k of ['h','v','e','give','get','r','r1','r2']) if (!(a.t==='offer'&&(k==='give'||k==='get')) && a[k]!=null && !Number.isInteger(a[k])) return false;
     if (a.t==='answer') return answer(S,seat,!!a.ok,t);
     if (a.t==='discard') return discardAct(S,seat,a,t);
     if (S.step==='discard') return false;

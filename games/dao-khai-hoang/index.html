@@ -44,7 +44,7 @@
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/table.js?v=20261217kh"></script>
 <script src="../../core/cards.js"></script>
-<script src="game.js?v=goal1"></script>
+<script src="game.js?v=20261218offerfix"></script>
 <script src="assets/imgs.js?v=2026112823y"></script>
 <script>
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('khhid',document.hidden));
@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout3"></script>
-<script src="ui.js?v=20261218layout12"></script>
+<script src="ui.js?v=20261218layout13"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1525,6 +1525,35 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!imp
 #kh #khd .kh-robber-layer.rjump{animation:kh-robber-hop .72s cubic-bezier(.2,.65,.25,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes kh-robber-hop{0%{transform:translate(var(--dx),var(--dy))}43%{transform:translate(calc(var(--dx)*.42),calc(var(--dy)*.42 - 28px))}81%{transform:translate(0,1px) scale(1.03,.95)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#kh #khd .kh-robber-layer.rjump{animation:none!important}}
+
+/* One visible trade request, with actions independent of scrolling / chat visibility. */
+#kh .kh-notice-offer[hidden],#kh .kh-offer-layer[hidden]{display:none!important}
+#kh .kh-notice-offer{flex:none;min-height:31px;min-width:68px;padding:5px 8px;white-space:nowrap;cursor:pointer;border:1px solid #ffe0a1;border-radius:8px;color:#352211;background:linear-gradient(#ffe3a0,#d7aa60);font:800 11px/1.1 Arial,sans-serif;box-shadow:0 2px 4px #24160b60}
+#kh .kh-notice-trade{border-left-color:#f6ca6c;background:#634322}
+#kh .kh-notice-own{border-left-color:#f8d47e;background:#654522}
+#kh .kh-notice-own .kh-notice-status,#kh .kh-notice-seven .kh-notice-status{font-size:17px;font-weight:900;line-height:1.12}
+#kh .kh-notice-seven{border-left-color:#ff9275;background:#6f2d26;color:#ffe4cb}
+#kh .kh-notice-seven .kh-notice-status,#kh .kh-notice-seven .kh-notice-status b{color:#ffe5cb}
+#kh .kh-notice-trade .kh-notice-status{font-size:15px;font-weight:900;line-height:1.12}
+#kh .hov .tbar>.bt.bm.kh-trade-pending{background:linear-gradient(#f7da92,#c8994a)!important;color:#3b2514!important;border-color:#ffe0a1!important;box-shadow:0 0 0 1px #ffe0a155!important}
+#kh .kh-offer-layer{position:fixed;inset:0;z-index:1120;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;color:#fff1d5;text-shadow:none}
+#kh .kh-offer-sheet{position:relative;display:flex;flex-direction:column;width:min(100%,440px);max-height:calc(100dvh - 22px);box-sizing:border-box;border:1px solid #b18a58;border-radius:18px 18px 0 0;background:#4b3222;box-shadow:0 -10px 32px #160d09a0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+#kh .kh-offer-body{min-height:0;overflow:auto;padding:12px 15px 15px;overscroll-behavior:contain}
+#kh .kh-offer-body h3{font:800 17px/1.3 Arial,sans-serif;margin:0 0 12px;color:#ffe2a0}
+#kh .kh-offer-row{display:flex;flex-direction:column;gap:6px;padding:9px 0;border-bottom:1px solid #a4815355}
+#kh .kh-offer-row>small{font:700 12px/1.2 Arial,sans-serif;color:#e7d2b5}
+#kh .kh-offer-row>div{display:flex;flex-wrap:wrap;gap:5px}
+#kh .kh-offer-resource{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:#302118;border:1px solid #755335;border-radius:7px;color:#fff0cf;font-size:13px;white-space:nowrap}
+#kh .kh-offer-resource img{width:25px;height:25px;object-fit:contain}
+#kh .kh-offer-detail{color:#e4ccaa;font:500 12px/1.3 Arial,sans-serif;margin:12px 0}
+#kh .kh-offer-actions{display:flex;gap:8px}
+#kh .kh-offer-actions button{flex:1;min-height:40px;box-sizing:border-box;border:1px solid #bf9966;border-radius:9px;background:#6e4830;color:#ffe8c0;font:800 14px/1.2 Arial,sans-serif;cursor:pointer}
+#kh .kh-offer-actions .kh-offer-accept{border-color:#aacb8c;background:#91b76c;color:#213116}
+#kh .kh-offer-actions button:disabled{opacity:.45;cursor:default}
+@media (orientation:portrait) and (max-width:900px){#kh .khwrap{grid-template-rows:30px clamp(48px,7dvh,62px) 49px minmax(0,1fr) clamp(44px,6.8dvh,58px) clamp(44px,7.8dvh,56px) clamp(64px,13dvh,96px)!important}}
+@media (orientation:landscape){#kh .kh-offer-layer{align-items:center}#kh .kh-offer-sheet{border-radius:15px}}
+@media (orientation:landscape) and (min-height:641px), (min-width:901px) and (min-height:641px){#kh .khwrap{grid-template-rows:49px minmax(0,1fr)!important}}
+@media (orientation:landscape) and (max-height:640px){#kh .khwrap{grid-template-rows:39px minmax(0,1fr)!important}#kh .kh-notice-own .kh-notice-status,#kh .kh-notice-seven .kh-notice-status{font-size:14px}#kh .kh-notice-trade .kh-notice-status{font-size:13px}#kh .kh-notice-offer{min-height:27px}}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
