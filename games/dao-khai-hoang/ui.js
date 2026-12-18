@@ -127,7 +127,7 @@ const KHUI=(()=>{
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stillHere=()=>root&&root.isConnected!==false&&lastArgs&&lastArgs[0].t0===gameStart;
     const colors=['#609346','#bd6540','#8fae59','#daba54','#91a5b6'];let ding=false;
-    const landed=(job,target)=>{prodReceipt(job.seat,job.n,target);if(target){const el=document.createElement('div');el.className='kh-prod-receipt';el.textContent='+'+job.n+' '+KH_RES[job.res];const lane=jobs.filter(j=>j.seat===job.seat).indexOf(job);Object.assign(el.style,{left:Math.max(55,Math.min(innerWidth-55,target.x))+'px',top:Math.max(18,target.y-24-(lane%4)*23)+'px'});document.body.appendChild(el);setTimeout(()=>el.remove(),1900);}if(job.seat===ME&&!ding){ding=true;try{SFX.ding&&SFX.ding();}catch(_){}}};
+    const landed=(job,target)=>{prodReceipt(job.seat,job.n,target);if(target){const el=document.createElement('div');el.className='kh-prod-receipt';el.innerHTML='<span>+'+job.n+'</span><img src="assets/ic-'+job.res+'.webp?v=2026112823y" alt="">';const lane=jobs.filter(j=>j.seat===job.seat).indexOf(job);Object.assign(el.style,{left:Math.max(55,Math.min(innerWidth-55,target.x))+'px',top:Math.max(18,target.y-24-(lane%4)*23)+'px'});document.body.appendChild(el);setTimeout(()=>el.remove(),1900);}if(job.seat===ME&&!ding){ding=true;try{SFX.ding&&SFX.ding();}catch(_){}}};
     setTimeout(()=>{
       if(!stillHere())return;
       if(reduced){jobs.forEach(job=>landed(job,prodTarget(job.seat)));return;}
