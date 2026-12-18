@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout9"></script>
+<script src="ui.js?v=20261218layout10"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1444,6 +1444,34 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!imp
  #kh .hov .tbar .kh-action-label{font-size:9px!important;white-space:normal!important}
  #kh .hov .tbar>:is(.bm,.kend,.kundo) svg{width:18px!important;height:18px!important}
 }
+
+/* Construction reference: separate overlay from the board's clipped grid. */
+#kh .kh-ref-layer[hidden]{display:none!important}
+#kh .kh-ref-layer{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;color:#fff1d5;text-shadow:none}
+#kh .kh-ref-backdrop{position:absolute;inset:0;width:100%;height:100%;background:#140d09a6;border:0;cursor:pointer}
+#kh .kh-ref-sheet{position:relative;display:flex;flex-direction:column;width:min(100%,510px);max-height:calc(100dvh - 22px);box-sizing:border-box;border:1px solid #b18a58;border-radius:18px 18px 0 0;background:#4b3222;box-shadow:0 -12px 36px #160d09a0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+#kh .kh-ref-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid #856643;font-size:18px}
+#kh .kh-ref-head button{width:36px;height:36px;display:grid;place-items:center;border:1px solid #af8a5d;border-radius:9px;background:#684b32;color:#fff1d5;font-size:25px;line-height:1;cursor:pointer}
+#kh .kh-ref-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 12px 12px}
+#kh .kh-ref-cost,#kh .kh-ref-award{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #a481533f}
+#kh .kh-ref-piece{width:40px;height:44px;object-fit:contain}
+#kh .kh-ref-cost-info{min-width:0}
+#kh .kh-ref-cost-info>b,#kh .kh-ref-award b{font-size:15px;line-height:1.2;color:#fff1d5}
+#kh .kh-ref-cost-info>small,#kh .kh-ref-award small{display:block;font-size:11px;line-height:1.4;color:#e3cba9;margin-top:2px}
+#kh .kh-ref-res{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#kh .kh-ref-res span{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:5px;background:#2f2119;color:#f9e4bd;font-size:11px;white-space:nowrap}
+#kh .kh-ref-res img{width:17px;height:17px;object-fit:contain}
+#kh .kh-ref-action{border:1px solid #d6b46d;border-radius:8px;padding:8px 10px;min-width:46px;font-family:inherit;font-size:12px;font-weight:700;color:#382410;background:#ead18a;cursor:pointer}
+#kh .kh-ref-action:disabled{background:#5b4534;color:#b8a187;border-color:#786049;opacity:1;cursor:default}
+#kh .kh-ref-body h3{margin:12px 0 2px;padding:0;font-size:16px;color:#f4d38a}
+#kh .kh-ref-award{grid-template-columns:43px minmax(0,1fr) auto}
+#kh .kh-ref-medal{width:43px;height:43px;display:grid;place-items:center}
+#kh .kh-ref-medal :is(svg,img){width:100%;height:100%;object-fit:contain}
+#kh .kh-ref-award .hold{display:inline-block;max-width:100%;width:auto;margin-top:4px;font-size:11px;line-height:1.2}
+#kh .kh-ref-award strong{font-size:15px;color:#f4d38a}
+#kh.kh-panel-build .kh-sheet-scrim{display:none!important}
+@media (orientation:portrait) and (max-width:900px){#kh.kh-panel-build .khwrap>.lft{display:none!important}}
+@media (orientation:landscape){#kh .kh-ref-layer{align-items:center}#kh .kh-ref-sheet{border-radius:15px;max-height:calc(100dvh - 20px)}}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
