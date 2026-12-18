@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout4"></script>
+<script src="ui.js?v=20261218layout5"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1336,6 +1336,18 @@ body #tb-ord{display:none!important}
  #kh .hov .dtop{min-height:0;padding-left:5px}
 }
 @media(orientation:landscape) and (max-height:640px){#kh .kh-dice-dock{gap:4px;padding:3px 4px}#kh .kh-die-slot{width:32px;height:32px}#kh .kh-dice-result{font-size:19px;min-width:22px}#kh .kh-dice-roll{font-size:10px!important;min-height:28px;padding:3px 5px!important}}
+
+/* Tài nguyên bay đến đúng ô người nhận, không chặn thao tác và không rung cả bàn. */
+.kh-prod-flight{position:fixed;left:0;top:0;z-index:260;width:clamp(28px,7vw,42px);height:clamp(28px,7vw,42px);pointer-events:none;opacity:0;will-change:transform,opacity;contain:layout style}
+.kh-prod-flight img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #21140799)}
+.kh-prod-flight b{position:absolute;right:-4px;bottom:-1px;border-radius:8px;background:#4e321d;color:#fff1ce;border:1px solid #e9c484;padding:1px 3px;font:800 11px/1.15 Arial,sans-serif;white-space:nowrap}
+.kh-prod-tile{position:fixed;z-index:249;pointer-events:none;border-radius:50%;background:radial-gradient(circle,var(--wc),transparent 68%);transform:translate(-50%,-50%);animation:kh-prod-spot .8s ease-out both}
+@keyframes kh-prod-spot{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}28%{opacity:.38}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
+.kh-prod-receipt{position:fixed;z-index:270;pointer-events:none;transform:translate(-50%,-50%);background:#4a3321;border:1px solid #e9ca89;color:#fff4d2;padding:3px 7px;border-radius:9px;font:900 15px/1 Arial,sans-serif;text-shadow:none;box-shadow:0 2px 5px #23170d70;white-space:nowrap;animation:kh-prod-received .85s ease-out both}
+@keyframes kh-prod-received{0%{opacity:0;transform:translate(-50%,-30%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%) scale(1)}}
+#kh .rn2.kh-prod-count-pulse{display:inline-block;animation:kh-prod-count .45s ease-out;transform-origin:center;color:#ffe39c}
+@keyframes kh-prod-count{0%,100%{transform:scale(1)}35%{transform:scale(1.28)}}
+@media(prefers-reduced-motion:reduce){.kh-prod-receipt,#kh .rn2.kh-prod-count-pulse{animation:none!important}}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
