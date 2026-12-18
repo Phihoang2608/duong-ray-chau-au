@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout3"></script>
-<script src="ui.js?v=20261218prodslow1"></script>
+<script src="ui.js?v=20261218prodslow2"></script>
 <script src="setup.js?v=20261218compact1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1343,7 +1343,7 @@ body #tb-ord{display:none!important}
 .kh-prod-flight b{position:absolute;right:-4px;bottom:-1px;border-radius:8px;background:#4e321d;color:#fff1ce;border:1px solid #e9c484;padding:1px 3px;font:800 11px/1.15 Arial,sans-serif;white-space:nowrap}
 .kh-prod-tile{position:fixed;z-index:249;pointer-events:none;border-radius:50%;background:radial-gradient(circle,var(--wc),transparent 68%);transform:translate(-50%,-50%);animation:kh-prod-spot 1.5s ease-out both}
 @keyframes kh-prod-spot{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}28%,65%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
-.kh-prod-receipt{position:fixed;z-index:270;pointer-events:none;transform:translate(-50%,-50%);background:#4a3321;border:1px solid #e9ca89;color:#fff4d2;padding:3px 7px;border-radius:9px;font:900 15px/1 Arial,sans-serif;text-shadow:none;box-shadow:0 2px 5px #23170d70;white-space:nowrap;animation:kh-prod-received 1.8s ease-out both}
+.kh-prod-receipt{position:fixed;z-index:270;pointer-events:none;display:flex;align-items:center;gap:3px;transform:translate(-50%,-50%);color:#fff4d2;font:800 12px/1 Arial,sans-serif;text-shadow:0 1px 2px #23170d;white-space:nowrap;animation:kh-prod-received 1.8s ease-out both}.kh-prod-receipt img{width:20px;height:20px;object-fit:contain}
 @keyframes kh-prod-received{0%{opacity:0;transform:translate(-50%,-30%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%) scale(1)}}
 #kh .rn2.kh-prod-count-pulse{display:inline-block;animation:kh-prod-count .45s ease-out;transform-origin:center;color:#ffe39c}
 @keyframes kh-prod-count{0%,100%{transform:scale(1)}35%{transform:scale(1.28)}}
