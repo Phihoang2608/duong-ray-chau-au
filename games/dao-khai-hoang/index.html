@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218wood386"></script>
-<script src="ui.js?v=20261218prodslow2"></script>
+<script src="ui.js?v=20261218rob387"></script>
 <script src="setup.js?v=20261218compact1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1522,9 +1522,6 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge){display:none!important}
 #kh.kh-high-contrast #khd .kh-blocked-token .kh-token-face{transform:scale(1.08)}
 #kh.kh-high-contrast #khd .kh-blocked-token .kh-token-disc{stroke-width:3.2;fill:#fffdf5}
 #kh.kh-high-contrast #khd .kh-blocked-token .kh-token-hot .kh-token-disc{fill:#fff0e8;stroke:#a81920}
-#kh #khd .kh-robber-layer.rjump{animation:kh-robber-hop .72s cubic-bezier(.2,.65,.25,1) both;transform-box:fill-box;transform-origin:center}
-@keyframes kh-robber-hop{0%{transform:translate(var(--dx),var(--dy))}43%{transform:translate(calc(var(--dx)*.42),calc(var(--dy)*.42 - 28px))}81%{transform:translate(0,1px) scale(1.03,.95)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){#kh #khd .kh-robber-layer.rjump{animation:none!important}}
 
 /* One visible trade request, with actions independent of scrolling / chat visibility. */
 #kh .kh-notice-offer[hidden],#kh .kh-offer-layer[hidden]{display:none!important}
