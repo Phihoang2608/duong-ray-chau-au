@@ -73,7 +73,7 @@ const KHART=(()=>{
     d+='<linearGradient id="khCac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7cc04a"/><stop offset=".5" stop-color="#4c8f26"/><stop offset="1" stop-color="#2d5e14"/></linearGradient>';
     d+='<linearGradient id="khBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>';
     d+='<radialGradient id="khToken" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".65" stop-color="#f2e3bf"/><stop offset="1" stop-color="#d4b77f"/></radialGradient>';
-    d+='<radialGradient id="khSea" cx="50%" cy="50%" r="62%"><stop offset="0" stop-color="#73989d"/><stop offset=".55" stop-color="#648991"/><stop offset="1" stop-color="#4d7380"/></radialGradient>';
+    d+='<radialGradient id="khSea" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#78999b"/><stop offset=".55" stop-color="#709296"/><stop offset="1" stop-color="#66878d"/></radialGradient>';
     d+='<radialGradient id="khSand" cx="50%" cy="50%" r="60%"><stop offset=".8" stop-color="#f3dcaa"/><stop offset="1" stop-color="#e0bb78"/></radialGradient>';
     d+='<radialGradient id="khRob" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#7a7f8c"/><stop offset=".45" stop-color="#2c2e36"/><stop offset="1" stop-color="#050507"/></radialGradient>';
     d+='<linearGradient id="khHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0612c"/><stop offset="1" stop-color="#4a2a10"/></linearGradient>';
@@ -110,7 +110,7 @@ const KHART=(()=>{
     let s=`<defs>${defs()}${H.map((hx,i)=>`<clipPath id="khc${i}"><polygon points="${hexPts(hx.x*R,hx.y*R,R)}"/></clipPath>`).join('')}<clipPath id="khIsl"><polygon points="${island()}"/></clipPath></defs>`;
     s+=`<rect x="${minX-500}" y="${minY-200}" width="${w+1000}" height="${h+400}" class="kh-sea" fill="url(#khSea)"/>`;
     { const Ri=4.08*R, kh=Ri/496.5, kv=.866*Ri/407.5, W=1254*kh, Hh=1254*kv; // đảo nền: lót cát + vành bãi cát vẽ sẵn
-      s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a"/><image href="assets/island-ring.webp?v=2026112823y" opacity=".78" x="${f(-626.5*kh)}" y="${f(-615.5*kv)}" width="${f(W)}" height="${f(Hh)}" preserveAspectRatio="none"/>`; }
+      s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a"/><image href="assets/island-ring.webp?v=2026112823y" opacity=".70" x="${f(-626.5*kh)}" y="${f(-615.5*kv)}" width="${f(W)}" height="${f(Hh)}" preserveAspectRatio="none"/>`; }
     s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a" opacity="0" clip-path="url(#khIsl)"/>`;
     const leaf=(x,y,r,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="#1f4a14" stroke-width="2.2"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.3)}" r="${f(r*.45)}" fill="#b6e66a" opacity=".55"/>`;
     const fol=(x,y,sg)=>`<g>`+`<path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#5a3a1c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#8a5a2c" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`+[[-20,28,26,'#4fa83a'],[-58,6,24,'#5fba44'],[-30,-6,22,'#3f9632'],[-78,34,20,'#4fa83a'],[4,-4,20,'#5fba44'],[-46,50,18,'#3f9632']].map(([dx,dy,r,c])=>leaf(x+sg*dx,y+dy,r,c)).join('')+`</g>`;
