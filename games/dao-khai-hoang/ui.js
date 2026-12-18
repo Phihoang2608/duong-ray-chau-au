@@ -16,7 +16,7 @@ const KHUI=(()=>{
       font-family:"KhFont","Baloo 2",Arial,sans-serif!important;
     }
     #kh#kh #khd .kh-robber-layer.rjump{animation:kh-safe-robber-arrival .28s ease-out both!important}
-    @keyframes kh-safe-robber-arrival{from{opacity:0}to{opacity:1}}
+    @keyframes kh-safe-robber-arrival{from{opacity:.8}to{opacity:1}}
     @media(prefers-reduced-motion:reduce){#kh#kh #khd .kh-robber-layer.rjump{animation:none!important}}
   `;
   document.head.appendChild(fontStyle);
@@ -84,62 +84,82 @@ const KHUI=(()=>{
   // Chỉ hiện vị trí xây hợp lệ và đủ vật liệu; bảng công thức vẫn là lối tắt lọc.
   function buildReady(S,ME){ const P=ME>=0?S.P[ME]:null, main=!!P&&S.turn===ME&&S.phase==='play'&&S.step==='main'&&!S.offer;
     return {road:main&&P.roads>0&&(S.free>0||KH.canPay(P,KH_COST.road)),town:main&&P.towns>0&&KH.canPay(P,KH_COST.town),city:main&&P.cities>0&&KH.canPay(P,KH_COST.city)}; }
+  // Choose one collision-free layout for the blocked tile and its number.
+  function robberPosition(S,h){
+    const H=KH.HEX,V=KH.V,E=KH.E,cx=X(H[h].x),cy=X(H[h].y),numbered=!!S.hex[h].num;
+    const rect=(x,y,w,t)=>[x-w,y-t,x+w,y+t];
+    const cross=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+    const inside=(x,y,r)=>Math.abs(x)<=r*.866&&Math.abs(y)+Math.abs(x)*.577<=r;
+    const circleRect=(b,x,y,r)=>Math.hypot(x-Math.max(b[0],Math.min(x,b[2])),y-Math.max(b[1],Math.min(y,b[3])))<r;
+    // Exact projected bounds of house/city art, including 7% high contrast, glow and clearance.
+    const houses=V.flatMap((v,i)=>{const o=S.vo[i];if(!o)return [];const x=X(v.x)-cx,y=X(v.y)-cy;return [[x-(o.city?35:23),y-(o.city?43:29),x+(o.city?35:23),y+(o.city?29:21)]];});
+    // Roads use rotated sprite bounds, not a wide bounding box.
+    const roads=E.flatMap((e,i)=>{if(S.eo[i]<0)return [];const a=V[e.a],b=V[e.b],dx=X(b.x-a.x),dy=X(b.y-a.y),len=Math.hypot(dx,dy),w=Math.min(len-14,46);return [{x:X((a.x+b.x)/2)-cx,y:X((a.y+b.y)/2)-cy,u:dx/len,v:dy/len,w:w*.55+2,t:w*.26+3}];});
+    const roadRect=(b,o)=>{
+      const x=(b[0]+b[2])/2-o.x,y=(b[1]+b[3])/2-o.y,hw=(b[2]-b[0])/2,hh=(b[3]-b[1])/2,u=Math.abs(o.u),v=Math.abs(o.v);
+      return Math.abs(x)<hw+o.w*u+o.t*v&&Math.abs(y)<hh+o.w*v+o.t*u&&Math.abs(x*o.u+y*o.v)<o.w+hw*u+hh*v&&Math.abs(-x*o.v+y*o.u)<o.t+hw*v+hh*u;
+    };
+    const roadCircle=(x,y,r,o)=>{const dx=x-o.x,dy=y-o.y,a=dx*o.u+dy*o.v,b=-dx*o.v+dy*o.u;return Math.hypot(Math.max(0,Math.abs(a)-o.w),Math.max(0,Math.abs(b)-o.t))<r;};
+    const others=H.flatMap((v,i)=>i!==h&&S.hex[i].num?[[X(v.x)-cx+1.5,X(v.y)-cy+2,24]]:[]);
+    const portBounds=KH.PORT_E.flatMap(i=>{const e=E[i],a=V[e.a],b=V[e.b],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(mx,my),ux=mx/L,uy=my/L,px=X(mx+ux*1.08)-cx,py=X(my+uy*1.08)-cy;return [[px-24,py-43,px+24,py+16],rect(px+ux*43,py+uy*43,31,20)];});
+    const freeRect=b=>!portBounds.some(o=>cross(b,o))&&!houses.some(o=>cross(b,o))&&!roads.some(o=>roadRect(b,o))&&!others.some(([x,y,r])=>circleRect(b,x,y,r));
+    const freeCircle=(x,y,r)=>!houses.some(b=>circleRect(b,x,y,r))&&!roads.some(o=>roadCircle(x,y,r,o))&&!others.some(([a,b,t])=>Math.hypot(x-a,y-b)<r+t);
+    const rb=(x,y,z)=>rect(x,y,25*z+1.5,37*z+1.5);
+    const wholly=(b,r)=>inside(b[0],b[1],r)&&inside(b[0],b[3],r)&&inside(b[2],b[1],r)&&inside(b[2],b[3],r);
+    const tokenOptions=[];
+    if(numbered){
+      for(const scale of [1,.9,.82,.74,.68]){
+        const r=22.5*scale;
+        for(let y=-36;y<=36;y+=3)for(let x=-36;x<=36;x+=3){
+          if(!inside(x,y,R-r*.8)||!freeCircle(x+1.5*scale,y+2*scale,r))continue;
+          tokenOptions.push({x,y,scale,r,score:Math.hypot(x,y)+(1-scale)*55});
+        }
+      }
+      tokenOptions.sort((a,b)=>a.score-b.score);
+    }else tokenOptions.push({x:0,y:0,scale:1,r:0,score:0});
+    const pair=(b,t)=>!numbered||!circleRect(b,t.x+1.5*t.scale,t.y+2*t.scale,t.r+2);
+    const make=(x,y,z,t,external=false)=>({x:cx+x,y:cy+y+15*z,z,tx:cx+t.x,ty:cy+t.y,ts:t.scale,external});
+    // Try full-sized robber first. Move the number token just enough to fit both.
+    for(const z of (numbered?[1.02,.96,.90,.84,.78,.72]:[1.224,1.12,1.02,.96,.90,.84,.78,.72])){
+      let best=null;
+      for(let y=-42;y<=42;y+=3)for(let x=-42;x<=42;x+=3){
+        if(!inside(x,y,R+1))continue;
+        const b=rb(x,y,z);if(!wholly(b,R+20)||!freeRect(b))continue;
+        const t=tokenOptions.find(t=>pair(b,t));if(!t)continue;
+        const score=Math.hypot(x,y)*.55+t.score+Math.max(0,Math.abs(y)-18)*.2;
+        if(!best||score<best.score)best={x,y,t,score};
+      }
+      if(best)return make(best.x,best.y,z,best.t);
+    }
+    // No usable space inside the tile: move the full-size figure into a safe
+    // nearby gap and connect it to the blocked hex. Never hide or shrink to a speck.
+    const t=tokenOptions[0]||{x:0,y:0,scale:.74,r:17,score:0};
+    const z=.96;
+    for(let rad=6;rad<=720;rad+=6){
+      const n=Math.max(8,Math.ceil(rad*Math.PI/3));
+      for(let i=0;i<n;i++){
+        const ang=i*2*Math.PI/n,x=Math.round(rad*Math.cos(ang)),y=Math.round(rad*Math.sin(ang));
+        if(cx+x<-342||cx+x>342||cy+y<-315||cy+y>315)continue;
+        const b=rb(x,y,z);
+        if(freeRect(b)&&pair(b,t))return make(x,y,z,t,true);
+      }
+    }
+    // Last-resort reserved corner marker; this location is beyond all board pieces.
+    return make(-340-cx,-315-cy,z,t,true);
+  }
   function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s=''; const ready=buildReady(S,ME), show=k=>ready[k]&&(!mode||mode===k||(k==='road'&&S.free>0));
     if (ev&&ev.k==='roll'){ const sum=ev.d[0]+ev.d[1]; S.hex.forEach((h,i)=>{ if(h.num===sum) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-3)}" class="hot ${i===S.robber?'blocked':''}"/>`; }); }
     if (my && S.step==='robber' && robH==null) S.hex.forEach((h,i)=>{ if(i!==S.robber) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-4)}" class="pickh" data-h="${i}"/>`; });
     if (robH!=null) s+=`<polygon points="${A.hexPts(X(H[robH].x),X(H[robH].y),R-4)}" class="pickh on"/>`;
-    // Layer order: blocked terrain, robber, number token, then roads/buildings and tap markers.
-    { const blocked=S.robber, tile=S.hex[blocked], ctr=H[blocked];
-      const pos=h=>{
-        const cx=X(H[h].x),cy=X(H[h].y), numbered=!!S.hex[h].num;
-        // Preserve the old per-tile scale as a reference: the new target is 120%.
-        const houses=V.flatMap((v,i)=>{const o=S.vo[i];if(!o)return [];const x=X(v.x)-cx,y=X(v.y)-cy;return Math.abs(x)<R*2&&Math.abs(y)<R*2?[[x-(o.city?32:21),y-(o.city?40:26),x+(o.city?32:21),y+(o.city?25:18)]]:[];});
-        const oldObs=numbered?[...houses,[-21,-21,22,24]]:houses;
-        const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-        const inside=(x,y,r=R)=>Math.abs(x)<=r*.866&&Math.abs(y)<=r-Math.abs(x)*.577;
-        const corners=b=>[[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]];
-        let oldBest=null;
-        for(const z of [1.02,.94,.86,.78,.70,.62,.54]){
-          for(let dy=-24;dy<=48;dy+=3)for(let dx=-39;dx<=39;dx+=3){
-            const b=[dx-23*z-2,dy-50*z-2,dx+23*z+2,dy+20*z+2];
-            if(!corners(b).every(([x,y])=>inside(x,y)))continue;
-            const overlap=oldObs.reduce((sum,o)=>sum+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
-            const score=overlap*1000+(1.02-z)*900+Math.hypot(dx-(numbered?24:0),dy-20);
-            if(!oldBest||score<oldBest.score)oldBest={score,z};
-          }
-        }
-        const target=Math.round((oldBest?.z||.54)*1200)/1000;
-        // Extra clearance includes sprite shadows and the optional high-contrast scale.
-        const solid=houses.map(b=>[b[0]-3,b[1]-3,b[2]+3,b[3]+3]);
-        const tokens=H.flatMap((v,i)=>S.hex[i].num?[[X(v.x)-cx+1.5,X(v.y)-cy+2,24]]:[]).filter(([x,y])=>Math.abs(x)<R*2&&Math.abs(y)<R*2);
-        const hitsToken=(b,[x,y,r])=>Math.hypot(x-Math.max(b[0],Math.min(x,b[2])),y-Math.max(b[1],Math.min(y,b[3])))<r;
-        // Keep the figure's visual center in this hex, allow a little safe overhang,
-        // and never accept an overlapping house or number token just to keep it large.
-        for(let k=0;k<=27;k++){
-          const z=Math.round((target-k*.04)*1000)/1000;
-          if(z<.16)break;
-          let best=null;
-          for(let dy=-36;dy<=72;dy+=3)for(let dx=-48;dx<=48;dx+=3){
-            if(!inside(dx,dy-15*z,R+2))continue;
-            const b=[dx-25*z-2,dy-53*z-2,dx+25*z+2,dy+22*z+2];
-            if(!corners(b).every(([x,y])=>inside(x,y,R+24)))continue;
-            if(solid.some(o=>intersects(b,o))||tokens.some(o=>hitsToken(b,o)))continue;
-            const beyond=corners(b).reduce((s,[x,y])=>s+Math.max(0,Math.abs(x)/.866-R,Math.abs(y)+Math.abs(x)*.577-R),0);
-            const score=beyond*2+Math.hypot(dx-(numbered?24:0),dy-20);
-            if(!best||score<best.score)best={score,p:[cx+dx,cy+dy,z]};
-          }
-          if(best)return best.p;
-        }
-        // Extremely crowded tiles: use a small safe marker rather than cover a house.
-        return null;
-      };
-      const layoutKey=blocked+'|'+S.vo.map(o=>o?(o.city?'c':'h'):'-').join('')+'|'+S.hex.map(h=>h.num?'1':'0').join('');
-      if(layoutKey!==robberLayoutKey){robberLayout=pos(blocked);robberLayoutKey=layoutKey;}
-      const np=robberLayout, mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
-      s+=`<polygon points="${A.hexPts(X(ctr.x),X(ctr.y),R-2)}" class="rdim" pointer-events="none"><title>Ô bị tên cướp chặn</title></polygon>`;
-      if(np)s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none">${A.robber(np[0],np[1],np[2])}</g>`;
-      if(tile.num)s+=`<g class="kh-blocked-token" pointer-events="none">${A.token(X(ctr.x),X(ctr.y),tile.num)}</g>`;
-      prevRob=blocked; }
+    // Blocked terrain and its optional leader are below the buildings; the
+    // robber and number are drawn last, in a free position calculated from all pieces.
+    const blocked=S.robber,tile=S.hex[blocked],ctr=H[blocked],cx=X(ctr.x),cy=X(ctr.y);
+    const layoutKey=blocked+'|'+S.vo.map(o=>o?(o.city?'c':'h'):'-').join('')+'|'+S.eo.map(o=>o>=0?'1':'0').join('')+'|'+S.hex.map(h=>h.num?'1':'0').join('');
+    if(layoutKey!==robberLayoutKey){robberLayout=robberPosition(S,blocked);robberLayoutKey=layoutKey;}
+    const np=robberLayout,mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
+    s+=`<polygon points="${A.hexPts(cx,cy,R-2)}" class="rdim" pointer-events="none"><title>Ô bị tên cướp chặn</title></polygon>`;
+    if(np.external){const py=np.y-15*np.z; s+=`<g class="kh-robber-link" pointer-events="none"><line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(np.x)}" y2="${f1(py)}" stroke="#392415" stroke-width="4" stroke-linecap="round"/><line x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(np.x)}" y2="${f1(py)}" stroke="#fff0b8" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/></g>`;}
+    prevRob=blocked;
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
     if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||show('road');
       if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b], mx=X((a.x+b.x)/2), my=X((a.y+b.y)/2), dx=X(b.x-a.x),dy=X(b.y-a.y), len=Math.hypot(dx,dy)||1; s+=`<line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="spot kh-road-guide" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.76+b.x*.24))}" y1="${f1(X(a.y*.76+b.y*.24))}" x2="${f1(X(a.x*.24+b.x*.76))}" y2="${f1(X(a.y*.24+b.y*.76))}" class="ehit" data-e="${i}"/><circle class="kh-build-mark kh-road-mark" cx="${mx}" cy="${my}" r="9" data-e="${i}" style="--pc:${PC[ME]}"><title>Xây đường</title></circle><path class="kh-build-glyph" d="M${mx-dx/len*5} ${my-dy/len*5} L${mx+dx/len*5} ${my+dy/len*5}"/>`; } }); }
@@ -148,10 +168,12 @@ const KHUI=(()=>{
       if (fresh) s+=[0,1,2,3,4,5].map(k=>`<circle class="dust" style="--dx:${Math.cos(k)*22}px;--dy:${Math.sin(k)*10}px" cx="${X(v.x)}" cy="${X(v.y)+8}" r="4"/>`).join(''); });
     if (my&&S.phase==='play'&&S.step==='main'&&!S.offer&&ME>=0){ const Pm=S.P[ME];
       KH.PORT_E.forEach((e,i)=>{ const E0=E[e]; if(![E0.a,E0.b].some(v=>S.vo[v]&&S.vo[v].p===ME)) return; const t=S.ports[i]; const ok=t>=0?Pm.res[t]>=2:Pm.res.some(x=>x>=3); if(!ok) return;
-        const a=V[E0.a], b=V[E0.b], mx=(a.x+b.x)/2, my2=(a.y+b.y)/2, L=Math.hypot(mx,my2), px=(mx+mx/L*1.32)*R, py=(my2+my2/L*1.32)*R, ang=Math.atan2(my2,mx), cx=px+Math.cos(ang)*43, cy=py+Math.sin(ang)*43;
+        const a=V[E0.a], b=V[E0.b], mx=(a.x+b.x)/2, my2=(a.y+b.y)/2, L=Math.hypot(mx,my2), px=(mx+mx/L*1.08)*R, py=(my2+my2/L*1.08)*R, ang=Math.atan2(my2,mx), cx=px+Math.cos(ang)*43, cy=py+Math.sin(ang)*43;
         s+=`<g class="pglow" data-port="${i}" style="cursor:pointer"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" class="pgr"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" class="pgh"/><title>Đổi tài nguyên qua ngân hàng</title></g>`; }); }
     if (my){ const wantTown=(S.phase==='setup'&&S.step==='town')||show('town');
       if (wantTown) V.forEach((v,i)=>{ if(KH.townOK(S,ME,i)) s+=`<g data-v="${i}" style="cursor:pointer"><circle cx="${X(v.x)}" cy="${X(v.y)}" r="24" class="vhit"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="11" class="kh-build-mark" style="--pc:${PC[ME]}"/><path class="kh-build-glyph" d="M${X(v.x)-5} ${X(v.y)} h10 M${X(v.x)} ${X(v.y)-5} v10"/><title>Xây nhà</title></g>`; }); }
+    if(tile.num)s+=`<g class="kh-blocked-token" transform="translate(${f1(np.tx)} ${f1(np.ty)}) scale(${np.ts})" pointer-events="none">${A.token(0,0,tile.num)}</g>`;
+    s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none"><title>Tên cướp${tile.num?' · ô số '+tile.num:''}</title>${A.robber(np.x,np.y,np.z)}</g>`;
     return s; }
   // Hiệu ứng tài nguyên chỉ đọc số lá thực tế từ ev.got.
   function prodTarget(seat){
@@ -306,6 +328,11 @@ const KHUI=(()=>{
       }); tipInit(); zoomInit(); fit(); setTimeout(fit,300); root.addEventListener('change',onChange); }
     lastArgs=[S,ME,api]; const sig=S.hex.map(h=>h.res+'.'+h.num).join()+S.ports.join()+(window.KH_LITE?'L':'F');
     if (sig!==boardSig){ boardSig=sig; root.querySelector('#khs').innerHTML=A.board(S,VB); }
+    // The blocked tile has a relocated number in the dynamic SVG. Never show
+    // a second copy at the original position underneath it.
+    { const sourceTokens=[...root.querySelector('#khs').children].filter(el=>el.classList.contains('tok'));let ti=0;
+      S.hex.forEach((h,i)=>{if(h.num){const el=sourceTokens[ti++];if(el)el.style.visibility=i===S.robber?'hidden':'';}}); }
+
     if(!window.__khLT) window.__khLT={v:null}; { const nm=S.turn===ME&&S.phase!=='over'&&ME>=0; if(nm&&window.__khLT.v===false&&root){ try{SFX.pop&&SFX.pop();}catch(e){} } window.__khLT.v=nm; }
     const t=api.now(), my=S.turn===ME&&S.phase!=='over', P=ME>=0?S.P[ME]:null, main=my&&S.phase==='play'&&S.step==='main'&&!S.offer;
     if(pendingOffer){const p=pendingOffer, ev=S.ev; if(p.game!==S.t0||p.seat!==ME||S.offer&&S.offer.from===ME||ev&&ev.n!==p.ev&&ev.seat===ME&&['offer','trade'].includes(ev.k)){pendingOffer=null;clearTimeout(pendingOfferTimer);TG=[0,0,0,0,0];TW=[0,0,0,0,0];tradeError='';}}
