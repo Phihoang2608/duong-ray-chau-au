@@ -127,12 +127,12 @@ const KHUI=(()=>{
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stillHere=()=>root&&root.isConnected!==false&&lastArgs&&lastArgs[0].t0===gameStart;
     const colors=['#609346','#bd6540','#8fae59','#daba54','#91a5b6'];let ding=false;
-    const landed=(job,target)=>{prodReceipt(job.seat,job.n,target);if(job.seat===ME&&!ding){ding=true;try{SFX.ding&&SFX.ding();}catch(_){}}};
+    const landed=(job,target)=>{prodReceipt(job.seat,job.n,target);if(target){const el=document.createElement('div');el.className='kh-prod-receipt';el.textContent='+'+job.n+' '+KH_RES[job.res];const lane=jobs.filter(j=>j.seat===job.seat).indexOf(job);Object.assign(el.style,{left:Math.max(55,Math.min(innerWidth-55,target.x))+'px',top:Math.max(18,target.y-24-(lane%4)*23)+'px'});document.body.appendChild(el);setTimeout(()=>el.remove(),1900);}if(job.seat===ME&&!ding){ding=true;try{SFX.ding&&SFX.ding();}catch(_){}}};
     setTimeout(()=>{
       if(!stillHere())return;
       if(reduced){jobs.forEach(job=>landed(job,prodTarget(job.seat)));return;}
       // Một ánh sáng nhỏ cho mỗi ô sản xuất, xuất hiện sau khi xúc xắc đã dừng.
-      if(!window.KH_LITE)activeHex.forEach(hi=>{const H=KH.HEX[hi],p=svgPt(X(H.x),X(H.y));if(!p)return;const g=document.createElement('div');g.className='kh-prod-tile';const m=root.querySelector('#khd').getScreenCTM(),size=Math.max(20,R*Math.abs(m.a)*1.65);Object.assign(g.style,{left:(p.left+10)+'px',top:(p.top+10)+'px',width:size+'px',height:size+'px'});g.style.setProperty('--wc',colors[S.hex[hi].res]);document.body.appendChild(g);setTimeout(()=>g.remove(),820);});
+      activeHex.forEach(hi=>{const H=KH.HEX[hi],p=svgPt(X(H.x),X(H.y));if(!p)return;const g=document.createElement('div');g.className='kh-prod-tile';const m=root.querySelector('#khd').getScreenCTM(),size=Math.max(20,R*Math.abs(m.a)*1.65);Object.assign(g.style,{left:(p.left+10)+'px',top:(p.top+10)+'px',width:size+'px',height:size+'px'});g.style.setProperty('--wc',colors[S.hex[hi].res]);document.body.appendChild(g);setTimeout(()=>g.remove(),1550);});
       const seats=[...new Set(jobs.map(j=>j.seat))];let begin=null;
       const cleanup=()=>jobs.forEach(j=>{if(j.el)j.el.remove();});
       const frame=now=>{
@@ -141,21 +141,21 @@ const KHUI=(()=>{
         const targets=new Map(seats.map(seat=>[seat,prodTarget(seat)]));let pending=false;
         for(let i=0;i<jobs.length;i++){
           const j=jobs[i];if(j.done)continue;
-          const delay=Math.min(i*75,450);if(now-begin<delay){pending=true;continue;}
+          const delay=850+Math.min(i*180,900);if(now-begin<delay){pending=true;continue;}
           const target=targets.get(j.seat);
           if(!target){if(j.el)j.el.remove();j.done=true;landed(j,null);continue;}
           if(!j.el){
             const H=KH.HEX[j.hi],p=svgPt(X(H.x),X(H.y));if(!p){j.done=true;landed(j,target);continue;}
             j.x=p.left+10;j.y=p.top+10;j.start=now;
-            const dist=Math.hypot(target.x-j.x,target.y-j.y);j.duration=Math.min(760,Math.max(500,480+dist*.38));
+            const dist=Math.hypot(target.x-j.x,target.y-j.y);j.duration=Math.min(2400,Math.max(1600,1450+dist*1.1));
             j.el=document.createElement('div');j.el.className='kh-prod-flight';j.el.setAttribute('aria-hidden','true');
-            j.el.innerHTML='<img src="assets/ic-'+j.res+'.webp?v=2026112823y" alt="">';document.body.appendChild(j.el);
+            j.el.innerHTML='<img src="assets/ic-'+j.res+'.webp?v=2026112823y" alt=""><b>+'+j.n+'</b>';document.body.appendChild(j.el);
           }
           const t=Math.min(1,(now-j.start)/j.duration), q=t*t*(3-2*t), z=1-q, dx=target.x-j.x,dy=target.y-j.y,len=Math.max(1,Math.hypot(dx,dy));
           const bend=Math.min(62,Math.max(14,len*.16))*(i%2===0?1:-1),nx=-dy/len*bend,ny=dx/len*bend;
           const x=z*z*z*j.x+3*z*z*q*(j.x+dx*.23+nx)+3*z*q*q*(j.x+dx*.78+nx)+q*q*q*target.x;
           const y=z*z*z*j.y+3*z*z*q*(j.y+dy*.23+ny)+3*z*q*q*(j.y+dy*.78+ny)+q*q*q*target.y;
-          const scale=t<.18?.65+t/.18*.45:1.1-(t-.18)/.82*.68, alpha=Math.min(1,t/.08,Math.max(0,(1-t)/.13));
+          const scale=t<.18?.65+t/.18*.45:1.1-(t-.18)/.82*.68, alpha=Math.min(1,t/.08,Math.max(0,(1-t)/.05));
           j.el.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(-50%,-50%) scale(${scale.toFixed(3)})`;
           j.el.style.opacity=String(alpha);
           if(t>=1){j.el.remove();j.done=true;landed(j,target);}else pending=true;
