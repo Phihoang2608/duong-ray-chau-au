@@ -71,23 +71,50 @@ const KHUI=(()=>{
     { const blocked=S.robber, tile=S.hex[blocked], ctr=H[blocked];
       const pos=h=>{
         const cx=X(H[h].x),cy=X(H[h].y), numbered=!!S.hex[h].num;
-        const obstacles=V.flatMap((v,i)=>{const o=S.vo[i];if(!o)return [];const x=X(v.x)-cx,y=X(v.y)-cy;return Math.abs(x)<R*2&&Math.abs(y)<R*2?[[x-(o.city?32:21),y-(o.city?40:26),x+(o.city?32:21),y+(o.city?25:18)]]:[];});
-        if(numbered)obstacles.push([-21,-21,22,24]);
-        let best=null;
+        // Preserve the old per-tile scale as a reference: the new target is 120%.
+        const houses=V.flatMap((v,i)=>{const o=S.vo[i];if(!o)return [];const x=X(v.x)-cx,y=X(v.y)-cy;return Math.abs(x)<R*2&&Math.abs(y)<R*2?[[x-(o.city?32:21),y-(o.city?40:26),x+(o.city?32:21),y+(o.city?25:18)]]:[];});
+        const oldObs=numbered?[...houses,[-21,-21,22,24]]:houses;
+        const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+        const inside=(x,y,r=R)=>Math.abs(x)<=r*.866&&Math.abs(y)<=r-Math.abs(x)*.577;
+        const corners=b=>[[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]];
+        let oldBest=null;
         for(const z of [1.02,.94,.86,.78,.70,.62,.54]){
           for(let dy=-24;dy<=48;dy+=3)for(let dx=-39;dx<=39;dx+=3){
             const b=[dx-23*z-2,dy-50*z-2,dx+23*z+2,dy+20*z+2];
-            if(![[b[0],b[1]],[b[0],b[3]],[b[2],b[1]],[b[2],b[3]]].every(([x,y])=>Math.abs(x)<=R*.866&&Math.abs(y)<=R-Math.abs(x)*.577))continue;
-            const overlap=obstacles.reduce((sum,o)=>sum+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
+            if(!corners(b).every(([x,y])=>inside(x,y)))continue;
+            const overlap=oldObs.reduce((sum,o)=>sum+Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0]))*Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1])),0);
             const score=overlap*1000+(1.02-z)*900+Math.hypot(dx-(numbered?24:0),dy-20);
-            if(!best||score<best.score)best={score,p:[cx+dx,cy+dy,z]};
+            if(!oldBest||score<oldBest.score)oldBest={score,z};
           }
         }
-        return best?best.p:[cx,cy+12,.54];
+        const target=Math.round((oldBest?.z||.54)*1200)/1000;
+        // Extra clearance includes sprite shadows and the optional high-contrast scale.
+        const solid=houses.map(b=>[b[0]-3,b[1]-3,b[2]+3,b[3]+3]);
+        const tokens=H.flatMap((v,i)=>S.hex[i].num?[[X(v.x)-cx+1.5,X(v.y)-cy+2,24]]:[]).filter(([x,y])=>Math.abs(x)<R*2&&Math.abs(y)<R*2);
+        const hitsToken=(b,[x,y,r])=>Math.hypot(x-Math.max(b[0],Math.min(x,b[2])),y-Math.max(b[1],Math.min(y,b[3])))<r;
+        // Keep the figure's visual center in this hex, allow a little safe overhang,
+        // and never accept an overlapping house or number token just to keep it large.
+        for(let k=0;k<=27;k++){
+          const z=Math.round((target-k*.04)*1000)/1000;
+          if(z<.16)break;
+          let best=null;
+          for(let dy=-36;dy<=72;dy+=3)for(let dx=-48;dx<=48;dx+=3){
+            if(!inside(dx,dy-15*z,R+2))continue;
+            const b=[dx-25*z-2,dy-53*z-2,dx+25*z+2,dy+22*z+2];
+            if(!corners(b).every(([x,y])=>inside(x,y,R+24)))continue;
+            if(solid.some(o=>intersects(b,o))||tokens.some(o=>hitsToken(b,o)))continue;
+            const beyond=corners(b).reduce((s,[x,y])=>s+Math.max(0,Math.abs(x)/.866-R,Math.abs(y)+Math.abs(x)*.577-R),0);
+            const score=beyond*2+Math.hypot(dx-(numbered?24:0),dy-20);
+            if(!best||score<best.score)best={score,p:[cx+dx,cy+dy,z]};
+          }
+          if(best)return best.p;
+        }
+        // Extremely crowded tiles: use a small safe marker rather than cover a house.
+        return null;
       };
-      const np=pos(blocked), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked, op=mv?pos(prevRob):np;
-      s+=`<polygon points="${A.hexPts(X(ctr.x),X(ctr.y),R-2)}" class="rdim" pointer-events="none"/>`;
-      s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1],np[2])}</g>`;
+      const np=pos(blocked), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
+      s+=`<polygon points="${A.hexPts(X(ctr.x),X(ctr.y),R-2)}" class="rdim" pointer-events="none"><title>Ô bị tên cướp chặn</title></polygon>`;
+      if(np)s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none">${A.robber(np[0],np[1],np[2])}</g>`;
       if(tile.num)s+=`<g class="kh-blocked-token" pointer-events="none">${A.token(X(ctr.x),X(ctr.y),tile.num)}</g>`;
       prevRob=blocked; }
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
