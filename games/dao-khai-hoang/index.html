@@ -55,8 +55,8 @@ window.KH_FX=(function(){const d=document.documentElement;
  function toggle(){const n=mode()==='lite'?'full':'lite';try{localStorage.setItem('kh-fx',n);}catch(e){} return apply();}
  apply(); return {mode,apply,toggle};})();
 </script>
-<script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout11"></script>
+<script src="art.js?v=20261218layout3"></script>
+<script src="ui.js?v=20261218layout12"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1510,6 +1510,21 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!imp
 #kh .kh-ref-action:disabled{background:#5b4534!important;color:#b8a187!important;border-color:#786049!important;box-shadow:none!important}
 @media(hover:hover){#kh .hov .tbar>:is(.bm,.kend,.kundo,.kh-action-small):hover:not(:disabled){filter:brightness(1.1)!important}}
 @media(prefers-reduced-motion:reduce){#kh .kh-dice-dock.rolling .kh-die-slot{animation:none!important}#kh .hov .tbar>*{transition:none!important}}
+
+/* Ô bị cướp: làm tối riêng mặt đất, giữ số và công trình ở lớp trên cùng. */
+#kh #khd .rdim{fill:#100c09!important;fill-opacity:.46;stroke:#3b241a;stroke-width:2.6;stroke-dasharray:6 3;opacity:1!important;animation:none!important;pointer-events:none}
+#kh.kh-high-contrast #khd .rdim{fill-opacity:.55;stroke:#231b15}
+#kh #khd .kh-robber-layer{pointer-events:none}
+#kh #khd .kh-robber{filter:drop-shadow(0 0 1.1px #fff1ce) drop-shadow(0 2px 2px #080604)!important}
+#kh #khd .kh-blocked-token .kh-token-number{font:900 22px/1 Arial,"KhFont",sans-serif!important;fill:#21170e!important;stroke:none!important;animation:none!important;opacity:1!important;paint-order:normal}
+#kh #khd .kh-blocked-token .kh-token-number.hot{fill:#c51e24!important}
+#kh #khd .kh-blocked-token .kh-token-face{transform-box:fill-box;transform-origin:center}
+#kh.kh-high-contrast #khd .kh-blocked-token .kh-token-face{transform:scale(1.08)}
+#kh.kh-high-contrast #khd .kh-blocked-token .kh-token-disc{stroke-width:3.2;fill:#fffdf5}
+#kh.kh-high-contrast #khd .kh-blocked-token .kh-token-hot .kh-token-disc{fill:#fff0e8;stroke:#a81920}
+#kh #khd .kh-robber-layer.rjump{animation:kh-robber-hop .72s cubic-bezier(.2,.65,.25,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes kh-robber-hop{0%{transform:translate(var(--dx),var(--dy))}43%{transform:translate(calc(var(--dx)*.42),calc(var(--dy)*.42 - 28px))}81%{transform:translate(0,1px) scale(1.03,.95)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#kh #khd .kh-robber-layer.rjump{animation:none!important}}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',

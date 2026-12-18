@@ -108,7 +108,7 @@ const KHART=(()=>{
   // ---------- toàn bàn cờ tĩnh ----------
   function board(S,box){ const H=KH.HEX, V=KH.V, E=KH.E; const {minX,minY,w,h}=box;
     let s=`<defs>${defs()}${H.map((hx,i)=>`<clipPath id="khc${i}"><polygon points="${hexPts(hx.x*R,hx.y*R,R)}"/></clipPath>`).join('')}<clipPath id="khIsl"><polygon points="${island()}"/></clipPath></defs>`;
-    s+=`<rect x="${minX-500}" y="${minY-200}" width="${w+1000}" height="${h+400}" class="kh-sea" fill="#4d7380"/>`;
+    s+=`<rect x="${minX-500}" y="${minY-200}" width="${w+1000}" height="${h+400}" class="kh-sea" fill="url(#khSea)"/>`;
     { const Ri=4.3*R, kh=Ri/496.5, kv=.866*Ri/407.5, W=1254*kh, Hh=1254*kv; // đảo nền: lót cát + vành bãi cát vẽ sẵn
       s+=`<polygon points="${island(4.35/4.85)}" fill="#e9bf7c"/><image href="assets/island-ring.webp?v=2026112823y" x="${f(-626.5*kh)}" y="${f(-615.5*kv)}" width="${f(W)}" height="${f(Hh)}" preserveAspectRatio="none"/>`; }
     s+=`<polygon points="${island(4.35/4.85)}" fill="#e9bf7c" opacity="0" clip-path="url(#khIsl)"/>`;
@@ -190,5 +190,5 @@ const KHART=(()=>{
 
   function devBack(){ return `<svg viewBox="0 0 70 102.4" class="rcard"><image href="assets/card-back.webp?v=2026112823y" x="0" y="0" width="70" height="102.4"/></svg>`; }
   function medal(k){ return `<img class="mdl" src="assets/award-${k==='road'?'road':'army'}.webp?v=2026112823y" alt="">`; }
-  return {R,board,house,road,robber,die,resCard,devCard,devBack,medal,resMini,hexPts,shade,RC};
+  return {R,board,house,road,robber,token,die,resCard,devCard,devBack,medal,resMini,hexPts,shade,RC};
 })();

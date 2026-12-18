@@ -55,20 +55,24 @@ const KHUI=(()=>{
   // Chỉ hiện vị trí xây hợp lệ và đủ vật liệu; bảng công thức vẫn là lối tắt lọc.
   function buildReady(S,ME){ const P=ME>=0?S.P[ME]:null, main=!!P&&S.turn===ME&&S.phase==='play'&&S.step==='main'&&!S.offer;
     return {road:main&&P.roads>0&&(S.free>0||KH.canPay(P,KH_COST.road)),town:main&&P.towns>0&&KH.canPay(P,KH_COST.town),city:main&&P.cities>0&&KH.canPay(P,KH_COST.city)}; }
-  function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s='', robG=''; const ready=buildReady(S,ME), show=k=>ready[k]&&(!mode||mode===k||(k==='road'&&S.free>0));
+  function dynSVG(S,ME,ev){ const H=KH.HEX, V=KH.V, E=KH.E, my=S.turn===ME&&S.phase!=='over'; let s=''; const ready=buildReady(S,ME), show=k=>ready[k]&&(!mode||mode===k||(k==='road'&&S.free>0));
     if (ev&&ev.k==='roll'){ const sum=ev.d[0]+ev.d[1]; S.hex.forEach((h,i)=>{ if(h.num===sum) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-3)}" class="hot ${i===S.robber?'blocked':''}"/>`; }); }
     if (my && S.step==='robber' && robH==null) S.hex.forEach((h,i)=>{ if(i!==S.robber) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-4)}" class="pickh" data-h="${i}"/>`; });
     if (robH!=null) s+=`<polygon points="${A.hexPts(X(H[robH].x),X(H[robH].y),R-4)}" class="pickh on"/>`;
-    { const pos=h=>[X(H[h].x)+(S.hex[h].num?R*.64:0),X(H[h].y)+(S.hex[h].num?R*.32:R*.14)], np=pos(S.robber), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==S.robber, op=mv?pos(prevRob):np;
-      s+=`<polygon points="${A.hexPts(X(H[S.robber].x),X(H[S.robber].y),R-2)}" class="rdim ${mv?'fresh':''}" pointer-events="none"/>`;
-      robG=`<g class="${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1],S.hex[S.robber].num ? .60 : .8)}</g>`; prevRob=S.robber; }
+    // Layer order: blocked terrain, robber, number token, then roads/buildings and tap markers.
+    { const blocked=S.robber, tile=S.hex[blocked], ctr=H[blocked];
+      const pos=h=>[X(H[h].x)+(S.hex[h].num?R*.62:0),X(H[h].y)+(S.hex[h].num?R*.32:R*.20)];
+      const np=pos(blocked), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked, op=mv?pos(prevRob):np;
+      s+=`<polygon points="${A.hexPts(X(ctr.x),X(ctr.y),R-2)}" class="rdim" pointer-events="none"/>`;
+      s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1],tile.num?.96:1.12)}</g>`;
+      if(tile.num)s+=`<g class="kh-blocked-token" pointer-events="none">${A.token(X(ctr.x),X(ctr.y),tile.num)}</g>`;
+      prevRob=blocked; }
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
     if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||show('road');
       if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b], mx=X((a.x+b.x)/2), my=X((a.y+b.y)/2), dx=X(b.x-a.x),dy=X(b.y-a.y), len=Math.hypot(dx,dy)||1; s+=`<line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="spot kh-road-guide" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.76+b.x*.24))}" y1="${f1(X(a.y*.76+b.y*.24))}" x2="${f1(X(a.x*.24+b.x*.76))}" y2="${f1(X(a.y*.24+b.y*.76))}" class="ehit" data-e="${i}"/><circle class="kh-build-mark kh-road-mark" cx="${mx}" cy="${my}" r="9" data-e="${i}" style="--pc:${PC[ME]}"><title>Xây đường</title></circle><path class="kh-build-glyph" d="M${mx-dx/len*5} ${my-dy/len*5} L${mx+dx/len*5} ${my+dy/len*5}"/>`; } }); }
     V.forEach((v,i)=>{ const o=S.vo[i]; if(!o) return; const fresh=ev&&(ev.k==='town'||ev.k==='city')&&ev.v===i; const canUp=show('city')&&o.p===ME&&!o.city;
       s+=`<g class="${fresh?'newp':''}" ${canUp?`data-c="${i}" style="cursor:pointer"`:''}>${A.house(X(v.x),X(v.y),PC[o.p],o.city)}${canUp?`<circle cx="${X(v.x)}" cy="${X(v.y)}" r="19" class="kh-city-ring"/><circle cx="${X(v.x)}" cy="${X(v.y)-22}" r="10" class="kh-build-mark"/><path class="kh-build-glyph" d="M${X(v.x)-5} ${X(v.y)-21} l5 -5 5 5 M${X(v.x)} ${X(v.y)-26} v10"/><circle cx="${X(v.x)}" cy="${X(v.y)-9}" r="30" class="vhit"/><title>Nâng cấp thành phố</title>`:''}</g>`;
       if (fresh) s+=[0,1,2,3,4,5].map(k=>`<circle class="dust" style="--dx:${Math.cos(k)*22}px;--dy:${Math.sin(k)*10}px" cx="${X(v.x)}" cy="${X(v.y)+8}" r="4"/>`).join(''); });
-    s+=robG;
     if (my&&S.phase==='play'&&S.step==='main'&&!S.offer&&ME>=0){ const Pm=S.P[ME];
       KH.PORT_E.forEach((e,i)=>{ const E0=E[e]; if(![E0.a,E0.b].some(v=>S.vo[v]&&S.vo[v].p===ME)) return; const t=S.ports[i]; const ok=t>=0?Pm.res[t]>=2:Pm.res.some(x=>x>=3); if(!ok) return;
         const a=V[E0.a], b=V[E0.b], mx=(a.x+b.x)/2, my2=(a.y+b.y)/2, L=Math.hypot(mx,my2), px=(mx+mx/L*1.32)*R, py=(my2+my2/L*1.32)*R, ang=Math.atan2(my2,mx), cx=px+Math.cos(ang)*43, cy=py+Math.sin(ang)*43;
