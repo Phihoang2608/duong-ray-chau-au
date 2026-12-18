@@ -86,9 +86,24 @@ const KHART=(()=>{
   function resMini(r,x,y,s){ s=s||1; return `<image href="assets/ic-${r}.webp?v=2026112823y" x="${f(x-9*s)}" y="${f(y-9*s)}" width="${f(18*s)}" height="${f(18*s)}"/>`; }
   // ---------- cảng ----------
   function port(px,py,ax,ay,bx,by,t,ang){ let o='';
-    [[ax,ay],[bx,by]].forEach(([x,y])=>{ const L=Math.hypot(px-x,py-y), ux=(px-x)/L, uy=(py-y)/L; const nx=-uy*3.2, ny=ux*3.2;
-      o+=`<polygon points="${f(x+nx)},${f(y+ny)} ${f(px+nx*.6)},${f(py+ny*.6)} ${f(px-nx*.6)},${f(py-ny*.6)} ${f(x-nx)},${f(y-ny)}" fill="#d9b27a" stroke="#8a5a2c" stroke-width="1.4"/>`;
-      for(let k=1;k<6;k++){ const q=k/6; o+=`<line x1="${f(x+(px-x)*q+nx)}" y1="${f(y+(py-y)*q+ny)}" x2="${f(x+(px-x)*q-nx)}" y2="${f(y+(py-y)*q-ny)}" stroke="#8a5a2c" stroke-width="1"/>`; } });
+    // Two small weathered timber jetties; warm sand tones and soft rounded ends.
+    // Keep their original endpoints so the two eligible coastal vertices stay obvious.
+    [[ax,ay],[bx,by]].forEach(([x,y])=>{
+      const L=Math.hypot(px-x,py-y),a=Math.atan2(py-y,px-x)*180/Math.PI;
+      const end=L-2.5, count=Math.max(6,Math.round(end/5.5)),step=end/count;
+      const shades=['#d0a66e','#dcb780','#cfa26a','#d5ad75','#c89b62'];
+      o+=`<g class="kh-port-pier" transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" pointer-events="none">
+        <path d="M0 1.3 H${f(end)}" fill="none" stroke="#533c25" stroke-opacity=".23" stroke-width="10.7" stroke-linecap="round"/>
+        <path d="M0 0 H${f(end)}" fill="none" stroke="#987044" stroke-width="8.4" stroke-linecap="round"/>`;
+      let glints='',grain='';
+      for(let k=0;k<count;k++){
+        const q=(k+.5)/count,w=10.2-1.8*q,xx=k*step+.16,h=step-.32;
+        o+=`<rect x="${f(xx)}" y="${f(-w/2)}" width="${f(h)}" height="${f(w)}" rx=".75" fill="${shades[k%shades.length]}" stroke="#9a713f" stroke-width=".38"/>`;
+        glints+=`M${f(xx+.55)} ${f(-w/2+.65)} H${f(xx+h-.55)} `;
+        grain+=`M${f(xx+h*.65)} ${f(-w*.27)} q-.55 ${f(w*.24)} .1 ${f(w*.55)} `;
+      }
+      o+=`<path d="${glints}" fill="none" stroke="#f7dfb4" stroke-width=".7" stroke-linecap="round" opacity=".75"/><path d="${grain}" fill="none" stroke="#93683d" stroke-width=".43" stroke-linecap="round" opacity=".36"/></g>`;
+    });
     o+=`<g transform="translate(${f(px)},${f(py)}) scale(1.06)"><path d="M-25 10 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".9"/><path d="M-20 14 q5 -3 10 0 t10 0 t10 0 t10 0" stroke="#bff3fb" stroke-width="1.6" fill="none" opacity=".8"/><g class="boat"><image href="assets/boat.webp?v=20261128g" x="-20" y="-36.8" width="40" height="47.7" preserveAspectRatio="none"/></g></g>`;
     const bx2=px+Math.cos(ang)*43, by2=py+Math.sin(ang)*43;
     o+=`<g class="kh-port" transform="translate(${f(bx2)},${f(by2)})"><rect x="-28" y="-17" width="56" height="34" rx="10" fill="#fff3d9" stroke="#352719" stroke-width="2.6"/><rect x="-25" y="-14" width="50" height="28" rx="7" fill="none" stroke="#d6ac65" stroke-width="1.1"/>${t>=0?resMini(t,-14,0,1):''}<text x="${t>=0?8:0}" y="5" class="pt kh-port-ratio" text-anchor="middle" font-size="15" font-weight="900" fill="#322417">${t<0?'3:1':'2:1'}</text></g>`;
