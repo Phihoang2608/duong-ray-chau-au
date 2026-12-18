@@ -755,10 +755,10 @@
       .qs-go{border:0;border-radius:10px;padding:8px 14px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:linear-gradient(180deg,#FFA23A,#FF7A00);box-shadow:0 3px 0 #C25A00;cursor:pointer}.qs-go:active{transform:translateY(2px);box-shadow:none}
       .qs-c{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 0 5px;border-radius:10px;background:#F2F6FC;font:600 12.5px "Be Vietnam Pro",sans-serif;color:#64728F}.qs-c.ok{color:#2E9E5B}.qs-c em{margin-left:auto;font-style:normal;font-weight:700}
       .qs-wb{margin:6px 0 10px;padding:11px;border-radius:14px;text-align:center;font:700 13px "Be Vietnam Pro",sans-serif;color:#7A5200;background:linear-gradient(180deg,#FFF3C9,#FFE08A);border:1.5px solid #E6B93A}.qs-wb button{margin-top:8px}.qs-e{padding:20px;text-align:center;color:#64728F}</style>
-      <div class="qs-h">Mỗi ngày<small>${dn}/3 · đổi lúc 0 giờ</small></div>
-      ${core.map(c=>`<div class="qs-c ${c.ok?'ok':''}">${c.ok?'✓':'○'} ${esc(c.n)}<em>tự nhận · +${c.xu} xu · ✦${c.es}</em></div>`).join('')}
+      <div class="qs-h">Mỗi ngày<small>${dn}/3</small></div>
+      ${core.map(c=>`<div class="qs-c ${c.ok?'ok':''}">${c.ok?'✓':'○'} ${esc(c.n)}<em>+${c.xu} xu · ✦${c.es}</em></div>`).join('')}
       ${M.d.map(row).join('')}
-      <div class="qs-h">Mỗi tuần<small>${wn}/5 · đổi thứ Hai</small></div>
+      <div class="qs-h">Mỗi tuần<small>${wn}/5</small></div>
       ${M.w.map(row).join('')}
       <div class="qs-wb">Xong cả 5 nhiệm vụ tuần: <b>+${W_BONUS[0]} EXP · +${W_BONUS[1]} xu · ✦${W_BONUS[2]}</b><br>${M.wb.got?'<span class="qs-ok">✓ Đã nhận thưởng trọn bộ</span>':M.wb.ready?'<button class="qs-go" data-mb="1">Nhận thưởng trọn bộ</button>':`<small>Còn ${5-wn} nhiệm vụ nữa</small>`}</div>`; }
   function questBind(root){ root.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{ missionClaim(b.dataset.mc); try{ P.drawDr&&P.drawDr(); }catch(e){} });
@@ -905,7 +905,7 @@
     // Thanh nhiệm vụ cốt lõi (tự nhận)
     const coreRow=c=>`<div class="qsp-row ${qsCls(c.id)} ${c.ok?'done':''}">
       <div class="qsp-b">
-        <div class="qsp-t"><b>${esc(c.n)}</b>${c.ok?'<span class="qsp-tag ok">✓ Đã xong</span>':'<span class="qsp-tag auto">Tự nhận</span>'}</div>
+        <div class="qsp-t"><b>${esc(c.n)}</b>${c.ok?'<span class="qsp-tag ok">✓ Đã xong</span>':'<span class="qsp-tag pg">0/1</span>'}</div>
         <div class="qsp-rw">+${c.xp} EXP · +${c.xu} xu · ✦${c.es}</div>
         ${bar(c.ok?1:0,1)}
       </div>
@@ -921,9 +921,9 @@
     </div>`;
 
     return `<div class="qsp-sum">
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">🎯</span><div class="qsp-sum-b"><b>Nhiệm vụ cốt lõi</b><small>${coreDone}/3</small></div></div>
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">📅</span><div class="qsp-sum-b"><b>Nhiệm vụ ngày</b><small>${dDone}/3</small></div></div>
-      <div class="qsp-sum-row"><span class="qsp-sum-ic">🗓</span><div class="qsp-sum-b"><b>Nhiệm vụ tuần</b><small>${wDone}/5</small></div></div>
+      <div class="qsp-sum-row"><div class="qsp-sum-b"><b>Cốt lõi</b><small>${coreDone}/3</small></div></div>
+      <div class="qsp-sum-row"><div class="qsp-sum-b"><b>Mỗi ngày</b><small>${dDone}/3</small></div></div>
+      <div class="qsp-sum-row"><div class="qsp-sum-b"><b>Mỗi tuần</b><small>${wDone}/5</small></div></div>
     </div>
     <div class="qsp-sec">
       <div class="qsp-h">Cốt lõi <small>${coreDone}/3</small></div>

@@ -997,10 +997,9 @@ body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
 /* Thẻ tóm tắt 3 nhóm nhiệm vụ trên cùng */
 .qsp-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 18px}
 .qsp-sum-row{display:flex;gap:10px;align-items:center;padding:12px 10px;border-radius:14px;background:linear-gradient(160deg,#1B3A6B,#0D1F3E);color:#E0ECFF;box-shadow:0 4px 12px rgba(20,40,80,.2)}
-.qsp-sum-ic{font-size:26px;line-height:1;flex-shrink:0}
-.qsp-sum-b{display:flex;flex-direction:column;min-width:0}
+.qsp-sum-b{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%;text-align:center}
 .qsp-sum-b b{font:800 13.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#FFF;line-height:1.1}
-.qsp-sum-b small{font:600 11px "Be Vietnam Pro",sans-serif;color:#A8CCFF;margin-top:1px}
+.qsp-sum-b small{font:800 20px "Be Vietnam Pro",sans-serif;color:#A8CCFF;font-variant-numeric:tabular-nums}
 
 /* Section + heading */
 .qsp-sec{margin:0 0 18px;padding:14px;background:#fff;border:1.5px solid #B8CFE8;border-radius:18px;box-shadow:0 2px 8px rgba(40,80,140,.08)}
@@ -1047,11 +1046,12 @@ body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
 .qsp-wb-rw{font:700 12.5px "Be Vietnam Pro",sans-serif;color:#C25A00;margin-top:3px}
 
 @media (max-width:640px){
-  .qsp-sum{grid-template-columns:1fr;gap:7px}
-  .qsp-sum-row{padding:10px 12px}
-  .qsp-sum-b b{font-size:14px}
+  .qsp-sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .qsp-sum-row{padding:10px 4px}
+  .qsp-sum-b b{font-size:12px}
+  .qsp-sum-b small{font-size:18px}
   .qsp-h{font-size:14.5px}
-  .qsp-row{padding:10px}
+  .qsp-row{padding:10px 10px 10px 16px}
   .qsp-t b{font-size:13.5px}
   .qsp-rw{font-size:11.5px}
   .qsp-sec{padding:12px}
@@ -2194,7 +2194,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=40"></script>
+<script src="core/account.js?v=41"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
