@@ -1,5 +1,26 @@
 /* ===================== GIAO DIỆN ĐẢO KHAI HOANG ===================== */
 const KHUI=(()=>{
+  // Narrow game-only override: the local Baloo 2 Vietnamese/Latin font is already
+  // declared by index.html. Keep each existing size, weight, line height and color.
+  const fontStyle=document.createElement('style');
+  fontStyle.id='kh-unified-font';
+  fontStyle.textContent=`
+    body, body button, body input, body select, body textarea,
+    #kh#kh#kh, #kh#kh#kh *,
+    #khtip, .kbn, .kturn, .kcx,
+    #kdsc#kdsc, #kdsc#kdsc *, #kdst#kdst, #kdst#kdst *,
+    #kvic#kvic, #kvic#kvic *, #krev#krev, #krev#krev *,
+    #ktrd#ktrd, #ktrd#ktrd *, #kh-player-detail, #kh-player-detail *,
+    #tb-box#tb-box, #tb-box#tb-box *, .tb-top, .tb-top *,
+    .kh-prod-flight, .kh-prod-flight *, .kh-prod-receipt, .khm-map, .khm-map * {
+      font-family:"KhFont","Baloo 2",Arial,sans-serif!important;
+    }
+    #kh#kh #khd .kh-robber-layer.rjump{animation:kh-safe-robber-arrival .28s ease-out both!important}
+    @keyframes kh-safe-robber-arrival{from{opacity:0}to{opacity:1}}
+    @media(prefers-reduced-motion:reduce){#kh#kh #khd .kh-robber-layer.rjump{animation:none!important}}
+  `;
+  document.head.appendChild(fontStyle);
+  let robberLayoutKey='', robberLayout=null;
   const PC=['#e11d48','#2563eb','#16a34a','#f8fafc'];
   const A=KHART, R=A.R;
   let prevRob=-1, f1=v=>Math.round(v*10)/10, lastVp={}, lastArgs=null, root=null, prevAw={}, pop=null, mode=null, robH=null, lastEv=null, tg=0, tw=3, og=0, oq=1, ow=3, on=1, ot=-1, dsel=null, DP=[], boardSig='', sayTxt='', sayUntil=0, sayTm=null, dsc=[0,0,0,0,0];
@@ -112,7 +133,9 @@ const KHUI=(()=>{
         // Extremely crowded tiles: use a small safe marker rather than cover a house.
         return null;
       };
-      const np=pos(blocked), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
+      const layoutKey=blocked+'|'+S.vo.map(o=>o?(o.city?'c':'h'):'-').join('')+'|'+S.hex.map(h=>h.num?'1':'0').join('');
+      if(layoutKey!==robberLayoutKey){robberLayout=pos(blocked);robberLayoutKey=layoutKey;}
+      const np=robberLayout, mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==blocked;
       s+=`<polygon points="${A.hexPts(X(ctr.x),X(ctr.y),R-2)}" class="rdim" pointer-events="none"><title>Ô bị tên cướp chặn</title></polygon>`;
       if(np)s+=`<g class="kh-robber-layer ${mv?'rjump':''}" pointer-events="none">${A.robber(np[0],np[1],np[2])}</g>`;
       if(tile.num)s+=`<g class="kh-blocked-token" pointer-events="none">${A.token(X(ctr.x),X(ctr.y),tile.num)}</g>`;
