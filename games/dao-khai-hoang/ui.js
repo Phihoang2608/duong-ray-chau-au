@@ -225,7 +225,7 @@ const KHUI=(()=>{
     if (sig!==boardSig){ boardSig=sig; root.querySelector('#khs').innerHTML=A.board(S,VB); }
     if(!window.__khLT) window.__khLT={v:null}; { const nm=S.turn===ME&&S.phase!=='over'&&ME>=0; if(nm&&window.__khLT.v===false&&root){ try{SFX.pop&&SFX.pop();}catch(e){} } window.__khLT.v=nm; }
     const t=api.now(), my=S.turn===ME&&S.phase!=='over', P=ME>=0?S.P[ME]:null, main=my&&S.phase==='play'&&S.step==='main'&&!S.offer;
-    if(tradeSeenGame!==S.t0||tradeSeenTurn!==S.turn){pop=null;tradeSeenGame=S.t0;tradeSeenTurn=S.turn;} if(S.phase!=='play'||S.step==='discard'||S.step==='robber')pop=null;
+    if(tradeSeenGame!==S.t0||tradeSeenTurn!==S.turn){pop=null;tradeSeenGame=S.t0;tradeSeenTurn=S.turn;standardBankRate=false;} if(S.phase!=='play'||S.step==='discard'||S.step==='robber')pop=null;
     if (S.step!=='discard'||!S.disc||S.disc[ME]==null) dsc=[0,0,0,0,0];
     const dNeed=(S.step==='discard'&&S.disc&&S.disc[ME]!=null)?S.disc[ME]:0, dSel=dsc.reduce((a,b)=>a+b,0);
     if (!main) mode=null; if (!(my&&S.step==='robber')) robH=null;
@@ -375,10 +375,10 @@ const KHUI=(()=>{
     const tabs=[['pl','Người chơi'],['dice','Xúc xắc'],['map','Bản đồ'],['log','Nhật ký']].map(([k,t])=>`<button type="button" class="rtab ${revTab===k?'on':''}" data-r="${k}">${t}</button>`).join('');
     setH(rev,`<div class="rpn"><i class="xnl n1"></i><i class="xnl n2"></i><i class="xnl n3"></i><i class="xnl n4"></i><div class="rhd"><div class="rtt">Xem lại ván</div><button type="button" class="rx" data-r="close" aria-label="Đóng">×</button></div><div class="rtabs">${tabs}</div><div class="rbody">${body}</div><div class="rft"><button type="button" class="tbtn" data-r="back">Về bảng kết quả</button><button type="button" class="tbtn" data-r="close">Xem bản đồ thật</button></div></div>`);
     if(revTab==='log'){ const lg=rev.querySelector('.rlog'); if(lg&&!lg.__s){ lg.__s=1; } } }
-  let TG=[0,0,0,0,0], TW=[0,0,0,0,0], tradeSeenGame=null, tradeSeenTurn=null;
+  let TG=[0,0,0,0,0], TW=[0,0,0,0,0], tradeSeenGame=null, tradeSeenTurn=null, standardBankRate=false;
   // Một bảng duy nhất: ngân hàng là một đối tác; cảng chỉ thay đổi tỷ lệ tốt nhất.
-  function tradePanelHTML(S,ME,api,P,main,rt){
-    const bank=pop==='bank'; TG=TG.map((x,r)=>Math.min(x,P.res[r]));
+  function tradePanelHTML(S,ME,api,P,main,bestRates){
+    const bank=pop==='bank', hasPort=bestRates.some(x=>x<4), rt=standardBankRate?[4,4,4,4,4]:bestRates; TG=TG.map((x,r)=>Math.min(x,P.res[r]));
     const sg=TG.reduce((a,b)=>a+b,0),sw=TW.reduce((a,b)=>a+b,0),elig=P.res.map((n,r)=>n>=rt[r]);
     if(ot>=0&&(ot===ME||ot>=S.seats.length))ot=-1;
     if(bank&&!elig[tg]&&elig.some(Boolean))tg=elig.findIndex(Boolean);
@@ -394,8 +394,12 @@ const KHUI=(()=>{
     };
     const hint=!main?(S.turn!==ME?'Chờ đến lượt bạn.':S.step==='roll'?'Đổ xúc xắc trước khi đổi.':S.offer?'Chờ yêu cầu trao đổi hiện tại.':'Chưa thể trao đổi.'):bank&&!elig.some(Boolean)?'Chưa đủ tài nguyên để đổi.':'';
     const ready=main&&(bank?elig[tg]&&tg!==tw:sg>0&&sw>0);
+    const rateControl=bank&&hasPort?`<span class="kh-bank-rate" role="group" aria-label="Chọn tỷ lệ trao đổi"><button type="button" data-a="bank-rate" data-k="best" aria-pressed="${!standardBankRate}" title="Dùng tỷ lệ tốt nhất từ cảng">Ưu đãi cảng</button><button type="button" data-a="bank-rate" data-k="standard" aria-pressed="${standardBankRate}" title="Đổi 4 lấy 1 để giảm số lá trên tay">4:1 thường</button></span>`:'';
+    const after=bank&&elig[tg]&&tg!==tw?KH.tot(P.res)-rt[tg]+1:null;
+    const afterHint=after!==null?`<small class="kh-bank-after ${after>7?'risk':'safe'}" title="Số lá còn trên tay sau giao dịch">Còn ${after} lá</small>`:'';
+
     const submit=bank?`Đổi ${rt[tg]} <img class="ri" src="assets/ic-${tg}.webp?v=2026112823y" alt="${KH_RES[tg]}"> lấy 1 <img class="ri" src="assets/ic-${tw}.webp?v=2026112823y" alt="${KH_RES[tw]}">`:'Gửi yêu cầu đổi';
-    return `<div class="plb kh-trade-choose">Đổi với</div><div class="kh-trade-recipients" role="group" aria-label="Đổi với">${targets}</div><div class="plb">Đưa ${bank?'<small>· Tỷ lệ tốt nhất</small>':'<small>· Chạm để thêm</small>'}</div><div class="rrow">${KH_RES.map((_,r)=>col(r,true)).join('')}</div><div class="plb">Lấy</div><div class="rrow">${KH_RES.map((_,r)=>col(r,false)).join('')}</div>${hint?`<div class="kh-trade-hint" role="status">${hint}</div>`:''}<div class="kh-trade-footer">${bank?'':`<button type="button" class="tbtn kh-clear-trade" data-a="tclr" ${sg||sw?'':'disabled'} title="Xóa lựa chọn">Làm lại</button>`}<button type="button" class="tbtn pri wide kh-trade-submit" data-a="${bank?'trade':'offer'}" ${ready?'':'disabled'}>${submit}</button></div>`;
+    return `<div class="plb kh-trade-choose">Đổi với</div><div class="kh-trade-recipients" role="group" aria-label="Đổi với">${targets}</div><div class="plb kh-trade-label"><span>Đưa ${bank?(hasPort?'':'<small>· 4:1</small>'):'<small>· Chạm để thêm</small>'}</span>${rateControl}</div><div class="rrow">${KH_RES.map((_,r)=>col(r,true)).join('')}</div><div class="plb kh-trade-label"><span>Lấy</span>${afterHint}</div><div class="rrow">${KH_RES.map((_,r)=>col(r,false)).join('')}</div>${hint?`<div class="kh-trade-hint" role="status">${hint}</div>`:''}<div class="kh-trade-footer">${bank?'':`<button type="button" class="tbtn kh-clear-trade" data-a="tclr" ${sg||sw?'':'disabled'} title="Xóa lựa chọn">Làm lại</button>`}<button type="button" class="tbtn pri wide kh-trade-submit" data-a="${bank?'trade':'offer'}" ${ready?'':'disabled'}>${submit}</button></div>`;
   }
   let dmod=null, dstat=false, smod=null;
   function statModal(S){ if(!dstat){ if(smod){ smod.remove(); smod=null; } return; }
@@ -423,7 +427,7 @@ const KHUI=(()=>{
     if (d.e!=null){ api.act({t:'road',e:+d.e}); const S2=window.__S; if(!S2.free) mode=null; render(S2,ME,api); return; }
     if (d.c!=null){ mode=null; api.act({t:'city',v:+d.c}); rr(); return; }
     if (d.vic!=null){ api.act({t:'robber',h:robH,v:+d.vic}); robH=null; return; }
-    if (d.port!=null){ const i=+d.port, t=S.ports[i], Pm=S.P[ME]; if(!Pm) return; const rp=KH.rates(S,ME); pop='bank'; if(t>=0) tg=t; else { const f=Pm.res.findIndex((x,r)=>x>=rp[r]); if(f>=0) tg=f; } if(tw===tg) tw=(tg+1)%5; rr(); return; }
+    if (d.port!=null){ const i=+d.port, t=S.ports[i], Pm=S.P[ME]; if(!Pm) return; const rp=KH.rates(S,ME); pop='bank';standardBankRate=false; if(t>=0) tg=t; else { const f=Pm.res.findIndex((x,r)=>x>=rp[r]); if(f>=0) tg=f; } if(tw===tg) tw=(tg+1)%5; rr(); return; }
     if (d.h!=null){ if(!(S.turn===ME&&S.step==='robber')) return; const h=+d.h; if(h===S.robber){ say('Hãy chọn ô khác ô hiện tại'); return; }
       const vs=KH.victims(S,h,ME); if(vs.length>1){ robH=h; rr(); } else api.act({t:'robber',h,v:vs[0]}); return; }
     SFX.pop();
@@ -436,20 +440,21 @@ const KHUI=(()=>{
     if(a==='dclr'){ dsc=[0,0,0,0,0]; rr(); return; }
     if(a==='dauto'){ const Pm=S.P[ME], nd=S.disc&&S.disc[ME]; if(Pm&&nd){ dsc=KH.autoLost(Pm,nd); rr(); } return; }
     if(a==='ddo'){ const nd=S.disc&&S.disc[ME]; if(nd&&dsc.reduce((x,y)=>x+y,0)===nd){ api.act({t:'discard',res:dsc.slice()}); dsc=[0,0,0,0,0]; } return; }
-    if (a==='closepop'){ pop=null; rr(); return; } if(a==='dcancel'){ dsel=null; rr(); return; } if(a==='again'){ api.rematch(); return; }
-    if (a==='res'){ const r=+d.r, Pm=ME>=0?S.P[ME]:null; if(!Pm||Pm.res[r]<1){ say('Bạn chưa có '+KH_RES[r]+' để đổi'); return; } TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; TG[r]=1; pop='offer'; rr(); return; }
-    if(a==='trade-open'){ if(pop){ pop=null; } else { pop='offer'; ot=-1; TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; } rr(); return; }
+    if (a==='closepop'){ pop=null;standardBankRate=false; rr(); return; } if(a==='dcancel'){ dsel=null; rr(); return; } if(a==='again'){ api.rematch(); return; }
+    if (a==='res'){ const r=+d.r, Pm=ME>=0?S.P[ME]:null; if(!Pm||Pm.res[r]<1){ say('Bạn chưa có '+KH_RES[r]+' để đổi'); return; } TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; TG[r]=1; pop='offer';standardBankRate=false; rr(); return; }
+    if(a==='trade-open'){standardBankRate=false; if(pop){ pop=null; } else { pop='offer'; ot=-1; TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; } rr(); return; }
+    if(a==='bank-rate'){if(pop!=='bank'||ME<0)return;standardBankRate=d.k==='standard';rr();return;}
     if (a==='pop'){ pop=pop===d.k?null:d.k; if(pop==='offer'){ TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; } rr(); return; }
     if (a==='bg'){ tg=+d.r; if(tw===tg) tw=(tg+1)%5; rr(); return; }
     if (a==='bw'){ tw=+d.r; rr(); return; }
     if (a==='og'){ og=+d.r; if(ow===og) ow=(og+1)%5; rr(); return; }
     if (a==='ow'){ ow=+d.r; if(og===ow) og=(ow+1)%5; rr(); return; }
-    if (a==='trade'){ if(ME<0||S.turn!==ME||S.phase!=='play'||S.step!=='main'||S.offer||pop!=='bank')return; const rate=KH.rates(S,ME)[tg]; if(S.P[ME].res[tg]<rate||tg===tw)return; pop=null; api.act({t:'trade',give:tg,get:tw,bank:rate===4}); rr(); return; }
+    if (a==='trade'){ if(ME<0||S.turn!==ME||S.phase!=='play'||S.step!=='main'||S.offer||pop!=='bank')return; const rate=standardBankRate?4:KH.rates(S,ME)[tg]; if(S.P[ME].res[tg]<rate||tg===tw)return; pop=null;standardBankRate=false; api.act({t:'trade',give:tg,get:tw,bank:rate===4}); rr(); return; }
     if (a==='offerto'){ ot=+d.p; pop='offer'; rr(); return; }
     if (a==='offer'){ if(ME<0||S.turn!==ME||S.phase!=='play'||S.step!=='main'||S.offer||pop!=='offer'||!TG.some(x=>x)||!TW.some(x=>x))return; const give=TG.slice(),get=TW.slice();TG=[0,0,0,0,0];TW=[0,0,0,0,0];pop=null;api.act({t:'offer',give,get,to:ot});rr();return; }
     if (a==='tgp'||a==='tgm'||a==='twp'||a==='twm'){ const r=+d.r, Pm=ME>=0?S.P[ME]:null; if(!Pm) return; const V=a[1]==='g'?TG:TW, O=a[1]==='g'?TW:TG;
       if(a[2]==='p'){ if(a[1]==='g'&&V[r]>=Pm.res[r]) return; if(V[r]>=9) return; if(O[r]) O[r]=0; V[r]++; } else { if(V[r]<=0) return; V[r]--; } rr(); return; }
-    if (a==='tgt'){ const dest=+d.p;if(dest===-2){const rates=KH.rates(S,ME),selected=TG.findIndex((x,r)=>x>0&&S.P[ME].res[r]>=rates[r]);if(selected>=0)tg=selected;const wanted=TW.findIndex((x,r)=>x>0&&r!==tg);if(wanted>=0)tw=wanted;pop='bank';}else{ot=dest;pop='offer';}rr();return; }
+    if (a==='tgt'){ const dest=+d.p;if(dest===-2){const rates=standardBankRate?[4,4,4,4,4]:KH.rates(S,ME),selected=TG.findIndex((x,r)=>x>0&&S.P[ME].res[r]>=rates[r]);if(selected>=0)tg=selected;const wanted=TW.findIndex((x,r)=>x>0&&r!==tg);if(wanted>=0)tw=wanted;pop='bank';}else{ot=dest;pop='offer';}rr();return; }
     if (a==='tclr'){ TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; rr(); return; }
     if (a==='yes'||a==='no'){ api.act({t:'answer',ok:a==='yes'}); return; }
     if (a) api.act({t:a}); }
