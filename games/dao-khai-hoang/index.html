@@ -1340,10 +1340,10 @@ body #tb-ord{display:none!important}
 /* Tài nguyên bay đến đúng ô người nhận, không chặn thao tác và không rung cả bàn. */
 .kh-prod-flight{position:fixed;left:0;top:0;z-index:260;width:clamp(28px,7vw,42px);height:clamp(28px,7vw,42px);pointer-events:none;opacity:0;will-change:transform,opacity;contain:layout style}
 .kh-prod-flight img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #21140799)}
-.kh-prod-flight b{position:absolute;right:-4px;bottom:-1px;border-radius:8px;background:#4e321d;color:#fff1ce;border:1px solid #e9c484;padding:1px 3px;font:800 11px/1.15 Arial,sans-serif;white-space:nowrap}
+.kh-prod-flight b{position:absolute;right:0;bottom:0;color:#fff4d2;font:700 10px/1 Arial,sans-serif;text-shadow:0 1px 2px #23170d;white-space:nowrap}
 .kh-prod-tile{position:fixed;z-index:249;pointer-events:none;border-radius:50%;background:radial-gradient(circle,var(--wc),transparent 68%);transform:translate(-50%,-50%);animation:kh-prod-spot 1.5s ease-out both}
 @keyframes kh-prod-spot{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}28%,65%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
-.kh-prod-receipt{position:fixed;z-index:270;pointer-events:none;display:flex;align-items:center;gap:3px;transform:translate(-50%,-50%);color:#fff4d2;font:800 12px/1 Arial,sans-serif;text-shadow:0 1px 2px #23170d;white-space:nowrap;animation:kh-prod-received 1.8s ease-out both}.kh-prod-receipt img{width:20px;height:20px;object-fit:contain}
+.kh-prod-receipt{position:fixed;z-index:270;pointer-events:none;display:flex;align-items:center;gap:2px;transform:translate(-50%,-50%);color:#fff4d2;font:700 10px/1 Arial,sans-serif;text-shadow:0 1px 2px #23170d;white-space:nowrap;animation:kh-prod-received 1.8s ease-out both}.kh-prod-receipt img{width:18px;height:18px;object-fit:contain}
 @keyframes kh-prod-received{0%{opacity:0;transform:translate(-50%,-30%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%) scale(1)}}
 #kh .rn2.kh-prod-count-pulse{display:inline-block;animation:kh-prod-count .45s ease-out;transform-origin:center;color:#ffe39c}
 @keyframes kh-prod-count{0%,100%{transform:scale(1)}35%{transform:scale(1.28)}}
