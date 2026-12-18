@@ -55,8 +55,8 @@ window.KH_FX=(function(){const d=document.documentElement;
  function toggle(){const n=mode()==='lite'?'full':'lite';try{localStorage.setItem('kh-fx',n);}catch(e){} return apply();}
  apply(); return {mode,apply,toggle};})();
 </script>
-<script src="art.js?v=20261218layout1"></script>
-<script src="ui.js?v=20261218layout1"></script>
+<script src="art.js?v=20261218layout2"></script>
+<script src="ui.js?v=20261218layout2"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1265,6 +1265,20 @@ html.khlite #krev .xsv{box-shadow:none}
  #kh .ofn .ofnh{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important}
  #kh.kh-spectator .kh-side-tabs{display:flex!important;grid-area:4/1;align-items:center}
 }
+/* Giao diện tập trung: chỉ báo lượt nằm trên thẻ người chơi. */
+body #tb-ord{display:none!important}
+#kh #khs,#kh .frame.zout #khs,#kh .frame.zout{background:#4d7380!important}
+#kh.kh-high-contrast #khs,#kh.kh-high-contrast .frame.zout,#kh.kh-high-contrast .frame.zout #khs{background:#355461!important}
+#kh.kh-high-contrast #khs .kh-sea{fill:#355461}
+#kh .pl.turn{border-color:var(--pc)!important;outline:2px solid var(--pc);outline-offset:-2px}
+#kh .pl.turn .ph>b{color:#fff8dc!important}
+.kh-trade-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:7px 0 9px}
+.kh-trade-tabs button{font:700 12px/1.2 Arial,sans-serif!important;padding:8px 4px!important;min-width:0;border:1px solid #b0966c!important;border-radius:7px!important;background:#5b4029!important;color:#fff1d8!important;box-shadow:none!important;cursor:pointer}
+.kh-trade-tabs button[aria-pressed=true]{background:#efd08a!important;color:#39250f!important;border-color:#efd08a!important}
+.kh-trade-tabs button:disabled{opacity:.45;cursor:default}
+#kh .hov .tbar .bt.bm{min-width:0}
+@media(max-width:760px) and (orientation:portrait){#kh .hov .tbar .bt.bm{flex:1 1 70px!important} #kh .hov .tbar .kend{flex:1.5 1 120px!important}}
+
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
   quick:["Tung xúc xắc đi!", "Nhanh lên nào!", "Đến lượt bạn rồi", "Chờ tôi chút", "Tôi đổi lấy cừu", "Tôi đổi lấy gỗ", "Tôi đổi lấy gạch", "Tôi đổi lấy lúa", "Tôi đổi lấy đá", "Ai có gỗ không?", "Ai có gạch không?", "Ai có cừu không?", "Ai có lúa không?", "Ai có đá không?", "Đổi 1 lấy 1 nhé?", "Đổi đi, tôi không lừa đâu", "Không đổi đâu", "Đừng cướp tôi!", "Cướp hắn đi!", "Cướp ô lúa của hắn đi", "Tha cho tôi đi mà", "Ra 7 rồi, khổ rồi!", "Tôi xây nhà đây", "Tôi lên thành phố rồi nhé", "Chặn đường hắn đi", "Cho tôi mượn gỗ", "Tôi sắp thắng rồi đó", "Số đẹp thế!", "Xui ghê", "Hay quá!", "GG", "Haha"], minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:2, turnLimit:60, botDelay:700, css:CSS,
