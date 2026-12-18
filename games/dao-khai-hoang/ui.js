@@ -29,7 +29,7 @@ const KHUI=(()=>{
     document.addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(el) show(el); else hide(); });
     ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{ if(e.pointerType!=='mouse') hide(); }));
     document.addEventListener('scroll',hide,true); window.addEventListener('blur',hide);
-    document.addEventListener('click',e=>{ if(pop&&!(e.target.closest&&e.target.closest('.pop,#ktrd,[data-k],[data-a="res"],[data-a="pop"],[data-a="offerto"]'))){ pop=null; if(lastArgs) render(...lastArgs); } },true); }
+    document.addEventListener('click',e=>{ if(pop&&!(e.target.closest&&e.target.closest('.pop,#ktrd,.kh-board-tools,[data-k],[data-a="res"],[data-a="pop"],[data-a="offerto"]'))){ pop=null; if(lastArgs) render(...lastArgs); } },true); }
   if(!window.__kbnTap){ window.__kbnTap=1; document.addEventListener('pointerdown',()=>{ document.querySelectorAll('.kbn,.kcong').forEach(e=>e.remove()); },true); }
   function banner(h,cls,ms){ document.querySelectorAll('.kbn').forEach(e=>e.remove()); const b=document.createElement('div'); b.className='kbn '+cls; b.innerHTML=h; document.body.appendChild(b); setTimeout(()=>b.remove(),ms||1300); }
   function say(m){ sayTxt=m; sayUntil=Date.now()+5200; setTimeout(()=>{ if(lastArgs) render(...lastArgs); },0); clearTimeout(sayTm); sayTm=setTimeout(()=>{ if(lastArgs) render(...lastArgs); },5300); }
@@ -40,9 +40,9 @@ const KHUI=(()=>{
     if (ev&&ev.k==='roll'){ const sum=ev.d[0]+ev.d[1]; S.hex.forEach((h,i)=>{ if(h.num===sum) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-3)}" class="hot ${i===S.robber?'blocked':''}"/>`; }); }
     if (my && S.step==='robber' && robH==null) S.hex.forEach((h,i)=>{ if(i!==S.robber) s+=`<polygon points="${A.hexPts(X(H[i].x),X(H[i].y),R-4)}" class="pickh" data-h="${i}"/>`; });
     if (robH!=null) s+=`<polygon points="${A.hexPts(X(H[robH].x),X(H[robH].y),R-4)}" class="pickh on"/>`;
-    { const pos=h=>[X(H[h].x)+(S.hex[h].num?R*.34:0),X(H[h].y)+R*.14], np=pos(S.robber), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==S.robber, op=mv?pos(prevRob):np;
+    { const pos=h=>[X(H[h].x)+(S.hex[h].num?R*.64:0),X(H[h].y)+(S.hex[h].num?R*.32:R*.14)], np=pos(S.robber), mv=ev&&(ev.k==='robber'||ev.k==='steal')&&prevRob>=0&&prevRob!==S.robber, op=mv?pos(prevRob):np;
       s+=`<polygon points="${A.hexPts(X(H[S.robber].x),X(H[S.robber].y),R-2)}" class="rdim ${mv?'fresh':''}" pointer-events="none"/>`;
-      robG=`<g class="${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1])}</g>`; prevRob=S.robber; }
+      robG=`<g class="${mv?'rjump':''}" pointer-events="none" ${mv?`style="--dx:${f1(op[0]-np[0])}px;--dy:${f1(op[1]-np[1])}px"`:''}>${A.robber(np[0],np[1],S.hex[S.robber].num ? .60 : .8)}</g>`; prevRob=S.robber; }
     E.forEach((e,i)=>{ const o=S.eo[i]; if(o<0) return; const a=V[e.a], b=V[e.b]; s+=`<g class="${ev&&ev.k==='road'&&ev.e===i?'newp':''}">${A.road(X(a.x),X(a.y),X(b.x),X(b.y),PC[o])}</g>`; });
     if (my){ const wantRoad=(S.phase==='setup'&&S.step==='road')||(S.phase==='play'&&S.step==='main'&&(mode==='road'||S.free>0));
       if (wantRoad) E.forEach((e,i)=>{ if(KH.roadOK(S,ME,i)){ const a=V[e.a], b=V[e.b]; s+=`<line x1="${X(a.x)}" y1="${X(a.y)}" x2="${X(b.x)}" y2="${X(b.y)}" class="spot" data-e="${i}" style="--pc:${PC[ME]}"/><line x1="${f1(X(a.x*.8+b.x*.2))}" y1="${f1(X(a.y*.8+b.y*.2))}" x2="${f1(X(a.x*.2+b.x*.8))}" y2="${f1(X(a.y*.2+b.y*.8))}" class="ehit" data-e="${i}"/>`; } }); }
@@ -120,9 +120,14 @@ const KHUI=(()=>{
     while(ac.length>bc.length) a.removeChild(a.lastChild); }
   function morph(el,h){ if(el.__h===h) return; if(el.__h==null){ el.__h=h; el.innerHTML=h; return; } el.__h=h; const t=document.createElement('div'); t.innerHTML=h; patchN(el,t); }
   function render(S,ME,api){
-    if(!root){ document.getElementById('tb-game').innerHTML=`<div id="kh"><div class="khwrap"><div class="lft"></div><div class="kbwrap"><div class="frame"><svg id="khs" viewBox="${VB.minX} ${VB.minY} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet"></svg><svg id="khd" viewBox="${VB.minX} ${VB.minY} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="kst"></div><button class="kfx" type="button" title="Đổi chế độ hiệu ứng"></button><button class="kfs" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button><div class="kzm"><button type="button" data-z="in" title="Phóng to bản đồ" aria-label="Phóng to">＋</button><button type="button" data-z="out" title="Thu nhỏ bản đồ" aria-label="Thu nhỏ">－</button><button type="button" data-z="reset" title="Về cỡ ban đầu (100%)" aria-label="Về cỡ ban đầu">100%</button></div><div class="hov"></div></div><div class="side"><div class="ofn"></div><div class="s1"></div><div class="chs"></div><div class="s2"></div></div></div></div>`;
+    if(!root){ document.getElementById('tb-game').innerHTML=`<div id="kh"><div class="khwrap"><div class="lft"></div><div class="kbwrap"><div class="frame"><svg id="khs" viewBox="${VB.minX} ${VB.minY} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet"></svg><svg id="khd" viewBox="${VB.minX} ${VB.minY} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="kst"></div><div class="kh-board-tools" role="group" aria-label="Tiện ích bàn cờ"><button class="kh-readability" type="button" aria-pressed="false" aria-label="Chế độ Dễ nhìn" title="Bật chế độ Dễ nhìn">Dễ nhìn</button><div class="kh-tools-secondary"><button class="kfx" type="button" title="Đổi chế độ hiệu ứng"></button><button class="kfs" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button><div class="kzm"><button type="button" data-z="in" title="Phóng to bản đồ" aria-label="Phóng to">＋</button><button type="button" data-z="out" title="Thu nhỏ bản đồ" aria-label="Thu nhỏ">－</button><button type="button" data-z="reset" title="Về cỡ ban đầu (100%)" aria-label="Về cỡ ban đầu">100%</button></div></div></div><div class="hov"></div></div><div class="side"><div class="ofn"></div><div class="s1"></div><div class="chs"></div><div class="s2"></div></div></div></div>`;
       { const ch=document.getElementById('tb-chat'); if(ch){ root0chat=ch; root0=document.querySelector('#kh .chs'); root0.appendChild(ch); ch.classList.add('show'); } }
-      root=$('#kh'); { const fx=root.querySelector('.kfx'); const lab=()=>{ fx.textContent=window.KH_LITE?'🌙 Nhẹ':'✨ Đẹp'; }; lab(); fx.addEventListener('click',e=>{ e.stopPropagation(); const m=KH_FX.toggle(); lab(); boardSig=''; if(lastArgs) render(...lastArgs); if(lastArgs) lastArgs[2].toast(m==='lite'?'Chế độ nhẹ: ít hiệu ứng, mượt trên máy yếu':'Chế độ đẹp: đầy đủ hiệu ứng'); }); } { const fs=root.querySelector('.kfs'); const de=document.documentElement;
+      root=$('#kh');
+      { const read=root.querySelector('.kh-readability'); let high=false;
+        try{ high=localStorage.getItem('kh-readability')==='1'; }catch(e){}
+        const apply=()=>{ root.classList.toggle('kh-high-contrast',high); read.setAttribute('aria-pressed',String(high)); read.title=high?'Tắt chế độ Dễ nhìn, về Art':'Bật chế độ Dễ nhìn'; };
+        read.addEventListener('click',e=>{ e.stopPropagation(); high=!high; try{localStorage.setItem('kh-readability',high?'1':'0');}catch(_){} apply(); }); apply(); }
+      { const fx=root.querySelector('.kfx'); const lab=()=>{ fx.textContent=window.KH_LITE?'🌙 Nhẹ':'✨ Đẹp'; }; lab(); fx.addEventListener('click',e=>{ e.stopPropagation(); const m=KH_FX.toggle(); lab(); boardSig=''; if(lastArgs) render(...lastArgs); if(lastArgs) lastArgs[2].toast(m==='lite'?'Chế độ nhẹ: ít hiệu ứng, mượt trên máy yếu':'Chế độ đẹp: đầy đủ hiệu ứng'); }); } { const fs=root.querySelector('.kfs'); const de=document.documentElement;
         const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
         const sync=()=>{ document.body.classList.toggle('khfs',isFs()); fs.textContent=isFs()?'🗗':'⛶'; fs.title=isFs()?'Thu nhỏ':'Toàn màn hình'; };
         document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync);
@@ -145,7 +150,7 @@ const KHUI=(()=>{
     setH(root.querySelector('#khd'),dynSVG(S,ME,isNew?ev:null));
     let st;
     if (S.phase==='over') st=`<b>${api.esc(S.seats[S.winner].name)}</b> chiến thắng với ${KH.vp(S,S.winner,true)} điểm!`;
-    else if (S.phase==='setup') st=my?(S.step==='town'?'Chọn chỗ đặt <b>nhà</b> (chấm sáng)':'Chọn cạnh đặt <b>đường</b> nối với nhà vừa đặt'):'Chờ '+api.esc(S.seats[S.turn].name)+' xếp nhà';
+    else if (S.phase==='setup') st=my?(S.step==='town'?'Chọn chấm sáng để đặt <b>nhà</b>':'Chọn cạnh nối nhà để đặt <b>đường</b>'):'Chờ '+api.esc(S.seats[S.turn].name)+' xếp nhà';
     else if (S.step==='discard') st=(S.disc&&S.disc[ME]!=null)?`Ra 7! Bạn phải bỏ <b>${S.disc[ME]}</b> lá — bấm tài nguyên có vòng đỏ`:`Ra 7! Chờ ${Object.keys(S.disc||{}).map(i=>api.esc(S.seats[i].name)).join(', ')} bỏ bớt lá`;
     else if (S.step==='robber') st=my?(robH!=null?'Chọn người để lấy 1 lá':'Bấm vào ô đất để dời <b>kẻ cướp</b>'):api.esc(S.seats[S.turn].name)+' đang dời kẻ cướp';
     else if (S.step==='roll') st=my?'Đến lượt bạn: <b>đổ xúc xắc</b>':'Chờ '+api.esc(S.seats[S.turn].name)+' đổ xúc xắc';

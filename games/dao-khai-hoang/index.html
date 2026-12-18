@@ -55,8 +55,8 @@ window.KH_FX=(function(){const d=document.documentElement;
  function toggle(){const n=mode()==='lite'?'full':'lite';try{localStorage.setItem('kh-fx',n);}catch(e){} return apply();}
  apply(); return {mode,apply,toggle};})();
 </script>
-<script src="art.js?v=20261128ax"></script>
-<script src="ui.js?v=20261217g"></script>
+<script src="art.js?v=20261218read1"></script>
+<script src="ui.js?v=20261218read1"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1069,6 +1069,71 @@ html.khlite #krev .xsv{box-shadow:none}
  .xbbt:active:not(:disabled){transform:translateY(2px)}
 }
 @keyframes xbglow{50%{box-shadow:inset 0 2px 0 #fff4d2,0 3px 0 #4a2a0c,0 0 20px rgba(255,213,74,1)}}
+
+/* ===== BÀN CỜ DỄ NHÌN: chỉ thay đổi hiển thị, độc lập với chế độ hiệu ứng ===== */
+#kh #khs .kh-terrain{filter:saturate(.80) contrast(.94)!important}
+#kh #khs .kh-terrain-veil{opacity:.11}
+#kh.kh-high-contrast #khs .kh-terrain{filter:saturate(.52) contrast(.82)!important}
+#kh.kh-high-contrast #khs .kh-terrain-veil{opacity:.29}
+#kh #khs .kh-token-number,.khm-map .kh-token-number{font:900 22px/1 Arial,"KhFont",sans-serif!important;fill:#21170e!important;stroke:none!important;paint-order:normal}
+#kh #khs .kh-token-number.hot,.khm-map .kh-token-number.hot{fill:#c51e24!important}
+#kh #khs .kh-token-face{transform-box:fill-box;transform-origin:center}
+#kh.kh-high-contrast #khs .kh-token-face{transform:scale(1.08)}
+#kh.kh-high-contrast #khs .kh-token-disc{stroke-width:3.2;fill:#fffdf5}
+#kh.kh-high-contrast #khs .kh-token-hot .kh-token-disc{fill:#fff0e8;stroke:#a81920}
+#kh #khs .kh-port-ratio,.khm-map .kh-port-ratio{font:900 15px/1 Arial,sans-serif!important;fill:#2b1f12!important}
+#kh #khd .kh-piece-art{filter:drop-shadow(0 0 1px #fff1ce) drop-shadow(0 1px 1.4px #201205)!important}
+#kh.kh-high-contrast #khd .kh-piece-art{filter:drop-shadow(0 0 1.3px #fff7dc) drop-shadow(0 0 1.6px #24180d) drop-shadow(0 1px 1px #24180d)!important;transform-box:fill-box;transform-origin:center;transform:scale(1.07)}
+#kh.kh-high-contrast #khd .kh-house,#kh.kh-high-contrast #khd .kh-city{transform-origin:center 85%}
+#kh #khd .rdim,#kh #khd .rdim.fresh{fill:none;stroke:#352419;stroke-width:3;stroke-dasharray:6 4;opacity:.92;animation:none}
+#kh #khd .hot{fill:rgba(255,226,110,.12);stroke-width:4}
+#kh #khd .hot.blocked{fill:none;stroke:#e74a42}
+#kh #khd .spot{stroke-width:7;opacity:.88;filter:drop-shadow(0 0 1px #fff5cb)!important}
+#kh #khd .vspot{stroke-width:3;filter:drop-shadow(0 1px 1px #39240d)!important}
+#kh #khd .pickh:hover,#kh #khd .pickh.on{fill:rgba(255,220,120,.12)}
+/* Cụm tiện ích giữ ở một góc, không thay đổi các nút/kích thước vùng bấm bàn cờ */
+#kh .kh-board-tools{position:absolute;top:12px;left:12px;z-index:7;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:auto}
+#kh .kh-tools-secondary{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#kh .kh-board-tools .kfx,#kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm{position:static!important;inset:auto!important;margin:0!important;transform:none!important}
+#kh .kh-board-tools .kzm{flex-direction:row!important;gap:3px!important;align-items:center!important}
+#kh .kh-readability,#kh .kh-board-tools .kfx,#kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button{box-sizing:border-box;min-height:30px;height:30px;border:1.5px solid #d6b478;background:#372719;color:#fff5da;border-radius:9px!important;font:800 11px/1.1 Arial,"KhFont",sans-serif!important;box-shadow:0 1px 3px #23170880;cursor:pointer;touch-action:manipulation;padding:0 8px!important;white-space:nowrap}
+#kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button:not([data-z=reset]){width:30px;padding:0!important;font-size:16px!important}
+#kh .kh-readability[aria-pressed=true]{background:#fff0b8;color:#3a250f;border-color:#ffe4a3;box-shadow:0 0 0 1px #65400d}
+#kh .kh-board-tools button:focus-visible{outline:2px solid white;outline-offset:2px}
+#kh .cmdb{height:auto!important;min-height:34px!important;max-height:none!important;padding:4px 7px!important;font-size:12.5px!important;line-height:1.28!important;white-space:normal;overflow:visible}
+@media (min-width:901px) and (min-height:641px){
+ #kh .khwrap{grid-template-columns:clamp(176px,15.5%,220px) minmax(0,1fr) clamp(238px,24%,320px)!important;gap:10px}
+ #kh .kh-board-tools{left:12px;top:12px;max-width:200px}
+}
+@media (max-width:900px) and (orientation:portrait){
+ #kh .kh-board-tools{left:auto;right:7px;top:7px;max-width:134px;align-items:flex-end}
+ #kh .kh-tools-secondary{justify-content:flex-end;max-width:134px;gap:3px}
+ #kh .kh-board-tools .kzm{gap:3px!important}
+ #kh .kh-board-tools .kfx,#kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button,#kh .kh-readability{min-height:32px;height:32px}
+ #kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button:not([data-z=reset]){width:32px}
+ #kh .hov .dtop{max-width:calc(100% - 145px)!important}
+ #kh .kst{font-size:12px!important;line-height:1.25!important;padding:4px 9px!important;border-radius:10px!important;-webkit-text-stroke:0!important;letter-spacing:0!important;max-width:94%!important}
+ #kh .hov .hand.box{padding:4px 3px!important;gap:2px!important}
+ #kh .hov .hand .rstack{min-height:44px}
+ #kh .hov .tbar .bt{width:48px;height:46px}
+ #kh .hov .tbar .bt img{width:26px;height:28px}
+ #kh .hov .tbar .bt small{font-size:10px;-webkit-text-stroke:1px #123e5e}
+ #kh .hov .tbar .kend,#kh .hov .tbar .kundo{min-height:42px}
+ #kh .xbb{margin-bottom:56px}
+ #kh .xbbt{min-height:44px}
+ #kh:has(.xbb) .kst{margin-bottom:108px!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+ #kh #khs{aspect-ratio:.77!important}
+ #kh .kst{margin-bottom:56px!important}
+}
+@media (orientation:landscape) and (max-height:640px){
+ #kh .kh-board-tools{top:6px;left:6px;max-width:154px;gap:3px}
+ #kh .kh-tools-secondary{gap:3px}
+ #kh .kh-board-tools .kfx,#kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button,#kh .kh-readability{min-height:26px;height:26px;padding:0 5px!important;font-size:10px!important}
+ #kh .kh-board-tools .kfs,#kh .kh-board-tools .kzm button:not([data-z=reset]){width:26px;padding:0!important;font-size:14px!important}
+ #kh .cmdb{min-height:30px!important;font-size:10.5px!important;-webkit-text-stroke:0!important}
+}
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
   quick:["Tung xúc xắc đi!", "Nhanh lên nào!", "Đến lượt bạn rồi", "Chờ tôi chút", "Tôi đổi lấy cừu", "Tôi đổi lấy gỗ", "Tôi đổi lấy gạch", "Tôi đổi lấy lúa", "Tôi đổi lấy đá", "Ai có gỗ không?", "Ai có gạch không?", "Ai có cừu không?", "Ai có lúa không?", "Ai có đá không?", "Đổi 1 lấy 1 nhé?", "Đổi đi, tôi không lừa đâu", "Không đổi đâu", "Đừng cướp tôi!", "Cướp hắn đi!", "Cướp ô lúa của hắn đi", "Tha cho tôi đi mà", "Ra 7 rồi, khổ rồi!", "Tôi xây nhà đây", "Tôi lên thành phố rồi nhé", "Chặn đường hắn đi", "Cho tôi mượn gỗ", "Tôi sắp thắng rồi đó", "Số đẹp thế!", "Xui ghê", "Hay quá!", "GG", "Haha"], minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:2, turnLimit:60, botDelay:700, css:CSS,
