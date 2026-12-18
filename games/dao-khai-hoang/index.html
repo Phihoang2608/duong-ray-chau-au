@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout5"></script>
+<script src="ui.js?v=20261218layout6"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1348,6 +1348,45 @@ body #tb-ord{display:none!important}
 #kh .rn2.kh-prod-count-pulse{display:inline-block;animation:kh-prod-count .45s ease-out;transform-origin:center;color:#ffe39c}
 @keyframes kh-prod-count{0%,100%{transform:scale(1)}35%{transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){.kh-prod-receipt,#kh .rn2.kh-prod-count-pulse{animation:none!important}}
+
+/* Thanh thông báo cố định riêng: không đè lên bản đồ và không có chữ bay. */
+#kh .kh-notice{grid-column:1/-1;grid-row:1;position:relative;z-index:75;display:flex;align-items:center;gap:7px;min-width:0;box-sizing:border-box;padding:5px 9px;border:1px solid #a78150;border-left:3px solid #e5bc70;border-radius:9px;background:#49301e;color:#fff0d4;box-shadow:none}
+#kh .kh-notice-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;overflow:hidden}
+#kh .kh-notice-status{font:800 13px/1.15 Arial,sans-serif;color:#ffe1a2;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+#kh .kh-notice-status b{color:#ffebba}
+#kh .kh-notice-message{font:500 12px/1.2 Arial,sans-serif;color:#f5e9d5;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;touch-action:pan-x}
+#kh .kh-notice-status::-webkit-scrollbar,#kh .kh-notice-message::-webkit-scrollbar{display:none}
+#kh .kh-notice-history-btn{flex:0 0 31px;height:31px;width:31px;display:grid;place-items:center;box-sizing:border-box;padding:0;border:1px solid #bd9864;border-radius:7px;background:#63442b;color:#ffe9bf;cursor:pointer;touch-action:manipulation}
+#kh .kh-notice-history-btn[aria-expanded=true]{background:#efd08a;color:#3b2514}
+#kh .kh-notice-history-btn:focus-visible,#kh .kh-notice-message:focus-visible{outline:2px solid #ffe5b0;outline-offset:1px}
+#kh .kh-notice-history{position:absolute;top:calc(100% + 4px);right:0;width:min(100%,410px);box-sizing:border-box;padding:9px 10px;border:1px solid #b18a54;border-radius:9px;background:#382619;color:#f9e7c6;box-shadow:0 5px 15px #21130860;max-height:min(42dvh,300px);overflow:auto;font:500 12px/1.35 Arial,sans-serif;z-index:90}
+#kh .kh-notice-history[hidden]{display:none!important}
+#kh .kh-notice-history>b{color:#ffe2a0;font-size:13px}
+#kh .kh-notice-log{margin:5px 0 0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:5px}
+#kh .kh-notice-log li{padding:3px 0;border-bottom:1px solid #a7824b44;overflow-wrap:anywhere}
+#kh .s2 .xlog{display:none!important}
+body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!important}
+@media(min-width:901px),(orientation:landscape) and (max-height:640px){
+ #kh .khwrap{grid-template-rows:42px minmax(0,1fr)!important;row-gap:5px!important}
+ #kh .khwrap>.lft{grid-column:1;grid-row:2;min-height:0}
+ #kh .khwrap>.kbwrap{grid-column:2;grid-row:2;min-height:0}
+ #kh .khwrap>.side{grid-column:3;grid-row:2;min-height:0}
+}
+@media(min-width:901px) and (min-height:641px){#kh #khs{height:calc(100dvh - 157px)!important;min-height:0!important}#kh .side{max-height:calc(100dvh - 118px)}}
+@media(orientation:landscape) and (max-height:640px){#kh .khwrap{grid-template-rows:34px minmax(0,1fr)!important;row-gap:3px!important}#kh .kh-notice{padding:2px 7px}#kh .kh-notice-copy{gap:2px}#kh .kh-notice-status{font-size:11px}#kh .kh-notice-message{font-size:10px}#kh .kh-notice-history-btn{width:27px;height:27px;flex-basis:27px}}
+@media(orientation:portrait) and (max-width:900px){
+ #kh .khwrap{grid-template-rows:30px clamp(48px,7dvh,62px) 42px minmax(0,1fr) clamp(44px,6.8dvh,58px) clamp(44px,7.8dvh,56px) clamp(64px,13dvh,96px)!important;gap:3px!important}
+ #kh .kh-notice{grid-area:3/1;align-self:stretch;padding:3px 7px;gap:5px}
+ #kh .kh-notice-copy{gap:2px}
+ #kh .kh-notice-status{font-size:12px}
+ #kh .kh-notice-message{font-size:11px}
+ #kh .kh-notice-history-btn{height:29px;width:29px;flex-basis:29px}
+ #kh .khwrap .frame{grid-area:4/1!important}
+ #kh .kh-dice-dock{grid-area:5/1!important}
+ #kh .hov .tbar{grid-area:6/1!important}
+ #kh .hov .hand.box{grid-area:7/1!important}
+ #kh.kh-spectator .kh-side-tabs{grid-area:6/1!important}
+}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
