@@ -109,13 +109,19 @@ const KHART=(()=>{
   function board(S,box){ const H=KH.HEX, V=KH.V, E=KH.E; const {minX,minY,w,h}=box;
     let s=`<defs>${defs()}${H.map((hx,i)=>`<clipPath id="khc${i}"><polygon points="${hexPts(hx.x*R,hx.y*R,R)}"/></clipPath>`).join('')}<clipPath id="khIsl"><polygon points="${island()}"/></clipPath><clipPath id="khSandOnly"><polygon points="${island(4.13/4.85)}"/></clipPath></defs>`;
     s+=`<rect x="${minX-500}" y="${minY-200}" width="${w+1000}" height="${h+400}" class="kh-sea" fill="url(#khSea)"/>`;
-    { const Ri=4.08*R, kh=Ri/496.5, kv=.866*Ri/407.5, W=1254*kh, Hh=1254*kv; // đảo nền: lót cát + vành bãi cát vẽ sẵn
-      s+=H.map(hx=>`<polygon points="${hexPts(hx.x*R,hx.y*R,R)}" fill="#d9c29a" stroke="#d9c29a" stroke-width="8" stroke-linejoin="round" opacity=".9"/>`).join(''); s+=`<image href="https://raw.githubusercontent.com/Phihoang2608/duong-ray-chau-au/main/games/dao-khai-hoang/assets/Gemini_Generated_Image_6036333ca7a72999.png" x="${f(-4.25*R*1024/804)}" y="${f(-3.94*R*1024/750)}" width="${f(2*4.25*R*1024/804)}" height="${f(2*3.94*R*1024/750)}" preserveAspectRatio="none" opacity=".9" clip-path="url(#khIsl)"/>`; }
+    { // Use the sand image's original rounded outline, not the sharp island hexagon.
+      const sx=-4.25*R*1024/804,sy=-3.94*R*1024/750,sw=-2*sx,sh=-2*sy;
+      // Generous smooth envelope around the visible sand; the lower-right logo
+      // is outside this envelope. Coordinates are normalized to the source image.
+      const outline='M512 35 C750 35 840 64 872 212 C894 310 1009 380 1009 512 C1009 650 897 722 862 803 C832 882 786 975 512 978 C238 975 192 882 162 803 C127 722 15 650 15 512 C15 380 130 310 152 212 C184 64 274 35 512 35 Z';
+      s+=`<defs><clipPath id="khSandRound"><path d="${outline}" transform="translate(${f(sx)} ${f(sy)}) scale(${sw/1024} ${sh/1024})"/></clipPath></defs>`;
+      s+=H.map(hx=>`<polygon points="${hexPts(hx.x*R,hx.y*R,R)}" fill="#d9c29a" stroke="#d9c29a" stroke-width="8" stroke-linejoin="round" opacity=".9"/>`).join('');
+      s+=`<image href="https://raw.githubusercontent.com/Phihoang2608/duong-ray-chau-au/main/games/dao-khai-hoang/assets/Gemini_Generated_Image_6036333ca7a72999.png" x="${f(sx)}" y="${f(sy)}" width="${f(sw)}" height="${f(sh)}" preserveAspectRatio="none" opacity=".9" clip-path="url(#khSandRound)"/>`; }
     s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a" opacity="0" clip-path="url(#khIsl)"/>`;
     const leaf=(x,y,r,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="#1f4a14" stroke-width="2.2"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.3)}" r="${f(r*.45)}" fill="#b6e66a" opacity=".55"/>`;
     const fol=(x,y,sg)=>`<g>`+`<path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#5a3a1c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${f(x)} ${f(y+70)} q${f(sg*-30)} ${f(-40)} ${f(sg*-90)} ${f(-70)}" stroke="#8a5a2c" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`+[[-20,28,26,'#4fa83a'],[-58,6,24,'#5fba44'],[-30,-6,22,'#3f9632'],[-78,34,20,'#4fa83a'],[4,-4,20,'#5fba44'],[-46,50,18,'#3f9632']].map(([dx,dy,r,c])=>leaf(x+sg*dx,y+dy,r,c)).join('')+`</g>`;
     // cảng
-    KH.PORT_E.forEach((e,i)=>{ const E0=E[e], a=V[E0.a], b=V[E0.b]; const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, L=Math.hypot(mx,my); const px=(mx+mx/L*1.32)*R, py=(my+my/L*1.32)*R; s+=port(px,py,a.x*R,a.y*R,b.x*R,b.y*R,S.ports[i],Math.atan2(my,mx)); });
+    KH.PORT_E.forEach((e,i)=>{ const E0=E[e], a=V[E0.a], b=V[E0.b]; const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, L=Math.hypot(mx,my); const px=(mx+mx/L*1.08)*R, py=(my+my/L*1.08)*R; s+=port(px,py,a.x*R,a.y*R,b.x*R,b.y*R,S.ports[i],Math.atan2(my,mx)); });
     // ô đất (đế 3D + hình)
     H.forEach((hx,i)=>{ const cx=hx.x*R, cy=hx.y*R; s+=`<polygon points="${hexPts(cx,cy+6,R-1)}" fill="#d2b27a"/>${window.KH_LITE?'':`<polygon points="${hexPts(cx+2,cy+9,R)}" fill="#7a5a2a" opacity=".18" filter="url(#khSoft)"/>`}`; });
     H.forEach((hx,i)=>{ const cx=hx.x*R, cy=hx.y*R, hd=S.hex[i];
