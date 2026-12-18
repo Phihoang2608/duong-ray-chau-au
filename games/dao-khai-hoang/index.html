@@ -56,7 +56,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218layout2"></script>
-<script src="ui.js?v=20261218layout6"></script>
+<script src="ui.js?v=20261218layout7"></script>
 <script src="setup.js?v=1"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -1387,6 +1387,22 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge,.kh-prod-receipt){display:none!imp
  #kh .hov .hand.box{grid-area:7/1!important}
  #kh.kh-spectator .kh-side-tabs{grid-area:6/1!important}
 }
+
+/* Đối tác duy nhất trong một bảng giao dịch, tỷ lệ cảng tính vào ngân hàng. */
+#kh .hov .tbar .kh-trade-pop{padding:6px!important;border:1px solid #c29c6a!important;border-radius:11px!important;background:#815a36!important;box-shadow:0 4px 12px #24170970!important}
+#kh .kh-trade-body{gap:4px;padding:3px 3px 4px}
+#kh .kh-trade-body .kh-trade-choose{margin-top:1px;font-size:11px!important;color:#f8e0b8}
+#kh .kh-trade-recipients{display:flex;gap:3px;flex-wrap:wrap;margin:0 0 2px;align-items:stretch}
+#kh .kh-trade-target{display:flex;justify-content:center;align-items:center;gap:3px;min-height:29px;flex:1 1 auto;max-width:100%;border-radius:6px;padding:4px 5px;font:700 11px/1.15 Arial,sans-serif;min-width:0;box-sizing:border-box}
+#kh .kh-trade-target span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kh .kh-trade-target[data-p="-2"]{border-color:#dfc18d}
+#kh .kh-trade-target.on{background:#efd08a;color:#39250f}
+#kh .kh-trade-body .kh-qty-card{min-height:44px!important;padding:3px 1px!important;gap:2px}
+#kh .kh-trade-body .kh-qty-card img{width:23px;height:23px}
+#kh .kh-trade-body .kh-rate-owned:not(:disabled) b{color:#27652b}
+#kh .kh-trade-hint{font:700 11px/1.2 Arial,sans-serif;color:#fff2d2;background:#5c3d24;border-radius:5px;padding:5px 6px;text-align:center}
+#kh .kh-trade-body .kh-trade-submit{min-height:31px;margin:0!important}
+#kh .kh-trade-body .kh-clear-trade{min-height:31px}
 
 `;
 Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',

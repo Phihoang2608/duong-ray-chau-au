@@ -69,7 +69,7 @@ const KHUI=(()=>{
     if (my&&S.phase==='play'&&S.step==='main'&&!S.offer&&ME>=0){ const Pm=S.P[ME];
       KH.PORT_E.forEach((e,i)=>{ const E0=E[e]; if(![E0.a,E0.b].some(v=>S.vo[v]&&S.vo[v].p===ME)) return; const t=S.ports[i]; const ok=t>=0?Pm.res[t]>=2:Pm.res.some(x=>x>=3); if(!ok) return;
         const a=V[E0.a], b=V[E0.b], mx=(a.x+b.x)/2, my2=(a.y+b.y)/2, L=Math.hypot(mx,my2), px=(mx+mx/L*1.32)*R, py=(my2+my2/L*1.32)*R, ang=Math.atan2(my2,mx), cx=px+Math.cos(ang)*43, cy=py+Math.sin(ang)*43;
-        s+=`<g class="pglow" data-port="${i}" style="cursor:pointer"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" class="pgr"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" class="pgh"/><g transform="translate(${f1(cx)},${f1(cy+(cy>0?-36:36))})"><rect x="-22" y="-10" width="44" height="20" rx="10" class="pgb"/><text y="5.5" class="pgt">Đổi</text></g></g>`; }); }
+        s+=`<g class="pglow" data-port="${i}" style="cursor:pointer"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" class="pgr"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" class="pgh"/><title>Đổi tài nguyên qua ngân hàng</title></g>`; }); }
     if (my){ const wantTown=(S.phase==='setup'&&S.step==='town')||(S.phase==='play'&&S.step==='main'&&mode==='town');
       if (wantTown) V.forEach((v,i)=>{ if(KH.townOK(S,ME,i)) s+=`<g data-v="${i}" style="cursor:pointer"><circle cx="${X(v.x)}" cy="${X(v.y)}" r="24" class="vhit"/><circle cx="${X(v.x)}" cy="${X(v.y)}" r="9" class="vspot" style="--pc:${PC[ME]}"/></g>`; }); }
     return s; }
@@ -149,7 +149,6 @@ const KHUI=(()=>{
     el.animate([{transform:'translate(0,0) scale(.3) rotate(-20deg)',opacity:0},{transform:'translate(0,-30px) scale(1.15) rotate(0)',opacity:1,offset:.25},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.55) rotate(10deg)`,opacity:.3}],{duration:1100,delay:delay||0,easing:'cubic-bezier(.4,.1,.3,1)',fill:'both'}).onfinish=()=>el.remove(); }
   let root0chat=null, root0=null;
   function resRow(c){ return c.map((x,r)=>x?`<span class="cr">${[...Array(x)].map(()=>`<svg viewBox="-9 -8 18 16" width="22" height="20">${A.resMini(r,0,0,.8)}</svg>`).join('')}</span>`:'').join(''); }
-  function tradeTabs(S,ME,active){ const hasPort=ME>=0&&KH.rates(S,ME).some(x=>x<4); return '<div class="kh-trade-tabs" role="group" aria-label="Phương thức trao đổi">'+[['offer','Người chơi'],['bank','Ngân hàng'],['port','Cảng']].map(([k,label])=>`<button type="button" data-a="trade-tab" data-k="${k}" aria-pressed="${active===k}" ${k==='port'&&!hasPort?'disabled title="Cần sở hữu cảng"':''}>${label}</button>`).join('')+'</div>'; }
   function offerBox(S,ME,api){ hotH=''; const o=S.offer; if(!o) return ''; const nm=api.esc(S.seats[o.from].name);
     if (ME===o.from) return `<div class="box ofr"><div class="cth">Yêu cầu của bạn</div><div class="orow"><small>Bạn đưa</small>${resRow(o.give)}</div><div class="orow"><small>Bạn nhận</small>${resRow(o.get)}</div><div class="chint">${o.to>=0?'Chờ '+api.esc(S.seats[o.to].name)+' trả lời…':'Chờ mọi người trả lời…'}</div><button class="tbtn wide" data-a="cancel">Huỷ yêu cầu</button></div>`;
     const mine=ME>=0&&(o.to<0||o.to===ME)&&!o.no.includes(ME);
@@ -226,6 +225,7 @@ const KHUI=(()=>{
     if (sig!==boardSig){ boardSig=sig; root.querySelector('#khs').innerHTML=A.board(S,VB); }
     if(!window.__khLT) window.__khLT={v:null}; { const nm=S.turn===ME&&S.phase!=='over'&&ME>=0; if(nm&&window.__khLT.v===false&&root){ try{SFX.pop&&SFX.pop();}catch(e){} } window.__khLT.v=nm; }
     const t=api.now(), my=S.turn===ME&&S.phase!=='over', P=ME>=0?S.P[ME]:null, main=my&&S.phase==='play'&&S.step==='main'&&!S.offer;
+    if(tradeSeenGame!==S.t0||tradeSeenTurn!==S.turn){pop=null;tradeSeenGame=S.t0;tradeSeenTurn=S.turn;} if(S.phase!=='play'||S.step==='discard'||S.step==='robber')pop=null;
     if (S.step!=='discard'||!S.disc||S.disc[ME]==null) dsc=[0,0,0,0,0];
     const dNeed=(S.step==='discard'&&S.disc&&S.disc[ME]!=null)?S.disc[ME]:0, dSel=dsc.reduce((a,b)=>a+b,0);
     if (!main) mode=null; if (!(my&&S.step==='robber')) robH=null;
@@ -271,17 +271,9 @@ const KHUI=(()=>{
         const bt=k==='vp'?'<small>+1 điểm ẩn mỗi thẻ</small>':nd?`<button class="tbtn sm" data-dev="${k}" ${canDev&&(k==='knight'||S.step==='main')?'':'disabled'}>Dùng${nn?` (${nd})`:''}</button>${nn?`<small>${nn} mới mua</small>`:''}`:'<small>mới mua</small>';
         return `<div class="dg" style="--n:${n}"><div class="dstk" data-tip="${KH_TIP[k]}">${cs}<b class="dn">×${n}</b></div>${bt}</div>`; }).join('')}</div>
         ${dsel?`<div class="dpick">${dsel==='mono'?'Gom loại:':'Nhận 2 lá:'} ${KH_RES.map((nm,r)=>`<button class="tbtn sm" data-pr="${r}" title="${nm}"><img class="ri" src="assets/ic-${r}.webp?v=2026112823y" alt="${nm}"></button>`).join('')} <button class="tbtn sm" data-a="dcancel">Huỷ</button></div>`:''}</div>`;
-      { const rp=KH.rates(S,ME), hasPort=rp.some(x=>x<4), isB=pop==='bank', rt=isB?[4,4,4,4,4]:rp; if(pop==='port'&&!hasPort) pop=null; const elig=P.res.map((x,r)=>x>=rt[r]), anyB=main&&elig.some(Boolean), anyBk=main&&P.res.some(x=>x>=4), anyPt=main&&hasPort&&P.res.some((x,r)=>x>=rp[r]);
-        if((pop==='bank'||pop==='port')&&anyB&&!elig[tg]){ tg=elig.findIndex(Boolean); if(tw===tg) tw=(tg+1)%5; }
-        const mini=r=>`<svg viewBox="-9 -8 18 16" width="26" height="24">${A.resMini(r,0,0,.8)}</svg>`;
-        const gb=KH_RES.map((nm,r)=>`<button class="rbtn ${tg===r?'sel':''} ${elig[r]&&main?'glow':''}" data-a="bg" data-r="${r}" ${elig[r]&&main?'':'disabled'} title="${nm}">${mini(r)}<b>${rt[r]}</b></button>`).join('');
-        const wb=KH_RES.map((nm,r)=>`<button class="rbtn ${tw===r?'sel':''}" data-a="bw" data-r="${r}" ${r===tg?'disabled':''} title="${nm}">${mini(r)}<b>1</b></button>`).join('');
-        const okT=main&&elig[tg]&&tg!==tw;
-        const pk=(act,sel)=>KH_RES.map((nm,r)=>`<button class="rbtn ${sel===r?'sel':''}" data-a="${act}" data-r="${r}" title="${nm}">${mini(r)}</button>`).join(''), opt=(n,sel,not)=>KH_RES.map((x,r)=>`<option value="${r}" ${r===sel?'selected':''} ${r===not?'disabled':''}>${x}</option>`).join(''), qty=(sel)=>[1,2,3,4].map(q=>`<option value="${q}" ${q===sel?'selected':''}>${q}</option>`).join('');
-        if(pop==='offer'&&P.res[og]<oq){ if(P.res[og]>0) oq=Math.min(4,P.res[og]); else { const f=P.res.findIndex(x=>x>0); if(f>=0){ og=f; oq=Math.min(oq,P.res[f])||1; } } } if(ow===og) ow=(og+1)%5;
-        const others=S.seats.map((x,i)=>i).filter(i=>i!==ME), okO=main&&P.res[og]>=oq&&og!==ow;
-        const popH=pop&&S.phase!=='over'?`<div class="box pop kh-trade-pop" role="region" aria-label="Trao đổi tài nguyên"><button class="pclose" type="button" data-a="closepop" aria-label="Đóng">×</button>${tradeTabs(S,ME,pop)}<div class="kh-trade-body">${pop==='offer'?offerTradeHTML(S,ME,api,P,main):`<div class="plb">Đưa (số lá cần có)</div><div class="rrow">${gb}</div><div class="plb">Lấy</div><div class="rrow">${wb}</div><button class="tbtn pri wide kh-trade-submit" data-a="trade" ${okT?'':'disabled'}>Đổi ${rt[tg]} <img class="ri" src="assets/ic-${tg}.webp?v=2026112823y" alt="${KH_RES[tg]}"> lấy 1 <img class="ri" src="assets/ic-${tw}.webp?v=2026112823y" alt="${KH_RES[tw]}"></button>`}</div></div>`:'';
-                HV+=`<div class="tbar">${popH}<button class="bt bm ${anyBk||anyPt?'ring':''} ${pop?'on':''}" data-a="trade-open" data-k="offer" ${main?'':'disabled'} title="Trao đổi với người chơi, ngân hàng hoặc cảng"><img src="assets/market.webp?v=2026112823y" alt=""><small>Trao đổi</small></button>${S.undo===ME&&ME>=0&&S.phase!=='over'?'<button class="tbtn kundo" data-a="undo" title="Quay lại nước vừa đi" aria-label="Hoàn tác"><span>↩</span><span class="kh-undo-label"> Hoàn tác</span></button>':''}${my&&S.phase==='play'&&S.step==='roll'?'<button class="tbtn pri kend rdy kroll" data-a="roll">🎲 Đổ xúc xắc</button>':`<button class="tbtn pri kend ${main?'rdy':''}" data-a="end" ${main?'':'disabled'}>Kết thúc lượt</button>`}<button type="button" class="kh-action-small" data-kh-panel="build" title="Công thức và xây dựng" aria-label="Công thức và xây dựng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></svg></button><button type="button" class="kh-action-small" data-kh-panel="chat" title="Trò chuyện và nhãn dán" aria-label="Trò chuyện và nhãn dán"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></button></div>`; }
+      { const rp=KH.rates(S,ME), canBank=main&&P.res.some((x,r)=>x>=rp[r]), canOpen=my&&S.phase==='play'&&(S.step==='roll'||S.step==='main')&&!S.offer;
+        const popH=pop&&S.phase!=='over'?`<div class="box pop kh-trade-pop" role="region" aria-label="Trao đổi tài nguyên"><button class="pclose" type="button" data-a="closepop" aria-label="Đóng">×</button><div class="kh-trade-body">${tradePanelHTML(S,ME,api,P,main,rp)}</div></div>`:'';
+                HV+=`<div class="tbar">${popH}<button class="bt bm ${canBank?'ring':''} ${pop?'on':''}" data-a="trade-open" data-k="offer" ${canOpen?'':'disabled'} title="Trao đổi tài nguyên"><img src="assets/market.webp?v=2026112823y" alt=""><small>Trao đổi</small></button>${S.undo===ME&&ME>=0&&S.phase!=='over'?'<button class="tbtn kundo" data-a="undo" title="Quay lại nước vừa đi" aria-label="Hoàn tác"><span>↩</span><span class="kh-undo-label"> Hoàn tác</span></button>':''}${my&&S.phase==='play'&&S.step==='roll'?'<button class="tbtn pri kend rdy kroll" data-a="roll">🎲 Đổ xúc xắc</button>':`<button class="tbtn pri kend ${main?'rdy':''}" data-a="end" ${main?'':'disabled'}>Kết thúc lượt</button>`}<button type="button" class="kh-action-small" data-kh-panel="build" title="Công thức và xây dựng" aria-label="Công thức và xây dựng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></svg></button><button type="button" class="kh-action-small" data-kh-panel="chat" title="Trò chuyện và nhãn dán" aria-label="Trò chuyện và nhãn dán"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></button></div>`; }
       { const mx=Math.max(0,...S.P.map(q=>q.lr)), mk=Math.max(0,...S.P.map(q=>q.knights)); const hd=i=>i>=0?`<span class="hold" style="--pc:${PC[i]}">${api.esc(S.seats[i].name)}</span>`:'<span class="hold none">Chưa ai</span>';
         const slot=(k,cls,own)=>own<0?`<span class="medal ${cls}">${A.medal(k)}</span>`:`<span class="slot"></span>`;
         L+=`<div class="box awp"><div class="cth">Giải thưởng +2 điểm</div>
@@ -383,15 +375,27 @@ const KHUI=(()=>{
     const tabs=[['pl','Người chơi'],['dice','Xúc xắc'],['map','Bản đồ'],['log','Nhật ký']].map(([k,t])=>`<button type="button" class="rtab ${revTab===k?'on':''}" data-r="${k}">${t}</button>`).join('');
     setH(rev,`<div class="rpn"><i class="xnl n1"></i><i class="xnl n2"></i><i class="xnl n3"></i><i class="xnl n4"></i><div class="rhd"><div class="rtt">Xem lại ván</div><button type="button" class="rx" data-r="close" aria-label="Đóng">×</button></div><div class="rtabs">${tabs}</div><div class="rbody">${body}</div><div class="rft"><button type="button" class="tbtn" data-r="back">Về bảng kết quả</button><button type="button" class="tbtn" data-r="close">Xem bản đồ thật</button></div></div>`);
     if(revTab==='log'){ const lg=rev.querySelector('.rlog'); if(lg&&!lg.__s){ lg.__s=1; } } }
-  let TG=[0,0,0,0,0], TW=[0,0,0,0,0];
-  function offerTradeHTML(S,ME,api,P,main){
-    TG=TG.map((x,r)=>Math.min(x,P.res[r]));
-    const sg=TG.reduce((a,b)=>a+b,0), sw=TW.reduce((a,b)=>a+b,0);
-    if(ot>=0&&(ot===ME||ot>=S.seats.length)) ot=-1;
-    const col=(r,isG)=>{const v=isG?TG[r]:TW[r], has=P.res[r], canP=v<9&&(!isG||has>v), add=isG?'tgp':'twp',sub=isG?'tgm':'twm';
-      return `<div class="kh-trade-cell"><button type="button" class="rbtn kh-qty-card ${v?'sel':''}" data-a="${add}" data-r="${r}" ${canP?'':'disabled'} title="Thêm ${KH_RES[r]}" aria-label="Thêm ${KH_RES[r]}, đã chọn ${v}">${isG?`<span class="kh-stock" title="Đang có">${has}</span>`:''}<span class="kh-plus" aria-hidden="true">+</span><img src="assets/ic-${r}.webp?v=2026112823y" alt="${KH_RES[r]}"><b>${v}</b></button><button type="button" class="kh-qty-minus" data-a="${sub}" data-r="${r}" ${v?'':'disabled'} aria-label="Bớt ${KH_RES[r]}">−</button></div>`;};
-    const tgt=`<button type="button" class="kh-trade-target ${ot<0?'on':''}" data-a="tgt" data-p="-1">Tất cả</button>`+S.seats.map((p,i)=>i===ME?'':`<button type="button" class="kh-trade-target ${ot===i?'on':''}" data-a="tgt" data-p="${i}" style="--pc:${PC[i]}"><i></i>${api.esc(p.name)}</button>`).join('');
-    return `<div class="plb">Đưa <small>(bấm để thêm lá)</small></div><div class="rrow kh-offer-row">${KH_RES.map((_,r)=>col(r,true)).join('')}</div><div class="plb">Lấy</div><div class="rrow kh-offer-row">${KH_RES.map((_,r)=>col(r,false)).join('')}</div><div class="kh-trade-recipients" aria-label="Gửi cho"><span>Gửi cho:</span>${tgt}</div><div class="kh-trade-footer"><button type="button" class="tbtn kh-clear-trade" data-a="tclr" ${sg||sw?'':'disabled'} title="Xóa lựa chọn">Làm lại</button><button type="button" class="tbtn pri wide kh-trade-submit" data-a="offer" ${main&&sg>0&&sw>0?'':'disabled'}>Gửi yêu cầu đổi</button></div>`;
+  let TG=[0,0,0,0,0], TW=[0,0,0,0,0], tradeSeenGame=null, tradeSeenTurn=null;
+  // Một bảng duy nhất: ngân hàng là một đối tác; cảng chỉ thay đổi tỷ lệ tốt nhất.
+  function tradePanelHTML(S,ME,api,P,main,rt){
+    const bank=pop==='bank'; TG=TG.map((x,r)=>Math.min(x,P.res[r]));
+    const sg=TG.reduce((a,b)=>a+b,0),sw=TW.reduce((a,b)=>a+b,0),elig=P.res.map((n,r)=>n>=rt[r]);
+    if(ot>=0&&(ot===ME||ot>=S.seats.length))ot=-1;
+    if(bank&&!elig[tg]&&elig.some(Boolean))tg=elig.findIndex(Boolean);
+    if(tw===tg)tw=(tg+1)%5;
+    const target=(label,val,active,color)=>`<button type="button" class="kh-trade-target ${active?'on':''}" data-a="tgt" data-p="${val}" aria-pressed="${active}" title="${label}" ${color?`style="--pc:${color}"`:''}>${color?'<i></i>':''}<span>${label}</span></button>`;
+    const targets=target('Tất cả',-1,!bank&&ot<0)+S.seats.map((p,k)=>k===ME?'':target(api.esc(p.name),k,!bank&&ot===k,PC[k])).join('')+target('Ngân hàng',-2,bank);
+    const col=(r,isG)=>{
+      const has=P.res[r],img=`<img src="assets/ic-${r}.webp?v=2026112823y" alt="${KH_RES[r]}">`;
+      if(bank){const disabled=isG?!elig[r]:r===tg,sel=isG?tg===r:tw===r;
+        return `<div class="kh-trade-cell"><button type="button" class="rbtn kh-qty-card ${sel?'sel':''} ${isG&&rt[r]<4?'kh-rate-owned':''}" data-a="${isG?'bg':'bw'}" data-r="${r}" ${disabled?'disabled':''} title="${isG?'Đổi '+rt[r]+' '+KH_RES[r]+' lấy 1':'Nhận '+KH_RES[r]}">${isG?`<span class="kh-stock" title="Đang có">${has}</span>`:''}${img}<b>${isG?rt[r]+':1':'1'}</b></button></div>`;}
+      const v=isG?TG[r]:TW[r],canP=v<9&&(!isG||has>v),add=isG?'tgp':'twp',sub=isG?'tgm':'twm';
+      return `<div class="kh-trade-cell"><button type="button" class="rbtn kh-qty-card ${v?'sel':''}" data-a="${add}" data-r="${r}" ${canP?'':'disabled'} title="Thêm ${KH_RES[r]}" aria-label="Thêm ${KH_RES[r]}, đã chọn ${v}">${isG?`<span class="kh-stock" title="Đang có">${has}</span>`:''}<span class="kh-plus" aria-hidden="true">+</span>${img}<b>${v}</b></button><button type="button" class="kh-qty-minus" data-a="${sub}" data-r="${r}" ${v?'':'disabled'} aria-label="Bớt ${KH_RES[r]}">−</button></div>`;
+    };
+    const hint=!main?(S.turn!==ME?'Chờ đến lượt bạn.':S.step==='roll'?'Đổ xúc xắc trước khi đổi.':S.offer?'Chờ yêu cầu trao đổi hiện tại.':'Chưa thể trao đổi.'):bank&&!elig.some(Boolean)?'Chưa đủ tài nguyên để đổi.':'';
+    const ready=main&&(bank?elig[tg]&&tg!==tw:sg>0&&sw>0);
+    const submit=bank?`Đổi ${rt[tg]} <img class="ri" src="assets/ic-${tg}.webp?v=2026112823y" alt="${KH_RES[tg]}"> lấy 1 <img class="ri" src="assets/ic-${tw}.webp?v=2026112823y" alt="${KH_RES[tw]}">`:'Gửi yêu cầu đổi';
+    return `<div class="plb kh-trade-choose">Đổi với</div><div class="kh-trade-recipients" role="group" aria-label="Đổi với">${targets}</div><div class="plb">Đưa ${bank?'<small>· Tỷ lệ tốt nhất</small>':'<small>· Chạm để thêm</small>'}</div><div class="rrow">${KH_RES.map((_,r)=>col(r,true)).join('')}</div><div class="plb">Lấy</div><div class="rrow">${KH_RES.map((_,r)=>col(r,false)).join('')}</div>${hint?`<div class="kh-trade-hint" role="status">${hint}</div>`:''}<div class="kh-trade-footer">${bank?'':`<button type="button" class="tbtn kh-clear-trade" data-a="tclr" ${sg||sw?'':'disabled'} title="Xóa lựa chọn">Làm lại</button>`}<button type="button" class="tbtn pri wide kh-trade-submit" data-a="${bank?'trade':'offer'}" ${ready?'':'disabled'}>${submit}</button></div>`;
   }
   let dmod=null, dstat=false, smod=null;
   function statModal(S){ if(!dstat){ if(smod){ smod.remove(); smod=null; } return; }
@@ -419,7 +423,7 @@ const KHUI=(()=>{
     if (d.e!=null){ api.act({t:'road',e:+d.e}); const S2=window.__S; if(!S2.free) mode=null; render(S2,ME,api); return; }
     if (d.c!=null){ mode=null; api.act({t:'city',v:+d.c}); rr(); return; }
     if (d.vic!=null){ api.act({t:'robber',h:robH,v:+d.vic}); robH=null; return; }
-    if (d.port!=null){ const i=+d.port, t=S.ports[i], Pm=S.P[ME]; if(!Pm) return; const rp=KH.rates(S,ME); pop='port'; if(t>=0) tg=t; else { const f=Pm.res.findIndex((x,r)=>x>=rp[r]); if(f>=0) tg=f; } if(tw===tg) tw=(tg+1)%5; rr(); return; }
+    if (d.port!=null){ const i=+d.port, t=S.ports[i], Pm=S.P[ME]; if(!Pm) return; const rp=KH.rates(S,ME); pop='bank'; if(t>=0) tg=t; else { const f=Pm.res.findIndex((x,r)=>x>=rp[r]); if(f>=0) tg=f; } if(tw===tg) tw=(tg+1)%5; rr(); return; }
     if (d.h!=null){ if(!(S.turn===ME&&S.step==='robber')) return; const h=+d.h; if(h===S.robber){ say('Hãy chọn ô khác ô hiện tại'); return; }
       const vs=KH.victims(S,h,ME); if(vs.length>1){ robH=h; rr(); } else api.act({t:'robber',h,v:vs[0]}); return; }
     SFX.pop();
@@ -435,18 +439,17 @@ const KHUI=(()=>{
     if (a==='closepop'){ pop=null; rr(); return; } if(a==='dcancel'){ dsel=null; rr(); return; } if(a==='again'){ api.rematch(); return; }
     if (a==='res'){ const r=+d.r, Pm=ME>=0?S.P[ME]:null; if(!Pm||Pm.res[r]<1){ say('Bạn chưa có '+KH_RES[r]+' để đổi'); return; } TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; TG[r]=1; pop='offer'; rr(); return; }
     if(a==='trade-open'){ if(pop){ pop=null; } else { pop='offer'; ot=-1; TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; } rr(); return; }
-    if(a==='trade-tab'){ if(d.k==='port'&&!KH.rates(S,ME).some(x=>x<4)) return; pop=d.k; rr(); return; }
     if (a==='pop'){ pop=pop===d.k?null:d.k; if(pop==='offer'){ TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; } rr(); return; }
     if (a==='bg'){ tg=+d.r; if(tw===tg) tw=(tg+1)%5; rr(); return; }
     if (a==='bw'){ tw=+d.r; rr(); return; }
     if (a==='og'){ og=+d.r; if(ow===og) ow=(og+1)%5; rr(); return; }
     if (a==='ow'){ ow=+d.r; if(og===ow) og=(ow+1)%5; rr(); return; }
-    if (a==='trade'){ const bank=pop==='bank'; pop=null; api.act({t:'trade',give:tg,get:tw,bank}); rr(); return; }
+    if (a==='trade'){ if(ME<0||S.turn!==ME||S.phase!=='play'||S.step!=='main'||S.offer||pop!=='bank')return; const rate=KH.rates(S,ME)[tg]; if(S.P[ME].res[tg]<rate||tg===tw)return; pop=null; api.act({t:'trade',give:tg,get:tw,bank:rate===4}); rr(); return; }
     if (a==='offerto'){ ot=+d.p; pop='offer'; rr(); return; }
-    if (a==='offer'){ if(!TG.some(x=>x)||!TW.some(x=>x)) return; api.act({t:'offer',give:TG.slice(),get:TW.slice(),to:ot}); TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; pop=null; rr(); return; }
+    if (a==='offer'){ if(ME<0||S.turn!==ME||S.phase!=='play'||S.step!=='main'||S.offer||pop!=='offer'||!TG.some(x=>x)||!TW.some(x=>x))return; const give=TG.slice(),get=TW.slice();TG=[0,0,0,0,0];TW=[0,0,0,0,0];pop=null;api.act({t:'offer',give,get,to:ot});rr();return; }
     if (a==='tgp'||a==='tgm'||a==='twp'||a==='twm'){ const r=+d.r, Pm=ME>=0?S.P[ME]:null; if(!Pm) return; const V=a[1]==='g'?TG:TW, O=a[1]==='g'?TW:TG;
       if(a[2]==='p'){ if(a[1]==='g'&&V[r]>=Pm.res[r]) return; if(V[r]>=9) return; if(O[r]) O[r]=0; V[r]++; } else { if(V[r]<=0) return; V[r]--; } rr(); return; }
-    if (a==='tgt'){ ot=+d.p; rr(); return; }
+    if (a==='tgt'){ const dest=+d.p;if(dest===-2){const rates=KH.rates(S,ME),selected=TG.findIndex((x,r)=>x>0&&S.P[ME].res[r]>=rates[r]);if(selected>=0)tg=selected;const wanted=TW.findIndex((x,r)=>x>0&&r!==tg);if(wanted>=0)tw=wanted;pop='bank';}else{ot=dest;pop='offer';}rr();return; }
     if (a==='tclr'){ TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; rr(); return; }
     if (a==='yes'||a==='no'){ api.act({t:'answer',ok:a==='yes'}); return; }
     if (a) api.act({t:a}); }
