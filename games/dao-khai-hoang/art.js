@@ -90,7 +90,7 @@ const KHART=(()=>{
       o+=`<polygon points="${f(x+nx)},${f(y+ny)} ${f(px+nx*.6)},${f(py+ny*.6)} ${f(px-nx*.6)},${f(py-ny*.6)} ${f(x-nx)},${f(y-ny)}" fill="#d9b27a" stroke="#8a5a2c" stroke-width="1.4"/>`;
       for(let k=1;k<6;k++){ const q=k/6; o+=`<line x1="${f(x+(px-x)*q+nx)}" y1="${f(y+(py-y)*q+ny)}" x2="${f(x+(px-x)*q-nx)}" y2="${f(y+(py-y)*q-ny)}" stroke="#8a5a2c" stroke-width="1"/>`; } });
     o+=`<g transform="translate(${f(px)},${f(py)}) scale(1.06)"><path d="M-25 10 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".9"/><path d="M-20 14 q5 -3 10 0 t10 0 t10 0 t10 0" stroke="#bff3fb" stroke-width="1.6" fill="none" opacity=".8"/><g class="boat"><image href="assets/boat.webp?v=20261128g" x="-20" y="-36.8" width="40" height="47.7" preserveAspectRatio="none"/></g></g>`;
-    const bx2=px+Math.cos(ang)*55, by2=py+Math.sin(ang)*55;
+    const bx2=px+Math.cos(ang)*43, by2=py+Math.sin(ang)*43;
     o+=`<g class="kh-port" transform="translate(${f(bx2)},${f(by2)})"><rect x="-28" y="-17" width="56" height="34" rx="10" fill="#fff3d9" stroke="#352719" stroke-width="2.6"/><rect x="-25" y="-14" width="50" height="28" rx="7" fill="none" stroke="#d6ac65" stroke-width="1.1"/>${t>=0?resMini(t,-14,0,1):''}<text x="${t>=0?8:0}" y="5" class="pt kh-port-ratio" text-anchor="middle" font-size="15" font-weight="900" fill="#322417">${t<0?'3:1':'2:1'}</text></g>`;
     return o; }
   // ---------- quân cờ ----------
