@@ -77,6 +77,100 @@ const DQUI=(()=>{
   function sparkle(rect,n,col){ if(!rect||document.documentElement.classList.contains('dqoff')) return; n=n||14; if(LITE()) n=Math.ceil(n/3); for(let i=0;i<n;i++){ const p=document.createElement('div'); p.className='dqsp'; p.style.background=col||'#fff6c8'; p.style.left=(rect.left+rect.width/2)+'px'; p.style.top=(rect.top+rect.height/2)+'px'; document.body.appendChild(p);
       const a=Math.random()*Math.PI*2, d=30+Math.random()*60; p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:700+Math.random()*400,easing:'ease-out'}).onfinish=()=>p.remove(); } }
   function bump(seat){ return ()=>{ const b=gemTarget(seat); if(b){ b.animate([{transform:'scale(1)'},{transform:'scale(1.25,.85)'},{transform:'scale(.92,1.1)'},{transform:'scale(1)'}],{duration:450}); sparkle(b.getBoundingClientRect(),10); } }; }
+  // Keep motion in a separate layer. The real board is updated immediately.
+  let previousHand=null;
+  const flights=new Set(), covered=new Map();
+  function clearFlights(){
+    for(const a of flights)a.cancel();
+    flights.clear();covered.clear();
+    document.querySelectorAll('.dq-transfer').forEach(el=>el.remove());
+  }
+  addEventListener('resize',clearFlights);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFlights()});
+  function moving(el,frames,duration,delay=0,remove=true){
+    const a=_anim.call(el,frames,{duration,delay,fill:'backwards',easing:'linear'});
+    flights.add(a);
+    const done=()=>{flights.delete(a);if(remove)el.remove();if(covered.get(el)===a)covered.delete(el)};
+    a.onfinish=done;a.oncancel=done;
+    return a;
+  }
+  function transfer(html,w,h){
+    const el=document.createElement('div');
+    el.className='dq-transfer';el.setAttribute('aria-hidden','true');
+    Object.assign(el.style,{position:'fixed',left:'0',top:'0',width:w+'px',height:h+'px',zIndex:'46',pointerEvents:'none',willChange:'transform,opacity'});
+    el.innerHTML=html;
+    const svg=el.querySelector('svg');
+    if(svg)Object.assign(svg.style,{width:'100%',height:'100%',display:'block'});
+    document.body.appendChild(el);return el;
+  }
+  function travel(html,src,dst,w,h,endScale,ms,delay,angle){
+    if(!src?.width||!dst?.width)return;
+    const el=transfer(html,w,h);
+    const x=src.left+src.width/2-w/2,y=src.top+src.height/2-h/2;
+    const dx=dst.left+dst.width/2-w/2-x,dy=dst.top+dst.height/2-h/2-y;
+    const arc=Math.min(48,Math.hypot(dx,dy)*.13,Math.max(0,y-3));
+    const frames=Array.from({length:19},(_,k)=>{
+      const t=k/18,p=t*t*(3-2*t),s=1-(1-endScale)*p;
+      return {transform:'translate3d('+(x+dx*p)+'px,'+(y+dy*p-4*arc*p*(1-p))+'px,0) rotate('+(angle*Math.sin(Math.PI*t))+'deg) scale('+s+')',opacity:Math.min(1,(1-t)*6,delay?t*9:1)};
+    });
+    moving(el,frames,ms,delay);
+  }
+  function prepareMotion(S,ev,isNew){
+    const prev=previousHand;
+    previousHand={t:S.t0,counts:S.P.map(p=>p.cards.length),res:S.P.map(p=>p.res.slice())};
+    if(!prev||prev.t!==S.t0){clearFlights();return null}
+    if(!isNew||!ev||document.hidden||!_anim||document.documentElement.classList.contains('dqoff')||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+    if(ev.k==='take')return {kind:'take',seat:ev.seat,g:ev.g.slice()};
+    if(ev.k==='reserve'&&ev.gold)return {kind:'take',seat:ev.seat,g:[5]};
+    let seat=ev.seat,id=ev.id;
+    if(ev.k!=='buy'){
+      if(!['last','over','noble'].includes(ev.k))return null;
+      seat=S.P.findIndex((p,i)=>p.cards.length===prev.counts[i]+1);
+      if(seat<0)return null;
+      id=S.P[seat].cards.at(-1);
+    }
+    const slot=root.querySelector('.row .dqc[data-cid="'+id+'"]');
+    const ix=prev.res[seat]?.indexOf(id)??-1;
+    const origin=slot||(ix>=0?root.querySelectorAll('.pl[data-p="'+seat+'"] .rsv .rcd')[ix]:null);
+    if(!origin)return null;
+    if(covered.has(origin))clearFlights();
+    return {kind:'buy',seat,id,from:origin.getBoundingClientRect(),lv:slot?.dataset.lv,i:slot?.dataset.i};
+  }
+  function playMotion(m){
+    if(!m)return;
+    const player=root.querySelector('.pl[data-p="'+m.seat+'"]');if(!player)return;
+    if(m.kind==='take'){
+      const bag=player.querySelector('.bag')?.getBoundingClientRect();
+      const gems=player.querySelectorAll('.g3tok .gtk');
+      m.g.forEach((c,i)=>{
+        const src=rectOf('[data-tok="'+c+'"]'),dst=bag?.width?bag:gems[c]?.getBoundingClientRect();
+        const size=Math.min(42,Math.max(24,(src?.width||36)*.78));
+        travel(A.gemSVG(c,40,c),src,dst,size,size,.53,390,i*68,i%2?12:-12);
+      });return;
+    }
+    const dest=player.querySelector('[data-bc="'+DQ.CARDS[m.id].col+'"]')?.getBoundingClientRect();
+    travel(A.card(m.id),m.from,dest?.width?dest:player.getBoundingClientRect(),m.from.width,m.from.height,.22,405,0,-5);
+    if(m.lv==null)return;
+    const card=root.querySelector('[data-lv="'+m.lv+'"][data-i="'+m.i+'"]');
+    const deck=rectOf('[data-deck="'+m.lv+'"]');
+    if(!card||!deck?.width||Number(card.dataset.cid)===m.id)return;
+    const r=card.getBoundingClientRect();if(!r.width)return;
+    const gap=transfer('',r.width,r.height);
+    Object.assign(gap.style,{transform:'translate3d('+r.left+'px,'+r.top+'px,0)',border:'1px dashed #e9ca863e',borderRadius:'7px',background:'#ffffff06',zIndex:'43'});
+    moving(gap,[{opacity:1},{opacity:1,offset:.72},{opacity:0}],510);
+    const back=transfer(A.back(+m.lv),r.width,r.height);
+    const dx=deck.left+deck.width/2-r.width/2,dy=deck.top+deck.height/2-r.height/2;
+    const pos=(x,y,rot,scale)=>'translate3d('+x+'px,'+y+'px,0) perspective(560px) rotateY('+rot+'deg) scale('+scale+')';
+    moving(back,[
+      {opacity:0,transform:pos(dx,dy,0,.78)},
+      {opacity:1,offset:.1,transform:pos(dx,dy,0,.83),easing:'cubic-bezier(.22,.65,.3,1)'},
+      {opacity:1,offset:.67,transform:pos(r.left,r.top,0,1),easing:'ease-in'},
+      {opacity:1,transform:pos(r.left,r.top,90,1)}
+    ],300,245);
+    const face=transfer(A.card(Number(card.dataset.cid)),r.width,r.height);
+    moving(face,[{opacity:0,transform:pos(r.left,r.top,-90,1),easing:'ease-out'},{opacity:1,offset:.15,transform:pos(r.left,r.top,-68,1),easing:'ease-out'},{opacity:1,transform:pos(r.left,r.top,0,1)}],145,545);
+    covered.set(card,moving(card,[{opacity:0},{opacity:0}],690,0,false));
+  }
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
   function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
   addEventListener('resize',()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); });
@@ -253,6 +347,7 @@ ${ticks}${rn}
     fit(); const t=api.now(), my=S.phase==='play'&&S.turn===ME, P=ME>=0?S.P[ME]:null;
     if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
     if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv;
+    const motion=prepareMotion(S,ev,isNew);
     const newIds=[]; [1,2,3].forEach(lv=>S.board[lv].forEach(id=>{ if(id!=null&&!seen.has(id)){ seen.add(id); if(!first) newIds.push(id); } })); first=false;
     let h=`<div class="dqtools"><b class="dqttl">Thương Nhân Đá Quý</b><a href="../../index.html" title="Menu trò chơi">🏠</a><button data-tool="chat" class="dqchatb" title="Trò chuyện trong phòng">💬<i class="dqcu"></i></button><button data-tool="fx" title="Đổi mức hiệu ứng (Đầy đủ / Nhẹ / Tắt)">${fxMode()==='full'?'✨':fxMode()==='lite'?'🌙':'⚡'}</button><button data-tool="app" data-pbg-app title="Tải game thành app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button></div><div class="dqwrap"><div class="dqboard"><div class="nobles">${S.nobles.map(id=>`<div class="dqn" data-nb="${id}" title="${DQ.NOBLE_NAMES[id]}">${A.noble(id)}</div>`).join('')}</div>`;
     [3,2,1].forEach(lv=>{ h+=`<div class="row"><div class="deck ${pick&&pick.deck===lv?'pk':''} ${S.decks[lv].length?'':'empty'}" data-deck="${lv}" title="Giữ chỗ 1 thẻ úp">${A.back(lv)}${S.decks[lv].length<5?`<div class="dlow">${S.decks[lv].length?'còn '+S.decks[lv].length:'hết'}</div>`:''}</div>`;
@@ -299,6 +394,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if(root.firstChild) morph(root,h); else root.innerHTML=h;
 
     if(isNew){
+      playMotion(motion);
       lastEv=ev.n;
       if(ev.k==='take'||ev.k==='ret')GS.take(ev.k==='take'?ev.g.length:1);
       if(ev.k==='buy'||ev.k==='reserve')SFX.flip();
@@ -315,7 +411,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000));
     if(left===lastSec&&!S.__dirty) return; root.querySelectorAll('.ckt').forEach(e=>e.textContent=left); root.querySelectorAll('.tms').forEach(e=>{ e.firstChild.textContent=left; e.classList.toggle('low',left<=10); }); root.querySelectorAll('.ckw').forEach(w=>w.classList.toggle('low',left<=10));
     if(left!==lastSec){ lastSec=left; if(left<=10&&left>0&&S.turn===ME&&SFX.ok&&SFX.ok()){ if(SFX.cue&&SFX.cue('tick')) return; SFX.tone(left<=3?1900:1400,.05,{type:'triangle',vol:.12,attack:.001}); SFX.noise(.02,{vol:.15,freq:4000,q:3}); } } }
-  function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const my=S.phase==='play'&&S.turn===ME;
+  function onClick(e){ if(covered.has(e.target.closest('.dqc')))return; const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const my=S.phase==='play'&&S.turn===ME;
     const tk=e.target.closest('[data-tok]'); if(tk){ if(!my||S.step!=='main') return; const c=+tk.dataset.tok; if(c===5){ api.toast('Vàng chỉ nhận được khi giữ chỗ thẻ'); return; }
       if (sel.length===1&&sel[0]===c){ if(S.bank[c]>=4) sel=[c,c]; else sel=[]; }
       else if (sel.includes(c)) sel=sel.length===2&&sel[0]===sel[1]?[]:sel.filter(x=>x!==c);
