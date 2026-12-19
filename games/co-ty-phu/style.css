@@ -8,18 +8,18 @@
 /* ---------- bàn cờ: ảnh 3D dựng sẵn + lớp phẳng nghiêng + lớp vật đứng ---------- */
 .bd{position:absolute;left:0;top:0;width:2560px;height:1600px;transform-origin:0 0}
 .bd .bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
-.iso{position:absolute;left:0;top:0;width:1100px;height:1100px;transform-origin:0 0;transform:matrix(.67882,.399,-.67882,.399,1280,384.89)}
-.c{position:absolute;width:100px;height:100px;cursor:pointer}
+.iso{position:absolute;left:0;top:0;width:1192px;height:1192px;transform-origin:0 0;transform:matrix(.6788,.39901,-.6788,.39901,1280,348.16)}
+.c{position:absolute;cursor:pointer}
 .ci{position:absolute;inset:0}
-.s-l .ci,.s-r .ci{transform:rotate(-90deg)}
-.c .cn{position:absolute;left:3px;right:3px;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:19px;line-height:1;color:#4a2a14;letter-spacing:-.2px}
-.c .cn.lg{font-size:16.5px}
-.c .cp{position:absolute;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:999px;background:linear-gradient(#32200f,#160c04);color:#ffdd82;border:1.6px solid #ffe3a0;font-weight:800;font-size:17px;line-height:1;white-space:nowrap;box-shadow:0 1.5px 3px #0007,inset 0 1px 0 #ffffff26}
-.c .cp.tx{height:22px;padding:0 7px;font-size:13px;letter-spacing:-.2px;background:linear-gradient(#2a1a0cf0,#140b05f0);color:#fff;border-color:#ffffff55}
-.s-b .cn,.s-r .cn{top:1px}.s-t .cn,.s-l .cn{bottom:1px}
-.s-b .cp,.s-r .cp{bottom:3px}.s-t .cp,.s-l .cp{top:3px}
-.c .cx{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-weight:800;font-size:13.5px;color:#3a2416;letter-spacing:.2px}
-.bd.tiny .c .cn{font-size:22px}.bd.tiny .c .cn.lg{font-size:18.5px}.bd.tiny .c .cp{font-size:21px;height:30px;padding:0 11px;border-width:2px}.bd.tiny .c .cp.tx{font-size:15px;height:27px}.bd.tiny .c .cx{font-size:15px}
+.c .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:21px;line-height:1.02;color:#4a2a14;letter-spacing:-.3px;padding:6px}
+.c .cn.lg{font-size:17px}
+.s-b .cn{padding-bottom:36px}.s-t .cn{padding-top:36px}.s-l .cn{padding-left:36px}.s-r .cn{padding-right:36px}
+.c .cp{position:absolute;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 11px;border-radius:999px;background:linear-gradient(#32200f,#160c04);color:#ffdd82;border:1.7px solid #ffe3a0;font-weight:800;font-size:19px;line-height:1;white-space:nowrap;box-shadow:0 1.5px 3px #0007,inset 0 1px 0 #ffffff26}
+.c .cp.tx{height:23px;padding:0 8px;font-size:12.5px;letter-spacing:-.2px;background:linear-gradient(#2a1a0cf2,#140b05f2);color:#fff;border-color:#ffffff55;max-width:94%}
+.s-b .cp{left:50%;bottom:5px;transform:translateX(-50%)}.s-t .cp{left:50%;top:5px;transform:translateX(-50%)}
+.s-l .cp{top:50%;left:5px;transform:translateY(-50%)}.s-r .cp{top:50%;right:5px;transform:translateY(-50%)}
+.c .cx{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 8px 18px;text-align:center;font-weight:800;font-size:16px;color:#3a2416;letter-spacing:.3px}
+.bd.tiny .c .cn{font-size:24px}.bd.tiny .c .cn.lg{font-size:19px}.bd.tiny .c .cp{font-size:22px;height:32px;padding:0 13px;border-width:2px}.bd.tiny .c .cp.tx{font-size:14px;height:28px}.bd.tiny .c .cx{font-size:19px}
 .c::before,.c::after{content:"";position:absolute;inset:3px;border-radius:8px;pointer-events:none;opacity:0}
 .c.ownd::after{opacity:.95;box-shadow:inset 0 0 0 4px var(--oc),inset 0 0 16px var(--oc)}
 .c.now::before{opacity:1;box-shadow:0 0 0 4px #fff,0 0 20px 8px #ffd76a;animation:tpnow 1.1s ease-in-out infinite alternate}

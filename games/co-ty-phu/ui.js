@@ -16,7 +16,12 @@ const TPUI=(()=>{
   const HC=['#e08a2e','#9a6130','#e8789c','#2f8a4c','#c0301f','#2fa9a0'];
   const K3=96, SE=Math.sin(Math.PI/5), CE=Math.cos(Math.PI/5), R2=Math.SQRT1_2, CX=1280, CY=830-K3*CE*.08;
   const PJ=(x,z,y)=>[CX+K3*(x-z)*R2, CY+K3*((x+z)*R2*SE-(y||0)*CE)];
-  const TC=i=>{ const p=pos(i); return [p[1]-6,p[0]-6]; };
+  /* ô dài, góc to: slot theo cạnh (khớp scene.js) */
+  const EU=1.0, DU=1.46, TU=2*DU+9*EU, PPU=100;
+  const SWU=k=>(k===0||k===10)?DU:EU;
+  const SSU=k=>{ let s=0; for(let j=0;j<k;j++) s+=SWU(j); return s; };
+  const cellGeo=i=>{ const p=pos(i), ci=p[1]-1, ri=p[0]-1; return {x:SSU(ci)+SWU(ci)/2-TU/2, z:SSU(ri)+SWU(ri)/2-TU/2, w:SWU(ci), d:SWU(ri), px:SSU(ci)*PPU, py:SSU(ri)*PPU, pw:SWU(ci)*PPU, ph:SWU(ri)*PPU}; };
+  const TC=i=>{ const g=cellGeo(i); return [g.x,g.z]; };
   const OUT=i=>i%10===0?[0,0]:(i<10?[0,1]:i<20?[-1,0]:i<30?[0,-1]:[1,0]);
   const tkOf=(S,o)=>S.tk?S.tk[o]:o%6;
   const homeImg=(tk,n)=>`assets/pho/h/c${tk}_l${n}.webp?v=2`;
@@ -29,10 +34,11 @@ const TPUI=(()=>{
       else if(s.k==='tax') inn=`<b class="cp tx">Thuế -${s.amt}</b>`;
       else if(s.k==='chance'||s.k==='chest') inn=`<b class="cp tx">${s.k==='chest'?'Khí Vận':'Cơ Hội'}</b>`;
       else inn=`<span class="cx">${CN[s.k]}</span>`;
-      h+=`<div class="c s-${sd} k-${s.k}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}${o>=0?' ownd':''}${sel===i?' sel':''}" data-a="sel" data-sq="${i}" style="left:${(p[1]-1)*100}px;top:${(p[0]-1)*100}px;${o>=0?`--oc:${HC[tkOf(S,o)]}`:''}"><div class="ci">${inn}</div>${S.mg[i]?'<em class="mgl">THẾ CHẤP</em>':''}</div>`; }
+      const g=cellGeo(i), cc=i===0||i===10||i===20||i===30;
+      h+=`<div class="c s-${sd} k-${s.k}${cc?' corner':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}${o>=0?' ownd':''}${sel===i?' sel':''}" data-a="sel" data-sq="${i}" style="left:${g.px}px;top:${g.py}px;width:${g.pw}px;height:${g.ph}px;${o>=0?`--oc:${HC[tkOf(S,o)]}`:''}"><div class="ci">${inn}</div>${S.mg[i]?'<em class="mgl">THẾ CHẤP</em>':''}</div>`; }
     return h; }
   /* nhà / đèn lồng chủ đất: ảnh 3D dựng sẵn, đặt đứng trên ô */
-  function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const t=TC(i), od=OUT(i), n=S.hs[i]||0, tk=tkOf(S,o), q=PJ(t[0]-od[0]*.135-.07,t[1]-od[1]*.135-.07), bt=(window.__bfx||{})[i], el=bt?Date.now()-bt:9999, bf=el<1300, dl=bf?`animation-delay:-${el}ms;`:'';
+  function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr) continue; const g=cellGeo(i), od=OUT(i), n=S.hs[i]||0, tk=tkOf(S,o), q=PJ(g.x-od[0]*(g.w*.16),g.z-od[1]*(g.d*.16)), bt=(window.__bfx||{})[i], el=bt?Date.now()-bt:9999, bf=el<1300, dl=bf?`animation-delay:-${el}ms;`:'';
       h+=`<div class="ho l${n}${S.mg[i]?' mg':''}${bf?' build':''}" data-i="${i}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px;z-index:${Math.round(q[1])};--oc:${HC[tk]}"><img class="hi" style="${dl}" src="${homeImg(tk,n)}" alt="" draggable="false">${bf?`<i class="dust" style="${dl}"></i>`:''}<b class="rt" style="${dl}">${rentNow(S,i)}</b></div>`; }
     return h; }
   /* ---- quân cờ ---- */
@@ -137,12 +143,13 @@ const TPUI=(()=>{
     msgBtn(); root.style.height=H+'px';
     MODE=H>W*1.1?'pt':(H<500?'ls':'pc'); root.dataset.m=MODE;
     const n=curS?curS.seats.length:2, st=$('#stage'), bd=$('#bd'), mid=$('#mid'); let s, cx=W/2, cy;
-    /* hình thoi bàn cờ trong ảnh: rộng 1494, cao 878, tâm (1280,830); chừa ~110 phía trên cho nhà cao */
-    if(MODE==='pt'){ const hudH=Math.ceil(Math.max(1,n-1)/2)*54+44; s=Math.min((W-4)/1494,(H-hudH-170)/980); cy=hudH+(H-hudH-160)/2+40*s; }
-    else if(MODE==='ls'){ s=Math.min((W-230)/1494,H/925); cy=H/2+22*s; }
-    else { s=Math.min((W*.96)/1560,(H-132)/1010); cy=(110+439)*s+(H-128-1010*s)/2+2; }
+    /* khung bàn (tính từ phép chiếu): nửa rộng, nửa cao, chừa phía trên cho nhà cao */
+    const halfW=K3*R2*TU, halfH=K3*R2*SE*TU, OVER=130, Wpx=2*halfW+34, Hpx=2*halfH+OVER+16, topOff=halfH+OVER;
+    if(MODE==='pt'){ const hudH=Math.ceil(Math.max(1,n-1)/2)*54+44, availH=Math.max(200,H-hudH-150); s=Math.min((W-4)/Wpx,availH/Hpx); cy=hudH+(availH-Hpx*s)/2+topOff*s+30; }
+    else if(MODE==='ls'){ s=Math.min((W-230)/Wpx,(H-8)/Hpx); cy=(H-Hpx*s)/2+topOff*s+4; }
+    else { s=Math.min((W*.96)/Wpx,(H-22)/Hpx); cy=(H-Hpx*s)/2+topOff*s+6; }
     s=Math.max(.16,s); curS3=s; bd.style.transform=`translate(${(cx-1280*s).toFixed(1)}px,${(cy-830*s).toFixed(1)}px) scale(${s.toFixed(4)})`; bd.classList.toggle('tiny',s<.42);
-    mid.style.left=cx+'px'; mid.style.top=cy+'px'; st.style.setProperty('--s',s.toFixed(4)); st.style.setProperty('--by',(cy+445*s).toFixed(0)+'px'); st.style.setProperty('--ty',(cy-445*s).toFixed(0)+'px'); wideNow=false;
+    mid.style.left=cx+'px'; mid.style.top=cy+'px'; st.style.setProperty('--s',s.toFixed(4)); st.style.setProperty('--by',(cy+halfH*s).toFixed(0)+'px'); st.style.setProperty('--ty',(cy-halfH*s).toFixed(0)+'px'); wideNow=false;
   }
   function flyDeed(html,r,seat,dd){ const pb=document.querySelectorAll('#hud .pb')[seat]; if(!pb) return; const t=pb.getBoundingClientRect(); const el=document.createElement('div'); el.className='flydeed'; el.innerHTML=html; el.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${Math.max(r.width,70)}px;z-index:99999;pointer-events:none;transform-origin:0 0`; document.body.appendChild(el);
     const sc=Math.max(.25,Math.min(.4,t.height/Math.max(r.height,80)));

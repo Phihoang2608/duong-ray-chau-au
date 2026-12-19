@@ -2,6 +2,11 @@ import {THREE,B,M,EM,GOLD,rnd,setSeed,pick,LAN,lantern,lanternString,lampPost,tr
 export const pos=i=> i<=10?[11,11-i]: i<=20?[11-(i-10),1]: i<=30?[1,1+(i-20)]:[1+(i-30),11];
 export const tc=i=>{ const [r,c]=pos(i); return [c-6,r-6]; };
 export const outDir=i=> i%10===0?null: i<10?[0,1]: i<20?[-1,0]: i<30?[0,-1]:[1,0];
+/* ô đất dài, ô góc to: slot theo cạnh */
+export const EU=1.0, DU=1.46, TU=2*DU+9*EU;
+const SW=k=>(k===0||k===10)?DU:EU;
+const SS=k=>{ let s=0; for(let j=0;j<k;j++) s+=SW(j); return s; };
+export const cellGeo=i=>{ const p=pos(i), ci=p[1]-1, ri=p[0]-1; return {x:SS(ci)+SW(ci)/2-TU/2, z:SS(ri)+SW(ri)/2-TU/2, w:SW(ci), d:SW(ri)}; };
 const KIND=['go','p','chest','p','tax','r','p','chance','p','p','jail','p','ue','p','p','r','p','chest','p','p','park','p','chance','p','p','r','p','p','uw','p','gojail','p','p','chest','p','r','chance','p','tax','p'];
 const GRP={1:'brown',3:'brown',6:'lblue',8:'lblue',9:'lblue',11:'pink',13:'pink',14:'pink',16:'orange',18:'orange',19:'orange',21:'red',23:'red',24:'red',26:'yellow',27:'yellow',29:'yellow',31:'green',32:'green',34:'green',37:'dblue',39:'dblue'};
 const COL={brown:'#9a6240',lblue:'#7fcdf2',pink:'#e7479f',orange:'#f58a26',red:'#e0352f',yellow:'#f6d21c',green:'#1fa55a',dblue:'#2c5fd6',r:'#454a5e',u:'#8f96a8'};
@@ -83,19 +88,20 @@ function lotus(b,x,z){ b.cyl(.09,.09,.012,'#2f8a50',x,.035,z,12); if(rnd()<.6){ 
 /* ---------- bàn cờ ---------- */
 export function buildBoard(){ setSeed(7); const b=new B();
   /* bệ + mặt bàn sơn mài */
-  b.rbox(12.9,.16,12.9,'#585f7a',0,G,0,.06); b.rbox(12.35,.2,12.35,'#6a7190',0,G+.1,0,.06);
-  b.rbox(11.86,.5,11.86,M('#5b2620',{roughness:.35}),0,-.5,0,.1);
-  [[0,5.84,11.9,.07],[0,-5.84,11.9,.07],[5.84,0,.07,11.9],[-5.84,0,.07,11.9]].forEach(([x,z,w,d])=>b.box(w,.02,d,GOLD(),x,-.008,z));
-  b.box(11.2,.02,11.2,'#2a1512',0,-.012,0);
-  /* 40 ô */
-  for(let i=0;i<40;i++){ const [x,z]=tc(i), k=KIND[i], o=outDir(i);
+  b.rbox(13.1,.16,13.1,'#585f7a',0,G,0,.06); b.rbox(12.55,.2,12.55,'#6a7190',0,G+.1,0,.06);
+  b.rbox(12.02,.5,12.02,M('#5b2620',{roughness:.35}),0,-.5,0,.1);
+  const RIM=TU/2-DU; [[0,RIM+DU*.5,12.0,.07],[0,-(RIM+DU*.5),12.0,.07],[RIM+DU*.5,0,.07,12.0],[-(RIM+DU*.5),0,.07,12.0]].forEach(([x,z,w,d])=>b.box(w,.02,d,GOLD(),x,-.008,z));
+  b.box(TU-.7,.02,TU-.7,'#2a1512',0,-.012,0);
+  /* 40 ô: dài theo chiều vào trong, góc to */
+  for(let i=0;i<40;i++){ const g=cellGeo(i), x=g.x, z=g.z, k=KIND[i], o=outDir(i), corner=!o;
     const base=k==='p'?'#f6e8c9':k==='r'?'#e3e7ef':(k==='ue'||k==='uw')?'#e8eef2':k==='chance'?'#dccbff':k==='chest'?'#c4f0e2':k==='tax'?'#ffd5c8':k==='go'?'#ffdc8c':k==='jail'?'#cfd4de':k==='park'?'#c3e6f2':'#f6b4aa';
-    b.rbox(.955,TH,.955,M(base,{roughness:.6}),x,0,z,.035);
+    b.rbox(g.w-.05,TH,g.d-.05,M(base,{roughness:.6}),x,0,z,.045);
     const band=k==='p'?COL[GRP[i]]:k==='r'?COL.r:(k==='ue'||k==='uw')?COL.u:k==='chance'?'#7a4be6':k==='chest'?'#12a88f':k==='tax'?'#c2332b':null;
-    if(band&&o){ const bw=o[0]?.27:.955, bd=o[0]?.955:.27; b.rbox(bw,.02,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.22}),x+o[0]*.3425,TH-.006,z+o[1]*.3425,.03); }
-    if(!o){ b.rbox(.86,.012,.86,M(k==='go'?'#e9603a':k==='jail'?'#8b93a6':k==='park'?'#3f9fc8':'#d8433a',{roughness:.5}),x,TH-.004,z,.03); b.rbox(.74,.012,.74,M(base,{roughness:.6}),x,TH,z,.03); }
+    if(band&&o){ const BD=.34, bw=o[0]?BD:(g.w-.05), bd=o[0]?(g.d-.05):BD, bx=x+o[0]*(g.w/2-BD/2-.02), bz=z+o[1]*(g.d/2-BD/2-.02); b.rbox(bw,.02,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.24}),bx,TH-.006,bz,.03); }
+    if(corner){ b.rbox(g.w-.18,.014,g.d-.18,M(k==='go'?'#e9603a':k==='jail'?'#8b93a6':k==='park'?'#3f9fc8':'#d8433a',{roughness:.5}),x,TH-.004,z,.04); b.rbox(g.w-.4,.014,g.d-.4,M(base,{roughness:.6}),x,TH,z,.04); }
     const P={go:propGo,jail:propJail,park:propPark,gojail:propGoJail,r:propTrain,chance:propChance,chest:propChest,tax:propTax,ue:propPower,uw:propWater}[k];
-    if(P){ const corner=!o, ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):(k==='go'||k==='jail'||k==='gojail'||k==='park')?Math.PI/4:0; b.put(P(),x+FAR[0]*(corner?.6:1),TH,z+FAR[1]*(corner?.6:1),ry,corner?1.02:.92); }
+    if(P){ const ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):(k==='go'||k==='jail'||k==='gojail'||k==='park')?Math.PI/4:0;
+      const px=o?x-o[0]*(g.w*.14):x, pz=o?z-o[1]*(g.d*.14):z; b.put(P(),px,TH,pz,ry,corner?1.34:.95); }
   }
   /* công viên */
   { const pl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshStandardMaterial({map:parkTex(),roughness:.95})); pl.rotation.x=-Math.PI/2; pl.receiveShadow=true; pl.position.y=.012; b.g.add(pl);
