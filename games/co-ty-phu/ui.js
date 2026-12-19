@@ -27,13 +27,18 @@ const TPUI=(()=>{
   const homeImg=(tk,n)=>`assets/pho/h/c${tk}_l${n}.webp?v=2`;
   const tileImg=i=>`assets/tiles/${[5,15,25,35].includes(+i)?'station':i}.webp?v=16`;
   function rentNow(S,i){ const s=SQ[i], o=S.ow[i]; if(o<0) return ''; if(S.mg[i]) return 'T.C'; if(s.k==='p'){ const h=S.hs[i]||0; return h>0?s.rent[h]:(GR(S,o,s.g)?s.rent[0]*2:s.rent[0]); } if(s.k==='r'){ const n=[5,15,25,35].filter(k=>S.ow[k]===o).length; return 25*Math.pow(2,Math.max(0,n-1)); } return [12,28].filter(k=>S.ow[k]===o).length>1?'×10':'×4'; }
+  const CORN={
+    go:'<svg class="cxi" viewBox="0 0 100 100"><path d="M24 41h30V29l28 21-28 21V62H24z" fill="#e8602c"/></svg>',
+    park:'<svg class="cxi" viewBox="0 0 100 100"><path d="M26 56l6-15a9 9 0 0 1 8-6h20a9 9 0 0 1 8 6l6 15z" fill="#2f7fd0"/><rect x="22" y="52" width="56" height="15" rx="7" fill="#49a6e0"/><rect x="40" y="40" width="20" height="12" rx="3" fill="#d4efff"/><circle cx="35" cy="69" r="7" fill="#243244"/><circle cx="65" cy="69" r="7" fill="#243244"/></svg>',
+    jail:'<svg class="cxi" viewBox="0 0 100 100"><rect x="29" y="27" width="42" height="46" rx="7" fill="#eef1f6" stroke="#7a828f" stroke-width="6"/><path d="M43 31v38M57 31v38" stroke="#7a828f" stroke-width="6" stroke-linecap="round"/></svg>',
+    gojail:'<svg class="cxi" viewBox="0 0 100 100"><path d="M62 30v40M76 30v40" stroke="#d8433a" stroke-width="6" stroke-linecap="round"/><path d="M20 44h22V34l20 16-20 16V56H20z" fill="#d8433a"/></svg>'};
   function cellsHTML(S){ let h=''; const CN={go:'XUẤT PHÁT',jail:'NHÀ TÙ',park:'BÃI ĐỖ XE',gojail:'VÀO TÙ'};
     for(let i=0;i<40;i++){ const o=S.ow[i], p=pos(i), sd=side(i), s=SQ[i]; let inn='';
-      if(s.k==='p') inn=`<span class="cn${s.n.length>9?' lg':''}">${s.n}</span><b class="cp">${s.pr}</b>`;
-      else if(s.k==='r'||s.k==='u') inn=`<b class="cp tx">${s.n}</b>`;
-      else if(s.k==='tax') inn=`<b class="cp tx">Thuế -${s.amt}</b>`;
-      else if(s.k==='chance'||s.k==='chest') inn=`<b class="cp tx">${s.k==='chest'?'Khí Vận':'Cơ Hội'}</b>`;
-      else inn=`<span class="cx">${CN[s.k]}</span>`;
+      if(s.k==='p') inn=`<span class="cn${s.n.length>9?' lg':''}">${s.n}</span><b class="cp"><i>${s.pr}</i></b>`;
+      else if(s.k==='r'||s.k==='u') inn=`<b class="cp tx"><i>${s.n}</i></b>`;
+      else if(s.k==='tax') inn=`<b class="cp tx"><i>Thuế -${s.amt}</i></b>`;
+      else if(s.k==='chance'||s.k==='chest') inn=`<b class="cp tx"><i>${s.k==='chest'?'Khí Vận':'Cơ Hội'}</i></b>`;
+      else inn=`<span class="cx">${CORN[s.k]||''}<b>${CN[s.k]}</b></span>`;
       const g=cellGeo(i), cc=i===0||i===10||i===20||i===30;
       h+=`<div class="c s-${sd} k-${s.k}${cc?' corner':''}${S.mg[i]?' mg':''}${S.phase==='play'&&S.pos[S.turn]===i?' now':''}${o>=0?' ownd':''}${sel===i?' sel':''}" data-a="sel" data-sq="${i}" style="left:${g.px}px;top:${g.py}px;width:${g.pw}px;height:${g.ph}px;${o>=0?`--oc:${HC[tkOf(S,o)]}`:''}"><div class="ci">${inn}</div>${S.mg[i]?'<em class="mgl">THẾ CHẤP</em>':''}</div>`; }
     return h; }

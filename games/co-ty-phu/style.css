@@ -16,11 +16,14 @@
 .s-l .cn{transform:rotate(-90deg)}.s-r .cn{transform:rotate(90deg)}
 .s-b .cn{padding-bottom:30px}.s-t .cn{padding-top:30px}
 .s-l .cn{padding-bottom:30px}.s-r .cn{padding-top:30px}
-.c .cp{position:absolute;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 11px;border-radius:999px;background:linear-gradient(#32200f,#160c04);color:#ffdd82;border:1.7px solid #ffe3a0;font-weight:800;font-size:19px;line-height:1;white-space:nowrap;box-shadow:0 1.5px 3px #0007,inset 0 1px 0 #ffffff26}
-.c .cp.tx{height:23px;padding:0 8px;font-size:12.5px;letter-spacing:-.2px;background:linear-gradient(#2a1a0cf2,#140b05f2);color:#fff;border-color:#ffffff55;max-width:94%}
-.s-b .cp{left:50%;bottom:5px;transform:translateX(-50%)}.s-t .cp{left:50%;top:5px;transform:translateX(-50%)}
-.s-l .cp{top:50%;left:5px;transform:translateY(-50%)}.s-r .cp{top:50%;right:5px;transform:translateY(-50%)}
-.c .cx{position:absolute;inset:16%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:15px;line-height:1.05;color:#3a2416;letter-spacing:.2px}
+.c .cp{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.c .cp i{font-style:normal;font-weight:800;font-size:21px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007;transform:matrix(.7366,-.7366,1.2532,1.2532,0,0);transform-origin:center}
+.c .cp.tx i{font-size:13.5px;-webkit-text-stroke-width:3.2px}
+.s-b .cp{left:0;right:0;bottom:1px;height:30px}.s-t .cp{left:0;right:0;top:1px;height:30px}
+.s-l .cp{top:0;bottom:0;left:1px;width:34px}.s-r .cp{top:0;bottom:0;right:1px;width:34px}
+.c .cx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;transform:matrix(.7366,-.7366,1.2532,1.2532,0,0);transform-origin:center}
+.c .cx .cxi{width:52px;height:52px;filter:drop-shadow(0 2px 2px #0003)}
+.c .cx b{font-weight:800;font-size:13.5px;line-height:1;color:#3a2416;letter-spacing:.2px}
 .bd.tiny .c .cn{font-size:24px}.bd.tiny .c .cn.lg{font-size:19px}.bd.tiny .c .cp{font-size:22px;height:32px;padding:0 13px;border-width:2px}.bd.tiny .c .cp.tx{font-size:14px;height:28px}.bd.tiny .c .cx{font-size:19px}
 .c::before,.c::after{content:"";position:absolute;inset:3px;border-radius:8px;pointer-events:none;opacity:0}
 .c.ownd::after{opacity:.95;box-shadow:inset 0 0 0 4px var(--oc),inset 0 0 16px var(--oc)}

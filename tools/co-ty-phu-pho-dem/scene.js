@@ -120,10 +120,10 @@ export function buildBoard(){ setSeed(7); const b=new B();
     b.rbox(g.w-.05,TH,g.d-.05,M(base,{roughness:.6}),x,0,z,.045);
     const band=k==='p'?COL[GRP[i]]:k==='r'?COL.r:(k==='ue'||k==='uw')?COL.u:k==='chance'?'#7a4be6':k==='chest'?'#12a88f':k==='tax'?'#c2332b':null;
     if(band&&o){ const BD=.34, bw=o[0]?BD:(g.w-.05), bd=o[0]?(g.d-.05):BD, bx=x+o[0]*(g.w/2-BD/2-.02), bz=z+o[1]*(g.d/2-BD/2-.02); b.rbox(bw,.02,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.24}),bx,TH-.006,bz,.03); }
-    if(corner){ b.rbox(g.w-.18,.014,g.d-.18,M(k==='go'?'#e9603a':k==='jail'?'#8b93a6':k==='park'?'#3f9fc8':'#d8433a',{roughness:.5}),x,TH-.004,z,.04); b.rbox(g.w-.4,.014,g.d-.4,M(base,{roughness:.6}),x,TH,z,.04); }
+    if(corner){ const ac=k==='go'?'#f0894a':k==='jail'?'#8b93a6':k==='park'?'#49a6e0':'#e0554a'; b.rbox(g.w-.14,.016,g.d-.14,M(ac,{roughness:.5}),x,TH-.004,z,.05); b.rbox(g.w-.34,.016,g.d-.34,M('#fbf3df',{roughness:.6}),x,TH,z,.05); }
     const P={go:propGo,jail:propJail,park:propPark,gojail:propGoJail,r:propTrain,chance:propChance,chest:propChest,tax:propTax,ue:propPower,uw:propWater}[k];
-    if(P){ const ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):(k==='go'||k==='jail'||k==='gojail'||k==='park')?Math.PI/4:0;
-      const px=o?x-o[0]*(g.w*.14):x, pz=o?z-o[1]*(g.d*.14):z; b.put(P(),px,TH,pz,ry,corner?1.34:.95); }
+    if(P&&!corner){ const ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):0;
+      const px=x-o[0]*(g.w*.14), pz=z-o[1]*(g.d*.14); b.put(P(),px,TH,pz,ry,.95); }
   }
   /* công viên */
   { const pl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshStandardMaterial({map:parkTex(),roughness:.95})); pl.rotation.x=-Math.PI/2; pl.receiveShadow=true; pl.position.y=.012; b.g.add(pl);
