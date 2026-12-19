@@ -33,7 +33,7 @@ const TPUI=(()=>{
     jail:'<svg class="cxi" viewBox="0 0 100 100"><rect x="30" y="28" width="40" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="7"/><path d="M44 30v40M56 30v40" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>',
     gojail:'<svg class="cxi" viewBox="0 0 100 100"><path d="M63 30v40M77 30v40" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M20 45h22V35l20 15-20 15V55H20z" fill="currentColor"/></svg>',
     tax:'<svg class="cxi" viewBox="0 0 100 100"><circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="7"/><text x="50" y="67" font-size="42" font-weight="900" text-anchor="middle" fill="currentColor" font-family="Arial,sans-serif">₫</text></svg>',
-    chance:'<svg class="cxi" viewBox="0 0 100 100"><text x="50" y="74" font-size="78" font-weight="900" text-anchor="middle" fill="currentColor" font-family="Arial,sans-serif">?</text></svg>',
+    chance:'',
     chest:''};
     function cellsHTML(S){ let h=''; const CN={go:'XUẤT PHÁT',jail:'NHÀ TÙ',park:'BÃI ĐỖ XE',gojail:'VÀO TÙ',tax:'THUẾ',chance:'CƠ HỘI',chest:'KHÍ VẬN'};
     for(let i=0;i<40;i++){ const o=S.ow[i], p=pos(i), sd=side(i), s=SQ[i]; let inn='';

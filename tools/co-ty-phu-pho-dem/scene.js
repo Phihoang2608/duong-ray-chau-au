@@ -60,9 +60,15 @@ function propTrain(){ const b=new B(); b.box(.7,.02,.05,'#3a3f52',0,0,-.09); b.b
   const bo=b.cyl(.085,.085,.32,'#2c3a4f',.12,.0,0,16); bo.rotation.z=Math.PI/2; bo.position.y=.16; b.cyl(.03,.04,.12,'#20222e',.2,.24,0,10); b.cyl(.045,.03,.03,'#e2b04a',.2,.36,0,10);
   b.sph(.03,EM('#fff0b8',3),.285,.16,0).castShadow=false; b.glow(.3,.16,0,'#ffe9a8',.4,.8);
   [-.2,-.06,.08,.2].forEach(x=>{ [-.1,.1].forEach(z=>{ const w=b.cyl(.05,.05,.025,'#e2b04a',x,0,z,12); w.rotation.x=Math.PI/2; w.position.y=.05; }); }); return b; }
-function propChance(){ const b=new B(); b.cyl(.03,.04,.2,'#3a2a5c',0,0,0,8);
-  const mats=[0,1,2,3,4,5].map(i=>i===2||i===3?M('#6b3fd6'):new THREE.MeshStandardMaterial({map:signTex('?','#7a4be6','#fff6c8'),emissive:'#ffffff',emissiveMap:signTex('?','#4a2bb0','#ffe9a0'),emissiveIntensity:1.0}));
-  const c=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),mats); c.rotation.y=Math.PI/4; b.add(c,0,.36,0); b.box(.2,.03,.2,'#e2b04a',0,.5,0).rotation.y=Math.PI/4; b.glow(0,.36,0,'#9a7bff',1.0,.55); return b; }
+function propChance(){ const b=new B();
+  const gold=M('#ffd64a',{metalness:.45,roughness:.26,emissive:'#ff9e14',emissiveIntensity:.5});
+  const g=new THREE.Group();
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.15,.055,16,30,Math.PI*1.5),gold); hook.rotation.z=Math.PI*0.72; hook.position.set(-.01,.2,0); g.add(hook);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.14,16),gold); stem.rotation.z=.12; stem.position.set(.085,.02,0); g.add(stem);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.065,20,16),gold); dot.position.set(.05,-.16,0); g.add(dot);
+  g.position.y=.24; g.rotation.y=-Math.PI/4;
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
+  b.g.add(g); b.glow(0,.3,0,'#ffe488',1.05,.5); return b; }
 function propChest(){ const b=new B(); const g=new B();
   g.rbox(.44,.24,.3,'#7a4420',0,0,0,.025); g.box(.46,.03,.32,'#5a3016',0,0,0);
   [-.16,0,.16].forEach(x=>g.box(.05,.26,.33,GOLD(),x,0,0)); g.box(.46,.04,.05,GOLD(),0,.24,0);
@@ -127,7 +133,7 @@ export function buildBoard(){ setSeed(7); const b=new B();
     if(sp){ b.rbox(g.w-.1,.012,g.d-.1,M(base,{roughness:.45,emissive:base,emissiveIntensity:.55}),x,TH,z,.03); }
     const band=k==='p'?COL[GRP[i]]:k==='r'?COL.r:(k==='ue'||k==='uw')?COL.u:null;
     if(band&&o){ const BD=.41, tw=g.w+.01, td=g.d+.01, bw=o[0]?BD:tw, bd=o[0]?td:BD, bx=x+o[0]*(tw/2-BD/2), bz=z+o[1]*(td/2-BD/2); b.rbox(bw,.024,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.27}),bx,TH-.002,bz,.02); }
-    const P={r:propTrain,ue:propPower,uw:propWater,chest:propChest}[k];
+    const P={r:propTrain,ue:propPower,uw:propWater,chest:propChest,chance:propChance}[k];
     if(P){ const ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):0;
       const px=x-o[0]*(g.w*.14), pz=z-o[1]*(g.d*.14); b.put(P(),px,TH,pz,ry,.95); }
   }

@@ -255,4 +255,4 @@ img.cn{width:14px;height:14px;vertical-align:-2px}
 .ho.l0 .hi{transform:scale(1.45)}
 .ho.l0 .rt{top:5px}
 
-.k-chest .cx{justify-content:flex-start;padding-top:6px}.s-l.k-chest .cx,.s-r.k-chest .cx{justify-content:flex-start}
+.k-chest .cx,.k-chance .cx{justify-content:flex-start;padding-top:6px}
