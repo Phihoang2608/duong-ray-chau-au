@@ -72,7 +72,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw2"></script>
-<script src="ui.js?v=rv20"></script>
+<script src="ui.js?v=rv21"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -994,7 +994,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
 @media(max-width:640px),(max-height:680px){
  #dq .players{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;width:100%}
  #dq .players>.pl{display:block!important;min-width:0!important;padding:3px 5px 5px!important;border:1px solid #ffffff26!important;border-left:3px solid var(--pc)!important;background:#25151bf2!important;--tw:20px!important;--sqz:15px!important}
- #dq .players>.pl.me{background:#501f30!important;order:-1}
+ #dq .players>.pl.me{background:#4a1826!important;order:-1}
  #dq .players>.pl:not(.me){cursor:pointer}
  #dq .players .pl :is(.bagw,.g3l,.ft,.rsvh,.ovl,.retcap,.mebadge,.tmr svg,.tmr small,.rslot),#dq .players .ph>:not(b,.pts,.tmr){display:none!important}
  #dq .players .pl .pcn{padding:0!important;margin:0!important}
@@ -1058,7 +1058,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
 <style id="dq-sheet">
 #dq .players>.pl[data-p]{cursor:pointer}
 #dq .players>.pl[data-p]:focus-visible{outline:2px solid #ffd790!important}
-#dq-info{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,470px);max-width:100vw;max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;border:0;border-radius:20px 20px 0 0;background:#1e1d25;color:#faf7f0;font:500 14px/1.3 system-ui;box-shadow:0 -6px 30px #0004}
+#dq-info{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,470px);max-width:100vw;max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;border:0;border-radius:20px 20px 0 0;background:#2a0e16;color:#faf7f0;font:500 14px/1.3 system-ui;box-shadow:0 -6px 30px #0004}
 #dq-info::backdrop{background:#09091266}
 #dq-info :is(header,h3){display:flex;gap:8px;align-items:center;margin:0}
 #dq-info header>div{min-width:0;flex:1}
@@ -1066,20 +1066,20 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
 #dq-info small{display:block;color:#bcb9c9;font:500 11px/1.35 system-ui}
 #dq-info header>b{color:#ffda91;font-size:16px}
 #dq-info button{appearance:none;border:0;background:none;box-shadow:none;color:inherit;cursor:pointer;padding:0;margin:0;touch-action:manipulation}
-#dq-info button[data-close]{background:#373540;width:36px;height:36px;font:23px/1 system-ui}
+#dq-info button[data-close]{background:#4a1d29;width:36px;height:36px;font:23px/1 system-ui}
 #dq-info .ds-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:14px}
 #dq-info section{min-width:0}
 #dq-info section:first-child{grid-column:1/-1}
 #dq-info h3{font:600 13px/1.35 system-ui;margin-bottom:7px}
 #dq-info em{font:600 12px system-ui;color:#efc783}
-#dq-info .ds-gems{display:grid;grid-template-columns:55px repeat(6,1fr);background:#292832;border-radius:13px;padding:7px 5px}
+#dq-info .ds-gems{display:grid;grid-template-columns:55px repeat(6,1fr);background:#3a1620;border-radius:13px;padding:7px 5px}
 #dq-info .ds-gems>div{display:grid;grid-template-rows:26px 22px 20px;justify-items:center;align-items:center;font-variant-numeric:tabular-nums}
 #dq-info .ds-gems .ds-label b{grid-row:2;font-size:11px;font-weight:500;color:#ccc8d5}
 #dq-info .ds-gems div:not(.ds-label) small{font-size:13px;color:#f1c886}
 #dq-info .ds-cards,#dq-info .ds-nobles{display:flex;gap:5px;text-align:center}
 #dq-info .ds-cards>*{flex:1;min-width:0;max-width:64px}
 #dq-info .ds-cards svg{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:5px}
-#dq-info .ds-empty{display:grid;place-items:center;aspect-ratio:5/7;align-self:flex-start;background:#292832;border-radius:6px;color:#9895a7;font-size:10px}
+#dq-info .ds-empty{display:grid;place-items:center;aspect-ratio:5/7;align-self:flex-start;background:#3a1620;border-radius:6px;color:#9895a7;font-size:10px}
 #dq-info .ds-nobles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 #dq-info .ds-nobles>small{grid-column:1/-1;align-self:center;text-align:left}
 #dq-info .ds-nobles svg{display:block;width:100%;height:auto;aspect-ratio:1;max-width:65px;margin:auto}
@@ -1341,26 +1341,26 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
 })();
 </script>
 <style id="dq-simple" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
-:root{--dq-page:#141318;--dq-surface:#211f26;--dq-control:#35323d;--dq-accent:#f0c77b}
+:root{--dq-page:#1c080e;--dq-surface:#2d1018;--dq-control:#4a1d29;--dq-accent:#f0c77b}
 html body,html body .tb-wrap,html body #tb-screen,html body #tb-game,html body #dq,html body .tb-top{background:var(--dq-page)!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
 html body .tb-bg,html body #tb-screen::before,html body #tb-screen #tb-box h2::before,html body #tb-screen #tb-box .hr-art,html body #dq::before,html body #dq::after,html body #tb-modal .tb-panel::after{display:none!important;content:none!important}
 html body #tb-screen #tb-box.hero{display:block!important;width:min(100%,510px)!important;max-width:100%!important;border:0!important;box-shadow:none!important;background:var(--dq-surface)!important;border-radius:15px!important}
 @media(orientation:landscape) and (max-height:540px){html body #tb-screen #tb-box.hero{width:min(100%,780px)!important}}
 html body #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.tb-chatw,.tb-lobby),html body #tb-screen #tb-box:not(.hero){background:var(--dq-surface)!important;box-shadow:none!important;backdrop-filter:none!important}
-html body #tb-screen #tb-box.hero :is(.br-sec,.tb-share,.tb-bots,.tb-pc,.br-seat,.tb-lchat,.tb-inv){background:#2b2932!important;border:1px solid #ffffff12!important;box-shadow:none!important;border-radius:10px!important}
+html body #tb-screen #tb-box.hero :is(.br-sec,.tb-share,.tb-bots,.tb-pc,.br-seat,.tb-lchat,.tb-inv){background:#3a1620!important;border:1px solid #ffffff12!important;box-shadow:none!important;border-radius:10px!important}
 html body #tb-screen #tb-box.hero :is(h2,label,.br-lb,.tb-code,.rsh-lb,.nm b){font-family:system-ui,sans-serif!important;color:#f6f3ee!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;letter-spacing:normal!important}
 html body #tb-screen #tb-box.hero :is(.br-acts,.tb-go){background:none!important}
-html body #tb-screen #tb-box.hero :is(select,input){background:#19181e!important;color:#fafafa!important;border:1px solid #ffffff26!important;border-radius:8px!important;box-shadow:none!important}
-html body #tb-screen #tb-box.hero select option{background:#19181e!important;color:white!important}
+html body #tb-screen #tb-box.hero :is(select,input){background:#1a070c!important;color:#fafafa!important;border:1px solid #ffffff26!important;border-radius:8px!important;box-shadow:none!important}
+html body #tb-screen #tb-box.hero select option{background:#1a070c!important;color:white!important}
 html body #tb-screen #tb-box.hero input::placeholder{color:#aaa6b2!important}
 html body #dq :is(.bank,.stat,.dqtools),html body #dq .players>.pl{background:var(--dq-surface)!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:10px!important}
-html body #dq .players>.pl.me{background:#312a33!important}
+html body #dq .players>.pl.me{background:#401824!important}
 html body #dq .players>.pl.turn{outline:2px solid var(--dq-accent)!important}
 html body #dq .bank{border:0!important}
 html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) :is(.tbtn,.br-cnt button,.br-seg button,.dq-switch button,.rsh-ic,.rsh-chip,.bb,.dqtools button,.dqtools a){
  background:var(--dq-control)!important;color:#f8f7fa!important;box-shadow:none!important;border:0!important;clip-path:none!important;filter:none!important;text-shadow:none!important;border-radius:9px!important;animation:none!important;transform:none!important;transition:background-color .1s!important;font-family:system-ui,sans-serif!important;font-weight:600!important;letter-spacing:normal!important}
 html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) :is(.tbtn.pri,.tbtn.gold,.br-cnt button.on,.br-seg button.on,.dq-switch [aria-pressed=true],.rsh-ic){background:var(--dq-accent)!important;color:#241b0d!important}
-html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) button:disabled{background:#302e37!important;color:#aaa7b1!important;opacity:1!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) button:disabled{background:#2a1118!important;color:#aaa7b1!important;opacity:1!important}
 html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) button:enabled:active{opacity:.75!important}
 html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn :is(.gtx,.t){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important;font-family:inherit!important;text-shadow:none!important;letter-spacing:0!important}
 html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn::before,html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn::after{content:none!important}
@@ -1382,29 +1382,29 @@ html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
 </style>
 <style id="dq-entry" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
 html:has(body:not(.ingame) #tb-screen),html body:not(.ingame):has(#tb-screen){
- margin:0!important;padding:0!important;min-height:0!important;background:#141318!important;overscroll-behavior-y:none;color-scheme:dark
+ margin:0!important;padding:0!important;min-height:0!important;background:#1c080e!important;overscroll-behavior-y:none;color-scheme:dark
 }
 html body:not(.ingame) #tb-screen:has(#tb-box.hero){min-height:0!important;padding:4px 10px!important;margin:0!important;height:var(--room-height,calc(100dvh - 60px));box-sizing:border-box}
 html body:not(.ingame) #tb-screen #tb-box.tb-panel,
 html body:not(.ingame) #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.br-sec,.tb-lobby,.tb-chatw){
- background:#141318!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;outline:0!important
+ background:#1c080e!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;outline:0!important
 }
 html body:not(.ingame) #tb-screen #tb-box.tb-panel::before,html body:not(.ingame) #tb-screen #tb-box.tb-panel::after{content:none!important;display:none!important}
 html body:not(.ingame) #tb-screen #tb-box.hero .hr-main{padding:6px!important;overscroll-behavior:contain}
 html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.tb-bots,.tb-share,.tb-inv,.tb-lchat,select,input,.bc,.tbtn,.br-seg button,.br-cnt button){border:0!important;box-shadow:none!important}
-html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.tb-bots,.tb-share,.tb-inv,.tb-lchat){background:#222129!important}
-html body:not(.ingame) #tb-screen #tb-box.hero :is(input,select){background:#302e38!important;color:#fafafa!important}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.tb-bots,.tb-share,.tb-inv,.tb-lchat){background:#2d1018!important}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(input,select){background:#431924!important;color:#fafafa!important}
 html body:not(.ingame) #tb-screen #tb-box.hero :is(input,select,button):focus-visible{outline:2px solid #f0c77b!important;outline-offset:-2px}
 html body:not(.ingame) #tb-screen #tb-box.hero .br-sec{padding:4px 0!important;margin:4px 0!important}
 html body:not(.ingame) #tb-screen #tb-box.hero .br-lb{font:600 13px/18px system-ui!important;color:#d2cfd9!important}
-html body:not(.ingame) #tb-screen #tb-box.hero .br-seat select{background:#35333e!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .br-seat select{background:#4a1d29!important}
 html body:not(.ingame) #tb-screen #tb-box.hero .hr-main:has(#m-create) h2,html body:not(.ingame) #tb-screen #tb-box.hero .br-wrap h2{
  font:700 clamp(18px,3.2dvh,23px)/1.25 system-ui!important;text-align:center!important;text-transform:none!important;margin:0 0 10px!important;background:none!important;color:#fff!important
 }
 html body:not(.ingame) #tb-screen #tb-box.hero #m-name{font-size:16px!important;margin:4px 0 6px!important;padding:10px 12px!important}
-html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn.ghost{border:0!important;border-style:none!important;background:#26252e!important}
-html:root body:not(.ingame) header.tb-top:has(~ .tb-wrap){background:#141318!important;box-shadow:none!important;border:0!important;min-height:0!important;padding:calc(5px + env(safe-area-inset-top,0px)) 8px 5px!important;gap:6px!important}
-html body:not(.ingame) header.tb-top .tbtn{border:0!important;box-shadow:none!important;background:#292832!important;color:#f5f3fa!important;text-shadow:none!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn.ghost{border:0!important;border-style:none!important;background:#30121a!important}
+html:root body:not(.ingame) header.tb-top:has(~ .tb-wrap){background:#1c080e!important;box-shadow:none!important;border:0!important;min-height:0!important;padding:calc(5px + env(safe-area-inset-top,0px)) 8px 5px!important;gap:6px!important}
+html body:not(.ingame) header.tb-top .tbtn{border:0!important;box-shadow:none!important;background:#3a1620!important;color:#f5f3fa!important;text-shadow:none!important}
 @media(max-width:900px),(max-height:600px){
  body:not(.ingame):has(#tb-box :is(.br-wrap,#m-create)) header.tb-top h1{display:none!important}
  html body:not(.ingame) header.tb-top{justify-content:center!important}
@@ -1450,23 +1450,23 @@ html body #dq .players .pl .ph .pts{transition:none!important}
 :root{--dq-safe:env(safe-area-inset-bottom,0px);--dq-strip:24px}
 body.ingame{min-height:0!important;overscroll-behavior-y:none}
 body.ingame #dq{transform:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important}
-#dq .dq-footer{position:fixed;z-index:48;left:0;right:0;bottom:0;box-sizing:border-box;padding:4px 8px var(--dq-safe);background:#17161d;border-top:1px solid #ffffff12;display:grid;grid-template-rows:40px var(--dq-strip);justify-items:center;gap:0;font:600 14px system-ui;color:#f6eedd}
+#dq .dq-footer{position:fixed;z-index:48;left:0;right:0;bottom:0;box-sizing:border-box;padding:4px 8px var(--dq-safe);background:#1c080e;border-top:1px solid #ffffff12;display:grid;grid-template-rows:40px var(--dq-strip);justify-items:center;gap:0;font:600 14px system-ui;color:#f6eedd}
 #dq .dq-actions{width:min(100%,500px);display:flex;justify-content:center;align-items:center;gap:7px;min-width:0}
 #dq .dq-actions strong{font:600 15px system-ui;color:#ffd59a}
 #dq .dq-note,body.ingame #tb-toast>div{font:500 12px/var(--dq-strip) system-ui!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:100%;height:var(--dq-strip);color:#d0cadb!important}
 #dq .dq-note :is(span,svg){vertical-align:middle;display:inline-flex;align-items:center;line-height:1;gap:2px;margin-inline:2px}
 body.ingame #tb-toast{position:fixed!important;inset:auto 0 var(--dq-safe)!important;height:var(--dq-strip);max-width:none!important;display:block!important;z-index:62;pointer-events:none}
-body.ingame #tb-toast>div{border:0!important;box-shadow:none!important;padding:0 5px!important;background:#17161d!important;border-radius:0!important;animation:none!important;transform:none!important;color:#ffdc99!important}
+body.ingame #tb-toast>div{border:0!important;box-shadow:none!important;padding:0 5px!important;background:#1c080e!important;border-radius:0!important;animation:none!important;transform:none!important;color:#ffdc99!important}
 body.ingame #tb-toast>div:not(:last-child){display:none!important}
 html body :is(#tb-screen #tb-box.hero,#dq) :is(.dq-actions .tbtn,.hr-go .tbtn,.br-acts .tbtn,.tb-go .tbtn,.br-cnt button,.br-seg button,.dq-switch button){
  border:0!important;border-radius:999px!important;box-shadow:inset 0 1px 0 #ffffff12!important;
- background:#34333f!important;color:#ebe9f3!important;font:600 14px/1.15 system-ui!important;letter-spacing:0!important;text-shadow:none!important;transition:background-color .1s!important;transform:none!important;touch-action:manipulation}
+ background:#4a1d29!important;color:#ebe9f3!important;font:600 14px/1.15 system-ui!important;letter-spacing:0!important;text-shadow:none!important;transition:background-color .1s!important;transform:none!important;touch-action:manipulation}
 html body #dq .dq-actions button.tbtn{flex:1 1 auto;min-width:0!important;width:auto!important;height:38px!important;min-height:0!important;margin:0!important;padding:0 10px!important;white-space:nowrap;display:inline-flex!important;align-items:center;justify-content:center;font-size:clamp(12px,3.5vw,14px)!important}
 html body :is(#tb-screen #tb-box.hero,#dq) :is(.dq-actions .tbtn.pri,.hr-go .tbtn.pri,.br-acts .pri,.tb-go .pri,.br-cnt button.on,.br-seg button.on,.dq-switch [aria-pressed=true]){
  background:linear-gradient(#ffdc96,#edb963)!important;color:#301e0a!important;box-shadow:inset 0 1px 0 #fff6!important}
 html body #dq .dq-actions button.tbtn.gold{color:#ffda91!important;background:#473827!important}
-html body #dq .dq-actions button.tbtn:disabled{background:#272730!important;color:#9998aa!important;box-shadow:none!important}
-html body #dq .dq-actions button[data-a=cancel]{flex:0 0 19%;background:#292933!important}
+html body #dq .dq-actions button.tbtn:disabled{background:#2a1118!important;color:#9998aa!important;box-shadow:none!important}
+html body #dq .dq-actions button[data-a=cancel]{flex:0 0 19%;background:#351219!important}
 html body #dq .bank .tok,html body #dq .bank .tok.on,html body #dq .dqc:not([data-lv]),html body #dq .dqn,html body #dq .deck,html body #dq .players .pl{animation:none!important;transition:none!important;transform:none!important}
 html body #dq .bank .tok.on::before,html body #dq .bank .tok.on::after{display:none!important}
 html body #dq .bank .tok.on,html body #dq .dqc.pk,html body #dq .deck.pk{outline:2px solid #ffd383!important;outline-offset:-2px}
@@ -1488,7 +1488,7 @@ html body #dq .bank .tok .fl{animation:none!important}
 }
 </style>
 <style id="dq-unified" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
-body.ingame{--dq-page:#19181f;--dq-surface:#24232c;--dq-control:#34333f;--dq-edge:#393741;--dq-gold:#edc27f}
+body.ingame{--dq-page:#1f0a10;--dq-surface:#2d1018;--dq-control:#4a1d29;--dq-edge:#6b3a3f;--dq-gold:#edc27f}
 html body.ingame #dq{outline:none!important;border-radius:0!important;background:var(--dq-page)!important}
 html body.ingame #dq :is(.bank,.dqtools,.dq-footer),html body.ingame #tb-toast>div{
  background:var(--dq-page)!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important
@@ -1497,10 +1497,10 @@ html body.ingame #dq .bank,html body.ingame #dq .dqtools{background:transparent!
 html body.ingame #dq .dqboard .deck::after{content:none!important}
 html body.ingame #dq .dq-footer{padding-top:5px}
 html body.ingame #dq .players>.pl{border:1px solid var(--dq-edge)!important;border-left:3px solid var(--pc)!important;background:var(--dq-surface)!important;border-radius:12px!important}
-html body.ingame #dq .players>.pl.me{background:#2c2830!important}
+html body.ingame #dq .players>.pl.me{background:#401824!important}
 html body.ingame #dq .players>.pl.turn{outline:1.5px solid var(--dq-gold)!important;outline-offset:-1.5px!important}
 html body.ingame #dq .players .pl .rsvw{border-color:var(--dq-edge)!important}
-html body.ingame #dq .bank .tok>span{background:#292832!important;border:1px solid #bb9b68!important;border-radius:999px!important;box-shadow:none!important;color:#fff4df!important;line-height:1.2!important}
+html body.ingame #dq .bank .tok>span{background:#3a1620!important;border:1px solid #bb9b68!important;border-radius:999px!important;box-shadow:none!important;color:#fff4df!important;line-height:1.2!important}
 html body.ingame #tb-game #dq .dqtools :is(a,button){background:var(--dq-surface)!important;box-shadow:none!important;border:0!important}
 html body.ingame #dq-info{background:var(--dq-surface)!important}
 @media(max-width:640px) and (orientation:portrait){
@@ -1519,28 +1519,40 @@ html body #dq :is(.dqc,.deck,.tok,.dqn){will-change:auto!important}
 html.dqlite body #dq .dqc.can{box-shadow:none!important}
 html.dqlite .dq-transfer{contain:layout paint;pointer-events:none}
 </style>
+<style id="dq-wine" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
+/* điện thoại: nền đỏ rượu chuyển sắc, khung viền vàng mảnh (không dùng hoa văn nặng) */
+html body.ingame{background:radial-gradient(130% 70% at 50% 0%,#4a1826 0%,#2a0d15 48%,#1a070c 100%) fixed!important}
+html body.ingame :is(.tb-wrap,#tb-screen,#tb-game,#dq),html body.ingame header.tb-top.dq-compact:has(#dq-nav){background:transparent!important}
+html body.ingame #dq .players>.pl{background:linear-gradient(180deg,#3a1420e6,#2a0e16e6)!important;border:1px solid #c9a24a59!important;border-left:3px solid var(--pc)!important}
+html body.ingame #dq .players>.pl.me{background:linear-gradient(180deg,#541d2cf2,#3a1420f2)!important}
+html body.ingame #dq .players>.pl.turn{outline:1.5px solid #f0c77b!important;outline-offset:-1.5px!important}
+html body.ingame #dq .dq-footer,html body.ingame #tb-toast>div{background:#1f0a10!important;border-top:1px solid #c9a24a40!important}
+html body.ingame #tb-toast>div{border-top:0!important}
+html body #dq-nav>span{color:#f3d48a!important;font-family:"Times New Roman",Times,serif!important;font-size:16px!important;letter-spacing:.05em!important}
+html body #dq-nav>button{background:#4a1826!important;border:1px solid #c9a24a59!important;color:#f8e3ae!important}
+</style>
 <style id="dq-nav-style">
 html:root body header.tb-top.dq-compact:has(#dq-nav){display:block!important;position:relative!important;z-index:52!important;margin:0!important;padding:env(safe-area-inset-top,0px) 8px 0!important;background:var(--dq-page)!important;min-height:0!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
 html body header.dq-compact>:not(#dq-nav),html body:has(#dq-nav) #tb-game #dq .dqtools,html body:has(#dq-nav) #msr-bub{display:none!important}
 #dq-nav{display:flex;align-items:center;justify-content:space-between;position:relative;height:42px;max-width:1360px;margin:auto;color:#efeaf3;font:600 14px system-ui}
-#dq-nav button{display:flex;align-items:center;justify-content:center;background:#2b2a34;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:none;border:none;padding:0}
+#dq-nav button{display:flex;align-items:center;justify-content:center;background:#3a1620;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:none;border:none;padding:0}
 #dq-nav>button{width:38px;height:38px;border-radius:50%}
 #dq-nav button:active,#dq-nav button[aria-expanded=true]{background:#493c29;color:#ffda91}
 #dq-nav>span{font-size:13px;color:#dcc9aa;letter-spacing:.02em}
 #dq-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#dq-options{position:absolute;right:0;top:100%;width:min(222px,90vw);max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;padding:5px;background:#292831;border:1px solid #45414b;box-shadow:0 8px 24px #0005;border-radius:15px}
+#dq-options{position:absolute;right:0;top:100%;width:min(222px,90vw);max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;padding:5px;background:#351219;border:1px solid #7a4748;box-shadow:0 8px 24px #0005;border-radius:15px}
 #dq-options[hidden]{display:none!important}
 #dq-options button{width:100%;min-height:39px;justify-content:flex-start;padding:7px 12px;gap:10px;text-align:left;border-radius:10px;background:none;font-weight:500}
-#dq-options button:hover,#dq-options button:focus-visible{background:#383641}
+#dq-options button:hover,#dq-options button:focus-visible{background:#552230}
 #dq-options button i{width:19px;text-align:center;color:#efcc86;font:normal 17px system-ui}
 body #tb-modal.dq-leave{z-index:1200!important}
-html body #tb-modal.dq-leave #tb-mbox{background:#26252f!important;color:#eeeaf5!important;width:min(92vw,355px);border:0!important;box-shadow:0 8px 28px #0005!important;padding:19px;font:14px system-ui}
+html body #tb-modal.dq-leave #tb-mbox{background:#30121a!important;color:#eeeaf5!important;width:min(92vw,355px);border:0!important;box-shadow:0 8px 28px #0005!important;padding:19px;font:14px system-ui}
 html body #tb-modal.dq-leave #tb-mbox h2{color:#ffda91!important;font:650 19px system-ui!important;text-shadow:none;background:none!important;-webkit-text-fill-color:currentColor!important}
 #tb-modal.dq-leave #tb-mbox .tb-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #tb-modal.dq-leave #tb-mbox .tb-grid button{min-height:42px;width:100%;margin:0!important;grid-column:auto!important;border-radius:99px!important}
 #tb-modal.dq-leave #tb-mbox .tb-grid button.pri{order:2;background:#f1bf78!important;color:#281b0e!important}
 @media(orientation:landscape) and (max-height:500px){#dq-nav{height:34px}#dq-nav>button{width:32px;height:32px}}
-#dq-nav button{color:#f3ebde!important;border:0!important;box-shadow:none!important;font:600 14px system-ui!important;background:#2d2b35!important}
+#dq-nav button{color:#f3ebde!important;border:0!important;box-shadow:none!important;font:600 14px system-ui!important;background:#3a1620!important}
 #dq-nav #dq-options button{background:transparent!important;font-weight:500!important}
 #dq-nav #dq-options button:hover,#dq-nav #dq-options button:focus-visible,#dq-nav button[aria-expanded=true]{background:#433b32!important;color:#ffda91!important}
 body:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create))>h2{display:none!important}

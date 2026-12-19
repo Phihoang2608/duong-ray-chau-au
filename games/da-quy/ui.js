@@ -103,7 +103,7 @@ const DQUI=(()=>{
     if(svg)Object.assign(svg.style,{width:'100%',height:'100%',display:'block'});
     document.body.appendChild(el);return el;
   }
-  function travel(html,src,dst,w,h,endScale,ms,delay,angle){
+  function travel(html,src,dst,w,h,endScale,ms,delay,angle,done){
     if(!src?.width||!dst?.width)return;
     const el=transfer(html,w,h);
     const x=src.left+src.width/2-w/2,y=src.top+src.height/2-h/2;
@@ -113,7 +113,20 @@ const DQUI=(()=>{
       const t=k/18,p=t*t*(3-2*t),s=1-(1-endScale)*p;
       return {transform:'translate3d('+(x+dx*p)+'px,'+(y+dy*p-4*arc*p*(1-p))+'px,0) rotate('+(angle*Math.sin(Math.PI*t))+'deg) scale('+s+')',opacity:Math.min(1,(1-t)*6,delay?t*9:1)};
     });
-    moving(el,frames,ms,delay);
+    const an=moving(el,frames,ms,delay);
+    if(done)an.finished.then(done,()=>{});
+  }
+  // lá bài bay tới ô giảm giá xong thì ô đó lắc nhẹ + phát sáng (như bản cũ)
+  function bonusGlow(seat,col){
+    if(!root||document.documentElement.classList.contains('dqoff'))return;
+    const t=root.querySelector('.pl[data-p="'+seat+'"] [data-bc="'+col+'"]'); if(!t)return;
+    const r=t.getBoundingClientRect(); if(!r.width)return;
+    const ring=document.createElement('div'); ring.className='dq-transfer';
+    Object.assign(ring.style,{position:'fixed',left:(r.left-3)+'px',top:(r.top-3)+'px',width:(r.width+6)+'px',height:(r.height+6)+'px',borderRadius:'7px',pointerEvents:'none',zIndex:'47',boxShadow:'0 0 12px 4px #fff6c8,0 0 24px 9px '+(A.PAL[col]?A.PAL[col][1]:'#ffe27a'),background:'#fff6c84d'});
+    document.body.appendChild(ring);
+    _anim.call(ring,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.25)',offset:.22},{opacity:.85,transform:'scale(1)',offset:.55},{opacity:0,transform:'scale(1.15)'}],{duration:1000,easing:'ease-out',fill:'both'}).onfinish=()=>ring.remove();
+    _anim.call(t,[{transform:'rotate(0) scale(1)'},{transform:'rotate(-12deg) scale(1.25)'},{transform:'rotate(10deg) scale(1.2)'},{transform:'rotate(-6deg) scale(1.1)'},{transform:'rotate(0) scale(1)'}],{duration:650,easing:'ease-out'});
+    sparkle(r,12,A.PAL[col]?A.PAL[col][1]:'#ffe27a');
   }
   function prepareMotion(S,ev,isNew){
     const prev=previousHand;
@@ -154,7 +167,7 @@ const DQUI=(()=>{
     const dest=player.querySelector('[data-bc="'+DQ.CARDS[m.id].col+'"]')?.getBoundingClientRect();
     const card=m.lv==null?null:root.querySelector('[data-lv="'+m.lv+'"][data-i="'+m.i+'"]');
     const deck=card&&rectOf('[data-deck="'+m.lv+'"]'),r=card?.getBoundingClientRect();
-    travel(A.card(m.id),m.from,dest?.width?dest:player.getBoundingClientRect(),m.from.width,m.from.height,.22,355,0,-5);
+    travel(A.card(m.id),m.from,dest?.width?dest:player.getBoundingClientRect(),m.from.width,m.from.height,.22,520,0,-5,()=>bonusGlow(m.seat,DQ.CARDS[m.id].col));
     if(!card||!deck?.width||Number(card.dataset.cid)===m.id||!r.width)return;
     const back=transfer(A.back(+m.lv),r.width,r.height);
     const dx=deck.left+deck.width/2-r.width/2,dy=deck.top+deck.height/2-r.height/2;
@@ -420,6 +433,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
     if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv;
     const motion=prepareMotion(S,ev,isNew);
+    if(isNew)peek=null;
     const newIds=[]; [1,2,3].forEach(lv=>S.board[lv].forEach(id=>{ if(id!=null&&!seen.has(id)){ seen.add(id); if(!first) newIds.push(id); } })); first=false;
     let h=`<div class="dqtools"><b class="dqttl">Thương Nhân Đá Quý</b><a href="../../index.html" title="Menu trò chơi">🏠</a><button data-tool="chat" class="dqchatb" title="Trò chuyện trong phòng">💬<i class="dqcu"></i></button><button data-tool="fx" title="Đổi mức hiệu ứng (Đầy đủ / Nhẹ / Tắt)">${fxMode()==='full'?'✨':fxMode()==='lite'?'🌙':'⚡'}</button><button data-tool="app" data-pbg-app title="Tải game thành app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button></div><div class="dqwrap"><div class="dqboard"><div class="nobles">${S.nobles.map(id=>`<div class="dqn" data-nb="${id}" title="${DQ.NOBLE_NAMES[id]}">${A.noble(id)}</div>`).join('')}</div>`;
     [3,2,1].forEach(lv=>{ h+=`<div class="row"><div class="deck ${pick&&pick.deck===lv?'pk':''} ${S.decks[lv].length?'':'empty'}" data-deck="${lv}" title="Giữ chỗ 1 thẻ úp">${A.back(lv)}${S.decks[lv].length<5?`<div class="dlow">${S.decks[lv].length?'còn '+S.decks[lv].length:'hết'}</div>`:''}</div>`;
