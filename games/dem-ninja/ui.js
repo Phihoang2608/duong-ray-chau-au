@@ -244,10 +244,35 @@ const NJUI=(()=>{
       +'<path class="p" d="M42 24 C190 10 460 8 604 22 L596 128 C450 140 190 138 30 126 C40 96 34 56 42 24Z" filter="url(#njink)"/>'
       +'</svg>';
     return '<div class="nj-px'+cls+'" data-an="1" data-v="'+esc(k)+'" data-k="px" style="--pc:'+c+';--pd:'+dur+'ms;animation-delay:'+(-el)+'ms"><i>'+brush+'</i><div class="tx"><em>'+esc(no)+'</em><div><b>'+esc(ttl)+'</b>'+(cg?'<strong>'+esc(cg)+'</strong>':'')+(why?'<span>'+esc(why)+'</span>':sub?'<span>'+esc(sub)+'</span>':'')+'</div></div></div>'; }
+  /* Dí vào lá bài (máy tính: rê chuột, điện thoại: chạm) thì hiện tên và chức năng của lá.
+     Điện thoại: lá nào chạm là chọn ngay (chọn bài, Kẻ Đào Mộ, lá phản ứng) thì chạm lần đầu chỉ hiện chức năng, chạm lần nữa mới chọn. */
+  let tipEl=null, tipFor=null, tipTm=null, armed=null, touchAt=0;
+  function tipHide(){ clearTimeout(tipTm); if(tipEl) tipEl.classList.remove('show'); tipFor=null; }
+  function tipShow(c,hint){ if(!c) return; const em=c.querySelector('em'), sm=c.querySelector('small'), dg=c.querySelector('img.dg'); if(!em) return;
+    if(!tipEl){ tipEl=document.createElement('div'); tipEl.id='nj-tip'; document.body.appendChild(tipEl); }
+    tipEl.textContent=''; const b=document.createElement('b'); b.textContent=em.textContent+(dg&&dg.alt?' ('+dg.alt+')':''); tipEl.appendChild(b);
+    if(sm&&sm.textContent){ const p=document.createElement('span'); p.textContent=sm.textContent; tipEl.appendChild(p); }
+    if(hint){ const i=document.createElement('i'); i.textContent=hint; tipEl.appendChild(i); }
+    tipEl.classList.add('show'); tipFor=c; const r=c.getBoundingClientRect(), w=tipEl.offsetWidth, h=tipEl.offsetHeight;
+    let x=r.left+r.width/2-w/2, y=r.top-h-8; x=Math.max(6,Math.min(innerWidth-w-6,x)); if(y<6) y=Math.min(innerHeight-h-6,r.bottom+8);
+    tipEl.style.left=Math.round(x)+'px'; tipEl.style.top=Math.round(y)+'px';
+    clearTimeout(tipTm); if(!hint) tipTm=setTimeout(tipHide,6000); }
+  function tipSync(){ if(armed){ const b=document.querySelector('#dd-nj '+armed); if(b){ b.classList.add('on'); const c=b.querySelector('.njc'); if(c&&tipEl&&tipEl.classList.contains('show')) tipFor=c; } else { armed=null; tipHide(); } }
+    else if(tipFor&&!tipFor.isConnected) tipHide(); }
+  if(!window.__njTip){ window.__njTip=1;
+    document.addEventListener('pointerdown',e=>{ touchAt=e.pointerType==='mouse'?0:Date.now(); },true);
+    document.addEventListener('mouseover',e=>{ if(Date.now()-touchAt<1200) return; const c=e.target.closest&&e.target.closest('#dd-nj .njc'); if(c) tipShow(c); else if(tipFor&&!armed) tipHide(); });
+    document.addEventListener('click',e=>{ if(Date.now()-touchAt>1200) return; const c=e.target.closest&&e.target.closest('#dd-nj .njc');
+      if(!c){ if(armed){ const o=document.querySelector('#dd-nj '+armed); if(o) o.classList.remove('on'); } armed=null; tipHide(); return; }
+      const btn=c.closest('[data-pick],[data-take],[data-react]');
+      if(btn){ const k=btn.hasAttribute('data-pick')?'[data-pick="'+btn.dataset.pick+'"]':btn.hasAttribute('data-take')?'[data-take="'+btn.dataset.take+'"]':'[data-react="'+btn.dataset.react+'"]';
+        if(armed!==k){ e.stopPropagation(); e.preventDefault(); if(armed){ const o=document.querySelector('#dd-nj '+armed); if(o) o.classList.remove('on'); } armed=k; btn.classList.add('on'); tipShow(c,'Chạm lần nữa để chọn lá này'); return; }
+        armed=null; tipHide(); return; }
+      tipShow(c); },true); }
   function render(S,ME,api){
     const root=DD.mount('dd-nj','ninja'); setCP(); if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)) document.body.classList.add('nj-nofs'); DD.sky(A.SKY); if(!root.dataset.b){ root.addEventListener('click',onClick); root.dataset.b='1'; }
     window.__AS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
-    const key=S.gid+':'+S.round+':'+S.stage+':'+S.ph+':'+S.sub+':'+(S.cur?S.cur.seat+S.cur.card+S.cur.step:'')+':'+S.qi; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='reveal') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; pickC=[]; }
+    const key=S.gid+':'+S.round+':'+S.stage+':'+S.ph+':'+S.sub+':'+(S.cur?S.cur.seat+S.cur.card+S.cur.step:'')+':'+S.qi; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='reveal') DD.sfx.ding(); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; pickC=[]; armed=null; tipHide(); }
     const [ttl,sub,tmr]=head(S); DD.setTimer(false,0); const km=ME>=0?NJ.known(S,ME):{}; const T=tgt(S,ME);
     const myH=ME>=0?S.kn[ME]:null;
     /* Bỏ chip Nhà 'Hạc 3' — chùa ME đã hiển thị sẵn số */
@@ -280,7 +305,7 @@ const NJUI=(()=>{
       h+=DD.modal(A.houseCard(myH)+'<p class="nj-hint">'+tx+'</p><button class="dd-b pri" data-close="1">Đã hiểu</button>');
     }
     if(over){ const tt=S.seats.map((p,i)=>NJ.tot(S,i)); const od=S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]), w0=od[0], w2=od.find(x=>!S.winners.includes(x[0])); const meW=ME>=0&&S.winners.includes(ME); const why=(S.winTeam==='honor'?'Đạt '+w0[1]+' điểm Honor, chạm mốc '+NJ.WIN+' điểm trước':'Túi token đã hết, người nhiều điểm nhất thắng với '+w0[1]+' điểm')+(w2?', hơn '+S.seats[w2[0]].name+' ('+w2[1]+' điểm).':'.'); h+=DD.modal('<h3>'+esc(ttl)+'</h3>'+(meW?'<p class="nj-cg">Chúc mừng! Bạn thắng ván này</p>':'')+'<p>'+esc(S.lg[0]||'')+'</p><p class="nj-why">'+esc(why)+'</p><div class="dd-rows">'+S.seats.map((p,i)=>[i,tt[i]]).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(S.seats[i].name.charAt(0).toUpperCase())+'</span><b>'+esc(S.seats[i].name)+'</b><span>'+v+' điểm</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    patch(root,h); fitSeats(); placeSwords(); placeSplash(); DD.setTimer(tmr,S.deadline); tickView(S); }
+    patch(root,h); tipSync(); fitSeats(); placeSwords(); placeSplash(); DD.setTimer(tmr,S.deadline); tickView(S); }
   /* Đợt 7: không xoá rồi dựng lại cả màn hình mỗi lần máy đi (làm chùa, ảnh bàn chớp giật).
      Chỉ sửa đúng chỗ thay đổi: chùa, ảnh bàn, lá bài giữ nguyên, ảnh không phải tải lại, hiệu ứng không chạy lại từ đầu. */
   function patch(root,h){ const tp=document.createElement('template'); tp.innerHTML=h;

@@ -124,3 +124,15 @@ body.nj-cp #dd-nj .nj-pkt{margin:2px 0!important}
 body.nj-cp #dd-nj .nj-pk figure{gap:2px!important}
 body.nj-cpl #dd-nj .nj-pk figure{flex-direction:row!important;align-items:center;gap:8px!important}
 body.nj-cpl #dd-nj .nj-pk img{width:clamp(40px,calc((100dvh - 190px)*.3),60px)!important}
+
+/* Bỏ nền phong cảnh trên mọi máy (máy tính cũng nền trơn như điện thoại) */
+body[data-th="ninja"] #dd-sky{background:linear-gradient(180deg,#18213f,#0b1024 70%)!important}
+body[data-th="ninja"] #dd-sky>*{display:none!important}
+
+/* Ô chức năng lá bài: hiện khi dí vào lá */
+#nj-tip{position:fixed;left:0;top:0;z-index:90;width:max-content;max-width:min(270px,calc(100vw - 12px));box-sizing:border-box;padding:8px 11px 9px;border-radius:10px;background:#fbf3dc;color:#2a1a12;border:2px solid #c9a24a;box-shadow:0 8px 22px #000c;font:14px/1.35 "Times New Roman",Times,serif;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
+#nj-tip.show{opacity:1;visibility:visible}
+#nj-tip b{display:block;font-size:15.5px;color:#8a1424;margin-bottom:2px}
+#nj-tip span{display:block}
+#nj-tip i{display:block;margin-top:5px;padding-top:4px;border-top:1px dashed #c9a24a;font-style:normal;font-weight:bold;font-size:13px;color:#1d4f8a}
+#dd-nj .nj-pl,#dd-nj .njc{pointer-events:auto}
