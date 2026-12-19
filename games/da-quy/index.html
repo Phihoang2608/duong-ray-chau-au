@@ -1592,6 +1592,16 @@ html body #dq .players:not(:has(>.pl:nth-child(3)))>.pl .rsv{gap:10px!important}
  border:1px solid #c9a24a80;border-radius:12px;background:linear-gradient(180deg,#3b121acc,#22090ee6);z-index:5}
 #dq .dq-footer{height:126px;grid-template-rows:48px 24px 20px;align-content:center;overflow:hidden}
 #dq .dq-actions{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:10px;height:48px}
+/* nút thao tác: kiểu đơn giản, bo tròn, không cắt góc đá quý */
+html body #dq .dq-actions .tbtn{clip-path:none!important;filter:none!important;animation:none!important;transform:none!important;transition:background-color .12s!important;box-shadow:none!important;text-shadow:none!important;
+ height:42px!important;min-height:0!important;min-width:112px!important;padding:0 20px!important;margin:0!important;border-radius:999px!important;border:1px solid #c9a24a!important;background:transparent!important;color:#f3dfae!important;font:700 17px/1 "Times New Roman",Times,serif!important;letter-spacing:.02em!important;white-space:nowrap;cursor:pointer}
+html body #dq .dq-actions .tbtn::before,html body #dq .dq-actions .tbtn::after{content:none!important;display:none!important}
+html body #dq .dq-actions .tbtn :is(.gtx,.t){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important;text-shadow:none!important;font:inherit!important}
+html body #dq .dq-actions .tbtn.pri{background:#e8c06a!important;border-color:#e8c06a!important;color:#3a1410!important}
+html body #dq .dq-actions .tbtn:not(:disabled):hover{background:#c9a24a33!important}
+html body #dq .dq-actions .tbtn.pri:not(:disabled):hover{background:#f3d083!important}
+html body #dq .dq-actions .tbtn:disabled{background:transparent!important;border-color:#c9a24a55!important;color:#c9b48a80!important;cursor:default}
+html body #dq .dq-actions .tbtn.pri:disabled{background:#e8c06a2e!important;border-color:transparent!important;color:#e9d6a999!important}
 /* màn hình tĩnh: người đang đi chỉ sáng viền, không phóng to, không nhấp nháy */
 html body #dq .players>.pl.act{outline:3px solid #ffd27a;outline-offset:-3px;box-shadow:0 0 14px #ffc85a66!important;animation:none!important}
 html body #dq .players>.pl,html body #dq .players>.pl *{animation:none!important;transition:none!important}
