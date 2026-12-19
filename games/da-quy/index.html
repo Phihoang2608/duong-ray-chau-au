@@ -1263,6 +1263,13 @@ html.dqlite #dq :is(.dqc.can,.gtk[data-ret],.tok,.tok svg *,.tms.low){animation:
 html.dqlite #dq .dqc.can{outline:2px solid #80d8aa!important;outline-offset:-2px}
 html body #dq:not(.zoomed) .dqwrap{zoom:var(--board-fit,1)}
 html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
+@media (max-width:640px), (orientation:landscape) and (max-height:540px), (pointer:coarse) and (max-width:960px){
+ html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop,#dq-info,.tb-top) :is(button,.tbtn,.dqtools a){border-radius:999px!important}
+ html body :is(#tb-screen #tb-box.hero,#dq,.tb-top) :is(.rsh-ic,.bb,.dqtools button,.dqtools a,.sel-clr){
+   border-radius:50%!important;aspect-ratio:1;box-sizing:border-box
+ }
+ html body #dq .dqtools :is(button,a){height:auto!important;align-self:center;aspect-ratio:1}
+}
 </style>
 </body>
 </html>
