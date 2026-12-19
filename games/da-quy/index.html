@@ -957,5 +957,105 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',()=>setTimeout(go,500)); else setTimeout(go,500);
 })();
 </script>
+<style id="dq-fit">
+#dq:not(.zoomed){height:auto!important;min-height:0!important;margin:0 auto!important;padding:5px!important;overflow:visible!important}
+#dq .xlog,#dq .bank small,#dq .dqttl,#dq [data-tool=app],#dq [data-tool=acc]{display:none!important}
+#dq .dqwrap{gap:6px!important;height:auto!important;align-items:start!important}
+#dq .side,#dq .players{height:auto!important;max-height:none!important;overflow:visible!important;gap:5px!important}
+#dq .side{padding-bottom:0!important}
+#dq .stat{padding:4px 6px!important;font-size:13px!important;line-height:1.25!important}
+#dq .pl{border-radius:10px!important;padding:4px!important}
+#dq .dqtools{justify-content:center;flex-wrap:nowrap!important;gap:3px!important;margin:0 auto 4px!important;padding:0!important;border:0}
+#dq .dqtools>*{min-width:0!important}
+#dq .bank{padding:4px!important;gap:3px!important;height:auto!important;align-self:stretch}
+#dq .dqboard,#dq .row{gap:5px!important}
+#dq .bank .tok{flex-shrink:0}
+#dq .ph>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:641px) and (min-height:501px){
+ #dq{--ch:min(calc((var(--room) - 48px)/3.8),calc((100vw - 326px)/4.2))!important;--cw:calc(var(--ch)*.715)!important}
+ #dq .dqwrap{grid-template-columns:auto max(68px,calc(var(--ch)*.55)) minmax(0,1fr)!important}
+ #dq .bank .tok{width:min(70px,calc(var(--ch)*.45))!important;height:min(70px,calc(var(--ch)*.45))!important}
+}
+@media(max-width:640px) and (orientation:portrait){
+ #dq{--cw:min(calc((100vw - 36px)/5),max(32px,calc((var(--room) - 297px)/5.25)))!important;--ch:calc(var(--cw)*1.4)!important}
+ #dq .dqwrap{align-items:center!important}
+ #dq .bank{grid-template-columns:1fr auto!important;grid-template-areas:"g o" "b b"!important}
+ #dq .bank .tok{width:min(14vw,50px)!important;height:min(14vw,50px)!important}
+ #dq .bank .tbtn.pri{padding:5px!important;min-height:30px!important;font-size:14px!important}
+ #dq .sel-dots{grid-area:b;justify-self:start;z-index:2;padding:0 3px}
+ #dq .sel-dots svg{width:12px;height:12px}
+ #dq .dqtools>*{width:30px!important;padding:1px!important;font-size:15px!important}
+}
+@media(max-width:640px),(max-height:680px){
+ #dq .players{display:grid!important;grid-template-columns:repeat(var(--others,3),minmax(0,1fr))!important;gap:3px!important}
+ #dq .players>.pl.me{grid-column:1/-1!important;order:-1}
+ #dq .players>.pl:not(.me){display:block!important;min-width:0;cursor:pointer;padding:2px!important}
+ #dq .pl:not(.me) :is(.bagw,.gr3,.rsvw,.tbadge,.ovl,.tmr),#dq .pl:not(.me) .ph>:not(b):not(.pts){display:none!important}
+ #dq .pl:not(.me) .ph{display:flex!important;gap:2px!important;margin:0!important;padding:0!important;font-size:12px!important}
+ #dq .pl:not(.me) .pts{width:24px!important;height:28px!important;flex:none!important;margin-left:auto!important}
+ #dq .pl:not(.me) .pts b{font-size:14px!important}
+ #dq .pl:not(.me) .ph>b{flex:1}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #dq{--ch:min(calc((var(--room) - 20px)/3),calc((100vw - 253px)/4.95))!important;--nb:calc((var(--room) - 32px)/5)!important}
+ #dq .dqtools{max-width:44vw!important}
+ #dq .dqtools>*{width:26px!important;font-size:13px!important;padding:0!important}
+ #dq .dqwrap{grid-template-columns:auto max(48px,calc(var(--ch)*.55)) minmax(0,1fr)!important}
+}
+#dq-info{color:white;background:#231721;border:1px solid #c8a667;border-radius:14px;width:min(420px,92vw);box-sizing:border-box;padding:8px}
+#dq-info::backdrop{background:#0007}
+#dq-info button{display:block;margin:8px auto 0;padding:6px 22px;border:0;border-radius:8px;background:#ebcd89}
+</style>
+<script>
+(()=>{
+ const small=matchMedia('(max-width:640px),(max-height:680px)');
+ function details(e){
+   const p=e.target.closest('#dq .pl:not(.me)');
+   if(!p||!small.matches||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+   e.preventDefault();e.stopPropagation();
+   const d=document.createElement('dialog');d.id='dq-info';
+   const copy=p.cloneNode(true);copy.querySelectorAll('.tbadge,.ovl').forEach(n=>n.remove());copy.removeAttribute('role');copy.removeAttribute('tabindex');
+   const b=document.createElement('button');b.textContent='Đóng';b.onclick=()=>d.close();
+   d.append(copy,b);document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+ }
+ document.addEventListener('click',details,true);
+ document.addEventListener('keydown',details,true);
+ let frame;
+ function fitTable(){
+   const r=document.querySelector('#dq:not(.zoomed)'),w=r?.querySelector('.dqwrap');
+   if(!w)return;
+   const top=r.getBoundingClientRect().top+scrollY;
+   const room=Math.max(180,innerHeight-top-16);
+   r.style.setProperty('--room',room+'px');
+   r.style.setProperty('--others',Math.max(1,w.querySelectorAll('.pl:not(.me)').length));
+   for(const p of w.querySelectorAll('.pl:not(.me)')){
+     if(small.matches){p.tabIndex=0;p.setAttribute('role','button');p.title='Xem tài nguyên'}
+     else{p.removeAttribute('tabindex');p.removeAttribute('role');p.removeAttribute('title')}
+   }
+   const side=w.querySelector('.side');
+   const bar=r.querySelector('.dqtools');
+   const reserve=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight+12:0;
+   for(const el of [side,w]){
+     if(!el)continue;
+     el.style.removeProperty('zoom');
+   }
+   for(const el of [side,w]){
+     if(!el)continue;
+     const box=el.getBoundingClientRect();
+     if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
+     const space=innerHeight-scrollY-box.top-13-(el===side?reserve:0);
+     const ratio=Math.min(1,space/Math.max(1,box.height),box.width/Math.max(1,el.scrollWidth));
+     if(ratio<1)el.style.zoom=Math.max(.15,ratio*.98);
+   }
+ }
+ function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fitTable)}
+ let active;
+ new MutationObserver(records=>{
+   const r=document.getElementById('dq');
+   if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .players,#dq .stat,#dq .bank,#dq .dqwrap')&&!m.target.closest('.tms,.tmr'))){active=r;schedule()}
+ }).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))schedule()});addEventListener('resize',schedule);addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
+})();
+</script>
 </body>
 </html>
