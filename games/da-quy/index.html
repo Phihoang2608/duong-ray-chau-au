@@ -1544,12 +1544,29 @@ html body:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-crea
 #tb-box .dq-switch{display:none!important}
 html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
 #dq{position:relative}
+#dq{background:#2a0d15!important}
+#dq::before{opacity:.3!important;filter:blur(1.2px)!important}
 #dq .xlog,#dq .bank small,#dq .tbadge{display:none!important}
 #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
 #dq .dqwrap{align-items:start!important}
 #dq .dq-last{font:14px/1.25 "Times New Roman",Times,serif;color:#d9c08c;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:17px}
 #dq .side{padding-bottom:calc((var(--dq-fh,92px) + 10px)/var(--side-fit,1))!important;box-sizing:border-box;width:calc(100%/var(--side-fit,1))!important;max-width:calc(620px/var(--side-fit,1))!important}
 #dq .players>.pl[data-p]{cursor:pointer}
+/* ô Thẻ dự trữ rộng hơn + ô Quý tộc đã mời */
+html body #dq .players .pl>.rsvw{display:grid!important;grid-template-columns:auto auto!important;grid-template-rows:auto auto!important;gap:5px 9px!important;align-items:center!important;justify-items:center!important;padding-left:9px!important}
+html body #dq .players .pl .rsvw .rsvh{grid-area:1/1;display:block!important}
+html body #dq .players .pl .rsvw .rsv{grid-area:2/1;gap:6px!important;flex-direction:row!important}
+html body #dq .players .pl .rsv :is(.rslot,.rcd,.dqc){width:var(--rs-w,54px)!important;height:calc(var(--rs-w,54px)*1.4)!important}
+html body #dq .players .pl .claimed{display:grid!important;grid-area:1/2/3/3;grid-template-rows:auto 1fr;gap:5px;justify-items:center;align-self:stretch;min-width:calc(var(--rs-w,54px)*1.3);padding-left:9px;border-left:1px solid rgba(233,196,106,.45)}
+html body #dq .players .pl .claimed>span{font:italic bold 12px "Times New Roman",serif;color:#f3d98b;letter-spacing:.03em;white-space:nowrap}
+html body #dq .players .pl.turn .claimed>span{font-size:13.5px}
+#dq .portraits{display:flex;align-items:center;justify-content:center;min-width:0;color:#ffffff59;font-size:18px}
+#dq .portraits>span{display:block;width:calc(var(--rs-w,54px)*1.15);aspect-ratio:1;flex:none}
+#dq .portraits>span+span{margin-left:calc(var(--rs-w,54px)*-.62)}
+#dq .portraits :is(svg,img){width:100%!important;height:100%!important;display:block}
+#dq .players .pl :is(.ft,.mebadge){display:none!important}
+#dq .players .pl .ph>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1300px){#dq{--rs-w:44px}}
 #dq .dq-footer{position:absolute;left:var(--dq-sx,auto);right:var(--dq-sr,14px);bottom:12px;box-sizing:border-box;padding:10px 12px 8px;display:grid;gap:6px;justify-items:center;
  border:1px solid #c9a24a80;border-radius:12px;background:linear-gradient(180deg,#3b121acc,#22090ee6);z-index:5}
 #dq .dq-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:44px}
