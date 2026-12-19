@@ -977,7 +977,7 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
  #dq .bank .tok{width:min(70px,calc(var(--ch)*.45))!important;height:min(70px,calc(var(--ch)*.45))!important}
 }
 @media(max-width:640px) and (orientation:portrait){
- #dq{--cw:min(calc((100vw - 36px)/5),max(32px,calc((var(--room) - 297px)/5.25)))!important;--ch:calc(var(--cw)*1.4)!important}
+ #dq{--cw:min(calc((100vw - 36px)/5),max(32px,calc((var(--room) - 309px)/5.25)))!important;--ch:calc(var(--cw)*1.4)!important}
  #dq .dqwrap{align-items:center!important}
  #dq .bank{grid-template-columns:1fr auto!important;grid-template-areas:"g o" "b b"!important}
  #dq .bank .tok{width:min(14vw,50px)!important;height:min(14vw,50px)!important}
@@ -986,15 +986,42 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
  #dq .sel-dots svg{width:12px;height:12px}
  #dq .dqtools>*{width:30px!important;padding:1px!important;font-size:15px!important}
 }
+html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
+#dq .tbadge,#dq .stat:has(.sttx>.me):not(:has(.warn,.big,button)){display:none!important}
+#dq .players>.pl.turn{outline:2px solid #ffc466!important;outline-offset:-2px;box-shadow:inset 0 0 12px #e3993340!important}
+#dq .players>.pl:not(.turn){box-shadow:none!important}
 @media(max-width:640px),(max-height:680px){
- #dq .players{display:grid!important;grid-template-columns:repeat(var(--others,3),minmax(0,1fr))!important;gap:3px!important}
- #dq .players>.pl.me{grid-column:1/-1!important;order:-1}
- #dq .players>.pl:not(.me){display:block!important;min-width:0;cursor:pointer;padding:2px!important}
- #dq .pl:not(.me) :is(.bagw,.gr3,.rsvw,.tbadge,.ovl,.tmr),#dq .pl:not(.me) .ph>:not(b):not(.pts){display:none!important}
- #dq .pl:not(.me) .ph{display:flex!important;gap:2px!important;margin:0!important;padding:0!important;font-size:12px!important}
- #dq .pl:not(.me) .pts{width:24px!important;height:28px!important;flex:none!important;margin-left:auto!important}
- #dq .pl:not(.me) .pts b{font-size:14px!important}
- #dq .pl:not(.me) .ph>b{flex:1}
+ #dq .players{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;width:100%}
+ #dq .players>.pl{display:block!important;min-width:0!important;padding:3px 5px 5px!important;border:1px solid #ffffff26!important;border-left:3px solid var(--pc)!important;background:#25151bf2!important;--tw:20px!important;--sqz:15px!important}
+ #dq .players>.pl.me{background:#501f30!important;order:-1}
+ #dq .players>.pl:not(.me){cursor:pointer}
+ #dq .players .pl :is(.bagw,.g3l,.ft,.rsvh,.ovl,.retcap,.mebadge,.tmr svg,.tmr small,.rslot),#dq .players .ph>:not(b,.pts,.tmr){display:none!important}
+ #dq .players .pl .pcn{padding:0!important;margin:0!important}
+ #dq .players .pl .ph{display:flex!important;align-items:center!important;gap:3px!important;margin:0!important;padding:0!important;height:25px!important;font:600 13px/1.1 system-ui!important}
+ #dq .players .ph>b{flex:1;text-align:left}
+ #dq .players .pl .ph .tmr{position:static!important;width:auto!important;margin:0!important}
+ #dq .players .pl .ph .tms{font:600 11px system-ui!important;color:#ffe39c}
+ #dq .players .pl .pts{width:22px!important;height:25px!important;margin:0!important;flex:none}
+ #dq .players .pl .pts b{font-size:13px!important;top:2px!important}
+ #dq .players .gr3{display:grid!important;gap:3px!important;margin:0!important;padding:0!important}
+ #dq .players .g3row,#dq .players .g3c{margin:0!important;padding:0!important;min-height:0!important}
+ #dq .players .g3c .gtk{--s:min(21px,14cqw)!important;opacity:1!important}
+ #dq .players .g3c .gtk b{font:bold 11px/13px system-ui!important;min-width:13px!important;height:13px!important;right:-2px!important;bottom:-1px!important;border:0!important;padding:0!important;color:white!important;background:#150e15ea!important}
+ #dq .players .g3c .sq{width:16px!important;height:15px!important;font:bold 11px/15px system-ui!important}
+ #dq .players .pl .rsvw{border:0!important;padding:0!important;margin:3px 0 0!important;align-items:center!important}
+ #dq .players .pl .rsvw:not(:has(.rcd)){display:none!important}
+ #dq .players .pl .rsv{display:flex!important;justify-content:center!important;gap:4px!important}
+ #dq .players .pl .rsv .rcd{width:24px!important;height:34px!important}
+ #dq .players .pl:not(.me) .rsv .rcd{width:13px!important;height:18px!important}
+ #dq .stat{font-size:11px!important;padding:2px 4px!important}
+}
+@media(max-width:640px) and (orientation:portrait){
+ #dq .dqtools{display:flex!important;position:relative!important;inset:auto!important;padding-right:34px!important;box-sizing:border-box;min-height:32px}
+ body:has(#dq .dqwrap) #msr-bub{position:fixed!important;inset:var(--dq-chat-top,7px) 9px auto auto!important;width:30px!important;height:30px!important;transform:none!important;padding:5px!important;box-sizing:border-box!important}
+ body:has(#dq .dqwrap) #msr-bub :is(svg,img){width:19px!important;height:19px!important}
+ #dq .bank .tok{height:min(12vw,45px)!important;width:min(12vw,45px)!important}
+ #dq .dqwrap{gap:4px!important}
+ #dq .pl.me .gtk[data-ret]{outline:2px solid #ff7666;cursor:pointer}
 }
 @media(orientation:landscape) and (max-height:500px){
  #dq{--ch:min(calc((var(--room) - 20px)/3),calc((100vw - 253px)/4.95))!important;--nb:calc((var(--room) - 32px)/5)!important}
@@ -1034,6 +1061,7 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
    }
    const side=w.querySelector('.side');
    const bar=r.querySelector('.dqtools');
+   if(bar)document.documentElement.style.setProperty('--dq-chat-top',Math.max(4,bar.getBoundingClientRect().top)+'px');
    const reserve=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight+12:0;
    for(const el of [side,w]){
      if(!el)continue;
