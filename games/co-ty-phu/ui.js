@@ -19,7 +19,7 @@ const TPUI=(()=>{
   const TC=i=>{ const p=pos(i); return [p[1]-6,p[0]-6]; };
   const OUT=i=>i%10===0?[0,0]:(i<10?[0,1]:i<20?[-1,0]:i<30?[0,-1]:[1,0]);
   const tkOf=(S,o)=>S.tk?S.tk[o]:o%6;
-  const homeImg=(tk,n)=>`assets/pho/h/c${tk}_l${n}.webp?v=1`;
+  const homeImg=(tk,n)=>`assets/pho/h/c${tk}_l${n}.webp?v=2`;
   const tileImg=i=>`assets/tiles/${[5,15,25,35].includes(+i)?'station':i}.webp?v=16`;
   function rentNow(S,i){ const s=SQ[i], o=S.ow[i]; if(o<0) return ''; if(S.mg[i]) return 'T.C'; if(s.k==='p'){ const h=S.hs[i]||0; return h>0?s.rent[h]:(GR(S,o,s.g)?s.rent[0]*2:s.rent[0]); } if(s.k==='r'){ const n=[5,15,25,35].filter(k=>S.ow[k]===o).length; return 25*Math.pow(2,Math.max(0,n-1)); } return [12,28].filter(k=>S.ow[k]===o).length>1?'×10':'×4'; }
   function cellsHTML(S){ let h=''; const CN={go:'XUẤT PHÁT',jail:'NHÀ TÙ',park:'BÃI ĐỖ XE',gojail:'VÀO TÙ'};

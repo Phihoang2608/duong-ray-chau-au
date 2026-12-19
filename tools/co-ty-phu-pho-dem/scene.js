@@ -159,21 +159,49 @@ export function buildTown(){ setSeed(21); const b=new B();
   return b; }
 
 /* ---------- nhà của chủ đất: số tầng = số nhà, tầng 5 = khách sạn ---------- */
-export function buildHome(level,col){ const b=new B(), wall='#e9cf98', wood='#3a2114', dk=new THREE.Color(col).multiplyScalar(.62).getStyle();
-  if(level===0){ /* cột đèn lồng đánh dấu chủ đất */ b.cyl(.05,.06,.05,'#3a2114',0,0,0,10); b.cyl(.018,.022,.5,'#3a2114',0,0,0,8); b.box(.2,.02,.02,'#3a2114',.08,.48,0); b.sph(.115,EM(col,.7),.16,.33,0,1,1.15,1).castShadow=false; b.cyl(.04,.04,.03,'#5a3414',.16,.44,0,8); b.cyl(.04,.04,.03,'#5a3414',.16,.2,0,8); b.cyl(.008,.008,.1,'#d93a2a',.16,.09,0,5); return b; }
-  if(level<5){ const w=.5, d=.46, fh=.27, H=level*fh; b.rbox(w,H,d,wall,0,0,0,.02); b.box(w+.03,.03,d+.03,'#8f7a5a',0,0,0);
-    for(let k=0;k<level;k++){ const y=k*fh; if(k>0){ b.box(w+.05,.025,d+.05,dk,0,y-.012,0); }
-      if(k===0){ b.box(.13,.19,.02,wood,-.09,.01,d/2+.002); b.box(.14,.13,.02,EM('#ffb648',2.4),.12,.08,d/2+.002).castShadow=false; b.box(.02,.2,.13,EM('#ffb648',2.4),w/2+.002,.05,-.02).castShadow=false; }
-      else { [-.12,.12].forEach(x=>b.box(.12,.15,.02,EM('#ffb648',2.4),x,y+.06,d/2+.002).castShadow=false); b.box(.02,.15,.2,EM('#ffb648',2.4),w/2+.002,y+.06,0).castShadow=false; b.box(.42,.02,.07,wood,0,y+.035,d/2+.03); } }
-    { const aw=new THREE.Mesh(new THREE.BoxGeometry(.3,.015,.14),M(col)); aw.rotation.x=.45; b.add(aw,.06,.24,d/2+.06); }
-    b.roof(w+.1,.17,d+.14,M(col,{roughness:.55}),0,H,0); b.box(w+.12,.025,.035,dk,0,H+.17,0);
-    b.sph(.045,EM(col,.75),-.2,.17,d/2+.07,1,1.15,1).castShadow=false; b.sph(.045,EM('#ffae2b',1.4),w/2+.07,.17,.15,1,1.15,1).castShadow=false;
+export function buildHome(level,col){
+  const b=new B();
+  const wall='#f4e6c4', wood='#5a3a22', warm='#ffd27a', dkc=new THREE.Color(col).multiplyScalar(.66).getStyle();
+  const winF=(x,y,z,w,h)=>{ b.rbox(w+.045,h+.045,.02,wood,x,y,z,.03); b.rbox(w,h,.02,EM(warm,1.55),x,y,z+.013,.028).castShadow=false; b.box(.012,h,.024,wood,x,y,z+.015); b.box(w,.012,.024,wood,x,y,z+.015); };
+  const winS=(x,y,z,w,h)=>{ b.rbox(.02,h+.045,w+.045,wood,x,y,z,.03); b.rbox(.02,h,w,EM(warm,1.55),x+.013,y,z,.028).castShadow=false; };
+  if(level===0){ /* cọc đèn lồng đánh dấu chủ đất */
+    b.cyl(.055,.075,.04,'#3a2416',0,0,0,12); b.cyl(.018,.024,.5,'#3a2416',0,0,0,8);
+    b.box(.015,.02,.015,'#3a2416',0,.49,0); b.box(.2,.02,.02,'#3a2416',.08,.48,0); b.cyl(.05,.035,.03,'#3a2416',.15,.45,0,10);
+    b.sph(.085,EM(col,.95),.15,.32,0,1,1.2,1).castShadow=false; b.cyl(.053,.053,.018,'#5a3414',.15,.41,0,10); b.cyl(.053,.053,.018,'#5a3414',.15,.225,0,10); b.cyl(.01,.01,.06,col,.15,.18,0,6);
     return b; }
-  /* khách sạn: tháp 5 tầng mái cong, viền vàng */
-  const w=.6, d=.56; b.rbox(w+.1,.1,d+.1,'#8f7a5a',0,0,0,.02); let y=.1;
-  for(let k=0;k<4;k++){ const s=1-k*.09, fh=.27; b.rbox(w*s,fh,d*s,wall,0,y,0,.02);
-    [-.14,0,.14].forEach(x=>b.box(.08*s,.14,.02,EM('#ffb648',2.4),x*s,y+.07,d*s/2+.002).castShadow=false); [-.13,.13].forEach(z=>b.box(.02,.14,.09*s,EM('#ffb648',2.4),w*s/2+.002,y+.07,z*s).castShadow=false);
-    y+=fh; const e=b.hip((w*s+.24),.12,(d*s+.24),M(col,{roughness:.5}),0,y-.02,0); b.box(w*s+.1,.02,d*s+.1,GOLD(),0,y-.03,0); }
-  b.hip(.4,.3,.38,M(col,{roughness:.5}),0,y+.02,0); b.sph(.045,GOLD(),0,y+.36,0); b.cyl(.012,.012,.12,GOLD(),0,y+.36,0,6);
-  if(level===5){ b.box(.2,.26,.03,wood,0,.1,d/2+.012); b.box(.14,.2,.02,EM('#ffb648',2.6),0,.11,d/2+.03).castShadow=false; [-1,1].forEach(s=>{ b.sph(.05,EM('#ff5340',1.5),s*.2,.3,d/2+.08,1,1.15,1).castShadow=false; }); }
+  if(level<5){ const w=.5, d=.44, fh=.27, H=level*fh, Y0=.03;
+    b.box(w+.07,.045,d+.07,'#8a7250',0,0,0,false); b.rbox(w,H,d,wall,0,Y0,0,.045);
+    for(let k=1;k<level;k++){ b.box(w+.035,.028,d+.035,dkc,0,Y0+k*fh,0); }
+    /* tầng trệt: cửa + mái hiên + đèn lồng */
+    b.rbox(w*.32,fh*.74,.03,wood,-.03,Y0,d/2+.004,.025);
+    b.rbox(w*.32-.055,fh*.74-.06,.02,EM('#ffc96e',1.35),-.03,Y0+.03,d/2+.017,.02).castShadow=false;
+    b.cyl(.016,.016,.018,'#d9b24a',-.09,Y0+fh*.36,d/2+.03,8);
+    winF(.15,Y0+fh*.46,d/2,.11,.13);
+    { const aw=new THREE.Mesh(new THREE.BoxGeometry(w*.56,.022,.11),M(col,{roughness:.6})); aw.rotation.x=.5; b.add(aw,-.03,Y0+fh*.82,d/2+.05); }
+    b.cyl(.01,.01,.05,'#3a2416',.2,Y0+fh*.86,d/2+.02,6); b.sph(.052,EM(col,1.05),.2,Y0+fh*.74,d/2+.02,1,1.2,1).castShadow=false;
+    /* các tầng trên */
+    for(let k=1;k<level;k++){ const y=Y0+k*fh+fh*.52;
+      winF(-.12,y,d/2,.12,.145); winF(.12,y,d/2,.12,.145); winS(w/2,y,0,.13,.145);
+      b.box(w*.86,.022,.045,wood,0,Y0+k*fh+.045,d/2+.015); }
+    /* mái dốc + gờ nóc + ống khói */
+    b.roof(w+.15,.2,d+.17,M(col,{roughness:.55}),0,Y0+H,0); b.box(w+.17,.03,.045,dkc,0,Y0+H+.2,0);
+    b.rbox(.085,.15,.085,'#a08a62',w*.27,Y0+H+.05,-.11,.015); b.cyl(.055,.06,.022,'#6a5540',w*.27,Y0+H+.2,-.11,8);
+    return b; }
+  /* khách sạn: nhà lớn 2 tầng, mái chùa, viền vàng, biển sáng */
+  const w=.62, d=.54, Y0=.03;
+  b.box(w+.12,.05,d+.12,'#8a7250',0,0,0,false); b.rbox(w,.32,d,wall,0,Y0,0,.05);
+  /* cổng vòm sáng + 2 đèn lồng */
+  b.rbox(w*.28,.24,.03,wood,0,Y0,d/2+.004,.06); b.rbox(w*.28-.06,.21,.02,EM('#ffc96e',1.45),0,Y0+.03,d/2+.017,.05).castShadow=false;
+  [-1,1].forEach(sx=>{ winF(sx*w*.3,Y0+.17,d/2,.11,.14); b.sph(.055,EM(col,1.15),sx*w*.34,Y0+.1,d/2+.04,1,1.2,1).castShadow=false; });
+  winS(w/2,Y0+.17,0,.13,.15);
+  /* biển hiệu sáng màu người chơi */
+  b.rbox(w*.52,.1,.025,EM(col,.95),0,Y0+.28,d/2+.02,.03).castShadow=false; b.box(w*.56,.12,.03,dkc,0,Y0+.28,d/2+.008);
+  /* mái tầng 1 */
+  b.hip(w+.22,.15,d+.22,M(col,{roughness:.5}),0,Y0+.32,0); b.box(w+.08,.025,d+.08,GOLD(),0,Y0+.31,0);
+  /* tầng 2 nhỏ hơn */
+  const y2=Y0+.46; b.rbox(w*.66,.28,d*.66,wall,0,y2,0,.05);
+  winF(-w*.17,y2+.15,d*.33,.12,.15); winF(w*.17,y2+.15,d*.33,.12,.15);
+  /* mái chùa trên cùng + chóp vàng */
+  b.hip(w*.86,.32,d*.86,M(col,{roughness:.5}),0,y2+.28,0); b.box(w*.6,.025,d*.6,GOLD(),0,y2+.27,0);
+  b.cyl(.018,.018,.1,GOLD(),0,y2+.6,0,6); b.sph(.05,GOLD(),0,y2+.68,0);
   return b; }
