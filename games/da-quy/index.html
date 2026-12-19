@@ -1054,19 +1054,90 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  #dq .portraits>span+span{margin-left:-12%}
  #dq .portraits svg,#dq .portraits img{width:100%!important;height:100%!important;display:block}
 }
-#dq-info{color:white;background:#231721;border:1px solid #c8a667;border-radius:14px;width:min(420px,92vw);box-sizing:border-box;padding:8px}
-#dq-info::backdrop{background:#0007}
-#dq-info button{display:block;margin:8px auto 0;padding:6px 22px;border:0;border-radius:8px;background:#ebcd89}
+#dq .players>.pl[data-p]{cursor:pointer}
+#dq .players>.pl[data-p]:focus-visible{outline:2px solid #ffd790!important}
+#dq-info{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,470px);max-width:100vw;max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;border:0;border-radius:20px 20px 0 0;background:#1e1d25;color:#faf7f0;font:500 14px/1.3 system-ui;box-shadow:0 -6px 30px #0004}
+#dq-info::backdrop{background:#09091266}
+#dq-info :is(header,h3){display:flex;gap:8px;align-items:center;margin:0}
+#dq-info header>div{min-width:0;flex:1}
+#dq-info strong{font-size:18px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dq-info small{display:block;color:#bcb9c9;font:500 11px/1.35 system-ui}
+#dq-info header>b{color:#ffda91;font-size:16px}
+#dq-info button{appearance:none;border:0;background:none;box-shadow:none;color:inherit;cursor:pointer;padding:0;margin:0;touch-action:manipulation}
+#dq-info button[data-close]{background:#373540;width:36px;height:36px;font:23px/1 system-ui}
+#dq-info .ds-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:14px}
+#dq-info section{min-width:0}
+#dq-info section:first-child{grid-column:1/-1}
+#dq-info h3{font:600 13px/1.35 system-ui;margin-bottom:7px}
+#dq-info em{font:600 12px system-ui;color:#efc783}
+#dq-info .ds-gems{display:grid;grid-template-columns:55px repeat(6,1fr);background:#292832;border-radius:13px;padding:7px 5px}
+#dq-info .ds-gems>div{display:grid;grid-template-rows:26px 22px 20px;justify-items:center;align-items:center;font-variant-numeric:tabular-nums}
+#dq-info .ds-gems .ds-label b{grid-row:2;font-size:11px;font-weight:500;color:#ccc8d5}
+#dq-info .ds-gems div:not(.ds-label) small{font-size:13px;color:#f1c886}
+#dq-info .ds-cards,#dq-info .ds-nobles{display:flex;gap:5px;text-align:center}
+#dq-info .ds-cards>*{flex:1;min-width:0;max-width:64px}
+#dq-info .ds-cards svg{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:5px}
+#dq-info .ds-empty{display:grid;place-items:center;aspect-ratio:5/7;align-self:flex-start;background:#292832;border-radius:6px;color:#9895a7;font-size:10px}
+#dq-info .ds-nobles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#dq-info .ds-nobles>small{grid-column:1/-1;align-self:center;text-align:left}
+#dq-info .ds-nobles svg{display:block;width:100%;height:auto;aspect-ratio:1;max-width:65px;margin:auto}
+#dq-info .ds-nobles div small{font-size:10px;overflow-wrap:anywhere}
+#dq-info :is(.ds-nobles,.ds-cards) div:has(>svg) small,#dq-info [data-slot] small{margin-top:4px}
+@media(min-width:750px),(orientation:landscape) and (max-height:540px){
+ #dq-info{width:min(96vw,740px);padding:12px 16px;max-height:94dvh}
+ #dq-info .ds-grid{grid-template-columns:2fr 1.4fr 1fr}
+ #dq-info section:first-child{grid-column:auto}
+}
 </style>
 <script>
 (()=>{
- const small=matchMedia('(max-width:640px),(max-height:680px)');
+ function playerSheet(S,i,me){
+   const q=S.P[i], own=i===me, A=DQART, esc=Table.API.esc;
+   const name=esc(S.seats[i].name);
+   const gems=q.tok.map((n,c)=>`<div title="${DQ_COL[c]}">${A.gemSVG(c,26,c)}<b>${n}</b><small>${c===5?'—':q.bonus[c]}</small></div>`).join('');
+   const cards=[0,1,2].map(k=>{
+     const id=q.res[k];
+     if(id==null)return '<div class="ds-empty">Trống</div>';
+     const card=DQ.CARDS[id],level=['','I','II','III'][card.lv];
+     if(!own)return `<div>${A.back(card.lv)}<small>Cấp ${level}</small></div>`;
+     const label=DQ.payPlan(q,card)?'Đủ đá':'Cấp '+level;
+     return `<button type="button" data-slot="${k}" aria-label="Chọn ${esc(A.jewelName(id))}">${A.card(id)}<small>${label}</small></button>`;
+   }).join('');
+   const nobles=q.nobles.map(id=>`<div title="${esc(DQ.NOBLE_NAMES[id])}">${A.noble(id)}<small>${esc(DQ.NOBLE_NAMES[id])}</small></div>`).join('');
+   return `<header><div><strong id="ds-title">${name}</strong><small>${own?'Bạn · ':''}${q.cards.length} thẻ đã mua${S.turn===i&&S.phase==='play'?' · Đang đi':''}</small></div><b>${q.pts} điểm</b><button type="button" data-close aria-label="Đóng">×</button></header>
+    <div class="ds-grid"><section><h3>Đá quý <em>${DQ.tot(q.tok)}/10</em></h3>
+    <div class="ds-gems"><div class="ds-label"><b>Đang có</b><small>Giảm giá</small></div>${gems}</div></section>
+    <section><h3>Thẻ dự trữ <em>${q.res.length}/3</em></h3><div class="ds-cards">${cards}</div></section>
+    <section><h3>Quý tộc <em>${q.nobles.length}</em></h3><div class="ds-nobles">${nobles||'<small>Chưa có quý tộc</small>'}</div></section></div>`;
+ }
  function details(e){
-   const p=e.target.closest('#dq .pl:not(.me)');
-   if(!p||!small.matches||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+   const p=e.target.closest('#dq .pl[data-p]');
+   if(!p||e.target.closest('[data-ret],[data-res],button,a')||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+   const seat=+p.dataset.p;
+   if(!window.__S?.P?.[seat]||document.querySelector('#dq-info[open]'))return;
    e.preventDefault();e.stopPropagation();
-   const seat=+p.dataset.p,q=window.__S?.P?.[seat];
-   if(q)Table.API.toast('Đá '+DQ.tot(q.tok)+'/10 · Dự trữ '+q.res.length+'/3 · Quý tộc '+q.nobles.length);
+   const box=document.createElement('dialog');box.id='dq-info';box.setAttribute('aria-labelledby','ds-title');
+   let signature='',held=[];
+   function update(){
+     const S=window.__S,q=S?.P?.[seat],me=Table.API.me();
+     if(!q||!p.isConnected||!document.body.classList.contains('ingame')||S.phase==='over'&&box.open&&signature&&!signature.startsWith('over:')){box.close();return}
+     const next=S.phase+':'+JSON.stringify([me,S.turn,S.seats[seat].name,q.pts,q.tok,q.bonus,q.res,q.nobles,q.cards.length]);
+     if(next===signature)return;
+     signature=next;held=seat===me?q.res.slice():[];
+     box.innerHTML=playerSheet(S,seat,me);
+   }
+   document.body.append(box);update();box.showModal();
+   const timer=setInterval(update,500);
+   box.onclose=()=>{clearInterval(timer);box.remove()};
+   box.onclick=ev=>{
+     if(ev.target===box){const r=box.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)box.close();return}
+     if(ev.target.closest('[data-close]')){box.close();return}
+     const b=ev.target.closest('[data-slot]');if(!b)return;
+     const k=Number(b.dataset.slot),S=window.__S;
+     if(Table.API.me()!==seat||held[k]!==S.P[seat].res[k]){update();return}
+     box.close();
+     if(S.phase==='play'&&S.turn===seat&&S.step==='main')document.querySelector('#dq .pl.me [data-res="'+k+'"]')?.click();
+   };
  }
  document.addEventListener('click',details,true);
  document.addEventListener('keydown',details,true);
@@ -1079,9 +1150,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const room=Math.max(135,bottom-top-16);
    r.style.setProperty('--room',room+'px');
    r.style.setProperty('--others',Math.max(1,w.querySelectorAll('.pl:not(.me)').length));
-   for(const p of w.querySelectorAll('.pl:not(.me)')){
-     if(small.matches){p.tabIndex=0;p.setAttribute('role','button');p.title='Xem tài nguyên'}
-     else{p.removeAttribute('tabindex');p.removeAttribute('role');p.removeAttribute('title')}
+   for(const p of w.querySelectorAll('.pl[data-p]')){
+     p.tabIndex=0;p.setAttribute('role','button');p.setAttribute('aria-haspopup','dialog');p.title='Xem bảng người chơi';
    }
    const side=w.querySelector('.side');
    const bar=r.querySelector('.dqtools');
