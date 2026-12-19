@@ -48,7 +48,7 @@ const DQUI=(()=>{
   const landQ=()=>{ try{ document.documentElement.classList.toggle('dqland',matchMedia('(orientation:landscape) and (max-height:500px)').matches); }catch(e){} }; landQ(); addEventListener('resize',landQ);
   const FXN={full:'✨ Hiệu ứng: Đầy đủ',lite:'🌙 Hiệu ứng: Nhẹ',off:'⚡ Hiệu ứng: Tắt'};
   function fxMode(){ let m=null; try{ m=localStorage.getItem('dq-fx'); }catch(e){} if(m&&FXN[m]) return m; return 'lite'; }
-  function applyFx(){ const m=fxMode(), d=document.documentElement; d.classList.toggle('dqlite',m!=='full'); d.classList.toggle('dqoff',m==='off');
+  function applyFx(){ if(root)root.querySelectorAll('.tilt').forEach(x=>{x.classList.remove('tilt');x.style.transform=''}); const m=fxMode(), d=document.documentElement; d.classList.toggle('dqlite',m!=='full'); d.classList.toggle('dqoff',m==='off');
     const b=document.getElementById('dq-fx'); if(b) b.textContent=FXN[m]; document.querySelectorAll('[data-tool=fx]').forEach(x=>x.textContent=m==='full'?'✨':m==='lite'?'🌙':'⚡'); }
   function cycleFx(){ const m=fxMode(), n=m==='full'?'lite':m==='lite'?'off':'full'; try{ localStorage.setItem('dq-fx',n); }catch(e){} applyFx(); Table.API.toast(FXN[n]+(n==='full'?' — đẹp nhất':n==='lite'?' — tắt ánh sáng nặng, vẫn có chuyển động':' — không chuyển động, mượt nhất cho máy yếu')); }
   applyFx();
@@ -319,7 +319,7 @@ ${ticks}${rn}
       else if(ev.k==='over'){ SFX.ding(); if(S.winner===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.45,140); } }
       if (S.phase==='play'&&S.turn===ME&&ev.k!=='ret'&&SFX.hiss) SFX.hiss(); } }   // tiếng báo lượt riêng, phát trễ sau tiếng nước đi (xem core/audio.js: SFX.myTurn)
   }
-  function onMove(e){ const c=e.target.closest('.dqc:not(.empty),.dqn,.deck'); root.querySelectorAll('.tilt').forEach(x=>{ if(x!==c){ x.classList.remove('tilt'); x.style.transform=''; } });
+  function onMove(e){ if(LITE()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return; const c=e.target.closest('.dqc:not(.empty),.dqn,.deck'); root.querySelectorAll('.tilt').forEach(x=>{ if(x!==c){ x.classList.remove('tilt'); x.style.transform=''; } });
     if(!c) return; const r=c.getBoundingClientRect(), px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
     c.classList.add('tilt'); c.style.transform=`perspective(600px) rotateY(${px*18}deg) rotateX(${-py*18}deg) translateY(-6px) scale(1.04)`; }
   let lastSec=-1;
