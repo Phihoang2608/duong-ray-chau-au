@@ -348,7 +348,7 @@ ${ticks}${rn}
   function controls(S,ME,api){
     const my=S.phase==='play'&&S.turn===ME,P=S.P[ME],D=DESK();   // D: máy tính dùng chữ ngắn
     let note=my?(D?'Lượt của bạn':'Chọn đá hoặc chọn thẻ để mua, giữ chỗ'):'Lượt của '+api.esc(S.seats[S.turn]?.name||'');
-    let actions=`<button class="tbtn pri" data-a="take" ${my&&S.step==='main'&&validTake(S)?'':'disabled'}>Lấy đá${sel.length&&!D?' · '+sel.length:''}</button>
+    let actions=`<button class="tbtn pri" data-a="take" ${my&&S.step==='main'&&validTake(S)?'':'disabled'}>${D?(sel.length?'Lấy '+sel.length+' đá':'Lấy đá'):'Lấy đá'+(sel.length?' · '+sel.length:'')}</button>
       <button class="tbtn" data-a="clrsel" ${sel.length?'':'disabled'}>Bỏ chọn</button>`;
     if (S.phase==='over') {note=api.esc(S.seats[S.winner].name)+' thắng · '+S.P[S.winner].pts+' điểm';actions=`${api.mode()!=='client'?'<button class="tbtn pri" data-a="again">Ván mới</button>':''} <button class="tbtn" data-a="review">Kết quả</button> <button class="tbtn" data-a="victory">Xếp hạng</button>`;}
     else if(S.step==='discard'){
@@ -385,7 +385,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     const el=root.querySelector(!pick?'[data-tok="'+sel[sel.length-1]+'"]':pick.deck?'[data-deck="'+pick.deck+'"]':pick.res!=null?'[data-res="'+pick.res+'"]':'[data-lv="'+pick.lv+'"][data-i="'+pick.i+'"]'); if(!el) return;
     const {actions,note}=controls(S,ME,api);
     const pop=document.createElement('div'); pop.className='dq-pop';
-    pop.innerHTML='<div class="dq-pop-n">'+note+'</div><div class="dq-actions">'+actions+'</div>';
+    pop.innerHTML=(pick?'<div class="dq-pop-n">'+note+'</div>':'')+'<div class="dq-actions">'+actions+'</div>';
     root.appendChild(pop);
     const r=el.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, W=innerWidth, H=innerHeight;
     let x=r.right+10, y=r.top+r.height/2-h/2;
