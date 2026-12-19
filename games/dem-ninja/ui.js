@@ -385,8 +385,15 @@ const NJUI=(()=>{
       if(!moved) break; } }
   /* Đo tâm avatar (vòng tròn giữa thân chùa) của kẻ giết và nạn nhân, đặt kiếm và vệt máu đúng chỗ */
   /* Thanh báo pha: đặt đúng giữa bàn (khoảng trống có con hạc), không đè thanh tiêu đề */
+  /* Thanh báo pha LÊN ĐẦU: đặt ngay dưới thanh tiêu đề (hoặc thanh tin mới), KHÔNG che giữa bàn chơi */
   function placeSplash(){ const p=document.querySelector('#dd-nj .nj-px'), r=document.querySelector('#dd-nj .nj-ring'); if(!p||!r) return;
-    const R=r.getBoundingClientRect(); p.style.width=document.body.classList.contains('nj-cp')?Math.round(Math.min(620,Math.max(220,R.width*.98)))+'px':''; p.style.top=Math.round(Math.min(Math.max(R.top+R.height/2,110),innerHeight-110))+'px'; p.style.left=Math.round(R.left+R.width/2)+'px'; }
+    const cp=document.body.classList.contains('nj-cp');
+    p.style.width=cp?Math.round(Math.min(620,Math.max(220,r.getBoundingClientRect().width*.98)))+'px':'';
+    const hd=document.querySelector('#dd-nj .dd-hd'), bns=document.querySelector('#dd-nj .nj-bns');
+    let topEdge=8; const bb=bns&&bns.getBoundingClientRect();
+    if(bb&&bb.height>0) topEdge=bb.bottom+6; else if(hd){ const hb=hd.getBoundingClientRect(); if(hb.height>0) topEdge=hb.bottom+6; }
+    const ph=p.offsetHeight||90;
+    p.style.top=Math.round(topEdge+ph/2)+'px'; p.style.left=Math.round(innerWidth/2)+'px'; }
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
     const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);

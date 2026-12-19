@@ -1,7 +1,9 @@
 /* Trăng Máu — bố cục GỌN cho điện thoại (cầm dọc và cầm ngang): mọi thứ nằm trong MỘT màn hình, không phải vuốt.
    Bật bằng lớp nj-cp trên <body> (ui.js đặt theo cỡ màn). Máy tính và máy tính bảng không đổi. */
 .nj-mb{display:none}
-body.nj-cp{overflow:hidden!important;overscroll-behavior:none}
+/* Khoá màn hình game: không cho trang cuộn và không cho thanh địa chỉ trình duyệt tự ẩn/hiện khi vuốt (điện thoại chưa bật toàn màn hình) */
+html:has(body.nj-cp){height:100%!important;overflow:hidden!important;overscroll-behavior:none}
+body.nj-cp{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none;touch-action:pan-x pan-y}
 body.nj-cp #dd-sky{background:linear-gradient(180deg,#18213f,#0b1024 70%)!important}
 body.nj-cp #dd-sky>*{display:none!important}
 body.nj-cp #tb-game{min-height:0!important;height:0!important;padding:0!important}
