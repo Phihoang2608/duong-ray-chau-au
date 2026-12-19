@@ -26,9 +26,9 @@ const NJART=(()=>{
     /* Lá bài phe chỉ hiện ở màn đầu ván (ảnh Phi chọn): tím = Lãng Khách, xanh = Sen 1-6, đỏ = Hạc 1-6 */
     const fname=s==='R'?'bai-R':'bai-'+s+'-'+Math.max(1,Math.min(6,+r||1));
     return '<span class="njh'+(s==='R'?' rn':'')+'"><img src="'+AS+fname+'.webp?v=1" alt="" draggable="false"></span>'; };
-const TBL='<img class="tbl" src="assets/table.webp?v=2" alt="" draggable="false">';
+const TBL='<img class="tbl" src="assets/top.webp?v=1" alt="" draggable="false">';
 /* Đợt 7: bàn dọc cho điện thoại đứng (cùng khung đỏ, lòng bàn cao hơn) */
-const TBLP='<img class="tbl" src="assets/table-p.webp?v=2" alt="" draggable="false">';
+const TBLP='<img class="tbl" src="assets/top-p.webp?v=1" alt="" draggable="false">';
   const SKY={k:'nj3',h:'<img class="njbg" src="assets/bg.webp?v=1" alt="">'};
   /* ---- Khung "ngôi nhà" bao quanh avatar (ô ghế) ---- */
   /* h: 'C' (Hạc đỏ) | 'L' (Sen xanh) | 'R' (Lãng tím) | null (chưa biết, đen) */

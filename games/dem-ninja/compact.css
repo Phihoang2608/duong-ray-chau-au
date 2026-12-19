@@ -1,0 +1,138 @@
+/* Trăng Máu — bố cục GỌN cho điện thoại (cầm dọc và cầm ngang): mọi thứ nằm trong MỘT màn hình, không phải vuốt.
+   Bật bằng lớp nj-cp trên <body> (ui.js đặt theo cỡ màn). Máy tính và máy tính bảng không đổi. */
+.nj-mb{display:none}
+body.nj-cp{overflow:hidden!important;overscroll-behavior:none}
+body.nj-cp #dd-sky{background:linear-gradient(180deg,#18213f,#0b1024 70%)!important}
+body.nj-cp #dd-sky>*{display:none!important}
+body.nj-cp #tb-game{min-height:0!important;height:0!important;padding:0!important}
+
+body.nj-cp #dd-nj{position:fixed!important;left:0;right:0;top:var(--njtop,36px);bottom:0;max-width:none!important;margin:0!important;box-sizing:border-box;overflow:hidden;display:grid!important;gap:3px 6px;
+  padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important}
+body.nj-cpp #dd-nj{grid-template:"hd" auto "bn" 30px "tb" minmax(0,1fr) "r" auto "bar" 44px / minmax(0,1fr)}
+body.nj-cpl #dd-nj{--side:clamp(210px,34vw,300px);grid-template:"tb hd" auto "tb bn" 30px "tb r" minmax(0,1fr) "tb bar" 44px / minmax(0,1fr) var(--side)}
+body.nj-cp #dd-nj .nj-lay,body.nj-cp #dd-nj .nj-l{display:contents!important}
+body.nj-cp #dd-nj>.nj-pxs{position:fixed;width:0;height:0}
+
+/* Thanh tiêu đề: một dòng, không trang trí */
+body.nj-cp #dd-nj .dd-hd{grid-area:hd;margin:0!important;padding:4px 62px 4px 10px!important;min-height:0!important;border-width:1.5px!important;border-radius:9px!important;box-shadow:none!important;flex-wrap:nowrap!important;gap:6px!important;background:#5d1420!important}
+body.nj-cp #dd-nj .dd-hd::before,body.nj-cp #dd-nj .dd-hd::after{display:none!important}
+body.nj-cp #dd-nj .dd-hd>div{min-width:0!important}
+body.nj-cp #dd-nj .dd-hd h2{font-size:14.5px!important;line-height:1.2!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important;letter-spacing:0!important}
+body.nj-cpl #dd-nj .dd-hd h2{font-size:12.5px!important}
+body.nj-cp #dd-nj .dd-hd p{display:none!important}
+body.nj-cp #dd-nj .dd-hd .dd-tm{right:5px!important;font-size:14px!important;padding:1px 7px!important;min-width:40px!important;border-width:1.5px!important}
+
+/* Tin mới: một dòng chữ ngay dưới tiêu đề, luôn chừa sẵn chỗ nên bàn không nhảy */
+body.nj-cp #dd-nj .nj-bns{grid-area:bn;height:30px!important;display:flex;align-items:center;min-height:0!important;position:relative;overflow:hidden;z-index:1}
+body.nj-cp #dd-nj .nj-bns>.nj-bn{position:static!important;margin:0!important;min-height:0!important;height:auto!important;max-width:none!important;width:100%!important;border:0!important;border-image:none!important;background:none!important;padding:0!important;display:block!important;animation:none!important;opacity:1!important;transform:none!important;filter:none!important;box-shadow:none!important}
+body.nj-cp #dd-nj .nj-bn::before,body.nj-cp #dd-nj .nj-bn::after{display:none!important}
+body.nj-cp #dd-nj .nj-bn>div{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding:0 4px!important;overflow:hidden;font-size:12.5px!important;line-height:15px!important;color:#e9dcc0!important;text-align:center}
+body.nj-cp #dd-nj .nj-bn b{display:inline!important;font-size:12.5px!important;line-height:15px!important;color:#ffd978!important;text-shadow:none!important;letter-spacing:0!important}
+body.nj-cp #dd-nj .nj-bn span{display:inline!important;font-size:12px!important;margin-left:6px;opacity:.9}
+body.nj-cp #dd-nj .nj-bn.kill b{color:#ff9a9a!important}
+
+/* Bàn: lấp đầy phần còn lại, ui.js đo và đặt cỡ cho vừa khít */
+body.nj-cp #dd-nj .nj-tb{grid-area:tb;width:auto!important;max-width:none!important;margin:0!important;min-width:0;min-height:0;display:flex!important;align-items:center;justify-content:center;overflow:visible}
+body.nj-cp #dd-nj .nj-ring{flex:none}
+body.nj-cpp #dd-nj .nj-tb{align-items:flex-start}
+body.nj-cp #dd-nj .nj-st{transition:none!important}
+body.nj-cp #dd-nj .nj-pile small{display:none!important}
+
+/* Khay hành động: khung chọn bên trái, bài trên tay (thu nhỏ) bên phải */
+body.nj-cp #dd-nj .nj-r{grid-area:r;position:static!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-items:center;overflow:hidden auto!important;scrollbar-width:none;box-sizing:border-box}
+body.nj-cpp #dd-nj .nj-r{max-height:46dvh!important;min-height:36px}
+body.nj-cpl #dd-nj .nj-r{max-height:none!important;align-content:safe center}
+body.nj-cp #dd-nj .nj-r>.dd-pn{grid-column:1;position:static!important;transform:none!important;width:auto!important;justify-self:stretch;max-width:none!important;max-height:none!important;margin:0!important;padding:5px 8px 6px!important;border-width:2px!important;border-radius:10px!important;box-shadow:none!important;animation:none!important;overflow:visible!important;font-size:13.5px!important;line-height:1.3;left:auto!important;bottom:auto!important}
+body.nj-cp #dd-nj .nj-r>.dd-pn h4{margin:0 0 3px!important;font-size:14.5px!important}
+body.nj-cp #dd-nj .nj-r>.dd-pn p{margin:0 0 4px!important;font-size:13px!important;line-height:1.3!important}
+body.nj-cp #dd-nj .nj-r .dd-bt{margin:4px 0 0!important;gap:8px!important}
+body.nj-cp #dd-nj .nj-r .dd-b{min-height:36px!important;font-size:15px!important;padding:4px 14px!important;border-width:2px!important;box-shadow:0 2px 0 #0006!important}
+body.nj-cp #dd-nj .nj-r .nj-bk{flex-wrap:nowrap!important;gap:6px!important;margin:3px 0 2px!important}
+body.nj-cp #dd-nj .nj-r .nj-cdb{padding:1px!important;border-width:2px!important;border-radius:9px!important;min-width:0}
+body.nj-cpp #dd-nj .nj-r .dd-pn .njc{--w:clamp(56px,calc((100dvh - 500px)*.4),104px)!important}
+body.nj-cpl #dd-nj .nj-r .dd-pn .njc{--w:clamp(46px,calc((100dvh - 190px)*.34),72px)!important}
+body.nj-cp #dd-nj .nj-pk{gap:8px!important;margin:2px 0!important}
+body.nj-cpp #dd-nj .nj-pk img{width:clamp(50px,calc((100dvh - 470px)*.42),80px)!important}
+body.nj-cpl #dd-nj .nj-pk img{width:clamp(44px,calc((100dvh - 190px)*.36),66px)!important}
+body.nj-cp #dd-nj .nj-pk p{font-size:12.5px!important;max-width:110px!important}
+body.nj-cp #dd-nj .nj-pk figcaption{font-size:13px!important}
+
+body.nj-cp #dd-nj .nj-r>.nj-hand{margin:0!important;padding:0!important;background:none!important;border-radius:0!important;position:static!important}
+body.nj-cp #dd-nj .nj-r>.nj-hand>b{display:none!important}
+body.nj-cp #dd-nj .nj-r>.nj-hand.cards{grid-column:2}
+body.nj-cp #dd-nj .nj-r>.nj-hand.cards:first-child{grid-column:1/-1;justify-self:center}
+body.nj-cp #dd-nj .nj-r>.nj-hand.cards>div{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;padding:0!important;overflow:visible!important;justify-content:center}
+body.nj-cpp #dd-nj .nj-r>.nj-hand.cards .njc{--w:clamp(40px,calc((100dvh - 470px)*.28),62px)!important}
+body.nj-cpl #dd-nj .nj-r>.nj-hand.cards .njc{--w:clamp(36px,calc((100dvh - 190px)*.24),52px)!important}
+
+/* Thanh dưới: Chat · Mic · Loa bên trái, điểm Honor và nút nhật ký bên phải */
+body.nj-cp #dd-nj .dd-dock{position:fixed!important;left:max(6px,env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;bottom:calc(4px + env(safe-area-inset-bottom,0px))!important;transform:none!important;gap:4px!important;padding:3px!important;border-radius:12px!important;border-width:1.5px!important;box-shadow:none!important;z-index:49}
+body.nj-cpl #dd-nj .dd-dock{left:calc(100vw - var(--side) - max(6px,env(safe-area-inset-right,0px)))!important}
+body.nj-cp #dd-nj .dd-dock .dd-dk{width:44px!important;height:36px!important;font-size:9.5px!important;border-radius:9px!important;padding:2px 0 1px!important}
+body.nj-cp #dd-nj .dd-dock .dd-dk svg{width:17px!important;height:17px!important}
+body.nj-cp #dd-nj .nj-r>.nj-hand.toks{position:fixed!important;right:calc(52px + env(safe-area-inset-right,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));height:44px;display:flex;align-items:center;z-index:48}
+body.nj-cp #dd-nj .nj-r>.nj-hand.toks>div{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;overflow:visible!important;align-items:center;font-size:12.5px;color:#ffe9b0}
+body.nj-cp #dd-nj .nj-hand.toks .nj-tk{font-size:12px!important;min-width:20px;height:20px!important;border-radius:50%;background:#e8c45a!important;color:#2a1408!important;align-items:center;justify-content:center;text-shadow:none!important}
+body.nj-cp #dd-nj .nj-hand.toks .nj-sum{margin-left:4px!important;white-space:nowrap}
+body.nj-cp #dd-nj .nj-mb{display:flex;position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:40px;height:40px;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid #c9a24a;background:#1a1226;color:#ffd978;z-index:49;padding:0;cursor:pointer}
+body.nj-cp #dd-nj .nj-mb svg{width:20px;height:20px}
+body.nj-cp #dd-nj .nj-r>.nj-lgs{display:none!important}
+body.nj-cp #dd-nj.nj-more .nj-r>.nj-lgs{display:flex!important;position:fixed!important;left:6px!important;right:6px!important;top:auto!important;bottom:calc(52px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 110px);overflow:auto;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;margin:0!important;padding:8px!important;z-index:58;background:rgba(10,6,14,.97);border:1.5px solid #8a6a2a;border-radius:12px;box-shadow:0 -6px 24px #000c;pointer-events:auto!important}
+body.nj-cpl #dd-nj.nj-more .nj-r>.nj-lgs{left:auto!important;width:min(360px,60vw)}
+body.nj-cp #dd-nj.nj-more .nj-lgs>.dd-lg{position:static!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:visible!important;box-shadow:none!important}
+body.nj-cp #dd-hint{bottom:calc(54px + env(safe-area-inset-bottom,0px))!important}
+
+/* Thanh báo pha nằm dưới bảng thông báo (lá Nhà), không che nút "Đã hiểu" */
+body.nj-cp #dd-nj>.nj-pxs{z-index:55!important}
+/* Bảng lá Nhà: vừa trọn màn hình cả khi cầm ngang */
+body.nj-cp #dd-nj .dd-md{padding:8px!important}
+body.nj-cp #dd-nj .dd-md .in{max-height:calc(100dvh - 16px)!important;box-sizing:border-box;padding:10px 12px!important;border-width:3px!important}
+body.nj-cpp #dd-nj .dd-md .njh{width:min(200px,52vw,34dvh)!important}
+body.nj-cpl #dd-nj .dd-md .in:has(>.njh){width:min(520px,100%)!important;display:grid!important;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+body.nj-cpl #dd-nj .dd-md .in:has(>.njh)>*{grid-column:2}
+body.nj-cpl #dd-nj .dd-md .in>.njh{grid-column:1;grid-row:1/span 6;width:min(180px,calc((100dvh - 44px)*.62))!important;margin:0!important}
+body.nj-cpl #dd-nj .dd-md .in>h3:first-child{grid-column:1/-1}
+body.nj-cpl #dd-nj .nj-px .tx{padding:12px 20px 14px 16px;gap:10px;min-height:56px}
+body.nj-cpl #dd-nj .nj-px .tx>em{width:40px;height:40px;font-size:17px}
+body.nj-cpl #dd-nj .nj-px b{font-size:19px}
+body.nj-cpl #dd-nj .nj-px strong{font-size:13.5px}
+body.nj-cpl #dd-nj .nj-px span{font-size:12.5px}
+
+/* Cầm ngang: cột phải hẹp nên thanh Chat nhỏ lại, điểm Honor chỉ hiện tổng */
+body.nj-cpl #dd-nj .dd-dock .dd-dk{width:38px!important}
+body.nj-cpl #dd-nj .nj-hand.toks .nj-tk{display:none!important}
+body.nj-cpl #dd-nj .nj-hand.toks .nj-sum{font-size:12px;margin-left:0!important}
+
+/* ===== BÀN 3D XA GẦN (mọi máy): bỏ hẳn dải viền, mặt bàn nghiêng ra xa, chùa đứng trên mặt bàn ===== */
+#dd-nj .nj-3d{position:absolute;inset:0;perspective:150cqw;perspective-origin:50% 0%;pointer-events:none}
+#dd-nj .nj-3d .pl{position:absolute;left:2%;right:2%;top:-22%;bottom:7%;transform:rotateX(52deg);transform-origin:50% 100%;border-radius:22px;background:#101a34;border:3px solid #c9a24a;box-shadow:0 0 0 1px #5a4418,0 14px 0 #0a1124,0 14px 0 1px #5a4418,0 40px 36px #000c}
+#dd-nj .nj-ring[data-port="1"]{aspect-ratio:1/1.18!important}
+#dd-nj .nj-ring[data-port="1"] .nj-3d{perspective:210cqw}
+#dd-nj .nj-ring[data-port="1"] .nj-3d .pl{top:-30%;bottom:5%;left:1%;right:1%;transform:rotateX(50deg)}
+#dd-nj .nj-3d .pl>img.tbl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:19px;filter:brightness(1.25)}
+#dd-nj .nj-3d .pl>.mk{position:absolute;width:100px;height:100px;margin:-50px 0 0 -50px;visibility:hidden}
+#dd-nj .nj-st{transition:none!important}
+/* Bài đánh ra và chồng bỏ nằm giữa mặt bàn, nhích lên để không che chùa của mình ở sát người xem */
+#dd-nj .nj-ring .nj-pl{margin-top:-4.5cqw}
+#dd-nj .nj-ring[data-port="1"] .nj-pl{margin-top:-9cqw}
+#dd-nj .nj-ring[data-port="1"] .nj-pile{margin-top:calc(-24px - 9cqw)}
+/* Nút trong khay xếp một hàng ngang cho đỡ cao */
+body.nj-cp #dd-nj .nj-r .dd-bt{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;align-items:stretch}
+body.nj-cp #dd-nj .nj-r .dd-bt>.dd-b{flex:1 1 0;min-width:0;max-width:170px;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}
+/* Bảng xem bài (Điệp Viên, Pháp Sư): cầm ngang thì hình và chữ nằm cạnh nhau */
+body.nj-cp #dd-nj .nj-pkt{margin:2px 0!important}
+body.nj-cp #dd-nj .nj-pk figure{gap:2px!important}
+body.nj-cpl #dd-nj .nj-pk figure{flex-direction:row!important;align-items:center;gap:8px!important}
+body.nj-cpl #dd-nj .nj-pk img{width:clamp(40px,calc((100dvh - 190px)*.3),60px)!important}
+
+/* Bỏ nền phong cảnh trên mọi máy (máy tính cũng nền trơn như điện thoại) */
+body[data-th="ninja"] #dd-sky{background:linear-gradient(180deg,#18213f,#0b1024 70%)!important}
+body[data-th="ninja"] #dd-sky>*{display:none!important}
+
+/* Ô chức năng lá bài: hiện khi dí vào lá */
+#nj-tip{position:fixed;left:0;top:0;z-index:90;width:max-content;max-width:min(270px,calc(100vw - 12px));box-sizing:border-box;padding:8px 11px 9px;border-radius:10px;background:#fbf3dc;color:#2a1a12;border:2px solid #c9a24a;box-shadow:0 8px 22px #000c;font:14px/1.35 "Times New Roman",Times,serif;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
+#nj-tip.show{opacity:1;visibility:visible}
+#nj-tip b{display:block;font-size:15.5px;color:#8a1424;margin-bottom:2px}
+#nj-tip span{display:block}
+#nj-tip i{display:block;margin-top:5px;padding-top:4px;border-top:1px dashed #c9a24a;font-style:normal;font-weight:bold;font-size:13px;color:#1d4f8a}
+#dd-nj .nj-pl,#dd-nj .njc{pointer-events:auto}
