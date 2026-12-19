@@ -349,9 +349,9 @@ const Table = (()=>{
     html body .tb-top{flex-wrap:nowrap!important;gap:5px!important;padding:5px 8px!important;min-height:0!important}
     html body .tb-top h1{display:none!important}
     html body .tb-top .tbtn,body .tb-top #pbgv button{width:34px!important;height:34px!important}
-    html body #tb-screen .tb-screen{min-height:0!important;height:auto!important;padding:5px!important;align-items:flex-start!important;justify-content:flex-start!important;display:block!important}
-    html body #tb-screen #tb-box.hero{display:block!important;padding:6px!important;margin:0!important;border-radius:16px!important}
-    html body #tb-screen #tb-box .br-wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 82px);box-sizing:border-box;margin:0!important;padding:8px 10px calc(4px + env(safe-area-inset-bottom,0px))!important}
+    html body #tb-screen .tb-screen{min-height:100dvh!important;padding:8px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+    html body #tb-screen #tb-box.hero{display:block!important;width:100%!important;max-width:440px!important;margin:auto!important;padding:4px!important;border-radius:18px!important}
+    html body #tb-screen #tb-box .br-wrap{display:block;box-sizing:border-box;margin:0!important;padding:12px 14px!important}
     html body #tb-screen #tb-box .br-tag{margin-bottom:6px!important;font-size:12px!important;padding:3px 10px 3px 5px!important}
     html body #tb-screen #tb-box .br-tag .bi{width:18px;height:18px}
     html body #tb-screen #tb-box .br-wrap h2{font-size:21px!important;margin:0!important}
@@ -368,7 +368,7 @@ const Table = (()=>{
     html body #tb-screen #tb-box .br-seat b{font-size:12px!important;max-width:84px}
     html body #tb-screen #tb-box .br-seat em{display:none!important}
     html body #tb-screen #tb-box .br-seat select{display:none!important}
-    html body #tb-screen #tb-box .br-acts{margin-top:auto!important;position:static!important;padding:10px 0 0!important;background:none!important}
+    html body #tb-screen #tb-box .br-acts{margin-top:14px!important;position:static!important;padding:0!important;background:none!important}
   }
 
   html body #tb-screen #tb-box .tb-bots{--bk:var(--th-bg,#2b2f45);--bk2:var(--th-bg2,#3c4263);--ba:var(--th-acc,#f5c46b);--ba3:var(--th-acc3,#9a7a40);
