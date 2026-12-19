@@ -71,7 +71,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv8"></script>
+<script src="ui.js?v=rv9"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1039,12 +1039,14 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  }
  #dq .players .pl .rsvw .rsvh{display:block!important;font:inherit!important;grid-area:1/1;letter-spacing:0!important}
  #dq .players .pl .rsvw .rsvh b{display:none!important}
- #dq .players .pl .rsvw .rsv{grid-area:2/1;gap:3px!important;min-width:0;height:var(--slot,36px)}
+ #dq .players .pl .rsvw .rsv{grid-area:2/1;width:100%;box-sizing:border-box;gap:3px!important;min-width:0;height:var(--slot,36px)}
  #dq .players .pl .rsvw .rsv :is(.rcd,.rslot){
   display:block!important;box-sizing:border-box;flex:0 0 auto!important;width:min(31%,calc(var(--slot,36px)*.715))!important;height:var(--slot,36px)!important;
   border-radius:4px!important;margin:0!important
  }
  #dq .players .pl .rsvw .rslot{background:#160f153b;border:1px dashed #ffde995e}
+ #dq .players .pl .g3tok .gtk[data-ret]{width:100%!important;height:29px!important;touch-action:manipulation}
+ #dq .players .pl .g3tok .gtk[data-ret] b{right:0!important;bottom:0!important}
  #dq .players .pl .claimed{display:grid!important;grid-area:1/2/3/3;grid-template-rows:12px var(--slot,36px);gap:2px;border-left:1px solid #ffe7ab2b;min-width:0}
  #dq .portraits{display:flex;align-items:center;justify-content:center;min-width:0}
  #dq .portraits>span{display:block;width:min(90%,var(--slot,36px));max-width:100%;aspect-ratio:1;min-width:0}
@@ -1103,7 +1105,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      if(!el)continue;
      const box=el.getBoundingClientRect();
      if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
-     const space=innerHeight-scrollY-box.top-13-(el===side?reserve:0);
+     const space=innerHeight-scrollY-box.top-18-(el===side?reserve:0);
      const ratio=Math.min(1,space/Math.max(1,box.height),box.width/Math.max(1,el.scrollWidth));
      if(ratio<1)el.style.zoom=Math.max(.15,ratio*.98);
    }
