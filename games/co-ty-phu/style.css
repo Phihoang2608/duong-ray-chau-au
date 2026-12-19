@@ -17,7 +17,8 @@
 .s-b .cn{padding-bottom:30px}.s-t .cn{padding-top:30px}
 .s-l .cn{padding-bottom:30px}.s-r .cn{padding-top:30px}
 .c .cp{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.c .cp i{font-style:normal;font-weight:800;font-size:21px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007;transform:matrix(.7366,-.7366,1.2532,1.2532,0,0);transform-origin:center}
+.c .cp i{font-style:normal;font-weight:800;font-size:19px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:3.6px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007}
+.s-l .cp i{transform:rotate(-90deg)}.s-r .cp i{transform:rotate(90deg)}
 .c .cp.tx i{font-size:13.5px;-webkit-text-stroke-width:3.2px}
 .s-b .cp{left:0;right:0;bottom:1px;height:30px}.s-t .cp{left:0;right:0;top:1px;height:30px}
 .s-l .cp{top:0;bottom:0;left:1px;width:34px}.s-r .cp{top:0;bottom:0;right:1px;width:34px}
