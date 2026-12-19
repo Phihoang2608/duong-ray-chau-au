@@ -72,7 +72,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv10"></script>
+<script src="ui.js?v=rv11"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1065,10 +1065,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const p=e.target.closest('#dq .pl:not(.me)');
    if(!p||!small.matches||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
    e.preventDefault();e.stopPropagation();
-   const d=document.createElement('dialog');d.id='dq-info';
-   const copy=p.cloneNode(true);copy.querySelectorAll('.tbadge,.ovl').forEach(n=>n.remove());copy.removeAttribute('role');copy.removeAttribute('tabindex');
-   const b=document.createElement('button');b.textContent='Đóng';b.onclick=()=>d.close();
-   d.append(copy,b);document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+   const seat=+p.dataset.p,q=window.__S?.P?.[seat];
+   if(q)Table.API.toast('Đá '+DQ.tot(q.tok)+'/10 · Dự trữ '+q.res.length+'/3 · Quý tộc '+q.nobles.length);
  }
  document.addEventListener('click',details,true);
  document.addEventListener('keydown',details,true);
@@ -1077,7 +1075,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const r=document.querySelector('#dq:not(.zoomed)'),w=r?.querySelector('.dqwrap');
    if(!w)return;
    const top=r.getBoundingClientRect().top+scrollY;
-   const room=Math.max(180,innerHeight-top-16);
+   const bottom=innerHeight-(r.querySelector('.dq-footer')?.offsetHeight||0);
+   const room=Math.max(135,bottom-top-16);
    r.style.setProperty('--room',room+'px');
    r.style.setProperty('--others',Math.max(1,w.querySelectorAll('.pl:not(.me)').length));
    for(const p of w.querySelectorAll('.pl:not(.me)')){
@@ -1088,7 +1087,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const bar=r.querySelector('.dqtools');
    if(bar)document.documentElement.style.setProperty('--dq-chat-top',Math.max(4,bar.getBoundingClientRect().top)+'px');
    const reserve=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight+12:0;
-   const layout=[innerWidth,innerHeight,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
+   const layout=[innerWidth,bottom,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
    if(lastLayout===layout)return;
    r.style.removeProperty('--board-fit');
    r.style.removeProperty('--side-fit');
@@ -1096,28 +1095,28 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      const rows=Math.ceil(side.querySelectorAll('.players>.pl').length/2)||1;
      r.style.setProperty('--slot','26px');
      r.style.setProperty('--spread','0px');
-     const free=innerHeight-scrollY-w.getBoundingClientRect().bottom-18;
+     const free=bottom-scrollY-w.getBoundingClientRect().bottom-18;
      const slot=Math.max(23,Math.min(Math.floor(innerWidth*.13),Math.floor(26+free/rows)));
      r.style.setProperty('--slot',slot+'px');
-     const rest=innerHeight-scrollY-w.getBoundingClientRect().bottom-18;
+     const rest=bottom-scrollY-w.getBoundingClientRect().bottom-18;
      r.style.setProperty('--spread',Math.max(0,Math.min(18,Math.floor(rest/(rows+2))))+'px');
    }
    for(const el of [side,w]){
      if(!el)continue;
      const box=el.getBoundingClientRect();
      if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
-     const space=innerHeight-scrollY-box.top-18-(el===side?reserve:0);
+     const space=bottom-scrollY-box.top-18-(el===side?reserve:0);
      const ratio=Math.min(1,space/Math.max(1,box.height),box.width/Math.max(1,el.scrollWidth));
      if(ratio<1)r.style.setProperty(el===w?'--board-fit':'--side-fit',Math.max(.15,ratio*.98));
    }
-   lastLayout=[innerWidth,innerHeight,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
+   lastLayout=[innerWidth,bottom,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
  }
  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fitTable)}
  let active;
  new MutationObserver(records=>{
    const r=document.getElementById('dq');
    if(r!==active)lastLayout=null;
-   if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .players,#dq .stat,#dq .bank,#dq .dqwrap')&&!m.target.closest('.tms,.tmr'))){active=r;schedule()}
+   if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .dqwrap')&&!m.target.closest('.tms,.tmr'))){active=r;schedule()}
  }).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))schedule()});addEventListener('resize',schedule);addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
 })();
@@ -1318,6 +1317,72 @@ html body:not(.ingame) header.tb-top .tbtn{border:0!important;box-shadow:none!im
  html body:not(.ingame) #tb-screen #tb-box.hero .br-sec{margin:0!important}
  html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{height:36px!important}
  html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn{margin:4px 0 0!important;min-height:36px!important;padding:6px!important}
+}
+</style>
+<style id="dq-steady">
+@media(min-width:641px) and (min-height:681px){
+ html body #dq .players .pl{--tw:31px!important;--sqz:19px!important}
+ html body #dq .players .pl .pts{width:38px!important;height:42px!important}
+ html body #dq .players .pl .pts b{font-size:18px!important}
+ html body #dq .players .pl .pcn:not(:has(.ft))::after{content:"";display:block;height:14px}
+ html body #dq .players .pl .ft{height:14px!important;line-height:14px!important}
+}
+
+html body #tb-screen #tb-box.hero .br-seats{grid-template-rows:repeat(2,74px)!important}
+html body #tb-screen #tb-box.hero .br-seat{align-content:center!important}
+html body #tb-screen #tb-box.hero .br-lb{white-space:nowrap}
+@media(max-height:610px){html body #tb-screen #tb-box.hero .br-seats{grid-template-rows:repeat(2,66px)!important}}
+html body #dq .players .pl .ph{white-space:nowrap}
+html body #dq .players .pl .gr3{position:relative}
+html body #dq .players .pl .retcap,html body #dq .players .pl .ovl{display:none!important}
+@media(min-width:641px) and (min-height:681px){html body #dq .players .pl .pcn:has(.ft) .ft{font-size:11px!important;margin:0!important}}
+html body #dq .players .pl .g3tok .gtk[data-ret]::after{content:none!important}
+html body #dq .players .pl .g3tok .gtk[data-ret]{outline:2px solid #ff7979!important}
+html body #dq .dqboard .nobles:empty::before{display:block;content:"";height:calc(var(--ch)*.6)}
+
+html body #dq .bank .tok .fgem{transform:none!important}
+html body #dq .players .pl.turn .tbadge{display:none!important}
+html body #dq .bank .tok *{animation:none!important}
+html body #dq .players .pl .ph .pts{transition:none!important}
+
+:root{--dq-safe:env(safe-area-inset-bottom,0px);--dq-strip:24px}
+body.ingame{min-height:0!important;overscroll-behavior-y:none}
+body.ingame #dq{transform:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important}
+#dq .dq-footer{position:fixed;z-index:48;left:0;right:0;bottom:0;box-sizing:border-box;padding:4px 8px var(--dq-safe);background:#17161d;border-top:1px solid #ffffff12;display:grid;grid-template-rows:40px var(--dq-strip);justify-items:center;gap:0;font:600 14px system-ui;color:#f6eedd}
+#dq .dq-actions{width:min(100%,500px);display:flex;justify-content:center;align-items:center;gap:7px;min-width:0}
+#dq .dq-actions strong{font:600 15px system-ui;color:#ffd59a}
+#dq .dq-note,body.ingame #tb-toast>div{font:500 12px/var(--dq-strip) system-ui!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:100%;height:var(--dq-strip);color:#d0cadb!important}
+#dq .dq-note :is(span,svg){vertical-align:middle;display:inline-flex;align-items:center;line-height:1;gap:2px;margin-inline:2px}
+body.ingame #tb-toast{position:fixed!important;inset:auto 0 var(--dq-safe)!important;height:var(--dq-strip);max-width:none!important;display:block!important;z-index:62;pointer-events:none}
+body.ingame #tb-toast>div{border:0!important;box-shadow:none!important;padding:0 5px!important;background:#17161d!important;border-radius:0!important;animation:none!important;transform:none!important;color:#ffdc99!important}
+body.ingame #tb-toast>div:not(:last-child){display:none!important}
+html body :is(#tb-screen #tb-box.hero,#dq) :is(.dq-actions .tbtn,.hr-go .tbtn,.br-acts .tbtn,.tb-go .tbtn,.br-cnt button,.br-seg button,.dq-switch button){
+ border:0!important;border-radius:999px!important;box-shadow:inset 0 1px 0 #ffffff12!important;
+ background:#34333f!important;color:#ebe9f3!important;font:600 14px/1.15 system-ui!important;letter-spacing:0!important;text-shadow:none!important;transition:background-color .1s!important;transform:none!important;touch-action:manipulation}
+html body #dq .dq-actions button.tbtn{flex:1 1 auto;min-width:0!important;width:auto!important;height:38px!important;min-height:0!important;margin:0!important;padding:0 10px!important;white-space:nowrap;display:inline-flex!important;align-items:center;justify-content:center;font-size:clamp(12px,3.5vw,14px)!important}
+html body :is(#tb-screen #tb-box.hero,#dq) :is(.dq-actions .tbtn.pri,.hr-go .tbtn.pri,.br-acts .pri,.tb-go .pri,.br-cnt button.on,.br-seg button.on,.dq-switch [aria-pressed=true]){
+ background:linear-gradient(#ffdc96,#edb963)!important;color:#301e0a!important;box-shadow:inset 0 1px 0 #fff6!important}
+html body #dq .dq-actions button.tbtn.gold{color:#ffda91!important;background:#473827!important}
+html body #dq .dq-actions button.tbtn:disabled{background:#272730!important;color:#9998aa!important;box-shadow:none!important}
+html body #dq .dq-actions button[data-a=cancel]{flex:0 0 19%;background:#292933!important}
+html body #dq .bank .tok,html body #dq .bank .tok.on,html body #dq .dqc,html body #dq .dqn,html body #dq .deck,html body #dq .players .pl{animation:none!important;transition:none!important;transform:none!important}
+html body #dq .bank .tok.on::before,html body #dq .bank .tok.on::after{display:none!important}
+html body #dq .bank .tok.on,html body #dq .dqc.pk,html body #dq .deck.pk{outline:2px solid #ffd383!important;outline-offset:-2px}
+html body #dq .deck.pk>svg{transform:none!important}
+html body #dq .players .pl .g3tok .gtk[data-ret]{height:var(--s)!important;width:var(--s)!important;animation:none!important}
+html body #dq .players .pl .g3tok .gtk[data-ret]::after{animation:none!important}
+html body #dq .players .pl .ft{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #dq .bank .tok .fl{animation:none!important}
+@media(max-width:640px) and (orientation:portrait){
+ html body #dq .bank{grid-template-areas:"g o"!important;grid-template-rows:auto!important}
+ html body #dq .dqboard .nobles{height:calc(var(--cw)*.95)!important}
+ html body #dq .players .pl .g3tok .gtk,html body #dq .players .pl .g3tok .gtk[data-ret]{height:24px!important;width:min(100%,25px)!important}
+}
+@media(orientation:landscape) and (max-height:540px){
+ :root{--dq-strip:20px}
+ #dq .dq-footer{grid-template-rows:33px var(--dq-strip);padding-top:1px}
+ html body #dq .dq-actions button.tbtn{height:31px!important}
+ html body #dq .dqtools{bottom:calc(58px + var(--dq-safe))!important}
 }
 </style>
 </body>
