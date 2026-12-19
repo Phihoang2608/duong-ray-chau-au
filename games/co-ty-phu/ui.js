@@ -144,10 +144,10 @@ const TPUI=(()=>{
     MODE=H>W*1.1?'pt':(H<500?'ls':'pc'); root.dataset.m=MODE;
     const n=curS?curS.seats.length:2, st=$('#stage'), bd=$('#bd'), mid=$('#mid'); let s, cx=W/2, cy;
     /* khung bàn (tính từ phép chiếu): nửa rộng, nửa cao, chừa phía trên cho nhà cao */
-    const halfW=K3*R2*TU, halfH=K3*R2*SE*TU, OVER=130, Wpx=2*halfW+34, Hpx=2*halfH+OVER+16, topOff=halfH+OVER;
-    if(MODE==='pt'){ const hudH=Math.ceil(Math.max(1,n-1)/2)*54+44, availH=Math.max(200,H-hudH-150); s=Math.min((W-4)/Wpx,availH/Hpx); cy=hudH+(availH-Hpx*s)/2+topOff*s+30; }
-    else if(MODE==='ls'){ s=Math.min((W-230)/Wpx,(H-8)/Hpx); cy=(H-Hpx*s)/2+topOff*s+4; }
-    else { s=Math.min((W*.96)/Wpx,(H-22)/Hpx); cy=(H-Hpx*s)/2+topOff*s+6; }
+    const halfW=K3*R2*TU, halfH=K3*R2*SE*TU, OVER=108, Wpx=2*halfW+10, Hpx=2*halfH+OVER+8, topOff=halfH+OVER;
+    if(MODE==='pt'){ const hudH=Math.ceil(Math.max(1,n-1)/2)*54+44, availH=Math.max(200,H-hudH-134); s=Math.min(W/Wpx,availH/Hpx); cy=hudH+(availH-Hpx*s)/2+topOff*s+22; }
+    else if(MODE==='ls'){ s=Math.min((W-210)/Wpx,(H-2)/Hpx); cy=(H-Hpx*s)/2+topOff*s+2; }
+    else { s=Math.min(W/Wpx,(H-10)/Hpx); cy=(H-Hpx*s)/2+topOff*s+4; }
     s=Math.max(.16,s); curS3=s; bd.style.transform=`translate(${(cx-1280*s).toFixed(1)}px,${(cy-830*s).toFixed(1)}px) scale(${s.toFixed(4)})`; bd.classList.toggle('tiny',s<.42);
     mid.style.left=cx+'px'; mid.style.top=cy+'px'; st.style.setProperty('--s',s.toFixed(4)); st.style.setProperty('--by',(cy+halfH*s).toFixed(0)+'px'); st.style.setProperty('--ty',(cy-halfH*s).toFixed(0)+'px'); wideNow=false;
   }

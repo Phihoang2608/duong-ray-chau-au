@@ -146,7 +146,7 @@ export function buildBoard(){ setSeed(7); const b=new B();
   return b; }
 
 /* ---------- phố đêm quanh bàn ---------- */
-function paveTex(){ const t=texCanvas(1024,(q,S)=>{ q.fillStyle='#2e3552'; q.fillRect(0,0,S,S); const n=8, u=S/n; for(let r=0;r<n;r++) for(let c=0;c<n*2;c++){ const off=(r%2)*u/4; q.fillStyle=pick(['#333b5a','#30375a','#373f60','#2d3452','#343c5c']); q.fillRect(c*u/2+off-u/2+2,r*u+2,u/2-4,u-4); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,18); return t; }
+function paveTex(){ const t=texCanvas(1024,(q,S)=>{ q.fillStyle='#4a2630'; q.fillRect(0,0,S,S); const n=8, u=S/n; for(let r=0;r<n;r++) for(let c=0;c<n*2;c++){ const off=(r%2)*u/4; q.fillStyle=pick(['#502b35','#4a2932','#562f3a','#48272f','#522d37']); q.fillRect(c*u/2+off-u/2+2,r*u+2,u/2-4,u-4); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,18); return t; }
 function boat(c1='#5a3a22'){ const b=new B(); const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,6.283,Math.PI/2,Math.PI/2),M(c1,{side:THREE.DoubleSide})); h.scale.set(.95,.3,.34); b.add(h,0,.24,0); b.box(1.3,.03,.44,'#7a5232',0,.2,0);
   const cv=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.6,16,1,true,0,Math.PI),M('#8a6a3c',{side:THREE.DoubleSide})); cv.rotation.z=Math.PI/2; cv.rotation.y=Math.PI/2; b.add(cv,-.05,.22,0);
   b.cyl(.012,.012,.5,'#3a2114',.7,.2,0,6); lantern(b,.7,.62,0,'#ff5340',.7); lantern(b,-.5,.5,.0,'#ffae2b',.55); b.pool(0,.02,.6,'#ff9a4a',1.4,.3); return b; }
@@ -163,19 +163,19 @@ export function buildTown(){ setSeed(21); const b=new B();
     const q=new B(); q.box(64,.5,.34,'#6a7190',0,G-.4,0); q.box(64,.06,.44,'#8a91ad',0,G+.06,0); for(let i=-20;i<=20;i++){ q.cyl(.035,.04,.36,'#2a2d3a',i*1.5,G+.1,0,8); if(i%2===0) lantern(q,i*1.5,G+.62,0,LAN[(i+40)%7],.6,.9); else q.sph(.045,'#2a2d3a',i*1.5,G+.48,0); } q.box(64,.03,.03,'#2a2d3a',0,G+.36,0);
     const s3=13.45/Math.SQRT2; b.put(q,s3/Math.SQRT2,0,s3/Math.SQRT2,Math.PI/4); }
   /* đèn hoa đăng + thuyền */
-  for(let i=0;i<16;i++){ const a=(rnd()-.5)*38, d=15+rnd()*6; const x=(d+a)/2*1, z=(d-a)/2; floatLan(b,x,G-.33,z); }
+  for(let i=0;i<16;i++){ const a=(rnd()-.5)*40, d=17+rnd()*6; const x=(d+a)/2*1, z=(d-a)/2; floatLan(b,x,G-.33,z); }
   b.put(boat(),12.4,G-.36,4.2,Math.PI/4+.25,1.5); b.put(boat('#4a2f3a'),3.4,G-.36,13.2,Math.PI/4-.3,1.35); b.put(boat('#3a4a3a'),9.4,G-.36,9.4,Math.PI/4+2.9,1.1);
   /* hai dãy nhà phố cổ phía xa */
   const walls=['#e9b24c','#e2a13e','#f0c56a','#d99a3a','#ecd6a4','#d98a52','#e6b860'], roofs=['#7a3b2c','#6a3326','#5c3a30','#804432','#4f3540'], acc=['#c8402f','#2f7f6a','#3b5fb0','#d98a2a','#8a3fa0'];
   const row=(along,from,to,face)=>{ let p=from; while(p<to){ const w=1.35+rnd()*.65, f=rnd()<.42?3:2, h=shophouse({w,d:1.25+rnd()*.3,floors:f,wall:pick(walls),roof:pick(roofs),accent:pick(acc),sign:rnd()<.6,lan:rnd()<.85?3:2});
       if(face==='x') b.put(h,along,G,p+w/2,Math.PI/2); else b.put(h,p+w/2,G,along,0); p+=w+.5+(rnd()<.4?.8:0); } };
-  row(-9.4,-8.0,13.6,'x'); row(-9.4,-8.0,13.6,'z');
+  row(-11.8,-10.0,15.5,'x'); row(-11.8,-10.0,15.5,'z');
   /* cột + dây đèn lồng qua phố xa */
   const pole=(x,z,h=2.1)=>{ b.cyl(.04,.055,h,'#2a2230',x,G,z,8); b.sph(.06,GOLD(),x,G+h+.03,z); };
-  for(let k=0;k<5;k++){ const z=-5.2+k*2.9; pole(-6.55,z); if(k<4){ lanternString(b,[-6.55,G+2.08,z],[-6.55,G+2.08,z+2.9],5,.32); } }
-  for(let k=0;k<5;k++){ const x=-5.2+k*2.9; pole(x,-6.55); if(k<4){ lanternString(b,[x,G+2.08,-6.55],[x+2.9,G+2.08,-6.55],5,.32); } }
+  for(let k=0;k<5;k++){ const z=-6.4+k*3.3; pole(-7.9,z); if(k<4){ lanternString(b,[-7.9,G+2.08,z],[-7.9,G+2.08,z+3.3],5,.32); } }
+  for(let k=0;k<5;k++){ const x=-6.4+k*3.3; pole(x,-7.9); if(k<4){ lanternString(b,[x,G+2.08,-7.9],[x+3.3,G+2.08,-7.9],5,.32); } }
   /* đèn đường có ánh sáng thật */
-  [[-7.4,-3.6,5],[-7.4,2.2,5],[-3.6,-7.4,5],[2.2,-7.4,5],[-7.4,8.2,4],[8.2,-7.4,4]].forEach(([x,z,L])=>{ const p=new B(); lampPost(p,0,0,1.5,L); b.put(p,x,G,z); });
+  [[-8.8,-4.2,5],[-8.8,2.6,5],[-4.2,-8.8,5],[2.6,-8.8,5],[-8.8,9.4,4],[9.4,-8.8,4]].forEach(([x,z,L])=>{ const p=new B(); lampPost(p,0,0,1.5,L); b.put(p,x,G,z); });
   return b; }
 
 /* ---------- nhà của chủ đất: số tầng = số nhà, tầng 5 = khách sạn ---------- */

@@ -4,11 +4,11 @@ import {THREE,ELEV,K,setGlows} from './lib.js'; import {buildBoard,buildTown,bui
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; r.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
 const env=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.04).texture;
 function cam(W,H,cx,cy,k){ const c=new THREE.OrthographicCamera(-cx/k,(W-cx)/k,cy/k,-(H-cy)/k,.1,200); const n=new THREE.Vector3(Math.cos(ELEV)*Math.SQRT1_2,Math.sin(ELEV),Math.cos(ELEV)*Math.SQRT1_2); c.position.copy(n.multiplyScalar(80)); c.lookAt(0,0,0); return c; }
-function lights(sc,o={}){ sc.add(new THREE.HemisphereLight(o.sky||'#6d7fc4',o.gnd||'#221d3a',o.hemi??.8));
-  const moon=new THREE.DirectionalLight('#a9bcff',o.moon??1.25); moon.position.set(-9,22,13); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); const s=moon.shadow.camera; const R=o.R||24; s.left=-R; s.right=R; s.top=R; s.bottom=-R; s.near=1; s.far=80; moon.shadow.bias=-.0006; moon.shadow.normalBias=.02; moon.shadow.radius=3; sc.add(moon);
-  const key=new THREE.SpotLight('#ffd9a8',o.key??500,60,o.ang??.36,.9,1.6); key.position.set(3,26,3); key.target.position.set(0,0,0); sc.add(key); sc.add(key.target); }
-window.renderBoard=(o)=>{ const {W,H,cx,cy,pr=1,k=K}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor('#0b1026',1); r.toneMappingExposure=o.exp||1.0; setGlows(true);
-  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildBoard().g); if(!o.noTown) sc.add(buildTown().g); lights(sc,o);
+function lights(sc,o={}){ sc.add(new THREE.HemisphereLight(o.sky||'#e0a890',o.gnd||'#3a2420',o.hemi??1.05));
+  const moon=new THREE.DirectionalLight('#ffd6ac',o.moon??1.35); moon.position.set(-9,22,13); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); const s=moon.shadow.camera; const R=o.R||24; s.left=-R; s.right=R; s.top=R; s.bottom=-R; s.near=1; s.far=80; moon.shadow.bias=-.0006; moon.shadow.normalBias=.02; moon.shadow.radius=3; sc.add(moon);
+  const key=new THREE.SpotLight('#ffe0b0',o.key??560,66,o.ang??.38,.9,1.6); key.position.set(3,26,3); key.target.position.set(0,0,0); sc.add(key); sc.add(key.target); }
+window.renderBoard=(o)=>{ const {W,H,cx,cy,pr=1,k=K}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor('#3a141b',1); r.toneMappingExposure=o.exp||1.14; setGlows(true);
+  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.32; sc.add(buildBoard().g); if(!o.noTown) sc.add(buildTown().g); lights(sc,o);
   r.render(sc,cam(W,H,cx,cy,k)); return r.domElement.toDataURL('image/png'); };
 window.renderHome=(o)=>{ const {W,H,ax,ay,pr=2,k=K,level,col}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor(0x000000,0); r.toneMappingExposure=o.exp||1.0; setGlows(false);
   const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col).g);
