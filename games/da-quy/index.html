@@ -56,6 +56,7 @@ body:not(.ingame) #tb-box .tbtn:hover{filter:brightness(1.12)}
 body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 @media (max-width:480px){body:not(.ingame) #tb-box h2{font-size:28px}}
 </style>
+
 </head>
 <body>
 <h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Thương Nhân Đá Quý – board game buôn đá quý online</h1>
@@ -71,7 +72,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv9"></script>
+<script src="ui.js?v=rv10"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1071,7 +1072,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  }
  document.addEventListener('click',details,true);
  document.addEventListener('keydown',details,true);
- let frame;
+ let frame, lastLayout;
  function fitTable(){
    const r=document.querySelector('#dq:not(.zoomed)'),w=r?.querySelector('.dqwrap');
    if(!w)return;
@@ -1087,10 +1088,10 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const bar=r.querySelector('.dqtools');
    if(bar)document.documentElement.style.setProperty('--dq-chat-top',Math.max(4,bar.getBoundingClientRect().top)+'px');
    const reserve=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight+12:0;
-   for(const el of [side,w]){
-     if(!el)continue;
-     el.style.removeProperty('zoom');
-   }
+   const layout=[innerWidth,innerHeight,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
+   if(lastLayout===layout)return;
+   r.style.removeProperty('--board-fit');
+   r.style.removeProperty('--side-fit');
    if(side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches){
      const rows=Math.ceil(side.querySelectorAll('.players>.pl').length/2)||1;
      r.style.setProperty('--slot','26px');
@@ -1107,13 +1108,15 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
      const space=innerHeight-scrollY-box.top-18-(el===side?reserve:0);
      const ratio=Math.min(1,space/Math.max(1,box.height),box.width/Math.max(1,el.scrollWidth));
-     if(ratio<1)el.style.zoom=Math.max(.15,ratio*.98);
+     if(ratio<1)r.style.setProperty(el===w?'--board-fit':'--side-fit',Math.max(.15,ratio*.98));
    }
+   lastLayout=[innerWidth,innerHeight,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
  }
  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fitTable)}
  let active;
  new MutationObserver(records=>{
    const r=document.getElementById('dq');
+   if(r!==active)lastLayout=null;
    if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .players,#dq .stat,#dq .bank,#dq .dqwrap')&&!m.target.closest('.tms,.tmr'))){active=r;schedule()}
  }).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))schedule()});addEventListener('resize',schedule);addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
@@ -1219,12 +1222,47 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
  function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh)}
  function init(){
    const box=document.getElementById('tb-box');if(!box){const wait=new MutationObserver(()=>{if(document.getElementById("tb-box")){wait.disconnect();init()}});wait.observe(document.body,{childList:true,subtree:true});return;}
-   new MutationObserver(queue).observe(box,{childList:true,subtree:true});
+   new MutationObserver(changes=>{
+     if(changes.some(m=>!m.target.closest?.('#l-chatls,#l-inv,.dq-switch')))queue();
+   }).observe(box,{childList:true,subtree:true});
    box.addEventListener('focusout',queue);addEventListener('resize',queue);
    addEventListener('fullscreenchange',queue);document.fonts.ready.then(queue);queue();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="dq-simple">
+:root{--dq-page:#141318;--dq-surface:#211f26;--dq-control:#35323d;--dq-accent:#f0c77b}
+html body,html body .tb-wrap,html body #tb-screen,html body #tb-game,html body #dq,html body .tb-top{background:var(--dq-page)!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
+html body .tb-bg,html body #tb-screen::before,html body #tb-screen #tb-box h2::before,html body #tb-screen #tb-box .hr-art,html body #dq::before,html body #dq::after,html body #tb-modal .tb-panel::after{display:none!important;content:none!important}
+html body #tb-screen #tb-box.hero{display:block!important;width:min(100%,510px)!important;max-width:100%!important;border:0!important;box-shadow:none!important;background:var(--dq-surface)!important;border-radius:15px!important}
+@media(orientation:landscape) and (max-height:540px){html body #tb-screen #tb-box.hero{width:min(100%,780px)!important}}
+html body #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.tb-chatw,.tb-lobby),html body #tb-screen #tb-box:not(.hero){background:var(--dq-surface)!important;box-shadow:none!important;backdrop-filter:none!important}
+html body #tb-screen #tb-box.hero :is(.br-sec,.tb-share,.tb-bots,.tb-pc,.br-seat,.tb-lchat,.tb-inv){background:#2b2932!important;border:1px solid #ffffff12!important;box-shadow:none!important;border-radius:10px!important}
+html body #tb-screen #tb-box.hero :is(h2,label,.br-lb,.tb-code,.rsh-lb,.nm b){font-family:system-ui,sans-serif!important;color:#f6f3ee!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;letter-spacing:normal!important}
+html body #tb-screen #tb-box.hero :is(.br-acts,.tb-go){background:none!important}
+html body #tb-screen #tb-box.hero :is(select,input){background:#19181e!important;color:#fafafa!important;border:1px solid #ffffff26!important;border-radius:8px!important;box-shadow:none!important}
+html body #tb-screen #tb-box.hero select option{background:#19181e!important;color:white!important}
+html body #tb-screen #tb-box.hero input::placeholder{color:#aaa6b2!important}
+html body #dq :is(.bank,.stat,.dqtools),html body #dq .players>.pl{background:var(--dq-surface)!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:10px!important}
+html body #dq .players>.pl.me{background:#312a33!important}
+html body #dq .players>.pl.turn{outline:2px solid var(--dq-accent)!important}
+html body #dq .bank{border:0!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) :is(.tbtn,.br-cnt button,.br-seg button,.dq-switch button,.rsh-ic,.rsh-chip,.bb,.dqtools button,.dqtools a){
+ background:var(--dq-control)!important;color:#f8f7fa!important;box-shadow:none!important;border:0!important;clip-path:none!important;filter:none!important;text-shadow:none!important;border-radius:9px!important;animation:none!important;transform:none!important;transition:background-color .1s!important;font-family:system-ui,sans-serif!important;font-weight:600!important;letter-spacing:normal!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) :is(.tbtn.pri,.tbtn.gold,.br-cnt button.on,.br-seg button.on,.dq-switch [aria-pressed=true],.rsh-ic){background:var(--dq-accent)!important;color:#241b0d!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) button:disabled{background:#302e37!important;color:#aaa7b1!important;opacity:1!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) button:enabled:active{opacity:.75!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn :is(.gtx,.t){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important;font-family:inherit!important;text-shadow:none!important;letter-spacing:0!important}
+html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn::before,html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop) .tbtn::after{content:none!important}
+html body #tb-screen #tb-box.hero .rsh-ic svg{color:#241b0d!important}
+html body #tb-screen #tb-box.hero .rsh-chip svg{color:var(--dq-accent)!important}
+html body #dq .bank .tbtn.pri{min-height:34px!important}
+html body #dq .players .pl,html body #dq .bank .tok svg,html body #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.br-sec){animation:none!important}
+html.dqlite #dq :is(.dqc.can,.gtk[data-ret],.tok,.tok svg *,.tms.low){animation:none!important;filter:none!important}
+html.dqlite #dq .dqc.can{outline:2px solid #80d8aa!important;outline-offset:-2px}
+html body #dq:not(.zoomed) .dqwrap{zoom:var(--board-fit,1)}
+html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
+</style>
 </body>
 </html>
