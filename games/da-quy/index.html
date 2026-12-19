@@ -72,7 +72,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv12"></script>
+<script src="ui.js?v=rv13"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1186,7 +1186,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  new MutationObserver(records=>{
    const r=document.getElementById('dq');
    if(r!==active)lastLayout=null;
-   if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .dqwrap')&&!m.target.closest('.tms,.tmr'))){active=r;schedule()}
+   if(r!==active||records.some(m=>m.target===r||m.target.closest?.('#dq .dqwrap')&&!m.target.closest('.tms,.tmr,.tok,.dqcu'))){active=r;schedule()}
  }).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))schedule()});addEventListener('resize',schedule);addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
 })();
@@ -1435,7 +1435,7 @@ html body :is(#tb-screen #tb-box.hero,#dq) :is(.dq-actions .tbtn.pri,.hr-go .tbt
 html body #dq .dq-actions button.tbtn.gold{color:#ffda91!important;background:#473827!important}
 html body #dq .dq-actions button.tbtn:disabled{background:#272730!important;color:#9998aa!important;box-shadow:none!important}
 html body #dq .dq-actions button[data-a=cancel]{flex:0 0 19%;background:#292933!important}
-html body #dq .bank .tok,html body #dq .bank .tok.on,html body #dq .dqc,html body #dq .dqn,html body #dq .deck,html body #dq .players .pl{animation:none!important;transition:none!important;transform:none!important}
+html body #dq .bank .tok,html body #dq .bank .tok.on,html body #dq .dqc:not([data-lv]),html body #dq .dqn,html body #dq .deck,html body #dq .players .pl{animation:none!important;transition:none!important;transform:none!important}
 html body #dq .bank .tok.on::before,html body #dq .bank .tok.on::after{display:none!important}
 html body #dq .bank .tok.on,html body #dq .dqc.pk,html body #dq .deck.pk{outline:2px solid #ffd383!important;outline-offset:-2px}
 html body #dq .deck.pk>svg{transform:none!important}
@@ -1479,6 +1479,12 @@ html body.ingame #dq-info{background:var(--dq-surface)!important}
  html body.ingame #dq .bank .tok>span{right:-1px!important;min-width:20px!important;padding:1px 4px!important;text-align:center}
  html body.ingame #dq .players{gap:6px!important}
 }
+</style>
+<style id="dq-light">
+html body #dq .row .dqc[data-lv]{animation:none!important;transition:none!important;transform:none}
+html body #dq :is(.dqc,.deck,.tok,.dqn){will-change:auto!important}
+html.dqlite body #dq .dqc.can{box-shadow:none!important}
+html.dqlite .dq-transfer{contain:layout paint;pointer-events:none}
 </style>
 </body>
 </html>
