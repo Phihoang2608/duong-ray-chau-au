@@ -174,9 +174,9 @@ const DQUI=(()=>{
     covered.set(card,reveal);
   }
   // máy tính: khung người đang đi KHÔNG đổi kích thước (lớp 'act' chỉ tô viền), điện thoại giữ lớp 'turn'
-  const DESK=()=>matchMedia('(min-width:1000px) and (min-height:541px)').matches;
+  const DESK=()=>matchMedia('(min-width:1000px) and (min-height:501px)').matches;
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
-  function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
+  function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(innerWidth>=1000?420:560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
   addEventListener('resize',()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); });
   const GS={buf:{},ld:false,
     load(){ if(this.ld||!SFX.ctx) return; this.ld=true; ['chip-lay-1','chip-lay-2','chip-lay-3','chips-collide-1','chips-collide-2','chips-collide-3','chips-collide-4','glass_002','glass_003'].forEach(n=>fetch('assets/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>SFX.ctx.decodeAudioData(a)).then(b=>this.buf[n]=b).catch(()=>{})); },
@@ -378,6 +378,21 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     }
     return S.log[0]?logH(S.log[0],api):'';
   }
+  // máy tính: bấm vào lá bài thì nút Mua / Giữ chỗ hiện ngay cạnh lá (đỡ phải rê chuột xa)
+  function placePop(S,ME,api){
+    if(!root) return; root.querySelectorAll('.dq-pop').forEach(e=>e.remove());
+    if(!DESK()||(!pick&&!sel.length)||S.phase!=='play'||S.turn!==ME||S.step!=='main') return;
+    const el=root.querySelector(!pick?'[data-tok="'+sel[sel.length-1]+'"]':pick.deck?'[data-deck="'+pick.deck+'"]':pick.res!=null?'[data-res="'+pick.res+'"]':'[data-lv="'+pick.lv+'"][data-i="'+pick.i+'"]'); if(!el) return;
+    const {actions,note}=controls(S,ME,api);
+    const pop=document.createElement('div'); pop.className='dq-pop';
+    pop.innerHTML=(pick?'<div class="dq-pop-t">'+lastLine(S,api)+'</div>':'')+'<div class="dq-pop-n">'+note+'</div><div class="dq-actions">'+actions+'</div>';
+    root.appendChild(pop);
+    const r=el.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, W=innerWidth, H=innerHeight;
+    let x=r.right+10, y=r.top+r.height/2-h/2;
+    if(x+w>W-8) x=r.left-w-10;
+    if(x<8){ x=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2)); y=r.top-h-8; if(y<8) y=r.bottom+8; }
+    pop.style.left=Math.round(x)+'px'; pop.style.top=Math.round(Math.max(8,Math.min(H-h-8,y)))+'px';
+  }
   function updateSelection(S,ME,api){
     const footer=root.querySelector('.dq-footer');
     if(!footer||S.phase!=='play'||S.turn!==ME||S.step!=='main'){render(S,ME,api);return}
@@ -396,6 +411,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     morph(footer.querySelector('.dq-actions'),actions);
     morph(footer.querySelector('.dq-note'),note);
     const last=footer.querySelector('.dq-last'); if(last) morph(last,lastLine(S,api));
+    placePop(S,ME,api);
   }
   function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
     if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); }
@@ -429,7 +445,9 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
         <div class="rsvw"><i class="rsvh">Thẻ dự trữ <b>${Q.res.length}/3</b></i><div class="rsv" title="Thẻ giữ chỗ (tối đa 3)">${rsv}</div><div class="claimed" hidden><span>Quý tộc</span><div class="portraits">${Q.nobles.map(id=>`<span title="${api.esc(DQ.NOBLE_NAMES[id])}">${A.noble(id)}</span>`).join("")||"—"}</div></div></div></div>`; }).join('')}</div>
       <div class="xlog"><button class="hbtn" data-hist="1">📜 Lịch sử</button>${S.log.slice(0,4).map(l=>`<div>${logH(l,api)}</div>`).join('')}</div></div></div>`;
     h+=`<div class="dq-footer"><div class="dq-actions">${actions}</div><div class="dq-note" role="status">${note}</div><div class="dq-last">${lastLine(S,api)}</div></div>`;
+    root.querySelectorAll('.dq-pop').forEach(e=>e.remove());
     if(root.firstChild) morph(root,h); else root.innerHTML=h;
+    placePop(S,ME,api);
 
     if(isNew){
       peek=null;
@@ -440,7 +458,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
       if(ev.k==='over'){SFX.ding();if(S.winner===ME)SFX.reward()}
       else if(ev.k==='last')api.toast('Vòng cuối');
       else if(ev.k==='noble')api.toast(api.esc(S.seats[ev.seat].name)+' · '+DQ.NOBLE_NAMES[ev.id]+' +3 điểm');
-      else if(S.log[0]&&S.phase==='play'&&S.step!=='discard'&&matchMedia('(max-width:999px), (orientation:landscape) and (max-height:540px)').matches)api.toast(api.esc(S.log[0]));
+      else if(S.log[0]&&S.phase==='play'&&S.step!=='discard'&&matchMedia('(max-width:999px), (orientation:landscape) and (max-height:500px)').matches)api.toast(api.esc(S.log[0]));
       if(S.phase==='play'&&S.turn===ME&&ev.k!=='ret'&&SFX.hiss)SFX.hiss();
     }
   }
