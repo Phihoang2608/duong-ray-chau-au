@@ -71,8 +71,8 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="../../core/cards.js"></script>
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
-<script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv14"></script>
+<script src="art.js?v=nw2"></script>
+<script src="ui.js?v=rv16"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1187,6 +1187,15 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
      const space=bottom-scrollY-box.top-18-(el===side?reserve:0);
      const pad=el===side&&ft&&getComputedStyle(ft).position==='absolute'?ft.offsetHeight+10:0;
+     // máy tính: khung người chơi tự giãn/co cho vừa khít cột (không để thừa chỗ)
+     if(pad){
+       const pls=[...side.querySelectorAll('.players>.pl')].map(x=>x.getBoundingClientRect());
+       const inner=pls.length?Math.max(...pls.map(x=>x.bottom))-Math.min(...pls.map(x=>x.top))+4:box.height-pad;
+       const room=r.getBoundingClientRect().bottom-14-box.top-pad;
+       const grow=Math.max(.15,Math.min(1.7,room/Math.max(1,inner),box.width/575));
+       r.style.setProperty('--side-fit',(Math.floor(grow*97)/100).toFixed(2));
+       continue;
+     }
      const ratio=Math.min(1,(space-pad)/Math.max(1,box.height-pad),box.width/Math.max(1,el.scrollWidth));
      if(ratio<1)r.style.setProperty(el===w?'--board-fit':'--side-fit',Math.max(.15,ratio*.98));
    }
@@ -1545,12 +1554,15 @@ html body:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-crea
 html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
 #dq{position:relative}
 #dq{background:#2a0d15!important}
-#dq::before{opacity:.3!important;filter:blur(1.2px)!important}
+#dq::before{opacity:.3!important;filter:blur(1.2px)!important;inset:0!important}
 #dq .xlog,#dq .bank small,#dq .tbadge{display:none!important}
 #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
 #dq .dqwrap{align-items:start!important}
+#dq .cnm{display:none}
+#dq .dq-last b{color:#ffd98a}
+#dq .dq-last svg{vertical-align:middle}
 #dq .dq-last{font:14px/1.25 "Times New Roman",Times,serif;color:#d9c08c;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:17px}
-#dq .side{padding-bottom:calc((var(--dq-fh,92px) + 10px)/var(--side-fit,1))!important;box-sizing:border-box;width:calc(100%/var(--side-fit,1))!important;max-width:calc(620px/var(--side-fit,1))!important}
+#dq .side{padding-bottom:calc((var(--dq-fh,92px) + 10px)/var(--side-fit,1))!important;box-sizing:border-box;width:100%!important;max-width:none!important}
 #dq .players>.pl[data-p]{cursor:pointer}
 /* ô Thẻ dự trữ rộng hơn + ô Quý tộc đã mời */
 html body #dq .players .pl>.rsvw{display:grid!important;grid-template-columns:auto auto!important;grid-template-rows:auto auto!important;gap:5px 9px!important;align-items:center!important;justify-items:center!important;padding-left:9px!important}
@@ -1560,20 +1572,37 @@ html body #dq .players .pl .rsv :is(.rslot,.rcd,.dqc){width:var(--rs-w,54px)!imp
 html body #dq .players .pl .claimed{display:grid!important;grid-area:1/2/3/3;grid-template-rows:auto 1fr;gap:5px;justify-items:center;align-self:stretch;min-width:calc(var(--rs-w,54px)*1.3);padding-left:9px;border-left:1px solid rgba(233,196,106,.45)}
 html body #dq .players .pl .claimed>span{font:italic bold 12px "Times New Roman",serif;color:#f3d98b;letter-spacing:.03em;white-space:nowrap}
 html body #dq .players .pl.turn .claimed>span{font-size:13.5px}
-#dq .portraits{display:flex;align-items:center;justify-content:center;min-width:0;color:#ffffff59;font-size:18px}
+#dq .portraits{display:flex;align-items:center;justify-content:center;min-width:0;color:#ffffff59;font-size:18px;height:calc(var(--rs-w,54px)*1.4);overflow:hidden}
+html body #dq .players .pl .rsv{height:calc(var(--rs-w,54px)*1.4);align-items:center}
+html.dqingame,html.dqingame body.ingame{overflow:hidden!important}
 #dq .portraits>span{display:block;width:calc(var(--rs-w,54px)*1.15);aspect-ratio:1;flex:none}
 #dq .portraits>span+span{margin-left:calc(var(--rs-w,54px)*-.62)}
 #dq .portraits :is(svg,img){width:100%!important;height:100%!important;display:block}
 #dq .players .pl :is(.ft,.mebadge){display:none!important}
 #dq .players .pl .ph>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1300px){#dq{--rs-w:44px}}
+@media(max-width:1500px){#dq{--rs-w:46px}}
+@media(max-width:1300px){#dq{--rs-w:42px}}
+/* ván 2 người: khung cao hơn, thẻ dự trữ + quý tộc xuống hàng dưới và to ra để không thừa chỗ */
+@media(min-height:760px){
+html body #dq .players:not(:has(>.pl:nth-child(3)))>.pl{grid-template-columns:auto minmax(0,1fr)!important;--rs-w:70px}
+html body #dq .players:not(:has(>.pl:nth-child(3)))>.pl>.rsvw{grid-column:1/-1!important;grid-row:2!important;grid-template-columns:auto auto!important;justify-content:space-evenly!important;gap:6px 18px!important;border-left:0!important;border-image:none!important;border-top:1px solid rgba(233,196,106,.4)!important;margin:8px 0 0!important;padding:8px 0 2px!important;align-self:auto!important}
+html body #dq .players:not(:has(>.pl:nth-child(3)))>.pl .rsv{gap:10px!important}
+}
 #dq .dq-footer{position:absolute;left:var(--dq-sx,auto);right:var(--dq-sr,14px);bottom:12px;box-sizing:border-box;padding:10px 12px 8px;display:grid;gap:6px;justify-items:center;
  border:1px solid #c9a24a80;border-radius:12px;background:linear-gradient(180deg,#3b121acc,#22090ee6);z-index:5}
-#dq .dq-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:44px}
+#dq .dq-footer{height:126px;grid-template-rows:48px 24px 20px;align-content:center;overflow:hidden}
+#dq .dq-actions{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:10px;height:48px}
+/* màn hình tĩnh: người đang đi chỉ sáng viền, không phóng to, không nhấp nháy */
+html body #dq .players>.pl.act{outline:3px solid #ffd27a;outline-offset:-3px;box-shadow:0 0 14px #ffc85a66!important;animation:none!important}
+html body #dq .players>.pl,html body #dq .players>.pl *{animation:none!important;transition:none!important}
+html body #dq .players .pl :is(.retcap,.ovl){display:none!important}
+html body #dq .players .pl .g3tok .gtk[data-ret]{outline:2px solid #ff7979;outline-offset:1px;border-radius:50%;cursor:pointer}
+html body #dq .players .pl .g3tok .gtk[data-ret]::after{content:none!important}
 #dq .dq-actions strong{font:700 17px "Times New Roman",Times,serif;color:#ffd98a}
 #dq .dq-note{font:16px/1.3 "Times New Roman",Times,serif;color:#f3e2bb;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dq .dq-note :is(span,svg){vertical-align:middle;display:inline-flex;align-items:center;gap:2px;margin-inline:2px}
 #dq .bank .tok.on,#dq .dqc.pk,#dq .deck.pk{outline:3px solid #ffd383;outline-offset:-2px}
+html body #dq .dqc.pk,html body #dq .deck.pk,html body #dq .deck.pk>svg,html body #dq .bank .tok.on{transform:none!important;animation:none!important}
 #dq-info{font-family:"Times New Roman",Times,serif!important;background:#33111a!important;border:1px solid #c9a24a80!important;font-size:15px!important}
 </style>
 <script>

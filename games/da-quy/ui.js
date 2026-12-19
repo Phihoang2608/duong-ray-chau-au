@@ -173,6 +173,8 @@ const DQUI=(()=>{
     ],130,445,false);
     covered.set(card,reveal);
   }
+  // máy tính: khung người đang đi KHÔNG đổi kích thước (lớp 'act' chỉ tô viền), điện thoại giữ lớp 'turn'
+  const DESK=()=>matchMedia('(min-width:1000px) and (min-height:541px)').matches;
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
   function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
   addEventListener('resize',()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); });
@@ -366,6 +368,16 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if(S.last&&S.phase==='play')note='Vòng cuối · '+note;
     return {actions,note};
   }
+  // dòng thông tin: bấm vào lá bài thì hiện tên, cấp, điểm, đá thưởng; không thì hiện nước đi gần nhất
+  let peek=null;
+  function lastLine(S,api){
+    if(peek!=null){
+      if(peek.deck)return 'Thẻ úp · '+LVN[peek.deck];
+      const c=DQ.CARDS[peek.cid];
+      if(c)return '<b>'+api.esc(A.jewelName(peek.cid))+'</b> · '+LVN[c.lv]+' · '+(c.pts?c.pts+' điểm':'0 điểm')+' · giảm giá '+A.gemSVG(c.col,16,c.col)+' '+DQ_COL[c.col];
+    }
+    return S.log[0]?logH(S.log[0],api):'';
+  }
   function updateSelection(S,ME,api){
     const footer=root.querySelector('.dq-footer');
     if(!footer||S.phase!=='play'||S.turn!==ME||S.step!=='main'){render(S,ME,api);return}
@@ -383,6 +395,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     });
     morph(footer.querySelector('.dq-actions'),actions);
     morph(footer.querySelector('.dq-note'),note);
+    const last=footer.querySelector('.dq-last'); if(last) morph(last,lastLine(S,api));
   }
   function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
     if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); }
@@ -408,17 +421,18 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     h+=`<div class="side"><div class="players">${S.seats.map((p,i)=>{ const Q=S.P[i], mine=i===ME;
         const rsv=[0,1,2].map(r=>{ const id=Q.res[r]; if(id==null) return '<div class="rslot"></div>';
           return mine?cardEl(id,`data-res="${r}"`,'rcd '+(pick&&pick.res===r?'pk ':'')+(DQ.payPlan(P,DQ.CARDS[id])?'can':'')):`<div class="rcd rb" title="Thẻ giữ chỗ cấp ${DQ.CARDS[id].lv}">${A.back(DQ.CARDS[id].lv)}</div>`; }).join('');
-        return `<div class="pl ${S.turn===i&&S.phase==='play'?'turn':''} ${mine?'me':''} ${S.phase==='over'&&S.winner===i?'win':''}" data-p="${i}" style="--pc:${PCOL[i]}">
+        return `<div class="pl ${S.turn===i&&S.phase==='play'?(DESK()?'act':'turn'):''} ${mine?'me':''} ${S.phase==='over'&&S.winner===i?'win':''}" data-p="${i}" style="--pc:${PCOL[i]}">
         ${S.turn===i&&S.phase==='play'?`<i class="tbadge">${mine?'Lượt của bạn':'Đang đi'}</i>`:''}${S.turn===i&&S.step==='discard'&&S.phase==='play'?'<i class="ovl">Quá tải!</i>':''}<div class="bagw ${DQ.tot(Q.tok)>10?'over':''}" title="Túi đá ${PCN[i]}">${A.bag(PCOL[i],DQ.tot(Q.tok))}</div><div class="pcn">
         <div class="ph">${api.avatar(p.name,i)}<b>${api.esc(p.name)}</b>${mine?'<span class="mebadge">BẠN</span>':''}${S.turn===i&&S.phase==='play'?`<span class="tmr">${clockSVG(Math.min(60,Math.max(0,(t-S.turnAt)/1000)).toFixed(2),0)}<b class="tms">${Math.max(0,60-Math.floor((t-S.turnAt)/1000))}<small>giây</small></b></span>`:''}<span class="pts" title="${Q.pts} điểm uy tín"><b>${Q.pts}</b></span></div>
         <div class="gr3"><div class="g3row g3tok"><i class="g3l" data-s="Đá" title="Số đá quý đang có trong túi">Đá đang có</i><div class="g3c">${[0,1,2,3,4,5].map(c=>`<span class="gtk ${Q.tok[c]?'':'z'}" ${mine&&S.step==='discard'&&my&&Q.tok[c]?`data-ret="${c}"`:''} title="${Q.tok[c]} ${DQ_COL[c]}">${A.gemSVG(c,26,c)}<b>${Q.tok[c]}</b></span>`).join('')}</div></div><div class="g3row g3bon"><i class="g3l" data-s="Giảm" title="Mỗi thẻ đã mua giảm 1 viên cùng màu khi mua thẻ khác">Thẻ giảm giá</i><div class="g3c">${[0,1,2,3,4].map(c=>`<span class="gb ${(WOB[i+'_'+c]||0)>Date.now()?'wob':''}" data-bc="${c}" title="Giảm ${Q.bonus[c]} ${DQ_COL[c]} khi mua thẻ"><span class="sq sq${c} ${Q.bonus[c]?'':'z'}">${Q.bonus[c]}</span></span>`).join('')}<span class="gb gbx"></span></div></div>${mine&&my&&S.step==='discard'?`<div class="retcap">👆 Túi quá tải — bấm vào viên đá có <b>vòng đỏ</b> để trả lại · còn phải trả <b>${DQ.tot(Q.tok)-10}</b> viên</div>`:''}</div>
         ${Q.nobles.length?`<div class="ft">👑 ${Q.nobles.map(id=>DQ.NOBLE_NAMES[id]).join(', ')}</div>`:''}</div>
         <div class="rsvw"><i class="rsvh">Thẻ dự trữ <b>${Q.res.length}/3</b></i><div class="rsv" title="Thẻ giữ chỗ (tối đa 3)">${rsv}</div><div class="claimed" hidden><span>Quý tộc</span><div class="portraits">${Q.nobles.map(id=>`<span title="${api.esc(DQ.NOBLE_NAMES[id])}">${A.noble(id)}</span>`).join("")||"—"}</div></div></div></div>`; }).join('')}</div>
       <div class="xlog"><button class="hbtn" data-hist="1">📜 Lịch sử</button>${S.log.slice(0,4).map(l=>`<div>${logH(l,api)}</div>`).join('')}</div></div></div>`;
-    h+=`<div class="dq-footer"><div class="dq-actions">${actions}</div><div class="dq-note" role="status">${note}</div><div class="dq-last">${S.log[0]?logH(S.log[0],api):''}</div></div>`;
+    h+=`<div class="dq-footer"><div class="dq-actions">${actions}</div><div class="dq-note" role="status">${note}</div><div class="dq-last">${lastLine(S,api)}</div></div>`;
     if(root.firstChild) morph(root,h); else root.innerHTML=h;
 
     if(isNew){
+      peek=null;
       playMotion(motion);
       lastEv=ev.n;
       if(ev.k==='take'||ev.k==='ret')GS.take(ev.k==='take'?ev.g.length:1);
@@ -448,11 +462,13 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
       const np = d.deck?{deck:+d.deck}:d.res!=null?{res:+d.res}:{lv:+d.lv,i:+d.i};
       const isTouch = matchMedia('(pointer:coarse)').matches;
       if (!isTouch && pick && JSON.stringify(pick)===JSON.stringify(np) && my && !np.deck){ const cid=np.res!=null?S.P[ME].res[np.res]:S.board[np.lv][np.i]; if(DQ.payPlan(S.P[ME],DQ.CARDS[cid])){ api.act(np.res!=null?{t:'buy',res:np.res}:{t:'buy',lv:np.lv,i:np.i}); pick=null; return; } }
+      { const pk=np.deck?{deck:np.deck}:{cid:np.res!=null?(S.P[ME]?S.P[ME].res[np.res]:null):S.board[np.lv][np.i]};
+        peek=(peek&&JSON.stringify(peek)===JSON.stringify(pk))?null:pk; }
       pick = (pick && JSON.stringify(pick)===JSON.stringify(np)) ? null : np;
       sel=[]; SFX.pop(); updateSelection(S,ME,api); return; }
     const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; SFX.pop(); const a=b.dataset.a;
     if (a==='clrsel'){ sel=[]; updateSelection(S,ME,api); return; }
-    if (a==='cancel'){ pick=null; updateSelection(S,ME,api); return; }
+    if (a==='cancel'){ pick=null; peek=null; updateSelection(S,ME,api); return; }
     if (a==='again'){ api.rematch(); return; }
     if (a==='review'){ showReview(window.__S,api); return; }
     if (a==='victory'){ showVictory(window.__S,ME_,api,true); return; }
