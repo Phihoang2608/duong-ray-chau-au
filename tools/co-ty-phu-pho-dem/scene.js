@@ -10,7 +10,7 @@ export const cellGeo=i=>{ const p=pos(i), ci=p[1]-1, ri=p[0]-1; return {x:SS(ci)
 const KIND=['go','p','chest','p','tax','r','p','chance','p','p','jail','p','ue','p','p','r','p','chest','p','p','park','p','chance','p','p','r','p','p','uw','p','gojail','p','p','chest','p','r','chance','p','tax','p'];
 const GRP={1:'brown',3:'brown',6:'lblue',8:'lblue',9:'lblue',11:'pink',13:'pink',14:'pink',16:'orange',18:'orange',19:'orange',21:'red',23:'red',24:'red',26:'yellow',27:'yellow',29:'yellow',31:'green',32:'green',34:'green',37:'dblue',39:'dblue'};
 const COL={brown:'#9a6240',lblue:'#7fcdf2',pink:'#e7479f',orange:'#f58a26',red:'#e0352f',yellow:'#f6d21c',green:'#1fa55a',dblue:'#2c5fd6',r:'#454a5e',u:'#8f96a8'};
-export const TH=.08, G=-.62;
+export const TH=.08, G=-.30;
 const FAR=[-.17,-.17];
 
 function texCanvas(S,fn){ const cv=document.createElement('canvas'); cv.width=cv.height=S; fn(cv.getContext('2d'),S); const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
@@ -77,7 +77,7 @@ function propWater(){ const b=new B(); [[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]].for
 
 /* ---------- công viên giữa bàn ---------- */
 function parkTex(){ return texCanvas(2048,(q,S)=>{ const u=S/9; const R=(a,b)=>a+rnd()*(b-a);
-  const g=q.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75); g.addColorStop(0,'#2f8452'); g.addColorStop(1,'#226640'); q.fillStyle=g; q.fillRect(0,0,S,S);
+  const g=q.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75); g.addColorStop(0,'#3a9c5e'); g.addColorStop(1,'#2a7a48'); q.fillStyle=g; q.fillRect(0,0,S,S);
   for(let i=0;i<2600;i++){ q.fillStyle=pick(['rgba(60,150,85,.22)','rgba(22,84,52,.24)','rgba(110,185,100,.1)']); const r=R(6,26); q.beginPath(); q.ellipse(R(0,S),R(0,S),r,r*.6,R(0,3),0,7); q.fill(); }
   /* viền */
   q.strokeStyle='#d9c79e'; q.lineWidth=u*.16; q.strokeRect(u*.08,u*.08,S-u*.16,S-u*.16);
@@ -109,9 +109,9 @@ function lotus(b,x,z){ b.cyl(.09,.09,.012,'#2f8a50',x,.035,z,12); if(rnd()<.6){ 
 
 /* ---------- bàn cờ ---------- */
 export function buildBoard(){ setSeed(7); const b=new B();
-  /* bệ + mặt bàn sơn mài */
-  b.rbox(13.1,.16,13.1,'#585f7a',0,G,0,.06); b.rbox(12.55,.2,12.55,'#6a7190',0,G+.1,0,.06);
-  b.rbox(12.02,.5,12.02,M('#5b2620',{roughness:.35}),0,-.5,0,.1);
+  /* bệ mỏng (bậc thấp): mặt trên gỗ đỏ ngang mặt bàn (y=0), nền xám bên dưới */
+  b.rbox(12.4,.16,12.4,M('#5b2620',{roughness:.35}),0,-.16,0,.06);
+  b.rbox(13.0,.16,13.0,'#6a7190',0,-.30,0,.05);
   const RIM=TU/2-DU; [[0,RIM+DU*.5,12.0,.07],[0,-(RIM+DU*.5),12.0,.07],[RIM+DU*.5,0,.07,12.0],[-(RIM+DU*.5),0,.07,12.0]].forEach(([x,z,w,d])=>b.box(w,.02,d,GOLD(),x,-.008,z));
   b.box(TU-.7,.02,TU-.7,'#2a1512',0,-.012,0);
   /* 40 ô: dài theo chiều vào trong, góc to */
@@ -146,7 +146,7 @@ export function buildBoard(){ setSeed(7); const b=new B();
   return b; }
 
 /* ---------- phố đêm quanh bàn ---------- */
-function paveTex(){ const t=texCanvas(1024,(q,S)=>{ q.fillStyle='#4a2630'; q.fillRect(0,0,S,S); const n=8, u=S/n; for(let r=0;r<n;r++) for(let c=0;c<n*2;c++){ const off=(r%2)*u/4; q.fillStyle=pick(['#502b35','#4a2932','#562f3a','#48272f','#522d37']); q.fillRect(c*u/2+off-u/2+2,r*u+2,u/2-4,u-4); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,18); return t; }
+function paveTex(){ const t=texCanvas(1024,(q,S)=>{ q.fillStyle='#3a1d26'; q.fillRect(0,0,S,S); const n=8, u=S/n; for(let r=0;r<n;r++) for(let c=0;c<n*2;c++){ const off=(r%2)*u/4; q.fillStyle=pick(['#3e2029','#3a1e26','#44232d','#381c24','#40212a']); q.fillRect(c*u/2+off-u/2+2,r*u+2,u/2-4,u-4); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(26,18); return t; }
 function boat(c1='#5a3a22'){ const b=new B(); const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,6.283,Math.PI/2,Math.PI/2),M(c1,{side:THREE.DoubleSide})); h.scale.set(.95,.3,.34); b.add(h,0,.24,0); b.box(1.3,.03,.44,'#7a5232',0,.2,0);
   const cv=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.6,16,1,true,0,Math.PI),M('#8a6a3c',{side:THREE.DoubleSide})); cv.rotation.z=Math.PI/2; cv.rotation.y=Math.PI/2; b.add(cv,-.05,.22,0);
   b.cyl(.012,.012,.5,'#3a2114',.7,.2,0,6); lantern(b,.7,.62,0,'#ff5340',.7); lantern(b,-.5,.5,.0,'#ffae2b',.55); b.pool(0,.02,.6,'#ff9a4a',1.4,.3); return b; }
