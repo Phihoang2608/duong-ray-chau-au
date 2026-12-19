@@ -138,26 +138,24 @@ const DQUI=(()=>{
   }
   function playMotion(m){
     if(!m)return;
+    if(flights.size)clearFlights();
     const player=root.querySelector('.pl[data-p="'+m.seat+'"]');if(!player)return;
     if(m.kind==='take'){
       const bag=player.querySelector('.bag')?.getBoundingClientRect();
       const gems=player.querySelectorAll('.g3tok .gtk');
-      m.g.forEach((c,i)=>{
+      const paths=m.g.map(c=>{
         const src=rectOf('[data-tok="'+c+'"]'),dst=bag?.width?bag:gems[c]?.getBoundingClientRect();
         const size=Math.min(42,Math.max(24,(src?.width||36)*.78));
-        travel(A.gemSVG(c,40,c),src,dst,size,size,.53,390,i*68,i%2?12:-12);
-      });return;
+        return {src,dst,size,c};
+      });
+      paths.forEach(({src,dst,size,c},i)=>travel(A.gemSVG(c,40,c),src,dst,size,size,.53,340,i*52,i%2?10:-10));
+      return;
     }
     const dest=player.querySelector('[data-bc="'+DQ.CARDS[m.id].col+'"]')?.getBoundingClientRect();
-    travel(A.card(m.id),m.from,dest?.width?dest:player.getBoundingClientRect(),m.from.width,m.from.height,.22,405,0,-5);
-    if(m.lv==null)return;
-    const card=root.querySelector('[data-lv="'+m.lv+'"][data-i="'+m.i+'"]');
-    const deck=rectOf('[data-deck="'+m.lv+'"]');
-    if(!card||!deck?.width||Number(card.dataset.cid)===m.id)return;
-    const r=card.getBoundingClientRect();if(!r.width)return;
-    const gap=transfer('',r.width,r.height);
-    Object.assign(gap.style,{transform:'translate3d('+r.left+'px,'+r.top+'px,0)',border:'1px dashed #e9ca863e',borderRadius:'7px',background:'#ffffff06',zIndex:'43'});
-    moving(gap,[{opacity:1},{opacity:1,offset:.72},{opacity:0}],510);
+    const card=m.lv==null?null:root.querySelector('[data-lv="'+m.lv+'"][data-i="'+m.i+'"]');
+    const deck=card&&rectOf('[data-deck="'+m.lv+'"]'),r=card?.getBoundingClientRect();
+    travel(A.card(m.id),m.from,dest?.width?dest:player.getBoundingClientRect(),m.from.width,m.from.height,.22,355,0,-5);
+    if(!card||!deck?.width||Number(card.dataset.cid)===m.id||!r.width)return;
     const back=transfer(A.back(+m.lv),r.width,r.height);
     const dx=deck.left+deck.width/2-r.width/2,dy=deck.top+deck.height/2-r.height/2;
     const pos=(x,y,rot,scale)=>'translate3d('+x+'px,'+y+'px,0) perspective(560px) rotateY('+rot+'deg) scale('+scale+')';
@@ -166,10 +164,14 @@ const DQUI=(()=>{
       {opacity:1,offset:.1,transform:pos(dx,dy,0,.83),easing:'cubic-bezier(.22,.65,.3,1)'},
       {opacity:1,offset:.67,transform:pos(r.left,r.top,0,1),easing:'ease-in'},
       {opacity:1,transform:pos(r.left,r.top,90,1)}
-    ],300,245);
-    const face=transfer(A.card(Number(card.dataset.cid)),r.width,r.height);
-    moving(face,[{opacity:0,transform:pos(r.left,r.top,-90,1),easing:'ease-out'},{opacity:1,offset:.15,transform:pos(r.left,r.top,-68,1),easing:'ease-out'},{opacity:1,transform:pos(r.left,r.top,0,1)}],145,545);
-    covered.set(card,moving(card,[{opacity:0},{opacity:0}],690,0,false));
+    ],255,190);
+    // Flip the existing market card. Keep its grid cell occupied throughout.
+    const reveal=moving(card,[
+      {opacity:0,transform:'perspective(560px) rotateY(-90deg)'},
+      {opacity:1,offset:.14,transform:'perspective(560px) rotateY(-71deg)',easing:'ease-out'},
+      {opacity:1,transform:'perspective(560px) rotateY(0deg)'}
+    ],130,445,false);
+    covered.set(card,reveal);
   }
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
   function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
@@ -341,25 +343,8 @@ ${ticks}${rn}
   function ensureHdr(){ if(document.getElementById('dq-hist')) return; const snd=document.getElementById('tb-sound'); if(!snd) return; const b=document.createElement('button'); b.className='tbtn'; b.id='dq-hist'; b.textContent='📜 Lịch sử'; b.onclick=showHist; snd.parentNode.insertBefore(b,snd); const fx=document.createElement('button'); fx.className='tbtn'; fx.id='dq-fx'; fx.textContent=FXN[fxMode()]; fx.onclick=cycleFx; snd.parentNode.insertBefore(fx,b); const ap=document.createElement('button'); ap.className='tbtn'; ap.id='dq-app'; ap.setAttribute('data-pbg-app',''); ap.textContent='📲 Tải app'; ap.onclick=()=>window.PBG&&PBG.install(); snd.parentNode.insertBefore(ap,b); const ac=document.createElement('button'); ac.className='tbtn'; ac.id='dq-acc'; ac.textContent='👤 Tài khoản'; ac.onclick=()=>{ if(window.PBG) (PBG.user?PBG.open():PBG.login()); }; snd.parentNode.insertBefore(ac,b); const f=document.createElement('button'); f.className='tbtn'; f.id='dq-fs'; f.textContent='⛶ Toàn màn hình'; f.onclick=toggleFS; snd.parentNode.insertBefore(f,b); }
   const PREV=[];
   function ting(){ if(SFX.cue&&SFX.cue('ding'))return; if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); }
-  function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
-    if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); }
-
-    fit(); const t=api.now(), my=S.phase==='play'&&S.turn===ME, P=ME>=0?S.P[ME]:null;
-    if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
-    if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv;
-    const motion=prepareMotion(S,ev,isNew);
-    const newIds=[]; [1,2,3].forEach(lv=>S.board[lv].forEach(id=>{ if(id!=null&&!seen.has(id)){ seen.add(id); if(!first) newIds.push(id); } })); first=false;
-    let h=`<div class="dqtools"><b class="dqttl">Thương Nhân Đá Quý</b><a href="../../index.html" title="Menu trò chơi">🏠</a><button data-tool="chat" class="dqchatb" title="Trò chuyện trong phòng">💬<i class="dqcu"></i></button><button data-tool="fx" title="Đổi mức hiệu ứng (Đầy đủ / Nhẹ / Tắt)">${fxMode()==='full'?'✨':fxMode()==='lite'?'🌙':'⚡'}</button><button data-tool="app" data-pbg-app title="Tải game thành app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button></div><div class="dqwrap"><div class="dqboard"><div class="nobles">${S.nobles.map(id=>`<div class="dqn" data-nb="${id}" title="${DQ.NOBLE_NAMES[id]}">${A.noble(id)}</div>`).join('')}</div>`;
-    [3,2,1].forEach(lv=>{ h+=`<div class="row"><div class="deck ${pick&&pick.deck===lv?'pk':''} ${S.decks[lv].length?'':'empty'}" data-deck="${lv}" title="Giữ chỗ 1 thẻ úp">${A.back(lv)}${S.decks[lv].length<5?`<div class="dlow">${S.decks[lv].length?'còn '+S.decks[lv].length:'hết'}</div>`:''}</div>`;
-      S.board[lv].forEach((id,i)=>{ h+= id==null?'<div class="dqc empty"></div>':cardEl(id,`data-lv="${lv}" data-i="${i}"`,(newIds.includes(id)?'deal ':'')+(pick&&pick.lv===lv&&pick.i===i?'pk ':'')+(P&&DQ.payPlan(P,DQ.CARDS[id])?'can':'')); });
-      h+=`</div>`; });
-    const gemTok=c=>`<div class="tok ${sel.includes(c)?'on':''} ${c===5?'gold':''}" data-tok="${c}" title="${DQ_COL[c]}">${A.floatGem(c,S.bank[c])}<span>${S.bank[c]}</span><em class="gn">${GN[c]}</em>${sel.filter(x=>x===c).length>1?'<i>×2</i>':''}</div>`;
-
-    h+=`</div><div class="bank"><div class="bt">Ngân khố</div><div class="gems">${[0,1,2,3,4].map(gemTok).join('')}</div>
-
-
-      <small>3 màu khác nhau, hoặc 2 viên cùng màu (còn từ 4).</small>
-      <div class="goldbox"><div class="bt">Vàng</div>${gemTok(5)}<small>Nhận khi giữ chỗ thẻ</small></div></div>`;
+  function controls(S,ME,api){
+    const my=S.phase==='play'&&S.turn===ME,P=S.P[ME];
     let note=my?'Chọn đá hoặc chọn thẻ để mua, giữ chỗ':'Lượt của '+api.esc(S.seats[S.turn]?.name||'');
     let actions=`<button class="tbtn pri" data-a="take" ${my&&S.step==='main'&&validTake(S)?'':'disabled'}>Lấy đá${sel.length?' · '+sel.length:''}</button>
       <button class="tbtn" data-a="clrsel" ${sel.length?'':'disabled'}>Bỏ chọn</button>`;
@@ -379,6 +364,46 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
         '<button class="tbtn" data-a="cancel">Hủy</button>';
     }else if(sel.length)note='Đã chọn '+sel.map(c=>A.gemSVG(c,17,c)).join('');
     if(S.last&&S.phase==='play')note='Vòng cuối · '+note;
+    return {actions,note};
+  }
+  function updateSelection(S,ME,api){
+    const footer=root.querySelector('.dq-footer');
+    if(!footer||S.phase!=='play'||S.turn!==ME||S.step!=='main'){render(S,ME,api);return}
+    const {actions,note}=controls(S,ME,api);
+    const selected=pick&&(pick.deck?'[data-deck="'+pick.deck+'"]':pick.res!=null?'[data-res="'+pick.res+'"]':'[data-lv="'+pick.lv+'"][data-i="'+pick.i+'"]');
+    root.querySelectorAll('.pk').forEach(el=>el.classList.remove('pk'));
+    if(selected)root.querySelector(selected)?.classList.add('pk');
+    root.querySelectorAll('[data-tok]').forEach(el=>{
+      const c=+el.dataset.tok;
+      el.classList.toggle('on',sel.includes(c));
+      const badge=el.querySelector(':scope > i');
+      if(sel.length===2&&sel[0]===c&&sel[1]===c){
+        if(!badge){const x=document.createElement('i');x.textContent='×2';el.appendChild(x)}
+      }else badge?.remove();
+    });
+    morph(footer.querySelector('.dq-actions'),actions);
+    morph(footer.querySelector('.dq-note'),note);
+  }
+  function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
+    if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); }
+
+    fit(); const t=api.now(), my=S.phase==='play'&&S.turn===ME, P=ME>=0?S.P[ME]:null;
+    if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
+    if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv;
+    const motion=prepareMotion(S,ev,isNew);
+    const newIds=[]; [1,2,3].forEach(lv=>S.board[lv].forEach(id=>{ if(id!=null&&!seen.has(id)){ seen.add(id); if(!first) newIds.push(id); } })); first=false;
+    let h=`<div class="dqtools"><b class="dqttl">Thương Nhân Đá Quý</b><a href="../../index.html" title="Menu trò chơi">🏠</a><button data-tool="chat" class="dqchatb" title="Trò chuyện trong phòng">💬<i class="dqcu"></i></button><button data-tool="fx" title="Đổi mức hiệu ứng (Đầy đủ / Nhẹ / Tắt)">${fxMode()==='full'?'✨':fxMode()==='lite'?'🌙':'⚡'}</button><button data-tool="app" data-pbg-app title="Tải game thành app">📲</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">👤</button><button data-tool="fs" title="Toàn màn hình">⛶</button><button data-hist="1" title="Lịch sử">📜</button><button data-tool="snd" title="Âm thanh">${SFX.on===false?'🔇':'🔊'}</button><button data-tool="rules" title="Luật chơi">📖</button></div><div class="dqwrap"><div class="dqboard"><div class="nobles">${S.nobles.map(id=>`<div class="dqn" data-nb="${id}" title="${DQ.NOBLE_NAMES[id]}">${A.noble(id)}</div>`).join('')}</div>`;
+    [3,2,1].forEach(lv=>{ h+=`<div class="row"><div class="deck ${pick&&pick.deck===lv?'pk':''} ${S.decks[lv].length?'':'empty'}" data-deck="${lv}" title="Giữ chỗ 1 thẻ úp">${A.back(lv)}${S.decks[lv].length<5?`<div class="dlow">${S.decks[lv].length?'còn '+S.decks[lv].length:'hết'}</div>`:''}</div>`;
+      S.board[lv].forEach((id,i)=>{ h+= id==null?'<div class="dqc empty"></div>':cardEl(id,`data-lv="${lv}" data-i="${i}"`,(newIds.includes(id)?'deal ':'')+(pick&&pick.lv===lv&&pick.i===i?'pk ':'')+(P&&DQ.payPlan(P,DQ.CARDS[id])?'can':'')); });
+      h+=`</div>`; });
+    const gemTok=c=>`<div class="tok ${sel.includes(c)?'on':''} ${c===5?'gold':''}" data-tok="${c}" title="${DQ_COL[c]}">${A.floatGem(c,S.bank[c])}<span>${S.bank[c]}</span><em class="gn">${GN[c]}</em>${sel.filter(x=>x===c).length>1?'<i>×2</i>':''}</div>`;
+
+    h+=`</div><div class="bank"><div class="bt">Ngân khố</div><div class="gems">${[0,1,2,3,4].map(gemTok).join('')}</div>
+
+
+      <small>3 màu khác nhau, hoặc 2 viên cùng màu (còn từ 4).</small>
+      <div class="goldbox"><div class="bt">Vàng</div>${gemTok(5)}<small>Nhận khi giữ chỗ thẻ</small></div></div>`;
+    const {actions,note}=controls(S,ME,api);
 
     h+=`<div class="side"><div class="players">${S.seats.map((p,i)=>{ const Q=S.P[i], mine=i===ME;
         const rsv=[0,1,2].map(r=>{ const id=Q.res[r]; if(id==null) return '<div class="rslot"></div>';
@@ -406,7 +431,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     }
   }
   let lastSec=-1;
-  function syncChatBadge(){ const u=document.getElementById('tb-unread'); const n=u&&u.style.display!=='none'?u.textContent:''; document.querySelectorAll('.dqcu').forEach(e=>{ e.textContent=n; e.style.display=n?'':'none'; }); }
+  function syncChatBadge(){ const u=document.getElementById('tb-unread'); const n=u&&u.style.display!=='none'?u.textContent:''; document.querySelectorAll('.dqcu').forEach(e=>{ if(e.textContent!==n)e.textContent=n; const display=n?'':'none';if(e.style.display!==display)e.style.display=display; }); }
   setInterval(syncChatBadge,700);
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000));
     if(left===lastSec&&!S.__dirty) return; root.querySelectorAll('.ckt').forEach(e=>e.textContent=left); root.querySelectorAll('.tms').forEach(e=>{ e.firstChild.textContent=left; e.classList.toggle('low',left<=10); }); root.querySelectorAll('.ckw').forEach(w=>w.classList.toggle('low',left<=10));
@@ -417,17 +442,17 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
       else if (sel.includes(c)) sel=sel.length===2&&sel[0]===sel[1]?[]:sel.filter(x=>x!==c);
       else if (sel.length===2&&sel[0]===sel[1]) sel=[c];
       else if (sel.length<3 && S.bank[c]>0) sel.push(c);
-      pick=null; GS.pick(); render(S,ME,api); return; }
+      pick=null; GS.pick(); updateSelection(S,ME,api); return; }
     if(e.target.closest('[data-hist]')){ showHist(); return; } const tl=e.target.closest('[data-tool]'); if(tl){ const k=tl.dataset.tool; if(k==='chat'){ const cb=document.getElementById('tb-chatbtn'); if(cb) cb.click(); } else if(k==='fx'){ cycleFx(); } else if(k==='app'){ window.PBG&&PBG.install(); } else if(k==='acc'){ if(window.PBG) (PBG.user?PBG.open():PBG.login()); } else if(k==='fs') toggleFS(); else if(k==='snd'){ const sb=document.getElementById('tb-sound'); sb&&sb.click(); tl.textContent=SFX.on===false?'🔇':'🔊'; } else if(k==='rules'){ const rb=document.getElementById('tb-rules'); rb&&rb.click(); }  return; } const rt=e.target.closest('[data-ret]'); if(rt){ api.act({t:'ret',c:+rt.dataset.ret}); return; }
     const cd=e.target.closest('[data-lv],[data-res],[data-deck]'); if(cd){ const d=cd.dataset;
       const np = d.deck?{deck:+d.deck}:d.res!=null?{res:+d.res}:{lv:+d.lv,i:+d.i};
       const isTouch = matchMedia('(pointer:coarse)').matches;
       if (!isTouch && pick && JSON.stringify(pick)===JSON.stringify(np) && my && !np.deck){ const cid=np.res!=null?S.P[ME].res[np.res]:S.board[np.lv][np.i]; if(DQ.payPlan(S.P[ME],DQ.CARDS[cid])){ api.act(np.res!=null?{t:'buy',res:np.res}:{t:'buy',lv:np.lv,i:np.i}); pick=null; return; } }
       pick = (pick && JSON.stringify(pick)===JSON.stringify(np)) ? null : np;
-      sel=[]; SFX.pop(); render(S,ME,api); return; }
+      sel=[]; SFX.pop(); updateSelection(S,ME,api); return; }
     const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; SFX.pop(); const a=b.dataset.a;
-    if (a==='clrsel'){ sel=[]; render(S,ME,api); return; }
-    if (a==='cancel'){ pick=null; render(S,ME,api); return; }
+    if (a==='clrsel'){ sel=[]; updateSelection(S,ME,api); return; }
+    if (a==='cancel'){ pick=null; updateSelection(S,ME,api); return; }
     if (a==='again'){ api.rematch(); return; }
     if (a==='review'){ showReview(window.__S,api); return; }
     if (a==='victory'){ showVictory(window.__S,ME_,api,true); return; }
