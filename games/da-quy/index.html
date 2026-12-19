@@ -1211,9 +1211,14 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
      }
    }else{key='';pane='room'}
    const screen=box.closest('#tb-screen');
-   const available=Math.max(160,innerHeight-screen.getBoundingClientRect().top-scrollY-6);
+   const viewport=globalThis.visualViewport;
+   const visible=viewport&&viewport.scale===1?Math.min(innerHeight,viewport.height):innerHeight;
+   const available=Math.max(140,Math.floor(visible-screen.getBoundingClientRect().top-scrollY-4));
    screen.style.setProperty('--room-height',available+'px');
-   if(main.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return;
+   if(main.contains(document.activeElement)&&document.activeElement.matches('input,textarea')){
+     main.style.setProperty('max-height',(available-12)/(Number(main.style.zoom)||1)+'px','important');
+     return;
+   }
    main.style.removeProperty('zoom');main.style.removeProperty('max-height');
    const ratio=Math.min(1,(available-18)/Math.max(1,main.scrollHeight),main.clientWidth/Math.max(1,main.scrollWidth));
    if(ratio<1)main.style.zoom=Math.max(.8,ratio*.98);
@@ -1225,6 +1230,9 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
    new MutationObserver(changes=>{
      if(changes.some(m=>!m.target.closest?.('#l-chatls,#l-inv,.dq-switch')))queue();
    }).observe(box,{childList:true,subtree:true});
+   globalThis.visualViewport?.addEventListener('resize',queue);
+   const head=document.querySelector('header.tb-top');
+   if(head&&globalThis.ResizeObserver)new ResizeObserver(queue).observe(head);
    box.addEventListener('focusout',queue);addEventListener('resize',queue);
    addEventListener('fullscreenchange',queue);document.fonts.ready.then(queue);queue();
  }
@@ -1269,6 +1277,47 @@ html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
    border-radius:50%!important;aspect-ratio:1;box-sizing:border-box
  }
  html body #dq .dqtools :is(button,a){height:auto!important;align-self:center;aspect-ratio:1}
+}
+</style>
+<style id="dq-entry">
+html:has(body:not(.ingame) #tb-screen),html body:not(.ingame):has(#tb-screen){
+ margin:0!important;padding:0!important;min-height:0!important;background:#141318!important;overscroll-behavior-y:none;color-scheme:dark
+}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero){min-height:0!important;padding:4px 10px!important;margin:0!important;height:var(--room-height,calc(100dvh - 60px));box-sizing:border-box}
+html body:not(.ingame) #tb-screen #tb-box.tb-panel,
+html body:not(.ingame) #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.br-sec,.tb-lobby,.tb-chatw){
+ background:#141318!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;outline:0!important
+}
+html body:not(.ingame) #tb-screen #tb-box.tb-panel::before,html body:not(.ingame) #tb-screen #tb-box.tb-panel::after{content:none!important;display:none!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .hr-main{padding:6px!important;overscroll-behavior:contain}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.tb-bots,.tb-share,.tb-inv,.tb-lchat,select,input,.bc,.tbtn,.br-seg button,.br-cnt button){border:0!important;box-shadow:none!important}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seat,.tb-pc,.tb-bots,.tb-share,.tb-inv,.tb-lchat){background:#222129!important}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(input,select){background:#302e38!important;color:#fafafa!important}
+html body:not(.ingame) #tb-screen #tb-box.hero :is(input,select,button):focus-visible{outline:2px solid #f0c77b!important;outline-offset:-2px}
+html body:not(.ingame) #tb-screen #tb-box.hero .br-sec{padding:4px 0!important;margin:4px 0!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .br-lb{font:600 13px/18px system-ui!important;color:#d2cfd9!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .br-seat select{background:#35333e!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .hr-main:has(#m-create) h2,html body:not(.ingame) #tb-screen #tb-box.hero .br-wrap h2{
+ font:700 clamp(18px,3.2dvh,23px)/1.25 system-ui!important;text-align:center!important;text-transform:none!important;margin:0 0 10px!important;background:none!important;color:#fff!important
+}
+html body:not(.ingame) #tb-screen #tb-box.hero #m-name{font-size:16px!important;margin:4px 0 6px!important;padding:10px 12px!important}
+html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn.ghost{border:0!important;border-style:none!important;background:#26252e!important}
+html:root body:not(.ingame) header.tb-top:has(~ .tb-wrap){background:#141318!important;box-shadow:none!important;border:0!important;min-height:0!important;padding:calc(5px + env(safe-area-inset-top,0px)) 8px 5px!important;gap:6px!important}
+html body:not(.ingame) header.tb-top .tbtn{border:0!important;box-shadow:none!important;background:#292832!important;color:#f5f3fa!important;text-shadow:none!important}
+@media(max-width:900px),(max-height:600px){
+ body:not(.ingame):has(#tb-box :is(.br-wrap,#m-create)) header.tb-top h1{display:none!important}
+ html body:not(.ingame) header.tb-top{justify-content:center!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-seat select{font-size:16px!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-seat{grid-template-columns:24px minmax(0,1fr)!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-seat select{grid-column:1/-1;grid-row:2;max-width:none!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-seat .av{grid-row:1!important;width:22px!important;height:22px!important}
+}
+@media(max-height:610px){
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-wrap h2{display:none!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-seat{padding:3px!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .br-sec{margin:0!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{height:36px!important}
+ html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn{margin:4px 0 0!important;min-height:36px!important;padding:6px!important}
 }
 </style>
 </body>
