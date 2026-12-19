@@ -346,25 +346,25 @@ ${ticks}${rn}
   const PREV=[];
   function ting(){ if(SFX.cue&&SFX.cue('ding'))return; if(!SFX.ok||!SFX.ok()) return; SFX.tone(2093,.45,{vol:.09,attack:.002}); SFX.tone(4186,.2,{vol:.03,attack:.001}); SFX.tone(3136,.35,{vol:.05,at:.06,attack:.002}); }
   function controls(S,ME,api){
-    const my=S.phase==='play'&&S.turn===ME,P=S.P[ME];
-    let note=my?'Chọn đá hoặc chọn thẻ để mua, giữ chỗ':'Lượt của '+api.esc(S.seats[S.turn]?.name||'');
-    let actions=`<button class="tbtn pri" data-a="take" ${my&&S.step==='main'&&validTake(S)?'':'disabled'}>Lấy đá${sel.length?' · '+sel.length:''}</button>
+    const my=S.phase==='play'&&S.turn===ME,P=S.P[ME],D=DESK();   // D: máy tính dùng chữ ngắn
+    let note=my?(D?'Lượt của bạn':'Chọn đá hoặc chọn thẻ để mua, giữ chỗ'):'Lượt của '+api.esc(S.seats[S.turn]?.name||'');
+    let actions=`<button class="tbtn pri" data-a="take" ${my&&S.step==='main'&&validTake(S)?'':'disabled'}>Lấy đá${sel.length&&!D?' · '+sel.length:''}</button>
       <button class="tbtn" data-a="clrsel" ${sel.length?'':'disabled'}>Bỏ chọn</button>`;
     if (S.phase==='over') {note=api.esc(S.seats[S.winner].name)+' thắng · '+S.P[S.winner].pts+' điểm';actions=`${api.mode()!=='client'?'<button class="tbtn pri" data-a="again">Ván mới</button>':''} <button class="tbtn" data-a="review">Kết quả</button> <button class="tbtn" data-a="victory">Xếp hạng</button>`;}
     else if(S.step==='discard'){
       const n=DQ.tot(S.P[S.turn].tok)-10;
-      note=my?'Chạm vào đá trong ô của bạn để trả':'Đang chờ trả đá';
-      actions='<strong>'+(my?'Bạn':api.esc(S.seats[S.turn].name))+' cần trả '+n+' viên</strong>';
+      note=my?(D?'Bấm vào đá của bạn':'Chạm vào đá trong ô của bạn để trả'):'Đang chờ trả đá';
+      actions='<strong>'+(D?'Trả '+n+' viên':(my?'Bạn':api.esc(S.seats[S.turn].name))+' cần trả '+n+' viên')+'</strong>';
     }else if(P&&pick&&my){
 const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i]); const card=cid!=null?DQ.CARDS[cid]:null; const plan=card&&DQ.payPlan(P,card);
       const need=card?card.cost.map((v,c)=>Math.max(0,v-P.bonus[c]-P.tok[c])):null; const lack=need?Math.max(0,need.reduce((a,b)=>a+b,0)-P.tok[5]):0;
       const price=plan?[...plan.pay.slice(0,5),plan.gold]:need;
       const gems=price?.map((v,c)=>v?`<span>${A.gemSVG(c,16,c)}${v}</span>`:'').join('');
-      note=pick.deck?'Thẻ úp · '+LVN[pick.deck]:plan?(gems?'Trả '+gems:'Mua miễn phí'):'Thiếu '+lack+' viên '+gems;
-      actions=(card?`<button class="tbtn pri" data-a="buy" ${plan?'':'disabled'}>Mua thẻ</button>`:'')+
-        (pick.res==null?`<button class="tbtn gold" data-a="reserve" ${P.res.length>=3?'disabled':''}>${P.res.length>=3?'Đủ 3 thẻ':'Giữ chỗ'+(S.bank[5]?' +1 vàng':'')}</button>`:'')+
+      note=D?(pick.deck?'Thẻ úp':plan?(gems||'Miễn phí'):'Thiếu '+gems):(pick.deck?'Thẻ úp · '+LVN[pick.deck]:plan?(gems?'Trả '+gems:'Mua miễn phí'):'Thiếu '+lack+' viên '+gems);
+      actions=(card?`<button class="tbtn pri" data-a="buy" ${plan?'':'disabled'}>${D?'Mua':'Mua thẻ'}</button>`:'')+
+        (pick.res==null?`<button class="tbtn gold" data-a="reserve" ${P.res.length>=3?'disabled':''}>${P.res.length>=3?(D?'Đủ 3':'Đủ 3 thẻ'):(D?'Giữ':'Giữ chỗ'+(S.bank[5]?' +1 vàng':''))}</button>`:'')+
         '<button class="tbtn" data-a="cancel">Hủy</button>';
-    }else if(sel.length)note='Đã chọn '+sel.map(c=>A.gemSVG(c,17,c)).join('');
+    }else if(sel.length)note=(D?'':'Đã chọn ')+sel.map(c=>A.gemSVG(c,17,c)).join('');
     if(S.last&&S.phase==='play')note='Vòng cuối · '+note;
     return {actions,note};
   }
@@ -372,9 +372,9 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
   let peek=null;
   function lastLine(S,api){
     if(peek!=null){
-      if(peek.deck)return 'Thẻ úp · '+LVN[peek.deck];
+      if(peek.deck)return 'Thẻ úp';
       const c=DQ.CARDS[peek.cid];
-      if(c)return '<b>'+api.esc(A.jewelName(peek.cid))+'</b> · '+LVN[c.lv]+' · '+(c.pts?c.pts+' điểm':'0 điểm')+' · giảm giá '+A.gemSVG(c.col,16,c.col)+' '+DQ_COL[c.col];
+      if(c)return '<b>'+api.esc(A.jewelName(peek.cid))+'</b>'+(c.pts?' · '+c.pts+' điểm':'');
     }
     return S.log[0]?logH(S.log[0],api):'';
   }
@@ -385,7 +385,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     const el=root.querySelector(!pick?'[data-tok="'+sel[sel.length-1]+'"]':pick.deck?'[data-deck="'+pick.deck+'"]':pick.res!=null?'[data-res="'+pick.res+'"]':'[data-lv="'+pick.lv+'"][data-i="'+pick.i+'"]'); if(!el) return;
     const {actions,note}=controls(S,ME,api);
     const pop=document.createElement('div'); pop.className='dq-pop';
-    pop.innerHTML=(pick?'<div class="dq-pop-t">'+lastLine(S,api)+'</div>':'')+'<div class="dq-pop-n">'+note+'</div><div class="dq-actions">'+actions+'</div>';
+    pop.innerHTML='<div class="dq-pop-n">'+note+'</div><div class="dq-actions">'+actions+'</div>';
     root.appendChild(pop);
     const r=el.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, W=innerWidth, H=innerHeight;
     let x=r.right+10, y=r.top+r.height/2-h/2;
