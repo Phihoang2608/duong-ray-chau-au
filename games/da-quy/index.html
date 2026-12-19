@@ -1455,5 +1455,30 @@ html body #dq .bank .tok .fl{animation:none!important}
  html body #dq .dqtools{bottom:calc(58px + var(--dq-safe))!important}
 }
 </style>
+<style id="dq-unified">
+body.ingame{--dq-page:#19181f;--dq-surface:#24232c;--dq-control:#34333f;--dq-edge:#393741;--dq-gold:#edc27f}
+html body.ingame #dq{outline:none!important;border-radius:0!important;background:var(--dq-page)!important}
+html body.ingame #dq :is(.bank,.dqtools,.dq-footer),html body.ingame #tb-toast>div{
+ background:var(--dq-page)!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important
+}
+html body.ingame #dq .bank,html body.ingame #dq .dqtools{background:transparent!important}
+html body.ingame #dq .dqboard .deck::after{content:none!important}
+html body.ingame #dq .dq-footer{padding-top:5px}
+html body.ingame #dq .players>.pl{border:1px solid var(--dq-edge)!important;border-left:3px solid var(--pc)!important;background:var(--dq-surface)!important;border-radius:12px!important}
+html body.ingame #dq .players>.pl.me{background:#2c2830!important}
+html body.ingame #dq .players>.pl.turn{outline:1.5px solid var(--dq-gold)!important;outline-offset:-1.5px!important}
+html body.ingame #dq .players .pl .rsvw{border-color:var(--dq-edge)!important}
+html body.ingame #dq .bank .tok>span{background:#292832!important;border:1px solid #bb9b68!important;border-radius:999px!important;box-shadow:none!important;color:#fff4df!important;line-height:1.2!important}
+html body.ingame #tb-game #dq .dqtools :is(a,button){background:var(--dq-surface)!important;box-shadow:none!important;border:0!important}
+html body.ingame #dq-info{background:var(--dq-surface)!important}
+@media(max-width:640px) and (orientation:portrait){
+ html body.ingame #dq .dqtools{margin-bottom:6px!important;gap:5px!important}
+ html body.ingame #dq .bank{padding:4px 7px!important;min-width:0!important;grid-template-columns:minmax(0,5fr) minmax(0,1fr)!important;gap:0!important}
+ html body.ingame #dq .bank .gems{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;min-width:0;gap:0!important}
+ html body.ingame #dq .bank .goldbox{justify-content:center!important;min-width:0}
+ html body.ingame #dq .bank .tok>span{right:-1px!important;min-width:20px!important;padding:1px 4px!important;text-align:center}
+ html body.ingame #dq .players{gap:6px!important}
+}
+</style>
 </body>
 </html>
