@@ -71,7 +71,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv7"></script>
+<script src="ui.js?v=rv8"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -1020,7 +1020,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  body:has(#dq .dqwrap) #msr-bub{position:fixed!important;inset:var(--dq-chat-top,7px) 9px auto auto!important;width:30px!important;height:30px!important;transform:none!important;padding:5px!important;box-sizing:border-box!important}
  body:has(#dq .dqwrap) #msr-bub :is(svg,img){width:19px!important;height:19px!important}
  #dq .bank .tok{height:min(12vw,45px)!important;width:min(12vw,45px)!important}
- #dq .dqwrap{gap:4px!important}
+ #dq .dqwrap{gap:calc(4px + var(--spread,0px))!important}
+ #dq .players>.pl{padding-bottom:calc(5px + var(--spread,0px))!important}
  #dq .pl.me .gtk[data-ret]{outline:2px solid #ff7666;cursor:pointer}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -1028,6 +1029,27 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  #dq .dqtools{max-width:44vw!important}
  #dq .dqtools>*{width:26px!important;font-size:13px!important;padding:0!important}
  #dq .dqwrap{grid-template-columns:auto max(48px,calc(var(--ch)*.55)) minmax(0,1fr)!important}
+}
+@media(max-width:640px) and (orientation:portrait){
+ #dq:not(.zoomed){min-height:var(--room)!important;box-sizing:border-box}
+ #dq .players .pl .rsvw,#dq .players .pl .rsvw:not(:has(.rcd)){
+  display:grid!important;grid-template-columns:2fr 1fr!important;grid-template-rows:12px auto!important;gap:2px 4px!important;
+  border-image:none!important;border-top:1px solid #ffe7ab33!important;margin:5px 0 0!important;padding:3px 0 0!important;
+  font:500 10px/12px system-ui;color:#f1d6a3;text-align:center
+ }
+ #dq .players .pl .rsvw .rsvh{display:block!important;font:inherit!important;grid-area:1/1;letter-spacing:0!important}
+ #dq .players .pl .rsvw .rsvh b{display:none!important}
+ #dq .players .pl .rsvw .rsv{grid-area:2/1;gap:3px!important;min-width:0;height:var(--slot,36px)}
+ #dq .players .pl .rsvw .rsv :is(.rcd,.rslot){
+  display:block!important;box-sizing:border-box;flex:0 0 auto!important;width:min(31%,calc(var(--slot,36px)*.715))!important;height:var(--slot,36px)!important;
+  border-radius:4px!important;margin:0!important
+ }
+ #dq .players .pl .rsvw .rslot{background:#160f153b;border:1px dashed #ffde995e}
+ #dq .players .pl .claimed{display:grid!important;grid-area:1/2/3/3;grid-template-rows:12px var(--slot,36px);gap:2px;border-left:1px solid #ffe7ab2b;min-width:0}
+ #dq .portraits{display:flex;align-items:center;justify-content:center;min-width:0}
+ #dq .portraits>span{display:block;width:min(90%,var(--slot,36px));max-width:100%;aspect-ratio:1;min-width:0}
+ #dq .portraits>span+span{margin-left:-12%}
+ #dq .portraits svg,#dq .portraits img{width:100%!important;height:100%!important;display:block}
 }
 #dq-info{color:white;background:#231721;border:1px solid #c8a667;border-radius:14px;width:min(420px,92vw);box-sizing:border-box;padding:8px}
 #dq-info::backdrop{background:#0007}
@@ -1066,6 +1088,16 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    for(const el of [side,w]){
      if(!el)continue;
      el.style.removeProperty('zoom');
+   }
+   if(side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches){
+     const rows=Math.ceil(side.querySelectorAll('.players>.pl').length/2)||1;
+     r.style.setProperty('--slot','26px');
+     r.style.setProperty('--spread','0px');
+     const free=innerHeight-scrollY-w.getBoundingClientRect().bottom-18;
+     const slot=Math.max(23,Math.min(Math.floor(innerWidth*.13),Math.floor(26+free/rows)));
+     r.style.setProperty('--slot',slot+'px');
+     const rest=innerHeight-scrollY-w.getBoundingClientRect().bottom-18;
+     r.style.setProperty('--spread',Math.max(0,Math.min(18,Math.floor(rest/(rows+2))))+'px');
    }
    for(const el of [side,w]){
      if(!el)continue;
