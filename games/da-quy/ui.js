@@ -35,7 +35,12 @@ const DQUI=(()=>{
     const mx=(x1-x0)/2, my=(y1-y0)/2-Math.min(160,Math.abs(x1-x0)*.25+60);
     const an=el.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${mx}px,${my}px) scale(1.25) rotate(${(Math.random()-.5)*30}deg)`,opacity:1,offset:.45},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.45) rotate(0)`,opacity:.2}],{duration:850,delay:delay||0,easing:'cubic-bezier(.4,.1,.3,1)',fill:'both'});
     an.onfinish=()=>{ el.remove(); done&&done(); }; }
-  function bagPop(seat,list,delay){ setTimeout(()=>{ const bg=root&&root.querySelector(`.pl[data-p="${seat}"] .bag`); if(!bg) return; const r=bg.getBoundingClientRect();
+  function gemTarget(seat){
+    const player=root&&root.querySelector(`.pl[data-p="${seat}"]`);
+    const bag=player?.querySelector('.bag');
+    return bag?.getBoundingClientRect().width?bag:player?.querySelector('.g3tok .g3c');
+  }
+  function bagPop(seat,list,delay){ setTimeout(()=>{ const bg=gemTarget(seat); if(!bg) return; const r=bg.getBoundingClientRect();
       const box=document.createElement('div'); box.className='dqbp'; box.innerHTML=list.map(x=>`<span>${x.n>0?'+':''}${x.n}${A.gemSVG(x.c,16,x.c)}</span>`).join('');
       document.body.appendChild(box); const bw=box.offsetWidth, bh=box.offsetHeight; box.style.left=Math.max(4,r.left+r.width/2-bw/2)+'px'; box.style.top=(r.top+r.height*.35-bh)+'px';
       box.animate([{opacity:0,transform:'translateY(6px) scale(.8)'},{opacity:1,transform:'translateY(-14px) scale(1)',offset:.18},{opacity:1,transform:'translateY(-22px)',offset:.75},{opacity:0,transform:'translateY(-34px)'}],{duration:2000,easing:'ease-out',fill:'both'}).onfinish=()=>box.remove(); },delay||0); }
@@ -71,7 +76,7 @@ const DQUI=(()=>{
       el.animate([{opacity:0,transform:'scale(.6) rotate(-6deg)'},{opacity:1,transform:'scale(1.04) rotate(0)',offset:.12},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,transform:'scale(1)',offset:.85},{opacity:0,transform:'translate(40px,0) scale(.5)'}],{duration:2600,easing:'ease-out',fill:'both'}).onfinish=()=>el.remove(); },delay||0); }
   function sparkle(rect,n,col){ if(!rect||document.documentElement.classList.contains('dqoff')) return; n=n||14; if(LITE()) n=Math.ceil(n/3); for(let i=0;i<n;i++){ const p=document.createElement('div'); p.className='dqsp'; p.style.background=col||'#fff6c8'; p.style.left=(rect.left+rect.width/2)+'px'; p.style.top=(rect.top+rect.height/2)+'px'; document.body.appendChild(p);
       const a=Math.random()*Math.PI*2, d=30+Math.random()*60; p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:700+Math.random()*400,easing:'ease-out'}).onfinish=()=>p.remove(); } }
-  function bump(seat){ return ()=>{ const b=root.querySelector(`.pl[data-p="${seat}"] .bag`); if(b){ b.animate([{transform:'scale(1)'},{transform:'scale(1.25,.85)'},{transform:'scale(.92,1.1)'},{transform:'scale(1)'}],{duration:450}); sparkle(b.getBoundingClientRect(),10); } }; }
+  function bump(seat){ return ()=>{ const b=gemTarget(seat); if(b){ b.animate([{transform:'scale(1)'},{transform:'scale(1.25,.85)'},{transform:'scale(.92,1.1)'},{transform:'scale(1)'}],{duration:450}); sparkle(b.getBoundingClientRect(),10); } }; }
   function rectOf(sel){ const e=root&&root.querySelector(sel); return e?e.getBoundingClientRect():null; }
   function fit(){ if(!root) return; const top=root.getBoundingClientRect().top+scrollY; root.style.setProperty('--H',Math.max(560,innerHeight-top-8)+'px'); root.style.setProperty('--HL',Math.max(240,innerHeight-top-4)+'px'); }
   addEventListener('resize',()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); });
@@ -256,7 +261,7 @@ ${ticks}${rn}
     if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
     if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv; const pre={};
     if (isNew){ if(ev.k==='take') pre.tok=ev.g.map(c=>rectOf(`[data-tok="${c}"]`));
-      if (ev.k==='ret') pre.from=rectOf(`.pl[data-p="${ev.seat}"] .bag`);
+      if (ev.k==='ret') pre.from=gemTarget(ev.seat)?.getBoundingClientRect();
       if (ev.k==='buy'||ev.k==='reserve') pre.card = ev.res!=null ? (ev.seat===ME?rectOf(`[data-res="${ev.res}"]`):rectOf(`.pl[data-p="${ev.seat}"] .rsv`)) : ev.deck ? rectOf(`[data-deck="${ev.deck}"]`) : rectOf(`[data-lv="${ev.lv}"][data-i="${ev.i}"]`);
       if (ev.k==='noble') pre.nob=rectOf(`[data-nb="${ev.id}"]`); }
     const newIds=[]; [1,2,3].forEach(lv=>S.board[lv].forEach(id=>{ if(id!=null&&!seen.has(id)){ seen.add(id); if(!first) newIds.push(id); } })); first=false;
@@ -304,12 +309,12 @@ ${ticks}${rn}
         if(pick.res!=null){ x=Math.max(6,Math.min(W-pr.width-6,r.right-pr.width)); y=r.bottom+8; } y=Math.max(6,Math.min(H-pr.height-6,y)); pop.style.left=x+'px'; pop.style.top=y+'px'; } }
     if(isNew){ lastEv=ev.n; {
       const target=rectOf(`.pl[data-p="${ev.seat}"]`);
-      if(ev.k==='take'){ const bg=rectOf(`.pl[data-p="${ev.seat}"] .bag`); ev.g.forEach((c,k)=>fly(pre.tok&&pre.tok[k],bg,A.gemSVG(c,46,c),46,46,k*120,k===ev.g.length-1?bump(ev.seat):null)); GS.take(ev.g.length);
+      if(ev.k==='take'){ const bg=gemTarget(ev.seat)?.getBoundingClientRect(); ev.g.forEach((c,k)=>fly(pre.tok&&pre.tok[k],bg,A.gemSVG(c,46,c),46,46,k*120,k===ev.g.length-1?bump(ev.seat):null)); GS.take(ev.g.length);
         const cnt={}; ev.g.forEach(c=>cnt[c]=(cnt[c]||0)+1); bagPop(ev.seat,Object.keys(cnt).map(c=>({c:+c,n:cnt[c]})),550); }
       else if(ev.k==='ret'){ fly(pre.from,rectOf(`[data-tok="${ev.c}"]`),A.gemSVG(ev.c,40,ev.c),40,40,0); GS.take(1); bagPop(ev.seat,[{c:ev.c,n:-1}],0); }
       else if(ev.k==='buy'){ const C=DQ.CARDS[ev.id], sd=ev.seat; SFX.flip(); buyFly(pre.card,sd,ev.id,()=>{ SFX.stone&&SFX.stone(0,.6); if(C.pts) setTimeout(()=>ptsPop(sd,C.pts),150); },ev.res!=null); if(sd===ME&&C.pts) setTimeout(()=>api.toast('+'+C.pts+' điểm uy tín',true),1300); }
-      else if(ev.k==='reserve'){ fly(pre.card, rectOf(`.pl[data-p="${ev.seat}"] .rsv`), ev.id!=null?A.card(ev.id):A.back(ev.deck||1),110,154,0); gain(ev.seat,[{t:'Giữ chỗ thẻ cấp '+['','I','II','III'][ev.lv||DQ.CARDS[ev.id]?.lv||ev.deck],cls:'cd'}],850); if(ev.gold!==false) bagPop(ev.seat,[{c:5,n:1}],700); setTimeout(()=>fly(rectOf('[data-tok="5"]'),rectOf(`.pl[data-p="${ev.seat}"] .bag`),A.gemSVG(5,40,5),40,40,0,bump(ev.seat)),250); SFX.flip(); }
-      else if(ev.k==='noble'){ fly(pre.nob,target,A.noble(ev.id),96,96,0,()=>sparkle(target,26,'#ffe27a')); gain(ev.seat,[{t:DQ.NOBLE_NAMES[ev.id]+' ghé thăm',cls:'cd'},],800); setTimeout(()=>ptsPop(ev.seat,3),900); if(ev.seat===ME){ api.toast(DQ.NOBLE_NAMES[ev.id]+' ghé thăm bạn: +3 điểm!',true); FX.confetti(innerWidth/2,innerHeight*.4,60); } else api.toast(DQ.NOBLE_NAMES[ev.id]+' ghé thăm '+api.esc(S.seats[ev.seat].name)); }
+      else if(ev.k==='reserve'){ fly(pre.card, rectOf(`.pl[data-p="${ev.seat}"] .rsv>.rcd:nth-child(${S.P[ev.seat].res.length})`)||target, ev.deck&&ev.seat!==ME?A.back(ev.deck):ev.id!=null?A.card(ev.id):A.back(ev.deck||1),110,154,0); gain(ev.seat,[{t:'Giữ chỗ thẻ cấp '+['','I','II','III'][ev.lv||DQ.CARDS[ev.id]?.lv||ev.deck],cls:'cd'}],850); if(ev.gold!==false) bagPop(ev.seat,[{c:5,n:1}],700); setTimeout(()=>fly(rectOf('[data-tok="5"]'),gemTarget(ev.seat)?.getBoundingClientRect(),A.gemSVG(5,40,5),40,40,0,bump(ev.seat)),250); SFX.flip(); }
+      else if(ev.k==='noble'){ const portrait=rectOf(`.pl[data-p="${ev.seat}"] .portraits>span:last-child`), dest=portrait?.width?portrait:target; fly(pre.nob,dest,A.noble(ev.id),96,96,0,()=>sparkle(dest,26,'#ffe27a')); gain(ev.seat,[{t:DQ.NOBLE_NAMES[ev.id]+' ghé thăm',cls:'cd'},],800); setTimeout(()=>ptsPop(ev.seat,3),900); if(ev.seat===ME){ api.toast(DQ.NOBLE_NAMES[ev.id]+' ghé thăm bạn: +3 điểm!',true); FX.confetti(innerWidth/2,innerHeight*.4,60); } else api.toast(DQ.NOBLE_NAMES[ev.id]+' ghé thăm '+api.esc(S.seats[ev.seat].name)); }
       else if(ev.k==='last'){ setTimeout(()=>lastBanner(S,ev,ME),900); }
       else if(ev.k==='over'){ SFX.ding(); if(S.winner===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.45,140); } }
       if (S.phase==='play'&&S.turn===ME&&ev.k!=='ret'&&SFX.hiss) SFX.hiss(); } }   // tiếng báo lượt riêng, phát trễ sau tiếng nước đi (xem core/audio.js: SFX.myTurn)
