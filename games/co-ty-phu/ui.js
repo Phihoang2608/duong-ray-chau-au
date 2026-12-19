@@ -54,7 +54,7 @@ const TPUI=(()=>{
     el.innerHTML='<div class="pk-box"><h3>Chọn nhân vật của bạn</h3><div class="pk-g">'+[0,1,2,3,4,5].map(c=>'<button class="pk-c'+(S.tk[ME]===c?' me':'')+'" data-c="'+c+'"><img src="assets/tokens/'+IM[c]+'.webp?v=3" alt="" draggable="false"><b>'+NM[c]+'</b><small>'+(S.tk[ME]===c?'Đang chọn':who(c))+'</small></button>').join('')+'</div><button class="pk-ok">Chơi với '+NM[S.tk[ME]]+'</button></div>';
     el.querySelectorAll('.pk-c').forEach(b=>b.onclick=()=>{ api.act({t:'pick',c:+b.dataset.c}); });
     el.querySelector('.pk-ok').onclick=()=>{ api.act({t:'pick',c:S.tk[ME]}); }; }
-  function syncTokens(S){ S.seats.forEach((p,k)=>{ { const tkv=S.tk?S.tk[k]:k; let d=document.getElementById('tk'+k); if(!d){ d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.dataset.tk=tkv; d.innerHTML=A.token(tkv,p.color); $('#tkl').appendChild(d); } else if(d.dataset.tk!=String(tkv)){ d.dataset.tk=tkv; d.innerHTML=A.token(tkv,p.color); } }
+  function syncTokens(S){ S.seats.forEach((p,k)=>{ { const tkv=S.tk?S.tk[k]:k; let d=document.getElementById('tk'+k); if(!d){ d=document.createElement('div'); d.id='tk'+k; d.className='tkn'; d.dataset.tk=tkv; d.style.setProperty('--dly',(-k*0.47).toFixed(2)+'s'); d.innerHTML=A.token(tkv,p.color); $('#tkl').appendChild(d); } else if(d.dataset.tk!=String(tkv)){ d.dataset.tk=tkv; d.innerHTML=A.token(tkv,p.color); } }
       if(disp[k]===undefined) disp[k]=S.pos[k]; });
     placeAll(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==S.pos[k]) walk(k); }); }
   /* ---- thẻ đất ---- */

@@ -14,7 +14,7 @@ im=cv2.add(im,cv2.convertScaleAbs(bl,alpha=.42))
 # tối dần ra mép về màu nền đêm
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 d=np.sqrt(((xx-W/2)/(W*.62))**2+((yy-H*.52)/(H*.66))**2)
-v=np.clip((d-.62)/.42,0,1); v=v*v*(3-2*v)
+v=np.clip((d-.5)/.4,0,1); v=v*v*(3-2*v)*.88
 bg=np.array([38,16,11],np.float32)  # BGR của #0b1026
 out=im.astype(np.float32)*(1-v[...,None])+bg*v[...,None]
 cv2.imwrite(dst,out.astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,int(sys.argv[5]) if len(sys.argv)>5 else 84] if dst.endswith('.webp') else [cv2.IMWRITE_JPEG_QUALITY,88])

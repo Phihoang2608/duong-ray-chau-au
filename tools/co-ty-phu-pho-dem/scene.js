@@ -106,16 +106,13 @@ export function buildBoard(){ setSeed(7); const b=new B();
       for(let i=0;i<9;i++) lotus(b,-2.95+(rnd()-.5)*1.2,(rnd()-.5)*1.9);
       /* cầu gỗ cong thấp */ const br=new B(); for(let i=0;i<7;i++){ const t=(i-3)/3; br.box(.2,.03,.34,'#a8562e',t*.52,.05+.12*(1-t*t),0); } [-1,1].forEach(s=>{ for(let i=0;i<7;i+=3){ const t=(i-3)/3; br.cyl(.015,.015,.16,'#c5362b',t*.52,.06+.12*(1-t*t),s*.16,6); } }); b.put(br,-2.95,.0,0,Math.PI/2*0,1); }
     /* luống hoa thấp phía xa */
-    [['#e9567a',-.95,-2.45],['#ffd24a',0,-2.95],['#ff8a3c',.95,-2.45]].forEach(([c,x,z])=>{ for(let i=0;i<9;i++) bush(b,x+(rnd()-.5)*.6,z+(rnd()-.5)*.42,.42,'#2b7a4c',c); });
-    for(let i=0;i<10;i++){ bush(b,-4.1+rnd()*.3,-3.6+i*.75,.5,'#256b45',i%2?'#ff7aa8':null); bush(b,-3.6+i*.75,-4.1+rnd()*.3,.5,'#256b45',i%2?null:'#ffd24a'); }
+    [['#e9567a',-.8,-2.5],['#ffd24a',0,-2.75],['#ff8a3c',.8,-2.5]].forEach(([c,x,z])=>{ for(let i=0;i<4;i++) bush(b,x+(rnd()-.5)*.5,z+(rnd()-.5)*.35,.4,'#2b7a4c',c); });
     /* cây có đèn dây ở nửa gần */
-    [[-1.2,3.4,1.15],[.4,3.7,1.0],[1.6,3.2,.9],[-2.4,3.7,.85],[3.4,-1.2,1.15],[3.7,.5,1.0],[3.2,1.8,.9],[3.7,-2.4,.85],[2.9,3.1,1.25],[4.0,2.6,.8],[-3.7,3.9,.75],[3.9,-3.7,.75],[-.6,2.2,.7],[2.2,-.6,.7]].forEach(([x,z,s],i)=>tree(b,x,z,s,pick(['#1f6a46','#23754c','#1b5f43']),i<10?14:6));
-    tree(b,-1.6,-1.9,.62,'#d9548c',5); tree(b,-1.9,-1.3,.5,'#e86aa0',3); tree(b,1.7,-3.9,.6,'#23754c',5);
+    [[-3.7,3.75,.7],[3.75,-3.7,.7],[3.9,3.9,.62],[-1.3,3.75,.6],[3.75,-1.3,.6]].forEach(([x,z,s])=>tree(b,x,z,s,pick(['#1f6a46','#23754c','#1b5f43']),8));
     /* đèn công viên quanh sân tròn */
-    [[1.62,1.62,5],[-1.62,-1.62,4],[2.25,0,0],[0,2.25,0],[-2.25,0,0],[0,-2.25,0]].forEach(([x,z,L])=>lampPost(b,x,z,.95,L));
-    [[2.3,2.3,5],[-3.2,2.9,0],[2.9,-3.2,0]].forEach(([x,z,L])=>lampPost(b,x,z,1.1,L));
+    [[2.1,2.1,5],[-2.1,-2.1,4],[2.3,-2.3,0],[-2.3,2.3,0]].forEach(([x,z,L])=>lampPost(b,x,z,.95,L));
     b.put(gazebo(),3.05,.02,1.05,0,.92);
-    b.put(bench(),.9,.02,2.55,Math.PI*.9); b.put(bench(),-.9,.02,2.55,Math.PI*1.1); b.put(bench(),-1.5,.02,-2.0,.6); b.put(bench(),1.2,.02,-1.9,-.5);
+    b.put(bench(),.9,.02,2.5,Math.PI*.9); b.put(bench(),-.9,.02,2.5,Math.PI*1.1);
     b.put(deck('#6b3fd6','?','#9a7bff'),-2.05,.012,2.05,Math.PI/4+.1); b.put(deck('#0f9c86','★','#4fe0c4'),2.05,.012,-2.05,Math.PI/4-.1);
   }
   return b; }
@@ -138,17 +135,14 @@ export function buildTown(){ setSeed(21); const b=new B();
     const q=new B(); q.box(64,.5,.34,'#6a7190',0,G-.4,0); q.box(64,.06,.44,'#8a91ad',0,G+.06,0); for(let i=-20;i<=20;i++){ q.cyl(.035,.04,.36,'#2a2d3a',i*1.5,G+.1,0,8); if(i%2===0) lantern(q,i*1.5,G+.62,0,LAN[(i+40)%7],.6,.9); else q.sph(.045,'#2a2d3a',i*1.5,G+.48,0); } q.box(64,.03,.03,'#2a2d3a',0,G+.36,0);
     const s3=13.45/Math.SQRT2; b.put(q,s3/Math.SQRT2,0,s3/Math.SQRT2,Math.PI/4); }
   /* đèn hoa đăng + thuyền */
-  for(let i=0;i<70;i++){ const a=(rnd()-.5)*40, d=14.3+rnd()*7; const x=(d+a)/2*1, z=(d-a)/2; floatLan(b,x,G-.33,z); }
+  for(let i=0;i<34;i++){ const a=(rnd()-.5)*40, d=14.3+rnd()*7; const x=(d+a)/2*1, z=(d-a)/2; floatLan(b,x,G-.33,z); }
   b.put(boat(),12.4,G-.36,4.2,Math.PI/4+.25,1.5); b.put(boat('#4a2f3a'),3.4,G-.36,13.2,Math.PI/4-.3,1.35); b.put(boat('#3a4a3a'),9.4,G-.36,9.4,Math.PI/4+2.9,1.1);
   /* hai dãy nhà phố cổ phía xa */
   const walls=['#e9b24c','#e2a13e','#f0c56a','#d99a3a','#ecd6a4','#d98a52','#e6b860'], roofs=['#7a3b2c','#6a3326','#5c3a30','#804432','#4f3540'], acc=['#c8402f','#2f7f6a','#3b5fb0','#d98a2a','#8a3fa0'];
   const row=(along,from,to,face)=>{ let p=from; while(p<to){ const w=1.35+rnd()*.65, f=rnd()<.42?3:2, h=shophouse({w,d:1.25+rnd()*.3,floors:f,wall:pick(walls),roof:pick(roofs),accent:pick(acc),sign:rnd()<.6,lan:rnd()<.85?3:2});
       if(face==='x') b.put(h,along,G,p+w/2,Math.PI/2); else b.put(h,p+w/2,G,along,0); p+=w+.06+(rnd()<.18?.5:0); } };
   row(-8.9,-7.9,13.5,'x'); row(-8.9,-7.9,13.5,'z');
-  row(-11.2,-11,14,'x'); row(-11.2,-11,14,'z'); row(-13.5,-13.4,13,'x'); row(-13.5,-13.4,13,'z'); row(-15.8,-15.7,11,'x'); row(-15.8,-15.7,11,'z');
-  /* cây đa treo đèn lồng ở góc xa */
-  { const t=new B(); t.cyl(.22,.32,1.3,'#4a3324',0,0,0,10); [[0,1.9,0,1.05],[.7,1.6,.3,.75],[-.6,1.65,-.3,.78],[.2,1.55,-.7,.7],[-.3,1.5,.7,.7],[0,2.5,0,.7]].forEach(([x,y,z,r])=>t.sph(r,M('#1c5c40',{roughness:.95}),x,y,z,1,.85,1));
-    for(let i=0;i<16;i++){ const a=i/16*6.283, r=.75+rnd()*.5; lantern(t,Math.cos(a)*r,1.0+rnd()*.35,Math.sin(a)*r,LAN[i%7],.8,.9); } t.pool(0,.03,0,'#ffb04a',2.6,.5); b.put(t,-7.2,G,-7.2,0,1.25); }
+  row(-11.2,-11,14,'x'); row(-11.2,-11,14,'z');
   /* cột + dây đèn lồng qua phố xa */
   const pole=(x,z,h=2.1)=>{ b.cyl(.04,.055,h,'#2a2230',x,G,z,8); b.sph(.06,GOLD(),x,G+h+.03,z); };
   for(let k=0;k<5;k++){ const z=-5.2+k*2.9; pole(-6.55,z); if(k<4){ lanternString(b,[-6.55,G+2.08,z],[-6.55,G+2.08,z+2.9],5,.32); } lanternString(b,[-6.55,G+2.08,z],[-8.25,G+1.7,z+(k%2?.9:-.9)],3,.22); }
@@ -157,13 +151,10 @@ export function buildTown(){ setSeed(21); const b=new B();
   [[-7.4,-3.6,5],[-7.4,2.2,5],[-3.6,-7.4,5],[2.2,-7.4,5],[-7.4,8.2,4],[8.2,-7.4,4]].forEach(([x,z,L])=>{ const p=new B(); lampPost(p,0,0,1.5,L); b.put(p,x,G,z); });
   /* hai khoảng sân gần: giàn đèn lồng, xe hàng, cây */
   const yard=(sx)=>{ const P=(x,z)=>sx>0?[x,z]:[z,x];
-    let [x,z]=P(9.3,-1.2); b.put(lanternRack(),x,G,z,Math.PI/4,1.05);
-    [x,z]=P(10.9,-5.6); b.put(lanternRack(),x,G,z,Math.PI/4,.95);
-    [x,z]=P(8.0,2.6); b.put(stall(pick(acc)),x,G,z,Math.PI/4+(sx>0?.25:-.25),1.05);
-    [x,z]=P(12.6,-3.4); b.put(stall(pick(acc)),x,G,z,Math.PI/4,1.0);
-    [[7.3,-3.2,1.2],[10.4,.9,1.3],[12.6,-7.0,1.3],[8.4,-6.6,1.1],[13.6,-1.4,1.1],[7.0,4.6,.9]].forEach(([a,c,s],i)=>{ const [tx,tz]=P(a,c); const t=new B(); tree(t,0,0,s,pick(['#1f6a46','#23754c','#1b5f43']),12); if(i%2===0){ for(let j=0;j<4;j++){ const an=j/4*6.283+.4; lantern(t,Math.cos(an)*.34*s,.62*s,Math.sin(an)*.34*s,LAN[(i+j)%7],.6,.8); } } b.put(t,tx,G,tz); });
-    [[7.0,-.4,5],[9.6,-3.8,4],[11.4,-1.0,0],[8.6,3.4,0]].forEach(([a,c,L])=>{ const [lx,lz]=P(a,c); const p=new B(); lampPost(p,0,0,1.35,L); b.put(p,lx,G,lz); });
-    for(let i=0;i<9;i++){ const [fx,fz]=P(6.45,-4.8+i*1.2); const c=LAN[i%7]; b.rbox(.12,.16,.12,EM(c,1.0),fx,G,fz,.02).castShadow=false; b.glow(fx,G+.1,fz,c,.55,.6); b.pool(fx,G+.02,fz,c,.5,.35); } };
+    let [x,z]=P(10.2,-3.4); b.put(lanternRack(),x,G,z,Math.PI/4,1.0);
+    [x,z]=P(8.2,1.8); b.put(stall(pick(acc)),x,G,z,Math.PI/4+(sx>0?.2:-.2),1.0);
+    [[8.0,-5.8,4],[11.6,-1.2,0]].forEach(([a,c,L])=>{ const [lx,lz]=P(a,c); const p=new B(); lampPost(p,0,0,1.35,L); b.put(p,lx,G,lz); });
+    for(let i=0;i<5;i++){ const [fx,fz]=P(6.5,-3.6+i*1.8); const c=LAN[i%7]; b.rbox(.12,.16,.12,EM(c,1.0),fx,G,fz,.02).castShadow=false; b.glow(fx,G+.1,fz,c,.5,.55); b.pool(fx,G+.02,fz,c,.45,.3); } };
   yard(1); yard(-1);
   return b; }
 

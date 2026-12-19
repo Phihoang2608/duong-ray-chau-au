@@ -44,14 +44,22 @@
 @keyframes tpbuild{0%{transform:translateY(-160px) scale(.5);opacity:0}45%{transform:translateY(0) scale(1.12,.86);opacity:1}70%{transform:scale(.95,1.06)}100%{transform:none}}
 @keyframes tpdust{0%,35%{transform:scale(.2);opacity:0}45%{opacity:1}100%{transform:scale(1.7);opacity:0}}
 @keyframes tpfade{0%,60%{opacity:0}100%{opacity:1}}
-.tkn{position:absolute;width:0;height:0;transition:left .36s cubic-bezier(.4,0,.3,1),top .36s cubic-bezier(.4,0,.3,1)}
-.tkn .tkimg{position:absolute;left:-39px;bottom:-9px;width:78px;filter:drop-shadow(0 5px 4px #0009)}
-.tkn .tkimg img{display:block;width:100%;height:auto}
+.tkn{position:absolute;width:0;height:0;--dly:0s;transition:left .34s cubic-bezier(.34,.02,.28,1),top .34s cubic-bezier(.34,.02,.28,1)}
+.tkn::after{content:"";position:absolute;left:-26px;bottom:-11px;width:52px;height:15px;border-radius:50%;background:radial-gradient(#000b,#0000 70%);animation:tpsh2 2.6s ease-in-out infinite;animation-delay:var(--dly)}
+.tkn .tkimg{position:absolute;left:-39px;bottom:-9px;width:78px;transform-origin:50% 92%;animation:tpidle 2.6s ease-in-out infinite;animation-delay:var(--dly)}
+.tkn .tkimg img{display:block;width:100%;height:auto;transform-origin:50% 92%;filter:drop-shadow(0 4px 4px #0008)}
 .tkn svg{position:absolute;left:-30px;bottom:-6px;width:60px}
-.tkn.hp .tkimg{animation:tphop .4s ease-out}
+.tkn.hp .tkimg img{animation:tphop .44s cubic-bezier(.3,1.3,.5,1)}
+.tkn.act .tkimg{animation:tpidleA 1.05s ease-in-out infinite}
+.tkn.act::after{animation:tpsh2A 1.05s ease-in-out infinite}
 .tkn.act::before{content:"";position:absolute;left:-38px;top:-20px;width:76px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 14px 5px #ffb347,inset 0 0 10px #ffb347;animation:tpring 1s ease-in-out infinite alternate}
-.tkn.jl .tkimg{filter:grayscale(.5) brightness(.75) drop-shadow(0 5px 4px #0009)}
-@keyframes tphop{0%{transform:translateY(0)}45%{transform:translateY(-34px) scale(1.04,.97)}100%{transform:translateY(0)}}
+.tkn.jl .tkimg{animation:none;transform:translateY(-1px)}
+.tkn.jl .tkimg img{filter:grayscale(.5) brightness(.72) drop-shadow(0 4px 4px #0008)}
+@keyframes tpidle{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}25%{transform:translateY(-3px) rotate(-1.6deg) scale(.99,1.015)}50%{transform:translateY(-5px) rotate(0) scale(.985,1.03)}75%{transform:translateY(-3px) rotate(1.6deg) scale(.99,1.015)}}
+@keyframes tpidleA{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-2px) scale(1.04,.94)}60%{transform:translateY(-11px) scale(.94,1.08)}}
+@keyframes tphop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.1,.86)}52%{transform:translateY(-30px) scale(.92,1.12)}82%{transform:translateY(0) scale(1.12,.84)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes tpsh2{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(.82);opacity:.32}}
+@keyframes tpsh2A{0%,100%{transform:scale(1);opacity:.5}60%{transform:scale(.72);opacity:.28}}
 @keyframes tpring{from{transform:scale(.86);opacity:.65}to{transform:scale(1.08);opacity:1}}
 /* xúc xắc 3D lăn trên sân tròn giữa công viên */
 .dice{position:absolute;left:1280px;top:824px;width:0;height:0}
