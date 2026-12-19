@@ -1637,7 +1637,13 @@ html body #dq .players .pl .g3tok .gtk[data-ret]::after{content:none!important}
 #dq .dq-actions strong{font:700 17px "Times New Roman",Times,serif;color:#ffd98a}
 #dq .dq-note{font:16px/1.3 "Times New Roman",Times,serif;color:#f3e2bb;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dq .dq-note :is(span,svg){vertical-align:middle;display:inline-flex;align-items:center;gap:2px;margin-inline:2px}
-#dq .bank .tok.on,#dq .dqc.pk,#dq .deck.pk{outline:3px solid #ffd383;outline-offset:-2px}
+#dq .dqc.pk,#dq .deck.pk{outline:3px solid #ffd383;outline-offset:-2px}
+/* đá ở ngân khố: chỉ MỘT vòng tròn; khi chọn thì chính vòng đó đổi sang vàng */
+html body #dq .bank .tok,html body #dq .bank .tok.on{outline:none!important;box-shadow:none!important;border:0!important}
+html body #dq .bank .tok::after{content:none!important;display:none!important}
+html body #dq .bank .tok::before{animation:none!important}
+html body #dq .bank .tok.on::before{background:#ffd27a!important;padding:4px!important;filter:drop-shadow(0 0 5px #ffd27a99)!important}
+html body #dq .bank .tok.on .fgem{filter:none!important}
 html body #dq .dqc.pk,html body #dq .deck.pk,html body #dq .deck.pk>svg,html body #dq .bank .tok.on{transform:none!important;animation:none!important}
 #dq-info{font-family:"Times New Roman",Times,serif!important;background:#33111a!important;border:1px solid #c9a24a80!important;font-size:15px!important}
 </style>
