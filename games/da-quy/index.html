@@ -72,7 +72,7 @@ body:not(.ingame) #tb-box .tb-or{color:#e9cf98!important}
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
 <script src="art.js?v=nw1"></script>
-<script src="ui.js?v=rv13"></script>
+<script src="ui.js?v=rv14"></script>
 <script>
 const CSS=`.bank .tok .gn{display:none!important}
 .dqgain{position:fixed;z-index:9998;display:flex;flex-direction:column;gap:5px;pointer-events:none;font-family:"Times New Roman",serif}
@@ -958,7 +958,7 @@ Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đ�
   if(document.readyState==='loading') addEventListener('DOMContentLoaded',()=>setTimeout(go,500)); else setTimeout(go,500);
 })();
 </script>
-<style id="dq-fit">
+<style id="dq-fit" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 #dq:not(.zoomed){height:auto!important;min-height:0!important;margin:0 auto!important;padding:5px!important;overflow:visible!important}
 #dq .xlog,#dq .bank small,#dq .dqttl,#dq [data-tool=app],#dq [data-tool=acc]{display:none!important}
 #dq .dqwrap{gap:6px!important;height:auto!important;align-items:start!important}
@@ -1054,6 +1054,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  #dq .portraits>span+span{margin-left:-12%}
  #dq .portraits svg,#dq .portraits img{width:100%!important;height:100%!important;display:block}
 }
+</style>
+<style id="dq-sheet">
 #dq .players>.pl[data-p]{cursor:pointer}
 #dq .players>.pl[data-p]:focus-visible{outline:2px solid #ffd790!important}
 #dq-info{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,470px);max-width:100vw;max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;border:0;border-radius:20px 20px 0 0;background:#1e1d25;color:#faf7f0;font:500 14px/1.3 system-ui;box-shadow:0 -6px 30px #0004}
@@ -1146,7 +1148,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
    const r=document.querySelector('#dq:not(.zoomed)'),w=r?.querySelector('.dqwrap');
    if(!w)return;
    const top=r.getBoundingClientRect().top+scrollY;
-   const bottom=innerHeight-(r.querySelector('.dq-footer')?.offsetHeight||0);
+   const ft=r.querySelector('.dq-footer');
+   const bottom=innerHeight-(ft&&getComputedStyle(ft).position==='fixed'?ft.offsetHeight:0);
    const room=Math.max(135,bottom-top-16);
    r.style.setProperty('--room',room+'px');
    r.style.setProperty('--others',Math.max(1,w.querySelectorAll('.pl:not(.me)').length));
@@ -1154,6 +1157,13 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      p.tabIndex=0;p.setAttribute('role','button');p.setAttribute('aria-haspopup','dialog');p.title='Xem bảng người chơi';
    }
    const side=w.querySelector('.side');
+   const foot=r.querySelector('.dq-footer');
+   if(side&&foot&&getComputedStyle(foot).position==='absolute'){
+     const a=r.getBoundingClientRect(),b=side.getBoundingClientRect();
+     r.style.setProperty('--dq-sx',Math.round(b.left-a.left-r.clientLeft)+'px');
+     r.style.setProperty('--dq-sr',Math.max(0,Math.round(a.right-b.right-r.clientLeft))+'px');
+     r.style.setProperty('--dq-fh',foot.offsetHeight+'px');
+   }
    const bar=r.querySelector('.dqtools');
    if(bar)document.documentElement.style.setProperty('--dq-chat-top',Math.max(4,bar.getBoundingClientRect().top)+'px');
    const reserve=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight+12:0;
@@ -1176,7 +1186,8 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
      const box=el.getBoundingClientRect();
      if(el===side&&matchMedia('(max-width:640px) and (orientation:portrait)').matches)continue;
      const space=bottom-scrollY-box.top-18-(el===side?reserve:0);
-     const ratio=Math.min(1,space/Math.max(1,box.height),box.width/Math.max(1,el.scrollWidth));
+     const pad=el===side&&ft&&getComputedStyle(ft).position==='absolute'?ft.offsetHeight+10:0;
+     const ratio=Math.min(1,(space-pad)/Math.max(1,box.height-pad),box.width/Math.max(1,el.scrollWidth));
      if(ratio<1)r.style.setProperty(el===w?'--board-fit':'--side-fit',Math.max(.15,ratio*.98));
    }
    lastLayout=[innerWidth,bottom,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
@@ -1191,7 +1202,7 @@ html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
  document.addEventListener('click',e=>{if(e.target.closest('[data-tool]'))schedule()});addEventListener('resize',schedule);addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
 })();
 </script>
-<style id="dq-rooms">
+<style id="dq-rooms" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 #tb-screen:has(#tb-box.hero){padding:6px!important;box-sizing:border-box;min-height:0!important;height:var(--room-height,calc(100dvh - 62px));align-items:center}
 html body #tb-screen #tb-box.hero .hr-main{padding:14px!important;box-sizing:border-box;max-height:none!important;min-width:0}
 html body #tb-screen #tb-box.hero :is(.br-tag,.br-wrap>.sub,.br-lb small,.hr-main>.hr-vid,.hr-main:has(#m-create)>.sub){display:none!important}
@@ -1255,6 +1266,13 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
  function refresh(){
    const box=document.querySelector('#tb-screen #tb-box.hero'), main=box?.querySelector('.hr-main');
    if(!main||document.body.classList.contains('ingame')||!box.getClientRects().length)return;
+   if(!matchMedia('(max-width:999px), (orientation:landscape) and (max-height:540px)').matches){
+     main.querySelector('.dq-switch')?.remove();delete main.dataset.pane;
+     main.querySelectorAll('[data-dq-off]').forEach(x=>x.removeAttribute('data-dq-off'));
+     main.style.removeProperty('zoom');main.style.removeProperty('max-height');
+     box.closest('#tb-screen')?.style.removeProperty('--room-height');
+     return;
+   }
    const chat=main.querySelector('.tb-chatw'), inv=main.querySelector('#l-inv');
    if(chat&&inv){
      const id=main.querySelector('.tb-code,h2')?.textContent||'';
@@ -1308,7 +1326,7 @@ html body #tb-screen #tb-box.hero .hr-main[data-pane] [data-dq-off][data-dq-off]
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<style id="dq-simple">
+<style id="dq-simple" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 :root{--dq-page:#141318;--dq-surface:#211f26;--dq-control:#35323d;--dq-accent:#f0c77b}
 html body,html body .tb-wrap,html body #tb-screen,html body #tb-game,html body #dq,html body .tb-top{background:var(--dq-page)!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
 html body .tb-bg,html body #tb-screen::before,html body #tb-screen #tb-box h2::before,html body #tb-screen #tb-box .hr-art,html body #dq::before,html body #dq::after,html body #tb-modal .tb-panel::after{display:none!important;content:none!important}
@@ -1340,7 +1358,7 @@ html.dqlite #dq :is(.dqc.can,.gtk[data-ret],.tok,.tok svg *,.tms.low){animation:
 html.dqlite #dq .dqc.can{outline:2px solid #80d8aa!important;outline-offset:-2px}
 html body #dq:not(.zoomed) .dqwrap{zoom:var(--board-fit,1)}
 html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
-@media (max-width:640px), (orientation:landscape) and (max-height:540px), (pointer:coarse) and (max-width:960px){
+@media (max-width:999px), (orientation:landscape) and (max-height:540px){
  html body :is(#tb-screen #tb-box.hero,#tb-modal,#dq,.dqpop,#dq-info,.tb-top) :is(button,.tbtn,.dqtools a){border-radius:999px!important}
  html body :is(#tb-screen #tb-box.hero,#dq,.tb-top) :is(.rsh-ic,.bb,.dqtools button,.dqtools a,.sel-clr){
    border-radius:50%!important;aspect-ratio:1;box-sizing:border-box
@@ -1348,7 +1366,7 @@ html body #dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
  html body #dq .dqtools :is(button,a){height:auto!important;align-self:center;aspect-ratio:1}
 }
 </style>
-<style id="dq-entry">
+<style id="dq-entry" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 html:has(body:not(.ingame) #tb-screen),html body:not(.ingame):has(#tb-screen){
  margin:0!important;padding:0!important;min-height:0!important;background:#141318!important;overscroll-behavior-y:none;color-scheme:dark
 }
@@ -1389,7 +1407,7 @@ html body:not(.ingame) header.tb-top .tbtn{border:0!important;box-shadow:none!im
  html body:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn{margin:4px 0 0!important;min-height:36px!important;padding:6px!important}
 }
 </style>
-<style id="dq-steady">
+<style id="dq-steady" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 @media(min-width:641px) and (min-height:681px){
  html body #dq .players .pl{--tw:31px!important;--sqz:19px!important}
  html body #dq .players .pl .pts{width:38px!important;height:42px!important}
@@ -1455,7 +1473,7 @@ html body #dq .bank .tok .fl{animation:none!important}
  html body #dq .dqtools{bottom:calc(58px + var(--dq-safe))!important}
 }
 </style>
-<style id="dq-unified">
+<style id="dq-unified" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
 body.ingame{--dq-page:#19181f;--dq-surface:#24232c;--dq-control:#34333f;--dq-edge:#393741;--dq-gold:#edc27f}
 html body.ingame #dq{outline:none!important;border-radius:0!important;background:var(--dq-page)!important}
 html body.ingame #dq :is(.bank,.dqtools,.dq-footer),html body.ingame #tb-toast>div{
@@ -1480,7 +1498,8 @@ html body.ingame #dq-info{background:var(--dq-surface)!important}
  html body.ingame #dq .players{gap:6px!important}
 }
 </style>
-<style id="dq-light">
+<style id="dq-light" media="(max-width:999px), (orientation:landscape) and (max-height:540px)">
+#dq .dq-last{display:none!important}
 html body #dq .row .dqc[data-lv]{animation:none!important;transition:none!important;transform:none}
 html body #dq :is(.dqc,.deck,.tok,.dqn){will-change:auto!important}
 html.dqlite body #dq .dqc.can{box-shadow:none!important}
@@ -1511,6 +1530,34 @@ html body #tb-modal.dq-leave #tb-mbox h2{color:#ffda91!important;font:650 19px s
 #dq-nav #dq-options button{background:transparent!important;font-weight:500!important}
 #dq-nav #dq-options button:hover,#dq-nav #dq-options button:focus-visible,#dq-nav button[aria-expanded=true]{background:#433b32!important;color:#ffda91!important}
 body:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create))>h2{display:none!important}
+</style>
+<style id="dq-desktop" media="(min-width:1000px) and (min-height:541px)">
+/* Máy tính: giữ giao diện đỏ rượu – vàng kim cũ, chỉ lược bớt chi tiết (điện thoại dùng các khối kiểu phía trên) */
+html:root body header.tb-top.dq-compact:has(#dq-nav){padding-bottom:2px!important;background:linear-gradient(180deg,#4a1820,#2c0d13)!important;border-bottom:1px solid #c9a24a66!important;box-shadow:0 2px 10px #0006!important}
+#dq-nav{height:46px}
+#dq-nav>span{font:700 19px "Times New Roman",Times,serif!important;color:#f3d48a!important;letter-spacing:.06em!important}
+html body #dq-nav>button{background:#5a1f29!important;color:#f8e3ae!important;border:1px solid #c9a24a80!important}
+html body #dq-nav #dq-options{background:#3a121a!important;border:1px solid #c9a24a80!important}
+html body #dq-nav #dq-options button{border:0!important;background:transparent!important;color:#f8e3ae!important;font:500 15px system-ui!important}
+html body #dq-nav #dq-options button:hover,html body #dq-nav #dq-options button:focus-visible,html body #dq-nav button[aria-expanded=true]{background:#6b2632!important;color:#ffe2a0!important}
+html body:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create))>h2{display:block!important}
+#tb-box .dq-switch{display:none!important}
+html.dqingame #tb-ord,body:has(#dq .dqwrap) #tb-ord{display:none!important}
+#dq{position:relative}
+#dq .xlog,#dq .bank small,#dq .tbadge{display:none!important}
+#dq:not(.zoomed) .side{zoom:var(--side-fit,1)}
+#dq .dqwrap{align-items:start!important}
+#dq .dq-last{font:14px/1.25 "Times New Roman",Times,serif;color:#d9c08c;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:17px}
+#dq .side{padding-bottom:calc((var(--dq-fh,92px) + 10px)/var(--side-fit,1))!important;box-sizing:border-box;width:calc(100%/var(--side-fit,1))!important;max-width:calc(620px/var(--side-fit,1))!important}
+#dq .players>.pl[data-p]{cursor:pointer}
+#dq .dq-footer{position:absolute;left:var(--dq-sx,auto);right:var(--dq-sr,14px);bottom:12px;box-sizing:border-box;padding:10px 12px 8px;display:grid;gap:6px;justify-items:center;
+ border:1px solid #c9a24a80;border-radius:12px;background:linear-gradient(180deg,#3b121acc,#22090ee6);z-index:5}
+#dq .dq-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:44px}
+#dq .dq-actions strong{font:700 17px "Times New Roman",Times,serif;color:#ffd98a}
+#dq .dq-note{font:16px/1.3 "Times New Roman",Times,serif;color:#f3e2bb;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dq .dq-note :is(span,svg){vertical-align:middle;display:inline-flex;align-items:center;gap:2px;margin-inline:2px}
+#dq .bank .tok.on,#dq .dqc.pk,#dq .deck.pk{outline:3px solid #ffd383;outline-offset:-2px}
+#dq-info{font-family:"Times New Roman",Times,serif!important;background:#33111a!important;border:1px solid #c9a24a80!important;font-size:15px!important}
 </style>
 <script>
 (()=>{

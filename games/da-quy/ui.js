@@ -415,7 +415,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
         ${Q.nobles.length?`<div class="ft">👑 ${Q.nobles.map(id=>DQ.NOBLE_NAMES[id]).join(', ')}</div>`:''}</div>
         <div class="rsvw"><i class="rsvh">Thẻ dự trữ <b>${Q.res.length}/3</b></i><div class="rsv" title="Thẻ giữ chỗ (tối đa 3)">${rsv}</div><div class="claimed" hidden><span>Quý tộc</span><div class="portraits">${Q.nobles.map(id=>`<span title="${api.esc(DQ.NOBLE_NAMES[id])}">${A.noble(id)}</span>`).join("")||"—"}</div></div></div></div>`; }).join('')}</div>
       <div class="xlog"><button class="hbtn" data-hist="1">📜 Lịch sử</button>${S.log.slice(0,4).map(l=>`<div>${logH(l,api)}</div>`).join('')}</div></div></div>`;
-    h+=`<div class="dq-footer"><div class="dq-actions">${actions}</div><div class="dq-note" role="status">${note}</div></div>`;
+    h+=`<div class="dq-footer"><div class="dq-actions">${actions}</div><div class="dq-note" role="status">${note}</div><div class="dq-last">${S.log[0]?logH(S.log[0],api):''}</div></div>`;
     if(root.firstChild) morph(root,h); else root.innerHTML=h;
 
     if(isNew){
@@ -426,7 +426,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
       if(ev.k==='over'){SFX.ding();if(S.winner===ME)SFX.reward()}
       else if(ev.k==='last')api.toast('Vòng cuối');
       else if(ev.k==='noble')api.toast(api.esc(S.seats[ev.seat].name)+' · '+DQ.NOBLE_NAMES[ev.id]+' +3 điểm');
-      else if(S.log[0]&&S.phase==='play'&&S.step!=='discard')api.toast(api.esc(S.log[0]));
+      else if(S.log[0]&&S.phase==='play'&&S.step!=='discard'&&matchMedia('(max-width:999px), (orientation:landscape) and (max-height:540px)').matches)api.toast(api.esc(S.log[0]));
       if(S.phase==='play'&&S.turn===ME&&ev.k!=='ret'&&SFX.hiss)SFX.hiss();
     }
   }
