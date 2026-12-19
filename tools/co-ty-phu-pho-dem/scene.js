@@ -63,10 +63,15 @@ function propTrain(){ const b=new B(); b.box(.7,.02,.05,'#3a3f52',0,0,-.09); b.b
 function propChance(){ const b=new B(); b.cyl(.03,.04,.2,'#3a2a5c',0,0,0,8);
   const mats=[0,1,2,3,4,5].map(i=>i===2||i===3?M('#6b3fd6'):new THREE.MeshStandardMaterial({map:signTex('?','#7a4be6','#fff6c8'),emissive:'#ffffff',emissiveMap:signTex('?','#4a2bb0','#ffe9a0'),emissiveIntensity:1.0}));
   const c=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),mats); c.rotation.y=Math.PI/4; b.add(c,0,.36,0); b.box(.2,.03,.2,'#e2b04a',0,.5,0).rotation.y=Math.PI/4; b.glow(0,.36,0,'#9a7bff',1.0,.55); return b; }
-function propChest(){ const b=new B(); const g=new B(); g.rbox(.36,.18,.24,'#8a5326',0,0,0,.02); const lid=g.cyl(.12,.12,.36,'#9a5f2c',0,0,0,16); lid.rotation.z=Math.PI/2; lid.position.set(0,.18,0); lid.scale.set(1,1,1);
-  [-.13,0,.13].forEach(x=>{ g.box(.035,.2,.25,GOLD(),x,0,0); }); g.box(.06,.07,.02,GOLD(),0,.1,.125);
-  for(let i=0;i<5;i++) g.cyl(.035,.035,.012,EM('#ffd24a',1.6,{metalness:.6,roughness:.3}),-.2+rnd()*.1,.0+i*.012,.16+rnd()*.03,12);
-  b.put(g,0,0,0,Math.PI/4); b.glow(0,.16,0,'#ffd24a',.8,.45); return b; }
+function propChest(){ const b=new B(); const g=new B();
+  g.rbox(.44,.24,.3,'#7a4420',0,0,0,.025); g.box(.46,.03,.32,'#5a3016',0,0,0);
+  [-.16,0,.16].forEach(x=>g.box(.05,.26,.33,GOLD(),x,0,0)); g.box(.46,.04,.05,GOLD(),0,.24,0);
+  const lid=g.cyl(.17,.17,.44,'#8a5226',0,.24,0,20); lid.rotation.z=Math.PI/2;
+  [-.16,0,.16].forEach(x=>{ const r=g.cyl(.185,.185,.05,GOLD(),0,.24,0,20); r.rotation.z=Math.PI/2; r.position.x=x; r.scale.set(1,1,1); });
+  g.box(.09,.1,.04,GOLD(),0,.13,.155); g.cyl(.02,.02,.03,'#3a2a10',0,.11,.175,8);
+  for(let i=0;i<7;i++){ const a=(rnd()-.5)*.3; g.cyl(.045,.045,.016,EM('#ffd84a',1.4,{metalness:.7,roughness:.25}),a,.02+i*.014,.16+(rnd()-.5)*.06,12); }
+  g.sph(.05,EM('#ffe27a',1.1),0,.3,0,1,1.1,1).castShadow=false;
+  b.put(g,0,0,0,Math.PI/4,.92); b.glow(0,.26,0,'#ffd84a',1.0,.5); return b; }
 function propTax(){ const b=new B(); [[-.1,0,6],[.06,.04,9],[.0,-.14,4],[.17,-.1,5]].forEach(([x,z,n])=>{ for(let i=0;i<n;i++) b.cyl(.065,.065,.022,M(i%2?'#e9b949':'#f3cc62',{metalness:.7,roughness:.3}),x+(rnd()-.5)*.012,i*.024,z+(rnd()-.5)*.012,16); });
   b.glow(0,.16,0,'#ffcf5a',.7,.35); return b; }
 function propPower(){ const b=new B(); [[-.09,-.09],[.09,-.09],[-.09,.09],[.09,.09]].forEach(([x,z])=>{ const l=b.box(.022,.66,.022,'#7f8798',x*.7,0,z*.7); });
@@ -110,7 +115,7 @@ function lotus(b,x,z){ b.cyl(.09,.09,.012,'#2f8a50',x,.035,z,12); if(rnd()<.6){ 
 /* ---------- bàn cờ ---------- */
 export function buildBoard(){ setSeed(7); const b=new B();
   /* bệ mỏng (bậc thấp): mặt trên gỗ đỏ ngang mặt bàn (y=0), nền xám bên dưới */
-  b.rbox(12.4,.16,12.4,M('#5b2620',{roughness:.35}),0,-.16,0,.06);
+  b.rbox(12.4,.16,12.4,M('#7a5a3a',{roughness:.5}),0,-.16,0,.06);
   b.rbox(13.0,.16,13.0,'#6a7190',0,-.30,0,.05);
   const RIM=TU/2-DU; [[0,RIM+DU*.5,12.0,.07],[0,-(RIM+DU*.5),12.0,.07],[RIM+DU*.5,0,.07,12.0],[-(RIM+DU*.5),0,.07,12.0]].forEach(([x,z,w,d])=>b.box(w,.02,d,GOLD(),x,-.008,z));
   b.box(TU-.7,.02,TU-.7,'#2a1512',0,-.012,0);
@@ -118,11 +123,11 @@ export function buildBoard(){ setSeed(7); const b=new B();
   const SPEC={go:'#f0894a',jail:'#6a7184',park:'#3f9fc8',gojail:'#d8433a',tax:'#35406a',chance:'#7b45e0',chest:'#0f9c86'};
   for(let i=0;i<40;i++){ const g=cellGeo(i), x=g.x, z=g.z, k=KIND[i], o=outDir(i), corner=!o, sp=SPEC[k];
     const base=sp?sp:(k==='p'?'#f6e8c9':k==='r'?'#e3e7ef':(k==='ue'||k==='uw')?'#e8eef2':'#f6e8c9');
-    b.rbox(g.w-.05,TH,g.d-.05,sp?M(base,{roughness:.5,emissive:base,emissiveIntensity:.3}):M(base,{roughness:.6}),x,0,z,.045);
-    if(sp){ b.rbox(g.w-.17,.012,g.d-.17,M(base,{roughness:.45,emissive:base,emissiveIntensity:.55}),x,TH,z,.05); }
+    b.rbox(g.w+.01,TH,g.d+.01,sp?M(base,{roughness:.5,emissive:base,emissiveIntensity:.3}):M(base,{roughness:.6}),x,0,z,.016);
+    if(sp){ b.rbox(g.w-.1,.012,g.d-.1,M(base,{roughness:.45,emissive:base,emissiveIntensity:.55}),x,TH,z,.03); }
     const band=k==='p'?COL[GRP[i]]:k==='r'?COL.r:(k==='ue'||k==='uw')?COL.u:null;
-    if(band&&o){ const BD=.34, bw=o[0]?BD:(g.w-.05), bd=o[0]?(g.d-.05):BD, bx=x+o[0]*(g.w/2-BD/2-.02), bz=z+o[1]*(g.d/2-BD/2-.02); b.rbox(bw,.02,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.24}),bx,TH-.006,bz,.03); }
-    const P={r:propTrain,ue:propPower,uw:propWater}[k];
+    if(band&&o){ const BD=.41, tw=g.w+.01, td=g.d+.01, bw=o[0]?BD:tw, bd=o[0]?td:BD, bx=x+o[0]*(tw/2-BD/2), bz=z+o[1]*(td/2-BD/2); b.rbox(bw,.024,bd,M(band,{roughness:.5,emissive:band,emissiveIntensity:.27}),bx,TH-.002,bz,.02); }
+    const P={r:propTrain,ue:propPower,uw:propWater,chest:propChest}[k];
     if(P){ const ry=(k==='r')?(i<10||(i>20&&i<30)?0:Math.PI/2):0;
       const px=x-o[0]*(g.w*.14), pz=z-o[1]*(g.d*.14); b.put(P(),px,TH,pz,ry,.95); }
   }
