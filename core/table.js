@@ -437,6 +437,8 @@ const Table = (()=>{
   function shell(){
     if(!document.getElementById('v1-fonts')){ const lk=document.createElement('link'); lk.id='v1-fonts'; lk.rel='stylesheet'; const ts=document.querySelector('script[src*="core/table.js"]'); lk.href=ts?new URL('../fonts/fonts.css',ts.src).href:'../../fonts/fonts.css'; document.head.appendChild(lk); }
     const st=document.createElement('style'); st.textContent=CSS+(CFG.css||''); document.head.appendChild(st);
+    /* Sảnh điện thoại dùng chung kiểu đỏ rượu – vàng kim + ảnh bìa game (core/lobby-skin.css). Đá Quý có sảnh riêng nên bỏ qua */
+    if(!CFG.noLobbySkin&&CFG.id!=='da-quy'&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=1'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-manage" title="Quản lý phòng: trao quyền, mời ra" aria-label="Quản lý phòng">👑</button><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>

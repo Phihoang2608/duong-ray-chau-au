@@ -1,0 +1,52 @@
+/* core/lobby-skin.css — SẢNH ĐIỆN THOẠI DÙNG CHUNG (menu, chơi với máy, phòng chờ) cho mọi game dùng core/table.js.
+   Kiểu đỏ rượu – vàng kim giống Thương Nhân Đá Quý: ảnh bìa của game ở trên cùng, nút vàng bo tròn, khung viền vàng mảnh.
+   Chỉ áp dụng: điện thoại dọc + đang ở sảnh (body KHÔNG có .ingame). Không đụng tới bàn chơi trong ván.
+   Ảnh bìa lấy từ biến --lb-cover do table.js đặt. Game muốn tự làm sảnh riêng: thêm noLobbySkin:true vào Table.init. */
+@media (max-width:999px) and (orientation:portrait){
+html:has(body.lbskin:not(.ingame) #tb-screen),html body.lbskin:not(.ingame){background:#1c080e!important;color-scheme:dark}
+html body.lbskin:not(.ingame) .tb-bg,html body.lbskin:not(.ingame) #tb-screen::before{display:none!important}
+html body.lbskin:not(.ingame) .tb-wrap{background:transparent!important}
+/* ảnh bìa phía trên + nền */
+html body.lbskin:not(.ingame) #tb-screen:has(#tb-box.hero){position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;
+ min-height:calc(100dvh - 56px)!important;box-sizing:border-box;margin:0!important;padding:8px 10px 18px!important;
+ background:radial-gradient(130% 60% at 50% 0%,#4a1826 0%,#2a0d15 50%,#1c080e 100%)!important}
+html body.lbskin:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)){padding-top:calc(52.5vw - 14px)!important;
+ background:linear-gradient(180deg,rgba(28,8,14,0) 0,rgba(28,8,14,0) calc(52.5vw - 64px),#1c080e calc(52.5vw - 2px)),var(--lb-cover) top center/100% auto no-repeat,#1c080e!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero{display:block!important;width:100%!important;max-width:560px!important;margin:0 auto auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;outline:0!important;border-radius:0!important;max-height:none!important;height:auto!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero::before,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero::after,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero h2::before{content:none!important;display:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-art,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-vid{display:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.tb-lobby,.tb-chatw){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;max-height:none!important;overflow:visible!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-main{padding:8px 6px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create)){border-top:1px solid #c9a24a59!important;padding-top:12px!important}
+/* chữ */
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(h2,h3,label,p,.br-lb,.rsh-lb,.nm b,.sub,.mute,small,summary){color:#f6ecd9!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;background:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.sub,.mute,small,.nm span,.nm small){color:#d9bfa6!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero h2{font:700 20px/1.25 "Times New Roman",Times,serif!important;color:#f3d48a!important;letter-spacing:.03em!important;text-align:center!important;margin:0 0 10px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .warn{color:#ffd0a0!important;background:none!important}
+/* khung con */
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-sec,.tb-share,.tb-bots,.tb-pc,.br-seat,.tb-lchat,.tb-inv,.tb-set,.tb-opt,details){background:#2d1018e6!important;border:1px solid #c9a24a33!important;box-shadow:none!important;border-radius:12px!important;color:#f6ecd9!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .br-sec{background:transparent!important;border:0!important;padding:4px 0!important;margin:6px 0!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-code{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(input,select,textarea){background:#431924!important;color:#fafafa!important;border:1px solid #c9a24a40!important;border-radius:10px!important;box-shadow:none!important;font-size:16px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero select option{background:#2d1018!important;color:#fff!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero input::placeholder{color:#c9aeb2!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(input,select,button):focus-visible{outline:2px solid #f0c77b!important;outline-offset:-2px}
+/* nút */
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button,.rsh-chip,.bb){background:#3a1620e6!important;color:#f8ecd6!important;border:1px solid #c9a24a40!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important;filter:none!important;transform:none!important;animation:none!important;font-weight:600!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button)::before,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button)::after{content:none!important;display:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn.pri,.tbtn.gold,.br-cnt button.on,.br-seg button.on,.rsh-ic){background:linear-gradient(180deg,#f8dc98,#e9bf68)!important;color:#3a1410!important;border-color:#f6dfa6!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tbtn :is(.gtx,.t){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important;text-shadow:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-ic{border:0!important;border-radius:999px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-ic svg{color:#3a1410!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-chip svg{color:#f0c77b!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero button:disabled{background:#2a1118!important;color:#b9a3a6!important;opacity:1!important;border-color:#c9a24a26!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{min-height:40px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn{min-height:44px!important;margin:8px 0 0!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-acts,.tb-go){background:none!important;position:static!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt){display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{flex:1 1 56px!important;min-width:0!important;padding:0 4px!important;white-space:nowrap}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-lchat button{background:#3a1620!important;color:#f8ecd6!important;border:1px solid #c9a24a40!important;border-radius:999px!important;box-shadow:none!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero{overflow-x:hidden}
+/* trò chuyện trong phòng */
+html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-lchat :is(.ls,.lsempty,.cmempty){background:#1c0a0e!important;color:#e8d6c0!important;border-color:#c9a24a26!important}
+}

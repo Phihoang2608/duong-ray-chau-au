@@ -1519,6 +1519,26 @@ html body #dq :is(.dqc,.deck,.tok,.dqn){will-change:auto!important}
 html.dqlite body #dq .dqc.can{box-shadow:none!important}
 html.dqlite .dq-transfer{contain:layout paint;pointer-events:none}
 </style>
+<style id="dq-lobby-art" media="(max-width:999px) and (orientation:portrait)">
+/* sảnh điện thoại: ảnh bìa thương nhân ở phần trống phía trên, bàn đá quý mờ ở phần trống phía dưới */
+html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)){
+ position:relative!important;isolation:isolate;
+ background:linear-gradient(180deg,rgba(28,8,14,0) 0,rgba(28,8,14,0) calc(52.5vw - 64px),#1c080e calc(52.5vw - 2px)),url(assets/cover.jpg) top center/100% auto no-repeat,#1c080e!important;
+ padding-top:calc(52.5vw - 14px)!important}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero)::after{content:""!important;display:block!important;position:absolute;left:0;right:0;bottom:0;height:min(26dvh,56vw);z-index:-1;pointer-events:none;
+ background:url(assets/art-wide.jpg) 50% 100%/auto 135% no-repeat;opacity:.5;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 62%);mask-image:linear-gradient(180deg,transparent 0,#000 62%)}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)) #tb-box.tb-panel,
+html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)) #tb-box.hero :is(.hr-main,.br-wrap,.br-sec){background:transparent!important}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)) #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create)){border-top:1px solid #c9a24a59!important;padding-top:12px!important}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)) #tb-box.hero :is(.br-seg,.br-cnt) button:not(.on),html body:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)) #tb-box.hero .tbtn:not(.pri){background:#3a1620e6!important;border:1px solid #c9a24a40!important}
+/* sảnh phòng (nội dung dài): chỉ một dải ảnh mỏng trên cùng */
+html body:not(.ingame) #tb-screen:has(.tb-lobby){position:relative!important;isolation:isolate;background:linear-gradient(180deg,rgba(28,8,14,.1) 0,rgba(28,8,14,.35) 60px,#1c080e 112px),url(assets/art-wide.jpg) 50% 0/auto 150px no-repeat,#1c080e!important;padding-top:96px!important}
+html body:not(.ingame) #tb-screen:has(.tb-lobby) #tb-box.tb-panel,html body:not(.ingame) #tb-screen:has(.tb-lobby) #tb-box.hero :is(.hr-main,.tb-lobby){background:transparent!important}
+/* nội dung sảnh nằm sát dưới ảnh, không lơ lửng giữa màn hình */
+html body:not(.ingame) #tb-screen:has(#tb-box.hero){display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important}
+html body:not(.ingame) #tb-screen:has(#tb-box.hero) #tb-box{margin:0 auto auto!important;width:100%!important;max-width:560px!important}
+</style>
 <style id="dq-wine" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
 /* điện thoại: nền đỏ rượu chuyển sắc, khung viền vàng mảnh (không dùng hoa văn nặng) */
 html body.ingame{background:radial-gradient(130% 70% at 50% 0%,#4a1826 0%,#2a0d15 48%,#1a070c 100%) fixed!important}
