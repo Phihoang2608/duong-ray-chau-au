@@ -471,7 +471,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
       if(ev.k==='buy'||ev.k==='reserve')SFX.flip();
       if(ev.k==='over'){SFX.ding();if(S.winner===ME)SFX.reward()}
       else if(ev.k==='last')api.toast('Vòng cuối');
-      else if(ev.k==='noble')api.toast(api.esc(S.seats[ev.seat].name)+' · '+DQ.NOBLE_NAMES[ev.id]+' +3 điểm');
+      else if(ev.k==='noble'){api.toast(api.esc(S.seats[ev.seat].name)+' · '+DQ.NOBLE_NAMES[ev.id]+' +3 điểm'); try{ if(typeof DAQVOICE!=='undefined') DAQVOICE('dq-v-noble'); }catch(_){}}
       else if(S.log[0]&&S.phase==='play'&&S.step!=='discard'&&matchMedia('(max-width:999px), (orientation:landscape) and (max-height:500px)').matches)api.toast(api.esc(S.log[0]));
       if(S.phase==='play'&&S.turn===ME&&ev.k!=='ret'&&SFX.hiss)SFX.hiss();
     }
@@ -508,4 +508,21 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if (a==='buy'&&pick){ api.act(pick.res!=null?{t:'buy',res:pick.res}:{t:'buy',lv:pick.lv,i:pick.i}); pick=null; return; }
     if (a==='reserve'&&pick){ api.act(pick.deck?{t:'reserve',deck:pick.deck}:{t:'reserve',lv:pick.lv,i:pick.i}); pick=null; return; } }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); try{ checkVictory(S,ME,api); }catch(e){ console.error(e); } }, tickView };
+})();
+
+/* ========== GIỌNG NGƯỜI THẬT KHI LẤY QUÝ TỘC (Splendor) ========== */
+var DAQVOICE;
+(function(){
+  var vbase='../../assets/sfx/voice/';
+  var ALL=['dq-v-noble'];
+  var buf={},tried={},cur=null,loaded=false;
+  function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
+    fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
+  function loadAll(){ if(loaded||typeof SFX==='undefined'||!SFX.ctx) return; loaded=true; ALL.forEach(load); }
+  DAQVOICE=function(n){ if(typeof SFX==='undefined'||!SFX.ok||!SFX.ok()) return; load(n); var d=buf[n]; if(!d) return;
+    if(cur){ try{cur.stop();}catch(e){} cur=null; }
+    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; };
+  document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
 })();
