@@ -10,8 +10,8 @@ function lights(sc,o={}){ sc.add(new THREE.HemisphereLight(o.sky||'#e6b89a',o.gn
 window.renderBoard=(o)=>{ const {W,H,cx,cy,pr=1,k=K}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor('#2a0e14',1); r.toneMappingExposure=o.exp||1.06; setGlows(true);
   const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.34; sc.add(buildBoard().g); if(!o.noTown) sc.add(buildTown().g); lights(sc,o);
   r.render(sc,cam(W,H,cx,cy,k)); return r.domElement.toDataURL('image/png'); };
-window.renderHome=(o)=>{ const {W,H,ax,ay,pr=2,k=K,level,col}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor(0x000000,0); r.toneMappingExposure=o.exp||1.0; setGlows(false);
-  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col).g);
+window.renderHome=(o)=>{ const {W,H,ax,ay,pr=2,k=K,level,col,tk=0}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor(0x000000,0); r.toneMappingExposure=o.exp||1.0; setGlows(false);
+  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col,tk).g);
   lights(sc,{R:3,hemi:.7,moon:1.0,key:420,...o});
   r.render(sc,cam(W,H,ax,ay,k)); return r.domElement.toDataURL('image/png'); };
 document.fonts.load('bold 100px "Baloo 2"').then(()=>{ window.ready=true; },()=>{ window.ready=true; });
