@@ -137,7 +137,7 @@ body .dd-md .in.ms-teams{display:block!important;width:min(620px,94vw)!important
 body.ms-skin.dd-slim .nj-tb.ms-tb,body.ms-skin.dd-slim .nj-tb.ms-tb[data-port="1"]{width:100%!important;max-width:none!important;margin:2px 0 6px!important}
 body.ms-skin.dd-slim .nj-l{overflow-x:visible}
 .nj-ring.ms-ring,.nj-ring.ms-ring[data-port="1"]{aspect-ratio:auto;width:100%;height:min(70vh,640px);margin:0 auto}
-.ms-ring>.ms-bd{position:absolute;inset:0;box-sizing:border-box;border:var(--fb,90px) solid transparent;border-image:url(assets/board/table9.webp?v=1) 110 fill / var(--fb,90px) round;filter:drop-shadow(0 10px 18px #000c) brightness(.62) saturate(.75) blur(.6px);pointer-events:none}
+.ms-ring>.ms-bd{clip-path:polygon(var(--tw,0%) 0,calc(100% - var(--tw,0%)) 0,100% 100%,0 100%);position:absolute;inset:0;box-sizing:border-box;border:var(--fb,90px) solid transparent;border-image:url(assets/board/table9.webp?v=1) 110 fill / var(--fb,90px) round;filter:drop-shadow(0 10px 18px #000c) brightness(.62) saturate(.75) blur(.6px);pointer-events:none}
 .ms-ring>img.ms-em{position:absolute;left:50%;top:50%;width:var(--em,300px);height:var(--em,300px);transform:translate(-50%,-50%);opacity:.32;filter:blur(1.2px) saturate(.6);pointer-events:none;-webkit-user-drag:none;user-select:none}
 .ms-ring.night>.ms-bd{filter:drop-shadow(0 10px 18px #000c) brightness(.42) saturate(.55) hue-rotate(-12deg) blur(.6px)}
 .ms-ring.night>img.ms-em{opacity:.22}
@@ -343,3 +343,46 @@ body.dd-slim .nj-r .ms-trk{margin:6px 4px}
 }
 /* điện thoại dọc: nhật ký không cao quá, nhường chỗ cho nút bấm */
 @media (orientation:portrait) and (max-width:600px){ body.ms-skin.dd-slim .nj-r{max-height:var(--mspan,34dvh)!important;overflow-y:auto!important;overscroll-behavior:contain} body.ms-skin.dd-slim .dd{padding-bottom:14px!important} body.ms-skin.dd-slim .nj-lgs{max-height:96px;overflow-y:auto} }
+
+/* điện thoại dọc: ghế hai bên để tên ngay dưới mặt, không chìa vào giữa bàn đè chữ (ms-side-lab-port) */
+.ms-ring[data-port="1"]:not([data-n="10"]):not([data-n="11"]):not([data-n="12"]) .ms-st.eL>.lab,.ms-ring[data-port="1"]:not([data-n="10"]):not([data-n="11"]):not([data-n="12"]) .ms-st.eR>.lab{left:50%!important;right:auto!important;top:104px!important;transform:translateX(-50%) scale(calc(var(--ik,1) / (.5 + var(--sc,1) / 2)))!important;transform-origin:50% 0!important;align-items:center!important}
+
+/* ===== ms-stage-v2: bàn chơi nhô lên như sân khấu, mặt bàn phẳng đơn giản, trăng/mặt trời tối giản ===== */
+/* nền trời dịu lại để bàn nổi lên */
+#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{filter:saturate(.62) brightness(.72) blur(2.5px)}
+#dd-sky[data-k="ms-d"] .vg{background:radial-gradient(ellipse at 50% 52%,rgba(10,6,2,.18) 35%,rgba(14,8,2,.66) 100%)}
+#dd-sky[data-k="ms-n"] .vg{background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,.22) 35%,rgba(2,4,12,.8) 100%)}
+
+/* mặt bàn: phẳng, ít hoa văn, viền vàng mảnh */
+.ms-ring{--stg:8%}
+.ms-ring>.ms-bd{inset:0 0 var(--stg) 0!important;border:0!important;border-image:none!important;border-radius:14px 14px 4px 4px!important;
+  background:radial-gradient(ellipse at 50% 18%,rgba(255,228,170,.13),rgba(255,228,170,0) 62%),linear-gradient(180deg,#53402c 0%,#3a2b1c 46%,#2a1d12 100%)!important;
+  box-shadow:inset 0 0 0 2px rgba(201,162,78,.42),inset 0 3px 0 0 rgba(255,232,180,.2),inset 0 -14px 22px rgba(0,0,0,.42),0 2px 0 rgba(0,0,0,.45)!important;
+  filter:drop-shadow(0 16px 22px rgba(0,0,0,.6))!important;z-index:1!important}
+.ms-ring.night>.ms-bd{background:radial-gradient(ellipse at 50% 18%,rgba(150,180,255,.1),rgba(150,180,255,0) 62%),linear-gradient(180deg,#2e2a3a 0%,#231f2c 46%,#171420 100%)!important;
+  box-shadow:inset 0 0 0 2px rgba(150,170,220,.32),inset 0 2px 0 0 rgba(200,215,255,.12),inset 0 -18px 30px rgba(0,0,0,.45)!important}
+.ms-ring>img.ms-em{display:none!important}
+
+/* thành sân khấu: dải dày phía trước + bóng đổ xuống sàn */
+.ms-ring::before{content:"";position:absolute;left:0;right:0;top:var(--stg);bottom:0;border-radius:0 0 14px 14px;clip-path:polygon(var(--tw,0%) 0,calc(100% - var(--tw,0%)) 0,100% 100%,0 100%);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,rgba(0,0,0,0) 2px 26px),linear-gradient(180deg,#5a452e 0%,#3a2b1b 34%,#241810 72%,#140c06 100%);
+  box-shadow:0 20px 30px rgba(0,0,0,.66),0 3px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,232,186,.34),inset 0 -6px 10px rgba(0,0,0,.5);z-index:0;pointer-events:none}
+.ms-ring.night::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,rgba(0,0,0,0) 2px 26px),linear-gradient(180deg,#38334a 0%,#262238 34%,#191629 72%,#0d0b16 100%);
+  box-shadow:0 20px 30px rgba(0,0,0,.74),0 3px 0 rgba(0,0,0,.55),inset 0 2px 0 rgba(206,219,255,.28),inset 0 -6px 10px rgba(0,0,0,.55)}
+
+/* mỗi ghế đứng đều lún xuống mặt bàn một chút */
+.ms-st::before{content:"";position:absolute;left:50%;top:76px;width:78px;height:24px;margin-left:-39px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,.74) 0,rgba(0,0,0,.46) 44%,rgba(0,0,0,.16) 66%,rgba(0,0,0,0) 78%);
+  box-shadow:0 -2px 0 rgba(255,236,196,.16);transition:top .18s ease,width .18s ease,height .18s ease,opacity .18s ease}
+.ms-st.dead::before{opacity:.4}
+.ms-st.can:hover::before,.ms-st.sel::before,.ms-st.act::before{top:82px;width:88px;height:28px;margin-left:-44px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,.72) 0,rgba(0,0,0,.42) 52%,rgba(0,0,0,0) 76%)}
+.ms-st>.ms-av{transition:transform .18s ease}
+.ms-st.can:hover>.ms-av,.ms-st.sel>.ms-av,.ms-st.act>.ms-av{transform:translateY(4px)}
+.ms-st.can:active>.ms-av{transform:translateY(6px)}
+
+/* giữa bàn: mặt trăng / mặt trời vẽ tối giản */
+.ms-cen::before{content:"";display:block;width:clamp(30px,6.4cqi,58px);height:clamp(30px,6.4cqi,58px);margin:0 auto 7px;border-radius:50%}
+.ms-cen.d::before{background:#F3C76A;box-shadow:0 0 0 7px rgba(243,199,106,.13),0 0 0 15px rgba(243,199,106,.06)}
+.ms-cen.n::before{background:#D9E3F7;box-shadow:inset -13px -3px 0 0 rgba(23,20,32,.96),0 0 0 7px rgba(217,227,247,.09)}
+.ms-cen b{background:none!important;text-shadow:0 2px 5px rgba(0,0,0,.6)!important;padding:0!important}

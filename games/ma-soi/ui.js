@@ -131,7 +131,7 @@ const WWUI=(()=>{
     const LAYOUTS={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:2,t:4,l:2},12:{b:3,r:2,t:5,l:2}};
     const PORT=isPort(), LP={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:3,t:2,l:3},12:{b:3,r:3,t:3,l:3}};
     const LY=(PORT?LP:LAYOUTS)[N]||{b:1,r:1,t:Math.max(0,N-3),l:1};
-    const xL=PORT?.15:.08, xR=PORT?.85:.92, yT=PORT?.1:.13, yB=PORT?.86:.85;
+    const xL=PORT?.09:.08, xR=PORT?.91:.92, yT=PORT?.1:.13, yB=PORT?.86:.78;
     const slots=[{x:.5,y:yB,e:'B'}];
     const tB=(i,c,lf)=>PORT&&c===1?(lf?.36:.68):(i+1)/(c+1);
     const bEx=LY.b-1, bL=Math.ceil(bEx/2), bR=bEx-bL;
@@ -143,6 +143,10 @@ const WWUI=(()=>{
     for(let i=0;i<LY.l;i++){ const t=tS(i,LY.l); slots.push({x:xL,y:yT+t*(yB-yT),e:'L'}); }
     for(let i=0;i<bL;i++){ const t=tB(i,bL,1); slots.push({x:xL+t*(.5-xL),y:yB,e:'B'}); }
     while(slots.length<N){ const k=slots.length, g=k*2*Math.PI/N; slots.push({x:.5+.35*Math.cos(g),y:.5+.3*Math.sin(g),e:''}); }
+    /* Bàn nhìn xa gần (như trò Ninja): mép trên (xa) hẹp lại, ghế ở xa nhỏ, ghế ở gần to */
+    const WT=PORT?(N>=10?.84:N>=8?.78:.74):.84, SF=PORT?.72:.80, SN=PORT?1.12:1.06;
+    slots.forEach(o=>{ const t=Math.max(0,Math.min(1,(o.y-yT)/((yB-yT)||1))); o.t=t;
+      const wf=WT+(1-WT)*t; o.x=.5+(o.x-.5)*wf; o.ds=SF+(SN-SF)*t; });
     const pos=i=>slots[(i-base+N)%N]||slots[0];
     /* ai vừa chết: hiện hiệu ứng trên ghế người đó */
     const ak=S.gid, alv=S.alive.slice();
@@ -179,13 +183,13 @@ const WWUI=(()=>{
       if(S.exiled===i&&S.alive[i]) tg.push('<i class="ex">Bị đuổi</i>');
       if(S.noVote[i]&&S.alive[i]) tg.push('<i class="ex">Mất phiếu</i>');
       const o=S.out[i], fk=fx&&o?(FX[o.how]||'night'):'';
-      return '<div class="ms-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+(pp.x*100).toFixed(1)+'%;top:'+(pp.y*100).toFixed(1)+'%;--sc:'+SC+(col?';--t1:'+col[0]+';--t2:'+col[1]:'')+'" '+(can?'data-p="'+i+'"':v?'data-rcard="'+r+'"':'')+'>'
+      return '<div class="ms-st '+cl.join(' ')+'" data-seat="'+i+'" style="left:'+(pp.x*100).toFixed(1)+'%;top:'+(pp.y*100).toFixed(1)+'%;--sc:'+(SC*(pp.ds||1)).toFixed(3)+';z-index:'+(3+Math.round((pp.t||0)*14))+(col?';--t1:'+col[0]+';--t2:'+col[1]:'')+'" '+(can?'data-p="'+i+'"':v?'data-rcard="'+r+'"':'')+'>'
         +'<span class="ms-av'+(v?' kn':'')+'"><img src="'+img+'" alt="" draggable="false">'+(AX[i]?'<i class="ax '+AX[i].k+'" data-an="1" data-v="'+AX[i].id+'" data-k="ax" style="animation-delay:'+(AX[i].t-now)+'ms"><b></b></i>':'')+(fk?'<i class="fx '+fk+'" data-an="1" data-v="'+i+'" data-k="'+fk+'" style="animation-delay:'+(-el)+'ms"></i>':'')+'</span>'
         +DD.av(S,i,esc)+bd.join('')
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
     /* giữa bàn: trăng hoặc mặt trời, số đêm/ngày */
     const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b>'+(S.phase==='over'?'':'<small>Còn '+S.alive.filter(Boolean).length+'/'+(N-(S.gm>=0?1:0))+' người</small>')+'</div>';
-    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
+    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'" style="--tw:'+((1-WT)/2*100).toFixed(1)+'%">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
 
   /* hiệu ứng năng lực: chỉ người được biết mới thấy */
   const axE=[]; let axP=null, axTm=null; const AXD=2800;
