@@ -1855,6 +1855,68 @@ html body.mn #log .lg:first-child{color:#fff!important}
 html body.mn #handBar{background:#1B2A4A!important;box-shadow:inset 0 0 0 1px #2C3E69!important}
 html body.mn #mnTkBtn{background:#FBF7EE!important}
 
+/* ---------- màn ngang: bố cục như máy tính (12/2026) ---------- */
+html body.mn.landphone{font-size:13.5px!important}
+html body.mn.landphone header{height:44px!important;gap:7px!important;padding:0 7px!important}
+html body.mn.landphone #mnBtn,html body.mn.landphone #chatBtn{width:36px!important;height:32px!important}
+html body.mn.landphone .pchip{height:34px!important;gap:6px!important;padding:0 9px 0 3px!important}
+html body.mn.landphone .pchip .chiploco{width:26px!important;height:26px!important}
+html body.mn.landphone .pname{font-size:12px!important;max-width:86px!important}
+html body.mn.landphone .pstats{font-size:11px!important;gap:6px!important}
+html body.mn.landphone .pchip .sc{font-size:16px!important}
+html body.mn.landphone #ticker{flex:0 1 420px!important}
+html body.mn.landphone #tmsg{display:block!important}
+html body.mn.landphone #tmsg .tm{font-size:12px!important}
+html body.mn.landphone #turnPill{height:28px!important;font-size:12px!important;max-width:32vw!important}
+html body.mn.landphone main{grid-template-columns:minmax(0,1fr) clamp(236px,30vw,320px)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"map side" "hand side"!important;gap:7px!important;padding:7px!important;padding-bottom:calc(7px + env(safe-area-inset-bottom))!important}
+html body.mn.landphone aside{gap:7px!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body.mn.landphone aside>.panel:last-child{display:flex!important;flex:1 1 56px!important;min-height:56px!important}
+html body.mn.landphone .panel{padding:9px!important}
+html body.mn.landphone .mkpanel{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"h st" "bar bar" "pass pass"!important;gap:5px 8px!important}
+html body.mn.landphone .mkpanel h3{display:flex!important}
+html body.mn.landphone #status{text-align:right!important;font-size:11.5px!important}
+html body.mn.landphone .mkbar #ticketBtn,html body.mn.landphone .mkbar #stationBtn{height:36px!important;font-size:12.5px!important;gap:6px!important;padding:0 6px!important}
+html body.mn.landphone .mkbar #ticketBtn .dlab,html body.mn.landphone .mkbar #stationBtn .dlab{font-size:12.5px!important}
+html body.mn.landphone .mkbar #stationBtn small{display:inline!important}
+html body.mn.landphone #log{font-size:11.5px!important}
+html body.mn.landphone #handBar{padding:6px 10px!important;gap:10px!important;border-radius:12px!important}
+html body.mn.landphone #handBar .hbtitle{display:flex!important}
+html body.mn.landphone #mnTkBtn{flex-direction:column!important;gap:1px!important;min-width:54px!important;padding:4px 10px!important}
+html body.mn.landphone #mnTkBtn b{font-size:16px!important}
+html body.mn.landphone #hand.htrain{gap:8px!important}
+html body.mn.landphone .hcar{flex:1 1 0!important;min-width:0!important;max-width:80px!important;flex-direction:column!important;padding:3px 4px 2px!important;gap:1px!important}
+html body.mn.landphone .hcar .wbox{flex:none!important;min-width:0!important;width:100%!important}html body.mn.landphone .hcar .wimg{width:100%!important;max-width:100%!important;height:auto!important;max-height:26px!important;object-fit:contain!important}
+html body.mn.landphone .hcar .wbox .wsym{width:10px!important;height:10px!important}
+html body.mn.landphone .hcar .hn{font-size:19px!important}
+html body.mn.landphone #clock{width:44px!important;height:44px!important;top:8px!important;right:8px!important}
+html body.mn.landphone #clock .cnum{font-size:14px!important}
+html body.mn.landphone #undoBtn{top:12px!important;bottom:auto!important;right:58px!important;height:34px!important}
+html body.mn.landphone #mapTools{left:8px!important;bottom:8px!important}
+html body.mn.landphone .clmsg{font-size:12.5px!important;max-width:min(78%,420px)!important}
+html body.mn.landphone .modal:not(.center){left:auto!important;right:calc(8px + env(safe-area-inset-right))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:clamp(236px,30vw,320px)!important;max-height:calc(100dvh - 58px)!important}
+
+/* ---------- màn dọc: nút to, dễ bấm (12/2026) ---------- */
+html body.mn.portphone .mkbar{grid-template-columns:repeat(15,minmax(0,1fr))!important;gap:5px!important}
+html body.mn.portphone .mkbar .mslot{grid-row:1!important;grid-column:span 3!important}
+html body.mn.portphone .mkbar #deckBtn{grid-row:2!important;grid-column:1/span 5!important;aspect-ratio:auto!important;height:42px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:0 6px!important;border-radius:10px!important;background:#2A3B63!important;border:1px solid #3A4F82!important;box-shadow:none!important;overflow:visible!important}
+html body.mn.portphone .mkbar #deckBtn:hover:not(.disabled){background:#354A7A!important;box-shadow:none!important;transform:none!important}
+html body.mn.portphone .mkbar #deckBtn .deckart{position:static!important;flex:none!important;width:30px!important;height:20px!important;border-radius:3px!important;overflow:hidden!important}
+html body.mn.portphone .mkbar #deckBtn .deckart .card{width:30px!important;height:20px!important;aspect-ratio:auto!important;border-radius:3px!important}
+html body.mn.portphone .mkbar #deckBtn .dlab{position:static!important;display:inline!important;width:auto!important;padding:0!important;background:none!important;color:#fff!important;font-size:13px!important;font-weight:600!important;line-height:1!important}
+html body.mn.portphone .mkbar #ticketBtn{grid-row:2!important;grid-column:6/span 5!important;height:42px!important}
+html body.mn.portphone .mkbar #stationBtn{grid-row:2!important;grid-column:11/span 5!important;height:42px!important}
+html body.mn.portphone.nost .mkbar #ticketBtn{grid-row:2!important;grid-column:6/span 10!important}
+html body.mn.portphone .mkbar #ticketBtn .tkart,html body.mn.portphone .mkbar #ticketBtn .tkart img{height:20px!important}
+html body.mn.portphone .mkbar #ticketBtn .dlab,html body.mn.portphone .mkbar #stationBtn .dlab{font-size:13px!important}
+html body.mn.portphone .mkbar #stationBtn small{font-size:10.5px!important}
+html body.mn.portphone #handBar{padding:6px 8px!important;gap:6px!important}
+html body.mn.portphone #mnTkBtn{min-width:52px!important;padding:4px 8px!important}
+html body.mn.portphone #mnTkBtn b{font-size:18px!important}
+html body.mn.portphone .hcar{max-width:58px!important;padding:4px 3px 3px!important}
+html body.mn.portphone .hcar .wimg{max-height:30px!important}
+html body.mn.portphone .hcar .wbox .wsym{width:10px!important;height:10px!important}
+html body.mn.portphone .hcar .hn{font-size:20px!important}
+
 }
 </style>
 </head>
@@ -2711,7 +2773,7 @@ function applyMapStretch(){
   const sc=document.getElementById('mapScroll'); if(!sc) return false; const w=sc.clientWidth, h=sc.clientHeight; if(!w||!h) return false;
   if (applyMapStretch.W0==null){ applyMapStretch.W0=MAP_W; CITIES.forEach(c=>{ c.x0=c.x; }); }
   const W0=applyMapStretch.W0;
-  let k=Math.max(1, Math.min(1.2, (w/h)/(W0/MAP_H))); if (k<1.04) k=1; const bc=document.body.classList; if (bc.contains('portphone')||bc.contains('landphone')) k=1; k=+k.toFixed(3); /* giãn nhẹ tối đa 1,2 lần để không méo bản đồ; điện thoại không giãn */
+  let k=Math.max(1, Math.min(1.2, (w/h)/(W0/MAP_H))); if (k<1.04) k=1; const bc=document.body.classList; if (bc.contains('portphone')) k=1; k=+k.toFixed(3); /* giãn nhẹ tối đa 1,2 lần để không méo bản đồ; điện thoại không giãn */
   if (Math.abs(k-SX)<0.01) return false;
   SX=k; CITIES.forEach(c=>{ c.x=+(c.x0*SX).toFixed(1); }); MAP_W=Math.round(W0*SX);
   const m=document.getElementById('map'); if(m) m.setAttribute('viewBox',`0 0 ${MAP_W} ${MAP_H}`);
@@ -2862,7 +2924,7 @@ function routeSVG(r, afford, now){
   const t=UIS.claimAt[r.id]; const el = t!=null ? now-t : 1e9; const fresh = el<2600 && G.owner[r.id]!=null;
   const selR = UIS.selR===r.id;
   let s=`<g class="route ${canClick?'clickable':''} ${afford.has(r.id)?'afford':''} ${fresh?'glow':''} ${selR?'sel':''}" data-id="${r.id}" ${fresh?`style="--gc:${G.players[owner].color};animation-delay:${-el}ms"`:''}>`;
-  s+=`<path d="${g.path(pad,g.d-pad)}" fill="none" stroke="transparent" stroke-width="${HIT_W}"/>`;
+  s+=`<path d="${g.path(pad,g.d-pad)}" fill="none" stroke="transparent" stroke-width="${r.pair!=null?15:HIT_W}"/>`;
   if (selR){ const ps=g.path(pad-3,g.d-pad+3); s+=`<g pointer-events="none"><path d="${ps}" fill="none" stroke="#1B2A4A" stroke-width="28" stroke-linecap="round"/><path d="${ps}" fill="none" stroke="#FFD447" stroke-width="22" stroke-linecap="round"/></g>`; } /* tuyến đang chọn: viền vàng nổi bật */
   const DK = .68; /* mọi đoàn tàu cùng cỡ, vừa làn đường đôi */
   if (owner!=null){ const pd=g.path(pad+1, g.d-pad-1);
@@ -2982,9 +3044,9 @@ function fitZoom(){
   const sc=$('#mapScroll'); if(!sc) return; const w=sc.clientWidth, h=sc.clientHeight; if(!w||!h) return;
   if (applyMapStretch()){ BG_DONE=false; if (G) renderMap(); else { $('#bg').innerHTML=bgSVG(); BG_DONE=true; } }
   const port=document.body.classList.contains('portphone'), land=document.body.classList.contains('landphone');
-  const z = port && !UIS.portWhole ? (innerWidth<600?210:150) : land && !UIS.portWhole ? 150 : UIS.fitMode==='all' ? Math.floor(Math.min(100, h*(MAP_W/MAP_H)/w*100)) : 100;
+  const z = port && !UIS.portWhole ? (innerWidth<600?210:150) : UIS.fitMode==='all' ? Math.floor(Math.min(100, h*(MAP_W/MAP_H)/w*100)) : 100;
   setZoom(z, null, true);
-  if ((port||land) && !UIS.portWhole) requestAnimationFrame(centerMapOnMe);
+  if (port && !UIS.portWhole) requestAnimationFrame(centerMapOnMe);
 }
 /* Điện thoại dọc: phóng to bản đồ cho dễ đọc, đưa vùng vé của mình vào giữa khung */
 function centerMapOnMe(){
@@ -3158,7 +3220,7 @@ function showDice(S){
   ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+1800, left-200));
 }
 
-function render(){ if(!G) return; MUSIC.sync((G.phase==='play'||G.phase==='pick') && $('#menu').classList.contains('hidden')); if (UIS.focus && (ME<0 || !G.players[ME] || !G.players[ME].tickets.includes(UIS.focus.id))) UIS.focus=null; updateTurnClock(); renderPlayers(); renderMap(); renderSide(); ensureModal(); processFx(); checkTickets(); try{ showDice(G); }catch(e){} try{ const ck=(G.ordDice&&G.ordDice.id)+':'+(G.players[ME]?G.players[ME].tickets.length:0); if(G.phase==='play'&&MN.phone()&&!UIS.portWhole&&UIS.centerKey!==ck){ UIS.centerKey=ck; requestAnimationFrame(centerMapOnMe); } }catch(e){} }
+function render(){ if(!G) return; MUSIC.sync((G.phase==='play'||G.phase==='pick') && $('#menu').classList.contains('hidden')); if (UIS.focus && (ME<0 || !G.players[ME] || !G.players[ME].tickets.includes(UIS.focus.id))) UIS.focus=null; updateTurnClock(); renderPlayers(); renderMap(); renderSide(); ensureModal(); processFx(); checkTickets(); try{ showDice(G); }catch(e){} try{ const ck=(G.ordDice&&G.ordDice.id)+':'+(G.players[ME]?G.players[ME].tickets.length:0); if(G.phase==='play'&&document.body.classList.contains('portphone')&&!UIS.portWhole&&UIS.centerKey!==ck){ UIS.centerKey=ck; requestAnimationFrame(centerMapOnMe); } }catch(e){} }
 
 /* ----- Thu phóng bản đồ ----- */
 UIS.zoom=100;
@@ -3831,7 +3893,7 @@ function bind(){
     UIS.hl=null; UIS.tkHTML=null; renderSide(); renderMap(); });
   $('#tickets').addEventListener('mouseleave', ()=>{ UIS.hl=null; renderMap(); });
   $('#zoom').oninput=e=>setZoom(+e.target.value);
-  $('#zoomIn').onclick=()=>setZoom(UIS.zoom+25); $('#zoomOut').onclick=()=>setZoom(UIS.zoom-25); $('#zoomFit').onclick=()=>{ if (MN.phone()){ UIS.portWhole=!UIS.portWhole; UIS.autoFit=true; UIS.fitMode='all'; fitZoom(); toast(UIS.portWhole?'Thu nhỏ để thấy trọn bản đồ':'Phóng to — kéo để di chuyển bản đồ'); return; } if (UIS.autoFit) UIS.fitMode = UIS.fitMode==='w' ? 'all' : 'w'; UIS.autoFit=true; fitZoom(); $('#zoomFit').title = UIS.fitMode==='w' ? 'Đang: rộng hết khung — bấm để thấy trọn bản đồ' : 'Đang: thấy trọn bản đồ — bấm để rộng hết khung'; toast(UIS.fitMode==='w'?'Bản đồ rộng hết khung (kéo lên xuống để xem)':'Thu nhỏ để thấy trọn bản đồ'); };
+  $('#zoomIn').onclick=()=>setZoom(UIS.zoom+25); $('#zoomOut').onclick=()=>setZoom(UIS.zoom-25); $('#zoomFit').onclick=()=>{ if (document.body.classList.contains('portphone')){ UIS.portWhole=!UIS.portWhole; UIS.autoFit=true; UIS.fitMode='all'; fitZoom(); toast(UIS.portWhole?'Thu nhỏ để thấy trọn bản đồ':'Phóng to — kéo để di chuyển bản đồ'); return; } if (UIS.autoFit) UIS.fitMode = UIS.fitMode==='w' ? 'all' : 'w'; UIS.autoFit=true; fitZoom(); $('#zoomFit').title = UIS.fitMode==='w' ? 'Đang: rộng hết khung — bấm để thấy trọn bản đồ' : 'Đang: thấy trọn bản đồ — bấm để rộng hết khung'; toast(UIS.fitMode==='w'?'Bản đồ rộng hết khung (kéo lên xuống để xem)':'Thu nhỏ để thấy trọn bản đồ'); };
   $('#bigBtn').onclick=()=>{ document.body.classList.toggle('bigmap'); const on=document.body.classList.contains('bigmap'); $('#bigBtn').textContent='⛶'; $('#bigBtn').title=on?'Thu bản đồ':'Bản đồ lớn'; try{ localStorage.setItem('dr-big', on?'1':'0'); }catch(e){} requestAnimationFrame(()=>{ if (UIS.autoFit) fitZoom(); else fitLayout(); }); };
   $('#mapScroll').addEventListener('wheel', e=>{ if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); setZoom(UIS.zoom + (e.deltaY<0?15:-15), e); }, {passive:false});
   // Chụm 2 ngón để phóng to/thu nhỏ bản đồ trên điện thoại
