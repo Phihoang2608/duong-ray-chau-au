@@ -27,7 +27,7 @@ const CNUI=(()=>{
     if (p<=CN_GATE) return PATH[CN.abs(q,p)]; return HOME[q](p-CN_GATE-1); }
   /* đặt ngựa bằng transform theo đơn vị ô (--u, tính bằng px) để trình duyệt chỉ vẽ lại, không phải dàn trang */
   function place(e,x,y){ e.style.transform=`translate(calc(var(--u) * ${(x+.5).toFixed(3)}),calc(var(--u) * ${(y+.5).toFixed(3)})) translate(-50%,-74%)`; e.style.zIndex=10+Math.round(y*2); }
-  function rattle(ms){ try{ const hit=(v,f)=>{ if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:Math.max(300,f-900),q:2.2}); else SFX.clack(2); }; let t=0, g=55;
+  function rattle(ms){ try{ const sgd=SFX.sig&&SFX.sig('dice-cup',{vol:.7}); const hit=(v,f)=>{ if(sgd) return; if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:Math.max(300,f-900),q:2.2}); else SFX.clack(2); }; let t=0, g=55;
       while(t<ms-260){ const tt=t; setTimeout(()=>hit(.22+Math.random()*.2,2200+Math.random()*2200),tt); t+=g+Math.random()*45; g*=1.07; }
       [0,110,190].forEach((d,k)=>setTimeout(()=>hit(.5-k*.14,1500-k*250),ms-240+d)); }catch(e){} }
   /* ---- xúc xắc 3D: 6 mặt, xoay nhiều vòng rồi dừng đúng mặt ---- */
