@@ -476,8 +476,8 @@ const NJUI=(()=>{
 (function(){
   if(typeof NJUI==='undefined'||!NJUI.render) return;
   var vbase='../../assets/sfx/voice/';
-  var MAP={draft1:'nj-draft', night:'nj-night', reveal:'nj-reveal'};
-  var ALL=['nj-draft','nj-night','nj-reveal'];
+  var MAP={draft1:'nj-draft', draft2:'nj-draft2', night:'nj-night', reveal:'nj-reveal', between:'nj-between'};
+  var ALL=['nj-draft','nj-draft2','nj-night','nj-reveal','nj-between'];
   var buf={}, tried={}, cur=null, loaded=false;
   function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
     fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
