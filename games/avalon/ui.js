@@ -88,3 +88,29 @@ const AVUI=(()=>{
     if('kill' in D){ if(!sel.length){ api.toast('Hãy chạm chọn một người trước'); return; } api.act({t:'kill',to:sel[0]}); sel=[]; } }
   return {render,tickView};
 })();
+
+/* ========== GIỌNG QUẢN TRÒ HIỆP SĨ / AVALON (file người thật ở assets/sfx/voice/) ========== */
+(function(){
+  if(typeof AVUI==='undefined'||!AVUI.render) return;
+  var vbase='../../assets/sfx/voice/';
+  var MAP={propose:'av-propose',vote:'av-vote',quest:'av-quest',assassin:'av-assassin'};
+  var ALL=['av-propose','av-vote','av-quest','av-assassin','av-win-good','av-win-evil'];
+  var buf={},tried={},cur=null,loaded=false;
+  function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
+    fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
+  function loadAll(){ if(loaded||typeof SFX==='undefined'||!SFX.ctx) return; loaded=true; ALL.forEach(load); }
+  function speak(n){ if(typeof SFX==='undefined'||!SFX.ok||!SFX.ok()) return; load(n); var d=buf[n]; if(!d) return;
+    if(cur){ try{cur.stop();}catch(e){} cur=null; }
+    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; }
+  document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
+  var started=false,lastStage='',overDone=false;
+  function watch(S){ if(!S) return; loadAll();
+    var ready=(typeof SFX!=='undefined'&&SFX.ok&&SFX.ok());
+    if(S.phase==='over'){ if(ready&&!overDone){ overDone=true; speak(S.winTeam==='good'?'av-win-good':'av-win-evil'); } lastStage=S.stage; return; }
+    overDone=false;
+    if(!started){ started=true; lastStage=S.stage; return; }
+    if(S.stage!==lastStage){ if(ready&&MAP[S.stage]) speak(MAP[S.stage]); lastStage=S.stage; } }
+  var r=AVUI.render; AVUI.render=function(S,ME,api){ try{watch(S);}catch(e){} return r.apply(this,arguments); };
+})();

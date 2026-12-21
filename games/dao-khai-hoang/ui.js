@@ -435,6 +435,7 @@ const KHUI=(()=>{
       else if(ev.k==='award'){ SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); congrats(S,ev,ME); }
       else if(ev.k==='nodeal'){ say(ev.seat===ME?'Không ai đồng ý trao đổi với bạn.': 'Không ai đồng ý trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); }
       else if(ev.k==='offer'){ if(!S.offer) say(ev.seat===ME?'Chưa ai đủ tài nguyên để trao đổi với bạn.':'Không ai đủ tài nguyên để trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); say(api.esc(S.seats[ev.seat].name)+' muốn trao đổi tài nguyên — bấm Trao đổi để xem'); } }
+      else if(ev.k==='trade'){ if(!(SFX.sig&&SFX.sig('trade',{vol:.85}))) SFX.clack&&SFX.clack(2); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã trao đổi tài nguyên.'); }
       else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
       else if(ev.k==='discard'){ SFX.pop&&SFX.pop(); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã bỏ '+(ev.count!=null?ev.count:KH.tot(ev.res||[]))+' lá'); }
       else if(ev.k==='steal'){ SFX.flip(); const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), result=stealDisplay(S,ME,ev,api);
