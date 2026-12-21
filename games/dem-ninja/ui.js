@@ -477,7 +477,9 @@ const NJUI=(()=>{
   if(typeof NJUI==='undefined'||!NJUI.render) return;
   var vbase='../../assets/sfx/voice/';
   var MAP={draft1:'nj-draft', draft2:'nj-draft2', night:'nj-night', reveal:'nj-reveal', between:'nj-between'};
-  var ALL=['nj-draft','nj-draft2','nj-night','nj-reveal','nj-between'];
+  var PH=['spy','mys','trk','bas','shi'];
+  var PHMAP={spy:'nj-ph-spy',mys:'nj-ph-mys',trk:'nj-ph-trk',bas:'nj-ph-bas',shi:'nj-ph-shi'};
+  var ALL=['nj-draft','nj-draft2','nj-night','nj-reveal','nj-between','nj-ph-spy','nj-ph-mys','nj-ph-trk','nj-ph-bas','nj-ph-shi'];
   var buf={}, tried={}, cur=null, loaded=false;
   function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
     fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
@@ -488,12 +490,15 @@ const NJUI=(()=>{
     if(cur){ try{cur.stop();}catch(e){} cur=null; }
     var c=SFX.ctx, s=c.createBufferSource(), g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; }
   document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
-  var lastStage='';
+  var started=false, lastStage='', lastPh=-1;
   function watch(S){ if(!S) return; loadAll();
-    var stage=S.stage; if(stage===lastStage) return;
-    var first=(lastStage===''); lastStage=stage;
-    if(first) return;
-    if(typeof SFX!=='undefined'&&SFX.ok&&SFX.ok()){ var v=MAP[stage]; if(v) speak(v); } }
+    var ready=(typeof SFX!=='undefined'&&SFX.ok&&SFX.ok());
+    if(!started){ started=true; lastStage=S.stage; lastPh=(S.stage==='night'&&typeof S.ph==='number')?S.ph:-1; return; }
+    if(S.stage!==lastStage){ if(ready&&MAP[S.stage]) speak(MAP[S.stage]); lastStage=S.stage; lastPh=-1; }
+    if(S.stage==='night'&&typeof S.ph==='number'&&S.ph!==lastPh){
+      var p=PH[S.ph];
+      if(ready&&p&&PHMAP[p]){ var d=(lastPh<0?1800:0); (function(f){ setTimeout(function(){ speak(f); }, d); })(PHMAP[p]); }
+      lastPh=S.ph; } }
   var r=NJUI.render;
   NJUI.render=function(S,ME,api){ try{ watch(S); }catch(e){} return r.apply(this,arguments); };
 })();
