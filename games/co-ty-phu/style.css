@@ -1,7 +1,7 @@
 /* CỜ TỶ PHÚ — bản "Phố đêm đèn lồng": bàn cờ 3D nghiêng là chính, thẻ người chơi ở bốn góc */
 .tb-top{background:#3a0f16!important;border-bottom:1px solid #ffffff22!important}
 .tb-top h1,.tb-top .ttl{color:#ffe7b0!important}
-.tp{position:relative;overflow:hidden;overflow:clip;background:#2a0d12;color:#fff;font-family:var(--v-disp,"Baloo 2","Be Vietnam Pro",system-ui,sans-serif);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tp{position:relative;overflow:hidden;overflow:clip;background:linear-gradient(180deg,#eef2f7,#e3e9f0);color:#fff;font-family:var(--v-disp,"Baloo 2","Be Vietnam Pro",system-ui,sans-serif);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .tp *{box-sizing:border-box}
 .tp button{font-family:inherit}
 .stage{position:absolute;inset:0;--s:1;overflow:hidden;overflow:clip}
