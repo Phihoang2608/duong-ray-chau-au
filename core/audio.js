@@ -180,8 +180,18 @@ const LIB=(()=>{
    Nước đi của người khác phát đúng tiếng như nước đi của mình; riêng lúc sắp tới lượt mình thì có một tiếng chuông khác hẳn,
    phát trễ một nhịp sau tiếng nước đi để không lẫn vào nhau. SFX.turn() và SFX.hiss() (tiếng báo lượt cũ) đều chuyển về đây. */
 (function(){ if(typeof SFX==='undefined') return; const base=SFX.turn;
-  SFX.myTurn=function(delay){ const now=Date.now(); if(now-(this._mt||0)<1800) return; this._mt=now;
-    setTimeout(()=>{ if(!SFX.ok()) return; try{ base.call(SFX); }catch(e){}
+  /* giọng người thật "Đến lượt bạn!" (assets/sfx/voice/turn.mp3); chưa tải xong thì dùng tiếng chuông cũ */
+  var scr=document.currentScript&&document.currentScript.src;
+  var vbase=scr?scr.replace(/core\/audio\.js.*$/,'assets/sfx/voice/'):'../../assets/sfx/voice/';
+  var tvb=null, tvtried=false;
+  function loadTV(){ if(tvb||tvtried||!SFX.ctx) return; tvtried=true;
+    fetch(vbase+'turn.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){tvb=d;}).catch(function(){tvtried=false;}); }
+  function playTV(){ if(!tvb||!SFX.ctx) return false; var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=tvb; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); return true; }
+  document.addEventListener('pointerdown',function(){ if(SFX.init)SFX.init(); setTimeout(loadTV,80); },{once:true});
+  SFX.myTurn=function(delay){ const now=Date.now(); if(now-(this._mt||0)<1800) return; this._mt=now; loadTV();
+    setTimeout(()=>{ if(!SFX.ok()) return; if(playTV()) return; try{ base.call(SFX); }catch(e){}
       SFX.tone(1568,.14,{type:'sine',vol:.16}); SFX.tone(2093,.14,{type:'sine',vol:.16,at:.12}); SFX.tone(2637,.5,{type:'sine',vol:.18,at:.24}); SFX.tone(5274,.35,{type:'sine',vol:.04,at:.24}); }, delay==null?650:delay); };
   SFX.turn=function(){ this.myTurn(); }; SFX.hiss=function(){ this.myTurn(); };
 })();

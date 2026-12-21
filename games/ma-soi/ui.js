@@ -354,3 +354,39 @@ const WWUI=(()=>{
     if('go' in D){ if(sel.length!==a.m){ api.toast(a.m===2?'Hãy chạm chọn hai người':'Hãy chạm chọn một người trước'); return; } api.act(a.mk(sel)); sel=[]; } }
   return {render,tickView};
 })();
+
+/* ========== GIỌNG QUẢN TRÒ (file người thật ở assets/sfx/voice/) ==========
+   Nghe S.stage/S.step đổi mà đọc: vào đêm → "Trời tối…", gọi từng vai dậy, sang ngày → "Trời sáng…", bỏ phiếu → "Đến giờ bỏ phiếu…". */
+(function(){
+  if(typeof WWUI==='undefined'||!WWUI.render) return;
+  var vbase='../../assets/sfx/voice/';
+  var NIGHT={cupid:'ms-cupid',wolf:'ms-wolf',wolf2:'ms-wolf2',wolfwitch:'ms-wolfwitch',seer:'ms-seer',guard:'ms-guard',witch:'ms-witch',priest:'ms-priest',oldwoman:'ms-oldwoman'};
+  var ALL=['ms-night','ms-day','ms-vote'].concat(Object.keys(NIGHT).map(function(k){return NIGHT[k];}));
+  var buf={}, tried={}, cur=null, loaded=false;
+  function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
+    fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
+  function loadAll(){ if(loaded||typeof SFX==='undefined'||!SFX.ctx) return; loaded=true; ALL.forEach(load); }
+  function speak(n){ if(typeof SFX==='undefined'||!SFX.ok||!SFX.ok()) return; load(n); var d=buf[n]; if(!d) return;
+    if(cur){ try{cur.stop();}catch(e){} cur=null; }
+    var c=SFX.ctx, s=c.createBufferSource(), g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; }
+  document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
+  var lastStage='', lastStep='';
+  function watch(S){
+    if(!S) return; loadAll();
+    var stage=S.stage, step=S.step;
+    if(stage===lastStage && step===lastStep) return;
+    var first=(lastStage==='' && lastStep==='');
+    if(typeof SFX!=='undefined' && SFX.ok && SFX.ok()){
+      if(stage==='night'){
+        if(lastStage!=='night'){ if(!first) speak('ms-night'); var v=NIGHT[step]; if(v) setTimeout(function(){ speak(v); }, first?0:2600); }
+        else if(step!==lastStep && NIGHT[step]){ speak(NIGHT[step]); }
+      } else if(stage==='vote'){ if(lastStage!=='vote' && !first) speak('ms-vote'); }
+      else if(stage==='talk'||stage==='day'){ if(lastStage!=='talk' && lastStage!=='day' && !first) speak('ms-day'); }
+    }
+    lastStage=stage; lastStep=step;
+  }
+  var r=WWUI.render;
+  WWUI.render=function(S,ME,api){ try{ watch(S); }catch(e){} return r.apply(this,arguments); };
+})();
