@@ -349,9 +349,11 @@ body.dd-slim .nj-r .ms-trk{margin:6px 4px}
 
 /* ===== ms-stage-v2: bàn chơi nhô lên như sân khấu, mặt bàn phẳng đơn giản, trăng/mặt trời tối giản ===== */
 /* nền trời dịu lại để bàn nổi lên */
-#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{filter:saturate(.62) brightness(.72) blur(2.5px)}
-#dd-sky[data-k="ms-d"] .vg{background:radial-gradient(ellipse at 50% 52%,rgba(10,6,2,.18) 35%,rgba(14,8,2,.66) 100%)}
-#dd-sky[data-k="ms-n"] .vg{background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,.22) 35%,rgba(2,4,12,.8) 100%)}
+/* bỏ hẳn ảnh nền phía sau, chỉ còn một màu phẳng */
+#dd-sky[data-k="ms-n"] img.njbg,#dd-sky[data-k="ms-d"] img.njbg{display:none!important}
+#dd-sky[data-k="ms-n"]{background:#12101e!important}
+#dd-sky[data-k="ms-d"]{background:#1b1510!important}
+#dd-sky[data-k="ms-d"] .vg,#dd-sky[data-k="ms-n"] .vg{background:none!important}
 
 /* mặt bàn: phẳng, ít hoa văn, viền vàng mảnh */
 .ms-ring{--stg:8%}
@@ -386,3 +388,10 @@ body.dd-slim .nj-r .ms-trk{margin:6px 4px}
 .ms-cen.d::before{background:#F3C76A;box-shadow:0 0 0 7px rgba(243,199,106,.13),0 0 0 15px rgba(243,199,106,.06)}
 .ms-cen.n::before{background:#D9E3F7;box-shadow:inset -13px -3px 0 0 rgba(23,20,32,.96),0 0 0 7px rgba(217,227,247,.09)}
 .ms-cen b{background:none!important;text-shadow:0 2px 5px rgba(0,0,0,.6)!important;padding:0!important}
+
+/* chữ giữa bàn lùi lên, nhỏ lại để ghế hai bên không chạm vào */
+.ms-cen{top:42%!important}
+.ms-ring[data-port="0"] .ms-cen{top:44%!important}
+.ms-ring[data-port="0"] .ms-cen::before{width:clamp(20px,3.6cqi,34px)!important;height:clamp(20px,3.6cqi,34px)!important;margin-bottom:3px!important}
+.ms-ring[data-port="0"] .ms-cen small{margin-top:0!important}
+.ms-cen::before{width:clamp(26px,5.4cqi,48px)!important;height:clamp(26px,5.4cqi,48px)!important;margin-bottom:5px!important}
