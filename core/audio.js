@@ -194,6 +194,16 @@ const LIB=(()=>{
     setTimeout(()=>{ if(!SFX.ok()) return; if(playTV()) return; try{ base.call(SFX); }catch(e){}
       SFX.tone(1568,.14,{type:'sine',vol:.16}); SFX.tone(2093,.14,{type:'sine',vol:.16,at:.12}); SFX.tone(2637,.5,{type:'sine',vol:.18,at:.24}); SFX.tone(5274,.35,{type:'sine',vol:.04,at:.24}); }, delay==null?650:delay); };
   SFX.turn=function(){ this.myTurn(); }; SFX.hiss=function(){ this.myTurn(); };
+  /* tiếng "+điểm" dùng chung cho mọi game (assets/sfx/score-up.mp3) */
+  var sub=scr?scr.replace(/core\/audio\.js.*$/,'assets/sfx/'):'../../assets/sfx/';
+  var scb=null, sctried=false;
+  function loadSC(){ if(scb||sctried||!SFX.ctx) return; sctried=true;
+    fetch(sub+'score-up.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){scb=d;}).catch(function(){sctried=false;}); }
+  document.addEventListener('pointerdown',function(){ if(SFX.init)SFX.init(); setTimeout(loadSC,80); },{once:true});
+  SFX.score=function(o){ o=o||{}; if(!SFX.ok||!SFX.ok()) return false; loadSC(); if(!scb||!SFX.ctx) return false;
+    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=scb; s.playbackRate.value=.98+Math.random()*.04; g.gain.value=o.vol!=null?o.vol:.8; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); return true; };
 })();
 
 /* ===================== TIẾNG ĐẶC TRƯNG TỪNG GAME (file thật ElevenLabs) =====================

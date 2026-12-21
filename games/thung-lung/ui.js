@@ -62,3 +62,15 @@ const TLUI=(()=>{
       if(opts.length===1){ api.act(opts[0]); selH=null; } else if(opts.length>1) api.toast('Chạm thẻ con vật muốn thả trước'); else if(!S.took) api.toast('Lấy mảnh đất ở bàn giữa trước'); return; } }
   return {render,tickView(){}};
 })();
+
+/* ========== TIẾNG +ĐIỂM KHI LÊN ĐIỂM (score-up dùng chung) ========== */
+(function(){
+  if(typeof TLUI==='undefined'||!TLUI.render) return;
+  var last=null;
+  function getScore(S,ME){ if(ME==null||ME<0||!S||!S.P||!S.P[ME]) return null; try{ var v=TL.score(S.P[ME],S.opt); return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; } }
+  function watch(S,ME){ var v=getScore(S,ME); if(v==null) return;
+    if(last==null){ last=v; return; }
+    if(v>last){ try{ if(typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); }catch(e){} }
+    last=v; }
+  var r=TLUI.render; TLUI.render=function(S,ME,api){ try{watch(S,ME);}catch(e){} return r.apply(this,arguments); };
+})();

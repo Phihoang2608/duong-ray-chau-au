@@ -526,3 +526,15 @@ var DAQVOICE;
     var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; };
   document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
 })();
+
+/* ========== TIẾNG +ĐIỂM KHI LÊN ĐIỂM (score-up dùng chung) ========== */
+(function(){
+  if(typeof DQUI==='undefined'||!DQUI.render) return;
+  var last=null;
+  function getScore(S,ME){ if(ME==null||ME<0||!S||!S.P||!S.P[ME]) return null; try{ var v=S.P[ME].pts; return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; } }
+  function watch(S,ME){ var v=getScore(S,ME); if(v==null) return;
+    if(last==null){ last=v; return; }
+    if(v>last){ try{ if(typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); }catch(e){} }
+    last=v; }
+  var r=DQUI.render; DQUI.render=function(S,ME,api){ try{watch(S,ME);}catch(e){} return r.apply(this,arguments); };
+})();

@@ -438,3 +438,15 @@ const DMUI=(()=>{
     const i=t.indexOf(': '); tp.innerHTML=i>0&&i<40?`<b>${t.slice(0,i)}</b> ${t.slice(i+2)}`:t; tp.classList.add('on'); const r=el.getBoundingClientRect(), w=tp.offsetWidth, h=tp.offsetHeight; let x=r.left+r.width/2-w/2, y=r.top-h-8; if(y<6) y=r.bottom+8; x=Math.max(6,Math.min(innerWidth-w-6,x)); tp.style.left=x+'px'; tp.style.top=Math.min(innerHeight-h-6,y)+'px'; clearTimeout(tp._t); tp._t=setTimeout(()=>tp.classList.remove('on'),3500); }
   return {render,tickView(){}};
 })();
+
+/* ========== TIẾNG +ĐIỂM KHI LÊN ĐIỂM (score-up dùng chung) ========== */
+(function(){
+  if(typeof DMUI==='undefined'||!DMUI.render) return;
+  var last=null;
+  function getScore(S,ME){ if(ME==null||ME<0||!S||!S.P||!S.P[ME]) return null; try{ var v=DM.score(S,ME,true); return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; } }
+  function watch(S,ME){ var v=getScore(S,ME); if(v==null) return;
+    if(last==null){ last=v; return; }
+    if(v>last){ try{ if(typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); }catch(e){} }
+    last=v; }
+  var r=DMUI.render; DMUI.render=function(S,ME,api){ try{watch(S,ME);}catch(e){} return r.apply(this,arguments); };
+})();
