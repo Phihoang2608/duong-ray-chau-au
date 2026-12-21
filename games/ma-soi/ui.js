@@ -131,12 +131,12 @@ const WWUI=(()=>{
     const LAYOUTS={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:2,t:4,l:2},12:{b:3,r:2,t:5,l:2}};
     const PORT=isPort(), LP={5:{b:1,r:1,t:2,l:1},6:{b:2,r:1,t:2,l:1},7:{b:3,r:1,t:2,l:1},8:{b:2,r:2,t:2,l:2},9:{b:3,r:2,t:2,l:2},10:{b:3,r:2,t:3,l:2},11:{b:3,r:3,t:2,l:3},12:{b:3,r:3,t:3,l:3}};
     const LY=(PORT?LP:LAYOUTS)[N]||{b:1,r:1,t:Math.max(0,N-3),l:1};
-    const xL=PORT?.045:.06, xR=PORT?.955:.94, yT=PORT?.1:.13, yB=PORT?.86:.74;
+    const xL=PORT?.04:.05, xR=PORT?.96:.95, yT=PORT?.18:.18, yB=PORT?.86:.74;
     const slots=[{x:.5,y:yB,e:'B'}];
     const tB=(i,c,lf)=>PORT&&c===1?(lf?.36:.68):(i+1)/(c+1);
     const bEx=LY.b-1, bL=Math.ceil(bEx/2), bR=bEx-bL;
     for(let i=0;i<bR;i++){ const t=tB(i,bR,0); slots.push({x:.5+t*(xR-.5),y:yB,e:'B'}); }
-    const tS=(i,c)=>c===2?(PORT?[.3,.68]:[.18,.82])[i]:PORT&&c===3?[.3,.53,.76][i]:(i+1)/(c+1);
+    const tS=(i,c)=>c===2?(PORT?[.28,.72]:[.18,.82])[i]:PORT&&c===3?[.3,.53,.76][i]:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r); slots.push({x:xR,y:yB-t*(yB-yT),e:'R'}); }
     const tT=(i,c)=>PORT&&c>=3?(c===3?[.22,.5,.78]:[.12,.37,.63,.88,.5])[i]:(i+1)/(c+1);
     for(let i=0;i<LY.t;i++){ const t=tT(i,LY.t); slots.push({x:xR-t*(xR-xL),y:yT,e:'T'}); }
@@ -144,7 +144,7 @@ const WWUI=(()=>{
     for(let i=0;i<bL;i++){ const t=tB(i,bL,1); slots.push({x:xL+t*(.5-xL),y:yB,e:'B'}); }
     while(slots.length<N){ const k=slots.length, g=k*2*Math.PI/N; slots.push({x:.5+.35*Math.cos(g),y:.5+.3*Math.sin(g),e:''}); }
     /* Bàn nhìn xa gần (như trò Ninja): mép trên (xa) hẹp lại, ghế ở xa nhỏ, ghế ở gần to */
-    const WT=PORT?(N>=10?.84:N>=8?.78:.74):.84, SF=PORT?.70:.78, SN=PORT?1.04:1.02;
+    const WT=PORT?(N>=10?.82:N>=8?.72:.70):.82, SF=PORT?.72:.80, SN=PORT?.92:.96;
     slots.forEach(o=>{ const t=Math.max(0,Math.min(1,(o.y-yT)/((yB-yT)||1))); o.t=t;
       const wf=WT+(1-WT)*t; o.x=.5+(o.x-.5)*wf; o.ds=SF+(SN-SF)*t; });
     const pos=i=>slots[(i-base+N)%N]||slots[0];
@@ -281,9 +281,11 @@ const WWUI=(()=>{
     h+='<div class="nj-bns">'+banner(S,ME,a,over,!!spx||vrOn(S))+'</div>';
     h+='<div class="nj-lay"><div class="nj-l">'+table(S,ME,esc,a)+'</div><div class="nj-r">';
     h+=panel(S,ME,a,esc)+track(S);
-    if(meRole&&!over){ const tm=WW.seatTeam(S,ME), c=A.TEAM[tm];
-      h+='<div class="nj-hand ms-me"><b>Vai của bạn</b><div><button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button></div></div>'; }
-    h+='<div class="nj-lgs"><button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button>'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
+    {   let rb='';
+        if(meRole&&!over){ const tm=WW.seatTeam(S,ME), c=A.TEAM[tm];
+          rb='<button class="ms-rc" data-role="1" style="--t1:'+c[0]+';--t2:'+c[1]+'">'+A.icon(meRole)+'<span><b>'+WW.RN[meRole]+'</b><small>'+A.TN[tm]+'</small></span></button>'; }
+        h+='<div class="nj-hand ms-me'+(rb?'':' norole')+'"><b>Vai của bạn</b><div class="ms-mer">'+rb+'<button class="ms-tmb" data-teams="1"><i></i>Xem các phe</button></div></div>'; }
+    h+='<div class="nj-lgs">'+notes(S,ME,esc)+'<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký làng</summary>'+S.lg.slice(0,14).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details></div>';
     h+='</div></div>';
     h+='<div class="nj-pxs">'+(over?'':transition(S,night))+spx+voteBoard(S,ME,esc)+'</div>';
     h+=DD.dock();
@@ -324,19 +326,19 @@ const WWUI=(()=>{
     const rr=document.querySelector('#dd-ms .nj-r');
     const stacked=!!rr&&getComputedStyle(rr).position==='static';
     const ns=(r.children&&r.children.length)||7;              /* bàn càng đông thì vòng càng cần cao */
-    const fl=port?(ns>=10?1.3:ns>=8?1.12:1.0):.26;
+    const fl=port?(ns>=10?1.18:ns>=8?1.02:.92):.26;
     let rsv=0;
     if(stacked&&rr){
       const dk=document.querySelector('.dd-dock'); const dkh=(dk&&getComputedStyle(dk).position==='fixed')?Math.round(dk.getBoundingClientRect().height)+12:0;
       if(port){ const cap=Math.max(150,innerHeight-top-14-Math.round(W*fl)-dkh-10);
-        try{ document.documentElement.style.setProperty('--mspan',Math.min(cap,Math.round(innerHeight*0.34))+'px'); }catch(e){} }
+        try{ document.documentElement.style.setProperty('--mspan',Math.min(cap,Math.round(innerHeight*0.40))+'px'); }catch(e){} }
       rsv=Math.round(rr.getBoundingClientRect().height)+10+dkh;
       rsv=Math.min(rsv,Math.round(innerHeight*0.66)); }
     const H=innerHeight-top-(port?14:10)-rsv;
     const w=W, h=Math.round(port?Math.max(W*fl,Math.min(H,W*1.62)):Math.max(W*.26,Math.min(H,W*.68)));
     if(r.style.width!==w+'px') r.style.width=w+'px'; if(r.style.height!==h+'px') r.style.height=h+'px';
     r.style.setProperty('--fb',Math.round(Math.min(w,h)*(port?.12:.13))+'px'); r.style.setProperty('--em',Math.round(Math.min(w,h)*.5)+'px');
-    const k=port?Math.max(.82,Math.min(1.1,w/400,h/560)):Math.max(.62,Math.min(1.2,w/880,h/430));
+    const k=port?Math.max(.68,Math.min(ns>=9?.82:.90,w/400,h/560)):Math.max(.62,Math.min(1.2,w/880,h/430));
     r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/Math.max(k,.7)).toFixed(3)); }
   function placeSplash(){}
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
