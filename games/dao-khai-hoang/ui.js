@@ -434,7 +434,7 @@ const KHUI=(()=>{
         if(ev.got){ prodFX(S,sum,ev.got,ME); } }
       else if(ev.k==='award'){ SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); congrats(S,ev,ME); }
       else if(ev.k==='nodeal'){ say(ev.seat===ME?'Không ai đồng ý trao đổi với bạn.': 'Không ai đồng ý trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); }
-      else if(ev.k==='offer'){ if(!S.offer) say(ev.seat===ME?'Chưa ai đủ tài nguyên để trao đổi với bạn.':'Không ai đủ tài nguyên để trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); say(api.esc(S.seats[ev.seat].name)+' muốn trao đổi tài nguyên — bấm Trao đổi để xem'); } }
+      else if(ev.k==='offer'){ if(!S.offer) say(ev.seat===ME?'Chưa ai đủ tài nguyên để trao đổi với bạn.':'Không ai đủ tài nguyên để trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); try{ if(typeof DAOVOICE!=='undefined') setTimeout(function(){DAOVOICE('dao-v-offer');},250); }catch(_){}  var _RI=['🌲','🧱','🐑','🌾','🪨']; var _fmtR=function(v){ try{ return (v||[]).map(function(c,r){return c?c+' '+_RI[r]+' '+KH_RES[r]:'';}).filter(Boolean).join(' + ')||'tài nguyên'; }catch(_){ return 'tài nguyên'; } }; var _g=_fmtR(S.offer.give), _w=_fmtR(S.offer.get); say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> muốn đổi '+_g+' lấy '+_w+' — bấm Trao đổi để trả lời'); } }
       else if(ev.k==='trade'){ if(!(SFX.sig&&SFX.sig('trade',{vol:.85}))) SFX.clack&&SFX.clack(2); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã trao đổi tài nguyên.'); }
       else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ try{ SFX.sig&&SFX.sig('dao-build',{vol:.8}); }catch(_){} SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
       else if(ev.k==='discard'){ SFX.pop&&SFX.pop(); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã bỏ '+(ev.count!=null?ev.count:KH.tot(ev.res||[]))+' lá'); }
@@ -615,7 +615,7 @@ var DAOVOICE;
 (function(){
   if(typeof KHUI==='undefined'||!KHUI.render) return;
   var vbase='../../assets/sfx/voice/';
-  var ALL=['dao-v-robber','dao-v-win'];
+  var ALL=['dao-v-robber','dao-v-win','dao-v-offer'];
   var buf={},tried={},cur=null,loaded=false;
   function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
     fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})

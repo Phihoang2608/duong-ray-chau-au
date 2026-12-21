@@ -2278,7 +2278,7 @@ function actTunnelResolve(opt){
 }
 function finishClaim(pi, r, paid){
   const p=G.players[pi]; G.discard.push(...paid);
-  G.owner[r.id]=pi; p.trains-=r.len; p.score+=POINTS[r.len]; p.routes.push(r.id);
+  G.owner[r.id]=pi; p.trains-=r.len; p.score+=POINTS[r.len]; p.routes.push(r.id); try{ SFX.score && SFX.score(); }catch(_){}
   log(`${p.name} chiếm tuyến ${rname(r)} (${r.len} toa, +${POINTS[r.len]} điểm).`, 'claim');
   pushFx({k:'cl', p:pi, r:r.id});
   endTurn();

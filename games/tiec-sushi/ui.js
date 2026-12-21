@@ -231,3 +231,15 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
   document.addEventListener('dragstart',e=>{ if(e.target.closest&&e.target.closest('#ts')) e.preventDefault(); });
   return {render,tickView,fit};
 })();
+
+/* ========== TIẾNG +ĐIỂM KHI LÊN ĐIỂM (score-up dùng chung) ========== */
+(function(){
+  if(typeof TSUI==='undefined'||!TSUI.render) return;
+  var last=null;
+  function getScore(S,ME){ if(ME==null||ME<0||!S||!S.P||!S.P[ME]) return null; try{ var v=S.P[ME].pts; return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; } }
+  function watch(S,ME){ var v=getScore(S,ME); if(v==null) return;
+    if(last==null){ last=v; return; }
+    if(v>last){ try{ if(typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); }catch(e){} }
+    last=v; }
+  var r=TSUI.render; TSUI.render=function(S,ME,api){ try{watch(S,ME);}catch(e){} return r.apply(this,arguments); };
+})();
