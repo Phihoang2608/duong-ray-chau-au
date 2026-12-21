@@ -51,3 +51,13 @@ const AutoSFX=(()=>{
   function wrap(render,o){ const f=make(o); return function(S,ME,api){ const r=render(S,ME,api); try{ f(S,ME); }catch(e){} return r; }; }
   return { make, wrap, SND };
 })();
+
+/* Tiếng thật cho nhóm trinh thám (Ninja, Nhà Độc Tài, Hiệp Sĩ): màn đêm, gõ búa bỏ phiếu, vung dao ám sát. */
+(function(){
+  if(typeof SFX==='undefined'||typeof AutoSFX==='undefined') return;
+  var gid=(location.pathname.match(/\/games\/([^\/]+)/)||[])[1]||'';
+  if(!({'dem-ninja':1,'nha-doc-tai':1,'avalon':1})[gid]) return;
+  var S=AutoSFX.SND;
+  var wrap=function(key,file,v){ var o=S[key]; S[key]=function(){ if(SFX.sig&&SFX.sig(file,{vol:v})) return; return o&&o.apply(this,arguments); }; };
+  wrap('night','night-fall',.8); wrap('vote','gavel',.8); wrap('kill','dagger',.9);
+})();

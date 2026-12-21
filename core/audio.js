@@ -215,10 +215,11 @@ const LIB=(()=>{
     'thuyen-truong':{coin:['coin-drop']},
     'tiec-sushi':{place:['plate-tap']},
     'bien-muoi':{place:['paper-fold'],ding:['water-drop']},
-    'ma-soi':{boom:['dagger']}
+    'ma-soi':{boom:['dagger']},
+    'co-ty-phu':{shuffle:['dice-roll'],coin:['coin-drop']}
   };
   /* tiếng nạp sẵn để gọi thẳng bằng SFX.sig (lúc đổ xúc xắc cá ngựa...) */
-  var PRE={'ca-ngua':['dice-cup'],'bang':['gunshot'],'meo-no':['cat-meow'],'dao-khai-hoang':['dice-roll']};
+  var PRE={'ca-ngua':['dice-cup'],'bang':['gunshot'],'meo-no':['cat-meow'],'dao-khai-hoang':['dice-roll'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
   var mo=M[gid]||{}, co=C[gid]||{}, pre=PRE[gid]||[];
   var files={}; var add=function(a){a.forEach(function(f){files[f]=1;});};
   Object.keys(mo).forEach(function(k){add(mo[k]);});
