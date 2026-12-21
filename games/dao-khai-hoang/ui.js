@@ -430,15 +430,15 @@ const KHUI=(()=>{
     const dscH0=dNeed?`<div class="box ofr hot dscp"><div class="cth">Ra 7! Bạn phải bỏ ${dNeed} lá</div><div class="chint">Bạn có ${KH.tot(P.res)} lá, phải bỏ một nửa (làm tròn xuống). Bấm vào tài nguyên có vòng đỏ để chọn lá bỏ.</div><div class="orow"><small>Đã chọn ${dSel}/${dNeed}</small>${dSel?resRow(dsc):'<span class="chint">chưa chọn</span>'}</div><div class="obt"><button class="tbtn" data-a="dclr">Làm lại</button><button class="tbtn" data-a="dauto">Tự chọn</button></div><button class="tbtn pri wide" data-a="ddo" ${dSel===dNeed?'':'disabled'}>Bỏ ${dNeed} lá</button></div>`:'';
     dscModal(S,ME,api,dNeed,P); statModal(S); vicRender(S,ME,api); setH(root.querySelector('.ofn'),'');
     if(isNew){ lastEv=ev.n;
-      if(ev.k==='roll'){ SFX.clack(3); const sum=ev.d[0]+ev.d[1]; if(sum===7){ const ks=ev.disc?Object.keys(ev.disc):[]; say(ks.length?'Ra 7! '+ks.map(i=>'<b>'+api.esc(S.seats[i].name)+'</b>').join(', ')+' có hơn 7 lá, phải bỏ một nửa':'Ra 7! <b>Kẻ cướp</b> xuất hiện'); if(ev.disc&&ev.disc[ME]!=null) SFX.ding&&SFX.ding(); }
+      if(ev.k==='roll'){ SFX.clack(3); const sum=ev.d[0]+ev.d[1]; if(sum===7){ try{ SFX.sig&&SFX.sig('dao-robber',{vol:.9}); if(typeof DAOVOICE!=='undefined') setTimeout(function(){DAOVOICE('dao-v-robber');},650); }catch(_){}  const ks=ev.disc?Object.keys(ev.disc):[]; say(ks.length?'Ra 7! '+ks.map(i=>'<b>'+api.esc(S.seats[i].name)+'</b>').join(', ')+' có hơn 7 lá, phải bỏ một nửa':'Ra 7! <b>Kẻ cướp</b> xuất hiện'); if(ev.disc&&ev.disc[ME]!=null) SFX.ding&&SFX.ding(); }
         if(ev.got){ prodFX(S,sum,ev.got,ME); } }
       else if(ev.k==='award'){ SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); congrats(S,ev,ME); }
       else if(ev.k==='nodeal'){ say(ev.seat===ME?'Không ai đồng ý trao đổi với bạn.': 'Không ai đồng ý trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); }
       else if(ev.k==='offer'){ if(!S.offer) say(ev.seat===ME?'Chưa ai đủ tài nguyên để trao đổi với bạn.':'Không ai đủ tài nguyên để trao đổi với '+api.esc(S.seats[ev.seat].name)+'.'); else if(ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(ev.seat!==ME&&S.offer&&ME>=0&&(S.offer.to<0||S.offer.to===ME)) { SFX.ding&&SFX.ding(); say(api.esc(S.seats[ev.seat].name)+' muốn trao đổi tài nguyên — bấm Trao đổi để xem'); } }
       else if(ev.k==='trade'){ if(!(SFX.sig&&SFX.sig('trade',{vol:.85}))) SFX.clack&&SFX.clack(2); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã trao đổi tài nguyên.'); }
-      else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
+      else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ try{ SFX.sig&&SFX.sig('dao-build',{vol:.8}); }catch(_){} SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
       else if(ev.k==='discard'){ SFX.pop&&SFX.pop(); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã bỏ '+(ev.count!=null?ev.count:KH.tot(ev.res||[]))+' lá'); }
-      else if(ev.k==='steal'){ SFX.flip(); const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), result=stealDisplay(S,ME,ev,api);
+      else if(ev.k==='steal'){ SFX.flip(); try{ SFX.sig&&SFX.sig('dao-laugh',{vol:.8}); }catch(_){}  const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), result=stealDisplay(S,ME,ev,api);
         // Only the thief and victim see the resource face; other observers see a card back.
         if(result.card)fly(vr,tr,result.card,54,72,750);
         say(result.message); }
@@ -608,4 +608,27 @@ const KHUI=(()=>{
     if (a==='yes'||a==='no'){const o=S.offer;if(!o||ME<0||ME===o.from||(o.to>=0&&o.to!==ME)||(o.no||[]).includes(ME))return;const ok=api.act({t:'answer',ok:a==='yes'});if(ok===false){say('Chưa gửi được phản hồi. Hãy thử lại.');return;}panel='';syncPanel();return;}
     if (a) api.act({t:a}); }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
+})();
+
+/* ========== GIỌNG NGƯỜI THẬT CHO CATAN (kẻ cướp ra 7 + kết ván) ========== */
+var DAOVOICE;
+(function(){
+  if(typeof KHUI==='undefined'||!KHUI.render) return;
+  var vbase='../../assets/sfx/voice/';
+  var ALL=['dao-v-robber','dao-v-win'];
+  var buf={},tried={},cur=null,loaded=false;
+  function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
+    fetch(vbase+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+      .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
+      .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
+  function loadAll(){ if(loaded||typeof SFX==='undefined'||!SFX.ctx) return; loaded=true; ALL.forEach(load); }
+  DAOVOICE=function(n){ if(typeof SFX==='undefined'||!SFX.ok||!SFX.ok()) return; load(n); var d=buf[n]; if(!d) return;
+    if(cur){ try{cur.stop();}catch(e){} cur=null; }
+    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; };
+  document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
+  var overDone=false;
+  function watch(S){ if(!S) return; loadAll();
+    if(S.phase==='over'){ if(!overDone&&SFX&&SFX.ok&&SFX.ok()){ overDone=true; setTimeout(function(){DAOVOICE('dao-v-win');},400); } }
+    else overDone=false; }
+  var r=KHUI.render; KHUI.render=function(S,ME,api){ try{watch(S);}catch(e){} return r.apply(this,arguments); };
 })();
