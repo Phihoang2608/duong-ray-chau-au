@@ -206,7 +206,11 @@ const LIB=(()=>{
     'bau-cua':{clack:['bowl-shake']},'xoc-dia':{clack:['bowl-shake']},
     'lo-to':{ding:['bell-ding']},
     'o-an-quan':{clack:['pebble-sow']},
-    'duong-mon':{stone:['footstep-trail'],chime:['bird-chirp']}
+    'duong-mon':{stone:['footstep-trail'],chime:['bird-chirp']},
+    'poker':{clack:['chip-stack'],reward:['win-chips']},
+    'xi-dach':{reward:['win-chips']},
+    'ba-cay':{reward:['win-chips']},
+    'the-gang':{clack:['chip-stack'],reward:['win-chips']}
   };
   /* thay SFX.cue('<tên>') */
   var C={
