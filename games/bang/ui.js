@@ -14,7 +14,7 @@ const BGUI=(()=>{
   function morph(par,html){ const t=document.createElement('template'); t.innerHTML=html; syncKids(par,t.content); }
   /* ---------- âm thanh ---------- */
   const ok=()=>typeof SFX!=='undefined'&&SFX.ok&&SFX.ok();
-  const SND={ shot(){ if(!ok()) return; SFX.noise(.22,{vol:.55,freq:900,q:.6,type:'lowpass'}); SFX.noise(.08,{vol:.4,freq:3000,q:1}); SFX.tone(90,.25,{type:'sawtooth',vol:.12,slide:40}); },
+  const SND={ shot(){ if(!ok()) return; if(SFX.sig&&SFX.sig('gunshot',{vol:.85})) return; SFX.noise(.22,{vol:.55,freq:900,q:.6,type:'lowpass'}); SFX.noise(.08,{vol:.4,freq:3000,q:1}); SFX.tone(90,.25,{type:'sawtooth',vol:.12,slide:40}); },
     miss(){ if(!ok()) return; SFX.noise(.25,{vol:.18,freq:2400,q:3,sweep:600}); },
     hurt(){ if(!ok()) return; SFX.tone(220,.18,{type:'square',vol:.1,slide:110}); },
     heal(){ if(!ok()) return; SFX.tone(660,.12,{vol:.12}); SFX.tone(990,.18,{vol:.1,at:.1}); },

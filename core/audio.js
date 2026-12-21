@@ -218,7 +218,7 @@ const LIB=(()=>{
     'ma-soi':{boom:['dagger']}
   };
   /* tiếng nạp sẵn để gọi thẳng bằng SFX.sig (lúc đổ xúc xắc cá ngựa...) */
-  var PRE={'ca-ngua':['dice-cup']};
+  var PRE={'ca-ngua':['dice-cup'],'bang':['gunshot'],'meo-no':['cat-meow'],'dao-khai-hoang':['dice-roll']};
   var mo=M[gid]||{}, co=C[gid]||{}, pre=PRE[gid]||[];
   var files={}; var add=function(a){a.forEach(function(f){files[f]=1;});};
   Object.keys(mo).forEach(function(k){add(mo[k]);});

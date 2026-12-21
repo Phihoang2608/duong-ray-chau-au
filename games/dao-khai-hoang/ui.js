@@ -294,6 +294,7 @@ const KHUI=(()=>{
     const final=()=>{const d=lastArgs&&lastArgs[0].dice;face(d&&d[0],d&&d[1],d?String(d[0]+d[1]):'—');};
     if(isNew&&ev.k==='roll'&&Array.isArray(ev.d)){
       clearTimeout(diceTimer); const d=ev.d.slice(), token={n:ev.n}; diceAnim=token;
+      try{ SFX.sig&&SFX.sig('dice-roll',{vol:.7}); }catch(_){}
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduced){ diceAnim=null; dock.classList.toggle('rolling',false); face(d[0],d[1],String(d[0]+d[1])); return; }
       dock.classList.toggle('rolling',false); void dock.offsetWidth; dock.classList.toggle('rolling',true);
