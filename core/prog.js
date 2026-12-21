@@ -369,7 +369,12 @@
   function open(html,lock){ ov.querySelector('.bx').innerHTML=(lock?'':'<button class="x" data-x>×</button>')+html; ov.dataset.lock=lock?'1':''; ov.classList.add('open'); const x=ov.querySelector('[data-x]'); if(x) x.onclick=close; return ov.querySelector('.bx'); }
   function close(){ ov.classList.remove('open'); const q=queue.shift(); if(q) setTimeout(q,250); }
   const queue=[]; const later=f=>{ if(ov.classList.contains('open')) queue.push(f); else f(); };
-  function fly(txt,el){ const r=(el&&el.getBoundingClientRect())||{left:innerWidth/2,top:innerHeight/2,width:0}; const f=document.createElement('div'); f.className='pj-fly'; f.textContent=txt; f.style.left=(r.left+r.width/2-40)+'px'; f.style.top=(r.top-10)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1700); }
+  function fly(txt,el){ const f=document.createElement('div'); f.className='pj-fly'; f.textContent=txt;
+    if(el){ const r=el.getBoundingClientRect(); f.style.left=(r.left+r.width/2-40)+'px'; f.style.top=(r.top-10)+'px'; }
+    else f.style.visibility='hidden';   /* không có nút gốc: đặt ở phía trên, tránh đè chữ trong hộp thoại giữa màn hình */
+    document.body.appendChild(f);
+    if(!el){ const w=f.offsetWidth||180; f.style.left=Math.round(Math.max(8,(innerWidth-w)/2))+'px'; f.style.top=Math.round(Math.max(54,innerHeight*0.14))+'px'; f.style.visibility=''; }
+    setTimeout(()=>f.remove(),1700); }
   const rwHTML=r=>[r.xu?`<span class="pj-xu">+${r.xu}</span>`:'<span></span>',r.xp?`<span>${IC('i-exp',18)}+${r.xp} EXP</span>`:'<span></span>'].join(' ');
 
   /* ---------- VÍ XU: mọi khoản cộng/trừ đi qua đây và được ghi vào lịch sử ---------- */

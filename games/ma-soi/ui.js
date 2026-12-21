@@ -259,6 +259,8 @@ const WWUI=(()=>{
     if(prevVN&&prevVN.g===S.gid&&prevVN.n!==vn){ const sky=document.getElementById('dd-sky'); if(sky){ sky.querySelectorAll('.ms-tz').forEach(e=>e.remove()); const el=document.createElement('div'); el.className='ms-tz '+(vn?'n':'d'); el.innerHTML='<i></i>'; sky.appendChild(el); setTimeout(()=>el.remove(),TZD+100); } }
     prevVN={g:S.gid,n:vn}; return ''; }
 
+  /* phím Esc cũng tắt bảng kết quả bỏ phiếu */
+  if(!window.msVrEsc){ window.msVrEsc=1; document.addEventListener('keydown', e=>{ if(e.key!=='Escape') return; const v=document.querySelector('.ms-vr'); if(!v) return; const k=v.getAttribute('data-v'); if(k){ vrX[k]=1; rerender(); } }); }
   function rerender(){ const S=window.__WS; if(S&&curApi) render(S,curApi.me(),curApi); }
   function render(S,ME,api){
     document.body.classList.toggle('dd-quiet',!!(S&&S.phase==='play'&&ME>=0&&S.alive[ME]&&S.stage==='night'));
@@ -310,9 +312,24 @@ const WWUI=(()=>{
     while(a.childNodes.length>B.length) a.removeChild(a.lastChild); }
   /* ghế co giãn theo bề rộng bàn */
   function fitSeats(){ const r=document.querySelector('#dd-ms .ms-ring'); if(!r) return; const hd=document.querySelector('#dd-ms .dd-hd'), nj=document.getElementById('dd-ms'); if(hd&&nj) nj.style.setProperty('--njrt',Math.round(hd.getBoundingClientRect().top-2)+'px');
+    /* bảng thông báo nổi đặt DƯỚI thanh tiêu đề, không đè lên chữ */
+    if(hd) try{ document.documentElement.style.setProperty('--mspx',Math.round(hd.getBoundingClientRect().bottom+8)+'px'); }catch(e){}
     const tb=r.parentNode, port=r.dataset.port==='1', W=Math.max(280,tb.clientWidth||1000);
-    const top=tb.getBoundingClientRect().top+(window.scrollY||0), H=innerHeight-top-(port?14:10);
-    const w=W, h=Math.round(port?Math.max(W*1.05,Math.min(H,W*1.62)):Math.max(W*.3,Math.min(H,W*.68)));
+    const top=tb.getBoundingClientRect().top+(window.scrollY||0);
+    /* bảng dưới nằm cùng cột với bàn: chừa đủ chỗ cho nút bấm và cụm Chat/Mic/Loa, để không phải cuộn trang */
+    const rr=document.querySelector('#dd-ms .nj-r');
+    const stacked=!!rr&&getComputedStyle(rr).position==='static';
+    const ns=(r.children&&r.children.length)||7;              /* bàn càng đông thì vòng càng cần cao */
+    const fl=port?(ns>=10?1.3:ns>=8?1.12:1.0):.26;
+    let rsv=0;
+    if(stacked&&rr){
+      const dk=document.querySelector('.dd-dock'); const dkh=(dk&&getComputedStyle(dk).position==='fixed')?Math.round(dk.getBoundingClientRect().height)+26:0;
+      if(port){ const cap=Math.max(150,innerHeight-top-14-Math.round(W*fl)-dkh-10);
+        try{ document.documentElement.style.setProperty('--mspan',Math.min(cap,Math.round(innerHeight*0.34))+'px'); }catch(e){} }
+      rsv=Math.round(rr.getBoundingClientRect().height)+10+dkh;
+      rsv=Math.min(rsv,Math.round(innerHeight*0.66)); }
+    const H=innerHeight-top-(port?14:10)-rsv;
+    const w=W, h=Math.round(port?Math.max(W*fl,Math.min(H,W*1.62)):Math.max(W*.26,Math.min(H,W*.68)));
     if(r.style.width!==w+'px') r.style.width=w+'px'; if(r.style.height!==h+'px') r.style.height=h+'px';
     r.style.setProperty('--fb',Math.round(Math.min(w,h)*(port?.12:.13))+'px'); r.style.setProperty('--em',Math.round(Math.min(w,h)*.5)+'px');
     const k=port?Math.max(.68,Math.min(1,w/440,h/620)):Math.max(.6,Math.min(1.12,w/950,h/470));
@@ -334,7 +351,7 @@ const WWUI=(()=>{
     const ME=curApi?curApi.me():-1, lx=ME>=0&&WW.loveX(S)&&(S.lovers.includes(ME)||S.role[ME]==='cupid'), lc=A.TEAM.lovers;
     const lov=lx?'<section class="ms-tg" style="--t1:'+lc[0]+';--t2:'+lc[1]+'"><h4>'+A.TN.lovers+'</h4><p>Hai người yêu nhau ở hai phe khác nhau thành một phe riêng. Thắng khi trong làng chỉ còn hai người này sống sót.</p><div class="ms-tl">'+S.lovers.map(i=>'<span class="ms-tr on ms-lv"><i>❤</i><b>'+curApi.esc(NAME(S,i))+(i===ME?' (bạn)':'')+'</b></span>').join('')+'</div></section>':'';
     return '<h3>Các phe trong ván này</h3><p class="ms-th">Chạm vào một vai để xem thẻ và năng lực.</p>'+sec('village')+sec('wolf')+sec('tanner')+lov+'<button class="dd-b pri" data-close="1">Đóng</button>'; }
-  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready],[data-gm]'); if(!el) return; const D=el.dataset;
+  function onClick(e){ const api=curApi, S=window.__WS; if(!S) return; const ME=api.me(), el=e.target.closest('[data-chat],[data-mic],[data-spk],[data-again],[data-close],[data-role],[data-teams],[data-vrx],[data-p],[data-rcard],[data-go],[data-skip],[data-heal],[data-ready],[data-gm],.ms-vr'); if(!el) return; const D=el.dataset;
     if('gm' in D){ if(isGM(S,ME)&&S.phase==='play') api.act({t:'next'}); return; }
     const live=S.phase==='play'&&ME>=0&&S.alive[ME];
     if(('chat' in D||'mic' in D)&&live&&S.exiled===ME&&S.stage!=='night'){ DD.hint('Bà Già đã đuổi bạn khỏi làng, hôm nay bạn phải im lặng'); return; }
@@ -343,6 +360,7 @@ const WWUI=(()=>{
     if('close' in D){ if(e.target.closest('.in')&&!e.target.closest('button')) return; showRole=false; showCard=''; showTeams=false; render(S,ME,api); return; }
     if('role' in D){ showRole=true; render(S,ME,api); return; }
     if('vrx' in D){ vrX[D.vrx]=1; render(S,ME,api); return; }
+    if(el.classList.contains('ms-vr')){ const v=el.getAttribute('data-v'); if(v){ vrX[v]=1; render(S,ME,api); } return; }
     if('teams' in D){ showCard=''; showTeams=true; showRole=false; render(S,ME,api); return; }
     if('rcard' in D&&!('p' in D)){ if(D.rcard==='gm') return; showCard=D.rcard; render(S,ME,api); return; }
     const a=act(S,ME);
