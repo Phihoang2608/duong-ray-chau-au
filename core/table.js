@@ -44,17 +44,17 @@ const Table = (()=>{
   .tb-bg i:nth-child(1){width:480px;height:480px;left:-120px;top:-140px;background:#ffb5d0}.tb-bg i:nth-child(2){width:460px;height:460px;right:-100px;top:-80px;background:#b9c8ff}
   .tb-bg i:nth-child(3){width:420px;height:420px;left:35%;top:40%;background:#c9f2e1}.tb-bg i:nth-child(4){width:400px;height:400px;right:5%;bottom:-160px;background:#ffe2b3}
   @keyframes tbf{to{transform:translate(50px,40px) scale(1.1)}}
-  .tb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 10px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-height:40px}
-  .tb-dd{display:none;position:absolute;right:8px;top:100%;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.15);padding:6px 0;z-index:40;flex-direction:column;animation:tbddIn .18s ease-out}
+  .tb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--th-bg,rgba(255,255,255,.88));backdrop-filter:blur(10px);border-bottom:1px solid var(--th-line,var(--line));min-height:40px;color:var(--th-ink,var(--ink))}
+  .tb-dd{display:none;position:absolute;right:8px;top:100%;min-width:210px;background:var(--th-dd,#1a1a2e);border:1px solid rgba(255,255,255,.15);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.4);padding:6px 0;z-index:40;flex-direction:column;animation:tbddIn .18s ease-out}
   .tb-dd.open{display:flex}
-  .tb-dd .tbtn{display:flex!important;align-items:center;gap:8px;width:100%;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:14px;text-align:left;white-space:nowrap;height:auto!important;width:auto!important;justify-content:flex-start}
-  .tb-dd .tbtn:hover{background:rgba(0,0,0,.05)!important}
+  .tb-dd .tbtn{display:flex!important;align-items:center;gap:8px;width:100%;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--th-ddt,#e8e0d0)!important;font-size:14px;text-align:left;white-space:nowrap;height:auto!important;width:auto!important;justify-content:flex-start}
+  .tb-dd .tbtn:hover{background:rgba(255,255,255,.1)!important}
   .tb-dd .tbtn .ti,.tb-dd .tbtn svg{width:20px;height:20px;flex:none}
   .tb-dd .tbtn .bd{position:static;margin-left:4px}
   @keyframes tbddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-  .tb-top h1{font-size:19px;margin:0;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tb-top h1{font-size:17px;margin:0;white-space:nowrap;color:inherit!important;background:none!important;-webkit-background-clip:unset!important;background-clip:unset!important;-webkit-text-fill-color:unset!important}
   .tb-top .sp{flex:1}
-  .tb-top>.tbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%!important;position:relative}
+  .tb-top>.tbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%!important;position:relative;color:inherit;border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.1)!important}
   .tb-top .tbtn .ti{display:block}
   .tb-top .tbtn .bd{position:absolute;top:-4px;right:-4px;margin:0;line-height:16px;min-width:16px;text-align:center;font-size:10px}
   .tb-top .code{font-size:14px;color:var(--ink2);white-space:nowrap}.tb-top .code b{letter-spacing:.2em;color:var(--ink)}
@@ -482,13 +482,13 @@ const Table = (()=>{
     if(homeBtn){ homeBtn.onclick=e=>{ e.preventDefault();
       modal('Bạn có muốn rời đi không?','Bạn sẽ quay lại danh sách trò chơi.',
         [{t:'Có, rời đi',pri:1,f:()=>{ leaveQuiet(); location.href=ROOTP+'index.html'; }},{t:'Không'}]); }; }
-    $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=SFX.on?TI.sndOn:TI.sndOff; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
+    $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=(SFX.on?TI.sndOn:TI.sndOff)+' Âm thanh'; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
     /* Nút toàn màn hình */
     const fsBtn=$('#tb-fs'); if(fsBtn){
       const tgl=()=>{ try{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} };
       const sync=()=>{ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); fsBtn.innerHTML=on?TI.fsx:TI.fs; fsBtn.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; fsBtn.setAttribute('aria-label',fsBtn.title); fsBtn.classList.toggle('on',on); };
       fsBtn.onclick=tgl;
-      if(!document.__tbfsBind){ document.__tbfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ const b=document.getElementById('tb-fs'); if(b){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.innerHTML=on?TI.fsx:TI.fs; b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; b.setAttribute('aria-label',b.title); b.classList.toggle('on',on); } })); }
+      if(!document.__tbfsBind){ document.__tbfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ const b=document.getElementById('tb-fs'); if(b){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.innerHTML=(on?TI.fsx:TI.fs)+' '+(on?'Thu nhỏ':'Toàn màn hình'); b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; b.setAttribute('aria-label',b.title); b.classList.toggle('on',on); } })); }
       sync();
     }
     $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
@@ -1101,4 +1101,16 @@ const Table = (()=>{
       return ap.apply(this,arguments); }; }
   function init(cfg){ CFG=cfg; buyinWrap(cfg); setTimeout(()=>{ const iv=$('#tb-invite'); if(iv) iv.onclick=()=>modal('Mời bạn bè chơi cùng?','Bạn sẽ tạo một phòng mới để gửi mã hoặc link cho bạn bè. Ván đang chơi với máy sẽ dừng lại.',[{t:'Tạo phòng mời bạn',pri:1,f:()=>createRoom()},{t:'Chơi tiếp với máy'}]); },0); try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})(?:~(\d{12,14}))?$/i); if(m&&m[2]){ try{ sessionStorage.setItem('bg-sat-'+m[1].toUpperCase(),JSON.stringify({at:+m[2]})); }catch(e){} } if(w){ menu(); askJoin(w[1].toUpperCase(),true); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(!/^#(go-|mk-)/.test(h)&&!CFG.noAuto){ const b=$('#m-local'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); setTimeout(()=>{ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
   return { init, API, opt:getOpt };
+})();
+
+/* === theme mặc định cho thanh điều hướng: tối === */
+(function(){
+  if(document.getElementById('tb-dd-theme')) return;
+  const s=document.createElement('style'); s.id='tb-dd-theme';
+  s.textContent=`
+    :root{--th-bg:linear-gradient(90deg,#1a1a2e,#16213e);--th-ink:#e8e0d0;--th-line:rgba(255,255,255,.12);--th-dd:#1a1a2e;--th-ddt:#e8e0d0}
+    .tb-top h1{opacity:.9}
+    .tb-top>.tbtn .ti{color:inherit}
+  `;
+  document.head.appendChild(s);
 })();
