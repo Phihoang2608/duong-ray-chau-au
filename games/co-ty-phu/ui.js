@@ -277,7 +277,7 @@ const TPUI=(()=>{
     ghosts.forEach(g=>{ $('#own').appendChild(g); setTimeout(()=>g.remove(),700); });
     fitNames();
     // dice
-    if(S.rn!==lastRn){ const d=S.dice; { const de=$('#dice'); const fresh=lastRn>=0&&d[0]; de.classList.toggle('still',!fresh); const tot=d[0]?d[0]+d[1]:0; de.innerHTML=d[0]?topDie(d[0],0)+topDie(d[1],1)+`<div class="dtot${d[0]===d[1]?' dbl':''}"><b>${d[0]} + ${d[1]} = ${tot}</b><small>${d[0]===d[1]?'Đôi '+d[0]+' · ':''}Đi ${tot} ô</small></div>`:''; if(fresh){ void de.offsetWidth; [560,900,1120].forEach(ms=>setTimeout(()=>snd('step'),ms)); } } if(lastRn>=0&&d[0]){ snd('dice'); rollAt=Date.now(); window.__ra=rollAt; tvFill(); setTimeout(tvFill,ROLLW+30); } lastRn=S.rn; }
+    if(S.rn!==lastRn){ const d=S.dice; { const de=$('#dice'); const fresh=lastRn>=0&&d[0]; de.classList.toggle('still',!fresh); const tot=d[0]?d[0]+d[1]:0; de.innerHTML=d[0]?topDie(d[0],0)+topDie(d[1],1)+`<div class="dtot${d[0]===d[1]?' dbl':''}"><b>${tot}</b>${d[0]===d[1]?'<small>Đôi</small>':''}</div>`:''; if(fresh){ void de.offsetWidth; [560,900,1120].forEach(ms=>setTimeout(()=>snd('step'),ms)); } } if(lastRn>=0&&d[0]){ snd('dice'); rollAt=Date.now(); window.__ra=rollAt; tvFill(); setTimeout(tvFill,ROLLW+30); } lastRn=S.rn; }
     
     
     { const po=window.__pOw; if(po&&po.gid===S.gid){ for(let i=0;i<40;i++){ if(S.ow[i]>=0&&po.ow[i]<0){ const seat=S.ow[i], dd=(po.cash[seat]||0)-S.cash[seat]; const de=document.querySelector('#tvact .tvdeed'); const tvr=(de||$('#tvc')||document.body).getBoundingClientRect(); const html=landMini(S,i,esc);

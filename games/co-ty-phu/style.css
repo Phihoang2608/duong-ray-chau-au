@@ -569,3 +569,6 @@ body[data-tpm="pt"] .tb-top #tb-more{display:inline-flex!important}
 
 body[data-tpm="pt"] .dice{--ds:2.3}
 body[data-tpm="ls"] .dice{--ds:1.6}
+
+.dtot{padding:calc(2px*var(--is,1)) calc(18px*var(--is,1))!important;min-width:calc(44px*var(--is,1))}
+.dtot b{font-size:calc(34px*var(--is,1))!important;line-height:1.1!important}
