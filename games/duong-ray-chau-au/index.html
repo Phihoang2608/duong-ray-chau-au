@@ -1258,7 +1258,10 @@ body.xlandphone0 .mtrainrow{display:none}
 .modal.dock,#tkPick{overflow-x:hidden!important}
 .modal.dock .mbox,#tkPick .mbox{animation:none!important}
 /* phòng riêng chơi với máy */
-#brr-ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,5,.72);backdrop-filter:blur(3px);overflow:auto;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+#brr-ov{position:fixed;inset:0;z-index:60;display:none;background:#F7F4EE;overflow:hidden}
+#brr-ov.open{display:block}
+#brr-ov .lb{height:100%}
+@media (min-width:860px){#brr-ov{display:none;align-items:center;justify-content:center;padding:20px}#brr-ov.open{display:flex}}
 #brr-ov.open{display:flex}
 #brr-ov .brr{width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(170deg,#3d2516,#24150c);border:2px solid #b98b45;border-radius:20px;padding:18px 18px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);color:#fbe9c8}
 #brr-ov .brr h2{font:800 26px "Baloo 2",sans-serif;color:#f3d38c;margin:6px 0 0!important}
@@ -1293,6 +1296,7 @@ body.xlandphone0 .mtrainrow{display:none}
 @media(max-width:420px){#brr-ov .brr-seg img{display:none}}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../core/lobby-skin.css?v=2">
 <style id="v1-light">
 .invite .cpcode{display:block;margin:8px auto 0;border:0;border-radius:12px;padding:8px 16px;background:#FF8A1E;color:#fff;font:700 14px "Be Vietnam Pro",sans-serif;box-shadow:0 3px 0 #D96A00;cursor:pointer}
 
@@ -3727,6 +3731,7 @@ function chatWidgetHTML(){
 
 /* ----- Màn hình sảnh chờ ----- */
 /* ---------- máy chơi cùng (Dễ / Trung bình / Khó) + quản lý phòng ---------- */
+const BRR_TITLE='Đường Ray Châu Âu';
 const RLV=[['easy','Dễ'],['med','Trung bình'],['hard','Khó']], RLT=v=>(RLV.find(x=>x[0]===v)||RLV[1])[1];
 let RB=(()=>{ try{ const a=JSON.parse(localStorage.getItem('dr-bots')||'null'); if(Array.isArray(a)&&a.length&&a.every(x=>RLV.some(l=>l[0]===x))) return a.slice(0,4); }catch(e){} return ['med','med']; })();
 let LBOTS=[]; const KICKED=new Set(); let XDONE=0;
@@ -3813,14 +3818,28 @@ function botRoomRail(){
   let ov=document.getElementById('brr-ov'); if(!ov){ ov=document.createElement('div'); ov.id='brr-ov'; document.body.appendChild(ov); }
   const close=()=>{ ov.classList.remove('open'); ov.innerHTML=''; };
   const draw=()=>{ const all=RB.every(x=>x===RB[0])?RB[0]:''; const nm=cleanName($('#pname').value)||'Bạn';
-    ov.innerHTML=`<div class="brr" role="dialog" aria-modal="true" aria-labelledby="brr-h">
-      <h2 id="brr-h">${esc(document.querySelector('.mpanel h1')?document.querySelector('.mpanel h1').textContent:'Chơi với máy')}</h2>
-      <div class="brr-secs"><div class="brr-sec"><div class="brr-lb">Số máy</div><div class="brr-cnt">${[1,2,3,4].map(n=>`<button type="button" data-bn="${n}" class="${n===RB.length?'on':''}" aria-pressed="${n===RB.length}">${n}</button>`).join('')}</div></div>
-      <div class="brr-sec"><div class="brr-lb">Độ khó</div><div class="brr-seg">${RLV.map(([v,t])=>`<button type="button" data-ball="${v}" class="${v} ${all===v?'on':''}" aria-pressed="${all===v}">${t}</button>`).join('')}</div></div></div>
-      <details class="brr-adv" ${botRoomRail.adv||!all?'open':''}><summary>Độ khó từng máy</summary><div class="brr-seats">
-        ${RB.map((l,i)=>`<div class="brr-seat ${l}"><b>${esc(BOT_NAMES[i])}</b><select data-bl="${i}" aria-label="Độ khó của ${esc(BOT_NAMES[i])}">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></details>
-      <div class="brr-acts"><button type="button" class="go" data-go>Bắt đầu</button><button type="button" data-back>Quay lại</button></div></div>`;
-    { const d=ov.querySelector('.brr-adv'); if(d) d.ontoggle=()=>{ botRoomRail.adv=d.open; }; }
+    const COL=['#C9962C','#3C7A5E','#2F6FA8','#9C4A3C','#6B4B9A'];
+    const av=(n,i)=>`<span class="av" style="background:${COL[i%COL.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase())}</span>`;
+    const ppl=`<div class="lb-p me">${av(nm,0)}<b>${esc(nm)}</b><em>Bạn</em></div>`
+      + RB.map((l,i)=>`<div class="lb-p">${av(BOT_NAMES[i],i+1)}<b>${esc(BOT_NAMES[i])}</b><em>${esc(RLT(l))}</em></div>`).join('');
+    ov.innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-labelledby="brr-h">
+      <div class="lb-hero"><img class="lb-cover" src="assets/art-wide.jpg" alt="" onerror="this.style.display='none'">
+        <button type="button" class="lb-back" data-back aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <h2 class="lb-title" id="brr-h">${esc(BRR_TITLE)}</h2></div>
+      <div class="lb-body">
+        <section class="lb-sec"><h3>Số máy chơi cùng</h3>
+          <div class="lb-seg" role="radiogroup" aria-label="Số máy">${[1,2,3,4].map(n=>`<button type="button" data-bn="${n}" class="${n===RB.length?'on':''}" role="radio" aria-checked="${n===RB.length}">${n}</button>`).join('')}</div></section>
+        <section class="lb-sec"><h3>Độ khó</h3>
+          <div class="lb-seg lv" role="radiogroup" aria-label="Độ khó">${RLV.map(([v,t])=>`<button type="button" data-ball="${v}" class="${v} ${all===v?'on':''}" role="radio" aria-checked="${all===v}">${t}</button>`).join('')}</div></section>
+        <section class="lb-sec"><h3>Người chơi<span>${RB.length+1} người</span></h3><div class="lb-ppl">${ppl}</div></section>
+        <details class="lb-more" ${botRoomRail.adv?'open':''}><summary>Tuỳ chỉnh ván</summary><div class="lb-mb">
+          <div class="lb-fld"><label>Độ khó từng máy</label><div class="lb-bots">
+          ${RB.map((l,i)=>`<div class="lb-bot"><i>${esc(BOT_NAMES[i])}</i><select data-bl="${i}" aria-label="Độ khó của ${esc(BOT_NAMES[i])}">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
+          </div></div></div></details>
+      </div>
+      <div class="lb-foot"><button type="button" class="tbtn pri" data-go>Bắt đầu chơi</button></div></div>`;
+    { const d=ov.querySelector('.lb-more'); if(d) d.ontoggle=()=>{ botRoomRail.adv=d.open; }; }
+    document.body.classList.add('lbskin');
     ov.classList.add('open');
     ov.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn, d=RB[RB.length-1]||'med'; while(RB.length<n) RB.push(d); RB.length=n; save(); draw(); });
     ov.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{ RB=RB.map(()=>b.dataset.ball); save(); draw(); });
@@ -3828,7 +3847,7 @@ function botRoomRail(){
     ov.querySelector('[data-back]').onclick=close;
     ov.querySelector('[data-go]').onclick=()=>{ save(); close(); startLocal(); };
   };
-  draw(); const g=ov.querySelector('[data-go]'); if(g) g.focus({preventScroll:true});
+  draw();
   ov.onkeydown=e=>{ if(e.key==='Escape') close(); };
 }
 function startLocal(){

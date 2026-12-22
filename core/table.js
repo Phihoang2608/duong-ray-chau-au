@@ -438,7 +438,7 @@ const Table = (()=>{
     if(!document.getElementById('v1-fonts')){ const lk=document.createElement('link'); lk.id='v1-fonts'; lk.rel='stylesheet'; const ts=document.querySelector('script[src*="core/table.js"]'); lk.href=ts?new URL('../fonts/fonts.css',ts.src).href:'../../fonts/fonts.css'; document.head.appendChild(lk); }
     const st=document.createElement('style'); st.textContent=CSS+(CFG.css||''); document.head.appendChild(st);
     /* Sảnh điện thoại dùng chung kiểu đỏ rượu – vàng kim + ảnh bìa game (core/lobby-skin.css). Đá Quý có sảnh riêng nên bỏ qua */
-    if(!CFG.noLobbySkin&&CFG.id!=='da-quy'&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=1'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
+    if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=2'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-manage" title="Quản lý phòng: trao quyền, mời ra" aria-label="Quản lý phòng">👑</button><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>
@@ -568,18 +568,31 @@ const Table = (()=>{
     if(!MB) MB=botsLoad(); const mn=botMin(), mx=botMax();
     const P=window.PBG, meAv=P&&P.prof&&P.prof.avatar;
     const draw=()=>{ const all=MB.every(x=>x===MB[0])?MB[0]:'';
-      box(`<div class="br-wrap"><div class="br-tag"><img class="bi" src="${BIMG('bot')}" alt="" draggable="false">Phòng riêng · chỉ có bạn và máy</div>
-        <h2>${esc(CFG.title)}</h2><p class="sub">Chọn số máy và độ khó, rồi bấm Bắt đầu.</p>
-        <div class="br-sec"><div class="br-lb">Số máy chơi cùng${mn===mx?'':`<small>từ ${mn} đến ${mx} máy</small>`}</div>
-          ${mn===mx?`<div class="br-one">Ván ${mn+1} người: bạn đấu với ${mn} máy</div>`:`<div class="br-cnt" role="radiogroup" aria-label="Số máy">${Array.from({length:mx-mn+1},(_,i)=>mn+i).map(n=>`<button type="button" role="radio" aria-checked="${n===MB.length}" class="${n===MB.length?'on':''}" data-bn="${n}">${n}</button>`).join('')}</div>`}</div>
-        <div class="br-sec"><div class="br-lb">Độ khó${MB.length>1?'<small>chọn chung cho tất cả máy</small>':''}</div>
-          <div class="br-seg" role="radiogroup" aria-label="Độ khó">${LVLS.map(([v,t])=>`<button type="button" role="radio" aria-checked="${all===v}" class="${v} ${all===v?'on':''}" data-ball="${v}"><img class="bi" src="${BIMG(v)}" alt="" draggable="false">${t}</button>`).join('')}</div></div>
-        <div class="br-sec"><div class="br-lb">Người chơi trong ván<small>${MB.length+1} người</small></div>
-          <div class="br-seats"><div class="br-seat me">${meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0)}<b>${esc(myName()||'Bạn')}</b><em>Bạn</em></div>
-          ${MB.map((l,i)=>`<div class="br-seat ${l}"><img class="av" src="${BIMG(l)}" alt="" draggable="false"><b>${esc(BOTN()[i]||('Máy '+(i+1)))}</b><select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>
-        ${(CFG.options||[]).length?`<div class="br-sec"><div class="br-lb">Thiết lập ván</div>${optHtml('l')}</div>`:''}
-        ${CFG.setup?CFG.setup.html(MB.length+1):''}
-        <div class="tb-grid br-acts"><button class="tbtn pri" id="br-go">▶ Bắt đầu chơi</button><button class="tbtn" id="br-back">← Quay lại</button></div></div>`,true);
+      /* Sảnh chơi với máy — bố cục dùng chung cho mọi game (CSS: core/lobby-skin.css).
+         Giữ nguyên mọi id/data-* cũ (br-go, br-back, data-bn, data-ball, data-bl) để phần xử lý bên dưới không đổi. */
+      const seat=(av,name,tag,cls)=>`<div class="lb-p ${cls||''}">${av}<b>${esc(name)}</b>${tag?`<em>${tag}</em>`:''}</div>`;
+      const people=seat(meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0), myName()||'Bạn','Bạn','me')
+        + MB.map((l,i)=>seat(`<img class="av" src="${BIMG(l)}" alt="" draggable="false">`, BOTN()[i]||('Máy '+(i+1)), LVT(l), l)).join('');
+      const more = (CFG.options||[]).length || MB.length>1 || (CFG.setup&&CFG.setupInMore);
+      box(`<div class="lb" data-n="${MB.length+1}">
+        <div class="lb-hero"><img class="lb-cover" src="${esc(coverUrl())}" alt="" onerror="this.style.display='none'">
+          <button type="button" class="lb-back" id="br-back" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <h2 class="lb-title">${esc(CFG.title)}</h2></div>
+        <div class="lb-body">
+          ${mn===mx?'':`<section class="lb-sec"><h3>Số máy chơi cùng</h3>
+            <div class="lb-seg" role="radiogroup" aria-label="Số máy">${Array.from({length:mx-mn+1},(_,i)=>mn+i).map(n=>`<button type="button" role="radio" aria-checked="${n===MB.length}" class="${n===MB.length?'on':''}" data-bn="${n}">${n}</button>`).join('')}</div></section>`}
+          <section class="lb-sec"><h3>Độ khó</h3>
+            <div class="lb-seg lv" role="radiogroup" aria-label="Độ khó">${LVLS.map(([v,t])=>`<button type="button" role="radio" aria-checked="${all===v}" class="${v} ${all===v?'on':''}" data-ball="${v}">${t}</button>`).join('')}</div></section>
+          <section class="lb-sec"><h3>Người chơi<span>${MB.length+1} người</span></h3><div class="lb-ppl">${people}</div></section>
+          ${CFG.setup&&!CFG.setupInMore?`<section class="lb-sec lb-own">${CFG.setup.html(MB.length+1)}</section>`:''}
+          ${more?`<details class="lb-more"><summary>Tuỳ chỉnh ván</summary><div class="lb-mb">
+            ${MB.length>1?`<div class="lb-fld"><label>Độ khó từng máy</label><div class="lb-bots">${MB.map((l,i)=>`<div class="lb-bot"><img class="bi" src="${BIMG(l)}" alt="" draggable="false"><i>${esc(BOTN()[i]||('Máy '+(i+1)))}</i><select data-bl="${i}" aria-label="Độ khó của ${esc(BOTN()[i]||'máy')}">${LVLS.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div></div>`:''}
+            ${(CFG.options||[]).length?`<div class="lb-fld">${optHtml('l')}</div>`:''}
+            ${CFG.setup&&CFG.setupInMore?CFG.setup.html(MB.length+1):''}</div></details>`:''}
+        </div>
+        <div class="lb-foot"><button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
+      document.body.classList.add('lbskin');
+
       const save=()=>ls.set(botKey(),JSON.stringify(MB));
       $$('#tb-box [data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn; const d=MB[MB.length-1]||ls.get('bg-diff')||'med'; while(MB.length<n) MB.push(d); MB.length=n; save(); SFX.click&&SFX.click(); draw(); });
       $$('#tb-box [data-ball]').forEach(b=>b.onclick=()=>{ MB=MB.map(()=>b.dataset.ball); ls.set('bg-diff',b.dataset.ball); save(); draw(); });
@@ -588,7 +601,7 @@ const Table = (()=>{
       $('#br-back').onclick=()=>menu();
       $('#br-go').onclick=()=>{ optSave('l'); save(); SFX.init(); startGame([{name:myName(),pid:PID}].concat(botSeats(MB)), 'local'); };
     };
-    draw(); const g=$('#br-go'); if(g) g.focus({preventScroll:true});
+    draw();
   }
   function askJoin(pre, watch=false){
     box(`<h2>${watch?'Xem phòng':'Vào phòng'}</h2><p class="sub">${watch?'Nhập tên hiển thị và mã phòng muốn theo dõi':'Nhập tên và mã phòng bạn bè gửi'}</p><label>Tên của bạn</label><input id="j-name" maxlength="16" value="${esc(myName())}">

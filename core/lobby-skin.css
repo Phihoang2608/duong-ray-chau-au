@@ -1,52 +1,161 @@
-/* core/lobby-skin.css — SẢNH ĐIỆN THOẠI DÙNG CHUNG (menu, chơi với máy, phòng chờ) cho mọi game dùng core/table.js.
-   Kiểu đỏ rượu – vàng kim giống Thương Nhân Đá Quý: ảnh bìa của game ở trên cùng, nút vàng bo tròn, khung viền vàng mảnh.
-   Chỉ áp dụng: điện thoại dọc + đang ở sảnh (body KHÔNG có .ingame). Không đụng tới bàn chơi trong ván.
-   Ảnh bìa lấy từ biến --lb-cover do table.js đặt. Game muốn tự làm sảnh riêng: thêm noLobbySkin:true vào Table.init. */
-@media (max-width:999px) and (orientation:portrait){
-html:has(body.lbskin:not(.ingame) #tb-screen),html body.lbskin:not(.ingame){background:#1c080e!important;color-scheme:dark}
+/* core/lobby-skin.css — SẢNH DÙNG CHUNG cho mọi game dùng core/table.js (menu, phòng chơi với máy, phòng chờ).
+   Tông kem sáng: nền #F7F4EE, khối trắng, chữ nâu #30251F, nút vàng mật ong. Bo 12–16px, bóng nhẹ, viền mảnh.
+   KHÔNG đụng tới giao diện trong ván (body.ingame). Game muốn tự làm sảnh: thêm noLobbySkin:true vào Table.init. */
+:root{
+  --lb-bg:#F7F4EE; --lb-card:#FFFFFF; --lb-ink:#30251F; --lb-mut:#756B62;
+  --lb-line:#E7E1D6; --lb-soft:#F2EEE6;
+  --lb-acc:var(--lb-accent,#C9962C); --lb-acc-d:var(--lb-accent-d,#A87A1C); --lb-acc-sf:var(--lb-accent-soft,#FBF2DD);
+  --lb-sh:0 1px 2px rgba(48,37,31,.05),0 4px 14px rgba(48,37,31,.06);
+}
+
+/* ===== khung ngoài: bỏ nền tối, bỏ khung trắng bo tròn của #tb-box ===== */
+html body.lbskin:not(.ingame){background:var(--lb-bg)!important}
 html body.lbskin:not(.ingame) .tb-bg,html body.lbskin:not(.ingame) #tb-screen::before{display:none!important}
 html body.lbskin:not(.ingame) .tb-wrap{background:transparent!important}
-/* ảnh bìa phía trên + nền */
-html body.lbskin:not(.ingame) #tb-screen:has(#tb-box.hero){position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;
- min-height:calc(100dvh - 56px)!important;box-sizing:border-box;margin:0!important;padding:8px 10px 18px!important;
- background:radial-gradient(130% 60% at 50% 0%,#4a1826 0%,#2a0d15 50%,#1c080e 100%)!important}
-html body.lbskin:not(.ingame) #tb-screen:has(#tb-box.hero):not(:has(.tb-lobby)){padding-top:calc(52.5vw - 14px)!important;
- background:linear-gradient(180deg,rgba(28,8,14,0) 0,rgba(28,8,14,0) calc(52.5vw - 64px),#1c080e calc(52.5vw - 2px)),var(--lb-cover) top center/100% auto no-repeat,#1c080e!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero{display:block!important;width:100%!important;max-width:560px!important;margin:0 auto auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;outline:0!important;border-radius:0!important;max-height:none!important;height:auto!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero::before,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero::after,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero h2::before{content:none!important;display:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-art,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-vid{display:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.hr-main,.br-wrap,.tb-lobby,.tb-chatw){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;max-height:none!important;overflow:visible!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-main{padding:8px 6px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-wrap,.hr-main:has(#m-create)){border-top:1px solid #c9a24a59!important;padding-top:12px!important}
-/* chữ */
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(h2,h3,label,p,.br-lb,.rsh-lb,.nm b,.sub,.mute,small,summary){color:#f6ecd9!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;background:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.sub,.mute,small,.nm span,.nm small){color:#d9bfa6!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero h2{font:700 20px/1.25 "Times New Roman",Times,serif!important;color:#f3d48a!important;letter-spacing:.03em!important;text-align:center!important;margin:0 0 10px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .warn{color:#ffd0a0!important;background:none!important}
-/* khung con */
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-sec,.tb-share,.tb-bots,.tb-pc,.br-seat,.tb-lchat,.tb-inv,.tb-set,.tb-opt,details){background:#2d1018e6!important;border:1px solid #c9a24a33!important;box-shadow:none!important;border-radius:12px!important;color:#f6ecd9!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .br-sec{background:transparent!important;border:0!important;padding:4px 0!important;margin:6px 0!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-code{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(input,select,textarea){background:#431924!important;color:#fafafa!important;border:1px solid #c9a24a40!important;border-radius:10px!important;box-shadow:none!important;font-size:16px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero select option{background:#2d1018!important;color:#fff!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero input::placeholder{color:#c9aeb2!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(input,select,button):focus-visible{outline:2px solid #f0c77b!important;outline-offset:-2px}
-/* nút */
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button,.rsh-chip,.bb){background:#3a1620e6!important;color:#f8ecd6!important;border:1px solid #c9a24a40!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important;filter:none!important;transform:none!important;animation:none!important;font-weight:600!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button)::before,html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn,.br-cnt button,.br-seg button)::after{content:none!important;display:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.tbtn.pri,.tbtn.gold,.br-cnt button.on,.br-seg button.on,.rsh-ic){background:linear-gradient(180deg,#f8dc98,#e9bf68)!important;color:#3a1410!important;border-color:#f6dfa6!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tbtn :is(.gtx,.t){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important;text-shadow:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-ic{border:0!important;border-radius:999px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-ic svg{color:#3a1410!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .rsh-chip svg{color:#f0c77b!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero button:disabled{background:#2a1118!important;color:#b9a3a6!important;opacity:1!important;border-color:#c9a24a26!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{min-height:40px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .hr-go .tbtn{min-height:44px!important;margin:8px 0 0!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-acts,.tb-go){background:none!important;position:static!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt){display:flex!important;flex-wrap:wrap!important;gap:6px!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero :is(.br-seg,.br-cnt) button{flex:1 1 56px!important;min-width:0!important;padding:0 4px!important;white-space:nowrap}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-lchat button{background:#3a1620!important;color:#f8ecd6!important;border:1px solid #c9a24a40!important;border-radius:999px!important;box-shadow:none!important}
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero{overflow-x:hidden}
-/* trò chuyện trong phòng */
-html body.lbskin:not(.ingame) #tb-screen #tb-box.hero .tb-lchat :is(.ls,.lsempty,.cmempty){background:#1c0a0e!important;color:#e8d6c0!important;border-color:#c9a24a26!important}
+/* không đo đạc bằng JS: thân trang xếp dọc, phần sảnh chiếm trọn chỗ còn lại dưới thanh trên cùng */
+html body.lbskin:not(.ingame):has(.lb){display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+html body.lbskin:not(.ingame):has(.lb)>.tb-top{flex:none!important;position:static!important}
+html body.lbskin:not(.ingame):has(.lb)>*:not(.tb-top):has(.lb){flex:1 1 0!important;min-height:0!important;max-height:100%!important;display:flex!important;flex-direction:column!important;background:transparent!important}
+html body.lbskin:not(.ingame) #tb-screen:has(.lb){display:block!important;flex:1 1 0!important;min-height:0!important;max-height:100%!important;height:auto!important;margin:0!important;padding:0!important;background:var(--lb-bg)!important;overflow:hidden!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box:has(.lb){height:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important;max-height:none!important;overflow:hidden!important}
+html body.lbskin:not(.ingame) #tb-screen #tb-box:has(.lb)::before,html body.lbskin:not(.ingame) #tb-screen #tb-box:has(.lb)::after{display:none!important}
+/* phòng riêng với máy: bong bóng chat che nút Bắt đầu mà cũng không dùng tới */
+html body.lbskin:not(.ingame) #tb-screen:has(.lb) ~ #msr-bub,html body.lbskin:has(.lb) #msr-bub{display:none!important}
+
+/* thanh trên cùng: sáng, gọn */
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top{background:rgba(255,255,255,.95)!important;border-bottom:1px solid var(--lb-line)!important;box-shadow:none!important;color:var(--lb-ink)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top :is(h1,h1 *,.code,.code b){color:var(--lb-ink)!important;-webkit-text-fill-color:var(--lb-ink)!important;background:none!important;text-shadow:none!important}
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top .tbtn{background:var(--lb-soft)!important;color:var(--lb-ink)!important;border:1px solid var(--lb-line)!important;box-shadow:none!important}
+/* thông báo xu/thưởng không được che ảnh bìa và nút */
+:root:root:root body.lbskin:not(.ingame):has(.lb) :is(#tb-toast,.tb-toast,#pbg-toasts){top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;left:auto!important;right:14px!important;transform:none!important;z-index:5!important;max-width:min(360px,76vw)!important}
+
+/* lớp phủ của game tự làm sảnh (Đường Ray) */
+#brr-ov>.lb{width:100%;max-width:none;margin:0}
+@media (min-width:860px){#brr-ov>.lb{width:min(560px,100%);border-radius:18px;overflow:hidden;box-shadow:0 10px 36px rgba(48,37,31,.14)}}
+
+/* ===== bố cục chính ===== */
+.lb{display:flex;flex-direction:column;height:100%;overflow:hidden;box-sizing:border-box;background:var(--lb-bg);
+ color:var(--lb-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+.lb *{box-sizing:border-box}
+
+/* ảnh bìa 22–30% chiều cao */
+.lb-hero{position:relative;flex:1 1 auto;height:clamp(140px,27dvh,250px);min-height:140px;max-height:min(300px,34dvh);overflow:hidden;background:var(--lb-soft)}
+.lb-cover{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.lb-hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(180deg,rgba(26,18,14,0),rgba(26,18,14,.72))}
+:root:root body #tb-screen #tb-box .lb-title,.lb-title{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;padding:0;text-align:left;color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font:700 24px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;text-shadow:0 1px 10px rgba(0,0,0,.45);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-back{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:3;width:40px;height:40px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;cursor:pointer;
+ background:rgba(255,255,255,.9);color:var(--lb-ink);box-shadow:0 2px 8px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lb-back:hover{background:#fff}
+.lb-back:active{transform:scale(.94)}
+
+/* vùng nội dung */
+.lb-body{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ display:flex;flex-direction:column;gap:14px;padding:16px 16px 10px}
+.lb-sec{background:var(--lb-card);border:1px solid var(--lb-line);border-radius:14px;box-shadow:var(--lb-sh);padding:12px 14px 14px}
+.lb-sec>h3{margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+ font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--lb-mut)}
+.lb-sec>h3 span{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--lb-mut)}
+
+/* nút lựa chọn chia đều, cao ≥44px */
+.lb-seg{display:flex;gap:8px}
+.lb-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;cursor:pointer;
+ border:1px solid var(--lb-line);border-radius:12px;background:var(--lb-soft);color:var(--lb-ink);
+ font:600 clamp(13px,3.7vw,16px)/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;
+ transition:background .13s,border-color .13s,color .13s}
+.lb-seg.lv button{font-size:clamp(12.5px,3.5vw,15px)}
+.lb-seg button:hover{background:#EDE7DB}
+.lb-seg button.on{background:var(--lb-acc);border-color:var(--lb-acc);color:#fff;font-weight:700}
+.lb-seg button.on:hover{background:var(--lb-acc-d)}
+.lb-seg button:focus-visible{outline:2px solid var(--lb-acc-d);outline-offset:2px}
+.lb-seg button img,.lb-seg button .bi{display:none}
+
+/* danh sách người chơi: avatar tròn, tên dưới */
+.lb-ppl{display:flex;flex-wrap:wrap;gap:10px 6px}
+.lb-p{flex:1 1 68px;max-width:96px;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.lb-p .av{width:48px;height:48px;flex:none;border-radius:999px;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;
+ background:var(--lb-soft);border:2px solid var(--lb-line);color:#fff;font:700 19px/1 system-ui,sans-serif;overflow:hidden}
+.lb-p.me .av{border-color:var(--lb-acc)}
+.lb-p b{max-width:100%;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--lb-ink);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-p em{font:500 11.5px/1 system-ui,sans-serif;font-style:normal;color:var(--lb-mut);
+ background:var(--lb-soft);border-radius:999px;padding:3px 8px}
+.lb-p.me em{background:var(--lb-acc-sf);color:var(--lb-acc-d);font-weight:600}
+
+/* tuỳ chỉnh ván (mặc định thu gọn) */
+.lb-more{background:var(--lb-card);border:1px solid var(--lb-line);border-radius:14px;box-shadow:var(--lb-sh);overflow:hidden}
+.lb-more>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;
+ font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--lb-ink)}
+.lb-more>summary::-webkit-details-marker{display:none}
+.lb-more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--lb-mut);border-bottom:2px solid var(--lb-mut);
+ transform:rotate(45deg) translateY(-2px);transition:transform .16s}
+.lb-more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.lb-more>summary:hover{background:var(--lb-soft)}
+.lb-mb{padding:2px 14px 14px;border-top:1px solid var(--lb-line);display:flex;flex-direction:column;gap:12px}
+.lb-fld{display:flex;flex-direction:column;gap:7px}
+.lb-fld>label{font:600 13px/1.3 system-ui,sans-serif;color:var(--lb-mut);margin:6px 0 0}
+.lb-fld>select,.lb-mb select{min-height:42px;width:100%;padding:0 10px;border:1px solid var(--lb-line);border-radius:10px;
+ background:var(--lb-card);color:var(--lb-ink);font:500 15px system-ui,sans-serif}
+.lb-bots{display:flex;flex-direction:column;gap:8px}
+.lb-bot{display:flex;align-items:center;gap:9px;background:var(--lb-soft);border-radius:11px;padding:7px 9px}
+.lb-bot .bi{width:30px;height:30px;border-radius:999px;object-fit:cover;flex:none}
+.lb-bot i{flex:1;min-width:0;font:600 14px/1.2 system-ui,sans-serif;font-style:normal;color:var(--lb-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bot select{flex:none;width:auto;min-width:112px;background:var(--lb-card)}
+
+/* chọn phe (Rừng Tranh Bá) */
+.lb-facs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lb-facs button{min-height:72px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+ border:1px solid var(--lb-line);border-radius:12px;background:var(--lb-soft);color:var(--lb-ink);font:600 12px/1.15 system-ui,sans-serif;text-align:center}
+.lb-facs button img{width:30px;height:30px;object-fit:contain}
+.lb-facs button.on{background:var(--lb-acc-sf);border-color:var(--lb-acc);color:var(--lb-acc-d);box-shadow:inset 0 0 0 1px var(--lb-acc)}
+.lb-facs button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.lb-facs button{min-height:64px;font-size:11px}.lb-facs button img{width:26px;height:26px}}
+
+/* thiết lập riêng của game (bản đồ, vai trò…) */
+.lb-own{padding:12px 14px}
+.lb-own>*:first-child{margin-top:0}
+.lb-own>*:last-child{margin-bottom:0}
+
+/* nút Bắt đầu: cố định đáy, rộng hết vùng nội dung */
+.lb-foot{flex:none;margin-top:auto;position:sticky;bottom:0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(180deg,rgba(247,244,238,0),var(--lb-bg) 34%)}
+.lb-foot>.tbtn,html body #tb-screen #tb-box .lb-foot>.tbtn.pri{display:block;width:100%;min-height:54px;margin:0;padding:0 18px;
+ border:0!important;border-radius:14px!important;cursor:pointer;background:var(--lb-acc)!important;color:#fff!important;
+ font:700 18px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.01em;
+ box-shadow:0 3px 10px rgba(201,150,44,.3)!important;transition:background .13s,transform .08s}
+html body #tb-screen #tb-box .lb-foot>.tbtn.pri:hover{background:var(--lb-acc-d)!important}
+html body #tb-screen #tb-box .lb-foot>.tbtn.pri:active{transform:translateY(1px)}
+html body #tb-screen #tb-box .lb-foot>.tbtn:focus{outline:none!important}
+html body #tb-screen #tb-box .lb-foot>.tbtn:focus-visible{outline:3px solid var(--lb-acc-d)!important;outline-offset:3px!important}
+/* thanh trên cùng gọn một hàng, bỏ tên game trùng với ảnh bìa */
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top{flex-wrap:nowrap!important;gap:6px!important;padding:6px 10px!important;min-height:0!important}
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top h1{display:none!important
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top :is(#dq-nav,.dq-nav){display:none!important}
+
+/* ===== điện thoại ngang / màn hình thấp: ảnh bìa gọn, nội dung 2 cột ===== */
+@media (orientation:landscape) and (max-height:560px){
+  .lb-hero{flex:none;height:84px;min-height:0;max-height:none}
+  .lb-title{font-size:19px;bottom:8px}
+  .lb-back{width:34px;height:34px;top:8px}
+  .lb-body{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px;padding:10px 14px 6px}
+  .lb-body>.lb-sec:nth-child(3),.lb-body>.lb-own,.lb-body>.lb-more{grid-column:1/-1}
+  .lb-sec{padding:9px 12px 11px}
+  .lb-p .av{width:40px;height:40px}
+  .lb-foot{padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+  .lb-foot>.tbtn,html body #tb-screen #tb-box .lb-foot>.tbtn.pri{min-height:46px;font-size:16.5px!important}
+}
+
+/* ===== máy tính: đặt gọn giữa màn hình như một thẻ ===== */
+@media (min-width:860px){
+  html body.lbskin:not(.ingame) #tb-screen:has(.lb){display:flex!important;align-items:center;justify-content:center;padding:24px 16px!important}
+  .lb{height:auto!important;min-height:0!important;width:min(560px,100%);max-height:calc(100dvh - 48px);border-radius:18px;overflow:hidden;
+   border:1px solid var(--lb-line);box-shadow:0 10px 36px rgba(48,37,31,.1)}
+  .lb-hero{flex:none;height:188px;min-height:0;max-height:none}
+  .lb-back{top:12px}
+  .lb-body{padding:18px 18px 8px}
+  .lb-foot{padding:10px 18px 18px}
 }
