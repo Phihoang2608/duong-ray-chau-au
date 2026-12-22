@@ -493,3 +493,74 @@ body.ms-skin .dd-pn .dd-b{border:1px solid rgba(200,164,107,.3)!important;color:
   .ms-fire,.ms-fire::before,.ms-fire::after,.ms-fire>i,.ms-ring::after,.ms-ring.night .ms-cen::after{animation:none!important}
   .ms-tz,.ms-tz::before,.ms-tz::after,.ms-tz>i{animation-duration:.01s!important}
 }
+
+/* ===== REDESIGN Đợt 2: bỏ bàn hình thang, nền quảng trường đá cổ ===== */
+/* ẩn mặt bàn hình thang + thành sân khấu */
+.ms-ring>.ms-bd{display:none!important}
+.ms-ring::before{display:none!important}
+/* nền quảng trường: đá cổ texture nhẹ, hình tròn mờ dần ra rìa */
+.ms-ring{background:radial-gradient(ellipse at 50% 55%,rgba(60,48,34,.65) 0%,rgba(40,30,20,.4) 40%,rgba(26,20,14,.15) 65%,transparent 80%)!important;position:relative}
+.ms-ring.night{background:radial-gradient(ellipse at 50% 55%,rgba(30,28,42,.6) 0%,rgba(20,18,30,.35) 40%,rgba(14,12,22,.12) 65%,transparent 80%)!important}
+/* bóng lún dưới ghế: bỏ vì không còn sân khấu */
+.ms-st::before{display:none!important}
+
+/* 2. ĐỐNG LỬA: vị trí chính xác giữa vòng, không che chữ */
+.ms-fire{bottom:auto!important;top:50%!important;transform:translate(-50%,-65%)!important;width:46px!important;height:46px!important;z-index:1!important}
+.ms-fire::before{width:22px!important;height:30px!important;margin-left:-11px!important}
+.ms-fire::after{width:14px!important;height:20px!important;margin-left:-7px!important}
+.ms-ring::after{bottom:auto!important;top:50%!important;margin-top:-15px!important;width:90px!important;height:30px!important;margin-left:-45px!important}
+
+/* 3. AVATAR: viền vàng đồng mảnh, tinh tế */
+.ms-av{padding:3px!important;background:linear-gradient(135deg,#c9a44e,#8a6a30,#c9a44e)!important;box-shadow:0 4px 10px #0008!important}
+
+/* 4. TÊN TO HƠN 25% */
+.ms-st>.lab>b{font-size:15px!important;padding:3px 11px!important;max-width:160px!important}
+.ms-st>.lab>b>span.me{font-size:13px!important}
+
+/* 5. BỎ HUY HIỆU M */
+.ms-st>.av{display:none!important}
+
+/* 6. THẺ VAI CỘT PHẢI: chân dung lớn hơn, tên đầy đủ */
+body.ms-skin .ms-mer .ms-rc .wwi{width:48px!important;height:48px!important}
+body.ms-skin .ms-mer .ms-rc b{white-space:normal!important;overflow:visible!important;text-overflow:unset!important;font-size:17px!important}
+
+/* 7. THANH THÔNG BÁO: chữ to hơn, tương phản cao */
+body.ms-skin .nj-bn b{font-size:18px!important}
+body.ms-skin .nj-bn span{font-size:14px!important}
+
+/* 8. BỎ NÚT CHAT TRÒN CAM (floating action button) */
+#msr-bub{display:none!important}
+
+/* 9. GIỮA BÀN: chữ trên lửa, rõ ràng hơn */
+.ms-cen{z-index:3!important}
+.ms-cen b{font-size:clamp(16px,3.4cqi,28px)!important;text-shadow:0 2px 8px #000,0 0 20px #0008!important;font-weight:700!important;opacity:1!important}
+.ms-cen small{font-size:clamp(11px,1.8cqi,15px)!important;opacity:.85!important;text-shadow:0 1px 6px #000!important}
+/* đống lửa nằm dưới chữ giữa bàn */
+.ms-fire{z-index:1!important}
+
+/* 10. SỐ PHIẾU: tương phản cao hơn */
+.ms-st .tg>i.vt{font-size:12.5px!important}
+.ms-st .tg>i.vt u{font-size:17px!important}
+
+/* 11. KHÔNG CUỘN trang */
+body.ms-skin.dd-slim{overflow:hidden!important}
+body.ms-skin.dd-slim .tb-wrap{overflow:hidden!important}
+
+/* 12. TRACK (thứ tự gọi): rõ hơn */
+.ms-trk li{font-size:13px!important}
+.ms-trk li.c{font-size:14px!important}
+
+/* 13. CỘT PHẢI: tối ưu chiều dọc */
+body.ms-skin #dd-ms .nj-r>.dd-pn{max-height:none!important}
+
+/* ngang: chữ giữa bàn lùi lên hơn */
+.ms-ring[data-port="0"] .ms-cen{top:40%!important}
+/* tên trên ngang nhỏ lại một chút vì bàn hẹp */
+@media(orientation:landscape) and (max-height:560px){
+  .ms-st>.lab>b{font-size:12.5px!important;padding:2px 8px!important;max-width:130px!important}
+}
+
+/* ngang 12 người: chữ giữa bàn ẩn */
+.ms-ring[data-port="0"]:is([data-n="10"],[data-n="11"],[data-n="12"]) .ms-cen b{font-size:clamp(12px,2cqi,18px)!important}
+
+.ms-ring[data-port="0"]:is([data-n="10"],[data-n="11"],[data-n="12"]) .ms-cen{display:none!important}

@@ -1,4 +1,4 @@
-(function(){ if(window.firebase) return; let cbs=[],user=null; try{ const e=localStorage.getItem('__mu'); if(e) user={uid:'u_'+e.split('@')[0],email:e,displayName:null,photoURL:null,updateProfile:()=>Promise.resolve()}; }catch(x){}
+(function(){ if(window.firebase) return; let cbs=[],user=null; try{ const e=localStorage.getItem('__mu'); if(e){ let o; try{o=JSON.parse(e);}catch(x2){o=null;} if(o&&o.uid) user={uid:o.uid,email:o.email||'',displayName:o.displayName||o.name||'Phi',photoURL:o.photoURL||null,updateProfile:()=>Promise.resolve()}; else user={uid:'u_'+e.split('@')[0],email:e,displayName:null,photoURL:null,updateProfile:()=>Promise.resolve()}; } }catch(x){}
  const doc={get:()=>Promise.resolve({exists:false,data:()=>null}),set:()=>Promise.resolve(),collection:()=>({onSnapshot:()=>()=>{},doc:()=>doc}),onSnapshot:()=>()=>{}};
  const col={doc:()=>doc,orderBy:()=>col,limit:()=>col,where:()=>col,get:()=>Promise.resolve({docs:[]})};
  doc.parent=col;
