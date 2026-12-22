@@ -11,7 +11,7 @@ let ELEV=36*Math.PI/180, H=1600, CY=823.8;
 const MODELS=['meo','cho','tho','gau','cao','gautruc','hamster','canhcut'];   /* bộ thú chibi tự dựng (Blender), cùng màu nhà */
 const RECOLOR=false;
 const SC=.70;
-const HC=['#ED8B35','#367BC9','#ED82AE','#39895B','#D84945','#26AA9C','#E9B82E','#8054C7'];   /* màu nhà của 6 quân: trang phục nhân vật nhuộm cùng màu */                     /* chiều cao nhân vật ≈ 1.3–1.5 nhà */
+const HC=(window.TPCHAR||[]).length?window.TPCHAR.map(x=>x.c):['#EF8A32','#3478D4','#ED74AC','#32965D','#DA4545','#23AF9B','#EDB829','#8054CC'];   /* màu nhà của 6 quân: trang phục nhân vật nhuộm cùng màu */                     /* chiều cao nhân vật ≈ 1.3–1.5 nhà */
 const CAM_YAW=Math.PI/4;         /* hướng nhìn về camera (+x,+z) */
 const lowfx=()=>{ try{ return localStorage.getItem('tp-lowfx')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
 
@@ -126,8 +126,8 @@ const api={
   jail(k,on){ const c=chars[k]; if(!c||c.jail===on) return; c.jail=on; if(on){ api.play(k,'hit',{back:'Idle'}); /* vào tù: cúi đầu một nhịp rồi đứng buồn */ } else { c.oneShot=null; api.play(k,'jump',{back:'Idle'}); } },
   hide(k,on){ const c=chars[k]; if(!c) return; c.hidden=on; c.grp.visible=!on; if(c.lbl) c.lbl.style.display=on?'none':''; },
   /* bảng tên trên đầu nhân vật: text + màu của con vật */
-  label(k,text,color){ const c=chars[k]; if(!c||!lblBox) return; if(!c.lbl){ c.lbl=document.createElement('div'); c.lbl.className='nmtag'; c.lbl.innerHTML='<i></i><b></b>'; lblBox.appendChild(c.lbl); }
-    const b=c.lbl.querySelector('b'); if(b.dataset.t!==text){ b.dataset.t=text; b.textContent=''; String(text).trim().split(/\s+/).forEach((w,i)=>{ if(i) b.appendChild(document.createElement('br')); b.appendChild(document.createTextNode(w)); }); } c.lbl.style.setProperty('--nc',color||'#fff'); c.lbl.style.display=c.hidden?'none':''; },
+  label(k,text,color,tcol){ const c=chars[k]; if(!c||!lblBox) return; if(!c.lbl){ c.lbl=document.createElement('div'); c.lbl.className='nmtag'; c.lbl.innerHTML='<i></i><b></b>'; lblBox.appendChild(c.lbl); }
+    const b=c.lbl.querySelector('b'); if(b.dataset.t!==text){ b.dataset.t=text; b.textContent=String(text).trim(); } c.lbl.style.setProperty('--nc',color||'#fff'); c.lbl.style.setProperty('--nt',tcol||'#fff'); c.lbl.style.display=c.hidden?'none':''; },
   scale(k,f){ const c=chars[k]; if(!c) return; c.tsc=f; if(c.sc===undefined){ c.sc=f; c.model.scale.setScalar(SC*f); } },
   /* quay mặt theo hướng (radian quanh trục y) */
   face(k,yaw){ const c=chars[k]; if(c) c.tyaw=yaw; },
