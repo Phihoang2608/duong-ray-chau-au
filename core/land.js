@@ -3,6 +3,8 @@
    - máy cầm dọc: khung xoay 90° để nội dung luôn hiện ngang (chạy trên cả iPhone);
    - Android: chạm lần đầu là vào toàn màn hình và khoá ngang thật.
    Máy tính, máy tính bảng lớn: không làm gì. */
+/* luôn dùng https: mở bằng http thì đăng nhập lưu riêng, nên sẽ bị bắt đăng nhập lại */
+(function(){ try{ if(location.protocol==='http:'&&/(^|\.)1vanbgvn\.com$/i.test(location.hostname)) location.replace('https://'+location.host+location.pathname+location.search+location.hash); }catch(e){} })();
 (function(){
   try{
     var inFrame = window.top !== window.self;
