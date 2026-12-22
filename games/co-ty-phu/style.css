@@ -1,5 +1,5 @@
 /* CỜ TỶ PHÚ — bản "Phố đêm đèn lồng": bàn cờ 3D nghiêng là chính, thẻ người chơi ở bốn góc */
-.tb-top{background:#3a0f16!important;border-bottom:1px solid #ffffff22!important}
+.tb-top{background:#3a0f16!important;border-bottom:1px solid #ffffff22!important;max-height:44px!important}
 .tb-top h1,.tb-top .ttl{color:#ffe7b0!important}
 .tp{position:relative;overflow:hidden;overflow:clip;background:linear-gradient(180deg,#eef2f7,#e3e9f0);color:#fff;font-family:var(--v-disp,"Baloo 2","Be Vietnam Pro",system-ui,sans-serif);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .tp *{box-sizing:border-box}
@@ -11,13 +11,13 @@
 .iso{position:absolute;left:0;top:0;width:1192px;height:1192px;transform-origin:0 0;transform:matrix(.6788,.39901,-.6788,.39901,1280,348.16)}
 .c{position:absolute;cursor:pointer}
 .ci{position:absolute;inset:0}
-.c .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.03;color:#4a2a14;letter-spacing:-.4px;padding:3px}
-.c .cn.lg{font-size:14.5px}
+.c .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:21px;line-height:1.03;color:#4a2a14;letter-spacing:-.3px;padding:3px}
+.c .cn.lg{font-size:17px}
 .s-l .cn{transform:rotate(-90deg)}.s-r .cn{transform:rotate(-90deg)}
 .s-b .cn{padding-bottom:30px}.s-t .cn{padding-top:30px}
 .s-l .cn{padding-bottom:30px}.s-r .cn{padding-bottom:30px}
 .c .cp{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.c .cp i{font-style:normal;font-weight:800;font-size:23px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4.2px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007}
+.c .cp i{font-style:normal;font-weight:800;font-size:26px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4.2px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007}
 .s-l .cp i{transform:rotate(-90deg)}.s-r .cp i{transform:rotate(-90deg)}
 .c .cp.tx i{font-size:15.5px;-webkit-text-stroke-width:3.6px}
 .c.k-p.ownd .cp{display:none}
@@ -97,7 +97,7 @@
 @keyframes tdsh{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:none}45%{opacity:.4;transform:scale(.7)}62%{opacity:1;transform:none}100%{opacity:1}}
 /* ---------- lớp giữa bàn: biển báo, bảng mua đất, lá bài ---------- */
 .mid{position:absolute;width:0;height:0;z-index:40}
-#bnr{position:absolute;left:0;top:calc(var(--s)*-250px);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;padding:8px 26px;border-radius:999px;font-weight:800;font-size:clamp(16px,2.6vw,26px);color:#fff;border:3px solid #fff;box-shadow:0 8px 26px #000a;text-shadow:0 2px 0 #0005;z-index:5}
+#bnr{position:absolute;left:0;top:calc(var(--s)*-220px);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;padding:6px 20px;border-radius:999px;font-weight:800;font-size:clamp(14px,2.2vw,22px);color:#fff;border:2px solid #fff;box-shadow:0 6px 18px #000a;text-shadow:0 1px 0 #0004;z-index:5}
 #bnr.on{opacity:1;transform:translate(-50%,-50%) scale(1);transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 #bnr.gold{background:linear-gradient(#ffc24a,#ff8a2b)}#bnr.red{background:linear-gradient(#ff6b5e,#c2332b)}#bnr.purple{background:linear-gradient(#a07bff,#6b3fd6)}
 .tvact{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:max-content;max-width:92vw}
@@ -122,17 +122,17 @@
 @keyframes tppop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 /* ---------- thẻ người chơi ở các góc ---------- */
 .hud{position:absolute;inset:0;pointer-events:none;z-index:30}
-.pb{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:8px;width:226px;padding:6px 12px 6px 6px;border-radius:18px;background:linear-gradient(180deg,#4a1620f2,#2e0d14f2);border:2px solid #ffffff26;box-shadow:0 6px 18px #0009}
+.pb{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:7px;width:230px;padding:5px 10px 5px 5px;border-radius:16px;background:linear-gradient(160deg,#3a1218e8,#2a0c10e8);border:1.5px solid #ffffff20;box-shadow:0 4px 14px #0008}
 .pbt{flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,var(--hc) 78%);border:3px solid var(--hc);overflow:hidden;display:flex;align-items:flex-start;justify-content:center}
 .pbt img,.pbt svg{width:38px;height:auto;margin-top:3px}
 .pbn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
-.pbn b{font-weight:800;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pbn small{display:flex;align-items:center;gap:2px;font-weight:600;font-size:11.5px;color:#b9c3ea;white-space:nowrap;margin-top:2px}
+.pbn b{font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pbn small{display:flex;align-items:center;gap:4px;font-weight:600;font-size:11px;color:#b9c3ea;white-space:nowrap;margin-top:2px;overflow:hidden}
 .pbn small img{height:17px;width:auto;margin:-4px -2px -2px}
-.pbm{flex:none;position:relative;display:flex;align-items:center;gap:4px;font-weight:800;font-size:20px;color:#ffd76a}
+.pbm{flex:none;position:relative;display:flex;align-items:center;gap:3px;font-weight:800;font-size:19px;color:#ffd76a;min-width:0}
 .pbm u{text-decoration:none}.pbm .xu{width:19px;height:19px}.pbm em{font-style:normal;color:#8d97c2}
 .pb.me{border-color:#ffffff66}
-.pb.turn{border-color:#ffb347;box-shadow:0 0 0 2px #ff8a2b,0 0 24px #ff8a2bb0}
+.pb.turn{border-color:#ffb347;box-shadow:0 0 0 2px #ff8a2b,0 0 16px #ff8a2b90}
 .pb .pbl{position:absolute;left:16px;top:-10px;font-style:normal;font-weight:800;font-size:10px;letter-spacing:.6px;line-height:16px;padding:0 9px;border-radius:9px;background:linear-gradient(#ffb13d,#ff6a2b);color:#fff}
 .pb.bk{opacity:.55;filter:grayscale(1)}
 .pb.paid{animation:tppaidp .5s}
@@ -268,3 +268,12 @@ img.cn{width:14px;height:14px;vertical-align:-2px}
 .ho.l0 .rt{top:5px}
 
 .k-chest .cx,.k-chance .cx{justify-content:flex-start;padding-top:6px}
+
+/* ===== REDESIGN: visual hierarchy, giảm bão hòa cảnh quan =====*/
+.bd .bg{filter:saturate(.88) brightness(.97)}
+/* đường phân cách mảnh giữa các ô */
+.c{outline:1px solid rgba(74,42,20,.15)}
+/* ô đang đứng nổi bật hơn */
+.c.now{z-index:5!important}
+/* thông báo tự biến mất nhanh hơn */
+#bnr.on{transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .15s}

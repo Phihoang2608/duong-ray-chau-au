@@ -58,7 +58,10 @@ const TPUI=(()=>{
   function placeAll(){ const S=curS; if(!S) return; const by={}; S.seats.forEach((p,k)=>{ if(S.bk[k]) return; (by[disp[k]]=by[disp[k]]||[]).push(k); });
     S.seats.forEach((p,k)=>{ const el=document.getElementById('tk'+k); if(!el) return; if(S.bk[k]){ el.style.display='none'; return; } el.style.display='';
       const i=disp[k], t=TC(i), g=by[i], idx=g.indexOf(k), n=g.length, inJ=i===10&&S.jail[k]>=0&&!moving[k];
-      const off=(idx-(n-1)/2)*(n>3?.2:.27), dp=n>3?(idx%2?.09:-.05):0, base=inJ?-.12:.17;
+      const oIdx=g.indexOf(k), actIdx=g.findIndex(j=>S.turn===j), sortG=g.slice().sort((a,b)=>(a===S.turn?-1:b===S.turn?1:0));
+      const sIdx=sortG.indexOf(k);
+      const sp=n<=2?.32:n<=3?.24:n<=4?.2:.16;
+      const off=(sIdx-(n-1)/2)*sp, dp=n>4?(sIdx%2?.08:-.04):0, base=inJ?-.12:.17;
       const q=PJ(t[0]+base+off*R2+dp,t[1]+base-off*R2+dp);
       el.style.left=q[0].toFixed(1)+'px'; el.style.top=q[1].toFixed(1)+'px'; el.style.zIndex=Math.round(q[1])+2; el.classList.toggle('jl',inJ); el.classList.toggle('act',S.phase==='play'&&S.turn===k); }); markCells(); }
   function walk(k){ if(moving[k]) return; moving[k]=true; { const cp=$('#cardp'); if(cp&&cp.querySelector('.dd')) cp.innerHTML=''; } const startD=disp[k]; const step=()=>{ const S=curS, t=S.pos[k], fwd=(t-disp[k]+40)%40; { const cp=S.card, q0=SQ[disp[k]]; if(cp&&cp.seat===k&&cp.n!==cardSeen&&fwd===0&&disp[k]!==startD&&q0&&(q0.k==='chance'||q0.k==='chest')&&Date.now()>=rollAt+500){ cardSeen=cp.n; cardPauseN=cp.n; cardAt=Date.now()+1350; holdUntil=Date.now()+1400+3200; showBanner(q0.k==='chance'?'Cơ Hội!':'Khí Vận!','purple',1300); setTimeout(()=>{ if(curS&&document.getElementById('tp')) rr(); },1360); } if(q0&&q0.k==='gojail'&&fwd===0&&disp[k]!==startD&&window.__jk!==S.rn+':'+k){ window.__jk=S.rn+':'+k; holdUntil=Date.now()+1900; cardPauseN=-1; showBanner('Bị cảnh sát bắt!','red',1700); }
