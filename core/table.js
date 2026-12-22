@@ -44,10 +44,17 @@ const Table = (()=>{
   .tb-bg i:nth-child(1){width:480px;height:480px;left:-120px;top:-140px;background:#ffb5d0}.tb-bg i:nth-child(2){width:460px;height:460px;right:-100px;top:-80px;background:#b9c8ff}
   .tb-bg i:nth-child(3){width:420px;height:420px;left:35%;top:40%;background:#c9f2e1}.tb-bg i:nth-child(4){width:400px;height:400px;right:5%;bottom:-160px;background:#ffe2b3}
   @keyframes tbf{to{transform:translate(50px,40px) scale(1.1)}}
-  .tb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .tb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 10px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-height:40px}
+  .tb-dd{display:none;position:absolute;right:8px;top:100%;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.15);padding:6px 0;z-index:40;flex-direction:column;animation:tbddIn .18s ease-out}
+  .tb-dd.open{display:flex}
+  .tb-dd .tbtn{display:flex!important;align-items:center;gap:8px;width:100%;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:14px;text-align:left;white-space:nowrap;height:auto!important;width:auto!important;justify-content:flex-start}
+  .tb-dd .tbtn:hover{background:rgba(0,0,0,.05)!important}
+  .tb-dd .tbtn .ti,.tb-dd .tbtn svg{width:20px;height:20px;flex:none}
+  .tb-dd .tbtn .bd{position:static;margin-left:4px}
+  @keyframes tbddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
   .tb-top h1{font-size:19px;margin:0;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .tb-top .sp{flex:1}
-  .tb-top .tbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0!important;border-radius:50%!important;position:relative}
+  .tb-top>.tbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%!important;position:relative}
   .tb-top .tbtn .ti{display:block}
   .tb-top .tbtn .bd{position:absolute;top:-4px;right:-4px;margin:0;line-height:16px;min-width:16px;text-align:center;font-size:10px}
   .tb-top .code{font-size:14px;color:var(--ink2);white-space:nowrap}.tb-top .code b{letter-spacing:.2em;color:var(--ink)}
@@ -440,9 +447,8 @@ const Table = (()=>{
     /* Sảnh điện thoại dùng chung kiểu đỏ rượu – vàng kim + ảnh bìa game (core/lobby-skin.css). Đá Quý có sảnh riêng nên bỏ qua */
     if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=2'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
-    <header class="tb-top"><a class="tbtn home" href="../../" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
-      <span class="code" id="tb-code"></span><button class="tbtn" id="tb-manage" title="Quản lý phòng: trao quyền, mời ra" aria-label="Quản lý phòng">👑</button><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>
-      <button class="tbtn" id="tb-invite" title="Mời bạn bè chơi cùng" aria-label="Mời bạn bè chơi cùng" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></button><button class="tbtn" id="tb-sound" title="Nhạc và hiệu ứng: bật" aria-label="Nhạc và hiệu ứng">${TI.sndOn}</button><button class="tbtn" id="tb-fs" title="Toàn màn hình (F11)" aria-label="Toàn màn hình">${TI.fs}</button><button class="tbtn" id="tb-rules" title="Luật chơi" aria-label="Luật chơi">${TI.rules}</button><button class="tbtn" id="tb-ask" title="Hỏi đáp luật chơi" aria-label="Hỏi đáp luật chơi">${TI.ask}</button><button class="tbtn" id="tb-leave" style="display:none" title="Rời phòng" aria-label="Rời phòng">${TI.leave}</button></header>
+    <header class="tb-top"><button class="tbtn home" id="tb-home" title="Về trang chủ" aria-label="Về trang chủ">${TI.home}</button><h1>${esc(CFG.title)}</h1><span class="sp"></span><span class="code" id="tb-code"></span><button class="tbtn tb-menu-btn" id="tb-menubtn" title="Menu" aria-label="Menu"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <nav class="tb-dd" id="tb-dd"><button class="tbtn" id="tb-manage" title="Quản lý phòng">👑 Quản lý phòng</button><button class="tbtn" id="tb-chatbtn" style="display:none">${TI.chat} Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button><button class="tbtn" id="tb-invite" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg> Mời bạn bè</button><button class="tbtn" id="tb-sound">${TI.sndOn} Âm thanh</button><button class="tbtn" id="tb-fs">${TI.fs} Toàn màn hình</button><button class="tbtn" id="tb-rules">${TI.rules} Luật chơi</button><button class="tbtn" id="tb-ask">${TI.ask} Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">${TI.leave} Rời phòng</button></nav></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
@@ -450,6 +456,15 @@ const Table = (()=>{
       <form id="tb-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div>
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
+    /* Menu ☰ dropdown */
+    const menuBtn=$('#tb-menubtn'), ddMenu=$('#tb-dd');
+    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); ddMenu.classList.toggle('open'); };
+      document.addEventListener('click',e=>{ if(!e.target.closest('#tb-dd')&&!e.target.closest('#tb-menubtn')) ddMenu.classList.remove('open'); }); }
+    /* Nút Home: hộp thoại xác nhận */
+    const homeBtn=$('#tb-home');
+    if(homeBtn){ homeBtn.onclick=e=>{ e.preventDefault();
+      modal('Bạn có muốn rời đi không?','Bạn sẽ quay lại danh sách trò chơi.',
+        [{t:'Có, rời đi',pri:1,f:()=>{ leaveQuiet(); location.href=ROOTP+'index.html'; }},{t:'Không'}]); }; }
     $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=SFX.on?TI.sndOn:TI.sndOff; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
     /* Nút toàn màn hình */
     const fsBtn=$('#tb-fs'); if(fsBtn){

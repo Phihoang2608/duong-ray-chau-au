@@ -71,7 +71,7 @@
       btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
       btn.onclick=()=>{ if(moved){ moved=false; return; } tap(); }; };
     wire($('#pbgv-mic'),micToggle); wire($('#pbgv-spk'),listenToggle); ui(); }
-  function dock(){ const tb=document.querySelector('.tb-top'), at=tb&&tb.querySelector('#tb-sound'); if(!at) return; if(box.nextSibling!==at||box.parentNode!==tb){ tb.insertBefore(box,at); box.classList.add('dock'); box.style.cssText=''; } }
+  function dock(){ const dd=document.getElementById('tb-dd'), tb=document.querySelector('.tb-top'); const target=dd||tb; if(!target) return; if(box.parentNode!==target){ target.insertBefore(box,target.firstChild); box.classList.add('dock'); box.style.cssText=''; } }
   function ui(){
     dock();
     box.classList.toggle('show',!!V.room);
