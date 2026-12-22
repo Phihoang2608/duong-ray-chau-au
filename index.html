@@ -891,9 +891,6 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   body.md-view-me .hero-row,body.md-view-me #games,body.md-view-me #roomsSec,body.md-view-me #rkHub,body.md-view-me .quick-join-form,body.md-view-me .pl-card,body.md-view-me .hero-banner{display:none!important}
   body.md-view-me #mePage{display:block!important}
 
-  /* ẩn pbg-ib banner cũ (tự lo lại) */
-  #pbg-ib{display:none!important}
-  body.show-install-mb #pbg-ib{display:flex!important}
 
   /* đảm bảo .rp (panel phải) full screen trên mobile */
   .rp{width:100%!important;max-width:100vw!important;top:0!important;bottom:0!important;height:100vh!important}
@@ -2618,21 +2615,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     else if(k==='me'){ openMePage(); }
   }));
 
-  /* Install banner: chỉ hiện sau khi chơi xong ván đầu, "Để sau" ẩn 7 ngày */
-  function manageInstall(){
-    try{
-      const played=+(localStorage.getItem('pbg-played')||'0');
-      const skip=+(localStorage.getItem('pbg-ib')||'0');
-      const show=played>0 && (Date.now()-skip > 7*864e5);
-      document.body.classList.toggle('show-install-mb', show);
-    }catch(e){}
-  }
-  setInterval(manageInstall, 2000); manageInstall();
-  /* override close button để lưu 7 ngày (code cũ lưu 3 ngày) */
-  const _iv=setInterval(()=>{
-    const ib=document.getElementById('pbg-ib'); if(!ib) return; const no=ib.querySelector('.no');
-    if(no && !no._patched){ no._patched=1; no.addEventListener('click',()=>{ try{ localStorage.setItem('pbg-ib',String(Date.now())); }catch(e){} },true); }
-  },1500);
+  /* Nút tròn cài app: người mới vào là thấy ngay (core/account.js lo), bấm × ẩn 7 ngày, cài rồi mất hẳn */
 })();
 </script>
 
