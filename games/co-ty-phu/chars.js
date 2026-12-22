@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
-const K=108, ELEV=36*Math.PI/180, W=2560, H=1600, CX=1280, CY=823.8, TH=.08, R2=Math.SQRT1_2;
+const K=108, W=2560, CX=1280, TH=.08, R2=Math.SQRT1_2;
+let ELEV=36*Math.PI/180, H=1600, CY=823.8;
 const MODELS=['meo','cho','tho','gau','cao','gautruc','hamster','canhcut'];   /* bộ thú chibi tự dựng (Blender), cùng màu nhà */
 const RECOLOR=false;
 const SC=.70;
@@ -46,6 +47,8 @@ function init(bd){
 let curPR=0;
 function fit(){ if(!renderer||!canvas) return; const r=canvas.getBoundingClientRect(); const s=Math.max(.05,r.width/W); const pr=Math.min(1.6,Math.max(.4,s*(devicePixelRatio||1))); if(Math.abs(pr-curPR)>.02){ curPR=pr; renderer.setPixelRatio(pr); renderer.setSize(W,H,false); } }
 function setScale(){}
+/* đổi góc camera (PC 36° / điện thoại dọc 60°): khung bd cao H, gốc bàn chiếu xuống y=CY */
+function setProj(o){ ELEV=o.el*Math.PI/180; H=o.H; CY=(o.el===36)?823.8:o.cy; if(!renderer||!canvas) return; camera=cam(); canvas.style.height=H+'px'; if(lblBox) lblBox.style.height=H+'px'; curPR=0; fit(); }
 
 /* nhuộm phần trang phục (ô màu bão hoà, không phải da/kim loại) sang màu nhà của người chơi */
 const texCache={};
@@ -87,6 +90,7 @@ function fade(c,name,opt={}){ const a=c.acts[name]; if(!a) return null; if(c.cur
 
 /* ---- API ---- */
 const api={
+  setProj,
   get ready(){ return ready; },
   init,
   lowfx,
