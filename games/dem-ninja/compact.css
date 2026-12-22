@@ -10,10 +10,11 @@ body.nj-cp #tb-game{min-height:0!important;height:0!important;padding:0!importan
 
 body.nj-cp #dd-nj{position:fixed!important;left:0;right:0;top:var(--njtop,36px);bottom:0;max-width:none!important;margin:0!important;box-sizing:border-box;overflow:hidden;display:grid!important;gap:3px 6px;
   padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important}
-body.nj-cpp #dd-nj{grid-template:"hd" auto "bn" 30px "tb" minmax(0,1fr) "r" auto "bar" 44px / minmax(0,1fr)}
-body.nj-cpl #dd-nj{--side:clamp(210px,34vw,300px);grid-template:"tb hd" auto "tb bn" 30px "tb r" minmax(0,1fr) "tb bar" 44px / minmax(0,1fr) var(--side)}
+body.nj-cpp #dd-nj{grid-template:"hd" auto "bn" 30px "px" 44px "tb" minmax(0,1fr) "r" auto "bar" 44px / minmax(0,1fr)}
+body.nj-cpl #dd-nj{--side:clamp(210px,34vw,300px);grid-template:"tb hd" auto "tb bn" 30px "tb px" 44px "tb r" minmax(0,1fr) "tb bar" 44px / minmax(0,1fr) var(--side)}
 body.nj-cp #dd-nj .nj-lay,body.nj-cp #dd-nj .nj-l{display:contents!important}
-body.nj-cp #dd-nj>.nj-pxs{position:fixed;width:0;height:0}
+/* Thanh báo pha có DẢI RIÊNG giữa tin mới và bàn chơi ⇒ không bao giờ che tháp của người chơi khác */
+body.nj-cp #dd-nj>.nj-pxs{grid-area:px;position:relative!important;width:auto!important;height:auto!important;min-height:0!important;pointer-events:none}
 
 /* Thanh tiêu đề: một dòng, không trang trí */
 body.nj-cp #dd-nj .dd-hd{grid-area:hd;margin:0!important;padding:4px 62px 4px 10px!important;min-height:0!important;border-width:1.5px!important;border-radius:9px!important;box-shadow:none!important;flex-wrap:nowrap!important;gap:6px!important;background:#5d1420!important}
@@ -86,6 +87,13 @@ body.nj-cp #dd-hint{bottom:calc(54px + env(safe-area-inset-bottom,0px))!importan
 
 /* Thanh báo pha nằm dưới bảng thông báo (lá Nhà), không che nút "Đã hiểu" */
 body.nj-cp #dd-nj>.nj-pxs{z-index:55!important}
+/* Thanh báo pha trên điện thoại: gọn lại, vừa đúng dải riêng của nó */
+body.nj-cp #dd-nj .nj-px:not(.win) .tx{padding:6px 14px 7px 11px!important;gap:8px!important;min-height:36px!important}
+body.nj-cp #dd-nj .nj-px:not(.win) .tx>em{width:27px!important;height:27px!important;font-size:13px!important}
+body.nj-cp #dd-nj .nj-px:not(.win) b{font-size:15px!important;line-height:1.14!important}
+body.nj-cp #dd-nj .nj-px:not(.win) span{font-size:11.5px!important;line-height:1.2!important;margin-top:1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.nj-cp #dd-nj .nj-px:not(.win) strong{font-size:12px!important;line-height:1.2!important;margin-top:1px!important}
+body.nj-cp #dd-nj .nj-px:not(.win)>i{inset:-3px -6px!important;filter:drop-shadow(0 3px 7px #0009)!important}
 /* Bảng lá Nhà: vừa trọn màn hình cả khi cầm ngang */
 body.nj-cp #dd-nj .dd-md{padding:8px!important}
 body.nj-cp #dd-nj .dd-md .in{max-height:calc(100dvh - 16px)!important;box-sizing:border-box;padding:10px 12px!important;border-width:3px!important}

@@ -388,12 +388,25 @@ const NJUI=(()=>{
   /* Thanh báo pha LÊN ĐẦU: đặt ngay dưới thanh tiêu đề (hoặc thanh tin mới), KHÔNG che giữa bàn chơi */
   function placeSplash(){ const p=document.querySelector('#dd-nj .nj-px'), r=document.querySelector('#dd-nj .nj-ring'); if(!p||!r) return;
     const cp=document.body.classList.contains('nj-cp');
+    /* Điện thoại: thanh báo pha nằm gọn trong dải riêng giữa tin mới và bàn chơi (không che người chơi).
+       Riêng bảng kết quả cuối vòng (.win) vẫn hiện to giữa màn hình. */
+    if(cp&&!p.classList.contains('win')){ const band=document.querySelector('#dd-nj .nj-pxs'), bb=band&&band.getBoundingClientRect();
+      if(bb&&bb.height>4){ p.style.width=Math.round(bb.width)+'px'; p.style.left=Math.round(bb.left+bb.width/2)+'px';
+        p.style.top=Math.round(bb.top+bb.height/2)+'px'; return; } }
     p.style.width=cp?Math.round(Math.min(620,Math.max(220,r.getBoundingClientRect().width*.98)))+'px':'';
     const hd=document.querySelector('#dd-nj .dd-hd'), bns=document.querySelector('#dd-nj .nj-bns');
     let topEdge=8; const bb=bns&&bns.getBoundingClientRect();
     if(bb&&bb.height>0) topEdge=bb.bottom+6; else if(hd){ const hb=hd.getBoundingClientRect(); if(hb.height>0) topEdge=hb.bottom+6; }
     const ph=p.offsetHeight||90;
-    p.style.top=Math.round(topEdge+ph/2)+'px'; p.style.left=Math.round(innerWidth/2)+'px'; }
+    /* Máy tính: canh thanh báo pha vào khoảng trống giữa thanh tiêu đề và người chơi trên cùng,
+       để nó không đè lên tháp của ai. Không đủ chỗ thì giữ như cũ. */
+    let cy=topEdge+ph/2;
+    if(!cp){ /* bám ngay dưới thanh tiêu đề, rồi nhích lên nếu còn chạm tháp của người chơi trên cùng */
+      const hb=hd?hd.getBoundingClientRect():null; const te=hb&&hb.height>0?hb.bottom+4:8;
+      let hi=Infinity; document.querySelectorAll('#dd-nj .nj-st').forEach(e=>{ const b=e.getBoundingClientRect(); if(b.height>0&&b.top<hi) hi=b.top; });
+      cy=te+ph/2;
+      if(hi<Infinity&&cy+ph/2>hi-6) cy=Math.max(ph/2+4,hi-6-ph/2); }
+    p.style.top=Math.round(cy)+'px'; p.style.left=Math.round(innerWidth/2)+'px'; }
   function placeSwords(){ const r=document.querySelector('#dd-nj .nj-ring'); if(!r) return; const R=r.getBoundingClientRect(), f=(R.width/(r.offsetWidth||1))||1;
     const cen=i=>{ const a=r.querySelector('.nj-st[data-seat="'+i+'"] .av'); if(!a) return null; const b=a.getBoundingClientRect(); return [(b.left+b.width/2-R.left)/f,(b.top+b.height/2-R.top)/f]; };
     const k=+(getComputedStyle(r).getPropertyValue('--k'))||1, sc=(+r.dataset.sc||1), s=Math.max(.62,sc*k*1.05);
