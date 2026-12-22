@@ -40,7 +40,8 @@ html body.lbskin:not(.ingame) #tb-screen:has(.lb) ~ #msr-bub,html body.lbskin:ha
 .lb *{box-sizing:border-box}
 
 /* ảnh bìa 22–30% chiều cao */
-.lb-hero{position:relative;flex:1 1 auto;height:clamp(140px,27dvh,250px);min-height:140px;max-height:min(300px,34dvh);overflow:hidden;background:var(--lb-soft)}
+/* flex:none — ảnh bìa cao cố định. Trước đây ảnh co giãn theo nội dung nên đổi số máy là cả hàng nút bị xê lên xuống */
+.lb-hero{position:relative;flex:none;height:clamp(140px,27dvh,250px);overflow:hidden;background:var(--lb-soft)}
 .lb-cover{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
 .lb-hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(180deg,rgba(26,18,14,0),rgba(26,18,14,.72))}
 :root:root body #tb-screen #tb-box .lb-title,.lb-title{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;padding:0;text-align:left;color:#fff!important;-webkit-text-fill-color:#fff!important;
@@ -87,7 +88,8 @@ html body.lbskin:not(.ingame) #tb-screen:has(.lb) ~ #msr-bub,html body.lbskin:ha
 .lb-p.me em{background:var(--lb-acc-sf);color:var(--lb-acc-d);font-weight:600}
 
 /* tuỳ chỉnh ván (mặc định thu gọn) */
-.lb-more{background:var(--lb-card);border:1px solid var(--lb-line);border-radius:14px;box-shadow:var(--lb-sh);overflow:hidden}
+/* flex:none — vì có overflow:hidden nên khi nội dung dài hơn màn hình, mục này từng bị ép dẹt còn 2px (mất luôn "Tuỳ chỉnh ván") */
+.lb-more{background:var(--lb-card);border:1px solid var(--lb-line);border-radius:14px;box-shadow:var(--lb-sh);overflow:hidden;flex:none}
 .lb-more>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;
  font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--lb-ink)}
 .lb-more>summary::-webkit-details-marker{display:none}

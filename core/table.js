@@ -438,7 +438,24 @@ const Table = (()=>{
     if(!document.getElementById('v1-fonts')){ const lk=document.createElement('link'); lk.id='v1-fonts'; lk.rel='stylesheet'; const ts=document.querySelector('script[src*="core/table.js"]'); lk.href=ts?new URL('../fonts/fonts.css',ts.src).href:'../../fonts/fonts.css'; document.head.appendChild(lk); }
     const st=document.createElement('style'); st.textContent=CSS+(CFG.css||''); document.head.appendChild(st);
     /* Sảnh điện thoại dùng chung kiểu đỏ rượu – vàng kim + ảnh bìa game (core/lobby-skin.css). Đá Quý có sảnh riêng nên bỏ qua */
-    if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=2'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
+    /* Nút trong màn hình phòng/sảnh: nhấn xuống thì lún + tối đi, thả ra thì nảy nhẹ — kể cả khi màn hình vẽ lại nút ngay lúc bấm
+       (trước đây nút bị thay bằng nút mới tức thì nên không kịp thấy hiệu ứng nhấn). */
+    if(!document.getElementById('tb-press-css')){ try{
+      const st=document.createElement('style'); st.id='tb-press-css'; st.textContent=`
+      html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-prs{transform:scale(.94) translateY(1px)!important;filter:brightness(.9)!important;box-shadow:inset 0 3px 9px rgba(0,0,0,.42),inset 0 0 0 2px rgba(0,0,0,.14)!important;transition:transform .06s,filter .06s!important}
+      @keyframes tbprs{0%{transform:scale(.92);filter:brightness(.82)}55%{transform:scale(1.03);filter:none}100%{transform:none;filter:none}}
+      html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-pop{animation:tbprs .24s ease-out!important}
+      @media (prefers-reduced-motion:reduce){html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-pop{animation:none!important}}`;
+      document.head.appendChild(st);
+      const Q='#tb-box button,#tb-box summary,#tb-box .tbtn', near=n=>{ const b=n&&n.closest&&n.closest(Q); return b&&!b.disabled?b:null; };
+      const up=()=>document.querySelectorAll('#tb-box .tb-prs').forEach(x=>x.classList.remove('tb-prs'));
+      document.addEventListener('pointerdown',e=>{ const b=near(e.target); if(b) b.classList.add('tb-prs'); },true);
+      ['pointerup','pointercancel','dragstart','scroll'].forEach(k=>document.addEventListener(k,up,true));
+      document.addEventListener('click',e=>{ if(!near(e.target)) return; const x=e.clientX, y=e.clientY, b0=near(e.target);
+        requestAnimationFrame(()=>{ up(); const b=(b0&&b0.isConnected)?b0:near((x||y)?document.elementFromPoint(x,y):null); if(!b) return;
+          b.classList.remove('tb-pop'); void b.offsetWidth; b.classList.add('tb-pop'); setTimeout(()=>b.classList.remove('tb-pop'),320); }); },true);
+    }catch(e){} }
+    if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=3'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><a class="tbtn home" href="../../" title="Về danh sách trò chơi" aria-label="Về danh sách trò chơi">${TI.home}</a><h1>${esc(CFG.title)}</h1><span class="sp"></span>
       <span class="code" id="tb-code"></span><button class="tbtn" id="tb-manage" title="Quản lý phòng: trao quyền, mời ra" aria-label="Quản lý phòng">👑</button><button class="tbtn" id="tb-chatbtn" style="display:none" title="Trò chuyện" aria-label="Trò chuyện">${TI.chat}<span class="bd" id="tb-unread" style="display:none"></span></button>
