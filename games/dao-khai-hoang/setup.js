@@ -93,7 +93,34 @@ const KHSET=(()=>{
   }
   @media(max-height:600px) and (orientation:portrait){${P}.khm-compact{gap:3px;padding:5px!important}${P}.khm-compact .br-sec{padding:4px!important}${P}.khm-compact .khm-map{width:min(100%,clamp(115px,calc((100dvh - 400px)*1.057),235px))}${P}.khm-compact :is(.br-cnt,.br-seg,.khm-goal,.khm-act) button{height:30px!important}}
   `;
-  function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS+COMPACT; document.head.appendChild(s); }
+  /* Sảnh chơi với máy (nền kem): ảnh bìa chỉ còn là dải mờ phía sau tên game, phần chọn map đổi sang chữ tối cho dễ đọc */
+  const L=P+'.lb ';
+  const LBHEAD=`
+  ${P}.hr-main:has(.khm),${P}.lb-body:has(.khm){overflow-anchor:none}
+  ${P}.lb:has(.khm) .lb-hero{flex:none!important;height:60px!important;min-height:0!important;max-height:none!important;background:#3a2a1c!important}
+  ${P}.lb:has(.khm) .lb-cover{filter:blur(7px) brightness(.62) saturate(1.1);transform:scale(1.25)}
+  ${P}.lb:has(.khm) .lb-hero::after{display:none!important}
+  ${P}.lb:has(.khm) .lb-title{left:64px!important;right:14px!important;top:0!important;bottom:0!important;line-height:60px!important;font-size:21px!important}
+  ${P}.lb:has(.khm) .lb-back{top:10px!important}
+`;
+  /* bộ màu chữ tối cho nền sáng: dùng ở sảnh chơi với máy và ở phòng online trên điện thoại (phòng online trên máy tính nền tối thì giữ màu cũ) */
+  const LIGHT=L=>`
+  ${L}.br-sec.khm{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+  ${L}.br-sec.khm.khm-edit-goal{margin-top:14px!important;padding-top:12px!important;border-top:1px solid var(--lb-line,#e6dfd2)!important}
+  ${L}.khm-lb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px!important;color:var(--lb-mut,#6b6259)!important;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.04em;text-transform:uppercase}
+  ${L}.khm-lb small{color:var(--lb-mut,#6b6259)!important;opacity:1;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none}
+  ${L}.khm-map{margin-top:0;border:1px solid var(--lb-line,#e6dfd2);border-radius:14px;box-shadow:none}
+  ${L}.khm-tip{color:var(--lb-ink,#2b221c)!important;background:var(--lb-soft,#f1ece2)!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  ${L}.khm-tip.bad{color:#a3241c!important;background:#fde9e6!important}
+  ${L}.khm-note{color:var(--lb-mut,#6b6259)!important;opacity:1}
+  /* giữ nguyên nút cam Xáo map và nút điểm đang chọn như cũ; các nút thường chỉ đổi chữ sang màu tối cho đọc được trên nền sáng */
+  ${L}.khm-act button:not(.rnd),${L}.khm-goal button:not(.on){background:rgba(60,40,20,.07)!important;color:var(--lb-ink,#2b221c)!important;border-color:rgba(60,40,20,.16)!important}
+  ${L}.khm-map .khm-hit.on{stroke:#fff}`;
+  const H=P.trim()+'.hero ';
+  const LBCSS=LBHEAD+LIGHT(L)+`@media (max-width:899.98px) and (min-height:480.02px),(max-width:559.98px){${LIGHT(H)}
+  ${H}.br-sec.khm.khv,${H}.br-sec.khm.khm-edit-map{margin-top:14px!important}${H}.khv .khm-lb{color:#6b6259!important}${H}.khv .khm-lb small b{color:#a3741a!important}}`;
+
+  function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS+COMPACT+LBCSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load();
     const tip=msg?`<p class="khm-tip${msg.bad?' bad':''}">${msg.t}</p>`:`<p class="khm-tip${pick<0?' idle':''}">${pick>=0?'Chọn ô thứ hai.':'Chạm hai ô để đổi chỗ.'}</p>`;
@@ -104,7 +131,7 @@ const KHSET=(()=>{
       </div><div class="br-sec khm khm-edit-goal"><div class="br-lb khm-lb">Điểm thắng<small>Ai đạt trước thì thắng</small></div>
       <div class="khm-goal">${GOALS.map(g=>`<button type="button" data-khg="${g}" aria-pressed="${v.goal===g}" title="${g===STD?'10 điểm (luật gốc)':g+' điểm'}" class="${v.goal===g?'on':''}">${g}${g===STD?'<small>gốc</small>':''}</button>`).join('')}</div>
       <p class="khm-note">${goalTxt(v.goal)}</p></div>`; }
-  function bind(box,n,redraw0){
+  function bind(box,n,redraw0,share0){
     const wrap=box.querySelector('.br-wrap');
     if(wrap){
       wrap.classList.add('khm-compact');
@@ -114,10 +141,20 @@ const KHSET=(()=>{
       if(lvl)lvl.closest('.br-sec').classList.add('khm-level');
       if(seats){const sec=seats.closest('.br-sec'), details=document.createElement('details'), summary=document.createElement('summary');details.className='khm-bot-details';details.open=botDetailsOpen;summary.textContent='Độ khó từng máy · '+(n-1)+' máy';details.appendChild(summary);details.appendChild(seats);sec.replaceWith(details);details.addEventListener('toggle',()=>{botDetailsOpen=details.open;});}
     }
-    /* vẽ lại mà giữ nguyên chỗ đang cuộn, để bấm Xáo map không bị nhảy lên đầu khung */
-    const redraw=()=>{ const m=box.querySelector('.hr-main'), t=m?m.scrollTop:0, y=window.scrollY;
-      redraw0(); const m2=document.querySelector('#tb-box .hr-main'); if(m2) m2.scrollTop=t; window.scrollTo(0,y); };
+    /* Đổi map/điểm thắng: chỉ thay đúng 2 khung Bản đồ + Điểm thắng tại chỗ, KHÔNG dựng lại cả màn hình
+       → trang đứng yên, ảnh bìa không nháy, không nhảy lên đầu. Chỉ khi không tìm thấy khung mới vẽ lại toàn bộ (vẫn giữ chỗ cuộn). */
+    const SC='.lb-body,.hr-main';
+    const full=()=>{ const m=box.querySelector(SC), t=m?m.scrollTop:0, y=window.scrollY;
+      redraw0(); const m2=document.querySelector('#tb-box .lb-body,#tb-box .hr-main'); if(m2) m2.scrollTop=t; window.scrollTo(0,y); };
+    const redraw=()=>{ const om=box.querySelector('.khm-edit-map'), og=box.querySelector('.khm-edit-goal');
+      if(!om||!og||!document.body.contains(om)){ full(); return; }
+      const m=box.querySelector(SC), t=m?m.scrollTop:0, y=window.scrollY, tmp=document.createElement('div'); tmp.innerHTML=html();
+      const nm=tmp.querySelector('.khm-edit-map'), ng=tmp.querySelector('.khm-edit-goal'); if(!nm||!ng){ full(); return; }
+      om.replaceWith(nm); og.replaceWith(ng); attach();
+      const keep=()=>{ if(m&&m.scrollTop!==t) m.scrollTop=t; if(window.scrollY!==y) window.scrollTo(0,y); }; keep(); requestAnimationFrame(keep);
+      if(share0) try{ share0(); }catch(e){} };
     const v=load(), done=()=>{ save(v); if(typeof SFX!=='undefined'&&SFX.click) try{ SFX.click(); }catch(e){} redraw(); };
+    function attach(){
     box.querySelectorAll('[data-kha]').forEach(b=>b.onclick=()=>{ const a=b.dataset.kha; pick=-1; msg='';
       if(a==='new'){ v.hex=KH.makeBoard(); v.ports=KH.newPorts(); }
       else if(a==='num') v.hex=KH.renumber(v.hex);
@@ -129,8 +166,10 @@ const KHSET=(()=>{
       if(pick<0){ pick=i; redraw(); return; }
       if(pick===i){ pick=-1; redraw(); return; }
       const h2=KH.swapHex(v.hex,pick,i); pick=-1;
-      if(!KH.hotOK(h2)){ msg={t:'Không đổi được: số 6 và 8 sẽ nằm cạnh nhau. Thử ô khác nhé.',bad:1}; redraw(); return; }
+      if(!KH.hotOK(h2)){ msg={t:'Không đổi được: 6 và 8 sẽ nằm cạnh nhau.',bad:1}; redraw(); return; }
       v.hex=h2; msg={t:'Đã đổi chỗ 2 ô.'}; done(); }));
+    }
+    attach();
   }
   /* gửi cho người trong phòng xem, và phần chỉ xem của họ */
   const share=()=>{ const v=load(); return {hex:v.hex,ports:v.ports,goal:v.goal}; };

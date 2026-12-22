@@ -489,6 +489,7 @@ const Table = (()=>{
     /* vẽ lại phòng chờ thì giữ nguyên chỗ đang cuộn (người khác vào phòng, chủ phòng đổi map…) để màn hình không nhảy lên đầu */
     const same=hero&&b.classList.contains('hero')&&b.querySelector('.tb-lobby')&&html.indexOf('tb-lobby')>=0, om=same&&b.querySelector('.hr-main'), st=om?om.scrollTop:0, wy=window.scrollY;
     b.classList.remove('hero'); b.innerHTML=hero?`<div class="hr-main">${html}</div>${artHtml()}`:html; if(hero) b.classList.add('hero');
+    b._st=same?st:0;
     if(same){ const nm=b.querySelector('.hr-main'); if(nm&&st) nm.scrollTop=st; if(wy&&window.scrollY!==wy) window.scrollTo(0,wy); } }
   function avatar(name,i){ return `<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`; }
 
@@ -574,6 +575,7 @@ const Table = (()=>{
       const people=seat(meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0), myName()||'Bạn','Bạn','me')
         + MB.map((l,i)=>seat(`<img class="av" src="${BIMG(l)}" alt="" draggable="false">`, BOTN()[i]||('Máy '+(i+1)), LVT(l), l)).join('');
       const more = (CFG.options||[]).length || MB.length>1 || (CFG.setup&&CFG.setupInMore);
+      const _ob=$('#tb-box .lb-body'), _st=_ob?_ob.scrollTop:0, _od=$('#tb-box .lb-more'), _op=!!(_od&&_od.open);
       box(`<div class="lb" data-n="${MB.length+1}">
         <div class="lb-hero"><img class="lb-cover" src="${esc(coverUrl())}" alt="" onerror="this.style.display='none'">
           <button type="button" class="lb-back" id="br-back" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -592,6 +594,7 @@ const Table = (()=>{
         </div>
         <div class="lb-foot"><button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
       document.body.classList.add('lbskin');
+      { const d=$('#tb-box .lb-more'); if(d&&_op) d.open=true; const nb=$('#tb-box .lb-body'); if(nb&&_st) nb.scrollTop=_st; } /* vẽ lại không nhảy lên đầu */
 
       const save=()=>ls.set(botKey(),JSON.stringify(MB));
       $$('#tb-box [data-bn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.bn; const d=MB[MB.length-1]||ls.get('bg-diff')||'med'; while(MB.length<n) MB.push(d); MB.length=n; save(); SFX.click&&SFX.click(); draw(); });
@@ -712,7 +715,7 @@ const Table = (()=>{
         ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
         <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
         ${optHtml('l')}${CFG.setup?CFG.setup.html(people.length+LB.length):''}
-        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,()=>{ if(CFG.setup.share) hostPresence(); lobby(); });
+        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,()=>{ if(CFG.setup.share) hostPresence(); lobby(); },()=>{ if(CFG.setup.share) hostPresence(); });
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
@@ -732,7 +735,9 @@ const Table = (()=>{
     b.querySelectorAll('[data-plogin]').forEach(x=>x.onclick=()=>P&&P.login());
     const inv=$('#l-inv'); if(inv){ if(P&&P.renderInvite) P.renderInvite(inv); else inv.innerHTML='<div class="mute">Đang tải…</div>'; }
     renderChat(); const f=$('#l-chatf'); if(f){ const i=f.querySelector('input'); if(cv) i.value=cv; if(cf) i.focus({preventScroll:true}); f.onsubmit=e=>{ e.preventDefault(); const v=i.value; i.value=''; if(!chatSend(v)) i.value=v; else { const n=$('#l-chatf input'); if(n){ n.value=''; n.focus({preventScroll:true}); } } }; }
-    b.querySelectorAll('.tb-lchat .qk button').forEach(x=>x.onclick=()=>chatSend(x.dataset.q)); }
+    b.querySelectorAll('.tb-lchat .qk button').forEach(x=>x.onclick=()=>chatSend(x.dataset.q));
+    /* danh sách mời + chat vừa được đổ vào nên khung mới đủ cao: đặt lại đúng chỗ đang cuộn (trước đó có thể bị hụt vài px → màn hình giật) */
+    const hm=b.querySelector('.hr-main'); if(hm&&b._st&&hm.scrollTop!==b._st) hm.scrollTop=b._st; }
   function hostStart(){ optSave('l'); if(SCHED&&SCHED.at>Date.now()){ toast('Chưa đến giờ hẹn — còn '+fmtLeft(SCHED.at-Date.now())); return; }
     const gs=guests().slice(0, CFG.maxPlayers-1);
     const seats=[{name:myName(),pid:PID,peer:MYPEER}, ...gs.map(g=>({name:clean(g.presence.name), peer:g.peer, pid:String(g.presence.pid||'').slice(0,20)}))];
