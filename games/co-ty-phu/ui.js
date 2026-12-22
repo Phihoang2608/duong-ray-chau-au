@@ -16,9 +16,11 @@ const TPUI=(()=>{
   const TC8=window.TPCHAR||[], HC=TC8.length?TC8.map(x=>x.c):['#EF8A32','#3478D4','#ED74AC','#32965D','#DA4545','#23AF9B','#EDB829','#8054CC'];
   const K3=108, R2=Math.SQRT1_2, CX=1280;
   /* hai cấu hình camera: PC/ngang 36°, điện thoại dọc 60° (ảnh nền, nhà, nhân vật dựng riêng cho từng góc) */
-  const PROJ={pc:{el:36,H:1600,cyb:830,bg:'ban',hd:'h',bgBox:[-640,-400,3840,2400]},pt:{el:60,H:1900,cyb:960,bg:'ban-p',hd:'h60',bgBox:[200,-1040,2160,4000]}};
+  const PROJ={pc:{el:36,H:1600,cyb:830,bg:'ban',hd:'h',bgBox:[-640,-400,3840,2400]},pt:{el:60,H:1900,cyb:960,bg:'ban-p',hd:'h60',bgBox:[200,-1040,2160,4000]},sq:{el:70,H:2600,cyb:1300,bg:'ban-s',hd:'hs',bgBox:[180,0,2200,2600],sq:1}};
+  let YW=false, VIEW=(()=>{ try{ return localStorage.getItem('tpview')||''; }catch(e){ return ''; } })();
+  const wantSq=md=>VIEW==='sq'||(VIEW===''&&md==='pt');
   let PM='pc', SE=Math.sin(Math.PI/5), CE=Math.cos(Math.PI/5), CY=830-K3*CE*.08;
-  const PJ=(x,z,y)=>[CX+K3*(x-z)*R2, CY+K3*((x+z)*R2*SE-(y||0)*CE)];
+  const PJ=(x,z,y)=>YW?[CX+K3*x, CY+K3*(z*SE-(y||0)*CE)]:[CX+K3*(x-z)*R2, CY+K3*((x+z)*R2*SE-(y||0)*CE)];
   /* ô dài, góc to: slot theo cạnh (khớp scene.js) */
   const EU=1.0, DU=1.46, TU=2*DU+9*EU, PPU=100;
   const SWU=k=>(k===0||k===10)?DU:EU;
@@ -56,7 +58,7 @@ const TPUI=(()=>{
   /* ---- quân cờ ---- */
   let pulseT=-1, landT=-1, pulseTm=0, landTm=0;
   const use3d=()=>!!(window.CHARS&&window.CHARS.ready&&!window.__no3d);
-  function ensure3d(){ if(window.__no3d||!window.CHARS||window.CHARS.ready) return; try{ window.CHARS.init($('#bd')); $('#bd').classList.add('c3d'); const P0=PROJ[PM]; if(CHARS.setProj) CHARS.setProj({el:P0.el,H:P0.H,cy:CY}); }catch(e){ window.__no3d=1; } }
+  function ensure3d(){ if(window.__no3d||!window.CHARS||window.CHARS.ready) return; try{ window.CHARS.init($('#bd')); $('#bd').classList.add('c3d'); const P0=PROJ[PM]; if(CHARS.setProj) CHARS.setProj({el:P0.el,H:P0.H,cy:CY,yaw:YW?0:45}); }catch(e){ window.__no3d=1; } }
   /* vị trí đứng (toạ độ thế giới) của quân k tại ô i, có tính số quân cùng ô */
   function slotPos(S,k,i,by){ const t=TC(i), g0=by[i]||[k], n=g0.length, inJ=i===10&&S.jail[k]>=0&&!moving[k];
       /* đội hình theo số quân: 1 giữa, 2 cạnh nhau, 3 tam giác, 4 ô 2x2, nhiều hơn xếp hàng 3; người đến lượt đứng trước */
@@ -67,7 +69,7 @@ const TPUI=(()=>{
       const od=OUT(i), cc=i%10===0&&!inJ; const up=(od[0]===1||od[1]===-1), ko=up?.40:-.42;
       let bx=inJ?-.12:(cc?-Math.sign(t[0])*.22:od[0]*ko), bz=inJ?-.12:(cc?-Math.sign(t[1])*.22:od[1]*ko);
       const fx=use3d()?1:.75; const u=sl[0]*fx, v=sl[1]*fx;
-      return {x:t[0]+bx+u*R2+v*R2,z:t[1]+bz-u*R2+v*R2,n,inJ,sc:n>=4?.74:n===3?.84:n===2?.92:1}; }
+      return {x:t[0]+bx+(YW?u:u*R2+v*R2),z:t[1]+bz+(YW?v:-u*R2+v*R2),n,inJ,sc:n>=4?.74:n===3?.84:n===2?.92:1}; }
   function markCells(){ const S=curS; if(!S) return; const occ=new Set(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==undefined&&!moving[k]&&disp[k]===S.pos[k]) occ.add(disp[k]); });
     document.querySelectorAll('#cells .c').forEach(e=>{ const i=+e.dataset.sq; e.classList.toggle('occ',occ.has(i)); e.classList.toggle('pls',i===pulseT); e.classList.toggle('lnd',i===landT); }); }
   function pulseCell(i){ pulseT=i; clearTimeout(pulseTm); pulseTm=setTimeout(()=>{ pulseT=-1; markCells(); },330); markCells(); }
@@ -175,25 +177,25 @@ const TPUI=(()=>{
     b.onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){} };
     const h=top.querySelector('.home'); top.insertBefore(b,h?h.nextSibling:top.firstChild); }
   let curS3=1, MODE='pc';
-  function applyProj(m){ if(m===PM&&document.getElementById('bd').dataset.p===m) return false; PM=m; const P=PROJ[m], el=P.el*Math.PI/180; SE=Math.sin(el); CE=Math.cos(el); CY=P.cyb-K3*CE*.08;
+  function applyProj(m){ if(m===PM&&document.getElementById('bd').dataset.p===m) return false; PM=m; const P=PROJ[m], el=P.el*Math.PI/180; SE=Math.sin(el); CE=Math.cos(el); CY=P.cyb-K3*CE*.08; YW=!!P.sq;
     const bd=$('#bd'), a=K3*R2/100, halfH=K3*R2*SE*TU; bd.dataset.p=m; bd.style.height=P.H+'px';
-    const iso=bd.querySelector('.iso'); iso.style.transform=`matrix(${a.toFixed(6)},${(a*SE).toFixed(6)},${(-a).toFixed(6)},${(a*SE).toFixed(6)},1280,${(CY+1.3-halfH).toFixed(1)})`;
+    const iso=bd.querySelector('.iso'); if(YW){ const a0=K3/100; iso.style.transform=`matrix(${a0},0,0,${(a0*SE).toFixed(6)},${(1280-K3*TU/2).toFixed(1)},${(CY+1.3-K3*SE*TU/2).toFixed(1)})`; } else iso.style.transform=`matrix(${a.toFixed(6)},${(a*SE).toFixed(6)},${(-a).toFixed(6)},${(a*SE).toFixed(6)},1280,${(CY+1.3-halfH).toFixed(1)})`;
     const g=bd.querySelector('img.bg'), bb=P.bgBox; g.style.cssText=`inset:auto;left:${bb[0]}px;top:${bb[1]}px;width:${bb[2]}px;height:${bb[3]}px`;
     g.src='assets/pho/'+((m==='pc')?((Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'):P.bg)+'.webp?v=9';
-    const k=1.125, ia=1/(2*a), ic=1/(2*a*SE); $('#cells').style.setProperty('--cm',`matrix(${(k*ia).toFixed(4)},${(-k*ia).toFixed(4)},${(k*ic).toFixed(4)},${(k*ic).toFixed(4)},0,0)`);
-    try{ if(window.CHARS&&CHARS.setProj) CHARS.setProj({el:P.el,H:P.H,cy:P.cyb-K3*CE*.08+.0}); }catch(e){}
+    const k=1.125, ia=1/(2*a), ic=1/(2*a*SE); if(YW) $('#cells').style.setProperty('--cm',`matrix(${k},0,0,${(k/SE).toFixed(4)},0,0)`); else $('#cells').style.setProperty('--cm',`matrix(${(k*ia).toFixed(4)},${(-k*ia).toFixed(4)},${(k*ic).toFixed(4)},${(k*ic).toFixed(4)},0,0)`);
+    try{ if(window.CHARS&&CHARS.setProj) CHARS.setProj({el:P.el,H:P.H,cy:P.cyb-K3*CE*.08+.0,yaw:YW?0:45}); }catch(e){}
     return true; }
   function layout(){
     const top=document.querySelector('.tb-top'), topH=top?(getComputedStyle(top).position==='fixed'?0:top.offsetHeight):52, H=Math.max(240,innerHeight-topH), W=Math.max(300,root.clientWidth||innerWidth);
     msgBtn(); root.style.height=H+'px';
-    MODE=H>W*1.1?'pt':(H<500?'ls':'pc'); root.dataset.m=MODE; document.body.dataset.tpm=MODE; applyProj(MODE==='pt'?'pt':'pc');
+    MODE=H>W*1.1?'pt':(H<500?'ls':'pc'); root.dataset.m=MODE; document.body.dataset.tpm=MODE; applyProj(wantSq(MODE)?'sq':(MODE==='pt'?'pt':'pc')); document.body.dataset.tpv=YW?'sq':'dia'; { const vb=document.getElementById('tpview'); if(vb&&MODE!=='pt'&&vb.closest('#tb-menu')) document.body.appendChild(vb); }
     const n=curS?curS.seats.length:2, st=$('#stage'), bd=$('#bd'), mid=$('#mid'); let s, cx=W/2, cy;
     /* khung bàn (tính từ phép chiếu): nửa rộng, nửa cao, chừa phía trên cho nhà cao */
-    const halfW=K3*R2*TU, halfH=K3*R2*SE*TU, OVER=108, Wpx=2*halfW+10, Hpx=2*halfH+OVER+34, topOff=halfH+OVER;
+    const halfW=YW?K3*TU/2:K3*R2*TU, halfH=YW?K3*SE*TU/2:K3*R2*SE*TU, OVER=YW?96:108, Wpx=2*halfW+10, Hpx=2*halfH+OVER+34, topOff=halfH+OVER;
     if(MODE==='pt'){ const hudH=Math.ceil(Math.max(1,n-1)/2)*54+44, availH=Math.max(200,H-hudH-134); s=Math.min(W/Wpx,availH/Hpx); cy=hudH+(availH-Hpx*s)/2+topOff*s+22; }
     else if(MODE==='ls'){ s=Math.min((W-200)/Wpx,(H-2)/Hpx); cx=W/2-28; cy=(H-Hpx*s)/2+topOff*s+2;
       /* bảng điều khiển góc dưới phải không được chạm bàn: điểm góc trên-trái của bảng phải nằm ngoài hình thoi */
-      const DW=182, DH=128, BW=212, BH=62; for(let it=0;it<14;it++){ const d1=Math.abs((W-6-DW)-cx)/(halfW*s)+Math.abs((H-6-DH)-cy)/(halfH*s), d2=Math.abs((6+BW)-cx)/(halfW*s)+Math.abs((H-6-BH)-cy)/(halfH*s); if(d1>=1.06&&d2>=1.04) break; s*=.975; cy=(H-Hpx*s)/2+topOff*s+2; } }
+      const DW=182, DH=128, BW=212, BH=62; for(let it=0;it<14&&!YW;it++){ const d1=Math.abs((W-6-DW)-cx)/(halfW*s)+Math.abs((H-6-DH)-cy)/(halfH*s), d2=Math.abs((6+BW)-cx)/(halfW*s)+Math.abs((H-6-BH)-cy)/(halfH*s); if(d1>=1.06&&d2>=1.04) break; s*=.975; cy=(H-Hpx*s)/2+topOff*s+2; } }
     else { const LC=248; s=Math.min((W-LC-16)/Wpx,(H-10)/Hpx); cx=LC+(W-LC)/2; cy=(H-Hpx*s)/2+topOff*s+4; }
     s=Math.max(.16,s); curS3=s; bd.style.transform=`translate(${(cx-1280*s).toFixed(1)}px,${(cy-PROJ[PM].cyb*s).toFixed(1)}px) scale(${s.toFixed(4)})`; bd.classList.toggle('tiny',s<.42); bd.style.setProperty('--is',(1/s).toFixed(3));
     mid.style.left=cx+'px'; mid.style.top=cy+'px'; st.style.setProperty('--s',s.toFixed(4)); st.style.setProperty('--cy',cy.toFixed(0)+'px'); st.style.setProperty('--by',(cy+halfH*s).toFixed(0)+'px'); st.style.setProperty('--ty',(cy-halfH*s).toFixed(0)+'px'); wideNow=false;
@@ -252,10 +254,12 @@ const TPUI=(()=>{
     h.addEventListener('click',e=>{ if(window.__tpLeave||document.body.dataset.tpm!=='pt'||!curS||curS.phase!=='play') return; e.preventDefault(); e.stopImmediatePropagation();
       const q=document.createElement('div'); q.className='tpq'; q.innerHTML='<div><h3>Bạn có muốn rời ván chơi không?</h3><div class="r"><button class="gb pri" data-x="stay">Ở lại</button><button class="gb" data-x="leave">Rời ván</button></div></div>'; document.body.appendChild(q);
       q.addEventListener('click',ev=>{ const x=ev.target.closest('[data-x]'); if(!x&&ev.target!==q) return; q.remove(); if(x&&x.dataset.x==='leave'){ window.__tpLeave=1; h.click(); } }); },true); }
-  function compactHeader(){ homeGuard(); const hd=document.querySelector('.tb-top'); if(!hd||hd.querySelector('#tb-more')) return;
+  window.__tpToggleView=()=>{ VIEW=YW?'dia':'sq'; try{ localStorage.setItem('tpview',VIEW); }catch(e){} layout(); if(curApi&&curS) render(curS,curME,curApi); setTimeout(()=>{ layout(); },30); };
+  function viewBtn(){ if(document.getElementById('tpview')) return; const b=document.createElement('button'); b.id='tpview'; b.type='button'; b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect class="vs" x="4" y="4" width="16" height="16" rx="1.5"/><path class="vd" d="M12 2l10 10-10 10L2 12z"/></svg><span></span>'; b.title='Đổi góc nhìn: chéo / từ trên xuống'; b.addEventListener('click',()=>window.__tpToggleView()); document.body.appendChild(b); }
+  function compactHeader(){ viewBtn(); homeGuard(); const hd=document.querySelector('.tb-top'); if(!hd||hd.querySelector('#tb-more')) return;
     const more=document.createElement('button'); more.className='tbtn'; more.id='tb-more'; more.title='Thêm'; more.setAttribute('aria-label','Thêm'); more.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
     const menu=document.createElement('div'); menu.id='tb-menu'; menu.hidden=true;
-    ['pbg-topfr','tb-manage','tb-invite','tb-sound','tb-fs','tb-rules','tb-ask'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; const row=document.createElement('div'); row.className='mrow'; row.dataset.for=id; const lb=document.createElement('span'); lb.className='mlb'; lb.textContent=(b.getAttribute('title')||'').split(':')[0].split('(')[0].trim(); row.appendChild(b); row.appendChild(lb); menu.appendChild(row); });
+    ['tpview','pbg-topfr','tb-manage','tb-invite','tb-sound','tb-fs','tb-rules','tb-ask'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; const row=document.createElement('div'); row.className='mrow'; row.dataset.for=id; const lb=document.createElement('span'); lb.className='mlb'; lb.textContent=(b.getAttribute('title')||'').split(':')[0].split('(')[0].trim(); row.appendChild(b); row.appendChild(lb); menu.appendChild(row); });
     menu.addEventListener('click',e=>{ const r=e.target.closest('.mrow'); if(!r) return; const b=r.querySelector('button'); if(b&&!e.target.closest('button')) b.click(); setTimeout(()=>{ menu.hidden=true; },50); });
     more.addEventListener('click',e=>{ e.stopPropagation(); menu.hidden=!menu.hidden; menu.querySelectorAll('.mrow').forEach(r=>{ const b=r.querySelector('button'); r.style.display=b&&b.style.display==='none'?'none':''; const lb=r.querySelector('.mlb'); if(b&&lb) lb.textContent=(b.getAttribute('title')||'').split(':')[0].split('(')[0].trim(); }); });
     document.addEventListener('click',e=>{ if(!menu.hidden&&!e.target.closest('#tb-menu')) menu.hidden=true; });

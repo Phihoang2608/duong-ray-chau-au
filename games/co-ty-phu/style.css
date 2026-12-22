@@ -572,3 +572,13 @@ body[data-tpm="ls"] .dice{--ds:1.6}
 
 .dtot{padding:calc(2px*var(--is,1)) calc(18px*var(--is,1))!important;min-width:calc(44px*var(--is,1))}
 .dtot b{font-size:calc(34px*var(--is,1))!important;line-height:1.1!important}
+/* ===== nút đổi góc nhìn (chéo / từ trên xuống) ===== */
+#tpview{position:fixed;right:10px;top:64px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid #f3e1b0;background:linear-gradient(180deg,#5a1a24,#33101a);color:#f3e1b0;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 3px 10px #0008}
+#tpview span{display:none}
+body[data-tpv="sq"] #tpview .vd,body[data-tpv="dia"] #tpview .vs{opacity:.35}
+body[data-tpm="pt"] #tpview{position:static;width:44px;height:44px;box-shadow:none}
+#tb-menu .mrow #tpview{position:static}
+body[data-tpv="sq"][data-tpm="pt"] .dice{--ds:1.5}
+body[data-tpv="sq"][data-tpm="pc"] .dice{--ds:1.1}
+.bd[data-p="sq"] .dice{top:1296px}
+.bd[data-p="pt"] .dice{top:950px}

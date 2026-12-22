@@ -12,14 +12,14 @@ const MODELS=['meo','cho','tho','gau','cao','gautruc','hamster','canhcut'];   /*
 const RECOLOR=false;
 const SC=.70;
 const HC=(window.TPCHAR||[]).length?window.TPCHAR.map(x=>x.c):['#EF8A32','#3478D4','#ED74AC','#32965D','#DA4545','#23AF9B','#EDB829','#8054CC'];   /* màu nhà của 6 quân: trang phục nhân vật nhuộm cùng màu */                     /* chiều cao nhân vật ≈ 1.3–1.5 nhà */
-const CAM_YAW=Math.PI/4;         /* hướng nhìn về camera (+x,+z) */
+let CAM_YAW=Math.PI/4;         /* hướng nhìn về camera (+x,+z) */
 const lowfx=()=>{ try{ return localStorage.getItem('tp-lowfx')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
 
 let lblBox=null, pending={}, haloTex=null;
 function haloTexture(){ if(haloTex) return haloTex; const cv=document.createElement('canvas'); cv.width=cv.height=128; const q=cv.getContext('2d'); const g=q.createRadialGradient(64,64,6,64,64,64); g.addColorStop(0,'rgba(255,226,120,.9)'); g.addColorStop(.3,'rgba(255,200,70,.5)'); g.addColorStop(.7,'rgba(255,180,40,.12)'); g.addColorStop(1,'rgba(255,170,30,0)'); q.fillStyle=g; q.fillRect(0,0,128,128); haloTex=new THREE.CanvasTexture(cv); return haloTex; } const V3=new THREE.Vector3();
 let renderer, scene, camera, clock, mixers=[], chars=[], cache={}, loader, canvas, running=false, lastT=0, ready=false, sun, arrowGeo, arrowMat, outlineMat;
 
-function cam(){ const c=new THREE.OrthographicCamera(-CX/K,(W-CX)/K,CY/K,-(H-CY)/K,.1,200); const n=new THREE.Vector3(Math.cos(ELEV)*R2,Math.sin(ELEV),Math.cos(ELEV)*R2); c.position.copy(n.multiplyScalar(80)); c.lookAt(0,0,0); c.updateProjectionMatrix(); return c; }
+function cam(){ const c=new THREE.OrthographicCamera(-CX/K,(W-CX)/K,CY/K,-(H-CY)/K,.1,200); const n=new THREE.Vector3(Math.cos(ELEV)*Math.sin(CAM_YAW),Math.sin(ELEV),Math.cos(ELEV)*Math.cos(CAM_YAW)); c.position.copy(n.multiplyScalar(80)); c.lookAt(0,0,0); c.updateProjectionMatrix(); return c; }
 
 function init(bd){
   if(renderer) return;
@@ -48,7 +48,7 @@ let curPR=0;
 function fit(){ if(!renderer||!canvas) return; const r=canvas.getBoundingClientRect(); const s=Math.max(.05,r.width/W); const pr=Math.min(1.6,Math.max(.4,s*(devicePixelRatio||1))); if(Math.abs(pr-curPR)>.02){ curPR=pr; renderer.setPixelRatio(pr); renderer.setSize(W,H,false); } }
 function setScale(){}
 /* đổi góc camera (PC 36° / điện thoại dọc 60°): khung bd cao H, gốc bàn chiếu xuống y=CY */
-function setProj(o){ ELEV=o.el*Math.PI/180; H=o.H; CY=(o.el===36)?823.8:o.cy; if(!renderer||!canvas) return; camera=cam(); canvas.style.height=H+'px'; if(lblBox) lblBox.style.height=H+'px'; curPR=0; fit(); }
+function setProj(o){ ELEV=o.el*Math.PI/180; CAM_YAW=(o.yaw===0?0:Math.PI/4); for(const q of chars){ if(q){ q.tyaw=CAM_YAW; } } H=o.H; CY=(o.el===36)?823.8:o.cy; if(!renderer||!canvas) return; camera=cam(); canvas.style.height=H+'px'; if(lblBox) lblBox.style.height=H+'px'; curPR=0; fit(); }
 
 /* nhuộm phần trang phục (ô màu bão hoà, không phải da/kim loại) sang màu nhà của người chơi */
 const texCache={};
