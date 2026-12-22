@@ -38,7 +38,7 @@
 <link rel="preload" href="fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/baloo-2-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="core/xephang.css?v=1">
+<link rel="stylesheet" href="core/xephang.css?v=2">
 <style>
 :root{
   --paper:#F2F6FC;
@@ -1401,6 +1401,7 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
     <nav class="rail-nav" aria-label="Điều hướng chính">
       <button class="rail-btn active" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></button>
       <button class="rail-btn" data-go="kho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><span>Kho trò chơi</span></button>
+      <button class="rail-btn" data-open-page="rk" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.500c0 4.300-2.900 7.600-7 9.500-4.100-1.900-7-5.200-7-9.500V6z"/><path d="M9 12l2.200 2.200L15.200 10"/></svg><span>Rank</span></button>
       <a class="rail-btn" href="giao-luu/" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span>Phòng giao lưu</span><em class="glN rail-n" title="Số phòng giao lưu đang mở"></em></a>
       <button class="rail-btn" data-go="banbe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.7 3 2.5 3.5 5.3"/></svg><span>Bạn bè</span><em class="badge" id="railChatBd"></em></button>
       <button class="rail-btn" data-go="xephang"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span>Xếp hạng</span></button>
@@ -1719,6 +1720,10 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
   <button class="md-btn" data-md="shop" aria-label="Shop">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></svg>
     <em>Shop</em>
+  </button>
+  <button class="md-btn" data-md="rank" aria-label="Rank">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.500c0 4.300-2.900 7.600-7 9.500-4.100-1.900-7-5.200-7-9.500V6z"/><path d="M9 12l2.200 2.200L15.200 10"/></svg>
+    <em>Rank</em>
   </button>
   <button class="md-btn" data-md="giaoluu" aria-label="Giao lưu">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg>
@@ -2591,8 +2596,10 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   dock.querySelectorAll('.md-btn').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.md; setMD(k);
     if(k!=='me') closeMePage();
+    if(k!=='rank'&&window.closeFskPages){ window.closeFskPages(); setMD(k); }   // rời trang Xếp hạng/Chuỗi/Thành tích khi bấm mục khác ở thanh dưới
     if(k==='home'){ window.scrollTo({top:0,behavior:'smooth'}); }
     else if(k==='shop'){ shopOpen(); if(!document.body.classList.contains('shop-mode')) setMD('home'); }
+    else if(k==='rank'){ if(window.openRkPage) window.openRkPage(); }
     else if(k==='giaoluu'){ location.href='giao-luu/'; }
     else if(k==='banbe'){ const P=window.PBG; if(P&&P.open) P.open('fr'); else { const x=document.querySelector('[data-go="banbe"]'); if(x) x.click(); } }
     else if(k==='me'){ openMePage(); }
@@ -2739,14 +2746,15 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     ['pbg-dr','rpPanel','pbg-dim','rpOv'].forEach(id=>document.getElementById(id)?.classList.remove('on','open'));
     window.scrollTo({top:0,behavior:'smooth'});
     if(location.hash!=='#'+cfg.hash) history.pushState({pg:k},'',location.pathname+location.search+'#'+cfg.hash);
-    if(cfg.xh){ if(window.XH){ window.XH.onBack=()=>{ closePage(); const h=document.querySelector('[data-md="home"]'); if(h) h.click(); }; window.XH.open(cfg.xh); } return; }
+    if(cfg.xh){ document.querySelectorAll('.md-btn').forEach(b=>b.classList.toggle('active',b.dataset.md==='rank')); if(window.XH){ window.XH.onBack=()=>{ closePage(); const h=document.querySelector('[data-md="home"]'); if(h) h.click(); }; window.XH.open(cfg.xh); } return; }
     renderPage(k); setTimeout(()=>renderPage(k),500); setTimeout(()=>renderPage(k),1500);
   }
-  function closePage(){ Object.entries(PAGES).forEach(([k,cfg])=>{
+  function closePage(noBack){ Object.entries(PAGES).forEach(([k,cfg])=>{
     if(document.body.classList.contains(cfg.view)){
       if(cfg.xh&&location.hash!=='#'+cfg.hash&&Object.values(PAGES).some(c=>c!==cfg&&c.view===cfg.view&&location.hash==='#'+c.hash)) return;   // rk và lg chung một trang: để mục khớp hash xử lý
       document.body.classList.remove(cfg.view);
-      if(location.hash==='#'+cfg.hash){ if(history.state&&(history.state.pg===k||(cfg.xh&&PAGES[history.state.pg]&&PAGES[history.state.pg].view===cfg.view))) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
+      if(cfg.xh){ const mr=document.querySelector('.md-btn[data-md="rank"]'); if(mr&&mr.classList.contains('active')){ mr.classList.remove('active'); if(!document.querySelector('.md-btn.active')) document.querySelector('.md-btn[data-md="home"]')?.classList.add('active'); } }
+      if(location.hash==='#'+cfg.hash){ if(noBack!==true&&history.state&&(history.state.pg===k||(cfg.xh&&PAGES[history.state.pg]&&PAGES[history.state.pg].view===cfg.view))) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
     }
   }); }
   Object.entries(PAGES).forEach(([k,cfg])=>{
@@ -2759,6 +2767,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   // Auto-open từ hash khi load
   for(const [k,cfg] of Object.entries(PAGES)){ if(location.hash==='#'+cfg.hash){ setTimeout(()=>openPage(k),500); break; } }
   // Expose global cho các nút
+  window.closeFskPages=()=>closePage(true);   // không lùi lịch sử, tránh đóng nhầm trang vừa mở tiếp theo
   window.openStPage=()=>openPage('st');
   window.openRkPage=()=>openPage('rk');
   window.openLgPage=()=>openPage('lg');
