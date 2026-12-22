@@ -1,23 +1,23 @@
 /* CỜ TỶ PHÚ — bản "Phố đêm đèn lồng": bàn cờ 3D nghiêng là chính, thẻ người chơi ở bốn góc */
-.tb-top{background:#3a0f16!important;border-bottom:1px solid #ffffff22!important;max-height:44px!important}
+.tb-top{background:#3a0f16!important;border-bottom:1px solid #ffffff22!important}
 .tb-top h1,.tb-top .ttl{color:#ffe7b0!important}
-.tp{position:relative;overflow:hidden;overflow:clip;background:linear-gradient(180deg,#eef2f7,#e3e9f0);color:#fff;font-family:var(--v-disp,"Baloo 2","Be Vietnam Pro",system-ui,sans-serif);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tp{position:relative;overflow:hidden;overflow:clip;background:linear-gradient(180deg,#e4f0fa,#bfe0f1);color:#fff;font-family:var(--v-disp,"Baloo 2","Be Vietnam Pro",system-ui,sans-serif);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .tp *{box-sizing:border-box}
 .tp button{font-family:inherit}
 .stage{position:absolute;inset:0;--s:1;overflow:hidden;overflow:clip}
 /* ---------- bàn cờ: ảnh 3D dựng sẵn + lớp phẳng nghiêng + lớp vật đứng ---------- */
 .bd{position:absolute;left:0;top:0;width:2560px;height:1600px;transform-origin:0 0}
 .bd .bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
-.iso{position:absolute;left:0;top:0;width:1192px;height:1192px;transform-origin:0 0;transform:matrix(.6788,.39901,-.6788,.39901,1280,348.16)}
+.iso{position:absolute;left:0;top:0;width:1192px;height:1192px;transform-origin:0 0;transform:matrix(.763675,.448486,-.763675,.448486,1280,289.2)}
 .c{position:absolute;cursor:pointer}
 .ci{position:absolute;inset:0}
-.c .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:21px;line-height:1.03;color:#4a2a14;letter-spacing:-.3px;padding:3px}
-.c .cn.lg{font-size:17px}
+.c .cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.03;color:#4a2a14;letter-spacing:-.4px;padding:3px}
+.c .cn.lg{font-size:14.5px}
 .s-l .cn{transform:rotate(-90deg)}.s-r .cn{transform:rotate(-90deg)}
 .s-b .cn{padding-bottom:30px}.s-t .cn{padding-top:30px}
 .s-l .cn{padding-bottom:30px}.s-r .cn{padding-bottom:30px}
 .c .cp{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.c .cp i{font-style:normal;font-weight:800;font-size:26px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4.2px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007}
+.c .cp i{font-style:normal;font-weight:800;font-size:23px;line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:4.2px #5a2a12;paint-order:stroke;text-shadow:0 1.5px 1.5px #0007}
 .s-l .cp i{transform:rotate(-90deg)}.s-r .cp i{transform:rotate(-90deg)}
 .c .cp.tx i{font-size:15.5px;-webkit-text-stroke-width:3.6px}
 .c.k-p.ownd .cp{display:none}
@@ -97,8 +97,9 @@
 @keyframes tdsh{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:none}45%{opacity:.4;transform:scale(.7)}62%{opacity:1;transform:none}100%{opacity:1}}
 /* ---------- lớp giữa bàn: biển báo, bảng mua đất, lá bài ---------- */
 .mid{position:absolute;width:0;height:0;z-index:40}
-#bnr{position:absolute;left:0;top:calc(var(--s)*-220px);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;padding:6px 20px;border-radius:999px;font-weight:800;font-size:clamp(14px,2.2vw,22px);color:#fff;border:2px solid #fff;box-shadow:0 6px 18px #000a;text-shadow:0 1px 0 #0004;z-index:5}
-#bnr.on{opacity:1;transform:translate(-50%,-50%) scale(1);transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#bnr{position:absolute;left:0;top:calc(var(--s)*-665px);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;padding:4px 14px;border-radius:999px;font-weight:800;font-size:clamp(11px,1.3vw,14px);border-width:2px!important;color:#fff;border:3px solid #fff;box-shadow:0 8px 26px #000a;text-shadow:0 2px 0 #0005;z-index:5}
+#bnr.on{opacity:1;transform:translate(-50%,-50%) scale(1);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+#bnr.big{top:calc(var(--s)*-250px);padding:8px 26px;font-size:clamp(16px,2.6vw,26px);border-width:3px!important}
 #bnr.gold{background:linear-gradient(#ffc24a,#ff8a2b)}#bnr.red{background:linear-gradient(#ff6b5e,#c2332b)}#bnr.purple{background:linear-gradient(#a07bff,#6b3fd6)}
 .tvact{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:max-content;max-width:92vw}
 .tvact:not(:empty){background:linear-gradient(#4a1620f5,#2e0d14f5);border:2.5px solid #e9b65a;border-radius:20px;padding:12px 14px;box-shadow:0 14px 40px #000b;animation:tppop .3s cubic-bezier(.3,1.5,.5,1)}
@@ -122,17 +123,17 @@
 @keyframes tppop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 /* ---------- thẻ người chơi ở các góc ---------- */
 .hud{position:absolute;inset:0;pointer-events:none;z-index:30}
-.pb{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:7px;width:230px;padding:5px 10px 5px 5px;border-radius:16px;background:linear-gradient(160deg,#3a1218e8,#2a0c10e8);border:1.5px solid #ffffff20;box-shadow:0 4px 14px #0008}
+.pb{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:8px;width:226px;padding:6px 12px 6px 6px;border-radius:18px;background:linear-gradient(180deg,#4a1620f2,#2e0d14f2);border:2px solid #ffffff26;box-shadow:0 6px 18px #0009}
 .pbt{flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,var(--hc) 78%);border:3px solid var(--hc);overflow:hidden;display:flex;align-items:flex-start;justify-content:center}
 .pbt img,.pbt svg{width:38px;height:auto;margin-top:3px}
 .pbn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
-.pbn b{font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.pbn small{display:flex;align-items:center;gap:4px;font-weight:600;font-size:11px;color:#b9c3ea;white-space:nowrap;margin-top:2px;overflow:hidden}
+.pbn b{font-weight:800;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbn small{display:flex;align-items:center;gap:2px;font-weight:600;font-size:11.5px;color:#b9c3ea;white-space:nowrap;margin-top:2px}
 .pbn small img{height:17px;width:auto;margin:-4px -2px -2px}
-.pbm{flex:none;position:relative;display:flex;align-items:center;gap:3px;font-weight:800;font-size:19px;color:#ffd76a;min-width:0}
+.pbm{flex:none;position:relative;display:flex;align-items:center;gap:4px;font-weight:800;font-size:20px;color:#ffd76a}
 .pbm u{text-decoration:none}.pbm .xu{width:19px;height:19px}.pbm em{font-style:normal;color:#8d97c2}
 .pb.me{border-color:#ffffff66}
-.pb.turn{border-color:#ffb347;box-shadow:0 0 0 2px #ff8a2b,0 0 16px #ff8a2b90}
+.pb.turn{border-color:#ffb347;box-shadow:0 0 0 2px #ff8a2b,0 0 24px #ff8a2bb0}
 .pb .pbl{position:absolute;left:16px;top:-10px;font-style:normal;font-weight:800;font-size:10px;letter-spacing:.6px;line-height:16px;padding:0 9px;border-radius:9px;background:linear-gradient(#ffb13d,#ff6a2b);color:#fff}
 .pb.bk{opacity:.55;filter:grayscale(1)}
 .pb.paid{animation:tppaidp .5s}
@@ -227,12 +228,12 @@ img.cn{width:14px;height:14px;vertical-align:-2px}
 #pickov{position:fixed;inset:0;z-index:9000;background:#1a060be0;display:flex;align-items:center;justify-content:center;padding:10px;font-family:var(--v-disp,"Baloo 2",sans-serif)}
 .pk-box{background:linear-gradient(#4a1620,#2e0d14);border:2.5px solid #e9b65a;border-radius:22px;padding:14px 16px 16px;width:min(100%,560px);max-height:100%;overflow:auto;text-align:center;color:#fff;box-shadow:0 20px 60px #000c}
 .pk-box h3{margin:0 0 10px;color:#ffd98a;font-size:22px;font-weight:800}
-.pk-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pk-c{background:#ffffff12;border:2px solid #ffffff2a;border-radius:14px;padding:6px 4px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-family:inherit}
 .pk-c img{height:86px;width:auto}.pk-c b{font-size:15px}.pk-c small{font-size:11px;color:#b9c3ea;min-height:14px}
 .pk-c.me{border-color:#ffb347;background:#ff8a2b40;box-shadow:0 0 16px #ff8a2b80}
 .pk-ok{margin-top:12px;font:800 18px inherit;font-family:inherit;padding:11px 30px;border-radius:16px;border:0;color:#fff;background:linear-gradient(#ffb93d,#ff6a2b);box-shadow:0 4px 0 #b8421a;cursor:pointer}
-@media (max-height:480px){.pk-g{grid-template-columns:repeat(6,1fr)}.pk-c img{height:56px}.pk-box{width:min(100%,720px);padding:8px 12px 10px}.pk-box h3{font-size:17px;margin-bottom:6px}.pk-ok{margin-top:8px;padding:7px 24px;font-size:15px}}
+@media (max-height:480px){.pk-g{grid-template-columns:repeat(8,1fr)}.pk-c img{height:56px}.pk-box{width:min(100%,720px);padding:8px 12px 10px}.pk-box h3{font-size:17px;margin-bottom:6px}.pk-ok{margin-top:8px;padding:7px 24px;font-size:15px}}
 /* hiệu ứng */
 #siren{position:absolute;inset:0;pointer-events:none;z-index:50;animation:tpsiren .45s linear 6 alternate;background:radial-gradient(ellipse at 30% 50%,#ff2a2a55,transparent 60%),radial-gradient(ellipse at 70% 50%,#2a6bff55,transparent 60%)}
 @keyframes tpsiren{from{opacity:.2}to{opacity:1}}
@@ -269,11 +270,220 @@ img.cn{width:14px;height:14px;vertical-align:-2px}
 
 .k-chest .cx,.k-chance .cx{justify-content:flex-start;padding-top:6px}
 
-/* ===== REDESIGN: visual hierarchy, giảm bão hòa cảnh quan =====*/
-.bd .bg{filter:saturate(.88) brightness(.97)}
-/* đường phân cách mảnh giữa các ô */
-.c{outline:1px solid rgba(74,42,20,.15)}
-/* ô đang đứng nổi bật hơn */
-.c.now{z-index:5!important}
-/* thông báo tự biến mất nhanh hơn */
-#bnr.on{transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+/* --- tinh chỉnh giao diện --- */
+:root:root:root body .tb-top{min-height:0!important;padding:3px 10px!important}
+:root:root:root body .tb-top .tbtn,:root:root:root body .tb-top #pbgv button{width:34px!important;height:34px!important}
+:root:root:root body .tb-top h1{font-size:17px!important}
+.tp[data-m="pc"] .pb{width:194px;padding:5px 10px 5px 5px;gap:7px}
+.tp[data-m="pc"] .pbt{width:42px;height:42px}.tp[data-m="pc"] .pbt img,.tp[data-m="pc"] .pbt svg{width:33px}
+.tp[data-m="pc"] .pbn b{font-size:13px}.tp[data-m="pc"] .pbn small{font-size:10.5px}.tp[data-m="pc"] .pbm{font-size:16px}
+body #msr-bub{display:none!important}
+.c .cn{font-weight:800;letter-spacing:.1px;text-shadow:0 0 1px #fff,0 0 2px #fff}
+.c .cp{font-weight:800;text-shadow:0 0 1px #fff,0 0 2px #fff}
+/* nền phụ: ảnh bản đồ phóng to + làm mờ để không còn khoảng trống ở màn dọc */
+.tp{isolation:isolate}
+.tp::before{content:"";position:absolute;inset:-6%;z-index:-1;pointer-events:none;background:url(assets/pho/ban-m.webp?v=9) center/cover no-repeat;filter:blur(14px) saturate(.85) brightness(1.05);opacity:.9}
+
+/* ===== ô đất kiểu tile board game: chữ to hơn 25–35%, tương phản cao, không viền đen dày ===== */
+.c .cn{font-size:23px;color:#2e1a0c;letter-spacing:-.3px;text-shadow:0 0 2px #fff,0 0 3px #fff;padding:4px 3px}
+.c .cn.lg{font-size:18.5px}
+.c .cp i{font-size:29px;color:#2e1a0c;-webkit-text-stroke:0;text-shadow:0 0 2px #fff,0 0 4px #fff,0 1px 0 #fff}
+.c .cp.tx i{font-size:19px;-webkit-text-stroke:0}
+.s-b .cp,.s-t .cp{height:44px}.s-l .cp,.s-r .cp{width:46px}
+.s-b .cn,.s-t .cn{padding-bottom:36px}.s-t .cn{padding-top:36px;padding-bottom:4px}
+.s-l .cn,.s-r .cn{padding-bottom:36px}
+.c .cx b{-webkit-text-stroke:2.4px #2a1308}.c .cx u{-webkit-text-stroke:2.2px #2a1308}
+.c.corner .cx .cxi{width:60px;height:60px}.c.corner .cx b{font-size:23px;-webkit-text-stroke-width:2.6px}
+.c.k-park .cx .cxi{width:66px;height:66px}
+.c.k-go .ci{box-shadow:inset 0 0 0 5px #f5c652,inset 0 0 0 7px #c8921c;border-radius:14px}
+.c.k-chance .cx b,.c.k-chest .cx b{font-size:23px}
+.c.k-chance .cx .cxi,.c.k-chest .cx .cxi{width:38px;height:38px}
+.k-u .cxi{width:34px;height:34px}
+/* ===== quân cờ: to hơn ~18%, đế tròn màu người chơi, bóng tiếp xúc mềm, không nhấp nháy liên tục ===== */
+.tkn .tkimg{left:-46px;bottom:-10px;width:92px}
+.tkn .tkimg::before{content:"";position:absolute;left:50%;bottom:2px;width:70px;height:26px;margin-left:-35px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#ffffffb0,var(--b) 55%,var(--b) 70%,#0000 72%);box-shadow:0 0 0 3px #ffffffcc,0 3px 6px #0006;z-index:-1}
+.tkn::after{left:-32px;bottom:-14px;width:64px;height:20px;background:radial-gradient(#0009,#0000 68%);animation:none;opacity:.55}
+.tkn .tkimg img{filter:drop-shadow(0 3px 3px #0007)}
+.tkn.act .tkimg{animation:tpidle 2.6s ease-in-out infinite}
+.tkn.act::after{animation:none}
+.tkn.act::before{animation:none;border-color:#ffd76a;box-shadow:0 0 10px 3px #ffb34799;opacity:.9;left:-40px;top:-24px;width:80px;height:46px}
+.c.now::before{opacity:1;animation:none;box-shadow:inset 0 0 0 5px #f5c652,inset 0 0 0 8px #fff,0 0 14px 4px #ffd76a99;inset:2px;border-radius:10px}
+.c.lnd{animation:tplnd 1.2s ease-out}
+.c.pls{background:#fff4c0c0}
+
+/* ===== ô có chủ: thanh màu chủ ở mép trong + khung màu; ô đang chờ mua nổi bật ===== */
+.c.ownd::after{opacity:1;inset:2px;border-radius:9px;box-shadow:inset 0 0 0 4px var(--oc)}
+.c.ownd .ci::after{content:"";position:absolute;background:var(--oc);box-shadow:0 0 0 2px #fff8;z-index:1}
+.c.ownd.s-b .ci::after{left:6px;right:6px;top:4px;height:12px;border-radius:0 0 6px 6px}
+.c.ownd.s-t .ci::after{left:6px;right:6px;bottom:4px;height:12px;border-radius:6px 6px 0 0}
+.c.ownd.s-l .ci::after{top:6px;bottom:6px;right:4px;width:12px;border-radius:6px 0 0 6px}
+.c.ownd.s-r .ci::after{top:6px;bottom:6px;left:4px;width:12px;border-radius:0 6px 6px 0}
+.c.buyq::before{opacity:1;inset:1px;border-radius:10px;box-shadow:0 0 0 5px #fff,0 0 0 9px #39c5ff,0 0 26px 10px #39c5ffaa;animation:tpbuyq 1.6s ease-in-out infinite alternate}
+@keyframes tpbuyq{from{box-shadow:0 0 0 5px #fff,0 0 0 9px #39c5ff,0 0 16px 6px #39c5ff88}to{box-shadow:0 0 0 5px #fff,0 0 0 9px #5ad2ff,0 0 30px 12px #39c5ffcc}}
+/* ===== thẻ người chơi gọn thêm ~12%, thanh trên gọn ===== */
+.tp[data-m="pc"] .pb{width:182px;padding:4px 8px 4px 4px;gap:6px}
+.tp[data-m="pc"] .pbt{width:37px;height:37px}.tp[data-m="pc"] .pbt img{width:29px;height:29px}
+.tp[data-m="pc"] .pbn b{font-size:12px}.tp[data-m="pc"] .pbn small{font-size:10px}.tp[data-m="pc"] .pbm{font-size:15px}
+:root:root:root body .tb-top{padding:2px 8px!important}
+:root:root:root body .tb-top button,:root:root:root body .tb-top .tb-btn{width:30px!important;height:30px!important;min-width:30px!important}
+:root:root:root body .tb-top h1{font-size:16px!important}
+/* nhà/khách sạn nhỏ gọn hơn, đứng sát mép ngoài để không che tên đất */
+.ho .hi{left:-74px;top:-184px;width:148px;height:222px}
+.ho .rt{top:-44px;height:21px;line-height:18px;font-size:13.5px;min-width:32px;padding:0 7px}
+/* ===== RÀ SOÁT CHỒNG LẤN ===== */
+/* ảnh nền rộng hơn khung chiếu (3840x2400) để không hở mép ở mọi tỉ lệ màn hình */
+.bd .bg{inset:auto;left:-640px;top:-400px;width:3840px;height:2400px}
+/* thông báo nhỏ: trên đỉnh bàn cờ nhưng không bao giờ chui dưới header */
+#bnr{top:max(calc(var(--s)*-665px),calc(20px - var(--cy,300px)))}
+/* mỗi ô: dải màu + công trình ở mép ngoài, tên ở giữa, giá thuê (viên màu chủ) ở mép trong */
+.c .rp{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--oc);color:#fff;font-weight:800;font-size:15px;line-height:1;border-radius:7px;box-shadow:0 0 0 2px #fff9,0 1px 3px #0006;pointer-events:none;z-index:2}
+.c .rp i{font-style:normal;white-space:nowrap}
+.s-b .rp{left:8px;right:8px;top:3px;height:22px}
+.s-t .rp{left:8px;right:8px;bottom:3px;height:22px}
+.s-l .rp{top:8px;bottom:8px;right:3px;width:22px}.s-l .rp i{transform:rotate(-90deg)}
+.s-r .rp{top:8px;bottom:8px;left:3px;width:22px}.s-r .rp i{transform:rotate(-90deg)}
+.c.ownd .ci::after{display:none}
+.s-b .cn{padding-top:28px;padding-bottom:48px}.s-t .cn{padding-top:48px;padding-bottom:28px}
+.s-l .cn{padding-bottom:48px;padding-top:28px}.s-r .cn{padding-bottom:48px;padding-top:28px}
+.c.k-p.ownd .cn,.c.k-r.ownd .cn,.c.k-u.ownd .cn{padding-top:30px}
+.ho .rt{display:none}
+.ho .hi{left:-66px;top:-166px;width:132px;height:198px}
+.ho.l0 .hi{transform:scale(1.3)}
+/* quân cờ: thu nhỏ khi đông */
+.tkn{transform:scale(var(--tsc,1));transform-origin:0 0}
+/* thẻ người chơi: 3 ô thống kê thẳng hàng, biểu tượng to */
+.pbn small.pst{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:#e8ecff;white-space:nowrap}
+.pst .st{display:inline-flex;align-items:center;gap:3px;font-style:normal;min-width:34px}
+.pst .st svg{width:22px;height:22px}.pst .st img{height:24px;width:auto;margin:-5px -3px -3px}
+.pst .st u{text-decoration:none;font-weight:800;min-width:14px;text-align:left}
+.pst .st.tu{color:#ffb3b3;min-width:0}
+.pbn{gap:0}.pbm{margin-left:6px}
+.tp[data-m="pc"] .pb{width:206px}
+/* dock: gọn, chỉ 1 sự kiện hiện tại, nút 2x2, không che bàn */
+.tvc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:300px;font-size:12.5px}
+.tp[data-m="pc"] .dock{max-width:270px;bottom:10px;right:10px}
+.tp[data-m="pc"] .bs,.tp[data-m="ls"] .bs{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.tp[data-m="pc"] .bs .gb,.tp[data-m="ls"] .bs .gb{padding:6px 8px;font-size:13px;white-space:nowrap}
+.tp[data-m="ls"] .bs .gb{font-size:11.5px;padding:4px 6px}
+.tp[data-m="ls"] .dock{width:200px}
+.tp[data-m="ls"] .tvc{max-width:200px;font-size:11px}
+.pst .st img{height:34px;margin:-9px -5px -8px}
+.pst .st svg{width:21px;height:21px}
+.pbn small.pst{gap:8px}
+.tp[data-m="pc"] #bnr{top:max(calc(var(--s)*-665px),calc(104px - var(--cy,300px)))}
+.tp[data-m="pt"] #bnr{top:max(calc(var(--s)*-665px),calc(24px - var(--cy,300px)))}
+/* nhân vật 3D thay quân ảnh: ẩn quân ảnh khi lớp WebGL hoạt động */
+.bd.c3d .tkn{display:none!important}
+#chars3d{position:absolute;left:0;top:0;width:2560px;height:1600px;pointer-events:none;z-index:25}
+/* ===== THẺ NGƯỜI CHƠI: lưới 2 hàng (tên + tiền / đất · nhà · khách sạn), không chồng, tên ngắn hiện đủ ===== */
+:root:root .pb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av head" "av stats";column-gap:9px;row-gap:3px;align-items:center;width:232px;padding:6px 10px 6px 6px;border-radius:16px;background:linear-gradient(180deg,#5a2230e6,#3a1420e6);border:1.5px solid #ffffff2a;box-shadow:0 4px 14px #0006,inset 0 1px 0 #ffffff14}
+:root:root .pb .pbt{grid-area:av}
+:root:root .pb .pbh{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+:root:root .pb .pbh .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:800;color:#fff;line-height:1.15}
+:root:root .pb .pbm{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:4px;font-weight:900;font-size:17px;color:#ffd76a;margin:0;line-height:1;letter-spacing:-.2px}
+:root:root .pb .pbm .xu{width:17px;height:17px}
+:root:root .pb .pst{grid-area:stats;display:flex;align-items:center;gap:10px;margin:0;font-size:12px;color:#f3e6ea;white-space:nowrap}
+:root:root .pb .pst .st{display:inline-flex;align-items:center;gap:4px;min-width:0}
+:root:root .pb .pst .st svg{width:20px;height:20px;flex:none}
+:root:root .pb .pst .st u{text-decoration:none;font-weight:800;min-width:12px}
+:root:root .pb .pbm .dl{position:absolute;right:0;top:-16px;font-size:12px}
+:root:root .tp[data-m="pc"] .pb{width:232px}
+:root:root .tp[data-m="ls"] .pb{width:206px;padding:4px 8px 4px 4px;column-gap:7px}
+:root:root .tp[data-m="ls"] .pb .pbh .nm{font-size:12px}:root:root .tp[data-m="ls"] .pb .pbm{font-size:15px}:root:root .tp[data-m="ls"] .pb .pst{font-size:11px;gap:8px}:root:root .tp[data-m="ls"] .pb .pst .st svg{width:17px;height:17px}
+:root:root .tp[data-m="pt"] .pb{width:calc(50% - 9px);padding:4px 8px 4px 4px;column-gap:7px}
+:root:root .tp[data-m="pt"] .pb .pbh .nm{font-size:12px}:root:root .tp[data-m="pt"] .pb .pbm{font-size:15px}:root:root .tp[data-m="pt"] .pb .pst{font-size:11px;gap:8px}
+:root:root .pb.turn{border-color:#ffc452;box-shadow:0 0 0 2px #ffa52b,0 0 18px #ff9a2b90}
+/* bán nhà: thu nhỏ và mờ dần */
+.ho.sell{pointer-events:none}.ho.sell .hi{animation:tpsell .6s ease-in both;transform-origin:50% 100%}
+@keyframes tpsell{0%{transform:scale(1);opacity:1}100%{transform:scale(.2) translateY(20px);opacity:0}}
+/* chữ ô đất to thêm ~10%, giá thuê rõ hơn */
+.c .cn{font-size:25px}.c .cn.lg{font-size:20px}.c .cp i{font-size:31px}.c .cp.tx i{font-size:20px}
+.c .rp{font-size:16px}
+/* nút không khả dụng rõ ràng */
+.gb[disabled],.gb:disabled{opacity:.45;filter:saturate(.4);cursor:not-allowed}
+/* ===== thanh trên gọn + menu ☰ ===== */
+:root:root:root body .tb-top{padding:1px 8px!important;gap:6px!important;min-height:0!important}
+:root:root:root body .tb-top h1{font-size:15px!important}
+:root:root:root body .tb-top .tbtn{width:30px!important;height:30px!important;min-width:30px!important}
+:root:root:root body .tb-top .tbtn svg{width:18px;height:18px}
+#tb-menu{position:absolute;right:8px;top:calc(100% + 4px);z-index:60;background:#fff;border:1px solid #d9c9b5;border-radius:12px;box-shadow:0 10px 28px #0003;padding:6px;min-width:190px;display:flex;flex-direction:column;gap:2px}
+#tb-menu[hidden]{display:none}
+#tb-menu .mrow{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 4px;border-radius:9px;cursor:pointer;font-weight:700;color:#5a2a14;font-size:13.5px}
+#tb-menu .mrow:hover{background:#f6ecdf}
+#tb-menu .mrow .tbtn{width:30px!important;height:30px!important}
+/* điều khiển ở điện thoại ngang: gọn hơn, không chạm bàn */
+:root:root .tp[data-m="ls"] .dock{width:176px;right:6px;bottom:6px}
+:root:root .tp[data-m="ls"] .tvc{max-width:176px;font-size:10.5px}
+:root:root .tp[data-m="ls"] .bs .gb{font-size:11px;padding:4px 5px}
+:root:root .tp[data-m="ls"] .bm .gb.big,:root:root .tp[data-m="ls"] .bm .roll{padding:7px 12px;font-size:14px}
+/* hiệu ứng công trình: dựng cờ khi mua đất, nhà mọc từ mặt đất, khách sạn lấp lánh vàng 0,5s */
+.ho.l0.build .hi{animation:tpflag .7s cubic-bezier(.3,1.4,.5,1) both;transform-origin:50% 100%}
+@keyframes tpflag{0%{transform:scaleY(.05);opacity:0}60%{transform:scaleY(1.08);opacity:1}100%{transform:none}}
+.ho.build:not(.l0) .hi{animation:tprise .9s cubic-bezier(.25,1.3,.5,1) both;transform-origin:50% 100%}
+@keyframes tprise{0%{transform:scaleY(.08) scaleX(.6);opacity:0}70%{transform:scaleY(1.05);opacity:1}100%{transform:none}}
+.ho.l5.build::after{content:"";position:absolute;left:-80px;top:-200px;width:160px;height:220px;border-radius:50%;background:radial-gradient(#ffe9a0cc,#ffd76a44 45%,#fff0 70%);animation:tpglow .55s ease-out .3s both;pointer-events:none}
+@keyframes tpglow{0%{opacity:0;transform:scale(.5)}40%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+/* ===== ô có chủ: bỏ khung viền lệch; thay bằng dải màu chủ ôm sát mép trong của ô (đối xứng với dải màu nhóm ở mép ngoài), ghi giá thuê ===== */
+:root:root .c.ownd::after{display:none}
+:root:root .c .rp{border-radius:0;box-shadow:inset 0 0 0 1.5px #ffffff55,0 1px 2px #0005;font-size:17px;font-weight:900;letter-spacing:.2px}
+:root:root .s-b .rp{left:2px;right:2px;top:2px;height:26px;border-radius:4px 4px 2px 2px}
+:root:root .s-t .rp{left:2px;right:2px;bottom:2px;height:26px;border-radius:2px 2px 4px 4px}
+:root:root .s-l .rp{top:2px;bottom:2px;right:2px;width:26px;border-radius:2px 4px 4px 2px}
+:root:root .s-r .rp{top:2px;bottom:2px;left:2px;width:26px;border-radius:4px 2px 2px 4px}
+:root:root .s-b .cn{padding-top:32px}:root:root .s-t .cn{padding-bottom:32px}
+/* ===== CHỮ TRÊN Ô: 4 ô góc nằm phẳng theo bàn như các ô khác; ô cạnh trái/phải dùng hộp theo trục dài; chữ tự co cho vừa ô ===== */
+:root:root .c.corner .cx{transform:none}
+:root:root .c.corner.k-jail .cx,:root:root .c.corner.k-gojail .cx{transform:rotate(-90deg)}
+:root:root .c.corner .cx b{font-size:20px;letter-spacing:.2px}
+:root:root .c .cn{display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible}
+:root:root .c .cn i{font-style:normal;display:block;max-width:100%;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+/* cạnh dưới / trên: hộp = ô (100x146), chừa 32px mép trong (dải chủ) và 50px mép ngoài (dải nhóm + công trình) */
+:root:root .s-b .cn{inset:0;transform:none;padding:32px 4px 50px}
+:root:root .s-t .cn{inset:0;transform:none;padding:50px 4px 32px}
+/* cạnh trái / phải: hộp xoay 90°, rộng theo trục dài của ô (146) để chữ chạy dọc ô, không tràn */
+:root:root .s-l .cn,:root:root .s-r .cn{inset:auto;left:50%;top:50%;width:100px;height:146px;margin-left:-50px;margin-top:-73px;transform:rotate(-90deg)}
+:root:root .s-l .cn{padding:50px 4px 32px}
+:root:root .s-r .cn{padding:32px 4px 50px}
+/* ===== nhà của bạn: dải chủ có viền trắng + ngôi sao, công trình có vầng sáng nhẹ ===== */
+:root:root .c.mine .rp{box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #ffd76a,0 1px 3px #0006}
+:root:root .c.mine .rp i::before{content:"★ ";font-size:13px;vertical-align:1px;color:#fff6c8}
+
+/* ===== tên người chơi trên đầu nhân vật: chữ trắng nhỏ, không khung, mỗi từ một dòng ===== */
+.nmtag{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font:700 17px/1.08 'Segoe UI',Arial,sans-serif;color:#fff;letter-spacing:.3px;will-change:transform;
+  text-shadow:0 0 2px #0009,0 1px 2px #000b,0 0 6px #0007,0 2px 6px #0006;paint-order:stroke fill;-webkit-text-stroke:.5px #0005}
+.nmtag i{display:none}
+/* ===== ô XUẤT PHÁT nền trắng nâu: chữ nâu, mũi tên lật lại theo chiều đi (sang các ô cạnh dưới) ===== */
+:root:root .c.k-go .cx b{color:#5a3a20;-webkit-text-stroke:2.2px #fff3e2;text-shadow:0 1px 1px #fff8}
+:root:root .c.k-go .cx .cxi{color:#7a4a28;transform:rotate(180deg);filter:drop-shadow(0 1px 0 #fff8)}
+:root:root .c.k-go .ci{box-shadow:inset 0 0 0 5px #d9b46a,inset 0 0 0 7px #a9783a}
+/* ===== NHÀ TÙ / VÀO TÙ: chữ to, biểu tượng tù to, mũi tên VÀO TÙ chỉ thẳng sang NHÀ TÙ ===== */
+:root:root .c.k-jail .cx b,:root:root .c.k-gojail .cx b{font-size:27px;letter-spacing:.3px;-webkit-text-stroke-width:2.8px}
+:root:root .c.k-jail .cx .cxi{width:86px;height:86px}
+:root:root .c.k-gojail .cx .cxi{width:44px;height:44px}
+:root:root .c.k-gojail .cx{gap:0}
+.c.k-gojail .ja{position:absolute;width:62px;height:62px;color:#fff;filter:drop-shadow(0 1.5px 1.5px #0007) drop-shadow(0 0 1px #5a2a12);pointer-events:none}
+/* ===== ô THUẾ: chỉ chữ THUẾ + số tiền, bỏ biểu tượng ===== */
+:root:root .c.k-tax .cx .cxi{display:none}
+:root:root .c.k-tax .cx{justify-content:center;gap:2px}
+:root:root .c.k-tax .cx b{font-size:24px}
+:root:root .c.k-tax .cx u{font-size:22px;margin-top:0}
+/* ===== ô GA / TIỆN ÍCH: băng tên vừa khít dải màu, có chủ thì băng đổi sang màu chủ + tiền thuê; không có dải riêng che tàu ===== */
+:root:root .c .cp.tx{z-index:3}
+:root:root .s-b .cp.tx,:root:root .s-t .cp.tx{left:2px;right:2px;height:44px}
+:root:root .s-b .cp.tx{bottom:2px}:root:root .s-t .cp.tx{top:2px}
+:root:root .s-l .cp.tx,:root:root .s-r .cp.tx{top:2px;bottom:2px;width:44px}
+:root:root .s-l .cp.tx{left:2px}:root:root .s-r .cp.tx{right:2px}
+:root:root .c .cp.tx i{font-size:19px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+:root:root .c .cp.tx i u{text-decoration:none;font-size:15px;font-weight:900;padding:2px 7px;border-radius:999px;background:#ffffffd9;color:#2a1a0c;text-shadow:none;line-height:1}
+:root:root .c.k-r.ownd .cp.tx,:root:root .c.k-u.ownd .cp.tx{background:var(--oc);border-radius:4px;box-shadow:inset 0 0 0 1.5px #ffffff55,0 1px 2px #0005}
+:root:root .c.k-r.ownd .cp.tx i,:root:root .c.k-u.ownd .cp.tx i{color:#fff;text-shadow:0 1px 1px #0006}
+:root:root .c.k-r.mine .cp.tx,:root:root .c.k-u.mine .cp.tx{box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #ffd76a,0 1px 3px #0006}
+:root:root .s-b .cp.tx,:root:root .s-t .cp.tx{height:47px}
+:root:root .s-l .cp.tx,:root:root .s-r .cp.tx{width:47px}
+:root:root .c.k-r .cp.tx i,:root:root .c.k-u .cp.tx i{color:#fff;text-shadow:0 1px 2px #0009,0 0 3px #0007}
+/* ===== khớp lớp ô (HTML) với MẶT TRÊN của ô 3D đã nướng (ô dày TH=.08 nên mặt trên lệch lên ~6px màn hình) ===== */
+#cells{transform:translate(-7px,-7px)}
+#own{transform:translate(0,-6.3px)}
+:root:root .c .cp.tx i{gap:.3em}
+:root:root .c .cp.tx i u{font-size:.8em;padding:.12em .4em}
+:root:root .c.mine .cp.tx i u{box-shadow:0 0 0 1.5px #ffd76a}

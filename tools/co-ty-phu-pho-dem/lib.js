@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export {THREE};
 /* ---- hằng số phép chiếu: dùng chung cho ảnh nền, ảnh nhà và giao diện game ---- */
-export const ELEV=36*Math.PI/180, K=96;
+export const ELEV=36*Math.PI/180, K=108;
 let seed=1;
 export const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
 export const setSeed=s=>{ seed=s*7919+13; };
@@ -45,9 +45,28 @@ export function lanternString(b,p1,p2,n,sag=.35,cols=LAN,s=.8){ const pts=[]; fo
 export function lampPost(b,x,z,h=1.5,light=null){ b.cyl(.035,.05,h,'#20222e',x,0,z,10); b.cyl(.09,.11,.08,'#20222e',x,0,z,12); b.cyl(.07,.035,.07,'#20222e',x,h,z,10);
   b.sph(.12,EM('#ffd48a',1.25),x,h+.16,z).castShadow=false; b.glow(x,h+.16,z,'#ffcf7a',.8,.6); b.pool(x,.03,z,'#ffb85a',1.5,.26);
   if(light){ const L=new THREE.PointLight('#ffc477',light,6,1.6); L.position.set(x,h+.2,z); b.g.add(L); } }
-export function tree(b,x,z,s=1,c='#1f6a46',fairy=0){ const h=.55*s; b.cyl(.06*s,.09*s,h,'#4a3324',x,0,z,8);
-  const cc=[[0,h+.32*s,0,.42],[.22*s,h+.2*s,.1*s,.3],[-.2*s,h+.22*s,-.08*s,.31],[.02*s,h+.18*s,-.22*s,.28],[-.04*s,h+.55*s,.04*s,.3]];
-  cc.forEach(([dx,dy,dz,r])=>{ b.sph(r*s,M(c,{roughness:.9}),x+dx,dy,z+dz,1,.92,1); });
+let _leafTex,_barkTex;
+function texC(sz,draw){ const cv=document.createElement('canvas'); cv.width=cv.height=sz; const q=cv.getContext('2d'); draw(q,sz); const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
+export function leafTex(){ if(_leafTex) return _leafTex; _leafTex=texC(512,(q,S)=>{ q.fillStyle='#4e8a4c'; q.fillRect(0,0,S,S);
+  const greens=['#3b7a3c','#4e9850','#5aa85c','#357036','#6cb86a','#2e6630','#79c178'];
+  for(let i=0;i<2200;i++){ q.fillStyle=greens[(Math.random()*greens.length)|0]; const x=Math.random()*S,y=Math.random()*S,r=4+Math.random()*10,a=Math.random()*6.28; q.save(); q.translate(x,y); q.rotate(a); q.beginPath(); q.ellipse(0,0,r,r*.46,0,0,7); q.fill(); q.restore(); }
+  for(let i=0;i<260;i++){ q.fillStyle='rgba(28,52,26,.55)'; q.beginPath(); q.arc(Math.random()*S,Math.random()*S,2+Math.random()*6,0,7); q.fill(); }
+  for(let i=0;i<340;i++){ q.fillStyle='rgba(205,232,150,.5)'; q.beginPath(); q.arc(Math.random()*S,Math.random()*S,1+Math.random()*3,0,7); q.fill(); }
+ }); return _leafTex; }
+export function barkTex(){ if(_barkTex) return _barkTex; _barkTex=texC(128,(q,S)=>{ q.fillStyle='#6b4a2e'; q.fillRect(0,0,S,S);
+  for(let i=0;i<70;i++){ const x=Math.random()*S; q.strokeStyle=Math.random()<.5?'rgba(48,32,19,.6)':'rgba(124,90,56,.5)'; q.lineWidth=1+Math.random()*3; q.beginPath(); let xx=x; q.moveTo(x,0); for(let y=0;y<=S;y+=10){ xx+=(Math.random()-.5)*6; q.lineTo(xx,y); } q.stroke(); }
+ }); _barkTex.repeat.set(1,2); return _barkTex; }
+export function tree(b,x,z,s=1,c='#1f6a46',fairy=0,type=-1){ if(type<0) type=Math.floor(rnd()*5);
+  const LT=M('#ffffff',{map:leafTex(),roughness:.92}), LTd=M('#d6e8bf',{map:leafTex(),roughness:.92}), BK=M('#ffffff',{map:barkTex(),roughness:.95});
+  { const sh=new THREE.Mesh(new THREE.CircleGeometry(.54*s,18),new THREE.MeshBasicMaterial({color:'#1f3320',transparent:true,opacity:.2,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.set(x,.013,z); b.g.add(sh); }
+  const foli=(fx,fy,fz,r,sy,mat)=>{ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat||LT); m.position.set(x+fx,fy,z+fz); m.scale.set(1,sy||1,1); m.rotation.set(rnd()*3,rnd()*3,rnd()*3); m.castShadow=true; m.receiveShadow=true; b.g.add(m); };
+  const trunk=(rt,rb,h,y)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,8),BK); m.position.set(x,y,z); m.castShadow=true; b.g.add(m); };
+  if(type===1){ trunk(.05*s,.08*s,.3*s,.15*s); let y=.28*s; for(let i=0;i<4;i++){ const r=(.5-i*.1)*s; const co=new THREE.Mesh(new THREE.ConeGeometry(r,.44*s,10),i%2?LTd:LT); co.position.set(x,y+.22*s,z); co.castShadow=true; b.g.add(co); y+=.25*s; } return; }
+  if(type===3){ trunk(.04*s,.06*s,.12*s,.06*s); foli(0,.3*s,0,.3*s,.9); foli(.12*s,.42*s,.02*s,.2*s,.9,LTd); return; }
+  const h=(type===2?.78:.5)*s; trunk(.055*s,.1*s,h,h/2);
+  if(type===2){ foli(0,h+.3*s,0,.3*s,1.5); foli(.03*s,h+.66*s,0,.26*s,1.3,LTd); foli(-.04*s,h+.95*s,0,.18*s,1.1); return; }
+  if(type===4){ foli(0,h+.22*s,0,.5*s,.42); foli(.05*s,h+.32*s,0,.4*s,.4,LTd); return; }
+  foli(0,h+.3*s,0,.4*s,.95); foli(.24*s,h+.2*s,.1*s,.3*s,.95); foli(-.22*s,h+.24*s,-.08*s,.31*s,.95,LTd); foli(.03*s,h+.2*s,-.24*s,.27*s,.95); foli(-.05*s,h+.54*s,.05*s,.3*s,.95,LTd); foli(.14*s,h+.48*s,.07*s,.22*s,.95);
   for(let i=0;i<fairy;i++){ const a=rnd()*6.283, e=rnd()*1.2+.1, r=.46*s; const px=x+Math.cos(a)*Math.cos(e)*r, py=h+.32*s+Math.sin(e)*r*.9, pz=z+Math.sin(a)*Math.cos(e)*r; const col=pick(['#ffe9a8','#ffd070','#fff2c8']); b.sph(.022*s,EM(col,3),px,py,pz).castShadow=false; b.glow(px,py,pz,col,.16*s,.7); } }
 export function bush(b,x,z,s=1,c='#256b45',flower=null){ b.sph(.2*s,M(c,{roughness:.95}),x,.13*s,z,1.25,.75,1.1); if(flower){ for(let i=0;i<7;i++){ const a=rnd()*6.283, r=rnd()*.2*s; b.sph(.035*s,M(flower,{emissive:flower,emissiveIntensity:.35}),x+Math.cos(a)*r*1.2,.2*s+rnd()*.06,z+Math.sin(a)*r).castShadow=false; } } }
 /* nhà phố cổ: mặt tiền quay về +z */

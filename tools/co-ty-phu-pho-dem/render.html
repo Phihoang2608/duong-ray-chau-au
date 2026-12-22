@@ -1,18 +1,18 @@
 <!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet"></head><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
-import {THREE,ELEV,K,setGlows} from './lib.js'; import {buildBoard,buildTown,buildHome,TH} from './scene.js'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {THREE,ELEV,K,setGlows} from './lib.js'; import {buildBoard,buildTown,buildTownModels,buildHome,TH} from './scene.js'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; r.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
 const env=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.04).texture;
 function cam(W,H,cx,cy,k){ const c=new THREE.OrthographicCamera(-cx/k,(W-cx)/k,cy/k,-(H-cy)/k,.1,200); const n=new THREE.Vector3(Math.cos(ELEV)*Math.SQRT1_2,Math.sin(ELEV),Math.cos(ELEV)*Math.SQRT1_2); c.position.copy(n.multiplyScalar(80)); c.lookAt(0,0,0); return c; }
-function lights(sc,o={}){ sc.add(new THREE.HemisphereLight(o.sky||'#eef3fa',o.gnd||'#cdd3da',o.hemi??1.35));
-  const moon=new THREE.DirectionalLight(o.sun||'#fff7ec',o.moon??1.7); moon.position.set(-9,24,13); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); const s=moon.shadow.camera; const R=o.R||24; s.left=-R; s.right=R; s.top=R; s.bottom=-R; s.near=1; s.far=80; moon.shadow.bias=-.0006; moon.shadow.normalBias=.02; moon.shadow.radius=3; sc.add(moon);
+function lights(sc,o={}){ sc.add(new THREE.HemisphereLight(o.sky||'#cfe0f2',o.gnd||'#c6a06e',o.hemi??0.72));
+  const moon=new THREE.DirectionalLight(o.sun||'#ffd79a',o.moon??2.15); moon.position.set(o.sx??-13,o.sy??15,o.sz??17); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); const s=moon.shadow.camera; const R=o.R||46; s.left=-R; s.right=R; s.top=R; s.bottom=-R; s.near=1; s.far=80; moon.shadow.bias=-.0006; moon.shadow.normalBias=.02; moon.shadow.radius=4.2; sc.add(moon);
   if(o.key!==0){ const key=new THREE.DirectionalLight('#ffffff',o.key2??.5); key.position.set(10,20,-6); sc.add(key); } }
-window.renderBoard=(o)=>{ const {W,H,cx,cy,pr=1,k=K}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor('#eaeff5',1); r.toneMappingExposure=o.exp||1.02; setGlows(true);
-  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.6; sc.add(buildBoard().g); if(!o.noTown) sc.add(buildTown().g); lights(sc,{key:0,...o});
+window.renderBoard=async(o)=>{ const {W,H,cx,cy,pr=1,k=K}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor('#cfe2ef',1); r.toneMappingExposure=o.exp||0.98; setGlows(true);
+  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.42; sc.add(buildBoard().g); if(!o.noTown) sc.add((o.models?await buildTownModels(o):buildTown()).g); lights(sc,{key:0,...o});
   r.render(sc,cam(W,H,cx,cy,k)); return r.domElement.toDataURL('image/png'); };
 window.renderHome=(o)=>{ const {W,H,ax,ay,pr=2,k=K,level,col,tk=0}=o; r.setPixelRatio(pr); r.setSize(W,H); r.setClearColor(0x000000,0); r.toneMappingExposure=o.exp||1.0; setGlows(false);
-  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col,tk).g);
-  lights(sc,{R:3,hemi:.7,moon:1.0,key:420,...o});
+  const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col,tk).g); { const sp=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShadowMaterial({opacity:.22})); sp.rotation.x=-Math.PI/2; sp.position.y=-.03; sp.receiveShadow=true; sc.add(sp); }
+  lights(sc,{R:3,hemi:.7,moon:1.0,key:420,sx:-7,sy:24,sz:9,...o});
   r.render(sc,cam(W,H,ax,ay,k)); return r.domElement.toDataURL('image/png'); };
 document.fonts.load('bold 100px "Baloo 2"').then(()=>{ window.ready=true; },()=>{ window.ready=true; });
 </script></body></html>
