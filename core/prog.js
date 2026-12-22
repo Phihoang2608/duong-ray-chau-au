@@ -125,7 +125,7 @@
     buy(200,'Băng giữ chuỗi — lỡ 1 ngày không chơi, chuỗi vẫn được giữ (tự dùng)',()=>{ g.frz=(g.frz||0)+1; save(); refresh(); P.toast&&P.toast('Đã mua 1 băng giữ chuỗi.'); }); }
 
   /* ---------- giải đấu tuần ---------- */
-  async function leagueOpen(){ const g=G(); rollWeek(g); save();
+  async function leagueOpen(){ if(window.openLgPage){ try{ ov.classList.remove('open'); }catch(e){} return window.openLgPage(); } const g=G(); rollWeek(g); save();
     const b=open(`<h3>Giải đấu tuần</h3><div class="sub">Đua <b>tinh túy kiếm trong tuần</b> (thứ Hai → Chủ nhật): chơi với người thật, bàn đông, ván lâu và giữ chuỗi ngày thì tinh túy càng nhiều. Sang tuần mới, top nhận thưởng: hạng 1 <b>+200 xu và +60 tinh túy</b>, hạng 2 +120 xu +40 tinh túy, hạng 3 +80 xu +25 tinh túy, hạng 4–10 +40 xu +10 tinh túy.</div><div id="pj-lg" style="margin-top:8px"><div class="sub">Đang tải bảng đấu…</div></div>`);
     let rows=[]; try{ let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wes','desc').limit(30).get(); }
       qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wes||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,xp:u.prog.wes||0}); }); }catch(e){}
@@ -604,7 +604,7 @@
   function pick(av){ if(!P.user) return; P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}); refresh(); avOpen(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
 
   /* ---------- bảng rank & thành tích ---------- */
-  function rankOpen(){ const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
+  function rankOpen(){ if(window.openRkPage){ try{ ov.classList.remove('open'); }catch(e){} return window.openRkPage(); } const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
     const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính theo thắng thua. Thắng được cộng sao, thua bị trừ sao. Đủ sao thì lên hạng. Bậc càng cao càng nhiều sao, nên càng lên càng khó. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
       <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
@@ -1094,6 +1094,20 @@
       if(P.user&&!rows.some(r=>r.uid===P.user.uid)) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,es:g.wes||0});
       rows.sort((x,y)=>y.es-x.es); return rows.slice(0,20);
     }catch(e){ return []; } }
+  /* Dữ liệu cho trang Xếp hạng mới (core/xephang.js): cùng truy vấn với lgLoad, chỉ trả thêm vị trí của mình.
+     fetched = số người lấy được từ máy chủ (tối đa 30); mình nằm ngoài số đó thì không biết hạng chính xác. */
+  async function lgBoard(){
+    if(!P.user||!P.db) return null;
+    const g=G(); rollWeek(g); const rows=[]; let err=false;
+    try{ let qs; try{ qs=await P.db.collection('users').where('prog.wk','==',g.wk).orderBy('prog.wes','desc').limit(30).get(); }catch(e1){ qs=await P.db.collection('users').orderBy('prog.wes','desc').limit(30).get(); }
+      qs.forEach(d=>{ const u=d.data()||{}; if(u.prog&&u.prog.wk===g.wk&&(u.prog.wes||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:u.prog,es:u.prog.wes||0}); });
+    }catch(e){ err=true; }
+    const fetched=rows.length, mine=g.wes||0; let inList=rows.some(r=>r.uid===P.user.uid);
+    rows.forEach(r=>{ if(r.uid===P.user.uid){ r.es=Math.max(r.es,mine); r.prog=g; r.name=(P.prof&&P.prof.name)||r.name; r.av=(P.prof&&P.prof.avatar)||r.av; } });
+    if(!inList&&mine>0) rows.push({uid:P.user.uid,name:(P.prof&&P.prof.name)||'Bạn',av:P.prof&&P.prof.avatar,prog:g,es:mine});
+    rows.sort((x,y)=>y.es-x.es);
+    return {wk:g.wk, rows, me:P.user.uid, mine, fetched, exact:inList||fetched<30, err};
+  }
   function lgPageHTML(rows){
     if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem giải tuần.</div>`;
     rows = rows || [];
@@ -1291,6 +1305,6 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
+  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 })();

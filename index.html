@@ -38,6 +38,7 @@
 <link rel="preload" href="fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/baloo-2-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/xephang.css?v=1">
 <style>
 :root{
   --paper:#F2F6FC;
@@ -1455,6 +1456,7 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
       <div class="mb-sp"></div>
       <div class="mb-xu" id="mbXu" title="Xu của bạn"><img src="brand/ic/i-coin.webp" alt=""><b id="mbXuN">0</b></div>
       <button class="mb-xu mb-st-chip" id="mbStChip" type="button" title="Chuỗi ngày chơi — bấm xem" hidden><img src="brand/ic/i-fire.webp" alt=""><b id="mbStN">0</b></button>
+      <button class="mb-rkbtn" id="mbRk" type="button" aria-label="Xếp hạng — bấm xem" hidden><img id="mbRkBd" src="brand/rank/k1.webp" alt="" width="30" height="30"></button>
       <button class="mb-ic" id="mbBell" aria-label="Thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="mb-dot" id="mbBellDot" hidden></i></button>
       <button class="mb-ic" id="mbSearch" aria-label="Tìm trò chơi" hidden style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="mb-av" id="mbAv" aria-label="Hồ sơ cá nhân"><span id="mbAvL"></span><img class="mb-rank" id="mbRank" src="brand/rank/k1.webp" alt="" hidden></button>
@@ -1655,27 +1657,8 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
       </div>
     </section>
 
-    <!-- ======= TRANG RANK ======= -->
-    <section class="fsk-page rk-page" id="rkPage" hidden aria-label="Xếp hạng">
-      <div class="me-wrap">
-        <div class="me-top-row">
-          <button class="me-back" id="rkBack" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg> Trang chủ</button>
-          <h2 class="me-h1">Xếp Hạng</h2>
-        </div>
-        <div id="rkBody">Đang tải…</div>
-      </div>
-    </section>
-
-    <!-- ======= TRANG GIẢI TUẦN ======= -->
-    <section class="fsk-page lg-page" id="lgPage" hidden aria-label="Giải tuần">
-      <div class="me-wrap">
-        <div class="me-top-row">
-          <button class="me-back" id="lgBack" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg> Trang chủ</button>
-          <h2 class="me-h1">Giải Tuần</h2>
-        </div>
-        <div id="lgBody">Đang tải…</div>
-      </div>
-    </section>
+    <!-- ======= TRANG XẾP HẠNG: Hạng của tôi | BXH tuần (dựng bởi core/xephang.js; #rank và #giai-tuan đều mở trang này) ======= -->
+    <section class="fsk-page rk-page" id="rkPage" hidden aria-label="Xếp hạng"></section>
 
     <!-- ======= TRANG THÀNH TÍCH ======= -->
     <section class="fsk-page ach-page" id="achPage" hidden aria-label="Thành tích">
@@ -2533,7 +2516,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     document.getElementById('tsXu').addEventListener('click',()=>{ const P=window.PBG; if(P){ if(P.openShop) P.openShop(); else if(P.open) P.open('shop'); else location.hash='#shop'; }});
     document.getElementById('tsLv').addEventListener('click',()=>{ if(window.openMePage) window.openMePage(); });
     document.getElementById('tsSt').addEventListener('click',e=>{ e.stopPropagation(); window.openStreakDD && window.openStreakDD(e.currentTarget); });
-    document.getElementById('tsRk').addEventListener('click',e=>{ e.stopPropagation(); window.openRankDD && window.openRankDD(e.currentTarget); });
+    document.getElementById('tsRk').addEventListener('click',e=>{ e.stopPropagation(); window.openRkPage && window.openRkPage(); });
     setInterval(syncTs,1200); syncTs();
   }
   /* đánh dấu body.page-xephang khi mở panel Xếp hạng */
@@ -2565,8 +2548,8 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
         lbl.innerHTML=P.prog.framedAv(pr.avatar||pr.av||'👤',28,g);
       } else if(pr.avatar||pr.av){ lbl.innerHTML='<img src="'+(pr.avatar||pr.av)+'" alt="">'; }
       else { lbl.textContent=(nm[0]||'?').toUpperCase(); }
-      if(P.prog&&P.prog.rtier){ const T=P.prog.rtier(g); if(T&&T.badge){ rk.src=T.badge; rk.hidden=false; } else rk.hidden=true; }
-    } else { lbl.style.background=''; lbl.style.border=''; lbl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'; rk.hidden=true; }
+      if(P.prog&&P.prog.rtier){ const T=P.prog.rtier(g), rb=document.getElementById('mbRk'), ri=document.getElementById('mbRkBd'); if(T&&T.badge){ rk.src=T.badge; rk.hidden=false; if(rb&&ri){ if(ri.getAttribute('src')!==T.badge) ri.src=T.badge; rb.hidden=false; rb.title='Rank '+T.full; } } else { rk.hidden=true; if(rb) rb.hidden=true; } }
+    } else { lbl.style.background=''; lbl.style.border=''; lbl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'; rk.hidden=true; const rb=document.getElementById('mbRk'); if(rb) rb.hidden=true; }
   }
   setInterval(syncAv,1500); syncAv();
   document.getElementById('mbAv').addEventListener('click',()=>{ const P=window.PBG; if(P) (P.user?P.open('me'):P.login()); });
@@ -2586,9 +2569,8 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   setInterval(syncXu,1200); syncXu();
   document.getElementById('mbBell').addEventListener('click',()=>{ const P=window.PBG; if(P&&P.openNotes) P.openNotes(); });
   document.getElementById('mbStChip')?.addEventListener('click',e=>{ e.stopPropagation(); window.openStreakDD && window.openStreakDD(e.currentTarget); });
-  // Bấm avatar (có huy hiệu rank) ở mobile → mở Rank dropdown thay vì trang Tôi
-  const mbAv2=document.getElementById('mbAv');
-  if(mbAv2){ mbAv2.addEventListener('click',e=>{ const P=window.PBG; if(P&&P.user){ /* ưu tiên rank */ e.stopPropagation(); e.preventDefault(); window.openRankDD && window.openRankDD(e.currentTarget); } },true); }
+  // Huy hiệu Rank trên điện thoại là nút riêng (44x44), mở thẳng trang Xếp hạng; avatar vẫn mở hồ sơ
+  document.getElementById('mbRk')?.addEventListener('click',e=>{ e.stopPropagation(); window.openRkPage && window.openRkPage(); });
 
   /* kính lúp → search panel */
   const sp=document.getElementById('mbSearchPanel'), si=document.getElementById('mbSearchInput');
@@ -2624,7 +2606,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 <script>
 (function(){
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  function openMePage(){ document.body.classList.add('view-me'); if(typeof shopClose==='function') shopClose(); const rp=document.getElementById('rpPanel'); if(rp&&rp.classList.contains('on')) rp.classList.remove('on'); const ov=document.getElementById('rpOv'); if(ov) ov.classList.remove('on'); window.scrollTo({top:0,behavior:'smooth'}); if(location.hash!=='#me') history.pushState({mePage:1},'',location.pathname+location.search+'#me'); syncAll(); setTimeout(syncAll,300); setTimeout(syncAll,1200); }
+  function openMePage(){ ['view-st','view-rk','view-lg','view-ach'].forEach(c=>document.body.classList.remove(c)); document.body.classList.add('view-me'); if(typeof shopClose==='function') shopClose(); const rp=document.getElementById('rpPanel'); if(rp&&rp.classList.contains('on')) rp.classList.remove('on'); const ov=document.getElementById('rpOv'); if(ov) ov.classList.remove('on'); window.scrollTo({top:0,behavior:'smooth'}); if(location.hash!=='#me') history.pushState({mePage:1},'',location.pathname+location.search+'#me'); syncAll(); setTimeout(syncAll,300); setTimeout(syncAll,1200); }
   function closeMePage(){ if(!document.body.classList.contains('view-me')) return; document.body.classList.remove('view-me'); if(location.hash==='#me'){ if(history.state&&history.state.mePage) history.back(); else history.replaceState(null,'',location.pathname+location.search); } }
   window.openMePage=openMePage; window.closeMePage=closeMePage;
   window.addEventListener('popstate',()=>{ if(location.hash==='#me') openMePage(); else closeMePage(); });
@@ -2721,7 +2703,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     if(k==='streak'){ try{ if(window.PBG_STREAK&&PBG_STREAK.open){ closeMePage(); PBG_STREAK.open(); } else if(window.openStreakDD) openStreakDD(b); }catch(e){} return; }
     if(k==='freeze'||k==='buyfrz'){ closeMePage(); try{ P.prog&&P.prog.buyFreeze&&P.prog.buyFreeze(); }catch(e){} return; }
     if(k==='chest'){ closeMePage(); try{ P.prog&&P.prog.chestOpen&&P.prog.chestOpen(); }catch(e){} return; }
-    if(k==='league'){ closeMePage(); try{ P.prog&&P.prog.leagueOpen&&P.prog.leagueOpen(); }catch(e){} return; }
+    if(k==='league'){ if(window.openLgPage) window.openLgPage(); return; }   // mở thẳng tab BXH tuần của trang Xếp hạng
   }));
 
   function hook(){
@@ -2734,14 +2716,15 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 })();
 </script>
 
+<script src="core/xephang.js?v=1"></script>
 <!-- ======= 4 TRANG MỚI: Chuỗi, Rank, Giải tuần, Thành tích ======= -->
 <script>
 (function(){
   const PAGES={
     st:  {hash:'chuoi',   view:'view-st',  body:'stBody',  back:'stBack',  render:P=>P.prog.stPageHTML()},
-    rk:  {hash:'rank',    view:'view-rk',  body:'rkBody',  back:'rkBack',  render:P=>P.prog.rkPageHTML()},
+    rk:  {hash:'rank',    view:'view-rk',  body:'rkBody',  back:'rkBack',  xh:'me'},
     ach: {hash:'thanh-tich',view:'view-ach',body:'achBody', back:'achBack', render:P=>P.prog.achPageHTML()},
-    lg:  {hash:'giai-tuan',view:'view-lg', body:'lgBody',  back:'lgBack',  render:async P=>{ const rows=await P.prog.lgLoad(); return P.prog.lgPageHTML(rows); }}
+    lg:  {hash:'giai-tuan',view:'view-rk', body:'rkBody',  back:'rkBack',  xh:'wk'}
   };
   async function renderPage(k){ const cfg=PAGES[k], b=document.getElementById(cfg.body); if(!b) return;
     const P=window.PBG; if(!P||!P.prog){ b.innerHTML='<div class="fsk-empty">Đang nạp dữ liệu…</div>'; return; }
@@ -2751,16 +2734,19 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     Object.values(PAGES).forEach(c=>document.body.classList.remove(c.view));
     ['view-me','view-frsk','view-qs'].forEach(c=>document.body.classList.remove(c));
     document.body.classList.add(cfg.view);
+    try{ document.querySelectorAll('.ts-dd.on').forEach(d=>d.classList.remove('on')); document.getElementById('tsBk')?.classList.remove('on'); }catch(e){}
     if(typeof shopClose==='function') shopClose();
     ['pbg-dr','rpPanel','pbg-dim','rpOv'].forEach(id=>document.getElementById(id)?.classList.remove('on','open'));
     window.scrollTo({top:0,behavior:'smooth'});
     if(location.hash!=='#'+cfg.hash) history.pushState({pg:k},'',location.pathname+location.search+'#'+cfg.hash);
+    if(cfg.xh){ if(window.XH){ window.XH.onBack=()=>{ closePage(); const h=document.querySelector('[data-md="home"]'); if(h) h.click(); }; window.XH.open(cfg.xh); } return; }
     renderPage(k); setTimeout(()=>renderPage(k),500); setTimeout(()=>renderPage(k),1500);
   }
   function closePage(){ Object.entries(PAGES).forEach(([k,cfg])=>{
     if(document.body.classList.contains(cfg.view)){
+      if(cfg.xh&&location.hash!=='#'+cfg.hash&&Object.values(PAGES).some(c=>c!==cfg&&c.view===cfg.view&&location.hash==='#'+c.hash)) return;   // rk và lg chung một trang: để mục khớp hash xử lý
       document.body.classList.remove(cfg.view);
-      if(location.hash==='#'+cfg.hash){ if(history.state&&history.state.pg===k) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
+      if(location.hash==='#'+cfg.hash){ if(history.state&&(history.state.pg===k||(cfg.xh&&PAGES[history.state.pg]&&PAGES[history.state.pg].view===cfg.view))) history.back(); else history.replaceState(null,'',location.pathname+location.search); }
     }
   }); }
   Object.entries(PAGES).forEach(([k,cfg])=>{
@@ -2955,7 +2941,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     setTimeout(()=>position(dd, anchor),10);
   }
   window.openStreakDD=a=>open('streak',a);
-  window.openRankDD=a=>open('rank',a);
+  window.openRankDD=a=>{ close(); if(window.openRkPage) window.openRkPage(); };   // popup Rank cũ đã bỏ: mở thẳng trang Xếp hạng
   window.openMsDD=a=>open('ms',a);
   bk.addEventListener('click',close);
   document.getElementById('ddStX').addEventListener('click',close);
@@ -3080,7 +3066,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     }
     body.querySelectorAll('[data-rkt]').forEach(b=>b.addEventListener('click',()=>{ body.querySelectorAll('.ts-tab').forEach(x=>x.classList.remove('on')); b.classList.add('on'); if(b.dataset.rkt==='me') drawMe(); else drawTop(); }));
     drawMe();
-    body.insertAdjacentHTML('beforeend','<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-open-page="rk" style="padding:10px 10px;border:0;border-radius:11px;font:800 12.5px \'Be Vietnam Pro\',sans-serif;color:#fff;background:linear-gradient(180deg,#B57BFF,#5B2AA8);box-shadow:0 3px 0 #2E154F;cursor:pointer">💎 Trang Rank</button><button data-open-page="lg" style="padding:10px 10px;border:0;border-radius:11px;font:800 12.5px \'Be Vietnam Pro\',sans-serif;color:#fff;background:linear-gradient(180deg,#FF6FA3,#A8204F);box-shadow:0 3px 0 #5A1028;cursor:pointer">🏆 Giải Tuần</button></div>');
+    /* hai nút gradient Trang Rank / Giải Tuần đã bỏ */
   }
 
   // ====== NHIỆM VỤ ======
