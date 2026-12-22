@@ -190,9 +190,10 @@
 /* thanh trên điện thoại hẹp: thêm nút Rank nên thu gọn khoảng cách để không tràn, avatar không bị đẩy ra ngoài */
 @media (max-width:420px){
   html body .mb-top{gap:4px}
-  html body .mb-top .mb-brand img{height:30px}
+  html body .mb-top .mb-brand{flex:0 1 auto;min-width:36px}
+  html body .mb-top .mb-brand img{height:auto;max-height:30px;width:auto;max-width:100%;object-fit:contain}
+  html body .mb-top .mb-sp{flex:1 0 0;min-width:0}
   html body .mb-top .mb-xu{padding:5px 7px}
-  html body .mb-top #mbXu{flex:0 1 auto;min-width:0;overflow:hidden}
 }
 
 /* huy hiệu Rank trên thanh máy tính: vùng bấm cao tối thiểu 44px */

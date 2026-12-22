@@ -38,7 +38,7 @@
 <link rel="preload" href="fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/baloo-2-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="core/xephang.css?v=2">
+<link rel="stylesheet" href="core/xephang.css?v=3">
 <style>
 :root{
   --paper:#F2F6FC;
@@ -2561,7 +2561,10 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
 
   /* xu + chuông + lửa streak */
   function syncXu(){ const P=window.PBG, el=document.getElementById('mbXuN'); if(!el) return;
-    const g=P&&P.prog&&P.prog.G&&P.prog.G(); el.textContent = (g&&g.xu)||0;
+    const g=P&&P.prog&&P.prog.G&&P.prog.G(), xu=(g&&g.xu)||0;
+    /* thanh điện thoại hẹp: số xu từ 10.000 trở lên viết gọn (12,5K · 1,2M) để không đẩy avatar ra ngoài; chạm vào chip vẫn xem được số đầy đủ ở Shop */
+    const kf=v=>{ const t=(Math.floor(v*10)/10).toFixed(1).replace('.',','); return t.endsWith(',0')?t.slice(0,-2):t; };
+    el.textContent = xu>=1e6?kf(xu/1e6)+'M':xu>=1e5?Math.floor(xu/1e3)+'K':xu>=1e4?kf(xu/1e3)+'K':xu; el.parentNode.title='Xu của bạn: '+xu;
     const dot=document.getElementById('mbBellDot'); const n=(P&&(P.noteNew||0))|0; if(dot) dot.hidden=n<=0;
     const cd=document.getElementById('mdChatDot'); const unr=(P&&P.unread)||0; if(cd) cd.hidden=unr<=0;
     // Lửa streak chỉ hiện khi đã đăng nhập
