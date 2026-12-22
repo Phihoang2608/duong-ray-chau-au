@@ -706,7 +706,9 @@
   const ROOT=BASE.replace(/core\/$/,''); P.ROOT=ROOT;
   let deferredInstall=null;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; appBtns(); });
+  const appEv=()=>{ try{ dispatchEvent(new Event('pbg-app')); }catch(e){} };
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; appBtns(); appEv(); });
+  P.canInstall=()=>!!deferredInstall;
   addEventListener('appinstalled',()=>{ deferredInstall=null; toast('Đã cài app 1 Ván Board Game! Mở từ biểu tượng ngoài màn hình chính.',6000); appBtns(); });
   function pwaSetup(){ try{ if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href=ROOT+'manifest.json'; document.head.appendChild(l); }
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
@@ -721,7 +723,7 @@
         });
       } }catch(e){} }
   function installApp(){ if(standalone()){ toast('Bạn đang dùng app rồi'); return; }
-    if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); }); return; }
+    if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); appEv(); }); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), inapp=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
     const b=$('#pbg-login .box');
     b.innerHTML=`<h3>Tải app 1 Ván Board Game</h3>
