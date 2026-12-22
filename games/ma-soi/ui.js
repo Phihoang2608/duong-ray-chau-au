@@ -189,7 +189,8 @@ const WWUI=(()=>{
         +'<div class="lab"><b><span>'+esc(p.name)+'</span>'+(i===ME?'<span class="me"> (bạn)</span>':'')+'</b>'+(tg.length?'<div class="tg">'+tg.join('')+'</div>':'')+'</div></div>'; }).join('');
     /* giữa bàn: trăng hoặc mặt trời, số đêm/ngày */
     const vn=visNight, cen='<div class="ms-cen '+(vn?'n':'d')+'"><b>'+(S.phase==='over'?'Kết thúc':(vn?'Đêm ':'Ngày ')+(vn?S.night:S.vres&&vrOn(S)?S.vres.d:S.night))+'</b>'+(S.phase==='over'?'':'<small>Còn '+S.alive.filter(Boolean).length+'/'+(N-(S.gm>=0?1:0))+' người</small>')+'</div>';
-    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'" style="--tw:'+((1-WT)/2*100).toFixed(1)+'%">'+(PORT?A.TBLP:A.TBL)+cen+seats+'</div></div>'; }
+    const fire='<div class="ms-fire"><i></i><i></i><i></i><b></b><b></b><b></b></div>';
+    return '<div class="nj-tb ms-tb" data-fit="1" data-port="'+(PORT?1:0)+'"><div class="nj-ring ms-ring'+(vn?' night':'')+'" data-fit="1" data-port="'+(PORT?1:0)+'" data-n="'+N+'" style="--tw:'+((1-WT)/2*100).toFixed(1)+'%">'+(PORT?A.TBLP:A.TBL)+cen+fire+seats+'</div></div>'; }
 
   /* hiệu ứng năng lực: chỉ người được biết mới thấy */
   const axE=[]; let axP=null, axTm=null; const AXD=2800;

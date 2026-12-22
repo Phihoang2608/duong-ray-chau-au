@@ -31,7 +31,7 @@ const WWART=(()=>{
   };
   const card=(r,cls='')=>cls.includes('big')?`<div class="wwcd"><img src="assets/cards/${r}.webp?v=7" alt="${WW.RN[r]}" draggable="false" decoding="async"></div>`:`<div class="wwrc ${cls}" style="--c1:${C[r][0]};--c2:${C[r][1]}">${icon(r)}<b>${WW.RN[r]}</b><small>${TN[WW.teamOf(r)]}</small></div>`;
   const B='assets/board/', V='?v=1';
-  const SKY={night:{k:'ms-n',h:'<img class="njbg" src="'+B+'bg-night.webp'+V+'" alt="">'},day:{k:'ms-d',h:'<img class="njbg" src="'+B+'bg-day.webp'+V+'" alt="">'}};
+  const SKY={night:{k:'ms-n',h:'<img class="njbg" src="assets/bg-night-wide.webp'+V+'" alt="" loading="eager"><img class="njbg" src="assets/bg-night-tall.webp'+V+'" alt="" loading="eager" style="display:none" data-port>'},day:{k:'ms-d',h:'<img class="njbg" src="assets/bg-day-wide.webp'+V+'" alt="" loading="eager"><img class="njbg" src="assets/bg-day-tall.webp'+V+'" alt="" loading="eager" style="display:none" data-port>'}};
   const TBL='<div class="tbl ms-bd"></div><img class="ms-em" src="'+B+'emblem.webp'+V+'" alt="" draggable="false">';
   const TBLP=TBL;
   const UNK=B+'unknown.webp'+V;
