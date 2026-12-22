@@ -273,7 +273,7 @@ const WWUI=(()=>{
     window.__WS=S; curApi=api; const esc=api.esc, over=S.phase==='over';
     const key=S.gid+':'+S.stage+':'+S.step+':'+S.night+':'+(S.vround||1); if(key!==lastKey){ const first=lastKey===''; const pst=lastKey.split(':')[1]; lastKey=key; sel=[];
       if(!first&&pst==='vote'&&S.vres&&S.vres.out&&vrT[vrK(S)]==null) vrT[vrK(S)]=Date.now();
-      if(!first){ if(S.stage==='night'&&pst!=='night'){ if(vrOn(S)) setTimeout(()=>sfx.night(),VRD-200); else sfx.night(); muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night'){ sfx.day(); micAtDay(S,ME,api); } else if(S.stage==='over') sfx.win(); } }
+      if(!first){ if(S.stage==='night'&&pst!=='night'){ muteAtNight(S,ME,api); } else if(S.stage==='talk'&&pst==='night'){ micAtDay(S,ME,api); } else if(S.stage==='over') sfx.win(); } }
     const night=S.stage==='night'&&!over&&!vrOn(S); visNight=night; const sk=night?A.SKY.night:A.SKY.day, se=document.getElementById('dd-sky'); if(se&&se.getAttribute('data-k')!==sk.k) se.querySelectorAll('img.njbg:not(.out)').forEach(e=>{ e.classList.add('out'); setTimeout(()=>e.remove(),2400); }); DD.sky(sk); document.body.setAttribute('data-ms',night?'night':'day');
     const a=act(S,ME), [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null;
     const tmOn=tmr&&(S.stage!=='night'||!!a);
@@ -411,11 +411,12 @@ const WWUI=(()=>{
     var stage=S.stage, step=S.step;
     if(stage===lastStage && step===lastStep) return;
     var first=(lastStage==='' && lastStep==='');
+    var safe = (typeof curApi!=='undefined' && curApi && (curApi.mode()==='local' || (typeof isGM==='function' && window.__WS && isGM(window.__WS, curApi.me()))));
     if(stage==='night'){
-      if(lastStage!=='night'){ if(!first) speak('ms-night'); var v=NIGHT[step]; if(v) setTimeout(function(){ speak(v); }, first?0:2600); }
-      else if(step!==lastStep && NIGHT[step]){ speak(NIGHT[step]); }
+      if(lastStage!=='night'){ if(!first && safe) speak('ms-night'); var v=NIGHT[step]; if(v && safe) setTimeout(function(){ speak(v); }, first?0:2600); }
+      else if(step!==lastStep && NIGHT[step] && safe){ speak(NIGHT[step]); }
     } else if(stage==='vote'){ if(lastStage!=='vote' && !first) speak('ms-vote'); }
-    else if(stage==='talk'||stage==='day'){ if(lastStage!=='talk' && lastStage!=='day' && !first){ speak('ms-day'); setTimeout(function(){ speak('ms-talk'); }, 2800); } }
+    else if(stage==='talk'||stage==='day'){ if(lastStage!=='talk' && lastStage!=='day' && !first) speak('ms-day'); }
     else if(stage==='hunter'){ if(lastStage!=='hunter' && !first) speak('ms-hunter'); }
     lastStage=stage; lastStep=step;
   }

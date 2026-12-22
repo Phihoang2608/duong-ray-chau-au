@@ -60,7 +60,7 @@ Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'ma-s
   minPlayers:5, maxPlayers:12, botOptions:[4,5,6,7,8,9,10,11], defaultBots:6, botDelay:600, difficulty:true,
   botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa','Máy Lan','Máy Minh'],
   newGame:WW.newGame, apply:WW.apply, tick:WW.tick, whoActs:WW.whoActs, botAction:WW.botAction, timeoutAction:WW.timeoutAction,
-  setup:WWSET, render:AutoSFX.wrap(WWUI.render,{whoActs:WW.whoActs}), tickView:WWUI.tickView,
+  setup:WWSET, render:WWUI.render, tickView:WWUI.tickView,
   rules:`<p><b>Mục tiêu:</b> Dân làng phải loại hết Ma Sói. Ma Sói phải cắn dần cho đến khi số Sói bằng hoặc hơn số người còn lại. Kẻ Chán Đời thắng một mình nếu bị treo cổ. Cặp đôi khác phe do Thần Tình Yêu ghép thắng khi chỉ còn hai người họ sống sót.</p>
   <p><b>Hai phe:</b> thẻ khung xanh là phe Dân Làng, thẻ khung đỏ là phe Ma Sói. Có 21 vai: Ma Sói, Sói Con, Phù Thủy Sói, Tay Sai, Tiên Tri, Tiên Tri Tập Sự, Bảo Vệ, Phù Thủy, Thợ Săn, Thần Tình Yêu, Hoàng Tử, Thằng Ngốc, Thị Trưởng, Bán Sói, Kẻ Bị Nguyền, Linh Mục, Bà Già, Hai Anh Em, Gã Cứng Đầu, Kẻ Chán Đời và Dân Làng. Bấm ô Vai của bạn để xem thẻ và năng lực.</p>
   <p><b>Quản trò:</b> chọn Máy làm quản trò (máy tự gọi từng bước) hoặc Bạn làm quản trò (từ 6 người trở lên). Người làm quản trò không nhận vai, thấy vai của cả làng và bấm Tiếp để chuyển bước.</p>
