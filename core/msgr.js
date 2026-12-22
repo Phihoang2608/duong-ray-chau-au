@@ -97,7 +97,7 @@
   function fail(e){ try{ console.warn('msgr',e); }catch(x){} P.toast('Chưa gửi được tin nhắn. Kiểm tra mạng rồi thử lại nhé.'); }
   function post(cid,msg){ const c=M.convs[cid]; if(!c) return; const mc=card(); const m=Object.assign({id:rid(),u:mc.uid,n:clip(mc.name,40),a:clip(mc.av,300),t:Date.now()},msg);
     Object.keys(m).forEach(k=>{ if(m[k]===undefined) delete m[k]; }); if(m.x!=null) m.x=clip(m.x,1000);
-    c.msgs.push(m); c.msgs=c.msgs.slice(-80); READ[cid]=Date.now(); saveRead(); cache(c); draw(); bubble();
+    c.msgs.push(m); c.msgs=c.msgs.slice(-80); READ[cid]=Date.now(); saveRead(); cache(c); draw(); bubble(); try{ P.push&&P.push.msg(c,m); }catch(e){}
     return ensure(c).then(()=>{ const b=db().batch(); b.set(cref(cid).collection('msgs').doc(m.id),m);
       b.set(cref(cid),{at:m.t,last:{u:m.u,t:m.t,x:clip(preview(m),80)}},{merge:true}); return b.commit(); }).catch(fail); }
   /* sửa thông tin cuộc trò chuyện (thêm người, đổi tên, rời nhóm) */
