@@ -564,3 +564,17 @@ body.ms-skin #dd-ms .nj-r>.dd-pn{max-height:none!important}
 .ms-ring[data-port="0"]:is([data-n="10"],[data-n="11"],[data-n="12"]) .ms-cen b{font-size:clamp(12px,2cqi,18px)!important}
 
 .ms-ring[data-port="0"]:is([data-n="10"],[data-n="11"],[data-n="12"]) .ms-cen{display:none!important}
+
+/* màn rất hẹp (<400px): tên nhỏ lại */
+@media(max-width:400px){
+  .ms-st>.lab>b{font-size:12px!important;padding:2px 7px!important;max-width:120px!important}
+}
+/* 9 người dọc: ghế bên tên nằm dưới mặt, cỡ nhỏ hơn */
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eL>.lab>b,
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eR>.lab>b{font-size:11px!important;padding:1px 6px!important;max-width:100px!important}
+
+/* 8-9 người dọc: ghế bên thu gọn tên, tránh chồng lấn */
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eL>.lab>b,
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eR>.lab>b{max-width:70px!important;font-size:10px!important;padding:1px 5px!important}
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eL>.lab .tg,
+.ms-ring[data-port="1"]:is([data-n="8"],[data-n="9"]) .ms-st.eR>.lab .tg{display:none!important}

@@ -136,7 +136,7 @@ const WWUI=(()=>{
     const tB=(i,c,lf)=>PORT&&c===1?(lf?.36:.68):(i+1)/(c+1);
     const bEx=LY.b-1, bL=Math.ceil(bEx/2), bR=bEx-bL;
     for(let i=0;i<bR;i++){ const t=tB(i,bR,0); slots.push({x:.5+t*(xR-.5),y:yB,e:'B'}); }
-    const tS=(i,c)=>c===2?(PORT?[.28,.72]:[.18,.82])[i]:PORT&&c===3?[.3,.53,.76][i]:(i+1)/(c+1);
+    const tS=(i,c)=>c===2?(PORT?[.18,.82]:[.16,.84])[i]:PORT&&c===3?[.3,.53,.76][i]:(i+1)/(c+1);
     for(let i=0;i<LY.r;i++){ const t=tS(i,LY.r); slots.push({x:xR,y:yB-t*(yB-yT),e:'R'}); }
     const tT=(i,c)=>PORT&&c>=3?(c===3?[.22,.5,.78]:[.12,.37,.63,.88,.5])[i]:(i+1)/(c+1);
     for(let i=0;i<LY.t;i++){ const t=tT(i,LY.t); slots.push({x:xR-t*(xR-xL),y:yT,e:'T'}); }
@@ -144,7 +144,7 @@ const WWUI=(()=>{
     for(let i=0;i<bL;i++){ const t=tB(i,bL,1); slots.push({x:xL+t*(.5-xL),y:yB,e:'B'}); }
     while(slots.length<N){ const k=slots.length, g=k*2*Math.PI/N; slots.push({x:.5+.35*Math.cos(g),y:.5+.3*Math.sin(g),e:''}); }
     /* Bàn nhìn xa gần (như trò Ninja): mép trên (xa) hẹp lại, ghế ở xa nhỏ, ghế ở gần to */
-    const WT=PORT?(N>=10?.82:N>=8?.72:.70):.82, SF=PORT?.72:.80, SN=PORT?.92:.96;
+    const WT=PORT?(N>=10?.82:N>=8?.66:.70):.82, SF=PORT?.72:.80, SN=PORT?.88:.96;
     slots.forEach(o=>{ const t=Math.max(0,Math.min(1,(o.y-yT)/((yB-yT)||1))); o.t=t;
       const wf=WT+(1-WT)*t; o.x=.5+(o.x-.5)*wf; o.ds=SF+(SN-SF)*t; });
     const pos=i=>slots[(i-base+N)%N]||slots[0];
@@ -339,7 +339,7 @@ const WWUI=(()=>{
     const w=W, h=Math.round(port?Math.max(W*fl,Math.min(H,W*1.62)):Math.max(W*.26,Math.min(H,W*.68)));
     if(r.style.width!==w+'px') r.style.width=w+'px'; if(r.style.height!==h+'px') r.style.height=h+'px';
     r.style.setProperty('--fb',Math.round(Math.min(w,h)*(port?.12:.13))+'px'); r.style.setProperty('--em',Math.round(Math.min(w,h)*.5)+'px');
-    const k=port?Math.max(.68,Math.min(ns>=9?.82:.90,w/400,h/560)):Math.max(.62,Math.min(1.2,w/880,h/430));
+    const k=port?Math.max(.62,Math.min(ns>=9?.72:.90,w/400,h/560)):Math.max(.62,Math.min(1.2,w/880,h/430));
     r.style.setProperty('--k',k.toFixed(3)); r.style.setProperty('--ik',(1/Math.max(k,.7)).toFixed(3)); }
   function placeSplash(){}
   const PQ=window.matchMedia?matchMedia('(max-width:700px) and (orientation:portrait)'):null;
