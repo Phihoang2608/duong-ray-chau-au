@@ -1,0 +1,20 @@
+name = "1van-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "PUSH"
+class_name = "Push"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Push"]
+
+# Nhắc hằng ngày: 15 phút một lần, từ 9h đến 22h giờ Việt Nam (2h-15h UTC)
+[triggers]
+crons = ["*/15 2-15 * * *"]
+
+[vars]
+FB_PROJECT = "phiboardgames"
+SITE = "https://1vanbgvn.com/"
+CONTACT = "https://1vanbgvn.com/"

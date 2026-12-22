@@ -328,11 +328,27 @@ body.page-xephang #rkHub{display:grid!important;margin:16px 24px 0!important}
 .pg-tab.on .pg-tabn{background:var(--orange);color:#fff}
 .pg-tabn:empty{display:none}
 @media(max-width:540px){.pg-tab{padding:9px 12px;font-size:13.5px}}
+.app-pane{max-width:440px;margin:6px auto 10px;padding:26px 20px 22px;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(29,42,74,.08)}
+.app-pane[hidden]{display:none}
+.app-ic{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 16px rgba(29,42,74,.18)}
+.app-pane h3{margin:12px 0 2px;font:800 24px "Baloo 2",var(--body);color:var(--ink)}
+.app-sub{margin:0 0 16px;font-size:14px;color:var(--slate)}
+.app-go{appearance:none;border:0;cursor:pointer;width:100%;max-width:320px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 20px;border-radius:999px;background:var(--orange);color:#fff;font:800 20px "Baloo 2",var(--body);box-shadow:0 5px 0 var(--orange-d);transition:transform .08s,box-shadow .08s}
+.app-go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--orange-d)}
+.app-go.done{background:#E5EAF2;color:var(--slate);box-shadow:none;cursor:default}
+.app-note{margin:14px auto 0;max-width:340px;font-size:14px;line-height:1.55;color:var(--ink);text-align:left}
+.app-note:empty{display:none}
+.app-note ol{margin:6px 0 0 20px;padding:0}
+.app-pts{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}
+.app-pts li{font-size:12.5px;color:var(--slate);background:var(--paper);border-radius:999px;padding:5px 11px}
+@media(max-width:540px){.pg-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}.pg-tabs::-webkit-scrollbar{display:none}.pg-tabs{gap:0;justify-content:space-between}.pg-tabs .pg-tab{padding:9px 6px;font-size:12.5px}.pg-tabs .pg-tab.on::after{left:6px;right:6px}}
+@media(max-width:380px){.pg-tabs .pg-tab{padding:9px 4px;font-size:12px}}
 
 /* ảnh ẩn/hiện khi đổi tab */
 body.kho-tab-rooms .fav-sec,body.kho-tab-rooms .g-tools,body.kho-tab-rooms .cat-wrap,body.kho-tab-rooms #gameList,body.kho-tab-rooms #luatList{display:none!important}
 body.kho-tab-rooms #khoRoomsPanel{display:block}
 body.kho-tab-luat .fav-sec,body.kho-tab-luat .cat-wrap,body.kho-tab-luat .g-cats,body.kho-tab-luat #gCats,body.kho-tab-luat .g-search,body.kho-tab-luat .quick-join-form,body.kho-tab-luat #gameList,body.kho-tab-luat #khoRoomsPanel{display:none!important}
+body.kho-tab-app .fav-sec,body.kho-tab-app .cat-wrap,body.kho-tab-app #gCats,body.kho-tab-app .g-search,body.kho-tab-app .g-tools,body.kho-tab-app .quick-join-form,body.kho-tab-app #gameList,body.kho-tab-app #luatList,body.kho-tab-app #khoRoomsPanel{display:none!important}
 body.kho-tab-luat #luatList{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
 .lu-card{display:flex;gap:10px;align-items:center;padding:8px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
 .lu-card:hover{border-color:var(--orange);box-shadow:0 2px 8px rgba(255,138,30,.15)}
@@ -875,9 +891,6 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   body.md-view-me .hero-row,body.md-view-me #games,body.md-view-me #roomsSec,body.md-view-me #rkHub,body.md-view-me .quick-join-form,body.md-view-me .pl-card,body.md-view-me .hero-banner{display:none!important}
   body.md-view-me #mePage{display:block!important}
 
-  /* ẩn pbg-ib banner cũ (tự lo lại) */
-  #pbg-ib{display:none!important}
-  body.show-install-mb #pbg-ib{display:flex!important}
 
   /* đảm bảo .rp (panel phải) full screen trên mobile */
   .rp{width:100%!important;max-width:100vw!important;top:0!important;bottom:0!important;height:100vh!important}
@@ -1491,6 +1504,7 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
           <button class="pg-tab on" data-tabk="all" role="tab" aria-selected="true">Tất cả trò chơi</button>
           <button class="pg-tab" data-tabk="rooms" role="tab" aria-selected="false">Phòng đang mở <em id="pgTabRoomsN" class="pg-tabn"></em></button>
           <button class="pg-tab" data-tabk="luat" role="tab" aria-selected="false">Luật chơi</button>
+          <button class="pg-tab" data-tabk="app" role="tab" aria-selected="false">Cài app</button>
         </div>
         <div class="g-tools">
           <label class="g-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gSearch" type="search" placeholder="Tìm game theo tên…" autocomplete="off" aria-label="Tìm game"><button type="button" id="gSearchX" aria-label="Xóa tìm kiếm" hidden>×</button></label>
@@ -1502,6 +1516,14 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
         </div>
         <div id="gameList"></div>
         <div class="games-grid" id="luatList" hidden></div>
+        <div class="app-pane" id="appPane" hidden>
+          <img class="app-ic" src="pwa/icon-192.png" alt="" width="96" height="96">
+          <h3>1 Ván Board Game</h3>
+          <p class="app-sub">Miễn phí · Không cần CH Play · Rất nhẹ</p>
+          <button type="button" class="app-go" id="appGo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span id="appGoTx">Cài app ngay</span></button>
+          <div class="app-note" id="appNote"></div>
+          <ul class="app-pts"><li>Mở từ màn hình chính</li><li>Chơi toàn màn hình</li><li>Tự cập nhật bản mới</li></ul>
+        </div>
       </div>
 
 
@@ -1592,6 +1614,7 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
             <button class="me-sh-row" data-open-page="lg"><img src="brand/ic/i-trophy.webp" width="22" height="22" alt=""><b>Giải Tuần (top 20)</b><span class="me-ar">›</span></button>
             <button class="me-sh-row" data-open-page="ach"><img src="brand/ic/i-medal.webp" width="22" height="22" alt=""><b>Thành Tích (huy chương)</b><span class="me-ar">›</span></button>
             <button class="me-sh-row me-sh-app" data-mepg="app" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg><b>Cài thành app</b><span class="me-ar">›</span></button>
+            <button class="me-sh-row" type="button" onclick="window.PBG&&PBG.push&&PBG.push.open()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87510" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>Thông báo</b><span class="me-ar">›</span></button>
             <a class="me-sh-row" href="chinh-sach-rieng-tu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/></svg><b>Quyền riêng tư</b><span class="me-ar">›</span></a>
             <a class="me-sh-row" href="xoa-du-lieu.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg><b>Xóa dữ liệu</b><span class="me-ar">›</span></a>
           </div>
@@ -2302,14 +2325,35 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     box.innerHTML=list.map(g=>'<a class="lu-card" href="games/'+g.id+'/luat.html"><img src="games/'+g.id+'/assets/art.jpg" alt="'+g.title+'" loading="lazy" onerror="this.src=\'games/'+g.id+'/assets/cover.jpg\'"><div class="lu-tx"><b>'+g.title+'</b><small>Luật chơi chi tiết</small></div></a>').join('');
     box.dataset.r='1';
   }
-  function kho(tab){ tab=tab||'all'; document.body.classList.toggle('kho-tab-rooms',tab==='rooms'); document.body.classList.toggle('kho-tab-luat',tab==='luat');
+  function kho(tab){ tab=tab||'all'; document.body.classList.toggle('kho-tab-rooms',tab==='rooms'); document.body.classList.toggle('kho-tab-luat',tab==='luat'); document.body.classList.toggle('kho-tab-app',tab==='app');
     document.querySelectorAll('.pg-tab[data-tabk]').forEach(b=>{b.classList.toggle('on',b.dataset.tabk===tab);b.setAttribute('aria-selected',b.dataset.tabk===tab);});
-    const t=document.getElementById('khoTitle'); if(t) t.textContent = tab==='rooms'?'Phòng đang mở':tab==='luat'?'Luật chơi các game':'Kho trò chơi';
+    const t=document.getElementById('khoTitle'); if(t) t.textContent = tab==='rooms'?'Phòng đang mở':tab==='luat'?'Luật chơi các game':tab==='app'?'Cài thành app':'Kho trò chơi';
     const gl=document.getElementById('gameList'), ll=document.getElementById('luatList'), gc=document.getElementById('gCats'), gs=document.querySelector('.g-search'), fav=document.getElementById('favSec');
-    if(tab==='luat'){ renderLuat(); if(gl) gl.hidden=true; if(ll) ll.hidden=false; if(gc) gc.style.display='none'; if(gs) gs.style.display='none'; if(fav) fav.hidden=true; }
+    const ap=document.getElementById('appPane'); if(ap) ap.hidden=tab!=='app';
+    if(tab==='app'){ appPaneUpd(); if(gl) gl.hidden=true; if(ll) ll.hidden=true; if(gc) gc.style.display='none'; if(gs) gs.style.display='none'; if(fav) fav.hidden=true; }
+    else if(tab==='luat'){ renderLuat(); if(gl) gl.hidden=true; if(ll) ll.hidden=false; if(gc) gc.style.display='none'; if(gs) gs.style.display='none'; if(fav) fav.hidden=true; }
     else { if(gl) gl.hidden=false; if(ll) ll.hidden=true; if(gc) gc.style.display=''; if(gs) gs.style.display=''; }
   }
-  document.querySelectorAll('.pg-tab[data-tabk]').forEach(b=>b.addEventListener('click',()=>{ kho(b.dataset.tabk); try{history.replaceState({},'',b.dataset.tabk==='rooms'?'#/kho/phong':b.dataset.tabk==='luat'?'#/luat':'#/kho'); }catch(e){} }));
+  document.querySelectorAll('.pg-tab[data-tabk]').forEach(b=>b.addEventListener('click',()=>{ kho(b.dataset.tabk); try{history.replaceState({},'',b.dataset.tabk==='rooms'?'#/kho/phong':b.dataset.tabk==='luat'?'#/luat':b.dataset.tabk==='app'?'#/app':'#/kho'); }catch(e){} }));
+  /* tab Cài app: bấm 1 phát là hiện hộp cài của máy */
+  function appPaneUpd(){
+    const go=document.getElementById('appGo'), tx=document.getElementById('appGoTx'), note=document.getElementById('appNote'); if(!go) return;
+    const P=window.PBG||{}, ua=navigator.userAgent;
+    const inApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+    const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document);
+    const wv=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
+    const can=!!(P.canInstall&&P.canInstall());
+    go.classList.toggle('done',inApp); go.disabled=inApp; note.innerHTML='';
+    if(inApp){ tx.textContent='Bạn đang dùng app rồi'; return; }
+    tx.textContent='Cài app ngay';
+    if(can) return;
+    if(wv) note.innerHTML='Bạn đang mở trong Zalo / Facebook. Bấm <b>⋮</b> hoặc <b>…</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>, rồi bấm lại nút Cài.';
+    else if(ios) note.innerHTML='iPhone không cho cài bằng 1 nút. Làm 3 bước trong Safari:<ol><li>Bấm nút <b>Chia sẻ</b> ở thanh dưới</li><li>Chọn <b>Thêm vào MH chính</b></li><li>Bấm <b>Thêm</b></li></ol>';
+  }
+  (function(){ const go=document.getElementById('appGo'); if(!go) return;
+    go.addEventListener('click',()=>{ if(window.PBG&&PBG.install) PBG.install(); });
+    addEventListener('pbg-app',appPaneUpd); addEventListener('appinstalled',()=>setTimeout(appPaneUpd,300)); })();
+  if(/^#\/app/.test(location.hash)) setTimeout(()=>{ kho('app'); const k=document.getElementById('khoTitle'); k&&k.scrollIntoView({block:'start'}); },150);
   // Hỗ trợ hash #/luat
   if(/^#\/luat/.test(location.hash)) setTimeout(()=>kho('luat'),100);
   /* đồng bộ số phòng vào tab */
@@ -2572,21 +2616,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     else if(k==='me'){ openMePage(); }
   }));
 
-  /* Install banner: chỉ hiện sau khi chơi xong ván đầu, "Để sau" ẩn 7 ngày */
-  function manageInstall(){
-    try{
-      const played=+(localStorage.getItem('pbg-played')||'0');
-      const skip=+(localStorage.getItem('pbg-ib')||'0');
-      const show=played>0 && (Date.now()-skip > 7*864e5);
-      document.body.classList.toggle('show-install-mb', show);
-    }catch(e){}
-  }
-  setInterval(manageInstall, 2000); manageInstall();
-  /* override close button để lưu 7 ngày (code cũ lưu 3 ngày) */
-  const _iv=setInterval(()=>{
-    const ib=document.getElementById('pbg-ib'); if(!ib) return; const no=ib.querySelector('.no');
-    if(no && !no._patched){ no._patched=1; no.addEventListener('click',()=>{ try{ localStorage.setItem('pbg-ib',String(Date.now())); }catch(e){} },true); }
-  },1500);
+  /* Nút tròn cài app: người mới vào là thấy ngay (core/account.js lo), bấm × ẩn 7 ngày, cài rồi mất hẳn */
 })();
 </script>
 

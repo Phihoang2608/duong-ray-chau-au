@@ -4,7 +4,8 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 437;
+const V = 443;
+const V = 443;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -97,4 +98,32 @@ self.addEventListener('fetch', e => {
   if (r.headers.has('range') || /\.(mp4|webm|m4a)$/i.test(u.pathname)) return; /* video phát dần: để trình duyệt tự lo */
   const code = r.mode === 'navigate' || u.pathname.endsWith('/') || /\.(html?|js|mjs|css|json|webmanifest|txt|xml)$/i.test(u.pathname);
   e.respondWith(code ? codeFirst(e, r) : savedFirst(e, r));
+});
+
+/* ---------- THÔNG BÁO ĐẨY (máy chủ push-server gửi xuống, kể cả khi app đang đóng) ----------
+   Nội dung: {t: tiêu đề, b: nội dung, u: đường dẫn trong web, k: loại, g: nhãn gộp}.
+   Đang mở app và nhìn thấy màn hình thì không hiện "đến lượt" / "tin nhắn" nữa (trong app đã báo rồi). */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { t: '1 Ván Board Game', b: e.data.text() }; } catch (y) {} }
+  const scope = self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const seeing = cs.some(c => c.visibilityState === 'visible' && c.focused);
+    if (seeing && (d.k === 'turn' || d.k === 'msg')) return null;
+    return self.registration.showNotification(d.t || '1 Ván Board Game', {
+      body: d.b || '', icon: scope + 'pwa/icon-192.png', badge: scope + 'pwa/badge-96.png', tag: d.g || d.k || 'pbg', renotify: true,
+      data: { u: d.u || '', k: d.k || '' }, vibrate: d.k === 'turn' || d.k === 'invite' ? [120, 60, 120] : [80]
+    });
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, scope = self.registration.scope;
+  const u = /^(games\/|giao-luu\/|v\/?#|#|\?|$)/.test(d.u || '') ? d.u || '' : '';
+  const u2 = u.replace(/^v#/, 'v/#');
+  const url = scope + (u.charAt(0) === '#' || u.charAt(0) === '?' ? 'index.html' + u : u2);
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.indexOf(scope) === 0);
+    if (c && 'focus' in c) return c.focus().then(w => { try { if (u && w.navigate && w.url.split('#')[0] !== url.split('#')[0]) return w.navigate(url); w.postMessage({ t: 'po', k: d.k, u: u }); } catch (x) {} });
+    return self.clients.openWindow(url);
+  }));
 });

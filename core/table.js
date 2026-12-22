@@ -445,7 +445,24 @@ const Table = (()=>{
     if(!document.getElementById('v1-fonts')){ const lk=document.createElement('link'); lk.id='v1-fonts'; lk.rel='stylesheet'; const ts=document.querySelector('script[src*="core/table.js"]'); lk.href=ts?new URL('../fonts/fonts.css',ts.src).href:'../../fonts/fonts.css'; document.head.appendChild(lk); }
     const st=document.createElement('style'); st.textContent=CSS+(CFG.css||''); document.head.appendChild(st);
     /* Sảnh điện thoại dùng chung kiểu đỏ rượu – vàng kim + ảnh bìa game (core/lobby-skin.css). Đá Quý có sảnh riêng nên bỏ qua */
-    if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=2'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
+    /* Nút trong màn hình phòng/sảnh: nhấn xuống thì lún + tối đi, thả ra thì nảy nhẹ — kể cả khi màn hình vẽ lại nút ngay lúc bấm
+       (trước đây nút bị thay bằng nút mới tức thì nên không kịp thấy hiệu ứng nhấn). */
+    if(!document.getElementById('tb-press-css')){ try{
+      const st=document.createElement('style'); st.id='tb-press-css'; st.textContent=`
+      html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-prs{transform:scale(.94) translateY(1px)!important;filter:brightness(.9)!important;box-shadow:inset 0 3px 9px rgba(0,0,0,.42),inset 0 0 0 2px rgba(0,0,0,.14)!important;transition:transform .06s,filter .06s!important}
+      @keyframes tbprs{0%{transform:scale(.92);filter:brightness(.82)}55%{transform:scale(1.03);filter:none}100%{transform:none;filter:none}}
+      html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-pop{animation:tbprs .24s ease-out!important}
+      @media (prefers-reduced-motion:reduce){html body #tb-screen #tb-box :is(button,summary,.tbtn).tb-pop{animation:none!important}}`;
+      document.head.appendChild(st);
+      const Q='#tb-box button,#tb-box summary,#tb-box .tbtn', near=n=>{ const b=n&&n.closest&&n.closest(Q); return b&&!b.disabled?b:null; };
+      const up=()=>document.querySelectorAll('#tb-box .tb-prs').forEach(x=>x.classList.remove('tb-prs'));
+      document.addEventListener('pointerdown',e=>{ const b=near(e.target); if(b) b.classList.add('tb-prs'); },true);
+      ['pointerup','pointercancel','dragstart','scroll'].forEach(k=>document.addEventListener(k,up,true));
+      document.addEventListener('click',e=>{ if(!near(e.target)) return; const x=e.clientX, y=e.clientY, b0=near(e.target);
+        requestAnimationFrame(()=>{ up(); const b=(b0&&b0.isConnected)?b0:near((x||y)?document.elementFromPoint(x,y):null); if(!b) return;
+          b.classList.remove('tb-pop'); void b.offsetWidth; b.classList.add('tb-pop'); setTimeout(()=>b.classList.remove('tb-pop'),320); }); },true);
+    }catch(e){} }
+    if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=3'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><button class="tbtn home" id="tb-home" title="Về trang chủ" aria-label="Về trang chủ">${TI.home}</button><h1>${esc(CFG.title)}</h1><span class="sp"></span><span class="code" id="tb-code"></span><button class="tbtn tb-menu-btn" id="tb-menubtn" title="Menu" aria-label="Menu"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <nav class="tb-dd" id="tb-dd"><button class="tbtn" id="tb-manage" title="Quản lý phòng">👑 Quản lý phòng</button><button class="tbtn" id="tb-chatbtn" style="display:none">${TI.chat} Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button><button class="tbtn" id="tb-invite" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg> Mời bạn bè</button><button class="tbtn" id="tb-sound">${TI.sndOn} Âm thanh</button><button class="tbtn" id="tb-fs">${TI.fs} Toàn màn hình</button><button class="tbtn" id="tb-rules">${TI.rules} Luật chơi</button><button class="tbtn" id="tb-ask">${TI.ask} Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">${TI.leave} Rời phòng</button></nav></header>
@@ -928,6 +945,15 @@ const Table = (()=>{
     el.innerHTML=rows.map((x,k)=>`<span class="o${(S.ordDice?actNames.includes(x.name):act.includes(k))?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
     const t=document.querySelector('.tb-top'), bt=document.querySelector('.bgtools'); el.style.top=((bt&&(innerWidth<700||innerHeight<=520)?bt.getBoundingClientRect().bottom-1:(t?t.getBoundingClientRect().bottom:48))+4)+'px';
   }catch(e){} }
+  /* Thông báo đẩy "Đến lượt bạn": chủ phòng gửi khi một người thật (không phải mình) đã tới lượt quá 8 giây mà chưa đi.
+     Người đó đang nhìn màn hình thì máy họ tự bỏ qua (sw.js); máy chủ cũng chặn gửi dồn (45 giây/lần). */
+  const PT={};
+  function pushTurn(who,t){ const PB=window.PBG&&PBG.push; if(!PB||MODE!=='host'||!S||S.phase==='over'||LOBBY) return;
+    Object.keys(PT).forEach(k=>{ if(who.indexOf(+k)<0) delete PT[k]; });
+    for(const seat of who){ const p=S.seats[seat]; if(!p||p.bot||p.peer===MYPEER) continue; const e=PT[seat]=PT[seat]||{t:t,sent:0};
+      if(e.sent||t-e.t<8000) continue; e.sent=1;
+      let uid=p.uid||null; try{ const pr=PEERS.find(x=>x.peer===p.peer); if(pr&&pr.presence&&pr.presence.uid) uid=pr.presence.uid; }catch(x){}
+      if(uid) PB.send(uid,'turn',{title:CFG.title,code:CODE,link:CODE?inviteLink():''}); } }
   function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(()=>{ keepIn(); fitLand(); }); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
     SFX.init(); if (!S) return false;
@@ -976,6 +1002,7 @@ const Table = (()=>{
     if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>5000){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
     if (CFG.tick && CFG.tick(S,t)) ch=true;
     const who=CFG.whoActs(S)||[];
+    try{ pushTurn(who,t); }catch(e){}
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
       if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy())){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }

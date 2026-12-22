@@ -534,7 +534,7 @@
   function presence(){ const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
     return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,since:P.since,game:P.gameTitle||null,gid:P.gameId||null,ts:Date.now()}); }
   function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
-  function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); }
+  function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
   function invite(id){ const o=P.online[id]; if(!o||!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
   function mqttStart(){ if(P.mq) return; const go=()=>{ let bi=0; const conn=()=>{ const c=mqtt.connect(BROKERS[bi%BROKERS.length],{clientId:'pbg_'+P.myId+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
         will:{topic:TP+'on/'+P.myId,payload:'',retain:true,qos:0}});
@@ -706,7 +706,9 @@
   const ROOT=BASE.replace(/core\/$/,''); P.ROOT=ROOT;
   let deferredInstall=null;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; appBtns(); });
+  const appEv=()=>{ try{ dispatchEvent(new Event('pbg-app')); }catch(e){} };
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; appBtns(); appEv(); });
+  P.canInstall=()=>!!deferredInstall;
   addEventListener('appinstalled',()=>{ deferredInstall=null; toast('Đã cài app 1 Ván Board Game! Mở từ biểu tượng ngoài màn hình chính.',6000); appBtns(); });
   function pwaSetup(){ try{ if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href=ROOT+'manifest.json'; document.head.appendChild(l); }
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
@@ -721,7 +723,7 @@
         });
       } }catch(e){} }
   function installApp(){ if(standalone()){ toast('Bạn đang dùng app rồi'); return; }
-    if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); }); return; }
+    if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(c=>{ if(c&&c.outcome==='accepted') toast('Đang cài app…'); deferredInstall=null; appBtns(); appEv(); }); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), inapp=/FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok/i.test(ua);
     const b=$('#pbg-login .box');
     b.innerHTML=`<h3>Tải app 1 Ván Board Game</h3>
@@ -731,15 +733,19 @@
       <p style="font-size:13px">App chạy toàn màn hình, không có thanh địa chỉ, mở nhanh như ứng dụng thật.</p><button class="skip">Đóng</button>`;
     b.querySelector('.skip').onclick=closeLogin; $('#pbg-login').classList.add('open'); }
   P.install=installApp;
-  /* ---------- biển báo gợi ý cài app (hiện 1 lần, nhớ lựa chọn) ---------- */
+  /* ---------- nút tròn gợi ý cài app: bấm là cài, cài rồi thì mất hẳn ---------- */
   function installBanner(){ try{
-    if(standalone()||document.getElementById('pbg-ib')) return; if(/\/games\//.test(location.pathname)) return; if(!(matchMedia('(pointer:coarse)').matches||innerWidth<900)) return;
-    let t=0; try{ t=+localStorage.getItem('pbg-ib')||0; }catch(e){} if(Date.now()-t<3*864e5) return;
+    if(standalone()||document.getElementById('pbg-ib')) return; if(/\/games\//.test(location.pathname)) return;
+    try{ if(localStorage.getItem('pbg-app-ok')==='1') return; }catch(e){}
+    let t=0; try{ t=+localStorage.getItem('pbg-ib')||0; }catch(e){} if(Date.now()-t<7*864e5) return;
     if(document.documentElement.classList.contains('bmingame')) return;
-    if(!document.getElementById('pbg-ib-css')){ const st=document.createElement('style'); st.id='pbg-ib-css'; st.textContent='#pbg-ib{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:14px/1.3 "Be Vietnam Pro",sans-serif;box-shadow:0 10px 30px rgba(29,42,74,.22);animation:pbgib .45s ease-out}#pbg-ib img{width:46px;height:46px;border-radius:11px;flex:0 0 auto}#pbg-ib div{flex:1 1 auto;min-width:0}#pbg-ib b{display:block;font:800 17px "Baloo 2",sans-serif;color:#1D2A4A}#pbg-ib button{font:700 15px "Baloo 2",sans-serif;border-radius:999px;padding:8px 16px;border:0;cursor:pointer;flex:0 0 auto}#pbg-ib .go{background:#FF8A1E;color:#fff;box-shadow:0 3px 0 #D96A00}#pbg-ib .no{background:transparent;color:#64728F;border-color:transparent;padding:9px 6px}@keyframes pbgib{from{transform:translateY(120%)}}'; document.head.appendChild(st); }
-    const b=document.createElement('div'); b.id='pbg-ib'; b.innerHTML='<img src="'+ROOT+'pwa/icon-192.png" alt=""><div><b>Cài game thành app</b>Chơi toàn màn hình, mở nhanh từ màn hình chính</div><button class="go">Cài</button><button class="no">Để sau</button>';
-    const close=()=>{ try{ localStorage.setItem('pbg-ib',String(Date.now())); }catch(e){} b.remove(); };
-    b.querySelector('.go').onclick=()=>{ close(); installApp(); }; b.querySelector('.no').onclick=()=>{ close(); document.body.style.paddingBottom=''; }; document.body.appendChild(b); const pad=()=>{ const busy=document.querySelector('#pbg-dr.open,#pbg-login.open,#pj-ov.open,#pbg-notes.open,#tb-rpage.open'); b.style.display=busy?'none':''; document.body.style.paddingBottom=busy||!document.getElementById('pbg-ib')?'':(b.offsetHeight+16)+'px'; }; pad(); setInterval(pad,600); const iv=setInterval(()=>{ if(!document.getElementById('pbg-ib')) clearInterval(iv); else if(document.documentElement.classList.contains('bmingame')||document.querySelector('.bmwrap')){ b.remove(); clearInterval(iv); } },800); }catch(e){} }
+    if(!document.getElementById('pbg-ib-css')){ const st=document.createElement('style'); st.id='pbg-ib-css'; st.textContent='#pbg-ib{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:58px;height:58px;animation:pbgib .4s ease-out}#pbg-ib .go{position:relative;width:58px;height:58px;padding:0;border:3px solid #fff;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(29,42,74,.28);overflow:visible;animation:pbgibp 1.6s ease-out 1s 3;transition:transform .08s}#pbg-ib .go:active{transform:scale(.92)}#pbg-ib .go img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}#pbg-ib .go i{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:#FF8A1E;border:2px solid #fff;display:flex;align-items:center;justify-content:center}#pbg-ib .no{position:absolute;left:-6px;top:-6px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:#64728F;color:#fff;font:700 13px/20px sans-serif;cursor:pointer}@media(min-width:768px){#pbg-ib{left:20px;bottom:24px}}@keyframes pbgib{from{transform:scale(0)}}@keyframes pbgibp{0%{box-shadow:0 6px 18px rgba(29,42,74,.28),0 0 0 0 rgba(255,138,30,.55)}100%{box-shadow:0 6px 18px rgba(29,42,74,.28),0 0 0 14px rgba(255,138,30,0)}}'; document.head.appendChild(st); }
+    const b=document.createElement('div'); b.id='pbg-ib'; b.innerHTML='<button class="go" aria-label="Cài app 1 Ván Board Game" title="Cài app"><img src="'+ROOT+'pwa/icon-192.png" alt=""><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M6 11l6 6 6-6"/></svg></i></button><button class="no" aria-label="Ẩn">×</button>';
+    b.querySelector('.go').onclick=()=>installApp();
+    b.querySelector('.no').onclick=()=>{ try{ localStorage.setItem('pbg-ib',String(Date.now())); }catch(e){} b.remove(); };
+    document.body.appendChild(b);
+    const iv=setInterval(()=>{ if(!document.getElementById('pbg-ib')){ clearInterval(iv); return; } if(standalone()||document.documentElement.classList.contains('bmingame')||document.querySelector('.bmwrap')){ b.remove(); clearInterval(iv); return; } const busy=document.querySelector('#pbg-dr.open,#pbg-login.open,#pj-ov.open,#pbg-notes.open,#tb-rpage.open'); b.style.display=busy?'none':''; },600); }catch(e){} }
+  addEventListener('appinstalled',()=>{ try{ localStorage.setItem('pbg-app-ok','1'); }catch(e){} const b=document.getElementById('pbg-ib'); if(b) b.remove(); });
   setTimeout(installBanner,3500);
   function appBtns(){ const hide=standalone(); document.querySelectorAll('[data-pbg-app]').forEach(e=>e.style.display=hide?'none':''); }
 
@@ -783,7 +789,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'msgr.js?v=9').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=9').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
