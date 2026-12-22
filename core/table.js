@@ -174,6 +174,8 @@ const Table = (()=>{
   }
     body:has(#tb-box.hero .tb-lobby) #tb-chatbtn,body:has(#tb-box.hero .tb-lobby) #tb-leave{display:none!important}
     body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
+  body:has(.tb-lobby) #tb-chatbtn,body:has(.tb-lobby) #tb-leave{display:none!important}
+  body:has(.tb-lobby) #msr-bub,body:has(.tb-lobby) #msr-peek{display:none!important}
   .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
   .hr-tabs button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:700 14px var(--v-body,inherit);color:#64728F;cursor:pointer}
   .hr-tabs button.on{background:#fff;color:#1D2A4A;box-shadow:0 2px 6px rgba(29,42,74,.15)}
@@ -236,6 +238,7 @@ const Table = (()=>{
   .tb-code{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--v-or)!important;font-family:var(--v-disp)!important}
   .tb-link{background:var(--v-paper)!important;border-color:var(--v-line)!important;color:var(--v-slate)!important}
   .tb-screen:has(.tb-lobby) .tb-panel{max-width:560px}
+  .tb-screen:has(.tb-lobby){align-items:flex-start;padding-top:8px}
   #tb-code{color:var(--v-slate)!important}#tb-code b{color:var(--v-or-d)!important;letter-spacing:.08em}
   .tb-or{color:var(--v-slate)!important}
   .tb-people2{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -430,6 +433,45 @@ const Table = (()=>{
   .tb-pc .nm{min-width:64px}.tb-pc .ac{max-width:72%}
   html body #tb-screen #tb-box .tb-pc .ac .tbtn.sm.own{background:#fff4d6!important;color:#8a5a00!important;border-color:#e8b84a!important}
   html body #tb-screen #tb-box .tb-pc .ac .tbtn.sm.kick{background:#fff1ef!important;color:#b42318!important;border-color:#f3b7ae!important}
+  /* ===== PHÒNG CHỜ TAB ===== */
+  .lob-hdr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--v-paper);border:1.5px solid var(--v-line);margin-bottom:10px}
+  .lob-hdr .lob-lb{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--v-slate);letter-spacing:.06em;white-space:nowrap}
+  .lob-hdr .lob-cd{flex:1;font:800 28px/1 var(--v-disp);color:var(--v-or);letter-spacing:.18em;text-align:center;white-space:nowrap}
+  .lob-hdr .lob-cp{flex:none;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--v-line);background:#fff;color:var(--v-or);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .lob-hdr .lob-cp:active{transform:scale(.92)}
+  .lob-hdr .lob-cp.ok{background:#1FAE6A;color:#fff;border-color:#1FAE6A}
+  .lob-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:3px;border-radius:14px;background:var(--v-paper);border:1.5px solid var(--v-line);margin-bottom:10px}
+  .lob-tabs button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font:600 13.5px var(--v-body);color:var(--v-slate);cursor:pointer;transition:all .2s;position:relative;white-space:nowrap}
+  .lob-tabs button.on{background:#fff;color:var(--v-ink);box-shadow:0 2px 8px rgba(29,42,74,.12)}
+  .lob-tabs button .lob-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--v-or);margin-left:4px;vertical-align:middle}
+  .lob-pane{display:none;min-height:0}
+  .lob-pane.on{display:block}
+  .lob-pane[data-lp="room"]{overflow-y:auto;max-height:calc(100dvh - 280px);scrollbar-width:thin;padding-bottom:4px}
+  .lob-pane[data-lp="invite"]{overflow-y:auto;max-height:calc(100dvh - 280px);scrollbar-width:thin}
+  .lob-pane[data-lp="chat"]{display:none;flex-direction:column;min-height:0;max-height:calc(100dvh - 280px)}
+  .lob-pane[data-lp="chat"].on{display:flex}
+  .lob-pane[data-lp="chat"] .tb-lchat{flex:1;display:flex;flex-direction:column;min-height:0;border:0;background:transparent}
+  .lob-pane[data-lp="chat"] .tb-lchat .ls{flex:1;height:auto;min-height:120px;max-height:none}
+  .lob-pane[data-lp="chat"] .tb-chatw>label{display:none}
+  .lob-foot{position:sticky;bottom:0;z-index:3;padding:10px 0 0;background:linear-gradient(transparent,#fff 8px)}
+  .lob-foot .tbtn.pri{display:block;width:100%;box-sizing:border-box;padding:13px;font-size:17px!important}
+  /* hero (desktop) lobby tabs */
+  html body #tb-screen #tb-box.hero .lob-hdr{background:rgba(0,0,0,.22);border-color:rgba(255,220,160,.2)}
+  html body #tb-screen #tb-box.hero .lob-hdr .lob-lb{color:#ffd9a0}
+  html body #tb-screen #tb-box.hero .lob-hdr .lob-cd{color:var(--th-acc,#ffd77a)}
+  html body #tb-screen #tb-box.hero .lob-hdr .lob-cp{background:rgba(255,255,255,.1);border-color:rgba(255,220,160,.3);color:var(--th-acc,#ffd77a)}
+  html body #tb-screen #tb-box.hero .lob-hdr .lob-cp.ok{background:#1FAE6A;color:#fff;border-color:#1FAE6A}
+  html body #tb-screen #tb-box.hero .lob-tabs{background:rgba(0,0,0,.28);border-color:rgba(255,220,160,.15)}
+  html body #tb-screen #tb-box.hero .lob-tabs button{color:#e8c9bd}
+  html body #tb-screen #tb-box.hero .lob-tabs button.on{background:linear-gradient(var(--th-acc,#ffd77a),var(--th-acc2,#f0a53a));color:var(--th-on,#3a1a08)}
+  html body #tb-screen #tb-box.hero .lob-foot{background:linear-gradient(transparent,var(--th-bg,#2a0f14) 8px)}
+  /* hide old lobby chat wrapper label since tab replaces it */
+  .tb-lobby .tb-chatw>label{display:none}
+  .tb-lobby .tb-inv{max-height:none;border:0;background:transparent;padding:0}
+  /* override hero desktop: lobby chat is now in a tab pane, not floating */
+  html body #tb-screen #tb-box.hero .tb-lobby .tb-chatw{position:static!important;width:auto!important;top:auto!important;bottom:auto!important;right:auto!important;padding:0!important;border-radius:0!important;background:transparent!important;border:0!important;backdrop-filter:none!important;z-index:auto!important}
+  html body #tb-screen #tb-box.hero .tb-lobby .tb-chatw .tb-lchat{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,220,160,.2)!important;border-radius:12px!important}
+  html body #tb-screen #tb-box.hero .tb-lobby .tb-inv{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,220,160,.2)!important;border-radius:12px!important;padding:4px 8px!important;max-height:none!important}
 
   `;
   /* mở luật chi tiết dạng lớp phủ toàn màn hình, không rời ván */
@@ -739,28 +781,50 @@ const Table = (()=>{
     const ci=$('#l-chatf input'), cv=ci?ci.value:'', cf=ci&&document.activeElement===ci;
     const chatBlock=`<div class="tb-chatw"><label>Trò chuyện trong phòng</label><div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div><div class="stkr">${STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')}</div><form id="l-chatf" autocomplete="off"><input maxlength="80" placeholder="Nhắn cho cả phòng…"><button class="tbtn pri" type="submit">Gửi</button></form></div></div>`;
     const inviteBlock=`<label>Mời bạn bè vào phòng</label><div class="tb-inv" id="l-inv"></div>`;
+    const prevTab=(()=>{ const t=$('#tb-box .lob-tabs .on'); return t?t.dataset.lt:'room'; })();
     if (MODE==='host'){
       if(people.length+LB.length>CFG.maxPlayers) LB=LB.slice(0,Math.max(0,CFG.maxPlayers-people.length));
       const early=SCHED&&SCHED.at>Date.now();
-      box(`<div class="tb-lobby"><div class="tb-share"><div class="rsh-top"><span class="rsh-lb">Mã phòng</span><div class="tb-code">${esc(CODE)}</div><button type="button" class="rsh-ic" id="l-cpcode" title="Sao chép mã phòng" aria-label="Sao chép mã phòng">${CPI}</button></div>
-        <div class="rsh-row one"><button type="button" class="rsh-chip" id="l-copy" title="Sao chép lời mời kèm link phòng"><span class="t">Link mời bạn bè</span>${CPI}</button></div></div>
-        ${schBlock}<label>Người trong phòng (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
-        <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
-        ${optHtml('l')}${CFG.setup?CFG.setup.html(people.length+LB.length):''}
-        <div class="tb-grid tb-go"><button class="tbtn" id="l-leave">Rời phòng</button><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>${inviteBlock}${chatBlock}</div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,()=>{ if(CFG.setup.share) hostPresence(); lobby(); },()=>{ if(CFG.setup.share) hostPresence(); });
+      box(`<div class="tb-lobby">
+        <div class="lob-hdr"><span class="lob-lb">Mã phòng</span><span class="lob-cd">${esc(CODE)}</span><button type="button" class="lob-cp" id="l-cpcode" title="Sao chép mã">${CPI}</button><button type="button" class="lob-cp" id="l-copy" title="Sao chép link mời">${TI.link||'🔗'}</button></div>
+        ${schBlock}
+        <div class="lob-tabs"><button data-lt="room" class="${prevTab==='room'?'on':''}">Phòng chơi</button><button data-lt="invite" class="${prevTab==='invite'?'on':''}">Mời bạn</button><button data-lt="chat" class="${prevTab==='chat'?'on':''}">Trò chuyện</button></div>
+        <div class="lob-pane ${prevTab==='room'?'on':''}" data-lp="room">
+          <label>Người chơi (${people.length+LB.length}/${CFG.maxPlayers})</label><div class="tb-people2">${ppl}</div>
+          <div id="l-botsw">${botsHTML('l-bots',LB,{min:0,max:Math.max(0,CFG.maxPlayers-people.length)})}</div>
+          ${optHtml('l')}${CFG.setup?CFG.setup.html(people.length+LB.length):''}
+        </div>
+        <div class="lob-pane ${prevTab==='invite'?'on':''}" data-lp="invite">${inviteBlock}</div>
+        <div class="lob-pane ${prevTab==='chat'?'on':''}" data-lp="chat">${chatBlock}</div>
+        <div class="lob-foot"><button class="tbtn pri" id="l-start" ${early?'disabled':''}>${early?'Chưa đến giờ hẹn':'Bắt đầu ván'}</button></div>
+      </div>`,1); lobbyBind(cv,cf); if(CFG.setup) CFG.setup.bind($('#tb-box'),people.length+LB.length,()=>{ if(CFG.setup.share) hostPresence(); lobby(); },()=>{ if(CFG.setup.share) hostPresence(); });
       botsBind('l-bots',()=>LB,L=>{ LB=L; ls.set(botKey(),JSON.stringify(LB.length?LB:botsLoad())); hostPresence(); lobby(); },{min:0,max:()=>Math.max(0,CFG.maxPlayers-people.length)});
       $$('#tb-box [data-kick]').forEach(x=>x.onclick=()=>askKick(x.dataset.kick,x.dataset.pn));
       $$('#tb-box [data-xfer]').forEach(x=>x.onclick=()=>askXfer(x.dataset.xfer,x.dataset.pn));
       $('#l-copy').onclick=e=>{ cpFx(e.currentTarget); copyTxt(`Vào chơi ${CFG.title} với mình nhé: ${inviteLink()}`,'Đã sao chép lời mời kèm link, dán vào Zalo/Messenger để gửi'); };
       $('#l-cpcode').onclick=e=>{ cpFx(e.currentTarget); copyTxt(CODE,'Đã sao chép mã phòng '+CODE); };
-      $('#l-start').onclick=()=>hostStart(); $('#l-leave').onclick=askLeave;
+      $('#l-start').onclick=()=>hostStart();
     } else {
-      box(`<div class="tb-lobby"></div><h2>Phòng ${esc(CODE)}</h2>${schBlock}${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. ${sch&&sch.at>Date.now()?'Đến giờ hẹn chủ phòng sẽ bắt đầu ván.':'Chờ chủ phòng bắt đầu…'}</p><div class="spin"></div>`:(sch&&sch.at?'<p class="sub" style="text-align:center">Chủ phòng chưa vào. Bạn cứ ở đây chờ, đến giờ hẹn chủ phòng vào là bắt đầu được.</p>':'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>')}
-        <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${gBots.length?botsHTML('l-botsro',gBots,{ro:1}):''}${(CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):''}${inviteBlock}${chatBlock}<div class="tb-grid"><button class="tbtn full" id="l-leave">Rời phòng</button></div>`,1);
-      $('#tb-box').firstElementChild&&$('#tb-box').classList.add('lob'); lobbyBind(cv,cf); $('#l-leave').onclick=askLeave;
+      box(`<div class="tb-lobby">
+        <div class="lob-hdr"><span class="lob-lb">Phòng</span><span class="lob-cd">${esc(CODE)}</span></div>
+        ${schBlock}${hostPeer()?`<p class="sub">Đã vào phòng của <b>${esc(clean(hostPeer().presence.name))}</b>. ${sch&&sch.at>Date.now()?'Đến giờ hẹn chủ phòng sẽ bắt đầu ván.':'Chờ chủ phòng bắt đầu…'}</p><div class="spin"></div>`:(sch&&sch.at?'<p class="sub" style="text-align:center">Chủ phòng chưa vào. Bạn cứ ở đây chờ, đến giờ hẹn chủ phòng vào là bắt đầu được.</p>':'<p class="warn" style="text-align:center">Chưa thấy chủ phòng. Kiểm tra lại mã phòng hoặc chờ chủ phòng mở lại.</p>')}
+        <div class="lob-tabs"><button data-lt="room" class="${prevTab==='room'?'on':''}">Phòng chơi</button><button data-lt="invite" class="${prevTab==='invite'?'on':''}">Mời bạn</button><button data-lt="chat" class="${prevTab==='chat'?'on':''}">Trò chuyện</button></div>
+        <div class="lob-pane ${prevTab==='room'?'on':''}" data-lp="room">
+          <label>Người trong phòng</label><div class="tb-people2">${ppl}</div>${gBots.length?botsHTML('l-botsro',gBots,{ro:1}):''}${(CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):''}
+        </div>
+        <div class="lob-pane ${prevTab==='invite'?'on':''}" data-lp="invite">${inviteBlock}</div>
+        <div class="lob-pane ${prevTab==='chat'?'on':''}" data-lp="chat">${chatBlock}</div>
+      </div>`,1);
+      $('#tb-box').firstElementChild&&$('#tb-box').classList.add('lob'); lobbyBind(cv,cf);
     }
   }
   function lobbyBind(cv,cf){ const P=window.PBG, b=$('#tb-box');
+    /* ===== tab switching ===== */
+    b.querySelectorAll('.lob-tabs button').forEach(tb=>tb.onclick=()=>{
+      const k=tb.dataset.lt; b.querySelectorAll('.lob-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.lt===k));
+      b.querySelectorAll('.lob-pane').forEach(x=>x.classList.toggle('on',x.dataset.lp===k));
+      if(k==='chat'){ const ls=b.querySelector('#l-chatls'); if(ls) ls.scrollTop=ls.scrollHeight; }
+    });
     b.querySelectorAll('[data-padd]').forEach(x=>x.onclick=()=>{ P&&P.addFriend(x.dataset.padd,{name:x.dataset.pn,av:x.dataset.pa}); x.disabled=true; x.textContent='Đã gửi'; });
     b.querySelectorAll('[data-pacc]').forEach(x=>x.onclick=()=>{ P&&P.acceptFriend(x.dataset.pacc); x.disabled=true; });
     b.querySelectorAll('[data-pprof]').forEach(x=>x.onclick=()=>P&&P.profile(x.dataset.pprof,{name:x.dataset.pn,av:x.dataset.pa}));
@@ -768,7 +832,6 @@ const Table = (()=>{
     const inv=$('#l-inv'); if(inv){ if(P&&P.renderInvite) P.renderInvite(inv); else inv.innerHTML='<div class="mute">Đang tải…</div>'; }
     renderChat(); const f=$('#l-chatf'); if(f){ const i=f.querySelector('input'); if(cv) i.value=cv; if(cf) i.focus({preventScroll:true}); f.onsubmit=e=>{ e.preventDefault(); const v=i.value; i.value=''; if(!chatSend(v)) i.value=v; else { const n=$('#l-chatf input'); if(n){ n.value=''; n.focus({preventScroll:true}); } } }; }
     b.querySelectorAll('.tb-lchat .qk button').forEach(x=>x.onclick=()=>chatSend(x.dataset.q));
-    /* danh sách mời + chat vừa được đổ vào nên khung mới đủ cao: đặt lại đúng chỗ đang cuộn (trước đó có thể bị hụt vài px → màn hình giật) */
     const hm=b.querySelector('.hr-main'); if(hm&&b._st&&hm.scrollTop!==b._st) hm.scrollTop=b._st; }
   function hostStart(){ optSave('l'); if(SCHED&&SCHED.at>Date.now()){ toast('Chưa đến giờ hẹn — còn '+fmtLeft(SCHED.at-Date.now())); return; }
     const gs=guests().slice(0, CFG.maxPlayers-1);
@@ -1057,7 +1120,8 @@ const Table = (()=>{
     ask:_s('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/>'),
     fs:_s('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
     fsx:_s('<path d="M9 4v5H4M15 9V4h5M15 20v-5h5M4 15h5v5"/>'),
-    leave:_s('<path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H21M18 8.5l3.5 3.5-3.5 3.5"/>')
+    leave:_s('<path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H21M18 8.5l3.5 3.5-3.5 3.5"/>'),
+    link:_s('<path d="M10 13.5a4 4 0 0 0 5.5.5l2.5-2.5a4 4 0 0 0-5.5-5.5L11 7.5"/><path d="M14 10.5a4 4 0 0 0-5.5-.5L6 12.5a4 4 0 0 0 5.5 5.5L13 16.5"/>')
   };
   function setTop(){ const on=MODE!=='local'; { const iv=$('#tb-invite'); if(iv) iv.style.display=(!on&&S)?'':'none'; } $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&MODE==='watcher'?'Đang xem':''; if(!on) $('#tb-chat').classList.remove('show'); }
 
