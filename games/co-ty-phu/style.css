@@ -79,22 +79,30 @@
 @keyframes tpsh2{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(.82);opacity:.32}}
 @keyframes tpsh2A{0%,100%{transform:scale(1);opacity:.5}60%{transform:scale(.72);opacity:.28}}
 @keyframes tpring{from{transform:scale(.86);opacity:.65}to{transform:scale(1.08);opacity:1}}
-/* xúc xắc 3D lăn trên sân tròn giữa công viên */
-.dice{position:absolute;left:1280px;top:824px;width:0;height:0}
-.td{position:absolute;width:0;height:0;animation:tdfall 2.1s cubic-bezier(.3,.6,.4,1) both}
-.td0{left:-66px;top:10px}.td1{left:62px;top:-12px;animation-delay:.07s}
-.tdi{position:absolute;left:-30px;top:-56px;width:60px;height:60px;transform-style:preserve-3d;transform:rotateX(-36deg) rotateY(45deg)}
-.tdc{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--a)) rotateZ(var(--b));animation:tdspin 2.1s cubic-bezier(.12,.62,.3,1) both}
-.td1 .tdc{animation-delay:.07s}
-.tf{position:absolute;inset:0;background:linear-gradient(135deg,#fffdf6,#f1e3c4);border-radius:11px;border:1px solid #cdb98f;box-shadow:inset 0 0 9px #c9b48a88;backface-visibility:hidden}
-.tf i{position:absolute;width:20%;height:20%;margin:-10% 0 0 -10%;border-radius:50%;background:#2a1a10;box-shadow:inset 0 2px 2px #0008}
-.tf i.r{background:#d2322d;width:30%;height:30%;margin:-15% 0 0 -15%}
+/* xúc xắc 3D lăn trên sân tròn giữa công viên: ném 0.3s, rơi/nảy/lăn 0.7s, dừng 0.3s, rồi hiện tổng */
+.dice{position:absolute;left:1280px;top:824px;width:0;height:0;z-index:30}
+.td{position:absolute;width:0;height:0;animation:tdfall 1.3s linear both}
+.td0{left:calc(-66px*var(--ds,1));top:calc(10px*var(--ds,1))}.td1{left:calc(62px*var(--ds,1));top:calc(-12px*var(--ds,1));animation-delay:.06s}
+.tdi{position:absolute;left:-30px;top:-56px;width:60px;height:60px;transform-style:preserve-3d;transform:rotateX(-36deg) rotateY(45deg) scale(var(--ds,1));transform-origin:30px 56px}
+.tdc{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--a)) rotateZ(var(--b));animation:tdspin 1.3s cubic-bezier(.12,.62,.3,1) both}
+.td1 .tdc{animation-delay:.06s;animation-duration:1.3s}
+.tf{position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,#fffef8,#f4e8cb 70%,#e6d4ac);border-radius:11px;border:1px solid #cdb98f;box-shadow:inset 0 0 9px #c9b48a88;backface-visibility:hidden}
+.tf i{position:absolute;width:20%;height:20%;margin:-10% 0 0 -10%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a3a2c,#1c120a);box-shadow:inset 0 3px 3px #000a,0 1px 0 #fff9}
+.tf i.r{background:radial-gradient(circle at 40% 35%,#f0554f,#a8140f);width:30%;height:30%;margin:-15% 0 0 -15%}
 .f1{transform:rotateX(90deg) translateZ(30px)}.f6{transform:rotateX(-90deg) translateZ(30px)}.f2{transform:translateZ(30px)}.f5{transform:rotateY(180deg) translateZ(30px)}.f3{transform:rotateY(90deg) translateZ(30px)}.f4{transform:rotateY(-90deg) translateZ(30px)}
-.tds{position:absolute;left:-40px;top:-16px;width:80px;height:40px;border-radius:50%;background:#000a;filter:blur(5px);animation:tdsh 2.1s both}
-.dice.still .td,.dice.still .tdc,.dice.still .tds{animation:none}
-@keyframes tdspin{0%{transform:rotateX(calc(var(--a) + 1260deg)) rotateZ(calc(var(--b) + 900deg))}100%{transform:rotateX(var(--a)) rotateZ(var(--b))}}
-@keyframes tdfall{0%{transform:translate(-460px,-330px)}30%{transform:translate(-190px,0)}45%{transform:translate(-110px,-84px)}62%{transform:translate(-44px,0)}74%{transform:translate(-18px,-30px)}86%{transform:translate(-4px,0)}93%{transform:translate(0,-8px)}100%{transform:none}}
-@keyframes tdsh{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:none}45%{opacity:.4;transform:scale(.7)}62%{opacity:1;transform:none}100%{opacity:1}}
+.tds{position:absolute;left:-40px;top:-16px;width:80px;height:40px;border-radius:50%;background:#000a;filter:blur(5px);animation:tdsh 1.3s both;scale:var(--ds,1)}
+.td1 .tds{animation-delay:.06s}
+.dice.still .td,.dice.still .tdc,.dice.still .tds,.dice.still .dtot{animation:none}
+@keyframes tdspin{0%{transform:rotateX(calc(var(--a) + 1080deg)) rotateZ(calc(var(--b) + 720deg))}100%{transform:rotateX(var(--a)) rotateZ(var(--b))}}
+/* 0-23% bay vòng cung, 23% chạm đất, nảy cao 2 lần rồi lăn nhẹ */
+@keyframes tdfall{0%{transform:translate(-420px,-300px);animation-timing-function:cubic-bezier(.3,.1,.6,1)}23%{transform:translate(-150px,0);animation-timing-function:cubic-bezier(.3,.6,.5,1)}42%{transform:translate(-80px,-70px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}58%{transform:translate(-36px,0);animation-timing-function:cubic-bezier(.3,.6,.5,1)}72%{transform:translate(-14px,-26px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}84%{transform:translate(-3px,0)}100%{transform:none}}
+@keyframes tdsh{0%{opacity:0;transform:scale(.3)}23%{opacity:1;transform:none}42%{opacity:.4;transform:scale(.6)}58%{opacity:1;transform:none}72%{opacity:.6;transform:scale(.8)}84%,100%{opacity:1;transform:none}}
+/* tổng điểm hiện trên xúc xắc, nằm đến khi tung lần sau */
+.dtot{position:absolute;left:0;top:calc(-74px*var(--ds,1) - 8px*var(--is,1));transform:translate(-50%,-100%);white-space:nowrap;text-align:center;padding:calc(5px*var(--is,1)) calc(16px*var(--is,1));border-radius:calc(14px*var(--is,1));background:linear-gradient(180deg,#3a0d16f2,#220810f2);border:calc(2px*var(--is,1)) solid #f3e1b0;box-shadow:0 calc(4px*var(--is,1)) calc(14px*var(--is,1)) #000a;color:#fff;animation:dtin .3s 1.3s both;pointer-events:none;z-index:6}
+.dtot b{display:block;font:800 calc(20px*var(--is,1))/1.15 'Be Vietnam Pro','Segoe UI',Arial,sans-serif;color:#fff3c9}
+.dtot small{display:block;font:700 calc(13px*var(--is,1))/1.2 'Be Vietnam Pro','Segoe UI',Arial,sans-serif;color:#f3e1b0;margin-top:2px}
+.dtot.dbl{border-color:#ffd24a;box-shadow:0 0 calc(18px*var(--is,1)) #ffd24a99,0 calc(4px*var(--is,1)) calc(14px*var(--is,1)) #000a}
+@keyframes dtin{from{opacity:0;transform:translate(-50%,-80%) scale(.8)}to{opacity:1;transform:translate(-50%,-100%)}}
 /* ---------- lớp giữa bàn: biển báo, bảng mua đất, lá bài ---------- */
 .mid{position:absolute;width:0;height:0;z-index:40}
 #bnr{position:absolute;left:0;top:calc(var(--s)*-665px);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;padding:4px 14px;border-radius:999px;font-weight:800;font-size:clamp(11px,1.3vw,14px);border-width:2px!important;color:#fff;border:3px solid #fff;box-shadow:0 8px 26px #000a;text-shadow:0 2px 0 #0005;z-index:5}
@@ -558,3 +566,6 @@ body[data-tpm="pt"] .tb-top #tb-more{display:inline-flex!important}
 :root:root:root .pb .pbh .nm{color:#fff;text-shadow:0 1px 2px #000a}
 :root:root:root .pb.turn{border-color:#f3e1b0;box-shadow:0 0 0 2px #f3e1b0aa,0 0 22px 4px #f3e1b080;animation:tpglow 1.6s ease-in-out infinite alternate}
 @keyframes tpglow{from{box-shadow:0 0 0 2px #f3e1b0aa,0 0 12px 2px #f3e1b055}to{box-shadow:0 0 0 2px #f3e1b0,0 0 26px 6px #f3e1b099}}
+
+body[data-tpm="pt"] .dice{--ds:2.3}
+body[data-tpm="ls"] .dice{--ds:1.6}
