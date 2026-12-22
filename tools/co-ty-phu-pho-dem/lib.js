@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export {THREE};
 /* ---- hằng số phép chiếu: dùng chung cho ảnh nền, ảnh nhà và giao diện game ---- */
-export const ELEV=36*Math.PI/180, K=108;
+export const ELEV=(+(new URLSearchParams(location.search).get('elev'))||36)*Math.PI/180, K=108;
 let seed=1;
 export const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
 export const setSeed=s=>{ seed=s*7919+13; };

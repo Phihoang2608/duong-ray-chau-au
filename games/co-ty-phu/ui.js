@@ -27,7 +27,7 @@ const TPUI=(()=>{
   const TC=i=>{ const g=cellGeo(i); return [g.x,g.z]; };
   const OUT=i=>i%10===0?[0,0]:(i<10?[0,1]:i<20?[-1,0]:i<30?[0,-1]:[1,0]);
   const tkOf=(S,o)=>S.tk?S.tk[o]:o%8;
-  const homeImg=(tk,n)=>`assets/pho/${PROJ[PM].hd}/c${tk}_l${n}.webp?v=12`;
+  const homeImg=(tk,n)=>`assets/pho/${PROJ[PM].hd}/c${tk}_l${n}.webp?v=13`;
   const tileImg=i=>`assets/tiles/${[5,15,25,35].includes(+i)?'station':i}.webp?v=16`;
   function rentNow(S,i){ const s=SQ[i], o=S.ow[i]; if(o<0) return ''; if(S.mg[i]) return 'T.C'; if(s.k==='p'){ const h=S.hs[i]||0; return h>0?s.rent[h]:(GR(S,o,s.g)?s.rent[0]*2:s.rent[0]); } if(s.k==='r'){ const n=[5,15,25,35].filter(k=>S.ow[k]===o).length; return 25*Math.pow(2,Math.max(0,n-1)); } return [12,28].filter(k=>S.ow[k]===o).length>1?'×10':'×4'; }
   const SYM={
