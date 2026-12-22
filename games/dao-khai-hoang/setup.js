@@ -103,23 +103,8 @@ const KHSET=(()=>{
   ${P}.lb:has(.khm) .lb-title{left:64px!important;right:14px!important;top:0!important;bottom:0!important;line-height:60px!important;font-size:21px!important}
   ${P}.lb:has(.khm) .lb-back{top:10px!important}
 `;
-  /* bộ màu chữ tối cho nền sáng: dùng ở sảnh chơi với máy và ở phòng online trên điện thoại (phòng online trên máy tính nền tối thì giữ màu cũ) */
-  const LIGHT=L=>`
-  ${L}.br-sec.khm{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}
-  ${L}.br-sec.khm.khm-edit-goal{margin-top:14px!important;padding-top:12px!important;border-top:1px solid var(--lb-line,#e6dfd2)!important}
-  ${L}.khm-lb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px!important;color:var(--lb-mut,#6b6259)!important;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.04em;text-transform:uppercase}
-  ${L}.khm-lb small{color:var(--lb-mut,#6b6259)!important;opacity:1;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none}
-  ${L}.khm-map{margin-top:0;border:1px solid var(--lb-line,#e6dfd2);border-radius:14px;box-shadow:none}
-  ${L}.khm-tip{color:var(--lb-ink,#2b221c)!important;background:var(--lb-soft,#f1ece2)!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  ${L}.khm-tip.bad{color:#a3241c!important;background:#fde9e6!important}
-  ${L}.khm-note{color:var(--lb-mut,#6b6259)!important;opacity:1}
-  /* giữ nguyên nút cam Xáo map và nút điểm đang chọn như cũ; các nút thường chỉ đổi chữ sang màu tối cho đọc được trên nền sáng */
-  ${L}.khm-act button:not(.rnd),${L}.khm-goal button:not(.on){background:rgba(60,40,20,.07)!important;color:var(--lb-ink,#2b221c)!important;border-color:rgba(60,40,20,.16)!important}
-  ${L}.khm-map .khm-hit.on{stroke:#fff}`;
-  const H=P.trim()+'.hero ';
-  const LBCSS=LBHEAD+LIGHT(L)+`@media (max-width:899.98px) and (min-height:480.02px),(max-width:559.98px){${LIGHT(H)}
-  ${H}.br-sec.khm.khv,${H}.br-sec.khm.khm-edit-map{margin-top:14px!important}${H}.khv .khm-lb{color:#6b6259!important}${H}.khv .khm-lb small b{color:#a3741a!important}}`;
-
+  /* màu nút và màu khung phần bản đồ giữ nguyên như cũ theo ý chủ web: không đổi màu gì ở đây */
+  const LBCSS=LBHEAD;
   function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS+COMPACT+LBCSS; document.head.appendChild(s); }
 
   function html(){ css(); const v=load();
