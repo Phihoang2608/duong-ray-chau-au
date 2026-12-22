@@ -930,6 +930,15 @@ const Table = (()=>{
     el.innerHTML=rows.map((x,k)=>`<span class="o${(S.ordDice?actNames.includes(x.name):act.includes(k))?' on':''}"><b>${k+1}</b>${esc(x.name)}</span>`).join('<i>›</i>');
     const t=document.querySelector('.tb-top'), bt=document.querySelector('.bgtools'); el.style.top=((bt&&(innerWidth<700||innerHeight<=520)?bt.getBoundingClientRect().bottom-1:(t?t.getBoundingClientRect().bottom:48))+4)+'px';
   }catch(e){} }
+  /* Thông báo đẩy "Đến lượt bạn": chủ phòng gửi khi một người thật (không phải mình) đã tới lượt quá 8 giây mà chưa đi.
+     Người đó đang nhìn màn hình thì máy họ tự bỏ qua (sw.js); máy chủ cũng chặn gửi dồn (45 giây/lần). */
+  const PT={};
+  function pushTurn(who,t){ const PB=window.PBG&&PBG.push; if(!PB||MODE!=='host'||!S||S.phase==='over'||LOBBY) return;
+    Object.keys(PT).forEach(k=>{ if(who.indexOf(+k)<0) delete PT[k]; });
+    for(const seat of who){ const p=S.seats[seat]; if(!p||p.bot||p.peer===MYPEER) continue; const e=PT[seat]=PT[seat]||{t:t,sent:0};
+      if(e.sent||t-e.t<8000) continue; e.sent=1;
+      let uid=p.uid||null; try{ const pr=PEERS.find(x=>x.peer===p.peer); if(pr&&pr.presence&&pr.presence.uid) uid=pr.presence.uid; }catch(x){}
+      if(uid) PB.send(uid,'turn',{title:CFG.title,code:CODE,link:CODE?inviteLink():''}); } }
   function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); CFG.render(S, ME, API); requestAnimationFrame(()=>{ keepIn(); fitLand(); }); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
     SFX.init(); if (!S) return false;
@@ -978,6 +987,7 @@ const Table = (()=>{
     if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>5000){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
     if (CFG.tick && CFG.tick(S,t)) ch=true;
     const who=CFG.whoActs(S)||[];
+    try{ pushTurn(who,t); }catch(e){}
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
       if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy())){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }
