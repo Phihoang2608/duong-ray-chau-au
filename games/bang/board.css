@@ -70,12 +70,19 @@ html.bgingame #tb-ord{display:none!important}
   padding:6px 7px calc(7px + env(safe-area-inset-bottom,0px));max-width:1500px;width:100%;margin:0 auto;box-sizing:border-box;zoom:1}
 .bgmain>*{flex:none;min-width:0}
 .bgside{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
-.bgtable{position:static;flex:1 1 auto;min-height:0;width:auto!important;height:auto!important;margin:0;
-  display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
+.bgtable{--sg:6px;--sc:3;position:static;flex:1 1 auto;min-height:0;width:auto!important;height:auto!important;margin:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--sg)}
+.bgtable>.bgseats.far{grid-row:1}
+.bgtable>.bgctr{grid-row:2}
+.bgtable>.bgseats.near{grid-row:3}
+.bgseats.far.empty{display:none}
 .bgtable .felt{display:none}
 
 /* --- lưới tay súng --- */
-.bgseats{display:grid;grid-template-columns:repeat(var(--sc,3),minmax(0,1fr));gap:6px;align-content:start}
+/* mọi thẻ rộng bằng nhau; hàng lẻ tự căn giữa, hàng dưới tách sang hai bên */
+.bgseats{display:flex;flex-wrap:wrap;justify-content:center;align-content:start;gap:var(--sg,6px)}
+.bgseats>.seat{flex:none;min-width:0;width:calc((100% - (var(--sc,3) - 1) * var(--sg,6px)) / var(--sc,3))}
+.bgseats.near{justify-content:space-between;flex-wrap:nowrap}
 .seat{position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;
   height:var(--sh,98px);padding:5px 6px;overflow:hidden;
   border-radius:7px;border:3px solid #6b3e1e;
@@ -240,7 +247,7 @@ html.bgingame #tb-ord{display:none!important}
 .bgbar.disc .msg{font-size:14px;background:rgba(120,20,5,.72)}
 
 /* ---------- 7. BẢNG CHỌN: tấm nhỏ dưới màn hình, không che bàn ---------- */
-@media (min-width:1000px) and (min-height:600px){.bgov{right:clamp(390px,calc(32vw + 10px),480px)}}
+@media (min-width:1000px) and (min-height:600px){.bgov{left:auto;right:0;width:calc(clamp(380px,32vw,470px) + 20px)}}
 .bgov{position:fixed;inset:auto 0 0 0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
   background:none;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));pointer-events:none}
 .bgov .box{pointer-events:auto;width:min(620px,100%);max-height:48dvh;overflow:auto;
@@ -271,7 +278,8 @@ html.bgingame #tb-ord{display:none!important}
 
 /* --- điện thoại dọc --- */
 @media (max-width:699px){
-  .bgseats{--sh:126px}
+  .bgtable{--sg:6px}
+  .bgseats{--sh:120px}
   .bgtools{padding:4px 8px;padding-top:calc(4px + env(safe-area-inset-top,0px))}
   .bgtools .ttl{font-size:15.5px;padding:2px 10px}
   .bgtools .tbi{width:34px;height:34px;border-radius:10px}
@@ -281,7 +289,7 @@ html.bgingame #tb-ord{display:none!important}
   .bgord .o b{width:15px;height:15px;font-size:10px}
   .bgord .tmr{height:25px;font-size:12.5px;padding:0 7px}
   .bgmain{gap:5px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))}
-  .bgctr .piles{--pw:52px}
+  .bgctr .piles{--pw:50px}
   .bgme .pt{width:42px;height:42px}
   .bgme .mn b{font-size:15px}
   .slot{width:40px;height:40px}
@@ -316,7 +324,7 @@ html.bgingame #tb-ord{display:none!important}
   .bgmain>.bgside{grid-column:2;grid-row:1/-1;min-height:0}
   .bgside>.bghand{margin-top:auto}
   .bgtable{row-gap:5px}
-  .bgseats{--sh:88px;--sc:3!important;gap:5px}
+  .bgseats{--sh:88px}
   .seat{padding:4px 5px;border-width:2px;border-radius:6px}
   .seat .pt{width:28px;height:28px}
   .seat .sn b{font-size:12px}
@@ -359,7 +367,8 @@ html.bgingame #tb-ord{display:none!important}
   .bgmain>.bgside{grid-column:2;grid-row:1/-1;min-height:0}
   .bgside>.bghand{margin-top:auto}
   .bgtable{grid-template-rows:auto auto;align-content:center;row-gap:14px}
-  .bgseats{--sh:152px;gap:9px}
+  .bgtable{--sg:9px;row-gap:12px}
+  .bgseats{--sh:152px}
   .seat .sst .st span{display:inline}
   .seat .sst .st{font-size:11px;padding:3px 7px}
 
@@ -482,3 +491,22 @@ html body #tb-modal .tb-panel .tbtn{font-family:"Times New Roman",serif!importan
   border:1.5px solid #8a5a2b!important;background:linear-gradient(180deg,#fff8e6,#eedcb4)!important;color:#4a220c!important;border-radius:999px!important;box-shadow:none!important}
 html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a8,#e8b84e 55%,#c48b22)!important;
   color:#3a2208!important;border-color:#8a5a14!important}
+
+/* ---------- bàn 7 người trên điện thoại: thẻ hẹp nên xếp dọc cho đủ chỗ tên ---------- */
+@media (max-width:699px){
+  .bgtable[data-n="6"] .bgseats{--sh:118px}
+  .bgtable[data-n="6"] .seat{padding:4px 4px;align-items:center}
+  .bgtable[data-n="6"] .seat .sx{flex-direction:column;gap:1px;width:100%;text-align:center}
+  .bgtable[data-n="6"] .seat .pt{width:28px;height:28px}
+  .bgtable[data-n="6"] .seat .sn{width:100%}
+  .bgtable[data-n="6"] .seat .sn b{font-size:11.5px}
+  .bgtable[data-n="6"] .seat .sn small{font-size:9.5px}
+  .bgtable[data-n="6"] .seat .rb{position:absolute;top:3px;right:3px;width:17px;height:17px}
+  .bgtable[data-n="6"] .seat .sm{justify-content:center;gap:3px}
+  .bgtable[data-n="6"] .seat .ch{height:16px;font-size:10px;padding:0 4px}
+  .bgtable[data-n="6"] .seat .ch .bgic{width:11px;height:11px}
+  .bgtable[data-n="6"] .seat .bglife i{width:5px;height:10px}
+  .bgtable[data-n="6"] .seat .seq{justify-content:center;width:100%}
+}
+/* chữ hiệu ứng nhỏ lại cho vừa thẻ hẹp */
+@media (max-width:699px){.bgdodget{font-size:24px}.bgbangt{font-size:34px!important}}
