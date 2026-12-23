@@ -518,7 +518,7 @@ const Table = (()=>{
     try{ navCss(); setTimeout(navTidy,600); setTimeout(navTidy,2500); }catch(e){}
     /* Menu ba chấm */
     const menuBtn=$('#tb-menubtn'), ddMenu=$('#tb-dd');
-    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); ddMenu.classList.toggle('open'); };
+    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} ddMenu.classList.toggle('open'); };
       document.addEventListener('click',e=>{ if(!e.target.closest('#tb-dd')&&!e.target.closest('#tb-menubtn')) ddMenu.classList.remove('open'); }); }
     /* Nút Home: hộp thoại xác nhận */
     const homeBtn=$('#tb-home');
@@ -1011,6 +1011,8 @@ ${N} .tb-top>h1{display:block!important;order:0!important;flex:0 1 auto!importan
 ${N} .tb-top>.sp{display:none!important}
 ${N} .tb-top>#tb-home,${N} .tb-top>#tb-menubtn{flex:none!important;width:36px!important;height:36px!important;display:inline-flex!important}
 ${N} .tb-top>#tb-menubtn{order:20!important;margin-left:0!important}
+${N} .tb-top>#tb-home svg,${N} .tb-top>#tb-menubtn svg{width:20px!important;height:20px!important}
+${N} .tb-top>#tb-home,${N} .tb-top>#tb-menubtn{padding:0!important;border-radius:50%!important;font-size:0!important}
 ${N} .tb-top>.code{order:19!important;flex:none!important}
 ${N} .tb-top>.code:empty{display:none!important}
 ${N} .tb-top #nv-ord{order:10!important;flex:1 1 0!important;min-width:0!important;height:30px;display:flex!important;align-items:center;justify-content:center;gap:5px;overflow:hidden;position:static!important;transform:none!important;background:none!important;border:0!important;padding:0!important;margin:0!important;pointer-events:none}
