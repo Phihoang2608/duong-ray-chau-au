@@ -490,7 +490,7 @@ body[data-tpm="ls"] .dice{--ds:1.6}
    nút góc nhìn, bảng quyết định và nhãn tên chỉ nằm trong khối này.
    ===================================================================== */
 /* ---- ô đất: vạch chia mảnh, chữ to rõ, số giá luôn giữa dải màu ---- */
-.c{outline:1px solid #6b4a2433;outline-offset:-.5px}
+#cells .c{outline:1px solid #6b4a2433;outline-offset:-.5px}
 :root:root:root .c .cn{font-size:30px;line-height:1.02;font-weight:800;letter-spacing:-.4px;color:#241407;text-shadow:none}
 :root:root:root .c .cp i{font-size:34px;letter-spacing:-.5px;color:#241407;text-shadow:0 0 3px #fffc,0 0 1px #fff}
 :root:root:root .s-b .cn{padding:30px 3px 48px}:root:root:root .s-t .cn{padding:48px 3px 30px}
@@ -615,9 +615,11 @@ body[data-tpm="pt"] #tb-ord{display:none!important}
 body[data-tpv="sq"] .ho .hi{scale:.8;transform-origin:50% 84%}
 body[data-tpv="dia"][data-tpm="pt"] .tvact{width:204px}
 .mid:has(#tvact:not(:empty)) .cdbk:has(.inl){display:none}
-.sh.bad .row.c:last-child{position:sticky;bottom:-13px;margin:0 -4px;padding:8px 0 10px;background:#fdf3dc}
+.tp .sh .row.c:last-child{position:sticky;bottom:calc(-12px - env(safe-area-inset-bottom,0px));margin:0 -4px;padding:8px 0 12px;z-index:1;background:#fdf3dc}
 :root:root:root .tp[data-m="ls"] .sl-bl2{bottom:92px}
 :root:root:root .tp[data-m="ls"] .tvc{max-width:236px;white-space:nowrap;font-size:11px}
 :root:root:root .tp[data-m="ls"] .dock{width:auto}.tp[data-m="ls"] .bar{width:176px}
 .tp[data-m="ls"] #tvact{top:4px}.tp[data-m="ls"] .tvact{width:200px;padding:7px}.tp[data-m="ls"] .bp img{width:54px;height:40px}.tp[data-m="ls"] .tvact .tvb .gb{height:34px}
 .tp[data-m="pt"] .pb .gjw{position:absolute;right:5px;top:4px}.tp[data-m="pt"] .pb .gjk{width:14px;height:14px}
+.tp[data-m="pt"] .ov .sh label{display:flex;align-items:center;gap:8px;margin:6px 0}.tp[data-m="pt"] .ov .lbl{margin:6px 0 3px}
+.tp .sh .row.c:last-child .gb{min-width:150px;height:42px}
