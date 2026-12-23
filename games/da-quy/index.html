@@ -40,14 +40,13 @@
 
 
 <style id="dq-sanh-toi">
-/* Các màn ngoài ván của Đá Quý (menu, vào phòng bằng mã, đang vào phòng) chạy nền nâu đen,
-   nhưng bộ chữ dùng chung của khung bàn chơi là tông sáng (--v-ink #1D2A4A, --v-slate #64728F),
-   nên tiêu đề, mô tả và hai nút phụ gần như chìm hẳn vào nền.
-   Chỉ nâng sáng chữ nằm trên nền tối. Phòng chờ (.lb) có nền kem sáng nên được loại trừ,
-   và hai nút Tạo phòng (cam) với Chơi với máy (trắng) giữ nguyên màu. */
-html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(h1,h2,h3){
+/* Các màn ngoài ván của Đá Quý chạy nền nâu đen, nhưng bộ chữ dùng chung của khung bàn chơi
+   là tông sáng (--v-ink #1D2A4A, --v-slate #64728F) nên tiêu đề, mô tả và hai nút phụ chìm hẳn.
+   Lưu ý: từ 861px trở lên, các màn phụ (vào phòng bằng mã, hẹn giờ) lại có thẻ nền TRẮNG,
+   nên chữ sáng chỉ được áp cho thẻ menu (.hero, luôn nền tối) và cho màn hẹp. */
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero :is(h1,h2,h3){
   color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important;background-image:none!important}
-html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(.sub,label,.mute,.tb-or,small){
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero :is(.sub,label,.mute,.tb-or,small){
   color:#cdb48c!important;-webkit-text-fill-color:#cdb48c!important}
 html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-go .tbtn.ghost{
   background:#3b1621!important;border:1px solid rgba(240,217,164,.36)!important;
@@ -58,17 +57,26 @@ html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-go .tbtn.ghost
 html body:not(.ingame) #dq-nav{display:none!important}
 html:root body:not(.ingame):not(:has(.lb)) header.tb-top :is(h1,.code,.code b){
   color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important}
-/* Trên điện thoại ảnh bìa bị ẩn nên màn menu chỉ còn chữ nằm lơ lửng giữa một mảng trống lớn,
-   và bong bóng chat ở góc dưới phải đè lên nút. Đưa ảnh bìa lên đầu thẻ để lấp mảng trống
-   và đẩy các nút lên cao hơn vùng bong bóng. */
+
 @media (max-width:860px){
-  /* Ô nhập ở các màn còn lại (vào phòng bằng mã, hẹn giờ) đang là nền trắng chói,
-     lạc hẳn với nền nâu đen chung quanh. */
-  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input,select,textarea){
+  /* Dưới 861px các màn phụ cũng có nền nâu đen, nên chữ phải sáng theo */
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(h1,h2,h3){
+    color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important;background-image:none!important}
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(.sub,label,.mute,.tb-or,small){
+    color:#cdb48c!important;-webkit-text-fill-color:#cdb48c!important}
+  /* Ô nhập trắng chói lạc hẳn với nền chung quanh. Ô giờ (type=time) giữ nguyên nền trắng
+     của nó vì không ghi đè được, nên cũng phải giữ nguyên màu chữ, nếu không sẽ mất chữ. */
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input:not([type=time]),select,textarea){
     background:#2b1018!important;border:1px solid rgba(240,217,164,.32)!important;
     color:#f3e6c8!important;-webkit-text-fill-color:#f3e6c8!important}
-  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input,textarea)::placeholder{
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input:not([type=time]),textarea)::placeholder{
     color:rgba(243,230,200,.45)!important}
+}
+
+/* Chỉ điện thoại dọc: ảnh bìa bị ẩn nên màn menu chỉ còn chữ lơ lửng giữa mảng trống lớn,
+   và bong bóng chat góc dưới phải đè lên nút. Từ 701px trở lên khung đã tự xếp hai cột
+   kèm ảnh riêng, thêm ảnh nữa sẽ cắt tiêu đề và đẩy nút rơi khỏi màn hình. */
+@media (max-width:700px){
   html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero{
     padding:0!important;border-radius:18px!important;overflow:hidden!important;
     border:1px solid rgba(240,217,164,.2)!important;
