@@ -81,3 +81,5 @@ body.covay .gright .tb-chat .cm b{color:#e6c25d}
 body.covay .gright .tb-chat .qk button{background:#1a1210;color:#f0dfa8;border-color:#5a4824}
 body.covay .gright .tb-chat form{border-top:1px solid #5a3a1c}
 body.covay .gright .tb-chat input{background:#14110c;color:#f3e6c0;border-color:#5a4824}
+/* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt trong #gstat */
+body.covay #tb-ord{display:none!important}

@@ -1008,7 +1008,9 @@ const Table = (()=>{
      Thứ tự lượt nằm NGAY TRONG thanh trên cùng (không nổi, không đè bàn chơi). Điện thoại dọc: xuống hàng thứ hai của chính thanh đó.
      Ô người chơi có bề rộng cố định theo số người — đổi lượt chỉ đổi màu, không đổi kích thước.
      CFG.order=false: game vai ẩn/không theo lượt thì không hiện. Nhiều người cùng đi một lúc: hiện chấm "đang chờ" thay cho số thứ tự. */
-  const NV_OFF={'ma-soi':1,'avalon':1,'nha-doc-tai':1,'dem-ninja':1,'lo-to':1,'bau-cua':1,'xoc-dia':1};
+  const NV_OFF={'ma-soi':1,'avalon':1,'nha-doc-tai':1,'dem-ninja':1,'lo-to':1,'bau-cua':1,'xoc-dia':1,
+    /* chủ web chốt 24/12: cờ vua, cờ tướng, cờ vây đã có thông tin lượt riêng nên không hiện thứ tự lượt */
+    'chess':1,'chess-3d':1,'co-tuong':1,'co-vay':1};
   function navCss(){ if(document.getElementById('nv-css')) return; const st=document.createElement('style'); st.id='nv-css';
     const N=':root:root:root:root:root body';
     st.textContent=`

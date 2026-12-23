@@ -39,6 +39,48 @@
 <link rel="manifest" href="../../manifest.json">
 
 
+<style id="dq-sanh-toi">
+/* Các màn ngoài ván của Đá Quý (menu, vào phòng bằng mã, đang vào phòng) chạy nền nâu đen,
+   nhưng bộ chữ dùng chung của khung bàn chơi là tông sáng (--v-ink #1D2A4A, --v-slate #64728F),
+   nên tiêu đề, mô tả và hai nút phụ gần như chìm hẳn vào nền.
+   Chỉ nâng sáng chữ nằm trên nền tối. Phòng chờ (.lb) có nền kem sáng nên được loại trừ,
+   và hai nút Tạo phòng (cam) với Chơi với máy (trắng) giữ nguyên màu. */
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(h1,h2,h3){
+  color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important;background-image:none!important}
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(.sub,label,.mute,.tb-or,small){
+  color:#cdb48c!important;-webkit-text-fill-color:#cdb48c!important}
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-go .tbtn.ghost{
+  background:#3b1621!important;border:1px solid rgba(240,217,164,.36)!important;
+  color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important}
+html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-go .tbtn.ghost:hover{
+  background:#4a1c2a!important;border-color:rgba(240,217,164,.6)!important}
+/* Thanh trên cùng đã có tên game, thanh riêng #dq-nav lặp lại tên lần nữa và đè lên nó */
+html body:not(.ingame) #dq-nav{display:none!important}
+html:root body:not(.ingame):not(:has(.lb)) header.tb-top :is(h1,.code,.code b){
+  color:#f0d9a4!important;-webkit-text-fill-color:#f0d9a4!important}
+/* Trên điện thoại ảnh bìa bị ẩn nên màn menu chỉ còn chữ nằm lơ lửng giữa một mảng trống lớn,
+   và bong bóng chat ở góc dưới phải đè lên nút. Đưa ảnh bìa lên đầu thẻ để lấp mảng trống
+   và đẩy các nút lên cao hơn vùng bong bóng. */
+@media (max-width:860px){
+  /* Ô nhập ở các màn còn lại (vào phòng bằng mã, hẹn giờ) đang là nền trắng chói,
+     lạc hẳn với nền nâu đen chung quanh. */
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input,select,textarea){
+    background:#2b1018!important;border:1px solid rgba(240,217,164,.32)!important;
+    color:#f3e6c8!important;-webkit-text-fill-color:#f3e6c8!important}
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box :is(input,textarea)::placeholder{
+    color:rgba(243,230,200,.45)!important}
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero{
+    padding:0!important;border-radius:18px!important;overflow:hidden!important;
+    border:1px solid rgba(240,217,164,.2)!important;
+    background:linear-gradient(180deg,#3a1219,#280d13)!important;
+    box-shadow:0 14px 40px rgba(0,0,0,.45)!important}
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-main{padding:0 16px 18px!important}
+  html body:not(.ingame):not(:has(.lb)) #tb-screen #tb-box.hero .hr-main::before{
+    content:'';display:block;height:166px;margin:0 -16px 15px;
+    background:url(assets/cover-16x9.jpg) center 42%/cover no-repeat;
+    box-shadow:inset 0 -70px 55px -32px #280d13}
+}
+</style>
 </head>
 <body>
 <h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Thương Nhân Đá Quý – board game buôn đá quý online</h1>
@@ -1590,7 +1632,8 @@ html body.ingame #dq-nav #dq-options{background:#3a121a!important;border:1px sol
 html body.ingame #dq-nav #dq-options button{border:0!important;background:transparent!important;color:#f8e3ae!important;font:500 15px system-ui!important}
 html body.ingame #dq-nav #dq-options button:hover,html body.ingame #dq-nav #dq-options button:focus-visible,html body.ingame #dq-nav button[aria-expanded=true]{background:#6b2632!important;color:#ffe2a0!important}
 html body.ingame:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,body.ingame .hr-main:has(#m-create))>h2{display:block!important}
-body.ingame #tb-box .dq-switch{display:none!important}
+/* Ẩn tab riêng .dq-switch — dùng tab chung .lob-tabs từ core */
+body.ingame .dq-switch,body.ingame #tb-box .dq-switch{display:none!important}
 body.ingame #dq{position:relative}
 body.ingame #dq{background:#2a0d15!important}
 body.ingame #dq::before{opacity:.3!important;filter:blur(1.2px)!important;inset:0!important}

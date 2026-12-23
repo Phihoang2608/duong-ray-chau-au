@@ -125,3 +125,6 @@ body.chess{background:
 .chnote.chk{border-color:#c0392b;border-left:5px solid #ff5a4d;background:linear-gradient(135deg,rgba(100,18,18,.97),rgba(38,6,6,.97));box-shadow:0 0 0 1px rgba(255,90,77,.5),0 0 26px rgba(255,60,50,.4)}
 .chnote.chk b{font-size:21px;color:#ff9d92;animation:chpulse 1s ease-in-out 4}
 @keyframes chnin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+/* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt riêng */
+body.chess #tb-ord{display:none!important}

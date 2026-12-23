@@ -153,3 +153,6 @@ body.xq{background:
 .cci{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:-8px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fffaf0,#e4c07c);box-shadow:0 1px 3px rgba(0,0,0,.6),inset 0 0 0 2px #8a5a22;font:15px "KaiTi","STKaiti","Noto Serif CJK SC","SimSun",serif;line-height:1;width:auto;min-width:26px;padding:0 3px;border-radius:13px}
 .cci.r{color:#b3171b}.cci.b{color:#15110d}
 .chcap{padding-right:9px}
+
+/* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt riêng */
+body.xq #tb-ord{display:none!important}
