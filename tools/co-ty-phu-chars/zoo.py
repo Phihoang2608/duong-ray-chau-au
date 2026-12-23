@@ -13,20 +13,30 @@ def hex2lin(h):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple((v/12.92) if v <= .04045 else ((v+.055)/1.055)**2.4 for v in c)
 
+def boost(h, sk=1.55, vk=.93):
+    """màu áo bị ánh sáng làm nhạt khi render: tăng bão hoà, giảm sáng để lên hình trùng màu nhà"""
+    import colorsys
+    r,g,b=[int(h[i:i+2],16)/255 for i in (1,3,5)]; hh,ss,vv=colorsys.rgb_to_hsv(r,g,b); ss=min(1,ss*sk); vv=vv*vk
+    r,g,b=colorsys.hsv_to_rgb(hh,ss,vv); return '#%02x%02x%02x'%(int(r*255),int(g*255),int(b*255))
+
 class B:
     """bộ dựng một nhân vật"""
     def __init__(self, name, col):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        self.name = name; self.col = col; self.mats = {}; self.parts = []
+        SK={'tho':2.1,'hamster':2.0,'cho':1.25,'gau':1.2,'meo':1.8,'gautruc':1.7,'cao':1.6,'canhcut':1.55}
+        self.name = name; self.col = dict(col); self.col['vest'] = boost(col['vest'], SK.get(name,1.55)); self.mats = {}; self.parts = []
         bpy.context.scene.render.fps = 24
     # --- vật liệu ---
     def mat(self, key):
         if key in self.mats: return self.mats[key]
         m = bpy.data.materials.new(key); m.use_nodes = True
         b = m.node_tree.nodes['Principled BSDF']
-        b.inputs['Base Color'].default_value = (*hex2lin(self.col[key]), 1); b.inputs['Roughness'].default_value = .78; b.inputs['Specular IOR Level'].default_value = .22
+        b.inputs['Base Color'].default_value = (*hex2lin(self.col[key]), 1); b.inputs['Roughness'].default_value = .9 if key=='vest' else .78; b.inputs['Specular IOR Level'].default_value = .12 if key=='vest' else .22
         self.mats[key] = m; return m
+    LB=.06; LH=.10   # nâng thân / nâng đầu để chân dài, đứng thẳng (không còn cảm giác ngồi)
     def add(self, o, bone, key, subsurf=1):
+        dz = 0 if bone.startswith('leg') else (self.LH if (bone=='head' or bone.startswith('ear')) else self.LB)
+        o.location = (o.location.x, o.location.y, o.location.z + dz)
         o.data.materials.append(self.mat(key))
         for p in o.data.polygons: p.use_smooth = True
         if subsurf:
@@ -94,8 +104,8 @@ class B:
         for sx, side in ((-1,'L'), (1,'R')):
             self.add(self.cap((sx*(bs[0]-.03),0,.76), (sx*(bs[0]+.13),-.06,.50), .065, .06), 'arm.'+side, sl)
             self.add(self.sph((sx*(bs[0]+.13),-.06,.49), .075), 'arm.'+side, ac)
-            self.add(self.cap((sx*.12,0,.34), (sx*.13,-.02,.10), .085, .08), 'leg.'+side, lc)
-            if feet: self.add(self.sph((sx*.13,-.06,.07), 1, (.095,.13,.07)), 'leg.'+side, shoe)
+            self.add(self.cap((sx*.12,0,.34+self.LB), (sx*.13,-.01,.10), .088, .08), 'leg.'+side, lc)
+            if feet: self.add(self.sph((sx*.13,-.025,.06), 1, (.085,.105,.06)), 'leg.'+side, shoe)
     def bowtie(self, key='bow', z=.84, y=-.295):
         for sx in (-1, 1): self.add(self.cone((sx*.055,y,z), .045, .09, (0, sx*math.pi/2, 0)), 'spine', key)
         self.add(self.sph((0,y-.005,z), .028), 'spine', key, subsurf=0)
@@ -132,12 +142,13 @@ class B:
         root = eb[0]; root.name = 'root'; root.head = (0,0,0); root.tail = (0,.15,0)
         def bone(name, h, t, parent):
             b = eb.new(name); b.head = h; b.tail = t; b.parent = eb[parent]; return b
-        bone('hips', (0,0,.33), (0,0,.45), 'root'); bone('spine', (0,0,.45), (0,0,.85), 'hips'); bone('head', (0,0,.85), (0,0,1.40), 'spine')
-        bone('ear.L', *earL, 'head'); bone('ear.R', *earR, 'head')
+        LB, LH = self.LB, self.LH; up = lambda p, d: (p[0], p[1], p[2]+d)
+        bone('hips', (0,0,.33+LB), (0,0,.45+LB), 'root'); bone('spine', (0,0,.45+LB), (0,0,.85+LB), 'hips'); bone('head', (0,0,.85+LB), (0,0,1.40+LH), 'spine')
+        bone('ear.L', up(earL[0],LH), up(earL[1],LH), 'head'); bone('ear.R', up(earR[0],LH), up(earR[1],LH), 'head')
         for sx, side in ((-1,'L'), (1,'R')):
-            bone('arm.'+side, (sx*.24,0,.76), (sx*.40,-.06,.49), 'spine'); bone('leg.'+side, (sx*.12,0,.34), (sx*.13,-.03,.06), 'hips')
+            bone('arm.'+side, (sx*.24,0,.76+LB), (sx*.40,-.06,.49+LB), 'spine'); bone('leg.'+side, (sx*.12,0,.34+LB), (sx*.13,-.02,.06), 'hips')
         tp = tail or [(0,.22,.38),(0,.3,.45),(0,.34,.55),(0,.36,.62)]
-        for i in range(3): bone('tail%d'%i, tp[i], tp[i+1], 'hips' if i==0 else 'tail%d'%(i-1))
+        for i in range(3): bone('tail%d'%i, up(tp[i],LB), up(tp[i+1],LB), 'hips' if i==0 else 'tail%d'%(i-1))
         bpy.ops.object.mode_set(mode='OBJECT')
         bpy.ops.object.select_all(action='DESELECT')
         for o, b in self.parts:
@@ -210,6 +221,7 @@ class B:
 
     # --- xuất + render ---
     def export(self):
+        if self.name == 'tho': self.arm.scale = (1.15,1.15,1.15)
         bpy.ops.object.select_all(action='DESELECT'); self.arm.select_set(True); self.mesh.select_set(True)
         lv = [(m, m.levels) for m in self.mesh.modifiers if m.type == 'SUBSURF']
         for m, l in lv: m.levels = 0
@@ -225,7 +237,9 @@ class B:
         bpy.ops.object.light_add(type='SUN', location=(-3,3,6)); sun = bpy.context.object; sun.data.energy = 3.0; sun.data.angle = math.radians(12); sun.rotation_euler = Euler((math.radians(40), math.radians(-25), math.radians(140)))
         bpy.ops.object.light_add(type='AREA', location=(3,-4,3)); fill = bpy.context.object; fill.data.energy = 250; fill.data.size = 4; fill.rotation_euler = Euler((math.radians(55),0,math.radians(35)))
         bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam; cam.data.lens = 60
-        self.arm.animation_data.action = None; self.clear(); sc.frame_set(0)
+        self.arm.animation_data.action = None
+        for tr in self.arm.animation_data.nla_tracks: tr.mute = True
+        self.clear(); sc.frame_set(0)
         for tag, az, el, dist in views:
             a = math.radians(az); e = math.radians(el)
             cam.location = (dist*C_(e)*S_(a), -dist*C_(e)*C_(a), .75+dist*S_(e)); cam.rotation_euler = (Vector((0,0,.75)) - Vector(cam.location)).to_track_quat('-Z','Y').to_euler()
@@ -233,7 +247,7 @@ class B:
 
 # ===================== 8 NHÂN VẬT =====================
 def meo():
-    b = B('meo', dict(fur='#e58f33', fur2='#f4c98f', cream='#fff1dc', vest='#223564', shirt='#f7f3ea', bow='#f3c43a', hat='#2a2b38', hatband='#f3c43a', eye='#ffffff', pupil='#2a1d16', nose='#e2708a', inner='#f0a1a8', button='#f3c43a', shoe='#3a2f2a', stripe='#c86f27', mouth='#5a3a2a', whisk='#f9f1e4'))
+    b = B('meo', dict(fur='#efa24d', fur2='#f6cf9a', cream='#fff1dc', vest='#ED8B35', shirt='#f7f3ea', bow='#223564', hat='#2a2b38', hatband='#f3c43a', eye='#ffffff', pupil='#2a1d16', nose='#e2708a', inner='#f0a1a8', button='#f3c43a', shoe='#3a2f2a', stripe='#c86f27', mouth='#5a3a2a', whisk='#f9f1e4'))
     b.body(); b.bowtie(); b.buttons()
     b.add(b.sph((0,0,1.05), 1, (.37,.33,.31), seg=24, ring=16), 'head', 'fur')
     for sx in (-1,1):
@@ -253,7 +267,7 @@ def meo():
     b.rig(tail=tp, earL=((-.25,0,1.3),(-.33,0,1.55)), earR=((.25,0,1.3),(.33,0,1.55))); b.animations(); return b
 
 def cho():
-    b = B('cho', dict(fur='#d9a35c', cream='#f6e6c9', vest='#6b4423', shirt='#f7f3ea', tie='#2f6fb5', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#b97b45', button='#e8c98a', shoe='#3a2f2a', case='#8a5a2b', caseb='#e8c98a', tongue='#e87a8a', brow='#b8803f'))
+    b = B('cho', dict(fur='#d9a35c', cream='#f6e6c9', vest='#367BC9', shirt='#f7f3ea', tie='#f3c43a', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#b97b45', button='#e8c98a', shoe='#3a2f2a', case='#8a5a2b', caseb='#e8c98a', tongue='#e87a8a', brow='#b8803f'))
     b.body(outfit='vest'); b.tie(); b.buttons(zs=(.6,.52))
     b.add(b.sph((0,0,1.05), 1, (.36,.33,.32), seg=24, ring=16), 'head', 'fur')
     b.add(b.sph((0,-.27,.98), 1, (.17,.12,.12)), 'head', 'cream')                       # mõm to
@@ -270,7 +284,7 @@ def cho():
     b.rig(tail=tp, earL=((-.3,0,1.25),(-.38,0,.95)), earR=((.3,0,1.25),(.38,0,.95))); b.animations(earflop=True); return b
 
 def tho():
-    b = B('tho', dict(fur='#fbf7f2', cream='#fbf7f2', vest='#f2a6c0', shirt='#ffffff', bow='#e2628e', eye='#ffffff', pupil='#3a2a3a', nose='#f08aa6', inner='#f7c3d2', shoe='#d96b8f', teeth='#ffffff', mouth='#9a5d6a'))
+    b = B('tho', dict(fur='#fbf7f2', cream='#fbf7f2', vest='#ED82AE', shirt='#ffffff', bow='#e2628e', eye='#ffffff', pupil='#3a2a3a', nose='#f08aa6', inner='#f7c3d2', shoe='#d96b8f', teeth='#ffffff', mouth='#9a5d6a'))
     b.body(outfit='dress', sleeve='vest', shoe='shoe', bodyscale=(.26,.23,.30))
     b.add(b.sph((0,0,1.05), 1, (.35,.32,.32), seg=24, ring=16), 'head', 'fur')
     for sx in (-1,1): b.add(b.sph((sx*.055,-.30,.985), 1, (.075,.06,.06)), 'head', 'cream')
@@ -288,7 +302,7 @@ def tho():
     b.rig(earL=((-.14,0,1.3),(-.16,0,1.8)), earR=((.14,0,1.3),(.16,0,1.8))); b.animations(hop=True, earflop=True); return b
 
 def gau():
-    b = B('gau', dict(fur='#8b5a3c', cream='#d9b48c', vest='#23242b', shirt='#f7f3ea', tie='#2f8a4c', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#b07a55', button='#c9a86a', shoe='#2a2320', glass='#3b2f2a', lid='#8b5a3c'))
+    b = B('gau', dict(fur='#8b5a3c', cream='#d9b48c', vest='#39895B', shirt='#f7f3ea', tie='#f3c43a', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#b07a55', button='#c9a86a', shoe='#2a2320', glass='#3b2f2a', lid='#8b5a3c'))
     b.body(outfit='vest', bodyscale=(.29,.26,.32)); b.tie(); b.buttons(zs=(.6,.52), key='button')
     b.add(b.sph((0,0,1.05), 1, (.37,.34,.33), seg=24, ring=16), 'head', 'fur')
     b.add(b.sph((0,-.28,.985), 1, (.15,.1,.11)), 'head', 'cream'); b.add(b.sph((0,-.385,1.02), 1, (.05,.03,.04)), 'head', 'nose', subsurf=0)
@@ -302,7 +316,7 @@ def gau():
     b.rig(earL=((-.27,0,1.3),(-.3,0,1.5)), earR=((.27,0,1.3),(.3,0,1.5))); b.animations(heavy=True); return b
 
 def cao():
-    b = B('cao', dict(fur='#e3762f', cream='#fff3e4', vest='#7a1f2b', shirt='#fff3e4', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#2b2320', shoe='#2b2320', bag='#d9b26a', bagk='#8a6a2a', coin='#f3c43a', stripe='#c25d1c'))
+    b = B('cao', dict(fur='#e3762f', cream='#fff3e4', vest='#D84945', shirt='#fff3e4', eye='#ffffff', pupil='#2a1d16', nose='#2b2320', inner='#2b2320', shoe='#2b2320', bag='#d9b26a', bagk='#8a6a2a', coin='#f3c43a', stripe='#c25d1c'))
     b.body(outfit='coat', belly='cream', armcol='cream')
     b.add(b.sph((0,0,1.05), 1, (.36,.33,.31), seg=24, ring=16), 'head', 'fur')
     for sx in (-1,1): b.add(b.sph((sx*.2,-.18,.98), 1, (.17,.12,.12)), 'head', 'cream')       # má trắng
@@ -321,7 +335,7 @@ def cao():
     b.rig(tail=tp, earL=((-.26,0,1.32),(-.34,0,1.58)), earR=((.26,0,1.32),(.34,0,1.58))); b.animations(); return b
 
 def gautruc():
-    b = B('gautruc', dict(fur='#f7f5f0', black='#2a2a30', cream='#f7f5f0', vest='#2fa9a0', shirt='#f7f5f0', eye='#ffffff', pupil='#1a1a1e', nose='#2a2a30', inner='#2a2a30', shoe='#2a2a30', fan='#f2d9a6', fanr='#c94c4c', button='#f3c43a'))
+    b = B('gautruc', dict(fur='#f7f5f0', black='#2a2a30', cream='#f7f5f0', vest='#26AA9C', shirt='#f7f5f0', eye='#ffffff', pupil='#1a1a1e', nose='#2a2a30', inner='#2a2a30', shoe='#2a2a30', fan='#f2d9a6', fanr='#c94c4c', button='#f3c43a'))
     b.body(outfit='shirt', belly=None, sleeve='black', armcol='black', legcol='black', shoe='black'); b.buttons(zs=(.68,.6,.52), y=-.285)
     b.add(b.sph((0,0,1.05), 1, (.37,.34,.32), seg=24, ring=16), 'head', 'fur')
     for sx in (-1,1):
@@ -335,7 +349,7 @@ def gautruc():
     b.rig(earL=((-.27,0,1.3),(-.3,0,1.5)), earR=((.27,0,1.3),(.3,0,1.5))); b.animations(heavy=True); return b
 
 def hamster():
-    b = B('hamster', dict(fur='#e7b36a', cream='#fff2d6', vest='#f0b429', shirt='#fff2d6', eye='#ffffff', pupil='#2a1d16', nose='#e2708a', inner='#f0a1a8', shoe='#c98a2e', coin='#f3c43a', coind='#c9931a', whisk='#fff2d6'))
+    b = B('hamster', dict(fur='#e7b36a', cream='#fff2d6', vest='#E9B82E', shirt='#fff2d6', eye='#ffffff', pupil='#2a1d16', nose='#e2708a', inner='#f0a1a8', shoe='#c98a2e', coin='#f3c43a', coind='#c9931a', whisk='#fff2d6'))
     b.body(outfit='onesie', bodyscale=(.30,.27,.30), shoe='shoe')
     b.add(b.sph((0,0,1.02), 1, (.38,.35,.31), seg=24, ring=16), 'head', 'fur')
     for sx in (-1,1):
@@ -351,7 +365,7 @@ def hamster():
     b.rig(earL=((-.22,0,1.25),(-.26,0,1.4)), earR=((.22,0,1.25),(.26,0,1.4))); b.animations(); return b
 
 def canhcut():
-    b = B('canhcut', dict(fur='#2a2d3a', cream='#f7f5f0', vest='#2a2d3a', shirt='#f7f5f0', bow='#d93a3a', eye='#ffffff', pupil='#1a1a1e', beak='#f0932b', shoe='#f0932b', button='#2a2d3a', inner='#f7f5f0'))
+    b = B('canhcut', dict(fur='#2a2d3a', cream='#f7f5f0', vest='#8054C7', shirt='#f7f5f0', bow='#f3c43a', eye='#ffffff', pupil='#1a1a1e', beak='#f0932b', shoe='#f0932b', button='#2a2d3a', inner='#f7f5f0'))
     b.body(outfit='tuxedo', belly=None, sleeve='fur', armcol='fur', legcol='fur', shoe='shoe', bodyscale=(.27,.25,.32)); b.add(b.sph((0,-.1,.57), 1, (.21,.22,.28)), 'spine', 'shirt'); b.bowtie(z=.77, y=-.31)
     b.add(b.sph((0,0,1.06), 1, (.34,.32,.32), seg=24, ring=16), 'head', 'fur')
     b.add(b.sph((0,-.17,1.04), 1, (.3,.2,.28)), 'head', 'cream')                                # mặt trắng
@@ -363,21 +377,84 @@ def canhcut():
     b.rig(earL=((-.1,0,1.3),(-.1,0,1.45)), earR=((.1,0,1.3),(.1,0,1.45))); b.animations(waddle=True); return b
 
 def portrait(b):
+    if b.name == 'tho': b.arm.scale = (1.15,1.15,1.15)
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.use_denoising = False; sc.cycles.device = 'CPU'
     sc.render.resolution_x = 480; sc.render.resolution_y = 736; sc.render.film_transparent = True
     w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs['Color'].default_value = (.85,.9,.95,1); w.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
     bpy.ops.object.light_add(type='SUN', location=(-3,3,6)); sun = bpy.context.object; sun.data.energy = 3.2; sun.data.angle = math.radians(12); sun.rotation_euler = Euler((math.radians(40), math.radians(-25), math.radians(140)))
     bpy.ops.object.light_add(type='AREA', location=(3,-4,3)); fill = bpy.context.object; fill.data.energy = 300; fill.data.size = 4; fill.rotation_euler = Euler((math.radians(55),0,math.radians(35)))
     bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam; cam.data.lens = 75
-    b.arm.animation_data.action = None; b.clear(); sc.frame_set(0)
+    b.arm.animation_data.action = None
+    for tr in b.arm.animation_data.nla_tracks: tr.mute = True
+    b.clear(); sc.frame_set(0)
     a = math.radians(22); e = math.radians(10); dist = 4.6
     cam.location = (dist*C_(e)*S_(a), -dist*C_(e)*C_(a), .78+dist*S_(e)); cam.rotation_euler = (Vector((0,0,.78)) - Vector(cam.location)).to_track_quat('-Z','Y').to_euler()
     sc.render.filepath = OUT+'/p_'+b.name+'.png'; bpy.ops.render.render(write_still=True)
+
+def face(b):
+    """ảnh khuôn mặt cho thẻ người chơi: đúng mô hình trên bàn, chỉ giữ phần đầu, hơi nghiêng cho sinh động"""
+    import bmesh
+    if b.name=='tho': pass
+    sc = bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=64; sc.cycles.use_denoising=False; sc.cycles.device='CPU'
+    sc.render.resolution_x=320; sc.render.resolution_y=320; sc.render.film_transparent=True
+    w=bpy.data.worlds.new('W'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs['Color'].default_value=(.9,.93,.97,1); w.node_tree.nodes['Background'].inputs['Strength'].default_value=.62
+    bpy.ops.object.light_add(type='SUN', location=(-3,3,6)); sun=bpy.context.object; sun.data.energy=2.3; sun.data.angle=math.radians(14); sun.rotation_euler=Euler((math.radians(48),math.radians(-18),math.radians(-20)))
+    bpy.ops.object.light_add(type='AREA', location=(2.2,-3.4,2.2)); fill=bpy.context.object; fill.data.energy=45; fill.data.size=3; fill.rotation_euler=Euler((math.radians(65),0,math.radians(33)))
+    b.arm.animation_data.action=None
+    for tr in b.arm.animation_data.nla_tracks: tr.mute=True
+    b.clear(); sc.frame_set(0)
+    lo=[9,9,9]; hi=[-9,-9,-9]
+    for o in [o for o in sc.objects if o.type=='MESH']:
+        keep={g.index for g in o.vertex_groups if g.name=='head' or g.name.startswith('ear')}
+        bm=bmesh.new(); bm.from_mesh(o.data); dl=bm.verts.layers.deform.verify()
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not any(i in keep and wt>.5 for i,wt in v[dl].items())], context='VERTS')
+        for v in bm.verts:
+            p=o.matrix_world@v.co
+            for i in range(3): lo[i]=min(lo[i],p[i]); hi[i]=max(hi[i],p[i])
+        bm.to_mesh(o.data); bm.free()
+    print('BB',b.name,[round(x,2) for x in lo+hi])
+    # nụ cười: dán sát bề mặt mõm (chỉ có ở ảnh avatar, không đổi quân cờ)
+    L=b.LH; dg=bpy.context.evaluated_depsgraph_get(); dg.update()
+    def surf(x,z):
+        ok,p,*_=sc.ray_cast(dg,Vector((x,-2,z+L)),Vector((0,1,0))); return (x,(p.y if ok else -.3)-.004,z+L)
+    def mat(h,r=.5):
+        m=bpy.data.materials.new('s'); m.use_nodes=True; q=m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value=hex2lin(h) if len(hex2lin(h))==4 else (*hex2lin(h),1); q.inputs['Roughness'].default_value=r; return m
+    def sheet(zc,w,d,h,off=0,lo=0.):
+        N=16;M=6;vs=[];fs=[]
+        for a in range(N+1):
+            t=-1+2*a/N; zt=zc+.28*d*t*t; zb=zc-d*(1-t*t)*.98+.28*d*t*t
+            for c in range(M+1):
+                u=lo+(1-lo)*c/M; x,y,z=surf(w*t,zt+(zb-zt)*u); vs.append((x,y-off,z))
+        for a in range(N):
+            for c in range(M): k=a*(M+1)+c; fs.append((k,k+1,k+M+2,k+M+1))
+        me=bpy.data.meshes.new('m'); me.from_pydata(vs,[],fs); ob=bpy.data.objects.new('m',me); sc.collection.objects.link(ob); me.materials.append(mat(h))
+    def arc(zc,w,d,h,r=.0055):
+        cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.use_fill_caps=True; sp=cu.splines.new('POLY'); sp.points.add(20)
+        for a in range(21): t=-1+a/10; sp.points[a].co=(*surf(w*t,zc-d*(1-t*t)),1)
+        ob=bpy.data.objects.new('c',cu); sc.collection.objects.link(ob); cu.materials.append(mat(h))
+    MO={'gau':(.952,.055,.05),'cao':(.935,.055,.045),'gautruc':(.945,.05,.045),'hamster':(.945,.038,.042),'cho':(.955,.062,.055)}
+    if b.name=='cho':
+        for o in [o for o in sc.objects if o.type=='MESH']:
+            ks=[k for k,m in enumerate(o.data.materials) if m and 'tongue' in m.name]
+            if ks:
+                bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index in ks],context='FACES'); bm.to_mesh(o.data); bm.free()
+        dg=bpy.context.evaluated_depsgraph_get(); dg.update()
+    if b.name in MO:
+        zc,w,d=MO[b.name]; sheet(zc,w,d,'#7a2430'); sheet(zc,w*.72,d*.9,'#f0808a',off=.004,lo=.52)
+    if b.name=='tho': arc(.968,.05,.016,'#9a5d6a')
+    sc.view_settings.view_transform='Standard'
+    bpy.ops.object.camera_add(); cam=bpy.context.object; sc.camera=cam; cam.data.lens=95
+    # khung: khuôn mặt chiếm gần hết hình tròn
+    zc,d={'meo':(1.20,2.62),'cho':(1.155,2.55),'tho':(1.27,2.78),'gau':(1.185,2.55),'cao':(1.21,2.62),'gautruc':(1.185,2.55),'hamster':(1.13,2.62),'canhcut':(1.16,2.35)}[b.name]
+    a=math.radians(11); e=math.radians(4)
+    cam.location=(d*C_(e)*S_(a),-d*C_(e)*C_(a),zc+d*S_(e)); q=(Vector((0,0,zc))-Vector(cam.location)).to_track_quat('-Z','Y'); cam.rotation_euler=(q@Euler((0,0,math.radians(-5))).to_quaternion()).to_euler()
+    sc.render.filepath='/tmp/face/f_'+b.name+'.png'; bpy.ops.render.render(write_still=True)
 
 ALL = dict(meo=meo, cho=cho, tho=tho, gau=gau, cao=cao, gautruc=gautruc, hamster=hamster, canhcut=canhcut)
 for n, fn in ALL.items():
     if WHO not in ('all', n): continue
     b = fn()
+    if 'face' in ARGS: face(b); continue
     if 'portrait' in ARGS: portrait(b); continue
     b.export()
     if RENDER: b.render()

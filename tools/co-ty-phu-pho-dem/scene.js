@@ -564,3 +564,6 @@ export function buildHome(level,col,tk=0){
     return b; }
 }
 
+
+/* một ô đất đúng như trên bàn (cùng hình khối, vật liệu), dải màu = màu chủ */
+export function buildTileIcon(col){ const b=new B(), w=EU, d=DU, BD=.44; b.rbox(w-.008,TH,d-.008,M('#fff8e9',{roughness:.55}),0,0,0,.012); b.rbox(w-.008,.024,BD,M(col,{roughness:.5,emissive:col,emissiveIntensity:.27}),0,TH-.018,(d-.008)/2-BD/2,.008); b.box(w-.008,.028,.012,M(dkc(col),{roughness:.6}),0,TH-.02,(d-.008)/2-BD+.006); return b; }

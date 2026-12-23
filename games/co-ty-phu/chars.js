@@ -155,7 +155,7 @@ function tick(now){ if(!running) return; requestAnimationFrame(tick); const low=
     c.blob.scale.setScalar(c.sc);
     /* đang đi: sáng lên (emissive + vầng sáng nhấp nhô + to thêm 6%) rồi dịu dần khi dừng */
     { const want=c.path?1:0; c.glow+=(want-c.glow)*Math.min(1,dt*(want?10:4)); const gl=c.glow; for(const m of c.mats) m.emissiveIntensity=.05+gl*.38; c.halo.material.opacity=gl*(.62+Math.sin(now/160)*.1); c.halo.scale.setScalar(c.sc*(1+gl*.15+Math.sin(now/200)*.04*gl)); c.model.scale.setScalar(SC*c.sc*(1+gl*.06)); }
-    if(c.lbl){ V3.set(c.grp.position.x,c.grp.position.y+1.55*SC*c.sc+(c.arrow?.5:.2),c.grp.position.z).project(camera); c.lbl.classList.toggle('tdot',!c.arrow&&!c.path); lbls.push({el:c.lbl,x:(V3.x+1)/2*W,y:(1-V3.y)/2*H,w:c.lbl.offsetWidth||140,h:c.lbl.offsetHeight||40}); }
+    if(c.lbl){ V3.set(c.grp.position.x,c.grp.position.y+1.55*SC*c.sc+(c.arrow?.5:.2),c.grp.position.z).project(camera); c.lbl.classList.toggle('tdot',!c.arrow&&!c.path); lbls.push({el:c.lbl,x:(V3.x+1)/2*W,y:(1-V3.y)/2*H,w:c.lbl.offsetWidth||140,h:c.lbl.offsetHeight||40}); { const w=window.__lawn, l=lbls[lbls.length-1]; if(w&&(c.arrow||c.path)){ /* nhìn thẳng: bảng tên nằm gọn trên bãi cỏ, không che tên đất */ V3.set(c.grp.position.x,c.grp.position.y,c.grp.position.z).project(camera); const fy=(1-V3.y)/2*H, top=fy<w[1]+90; if(top) l.y=fy+l.h+14; l.x=Math.max(w[0]+l.w/2+6,Math.min(w[2]-l.w/2-6,l.x)); l.y=Math.max(w[1]+l.h+6,Math.min(w[3]-6,l.y)); } } }
   }
   /* bảng tên không đè nhau: thẻ ở dưới giữ chỗ, thẻ sau bị đè thì đẩy lên trên */
   lbls.sort((a,b)=>b.y-a.y); const done=[];
