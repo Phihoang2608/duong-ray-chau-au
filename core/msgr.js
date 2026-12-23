@@ -151,7 +151,7 @@
     addEventListener('resize',()=>place()); }
   function pos(){ let p=null; try{ p=JSON.parse(ls.get('msr-pos')||'null'); }catch(e){} return p||{side:'r',y:.62}; }
   function place(p){ const b=$('#msr-bub'); if(!b) return; p=p||pos(); const s=b.offsetWidth||56, H=innerHeight;
-    const y=Math.max(64,Math.min(H-s-14,p.y*H)); b.style.top=y+'px'; b.style.left=p.side==='l'?'8px':(innerWidth-s-8)+'px'; b.classList.toggle('lft',p.side==='l'); }
+    const y=Math.max((document.body.classList.contains('ingame')&&innerWidth<640)?80:64,Math.min(H-s-14,p.y*H)); b.style.top=y+'px'; b.style.left=p.side==='l'?'8px':(innerWidth-s-8)+'px'; b.classList.toggle('lft',p.side==='l'); }
   function drag(b){ let sx,sy,ox,oy,moved=false,id=null;
     b.addEventListener('pointerdown',e=>{ if(e.button>0) return; id=e.pointerId; sx=e.clientX; sy=e.clientY; const r=b.getBoundingClientRect(); ox=r.left; oy=r.top; moved=false; b.setPointerCapture(id); b.classList.add('hold'); });
     b.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; const dx=e.clientX-sx, dy=e.clientY-sy; if(!moved&&Math.hypot(dx,dy)<7) return; moved=true; b.classList.add('drag');
