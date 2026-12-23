@@ -55,6 +55,7 @@ const Table = (()=>{
   @keyframes tbddIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
   .tb-top h1{font-size:17px;margin:0;white-space:nowrap;color:inherit!important;background:none!important;-webkit-background-clip:unset!important;background-clip:unset!important;-webkit-text-fill-color:unset!important}
   .tb-top .sp{flex:1}
+  .tb-top .tb-menu-btn{margin-left:auto}
   .tb-top>.tbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%!important;position:relative;color:inherit;border:1.5px solid #e0d8c8!important;background:rgba(255,255,255,.65)!important}
   .tb-top .tbtn .ti{display:block}
   .tb-top .tbtn .bd{position:absolute;top:-4px;right:-4px;margin:0;line-height:16px;min-width:16px;text-align:center;font-size:10px}
@@ -221,7 +222,7 @@ const Table = (()=>{
   .tb-modal.show{display:flex}.tb-modal .tb-panel{max-width:520px;max-height:90vh;overflow:auto;animation:tbpop .3s}
   #fxcanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:65}
   #tmsg{display:none}
-  @media (max-width:640px){ .tb-top .tbtn,body .tb-top #pbgv button{width:36px!important;height:36px!important} .tb-top #pbgv{gap:6px!important} .tb-top{flex-wrap:wrap;gap:6px;padding:6px 8px} .tb-top h1{font-size:16px;white-space:normal;flex:1 1 100%;order:5;text-align:center} .tb-top .sp{display:none} .tb-top .tbtn{font-size:13px} .tb-top .code{display:none} }
+  @media (max-width:640px){ .tb-top .tbtn,body .tb-top #pbgv button{width:34px!important;height:34px!important} .tb-top #pbgv{gap:4px!important} .tb-top{gap:6px;padding:5px 8px} .tb-top h1{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis} .tb-top .sp{display:none} .tb-top .tbtn{font-size:13px} .tb-top .code{display:none} }
   /* ===== giao diện 1 Ván: sáng, cam + xanh theo logo ===== */
   :root{--v-ink:#1D2A4A;--v-slate:#64728F;--v-line:#DFE6F1;--v-paper:#F2F6FC;--v-or:#FF8A1E;--v-or-d:#D96A00;--v-blue:#2E8BDA;--v-blue-d:#1D6AB0;--v-sun:#FFC93C;--v-disp:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;--v-body:"Be Vietnam Pro",system-ui,sans-serif}
   .tb-panel{background:#fff!important;border:1.5px solid var(--v-line)!important;color:var(--v-ink)!important;box-shadow:0 18px 50px rgba(29,42,74,.18)!important;font-family:var(--v-body);border-radius:22px!important}
@@ -358,7 +359,7 @@ const Table = (()=>{
   /* ===== SẢNH VÀO GAME TRÊN ĐIỆN THOẠI DỌC: gọn, vừa 1 màn hình, không cuộn ===== */
   @media (max-width:640px) and (orientation:portrait){
     html body .tb-top{flex-wrap:nowrap!important;gap:5px!important;padding:5px 8px!important;min-height:0!important}
-    html body .tb-top h1{display:none!important}
+    html body .tb-top h1{display:block!important;font-size:14px!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     html body .tb-top .tbtn,body .tb-top #pbgv button{width:34px!important;height:34px!important}
     html body #tb-screen .tb-screen{min-height:100dvh!important;padding:8px!important;display:flex!important;align-items:center!important;justify-content:center!important}
     html body #tb-screen #tb-box.hero{display:block!important;width:100%!important;max-width:440px!important;margin:auto!important;padding:4px!important;border-radius:18px!important}
