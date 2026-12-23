@@ -650,3 +650,16 @@ body[data-tpv="sq"] .ho.l0 .hi{scale:.56}
 body[data-tpv="sq"] .ho.l0 .hi{scale:.72}
 body[data-tpv="sq"] .ho.l3 .hi{scale:.56}body[data-tpv="sq"] .ho.l4 .hi{scale:.48}body[data-tpv="sq"] .ho.l5 .hi{scale:.46}
 body[data-tpv="dia"] .ho.l4 .hi,body[data-tpv="dia"] .ho.l5 .hi{scale:.84}
+body[data-tpv="dia"] .ho.nr:not(.l0) .hi{scale:.72}body[data-tpv="dia"] .ho.nr.l3 .hi{scale:.64}body[data-tpv="dia"] .ho.nr.l4 .hi,body[data-tpv="dia"] .ho.nr.l5 .hi{scale:.56}
+
+/* ---- vùng bấm đủ to cho ngón tay ---- */
+.sh .x::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.sh .ftab,.sh .chip{min-height:36px}
+.sh .gb{min-height:38px}.pls .ab .gb,.pls .row .gb{min-height:36px}
+.pls .ab{gap:8px}
+.sh .an{padding:9px 0;cursor:pointer}
+body:has(.ov.on) #tpview{visibility:hidden}
+:root:root:root .tp[data-m="ls"] .bs{gap:5px}:root:root:root .tp[data-m="ls"] .bs .gb{min-height:31px;padding:0 5px}
+:root:root:root .tp[data-m="ls"] .bm .gb.big{min-height:38px}
+.tp[data-m="pc"] .bs .gb{min-height:36px}
+.tp[data-m="pc"] .pls .ab .gb{min-height:34px}

@@ -60,7 +60,7 @@ const TPUI=(()=>{
     return h; }
   /* nhà / đèn lồng chủ đất: ảnh 3D dựng sẵn, đặt đứng trên ô */
   function ownHTML(S){ let h=''; for(let i=0;i<40;i++){ const o=S.ow[i]; if(o<0||!SQ[i].pr||SQ[i].k!=='p') continue; const g=cellGeo(i), od=OUT(i), n=S.hs[i]||0, tk=tkOf(S,o), kk=YW?(od[1]===1?.44:od[1]===-1?.27:.36):(od[0]===1||od[1]===1?(n>2?.47:.42):.345), q=PJ(g.x+od[0]*(g.w*kk),g.z+od[1]*(g.d*kk)), bt=(window.__bfx||{})[i], el=bt?Date.now()-bt:9999, bf=el<1300, dl=bf?`animation-delay:-${el}ms;`:'';
-      h+=`<div class="ho l${n}${S.mg[i]?' mg':''}${bf?' build':''}" data-i="${i}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px;z-index:${Math.round(q[1])};--oc:${HC[tk]}"><img class="hi" style="${dl}" src="${homeImg(tk,n)}" alt="" draggable="false">${bf?`<i class="dust" style="${dl}"></i>`:''}<b class="rt" style="${dl}">${rentNow(S,i)}</b></div>`; }
+      h+=`<div class="ho l${n}${od[0]===1||od[1]===1?" nr":""}${S.mg[i]?' mg':''}${bf?' build':''}" data-i="${i}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px;z-index:${Math.round(q[1])};--oc:${HC[tk]}"><img class="hi" style="${dl}" src="${homeImg(tk,n)}" alt="" draggable="false">${bf?`<i class="dust" style="${dl}"></i>`:''}<b class="rt" style="${dl}">${rentNow(S,i)}</b></div>`; }
     return h; }
   /* ---- quân cờ ---- */
   let pulseT=-1, landT=-1, pulseTm=0, landTm=0;
@@ -75,7 +75,7 @@ const TPUI=(()=>{
       const idx=Math.max(0,g.indexOf(k)), sl=f[order[idx]]||[0,0];
       const od=OUT(i), cc=i%10===0&&!inJ; const up=(od[0]===1||od[1]===-1), ko=YW?-.70:(up?.40:-.42);
       let bx=inJ?-.12:(cc?-Math.sign(t[0])*.22:od[0]*ko), bz=inJ?-.12:(cc?-Math.sign(t[1])*.22:od[1]*ko);
-      if(YW&&cc){ bx=0; bz=.34; } if(YW&&inJ){ bx=0; bz=.30; }
+      if(YW&&(cc||inJ)){ bx=0; bz=.02; } /* nhìn thẳng: đứng ở nửa trên ô góc, chừa chữ bên dưới */
       const fx=use3d()?1:.75; const u=sl[0]*fx, v=sl[1]*fx;
       return {x:t[0]+bx+(YW?u:u*R2+v*R2),z:t[1]+bz+(YW?v:-u*R2+v*R2),n,inJ,sc:n>=4?.74:n===3?.84:n===2?.92:1}; }
   function markCells(){ const S=curS; if(!S) return; const occ=new Set(); S.seats.forEach((p,k)=>{ if(!S.bk[k]&&disp[k]!==undefined&&!moving[k]&&disp[k]===S.pos[k]) occ.add(disp[k]); });
@@ -205,6 +205,7 @@ const TPUI=(()=>{
   let curS3=1, MODE='pc';
   function applyProj(m){ if(m===PM&&document.getElementById('bd').dataset.p===m) return false; PM=m; const P=PROJ[m], el=P.el*Math.PI/180; SE=Math.sin(el); CE=Math.cos(el); CY=P.cy; YW=!!P.sq; const cyT=CY-K3*CE*TOP;
     const bd=$('#bd'), a=K3*R2/100, halfH=K3*R2*SE*TU; bd.dataset.p=m; bd.style.height=P.H+'px';
+    { const g=cellGeo(0), ix=g.x-g.w/2, iz=g.z-g.d/2; window.__lawn=YW?[...PJ(-ix,-iz),...PJ(ix,iz)]:null; }
     const iso=bd.querySelector('.iso'); if(YW){ const a0=K3/100; iso.style.transform=`matrix(${a0},0,0,${(a0*SE).toFixed(6)},${(1280-K3*TU/2).toFixed(1)},${(cyT-K3*SE*TU/2).toFixed(1)})`; } else iso.style.transform=`matrix(${a.toFixed(6)},${(a*SE).toFixed(6)},${(-a).toFixed(6)},${(a*SE).toFixed(6)},1280,${(cyT-halfH).toFixed(1)})`;
     const g=bd.querySelector('img.bg'), bb=P.bgBox; g.style.cssText=`inset:auto;left:${bb[0]}px;top:${bb[1]}px;width:${bb[2]}px;height:${bb[3]}px`;
     g.src='assets/pho/'+((m==='pc')?((Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'):P.bg)+'.webp?v=20';
