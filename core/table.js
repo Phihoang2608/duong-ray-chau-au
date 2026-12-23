@@ -1189,7 +1189,7 @@ const Table = (()=>{
   function stallBar(show,msg){ let b=document.getElementById('tb-stall');
     if(!show){ if(b) b.remove(); return; }
     if(!document.getElementById('tb-stall-css')){ const st=document.createElement('style'); st.id='tb-stall-css';
-      st.textContent='#tb-stall{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:10px;max-width:94vw;padding:7px 12px;border-radius:999px;background:rgba(20,10,4,.92);color:#ffe9b8;border:1.5px solid #e0b04a;box-shadow:0 6px 18px rgba(0,0,0,.5);font:600 13.5px "Times New Roman",serif}#tb-stall button{font:bold 13px "Times New Roman",serif;padding:4px 10px;border-radius:999px;border:1.5px solid #e0b04a;background:linear-gradient(180deg,#ffe9a8,#e0a62c);color:#3a2208;cursor:pointer}';
+      st.textContent='#tb-stall{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:10px;max-width:94vw;padding:7px 12px;border-radius:999px;background:rgba(20,10,4,.92);color:#ffe9b8;border:1.5px solid #e0b04a;box-shadow:0 6px 18px rgba(0,0,0,.5);font:600 13.5px "Times New Roman",serif}#tb-stall button{white-space:nowrap;font:bold 13px "Times New Roman",serif;padding:5px 12px;border-radius:999px;border:1.5px solid #e0b04a;background:linear-gradient(180deg,#ffe9a8,#e0a62c);color:#3a2208;cursor:pointer}';
       document.head.appendChild(st); }
     if(!b){ b=document.createElement('div'); b.id='tb-stall'; b.innerHTML='<span class="m"></span><button type="button">Đồng bộ lại</button>';
       b.querySelector('button').onclick=()=>{ resync(); }; document.body.appendChild(b); }
@@ -1211,7 +1211,10 @@ const Table = (()=>{
     if(!stallAt){ stallAt=Date.now(); return; }
     const d=Date.now()-stallAt;
     const h=MODE==='client'?hostPeer():null;
-    const chuPhongMat = MODE==='client' && (!h||!fresh(h.peer));
+    /* Báo cho người chơi biết SỚM HƠN lúc máy tự chuyển quyền chủ phòng (9–16 giây),
+       để họ hiểu vì sao bàn đang khựng chứ không tưởng là máy mình lỗi. */
+    const imLang = (MODE!=='client')?0:(h?(Date.now()-h.updatedAt):1e9);
+    const chuPhongMat = imLang > 7000;
     const quaHan = !!S.turnAt && Date.now()-S.turnAt > ((CFG&&CFG.turnLimit)||60)*1000 + 8000;
     /* Máy không bao giờ "suy nghĩ" lâu: nếu người phải đi toàn là máy mà 9 giây rồi
        vẫn chưa đi, chắc chắn máy của chủ phòng đang ngủ hoặc mất mạng. */
