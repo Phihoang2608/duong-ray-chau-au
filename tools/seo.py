@@ -42,7 +42,7 @@ G = {
    'Chơi Đường Ray Bắc Mỹ online miễn phí: chinh phục mạng đường sắt từ Vancouver đến La Habana. Chơi cùng bạn bè hoặc máy.', '2–5', 'Board game xây đường', 'assets/cover.jpg', 'Ticket to Ride'),
  'dao-khai-hoang': ('Đảo Khai Hoang', 'Đảo Khai Hoang – board game xây làng, trao đổi tài nguyên online',
    'Chơi Đảo Khai Hoang online miễn phí: đổ xúc xắc lấy tài nguyên, xây làng, thành phố, mở đường và trao đổi. Chơi cùng bạn bè hoặc máy.', '2–4', 'Board game chiến thuật', 'assets/cover.jpg', 'Catan'),
- 'bang': ('Miền Viễn Tây', 'Miền Viễn Tây – game bài đấu súng vai trò ẩn online tiếng Việt',
+ 'bang': ('Miền Viễn Tây (Bang!)', 'Miền Viễn Tây – game bài đấu súng vai trò ẩn online tiếng Việt',
    'Chơi Miền Viễn Tây online tiếng Việt miễn phí: Cảnh sát trưởng, Phó, Thổ phỉ, Kẻ phản bội với vai bí mật và 16 nhân vật. Chơi 4–7 người cùng bạn bè.', '4–7', 'Game bài vai trò ẩn', 'assets/cover.jpg', 'Bang'),
  'tien-len': ('Tú Lơ Khơ (Tiến Lên)', 'Chơi Tiến Lên Miền Nam online miễn phí – đánh bài Tú Lơ Khơ',
    'Chơi Tiến Lên miền Nam (Tú Lơ Khơ) online miễn phí với bạn bè: chặt heo bằng tứ quý, đôi thông. Chơi giải trí, không dùng tiền thật.', '2–4', 'Game bài', 'assets/cover.jpg', 'Tiến Lên'),
