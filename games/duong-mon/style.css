@@ -916,7 +916,7 @@ html:has(.dm-zm){overflow:auto!important}html:has(.dm-zm) body{overflow:visible!
 .st-nm b{font:800 16px "Baloo 2",sans-serif;color:#3b2f1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-nm small{font-size:11.5px;color:#7a6a4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-badges{display:flex;gap:2px}.st-badges i{display:flex}
-.st-turn{flex:none;font:800 11px "Baloo 2",sans-serif;color:#fff;background:#d9662b;border-radius:20px;padding:3px 8px}.st-turn.off{background:#8a8170}
+.st-turn{display:none}
 .st-sc{flex:none;font:800 22px "Baloo 2",sans-serif;color:#2f6b34;background:#fff;border-radius:14px;padding:0 10px;box-shadow:0 0 0 2px #cfe3c4}.st-sc small{font-size:12px;margin-left:1px}
 .st-lb{font:800 11px "Baloo 2",sans-serif;letter-spacing:.7px;text-transform:uppercase;color:#7a5a3a;margin-bottom:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .st-lb small{text-transform:none;letter-spacing:0;font-weight:700;color:#8a7656}.st-lb small.over{color:#c0392b}
@@ -1685,3 +1685,18 @@ html,body,*{-webkit-tap-highlight-color:transparent}
 .dm-ov .bx.cc>p.cc-n,.cc-n{margin:12px 0 0;font-size:13px;color:#7a6a4a;display:flex!important;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center}
 .cc-d{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:#3a2f1a}
 body.dm-phone .cc-opt .cc-h{height:52px}body.dm-phone .cc-opt .cc-h svg{height:50px;width:auto}body.dm-phone .cc-opt{padding:6px 8px;gap:3px}body.dm-phone .dm-ov .bx.cc{padding:10px 14px}body.dm-phone .cc-s{margin:0 0 6px}body.dm-phone .cc-n{margin-top:6px!important}
+/* ===== FIX: Thẻ phong cảnh 3 ô cố định ===== */
+.dm-up .pn.parks .row{display:grid!important;grid-template-columns:repeat(3,1fr) auto;gap:6px;width:auto!important;margin:0}
+.dm-up .pn.parks .cw{min-height:0}
+.dm-up .pn.parks .cw:empty,.dm-up .pn.parks .cw:has(.pk:only-child:empty){visibility:hidden}
+.dm-up .pn.gears .row{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;width:auto!important;margin:0}
+/* ===== FIX: Thanh người chơi sidebar - kích thước cố định ===== */
+.dm-seat .st-hd{flex-wrap:nowrap;overflow:hidden;min-height:36px}
+.dm-seat .st-nm{flex:1;min-width:0;overflow:hidden}
+.dm-seat .st-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.dm-seat .st-sc{flex:none;min-width:40px;text-align:center}
+.dm-seat.turn .st-hd{box-shadow:inset 0 0 0 2px var(--orange);border-radius:12px;background:rgba(232,118,43,.08)}
+/* ===== FIX: Thanh top người chơi - kích thước cố định ===== */
+.pls .pl{max-width:220px;overflow:hidden}
+.pls .pl b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pls .pl .sc{white-space:nowrap}
