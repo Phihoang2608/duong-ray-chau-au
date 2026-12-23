@@ -20,6 +20,7 @@
 <meta name="twitter:title" content="Rừng Tranh Bá – board game chiến tranh bất đối xứng online | 1 Ván Board Game">
 <meta name="twitter:description" content="Chơi Rừng Tranh Bá online: 4 phe Mèo, Chim, Liên Minh, Lang Thang với 4 cách chơi khác nhau trên cùng bản đồ rừng, đạt 30 điểm để thắng. Chơi cùng bạn bè hoặc máy.">
 <meta name="twitter:image" content="https://1vanbgvn.com/games/rung-tranh-ba/assets/cover.jpg">
+<link rel="stylesheet" href="../../core/lobby-skin.css?v=3">
 <link rel="icon" href="https://1vanbgvn.com/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="https://1vanbgvn.com/brand/favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="https://1vanbgvn.com/brand/favicon-96.png">
@@ -3746,7 +3747,7 @@ function menuStep(st){
   menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL}}); menuStep('room'); });
 }
 function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; controls.autoRotate = true; controls.autoRotateSpeed = .45; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
-function hideMenu(){ document.body.classList.remove('inmenu'); menuEl.style.display = 'none'; controls.autoRotate = false; }
+function hideMenu(){ document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; controls.autoRotate = false; }
 function cornerPick(cb){
   const box = document.getElementById('askBox'), P = {0: '↖', 2: '↗', 11: '↙', 9: '↘'};
   box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid">${KEEPC.map(c => `<button data-c="${c}"><span>${P[c]}</span>${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
@@ -3780,7 +3781,31 @@ menuEl.addEventListener('click', e => {
 });
 document.getElementById('tMore').onclick = e => { e.stopPropagation(); document.getElementById('tools').classList.toggle('open'); };
 addEventListener('pointerdown', e => { const t = document.getElementById('tools'); if (t.classList.contains('open') && !e.target.closest('#tools')) t.classList.remove('open'); }, {passive: true});
-document.getElementById('tMenu').onclick = () => showMenu();
+document.getElementById('tMenu').onclick = () => hoiRoi();
+/* Hỏi trước khi rời ván: luôn có đủ hai nút — rời và ở lại */
+function hoiRoi(){
+  if (document.getElementById('rtbRoi')) return;
+  const online = !!(typeof NET !== 'undefined' && NET && NET.on && NET.room);
+  const loi = online
+    ? 'Bạn đang chơi cùng người khác. Rời ván bây giờ, ván sẽ tiếp tục mà không có bạn.'
+    : 'Ván đang chơi sẽ không được lưu lại.';
+  const d = document.createElement('div');
+  d.id = 'rtbRoi';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(10,14,8,.62);padding:18px';
+  d.innerHTML = '<div style="width:min(420px,100%);background:#fffaf0;border:1px solid #d8c69a;border-radius:16px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:inherit">'
+    + '<div style="font:700 19px/1.3 inherit;color:#3a2d16;margin:0 0 6px">' + (online ? 'Rời phòng?' : 'Rời ván?') + '</div>'
+    + '<div style="font:15px/1.5 inherit;color:#6b5b3c;margin:0 0 14px">' + loi + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+    + '<button type="button" data-r="1" style="padding:12px 10px;border-radius:11px;border:0;background:linear-gradient(180deg,#d8a53c,#b8862a);color:#2a1d06;font:700 15px inherit;cursor:pointer">' + (online ? 'Rời phòng' : 'Rời ván') + '</button>'
+    + '<button type="button" data-r="0" style="padding:12px 10px;border-radius:11px;border:1px solid #d8c69a;background:#fff;color:#3a2d16;font:700 15px inherit;cursor:pointer">Ở lại</button>'
+    + '</div></div>';
+  d.onclick = e => {
+    const b = e.target.closest('button[data-r]'); if (!b) return;
+    d.remove();
+    if (b.dataset.r === '1'){ try { if (online) { NET.room.leave(); NET.room = null; NET.on = false; NET.started = false; } } catch (err){} showMenu(); }
+  };
+  document.body.appendChild(d);
+}
 document.getElementById('top').addEventListener('click',e=>{const c=e.target.closest('.chip.fp');if(!c)return;const was=c.classList.contains('open');document.querySelectorAll('#top .chip.fp.open').forEach(x=>x.classList.remove('open'));if(!was)c.classList.add('open');});
 
 document.getElementById('tFit').onclick = () => fitCam();
