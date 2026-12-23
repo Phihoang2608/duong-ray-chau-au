@@ -1,7 +1,7 @@
 /* ===================== BẮN! MIỀN VIỄN TÂY — GIAO DIỆN CHƠI ===================== */
 const BGUI=(()=>{
   const A=BGART, K=id=>BG.kOf(id), TN=k=>BG.TYPE[k].name;
-  let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='';
+  let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='', menuOpen=false;
   const E=s=>Table.API.esc(s);
   /* ---------- vẽ lại không nháy ---------- */
   function syncKids(a,b){ const A_=a.childNodes, B=b.childNodes; let i=0;
@@ -74,8 +74,8 @@ const BGUI=(()=>{
         if(kind==='bullet'){ fireball(b,small?.55:1); if(!small) screenShake(7,380); } else particles(b,8,{colors:['#8a5a2b','#d9b77a'],dist:40,size:5});
         if(word) later(40,()=>bangWord(b,word,small?.6:1)); onHit&&onHit(); }; }); }
   /* ném lá bài */
-  const discEl=()=>root&&root.querySelector('.ctr .pile.dis .bgc');
-  const deckEl=()=>root&&root.querySelector('.ctr .pile.dk .bgc');
+  const discEl=()=>root&&root.querySelector('.bgctr .pile.dis .bgc');
+  const deckEl=()=>root&&root.querySelector('.bgctr .pile.dk .bgc');
   function srcRect(seat,ME,id,PREV){ if(seat===ME&&PREV&&PREV.hand[id]) return PREV.hand[id]; if(seat===ME){ const h=root.querySelector('.bghand'); return h?h.getBoundingClientRect():null; } return rectOfSeat(seat); }
   function throwCard(html,from,toEl,{delay=0,spin=0,scale=1,onLand,hideDest=true}={}){ const to=toEl&&toEl.getBoundingClientRect?toEl.getBoundingClientRect():toEl; if(!from||!to) return;
     if(hideDest&&toEl&&toEl.style) toEl.style.visibility='hidden';
@@ -184,60 +184,62 @@ const BGUI=(()=>{
   function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
   const WIDE=()=>innerWidth>=1100&&innerHeight>=560&&innerWidth/innerHeight>=1.45;
-  function geo(n){ if(WIDE()){ const total=Math.min(innerWidth,1900)-16, right=Math.max(430,Math.min(640,Math.round(total*.38))), W=total-right-10, H=Math.max(470,Math.min(760,innerHeight-70)), sw=Math.min(190,Math.round(W*.2)), sh=Math.min(214,Math.round(H*.31)), cx=W/2, cy=H-sh*.3, rx=W/2-sw/2-6, ry=cy-sh/2-14, pos=[];
-      for(let k=0;k<n;k++){ const a=Math.PI-(k+.5)*Math.PI/n; pos.push({x:Math.round(cx+rx*Math.cos(a)-sw/2), y:Math.round(cy-ry*Math.sin(a)-sh/2)}); }
-      return {W,H,sw,sh,ph:false,pos,cx0:sw+22,cx1:sw+22,cy0:Math.round(H*.4),oval:true,wide:true}; }
-    const LP=innerHeight<=520&&innerWidth>innerHeight; const W=LP?Math.floor((innerWidth-24)/2):Math.min(innerWidth,1300)-12, ph=W<700||innerHeight<=520;
-    const sw=ph?Math.min(128,Math.floor((W-12)/3)):(W<1000?150:168), sh=ph?92:214, g=ph?6:12;
-    if(ph&&!LP&&innerWidth<700&&n>=2){ /* điện thoại dọc: 2 người bên cạnh ở hai bên, những người còn lại ở hàng trên, mình ngồi dưới */
-      const g=6, sw=Math.floor((W-2*g)/3), sh=100, m=n-2, rowsTop=m?Math.ceil(m/3):0, pos=new Array(n), rowH=sh+g+10, top=10+rowsTop*rowH;
-      for(let k=0;k<m;k++){ const r=Math.floor(k/3), c=k%3, inRow=Math.min(3,m-r*3), off=(W-(inRow*sw+(inRow-1)*g))/2; pos[1+k]={x:Math.round(off+c*(sw+g)),y:10+r*rowH}; }
-      pos[0]={x:4,y:top+22}; pos[n-1]={x:W-sw-4,y:top+22};
-      return {W,H:top+sh+62,sw,sh,ph:true,pos,cx0:sw+g,cx1:sw+g,cy0:top,side:true}; }
-    if(ph){ const cols=n<=2?n:3, rows=Math.ceil(n/cols), cw=Math.floor((W-(cols-1)*g)/cols), pos=[]; for(let k=0;k<n;k++){ const r=Math.floor(k/cols), c=k%cols, inRow=Math.min(cols,n-r*cols), off=(W-(inRow*cw+(inRow-1)*g))/2; pos.push({x:off+c*(cw+g),y:10+r*(sh+g+8)}); }
-      const top=10+rows*(sh+g+8); return {W,H:top+80,sw:cw,sh,ph,pos,cx0:0,cx1:0,cy0:top,strip:true}; }
-    if(!ph){ /* bàn bầu dục rộng: tay súng ngồi quanh mép bàn, từ trái qua trên sang phải */
-      const H=Math.max(560, sh*2+170), cx=W/2, cy=H-sh*.32, rx=W/2-sw/2-4, ry=cy-sh/2-6, pos=[];
-      for(let k=0;k<n;k++){ const a=Math.PI-(k+.5)*Math.PI/n; pos.push({x:Math.round(cx+rx*Math.cos(a)-sw/2), y:Math.round(cy-ry*Math.sin(a)-sh/2)}); }
-      return {W,H,sw,sh,ph,pos,cx0:Math.round(W*.26),cx1:Math.round(W*.26),cy0:Math.round(H*.36),oval:true}; }
-    let Lc,Tc,Rc; if(ph){ [Lc,Tc,Rc]={1:[0,1,0],2:[1,0,1],3:[1,1,1],4:[1,2,1],5:[2,1,2],6:[2,2,2]}[n]||[1,1,1]; } else { Lc=n>=2?1:0; Rc=n>=2?1:0; Tc=n-Lc-Rc; }
-    const sideN=Math.max(Lc,Rc), topH=Tc?sh+g:0, H=topH+Math.max(1,sideN)*(sh+g)+(ph?0:20);
-    const pos=[]; const sideY=j=>topH+j*(sh+g);
-    for(let j=Lc-1;j>=0;j--) pos.push({x:0,y:sideY(j)});
-    for(let j=0;j<Tc;j++){ const cx=W*(j+1)/(Tc+1); pos.push({x:Math.max(0,Math.min(W-sw,cx-sw/2)),y:0}); }
-    for(let j=0;j<Rc;j++) pos.push({x:W-sw,y:sideY(j)});
-    return {W,H,sw,sh,ph,pos,cx0:(Lc?sw+g:0),cx1:(Rc?sw+g:0),cy0:topH}; }
-  function seatHtml(S,i,ME,api,acts,tg,p0,G){ const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch];
+  /* ------- lưới ghế: không còn định vị tuyệt đối, mỗi ô một kích thước cố định ------- */
+  const COLS={1:1,2:2,3:3,4:2,5:3,6:3,7:4,8:4,9:3,10:4,11:4};
+  function statusChips(S,i){ const P=S.P[i], a=[];
+    if(P.role==='sher') a.push('<em class="st sh" title="Cảnh sát trưởng"><b>★</b><span>CS trưởng</span></em>');
+    if(eqHas(P,'jail')) a.push('<em class="st jl" title="Đang bị nhốt trong Nhà tù"><b>⛓</b><span>Bị nhốt</span></em>');
+    if(eqHas(P,'dyn')) a.push('<em class="st dy" title="Đang giữ Thuốc nổ"><b>✸</b><span>Thuốc nổ</span></em>');
+    if(P.dead) a.push('<em class="st dd" title="Đã gục ngã"><b>✝</b><span>Đã gục</span></em>');
+    return a.length?`<div class="sst">${a.join('')}</div>`:''; }
+  function seatHtml(S,i,ME,api,acts,tg){ const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch];
     const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1, inR=d!=null&&d<=r;
     const tgOn=tg&&tg.includes(i);
-    return `<div class="seat ${P.role==='sher'?'sher':''} ${eqHas(P,'jail')?'jailed':''} ${eqHas(P,'dyn')?'dynd':''} ${S.turn===i&&S.phase==='play'?'turn':''} ${acts.includes(i)&&S.turn!==i?'act':''} ${P.dead?'dead':''} ${tg?(tgOn?'tgt':'notgt'):''}" data-p="${i}" ${tgOn?`data-tg="${i}"`:''} style="${P.role==='sher'&&!G.ph?`left:${p0.x-8}px;top:${Math.max(0,p0.y-6)}px;width:${G.sw+16}px;height:${G.sh+10}px`:`left:${p0.x}px;top:${p0.y}px;width:${G.sw}px;height:${G.sh}px`}">
-      ${S.turn===i&&S.phase==='play'?`<span class="trn">${acts.includes(i)?'ĐANG ĐI':'LƯỢT'} ${clock(S,api)}</span>`:acts.includes(i)&&S.phase==='play'?`<span class="trn or">ĐANG ĐỠ ${clock(S,api)}</span>`:''}
-      ${tgOn?'<span class="aim">'+BGI.ic('tap')+'Chạm để chọn</span>':''}${P.role==='sher'?`<span class="sbadge">${A.role('sher','')}</span><span class="srib"><i>★</i> CẢNH SÁT TRƯỞNG <i>★</i></span>`:''}
-      <div class="sn"><b>${E(p.name)}</b><small>${C.n}</small></div>${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}
-      <span class="srng" title="Tầm bắn của ${E(p.name)}: bắn được người cách ≤ ${BG.range(S,i)}">${BGI.ic('range')}Tầm ${BG.range(S,i)}</span><div class="sr"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span><div class="sc">${A.bullets(P.life,P.max)}<span class="hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length} lá</span></div></div>
-      ${d==null?'':`<span class="dc ${inR?'in':''}" title="Khoảng cách từ bạn tới người này">${inR?BGI.ic('ok'):BGI.ic('no')}Cách bạn ${d}<i class="lt"><br>${inR?'Trong tầm':'Ngoài tầm'}</i></span>`}
-      <div class="seq">${P.eq.length?P.eq.map(eqMini).join(''):'<span class="none">Chưa có lá trang bị</span>'}</div></div>`; }
+    const cls=['seat']; if(P.role==='sher') cls.push('sher'); if(eqHas(P,'jail')) cls.push('jailed'); if(eqHas(P,'dyn')) cls.push('dynd');
+    if(S.turn===i&&S.phase==='play') cls.push('turn'); if(acts.includes(i)&&S.turn!==i) cls.push('act');
+    if(P.dead) cls.push('dead'); if(tg) cls.push(tgOn?'tgt':'notgt');
+    return `<div class="${cls.join(' ')}" data-p="${i}" data-seat="${i}" ${tgOn?`data-tg="${i}"`:''} title="Chạm để xem kỹ năng và trang bị">
+      <div class="sx"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span>
+        <div class="sn"><b>${E(p.name)}</b><small>${C.n}</small></div>
+        ${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}</div>
+      <div class="sm">${A.bullets(P.life,P.max)}
+        <span class="ch hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length}</span>
+        <span class="ch rg" title="Tầm bắn của ${E(p.name)}">${BGI.ic('range')}${BG.range(S,i)}</span>
+        ${d==null?'':`<span class="ch dc ${inR?'in':''}" title="${inR?'Trong tầm bắn của bạn':'Ngoài tầm bắn của bạn'}">${inR?BGI.ic('ok'):BGI.ic('no')}${d}</span>`}${statusChips(S,i)}</div>
+      <div class="seq">${P.eq.slice(0,3).map(eqMini).join('')}${P.eq.length>3?`<span class="eqmore" title="Còn ${P.eq.length-3} lá trang bị nữa — chạm vào ô này để xem hết">+${P.eq.length-3}</span>`:''}</div>
+      ${tgOn?'<span class="aim">'+BGI.ic('tap')+' Chọn</span>':''}</div>`; }
+  /* ------- bảng chi tiết khi chạm vào một tay súng ------- */
+  function showSeat(S,i,ME){ hideTip(); const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch], api=Table.API;
+    const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1;
+    const eq=P.eq.length?P.eq.map(id=>`<li><b>${TN(K(id))}</b>: ${BG.TYPE[K(id)].sh}.</li>`).join(''):'<li>Chưa có lá trang bị nào.</li>';
+    api.modal(E(p.name),`<div class="bgdet">
+      <div class="dh">${A.portrait(P.ch)}<div><b>${C.n}</b><p>${C.ab}</p></div></div>
+      <div class="dg"><span>Máu</span><i>${P.life}/${P.max}</i><span>Bài trên tay</span><i>${P.hand.length} lá</i>
+        <span>Tầm bắn</span><i>${BG.range(S,i)}</i>${d==null?'':`<span>Cách bạn</span><i>${d} — ${d<=r?'trong tầm':'ngoài tầm'}</i>`}
+        <span>Vai</span><i>${P.shown?BG_ROLE[P.role].n:(P.role==='sher'?'Cảnh sát trưởng':'Còn bí mật')}</i></div>
+      <b class="dt">Lá trang bị trước mặt</b><ul class="dl">${eq}</ul></div>`,[{t:'Đóng',pri:1}]); }
   function slotsHtml(S,ME){ const P=S.P[ME], gun=BG.gunOf(P), q=k=>BG.eqK(P,k);
-    const slot=(lbl,id,k,cls)=>id!=null?`<div class="slot full ${cls||''}" title="${lbl}" data-zc="${id}"><span class="si">${A.icon(K(id),'')}</span>${BG.TYPE[K(id)].gun?`<i class="sg">${BG.TYPE[K(id)].gun}</i>`:''}</div>`:`<div class="slot" title="${lbl}: trống"><span class="si ghost">${A.icon(k,'')}</span>${k==='scho'?'<i class="sg">1</i>':''}</div>`;
+    const slot=(lbl,id,k,cls)=>id!=null?`<div class="slot full ${cls||''}" title="${lbl}" data-zc="${id}"><span class="si">${A.icon(K(id),'')}</span>${BG.TYPE[K(id)].gun?`<i class="sg">${BG.TYPE[K(id)].gun}</i>`:''}</div>`:`<div class="slot" title="${lbl}: còn trống"><span class="si ghost">${A.icon(k,'')}</span>${k==='scho'?'<i class="sg">1</i>':''}</div>`;
     let h=slot('Súng',gun,'scho')+slot('Thùng gỗ',q('barrel'),'barrel')+slot('Ngựa chiến',q('mustang'),'mustang')+slot('Ống ngắm',q('scope'),'scope');
     if(S.cfg&&S.cfg.dc) h+=slot('Giáp Sắt',q('plate'),'plate')+slot('Ống Điếu',q('calumet'),'calumet');
     if(q('jail')!=null) h+=slot('Đang bị nhốt',q('jail'),'jail','bad'); if(q('dyn')!=null) h+=slot('Thuốc nổ',q('dyn'),'dyn','bad');
     return `<div class="slots">${h}</div>`; }
-  function mePanel(S,ME,api,acts){ const P=S.P[ME], C=BG.CH[P.ch], r=BG.range(S,ME), gun=BG.gunOf(P);
-    const inR=BG.others(S,ME).filter(j=>BG.dist(S,ME,j)<=r).map(j=>E(S.seats[j].name));
-    return `<div class="bgme ${P.role==='sher'?'sher':''} ${S.turn===ME&&S.phase==='play'?'turn':''} ${acts.includes(ME)&&S.turn!==ME?'act':''}" data-p="${ME}">
-      <div class="mrow"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span>
-      <div class="mi"><div class="mn"><b>${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span> · ${C.n}${acts.includes(ME)&&S.phase==='play'?' '+clock(S,api):''}</div><div class="mab">${C.ab}</div>
-        <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">Máu ${P.life}/${P.max}</span></div></div>
+  function mePanel(S,ME,api,acts){ const P=S.P[ME], C=BG.CH[P.ch], r=BG.range(S,ME);
+    const inR=BG.others(S,ME).filter(j=>!S.P[j].dead&&BG.dist(S,ME,j)<=r).map(j=>E(S.seats[j].name));
+    const cls=['bgme']; if(P.role==='sher') cls.push('sher'); if(S.turn===ME&&S.phase==='play') cls.push('turn'); if(acts.includes(ME)&&S.turn!==ME) cls.push('act');
+    return `<div class="${cls.join(' ')}" data-p="${ME}">
+      <div class="mrow"><span class="pt" data-ch="${P.ch}" title="Chạm để xem kỹ năng">${A.portrait(P.ch)}</span>
+      <div class="mi"><div class="mn"><b>${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span><small>${C.n}</small></div>
+        <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
-      <div class="rng">${BGI.ic('range')} <b>Tầm ${r}</b>${P.dead?'':inR.length?' · <span class="ri">'+inR.join(', ')+'</span>':' · <span class="ri">Chưa ai trong tầm</span>'}</div>
       ${slotsHtml(S,ME)}</div>`; }
   function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
-  function centerHtml(S,ME,api,G){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
-    return `<div class="ctr ${G.strip?'strip':''} ${G.side?'side':''}" style="left:${G.cx0}px;right:${G.cx1}px;top:${G.cy0}px;bottom:0"><div class="piles" style="--pw:${Math.round((G.strip?40:G.side?30:Math.max(36,Math.min(100,(G.W-G.cx0-G.cx1-(G.wide?60:110))/(G.wide?5.2:3.5),(G.H-G.cy0-90)/1.6))))}px"><div class="pile dk"><div class="stk">${A.back('')}</div><small>Chồng bài ${S.deck.length}</small></div>
-      <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}<small>Chồng bỏ</small></div>
-      <div class="pile chk ${f?'on':''}"><div class="row">${f?(f.ids||[f.pick]).map(id=>A.card(id,'sm '+(id===f.pick&&(f.ids||[]).length>1?'pk':''))).join(''):'<div class="bgc empty chke"></div>'}</div><small>${f?`<i>${E(S.seats[f.seat].name)}</i> rút thử ${f.why}:<br><b class="${f.ok?'ok':'no'}">${f.ok?'THÀNH CÔNG':'THẤT BẠI'}</b>`:'Ô rút thử'}</small></div></div>
-      ${evChip(S)}<div class="ctt">${statusLine(S,ME)}</div></div>`; }
+  function centerHtml(S,ME,api){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
+    return `<div class="bgctr"><div class="piles">
+      <div class="pile dk"><div class="ph"><div class="stk">${A.back('')}</div></div><small>Chồng rút <b>${S.deck.length}</b></small></div>
+      <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}"><div class="ph">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}</div><small>Chồng bỏ <b>${S.disc.length}</b></small></div>
+      <div class="pile chk ${f?'on':''}"><div class="ph">${f?(f.ids||[f.pick]).map(id=>A.card(id,'sm '+(id===f.pick&&(f.ids||[]).length>1?'pk':''))).join(''):'<div class="bgc empty"></div>'}</div><small>${f?`Rút thử <b class="${f.ok?'ok':'no'}">${f.ok?'ĐƯỢC':'TRƯỢT'}</b>`:'Ô rút thử'}</small></div>
+      </div>${evChip(S)}</div>`; }
   const LOGIC={'⚔':'gun','🏹':'range','🧨':'deck','🛒':'bag','🔫':'gun','💊':'heal','🍺':'heal','🃏':'hand','⛓':'jail','🦅':'skull','🤠':'star','🤚':'hand','🛢':'dodge','😱':'skull','🔓':'jail','🔀':'deck','💰':'bag','💨':'dodge','💥':'gun','💢':'hand','💀':'skull','🏆':'star','🎴':'deck','🎒':'gun','🍻':'heal','🍸':'heal','❤':'heal','📦':'deck','🐎':'deck','🎲':'deck'};
   function logLine(t){ t=String(t||''); const m=t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u); let ic='horn'; if(m){ ic=LOGIC[m[1]]||'horn'; t=t.slice(m[0].length); } t=t.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu,''); return {ic,t}; }
   function logBar(S){ const LG=S.log.filter(l=>!/^Bốc thăm thứ tự/.test(l)); const x=logLine(LG[0]); return `<div class="logl" data-a="hist" title="Bấm để xem toàn bộ nhật ký">${BGI.ic(x.ic)}<span>${E(x.t)}</span><i>Nhật ký</i></div>`; }
@@ -273,14 +275,14 @@ const BGUI=(()=>{
         return `<div class="msg"><b>${TN(k)}</b>: ${t.sh}.</div><button class="bgbtn pri" data-a="playsel">Đánh lá này</button><button class="bgbtn" data-a="cancel">Bỏ chọn</button>`; }
       return `<button class="bgbtn pri" data-a="end">Kết thúc lượt</button>${sid}`; }
     return ''; }
-  function handHtml(S,ME){ const P=S.P[ME]; if(!P.hand.length) return `<div class="bghand"><span class="empty">Trên tay không còn lá nào</span></div>`;
+  function handHtml(S,ME){ const P=S.P[ME]; if(!P.hand.length) return `<div class="bghand"><div class="hrow"><span class="empty">Trên tay không còn lá nào</span></div></div>`;
     const play=playableIds(S,ME), my=S.turn===ME&&S.step==='play'&&!mode;
     const resp=S.step==='resp'&&S.pend&&S.pend.who===ME;
-    return `<div class="bghand">${P.hand.map(id=>{ let c='';
+    return `<div class="bghand"><div class="hrow">${P.hand.map(id=>{ let c='';
       if(mode==='discard'||mode==='sid') c=picks.includes(id)?'pk':'';
       else if(my) c=sel===id?'sel':(play.includes(id)?'ok':'dim');
       else if(resp){ const p=S.pend; const good=p.k==='shot'?BG.isMiss(P,id):BG.isBang(P,id); c=good?'ok':'dim'; }
-      return A.card(id,c); }).join('')}</div>`; }
+      return A.card(id,c); }).join('')}</div></div>`; }
   function overlays(S,ME){ let h='';
     if(S.phase==='play'&&S.step==='kit'&&S.turn===ME&&S.kit){ h+=`<div class="bgov"><div class="box"><h3>Người Dò Đường</h3><p>Chọn ${S.kitKeep||2} lá để giữ, lá còn lại trả về chồng bài.</p><div class="cards">${S.kit.map(id=>A.card(id,kitPick.includes(id)?'pk':'','data-kit="'+id+'"')).join('')}</div><button class="bgbtn pri" data-a="kitok" ${kitPick.length===Math.min(S.kitKeep||2,S.kit.length)?'':'disabled'}>Giữ ${kitPick.length}/${S.kitKeep||2} lá</button></div></div>`; }
     if(S.phase==='play'&&S.step==='store'&&S.store){ const me=S.store.who===ME; const sk=S.evN+'|'+S.store.ids.length; if(me&&storeKey!==sk){ storeKey=sk; setTimeout(()=>{ BGS.bell&&BGS.bell(); BGS.spurs&&BGS.spurs(.25); try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(_){} },150); }
@@ -296,7 +298,7 @@ const BGUI=(()=>{
     tip.innerHTML=`<b>${t.name}</b><p>${t.sh}.</p>${extra?`<p class="${ok?'ok':'no'}">${extra}</p>`:''}`;
     document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); const bar=root&&root.querySelector('.bgbar'), me=root&&root.querySelector('.bgme'); let lim=r.top; if(bar&&el.closest('.bghand')) lim=Math.min(lim,(me||bar).getBoundingClientRect().top); let y=lim-h-8; if(y<50) y=50;
-    let side=false; const pl=root&&root.querySelector('.ctr .piles'); if(pl&&el.closest('.bghand,.slots')){ const q=pl.getBoundingClientRect(), av=innerWidth-q.right-10; if(av>=130){ tip.style.maxWidth=av+'px'; const h2=tip.offsetHeight, w2=tip.offsetWidth; x=q.right+6; y=Math.max(50,q.bottom-h2); side=true; } }
+    let side=false; const pl=root&&root.querySelector('.bgctr .piles'); if(pl&&el.closest('.bghand,.slots')){ const q=pl.getBoundingClientRect(), av=innerWidth-q.right-10; if(av>=130){ tip.style.maxWidth=av+'px'; const h2=tip.offsetHeight, w2=tip.offsetWidth; x=q.right+6; y=Math.max(50,q.bottom-h2); side=true; } }
     tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
@@ -345,10 +347,33 @@ const BGUI=(()=>{
   const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function toggleFS(){ const d=document.documentElement; if(isFS()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; } const rq=d.requestFullscreen||d.webkitRequestFullscreen; if(rq){ try{ const p=rq.call(d); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } }
   /* ---------- xoè bài trên tay ---------- */
-  function fan(){ const h=root&&root.querySelector('.bghand'); if(!h) return; const cs=h.querySelectorAll('.bgc'); const n=cs.length; if(n<2){ h.style.setProperty('--ov','0px'); return; }
-    const cw=cs[0].getBoundingClientRect().width, W=h.clientWidth-8, need=n*cw+(n-1)*4; h.style.setProperty('--ov',need>W?((need-W)/(n-1)+4).toFixed(1)+'px':'-4px'); }
-  setInterval(()=>{ const m=root&&root.querySelector('.bgmain'); if(m&&m.scrollHeight>m.clientHeight+2) fitPhone(); },1200);
+  /* bài trên tay nằm một hàng cuộn ngang, không xoè chồng nhau nên không cần tính toán gì */
+  function fan(){}
   addEventListener('resize',()=>{ clearTimeout(window.__bgrz); window.__bgrz=setTimeout(()=>{ if(window.__S&&root) render(window.__S,Table.API.me(),Table.API); },150); });
+  /* ---------- thanh trên cùng: Trang chủ · tên game · ba chấm ---------- */
+  function toolsHtml(S,ME,api){ const loc=api.mode()==='local';
+    const it=(k,ic,t,ex)=>`<button data-tool="${k}" ${ex||''}>${BGI.ic(ic)}<span>${t}</span></button>`;
+    return `<div class="bgtools${menuOpen?' open':''}">
+      <button class="tbi" data-tool="home" title="Rời ván đấu" aria-label="Rời ván đấu">${BGI.ic('home')}</button>
+      <b class="ttl">Miền Viễn Tây</b>
+      <button class="tbi more" data-tool="more" title="Thêm chức năng" aria-label="Thêm chức năng">${BGI.ic('more')}<i class="cu"></i></button>
+      <div class="bgmenu">
+        ${loc?'':it('chat','chat','Trò chuyện trong phòng')}
+        ${it('hist','log','Nhật ký ván đấu')}
+        ${it('rules','rules','Luật chơi')}
+        ${it('fs','fs','Toàn màn hình')}
+        ${it('snd',SFX.on===false?'sndoff':'snd','Âm thanh')}
+        ${it('mus','mus','Nhạc nền','class="'+(BGS.musicOn?'':'off')+'"')}
+        ${it('acc','acc','Tài khoản · Bạn bè')}
+        ${it('app','app','Tải app',' data-pbg-app')}
+      </div></div>`; }
+  /* ---------- thanh thứ tự lượt: ô cố định, cuộn ngang, đồng hồ có chỗ riêng ---------- */
+  function ordHtml(S,ME,acts,api){ if(!S.seats||S.seats.length<2) return '';
+    const chips=S.seats.map((p,i)=>{ const P=S.P[i], c=['o'];
+      if(S.turn===i&&S.phase==='play') c.push('on'); else if(acts.includes(i)&&S.phase==='play') c.push('rsp');
+      if(P&&P.dead) c.push('dead'); if(i===ME) c.push('me'); if(P&&P.role==='sher') c.push('sher');
+      return `<span class="${c.join(' ')}" data-ords="${S.turn===i?1:0}"><b>${i+1}</b><i>${E(p.name)}</i></span>`; }).join('');
+    return `<div class="bgord"><div class="ow">${chips}</div>${S.phase==='play'?`<span class="oc"><span class="rnd">Vòng ${S.round||1}</span>${clock(S,api)}</span>`:''}</div>`; }
   /* ---------- vẽ ---------- */
   function render(S,ME,api){ window.__S=S; document.documentElement.classList.add('bgingame');
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bg"></div>'; root=document.getElementById('bg'); root.addEventListener('click',onClick);
@@ -367,25 +392,33 @@ const BGUI=(()=>{
     const acts=BG.whoActs(S);
     const tg=(P&&sel!=null&&mode==null&&S.step==='play'&&S.turn===ME&&needsTarget(P,sel))?targetsFor(S,ME,sel):null;
     const n=S.seats.length, order=[]; if(ME>=0){ for(let k=1;k<n;k++) order.push((ME+k)%n); } else for(let k=0;k<n;k++) order.push(k);
-    let h=`<div class="bgtools"><b class="ttl"><span class="tf">Miền Viễn Tây</span><span class="ts">Miền Viễn Tây</span></b><a href="../../index.html" title="Menu trò chơi">${BGI.ic('home')}</a><button data-tool="chat" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">${BGI.ic('chat')}<i class="cu"></i></button>
-      <button data-tool="app" data-pbg-app title="Tải app">${BGI.ic('app')}</button><button data-tool="acc" title="Tài khoản · Bạn bè · Online">${BGI.ic('acc')}</button><button data-tool="fs" title="Toàn màn hình">${BGI.ic('fs')}</button><button data-a="hist" title="Nhật ký ván">${BGI.ic('log')}</button><button data-tool="snd" title="Âm thanh">${BGI.ic(SFX.on===false?'sndoff':'snd')}</button><button data-tool="mus" title="Nhạc nền" class="${BGS.musicOn?'':'off'}">${BGI.ic('mus')}</button><button data-tool="rules" title="Luật chơi">${BGI.ic('rules')}</button></div>
-      <div class="bgmain">`;
-    { const opp=order.filter(i=>i!==ME), G=geo(opp.length); h+=`<div class="bgtable ${G.oval?'ov':''}" style="height:${G.H}px;width:${G.W}px"><div class="felt" style="${G.oval?`left:${Math.round(G.sw*.3)}px;right:${Math.round(G.sw*.3)}px;top:${Math.round(G.sh*.42)}px;bottom:-24px`:`left:${G.sw*.42}px;right:${G.sw*.42}px;top:${G.sh*.4}px;bottom:-30px`}"></div>${opp.map((i,k)=>seatHtml(S,i,ME,api,acts,tg,G.pos[k],G)).join('')}${centerHtml(S,ME,api,G)}</div>`; }
-    if(P){ const dsc=S.step==='discard'&&S.turn===ME&&S.phase==='play'; h+=mePanel(S,ME,api,acts)+`<div class="bgbar ${dsc?'disc':''}">${logBar(S)}${barHtml(S,ME,api)}</div>`+handHtml(S,ME).replace('class="bghand"',`class="bghand ${dsc?'disc':''}"`); } else h+=`<div class="bgbar">${logBar(S)}</div>`;
+    let h=toolsHtml(S,ME,api)+ordHtml(S,ME,acts,api)+`<div class="bgmain">`;
+    { const opp=order.filter(i=>i!==ME); h+=`<div class="bgtable"><div class="bgseats" data-n="${opp.length}" style="--sc:${COLS[opp.length]||3}">${opp.map(i=>seatHtml(S,i,ME,api,acts,tg)).join('')}</div>${centerHtml(S,ME,api)}</div>`; }
+    if(P){ const dsc=S.step==='discard'&&S.turn===ME&&S.phase==='play'; h+=`<div class="bgside">`+mePanel(S,ME,api,acts)+`<div class="bgbar ${dsc?'disc':''}">${logBar(S)}${barHtml(S,ME,api)}</div>`+handHtml(S,ME).replace('class="bghand"',`class="bghand ${dsc?'disc':''}"`)+`</div>`; } else h+=`<div class="bgside"><div class="bgbar">${logBar(S)}</div></div>`;
     h+=`</div>${overlays(S,ME)}`;
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
-    fitPhone();
+    try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){}
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
-  function fitPhone(){ const m=root&&root.querySelector('.bgmain'); if(!m) return; if(!m.__imgfit){ m.__imgfit=1; m.addEventListener('load',()=>{ clearTimeout(m.__ft); m.__ft=setTimeout(fitPhone,80); },true); } m.style.zoom=''; const need=m.scrollHeight, have=m.clientHeight; if(need>have+2) m.style.zoom=Math.max(.62,(have-2)/need).toFixed(3); }
+  /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
+  function fitPhone(){}
   function tickView(S,ME,api){ if(!root||S.phase!=='play') return; const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); root.querySelectorAll('.tmr').forEach(t=>{ const b=t.querySelector('.tms'); if(b&&b.textContent!==String(left)) b.textContent=left; t.classList.toggle('low',left<=10); }); }
   /* ---------- bấm ---------- */
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const P=ME>=0?S.P[ME]:null; const rr=()=>render(S,ME,api);
     const tl=e.target.closest('[data-tool]'); if(tl){ const k=tl.dataset.tool;
+      if(k==='more'){ menuOpen=!menuOpen; SND.pop(); rr(); return; }
+      /* dùng chung hộp xác nhận "Bạn có muốn rời đi không?" của khung bàn chơi,
+         để rời phòng gọn gàng (báo cho những người khác) rồi mới về trang chủ */
+      if(k==='home'){ menuOpen=false; rr(); const hb=document.getElementById('tb-home');
+        if(hb) hb.click(); else location.href='../../index.html'; return; }
+      menuOpen=false;
       if(k==='chat'){ const cb=document.getElementById('tb-chatbtn'); cb&&cb.click(); } else if(k==='app'){ window.PBG&&PBG.install(); } else if(k==='acc'){ if(window.PBG) (PBG.user?PBG.open():PBG.login()); }
-      else if(k==='fs') toggleFS(); else if(k==='snd'){ const sb=document.getElementById('tb-sound'); sb&&sb.click(); tl.innerHTML=BGI.ic(SFX.on===false?'sndoff':'snd'); } else if(k==='rules'){ const rb=document.getElementById('tb-rules'); rb&&rb.click(); } else if(k==='mus'){ const on=BGS.toggleMusic(); tl.classList.toggle('off',!on); api.toast(on?'Đã bật nhạc nền':'Đã tắt nhạc nền'); } return; }
+      else if(k==='hist'){ showHist(); }
+      else if(k==='fs') toggleFS(); else if(k==='snd'){ const sb=document.getElementById('tb-sound'); sb&&sb.click(); } else if(k==='rules'){ const rb=document.getElementById('tb-rules'); rb&&rb.click(); } else if(k==='mus'){ const on=BGS.toggleMusic(); api.toast(on?'Đã bật nhạc nền':'Đã tắt nhạc nền'); }
+      rr(); return; }
+    if(menuOpen&&!e.target.closest('.bgmenu')){ menuOpen=false; rr(); }
     const b=e.target.closest('[data-a]'); if(b){ if(b.disabled) return; SND.pop(); const a=b.dataset.a;
       if(a==='hist'){ showHist(); return; } if(a==='res'){ resClosed=''; resKey=''; syncResult(S,ME,api); return; } if(a==='resx'){ resClosed=String(S.evN); const o=document.getElementById('bgres'); o&&o.remove(); return; }
       if(a==='again'){ api.rematch(); return; }
@@ -411,6 +444,7 @@ const BGUI=(()=>{
         tgtSeat=j; mode='tcard'; SND.pop(); rr(); return; }
       const id=sel; sel=null; api.act({t:'play',id,tg:j}); return; }
     const zc=e.target.closest('[data-zc]'); if(zc){ cardTip(zc,+zc.dataset.zc,''); return; }
+    const st=e.target.closest('[data-seat]'); if(st&&!e.target.closest('[data-ch],[data-zc]')){ showSeat(S,+st.dataset.seat,ME); return; }
     const ch=e.target.closest('[data-ch]'); if(ch){ zoomChar(ch.dataset.ch); return; }
     if(e.target.closest('[data-role]')&&P){ showRole(S,ME); return; }
     const cd=e.target.closest('.bghand [data-cid]'); if(cd&&P){ const id=+cd.dataset.cid;
