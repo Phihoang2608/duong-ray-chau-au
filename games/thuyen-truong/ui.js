@@ -134,10 +134,10 @@ const TTUI=(()=>{
     const bonusTip=infoSel&&infoSel.bonus!=null?`<div class="tt-tip"><b>Cột ${infoSel.bonus+1}.</b> ${(B.cols[infoSel.bonus].b?G.BTXT[B.cols[infoSel.bonus].b.k](B.cols[infoSel.bonus].b):'Cột này không có phần thưởng.')}</div>`:'';
     const logs=S.log.slice(0,3).map(x=>`<li>${api.esc(x)}</li>`).join('');
     root.className='tt b-'+S.board;
-    root.innerHTML=`<div class="tt-top"><div class="tt-bn">${B.rand?'<b>Map ngẫu nhiên</b>':`<b>Bảng ${B.key||S.board}</b> ${B.name}${B.mod?" (đã đổi)":""}`}${S.goal?`<span class="tt-goal"><img src="${AS}coin.svg" alt="">Thắng: ${S.goal} xu</span>`:''}</div><button class="tt-btn sm" data-a="guide">Nhân vật</button></div>
+    root.innerHTML=`<div class="tt-top"><div class="tt-bn">${B.rand?'<b>Map ngẫu nhiên</b>':`<b>Bảng ${B.key||S.board}</b> ${B.name}${B.mod?" (đã đổi)":""}`}</div><button class="tt-btn sm" data-a="guide">Nhân vật</button></div>
       ${chips(S,ME,bv)}
       <div class="tt-main"><div class="tt-bwrap">
-        <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối'+(S.endWhy==='goal'?' (đủ '+S.goal+' xu)':'')+'!</em>':''}</div>
+        <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối!</em>':''}</div>
         ${board(S,ME,bv,canPlace,pickSet,stillNew)}${info||bonusTip}</div>
         <div class="tt-side"><div class="tt-act">${actHtml}</div><ul class="tt-log">${logs}</ul></div></div>`;
     // hiệu ứng xu bay

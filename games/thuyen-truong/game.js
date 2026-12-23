@@ -88,7 +88,7 @@ const TT=(()=>{
     let bdObj=cfg&&okBd(cfg.bd)?copyBd(cfg.bd):null;
     if(!bdObj){ let bd='A'; try{ if(typeof Table!=='undefined'&&Table.opt) bd=Table.opt('board')||'A'; }catch(e){}
       if(bd==='R') bd='ABCD'[Math.floor(Math.random()*4)]; bdObj=presetBd(bd); }
-    const goal=cfg&&+cfg.goal>0?+cfg.goal:0;
+    const goal=0; /* Captain Flip: game chỉ kết thúc khi có người xong 4 cột, KHÔNG có mốc xu */
     const bg=BOARDS[bdObj.bg]?bdObj.bg:'A';
     const N=seats.length;
     const S={seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),N,board:bg,bd:bdObj,goal,
@@ -159,7 +159,6 @@ const TT=(()=>{
     const sd=S.turn; S.cur=null; S.pick=null; S.step='run';
     if(S.map===sd){ gain(S,sd,1,'map'); log(S,nm(S,sd)+' nhận 1 xu nhờ giữ Bản Đồ Kho Báu.'); }
     if(S.endBy<0 && doneCount(S,sd)>=4){ S.endBy=sd; S.endWhy='col'; log(S,nm(S,sd)+' đã xong 4 cột! Mọi người chơi nốt vòng này.'); ev(S,{t:'last',s:sd}); }
-    if(S.endBy<0 && S.goal>0 && S.coins[sd]>=S.goal){ S.endBy=sd; S.endWhy='goal'; log(S,nm(S,sd)+' đã có '+S.coins[sd]+' xu, đạt mốc '+S.goal+' xu! Mọi người chơi nốt vòng này.'); ev(S,{t:'last',s:sd}); }
     if(S.endBy>=0 && sd===S.N-1){ finish(S,t); return; }
     S.turn=(sd+1)%S.N; S.turns++; startTurn(S,t);
   }

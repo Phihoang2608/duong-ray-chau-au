@@ -64,9 +64,7 @@ const TTSET=(()=>{
       <div class="tsm-seg">${[['R','🎲 Ngẫu nhiên'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E']].map(([k,t])=>`<button type="button" data-tsk="${k}" class="${cur===k?'on':''}">${t}</button>`).join('')}</div>
       <div class="tsm-name">${title(bd)}</div>${preview(bd,true)}
       <div class="tsm-act"><button type="button" class="rnd" data-tsa="new">🎲 Xáo map khác</button><button type="button" data-tsa="flip">⇆ Xoay map</button><button type="button" data-tsa="l" aria-label="Dời các cột sang trái">◀ Dời</button><button type="button" data-tsa="r" aria-label="Dời các cột sang phải">Dời ▶</button></div>
-      </div><div class="br-sec tsm"><div class="br-lb tsm-lb">Điểm thắng<small>Chọn số xu để vào vòng cuối</small></div>
-      <div class="tsm-goal">${GOALS.map(g=>`<button type="button" data-tsg="${g}" class="${v.goal===g?'on':''}">${g?g:'Luật gốc'}</button>`).join('')}</div>
-      <p class="tsm-note">${goalTxt(v.goal)}</p></div>`; }
+      </div>`; }
   function bind(box,n,redraw0){
     /* vẽ lại mà giữ nguyên chỗ đang cuộn, để bấm Xáo map không bị nhảy lên đầu khung */
     const redraw=()=>{ const m=box.querySelector('.hr-main'), t=m?m.scrollTop:0, y=window.scrollY;
@@ -77,12 +75,11 @@ const TTSET=(()=>{
       if(a==='new') v.bd=TT.genBoard();
       else{ if(a==='flip') c.reverse(); else if(a==='l') c.push(c.shift()); else c.unshift(c.pop()); if(!v.bd.rand) v.bd.mod=1; }
       done(); });
-    box.querySelectorAll('[data-tsg]').forEach(b=>b.onclick=()=>{ v.goal=+b.dataset.tsg; done(); });
     box.querySelectorAll('[data-tsb]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.tsb; tip=tip===i?-1:i; redraw(); });
   }
   /* gửi cho người trong phòng xem, và phần chỉ xem của họ */
   const share=()=>load();
-  function view(d){ css(); if(!d||!TT.okBd(d.bd)) return ''; const g=GOALS.includes(+d.goal)?+d.goal:0;
-    return `<div class="br-sec tsm tsv"><div class="br-lb tsm-lb">Map chủ phòng đang chọn<small>${g?'Thắng: <b>'+g+' xu</b>':'Luật gốc'}</small></div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}<p class="tsm-note">${goalTxt(g)}</p></div>`; }
+  function view(d){ css(); if(!d||!TT.okBd(d.bd)) return '';
+    return `<div class="br-sec tsm tsv"><div class="br-lb tsm-lb">Map chủ phòng đang chọn</div><div class="tsm-name">${title(d.bd)}</div>${preview(d.bd,false)}</div>`; }
   return {get,html,bind,share,view};
 })();
