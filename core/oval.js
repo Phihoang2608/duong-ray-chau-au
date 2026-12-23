@@ -148,8 +148,9 @@ const Oval = (()=>{
 
   /* điện thoại */
   @media (max-width:760px){
+    .ov-mid .ov-st.big{max-width:48%;font-size:15px;line-height:1.25;white-space:normal;text-align:center;padding:8px 10px}
     .ov-stage{padding:6px 6px 4px}
-    .ov-tbl{aspect-ratio:.82/1;max-height:none;margin:18px auto 26px;width:94%}
+    .ov-tbl{aspect-ratio:.82/1;max-height:none;margin:34px auto 26px;width:94%}
     .ov-tbl::after{inset:2.6% 3.4%}
     .ov-mid{width:78%;top:47%}
     .ov-plate{min-width:0;max-width:128px;padding:5px 9px 5px 5px;gap:6px;border-radius:10px}
@@ -212,6 +213,8 @@ const Oval = (()=>{
   }
   function tick(left){ document.querySelectorAll('.ov-plate.turn [data-ovtm]').forEach(e=>{ e.textContent=left; e.classList.toggle('hot', left<=10); }); }
   /* chuyển giao diện cũ (.felt.tbl + .seatbox .nm/.sub) sang bàn mới, không phải viết lại luật vẽ của từng game */
+  /* kéo các ô người chơi vào trong màn hình để không bị tràn mép/che trên điện thoại */
+  function clampSeats(root){ const vw=document.documentElement.clientWidth; root.querySelectorAll('.seatbox,.ov-seat').forEach(sb=>{ sb.style.marginLeft=''; sb.style.marginTop=''; const r=sb.getBoundingClientRect(); if(!r.width) return; const ob=document.getElementById('tb-ord'), lim=ob?ob.getBoundingClientRect().bottom+6:0; if(lim&&r.top<lim&&r.top>lim-90) sb.style.marginTop=Math.round(lim-r.top)+'px'; let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) sb.style.marginLeft=Math.round(dx)+'px'; }); }
   function adapt(root, o){
     o=o||{}; if(!root) return; use(o.theme||'poker');
     root.classList.add('ov-stage','ov-legacy');
@@ -231,8 +234,13 @@ const Oval = (()=>{
       sb.classList.add('ov-lseat'); const y=parseFloat(sb.style.top); if(!isNaN(y)) sb.classList.add(y<45?'ov-up':'ov-dn');
     });
     root.querySelectorAll(':scope > .ctrl').forEach(c=>c.classList.add('ov-ctrl'));
+    clampSeats(root);
+    if(!adapt._rz){ adapt._rz=1; addEventListener('resize',()=>document.querySelectorAll('.ov-legacy').forEach(clampSeats)); }
     if(o.S) side(o.S,o.ME,o.api,{rowsTab:o.rowsTab, rowsTitle:o.rowsTitle, rows:o.rows||[], log:o.log||o.S.log||[]});
   }
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(clampSeats); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+    const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); go(); };
+    if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();
 if (typeof module!=='undefined') module.exports=Oval;

@@ -20,9 +20,10 @@
 <meta name="twitter:title" content="Thương Nhân Đá Quý – board game buôn đá quý online | 1 Ván Board Game">
 <meta name="twitter:description" content="Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, 90 thẻ phát triển. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.">
 <meta name="twitter:image" content="https://1vanbgvn.com/games/da-quy/assets/cover-16x9.jpg">
-<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="96x96" href="../../brand/favicon-96.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../../brand/favicon-192.png">
+<link rel="icon" href="https://1vanbgvn.com/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="https://1vanbgvn.com/brand/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="https://1vanbgvn.com/brand/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://1vanbgvn.com/brand/favicon-192.png">
 <link rel="image_src" href="https://1vanbgvn.com/games/da-quy/assets/cover-16x9.jpg">
 <meta property="og:image:alt" content="Thương Nhân Đá Quý – board game buôn đá quý online | 1 Ván Board Game">
 <meta property="og:image:width" content="1200">
@@ -36,7 +37,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Đá Quý">
 <link rel="manifest" href="../../manifest.json">
-<link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
+
 
 </head>
 <body>
@@ -48,7 +49,7 @@
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
-<script src="../../core/table.js?v=20261217cv"></script>
+<script src="../../core/table.js?v=20261223fix3"></script>
 <script src="../../core/cards.js"></script>
 <script src="game.js?v=real1"></script>
 <script src="assets/cards.js"></script>
@@ -481,7 +482,7 @@ const CSS=`.bank .tok .gn{display:none!important}
  .xlog{max-height:70px}
 }
 
-@media (max-width:640px){ .tb-top{flex-wrap:wrap;gap:6px!important;padding:6px 8px!important} .tb-top h1{font-size:17px!important;order:-1;width:100%;margin:0!important} .tb-top .tbtn{padding:5px 9px!important;font-size:13px!important} .tb-top .sp{display:none} }
+@media (max-width:640px){ .tb-top{gap:6px!important;padding:5px 8px!important} .tb-top h1{font-size:14px!important;flex:1!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;margin:0!important} .tb-top .tbtn{padding:5px 9px!important;font-size:13px!important} .tb-top .sp{display:none} .tb-top .code{display:none} .tb-top .tb-menu-btn{margin-left:auto} }
 
 .dqfly{will-change:transform,opacity}
 .dqlite .dqfly{filter:none!important}
@@ -1538,6 +1539,46 @@ body.ingame #dq-nav>#dq-home{flex:none}
   body.ingame #dq-nav>span{flex:1 1 0;max-width:none}
 }
 @media(orientation:landscape) and (max-height:500px){body.ingame #dq-nav{min-height:34px}}
+</style>
+<style id="dq-sang">
+/* ================================================================
+   SỬA HAI NÚT BỊ TỐI / BỊ MẤT NỀN  (đặt sau cùng, độ ưu tiên cao hơn
+   quy tắc gộp :is(...) ở trên — quy tắc đó đặt nền var(--dq-accent)
+   cho mọi .tbtn.pri và .tbtn.gold nên nút Giữ chỗ bị tối và nút
+   "Có, rời phòng" bị mất nền trên điện thoại).
+   Chỉ động vào nút Giữ chỗ và hai nút trong hộp thoại Rời phòng.
+   ================================================================ */
+/* 1. NÚT GIỮ CHỖ — nền vàng hổ phách đặc, chữ nâu đậm, thấy rõ */
+html body.ingame #tb-game #dq .dq-actions button.tbtn.gold:not(:disabled):not(.khong),
+html body.ingame #tb-game #dq .dq-pop .dq-actions button.tbtn.gold:not(:disabled):not(.khong),
+html body.ingame #tb-game #dq .dq-footer .dq-actions button.tbtn.gold:not(:disabled):not(.khong),
+html body.ingame .dqpop .dq-actions button.tbtn.gold:not(:disabled):not(.khong),
+html body.ingame .dqpop button.tbtn.gold:not(:disabled):not(.khong){
+  background:linear-gradient(180deg,#ffe9a8,#f0c663 52%,#d8a53c)!important;
+  border:1px solid #ffeec0!important;color:#3a2206!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,216,.8),0 2px 6px rgba(0,0,0,.45)!important;
+  opacity:1!important;filter:none!important;-webkit-text-fill-color:#3a2206!important}
+/* nút Giữ chỗ khi đã đủ 3 thẻ: mờ đi nhưng vẫn đọc được chữ */
+html body.ingame #tb-game #dq .dq-actions button.tbtn.gold:disabled:not(.khong),
+html body.ingame #tb-game #dq .dq-pop .dq-actions button.tbtn.gold:disabled:not(.khong),
+html body.ingame #tb-game #dq .dq-footer .dq-actions button.tbtn.gold:disabled:not(.khong){
+  background:linear-gradient(180deg,#6f5e3b,#50422a)!important;
+  border:1px solid #9a8c6a!important;color:#ead9ae!important;
+  -webkit-text-fill-color:#ead9ae!important;text-shadow:none!important;
+  box-shadow:none!important;opacity:1!important}
+/* 2. HỘP THOẠI RỜI PHÒNG — hai nút đều rõ, bỏ hình cắt gọt lục giác */
+html body #tb-modal.dq-leave.show #tb-mbox.tb-panel .tb-grid button.tbtn{
+  clip-path:none!important;filter:none!important;text-shadow:none!important;
+  font:bold 15.5px "Times New Roman",serif!important;padding:10px 12px!important}
+html body #tb-modal.dq-leave.show #tb-mbox.tb-panel .tb-grid button.tbtn.pri{
+  background:linear-gradient(180deg,#ffe9a8,#f1bf78 55%,#d9a455)!important;
+  border:1px solid #ffeec0!important;color:#2d1a06!important;
+  -webkit-text-fill-color:#2d1a06!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,216,.8),0 2px 6px rgba(0,0,0,.45)!important}
+html body #tb-modal.dq-leave.show #tb-mbox.tb-panel .tb-grid button.tbtn:not(.pri){
+  background:#4a1d29!important;border:1px solid #8c5f6c!important;
+  color:#f8f7fa!important;-webkit-text-fill-color:#f8f7fa!important}
 </style>
 <style id="dq-desktop" media="(min-width:1000px) and (min-height:501px)">
 /* Máy tính: giữ giao diện đỏ rượu – vàng kim cũ, chỉ lược bớt chi tiết (điện thoại dùng các khối kiểu phía trên) */

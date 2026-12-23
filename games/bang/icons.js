@@ -16,6 +16,10 @@ const BGI=(()=>{
     clock:()=>coin(`<path d="M36 24h28M36 76h28M38 26q0 16 12 24q-12 8-12 24M62 26q0 16-12 24q12 8 12 24" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M42 68q8-8 16 0z" fill="${INK}"/><path d="M44 32h12q-2 7-6 10q-4-3-6-10z" fill="${INK}" opacity=".8"/>`),
     // chiếc loa đồng (thông báo)
     horn:()=>`<path d="M16 42h14l34-20v56L30 58H16z" fill="${BR2}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M30 58l6 20h10l-4-18" fill="${BR3}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M74 36q8 14 0 28M82 28q14 22 0 44" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
+    // ba chấm (thêm chức năng)
+    more:()=>coin(`<circle cx="30" cy="50" r="7" fill="${INK}"/><circle cx="50" cy="50" r="7" fill="${INK}"/><circle cx="70" cy="50" r="7" fill="${INK}"/>`),
+    // mũi tên quay lại
+    back:()=>coin(`<path d="M60 28L38 50l22 22" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`),
     // nhà (menu)
     home:()=>`<path d="M14 50L50 18l36 32" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 46v38h52V46" fill="#c88a4a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M24 58h52M24 70h52" stroke="${INK}" stroke-width="2.5" opacity=".5"/><rect x="42" y="60" width="16" height="24" fill="#5a2a0e" stroke="${INK}" stroke-width="4"/>`,
     // tải app: điện thoại có mũi tên

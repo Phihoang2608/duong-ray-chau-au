@@ -11,7 +11,7 @@
   const ROOT=P.ROOT||'./';
   const GAMES=[['co-tuong','Cờ Tướng'],['co-vay','Cờ Vây'],['chess','Cờ Vua Pha Lê'],['chess-3d','Cờ Vua 3D'],['da-quy','Thương Nhân Đá Quý'],['duong-ray-chau-au','Đường Ray Châu Âu'],['duong-ray-bac-my','Đường Ray Bắc Mỹ'],['dao-khai-hoang','Đảo Khai Hoang'],['thung-lung','Thung Lũng Hòa Sắc'],['rung-tranh-ba','Rừng Tranh Bá'],['tiec-sushi','Tiệc Sushi Chuyền Tay'],
     ['tien-len','Tú Lơ Khơ'],['phom','Phỏm'],['poker',"Poker Texas Hold'em"],['xi-dach','Xì Dách'],['ba-cay','Ba Cây'],['tlmb','Tiến Lên Miền Bắc'],['sam-loc','Sâm Lốc'],['bai-tan','Bài Tấn'],['mau-binh','Mậu Binh'],['lieng','Liêng'],['xi-to','Xì Tố'],['cat-te','Cát Tê'],['o-an-quan','Ô Ăn Quan'],['ca-ngua','Cờ Cá Ngựa'],['co-ganh','Cờ Gánh'],['lo-to','Lô Tô'],['xoc-dia','Xóc Đĩa'],['the-gang','Băng Cướp'],
-    ['bang','Miền Viễn Tây'],['meo-no','Bom Lông Xù'],['side-effects','Phòng Khám Tâm Trí'],['ganh-xiec','Gánh Xiếc'],['lat-7','Liều Hay Dừng'],['bien-muoi','Vịnh Gom Sò'],['ma-soi','Ma Sói'],['avalon','Hiệp Sĩ Bàn Tròn'],['nha-doc-tai','Bí Mật Của Nhà Độc Tài'],['dem-ninja','Trăng Máu'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú'],['thuyen-truong','Hải Tặc Săn Vàng']];
+    ['bang','Miền Viễn Tây (Bang!)'],['meo-no','Bom Lông Xù'],['side-effects','Phòng Khám Tâm Trí'],['ganh-xiec','Gánh Xiếc'],['lat-7','Liều Hay Dừng'],['bien-muoi','Vịnh Gom Sò'],['ma-soi','Ma Sói'],['avalon','Hiệp Sĩ Bàn Tròn'],['nha-doc-tai','Bí Mật Của Nhà Độc Tài'],['dem-ninja','Trăng Máu'],['bau-cua','Bầu Cua Tôm Cá'],['co-ty-phu','Cờ Tỷ Phú'],['thuyen-truong','Hải Tặc Săn Vàng']];
   const IC={
     chat:'<svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2.5 6.9 2.5 11.6c0 2.6 1.2 4.9 3.2 6.5V21l3-1.6c1 .3 2.1.4 3.3.4 5.5 0 9.5-3.9 9.5-8.6S17.5 3 12 3z" fill="currentColor"/><path d="M6.8 13.8l3.3-3.5 2.2 2.2 3.9-2.2-3.4 3.6-2.2-2.2z" fill="#fff"/></svg>',
     back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -151,7 +151,7 @@
     addEventListener('resize',()=>place()); }
   function pos(){ let p=null; try{ p=JSON.parse(ls.get('msr-pos')||'null'); }catch(e){} return p||{side:'r',y:.62}; }
   function place(p){ const b=$('#msr-bub'); if(!b) return; p=p||pos(); const s=b.offsetWidth||56, H=innerHeight;
-    const y=Math.max(64,Math.min(H-s-14,p.y*H)); b.style.top=y+'px'; b.style.left=p.side==='l'?'8px':(innerWidth-s-8)+'px'; b.classList.toggle('lft',p.side==='l'); }
+    const y=Math.max((document.body.classList.contains('ingame')&&innerWidth<640)?80:64,Math.min(H-s-14,p.y*H)); b.style.top=y+'px'; b.style.left=p.side==='l'?'8px':(innerWidth-s-8)+'px'; b.classList.toggle('lft',p.side==='l'); }
   function drag(b){ let sx,sy,ox,oy,moved=false,id=null;
     b.addEventListener('pointerdown',e=>{ if(e.button>0) return; id=e.pointerId; sx=e.clientX; sy=e.clientY; const r=b.getBoundingClientRect(); ox=r.left; oy=r.top; moved=false; b.setPointerCapture(id); b.classList.add('hold'); });
     b.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; const dx=e.clientX-sx, dy=e.clientY-sy; if(!moved&&Math.hypot(dx,dy)<7) return; moved=true; b.classList.add('drag');
