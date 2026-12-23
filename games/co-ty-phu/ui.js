@@ -28,6 +28,16 @@ const TPUI=(()=>{
   const cellGeo=i=>{ const p=pos(i), ci=p[1]-1, ri=p[0]-1; return {x:SSU(ci)+SWU(ci)/2-TU/2, z:SSU(ri)+SWU(ri)/2-TU/2, w:SWU(ci), d:SWU(ri), px:SSU(ci)*PPU, py:SSU(ri)*PPU, pw:SWU(ci)*PPU, ph:SWU(ri)*PPU}; };
   const TC=i=>{ const g=cellGeo(i); return [g.x,g.z]; };
   const OUT=i=>i%10===0?[0,0]:(i<10?[0,1]:i<20?[-1,0]:i<30?[0,-1]:[1,0]);
+  const FACE=['meo','cho','tho','gau','cao','gautruc','hamster','canhcut'];
+  /* Rank thật của người chơi thật (bot không có rank): bản thân lấy từ hồ sơ, người khác tra một lần rồi nhớ 5 phút */
+  const RKC={};
+  function rankOfSeat(S,i,ME){ const P=window.PBG, p=S.seats[i]; if(!P||!P.prog||!P.prog.rtier||!p||p.bot||!P.user) return null;
+    try{ if(i===ME) return P.prog.rtier(P.prog.G()); }catch(e){ return null; }
+    const u=p.uid; if(!u||!P.db) return null; const c=RKC[u];
+    if(c&&Date.now()-c.t<300000) return c.T;
+    if(!c||!c.busy){ RKC[u]={t:c?c.t:0,T:c?c.T:null,busy:1};
+      P.db.collection('users').doc(u).get().then(d=>{ const x=d.exists?d.data():null, T=(x&&x.prog)?P.prog.rtier(x.prog):null, ch=!RKC[u].T||!T||RKC[u].T.k!==T.k; RKC[u]={t:Date.now(),T}; if(ch&&curS&&document.getElementById('tp')) rr(); }).catch(()=>{ RKC[u]={t:Date.now(),T:null}; }); }
+    return c?c.T:null; }
   const tkOf=(S,o)=>S.tk?S.tk[o]:o%8;
   const homeImg=(tk,n)=>`assets/pho/${PROJ[PM].hd}/c${tk}_l${n}.webp?v=13`;
   const tileImg=i=>`assets/tiles/${[5,15,25,35].includes(+i)?'station':i}.webp?v=16`;
@@ -262,10 +272,10 @@ const TPUI=(()=>{
   /* thanh trên gọn: giữ Trang chủ, tên game, mã phòng, Chat, Rời phòng; gom phần còn lại vào menu ☰ */
   window.__tpToggleView=()=>setView(YW?'dia':'sq');
   function setView(v){ if((v==='sq')===YW&&VIEW) return; VIEW=v; try{ localStorage.setItem('tpview',VIEW); }catch(e){} snd('pop'); if(curApi&&curS) render(curS,curME,curApi); else layout(); }
-  function viewSync(){ const b=document.getElementById('tpview'); if(b) b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',(x.dataset.v==='sq')===YW)); }
-  function viewBtn(){ if(document.getElementById('tpview')) return; const b=document.createElement('div'); b.id='tpview'; b.setAttribute('role','group'); b.setAttribute('aria-label','Góc nhìn bàn cờ');
-    b.innerHTML='<button type="button" data-v="dia"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 5l10 7-10 7L2 12z"/></svg>Nghiêng 3D</button><button type="button" data-v="sq"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>Nhìn thẳng</button>';
-    b.addEventListener('click',e=>{ const x=e.target.closest('button'); if(x) setView(x.dataset.v); }); document.body.appendChild(b); }
+  const VI_DIA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 5l10 7-10 7L2 12z"/></svg>', VI_SQ='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>';
+  function viewSync(){ const b=document.querySelector('#tpview button'); if(!b) return; b.innerHTML=YW?VI_DIA:VI_SQ; const t=YW?'Chuyển sang nhìn nghiêng 3D':'Chuyển sang nhìn thẳng'; b.title=t; b.setAttribute('aria-label',t); }
+  function viewBtn(){ if(document.getElementById('tpview')) return; const b=document.createElement('div'); b.id='tpview'; b.innerHTML='<button type="button"></button>';
+    b.addEventListener('click',e=>{ if(e.target.closest('button')) setView(YW?'dia':'sq'); }); document.body.appendChild(b); viewSync(); }
   /* thanh trên: Trang chủ | Cờ Tỷ Phú | ⋮ ; mọi chức năng phụ nằm trong menu ⋮ */
   function compactHeader(){ viewBtn(); const hd=document.querySelector('.tb-top'); if(!hd||hd.querySelector('#tb-more')) return; document.body.classList.add('tp-hd');
     const more=document.createElement('button'); more.className='tbtn'; more.id='tb-more'; more.title='Thêm'; more.setAttribute('aria-label','Thêm'); more.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg><i class="mdot"></i>';
@@ -313,7 +323,8 @@ const TPUI=(()=>{
     // hud
     const SLOT={pc:['l0','l1','l2','l3','l4','l5'],ls:['bl','tl','tr','tl2','tr2','bl2'],pt:['bl','t0','t1','t2','t3','t4']}[MODE], base=ME>=0?ME:0, ns=S.seats.length;
     const CASH=(window.__cf&&window.__cf.gid===S.gid&&Date.now()<window.__cf.until)?window.__cf.c:S.cash; $('#hud').innerHTML=S.seats.map((p,i)=>{ const d=prevCash[i]===undefined?0:CASH[i]-prevCash[i]; prevCash[i]=CASH[i]; let nh=0,nk=0,nl=0; for(let k=0;k<40;k++){ if(S.ow[k]!==i) continue; nl++; if(S.hs[k]===5) nk++; else nh+=S.hs[k]; } const tk=tkOf(S,i);
-      const ordN=(S.ordDice&&S.ordDice.rows)?(S.ordDice.rows.findIndex(r=>r.name===p.name)+1||i+1):i+1; return `<div data-a="pl" data-k="${i}" class="pb sl-${SLOT[(i-base+ns)%ns]}${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="order:${(i-base+ns)%ns};--hc:${HC[tk]};--hb1:${TC8[tk]?TC8[tk].bg1:'#4a1620'};--hb2:${TC8[tk]?TC8[tk].bg2:'#2e0d14'}"><i class="pbo">${ordN}</i><span class="pbt">${A.tokenMini(tk)}</span><div class="pbh"><b class="nm" title="${esc(p.name)}">${esc(p.name)}</b><span class="pbm">${S.bk[i]?'<em>—</em>':'<img class="xu" src="assets/money/xu.svg?v=1" alt=""><u>'+CASH[i]+'</u>'}${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div><small class="pst">${S.bk[i]?'Phá sản':`<i class="st"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#f5e9c8" stroke="#8a5a34" stroke-width="2"/><rect x="3" y="4" width="18" height="5" rx="2" fill="${HC[tk]}"/></svg><u>${nl}</u></i><i class="st"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="#4caf50" stroke="#1f6b2a" stroke-width="1.6"/><rect x="10" y="13" width="4" height="7" fill="#fff8e9"/></svg><u>${nh}</u></i><i class="st"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="#e53935" stroke="#7a1b16" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h8" stroke="#fff" stroke-width="1.8"/><text x="12" y="21" font-size="0"></text></svg><u>${nk}</u></i>`+(S.jail[i]>=0?'<i class="st tu">Tù</i>':'')+gjkHTML(S,i)}</small>${S.turn===i&&play?'<i class="pbl">LƯỢT</i>':''}</div>`; }).join('');
+      const ordN=(S.ordDice&&S.ordDice.rows)?(S.ordDice.rows.findIndex(r=>r.name===p.name)+1||i+1):i+1; const rkI=rankOfSeat(S,i,ME);
+      return `<div data-a="pl" data-k="${i}" class="pb sl-${SLOT[(i-base+ns)%ns]}${S.turn===i&&play?' turn':''}${S.bk[i]?' bk':''}${i===ME?' me':''}" style="order:${(i-base+ns)%ns};--hc:${HC[tk]};--hb1:${TC8[tk]?TC8[tk].bg1:'#4a1620'};--hb2:${TC8[tk]?TC8[tk].bg2:'#2e0d14'}"><span class="pbt"><img class="pbf" src="assets/ui/face_${FACE[tk%8]}.webp?v=1" alt="" draggable="false"></span><div class="pbh"><b class="nm" title="${esc(p.name)}">${esc(p.name)}</b>${rkI?`<img class="pbr" src="${esc(rkI.badge)}" alt="${esc(rkI.full)}" title="Rank ${esc(rkI.full)}">`:''}<span class="pbm">${S.bk[i]?'<em>—</em>':'<img class="xu" src="assets/money/xu.svg?v=1" alt=""><u>'+CASH[i]+'</u>'}${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div><small class="pst">${S.bk[i]?'Phá sản':`<i class="st" title="Đất"><img src="assets/ui/ico_land.webp?v=1" alt=""><u>${nl}</u></i><i class="st" title="Nhà"><img src="assets/ui/ico_h${tk%8}.webp?v=1" alt=""><u>${nh}</u></i><i class="st" title="Khách sạn"><img src="assets/ui/ico_k${tk%8}.webp?v=1" alt=""><u>${nk}</u></i>`+(S.jail[i]>=0?'<i class="st tu">Tù</i>':'')+gjkHTML(S,i)}</small></div>`; }).join('');
     { const nt=document.getElementById('ntc'); if(nt) nt.innerHTML='<span>🔔</span><b>'+esc(S.log[0]||'Chào mừng đến Cờ Tỷ Phú')+'</b>'; }
     syncTokens(S);
 

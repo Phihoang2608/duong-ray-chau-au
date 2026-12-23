@@ -623,3 +623,59 @@ body[data-tpv="dia"][data-tpm="pt"] .tvact{width:204px}
 .tp[data-m="pt"] .pb .gjw{position:absolute;right:5px;top:4px}.tp[data-m="pt"] .pb .gjk{width:14px;height:14px}
 .tp[data-m="pt"] .ov .sh label{display:flex;align-items:center;gap:8px;margin:6px 0}.tp[data-m="pt"] .ov .lbl{margin:6px 0 3px}
 .tp .sh .row.c:last-child .gb{min-width:150px;height:42px}
+
+/* ===== THẺ NGƯỜI CHƠI v2 (23/12/2026): mặt nhân vật, huy hiệu Rank, biểu tượng tài sản lấy từ ảnh bàn cờ ===== */
+:root:root:root:root .pb{--pw:228px;--ph:56px;--av:44px;--ic:20px;display:grid;grid-template-columns:var(--av) minmax(0,1fr);grid-template-areas:"av head" "av stats";column-gap:8px;row-gap:2px;align-items:center;align-content:center;box-sizing:border-box;width:var(--pw);height:var(--ph);min-height:var(--ph);max-height:var(--ph);padding:4px 10px 4px 5px;border-radius:15px;border:1.5px solid var(--hc,#ffffff30);background:linear-gradient(180deg,var(--hb1,#4a1620),var(--hb2,#2e0d14));box-shadow:0 2px 6px #0006;overflow:visible}
+:root:root:root:root .pb .pbl,:root:root:root:root .pb .pbo{display:none}
+:root:root:root:root .pb .pbt{grid-area:av;width:var(--av);height:var(--av);border-radius:50%;border:2px solid var(--hc);background:radial-gradient(circle at 50% 35%,#fff7ea,color-mix(in srgb,var(--hc) 55%,#fff) 95%);overflow:hidden;display:block;box-shadow:inset 0 -3px 6px #0002}
+:root:root:root:root .pb .pbt img.pbf{display:block;width:100%;height:100%;margin:0;object-fit:cover;object-position:50% 40%;transform:scale(1.04)}
+:root:root:root:root .pb .pbh{grid-area:head;display:flex;align-items:center;gap:5px;min-width:0;height:22px}
+:root:root:root:root .pb .pbh .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:800;line-height:1.1;color:#fff;text-shadow:0 1px 2px #000a}
+:root:root:root:root .pb .pbh .pbr{flex:none;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 1px #0008)}
+:root:root:root:root .pb .pbm{flex:none;margin:0;min-width:54px;justify-content:flex-end;position:relative;display:flex;align-items:center;gap:3px;font-weight:900;font-size:16px;line-height:1;color:#ffd76a;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #0008}
+:root:root:root:root .pb .pbm .xu{width:16px;height:16px}
+:root:root:root:root .pb .pst{grid-area:stats;display:flex;align-items:center;gap:6px;margin:0;height:calc(var(--ic) + 2px);font-size:12px;color:#fff3df;white-space:nowrap;overflow:visible}
+:root:root:root:root .pb .pst .st{display:inline-flex;align-items:center;gap:3px;flex:none;min-width:40px}
+:root:root:root:root .pb .pst .st img{display:block;flex:none;margin:0;width:26px;height:var(--ic);object-fit:contain;filter:drop-shadow(0 1px 1px #0007)}
+:root:root:root:root .pb .pst .st u{text-decoration:none;font-weight:800;font-size:13px;min-width:11px;font-variant-numeric:tabular-nums}
+:root:root:root:root .pb .pst .st.tu{min-width:0;padding:0 6px;border-radius:8px;background:#0006;font-weight:800;font-size:11px}
+/* đến lượt: chỉ viền vàng sáng nhẹ, không nhãn */
+:root:root:root:root .pb.turn{border-color:#ffe29a;box-shadow:0 0 0 1.5px #ffe29a,0 0 10px 1px #ffd76a99}
+:root:root:root:root .pb.me{border-color:var(--hc)}
+:root:root:root:root .pb.me.turn{border-color:#ffe29a}
+:root:root:root:root .tp[data-m="ls"] .pb{--pw:200px;--ph:50px;--av:38px;--ic:17px;padding:3px 8px 3px 4px;column-gap:6px;border-radius:13px}
+:root:root:root:root .tp[data-m="ls"] .pb .pbh{height:20px}:root:root:root:root .tp[data-m="ls"] .pb .pbh .nm{font-size:12.5px}:root:root:root:root .tp[data-m="ls"] .pb .pbm{font-size:14.5px;min-width:46px}
+:root:root:root:root .tp[data-m="ls"] .pb .pst{gap:4px}:root:root:root:root .tp[data-m="ls"] .pb .pst .st{min-width:34px}:root:root:root:root .tp[data-m="ls"] .pb .pst .st img{width:22px}:root:root:root:root .tp[data-m="ls"] .pb .pst .st u{font-size:12px}
+:root:root:root:root .tp[data-m="pc"] .pb{--pw:222px;--ph:54px;--av:42px}
+:root:root:root:root .tp[data-m="pt"] .pb{--ph:50px;--av:38px;--ic:16px;position:relative;inset:auto;width:auto;padding:3px 7px 3px 4px;column-gap:6px;grid-template-columns:var(--av) minmax(0,1fr);grid-template-areas:"av head" "av stats";border-radius:12px}
+:root:root:root:root .tp[data-m="pt"] .pb .pbh{height:19px;flex-direction:row;align-items:center;gap:4px}
+:root:root:root:root .tp[data-m="pt"] .pb .pbh .nm{font-size:12px;width:auto}
+:root:root:root:root .tp[data-m="pt"] .pb .pbh .pbr{width:17px;height:17px}
+:root:root:root:root .tp[data-m="pt"] .pb .pbm{font-size:13px;min-width:40px;gap:2px}:root:root:root:root .tp[data-m="pt"] .pb .pbm .xu{width:12px;height:12px}
+:root:root:root:root .tp[data-m="pt"] .pb .pst{gap:3px;height:18px}:root:root:root:root .tp[data-m="pt"] .pb .pst .st{min-width:0;gap:2px}:root:root:root:root .tp[data-m="pt"] .pb .pst .st img{width:20px}:root:root:root:root .tp[data-m="pt"] .pb .pst .st u{font-size:11.5px;min-width:8px}
+/* Tù: nhãn nhỏ nằm gọn trong thẻ, không tràn viền */
+:root:root:root:root .tp:not([data-m="pt"]) .pb .pst .st{min-width:0}
+:root:root:root:root .tp:not([data-m="pt"]) .pb .pst .st.tu{position:absolute;right:9px;bottom:5px;padding:1px 6px}
+/* Ngang điện thoại: các thẻ xếp cách đều, không đè nhau */
+:root:root:root:root .tp[data-m="ls"] .pb.sl-bl{left:6px;right:auto;top:auto;bottom:6px}
+:root:root:root:root .tp[data-m="ls"] .pb.sl-tl{left:6px;right:auto;top:8px;bottom:auto}
+:root:root:root:root .tp[data-m="ls"] .pb.sl-tl2{left:6px;right:auto;top:64px;bottom:auto}
+:root:root:root:root .tp[data-m="ls"] .pb.sl-bl2{left:6px;right:auto;top:120px;bottom:auto}
+:root:root:root:root .tp[data-m="ls"] .pb.sl-tr{right:6px;left:auto;top:8px;bottom:auto}
+:root:root:root:root .tp[data-m="ls"] .pb.sl-tr2{right:6px;left:auto;top:64px;bottom:auto}
+:root:root:root:root .tp[data-m="ls"] .pb .pst .st.tu{right:auto;left:30px;bottom:3px;padding:0 5px;font-size:10px;line-height:14px;background:#b3261e;color:#fff;border:1px solid #fff8}
+/* Nút góc nhìn: chỉ còn 1 biểu tượng nhỏ ở góc */
+:root:root:root:root #tpview{padding:0;border-radius:50%;width:34px;height:34px;transform:none;display:none}
+:root:root:root:root body.ingame #tpview,:root:root:root:root body:has(#tp) #tpview{display:flex}
+:root:root:root:root #tpview button{width:34px;height:34px;padding:0;justify-content:center;gap:0;font-size:0;color:#f3e1b0;border-radius:50%}
+:root:root:root:root body[data-tpm="pc"] #tpview,:root:root:root:root body[data-tpm="ls"] #tpview{left:12px;right:auto;top:auto;bottom:14px}
+:root:root:root:root body[data-tpm="pt"] #tpview{left:auto;right:10px;top:var(--pillt,130px);bottom:auto;transform:none}
+/* Dọc, 3 người: thẻ hẹp hơn nên thu nhỏ avatar/biểu tượng cho vừa, không bị cắt */
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb{--av:30px;--ic:15px;padding:3px 5px 3px 3px;column-gap:4px}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pbm .xu{display:none}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pbm{min-width:0;font-size:12.5px}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pbh .nm{font-size:11.5px}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pst{gap:1px}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pst .st img{width:17px}
+:root:root:root:root .tp[data-m="pt"] #hud:has(.pb:nth-child(3):last-child) .pb .pst .st u{font-size:11px;min-width:6px}
+:root:root:root:root body[data-tpm="pc"] #tpview{left:auto;right:12px;top:58px;bottom:auto}
