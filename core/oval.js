@@ -212,6 +212,8 @@ const Oval = (()=>{
   }
   function tick(left){ document.querySelectorAll('.ov-plate.turn [data-ovtm]').forEach(e=>{ e.textContent=left; e.classList.toggle('hot', left<=10); }); }
   /* chuyển giao diện cũ (.felt.tbl + .seatbox .nm/.sub) sang bàn mới, không phải viết lại luật vẽ của từng game */
+  /* kéo các ô người chơi vào trong màn hình để không bị tràn mép/che trên điện thoại */
+  function clampSeats(root){ const vw=document.documentElement.clientWidth; root.querySelectorAll('.seatbox').forEach(sb=>{ sb.style.marginLeft=''; const r=sb.getBoundingClientRect(); if(!r.width) return; let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) sb.style.marginLeft=Math.round(dx)+'px'; }); }
   function adapt(root, o){
     o=o||{}; if(!root) return; use(o.theme||'poker');
     root.classList.add('ov-stage','ov-legacy');
@@ -231,6 +233,8 @@ const Oval = (()=>{
       sb.classList.add('ov-lseat'); const y=parseFloat(sb.style.top); if(!isNaN(y)) sb.classList.add(y<45?'ov-up':'ov-dn');
     });
     root.querySelectorAll(':scope > .ctrl').forEach(c=>c.classList.add('ov-ctrl'));
+    clampSeats(root);
+    if(!adapt._rz){ adapt._rz=1; addEventListener('resize',()=>document.querySelectorAll('.ov-legacy').forEach(clampSeats)); }
     if(o.S) side(o.S,o.ME,o.api,{rowsTab:o.rowsTab, rowsTitle:o.rowsTitle, rows:o.rows||[], log:o.log||o.S.log||[]});
   }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
