@@ -968,7 +968,6 @@ body.ingame #dq .sel-dots{grid-area:b;justify-self:start;z-index:2;padding:0 3px
 body.ingame #dq .sel-dots svg{width:12px;height:12px}
 body.ingame #dq .dqtools>*{width:30px!important;padding:1px!important;font-size:15px!important}
 }
-html.dqingame #tb-ord,body.ingame:has(#dq .dqwrap) #tb-ord{display:none!important}
 body.ingame #dq .tbadge,body.ingame #dq .stat:has(.sttx>.me):not(:has(.warn,body.ingame .big,body.ingame button)){display:none!important}
 body.ingame #dq .players>.pl.turn{outline:2px solid #ffc466!important;outline-offset:-2px;box-shadow:inset 0 0 12px #e3993340!important}
 body.ingame #dq .players>.pl:not(.turn){box-shadow:none!important}
@@ -1526,6 +1525,20 @@ body.ingame #dq-nav #dq-options button{background:transparent!important;font-wei
 body.ingame #dq-nav #dq-options button:hover,body.ingame #dq-nav #dq-options button:focus-visible,body.ingame #dq-nav button[aria-expanded=true]{background:#433b32!important;color:#ffda91!important}
 body.ingame:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,body.ingame .hr-main:has(#m-create))>h2{display:none!important}
 </style>
+<style id="dq-nav-chung">
+/* Thanh điều hướng chung trong Thương Nhân Đá Quý: [Home · tên] [thứ tự lượt] [⋮] */
+:root:root:root:root:root body.ingame header.tb-top.dq-compact:has(#dq-nav){display:block!important;min-height:0!important;padding:env(safe-area-inset-top,0px) 8px 0!important}
+:root:root:root:root:root body.ingame header.dq-compact>:not(#dq-nav){display:none!important}
+body.ingame #dq-nav{justify-content:flex-start!important;gap:8px;height:auto!important;min-height:42px}
+body.ingame #dq-nav>span{flex:0 1 auto;min-width:0;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ingame #dq-nav>#dq-more{order:20;flex:none}
+body.ingame #dq-nav>#dq-home{flex:none}
+@media (max-width:640px) and (orientation:portrait){
+  body.ingame #dq-nav{flex-wrap:wrap;row-gap:2px;padding-bottom:4px}
+  body.ingame #dq-nav>span{flex:1 1 0;max-width:none}
+}
+@media(orientation:landscape) and (max-height:500px){body.ingame #dq-nav{min-height:34px}}
+</style>
 <style id="dq-desktop" media="(min-width:1000px) and (min-height:501px)">
 /* Máy tính: giữ giao diện đỏ rượu – vàng kim cũ, chỉ lược bớt chi tiết (điện thoại dùng các khối kiểu phía trên) */
 html:root body.ingame header.tb-top.dq-compact:has(#dq-nav){padding-bottom:2px!important;background:linear-gradient(180deg,#4a1820,#2c0d13)!important;border-bottom:1px solid #c9a24a66!important;box-shadow:0 2px 10px #0006!important}
@@ -1537,7 +1550,6 @@ html body.ingame #dq-nav #dq-options button{border:0!important;background:transp
 html body.ingame #dq-nav #dq-options button:hover,html body.ingame #dq-nav #dq-options button:focus-visible,html body.ingame #dq-nav button[aria-expanded=true]{background:#6b2632!important;color:#ffe2a0!important}
 html body.ingame:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,body.ingame .hr-main:has(#m-create))>h2{display:block!important}
 body.ingame #tb-box .dq-switch{display:none!important}
-html.dqingame #tb-ord,body.ingame:has(#dq .dqwrap) #tb-ord{display:none!important}
 body.ingame #dq{position:relative}
 body.ingame #dq{background:#2a0d15!important}
 body.ingame #dq::before{opacity:.3!important;filter:blur(1.2px)!important;inset:0!important}
@@ -1649,8 +1661,10 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
    const head=document.querySelector('header.tb-top');if(!head){const wait=new MutationObserver(()=>{if(document.querySelector('header.tb-top')){wait.disconnect();setup()}});wait.observe(document.body,{childList:true,subtree:true});return}
    if(id('dq-nav'))return;
    const nav=document.createElement('nav');nav.id='dq-nav';nav.setAttribute('aria-label','Điều khiển trò chơi');
-   nav.innerHTML='<button type="button" id="dq-home" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg></button><span>Thương Nhân Đá Quý</span><button type="button" id="dq-more" aria-label="Tùy chọn" aria-expanded="false" aria-controls="dq-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="dq-options" hidden></div>';
+   nav.innerHTML='<button type="button" id="dq-home" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg></button><span>Thương Nhân Đá Quý</span><button type="button" id="dq-more" aria-label="Tùy chọn" aria-expanded="false" aria-controls="dq-options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div id="dq-options" hidden></div>';
    head.append(nav);head.classList.add('dq-compact');
+   /* thanh điều hướng chung: thứ tự lượt nằm giữa Home/tên game và nút ba chấm */
+   {const o=id('nv-ord');if(o)nav.insertBefore(o,id('dq-more'))}
    const trigger=id('dq-more'),list=id('dq-options');
    function close(){list.hidden=true;trigger.setAttribute('aria-expanded','false')}
    function add(key,icon,label,visible=true){

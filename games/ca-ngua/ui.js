@@ -146,7 +146,6 @@ const CNUI=(()=>{
   /* Bàn to hết màn hình: màn ngang thì người chơi bên trái, nút bên phải; màn dọc thì xếp trên dưới */
   function fit(){ if(!root||!main) return; main.style.marginTop='';
     /* chừa chỗ cho thanh thứ tự lượt (nằm cố định trên cùng) để nó không che hàng ô đầu của bàn cờ */
-    const ob=document.getElementById('tb-ord'); if(ob&&ob.offsetParent!==null){ const gap=ob.getBoundingClientRect().bottom+6-main.getBoundingClientRect().top; if(gap>0) main.style.marginTop=Math.ceil(gap)+'px'; }
     const W=main.clientWidth, top=main.getBoundingClientRect().top, H=Math.max(200,window.innerHeight-top-8), wide=W-H>=300||(W>H*1.25&&W-H>=210);
     root.classList.toggle('cn-wide',wide); let bs;
     if(wide){ const col=Math.max(105,Math.min(240,(W-H)/2)); root.style.setProperty('--col',Math.floor(col)+'px'); bs=Math.min(H,W-2*col-16); }

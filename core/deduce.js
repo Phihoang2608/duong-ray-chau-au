@@ -16,9 +16,10 @@ const DD=(()=>{
   /* ===== Slim layout cho các game Deduce (Ninja, Nhà Độc Tài, Avalon) ===== */
   function buildSlim(){
     const top=document.querySelector('.tb-top'); if(!top||top.dataset.slim) return; top.dataset.slim='1';
-    const h1=top.querySelector('h1'); if(h1) h1.style.display='none';
+
     /* Tạo menu ☰ gom các nút */
-    if(!document.getElementById('tb-menu')){
+    /* menu gom nút: nay dùng menu ba chấm của thanh điều hướng chung (core/table.js) */
+    if(false){
       const btn=document.createElement('button'); btn.id='tb-menu'; btn.className='tbtn'; btn.title='Menu'; btn.setAttribute('aria-label','Menu'); btn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       top.appendChild(btn);
       const pop=document.createElement('div'); pop.id='tb-menu-pop'; document.body.appendChild(pop);

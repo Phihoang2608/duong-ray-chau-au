@@ -230,12 +230,6 @@ body.ovt-meo .ov-log{color:var(--mn-slate)}
 /* thanh thứ tự lượt: sáng, không đè lên thông báo */
 #mn{padding-top:40px}
 @media (max-width:640px){#mn{padding-top:36px}}
-body.ovt-meo #tb-ord{background:rgba(255,255,255,.95);border:1.5px solid var(--mn-line);color:var(--mn-ink);box-shadow:0 4px 12px rgba(120,80,20,.14);backdrop-filter:none}
-body.ovt-meo #tb-ord i{color:#C9B48E;opacity:1}
-body.ovt-meo #tb-ord .o{background:#FFF6E6;color:var(--mn-ink)}
-body.ovt-meo #tb-ord .o b{background:#D9C5A0}
-body.ovt-meo #tb-ord .o.on{background:var(--mn-or);color:#fff}
-body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
 
 /* ===== GỌN GÀNG: vừa khung hình, đỡ phải lướt ===== */
 .mnv{gap:8px}
@@ -361,3 +355,5 @@ body.ovt-meo #tb-ord .o.on b{background:#fff;color:var(--mn-or)}
 /* đang chọn người / gọi tên lá: màn thấp thì ẩn khung "Lượt của bạn" để nhường chỗ cho các nút chọn */
 @media (max-height:700px){ #mn .mnv:has(.mnact .chips) .mnstat{display:none} }
 @media (max-height:520px) and (orientation:landscape){ #mn .mnact:has(.chips) .inf{display:none} #mn .mnact .lb{font-size:12px} }
+
+body.ovt-meo{--nv-on:var(--mn-or)}
