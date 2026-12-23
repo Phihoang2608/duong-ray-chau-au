@@ -554,8 +554,12 @@ const Table = (()=>{
   function closeModal(){ $('#tb-modal').classList.remove('show'); }
   const inLobby=()=>ROOM&&!document.body.classList.contains('ingame')&&(MODE==='host'?LOBBY:!S)&&document.querySelector('#tb-box .tb-lobby');
   window.addEventListener('pbg-rel',()=>{ if(inLobby()) lobby(); });
-  function acct(){ const P=window.PBG; return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null}:{uid:null,av:null}; }
-  let lastAcct=''; setInterval(()=>{ const a=acct(), k=a.uid+'|'+a.av; if(k!==lastAcct){ lastAcct=k; if(ROOM) ROOM.presence(a).catch(()=>{}); if(inLobby()) lobby(); } },1500);
+  function acct(){ const P=window.PBG; let rk=null; try{ if(P&&P.user&&P.prog&&P.prog.rtier&&P.prog.G) rk=P.prog.rtier(P.prog.G()).k||null; }catch(e){} return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null, rk}:{uid:null,av:null,rk:null}; }
+  /* thông tin tài khoản của người ngồi ghế i: {av,rk}; máy hoặc khách chưa đăng nhập thì null */
+  const SEEN={};
+  function seatInfo(i){ const s=S&&S.seats&&S.seats[i]; if(!s||s.bot) return null; let a=null; if(i===ME) a=acct(); else { const q=PEERS.find(p=>p.presence&&((s.peer&&p.peer===s.peer)||(s.pid&&String(p.presence.pid||'')===String(s.pid)))); if(q) a=q.presence; }
+    const key=s.pid||('#'+i); if(a) SEEN[key]={av:typeof a.av==='string'?a.av:null,rk:a.uid&&Number.isInteger(a.rk)&&a.rk>=1&&a.rk<=12?a.rk:null}; return SEEN[key]||null; }
+  let lastAcct=''; setInterval(()=>{ const a=acct(), k=a.uid+'|'+a.av+'|'+a.rk; if(k!==lastAcct){ lastAcct=k; if(ROOM) ROOM.presence(a).catch(()=>{}); if(inLobby()) lobby(); } },1500);
   function avHTML(av,name,i){ const u=window.PBGav?PBGav(av):(av&&/^https?:/.test(av)?av:null); return u?`<span class="av im"><img src="${esc(u)}" alt=""></span>`:av?`<span class="av em">${esc(av)}</span>`:avatar(name,i); }
   /* ảnh game không có chữ tiêu đề (art-wide.jpg, tạo bằng tools/mkart.py) */
   function noTitle(u){ return String(u||'').replace(/cover(-16x9)?\.jpg(\?v=\d+)?/,'art-wide.jpg?v=1'); }
@@ -1127,7 +1131,7 @@ const Table = (()=>{
   };
   function setTop(){ const on=MODE!=='local'; { const iv=$('#tb-invite'); if(iv) iv.style.display=(!on&&S)?'':'none'; } $('#tb-chatbtn').style.display=on?'':'none'; $('#tb-leave').style.display=on?'':'none'; $('#tb-code').innerHTML=on&&MODE==='watcher'?'Đang xem':''; if(!on) $('#tb-chat').classList.remove('show'); }
 
-  const API={ act, now, toast, modal, esc, avatar, me:()=>ME, mode:()=>MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng bắt đầu ván mới'); const pidMe=S.seats[ME]&&S.seats[ME].pid; S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); } };
+  const API={ seatInfo, act, now, toast, modal, esc, avatar, me:()=>ME, mode:()=>MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng bắt đầu ván mới'); const pidMe=S.seats[ME]&&S.seats[ME].pid; S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); } };
   /* Chủ phòng thoát giữa ván: một người chơi còn lại được chọn ngẫu nhiên (giống nhau trên mọi máy) làm chủ phòng mới */
   let goneSince=0;
   function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
