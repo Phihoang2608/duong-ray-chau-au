@@ -273,13 +273,13 @@ const KHUI=(()=>{
     return `<h3>${head}</h3>${row(mine?'Bạn đưa':eligible?'Bạn nhận':nm+' đưa',o.give)}${row(mine?'Bạn nhận':eligible?'Bạn đưa':nm+' nhận',o.get)}<p class="kh-offer-detail">${detail}</p><div class="kh-offer-actions">${mine?'<button type="button" class="kh-offer-decline" data-a="cancel">Hủy yêu cầu</button>':eligible?`<button type="button" class="kh-offer-accept" data-a="yes" ${can?'':'disabled'}>Đồng ý</button><button type="button" class="kh-offer-decline" data-a="no">Từ chối</button>`:'<button type="button" class="kh-offer-decline" data-kh-panel="close">Đóng</button>'}</div>`;
   }
 
-  /* Tự co bố cục ngang cho vừa trọn màn hình: thiết kế ở chiều cao ảo 380px rồi phóng/thu theo màn hình thật */
+  /* Tự co bố cục ngang cho vừa trọn màn hình: thiết kế ở chiều cao ảo 412px rồi phóng/thu theo màn hình thật */
   function fit(){ if(!root) return; const el=root;
     const land=matchMedia('(orientation:landscape) and (max-height:640px)').matches;
     if(!land){ el.style.cssText=''; return; }
     const hdr=document.querySelector('.tb-top'); const hh=(hdr&&getComputedStyle(hdr).display!=='none')?hdr.offsetHeight:0;
     const vv=window.visualViewport, vh=Math.max(200,(vv?vv.height:innerHeight)-hh), vw=vv?vv.width:innerWidth;
-    let s=Math.min(1.4,vh/380); if(vw/s<700) s=vw/700; s=Math.max(.55,s);
+    let s=Math.min(1.4,vh/412); /* 412: đủ chỗ cho cả ô chat ở cột phải (380 bị hụt ~30px) */ if(vw/s<700) s=vw/700; s=Math.max(.55,s);
     el.style.cssText=`width:${(vw/s).toFixed(1)}px;height:${(vh/s).toFixed(1)}px;transform:scale(${s.toFixed(4)});transform-origin:0 0`; }
   window.addEventListener('resize',()=>requestAnimationFrame(fit)); window.addEventListener('orientationchange',()=>setTimeout(fit,250));
   if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>requestAnimationFrame(fit));

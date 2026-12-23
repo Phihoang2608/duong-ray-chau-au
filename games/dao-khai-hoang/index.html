@@ -225,7 +225,8 @@ border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,inset 0 0 0 4px #4d2
  .frame::after{inset:2px;border-radius:10px}
  #khs{height:100%!important;min-height:0!important;max-height:none!important;border-radius:9px}
  #khd{left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
- .side{max-height:none!important;height:100%;min-height:0;overflow:hidden;gap:4px;padding:0}
+ .side{max-height:none!important;height:100%;min-height:0;overflow:hidden;gap:4px;padding:0;display:flex!important;flex-direction:column!important}
+ html body.ingame #kh .side .chs{flex:1 1 0!important;min-height:0!important;height:auto!important}html body.ingame #kh .side .chs .tb-chat{min-height:0!important;height:100%!important}html body.ingame #kh .side .chs .tb-chat .ls{min-height:0!important;flex:1 1 0!important}
  .side .s1{flex:0 0 auto;gap:3px}.side .chs{flex:1 1 0;min-height:0;overflow:hidden}.side .s2{flex:0 0 auto;gap:3px;max-height:34%;overflow-y:auto;scrollbar-width:none}
  .kst{top:6px;font-size:12px;padding:2px 10px}
  .kfx{left:8px;bottom:8px;font-size:11px;padding:2px 8px}
@@ -1566,7 +1567,7 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge){display:none!important}
 @media(orientation:landscape) and (max-height:640px){#kh .kh-trade-compose-sheet{max-height:95%}#kh .kh-trade-compose-content .kh-qty-card{min-height:42px!important}}
 
 `;
-Table.init({ diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
+Table.init({ noFit:true, /* game tự co theo màn hình ngang (ui.js fit) — không để khung chung co thêm lần nữa */  diceOrder:true, id:'dao-khai-hoang', prefix:'kh', title:'Đảo Khai Hoang', tagline:'Khai thác tài nguyên, xây làng mở đường trên hòn đảo mới',
   quick:["Tung xúc xắc đi!", "Nhanh lên nào!", "Đến lượt bạn rồi", "Chờ tôi chút", "Tôi đổi lấy cừu", "Tôi đổi lấy gỗ", "Tôi đổi lấy gạch", "Tôi đổi lấy lúa", "Tôi đổi lấy đá", "Ai có gỗ không?", "Ai có gạch không?", "Ai có cừu không?", "Ai có lúa không?", "Ai có đá không?", "Đổi 1 lấy 1 nhé?", "Đổi đi, tôi không lừa đâu", "Không đổi đâu", "Đừng cướp tôi!", "Cướp hắn đi!", "Cướp ô lúa của hắn đi", "Tha cho tôi đi mà", "Ra 7 rồi, khổ rồi!", "Tôi xây nhà đây", "Tôi lên thành phố rồi nhé", "Chặn đường hắn đi", "Cho tôi mượn gỗ", "Tôi sắp thắng rồi đó", "Số đẹp thế!", "Xui ghê", "Hay quá!", "GG", "Haha"], minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:2, turnLimit:60, botDelay:700, css:CSS,
   newGame:KH.newGame, apply:KH.apply, tick:KH.tick, whoActs:KH.whoActs, botAction:KH.botAction, timeoutAction:KH.timeoutAction,
   setup:KHSET, render:KHUI.render, tickView:KHUI.tickView,
