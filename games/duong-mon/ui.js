@@ -125,6 +125,23 @@ const DMUI=(()=>{
       DM3D.update(S,{me:ME,dest:dest.map(m=>m.to),selH,pickH,colors:S.seats.map((s,i)=>pcol(i)),season:S.sIdx,badges,
         onPick:i=>{ if(dest.some(m=>m.to===i)) clickTo(i); else if(myTurn&&!S.pend&&dest.length) say('Không đi tới ô này được: chỉ đi tới các ô đang sáng (không đi lùi, ô có người phải dập lửa trại).'); },onHiker:h=>{ selH=h; render(S0,ME0,api); }}); if(dice3d) DM3D.dice(dice3d[0],dice3d[1]); } }
     const tr=$('#dmTrail'); if(tr){ const t=tr.querySelector('.ms.go')||tr.querySelector('.hkw.sel'); if(t&&tr.scrollWidth>tr.clientWidth){ const el=t.closest('.ms')||t; const x=el.offsetLeft-tr.clientWidth/3; if(Math.abs(tr.scrollLeft-x)>40) tr.scrollLeft=x; } }
+    syncTopBar(S,ME,sc);
+  }
+  /* ===== Thanh lượt chơi tích hợp vào tb-top ===== */
+  function syncTopBar(S,ME,sc){
+    const tb=document.querySelector('.tb-top'); if(!tb) return;
+    let bar=document.getElementById('dm-plbar');
+    if(!bar){ bar=document.createElement('div'); bar.id='dm-plbar'; bar.className='dm-plbar';
+      const h1=tb.querySelector('h1'), ref=h1?h1.nextSibling:tb.querySelector('#tb-menubtn');
+      tb.insertBefore(bar,ref);
+      bar.addEventListener('click',e=>{ const el=e.target.closest('[data-view]'); if(el&&onClick) onClick(e); });
+    }
+    const esc=api.esc, E=S.trail.length-1;
+    bar.innerHTML=S.seats.map((s,i)=>{
+      const q=S.P[i], turn=S.turn===i&&S.phase==='play', me=i===ME;
+      const done=q.h[0]>=E&&q.h[1]>=E;
+      return `<button class="dmp ${turn?'on':''} ${me?'me':''} ${done&&S.phase==='play'?'dn':''}" data-view="${i}" style="--pc:${pcol(i)}"><span class="dmp-dot" style="background:${pcol(i)}"></span><span class="dmp-nm">${esc(nmOf(S,i,ME))}</span><span class="dmp-sc">${sc[i].total}</span></button>`;
+    }).join('');
   }
   function hint(S,ME,P,moves){ const E=S.trail.length-1;
     if(S.phase==='over') return 'Ván đã kết thúc.';
