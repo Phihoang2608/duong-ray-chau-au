@@ -1627,7 +1627,8 @@ html body.ingame #dq-nav #dq-options{background:#3a121a!important;border:1px sol
 html body.ingame #dq-nav #dq-options button{border:0!important;background:transparent!important;color:#f8e3ae!important;font:500 15px system-ui!important}
 html body.ingame #dq-nav #dq-options button:hover,html body.ingame #dq-nav #dq-options button:focus-visible,html body.ingame #dq-nav button[aria-expanded=true]{background:#6b2632!important;color:#ffe2a0!important}
 html body.ingame:has(#dq-nav) #tb-screen #tb-box.hero :is(.br-wrap,body.ingame .hr-main:has(#m-create))>h2{display:block!important}
-body.ingame #tb-box .dq-switch{display:none!important}
+/* Ẩn tab riêng .dq-switch — dùng tab chung .lob-tabs từ core */
+body.ingame .dq-switch,body.ingame #tb-box .dq-switch{display:none!important}
 html.dqingame #tb-ord,body.ingame:has(#dq .dqwrap) #tb-ord{display:none!important}
 body.ingame #dq{position:relative}
 body.ingame #dq{background:#2a0d15!important}
