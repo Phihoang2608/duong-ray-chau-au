@@ -1164,13 +1164,18 @@ const Table = (()=>{
        đủ kết luận, thay vì 25 giây như với người thật (người thật có thể mạng kém). */
     let choMay=false;
     try{ const w=(CFG&&CFG.whoActs)?(CFG.whoActs(S)||[]):[]; choMay = w.length>0 && w.every(i=>S.seats[i]&&S.seats[i].bot); }catch(e){}
-    const imQua = h ? (Date.now()-h.updatedAt > (choMay?9000:25000)) : true;
+    const imQua = h ? (Date.now()-h.updatedAt > (choMay?9000:16000)) : true;
     if(h&&!imQua&&!h.presence.lobby){ goneSince=0; return; }
     if(typeof ROOM.connected==='function'&&!ROOM.connected()){ goneSince=0; return; }
     if(!goneSince) goneSince=Date.now(); if(Date.now()-goneSince<(choMay?1200:2500)) return;
     if(PEERS.some(p=>p.presence&&p.presence.xfer&&Date.now()-(+p.presence.xfer.t||0)<20000)) return;
     const hp=h&&h.peer; const cand=S.seats.filter(p=>!p.bot&&p.pid&&p.peer&&p.peer!==hp&&fresh(p.peer)).map(p=>p.pid).sort(); if(!cand.length) return;
-    const pick=cand[hashStr(CODE+':'+cand.join(','))%cand.length]; if(pick===PID) becomeHost(); }
+    const pick=cand[hashStr(CODE+':'+cand.join(','))%cand.length]; if(pick===PID){ becomeHost(); return; }
+    /* Dự phòng: mỗi máy có thể thấy danh sách ứng viên hơi khác nhau (ai còn "tươi", ai không),
+       nên người được chọn theo công thức có thể không tự nhận. Sau 6 giây mà vẫn chưa có chủ
+       phòng mới thì người có mã nhỏ nhất đứng ra nhận, khỏi chờ thêm. Nếu lỡ có hai người cùng
+       nhận thì dupHostChk sẽ xử lý. */
+    if(Date.now()-goneSince>6000 && cand[0]===PID) becomeHost(); }
   function dupHostChk(){ if(MODE!=='host'||!ROOM) return; const o=hostPeer(); if(!o||!fresh(o.peer)||o.presence.lobby&&!LOBBY) return; if(String(o.presence.pid||'')===PID){ selfChk(); return; } /* 2 chủ phòng cùng tài khoản: phiên mới hơn giữ phòng */ const ov=(o.presence.st&&o.presence.st.v)||0, mv=(S&&S.v)||0; if(LOBBY||ov>mv||(ov===mv&&String(o.presence.pid)<String(PID))){ const code=CODE; leaveQuiet(); MODE='local'; S=null; joinRoom(code); } }
   let offSince=0;
   function rejoinBar(show){ let b=document.getElementById('tb-rj'); if(!show){ if(b) b.remove(); return; } if(b) return;
@@ -1207,7 +1212,7 @@ const Table = (()=>{
     const d=Date.now()-stallAt;
     const h=MODE==='client'?hostPeer():null;
     const chuPhongMat = MODE==='client' && (!h||!fresh(h.peer));
-    const quaHan = !!S.turnAt && Date.now()-S.turnAt > ((CFG&&CFG.turnLimit)||60)*1000 + 15000;
+    const quaHan = !!S.turnAt && Date.now()-S.turnAt > ((CFG&&CFG.turnLimit)||60)*1000 + 8000;
     /* Máy không bao giờ "suy nghĩ" lâu: nếu người phải đi toàn là máy mà 9 giây rồi
        vẫn chưa đi, chắc chắn máy của chủ phòng đang ngủ hoặc mất mạng. */
     let mayDungIm=false;

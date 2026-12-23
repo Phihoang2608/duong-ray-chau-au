@@ -115,7 +115,18 @@ const BGUI=(()=>{
       <div class="km">${how}</div><div class="kr">${A.role(e.role)}<span>Lộ vai: <b>${BG_ROLE[e.role].n}</b></span></div>
       ${e.role==='out'&&k!=null?`<div class="kx">${nm(k)} được thưởng 3 lá</div>`:''}${e.role==='dep'&&k!=null&&S.P[k].role==='sher'?'<div class="kx">Cảnh sát trưởng bắn nhầm Phó, bị phạt bỏ hết bài!</div>':''}</div>`;
     document.body.appendChild(b); b.addEventListener('click',()=>b.remove());
-    setTimeout(()=>{ b.classList.add('out'); setTimeout(()=>b.remove(),500); },S.phase==='over'?4200:3600); }
+    /* An toàn: bảng này phủ kín màn hình nên phải chắc chắn nó biến mất.
+       Chạm bất cứ đâu là tắt, và dù hẹn giờ có bị trình duyệt hoãn (tắt màn hình,
+       chuyển app) thì vòng kiểm tra dưới cũng dọn nó đi. */
+    const bye=()=>{ b.remove(); document.removeEventListener('pointerdown',bye,true); };
+    setTimeout(()=>document.addEventListener('pointerdown',bye,true),250);
+    b.__hetHan=Date.now()+(S.phase==='over'?6000:5000);
+    setTimeout(()=>{ b.classList.add('out'); setTimeout(bye,500); },S.phase==='over'?4200:3600); }
+  /* dọn các lớp phủ quá hạn, phòng khi hẹn giờ bị trình duyệt tạm dừng */
+  setInterval(()=>{ const k=document.getElementById('bgkill');
+    if(k&&k.__hetHan&&Date.now()>k.__hetHan) k.remove();
+    const t=document.getElementById('bgtip');
+    if(t&&t.__hetHan&&Date.now()>t.__hetHan) t.remove(); },1000);
   let BUSY=0, lastShooter=null;
   function playEvents(S,ME,PREV){ const evs=(S.evs||[]).filter(e=>e.n>lastEv); lastEv=S.evN||0; const N=i=>E(S.seats[i].name); let d=Math.max(0,BUSY-Date.now());
     const isB=k=>!BG.TYPE[k].blue, toDisc=(seat,id)=>{ throwCard(A.card(id,''),srcRect(seat,ME,id,PREV),discEl(),{delay:d}); d+=220; };
@@ -299,7 +310,10 @@ const BGUI=(()=>{
     document.body.appendChild(tip); const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     let x=r.left+r.width/2-w/2; x=Math.max(6,Math.min(innerWidth-w-6,x)); const bar=root&&root.querySelector('.bgbar'), me=root&&root.querySelector('.bgme'); let lim=r.top; if(bar&&el.closest('.bghand')) lim=Math.min(lim,(me||bar).getBoundingClientRect().top); let y=lim-h-8; if(y<50) y=50;
     let side=false; const pl=root&&root.querySelector('.bgctr .piles'); if(pl&&el.closest('.bghand,.slots')){ const q=pl.getBoundingClientRect(), av=innerWidth-q.right-10; if(av>=130){ tip.style.maxWidth=av+'px'; const h2=tip.offsetHeight, w2=tip.offsetWidth; x=q.right+6; y=Math.max(50,q.bottom-h2); side=true; } }
-    tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side); }
+    tip.style.left=x+'px'; tip.style.top=y+'px'; const ax=Math.max(14,Math.min(w-14,r.left+r.width/2-x)); tip.style.setProperty('--ax',ax+'px'); tip.classList.toggle('dn',!side&&y+h<=r.top); tip.classList.toggle('side',side);
+    tip.__hetHan=Date.now()+12000;
+    const off=e=>{ if(tip.contains(e.target)) return; tip.remove(); document.removeEventListener('pointerdown',off,true); };
+    setTimeout(()=>document.addEventListener('pointerdown',off,true),120); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
   let introKey='', introT0=0, storeKey='';
