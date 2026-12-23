@@ -393,7 +393,17 @@ const BGUI=(()=>{
     const tg=(P&&sel!=null&&mode==null&&S.step==='play'&&S.turn===ME&&needsTarget(P,sel))?targetsFor(S,ME,sel):null;
     const n=S.seats.length, order=[]; if(ME>=0){ for(let k=1;k<n;k++) order.push((ME+k)%n); } else for(let k=0;k<n;k++) order.push(k);
     let h=toolsHtml(S,ME,api)+ordHtml(S,ME,acts,api)+`<div class="bgmain">`;
-    { const opp=order.filter(i=>i!==ME); h+=`<div class="bgtable"><div class="bgseats" data-n="${opp.length}" style="--sc:${COLS[opp.length]||3}">${opp.map(i=>seatHtml(S,i,ME,api,acts,tg)).join('')}</div>${centerHtml(S,ME,api)}</div>`; }
+    /* Xếp chỗ như một bàn thật: mình ngồi dưới cùng, HAI NGƯỜI NGỒI CẠNH MÌNH
+       (người đi ngay sau mình và người đi ngay trước mình — đều cách 1) nằm ở
+       hàng dưới, hai bên chồng bài. Những người ở xa hơn ngồi hàng trên. */
+    { const opp=order.filter(i=>i!==ME), m=opp.length;
+      const near=m>=2?[opp[0],opp[m-1]]:[], far=m>=2?opp.slice(1,m-1):opp;
+      const S_=i=>seatHtml(S,i,ME,api,acts,tg);
+      /* số cột = số người ngồi hàng trên (ít nhất 3) để hàng trên luôn gọn trong một hàng */
+      h+=`<div class="bgtable" data-n="${m}" style="--sc:${Math.max(3,far.length)}">
+        ${far.length?`<div class="bgseats far">${far.map(S_).join('')}</div>`:'<div class="bgseats far empty"></div>'}
+        ${centerHtml(S,ME,api)}
+        ${near.length?`<div class="bgseats near">${near.map(S_).join('')}</div>`:''}</div>`; }
     if(P){ const dsc=S.step==='discard'&&S.turn===ME&&S.phase==='play'; h+=`<div class="bgside">`+mePanel(S,ME,api,acts)+`<div class="bgbar ${dsc?'disc':''}">${logBar(S)}${barHtml(S,ME,api)}</div>`+handHtml(S,ME).replace('class="bghand"',`class="bghand ${dsc?'disc':''}"`)+`</div>`; } else h+=`<div class="bgside"><div class="bgbar">${logBar(S)}</div></div>`;
     h+=`</div>${overlays(S,ME)}`;
     const res=document.getElementById('bgres'); if(res) res.remove();
