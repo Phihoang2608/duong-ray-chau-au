@@ -17,7 +17,7 @@
   const fnum=x=>{ const v=Math.round(x*10)/10; return (v%1===0?String(v):v.toFixed(1)).replace('.',','); };
   const avHTML=av=>{ const p=PR(); let h=''; try{ h=p.avInner(av); }catch(e){ h=esc(av||''); } return '<span class="xh-av">'+h+'</span>'; };
 
-  let tab='me', board=null, boardAt=0, busy=false, sel=-1, cdTm=null, built=false;
+  let ladPrev=null, ladInit=false, tab='me', board=null, boardAt=0, busy=false, sel=-1, cdTm=null, built=false;
 
   /* ---------- thời gian tuần ---------- */
   function weekInfo(wk){ // wk = 'YYYY-MM-DD' (thứ Hai, giờ Việt Nam)
@@ -99,14 +99,18 @@
       ? '<div class="xh-prog"><div class="xh-prog-top"><span>Bậc cao nhất</span><span>'+fnum(T.lp)+' sao Thánh Đế</span></div><div class="xh-bar"><i style="width:100%"></i></div></div>'
       : '<div class="xh-prog"><div class="xh-prog-top"><span>'+have+'</span><span>Còn thiếu <b>'+fnum(lack)+' sao</b> để lên '+esc(nextNm)+'</span></div><div class="xh-bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div></div>';
     const esBar='<div class="xh-prog"><div class="xh-prog-top"><span class="xh-es">'+IC.es+fnum(es)+'/100 tinh túy</span><span>Đủ 100 thì +1 sao</span></div><div class="xh-bar es"><i style="width:'+es+'%"></i></div></div>';
-    const grid=TI.map((t,i)=>'<button type="button" class="xh-t '+(i<cur?'ok':i===cur?'now':'lk')+(i===sel?' sel':'')+'" data-xht="'+i+'" aria-label="'+esc(t.name)+(i<cur?' — đã đạt':i===cur?' — bậc hiện tại':' — chưa đạt')+'">'+(i===cur?'<em>Hiện tại</em>':'')+'<img src="'+ROOT+'rank/'+t.bi+'.webp" alt="" loading="lazy"><span>'+esc(t.name)+'</span></button>').join('');
+    const frac=T.k>=12?1:Math.max(0,Math.min(1,(T.pct||0)/100)), fill=Math.min(100,((cur+frac)/11)*100);
+    const prevFill=(ladPrev&&ladPrev.k<T.k)?Math.min(100,((ladPrev.k-1+ladPrev.f)/11)*100):fill, rose=!!(ladPrev&&ladPrev.k<T.k);
+    ladPrev={k:T.k,f:frac};
+    const grid=TI.map((t,i)=>'<button type="button" class="xh-t '+(i<cur?'ok':i===cur?'now':'lk')+(rose&&i===cur?' up':'')+(i===sel?' sel':'')+'" data-xht="'+i+'" aria-label="'+esc(t.name)+(i<cur?' — đã đạt':i===cur?' — bậc hiện tại':' — chưa đạt')+'"><img src="'+ROOT+'rank/'+t.bi+'.webp" alt="" width="48" height="48"><span class="xh-tn">'+esc(t.name)+'</span><small>Bậc '+t.k+'</small></button>').join('');
+    const lad='<div class="xh-lad" id="xhLad" tabindex="0" aria-label="12 bậc Rank, vuốt ngang để xem"><div class="xh-lad-in"><div class="xh-rail" aria-hidden="true"><i id="xhRailFill" data-w="'+fill.toFixed(2)+'" style="width:'+(rose?prevFill:fill).toFixed(2)+'%"></i></div>'+grid+'</div></div>';
     let guide=''; try{ guide=pr.rkGuideHTML(); }catch(e){}
-    return '<div class="xh-cols"><div class="xh-colL">'
+    return '<section class="xh-card xh-road"><div class="xh-sec-h">Lộ trình 12 bậc<small>Bấm huy hiệu để xem điều kiện</small></div>'+lad+'<div class="xh-det" id="xhDet">'+tierDetail(sel)+'</div></section>'
+      +'<div class="xh-cols"><div class="xh-colL">'
       +'<section class="xh-card xh-hero" style="--xh-tc:'+esc(T.col)+'"><img class="xh-hero-bd" src="'+esc(T.badge)+'" alt="Huy hiệu '+esc(T.full)+'" width="156" height="156">'
         +'<h3 class="xh-hero-nm">'+esc(T.full)+'</h3><div class="xh-hero-sub">Bậc '+T.k+'/12 · '+fnum(T.rp)+' sao tích lũy</div>'+prog+esBar+'</section>'
       +'<section class="xh-card xh-nums"><div class="xh-my-c"><small>Ván thắng</small><b>'+(rk.w||0)+'</b></div><div class="xh-my-c"><small>Ván thua</small><b>'+(rk.l||0)+'</b></div><div class="xh-my-c"><small>Tỉ lệ thắng</small><b>'+(((rk.w||0)+(rk.l||0))?Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'%':'—')+'</b></div></section>'
       +'</div><div class="xh-colR">'
-      +'<section class="xh-card xh-road"><div class="xh-sec-h">Lộ trình 12 bậc<small>Bấm huy hiệu để xem điều kiện</small></div><div class="xh-grid">'+grid+'</div><div class="xh-det" id="xhDet">'+tierDetail(sel)+'</div></section>'
       +(guide?'<details class="xh-card xh-more"><summary>Cách tính sao và lên Rank</summary><div class="xh-more-b">'+guide+'</div></details>':'')
       +'</div></div>'; }
   function loginHTML(h,sub){ return '<div class="xh-card xh-empty"><b>'+h+'</b>'+sub+'<div style="margin-top:14px"><button type="button" class="xh-btn pri" data-xhlogin>Đăng nhập</button></div></div>'; }
@@ -132,7 +136,7 @@
     host.addEventListener('click',e=>{ const t=e.target.closest('[data-xhtab],[data-xhgo],[data-xht],[data-xhprize],[data-xhlogin],#rkBack'); if(!t) return;
       if(t.id==='rkBack'){ if(window.XH.onBack) window.XH.onBack(); return; }
       if(t.dataset.xhtab||t.dataset.xhgo){ show(t.dataset.xhtab||t.dataset.xhgo,true); return; }
-      if(t.dataset.xht!=null){ sel=+t.dataset.xht; host.querySelectorAll('.xh-t').forEach(b=>b.classList.toggle('sel',+b.dataset.xht===sel)); const d=$('xhDet'); if(d) d.innerHTML=tierDetail(sel); return; }
+      if(t.dataset.xht!=null){ sel=+t.dataset.xht; const l=$('xhLad'); if(l&&l.scrollWidth>l.clientWidth){ try{ l.scrollTo({left:Math.max(0,t.offsetLeft+t.offsetWidth/2-l.clientWidth/2),behavior:'smooth'}); }catch(e){} } host.querySelectorAll('.xh-t').forEach(b=>b.classList.toggle('sel',+b.dataset.xht===sel)); const d=$('xhDet'); if(d) d.innerHTML=tierDetail(sel); return; }
       if(t.dataset.xhprize!=null){ sheet(+t.dataset.xhprize||0); return; }
       if(t.dataset.xhlogin!=null){ const p=PB(); if(p&&p.login) p.login(); } });
     try{ const q=()=>{ const m=document.querySelector('.mb-top'); let h=0; if(m){ const cs=getComputedStyle(m); if(cs.display!=='none'&&(cs.position==='sticky'||cs.position==='fixed')) h=m.offsetHeight; } host.style.setProperty('--xh-stick',h+'px'); }; q(); addEventListener('resize',q); }catch(e){} }
@@ -141,7 +145,13 @@
     const p=PB(), pr=PR(); let g=null; try{ g=pr&&p.prof&&pr.G(); }catch(e){}
     const s=[tab,p&&p.user?p.user.uid:'-',pr?1:0,g?[g.rp,g.wes,g.wk,g.rk&&g.rk.es,g.rk&&g.rk.w,g.rk&&g.rk.l].join(','):'',boardAt,sel].join('|');
     if(!force&&s===sig) return; sig=s;
-    if(tab==='me') me.innerHTML=meHTML(); else wk.innerHTML=weekHTML(); }
+    if(tab==='me'){ const o=$('xhLad'), keep=o?o.scrollLeft:0; me.innerHTML=meHTML(); ladFix(keep); } else wk.innerHTML=weekHTML(); }
+  /* đặt vị trí cuộn của dải Rank: lần đầu đưa bậc hiện tại ra giữa (không sát mép), các lần sau giữ nguyên; chạy hiệu ứng khi thăng bậc */
+  function ladFix(keep){ const l=$('xhLad'); if(!l) return; const first=!ladInit;
+    const go=()=>{ const max=l.scrollWidth-l.clientWidth; if(max<=0){ l.scrollLeft=0; return; }
+      if(first){ const n=l.querySelector('.xh-t.now'); if(n&&l.clientWidth>0){ ladInit=true; l.scrollLeft=Math.max(0,Math.min(max,n.offsetLeft+n.offsetWidth/2-l.clientWidth/2)); } }
+      else l.scrollLeft=Math.min(keep,max); };
+    go(); requestAnimationFrame(()=>{ go(); const f=$('xhRailFill'); if(f&&f.dataset.w) f.style.width=f.dataset.w+'%'; }); }
   async function load(){ const p=PB(), pr=PR(); if(busy||!p||!p.user||!pr||!pr.lgBoard||!p.prof) return; if(board&&Date.now()-boardAt<45000) return;
     busy=true; try{ const b=await pr.lgBoard(); if(b){ board=b; boardAt=Date.now(); } }catch(e){} busy=false; draw(); tick(); }
   function show(t,push){ build(); tab=(t==='wk'||t==='lg')?'wk':'me';
