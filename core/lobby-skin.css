@@ -135,7 +135,7 @@ html body #tb-screen #tb-box .lb-foot>.tbtn:focus{outline:none!important}
 html body #tb-screen #tb-box .lb-foot>.tbtn:focus-visible{outline:3px solid var(--lb-acc-d)!important;outline-offset:3px!important}
 /* thanh trên cùng gọn một hàng, bỏ tên game trùng với ảnh bìa */
 :root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top{flex-wrap:nowrap!important;gap:6px!important;padding:6px 10px!important;min-height:0!important}
-:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top h1{display:none!important
+:root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top h1{display:block!important;font-size:14px!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root:root:root:root body.lbskin:not(.ingame):has(.lb) .tb-top :is(#dq-nav,.dq-nav){display:none!important}
 
 /* ===== điện thoại ngang / màn hình thấp: ảnh bìa gọn, nội dung 2 cột ===== */
@@ -153,8 +153,9 @@ html body #tb-screen #tb-box .lb-foot>.tbtn:focus-visible{outline:3px solid var(
 
 /* ===== máy tính: đặt gọn giữa màn hình như một thẻ ===== */
 @media (min-width:860px){
-  html body.lbskin:not(.ingame) #tb-screen:has(.lb){display:flex!important;align-items:center;justify-content:center;padding:24px 16px!important}
-  .lb{height:auto!important;min-height:0!important;width:min(560px,100%);max-height:calc(100dvh - 48px);border-radius:18px;overflow:hidden;
+  html body.lbskin:not(.ingame) #tb-screen:has(.lb){display:flex!important;align-items:center!important;justify-content:center!important;padding:24px 16px!important}
+  html body.lbskin:not(.ingame) #tb-screen #tb-box:has(.lb){width:min(560px,100%)!important;max-width:560px!important;margin:0 auto}
+  .lb{height:auto!important;min-height:0!important;width:100%;max-height:calc(100dvh - 48px);border-radius:18px;overflow:hidden;
    border:1px solid var(--lb-line);box-shadow:0 10px 36px rgba(48,37,31,.1)}
   .lb-hero{flex:none;height:188px;min-height:0;max-height:none}
   .lb-back{top:12px}
