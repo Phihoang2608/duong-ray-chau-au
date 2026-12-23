@@ -159,6 +159,36 @@ const Oval = (()=>{
     .ov-tm{min-width:20px;height:20px;font-size:10.5px;right:-5px;bottom:-5px}
     .ov-d{width:20px;height:20px;font-size:11px;right:-8px;top:-8px}
   }
+  /* điện thoại dọc, từ 4 người: bàn cao hết chỗ trống, ô người chơi dạng cột hẹp bám hai mép để không che giữa bàn */
+  @media (max-width:760px) and (orientation:portrait){
+    body.ov-cp .ov-tbl{width:100%;aspect-ratio:auto;min-height:0}
+    body.ov-cp .ov-tbl::before,body.ov-cp .ov-tbl::after{border-radius:64px}
+    body.ov-cp .ov-tbl::after{inset:10px}
+    body.ov-cp .ov-seat:not(.me) .ov-plate,body.ov-cp .seatbox:not(.ov-mine) .ov-plate{flex-direction:column;gap:1px;width:76px;max-width:76px;padding:4px 4px 3px;text-align:center;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(18,24,38,.86)}
+    body.ov-cp .ov-seat:not(.me) .ov-plate.turn,body.ov-cp .seatbox:not(.ov-mine) .ov-plate.turn{background:color-mix(in srgb,var(--ov-hi) 26%,rgba(18,24,38,.92))}
+    body.ov-cp .ov-seat:not(.me) .ov-tx,body.ov-cp .seatbox:not(.ov-mine) .ov-tx{width:100%}
+    body.ov-cp .ov-seat:not(.me) .ov-n small,body.ov-cp .seatbox:not(.ov-mine) .ov-n small{display:none}
+    body.ov-cp .ov-seat:not(.me) .ov-av,body.ov-cp .ov-seat:not(.me) .ov-av .av,body.ov-cp .seatbox:not(.ov-mine) .ov-av,body.ov-cp .seatbox:not(.ov-mine) .ov-av .av{width:28px!important;height:28px!important;font-size:13px!important}
+    body.ov-cp .ov-seat:not(.me) .ov-n .ov-badge,body.ov-cp .seatbox:not(.ov-mine) .ov-n .ov-badge{position:absolute;left:-4px;top:-7px;margin:0;font-size:10px;background:#dbe7ff;color:#0b0f17}
+    body.ov-cp .ov-seat.ov-mine .ov-plate,body.ov-cp .seatbox.ov-mine .ov-plate{max-width:200px}
+    body.ov-cp .ov-n{font-size:12px}body.ov-cp .ov-l2{font-size:11px}
+    body.ov-cp .ov-seat,body.ov-cp .seatbox{gap:3px;min-width:0}
+    body.ov-cp .ov-seat.ov-sd{transform:translate(-50%,-50%)}
+    body.ov-cp .ov-seat.ov-mine,body.ov-cp .seatbox.ov-mine{transform:translate(-50%,calc(-100% + 8px))}
+    body.ov-cp .ov-seat.ov-tp,body.ov-cp .seatbox.ov-tp{transform:translate(-50%,0)}
+    body.ov-cp .ov-seat:not(.me),body.ov-cp .seatbox:not(.ov-mine){zoom:var(--ovz,1)}
+    body.ov-cp .ov-mid{width:auto;max-width:calc(100% - 172px);gap:6px}
+    body.ov-cp .ov-tag{font-size:11.5px;padding:1px 7px}
+    body.ov-cp .ov-note,body.ov-cp .ov-legacy .note{display:none}
+    body.ov-cp .ov-legacy .xlog{max-height:2.7em;overflow:hidden;font-size:12px;margin:2px 8px}
+    body.ov-cp .ov-legacy .felt.ov-tbl{margin:6px auto 8px!important}
+    body.ov-cp .ov-legacy .felt.ov-tbl .center{width:calc(100% - 176px);top:46%}
+    body.ov-cp .ov-legacy .felt.ov-tbl .center .st{font-size:13px;padding:4px 8px}
+    body.ov-cp .seatbox:not(.ov-mine) .cards .pc{--cw:22px}body.ov-cp .seatbox:not(.ov-mine) .cards{gap:2px}
+    body.ov-cp .seatbox .tag{font-size:11px;padding:0 6px}
+    body.ov-cp .ov-stage{padding:4px 6px 2px}
+    body.ov-cp .ov-tbl{margin:6px auto 8px}
+  }
   @media (max-width:760px) and (orientation:landscape), (max-height:520px){
     .ov-tbl{aspect-ratio:2.3/1;max-height:calc(100vh - 150px);width:100%;margin:16px auto 20px}
     .ov-mid{width:56%}
@@ -169,6 +199,7 @@ const Oval = (()=>{
     .ov-seat.top{transform:translate(-50%,-22px)}.ov-seat.bot{transform:translate(-50%,calc(-100% + 22px))}
   }`;
   let injected=false, cur=null, tab='rows';
+  const OWN=new Set(['bien','xiec','gang','meo','side','ngua','quan','loto','xocdia','lat7','sushi','west','phom','xidach']); // game có bàn riêng: giữ nguyên cách xếp cũ
   function use(name,opt){
     const t=TH[name]||TH.poker; if(opt&&opt.keepBg) document.body.classList.add('ov-keepbg');
     if(!injected){ injected=true; const st=document.createElement('style'); st.id='ov-css'; st.textContent=CSS; document.head.appendChild(st); }
@@ -183,6 +214,11 @@ const Oval = (()=>{
   /* ghế quanh mép bàn: 0 = bạn ở dưới giữa, đi theo chiều kim đồng hồ */
   function pos(n, rel){
     const narrow = typeof innerWidth!=='undefined' && innerWidth<=760 && innerHeight>innerWidth;
+    if(narrow && n>=5 && rel>0 && !OWN.has(cur)){ const m=n-1, D={4:[1,2,1],5:[1,3,1],6:[2,2,2],7:[2,3,2],8:[2,4,2],9:[3,3,3],10:[3,4,3],11:[4,3,4]}[m]||[Math.floor(m/3),m-2*Math.floor(m/3),Math.floor(m/3)];
+      const L=D[0], T=D[1], k=rel-1, sy=(j,c)=>24+54*(j+.5)/c, TX={1:[50],2:[30,70],3:[16,50,84],4:[12.5,37.5,62.5,87.5]}[T];
+      if(k<L) return {x:12, y:sy(L-1-k,L)};
+      if(k<L+T) return {x:TX?TX[k-L]:100*(k-L+.5)/T, y:4};
+      return {x:88, y:sy(k-L-T,D[2])}; }
     const a=Math.PI/2 + rel*2*Math.PI/Math.max(1,n);
     const rx=narrow?40:41, ry=narrow?46:46;
     return {x:50+rx*Math.cos(a), y:50+ry*Math.sin(a)};
@@ -215,6 +251,29 @@ const Oval = (()=>{
   /* chuyển giao diện cũ (.felt.tbl + .seatbox .nm/.sub) sang bàn mới, không phải viết lại luật vẽ của từng game */
   /* kéo các ô người chơi vào trong màn hình để không bị tràn mép/che trên điện thoại */
   function clampSeats(root){ const vw=document.documentElement.clientWidth; root.querySelectorAll('.seatbox,.ov-seat').forEach(sb=>{ sb.style.marginLeft=''; sb.style.marginTop=''; const r=sb.getBoundingClientRect(); if(!r.width) return; const ob=document.getElementById('tb-ord'), lim=ob?ob.getBoundingClientRect().bottom+6:0; if(lim&&r.top<lim&&r.top>lim-90) sb.style.marginTop=Math.round(lim-r.top)+'px'; let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) sb.style.marginLeft=Math.round(dx)+'px'; }); }
+  /* điện thoại dọc: kéo bàn cao hết phần trống, rồi thu nhỏ ô người chơi cho tới khi không còn ô nào đè nhau hay đè giữa bàn */
+  function fit(stage){
+    const tb=stage.querySelector('.ov-tbl'); if(!tb) return;
+    const seats=[...tb.querySelectorAll(':scope > .ov-seat, :scope > .seatbox')];
+    const narrow=innerWidth<=760 && innerHeight>innerWidth, on=narrow && seats.length>=2 && !OWN.has(cur);
+    document.body.classList.toggle('ov-cp', on);
+    if(!on){ tb.style.removeProperty('height'); tb.style.removeProperty('--ovz'); return; }
+    seats.forEach(s=>{ const x=parseFloat(s.style.left), y=parseFloat(s.style.top), me=s.classList.contains('me')||!!s.querySelector('.ov-plate.me');
+      s.classList.toggle('ov-mine', me);
+      s.classList.toggle('ov-sd', !me && (x<22||x>78) && y>8 && y<92); s.classList.toggle('ov-tp', !me && y<=8); });
+    tb.style.setProperty('--ovz',1); tb.style.removeProperty('height');
+    const host=document.getElementById('tb-game')||stage.parentNode; let bot=0;
+    [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
+    const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95);
+    const ord=document.getElementById('tb-ord'), top=tb.getBoundingClientRect().top, lim=ord?ord.getBoundingClientRect().bottom+4:0;
+    const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
+    tb.style.setProperty('height',Math.round(Math.min(w*1.75, Math.max(h0, h0+slack)))+'px','important');
+    const hit=()=>{ const R=e=>e.getBoundingClientRect(), I=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3;
+      const sr=seats.map(R), mid=[...tb.querySelectorAll(':scope > .ov-mid > *, :scope > .center > *')].filter(e=>e.offsetWidth).map(R);
+      for(let i=0;i<sr.length;i++){ if(seats[i].classList.contains('ov-mine')) continue; for(let j=0;j<sr.length;j++) if(j!==i&&(j>i||seats[j].classList.contains('ov-mine'))&&I(sr[i],sr[j])) return true; for(const m of mid) if(I(sr[i],m)) return true; }
+      return false; };
+    for(let z=1; z>=.8 && hit(); z-=.06) tb.style.setProperty('--ovz',(z-.06).toFixed(2));
+  }
   function adapt(root, o){
     o=o||{}; if(!root) return; use(o.theme||'poker');
     root.classList.add('ov-stage','ov-legacy');
@@ -238,7 +297,7 @@ const Oval = (()=>{
     if(!adapt._rz){ adapt._rz=1; addEventListener('resize',()=>document.querySelectorAll('.ov-legacy').forEach(clampSeats)); }
     if(o.S) side(o.S,o.ME,o.api,{rowsTab:o.rowsTab, rowsTitle:o.rowsTitle, rows:o.rows||[], log:o.log||o.S.log||[]});
   }
-  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(clampSeats); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); }); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
     const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
