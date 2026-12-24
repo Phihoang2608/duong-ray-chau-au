@@ -8,6 +8,7 @@
    Trong CSS bên dưới: § = tiền tố đủ mạnh để thắng CSS cũ của từng game, và mọi khai báo được tự thêm !important. */
 (function(){
   'use strict';
+  const BASE=(()=>{ const c=document.currentScript; return c&&c.src?c.src.replace(/core\/lobby-room\.js.*$/,''):'../../'; })();
   if(window.PBGroom) return;
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const S=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -303,9 +304,11 @@
 @media (min-width:1000px) and (max-height:599px){§.many .wr-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}§.many .wr-row:nth-child(odd){border-right:1px solid #F1E9DB}}
 @media (min-width:560px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 142px)/6),44px)}§ .wr-xt{margin-top:6px}§ .wr-head{margin-bottom:6px}}
 @media (min-width:780px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 104px)/6),56px)}
- § .wr-pane[data-lp=room].on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:8px;align-items:start}§ .wr-pane[data-lp=room]>.wr-list{grid-area:2/1/3/3;max-height:100%}
+ § .wr-pane[data-lp=room].on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:8px;align-items:start}§ .wr-pane[data-lp=room]>.wr-top{grid-area:2/1/3/3}§ .wr-pane[data-lp=room]>.wr-list{grid-area:3/1/4/3;max-height:100%}
  § .wr-pane[data-lp=room]>.wr-xt{grid-area:1/2;margin:0;flex-wrap:nowrap}§.ownon>.wr-pane[data-lp=room].on{display:none}}
 @media (min-width:560px) and (max-width:759px) and (max-height:599px){§ .wr-lb{width:34px;font-size:11px;white-space:normal}§ .wr-code{gap:6px;padding-left:10px}§ .wr-cd{font-size:22px;letter-spacing:.1em;text-indent:.1em}§ .wr-code .wr-ib{width:34px;height:34px}§ .wr-tabs button{font-size:12.5px;padding:0}}
+@media (min-width:560px) and (max-height:599px){§ .wr-top{margin-bottom:6px}§ .wr-top button{height:clamp(46px,16dvh,78px)}}
+@media (max-width:559px) and (max-height:700px){§ .wr-top button{height:62px}}
 @media (min-width:560px) and (max-height:319px){§ .wr-side{visibility:hidden}}
 `;
   /* phần ngoài khung .wr: thanh trên cùng, nền trang, thông báo */
@@ -344,6 +347,7 @@
 ¤.wr-min .wr-bar,¤.wr-min .wr-side,¤.wr-min .wr-code,¤.wr-min .wr-sch,¤.wr-min .stkr,¤.wr-min :is(.qk,.quick){display:none}
 `;
   function css(){ if(document.getElementById('wr-css')) return;
+    if(!document.getElementById('v1-fonts')&&!document.querySelector('link[href*="fonts/fonts.css"]')){ const l=document.createElement('link'); l.id='v1-fonts'; l.rel='stylesheet'; l.href=BASE+'fonts/fonts.css'; document.head.appendChild(l); }
     const ID=':is(#tb-box,#lroom)', P=':root body.wroom:not(.ingame) '+ID+ID+ID+' .wr.wr', B=':root:root:root:root:root:root:root body.wroom:not(.ingame)';
     const imp=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/((?:--)?[a-zA-Z-]+:[^;{}]+)(?=[;}])/g,'$1!important');
     const st=document.createElement('style'); st.id='wr-css'; st.textContent=imp(CSS).replace(/§/g,P)+imp(OUT).replace(/¤/g,B)+ASK+imp(KB.replace(/(¤\.wr-\w+) /g,'$1 '+ID+ID+ID+ID+' .wr.wr ')).replace(/¤/g,B); document.head.appendChild(st); }
