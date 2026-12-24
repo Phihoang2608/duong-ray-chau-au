@@ -14,6 +14,8 @@ Dùng cùng skill `1vanbg-stability` (chống giật, chống che, chống tràn
 - `beat()` và `save()` chạy khi hồ sơ chưa tải xong: ghi tên trống, số 0, hoặc ghi số của tài khoản A vào tài khoản B.
 - Tab mở từ trước ghi đè tiến độ của tab mới.
 - Bảng `modal(tiêu đề, nội dung, [])` không có nút nào: che cả màn hình, không đóng được.
+- Ảnh và tên game là `div`/`h3` thường, sự kiện gắn ở `document`: WebKit chỉ báo touchstart/touchend, KHÔNG tạo `click`, chạm vào không có gì xảy ra. Thấy trên WebKit mô phỏng, đã đổi sang nút và liên kết thật.
+- Màn báo lỗi "máy không hỗ trợ 3D" không có lối về.
 - Đăng nhập xong web bấm hộ một cái nút đã bị vẽ lại (không còn trên trang) nên không vào game.
 
 ## Quy tắc đăng nhập (core/account.js)
@@ -34,7 +36,7 @@ Dùng cùng skill `1vanbg-stability` (chống giật, chống che, chống tràn
 5. `prog.save()` gộp 3 phía khi tab khác vừa lưu. Thêm trường số đếm mới vào `prog` thì cân nhắc thêm vào danh sách `ADD`.
 
 ## Quy tắc chạm
-1. Thứ bấm được phải là `<button>` hoặc `<a href>` thật, có `touch-action:manipulation`. Không dựa vào hover; hiệu ứng `:hover` đặt trong `@media (hover:hover) and (pointer:fine)`.
+1. Thứ bấm được phải là `<button>` hoặc `<a href>` thật, có `touch-action:manipulation`. KHÔNG gắn `data-…` lên `div`/`span`/`h3` rồi bắt `click` ở `document` hay `body`. Không dựa vào hover; hiệu ứng `:hover` đặt trong `@media (hover:hover) and (pointer:fine)`.
 2. Lớp phủ đóng rồi phải `display:none` hoặc gỡ khỏi trang; không để lớp trong suốt phủ màn hình. Không chữa bằng cách tăng z-index.
 3. Mọi bảng, màn chờ, màn nhắc xoay ngang đều phải có ít nhất một nút thoát chạy được.
 4. Cờ `busy/waiting/locked` phải có hạn hoặc nằm trong `finally`.
