@@ -946,7 +946,7 @@
       P.myId=u.uid; republishId();
       setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
       P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ if(!same(u)) return; P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.own()&&P.prog.refCheck(); }catch(e){} },()=>{}); }
-    const fail=()=>{ P.fbFail=true; try{ window.dispatchEvent(new Event('pbg-auth')); }catch(e){} gateSay(); fab(); };
+    const fail=e=>{ if(e) console.warn('[dang nhap]',e.code||e.message||e.type||e); P.fbFail=true; try{ window.dispatchEvent(new Event('pbg-auth')); }catch(e){} gateSay(); fab(); };
     function boot(){ if(booting||P.fbOK) return; booting=true; P.fbFail=false;
       (window.PBG_FB?Promise.resolve():load(BASE+'fbconfig.js')).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey) throw new Error('thiếu cấu hình đăng nhập');
         return Promise.all([authStore(cfg),(window.firebase?Promise.resolve():load(CDN+'firebase-app-compat.js')).then(()=>Promise.all([firebase.auth?null:load(CDN+'firebase-auth-compat.js'),firebase.firestore?null:load(CDN+'firebase-firestore-compat.js')]))]).then(()=>{ skipHelper();

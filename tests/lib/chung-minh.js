@@ -1,6 +1,9 @@
-/* Chứng minh bài thử bắt được lỗi thật: chạy các bài có nhãn @loi-cu trên bản CŨ (e841bbe, trước khi sửa iPhone). Bài nào vẫn ĐẠT trên bản cũ là bài vô dụng → báo hỏng. */
+/* Chứng minh bài thử bắt được lỗi thật, bằng cách chạy trên bản CŨ (e841bbe, trước khi sửa iPhone):
+   - bài @loi-cu PHẢI hỏng trên bản cũ; vẫn đạt là bài vô dụng
+   - bài @doi-chung PHẢI đạt trên bản cũ; nếu hỏng thì bộ thử đang hỏng vì lý do khác, kết quả trên không tính */
 const { spawnSync } = require('child_process'), fs = require('fs');
 if (!process.env.WEB_CU) { console.error('thiếu WEB_CU'); process.exit(2); }
-const ra = 'bao-cao/chung-minh.json'; spawnSync('npx', ['playwright', 'test', '--grep', '@loi-cu', '--project', process.env.MAY || 'iphone'], { stdio: 'inherit', env: Object.assign({}, process.env, { WEB: 'cu', JSON_RA: ra }) });
-const j = JSON.parse(fs.readFileSync(ra)); const kq = []; (function di(s) { (s.specs || []).forEach(x => { const st = x.tests[0].results.slice(-1)[0].status; kq.push([st, x.title]); }); (s.suites || []).forEach(di); })({ suites: j.suites });
-const chay = kq.filter(x => x[0] !== 'skipped'), voIch = chay.filter(x => x[0] === 'passed'); console.log('\nTRÊN BẢN CŨ (phải HỎNG):'); chay.forEach(x => console.log(x[0] === 'passed' ? '  VẪN ĐẠT (vô ích)  ' : '  bắt được lỗi       ', x[1])); fs.writeFileSync('bao-cao/chung-minh-tom-tat.json', JSON.stringify(kq, null, 1)); process.exit(voIch.length || !chay.length ? 1 : 0);
+const ra = 'bao-cao/chung-minh.json'; spawnSync('npx', ['playwright', 'test', '--grep', '@loi-cu|@doi-chung', '--project', process.env.MAY || 'iphone'], { stdio: 'inherit', env: Object.assign({}, process.env, { WEB: 'cu', JSON_RA: ra }) });
+const j = JSON.parse(fs.readFileSync(ra)); const kq = []; (function di(L) { L.forEach(s => { (s.specs || []).forEach(x => { const r = x.tests[0].results.slice(-1)[0]; kq.push({ st: r.status, ten: x.title, loi: ((r.error && r.error.message) || '').replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter(Boolean).slice(0, 4).join(' | ').slice(0, 260) }); }); di(s.suites || []); }); })(j.suites);
+let hong = 0; for (const x of kq) { if (x.st === 'skipped') continue; const dc = /@doi-chung/.test(x.ten), tot = dc ? x.st === 'passed' : x.st !== 'passed'; if (!tot) hong++; console.log(tot ? 'ĐÚNG ' : 'SAI  ', dc ? 'đối chứng (phải đạt)' : 'lỗi cũ (phải hỏng)', x.st, '·', x.ten, x.loi ? '\n        ' + x.loi : ''); }
+fs.writeFileSync('bao-cao/chung-minh-tom-tat.json', JSON.stringify(kq, null, 1)); process.exit(hong || kq.length < 5 ? 1 : 0);

@@ -8,7 +8,7 @@ test('01 vào game, thoát ra, vào game khác 30 lần: không mất phiên, ch
     await page.locator('#tb-home').waitFor(); await cham(page, '#tb-home'); await cham(page, page.locator('#tb-modal.show button', { hasText: 'Có, rời đi' })); await page.waitForURL(/index\.html/); await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(await page.evaluate(() => PBG.user.uid)).toBe(tk.uid); }
   expect(await C.mocDuLieu(page, tk.uid)).toEqual(truoc); expect(page.loi).toEqual([]); });
 
-test('10 nút Quay lại / Tiến của trình duyệt: vẫn đăng nhập và chạm được', async ({ page }) => {
+test('10 nút Quay lại / Tiến của trình duyệt: vẫn đăng nhập và chạm được @doi-chung', async ({ page }) => {
   const tk = await C.taoTK('Quay Lai'); await C.dangNhap(page, tk, '/index.html'); for (let i = 0; i < 4; i++) { await cham(page, page.locator('.g-card[data-gid="da-quy"] .g-cover').first()); await page.waitForURL(/games\/da-quy\//); await C.daVao(page, tk.uid); await page.goBack(); await page.waitForURL(/index\.html/); await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); await ngu(500); expect(await C.lopVoHinh(page)).toEqual([]); }
   await page.goForward(); await page.waitForURL(/games\/da-quy\//); await C.daVao(page, tk.uid); await expect(page.locator('#br-go,#m-local').first()).toBeVisible(); });
 

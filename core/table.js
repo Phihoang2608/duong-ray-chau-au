@@ -815,7 +815,7 @@ const Table = (()=>{
     const A1=acct(), seats=[{name:myName(),pid:PID,peer:MYPEER,uid:A1.uid||undefined,av:A1.av||undefined}, ...gs.map(g=>({name:clean(g.presence.name), peer:g.peer, pid:String(g.presence.pid||'').slice(0,20), uid:okUid(g.presence), av:okAv(g.presence.av)}))];
     botSeats(LB.slice(0,Math.max(0,CFG.maxPlayers-seats.length)),AIR).forEach(b=>seats.push(b));
     if (seats.length<CFG.minPlayers){ toast(`Cần ít nhất ${CFG.minPlayers} người chơi — bấm Thêm máy hoặc chờ bạn bè vào phòng`); return; }
-    if (SCHED){ try{ window.PBG&&PBG.sched&&PBG.sched.started(CODE); }catch(e){} SCHED=null; }
+    if (SCHED){ try{ window.PBG&&PBG.sched&&PBG.sched.started(CODE).catch(()=>{}); }catch(e){} SCHED=null; }
     gs.forEach(g=>lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0);
     LOBBY=false; startGame(seats,'host');
   }
@@ -899,7 +899,7 @@ const Table = (()=>{
   function drawMySched(){ const w=$('#m-myss'); if(!w) return; let L=[]; try{ L=(window.PBG&&PBG.sched&&PBG.sched.mine())||[]; }catch(e){} L=L.filter(x=>x.g===CFG.id&&!x.started&&x.at>Date.now()-2*3600e3);
     w.innerHTML=L.length?`<div class="tb-myss">${L.map(x=>`<div class="r"><b><img class="bi" src="${BIMG('cal')}" alt="" draggable="false">Phòng ${esc(x.code)} · ${fmtAt(x.at)}</b><button class="tbtn sm pri" data-so="${esc(x.code)}">Mở phòng chờ</button><button class="tbtn sm" data-sx="${esc(x.code)}">Huỷ</button></div>`).join('')}</div>`:'';
     w.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.code===b.dataset.so); if(x) createRoom(x.code,{at:x.at,pub:x.pub}); });
-    w.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>modal('Huỷ phòng hẹn '+esc(b.dataset.sx)+'?','Phòng sẽ không còn hiện ở sảnh nữa.',[{t:'Huỷ phòng hẹn',pri:1,f:()=>{ PBG.sched.remove(b.dataset.sx).then(drawMySched); }},{t:'Giữ lại'}])); }
+    w.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>modal('Huỷ phòng hẹn '+esc(b.dataset.sx)+'?','Phòng sẽ không còn hiện ở sảnh nữa.',[{t:'Huỷ phòng hẹn',pri:1,f:()=>{ PBG.sched.remove(b.dataset.sx).then(drawMySched).catch(()=>{}); }},{t:'Giữ lại'}])); }
   window.addEventListener('pbg-sched',()=>{ if(MODE==='local'&&!S&&$('#m-myss')) drawMySched(); });
   /* ---------- Ván chơi ---------- */
 

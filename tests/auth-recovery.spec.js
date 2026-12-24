@@ -16,7 +16,7 @@ test('mất mạng rồi có lại: tự nối tiếp, không tải lại trang'
   const tk = await C.taoTK('Co Mang'); let hong = true; await context.route(SDK, r => hong ? r.abort() : r.continue()); await page.goto('/games/da-quy/'); await expect(page.locator('#pbg-gate button')).toBeVisible({ timeout: 6000 }); await page.evaluate(() => { window.__dau = 1; });
   hong = false; await page.evaluate(() => dispatchEvent(new Event('online'))); await expect(page.locator('#pbg-login.open [data-f]')).toBeVisible(); expect(await page.evaluate(() => window.__dau)).toBe(1); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); });
 
-test('07 sai mật khẩu, sửa lại đúng là vào', async ({ page }) => {
+test('07 sai mật khẩu, sửa lại đúng là vào @doi-chung', async ({ page }) => {
   const tk = await C.taoTK('Sai Mat Khau'); await page.goto('/games/da-quy/'); await C.dienDangNhap(page, tk, 'sai-bet-123'); await expect(page.locator('#pbg-login .err')).toContainText('Sai email hoặc mật khẩu'); await expect(page.locator('#pbg-login button.main[type=submit]')).toBeEnabled();
   await cham(page, '#pbg-login [data-p]'); await page.locator('#pbg-login [data-p]').fill(tk.pass); await cham(page, '#pbg-login button.main[type=submit]'); await C.daVao(page, tk.uid); });
 

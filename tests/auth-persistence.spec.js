@@ -14,7 +14,7 @@ test('02 đăng nhập, đóng hẳn trình duyệt, mở lại 5 lần: vẫn �
   expect(await C.chup(tk.uid)).toEqual(truoc); fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('08 tự đăng xuất rồi đăng nhập tài khoản khác: không lẫn dữ liệu hai người', async ({ page }) => {
+test('08 tự đăng xuất rồi đăng nhập tài khoản khác: không lẫn dữ liệu hai người @doi-chung', async ({ page }) => {
   const a = await C.taoTK('Nguoi A', { x: 4000 }), b = await C.taoTK('Nguoi B'); await C.dangNhap(page, a, '/index.html'); const a0 = await C.mocDuLieu(page, a.uid), b0 = await C.chup(b.uid);
   await C.dangXuat(page);
   await page.goto('/games/da-quy/'); await expect(page.locator('#pbg-login.open [data-f]')).toBeVisible();
