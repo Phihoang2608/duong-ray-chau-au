@@ -71,7 +71,7 @@ function logG(){ return mergeGeometries([tint(CY(.3, .34, 2.6, 8).rotateZ(Math.P
 function stumpG(){ return mergeGeometries([tint(CY(.42, .62, .6, 9).translate(0, .3, 0), 0x4a3524, 0x86664a), tint(CY(.36, .36, .04, 9).translate(0, .61, 0), 0xcfa86e)]); }
 function mushG(){ return mergeGeometries([tint(CY(.07, .1, .36, 6).translate(0, .18, 0), 0xe8dcc2), tint(new THREE.SphereGeometry(.26, 8, 4, 0, 6.2832, 0, 1.57).scale(1, .75, 1).translate(0, .33, 0), 0x9a2a1e, 0xd04a34), tint(CY(.05, .07, .22, 5).translate(.26, .11, .1), 0xe8dcc2), tint(new THREE.SphereGeometry(.15, 7, 3, 0, 6.2832, 0, 1.57).translate(.26, .2, .1), 0x9a2a1e, 0xd04a34)]); }
 
-export async function dungCanh({scene, renderer, RIV, EXT, GY, LS, mobile}){
+export async function dungCanh({scene, renderer, RIV, EXT, GY, LS, mobile, clearings = [], roads = [], keeps = []}){
   const B = await loadBin(), U = {t: {value: 0}, cloud: {value: .22}, sunC: {value: new THREE.Color(1, 1, 1)}}, G = new THREE.Group(); G.name = 'canh3d'; scene.add(G);
   const an = mobile ? 2 : 8, tN = tex('nhieu.webp', false, 1), tG = tex('co.webp', true, an), tD = tex('dat.webp', true, an), tS = tex('song.webp', false, an), tL = tex('la.webp', true, 2), tT = tex('tan.webp', true, an), tM = new THREE.TextureLoader().load(HERE + 'dat-mask.webp');
   tM.flipY = false; tM.anisotropy = an; [tN, tG, tD, tS].forEach(t => { t.flipY = false; });
@@ -100,7 +100,7 @@ uniform sampler2D uN, uG, uD, uM; uniform float uT, uCl; varying float vRv; vary
   vec3 c = mix(g * mix(.86, 1., smoothstep(.44, .30, mk.r)), d, e);
   float r = vRv + (n2.g - .5) * 1.1; vec3 sand = texture2D(uD, w * .13 + .5).rgb * vec3(1.02, 1.03, 1.02);
   c = mix(c, sand, smoothstep(1.35, .75, r) * (1. - e * .6)); c = mix(c, sand * vec3(.56, .55, .52), smoothstep(.55, .05, r)); c = mix(c, ${f3(0x3f7f78)}, smoothstep(-.2, -1.5, vRv));
-  c *= mix(vec3(.24, .34, .38), vec3(1.), mk.g);
+  c *= mix(vec3(.55, .62, .64), vec3(1.), mk.g);
   c *= 1. - mayBong(w) * uCl;
   diffuseColor.rgb = c; }`);
     };
@@ -157,17 +157,35 @@ vec2 iw = instanceMatrix[3].xz; vW = iw; { float ph = iw.x * .21 + iw.y * .17, k
   const n2 = (x, z) => .5 + .5 * Math.sin(x * .083 + Math.sin(z * .061) * 1.7) * Math.cos(z * .071 + 1.3);
   const treeCol = (t, c) => { const k = n2(t.x, t.z), v = .84 + Rr() * .26; if (Rr() < .035) return c.setRGB(1.75 * v, 1.12 * v, .55 * v); return c.setRGB((.80 + k * .42) * v, (.92 + k * .12) * v, (.98 - k * .22) * v); };
   const oak = [treeGeo(0, 3, mobile ? 11 : 22), treeGeo(0, 3, 0)], pine = [treeGeo(1, 8, mobile ? 9 : 16), treeGeo(1, 8, 0)];
-  const trees = [inst(oak[0], leafM, by[0], {col: treeCol, tilt: .1, s: 1.12, dy: -.05}), inst(pine[0], leafM, by[1], {col: (t, c) => { const v = .82 + Rr() * .3; return c.setRGB(v, v, v); }, tilt: .06, s: 1.05, dy: -.05})];
+  // Mask once in world space. No changes to the hit map or seeded gameplay.
+  function openGround(t){
+    const margin = 1.2 + Math.min(2, t.r);
+    if (clearings.some(c => Math.hypot(t.x-c.x,t.z-c.z) < c.R + margin)) return true;
+    if (keeps.some(k => Math.hypot(t.x-k.x,t.z-k.z) < 7.2)) return true;
+    return roads.some(([a,b]) => {
+      const u=clearings[a], v=clearings[b], dx=v.x-u.x, dz=v.z-u.z;
+      const f=Math.max(0,Math.min(1,((t.x-u.x)*dx+(t.z-u.z)*dz)/(dx*dx+dz*dz)));
+      return Math.hypot(t.x-u.x-f*dx,t.z-u.z-f*dz)<margin;
+    });
+  }
+  function grove(list = []){
+    return list.filter(t=>{
+      if(openGround(t)) return false;
+      const hash=Math.sin(t.x*12.9898+t.z*78.233)*43758.5453;
+      return hash-Math.floor(hash) < (Math.abs(t.x)<62 && Math.abs(t.z)<50 ? .44 : .83);
+    });
+  }
+  const trees = [inst(oak[0], leafM, grove(by[0]), {col: treeCol, tilt: .1, s: .82, dy: -.05}), inst(pine[0], leafM, grove(by[1]), {col: (t, c) => { const v = .82 + Rr() * .3; return c.setRGB(v, v, v); }, tilt: .06, s: .80, dy: -.05})];
   const green = (t, c) => { const v = .8 + Rr() * .4; return c.setRGB(v * (.85 + n2(t.x, t.z) * .4), v, v * .9); };
   const small = [
     inst(tuft(1, 7, .85, 0x3b6a2c, 0x8fb552), propM, by[10], {col: green}), inst(flower(0xf4efe0), propM, by[11]), inst(flower(0xd98ab0), propM, by[12]),
     inst(tuft(3, 6, 1.7, 0x4a6f35, 0xa9b86a, .16, .06), propM, by[14], {col: green}), inst(tuft(4, 9, .75, 0x2f5f2c, 0x6f9f48, .85, .13), propM, by[19], {col: green})];
-  const bush = inst(treeGeo(0, 12, mobile ? 6 : 10).translate(0, -1.05, 0), leafM, by[15], {col: treeCol, s: .8});
+  const bush = inst(treeGeo(0, 12, mobile ? 6 : 10).translate(0, -1.05, 0), leafM, grove(by[15]), {col: treeCol, s: .8});
   inst(rock(3), solidM, (by[13] || []).filter((_, i) => i % 2), {dy: -.08, tilt: .3}); inst(rock(8), solidM, (by[13] || []).filter((_, i) => !(i % 2)), {dy: -.08, tilt: .3});
   inst(logG(), solidM, by[16], {flat: 1}); inst(stumpG(), solidM, by[17], {flat: 1}); inst(mushG(), solidM, by[18], {flat: 1});
 
   /* mức nhẹ dần cho máy yếu: 0 đủ, 1 bỏ chùm lá, 2 bớt cỏ hoa và cây xa */
-  const setTier = k => { trees[0].geometry = oak[k >= 1 ? 1 : 0]; trees[1].geometry = pine[k >= 1 ? 1 : 0]; small.concat(bush).forEach(s => { if (s) s.visible = k < 2; }); };
+  const setTier = k => { if(trees[0]) trees[0].geometry = oak[k >= 1 ? 1 : 0]; if(trees[1]) trees[1].geometry = pine[k >= 1 ? 1 : 0]; small.concat(bush).forEach(s => { if (s) s.visible = k < 2; }); };
   return {group: G, U, hy, setTier, step(t){ U.t.value = t % 3600; }};
 }
 
