@@ -2060,6 +2060,7 @@ html body.picking #tkPick .mbtns button{height:42px!important;min-height:0!impor
 <script>window.STANDALONE=true;</script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
+<script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
@@ -3702,7 +3703,7 @@ function announceRoom(){
   const key = [NET.lobby, names.join(','), NET.name].join('|'); if (key===NET.annKey) return; NET.annKey=key;
   NET.room.announce({g:GAME_ID, t:GAME_TITLE, code:NET.code, host:NET.name, n, max:5, open:!!NET.lobby, names});
 }
-function leaveRoom(){ NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', room:null, code:null, inGame:false, lobby:false, peers:[]}); document.body.classList.remove('online'); }
+function leaveRoom(){ NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', room:null, code:null, inGame:false, lobby:false, peers:[]}); document.body.classList.remove('online'); try{ window.PBG&&PBG.onState&&PBG.onState({id:GAME_ID,title:GAME_TITLE,code:null,mode:'local',S:null,ME:-1}); }catch(e){} }
 function hostPeer(){ return NET.peers.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
 function guestsHere(){ return NET.peers.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && !KICKED.has(String(p.presence.pid||''))); }
 function broadcast(){
@@ -3740,7 +3741,7 @@ function hostStart(withBots){
   const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID, uid:ACC().uid}, ...guests.map(g=>({name:cleanName(g.presence.name), uid:okU(g.presence.uid), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
   LBOTS.slice(0,Math.max(0,5-seats.length)).forEach((lv,i)=>seats.push({name:BOT_NAMES[i],bot:true,lvl:lv}));
   
-  if (seats.length<2){ toast('Cần ít nhất 2 người chơi — bấm + để thêm máy hoặc chờ bạn bè vào phòng.'); return; }
+  if (seats.length<2){ toast('Cần ít nhất 2 người chơi — bấm Thêm máy hoặc chờ bạn bè vào phòng.'); return; }
   guests.forEach(g=>NET.lastAct[g.peer]=g.presence.act&&g.presence.act.n||0);
   NET.lobby=false; NET.inGame=true; NET.startAt=Date.now(); announceRoom(); resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
 }
@@ -3819,7 +3820,7 @@ function rbBind(id,get,set,min,maxF){ const el=document.getElementById(id); if(!
   el.onchange=e=>{ const s=e.target.closest('[data-bl]'); if(!s) return; const L=get().slice(); L[+s.dataset.bl]=s.value; set(L); }; }
 function drawMenuBots(){ const w=document.getElementById('rbotsw'); if(!w) return; w.innerHTML=rbHTML('rbots',RB,1,4); rbBind('rbots',()=>RB,L=>{ RB=L; try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} drawMenuBots(); },1,()=>4); }
 setTimeout(drawMenuBots,0);
-function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, xfer:null}).catch(()=>{}); }
+function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, botn:BOT_NAMES.slice(0,LBOTS.length), xfer:null}).catch(()=>{}); }
 function kickGuest(pid,name){ showModal('Mời người chơi ra khỏi phòng?',`<p><b>${esc(name)}</b> sẽ bị đưa ra khỏi phòng và không vào lại được phòng này.</p>`,[{label:'Mời ra',cls:'primary',onClick:()=>{ hideModal(); KICKED.add(pid); hostPres(); showLobby(); toast('Đã mời '+name+' ra khỏi phòng'); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'kick'}); }
 function xferHost(pid,name){ showModal('Trao quyền chủ phòng?',`<p><b>${esc(name)}</b> sẽ thành chủ phòng: bắt đầu ván, thêm máy, mời người ra. Bạn vẫn ở trong phòng.</p>`,[{label:'Trao quyền',cls:'primary',onClick:()=>{ hideModal();
     NET.room.presence({uid:ACC().uid||null, role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, xfer:{pid, t:Date.now(), bots:LBOTS}}).catch(()=>{});
@@ -3829,42 +3830,44 @@ function railKickChk(){ const h=hostPeer(); if(h&&Array.isArray(h.presence.kick)
   const x=NET.peers.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&p.presence.xfer.pid===MY_PID&&Date.now()-(+p.presence.xfer.t||0)<90000&&p.presence.xfer.t!==XDONE);
   if(x&&!h&&!NET.inGame){ XDONE=x.presence.xfer.t; NET.mode='host'; NET.lobby=true; NET.inGame=false; NET.lastAct={}; NET.seen={}; LBOTS=Array.isArray(x.presence.xfer.bots)?x.presence.xfer.bots:[]; saveLastRoom(NET.code,'host'); hostPres(); announceRoom(); toast('Bạn đã được trao quyền chủ phòng'); showLobby(); return true; }
   return false; }
-function showLobbyView(html, buttons){
+const roomOff=()=>{ $('#lobby').style.visibility=''; if(window.PBGroom) PBGroom.room(0); };
+const inRoomView=()=>NET.mode!=='local'&&!$('#lobby').classList.contains('hidden')&&!!$('#lroom');
+function showLobbyView(html, buttons){ roomOff();
   const l=$('#lobby'); const lk=html+'|'+buttons.map(b=>b.label).join(); if(!l.classList.contains('hidden') && l._lk===lk) return; l._lk=lk; l.classList.remove('hidden'); $('#menu').classList.add('hidden');
   l.querySelector('.lmain').innerHTML=html+'<div class="lbtns"></div>';
   const bw=l.querySelector('.lbtns'); buttons.forEach(b=>{ const e=document.createElement('button'); e.innerHTML=b.label; e.className=b.cls||''; e.onclick=b.onClick; if(b.id) e.id=b.id; bw.appendChild(e); });
 }
-function hideLobby(){ $('#lobby')._lk=null; $('#lobby').classList.add('hidden'); $('#menu').classList.add('hidden'); }
+function hideLobby(){ roomOff(); $('#lobby')._lk=null; $('#lobby').classList.add('hidden'); $('#menu').classList.add('hidden'); }
 function lobbyPeople(){
-  const list=[]; const h = NET.mode==='host' ? {name:NET.name, me:true, host:true} : (hostPeer() && {name:cleanName(hostPeer().presence.name), host:true});
+  const list=[]; const h = NET.mode==='host' ? {name:NET.name, me:true, host:true, uid:ACC().uid} : (hostPeer() && {name:cleanName(hostPeer().presence.name), host:true, uid:okU(hostPeer().presence.uid)});
   if (h) list.push(h);
-  NET.peers.filter(p=>p.presence && p.presence.role==='guest' && !(NET.mode==='host'&&KICKED.has(String(p.presence.pid||'')))).forEach(p=>list.push({name:cleanName(p.presence.name), me:p.sameTab, pid:String(p.presence.pid||'')}));
+  NET.peers.filter(p=>p.presence && p.presence.role==='guest' && !(NET.mode==='host'&&KICKED.has(String(p.presence.pid||'')))).forEach(p=>list.push({name:cleanName(p.presence.name), me:p.sameTab, uid:p.sameTab?ACC().uid:okU(p.presence.uid), pid:String(p.presence.pid||'')}));
   return list;
 }
 function showLobby(){
   if (NET.mode==='local') return;
-  const people=lobbyPeople();
-  const ppl = people.map((p,i)=>`<div class="lp" style="--pc:${PLAYER_COLORS[i%5].hex}">${chipLoco(PLAYER_COLORS[i%5].hex)}<span>${esc(p.name)}${p.host?' 👑':''}${p.me?' <i>(bạn)</i>':''}</span>${NET.mode==='host'&&!p.me&&p.pid?`<span class="lpa"><button data-rx="${esc(p.pid)}" data-n="${esc(p.name)}" title="Trao quyền chủ phòng">👑 Trao quyền</button><button class="k" data-rk="${esc(p.pid)}" data-n="${esc(p.name)}">Mời ra</button></span>`:''}</div>`).join('');
-  const hb=NET.mode==='host'?null:hostPeer(); const gb=NET.mode==='host'?LBOTS:((hb&&Array.isArray(hb.presence.bots))?hb.presence.bots:[]);
-  if(NET.mode==='host'&&people.length+LBOTS.length>5) LBOTS=LBOTS.slice(0,Math.max(0,5-people.length));
-  const invite = STANDALONE ? `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div><button class="cpcode" onclick="copyCode()">Sao chép mã</button></div>
-    <ol class="steps"><li>Bấm <b>Sao chép lời mời</b> rồi gửi qua Zalo / Messenger cho bạn bè.</li><li>Bạn bè bấm vào link, <b>nhập tên</b> là vào phòng ngay — không cần đăng nhập.</li><li>Đủ người thì bấm <b>Bắt đầu ván</b>. Bạn nhớ <b>đừng tắt trang</b> vì bạn là chủ phòng.</li></ol>
-    <div class="ilink">${esc(inviteLink())}</div>` : `<div class="invite"><div class="code">${esc(NET.code)}</div><div class="ilab">Mã phòng</div><button class="cpcode" onclick="copyCode()">Sao chép mã</button></div>
-    <ol class="steps"><li>Bấm <b>Share / Chia sẻ</b> ở góc trên trang game trên claude.ai và thêm bạn bè (họ cần tài khoản claude.ai).</li>
-    <li>Gửi cho bạn bè link trang game và mã phòng <b>${esc(NET.code)}</b>.</li><li>Bạn bè mở trang → bấm <b>“Vào phòng bằng mã”</b> → nhập mã.</li></ol>`;
-  if (NET.mode==='host'){
-    showLobbyView(`<h2>Phòng chơi online</h2>${invite}<h3>Người trong phòng (${people.length+LBOTS.length}/5)</h3><div class="lpeople">${ppl}</div>${rbHTML('lbots',LBOTS,0,5-people.length)}
-      `,
-      [{label:'Sao chép lời mời', onClick:copyInvite},{label:'Bắt đầu ván', cls:'primary', onClick:()=>hostStart()},{label:'Rời phòng', onClick:askLeave}]);
-    rbBind('lbots',()=>LBOTS,L=>{ LBOTS=L; hostPres(); showLobby(); },0,()=>5-lobbyPeople().length);
-    document.querySelectorAll('#lobby [data-rk]').forEach(b=>b.onclick=()=>kickGuest(b.dataset.rk,b.dataset.n));
-    document.querySelectorAll('#lobby [data-rx]').forEach(b=>b.onclick=()=>xferHost(b.dataset.rx,b.dataset.n));
-  } else {
-    const h=hostPeer();
-    showLobbyView(`<h2>Phòng ${esc(NET.code)}</h2>${h?`<p>Đã vào phòng của <b>${esc(cleanName(h.presence.name))}</b>. Chờ chủ phòng bắt đầu ván…</p><div class="spinner"></div>`:'<p class="warn">Chưa thấy chủ phòng. Kiểm tra lại mã phòng, hoặc chờ chủ phòng mở lại.</p>'}
-      <h3>Người trong phòng</h3><div class="lpeople">${ppl}</div>${gb.length?rbHTML('lbotsro',gb,0,0,1):''}`, [{label:'Rời phòng', onClick:askLeave}]);
-  }
+  const host=NET.mode==='host', people=lobbyPeople(), hb=host?null:hostPeer(), P=window.PBG;
+  if(host&&people.length+LBOTS.length>5) LBOTS=LBOTS.slice(0,Math.max(0,5-people.length));
+  const bl=host?LBOTS:((hb&&Array.isArray(hb.presence.bots))?hb.presence.bots:[]).slice(0,4), hn=hb?cleanName(hb.presence.name):'', need=2-people.length-bl.length;
+  const bn=(hb&&Array.isArray(hb.presence.botn))?hb.presence.botn.map(cleanName):BOT_NAMES;
+  const l=$('#lobby'); l._lk=null; l.style.visibility='hidden'; const box=PBGroom.room(1);
+  l.classList.remove('hidden'); $('#menu').classList.add('hidden');
+  try{ P&&P.onState&&P.onState({id:GAME_ID,title:GAME_TITLE,code:NET.code,link:inviteLink(),mode:NET.mode,S:null,ME:-1}); }catch(e){}
+  const set=L=>{ LBOTS=L; hostPres(); showLobby(); };
+  const R=PBGroom.mount(box, PBGroom.html({id:GAME_ID, title:GAME_TITLE, code:NET.code, host, max:5, min:2, cover:'assets/art-wide.jpg',
+    people:people.map((p,i)=>PBGroom.row(p,i,host)),
+    bots:bl.map((lv,i)=>({k:'b'+bn[i], i, lvl:lv, ro:!host, name:bn[i]||'Máy', tag:zTag(), av:zAv(bn[i])||'<img class="wr-pic" src="../../core/img/bot/adventure-bot.webp" alt="">'})),
+    note:host?(need>0?`Cần thêm ${need} người hoặc máy để bắt đầu`:''):hb?`Chờ ${hn} bắt đầu ván`:'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
+    chat:`<div class="wrchat">${chatWidgetHTML()}</div>`, bar:[['rules','Luật chơi'],['snd','Âm thanh: '+(SFX.on?'Bật':'Tắt')],['fs','Toàn màn hình'],['leave','Rời phòng']]}), Object.assign(PBGroom.social(toast),{
+      copy:copyCode, share:()=>PBGroom.share({title:GAME_TITLE,text:`Vào chơi ${GAME_TITLE} với mình nhé:`,url:inviteLink()},copyInvite),
+      add:()=>{ if(lobbyPeople().length+LBOTS.length<5) set(LBOTS.concat(LBOTS.length?LBOTS[LBOTS.length-1]:'med')); },
+      del:i=>{ if(!(i>=0&&i<LBOTS.length)) return; const n=BOT_NAMES[i]; if(n!=null) BOT_NAMES=BOT_NAMES.filter((_,k)=>k!==i).concat(n); set(LBOTS.filter((_,k)=>k!==i)); },
+      lvl:(i,v)=>{ if(RLV.some(x=>x[0]===v)) set(LBOTS.map((x,k)=>k===i?v:x)); },
+      xfer:d=>xferHost(d.pid,d.n), kick:d=>kickGuest(d.pid,d.n), start:()=>hostStart(), home:askLeave,
+      'm:rules':showRules, 'm:snd':()=>{ $('#soundBtn').onclick(); showLobby(); }, 'm:fs':()=>$('#fsBtn').onclick(), 'm:leave':askLeave }));
+  PBGroom.invite(); const cl=R.root.querySelector('.chatList'); if(cl&&!cl._r){ cl._r=1; renderChat(); }
 }
+window.addEventListener('pbg-pc',()=>{ if(inRoomView()) showLobby(); }); window.addEventListener('pbg-rel',()=>{ if(inRoomView()) showLobby(); });
 function copyText(t,msg){ const ok=()=>toast(msg); const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,99999); const r=document.execCommand('copy'); ta.remove(); r?ok():toast('Mã phòng: '+NET.code); }catch(e){ toast('Mã phòng: '+NET.code); } }; try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }catch(e){ fb(); } }
 function copyCode(){ copyText(NET.code,'Đã sao chép mã phòng '+NET.code); }
 function copyInvite(){
@@ -3889,7 +3892,7 @@ function askLeave(){
     [{label:'Rời phòng', cls:'primary', onClick:()=>{ hideModal(); const c=NET.code; saveLastRoom(c, host?'host':'guest'); leaveRoom(); goMenu(); toast('Đã rời phòng '+c+'. Bấm “↩ Vào lại phòng” để quay lại.'); }},
      {label:'Ở lại', onClick:()=>hideModal()}], {center:true, key:'leave'});
 }
-function goMenu(){ refreshResume(); MUSIC.stop(); clearTimeout(UIS.botT); hideModal(); $('#lobby').classList.add('hidden'); $('#menu').classList.remove('hidden'); }
+function goMenu(){ roomOff(); refreshResume(); MUSIC.stop(); clearTimeout(UIS.botT); hideModal(); $('#lobby').classList.add('hidden'); $('#menu').classList.remove('hidden'); }
 /* Phòng riêng chơi với máy: chọn số máy, độ khó rồi mới bắt đầu */
 function botRoomRail(){
   newBotNames();
@@ -4126,6 +4129,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <script src="../../core/account.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/hero-legacy.js?v=9"></script>
+<script>window.PBGroom&&PBGroom.theme("duong-ray-bac-my");</script>
 <script>HeroLegacy.init({id:"duong-ray-bac-my",cover:"assets/cover.jpg"});</script>
 </body>
 </html>

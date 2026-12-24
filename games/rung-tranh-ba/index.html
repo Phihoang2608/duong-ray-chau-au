@@ -230,7 +230,7 @@ body #top .chip.fp.open .cx{display:flex !important}
 #rot i{font-style:normal;font-size:84px;display:block;animation:rotph 2.4s ease-in-out infinite}
 @keyframes rotph{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* điện thoại dọc: vẫn cho xem menu và đặt phòng, chỉ chắn khi đã vào ván */
-@media (orientation:portrait) and (max-width:900px){#rot{display:flex}body:has(#menu .lb) #rot,body:has(#menu .hp) #rot{display:none!important}}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}body.wroom #rot,body:has(#menu .lb) #rot,body:has(#menu .hp) #rot{display:none!important}}
 
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;font-size:15px}.cgrid button span{font-size:26px;line-height:1}
 .abx{background:#16200f;border:2px solid var(--gold);border-radius:14px;padding:16px 20px;max-width:420px;text-align:center}
@@ -491,6 +491,7 @@ html body .rbn{display:inline-flex;gap:4px;margin-left:4px}html body .rbn button
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
+<script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
@@ -3591,8 +3592,8 @@ async function netJoin(code, host){
   NET.err = 'Đang kết nối…'; NET.step = 'online'; menuStep('online');
   try {
     const room = await PeerRoom.join('rtb3d-' + code, {});
-    NET.room = room; NET.code = code; NET.host = host; NET.err = ''; NET.started = false;
-    await room.presence({nm: 'Khách ' + String(room.id).slice(-3), fac: null, ft: 0, host: host ? 1 : 0, acts: []});
+    RCHAT = []; NET.room = room; NET.code = code; NET.host = host; NET.err = ''; NET.started = false;
+    await room.presence({nm: netName(room.id), fac: null, ft: 0, host: host ? 1 : 0, acts: []});
     room.onPeers(netOnPeers);
     NET.step = 'room'; menuStep('room');
   } catch (e){ NET.err = 'Không vào được phòng: ' + (e && e.message || e); NET.room = null; menuStep('online'); }
@@ -3625,6 +3626,52 @@ function netHTML(st){
   const act = NET.host ? `<button class="big" data-m="n:start"${ok && ps.length + NBL.length >= 2 ? '' : ' disabled style="opacity:.5"'}>▶ Bắt đầu (${ps.length} người${NBL.length ? ' + ' + NBL.length + ' máy' : ''})</button>` : '<div class="muted" style="text-align:center">Chờ chủ phòng bắt đầu…</div>';
   return `<h2 style="color:#ffe9b0;text-shadow:0 2px 8px #000,0 0 2px #000">Phòng ${NET.code}</h2><div class="muted" style="text-align:center;color:#f6e8c8;text-shadow:0 1px 5px #000,0 0 2px #000">Chạm một phe để chọn. Máy chơi các phe còn trống.</div><div style="text-align:center;margin:4px 0">${ppl}</div><div class="fcs">${tiles}</div>${bots}<div class="mb">${act}<button data-m="n:leave">← Rời phòng</button></div>`;
 }
+/* ---------- PHÒNG CHỜ: khung dùng chung core/lobby-room.js ---------- */
+let RCHAT = [], RCN = 0;
+const clN = s => String(s || '').replace(/[<>"'`&\u0000-\u001f]/g, '').trim().slice(0, 16);
+function netName(id){ let n = ''; try { n = clN(localStorage.getItem('bg-name')); } catch (e){} return n || 'Khách ' + String(id).slice(-3); }
+function roomChat(){
+  const L = []; netPeers().forEach(x => (Array.isArray(x.p.chat) ? x.p.chat : []).slice(-20).forEach(m => { if (Array.isArray(m) && m[1]) L.push({t: +m[0] || 0, x: String(m[1]).slice(0, 80), n: x.p.nm || 'Người chơi', me: x.me}); }));
+  L.sort((a, b) => a.t - b.t); const el = document.querySelector('#lroom .chatList'); if (!el) return;
+  const E = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const h = L.slice(-60).map(m => `<div class="cm ${m.me ? 'me' : ''}"><span class="cmn">${m.me ? 'Bạn' : E(m.n)}</span><span class="cmx">${E(m.x)}</span></div>`).join('') || '<div class="cmempty">Chưa có tin nhắn</div>';
+  if (el._h !== h){ el._h = h; el.innerHTML = h; el.scrollTop = el.scrollHeight; }
+}
+function roomSay(v){ v = String(v || '').trim().slice(0, 80); if (!v || !NET.room) return false; RCHAT.push([Date.now(), v]); RCHAT = RCHAT.slice(-12); NET.room.presence({chat: RCHAT}); return true; }
+function copyT(t, msg){ const ok = () => toast(msg), fb = () => { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); const r = document.execCommand('copy'); a.remove(); r ? ok() : toast('Mã phòng: ' + NET.code); } catch (e){ toast('Mã phòng: ' + NET.code); } }; try { navigator.clipboard && isSecureContext ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch (e){ fb(); } }
+function roomOff(){ menuEl.style.visibility = ''; if (window.PBGroom) PBGroom.room(0); }
+function netRoom(){
+  NET.menu = 'room'; menuEl.innerHTML = ''; menuEl.style.visibility = 'hidden'; document.body.classList.remove('lbskin');
+  const own = netOwners(), ps = netPeers(), myId = NET.room ? NET.room.id : '', host = NET.host;
+  if (host && NBL.length > 4 - ps.length) NBL = NBL.slice(0, Math.max(0, 4 - ps.length));
+  const hp = ps.find(x => x.p.host && !x.me), bl = (host ? NBL : ((hp && Array.isArray(hp.p.bots)) ? hp.p.bots : [])).slice(0, 4);
+  const bn = (hp && Array.isArray(hp.p.botn)) ? hp.p.botn.map(clN) : rzNames(), free = FACS.filter(f => !own[f]);
+  const facOf = x => FACS.find(f => own[f] && own[f].id === x.id), pic = f => `<span class="wr-pic"><img src="${IMG.ch[f]}" alt=""></span>`;
+  const ready = ps.length > 0 && ps.every(facOf), mine = facOf({id: myId}), n = ps.length + bl.length;
+  ps.sort((a, b) => (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0));
+  const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
+  PBGroom.theme('rung-tranh-ba', {bg: '#333324', bg2: '#56573e'});
+  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'assets/art-wide.jpg',
+    top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
+    people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
+    bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
+    note: !mine ? 'Chạm một phe để chọn' : host ? (!ready ? 'Chờ mọi người chọn phe' : n < 2 ? 'Cần thêm 1 người hoặc máy để bắt đầu' : '') : hp ? 'Chờ ' + clN(hp.p.nm) + ' bắt đầu ván' : 'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
+    chat: `<div class="wrchat"><div class="chatList"></div><div class="quick">${['Chào cả nhà!', 'Sẵn sàng!', 'Chờ chút nhé', 'Vào nhanh nào'].map(q => `<button type="button" data-wr="say" data-v="${q}">${q}</button>`).join('')}</div><form class="chatForm" autocomplete="off"><input maxlength="80" enterkeyhint="send" placeholder="Nhắn cho cả phòng…" aria-label="Nhắn cho cả phòng"><button type="submit">Gửi</button></form></div>`,
+    bar: [['guide', 'Cách chơi'], ['snd', 'Âm thanh: ' + (AU.on ? 'Bật' : 'Tắt')], ['leave', 'Rời phòng']]}), {
+      copy: () => copyT(NET.code, 'Đã sao chép mã phòng ' + NET.code), share: roomShare, start: netHostStart,
+      add: () => { if (netPeers().length + NBL.length < 4) setB(NBL.concat(NBL.length ? NBL[NBL.length - 1] : 'med')); },
+      del: i => { if (!(i >= 0 && i < NBL.length)) return; const z = rzNames(), nm = z[i]; if (nm) RZN = z.filter((_, k) => k !== i).concat(nm); setB(NBL.filter((_, k) => k !== i)); },
+      lvl: (i, v) => { if (RLV.some(r => r[0] === v)) setB(NBL.map((x, k) => k === i ? v : x)); },
+      pick: f => { auInit(); netClick('f:' + f); }, say: d => roomSay(d.v),
+      kick: d => { PBGroom.ask('Mời ' + d.n + ' ra khỏi phòng?', 'Mời ra', () => { NKICK.add(d.pid); NET.room.presence({kick: [...NKICK]}); netRoom(); }); },
+      xfer: d => { PBGroom.ask('Trao quyền chủ phòng cho ' + d.n + '?', 'Trao quyền', () => { NET.host = false; NET.room.presence({host: 0, xfer: {id: d.pid, t: Date.now(), bots: NBL}}); netRoom(); }); },
+      home: roomLeave, 'm:leave': roomLeave, 'm:snd': () => { auInit(); setSound(!AU.on); netRoom(); }, 'm:guide': () => window.open('luat.html', '_blank')});
+  const inv = document.getElementById('l-inv'); if (inv && !inv.firstChild){ inv.innerHTML = `<div class="wr-invx"><span>Gửi mã phòng cho bạn bè</span><button type="button" class="pri">Gửi lời mời</button></div>`; inv.querySelector('button').onclick = roomShare; }
+  const f = document.querySelector('#lroom .chatForm'); if (f && !f._b){ f._b = 1; f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); if (roomSay(i.value)) i.value = ''; i.focus({preventScroll: true}); }; }
+  roomChat();
+}
+function roomShare(){ const u = location.origin + location.pathname, t = `Vào chơi Rừng Tranh Bá với mình nhé, mã phòng ${NET.code}:`; PBGroom.share({title: 'Rừng Tranh Bá', text: t, url: u}, () => copyT(t + ' ' + u, 'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi')); }
+function roomLeave(){ PBGroom.ask('Rời phòng ' + NET.code + '?', 'Rời phòng', () => netClick('leave')); }
 function netClick(a){
   if (a === 'mk') return netJoin(String(Math.floor(1000 + Math.random() * 9000)), true);
   if (a === 'jn'){ const v = ((document.getElementById('rcode') || {}).value || '').trim(); if (!/^\d{4}$/.test(v)){ NET.err = 'Nhập đủ 4 số của mã phòng.'; return menuStep('online'); } return netJoin(v, false); }
@@ -3639,7 +3686,7 @@ function netHostStart(){
   const own = netOwners(), ps = netPeers();
   if (!ps.every(x => x.p.fac && own[x.p.fac] && own[x.p.fac].id === x.id)) return toast('Mỗi người cần chọn một phe');
   const seats = {}; FACS.forEach(f => { seats[f] = own[f] ? own[f].id : null; });
-  if (ps.length + NBL.length < 2) return toast('Cần ít nhất 2 phe — bấm + để thêm máy');
+  if (ps.length + NBL.length < 2) return toast('Cần ít nhất 2 phe — bấm Thêm máy');
   const free = FACS.filter(f => !own[f]), act = {}, lv = {}; FACS.forEach(f => { act[f] = !!own[f]; });
   free.slice(0, NBL.length).forEach((f, i) => { act[f] = true; lv[f] = NBL[i]; });
   const st = {seed: 1 + Math.floor(Math.random() * 2147483000), seats, act, lv};
@@ -3708,6 +3755,8 @@ function rbxBind(id, get, set, min, maxF){ const el = document.getElementById(id
   el.addEventListener('change', e => { const s = e.target.closest('[data-bl]'); if (!s) return; const L = get().slice(); L[+s.dataset.bl] = s.value; set(L); }); }
 function botFacs(me){ return FACS.filter(x => x !== me); }
 function menuStep(st){
+  if (st === 'room' && window.PBGroom && NET.room) return netRoom();
+  roomOff();
   let h = '';
   if (st === 'home' || (st === 'online' && !NET.room && typeof PeerRoom !== 'undefined')){
     const live = gameStarted && S && !S.over;
@@ -3755,7 +3804,7 @@ function menuStep(st){
   menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL}}); menuStep('room'); });
 }
 function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; controls.autoRotate = true; controls.autoRotateSpeed = .45; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
-function hideMenu(){ document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; controls.autoRotate = false; }
+function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; controls.autoRotate = false; }
 function cornerPick(cb){
   const box = document.getElementById('askBox'), P = {0: '↖', 2: '↗', 11: '↙', 9: '↘'};
   box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid">${KEEPC.map(c => `<button data-c="${c}"><span>${P[c]}</span>${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
