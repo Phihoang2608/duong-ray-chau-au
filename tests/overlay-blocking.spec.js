@@ -13,7 +13,7 @@ async function ve(page, home, co, g) { await cham(page, home); await ngu(500); i
   await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 30000 }); }
 
 for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được, thoát về trang chủ`, async ({ da }, info) => {
-  test.setTimeout(180_000); const page = C.nghe(await da.ctx.newPage()); const ghiNut = async () => { const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); return k; };
+  test.setTimeout(g === 'co-ty-phu' ? 420_000 : 180_000); /* Cờ Tỷ Phú vẽ 3D khổ lớn, máy thử không có card đồ họa nên rất chậm */ const page = C.nghe(await da.ctx.newPage()); const ghiNut = async () => { const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); return k; };
   try {
     await page.goto(`/games/${g}/`);
     if (g === 'rung-tranh-ba') { /* game thử nghiệm, chưa gắn đăng nhập và khung chung */

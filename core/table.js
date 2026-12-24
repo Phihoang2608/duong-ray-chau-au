@@ -989,7 +989,7 @@ const Table = (()=>{
     setTimeout(()=>{ clearInterval(spin); els.forEach(el=>{ el.style.transform='translateY(0)'; }); els[0]&&els[0].classList.add('r1');
       els.forEach((el,k)=>{ el.querySelector('.rk').textContent=k+1; el.querySelector('.nm').insertAdjacentHTML('beforeend',` <small style="font-weight:normal;color:#8a5a2b">— đi thứ ${k+1}</small>`); });
       ov.classList.add('done'); }, tDone);
-    const close=()=>{ clearInterval(spin); ov.style.transition='opacity .3s'; ov.style.opacity='0'; setTimeout(()=>ov.remove(),300); };
+    const close=()=>{ clearInterval(spin); ov.style.pointerEvents='none'; ov.style.transition='opacity .3s'; ov.style.opacity='0'; setTimeout(()=>ov.remove(),300); };
     ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+4000, left-200));
   }
   function startGame(seats, mode){
