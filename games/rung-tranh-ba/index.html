@@ -575,6 +575,10 @@ body.lite #cnt .cb b{min-width:30px;height:30px;font-size:18px}
 
 @media(orientation:portrait) and (max-width:385px){body #chipRound .dkc{display:none}}
 @media(max-height:350px){body #dock button.lb{height:31px !important;min-width:96px !important}body #dock button.lb img,body #dock button.lb svg{width:24px;height:24px}body #dock button.lb small{font-size:12px}body #dock button.nx{width:44px !important;height:44px !important}body #dock{gap:3px !important;max-height:calc(100dvh - 42px)}body #dock .ac{right:51px;bottom:7px;padding:1px 5px}body #mvBar button{min-width:36px;height:36px}body #mvBar .nn{min-width:78px}body #mvBar{left:42%}}
+
+/* số đổi mà khung đứng yên */
+body #top .chip.fp .ct b{min-width:24px;text-align:right;font-variant-numeric:tabular-nums}body #top .chip.fp .cc span{min-width:37px;font-variant-numeric:tabular-nums}
+@media(max-height:480px){body #top .chip.fp .ct b{min-width:19px}body #top .chip.fp .cc span{min-width:27px}}
 </style>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
@@ -2105,10 +2109,14 @@ function drawBonus(f){
   return S.vag.items.filter(i => i.k === 'coin' && i.st === 'r').length;
 }
 /* hộp hỏi (có/không) và chọn lá bài từ tay */
+const ASKQ = [];
 function ask(msg, opts, f){
-  UNDO = null; S.pend = true; S.askF = f || null; const box = document.getElementById('askBox');
+  const box = document.getElementById('askBox');
+  if (box.classList.contains('on') && ASKQ.g === S.gid){ ASKQ.push([msg, opts, f]); return; }      // đang hỏi câu khác: xếp hàng, không đè mất câu trước
+  if (ASKQ.g !== S.gid){ ASKQ.length = 0; ASKQ.g = S.gid; }
+  UNDO = null; S.pend = true; S.askF = f || null;
   box.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div>${opts.map((o, i) => `<button data-ask="${i}">${o[0]}</button>`).join('')}</div></div>`; box.classList.add('on');
-  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'tg'); S.pend = false; S.askBuild = false; o[1](); refresh(); };
+  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'tg'); S.pend = false; S.askBuild = false; o[1](); if (ASKQ.length && ASKQ.g === S.gid && !box.classList.contains('on')) ask(...ASKQ.shift()); refresh(); };
   refresh();
 }
 function pickCard(f, prompt, ok, cb, cancel){
@@ -2376,10 +2384,11 @@ function slipForest(){
   ask('Trượt vào khu rừng nào?', opts.map(i => [`Rừng ${i + 1} (kề ${FORESTS[i].cl.map(c => '#' + (c + 1)).join(' ')})`, () => go(i)]).concat([['Hủy', () => {}]]), 'vag'); return true;
 }
 function forestSlip(){
-  if (S.turn !== 'vag' || S.vag.at >= 0 || S.over) return;
+  if (S.turn !== 'vag' || S.vag.at >= 0 || S.over || S.phase !== 'morning') return;
   const opts = FORESTS[S.vag.fo].cl;
   if (S.ai.vag){ const best = opts.filter(i => CL[i].ruinAt && !S.cl[i].looted), pool = best.length ? best : opts; doMove(-1, pool[Math.floor(grnd() * pool.length)], 1); return; }
-  if (S.pend) return;
+  if (S.pend || S.lock || S.busy || S.vag.stay){ if (!S.vag.stay){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); } return; }      // chờ hoạt cảnh trước xong mới hỏi
+  S.vag.hoi = S.round;
   ask('🌲 Lãng khách đang trong rừng. Trượt ra khu vực nào?', opts.map(b => [`#${b + 1} · ${SUITVN[CL[b].suit]}${CL[b].ruinAt ? ' · tàn tích' : ''}`, () => doMove(-1, b, 1)]).concat([['Ở lại trong rừng (nghỉ)', () => { S.slip = 0; S.vag.stay = true; log('Lãng khách ở lại trong rừng.'); refresh(); }]]), 'vag');
 }
 function toDay(){
@@ -2492,7 +2501,8 @@ function decreeCanDo(col, suit){
   if (col === 'build') return S.sup.bird.roost > 0 && ids.some(i => ruler(i) === 'bird' && !S.cl[i].keep && S.cl[i].slots.includes(null) && count(i, 'bird', 'roost') === 0);
 }
 function decreeAdvance(){
-  if (S.over || S.turn !== 'bird' || S.phase !== 'day' || S.cur || S.pend) return;
+  if (S.over || S.turn !== 'bird' || S.phase !== 'day' || S.cur) return;
+  if (S.pend){ if (!S.ai.bird){ clearTimeout(decreeAdvance.t); decreeAdvance.t = setTimeout(decreeAdvance, 400); } return; }   // đang có hộp hỏi (vd. Bệnh viện dã chiến): chờ trả lời xong rồi đi tiếp
   const nx = decreeList().find(x => !x.done);
   if (!nx){ log('Sắc Lệnh đã giải quyết xong.'); return toEvening(); }
   if (!decreeCanDo(nx.col, nx.suit)){ log(`Không thể thực hiện lá ${COLN[nx.col]} (${SUITVN[nx.suit]}) → HỖN LOẠN!`); return turmoil(); }
@@ -3324,14 +3334,20 @@ function netGate(ev){
   const t = ev[0], who = t === 'h' ? (S.pick && S.pick.f) : t === 'q' ? (S.askF || S.turn) : S.turn;
   if (!NET.fac || who !== NET.fac){ if (t !== 'c') toast('Chưa tới lượt bạn'); return true; }
   if (netPendingRemote()) return true;
+  if (t === 'a' && ev[1] === 'end' && S.turn === 'vag' && S.phase === 'morning' && S.vag.at < 0 && !S.vag.stay && S.vag.hoi !== S.round) return true;   // hộp chọn ra khỏi rừng sắp mở: chờ nó, tránh hai máy lệch nhịp
   if (t !== 'h' && t !== 'q' && (S.pend || S.pick || S.busy || S.lock)) return true;
-  const e = [NET.applied++].concat(ev); NET.acts.push(e); NET.room.presence({acts: NET.acts.slice()});
+  const e = [NET.applied++].concat(ev, netStep());
+  NET.acts.push(e); NET.room.presence({acts: NET.acts.slice()});
   return false;
 }
 function netAll(){ const m = {}; netPeers().forEach(x => { if (x.me) return; (x.p.acts || []).forEach(e => { m[e[0]] = e; }); }); return m; }
+/* số thứ tự của bước trong cả ván (vòng, lượt, buổi, lá Sắc Lệnh), luôn tăng: gửi kèm mỗi lệnh để máy kia làm đúng lúc */
+const netStep = () => (S.round * 8 + S.order.indexOf(S.turn)) * 100 + (S.phase === 'morning' ? 0 : S.phase === 'evening' ? 99 : S.cstep ? 1 : S.turn === 'bird' ? 2 + 2 * COLS.reduce((n, c) => n + S.decree[c].filter(d => d.done).length, 0) + (S.cur ? 1 : 0) : 2);
 async function netReady(e){
   await vqIdle(); if (S.over) return false;
-  const t = e[1], box = document.getElementById('askBox');
+  const t = e[1], box = document.getElementById('askBox'), st = netStep();
+  if (e[3] !== undefined && st < e[3]) return false;                               // máy này chưa diễn tới bước đó
+  if (e[3] !== undefined && st > e[3] && t === 'a' && e[2] === 'end') return true;
   if (t === 'h') return !!S.pick;
   if (t === 'q') return box.classList.contains('on') && !!box.onclick;
   return !S.busy && !S.lock && !S.pend && !S.pick;
@@ -3340,6 +3356,7 @@ function netDo(e){
   REPLAY = true;
   try {
     const t = e[1], v = e[2], fake = d => ({target: {closest: () => ({dataset: d})}});
+    if (t === 'a' && v === 'end' && e[3] !== undefined && netStep() > e[3]) return;   // buổi này đã tự chuyển rồi
     if (t === 'a') sideAct(v); else if (t === 'c') mapClick(v); else if (t === 'h') handAct(v);
     else if (t === 'q') document.getElementById('askBox').onclick(fake({ask: v}));
     else if (t === 'm' && BARCLICK) BARCLICK(fake({m: v}));
