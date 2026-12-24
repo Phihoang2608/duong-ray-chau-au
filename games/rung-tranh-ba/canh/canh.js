@@ -72,7 +72,7 @@ function stumpG(){ return mergeGeometries([tint(CY(.42, .62, .6, 9).translate(0,
 function mushG(){ return mergeGeometries([tint(CY(.07, .1, .36, 6).translate(0, .18, 0), 0xe8dcc2), tint(new THREE.SphereGeometry(.26, 8, 4, 0, 6.2832, 0, 1.57).scale(1, .75, 1).translate(0, .33, 0), 0x9a2a1e, 0xd04a34), tint(CY(.05, .07, .22, 5).translate(.26, .11, .1), 0xe8dcc2), tint(new THREE.SphereGeometry(.15, 7, 3, 0, 6.2832, 0, 1.57).translate(.26, .2, .1), 0x9a2a1e, 0xd04a34)]); }
 
 export async function dungCanh({scene, renderer, RIV, EXT, GY, LS, mobile}){
-  const B = await loadBin(), U = {t: {value: 0}, cloud: {value: .22}, night: {value: 0}}, G = new THREE.Group(); G.name = 'canh3d'; scene.add(G);
+  const B = await loadBin(), U = {t: {value: 0}, cloud: {value: .22}, sunC: {value: new THREE.Color(1, 1, 1)}}, G = new THREE.Group(); G.name = 'canh3d'; scene.add(G);
   const an = mobile ? 2 : 8, tN = tex('nhieu.webp', false, 1), tG = tex('co.webp', true, an), tD = tex('dat.webp', true, an), tS = tex('song.webp', false, an), tL = tex('la.webp', true, 2), tT = tex('tan.webp', true, an), tM = new THREE.TextureLoader().load(HERE + 'dat-mask.webp');
   tM.flipY = false; tM.anisotropy = an; [tN, tG, tD, tS].forEach(t => { t.flipY = false; });
   const D = B.D, dom = `vec4(${D.map(v => v.toFixed(1)).join(',')})`;
@@ -113,7 +113,7 @@ uniform sampler2D uN, uG, uD, uM; uniform float uT, uCl; varying float vRv; vary
     strip(RIV, 3); EXT.forEach(a => strip(a, 1));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('e', new THREE.Float32BufferAttribute(E, 1)); g.setAttribute('s', new THREE.Float32BufferAttribute(S, 1)); g.setIndex(I);
     const m = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
-      uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), {uN: {value: tN}, uS: {value: tS}, uT: U.t, uCl: U.cloud, uSun: {value: new THREE.Vector3(-.43, .69, .57).normalize()}, uSunC: {value: new THREE.Color(1, 1, 1)}}),
+      uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), {uN: {value: tN}, uS: {value: tS}, uT: U.t, uCl: U.cloud, uSun: {value: new THREE.Vector3(-.43, .69, .57).normalize()}, uSunC: U.sunC}),
       vertexShader: 'attribute float e, s; varying float vE, vS; varying vec3 vP;\n#include <fog_pars_vertex>\nvoid main(){ vE = e; vS = s; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
       fragmentShader: `uniform sampler2D uN, uS; uniform float uT, uCl; uniform vec3 uSun, uSunC; varying float vE, vS; varying vec3 vP;
 #include <common>
