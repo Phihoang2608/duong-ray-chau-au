@@ -23,7 +23,7 @@ for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được,
       if (!(await page.locator('#br-go').count())) await cham(page, '#m-local');
       await cham(page, '#br-go'); await expect.poll(() => page.evaluate(() => document.body.classList.contains('ingame')), { timeout: 20000, message: 'vào ván' }).toBe(true); await ngu(3000); await xoay(page); await moDau(page); await C.donBang(page);
       expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await ghiNut(); expect(k.tong, 'có nút để bấm').toBeGreaterThan(1);
-      const menu = nhin(page, '#tb-menubtn', '#tb-more', '#dq-more'); await cham(page, menu); await expect(nhin(page, '#tb-dd.open', '#dq-options:not([hidden])', '#tb-menu-pop:not([hidden])', '.tp-menu:not([hidden])')).toBeVisible(); await cham(page, menu, { cho: false }); await ngu(300);
+      const menu = nhin(page, '#tb-menubtn', '#tb-more', '#dq-more'); await cham(page, menu); await expect(nhin(page, '#tb-dd.open', '#dq-options:not([hidden])', '#tb-menu:not([hidden])', '#tb-menu-pop:not([hidden])', '.tp-menu:not([hidden])')).toBeVisible(); await cham(page, menu, { cho: false }); await ngu(300);
       const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await cham(page, home); await cham(page, modal.filter({ hasText: /^Không/ }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first());
     }
     await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(page.loi, 'lỗi JavaScript').toEqual([]);
