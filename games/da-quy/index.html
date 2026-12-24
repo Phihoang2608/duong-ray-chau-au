@@ -969,7 +969,7 @@ body.online .dqchatb{display:flex!important}
  .bank .tok{width:58px!important;height:58px!important}
 }
 `;
-Table.init({ diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đá Quý', tagline:'Gom đá quý, mua mỏ và thương điếm, mời quý tộc ghé thăm',
+Table.init({ noFit:true, /* game tự co bàn (fitTable) — khung chung co thêm lần nữa làm bàn bé xíu rồi nhảy to khi chạm */  diceOrder:true, id:'da-quy', prefix:'dq', title:'Thương Nhân Đá Quý', tagline:'Gom đá quý, mua mỏ và thương điếm, mời quý tộc ghé thăm',
   minPlayers:2, maxPlayers:4, botOptions:[1,2,3], defaultBots:1, turnLimit:60, botDelay:600, css:CSS,
   difficulty:true, newGame:DQ.newGame, apply:DQ.apply, tick:DQ.tick, whoActs:DQ.whoActs, botAction:DQ.botAction, timeoutAction:DQ.timeoutAction,
   render:DQUI.render, tickView:DQUI.tickView,
@@ -1237,7 +1237,9 @@ body.ingame #dq-info section:first-child{grid-column:auto}
    }
    lastLayout=[innerWidth,bottom,top,reserve,w.offsetWidth,w.offsetHeight,side?.offsetHeight,side?.scrollWidth,w.scrollWidth].join('/');
  }
- function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fitTable)}
+ /* (24/12) Co bàn xong phải đo lại ngay ở các khung hình kế tiếp cho tới khi ổn định.
+    Trước đây chỉ đo 1 lần: lần đo đầu (ảnh/phông chưa xong) cho ra bàn bé xíu và giữ nguyên tới khi người chơi chạm vào mới to lại → màn hình lúc to lúc nhỏ. */
+ function schedule(){cancelAnimationFrame(frame);let n=0;const run=()=>{const before=lastLayout;fitTable();if(++n<5&&(n<2||lastLayout!==before))frame=requestAnimationFrame(run)};frame=requestAnimationFrame(run)}
  let active;
  new MutationObserver(records=>{
    const r=document.getElementById('dq');
@@ -1478,7 +1480,8 @@ html body.ingame #dq .players .pl.turn .tbadge{display:none!important}
 html body.ingame #dq .bank .tok *{animation:none!important}
 html body.ingame #dq .players .pl .ph .pts{transition:none!important}
 
-body.ingame :root{--dq-safe:env(safe-area-inset-bottom,0px);--dq-strip:24px}
+/* (sửa 24/12) trước đây viết 'body.ingame :root' nên hai biến này KHÔNG BAO GIỜ có giá trị → hàng nút + dòng thông báo phía dưới co giãn theo nội dung, thông báo nổi nhảy lên trên: màn hình giật */
+:root{--dq-safe:env(safe-area-inset-bottom,0px);--dq-strip:24px}
 body.ingame{min-height:0!important;overscroll-behavior-y:none}
 body.ingame #dq{transform:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important}
 body.ingame #dq .dq-footer{position:fixed;z-index:48;left:0;right:0;bottom:0;box-sizing:border-box;padding:4px 8px var(--dq-safe);background:#1c080e;border-top:1px solid #ffffff12;display:grid;grid-template-rows:40px var(--dq-strip);justify-items:center;gap:0;font:600 14px system-ui;color:#f6eedd}
@@ -1512,7 +1515,7 @@ html body.ingame #dq .dqboard .nobles{height:calc(var(--cw)*.95)!important}
 html body.ingame #dq .players .pl .g3tok .gtk,html body.ingame #dq .players .pl .g3tok .gtk[data-ret]{height:24px!important;width:min(100%,25px)!important}
 }
 @media(orientation:landscape) and (max-height:540px){
-body.ingame :root{--dq-strip:20px}
+:root{--dq-strip:20px}
 body.ingame #dq .dq-footer{grid-template-rows:33px var(--dq-strip);padding-top:1px}
 html body.ingame #dq .dq-actions button.tbtn{height:31px!important}
 html body.ingame #dq .dqtools{bottom:calc(58px + var(--dq-safe))!important}
@@ -1629,6 +1632,37 @@ html body #tb-modal.dq-leave.show #tb-mbox.tb-panel .tb-grid button.tbtn.pri{
 html body #tb-modal.dq-leave.show #tb-mbox.tb-panel .tb-grid button.tbtn:not(.pri){
   background:#4a1d29!important;border:1px solid #8c5f6c!important;
   color:#f8f7fa!important;-webkit-text-fill-color:#f8f7fa!important}
+</style>
+<style id="dq-tinh" media="(max-width:999px), (orientation:landscape) and (max-height:500px)">
+/* ================================================================
+   MÀN HÌNH TĨNH (24/12) — điện thoại / máy tính bảng
+   1. Bỏ tên lá bài (máy tính đã bỏ từ trước, điện thoại còn sót).
+   2. Hàng nút dưới cùng: lưới 3 cột cố định. Nút chính (Lấy đá / Mua thẻ + Giữ chỗ) luôn nằm bên trái,
+      nút huỷ (Bỏ chọn / Hủy) luôn ở đúng một ô bên phải → đổi trạng thái nút không dài ngắn, không xê dịch.
+   3. Chiều cao hàng nút và dòng thông báo cố định; chữ dài thì cắt bằng dấu …
+   ================================================================ */
+body.ingame #dq .cnm{display:none!important}
+html body.ingame #dq .dq-footer{grid-template-rows:40px var(--dq-strip)!important;height:calc(40px + var(--dq-strip) + 6px + var(--dq-safe))!important;padding:4px 8px calc(2px + var(--dq-safe))!important;overflow:hidden!important;align-content:start!important}
+html body.ingame #dq .dq-footer .dq-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 26%!important;gap:7px!important;width:min(100%,500px)!important;height:40px!important;align-items:center!important;justify-content:stretch!important}
+html body.ingame #dq .dq-footer .dq-actions button.tbtn{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important;padding:0 6px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;transform:none!important}
+html body.ingame #dq .dq-footer .dq-actions [data-a=take]{grid-column:1 / 3!important}
+html body.ingame #dq .dq-footer .dq-actions [data-a=buy]{grid-column:1!important}
+html body.ingame #dq .dq-footer .dq-actions [data-a=reserve]{grid-column:2!important}
+html body.ingame #dq .dq-footer .dq-actions:not(:has([data-a=buy])) [data-a=reserve]{grid-column:1 / 3!important}
+html body.ingame #dq .dq-footer .dq-actions :is([data-a=clrsel],[data-a=cancel]){grid-column:3!important}
+html body.ingame #dq .dq-footer .dq-actions strong{grid-column:1 / -1!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.ingame #dq .dq-footer .dq-actions:has([data-a=review]){grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
+html body.ingame #dq .dq-footer .dq-note{height:var(--dq-strip)!important;line-height:var(--dq-strip)!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;width:100%}
+html body.ingame #dq .dq-footer .dq-note :is(span,svg){line-height:1!important;vertical-align:middle!important}
+html body.ingame #dq .dq-footer .dq-note svg{max-height:calc(var(--dq-strip) - 6px)!important;width:auto}
+/* thông báo nổi ("Máy An lấy …") hiện đè đúng lên dòng thông báo, không chiếm thêm dòng nào */
+html body.ingame #tb-toast{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(2px + var(--dq-safe))!important;height:var(--dq-strip)!important;transform:none!important;margin:0!important;padding:0!important}
+html body.ingame #tb-toast>div{height:var(--dq-strip)!important;line-height:var(--dq-strip)!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+html body.ingame #dq .dq-footer .dq-note,html body.ingame #tb-toast>div{font-size:13.5px!important}
+@media(orientation:landscape) and (max-height:540px){
+ html body.ingame #dq .dq-footer{grid-template-rows:33px var(--dq-strip)!important;height:calc(33px + var(--dq-strip) + 3px + var(--dq-safe))!important;padding-top:1px!important}
+ html body.ingame #dq .dq-footer .dq-actions{height:33px!important}
+}
 </style>
 <style id="dq-desktop" media="(min-width:1000px) and (min-height:501px)">
 /* Máy tính: giữ giao diện đỏ rượu – vàng kim cũ, chỉ lược bớt chi tiết (điện thoại dùng các khối kiểu phía trên) */
