@@ -266,8 +266,9 @@ const Oval = (()=>{
     [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
     const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95);
     const ord=document.getElementById('tb-ord'), top=tb.getBoundingClientRect().top, lim=ord?ord.getBoundingClientRect().bottom+4:0;
-    const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
-    tb.style.setProperty('height',Math.round(Math.min(w*1.75, Math.max(h0, h0+slack)))+'px','important');
+    const lo=seats.length<=4?.6:.72; const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
+    tb.style.setProperty('height',Math.round(Math.min(w*1.75, Math.max(slack<0?w*lo:h0, h0+slack)))+'px','important');   // thiếu chỗ thì cho bàn thấp bớt (tới 0,72 bề rộng) để trang không phải cuộn
+    { const over=document.documentElement.scrollHeight-innerHeight, hh=tb.getBoundingClientRect().height; if(over>0&&over<200) tb.style.setProperty('height',Math.round(Math.max(w*lo,hh-over))+'px','important'); }
     const hit=()=>{ const R=e=>e.getBoundingClientRect(), I=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3;
       const sr=seats.map(R), mid=[...tb.querySelectorAll(':scope > .ov-mid > *, :scope > .center > *')].filter(e=>e.offsetWidth).map(R);
       for(let i=0;i<sr.length;i++){ if(seats[i].classList.contains('ov-mine')) continue; for(let j=0;j<sr.length;j++) if(j!==i&&(j>i||seats[j].classList.contains('ov-mine'))&&I(sr[i],sr[j])) return true; for(const m of mid) if(I(sr[i],m)) return true; }

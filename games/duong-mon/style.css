@@ -1779,3 +1779,5 @@ body.dm-game #tb-ord{display:none!important}
 .dm-up .pn.gears .row>.cw>.gc{width:132px!important;flex:none}
 .dm-up .pn.gears{display:flex!important;flex-direction:column!important}
 .dm-up .pn.gears>.row{margin:auto!important}
+/* đang hiện hộp "Tung xúc xắc chọn lượt đi" của khung bàn thì giấu hộp của game (chọn màu, đam mê…) — không để hai hộp chồng lên nhau */
+body:has(#dice-ov) .dm-ov{visibility:hidden!important}

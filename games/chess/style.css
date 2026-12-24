@@ -128,3 +128,5 @@ body.chess{background:
 
 /* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt riêng */
 body.chess #tb-ord{display:none!important}
+/* điện thoại dọc: ô danh sách nước đi co theo chiều cao màn hình để hàng nút bên dưới không bị cắt, trang không phải cuộn */
+@media (max-width:760px) and (orientation:portrait){ .chmoves{height:clamp(52px,calc(100dvh - 100vw - 364px),130px)!important;min-height:0!important;flex:none!important} }

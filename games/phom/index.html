@@ -72,7 +72,7 @@ const CSS=`.tbl{position:relative;margin:30px auto 0;width:min(1100px,94vw);heig
 .ph .disc{display:flex;gap:3px;min-height:50px;align-items:center}.ph .disc i{display:inline-block;width:34px;height:48px;border:1.5px dashed rgba(255,255,255,.3);border-radius:5px}
 .ph .eaten{display:flex;gap:3px}
 @media (max-width:760px) and (orientation:portrait){
-  body.ov-cp .ph.ov-tbl{min-height:120vw}
+  body.ov-cp .ph.ov-tbl{min-height:min(120vw,42dvh)}
   body.ov-cp .ph .seatbox.ov-sd .disc{display:grid;grid-template-columns:26px 26px;gap:2px;justify-content:center;min-height:0}
   body.ov-cp .ph .seatbox:not(.ov-mine) .fan .pc{--cw:24px;margin-left:-19px}
   body.ov-cp .ph .seatbox.ov-sd .eaten{max-width:78px}
