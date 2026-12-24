@@ -154,6 +154,8 @@
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"side" "code" "sch" "tabs" "main" "foot";row-gap:var(--gp);
  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:var(--fs);line-height:1.3;color:var(--wr-ink);text-align:left;background:none;border:0;overflow:visible}
 § :not(svg,svg *){font-family:inherit}
+§,§ *{-webkit-text-fill-color:currentcolor}
+§ :is(input,textarea)::placeholder{color:#8A7B6F;-webkit-text-fill-color:#8A7B6F;opacity:1}
 § :is(button,input,select,b,i,small,span,p,h1,em){font-family:inherit;letter-spacing:0;text-transform:none;text-shadow:none}
 § button{-webkit-appearance:none;appearance:none;margin:0;cursor:pointer;touch-action:manipulation;transition:background-color .12s,border-color .12s,color .12s}
 § button:focus-visible,§ .wr-row:focus-visible,§ select:focus-visible{outline:2px solid var(--wr-gold);outline-offset:1px}
