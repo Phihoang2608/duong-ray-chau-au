@@ -9,11 +9,7 @@ Không báo xong nếu còn lỗi nghiêm trọng hoặc chưa chạy checklist.
 
 KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (header: Home trái · tên GIỮA bằng flex không `position:absolute` · ba chấm phải · dãy thứ tự xuống hàng 2; chỉ MỘT thanh thứ tự; banner dưới header; ẩn bong bóng chat cam khi chơi). Kiểm bằng `python3 .claude/skills/1vanbg-stability/check_overlap.py <game> <số máy> <rộng> <cao>` — phải "SẠCH".
 
-<<<<<<< Updated upstream
-**DESKTOP CHƯA TOÀN MÀN HÌNH (BẮT BUỘC MỌI GAME):** cửa sổ trình duyệt bình thường là tiêu chuẩn, fullscreen chỉ là tùy chọn. Sau MỌI lần chỉnh sửa, thực hiện mục 3A trong Skill: kiểm thử viewport desktop thấp (500–768px), resize, bật/tắt fullscreen và zoom 80/100/125% khi hỗ trợ. Thanh thông báo phải có hàng riêng, không bị bài/animation che; không ép fullscreen, không dùng z-index/overflow để giấu lỗi. Chụp ảnh cửa sổ bình thường và fullscreen. Sửa component/CSS dùng chung phải kiểm hồi quy TẤT CẢ game chịu ảnh hưởng. Thiếu kiểm thử thật ghi CHƯA KIỂM THỬ, không báo hoàn thành chỉ vì fullscreen không lỗi.
-=======
-RESPONSIVE THEO CHIỀU CAO (chế độ CHƯA toàn màn hình): người chơi hay mở ở cửa sổ thường có thanh địa chỉ nên chiều cao thấp. Bố cục phải vừa theo cả rộng LẪN cao, dùng `100dvh`/`visualViewport` (không `100vh` cứng); khi thấp thì thu nhỏ bàn + khoảng trống để không tràn/đè/che thông báo, KHÔNG ép toàn màn hình, KHÔNG dùng z-index/overflow để giấu. Bàn oval chung có `fitH()` tự co. PHẢI thử các chiều cao 500/600/650/700/768 (xem skill mục 7).
->>>>>>> Stashed changes
+**DESKTOP CHƯA TOÀN MÀN HÌNH (BẮT BUỘC MỌI GAME):** cửa sổ trình duyệt bình thường (có thanh địa chỉ + tab) là tiêu chuẩn, fullscreen chỉ là tùy chọn. Bố cục phải vừa theo cả RỘNG lẫn CAO: dùng `100dvh`/`visualViewport` (không `100vh` cứng); khi chiều cao thấp thì thu nhỏ bàn + khoảng trống để không tràn/đè/che thanh thông báo. Thanh thông báo có hàng riêng, không bị bài/animation che; KHÔNG ép fullscreen, KHÔNG dùng z-index/overflow để giấu lỗi. Bàn oval chung (`core/oval.js`) có `fitH()` tự co khu chơi theo chiều cao. Sau MỌI lần sửa: kiểm thử viewport desktop thấp (500/600/650/700/768px), resize, bật/tắt fullscreen; sửa component/CSS dùng chung phải kiểm hồi quy TẤT CẢ game chịu ảnh hưởng; chụp ảnh cửa sổ bình thường và fullscreen. Thiếu kiểm thử thật thì ghi CHƯA KIỂM THỬ, không báo hoàn thành chỉ vì fullscreen không lỗi. Xem Skill mục 7.
 
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
