@@ -927,7 +927,7 @@
           .then(pr=>{ ls.set('pbg-signup-name',''); if(made) setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(pr.name)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); return pr; }); })
       .catch(e=>{ if(n>=4||!same(u)) throw e; return wait(1500*(n+1)).then(()=>readProf(u,n+1)); }); }
     function loadProf(u){ if(profBusy===u.uid||(P.own()&&same(u))) return; profBusy=u.uid;
-      readProf(u,0).then(pr=>{ profBusy=null; if(!same(u)) return; P.prof=pr; P.profUid=u.uid; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
+      readProf(u,0).then(pr=>{ profBusy=null; if(!same(u)||P.own()) return; P.prof=pr; P.profUid=u.uid; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
         (P.prog?Promise.resolve():load(BASE+'prog.js?v=40')).then(()=>{ if(!same(u)) return; try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1').catch(()=>{}); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); })
       .catch(e=>{ if(profBusy===u.uid) profBusy=null; console.warn(e); }); }
     let lastUid=null, booting=false;
@@ -941,7 +941,7 @@
       if(!u){ P.prof=null; P.myId=ls.get('pbg-id')||guestId; republishId(); fab(); drawDr(); drawChat(); if(IS_GAME&&!P._out){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')||L.querySelector('[data-retry],.lg-spin')) openLogin(first?'Đăng nhập để vào chơi. Chỉ mất vài giây!':'Phiên đăng nhập đã hết. Đăng nhập lại để chơi tiếp.'); } return; }
       if(IS_GAME){ $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=!again;   /* cùng tài khoản quay lại: giữ nguyên ván đang chơi, không tải lại trang */ try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else if(ok) sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok){ P.reloading=true; setTimeout(()=>location.reload(),300); } }
         /* sắp tải lại: giữ màn chờ tới khi trang mới lên, để không ai chạm vào trang sắp bị thay (chạm là mất). Tải lại quá 12 giây chưa xong thì thôi, cho vào luôn trang đang có */
-        if(P.reloading){ const g=document.getElementById('pbg-gate'); if(g){ g.classList.remove('slow'); g.querySelector('.gt').textContent='Đăng nhập xong, đang vào game…'; } setTimeout(()=>{ try{ window.stop(); }catch(e){} P.reloading=false; unGate(); },12000); } else unGate(); }
+        if(P.reloading){ const g=document.getElementById('pbg-gate'); if(g){ g.classList.remove('slow'); g.querySelector('.gt').textContent='Đăng nhập xong, đang vào game…'; } setTimeout(()=>{ try{ window.stop(); }catch(e){} P.reloading=false; unGate(); if(same(u)&&!P.own()){ profBusy=null; loadProf(u); } /* stop() có thể đã cắt lượt đọc hồ sơ */ },12000); } else unGate(); }
       else if($('#pbg-login [data-f],#pbg-login [data-retry],#pbg-login .lg-spin')) $('#pbg-login').classList.remove('open');
       if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
       loadProf(u);
