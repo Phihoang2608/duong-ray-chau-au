@@ -887,7 +887,7 @@ const Table = (()=>{
     AIR=AIR.slice(0,LB.length); const have=AIR.filter(Boolean); const need=LB.length-have.length; if(need<=0) return;
     const add=X.pick(CFG.id,need,have); let k=0; AIR=LB.map((_,i)=>AIR[i]||(add[k++]||{}).id||null); }
   function aiToggleHTML(){ const X=AIX(); if(!X||!X.show()||AIROOM) return ''; const on=AIR.some(Boolean);
-    return `<button type="button" class="tbtn sm ai-tog ${on?'on':''}" id="l-aitog" aria-pressed="${on}">${on?'Người chơi AI: Bật':'Thêm người chơi AI'}</button>`; }
+    return `<button type="button" class="tbtn sm ai-tog ${on?'on':''}" id="l-aitog" aria-pressed="${on}">${on?'Người chơi máy có tên: Bật':'Thêm người chơi máy có tên'}</button>`; }
   /* vào phòng AI: có người thật làm chủ rồi thì vào làm khách, chưa có thì mình làm chủ phòng */
   async function aiEnter(code){ for(let i=0;i<30&&!AIX();i++) await new Promise(r=>setTimeout(r,100)); const X=AIX(); if(X&&X.load) await X.load();
     const R0=X&&X.room(CFG.id,code); if(!R0){ toast('Phòng AI '+esc(code)+' đã đóng — tạo phòng mới nhé',true); return; }
@@ -1163,7 +1163,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     let act=[]; if(S.phase!=='over'){ try{ act=(CFG.whoActs?CFG.whoActs(S):[])||[]; }catch(e){} }
     const actNames=act.map(i=>S.seats&&S.seats[i]&&S.seats[i].name), meName=S.seats&&S.seats[ME]&&S.seats[ME].name;
     const multi=act.length>=2, n=rows.length, many=n>=6;
-    const html=rows.map((x,k)=>{ const on=S.ordDice?actNames.includes(x.name):act.includes(k); const isAI=!!(S.seats&&S.seats.some(p=>p&&p.bot&&p.ai&&p.name===x.name)); return `<span class="nv-o${on?' nv-on':''}${x.name===meName?' nv-me':''}${isAI?' nv-ai':''}" title="${esc(x.name)}${isAI?' (người chơi AI)':''}"><b>${k+1}</b><span><i class="nv-f">${esc(x.name)}</i><i class="nv-s">${esc(shortNm(x.name))}</i></span>${isAI?'<em class="ai-tag">AI</em>':''}</span>`; }).join('');
+    const html=rows.map((x,k)=>{ const on=S.ordDice?actNames.includes(x.name):act.includes(k); const isAI=!!(S.seats&&S.seats.some(p=>p&&p.bot&&p.ai&&p.name===x.name)); return `<span class="nv-o${on?' nv-on':''}${x.name===meName?' nv-me':''}${isAI?' nv-ai':''}" title="${esc(x.name)}"><b>${k+1}</b><span><i class="nv-f">${esc(x.name)}</i><i class="nv-s">${esc(shortNm(x.name))}</i></span></span>`; }).join('');
     const key=(multi?'m':'s')+n+html;
     if(el._k!==key){ el._k=key; el.className='nv-ord'+(multi?' multi':'')+(many?' many':'')+(n===5?' five':''); el.style.setProperty('--nv-cols',Math.ceil(n/2)); el.innerHTML=html; }
     try{ const hb=document.getElementById('tb-home')||document.getElementById('tb-menubtn'); if(hb){ const c=getComputedStyle(hb).color; if(c&&el._c!==c){ el._c=c; el.style.color=c; } } }catch(e){}

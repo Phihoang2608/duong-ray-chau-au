@@ -111,7 +111,7 @@
       return ROSTER.filter(a=>!bad.has(a.id)).sort((a,b)=>((b.fav.includes(g)?1:0)-(a.fav.includes(g)?1:0))||(h32(a.id+'|pk|'+s)-h32(b.id+'|pk|'+s))).slice(0,n).map(a=>({id:a.id,name:a.name,av:a.av,lvl:lvlOf(a)})); },
     /* sau ván: AI này nghỉ không? (mỗi ván ~30%) */
     rests(id,round){ return h32(id+'|rest|'+round)%10<3; },
-    tag:()=>'<span class="ai-tag" title="Người chơi AI">AI</span>',
+    tag:()=>'',  /* không hiện nhãn: AI trông như người chơi bình thường (web ghi rõ có người chơi máy ở trang chính sách) */
     isFriend:id=>frs().includes(id),
     befriend(id){ const a=frs(); if(!a.includes(id)){ a.push(id); ls.set('pbg-ai-fr',JSON.stringify(a.slice(-50))); } },
     unfriend(id){ ls.set('pbg-ai-fr',JSON.stringify(frs().filter(x=>x!==id))); },
@@ -124,12 +124,10 @@
       const fl=ROSTER.filter(a=>API.isFriend(a.id)&&!p.state[a.id]);
       const inGame=/\/games\//.test(location.pathname);
       const row=a=>{ const s=p.state[a.id]||{st:'off'}, r=s.st==='wait'?p.rooms.find(x=>x.code===s.code):null, fr=API.isFriend(a.id);
-        return `<div class="pbg-row ai-row"><span class="ai-av">${API.avImg(a.av)}</span><div class="i"><div class="n"><span class="pbg-dot ${s.st==='off'?'off':''}"></span>${esc(a.name)} ${API.tag()}</div><div class="s">${esc(STXT[s.st]+(s.g&&s.st!=='lobby'?' · '+title(s.g):''))}</div></div>`
+        return `<div class="pbg-row ai-row" title="Người chơi máy"><span class="ai-av">${API.avImg(a.av)}</span><div class="i"><div class="n"><span class="pbg-dot ${s.st==='off'?'off':''}"></span>${esc(a.name)} ${API.tag()}</div><div class="s">${esc(STXT[s.st]+(s.g&&s.st!=='lobby'?' · '+title(s.g):''))}</div></div>`
           +(r?`<a class="pbg-b g" href="${esc(API.roomUrl(r,inGame))}">Vào phòng</a>`:'')
-          +(fr?`<button class="pbg-b" data-aiunfr="${a.id}" title="Bỏ kết bạn">Bạn bè ✓</button>`:`<button class="pbg-b" data-aifr="${a.id}">Kết bạn</button>`)+`</div>`; };
-      return `<div class="pbg-h">Người chơi AI (${L.length}) <small class="ai-note">không tính vào số người online</small></div>`
-        +(L.length?L.map(row).join(''):'<div class="pbg-sub">Giờ này các AI đang nghỉ.</div>')
-        +(fl.length?`<div class="pbg-h">AI bạn bè đang nghỉ</div>`+fl.map(row).join(''):''); },
+          +`</div>`; };
+      return L.length?`<div class="pbg-h">Người chơi khác trên web</div>`+L.map(row).join(''):''; },
     avImg(av){ const u=window.PBGav?PBGav(av):(ROOT+'brand/av/'+String(av).slice(2)+'.webp'); return `<img src="${esc(u)}" alt="" loading="lazy">`; },
     load
   };
@@ -149,7 +147,7 @@ a.pbg-b{text-decoration:none;display:inline-flex;align-items:center}
 .tb-bots .bc i{display:inline-flex;align-items:center;min-width:0}
 .ai-tog{margin-top:8px}.ai-cd{font-variant-numeric:tabular-nums;font-weight:600;opacity:.85}
 #nv-ord .nv-o em.ai-tag{margin-left:2px;padding:2px 3px 1px;font-size:8px}
-#nv-ord .nv-o.nv-ai>b{background:#2b6cb0!important;color:#fff!important}
+
 @media(max-width:560px){#nv-ord .nv-o em.ai-tag{display:none}}#nv-ord.five .nv-o em.ai-tag,#nv-ord.many .nv-o em.ai-tag{display:none}`;
     (document.head||document.documentElement).appendChild(st); }
 
@@ -172,7 +170,7 @@ a.pbg-b{text-decoration:none;display:inline-flex;align-items:center}
     let rec=[]; try{ rec=JSON.parse(ls.get('pbg-recent')||'[]'); }catch(e){}
     const r=rs.find(x=>rec.includes(x.g))||rs[h32(P.user.uid+dayKey(t))%rs.length], a=r.ais[0];
     ls.set('pbg-ai-inv-day',dayKey(t));
-    P.note({ av:a.av, k:'ai', link:API.roomUrl(r,false), html:`<b>${esc(a.name)}</b>${API.tag()} rủ bạn chơi <b>${esc(r.title)}</b> · phòng ${esc(r.code)}` });
+    P.note({ av:a.av, k:'ai', link:API.roomUrl(r,false), html:`Phòng <b>${esc(r.title)}</b> (${esc(r.code)}) đang chờ người — vào chơi không?` });
   }catch(e){} }
   setTimeout(()=>{ tryInvite(); setInterval(tryInvite,5*60e3); }, 120e3+Math.random()*120e3);
 })();
