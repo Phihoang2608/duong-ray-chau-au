@@ -214,8 +214,9 @@ for p in NOINDEX:
 if os.path.exists(os.path.join(ROOT, 'games/duong-mon/index.html')):
     pages.append(('games/duong-mon/index.html', '0.9')); ensure_h1('games/duong-mon/index.html', 'Thiên Nhiên Gọi Mời – board game du lịch danh thắng Việt Nam online')
 
-# Trang phụ: giao lưu, chính sách
-for extra_page, extra_pr in [('giao-luu/index.html', '0.7'), ('chinh-sach-rieng-tu.html', '0.3'), ('xoa-du-lieu.html', '0.3')]:
+# Trang phụ: giao lưu. Hai trang chính sách / xóa dữ liệu (Facebook bắt buộc) để noindex nên KHÔNG đưa vào sitemap,
+# nếu không Search Console báo "Bị loại trừ bởi thẻ noindex".
+for extra_page, extra_pr in [('giao-luu/index.html', '0.7')]:
     if os.path.exists(os.path.join(ROOT, extra_page)):
         pages.append((extra_page, extra_pr))
 
