@@ -460,8 +460,15 @@ const Table = (()=>{
   .lob-pane[data-lp="chat"].on{display:flex}
   .lob-pane[data-lp="chat"] .tb-chatw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   .lob-pane[data-lp="chat"] .tb-lchat{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;border:0;background:transparent}
-  .lob-pane[data-lp="chat"] .tb-lchat .ls{flex:1 1 auto;height:auto;min-height:56px;max-height:none;overflow-y:auto}
+  /* vùng tin nhắn co TRƯỚC (có thể về 0, cuộn trong); hàng trả lời nhanh, sticker, ô nhập KHÔNG co → ô nhập + nút luôn đủ, không bị cắt */
+  .lob-pane[data-lp="chat"] .tb-lchat .ls{flex:1 1 auto;height:auto;min-height:36px;max-height:none;overflow-y:auto}
+  .lob-pane[data-lp="chat"] .tb-lchat .qk,.lob-pane[data-lp="chat"] .tb-lchat .stkr,.lob-pane[data-lp="chat"] .tb-lchat form{flex:none}
   .lob-pane[data-lp="chat"] .tb-chatw>label{display:none}
+  /* cửa sổ quá thấp: ẩn sticker (rồi hàng nhanh) thay vì cắt, giữ ô nhập + nút nguyên vẹn */
+  @media (max-height:600px){.tb-lobby .lob-pane[data-lp="chat"] .stkr{display:none}}
+  @media (max-height:510px){.tb-lobby .lob-pane[data-lp="chat"] .qk{display:none}}
+  /* chế độ hero-thấp (desktop lùn / điện thoại NẰM NGANG): khung bị giới hạn max-height:100dvh-56, header rất gọn → tính max-height pane theo khung này để nút "Bắt đầu ván" không đè */
+  @media (max-height:480px) and (min-width:560px){.tb-lobby .lob-pane[data-lp="room"],.tb-lobby .lob-pane[data-lp="invite"],.tb-lobby .lob-pane[data-lp="chat"]{max-height:calc(100dvh - 258px)}}
   .lob-foot{position:sticky;bottom:0;z-index:3;padding:10px 0 0;background:linear-gradient(transparent,#fff 8px)}
   .lob-foot .tbtn.pri{display:block;width:100%;box-sizing:border-box;padding:13px;font-size:17px!important}
   /* hero (desktop) lobby tabs */
