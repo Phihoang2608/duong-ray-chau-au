@@ -74,6 +74,7 @@ Không phần tử nào được ĐÈ lên phần tử khác ngoài ý muốn, t
 - Thông báo/pha (banner) đặt NGAY DƯỚI header (lấy `.tb-top` `getBoundingClientRect().bottom`), không đè tên trò, không che bàn.
 - Bong bóng Messenger cam nổi (`#msr-bub`) ẩn hẳn khi đang chơi (`body.ingame`); chat phòng nằm trong menu ba chấm.
 - Nút nổi, chip, badge không chồng lên chữ hay nút khác; chừa khoảng cách, dùng `gap`, không dùng lề âm gây đè.
+- Phòng chờ (`.tb-lobby`): nút "Bắt đầu ván" (`.lob-foot`) không được đè ô nhập/sticker của tab Trò chuyện khi cửa sổ thấp. Pane chat phải nối chuỗi flex (`.tb-chatw` → `.tb-lchat` → `.ls` đều `flex:1 1 auto;min-height:0`, pane `overflow:hidden`, `max-height` có chừa chỗ cho nút) để ô nhập luôn nằm TRONG pane, nút nằm DƯỚI. Thử ở cả cửa sổ desktop thấp (vd 1280×560, 1280×500) lẫn điện thoại.
 
 Kiểm thử tự động bằng script kèm theo: `check_overlap.py`.
 ```

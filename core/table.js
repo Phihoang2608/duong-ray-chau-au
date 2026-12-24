@@ -450,12 +450,17 @@ const Table = (()=>{
   .lob-tabs button .lob-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--v-or);margin-left:4px;vertical-align:middle}
   .lob-pane{display:none;min-height:0}
   .lob-pane.on{display:block}
-  .lob-pane[data-lp="room"]{overflow-y:auto;max-height:calc(100dvh - 280px);scrollbar-width:thin;padding-bottom:4px}
-  .lob-pane[data-lp="invite"]{overflow-y:auto;max-height:calc(100dvh - 280px);scrollbar-width:thin}
-  .lob-pane[data-lp="chat"]{display:none;flex-direction:column;min-height:0;max-height:calc(100dvh - 280px)}
+  /* chừa --lob-foot cho nút "Bắt đầu ván" ở đáy (khách không có nút thì không chừa) */
+  .tb-lobby{--lob-foot:0px}
+  .tb-lobby:has(.lob-foot){--lob-foot:68px}
+  .lob-pane[data-lp="room"]{overflow-y:auto;max-height:calc(100dvh - 280px - var(--lob-foot));scrollbar-width:thin;padding-bottom:4px}
+  .lob-pane[data-lp="invite"]{overflow-y:auto;max-height:calc(100dvh - 280px - var(--lob-foot));scrollbar-width:thin}
+  /* pane chat tự cao theo nội dung nhưng CẮT trong max-height (overflow:hidden), chuỗi flex nối liền để ô nhập + sticker luôn nằm trong pane, không tràn xuống đè nút */
+  .lob-pane[data-lp="chat"]{display:none;flex-direction:column;min-height:0;max-height:calc(100dvh - 280px - var(--lob-foot));overflow:hidden}
   .lob-pane[data-lp="chat"].on{display:flex}
-  .lob-pane[data-lp="chat"] .tb-lchat{flex:1;display:flex;flex-direction:column;min-height:0;border:0;background:transparent}
-  .lob-pane[data-lp="chat"] .tb-lchat .ls{flex:1;height:auto;min-height:120px;max-height:none}
+  .lob-pane[data-lp="chat"] .tb-chatw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .lob-pane[data-lp="chat"] .tb-lchat{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;border:0;background:transparent}
+  .lob-pane[data-lp="chat"] .tb-lchat .ls{flex:1 1 auto;height:auto;min-height:56px;max-height:none;overflow-y:auto}
   .lob-pane[data-lp="chat"] .tb-chatw>label{display:none}
   .lob-foot{position:sticky;bottom:0;z-index:3;padding:10px 0 0;background:linear-gradient(transparent,#fff 8px)}
   .lob-foot .tbtn.pri{display:block;width:100%;box-sizing:border-box;padding:13px;font-size:17px!important}
