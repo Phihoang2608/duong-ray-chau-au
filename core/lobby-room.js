@@ -282,6 +282,9 @@
 @media (min-width:480px) and (max-width:899px) and (min-height:600px){§{--rh:54px}}
 /* thấp: hàng gọn hơn để đủ 6 người không phải cuộn */
 @media (max-height:700px){§{--rh:43px;--gp:8px}§ .wr-code{height:46px}§ .wr-tabs button{height:36px}§ .wr-head{margin-bottom:6px}§ .wr-xt{margin-top:6px}}
+@media (max-width:559px){§ .tb-inv .hrow{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-content:center;column-gap:7px;row-gap:1px;min-height:50px}
+ § .tb-inv .hrow .pbg-av{grid-area:1/1/3/2}§ .tb-inv .hrow>b{grid-area:1/2/2/3;line-height:1.25}§ .tb-inv .hrow>small{grid-area:2/2/3/3;max-width:none;line-height:1.25}§ .tb-inv .hrow .pbg-dot{display:none}
+ § .tb-inv .hrow>button{grid-row:1/3;grid-column:3;padding:0 9px}§ .tb-inv .hrow>button~button{grid-column:4}§ .tb-inv .hrow>button:only-of-type{grid-column:4}}
 @media (max-width:379px){§{padding-left:8px;padding-right:8px}§.hasbar>.wr-bar{margin:0 -8px}§ .wr-sm{padding:0 8px;font-size:12.5px}§ .wr-sel{width:106px;padding-left:8px}§ .wr-row{gap:8px;padding:0 6px 0 8px}}
 
 /* máy tính: cột trái là phòng chờ, bên phải là ảnh bìa game (hoặc phần tuỳ chỉnh ván), chiếm trọn chiều cao */
