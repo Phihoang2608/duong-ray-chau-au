@@ -211,7 +211,7 @@ const BGUI=(()=>{
     if(P.dead) cls.push('dead'); if(tg) cls.push(tgOn?'tgt':'notgt');
     return `<div class="${cls.join(' ')}" data-p="${i}" data-seat="${i}" ${tgOn?`data-tg="${i}"`:''} title="Chạm để xem kỹ năng và trang bị">
       <div class="sx"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span>
-        <div class="sn"><b>${E(p.name)}</b><small>${C.n}</small></div>
+        <div class="sn"><b>${Table.API.chip(i,'s')}${E(p.name)}</b><small>${C.n}</small></div>
         ${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}</div>
       <div class="sm">${A.bullets(P.life,P.max)}
         <span class="ch hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length}</span>
@@ -240,7 +240,7 @@ const BGUI=(()=>{
     const cls=['bgme']; if(P.role==='sher') cls.push('sher'); if(S.turn===ME&&S.phase==='play') cls.push('turn'); if(acts.includes(ME)&&S.turn!==ME) cls.push('act');
     return `<div class="${cls.join(' ')}" data-p="${ME}">
       <div class="mrow"><span class="pt" data-ch="${P.ch}" title="Chạm để xem kỹ năng">${A.portrait(P.ch)}</span>
-      <div class="mi"><div class="mn"><b>${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span><small>${C.n}</small></div>
+      <div class="mi"><div class="mn"><b>${Table.API.chip(ME,'s')}${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span><small>${C.n}</small></div>
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       ${slotsHtml(S,ME)}</div>`; }

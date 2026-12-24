@@ -60,7 +60,7 @@ const RTUI=(()=>{
     window.__RS=S; const my=S.phase==='play'&&((S.pend&&S.pend.who===ME)||(!S.pend&&RT.actor(S)===ME)), P=ME>=0?S.P[ME]:null, f=ME>=0?S.seats[ME].fac:-1, esc=API.esc;
     const key=S.turns+':'+S.turn+':'+S.st+':'+(S.pend?S.pend.k:''); if(key!==UI.lastKey){ UI.lastKey=key; UI.mode=null; UI.a=null; UI.cnt=null; UI.card=null; UI.aid=null; }
     if(S.fx&&S.fx.n!==lastFx){ lastFx=S.fx.n; try{ if(typeof SFX!=='undefined'){ if(S.fx.t==='battle') SFX.clack&&SFX.clack(3); } }catch(e){} }
-    const hl=highlights(S,ME,my,f); let h=`<div class="rt-top"><div class="pls">${S.seats.map((p,i)=>`<div class="pl ${RT.actor(S)===i&&S.phase==='play'?'turn':''}" data-view="${i}">${A.fac(p.fac,22)}<b>${esc(i===ME?'Bạn':p.name)}</b><span>${S.P[i].vp}</span><small>🂠${S.P[i].hand.length}</small></div>`).join('')}</div>
+    const hl=highlights(S,ME,my,f); let h=`<div class="rt-top"><div class="pls">${S.seats.map((p,i)=>`<div class="pl ${RT.actor(S)===i&&S.phase==='play'?'turn':''}" data-view="${i}">${A.fac(p.fac,22)}<b>${Table.API.chip(i,'s')}${esc(i===ME?'Bạn':p.name)}</b><span>${S.P[i].vp}</span><small>🂠${S.P[i].hand.length}</small></div>`).join('')}</div>
       <div class="lg"><span class="md">Vòng ${S.turns}</span>${esc(S.log[0]||'')}</div></div><div class="rt-main"><div class="mapw"><button class="m3" data-m3 title="Đổi 3D / phẳng">${flat()?'3D':'2D'}</button><div class="stage">${mapSVG(S,ME,hl,S.pend&&S.pend.bt)}</div></div><aside class="side">`;
     if(P){ h+=`<div class="pn me ${my?'turn':''}"><div class="hint">${hint(S,ME,my,f)}</div><h4>${A.fac(f,24)} ${RT.FNAME[f]}</h4>${board(S,ME,f)}${my?controls(S,ME,f):''}</div>`;
       h+=`<div class="pn"><h4>Bài của bạn</h4>${cardsRow(S,ME,P,UI.card)}${my?cardActs(S,ME,f):''}</div>`;

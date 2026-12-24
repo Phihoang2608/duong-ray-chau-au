@@ -32,7 +32,7 @@ const DMUI=(()=>{
     let h='';
     /* ---- người chơi + 3 thẻ mùa ---- */
     const hTop=`<div class="dm-top"><div class="pls">${S.seats.map((s,i)=>{ const q=S.P[i]; const done=q.h[0]>=E&&q.h[1]>=E; return `<button class="pl ${S.turn===i&&S.phase==='play'?'turn':''} ${i===ME?'me':''} ${done&&S.phase==='play'?'done':''}" data-view="${i}">
-      <span class="dot" style="background:${pcol(i)}"></span><b>${esc(nmOf(S,i,ME))}</b><span class="sc">${sc[i].total}<small>đ</small></span>
+      <span class="dot" style="background:${pcol(i)}"></span><b>${Table.API.chip(i,'s')}${esc(nmOf(S,i,ME))}</b><span class="sc">${sc[i].total}<small>đ</small></span>
       <span class="mini">${A.tok('P',14)}${q.ph} · ${A.parkIcon(12)}${q.parks.length} · ${DM.tokN(q)}/12</span>${S.first===i?`<i class="fm" title="Người đi đầu">${A.firstMark(16)}</i>`:''}${S.bug===i?`<i class="cm" title="Huy hiệu Bọ rùa">${A.bug(16)}</i>`:''}</button>`; }).join('')}</div>
 </div>`;
     const hSeas=`<section class="pn seas"><div class="dm-seas">${S.stiles.map((sid,i)=>A.seasonTile(sid,{cls:i===S.sIdx?'now':i<S.sIdx?'past':''})).join('')}</div></section>`;
@@ -114,7 +114,7 @@ const DMUI=(()=>{
     if(apd&&saidAt.k!==(apd.at+':'+aMode)){ saidAt.k=apd.at+':'+aMode; if(gM){ const any=S.gvis.some(g=>gsun>=DM.gearCost(S,ME,g))||(S.gdeck.length&&gsun>=DM.gearCost(S,ME,'deck')); if(!any) setTimeout(()=>say(`Bạn không đủ Nắng để mua Đồ dùng nào (đang có ${gsun}). Bấm <b>Bỏ qua</b> để tiếp tục.`),300); } else if(pkM){ const any=S.pvis.some(pid=>DM.canVisit(S,P,pid,false))||P.res.some(pid=>DM.canVisit(S,P,pid,true)); if(!any) setTimeout(()=>say(apd.chain?'Không còn thẻ nào đủ tài nguyên để mua. Bấm <b>Xong</b>.':'Chưa đủ tài nguyên mua thẻ nào. Bạn có thể <b>Dự trữ</b> 1 thẻ hoặc <b>Bỏ qua</b>.'),300); } }
     const keepSc=[...root.querySelectorAll('.dm-seats,.dm-tabc')].map(e=>[e.className.split(' ')[0],e.scrollTop,e.scrollLeft]);
     const pk0=snapParks();
-    morphRoot(h,lay,S.P.length); keepSc.forEach(([c,t,l])=>{ const e=root.querySelector('.'+c); if(e){ e.scrollTop=t; e.scrollLeft=l; } }); applyZ(); { const tb=document.querySelector('.tb-top'); if(tb&&lay==='wide'&&!document.getElementById('dm-logbtn')){ const b=document.createElement('button'); b.className='tbtn'; b.id='dm-logbtn'; b.textContent='Nhật ký'; b.onclick=()=>{ showLog=!showLog; render(S0,ME0,api); }; const fr=document.getElementById('pbg-topfr'); if(fr&&fr.parentNode) fr.parentNode.insertBefore(b,fr); else tb.appendChild(b); } if(tb&&!document.getElementById('dm-fsbtn')&&(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){ const f=document.createElement('button'); f.className='tbtn'; f.id='dm-fsbtn'; f.title='Toàn màn hình'; const upd=()=>{ f.textContent=document.fullscreenElement?'⤡ Thoát toàn màn hình':'⛶ Toàn màn hình'; }; upd(); document.addEventListener('fullscreenchange',()=>{ upd(); setTimeout(fitRows,120); }); f.onclick=()=>{ const d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen()); }; const lb=document.getElementById('dm-logbtn'); if(lb) lb.parentNode.insertBefore(f,lb); else tb.appendChild(f); } if(tb&&isPhone()&&!document.getElementById('dm-zbtns')){ const zb=document.createElement('span'); zb.id='dm-zbtns'; zb.className='dm-zbtns'; zb.innerHTML='<button type="button" class="tbtn" data-zoom="-1" title="Thu nhỏ">−</button><button type="button" class="tbtn" data-zoom="0" title="Vừa màn hình">⤢</button><button type="button" class="tbtn" data-zoom="1" title="Phóng to">+</button>'; zb.addEventListener('click',e=>{ const el=e.target.closest('[data-zoom]'); if(!el) return; const d=+el.dataset.zoom; const u=d===0?1:Math.max(.6,Math.min(2.5,uzGet()*(d>0?1.2:1/1.2))); localStorage.setItem('dm-uz',u.toFixed(3)); applyZ(); }); const fb=document.getElementById('dm-fsbtn'); if(fb) fb.parentNode.insertBefore(zb,fb); else tb.appendChild(zb); } } { const cq=canqH(S,ME,canUndo); let cb=document.getElementById('dmCanq'); if(cq){ if(!cb){ cb=document.createElement('div'); cb.id='dmCanq'; document.body.appendChild(cb); cb.addEventListener('click',onClick); } if(cb._h!==cq){ cb._h=cq; cb.innerHTML=cq; } } else if(cb) cb.remove(); } { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
+    morphRoot(h,lay,S.P.length); keepSc.forEach(([c,t,l])=>{ const e=root.querySelector('.'+c); if(e){ e.scrollTop=t; e.scrollLeft=l; } }); applyZ(); dmMenuX(); { const cq=canqH(S,ME,canUndo); let cb=document.getElementById('dmCanq'); if(cq){ if(!cb){ cb=document.createElement('div'); cb.id='dmCanq'; document.body.appendChild(cb); cb.addEventListener('click',onClick); } if(cb._h!==cq){ cb._h=cq; cb.innerHTML=cq; } } else if(cb) cb.remove(); } { let ro=document.getElementById('dmRot'); if(lay==='rotate'){ if(!ro){ ro=document.createElement('div'); ro.id='dmRot'; document.body.appendChild(ro); ro.addEventListener('click',onClick); } ro.innerHTML=`<div class="dm-rot"><div class="rot-in"><div class="rot-ph"><i></i></div><h3>Xoay ngang điện thoại để chơi</h3><p>Thiên Nhiên Gọi Mời cần màn hình nằm ngang để thấy trọn bản đồ và các thẻ.</p><button class="b go" data-rotfs>Toàn màn hình và xoay ngang</button><p style="margin-top:14px"><a href="../../index.html" style="color:#fff">Về Menu trò chơi</a></p></div></div>`; } else if(ro) ro.remove(); }
     fitRows(); keepSc.forEach(([c,t,l])=>{ const e=root.querySelector('.'+c); if(e&&Math.abs(e.scrollTop-t)>1){ e.scrollTop=t; } }); clearTimeout(window.__dmFR); window.__dmFR=setTimeout(fitRows,350); dragify(); try{ parkFx(S,ME,pk0); }catch(e){} fxAnim(S,ME); celebrate(S,ME); pasToast(S,ME); { const tb=root.querySelector('.dm-seat.me .sb-res,.dm-seat.me .sb-tap,.dm-seat.me .pickr'); if(tb&&tb.dataset.sv!=='1'){ const sb=root.querySelector('.dm-seat.me .st-board'); const col=root.querySelector('.dm-table.side .dm-seats'); if(sb&&col){ const r=sb.getBoundingClientRect(), c=col.getBoundingClientRect(); if(r.top<c.top||r.bottom>c.bottom) col.scrollTo({top:col.scrollTop+r.top-c.top-8,behavior:'smooth'}); } } } requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-fto]').forEach(el=>{ el.classList.remove('lit','out'); el.classList.add(el.dataset.fto); }))); clearTimeout(diceT); if(root.querySelector('.dm-dice')) diceT=setTimeout(()=>{ const d=root.querySelector('.dm-dice'); if(d) d.remove(); },2600);
     if(use3d){ const slot=$('#dm3dSlot'); if(slot&&DM3D.mount(slot)){ const pickH=myTurn&&!S.pend?[...new Set(moves.map(m=>m.h))]:[];
       const badges=S.trail.map((k,i)=>{ if(i===0) return null; const d=dest.find(m=>m.to===i);
@@ -128,20 +128,31 @@ const DMUI=(()=>{
     syncTopBar(S,ME,sc);
   }
   /* ===== Thanh lượt chơi tích hợp vào tb-top ===== */
+  /* nút phụ (nhật ký, phóng to/thu nhỏ) nằm trong menu ba chấm, không chiếm chỗ trên thanh */
+  function dmMenuX(){ const dd=document.getElementById('tb-dd'); if(!dd||dd.dataset.dmx) return; dd.dataset.dmx='1';
+    const ref=document.getElementById('tb-rules');
+    const add=(id,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id=id; b.innerHTML=html; b.onclick=e=>{ e.stopPropagation(); dd.classList.remove('open'); fn(); }; if(ref&&ref.parentNode) ref.parentNode.insertBefore(b,ref); else dd.appendChild(b); };
+    add('dm-logbtn','📜 Nhật ký ván',()=>{ showLog=!showLog; render(S0,ME0,api); });
+    if(isPhone()){ const z=d=>()=>{ const u=d===0?1:Math.max(.6,Math.min(2.5,uzGet()*(d>0?1.2:1/1.2))); localStorage.setItem('dm-uz',u.toFixed(3)); applyZ(); };
+      add('dm-zin','➕ Phóng to bàn chơi',z(1)); add('dm-zout','➖ Thu nhỏ bàn chơi',z(-1)); add('dm-zfit','⤢ Vừa màn hình',z(0)); } }
   function syncTopBar(S,ME,sc){
     const tb=document.querySelector('.tb-top'); if(!tb) return;
+    document.body.classList.add('dm-game');
     let bar=document.getElementById('dm-plbar');
     if(!bar){ bar=document.createElement('div'); bar.id='dm-plbar'; bar.className='dm-plbar';
       const h1=tb.querySelector('h1'), ref=h1?h1.nextSibling:tb.querySelector('#tb-menubtn');
       tb.insertBefore(bar,ref);
       bar.addEventListener('click',e=>{ const el=e.target.closest('[data-view]'); if(el&&onClick) onClick(e); });
     }
-    const esc=api.esc, E=S.trail.length-1;
-    bar.innerHTML=S.seats.map((s,i)=>{
-      const q=S.P[i], turn=S.turn===i&&S.phase==='play', me=i===ME;
-      const done=q.h[0]>=E&&q.h[1]>=E;
-      return `<button class="dmp ${turn?'on':''} ${me?'me':''} ${done&&S.phase==='play'?'dn':''}" data-view="${i}" style="--pc:${pcol(i)}"><span class="dmp-dot" style="background:${pcol(i)}"></span><span class="dmp-nm">${esc(nmOf(S,i,ME))}</span><span class="dmp-sc">${sc[i].total}</span></button>`;
-    }).join('');
+    const E=S.trail.length-1, N=S.seats.length;
+    /* dựng 1 lần; sau đó chỉ đổi chữ/lớp khi dữ liệu thật sự đổi (không tạo lại ảnh đại diện, không đổi kích thước ô) */
+    if(bar.children.length!==N||bar._n!==N){ bar._n=N; bar.innerHTML=S.seats.map((s,i)=>`<button type="button" class="dmp" data-view="${i}"><span class="dmp-ord">${i+1}</span><span class="dmp-av"></span><span class="dmp-nm"></span><span class="dmp-sc"></span></button>`).join(''); }
+    S.seats.forEach((s,i)=>{ const el=bar.children[i]; if(!el) return; const q=S.P[i], turn=S.turn===i&&S.phase==='play', me=i===ME, done=q.h[0]>=E&&q.h[1]>=E;
+      el.style.setProperty('--pc',pcol(i));
+      const cls='dmp'+(turn?' on':'')+(me?' me':'')+(done&&S.phase==='play'?' dn':''); if(el.className!==cls) el.className=cls;
+      const nm=nmOf(S,i,ME), key=nm+'|'+(s.uid||'')+'|'+(s.bot?1:0)+'|'+(s.av||'');
+      if(el._k!==key){ el._k=key; el.querySelector('.dmp-av').innerHTML=Table.API.chip(i,'s'); el.querySelector('.dmp-nm').textContent=nm; el.title=nm; }
+      const t=String(sc[i].total), se=el.querySelector('.dmp-sc'); if(se.textContent!==t) se.textContent=t; });
   }
   function hint(S,ME,P,moves){ const E=S.trail.length-1;
     if(S.phase==='over') return 'Ván đã kết thúc.';

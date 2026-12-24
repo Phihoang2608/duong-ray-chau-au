@@ -1939,6 +1939,37 @@ html body.mn.portphone .hcar .wbox .wsym{width:10px!important;height:10px!import
 html body.mn.portphone .hcar .hn{font-size:20px!important}
 
 }
+
+@layer mn{
+/* ===== v3: chọn vé gọn — chạm thẻ để chọn, bản đồ luôn nhìn thấy ===== */
+html body.picking #tkPick .tpk,html body.picking .modal.dock .tpk{display:none!important}
+html body.picking #tkPick .mbody>p{display:none!important}
+html body.picking #tkPick .tpick,html body.picking .modal.dock .tpick{opacity:1!important;filter:none!important;cursor:pointer;padding:0!important;gap:0!important;border:3px solid transparent!important;border-radius:12px!important;background:none!important;position:relative;box-shadow:none!important}
+html body.picking #tkPick .tpick .vticket.imgt img,html body.picking .modal.dock .tpick .vticket.imgt img{filter:none!important}
+html body.picking #tkPick .tpick.sel{border-color:#f4c542!important;box-shadow:0 0 0 2px rgba(244,197,66,.5)!important;background:none!important}
+html body.picking #tkPick .tpick.sel::after{content:"✓";position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;background:#f4c542;color:#2b2a22;font:900 14px/22px sans-serif;text-align:center;z-index:3}
+html body.picking #tkPick .mbox h2{display:flex;align-items:baseline;gap:8px;font-size:15px!important;margin:0 0 4px!important}
+html body.picking #tkPick .tpn{font:700 12px sans-serif;opacity:.8;margin-left:auto}
+html body.picking #tkPick .mbtns button{height:42px!important;min-height:0!important;width:100%;font-size:15px!important;padding:0 12px!important}
+@media (max-width:700px) and (orientation:portrait){
+  html body.picking #tkPick .tpicks{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:8px!important;max-width:none!important;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+  html body.picking #tkPick .tpick{flex:0 0 auto!important;width:clamp(128px,38vw,160px)!important}
+  html body.picking #tkPick .tpick .vticket.imgt{max-width:none!important;width:100%!important}
+  html body.picking #tkPick .mbox{padding:8px 10px!important;min-height:0!important}
+}
+
+/* điện thoại: bảng vé nằm trong vùng riêng, không còn nổi đè lên bản đồ */
+:root:root:root body.mn.portphone.picking #tkPanel{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;max-height:none!important;overflow:visible!important;width:auto!important;box-shadow:none!important;border-radius:14px!important}
+:root:root:root body.mn.landphone.picking #tkPanel{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}
+:root:root:root html body.mn.landphone.picking main,:root:root:root body.mn.landphone.picking main{grid-template-columns:minmax(0,1fr) clamp(250px,38vw,340px)!important}
+:root:root:root body.mn.landphone.picking #tkPick .tpicks{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;display:grid!important}
+:root:root:root body.mn.landphone.picking #tkPick .tpick .vticket.imgt{max-width:none!important;width:100%!important}
+:root:root:root body.mn.portphone.picking #tkPick .tpicks{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important;max-width:none!important;padding:2px 2px 6px!important}
+:root:root:root body.mn.portphone.picking #tkPick .tpick{flex:0 0 auto!important;width:clamp(128px,38vw,160px)!important}
+:root:root:root body.mn.portphone.picking #tkPick .tpick .vticket.imgt{max-width:none!important;width:100%!important}
+:root:root:root body.mn.landphone.picking aside>.panel:not(#tkPanel),:root:root:root body.mn.portphone.picking aside>.panel:not(#tkPanel){display:none!important}
+
+}
 </style>
 </head>
 <body class="mn">
@@ -2175,7 +2206,7 @@ const HAS_TF = HAS_ST; /* Bắc Mỹ: không nhà ga, không hầm, không phà 
 /* seats: [{name, bot:true|false, peer:null|string}] */
 function newGame(seats){
   UNDO_USED={};
-  const players = seats.map((s,i)=>({ name:s.name, isBot:!!s.bot, lvl:s.bot?(s.lvl||'med'):null, peer:s.peer||null, pid:s.pid||null, colorIdx:i, color:PLAYER_COLORS[i].hex,
+  const players = seats.map((s,i)=>({ name:s.name, isBot:!!s.bot, lvl:s.bot?(s.lvl||'med'):null, peer:s.peer||null, pid:s.pid||null, uid:s.bot?undefined:s.uid, colorIdx:i, color:PLAYER_COLORS[i].hex,
     hand:emptyHand(), trains:START_TRAINS, stations:HAS_ST?3:0, tickets:[], score:0, routes:[] }));
   G = { players, deck:[], discard:[], market:[null,null,null,null,null], owner:ROUTES.map(()=>null), stations:{},
         hist:[], ticketDeck: shuffle(TICKETS.shorts.map(t=>t.id)), cur:0, drawn:0, finalTurns:null, passes:0,
@@ -2430,14 +2461,14 @@ function snapshot(maxLog){
   return { v:G.ver, ph:G.phase, cu:G.cur, dr:G.drawn, ft:G.finalTurns,
     ow:G.owner.map(o=>o==null?'.':o).join(''), sn:G.stations,
     mk:G.market.map(c=>c?CARDS.indexOf(c):-1), dk:G.deck.length, ds:G.discard.length, td:G.ticketDeck.length,
-    pl:G.players.map(p=>({n:p.name, b:p.isBot?1:0, pe:p.peer, h:CARDS.map(c=>p.hand[c]), t:p.trains, s:p.stations, sc:p.score, k:p.tickets})),
+    pl:G.players.map(p=>({n:p.name, u:p.uid, b:p.isBot?1:0, pe:p.peer, h:CARDS.map(c=>p.hand[c]), t:p.trains, s:p.stations, sc:p.score, k:p.tickets})),
     in:G.initial, pd:G.pending&&{p:G.pending.pi, t:G.pending.tickets, m:G.pending.min},
     tu:G.tunnel&&{p:G.tunnel.pi, r:G.tunnel.rid, o:G.tunnel.opt, rv:G.tunnel.rev.map(c=>CARDS.indexOf(c)), x:G.tunnel.extra},
     lg:G.log.slice(0, maxLog==null?8:maxLog).map(l=>[l.msg,l.cls]), fx:G.fx.slice(-6), rs:G.results, ud:undoInfo(), or:G.order, od:G.ordDice };
 }
 function restore(s){
   const players = s.pl.map((q,i)=>{ const hand={}; CARDS.forEach((c,j)=>hand[c]=q.h[j]);
-    return { name:q.n, isBot:!!q.b, peer:q.pe, colorIdx:i, color:PLAYER_COLORS[i].hex, hand, trains:q.t, stations:q.s, score:q.sc, tickets:q.k, routes:[] }; });
+    return { name:q.n, uid:okU(q.u), isBot:!!q.b, peer:q.pe, colorIdx:i, color:PLAYER_COLORS[i].hex, hand, trains:q.t, stations:q.s, score:q.sc, tickets:q.k, routes:[] }; });
   const owner = s.ow.split('').map(ch=>ch==='.'?null:+ch);
   owner.forEach((o,id)=>{ if(o!=null) players[o].routes.push(id); });
   const old=G;
@@ -2988,6 +3019,7 @@ function renderMap(){
     s+=`<text x="${C.x+C.dx}" y="${C.y+C.dy}" text-anchor="${C.anchor}" class="clabel">${esc(C.name)}</text></g>`;
   });
   s+=beaconSVG();
+  s+=tkSelSVG();
   $('#dyn').innerHTML=s;
 }
 /* Điểm sáng nhỏ ở các thành phố trong vé bạn đang giữ */
@@ -3036,7 +3068,7 @@ function renderPlayers(){
     if (UIS.prevScores[i]!=null && p.score>UIS.prevScores[i] && G.phase==='play'){ if(UIS.holdSc[i]==null){ UIS.holdSc[i]=UIS.prevScores[i]; setTimeout(()=>releaseScore(i),TRAIN_RUN_MS+2600); } }
     const bump = false;
     return `<div class="pchip ${G.cur===i&&G.phase==='play'?'active':''} ${i===ME?'mine':''}" data-p="${i}" style="--pc:${p.color}">
-      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${esc(p.name)}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
+      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${(window.PBG&&PBG.pc&&p.uid&&!p.isBot)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':''}${esc(p.name)}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
   $('#players').innerHTML=html;
   const gains=G.players.map((p,i)=>UIS.prevScores[i]!=null ? p.score-UIS.prevScores[i] : 0);
   UIS.prevScores=G.players.map(p=>p.score);
@@ -3441,15 +3473,26 @@ function ensureModal(){
 }
 function showTicketPicker(ids, min, key){
   const sel=new Set();
-  const body = `<p>Giữ ít nhất <b>${min}</b> vé.</p>
-    <div class="tpicks">${ids.map((id,i)=>`<div class="tpick" data-i="${i}">${ticketHTML(TK[id], false, TK_HUES[(i+3)%TK_HUES.length])}<div class="tpk"><span class="tpc"></span><span class="tpt">Chọn</span></div></div>`).join('')}</div>`;
-  const btn={label:'Giữ vé', cls:'primary', onClick:()=>{ hideModal(true); UIS.hl=null; SFX.paper(); doAction(key==='init'?{t:'init', idx:[...sel]}:{t:'keep', idx:[...sel]}); render(); }};
-  const m=showModal(`<span class="pkcall">Chọn vé · giữ ít nhất ${min}</span>`, body, [btn], {key, dock:true});
-  m.querySelectorAll('.tpick').forEach(el=>{ const i=+el.dataset.i, t=TK[ids[i]];
-    const hue=TK_HUES[(i+3)%TK_HUES.length];
-    el.onclick=()=>{ SFX.flip(); sel.has(i)?sel.delete(i):sel.add(i); UIS.hl={a:t.a,b:t.b,hue,at:performance.now(),strong:1}; renderMap(); el.classList.toggle('sel', sel.has(i)); el.querySelector('.tpt').textContent=sel.has(i)?'Đã chọn':'Chọn'; btn.el.disabled = sel.size<min; btn.el.textContent=sel.size<min?`Chọn ${sel.size}/${min} vé`:`Giữ ${sel.size} vé`; UIS.hl={a:t.a,b:t.b,hue}; renderMap(); scrollMapTo(t.a,t.b); };
-    el.onmouseenter=()=>{ if(UIS.hl&&UIS.hl.a===t.a&&UIS.hl.b===t.b) return; UIS.hl={a:t.a,b:t.b,hue,at:performance.now(),strong:1}; renderMap(); }; });
-  btn.el.disabled=true; btn.el.textContent=`Chọn 0/${min} vé`; UIS.hl=null; renderMap();
+  const body = `<div class="tpicks">${ids.map((id,i)=>`<div class="tpick" data-i="${i}" role="button" aria-pressed="false">${ticketHTML(TK[id], false, TK_HUES[(i+3)%TK_HUES.length])}</div>`).join('')}</div>`;
+  const btn={label:'Giữ vé', cls:'primary', onClick:()=>{ hideModal(true); UIS.hl=null; UIS.tkSel=null; SFX.paper(); doAction(key==='init'?{t:'init', idx:[...sel]}:{t:'keep', idx:[...sel]}); render(); }};
+  const m=showModal(`<span class="pkcall">Chọn vé · Tối thiểu ${min}</span><small class="tpn"></small>`, body, [btn], {key, dock:true});
+  const upd=()=>{ UIS.hl=null; UIS.tkSel=[...sel].map(i=>({a:TK[ids[i]].a,b:TK[ids[i]].b}));
+    btn.el.disabled = sel.size<min; btn.el.textContent=sel.size<min?`Chọn ${sel.size}/${min} vé`:`Giữ ${sel.size} vé`;
+    const n=m.querySelector('.tpn'); if(n) n.textContent=`Đã chọn ${sel.size}`; renderMap(); };
+  m.querySelectorAll('.tpick').forEach(el=>{ const i=+el.dataset.i;
+    el.onclick=()=>{ SFX.flip(); sel.has(i)?sel.delete(i):sel.add(i); el.classList.toggle('sel', sel.has(i)); el.setAttribute('aria-pressed', sel.has(i)); upd(); }; });
+  upd();
+}
+/* Vé đang chọn: đánh dấu hai thành phố + nét đứt định hướng (không phải tuyến bắt buộc) */
+function tkSelSVG(){
+  if(!document.body.classList.contains('picking')) UIS.tkSel=null;
+  const L=UIS.tkSel; if(!L||!L.length) return '';
+  let s='<g class="tksel" pointer-events="none">';
+  L.forEach(t=>{ const A=CITIES[t.a], B=CITIES[t.b]; if(!A||!B) return;
+    s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#fff" stroke-opacity=".85" stroke-width="9" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#b45309" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>`; });
+  L.forEach(t=>{ [CITIES[t.a],CITIES[t.b]].forEach(C=>{ if(!C) return;
+    s+=`<circle cx="${C.x}" cy="${C.y}" r="17" fill="#f4c542" fill-opacity=".35" stroke="#f59e0b" stroke-width="5"/><circle cx="${C.x}" cy="${C.y}" r="8" fill="#fff" stroke="#b45309" stroke-width="3"/><text x="${C.x}" y="${C.y-24}" text-anchor="middle" style="font:800 26px 'Times New Roman',serif;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round;fill:#3b1f05">${esc(C.name)}</text>`; }); });
+  return s+'</g>';
 }
 function miniRouteSVG(r, ownerColor){
   const n=r.len, w=26, gap=4, W=n*(w+gap)+gap; let s=`<svg class="minir" viewBox="0 0 ${W} 22" width="${W}" height="22">`;
@@ -3567,6 +3610,8 @@ const NET = { first:{}, savedG:null, mode:'local', room:null, code:null, name:''
 let ROOM_API_P=null;
 const STANDALONE = !!window.STANDALONE;
 const MY_PID = (()=>{ try{ let v=localStorage.getItem('dr-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); localStorage.setItem('dr-pid',v); } return v; }catch(e){ return 'p'+Math.random().toString(36).slice(2,12); } })();
+const ACC=()=>{ try{ const P=window.PBG; return P&&P.user?{uid:P.user.uid}:{}; }catch(e){ return {}; } };
+const okU=u=>(typeof u==='string'&&/^[\w-]{6,40}$/.test(u))?u:undefined;
 function saveLastRoom(code, role){ try{ localStorage.setItem('na-last', JSON.stringify({code, role:role||'guest', name:myName(), t:Date.now()})); }catch(e){} }
 function lastRoom(){ try{ const v=JSON.parse(localStorage.getItem('na-last')||'null'); if (v && Date.now()-v.t < 6*3600e3) return v; }catch(e){} return null; }
 function inviteLink(){ return STANDALONE ? location.origin+location.pathname+'#p-'+NET.code : ''; }
@@ -3622,7 +3667,7 @@ async function joinRoom(code){
   let r; try { r=await api.join('na-'+code.toLowerCase(), {host:false}); } catch(e){ return roomUnavailable(e, code); }
   Object.assign(NET,{mode:'client', room:r, code, name, seq:0, peers:[], lastV:null, inGame:false, lobby:true}); chatReset();
   r.onPeers(ch=>{ if (NET.room!==r) return; NET.peers=ch.peers; const me=ch.peers.find(p=>p.sameTab); if(me) NET.myPeer=me.peer; NET.mode==='host'?hostOnPeers():clientOnPeers(); }, onRoomError);
-  r.presence({role:'guest', name, pid:MY_PID, act:null}).catch(()=>{}); saveLastRoom(code,'guest'); refreshResume();
+  r.presence(Object.assign({role:'guest', name, pid:MY_PID, act:null},ACC())).catch(()=>{}); saveLastRoom(code,'guest'); refreshResume();
   showLobby();
   setTimeout(()=>{ if (NET.mode==='client' && !hostPeer() && !NET.inGame) showLobby(); }, 5000);
 }
@@ -3671,7 +3716,7 @@ function hostOnPeers(){
 }
 function hostStart(withBots){
   const guests=guestsHere().slice(0,4);
-  const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID}, ...guests.map(g=>({name:cleanName(g.presence.name), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
+  const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID, uid:ACC().uid}, ...guests.map(g=>({name:cleanName(g.presence.name), uid:okU(g.presence.uid), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
   LBOTS.slice(0,Math.max(0,5-seats.length)).forEach((lv,i)=>seats.push({name:BOT_NAMES[i],bot:true,lvl:lv}));
   
   if (seats.length<2){ toast('Cần ít nhất 2 người chơi — bấm + để thêm máy hoặc chờ bạn bè vào phòng.'); return; }
@@ -3753,10 +3798,10 @@ function rbBind(id,get,set,min,maxF){ const el=document.getElementById(id); if(!
   el.onchange=e=>{ const s=e.target.closest('[data-bl]'); if(!s) return; const L=get().slice(); L[+s.dataset.bl]=s.value; set(L); }; }
 function drawMenuBots(){ const w=document.getElementById('rbotsw'); if(!w) return; w.innerHTML=rbHTML('rbots',RB,1,4); rbBind('rbots',()=>RB,L=>{ RB=L; try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} drawMenuBots(); },1,()=>4); }
 setTimeout(drawMenuBots,0);
-function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, xfer:null}).catch(()=>{}); }
+function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, xfer:null}).catch(()=>{}); }
 function kickGuest(pid,name){ showModal('Mời người chơi ra khỏi phòng?',`<p><b>${esc(name)}</b> sẽ bị đưa ra khỏi phòng và không vào lại được phòng này.</p>`,[{label:'Mời ra',cls:'primary',onClick:()=>{ hideModal(); KICKED.add(pid); hostPres(); showLobby(); toast('Đã mời '+name+' ra khỏi phòng'); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'kick'}); }
 function xferHost(pid,name){ showModal('Trao quyền chủ phòng?',`<p><b>${esc(name)}</b> sẽ thành chủ phòng: bắt đầu ván, thêm máy, mời người ra. Bạn vẫn ở trong phòng.</p>`,[{label:'Trao quyền',cls:'primary',onClick:()=>{ hideModal();
-    NET.room.presence({role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, xfer:{pid, t:Date.now(), bots:LBOTS}}).catch(()=>{});
+    NET.room.presence({uid:ACC().uid||null, role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, xfer:{pid, t:Date.now(), bots:LBOTS}}).catch(()=>{});
     NET.mode='client'; NET.seq=0; NET.lastV=null; NET.inGame=false; NET.lobby=true; saveLastRoom(NET.code,'guest'); toast('Đã trao quyền chủ phòng cho '+name); showLobby();
     setTimeout(()=>{ if(NET.room&&NET.mode==='client') NET.room.presence({xfer:null}).catch(()=>{}); },60000); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'xfer'}); }
 function railKickChk(){ const h=hostPeer(); if(h&&Array.isArray(h.presence.kick)&&h.presence.kick.includes(MY_PID)){ const c=NET.code; leaveRoom(); try{ localStorage.removeItem('dr-last'); }catch(e){} goMenu(); showModal('Bạn đã được mời ra khỏi phòng',`<p>Chủ phòng <b>${esc(c||'')}</b> đã mời bạn ra khỏi phòng.</p>`,[{label:'Đã hiểu',cls:'primary',onClick:()=>hideModal()}],{center:true,key:'kicked'}); return true; }

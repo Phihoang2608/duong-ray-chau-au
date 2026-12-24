@@ -1721,3 +1721,48 @@ body.dm-phone .cc-opt .cc-h{height:52px}body.dm-phone .cc-opt .cc-h svg{height:5
 .pls .pl{max-width:220px;overflow:hidden}
 .pls .pl b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pls .pl .sc{white-space:nowrap}
+
+/* ===== v3: thanh người chơi gọn, kích thước cố định ===== */
+body.dm-game #tb-ord{display:none!important}
+.dm-plbar{display:flex;gap:6px;flex:1 1 0;min-width:0;justify-content:center;align-items:center;overflow:visible;padding:0 6px}
+.dm-plbar .dmp{box-sizing:border-box;flex:1 1 0;min-width:0;max-width:170px;height:36px;display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;border:0;border-radius:18px;background:rgba(255,255,255,.1);color:#f6efdf;font:700 13px "Be Vietnam Pro",sans-serif;box-shadow:inset 0 0 0 2px transparent;transition:background-color .18s,box-shadow .18s,color .18s;white-space:nowrap;cursor:pointer}
+.dm-plbar .dmp.on{background:#e8f4dc;color:#25401f;box-shadow:inset 0 0 0 2px var(--pc,#4f9a4a)}
+.dm-plbar .dmp.dn{opacity:.6}
+.dm-plbar .dmp-ord{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--pc,#4f9a4a);color:#fff;font:800 12px "Baloo 2",sans-serif;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.dm-plbar .dmp-av{flex:none;display:inline-flex;align-items:center}
+.dm-plbar .dmp-av:empty{display:none}
+.dm-plbar .dmp-nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.dm-plbar .dmp-sc{flex:none;min-width:28px;text-align:right;font:800 16px "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;color:#ffe08a}
+.dm-plbar .dmp.on .dmp-sc{color:#2f6b34}
+@media(max-width:600px){
+  .tb-top:has(.dm-plbar){flex-wrap:wrap}
+  .dm-plbar{flex:1 1 100%;order:5;justify-content:flex-start;padding:2px 0 0}
+  .dm-plbar .dmp{height:32px;font-size:12px;padding:0 8px 0 4px}
+}
+:root:root body .tb-top .dm-plbar .dmp{background:rgba(255,255,255,.12)!important;color:#f6efdf!important;border:0!important;border-radius:18px!important;padding:0 10px 0 5px!important;height:36px!important;box-shadow:inset 0 0 0 2px transparent!important}
+:root:root body .tb-top .dm-plbar .dmp.on{background:#e8f4dc!important;color:#25401f!important;box-shadow:inset 0 0 0 2px var(--pc,#4f9a4a)!important}
+:root:root body .tb-top .dm-plbar .dmp.on .dmp-sc{color:#2f6b34!important}
+:root:root body .tb-top .dm-plbar .dmp .dmp-sc{color:#ffe08a!important}
+@media(max-width:600px){:root:root body .tb-top .dm-plbar .dmp{height:32px!important}}
+
+/* ===== v3: bảng người chơi gọn (thấp hơn ~35%) ===== */
+.dm-table.side .dm-seat:not(.big) .st-board .sbx{zoom:.4!important}
+.dm-table.side .dm-seat:not(.big) .st-board{padding:0!important;display:flex!important;justify-content:center}
+.dm-table.side .dm-seat:not(.big) .st-body{grid-template-areas:"board board" "gear res" "parks parks"!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 8px!important}
+.dm-seat:not(.big){padding:6px 8px!important;gap:4px!important}
+.dm-seat:not(.big) .st-body>div>.st-lb{margin:0 0 2px 2px!important;font-size:11px}
+.dm-seat:not(.big) .st-body>div>.iv-empty{background:none!important;box-shadow:none!important;padding:0 0 0 4px!important;min-height:0!important;font-size:11px;opacity:.55;border:0!important}
+.dm-seat:not(.big) .st-body>div>.fan{padding:4px!important}
+.dm-seat:not(.big) .st-hd{min-height:34px}
+
+/* ===== v3: khối cố định chiều cao, không xô lệch khi đổi lượt ===== */
+.dm-table.side .dm-tmain{display:flex;flex-direction:column}
+.dm-table.side .dm-tmain .dm-up{flex:none!important;height:clamp(335px,43dvh,440px)!important;min-height:0!important;box-sizing:border-box}
+.dm-table.side .dm-tmain .dm-up>.pn{height:100%!important;min-height:0!important;box-sizing:border-box;align-self:stretch}
+.dm-table.side .dm-tmain .pn.camp{flex:none!important;height:68px!important;min-height:0!important;box-sizing:border-box}
+.dm-table.side .dm-tmain .dm-hsel{flex:none!important;height:34px!important;min-height:0!important;box-sizing:border-box;overflow:visible}
+.dm-table.side .dm-tmain .dm-mine{flex:none!important;height:78px!important;min-height:0!important;box-sizing:border-box}
+.dm-table.side .dm-tmain .dm-map,.dm-table.side .dm-tmain .dm-map-wrap{flex:1 1 0!important;min-height:0!important}
+.dm-up .pk .pk-nm,.dm-up .gc .gc-nm{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em;line-height:1.15}
+.dm-cd{display:inline-block;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.dm-mine .dm-hint{height:100%;box-sizing:border-box;overflow:hidden}
