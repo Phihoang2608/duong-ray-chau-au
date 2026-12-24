@@ -895,6 +895,18 @@ const Table = (()=>{
 
 
   /* ===== NGƯỜI CHƠI AI ===== */
+  /* AI suy nghĩ như người: mỗi nước chờ một khoảng NGẪU NHIÊN khác nhau theo tính cách.
+     Nước đầu của lượt nghĩ lâu (vài giây, đôi khi rất lâu), các bước tiếp trong cùng lượt nghĩ ngắn hơn.
+     Luôn dưới 60% thời gian của lượt để không bao giờ bị tính hết giờ. Máy thường ("Máy An"…) giữ tốc độ cũ. */
+  const AITH={}; window.__aiThink=[];
+  const THINK={ nhanh:[2500,6000], vui:[3000,8000], chac:[4000,11000], tinh:[5000,13000] };
+  function aiThinking(seat,p,t){ const X=AIX(), a=X&&X.get(p.ai); const tk=String(S.turnAt||'')+'|'+String(S.turn!=null?S.turn:'')+'|'+String(S.round!=null?S.round:'');
+    const k=tk+'|'+String(S.phase||'')+'|'+String(S.step!=null?S.step:''); let r=AITH[seat];
+    if(!r||r.k!==k){ const first=!r||r.tk!==tk, R=THINK[(a&&a.style)||'chac']||THINK.chac, lim=CFG.turnLimit?CFG.turnLimit*600:20000;
+      let ms=first?R[0]+Math.random()*(R[1]-R[0]):900+Math.random()*2600;
+      if(first&&Math.random()<0.15) ms+=4000+Math.random()*6000;   /* thỉnh thoảng nghĩ rất lâu */
+      ms=Math.round(Math.min(ms,lim)); r=AITH[seat]={k,tk,until:t+ms}; window.__aiThink.push({seat,ms,first,name:p.name}); if(window.__aiThink.length>200) window.__aiThink.shift(); }
+    return t<r.until; }
   function aiFill(force){ const X=AIX(); if(!X) return; if(!force&&!AIR.some(Boolean)){ AIR=[]; return; }
     AIR=AIR.slice(0,LB.length); const have=AIR.filter(Boolean); const need=LB.length-have.length; if(need<=0) return;
     const add=X.pick(CFG.id,need,have); let k=0; AIR=LB.map((_,i)=>AIR[i]||(add[k++]||{}).id||null); }
@@ -1251,7 +1263,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     try{ pushTurn(who,t); }catch(e){}
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
-      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy())){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; break; } }
+      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy()) && !(p.bot && p.ai && aiThinking(seat,p,t))){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; if(p.ai&&AITH[seat]) AITH[seat].k=null; break; } }
       else if (CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000 && CFG.timeoutAction){ const a=CFG.timeoutAction(S,seat,t); if(a && CFG.apply(S,seat,a,t)){ ch=true; toast(esc(p.name)+' hết giờ — tự động đi'); break; } }
     }
     if (ch) commit(); else CFG.tickView && CFG.tickView(S,ME,API);
