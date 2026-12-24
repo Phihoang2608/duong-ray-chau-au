@@ -3819,8 +3819,8 @@ function railKickChk(){ const h=hostPeer(); if(h&&Array.isArray(h.presence.kick)
   const x=NET.peers.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&p.presence.xfer.pid===MY_PID&&Date.now()-(+p.presence.xfer.t||0)<90000&&p.presence.xfer.t!==XDONE);
   if(x&&!h&&!NET.inGame){ XDONE=x.presence.xfer.t; NET.mode='host'; NET.lobby=true; NET.inGame=false; NET.lastAct={}; NET.seen={}; LBOTS=Array.isArray(x.presence.xfer.bots)?x.presence.xfer.bots:[]; saveLastRoom(NET.code,'host'); hostPres(); announceRoom(); toast('Bạn đã được trao quyền chủ phòng'); showLobby(); return true; }
   return false; }
-const roomOff=()=>{ const x=document.querySelector('#lobby>.wroomx'); if(x) x.remove(); if(window.PBGroom) PBGroom.off(); };
-const inRoomView=()=>NET.mode!=='local'&&!$('#lobby').classList.contains('hidden')&&!!$('#lobby>.wroomx');
+const roomOff=()=>{ $('#lobby').style.visibility=''; if(window.PBGroom) PBGroom.room(0); };
+const inRoomView=()=>NET.mode!=='local'&&!$('#lobby').classList.contains('hidden')&&!!$('#lroom');
 function showLobbyView(html, buttons){ roomOff();
   const l=$('#lobby'); const lk=html+'|'+buttons.map(b=>b.label).join(); if(!l.classList.contains('hidden') && l._lk===lk) return; l._lk=lk; l.classList.remove('hidden'); $('#menu').classList.add('hidden');
   l.querySelector('.lmain').innerHTML=html+'<div class="lbtns"></div>';
@@ -3839,7 +3839,7 @@ function showLobby(){
   if(host&&people.length+LBOTS.length>5) LBOTS=LBOTS.slice(0,Math.max(0,5-people.length));
   const bl=host?LBOTS:((hb&&Array.isArray(hb.presence.bots))?hb.presence.bots:[]).slice(0,4), hn=hb?cleanName(hb.presence.name):'', need=2-people.length-bl.length;
   const bn=(hb&&Array.isArray(hb.presence.botn))?hb.presence.botn.map(cleanName):BOT_NAMES;
-  const l=$('#lobby'); l._lk=null; let box=l.querySelector('.wroomx'); if(!box){ box=document.createElement('div'); box.className='wroomx'; l.appendChild(box); }
+  const l=$('#lobby'); l._lk=null; l.style.visibility='hidden'; const box=PBGroom.room(1);
   l.classList.remove('hidden'); $('#menu').classList.add('hidden');
   try{ P&&P.onState&&P.onState({id:GAME_ID,title:GAME_TITLE,code:NET.code,link:inviteLink(),mode:NET.mode,S:null,ME:-1}); }catch(e){}
   const set=L=>{ LBOTS=L; hostPres(); showLobby(); };
