@@ -1029,9 +1029,13 @@ body.ingame #dq .players{display:grid!important;grid-template-columns:repeat(2,m
 body.ingame #dq .players>.pl{display:block!important;min-width:0!important;padding:3px 5px 5px!important;border:1px solid #ffffff26!important;border-left:3px solid var(--pc)!important;background:#25151bf2!important;--tw:20px!important;--sqz:15px!important}
 body.ingame #dq .players>.pl.me{background:#4a1826!important;order:-1}
 body.ingame #dq .players>.pl:not(.me){cursor:pointer}
-body.ingame #dq .players .pl :is(.bagw,body.ingame .g3l,body.ingame .ft,body.ingame .rsvh,body.ingame .ovl,body.ingame .retcap,body.ingame .mebadge,body.ingame .tmr svg,body.ingame .tmr small,body.ingame .rslot),body.ingame #dq .players .ph>:not(b,body.ingame .pts,body.ingame .tmr){display:none!important}
+body.ingame #dq .players .pl :is(.bagw,body.ingame .g3l,body.ingame .ft,body.ingame .rsvh,body.ingame .ovl,body.ingame .retcap,body.ingame .mebadge,body.ingame .tmr svg,body.ingame .tmr small,body.ingame .rslot),body.ingame #dq .players .ph>:not(b,body.ingame .pts,body.ingame .tmr,body.ingame .pcw,body.ingame .av){display:none!important}
 body.ingame #dq .players .pl .pcn{padding:0!important;margin:0!important}
 body.ingame #dq .players .pl .ph{display:flex!important;align-items:center!important;gap:3px!important;margin:0!important;padding:0!important;height:25px!important;font:600 13px/1.1 system-ui!important}
+/* avatar tài khoản / cung hoàng đạo trong ô người chơi thu gọn: cỡ cố định 19px, không làm cao thêm hàng */
+body.ingame #dq .players .pl .ph>.pcw,body.ingame #dq .players .pl .ph>.av{flex:none!important;width:19px!important;height:19px!important;display:inline-flex!important}
+body.ingame #dq .players .pl .ph .pcw .av,body.ingame #dq .players .pl .ph .pcw img.pcf-i{width:19px!important;height:19px!important;min-width:19px!important;font-size:10px!important;line-height:19px!important}
+body.ingame #dq .players .pl .ph .pcw .pcb{width:10px!important;min-width:10px!important;right:-3px!important;bottom:-3px!important}
 body.ingame #dq .players .ph>b{flex:1;text-align:left}
 body.ingame #dq .players .pl .ph .tmr{position:static!important;width:auto!important;margin:0!important}
 body.ingame #dq .players .pl .ph .tms{font:600 11px system-ui!important;color:#ffe39c}

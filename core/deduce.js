@@ -52,6 +52,7 @@ const DD=(()=>{
   const av=(S,i,esc,over)=>{ const p=S.seats[i]; let txt=esc((p.name||'?').charAt(0).toUpperCase()), bg=col(S,i), emoji=false;
     try{
       if(!p.bot&&p.uid&&window.PBG&&PBG.pc) return PBG.pc.chip(p,{over,letter:'<span class="av" style="background:'+bg+'">'+txt+(over||'')+'</span>'});
+      if(p.bot&&!p.ai&&window.PBGbot&&PBGbot.url){ const bi=PBGbot.url(p.name); if(bi) return '<span class="av im"><img src="'+bi+'" alt="" decoding="async">'+(over||'')+'</span>'; }
       if(p.av&&!/^a:|^https?:/.test(p.av)){ txt=p.av; emoji=true; }
       else if(!p.bot&&window.PBG&&PBG.prof&&PBG.prof.avatar&&(p.me||(PBG.prof.pid&&p.pid===PBG.prof.pid)||(!p.pid))){ txt=PBG.prof.avatar; emoji=true; }
     }catch(e){}
