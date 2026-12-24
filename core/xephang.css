@@ -215,3 +215,15 @@
 body.view-rk .rail-btn.active:not([data-open-page]){background:none;color:inherit}
 body.view-rk .rail-btn.active:not([data-open-page])::before{display:none}
 body.view-rk .rail-btn[data-open-page="rk"]{background:#FFF1E2;color:var(--orange-d)}
+/* bảng xếp hạng Rank dài (100 người) */
+#rkPage .xh-rkl{margin-top:16px;padding:16px 14px 6px}
+#rkPage .xh-rkl .xh-sec-h{margin:0 0 6px}
+#rkPage .xh-tr{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 14px var(--body);color:var(--xh-mut);white-space:nowrap}
+#rkPage .xh-row .nm2{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+#rkPage .xh-row .nm2 b{font:600 15px/1.25 var(--body);color:var(--xh-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rkPage .xh-row .nm2 small{display:flex;align-items:center;gap:5px;font:500 14px/1.2 var(--body);color:var(--xh-mut);white-space:nowrap}
+#rkPage .xh-row .nm2 small img{width:20px;height:20px;object-fit:contain;flex:none}
+#rkPage .xh-rkl .xh-row{min-height:64px}
+#rkPage .xh-row.me .xh-tr{color:var(--xh-ink)}
+#rkPage .xh-row.t1 .no{color:#B8862B;font-weight:800}#rkPage .xh-row.t2 .no{color:#7C879B;font-weight:800}#rkPage .xh-row.t3 .no{color:#B4703C;font-weight:800}
+#rkPage .xh-jump{margin-top:16px;width:100%;max-width:420px;margin-inline:auto;position:relative}

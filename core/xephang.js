@@ -85,6 +85,28 @@
     const per = i<10?('Gồm 4 hạng IV, III, II, I — mỗi hạng '+M.PER[i]+' sao.'):i===10?('Một hạng duy nhất dài '+M.TA_STARS+' sao, vượt qua là lên Thánh Đế.'):'Bậc cao nhất của 1 Ván Board Game.';
     const lf=M.LOSSF[i], loss = lf===0?'Thua không mất sao.':lf===1?'Thua mất đủ sao.':('Thua mất '+({0.25:'1/4',0.5:'1/2',0.75:'3/4'}[lf]||fnum(lf))+' sao.');
     return '<img src="'+ROOT+'rank/'+t.bi+'.webp" alt=""><div><b>'+esc(t.name)+' · Bậc '+t.k+'/12</b><p>'+cond+'</p><p>'+per+' '+loss+'</p></div>'; }
+  let rkB=null, rkAt=0, rkBusy=false; const RK_MAX=100;   // bảng xếp hạng Rank (toàn bộ người chơi, xếp theo số sao)
+  async function loadRk(){ const p=PB(), pr=PR(); if(rkBusy||!p||!p.user||!p.db||!pr||!p.prof) return; if(rkB&&Date.now()-rkAt<60000) return;
+    rkBusy=true; const rows=[]; let err=false;
+    try{ const qs=await p.db.collection('users').orderBy('prog.rp','desc').limit(RK_MAX).get();
+      qs.forEach(d=>{ const u=d.data()||{}, g=u.prog||{}; if((+g.rp||0)>0) rows.push({uid:d.id,name:u.name||'Người chơi',av:u.avatar,prog:g,rp:+g.rp||0}); }); }catch(e){ err=true; }
+    const g=pr.G(), mine=Math.max(0,+g.rp||0), fetched=rows.length; let inList=false;
+    rows.forEach(r=>{ if(r.uid===p.user.uid){ inList=true; r.rp=mine; r.prog=g; r.name=(p.prof&&p.prof.name)||r.name; r.av=(p.prof&&p.prof.avatar)||r.av; } });
+    if(!inList) rows.push({uid:p.user.uid,name:(p.prof&&p.prof.name)||'Bạn',av:p.prof&&p.prof.avatar,prog:g,rp:mine});
+    rows.sort((a,b)=>b.rp-a.rp);
+    rkB={rows, me:p.user.uid, exact:inList||fetched<RK_MAX, err}; rkAt=Date.now(); rkBusy=false; draw(); }
+  function rkPos(){ if(!rkB) return null; const i=rkB.rows.findIndex(r=>r.uid===rkB.me); if(i<0) return null; return rkB.exact?('#'+(i+1)):(RK_MAX+'+'); }
+  function rkRow(r,no,meUid){ const pr=PR(); let T=null; try{ T=pr.rtier(r.prog); }catch(e){}
+    return '<div class="xh-row'+(r.uid===meUid?' me':'')+(no<=3?' t'+no:'')+'"'+(r.uid===meUid?' id="xhRkMe"':'')+'><span class="no">'+no+'</span>'+avHTML(r.av)
+      +'<span class="nm2"><b>'+esc(r.name)+(r.uid===meUid?' (bạn)':'')+'</b>'+(T?'<small><img src="'+esc(T.badge)+'" alt="" loading="lazy">'+esc(T.full)+'</small>':'')+'</span>'
+      +'<span class="xh-tr">'+fnum(r.rp)+' sao</span></div>'; }
+  function rkListHTML(){
+    if(!rkB) return '<section class="xh-card xh-list xh-rkl" id="xhRkList"><div class="xh-sec-h">Bảng xếp hạng Rank<small>Đang tải…</small></div></section>';
+    const R=rkB.rows, i=R.findIndex(r=>r.uid===rkB.me); let body='';
+    if(rkB.exact) body=R.map((r,k)=>rkRow(r,k+1,rkB.me)).join('');
+    else { body=R.filter(r=>r.uid!==rkB.me).slice(0,RK_MAX).map((r,k)=>rkRow(r,k+1,rkB.me)).join(''); if(i>=0) body+='<div class="xh-gap">•••</div>'+rkRow(R[i],RK_MAX+'+',rkB.me); }
+    return '<section class="xh-card xh-list xh-rkl" id="xhRkList"><div class="xh-sec-h">Bảng xếp hạng Rank<small>'+(R.length>1?('Xếp theo số sao · '+(rkB.exact?R.length:RK_MAX+'+')+' người'):'Xếp theo số sao')+'</small></div>'
+      +body+(rkB.err?'<p class="xh-foot">Không tải được bảng từ máy chủ.</p>':'')+'</section>'; }
   function meHTML(){
     const p=PB(), pr=PR();
     if(!p||!p.user) return loginHTML('Đăng nhập để xem hạng của bạn','Mỗi ván thắng giúp bạn leo qua 12 bậc Rank, từ Đồng đến Thánh Đế.');
@@ -108,11 +130,12 @@
     return '<section class="xh-card xh-road"><div class="xh-sec-h">Lộ trình 12 bậc<small>Bấm huy hiệu để xem điều kiện</small></div>'+lad+'<div class="xh-det" id="xhDet">'+tierDetail(sel)+'</div></section>'
       +'<div class="xh-cols"><div class="xh-colL">'
       +'<section class="xh-card xh-hero" style="--xh-tc:'+esc(T.col)+'"><img class="xh-hero-bd" src="'+esc(T.badge)+'" alt="Huy hiệu '+esc(T.full)+'" width="156" height="156">'
-        +'<h3 class="xh-hero-nm">'+esc(T.full)+'</h3><div class="xh-hero-sub">Bậc '+T.k+'/12 · '+fnum(T.rp)+' sao tích lũy</div>'+prog+esBar+'</section>'
+        +'<h3 class="xh-hero-nm">'+esc(T.full)+'</h3><div class="xh-hero-sub">Bậc '+T.k+'/12 · '+fnum(T.rp)+' sao tích lũy</div>'+prog+esBar+(rkPos()?'<button type="button" class="xh-my-tier xh-jump" data-xhjump><span>Hạng <b>'+rkPos()+'</b> trên bảng Rank</span><i>Xem ›</i></button>':'')+'</section>'
       +'<section class="xh-card xh-nums"><div class="xh-my-c"><small>Ván thắng</small><b>'+(rk.w||0)+'</b></div><div class="xh-my-c"><small>Ván thua</small><b>'+(rk.l||0)+'</b></div><div class="xh-my-c"><small>Tỉ lệ thắng</small><b>'+(((rk.w||0)+(rk.l||0))?Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'%':'—')+'</b></div></section>'
       +'</div><div class="xh-colR">'
       +(guide?'<details class="xh-card xh-more"><summary>Cách tính sao và lên Rank</summary><div class="xh-more-b">'+guide+'</div></details>':'')
-      +'</div></div>'; }
+      +'</div></div>'
+      +rkListHTML(); }
   function loginHTML(h,sub){ return '<div class="xh-card xh-empty"><b>'+h+'</b>'+sub+'<div style="margin-top:14px"><button type="button" class="xh-btn pri" data-xhlogin>Đăng nhập</button></div></div>'; }
 
   /* ---------- bảng phần thưởng ---------- */
@@ -133,17 +156,18 @@
     host.innerHTML='<div class="xh-wrap"><div class="xh-head"><button class="xh-back" id="rkBack" type="button">'+IC.back+' Trang chủ</button><h2 class="xh-h1">Xếp hạng</h2></div>'
       +'<div class="xh-tabs" role="tablist"><button type="button" class="xh-tab" role="tab" data-xhtab="me" id="xhTabMe">'+IC.me+'Hạng của tôi</button><button type="button" class="xh-tab" role="tab" data-xhtab="wk" id="xhTabWk">'+IC.wk+'BXH tuần</button></div>'
       +'<div class="xh-pane" id="xhMe" role="tabpanel" aria-labelledby="xhTabMe"></div><div class="xh-pane" id="xhWk" role="tabpanel" aria-labelledby="xhTabWk"></div></div>';
-    host.addEventListener('click',e=>{ const t=e.target.closest('[data-xhtab],[data-xhgo],[data-xht],[data-xhprize],[data-xhlogin],#rkBack'); if(!t) return;
+    host.addEventListener('click',e=>{ const t=e.target.closest('[data-xhtab],[data-xhgo],[data-xht],[data-xhprize],[data-xhjump],[data-xhlogin],#rkBack'); if(!t) return;
       if(t.id==='rkBack'){ if(window.XH.onBack) window.XH.onBack(); return; }
       if(t.dataset.xhtab||t.dataset.xhgo){ show(t.dataset.xhtab||t.dataset.xhgo,true); return; }
       if(t.dataset.xht!=null){ sel=+t.dataset.xht; const l=$('xhLad'); if(l&&l.scrollWidth>l.clientWidth){ try{ l.scrollTo({left:Math.max(0,t.offsetLeft+t.offsetWidth/2-l.clientWidth/2),behavior:'smooth'}); }catch(e){} } host.querySelectorAll('.xh-t').forEach(b=>b.classList.toggle('sel',+b.dataset.xht===sel)); const d=$('xhDet'); if(d) d.innerHTML=tierDetail(sel); return; }
       if(t.dataset.xhprize!=null){ sheet(+t.dataset.xhprize||0); return; }
+      if(t.dataset.xhjump!=null){ const m=$('xhRkMe')||$('xhRkList'); if(m){ const st=parseFloat(getComputedStyle(host).getPropertyValue('--xh-stick'))||0, y=m.getBoundingClientRect().top+window.scrollY-st-90; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } return; }
       if(t.dataset.xhlogin!=null){ const p=PB(); if(p&&p.login) p.login(); } });
     try{ const q=()=>{ const m=document.querySelector('.mb-top'); let h=0; if(m){ const cs=getComputedStyle(m); if(cs.display!=='none'&&(cs.position==='sticky'||cs.position==='fixed')) h=m.offsetHeight; } host.style.setProperty('--xh-stick',h+'px'); }; q(); addEventListener('resize',q); }catch(e){} }
   let sig='';
   function draw(force){ const me=$('xhMe'), wk=$('xhWk'); if(!me||!wk) return;
     const p=PB(), pr=PR(); let g=null; try{ g=pr&&p.prof&&pr.G(); }catch(e){}
-    const s=[tab,p&&p.user?p.user.uid:'-',pr?1:0,g?[g.rp,g.wes,g.wk,g.rk&&g.rk.es,g.rk&&g.rk.w,g.rk&&g.rk.l].join(','):'',boardAt,sel].join('|');
+    const s=[tab,p&&p.user?p.user.uid:'-',pr?1:0,g?[g.rp,g.wes,g.wk,g.rk&&g.rk.es,g.rk&&g.rk.w,g.rk&&g.rk.l].join(','):'',boardAt,rkAt,sel].join('|');
     if(!force&&s===sig) return; sig=s;
     if(tab==='me'){ const o=$('xhLad'), keep=o?o.scrollLeft:0; me.innerHTML=meHTML(); ladFix(keep); } else wk.innerHTML=weekHTML(); }
   /* đặt vị trí cuộn của dải Rank: lần đầu đưa bậc hiện tại ra giữa (không sát mép), các lần sau giữ nguyên; chạy hiệu ứng khi thăng bậc */
@@ -158,10 +182,10 @@
     $('xhTabMe').classList.toggle('on',tab==='me'); $('xhTabWk').classList.toggle('on',tab==='wk'); $('xhTabMe').setAttribute('aria-selected',tab==='me'); $('xhTabWk').setAttribute('aria-selected',tab==='wk');
     $('xhMe').classList.toggle('on',tab==='me'); $('xhWk').classList.toggle('on',tab==='wk');
     if(push){ const h=tab==='wk'?'#giai-tuan':'#rank'; try{ if(location.hash!==h) history.replaceState(history.state,'',location.pathname+location.search+h); }catch(e){} }
-    draw(true); if(tab==='wk') load();
-    clearInterval(cdTm); cdTm=setInterval(()=>{ if(!document.body.classList.contains('view-rk')){ clearInterval(cdTm); return; } tick(); draw(); if(tab==='wk') load(); },1000*20); }
+    draw(true); if(tab==='wk') load(); else loadRk();
+    clearInterval(cdTm); cdTm=setInterval(()=>{ if(!document.body.classList.contains('view-rk')){ clearInterval(cdTm); return; } tick(); draw(); if(tab==='wk') load(); else loadRk(); },1000*20); }
   window.XH={ open:t=>show(t,false), refresh:()=>{ boardAt=0; draw(true); if(tab==='wk') load(); }, onBack:null };
   // dữ liệu tài khoản về trễ: vẽ lại khi có
-  let tries=0; const iv=setInterval(()=>{ if(++tries>40) clearInterval(iv); if(built&&document.body.classList.contains('view-rk')){ draw(); if(tab==='wk') load(); } },500);
-  window.addEventListener('pbg-auth',()=>{ board=null; boardAt=0; sig=''; setTimeout(()=>{ if(built) { draw(true); if(tab==='wk') load(); } },300); });
+  let tries=0; const iv=setInterval(()=>{ if(++tries>40) clearInterval(iv); if(built&&document.body.classList.contains('view-rk')){ draw(); if(tab==='wk') load(); else loadRk(); } },500);
+  window.addEventListener('pbg-auth',()=>{ board=null; boardAt=0; rkB=null; rkAt=0; sig=''; setTimeout(()=>{ if(built) { draw(true); if(tab==='wk') load(); } },300); });
 })();
