@@ -52,6 +52,44 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bao-cao-${{ matrix.may }}-${{ strategy.job-index }}', path: "tests/bao-cao\ntests/ket-qua", retention-days: 14 }
+  chan-doan-tam:
+    name: chan doan tam
+    # PR trong cùng repo đã chạy ở sự kiện push; chỉ chạy thêm cho PR từ repo khác
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        may: [iphone]
+        phan: [1/1]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git worktree add ../ban-cu "$BAN_CU" && echo "WEB_CU=$(cd ../ban-cu && pwd)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/firebase/emulators, key: emulator-13.35.1 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - name: Cài trình duyệt
+        working-directory: tests
+        run: npx playwright install --with-deps ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }}
+      - name: Chạy bài thử
+        working-directory: tests
+        run: |
+          node lib/chuan-bi.js
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "CD=1 npx playwright test zz-chan --workers=1 --project=iphone"
+      - name: Tóm tắt
+        if: always()
+        working-directory: tests
+        run: node lib/tom-tat.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'cd-${{ matrix.may }}-${{ strategy.job-index }}', path: "tests/bao-cao\ntests/ket-qua", retention-days: 14 }
   chung-minh:
     name: bài thử bắt được lỗi cũ
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
