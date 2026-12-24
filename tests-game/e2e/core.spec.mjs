@@ -33,11 +33,10 @@ for (const id of ['da-quy', 'poker', 'lat-7', 'bang']) test(`${id}: menu ba ch�
   page.setDefaultTimeout(10000); await page.setViewportSize({ width: 390, height: 844 }); await game.start(id, 'max'); await settle(page, 1500);
   const seen = l => l.filter({ visible: true }).first(), url = page.url(), snap = () => page.evaluate(() => [...document.querySelectorAll('button,[role=menuitem]')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(b).visibility !== 'hidden'; }).length);
   const n0 = await snap(); await seen(page.locator('#tb-menubtn,[aria-label="Tùy chọn"]')).click(); await page.waitForTimeout(400); const n1 = await snap(); expect(n1, 'menu phải hiện thêm nút').toBeGreaterThan(n0);
-  await page.mouse.click(190, 20); await page.waitForTimeout(400); expect(await snap(), 'bấm ra ngoài phải đóng menu').toBeLessThan(n1);
+  await page.mouse.click(...(id === 'da-quy' ? [195, 745] : [190, 20])); await page.waitForTimeout(400); expect(await snap(), 'bấm ra ngoài phải đóng menu').toBeLessThan(n1);
   await seen(page.locator('#tb-home,[aria-label="Rời phòng"]')).click(); await page.waitForTimeout(600); expect(page.url(), 'chưa xác nhận thì không được rời ván').toBe(url); await expect(page.locator('body')).toContainText(/Ở lại|Chơi tiếp|Hủy|Huỷ|Không/);
 });
-/* Service worker: chạy THẬT, giả một lần đưa bản mới lên. Khi máy thử quá tải, Chrome đôi khi giữ bản cũ ở trạng thái chờ rất lâu
-   (đã thấy khoảng 1/10 lần khi chạy song song, chưa thấy lần nào khi chạy một mình) nên cho thử lại; hỏng cả 3 lần mới là lỗi. */
+/* Service worker: chạy THẬT, giả một lần đưa bản mới lên */
 test.describe('bản mới', () => { test.describe.configure({ retries: 2 });
 test('đưa bản mới lên: người chơi không bị lẫn file cũ với file mới, mất mạng vẫn mở được', async ({ playwright }, info) => {
   /* Không dùng bộ chặn mạng của Playwright ở đây: nó làm service worker kẹt giả. Chặn mạng ngoài bằng cờ của trình duyệt. */
@@ -45,10 +44,10 @@ test('đưa bản mới lên: người chơi không bị lẫn file cũ với fi
   const srv = await serve(0, { override: f => { f = f.replaceAll('\\', '/'); if (/\.mp4$/.test(f)) return 'x'; if (!ver) return null; if (f === 'sw.js') return read('sw.js').replace(`const V = ${V}`, `const V = ${V + 1}`); return FILES.includes(f) ? read(f) + `\n;(window.__new=window.__new||[]).push("${f}");` : null; } });
   const lo = info.project.use.launchOptions, browser = await playwright.chromium.launch({ ...lo, args: [...lo.args, '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
   try {
-    const U = `http://localhost:${srv.address().port}`, page = await (await browser.newContext({ serviceWorkers: 'allow' })).newPage(), go = u => page.goto(U + u, { waitUntil: 'domcontentloaded' });
+    const U = `http://localhost:${srv.address().port}`, ctx = await browser.newContext({ serviceWorkers: 'allow' }); let page = await ctx.newPage(); const go = u => page.goto(U + u, { waitUntil: 'domcontentloaded' });
     const loadGame = async () => { await go('/games/da-quy/'); await page.waitForFunction(() => typeof DQUI !== 'undefined' && window.PBG); return page.evaluate(() => (window.__new || []).slice().sort()); };
     await go('/'); await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20000 }); expect(await loadGame()).toEqual([]); await page.waitForTimeout(1500);
-    ver = 1; await go('/'); await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)))), { timeout: 30000 }).toEqual(['pbg-v' + (V + 1)]);
+    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)))), { timeout: 30000 }).toEqual(['pbg-v' + (V + 1)]);
     expect(await loadGame(), 'phải nhận ĐỦ mọi file bản mới').toEqual([...FILES].sort()); await page.waitForTimeout(1500);
     await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); expect(await loadGame(), 'mất mạng: vẫn mở được bằng bản đã lưu').toEqual([...FILES].sort());
   } finally { await browser.close(); srv.closeAllConnections?.(); srv.close(); }

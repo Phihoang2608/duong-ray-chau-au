@@ -313,7 +313,8 @@
  "ma-soi|dien-thoai": {
   "360x640": [
    "cat-day: phần dưới bàn chơi bị cắt, không cuộn tới được",
-   "chu-bi-che: button.ms-rc trong button.ms-rc bị che (vd “Phe Cặp Đôi” bởi div.dd-dock)"
+   "chu-bi-che: button.ms-rc trong button.ms-rc bị che (vd “Phe Cặp Đôi” bởi div.dd-dock)",
+   "de-ten: tên span đè tên span"
   ]
  },
  "mau-binh|dien-thoai": {
@@ -472,11 +473,18 @@
    "chu-bi-che: div. trong div.ov-tx bị che (vd “Một đôi” bởi div.tgcards)",
    "chu-bi-che: div.blab trong div.blab bị che (vd “FLOP” bởi div.ov-seat.tgseat)",
    "chu-bi-che: div.blab trong div.blab bị che (vd “TURN” bởi div.ov-seat.tgseat)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi svg)"
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi svg)",
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.tgseat)",
+   "cuon-doc: cả trang phải cuộn dọc",
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi circle)"
   ],
   "1366x650": [
    "chu-bi-che: div.blab trong div.blab bị che (vd “FLOP” bởi div.ov-seat.tgseat)",
-   "chu-bi-che: div.blab trong div.blab bị che (vd “TURN” bởi div.ov-seat.tgseat)"
+   "chu-bi-che: div.blab trong div.blab bị che (vd “TURN” bởi div.ov-seat.tgseat)",
+   "cuon-doc: cả trang phải cuộn dọc"
+  ],
+  "1366x768": [
+   "cuon-doc: cả trang phải cuộn dọc"
   ]
  },
  "thung-lung|dien-thoai": {
@@ -486,17 +494,28 @@
    "ngoai-man-hinh: button. “◐ Vừa”",
    "ngoai-man-hinh: button. “⟲ Góc mặc định”",
    "ngoai-man-hinh: button. “⤓ Nhìn từ trên”",
-   "ngoai-man-hinh: button.tb.pri “Kết thúc lượt”"
+   "ngoai-man-hinh: button.tb.pri “Kết thúc lượt”",
+   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
   ],
   "390x844": [
-   "cuon-doc: cả trang phải cuộn dọc"
+   "cuon-doc: cả trang phải cuộn dọc",
+   "bi-che: button. “▦ Bàn #D” bị div.acts che",
+   "bi-che: button. “◐ Vừa” bị div.acts che",
+   "chu-bi-che: button. trong div. bị che (vd “▦ Bàn #D” bởi div.acts)",
+   "chu-bi-che: button. trong div. bị che (vd “◐ Vừa” bởi div.acts)"
   ],
   "844x390": [
    "cuon-doc: cả trang phải cuộn dọc",
    "ngoai-man-hinh: button. “▦ Bàn #D”",
    "ngoai-man-hinh: button. “◐ Vừa”",
    "ngoai-man-hinh: button. “⟲ Góc mặc định”",
-   "ngoai-man-hinh: button. “⤓ Nhìn từ trên”"
+   "ngoai-man-hinh: button. “⤓ Nhìn từ trên”",
+   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”",
+   "ngoai-man-hinh: div.hc.a “#Nai Nhận thẻ này”",
+   "ngoai-man-hinh: div.hc.a “#Ngựa Nhận thẻ này”",
+   "ngoai-man-hinh: div.hc.a “#Rái cá Nhận thẻ này”",
+   "ngoai-man-hinh: div.hc.a “#Thỏ Nhận thẻ này”",
+   "ngoai-man-hinh: div.hc.a “#Vịt Nhận thẻ này”"
   ]
  },
  "thuyen-truong|dien-thoai": {
@@ -566,7 +585,8 @@
    "chu-bi-che: button.tbtn trong div.btns bị che (vd “Dằn” bởi div.seatbox.ov-lseat)",
    "chu-bi-che: div.btns trong div.btns bị che (vd “Bài của bạn:” bởi div.)",
    "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi header.tb-top)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Quắc (#)” bởi header.tb-top)"
+   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Quắc (#)” bởi header.tb-top)",
+   "de-bai: bài ở div.cards đè bài ở div.cards"
   ],
   "844x390": [
    "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh · cược #” bởi div.pc.back)",

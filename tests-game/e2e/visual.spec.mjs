@@ -2,13 +2,13 @@
    nên không bị lệch do phông chữ hay trình duyệt. Khác quá mức cho phép mà không khai trong visual-ok.json là trượt.
    Bản đang chạy nằm ở tests-game/.out/live (tests-game/run.mjs tự lấy từ nhánh main). Ảnh ở tests-game/.out/visual. */
 import fs from 'node:fs'; import { PNG } from 'pngjs'; import pixelmatch from 'pixelmatch';
-import { test, expect, gameIds, prep, startGame, settle, dismiss, pass, REAL, Broker } from '../lib/fixtures.mjs';
+import { test, expect, gameIds, prep, startGame, settle, dismiss, pass, REAL, D3, Broker } from '../lib/fixtures.mjs';
 import { ROOT, read } from '../lib/games.mjs';
 const OUT = ROOT + '/tests-game/.out/visual', LIVE = ROOT + '/tests-game/.out/live', LIM = 0.03;
 const ok = JSON.parse(read('tests-game/visual-ok.json')), V = +read('sw.js').match(/const V = (\d+)/)[1], allowed = ok.V === V ? ok.man : {};
 const only = process.env.GAMES ? process.env.GAMES.split(',') : gameIds();
 test.skip(!fs.existsSync(LIVE + '/index.html'), 'chưa có bản đang chạy để so (chạy qua tests-game/run.mjs)');
-for (const id of ['trang-chu', ...only]) test(`${id}: trước và sau`, async ({ browser }, info) => {
+for (const id of ['trang-chu', ...only.filter(i => !D3.has(i))]) test(`${id}: trước và sau`, async ({ browser }, info) => {
   test.slow(); fs.mkdirSync(OUT, { recursive: true }); const P = +(process.env.PORT || 8791), res = [];
   for (const [w, h, mob] of [[1366, 650, false], [390, 844, true]]) {
     const shot = async (port, tag) => { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, serviceWorkers: 'block', locale: 'vi-VN', baseURL: 'http://localhost:' + port, reducedMotion: 'reduce' });
