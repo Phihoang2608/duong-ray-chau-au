@@ -7,6 +7,8 @@ Trước khi báo hoàn thành BẤT KỲ thay đổi nào — sửa luật, th�
 
 Không báo xong nếu còn lỗi nghiêm trọng hoặc chưa chạy checklist. Không đổi luật chơi / làm mất chức năng cũ khi chỉ được yêu cầu sửa giao diện hay hiệu năng.
 
+KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (header: Home trái · tên GIỮA bằng flex không `position:absolute` · ba chấm phải · dãy thứ tự xuống hàng 2; chỉ MỘT thanh thứ tự; banner dưới header; ẩn bong bóng chat cam khi chơi). Kiểm bằng `python3 .claude/skills/1vanbg-stability/check_overlap.py <game> <số máy> <rộng> <cao>` — phải "SẠCH".
+
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.

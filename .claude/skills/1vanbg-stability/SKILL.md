@@ -51,7 +51,7 @@ Trước khi báo xong, kiểm tra và tự trả lời được từng mục:
 - [ ] Giao diện không giật, không nhảy bố cục khi chuyển lượt / đổi điểm / rút bài.
 - [ ] Các nút bấm có phản hồi (click/tap chạy đúng).
 - [ ] Điện thoại DỌC, điện thoại NGANG và máy tính — chụp ảnh cả ba (`page.screenshot`), KHÔNG cuộn toàn trang.
-- [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè.
+- [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè. Chạy `check_overlap.py` (mục 6) → phải "SẠCH".
 - [ ] Chuyển lượt, cập nhật điểm/tài nguyên hiển thị đúng.
 - [ ] Chơi với máy và (nếu đổi phần liên quan) multiplayer đều chạy.
 - [ ] Quan sát màn hình khi KHÔNG có hành động ~60s (hoặc mô phỏng tick) — phải đứng yên.
@@ -67,7 +67,25 @@ Chụp ảnh thật là bắt buộc (chủ web yêu cầu: "làm gì cũng ph�
 - Màu rank theo bậc nhưng phải đủ tương phản; không dùng chữ vàng nhạt trên nền trắng.
 - Tiền hiển thị có dấu phân cách hàng nghìn (1.479), không viết tắt k/M, không tràn.
 
-## 6. Triển khai an toàn
+## 6. Không chồng lớp (overlap) — BẮT BUỘC
+Không phần tử nào được ĐÈ lên phần tử khác ngoài ý muốn, trên cả điện thoại dọc/ngang lẫn máy tính, với MỌI số người chơi (tối thiểu đến tối đa).
+- Thanh trên (header): Home bên trái · tên trò ở GIỮA bằng flex (KHÔNG căn giữa bằng `position:absolute` đè lên thành phần khác) · ba chấm bên phải · dãy thứ tự người chơi xuống HÀNG 2 khi hẹp. Cho `.tb-top` được `flex-wrap:wrap`, tên dài cắt bằng `…`.
+- Chỉ hiển thị MỘT thanh thứ tự lượt chơi (dùng `#nv-ord` dùng chung). Không vẽ thêm thanh thứ tự riêng của game.
+- Thông báo/pha (banner) đặt NGAY DƯỚI header (lấy `.tb-top` `getBoundingClientRect().bottom`), không đè tên trò, không che bàn.
+- Bong bóng Messenger cam nổi (`#msr-bub`) ẩn hẳn khi đang chơi (`body.ingame`); chat phòng nằm trong menu ba chấm.
+- Nút nổi, chip, badge không chồng lên chữ hay nút khác; chừa khoảng cách, dùng `gap`, không dùng lề âm gây đè.
+
+Kiểm thử tự động bằng script kèm theo: `check_overlap.py`.
+```
+cd <repo> && python3 -m http.server 8790
+python3 .claude/skills/1vanbg-stability/check_overlap.py <game_id> <số máy> <rộng> <cao>
+# vd: lat-7 ở điện thoại dọc, nhiều mức người chơi:
+python3 .claude/skills/1vanbg-stability/check_overlap.py lat-7 4 360 640
+python3 .claude/skills/1vanbg-stability/check_overlap.py lat-7 8 360 640
+```
+Script báo "SẠCH" khi không có chồng lớp THẬT (đã bỏ qua cặp cha-con và chữ bị `overflow:hidden` cắt), không tràn ngang, không cuộn toàn trang, không lỗi JS. Nếu báo "LỖI" kèm cặp "A ✖ B" thì phải sửa rồi chạy lại. Sửa `core/*.js` thì chạy script cho ÍT NHẤT một board game + một game bài + một game bàn cờ.
+
+## 7. Triển khai an toàn
 - Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
 - Đổi security rules Firebase thì phải hỏi chủ web trước.
 - Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới, rồi `git push origin main` và `git push -f origin main:gh-pages`. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
