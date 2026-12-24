@@ -624,7 +624,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungCanh, anhSangNen} from './canh/canh.js?v=1';
+import {dungCanh, anhSangNen} from './canh/canh.js?v=2';
 
 const NHA = await (await fetch('canh/nha.json')).json();      // nhà, tàn tích, cầu (đã tách khỏi trang cho nhẹ)
 const MS = 0.165;                       // mm -> đơn vị thế giới
@@ -810,7 +810,7 @@ Object.assign(sun.shadow.camera, {left: -60 * LS, right: 60 * LS, top: 46 * LS, 
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
 scene.add(sun);
 scene.environment = anhSangNen(renderer); scene.environmentIntensity = .4;
-const CANH = await dungCanh({scene, renderer, RIV, EXT, GY, LS, mobile: MOBILE});
+const CANH = await dungCanh({scene, renderer, RIV, EXT, GY, LS, clearings: CL, roads: EDGES, keeps: Object.values(KPS), mobile: MOBILE});
 
 /* ---------- hình khối cây cối, đá, hoa lá (gộp hình + tô màu đỉnh) ---------- */
 const nonIdx = g => { const r = g.index ? g.toNonIndexed() : g.clone(); r.deleteAttribute('uv'); return r; };
@@ -1364,7 +1364,7 @@ CL.forEach((c, i) => {
 
 /* ---------- lính 3D có xương: mô hình của Phi, mỗi con có bản gần (rõ mặt) và bản xa (nhẹ) ---------- */
 let CATSKIN = null, BIRDSKIN = null, FOXSKIN = null, TOKSKIN = null, VAGSKIN = null;
-const USC = 1.77 * 1.69 * 1.3 * 1.2;                              // cỡ quân trên bàn
+const USC = 3.14;                              // cỡ quân trên bàn
 const RIM = {value: .42};
 /* viền sáng quanh người để quân nổi khỏi nền rừng */
 function litUnit(mat, hex){
@@ -1669,7 +1669,7 @@ function svUpdate(){
 }
 function makeSprCat(key = 'cat'){
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
-  const T = sprTex(key), D = SPRD[key], H = LITE ? 8.8 : 5.6, W = H * D.w / D.h;
+  const T = sprTex(key), D = SPRD[key], H = LITE ? 6.0 : 4.3, W = H * D.w / D.h;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: T[0], transparent: true, depthWrite: false}));
   s.center.set(.5, .5); s.scale.set(W, H, 1); s.position.y = H / 2; root.add(s);
   g.add(blobShadow(H * .3, H * .1, .25));
@@ -1704,7 +1704,7 @@ function sprCatStep(p, u, dt, moving){
 }
 function makeLitePawn(fac){
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
-  const spr = liteSprite(liteImgTex('u_' + fac, FAC[fac].css, IMG.av && IMG.av[fac]), 9.4, 4.7); root.add(spr);
+  const spr = liteSprite(liteImgTex('u_' + fac, FAC[fac].css, IMG.av && IMG.av[fac]), 6.2, 3.1); root.add(spr);
   const dm = () => new THREE.Group();
   g.userData = {root, lite: true, spr, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
   return g;
@@ -1839,13 +1839,13 @@ function relayout(cid){
     return;
   }
   /* bản 3D: mỗi phe hiện tối đa vài quân cho rõ (con số bên cạnh ghi đủ), đứng phía gần người xem, quay mặt ra */
-  const az = viewAz(), fx = Math.sin(az), fz = Math.cos(az), rx = fz, rz = -fx, n = gs.length, cap = n >= 3 ? 1 : n === 2 ? 2 : 3;
+  const az = viewAz(), n = gs.length, cap = n >= 3 ? 1 : n === 2 ? 2 : 3;
   gs.forEach((f, gi) => {
-    const arr = W[f], k = Math.min(cap, arr.length), cx = (gi - (n - 1) / 2) * (n >= 3 ? 4.9 : 6.8), tight = n >= 2;
-    const spots = {1: [[0, .5]], 2: tight ? [[-1.25, 1.2], [1.25, -.7]] : [[-2.1, .5], [2.1, .5]], 3: [[0, 1.7], [-3.5, 0], [3.5, 0]]}[k] || [[0, .5]];
+    const arr = W[f], k = Math.min(cap, arr.length), cx = (gi - (n - 1) / 2) * (n >= 3 ? 4.1 : 5.6), tight = n >= 2;
+    const spots = {1: [[0, .5]], 2: tight ? [[-1.25, 1.2], [1.25, -.7]] : [[-2.1, .5], [2.1, .5]], 3: [[0, 1.1], [-3.1, 0], [3.1, 0]]}[k] || [[0, .5]];
     arr.forEach((m, i) => {
-      const u = m.userData, on = i < k, sp = spots[Math.min(i, k - 1)], ox = cx + sp[0], oz = c.R * .26 + sp[1];
-      const t = new THREE.Vector3(c.x + rx * ox + fx * oz, GY, c.z + rz * ox + fz * oz); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = !on;
+      const u = m.userData, on = i < k, sp = spots[Math.min(i, k - 1)], ox = cx + sp[0], oz = c.R * .39 + sp[1];
+      const t = new THREE.Vector3(c.x + ox, GY, c.z + oz); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = !on;
       const via = u.via; u.via = null;
       if (u.snap){ u.snap = false; m.visible = on; m.position.copy(t); u.faceTgt = u.face; return; }
       if (!on){ if (via || m.position.distanceTo(t) > 6){ m.visible = false; } m.position.copy(t); m.visible = false; for (let q = tweens.length - 1; q >= 0; q--) if (tweens[q].obj === m && tweens[q].kind === 'move') tweens.splice(q, 1); return; }
@@ -1936,10 +1936,21 @@ function showBaseSup(suit){
   const g = makeWoodBase('base_' + suit); g.position.copy(supBasePos(suit)); g.scale.setScalar(BSC * .62); scene.add(g); baseSup[suit] = g; dropIn(g);
 }
 function hideBaseSup(suit){ const g = baseSup[suit]; if (g){ delete baseSup[suit]; shrinkOut(g, () => scene.remove(g)); } }
+// High contrast foundations belong to the building, including during removal.
+const foundationGeo = new THREE.RingGeometry(1.78,2.09,32).rotateX(-Math.PI/2);
+const foundations = new Map();
+function markBuilding(g,fac){
+  if (!foundations.has(fac)) foundations.set(fac,new THREE.MeshBasicMaterial({
+    color:FAC[fac].css, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3
+  }));
+  const base=new THREE.Mesh(foundationGeo,foundations.get(fac));
+  base.position.y=.12;
+  g.add(base);
+}
 function vBuild(cid, i, type, fac){
   if (fac === 'wood') hideBaseSup(type.slice(5));
   const g = fac === 'wood' ? makeWoodBase(type) : makeBuilding(fac, BTYPE[fac][type].m);
-  g.position.copy(slotPos(cid, i)); g.scale.setScalar(BSC); if (fac === 'wood') g.userData.bsuit = type.slice(5); scene.add(g); vis.s[cid][i] = g; setSlotMark(cid, i, false);
+  g.position.copy(slotPos(cid, i)); g.scale.setScalar(LITE ? BSC : BSC * 1.12); if(!LITE) markBuilding(g,fac); if (fac === 'wood') g.userData.bsuit = type.slice(5); scene.add(g); vis.s[cid][i] = g; setSlotMark(cid, i, false);
   dropIn(g);
   setTimeout(() => { try { const p = g.position; [0xffe08a, 0xff8a3a, 0xffffff, 0x7fd66a].forEach(c => burst(p.x, GY + 1.6, p.z, c, 12, 4.2, 5.5, 1)); shock(p.x, GY + .3, p.z, 0xffd36b, 2.8); } catch (e){} }, 550);
 }
@@ -3779,7 +3790,7 @@ function renderPanel(){
     WF.filter(x => S.order.includes(x)).forEach(x => { h += `<div class="row"><span>Lính ${FAC[x].short}</span><span>${c.w[x]}</span></div>`; });
     if (S.order.includes('vag')) h += `<div class="row"><span>Lãng khách</span><span>${S.vag.at === S.sel ? 'Có mặt' : '—'}</span></div>`;
     const bl = c.slots.filter(Boolean).map(s => BNAME[s.fac][s.type]); if (c.keep) bl.unshift('Pháo đài Mèo'); if (c.sym) bl.push('Cảm tình Liên minh');
-    h += `<div class="muted">${bl.join(', ') || 'Chưa có công trình'}${d.ruinAt && !c.looted ? ' · Có tàn tích' : ''}${c.quest ? ' · Nhiệm vụ đã xong' : ''}</div><div>`;
+    h += `<div style="font-weight:700;opacity:1">${bl.join(', ') || 'Chưa có công trình'}${d.ruinAt && !c.looted ? ' · Có tàn tích' : ''}${c.quest ? ' · Nhiệm vụ đã xong' : ''}</div><div>`;
     if (ks.includes('move')) h += btn('move', f === 'vag' ? (ph === 'morning' ? 'Trượt (miễn phí)' : 'Di chuyển (dùng Giày)') : 'Di chuyển', off(f === 'vag' ? (S.vag.at === S.sel ? (ph === 'morning' ? (S.slip ? '' : 'Đã trượt rồi') : (noAct('move') || (vReady('boots') || S.fm > 0 ? '' : 'Hết Giày chưa dùng'))) : 'Lãng khách không ở đây') : (noAct('move') || (own > 0 ? '' : 'Không có quân ở đây'))));
     if (ks.includes('attack')) FOES(f).forEach(e => { if (here(S.sel, e)) h += btn('attack:' + e, `Tấn công ${FAC[e].short}`, off(canAttack(S.sel, e) ? '' : (noAct('attack') || 'Không thể tấn công'))); });
     h += `</div>`;
@@ -3957,7 +3968,7 @@ function cntUpd(){
 const _cv = new THREE.Vector3();
 function cntPos(){
   if (!cntList.length) return; const w = innerWidth, h = innerHeight;
-  const _ca = LITE ? 0 : viewAz(), _ck = LITE ? .62 : 1.02;
+  const _ca = LITE ? 0 : viewAz(), _ck = LITE ? .72 : .91;
   cntList.forEach(({d, cid}) => { _cv.set(CL[cid].x + Math.sin(_ca) * CL[cid].R * _ck, GY, CL[cid].z + Math.cos(_ca) * CL[cid].R * _ck).project(camera); if (_cv.z > 1){ d.style.display = 'none'; return; } d.style.display = ''; d.style.left = ((_cv.x + 1) / 2 * w) + 'px'; d.style.top = ((1 - _cv.y) / 2 * h) + 'px'; });
 }
 function mvBarUpd(){
@@ -4041,7 +4052,7 @@ const FIT = {d: 100, tg: new THREE.Vector3(0, 0, 4), dir: new THREE.Vector3(0, .
 function insets(){ const W = innerWidth, H = innerHeight, land = W > H, low = H < 480; return land ? {l: low ? 14 : 40, r: low ? 116 : 162, t: low ? 38 : W <= 1100 ? 100 : 56, b: low ? 56 : Math.max(88, Math.min(112, H * .15))} : {l: 8, r: 8, t: 92, b: 214}; }
 function calcFit(){
   const kp = vis && vis.keep && vis.keep.position, key = [innerWidth, innerHeight, LITE, kp ? kp.x.toFixed(0) + '_' + kp.z.toFixed(0) : ''].join(); if (FIT.key === key) return; FIT.key = key;
-  const port = innerWidth < innerHeight, tl = LITE ? [.995, .1] : [.745, .667], W = innerWidth, H = innerHeight, I = insets();
+  const port = innerWidth < innerHeight, tl = LITE ? [.995, .1] : [.86, .51], W = innerWidth, H = innerHeight, I = insets();
   FIT.dir.set(port ? tl[1] : 0, tl[0], port ? 0 : tl[1]).normalize();
   const cam = new THREE.PerspectiveCamera(camera.fov, W / H, .1, 1000), P = []; CL.forEach(c => { const R = c.R * 1.12; [[R, 0], [-R, 0], [0, R], [0, -R]].forEach(([x, z]) => P.push([c.x + x, GY, c.z + z])); P.push([c.x, GY + (LITE ? 0 : 5.5), c.z]); }); if (LITE){ if (kp) P.push([kp.x - 6, 0, kp.z - 12], [kp.x + 6, 0, kp.z - 12]); P.push([0, 0, 57]); } else if (kp) P.push([kp.x, GY + 13, kp.z], [kp.x - 5, GY + 4, kp.z], [kp.x + 5, GY + 4, kp.z]);
   const X0 = -1 + 2 * I.l / W, X1 = 1 - 2 * I.r / W, Y0 = -1 + 2 * I.b / H, Y1 = 1 - 2 * I.t / H, tg = new THREE.Vector3(0, 0, 4), v = new THREE.Vector3(), tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); let d = 110;
