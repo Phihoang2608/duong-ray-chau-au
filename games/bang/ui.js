@@ -192,7 +192,7 @@ const BGUI=(()=>{
   function eqChip(id,attr){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqc ${bad?'bad':''}" data-zc="${id}" ${attr||''} title="${TN(k)}: ${BG.TYPE[k].sh}">${A.icon(k,'')}${TN(k)}${g?' ('+g+')':''}</span>`; }
   function clock(S,api){ const left=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); return `<span class="tmr ${left<=10?'low':''}">${BGI.ic('clock')}<b class="tms">${left}</b><i>s</i></span>`; }
   const eqHas=(P,k)=>BG.eqK(P,k)!=null;
-  function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
+  function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span>${g?`<b class="er" title="Tầm bắn ${g}">${g}</b>`:''}<i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
   const WIDE=()=>innerWidth>=1100&&innerHeight>=600&&innerWidth/innerHeight>=1.45;
   /* ------- lưới ghế: không còn định vị tuyệt đối, mỗi ô một kích thước cố định ------- */
@@ -297,7 +297,10 @@ const BGUI=(()=>{
   function overlays(S,ME){ let h='';
     if(S.phase==='play'&&S.step==='kit'&&S.turn===ME&&S.kit){ h+=`<div class="bgov"><div class="box"><h3>Người Dò Đường</h3><p>Chọn ${S.kitKeep||2} lá để giữ, lá còn lại trả về chồng bài.</p><div class="cards">${S.kit.map(id=>A.card(id,kitPick.includes(id)?'pk':'','data-kit="'+id+'"')).join('')}</div><button class="bgbtn pri" data-a="kitok" ${kitPick.length===Math.min(S.kitKeep||2,S.kit.length)?'':'disabled'}>Giữ ${kitPick.length}/${S.kitKeep||2} lá</button></div></div>`; }
     if(S.phase==='play'&&S.step==='store'&&S.store){ const me=S.store.who===ME; const sk=S.evN+'|'+S.store.ids.length; if(me&&storeKey!==sk){ storeKey=sk; setTimeout(()=>{ BGS.bell&&BGS.bell(); BGS.spurs&&BGS.spurs(.25); try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(_){} },150); }
-      h+=`<div class="bgov ${me?'mine':''}" style="${me?'':'background:rgba(10,5,2,.25);pointer-events:none'}"><div class="box" style="pointer-events:auto"><h3>${BGI.ic('bag')} Chợ phiên</h3><p>${me?'<b class="yt">ĐẾN LƯỢT BẠN CHỌN!</b> Chạm 1 lá để lấy.':'<b>'+E(S.seats[S.store.who].name)+'</b> đang chọn…'}</p><div class="cards">${S.store.ids.map(id=>A.card(id,me?'':'no',me?'data-pick="'+id+'"':'')).join('')}</div></div></div>`; }
+      /* (24/12) chạm 1 lá = xem chức năng; bấm "Lấy lá này" mới lấy. Khung mô tả có chiều cao cố định nên bảng không nhảy. */
+      if(storeSel!=null&&!S.store.ids.includes(storeSel)) storeSel=null; if(!me) storeSel=null;
+      const sc=storeSel!=null?BG.TYPE[K(storeSel)]:null;
+      h+=`<div class="bgov ${me?'mine':''} bgstore" style="${me?'':'background:rgba(10,5,2,.25);pointer-events:none'}"><div class="box" style="pointer-events:auto"><h3>${BGI.ic('bag')} Chợ phiên</h3><p>${me?'<b class="yt">ĐẾN LƯỢT BẠN CHỌN!</b> Chạm 1 lá để xem chức năng.':'<b>'+E(S.seats[S.store.who].name)+'</b> đang chọn… Chạm lá để xem chức năng.'}</p><div class="cards">${S.store.ids.map(id=>A.card(id,(me?'':'no ')+(storeSel===id?'sel':''),me?'data-spick="'+id+'"':'data-zc="'+id+'"')).join('')}</div>${me?`<div class="sdesc">${sc?`<b>${sc.name}</b><span>${sc.sh}.</span>`:'<span class="hint">Chưa chọn lá nào.</span>'}</div><p class="sgo"><button class="bgbtn pri" data-spickok ${storeSel==null?'disabled':''}>Lấy lá này</button></p>`:''}</div></div>`; }
     if(mode==='tcard'&&tgtSeat!=null&&sel!=null){ const T=S.P[tgtSeat], k=K(sel);
       h+=`<div class="bgov"><div class="box"><h3>${k==='panic'?'Đe dọa':k==='rag'?'Bàn Tay Nhanh':'Quậy phá'} — ${E(S.seats[tgtSeat].name)}</h3><p>Chọn 1 lá ${k==='panic'?'để lấy về tay':'để bắt bỏ'}:</p><div class="opt">
         ${T.hand.length&&BG.canPlay(S,ME,sel,tgtSeat,'h')?`<div class="hb" data-tc="h">${A.back('')}<b>1 lá trên tay (ngẫu nhiên)</b></div>`:''}
@@ -316,7 +319,7 @@ const BGUI=(()=>{
     setTimeout(()=>document.addEventListener('pointerdown',off,true),120); }
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest||(!e.target.closest('#bgtip')&&!e.target.closest('.bghand [data-cid]'))) hideTip(); },true);
   /* ---------- màn giới thiệu nhân vật đầu ván ---------- */
-  let introKey='', introT0=0, storeKey='';
+  let introKey='', introT0=0, storeKey='', storeSel=null;
   function syncIntro(S,ME,api){ let ov=document.getElementById('bgintro'); const on=S.phase==='play'&&S.step==='pick';
     if(!on){ if(ov) ov.remove(); return; } const key=String(S.diceUntil); if(!ov||introKey!==key){ if(ov) ov.remove(); introKey=key; introT0=Date.now();
       ov=document.createElement('div'); ov.id='bgintro'; ov.innerHTML='<div class="ib"></div>'; document.body.appendChild(ov);
@@ -460,6 +463,8 @@ const BGUI=(()=>{
       return; }
     const src=e.target.closest('[data-src]'); if(src){ SND.pop(); const v=src.dataset.src; api.act({t:'src',src:v==='deck'||v==='disc'?v:+v}); return; }
     const kc=e.target.closest('[data-kit]'); if(kc){ const id=+kc.dataset.kit; if(kitPick.includes(id)) kitPick=kitPick.filter(x=>x!==id); else if(kitPick.length<2) kitPick.push(id); SND.pop(); rr(); return; }
+    const sp=e.target.closest('[data-spick]'); if(sp){ storeSel=+sp.dataset.spick; rr(); return; }
+    if(e.target.closest('[data-spickok]')){ if(storeSel!=null){ const id=storeSel; storeSel=null; api.act({t:'pick',id}); } return; }
     const pk=e.target.closest('[data-pick]'); if(pk){ api.act({t:'pick',id:+pk.dataset.pick}); return; }
     const tc=e.target.closest('[data-tc]'); if(tc&&sel!=null&&tgtSeat!=null){ const v=tc.dataset.tc; const id=sel, tg=tgtSeat; sel=null; mode=null; tgtSeat=null; api.act({t:'play',id,tg,tc:v==='h'?'h':+v}); return; }
     const tgEl=e.target.closest('[data-tg]'); if(tgEl&&sel!=null&&P){ const j=+tgEl.dataset.tg, k=K(sel);
