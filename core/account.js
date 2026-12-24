@@ -14,7 +14,7 @@
   const $=s=>document.querySelector(s);
   /* Trình duyệt bên trong Messenger/Zalo/Facebook/Instagram: Google không đăng nhập được ở đây (trang trắng) */
   const UA=navigator.userAgent||'';
-  const INAPP=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo|MicroMessenger|Line\/|Twitter|; wv\)/i.test(UA)||(/iPhone|iPad|iPod/.test(UA)&&!/Safari/.test(UA));
+  const INAPP=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo|MicroMessenger|Line\/|Twitter|; wv\)/i.test(UA)||(/iPhone|iPad|iPod/.test(UA)&&!/Safari/.test(UA)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches);
   const INAPP_NAME=/Messenger|FBAN|FBAV|FB_IAB/i.test(UA)?'Messenger':/Zalo/i.test(UA)?'Zalo':/Instagram/i.test(UA)?'Instagram':'ứng dụng này';
   const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   const ago=ms=>{ const m=Math.floor(ms/60000); if(m<1) return 'vừa vào'; if(m<60) return m+' phút'; const h=Math.floor(m/60); return h+' giờ '+(m%60)+' phút'; };
@@ -409,7 +409,7 @@
     const close=LOCK?'':'<button class="close" type="button" aria-label="Đóng">×</button>';
     const back=LOCK?`<a class="back" href="${ROOT}index.html">← Về trang chủ xem các game</a>`:'';
     if(!P.fbOK||!P.authKnown){ /* Firebase chưa tải xong: hiện chờ rồi TỰ chuyển sang form đăng nhập (hoặc tự đóng nếu máy đã nhớ tài khoản) */
-      const failed=()=>{ b.innerHTML=`${close}${logo}<h3>Chưa kết nối được</h3><p class="lead">Mạng đang yếu nên chưa tải được phần đăng nhập. Kiểm tra wifi/4G rồi thử lại nhé.</p><button class="main" type="button" data-retry>Thử lại</button>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin; b.querySelector('[data-retry]').onclick=()=>location.reload(); };
+      const failed=()=>{ b.innerHTML=`${close}${logo}<h3>Chưa kết nối được</h3><p class="lead">Chưa xác nhận được phiên đăng nhập. Kiểm tra mạng rồi thử lại. Nếu mở từ ứng dụng khác, hãy mở liên kết trong Safari.</p><button class="main" type="button" data-retry>Thử lại</button>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin; b.querySelector('[data-retry]').onclick=()=>location.reload(); };
       $('#pbg-login').classList.add('open');
       if(P.fbFail){ failed(); return; }
       b.innerHTML=`${close}${logo}<h3>Đang kết nối…</h3><p class="lead">Đợi một chút, khung đăng nhập sẽ tự hiện ra.</p><div class="lg-spin" aria-hidden="true"></div>${back}`; const c=b.querySelector('.close'); if(c) c.onclick=closeLogin;
@@ -436,30 +436,62 @@
     else body=`<h3>Chào mừng trở lại!</h3><p class="lead">${esc(msg||'Đăng nhập để chơi cùng bạn bè và lưu thành tích.')}</p>
       <form data-f novalidate><label class="fl">Email</label><input class="pbg-in" data-e type="email" placeholder="Nhập email của bạn" autocomplete="email">
       <label class="fl">Mật khẩu</label>${pwF('data-p','Nhập mật khẩu','current-password')}
-      <div class="rw"><label style="cursor:default">Máy này sẽ tự nhớ đăng nhập</label><button class="lnk" type="button" data-m="fg">Quên mật khẩu?</button></div>
+      <div class="rw"><label style="cursor:default">Phiên được lưu nếu trình duyệt cho phép</label><button class="lnk" type="button" data-m="fg">Quên mật khẩu?</button></div>
       <div class="err"></div><button class="main" type="submit">Đăng nhập</button></form>
       ${gbtn?'<div class="or">hoặc</div>'+gbtn:''}<p class="foot">Chưa có tài khoản? <button class="lnk" type="button" data-m="up">Đăng ký</button></p>`;
     b.innerHTML=close+'<div class="lg-main">'+logo+inapp+body.replace('@G@','@@G@@')+back+'</div><div class="lg-art" aria-hidden="true"><img src="'+ROOT+'brand/login-dao.jpg?v=1" alt=""><div class="lg-plate"><small>Đang chờ bạn tại</small><b>Đảo Khai Hoang</b><span>Xây nhà · Mở đường · Chiếm đảo</span></div></div>';
     b.innerHTML=b.innerHTML.replace('@@G@@',GICON);
     const q=x=>b.querySelector(x), err=(m,ok)=>{ const e=q('.err'); if(e){ e.textContent=m; e.classList.toggle('ok',!!ok); } };
-    const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ đăng nhập bị chặn hoặc đã đóng. Thử lại.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('.main'); if(m) m.disabled=false; };
+    const fe=e=>{ const c=(e&&e.code)||''; err(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')?'Sai email hoặc mật khẩu.':c.includes('email-already')?'Email này đã có tài khoản, hãy đăng nhập.':c.includes('weak-password')?'Mật khẩu cần ít nhất 6 ký tự.':c.includes('invalid-email')||c.includes('missing-email')?'Email chưa đúng.':c.includes('too-many')?'Thử sai nhiều lần, đợi một lát rồi thử lại.':c.includes('popup')?'Cửa sổ Google bị chặn hoặc đã đóng. Hãy mở trang trong Safari và cho phép cửa sổ bật lên, hoặc dùng email.':c.includes('unauthorized-domain')?'Tên miền này chưa được cho phép đăng nhập.':c.includes('network')?'Mất kết nối mạng, thử lại.':'Không đăng nhập được: '+(e&&e.message||c)); const m=q('[data-f] .main'); if(m) m.disabled=false; };
     const c=q('.close'); if(c) c.onclick=closeLogin;
     const ext=q('[data-ext]'); if(ext) ext.onclick=()=>{ const href=location.href; if(/Android/i.test(UA)){ location.href='intent://'+href.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; return; } try{ navigator.clipboard.writeText(href); }catch(e){} const m=q('.ext-msg'); if(m) m.textContent='Đã chép link. Hãy mở Safari và dán link vào thanh địa chỉ rồi đăng nhập.'; };
     b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>openLogin('',x.dataset.m));
     b.querySelectorAll('.show').forEach(x=>x.onclick=()=>{ const i=x.previousElementSibling; const h=i.type==='password'; i.type=h?'text':'password'; x.textContent=h?'Ẩn':'Hiện'; });
-    const rem=()=>{ ls.set('pbg-rem','1'); return P.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }; /* luôn nhớ đăng nhập trên máy này */
-    try{ const le=ls.get('pbg-last-email'), ei=q('[data-e]'); if(le&&ei&&mode!=='up') ei.value=le; }catch(e){}
-    const g=q('[data-g]'); if(g) g.onclick=()=>{ const pr=new firebase.auth.GoogleAuthProvider(); try{ const le=ls.get('pbg-last-email'); if(le) pr.setCustomParameters({login_hint:le}); }catch(e){} rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ if((e.code||'').includes('popup-blocked')) P.auth.signInWithRedirect(pr); else fe(e); }); };
-    const fb=null; if(fb) fb.onclick=()=>{ const pr=new firebase.auth.FacebookAuthProvider(); pr.addScope('public_profile'); rem().then(()=>P.auth.signInWithPopup(pr)).then(closeLogin).catch(e=>{ const c=e.code||''; if(c.includes('popup-blocked')) P.auth.signInWithRedirect(pr); else if(c.includes('account-exists')) err('Email này đã đăng nhập bằng Google hoặc mật khẩu. Hãy dùng cách cũ.'); else if(c.includes('operation-not-allowed')) err('Đăng nhập Facebook đang được cài đặt, bạn dùng Google hoặc email trước nhé.'); else fe(e); }); };
+    // Start Google in the tap itself, before any async storage work.
+    const form=q('[data-f]'), google=q('[data-g]');
+    const email=q('[data-e]');
+    if(mode!=='up') email.value=ls.get('pbg-last-email')||'';
+    function submitAuth(run,done){
+      if(form.dataset.busy) return;
+      form.dataset.busy='1';
+      const submit=form.querySelector('button[type=submit]');
+      submit.disabled=true;
+      if(google) google.disabled=true;
+      const finish=()=>{
+        clearTimeout(timer);
+        if(!form.isConnected||!form.dataset.busy) return false;
+        delete form.dataset.busy;
+        submit.disabled=false;
+        if(google) google.disabled=false;
+        return true;
+      };
+      const timer=setTimeout(()=>{
+        if(!form.isConnected||!form.dataset.busy) return;
+        err('Chưa nhận được phản hồi. Nếu đã đóng cửa sổ đăng nhập, hãy tải lại trang để thử lại.');
+        const retry=document.createElement('button');
+        retry.dataset.timeout='1'; retry.type='button'; retry.className='lnk'; retry.textContent='Tải lại trang';
+        retry.onclick=()=>location.reload(); form.appendChild(retry);
+        // Pending operations cannot be cancelled. Do not submit a second signup.
+        form.dataset.busy='pending';
+      },30000);
+      const fail=e=>{ if(finish()){ form.querySelector('[data-timeout]')?.remove(); fe(e); } };
+      try{ run().then(result=>{ if(finish()) done(result); }).catch(fail); }
+      catch(e){ fail(e); }
+    }
+    if(google) google.onclick=()=>submitAuth(()=>{
+      const pr=new firebase.auth.GoogleAuthProvider();
+      if(email.value.trim()) pr.setCustomParameters({login_hint:email.value.trim()});
+      return P.auth.signInWithPopup(pr);
+    },closeLogin);
     const v=k=>{ const i=q(k); return i?i.value.trim():''; }, pv=k=>{ const i=q(k); return i?i.value:''; };
-    q('[data-f]').onsubmit=e=>{ e.preventDefault(); err(''); const m=q('.main');
-      if(mode==='fg'){ if(!v('[data-e]')) return err('Nhập email của bạn.'); m.disabled=true; P.auth.sendPasswordResetEmail(v('[data-e]')).then(()=>{ m.disabled=false; err('Đã gửi link. Mở email và làm theo hướng dẫn.',true); }).catch(fe); return; }
+    q('[data-f]').onsubmit=e=>{ e.preventDefault(); if(form.dataset.busy) return; err('');
+      if(mode==='fg'){ if(!v('[data-e]')) return err('Nhập email của bạn.'); submitAuth(()=>P.auth.sendPasswordResetEmail(v('[data-e]')),()=>err('Đã gửi link. Mở email và làm theo hướng dẫn.',true)); return; }
       if(!v('[data-e]')) return err('Nhập email của bạn.'); if(!pv('[data-p]')) return err('Nhập mật khẩu.');
       if(mode==='up'){ if(!v('[data-n]')) return err('Đặt tên hiển thị cho bạn.'); if(pv('[data-p]').length<6) return err('Mật khẩu cần ít nhất 6 ký tự.'); if(pv('[data-p]')!==pv('[data-p2]')) return err('Hai mật khẩu chưa khớp.');
-        ls.set('pbg-signup-name',v('[data-n]').slice(0,18)); m.disabled=true; P.auth.createUserWithEmailAndPassword(v('[data-e]'),pv('[data-p]')).then(r=>{ try{ r.user.updateProfile({displayName:v('[data-n]')}); }catch(x){} closeLogin(); }).catch(fe); return; }
-      m.disabled=true; rem().then(()=>P.auth.signInWithEmailAndPassword(v('[data-e]'),pv('[data-p]'))).then(closeLogin).catch(fe); };
+        ls.set('pbg-signup-name',v('[data-n]').slice(0,18)); submitAuth(()=>P.auth.createUserWithEmailAndPassword(v('[data-e]'),pv('[data-p]')),r=>{ try{ r.user.updateProfile({displayName:v('[data-n]')}); }catch(x){} closeLogin(); }); return; }
+      submitAuth(()=>P.auth.signInWithEmailAndPassword(v('[data-e]'),pv('[data-p]')),closeLogin); };
     $('#pbg-login').classList.add('open'); setTimeout(()=>{ const i=q('[data-n]')||q('[data-e]'); if(i&&window.innerWidth>700) i.focus(); },60); }
-  function closeLogin(){ if(LOCK&&!P.user) return; $('#pbg-login').classList.remove('open'); }
+  function closeLogin(){ if(LOCK&&!P.user) return; if(!P.user) P.afterLogin=null; $('#pbg-login').classList.remove('open'); }
   P.need=function(cb,msg){ if(P.user){ cb&&cb(); return true; } P.afterLogin=cb||null; openLogin(msg||'Đăng nhập để vào chơi cùng mọi người.'); return false; };
   P.login=openLogin;
 
@@ -851,21 +883,62 @@
 
   /* ---------- khởi động ---------- */
   function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
-    P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId;
+    P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
     if(IS_GAME){ const m=location.pathname.match(/\/games\/([\w-]+)/); P.gameId=m?m[1]:null; }
+    const started=Date.now();
+    const recover=()=>{
+      if(P.authKnown||P.fbFail) return;
+      P.fbFail=true;
+      const gate=document.getElementById('pbg-gate');
+      if(gate&&!gate.querySelector('button')){
+        gate.querySelector('span').textContent='Chưa xác nhận được phiên đăng nhập.';
+        const retry=document.createElement('button'), home=document.createElement('a');
+        retry.type='button'; retry.className='pbg-b'; retry.textContent='Thử lại';
+        retry.onclick=()=>location.reload();
+        home.href=ROOT+'index.html'; home.textContent='Về trang chủ';
+        gate.append(retry,home);
+      }
+      window.dispatchEvent(new Event('pbg-auth'));
+    };
+    const watch=setTimeout(recover,12000);
+    function resume(){
+      if(document.hidden) return;
+      if(!P.authKnown){ if(Date.now()-started>=12000) recover(); return; }
+      if(IS_GAME&&!P.user&&!P.auth.currentUser&&!$('#pbg-login').classList.contains('open')){
+        LOCK=true; gated=true; openLogin('Đăng nhập để vào chơi.');
+      }
+      if(P.user&&P.auth.currentUser?.uid===P.user.uid){
+        if(IS_GAME) unGate();
+        if($('#pbg-login [data-f],#pbg-login [data-retry],#pbg-login .lg-spin')) closeLogin();
+      }
+    }
+    addEventListener('pageshow',resume);
+    document.addEventListener('visibilitychange',resume);
     const unGate=()=>{ const g=document.getElementById('pbg-gate'); if(g) g.remove(); document.body.classList.remove('pbg-locked'); LOCK=false; };
-    if(IS_GAME){ const g=document.createElement('div'); g.id='pbg-gate'; g.innerHTML=`<img src="${ROOT}brand/logo.webp" alt=""><span>Đang kiểm tra đăng nhập…</span>`; document.body.appendChild(g); document.body.classList.add('pbg-locked'); setTimeout(()=>{ if(!P.fbOK) unGate(); },12000); }
+    if(IS_GAME){ const g=document.createElement('div'); g.id='pbg-gate'; g.innerHTML=`<img src="${ROOT}brand/logo.webp" alt=""><span>Đang kiểm tra đăng nhập…</span>`; document.body.appendChild(g); document.body.classList.add('pbg-locked'); LOCK=true; }
     mqttStart();
-    load(BASE+'fbconfig.js').catch(()=>{}).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey){ unGate(); fab(); return; }
+    load(BASE+'fbconfig.js').catch(()=>{}).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey){ recover(); fab(); return; }
       return load(CDN+'firebase-app-compat.js').then(()=>Promise.all([load(CDN+'firebase-auth-compat.js'),load(CDN+'firebase-firestore-compat.js')])).then(()=>{
         firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
         /* Luôn giữ phiên đăng nhập trên máy — không bắt đăng nhập lại mỗi lần mở app PWA */
-        try{ P.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
-        P.auth.onAuthStateChanged(u=>{ P.user=u; P.authKnown=true; P.friends={}; try{ ls.set('pbg-uid',u?u.uid:''); if(u&&u.email) ls.set('pbg-last-email',u.email); window.dispatchEvent(new Event('pbg-auth')); }catch(e){} setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
-          if(!u){ P.prof=null; P.myId=ls.get('pbg-id'); republishId(); fab(); drawDr(); drawChat(); if(IS_GAME){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')) openLogin('Đăng nhập để vào chơi. Chỉ mất vài giây!'); } return; }
+        try{ P.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+          .then(()=>ls.set('pbg-rem','1'))
+          .catch(()=>{ ls.set('pbg-rem','0'); }); }catch(e){ ls.set('pbg-rem','0'); }
+        P.auth.onAuthStateChanged(u=>{
+          clearTimeout(watch);
+          P.fbFail=false;
+          P.user=u; P.authKnown=true; P.friends={}; try{ ls.set('pbg-uid',u?u.uid:''); if(u&&u.email) ls.set('pbg-last-email',u.email); window.dispatchEvent(new Event('pbg-auth')); }catch(e){} setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50); if(P.unsubF){ P.unsubF(); P.unsubF=null; }
+          if(!u){
+            if(IS_GAME){ LOCK=true; gated=true; }
+            const L=$('#pbg-login');
+            if((IS_GAME&&!L.classList.contains('open'))||(L.classList.contains('open')&&L.querySelector('[data-retry]'))) openLogin('Đăng nhập để vào chơi.');
+            P.prof=null; P.myId=ls.get('pbg-id')||guestId; republishId(); fab(); drawDr(); drawChat(); return;
+          }
+          if($('#pbg-login [data-f],#pbg-login [data-retry],#pbg-login .lg-spin')) closeLogin();
           if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=true; try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok) setTimeout(()=>location.reload(),300); } }
+          if(ls.get('pbg-rem')==='0') setTimeout(()=>{ if(P.user) note({html:'Trình duyệt có thể không lưu được phiên. Lần sau bạn có thể cần đăng nhập lại.'}); },800);
           if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
           uref(u.uid).get().then(d=>{ let pr=d.exists?d.data():null;
             if(!pr){ const nm=(ls.get('pbg-signup-name')||u.displayName||(u.email||'').split('@')[0]||'Người chơi').slice(0,18); ls.set('pbg-signup-name',''); pr={name:nm,nameLower:nm.toLowerCase(),avatar:'a:'+['meeple-xanh','meeple-hong','cao','ech','gautruc','gau'][Math.floor(Math.random()*6)],createdAt:Date.now(),stats:{games:0,wins:0,minutes:0}}; uref(u.uid).set(pr,{merge:true}); setTimeout(()=>note({av:pr.avatar,html:`Chào mừng <b>${esc(nm)}</b> đến với 1 Ván! Vào <b>Hồ sơ cá nhân</b> để đổi tên và ảnh đại diện.`,k:'sug'}),500); }
@@ -874,8 +947,8 @@
           P.myId=u.uid; republishId();
           setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
           P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.prog.refCheck(); }catch(e){} });
-        });
-      }).catch(()=>{ P.fbFail=true; try{ window.dispatchEvent(new Event('pbg-auth')); }catch(e){} unGate(); fab(); }); });
+        },recover);
+      }).catch(()=>{ recover(); fab(); }); });
   }
   let lastId=null;
   function republishId(){ if(lastId===P.myId) return; const old=lastId; lastId=P.myId; if(!P.mq) return; const c=P.mq; P.mq=null;
