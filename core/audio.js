@@ -172,7 +172,14 @@ const LIB=(()=>{
     const need=new Set(['win1','win2','win3','win4','lose1','lose2','pen1','pen2','rew1','rew2','rew3','rew4','ntf1','ntf2','turn1','turn2','mclk1','mclk2','swell1']);
     Object.values(MAP).forEach(a=>a.forEach(n=>need.add(n))); Object.keys(CUE).forEach(k=>CUE[k]().forEach(n=>need.add(n))); need.forEach(load); music(); }
     return r; };
-  document.addEventListener('visibilitychange',()=>vol());
+  /* ĐÁNH THỨC ÂM THANH khi quay lại tab: trình duyệt (nhất là di động) hay TREO AudioContext khi rời trang/đổi app
+     (thoát ra check tin nhắn rồi vào lại → mất tiếng). visibilitychange cũ chỉ chỉnh nhạc, KHÔNG resume context. */
+  function wake(){ try{ const c=SFX.ctx; if(c&&c.state==='suspended'){ c.resume().then(vol).catch(vol); return; } }catch(e){} vol(); }
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('focus',wake);
+  window.addEventListener('pageshow',wake);
+  /* mọi lần chạm/bấm sau khi quay lại cũng resume (một số trình duyệt chỉ cho resume khi có thao tác người dùng) — KHÔNG {once} để lần nào cũng chạy */
+  document.addEventListener('pointerdown',()=>{ try{ const c=SFX.ctx; if(c&&c.state==='suspended') c.resume().catch(()=>{}); }catch(e){} },true);
   return {play,vol,MAP,prof,buf,SET,state:()=>({music:!!mus,gain:mg?mg.gain.value:null})};
 })();
 
