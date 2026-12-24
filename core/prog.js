@@ -639,7 +639,7 @@
       c.innerHTML=`<img class="b" src="${T.badge}" alt=""><span class="l">${esc(T.full)}<small>${lpText(T)}</small></span><span class="pj-st ${g.pd===today()?'on':''}">${IC('i-fire',16)}${stShow(g)}</span><span class="pj-xu">${g.xu}</span>${S.claimed?'':'<i class="dot"></i>'}`; }
     const fb=document.getElementById('pbg-fab'); if(fb){ let x=fb.querySelector('.pj-fx'); if(!x){ x=document.createElement('span'); x.className='pj-fx'; fb.appendChild(x); } x.innerHTML=`<img src="${T.badge}" alt=""><span class="pj-xu">${g.xu}</span><span class="pj-st ${g.pd===today()?'on':''}" title="Chuỗi lửa">${IC('i-fire',17)}<b>${stShow(g)}</b></span>`; }
     const me=document.getElementById('rightMeAv'); if(me&&P.prof){ me.classList.add('pj-meav'); me.innerHTML=framedAv(P.prof.avatar,30); }
-    const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,44); }
+    const dh=document.querySelector('#pbg-dr .pbg-hd .pbg-av'); if(dh&&P.prof){ dh.outerHTML=framedAv(P.prof.avatar,32); }
     ['#pbg-fab .av','#rightMeAv'].forEach(s=>{ const e=$(s); if(e) e.classList.add('fr'); });
     try{ P.onProgRefresh&&P.onProgRefresh(); }catch(e){} }
 

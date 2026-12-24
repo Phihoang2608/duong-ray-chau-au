@@ -50,18 +50,6 @@
   .pbg-av.sm{width:30px;height:30px;font-size:16px;border-width:1px}
   .pbg-nm{font-weight:bold;font-size:17px;color:#ffe08a}.pbg-sub{font-size:12px;opacity:.75}
   .pbg-x{margin-left:auto;background:none;border:none;color:#f6e3a6;font-size:24px;cursor:pointer}
-  .pbg-pin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:8px 10px 0;max-height:72px;background:linear-gradient(90deg,rgba(255,224,138,.12),rgba(255,224,138,.04));border:1px solid rgba(255,224,138,.35);border-radius:10px;cursor:pointer;color:#ffe08a;font:bold 12.5px "Times New Roman",serif;text-align:left;width:calc(100% - 20px)}
-  .pbg-pin:hover{background:linear-gradient(90deg,rgba(255,224,138,.22),rgba(255,224,138,.08));border-color:#ffe08a}
-  .pbg-pin .pbg-pin-l{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1}
-  .pbg-pin .pbg-pin-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;font-size:11.5px}
-  .pbg-pin img{border-radius:50%}
-  .pbg-pin .pn-nm{font-weight:bold;white-space:nowrap}
-  .pbg-pin .pn-bar{display:inline-block;width:60px;height:5px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden}
-  .pbg-pin .pn-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd37a,#ffb03c);border-radius:999px}
-  .pbg-pin .pn-xu{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.3);padding:2px 7px;border-radius:999px;font-weight:bold}
-  .pbg-pin .pn-ms{opacity:.85}
-  .pbg-pin .pn-gift{background:#FF8A1E;color:#fff;padding:3px 9px;border-radius:999px;font-weight:bold;animation:pbgPinPul 1.4s infinite}
-  @keyframes pbgPinPul{50%{transform:scale(1.05)}}
   .pbg-tabs{display:flex;gap:2px;padding:8px 8px 0}
   .pbg-tabs button{flex:1;padding:7px 2px;border:1px solid rgba(201,162,78,.5);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(0,0,0,.25);color:#e9d9b0;font:bold 13px "Times New Roman",serif;cursor:pointer;position:relative}
   .pbg-tabs button.on{background:#5e1730;color:#ffe08a}
@@ -168,6 +156,61 @@
   .pbg-msg .nm i{opacity:1!important;color:#4E5A75!important;font-weight:500!important;font-size:11.5px}.pbg-msg.me .nm i{color:rgba(255,255,255,.88)!important}
   .pbg-empty{color:#4E5A75!important;font-size:13.5px!important}.hrow small,.pbg-row small{color:#4E5A75!important}
   .pbg-greet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.pbg-greet button{border:1.5px solid #DFE6F1;background:#fff;color:#1D2A4A;border-radius:999px;padding:5px 11px;font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer}.pbg-greet button:hover{border-color:#2E8BDA;color:#1D6AB0}
+  /* ===== Bảng tài khoản & bạn bè (bản 12/2026): MỘT khối CSS duy nhất cho bảng, mọi luật gắn #pbg-dr. Sửa bảng thì sửa ở đây, đừng thêm luật .pbg-* rời ở chỗ khác. ===== */
+  #pbg-dr{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:14px;line-height:1.35;color:#1D2A4A!important}
+  #pbg-dr *,#pbg-dr *::before,#pbg-dr *::after{box-sizing:border-box}
+  #pbg-dr .pbg-hd{display:flex;align-items:center;gap:10px;height:60px;padding:0 10px 0 12px;flex:none;border-bottom:1px solid #E6ECF5}
+  #pbg-dr .pbg-hav{width:46px;height:46px;flex:none;display:grid;place-items:center}
+  #pbg-dr .pbg-hav .pbg-av{width:38px;height:38px;font-size:21px}
+  #pbg-dr .pbg-hin{flex:1;min-width:0}
+  #pbg-dr .pbg-nm{font:800 16px/1.25 "Baloo 2","Be Vietnam Pro",system-ui,sans-serif;color:#1D2A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbg-dr .pbg-hd .pbg-sub{font-size:12px;line-height:1.3;color:#64728F;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbg-dr .pbg-x{width:34px;height:34px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:#F2F6FC;color:#46516B;font:400 21px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer}
+  #pbg-dr .pbg-card{margin:10px 10px 0;padding:10px;border:1px solid #DFE6F1;border-radius:14px;background:#F8FAFD;flex:none;display:grid;gap:8px;min-width:0}
+  #pbg-dr .pbg-rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:44px;margin:0;padding:0;border:0;background:none;color:#1D2A4A;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+  #pbg-dr .pbg-rk .rkb{width:40px;height:40px;object-fit:contain;display:block;border-radius:0}
+  #pbg-dr .pbg-rk .rkt{min-width:0;display:grid;gap:6px}
+  #pbg-dr .pbg-rk .rkl{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+  #pbg-dr .pbg-rk .rkn{font-weight:700;font-size:14.5px;color:#1D2A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #pbg-dr .pbg-rk .rks{font-size:11.5px;font-weight:500;color:#64728F;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+  #pbg-dr .pbg-rk .rkbar{display:block;height:6px;border-radius:99px;background:#E3E9F3;overflow:hidden}
+  #pbg-dr .pbg-rk .rkbar i{display:block;width:100%;height:100%;border-radius:99px;transform-origin:left center;background:linear-gradient(90deg,#3B82F6,#60A5FA)}
+  #pbg-dr .pbg-rk .rkxu{display:inline-flex;align-items:center;gap:4px;height:28px;max-width:132px;padding:0 9px 0 7px;border:1px solid #DFE6F1;border-radius:99px;background:#fff;color:#1D2A4A;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;min-width:0}
+  #pbg-dr .pbg-rk .rkxu img{width:16px;height:16px;flex:none;border-radius:0}
+  #pbg-dr .pbg-rk .rkxu b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  #pbg-dr .pbg-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  #pbg-dr .pbg-acts button{height:36px;min-width:0;margin:0;padding:0 8px;border:1px solid #DFE6F1;border-radius:10px;background:#fff;color:#1D2A4A;font:600 12.5px "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #pbg-dr .pbg-acts button b{font-weight:700;font-variant-numeric:tabular-nums;color:#1D6AB0}
+  #pbg-dr .pbg-acts .qg.on{background:#FF8A1E;border-color:#FF8A1E;color:#fff}
+  #pbg-dr .pbg-acts .qg:not(.on){background:#F2F6FC;color:#64728F}
+  #pbg-dr .pbg-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:10px 10px 8px;flex:none}
+  #pbg-dr .pbg-tabs button{position:relative;height:36px;min-width:0;margin:0;padding:0 4px;border:0;border-radius:10px;background:#F2F6FC;color:#46516B;font:600 13px "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #pbg-dr .pbg-tabs button.on{background:#FF8A1E;color:#fff}
+  #pbg-dr .pbg-tabs .bd{position:absolute;top:3px;right:3px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#EF4444;color:#fff;font:700 10px/15px system-ui,sans-serif;text-align:center}
+  #pbg-dr .pbg-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 12px 14px;border-top:1px solid #E6ECF5;overscroll-behavior:contain;overflow-anchor:none}
+  #pbg-dr .pbg-body>.pbg-sub{font-size:12.5px;color:#64728F;opacity:1;padding:4px 0 4px}
+  #pbg-dr .pbg-h,#pbg-dr .pbg-h2{font-size:13px;font-weight:700;color:#46516B!important;margin:12px 0 4px}
+  #pbg-dr .pbg-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid #EDF1F7;font-size:14px}
+  #pbg-dr .pbg-row>.pbg-av{width:34px;height:34px;font-size:18px;flex:none;border-width:1.5px}
+  #pbg-dr .pbg-row .i{flex:1;min-width:0}
+  #pbg-dr .pbg-row .n{display:block;font-weight:600;font-size:14px;line-height:1.35;color:#1D2A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbg-dr .pbg-row .s{font-size:12px;line-height:1.35;color:#64728F;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbg-dr .pbg-row .pbg-b{flex:none;height:30px;padding:0 10px;font-size:12.5px;line-height:1}
+  #pbg-dr .pbg-dot{width:8px;height:8px;margin-right:6px;box-shadow:none;vertical-align:1px}
+  #pbg-dr .pbg-dot.off{background:#B8C2D3}
+  #pbg-dr .pbg-rc{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:#46516B;vertical-align:bottom}
+  #pbg-dr .pbg-rc img{width:16px;height:16px;object-fit:contain;flex:none}
+  #pbg-dr .pbg-rkno{width:22px;flex:none;text-align:center;font-weight:700;color:#8A95AB;font-variant-numeric:tabular-nums}
+  #pbg-dr .pbg-rkno.t{color:#E08A00}
+  #pbg-dr .pbg-rt{flex:none;font-size:12px;color:#64728F;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #pbg-dr .pbg-find{display:flex;gap:6px;align-items:center}
+  #pbg-dr .pbg-find .pbg-in{flex:1;min-width:0;height:38px;margin:0}
+  #pbg-dr .pbg-find .pbg-b{flex:none;height:38px;padding:0 14px}
+  #pbg-dr.dock .pbg-hd{height:56px}
+  @media (max-width:345px){ #pbg-dr .pbg-tabs{gap:4px;padding-left:8px;padding-right:8px} #pbg-dr .pbg-tabs button{font-size:11.5px;padding:0 1px;letter-spacing:-.2px} #pbg-dr .pbg-card{margin-left:8px;margin-right:8px} #pbg-dr .pbg-rk{gap:8px} #pbg-dr .pbg-rk .rkxu{max-width:104px} }
+  /* bảng đang mở thì ẩn bong bóng chat / nút nổi để không đè lên nội dung bảng */
+  body:has(#pbg-dr.open:not(.dock)) #msr-bub,body:has(#pbg-dr.open:not(.dock)) #pbg-fab{visibility:hidden!important}
+  @media (max-height:480px){ #pbg-dr .pbg-hd{height:50px} #pbg-dr .pbg-hav{width:40px;height:40px} #pbg-dr .pbg-hav .pj-fw{transform:scale(.86)} #pbg-dr .pbg-card{margin-top:6px;padding:6px 10px;gap:6px} #pbg-dr .pbg-rk{height:36px;grid-template-columns:32px minmax(0,1fr) auto} #pbg-dr .pbg-rk .rkb{width:32px;height:32px} #pbg-dr .pbg-rk .rkt{gap:4px} #pbg-dr .pbg-acts button{height:30px} #pbg-dr .pbg-tabs{padding:6px 10px} #pbg-dr .pbg-tabs button{height:32px} #pbg-dr .pbg-row{min-height:46px;padding:4px 0} }
   .pbg-cin input{background:#F2F6FC!important;color:#1D2A4A!important;border:1.5px solid #DFE6F1!important;font-family:"Be Vietnam Pro",sans-serif!important}
   .hrow{border-bottom:1px solid #DFE6F1!important}
   .pl-n[data-prof]:not([data-prof=""]):hover{color:#1D6AB0}
@@ -433,20 +476,21 @@
   function closeDr(){ if(DOCKED) return; $('#pbg-dr').classList.remove('open'); $('#pbg-dim').classList.remove('open'); }
   P.open=openDr; P.drawDr=()=>drawDr();
   function incoming(){ return Object.values(P.friends).filter(f=>f.status==='incoming'); }
+  function rcHTML(rp){ try{ if(rp==null||!P.prog||!P.prog.badgeOf) return ''; const T=P.prog.badgeOf({rp:+rp||0}); return T?`<span class="pbg-rc"><img src="${esc(T.badge)}" alt="">${esc(T.full)}</span> · `:''; }catch(e){ return ''; } }
   function drawDr(){ const d=$('#pbg-dr'); try{ dockSync(); }catch(e){} if(!d.classList.contains('open')) return; const pr=P.prof||{}; if(TAB==='rank'&&!DOCKED) TAB='on'; if(TAB==='on'&&DOCKED) TAB='fr';
     const OTH=onlineOthers(), nIn=incoming().length, nOn=OTH.length+1;
     let body='';
     const onHTML=()=>{ const meO=P.online[P.myId]; const L=(meO?[meO]:[]).concat(OTH);
       return `<div class="pbg-sub">${OTH.length?'Bạn và '+OTH.length+' người khác đang online':'Chỉ có bạn, chưa có ai khác online'}</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
-        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">Online ${ago(Date.now()-o.since)}${o.game?' · đang ở '+esc(o.game):' · ở sảnh'}</div></div>
+        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">${rcHTML(o.rp)}${o.game?'Đang ở '+esc(o.game):'Ở sảnh'} · ${ago(Date.now()-o.since)}</div></div>
           ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); };
     if(TAB==='on'){ body=onHTML(); }
     else if(TAB==='fr'){ const F=Object.entries(P.friends);
       const inc=F.filter(([,f])=>f.status==='incoming'), fr=F.filter(([,f])=>f.status==='friend'), out=F.filter(([,f])=>f.status==='outgoing');
       const onl=uid=>Object.values(P.online).find(o=>o.uid===uid);
-      body=`<div class="pbg-h">Tìm bạn theo tên</div><div style="display:flex;gap:6px"><input class="pbg-in" data-q placeholder="Nhập tên người chơi…"><button class="pbg-b" data-find>Tìm</button></div><div data-res></div>`
+      body=`<div class="pbg-h">Tìm bạn theo tên</div><div class="pbg-find"><input class="pbg-in" data-q placeholder="Nhập tên người chơi…"><button class="pbg-b" data-find>Tìm</button></div><div data-res></div>`
        +(inc.length?`<div class="pbg-h">Lời mời kết bạn (${inc.length})</div>`+inc.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div></div><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button><button class="pbg-b" data-rm="${esc(id)}">Từ chối</button></div>`).join(''):'')
-       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
+       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?rcHTML(o.rp)+'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
        +(out.length?`<div class="pbg-h">Đã gửi lời mời</div>`+out.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div><div class="s">Đang chờ đồng ý</div></div><button class="pbg-b" data-rm="${esc(id)}">Hủy</button></div>`).join(''):'')
        +(DOCKED?`<div class="pbg-h">Đang online (${nOn})</div>`+onHTML():''); }
     else if(TAB==='me'){ const s=pr.stats||{}, g=s.games||0, w=s.wins||0, by=pr.byGame||{};
@@ -458,7 +502,7 @@
     else if(TAB==='chat'){ P.unread=0; body=`<div class="pbg-h">Trò chuyện chung</div>`+chatBox('pbg-chat-dr'); }
     else if(TAB==='rank'){ body=`<div data-rk-slot></div>`; }
     else if(TAB==='quest'){ body=P.prog&&P.prog.questHTML?P.prog.questHTML():'<div class="pbg-empty">Đang tải…</div>'; }
-    else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="pbg-empty">Đang tải…</div>`; }
+    else if(TAB==='top'){ body=`<div class="pbg-h">Bảng xếp hạng (theo rank)</div><div data-top class="${P._topH?'':'pbg-empty'}">${P._topH||'Đang tải…'}</div>`; }
     const rkh=document.getElementById('rkHub'); if(rkh&&d.contains(rkh)){ rkh.style.display='none'; document.body.appendChild(rkh); }
     // Thẻ ghim tóm tắt (Rank/xu/nhiệm vụ/quà) — click để mở trang "Tôi"
     let pinned='';
@@ -469,16 +513,26 @@
         const t=new Date().toISOString().slice(0,10); const done=(g.qd&&g.qd.day===t?g.qd.done||{}:(g.q&&g.q.day===t?g.q.done||{}:{}))||{};
         const total=Array.isArray(Q)?Math.min(3,Q.length):0; let ok=0; if(total) Q.slice(0,total).forEach(q=>{ if(done[q.id]) ok++; });
         const hasGift = h && (h.qr===undefined ? !h.qdone : h.qr!==0);
-        pinned = `<button class="pbg-pin" data-pin-me type="button" aria-label="Mở trang Tôi">
-          <div class="pbg-pin-l">${T&&T.badge?`<img src="${esc(T.badge)}" alt="" width="28" height="28">`:''}<span class="pn-nm">${esc(T?T.full:'')}</span><span class="pn-bar"><i style="width:${es}%"></i></span><span class="pn-xu"><img src="brand/ic/i-coin.webp" alt="" width="14" height="14">${(g.xu||0)}</span></div>
-          <div class="pbg-pin-r"><span class="pn-ms">Nhiệm vụ hôm nay ${ok}/${total}</span>${hasGift?`<span class="pn-gift">🎁 Quà hằng ngày</span>`:''}</div>
-        </button>`;
+        const root=(T&&T.badge?T.badge.split('brand/rank/')[0]:(P.ROOT||'')), pct=T?Math.max(0,Math.min(100,T.pct||0)):0;
+        pinned = `<div class="pbg-card">
+          <button class="pbg-rk" data-pin-me type="button" aria-label="Mở trang Tôi">${T&&T.badge?`<img class="rkb" src="${esc(T.badge)}" alt="" width="40" height="40">`:'<span class="rkb"></span>'}
+            <span class="rkt"><span class="rkl"><b class="rkn">${esc(T?T.full:'')}</b><span class="rks">${T&&P.prog.lpText?esc(P.prog.lpText(T)):''}</span></span><span class="rkbar"><i style="transform:scaleX(${pct/100})"></i></span></span>
+            <span class="rkxu" title="${(g.xu||0).toLocaleString('vi-VN')} xu"><img src="${esc(root)}brand/ic/i-coin.webp" alt="" width="16" height="16"><b>${(g.xu||0).toLocaleString('vi-VN')}</b></span></button>
+          <div class="pbg-acts"><button class="qa" data-pin-me type="button">Nhiệm vụ <b>${ok}/${total}</b></button><button class="qg ${hasGift?'on':''}" data-pin-me type="button">${hasGift?'Quà hằng ngày':'Đã nhận quà'}</button></div>
+        </div>`;
       }
     }catch(e){ pinned=''; }
-    d.innerHTML=`<div class="pbg-hd">${avHTML(pr.avatar,DOCKED?'sm':'')}<div><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-pin-me class="lo" type="button">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
+    const html=`<div class="pbg-hd"><span class="pbg-hav">${avHTML(pr.avatar,'')}</span><div class="pbg-hin"><div class="pbg-nm">${esc(pr.name||'Người chơi')}</div><div class="pbg-sub">${esc(P.user&&P.user.email||'')}</div></div>${DOCKED?`<div class="pbg-hb"><button data-pin-me class="lo" type="button">Tôi</button><button data-out class="lo" title="Đăng xuất">Đăng xuất</button></div>`:''}<button class="pbg-x">×</button></div>
       ${pinned}
       <div class="pbg-tabs">${DOCKED?`<button data-t="rank" class="${TAB==='rank'?'on':''}">Rank</button>`:''}${(DOCKED||TAB==='quest')&&P.prog&&P.prog.questHTML?`<button data-t="quest" class="${TAB==='quest'?'on':''}">Nhiệm vụ${(()=>{ const n=P.prog.questBadge?P.prog.questBadge():0; return n?`<span class="bd">${n}</span>`:''; })()}</button>`:''}${DOCKED?'':`<button data-t="on" class="${TAB==='on'?'on':''}">Online (${nOn})</button>`}<button data-t="fr" class="${TAB==='fr'?'on':''}">Bạn bè${nIn?`<span class="bd">${nIn}</span>`:''}</button><button data-t="chat" class="${TAB==='chat'?'on':''}">Chat${P.unread?`<span class="bd">${P.unread}</span>`:''}</button>${DOCKED?'':`<button data-t="top" class="${TAB==='top'?'on':''}">BXH</button>`}</div>
       <div class="pbg-body">${body}</div>`;
+    // Dữ liệu không đổi thì KHÔNG vẽ lại (hết nháy, không mất chữ đang gõ, không tải lại BXH). Có đổi thì giữ vị trí cuộn và ô đang nhập.
+    if(d._h===html&&d.firstChild) return;
+    const ob=d.querySelector('.pbg-body'), ae=document.activeElement, keepSt=d._tab===TAB&&ob?ob.scrollTop:0;
+    const kq=d._tab===TAB?d.querySelector('[data-q]'):null, kc=d._tab===TAB?d.querySelector('.pbg-cin input'):null, kv={q:kq?kq.value:'',c:kc?kc.value:'',fq:!!kq&&ae===kq,fc:!!kc&&ae===kc};
+    if(kq&&kv.fq&&kv.q&&d._tab===TAB){ clearTimeout(d._lz); d._lz=setTimeout(drawDr,4000); return; }   // đang gõ tìm bạn: hoãn vẽ lại
+    d._h=html; d._tab=TAB; d.innerHTML=html;
+    { const nb=d.querySelector('.pbg-body'); if(nb&&keepSt) nb.scrollTop=keepSt; const nq=d.querySelector('[data-q]'); if(nq&&kv.q){ nq.value=kv.q; } const nc=d.querySelector('.pbg-cin input'); if(nc&&kv.c){ nc.value=kv.c; if(kv.fc){ try{ nc.focus({preventScroll:true}); nc.setSelectionRange(kv.c.length,kv.c.length); }catch(e){} } } }
     d.querySelectorAll('[data-pin-me]').forEach(b=>b.onclick=()=>{ if(typeof closeDr==='function') closeDr(); if(window.openMePage) window.openMePage(); });
     const slot=d.querySelector('[data-rk-slot]'); if(slot&&rkh){ rkh.style.display=''; slot.appendChild(rkh); }
     if(TAB==='fr'&&P.prog&&P.prog.fsLoad&&!d._fsq){ d._fsq=1; P.prog.fsLoad().then(()=>{ d._fsq=0; }); }
@@ -522,7 +576,10 @@
       box.querySelectorAll('[data-add2]').forEach(b=>b.onclick=()=>{ const me=myCard(), at=Date.now(), uid=b.dataset.add2;
         Promise.all([uref(uid).collection('friends').doc(P.user.uid).set({status:'incoming',name:me.name,av:me.av,at}),uref(P.user.uid).collection('friends').doc(uid).set({status:'outgoing',name:b.dataset.n,av:b.dataset.a||'👤',at})]).then(()=>{ send(uid,{t:'freq'}); toast('Đã gửi lời mời kết bạn'); b.disabled=true; b.textContent='Đã gửi'; }); }); })
       .catch(e=>box.innerHTML='<div class="pbg-empty">Lỗi tìm kiếm: '+esc(e.message)+'</div>'); }
-  function loadTop(box){ uref('x').parent.orderBy('prog.rp','desc').limit(30).get().then(s=>{ box.className=''; box.innerHTML=s.docs.length?s.docs.map((d,i)=>{ const v=d.data(), st=v.stats||{}, T=P.prog&&P.prog.badgeOf(v.prog), L=T; return `<div class="pbg-row"><b style="width:26px;text-align:center;color:${i<3?'#e08a00':'#999'}">${i+1}</b>${avHTML(v.avatar,'sm')}<div class="i"><div class="n">${esc(v.name)}${P.user&&d.id===P.user.uid?' (bạn)':''}</div><div class="s">${st.games||0} ván · ${Math.floor((st.minutes||0)/60)}g${(st.minutes||0)%60}p</div></div>${T?`<span class="pj-bd" title="${esc(T.full)}"><img src="${T.badge}" alt="">${T.full} · ${P.prog.lpText(T)}</span>`:`<b>${st.wins||0}</b>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai trên bảng xếp hạng.</div>'; }).catch(e=>{ box.textContent='Không tải được: '+e.message; }); }
+  function loadTop(box){ if(!box) return; if(P._topH){ box.className=''; box.innerHTML=P._topH; if(Date.now()-(P._topAt||0)<60000) return; }
+    uref('x').parent.orderBy('prog.rp','desc').limit(30).get().then(s=>{ const h=s.docs.length?s.docs.map((d,i)=>{ const v=d.data(), st=v.stats||{}, T=P.prog&&P.prog.badgeOf(v.prog);
+        return `<div class="pbg-row"><b class="pbg-rkno ${i<3?'t':''}">${i+1}</b>${avHTML(v.avatar,'sm')}<div class="i"><div class="n">${esc(v.name)}${P.user&&d.id===P.user.uid?' (bạn)':''}</div><div class="s">${T?`<span class="pbg-rc"><img src="${T.badge}" alt="">${esc(T.full)}</span> · ${esc(P.prog.lpText(T))}`:`Thắng ${st.wins||0}`}</div></div><span class="pbg-rt" title="Đã chơi ${Math.floor((st.minutes||0)/60)} giờ ${(st.minutes||0)%60} phút">${st.games||0} ván</span></div>`; }).join(''):'<div class="pbg-empty">Chưa có ai trên bảng xếp hạng.</div>';
+      P._topH=h; P._topAt=Date.now(); const cur=document.querySelector('#pbg-dr [data-top]'); if(cur&&cur.innerHTML!==h){ cur.className=''; cur.innerHTML=h; } }).catch(e=>{ if(!P._topH) box.textContent='Không tải được: '+e.message; }); }
   function addStats(o){ if(!P.user) return; const inc=firebase.firestore.FieldValue.increment, u={stats:{}};
     if(o.games) u.stats.games=inc(o.games); if(o.wins) u.stats.wins=inc(o.wins); if(o.minutes) u.stats.minutes=inc(o.minutes);
     if(o.game){ u.byGame={}; u.byGame[o.game]={title:o.title||o.game,games:inc(o.games||0),wins:inc(o.wins||0)}; }
@@ -532,7 +589,7 @@
 
   /* ---------- online qua MQTT ---------- */
   function presence(){ const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,since:P.since,game:P.gameTitle||null,gid:P.gameId||null,ts:Date.now()}); }
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:P.gameTitle||null,gid:P.gameId||null,ts:Date.now()}); }
   function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
   function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
   function invite(id){ const o=P.online[id]; if(!o||!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
@@ -704,6 +761,7 @@
 
   /* ---------- tải game thành app (PWA) ---------- */
   const ROOT=BASE.replace(/core\/$/,''); P.ROOT=ROOT;
+  try{ if(!document.getElementById('v1-fonts')&&!document.querySelector('link[href*="fonts/fonts.css"]')){ const lk=document.createElement('link'); lk.id='v1-fonts'; lk.rel='stylesheet'; lk.href=ROOT+'fonts/fonts.css'; document.head.appendChild(lk); } }catch(e){}
   let deferredInstall=null;
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
   const appEv=()=>{ try{ dispatchEvent(new Event('pbg-app')); }catch(e){} };
