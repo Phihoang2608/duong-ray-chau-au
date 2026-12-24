@@ -6,8 +6,9 @@ Web chơi board game / game bài online tiếng Việt (1vanbgvn.com), tĩnh tr�
 Áp dụng cho MỌI phiên làm việc, kể cả khi chủ web không nhắc. Ưu tiên số một: ổn định, đúng luật, tính năng cũ và mới chạy được cùng nhau.
 - TRƯỚC khi sửa: đọc skill `1vanbg-stability` mục 0, chạy `cd tests && npm ci` (tự bật cổng chặn `.githooks/pre-push`), lấy code mới nhất, tạo điểm khôi phục, chạy `node tests-game/run.mjs fast` để biết trạng thái trước khi sửa.
 - SAU khi sửa: chạy `node tests-game/run.mjs fast`, rồi `node tests-game/run.mjs game <id>` (sửa một game) hoặc `node tests-game/run.mjs full` (sửa `core/`, trang chủ, CSS chung, tài khoản, phòng). Báo cáo theo mẫu ở skill mục 9.
+- Hai bộ kiểm thử đi cùng nhau: `tests-game/` (luật, bố cục, phòng chơi, hiệu năng, so ảnh của mọi game) và `tests/` (đăng nhập, cảm ứng iPhone, cập nhật bản mới, xem skill `1vanbg-auth-recovery`).
 - Sửa lỗi nào thì thêm bài tái hiện lỗi đó vào `tests-game/unit/regress.test.mjs` hoặc `tests-game/e2e/`. KHÔNG xoá, tắt, nới bài kiểm thử để cho qua.
-- KHÔNG đẩy lên `gh-pages` (web chính thức) khi chưa đạt `full` và chưa được chủ web đồng ý. KHÔNG dùng `--no-verify`, không sửa tay biên nhận.
+- KHÔNG đẩy lên `main` hay `gh-pages` (web chính thức) khi chưa đạt `full` và chưa được chủ web đồng ý. KHÔNG dùng `--no-verify`, không sửa tay biên nhận.
 
 Trước khi báo hoàn thành BẤT KỲ thay đổi nào — sửa luật, thêm tính năng, đổi màu, chỉnh avatar/rank/điểm, cập nhật CSS/JS/HTML, hay chỉ một nút nhỏ — PHẢI áp dụng skill **`1vanbg-stability`** (`.claude/skills/1vanbg-stability/SKILL.md`): bố cục cố định (không giật/nhảy/nhấp nháy), hiệu năng tốt, không cuộn toàn màn hình, và chạy đủ checklist kiểm thử thật (không chỉ đọc mã) rồi chụp ảnh PC + điện thoại.
 
@@ -17,11 +18,14 @@ KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (heade
 
 **DESKTOP CHƯA TOÀN MÀN HÌNH (BẮT BUỘC MỌI GAME):** cửa sổ trình duyệt bình thường (có thanh địa chỉ + tab) là tiêu chuẩn, fullscreen chỉ là tùy chọn. Bố cục phải vừa theo cả RỘNG lẫn CAO: dùng `100dvh`/`visualViewport` (không `100vh` cứng); khi chiều cao thấp thì thu nhỏ bàn + khoảng trống để không tràn/đè/che thanh thông báo. Thanh thông báo có hàng riêng, không bị bài/animation che; KHÔNG ép fullscreen, KHÔNG dùng z-index/overflow để giấu lỗi. Bàn oval chung (`core/oval.js`) có `fitH()` tự co khu chơi theo chiều cao. Sau MỌI lần sửa: kiểm thử viewport desktop thấp (500/600/650/700/768px), resize, bật/tắt fullscreen; sửa component/CSS dùng chung phải kiểm hồi quy TẤT CẢ game chịu ảnh hưởng; chụp ảnh cửa sổ bình thường và fullscreen. Thiếu kiểm thử thật thì ghi CHƯA KIỂM THỬ, không báo hoàn thành chỉ vì fullscreen không lỗi. Xem Skill mục 7.
 
+## BẮT BUỘC: Bảo vệ đăng nhập, cảm ứng, tự phục hồi
+MỌI lần sửa repo này, kể cả chỉ đổi màu hay sửa một game, PHẢI áp dụng thêm skill **`1vanbg-auth-recovery`** (`.claude/skills/1vanbg-auth-recovery/SKILL.md`): không làm mất phiên đăng nhập, không lớp che chặn chạm trên iPhone, không màn chờ vô tận, không ghi đè hay ghi nhầm dữ liệu người chơi. Phi không cần nhắc lại. Skill này đi kèm bài thử chạy được trong `tests/`; GitHub Actions `kiem-thu.yml` tự chạy khi đẩy mã. Không phát hành khi job KẾT LUẬN chưa xanh, không bỏ qua hay nới bài thử để cho đạt.
+
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Tên + avatar người chơi máy dùng CHUNG ở `core/bots.js` (`window.PBGbot`): 12 cung hoàng đạo, ảnh cố định trong `core/img/zodiac/*.webp`, nhãn BOT nhỏ, xáo ngẫu nhiên mỗi phòng và không trùng. Không đặt tên máy riêng trong từng game, không thêm chữ "Máy" trước tên.
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.
-- Sau khi sửa: tăng `const V` trong `sw.js` (+1), commit riêng cho từng việc, `git pull --rebase origin main`. Đẩy lên nhánh riêng trước. Khi chủ web đồng ý cho lên web: `node tests-game/run.mjs full`, `git push origin main`, rồi `DUOC_PHEP="<lời đồng ý>" git push origin main:gh-pages` (hoặc chủ web bấm workflow "Dua len web chinh thuc" trên GitHub). Lỗi nặng thì khôi phục: `node tests-game/tools/rollback.mjs <tag hoặc commit>`.
+- Sau khi sửa: tăng `const V` trong `sw.js` (+1), commit riêng cho từng việc, `git pull --rebase origin main`, đẩy lên một NHÁNH và đợi `kiem-thu.yml` xanh. LƯU Ý: web đang phát thẳng từ nhánh `main`, đẩy lên `main` là người chơi thấy ngay. Chỉ đẩy khi chủ web đồng ý VÀ `node tests-game/run.mjs full` đạt: `DUOC_PHEP="<lời đồng ý>" git push origin HEAD:main HEAD:gh-pages`. Nếu Phi đã đổi Settings > Pages > Source sang "GitHub Actions" thì job "phát hành khi bài thử đạt" mới là chỗ đưa bản lên web, chờ job đó xanh. Lỗi nặng thì khôi phục: `node tests-game/tools/rollback.mjs <tag hoặc commit>`.
 - Online qua Firebase (Auth/Firestore) + MQTT. KHÔNG làm mất dữ liệu tài khoản/xu/rank/bạn bè; không đổi công thức rank/tiền/nhiệm vụ trừ khi được yêu cầu; đổi security rules phải hỏi chủ web.
 - Thử: `python3 -m http.server 8790` + Playwright (Chrome `/usr/bin/google-chrome`, chặn `**/firebasejs/**`, `localStorage 'pbg-skip'='1'`, MQTT giả qua BroadcastChannel). Chụp ảnh cả điện thoại dọc/ngang lẫn PC.
 

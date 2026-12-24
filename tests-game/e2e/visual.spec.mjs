@@ -1,6 +1,6 @@
 /* SO ẢNH TRƯỚC – SAU: chụp cùng một ván (cùng hạt ngẫu nhiên, cùng giờ) ở bản ĐANG CHẠY và bản SẮP LÊN, trên cùng một máy,
    nên không bị lệch do phông chữ hay trình duyệt. Khác quá mức cho phép mà không khai trong visual-ok.json là trượt.
-   Bản đang chạy nằm ở tests-game/.out/live (tests-game/run.mjs tự lấy từ nhánh gh-pages). Ảnh ở tests-game/.out/visual. */
+   Bản đang chạy nằm ở tests-game/.out/live (tests-game/run.mjs tự lấy từ nhánh main). Ảnh ở tests-game/.out/visual. */
 import fs from 'node:fs'; import { PNG } from 'pngjs'; import pixelmatch from 'pixelmatch';
 import { test, expect, gameIds, prep, startGame, settle, dismiss, pass, REAL, Broker } from '../lib/fixtures.mjs';
 import { ROOT, read } from '../lib/games.mjs';

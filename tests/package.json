@@ -1,0 +1,17 @@
+{
+  "name": "kiem-thu-1vanbg",
+  "private": true,
+  "description": "Bai thu tu dong cua 1 Van Board Game: giu dang nhap, cham tren iPhone, tu phuc hoi. Chi dung Firebase Emulator va may chu MQTT chay tai cho, khong bao gio dung toi du lieu that.",
+  "scripts": {
+    "test": "node lib/chuan-bi.js && firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore \"playwright test\"",
+    "chung-minh": "node lib/chuan-bi.js && firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore \"node lib/chung-minh.js\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "aedes": "0.51.3",
+    "firebase": "10.12.2",
+    "firebase-tools": "13.35.1",
+    "mqtt": "5.10.1",
+    "ws": "8.18.3"
+  }
+}

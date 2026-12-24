@@ -9,13 +9,13 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).tr
 const run = (name, cmd, args, env = {}) => { const s = Date.now(); console.log(`\n===== ${name} =====`); const r = spawnSync(cmd, args, { cwd: T, stdio: 'inherit', env: { ...process.env, ...env } }); rows.push([name, r.status === 0, Math.round((Date.now() - s) / 1000)]); return r.status === 0; };
 const list = d => fs.readdirSync(`${T}/${d}`).filter(f => f.endsWith('.test.mjs')).map(f => `${d}/${f}`);
 const pw = (...a) => ['playwright', 'test', ...a];
-try { git('fetch', '-q', '--depth', '1', 'origin', '+gh-pages:refs/remotes/origin/gh-pages'); } catch { console.log('Không tải được bản đang chạy, dùng bản đã có'); }
+try { git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); } catch { console.log('Không tải được bản đang chạy, dùng bản đã có'); }
 run('1. Soi mã nguồn và cú pháp', 'node', ['check.mjs']);
 run('2. Unit test luật chơi + lỗi cũ', 'node', ['--test', '--test-reporter=dot', ...list('unit')]);
 run('3. Integration (xu, phòng, dữ liệu)', 'node', ['--test', '--test-reporter=dot', ...list('integration')]);
 if (mode !== 'fast' && rows.every(r => r[1])) {
   const live = T + '/.out/live', env = mode === 'game' ? { GAMES: games } : {};
-  try { git('worktree', 'remove', '--force', live); } catch { } try { git('worktree', 'prune'); git('worktree', 'add', '--detach', '-f', live, process.env.LIVE_REF || 'origin/gh-pages'); } catch (e) { console.log('Không dựng được bản đang chạy:', e.message); }
+  try { git('worktree', 'remove', '--force', live); } catch { } try { git('worktree', 'prune'); git('worktree', 'add', '--detach', '-f', live, process.env.LIVE_REF || 'origin/main'); } catch (e) { console.log('Không dựng được bản đang chạy:', e.message); }
   run('4. Trang chủ, tài khoản, bản đã lưu', 'npx', pw('core'));
   run('5. Bố cục mọi game, mọi cỡ màn hình', 'npx', pw('games'), env);
   run('6. Multiplayer', 'npx', mode === 'game' ? pw('multiplayer', '-g', games.split(',').map(g => g + ':').concat('mạng', 'bấm nút', 'tải lại', 'rời phòng').join('|')) : pw('multiplayer'));

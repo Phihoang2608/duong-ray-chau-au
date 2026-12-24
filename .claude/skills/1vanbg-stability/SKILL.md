@@ -72,6 +72,8 @@ Trước khi báo xong, kiểm tra và tự trả lời được từng mục:
 - [ ] Không có lỗi JavaScript (bắt `pageerror`, đọc console).
 - [ ] Giao diện không giật, không nhảy bố cục khi chuyển lượt / đổi điểm / rút bài.
 - [ ] Các nút bấm có phản hồi (click/tap chạy đúng).
+- [ ] Bộ thử `tests/` đạt trên WebKit, Chromium, Firefox (đăng nhập, chạm, lớp che, vào ra game, cập nhật bản mới).
+- [ ] Mọi bảng / màn chờ / màn nhắc xoay ngang mới thêm đều có nút thoát; không lớp trong suốt nào phủ màn hình.
 - [ ] Điện thoại DỌC, điện thoại NGANG và máy tính — chụp ảnh cả ba (`page.screenshot`), KHÔNG cuộn toàn trang.
 - [ ] Desktop cửa sổ bình thường chiều cao thấp, cửa sổ tối đa hóa và fullscreen đều đạt; bật/tắt fullscreen và resize không che bài/nút/thông báo (mục 3A).
 - [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè. Chạy `check_overlap.py` (mục 6) → phải "SẠCH".
@@ -119,7 +121,7 @@ Người chơi thường mở ở cửa sổ trình duyệt bình thường (có
 - Khi đổi cỡ cửa sổ hay bật/tắt toàn màn hình, bố cục phải tự cập nhật, không rung giật (co/đặt lại trong cùng một khung rAF).
 - Kiểm thử BẮT BUỘC ở các chiều cao thấp: 500, 600, 650, 700, 768 (và cả toàn màn hình để chắc không co oan). Dùng trình duyệt thật có thanh địa chỉ, không chỉ toàn màn hình. Vì bàn oval dùng chung nên sửa xong phải thử nhiều game dùng nó (poker, the-gang, tien-len, phom, mậu binh…).
 
-## 7A. Bộ kiểm thử tự động (thư mục `tests-game/`)
+## 7A. Bộ kiểm thử tự động của game (thư mục `tests-game/`; bộ `tests/` lo đăng nhập và cảm ứng)
 | Sửa gì | Phải chạy |
 |---|---|
 | Bất kỳ thứ gì | `node tests-game/run.mjs fast` (soi mã, cú pháp, luật chơi 40 game, ngân hàng xu, lỗi cũ) |
@@ -133,10 +135,11 @@ Người chơi thường mở ở cửa sổ trình duyệt bình thường (có
 - Bộ này là trình duyệt Chrome thật nhưng GIẢ LẬP cỡ màn hình, Firebase và máy chủ tin nhắn. Chưa thay được: iPhone thật (Safari), bật toàn màn hình thật, 4G thật, gọi thoại. Khi báo cáo phải ghi những thứ đó là CHƯA KIỂM THỬ nếu chưa làm.
 
 ## 8. Triển khai an toàn
+- BẮT BUỘC kèm skill `1vanbg-auth-recovery` cho mọi thay đổi: giữ phiên đăng nhập, chạm được trên iPhone, quay lại web tự phục hồi, không ghi nhầm hồ sơ. Đẩy lên một nhánh trước, đợi GitHub Actions `kiem-thu.yml` (job KẾT LUẬN) xanh rồi mới đẩy `main`.
 - Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
 - Đổi security rules Firebase thì phải hỏi chủ web trước.
 - Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
-- Chỉ đưa lên `gh-pages` khi: đạt `node tests-game/run.mjs full` trên đúng nội dung đó VÀ chủ web đồng ý. `.githooks/pre-push` chặn các trường hợp còn lại; không dùng `--no-verify`, không reset hay ghi đè lịch sử Git.
+- Web phát thẳng từ `main`. Chỉ đẩy lên `main` / `gh-pages` khi: đạt `node tests-game/run.mjs full` trên đúng nội dung đó VÀ chủ web đồng ý. `.githooks/pre-push` chặn các trường hợp còn lại; không dùng `--no-verify`, không reset hay ghi đè lịch sử Git.
 - Mỗi lần đưa lên: ghi số V và commit của bản ổn định trước đó. Khôi phục: `node tests-game/tools/rollback.mjs <tag hoặc commit>` (xem trước), thêm `--that` để làm thật. Lệnh này tạo commit mới và tăng V, không đụng dữ liệu người chơi.
 - KHÔNG báo hoàn thành nếu còn lỗi nghiêm trọng, hoặc nếu chưa chạy checklist ở mục 4.
 

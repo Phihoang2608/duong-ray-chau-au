@@ -65,13 +65,13 @@ for (const id in matrix) if (!ids.includes(id)) err.push(`Game "${id}" có trong
 const sw = read('sw.js'), V = +(sw.match(/const V = (\d+);/) || [])[1];
 if (!V) err.push('sw.js: không đọc được "const V"');
 for (const m of (sw.match(/PRECACHE = \[([\s\S]*?)\]/) || ['', ''])[1].matchAll(/'\.\/([^']*)'/g)) if (m[1] && !has(m[1])) err.push(`sw.js: PRECACHE có file không tồn tại ${m[1]}`);
-const base = process.env.LIVE_REF || 'origin/gh-pages';
+const base = process.env.LIVE_REF || 'origin/main';
 try {
   const old = +(git('show', `${base}:sw.js`).match(/const V = (\d+);/) || [])[1];
   const ch = git('diff', '--name-only', base).split('\n').filter(f => /\.(m?js|css|html|json)$/.test(f) && !/^(tests|tests-game|tools|server|push-server|firebase|\.github|\.claude|\.githooks)\//.test(f));
   if (V < old) err.push(`sw.js: V=${V} THẤP hơn bản đang chạy (${old})`);
   else if (ch.length && V === old) err.push(`Đã sửa ${ch.length} file web (${ch.slice(0, 4).join(', ')}…) nhưng chưa tăng V trong sw.js (đang là ${V})`);
-} catch { warn.push(`Không so được với bản đang chạy (${base}) — hãy "git fetch origin gh-pages"`); }
+} catch { warn.push(`Không so được với bản đang chạy (${base}) — hãy "git fetch origin main"`); }
 
 console.log(`Đã soi ${files.length} file, ${ids.length} game (${home.length} trên trang chủ, ${beta.length} BETA), V=${V}`);
 warn.forEach(w => console.log('  CẢNH BÁO', w)); err.forEach(e => console.log('  LỖI', e));

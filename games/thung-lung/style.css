@@ -139,3 +139,79 @@ body.ingame{ background:radial-gradient(1200px 700px at 20% 0%,#f6f1de 0%,#e3eed
 .tl-side .sts .tiles{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
 .riv .cards{ padding:6px 4px 8px; }
 @media (max-width:820px){ .tl-mk .mkt,.tl-mk .riv{ flex:none; } }
+
+/* ===== BÀN CHƠI 3D (three3d.js) ===== */
+/* Khung cố định tỉ lệ nên khi đổi lượt / đổi điểm bố cục không nhảy. */
+.tl-me .bd.bd3w{ position:relative; width:100%; max-width:620px; height:min(46vh,400px); min-height:200px; border-radius:16px; overflow:hidden;
+  background:linear-gradient(170deg,#dff0fb 0%,#eaf3e4 48%,#f6ecd8 100%); box-shadow:inset 0 2px 10px rgba(60,40,10,.14), 0 8px 16px rgba(60,40,10,.18); }
+.tl-me .bd.bd3w .bd3{ position:absolute; inset:0; }
+.tl-me .bd{ position:relative; }
+.c3{ position:absolute; right:7px; top:7px; z-index:3; display:flex; flex-direction:column; gap:5px; align-items:flex-end; }
+.c3.c3b{ right:7px; top:7px; }
+.c3 .t3{ font:600 11.5px/1 "Be Vietnam Pro",system-ui,sans-serif; color:#5a3806; background:rgba(255,251,242,.92); border:1px solid #e3d2ab;
+  border-radius:9px; padding:6px 9px; cursor:pointer; white-space:nowrap; box-shadow:0 1px 3px rgba(60,40,10,.16); }
+.c3 .t3:hover{ background:#fff; border-color:#d8bf85; }
+.c3 .t3:active{ transform:translateY(1px); }
+@media (max-width:720px){
+  .tl-me .bd.bd3w{ height:min(42vh,360px); min-height:190px; }
+  .c3 .t3{ font-size:10.5px; padding:5px 7px; }
+}
+@media (max-height:560px) and (orientation:landscape){
+  .tl-me .bd.bd3w{ height:min(44vh,150px); min-height:120px; }
+}
+
+
+/* thẻ con vật nằm ở cột phải khi bật 3D: thẻ nhỏ, xếp lưới — áp dụng cho MỌI cỡ màn hình
+   (nếu chỉ áp dụng cho máy tính thì trên điện thoại thẻ sẽ xếp dọc rất dài) */
+.thl.tl3w .tl-side .riv .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:6px; }
+.thl.tl3w .tl-side .riv .cards > *{ width:100%; }
+
+/* ===== BÀN 3D: MÀN CHƠI VỪA MỘT MÀN HÌNH, KHÔNG PHẢI CUỘN =====
+   Giữ nguyên chỗ của bàn giữa và thẻ con vật như bản 2D; chỉ ràng chiều cao
+   để bàn chơi 3D co giãn lấp phần còn lại. Chỉ áp dụng khi bật 3D (.tl3). */
+@media (min-width:1000px){
+  .thl.tl3{ padding-bottom:12px; }
+  .thl.tl3 .tl-main{ grid-template-columns:minmax(0,1fr) clamp(215px,21vw,320px); grid-template-rows:auto minmax(0,1fr); height:calc(100dvh - var(--nv-h,58px) - 92px); min-height:430px; align-items:stretch; }
+  .thl.tl3 .tl-mk{ grid-row:1; }
+  .thl.tl3 .tl-me{ grid-row:2; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+  .thl.tl3 .tl-side{ grid-row:2; min-height:0; overflow:auto; overscroll-behavior:contain; }
+  .thl.tl3 .tl-me > *{ flex:0 0 auto; }
+  .thl.tl3 .tl-me .bd.bd3w{ flex:1 1 0; height:auto; min-height:190px; max-width:none; margin:0 auto; width:100%; }
+  .thl.tl3 .tl-mk .mkt .wells{ flex-wrap:nowrap; justify-content:center; }
+  .thl.tl3 .tl-mk{ flex-direction:row !important; }
+  .thl.tl3 .tl-mk .mkt{ flex:1 1 auto; }
+  .thl.tl3 .tl-side::-webkit-scrollbar{ width:7px; }
+  .thl.tl3 .tl-side::-webkit-scrollbar-thumb{ background:#d8c8a2; border-radius:4px; }
+}
+/* cửa sổ máy tính thấp: thu gọn hàng trên để bàn chơi còn chỗ thở */
+/* màn hình không cao: thu gọn hàng mảnh đất và nút để bàn chơi còn chỗ */
+@media (min-width:1000px) and (max-height:860px){
+  .thl.tl3 .tl-me .tray{ padding:4px 8px; gap:6px; }
+  .thl.tl3 .tl-me .tray .tr svg{ width:44px; height:44px; }
+  .thl.tl3 .tl-me .tray .tr small{ font-size:10.5px; }
+  .thl.tl3 .tl-me .acts .tb.big{ padding:7px 16px; font-size:14px; }
+  .thl.tl3 .tl-me .brk{ gap:4px; }
+  .thl.tl3 .tl-me .brk span small{ font-size:10px; }
+  .thl.tl3 .tl-mk .wl svg{ width:70px; height:70px; }
+  .thl.tl3 .tl-mk .wl .em{ width:70px; height:70px; }
+}
+/* cửa sổ rất thấp (khoảng 600px): dồn bảng điểm thành một dòng nhỏ để bàn chơi không bị bóp */
+@media (min-width:1000px) and (max-height:660px){
+  .thl.tl3 .tl-me .brk{ padding:2px 4px; gap:2px; }
+  .thl.tl3 .tl-me .brk span{ padding:1px 5px; }
+  .thl.tl3 .tl-me .brk span small{ font-size:9px; }
+  .thl.tl3 .tl-me .brk span b{ font-size:12px; }
+  .thl.tl3 .tl-me .bd.bd3w{ min-height:150px; }
+  .thl.tl3 .tl-me .hint{ font-size:12px; padding:3px 8px; }
+  .thl.tl3 .tl-mk .wl svg,.thl.tl3 .tl-mk .wl .em{ width:60px; height:60px; }
+  /* cửa sổ quá thấp thì cho cuộn NGAY TRONG cột giữa, không cắt mất bảng điểm và cũng không làm cả trang dài ra */
+  .thl.tl3 .tl-me{ overflow:auto; overscroll-behavior:contain; }
+}
+@media (min-width:1000px) and (max-height:720px){
+  .thl.tl3 .tl-mk .wl .em,.thl.tl3 .tl-mk .wl svg{ max-height:70px; }
+  .thl.tl3 .tl-mk h4{ font-size:13.5px; margin-bottom:3px; }
+  .thl.tl3 .tl-main{ min-height:330px; gap:8px; }
+  .thl.tl3 .tl-me{ padding:7px; }
+  .thl.tl3 .tl-me .hint{ font-size:13px; padding:4px 10px; }
+  .thl.tl3 .tl-me .bd.bd3w{ min-height:130px; }
+}

@@ -1,0 +1,5 @@
+node_modules/
+.tam/
+ket-qua/
+bao-cao/
+*.log

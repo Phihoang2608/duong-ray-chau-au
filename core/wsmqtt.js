@@ -28,8 +28,8 @@
       on(ev,fn){ (H[ev]=H[ev]||[]).push(fn); return c; },
       subscribe(pat, o, cb){ if(typeof o==='function'){ cb=o; } const s=sock(nsOf(pat)); s.subs.add(pat); const id=++ackN; if(cb) acks[id]=cb; s.send({sub:pat, ack:id}); return c; },
       publish(t, m, o, cb){ sock(nsOf(t)).send({pub:t, m:m==null?'':String(m), r:!!(o&&o.retain)}); if(typeof o==='function') o(); else if(cb) cb(); return c; },
-      end(){ ended=true; c.connected=false; Object.values(socks).forEach(s=>{ try{ s.ws&&s.ws.close(); }catch(e){} clearInterval(s.ping); clearTimeout(s.rt); }); },
-      reconnect(){ Object.values(socks).forEach(s=>{ if(!s.open) s.open_(); }); }
+      end(){ ended=true; c.connected=false; document.removeEventListener('visibilitychange',onVis); Object.values(socks).forEach(s=>{ try{ s.ws&&s.ws.close(); }catch(e){} clearInterval(s.ping); clearTimeout(s.rt); }); },
+      reconnect(){ if(ended) return; Object.values(socks).forEach(s=>{ if(!s.open&&!(s.ws&&s.ws.readyState===0)){ clearTimeout(s.rt); s.open_(); } }); }
     };
     const emit=(ev,...a)=>(H[ev]||[]).forEach(f=>{ try{ f(...a); }catch(e){ console.error(e); } });
     function sock(ns){
@@ -44,9 +44,9 @@
           if (subs.length) ws.send(JSON.stringify({sub:subs}));
           q.forEach(x=>{ try{ const o=JSON.parse(x); if(o.sub) return; }catch(e){} ws.send(x); });
           q.forEach(x=>{ try{ const o=JSON.parse(x); if(o.sub) ws.send(x); }catch(e){} });
-          clearInterval(s.ping); s.ping=setInterval(()=>{ try{ ws.send('ping'); }catch(e){} },25000);
+          s.last=Date.now(); clearInterval(s.ping); s.ping=setInterval(()=>{ if(Date.now()-s.last>60000){ try{ ws.close(); }catch(e){} return; } try{ ws.send('ping'); }catch(e){} },25000);   // máy chủ im hơn 60 giây: kết nối đã chết, đóng để nối lại
           if (s.wasOpen) emit('connect'); s.wasOpen=true; };
-        ws.onmessage=e=>{ if(e.data==='pong') return; let o; try{ o=JSON.parse(e.data); }catch(x){ return; }
+        ws.onmessage=e=>{ s.last=Date.now(); if(e.data==='pong') return; let o; try{ o=JSON.parse(e.data); }catch(x){ return; }
           if (o.ack){ const f=acks[o.ack]; delete acks[o.ack]; if(f) f(null,[]); return; }
           if (o.resync){ emit('connect'); return; }
           if (o.t!==undefined) emit('message', o.t, { toString:()=>o.m||'' }); };
@@ -58,7 +58,7 @@
     }
     if (opts.will&&opts.will.topic){ const s=sock(nsOf(opts.will.topic)); s.will={t:opts.will.topic, m:opts.will.payload?String(opts.will.payload):'', r:!!opts.will.retain}; }
     setTimeout(()=>emit('connect'),0);
-    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) c.reconnect(); });
+    function onVis(){ if(!document.hidden) c.reconnect(); } document.addEventListener('visibilitychange',onVis);
     return c;
   }
   window.pbgConnect=function(url, opts){
