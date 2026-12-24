@@ -579,6 +579,13 @@ body.lite #cnt .cb b{min-width:30px;height:30px;font-size:18px}
 /* số đổi mà khung đứng yên */
 body #top .chip.fp .ct b{min-width:24px;text-align:right;font-variant-numeric:tabular-nums}body #top .chip.fp .cc span{min-width:37px;font-variant-numeric:tabular-nums}
 @media(max-height:480px){body #top .chip.fp .ct b{min-width:19px}body #top .chip.fp .cc span{min-width:27px}}
+
+body #top{z-index:12}
+body #top .chip.fp.open .cx .dcol u{font-size:12px !important}body #top .chip.fp.open .cx .dcol div{min-height:30px !important;gap:3px !important}body #top .chip.fp.open .cx .dsl{width:22px !important;height:28px !important;border-radius:5px !important}body #top .chip.fp.open .cx .dsl .si,body #top .chip.fp.open .cx .dsl svg{width:17px !important;height:17px !important}
+
+/* màn hình vừa (máy tính bảng, cửa sổ hẹp): lời nhắc xuống hàng 2 cho khỏi bị cắt chữ */
+@media(orientation:landscape) and (max-width:1100px) and (min-height:481px){body #hint{left:10px !important;right:10px !important;top:60px !important;max-width:calc(100vw - 20px);height:36px}body #toast,body #undoBtn{top:104px}}
+@media(max-width:760px) and (max-height:480px){body #hint{font-size:12px !important}}
 </style>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
@@ -3921,7 +3928,7 @@ function dockUpd(){
   else if (S.cur) hint = `Sắc Lệnh: ${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
   else if (catFixed && !h) hint = 'Hết việc rồi, bấm ▶';
   else if (usable('move', 1)) hint = f === 'vag' ? 'Chạm vào Lãng khách để đi' : 'Chạm khu có quân của bạn để đi';
-  else hint = 'Chọn việc bên phải, xong bấm ▶';
+  else hint = 'Chọn việc, xong bấm ▶';
   { const tp = document.getElementById('top').getBoundingClientRect(); document.documentElement.style.setProperty('--hl', Math.round(tp.right + 10) + 'px'); }
   ht.innerHTML = `<i>${PHI[ph].split(' ')[0]}</i><span style="color:${FAC[f].css === '#222' ? '#222' : FAC[f].css}">${FAC[f].short}</span> <span class="ht"> · ${hint}</span>`;
 }
@@ -4029,7 +4036,7 @@ function zoomToClearing(cid){
 }
 /* khung nhìn: tính sao cho cả bản đồ nằm gọn trong phần màn hình không bị nút che */
 const FIT = {d: 100, tg: new THREE.Vector3(0, 0, 4), dir: new THREE.Vector3(0, .745, .667), key: ''};
-function insets(){ const W = innerWidth, H = innerHeight, land = W > H, low = H < 480; return land ? {l: low ? 14 : 40, r: low ? 116 : 162, t: low ? 38 : 56, b: low ? 56 : Math.max(88, Math.min(112, H * .15))} : {l: 8, r: 8, t: 92, b: 214}; }
+function insets(){ const W = innerWidth, H = innerHeight, land = W > H, low = H < 480; return land ? {l: low ? 14 : 40, r: low ? 116 : 162, t: low ? 38 : W <= 1100 ? 100 : 56, b: low ? 56 : Math.max(88, Math.min(112, H * .15))} : {l: 8, r: 8, t: 92, b: 214}; }
 function calcFit(){
   const kp = vis && vis.keep && vis.keep.position, key = [innerWidth, innerHeight, LITE, kp ? kp.x.toFixed(0) + '_' + kp.z.toFixed(0) : ''].join(); if (FIT.key === key) return; FIT.key = key;
   const port = innerWidth < innerHeight, tl = LITE ? [.995, .1] : [.745, .667], W = innerWidth, H = innerHeight, I = insets();
@@ -4288,7 +4295,7 @@ if (location.hash === '#catalog'){
   }, 300);
 }
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {setLod, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, slotMarks, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, baseSup, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, H, RIV, riverS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, baseSup, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, slotMarks, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, baseSup, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, H, RIV, riverS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, baseSup, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 </script>
 <div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div></div>
 <script>
