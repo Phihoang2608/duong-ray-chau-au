@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Người chơi AI · Quản trị 1 Ván Board Game</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1410;--bg2:#2a1f17;--card:#33261c;--line:#5a4430;--gold:#e8b85a;--ink:#f6ead8;--mut:#bba68b;--red:#ff7a6a;--grn:#79d68f;--blue:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;min-height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25);position:sticky;top:0;z-index:5}
+header h1{font:800 18px "Be Vietnam Pro";margin:0;color:var(--gold)}header .sp{flex:1}header a{color:var(--mut);text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{margin:0 0 10px;font-size:16px;color:var(--gold)}
+.f{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;margin-bottom:10px}
+.f label{font-size:14px}.f small{grid-column:1/-1;color:var(--mut);margin-top:-6px;font-size:12px}
+input,select{background:#1e1712;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;width:110px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}.games label{display:flex;gap:6px;align-items:center;font-size:13.5px;min-width:0}
+.games input{width:18px;height:18px;flex:none}
+button{background:var(--gold);color:#2a1a08;border:0;border-radius:10px;padding:9px 14px;font:700 14px "Be Vietnam Pro";cursor:pointer}button.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:active{transform:translateY(1px);filter:brightness(.92)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.st{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}.st b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}.st span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(90,68,48,.55);font-size:13.5px}th{color:var(--mut);font-weight:600;font-size:12px}
+td img{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px;background:#e8eef7}
+.ai-tag{display:inline-block;font:800 9px/1 "Be Vietnam Pro";padding:2px 4px 1px;margin-left:4px;border-radius:4px;background:#2b6cb0;color:#fff;vertical-align:middle}
+.s-wait{color:var(--gold)}.s-play{color:var(--grn)}.s-lobby{color:var(--blue)}.s-off{color:var(--mut)}
+pre{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.note{font-size:13px;color:var(--mut);line-height:1.55}.note b{color:var(--ink)}
+</style></head><body>
+<header><h1>Người chơi AI</h1><span class="sp"></span><a href="index.html">Quản trị chung</a><a href="../index.html">← Trang chủ</a></header>
+<main>
+  <section class="card">
+    <h2>Cài đặt</h2>
+    <div class="f"><label for="on">Bật người chơi AI</label><input type="checkbox" id="on"></div>
+    <div class="f"><label for="max">Số AI tối đa cùng lúc</label><input type="number" id="max" min="0" max="24"><small>Giờ cao điểm (19–22h) dùng đủ số này, giờ khác ít hơn.</small></div>
+    <div class="f"><label for="rooms">Số phòng AI tối đa</label><input type="number" id="rooms" min="0" max="6"><small>Mỗi game tối đa 1 phòng AI.</small></div>
+    <div class="f"><label for="h0">Giờ bắt đầu</label><input type="number" id="h0" min="0" max="23"></div>
+    <div class="f"><label for="h1">Giờ kết thúc</label><input type="number" id="h1" min="1" max="24"></div>
+    <div class="f"><label for="diff">Độ khó</label><select id="diff"><option value="mix">Mỗi AI một kiểu</option><option value="easy">Dễ</option><option value="med">Trung bình</option><option value="hard">Khó</option></select></div>
+    <div class="f"><label for="realCap">Đủ người thật thì tắt AI</label><input type="number" id="realCap" min="2" max="500"><small>Càng nhiều người thật online, AI càng ít; đạt số này thì AI nghỉ hết.</small></div>
+    <div class="f"><label for="i0">Lời mời AI: từ giờ</label><input type="number" id="i0" min="0" max="23"></div>
+    <div class="f"><label for="i1">Lời mời AI: đến giờ</label><input type="number" id="i1" min="1" max="24"></div>
+    <label style="font-size:14px">Game có AI (đang thử)</label>
+    <div class="games" id="games"></div>
+    <div class="row"><button id="prev">Xem trước trên máy này</button><button class="gh" id="reset">Bỏ xem trước</button><button class="gh" id="dl">Tải file ai-config.json</button></div>
+    <p class="note" id="msg"></p>
+    <p class="note"><b>Áp dụng cho mọi người:</b> thay file <b>ai-config.json</b> ở thư mục gốc repo bằng file vừa tải (hoặc nhờ Claude đẩy lên). Bật/tắt nhanh: đổi <b>"on"</b> thành <b>false</b>.</p>
+    <pre id="json"></pre>
+  </section>
+  <section class="card">
+    <h2>Đang hoạt động lúc này</h2>
+    <div class="stats" id="stats"></div>
+    <table><thead><tr><th>AI</th><th>Trạng thái</th><th>Độ khó</th><th>Phong cách</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="note">AI không có tài khoản: không có rank, xu, bảng xếp hạng và không được đếm vào số người online. Ván có AI tính như ván với máy.</p>
+  </section>
+</main>
+<script src="../core/ai.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ALL=[['co-ty-phu','Cờ Tỷ Phú'],['da-quy','Thương Nhân Đá Quý'],['ganh-xiec','Gánh Xiếc']];
+const LV={easy:'Dễ',med:'Trung bình',hard:'Khó'};
+let base=null;
+function form(c){ $('#on').checked=!!c.on; $('#max').value=c.max; $('#rooms').value=c.rooms; $('#h0').value=c.hours[0]; $('#h1').value=c.hours[1]; $('#diff').value=c.diff||'mix'; $('#realCap').value=c.realCap; $('#i0').value=c.inviteFrom; $('#i1').value=c.inviteTo;
+  $('#games').innerHTML=ALL.map(([id,t])=>`<label><input type="checkbox" value="${id}" ${c.games.includes(id)?'checked':''}>${esc(t)}</label>`).join(''); }
+function read(){ const n=(id,d)=>{ const v=parseInt($('#'+id).value,10); return Number.isFinite(v)?v:d; };
+  return Object.assign({},base,{ on:$('#on').checked, max:Math.max(0,Math.min(24,n('max',8))), rooms:Math.max(0,Math.min(6,n('rooms',2))), hours:[n('h0',8),n('h1',23)], diff:$('#diff').value,
+    realCap:Math.max(2,n('realCap',30)), inviteFrom:n('i0',8), inviteTo:n('i1',22), games:[...document.querySelectorAll('#games input:checked')].map(x=>x.value) }); }
+function json(c){ const o={on:c.on,max:c.max,hours:c.hours,games:c.games,diff:c.diff,rooms:c.rooms,realCap:c.realCap,slotMin:c.slotMin||15,inviteFrom:c.inviteFrom,inviteTo:c.inviteTo}; return JSON.stringify(o,null,2); }
+function draw(){ const X=PBG_AI, p=X.plan(), c=X.cfg(); $('#json').textContent=json(read());
+  const cnt={wait:0,play:0,lobby:0}; Object.values(p.state).forEach(s=>cnt[s.st]=(cnt[s.st]||0)+1);
+  $('#stats').innerHTML=[['AI online',p.active.length],['Phòng AI',p.rooms.length],['Đang chơi',cnt.play],['Ở sảnh',cnt.lobby]].map(([t,v])=>`<div class="st"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('#rows').innerHTML=X.roster.map(a=>{ const s=p.state[a.id]||{st:'off'}; const r=s.code?' · phòng '+s.code:''; return `<tr><td>${X.avImg(a.av)}${esc(a.name)}<span class="ai-tag">AI</span></td><td class="s-${s.st}">${esc(X.stText(a.id))}${esc(r)}</td><td>${LV[c.diff&&c.diff!=='mix'?c.diff:a.lvl]}</td><td>${esc(a.styleText)}</td></tr>`; }).sort((x,y)=>(y.includes('s-off')?0:1)-(x.includes('s-off')?0:1)).join(''); }
+PBG_AI.load().then(()=>{ base=Object.assign({},PBG_AI.cfg()); try{ if(localStorage.getItem('pbg-ai-cfg-preview')) $('#msg').textContent='Máy này đang xem trước cài đặt riêng (chưa áp dụng cho mọi người).'; }catch(e){}
+  form(base); draw(); document.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',()=>{ $('#json').textContent=json(read()); })); setInterval(draw,15000); });
+$('#prev').onclick=()=>{ localStorage.setItem('pbg-ai-cfg-preview',JSON.stringify(read())); location.reload(); };
+$('#reset').onclick=()=>{ localStorage.removeItem('pbg-ai-cfg-preview'); location.reload(); };
+$('#dl').onclick=()=>{ const b=new Blob([json(read())+'\n'],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ai-config.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+</script></body></html>

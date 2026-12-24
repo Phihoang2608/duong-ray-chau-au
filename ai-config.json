@@ -1,0 +1,12 @@
+{
+  "on": true,
+  "max": 8,
+  "hours": [8, 23],
+  "games": ["co-ty-phu", "da-quy", "ganh-xiec"],
+  "diff": "mix",
+  "rooms": 2,
+  "realCap": 30,
+  "slotMin": 15,
+  "inviteFrom": 8,
+  "inviteTo": 22
+}

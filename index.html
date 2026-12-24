@@ -993,6 +993,11 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .me-sh-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;text-decoration:none}
 .me-sh-row:hover{border-color:var(--orange);background:#FFF8F0}
 .me-sh-row b{flex:1;font:700 14.5px var(--body)}
+.me-ai-row b small{font-weight:500;color:#64748b;font-size:12px}
+.me-sw{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:#cbd5e1;position:relative;cursor:pointer;margin:0;transition:background-color .15s}
+.me-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.me-sw:checked{background:#2b6cb0}.me-sw:checked::after{transform:translateX(18px)}
+.room-item.ai .room-title .ai-tag{margin-left:6px}
 .me-sh-row .me-ar{font-size:22px;color:var(--slate);line-height:1}
 
 /* Chế độ xem Tôi — ẩn trang chủ ngay cả trên máy tính */
@@ -1652,6 +1657,15 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
           </section>
         </div>
 
+        <!-- 3b. NGƯỜI CHƠI AI -->
+        <section class="me-sec" id="meAI">
+          <h3 class="me-h2">Người chơi AI</h3>
+          <div class="me-sh">
+            <label class="me-sh-row me-ai-row"><span class="ai-tag" aria-hidden="true">AI</span><b>Hiện người chơi AI và phòng AI</b><input type="checkbox" class="me-sw" id="meAiShow"></label>
+            <label class="me-sh-row me-ai-row"><span class="ai-tag" aria-hidden="true">AI</span><b>Nhận lời mời chơi từ AI <small>(tối đa 1 lần/ngày)</small></b><input type="checkbox" class="me-sw" id="meAiInv"></label>
+          </div>
+        </section>
+
         <!-- 4. LỐI TẮT -->
         <section class="me-sec">
           <h3 class="me-h2">Lối tắt</h3>
@@ -2177,6 +2191,15 @@ function renderRooms(){
   $('#cRooms').textContent=list.length;
   const shown=FILTER==='sched'?[]:list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open));
   const live=new Set(list.map(r=>r.g+'|'+r.code));
+  const AIX=window.PBG_AI, aiRooms=(AIX&&(FILTER==='all'||FILTER==='open'))?AIX.rooms().filter(r=>!live.has(r.g+'|'+r.code)&&GAMES.some(g=>g.id===r.g&&g.ready)):[];
+  const aiHtml=aiRooms.map(r=>{ const g=GAMES.find(x=>x.id===r.g); return `<div class="room-item ai">
+        <div class="room-thumb">${THUMBS[g.id]?THUMBS[g.id]():''}</div>
+        <div class="room-info">
+          <div class="room-title"><span>${esc(r.code)}</span>${esc(g.title)}${AIX.tag()}</div>
+          <div class="room-sub">Đang chờ (${r.ais.length}/${r.target}) · ${esc(r.ais.map(a=>a.name).join(', '))}</div>
+        </div>
+        <a class="room-act" href="games/${esc(r.g)}/#ai-${esc(r.code)}" data-go="${esc(r.g)}">Vào</a>
+      </div>`; }).join('');
   const sch=(FILTER==='all'||FILTER==='sched')?SCHED.filter(x=>x.at>now-2*3600e3&&!live.has(x.g+'|'+x.code)):[];
   const schHtml=sch.length?`<div class="room-sech">📅 Phòng hẹn giờ</div>`+sch.map(x=>{ const g=GAMES.find(y=>y.id===x.g); if(!g) return ''; const left=x.at-now;
       return `<div class="room-item sched"><div class="room-thumb">${THUMBS[g.id]?THUMBS[g.id]():''}</div><div class="room-info"><div class="room-title"><span>${esc(x.code)}</span>${esc(g.title)}</div>
@@ -2184,7 +2207,7 @@ function renderRooms(){
       ${(window.PBG&&PBG.user&&x.uid===PBG.user.uid)?`<a class="room-act" href="games/${esc(x.g)}/#mk-${esc(x.code)}" data-go="${esc(x.g)}">Mở phòng</a>`:`<a class="room-act" href="games/${esc(x.g)}/#p-${esc(x.code)}~${+x.at}" data-go="${esc(x.g)}">Vào chờ</a>`}</div>`; }).join(''):'';
   if(!shown.length&&FILTER==='sched'){
     $('#roomList').innerHTML=schHtml||`<div class="room-empty">Chưa có phòng hẹn giờ nào.<br><small>Vào một game, chọn <b>📅 Hẹn giờ mở phòng</b> để đặt trước một bàn.</small></div>`;
-  } else if(!shown.length&&schHtml){ $('#roomList').innerHTML=schHtml;
+  } else if(!shown.length&&(schHtml||aiHtml)){ $('#roomList').innerHTML=aiHtml+schHtml;
   } else if(!shown.length){
     const lastG=(()=>{ try{ const r=JSON.parse(localStorage.getItem('pbg-recent')||'[]'); const id=Array.isArray(r)?(r[0]&&(r[0].id||r[0])):null; return GAMES.find(g=>g.id===id&&g.ready); }catch(e){ return null; } })()||GAMES.find(g=>g.id==='da-quy');
     $('#roomList').innerHTML=`<div class="room-empty re2"><div class="re-ic" aria-hidden="true">🎲</div><div class="re-tx"><b>Chưa có phòng nào đang mở</b><span>Tạo phòng rồi gửi mã cho bạn bè, hoặc chơi luôn với máy.</span></div>
@@ -2203,7 +2226,7 @@ function renderRooms(){
         </div>
         <a class="room-act ${canJoin?'':'watch'}" href="${gameUrl(r.g,r.code,!canJoin)}" data-go="${esc(r.g)}">${canJoin?'Vào':'Xem'}</a>
       </div>`;
-    }).join('')+schHtml;
+    }).join('')+aiHtml+schHtml;
   }
 
   const P=window.PBG;
@@ -2448,7 +2471,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   if(/^#\/luat/.test(location.hash)) setTimeout(()=>kho('luat'),100);
   if(/^#\/video/.test(location.hash)) setTimeout(()=>kho('video'),100);
   /* đồng bộ số phòng vào tab */
-  setInterval(()=>{ const n=document.querySelectorAll('#roomList .room-item').length; const t=document.getElementById('pgTabRoomsN'); if(t) t.textContent=n?String(n):''; },1500);
+  setInterval(()=>{ const n=document.querySelectorAll('#roomList .room-item:not(.ai)').length; const t=document.getElementById('pgTabRoomsN'); if(t) t.textContent=n?String(n):''; },1500);
 
   /* panel chung dùng cho Bạn bè & Xếp hạng — mượn rpPanel */
   function openRP(title, html, cb){
@@ -3210,6 +3233,14 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   }
   window._renderMs=renderMs;
 })();
+</script>
+<script>
+/* Trang Tôi > Người chơi AI: hai công tắc (lưu trên máy) */
+(function(){ let n=0; const iv=setInterval(()=>{ const X=window.PBG_AI, a=document.getElementById('meAiShow'), b=document.getElementById('meAiInv'); if(!X||!a||!b){ if(++n>100) clearInterval(iv); return; } clearInterval(iv);
+  a.checked=X.show(); b.checked=X.wantInvite(); b.disabled=!a.checked;
+  a.onchange=()=>{ X.setShow(a.checked); b.disabled=!a.checked; if(!a.checked){ b.checked=false; X.setInvite(false); } try{ renderRooms(); window.PBG&&PBG.drawDr&&PBG.drawDr(); }catch(e){} };
+  b.onchange=()=>{ X.setInvite(b.checked); };
+},100); })();
 </script>
 </body>
 </html>
