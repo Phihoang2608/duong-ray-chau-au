@@ -41,3 +41,6 @@ class C{ constructor(){ this.h={}; this.S=[]; this.connected=false; clients.push
 window.mqtt={connect:()=>new C()};
 /* người thật giả lập trên kênh "đang online" không cần: các khung khác tự báo */
 })();
+
+/* phòng AI giả để thử đếm ngược */
+if(/[?&]aip=1/.test(location.search)){ let X; Object.defineProperty(window,'PBG_AI',{configurable:true,get:()=>X,set:v=>{ X=v; const r=v.room; v.room=(g,code)=>r.call(v,g,code)||{g,code,target:4,ais:v.pick(g,3,[])}; }}); }
