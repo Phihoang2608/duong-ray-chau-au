@@ -807,21 +807,22 @@
   function fsPrev(n){ let p=0; FS_MS.forEach(m=>{ if(m[0]<=n) p=m[0]; }); return p; }
   function fsTop(k){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend'&&fsOf(id)>0).sort((a,b)=>fsOf(b)-fsOf(a)); return ids.slice(0,k||3).map(id=>({id:id,name:(P.friends[id]||{}).name||'',av:(P.friends[id]||{}).av||'',n:fsOf(id)})); }
   function fsAll(){ const ids=Object.keys(P.friends||{}).filter(id=>P.friends[id].status==='friend').sort((a,b)=>fsOf(b)-fsOf(a)); return ids.map(id=>({id:id,name:(P.friends[id]||{}).name||'',av:(P.friends[id]||{}).av||'',n:fsOf(id)})); }
+  /* (24/12) Lớp của khối này đổi fsw → frsw: game Thiên Nhiên Gọi Mời có lớp .fsw riêng (ô lửa trại 84×100px) nên khối bị bóp hẹp và đè lên danh sách bạn bè khi mở trong game đó. */
   function fsHTML(){ if(!P.user||!P.prof) return ''; const T=fsTop(3), g=G();
     const card=x=>{ const nx=fsNext(x.n), pv=fsPrev(x.n), pct=nx?Math.round((x.n-pv)*100/(nx[0]-pv)):100, done=(g.fs[x.id].l===today()), tt=fsTier(x.n);
       return `<div class="fsc"><div class="fsc-h">${fsBdgOf(x.n,34)}<div class="fsc-nm"><b>${esc(x.name)}</b><small>${tt?tt[4]:'Người Mới'}</small></div><span class="fs ${done?'on':''}"><img src="${ROOT}brand/ic/i-fire.webp" alt="" style="width:14px;height:14px;vertical-align:-2px"> ${x.n}</span></div>
         <div class="fsc-b"><i style="width:${Math.max(4,pct)}%"></i></div></div>`; };
-    return `<style>.fsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
-      .fsw-t{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font:800 15px "Baloo 2",sans-serif;color:#7A4A00}.fsw-t small{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#A27A3A}
+    return `<style>.frsw{margin:6px 0 10px;padding:11px;border-radius:16px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94}
+      .frsw-t{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font:800 15px "Baloo 2",sans-serif;color:#7A4A00}.frsw-t small{font:600 11.5px "Be Vietnam Pro",sans-serif;color:#A27A3A}
       .fsc{display:block;padding:8px 10px;margin:0 0 7px;border-radius:12px;background:#fff;border:1px solid #F0DDB8}
       .fsc-h{display:flex;gap:8px;align-items:center;font:700 13.5px "Be Vietnam Pro",sans-serif;color:#1D2A4A}
       .fsc-nm{flex:1;min-width:0;display:flex;flex-direction:column}.fsc-nm b{line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsc-nm small{font:600 10.5px "Be Vietnam Pro",sans-serif;color:#A27A3A;margin-top:-1px}
       .fsc-b{height:7px;margin:6px 0 0;border-radius:6px;background:#F1E6CF;overflow:hidden}.fsc-b i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFC24A,#FF7A00);box-shadow:0 0 6px rgba(255,140,0,.5)}
-      .fsw-i{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin:0 0 8px}
-      .fsw-go{display:block;width:100%;margin-top:6px;padding:9px 12px;border:0;border-radius:11px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:linear-gradient(180deg,#B8860B,#8B4513);box-shadow:0 3px 0 #5a2d0a;cursor:pointer;text-align:center}.fsw-go:active{transform:translateY(2px);box-shadow:none}</style>
-      <div class="fsw"><div class="fsw-t">Chuỗi bạn bè<small>cùng chơi mỗi ngày</small></div>
-      ${T.length?T.map(card).join(''):'<div class="fsw-i">Hôm nay cùng chơi ít nhất 1 ván với một người bạn để bắt đầu chuỗi. Lỡ một ngày thì chuỗi với người đó về 0.</div>'}
-      <button class="fsw-go" data-fs-open="1">Mở trang Tri Kỷ · 10 mốc danh hiệu</button></div>`; }
+      .frsw-i{font:600 12px "Be Vietnam Pro",sans-serif;color:#8A6A30;margin:0 0 8px}
+      .frsw-go{display:block;width:100%;margin-top:6px;padding:9px 12px;border:0;border-radius:11px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:linear-gradient(180deg,#B8860B,#8B4513);box-shadow:0 3px 0 #5a2d0a;cursor:pointer;text-align:center}.frsw-go:active{transform:translateY(2px);box-shadow:none}</style>
+      <div class="frsw"><div class="frsw-t">Chuỗi bạn bè<small>cùng chơi mỗi ngày</small></div>
+      ${T.length?T.map(card).join(''):'<div class="frsw-i">Hôm nay cùng chơi ít nhất 1 ván với một người bạn để bắt đầu chuỗi. Lỡ một ngày thì chuỗi với người đó về 0.</div>'}
+      <button class="frsw-go" data-fs-open="1">Mở trang Tri Kỷ · 10 mốc danh hiệu</button></div>`; }
   /* ---------- TRANG TRI KỶ: full page với 10 mốc danh hiệu, dải tiến độ, danh sách bạn ---------- */
   function fsPageHTML(){
     if(!P.user||!P.prof) return `<div class="fsk-empty">Đăng nhập để xem chuỗi với bạn bè.</div>`;
