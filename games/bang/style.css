@@ -718,7 +718,7 @@ html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8p
 .bgtable.ov .seat{z-index:2}
 
 /* ===== v2: MÀN HÌNH RỘNG 2 CỘT (bàn bên trái, bài và thông tin bên phải) ===== */
-@media (min-width:1100px) and (min-height:560px) and (min-aspect-ratio:29/20){
+@media (min-width:1100px) and (min-height:600px) and (min-aspect-ratio:29/20){
   .bgmain{display:grid;grid-template-columns:minmax(0,1fr) clamp(430px,38%,640px);grid-auto-rows:min-content;column-gap:10px;row-gap:6px;max-width:none;align-content:start;padding:6px 8px}
   .bgmain>.bgtable{grid-column:1;grid-row:1/span 4;margin:0}
   .bgmain>.bgme,.bgmain>.bgbar,.bgmain>.bghand{grid-column:2;margin-top:0!important}
@@ -747,7 +747,7 @@ html.bglite .bgdynshow{filter:none;box-shadow:0 0 0 3px #ff8a1e;border-radius:8p
 @media (max-width:699px),(max-height:520px){.seat.sher{border-width:4px}.seat.sher .sn b{font-size:14px}.seat.sher .srib{font-size:9.5px;letter-spacing:.02em;left:-6px;right:-6px;bottom:-12px;padding:2px 0}.seat.sher .sbadge{width:40px;height:40px;top:-22px;right:-8px}}
 .bgme.sher{border:4px solid #f6d77a;box-shadow:0 0 0 2px #3a2406,0 0 26px rgba(255,210,90,.8)}
 .bgme.sher .mn::after{font-size:13px;padding:2px 9px;background:linear-gradient(180deg,#b3261a,#7a1008);color:#ffe9a0;border:1.5px solid #f6d77a}
-@media (min-width:1100px) and (min-height:560px) and (min-aspect-ratio:29/20){
+@media (min-width:1100px) and (min-height:600px) and (min-aspect-ratio:29/20){
   .bgme .mn{white-space:normal;line-height:1.3}.bgme.sher .mn::after{display:inline-block;white-space:nowrap;margin:4px 0 0;font-size:12px}
   .bgme .mab{font-size:13px}
 }

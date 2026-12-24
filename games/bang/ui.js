@@ -194,7 +194,7 @@ const BGUI=(()=>{
   const eqHas=(P,k)=>BG.eqK(P,k)!=null;
   function eqMini(id){ const k=K(id), bad=k==='jail'||k==='dyn', g=BG.TYPE[k].gun; return `<span class="eqm ${bad?'bad':''} ${BG.TYPE[k].blue?'':'br'}" data-zc="${id}" title="${TN(k)}: ${BG.TYPE[k].sh}"><span class="ec">${A.icon(k,'')}</span><i>${TN(k)}${g?'<br>tầm '+g:''}</i></span>`; }
   /* vị trí ghế quanh bàn */
-  const WIDE=()=>innerWidth>=1100&&innerHeight>=560&&innerWidth/innerHeight>=1.45;
+  const WIDE=()=>innerWidth>=1100&&innerHeight>=600&&innerWidth/innerHeight>=1.45;
   /* ------- lưới ghế: không còn định vị tuyệt đối, mỗi ô một kích thước cố định ------- */
   const COLS={1:1,2:2,3:3,4:2,5:3,6:3,7:4,8:4,9:3,10:4,11:4};
   function statusChips(S,i){ const P=S.P[i], a=[];
