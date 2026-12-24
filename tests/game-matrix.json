@@ -1,0 +1,512 @@
+{
+ "_": "Sinh bởi tests/tools/matrix.mjs — chỉ sửa tay phần note",
+ "games": {
+  "avalon": {
+   "title": "Hiệp Sĩ Bàn Tròn",
+   "frame": "table",
+   "players": [
+    5,
+    10
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "ba-cay": {
+   "title": "Ba Cây",
+   "frame": "table",
+   "players": [
+    2,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "bai-tan": {
+   "title": "Bài Tấn",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "bang": {
+   "title": "Miền Viễn Tây (Bang!)",
+   "frame": "table",
+   "players": [
+    4,
+    7
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "bau-cua": {
+   "title": "Bầu Cua Tôm Cá",
+   "frame": "table",
+   "players": [
+    1,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "bien-muoi": {
+   "title": "Vịnh Gom Sò",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "ca-ngua": {
+   "title": "Cờ Cá Ngựa",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "cat-te": {
+   "title": "Cát Tê",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "chess": {
+   "title": "Cờ Vua Pha Lê",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "chess-3d": {
+   "title": "Cờ Vua 3D",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "co-ganh": {
+   "title": "Cờ Gánh",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "co-tuong": {
+   "title": "Cờ Tướng",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "co-ty-phu": {
+   "title": "Cờ Tỷ Phú",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "co-vay": {
+   "title": "Cờ Vây",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "da-quy": {
+   "title": "Thương Nhân Đá Quý",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "dao-khai-hoang": {
+   "title": "Đảo Khai Hoang",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "dem-ninja": {
+   "title": "Trăng Máu",
+   "frame": "table",
+   "players": [
+    4,
+    11
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "duong-mon": {
+   "title": "Thiên Nhiên Gọi Mời",
+   "frame": "table",
+   "players": [
+    1,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "duong-ray-bac-my": {
+   "title": "Đường Ray Bắc Mỹ",
+   "frame": "rieng",
+   "players": null,
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "duong-ray-chau-au": {
+   "title": "Đường Ray Châu Âu",
+   "frame": "rieng",
+   "players": null,
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "ganh-xiec": {
+   "title": "Gánh Xiếc",
+   "frame": "table",
+   "players": [
+    3,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "lat-7": {
+   "title": "Liều Hay Dừng",
+   "frame": "table",
+   "players": [
+    3,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "lieng": {
+   "title": "Liêng",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "lo-to": {
+   "title": "Lô Tô",
+   "frame": "table",
+   "players": [
+    2,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "ma-soi": {
+   "title": "Ma Sói",
+   "frame": "table",
+   "players": [
+    5,
+    12
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "mau-binh": {
+   "title": "Mậu Binh",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "meo-no": {
+   "title": "Bom Lông Xù",
+   "frame": "table",
+   "players": [
+    2,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "nha-doc-tai": {
+   "title": "Bí Mật Của Nhà Độc Tài",
+   "frame": "table",
+   "players": [
+    5,
+    10
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "o-an-quan": {
+   "title": "Ô Ăn Quan",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "phom": {
+   "title": "Phỏm",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "poker": {
+   "title": "Poker Texas Hold'em",
+   "frame": "table",
+   "players": [
+    2,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "rung-tranh-ba": {
+   "title": "Rừng Tranh Bá",
+   "frame": "rieng-3d",
+   "players": null,
+   "home": true,
+   "beta": true,
+   "oval": false,
+   "note": ""
+  },
+  "sam-loc": {
+   "title": "Sâm Lốc",
+   "frame": "table",
+   "players": [
+    2,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "side-effects": {
+   "title": "Phòng Khám Tâm Trí",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "the-gang": {
+   "title": "Băng Cướp",
+   "frame": "table",
+   "players": [
+    3,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "thung-lung": {
+   "title": "Thung Lũng Hòa Sắc",
+   "frame": "table",
+   "players": [
+    1,
+    4
+   ],
+   "home": true,
+   "beta": true,
+   "oval": false,
+   "note": ""
+  },
+  "thuyen-truong": {
+   "title": "Hải Tặc Săn Vàng",
+   "frame": "table",
+   "players": [
+    2,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "tiec-sushi": {
+   "title": "Tiệc Sushi Chuyền Tay",
+   "frame": "table",
+   "players": [
+    2,
+    5
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "tien-len": {
+   "title": "Tú Lơ Khơ",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "tlmb": {
+   "title": "Tiến Lên Miền Bắc",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "xi-dach": {
+   "title": "Xì Dách",
+   "frame": "table",
+   "players": [
+    1,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "xi-to": {
+   "title": "Xì Tố",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  },
+  "xoc-dia": {
+   "title": "Xóc Đĩa",
+   "frame": "table",
+   "players": [
+    1,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": true,
+   "note": ""
+  }
+ }
+}

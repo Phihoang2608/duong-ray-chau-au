@@ -1,0 +1,6 @@
+{
+ "bang:reject": "Miền Viễn Tây: nước đi có số thứ tự lá bài không tồn tại làm game.js văng lỗi (chỉ xảy ra với tin mạng hỏng hoặc bị sửa; khung phòng đã bắt lỗi nên ván không sập)",
+ "the-gang:idle": "Băng Cướp: nút Phi vụ tiếp phập phồng liên tục nên to nhỏ 3–8 px khi không ai bấm (hiệu ứng cố ý, trái quy tắc đứng yên)",
+ "thong-bao-ban-moi": "sw.js: lời báo Đã có bản mới không bao giờ hiện, vì codeFirst nhân bản (clone) phản hồi SAU khi đã ghi vào bộ nhớ nên lỗi bị nuốt. Người chơi vẫn nhận bản mới ở lần mở sau",
+ "duong-mon-messenger": "Thiên Nhiên Gọi Mời không có trong danh sách mở phòng từ Messenger (core/msgr.js)"
+}

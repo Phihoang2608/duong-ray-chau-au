@@ -2,7 +2,13 @@
 
 Web chơi board game / game bài online tiếng Việt (1vanbgvn.com), tĩnh trên GitHub Pages. Chủ web: Phi. Luôn trả lời tiếng Việt, chỉ in đậm đề mục, nội dung dài không in đậm.
 
-## BẮT BUỘC: Skill ổn định
+## BẮT BUỘC: Skill ổn định, dùng TRƯỚC và SAU mọi thay đổi mã nguồn
+Áp dụng cho MỌI phiên làm việc, kể cả khi chủ web không nhắc. Ưu tiên số một: ổn định, đúng luật, tính năng cũ và mới chạy được cùng nhau.
+- TRƯỚC khi sửa: đọc skill `1vanbg-stability` mục 0, chạy `cd tests && npm ci` (tự bật cổng chặn `.githooks/pre-push`), lấy code mới nhất, tạo điểm khôi phục, chạy `node tests/run.mjs fast` để biết trạng thái trước khi sửa.
+- SAU khi sửa: chạy `node tests/run.mjs fast`, rồi `node tests/run.mjs game <id>` (sửa một game) hoặc `node tests/run.mjs full` (sửa `core/`, trang chủ, CSS chung, tài khoản, phòng). Báo cáo theo mẫu ở skill mục 9.
+- Sửa lỗi nào thì thêm bài tái hiện lỗi đó vào `tests/unit/regress.test.mjs` hoặc `tests/e2e/`. KHÔNG xoá, tắt, nới bài kiểm thử để cho qua.
+- KHÔNG đẩy lên `gh-pages` (web chính thức) khi chưa đạt `full` và chưa được chủ web đồng ý. KHÔNG dùng `--no-verify`, không sửa tay biên nhận.
+
 Trước khi báo hoàn thành BẤT KỲ thay đổi nào — sửa luật, thêm tính năng, đổi màu, chỉnh avatar/rank/điểm, cập nhật CSS/JS/HTML, hay chỉ một nút nhỏ — PHẢI áp dụng skill **`1vanbg-stability`** (`.claude/skills/1vanbg-stability/SKILL.md`): bố cục cố định (không giật/nhảy/nhấp nháy), hiệu năng tốt, không cuộn toàn màn hình, và chạy đủ checklist kiểm thử thật (không chỉ đọc mã) rồi chụp ảnh PC + điện thoại.
 
 Không báo xong nếu còn lỗi nghiêm trọng hoặc chưa chạy checklist. Không đổi luật chơi / làm mất chức năng cũ khi chỉ được yêu cầu sửa giao diện hay hiệu năng.
@@ -15,7 +21,7 @@ KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (heade
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Tên + avatar người chơi máy dùng CHUNG ở `core/bots.js` (`window.PBGbot`): 12 cung hoàng đạo, ảnh cố định trong `core/img/zodiac/*.webp`, nhãn BOT nhỏ, xáo ngẫu nhiên mỗi phòng và không trùng. Không đặt tên máy riêng trong từng game, không thêm chữ "Máy" trước tên.
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.
-- Sau khi sửa: tăng `const V` trong `sw.js` (+1), `git pull --rebase origin main`, rồi `git push origin main` và `git push -f origin main:gh-pages`.
+- Sau khi sửa: tăng `const V` trong `sw.js` (+1), commit riêng cho từng việc, `git pull --rebase origin main`. Đẩy lên nhánh riêng trước. Khi chủ web đồng ý cho lên web: `node tests/run.mjs full`, `git push origin main`, rồi `DUOC_PHEP="<lời đồng ý>" git push origin main:gh-pages` (hoặc chủ web bấm workflow "Dua len web chinh thuc" trên GitHub). Lỗi nặng thì khôi phục: `node tests/tools/rollback.mjs <tag hoặc commit>`.
 - Online qua Firebase (Auth/Firestore) + MQTT. KHÔNG làm mất dữ liệu tài khoản/xu/rank/bạn bè; không đổi công thức rank/tiền/nhiệm vụ trừ khi được yêu cầu; đổi security rules phải hỏi chủ web.
 - Thử: `python3 -m http.server 8790` + Playwright (Chrome `/usr/bin/google-chrome`, chặn `**/firebasejs/**`, `localStorage 'pbg-skip'='1'`, MQTT giả qua BroadcastChannel). Chụp ảnh cả điện thoại dọc/ngang lẫn PC.
 

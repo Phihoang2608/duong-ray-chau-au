@@ -12,6 +12,14 @@ Dùng cho MỌI thay đổi trong repo này, dù nhỏ: sửa luật chơi, thê
 
 Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ được yêu cầu sửa giao diện/hiệu năng.
 
+## 0. TRƯỚC khi sửa (bắt buộc)
+1. `git fetch origin && git status && git log --oneline -5 origin/main`: đang ở nhánh nào, có thay đổi chưa lưu không, có phiên khác vừa đẩy không. Có thay đổi lạ thì dừng lại hỏi, không ghi đè.
+2. Tạo nhánh riêng từ `origin/main` và điểm khôi phục: `git tag -f truoc-khi-sua-$(date +%m%d-%H%M)` (tag ở máy, không cần đẩy).
+3. `cd tests && npm ci && cd .. && node tests/run.mjs fast`: ghi lại kết quả TRƯỚC khi sửa. Đang có lỗi sẵn thì báo ngay, đừng nhận nhầm là lỗi của mình.
+4. Xác định đúng file cần sửa và ai đang dùng nó: `grep -rl "core/<tên file>" games/*/index.html`. Tra `tests/game-matrix.json` (danh sách mọi game lấy từ mã nguồn, game nào dùng khung chung, bàn oval, BETA).
+5. Tính năng mới thì làm module riêng (một file trong `core/` hoặc thư mục game), CSS có tiền tố riêng, không thêm biến toàn cục trùng tên, dọn timer và listener khi tắt. Rủi ro cao thì có công tắc: `window.PBG_OFF` hoặc một khoá trong file json (như `ai-config.json`), bọc `try/catch` để hỏng riêng nó mà web và game cũ vẫn chạy.
+6. Đổi cấu trúc dữ liệu: đọc được cả dạng cũ lẫn dạng mới, không xoá trường cũ. Xu, EXP, vật phẩm, lượt quay phải do máy chủ duyệt (`server/src/bank.js`), mỗi giao dịch có mã riêng để không cộng hai lần.
+
 ## 1. Bố cục cố định (không giật, không nhảy)
 - Khi KHÔNG có hành động, màn hình phải đứng yên tuyệt đối. Không có animation nền tự chạy gây nhấp nháy.
 - Chuyển lượt: chỉ đổi màu nhận diện người đang đi. Khung người chơi KHÔNG được dịch chuyển.
@@ -111,8 +119,29 @@ Người chơi thường mở ở cửa sổ trình duyệt bình thường (có
 - Khi đổi cỡ cửa sổ hay bật/tắt toàn màn hình, bố cục phải tự cập nhật, không rung giật (co/đặt lại trong cùng một khung rAF).
 - Kiểm thử BẮT BUỘC ở các chiều cao thấp: 500, 600, 650, 700, 768 (và cả toàn màn hình để chắc không co oan). Dùng trình duyệt thật có thanh địa chỉ, không chỉ toàn màn hình. Vì bàn oval dùng chung nên sửa xong phải thử nhiều game dùng nó (poker, the-gang, tien-len, phom, mậu binh…).
 
+## 7A. Bộ kiểm thử tự động (thư mục `tests/`)
+| Sửa gì | Phải chạy |
+|---|---|
+| Bất kỳ thứ gì | `node tests/run.mjs fast` (soi mã, cú pháp, luật chơi 40 game, ngân hàng xu, lỗi cũ) |
+| Một game | `node tests/run.mjs game <id>` |
+| `core/`, trang chủ, CSS chung, tài khoản, chat, phòng, sw.js | `node tests/run.mjs full` (mọi game, 8 cỡ màn hình, 2 người chơi, hiệu năng, so ảnh trước và sau) |
+
+- Lỗi bố cục cũ nằm trong `tests/e2e/layout-baseline.json`: chỉ được bớt đi. Sửa xong lỗi cũ thì chạy `UPDATE_LAYOUT=1 npx playwright test games` rồi `node tools/layout-baseline.mjs` (trong thư mục `tests`). Không thêm lỗi mới vào đó để cho qua.
+- Giao diện đổi CÓ CHỦ Ý theo yêu cầu: khai tên màn và lý do vào `tests/visual-ok.json` với đúng số V. Ảnh trước, sau, chỗ khác nhau nằm ở `tests/.out/visual/`, gửi cho chủ web.
+- Lỗi biết trước nhưng chưa sửa: `tests/known-issues.json`, ghi rõ triệu chứng. Sửa xong thì xoá dòng đó.
+- Thêm game mới: chạy `node tests/tools/matrix.mjs`; các bài kiểm thử tự nhận game mới.
+- Bộ này là trình duyệt Chrome thật nhưng GIẢ LẬP cỡ màn hình, Firebase và máy chủ tin nhắn. Chưa thay được: iPhone thật (Safari), bật toàn màn hình thật, 4G thật, gọi thoại. Khi báo cáo phải ghi những thứ đó là CHƯA KIỂM THỬ nếu chưa làm.
+
 ## 8. Triển khai an toàn
 - Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
 - Đổi security rules Firebase thì phải hỏi chủ web trước.
-- Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới, rồi `git push origin main` và `git push -f origin main:gh-pages`. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
+- Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
+- Chỉ đưa lên `gh-pages` khi: đạt `node tests/run.mjs full` trên đúng nội dung đó VÀ chủ web đồng ý. `.githooks/pre-push` chặn các trường hợp còn lại; không dùng `--no-verify`, không reset hay ghi đè lịch sử Git.
+- Mỗi lần đưa lên: ghi số V và commit của bản ổn định trước đó. Khôi phục: `node tests/tools/rollback.mjs <tag hoặc commit>` (xem trước), thêm `--that` để làm thật. Lệnh này tạo commit mới và tăng V, không đụng dữ liệu người chơi.
 - KHÔNG báo hoàn thành nếu còn lỗi nghiêm trọng, hoặc nếu chưa chạy checklist ở mục 4.
+
+## 9. Mẫu báo cáo sau mỗi lần sửa
+Ngắn gọn, tiếng Việt, đủ các ý: đã sửa gì; file nào; chức năng nào có thể bị ảnh hưởng; đã kiểm thử thật những gì; bài nào đạt, bài nào trượt, bài nào CHƯA thực hiện được; có lỗi mới không; hiệu năng trước và sau; ảnh trước và sau; đủ điều kiện đưa lên web hay chưa, và cách khôi phục.
+Không nói đã kiểm thử nếu chỉ đọc mã. Không nói hoàn thành nếu còn lỗi nặng.
+
+Thứ tự ưu tiên khi phải chọn: ĐÚNG LUẬT, ỔN ĐỊNH, MƯỢT MÀ, DỄ CHƠI, ĐẸP.

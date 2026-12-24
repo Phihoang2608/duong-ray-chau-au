@@ -1,0 +1,22 @@
+#!/bin/sh
+# CỔNG CHẶN: tự chạy mỗi khi git push. Bật một lần: git config core.hooksPath .githooks (npm install trong tests/ tự bật).
+# - Đẩy lên gh-pages (web chính thức): phải có biên nhận "full" đúng với nội dung đang đẩy VÀ chủ web đã đồng ý (DUOC_PHEP="lời đồng ý").
+# - Đẩy lên main: phải đạt kiểm tra nhanh.
+root=$(git rev-parse --show-toplevel); common=$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd)
+while read -r lref lsha rref rsha; do
+  case "$lsha" in *[!0]*) ;; *) echo "CHẶN: không được xoá nhánh $rref qua đây"; case "$rref" in refs/heads/main|refs/heads/gh-pages) exit 1;; esac; continue;; esac
+  case "$rref" in
+    refs/heads/gh-pages)
+      if [ -n "$KHOI_PHUC" ]; then git cat-file -e "$KHOI_PHUC^{commit}" 2>/dev/null && echo "Khôi phục về $KHOI_PHUC"; continue; fi
+      tree=$(git rev-parse "$lsha^{tree}")
+      grep -q "^$tree " "$common/1vanbg-pass" 2>/dev/null || { echo "CHẶN: nội dung này chưa đạt 'node tests/run.mjs full'. Không đưa lên web."; exit 1; }
+      [ -n "$DUOC_PHEP" ] || { echo "CHẶN: chưa có đồng ý của chủ web. Hỏi chủ web trước, rồi chạy: DUOC_PHEP=\"<lời đồng ý>\" git push ..."; exit 1; }
+      ;;
+    refs/heads/main)
+      git diff --quiet && git diff --cached --quiet || { echo "CHẶN: còn thay đổi chưa commit"; exit 1; }
+      [ "$(git rev-parse HEAD)" = "$lsha" ] || { echo "CHẶN: hãy checkout đúng commit đang đẩy lên main để kiểm tra"; exit 1; }
+      (cd "$root" && node tests/run.mjs fast </dev/null) || { echo "CHẶN: kiểm tra nhanh chưa đạt"; exit 1; }
+      ;;
+  esac
+done
+exit 0
