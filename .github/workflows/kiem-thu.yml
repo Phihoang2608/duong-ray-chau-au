@@ -83,18 +83,28 @@ jobs:
       - run: |
           echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }}"
           test "${{ needs.thu.result }}" = success && test "${{ needs.chung-minh.result }}" = success || { echo "::error::FAILED: còn lỗi, không được phát hành"; exit 1; }
-  # Bản trên nhánh main chỉ được chép sang gh-pages khi TẤT CẢ bài thử đạt.
-  dua-sang-gh-pages:
-    name: chép sang gh-pages
+  # Khi Settings > Pages > Source là "GitHub Actions": web chỉ được phát từ đây, và chỉ khi TẤT CẢ bài thử đạt.
+  # Khi Source vẫn là "Deploy from a branch" thì GitHub tự phát ngay nhánh main, việc này bỏ qua và KHÔNG chặn được bản lỗi.
+  phat-hanh:
+    name: phát hành khi bài thử đạt
     needs: ket-luan
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.ket-luan.result == 'success'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.ket-luan.result == 'success'
     runs-on: ubuntu-24.04
-    permissions: { contents: write }
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages }
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: |
-          git fetch -q origin main gh-pages
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then echo "main đã có bản mới hơn, để lượt sau lo"; exit 0; fi
-          if [ "$(git rev-parse origin/gh-pages)" = "$GITHUB_SHA" ]; then echo "gh-pages đã đúng bản này"; exit 0; fi
-          git push -f origin "$GITHUB_SHA:refs/heads/gh-pages"
+      - id: nguon
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          K=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          M=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$K" != workflow ]; then echo "::notice::Web đang phát thẳng từ nhánh, bước này không chặn được gì"; echo "chay=0" >> "$GITHUB_OUTPUT"
+          elif [ "$M" != "$GITHUB_SHA" ]; then echo "main đã có bản mới hơn, để lượt sau phát"; echo "chay=0" >> "$GITHUB_OUTPUT"
+          else echo "chay=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.nguon.outputs.chay == '1'
+        uses: actions/checkout@v4
+      - if: steps.nguon.outputs.chay == '1'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: . }
+      - if: steps.nguon.outputs.chay == '1'
+        uses: actions/deploy-pages@v4
