@@ -23,9 +23,13 @@ test('11 mở link mời khi chưa đăng nhập: đăng nhập xong vào đúng
 /* Đăng nhập xong web tự tải lại một lần. Mạng chậm thì trang cũ còn nằm đó vài giây: chạm vào nó là mất cú chạm */
 const theoCham = async (page, treo) => { let lan = 0; await page.route(/\/games\/tien-len\/(#.*)?$/, async r => { if (r.request().resourceType() === 'document' && ++lan === 2) await ngu(treo); await r.continue().catch(() => {}); }); };
 test.describe(() => { test.use({ serviceWorkers: 'block' });
-test('11b mạng chậm, chạm "Vào phòng" ngay khi vừa đăng nhập xong: cú chạm không bị mất @loi-cu', async ({ page }) => {
+test('11b mạng chậm, chạm "Vào phòng" ngay khi vừa đăng nhập xong: cú chạm không bị mất', async ({ page }) => {
   const tk = await C.taoTK('Cham Som'); await theoCham(page, 4000); await page.goto('/games/tien-len/#p-ZZ9Q'); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await cham(page, '#j-go'); await ngu(6000);
   await expect(page.locator('#j-go')).toHaveCount(0); expect(await page.evaluate(() => PBG.user.uid)).toBe(tk.uid); await expect(page.locator('body')).toContainText('ZZ9Q'); });
+test('11d từ lúc đăng nhập xong tới lúc trang tải lại: màn chờ che kín, không hở ra trang sắp bị thay @loi-cu', async ({ page }) => {
+  const tk = await C.taoTK('Khong Ho'); await page.addInitScript(() => { const L = []; const do1 = () => { const P = window.PBG; if (P && P.user) L.push(!!document.getElementById('pbg-gate')); }; setInterval(do1, 40); addEventListener('pagehide', () => { do1(); if (!sessionStorage.getItem('do-man')) sessionStorage.setItem('do-man', JSON.stringify(L)); }); });
+  await page.goto('/games/tien-len/#p-ZZ9Q'); await C.dienDangNhap(page, tk); await expect.poll(() => page.evaluate(() => sessionStorage.getItem('do-man')).catch(() => null), { timeout: 20_000 }).toBeTruthy(); const L = JSON.parse(await page.evaluate(() => sessionStorage.getItem('do-man')));
+  expect(L.length).toBeGreaterThan(0); expect(L.filter(x => !x).length, 'số lần trang sắp bị thay lộ ra cho chạm').toBe(0); await C.daVao(page, tk.uid); });
 test('11c đăng nhập xong mà trang tải lại bị treo: quá 12 giây vẫn vào được game, không kẹt ở màn chờ', async ({ page }) => {
   const tk = await C.taoTK('Tai Lai Treo'); await theoCham(page, 60_000); await page.goto('/games/tien-len/#p-ZZ9Q'); await C.dienDangNhap(page, tk); await expect(page.locator('#pbg-gate')).toBeVisible(); await C.daVao(page, tk.uid); await cham(page, '#j-go'); await expect(page.locator('#j-go')).toHaveCount(0); });
 });

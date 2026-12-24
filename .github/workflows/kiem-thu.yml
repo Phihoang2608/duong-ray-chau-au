@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         may: [iphone]
-        phan: [moi-a, moi-b, live-a, live-b]
+        phan: [moi-a, moi-b, moi-c, live-a]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -46,7 +46,7 @@ jobs:
         run: |
           node lib/chuan-bi.js
           case ${{ matrix.phan }} in live*) git checkout 25dbdefd -- ../core/account.js;; esac
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --grep '^.*11[bc]? ' --repeat-each=12"
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --grep '^.*11[bcd]? ' --repeat-each=12"
       - name: Tóm tắt
         if: always()
         working-directory: tests
