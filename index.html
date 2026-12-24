@@ -2431,7 +2431,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   function renderVideo(){
     const box=document.getElementById('videoList'); if(!box) return;
     if(box.dataset.r==='1') return;
-    const VID=['da-quy','dao-khai-hoang','lat-7','bang','tien-len']; // game có video hướng dẫn
+    const VID=['da-quy','dao-khai-hoang','lat-7','bang','tien-len','bau-cua']; // game có video hướng dẫn
     const GS=(window.GAMES||[]);
     const list=VID.map(id=>GS.find(g=>g.id===id)).filter(Boolean);
     box.innerHTML=list.map(g=>'<a class="lu-card" href="games/'+g.id+'/luat.html#video-huong-dan"><img src="games/'+g.id+'/assets/art.jpg" alt="'+g.title+'" loading="lazy" onerror="this.src=\'games/'+g.id+'/assets/cover.jpg\'"><div class="lu-tx"><b>'+g.title+'</b><small>▶ Xem video hướng dẫn</small></div></a>').join('');
