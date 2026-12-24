@@ -15,6 +15,7 @@ Tệp `.txt` là mô hình gốc của Phi, tệp `.glb` là bản nhẹ mà gam
 
 ## Bản đồ (games/rung-tranh-ba/canh)
 - `canh-hoa-tiet.py <thư mục canh/>` vẽ lại ảnh cỏ, đất, lá, sóng.
-- `canh-nuong.mjs <thư mục repo>` tính lại địa hình, sông, chỗ đứng của cây và bóng đổ từ phần "bản đồ" trong `index.html`, ghi ra `canh.bin` và mặt nạ đất.
+- `canh-nuong.mjs <thư mục repo>` tính lại địa hình, sông, chỗ đứng của cây và bóng đổ từ phần "bản đồ" trong `index.html`, ghi ra `canh-2.bin` và `/tmp/mask.raw` (RGB 1216×992). Đổi mặt nạ sang ảnh bằng Pillow: `Image.frombytes('RGB',(1216,992),...).save('canh/dat-mask-2.webp',quality=86)`. Chạy lại mỗi khi đổi cỡ khu, đường, sông hay chỗ lâu đài.
+- Các tệp `canh.bin`, `dat-mask.webp` là bản cũ, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được.
 
 Đổi ảnh trong `canh/` hoặc `img/` thì đặt tên mới, vì máy người chơi giữ ảnh cũ theo tên.

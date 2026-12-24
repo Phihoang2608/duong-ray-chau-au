@@ -22,7 +22,7 @@ const free=(x,z,r)=>{ const q=Math.ceil((r*2+1)/cell); for(let i=-q;i<=q;i++) fo
 const put=t=>{ T.push(t); const k=key(t.x,t.z); (grid.get(k)||grid.set(k,[]).get(k)).push(t); };
 // trong bàn: rừng thưa, cây đứng thành từng lùm quanh vài tâm, giữa các lùm là bãi cỏ
 const lum=(x,z)=>vnoise(x*.105+21,z*.105+8)*.7+vnoise(x*.26+3,z*.26+5)*.3;
-for(let pass=0;pass<3;pass++){ const r0=[1.28,1.0,.74][pass]; for(let t=0;t<26000;t++){ const x=(R()-.5)*104*LS, z=(R()-.5)*80*LS; const e=areaE(x,z); if(e>1.03) continue; const r=r0*(.88+R()*.26); if(lum(x,z)<(e>.93?.40:.52)) continue; if(!okT(x,z,r*.78)) continue; if(!free(x,z,r)) continue; const n=vnoise(x*.09+7,z*.09+3); put({x,z,r,pk:.84,k:n>.6&&R()<.85?1:0,o:0}); } }
+for(let pass=0;pass<3;pass++){ const r0=[1.28,1.0,.74][pass]; for(let t=0;t<26000;t++){ const x=(R()-.5)*104*LS, z=(R()-.5)*80*LS; const e=areaE(x,z); if(e>1.03) continue; const r=r0*(.88+R()*.26); if(lum(x,z)<(e>.93?.42:.565)) continue; if(!okT(x,z,r*.78)) continue; if(!free(x,z,r)) continue; const n=vnoise(x*.09+7,z*.09+3); put({x,z,r,pk:.84,k:n>.6&&R()<.85?1:0,o:0}); } }
 const n0=T.length;
 // vành rừng ôm quanh bàn: dày sát mép, thưa dần ra ngoài
 for(let t=0;t<90000&&T.length<n0+900;t++){ const x=(R()-.5)*216*LS, z=(R()-.5)*176*LS+4, e=areaE(x,z); if(e<1.05) continue; const cl=vnoise(x*.055+11,z*.055+5); if(cl<.36+(e-1.05)*.42&&R()>.05) continue; if(riverS(x,z)<2.6) continue; const r=1.15+R()*.75; if(PADS.some(p=>Math.hypot(x-p.x,z-p.z)<8+r)) continue; if(!okT(x,z,r*.78)) continue; if(!free(x,z,r)) continue; put({x,z,r,pk:.8,k:cl>.6?1:0,o:1}); }
