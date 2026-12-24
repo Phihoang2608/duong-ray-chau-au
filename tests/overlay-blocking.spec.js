@@ -1,25 +1,34 @@
-/* TẤT CẢ game (đọc từ thư mục games/): vào được, không lớp vô hình, bắt đầu ván được, nút Home luôn đưa về được trang chủ. */
-const C = require('./lib/chung'); const { base, test: goc, expect, cham, ngu, GAMES } = Object.assign({ base: require('@playwright/test') }, C);
-const RIENG = ['duong-ray-chau-au', 'duong-ray-bac-my', 'rung-tranh-ba']; /* ba game có khung riêng, không dùng core/table.js */
+/* TẤT CẢ game (đọc từ thư mục games/): vào được, không lớp vô hình, bắt đầu ván được, luôn thoát về được trang chủ. */
+const C = require('./lib/chung'); const { test: goc, expect, cham, ngu, GAMES } = C;
 /* mỗi luồng đăng nhập một lần rồi đi qua nhiều game, giống người chơi thật */
 const test = goc.extend({ da: [async ({ browser }, use, info) => { const { defaultBrowserType, ...u } = info.project.use; const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx); const p = C.nghe(await ctx.newPage()); const tk = await C.taoTK('Di Het Game'); await C.dangNhap(p, tk); await p.close(); await use({ ctx, tk }); await ctx.close(); }, { scope: 'worker', timeout: 90_000 }] });
+const nhin = (page, ...L) => page.locator(L.join(',')).locator('visible=true').first();
+/* màn "xoay ngang điện thoại": người chơi xoay máy */
+async function xoay(page) { const r = page.locator('.dm-rot').locator('visible=true'); if (await r.count()) { expect(await r.locator('a,button').count(), 'màn nhắc xoay phải có lối thoát').toBeGreaterThan(0); const v = page.viewportSize(); await page.setViewportSize({ width: Math.max(v.width, v.height), height: Math.min(v.width, v.height) }); await ngu(900); } }
+/* phần mở đầu ván của từng game: bấm đúng nút người chơi phải bấm */
+async function moDau(page) { for (let i = 0; i < 12; i++) { const n = nhin(page, '#tsintro [data-skip]', '#bgintro [data-pickch]:not([disabled])', '#modal:not(.hidden) button:not([disabled])'); if (await n.count()) { await cham(page, n, { cho: false }); await ngu(700); continue; } if (await page.locator('#tsintro,#bgintro').locator('visible=true').count()) { await ngu(1500); continue; } return; } }
+async function ve(page, home, co) { await cham(page, home); await ngu(500); if (/\/games\//.test(page.url())) await cham(page, co); await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 15000 }); }
 
 for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được, thoát về trang chủ`, async ({ da }, info) => {
-  const page = C.nghe(await da.ctx.newPage()); try {
-    await page.goto(`/games/${g}/`); await C.daVao(page, da.tk.uid); await ngu(1200); expect(await C.lopVoHinh(page), 'lớp vô hình').toEqual([]);
-    if (!RIENG.includes(g)) {
-      const di = page.locator('#br-go,#m-local').first(); await di.waitFor({ state: 'visible', timeout: 15000 }); if (await page.locator('#br-go').count() === 0) { await cham(page, '#m-local'); }
-      await cham(page, '#br-go'); await expect.poll(() => page.evaluate(() => document.body.classList.contains('ingame')), { timeout: 20000, message: 'vào ván' }).toBe(true); await ngu(3500);
-      expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); expect(k.tong, 'có nút để bấm').toBeGreaterThan(1);
-      await cham(page, '#tb-menubtn'); await expect(page.locator('#tb-dd')).toHaveClass(/open/); await page.keyboard.press('Escape'); await page.evaluate(() => document.getElementById('tb-dd').classList.remove('open'));
-      await cham(page, '#tb-home'); await cham(page, page.locator('#tb-modal.show button', { hasText: 'Không' }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await cham(page, '#tb-home'); await cham(page, page.locator('#tb-modal.show button', { hasText: 'Có, rời đi' }));
+  const page = C.nghe(await da.ctx.newPage()); const ghiNut = async () => { const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); return k; };
+  try {
+    await page.goto(`/games/${g}/`);
+    if (g === 'rung-tranh-ba') { /* game thử nghiệm, chưa gắn đăng nhập và khung chung */
+      await expect(page.locator('#menu [data-m=bot]')).toBeVisible({ timeout: 40000 }); expect(await C.lopVoHinh(page)).toEqual([]); const k = await ghiNut(); expect(k.tong - k.che.length).toBeGreaterThan(3); await cham(page, '#menu [data-m=web]'); await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 15000 }); return; }
+    await C.daVao(page, da.tk.uid); await ngu(1200); expect(await C.lopVoHinh(page), 'lớp vô hình').toEqual([]);
+    if (/^duong-ray/.test(g)) {
+      const di = page.locator('#brr-ov [data-go]'); if (!(await di.locator('visible=true').count())) await cham(page, page.locator('#menu button', { hasText: 'máy' }).first()); await cham(page, di); await ngu(4000); expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await ghiNut(); expect(k.tong - k.che.length, 'có nút bấm được').toBeGreaterThan(0);
+      const nhac = page.locator('#rotateOk').locator('visible=true'); if (await nhac.count()) await cham(page, nhac); await moDau(page); await ve(page, nhin(page, '#nvHome'), page.locator('button', { hasText: 'Có, rời đi' }).locator('visible=true').first());
     } else {
-      const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); expect(k.tong - k.che.length, 'có nút bấm được').toBeGreaterThan(1);
-      const nha = page.locator('#nvHome,[id*=home i],a[href*="index.html"],button[title*="rang chủ"]').locator('visible=true').first(); await cham(page, nha); const co = page.locator('button:visible', { hasText: /Có, rời đi|Rời đi|Về trang chủ/ }).first(); await ngu(600); if (!/\/index\.html/.test(page.url()) && await co.count()) await cham(page, co);
+      if (!(await page.locator('#br-go').count())) await cham(page, '#m-local');
+      await cham(page, '#br-go'); await expect.poll(() => page.evaluate(() => document.body.classList.contains('ingame')), { timeout: 20000, message: 'vào ván' }).toBe(true); await ngu(3000); await xoay(page); await moDau(page); await C.donBang(page);
+      expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await ghiNut(); expect(k.tong, 'có nút để bấm').toBeGreaterThan(1);
+      const menu = nhin(page, '#tb-menubtn', '#tb-more', '#dq-more'); await cham(page, menu); await expect(nhin(page, '#tb-dd.open', '#dq-options:not([hidden])', '#tb-menu-pop:not([hidden])', '.tp-menu:not([hidden])')).toBeVisible(); await cham(page, menu, { cho: false }); await ngu(300);
+      const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await cham(page, home); await cham(page, modal.filter({ hasText: /^Không/ }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first());
     }
-    await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 15000 }); await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(page.loi, 'lỗi JavaScript').toEqual([]);
+    await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(page.loi, 'lỗi JavaScript').toEqual([]);
   } finally { await page.close(); } });
 
 test('Hải Tặc Săn Vàng: bảng "Chín nhân vật" mở ra đóng lại được @loi-cu', async ({ da }) => { const page = C.nghe(await da.ctx.newPage()); await page.goto('/games/thuyen-truong/'); await C.daVao(page, da.tk.uid); await cham(page, '#br-go'); await ngu(3000); await cham(page, page.locator('[data-a=guide]').first()); await expect(page.locator('#tb-modal')).toHaveClass(/show/); await cham(page, page.locator('#tb-modal button').first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await page.close(); });
 
-test('Rừng Tranh Bá cầm dọc điện thoại: màn nhắc xoay ngang có nút chơi tiếp và về trang chủ @loi-cu', async ({ da }, info) => { test.skip(!/iphone|android/.test(info.project.name)); const page = C.nghe(await da.ctx.newPage()); await page.goto('/games/rung-tranh-ba/'); await C.daVao(page, da.tk.uid); await ngu(1500); const r = page.locator('#rot'); await page.evaluate(() => { document.body.classList.remove('wroom'); const m = document.getElementById('menu'); if (m) m.querySelectorAll('.lb,.hp').forEach(x => x.classList.remove('lb', 'hp')); }); await expect(r).toBeVisible(); await cham(page, r.locator('button')); await expect(r).toBeHidden(); await page.close(); });
+test('Rừng Tranh Bá cầm dọc điện thoại trong ván: màn nhắc xoay ngang có nút chơi tiếp và về trang chủ @loi-cu', async ({ da }, info) => { test.skip(!/iphone|android/.test(info.project.name)); const page = C.nghe(await da.ctx.newPage()); await page.goto('/games/rung-tranh-ba/'); await cham(page, '#menu [data-m=bot]'); await cham(page, '#menu [data-m=botgo]'); const r = page.locator('#rot'); await expect(r).toBeVisible({ timeout: 20000 }); await expect(r.locator('a')).toBeVisible({ timeout: 4000 }); await cham(page, r.locator('button')); await expect(r).toBeHidden(); await page.close(); });

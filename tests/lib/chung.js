@@ -17,9 +17,10 @@ async function docBan(uid) { const r = await fetch(`${FS}/users/${uid}/friends`,
 
 /* ---------- tài khoản giả ---------- */
 let dem = 0; const ngay = (l = 0) => new Date(Date.now() + 7 * 3600e3 - l * 864e5).toISOString().slice(0, 10);
+const tuan = () => { const d = new Date(Date.now() + 7 * 3600e3); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 function hoSoMau(ten, x = 0) { return { name: ten, nameLower: ten.toLowerCase(), avatar: 'a:gau', createdAt: 1760000000000, lastSeen: 1, stats: { games: 57 + x, wins: 21, minutes: 930 }, byGame: { 'da-quy': { title: 'Thương Nhân Đá Quý', games: 30, wins: 12 } },
   history: [{ t: 1765000000000, game: 'da-quy', title: 'Thương Nhân Đá Quý', mode: 'online', win: true, rank: 1, n: 3, mins: 22, pts: 16, opp: [] }],
-  prog: { s0: 1, xp: 5200 + x, xu: 1479 + x, rp: 312 + x, wes: 40, wxp: 120, own: ['fr:lua', 'skin:go'], ach: {}, ws: 2, onw: 9, streak: 3, pst: 6, bst: 11, pd: ngay(0), days: [ngay(2), ngay(1), ngay(0)], pdays: [ngay(1), ngay(0)], smk: 0, frz: 2, rk: { w: 21, l: 36, pl: 0, sh: 0, ws: 2, t: Date.now(), es: 30 } } }; }
+  prog: { s0: 1, day: ngay(0), didx: 2, wk: tuan(), pwC: 1, rkb: 0, xp: 5200 + x, xu: 1479 + x, rp: 312 + x, wes: 40, wxp: 120, own: ['fr:lua', 'skin:go'], ach: Object.fromEntries('p1 w1 p10 w10 s3 g5 on1 d7 ps7 p50 w50 f5'.split(' ').map(k => [k, 1760000000000])), ws: 2, onw: 9, streak: 3, pst: 6, bst: 11, pd: ngay(0), days: [ngay(2), ngay(1), ngay(0)], pdays: [ngay(1), ngay(0)], smk: 0, frz: 2, rk: { w: 21, l: 36, pl: 0, sh: 0, ws: 2, t: Date.now(), es: 30 } } }; }
 async function taoTK(ten = 'Phi Thu', { hoSo = true, x = 0 } = {}) {
   const email = `thu${Date.now().toString(36)}${process.pid}${++dem}@vi-du.test`, pass = 'mat-khau-gia-1';
   const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=khoa-gia`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: pass, returnSecureToken: true }) });
@@ -45,10 +46,15 @@ const test = base.test.extend({
 
 /* phần tử nằm trên cùng tại đúng giữa nút có phải là nút đó không */
 const trung = loc => loc.evaluate(el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); const ten = e => !e ? '(ngoài màn hình)' : e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : ''); return { ok: !!t && (t === el || el.contains(t) || t.contains(el) && t.closest('button,a,[role=button]') === el), che: ten(t), x, y }; });
+/* bảng quà / thành tích của web (#pj-ov) hiện lên thì đóng bằng nút của nó, như người chơi làm */
+async function donBang(page) { for (let i = 0; i < 6; i++) { const n = page.locator('#pj-ov.open').locator('.x,[data-ok],.pj-ok,button').first(); if (!(await n.count()) || !(await n.isVisible().catch(() => false))) return; const b = await n.boundingBox().catch(() => null); if (b) { if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); } await ngu(350); } }
+/* đưa nút ra giữa màn hình như người dùng tự cuộn; danh sách có thể vừa vẽ lại nên thử lại vài lần */
+async function cuon(loc) { for (let i = 0; ; i++) try { await loc.waitFor({ state: 'visible' }); await loc.evaluate(e => { const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) e.scrollIntoView({ block: 'center', behavior: 'instant' }); }); return; } catch (e) { if (i > 4) throw e; await ngu(200); } }
 async function cham(page, loc, { lan = 1, cho = true } = {}) {
   if (typeof loc === 'string') loc = page.locator(loc).first();
-  await loc.waitFor({ state: 'visible' }); await loc.scrollIntoViewIfNeeded(); let k, truoc = null;
+  await donBang(page); await cuon(loc); let k, truoc = null;
   for (let i = 0; i < 25; i++) { k = await trung(loc); if (k.ok && truoc && Math.abs(truoc.x - k.x) < 1 && Math.abs(truoc.y - k.y) < 1) break; truoc = k; await ngu(120); }
+  if (!k.ok && /pj-ov|pj-/.test(k.che)) { await donBang(page); await cuon(loc); await ngu(200); k = await trung(loc); }
   if (cho) base.expect(k.ok, 'có lớp che nút, trên cùng là: ' + k.che).toBe(true);
   const tay = await page.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
   for (let i = 0; i < lan; i++) { if (tay) await page.touchscreen.tap(k.x, k.y); else await page.mouse.click(k.x, k.y); }
@@ -87,4 +93,4 @@ const nutBiChe = page => page.evaluate(() => { const ten = e => !e ? '-' : e.tag
   document.querySelectorAll('button:not([disabled]),a[href],[role=button],input:not([type=hidden]),select,summary').forEach(e => { const r = e.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return; const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || !thay(e) || cat(e, x, y)) return; n++;
     const t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t) || t.closest('button,a,label,[role=button]') === e || (t.tagName === 'LABEL' && t.contains(e)))) return; ra.push({ nut: ten(e), chu: (e.textContent || e.title || '').trim().slice(0, 24), che: ten(t) }); });
   return { tong: n, che: ra }; });
-module.exports = { test, expect: base.expect, webkit: base.webkit, chromium: base.chromium, firefox: base.firefox, GAMES, GOC, ngu, ghi, doc, docBan, taoTK, hoSoMau, chup, mocDuLieu, chanNgoai, nghe, trung, cham, dienDangNhap, daVao, coHoSo, dangNhap, dangXuat, anTrang, hienTrang, KHO_TREO, lopVoHinh, nutBiChe, AUTH };
+module.exports = { test, expect: base.expect, webkit: base.webkit, chromium: base.chromium, firefox: base.firefox, GAMES, GOC, ngu, ghi, doc, docBan, taoTK, hoSoMau, chup, mocDuLieu, chanNgoai, nghe, trung, cham, dienDangNhap, daVao, coHoSo, dangNhap, dangXuat, anTrang, hienTrang, KHO_TREO, lopVoHinh, nutBiChe, donBang, cuon, AUTH };

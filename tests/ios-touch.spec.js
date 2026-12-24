@@ -20,13 +20,15 @@ test('15 chạm dồn 6 lần vào một game: vào một lần, không lỗi', 
 
 test('mọi thẻ game trên trang chủ: giữa ảnh không bị lớp nào che, là nút HTML thật', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('.g-card').first().waitFor(); const ds = await page.evaluate(() => GAMES.filter(g => g.ready).map(g => g.id)); expect(ds.length).toBeGreaterThan(30); const loi = [];
-  for (const g of ds) { const o = the(page, g); if (!(await o.count())) { loi.push(g + ': không có thẻ'); continue; } await o.locator('.g-cover').scrollIntoViewIfNeeded(); const k = await o.locator('.g-cover').evaluate(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { trong: e.contains(t), nut: !!(t && t.closest('button,a')) }; }); if (!k.trong || !k.nut) loi.push(g + ' ' + JSON.stringify(k)); } expect(loi).toEqual([]);
+  for (const g of ds) { const o = the(page, g); if (!(await o.count())) { loi.push(g + ': không có thẻ'); continue; } await C.cuon(o.locator('.g-cover')); const k = await o.locator('.g-cover').evaluate(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { trong: e.contains(t), nut: !!(t && t.closest('button,a')) }; }); if (!k.trong || !k.nut) loi.push(g + ' ' + JSON.stringify(k)); } expect(loi).toEqual([]);
   for (const g of GAMES) expect(ds.includes(g) || (await page.evaluate(x => GAMES.some(y => y.id === x), g)), 'game chưa có trên trang chủ: ' + g).toBe(true); });
 
 test('trang chủ: không lớp vô hình, nút trên màn hình đầu bấm được, thanh dưới chuyển được', async ({ page }) => {
-  const tk = await C.taoTK('Nut Trang Chu'); await C.dangNhap(page, tk, '/index.html'); await ngu(2500); await page.evaluate(() => { document.querySelectorAll('#pj-ov.open .pj-x,#pj-ov.open [data-x]').forEach(x => x.click()); }); await ngu(600); expect(await C.lopVoHinh(page)).toEqual([]); const k = await C.nutBiChe(page); test.info().annotations.push({ type: 'nut', description: JSON.stringify(k) }); expect(k.tong).toBeGreaterThan(5); expect(k.che).toEqual([]); });
+  const tk = await C.taoTK('Nut Trang Chu'); await C.dangNhap(page, tk, '/index.html'); await ngu(2500); await C.donBang(page); await ngu(600); expect(await C.lopVoHinh(page)).toEqual([]); const k = await C.nutBiChe(page); test.info().annotations.push({ type: 'nut', description: JSON.stringify(k) }); expect(k.tong).toBeGreaterThan(5); expect(k.che).toEqual([]); });
 
+test.describe(() => { test.use({ serviceWorkers: 'block' });
 test('khung đăng nhập: Đăng ký, Quên mật khẩu, quay lại, hiện mật khẩu, đóng đều chạm được', async ({ page }) => {
   await page.route(/sendOobCode/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"email":"a@vi-du.test"}' })); await veNha(page); await page.evaluate(() => PBG.login()); const L = '#pbg-login ';
   await cham(page, L + '[data-m=up]'); await expect(page.locator(L + '[data-p2]')).toBeVisible(); await cham(page, L + '[data-m=in]'); await page.locator(L + '[data-p]').fill('abc'); await cham(page, page.locator(L + '.show').first()); await expect(page.locator(L + '[data-p]')).toHaveAttribute('type', 'text');
   await cham(page, L + '[data-m=fg]'); await page.locator(L + '[data-e]').fill('a@vi-du.test'); await cham(page, L + 'button.main[type=submit]'); await expect(page.locator(L + '.err')).toContainText('Đã gửi link'); await cham(page, L + '[data-m=in]'); await cham(page, L + '.close'); await expect(page.locator('#pbg-login.open')).toHaveCount(0); });
+});

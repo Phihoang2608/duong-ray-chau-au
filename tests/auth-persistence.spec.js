@@ -33,7 +33,7 @@ test('đổi thẳng tài khoản A sang B ngay trên trang đang mở (tab khá
 test('12 kho lưu của trình duyệt bị treo (lỗi iPhone đã gặp): vẫn vào được, mở lại 5 lần không phải đăng nhập lại @loi-cu', async ({ page, context }, info) => {
   test.skip(!/iphone|ipad/.test(info.project.name), 'chỉ iPhone/iPad cất phiên ở localStorage; máy khác có bài Thử lại riêng');
   const tk = await C.taoTK('Kho Treo'); await C.dangNhap(page, tk); await page.close(); await context.addInitScript(C.KHO_TREO);
-  for (let i = 0; i < 5; i++) { const p = C.nghe(await context.newPage()); const t = Date.now(); await p.goto('/games/' + C.GAMES[i * 7 % C.GAMES.length] + '/'); await C.daVao(p, tk.uid); expect(Date.now() - t).toBeLessThan(12000); await p.close(); }
+  for (let i = 0; i < 5; i++) { const p = C.nghe(await context.newPage()); const t = Date.now(); await p.goto('/games/' + ['da-quy', 'tien-len', 'chess', 'ma-soi', 'duong-ray-chau-au'][i] + '/'); await C.daVao(p, tk.uid); expect(Date.now() - t).toBeLessThan(12000); await p.close(); }
 });
 
 test('12b máy khác mà kho bị treo: 12 giây có nút, bấm Thử lại là dùng được @loi-cu', async ({ page, context }, info) => {
@@ -57,16 +57,18 @@ test('13 hai tab cùng tài khoản: tab cũ không ghi đè tiến độ của 
   /* tab 2 chơi xong một ván online thắng: rank, chuỗi, nhiệm vụ đổi */
   await t2.evaluate(() => PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' })); await ngu(6000); const b = await C.chup(tk.uid); expect(b.rank).toBeGreaterThan(a.rank); expect(b.xp).toBeGreaterThan(a.xp);
   /* tab 1 (mở từ trước, số cũ) làm một việc nhỏ rồi lưu */
-  await page.bringToFront(); await page.evaluate(() => PBG.prog.wallet(1, 'thu')); await ngu(16000); const c = await C.chup(tk.uid);
+  await page.bringToFront(); await page.evaluate(() => PBG.prog.onRound({ win: false, online: false, title: 'thử', game: 'poker' })); await ngu(16000); const c = await C.chup(tk.uid);
   expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xp).toBeGreaterThanOrEqual(b.xp); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu); expect(c.vatPham).toEqual(b.vatPham);
 });
 
+test.describe(() => { test.use({ serviceWorkers: 'block' }); /* WebKit chỉ cho chặn mạng khi không có service worker */
 test('máy chủ hồ sơ không trả lời: không tạo tài khoản mới, không ghi tên trống, có mạng lại là đúng như cũ @loi-cu', async ({ page, context }) => {
   const tk = await C.taoTK('Giu Ten'); const a = await C.chup(tk.uid); await page.clock.install(); let chan = true;
   await context.route(/127\.0\.0\.1:8080/, r => chan && /Listen|batchGet|runQuery/i.test(r.request().url()) ? r.abort() : r.continue());
   await page.goto('/games/da-quy/'); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); for (let i = 0; i < 10; i++) { await page.clock.runFor(20_000); await ngu(200); }
   chan = false; for (let i = 0; i < 6; i++) { await page.clock.runFor(20_000); await ngu(700); }
   const b = await C.chup(tk.uid); for (const k of ['ten', 'avatar', 'xu', 'rank', 'xp', 'vatPham', 'ban', 'lichSu', 'van']) expect(b[k], k).toEqual(a[k]);
+});
 });
 
 test('tài khoản mới tinh: tạo hồ sơ đúng một lần, đúng tên đã đặt', async ({ page }) => {

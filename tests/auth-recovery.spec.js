@@ -1,12 +1,13 @@
 /* Không bao giờ kẹt: thư viện không tải được, mất mạng, Google bị chặn / đóng, mạng treo, sai mật khẩu, bấm dồn dập. */
 const C = require('./lib/chung'); const { test, expect, cham, ngu } = C;
+test.use({ serviceWorkers: 'block' }); /* WebKit chỉ cho giả lập mạng hỏng khi không có service worker; phần service worker thử riêng ở pwa-update */
 const SDK = /__sdk\/firebase/;
 
 test('12c thư viện đăng nhập không tải được: 3 giây báo đang kết nối, 12 giây có Thử lại + Về trang chủ, KHÔNG tự mở khóa @loi-cu', async ({ page, context }) => {
   await context.route(SDK, () => {}); /* treo, không trả lời */ await page.goto('/games/da-quy/', { waitUntil: 'commit' }); const gate = page.locator('#pbg-gate'); await expect(gate).toBeVisible();
   await expect(gate).toContainText(/Đang kết nối/, { timeout: 5500 }); await expect(gate.locator('button')).toBeVisible({ timeout: 12000 }); await expect(gate).toContainText('Thử lại'); await expect(gate).toContainText('Về trang chủ');
   await ngu(6000); await expect(gate).toBeVisible(); expect(await page.evaluate(() => document.body.classList.contains('pbg-locked'))).toBe(true);
-  await cham(page, '#pbg-gate a'); await page.waitForURL(/index\.html$/); });
+  await cham(page, '#pbg-gate a'); await page.waitForURL(/index\.html$/, { waitUntil: 'commit' }); });
 
 test('thư viện báo lỗi ngay: có nút liền, có mạng lại thì Thử lại là vào @loi-cu', async ({ page, context }) => {
   const tk = await C.taoTK('Tai Lai'); let hong = true; await context.route(SDK, r => hong ? r.abort() : r.continue()); await page.goto('/games/da-quy/'); await expect(page.locator('#pbg-gate button')).toBeVisible({ timeout: 5000 }); await ngu(1500); await expect(page.locator('#pbg-gate')).toBeVisible();

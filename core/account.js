@@ -939,7 +939,7 @@
       const again=!!u&&lastUid===u.uid; if(u) lastUid=u.uid;
       setTimeout(()=>{ try{ P.onAuth&&P.onAuth(u); }catch(e){} },50);
       if(!u){ P.prof=null; P.myId=ls.get('pbg-id')||guestId; republishId(); fab(); drawDr(); drawChat(); if(IS_GAME&&!P._out){ LOCK=true; gated=true; const L=$('#pbg-login'); if(!L.classList.contains('open')||L.querySelector('[data-retry],.lg-spin')) openLogin(first?'Đăng nhập để vào chơi. Chỉ mất vài giây!':'Phiên đăng nhập đã hết. Đăng nhập lại để chơi tiếp.'); } return; }
-      if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=!again;   /* cùng tài khoản quay lại: giữ nguyên ván đang chơi, không tải lại trang */ try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else if(ok) sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok) setTimeout(()=>location.reload(),300); } }
+      if(IS_GAME){ unGate(); $('#pbg-login').classList.remove('open'); if(gated){ gated=false; let ok=!again;   /* cùng tài khoản quay lại: giữ nguyên ván đang chơi, không tải lại trang */ try{ const t=+sessionStorage.getItem('pbg-rl')||0; if(Date.now()-t<30000) ok=false; else if(ok) sessionStorage.setItem('pbg-rl',String(Date.now())); }catch(e){} if(ok){ P.reloading=true; setTimeout(()=>location.reload(),300); } } }
       else if($('#pbg-login [data-f],#pbg-login [data-retry],#pbg-login .lg-spin')) $('#pbg-login').classList.remove('open');
       if(P.afterLogin){ const f=P.afterLogin; P.afterLogin=null; setTimeout(f,200); }
       loadProf(u);

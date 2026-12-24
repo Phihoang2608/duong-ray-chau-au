@@ -3406,7 +3406,7 @@ function menuStep(st){
       <button data-m="bot"><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Chơi với máy</button>
       <div class="hp-join"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào</button></div>
       ${NET.err ? `<div class="hp-err">${NET.err}</div>` : ''}
-      <div class="hp-more"><button data-m="guide">📖 Cách chơi</button><button data-m="snd">${AU.on ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt'}</button><button data-m="lite" style="grid-column:1/-1">${LITE ? '🟢 Máy yếu (2D): bật' : '⚪ Máy yếu (2D): tắt'}</button></div></div>`;
+      <div class="hp-more"><button data-m="guide">📖 Cách chơi</button><button data-m="snd">${AU.on ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt'}</button><button data-m="lite" style="grid-column:1/-1">${LITE ? '🟢 Máy yếu (2D): bật' : '⚪ Máy yếu (2D): tắt'}</button><button data-m="web" style="grid-column:1/-1">🏠 Về trang chủ 1 Ván</button></div></div>`;
   }
   else if (st === 'bot'){ const all = RBL.every(x => x === RBL[0]) ? RBL[0] : '', bf = botFacs(RFAC), LV = [['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
     const LVT = v => (LV.find(x => x[0] === v) || LV[1])[1];
@@ -3471,6 +3471,7 @@ menuEl.addEventListener('click', e => {
   if (m && m.startsWith('n:')) return netClick(m.slice(2));
   if (m === 'bot') return menuStep('bot');
   if (m === 'botgo') return startPlay(FACS.includes(RFAC) ? RFAC : 'cat');
+  if (m === 'web'){ location.href = '../../index.html'; return; }
   if (m === 'lite'){ setLite(!LITE); menuStep('home'); return; }
   if (m === 'resume') hideMenu(); else if (m === 'snd'){ setSound(!AU.on); menuStep('home'); }
   else if (m === 'to2d') window.open('https://1vanbgvn.com/games/rung-tranh-ba/index.html', '_blank');
