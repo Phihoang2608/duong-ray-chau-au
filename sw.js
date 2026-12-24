@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 510;
+const V = 511;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -13,6 +13,7 @@ const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạ
 const PRECACHE = [
   './', './index.html', './manifest.json',
   './core/account.js', './core/prog.js', './core/table.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
+  './core/petdata.js', './core/pet.js',
   './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
   './pwa/icon-192.png', './pwa/icon-512.png'
 ];

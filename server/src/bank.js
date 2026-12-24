@@ -15,6 +15,18 @@ export function catOf(why) {
 }
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 
+/* Các ô của vòng quay may mắn. PHẢI khớp với core/petdata.js (cùng thứ tự, cùng id),
+   vì máy chủ trả về số thứ tự ô còn trang web dựa vào đó để dừng kim đúng chỗ.
+   Trọng số w có thể sửa trong trang quản trị (/api/admin/spin), lúc đó lấy theo bảng đã lưu. */
+export const SPIN_DEF = [
+  { id: 'w1',  kind: 'xu',   n: 50,  w: 180 }, { id: 'w2',  kind: 'item', n: 0, w: 150 },
+  { id: 'w3',  kind: 'xu',   n: 100, w: 150 }, { id: 'w4',  kind: 'exp',  n: 25, w: 140 },
+  { id: 'w5',  kind: 'item', n: 0,   w: 120 }, { id: 'w6',  kind: 'xu',   n: 200, w: 90 },
+  { id: 'w7',  kind: 've',   n: 1,   w: 60 },  { id: 'w8',  kind: 'item', n: 0, w: 50 },
+  { id: 'w9',  kind: 'item', n: 0,   w: 28 },  { id: 'w10', kind: 'item', n: 0, w: 18 },
+  { id: 'w11', kind: 'item', n: 0,   w: 10 },  { id: 'w12', kind: 'item', n: 0, w: 4 }
+];
+
 export class Bank {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env; this.sql = ctx.storage.sql;
@@ -25,7 +37,17 @@ export class Bank {
     this.sql.exec(`CREATE INDEX IF NOT EXISTS tx_uid ON tx(uid, id)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS daily(uid TEXT, day TEXT, cat TEXT, n INTEGER, PRIMARY KEY(uid, day, cat))`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS u_xu ON users(xu)`); this.sql.exec(`CREATE INDEX IF NOT EXISTS u_xp ON users(xp)`);
+    // Vòng quay may mắn: mỗi người một dòng lượt quay, mỗi lần quay một dòng lịch sử
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS spin(uid TEXT PRIMARY KEY, day TEXT, free INTEGER DEFAULT 1, tk INTEGER DEFAULT 0, last INTEGER DEFAULT 0, n INTEGER DEFAULT 0)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS spinlog(id TEXT PRIMARY KEY, uid TEXT, slot TEXT, i INTEGER, t INTEGER)`);
+    this.sql.exec(`CREATE INDEX IF NOT EXISTS sl_uid ON spinlog(uid, t)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS cfg(k TEXT PRIMARY KEY, v TEXT)`);
   }
+  cfg(k, d) { const r = this.one('SELECT v FROM cfg WHERE k=?', k); if (!r) return d; try { return JSON.parse(r.v); } catch (e) { return d; } }
+  setCfg(k, v) { this.sql.exec('INSERT INTO cfg(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, JSON.stringify(v)); }
+  // các ô vòng quay đang áp dụng: mặc định SPIN_DEF, quản trị sửa trọng số thì lấy bảng đã lưu
+  slots() { const w = this.cfg('spinW', null);
+    return SPIN_DEF.map((x, i) => Object.assign({}, x, (w && w[i] != null) ? { w: Math.max(0, Math.round(+w[i] || 0)) } : null)); }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   user(uid) { return this.one('SELECT * FROM users WHERE uid=?', uid); }
   isAdmin(tok) { const L = k => String(this.env[k] || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -91,8 +113,48 @@ export class Bank {
       const res = list.map(t => ({ id: t.id, r: this.apply(u, t) }));
       return J(Object.assign(this.pub(u), { res }));
     }
+    // ---- Vòng quay may mắn: máy chủ bốc kết quả, trừ lượt và ghi sổ trong cùng một lần xử lý ----
+    if (path === '/api/spin' || path === '/api/spin/state') {
+      const u = await this.ensure(tok, body), day = DAY();
+      let s = this.one('SELECT * FROM spin WHERE uid=?', tok.uid);
+      if (!s) { this.sql.exec('INSERT INTO spin(uid,day,free,tk,last,n) VALUES(?,?,?,?,?,?)', tok.uid, day, 1, 0, 0, 0); s = this.one('SELECT * FROM spin WHERE uid=?', tok.uid); }
+      if (s.day !== day) { this.sql.exec('UPDATE spin SET day=?, free=1 WHERE uid=?', day, tok.uid); s.day = day; s.free = 1; }   // 00:00 giờ VN: 1 lượt miễn phí mới
+      const hist = () => this.sql.exec('SELECT slot,t FROM spinlog WHERE uid=? ORDER BY t DESC LIMIT 30', tok.uid).toArray();
+      const SL = this.slots();
+      if (path === '/api/spin/state') return J({ free: s.free, tk: s.tk, hist: hist(), slots: SL.map(x => ({ id: x.id, w: x.w })) });
+      if (u.banned) return J({ err: 'banned' }, 403);
+      if (Date.now() - (s.last || 0) < 1200) return J({ err: 'toofast' }, 429);       // chống bấm dồn
+      if (!(s.free > 0 || s.tk > 0)) return J({ err: 'nospin' }, 400);
+      // bốc bằng số ngẫu nhiên an toàn của máy chủ
+      const tot = SL.reduce((a, x) => a + x.w, 0) || 1, b = new Uint32Array(1);
+      crypto.getRandomValues(b); let r = b[0] / 4294967296 * tot, i = SL.length - 1;
+      for (let k = 0; k < SL.length; k++) { r -= SL[k].w; if (r < 0) { i = k; break; } }
+      const slot = SL[i], id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      if (s.free > 0) this.sql.exec('UPDATE spin SET free=free-1, last=?, n=n+1 WHERE uid=?', Date.now(), tok.uid);
+      else this.sql.exec('UPDATE spin SET tk=tk-1, last=?, n=n+1 WHERE uid=?', Date.now(), tok.uid);
+      this.sql.exec('INSERT INTO spinlog(id,uid,slot,i,t) VALUES(?,?,?,?,?)', id, tok.uid, slot.id, i, Date.now());
+      if (slot.kind === 'xu') this.apply(u, { id: id, n: slot.n, xp: 0, why: 'Vòng quay may mắn' });   // xu vào sổ cái, vẫn chịu hạn mức ngày
+      if (slot.kind === 've') this.sql.exec('UPDATE spin SET tk=tk+? WHERE uid=?', slot.n, tok.uid);
+      const s2 = this.one('SELECT free,tk FROM spin WHERE uid=?', tok.uid);
+      return J({ i, id, slot: slot.id, free: s2.free, tk: s2.tk, xu: u.xu });
+    }
+    if (path === '/api/spin/ticket') {   // cộng vé quay khi nhận thưởng nhiệm vụ (giới hạn 8 vé/ngày)
+      await this.ensure(tok, body); const day = DAY(), n = Math.max(1, Math.min(2, Math.round(+body.n || 1)));
+      const used = this.used(tok.uid, day, 'tkt');
+      const give = Math.max(0, Math.min(n, 8 - used));
+      if (give) { this.addUsed(tok.uid, day, 'tkt', give); this.sql.exec('UPDATE spin SET tk=tk+? WHERE uid=?', give, tok.uid); }
+      const s2 = this.one('SELECT free,tk FROM spin WHERE uid=?', tok.uid);
+      return J({ ok: 1, give, free: s2 ? s2.free : 0, tk: s2 ? s2.tk : 0 });
+    }
     if (path.startsWith('/api/admin/')) {
       if (!this.isAdmin(tok)) return J({ err: 'forbidden' }, 403);
+      if (path === '/api/admin/spin') {
+        if (req.method === 'POST' && Array.isArray(body.w)) this.setCfg('spinW', body.w.slice(0, SPIN_DEF.length).map(v => Math.max(0, Math.round(+v || 0))));
+        const SL = this.slots(), tot = SL.reduce((a, x) => a + x.w, 0) || 1;
+        return J({ slots: SL.map(x => ({ id: x.id, kind: x.kind, n: x.n, w: x.w, p: x.w / tot })),
+          spins24h: this.one('SELECT COUNT(*) c FROM spinlog WHERE t>?', Date.now() - 864e5).c,
+          top: this.sql.exec('SELECT slot, COUNT(*) c FROM spinlog WHERE t>? GROUP BY slot ORDER BY c DESC', Date.now() - 7 * 864e5).toArray() });
+      }
       if (path === '/api/admin/stats') {
         const day = DAY(), since = Date.now() - 864e5;
         return J({ users: this.one('SELECT COUNT(*) c FROM users').c, active24h: this.one('SELECT COUNT(*) c FROM users WHERE seen>?', since).c,

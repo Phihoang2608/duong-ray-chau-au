@@ -366,4 +366,9 @@
   css();
 
   window.PBGroom={html,mount,off,theme,chat,share,row,social,invite,room,ask,setTab:k=>{ const r=document.querySelector('.wr'); if(r) setTab(r,k); },view:V,LV,LVT};
+
+  /* Pet đồng hành ở sảnh chờ: nạp một lần, không chặn phòng chờ, lỗi thì bỏ qua. */
+  (function(){ if(window.PETDATA||window.__petLoading) return; window.__petLoading=1;
+    const add=(f,cb)=>{ const e=document.createElement('script'); e.src=BASE+'core/'+f+'?v=1'; e.async=true; e.onload=cb||null; e.onerror=()=>{}; document.head.appendChild(e); };
+    setTimeout(()=>add('petdata.js',()=>add('pet.js')),300); })();
 })();
