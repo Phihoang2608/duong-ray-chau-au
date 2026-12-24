@@ -51,7 +51,7 @@ const Oval = (()=>{
 
   /* bàn */
   .ov-stage{position:relative;width:100%;max-width:1320px;margin:0 auto;padding:10px 24px 6px;box-sizing:border-box}
-  .ov-tbl{position:relative;width:100%;aspect-ratio:2.15/1;max-height:calc(100vh - 250px);min-height:300px;margin:36px auto 44px}
+  .ov-tbl{position:relative;width:100%;aspect-ratio:2.15/1;max-height:calc(100dvh - 250px);min-height:300px;margin:36px auto 44px}
   .ov-tbl::before{content:"";position:absolute;inset:0;border-radius:999px;background:linear-gradient(180deg,var(--ov-rim2),var(--ov-rim));box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4)}
   .ov-tbl::after{content:"";position:absolute;inset:3.2% 2.2%;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,var(--ov-f1) 0%,var(--ov-f2) 78%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 10px 40px rgba(0,0,0,.45)}
   .ov-tbl > *{position:absolute;z-index:1}
@@ -297,8 +297,28 @@ const Oval = (()=>{
     if(!adapt._rz){ adapt._rz=1; addEventListener('resize',()=>document.querySelectorAll('.ov-legacy').forEach(clampSeats)); }
     if(o.S) side(o.S,o.ME,o.api,{rowsTab:o.rowsTab, rowsTitle:o.rowsTitle, rows:o.rows||[], log:o.log||o.S.log||[]});
   }
-  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); }); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); go(); };
+  /* TỰ CO KHU CHƠI THEO CHIỀU CAO: khi cả bàn + bài + nút cao hơn khung nhìn (cửa sổ thường có thanh địa chỉ/tab,
+     không phải toàn màn hình), thu nhỏ ĐỀU toàn khu để VỪA khung mà KHÔNG vùng nào đè vùng nào. Bố cục giữ nguyên,
+     chỉ nhỏ lại — nên thanh thông báo, bài đã đánh, bài trên tay, nút thao tác đều còn chỗ, không bị che.
+     Dùng visualViewport nên đúng cả khi thanh địa chỉ hiện/ẩn; chạy lại khi đổi cỡ cửa sổ hay bật/tắt toàn màn hình. */
+  function fitH(stage){
+    if(!stage) return;
+    stage.style.transform=''; stage.style.height='';           // reset để đo kích thước thật
+    if(document.body.classList.contains('ov-cp')) return;      // điện thoại dọc đã tự xếp lại ghế
+    const hdr=document.querySelector('.tb-top');
+    const top=hdr?hdr.getBoundingClientRect().bottom:0;
+    const vv=(window.visualViewport&&window.visualViewport.height)||innerHeight;
+    const avail=vv-top-4;
+    const nat=stage.scrollHeight;                               // chiều cao thật của khu chơi
+    if(avail<140 || nat<=avail+1) return;                      // đã vừa, không cần co
+    const f=Math.max(.52, avail/nat);
+    if(f>=.995) return;
+    stage.style.transformOrigin='top center';
+    stage.style.transform='scale('+f.toFixed(3)+')';
+    stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
+  }
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+    const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();

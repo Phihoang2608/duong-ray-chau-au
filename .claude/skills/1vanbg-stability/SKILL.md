@@ -67,6 +67,7 @@ Trước khi báo xong, kiểm tra và tự trả lời được từng mục:
 - [ ] Điện thoại DỌC, điện thoại NGANG và máy tính — chụp ảnh cả ba (`page.screenshot`), KHÔNG cuộn toàn trang.
 - [ ] Desktop cửa sổ bình thường chiều cao thấp, cửa sổ tối đa hóa và fullscreen đều đạt; bật/tắt fullscreen và resize không che bài/nút/thông báo (mục 3A).
 - [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè. Chạy `check_overlap.py` (mục 6) → phải "SẠCH".
+- [ ] Thử ở CHẾ ĐỘ CHƯA TOÀN MÀN HÌNH (cửa sổ thấp): chiều cao 500/600/650/700/768 — cả bàn + bài + nút phải VỪA khung, không cuộn oan, không đè, thông báo không bị che (mục 7).
 - [ ] Chuyển lượt, cập nhật điểm/tài nguyên hiển thị đúng.
 - [ ] Chơi với máy và (nếu đổi phần liên quan) multiplayer đều chạy.
 - [ ] Quan sát màn hình khi KHÔNG có hành động ~60s (hoặc mô phỏng tick) — phải đứng yên.
@@ -101,7 +102,16 @@ python3 .claude/skills/1vanbg-stability/check_overlap.py lat-7 8 360 640
 ```
 Script báo "SẠCH" khi không có chồng lớp THẬT (đã bỏ qua cặp cha-con và chữ bị `overflow:hidden` cắt), không tràn ngang, không cuộn toàn trang, không lỗi JS. Nếu báo "LỖI" kèm cặp "A ✖ B" thì phải sửa rồi chạy lại. Sửa `core/*.js` hoặc CSS dùng chung thì chạy script cho TẤT CẢ game chịu ảnh hưởng, gồm viewport desktop thấp ở mục 3A; kiểm tra thêm bằng ảnh và thao tác thật vì script không thay thế kiểm thử hiển thị/thanh thông báo.
 
-## 7. Triển khai an toàn
+## 7. Responsive theo CHIỀU CAO + chế độ CHƯA toàn màn hình — BẮT BUỘC
+Người chơi thường mở ở cửa sổ trình duyệt bình thường (có thanh địa chỉ + thanh tab), nên chiều cao khả dụng THẤP hơn toàn màn hình nhiều. Bố cục phải vừa theo CẢ chiều rộng LẪN chiều cao, không chỉ chiều rộng.
+- Dùng `100dvh`/`visualViewport`, KHÔNG dùng `100vh` cứng (sai khi có thanh địa chỉ). Rà `100vh`, `innerHeight`, chiều cao cố định, `min-height` khi tính kích thước bàn.
+- Khi chiều cao giảm: tự thu gọn khoảng trống và THU NHỎ bàn chơi để vừa khung. Bàn bầu dục chung (`core/oval.js`) có `fitH()` tự co cả khu chơi (`.ov-stage`) theo chiều cao khả dụng, giữ nguyên bố cục nên không vùng nào đè vùng nào — chạy lại khi resize/đổi toàn màn hình/visualViewport đổi.
+- Luôn chừa chỗ riêng cho: thanh thông báo, bài đã đánh (giữa bàn), bài trên tay, nút thao tác. KHÔNG để chúng đè nhau ở BẤT KỲ cỡ nào.
+- KHÔNG sửa bằng cách ép người chơi bật toàn màn hình. KHÔNG dùng `z-index`/`overflow:hidden` để che lỗi.
+- Khi đổi cỡ cửa sổ hay bật/tắt toàn màn hình, bố cục phải tự cập nhật, không rung giật (co/đặt lại trong cùng một khung rAF).
+- Kiểm thử BẮT BUỘC ở các chiều cao thấp: 500, 600, 650, 700, 768 (và cả toàn màn hình để chắc không co oan). Dùng trình duyệt thật có thanh địa chỉ, không chỉ toàn màn hình. Vì bàn oval dùng chung nên sửa xong phải thử nhiều game dùng nó (poker, the-gang, tien-len, phom, mậu binh…).
+
+## 8. Triển khai an toàn
 - Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
 - Đổi security rules Firebase thì phải hỏi chủ web trước.
 - Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới, rồi `git push origin main` và `git push -f origin main:gh-pages`. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
