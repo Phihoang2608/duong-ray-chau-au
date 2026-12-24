@@ -275,6 +275,7 @@
 
 /* điện thoại dọc đủ cao: dải ảnh bìa nhỏ ở trên cùng thay cho khoảng trống */
 @media (min-height:760px) and (max-width:899px){§ .wr-side{display:block;height:clamp(84px,calc(100dvh - 712px),190px)}}
+@media (max-height:759px) and (max-width:559px),(min-width:560px) and (max-width:899px) and (min-height:600px) and (max-height:759px){§ .wr-code{margin-top:calc(-1*var(--gp))}}
 @media (min-width:480px) and (max-width:899px) and (min-height:600px){§{--rh:54px}}
 /* thấp: hàng gọn hơn để đủ 6 người không phải cuộn */
 @media (max-height:700px){§{--rh:43px;--gp:8px}§ .wr-code{height:46px}§ .wr-tabs button{height:36px}§ .wr-head{margin-bottom:6px}§ .wr-xt{margin-top:6px}}
@@ -329,6 +330,8 @@
 ¤ .tb-top>#tb-home#tb-home{grid-area:1/1}¤ .tb-top>:is(#tb-menubtn#tb-menubtn,#tb-more#tb-more){grid-area:1/3}
 ¤ .tb-top>:is(#tb-home#tb-home,#tb-menubtn#tb-menubtn,#tb-more#tb-more){width:40px;height:40px;min-width:40px;margin:0;border:0;background:none;color:#FFF4DC;box-shadow:none}
 ¤ .tb-top>:is(#tb-home#tb-home,#tb-menubtn#tb-menubtn):hover{background:rgba(255,255,255,.12)}
+¤ .tb-top>:not(#tb-home):not(h1):not(#tb-menubtn):not(#tb-more):not(.tb-dd):not(#tb-dd){display:none}
+¤ .tb-top>#tb-menubtn#tb-menubtn::before{content:none}¤ .tb-top>#tb-menubtn#tb-menubtn svg{display:block}
 ¤.wr-min .tb-top{display:none}
 ¤ :is(#tb-toast,#pbg-toasts,#toast){z-index:100000;top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);align-items:center;width:max-content;max-width:min(420px,88vw)}
 ¤ :is(#msr-bub,#msr-peek){display:none}
