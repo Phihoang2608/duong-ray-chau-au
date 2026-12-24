@@ -9,6 +9,8 @@ Không báo xong nếu còn lỗi nghiêm trọng hoặc chưa chạy checklist.
 
 KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (header: Home trái · tên GIỮA bằng flex không `position:absolute` · ba chấm phải · dãy thứ tự xuống hàng 2; chỉ MỘT thanh thứ tự; banner dưới header; ẩn bong bóng chat cam khi chơi). Kiểm bằng `python3 .claude/skills/1vanbg-stability/check_overlap.py <game> <số máy> <rộng> <cao>` — phải "SẠCH".
 
+**DESKTOP CHƯA TOÀN MÀN HÌNH (BẮT BUỘC MỌI GAME):** cửa sổ trình duyệt bình thường là tiêu chuẩn, fullscreen chỉ là tùy chọn. Sau MỌI lần chỉnh sửa, thực hiện mục 3A trong Skill: kiểm thử viewport desktop thấp (500–768px), resize, bật/tắt fullscreen và zoom 80/100/125% khi hỗ trợ. Thanh thông báo phải có hàng riêng, không bị bài/animation che; không ép fullscreen, không dùng z-index/overflow để giấu lỗi. Chụp ảnh cửa sổ bình thường và fullscreen. Sửa component/CSS dùng chung phải kiểm hồi quy TẤT CẢ game chịu ảnh hưởng. Thiếu kiểm thử thật ghi CHƯA KIỂM THỬ, không báo hoàn thành chỉ vì fullscreen không lỗi.
+
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.
