@@ -176,6 +176,14 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 .ts-rk .rk-bar i{display:block;height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA,#93C5FD);border-radius:999px;transition:width .25s;position:relative;box-shadow:0 0 6px rgba(96,165,250,.55)}
 .ts-rk .rk-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.75) 50%,transparent 100%);transform:translateX(-100%);animation:tsShim 1.8s infinite linear}
 @keyframes tsShim{to{transform:translateX(100%)}}
+/* Chống tràn thanh tài khoản: khi thanh trên hẹp dần thì thu gọn viên rank (bỏ thanh tiến độ → tên → Lv), giữ xu + huy hiệu + chuông luôn vừa, không bị cắt hay rớt xuống thanh tab */
+.topbar.tsc1 .top-stats .ts-rk .rk-bar{display:none}
+.topbar.tsc2 .top-stats .ts-rk .rk-nm{display:none}
+.topbar.tsc2 .top-stats .ts-rk{padding:0 11px}
+.topbar.tsc3 .top-stats #tsLv{display:none}
+/* Tên tài khoản dài không đẩy vỡ layout */
+.pl-card.top-pl .pl-tx b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-card.top-pl .pl-tx small{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 
 /* ====== DROPDOWN CHUNG ====== */
 .ts-dd{position:fixed;z-index:200;width:360px;max-width:calc(100vw - 24px);background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);padding:14px;font-family:var(--body);color:var(--ink);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .15s,transform .15s}
@@ -2536,7 +2544,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   const ts=document.getElementById('topStats');
   if(ts){
     const nX=document.getElementById('tsXuN'), nL=document.getElementById('tsLvN'), nS=document.getElementById('tsStN'), rkBd=document.getElementById('tsRkBd'), rkNm=document.getElementById('tsRkNm'), rkBar=document.getElementById('tsRkBar');
-    function fmt(n){ n=Math.max(0,Math.floor(n||0)); return n>=10000?(n/1000).toFixed(1).replace('.0','')+'k':n.toLocaleString('vi-VN'); }
+    function fmt(n){ n=Math.max(0,Math.floor(n||0)); return n.toLocaleString('vi-VN'); } /* dấu phân cách hàng nghìn: 1.479 */
     function lvOf(xp){ const needXP=l=>Math.round(100*Math.pow(1.35,l-1)); let lv=1,x=xp||0; while(lv<30&&x>=needXP(lv)){ x-=needXP(lv); lv++; } return lv; }
     function syncTs(){
       const P=window.PBG;
@@ -2569,6 +2577,13 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     document.getElementById('tsLv').addEventListener('click',()=>{ if(window.openMePage) window.openMePage(); });
     document.getElementById('tsSt').addEventListener('click',e=>{ e.stopPropagation(); window.openStreakDD && window.openStreakDD(e.currentTarget); });
     document.getElementById('tsRk').addEventListener('click',e=>{ e.stopPropagation(); window.openRkPage && window.openRkPage(); });
+    /* Chống tràn thật: nếu thanh trên chật thì thu gọn viên rank dần (thanh tiến độ → tên → Lv) cho tới khi vừa; dư chỗ thì mở lại */
+    function fitTop(){ const tb=document.querySelector('header.topbar'); if(!tb) return;
+      ['tsc1','tsc2','tsc3'].forEach(c=>tb.classList.remove(c));
+      const over=()=>tb.scrollWidth>tb.clientWidth+1;
+      if(over()) tb.classList.add('tsc1'); if(over()) tb.classList.add('tsc2'); if(over()) tb.classList.add('tsc3'); }
+    const syncTs0=syncTs; syncTs=function(){ syncTs0(); try{ fitTop(); }catch(e){} };
+    addEventListener('resize',()=>{ try{ fitTop(); }catch(e){} });
     setInterval(syncTs,1200); syncTs();
   }
   /* đánh dấu body.page-xephang khi mở panel Xếp hạng */
@@ -2610,8 +2625,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   function syncXu(){ const P=window.PBG, el=document.getElementById('mbXuN'); if(!el) return;
     const g=P&&P.prog&&P.prog.G&&P.prog.G(), xu=(g&&g.xu)||0;
     /* thanh điện thoại hẹp: số xu từ 10.000 trở lên viết gọn (12,5K · 1,2M) để không đẩy avatar ra ngoài; chạm vào chip vẫn xem được số đầy đủ ở Shop */
-    const kf=v=>{ const t=(Math.floor(v*10)/10).toFixed(1).replace('.',','); return t.endsWith(',0')?t.slice(0,-2):t; };
-    el.textContent = xu>=1e6?kf(xu/1e6)+'M':xu>=1e5?Math.floor(xu/1e3)+'K':xu>=1e4?kf(xu/1e3)+'K':xu; el.parentNode.title='Xu của bạn: '+xu;
+    el.textContent = xu.toLocaleString('vi-VN'); el.parentNode.title='Xu của bạn: '+xu;
     const dot=document.getElementById('mbBellDot'); const n=(P&&(P.noteNew||0))|0; if(dot) dot.hidden=n<=0;
     const cd=document.getElementById('mdChatDot'); const unr=(P&&P.unread)||0; if(cd) cd.hidden=unr<=0;
     // Lửa streak chỉ hiện khi đã đăng nhập
