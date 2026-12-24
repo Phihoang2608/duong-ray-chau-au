@@ -92,7 +92,7 @@ const DMART=(()=>{
       case 'inst': return Object.entries(g.g).map(([k,v])=>rep(k,v,22)).join('');
     } return ''; }
   function gear(gid,o){ o=o||{}; const g=DM_GEAR[gid]; const c=o.cost!=null?o.cost:g.cost;
-    return `<div class="gc gk-${g.k} ${o.cls||''}" ${o.attr||''} title="${g.name}: ${DM_GEAR_TXT(g)}"><div class="gc-art" style="background-image:url(assets/gear/g${gid}.webp?v=1)">${o.nocost?'':`<span class="gc-cost">${c?Array.from({length:c},()=>tok('S',20)).join(''):'<b>0</b>'}</span>`}</div><div class="gc-nm">${g.name}</div><div class="gc-vis">${gearVis(g)}</div><div class="gc-tx">${DM_GEAR_TXT(g)}</div>${o.foot||''}</div>`; }
+    return `<div class="gc gk-${g.k} ${o.cls||''}" ${o.attr||''} title="${g.name}: ${DM_GEAR_TXT(g)}"><div class="gc-art" style="background-image:url(assets/gear/g${gid}.webp?v=1)">${o.nocost?'':`<span class="gc-cost">${c?tok('S',16)+'<b>'+c+'</b>':'<b>0</b>'}</span>`}</div>${o.noname?'':`<div class="gc-nm">${g.name}</div>`}<div class="gc-vis">${gearVis(g)}</div><div class="gc-tx">${DM_GEAR_TXT(g)}</div>${o.foot||''}</div>`; }
   function bolt(s){ return `<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M9.5 1 L3 9 H7.5 L6 15 L13 6.5 H8.5 Z" fill="#f7b52a" stroke="#7a4a1a" stroke-width="1"/></svg>`; }
   function iaIcon(ia,s){ if(ia.g) return Object.entries(ia.g).map(([k,v])=>Array.from({length:v},()=>tok(k,s)).join('')).join(''); if(ia.can) return canSmall(s); if(ia.die) return die(s,5); if(ia.bug) return bug(s); return ''; }
   /* bọ rùa nhiếp ảnh (huy hiệu chụp thêm ảnh) */
