@@ -12,7 +12,7 @@ test('đóng khung đăng nhập, sau đó tự đăng nhập: không bị đẩ
 
 test('đã đăng nhập: chạm ảnh, tên, Tạo phòng, Chơi với máy, Luật đều chạy đúng một lần', async ({ page }) => {
   const tk = await C.taoTK('Cham Nut'); await C.dangNhap(page, tk, '/index.html'); let n = 0; page.on('framenavigated', f => { if (f === page.mainFrame() && /games\//.test(f.url())) n++; });
-  for (const [chon, dich] of [[c => c.locator('.g-cover'), /games\/tien-len\//], [c => c.locator('h3'), /games\/tien-len\//], [c => c.locator('[data-do=create]'), /games\/tien-len\//]]) { await veNha(page); n = 0; await cham(page, chon(the(page, 'tien-len'))); await page.waitForURL(dich); await C.daVao(page, tk.uid); expect(n).toBeLessThanOrEqual(2); }
+  for (const [chon, dich] of [[c => c.locator('.g-cover'), 'ảnh'], [c => c.locator('h3'), 'tên'], [c => c.locator('[data-do=create]'), 'Tạo phòng']]) { await veNha(page); n = 0; await cham(page, chon(the(page, 'tien-len'))); await expect.poll(() => page.url(), { timeout: 20000, message: 'chạm vào ' + dich + ' phải mở game' }).toMatch(/games\/tien-len\//); await C.daVao(page, tk.uid); expect(n).toBeLessThanOrEqual(2); }
   await veNha(page); await cham(page, the(page, 'tien-len').locator('.g-more')); await cham(page, '#gMenu [data-do=local]'); await page.waitForURL(/games\/tien-len\//); await C.daVao(page, tk.uid);
   await veNha(page); const tim = the(page, 'tien-len').locator('.g-heart'); await cham(page, tim); await ngu(500); expect(page.url()).toContain('index.html'); });
 
@@ -24,7 +24,7 @@ test('mọi thẻ game trên trang chủ: giữa ảnh không bị lớp nào ch
   for (const g of GAMES) expect(ds.includes(g) || (await page.evaluate(x => GAMES.some(y => y.id === x), g)), 'game chưa có trên trang chủ: ' + g).toBe(true); });
 
 test('trang chủ: không lớp vô hình, nút trên màn hình đầu bấm được, thanh dưới chuyển được', async ({ page }) => {
-  const tk = await C.taoTK('Nut Trang Chu'); await C.dangNhap(page, tk, '/index.html'); await ngu(2500); await C.donBang(page); await ngu(600); expect(await C.lopVoHinh(page)).toEqual([]); const k = await C.nutBiChe(page); test.info().annotations.push({ type: 'nut', description: JSON.stringify(k) }); expect(k.tong).toBeGreaterThan(5); expect(k.che).toEqual([]); });
+  const tk = await C.taoTK('Nut Trang Chu'); await C.dangNhap(page, tk, '/index.html'); await ngu(2500); await C.donBang(page); await ngu(600); expect(await C.lopVoHinh(page)).toEqual([]); const k = await C.nutBiChe(page); test.info().annotations.push({ type: 'nut', description: JSON.stringify(k) }); expect(k.tong).toBeGreaterThan(5); expect(await C.cheSauCuon(page), 'cuộn tới vẫn bị che').toEqual([]); });
 
 test.describe(() => { test.use({ serviceWorkers: 'block' });
 test('khung đăng nhập: Đăng ký, Quên mật khẩu, quay lại, hiện mật khẩu, đóng đều chạm được', async ({ page }) => {

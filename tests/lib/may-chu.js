@@ -18,7 +18,7 @@ function doi(txt, port) {
     .replace(/apiKey:"AIza[^"]+"/, 'apiKey:"khoa-gia"').replace('projectId:"phiboardgames"', 'projectId:"demo-1van"').replace('authDomain:"phiboardgames.firebaseapp.com"', 'authDomain:"localhost:9099"');
 }
 function tao(port, macDinh) {
-  const aedes = require('aedes')(); let goc = macDinh === 'cu' && CU ? CU : MOI; let vTang = 0; const dem = {};
+  const aedes = require('aedes')(); let goc = macDinh === 'cu' && CU ? CU : MOI; let vTang = 0, ngat = 0; const dem = {};
   const srv = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'); let p = decodeURIComponent(u.pathname);
     const gui = (c, t, b) => { r.writeHead(c, { 'content-type': t, 'cache-control': 'max-age=0', 'service-worker-allowed': '/' }); r.end(b); };
@@ -26,9 +26,11 @@ function tao(port, macDinh) {
       if (p === '/__ctl/goc') { const v = u.searchParams.get('v'); if (v === 'cu' && !CU) return gui(500, 'text/plain', 'khong co ban cu'); goc = v === 'cu' ? CU : MOI; return gui(200, 'text/plain', goc); }
       if (p === '/__ctl/tang') { vTang++; return gui(200, 'text/plain', String(vTang)); }      /* giả lập vừa phát hành bản mới: tăng V trong sw.js */
       if (p === '/__ctl/cat') { Object.values(aedes.clients).forEach(c => c.close()); return gui(200, 'text/plain', 'da cat'); }       /* giả lập đổi Wi-Fi sang 4G: mọi kết nối phòng đứt */
+      if (p === '/__ctl/ngat') { ngat = +u.searchParams.get('v'); return gui(200, 'text/plain', String(ngat)); }       /* giả lập có sóng mà không ra được mạng */
       if (p === '/__ctl/noi') return gui(200, 'application/json', JSON.stringify(Object.keys(aedes.clients)));
       return gui(404, 'text/plain', '');
     }
+    if (ngat) return q.socket.destroy();
     if (p.startsWith('/__sdk/')) { const n = p.slice(7), f = SDK[n]; if (!f) return gui(404, 'text/plain', ''); let b = fs.readFileSync(path.join(NM, f)); if (n === 'firebase-firestore-compat.js') b = b + NOI_FS; if (n === 'firebase-auth-compat.js') b = b + NOI_AUTH; return gui(200, MIME.js, b); }
     if (p.startsWith('/__khong-co')) return gui(404, 'text/plain', '');
     let f = path.join(goc, p); if (!f.startsWith(goc)) return gui(403, 'text/plain', '');

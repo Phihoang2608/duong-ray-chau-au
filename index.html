@@ -495,7 +495,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-heart{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--slate);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
 .g-heart.on{color:#F43F5E}
 .g-body{padding:10px 4px 2px;display:flex;flex-direction:column;flex:1}
-.g-body h3{margin:0 0 2px;font-size:19px;line-height:1.2;cursor:pointer}
+.g-name{color:inherit;text-decoration:none;touch-action:manipulation}.g-body h3{margin:0 0 2px;font-size:19px;line-height:1.2;cursor:pointer}
 .g-body p{margin:0 0 10px;font-size:13.5px;color:var(--slate);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .g-acts{display:flex;gap:6px;margin-top:auto;padding-bottom:4px}.g-acts .g-act.pri{flex:1}
 .g-act{min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2;transition:border-color .15s,color .15s}
@@ -2083,7 +2083,7 @@ function card(g,isFav){
         ${g.ready?`<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
-        <h3>${esc(g.title)}</h3>
+        <h3>${g.ready?`<a class="g-name" href="${gameUrl(g.id)}">${esc(g.title)}</a>`:esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
         ${g.ready?`<div class="g-acts"><button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
@@ -2169,7 +2169,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-do]');
   if(d){ e.preventDefault(); openGame(d.dataset.g,d.dataset.do); return; }
   const o=e.target.closest('[data-open]');
-  if(o){ openGame(o.dataset.open); return; }
+  if(o){ if(e.target.closest('.g-name')){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); } openGame(o.dataset.open); return; }
   const a=e.target.closest('[data-go]');
   if(a){ noteRecent(a.dataset.go); ensureName(); }
 });
