@@ -1,0 +1,23 @@
+/* Vào ra game liên tục, nút Quay lại của Safari, link mời phòng. */
+const C = require('./lib/chung'); const { test, expect, cham, ngu, GAMES } = C;
+const BO = ['duong-ray-chau-au', 'duong-ray-bac-my', 'rung-tranh-ba'];
+
+test('01 vào game, thoát ra, vào game khác 30 lần: không mất phiên, chạm được, dữ liệu nguyên', async ({ page }) => {
+  test.setTimeout(420_000); const tk = await C.taoTK('Ba Muoi Lan'); await C.dangNhap(page, tk, '/index.html'); const truoc = await C.mocDuLieu(page, tk.uid); const ds = GAMES.filter(g => !BO.includes(g));
+  for (let i = 0; i < 30; i++) { const g = ds[i % ds.length]; const o = page.locator(`.g-card[data-gid="${g}"]`).first(); await o.waitFor(); await cham(page, o.locator('.g-cover')); await page.waitForURL(new RegExp('games/' + g + '/')); await C.daVao(page, tk.uid); expect(await page.locator('#pbg-login.open').count()).toBe(0);
+    await page.locator('#tb-home').waitFor(); await cham(page, '#tb-home'); await cham(page, page.locator('#tb-modal.show button', { hasText: 'Có, rời đi' })); await page.waitForURL(/index\.html/); await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(await page.evaluate(() => PBG.user.uid)).toBe(tk.uid); }
+  expect(await C.mocDuLieu(page, tk.uid)).toEqual(truoc); expect(page.loi).toEqual([]); });
+
+test('10 nút Quay lại / Tiến của trình duyệt: vẫn đăng nhập và chạm được', async ({ page }) => {
+  const tk = await C.taoTK('Quay Lai'); await C.dangNhap(page, tk, '/index.html'); for (let i = 0; i < 4; i++) { await cham(page, page.locator('.g-card[data-gid="da-quy"] .g-cover').first()); await page.waitForURL(/games\/da-quy\//); await C.daVao(page, tk.uid); await page.goBack(); await page.waitForURL(/index\.html/); await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); await ngu(500); expect(await C.lopVoHinh(page)).toEqual([]); }
+  await page.goForward(); await page.waitForURL(/games\/da-quy\//); await C.daVao(page, tk.uid); await expect(page.locator('#br-go,#m-local').first()).toBeVisible(); });
+
+test('10b trang được trình duyệt giữ sẵn trong bộ nhớ (BFCache): quay lại là tự kiểm tra và bấm được', async ({ page }) => {
+  const tk = await C.taoTK('Giu San'); await C.dangNhap(page, tk, '/index.html'); await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); }); await ngu(400); await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); await ngu(1500); expect(await page.evaluate(() => PBG.user.uid)).toBe(tk.uid); await cham(page, page.locator('.g-card[data-gid="da-quy"] .g-cover').first()); await page.waitForURL(/games\/da-quy\//); });
+
+test('11 mở link mời khi chưa đăng nhập: đăng nhập xong vào đúng phòng, chủ phòng thấy', async ({ page, browser }, info) => {
+  const { defaultBrowserType, ...u } = info.project.use; const chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Moi'); await C.dangNhap(page, chu, '/games/tien-len/'); const nut = page.locator('#br-back'); if (await nut.count()) await cham(page, nut); await cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 }); const ma = await page.evaluate(() => { const m = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /-last$/.test(k) && /"role":"host"/.test(localStorage.getItem(k))))); return m.code; }); expect(ma).toMatch(/^[A-Z0-9]{4}$/);
+  const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx); const k = C.nghe(await ctx.newPage()); await k.goto('/v/#tien-len-' + ma); await k.waitForURL(/games\/tien-len\/.*#p-/i); await C.dienDangNhap(k, khach); await C.daVao(k, khach.uid); await ngu(1200); await C.daVao(k, khach.uid); expect(k.url().toUpperCase()).toContain('#P-' + ma); await expect(k.locator('#j-code')).toHaveValue(new RegExp(ma, 'i')); await cham(k, '#j-go');
+  await expect(k.locator('.tb-lobby')).toBeVisible({ timeout: 25000 }); await expect(page.locator('.tb-lobby')).toContainText('Khach Moi', { timeout: 25000 }); await expect(k.locator('.tb-lobby')).toContainText('Chu Phong'); await ctx.close(); });
+
+test('link tạo phòng (#mk-) khi chưa đăng nhập: đăng nhập xong vẫn tạo đúng mã phòng @loi-cu', async ({ page }) => { const tk = await C.taoTK('Tao Phong'); await page.goto('/games/tien-len/#mk-AB2C'); await ngu(1500); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 }); await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(k => /-last$/.test(k)).map(k => localStorage.getItem(k)).join())).toContain('AB2C'); });
