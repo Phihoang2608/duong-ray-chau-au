@@ -16,6 +16,9 @@ test('đã đăng nhập: chạm ảnh, tên, Tạo phòng, Chơi với máy, Lu
   await veNha(page); await cham(page, the(page, 'tien-len').locator('.g-more')); await cham(page, '#gMenu [data-do=local]'); await page.waitForURL(/games\/tien-len\//); await C.daVao(page, tk.uid);
   await veNha(page); const tim = the(page, 'tien-len').locator('.g-heart'); await cham(page, tim); await ngu(500); expect(page.url()).toContain('index.html'); });
 
+test('menu ba chấm của thẻ game: thanh địa chỉ co giãn, trang nhích nhẹ thì không tự tắt; cuộn đi thật thì tắt @loi-cu', async ({ page }) => {
+  await veNha(page); await cham(page, the(page, 'tien-len').locator('.g-more')); const m = page.locator('#gMenu [data-do=local]'); await expect(m).toBeVisible(); await ngu(600); const v = page.viewportSize(); await page.setViewportSize({ width: v.width, height: v.height - 80 }); await ngu(300); await page.evaluate(() => scrollBy({ top: 15, behavior: 'instant' })); await ngu(300); await expect(m).toBeVisible(); await page.evaluate(() => scrollBy({ top: 400, behavior: 'instant' })); await expect(m).toBeHidden(); });
+
 test('15 chạm dồn 6 lần vào một game: vào một lần, không lỗi', async ({ page }) => { const tk = await C.taoTK('Cham Don'); await C.dangNhap(page, tk, '/index.html'); await cham(page, the(page, 'poker').locator('.g-cover'), { lan: 6 }); await page.waitForURL(/games\/poker\//); await C.daVao(page, tk.uid); await ngu(1500); expect(page.loi).toEqual([]); });
 
 test('mọi thẻ game trên trang chủ: giữa ảnh không bị lớp nào che, là nút HTML thật', async ({ page }) => {

@@ -2102,9 +2102,10 @@ function gMenuOpen(btn){
   m.hidden=false; btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   let x=Math.min(innerWidth-w-8,Math.max(8,r.right-w)), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
-  m.style.left=x+'px'; m.style.top=y+'px'; gMenuAt=Date.now(); const f=m.querySelector('[role=menuitem]'); if(f) f.focus({preventScroll:true});
+  m.style.left=x+'px'; m.style.top=y+'px'; gMenuY=r.top; gMenuW=innerWidth; const f=m.querySelector('[role=menuitem]'); if(f) f.focus({preventScroll:true});
 }
-let gMenuAt=0; addEventListener('scroll',()=>{ if(Date.now()-gMenuAt>400) gMenuClose(); },{passive:true}); addEventListener('resize',gMenuClose);
+/* Safari trên iPhone tự ẩn/hiện thanh địa chỉ (bắn 'resize') và trang tự nhích vài điểm khi ảnh tải xong: menu vừa mở không được tắt vì chuyện đó. Chỉ tắt khi người dùng cuộn đi thật hoặc xoay máy. */
+let gMenuY=0, gMenuW=0; addEventListener('scroll',()=>{ const b=document.querySelector('.g-more[aria-expanded="true"]'); if(b&&Math.abs(b.getBoundingClientRect().top-gMenuY)>60) gMenuClose(); },{passive:true}); addEventListener('resize',()=>{ if(innerWidth!==gMenuW) gMenuClose(); });
 document.addEventListener('keydown',e=>{ const m=document.getElementById('gMenu'); if(!m||m.hidden) return;
   if(e.key==='Escape'){ const b=document.querySelector('.g-more[aria-expanded="true"]'); gMenuClose(); if(b) b.focus(); }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const L=[...m.querySelectorAll('[role=menuitem]')]; const i=L.indexOf(document.activeElement); L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus(); } });
