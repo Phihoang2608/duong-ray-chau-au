@@ -12,7 +12,7 @@ const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạ
 
 const PRECACHE = [
   './', './index.html', './manifest.json',
-  './core/account.js', './core/prog.js', './core/table.js', './core/bots.js', './core/fbconfig.js',
+  './core/account.js', './core/prog.js', './core/table.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
   './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
   './pwa/icon-192.png', './pwa/icon-512.png'
 ];
