@@ -216,13 +216,35 @@
      Vì vậy xu tăng được gửi dần: mỗi 12 giây tối đa +700, phần còn lại gửi ở lần sau (số xu trên máy vẫn hiện đủ). */
   const XU_STEP=700, XT_MS=12000; let srvXu=null, xuTm=null, xuTry=0;
   const lastXt=()=>{ try{ return +localStorage.getItem('pbg-xt:'+P.user.uid)||0; }catch(e){ return 0; } };
-  function save(){ if(!P.user||!P.db) return; try{ const g=G(); if(srvXu==null) srvXu=g.xu;
+  /* ---------- NHIỀU TAB / NHIỀU MÁY CÙNG MỘT TÀI KHOẢN ----------
+     Mỗi lần lưu là ghi cả khối prog, nên tab mở từ trước có thể ghi đè số mới của tab khác. Cách giữ: nhớ bản máy chủ gần nhất (base);
+     tab khác vừa lưu thì đọc lại máy chủ rồi GỘP: số đếm cộng phần chênh của tab này, danh sách lấy hợp, còn lại ai đổi thì lấy của người đó. */
+  const own=()=>P.own?P.own():!!(P.user&&P.prof), cl=o=>JSON.parse(JSON.stringify(o||{})), eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const ADD=['xp','xu','wxp','wes','rp','rxp','onw','bg','frz'], PVK=()=>'pbg-pv:'+(P.user&&P.user.uid), rdPv=()=>{ try{ return localStorage.getItem(PVK())||''; }catch(e){ return ''; } };
+  let base=null, pv='', syncing=null;
+  const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  function merge3(b,m,t,top){ const o=cl(t); for(const k of Object.keys(m)){ if(k==='xt'||k==='tt'||eq(m[k],b[k])) continue;
+      if(t[k]===undefined||eq(t[k],b[k])) o[k]=cl2(m[k]);
+      else if(typeof m[k]==='number'&&typeof t[k]==='number'&&(!top||ADD.indexOf(k)>=0)&&typeof (b[k]||0)==='number') o[k]=top?Math.max(0,t[k]+m[k]-(b[k]||0)):Math.max(t[k],m[k]);
+      else if(Array.isArray(m[k])&&Array.isArray(t[k])) o[k]=t[k].concat(m[k].filter(x=>!t[k].some(y=>eq(x,y))));
+      else if(isO(m[k])&&isO(t[k])) o[k]=merge3(isO(b[k])?b[k]:{},m[k],t[k],false);
+      else o[k]=cl2(m[k]); } return o; }
+  const cl2=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
+  function mark(d){ base=cl(d); try{ pv=Date.now()+':'+Math.random().toString(36).slice(2,8); localStorage.setItem(PVK(),pv); }catch(e){} }
+  function syncProg(){ if(syncing) return syncing; if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
+    return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
+        const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
+      .then(x=>{ syncing=null; if(x) save(); },e=>{ syncing=null; }); }
+  addEventListener('storage',e=>{ try{ if(e.key&&P.user&&e.key===PVK()&&own()&&base) setTimeout(syncProg,300); }catch(x){} });
+  function wake(away){ if(!base||!own()) return; if(rdPv()!==pv||away>5*60e3) syncProg(); }
+  function save(){ if(!own()||!P.db||syncing) return; if(base&&rdPv()!==pv){ syncProg(); return; }   // đang đồng bộ: xong sẽ tự lưu phần chưa lưu
+    try{ const g=G(); if(srvXu==null) srvXu=g.xu;
     const d=Object.assign({},g); delete d.xt; delete d.tt; let more=0;
     if(d.xu>srvXu){ const wait=XT_MS-(Date.now()-lastXt());
       if(wait>0){ d.xu=srvXu; more=wait; }
       else { d.xu=Math.min(d.xu,srvXu+XU_STEP); if(d.xu<g.xu) more=XT_MS; const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue; if(FV&&FV.serverTimestamp) d.xt=FV.serverTimestamp(); try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(e){} } }
-    const prev=srvXu; srvXu=d.xu;
-    P.db.collection('users').doc(P.user.uid).set({prog:d},{merge:true}).then(()=>{ xuTry=0; }).catch(e=>{ srvXu=prev; if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } });
+    const prev=srvXu, uid0=P.user.uid, d0=cl(Object.assign({},d,{xt:undefined})); srvXu=d.xu;
+    P.db.collection('users').doc(P.user.uid).set({prog:d},{merge:true}).then(()=>{ xuTry=0; if(P.user&&P.user.uid===uid0) mark(d0); }).catch(e=>{ srvXu=prev; if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } });
     if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){} }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
   function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
@@ -601,7 +623,7 @@
   function buy(price,name,done){ const g=G(); if(g.xu<price){ P.toast&&P.toast('Chưa đủ xu: cần '+price+', bạn có '+g.xu+'. Chơi game và nhận quà hằng ngày để có thêm xu nhé!'); return; }
     const b=open(`<div class="pj-up"><img src="${ROOT}brand/ic/i-coin.webp" style="width:80px;height:80px" alt=""><h3>Đổi ${price} xu?</h3><div class="sub">Lấy "${esc(name)}". Bạn đang có ${g.xu} xu.</div><div style="display:flex;gap:10px;justify-content:center"><button class="pj-ok" data-y>Đổi ngay</button><button class="pj-ok" data-n style="background:#e9dfcd;color:#5a4630;box-shadow:0 4px 0 #cbbfae">Thôi</button></div></div>`);
     b.querySelector('[data-n]').onclick=()=>avOpen(); b.querySelector('[data-y]').onclick=()=>{ wallet(-price,'Mua: '+name); save(); done(); refresh(); P.toast&&P.toast('Đã đổi thành công: '+esc(name)); }; }
-  function pick(av){ if(!P.user) return; P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}); refresh(); avOpen(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
+  function pick(av){ if(!P.user) return; if(!own()){ P.toast&&P.toast('Hồ sơ chưa tải xong, đợi vài giây rồi thử lại'); return; } P.prof.avatar=av; P.saveProf&&P.saveProf({avatar:av}).catch(()=>{}); refresh(); avOpen(); P.toast&&P.toast('Đã đổi ảnh đại diện'); }
 
   /* ---------- bảng rank & thành tích ---------- */
   function rankOpen(){ if(window.openRkPage){ try{ ov.classList.remove('open'); }catch(e){} return window.openRkPage(); } const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
@@ -680,7 +702,7 @@
     let base=0; if(!R.skip||R.draw){ const m=o.mins!=null?o.mins:10, pf=Math.min(8,n)*3, df=Math.min(2.5,0.6+m/15); base=Math.max(1,Math.round(pf*df*(o.win?1.2:1)*mul*(online?1:BOT_F)*((!o.win&&n>=5)?0.5:1))); }
     const eg=base+qe+msb;
     if(eg>0){ const st=pushEss(g,eg); R.T1=rtier(g); if(st){ R.lp=(R.lp||0)+st; g.rk.lg=R.lp; } } else (g.rk=g.rk||{}).eg=0;
-    markDay(); try{ fsLoad(true); }catch(e){}
+    markDay(); try{ fsLoad(true); }catch(e){} save();   // lưu ngay: thoát game liền sau khi hết ván vẫn không mất kết quả
     setTimeout(()=>{ fly((R.draw?'Ván hòa: giữ nguyên sao  ':'')+(R.skip&&!eg&&!R.draw?'Ván này không tính rank  +':(eg?'+'+eg+' tinh túy  +':''))+xp+' EXP  +'+xu+' xu'); grant({xp,xu},'Ván '+(o.title||o.game||'game')+(online?'':' (máy)'));
       if(frozen) P.toast&&P.toast('Băng giữ chuỗi đã cứu chuỗi '+g.pst+' ngày của bạn! (−'+frozen+' băng)');
       if(R.iced) setTimeout(()=>P.toast&&P.toast('Băng đã giữ bậc cho bạn, lần thua này không bị rớt hạng! (−1 băng)'),300);
@@ -707,7 +729,7 @@
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>62) g.days.shift(); save(); } }
-  function start(){ const g=G(); if(srvXu==null) srvXu=g.xu; rollWeek(g); markDay(); bankStart();
+  function start(){ const g=G(); base=cl(g); pv=rdPv(); srvXu=g.xu; rollWeek(g); markDay(); bankStart();
     if(!g.s0){ g.s0=1; wallet(200,'Quà tân thủ'); save(); setTimeout(()=>P.toast&&P.toast('Tặng bạn 200 xu khởi đầu!'),1500); }
     try{ refJoin(g); }catch(e){} setTimeout(()=>{ try{ refCheck(); }catch(e){} },4000);
     if(g.rkb==null){ g.rkb=rOrd(rtier(g)); save(); }
@@ -1300,7 +1322,7 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
+  P.prog={ wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 
   /* ===== PBG.pc: danh tính người chơi dùng chung (avatar tài khoản + huy hiệu Rank) cho mọi game =====
