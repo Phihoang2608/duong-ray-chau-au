@@ -12,7 +12,7 @@ const PeerRoom = {
       if (typeof mqtt==='undefined'&&!window.PBG_WS) return reject(new Error('Chưa tải được thư viện kết nối'));
       const base = 'duongraychauau/v3/' + name + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-      const S = { members:{}, ts:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null };
+      const S = { members:{}, ts:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
       const emit = ()=>{
         const now = Date.now();
         Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; } });
@@ -21,7 +21,7 @@ const PeerRoom = {
         S.handlers.forEach(h=>{ try{ h({peers:S.last, joined:[], left:[], updated:[]}); }catch(e){ console.error(e); } });
       };
       // Gửi lên MỌI máy chủ đang nối được: chỉ cần 2 người chung 1 máy chủ là thấy nhau
-      const pub = ()=>{ const msg=JSON.stringify(Object.assign({}, S.me, {_ts:Date.now()})); S.clients.forEach(c=>{ if (c.connected) c.publish(base+myId, msg, {retain:true, qos:0}); }); };
+      const pub = ()=>{ if (S.closed) return; const msg=JSON.stringify(Object.assign({}, S.me, {_ts:Date.now()})); S.clients.forEach(c=>{ if (c.connected) c.publish(base+myId, msg, {retain:true, qos:0}); }); };
       // Thông báo phòng đang mở lên sảnh chính (giữ lại trên máy chủ, tự hết hạn nếu không làm mới)
       S.annTopic = 'duongraychauau/v3hub/rooms/' + name;
       const pubAnn = ()=>{ const msg = S.ann ? JSON.stringify(Object.assign({}, S.ann, {_ts:Date.now()})) : ''; S.clients.forEach(c=>{ if (c.connected) c.publish(S.annTopic, msg, {retain:true, qos:0}); }); };
@@ -37,10 +37,10 @@ const PeerRoom = {
         peers(){ return S.last; },
         connected(){ return S.clients.some(c=>c.connected); },
         announce(obj){ S.ann = obj; pubAnn(); },
-        leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} clearInterval(S.hb); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
+        leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} S.closed=true; clearInterval(S.hb); document.removeEventListener('visibilitychange',onVis); window.removeEventListener('online',wake); window.removeEventListener('pageshow',wake); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
       const onMsg = (topic, buf)=>{
-        const id = topic.slice(base.length); if (!id || id===myId) return;
+        const id = topic.slice(base.length); if (id===myId){ if (buf&&buf.length!==0) S.echo=Date.now(); return; } if (!id || S.closed) return;
         const txt = buf ? buf.toString() : '';
         if (!txt){ delete S.members[id]; delete S.ts[id]; emit(); return; }
         try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
@@ -50,7 +50,7 @@ const PeerRoom = {
         let c; try{ c = (window.pbgConnect||mqtt.connect.bind(mqtt))(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,
           will:{ topic:base+myId, payload:'', retain:true, qos:0 } }); }catch(e){ return; }
         S.clients.push(c);
-        c.on('connect', ()=>{
+        c.on('connect', ()=>{ if (S.closed){ try{ c.end(true); }catch(e){} return; }
           c.subscribe(base+'+', {qos:0}, err=>{
             if (err) return; pub();
             if (!S.done){ S.done=true; S.hb=setInterval(()=>{ pub(); if (S.ann) pubAnn(); emit(); }, 10000); setTimeout(()=>{ try{ window.Voice&&Voice.onRoom(api); }catch(e){} resolve(api); emit(); }, 700); }
@@ -58,8 +58,15 @@ const PeerRoom = {
         });
         c.on('message', onMsg); c.on('error', ()=>{});
       });
-      setTimeout(()=>{ if (!S.done){ S.done=true; S.clients.forEach(c=>{ try{ c.end(true); }catch(e){} }); reject(new Error('Không kết nối được máy chủ')); } }, 15000);
-      document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) S.clients.forEach(c=>{ if (!c.connected){ try{ c.reconnect(); }catch(e){} } }); });
+      setTimeout(()=>{ if (!S.done){ S.done=S.closed=true; document.removeEventListener('visibilitychange',onVis); window.removeEventListener('online',wake); window.removeEventListener('pageshow',wake); S.clients.forEach(c=>{ try{ c.end(true); }catch(e){} }); reject(new Error('Không kết nối được máy chủ')); } }, 15000);
+      /* Quay lại sau khi khóa máy / chuyển app / đổi mạng: nối lại ngay chỗ đã đứt. iPhone có thể để lại kết nối "chết" mà vẫn báo đang nối:
+         gửi thử một tin cho chính mình, 5 giây không thấy về thì cắt để thư viện tự nối lại. Rời phòng thì gỡ hết, phòng cũ không sống lại. */
+      let hid=0, wakeAt=0;
+      function onVis(){ if (document.hidden){ hid=Date.now(); return; } wake(); }
+      function wake(){ if (S.closed||document.hidden||Date.now()-wakeAt<1500) return; wakeAt=Date.now(); const away=hid?Date.now()-hid:0; hid=0;
+        S.clients.forEach(c=>{ if (!c.connected&&(away>3000||!c.stream||c.stream.destroyed)){ try{ c.reconnect(); }catch(e){} } });
+        if (S.done&&away>15000){ const t=Date.now(); pub(); setTimeout(()=>{ if (S.closed||S.echo>=t||document.hidden) return; S.clients.forEach(c=>{ try{ if (c.connected&&c.stream&&c.stream.destroy) c.stream.destroy(); }catch(e){} }); },5000); } }
+      document.addEventListener('visibilitychange',onVis); window.addEventListener('online',wake); window.addEventListener('pageshow',wake);
     });
   }
 };
