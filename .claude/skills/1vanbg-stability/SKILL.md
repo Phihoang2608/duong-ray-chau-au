@@ -15,7 +15,7 @@ Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ đư�
 ## 0. TRƯỚC khi sửa (bắt buộc)
 1. `git fetch origin && git status && git log --oneline -5 origin/main`: đang ở nhánh nào, có thay đổi chưa lưu không, có phiên khác vừa đẩy không. Có thay đổi lạ thì dừng lại hỏi, không ghi đè.
 2. Tạo nhánh riêng từ `origin/main` và điểm khôi phục: `git tag -f truoc-khi-sua-$(date +%m%d-%H%M)` (tag ở máy, không cần đẩy).
-3. `cd tests && npm ci && cd .. && node tests-game/run.mjs fast`: ghi lại kết quả TRƯỚC khi sửa. Đang có lỗi sẵn thì báo ngay, đừng nhận nhầm là lỗi của mình.
+3. `cd tests-game && npm ci && cd .. && node tests-game/run.mjs fast`: ghi lại kết quả TRƯỚC khi sửa. Đang có lỗi sẵn thì báo ngay, đừng nhận nhầm là lỗi của mình.
 4. Xác định đúng file cần sửa và ai đang dùng nó: `grep -rl "core/<tên file>" games/*/index.html`. Tra `tests-game/game-matrix.json` (danh sách mọi game lấy từ mã nguồn, game nào dùng khung chung, bàn oval, BETA).
 5. Tính năng mới thì làm module riêng (một file trong `core/` hoặc thư mục game), CSS có tiền tố riêng, không thêm biến toàn cục trùng tên, dọn timer và listener khi tắt. Rủi ro cao thì có công tắc: `window.PBG_OFF` hoặc một khoá trong file json (như `ai-config.json`), bọc `try/catch` để hỏng riêng nó mà web và game cũ vẫn chạy.
 6. Đổi cấu trúc dữ liệu: đọc được cả dạng cũ lẫn dạng mới, không xoá trường cũ. Xu, EXP, vật phẩm, lượt quay phải do máy chủ duyệt (`server/src/bank.js`), mỗi giao dịch có mã riêng để không cộng hai lần.
@@ -128,7 +128,7 @@ Người chơi thường mở ở cửa sổ trình duyệt bình thường (có
 | Một game | `node tests-game/run.mjs game <id>` |
 | `core/`, trang chủ, CSS chung, tài khoản, chat, phòng, sw.js | `node tests-game/run.mjs full` (mọi game, 8 cỡ màn hình, 2 người chơi, hiệu năng, so ảnh trước và sau) |
 
-- Lỗi bố cục cũ nằm trong `tests-game/e2e/layout-baseline.json`: chỉ được bớt đi. Sửa xong lỗi cũ thì chạy `UPDATE_LAYOUT=1 npx playwright test games` rồi `node tools/layout-baseline.mjs` (trong thư mục `tests`). Không thêm lỗi mới vào đó để cho qua.
+- Lỗi bố cục cũ nằm trong `tests-game/e2e/layout-baseline.json`: chỉ được bớt đi. Sửa xong lỗi cũ thì chạy `UPDATE_LAYOUT=1 npx playwright test games` rồi `node tools/layout-baseline.mjs` (trong thư mục `tests-game`). Không thêm lỗi mới vào đó để cho qua.
 - Giao diện đổi CÓ CHỦ Ý theo yêu cầu: khai tên màn và lý do vào `tests-game/visual-ok.json` với đúng số V. Ảnh trước, sau, chỗ khác nhau nằm ở `tests-game/.out/visual/`, gửi cho chủ web.
 - Lỗi biết trước nhưng chưa sửa: `tests-game/known-issues.json`, ghi rõ triệu chứng. Sửa xong thì xoá dòng đó.
 - Thêm game mới: chạy `node tests-game/tools/matrix.mjs`; các bài kiểm thử tự nhận game mới.

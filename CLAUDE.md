@@ -4,7 +4,7 @@ Web chơi board game / game bài online tiếng Việt (1vanbgvn.com), tĩnh tr�
 
 ## BẮT BUỘC: Skill ổn định, dùng TRƯỚC và SAU mọi thay đổi mã nguồn
 Áp dụng cho MỌI phiên làm việc, kể cả khi chủ web không nhắc. Ưu tiên số một: ổn định, đúng luật, tính năng cũ và mới chạy được cùng nhau.
-- TRƯỚC khi sửa: đọc skill `1vanbg-stability` mục 0, chạy `cd tests && npm ci` (tự bật cổng chặn `.githooks/pre-push`), lấy code mới nhất, tạo điểm khôi phục, chạy `node tests-game/run.mjs fast` để biết trạng thái trước khi sửa.
+- TRƯỚC khi sửa: đọc skill `1vanbg-stability` mục 0, chạy `cd tests-game && npm ci` (tự bật cổng chặn `.githooks/pre-push`), lấy code mới nhất, tạo điểm khôi phục, chạy `node tests-game/run.mjs fast` để biết trạng thái trước khi sửa.
 - SAU khi sửa: chạy `node tests-game/run.mjs fast`, rồi `node tests-game/run.mjs game <id>` (sửa một game) hoặc `node tests-game/run.mjs full` (sửa `core/`, trang chủ, CSS chung, tài khoản, phòng). Báo cáo theo mẫu ở skill mục 9.
 - Hai bộ kiểm thử đi cùng nhau: `tests-game/` (luật, bố cục, phòng chơi, hiệu năng, so ảnh của mọi game) và `tests/` (đăng nhập, cảm ứng iPhone, cập nhật bản mới, xem skill `1vanbg-auth-recovery`).
 - Sửa lỗi nào thì thêm bài tái hiện lỗi đó vào `tests-game/unit/regress.test.mjs` hoặc `tests-game/e2e/`. KHÔNG xoá, tắt, nới bài kiểm thử để cho qua.
