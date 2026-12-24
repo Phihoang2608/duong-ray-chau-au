@@ -1,6 +1,6 @@
 ---
 name: 1vanbg-stability
-description: Quy chuẩn ổn định BẮT BUỘC cho web 1 Ván Board Game (repo duong-ray-chau-au). Áp dụng cho MỌI lần sửa — dù là sửa luật, thêm tính năng, đổi màu, chỉnh avatar/rank, sửa CSS hay chỉ một nút nhỏ: bố cục cố định (không giật/nhảy/nhấp nháy), hiệu năng tốt, không cuộn toàn màn hình, và chạy đủ checklist kiểm thử thật trước khi báo xong.
+description: Quy chuẩn ổn định BẮT BUỘC cho web 1 Ván Board Game (repo duong-ray-chau-au). Áp dụng cho MỌI lần sửa — dù là sửa luật, thêm tính năng, đổi màu, chỉnh avatar/rank, sửa CSS hay chỉ một nút nhỏ: bố cục cố định (không giật/nhảy/nhấp nháy), hiệu năng tốt, không cuộn toàn màn hình, không che thanh thông báo khi chưa toàn màn hình, kiểm thử cửa sổ desktop có chiều cao thấp và bật/tắt fullscreen, và chạy đủ checklist kiểm thử thật trước khi báo xong.
 ---
 
 # 1vanbg-stability — Chuẩn ổn định cho 1 Ván Board Game
@@ -18,7 +18,7 @@ Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ đư�
 - Điểm số / xu / tài nguyên đổi: khung không to nhỏ, không đẩy phần tử bên cạnh. Dành sẵn chỗ (min-width, chữ số căn phải, font tabular) để số dài hơn không làm xô layout.
 - Mua / rút / đánh bài: các lá còn lại KHÔNG tự co giãn. Ô mất nội dung thì GIỮ NGUYÊN kích thước (để trống đúng chỗ), không được sụp.
 - Đồng hồ đếm ngược: chỉ thay con số, không đổi bề rộng khung (dùng chữ số đều hoặc min-width).
-- Thông báo/pha xuất hiện: KHÔNG đẩy các thành phần khác (dùng overlay/vị trí tuyệt đối hoặc chừa sẵn chỗ cố định).
+- Thông báo/pha xuất hiện: KHÔNG đẩy các thành phần khác. Chừa một hàng cố định trong luồng bố cục cho thanh thông báo, không dùng overlay/vị trí tuyệt đối đè lên bài, map, người chơi hay nút thao tác.
 - Avatar, rank, tên, điểm: không bị che, không tràn khỏi khung. Tên dài phải cắt bằng `…` (ellipsis), không xuống dòng vỡ layout.
 
 ## 2. Hiệu năng
@@ -37,6 +37,20 @@ Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ đư�
 - Không làm chữ/lá bài nhỏ tới mức khó đọc.
 - Dùng `100dvh` + `env(safe-area-inset-*)` cho trình duyệt điện thoại. Bàn phím khi chat không được làm vỡ bố cục.
 
+## 3A. Desktop chưa toàn màn hình là tiêu chuẩn (BẮT BUỘC cho TẤT CẢ game)
+
+Lỗi tái diễn: khi cửa sổ trình duyệt bình thường, bài đè lên bài khác và che mất thanh thông báo; bật fullscreen thì hết lỗi. Fullscreen chạy đẹp KHÔNG có nghĩa đã sửa xong. Mọi game, kể cả màn chọn chế độ, tạo phòng, ghép đấu, lobby, đang chơi, xem trận và tổng kết, phải tự thích ứng với chiều rộng VÀ chiều cao khả dụng.
+
+- Lấy kích thước viewport CSS thật (và khung chứa thực tế); không lấy screen.width/screen.height làm diện tích bàn chơi, không mặc định fullscreen. Rà soát 100vh/100dvh, innerHeight, visualViewport, height/min-height cứng, offset tuyệt đối, phần trừ header/footer; không trừ thanh trình duyệt hai lần.
+- Phân vùng bằng Grid/Flex trong luồng bố cục: header, thanh thông báo, bàn chơi/map/bài đã đánh, bài cá nhân, người chơi, nút thao tác. Dành hàng riêng, kích thước ổn định cho thông báo và hành động; dùng minmax(0,1fr), min-width:0, min-height:0 ở đúng vị trí. Bài/animation/nhãn kết quả không được che thông báo, cả trong lúc di chuyển.
+- Responsive theo chiều cao kể cả khi desktop rất rộng. Giảm khoảng trống, padding, chi tiết phụ trước; không thu chữ tới mức khó đọc, ép fullscreen, tăng z-index hoặc dùng overflow:hidden để che lỗi. Khi nội dung quá dài, cuộn nội bộ vùng chi tiết phù hợp, giữ tất cả hành động quan trọng truy cập được.
+- Tự thích ứng khi resize, zoom, fullscreenchange, xoay màn hình; ưu tiên CSS, gom đo kích thước qua requestAnimationFrame/ResizeObserver nếu cần, chỉ cập nhật khi kích thước thật sự đổi; không tái tạo toàn bảng, mất focus hoặc reset trận.
+- Kiểm thử bằng trình duyệt ở cửa sổ bình thường có thanh tab/địa chỉ, cửa sổ tối đa hóa chưa fullscreen, fullscreen, và bật/tắt fullscreen nhiều lần ngay trong trận. Kiểm thử kéo thay đổi kích thước cửa sổ. Nếu công cụ chỉ mô phỏng viewport, ghi rõ EMULATION, không coi là kiểm thử fullscreen thực tế.
+- Ma trận viewport CSS bắt buộc: 1280×500, 1280×560, 1366×600, 1366×650, 1366×700, 1366×768, 1920×1080; thêm điện thoại dọc/ngang và zoom trình duyệt 80%, 100%, 125% khi hỗ trợ. Ghi kích thước viewport thật thay vì chỉ độ phân giải monitor.
+- Kiểm tra cùng một trạng thái khó nhất ở cả hai chế độ: số người tối đa, nhiều lá/tài nguyên, thông báo đang hiện, nhãn bộ bài, chuyển lượt, animation đang chạy. Dùng getBoundingClientRect để phát hiện giao nhau ngoài ý muốn, kiểm tra phần tử bị cắt/ẩn, scrollWidth/clientWidth, scrollHeight/clientHeight và elementFromPoint để xác minh thao tác không bị chặn. Script overlap SẠCH chưa đủ nếu thanh thông báo biến mất hoặc bài/nút không đọc/ấn được.
+- Chụp ảnh đối chiếu cửa sổ bình thường và fullscreen. Nếu môi trường không kiểm thử được trường hợp bắt buộc, ghi CHƯA KIỂM THỬ, không báo PASS hoặc hoàn thành chỉ vì fullscreen không lỗi.
+- Sửa shared component/CSS thì chạy kiểm thử hồi quy cửa sổ chiều cao thấp cho TẤT CẢ game chịu ảnh hưởng; lập danh sách game, viewport, kết quả, lỗi còn lại. Coi các lỗi che khuất, tràn, mất thông báo và nút không bấm được là lỗi ngăn phát hành.
+
 ## 4. Checklist kiểm thử BẮT BUỘC trước khi báo xong
 Phân biệt rõ: ĐỌC MÃ không phải kiểm thử. Phải CHẠY THẬT và xem kết quả.
 
@@ -51,12 +65,13 @@ Trước khi báo xong, kiểm tra và tự trả lời được từng mục:
 - [ ] Giao diện không giật, không nhảy bố cục khi chuyển lượt / đổi điểm / rút bài.
 - [ ] Các nút bấm có phản hồi (click/tap chạy đúng).
 - [ ] Điện thoại DỌC, điện thoại NGANG và máy tính — chụp ảnh cả ba (`page.screenshot`), KHÔNG cuộn toàn trang.
+- [ ] Desktop cửa sổ bình thường chiều cao thấp, cửa sổ tối đa hóa và fullscreen đều đạt; bật/tắt fullscreen và resize không che bài/nút/thông báo (mục 3A).
 - [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè. Chạy `check_overlap.py` (mục 6) → phải "SẠCH".
 - [ ] Chuyển lượt, cập nhật điểm/tài nguyên hiển thị đúng.
 - [ ] Chơi với máy và (nếu đổi phần liên quan) multiplayer đều chạy.
 - [ ] Quan sát màn hình khi KHÔNG có hành động ~60s (hoặc mô phỏng tick) — phải đứng yên.
 - [ ] Hồi quy: chức năng cũ vẫn chạy; luật chơi không đổi ngoài ý muốn.
-- [ ] Nếu sửa component dùng chung (`core/*.js`): thử LẠI vài game khác nhau dùng component đó (ít nhất một board game + một game bài + một game bàn cờ).
+- [ ] Nếu sửa component dùng chung (`core/*.js`): kiểm thử hồi quy TẤT CẢ game chịu ảnh hưởng bằng ma trận ở mục 3A; phân biệt kiểm thử thật và mô phỏng, ghi rõ trường hợp chưa thử.
 - [ ] Đo nặng: với dữ liệu lớn (số xu/điểm lớn, tên dài, nhiều người) không vỡ layout.
 
 Chụp ảnh thật là bắt buộc (chủ web yêu cầu: "làm gì cũng phải có ảnh"). Gửi ảnh PC + điện thoại sau khi sửa.
@@ -84,7 +99,7 @@ python3 .claude/skills/1vanbg-stability/check_overlap.py <game_id> <số máy> <
 python3 .claude/skills/1vanbg-stability/check_overlap.py lat-7 4 360 640
 python3 .claude/skills/1vanbg-stability/check_overlap.py lat-7 8 360 640
 ```
-Script báo "SẠCH" khi không có chồng lớp THẬT (đã bỏ qua cặp cha-con và chữ bị `overflow:hidden` cắt), không tràn ngang, không cuộn toàn trang, không lỗi JS. Nếu báo "LỖI" kèm cặp "A ✖ B" thì phải sửa rồi chạy lại. Sửa `core/*.js` thì chạy script cho ÍT NHẤT một board game + một game bài + một game bàn cờ.
+Script báo "SẠCH" khi không có chồng lớp THẬT (đã bỏ qua cặp cha-con và chữ bị `overflow:hidden` cắt), không tràn ngang, không cuộn toàn trang, không lỗi JS. Nếu báo "LỖI" kèm cặp "A ✖ B" thì phải sửa rồi chạy lại. Sửa `core/*.js` hoặc CSS dùng chung thì chạy script cho TẤT CẢ game chịu ảnh hưởng, gồm viewport desktop thấp ở mục 3A; kiểm tra thêm bằng ảnh và thao tác thật vì script không thay thế kiểm thử hiển thị/thanh thông báo.
 
 ## 7. Triển khai an toàn
 - Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
