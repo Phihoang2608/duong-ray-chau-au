@@ -93,7 +93,11 @@ const Ticker = {
   next(){
     const m0=this.q[0], ph=document.body.classList.contains('portphone')||document.body.classList.contains('landphone');
     if (ph && m0){ this.q.shift(); this.busy=true; const host=document.getElementById('mapWrap');
-      if(host){ host.querySelectorAll('.clmsg.tk').forEach(e=>e.remove()); const el=document.createElement('div'); el.className='clmsg tk '+m0.cls; el.innerHTML=m0.html; host.appendChild(el); setTimeout(()=>el.remove(),1750); }
+      document.querySelectorAll('.clmsg.tk').forEach(e=>e.remove());
+      /* điện thoại: thông báo đặt trên hàng tiêu đề của khung dưới bản đồ, KHÔNG nằm trong bản đồ */
+      const h3=document.querySelector('.mkpanel h3'), pn=h3&&h3.parentElement, pr=pn&&pn.getBoundingClientRect(), hr=h3&&h3.getBoundingClientRect(), br=pr&&{left:pr.left+8,width:pr.width-16,top:hr.top-3,height:hr.height+6};
+      if(br&&br.width>120&&br.height>10){ const el=document.createElement('div'); el.className='clmsg tk tkbar '+m0.cls; el.innerHTML=m0.html; el.style.cssText=[`position:fixed`,`left:${br.left}px`,`top:${br.top}px`,`width:${br.width}px`,`height:${Math.max(br.height,28)}px`,`right:auto`,`bottom:auto`,`transform:none`,`margin:0`,`z-index:60`,`display:flex`,`align-items:center`,`justify-content:center`,`box-sizing:border-box`,`padding:0 12px`,`border-radius:12px`,`font-size:13px`,`white-space:nowrap`,`overflow:hidden`,`text-overflow:ellipsis`,`pointer-events:none`,`background:#6b1630`,`color:#fff4d6`,`max-width:none`,`animation:none`,`opacity:1`].map(x=>x+' !important').join(';'); document.body.appendChild(el); setTimeout(()=>el.remove(),1750); }
+      else if(host){ const el=document.createElement('div'); el.className='clmsg tk '+m0.cls; el.innerHTML=m0.html; host.appendChild(el); setTimeout(()=>el.remove(),1750); }
       setTimeout(()=>this.next(), this.q.length?1250:1750); return; }
     const box=document.querySelector('#tmsg'); if(!box){ this.q=[]; return; }
     const m=this.q.shift(); if(!m){ this.busy=false; return; } this.busy=true;
