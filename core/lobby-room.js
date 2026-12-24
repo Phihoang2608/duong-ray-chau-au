@@ -60,7 +60,7 @@
     const tab=(k,t)=>`<button type="button" role="tab" data-lt="${k}" aria-selected="${V.tab===k}" class="${V.tab===k?'on':''}">${t}</button>`;
     const pane=(k,h,x)=>`<section class="wr-pane ${V.tab===k?'on':''}" role="tabpanel" data-lp="${k}"${x||''}>${h}</section>`;
     const bar=o.bar?`<header class="wr-bar"><button type="button" class="wr-hb" data-wr="home" title="Về trang chủ" aria-label="Về trang chủ">${I.home}</button><h1>${E(o.title)}</h1><button type="button" class="wr-hb" data-wr="menu" title="Thêm" aria-label="Thêm" aria-expanded="false">${I.dots}</button><nav class="wr-dd">${o.bar.map(([k,t])=>`<button type="button" data-wr="m:${E(k)}">${E(t)}</button>`).join('')}</nav></header>`:'';
-    return `<div class="tb-lobby wr tab-${V.tab}${V.own?' ownon':''}${own?' hasown':''}${o.bar?' hasbar':''}" data-max="${o.max}">${bar}
+    return `<div class="tb-lobby wr tab-${V.tab}${V.own?' ownon':''}${own?' hasown':''}${o.bar?' hasbar':''}${o.max>6?' many':''}" data-max="${o.max}">${bar}
       <div class="wr-side" aria-hidden="true"><img src="${E(o.cover||'')}" alt="" decoding="async" onerror="this.style.visibility='hidden'"></div>
       <div class="wr-code"><span class="wr-lb">Mã phòng</span><b class="wr-cd" aria-label="Mã phòng ${E(o.code)}">${E(o.code)}</b>${ib('copy',I.copy+'<span class="wr-okk">'+I.ok+'</span>','Sao chép mã phòng')}${ib('share',I.share+'<span class="wr-okk">'+I.ok+'</span>','Chia sẻ link mời')}</div>
       <div class="wr-sch">${o.sched||''}</div>
@@ -274,9 +274,9 @@
  § .wr-code{height:46px}§ .wr-cd{font-size:24px}§ .wr-tabs{gap:5px}§ .wr-tabs button{height:36px;font-size:13px}
  § .wr-side{display:block;height:auto}
 }
-@media (min-width:1000px) and (max-height:599px){§ .wr-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}§ .wr-row:nth-child(odd){border-right:1px solid #F1E9DB}}
+@media (min-width:1000px) and (max-height:599px){§.many .wr-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}§.many .wr-row:nth-child(odd){border-right:1px solid #F1E9DB}}
 @media (min-width:560px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 142px)/6),44px)}§ .wr-xt{margin-top:6px}§ .wr-head{margin-bottom:6px}}
-@media (min-width:780px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 104px)/6),46px)}
+@media (min-width:780px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 104px)/6),56px)}
  § .wr-pane[data-lp=room].on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:8px;align-items:start}§ .wr-pane[data-lp=room]>.wr-list{grid-area:2/1/3/3;max-height:100%}
  § .wr-pane[data-lp=room]>.wr-xt{grid-area:1/2;margin:0;flex-wrap:nowrap}§.ownon>.wr-pane[data-lp=room].on{display:none}}
 @media (min-width:560px) and (max-width:759px) and (max-height:599px){§ .wr-lb{width:34px;font-size:11px;white-space:normal}§ .wr-code{gap:6px;padding-left:10px}§ .wr-cd{font-size:22px;letter-spacing:.1em;text-indent:.1em}§ .wr-code .wr-ib{width:34px;height:34px}§ .wr-tabs button{font-size:12.5px;padding:0}}
