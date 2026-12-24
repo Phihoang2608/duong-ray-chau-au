@@ -173,3 +173,10 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
   .tgroot>*:not(.tghead):not(.tg-ov){grid-column:2;margin-top:0!important;margin-bottom:0!important}
   .tgroot>.tglog,.tgroot>.tgnote{display:none}
 }
+
+/* điện thoại dọc: bàn cao hơn, hai ô bên nằm dưới hàng lá chung để không đè lên nhau */
+@media (max-width:760px) and (orientation:portrait){
+  body.ov-cp .tg-ov.ov-tbl{min-height:122vw}
+  body.ov-cp .tg-ov .tgseat.ov-sd{top:72%!important}
+  body.ov-cp .tg-ov .ov-mid{width:84%;max-width:none;top:45%}
+}

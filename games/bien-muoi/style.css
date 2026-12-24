@@ -273,3 +273,13 @@ body.ov .bmacts{justify-content:center}
   .bm-oval.ov-tbl{min-height:220px!important;max-height:calc(100vh - 120px)!important;aspect-ratio:2.6/1;width:calc(100% - 60px);margin:26px auto 26px}
   .bm-oval .bmpiles{--pw:62px!important}
 }
+
+/* điện thoại dọc: hai ô bên thu thành cột hẹp, đưa lên vành trên để không che bài giữa bàn */
+@media (max-width:760px) and (orientation:portrait){
+  .bm-oval .bm-seat.sd{top:25%!important;transform:translate(-50%,-50%)!important}
+  .bm-oval .bm-seat.sd .ov-plate{flex-direction:column;gap:1px;width:78px;max-width:78px;padding:4px 4px 3px;text-align:center}
+  .bm-oval .bm-seat.sd .ov-tx{width:100%}.bm-oval .bm-seat.sd .ov-n small{display:none}
+  .bm-oval .bm-seat.sd .ov-av,.bm-oval .bm-seat.sd .ov-av .av{width:28px!important;height:28px!important;font-size:13px!important}
+  .bm-oval .bm-seat.sd .ov-n{font-size:12px}.bm-oval .bm-seat.sd .ov-l2{font-size:11px}.bm-oval .bm-seat.sd .ov-l3{display:none}
+  .bm-oval .bm-mid{top:57%}
+}

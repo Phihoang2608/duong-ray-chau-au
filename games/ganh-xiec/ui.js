@@ -51,7 +51,7 @@ const GXUI=(()=>{
     // đối thủ
     const nS=S.seats.length, me0=Math.max(0,ME);
     let ops=S.seats.map((p,i)=>{ if(i===ME) return ''; const P=Oval.pos(nS,(i-me0+nS)%nS), turn=S.turn===i&&S.phase==='play';
-      return `<div data-seat="${i}" class="gx-op ov-seat ${P.y<50?'top':'bot'} ${turn?'turn':''}" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.scores[i]+' điểm', l3:'vé '+S.tok[i]+' · ăn '+S.pts[i], turn})}<div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div></div>`; }).join('');
+      return `<div data-seat="${i}" class="gx-op ov-seat ${P.y<50?'top':'bot'} ${P.y>=45?'sd':''} ${turn?'turn':''}" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(p.name,i), name:p.name, bot:p.bot, l2:S.scores[i]+' điểm', l3:'vé '+S.tok[i]+' · ăn '+S.pts[i], turn})}<div class="fan">${[...Array(Math.min(S.hands[i].length,12))].map((_,k)=>A.back('',`left:${k*9}px`)).join('')}<i>${S.hands[i].length}</i></div></div>`; }).join('');
     if(ME>=0){ const P=Oval.pos(nS,0), turn=S.turn===ME&&S.phase==='play'; ops+=`<div class="gx-op ov-seat bot me" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(S.seats[ME].name,ME), name:S.seats[ME].name, me:true, l2:S.scores[ME]+' điểm', l3:'vé '+S.tok[ME]+' · ăn '+S.pts[ME], turn})}</div>`; }
     h+='<div class="ov-tbl gx-ov">'+ops+'<div class="ov-mid gx-mid">';
     // sàn diễn

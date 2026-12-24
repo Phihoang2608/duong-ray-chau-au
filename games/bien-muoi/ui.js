@@ -93,7 +93,7 @@ const BMUI=(()=>{
       const live=mine||show?BM.myPts(S,i):BM.tablePts(S,i), tg=vic.includes(i);
       const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2:Q.pts+'/'+S.target+' điểm', l3:Q.hand.length+' lá · bàn '+live, turn, cls:tg?'tg':''});
       const row=mine?'':`<div class="bm-mini">${groupRow(Q.table,'mini')}</div>`;
-      return `<div class="ov-seat bm-seat ${P.y<50?'top':'bot'} ${mine?'me':''} ${tg?'tgt':''}" ${tg?`data-v="${i}"`:''} style="left:${P.x}%;top:${P.y}%">${P.y<50?pl+row:row+pl}</div>`; }).join(''); }
+      return `<div class="ov-seat bm-seat ${P.y<50?'top':'bot'} ${mine?'me':''} ${tg?'tgt':''} ${!mine&&(P.x<25||P.x>75)?'sd':''}" ${tg?`data-v="${i}"`:''} style="left:${P.x}%;top:${P.y}%">${P.y<50?pl+row:row+pl}</div>`; }).join(''); }
   function seatOrder(S,ME){ const n=S.seats.length, o=[]; const st=ME>=0?ME:0; for(let k=0;k<n;k++) o.push((st+k)%n); return o; }
   function actKinds(S,ME){ const P=S.P[ME], pr=BM.pairsOf(P), kinds={}; pr.forEach(p=>{ kinds[p.kind]=kinds[p.kind]||p; }); return kinds; }
   const FN={cua:'Đôi Cua = 1đ. Đánh ra: lấy 1 lá chồng bỏ',thuyen:'Đôi Thuyền = 1đ. Đánh ra: đi thêm lượt',ca:'Đôi Cá = 1đ. Đánh ra: rút thêm 1 lá',map:'Cá mập + Người bơi = 1đ. Đánh ra: rút trộm 1 lá',boi:'Người bơi + Cá mập = 1đ. Đánh ra: rút trộm 1 lá',vo:'Vỏ sò: 2 lá = 2đ, 3 = 4đ, 4 = 6đ…',bt:'Bạch tuộc: 2 lá = 3đ, 3 = 6đ…',cc:'Cánh cụt: 1 lá = 1đ, 2 = 3đ, 3 = 5đ',tt:'Thủy thủ: 2 lá = 5đ',hd:'Hải đăng: +1đ mỗi Thuyền',dc:'Đàn cá: +1đ mỗi Cá',dcc:'Đàn cánh cụt: +2đ mỗi Cánh cụt',tn:'Thuyền trưởng: +3đ mỗi Thủy thủ',tf:'Tiên cá: đủ 4 là thắng'};

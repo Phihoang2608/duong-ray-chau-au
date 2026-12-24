@@ -118,3 +118,13 @@ body.ov .gx{max-width:1300px}
 @media (orientation:landscape) and (max-height:520px){ body.ov .gx{height:auto!important;min-height:calc(100dvh - var(--nv-h,40px));justify-content:flex-start!important;overflow:visible!important} }
 @media (max-width:760px){ body.ov .gx{height:auto!important;min-height:calc(100dvh - var(--nv-h,60px));justify-content:flex-start!important} }
 
+
+/* điện thoại dọc: hai ô phía dưới thu thành cột hẹp, nằm ở hai góc dưới cạnh ô của mình để không đè lên khung giữa */
+@media (max-width:760px) and (orientation:portrait){
+  .gx-ov .gx-op.sd{top:89%!important;transform:translate(-50%,-50%)!important}
+  .gx-ov .gx-op.sd .ov-plate{flex-direction:column;gap:1px;width:78px;max-width:78px;padding:4px 4px 3px;text-align:center}
+  .gx-ov .gx-op.sd .ov-tx{width:100%}.gx-ov .gx-op.sd .ov-n small{display:none}
+  .gx-ov .gx-op.sd .ov-av,.gx-ov .gx-op.sd .ov-av .av{width:28px!important;height:28px!important;font-size:13px!important}
+  .gx-ov .gx-op.sd .ov-n{font-size:12px}.gx-ov .gx-op.sd .ov-l2{font-size:11px}.gx-ov .gx-op.sd .ov-l3{display:none}
+  .gx-ov .gx-mid{top:50%}
+}
