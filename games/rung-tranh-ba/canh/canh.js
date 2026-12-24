@@ -15,7 +15,7 @@ function tex(url, srgb, aniso = 4){
 
 /* đọc bản nướng */
 async function loadBin(){
-  const buf = await (await fetch(HERE + 'canh.bin')).arrayBuffer(), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  const buf = await (await fetch(HERE + 'canh-2.bin')).arrayBuffer(), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
   let o = 4 + n; const take = (T, len) => { const a = new T(buf, o, len); o += a.byteLength; return a; };
   h.X = take(Float32Array, h.nx); h.Z = take(Float32Array, h.nz); h.T = take(Int16Array, h.nt * 4); h.Y = take(Int16Array, h.nx * h.nz); h.RV = take(Uint8Array, h.nx * h.nz); return h;
 }
@@ -73,7 +73,7 @@ function mushG(){ return mergeGeometries([tint(CY(.07, .1, .36, 6).translate(0, 
 
 export async function dungCanh({scene, renderer, RIV, EXT, GY, LS, mobile}){
   const B = await loadBin(), U = {t: {value: 0}, cloud: {value: .22}, sunC: {value: new THREE.Color(1, 1, 1)}}, G = new THREE.Group(); G.name = 'canh3d'; scene.add(G);
-  const an = mobile ? 2 : 8, tN = tex('nhieu.webp', false, 1), tG = tex('co.webp', true, an), tD = tex('dat.webp', true, an), tS = tex('song.webp', false, an), tL = tex('la.webp', true, 2), tT = tex('tan.webp', true, an), tM = new THREE.TextureLoader().load(HERE + 'dat-mask.webp');
+  const an = mobile ? 2 : 8, tN = tex('nhieu.webp', false, 1), tG = tex('co.webp', true, an), tD = tex('dat.webp', true, an), tS = tex('song.webp', false, an), tL = tex('la.webp', true, 2), tT = tex('tan.webp', true, an), tM = new THREE.TextureLoader().load(HERE + 'dat-mask-2.webp');
   tM.flipY = false; tM.anisotropy = an; [tN, tG, tD, tS].forEach(t => { t.flipY = false; });
   const D = B.D, dom = `vec4(${D.map(v => v.toFixed(1)).join(',')})`;
   const cloudGLSL = 'float mayBong(vec2 w){ return smoothstep(.50, .68, texture2D(uN, w * .0042 + uT * vec2(.0030, .0016)).r); }';
@@ -97,10 +97,11 @@ uniform sampler2D uN, uG, uD, uM; uniform float uT, uCl; varying float vRv; vary
   float e = smoothstep(.462, .505, mk.r + (n2.b - .5) * .05);
   vec3 d = mix(texture2D(uD, w * .105).rgb, texture2D(uD, w * .041 + .21).rgb, .38); d *= mix(vec3(.93, .90, .86), vec3(1.08, 1.05, 1.), n1.g);
   float rim = smoothstep(.49, .62, mk.r); d *= mix(.74, 1.06, rim); d = mix(d, d * vec3(.90, .87, .82), mk.b * .55 * e);
+  float sn = smoothstep(.80, .97, mk.r); d = mix(d * vec3(1.05, 1.02, .95), mix(vec3(dot(d, vec3(.33))), d, .62) * vec3(1.17, 1.13, 1.05), sn);
   vec3 c = mix(g * mix(.86, 1., smoothstep(.44, .30, mk.r)), d, e);
   float r = vRv + (n2.g - .5) * 1.1; vec3 sand = texture2D(uD, w * .13 + .5).rgb * vec3(1.02, 1.03, 1.02);
   c = mix(c, sand, smoothstep(1.35, .75, r) * (1. - e * .6)); c = mix(c, sand * vec3(.56, .55, .52), smoothstep(.55, .05, r)); c = mix(c, ${f3(0x3f7f78)}, smoothstep(-.2, -1.5, vRv));
-  c *= mix(vec3(.24, .34, .38), vec3(1.), mk.g);
+  c *= mix(vec3(.34, .45, .46), vec3(1.), mk.g);
   c *= 1. - mayBong(w) * uCl;
   diffuseColor.rgb = c; }`);
     };
