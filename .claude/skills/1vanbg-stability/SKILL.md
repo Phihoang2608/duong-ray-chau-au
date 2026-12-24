@@ -1,0 +1,74 @@
+---
+name: 1vanbg-stability
+description: Quy chuẩn ổn định BẮT BUỘC cho web 1 Ván Board Game (repo duong-ray-chau-au). Áp dụng cho MỌI lần sửa — dù là sửa luật, thêm tính năng, đổi màu, chỉnh avatar/rank, sửa CSS hay chỉ một nút nhỏ: bố cục cố định (không giật/nhảy/nhấp nháy), hiệu năng tốt, không cuộn toàn màn hình, và chạy đủ checklist kiểm thử thật trước khi báo xong.
+---
+
+# 1vanbg-stability — Chuẩn ổn định cho 1 Ván Board Game
+
+Mục tiêu: mượt, đứng yên khi không có hành động, bố cục cố định, không giật/lag khi đông người. Đây là tiêu chuẩn mặc định — KHÔNG cần người dùng nhắc lại mỗi lần. Chủ web là Phi; luôn trả lời tiếng Việt, chỉ in đậm đề mục.
+
+## Khi nào dùng
+Dùng cho MỌI thay đổi trong repo này, dù nhỏ: sửa luật chơi, thêm/sửa tính năng, đổi màu, chỉnh avatar/rank/điểm, cập nhật CSS/JS/HTML, sửa một nút. Đặc biệt bắt buộc khi đụng vào component dùng chung (`core/*.js`) vì nó ảnh hưởng mọi game.
+
+Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ được yêu cầu sửa giao diện/hiệu năng.
+
+## 1. Bố cục cố định (không giật, không nhảy)
+- Khi KHÔNG có hành động, màn hình phải đứng yên tuyệt đối. Không có animation nền tự chạy gây nhấp nháy.
+- Chuyển lượt: chỉ đổi màu nhận diện người đang đi. Khung người chơi KHÔNG được dịch chuyển.
+- Điểm số / xu / tài nguyên đổi: khung không to nhỏ, không đẩy phần tử bên cạnh. Dành sẵn chỗ (min-width, chữ số căn phải, font tabular) để số dài hơn không làm xô layout.
+- Mua / rút / đánh bài: các lá còn lại KHÔNG tự co giãn. Ô mất nội dung thì GIỮ NGUYÊN kích thước (để trống đúng chỗ), không được sụp.
+- Đồng hồ đếm ngược: chỉ thay con số, không đổi bề rộng khung (dùng chữ số đều hoặc min-width).
+- Thông báo/pha xuất hiện: KHÔNG đẩy các thành phần khác (dùng overlay/vị trí tuyệt đối hoặc chừa sẵn chỗ cố định).
+- Avatar, rank, tên, điểm: không bị che, không tràn khỏi khung. Tên dài phải cắt bằng `…` (ellipsis), không xuống dòng vỡ layout.
+
+## 2. Hiệu năng
+- Chỉ cập nhật phần tử THỰC SỰ đổi; không render lại cả bàn chơi khi một dữ liệu thay đổi. Ưu tiên patch DOM theo khoá (diff) thay vì `innerHTML` toàn bộ mỗi lần.
+- Không tạo lại DOM hay tải lại ảnh không cần thiết. Cache avatar và huy hiệu rank.
+- Kiểm tra timer, event listener, subscription (MQTT/Firebase) bị TRÙNG LẶP — mỗi lần vào lại không được chồng thêm listener. Gỡ listener/`clearInterval`/`clearTimeout` khi rời màn.
+- Đồng bộ multiplayer không được gây render liên tục; gộp cập nhật, tránh vẽ lại mỗi gói tin.
+- Hạn chế forced reflow / layout thrashing (đọc rồi ghi layout xen kẽ trong vòng lặp). Gom đọc, gom ghi.
+- Animation chỉ bằng `transform` và `opacity`. KHÔNG `transition: all`. Không để hiệu ứng làm gián đoạn logic trận đấu.
+- Không đánh đổi độ chính xác trạng thái game để lấy hiệu năng. Trạng thái S vẫn là JSON thuần, đồng bộ đúng.
+
+## 3. Responsive
+- Màn chơi chính KHÔNG cuộn dọc/ngang toàn trang ở các cỡ hỗ trợ (điện thoại dọc/ngang, máy tính bảng, PC). Tận dụng hết chỗ trống.
+- Tự thích ứng số người chơi (ít nhất → đông nhất) và trường hợp nhiều lá bài/tài nguyên nhất.
+- Bỏ nút thừa, thông tin trùng, lớp khung không cần. Không dùng `overflow:hidden` để CHE lỗi (chỉ dùng khi thật sự đúng mục đích).
+- Không làm chữ/lá bài nhỏ tới mức khó đọc.
+- Dùng `100dvh` + `env(safe-area-inset-*)` cho trình duyệt điện thoại. Bàn phím khi chat không được làm vỡ bố cục.
+
+## 4. Checklist kiểm thử BẮT BUỘC trước khi báo xong
+Phân biệt rõ: ĐỌC MÃ không phải kiểm thử. Phải CHẠY THẬT và xem kết quả.
+
+Cách chạy (theo dự án này):
+```
+cd <repo> && python3 -m http.server 8790   # server thử
+# Playwright + Chrome (/usr/bin/google-chrome), chặn **/firebasejs/**, localStorage 'pbg-skip'='1',
+# thay mqtt.min.js bằng MQTT giả (BroadcastChannel) để chơi offline tự động.
+```
+Trước khi báo xong, kiểm tra và tự trả lời được từng mục:
+- [ ] Không có lỗi JavaScript (bắt `pageerror`, đọc console).
+- [ ] Giao diện không giật, không nhảy bố cục khi chuyển lượt / đổi điểm / rút bài.
+- [ ] Các nút bấm có phản hồi (click/tap chạy đúng).
+- [ ] Điện thoại DỌC, điện thoại NGANG và máy tính — chụp ảnh cả ba (`page.screenshot`), KHÔNG cuộn toàn trang.
+- [ ] Số người chơi TỐI THIỂU và TỐI ĐA đều vừa, không tràn, không đè.
+- [ ] Chuyển lượt, cập nhật điểm/tài nguyên hiển thị đúng.
+- [ ] Chơi với máy và (nếu đổi phần liên quan) multiplayer đều chạy.
+- [ ] Quan sát màn hình khi KHÔNG có hành động ~60s (hoặc mô phỏng tick) — phải đứng yên.
+- [ ] Hồi quy: chức năng cũ vẫn chạy; luật chơi không đổi ngoài ý muốn.
+- [ ] Nếu sửa component dùng chung (`core/*.js`): thử LẠI vài game khác nhau dùng component đó (ít nhất một board game + một game bài + một game bàn cờ).
+- [ ] Đo nặng: với dữ liệu lớn (số xu/điểm lớn, tên dài, nhiều người) không vỡ layout.
+
+Chụp ảnh thật là bắt buộc (chủ web yêu cầu: "làm gì cũng phải có ảnh"). Gửi ảnh PC + điện thoại sau khi sửa.
+
+## 5. Khi đổi màu / nút / avatar / rank
+- Chỉ đổi đúng thứ được yêu cầu. GIỮ NGUYÊN màu nút và kiểu dáng đang có nếu không được yêu cầu đổi (chủ web đã dặn: "các nút bấm, màu đang đẹp đừng đổi đi hết").
+- Giữ nguyên bộ avatar động vật và huy hiệu rank hiện có.
+- Màu rank theo bậc nhưng phải đủ tương phản; không dùng chữ vàng nhạt trên nền trắng.
+- Tiền hiển thị có dấu phân cách hàng nghìn (1.479), không viết tắt k/M, không tràn.
+
+## 6. Triển khai an toàn
+- Giữ nguyên Firebase Auth/Firestore và MQTT đang chạy. KHÔNG làm mất dữ liệu tài khoản, xu, rank, bạn bè, lịch sử. KHÔNG đổi công thức tính rank/tiền/nhiệm vụ trừ khi được yêu cầu.
+- Đổi security rules Firebase thì phải hỏi chủ web trước.
+- Sau khi sửa JS/CSS/HTML: tăng `const V` trong `sw.js` (+1) để PWA nhận bản mới, rồi `git push origin main` và `git push -f origin main:gh-pages`. Luôn `git pull --rebase` trước khi commit (có thể có phiên khác sửa cùng lúc).
+- KHÔNG báo hoàn thành nếu còn lỗi nghiêm trọng, hoặc nếu chưa chạy checklist ở mục 4.
