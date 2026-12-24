@@ -671,7 +671,9 @@ const Table = (()=>{
     box(`<h2>${watch?'Xem phòng':'Vào phòng'}</h2><p class="sub">${watch?'Nhập tên hiển thị và mã phòng muốn theo dõi':'Nhập tên và mã phòng bạn bè gửi'}</p><label>Tên của bạn</label><input id="j-name" maxlength="16" value="${esc(myName())}">
       <label>Mã phòng</label><input id="j-code" maxlength="6" value="${esc(pre)}" style="letter-spacing:.3em;text-transform:uppercase;font-size:20px">
       <div class="tb-grid"><button class="tbtn pri" id="j-go">${watch?'Vào xem':'Vào phòng'}</button><button class="tbtn" id="j-back">Quay lại</button></div>`);
-    const go=()=>{ const n=clean($('#j-name').value)||myName(); /* khung này có thể đã vẽ trước lúc đăng nhập: khi đó ô tên trống, lấy tên trong hồ sơ */ if(!n){ toast('Hãy nhập tên'); return; } ls.set('bg-name',n); joinRoom($('#j-code').value, watch); };
+    let doi=0; const go=()=>{ const n=clean($('#j-name').value)||myName(); /* khung này có thể đã vẽ trước lúc đăng nhập: khi đó ô tên trống, lấy tên trong hồ sơ */
+      if(!n){ const P=window.PBG, o=$('#j-name'); if(doi) return; if(!(P&&P.user&&!P.prof)){ toast('Hãy nhập tên'); return; }
+        toast('Đang lấy tên của bạn, đợi chút nhé…'); const t0=Date.now(); doi=setInterval(()=>{ const con=o.isConnected; if(con&&!clean(o.value)&&!myName()&&Date.now()-t0<15000) return; clearInterval(doi); doi=0; if(con) (clean(o.value)||myName())?go():toast('Hãy nhập tên'); },300); return; } ls.set('bg-name',n); joinRoom($('#j-code').value, watch); };
     $('#j-go').onclick=go; $('#j-back').onclick=menu; $$('#tb-box input').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter') go(); });
     setTimeout(()=>{ (pre?$('#j-name'):$('#j-code')).focus(); },50);
   }
@@ -940,7 +942,7 @@ const Table = (()=>{
     const left=(S.diceUntil||0)-now(); if (left<800) return;
     if (!document.getElementById('dice-css')){ const st=document.createElement('style'); st.id='dice-css'; st.textContent=`
 #dice-ov{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(10,6,2,.72);backdrop-filter:blur(3px);animation:dov .3s both;padding:12px}
-@keyframes dov{from{opacity:0}}
+@keyframes dov{from{opacity:.4}} /* không bắt đầu từ 0: máy chậm thì lớp này đã chặn chạm mà chưa nhìn thấy */
 #dice-ov .dbox{width:min(480px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#fff7e2,#f1dfb4);border:3px solid #6b4220;border-radius:20px;box-shadow:0 0 0 4px #e8c06a,0 20px 50px rgba(0,0,0,.6);padding:16px 16px 12px;font-family:"Times New Roman",serif;color:#2b1a0c;text-align:center}
 #dice-ov h3{margin:0 0 10px;font-size:22px;color:#7a1f10}
 #dice-ov .drow{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:6px 0;border-radius:12px;background:#fffdf5;border:1.5px solid #d8b878;transition:transform .45s,background .3s}
