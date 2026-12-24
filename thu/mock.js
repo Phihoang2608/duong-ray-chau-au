@@ -5,9 +5,10 @@ const q=new URLSearchParams(location.search), U=q.get('u')||'A';
 const P='T'+(q.get('s')||'')+U+':', LS=window.localStorage, sp=Storage.prototype, g=sp.getItem, s=sp.setItem, r=sp.removeItem;
 sp.getItem=function(k){ return g.call(this,this===LS?P+k:k); }; sp.setItem=function(k,v){ return s.call(this,this===LS?P+k:k,v); }; sp.removeItem=function(k){ return r.call(this,this===LS?P+k:k); };
 const N={A:['Minh Anh','a:meeple-xanh',150],B:['Quốc Bảo','a:gau',64],C:['Nguyễn Hoàng Phương','a:ech',22],D:['Lan','a:cao',310],E:['Tú Uyên','a:gautruc',5],F:['Đăng Khoa','a:meeple-hong',95]};
-const USERS={}; Object.entries(N).forEach(([k,[name,avatar,rp]])=>{ USERS['uid_test_'+k]={name,avatar,createdAt:Date.now()-9e9,stats:{games:40,wins:18,minutes:900},prog:{rp,xp:900,xu:500,rkb:1,own:[],ach:{}},history:[]}; });
+const USERS={}; Object.entries(N).forEach(([k,[name,avatar,rp]])=>{ USERS['uid_test_'+k]={name,avatar,createdAt:Date.now()-9e9,stats:{games:40,wins:18,minutes:900},prog:{rp,xp:900,xu:500,rkb:1,s0:1,own:[],ach:{}},history:[]}; });
 const guest=q.get('khach')==='1';
 if(guest){ localStorage.setItem('bg-name',N[U]?N[U][0]:'Khách'); localStorage.setItem('pbg-uid',''); }
+if(N[U]) localStorage.setItem('bg-name',N[U][0]);
 ['pbg-skip','pbg-tour','pbg-welcome'].forEach(k=>localStorage.setItem(k,'1')); localStorage.setItem('pbg-beta','phi1van'); if(q.get('noai')) localStorage.setItem('pbg-ai-show','0');
 if(q.get('bots')) window.__presetBots=q.get('bots');
 try{ navigator.serviceWorker.register=()=>Promise.reject(new Error('thu')); }catch(e){}
@@ -24,6 +25,7 @@ const auth={currentUser:user,onAuthStateChanged(f){ setTimeout(()=>f(user),60); 
 const A=()=>auth; A.GoogleAuthProvider=function(){}; A.FacebookAuthProvider=function(){ this.addScope=()=>{}; }; A.Auth={Persistence:{LOCAL:'local'}};
 const F=()=>({collection:cl,doc:p=>mk('users',p),runTransaction:()=>Promise.resolve(),batch:()=>({set(){},update(){},commit:()=>Promise.resolve()}),enablePersistence:()=>Promise.resolve(),settings(){}}); F.FieldValue={serverTimestamp:()=>Date.now(),arrayUnion:()=>[],increment:n=>n,delete:()=>null}; F.Timestamp={now:()=>({toMillis:()=>Date.now()})};
 window.firebase={initializeApp(){},auth:A,firestore:F,apps:[1]};
+addEventListener('DOMContentLoaded',()=>{ const st=document.createElement('style'); st.textContent='#pj-ov{display:none!important}'; document.head.appendChild(st); });
 if(guest) addEventListener('DOMContentLoaded',()=>{ const st=document.createElement('style'); st.textContent='#pbg-login{display:none!important}'; document.head.appendChild(st); });
 /* MQTT giả giữa các khung */
 const bc=new BroadcastChannel('thu-mq'+(q.get('s')||'')), ret={}, clients=[];
