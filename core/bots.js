@@ -1,6 +1,6 @@
 /* 1 Ván Board Game — danh tính người chơi máy DÙNG CHUNG cho mọi game (window.PBGbot).
    - 12 cung hoàng đạo, mỗi cung MỘT avatar cố định (core/img/zodiac/<id>.webp, nền trong suốt).
-   - Tên máy không có chữ "Máy"; phân biệt với người thật bằng nhãn BOT nhỏ.
+   - Tên máy không có chữ "Máy"; phân biệt với người thật bằng chữ "(bot)" nhỏ cạnh tên.
    - Avatar suy ra từ TÊN ghế máy (S.seats[i].name) nên tự giữ nguyên suốt trận, khi chuyển lượt,
      khi kết nối lại hay chuyển chủ phòng — không cần thêm dữ liệu vào trạng thái ván.
    - Không đụng tới avatar tài khoản, huy hiệu Rank, độ khó hay luật chơi. */
@@ -36,21 +36,22 @@
       '.zav{position:relative;background:none!important;padding:0!important;overflow:visible!important;box-sizing:border-box}'+
       '.zav>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;user-select:none;-webkit-user-drag:none}'+
       'img.zav{object-fit:cover;border-radius:50%;background:none!important}'+
-      /* nhãn BOT nhỏ gắn ở mép dưới avatar (không chiếm chỗ, không đẩy bố cục) */
-      '.zav:not(.nt):not(img)::after{content:"BOT";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font:700 8px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.4px;padding:1.5px 3.5px;border-radius:5px;background:#1c2333;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.75);pointer-events:none;white-space:nowrap}'+
       '.pcs{display:inline-flex;vertical-align:middle;margin-right:5px;line-height:0}.pcs.s .zav{width:18px;height:18px;min-width:18px;flex:none;display:inline-flex}.pcs.m .zav{width:26px;height:26px;min-width:26px;flex:none;display:inline-flex}'+
       'img.zin{display:inline-block;width:1.35em;height:1.35em;min-width:1.35em;flex:none;margin:0 .35em 0 0;vertical-align:-.32em;border:0;box-shadow:none;padding:0}'+
-      /* nhãn BOT đứng cạnh tên */
-      '.zbot{display:inline-block;flex:none;margin-left:5px;padding:1.5px 4px;border-radius:5px;font:700 9px/1.15 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.5px;font-style:normal;text-transform:none;vertical-align:middle;color:inherit;background:rgba(127,127,127,.22);box-shadow:inset 0 0 0 1px rgba(127,127,127,.45);white-space:nowrap}';
+      /* nhãn "(bot)" nhỏ đứng cạnh tên, giống "(bạn)" của người chơi */
+      /* thẻ tên bàn oval hẹp (điện thoại): cho "(bot)" tự xuống dòng thay vì cắt mất tên */
+      '.ov-n:has(.zbot){white-space:normal;overflow:visible;text-overflow:clip}'+
+      '.ov-n:has(.zbot) .zbot{display:inline-block;font-size:.72em;line-height:1.1}'+
+      '.zbot{display:inline-block;flex:none;margin-left:4px;font:inherit;font-size:.78em;font-weight:400;font-style:normal;letter-spacing:0;text-transform:none;vertical-align:baseline;opacity:.62;color:inherit;white-space:nowrap}'+
     (document.head||document.documentElement).appendChild(st); }
 
   /* <img> trần (tự đặt class/kích thước) */
   function img(name,cls){ const u=urlOf(name); return u?'<img'+(cls?' class="'+E(cls)+'"':'')+' src="'+E(u)+'" alt="" width="160" height="160" decoding="sync" draggable="false">':''; }
   /* khối avatar chuẩn: <span class="av zav">…</span>, vừa mọi khung .av sẵn có của từng game.
-     o.nt: không gắn nhãn BOT trên avatar (khi đã có nhãn BOT cạnh tên); o.cls: class thêm; o.over: HTML chồng thêm */
+     o.cls: class thêm; o.over: HTML chồng thêm (o.nt giữ lại cho tương thích, không còn tác dụng) */
   function av(name,o){ o=o||{}; const u=urlOf(name); if(!u) return '';
-    return '<span class="av zav'+(o.nt?' nt':'')+(o.cls?' '+E(o.cls):'')+'" title="'+E(name)+' · BOT"><img src="'+E(u)+'" alt="" decoding="sync" draggable="false">'+(o.over||'')+'</span>'; }
-  const TAG='<span class="zbot" aria-label="người chơi máy">BOT</span>';
+    return '<span class="av zav'+(o.nt?' nt':'')+(o.cls?' '+E(o.cls):'')+'" title="'+E(name)+' (bot)"><img src="'+E(u)+'" alt="" decoding="sync" draggable="false">'+(o.over||'')+'</span>'; }
+  const TAG='<span class="zbot" aria-label="người chơi máy">(bot)</span>';
 
 
   /* ---------- Tự gắn avatar nhỏ trước TÊN máy ở những chỗ game chỉ in tên (bảng điểm, bảng kết quả, hộp thoại tổng kết…) ----------
@@ -73,7 +74,7 @@
       if(sc.querySelector('img[src*="img/zodiac/"]')) continue;
       const r=par.getClientRects(); if(!r.length) continue;
       todo.push([n,t]); }
-    todo.forEach(([nd,t])=>{ if(!nd.parentNode) return; const im=document.createElement('img'); im.className='zav zin'; im.src=urlOf(t); im.alt=''; im.decoding='sync'; im.draggable=false; im.title=t+' · BOT'; nd.parentNode.insertBefore(im,nd); }); }
+    todo.forEach(([nd,t])=>{ if(!nd.parentNode) return; const im=document.createElement('img'); im.className='zav zin'; im.src=urlOf(t); im.alt=''; im.decoding='sync'; im.draggable=false; im.title=t+' (bot)'; nd.parentNode.insertBefore(im,nd); }); }
   function kick(){ if(!raf) raf=requestAnimationFrame(scan); }
   /* seatsFn: hàm trả về S.seats hiện tại (hoặc null khi chưa vào ván) */
   function watch(seatsFn){ getSeats=seatsFn; if(mo||!window.MutationObserver||!document.body) return; mo=new MutationObserver(kick); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); kick(); }

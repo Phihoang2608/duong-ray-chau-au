@@ -688,7 +688,7 @@ const Table = (()=>{
     const draw=()=>{ const all=MB.every(x=>x===MB[0])?MB[0]:'';
       /* Sảnh chơi với máy — bố cục dùng chung cho mọi game (CSS: core/lobby-skin.css).
          Giữ nguyên mọi id/data-* cũ (br-go, br-back, data-bn, data-ball, data-bl) để phần xử lý bên dưới không đổi. */
-      const BN=BOTN(), seat=(av,name,tag,cls,bot)=>`<div class="lb-p ${cls||''}">${av}<b>${esc(name)}</b>${tag?`<em>${tag}</em>`:''}</div>`;
+      const BN=BOTN(), seat=(av,name,tag,cls,bot)=>`<div class="lb-p ${cls||''}">${av}<b>${esc(name)}${bot?zTag():''}</b>${tag?`<em>${tag}</em>`:''}</div>`;
       const people=seat(meAv?`<img class="av" src="${esc(meAv)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(avatar(myName(),0))}">`:avatar(myName(),0), myName()||'Bạn','Bạn','me')
         + MB.map((l,i)=>seat(botAv(BN[i])||zImg(BN[i],'av',l), BN[i], LVT(l), l, 1)).join('');
       const more = (CFG.options||[]).length || MB.length>1 || (CFG.setup&&CFG.setupInMore);

@@ -1365,6 +1365,7 @@ body.mn .pchip.active{border-color:var(--pc)!important;background:#fff!important
 body.mn .pchip .chiploco{width:28px!important;height:28px!important;flex:none!important;border-radius:50%!important;border:2px solid var(--pc)!important;background:#fff!important;animation:none!important}
 body.mn .pinfo{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;line-height:1.15!important;white-space:nowrap!important;min-width:0!important}
 body.mn .pname{font-size:12.5px!important;font-weight:700!important;max-width:92px!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--mnavy)!important}
+body.mn .pname:has(.zbot){max-width:136px!important}
 body.mn .pname .on,body.mn .pname .off{font-size:8px!important;margin-right:3px!important;vertical-align:1px!important}
 body.mn .pstats{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;font-size:11.5px!important;font-weight:600!important;color:var(--mmut)!important;opacity:1!important;margin:0!important}
 body.mn .pstats span{display:inline-flex!important;align-items:center!important;gap:2px!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;line-height:1.2!important}
@@ -3077,7 +3078,7 @@ function renderPlayers(){
     if (UIS.prevScores[i]!=null && p.score>UIS.prevScores[i] && G.phase==='play'){ if(UIS.holdSc[i]==null){ UIS.holdSc[i]=UIS.prevScores[i]; setTimeout(()=>releaseScore(i),TRAIN_RUN_MS+2600); } }
     const bump = false;
     return `<div class="pchip ${G.cur===i&&G.phase==='play'?'active':''} ${i===ME?'mine':''}" data-p="${i}" style="--pc:${p.color}">
-      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${p.isBot?('<span class="pcs s">'+(zAv(p.name)||'')+'</span>'):((window.PBG&&PBG.pc&&p.uid)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':'')}${esc(p.name)}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
+      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${p.isBot?('<span class="pcs s">'+(zAv(p.name)||'')+'</span>'):((window.PBG&&PBG.pc&&p.uid)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':'')}${esc(p.name)}${p.isBot?zTag():''}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
   $('#players').innerHTML=html;
   const gains=G.players.map((p,i)=>UIS.prevScores[i]!=null ? p.score-UIS.prevScores[i] : 0);
   UIS.prevScores=G.players.map(p=>p.score);
