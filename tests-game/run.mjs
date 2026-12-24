@@ -1,10 +1,10 @@
 /* CHẠY CẢ CỔNG KIỂM TRA THEO THỨ TỰ và ghi biên nhận.
-   node tests/run.mjs fast   — soi mã, cú pháp, unit, integration (khoảng 1–2 phút, chạy sau MỖI lần sửa)
-   node tests/run.mjs game da-quy,poker — fast + trình duyệt cho đúng các game đó và phần dùng chung
-   node tests/run.mjs full   — tất cả game, mọi cỡ màn hình, multiplayer, hiệu năng, so ảnh trước/sau (BẮT BUỘC trước khi đưa lên web)
+   node tests-game/run.mjs fast   — soi mã, cú pháp, unit, integration (khoảng 1–2 phút, chạy sau MỖI lần sửa)
+   node tests-game/run.mjs game da-quy,poker — fast + trình duyệt cho đúng các game đó và phần dùng chung
+   node tests-game/run.mjs full   — tất cả game, mọi cỡ màn hình, multiplayer, hiệu năng, so ảnh trước/sau (BẮT BUỘC trước khi đưa lên web)
    Đạt full thì ghi biên nhận gắn với đúng nội dung mã nguồn vào .git/1vanbg-pass; .githooks/pre-push đọc biên nhận này. */
 import { spawnSync, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import { ROOT } from './lib/games.mjs';
-const [mode = 'fast', games] = process.argv.slice(2), T = ROOT + '/tests', t0 = Date.now(), rows = [];
+const [mode = 'fast', games] = process.argv.slice(2), T = ROOT + '/tests-game', t0 = Date.now(), rows = [];
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 const run = (name, cmd, args, env = {}) => { const s = Date.now(); console.log(`\n===== ${name} =====`); const r = spawnSync(cmd, args, { cwd: T, stdio: 'inherit', env: { ...process.env, ...env } }); rows.push([name, r.status === 0, Math.round((Date.now() - s) / 1000)]); return r.status === 0; };
 const list = d => fs.readdirSync(`${T}/${d}`).filter(f => f.endsWith('.test.mjs')).map(f => `${d}/${f}`);

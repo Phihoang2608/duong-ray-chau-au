@@ -1,13 +1,13 @@
 /* SO ẢNH TRƯỚC – SAU: chụp cùng một ván (cùng hạt ngẫu nhiên, cùng giờ) ở bản ĐANG CHẠY và bản SẮP LÊN, trên cùng một máy,
    nên không bị lệch do phông chữ hay trình duyệt. Khác quá mức cho phép mà không khai trong visual-ok.json là trượt.
-   Bản đang chạy nằm ở tests/.out/live (tests/run.mjs tự lấy từ nhánh gh-pages). Ảnh ở tests/.out/visual. */
+   Bản đang chạy nằm ở tests-game/.out/live (tests-game/run.mjs tự lấy từ nhánh gh-pages). Ảnh ở tests-game/.out/visual. */
 import fs from 'node:fs'; import { PNG } from 'pngjs'; import pixelmatch from 'pixelmatch';
 import { test, expect, gameIds, prep, startGame, settle, dismiss, pass, REAL, Broker } from '../lib/fixtures.mjs';
 import { ROOT, read } from '../lib/games.mjs';
-const OUT = ROOT + '/tests/.out/visual', LIVE = ROOT + '/tests/.out/live', LIM = 0.03;
-const ok = JSON.parse(read('tests/visual-ok.json')), V = +read('sw.js').match(/const V = (\d+)/)[1], allowed = ok.V === V ? ok.man : {};
+const OUT = ROOT + '/tests-game/.out/visual', LIVE = ROOT + '/tests-game/.out/live', LIM = 0.03;
+const ok = JSON.parse(read('tests-game/visual-ok.json')), V = +read('sw.js').match(/const V = (\d+)/)[1], allowed = ok.V === V ? ok.man : {};
 const only = process.env.GAMES ? process.env.GAMES.split(',') : gameIds();
-test.skip(!fs.existsSync(LIVE + '/index.html'), 'chưa có bản đang chạy để so (chạy qua tests/run.mjs)');
+test.skip(!fs.existsSync(LIVE + '/index.html'), 'chưa có bản đang chạy để so (chạy qua tests-game/run.mjs)');
 for (const id of ['trang-chu', ...only]) test(`${id}: trước và sau`, async ({ browser }, info) => {
   test.slow(); fs.mkdirSync(OUT, { recursive: true }); const P = +(process.env.PORT || 8791), res = [];
   for (const [w, h, mob] of [[1366, 650, false], [390, 844, true]]) {
@@ -21,5 +21,5 @@ for (const id of ['trang-chu', ...only]) test(`${id}: trước và sau`, async (
   }
   fs.writeFileSync(`${OUT}/${id}.json`, JSON.stringify(res)); const bad = res.filter(r => r[1] > LIM * 100);
   if (allowed[id]) { info.annotations.push({ type: 'đổi có chủ ý', description: allowed[id] }); return; }
-  expect(bad, `giao diện khác bản đang chạy hơn ${LIM * 100}% (nếu đổi có chủ ý: khai vào tests/visual-ok.json)`).toEqual([]);
+  expect(bad, `giao diện khác bản đang chạy hơn ${LIM * 100}% (nếu đổi có chủ ý: khai vào tests-game/visual-ok.json)`).toEqual([]);
 });

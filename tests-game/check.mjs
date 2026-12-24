@@ -1,5 +1,5 @@
 /* BƯỚC 1–2 của cổng kiểm tra: soi mã nguồn, cú pháp, file thiếu, danh sách game lệch nhau, số bản V.
-   Chạy: node tests/check.mjs   (thoát khác 0 nếu có LỖI) */
+   Chạy: node tests-game/check.mjs   (thoát khác 0 nếu có LỖI) */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -18,7 +18,7 @@ for (const f of files.filter(f => /\.(m?js|css|html|json|py|ya?ml|toml|rules|md)
   if (/-----BEGIN (RSA |EC )?PRIVATE KEY-----|\bghp_[A-Za-z0-9]{36}\b|\bsk_[a-f0-9]{48}\b/.test(t)) err.push(`${f}: có khoá bí mật trong mã nguồn`);
 }
 /* 2. Cú pháp JS và JSON, kể cả script viết thẳng trong HTML */
-const esm = f => f.endsWith('.mjs') || /^(server|push-server|tests)\//.test(f) || /^\s*(import\s[\w*{]|export\s)/m.test(read(f));
+const esm = f => f.endsWith('.mjs') || /^(server|push-server|tests-game)\//.test(f) || /^\s*(import\s[\w*{]|export\s)/m.test(read(f));
 for (const f of files.filter(f => /\.m?js$/.test(f) && !isVendor(f))) {
   const r = esm(f)
     ? spawnSync(process.execPath, ['--input-type=module', '--check'], { input: read(f), encoding: 'utf8' })
@@ -57,9 +57,9 @@ for (const g of home) {
 }
 for (const id of ids) if (!homeIds.includes(id)) warn.push(`games/${id} có trong mã nguồn nhưng không có trên trang chủ`);
 if (new Set(homeIds).size !== homeIds.length) err.push('Trang chủ có game bị trùng mã');
-const matrix = JSON.parse(read('tests/game-matrix.json')).games;
-for (const id of ids) if (!matrix[id]) err.push(`tests/game-matrix.json chưa có game "${id}" — chạy: node tests/tools/matrix.mjs`);
-for (const id in matrix) if (matrix[id].home && !homeIds.includes(id)) err.push(`Game "${matrix[id].title}" đã MẤT khỏi trang chủ (nếu gỡ có chủ ý: chạy node tests/tools/matrix.mjs)`);
+const matrix = JSON.parse(read('tests-game/game-matrix.json')).games;
+for (const id of ids) if (!matrix[id]) err.push(`tests-game/game-matrix.json chưa có game "${id}" — chạy: node tests-game/tools/matrix.mjs`);
+for (const id in matrix) if (matrix[id].home && !homeIds.includes(id)) err.push(`Game "${matrix[id].title}" đã MẤT khỏi trang chủ (nếu gỡ có chủ ý: chạy node tests-game/tools/matrix.mjs)`);
 for (const id in matrix) if (!ids.includes(id)) err.push(`Game "${id}" có trong ma trận kiểm thử nhưng đã mất khỏi mã nguồn`);
 /* 5. Service worker: mọi file lưu trước phải có thật; sửa web thì phải tăng V để người chơi không bị lẫn bản cũ và mới */
 const sw = read('sw.js'), V = +(sw.match(/const V = (\d+);/) || [])[1];
@@ -68,7 +68,7 @@ for (const m of (sw.match(/PRECACHE = \[([\s\S]*?)\]/) || ['', ''])[1].matchAll(
 const base = process.env.LIVE_REF || 'origin/gh-pages';
 try {
   const old = +(git('show', `${base}:sw.js`).match(/const V = (\d+);/) || [])[1];
-  const ch = git('diff', '--name-only', base).split('\n').filter(f => /\.(m?js|css|html|json)$/.test(f) && !/^(tests|tools|server|push-server|firebase|\.github|\.claude|\.githooks)\//.test(f));
+  const ch = git('diff', '--name-only', base).split('\n').filter(f => /\.(m?js|css|html|json)$/.test(f) && !/^(tests|tests-game|tools|server|push-server|firebase|\.github|\.claude|\.githooks)\//.test(f));
   if (V < old) err.push(`sw.js: V=${V} THẤP hơn bản đang chạy (${old})`);
   else if (ch.length && V === old) err.push(`Đã sửa ${ch.length} file web (${ch.slice(0, 4).join(', ')}…) nhưng chưa tăng V trong sw.js (đang là ${V})`);
 } catch { warn.push(`Không so được với bản đang chạy (${base}) — hãy "git fetch origin gh-pages"`); }

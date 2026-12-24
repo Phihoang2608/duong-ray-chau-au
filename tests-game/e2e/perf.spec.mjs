@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { test, expect, gameIds, meta, settle, autopilot, over, pass, REAL } from '../lib/fixtures.mjs';
 import { ROOT } from '../lib/games.mjs';
 const only = process.env.GAMES ? process.env.GAMES.split(',') : gameIds();
-const KN = JSON.parse(fs.readFileSync(ROOT + '/tests/known-issues.json', 'utf8'));
+const KN = JSON.parse(fs.readFileSync(ROOT + '/tests-game/known-issues.json', 'utf8'));
 for (const id of only.filter(i => meta(i).table)) test(`${id}: chơi lâu không phình, đứng yên khi chờ`, async ({ game, page, context }) => {
   test.slow(); await page.setViewportSize({ width: 1366, height: 650 });
   if (!REAL.has(id)) await page.clock.install({ time: new Date('2026-12-25T10:00:00+07:00') }); /* cài đồng hồ TRƯỚC rồi mới gắn bộ đếm timer */
@@ -20,7 +20,7 @@ for (const id of only.filter(i => meta(i).table)) test(`${id}: chơi lâu không
   const idle = await page.evaluate(async () => { const rect = () => [...document.querySelectorAll('.tb-top,.tb-top button,#nv-ord,#nv-ord>*,#tb-game,#tb-game>*,#tb-game button')].map(e => { const r = e.getBoundingClientRect(); return (e.id ? '#' + e.id : e.tagName + '.' + e.className) + ' “' + e.textContent.trim().slice(0, 12).replace(/\d+/g, '#') + '” ' + [r.left, r.top, r.width, r.height].map(Math.round).join(); });
     let big = 0; const G = document.getElementById('tb-game'), mo = new MutationObserver(l => l.forEach(m => { if (m.type === 'childList' && m.target === G) big++; })); mo.observe(G, { childList: true, subtree: true });
     const S = window.__ap.S, v = S && S.v, r0 = rect(); await new Promise(r => { let n = 0; const f = () => ++n > 180 ? r() : requestAnimationFrame(f); f(); }); mo.disconnect(); const r1 = rect(); return { moved: r1.filter((x, i) => x !== r0[i]).slice(0, 6).map((x) => x + ' ← ' + r0[r1.indexOf(x)]), big, played: (window.__ap.S || {}).v !== v }; });
-  fs.mkdirSync(ROOT + '/tests/.out/perf', { recursive: true }); fs.writeFileSync(`${ROOT}/tests/.out/perf/${id}.json`, JSON.stringify({ a, b, ms, idle }));
+  fs.mkdirSync(ROOT + '/tests-game/.out/perf', { recursive: true }); fs.writeFileSync(`${ROOT}/tests-game/.out/perf/${id}.json`, JSON.stringify({ a, b, ms, idle }));
   expect(b.timer - a.timer, `timer tăng ${a.timer} → ${b.timer}`).toBeLessThanOrEqual(3);
   expect(b.listener - a.listener, `listener tăng ${a.listener} → ${b.listener}`).toBeLessThanOrEqual(6);
   expect(b.dom, `DOM tăng ${a.dom} → ${b.dom}`).toBeLessThanOrEqual(a.dom * 1.6 + 400);

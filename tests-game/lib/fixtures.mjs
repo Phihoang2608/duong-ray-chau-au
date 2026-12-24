@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { ROOT, gameIds, homeGames, meta, rng } from './games.mjs';
 export { expect, gameIds, homeGames, meta };
 
-const FB = fs.readFileSync(ROOT + '/tests/mocks/firebase.js', 'utf8'), MQ = fs.readFileSync(ROOT + '/tests/mocks/mqtt.js', 'utf8');
+const FB = fs.readFileSync(ROOT + '/tests-game/mocks/firebase.js', 'utf8'), MQ = fs.readFileSync(ROOT + '/tests-game/mocks/mqtt.js', 'utf8');
 export const PC = [[1280, 500], [1366, 600], [1366, 650], [1366, 768], [1920, 1080]];
 export const PHONE = [[360, 640], [390, 844], [844, 390]];
 export const LONG = 'Nguyễn Hoàng Dươ'; // tên dài nhất ô nhập cho phép (16 ký tự)

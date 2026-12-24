@@ -1,4 +1,4 @@
 node_modules/
-tests/test-results/
-tests/report/
-tests/.out/
+tests-game/test-results/
+tests-game/report/
+tests-game/.out/

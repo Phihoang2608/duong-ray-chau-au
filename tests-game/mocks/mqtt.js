@@ -1,4 +1,4 @@
-/* MQTT giả: nối trang với "máy chủ" nằm trong bài kiểm thử (tests/lib/fixtures.mjs) nên hai người chơi ở hai
+/* MQTT giả: nối trang với "máy chủ" nằm trong bài kiểm thử (tests-game/lib/fixtures.mjs) nên hai người chơi ở hai
    trình duyệt riêng (hai bộ nhớ riêng, như hai máy thật) vẫn gặp nhau, và bài thử có thể cố tình làm chậm, gửi trùng, rớt mạng. */
 (() => {
   const all = {}; let n = 0;

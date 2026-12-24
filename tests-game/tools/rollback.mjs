@@ -1,8 +1,8 @@
-/* KHÔI PHỤC BẢN ỔN ĐỊNH: node tests/tools/rollback.mjs <tag hoặc commit> [--that]
+/* KHÔI PHỤC BẢN ỔN ĐỊNH: node tests-game/tools/rollback.mjs <tag hoặc commit> [--that]
    Tạo một commit MỚI có nội dung của bản cũ (không xoá lịch sử Git) và TĂNG V để điện thoại người chơi bỏ bản lỗi trong bộ nhớ.
    Không đụng tới tài khoản, xu, rank, lịch sử (nằm ở Firebase và máy chủ). Không có --that thì chỉ xem trước. */
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { ROOT } from '../lib/games.mjs';
-const [ref, real] = process.argv.slice(2), git = (a, o = {}) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, ...o }).trim(); if (!ref) { console.log('Cách dùng: node tests/tools/rollback.mjs <tag hoặc commit> [--that]'); process.exit(1); }
+const [ref, real] = process.argv.slice(2), git = (a, o = {}) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, ...o }).trim(); if (!ref) { console.log('Cách dùng: node tests-game/tools/rollback.mjs <tag hoặc commit> [--that]'); process.exit(1); }
 git(['fetch', '-q', 'origin', '+gh-pages:refs/remotes/origin/gh-pages']); const good = git(['rev-parse', ref + '^{commit}']), live = git(['rev-parse', 'origin/gh-pages']);
 const v = r => +git(['show', r + ':sw.js']).match(/const V = (\d+);/)[1], nv = Math.max(v(live), v(good)) + 1;
 const idx = path.join(os.tmpdir(), 'rb-' + process.pid), env = { ...process.env, GIT_INDEX_FILE: idx }; git(['read-tree', good], { env });

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { test, expect, gameIds, meta, settle, scanStable, autopilot, over, pass, REAL, prep, watch, startGame, Broker, PC, PHONE, LONG } from '../lib/fixtures.mjs';
 import { ROOT } from '../lib/games.mjs';
-const F = ROOT + '/tests/e2e/layout-baseline.json', BASE = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {}, UPDATE = !!process.env.UPDATE_LAYOUT;
+const F = ROOT + '/tests-game/e2e/layout-baseline.json', BASE = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {}, UPDATE = !!process.env.UPDATE_LAYOUT;
 const only = process.env.GAMES ? process.env.GAMES.split(',') : gameIds();
 const SHOT = process.env.SHOTS;
 
@@ -28,7 +28,7 @@ for (const id of only) for (const [dev, sizes, opt] of [['may-tinh', PC, {}], ['
     await ctx.close();
     expect([...new Set(errors)], 'lỗi JavaScript hoặc file thiếu').toEqual([]);
     const key = `${id}|${dev}`;
-    if (UPDATE) { fs.mkdirSync(ROOT + '/tests/.out/layout', { recursive: true }); fs.writeFileSync(`${ROOT}/tests/.out/layout/${key.replace('|', '@')}.json`, JSON.stringify(found)); return; }
+    if (UPDATE) { fs.mkdirSync(ROOT + '/tests-game/.out/layout', { recursive: true }); fs.writeFileSync(`${ROOT}/tests-game/.out/layout/${key.replace('|', '@')}.json`, JSON.stringify(found)); return; }
     /* so theo CHỖ bị lỗi (bỏ ví dụ trong ngoặc, chữ trên nút), vì mỗi lần chơi tên và số khác nhau */
     const sig = s => s.replace(/ \(vd .*$/, '').replace(/ “[^”]*”/g, '').replace(/ bị .* che$/, ' bị che'), cu = new Set(Object.values(BASE[key] || {}).flat().map(sig));
     const neu = {}; for (const v in found) { const x = found[v].filter(s => !cu.has(sig(s))); if (x.length) neu[v] = x; }
