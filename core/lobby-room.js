@@ -275,7 +275,12 @@
  § .wr-side{display:block;height:auto}
 }
 @media (min-width:1000px) and (max-height:599px){§ .wr-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}§ .wr-row:nth-child(odd){border-right:1px solid #F1E9DB}}
-@media (min-width:560px) and (max-height:359px){§{--rh:42px}§ .wr-side{visibility:hidden}}
+@media (min-width:560px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 142px)/6),44px)}§ .wr-xt{margin-top:6px}§ .wr-head{margin-bottom:6px}}
+@media (min-width:780px) and (max-height:599px){§{--rh:clamp(37px,calc((100dvh - 104px)/6),46px)}
+ § .wr-pane[data-lp=room].on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:8px;align-items:start}§ .wr-pane[data-lp=room]>.wr-list{grid-area:2/1/3/3;max-height:100%}
+ § .wr-pane[data-lp=room]>.wr-xt{grid-area:1/2;margin:0;flex-wrap:nowrap}§.ownon>.wr-pane[data-lp=room].on{display:none}}
+@media (min-width:560px) and (max-width:759px) and (max-height:599px){§ .wr-lb{width:34px;font-size:11px;white-space:normal}§ .wr-code{gap:6px;padding-left:10px}§ .wr-cd{font-size:22px;letter-spacing:.1em;text-indent:.1em}§ .wr-code .wr-ib{width:34px;height:34px}§ .wr-tabs button{font-size:12.5px;padding:0}}
+@media (min-width:560px) and (max-height:319px){§ .wr-side{visibility:hidden}}
 `;
   /* phần ngoài khung .wr: thanh trên cùng, nền trang, thông báo */
   const OUT=`
