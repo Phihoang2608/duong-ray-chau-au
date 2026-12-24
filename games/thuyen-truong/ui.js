@@ -149,7 +149,7 @@ const TTUI=(()=>{
     const S=S0; if(!S||!api) return; const ME=api.me(), my=S.phase==='play'&&ME>=0&&S.turn===ME;
     const a=e.target.closest('[data-a]'); if(a){ const v=a.dataset.a;
       if(v==='again'){ api.rematch(); return; }
-      if(v==='guide'){ api.modal('Chín nhân vật',guide(),[]); return; }
+      if(v==='guide'){ api.modal('Chín nhân vật',guide(),[{t:'Đóng',pri:1}]); return; }
       if(v==='flip'&&my&&S.step==='hand'&&!S.flipped){ api.act({t:'flip'}); return; }
       if(v==='place'&&my&&S.step==='hand'&&selCol>=0){ const c=selCol; selCol=-1; api.act({t:'place',c}); return; } return; }
     const ch=e.target.closest('.chip'); if(ch){ userView=+ch.dataset.v; selCol=-1; render(S,ME,api); return; }

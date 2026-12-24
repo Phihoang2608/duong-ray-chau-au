@@ -471,13 +471,15 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .sec-head .sub{font-size:13.5px;color:var(--slate)}
 .sec-head .sub b{color:var(--ink)}
 .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.g-enter{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;border-radius:inherit;cursor:pointer;touch-action:manipulation}.g-cover .g-heart{z-index:4}.g-cover .g-tag,.g-cover .g-beta,.g-cover .g-live{pointer-events:none}
+.g-card[data-open]{cursor:pointer;touch-action:manipulation}
 .g-card{position:relative;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;transition:transform .2s cubic-bezier(.2,1,.3,1),border-color .2s,box-shadow .25s;box-shadow:0 1px 2px rgba(29,42,74,.06),0 4px 10px rgba(29,42,74,.06)}
-.g-card:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:0 2px 4px rgba(29,42,74,.08),0 10px 20px rgba(29,42,74,.1),0 24px 40px rgba(255,138,30,.18),0 0 0 1px rgba(255,138,30,.18)}
+@media (hover:hover) and (pointer:fine){.g-card:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:0 2px 4px rgba(29,42,74,.08),0 10px 20px rgba(29,42,74,.1),0 24px 40px rgba(255,138,30,.18),0 0 0 1px rgba(255,138,30,.18)}}
 .g-card:active{transform:translateY(-1px);box-shadow:0 1px 2px rgba(29,42,74,.08),0 6px 14px rgba(29,42,74,.14)}
 .g-card.soon{opacity:.7}
 .g-cover{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:var(--line);cursor:pointer}
 .g-cover img,.g-cover video,.g-cover svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.g-card:hover .g-cover img,.g-card:hover .g-cover video{transform:scale(1.04)}
+@media (hover:hover) and (pointer:fine){.g-card:hover .g-cover img,.g-card:hover .g-cover video{transform:scale(1.04)}}
 .g-play-fab{display:none}
 .g-tag{position:absolute;right:8px;bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(29,42,74,.82);color:#fff;font-size:12px;font-weight:600}
 .g-rule{position:absolute;left:8px;top:8px;height:28px;padding:0 11px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:600;z-index:3}
@@ -2076,7 +2078,7 @@ function card(g,isFav){
   if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
-        ${cardThumb(g)}
+        ${cardThumb(g)}${g.ready?`<button type="button" class="g-enter" aria-label="Vào ${esc(g.title)}"></button>`:''}
         ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
         ${g.ready?`<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
@@ -2320,7 +2322,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=41"></script>
+<script src="core/account.js?v=43"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -2339,7 +2341,9 @@ setTimeout(glLive,1500);
     return null; };
   document.addEventListener('click',e=>{ const t=isPlay(e.target); if(!t) return; const p=P(); if(!p||p.user) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    p.need(()=>{ if(t.tagName==='A'&&t.href) location.href=t.href; else t.click(); });
+    /* nhớ ĐÍCH ĐẾN chứ không nhớ cái nút: đăng nhập xong danh sách game được vẽ lại, nút cũ không còn trên trang */
+    const act=t.closest('[data-do]'), cd=t.closest('[data-open]'), gid=act?act.dataset.g:cd&&cd.dataset.open;
+    p.need(()=>{ if(t.tagName==='A'&&t.href) location.href=t.href; else if(gid) openGame(gid,act&&act.dataset.do); else if(t.isConnected) t.click(); });
   },true);
   const jf=document.getElementById('joinForm');
   if(jf) jf.addEventListener('submit',e=>{ const p=P(); if(!p||p.user) return; e.preventDefault(); e.stopImmediatePropagation(); p.need(()=>jf.requestSubmit()); },true);

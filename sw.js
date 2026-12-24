@@ -67,7 +67,9 @@ function codeFirst(e, r) {
       return res;
     }).catch(() => null);
     if (cached) { e.waitUntil(net); return cached; }
-    return net.then(res => res || (nav ? caches.match('./index.html').then(i => i || offline()) : Response.error()));
+    /* mất mạng mà trang này chưa lưu: báo mất mạng, KHÔNG trả trang chủ ở địa chỉ của game (mọi file sẽ sai đường dẫn, bấm gì cũng không chạy) */
+    const home = target.url === self.registration.scope;
+    return net.then(res => res || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error()));
   });
 }
 
