@@ -24,7 +24,7 @@ async function step(st){ const m=/^(?:([A-Z*])\.)?(\w+):?(.*)$/.exec(st.trim());
     else if(c==='say'){ const i=$(u,'#l-chatf input,.chatForm input,.wr-cf input'); if(i){ i.value=a; i.form.requestSubmit(); } else log.push('thiếu ô chat'); }
     else if(c==='focus'){ const i=$(u,a); i&&i.focus(); }
     else if(c==='size'){ const [w,h]=a.split('x').map(Number); F[u].style.width=w+'px'; F[u].style.height=h+'px'; F[u].parentNode.style.width=w*Z+'px'; F[u].parentNode.style.height=h*Z+'px'; }
-    else if(c==='sel'){ const [s,v]=a.split('='); const e=$(u,s); if(e){ e.value=v; e.dispatchEvent(new (W(u).Event)('change',{bubbles:true})); } else log.push('thiếu '+s); }
+    else if(c==='sel'){ const ix=a.lastIndexOf('='), s=a.slice(0,ix), v=a.slice(ix+1); const e=$(u,s); if(e){ e.value=v; e.dispatchEvent(new (W(u).Event)('change',{bubbles:true})); } else log.push('thiếu '+s); }
     else if(c==='text'){ const e=$(u,a); log.push(u+' '+a+' = '+(e?(e.innerText||e.value||'').replace(/\s+/g,' ').slice(0,300):'(không có)')); }
     else if(c==='count') log.push(u+' '+a+' × '+D(u).querySelectorAll(a).length);
     else if(c==='rect'){ const e=$(u,a), r=e&&e.getBoundingClientRect(); log.push(u+' '+a+' ▭ '+(r?[r.left,r.top,r.width,r.height].map(x=>Math.round(x*10)/10).join(','):'(không)')); }
@@ -48,4 +48,4 @@ function measure(u){ const d=D(u), w=W(u), de=d.documentElement, VW=w.innerWidth
   const L=d.querySelector('.wr-list'); log.push(`${u} ${VW}x${VH} cuộnTrang=${Math.max(de.scrollHeight,d.body.scrollHeight)-de.clientHeight}/${de.scrollWidth-de.clientWidth}`+(L?` ds=${L.clientHeight}/${L.scrollHeight}`:'')+` lỗiJS=${(w.__err||[]).length} ${R.length?'LỖI '+[...new Set(R)].join(' | '):'SẠCH'}`); }
 const show=()=>{ out.textContent='KẾT-QUẢ-ĐO\n'+log.join('\n')+'\n'+UU.map(u=>u+' lỗi: '+JSON.stringify([...new Set((W(u)&&W(u).__err)||[])].slice(0,5))).join('\n'); document.title='XONG '+G; };
 document.getElementById('again').onclick=()=>{ UU.forEach(measure); show(); };
-(async()=>{ try{ await open(UU[0],true); const code=OWN[G]?codeOf(UU[0]):CODE; for(const u of UU.slice(1)) await open(u,false,code); await wait(700); for(const s of (q.get('do')||'').split(';')) if(s) { await step(s); await wait(150); } await wait(500); if(!/measure/.test(q.get('do')||'')) UU.forEach(measure); }catch(e){ log.push('LỖI KHUNG '+e.message); } show(); })();
+(async()=>{ try{ await open(UU[0],true); const code=OWN[G]?codeOf(UU[0]):CODE; for(const u of UU.slice(1)) await open(u,false,code); await wait(700); for(const s of ((window.KB||{})[(q.get('do')||'').slice(1)]||q.get('do')||'').split(';')) if(s) { await step(s); await wait(150); } await wait(500); if(!/measure/.test(q.get('do')||'')) UU.forEach(measure); }catch(e){ log.push('LỖI KHUNG '+e.message); } show(); })();
