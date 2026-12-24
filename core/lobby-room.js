@@ -41,7 +41,7 @@
   const ib=(k,ic,t,cls,data)=>`<button type="button" class="wr-ib ${cls||''}" data-wr="${k}" title="${E(t)}" aria-label="${E(t)}"${data||''}>${ic}</button>`;
   /* p: {k,av,name,me,host,uid,guest,rank:{badge,full},fr:'friend|incoming|outgoing|none|login|',extra,pid,manage} */
   function person(p){ const d=` data-uid="${E(p.uid||'')}" data-pid="${E(p.pid||'')}" data-n="${E(p.name)}" data-a="${E(p.avv||'')}"`;
-    const st=p.host?'Chủ phòng':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào';
+    const st=p.host?'Chủ phòng':p.over?'Phòng đủ, vào xem':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào';
     const rk=p.sub?E(p.sub):p.rank?`<img src="${E(p.rank.badge)}" alt="">${E(p.rank.full)}`:(p.uid?'':'Khách');
     const ac=(p.fr==='incoming'?ib('acc',I.acc,'Đồng ý kết bạn với '+p.name,'pri',d):p.fr==='none'?ib('add-fr',I.add,'Kết bạn với '+p.name,'',d):p.fr==='login'?ib('login',I.add,'Đăng nhập để kết bạn','',d):'')
       +(p.manage?ib('xfer',I.crown,'Trao quyền chủ phòng cho '+p.name,'gold',d)+ib('kick',I.x,'Mời '+p.name+' ra khỏi phòng','red',d):'');
@@ -57,7 +57,7 @@
 
   /* o: {id,title,code,host,people[],bots[],max,min,sched,own,ownTitle,named:{on}|null,note,auto,early,canStart,chat,cover,bar} */
   function html(o){ if(V.code!==o.code){ V.code=o.code; V.tab='room'; V.own=false; }
-    const n=o.people.length+o.bots.length, empty=Math.max(0,o.max-n), full=n>=o.max, own=!!o.own; if(!own) V.own=false;
+    const n=Math.min(o.max,o.people.length+o.bots.length), empty=Math.max(0,o.max-n), full=n>=o.max, own=!!o.own; if(!own) V.own=false;
     const tab=(k,t)=>`<button type="button" role="tab" data-lt="${k}" aria-selected="${V.tab===k}" class="${V.tab===k?'on':''}">${t}</button>`;
     const pane=(k,h,x)=>`<section class="wr-pane ${V.tab===k?'on':''}" role="tabpanel" data-lp="${k}"${x||''}>${h}</section>`;
     const bar=o.bar?`<div class="wr-bar" role="banner"><button type="button" class="wr-hb" data-wr="home" title="Về trang chủ" aria-label="Về trang chủ">${I.home}</button><h1>${E(o.title)}</h1><button type="button" class="wr-hb" data-wr="menu" title="Thêm" aria-label="Thêm" aria-expanded="false">${I.dots}</button><div class="wr-dd">${o.bar.map(([k,t])=>`<button type="button" data-wr="m:${E(k)}">${E(t)}</button>`).join('')}</div></div>`:'';
@@ -68,7 +68,7 @@
       <div class="wr-tabs" role="tablist">${tab('room','Phòng chơi')}${tab('invite','Mời bạn')}${tab('chat','Trò chuyện')}</div>
       ${pane('room',`<div class="wr-head"><b>Người chơi</b><span class="wr-cnt" aria-label="${n} trên ${o.max} người">${n}/${o.max}</span><span class="wr-gap"></span><button type="button" class="wr-sm" data-wr="invite">${I.inv}Mời bạn</button>${o.host?`<button type="button" class="wr-sm" data-wr="add"${full?' disabled':''}>${I.bot}Thêm máy</button>`:''}</div>
         ${o.top?`<div class="wr-top" data-raw="t">${o.top}</div>`:''}
-        <div class="wr-list">${o.people.map(person).join('')}${o.bots.map(bot).join('')}${Array.from({length:empty},(_,i)=>`<div class="wr-row empty" data-k="e${n+i}"><span class="wr-av"></span><span class="wr-nm">Ghế trống</span></div>`).join('')}</div>
+        <div class="wr-list">${o.people.map((p,i)=>person(o.host&&i>=o.max?Object.assign({},p,{over:1}):p)).join('')}${o.bots.map(bot).join('')}${Array.from({length:empty},(_,i)=>`<div class="wr-row empty" data-k="e${n+i}"><span class="wr-av"></span><span class="wr-nm">Ghế trống</span></div>`).join('')}</div>
         ${own||o.named?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.named?`<button type="button" class="wr-sm wr-nmd${o.named.on?' on':''}" data-wr="named" id="l-aitog" aria-pressed="${!!o.named.on}">Máy có tên: ${o.named.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
