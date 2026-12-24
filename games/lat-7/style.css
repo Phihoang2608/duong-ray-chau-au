@@ -19,16 +19,18 @@ html body{font-family:"Times New Roman",Times,serif;font-size:15px;color:#f4fbf6
 /* ---------- trong ván: nền kem sáng + thanh trên gọn (Home trái · tên game giữa · ba chấm phải) ---------- */
 html body.f7g.ingame{background:var(--f-bg)!important;color:var(--f-ink);overflow:hidden}
 html:has(body.f7g.ingame){background:var(--f-bg)!important}
-:root:root:root:root body.f7g.ingame .tb-top{position:relative;display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:8px!important;min-height:44px!important;height:44px;padding:0 8px!important;
+/* Thanh trên (GỐC RỄ đã sửa): Home trái · tên GIỮA bằng flex (KHÔNG absolute đè) · ba chấm phải · thứ tự người chơi #nv-ord xuống HÀNG 2 */
+:root:root:root:root body.f7g.ingame .tb-top{position:relative;display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px!important;min-height:44px!important;height:auto!important;padding:3px 8px!important;
   background:#FFFDF7!important;border-bottom:1px solid var(--f-line)!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--f-ink)!important}
-:root:root:root:root body.f7g.ingame .tb-top h1{display:block!important;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);order:0!important;flex:none!important;max-width:calc(100% - 112px);margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;text-align:center;
+:root:root:root:root body.f7g.ingame .tb-top h1{display:block!important;position:static!important;left:auto!important;top:auto!important;transform:none!important;order:1!important;flex:1 1 0!important;min-width:0;max-width:none;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;text-align:center;
   font:800 18px/1.2 "Baloo 2","Times New Roman",serif!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--f-ink)!important;-webkit-text-fill-color:var(--f-ink)!important;text-shadow:none!important}
 :root:root:root:root body.f7g.ingame .tb-top h1 *{color:inherit!important;-webkit-text-fill-color:inherit!important}
 :root:root:root:root body.f7g.ingame .tb-top>.sp{display:none!important}
 :root:root:root:root body.f7g.ingame .tb-top>#tb-code{display:none!important}
 :root:root:root:root body.f7g.ingame .tb-top>.tbtn{flex:none;width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#F3EDDD!important;color:var(--f-ink)!important;border:1px solid var(--f-line)!important;box-shadow:none!important}
-:root:root:root:root body.f7g.ingame .tb-top>#tb-home{order:-1;margin-right:auto}
-:root:root:root:root body.f7g.ingame .tb-top>#tb-menubtn{order:9;margin-left:auto}
+:root:root:root:root body.f7g.ingame .tb-top>#tb-home{order:0!important;margin:0!important}
+:root:root:root:root body.f7g.ingame .tb-top>#tb-menubtn{order:2!important;margin:0!important}
+:root:root:root:root body.f7g.ingame .tb-top>#nv-ord{order:3!important;flex:1 1 100%!important;min-width:0}
 html body.f7g.ingame #tb-ord{display:none!important}   /* thứ tự lượt đã nằm gọn trong thanh của game */
 html body.f7g.ingame .tb-wrap{padding:0!important;margin:0!important;max-width:none!important}
 html body.f7g.ingame #tb-game{padding:0!important;margin:0!important}

@@ -66,7 +66,7 @@ const L7UI=(()=>{
     else if(my){ hint='Lượt của bạn · trùng số là bùng!'; hcls='go'; }
     else if(S.step==='turn') hint=`Chờ <b>${esc(S.seats[S.turn].name)}</b>…`;
     let h=`<div class="f7-in${land?' land':''}${wide?' wide':''}" id="f7in" style="--cols:${cols};--lc:${n>=5?1.75:1.3}fr">`;
-    h+=`<div class="f7-top"><span class="pill" title="Ván ${S.round}, ai đạt ${G.TARGET} điểm trước thì thắng">Ván <b>${S.round}</b> · đích <b>${G.TARGET}</b></span>${orderHTML(S,ME,api)}${wide?'':`<button class="bxb" data-bx="1" aria-label="Bảng xếp hạng">${IC.rank}<span>BXH</span></button>`}</div>`;
+    h+=`<div class="f7-top"><span class="pill" title="Ván ${S.round}, ai đạt ${G.TARGET} điểm trước thì thắng">Ván <b>${S.round}</b> · đích <b>${G.TARGET}</b></span>${wide?'':`<button class="bxb" data-bx="1" aria-label="Bảng xếp hạng">${IC.rank}<span>BXH</span></button>`}</div>`;
     h+=`<div class="f7-note" role="status" title="${esc(S.log[0]||'')}">${esc(S.log[0]||'')}</div>`;
     const rem=n%cols, rows0=Math.ceil(n/cols);
     h+=`<div class="f7-table"><div class="f7-opps${rem?' rem':''}" style="--cols:${cols};--rows:${rows0};--rem:${rem?cols-rem:cols}">`+others.map((i,k)=>oppHTML(S,i,ME,api,nw,!!(myPick&&pend.elig.includes(i)),cols===2&&rem===1&&k===n-1)).join('');
@@ -138,7 +138,7 @@ const L7UI=(()=>{
 
   /* thông báo sự kiện (bùng, dừng, Đủ Bảy, lá đặc biệt): một thanh nhỏ ngay dưới thanh trên, không che bàn chơi */
   function banner(cls,big,sub){ document.querySelectorAll('.f7-bn').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='f7-bn '+cls; d.setAttribute('role','status'); d.innerHTML='<b>'+big+'</b><span>'+sub+'</span>';
-    const top=document.querySelector('.tb-top'); d.style.top=((top?top.getBoundingClientRect().top:0)+5)+'px';   /* nằm ngay trên thanh tên game, không che bàn */ document.body.appendChild(d); setTimeout(()=>d.remove(),cls==='win'?3600:2100); }
+    const top=document.querySelector('.tb-top'); d.style.top=((top?top.getBoundingClientRect().bottom:0)+6)+'px';   /* NGAY DƯỚI header (2 hàng), không đè tên trò, không che bàn */ document.body.appendChild(d); setTimeout(()=>d.remove(),cls==='win'?3600:2100); }
   function effects(S,ME,api){
     const e=S.ev; if(!e) return; if(!primed){ primed=true; lastEv=e.n; return; } if(e.n===lastEv) return; lastEv=e.n;
     const flash=sel=>{ const el=root.querySelector(sel); if(el){ el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); } };

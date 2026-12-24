@@ -178,6 +178,8 @@ const Table = (()=>{
     body:has(#tb-box.hero .tb-lobby) #msr-bub,body:has(#tb-box.hero .tb-lobby) #msr-peek{display:none!important}
   body:has(.tb-lobby) #tb-chatbtn,body:has(.tb-lobby) #tb-leave{display:none!important}
   body:has(.tb-lobby) #msr-bub,body:has(.tb-lobby) #msr-peek{display:none!important}
+  /* Lúc đang chơi: ẩn hẳn bong bóng Messenger cam nổi (hay đè bàn trên điện thoại). Chat phòng đã nằm trong menu ba chấm (Trò chuyện / Hỏi đáp). */
+  body.ingame #msr-bub,body.ingame #msr-peek{display:none!important}
   .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:#EAF0F8}
   .hr-tabs button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:700 14px var(--v-body,inherit);color:#64728F;cursor:pointer}
   .hr-tabs button.on{background:#fff;color:#1D2A4A;box-shadow:0 2px 6px rgba(29,42,74,.15)}
