@@ -561,6 +561,9 @@ body[data-tpv="dia"][data-tpm="pt"] .tvact{width:204px}
 .pb{--av:38px;position:absolute;pointer-events:auto;cursor:pointer;box-sizing:border-box;width:204px;height:48px;display:grid;grid-template:"av nm mo" 1fr "av st st" 1fr/var(--av) minmax(0,1fr) auto;column-gap:7px;align-items:center;padding:3px 9px 3px 5px;border-radius:12px;border:1px solid var(--hc);background:linear-gradient(180deg,var(--hb1),var(--hb2));box-shadow:0 1px 4px #0005;color:#fff;-webkit-tap-highlight-color:transparent}
 .pb:active{filter:brightness(1.15)}
 .pb.turn{border-color:#ffe29a;box-shadow:0 0 0 1px #ffe29a,0 0 10px 1px #ffd76a80}
+/* avatar tài khoản (hoặc cung hoàng đạo của máy) — huy hiệu nhỏ ở góc quân cờ, cỡ cố định nên không xô bố cục */
+.pbav{grid-area:av;align-self:end;justify-self:end;width:16px;height:16px;line-height:0;pointer-events:none;margin:0 -3px -2px 0;z-index:2}
+.pbav .pcf{box-shadow:0 0 0 1.5px #fffaf0}
 .pbt{grid-area:av;flex:none;display:block;box-sizing:border-box;width:var(--av);height:var(--av);border-radius:50%;overflow:hidden;background:var(--bg,#fff);border:2px solid var(--hc)}
 .pbt img{display:block;width:100%;height:100%;object-fit:cover}
 .pbh{grid-area:nm;display:flex;align-items:center;gap:3px;min-width:0;align-self:end}

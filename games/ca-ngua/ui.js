@@ -76,6 +76,8 @@ const CNUI=(()=>{
     try{ new ResizeObserver(()=>unit()).observe(board); }catch(e){}
   }
   function unit(){ if(board&&board.clientWidth) board.style.setProperty('--u',(board.clientWidth/15).toFixed(3)+'px'); }
+  /* avatar dùng chung: ảnh tài khoản (người) hoặc cung hoàng đạo (máy); không nạp được thì giữ chấm màu như cũ */
+  const PCF=(p,col)=>{ try{ const P=window.PBG; if(P&&P.pc&&P.pc.face) return P.pc.face(p,{size:22,color:col}); }catch(e){} return '<i></i>'; };
   function render(S,ME,api){
     BV.css(); Oval.use('ngua');
     if(!root||!document.body.contains(root)){ build(); first=true; }
@@ -110,7 +112,7 @@ const CNUI=(()=>{
     if (!(my&&S.phase==='move')||rolling) pickH=-1; const popts=pickH>=0?S.moves.filter(m=>m[0]===pickH):[];
     const atGate=pickH>=0&&S.horses[ME]&&S.horses[ME][pickH]===CN_GATE;
     const canRoll=my&&S.phase==='roll'&&!rolling&&!moving;
-    const pls=S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}"><i></i><b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}<span>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4 về đích${S.scores[i]?' · thắng '+S.scores[i]:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:''}</div>`).join('');
+    const pls=S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}">${PCF(p,CN_COL[S.quad[i]])}<b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}<span>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4 về đích${S.scores[i]?' · thắng '+S.scores[i]:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:''}</div>`).join('');
     if(pls!==plsHTML){ plsHTML=pls; plsEl.innerHTML=pls; }
     const ctl=`<button class="cn-die ${canRoll?'can':''}" data-a="roll" ${canRoll?'':'disabled'} aria-label="Tung xúc xắc">${S.dice&&!rolling?two(S.dice[0],S.dice[1]):two(0,0,'q')}</button><div class="bv-hint">${st}</div>${canRoll?'<button class="tbtn pri" data-a="roll">Tung xúc xắc</button>':''}${popts.length>1?popts.map(m=>`<button class="tbtn pri" data-d="${m[1]}">${atGate?'Vào nấc '+m[1]:'Đi '+m[1]+' ô'}</button>`).join(''):''}`;
     if(ctl!==ctlHTML){ ctlHTML=ctl; ctlEl.innerHTML=ctl; }

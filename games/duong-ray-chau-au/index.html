@@ -49,6 +49,13 @@ header h1{font-size:22px;margin:0;letter-spacing:.5px;white-space:nowrap;backgro
 #players{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .pchip{position:relative;display:flex;align-items:center;gap:8px;background:#33261a;border:2px solid #4a3622;border-radius:12px;padding:4px 10px 4px 4px;min-width:170px;transition:all .3s}
 .pchip .chiploco{width:44px;height:44px;flex:none;background:radial-gradient(circle,#fff7e2,#e8d4a4);border-radius:50%;border:3px solid var(--pc)}
+.pchip .chiploco.pfw{display:inline-flex;align-items:center;justify-content:center;overflow:visible;background:none;border:0;padding:0}
+.pchip .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2}
+.pchip .chiploco.pfw .pcf.pcf-r{outline:0}
+.pava .chiploco.pfw{display:inline-flex;background:none;border:0}
+.pava .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2}
+.pava .chiploco.pfw .pcf.pcf-r{outline:0}
+.lb-p .pcf{flex:none}
 .pchip.active{border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.3),0 0 18px rgba(255,211,107,.55);background:#3f2e1d}
 .pchip.active::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:2px solid #ffd36b;animation:pulse 1.6s ease-out infinite;pointer-events:none}
 @keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
@@ -2220,7 +2227,7 @@ const HAS_TF = HAS_ST; /* Bắc Mỹ: không nhà ga, không hầm, không phà 
 /* seats: [{name, bot:true|false, peer:null|string}] */
 function newGame(seats){
   UNDO_USED={};
-  const players = seats.map((s,i)=>({ name:s.name, isBot:!!s.bot, lvl:s.bot?(s.lvl||'med'):null, peer:s.peer||null, pid:s.pid||null, uid:s.bot?undefined:s.uid, colorIdx:i, color:PLAYER_COLORS[i].hex,
+  const players = seats.map((s,i)=>({ name:s.name, isBot:!!s.bot, lvl:s.bot?(s.lvl||'med'):null, peer:s.peer||null, pid:s.pid||null, uid:s.bot?undefined:s.uid, av:s.bot?undefined:s.av, colorIdx:i, color:PLAYER_COLORS[i].hex,
     hand:emptyHand(), trains:START_TRAINS, stations:HAS_ST?3:0, tickets:[], score:0, routes:[] }));
   G = { players, deck:[], discard:[], market:[null,null,null,null,null], owner:ROUTES.map(()=>null), stations:{},
         hist:[], ticketDeck: shuffle(TICKETS.shorts.map(t=>t.id)), cur:0, drawn:0, finalTurns:null, passes:0,
@@ -3075,6 +3082,10 @@ function tkPathRoutes(a,b){
 
 /* ----- Bảng bên ----- */
 const MN_ICO={car:'<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="7.5" rx="1.8" fill="currentColor"/><circle cx="5" cy="13" r="1.6" fill="currentColor"/><circle cx="11" cy="13" r="1.6" fill="currentColor"/></svg>',card:'<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="1.5" width="9" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'};
+/* (24/12) Khối danh tính dùng chung: avatar TÀI KHOẢN thật của người chơi (hoặc avatar cung hoàng đạo của máy),
+   viền tròn đúng màu quân, huy hiệu Rank thật. Không dùng biểu tượng đầu tàu thay cho avatar tài khoản nữa;
+   đầu tàu chỉ còn là ảnh dự phòng khi chưa nạp được khối dùng chung. */
+function pFace(p,size,col){ try{ const P=window.PBG; if(P&&P.pc&&P.pc.face) return P.pc.face({name:p.name,bot:!!p.isBot,ai:!!p.ai,uid:p.uid,av:p.av},{size:size,color:col||p.color}); }catch(e){} return chipLoco(col||p.color); }
 function chipLoco(color){ return `<svg viewBox="0 0 60 60" class="chiploco"><g transform="translate(0,-2)">${locoSVG(color, shade(color,-.3))}</g></svg>`; }
 try{ const Z=ZB(); if(Z&&Z.watch) Z.watch(()=>(typeof G!=='undefined'&&G&&G.players)?G.players.map(p=>({name:p.name,bot:!!p.isBot})):null); }catch(e){}
 function renderPlayers(){
@@ -3083,7 +3094,7 @@ function renderPlayers(){
     if (UIS.prevScores[i]!=null && p.score>UIS.prevScores[i] && G.phase==='play'){ if(UIS.holdSc[i]==null){ UIS.holdSc[i]=UIS.prevScores[i]; setTimeout(()=>releaseScore(i),TRAIN_RUN_MS+2600); } }
     const bump = false;
     return `<div class="pchip ${G.cur===i&&G.phase==='play'?'active':''} ${i===ME?'mine':''}" data-p="${i}" style="--pc:${p.color}">
-      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${p.isBot?('<span class="pcs s">'+(zAv(p.name)||'')+'</span>'):((window.PBG&&PBG.pc&&p.uid)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':'')}${esc(p.name)}${p.isBot?zTag():''}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
+      <span class="chiploco pfw">${pFace(p,44,p.color)}</span><div class="pinfo"><span class="pname">${online}${esc(p.name)}${p.isBot?zTag():''}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
   $('#players').innerHTML=html;
   const gains=G.players.map((p,i)=>UIS.prevScores[i]!=null ? p.score-UIS.prevScores[i] : 0);
   UIS.prevScores=G.players.map(p=>p.score);
@@ -3591,7 +3602,7 @@ function showStationModal(city){
 function showEndModal(){
   const res=G.results; if(!res) return;
   const podium = res.slice(0,3).map((r,i)=>({r,i})); const order=[1,0,2].filter(i=>podium[i]);
-  const pod = `<div class="podium">${order.map(i=>{ const {r}=podium[i]; const col=G.players[r.pi].color; return `<div class="pod p${i+1}" style="--pc:${col}"><div class="pava">${chipLoco(col)}</div><div class="pn">${esc(r.name)}${r.pi===ME?' (bạn)':''}</div><div class="pblock"><span class="medal">${['1','2','3'][i]}</span><b class="count" data-to="${r.total}">0</b></div></div>`; }).join('')}</div>`;
+  const pod = `<div class="podium">${order.map(i=>{ const {r}=podium[i]; const col=G.players[r.pi].color; return `<div class="pod p${i+1}" style="--pc:${col}"><div class="pava"><span class="chiploco pfw">${pFace(G.players[r.pi],54,col)}</span></div><div class="pn">${esc(r.name)}${r.pi===ME?' (bạn)':''}</div><div class="pblock"><span class="medal">${['1','2','3'][i]}</span><b class="count" data-to="${r.total}">0</b></div></div>`; }).join('')}</div>`;
   const rows=res.map((r,i)=>`<tr class="${i===0?'win':''}"><td><span class="dot" style="background:${G.players[r.pi].color}"></span>${esc(r.name)}</td><td>${r.routePts}</td><td>${r.ticketPts>=0?'+':''}${r.ticketPts}<br><small>${r.done.length} xong / ${r.fail.length} hỏng</small></td>${HAS_ST?`<td>${r.stationPts}</td>`:''}<td>${r.lpBonus?'+10':'0'}<br><small>dài ${r.lp}</small></td><td><b>${r.total}</b></td></tr>`).join('');
   const me=res.find(r=>r.pi===ME);
   let detail='';
@@ -3893,8 +3904,8 @@ function botRoomRail(){
   const draw=()=>{ const all=RB.every(x=>x===RB[0])?RB[0]:''; const nm=cleanName($('#pname').value)||'Bạn';
     const COL=['#C9962C','#3C7A5E','#2F6FA8','#9C4A3C','#6B4B9A'];
     const av=(n,i)=>zAv(n)||`<span class="av" style="background:${COL[i%COL.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase())}</span>`;
-    const ppl=`<div class="lb-p me">${av(nm,0)}<b>${esc(nm)}</b><em>Bạn</em></div>`
-      + RB.map((l,i)=>`<div class="lb-p">${av(BOT_NAMES[i],i+1)}<b>${esc(BOT_NAMES[i])}${zTag()}</b><em>${esc(RLT(l))}</em></div>`).join('');
+    const ppl=`<div class="lb-p me">${pFace({name:nm,uid:ACC().uid,av:(window.PBG&&PBG.prof&&PBG.prof.avatar)||''},30,PLAYER_COLORS[0].hex)}<b>${esc(nm)}</b><em>Bạn</em></div>`
+      + RB.map((l,i)=>`<div class="lb-p">${pFace({name:BOT_NAMES[i],isBot:true},30,PLAYER_COLORS[(i+1)%PLAYER_COLORS.length].hex)}<b>${esc(BOT_NAMES[i])}${zTag()}</b><em>${esc(RLT(l))}</em></div>`).join('');
     ov.innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-labelledby="brr-h">
       <div class="lb-hero"><img class="lb-cover" src="assets/art-wide.jpg" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-back aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -3924,7 +3935,7 @@ function botRoomRail(){
   ov.onkeydown=e=>{ if(e.key==='Escape') close(); };
 }
 function startLocal(){
-  SFX.init(); leaveRoom(); const seats=[{name:myName()}].concat(RB.map((lv,i)=>({name:BOT_NAMES[i], bot:true, lvl:lv})));
+  SFX.init(); leaveRoom(); const AC0=ACC(); const seats=[{name:myName(),uid:AC0.uid,av:(window.PBG&&PBG.prof&&PBG.prof.avatar)||undefined}].concat(RB.map((lv,i)=>({name:BOT_NAMES[i], bot:true, lvl:lv})));
   resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
 }
 function askJoin(prefill){

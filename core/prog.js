@@ -1309,12 +1309,12 @@
      - Người chơi máy / khách: không có Rank. */
   (function(){
     const TTL=300000, C={}, Q={}, E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const css=document.createElement('style'); css.textContent='.pcw{position:relative;display:inline-flex;flex:none;vertical-align:middle;line-height:0;cursor:default}.pcw[data-u]:not([data-u=""]){cursor:pointer}.pcw>.av{margin:0}.pcw .pcb{position:absolute;right:-4px;bottom:-4px;width:46%;min-width:13px;max-width:22px;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #0009);pointer-events:none}.pcw .pcb[hidden]{display:none}.pcs{display:inline-flex;vertical-align:middle;margin-right:5px;line-height:0}.pcs.s .av{width:18px;height:18px;min-width:18px;font-size:10px;line-height:18px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.pcs.m .av{width:26px;height:26px;min-width:26px;font-size:13px;line-height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.pcs .pcb{width:11px;min-width:11px;right:-4px;bottom:-4px}.pcs.m .pcb{width:15px;min-width:15px}.pcw .av.im{overflow:hidden}.pcw .av.im img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}';
+    const css=document.createElement('style'); css.textContent='.pcw{position:relative;display:inline-flex;flex:none;vertical-align:middle;line-height:0;cursor:default}.pcw[data-u]:not([data-u=""]){cursor:pointer}.pcw>.av{margin:0}.pcw .pcb{position:absolute;right:-4px;bottom:-4px;width:46%;min-width:13px;max-width:22px;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #0009);pointer-events:none}.pcw .pcb[hidden]{display:none}.pcw[style*="--pcr"]>.av.im{outline:2px solid var(--pcr);outline-offset:-2px}.pcf{position:relative;display:inline-block;flex:none;width:var(--pcs,32px);height:var(--pcs,32px);line-height:0;vertical-align:middle;border-radius:50%}.pcf-i{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;background:#E9DEC6}.pcf-t{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;font:800 calc(var(--pcs,32px)*.44)/1 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;background:var(--pcr,#6b4a14);overflow:hidden}.pcf-t.pcf-e{font-size:calc(var(--pcs,32px)*.56);background:#F3E7CD;color:#5A3806}.pcf.pcf-r{outline:2px solid var(--pcr);outline-offset:-2px}.pcf>.pcb{right:-2px;bottom:-2px;width:44%;min-width:11px}.pcs{display:inline-flex;vertical-align:middle;margin-right:5px;line-height:0}.pcs.s .av{width:18px;height:18px;min-width:18px;font-size:10px;line-height:18px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.pcs.m .av{width:26px;height:26px;min-width:26px;font-size:13px;line-height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.pcs .pcb{width:11px;min-width:11px;right:-4px;bottom:-4px}.pcs.m .pcb{width:15px;min-width:15px}.pcw .av.im{overflow:hidden}.pcw .av.im img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}';
     document.head.appendChild(css);
     function me(){ return P.user&&P.user.uid; }
     function tierOf(prog){ try{ return rtier(prog||{}); }catch(e){ return null; } }
     function paint(uid){ document.querySelectorAll('.pcw[data-u="'+uid+'"]').forEach(w=>{ const v=C[uid]&&C[uid].v; if(!v) return; const b=w.querySelector('.pcb'); if(b&&v.tier){ b.src=v.tier.badge; b.alt=v.tier.full; b.hidden=false; w.title=(v.name||'')+' · '+v.tier.full; }
-      const im=w.querySelector('.av.im img'); const u=window.PBGav&&PBGav(v.av); if(u&&im&&im.getAttribute('src')!==u) im.src=u; else if(u&&!im){ const a=w.querySelector('.av'); if(a){ a.classList.add('im'); a.innerHTML='<img src="'+E(u)+'" alt="">'; } } }); }
+      const im=w.querySelector('.av.im img')||w.querySelector('img.pcf-i'); const u=window.PBGav&&PBGav(v.av); if(u&&im&&im.getAttribute('src')!==u) im.src=u; else if(u&&!im){ const a=w.querySelector('.av'); if(a){ a.classList.add('im'); a.innerHTML='<img src="'+E(u)+'" alt="">'; } } }); }
     function get(uid){ if(!uid) return null; const c=C[uid]; if(uid===me()&&P.prof){ const v={name:P.prof.name,av:P.prof.avatar,tier:tierOf(G())}; C[uid]={t:Date.now(),v}; return v; }
       if(c&&Date.now()-c.t<TTL) return c.v; if(c&&c.v&&!Q[uid]) load(uid); else if(!c) load(uid); return c?c.v:null; }
     function load(uid){ if(Q[uid]||!P.db) return; Q[uid]=1; P.db.collection('users').doc(uid).get().then(d=>{ const x=d.exists?d.data():{}; C[uid]={t:Date.now(),v:{name:x.name,av:x.avatar,tier:x.prog?tierOf(x.prog):null}}; }).catch(()=>{ C[uid]=C[uid]||{t:Date.now()-TTL+30000,v:{}}; }).then(()=>{ delete Q[uid]; paint(uid); try{ window.dispatchEvent(new CustomEvent('pbg-pc',{detail:uid})); }catch(e){} }); }
@@ -1323,8 +1323,30 @@
       const letter=o.letter||('<span class="av" style="background:'+E(o.bg||'#6b4a14')+'">'+E(name.charAt(0).toUpperCase())+'</span>');
       let a; if(!seat.bot&&u) a='<span class="av im"><img src="'+E(u)+'" alt="" loading="lazy" decoding="async">'+(o.over||'')+'</span>'; else if(!seat.bot&&avr&&!/^https?:|^a:/.test(avr)) a='<span class="av em">'+E(avr)+(o.over||'')+'</span>'; else a=letter;
       const t=v&&v.tier, hid=t?'':' hidden';
-      return '<span class="pcw"'+(uid?' data-u="'+E(uid)+'"':'')+(t?' title="'+E(name)+' · '+E(t.full)+'"':'')+'>'+a+(uid?'<img class="pcb" src="'+(t?E(t.badge):'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'" alt="'+(t?E(t.full):'')+'"'+hid+'>':'')+'</span>'; }
+      return '<span class="pcw"'+((o.bg&&o.ring!==false)?' style="--pcr:'+E(o.bg)+'"':'')+(uid?' data-u="'+E(uid)+'"':'')+(t?' title="'+E(name)+' · '+E(t.full)+'"':'')+'>'+a+(uid?'<img class="pcb" src="'+(t?E(t.badge):'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'" alt="'+(t?E(t.full):'')+'"'+hid+'>':'')+'</span>'; }
     document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('.pcw[data-u]'); if(!w||!w.dataset.u||!P.profile) return; const v=C[w.dataset.u]&&C[w.dataset.u].v||{}; P.profile(w.dataset.u,{name:v.name,av:v.av}); },true);
-    P.pc={chip,get,rank:uid=>{ const v=get(uid); return v&&v.tier||null; },paint,short:t=>t?t.full:''};
+    /* ===== face(): khối danh tính DÙNG CHUNG cho mọi game =====
+       seat {name,bot,ai,uid,av}; o {size, color (viền màu quân cờ), rank:false, cls}
+       - ô vuông cố định theo o.size → đổi lượt / đổi điểm không xô bố cục
+       - người chơi: avatar TÀI KHOẢN thật + huy hiệu Rank thật, bấm vào mở hồ sơ công khai
+       - người chơi máy: avatar cung hoàng đạo dùng chung (window.PBGbot), KHÔNG có huy hiệu Rank */
+    const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    function face(seat,o){ o=o||{}; seat=seat||{};
+      const uid=(!seat.bot&&seat.uid)||'', v=uid?get(uid):null, nm=seat.name||(v&&v.name)||'?';
+      const sz=+o.size||32, stl='--pcs:'+sz+'px'+(o.color?';--pcr:'+E(o.color):'');
+      let inner=null;
+      if(seat.bot){ const Z=window.PBGbot, u=(Z&&!seat.ai&&Z.url)?Z.url(nm):''; inner=u?'<img class="pcf-i" src="'+E(u)+'" alt="" decoding="async">':null; }
+      else { const avr=(v&&v.av)||seat.av||'', u=window.PBGav&&PBGav(avr);
+        if(u) inner='<img class="pcf-i" src="'+E(u)+'" alt="" loading="lazy" decoding="async">';
+        else if(avr&&!/^https?:|^a:/.test(avr)) inner='<span class="pcf-t pcf-e">'+E(avr)+'</span>'; }
+      if(!inner) inner='<span class="pcf-t">'+E(String(nm).replace(/^(Máy|Bot)\s+/i,'').charAt(0).toUpperCase()||'?')+'</span>';
+      const t=(!seat.bot&&o.rank!==false&&v&&v.tier)||null;
+      const bdg=(seat.bot||o.rank===false)?'':'<img class="pcb" src="'+(t?E(t.badge):BLANK)+'" alt=""'+(t?'':' hidden')+'>';
+      return '<span class="pcf pcw'+(o.color?' pcf-r':'')+(o.cls?' '+E(o.cls):'')+'" style="'+stl+'"'+(uid?' data-u="'+E(uid)+'"':'')+' title="'+E(nm+(t?' · '+t.full:''))+'">'+inner+bdg+'</span>'; }
+
+    /* đổi avatar / tên tài khoản → cập nhật ngay mọi avatar của mình đang hiện, không vẽ lại bàn chơi */
+    try{ if(P.saveProf&&!P.saveProf._pc){ const o0=P.saveProf; P.saveProf=function(){ const r=o0.apply(this,arguments); Promise.resolve(r).catch(()=>{}).then(()=>{ const u=me(); if(u){ delete C[u]; get(u); paint(u); try{ window.dispatchEvent(new CustomEvent('pbg-pc',{detail:u})); }catch(e){} } }); return r; }; P.saveProf._pc=1; } }catch(e){}
+
+    P.pc={chip,face,get,rank:uid=>{ const v=get(uid); return v&&v.tier||null; },paint,short:t=>t?t.full:''};
   })();
 })();

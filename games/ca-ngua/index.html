@@ -62,6 +62,8 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 .cn-wide #cn-main{display:grid;grid-template-columns:var(--col,180px) auto var(--col,180px);justify-content:center;align-items:center;column-gap:8px}
 .cn-wide .cn-pls{flex-direction:column;align-items:stretch;margin:0;max-width:none}
 .cn-wide .cn-pl{flex-wrap:wrap;row-gap:2px}.cn-wide .cn-pl span{flex-basis:100%;padding-left:20px}
+/* avatar người chơi là <span> nên bị luật trên kéo rộng cả hàng — giữ đúng ô tròn cố định */
+.cn-pl .pcf{flex:none!important;flex-basis:auto!important;padding-left:0!important;width:var(--pcs,22px)!important;height:var(--pcs,22px)!important}
 .cn-wide .cn-ctl{flex-direction:column;width:auto!important;margin:0!important;padding:12px 8px!important}.cn-wide .cn-ctl .bv-hint{text-align:center}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px auto 6px;max-width:900px}
 .cn-pl{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.92);border:2px solid rgba(255,255,255,.9);color:#1d2a44;font-size:13.5px;box-shadow:0 3px 8px rgba(20,60,120,.18);position:relative}

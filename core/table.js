@@ -256,6 +256,9 @@ const Table = (()=>{
   .tb-pc.me{border-color:var(--v-or);background:#FFF5EA}
   .tb-pc .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--v-line);overflow:hidden}
   .tb-pc .av.em{background:#E7F1FC;font-size:19px}.tb-pc .av img{width:100%;height:100%;object-fit:cover}
+  /* avatar dạng ảnh luôn vừa đúng ô .av của từng game — không tự to ra làm xô bố cục */
+  .av.im{overflow:hidden;border-radius:50%}
+  .av.im>img{width:100%!important;height:100%!important;display:block;object-fit:cover;border-radius:50%}
   .tb-pc .nm{flex:1;min-width:0;display:flex;flex-direction:column}.tb-pc .nm b{color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-pc .nm i{font-size:11.5px;color:var(--v-slate);font-style:normal}
   .tb-pc .ac{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .tb-pc .tag{font-size:12px;padding:3px 8px;border-radius:8px;background:#fff;color:var(--v-slate);white-space:nowrap;border:1px solid var(--v-line)}.tb-pc .tag.me{background:var(--v-or);color:#fff;font-weight:700;border-color:var(--v-or)}.tb-pc .tag.fr{color:#1FAE6A}
@@ -593,11 +596,13 @@ const Table = (()=>{
     b._st=same?st:0;
     if(same){ const nm=b.querySelector('.hr-main'); if(nm&&st) nm.scrollTop=st; if(wy&&window.scrollY!==wy) window.scrollTo(0,wy); } }
   /* chip nhỏ (avatar tài khoản + huy hiệu Rank) cho các game có khung người chơi riêng; người máy / khách → chuỗi rỗng, giữ nguyên giao diện cũ */
-  function chip(i,size){ const P=window.PBG, st=S&&S.seats&&S.seats[i]; if(st&&st.bot&&!st.ai){ const z=botAv(st.name,{nt:1}); return z?'<span class="pcs '+(size||'s')+'">'+z+'</span>':''; } if(!P||!P.pc||!st||st.bot||!st.uid) return ''; return '<span class="pcs '+(size||'s')+'">'+P.pc.chip(st,{bg:COLORS[i%COLORS.length]})+'</span>'; }
+  /* ghế i kèm tài khoản: ghế của chính mình mà chưa có uid (ván chơi với máy, ván cũ, chơi lại…) thì lấy tài khoản đang đăng nhập */
+  function seatAcc(i){ const st=S&&S.seats&&S.seats[i]; if(!st||st.bot) return st; if(!st.uid&&i===ME){ const A=acct(); if(A.uid) return Object.assign({},st,{uid:A.uid,av:A.av||st.av}); } return st; }
+  function chip(i,size){ const P=window.PBG, st=seatAcc(i); if(st&&st.bot&&!st.ai){ const z=botAv(st.name,{nt:1}); return z?'<span class="pcs '+(size||'s')+'">'+z+'</span>':''; } if(!P||!P.pc||!st||st.bot||!st.uid) return ''; return '<span class="pcs '+(size||'s')+'">'+P.pc.chip(st,{bg:COLORS[i%COLORS.length]})+'</span>'; }
   /* avatar cung hoàng đạo của ghế máy (theo TÊN ghế nên cố định suốt trận, kể cả khi kết nối lại) */
   function botAv(name,o){ const Z=ZB(); return (Z&&Z.av(name,o))||''; }
   function avatar(name,i){ const letter=`<span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((name||'?').charAt(0).toUpperCase())}</span>`;
-    const P=window.PBG, st=S&&S.seats&&S.seats[i]; if(st&&st.bot&&!st.ai&&st.name===name){ const z=botAv(name); if(z) return z; }
+    const P=window.PBG, st=seatAcc(i); if(st&&st.bot&&!st.ai&&st.name===name){ const z=botAv(name); if(z) return z; }
     if(!P||!P.pc||!st||st.name!==name||st.bot||!st.uid) return letter;
     return P.pc.chip(st,{letter,bg:COLORS[i%COLORS.length]}); }
 
@@ -719,7 +724,7 @@ const Table = (()=>{
       $$('#tb-box [data-bl]').forEach(sl=>sl.onchange=()=>{ MB[+sl.dataset.bl]=sl.value; ls.set('bg-diff',sl.value); save(); draw(); });
       if(CFG.setup) CFG.setup.bind($('#tb-box'),MB.length+1,draw);
       $('#br-back').onclick=()=>menu();
-      $('#br-go').onclick=()=>{ optSave('l'); save(); SFX.init(); startGame([{name:myName(),pid:PID}].concat(botSeats(MB)), 'local'); };
+      $('#br-go').onclick=()=>{ optSave('l'); save(); SFX.init(); { const A9=acct(); startGame([{name:myName(),pid:PID,uid:A9.uid||undefined,av:A9.av||undefined}].concat(botSeats(MB)), 'local'); } };
     };
     draw();
   }
@@ -988,10 +993,20 @@ const Table = (()=>{
         let k=0; while(k<g.length){ let j=k+1; while(j<g.length && cmp(g[k],g[j])===0) j++; const sub=g.slice(k,j); next.push(sub); if(sub.length>1) again=true; k=j; } });
       grp=next; if(!again) break; }
     return {order:grp.flat(), rolls:R}; }
+  /* nhiều game tự dựng lại S.seats và bỏ mất uid/av — gắn lại để avatar tài khoản dùng chung hiện đúng.
+     Chỉ thêm 2 trường hiển thị, KHÔNG đụng luật chơi hay dữ liệu ván. */
+  function keepAcc(S, seats){ try{ if(!S||!Array.isArray(S.seats)) return S;
+      S.seats.forEach((st,i)=>{ if(!st||st.bot) return;
+        let src=null;
+        if(st.pid) src=seats.find(x=>x&&!x.bot&&x.pid&&String(x.pid)===String(st.pid));
+        if(!src&&st.peer) src=seats.find(x=>x&&!x.bot&&x.peer&&x.peer===st.peer);
+        if(!src&&seats[i]&&!seats[i].bot&&seats[i].name===st.name) src=seats[i];
+        if(!src) src=seats.find(x=>x&&!x.bot&&x.name===st.name);
+        if(src){ if(!st.uid&&src.uid) st.uid=src.uid; if(!st.av&&src.av) st.av=src.av; } }); }catch(e){} return S; }
   function newGameDice(seats, t, prev){
-    if (!CFG.diceOrder) return CFG.newGame(seats, t, prev);
+    if (!CFG.diceOrder) return keepAcc(CFG.newGame(seats, t, prev), seats);
     const R=rollOrder(seats.length); const ordered=R.order.map(i=>seats[i]);
-    const S=CFG.newGame(ordered, t, prev);
+    const S=keepAcc(CFG.newGame(ordered, t, prev), ordered);
     if (typeof S.turn==='number') S.turn=0; if ('first' in S) S.first=0;
     if (Array.isArray(S.log) && typeof S.log[0]==='string' && /đi trước/.test(S.log[0])) S.log[0]=S.log[0].replace(/—\s*[^—]*đi trước\./,'— '+ordered[0].name+' đi trước.');
     S.ordDice={id:t+'-'+Math.random().toString(36).slice(2,7), rows:R.order.map(i=>({name:seats[i].name, color:seats[i].color||'', r:R.rolls[i]}))};
@@ -1180,6 +1195,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     box.innerHTML=its.map(b=>`<button class="tbtn nv-ad" type="button" data-nvt="${esc(b.title)}"><span class="nv-ic">${b.innerHTML}</span><span class="nv-lb">${esc(b.title.split('·')[0].trim())}</span></button>`).join(''); }
   function navH(){ try{ const t=document.querySelector('.tb-top'); if(!t) return; const set=()=>{ const h=Math.round(t.getBoundingClientRect().height); if(h!==navH._h){ const first=navH._h==null; navH._h=h; document.documentElement.style.setProperty('--nv-h',h+'px'); /* thanh đổi chiều cao (vd xuống 2 hàng): báo cho game tự tính lại bố cục */ clearTimeout(navH._t); navH._t=setTimeout(()=>{ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },first?250:60); } }; set(); if(!navH._ro&&window.ResizeObserver){ navH._ro=new ResizeObserver(set); navH._ro.observe(t); } }catch(e){} }
   const shortNm=n=>{ const t=String(n||'').replace(/^(Máy|Bot)\s+/i,''); return t||n; };
+  try{ window.addEventListener('pbg-pc',()=>{ try{ if(S&&document.body.classList.contains('ingame')) orderBar(); }catch(e){} }); }catch(e){}
   function orderBar(){ try{ navCss(); navTidy(); navLegacy(); navH();
     const el=document.getElementById('nv-ord'); if(!el) return;
     const off=CFG.order===false||(CFG.order==null&&NV_OFF[CFG.id]);
@@ -1188,6 +1204,8 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     let act=[]; if(S.phase!=='over'){ try{ act=(CFG.whoActs?CFG.whoActs(S):[])||[]; }catch(e){} }
     const actNames=act.map(i=>S.seats&&S.seats[i]&&S.seats[i].name), meName=S.seats&&S.seats[ME]&&S.seats[ME].name;
     const multi=act.length>=2, n=rows.length, many=n>=6; const zb={}; { const Z=ZB(); if(Z&&S.seats) S.seats.forEach(p=>{ if(p&&p.bot&&!p.ai&&Z.is(p.name)) zb[p.name]=Z.img(p.name,''); }); }
+    /* người chơi thật: hiện avatar tài khoản trong cùng ô tròn 18px, không làm thanh cao thêm */
+    const PP=window.PBG; if(PP&&PP.pc&&window.PBGav&&S.seats) S.seats.forEach((p,si)=>{ if(!p||p.bot||zb[p.name]) return; const sa=seatAcc(si); if(!sa||!sa.uid) return; const v=PP.pc.get(sa.uid), u=PBGav((v&&v.av)||sa.av); if(u) zb[p.name]='<img src="'+esc(u)+'" alt="" decoding="async">'; });
     const html=rows.map((x,k)=>{ const on=S.ordDice?actNames.includes(x.name):act.includes(k); const isAI=!!(S.seats&&S.seats.some(p=>p&&p.bot&&p.ai&&p.name===x.name)); return `<span class="nv-o${on?' nv-on':''}${x.name===meName?' nv-me':''}${isAI?' nv-ai':''}" title="${esc(x.name)}">${zb[x.name]?`<b class="nv-z">${zb[x.name]}</b>`:`<b>${k+1}</b>`}<span><i class="nv-f">${esc(x.name)}</i><i class="nv-s">${esc(shortNm(x.name))}</i></span></span>`; }).join('');
     const key=(multi?'m':'s')+n+html;
     if(el._k!==key){ el._k=key; el.className='nv-ord'+(multi?' multi':'')+(many?' many':'')+(n===5?' five':''); el.style.setProperty('--nv-cols',Math.ceil(n/2)); el.innerHTML=html; }
