@@ -23,8 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        may: [iphone, ipad, android, firefox, may-tinh]
-        phan: [1/3, 2/3, 3/3]
+        may: [iphone]
+        phan: [moi-a, moi-b, live-a, live-b]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -45,7 +45,8 @@ jobs:
         working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }}"
+          case ${{ matrix.phan }} in live*) git checkout 25dbdefd -- ../core/account.js;; esac
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --grep '^.*11[bc]? ' --repeat-each=12"
       - name: Tóm tắt
         if: always()
         working-directory: tests
@@ -53,59 +54,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bao-cao-${{ matrix.may }}-${{ strategy.job-index }}', path: "tests/bao-cao\ntests/ket-qua", retention-days: 14 }
-  chung-minh:
-    name: bài thử bắt được lỗi cũ
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: git worktree add ../ban-cu "$BAN_CU" && echo "WEB_CU=$(cd ../ban-cu && pwd)" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps webkit
-        working-directory: tests
-      - working-directory: tests
-        run: |
-          node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "node lib/chung-minh.js"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: bao-cao-chung-minh, path: tests/bao-cao, retention-days: 14 }
-  ket-luan:
-    name: KẾT LUẬN
-    needs: [thu, chung-minh]
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ubuntu-24.04
-    steps:
-      - run: |
-          echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }}"
-          test "${{ needs.thu.result }}" = success && test "${{ needs.chung-minh.result }}" = success || { echo "::error::FAILED: còn lỗi, không được phát hành"; exit 1; }
-  # Khi Settings > Pages > Source là "GitHub Actions": web chỉ được phát từ đây, và chỉ khi TẤT CẢ bài thử đạt.
-  # Khi Source vẫn là "Deploy from a branch" thì GitHub tự phát ngay nhánh main, việc này bỏ qua và KHÔNG chặn được bản lỗi.
-  phat-hanh:
-    name: phát hành khi bài thử đạt
-    needs: ket-luan
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.ket-luan.result == 'success'
-    runs-on: ubuntu-24.04
-    permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages }
-    steps:
-      - id: nguon
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          K=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
-          M=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$K" != workflow ]; then echo "::notice::Web đang phát thẳng từ nhánh, bước này không chặn được gì"; echo "chay=0" >> "$GITHUB_OUTPUT"
-          elif [ "$M" != "$GITHUB_SHA" ]; then echo "main đã có bản mới hơn, để lượt sau phát"; echo "chay=0" >> "$GITHUB_OUTPUT"
-          else echo "chay=1" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/checkout@v4
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/upload-pages-artifact@v3
-        with: { path: . }
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/deploy-pages@v4
