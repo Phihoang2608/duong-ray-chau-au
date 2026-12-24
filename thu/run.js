@@ -32,7 +32,7 @@ async function step(st){ const m=/^(?:([A-Z*])\.)?(\w+):?(.*)$/.exec(st.trim());
     else if(c==='mark'){ const e=$(u,a); if(e){ e.__mk=1; } }
     else if(c==='same'){ const e=$(u,a); log.push(u+' '+a+' giữ nguyên nút: '+!!(e&&e.__mk)); }
     else if(c==='measure') measure(u);
-    else if(c==='still'){ const D0=D(u), t0=performance.now(); let n=0; const mo=new (W(u).MutationObserver)(L=>{ L.forEach(x=>{ const t=x.target.nodeType===1?x.target:x.target.parentElement; if(t&&t.closest('#tb-box,#lobby,#menu')) n++; }); }); mo.observe(D0.body,{childList:true,subtree:true,characterData:true,attributes:true}); await wait(+a||5000); mo.disconnect(); log.push(u+' đứng yên '+a+'ms: '+n+' thay đổi'); }
+    else if(c==='still'){ const D0=D(u), t0=performance.now(); let n=0; const mo=new (W(u).MutationObserver)(L=>{ L.forEach(x=>{ const t=x.target.nodeType===1?x.target:x.target.parentElement; if(t&&t.closest('#tb-box,#lobby,#menu,#lroom')) n++; }); }); mo.observe(D0.body,{childList:true,subtree:true,characterData:true,attributes:true}); await wait(+a||5000); mo.disconnect(); log.push(u+' đứng yên '+a+'ms: '+n+' thay đổi'); }
   } }
 /* chồng lớp + bị cắt + cuộn toàn trang */
 function measure(u){ const d=D(u), w=W(u), de=d.documentElement, VW=w.innerWidth, VH=w.innerHeight; const R=[];
