@@ -3652,7 +3652,7 @@ function netRoom(){
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
   PBGroom.theme('rung-tranh-ba', {bg: '#333324', bg2: '#56573e'});
   PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'assets/art-wide.jpg',
-    top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'on' : o ? 'busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
+    top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? 'Phe ' + FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
     note: !mine ? 'Chạm một phe để chọn' : host ? (!ready ? 'Chờ mọi người chọn phe' : n < 2 ? 'Cần thêm 1 người hoặc máy để bắt đầu' : '') : hp ? 'Chờ ' + clN(hp.p.nm) + ' bắt đầu ván' : 'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
