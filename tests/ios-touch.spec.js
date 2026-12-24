@@ -11,8 +11,8 @@ test('đóng khung đăng nhập, sau đó tự đăng nhập: không bị đẩ
   const tk = await C.taoTK('Doi Y'); await veNha(page); await cham(page, the(page, 'da-quy').locator('.g-cover')); await cham(page, '#pbg-login .close'); await expect(page.locator('#pbg-login.open')).toHaveCount(0); await page.evaluate(() => PBG.login()); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await ngu(1500); expect(page.url()).toContain('index.html'); });
 
 test('đã đăng nhập: chạm ảnh, tên, Tạo phòng, Chơi với máy, Luật đều chạy đúng một lần @loi-cu', async ({ page }) => {
-  const tk = await C.taoTK('Cham Nut'); await C.dangNhap(page, tk, '/index.html'); let n = 0; page.on('framenavigated', f => { if (f === page.mainFrame() && /games\//.test(f.url())) n++; });
-  for (const [chon, dich] of [[c => c.locator('.g-cover'), 'ảnh'], [c => c.locator('h3'), 'tên'], [c => c.locator('[data-do=create]'), 'Tạo phòng']]) { await veNha(page); n = 0; await cham(page, chon(the(page, 'tien-len'))); await expect.poll(() => page.url(), { timeout: 20000, message: 'chạm vào ' + dich + ' phải mở game' }).toMatch(/games\/tien-len\//); await C.daVao(page, tk.uid); expect(n).toBeLessThanOrEqual(2); }
+  const tk = await C.taoTK('Cham Nut'); await C.dangNhap(page, tk, '/index.html'); let n = 0; page.on('domcontentloaded', () => { if (/games\//.test(page.url())) n++; });
+  for (const [chon, dich] of [[c => c.locator('.g-cover'), 'ảnh'], [c => c.locator('h3'), 'tên'], [c => c.locator('[data-do=create]'), 'Tạo phòng']]) { await veNha(page); n = 0; await cham(page, chon(the(page, 'tien-len'))); await expect.poll(() => page.url(), { timeout: 20000, message: 'chạm vào ' + dich + ' phải mở game' }).toMatch(/games\/tien-len\//); await C.daVao(page, tk.uid); expect(n, 'trang game chỉ mở một lần').toBe(1); }
   await veNha(page); await cham(page, the(page, 'tien-len').locator('.g-more')); await cham(page, '#gMenu [data-do=local]'); await page.waitForURL(/games\/tien-len\//); await C.daVao(page, tk.uid);
   await veNha(page); const tim = the(page, 'tien-len').locator('.g-heart'); await cham(page, tim); await ngu(500); expect(page.url()).toContain('index.html'); });
 

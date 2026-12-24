@@ -230,7 +230,7 @@ body #top .chip.fp.open .cx{display:flex !important}
 #rot i{font-style:normal;font-size:84px;display:block;animation:rotph 2.4s ease-in-out infinite}
 @keyframes rotph{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* điện thoại dọc: vẫn cho xem menu và đặt phòng, chỉ chắn khi đã vào ván */
-@media (orientation:portrait) and (max-width:900px){#rot{display:flex}body.wroom #rot,body:has(#menu .lb) #rot,body:has(#menu .hp) #rot{display:none!important}}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}body.inmenu #rot,body.wroom #rot,body:has(#menu .lb) #rot,body:has(#menu .hp) #rot{display:none!important}}
 
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;font-size:15px}.cgrid button span{font-size:26px;line-height:1}
 .abx{background:#16200f;border:2px solid var(--gold);border-radius:14px;padding:16px 20px;max-width:420px;text-align:center}
