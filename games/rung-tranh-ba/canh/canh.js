@@ -157,30 +157,41 @@ vec2 iw = instanceMatrix[3].xz; vW = iw; { float ph = iw.x * .21 + iw.y * .17, k
   const n2 = (x, z) => .5 + .5 * Math.sin(x * .083 + Math.sin(z * .061) * 1.7) * Math.cos(z * .071 + 1.3);
   const treeCol = (t, c) => { const k = n2(t.x, t.z), v = .84 + Rr() * .26; if (Rr() < .035) return c.setRGB(1.75 * v, 1.12 * v, .55 * v); return c.setRGB((.80 + k * .42) * v, (.92 + k * .12) * v, (.98 - k * .22) * v); };
   const oak = [treeGeo(0, 3, mobile ? 11 : 22), treeGeo(0, 3, 0)], pine = [treeGeo(1, 8, mobile ? 9 : 16), treeGeo(1, 8, 0)];
-  // Mask once in world space. No changes to the hit map or seeded gameplay.
-  function openGround(t){
-    const margin = 1.2 + Math.min(2, t.r);
-    if (clearings.some(c => Math.hypot(t.x-c.x,t.z-c.z) < c.R + margin)) return true;
-    if (keeps.some(k => Math.hypot(t.x-k.x,t.z-k.z) < 7.2)) return true;
-    return roads.some(([a,b]) => {
-      const u=clearings[a], v=clearings[b], dx=v.x-u.x, dz=v.z-u.z;
-      const f=Math.max(0,Math.min(1,((t.x-u.x)*dx+(t.z-u.z)*dz)/(dx*dx+dz*dz)));
-      return Math.hypot(t.x-u.x-f*dx,t.z-u.z-f*dz)<margin;
-    });
+  /* RỪNG THƯA kiểu sa bàn: giữ rừng dày ở rìa, giữa bản đồ chỉ còn những cụm cây tự nhiên.
+     Lọc một lần theo toạ độ (không đổi luật, không đổi vùng bấm). Cây nằm phía trước (phía camera, +z)
+     của khu đất / đường đi bị lọc rộng hơn vì tán cây chiếu lên trên màn hình. */
+  const TS = {oak: .78, pine: .74};                                   // cây thấp và tán nhỏ hơn ~30%
+  const segD = (x, z, u, v) => { const dx = v.x - u.x, dz = v.z - u.z, f = Math.max(0, Math.min(1, ((x - u.x) * dx + (z - u.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - u.x - f * dx, z - u.z - f * dz); };
+  const playX = 64, playZ = 52, inPlay = t => Math.abs(t.x) < playX && Math.abs(t.z) < playZ;
+  const featD = (x, z) => { let d = 1e9; for (const c of clearings) d = Math.min(d, Math.hypot(x - c.x, z - c.z) - c.R); for (const k of keeps) d = Math.min(d, Math.hypot(x - k.x, z - k.z) - 8); for (const [a, b] of roads) d = Math.min(d, segD(x, z, clearings[a], clearings[b]) - 1.6); return d; };
+  // trường cụm: nhiễu mượt -> cây mọc thành từng đám, không rải lấm tấm
+  const clump = (x, z) => .5 + .25 * Math.sin(x * .19 + Math.sin(z * .13) * 2.1) * Math.cos(z * .17 - Math.sin(x * .11) * 1.7) + .25 * Math.sin((x + z) * .071 + 1.3) * Math.cos((x - z) * .09);
+  const fr = (x, z) => { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); };
+  function keepTree(t, s){
+    const h = 2.9 * t.r * s, crown = .95 * t.r * s;
+    if (featD(t.x, t.z) < 1.1 + crown) return false;                               // không đứng trên đường, khu đất, pháo đài
+    if (featD(t.x, t.z - h * .62) < crown * .7) return false;                      // ngọn cây chiếu lên màn không che khu đất / đường
+    if (!inPlay(t)) return clump(t.x, t.z) > .25;
+    return clump(t.x, t.z) > .42 && fr(t.x, t.z) < .85;                              // giữa bản đồ chỉ còn ~40% cây, gom thành cụm
   }
-  function grove(list = []){
-    return list.filter(t=>{
-      if(openGround(t)) return false;
-      const hash=Math.sin(t.x*12.9898+t.z*78.233)*43758.5453;
-      return hash-Math.floor(hash) < (Math.abs(t.x)<62 && Math.abs(t.z)<50 ? .44 : .83);
-    });
-  }
-  const trees = [inst(oak[0], leafM, grove(by[0]), {col: treeCol, tilt: .1, s: .82, dy: -.05}), inst(pine[0], leafM, grove(by[1]), {col: (t, c) => { const v = .82 + Rr() * .3; return c.setRGB(v, v, v); }, tilt: .06, s: .80, dy: -.05})];
+  const grove = (list = [], s = 1) => list.filter(t => keepTree(t, s));
+  /* rừng rìa: thêm những đám rừng dày ở quanh mép sa bàn (tránh sông, đường, khu đất) để bản đồ có khung xanh, giữa thì thoáng */
+  const rvAt = (x, z) => { const f = (A, v) => { let a = 0, b = A.length - 1; while (b - a > 1){ const m = (a + b) >> 1; if (A[m] <= v) a = m; else b = m; } return a; }; return B.RV[f(B.Z, z) * B.nx + f(B.X, x)] / 16 - 4; };
+  const rim = [[], []]; { const R = rng(7), G = 3.7;
+    for (let x = -96; x < 96; x += G) for (let z = -80; z < 80; z += G){
+      const jx = x + (R() - .5) * G * .9, jz = z + (R() - .5) * G * .9, r = 1.05 + R() * .9, rr = R(), kind = R() < .42 ? 1 : 0, s = kind ? TS.pine : TS.oak, h = 2.9 * r * s, cr = .95 * r * s;
+      const edge = Math.max(Math.abs(jx) / playX, Math.abs(jz) / playZ);
+      if (edge < .78 || featD(jx, jz) < 6 + cr || featD(jx, jz - h * .62) < 3 || rvAt(jx, jz) < 2.2) continue;
+      const e = Math.min(1, (edge - .78) * 1.4); if (clump(jx, jz) < .5 - e * .3 || rr > .5 + Math.min(.45, (edge - .78) * 1.2)) continue;
+      rim[kind].push({x: jx, z: jz, r});
+    } }
+  const trees = [inst(oak[0], leafM, grove(by[0], TS.oak).concat(rim[0]), {col: treeCol, tilt: .1, s: TS.oak, dy: -.05}), inst(pine[0], leafM, grove(by[1], TS.pine).concat(rim[1]), {col: (t, c) => { const v = .82 + Rr() * .3; return c.setRGB(v, v, v); }, tilt: .06, s: TS.pine, dy: -.05})];
+  if (typeof window !== 'undefined') window.__treeN = [by[0].length + by[1].length, (trees[0] ? trees[0].count : 0) + (trees[1] ? trees[1].count : 0)];
   const green = (t, c) => { const v = .8 + Rr() * .4; return c.setRGB(v * (.85 + n2(t.x, t.z) * .4), v, v * .9); };
   const small = [
     inst(tuft(1, 7, .85, 0x3b6a2c, 0x8fb552), propM, by[10], {col: green}), inst(flower(0xf4efe0), propM, by[11]), inst(flower(0xd98ab0), propM, by[12]),
     inst(tuft(3, 6, 1.7, 0x4a6f35, 0xa9b86a, .16, .06), propM, by[14], {col: green}), inst(tuft(4, 9, .75, 0x2f5f2c, 0x6f9f48, .85, .13), propM, by[19], {col: green})];
-  const bush = inst(treeGeo(0, 12, mobile ? 6 : 10).translate(0, -1.05, 0), leafM, grove(by[15]), {col: treeCol, s: .8});
+  const bush = inst(treeGeo(0, 12, mobile ? 6 : 10).translate(0, -1.05, 0), leafM, (by[15] || []).filter(t => featD(t.x, t.z) > .6), {col: treeCol, s: .7});
   inst(rock(3), solidM, (by[13] || []).filter((_, i) => i % 2), {dy: -.08, tilt: .3}); inst(rock(8), solidM, (by[13] || []).filter((_, i) => !(i % 2)), {dy: -.08, tilt: .3});
   inst(logG(), solidM, by[16], {flat: 1}); inst(stumpG(), solidM, by[17], {flat: 1}); inst(mushG(), solidM, by[18], {flat: 1});
 
