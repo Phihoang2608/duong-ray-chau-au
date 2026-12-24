@@ -42,6 +42,7 @@ function measure(u){ const d=D(u), w=W(u), de=d.documentElement, VW=w.innerWidth
   const nm=e=>(e.id?'#'+e.id:'.'+String(e.className).split(' ')[0])+'“'+(e.textContent||'').trim().slice(0,14)+'”';
   for(let i=0;i<els.length;i++) for(let j=i+1;j<els.length;j++){ const a=els[i],b=els[j]; if(a.e.contains(b.e)||b.e.contains(a.e)) continue; const x=Math.min(a.b.r,b.b.r)-Math.max(a.b.l,b.b.l), y=Math.min(a.b.b,b.b.b)-Math.max(a.b.t,b.b.t); if(x>3&&y>3) R.push(nm(a.e)+' ✖ '+nm(b.e)); }
   els.forEach(o=>{ const b=o.e.getBoundingClientRect(); if(b.left<-1||b.right>VW+1) R.push('tràn ngang '+nm(o.e)); });
+  d.querySelectorAll('.wr-cd,.wr button,.wr select,.wr-note,.wr-nm b i,.wr-ln').forEach(e=>{ if(vis(e)&&e.scrollWidth>e.clientWidth+1&&!e.closest('.wr-ownb')) R.push('chữ bị cắt '+nm(e)); });
   /* nút chính phải bấm được */
   ['#l-start,.wr-go','[data-lt="chat"]','#tb-home','#tb-menubtn'].forEach(s=>{ const e=d.querySelector(s); if(!e||!vis(e)) return; const b=e.getBoundingClientRect(), t=d.elementFromPoint(b.left+b.width/2,b.top+b.height/2); if(!(t&&(e.contains(t)||t.contains(e)))) R.push('bị che: '+s+' bởi '+(t?nm(t):'ngoài màn')); if(b.bottom>VH+1) R.push('dưới màn: '+s); });
   const L=d.querySelector('.wr-list'); log.push(`${u} ${VW}x${VH} cuộnTrang=${Math.max(de.scrollHeight,d.body.scrollHeight)-de.clientHeight}/${de.scrollWidth-de.clientWidth}`+(L?` ds=${L.clientHeight}/${L.scrollHeight}`:'')+` lỗiJS=${(w.__err||[]).length} ${R.length?'LỖI '+[...new Set(R)].join(' | '):'SẠCH'}`); }
