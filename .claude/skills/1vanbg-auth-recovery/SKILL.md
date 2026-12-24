@@ -42,6 +42,7 @@ Dùng cùng skill `1vanbg-stability` (chống giật, chống che, chống tràn
 4. Cờ `busy/waiting/locked` phải có hạn hoặc nằm trong `finally`.
 5. Không vẽ lại bàn chơi khi không có gì đổi (vẽ lại đúng lúc đang chạm là mất cú chạm).
 6. Việc làm sau khi đăng nhập: nhớ ĐÍCH ĐẾN (mã game, link), không nhớ phần tử DOM.
+7. Trang sắp tự tải lại hoặc chuyển đi thì phải giữ màn chờ tới lúc trang mới lên. Không mở khóa rồi mới tải lại: máy chậm thì người chơi chạm vào trang sắp bị thay và mất cú chạm (bài 11b, 11c).
 
 ## Quy tắc quay lại web
 `wake()` trong account.js, room.js: chạy khi `visibilitychange`, `pageshow`, `online`. Chỉ kiểm tra và nối lại phần bị đứt. Không tải lại trang theo focus, không thêm listener/timer/kết nối mỗi lần quay lại, rời phòng phải gỡ hết listener. Ván đang chơi giữ nguyên.

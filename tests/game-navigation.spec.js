@@ -20,4 +20,14 @@ test('11 mở link mời khi chưa đăng nhập: đăng nhập xong vào đúng
   const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx); const k = C.nghe(await ctx.newPage()); await k.goto('/v/#tien-len-' + ma); await k.waitForURL(/games\/tien-len\/.*#p-/i); await C.dienDangNhap(k, khach); await C.daVao(k, khach.uid); await ngu(1200); await C.daVao(k, khach.uid); expect(k.url().toUpperCase()).toContain('#P-' + ma); await expect(k.locator('#j-code')).toHaveValue(new RegExp(ma, 'i')); await cham(k, '#j-go');
   await expect(k.locator('.tb-lobby')).toBeVisible({ timeout: 25000 }); await expect(page.locator('.tb-lobby')).toContainText('Khach Moi', { timeout: 25000 }); await expect(k.locator('.tb-lobby')).toContainText('Chu Phong'); await ctx.close(); });
 
+/* Đăng nhập xong web tự tải lại một lần. Mạng chậm thì trang cũ còn nằm đó vài giây: chạm vào nó là mất cú chạm */
+const theoCham = async (page, treo) => { let lan = 0; await page.route(/\/games\/tien-len\/(#.*)?$/, async r => { if (r.request().resourceType() === 'document' && ++lan === 2) await ngu(treo); await r.continue().catch(() => {}); }); };
+test.describe(() => { test.use({ serviceWorkers: 'block' });
+test('11b mạng chậm, chạm "Vào phòng" ngay khi vừa đăng nhập xong: cú chạm không bị mất @loi-cu', async ({ page }) => {
+  const tk = await C.taoTK('Cham Som'); await theoCham(page, 4000); await page.goto('/games/tien-len/#p-ZZ9Q'); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await cham(page, '#j-go'); await ngu(6000);
+  await expect(page.locator('#j-go')).toHaveCount(0); expect(await page.evaluate(() => PBG.user.uid)).toBe(tk.uid); await expect(page.locator('body')).toContainText('ZZ9Q'); });
+test('11c đăng nhập xong mà trang tải lại bị treo: quá 12 giây vẫn vào được game, không kẹt ở màn chờ', async ({ page }) => {
+  const tk = await C.taoTK('Tai Lai Treo'); await theoCham(page, 60_000); await page.goto('/games/tien-len/#p-ZZ9Q'); await C.dienDangNhap(page, tk); await expect(page.locator('#pbg-gate')).toBeVisible(); await C.daVao(page, tk.uid); await cham(page, '#j-go'); await expect(page.locator('#j-go')).toHaveCount(0); });
+});
+
 test('link tạo phòng (#mk-) khi chưa đăng nhập: đăng nhập xong vẫn tạo đúng mã phòng @loi-cu', async ({ page }) => { const tk = await C.taoTK('Tao Phong'); await page.goto('/games/tien-len/#mk-AB2C'); await ngu(1500); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await ngu(5000); /* trang tự tải lại một lần sau khi đăng nhập */ await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 15000 }); await expect(page.locator('.tb-lobby')).toContainText('AB2C'); const d = await page.evaluate(() => __tbDiag()); expect(d.MODE).toBe('host'); expect(d.PID).toMatch(/^a/); });
