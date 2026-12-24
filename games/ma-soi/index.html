@@ -46,6 +46,7 @@
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
+<script src="../../core/bots.js?v=1"></script>
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
@@ -59,7 +60,6 @@
 <script>
 Table.init({ rulesUrl:'luat.html', teaserPoster:'assets/cover.jpg?v=1', id:'ma-soi', prefix:'ms', title:'Ma Sói', tagline:'Ban đêm Sói cắn người, ban ngày cả làng tìm ra Sói. Quản trò tự động',
   minPlayers:5, maxPlayers:12, botOptions:[4,5,6,7,8,9,10,11], defaultBots:6, botDelay:600, difficulty:true,
-  botNames:['Máy An','Máy Bình','Máy Chi','Máy Dũng','Máy Én','Máy Phát','Máy Giang','Máy Hà','Máy Khoa','Máy Lan','Máy Minh'],
   newGame:WW.newGame, apply:WW.apply, tick:WW.tick, whoActs:WW.whoActs, botAction:WW.botAction, timeoutAction:WW.timeoutAction,
   setup:WWSET, render:WWUI.render, tickView:WWUI.tickView,
   rules:`<p><b>Mục tiêu:</b> Dân làng phải loại hết Ma Sói. Ma Sói phải cắn dần cho đến khi số Sói bằng hoặc hơn số người còn lại. Kẻ Chán Đời thắng một mình nếu bị treo cổ. Cặp đôi khác phe do Thần Tình Yêu ghép thắng khi chỉ còn hai người họ sống sót.</p>

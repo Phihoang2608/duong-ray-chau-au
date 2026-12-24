@@ -96,6 +96,7 @@ html:root body:not(.ingame):not(:has(.lb)) header.tb-top :is(h1,.code,.code b){
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
+<script src="../../core/bots.js?v=1"></script>
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
@@ -1655,7 +1656,7 @@ html body.ingame #dq .dq-footer .dq-actions:has([data-a=review]){grid-template-c
 html body.ingame #dq .dq-footer .dq-note{height:var(--dq-strip)!important;line-height:var(--dq-strip)!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;width:100%}
 html body.ingame #dq .dq-footer .dq-note :is(span,svg){line-height:1!important;vertical-align:middle!important}
 html body.ingame #dq .dq-footer .dq-note svg{max-height:calc(var(--dq-strip) - 6px)!important;width:auto}
-/* thông báo nổi ("Máy An lấy …") hiện đè đúng lên dòng thông báo, không chiếm thêm dòng nào */
+/* thông báo nổi ("Sư Tử lấy …") hiện đè đúng lên dòng thông báo, không chiếm thêm dòng nào */
 html body.ingame #tb-toast{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(2px + var(--dq-safe))!important;height:var(--dq-strip)!important;transform:none!important;margin:0!important;padding:0!important}
 html body.ingame #tb-toast>div{height:var(--dq-strip)!important;line-height:var(--dq-strip)!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
 html body.ingame #dq .dq-footer .dq-note,html body.ingame #tb-toast>div{font-size:13.5px!important}

@@ -13,6 +13,7 @@ KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (heade
 
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
+- Tên + avatar người chơi máy dùng CHUNG ở `core/bots.js` (`window.PBGbot`): 12 cung hoàng đạo, ảnh cố định trong `core/img/zodiac/*.webp`, nhãn BOT nhỏ, xáo ngẫu nhiên mỗi phòng và không trùng. Không đặt tên máy riêng trong từng game, không thêm chữ "Máy" trước tên.
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.
 - Sau khi sửa: tăng `const V` trong `sw.js` (+1), `git pull --rebase origin main`, rồi `git push origin main` và `git push -f origin main:gh-pages`.
 - Online qua Firebase (Auth/Firestore) + MQTT. KHÔNG làm mất dữ liệu tài khoản/xu/rank/bạn bè; không đổi công thức rank/tiền/nhiệm vụ trừ khi được yêu cầu; đổi security rules phải hỏi chủ web.

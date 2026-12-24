@@ -86,7 +86,7 @@ const XQUI=(()=>{
     const p=S.seats[seat]||{name:'?'}, run=S.phase==='play'&&S.turn===seat;
     const caps=seat===0?S.cr:S.cb, mine=seat===0?S.cr:S.cb, other=seat===0?S.cb:S.cr;
     const sum=s=>[...s].reduce((a,c)=>a+(VAL[kindOf(c)]||0),0), adv=Math.round(sum(mine)-sum(other));
-    return `<span class="chav">${A.avatar(p.name,seat)}</span><div class="chnm"><b>${A.esc(p.name)}${p.bot?' (Máy)':''}</b><small>${seat===0?'Quân Đỏ':'Quân Đen'}${run?' · đến lượt':''}</small></div>
+    return `<span class="chav">${A.avatar(p.name,seat)}</span><div class="chnm"><b>${A.esc(p.name)}</b><small>${seat===0?'Quân Đỏ':'Quân Đen'}${run?' · đến lượt':''}</small></div>
       <div class="chcap">${capHTML(caps)}${adv>0?`<span class="chadv">+${adv}</span>`:''}</div>${S.clk?`<div class="chclk${run?' run':''}" data-seat="${seat}">--:--</div>`:''}`; }
   const fmt=ms=>{ ms=Math.max(0,ms); const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   function tickView(S,ME,api){ if(!S||!S.clk) return; document.querySelectorAll('.chclk').forEach(el=>{ const seat=+el.dataset.seat, run=S.phase==='play'&&S.turn===seat&&S.turnAt;

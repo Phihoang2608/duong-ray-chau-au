@@ -227,8 +227,12 @@ const Oval = (()=>{
   function plate(o){
     const cls=['ov-plate', o.turn?'turn':'', o.me?'me':'', o.out?'out':'', o.cls||''].join(' ');
     const tm=o.tmr!=null?`<span class="ov-tm tmr ${o.tmr<=10?'hot':''}" data-ovtm>${o.tmr}</span>`:'';
-    return `<div class="${cls}">${o.dealer?'<span class="ov-d">D</span>':''}<div class="ov-av">${o.av||''}${tm}</div>
-      <div class="ov-tx"><div class="ov-n">${E(o.name)}${o.me?' <small>(bạn)</small>':o.bot&&!/^máy\s/i.test(o.name||'')?' <small>máy</small>':''}${o.badge||''}</div>
+    /* ghế máy: avatar cung hoàng đạo (core/bots.js) + nhãn BOT nhỏ cạnh tên, không thêm chữ "máy" */
+    const ZB=window.PBGbot, zb=!o.me&&!!ZB&&(ZB.has(o.av)||(!!o.bot&&ZB.is(o.name)));
+    /* nhãn BOT nằm ngay trên avatar (không chiếm bề ngang) để tên không bị cắt trên điện thoại */
+    const av=o.av||'';
+    return `<div class="${cls}">${o.dealer?'<span class="ov-d">D</span>':''}<div class="ov-av">${av}${tm}</div>
+      <div class="ov-tx"><div class="ov-n">${E(o.name)}${o.me?' <small>(bạn)</small>':zb?'':o.bot&&!/^máy\s/i.test(o.name||'')?' <small>máy</small>':''}${o.badge||''}</div>
       ${o.l2!=null?`<div class="ov-l2">${o.l2}</div>`:''}${o.l3!=null?`<div class="ov-l3">${o.l3}</div>`:''}</div></div>`;
   }
   /* cột phải: Điểm / Lịch sử / Chat */

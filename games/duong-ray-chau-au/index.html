@@ -2052,6 +2052,7 @@ html body.picking #tkPick .mbtns button{height:42px!important;min-height:0!impor
 <script>window.STANDALONE=true;</script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
+<script src="../../core/bots.js?v=1"></script>
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
 <script>
@@ -2078,7 +2079,14 @@ const PLAYER_COLORS = [
   {hex:'#f24b4b',name:'Đỏ'},{hex:'#7fd3ff',name:'Xanh nhạt'},{hex:'#86e08f',name:'Xanh lá nhạt'},
   {hex:'#ffb36b',name:'Cam nhạt'},{hex:'#ff9bd2',name:'Hồng nhạt'}
 ];
-const BOT_NAMES = ['Bot An','Bot Bình','Bot Chi','Bot Dũng'];
+/* Tên + avatar máy dùng chung toàn web: 12 cung hoàng đạo (core/bots.js). Xáo lại mỗi lần mở phòng
+   nên trong một phòng không trùng nhau; tên đi theo ghế trong trạng thái ván nên giữ nguyên suốt trận
+   và khi kết nối lại. */
+const ZB = () => window.PBGbot || null;
+let BOT_NAMES = (ZB() ? ZB().shuffle() : ['Bot 1','Bot 2','Bot 3','Bot 4']).slice(0, 4);
+function newBotNames(){ const Z = ZB(); if (Z) BOT_NAMES = Z.shuffle().slice(0, 4); }
+const zAv = (n, cls) => { const Z = ZB(); return Z ? Z.av(n, {cls: cls || '', nt: 1}) : ''; };
+const zTag = () => { const Z = ZB(); return Z ? Z.tag : ''; };
 const START_TRAINS = 45;
 
 /* ----- Bản đồ: [tên, kinh độ, vĩ độ, dx nhãn, dy nhãn, căn] ----- */
@@ -3067,13 +3075,14 @@ function tkPathRoutes(a,b){
 /* ----- Bảng bên ----- */
 const MN_ICO={car:'<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="7.5" rx="1.8" fill="currentColor"/><circle cx="5" cy="13" r="1.6" fill="currentColor"/><circle cx="11" cy="13" r="1.6" fill="currentColor"/></svg>',card:'<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="1.5" width="9" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'};
 function chipLoco(color){ return `<svg viewBox="0 0 60 60" class="chiploco"><g transform="translate(0,-2)">${locoSVG(color, shade(color,-.3))}</g></svg>`; }
+try{ const Z=ZB(); if(Z&&Z.watch) Z.watch(()=>(typeof G!=='undefined'&&G&&G.players)?G.players.map(p=>({name:p.name,bot:!!p.isBot})):null); }catch(e){}
 function renderPlayers(){
   const html = G.players.map((p,i)=>{
     const online = NET.mode!=='local' && !p.isBot ? (NET.isPresent(p.peer) ? '<span class="on" title="Đang online">●</span>' : '<span class="off" title="Mất kết nối">●</span>') : '';
     if (UIS.prevScores[i]!=null && p.score>UIS.prevScores[i] && G.phase==='play'){ if(UIS.holdSc[i]==null){ UIS.holdSc[i]=UIS.prevScores[i]; setTimeout(()=>releaseScore(i),TRAIN_RUN_MS+2600); } }
     const bump = false;
     return `<div class="pchip ${G.cur===i&&G.phase==='play'?'active':''} ${i===ME?'mine':''}" data-p="${i}" style="--pc:${p.color}">
-      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${(window.PBG&&PBG.pc&&p.uid&&!p.isBot)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':''}${esc(p.name)}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
+      ${chipLoco(p.color)}<div class="pinfo"><span class="pname">${online}${p.isBot?('<span class="pcs s">'+(zAv(p.name)||'')+'</span>'):((window.PBG&&PBG.pc&&p.uid)?'<span class="pcs s">'+PBG.pc.chip({name:p.name,uid:p.uid},{bg:p.color})+'</span>':'')}${esc(p.name)}</span><span class="pstats"><span title="Số toa tàu còn lại">${MN_ICO.car}${p.trains}</span><span title="Số lá bài trên tay">${MN_ICO.card}${handCount(p)}</span></span></div><b class="sc ${bump?'bump':''}" title="Điểm">${UIS.holdSc[i]!=null?UIS.holdSc[i]:p.score}</b></div>`; }).join('');
   $('#players').innerHTML=html;
   const gains=G.players.map((p,i)=>UIS.prevScores[i]!=null ? p.score-UIS.prevScores[i] : 0);
   UIS.prevScores=G.players.map(p=>p.score);
@@ -3876,14 +3885,15 @@ function askLeave(){
 function goMenu(){ refreshResume(); MUSIC.stop(); clearTimeout(UIS.botT); hideModal(); $('#lobby').classList.add('hidden'); $('#menu').classList.remove('hidden'); }
 /* Phòng riêng chơi với máy: chọn số máy, độ khó rồi mới bắt đầu */
 function botRoomRail(){
+  newBotNames();
   const save=()=>{ try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} };
   let ov=document.getElementById('brr-ov'); if(!ov){ ov=document.createElement('div'); ov.id='brr-ov'; document.body.appendChild(ov); }
   const close=()=>{ ov.classList.remove('open'); ov.innerHTML=''; };
   const draw=()=>{ const all=RB.every(x=>x===RB[0])?RB[0]:''; const nm=cleanName($('#pname').value)||'Bạn';
     const COL=['#C9962C','#3C7A5E','#2F6FA8','#9C4A3C','#6B4B9A'];
-    const av=(n,i)=>`<span class="av" style="background:${COL[i%COL.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase())}</span>`;
+    const av=(n,i)=>zAv(n)||`<span class="av" style="background:${COL[i%COL.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase())}</span>`;
     const ppl=`<div class="lb-p me">${av(nm,0)}<b>${esc(nm)}</b><em>Bạn</em></div>`
-      + RB.map((l,i)=>`<div class="lb-p">${av(BOT_NAMES[i],i+1)}<b>${esc(BOT_NAMES[i])}</b><em>${esc(RLT(l))}</em></div>`).join('');
+      + RB.map((l,i)=>`<div class="lb-p">${av(BOT_NAMES[i],i+1)}<b>${esc(BOT_NAMES[i])}${zTag()}</b><em>${esc(RLT(l))}</em></div>`).join('');
     ov.innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-labelledby="brr-h">
       <div class="lb-hero"><img class="lb-cover" src="assets/art-wide.jpg" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-back aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>

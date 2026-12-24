@@ -87,7 +87,7 @@ const GOUI=(()=>{
   const stoneIcon=c=>`<svg class="gico" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="url(#${c===0?'gblk':'gwht'})" stroke="${c===0?'#000':'#8f8e84'}"/></svg>`;
   function cardHTML(S,seat,api){
     const p=S.seats[seat]||{name:'?'}, run=S.phase==='play'&&S.turn===seat;
-    return `<span class="gav">${api.avatar(p.name,seat)}</span><div class="gnm"><b>${api.esc(p.name)}${p.bot?' (Máy)':''}</b><small>${seat===0?'Quân Đen':'Quân Trắng'}${seat===1?` · komi +${S.komi}`:''}${run?' · đến lượt':''}</small></div>
+    return `<span class="gav">${api.avatar(p.name,seat)}</span><div class="gnm"><b>${api.esc(p.name)}</b><small>${seat===0?'Quân Đen':'Quân Trắng'}${seat===1?` · komi +${S.komi}`:''}${run?' · đến lượt':''}</small></div>
       <div class="gcap" title="Số quân đã ăn">${stoneIcon(1-seat)}<b>${S.caps[seat]}</b></div>${S.clk?`<div class="gclk${run?' run':''}" data-seat="${seat}">--:--</div>`:''}`; }
   const fmt=ms=>{ ms=Math.max(0,ms); const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   function tickView(S,ME,api){ if(!S||!S.clk) return; document.querySelectorAll('.gclk').forEach(el=>{ const seat=+el.dataset.seat, run=S.phase==='play'&&S.turn===seat&&S.turnAt;
