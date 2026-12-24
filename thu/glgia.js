@@ -1,0 +1,7 @@
+/* WebGL giả chỉ để thử phòng chờ trong trình duyệt không có đồ hoạ 3D */
+(()=>{ const old=HTMLCanvasElement.prototype.getContext;
+ HTMLCanvasElement.prototype.getContext=function(t,...a){ if(!/webgl/.test(t)) return old.call(this,t,...a); if(this.__gl) return this.__gl; const cv=this, C={}; let n=1;
+  const F={ canvas:cv, drawingBufferWidth:300, drawingBufferHeight:150, getContextAttributes:()=>({alpha:true,antialias:false}), isContextLost:()=>false, getExtension:()=>null, getSupportedExtensions:()=>[], getError:()=>0,
+   getParameter:p=>p===C.VERSION?'WebGL 2.0':p===C.SHADING_LANGUAGE_VERSION?'WebGL GLSL ES 3.00':(p===C.SCISSOR_BOX||p===C.VIEWPORT)?new Int32Array([0,0,300,150]):4096,
+   getShaderPrecisionFormat:()=>({precision:23,rangeMin:127,rangeMax:127}), getProgramParameter:(p,k)=>(k===C.ACTIVE_UNIFORMS||k===C.ACTIVE_ATTRIBUTES||k===C.ACTIVE_UNIFORM_BLOCKS)?0:true, getShaderParameter:()=>true, getShaderInfoLog:()=>'', getProgramInfoLog:()=>'', getShaderSource:()=>'', getAttribLocation:()=>-1, getUniformLocation:()=>null, checkFramebufferStatus:()=>36053, getUniformBlockIndex:()=>0, fenceSync:()=>({}), clientWaitSync:()=>37146 };
+  return this.__gl=new Proxy(F,{get:(o,k)=>{ if(k in o) return o[k]; if(typeof k==='string'&&/^[A-Z0-9_]+$/.test(k)) return C[k]||(o[k]=C[k]=k==='FRAMEBUFFER_COMPLETE'?36053:100000+n++); if(typeof k==='string'&&/^create/.test(k)) return ()=>({}); return ()=>undefined; },has:()=>true}); }; })();
