@@ -16,7 +16,7 @@ console.log('đất',X.length,Z.length,nv,'đỉnh',(X.length-1)*(Z.length-1)*2,
 // ---- cây: rải đều kiểu Poisson
 // chỗ trống quanh khu, đường, cầu, sông, lâu đài; mỗi cây còn phải chừa phần tán che ra phía sau (nhìn từ phía nam ở màn ngang, từ phía đông ở màn dọc)
 const ok1=(x,z,m,p)=>{ for(const c of CL) if(Math.hypot(x-c.x,z-c.z)<c.R+m) return false; if(kdist(x,z)<8.8+m) return false; if(riverS(x,z)<m*.8) return false; return pathDist(x,z)>p+m; };
-const okT=(x,z,m)=>{ for(const p of PADS) if(Math.hypot(x-p.x,z-p.z)<7.4+m) return false; for(const f of FORESTS) if(Math.hypot(x-f.x,z-f.z)<2.6+m) return false; const q=1.9*m+.5; return ok1(x,z,m+1.0,2.1)&&ok1(x,z-q,m*.9,1.7)&&ok1(x-q,z,m*.9,1.7); };
+const okT=(x,z,m)=>{ for(const p of PADS) if(Math.hypot(x-p.x,z-p.z)<7.4+m) return false; for(const f of FORESTS) if(Math.hypot(x-f.px,z-f.pz)<2.6+m) return false; const q=1.9*m+.5; return ok1(x,z,m+1.0,2.1)&&ok1(x,z-q,m*.9,1.7)&&ok1(x-q,z,m*.9,1.7); };
 const T=[]; const grid=new Map(), cell=3, key=(x,z)=>Math.floor(x/cell)+'_'+Math.floor(z/cell);
 const free=(x,z,r)=>{ const q=Math.ceil((r*2+1)/cell); for(let i=-q;i<=q;i++) for(let j=-q;j<=q;j++){ const L=grid.get((Math.floor(x/cell)+i)+'_'+(Math.floor(z/cell)+j)); if(L) for(const t of L){ if(Math.hypot(t.x-x,t.z-z)<(t.r+r)*t.pk) return false; } } return true; };
 const put=t=>{ T.push(t); const k=key(t.x,t.z); (grid.get(k)||grid.set(k,[]).get(k)).push(t); };
