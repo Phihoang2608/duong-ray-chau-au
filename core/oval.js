@@ -199,7 +199,7 @@ const Oval = (()=>{
     .ov-seat.top{transform:translate(-50%,-22px)}.ov-seat.bot{transform:translate(-50%,calc(-100% + 22px))}
   }`;
   let injected=false, cur=null, tab='rows';
-  const OWN=new Set(['bien','xiec','meo','side','ngua','quan','loto','xocdia','lat7','sushi','west','phom','xidach']); // game có bàn riêng: giữ nguyên cách xếp cũ
+  const OWN=new Set(['bien','xiec','meo','side','ngua','quan','loto','xocdia','lat7','sushi','west']); // game có bàn riêng: giữ nguyên cách xếp cũ
   function use(name,opt){
     const t=TH[name]||TH.poker; if(opt&&opt.keepBg) document.body.classList.add('ov-keepbg');
     if(!injected){ injected=true; const st=document.createElement('style'); st.id='ov-css'; st.textContent=CSS; document.head.appendChild(st); }

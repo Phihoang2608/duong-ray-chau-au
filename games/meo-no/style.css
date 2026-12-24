@@ -357,3 +357,12 @@ body.ovt-meo .ov-log{color:var(--mn-slate)}
 @media (max-height:520px) and (orientation:landscape){ #mn .mnact:has(.chips) .inf{display:none} #mn .mnact .lb{font-size:12px} }
 
 body.ovt-meo{--nv-on:var(--mn-or)}
+
+/* điện thoại dọc: hai ô phía dưới thu thành cột hẹp ở hai góc dưới, không che chồng bài giữa bàn */
+@media (max-width:760px) and (orientation:portrait){
+  .mntable .seat.ov-seat.sd{top:84%!important;transform:translate(-50%,-50%)!important}
+  .mntable .seat.ov-seat.sd .ov-plate{flex-direction:column;gap:1px;width:78px;max-width:78px;padding:4px 4px 3px;text-align:center}
+  .mntable .seat.ov-seat.sd .ov-tx{width:100%}.mntable .seat.ov-seat.sd .ov-n small{display:none}
+  .mntable .seat.ov-seat.sd .ov-av,.mntable .seat.ov-seat.sd .ov-av .av{width:28px!important;height:28px!important;font-size:13px!important}
+  .mntable .seat.ov-seat.sd .ov-n{font-size:12px}.mntable .seat.ov-seat.sd .ov-l2{font-size:11px}.mntable .seat.ov-seat.sd .ov-l3{display:none}
+}

@@ -197,7 +197,7 @@ const MNUI=(()=>{
     const opps=order.map((o,j)=>{ const p=S.seats[o], P=Oval.pos(nP,j+1), dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o)), n=S.hand[o].length, top=P.y<50;
       const pl=Oval.plate({av:api.avatar(p.name,o)+(dead?'<i class="skull">💀</i>':''), name:p.name, bot:p.bot, l2:dead?'Đã bị loại':n+' lá trên tay', l3:turn?(S.turns>1?'Đang đi · còn '+S.turns+' lượt':'Đang đi'):(dead?'':'Chờ lượt'), turn, tmr:turn?tleft:null, out:dead});
       const extra=`<span class="fan">${dead?'':Array.from({length:Math.min(5,n)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span>${tg?'<div class="gv">'+(tgt===o?'Đã chọn':'Chọn người này')+'</div>':''}`;
-      return `<div class="seat mo ov-seat ${top?'top':'bot'} ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="left:${P.x}%;top:${P.y}%">${top?pl+extra:extra+pl}</div>`; }).join('')
+      return `<div class="seat mo ov-seat ${top?'top':'bot'} ${P.y>=45?'sd':''} ${turn?'turn':''} ${dead?'dead':''} ${tg?'tg':''} ${tgt===o&&tg?'picked':''}" data-o="${o}" style="left:${P.x}%;top:${P.y}%">${top?pl+extra:extra+pl}</div>`; }).join('')
       + (v>=0&&v<nP ? (()=>{ const P=Oval.pos(nP,0), turn=S.cur===v&&S.phase!=='over'&&S.alive[v];
           return `<div class="seat ov-seat bot memo" style="left:${P.x}%;top:${P.y}%">${Oval.plate({av:api.avatar(me.name,v), name:me.name, me:ME>=0, l2:hand.length+' lá trên tay', l3:turn?(S.turns>1?'Lượt của bạn · còn '+S.turns+' lượt':'Lượt của bạn'):(S.alive[v]?'Chờ lượt':'Đã bị loại'), turn, tmr:turn?tleft:null, out:!S.alive[v]})}</div>`; })() : '');
 
