@@ -36,7 +36,7 @@ export async function prep(ctx, { name = 'Phi', uid = 'u_phi', broker, seed = 0,
     return r.abort(); });
   await ctx.addInitScript(({ name, uid, ls }) => { try { const S = localStorage, D = { __mu: JSON.stringify({ uid, email: uid + '@x.com', displayName: name }), 'bg-name': name, 'pbg-ib': String(Date.now()), 'pbg-beta': 'phi1van', 'pbg-srv-fail': String(Date.now()), ...ls };
     for (const k in D) if (S.getItem(k) === null) S.setItem(k, D[k]); } catch (e) { } }, { name, uid, ls });
-  if (seed) await ctx.addInitScript(`(()=>{let a=${seed};Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()`);
+  if (seed) await ctx.addInitScript(`(()=>{let a=${seed};window.__seed=n=>{a=n};Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()`);
 }
 export function watch(page) { const e = []; page.on('pageerror', x => { const s = String(x.stack || x).split('\n').slice(0, 3).join(' | '); if (!NOISE.test(s)) e.push(s); });
   page.on('console', m => { if (m.type() === 'error' && !NOISE.test(m.text())) e.push('console: ' + m.text().slice(0, 300)); });
@@ -44,14 +44,17 @@ export function watch(page) { const e = []; page.on('pageerror', x => { const s 
 /* Đóng các bảng chào hỏi (đăng nhập, quà ngày…) như người chơi bấm tắt */
 export async function dismiss(page) { await page.evaluate(() => { const b = document.querySelector('#pbg-login.open [data-g]'); if (b) b.click(); document.querySelectorAll('#pbg-gate,#pbg-login,#pj-ov').forEach(e => { e.classList.remove('open'); e.style.display = 'none'; }); }); }
 /* Mở game và vào ván với số máy cho trước ('max' = đông nhất) */
-export async function startGame(page, id, bots = 'max') {
+/* chờ: đồng hồ đang dừng thì cho trôi đúng ms, không thì chờ thật */
+export const tick = async (page, ms) => { if (page.__frozen) await page.clock.runFor(ms); await page.waitForTimeout(page.__frozen ? 60 : ms); };
+export async function startGame(page, id, bots = 'max', { freeze = false } = {}) {
   await page.goto(`/games/${id}/`, { waitUntil: 'domcontentloaded' });
   if (id.startsWith('duong-ray')) {
     await page.waitForFunction(() => window.PBG && document.querySelector('#brr-ov [data-go], #startBtn'), null, { timeout: 20000 }); await page.waitForTimeout(600); await dismiss(page);
     if (!await page.evaluate(() => document.getElementById('brr-ov')?.classList.contains('open'))) await page.locator('#startBtn').click();
     if (bots === 'max') await page.evaluate(() => { const b = [...document.querySelectorAll('#brr-ov [data-bn],#brr-ov [data-n]')].at(-1); b && b.click(); });
-    await page.locator('#brr-ov [data-go]').click(); await page.waitForFunction(() => typeof G !== 'undefined' && G && G.players, null, { timeout: 15000 });
-    await page.evaluate(() => document.getElementById('rotateOk')?.click()); await page.waitForTimeout(700); return;
+    if (freeze) { await page.evaluate(() => window.__seed && __seed(20261225)); await page.clock.pauseAt(new Date('2026-12-25T10:05:00+07:00')); page.__frozen = true; }
+    await page.evaluate(() => document.querySelector('#brr-ov [data-go]').click()); await tick(page, 300); await page.waitForFunction(() => typeof G !== 'undefined' && G && G.players, null, { timeout: 15000, polling: 100 });
+    await page.evaluate(() => document.getElementById('rotateOk')?.click()); await tick(page, 700); return;
   }
   if (id === 'rung-tranh-ba') {
     await page.waitForFunction(() => document.querySelector('[data-m=bot]'), null, { timeout: 60000 }); await dismiss(page);
@@ -62,7 +65,9 @@ export async function startGame(page, id, bots = 'max') {
   await page.waitForSelector('#br-go', { timeout: 20000 }); await page.waitForTimeout(300); await dismiss(page);
   if (bots === 'max') await page.evaluate(() => { const b = [...document.querySelectorAll('#tb-box [data-bn]')].at(-1); b && b.click(); });
   else if (bots != null) await page.evaluate(n => document.querySelector(`#tb-box [data-bn="${n}"]`)?.click(), bots);
-  await page.click('#br-go'); await page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 10000 }); await page.waitForTimeout(500);
+  if (freeze) { /* đặt lại hạt ngẫu nhiên và DỪNG đồng hồ ngay trước khi chia bài: từ đây thời gian chỉ trôi khi bài thử cho trôi, nên lần nào cũng ra đúng một ván */
+    await page.evaluate(() => window.__seed && __seed(20261225)); await page.clock.pauseAt(new Date('2026-12-25T10:05:00+07:00')); page.__frozen = true; }
+  await page.evaluate(() => document.querySelector('#br-go').click()); await page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 10000, polling: 100 }); await tick(page, 500);
 }
 /* Bấm qua các bảng mở màn (đổi phỉnh, xúc xắc chọn lượt, xem vai, chọn nhân vật) như người chơi thật */
 export async function settle(page, ms = 500) {
@@ -72,9 +77,9 @@ export async function settle(page, ms = 500) {
       const p = document.querySelector('[data-pickch]'); if (p) { if (!p.disabled) p.click(); return 1; }
       const b = [...document.querySelectorAll('button,[role=button]')].find(b => vis(b) && b.id !== 'br-go' && /^(bắt đầu chơi|bắt đầu|đã hiểu|tiếp tục|bỏ qua\b.*|10 xu.*)$/i.test(b.textContent.replace(/\s+/g, ' ').trim())); if (b) { b.click(); return 1; }
       const nx = [...document.querySelectorAll('.pbg-toast,#pbg-toast')].some(vis); return nx ? 2 : 0; });
-    if (!hit) { if (i > 1) break; } await page.waitForTimeout(hit === 1 ? 500 : 350);
+    if (!hit) { if (i > 1) break; } await tick(page, hit === 1 ? 500 : 350);
   }
-  await page.waitForTimeout(ms);
+  await tick(page, ms);
 }
 /* SOI BỐ CỤC bằng kích thước thật (getBoundingClientRect) và điểm bấm thật (elementFromPoint).
    Trả về danh sách lỗi đã bỏ phần ngẫu nhiên (tên máy, số) để so được với lần trước. */
@@ -95,7 +100,7 @@ export async function scan(page) {
 /* bảng nổi đang mở (kết quả ván, chọn màu, thông báo lớn...): lớp phủ rộng nằm trên cùng. Khi đó chỉ soi nút TRONG bảng */
     let modal = [...document.querySelectorAll('#tb-modal.show,.modal.show,.bgov')].find(shown) || null;
     if (!modal) for (const [fx, fy] of [[.5, .5], [.3, .5], [.7, .5], [.5, .3], [.5, .75]]) { for (let p = document.elementFromPoint(W * fx, H * fy); p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p), r = p.getBoundingClientRect();
-      if (/fixed|absolute/.test(c.position) && c.zIndex !== 'auto' && +c.zIndex > 0 && !p.querySelector('.tb-top,.ov-stage') && p.id !== 'tb-game' && ((r.width * r.height > W * H * .4 && c.position === 'fixed') || /(^|[\s_-])(res|over|ovl|modal|popup|pop|sheet|rot|dlg)([\s_-]|$)|-ov(\s|$)/i.test(p.className + ' ' + p.id) && r.width * r.height > W * H * .12)) modal = p; } if (modal) break; }
+      if (/fixed|absolute/.test(c.position) && c.zIndex !== 'auto' && +c.zIndex > 0 && !p.querySelector('.tb-top,.ov-stage') && p.id !== 'tb-game' && ((r.width * r.height > W * H * .4 && c.position === 'fixed') || r.width * r.height > W * H * .1 && [...p.querySelectorAll('button')].some(b => /đóng|tiếp|đã hiểu|ván|chọn|huỷ|hủy|để sau|xong|xem|mua/i.test(b.textContent)) && !p.querySelector('#tb-game') && !/seat|plate|hand|panel|side|dock|board/i.test(p.className + ' ' + p.id))) modal = p; } if (modal) break; }
     const btns = [...document.querySelectorAll('button,[role=button],.tbtn,a.btn')].filter(b => shown(b) && getComputedStyle(b).pointerEvents !== 'none' && !b.closest('#pbg-dr,#msr-bub,#tb-dd'));
     for (const b of btns) {
       const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, sc = scroller(b);
@@ -128,13 +133,13 @@ export async function scan(page) {
   });
 }
 /* Lỗi phải còn đó ở hai lần soi cách nhau: loại các lớp phủ thoáng qua */
-export async function scanStable(page) { const a = await scan(page); if (!a.length) return a; await page.waitForTimeout(700); const b = new Set(await scan(page)); return a.filter(x => b.has(x)); }
+export async function scanStable(page) { const a = await scan(page); if (!a.length) return a; await page.waitForTimeout(700); /* đồng hồ dừng nhưng hoạt ảnh CSS vẫn chạy: chờ cho đứng yên */ const b = new Set(await scan(page)); return a.filter(x => b.has(x)); }
 /* Game vẽ 3D nặng: máy thử không có card đồ hoạ nên không tua đồng hồ được, chơi theo thời gian thật */
 export const REAL = new Set(['co-ty-phu', 'rung-tranh-ba', 'duong-mon']);
 export const pass = (page, id, ms) => REAL.has(id) ? page.waitForTimeout(ms / 5) : page.clock.runFor(ms);
 /* Lái tự động: lấy ván đang chạy qua PBG.onState rồi cho "máy" đánh thay ghế của mình bằng đúng đường bấm của người (Table.API.act).
    Trả về số nước đã đi và ván đã hết chưa. Dùng cùng page.clock để tua nhanh. */
-export async function autopilot(page, id) { await page.waitForFunction(() => window.PBG && PBG.onState); await page.evaluate(ns => { if (window.__ap) return; window.__ap = { n: 0, bad: 0 }; const o = PBG.onState; PBG.onState = x => { if (x && x.S) { window.__ap.S = x.S; window.__ap.ME = x.ME; } return o.call(PBG, x); };
+export async function autopilot(page, id) { await page.waitForFunction(() => window.PBG && PBG.onState, null, { polling: 100 }); await page.evaluate(ns => { if (window.__ap) return; window.__ap = { n: 0, bad: 0 }; const o = PBG.onState; PBG.onState = x => { if (x && x.S) { window.__ap.S = x.S; window.__ap.ME = x.ME; } return o.call(PBG, x); };
   window.__apStep = () => { const A = window.__ap, S = A.S, me = A.ME; if (!S || me < 0) return; const L = (0, eval)(ns), t = Date.now(); if (S.diceUntil && t < S.diceUntil) return; if (!(L.whoActs(S) || []).includes(me)) return;
     const was = S.seats[me].bot; S.seats[me].bot = true; let a = null; try { a = L.botAction(S, me, t); } finally { S.seats[me].bot = was; } if (a) Table.API.act(a) ? A.n++ : A.bad++; };
   setInterval(window.__apStep, 500); }, meta(id).ns); }

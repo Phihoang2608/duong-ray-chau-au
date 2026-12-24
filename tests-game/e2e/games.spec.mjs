@@ -1,7 +1,7 @@
 /* E2E mọi game: mở thật, vào ván đông nhất, chơi tới giữa ván (đồng hồ tua nhanh), đổi qua mọi cỡ màn hình, bật tắt toàn màn hình.
    Bố cục so với layout-baseline.json: lỗi MỚI là trượt. Lỗi cũ nằm trong baseline chỉ được bớt đi, không được thêm. */
 import fs from 'node:fs';
-import { test, expect, gameIds, meta, settle, scanStable, autopilot, over, pass, REAL, prep, watch, startGame, Broker, PC, PHONE, LONG } from '../lib/fixtures.mjs';
+import { test, expect, gameIds, meta, settle, scanStable, autopilot, over, pass, tick, REAL, prep, watch, startGame, Broker, PC, PHONE, LONG } from '../lib/fixtures.mjs';
 import { ROOT } from '../lib/games.mjs';
 const F = ROOT + '/tests-game/e2e/layout-baseline.json', BASE = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {}, UPDATE = !!process.env.UPDATE_LAYOUT;
 const only = process.env.GAMES ? process.env.GAMES.split(',') : gameIds();
@@ -14,14 +14,14 @@ for (const id of only) for (const [dev, sizes, opt] of [['may-tinh', PC, {}], ['
     await prep(ctx, { name: LONG, broker: new Broker(), seed: 20261225 });
     const page = await ctx.newPage(), errors = watch(page), found = {};
     if (!REAL.has(id)) await page.clock.install({ time: new Date('2026-12-25T10:00:00+07:00') });
-    await startGame(page, id, 'max'); if (meta(id).table) await autopilot(page, id); await settle(page, 200);
+    await startGame(page, id, 'max', { freeze: !REAL.has(id) }); if (meta(id).table) await autopilot(page, id); await settle(page, 200);
     /* chơi khoảng 1 phút trong ván (tua nhanh) để bàn có nhiều bài, tài nguyên */
     if (id !== 'rung-tranh-ba') for (let i = 0; i < 12; i++) { await pass(page, id, id.startsWith('ch') || id === 'co-vay' || id === 'co-tuong' ? 2000 : 5000); if (i % 3 === 2) await settle(page, 0);
       /* ván ngắn đã xong: mở ván mới để soi bàn đang chơi, không phải bảng kết quả */
       if (await over(page)) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(chơi ván tiếp|chơi tiếp|ván mới|ván tiếp|chơi lại|chơi ván mới)/i.test(b.textContent.trim())); if (b) b.click(); else window.Table && Table.API.rematch(); document.querySelector('#tb-modal')?.classList.remove('show'); }).catch(() => { }); await pass(page, id, 9000); await settle(page, 0); break; } }
     await settle(page, 300);
     for (const [w, h] of sizes) {
-      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(650);
+      await page.setViewportSize({ width: w, height: h }); await tick(page, 650);
       const r = await scanStable(page); if (r.length) found[`${w}x${h}`] = r;
       if (SHOT) await page.screenshot({ path: `${SHOT}/${id}-${w}x${h}.jpg`, type: 'jpeg', quality: 70, scale: 'css' });
     }

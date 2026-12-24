@@ -13,7 +13,7 @@ for (const id of ['trang-chu', ...only]) test(`${id}: trước và sau`, async (
   for (const [w, h, mob] of [[1366, 650, false], [390, 844, true]]) {
     const shot = async (port, tag) => { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, serviceWorkers: 'block', locale: 'vi-VN', baseURL: 'http://localhost:' + port, reducedMotion: 'reduce' });
       await prep(ctx, { broker: new Broker(), seed: 7 }); const page = await ctx.newPage(); if (!REAL.has(id)) await page.clock.install({ time: new Date('2026-12-25T10:00:00+07:00') });
-      if (id === 'trang-chu') { await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); } else { await startGame(page, id, 'max'); await settle(page, 0); }
+      if (id === 'trang-chu') { await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); } else { await startGame(page, id, 'max', { freeze: !REAL.has(id) }); await settle(page, 0); }
       await pass(page, id, 6000); await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}video{visibility:hidden!important}' }); await page.waitForTimeout(500);
       const b = await page.screenshot({ scale: 'css', animations: 'disabled' }); fs.writeFileSync(`${OUT}/${id}-${w}x${h}-${tag}.png`, b); await ctx.close(); return PNG.sync.read(b); };
     const a = await shot(P + 1, 'truoc'), b = await shot(P, 'sau'), d = new PNG({ width: a.width, height: a.height });

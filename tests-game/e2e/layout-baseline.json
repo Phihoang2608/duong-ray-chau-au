@@ -31,17 +31,20 @@
   "360x640": [
    "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.pc.flip)",
    "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
+   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# nút” bởi div.ov-plate)"
+  ],
+  "390x844": [
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.pc.flip)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
+   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# nút” bởi div.ov-plate)",
    "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi span.mid)"
   ],
   "844x390": [
    "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.tag.info)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi span.br)",
    "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi span.mid)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.br)",
    "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
    "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# nút” bởi span.mid)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Bù (# nút)” bởi span.mid)",
    "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi span.mid)"
   ]
  },
@@ -52,15 +55,21 @@
  },
  "bai-tan|may-tinh": {
   "1366x600": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Đã thoát” bởi div.pc.back)",
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “Thoát thứ #” bởi div.pc.back)"
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# lá” bởi div.pc.back)",
+   "de-bai: bài ở div.fan đè bài ở div.fan",
+   "de-bai: bài ở div.fan đè bài ở div.pair"
   ],
   "1366x650": [
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “Thoát thứ #” bởi div.pc.back)"
+   "de-bai: bài ở div.fan đè bài ở div.fan",
+   "de-bai: bài ở div.fan đè bài ở div.pair"
+  ],
+  "1366x768": [
+   "de-bai: bài ở div.fan đè bài ở div.fan"
   ]
  },
  "bang|dien-thoai": {
   "360x640": [
+   "chu-bi-che: div.nm trong div.bgc.brown bị che (vd “BẮN!” bởi div.seat)",
    "chu-bi-che: div.pile.chk trong div.pile.chk bị che (vd “Ô rút thử” bởi div.bgseats.near)",
    "chu-bi-che: div.pile.dis trong div.pile.dis bị che (vd “Chồng bỏ” bởi div.bgseats.near)",
    "chu-bi-che: div.pile.dk trong div.pile.dk bị che (vd “Chồng rút” bởi div.bgseats.near)"
@@ -107,12 +116,12 @@
  },
  "bien-muoi|may-tinh": {
   "1366x600": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# lá · bàn #” bởi div.art)",
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# lá · bàn #” bởi div.bmpiles)",
    "chu-bi-che: div. trong div.ov-tx bị che (vd “#/# điểm” bởi div.bmbody)",
    "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.bmbody)"
   ],
   "1366x650": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# lá · bàn #” bởi div.bmpiles)",
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# lá · bàn #” bởi div.art)",
    "chu-bi-che: div. trong div.ov-tx bị che (vd “#/# điểm” bởi div.bmbody)",
    "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.bmbody)",
    "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.bmbody)"
@@ -124,6 +133,10 @@
  },
  "cat-te|dien-thoai": {
   "360x640": [
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
+  ],
+  "390x844": [
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
   ],
@@ -232,48 +245,75 @@
  },
  "duong-mon|dien-thoai": {
   "360x640": [
+   "cuon-doc: cả trang phải cuộn dọc",
    "ngoai-man-hinh: button.hb “Người # (ở Đầu đường)”"
   ],
   "390x844": [
+   "cuon-doc: cả trang phải cuộn dọc",
    "ngoai-man-hinh: button.hb “Người # (ở Đầu đường)”"
+  ],
+  "844x390": [
+   "chu-bi-che: div.dm-hint trong div.dm-hint bị che (vd “TÊN” bởi div.dd-who)"
+  ]
+ },
+ "duong-mon|may-tinh": {
+  "1280x500": [
+   "bi-che: button.b “Mua úp” bị div.cc.nok che",
+   "bi-che: button.b “Mua” bị div.cc.nok che",
+   "bi-che: button.b “Mua” bị div.cc.okg che"
   ]
  },
  "ganh-xiec|dien-thoai": {
   "360x640": [
    "cuon-doc: cả trang phải cuộn dọc"
+  ],
+  "844x390": [
+   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.ov-plate)",
+   "chu-bi-che: div.own trong #gxarena bị che (vd “của” bởi div.ov-plate)",
+   "chu-bi-che: div.own trong div.own bị che (vd “TÊN” bởi div.ov-plate)",
+   "chu-bi-che: span.tag trong div.hd bị che (vd “# lá” bởi div.ov-n)"
   ]
  },
  "ganh-xiec|may-tinh": {
   "1366x600": [
-   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.fan)"
+   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.gxc.back)",
+   "chu-bi-che: span.tag trong div.hd bị che (vd “# lá” bởi div.fan)"
   ],
   "1366x650": [
-   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.fan)",
-   "chu-bi-che: span.tag trong div.hd bị che (vd “Bộ #” bởi div.fan)"
+   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.gxc.back)",
+   "chu-bi-che: span.tag trong div.hd bị che (vd “# lá” bởi div.fan)"
   ],
   "1366x768": [
-   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.fan)",
+   "chu-bi-che: div.hd trong div.hd bị che (vd “Vòng #/#” bởi div.gxc.back)",
    "chu-bi-che: span.tag trong div.hd bị che (vd “# lá” bởi div.fan)"
   ]
  },
  "lieng|dien-thoai": {
   "844x390": [
+   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.back)",
    "de-bai: bài ở div.cards đè bài ở div.cards"
   ]
  },
  "lieng|may-tinh": {
   "1366x600": [
+   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “TỔNG CƯỢC” bởi div.ov-seat.bv-seat)",
+   "chu-bi-che: div.ov-pot trong div.ov-pot bị che (vd “#” bởi div.pc.back)",
    "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi span.mid)",
+   "chu-bi-che: span.x trong div.ov-pot bị che (vd “· tiền tẩy #” bởi div.pc.back)",
    "de-bai: bài ở div.cards đè bài ở div.cards"
   ],
   "1366x650": [
-   "de-bai: bài ở div.cards đè bài ở div.cards"
+   "de-bai: bài ở div.cards đè bài ở div.cards",
+   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
+  ],
+  "1366x768": [
+   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
   ]
  },
  "ma-soi|dien-thoai": {
   "360x640": [
    "cat-day: phần dưới bàn chơi bị cắt, không cuộn tới được",
-   "chu-bi-che: button.ms-rc trong button.ms-rc bị che (vd “Phe Dân Làng” bởi div.dd-dock)"
+   "chu-bi-che: button.ms-rc trong button.ms-rc bị che (vd “Phe Cặp Đôi” bởi div.dd-dock)"
   ]
  },
  "mau-binh|dien-thoai": {
@@ -292,13 +332,17 @@
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
   ]
  },
+ "meo-no|may-tinh": {
+  "1366x600": [
+   "chu-bi-che: div.pile.drawp trong div.pile.drawp bị che (vd “Chồng rút” bởi div.ov-plate)"
+  ]
+ },
  "nha-doc-tai|dien-thoai": {
   "360x640": [
    "chu-bi-che: div.sh-el trong div.sh-el bị che (vd “# lần liên tiếp: lá luật t” bởi button.dd-dk)",
    "cuon-doc: cả trang phải cuộn dọc"
   ],
   "390x844": [
-   "chu-bi-che: div.dd-pn trong div.dd-pn bị che (vd “Chính phủ được thông qua. ” bởi #ddmic)",
    "cuon-doc: cả trang phải cuộn dọc"
   ],
   "844x390": [
@@ -316,48 +360,68 @@
    "cuon-doc: cả trang phải cuộn dọc"
   ],
   "1366x768": [
-   "cuon-doc: cả trang phải cuộn dọc"
+   "cuon-doc: cả trang phải cuộn dọc",
+   "ngoai-man-hinh: button.sh-vb “Ja! (Đồng ý)”",
+   "ngoai-man-hinh: button.sh-vb “Nein! (Từ chối)”"
   ],
   "1920x1080": [
-   "cuon-doc: cả trang phải cuộn dọc"
+   "cuon-doc: cả trang phải cuộn dọc",
+   "ngoai-man-hinh: button.sh-vb “Ja! (Đồng ý)”",
+   "ngoai-man-hinh: button.sh-vb “Nein! (Từ chối)”"
   ]
  },
  "phom|dien-thoai": {
   "360x640": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.ov-plate)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi span.mid)",
-   "chu-bi-che: div.ov-n trong div.ov-n bị che (vd “(bạn)” bởi div.ov-n)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi img)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.mid)",
-   "chu-bi-che: div.st trong div.center bị che (vd “Hạ bài — ván #” bởi div.ov-plate)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi img)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi span.mid)",
-   "de-bai: bài ở div.grp.r đè bài ở div.grp.r"
+   "chu-bi-che: div.st trong div.center bị che (vd “Chọn # lá để” bởi i)",
+   "chu-bi-che: div.st trong div.st bị che (vd “Đánh” bởi i)"
   ]
  },
- "phom|may-tinh": {
-  "1366x600": [
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “PHỎM · TÁ LẢ · # VÒNG ĐÁNH” bởi img)",
-   "chu-bi-che: div.st trong div.center bị che (vd “Hạ bài — ván #” bởi div.ov-n)"
+ "poker|dien-thoai": {
+  "360x640": [
+   "chu-bi-che: button.tbtn.gold trong div.btns bị che (vd “Tất tay #” bởi div)",
+   "chu-bi-che: button.tbtn.pri trong div.btns bị che (vd “Theo #” bởi div)",
+   "chu-bi-che: div.btns trong div.btns bị che (vd “· cần theo” bởi div)"
   ],
-  "1366x650": [
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “PHỎM · TÁ LẢ · # VÒNG ĐÁNH” bởi img)"
+  "390x844": [
+   "chu-bi-che: button.tbtn trong div.btns bị che (vd “Bỏ bài” bởi div)",
+   "chu-bi-che: button.tbtn.gold trong div.btns bị che (vd “Tất tay #” bởi div)",
+   "chu-bi-che: button.tbtn.pri trong div.btns bị che (vd “Xem (check)” bởi div)"
   ],
-  "1366x768": [
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “PHỎM · TÁ LẢ · # VÒNG ĐÁNH” bởi img)"
+  "844x390": [
+   "chu-bi-che: button.tbtn trong div.btns bị che (vd “Bỏ bài” bởi div)",
+   "chu-bi-che: button.tbtn.gold trong div.btns bị che (vd “Tất tay #” bởi div)",
+   "chu-bi-che: button.tbtn.pri trong div.btns bị che (vd “Xem (check)” bởi div)",
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.ov-n)",
+   "chu-bi-che: div.btns trong div.btns bị che (vd “Phỉnh:” bởi div)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.ov-tag.info)",
+   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.pk-seat bị che (vd “Bỏ bài” bởi span.ov-badge)",
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.pk-seat)",
+   "de-bai: bài ở div.board đè bài ở div.cards.mine",
+   "de-bai: bài ở div.cards đè bài ở div.cards"
   ]
  },
  "poker|may-tinh": {
+  "1280x500": [
+   "chu-bi-che: button.tbtn trong div.btns bị che (vd “Bỏ bài” bởi div)",
+   "chu-bi-che: button.tbtn.gold trong div.btns bị che (vd “Tất tay #” bởi div)",
+   "chu-bi-che: button.tbtn.pri trong div.btns bị che (vd “Theo #” bởi div)"
+  ],
   "1366x600": [
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Trước Flop · chờ TÊN” bởi span.mid)"
+   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Turn · chờ TÊN” bởi span.mid)",
+   "de-bai: bài ở div.board đè bài ở div.cards.mine"
   ],
   "1366x650": [
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Trước Flop · chờ TÊN” bởi span.mid)"
+   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Turn · chờ TÊN” bởi b)"
   ]
  },
  "rung-tranh-ba|dien-thoai": {
   "844x390": [
    "ngoai-man-hinh: button.cd.im “”"
+  ]
+ },
+ "sam-loc|may-tinh": {
+  "1366x650": [
+   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “VÁN #” bởi div.ov-tag.lose)"
   ]
  },
  "side-effects|dien-thoai": {
@@ -368,30 +432,27 @@
   "390x844": [
    "cuon-doc: cả trang phải cuộn dọc",
    "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
-  ],
-  "844x390": [
-   "chu-bi-che: div.sh trong div.sh bị che (vd “TÊN” bởi span.av.zav)"
   ]
  },
  "side-effects|may-tinh": {
-  "1280x500": [
-   "chu-bi-che: div.sh trong div.sh bị che (vd “TÊN” bởi span.av.zav)"
-  ],
   "1366x600": [
    "cuon-doc: cả trang phải cuộn dọc",
    "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
   ],
   "1366x650": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
+   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”",
+   "ngoai-man-hinh: button.sbtn.gold “Chơi lại”"
   ],
   "1366x768": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
+   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”",
+   "ngoai-man-hinh: button.sbtn.gold “Chơi lại”"
   ],
   "1920x1080": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
+   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”",
+   "ngoai-man-hinh: button.sbtn.gold “Chơi lại”"
   ]
  },
  "the-gang|dien-thoai": {
@@ -404,14 +465,14 @@
  },
  "the-gang|may-tinh": {
   "1280x500": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Giữ chip #” bởi rect)",
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “Giữ chip #” bởi svg)",
    "chu-bi-che: div.blab trong div.blab bị che (vd “RIVER” bởi div.ov-n)"
   ],
   "1366x600": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Một đôi” bởi svg)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Thú (hai đôi)” bởi rect)",
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “Một đôi” bởi div.tgcards)",
    "chu-bi-che: div.blab trong div.blab bị che (vd “FLOP” bởi div.ov-seat.tgseat)",
-   "chu-bi-che: div.blab trong div.blab bị che (vd “TURN” bởi div.ov-seat.tgseat)"
+   "chu-bi-che: div.blab trong div.blab bị che (vd “TURN” bởi div.ov-seat.tgseat)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi svg)"
   ],
   "1366x650": [
    "chu-bi-che: div.blab trong div.blab bị che (vd “FLOP” bởi div.ov-seat.tgseat)",
@@ -421,36 +482,21 @@
  "thung-lung|dien-thoai": {
   "360x640": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
+   "ngoai-man-hinh: button. “▦ Bàn #D”",
+   "ngoai-man-hinh: button. “◐ Vừa”",
+   "ngoai-man-hinh: button. “⟲ Góc mặc định”",
+   "ngoai-man-hinh: button. “⤓ Nhìn từ trên”",
+   "ngoai-man-hinh: button.tb.pri “Kết thúc lượt”"
   ],
   "390x844": [
    "cuon-doc: cả trang phải cuộn dọc"
   ],
   "844x390": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
-  ]
- },
- "thung-lung|may-tinh": {
-  "1280x500": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
-  ],
-  "1366x600": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
-  ],
-  "1366x650": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
-  ],
-  "1366x768": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
-  ],
-  "1920x1080": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.tb.dis “Lấy mảnh đất trước”"
+   "ngoai-man-hinh: button. “▦ Bàn #D”",
+   "ngoai-man-hinh: button. “◐ Vừa”",
+   "ngoai-man-hinh: button. “⟲ Góc mặc định”",
+   "ngoai-man-hinh: button. “⤓ Nhìn từ trên”"
   ]
  },
  "thuyen-truong|dien-thoai": {
@@ -462,7 +508,8 @@
   ],
   "844x390": [
    "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.bh “#”"
+   "ngoai-man-hinh: button.bh “#”",
+   "ngoai-man-hinh: button.bh.done “#✓”"
   ]
  },
  "thuyen-truong|may-tinh": {
@@ -491,32 +538,68 @@
   ]
  },
  "tien-len|dien-thoai": {
+  "360x640": [
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
+  ],
   "844x390": [
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
   ]
  },
- "tlmb|may-tinh": {
+ "tlmb|dien-thoai": {
+  "360x640": [
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
+  ],
+  "844x390": [
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
+   "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
+  ]
+ },
+ "xi-dach|dien-thoai": {
+  "360x640": [
+   "chu-bi-che: div.st trong div.center bị che (vd “Lượt của bạn: Rút thêm hay” bởi div.seatbox.ov-lseat)"
+  ],
+  "390x844": [
+   "bi-che: button.tbtn “Dằn” bị div.seatbox.ov-lseat che",
+   "chu-bi-che: button.tbtn trong div.btns bị che (vd “Dằn” bởi div.seatbox.ov-lseat)",
+   "chu-bi-che: div.btns trong div.btns bị che (vd “Bài của bạn:” bởi div.)",
+   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi header.tb-top)",
+   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Quắc (#)” bởi header.tb-top)"
+  ],
+  "844x390": [
+   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh · cược #” bởi div.pc.back)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.chip)",
+   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.chip)",
+   "chu-bi-che: span.chip trong div.betc bị che (vd “#” bởi div.pc.back)",
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
+  ]
+ },
+ "xi-dach|may-tinh": {
+  "1280x500": [
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
+  ],
   "1366x600": [
-   "de-bai: bài ở div.fan đè bài ở div.bv-pile"
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
   ],
   "1366x650": [
-   "de-bai: bài ở div.fan đè bài ở div.bv-pile.in"
+   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “NHÀ CÁI RÚT ĐẾN # · XÌ BÀN” bởi div.pc.back)",
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
+  ],
+  "1366x768": [
+   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
   ]
  },
  "xi-to|dien-thoai": {
   "844x390": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.pc)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.court)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.bv-seat)"
+   "de-bai: bài ở div.cards đè bài ở div.cards"
   ]
  },
  "xi-to|may-tinh": {
-  "1280x500": [
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
+  "1366x600": [
+   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi span.mid)",
+   "de-bai: bài ở div.cards đè bài ở div.cards"
   ],
   "1366x650": [
    "de-bai: bài ở div.cards đè bài ở div.cards"
