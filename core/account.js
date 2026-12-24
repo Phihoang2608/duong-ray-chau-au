@@ -272,6 +272,7 @@
     #pbg-login .box .gbtn{padding:6px!important;font-size:13px!important}
     #pbg-login .box p,#pbg-login .box .or,#pbg-login .box .sw{margin:3px 0!important;font-size:12px!important}
     #pbg-login .box .row{margin:3px 0!important}
+    #pbg-login .box .inapp{padding:5px 10px!important;margin:0 0 4px!important;font-size:12px!important;line-height:1.35!important}
   }
   #pbg-login h3{font-size:27px!important;text-align:center!important;margin:2px 0 2px!important;letter-spacing:-.01em}
   #pbg-login .lead{text-align:center;color:#64728F;font-size:14px;margin:0 0 16px}
