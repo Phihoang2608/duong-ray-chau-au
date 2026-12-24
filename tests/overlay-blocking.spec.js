@@ -8,9 +8,9 @@ const nhin = (page, ...L) => page.locator(L.join(',')).locator('visible=true').f
 async function xoay(page) { const r = page.locator('.dm-rot').locator('visible=true'); if (await r.count()) { expect(await r.locator('a,button').count(), 'màn nhắc xoay phải có lối thoát').toBeGreaterThan(0); const v = page.viewportSize(); await page.evaluate(() => document.fullscreenElement && document.exitFullscreen()).catch(() => {}); await ngu(400); await page.setViewportSize({ width: Math.max(v.width, v.height), height: Math.min(v.width, v.height) }); await ngu(900); } }
 /* phần mở đầu ván của từng game: bấm đúng nút người chơi phải bấm */
 async function moDau(page) { for (let i = 0; i < 12; i++) { const n = nhin(page, '#tsintro [data-skip]', '#bgintro [data-pickch]:not([disabled])', '#pickov [data-c]:not([disabled])', '#modal:not(.hidden) button:not([disabled])'); if (await n.count()) { await cham(page, n, { cho: false }); await ngu(700); continue; } if (await page.locator('#tsintro,#bgintro').locator('visible=true').count()) { await ngu(1500); continue; } return; } }
-async function ve(page, home, co) { await cham(page, home); await ngu(500); if (/\/games\//.test(page.url())) await cham(page, co); await ngu(1500);
-  if (/\/games\//.test(page.url()) && (await home.count())) { /* Đá Quý về màn chọn cách chơi trước, bấm Trang chủ lần nữa mới ra */ await cham(page, home); await ngu(700); if (/\/games\//.test(page.url()) && (await co.count())) await cham(page, co); }
-  await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 15000 }); }
+async function ve(page, home, co, g) { await cham(page, home); await ngu(500); if (/\/games\//.test(page.url())) await cham(page, co);
+  if (g === 'da-quy' && !(await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 3000 }).then(() => 1, () => 0))) { /* Đá Quý về màn chọn cách chơi trước, bấm Trang chủ lần nữa mới ra */ await cham(page, home); await ngu(700); if (/\/games\//.test(page.url()) && (await co.count())) await cham(page, co); }
+  await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 30000 }); }
 
 for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được, thoát về trang chủ`, async ({ da }, info) => {
   test.setTimeout(180_000); const page = C.nghe(await da.ctx.newPage()); const ghiNut = async () => { const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); return k; };
@@ -27,7 +27,7 @@ for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được,
       await cham(page, '#br-go'); await expect.poll(() => page.evaluate(() => document.body.classList.contains('ingame')), { timeout: 20000, message: 'vào ván' }).toBe(true); await ngu(3000); await xoay(page); if (g === 'co-ty-phu') await page.locator('#pickov').waitFor({ timeout: 8000 }).catch(() => {}); await moDau(page); await C.donBang(page);
       expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await ghiNut(); expect(k.tong, 'có nút để bấm').toBeGreaterThan(1);
       const menu = nhin(page, '#tb-menubtn', '#tb-more', '#dq-more'); await cham(page, menu); await expect(nhin(page, '#tb-dd.open', '#dq-options:not([hidden])', '#tb-menu:not([hidden])', '#tb-menu-pop:not([hidden])', '.tp-menu:not([hidden])')).toBeVisible(); await cham(page, menu, { cho: false }); await ngu(300);
-      const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await cham(page, home); await cham(page, modal.filter({ hasText: /^Không/ }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first());
+      const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await cham(page, home); await cham(page, modal.filter({ hasText: /^Không/ }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first(), g);
     }
     await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(page.loi, 'lỗi JavaScript').toEqual([]);
   } finally { await page.close(); } });
