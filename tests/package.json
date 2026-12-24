@@ -7,7 +7,7 @@
     "chung-minh": "node lib/chuan-bi.js && firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore \"node lib/chung-minh.js\""
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1",
+    "@playwright/test": "1.66.1",
     "aedes": "0.51.3",
     "firebase": "10.12.2",
     "firebase-tools": "13.35.1",

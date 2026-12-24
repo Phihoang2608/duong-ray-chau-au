@@ -18,7 +18,7 @@ jobs:
     name: ${{ matrix.may }} ${{ matrix.phan }}
     # PR trong cùng repo đã chạy ở sự kiện push; chỉ chạy thêm cho PR từ repo khác
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -55,7 +55,7 @@ jobs:
   chung-minh:
     name: bài thử bắt được lỗi cũ
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +78,7 @@ jobs:
     name: KẾT LUẬN
     needs: [thu, chung-minh]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - run: |
           echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }}"
@@ -88,7 +88,7 @@ jobs:
     name: chép sang gh-pages
     needs: ket-luan
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.ket-luan.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
