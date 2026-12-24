@@ -229,6 +229,7 @@
 
 § .wr-ownh{flex:none;display:flex;align-items:center;gap:10px;min-height:32px;margin:0 0 8px}§ .wr-ownh>b{font-size:15px;font-weight:700;color:var(--wr-ink)}
 § .wr-ownb{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D8C8AE transparent;--ba:var(--th-acc,#ffd77a)}
+§ .wr-ownb .br-sec{background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)) var(--th-bg2,#3a1219);border-color:transparent}
 § .wr-ownb>label{display:block;margin:0 0 5px;font-size:13px;font-weight:600;color:var(--wr-mut)}
 § .wr-ownb>select{display:block;width:100%;height:42px;margin:0 0 12px;padding:0 12px;border:1px solid var(--wr-line);border-radius:12px;background:var(--wr-card);color:var(--wr-ink);font-size:14px;font-weight:500;box-shadow:none}
 
