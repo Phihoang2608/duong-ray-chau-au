@@ -39,7 +39,8 @@ jobs:
         working-directory: tests
       - name: Cài trình duyệt
         working-directory: tests
-        run: npx playwright install --with-deps ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }}
+        # kho tải có lúc treo: mỗi lần tối đa 3 phút, thử lại 3 lần
+        run: for i in 1 2 3; do timeout 180 npx playwright install --with-deps ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }} && exit 0; sudo pkill apt-get || true; done; exit 1
       - name: Chạy bài thử
         working-directory: tests
         run: |
