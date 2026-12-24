@@ -840,18 +840,17 @@
           <div class="fskf-nx">${nx?`Còn <b>${nx[0]-x.n}</b> ngày lên <b>${nx[4]}</b> · ${rw(nx)}`:'Đã đạt mốc cao nhất — Tri Kỷ vĩnh viễn!'}</div>
         </div>
       </div>`; };
-    // tính % tiến độ trên dải (10 mốc đều nhau 0..100%)
-    const idx = curTier ? FS_MS.findIndex(m=>m[0]===curTier[0]) : -1;
-    let prog;
-    if(idx<0){ prog = topN>0 ? Math.min(11, (topN/2)*11) : 0; }
-    else if(idx===9){ prog = 100; }
-    else { const cd=FS_MS[idx][0], nd=FS_MS[idx+1][0]; prog = idx/9*100 + Math.min(1,(topN-cd)/(nd-cd))*(1/9)*100; }
-    const node=(m,i)=>{ const ok=best>=m[0], now=curTier&&curTier[0]===m[0], left=i/9*100;
-      return `<div class="fsk-node ${ok?'ok':'lk'} ${now?'now':''}" style="left:${left}%">
-        ${fsBdg(m,58,!ok)}
-        <div class="fsk-node-nm">${esc(m[4])}</div>
-        <div class="fsk-node-dy">${m[0]} ngày</div>
-        <div class="fsk-node-rw">+${m[1]}xu · ✦${m[3]}</div>
+    /* (24/12) 10 mốc danh hiệu: mỗi mốc một hàng gọn — huy hiệu nhỏ bên trái, tên + (ngày · xu · ✦) ở giữa, trạng thái bên phải.
+       Không còn đường tiến trình xuyên qua huy hiệu; thay bằng MỘT thanh tổng "đã mở x/10" ở trên.
+       Logic giữ nguyên: mốc "đã mở" khi best (mốc cao nhất từng nhận thưởng với một người bạn bất kỳ) ≥ số ngày của mốc. */
+    const openN=FS_MS.filter(m=>best>=m[0]).length;
+    const IC_OK='<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#2E9B57"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const IC_LK='<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6.4 9V6.8a3.6 3.6 0 0 1 7.2 0V9" fill="none" stroke="#9A7B45" stroke-width="1.8" stroke-linecap="round"/><rect x="4.4" y="9" width="11.2" height="8" rx="2" fill="#C9A866"/><circle cx="10" cy="12.6" r="1.3" fill="#7A5A1E"/></svg>';
+    const node=(m,i)=>{ const ok=best>=m[0], now=curTier&&curTier[0]===m[0];
+      return `<div class="fsm-r ${ok?'ok':'lk'} ${now?'now':''}" title="${esc(m[4])} · ${m[0]} ngày · +${m[1]} xu · +${m[2]} EXP · ✦${m[3]}">
+        ${fsBdg(m,36,false)}
+        <div class="fsm-b"><b>${esc(m[4])}</b><span>${m[0]} ngày · +${m[1]} xu · ✦${m[3]}</span></div>
+        <div class="fsm-s">${ok?IC_OK+'<i>Đã nhận</i>':IC_LK}</div>
       </div>`; };
     return `<div class="fskh">
       <div class="fskh-t"><b>Hành trình Tri Kỷ</b><small>Chơi cùng nhau mỗi ngày — chuỗi lớn dần, tình bạn lên bậc</small></div>
@@ -869,15 +868,10 @@
       <div class="fsks-h">Bạn bè đang cùng chuỗi (${A.filter(x=>x.n>0).length})</div>
       ${A.length?A.map(friendCard).join(''):'<div class="fsk-empty">Chưa có bạn nào trong chuỗi. Cùng chơi ít nhất 1 ván online với bạn bè mỗi ngày để bắt đầu chuỗi.</div>'}
     </div>
-    <div class="fskms">
-      <div class="fsks-h">10 mốc danh hiệu <small>nhận thưởng 1 lần cho mỗi người bạn</small></div>
-      <div class="fsk-track-wrap">
-        <div class="fsk-track-inner">
-          <div class="fsk-rail" style="--p:${prog.toFixed(1)}"><i style="width:${prog.toFixed(1)}%"></i></div>
-          ${FS_MS.map(node).join('')}
-        </div>
-      </div>
-      <div class="fsk-swipe-hint">← vuốt ngang để xem đủ 10 mốc →</div>
+    <div class="fskms fsm">
+      <div class="fsm-h"><b>10 mốc danh hiệu</b><span>Mỗi mốc thưởng 1 lần cho mỗi người bạn</span></div>
+      <div class="fsm-p" title="Đã mở ${openN}/10 danh hiệu"><div class="fsm-bar"><i style="width:${openN*10}%"></i></div><b>${openN}/10</b></div>
+      <div class="fsm-l">${FS_MS.map(node).join('')}</div>
     </div>
     <div class="fsk-note">
       <div class="fsk-note-h">Luật chơi</div>

@@ -1273,6 +1273,40 @@ body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
 .fskf-nx b{color:#C25A00;font-weight:800}
 
 /* Dải tiến độ 10 mốc danh hiệu */
+/* ===== (24/12) 10 MỐC DANH HIỆU BẠN BÈ — kiểu hàng gọn, đồng bộ trang Rank: nền trắng kem, vàng kim nhẹ, chữ nâu đậm ===== */
+.fskms.fsm{margin:12px 0 14px;padding:12px 12px 10px;background:#FFFBF2;border:1px solid #EBD8AE;border-radius:14px;box-shadow:none}
+.fsm-h{display:flex;flex-direction:column;gap:1px;margin:0 2px 8px}
+.fsm-h b{font:800 16px/1.25 "Baloo 2","Be Vietnam Pro",sans-serif;color:#5A3806;white-space:nowrap}
+.fsm-h span{font:600 12px/1.3 "Be Vietnam Pro",sans-serif;color:#8A6A30}
+.fsm-p{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+.fsm-bar{flex:1;min-width:0;height:8px;border-radius:4px;background:#F0E2C0;overflow:hidden}
+.fsm-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F2C14E,#E39A1C)}
+.fsm-p b{flex:none;min-width:38px;text-align:right;font:800 13px/1 "Be Vietnam Pro",sans-serif;color:#5A3806;font-variant-numeric:tabular-nums}
+.fsm-l{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.fsm-r{display:grid;grid-template-columns:36px minmax(0,1fr) 74px;align-items:center;column-gap:10px;height:48px;box-sizing:border-box;padding:0 10px;border-radius:10px;background:#FFFFFF;border:1px solid #F0E3C4}
+.fsm-r .fs-bdg{width:36px!important;height:36px!important;border-width:1.5px;box-shadow:0 1px 2px rgba(90,56,6,.18);animation:none!important}
+.fsm-r .fs-bdg::before{display:none}
+.fsm-r .fs-bdg img{width:22px;height:22px;filter:none}
+.fsm-b{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fsm-b b{font:800 14px/1.15 "Baloo 2","Be Vietnam Pro",sans-serif;color:#4A2E05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsm-b span{font:600 11.5px/1.2 "Be Vietnam Pro",sans-serif;color:#7A5A1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.fsm-s{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+.fsm-s i{font:700 11.5px/1 "Be Vietnam Pro",sans-serif;font-style:normal;color:#1F7A43}
+.fsm-s svg{flex:none;display:block}
+/* đã mở: đủ màu, viền vàng kim nhẹ */
+.fsm-r.ok{border-color:#E8C877;background:#FFFDF6}
+.fsm-r.now{border-color:#E39A1C;box-shadow:inset 3px 0 0 #E39A1C}
+/* chưa mở: CHỈ giảm nhẹ độ bão hoà của huy hiệu — không phủ lớp xám, chữ vẫn rõ */
+.fsm-r.lk .fs-bdg{filter:saturate(.55)}
+.fsm-r.lk .fsm-b b{color:#6B4A14}
+.fsm-r.lk .fsm-b span{color:#8A6A30}
+@media (min-width:760px){ .fsm-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;grid-auto-flow:column;grid-template-rows:repeat(5,auto)} .fskms.fsm{padding:16px 16px 14px} .fsm-h{flex-direction:row;align-items:baseline;gap:10px} }
+/* Trang Tri Kỷ: chỉ hiện đúng trang này (trước đây 3 trang trống khác cũng hiện bên dưới, mỗi trang cao 1 màn hình) + chừa vùng an toàn đáy điện thoại */
+body.view-frsk .fsk-page:not(#frSkPage),body.view-frsk .fsk-page[hidden]:not(#frSkPage){display:none!important}
+body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (max-width:380px){ .fsm-r{grid-template-columns:34px minmax(0,1fr) 68px;column-gap:8px;padding:0 8px} .fsm-b b{font-size:13.5px} .fsm-b span{font-size:11px} }
+@media (max-width:340px){ .fsm-r{grid-template-columns:34px minmax(0,1fr) 16px} .fsm-s i{display:none} }
+
 .fskms{margin:14px 0 16px;padding:18px 14px 12px;background:linear-gradient(180deg,#FFF7EA,#FFEFD6);border:1.5px solid #F2CF94;border-radius:18px}
 .fsk-track-wrap{position:relative;overflow-x:auto;overflow-y:visible;padding:14px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#E8BE5A transparent}
 .fsk-track-wrap::-webkit-scrollbar{height:6px}
