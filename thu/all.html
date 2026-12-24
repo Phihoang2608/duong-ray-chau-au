@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Thử nhiều game</title><style>body{margin:0;background:#9aa3ad}#g{display:flex;flex-wrap:wrap;gap:6px}#g>div{position:relative;overflow:hidden;background:#fff}#g iframe{border:0;transform-origin:0 0}#g b{position:absolute;right:0;top:0;background:#000;color:#fff;font:11px sans-serif;z-index:2}pre{background:#fff;margin:4px 0;font:11px monospace;white-space:pre-wrap}</style><pre id="o">đang chạy</pre><div id="g" aria-hidden="true"></div>
+<script>
+/* ?gs=a,b,c&u=ABC&sz=..&do=..&fw=1500&fh=400&z=.4&par=4 */
+const q=new URLSearchParams(location.search),L=q.get('gs').split(','),Z=+q.get('z')||.4,W=+q.get('fw')||1500,H=+q.get('fh')||860,par=+q.get('par')||4,o=document.getElementById('o'),R={};
+async function one(g){ const d=document.createElement('div'); d.style.cssText=`width:${W*Z}px;height:${H*Z}px`; d.innerHTML='<b>'+g+'</b>'; const f=document.createElement('iframe'); f.style.cssText=`width:${W}px;height:${H}px;transform:scale(${Z})`;
+ f.src=`index.html?g=${g}&u=${q.get('u')||'A'}&sz=${q.get('sz')||'390x844'}&do=${encodeURIComponent(q.get('do')||'')}${q.get('x')||''}`; d.appendChild(f); document.getElementById('g').appendChild(d); const t=Date.now();
+ while(Date.now()-t<60000){ await new Promise(r=>setTimeout(r,300)); try{ const x=f.contentDocument.getElementById('out'); if(/^KẾT-QUẢ-ĐO/.test(x.textContent)){ R[g]=x.textContent.replace('KẾT-QUẢ-ĐO\n','').split('\n').filter(l=>!/ lỗi: \[\]$/.test(l)).join('\n'); x.style.display='none'; break; } }catch(e){} } R[g]=R[g]||'QUÁ GIỜ'; }
+(async()=>{ const Q=[...L]; await Promise.all(Array.from({length:par},async()=>{ while(Q.length) await one(Q.shift()); })); o.textContent='HẾT-LƯỢT\n'+L.map(g=>g+': '+(q.get('full')?R[g]:R[g].split('\n').map(l=>/SẠCH$/.test(l)?l.replace(/ cuộnTrang=0\/0| lỗiJS=0/g,''):'!!'+l).join(' ; '))).join('\n'); document.title='XONG'; })();
+</script>
