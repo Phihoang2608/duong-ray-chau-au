@@ -294,6 +294,9 @@
 @media (min-width:900px) and (min-height:600px) and (max-height:700px){§{--gp:8px}§ .wr-code{margin-top:10px}§ .wr-foot{margin-bottom:10px;gap:4px}}
 @media (min-width:900px) and (min-height:860px){§{--rh:58px}}
 
+@media (min-width:900px) and (min-height:600px){§:not(.many){--rh:clamp(43px,calc((100dvh - 330px)/6),58px)}}
+@media (min-width:900px) and (min-height:701px){§:not(.many){--rh:clamp(43px,calc((100dvh - 362px)/6),58px)}}
+
 /* điện thoại ngang và cửa sổ thấp: cột trái mã phòng + tab + nút Bắt đầu, cột phải là nội dung tab */
 @media (min-width:560px) and (max-height:599px){
  §{--rh:44px;max-width:none;column-gap:14px;--gp:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));grid-template-columns:clamp(236px,32vw,340px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"code main" "sch main" "tabs main" "side main" "foot main"}
