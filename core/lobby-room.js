@@ -76,7 +76,7 @@
     </div>`; }
 
   /* ---------- chỉ sửa phần khác nhau ---------- */
-  function attrs(a,b){ for(const x of [...a.attributes]) if(!b.hasAttribute(x.name)) a.removeAttribute(x.name); for(const x of b.attributes) if(a.getAttribute(x.name)!==x.value) a.setAttribute(x.name,x.value); }
+  function attrs(a,b){ const kp=['open','vc','ok'].filter(c=>a.classList.contains(c)); kp.forEach(c=>b.classList.add(c)); for(const x of [...a.attributes]) if(!b.hasAttribute(x.name)) a.removeAttribute(x.name); for(const x of b.attributes) if(a.getAttribute(x.name)!==x.value) a.setAttribute(x.name,x.value); }
   function morph(a,b){
     if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){ a.replaceWith(b); return; }
     if(a.nodeType!==1){ if(a.nodeValue!==b.nodeValue) a.nodeValue=b.nodeValue; return; }
@@ -106,7 +106,7 @@
     root.onclick=e=>{ const dd=root.querySelector('.wr-dd'), t=e.target.closest('[data-lt]'); if(t&&root.contains(t)){ setTab(root,t.dataset.lt); return; }
       const b=e.target.closest('[data-wr]'); const k=b&&root.contains(b)&&!b.disabled?b.dataset.wr:null;
       if(dd&&k!=='menu'){ dd.classList.remove('open'); document.body.classList.remove('wr-menu'); } if(!k) return;
-      if(k==='menu'){ document.body.classList.toggle('wr-menu',dd.classList.toggle('open')); b.setAttribute('aria-expanded',dd.classList.contains('open')); return; }
+      if(k==='menu'){ document.body.classList.toggle('wr-menu',dd.classList.toggle('open')); dd.classList.toggle('vc',!!document.querySelector('#pbgv.show:not(.dock)')); b.setAttribute('aria-expanded',dd.classList.contains('open')); return; }
       if(k==='pick') return run('pick',b.dataset.v); if(k==='invite') return setTab(root,'invite'); if(k==='own') return setOwn(root,true); if(k==='ownx') return setOwn(root,false);
       if(k==='copy'||k==='share') flag(b);
       if(k==='prof'){ if(e.target.closest('.pcw[data-u]:not([data-u=""])')) return; run('prof',b.dataset); return; } /* chạm đúng avatar: core/prog.js đã tự mở hồ sơ */
@@ -267,6 +267,7 @@
 § .wr-bar h1{margin:0;padding:0 6px;font-size:16px;font-weight:700;line-height:1.2;text-align:center;color:#FFF4DC;background:none;-webkit-text-fill-color:currentColor;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 § .wr-hb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#FFF4DC;box-shadow:none}§ .wr-hb:hover{background:rgba(255,255,255,.12)}
 § .wr-dd{position:absolute;right:6px;top:100%;display:none;flex-direction:column;min-width:190px;padding:6px 0;border:1px solid var(--wr-line);border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(47,33,27,.18)}§ .wr-dd.open{display:flex}
+§ .wr-dd.vc{padding-top:56px}
 § .wr-dd button{height:42px;width:100%;min-height:0;padding:0 16px;border:0;border-radius:0;background:none;color:var(--wr-ink);font-size:14px;font-weight:500;text-align:left;box-shadow:none}§ .wr-dd button:hover{background:var(--wr-tint)}
 §.hasbar{padding-top:0;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "side" "code" "sch" "tabs" "main" "foot"}
 §.hasbar>.wr-bar{grid-area:bar;margin:0 -12px}
@@ -327,7 +328,6 @@
 ¤ :is(#msr-bub,#msr-peek){display:none}
 ¤ #pbgv:not(.dock){display:none}
 ¤.wr-menu #pbgv.show:not(.dock){display:flex;flex-direction:row;left:auto;bottom:auto;right:18px;top:56px;z-index:110}
-¤.wr-menu:has(#pbgv.show:not(.dock)) .wr-dd{padding-top:58px}
 ¤ #pbg-dr:not(.open){box-shadow:none}
 `;
   const ASK=`
