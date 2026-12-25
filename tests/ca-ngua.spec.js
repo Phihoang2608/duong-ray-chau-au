@@ -102,7 +102,7 @@ test('xúc xắc hiện đúng kết quả thật, về chuồng đúng nấc, t
   await cham(page, '.cn-ctl .tbtn[data-a=roll]'); await expect.poll(() => page.locator('.cn-die .cn-d').evaluateAll(a => a.map(e => e.querySelectorAll('.p').length)), { timeout: 8000 }).toEqual([2, 3]); expect(await page.evaluate(() => window.__S.dice)).toEqual([2, 3]);
   /* chỉ có một nước (2 tới cửa, 3 vào thẳng nấc 3): game tự đi và thắng */
   await expect(page.locator('#tb-modal')).toContainText('Bạn thắng', { timeout: 15000 }); const v = await page.evaluate(() => { const S = window.__S; return [S.winner === Table.API.me(), S.round, S.horses[S.winner].slice()]; }); expect(v).toEqual([true, 1, [61, 60, 59, 58]]);
-  const me = await page.evaluate(() => Table.API.me()), a = await tam(page, `.cn-h[data-k="${me}-3"]`), q = await page.evaluate(() => window.__S.quad[Table.API.me()]), b = await tam(page, `.cn-c[data-n="${q}-3"]`); expect(Math.abs(a[0] - b[0])).toBeLessThan(1.5);
+  const me = await page.evaluate(() => Table.API.me()), q = await page.evaluate(() => window.__S.quad[Table.API.me()]); await expect.poll(async () => { const a = await tam(page, `.cn-h[data-k="${me}-3"]`), b = await tam(page, `.cn-c[data-n="${q}-3"]`); return Math.abs(a[0] - b[0]) < 1.5; }, { timeout: 2500, message: 'bảng thắng hiện thì ngựa đã đứng ở nấc 3' }).toBe(true);
   await C.donBang(page); await cham(page, page.locator('#tb-modal button', { hasText: 'Chơi ván tiếp' })); await expect.poll(() => page.evaluate(() => [window.__S.round, window.__S.over, window.__S.horses.flat().every(p => p === -1 || p >= 0)])).toEqual([2, false, true]); expect(page.loi).toEqual([]); });
 
 test('bàn không đổi cỡ, không cuộn trang khi chuyển lượt', async ({ page }) => { await vaoVan(page, 3);
