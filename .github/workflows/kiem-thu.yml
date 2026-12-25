@@ -24,8 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         may: [ipad]
-        ban: [cu, moi]
-        phan: [thuong, nang]
+        ban: [moi]
+        phan: [lap1, lap2, lap3, nghen]
+        include: [{ may: ipad, ban: cu, phan: nghen }]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -51,7 +52,7 @@ jobs:
           node lib/chuan-bi.js
           # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
           if [ ${{ matrix.ban }} = cu ]; then git worktree add ../../web-truoc a6cc90cf; export WEB_MOI=$(cd ../../web-truoc && pwd); fi
-          if [ ${{ matrix.phan }} = nang ]; then for i in 1 2 3 4 5 6; do (timeout 1500 sh -c 'while :; do :; done' &) ; done; fi
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test do-hai-tab --project=ipad --workers=2 --repeat-each=16" | tee ra.txt || true
+          export KIEU=${{ matrix.phan == 'nghen' && 'nghen' || 'lap' }}
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test do-hai-tab --project=ipad --workers=2 --repeat-each=${{ matrix.phan == 'nghen' && 3 || 45 }}" | tee ra.txt || true
           echo "::notice::${{ matrix.ban }} ${{ matrix.phan }} $(sort -t' ' -k2 -n ket-do.txt | cut -c1-900 | tr '\n' '|')"
           echo "::notice::${{ matrix.ban }} ${{ matrix.phan }} $(grep -E ' passed| failed|Error:' ra.txt | sort | uniq -c | cut -c1-200 | tr '\n' '|')"
