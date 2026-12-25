@@ -22,7 +22,7 @@ Dựng bằng Blender (`pip install bpy numpy pillow scipy`), nguồn nằm ở 
 - `ban_do.py` dựng ảnh nền và bản đồ dòng nước, `manh.py` dựng riêng từng món nền trong suốt, `goi.py` nén thành webp.
 
 Chạy: `python3 ban_do.py nen 4096 2533 9 nen.png`, `python3 ban_do.py nuoc 1400 866 1 nuoc.png` (thu về 1024 x 633), `python3 manh.py 72 32 ra`, rồi `python3 goi.py <do-choi/> <thư mục có nen.png và ra/> <số bản> 72`.
-Đổi ảnh thì đặt số mới sau tên (`nen-5.webp`), vì máy người chơi giữ ảnh cũ theo tên.
+Đổi ảnh thì đặt số mới sau tên (`nen-6.webp`), vì máy người chơi giữ ảnh cũ theo tên.
 
 ## Bản đồ cũ (games/rung-tranh-ba/canh)
 Không còn dùng, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được. `canh-hoa-tiet.py`, `canh-nuong.mjs` thuộc bản đồ cũ này.
