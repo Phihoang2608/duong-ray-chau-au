@@ -1224,7 +1224,7 @@ function newGame(corner){
   if (ACTIVE.cat){
     S.cl[kc].keep = true; vis.keep = makeKeep(); vis.keep.position.set(KP.x, GY, KP.z); scene.add(vis.keep); dropIn(vis.keep);
     CL.forEach((_, i) => { if (i !== bc) place(i, 'cat', 1); });   // 1 lính ở mọi khoảng trống, trừ góc của Chim
-    if (S.ai.cat){ const nb = ADJ[kc].slice().sort(() => grnd() - .5); build(kc, 'cat', 'sawmill'); build(nb[0], 'cat', 'workshop'); build(nb[1], 'cat', 'recruiter'); }   // mỗi loại 1 công trình, ở pháo đài hoặc khu kề bên
+    if (S.ai.cat || !gameStarted){ const nb = ADJ[kc].slice().sort(() => grnd() - .5); build(kc, 'cat', 'sawmill'); build(nb[0], 'cat', 'workshop'); build(nb[1], 'cat', 'recruiter'); }   // mỗi loại 1 công trình, ở pháo đài hoặc khu kề bên
   }
   if (ACTIVE.bird){ place(bc, 'bird', 6); build(bc, 'bird', 'roost'); }   // 1 tổ + 6 lính ở góc đối diện chéo Pháo đài
   if (ACTIVE.vag){ vis.vag = makePawn('vag'); vis.vag.position.copy(PAD.vag); scene.add(vis.vag); vVagTo(-1); }   // Lãng khách đứng trong rừng
@@ -1586,20 +1586,20 @@ function datNhaDau(xong){
 }
 function startTurn(first){
   const f = S.turn;
-  if (f === 'cat' && !S.ai.cat && !S.datNha){ S.datNha = true; S.phase = 'morning'; setPhase('morning', f); datNhaDau(() => startTurn(first)); return; }
+  if (gameStarted && f === 'cat' && !S.ai.cat && !S.datNha){ S.datNha = true; S.phase = 'morning'; setPhase('morning', f); datNhaDau(() => startTurn(first)); return; }
   S.eveDone = false;
   S.phase = 'morning'; S.sel = null; S.mode = null; S.march = 0; S.recruited = false; S.cur = null; S.slip = 0; S.actions = 0; S.maxAct = 0; S.addN = 0; S.addBird = 0; S.restUsed = false; S.pick = null; S.pend = false; S.used = {}; S.fm = 0; S.freeAtk = false; S.cu = {}; S.acted = false;
   if (!first) log(`Lượt ${FAC[f].name} (vòng ${S.round}) · 🌅 Sáng sớm.`);
   if (checkDominance(f)) return;
   if (S.ai[f]) aiDominance(f);
   if (f === 'cat'){ let n = 0; S.cl.forEach((c, i) => { const k = count(i, 'cat', 'sawmill'); for (let j = 0; j < k && woodSum() < 8; j++){ S.wd[i]++; n++; } }); S.res.cat = woodSum(); if (n) log(`Sáng sớm: ${n} gỗ xuất hiện ở các xưởng cưa (mỗi xưởng 1 gỗ, tối đa 8 trên bàn).`); }
-  if (f === 'bird' && !S.ai.bird && !S.chonTL){                     // người chơi Chim tự chọn Thủ lĩnh đầu ván
+  if (gameStarted && f === 'bird' && !S.ai.bird && !S.chonTL){                     // người chơi Chim tự chọn Thủ lĩnh đầu ván
     S.chonTL = true; ask('Chọn Thủ lĩnh đầu tiên của Đội Chim:', LEADERS.map((L, li) => [`${L.n} (${L.v.map(c => COLN[c]).join(' + ')})`, () => {
       S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); }]), 'bird');
   }
   if (f === 'bird' && !S.hand.bird.length){ draw('bird', 1); log('Đội Chim hết bài trên tay nên bốc 1 lá.'); }
   if (f === 'wood') S.actions = 999;
-  if (f === 'vag' && !S.ai.vag && !S.chonNV){                      // người chơi Lãng khách tự chọn nhân vật đầu ván
+  if (gameStarted && f === 'vag' && !S.ai.vag && !S.chonNV){                      // người chơi Lãng khách tự chọn nhân vật đầu ván
     S.chonNV = true; ask('Chọn nhân vật Lãng khách:', NHANVAT.map((v, i) => [`${v.n}<small>${v.i.map(itI).join('')}</small><small>${v.t}</small>`, () => { datNV(i); log(`Lãng khách là ${v.n}.`); syncStock(); }]), 'vag'); document.getElementById('askBox').classList.add('nv');
   }
   if (f === 'vag'){
@@ -2707,8 +2707,8 @@ function netBegin(st){
   FACS.forEach(x => { ACTIVE[x] = st.act ? !!st.act[x] : true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; AILV[x] = (st.lv && st.lv[x]) || 'med'; });
   document.getElementById('over').style.display = 'none';
   auInit(); sfx('start'); if (paradeOn) stopParade(true);
-  newGame(KEEPC[st.seed % KEEPC.length]); window.__seed = null;
-  gameStarted = true; document.body.classList.add('playing'); hideMenu(); refresh(); fitCam();
+  gameStarted = true; newGame(KEEPC[st.seed % KEEPC.length]); window.__seed = null;
+  document.body.classList.add('playing'); hideMenu(); refresh(); fitCam();
   toast(NET.fac ? `Bạn chơi ${MENU_F[NET.fac][0]}. Chờ tới lượt của phe bạn.` : 'Bạn đang xem ván.');
   if (NET.fac) showTip(NET.fac);
 }
@@ -2844,7 +2844,7 @@ function startPlay(f){
   FACS.forEach(x => { ACTIVE[x] = x === f || bf.includes(x); S.ai[x] = x !== f; AIFLAG[x] = x !== f; AILV[x] = 'med'; });
   bf.forEach((x, i) => { AILV[x] = RBL[i] || 'med'; });
   document.getElementById('over').style.display = 'none';
-  const go = c => { newGame(c); gameStarted = true; document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); toast(`Bạn chơi ${MENU_F[f][0]}. Chạm khu có quân, rồi chạm khu sáng để đi.`); showTip(f); };
+  const go = c => { gameStarted = true; newGame(c); document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); toast(`Bạn chơi ${MENU_F[f][0]}. Chạm khu có quân, rồi chạm khu sáng để đi.`); showTip(f); };
   if (f === 'cat'){ hideMenu(); cornerPick(go); } else go();
 }
 menuEl.addEventListener('click', e => {
