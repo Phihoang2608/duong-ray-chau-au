@@ -37,6 +37,11 @@ test('Google bị chặn cửa sổ: chỉ rõ cách làm, không chuyển trang
 test('khung phụ của Google bị treo: vẫn hiện khung đăng nhập email trong 9 giây', async ({ page, context }) => {
   const tk = await C.taoTK('Gapi Treo'); await context.route(/apis\.google\.com/, () => {}); const t = Date.now(); await page.goto('/games/da-quy/', { waitUntil: 'commit' }); await expect(page.locator('#pbg-login.open [data-f]')).toBeVisible({ timeout: 11000 }); expect(Date.now() - t).toBeLessThan(11000); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); });
 
+/* khung phụ của Google tải được phần đầu rồi im luôn: tập lệnh thứ hai, hoặc khung ẩn, không bao giờ trả lời */
+for (const [ten, chan] of [['tập lệnh thứ hai', /apis\.google\.com\/_\//], ['khung ẩn', /\/emulator\/auth\/iframe/]]) test('khung phụ của Google im giữa chừng (' + ten + '): vẫn hiện khung đăng nhập, mở lại trang vẫn nhận ra phiên', async ({ page, context }) => {
+  const tk = await C.taoTK('Gapi Im'); await context.route(chan, () => {}); let t = Date.now(); await page.goto('/games/da-quy/', { waitUntil: 'commit' }); await expect(page.locator('#pbg-login.open [data-f]')).toBeVisible({ timeout: 11000 }); expect(Date.now() - t).toBeLessThan(11000); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await ngu(1500);
+  t = Date.now(); await page.goto('/games/tien-len/', { waitUntil: 'commit' }); await C.daVao(page, tk.uid); expect(Date.now() - t).toBeLessThan(11000); });
+
 test('15 bấm dồn 8 lần nút Đăng nhập: chỉ gửi một lần', async ({ page, context }) => {
   const tk = await C.taoTK('Bam Don'); let n = 0; await context.route(/signInWithPassword/, async r => { n++; await ngu(900); r.continue(); }); await page.goto('/games/da-quy/'); await page.locator('#pbg-login [data-f]').waitFor(); await page.locator('#pbg-login [data-e]').fill(tk.email); await page.locator('#pbg-login [data-p]').fill(tk.pass); await cham(page, '#pbg-login button.main[type=submit]', { lan: 8 }); await C.daVao(page, tk.uid); expect(n).toBe(1); });
 
