@@ -169,10 +169,10 @@
   }
 
   /* ---- Pet ở sảnh chờ ---- */
-  .pet-lb{display:flex;align-items:center;gap:12px;max-width:760px;margin:10px auto 0;padding:8px 12px 8px 8px;
+  .pet-lb{display:flex;align-items:center;gap:10px;max-width:760px;margin:8px auto 0;padding:7px 11px 7px 7px;flex:0 0 auto;
     background:linear-gradient(160deg,#FFFBF2,#F6EAD4);border:2px solid #E3CFA8;border-radius:16px;
     box-shadow:0 5px 14px rgba(120,86,40,.12)}
-  .pet-lb .pl-3d{position:relative;width:88px;height:96px;flex:0 0 auto;border-radius:12px;cursor:pointer;
+  .pet-lb .pl-3d{position:relative;width:74px;height:80px;flex:0 0 auto;border-radius:12px;cursor:pointer;
     background:radial-gradient(120% 92% at 50% 8%,#FFFDF8,#EFE0C2);border:2px solid #E6D3AE}
   .pet-lb .pl-tx{flex:1;min-width:0}
   .pet-lb .pl-tx b{display:block;color:#6B4A1E;font-size:15px}
@@ -644,7 +644,11 @@
     w._pet = 1; R.mount = w;
   }
   function lobbyStrip(box) {
-    if (!box || box.querySelector(':scope>.pet-lb')) return;
+    if (!box) return;
+    /* Đặt dải Pet NGAY TRONG khung phòng chơi (.wr-pane.w-on) — nếu treo ngoài .tb-panel
+       thì bị cắt mất vì khung đó cao cố định và overflow:hidden. */
+    const host = box.querySelector('.wr-side .wr-pane.w-on') || box.querySelector('.wr-pane.w-on') || box;
+    if (host.querySelector(':scope>.pet-lb')) return;
     injectCSS();
     const p = S(), d = document.createElement('div');
     d.className = 'pet-lb'; d.id = 'petLobby';
@@ -654,7 +658,22 @@
       <div class="pl-tx"><b id="petLbNm">${esc(p.name)}</b><span id="petLbSay">Chúc bạn chơi vui nhé!</span></div>
       <button class="pet-btn" data-plb="wheel" type="button">Vòng quay</button>
       <button class="pl-f" data-plb="fold" type="button" aria-label="Thu gọn Pet"></button>`;
-    box.appendChild(d);
+    host.appendChild(d);
+    /* Cửa sổ thấp thì ẩn hẳn dải Pet để không đẩy nút "Bắt đầu ván" hay ô chat đi đâu. */
+    const fit = () => { try {
+      const pane = d.parentElement; if (!pane) return;
+      d.style.display = 'none';
+      /* chỗ trống = đáy khung phòng trừ đi đáy phần tử cuối cùng đang hiện */
+      let low = pane.getBoundingClientRect().top;
+      [].forEach.call(pane.children, c => { if (c === d) return;
+        const r = c.getBoundingClientRect(); if (r.height > 0 && r.bottom > low) low = r.bottom; });
+      const room = pane.getBoundingClientRect().bottom - low;
+      d.style.display = (room >= 104) ? '' : 'none';
+    } catch (e) { d.style.display = ''; } };
+    fit();
+    const ro2 = ('ResizeObserver' in window) ? new ResizeObserver(fit) : null;
+    if (ro2) { try { ro2.observe(d.parentElement); } catch (e) { } }
+    addEventListener('resize', fit, { passive: true });
     const h3 = d.querySelector('#petLb3d');
     const go = () => { if (d.classList.contains('fold') || lbPet) return;
       lbPet = window.PET3D.mount(h3, { skin: p.skin, acc: acc3d(), lite: true }); };
