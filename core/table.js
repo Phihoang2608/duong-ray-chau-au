@@ -744,7 +744,7 @@ const Table = (()=>{
       delete $('#tb-box').dataset.xcho; S=m.s; ME=-1; xemVe(v); });
   }
   /* bàn còn đang bị che (vừa mở trang, chưa qua màn chờ) thì vẽ lại lúc bàn hiện ra: vẽ khi chưa có bề rộng là bàn bị bẹp */
-  let xvT=0; function xemVe(v){ try{ draw(); }catch(e){ console.error(e); } clearInterval(xvT); xvT=0; const g=$('#tb-game'); if(g&&!g.clientWidth) xvT=setInterval(()=>{ if(XV!==v||!S){ clearInterval(xvT); return; } if(g.clientWidth){ clearInterval(xvT); try{ draw(); }catch(e){} } },250); }
+  let xvT=0; function xemVe(v){ try{ draw(); }catch(e){ setTimeout(()=>{ throw e; }); } clearInterval(xvT); xvT=0; const g=$('#tb-game'); if(g&&!g.clientWidth) xvT=setInterval(()=>{ if(XV!==v||!S){ clearInterval(xvT); return; } if(g.clientWidth){ clearInterval(xvT); try{ draw(); }catch(e){} } },250); }
   /* máy của người chơi: cho core/xem.js biết đang có ván nào để xem. Ván với máy và phòng do mình làm chủ mới gửi được */
   function xemGet(){ if(!CFG) return null; const solo=MODE==='local'&&!!S&&ME>=0;
     if(!solo&&!(MODE==='host'&&ROOM&&(S||LOBBY))) return null; if(solo&&!XCODE) XCODE=XEM().rid(5);
