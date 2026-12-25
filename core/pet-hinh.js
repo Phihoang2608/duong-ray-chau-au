@@ -1,47 +1,14 @@
-/* Thú cưng tiến hóa: sói sấm sét, rồng lửa, sao la.
-   Đứng ở lề phải bàn chơi (màn hình rộng) hoặc trong ô chừa sẵn .tc-o (điện thoại), KHÔNG đè lên bài, nút hay thông báo.
-   Chơi xong ván thì được điểm, đủ cấp thì tiến hóa. Bản thử: lưu trên máy theo tài khoản, chưa ghi vào Firestore,
-   không đụng xu, rank, nhiệm vụ. Gắn vào game: nạp file này rồi gọi ThuCung.gan({khung:'#bm'}). */
+/* Bộ vẽ Pet tiến hóa (sói sấm sét, rồng lửa, sao la). CHỈ VẼ: không lưu, không tính EXP, không có nút.
+   Mọi dữ liệu nằm ở core/pet.js. Một khung vẽ duy nhất, chuyển qua lại giữa các chỗ đứng.
+   Dừng hẳn khi ẩn trang, khi không có chỗ đứng, hoặc ở chế độ nhẹ. */
 (function(){
-if(window.ThuCung) return;
+if(window.PETHINH) return;
 const GOC=((document.currentScript&&document.currentScript.src)||'core/').replace(/[^/]*$/,'').replace(/core\/$/,''), ANH=GOC+'assets/thu-cung/';
-const css=document.createElement('style'); css.textContent=`
-.tc-nut{position:fixed;z-index:12;border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.tc-nut[hidden],.tc-bang[hidden]{display:none!important}
-.tc-san{position:relative;width:100%;height:100%;pointer-events:none}
-.tc-san canvas{position:absolute;inset:0;width:100%;height:100%}
-.tc-nut .tc-san canvas{transform:scaleX(-1)}.tc-nut .tc-toi,.tc-nut .tc-loe{display:none}
-.tc-toi,.tc-loe{position:absolute;inset:0;opacity:0;pointer-events:none;border-radius:inherit}.tc-toi{background:#1b1140}.tc-loe{background:#fff}
-.tc-loi{position:absolute;right:0;bottom:100%;margin-bottom:2px;max-width:100%;background:#fff6e4;color:#2a1d3f;font:15px/1.25 "Times New Roman",serif;border-radius:12px;padding:5px 9px;opacity:0;transition:opacity .2s;pointer-events:none}.tc-loi.hien{opacity:1}
-.tc-bang{position:fixed;inset:0;z-index:900;background:rgba(24,10,20,.62);display:flex;align-items:center;justify-content:center;padding:10px;font:15px/1.4 "Times New Roman",serif;color:#2a1d3f}
-.tc-hop{background:#fff6e4;border:2px solid #e9b64a;border-radius:20px;width:min(760px,100%);max-height:calc(100dvh - 20px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;box-sizing:border-box}
-.tc-hop *{box-sizing:border-box}
-.tc-khung{position:sticky;top:0;border-radius:14px;overflow:hidden;min-height:230px;max-height:calc(100dvh - 54px);background:linear-gradient(#b9b0e6,#ecd0e3 55%,#ffe6c4)}
-.tc-khung .tc-san{position:absolute;inset:0}
-.tc-cot{display:flex;flex-direction:column;gap:9px;min-width:0}
-.tc-dau{display:flex;align-items:center;gap:8px}.tc-dau h2{flex:1;margin:0;font-size:25px;line-height:1.1;color:#8d1f34;font-weight:bold}
-.tc-cot h3{margin:0 0 4px;font-size:16px;font-weight:bold;color:#2a1d3f}.tc-cot p{margin:0}
-.tc-cap{display:flex;justify-content:space-between}.tc-thanh{height:12px;border-radius:8px;background:#e5d6bd;overflow:hidden}.tc-xp{height:100%;background:#6b45d8;border-radius:8px}
-.tc-hang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.tc-hop button{font:15px/1.2 "Times New Roman",serif;color:#2a1d3f;min-height:44px;border:2px solid #d9c199;background:#fff;border-radius:12px;padding:5px 6px;cursor:pointer;touch-action:manipulation}
-.tc-hop button:active{transform:scale(.96)}.tc-hop button[aria-pressed=true]{border-color:#8d1f34;background:#f8dfd9}
-.tc-hop button.tc-tien{border:0;background:#8d1f34;color:#fff;font-size:17px;min-height:48px}.tc-hop button.tc-tien:disabled{background:#d8c8ae;color:#5f4d3c;cursor:default;transform:none}
-@media(max-width:640px) and (orientation:portrait){.tc-hop{grid-template-columns:minmax(0,1fr)}.tc-khung{position:relative;min-height:min(34dvh,260px)}}
-`; document.head.appendChild(css);
-const goi=document.createElement('div');
-goi.innerHTML=`<button type="button" class="tc-nut" aria-label="Mở thú cưng" hidden><span class="tc-loi"></span></button>
-<div class="tc-bang" role="dialog" aria-label="Thú cưng" hidden><div class="tc-hop"><div class="tc-khung"></div><div class="tc-cot">
-<div class="tc-dau"><h2 data-i="ten"></h2><button type="button" data-i="dong">Đóng</button></div><p data-i="mota"></p>
-<div><div class="tc-cap"><span data-i="lv"></span><span data-i="diem"></span></div><div class="tc-thanh"><div class="tc-xp" data-i="xp"></div></div></div>
-<button type="button" class="tc-tien" data-i="tien"></button>
-<div><h3>Chọn pet</h3><div class="tc-hang" data-i="loai"></div></div>
-<div><h3>Trang phục</h3><div class="tc-hang" data-i="do"></div></div>
-<button type="button" data-i="an"></button></div></div></div>`;
-const nut=goi.querySelector('.tc-nut'), hop=goi.querySelector('.tc-bang'), kh=goi.querySelector('.tc-khung');
-const san=document.createElement('div'); san.className='tc-san';
+const css=document.createElement('style'); css.textContent=`.tc-san{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}.tc-san canvas{position:absolute;inset:0;width:100%;height:100%}.tc-san.lat canvas{transform:scaleX(-1)}
+.tc-toi,.tc-loe{position:absolute;inset:0;opacity:0}.tc-toi{background:#1b1140}.tc-loe{background:#fff}`; document.head.appendChild(css);
+const san=document.createElement('div'); san.className='tc-san'; san.setAttribute('aria-hidden','true');
 san.innerHTML='<div class="tc-toi" data-i="toi"></div><canvas data-i="bong"></canvas><canvas data-i="gl"></canvas><canvas data-i="fx"></canvas><div class="tc-loe" data-i="loe"></div>';
-nut.appendChild(san);
-const E={}; [goi,san].forEach(x=>x.querySelectorAll('[data-i]').forEach(q=>E[q.dataset.i]=q)); const $=i=>E[i];
+const E={}; san.querySelectorAll('[data-i]').forEach(q=>E[q.dataset.i]=q);
 const GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PET=[
 {ten:'Sói sấm sét',mau:[.97,.94,1],hat:['#fff','#c9b2ff','#ffe08a','#8f6bff'],tich:'Sói đang tích điện...',gd:[
@@ -65,13 +32,10 @@ const PET=[
   co_:[590,370],dau:[605,280],rd:290,duoi:[415,380],hd:[-.9,.3],dd:55,bom:[545,385,40],vai:[385,462],khan:[355,402]},
  {k:'l3',ten:'Sơn Lâm Chúa',mota:'Chúa tể rừng già, sừng nở hoa, đom đóm bay theo từng bước.',khung:[672,-6,556,690],chan:662,giua:950,cao:640,tran:655,co:.92,rong:530,
   co_:[1090,280],dau:[1096,180],rd:900,duoi:[850,340],hd:[-.6,.8],dd:180,bom:[1010,300,75],vai:[345,450],khan:[270,332]}]}];
-const DO=[['non','Nón lá'],['khan','Khăn len'],['ao','Áo choàng']];
-const moiS=()=>({gd:0,cap:1,xp:0,mac:{non:0,khan:0,ao:0}}),gop=o=>o&&o.gd>=0&&o.gd<3?{...moiS(),...o,mac:{...moiS().mac,...o.mac}}:moiS();
-let ST={pet:0,an:0,ds:PET.map(moiS)},S=ST.ds[0],GD=PET[0].gd,khoa='';
-const CAN=[5,10], XPC=60;
-
+const KHOA=['soi','rong','saola'];
+let ST={pet:0},S={gd:0,mac:{}},GD=PET[0].gd,lenh=0,dangNap=false,hong=0;
 // ---------- WebGL: luoi bien dang ----------
-const cv=$('gl'), gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
+const cv=E.gl, gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
 const VS=`#version 300 es
 in vec2 a; out vec2 uv; uniform vec4 K; uniform vec2 M; uniform vec3 V; uniform float t,chan,cao,giua,rd,dd,lop,vay,nhin,thoP,duoiP;
 uniform vec2 nk,dau,dr,hd,sq,vai; uniform vec3 bom;
@@ -105,8 +69,6 @@ const LOP=['soi','ao','khan','non','mi'];
 /* chỉ tải ảnh của giai đoạn cần dùng (5 ảnh, khoảng 170 KB) */
 const giai1=g=>IM[g.k]?Promise.resolve():Promise.all(LOP.map(async m=>{const q=new Image();q.src=ANH+g.k+'-'+m+'.webp';await q.decode();return[m,q]})).then(a=>{IM[g.k]=Object.fromEntries(a)});
 const giai=(i,gd)=>giai1(PET[i].gd[gd]);
-let dangDoi=false;
-async function doiPet(i){if(th||dangDoi||i===ST.pet||!PET[i])return;dangDoi=true;try{await giai(i,ST.ds[i].gd);luu();ST.pet=i;S=ST.ds[i];GD=PET[i].gd;hat=[];set_=[];vong=[];nhay=0;napTX();co={v:.75,vt:4};luu();hien()}catch(e){}finally{dangDoi=false}}
 function dungGL(){
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
  P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
@@ -129,8 +91,8 @@ const IM={};
 // ---------- trang thai chuyen dong ----------
 let W=1,H=1,D=1,t0=performance.now(),last=t0,chop=2.5,nhinD=0,nhin=0,ch={x:0,y:0},nhay=0,vui=0,th=null,co={v:1,vt:0},hat=[],set_=[],vong=[],rung=0,setKe=1.5;
 const goc=true;let ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
-const fx=$('fx'),f=fx.getContext('2d'),bo=$('bong'),b=bo.getContext('2d');
-new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0)}).observe(san);
+const fx=E.fx,f=fx.getContext('2d'),bo=E.bong,b=bo.getContext('2d');
+new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0);mo()}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
 const chanY=()=>goc?H-7:H-(800-722)*Math.max(W/1000,H/800);
 const tile=g=>goc?Math.min((H-12)*[.80,.90,.97][GD.indexOf(g)]/g.tran,W*.98*[.86,.95,1][GD.indexOf(g)]/g.rong):Math.min(chanY()*.97*g.co/g.tran, W*.94*(.55+.45*g.co)/g.rong);
@@ -171,10 +133,10 @@ function khung(now){
   th.t+=dt;const T=th.t,moi=GD[th.den];
   if(T<1.5){const q=T/1.5;loe=q*q;toi=q*.72;o.dx=(Math.random()-.5)*7*q;o.ti=1-.05*q;if(Math.random()<.35+.4*q){const a=Math.random()*6.28,[cx,cy]=man(g,g.giua,g.chan-g.cao*.5),R=Math.max(W,H)*.42;hat.push({x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,tx:cx,ty:cy,d:.7,m:.7,r:3,c:'#fff',hut:1})}}
   else if(T<3.3){const q=(T-1.5)/1.8,pha=Math.floor(3+22*q*q);loe=1;toi=.72;const l=pha%2;ve2=l?moi:g;const s1=tile(g)*g.cao,s2=tile(moi)*moi.cao,m=s1+(s2-s1)*Math.min(1,q*1.1);o.ti=m/(l?s2:s1);if(Math.random()<.25){const[x,y]=man(g,g.giua,g.chan-g.cao*.4);const a=Math.random()*6.28,R=Math.min(W,H)*.45;phong(x,y,x+Math.cos(a)*R,y+Math.sin(a)*R,3)}}
-  else{ if(!th.doi){th.doi=1;S.gd=th.den;ve2=moi;co={v:.8,vt:5};luu();hien();const[x,y]=man(moi,moi.giua,moi.chan-moi.cao*.5);no(x,y,90,430,PET[ST.pet].hat,['','lua','la'][ST.pet]);for(let i=0;i<3;i++)vong.push({x,y,r:10,d:1+i*.18,m:1+i*.18});for(let i=0;i<9;i++){const a=i/9*6.28;phong(x,y,x+Math.cos(a)*W*.55,y+Math.sin(a)*W*.55,4,.5)}rung=1;vui=1.4;bao('Tiến hóa thành '+moi.ten+'!',3200)}
-   const q=Math.min(1,(T-3.3)/1.1);loe=(1-q)**2;toi=.72*(1-q);lo=Math.max(0,1-(T-3.3)*3.2);if(q>=1){th=null;nhay=1;hien()} }
+  else{ if(!th.doi){th.doi=1;S.gd=th.den;ve2=moi;co={v:.8,vt:5};th.xong&&th.xong();th.xong=null;const[x,y]=man(moi,moi.giua,moi.chan-moi.cao*.5);no(x,y,90,430,PET[ST.pet].hat,['','lua','la'][ST.pet]);for(let i=0;i<3;i++)vong.push({x,y,r:10,d:1+i*.18,m:1+i*.18});for(let i=0;i<9;i++){const a=i/9*6.28;phong(x,y,x+Math.cos(a)*W*.55,y+Math.sin(a)*W*.55,4,.5)}rung=1;vui=1.4;}
+   const q=Math.min(1,(T-3.3)/1.1);loe=(1-q)**2;toi=.72*(1-q);lo=Math.max(0,1-(T-3.3)*3.2);if(q>=1){th=null;nhay=1} }
  }
- $('toi').style.opacity=toi;$('loe').style.opacity=lo;
+ E.toi.style.opacity=toi;E.loe.style.opacity=lo;
  if(rung>0){rung=Math.max(0,rung-dt*2);o.dx=(o.dx||0)+(Math.random()-.5)*14*rung}
  // bong do
  b.clearRect(0,0,W,H);{const s=tile(ve2)*(o.ti??1),r=ve2.rong*.42*s*(1-cao/H*2),x=W/2,y=chanY()-ve2.cao*.02*s;b.save();b.translate(x,y);b.scale(1,.15);const q=b.createRadialGradient(0,0,0,0,0,r*1.15);q.addColorStop(0,'rgba(60,25,50,.55)');q.addColorStop(.6,'rgba(60,25,50,.32)');q.addColorStop(1,'rgba(60,25,50,0)');b.fillStyle=q;b.beginPath();b.arc(0,0,r*1.15,0,7);b.fill();b.restore()}
@@ -193,67 +155,26 @@ function khung(now){
   else if(h.kieu=='lua'){const q=h.r*(.3+.7*h.d/h.m);f.beginPath();f.moveTo(h.X,h.Y-q*2.4);f.quadraticCurveTo(h.X+q*1.5,h.Y,h.X,h.Y+q);f.quadraticCurveTo(h.X-q*1.5,h.Y,h.X,h.Y-q*2.4);f.fill()}
   else{f.beginPath();f.arc(h.X,h.Y,h.r,0,7);f.fill()}}f.globalAlpha=1;
  /* máy vẽ chậm liên tục thì chuyển sang đứng yên */
- const _c=performance.now()-_t;cham=cham*.95+_c*.05;if(!tinh&&!bang&&cham>14)tinh=true;
+ const _c=performance.now()-_t;cham=cham*.95+_c*.05;if(!tinh&&cham>(bang?26:14))tinh=true;
+ if(tinh&&!th&&!nhay&&!vui&&!hat.length&&!vong.length&&!set_.length&&Math.abs(1-co.v)<.002){chay=false;cancelAnimationFrame(vong1)} /* đứng yên thì dừng hẳn vòng vẽ */
 }
 
-/* ---------- lưu (theo tài khoản) ---------- */
-function docLuu(uid){khoa='thu-cung:'+(uid||'khach');let o=null;try{o=JSON.parse(localStorage.getItem(khoa))}catch(e){}
- ST=o?{pet:PET[o.pet]?o.pet:0,an:o.an?1:0,gid:o.gid,ds:PET.map((_,i)=>gop(o.ds&&o.ds[i]))}:{pet:0,an:0,ds:PET.map(moiS)};S=ST.ds[ST.pet];GD=PET[ST.pet].gd;TX={};hien()}
-function luu(){ST.ds[ST.pet]=S;try{localStorage.setItem(khoa,JSON.stringify(ST))}catch(e){}}
-/* ---------- cấp và tiến hóa ---------- */
-const duoc=()=>S.gd<2&&S.cap>=CAN[S.gd];
-function thuc(){yen=0;ngu=false}
-let hb=0;const loi=nut.querySelector('.tc-loi');
-function bao(s,ms){ if(bang)return; if(document.body.classList.contains('tc-ria')){loi.textContent=s;loi.classList.add('hien');clearTimeout(hb);hb=setTimeout(()=>loi.classList.remove('hien'),ms||2600)}
- else{const P=window.PBG;if(!ST.an&&P&&P.toast)P.toast(s,ms||2600)} }
-function them(x){S.xp+=x;let l=false;while(S.xp>=XPC){S.xp-=XPC;S.cap++;l=true}luu();hien();return l}
-function mung(){vui=1;if(!tinh){nhay=nhay||1;const g=GD[S.gd],[x,y]=man(g,g.dau[0],g.dau[1]-g.cao*.12);no(x,y,18,W*.55,PET[ST.pet].hat,'')}}
-/* ván vừa xong: thắng người thật 60 điểm (đúng 1 cấp), thắng máy 30, thua vẫn được 10 */
-function hetVan(o){thuc();const d=o.win?(o.online?60:30):10,len=them(d);
- if(o.win)mung();else buon=4;
- const T=PET[ST.pet].gd[S.gd].ten;
- bao(duoc()?T+' tiến hóa được rồi! Chạm vào pet nhé.':len?T+' lên cấp '+S.cap+'!':o.win?T+' +'+d+' điểm':T+': Ván sau gỡ lại nhé! +'+d+' điểm',3400)}
-async function tienHoa(){if(th||!duoc()||dangDoi)return;dangDoi=true;hien();try{await giai(ST.pet,S.gd+1);napTX();if(tinh){S.gd++;luu();hien()}else{th={t:0,den:S.gd+1};nhay=0;hien()}}catch(e){const P=window.PBG;P&&P.toast&&P.toast('Mạng yếu, chưa tải được hình. Thử lại nhé.',2600)}finally{dangDoi=false;hien()}}
-function hien(){const g=GD[S.gd],d=duoc();$('ten').textContent=g.ten;$('mota').textContent=g.mota;$('lv').textContent='Cấp '+S.cap;$('diem').textContent=S.xp+' / '+XPC+' điểm';$('xp').style.width=S.xp/XPC*100+'%';
- $('tien').disabled=!d||!!th||dangDoi;$('tien').textContent=th?'Đang tiến hóa...':S.gd===2?'Đã tiến hóa hết':d?'Tiến hóa thành '+GD[S.gd+1].ten:'Cần cấp '+CAN[S.gd]+' để tiến hóa';
- $('an').textContent=ST.an?'Hiện pet trong ván':'Ẩn pet trong ván';
- $('loai').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===ST.pet);b.disabled=!!th});$('do').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',!!S.mac[DO[i][0]]))}
-$('loai').innerHTML=PET.map(p=>`<button type="button">${p.ten}</button>`).join('');$('do').innerHTML=DO.map(d=>`<button type="button">${d[1]}</button>`).join('');
-$('loai').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>doiPet(i));
-$('do').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{S.mac[DO[i][0]]^=1;if(!tinh)nhay=nhay||1;vui=Math.max(vui,.7);luu();hien()});
-$('tien').onclick=tienHoa;
-/* ---------- mở, đóng bảng: cùng một khung vẽ chuyển qua lại ---------- */
-const mo=()=>{if(bang)return;bang=true;thuc();loi.classList.remove('hien');kh.appendChild(san);hop.hidden=false;nut.hidden=true;hien();khoiDong()};
-const dong=()=>{if(!bang||th)return;bang=false;hop.hidden=true;nut.appendChild(san);$('toi').style.opacity=$('loe').style.opacity=0;hat=[];set_=[];vong=[];dat()};
-nut.onclick=mo;$('dong').onclick=dong;hop.addEventListener('click',e=>{if(e.target===hop)dong()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&bang)dong()});
-$('an').onclick=()=>{ST.an=ST.an?0:1;luu();hien();dong()};
-/* ---------- chỗ đứng ---------- */
-let KHUNG='',dangVan=false,cu='',rf=0;
-function dat(){const kb=KHUNG&&document.querySelector(KHUNG),B=document.body.classList;if(!kb||!dangVan){if(!bang){nut.hidden=true;dung()}return}
- B.toggle('tc-an',!!ST.an);const r=kb.getBoundingClientRect(),le=innerWidth-r.right,ria=!ST.an&&le>=124&&innerHeight>=480;B.toggle('tc-ria',ria);
- if(bang)return;if(ST.an){nut.hidden=true;dung();return}
- let x,y,w,h;if(ria){w=h=Math.round(Math.min(150,le-14));x=r.right+(le-w)/2;y=innerHeight-h-12}
- else{const o=kb.querySelector('.tc-o');if(!o){nut.hidden=true;dung();return}const q=o.getBoundingClientRect();if(q.width<20||q.height<20){nut.hidden=true;dung();return}x=q.left;y=q.top;w=q.width;h=q.height}
- const k=[x,y,w,h].map(Math.round).join();if(k!==cu){cu=k;const s=nut.style;s.left=Math.round(x)+'px';s.top=Math.round(y)+'px';s.width=Math.round(w)+'px';s.height=Math.round(h)+'px'}
- nut.hidden=false;khoiDong()}
-const datSau=()=>{if(rf)return;rf=requestAnimationFrame(()=>{rf=0;dat()})};
-addEventListener('resize',datSau);if(window.visualViewport)visualViewport.addEventListener('resize',datSau);
-/* ---------- khởi động muộn, dừng khi không thấy ---------- */
-let dangNap=false,hong=0;
+function mo(){ if(!gl||!san.isConnected||hong>2) return; if(!chay){chay=true;last=0;cancelAnimationFrame(vong1);vong1=requestAnimationFrame(khung)} }
 function dung(){chay=false;cancelAnimationFrame(vong1)}
-async function khoiDong(){if(!gl||hong>2){if(!bang)nut.hidden=true;return}
- if(!TX[GD[S.gd].k+'soi']&&!dangNap){dangNap=true;try{await giai(ST.pet,S.gd);if(!n)dungGL();napTX()}catch(e){hong++}dangNap=false}
- if(!chay&&(bang||!nut.hidden)){chay=true;last=performance.now();cancelAnimationFrame(vong1);vong1=requestAnimationFrame(khung)}}
-if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{TX={};n=0;dungGL();napTX()})}
-/* ---------- nghe kết quả ván từ core/table.js qua PBG.onState ---------- */
-let phaTruoc=null,luotTruoc='';
-function nghe(o){try{const uid=(window.PBG.user&&window.PBG.user.uid)||'';if('thu-cung:'+(uid||'khach')!==khoa)docLuu(uid);
- const V=o.S;dangVan=!!V&&o.ME>=0;if(V&&o.ME>=0){const ME=o.ME,ph=V.over?'over':V.phase,ds=V.seats||[];
-  if(ph==='over'&&phaTruoc&&phaTruoc!=='over'&&(V.gid==null||V.gid!==ST.gid)){ST.gid=V.gid;const win=V.winner===ME||(Array.isArray(V.winners)&&V.winners.includes(ME));hetVan({win,online:o.mode!=='local'&&!ds.every((p,i)=>i===ME||p.bot)})}
-  phaTruoc=ph;const lk=ph+':'+V.cur;if(lk!==luotTruoc){luotTruoc=lk;if(V.cur===ME)thuc()}}
- else phaTruoc=null;datSau()}catch(e){console.warn('[thu cung]',e)}}
-function noi(){const P=window.PBG;if(!P||!P.onState)return false;if(!P.onState._tc){const cu0=P.onState;P.onState=function(o){const kq=cu0.apply(this,arguments);nghe(o);return kq};P.onState._tc=1}return true}
-window.ThuCung={gan(o){KHUNG=o&&o.khung||'';docLuu('');const len=()=>{document.body.append(nut,hop)};if(document.body)len();else addEventListener('DOMContentLoaded',len);
-  if(!noi()){let i=0;const h=setInterval(()=>{if(noi()||++i>200)clearInterval(h)},150)}},mo,dong,dat:datSau,_thu:()=>({ST,tinh,cham,ngu,chay,hong,th:!!th})};
+async function dat(o){ /* o:{sp,gd,mac:{non,khan,ao}} */
+ const i=KHOA.indexOf(o.sp); if(i<0||!gl) return false; const l=++lenh, doi=i!==ST.pet||o.gd!==S.gd||!TX[PET[i].gd[o.gd].k+'soi'];
+ if(!doi){S.mac=o.mac||{};mo();return true}
+ try{await giai(i,o.gd)}catch(e){hong++;return false} if(l!==lenh||th) return false;
+ if(!n)dungGL(); ST.pet=i;S={gd:o.gd,mac:o.mac||{}};GD=PET[i].gd;hat=[];set_=[];vong=[];nhay=0;napTX();mo();return true}
+if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{TX={};n=0;dungGL();napTX();mo()})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&san.isConnected&&!tinh)mo()});
+window.PETHINH={dat,mo,dung,ok:()=>!!gl&&hong<3,
+ gan(host,o){o=o||{};san.classList.toggle('lat',!!o.lat);bang=!!o.lon;if(san.parentNode!==host)host.appendChild(san);E.toi.style.opacity=E.loe.style.opacity=0;mo()},
+ thao(){dung();san.remove();hat=[];set_=[];vong=[]},
+ nhe(v){tinh=GIAM||!!v;if(!tinh)cham=0;mo()},
+ thuc(){yen=0;ngu=false;mo()}, buon(){yen=0;ngu=false;buon=4;mo()},
+ vui(){yen=0;ngu=false;vui=1;if(!tinh){nhay=nhay||1;const g=GD[S.gd],[x,y]=man(g,g.dau[0],g.dau[1]-g.cao*.12);no(x,y,18,W*.55,PET[ST.pet].hat,'')}else vui=0;mo()},
+ /* diễn cảnh tiến hóa; xong() gọi đúng lúc đổi hình để nơi gọi ghi nhận */
+ async tienHoa(den,xong){if(th)return false;await giai(ST.pet,den);napTX();if(tinh){S.gd=den;xong&&xong();mo();return true}th={t:0,den,xong};nhay=0;mo();return true},
+ dangTienHoa:()=>!!th, _thu:()=>({chay,tinh,cham,ngu,hong,sp:KHOA[ST.pet],gd:S.gd,mac:S.mac,noi:san.parentNode&&(san.parentNode.id||san.parentNode.className)})};
 })();

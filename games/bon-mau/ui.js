@@ -164,7 +164,7 @@ const BMUI=(()=>{
       ${act}</div>`;
     const sc2=root.querySelector('.bmhand'); if(sc2) sc2.scrollLeft=scrollL;
     document.body.classList.toggle('bm-lite',lite());
-    fit(); if(window.ThuCung&&ThuCung.dat) ThuCung.dat();
+    fit(); if(window.PBG&&PBG.pet) PBG.pet.dat();
     Object.keys(S.emo||{}).forEach(k=>{ const em=S.emo[k]; if((seenEmo[k]||0)<em.n){ seenEmo[k]=em.n; if(+k!==ME&&api.now()-em.at<3000){ try{ SFX.tone(660,.08,{type:'sine',vol:.09}); SFX.tone(880,.1,{type:'sine',vol:.08,at:.07}); }catch(x){} } } });
     if(fresh){ SFX.flip(); setTimeout(()=>SFX.draw(),180); }
     enqueue(S,ME);

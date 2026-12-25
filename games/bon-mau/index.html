@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../../core/land.js?v=5"></script>
+<script src="../../core/beta.js?v=8"></script><script>PBG_BETA.gate('bon-mau')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SEO:BEGIN -->
 <title>Bốn Màu online – game bài 4 màu tiếng Việt | 1 Ván Board Game</title>
@@ -37,7 +38,7 @@
 <meta name="apple-mobile-web-app-title" content="Bốn Màu">
 <link rel="manifest" href="../../manifest.json">
 <link rel="apple-touch-icon" href="../../pwa/apple-icon.png">
-<link rel="stylesheet" href="style.css?v=20261225v">
+<link rel="stylesheet" href="style.css?v=20261225x">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 </head>
 <body>
@@ -52,10 +53,9 @@
 <script src="../../core/themes.js?v=3"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/table.js?v=20261224room"></script>
-<script src="game.js?v=20261225v"></script>
-<script src="art.js?v=20261225v"></script>
-<script src="ui.js?v=20261225v"></script>
-<script src="../../core/thu-cung.js?v=2"></script>
+<script src="game.js?v=20261225x"></script>
+<script src="art.js?v=20261225x"></script>
+<script src="ui.js?v=20261225x"></script>
 <script>
 Table.init({ rulesUrl:'luat.html', id:'bon-mau', prefix:'bm', title:'Bốn Màu', tagline:'Đánh hết bài trên tay trước — nhớ hô Còn 1 trước khi đánh lá cuối!',
   minPlayers:2, maxPlayers:8, botOptions:[1,2,3,4,5,6,7], defaultBots:3, turnLimit:40, botDelay:1100, difficulty:true,
@@ -76,7 +76,7 @@ Table.init({ rulesUrl:'luat.html', id:'bon-mau', prefix:'bm', title:'Bốn Màu'
   <p><b>+4:</b> chỉ nên đánh khi không còn lá cùng màu đang chơi. Người bị đánh có thể thách thức: đúng thì người đánh rút 4, sai thì mình rút 6.</p>
   <p><b>Điểm:</b> người thắng ván nhận điểm bài còn lại của đối thủ: số tính theo mặt số, Cấm lượt/Đảo chiều/+2 là 20, bài đen là 50.</p>
   <p>Chủ phòng có thể bật các luật nhà (cộng dồn, 7-0, chen ngang, đánh nhiều lá cùng số) trước khi tạo phòng. Xem chi tiết ở trang luật.</p>` });
-ThuCung.gan({khung:'#bm'});
+window.PET_KHUNG='#bm';   /* chỗ đứng của Pet: core/pet.js tự đọc */
 </script>
 </body>
 </html>

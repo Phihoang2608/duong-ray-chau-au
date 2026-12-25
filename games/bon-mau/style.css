@@ -117,7 +117,7 @@ body.bm-fit #msr-bub{width:42px!important;height:42px!important}
 
 /* ô chừa sẵn cho thú cưng (core/thu-cung.js) */
 .bm2 .tc-o{flex:none;width:58px;height:44px;margin-left:auto}
-body.tc-an .bm2 .tc-o,body.tc-ria .bm2 .tc-o{display:none}
+body.pet-an .bm2 .tc-o,body.pet-le .bm2 .tc-o{display:none}
 @media (orientation:portrait) and (min-height:740px){.bm2 .tc-o{width:84px;height:66px}}
 
 @media (max-width:640px){.bm2 .sp{display:none}.bmtable .felt{left:7%;right:7%;border-width:6px}}
@@ -135,3 +135,5 @@ body.tc-an .bm2 .tc-o,body.tc-ria .bm2 .tc-o{display:none}
 /* bàn rất thấp (điện thoại ngang): bài nằm dưới hàng tên, không chạm nhau */
 @container (max-height:210px){.bmtable .felt{top:16%;bottom:2%}.tcen{--mcw:clamp(34px,31cqh,60px);top:64%}.pile small{font-size:12px}.pile{gap:3px}.pile em{top:auto;bottom:16px}}
 @media (orientation:landscape) and (max-height:520px){.bmhand{padding-top:19px}}
+
+.bm2 .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bm2 em,.bm2 .pt{flex:none;white-space:nowrap}

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script src="core/land.js?v=5"></script>
-<script src="core/beta.js?v=7"></script>
+<script src="core/beta.js?v=8"></script>
 <script src="core/wsmqtt.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -324,7 +324,7 @@ body.shop-mode .right-rail,body.shop-mode .icon-rail{display:none!important}
 @media(max-width:860px){.top-rank .tr-bar{display:none}.top-rank{padding:0 10px 0 4px}}
 
 #rkHub{display:none!important}
-body.page-xephang #rkHub{display:grid!important;margin:16px 24px 0!important}
+body.page-xephang #rkHub,body.page-xephang #petRow{display:grid!important;margin:16px 24px 0!important}
 
 
 .rail-btn.active{background:#FFF1E2;color:var(--orange-d)}
@@ -882,7 +882,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 
   /* bỏ rank hub khối to */
   #rkHub{display:none!important}
-  body.page-xephang #rkHub{display:none!important}
+  body.page-xephang #rkHub,body.page-xephang #petRow{display:none!important}
 
   /* bỏ pl-card khi mobile (vì avatar đã ở top) */
   .pl-card{display:none!important}
@@ -903,7 +903,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
   .md-dot{position:absolute;top:8px;right:28%;width:9px;height:9px;border-radius:50%;background:#EF4444;border:2px solid var(--card)}
 
   /* body hiển thị trang theo md-view */
-  body.md-view-me .hero-row,body.md-view-me #games,body.md-view-me #roomsSec,body.md-view-me #rkHub,body.md-view-me .quick-join-form,body.md-view-me .pl-card,body.md-view-me .hero-banner{display:none!important}
+  body.md-view-me .hero-row,body.md-view-me #games,body.md-view-me #roomsSec,body.md-view-me #rkHub,body.md-view-me #petRow,body.md-view-me .quick-join-form,body.md-view-me .pl-card,body.md-view-me .hero-banner{display:none!important}
   body.md-view-me #mePage{display:block!important}
 
 
@@ -1005,7 +1005,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .me-sh-row .me-ar{font-size:22px;color:var(--slate);line-height:1}
 
 /* Chế độ xem Tôi — ẩn trang chủ ngay cả trên máy tính */
-body.view-me .hero-row,body.view-me #games,body.view-me #roomsSec,body.view-me #rkHub,body.view-me .quick-join-form,body.view-me .pl-card,body.view-me .hero-banner,body.view-me #shopView,body.view-me .m-quick,body.view-me .app-strip,body.view-me #seohub,body.view-me .seo-about,body.view-me [id="gioi-thieu"],body.view-me .cat-sec,body.view-me .cat-grid,body.view-me footer,body.view-me .site-footer{display:none!important}
+body.view-me .hero-row,body.view-me #games,body.view-me #roomsSec,body.view-me #rkHub,body.view-me #petRow,body.view-me .quick-join-form,body.view-me .pl-card,body.view-me .hero-banner,body.view-me #shopView,body.view-me .m-quick,body.view-me .app-strip,body.view-me #seohub,body.view-me .seo-about,body.view-me [id="gioi-thieu"],body.view-me .cat-sec,body.view-me .cat-grid,body.view-me footer,body.view-me .site-footer{display:none!important}
 body.view-me #mePage{display:block!important}
 body.view-me #mePage[hidden]{display:block!important}
 body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
@@ -1019,11 +1019,11 @@ body.view-me #pbg-fab,body.view-me #msr-bub{display:none!important}
 /* ===== TRANG TRI KỶ ===== */
 .fsk-page{display:none;padding:0;background:linear-gradient(180deg,#FFF9EE 0%,#FFF4E0 60%,#FFE9C9 100%);min-height:100vh}
 body.view-frsk .fsk-page,body.view-frsk .fsk-page[hidden]{display:block!important}
-body.view-frsk .hero-row,body.view-frsk #games,body.view-frsk #roomsSec,body.view-frsk #rkHub,body.view-frsk .quick-join-form,body.view-frsk .pl-card,body.view-frsk .hero-banner,body.view-frsk #shopView,body.view-frsk .m-quick,body.view-frsk .app-strip,body.view-frsk #seohub,body.view-frsk .seo-about,body.view-frsk [id="gioi-thieu"],body.view-frsk .cat-sec,body.view-frsk .cat-grid,body.view-frsk footer,body.view-frsk .site-footer,body.view-frsk #mePage,body.view-frsk #socialArea,body.view-frsk #qsPage{display:none!important}
+body.view-frsk .hero-row,body.view-frsk #games,body.view-frsk #roomsSec,body.view-frsk #rkHub,body.view-frsk #petRow,body.view-frsk .quick-join-form,body.view-frsk .pl-card,body.view-frsk .hero-banner,body.view-frsk #shopView,body.view-frsk .m-quick,body.view-frsk .app-strip,body.view-frsk #seohub,body.view-frsk .seo-about,body.view-frsk [id="gioi-thieu"],body.view-frsk .cat-sec,body.view-frsk .cat-grid,body.view-frsk footer,body.view-frsk .site-footer,body.view-frsk #mePage,body.view-frsk #socialArea,body.view-frsk #qsPage{display:none!important}
 body.view-frsk #pbg-fab,body.view-frsk #msr-bub{display:none!important}
 /* ===== TRANG NHIỆM VỤ: cùng CSS base .fsk-page, chỉ đổi tông banner thành xanh dương ===== */
 body.view-qs .fsk-page.qs-page,body.view-qs .fsk-page.qs-page[hidden]{display:block!important}
-body.view-qs .hero-row,body.view-qs #games,body.view-qs #roomsSec,body.view-qs #rkHub,body.view-qs .quick-join-form,body.view-qs .pl-card,body.view-qs .hero-banner,body.view-qs #shopView,body.view-qs .m-quick,body.view-qs .app-strip,body.view-qs #seohub,body.view-qs .seo-about,body.view-qs [id="gioi-thieu"],body.view-qs .cat-sec,body.view-qs .cat-grid,body.view-qs footer,body.view-qs .site-footer,body.view-qs #mePage,body.view-qs #socialArea,body.view-qs #frSkPage{display:none!important}
+body.view-qs .hero-row,body.view-qs #games,body.view-qs #roomsSec,body.view-qs #rkHub,body.view-qs #petRow,body.view-qs .quick-join-form,body.view-qs .pl-card,body.view-qs .hero-banner,body.view-qs #shopView,body.view-qs .m-quick,body.view-qs .app-strip,body.view-qs #seohub,body.view-qs .seo-about,body.view-qs [id="gioi-thieu"],body.view-qs .cat-sec,body.view-qs .cat-grid,body.view-qs footer,body.view-qs .site-footer,body.view-qs #mePage,body.view-qs #socialArea,body.view-qs #frSkPage{display:none!important}
 body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
 .qs-page{background:linear-gradient(180deg,#F0F5FF 0%,#DDEAFF 60%,#C9DDFF 100%)!important}
 
@@ -1092,7 +1092,7 @@ body.view-qs #pbg-fab,body.view-qs #msr-bub{display:none!important}
 
 /* ===== TRANG CHUỖI NGÀY CHƠI (tông đỏ cam lửa) ===== */
 body.view-st .fsk-page.st-page,body.view-st .fsk-page.st-page[hidden]{display:block!important}
-body.view-st .hero-row,body.view-st #games,body.view-st #roomsSec,body.view-st #rkHub,body.view-st .quick-join-form,body.view-st .pl-card,body.view-st .hero-banner,body.view-st #shopView,body.view-st .m-quick,body.view-st .app-strip,body.view-st #seohub,body.view-st .seo-about,body.view-st [id="gioi-thieu"],body.view-st .cat-sec,body.view-st .cat-grid,body.view-st footer,body.view-st .site-footer,body.view-st #mePage,body.view-st #socialArea,body.view-st #frSkPage,body.view-st #qsPage,body.view-st #rkPage,body.view-st #lgPage,body.view-st #achPage{display:none!important}
+body.view-st .hero-row,body.view-st #games,body.view-st #roomsSec,body.view-st #rkHub,body.view-st #petRow,body.view-st .quick-join-form,body.view-st .pl-card,body.view-st .hero-banner,body.view-st #shopView,body.view-st .m-quick,body.view-st .app-strip,body.view-st #seohub,body.view-st .seo-about,body.view-st [id="gioi-thieu"],body.view-st .cat-sec,body.view-st .cat-grid,body.view-st footer,body.view-st .site-footer,body.view-st #mePage,body.view-st #socialArea,body.view-st #frSkPage,body.view-st #qsPage,body.view-st #rkPage,body.view-st #lgPage,body.view-st #achPage{display:none!important}
 body.view-st #pbg-fab,body.view-st #msr-bub{display:none!important}
 .st-page{background:linear-gradient(180deg,#FFF4E8 0%,#FFE4C8 60%,#FFCFA0 100%)!important}
 .st-page .fskh{background:linear-gradient(160deg,#C83614 0%,#5B1308 100%)!important}
@@ -1164,13 +1164,13 @@ body.view-st #pbg-fab,body.view-st #msr-bub{display:none!important}
 
 /* ===== TRANG RANK (tông tím quý tộc) ===== */
 body.view-rk .fsk-page.rk-page,body.view-rk .fsk-page.rk-page[hidden]{display:block!important}
-body.view-rk .hero-row,body.view-rk #games,body.view-rk #roomsSec,body.view-rk #rkHub,body.view-rk .quick-join-form,body.view-rk .pl-card,body.view-rk .hero-banner,body.view-rk #shopView,body.view-rk .m-quick,body.view-rk .app-strip,body.view-rk #seohub,body.view-rk .seo-about,body.view-rk [id="gioi-thieu"],body.view-rk .cat-sec,body.view-rk .cat-grid,body.view-rk footer,body.view-rk .site-footer,body.view-rk #mePage,body.view-rk #socialArea,body.view-rk #frSkPage,body.view-rk #qsPage,body.view-rk #stPage,body.view-rk #lgPage,body.view-rk #achPage{display:none!important}
+body.view-rk .hero-row,body.view-rk #games,body.view-rk #roomsSec,body.view-rk #rkHub,body.view-rk #petRow,body.view-rk .quick-join-form,body.view-rk .pl-card,body.view-rk .hero-banner,body.view-rk #shopView,body.view-rk .m-quick,body.view-rk .app-strip,body.view-rk #seohub,body.view-rk .seo-about,body.view-rk [id="gioi-thieu"],body.view-rk .cat-sec,body.view-rk .cat-grid,body.view-rk footer,body.view-rk .site-footer,body.view-rk #mePage,body.view-rk #socialArea,body.view-rk #frSkPage,body.view-rk #qsPage,body.view-rk #stPage,body.view-rk #lgPage,body.view-rk #achPage{display:none!important}
 body.view-rk #pbg-fab,body.view-rk #msr-bub{display:none!important}
 .rk-page{background:linear-gradient(180deg,#F4EEFF 0%,#E8DBFF 60%,#D8C5FF 100%)!important}
 
 /* ===== TRANG GIẢI TUẦN (tông tím hồng) ===== */
 body.view-lg .fsk-page.lg-page,body.view-lg .fsk-page.lg-page[hidden]{display:block!important}
-body.view-lg .hero-row,body.view-lg #games,body.view-lg #roomsSec,body.view-lg #rkHub,body.view-lg .quick-join-form,body.view-lg .pl-card,body.view-lg .hero-banner,body.view-lg #shopView,body.view-lg .m-quick,body.view-lg .app-strip,body.view-lg #seohub,body.view-lg .seo-about,body.view-lg [id="gioi-thieu"],body.view-lg .cat-sec,body.view-lg .cat-grid,body.view-lg footer,body.view-lg .site-footer,body.view-lg #mePage,body.view-lg #socialArea,body.view-lg #frSkPage,body.view-lg #qsPage,body.view-lg #stPage,body.view-lg #rkPage,body.view-lg #achPage{display:none!important}
+body.view-lg .hero-row,body.view-lg #games,body.view-lg #roomsSec,body.view-lg #rkHub,body.view-lg #petRow,body.view-lg .quick-join-form,body.view-lg .pl-card,body.view-lg .hero-banner,body.view-lg #shopView,body.view-lg .m-quick,body.view-lg .app-strip,body.view-lg #seohub,body.view-lg .seo-about,body.view-lg [id="gioi-thieu"],body.view-lg .cat-sec,body.view-lg .cat-grid,body.view-lg footer,body.view-lg .site-footer,body.view-lg #mePage,body.view-lg #socialArea,body.view-lg #frSkPage,body.view-lg #qsPage,body.view-lg #stPage,body.view-lg #rkPage,body.view-lg #achPage{display:none!important}
 body.view-lg #pbg-fab,body.view-lg #msr-bub{display:none!important}
 .lg-page{background:linear-gradient(180deg,#FFF0FF 0%,#FFDDF0 60%,#FFC5E0 100%)!important}
 .lg-page .fskh{background:linear-gradient(160deg,#5B2A82 0%,#2A0D44 100%)!important}
@@ -1195,7 +1195,7 @@ body.view-lg #pbg-fab,body.view-lg #msr-bub{display:none!important}
 
 /* ===== TRANG THÀNH TÍCH (tông xanh lá) ===== */
 body.view-ach .fsk-page.ach-page,body.view-ach .fsk-page.ach-page[hidden]{display:block!important}
-body.view-ach .hero-row,body.view-ach #games,body.view-ach #roomsSec,body.view-ach #rkHub,body.view-ach .quick-join-form,body.view-ach .pl-card,body.view-ach .hero-banner,body.view-ach #shopView,body.view-ach .m-quick,body.view-ach .app-strip,body.view-ach #seohub,body.view-ach .seo-about,body.view-ach [id="gioi-thieu"],body.view-ach .cat-sec,body.view-ach .cat-grid,body.view-ach footer,body.view-ach .site-footer,body.view-ach #mePage,body.view-ach #socialArea,body.view-ach #frSkPage,body.view-ach #qsPage,body.view-ach #stPage,body.view-ach #rkPage,body.view-ach #lgPage{display:none!important}
+body.view-ach .hero-row,body.view-ach #games,body.view-ach #roomsSec,body.view-ach #rkHub,body.view-ach #petRow,body.view-ach .quick-join-form,body.view-ach .pl-card,body.view-ach .hero-banner,body.view-ach #shopView,body.view-ach .m-quick,body.view-ach .app-strip,body.view-ach #seohub,body.view-ach .seo-about,body.view-ach [id="gioi-thieu"],body.view-ach .cat-sec,body.view-ach .cat-grid,body.view-ach footer,body.view-ach .site-footer,body.view-ach #mePage,body.view-ach #socialArea,body.view-ach #frSkPage,body.view-ach #qsPage,body.view-ach #stPage,body.view-ach #rkPage,body.view-ach #lgPage{display:none!important}
 body.view-ach #pbg-fab,body.view-ach #msr-bub{display:none!important}
 .ach-page{background:linear-gradient(180deg,#EFFBE8 0%,#DAF4CC 60%,#B8E59C 100%)!important}
 .ach-page .fskh{background:linear-gradient(160deg,#16703A 0%,#06361C 100%)!important}
@@ -1549,6 +1549,11 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
     </section>
 
     <section class="rk-hub" id="rkHub" aria-label="Rank và bảng xếp hạng"></section>
+
+    <!-- Pet: khung cao cố định để không đẩy trang khi nạp xong. Nội dung do core/pet.js vẽ -->
+    <style>.pet-row{height:148px;margin:14px 0}.pet-row.thu{height:52px}@media(max-width:720px){.pet-row{height:178px}.pet-row.thu{height:52px}}</style>
+    <section class="pet-row" id="petRow" aria-label="Pet đồng hành"></section>
+    <script>try{ if(localStorage.getItem('pbg-pet-an')==='1') document.getElementById('petRow').classList.add('thu'); }catch(e){}</script>
 
     <section class="lower-row" id="games">
       <div>
@@ -2330,7 +2335,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=43"></script>
+<script src="core/account.js?v=44"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
