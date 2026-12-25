@@ -1838,7 +1838,7 @@ const THUMBS={
   'ganh-xiec':big=>big?`<video class="wide" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/art-wide.jpg?v=1" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`:`<video class="wide" data-hv="1" src="games/ganh-xiec/assets/teaser.mp4?v=3" poster="games/ganh-xiec/assets/art.jpg?v=1" muted loop playsinline preload="none" disablepictureinpicture></video>`,
   'duong-mon':big=>`<img class="wide" src="games/duong-mon/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Thiên Nhiên Gọi Mời" loading="${big?'eager':'lazy'}" decoding="async">`,
   'thuyen-truong':big=>`<img class="wide" src="games/thuyen-truong/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Hải Tặc Săn Vàng" loading="${big?'eager':'lazy'}" decoding="async">`,
-  'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
+  'thung-lung':big=>`<img class="wide" src="games/thung-lung/assets/${big?'art-wide':'art'}.jpg?v=2" alt="Thung Lũng Hòa Sắc" loading="${big?'eager':'lazy'}" decoding="async">`,
   'rung-tranh-ba':big=>`<img class="wide" src="games/rung-tranh-ba/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Rừng Tranh Bá" loading="${big?'eager':'lazy'}" decoding="async">`,
   'poker':big=>`<img class="wide" src="games/poker/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Poker Texas Hold'em" loading="${big?'eager':'lazy'}" decoding="async">`,
   'side-effects':big=>`<img class="wide" src="games/side-effects/assets/${big?'art-wide':'art'}.jpg?v=1" alt="Phòng Khám Tâm Trí" loading="${big?'eager':'lazy'}" decoding="async">`,
@@ -2045,7 +2045,7 @@ function ensureName(){
 }
 
 function favs(){ try{ return JSON.parse(localStorage.getItem('pbg-fav')||'[]'); }catch(e){ return []; } }
-const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi thung-lung tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang'.split(' ').forEach(s=>TSR[s]=1);
+const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang'.split(' ').forEach(s=>TSR[s]=1);
 function openTeaser(id){
   const g=GAMES.find(x=>x.id===id);
   let ov=document.getElementById('tsrOv');
