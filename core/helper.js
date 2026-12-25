@@ -32,22 +32,39 @@
       const names=[d.t,...d.t.split(/[()]/)].map(x=>norm(x).trim()).filter(x=>x.length>2);
       names.forEach(n=>{ if(nq.includes(' '+n+' ')&&n.length>bl){ best=d.g; bl=n.length; } }); });
     return best; }
+  /* Thung Lũng Hòa Sắc: nhận tên thú có dấu trong câu hỏi, vì bỏ dấu thì Cò, Khỉ, Voi, Chó, Sao la thành từ thường (có, khi, với, cho, sao là).
+     Gõ không dấu thì chỉ nhận khi có "con" hoặc "thẻ" đứng trước, hoặc khi cả câu chỉ là tên thú. Các game khác không đi qua đây. */
+  const TLG='thung-lung', TLRE=/^(?:Thú|Linh thú): (.*?);/; let TLN=null;
+  function tlNames(q){
+    if(!TLN) TLN=[...new Set(DATA.filter(d=>d.g===TLG).flatMap(d=>d.x.split('\n').map(l=>(l.match(TLRE)||[])[1]).filter(Boolean)))].sort((a,b)=>b.length-a.length);
+    let c=' '+String(q||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' '; const plain=c===' '+norm(c).trim().replace(/\s+/g,' ')+' ', out=[];
+    TLN.forEach(n=>{ const k=n.normalize('NFC').toLowerCase(), kn=norm(k), t=plain&&c.trim()!==kn?[' con '+kn+' ',' the '+kn+' ']:[plain?c:' '+k+' '];
+      t.forEach(x=>{ if(c.includes(x)){ out.push(n); c=c.split(x).join(' '); } }); });
+    return [...new Set(out)]; }
+  function gameAsk(q){ let g=gameFromQuery(q); const inTL=g===TLG||GAME===TLG, ten=inTL?tlNames(q):[];
+    if(g&&g!==TLG&&inTL){ /* "Mèo", "Đại bàng" hay "bốn mùa" là của chính game này; chỉ sang game khác khi câu hỏi có tên riêng của game đó, như "mèo nổ" */
+      const nq=' '+norm(q)+' ', rieng=[...ten.map(norm),'bon mua'].map(k=>' '+k+' '), t=(DATA.find(d=>d.g===g)||{}).t;
+      if(!nq.includes(' '+norm(t).trim()+' ')&&!(ALIAS[g]||[]).some(a=>{ a=' '+norm(a).trim()+' '; return nq.includes(a)&&!rieng.some(k=>k.includes(a)); })) g=null; }
+    return {g,ten:(g||GAME)===TLG?ten:[]}; }
   function search(q){
-    const gq0=gameFromQuery(q), gq=gq0||GAME; let qn=norm(q);
+    const {g:gq0,ten}=gameAsk(q), gq=gq0||GAME; let qn=norm(q);
     if(gq0) ALIAS[gq0].forEach(a=>{ qn=(' '+qn+' ').replace(' '+norm(a).trim()+' ',' '); });
-    const qt=toks(qn).length?toks(qn):toks(q); if(!qt.length) return [];
+    const qt=toks(qn).length?toks(qn):toks(q); if(!qt.length&&!ten.length) return [];
     const nq=norm(q);
     const bigr=[]; for(let i=0;i+1<qt.length;i++) bigr.push(qt[i]+' '+qt[i+1]);
     const res=DATA.map(d=>{ let s=0;
       qt.forEach(w=>{ const idf=IDF[w]||0; if(d._h.includes(w)) s+=idf*2.5; if(d._tf[w]) s+=idf*(1+Math.log(d._tf[w]))/(1+d._x.length/400); else if(w.length>3&&d._xs.includes(' '+w)) s+=idf*.5; if(d._t.includes(w)) s+=idf*.6; });
       bigr.forEach(b=>{ if(d._xs.includes(' '+b+' ')) s+=2.2; });
       if(gq){ if(d.g===gq) s*=1.8; else if(d.g) s*=.55; } else if(!d.g) s*=1.3;
+      if(d.g===TLG&&gq!==TLG) s*=.55; /* game còn khóa thử nghiệm: không chen vào câu hỏi chung */
       if(d.h==='Tổng quan') s*=/(choi sao|cach choi|luat|la gi|gioi thieu|may nguoi|bao nhieu nguoi)/.test(nq)&&qt.length<=2?1.2:.7;
+      if(ten.length&&d.g===TLG) ten.forEach(n=>{ if(d.x.includes('hú: '+n+';')) s+=40; });
       return {d,s}; }).filter(r=>r.s>1.2).sort((a,b)=>b.s-a.s);
     return res.slice(0,4);
   }
   function snippet(d,q){
     const qt=new Set(toks(q)); const lines=d.x.split('\n').map(l=>l.trim()).filter(Boolean);
+    if(d.g===TLG){ const {ten}=gameAsk(q), hit=lines.filter(l=>ten.includes((l.match(TLRE)||[])[1])); if(hit.length) return hit; }
     if(lines.length<=4) return lines;
     const sc=lines.map((l,i)=>({l,i,s:toks(l).filter(w=>qt.has(w)).length}));
     const top=sc.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).sort((a,b)=>a.i-b.i);
@@ -167,5 +184,5 @@
   function toggle(g){ box&&box.classList.contains('show')?close():open(g); }
   function fab(g){ if(document.querySelector('.hp-fab')) return; GAME=g||GAME; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
     const b=document.createElement('button'); b.className='hp-fab'; b.title='Trợ lý luật chơi'; b.setAttribute('aria-label','Trợ lý luật chơi'); b.innerHTML=ICON; b.onclick=()=>toggle(); document.body.appendChild(b); }
-  window.HELP={open,close,toggle,fab,search:async q=>{ await load(); return search(q).map(r=>[r.d.t,r.d.h,+r.s.toFixed(2)]); }};
+  window.HELP={open,close,toggle,fab,search:async (q,g)=>{ await load(); const cu=GAME; if(typeof g==='string') GAME=g; const k=search(q).map(r=>[r.d.t,r.d.h,+r.s.toFixed(2),r.d.g,snippet(r.d,q)]); GAME=cu; return k; }};
 })();
