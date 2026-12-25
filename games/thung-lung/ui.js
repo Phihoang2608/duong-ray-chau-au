@@ -30,9 +30,9 @@ const TLUI=(()=>{
     root.classList.toggle('my',my); root.dataset.tab=tab;
     // thanh trên: mùa, lượt, điểm từng người
     const m=TL.season(S.round), goal=S.opt.mua?TL_SEASONS[S.mua[m]]:null;
-    put('bar',`<button type="button" class="ss m${m}" data-season="1"><b>Mùa ${TL_MUA[m]}</b><span>${S.phase==='over'?'hết ván':'lượt '+S.round+'/'+TL.ROUNDS}</span>${goal?`<em>${goal.name}</em>`:''}</button><div class="pls">${S.seats.map((p,i)=>`<button type="button" class="pl ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}" title="Xem thung lũng"><i style="background:${p.color||'#888'}"></i><span class="nm">${nameOf(S,i,ME)}</span><b>${sc[i].total}</b></button>`).join('')}</div>`);
+    put('bar',`<button type="button" class="ss m${m}" data-season="1"><b>Mùa ${TL_MUA[m]}</b><span>${S.phase==='over'?'hết ván':'lượt '+S.round+'/'+TL.ROUNDS}</span>${goal?`<em>${goal.name}</em>`:''}</button><div class="pls p${S.seats.length}">${S.seats.map((p,i)=>`<button type="button" class="pl ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}" title="Xem thung lũng"><i style="background:${p.color||'#888'}">${api.esc((i===ME?'B':String(p.name||'?').trim()[0]||'?').toUpperCase())}</i><span class="nm">${nameOf(S,i,ME)}</span><b>${sc[i].total}</b></button>`).join('')}</div>`);
     // bè trên sông
-    put('raft',`<h4>Bè trên sông</h4><div class="rs">${S.rafts.map((r,i)=>r?`<button type="button" class="rw ${my&&!S.took?'go':''}" data-slot="${i}" ${my&&!S.took?'':'disabled'} aria-label="Bè ${i+1}: ${r.p.map(x=>TL_CN[x]).join(', ')}${r.d?', '+r.d+' giọt sương':''}">${A.raft(r)}${r.d?`<span class="dw">${A.drop}${r.d}</span>`:''}</button>`:'<div class="rw em"></div>').join('')}</div>`);
+    put('raft',`<h4>Bè<span> trên sông</span></h4><div class="rs">${S.rafts.map((r,i)=>r?`<button type="button" class="rw ${my&&!S.took?'go':''}" data-slot="${i}" ${my&&!S.took?'':'disabled'} aria-label="Bè ${i+1}: ${r.p.map(x=>TL_CN[x]).join(', ')}${r.d?', '+r.d+' giọt sương':''}">${A.raft(r)}${r.d?`<span class="dw">${A.drop}${r.d}</span>`:''}</button>`:'<div class="rw em"></div>').join('')}</div>`);
     // bàn chơi
     const hl=hlFor(S,P,my); bd.sync(P,hl,fresh);
     if(fresh&&S.fx.t==='pet') floatUp(fresh,'+'+S.fx.g);
