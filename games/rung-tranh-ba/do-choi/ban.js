@@ -37,10 +37,11 @@ export async function dungBan({scene, renderer, mobile, GY}){
 
   /* mặt bàn: ngoài rìa ảnh thì soi gương tiếp nên không bao giờ lộ mép */
   const w = VUNG.w * M, h = VUNG.h / SE * M, g = new THREE.PlaneGeometry(w * 5, h * 5); g.rotateX(-Math.PI / 2); { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5 - 2, uv.getY(i) * 5 - 2); }
-  const m = new THREE.ShaderMaterial({depthWrite: false, depthTest: false, toneMapped: false, uniforms: {map: {value: nen}, uW: {value: nuoc}, uN: {value: nhieu}, uT: U.t, uS: U.sac, uM: U.may},
+  const m = new THREE.ShaderMaterial({depthWrite: false, depthTest: false, toneMapped: false, uniforms: {map: {value: nen}, uW: {value: nuoc}, uN: {value: nhieu}, uT: U.t, uS: U.sac, uM: U.may, uL: {value: new THREE.Vector4(.12, .16, .19, .22)}},
     vertexShader: 'varying vec2 vUv; varying vec2 vP; void main(){ vUv = uv; vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform sampler2D map, uW, uN; uniform float uT, uM; uniform vec3 uS; varying vec2 vUv, vP;
-void main(){ vec3 c = texture2D(map, vUv).rgb; vec4 w = texture2D(uW, vUv);
+    fragmentShader: `uniform sampler2D map, uW, uN; uniform float uT, uM; uniform vec3 uS; uniform vec4 uL; varying vec2 vUv, vP;
+float gap(float t, float lo, float hi){ if (t < 0.) return lo * (1. - abs(1. - mod(-t / lo, 2.))); if (t > 1.) return 1. - hi * (1. - abs(1. - mod((t - 1.) / hi, 2.))); return t; }      // ngoài mép ảnh: chỉ lặp lại dải rừng, không lặp khu đất
+void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w)); vec3 c = texture2D(map, u).rgb; vec4 w = texture2D(uW, u);
   if (w.r > .02){ vec2 f = (w.gb / max(w.r, .001) * 2. - 1.); f.y = -f.y; float a = fract(uT * .16), b = fract(uT * .16 + .5), k = abs(a - .5) * 2.;                       // nước trôi theo dòng
     vec2 q = vP * .085; float n = mix(texture2D(uN, q - f * a * .5).g, texture2D(uN, q + .37 - f * b * .5).g, k), n2 = texture2D(uN, vP * .19 + vec2(uT * .02, -uT * .015)).b;
     c += w.r * (smoothstep(.60, .74, n) * vec3(.20, .24, .22) + smoothstep(.66, .78, n2 * .6 + n * .4) * vec3(.24)); c -= w.r * smoothstep(.42, .26, n) * vec3(.05, .05, .02); }
