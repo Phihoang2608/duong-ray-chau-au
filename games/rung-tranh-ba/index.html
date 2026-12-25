@@ -324,6 +324,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=5';
+import * as DG from './do-choi/dong.js?v=1';
 
 const MS = 0.165;                       // mm -> đơn vị thế giới
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -747,7 +748,7 @@ async function loadGlb(name, rim){
   const r = await new GLTFLoader().loadAsync('glb/' + name + '.glb'); let hi = null, lo = null;
   r.scene.traverse(o => { if (o.isSkinnedMesh){ if (/^CatLo/.test(o.name)) lo = o; else hi = o; } });
   hi.castShadow = true; hi.frustumCulled = false; const nen = name === 'vag' ? [.30, 1.24] : [.205, 1.17]; litUnit(hi.material, rim, ...nen); hi.material.map.anisotropy = 8;
-  r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim, ...nen) : hi.material; if (lo) lo.removeFromParent(); return r;
+  { const T = hi.skeleton.bones.map(b => b.name); DG.tachDinh(hi.geometry, T); if (lo) DG.tachDinh(lo.geometry, T); } r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim, ...nen) : hi.material; if (lo) lo.removeFromParent(); return r;
 }
 const _lg = (name, rim, set) => loadGlb(name, rim).then(set).catch(e => console.warn(name, e));
 async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); }
@@ -856,11 +857,9 @@ function makeSkinCat(SK = CATSKIN, fac = 'cat'){
   const m = SkeletonUtils.clone(SK.scene), g = new THREE.Group(), root = new THREE.Group();
   g.add(root); root.add(m); m.scale.setScalar(USC);
   let sm = null; m.traverse(o => { if (o.isSkinnedMesh) sm = o; }); const fxOn = m.getObjectByName('head');
-  const mixer = new THREE.AnimationMixer(m), act = {}, w = {}, t = {};
-  SK.animations.forEach(c => { const a = mixer.clipAction(c); a.play(); a.paused = true; a.enabled = false; act[c.name] = a; w[c.name] = 0; t[c.name] = 0; });
-  w.Idle = 1; t.Idle = Math.random() * 2;
+  const D = DG.gan(m, SK, fac);
   const dm = () => new THREE.Group();
-  g.userData = {root, than: m, lean: null, skin: {mixer, act, w, t, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
+  g.userData = {root, than: m, lean: null, skin: {D, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
   if (fac === 'wood') g.userData.fx = addFaceFX(m, FOXFACE); else if (fac === 'vag') g.userData.fx = addFaceFX(m, VAGFACE);
   return g;
 }
@@ -873,38 +872,33 @@ function soulStep(p, u, K, st, dt){
   K.idleT -= dt;
   if (K.idleT <= 0){ K.idleT = 4 + Math.random() * 9; K.lookT = 1.2 + Math.random() * 1.6; K.look = (Math.random() - .5) * 1.5; K.nodT = Math.random() < .3 ? .9 : 0; }
   if (K.lookT > 0) K.lookT -= dt; if (K.nodT > 0) K.nodT -= dt;
-  let yaw = 0; if (st === 'Idle'){ if (POI && POI.until > pulse){ const dx = POI.x - p.position.x, dz = POI.z - p.position.z; if (dx * dx + dz * dz > 9) yaw = Math.max(-.85, Math.min(.85, angTo(p.rotation.y, Math.atan2(dx, dz)))); } else if (K.lookT > 0) yaw = K.look; }
+  let yaw = 0; if (st === 'Idle' && K.D.ngh < 0){ if (POI && POI.until > pulse){ const dx = POI.x - p.position.x, dz = POI.z - p.position.z; if (dx * dx + dz * dz > 9) yaw = Math.max(-.85, Math.min(.85, angTo(p.rotation.y, Math.atan2(dx, dz)))); } else if (K.lookT > 0) yaw = K.look; }
   K.yaw = (K.yaw || 0) + (yaw - (K.yaw || 0)) * Math.min(1, dt * 5);
-  if (K.head){ K.head.scale.setScalar(DAU); K.ngua = (K.ngua || 0) + ((st === 'Idle' || st === 'Cheer' ? NGUA : NGUA * .4) - (K.ngua || 0)) * Math.min(1, dt * 5); _qs.setFromAxisAngle(_ay, K.yaw); K.head.quaternion.multiply(_qs); _qs.setFromAxisAngle(_ax, -K.ngua); K.head.quaternion.multiply(_qs); if (K.nodT > 0){ _qs.setFromAxisAngle(_ax, Math.sin(K.nodT * 14) * .1); K.head.quaternion.multiply(_qs); } }
+  if (K.head){ K.head.scale.setScalar(DAU); K.ngua = (K.ngua || 0) + ((st === 'Idle' || st === 'Cheer' || st === 'Sad' ? NGUA : st === 'Dead' ? 0 : NGUA * .5) - (K.ngua || 0)) * Math.min(1, dt * 5); _qs.setFromAxisAngle(_ay, K.yaw); K.head.quaternion.multiply(_qs); _qs.setFromAxisAngle(_ax, -K.ngua); K.head.quaternion.multiply(_qs); if (K.nodT > 0){ _qs.setFromAxisAngle(_ax, Math.sin(K.nodT * 14) * .1); K.head.quaternion.multiply(_qs); } }
   const T = pulse * (st === 'Walk' ? 7 : 2.2) + u.phase, A = st === 'Walk' ? .16 : .2;
   if (u.lean !== p.rotation.y){ u.lean = p.rotation.y; _qs.setFromAxisAngle(_ay, u.lean); _qz.setFromAxisAngle(_ax, -NGA); u.than.quaternion.setFromAxisAngle(_ay, -u.lean).multiply(_qz).multiply(_qs); }
   K.tails.forEach((b, i) => { _qs.setFromAxisAngle(_ax, Math.sin(T - i * .7) * A); b.quaternion.multiply(_qs); });
 }
 /* xa thì dùng bản nhẹ, lại gần mới dùng bản rõ mặt */
+/* máy đặt giảm chuyển động thì bỏ các động tác lúc rảnh và không kéo gần khi đánh nhau */
+const giamDong = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function setLod(u, lo){ const K = u.skin; if (!K || K.lo === lo) return; K.lo = lo; K.sm.geometry = lo ? K.SK.lo : K.SK.hi; K.sm.material = lo ? K.SK.loM : K.SK.hiM; if (K.head && u.fx) u.fx.hide = lo; if (u.fx){ [...u.fx.lids, ...u.fx.lines, ...u.fx.arcs, ...u.fx.brows, u.fx.mouth, u.fx.tongue, u.fx.sweat].forEach(o => { if (o) o.layers.set(lo ? 5 : 0); }); } }
 function stepSkin(p, u, dt, moving){
   const K = u.skin;
-  if (u.sw !== 0){ if (u.sw < 0) u.sw += dt; else { u.sw += dt / .95; if (u.sw >= 1){ u.sw = 0; u.faceTgt = u.face; } } }
-  if (u.hit > 0){ u.hit += dt / .7; if (u.hit >= 1) u.hit = 0; }
+  if (u.sw !== 0){ if (u.sw < 0) u.sw += dt; else { u.sw += dt / DG.lau('Attack'); if (u.sw >= 1){ u.sw = 0; u.faceTgt = u.face; } } }
+  if (u.hit > 0){ u.hit += dt / DG.lau('Hit'); if (u.hit >= 1) u.hit = 0; }
   if (u.cheer > 0) u.cheer -= dt;
   if (u.sadT > 0) u.sadT -= dt;
   if (u.land > 0) u.land -= dt;
   if (u.sac > 0 && u.sac < 1) u.sac = Math.min(1, u.sac + dt / 2.2);
-  let st = 'Idle';
-  if (u.sac > 0) st = 'Sacrifice'; else if (u.sw > 0) st = 'Attack'; else if (u.hit > 0) st = 'Hit'; else if (u.cheer > 0) st = 'Cheer'; else if (moving > .12) st = 'Walk';
-  if (u.fx){ if (u.fxT > 0) u.fxT -= dt; const em = u.fxT > 0 ? u.fxMode : null; stepFaceFX(u.fx, dt, em || (st === 'Attack' ? 'angry' : st === 'Hit' ? 'hurt' : (st === 'Cheer' || st === 'Sacrifice') ? 'happy' : 'calm'), K.tt || 0); }
-  for (const n in K.act){
-    const a = K.act[n], dur = a.getClip().duration;
-    K.w[n] += ((n === st ? 1 : 0) - K.w[n]) * Math.min(1, dt * 9);
-    if (n === 'Attack'){ if (st === n) K.t[n] = Math.min(.999, u.sw) * dur; }
-    else if (n === 'Sacrifice'){ if (st === n) K.t[n] = Math.min(.999, u.sac * 1.5) * dur; }
-    else if (n === 'Hit'){ if (st === n) K.t[n] = Math.min(.999, u.hit) * dur; }
-    else if (K.w[n] > .003){ const sp = n === 'Walk' ? Math.max(.6, Math.min(1.8, u.spd / 3.0)) : n === 'Idle' ? (u.sadT > 0 ? .6 : 1) : 1; K.t[n] = (K.t[n] + dt * sp) % dur; }
-    a.enabled = K.w[n] > .003; a.setEffectiveWeight(K.w[n]); a.time = K.t[n];
-  }
-  K.mixer.update(0);
+  if (u.block > 0){ u.block += dt / DG.lau('Block'); if (u.block >= 1) u.block = 0; } if (u.rise > 0){ u.rise += dt / DG.lau('Rise'); if (u.rise >= 1) u.rise = 0; } if (u.chet > 0) u.chet += dt / 1.25;
+  let st = 'Idle', k = 0; const di = u.spd * dt;
+  if (u.chet > 0){ st = 'Dead'; k = Math.min(1, u.chet); } else if (u.rise > 0){ st = 'Rise'; k = u.rise; } else if (u.sw > 0){ st = 'Attack'; k = u.sw; } else if (u.block > 0){ st = 'Block'; k = u.block; } else if (u.hit > 0){ st = 'Hit'; k = u.hit; } else if (moving > .16) st = 'Walk'; else if (u.sac > 0){ st = 'Cheer'; k = u.sac; } else if (u.cheer > 0){ st = 'Cheer'; k = 1 - Math.min(1, u.cheer / DG.lau('Cheer')); } else if (u.guard) st = 'Guard'; else if (u.sadT > 0) st = 'Sad';
+  if (u.fx){ if (u.fxT > 0) u.fxT -= dt; const em = u.fxT > 0 ? u.fxMode : null; stepFaceFX(u.fx, dt, st === 'Hit' || st === 'Dead' ? 'hurt' : em || (st === 'Attack' || st === 'Block' || st === 'Guard' ? 'angry' : st === 'Cheer' ? 'happy' : 'calm'), K.tt || 0); }
+  const a = DG.buocDi(K.D, st, k, dt, di, u.spd, giamDong), O = DG.O;
+  { const e = st === 'Dead' ? Math.min(1, k / .55) : 0, ng = e * e * (3 - 2 * e), nay = st === 'Dead' && k > .55 && k < .8 ? Math.sin((k - .55) / .25 * Math.PI) * .16 : 0, dap = u.land > 0 ? Math.sin(Math.min(1, u.land / .35) * Math.PI) * .07 : 0, bep = a[O.BEP] - dap;
+    u.root.rotation.x = -(Math.PI / 2 - .08) * ng * (1 - nay * .5); u.root.position.y = .55 * ng + nay * 1.6; u.than.position.set(a[O.OX] * USC, a[O.OY] * USC, a[O.OZ] * USC); u.than.scale.set(USC * (1 - bep * .55), USC * (1 + bep), USC * (1 - bep * .55)); }
   soulStep(p, u, K, st, dt);
-  limbSpread(K, st, dt);
   eyeUpdate(K.eyes, dt, st, (K.tt = (K.tt || 0) + dt));
 }
 function makePawn(fac){
