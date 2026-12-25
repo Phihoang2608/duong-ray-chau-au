@@ -15,13 +15,14 @@ export async function open(br, o={}){
      await p.screenshot({path:f}); };
   return p;
 }
-export async function start(p, fac='cat', corner=0, seed=12345){
+export async function start(p, fac='cat', corner=0, seed=12345, o={}){
   await p.run(900);
   await p.evaluate(({fac,seed})=>{ window.__seed=seed; const b=document.querySelector('[data-bf="'+fac+'"]'); if(b) b.click(); },{fac,seed});
   await p.run(50);
   await p.evaluate(()=>{ window.__seed=window.__seed; document.querySelector('[data-m="botgo"]').click(); });
   await p.run(50);
   if (fac==='cat') await p.evaluate(c=>document.querySelector('#askBox [data-c="'+c+'"]').click(), corner);
+  if (fac==='cat' && !o.tuDat){ await p.run(400); await p.evaluate(()=>{ const b=[...document.querySelectorAll('#askBox button')].find(b=>/giúp mình/.test(b.textContent)); if(b) b.click(); }); }
   await p.run(6000);
 }
 export const info = p => p.evaluate(()=>{ const r=__game.renderer; r.info.autoReset=true; __rr(__game.scene,__game.camera); const i=r.info; let sk=0,vis=0; __game.scene.traverse(o=>{ if(o.isSkinnedMesh) sk++; if(o.isMesh&&o.visible) vis++; }); return {calls:i.render.calls, tris:i.render.triangles, geos:i.memory.geometries, tex:i.memory.textures, progs:i.programs.length, skinned:sk, meshes:vis, pr:r.getPixelRatio()}; });

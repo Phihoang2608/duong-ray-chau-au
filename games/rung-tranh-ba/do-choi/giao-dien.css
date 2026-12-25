@@ -311,3 +311,6 @@ body.xembai #ke,#hand.pk~#ke,body.chonbai #ke{visibility:hidden}
 @media(max-height:480px){#ke{--o:34px;bottom:4px;gap:6px}#ke .mon b{font-size:10px;line-height:13px}#kho .kb{padding:9px 14px 8px}#kho h3{font-size:18px;margin-bottom:6px}#kho .ko{padding:6px;margin-bottom:4px}#kho .cap .mon{width:34px;height:32px}#kho .cap .mon .si{width:28px;height:28px}#kho .ng{min-height:38px;padding:1px 0}#kho .ng>img{width:30px;height:30px}#kho p{margin-top:3px}}
 @media(max-width:480px){#kho .ng>b{flex-basis:84px;font-size:14px}}
 @media(orientation:portrait){#ke{bottom:calc(104px*var(--k));justify-content:flex-start;flex-wrap:wrap}}
+/* hộp chọn nhân vật Lãng khách: 2 hoặc 3 cột thẻ đều nhau, có hình đồ lúc đầu */
+#askBox.nv .abx{max-width:min(760px,96vw)}#askBox.nv .abx>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#askBox.nv .abx button{flex-direction:column;gap:4px;min-width:0;padding:8px 10px}#askBox.nv small{display:flex;justify-content:center;gap:3px;font-size:13px;font-weight:600;line-height:1.25}#askBox.nv .si{width:26px;height:26px}
+@media(orientation:portrait){#askBox.nv .abx>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
