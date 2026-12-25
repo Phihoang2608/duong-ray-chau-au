@@ -3104,8 +3104,8 @@ function tgtOK(k, i){
 }
 function choose(msg, opts, onClose){
   let b = document.getElementById('chooseBox'); if (!b){ b = document.createElement('div'); b.id = 'chooseBox'; document.body.appendChild(b); }
-  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div>${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : ''}>${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div></div>`; b.classList.add('on');
-  b.onclick = e => { const t = e.target.closest('button'), in_ = e.target.closest('.abx'); if (!t && in_) return; if (t && opts[+t.dataset.c][2]){ toast(opts[+t.dataset.c][2]); return; } b.classList.remove('on'); if (onClose) onClose(); if (t) opts[+t.dataset.c][1](); };
+  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div class="luoi">${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : ''}>${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div><button class="huy">Hủy</button></div>`; b.classList.add('on');
+  b.onclick = e => { let t = e.target.closest('button'); const in_ = e.target.closest('.abx'); if (!t && in_) return; if (t && t.classList.contains('huy')) t = null; if (t && opts[+t.dataset.c][2]){ toast(opts[+t.dataset.c][2]); return; } b.classList.remove('on'); if (onClose) onClose(); if (t) opts[+t.dataset.c][1](); };
 }
 function closeChoose(){ const b = document.getElementById('chooseBox'); if (b && b.classList.contains('on')){ b.classList.remove('on'); S.askBuild = false; } }
 const sideClick = a => { const b = side.querySelector(`button[data-a="${a}"]`); if (b && !b.disabled) b.click(); };
@@ -3147,6 +3147,11 @@ function dockPress(k, needSel){
   if (S.sel !== null && tgtOK(k, S.sel)){ dropMove(); doAt(k); return; }
   arm(k);
 }
+const THUTU = ['extra', 'craft', 'overwork', 'forest', 'repair', 'quest', 'explore', 'aid', 'strike', 'organize', 'train', 'mobilize', 'adddecree', 'revolt', 'spread', 'build', 'build:roost', 'recruit', 'move', 'attack'];
+function dockXep(n){                                               // số cột, cỡ nút, cột của nút đầu: các hàng thẳng nhau, hàng thiếu nằm trên cùng
+  const H = innerHeight, nho = H < 480 && innerWidth > H, k = nho ? .8 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1, cs = nho ? 52 : 64 * k, nh = nho ? 18 : 24 * k, cho = nho ? H - 146 : Math.min(H - 190 * k, innerWidth > H ? 1e4 : H - innerWidth * .6 - 262 * k);
+  let c = n <= 3 || !nho ? 1 : 2, v = 0; for (;; c++){ v = Math.min(cs, cho / Math.ceil(n / c) - nh); if (v >= (nho ? (H < 350 ? 36 : 42) : c < 2 ? 50 : 44) || c >= 4) break; } return [c, Math.max(38, Math.floor(v)), n % c ? c - n % c + 1 : 1];
+}
 function dockUpd(){
   let dk = document.getElementById('dock'), ht = document.getElementById('hint');
   if (!dk){ dk = document.createElement('div'); dk.id = 'dock'; document.body.appendChild(dk); ht = document.createElement('div'); ht.id = 'hint'; document.getElementById('thanh').append(ht);
@@ -3169,10 +3174,10 @@ function dockUpd(){
   };
   const SPEC = human && DKSPEC[f] && DKSPEC[f][(f === 'cat' && ph === 'day' && S.cstep) ? 'craft' : ph], catFixed = !!SPEC;
   /* chỉ bày những việc đang làm được */
-  if (catFixed) SPEC.forEach(([k, lab, ik, needSel]) => {
-    if (!usable(k, needSel)) return;
+  const LAM = catFixed ? SPEC.filter(([k, , , needSel]) => usable(k, needSel)).sort((a, b) => THUTU.indexOf(a[0]) - THUTU.indexOf(b[0])) : [];      // việc hay làm nằm dưới, gần ngón cái, và giữ nguyên chỗ
+  LAM.forEach(([k, lab, ik, needSel]) => {
     dockBtns.push({disabled: false, click(){ dockPress(k, needSel); }});
-    h += `<button data-i="${dockBtns.length - 1}" class="vb${S.armed === k || (k === 'move' && S.mode === 'move') ? ' ar' : ''}" title="${lab}"><span class="o">${dkI(ik)}</span><small>${NGAN[k] || lab}</small></button>`; });
+    h += `<button data-i="${dockBtns.length - 1}" class="vb${S.armed === k || (k === 'move' && S.mode === 'move') ? ' ar' : ''}" title="${lab}"><span class="o${/^(rest|explore|aid|quest|strike|repair|mobilize|roost)$/.test(ik) ? ' tr' : ''}">${dkI(ik)}</span><small>${NGAN[k] || lab}</small></button>`; });
   if (human && !catFixed) side.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; if (skip.test(a) || b.disabled || seen.has(a)) return; seen.add(a);
     const key = a.split(':')[0]; let ic = DOCKI[key], lab = ic ? ic[1] : '✨', em = ic ? ic[0] : '✨';
     if (key === 'build'){ const t = a.split(':')[1]; const m = {sawmill:['🪚','Cưa'],workshop:['⚒️','Thợ'],recruiter:['⛺','Trại'],roost:['🪺','Tổ']}[t]; if (m){ em = m[0]; lab = m[1]; } } if (key === 'attack' || key === 'aid' || key === 'strike'){ const x = a.split(':')[1]; lab = (FAC[x] && FAC[x].short) || lab; }
@@ -3182,7 +3187,7 @@ function dockUpd(){
   const nhan = !human ? 'Chờ lượt' : ph === 'evening' ? 'Kết thúc lượt' : f === 'cat' && ph === 'day' && S.cstep ? 'Bắt đầu' : f === 'bird' && ph === 'morning' ? 'Xác nhận' : ph === 'morning' ? 'Tiếp tục' : 'Kết thúc pha';
   let nxt = ''; if (eb && nl) nxt = `<button class="nx${catFixed && !h ? ' go' : ''}" data-i="${dockBtns.length}" ${human && !eb.disabled ? '' : 'disabled'} data-n="${nhan}" title="${eb.textContent.trim()}" aria-label="${eb.textContent.trim()}"><svg viewBox="0 0 48 48"><path d="M17 11.5v25a2.6 2.6 0 0 0 4 2.2l19-12.5a2.6 2.6 0 0 0 0-4.4L21 9.3a2.6 2.6 0 0 0-4 2.2z" fill="#fff"/></svg><small>${nhan}</small></button>`;
   if (eb) dockBtns.push(eb);
-  datHTML(dk, nxt + `<div class="vi">${h}</div>`);
+  const [cot, co, dau0] = dockXep(LAM.length); datHTML(dk, nxt + `<div class="vi${LAM.length ? ' o' : ''}" style="--cot:${cot};--vb:${co}px;--d0:${dau0}">${h}</div>`);
   const buoi = {morning: 'Sáng sớm', day: 'Ban ngày', evening: 'Ban đêm'}[ph], VIEC = {move: 'Di chuyển', attack: 'Chiến đấu', recruit: 'Tuyển quân', build: 'Xây dựng', 'build:roost': 'Xây dựng', revolt: 'Nổi dậy', spread: 'Lan cảm tình', organize: 'Tổ chức', aid: 'Giúp đỡ', strike: 'Bắn nỏ'}; let dau = FAC[f].short + ' · ' + buoi, hint;
   const chon = document.querySelector('#chooseBox.on .abm'), hd = chon ? chon.textContent : '';
   if (NET.on && NET.fac !== f && !S.over && !S.ai[f]) hint = 'Chờ ' + tenNg(f) + ' đi';
@@ -3241,7 +3246,7 @@ function mvBarUpd(){
   if (!ok || S.mode !== 'move' || document.body.classList.contains('inmenu')){ bar.style.display = 'none'; document.body.classList.remove('mv'); return; }
   const own = f === 'vag' ? 1 : S.cl[S.sel].w[f];
   bar.innerHTML = S.mode === 'move'
-    ? `<span class="tx"><b style="color:${MAU[f]}">${f === 'vag' && S.phase === 'morning' ? 'Trượt' : 'Di chuyển'} · </b>Chọn điểm đến</span>` + (f === 'vag' || own < 2 ? '' : `<button class="s" data-m="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span class="nn"><b>${S.moveN}</b>/${own}</span><button class="s" data-m="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button>`) + `<button class="x" data-m="x" aria-label="Thôi">✕</button>`
+    ? `<span class="tx"><b style="color:${MAU[f]}">${f === 'vag' && S.phase === 'morning' ? 'Trượt' : 'Di chuyển'} · </b>Chọn điểm đến</span>` + (f === 'vag' || own < 2 ? '' : `<button class="s" data-m="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span class="nn"><b>${S.moveN}</b>/${own}</span><button class="s" data-m="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button>`) + `<button class="x" data-m="x">Hủy</button>`
     : `<span>#${S.sel + 1}${f === 'vag' ? '' : ' · ' + own + ' quân'}</span><button data-m="go">🚶 Di chuyển</button>`;
   bar.style.display = 'flex'; document.body.classList.add('mv');
 }
@@ -3319,7 +3324,7 @@ function tayXep(){                                                  // gọi m�
   if (m.mo) lam(); else TAY.hen = setTimeout(lam, 260);
 }
 function insets(){ const I = insets0(); if (TAY.r) I.r = TAY.r; if (TAY.b) I.b = Math.max(I.b, TAY.b); return I; }
-function insets0(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: 62, r: Math.max(122, Math.min(150, W * .15)), t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
+function insets0(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: 62, r: Math.max(138, Math.min(150, W * .165)), t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: H < 640 ? 150 : 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
 function calcFit(){
   const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co, TAY.r, TAY.b].join(); if (FIT.key === key) return; FIT.key = key;
   const W = innerWidth, H = innerHeight, land0 = W > H, I = insets(), x0 = co === 11 ? -5.8 : co === 0 ? (H < 480 ? -2 : -3.6) : 2.6, x1 = co === 2 ? 102.4 : co === 9 ? 100.6 : 98.4, y0 = 1.2, y1 = 57.4;       // mép bàn tính theo ô bản vẽ
@@ -3425,7 +3430,7 @@ function tapClearing(cid){
   pickUp(cid);
 }
 
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); Object.assign(TAY, tayDo()); document.body.classList.toggle('xembai', TAY.mo); fitCam(true); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); Object.assign(TAY, tayDo()); document.body.classList.toggle('xembai', TAY.mo); fitCam(true); if (gameStarted) dockUpd(); });
 
 const clock = new THREE.Clock();
 let pulse = 0;
@@ -3552,7 +3557,7 @@ setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); set
 document.getElementById('loading').remove();
 
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 </script>
 <div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div><button type="button" onclick="document.body.classList.add('norot')">Vẫn chơi màn hình dọc</button><a href="../../index.html">← Về trang chủ</a></div>
 <script>
