@@ -2,7 +2,7 @@
    Khung dựng một lần. Mỗi vùng chỉ vẽ lại khi nội dung vùng đó đổi, nên màn hình đứng yên khi không ai làm gì. */
 const TLUI=(()=>{
   const A=TLART;
-  let api=null, root=null, Z={}, bd=null, cache={}, sel=0, pet=null, lin=null, dewPick=false, tab='cho', key='', lastFx=-1, pop=null, popHTML='', hidRes=false;
+  let api=null, root=null, Z={}, bd=null, cache={}, sel=0, pet=null, lin=null, dewPick=false, tab='cho', key='', khay='', lastFx=-1, pop=null, popHTML='', hidRes=false;
   const PARTS=[['suoi','Suối'],['rung','Rừng'],['nui','Dãy núi'],['ruong','Ruộng bậc thang'],['nha','Nhà'],['vat','Thú'],['linh','Linh thú'],['mua','Thẻ mùa'],['suong','Giọt sương']];
   const put=(k,h)=>{ if(cache[k]!==h){ cache[k]=h; Z[k].innerHTML=h; } };
   function build(){ const g=document.getElementById('tb-game'); g.innerHTML=`<div class="thl" id="thl"><div class="z-bar"></div><div class="z-raft"></div><div class="z-bd"><div class="bd"></div><div class="fl" aria-hidden="true"></div></div><div class="z-act"></div><div class="z-cards"><div class="z-tabs"></div><div class="z-mk"></div><div class="z-hd"></div></div></div><div class="tl-pop" id="tl-pop" hidden></div>`;
@@ -28,7 +28,10 @@ const TLUI=(()=>{
     api=API; if(!root||!root.isConnected) build(); window.__TS=S;
     const V=ME>=0&&S.P[ME]?ME:S.turn, my=S.phase==='play'&&S.turn===ME, P=S.P[V], sc=S.P.map(p=>TL.score(p));
     const nk=S.turns+':'+S.turn+':'+S.phase; if(nk!==key){ key=nk; sel=0; pet=null; lin=null; dewPick=false; if(S.phase==='play') hidRes=false; }
-    if(sel>=S.tray.length) sel=Math.max(0,S.tray.length-1); if(pet!=null&&(!P.hand[pet]||!TL.spotsFor(P,pet).length)) pet=null; if(!S.tray.length||!P.dew) dewPick=false;
+    if(sel>=S.tray.length) sel=Math.max(0,S.tray.length-1);
+    /* khay vừa đổi mà mảnh đang chọn chưa có chỗ (như Ngói ở lượt đầu): tự chuyển sang mảnh đặt được để có ô sáng */
+    const nkh=S.turns+':'+S.tray.join(''); if(nkh!==khay){ khay=nkh; if(my&&S.tray.length&&!TL.legal(P,S.tray[sel]).length){ const j=S.tray.findIndex(x=>TL.legal(P,x).length); if(j>=0) sel=j; } }
+    if(pet!=null&&(!P.hand[pet]||!TL.spotsFor(P,pet).length)) pet=null; if(!S.tray.length||!P.dew) dewPick=false;
     if(lin!=null&&(!my||S.tray.length||TL.linhWhy(S,P)||S.linh.indexOf(lin)<0||!TL.linhSpots(P,lin).length)) lin=null;
     let fresh=null; if(S.fx&&S.fx.n!==lastFx){ const first=lastFx<0; lastFx=S.fx.n; if(!first){ if((S.fx.t==='place'||S.fx.t==='pet')&&S.fx.seat===V) fresh=S.fx.hex; sound(S.fx); } }
     root.classList.toggle('my',my); root.dataset.tab=tab;
