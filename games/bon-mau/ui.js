@@ -36,7 +36,7 @@ const BMUI=(()=>{
     const dx=b.x-a.x, dy=b.y-a.y, dur=(o.dur||420)*(lite()?.75:1);
     const an=d.animate([{transform:'translate(0,0) scale(.9) rotate(0deg)'},{transform:`translate(${dx}px,${dy}px) scale(${o.s||1}) rotate(${o.rot||0}deg)`,opacity:o.fade?0:1}],{duration:dur,delay:o.delay||0,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
     an.onfinish=()=>d.remove(); return d; }
-  const colorHex={r:'#ff6b6b',y:'#ffd23f',g:'#4cd97b',b:'#5aa8ff'};
+  const colorHex={r:'#dc4340',y:'#c98a00',g:'#229a61',b:'#2b75d6'};
   function playEv(it){
     const e=it.e, N=it.names, ME=it.ME, who=i=>i===ME?'Bạn':N[i], L=lite(), api=Table.API;
     switch(e.k){
@@ -100,7 +100,7 @@ const BMUI=(()=>{
     const catchOn=S.catch&&S.catch.seat!==ME&&ME>=0;
 
     const bub=o=>{ const em=S.emo&&S.emo[o]; if(!em||api.now()-em.at>3500) return ''; const x=BM.EMO[em.e]||''; return `<div class="ebub ${x.length>3?'tx':''}" data-at="${em.at}">${api.esc(x)}</div>`; };
-    const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
+    const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b>${/^\p{Lu}/u.test(f.txt)?':':''} ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
     const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
     const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Bốn Màu!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
 
@@ -114,14 +114,14 @@ const BMUI=(()=>{
         <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
         <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
         ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ!':'CÒN 1'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
-        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${swapT?'<div class="gv">Đổi bài với người này</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
+        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
 
     /* ---- giữa bàn ---- */
     const dirTxt=S.dir===1?'↻ Chiều thuận':'↺ Chiều ngược';
-    const table=`<div class="bmtable ${myTurn?'myturn':''}"><div class="felt"></div>${oppHtml}
+    const table=`<div class="bmtable c-${S.color} ${myTurn?'myturn':''}"><div class="felt"></div>${oppHtml}
       <div class="tcen"><div class="piles">
-        <div class="pile drawp ${myTurn&&S.drew==null?'can':''}" ${myTurn&&S.drew==null?'data-a="draw"':''}><div class="stack">${BMArt.back('pl')}${BMArt.back('pl p2')}${BMArt.back('pl p3')}</div><em>${S.deck.length}</em><small>${P>0&&myTurn?'Chạm để rút '+P:'Chồng rút'}</small></div>
-        <div class="pile discp"><div class="ringc c-${S.color}"><div class="stack">${BMArt.card(top,{cls:'pl'})}</div></div>${P>0?`<span class="penb">+${P}</span>`:''}<small><span class="cdot c-${S.color}"></span> ${CN[S.color]}</small></div>
+        <div class="pile drawp ${myTurn&&S.drew==null?'can':''} ${myTurn&&S.drew==null&&(!playable.size||P>0)?'nen':''}" ${myTurn&&S.drew==null?'data-a="draw"':''}><div class="stack">${BMArt.back('pl')}${BMArt.back('pl p2')}${BMArt.back('pl p3')}</div><em>${S.deck.length}</em><small>${P>0&&myTurn?'Rút '+P+' lá':'Chồng rút'}</small></div>
+        <div class="pile discp"><div class="ringc c-${S.color}"><div class="stack">${BMArt.card(top,{cls:'pl'})}</div></div>${P>0?`<span class="penb">+${P}</span>`:''}<small>${BMArt.dot(S.color)} ${CN[S.color]}</small></div>
       </div><div class="dirb">${dirTxt}</div></div></div>`;
 
     /* ---- trạng thái ---- */
@@ -132,13 +132,13 @@ const BMUI=(()=>{
     else if(S.phase==='challenge'){ const C=S.ch, by=S.seats[C.by].name;
       stat=challengeMe?`<div class="st alert"><h3>${api.esc(by)} đánh +4, đổi sang màu ${CN[S.color].toLowerCase()}</h3><p>Nếu bạn nghi ${api.esc(by)} còn lá màu <b>${CN[C.color].toLowerCase()}</b> mà vẫn đánh +4 thì thách thức.<br>Đúng: họ rút 4 lá. Sai: bạn rút 6 lá và mất lượt.</p><div class="btns"><button class="mbtn red big" data-a="challenge">Thách thức!</button><button class="mbtn big" data-a="accept">Chấp nhận ${S.opt.stack?'':'(rút 4 lá)'}</button></div></div>`
         :`<div class="st alert"><h3>${api.esc(by)} đánh +4</h3><p>${api.esc(S.seats[C.to].name)} đang quyết định có thách thức không…</p></div>`; }
-    else if(S.phase==='swap'){ stat=swapMe?`<div class="st alert"><h3>Đánh 7: đổi bài!</h3><p>Chạm vào một người chơi để đổi toàn bộ bài trên tay với họ.</p></div>`:`<div class="st"><h3>${api.esc(S.seats[S.sw.by].name)} đang chọn người đổi bài…</h3></div>`; }
+    else if(S.phase==='swap'){ stat=swapMe?`<div class="st my"><h3>Đánh 7: chạm người muốn đổi bài</h3><p></p></div>`:`<div class="st"><h3>${api.esc(S.seats[S.sw.by].name)} đang chọn người đổi bài…</h3></div>`; }
     else { const cn=api.esc(S.seats[S.cur].name);
       let body; if(myTurn){ if(P>0) body=`Bạn đang bị cộng dồn <b>+${P}</b>. Đánh ${S.penKind==='D'?'+2':'+4'} để chuyển tiếp, hoặc chạm chồng rút để rút ${P} lá.`;
-        else if(S.drew!=null) body=`Bạn vừa rút được một lá đánh được. Đánh nó hoặc bấm <b>Bỏ lượt</b>.`;
-        else body=`Đánh lá cùng <b>màu ${CN[S.color].toLowerCase()}</b>, cùng số/ký hiệu, hoặc bài đen. Không có thì chạm chồng rút.`; }
-      else body=`Đang chờ ${cn}… `;
-      stat=`<div class="st ${myTurn?'my':''} ${(myTurn&&(P>0||S.drew!=null))?'keep':''}"><h3>${myTurn?'🌟 Lượt của BẠN':'Lượt của '+cn} <span class="tm" id="bmcd"></span></h3><p>${body}</p></div>`; }
+        else if(S.drew!=null) body=``;
+        else body=``; }
+      else body='';
+      stat=`<div class="st ${myTurn?'my':''} ${(myTurn&&P>0)?'keep':''}"><h3>${!myTurn?'Đợi '+cn+'…':pick>=0?'Chọn màu mới':multi?'Đánh 1 lá hay cả '+(1+multi.dup.length)+' lá số '+hand[multi.i][1]+'?':(hand.length<=2&&!S.said[ME]&&P===0&&playable.size)?'Bấm CÒN 1! rồi mới đánh nhé':P>0?'Bạn đang bị +'+P:S.drew!=null?'Đánh lá vừa rút, hoặc bỏ lượt':playable.size?'Tới bạn: đánh '+CN[S.color].toLowerCase()+(BM.isNum(top)?' hoặc số '+top[1]:BM.isWild(top)?'':' hoặc lá cùng ký hiệu'):'Không có lá hợp, rút một lá nhé'} <span class="tm" id="bmcd"></span></h3><p>${body}</p></div>`; }
 
     /* ---- nút hành động ---- */
     let act='';
@@ -148,14 +148,11 @@ const BMUI=(()=>{
     if(myTurn&&S.drew!=null) btns.push(`<button class="mbtn" data-a="pass">Bỏ lượt</button>`);
     if(myTurn&&P>0) btns.push(`<button class="mbtn red" data-a="draw">Rút ${P} lá</button>`);
     if(catchOn) btns.push(`<button class="mbtn red urgent" data-a="catch">Bắt ${api.esc(S.seats[S.catch.seat].name)} quên hô CÒN 1!</button>`);
-    let info=''; if(pick>=0) info=`<div class="inf">Chọn màu mới:</div><div class="chips">${BM.COLORS.map(c=>`<button class="mbtn colb c-${c}" data-c="${c}">${CN[c]}</button>`).join('')}<button class="mbtn sm" data-c="x">Hủy</button></div>`;
+    let info=''; if(pick>=0) info=`<div class="chips mau">${BM.COLORS.map(c=>`<button class="mbtn colb c-${c}" data-c="${c}">${CN[c]}</button>`).join('')}<button class="mbtn sm" data-c="x">Hủy</button></div>`;
     else if(multi){ const cs=[...new Set(multi.dup.map(j=>hand[j][0]))], n1=1+multi.dup.length;
-      info=`<div class="inf">Bạn có ${n1} lá số <b>${hand[multi.i][1]}</b>. Đánh 1 lá hay đánh cả ${n1} lá cùng lúc rồi chọn màu kết thúc?</div><div class="chips"><button class="mbtn gold" data-m="1">Đánh 1 lá</button>${cs.map(c=>`<button class="mbtn colb c-${c}" data-m="${c}">Đánh cả ${n1} lá → màu ${CN[c].toLowerCase()}</button>`).join('')}<button class="mbtn sm" data-m="x">Hủy</button></div>`; }
-    else if(myTurn&&hand.length<=2&&!S.said[ME]) info=`<div class="inf warn">Nhớ bấm <b>CÒN 1!</b> trước khi đánh lá cuối, không thì bạn phải rút đủ 7 lá!</div>`;
-    else if(myTurn) info=`<div class="inf">Chạm vào lá bài sáng để đánh.${S.opt.multi?' (Có luật đánh nhiều lá cùng số.)':''}${S.opt.jump?' (Có luật đánh chen ngang.)':''}</div>`;
-    else if(canJump) info=`<div class="inf">Đang bật <b>đánh chen ngang</b>: có lá giống hệt lá trên bàn thì chạm để đánh ngay!</div>`;
-    else if(!myTurn&&ME>=0&&S.phase==='play') info=`<div class="inf">Chưa đến lượt bạn.</div>`;
-    act=`<div class="bmact">${info}<div class="btns">${btns.join('')}</div></div>`;
+      info=`<div class="chips mau ${cs.length>2?'nhieu':''}"><button class="mbtn gold" data-m="1" aria-label="Đánh 1 lá"><span class="ca">Đánh </span>1 lá</button>${cs.map(c=>`<button class="mbtn colb c-${c}" data-m="${c}" aria-label="Đánh cả ${n1} lá, màu trên cùng ${CN[c].toLowerCase()}"><span class="ca">Cả </span>${n1} ${BMArt.dot(c)}</button>`).join('')}<button class="mbtn sm" data-m="x">Hủy</button></div>`; }
+        else if(canJump) info=`<div class="inf">Đang bật <b>đánh chen ngang</b>: có lá giống hệt lá trên bàn thì chạm để đánh ngay!</div>`;
+    act=`<div class="bmact">${info}${pick>=0||multi?'':`<div class="btns">${btns.join('')}</div>`}</div>`;
 
     /* ---- bài trên tay ---- */
     const seen={}; const handHtml=hand.map((c,i)=>{ seen[c]=(seen[c]||0)+1; const isNew=prevN!==null&&seen[c]>(prevN[c]||0); const ok=playable.has(i);
@@ -166,12 +163,12 @@ const BMUI=(()=>{
       <div class="bmbar">${feed}</div>
       ${table}
       <div class="bmstat">${stat}</div>
-      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':''}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span><span class="sp"></span>${ME>=0?'<button class="emob" data-e="tog" type="button" title="Biểu cảm">😊</button>':''}<button class="emob" data-fx="1" type="button" title="Hiệu ứng: ${fxMode()==='full'?'đầy đủ':'nhẹ'}">${fxMode()==='full'?'✨':'🌙'}</button><span class="tc-o"></span></div>${bub(v)}${emoOpen&&ME>=0?`<div class="emop"><div class="eg">${BM.EMO.slice(0,10).map((x,k)=>`<button type="button" data-e="${k}">${x}</button>`).join('')}</div><div class="et">${BM.EMO.slice(10).map((x,k)=>`<button type="button" data-e="${k+10}">${api.esc(x)}</button>`).join('')}</div></div>`:''}
+      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':''}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá</span><span class="sp"></span>${ME>=0?'<button class="emob" data-e="tog" type="button" title="Biểu cảm">😊</button>':''}<button class="emob" data-fx="1" type="button" title="Hiệu ứng: ${fxMode()==='full'?'đầy đủ':'nhẹ'}">${fxMode()==='full'?'✨':'🌙'}</button><span class="tc-o"></span></div>${bub(v)}${emoOpen&&ME>=0?`<div class="emop"><div class="eg">${BM.EMO.slice(0,10).map((x,k)=>`<button type="button" data-e="${k}">${x}</button>`).join('')}</div><div class="et">${BM.EMO.slice(10).map((x,k)=>`<button type="button" data-e="${k+10}">${api.esc(x)}</button>`).join('')}</div></div>`:''}
         <div class="bmhand ${hand.length>9?'tight':''}">${handHtml}</div></div>
       ${act}</div>`;
     const sc2=root.querySelector('.bmhand'); if(sc2) sc2.scrollLeft=scrollL;
     document.body.classList.toggle('bm-lite',lite());
-    fit();
+    fit(); if(window.PBG&&PBG.pet) PBG.pet.dat();
     Object.keys(S.emo||{}).forEach(k=>{ const em=S.emo[k]; if((seenEmo[k]||0)<em.n){ seenEmo[k]=em.n; if(+k!==ME&&api.now()-em.at<3000){ try{ SFX.tone(660,.08,{type:'sine',vol:.09}); SFX.tone(880,.1,{type:'sine',vol:.08,at:.07}); }catch(x){} } } });
     if(fresh){ SFX.flip(); setTimeout(()=>SFX.draw(),180); }
     enqueue(S,ME);
@@ -179,7 +176,7 @@ const BMUI=(()=>{
     if(myTurn&&tk!==lastTurnKey&&S.drew==null) SND.turn();
     lastTurnKey=tk;
   }
-  function tickView(S,ME,api){ document.querySelectorAll('.ebub').forEach(b=>{ if(api.now()-(+b.dataset.at)>3500) b.remove(); }); const el=$('#bmcd'); if(!el||S.phase==='over') return; el.textContent=' ⏱ '+Math.max(0,40-Math.floor((api.now()-S.turnAt)/1000))+'s'; }
+  function tickView(S,ME,api){ document.querySelectorAll('.ebub').forEach(b=>{ if(api.now()-(+b.dataset.at)>3500) b.remove(); }); const el=$('#bmcd'); if(!el||S.phase==='over') return; el.textContent=' · '+Math.max(0,40-Math.floor((api.now()-S.turnAt)/1000))+'s'; }
 
   function onClick(e){ const api=Table.API, S=window.__S; if(!S) return; const ME=api.me();
     const sc=root.querySelector('.bmhand'); if(sc) scrollL=sc.scrollLeft;
