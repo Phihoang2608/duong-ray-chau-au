@@ -28,7 +28,16 @@ for f in sorted(glob.glob('games/*/luat.html')):
         hm=re.search(r'<h2>(.*?)</h2>',body,flags=re.S)
         head=clean(re.sub(r'<span class="no">.*?</span>','',hm.group(1))) if hm else sid
         txt=clean(body[hm.end():] if hm else body)
-        if txt: out.append({'g':g,'t':title,'h':head,'x':txt[:1800],'u':f'games/{g}/luat.html#{sid}'})
+        # Thung Lũng Hòa Sắc: bảng 36 thú dài hơn mức cắt, nên chia theo dòng để trợ lý biết đủ mọi con
+        parts=[txt[:1800]]
+        if g=='thung-lung' and len(txt)>1400:
+            parts=['']
+            for ln in txt.split('\n'):
+                if len(parts[-1])+len(ln)>900: parts.append('')
+                parts[-1]+=('\n' if parts[-1] else '')+ln
+        for x in parts:
+            ten=re.findall(r'^Thú: (.*?);',x,flags=re.M) if len(parts)>1 else []  # tên thú lên đề mục thì hỏi con nào ra con đó
+            if x: out.append({'g':g,'t':title,'h':head+(': '+', '.join(ten) if ten else ''),'x':x,'u':f'games/{g}/luat.html#{sid}'})
 FAQ=[
  ('Cách chơi với bạn bè','Vào game muốn chơi, bấm "Tạo phòng chơi với bạn bè". Web cho bạn 1 mã phòng 5 ký tự. Gửi mã (hoặc link mời) cho bạn, bạn vào game đó, bấm "Vào phòng bằng mã" rồi nhập mã. Đủ người thì chủ phòng bấm bắt đầu.',''),
  ('Chơi một mình với máy','Trong mỗi game bấm "Chơi với máy". Chọn số máy và độ khó dễ, vừa, khó trước khi chơi.',''),
