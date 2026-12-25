@@ -45,7 +45,8 @@ jobs:
         working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }}"
+          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=2' || '' }}"
       - name: Tóm tắt
         if: always()
         working-directory: tests

@@ -48,12 +48,12 @@ header h1{font-size:22px;margin:0;letter-spacing:.5px;white-space:nowrap;backgro
 .hbtns button{padding:6px 10px;background:#3a2918;color:#f7e7c6;border-color:#6b4f2a}
 #players{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .pchip{position:relative;display:flex;align-items:center;gap:8px;background:#33261a;border:2px solid #4a3622;border-radius:12px;padding:4px 10px 4px 4px;min-width:170px;transition:all .3s}
-.pchip .chiploco{width:44px;height:44px;flex:none;background:radial-gradient(circle,#fff7e2,#e8d4a4);border-radius:50%;border:3px solid var(--pc)}
+.pchip .chiploco{--av:44px;width:44px;height:44px;flex:none;background:radial-gradient(circle,#fff7e2,#e8d4a4);border-radius:50%;border:3px solid var(--pc)}
 .pchip .chiploco.pfw{display:inline-flex;align-items:center;justify-content:center;overflow:visible;background:none;border:0;padding:0}
-.pchip .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2}
+.pchip .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2;--pcs:var(--av,32px)!important}
 .pchip .chiploco.pfw .pcf.pcf-r{outline:0}
 .pava .chiploco.pfw{display:inline-flex;background:none;border:0}
-.pava .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2}
+.pava .chiploco.pfw .pcf{border:3px solid var(--pc);box-sizing:border-box;background:#fff7e2;--pcs:var(--av,32px)!important}
 .pava .chiploco.pfw .pcf.pcf-r{outline:0}
 .lb-p .pcf{flex:none}
 .pchip.active{border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.3),0 0 18px rgba(255,211,107,.55);background:#3f2e1d}
@@ -193,7 +193,7 @@ button.pay{display:flex;align-items:center;gap:8px}
 .pod{display:flex;flex-direction:column;align-items:center;width:130px;animation:podUp .8s cubic-bezier(.2,1.3,.4,1) both}
 .pod.p1{animation-delay:.6s}.pod.p2{animation-delay:.3s}.pod.p3{animation-delay:0s}
 @keyframes podUp{from{transform:translateY(60px);opacity:0}}
-.pava .chiploco{width:54px;height:54px;background:radial-gradient(circle,#fff7e2,#e8d4a4);border-radius:50%;border:3px solid var(--pc)}
+.pava .chiploco{--av:54px;width:54px;height:54px;background:radial-gradient(circle,#fff7e2,#e8d4a4);border-radius:50%;border:3px solid var(--pc)}
 .pod.p1 .pava{animation:chug .6s ease-in-out infinite alternate}
 .pn{font-weight:bold;margin:3px 0;text-align:center}
 .pblock{width:100%;background:linear-gradient(var(--pc),#2b1c0c);color:#fff;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px}
@@ -268,7 +268,7 @@ html body #lobby #lbotsro .bc::before{content:"";width:7px;height:7px;border-rad
 html body #lobby #lbotsro .bc select,html body #lobby #lbotsro .bc em{appearance:none;-webkit-appearance:none;border:0!important;border-radius:999px!important;padding:3px 9px!important;font:800 11.5px system-ui!important;font-style:normal!important;background:#ecbe73!important;color:#331d12!important;width:auto!important;margin:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;cursor:pointer}html body #lobby #lbotsro .bc select option{color:#222;background:#fff}
 html body #lobby .lp .lpa{display:inline-flex;gap:4px;margin-left:6px}html body #lobby .lp .lpa button{font:600 11.5px system-ui!important;padding:3px 8px!important;border-radius:999px!important;min-height:0!important;min-width:0!important;width:auto!important;height:auto!important;margin:0!important;cursor:pointer;border:1px solid #e8b84a!important;background:#fff4d6!important;color:#8a5a00!important;box-shadow:none!important;white-space:nowrap}html body #lobby .lp .lpa button.k{border-color:#f3b7ae!important;background:#fff1ef!important;color:#b42318!important}
 .lp{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--pc);border-radius:20px;padding:2px 10px 2px 2px;animation:pop .4s both}
-.lp .chiploco{width:30px;height:30px;border-radius:50%;background:#f3e3bf}
+.lp .chiploco{--av:30px;width:30px;height:30px;border-radius:50%;background:#f3e3bf}
 #joinCode{font-size:30px;text-align:center;letter-spacing:8px;text-transform:uppercase}
 .ilink{font-size:12.5px;word-break:break-all;background:#fff;border:1px dashed #b89b6a;border-radius:8px;padding:4px 8px;color:#6b5435;margin-top:4px}
 .spinner{width:38px;height:38px;border:4px solid #e3cf9f;border-top-color:var(--wine);border-radius:50%;animation:spin 1s linear infinite;margin:12px auto}
@@ -376,7 +376,7 @@ header{padding:4px 10px;gap:8px;row-gap:4px;flex-wrap:wrap}
 header h1{font-size:17px}
 #players{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}
 .pchip{min-width:0;flex:none;padding:2px 9px 2px 2px;gap:6px;border-radius:20px}
-.pchip .chiploco{width:30px;height:30px;border-width:2px}
+.pchip .chiploco{--av:30px;width:30px;height:30px;border-width:2px}
 .pinfo{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .pname{font-size:14px}.pstats{flex-wrap:nowrap;gap:6px;font-size:13px}
 .pchip.active::after{border-radius:22px}
@@ -476,7 +476,7 @@ header h1{font-size:17px}
 .pstats span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:0 6px;white-space:nowrap}
 .pstats span i{font-style:normal;color:#cdb78a;margin-right:2px}
 .pchip{padding:3px 10px 3px 3px!important}
-.pchip .chiploco{width:34px!important;height:34px!important}
+.pchip .chiploco{--av:34px!important;width:34px!important;height:34px!important}
 .ptable{pointer-events:none}
 .pt-title{font-size:17px;font-weight:bold;fill:#6b2a12;letter-spacing:1.5px;font-family:"Times New Roman",serif}
 .pt-n{font-size:15px;fill:#3b2414;font-family:"Times New Roman",serif;font-weight:bold}
@@ -562,7 +562,7 @@ body.xlandphone0 header{display:flex!important;position:sticky!important;top:0;f
 body.xlandphone0 header h1{display:none}
 body.xlandphone0 #players{display:flex!important;flex:0 1 auto!important;overflow-x:auto!important;gap:4px!important;order:1;grid-column:auto!important}
 body.xlandphone0 .pchip{padding:1px 6px 1px 1px!important;gap:4px!important;border-width:1.5px}
-body.xlandphone0 .pchip .chiploco{width:24px!important;height:24px!important}
+body.xlandphone0 .pchip .chiploco{--av:24px!important;width:24px!important;height:24px!important}
 body.xlandphone0 .pinfo{flex-direction:row!important;align-items:center!important}
 body.xlandphone0 .botlab{display:none!important}
 body.xlandphone0 .pname{font-size:12px!important}
@@ -669,7 +669,7 @@ body.xlandphone0 .chatForm input{font-size:14px;padding:5px 8px}
 body.xlandphone0 .quick button{font-size:12px;padding:1px 6px}
 .seatpick{display:grid;gap:8px;margin:8px 0}
 .seatpick button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--pc);font-size:16px}
-.seatpick .chiploco{width:36px;height:36px;border-radius:50%;background:#f3e3bf;flex:none}
+.seatpick .chiploco{--av:36px;width:36px;height:36px;border-radius:50%;background:#f3e3bf;flex:none}
 .seatpick small{color:#6b5435}.seatpick .on{color:#15803d}.seatpick .off{color:#b91c1c}
 #leaveBtn{display:none}
 body.online #leaveBtn{display:inline-block}
@@ -1086,7 +1086,7 @@ body.xportphone0 header h1{display:none!important}
 body.xportphone0 #players{grid-column:1/-1;min-width:0;max-width:100%;overflow-x:auto!important;order:0;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;scrollbar-width:none}
 body.xportphone0 #players::-webkit-scrollbar{display:none}
 body.xportphone0 .pchip{flex:none;padding:1px 6px 1px 1px!important;gap:4px!important}
-body.xportphone0 .pchip .chiploco{width:24px!important;height:24px!important}
+body.xportphone0 .pchip .chiploco{--av:24px!important;width:24px!important;height:24px!important}
 body.xportphone0 .pname{font-size:12px!important}
 body.xportphone0 .pstats{font-size:10px!important;gap:2px!important}body.xportphone0 .pstats span{padding:0 3px!important}
 body.xportphone0 .botlab{display:none}
@@ -1304,7 +1304,7 @@ body.xlandphone0 .mtrainrow{display:none}
 @media(max-width:420px){#brr-ov .brr-seg img{display:none}}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
-<link rel="stylesheet" href="../../core/lobby-skin.css?v=3">
+<link rel="stylesheet" href="../../core/lobby-skin.css?v=4">
 <style id="v1-light">
 .invite .cpcode{display:block;margin:8px auto 0;border:0;border-radius:12px;padding:8px 16px;background:#FF8A1E;color:#fff;font:700 14px "Be Vietnam Pro",sans-serif;box-shadow:0 3px 0 #D96A00;cursor:pointer}
 
@@ -1369,7 +1369,7 @@ body.mn #players::-webkit-scrollbar{display:none!important}
 body.mn .pchip{position:relative!important;flex:none!important;display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;height:36px!important;padding:0 10px 0 3px!important;border-radius:10px!important;background:var(--msoft)!important;border:2px solid transparent!important;box-shadow:none!important;animation:none!important;transition:border-color .2s,background-color .2s!important;cursor:pointer!important;color:var(--mnavy)!important}
 body.mn .pchip::after,body.mn .pchip::before{display:none!important}
 body.mn .pchip.active{border-color:var(--pc)!important;background:#fff!important;box-shadow:none!important}
-body.mn .pchip .chiploco{width:28px!important;height:28px!important;flex:none!important;border-radius:50%!important;border:2px solid var(--pc)!important;background:#fff!important;animation:none!important}
+body.mn .pchip .chiploco{--av:28px!important;width:28px!important;height:28px!important;flex:none!important;border-radius:50%!important;border:2px solid var(--pc)!important;background:#fff!important;animation:none!important}
 body.mn .pinfo{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;line-height:1.15!important;white-space:nowrap!important;min-width:0!important}
 body.mn .pname{font-size:12.5px!important;font-weight:700!important;max-width:92px!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--mnavy)!important}
 body.mn .pname:has(.zbot){max-width:136px!important}
@@ -1617,7 +1617,7 @@ body.mn.mningame #pbg-fab,body.mn.mningame #msr-bub,body.mn.mningame #msr-peek{d
 body.mn.portphone header{height:42px!important;gap:6px!important;padding:0 6px!important}
 body.mn.portphone #mnBtn,body.mn.portphone #chatBtn{width:34px!important;height:32px!important}
 body.mn.portphone .pchip{height:32px!important;gap:5px!important;padding:0 7px 0 2px!important}
-body.mn.portphone .pchip .chiploco{width:24px!important;height:24px!important}
+body.mn.portphone .pchip .chiploco{--av:24px!important;width:24px!important;height:24px!important}
 body.mn.portphone .pname,body.mn.portphone .pstats span:nth-child(2){display:none!important}
 body.mn.portphone .pstats{font-size:11px!important}
 body.mn.portphone .pchip .sc{font-size:15px!important;min-width:0!important;order:-1!important;margin:0!important}
@@ -1662,7 +1662,7 @@ body.mn.landphone{font-size:13px!important}
 body.mn.landphone header{height:38px!important;gap:6px!important;padding:0 6px!important}
 body.mn.landphone #mnBtn,body.mn.landphone #chatBtn{width:34px!important;height:30px!important}
 body.mn.landphone .pchip{height:30px!important;gap:5px!important;padding:0 8px 0 2px!important}
-body.mn.landphone .pchip .chiploco{width:23px!important;height:23px!important}
+body.mn.landphone .pchip .chiploco{--av:23px!important;width:23px!important;height:23px!important}
 body.mn.landphone .pname{font-size:11.5px!important;max-width:70px!important}
 body.mn.landphone .pstats{font-size:10.5px!important;gap:5px!important}
 body.mn.landphone .pchip .sc{font-size:15px!important}
@@ -1889,7 +1889,7 @@ html body.mn.landphone{font-size:13.5px!important}
 html body.mn.landphone header{height:44px!important;gap:7px!important;padding:0 7px!important}
 html body.mn.landphone #mnBtn,html body.mn.landphone #chatBtn{width:36px!important;height:32px!important}
 html body.mn.landphone .pchip{height:34px!important;gap:6px!important;padding:0 9px 0 3px!important}
-html body.mn.landphone .pchip .chiploco{width:26px!important;height:26px!important}
+html body.mn.landphone .pchip .chiploco{--av:26px!important;width:26px!important;height:26px!important}
 html body.mn.landphone .pname{font-size:12px!important;max-width:86px!important}
 html body.mn.landphone .pstats{font-size:11px!important;gap:6px!important}
 html body.mn.landphone .pchip .sc{font-size:16px!important}
@@ -2061,6 +2061,7 @@ html body.picking #tkPick .mbtns button{height:42px!important;min-height:0!impor
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
+<script src="../../core/xem.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <script src="../../core/audio.js?v=20261212y"></script>
 <script src="../../core/effects.js"></script>
@@ -2956,7 +2957,7 @@ function doAction(a){
   }
   const ok=applyAction(ME, a); if (ok) afterChange(); else SFX.error(); return ok;
 }
-function afterChange(){ if (NET.mode==='host') broadcast(); render(); scheduleBots(); }
+function afterChange(){ XR.n++; if(window.PBGxem) PBGxem.doi(); if (NET.mode==='host') broadcast(); render(); scheduleBots(); }
 function scheduleBots(){
   if (NET.mode==='client' || !G) return;
   clearTimeout(UIS.botT); UIS.botT=null;
@@ -3086,7 +3087,7 @@ function chipLoco(color){ return `<svg viewBox="0 0 60 60" class="chiploco"><g t
 try{ const Z=ZB(); if(Z&&Z.watch) Z.watch(()=>(typeof G!=='undefined'&&G&&G.players)?G.players.map(p=>({name:p.name,bot:!!p.isBot})):null); }catch(e){}
 function renderPlayers(){
   const html = G.players.map((p,i)=>{
-    const online = NET.mode!=='local' && !p.isBot ? (NET.isPresent(p.peer) ? '<span class="on" title="Đang online">●</span>' : '<span class="off" title="Mất kết nối">●</span>') : '';
+    const online = NET.mode!=='local' && !XR.v && !p.isBot ? (NET.isPresent(p.peer) ? '<span class="on" title="Đang online">●</span>' : '<span class="off" title="Mất kết nối">●</span>') : '';
     if (UIS.prevScores[i]!=null && p.score>UIS.prevScores[i] && G.phase==='play'){ if(UIS.holdSc[i]==null){ UIS.holdSc[i]=UIS.prevScores[i]; setTimeout(()=>releaseScore(i),TRAIN_RUN_MS+2600); } }
     const bump = false;
     return `<div class="pchip ${G.cur===i&&G.phase==='play'?'active':''} ${i===ME?'mine':''}" data-p="${i}" style="--pc:${p.color}">
@@ -3342,6 +3343,10 @@ function renderClock(){
   return sec;
 }
 setInterval(()=>{ if(!G || !document.getElementById('turnPill')) return; updateTurnClock(); const sec=renderClock();
+  /* Canh bảng chọn vé: đang phải chọn mà bảng biến mất thì mở lại ngay (chỉ kiểm tra, không vẽ lại bàn) */
+  try{ if (ME>=0 && ((G.phase==='pick' && G.initial && G.initial[ME]) || (G.phase==='play' && G.pending && G.pending.pi===ME))
+        && !document.querySelector('#tkPick .tpick')
+        && !(UIS.modalKey==='user' && $('#modal').classList.contains('show'))) ensureModal(); }catch(e){}   /* đang mở hộp hỏi rời đi, cài đặt… thì để người chơi bấm xong đã */
   if (sec==null) return;
   if (sec>=WARN_AT && sec<TURN_LIMIT && !document.hidden){ UIS.tickOdd=!UIS.tickOdd; SFX.tick(UIS.tickOdd, G.phase==='play' && G.cur===ME); }
   // Hết 60 giây: máy chủ (chơi đơn hoặc chủ phòng) tự chuyển lượt
@@ -3420,7 +3425,7 @@ function playFx(f){
 }
 function checkTickets(){
   if (!G || !G.players) return;
-  const now=G.players.map(p=>new Set((p.tickets||[]).filter(id=>ticketDone(p,id))));
+  const now=G.players.map(p=>new Set((p.tickets||[]).filter(id=>TK[id]&&ticketDone(p,id))));
   if (UIS.doneAll && UIS.doneAll.length===now.length && G.phase==='play'){
     let k=0;
     now.forEach((set,pi)=>set.forEach(id=>{ if(UIS.doneAll[pi].has(id)) return; const t=TK[id], pl=G.players[pi], dl=TRAIN_RUN_MS+700+k*1900; k++;
@@ -3486,7 +3491,11 @@ function ensureModal(){
   if (G.phase==='end') want='end';
   const auto=k=>k && /^(init|waitinit|pend|tun)/.test(k);
   if (want==='end'){ if(!UIS.shownEnd){ UIS.shownEnd=true; hideModal(); setTimeout(showEndModal, 1500); } return; }
-  if (want===UIS.modalKey) return;
+  /* Khi đang phải chọn vé mà bảng chọn không còn trên màn hình (bị hộp thoại khác xoá,
+     rớt mạng hoặc vẽ lại giữa chừng) thì mở lại — không để người chơi kẹt và vào ván với 0 vé. */
+  const needTk = (want==='init' || String(want).indexOf('pend')===0);
+  const tkGone = needTk && !document.querySelector('#tkPick .tpick');
+  if (want===UIS.modalKey && !tkGone) return;
   if (want===null){ if (auto(UIS.modalKey)) hideModal(); return; }
   if (want==='init') showTicketPicker(G.initial[ME], 2, 'init');
   else if (want==='waitinit') showModal('Đang chờ…','<p>Đang chờ những người khác chọn vé hành trình…</p>',[],{key:'waitinit'});
@@ -3610,7 +3619,7 @@ function showEndModal(){
   try{ const k=res.map(r=>r.pi+':'+r.total).join(',')+'|'+G.players.length; if(me&&window.__xpKey!==k&&window.PBG&&PBG.prog&&PBG.prog.onGame){ window.__xpKey=k; const bots=G.players.every((p,i)=>i===ME||p.isBot);
     PBG.prog.onGame({win:!!win,place:res.indexOf(me)+1,n:G.players.length,online:NET.mode!=='local'&&!bots,game:'duong-ray-bac-my',title:'Đường Ray Bắc Mỹ',mins:30}); } }catch(e){}
   const m=showModal(win?'Bạn thắng rồi!':`${esc(res[0].name)} thắng!`, pod+`<table class="res"><tr><th>Người chơi</th><th>Tuyến</th><th>Vé</th>${HAS_ST?'<th>Ga</th>':''}<th>Dài nhất</th><th>Tổng</th></tr>${rows}</table>${detail}`,
-    [{label:NET.mode==='client'?'Chờ ván mới':'Chơi ván mới', cls:'primary', onClick:()=>{ hideModal(); if (NET.mode==='host'){ hostBackToLobby(); } else if (NET.mode==='client'){ showLobby(); } else { goMenu(); } }}, {label:'Xem bản đồ', onClick:()=>hideModal()}], {center:true, key:'endm'});
+    [{label:NET.mode==='client'?'Chờ ván mới':'Chơi ván mới', cls:'primary', onClick:()=>{ hideModal(); if (NET.mode==='host'){ hostBackToLobby(); } else if (XR.v) return; else if (NET.mode==='client'){ showLobby(); } else { goMenu(); } }}, {label:'Xem bản đồ', onClick:()=>hideModal()}], {center:true, key:'endm'});
   m.querySelectorAll('.count').forEach(el=>{ const to=+el.dataset.to; const t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/1600); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (win){ FX.rain(4); setTimeout(()=>SFX.fanfare(), 300); }
 }
@@ -3623,6 +3632,30 @@ function showRules(){
     document.body.appendChild(ov); ov.querySelector('.x').onclick=()=>{ ov.style.display='none'; };
   } else ov.style.display='flex';
 }
+
+/* ===================== XEM VÁN ĐANG CHƠI (core/xem.js) =====================
+   Người xem chỉ nhận bản ván đã che bài và vé, không vào kênh chính của phòng. */
+const XR={v:null, n:0, code:'', solo:false};
+const xrMenuDong=()=>$('#menu').classList.contains('hidden');
+function xrGet(){ const solo=NET.mode==='local'&&XR.solo&&!XR.v&&!!G&&G.phase!=='idle'&&xrMenuDong();
+  if(!solo&&!(NET.mode==='host'&&NET.room&&(NET.lobby||G))) return null;
+  const lobby=!solo&&(NET.lobby||!NET.inGame);
+  return {id:GAME_ID,title:GAME_TITLE,prefix:MAP_ID==='na'?'na':'dr',code:solo?XR.code:NET.code,solo,lobby,ver:lobby?'cho':XR.n+':'+G.phase,xong:!!G&&G.phase==='end',host:solo?myName():NET.name,max:5,bots:G?G.players.filter(p=>p.isBot).length:0,
+    S:()=>{ const v=G.ver, s=snapshot(6); G.ver=v; return s; }}; }
+function xrBao(t){ let b=document.getElementById('xr-bao'); if(!t){ if(b) b.remove(); return; } if(!b){ b=document.createElement('div'); b.id='xr-bao'; b.setAttribute('role','status'); b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9500;max-width:92vw;padding:9px 16px;border-radius:14px;background:#2A3B63;color:#fff;font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;pointer-events:none'; document.body.appendChild(b); } if(b.textContent!==t) b.textContent=t; }
+const xrVe=()=>{ location.href='../../index.html'; };
+function xrDung(){ if(!XR.v) return; XR.v.stop(); XR.v=null; NET.mode='local'; NET.inGame=false; xrBao(''); document.body.classList.remove('xem','xem-may'); }
+function xrHet(td,tx,lai){ const c=XR.code; xrDung(); showLobbyView(`<h2>${td}</h2><p style="text-align:center">${tx}</p>`,[{label:'Về trang chủ',cls:'primary',onClick:xrVe},{label:lai?'Thử lại':'Chơi game này',onClick:()=>lai?xrXem(c):(hideLobby(),botRoomRail())}]); }
+function xrXem(code){ leaveRoom(); XR.solo=false; XR.code=code; NET.mode='client'; NET.inGame=false; ME=-1; clearTimeout(UIS.botT); showLobbyView('<h2>Đang vào xem ván…</h2><div class="spinner"></div>',[{label:'Về trang chủ',onClick:xrVe}]);
+  document.body.classList.add('xem'); let v=null, dau=true; v=XR.v=PBGxem.xem({prefix:MAP_ID==='na'?'na':'dr',code,name:myName()},m=>{ if(XR.v!==v) return;
+    if(m.im!=null){ if(!m.co){ if(m.im>=12) m.mang?xrHet('Chưa vào xem được','Mạng đang chậm, bạn thử lại nhé.',true):xrHet('Không thấy ván này','Ván có thể đã xong, hoặc người chơi đã tắt cho xem.',true); } else if(m.im>=60) xrHet('Ván đã dừng','Người chơi đã rời đi hoặc mất mạng.',true); else xrBao(m.im>=25?'Đang chờ người chơi kết nối lại…':''); return; }
+    if(m.end) return xrHet('Ván đã kết thúc','Người chơi đã rời ván hoặc tắt cho xem.',false);
+    xrBao(''); document.body.classList.toggle('xem-may',m.solo);
+    if(m.lb||!m.s){ NET.inGame=false; dau=true; showLobbyView(`<h2>Đang chờ ván mới</h2><p style="text-align:center">Chủ phòng <b>${esc(m.host||'')}</b> chưa bắt đầu. Ván bắt đầu là bạn thấy ngay ở đây.</p><div class="spinner"></div>`,[{label:'Về trang chủ',onClick:xrVe}]); return; }
+    try{ restore(m.s); }catch(e){ console.error(e); return; } NET.inGame=true; ME=-1; if(dau||G.fxN<UIS.lastFx){ dau=false; hideLobby(); resetUI(); UIS.lastFx=Math.max(0,G.fxN-1); } render();
+    try{ PBG.onState({id:GAME_ID,title:GAME_TITLE+' · đang xem',code:null,link:null,mode:'watcher',S:null,ME:-1}); }catch(e){} }); }
+if(window.PBGxem) setTimeout(()=>PBGxem.host(xrGet,{onView:(n,ten)=>{ if(ten) toast(ten+' đang xem ván của bạn'); }}),0);
+window.addEventListener('pbg-xem',()=>{ NET.annKey=null; announceRoom(); });
 
 /* ===================== ONLINE ===================== */
 const NET = { first:{}, savedG:null, mode:'local', room:null, code:null, name:'', myPeer:null, seq:0, lastAct:{}, peers:[], seen:{}, lastV:null, inGame:false, lobby:false, startAt:0,
@@ -3700,10 +3733,10 @@ function announceRoom(){
   if (!NET.lobby && G && G.players) names=G.players.filter(p=>!p.isBot && (p.peer===NET.myPeer || NET.fresh(p.peer))).map(p=>p.name);
   else names=[NET.name, ...guestsHere().filter(g=>NET.fresh(g.peer)).map(g=>cleanName(g.presence.name))];
   names=names.slice(0,6); const n=names.length;
-  const key = [NET.lobby, names.join(','), NET.name].join('|'); if (key===NET.annKey) return; NET.annKey=key;
-  NET.room.announce({g:GAME_ID, t:GAME_TITLE, code:NET.code, host:NET.name, n, max:5, open:!!NET.lobby, names});
+  const w=!!(window.PBGxem&&PBGxem.duoc(GAME_ID)); const key = [NET.lobby, names.join(','), NET.name, w].join('|'); if (key===NET.annKey) return; NET.annKey=key;
+  NET.room.announce({g:GAME_ID, t:GAME_TITLE, code:NET.code, host:NET.name, n, max:5, open:!!NET.lobby, names, ...(w?{w:1}:{})});
 }
-function leaveRoom(){ NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', room:null, code:null, inGame:false, lobby:false, peers:[]}); document.body.classList.remove('online'); try{ window.PBG&&PBG.onState&&PBG.onState({id:GAME_ID,title:GAME_TITLE,code:null,mode:'local',S:null,ME:-1}); }catch(e){} }
+function leaveRoom(){ xrDung(); NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', room:null, code:null, inGame:false, lobby:false, peers:[]}); document.body.classList.remove('online'); try{ window.PBG&&PBG.onState&&PBG.onState({id:GAME_ID,title:GAME_TITLE,code:null,mode:'local',S:null,ME:-1}); }catch(e){} }
 function hostPeer(){ return NET.peers.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
 function guestsHere(){ return NET.peers.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && !KICKED.has(String(p.presence.pid||''))); }
 function broadcast(){
@@ -3886,6 +3919,7 @@ function resumeRoom(){
   if (lr.role==='host') createRoom(lr.code); else joinRoom(lr.code);
 }
 function askLeave(){
+  if(XR.v){ showModal('Thôi xem ván này?','<p>Bạn sẽ quay lại danh sách trò chơi.</p>',[{label:'Về trang chủ',cls:'primary',onClick:xrVe},{label:'Xem tiếp',onClick:()=>hideModal()}],{center:true}); return; }
   const host=NET.mode==='host';
   const inLobby=!NET.inGame;
   showModal('Rời phòng?', `<p>${inLobby?(host?'Bạn là chủ phòng — mọi người sẽ phải chờ bạn mở lại phòng.':'Bạn sẽ ra khỏi phòng chờ.'):host?'Bạn là chủ phòng — ván sẽ tạm dừng tới khi bạn vào lại.':'Ghế của bạn được giữ. Vắng quá 15 giây, máy sẽ đi thay.'} Vào lại bằng nút <b>Vào lại phòng ${esc(NET.code)}</b> ở menu.</p>`,
@@ -3919,7 +3953,7 @@ function botRoomRail(){
           ${RB.map((l,i)=>`<div class="lb-bot"><i>${esc(BOT_NAMES[i])}</i><select data-bl="${i}" aria-label="Độ khó của ${esc(BOT_NAMES[i])}">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
           </div></div></div></details>
       </div>
-      <div class="lb-foot"><button type="button" class="tbtn pri" data-go>Bắt đầu chơi</button></div></div>`;
+      <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${window.PBGxem?PBGxem.hang():''}</div><button type="button" class="tbtn pri" data-go>Bắt đầu chơi</button></div></div>`;
     { const d=ov.querySelector('.lb-more'); if(d) d.ontoggle=()=>{ botRoomRail.adv=d.open; }; }
     document.body.classList.add('lbskin');
     ov.classList.add('open');
@@ -3934,7 +3968,8 @@ function botRoomRail(){
 }
 function startLocal(){
   SFX.init(); leaveRoom(); const AC0=ACC(); const seats=[{name:myName(),uid:AC0.uid,av:(window.PBG&&PBG.prof&&PBG.prof.avatar)||undefined}].concat(RB.map((lv,i)=>({name:BOT_NAMES[i], bot:true, lvl:lv})));
-  resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
+  resetUI(); newGame(seats); ME=0; XR.solo=true; XR.code=window.PBGxem?PBGxem.rid(5):''; hideLobby(); UIS.lastFx=0; afterChange();
+  try{ if(window.PBGxem&&PBGxem.duoc(GAME_ID)&&!localStorage.getItem('pbg-xem-bao')){ localStorage.setItem('pbg-xem-bao','1'); setTimeout(()=>toast('Ván này hiện trên trang chủ cho mọi người xem. Tắt ở nút ⋮'),1800); } }catch(e){}
 }
 function askJoin(prefill){
   showLobbyView(`<h2>Vào phòng${prefill?' '+esc(prefill):' bằng mã'}</h2>
@@ -3985,7 +4020,7 @@ function bind(){
   if ($('#sbHead')) $('#sbHead').onclick=()=>{ const sb=$('#scoreBoard'); sb.classList.toggle('closed'); try{ localStorage.setItem('dr-sb', sb.classList.contains('closed')?'0':'1'); }catch(e){} };
   
   $('#rulesBtn').onclick=showRules; $('#rulesBtn2').onclick=showRules;
-  $('#menuBtn').onclick=()=>{ if (NET.mode==='local') return goMenu();
+  $('#menuBtn').onclick=()=>{ if (NET.mode==='local') return goMenu(); if(XR.v) return askLeave();
     showModal('Về menu?', `<p>Bạn vẫn ở trong phòng <b>${esc(NET.code)}</b>. Ở menu bấm <b>Quay lại phòng</b> để chơi tiếp.</p>`,
       [{label:'Về menu', cls:'primary', onClick:()=>{ hideModal(); goMenu(); }},{label:'Ở lại', onClick:()=>hideModal()}], {center:true}); };
   $('#leaveBtn').onclick=askLeave;
@@ -4045,8 +4080,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
       Object.keys(G.initial||{}).forEach(pi=>{ const p=G.players[pi]; if (p.peer && p.peer!==NET.myPeer && NET.absentFor(p.peer)>15000){ botInitialPick(+pi); afterChange(); } });
       if (!UIS.botT) scheduleBots(); } }, 2000);
   const h=(location.hash||'').match(/^#p-([a-z0-9]{4,6})$/i); if (h) askJoin(h[1].toUpperCase());
+  const xv=(location.hash||'').match(/^#s-([a-z0-9]{4,6})$/i); if(xv&&window.PBGxem) xrXem(xv[1].toUpperCase());
   const mk=(location.hash||'').match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ setTimeout(()=>{ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} createRoom(mk[1].toUpperCase()); },500); }
-  if(!h&&!mk&&!/^#go-/.test(location.hash||'')) setTimeout(()=>{ const b=$('#startBtn'); if(b) b.click(); },350);
+  if(!h&&!mk&&!xv&&!/^#go-/.test(location.hash||'')) setTimeout(()=>{ const b=$('#startBtn'); if(b) b.click(); },350);
   const g=(location.hash||'').match(/^#go-(create|local|join|rules)$/);
   if(g){ setTimeout(()=>{ const b={create:'#createBtn',local:'#startBtn',join:'#joinBtn'}[g[1]]; if(g[1]==='rules') showRules(); else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); }
 });
@@ -4080,7 +4116,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const FXL={lite:'Đơn giản',full:'Đầy đủ',off:'Tắt'};
   const item=(k,label,val,cls)=>`<button type="button" data-k="${k}" class="${cls||''}"><span>${label}</span>${val?`<span class="mv">${val}</span>`:''}</button>`;
   const draw=()=>{ mn.innerHTML=`<div class="mzoom"><button type="button" data-k="zo" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><b>${UIS.zoom}%</b><button type="button" data-k="zi" title="Phóng to" aria-label="Phóng to">+</button><button type="button" data-k="zf" class="zf">Vừa khung</button></div>`
-    +item('snd','Âm thanh',SFX.on?'Bật':'Tắt')+item('mus','Nhạc nền',MUSIC.on?'Bật':'Tắt')+item('fx','Hiệu ứng',FXL[FXMODE])+item('fs','Toàn màn hình')+'<hr>'
+    +item('snd','Âm thanh',SFX.on?'Bật':'Tắt')+item('mus','Nhạc nền',MUSIC.on?'Bật':'Tắt')+item('fx','Hiệu ứng',FXL[FXMODE])+item('fs','Toàn màn hình')+(window.PBGxem&&(NET.mode==='host'||(NET.mode==='local'&&XR.solo&&xrMenuDong()))?item('xem','Cho người khác xem',PBGxem.bat()?(PBGxem.so()?PBGxem.so()+' người':'Bật'):'Tắt'):'')+'<hr>'
     +item('pl','Người chơi')+item('log','Nhật ký')+item('leg','Chú thích bản đồ')+item('rules','Luật chơi')+(window.PBG&&PBG.openMsgr?item('msg','Tin nhắn'):'')+'<hr>'
     +(NET.mode!=='local'?item('leave','Rời phòng','','danger'):'')+item('exit','Thoát','','danger'); };
   const openM=on=>{ if(on) draw(); mn.hidden=!on; mb.classList.toggle('on', on); };
@@ -4090,7 +4126,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const hit=id=>{ const b=document.getElementById(id); if(b) b.click(); };
   mn.addEventListener('click', e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; const k=b.dataset.k;
     if(k==='zo'){ hit('zoomOut'); draw(); return; } if(k==='zi'){ hit('zoomIn'); draw(); return; } if(k==='zf'){ hit('zoomFit'); draw(); return; }
-    if(k==='snd'){ hit('soundBtn'); draw(); return; } if(k==='mus'){ hit('musicBtn'); draw(); return; } if(k==='fx'){ hit('fxBtn'); draw(); return; }
+    if(k==='snd'){ hit('soundBtn'); draw(); return; } if(k==='mus'){ hit('musicBtn'); draw(); return; } if(k==='fx'){ hit('fxBtn'); draw(); return; } if(k==='xem'){ PBGxem.dat(!PBGxem.bat()); draw(); return; }
     openM(false);
     if(k==='fs') hit('fsBtn'); else if(k==='pl') MN.players(); else if(k==='log') MN.log(); else if(k==='leg') showLegend(); else if(k==='rules') showRules();
     else if(k==='msg'){ try{ if(window.PBG&&PBG.openMsgr) PBG.openMsgr(); else hit('pbg-fab'); }catch(e){} } else if(k==='leave') hit('leaveBtn'); else if(k==='exit') hit('menuBtn'); });
