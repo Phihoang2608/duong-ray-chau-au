@@ -401,7 +401,14 @@
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
   P.notes=[]; P.noteNew=0;
-  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
+  // Mỗi thông báo (theo nội dung/khóa) chỉ được hiện TỐI ĐA 3 lần, kể cả sau khi tải lại trang
+  const NOTE_MAX=3;
+  function noteKey(n){ return n.key||((n.k||'')+'|'+String(n.html||'').replace(/<[^>]+>/g,'').slice(0,160)); }
+  function noteCnt(){ try{ return JSON.parse(localStorage.getItem('pbg-ncnt')||'{}')||{}; }catch(e){ return {}; } }
+  function note(n){ const key=noteKey(n); const cnt=noteCnt(); if((cnt[key]||0)>=NOTE_MAX) return;
+    cnt[key]=(cnt[key]||0)+1; const ks=Object.keys(cnt); if(ks.length>300) ks.slice(0,ks.length-300).forEach(k=>delete cnt[k]);
+    try{ localStorage.setItem('pbg-ncnt',JSON.stringify(cnt)); }catch(e){}
+    n.key=key; n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
   function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
@@ -899,7 +906,7 @@
   /* Pet nhận EXP đúng lúc ván kết thúc. Khóa ván giống nhau ở mọi tab, mọi máy của cùng một người nên không cộng hai lần. */
   function petVan(o,k){ try{ const S=o.S; let h=5381; const t=JSON.stringify([o.id,o.code||'m'+Math.round((P.gStart||0)/1000),S.gid||0,(S.seats||[]).map(x=>x&&x.name),k.luot?S.round||S.hand||S.no||Math.round(Date.now()/6e4):[S.winner,S.winners,S.order,Array.isArray(S.log)?[S.log.length,S.log[S.log.length-1]]:0]]); for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0;
     const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
-  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=9'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
+  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=10'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
   if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
   P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }

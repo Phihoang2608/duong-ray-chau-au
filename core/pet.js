@@ -8,7 +8,7 @@
 (function () {
   const P = window.PBG, D = window.PETDATA; if (!P || !D || P.pet) return;
   const BASE = (document.currentScript && document.currentScript.src || 'core/').replace(/[^/]*$/, ''), ROOT = BASE.replace(/core\/$/, '');
-  const V = '9', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
+  const V = '10', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   const toast = (t, ms) => P.toast && P.toast(t, ms || 3200);
@@ -181,7 +181,7 @@
   .pet-ds{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #DCE4EF;border-radius:14px;padding:9px 11px;margin-bottom:8px}.pet-ds .i{flex:1;min-width:0}.pet-ds small{display:block;color:#55627F;font-size:14px}.pet-ds img.g{width:58px;height:44px;object-fit:cover;border-radius:9px;flex:none;background:#EAF0F8}.pet-ds .pet-bar{margin:5px 0 3px}.pet-ds .pet-b{flex:none}
   .pet-ch{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.pet-ch .pet-b[aria-pressed=true]{background:#1D2A4A;color:#fff}
   .pet-lu{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.pet-lu button{position:relative;min-height:112px;border:2px solid #DCE4EF;border-radius:14px;background:#fff;color:#1D2A4A;padding:7px 5px;font-weight:600;font-size:14px;line-height:1.25;font-family:inherit;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center}.pet-lu button[aria-pressed=true]{border-color:#2F9E6B;background:#EDF8F2}.pet-lu .h{width:54px;height:54px;object-fit:contain}.pet-lu .h>*{width:100%;height:100%;object-fit:contain}.pet-lu small{font-weight:400;font-size:12.5px;color:#55627F}.pet-lu .kh{filter:grayscale(1);opacity:.6}
-  .pet-ch.pet-ld{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pet-ld .pet-b{flex-direction:column;gap:0;padding:5px 2px;font-size:14px;min-height:48px}.pet-ld small{font-weight:500;opacity:.8;font-size:12.5px}
+  .pet-ch.pet-ld{position:sticky;top:-12px;z-index:3;background:#F7F9FC;margin:-12px -12px 0;padding:12px 12px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pet-ld .pet-b{flex-direction:column;gap:0;padding:5px 2px;font-size:14px;min-height:48px}.pet-ld small{font-weight:500;opacity:.8;font-size:12.5px}
   .pet-bx.t-do{height:min(720px,calc(100dvh - 24px))} /* cao cố định: đổi nhóm đồ thì bảng không nhảy */
   .t-do .pet-dau{grid-template-columns:200px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:190px}
   .pet-tu .h{width:68px;height:68px}.pet-tu button{min-height:132px}.pet-tu .r-h{background:linear-gradient(#EAF4FF,#fff 62%)}.pet-tu .r-s{background:linear-gradient(#F1E6FF,#fff 62%)}.pet-tu .r-l{background:linear-gradient(#FFEFC4,#fff 62%)}.pet-tu .khoa .h{filter:grayscale(1);opacity:.38}.pet-tu .khoa span{color:#55627F}
@@ -268,7 +268,7 @@
       const R = 'thsl', L = ds(loaiDo).sort((a, c) => loaiDo === 'food' ? 0 : coDo(c) - coDo(a) || R.indexOf(D.ITEMS[a].r) - R.indexOf(D.ITEMS[c].r));
       b.innerHTML = `<div class="pet-ch pet-ld" role="tablist">` + N.map(([k, t]) => `<button type="button" class="pet-b p2" data-ld="${k}" aria-pressed="${k === loaiDo}"><span>${t}</span><small>${k === 'food' ? ds(k).reduce((a, id) => a + doAn(id), 0) : co(k) + '/' + ds(k).length}</small></button>`).join('') + '</div><div class="pet-lu pet-tu">' + L.map(id => { const i = D.ITEMS[id], f = loaiDo === 'food', c = f ? doAn(id) > 0 : coDo(id), d = !f && mac(sp, i.k) === id;
         return `<button type="button" data-do="${id}" class="r-${i.r}${c ? '' : ' khoa'}" aria-pressed="${d}"><img class="h" src="${ROOT + D.anhDo(id, sp)}" alt="" loading="lazy" decoding="async"><span>${esc(i.n)}</span><small>${f ? 'Còn ' + doAn(id) + ' · +' + i.exp + ' EXP' : d ? 'Đang mặc' : c ? D.RARITY[i.r].n : 'Chưa có'}</small></button>`; }).join('') + '</div><p class="pet-sub" style="margin-top:12px">Quay vòng quay và lên cấp để có thêm đồ. Đồ chỉ để trang trí.</p>';
-      bam(b, 'ld', k => { loaiDo = k; veBang(); });
+      bam(b, 'ld', k => { loaiDo = k; veBang(); ov.querySelector('.pet-th').scrollTop = 0; });
       bam(b, 'do', id => { const f = D.ITEMS[id].k === 'food'; if (f ? !doAn(id) : !coDo(id)) return toast(D.ITEMS[id].n + ': ' + D.ITEMS[id].d + ' Quay vòng quay để có món này.'); f ? choAn(id) : macDo(id); veBang(); }); },
     pet(b) { const sp = chon(), g = dang(sp), c = LOAI[sp].tien[g], d = duocTien(sp);
       b.innerHTML = `<p class="pet-sub">${LOAI[sp].mota[g]}</p>${c != null ? `<button type="button" class="pet-b" data-ti="1" style="width:100%;margin-bottom:10px" ${d ? '' : 'disabled'}>${d ? 'Tiến hóa thành ' + LOAI[sp].ten[g + 1] : 'Tiến hóa ở cấp ' + c}</button>` : ''}
