@@ -816,49 +816,27 @@ function limbSpread(K, st, dt){
   [['upperL', a], ['upperR', -a], ['thighL', l], ['thighR', -l]].forEach(([n, v]) => { const b = B[n]; if (b){ _qz.setFromAxisAngle(_az, v); b.quaternion.premultiply(_qz); } });
 }
 /* biểu cảm khuôn mặt cho cáo & chuột: mí mắt chớp, lông mày giận, miệng hét, mắt cười ^ ^, mắt nhắm + mồ hôi */
-const FOXFACE = {eyes: [[0.0375, -0.487, 1.34], [0.2525, -0.453, 1.34]], er: [.056, .042], skin: 0xe9782b, browZ: .058, brow: 0x3a1c0c, mouth: [0.138, -0.574, 1.213], mr: [.036, .026]};
-const VAGFACE = {eyes: [[-0.152, -0.111, 1.535], [0.13, -0.104, 1.538]], er: [.054, .044], skin: 0x4c4d57, browZ: .075, brow: 0x1b1c20, mouth: [-0.01, -0.232, 1.395], mr: [.04, .025]};
-const MOUSEFACE = {eyes: [[-0.075, -0.232, 1.165], [0.131, -0.232, 1.144]], er: [.034, .032], skin: 0xe3680f, browZ: .05, brow: 0x4a210a, mouth: null, mr: [.05, .03]};
-const CATFACE = {eyes: [[-.180, -.351, 1.268], [.076, -.364, 1.274]], er: [.074, .05], skin: 0xd9641a, browZ: .062, brow: 0x54200a, mouth: [-.045, -.40, 1.150], mr: [.04, .028]};
-const BIRDFACE = {eyes: [[-.1195, -.188, 1.571], [.1147, -.197, 1.574]], er: [.05, .046], skin: 0x1c74d6, browZ: .058, brow: 0x0a2a63, mouth: null, mr: [.04, .03]};
-function addFaceFX(m, F){
-  const head = m.getObjectByName('head'); if (!head) return null;
-  m.updateMatrixWorld(true);
-  const hq = new THREE.Quaternion(); head.getWorldQuaternion(hq); hq.invert();
-  const at = (o, b, dy = 0, dz = 0) => { const v = new THREE.Vector3(b[0], b[2] + dz, -(b[1] + dy)); m.localToWorld(v); head.worldToLocal(v); o.position.copy(v); o.quaternion.copy(hq); head.add(o); o.visible = false; o.renderOrder = 8; return o; };
-  const mat = (c, sh = .72) => { const q = new THREE.MeshStandardMaterial({color: c, roughness: sh, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); return q; };
-  const fx = {lids: [], lines: [], arcs: [], brows: [], mouth: null, tongue: null, sweat: null, tm: 0, blinkT: 2 + Math.random() * 3, blink: 0, mode: 'calm'};
-  const circ = new THREE.CircleGeometry(1, 20), box = new THREE.PlaneGeometry(1, 1);
-  const arcG = new THREE.TorusGeometry(1, .16, 6, 18, Math.PI);
-  F.eyes.forEach((e, i) => {
-    const lid = new THREE.Mesh(circ, mat(F.skin)); lid.scale.set(F.er[0], F.er[1], 1); at(lid, e, -.012); lid.visible = true; lid.scale.y = 1e-3; fx.lids.push(lid);
-    const ln = new THREE.Mesh(box, mat(F.brow, .9)); ln.scale.set(F.er[0] * 1.5, F.er[1] * .22, 1); at(ln, e, -.014, -F.er[1] * .1); ln.rotation.z = (i ? .12 : -.12); fx.lines.push(ln);
-    const ar = new THREE.Mesh(arcG, mat(F.brow, .9)); ar.scale.set(F.er[0] * .85, F.er[1] * .85, 1); at(ar, e, -.014, -F.er[1] * .15); fx.arcs.push(ar);
-    const br = new THREE.Mesh(box, mat(F.brow, .9)); br.scale.set(F.er[0] * 2.2, F.er[1] * .38, 1); at(br, e, -.013, F.browZ); br.rotation.z = (i ? 1 : -1) * -.38; fx.brows.push(br);
-  });
-  if (F.mouth){
-    const mo = new THREE.Mesh(circ, mat(0x3a0c0c, .5)); mo.scale.set(F.mr[0], F.mr[1], 1); at(mo, F.mouth, -.012); fx.mouth = mo;
-    const tg = new THREE.Mesh(circ, mat(0xe0566a, .5)); tg.scale.set(F.mr[0] * .6, F.mr[1] * .45, 1); at(tg, F.mouth, -.0135, -F.mr[1] * .45); fx.tongue = tg;
-  }
-  const sw = new THREE.Mesh(new THREE.CircleGeometry(1, 14), new THREE.MeshBasicMaterial({color: 0x9fd8ff, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3})); sw.scale.set(.016, .026, 1);
-  at(sw, F.eyes[1], -.013, F.er[1] * 2.4); sw.position.x += .06; fx.sweat = sw;
-  fx.F = F; return fx;
+/* BIỂU CẢM: lấy đúng phần da mặt của mô hình (cùng đỉnh, cùng xương), phủ tranh mặt đã vẽ cười, đau, giận, chớp mắt; mép tranh tan dần nên liền với lông */
+const MATO = {cat: [-.052, 1.215, .27], bird: [-.002, 1.53, .24], wood: [.145, 1.285, .24], vag: [-.012, 1.475, .27]}, MATK = {}, BCAM = ['happy', 'hurt', 'angry', 'blink'];
+function matKho(fac, m, sm){
+  if (MATK[fac]) return MATK[fac]; const [cx, cy, h] = MATO[fac], g = sm.geometry, n = g.attributes.position.count, inv = new THREE.Matrix4(), v = new THREE.Vector3(), Z = new Float32Array(n), uv = new Float32Array(n * 2);
+  m.updateMatrixWorld(true); sm.skeleton.update(); inv.copy(m.matrixWorld).invert().multiply(sm.matrixWorld);
+  for (let i = 0; i < n; i++){ sm.getVertexPosition(i, v); v.applyMatrix4(inv); uv[i * 2] = (v.x - cx + h) / (2 * h); uv[i * 2 + 1] = (cy + h - v.y) / (2 * h); Z[i] = v.z; }
+  const id = g.index ? g.index.array : null, N = id ? id.length : n, out = []; let zM = -9; for (let i = 0; i < n; i++) if (uv[i * 2] > .1 && uv[i * 2] < .9 && uv[i * 2 + 1] > .25 && uv[i * 2 + 1] < .7) zM = Math.max(zM, Z[i]);
+  for (let t = 0; t < N; t += 3){ const q = [0, 1, 2].map(k => id ? id[t + k] : t + k), U = q.map(i => uv[i * 2]), V = q.map(i => uv[i * 2 + 1]); if (Math.max(...U) < .06 || Math.min(...U) > .94 || Math.max(...V) < .2 || Math.min(...V) > .74 || Math.max(...q.map(i => Z[i])) < zM - .42) continue; if ((U[1] - U[0]) * (V[2] - V[0]) - (V[1] - V[0]) * (U[2] - U[0]) >= 0) continue; out.push(...q); }
+  const geo = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) if (g.attributes[k]) geo.setAttribute(k, g.attributes[k]); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(out); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 99);
+  const goc = Array.isArray(sm.material) ? sm.material[0] : sm.material, M = {}, tex = new THREE.TextureLoader().load(`do-choi/mat-${fac}-1.webp`, () => { for (const k in M) M[k].map.needsUpdate = true; K.ok = true; }), K = {geo: null, M, ok: false};
+  BCAM.forEach((k, i) => { const t = i ? tex.clone() : tex; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(.5, .5); t.offset.set(i % 2 * .5, (i >> 1) * .5); const x = goc.clone(); x.map = t; x.transparent = true; x.depthWrite = false; x.polygonOffset = true; x.polygonOffsetFactor = -1; x.polygonOffsetUnits = -2; x.onBeforeCompile = goc.onBeforeCompile; x.customProgramCacheKey = () => 'mat' + goc.customProgramCacheKey(); M[k] = x; });
+  K.geo = geo; return MATK[fac] = K;
 }
-function stepFaceFX(fx, dt, mode, t){
-  if (!fx) return;
-  if (fx.mode !== mode){
-    fx.mode = mode;
-    const ang = mode === 'angry', hurt = mode === 'hurt' || mode === 'shut', hap = mode === 'happy';
-    fx.brows.forEach(b => b.visible = ang || mode === 'shut'); fx.lines.forEach(l => l.visible = hurt); fx.arcs.forEach(a => a.visible = hap);
-    if (fx.mouth){ fx.mouth.visible = ang || mode === 'hurt'; fx.tongue.visible = ang; fx.mouth.scale.set(fx.F.mr[0] * (ang ? 1 : .55), fx.F.mr[1] * (ang ? 1 : 1.3), 1); }
-    fx.sweat.visible = hurt;
-    fx.brows.forEach((b, i) => b.rotation.z = (i ? 1 : -1) * (mode === 'shut' ? -.38 : .38));
-  }
-  fx.blinkT -= dt; if (fx.blinkT <= 0){ fx.blink = .16; fx.blinkT = 2.4 + Math.random() * 3.4; }
-  let bl = 0; if (fx.blink > 0){ fx.blink -= dt; bl = Math.sin(Math.max(0, fx.blink) / .16 * Math.PI); }
-  const closed = (mode === 'hurt' || mode === 'shut' || mode === 'happy') ? 1 : bl;
-  fx.lids.forEach(l => { l.visible = !fx.hide && closed > .03; l.scale.y = Math.max(1e-3, closed * fx.F.er[1]); });
-  if (fx.mouth && fx.mouth.visible && mode === 'angry') fx.mouth.scale.y = fx.F.mr[1] * (.75 + .35 * Math.abs(Math.sin(t * 14)));
+function addFaceFX(m, sm, fac){
+  const K = matKho(fac, m, sm), o = new THREE.SkinnedMesh(K.geo, K.M.blink); o.bind(sm.skeleton, sm.bindMatrix); o.position.copy(sm.position); o.quaternion.copy(sm.quaternion); o.scale.copy(sm.scale); o.receiveShadow = sm.receiveShadow; o.castShadow = false; o.frustumCulled = false; o.visible = false; o.renderOrder = 1; sm.parent.add(o);
+  return {o, K, M: K.M, blinkT: 2 + Math.random() * 3, blink: 0, mode: 'calm', hide: false};
+}
+function stepFaceFX(fx, dt, mode){
+  if (!fx) return; fx.mode = mode; fx.blinkT -= dt; if (fx.blinkT <= 0){ fx.blink = .14; fx.blinkT = 2.4 + Math.random() * 3.4; } if (fx.blink > 0) fx.blink -= dt;
+  const k = mode === 'happy' || mode === 'angry' ? mode : mode === 'hurt' || mode === 'shut' ? 'hurt' : fx.blink > 0 ? 'blink' : null;
+  fx.o.visible = !!k && !fx.hide && fx.K.ok; if (k) fx.o.material = fx.M[k];
 }
 function makeSkinCat(SK = CATSKIN, fac = 'cat'){
   const m = SkeletonUtils.clone(SK.scene), g = new THREE.Group(), root = new THREE.Group();
@@ -867,7 +845,7 @@ function makeSkinCat(SK = CATSKIN, fac = 'cat'){
   const D = DG.gan(m, SK, fac);
   const dm = () => new THREE.Group();
   g.userData = {root, than: m, lean: null, skin: {D, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
-  g.userData.fx = addFaceFX(m, {wood: FOXFACE, vag: VAGFACE, bird: BIRDFACE}[fac] || CATFACE);
+  if (sm) g.userData.fx = addFaceFX(m, sm, fac);
   return g;
 }
 /* cái hồn của nhân vật: đầu nhìn theo chỗ đang có chuyện, thỉnh thoảng ngó quanh, đuôi vẫy, được chọn thì nhún chào */
@@ -889,7 +867,7 @@ function soulStep(p, u, K, st, dt){
 /* xa thì dùng bản nhẹ, lại gần mới dùng bản rõ mặt */
 /* máy đặt giảm chuyển động thì bỏ các động tác lúc rảnh và không kéo gần khi đánh nhau */
 const giamDong = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-function setLod(u, lo){ const K = u.skin; if (!K || K.lo === lo) return; K.lo = lo; K.sm.geometry = lo ? K.SK.lo : K.SK.hi; K.sm.material = lo ? K.SK.loM : K.SK.hiM; if (K.head && u.fx) u.fx.hide = lo; if (u.fx){ [...u.fx.lids, ...u.fx.lines, ...u.fx.arcs, ...u.fx.brows, u.fx.mouth, u.fx.tongue, u.fx.sweat].forEach(o => { if (o) o.layers.set(lo ? 5 : 0); }); } }
+function setLod(u, lo){ const K = u.skin; if (!K || K.lo === lo) return; K.lo = lo; K.sm.geometry = lo ? K.SK.lo : K.SK.hi; K.sm.material = lo ? K.SK.loM : K.SK.hiM; if (u.fx) u.fx.hide = lo; }
 function stepSkin(p, u, dt, moving){
   const K = u.skin;
   if (u.sw !== 0){ if (u.sw < 0) u.sw += dt; else { u.sw += dt / DG.lau('Attack'); if (u.sw >= 1){ u.sw = 0; u.faceTgt = u.face; } } }
@@ -1056,17 +1034,16 @@ const RESN = {cat: 'Gỗ', bird: 'Hạt', wood: 'Người ủng hộ', vag: 'V�
 const FOES = f => S.order.filter(x => x !== f);
 const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const cumX = (gi, n) => (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.9);                                        // tâm của từng nhóm quân, huy hiệu số quân cũng đặt theo đây
-/* xếp hàng ĐỦ quân của một phe: n = số phe trong khu, N = số quân. Đông thì thêm hàng và nhỏ dần, luôn nằm trong phần sân trước nhà */
-const DOI = {};
+/* xếp ĐỦ quân của một phe: con nào cũng to bằng nhau (CQ) ở mọi khu; đông thì đứng sát, chen vào nhau thành một đội, hàng sau so le nên vẫn thấy từng con */
+const DOI = {}, CQ = .9;
 function doiQuan(n, N){
   const kh = n + '_' + N; if (DOI[kh]) return DOI[kh];
-  const ray = n === 1 ? 9.8 : n === 2 ? 4.5 : 2.2, sau = n === 1 ? 3.1 : 3.3, DX = 3.95, DZ = 2.85; let co = 1, cot = 1, hang = 1;
-  for (co = N <= 3 && n === 1 ? 1 : .92; ; co -= .02){ cot = Math.floor(ray / (DX * co) + .001) + 1; hang = Math.floor(sau / (DZ * co) + .001) + 1; if (cot * hang >= N || co <= .36) break; }
-  if (N === 1) co = 1; cot = Math.max(cot, Math.ceil(N / hang)); hang = Math.ceil(N / cot);
-  const O = []; let con = N;
-  for (let h = 0; h < hang; h++){ const m = Math.ceil(con / (hang - h)); con -= m; const dx = m > 1 ? Math.min(n === 1 && N <= 3 ? 5.2 / (m - 1) * (m === 3 ? 1.55 : 1) : DX * co, ray / (m - 1)) : 0, lech = h % 2 && m > 1 && N % hang === 0 ? dx * .25 : 0;
-    for (let c = 0; c < m; c++) O.push([(c - (m - 1) / 2) * dx + (hang > 1 && N % hang === 0 ? lech - dx * .125 : 0), .35 + (hang - 1) * DZ * co * .42 - h * DZ * co + (hang === 1 && m === 3 ? (c === 1 ? .5 : -.5) : 0)]); }
-  return DOI[kh] = {co, O};
+  const ray = n === 1 ? 9.6 : n === 2 ? 4.5 : 2.6, sau = n === 1 ? 3.3 : 3.5, DX = n === 1 && N <= 3 ? 3.3 : 2.5, DZ = 1.75; let best = null;
+  for (let hang = 1; hang <= 4; hang++){ const cot = Math.ceil(N / hang); if (hang > 1 && cot < hang - 1) break; const dx = cot > 1 ? Math.min(DX, ray / (cot - 1 + (hang > 1 ? .5 : 0))) : DX, dz = hang > 1 ? Math.min(DZ, sau / (hang - 1)) : DZ, d = Math.min(dx / 2.2, dz / 1.5, 1) - hang * .06; if (!best || d > best.d) best = {d, hang, cot, dx, dz}; }
+  const {hang, dx, dz} = best, O = []; let con = N;
+  for (let h = 0; h < hang; h++){ const m = Math.ceil(con / (hang - h)); con -= m; const lech = hang > 1 ? (m % 2 === Math.ceil(N / hang) % 2 ? (h % 2 ? .25 : -.25) : 0) * dx : 0;
+    for (let c = 0; c < m; c++) O.push([(c - (m - 1) / 2) * dx + lech, .35 + (hang - 1) * dz * .5 - h * dz + (hang === 1 && m === 3 ? (c === 1 ? .5 : -.4) : 0)]); }
+  return DOI[kh] = {co: CQ, O};
 }
 function relayout(cid){
   const c = CL[cid], W = vis.w[cid], gs = WF.filter(f => W[f].length);
@@ -1409,7 +1386,7 @@ function doCraft(f, i){
     log(`${FAC[f].name} chế tạo ${d.n}: nhận ${ITEMS[d.it].ic} ${ITEMS[d.it].n}, +${vp} điểm${f === 'bird' ? (S.leader === 0 ? ' (Người Kiến Tạo bỏ qua Khinh miệt giao thương)' : ' (Khinh thường thương mại)') : ''}.`);
   } else if (d.k === 'per'){ S.tab[f].push(c); log(`${FAC[f].name} chế tạo lá hiệu ứng "${d.n}" và đặt trước mặt.`); }
   else { S.disc.push(c); log(`${FAC[f].name} chế tạo "${d.n}".`); onceEffect(f, nm); }
-  if (!REPLAY || NET.on) PK.hien(c, d.k === 'craft' ? `${FAC[f].short} chế tạo ${ITEMS[d.it].n}` : `${FAC[f].short} chế tạo`, MAU[f]); vq(() => {}, 1300, 0);
+  if (!REPLAY || NET.on) PK.hien(c, d.k === 'craft' ? `${FAC[f].short} chế tạo ${ITEMS[d.it].n}` : `${FAC[f].short} chế tạo ${d.n}`, MAU[f]); vq(() => {}, 1300, 0);
   try { sfx('build'); } catch (e){}
   syncStock(); if (!winCheck()) refresh(); return true;
 }
@@ -2008,7 +1985,7 @@ const D12 = {};
 function fb(n){ const up = Math.abs(n.y) > .95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), x = new THREE.Vector3().crossVectors(up, n).normalize(), y = new THREE.Vector3().crossVectors(n, x); return [x, y, n]; }
 function d12Init(){
   if (D12.ok) return D12; D12.ok = 1;
-  const cv = document.createElement('canvas'), W = 260, H = 130, pr = Math.min(window.devicePixelRatio || 1, 2);
+  const cv = document.createElement('canvas'), W = 260, H = 104, pr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = W * pr; cv.height = H * pr; cv.style.cssText = `width:${W}px;height:${H}px;display:block;pointer-events:none`;
   const r = new THREE.WebGLRenderer({canvas: cv, alpha: true, antialias: true}); r.setPixelRatio(1); r.setSize(W * pr, H * pr, false); r.setClearColor(0, 0);
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, W / H, .1, 50); cam.position.set(0, 0, 7.2);
@@ -2021,7 +1998,7 @@ function d12Init(){
     D12.val = D12.val || [];
     faces.forEach((c, k) => { const n = c.clone().normalize(), p = new THREE.Mesh(new THREE.PlaneGeometry(.78, .78), new THREE.MeshBasicMaterial({map: tex[k % 4], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})); p.position.copy(n.clone().multiplyScalar(c.length() + .004)); p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...fb(n))); grp.add(p); });
     return grp; };
-  D12.dice = [mk(), mk()]; D12.dice[0].position.x = -1.45; D12.dice[1].position.x = 1.45; D12.dice.forEach(d => sc.add(d));
+  D12.dice = [mk(), mk()]; D12.dice[0].position.x = -2.75; D12.dice[1].position.x = 2.75; D12.dice.forEach(d => sc.add(d));
   D12.faces = faces.map(c => c.clone().normalize()); D12.r = r; D12.sc = sc; D12.cam = cam; D12.cv = cv; D12.anim = null;
   return D12;
 }
@@ -2044,19 +2021,20 @@ const PK = {het: 0, el: null, hien(c, msg, mau){
 const VS = {el: null, xong: 0, hen: 0,
   mo(cid, f, e, d1, d2, st, i){ const cho = PK.het - performance.now(); if (cho > 0){ VS.xong = PK.het + 2250; clearTimeout(VS.cho); VS.cho = setTimeout(() => VS.mo(cid, f, e, d1, d2, st, i), cho); return; }                                      // i: {guer, attW, defW}; st.aR, st.dR là sát thương xúc xắc sau khi tính số quân
     clearTimeout(VS.hen); if (!VS.el){ VS.el = document.createElement('div'); VS.el.id = 'vs'; document.body.append(VS.el); }
-    const ben = (x, k, n, vt) => `<div class="b ${k}" style="--c:${MAU[x]}"><img src="${SPRD[x].v[0]}" alt=""><div><b>${FAC[x].name}</b><span>${vt} · ${x === 'vag' ? `${n} kiếm` : `${n} lính`}</span><em></em></div></div>`;
-    VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai', i.attW, 'Tấn công')}${ben(e, 'phai', i.defW, 'Phòng thủ')}<i class="vs">VS</i><div class="xx"></div>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
+    const ben = (x, k) => `<div class="b ${k}" style="--c:${MAU[x]}"><span class="av"><img src="${IMG.av[x]}" alt="${FAC[x].name}"></span></div>`;
+    VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai')}${ben(e, 'phai')}<div class="xx"></div><i class="vs">VS</i>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
     const hi = Math.max(d1, d2), lo = Math.min(d1, d2), a = i.guer ? lo : hi, b = i.guer ? hi : lo, x = VS.el.querySelector('.xx'); try { sfx('turn'); } catch (_){}
-    VS.xong = performance.now() + 2250;
-    setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('dice'); } catch (_){} try { const D = d12Init(); x.append(D.cv); d12Roll([a, b]); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 520);
-    const [ta, tb] = VS.el.querySelectorAll('em'); setTimeout(() => { VS.el.classList.add('ro'); VS.veLa(); const gay = (n, x) => n < x ? `Chỉ gây ${n} vì ít quân` : `Gây ${n} sát thương`; ta.textContent = gay(st.aR, a); tb.textContent = gay(st.dR, b); }, 1780);
+    VS.xong = performance.now() + 2150;
+    setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('dice'); } catch (_){} try { const D = d12Init(); x.append(D.cv); d12Roll([a, b]); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 420);
+    setTimeout(() => VS.veLa(), 1700);
     VS.hen = setTimeout(() => VS.dong(), 20000);
   },
   ds: [], ro: 0, la(ben, nm){ VS.ds.push([ben, nm]); if (VS.ro) VS.veLa(); VS.xong = Math.max(VS.xong, performance.now() + 900); },
   veLa(){ VS.ro = 1; VS.ds.splice(0).forEach(([k, nm]) => { const b = VS.el.querySelectorAll('.b')[k]; if (b) b.insertAdjacentHTML('beforeend', `<u title="${CARDS[nm].n}"><img src="${CARDIMGN[nm]}" alt=""></u>`); }); },
-  nho(aH, dH){ if (!VS.el || !VS.el.classList.contains('on')) return; const [ta, tb] = VS.el.querySelectorAll('em'); ta.textContent = `Gây ${aH} sát thương`; tb.textContent = `Gây ${dH} sát thương`; VS.ro = 0; VS.ds.length = 0; VS.el.classList.add('nho'); document.body.classList.remove('dangvs');
+  /* vào trận: bảng thu gọn lên mép trên, chữ VS đổi thành tỉ số sát thương hai bên */
+  nho(aH, dH){ if (!VS.el || !VS.el.classList.contains('on')) return; VS.ro = 0; VS.ds.length = 0; VS.el.querySelector('.vs').innerHTML = `${aH}<s></s>${dH}`; VS.el.classList.add('nho'); document.body.classList.remove('dangvs');
     const h = (document.getElementById('hint') || document.body).getBoundingClientRect(), W = VS.el.offsetWidth, L = 84, cho = h.left - L - 8 >= W; VS.el.style.left = (cho ? Math.min(innerWidth / 2, h.left - 8 - W / 2) : innerWidth / 2) + 'px'; VS.el.style.top = (cho ? 6 : h.bottom + 6) + 'px'; },
-  tru(a, d){ if (!VS.el || !VS.el.classList.contains('on')) return; [[0, a], [1, d]].forEach(([k, t]) => { const b = VS.el.querySelectorAll('.b')[k], s = b.querySelector('em'); s.textContent = t || 'Không mất quân'; b.classList.toggle('mat', !!t); }); VS.el.classList.add('kq'); },
+  tru(a, d){ if (!VS.el || !VS.el.classList.contains('on')) return; [a, d].forEach((t, k) => VS.el.querySelectorAll('.b')[k].classList.toggle('mat', !!t)); },
   dong(){ clearTimeout(VS.hen); VS.ro = 0; VS.ds.length = 0; document.body.classList.remove('dangvs'); if (VS.el) VS.el.classList.remove('on'); }
 };
 function lockFor(ms){}
@@ -2128,7 +2106,7 @@ function afterLoss(v, r, cid, att){
 /* hai bên dàn hàng đối mặt giữa khoảng đất */
 function duelSpots(cid, n, side){
   const c = frontPos(cid), hang = n <= 3 ? n : Math.min(3, Math.ceil(n / Math.ceil(n / 3))), out = [], dz0 = Math.min(2.9, 6.4 / Math.max(1, hang - 1));
-  for (let i = 0; i < n; i++){ const col = Math.floor(i / hang), trong = Math.min(hang, n - col * hang), row = i % hang; out.push(new THREE.Vector3(c.x + side * (2.05 + col * 2.1 + (row % 2) * 1.15), GY, c.z + (row - (trong - 1) / 2) * dz0)); }
+  for (let i = 0; i < n; i++){ const col = Math.floor(i / hang), trong = Math.min(hang, n - col * hang), row = i % hang; out.push(new THREE.Vector3(c.x + side * (2.05 + col * Math.min(2, 4.2 / Math.max(1, Math.ceil(n / hang) - 1)) + (row % 2) * .9), GY, c.z + (row - (trong - 1) / 2) * dz0)); }
   return out;
 }
 /* kéo gần vào chỗ đánh rồi trả bàn về như cũ */
