@@ -265,9 +265,10 @@ const Oval = (()=>{
       s.classList.toggle('ov-mine', me);
       s.classList.toggle('ov-sd', !me && (x<22||x>78) && y>8 && y<92); s.classList.toggle('ov-tp', !me && y<=8); });
     tb.style.setProperty('--ovz',1); tb.style.removeProperty('height');
+    if(!tb.getBoundingClientRect().width){ fit.cho=true; return; }   // bàn còn đang ẩn, chưa có bề rộng: đo lại sau, không thì bàn bị bẹp
     const host=document.getElementById('tb-game')||stage.parentNode; let bot=0;
     [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
-    const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95); if(!w) return;
+    const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95);
     const ord=document.getElementById('tb-ord'), top=tb.getBoundingClientRect().top, lim=ord?ord.getBoundingClientRect().bottom+4:0;
     const lo=seats.length<=4?.6:.72; const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
     tb.style.setProperty('height',Math.round(Math.min(w*1.75, Math.max(slack<0?w*lo:h0, h0+slack)))+'px','important');   // thiếu chỗ thì cho bàn thấp bớt (tới 0,72 bề rộng) để trang không phải cuộn
@@ -321,7 +322,7 @@ const Oval = (()=>{
     stage.style.transform='scale('+f.toFixed(3)+')';
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
-  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
     const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
