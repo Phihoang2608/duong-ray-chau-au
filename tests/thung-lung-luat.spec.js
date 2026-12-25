@@ -25,6 +25,11 @@ test('điểm rừng, núi, ruộng, nhà', () => {
 test('mẫu thẻ thú: độ cao tối thiểu, mỗi yêu cầu một ô riêng', () => {
   const nb = TL.NB['2,2'], P = ban({ '2,2': 'b', [nb[0]]: 'nv' }), bc = TL_ANIMALS[id('boica')]; expect(TL.spotOK(P, '2,2', bc)).toBe(false);
   P.board[nb[1]].st = ['v']; expect(TL.spotOK(P, '2,2', bc)).toBe(true); P.board[nb[0]].st = ['v']; expect(TL.spotOK(P, '2,2', bc)).toBe(false); P.board[nb[0]].st = ['n', 'n', 'v']; expect(TL.spotOK(P, '2,2', bc)).toBe(true); });
+test('điều kiện đặc biệt: kề ô có thú, kề ô trống, không được kề', () => { const nb = TL.NB['2,2'], A = k => TL_ANIMALS[id(k)]; expect(TL_ANIMALS.length).toBe(36); expect(new Set(TL_ANIMALS.map(a => a.k)).size).toBe(36);
+  const P = ban({ '2,2': 'nv', [nb[0]]: 'b' }); expect(TL.spotOK(P, '2,2', A('cong'))).toBe(false); P.board[nb[0]].a = 0; expect(TL.spotOK(P, '2,2', A('cong'))).toBe(true);
+  const Q = ban({ '2,2': 'y' }); expect(TL.spotOK(Q, '2,2', A('buom'))).toBe(true); nb.slice(1).forEach(k => Q.board[k].st = ['g']); expect(TL.spotOK(Q, '2,2', A('buom'))).toBe(false);
+  const R = ban({ '2,2': 'v', [nb[0]]: 'g' }); expect(TL.spotOK(R, '2,2', A('tete'))).toBe(true); R.board[nb[1]].st = ['n', 'r']; expect(TL.spotOK(R, '2,2', A('tete'))).toBe(false); R.hand = [{ id: id('tete'), n: 0 }]; expect(TL.why(R, 0)).toBe('xa');
+  const V = ban({ '2,2': 'nnv', [nb[0]]: 'v' }); expect(TL.spotOK(V, '2,2', A('vet'))).toBe(true); V.board[nb[1]].st = ['g']; expect(TL.spotOK(V, '2,2', A('vet'))).toBe(false); });
 test('điểm thẻ thú không cộng dồn, sương còn dư mỗi giọt 1 điểm', () => { const P = ban(), a = TL_ANIMALS[id('ech')]; P.hand = [{ id: a.id, n: 2 }]; P.dew = 3; const s = TL.score(P); expect(s.vat).toBe(a.s[1]); expect(s.total).toBe(a.s[1] + 3); });
 test('hoàn tác trả lại đúng trạng thái, nhận thẻ rồi thì không hoàn tác', () => { const [T, S] = van(2); const chup = () => JSON.stringify([S.P, S.tray, S.took, S.rafts, S.linh]), d = chup(), s = S.turn;
   expect(T.apply(S, s, { t: 'take', slot: 4 }, 0)).toBe(true); const i = S.tray.findIndex(c => c !== 'r'); expect(T.apply(S, s, { t: 'place', i, hex: '2,2' }, 0)).toBe(true); T.apply(S, s, { t: 'undo' }, 0); T.apply(S, s, { t: 'undo' }, 0); expect(chup()).toBe(d);

@@ -1,7 +1,7 @@
 /* ===================== THUNG LŨNG HÒA SẮC: HÌNH (đồ chơi 3D dựng sẵn thành ảnh, xem tools/thung-lung) =====================
    Mọi ảnh dựng cùng một góc máy nên chỉ cần đặt đúng chỗ là khớp. Đơn vị: 1 = bán kính ô. */
 const TLART=(()=>{
-  const DIR='assets/do-choi/', V='?v=2', SE=Math.sin(55*Math.PI/180), CE=Math.cos(55*Math.PI/180);
+  const DIR='assets/do-choi/', V='?v=3', SE=Math.sin(55*Math.PI/180), CE=Math.cos(55*Math.PI/180);
   const BW=9.5, BH=11.2, BCY=5.65, SW=2.4, SH=3.2, SB=.95, TH=.3;
   const src=n=>DIR+n+'.webp'+V, img=(n,c,a)=>`<img class="${c||''}" src="${src(n)}" alt="${a||''}" draggable="false">`;
   const pc=x=>(100*x).toFixed(3)+'%';
@@ -12,12 +12,15 @@ const TLART=(()=>{
   /* tên ảnh của 1 chồng: có thú đứng trên thì dùng bản mặt phẳng */
   function stackImg(c){ const cd=TL.codeOf(c.st); if(!cd) return null; let n=cd==='r'?(c.st[0]==='g'?'rg':'rn'):cd; if(c.a!=null&&/^(t2|t3|g2|g3|rn|rg)$/.test(n)) n+='_'; return 'o-'+n; }
   const ICON={b:'o-b',g1:'o-g1',g2:'o-g2',g3:'o-g3',t1:'o-t1',t2:'o-t2',t3:'o-t3',y1:'o-y1',y2:'o-y2',y3:'o-y3',r:'o-rn'};
-  const icon=c=>`<span class="ic">${img(ICON[c],'',tlCodeName(c))}</span>`;
+  const VE={a:'<svg viewBox="0 0 40 36"><g fill="#8a5230"><ellipse cx="20" cy="24" rx="9" ry="7.500"/><ellipse cx="8.500" cy="16" rx="4" ry="5"/><ellipse cx="31.500" cy="16" rx="4" ry="5"/><ellipse cx="15" cy="8.500" rx="4" ry="5.200"/><ellipse cx="25" cy="8.500" rx="4" ry="5.200"/></g></svg>',o:'<svg viewBox="0 0 40 36"><path d="M10 4h20l9 14-9 14H10L1 18Z" fill="#fff6d8" stroke="#c99a4a" stroke-width="2.500" stroke-dasharray="4 3"/></svg>'};
+  const gach='<svg class="gx" viewBox="0 0 40 36"><circle cx="20" cy="18" r="15.500" fill="none" stroke="#d3231f" stroke-width="3.600"/><path d="M9 29 31 7" stroke="#d3231f" stroke-width="3.600"/></svg>';
+  const icon=c=>VE[c]?`<span class="ic ve" role="img" aria-label="${tlCodeName(c)}">${VE[c]}</span>`:`<span class="ic">${img(ICON[c],'',tlCodeName(c))}</span>`;
+  const cam=c=>`<span class="ic cam" title="Không kề ${tlXa(c)}">${VE[c]||img(ICON[c]||ICON[c+'1'],'','Không kề '+tlXa(c))}${gach}</span>`;
   /* ---- lá thú: cỡ chữ theo bề rộng lá (cqw) nên to nhỏ đều đọc được ---- */
   function card(h,o){ o=o||{}; const a=TL_ANIMALS[h.id], n=h.n||0, tag=o.attr?'button':'div';
-    const lb=`Thẻ ${a.name}: đứng trên ${tlCodeName(a.on)}, kề ${a.near.map(tlCodeName).join(' và ')}. Điểm ${a.s.join(', ')}`;
+    const lb=`Thẻ ${a.name}: đứng trên ${tlCodeName(a.on)}, kề ${a.near.map(tlCodeName).join(' và ')}${a.xa?', không kề '+tlXa(a.xa):''}. Điểm ${a.s.join(', ')}`;
     return `<${tag} class="hc k-${a.on[0]} ${o.cls||''}" ${o.attr||''} ${tag==='button'?`type="button" aria-label="${lb}"`:''}><span class="hb"><span class="ha">${img('the-'+a.k,'',a.name)}</span><span class="hn">${a.name}</span>
-      <span class="hr"><span class="on">${icon(a.on)}</span><i>+</i><span class="nr n${a.near.length}">${a.near.map(icon).join('')}</span></span>
+      <span class="hr"><span class="on">${icon(a.on)}</span><i>+</i><span class="nr n${a.near.length+(a.xa?1:0)}">${a.near.map(icon).join('')}${a.xa?cam(a.xa):''}</span></span>
       <span class="hp">${a.s.map((v,i)=>`<b class="${i<n?'on':''}">${v}</b>`).join('')}</span></span></${tag}>`; }
   /* ---- linh thú: khung vàng, ô đứng + cách tính điểm bằng chữ ---- */
   const linh=(id,right,cls)=>{ const a=TL_LINH[id]; return `<li class="lt ${cls||''}"><span class="lp k-${a.on[0]}">${img('the-'+a.k,'',a.name)}</span><span class="lx"><b>${a.name}</b><span class="lo">${icon(a.on)}<em>Đứng trên ${tlCodeName(a.on)}${/2/.test(a.on)?' trở lên':''}</em></span><span class="ld">${a.d}.</span></span><span class="lr">${right||''}</span></li>`; };
@@ -36,5 +39,5 @@ const TLART=(()=>{
           if(q.h){ q.h.style.marginTop=(-c.st.length*.55)+'%'; q.h.setAttribute('aria-label',(c.st.length?tlCodeName(TL.codeOf(c.st)):'Ô trống')+(c.a!=null?', có '+tlCon(c.a).name:'')); } }
         const on=!!(hl&&hl[k]); if(q.on!==on){ q.on=on; q.l.className='hl'+(on?' on':''); if(q.h) q.h.classList.toggle('on',on); } }); },
       cell:k=>C[k]&&C[k].c }; }
-  return {src,img,tok,icon,card,linh,raft,drop,board,BW,BH};
+  return {src,img,tok,icon,cam,card,linh,raft,drop,board,BW,BH};
 })();
