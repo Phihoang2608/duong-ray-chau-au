@@ -18,5 +18,11 @@ window.renderHome=(o)=>{ const {W,H,ax,ay,pr=2,k=K,level,col,tk=0}=o; r.setPixel
   const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.22; sc.add(buildHome(level,col,tk).g); { const sp=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShadowMaterial({opacity:.22})); sp.rotation.x=-Math.PI/2; sp.position.y=-.03; sp.receiveShadow=true; sc.add(sp); }
   lights(sc,{R:3,hemi:.7,moon:1.0,key:420,sx:-7,sy:24,sz:9,...o});
   r.render(sc,cam(W,H,ax,ay,k)); return r.domElement.toDataURL('image/png'); };
+/* bộ hình xe: 4 loại x 18 hướng (9 hướng rẽ mỗi chiều), nền trong suốt + bóng đổ */
+import {GLTFLoader as GL2} from 'three/addons/loaders/GLTFLoader.js';
+window.renderCars=async(o)=>{ const {w,h,ax,ay,k,pr=2}=o, N=9, CARS=['car_sedan','car_hatchback','car_stationwagon','car_taxi']; r.setPixelRatio(1); r.setSize(w*pr,h*pr); r.setClearColor(0x000000,0); r.toneMappingExposure=.98; const out=document.createElement('canvas'); out.width=w*pr*N*2; out.height=h*pr*4; const g=out.getContext('2d'); const L=new GL2();
+  for(let c=0;c<4;c++){ const m=(await L.loadAsync('assets/city/'+CARS[c]+'.gltf')).scene; m.traverse(x=>{ if(x.isMesh) x.castShadow=true; }); const sc=new THREE.Scene(); sc.environment=env; sc.environmentIntensity=.42; sc.add(m); const sp=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.ShadowMaterial({opacity:.34})); sp.rotation.x=-Math.PI/2; sp.receiveShadow=true; sc.add(sp); lights(sc,{key:0,R:4});
+    for(let d=0;d<2;d++) for(let i=0;i<N;i++){ const f=o.dir[d][0]+(o.dir[d][1]-o.dir[d][0])*i/(N-1); m.rotation.y=f+(o.flip||0); r.render(sc,cam(w*pr,h*pr,ax*pr,ay*pr,k*pr)); g.drawImage(r.domElement,(d*N+i)*w*pr,c*h*pr); } }
+  return out.toDataURL('image/png'); };
 document.fonts.load('bold 100px "Baloo 2"').then(()=>{ window.ready=true; },()=>{ window.ready=true; });
 </script></body></html>

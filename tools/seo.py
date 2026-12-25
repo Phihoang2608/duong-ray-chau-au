@@ -50,6 +50,8 @@ G = {
    "Chơi Poker Texas Hold'em online miễn phí: 2 lá tẩy, 5 lá chung, 4 vòng tố. Tạo phòng chơi với bạn bè, chơi giải trí, không dùng tiền thật.", '2–8', 'Game bài', 'assets/cover.jpg', 'Poker'),
  'side-effects': ('Phòng Khám Tâm Trí', 'Phòng Khám Tâm Trí – game bài tâm lý online tiếng Việt',
    'Chơi Phòng Khám Tâm Trí online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
+ 'bon-mau': ('Bốn Màu', 'Bốn Màu online – game bài 4 màu tiếng Việt',
+   'Chơi Bốn Màu online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Còn 1 trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Bốn Màu'),
  'meo-no': ('Bom Lông Xù', 'Chơi Bom Lông Xù online miễn phí – game bài né bom tiếng Việt',
    'Chơi Bom Lông Xù online miễn phí: rút bài né Bom Lông Xù, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp', 'Băng Cướp – game poker hợp tác online',
@@ -97,7 +99,7 @@ G = {
 }
 NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
 HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè | 1vanbgvn.com'
-HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Bom Lông Xù, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 30+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
+HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Bom Lông Xù, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 40+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
 FAQ = [
  ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
  ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
@@ -121,9 +123,10 @@ def head_block(path, title, desc, img, kind, extra=None, noindex=False):
            f'<meta name="twitter:title" content="{A(title)}">', f'<meta name="twitter:description" content="{A(desc)}">',
            f'<meta name="twitter:image" content="{BASE + img}">']
     pre = '../' * path.count('/')
-    out += [f'<link rel="icon" href="{pre}favicon.ico" sizes="16x16 32x32 48x48">',
-            f'<link rel="icon" type="image/png" sizes="96x96" href="{pre}brand/favicon-96.png">',
-            f'<link rel="icon" type="image/png" sizes="192x192" href="{pre}brand/favicon-192.png">',
+    out += [f'<link rel="icon" href="{BASE}favicon.ico" sizes="16x16 32x32 48x48">',
+            f'<link rel="icon" type="image/png" sizes="48x48" href="{BASE}brand/favicon-48.png">',
+            f'<link rel="icon" type="image/png" sizes="96x96" href="{BASE}brand/favicon-96.png">',
+            f'<link rel="icon" type="image/png" sizes="192x192" href="{BASE}brand/favicon-192.png">',
             f'<link rel="image_src" href="{BASE + img}">',
             f'<meta property="og:image:alt" content="{A(title)}">']
     try:
@@ -185,13 +188,25 @@ site = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': BASE + '#we
                             'query-input': 'required name=search_term_string'}}
 faq = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
 home_page['name'] = HUB_TITLE; home_page['description'] = HUB_DESC
-apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, org_full, home_page, faq])); pages.append(('index.html', '1.0'))
+def game_imgs(d, og):
+    """Ảnh của một game cho Google Hình ảnh: ảnh minh họa không chữ trước, rồi ảnh og."""
+    out = []
+    for f in ('assets/art.jpg', og, 'assets/cover.jpg'):
+        if f and os.path.exists(os.path.join(ROOT, d + f)) and d + f not in out: out.append(d + f)
+    return out[:2]
+itemlist = {'@context': 'https://schema.org', '@type': 'ItemList', '@id': BASE + '#games', 'name': 'Board game online miễn phí trên ' + BRAND,
+            'numberOfItems': len(G), 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'name': v[0], 'url': url(f'games/{k}/index.html'),
+                 'image': BASE + (game_imgs(f'games/{k}/', v[5]) or [f'games/{k}/' + v[5]])[0]}
+                for i, (k, v) in enumerate(G.items())]}
+home_page['mainEntity'] = {'@id': BASE + '#games'}
+apply('index.html', head_block('index.html', HUB_TITLE, HUB_DESC, 'og.jpg', 'website', [site, org_full, home_page, itemlist, faq])); pages.append(('index.html', '1.0'))
 for gid, (name, title, desc, players, genre, img, kw) in G.items():
     d = f'games/{gid}/'
     game = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': name, 'url': url(d + 'index.html'), 'description': desc,
             'genre': genre, 'inLanguage': 'vi', 'gamePlatform': ['Trình duyệt web', 'Điện thoại', 'Máy tính'], 'applicationCategory': 'Game',
             'playMode': ['MultiPlayer', 'SinglePlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': int(players.split('–')[0]), 'maxValue': int(players.split('–')[-1])},
-            'image': BASE + d + img, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': org}
+            'image': [BASE + x for x in (game_imgs(d, img) or [d + img])], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'VND'}, 'publisher': org}
     bc = crumbs([(BRAND, BASE), (name, url(d + 'index.html'))])
     apply(d + 'index.html', head_block(d + 'index.html', f'{title} | {BRAND}', desc, d + img, 'website', [game, bc])); pages.append((d + 'index.html', '0.9'))
     ensure_h1(d + 'index.html', title)
@@ -214,14 +229,22 @@ for p in NOINDEX:
 if os.path.exists(os.path.join(ROOT, 'games/duong-mon/index.html')):
     pages.append(('games/duong-mon/index.html', '0.9')); ensure_h1('games/duong-mon/index.html', 'Thiên Nhiên Gọi Mời – board game du lịch danh thắng Việt Nam online')
 
-# Trang phụ: giao lưu, chính sách
-for extra_page, extra_pr in [('giao-luu/index.html', '0.7'), ('chinh-sach-rieng-tu.html', '0.3'), ('xoa-du-lieu.html', '0.3')]:
+# Trang phụ: giao lưu. Hai trang chính sách / xóa dữ liệu (Facebook bắt buộc) để noindex nên KHÔNG đưa vào sitemap,
+# nếu không Search Console báo "Bị loại trừ bởi thẻ noindex".
+for extra_page, extra_pr in [('giao-luu/index.html', '0.7')]:
     if os.path.exists(os.path.join(ROOT, extra_page)):
         pages.append((extra_page, extra_pr))
 
 # Sitemap + robots
-sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for p, pr in pages: sm.append(f'  <url><loc>{url(p)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>')
+OGI = {f'games/{k}/': v[5] for k, v in G.items()}
+def page_imgs(p):
+    if p == 'index.html': return ['og.jpg']
+    m = re.match(r'(games/[^/]+/)', p)
+    return game_imgs(m.group(1), OGI.get(m.group(1))) if m else []
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+for p, pr in pages:
+    im = ''.join(f'<image:image><image:loc>{BASE + x}</image:loc></image:image>' for x in page_imgs(p))
+    sm.append(f'  <url><loc>{url(p)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{im}</url>')
 sm.append('</urlset>')
 open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
 open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {BASE}sitemap.xml\n')
@@ -244,7 +267,7 @@ sec = f'''<!-- SEOHUB:BEGIN -->
 @media(max-width:600px){{.seo-about{{padding:16px 14px}}.seo-about h1{{font-size:20px}}}}
 </style>
 <h1>{BRAND} – chơi board game online miễn phí với bạn bè</h1>
-<p>{BRAND} là nơi chơi board game và game bài online bằng tiếng Việt, ngay trên trình duyệt điện thoại hoặc máy tính, không cần cài đặt. Tạo phòng, gửi mã cho bạn bè là cùng ngồi vào bàn, hoặc chơi với máy khi chưa đủ người. Rảnh không? Làm 1 ván!</p>
+<p>{BRAND} là nơi chơi board game online (boardgame online) và game bài online bằng tiếng Việt, ngay trên trình duyệt điện thoại hoặc máy tính, không cần cài đặt. Tạo phòng, gửi mã cho bạn bè là cùng ngồi vào bàn, hoặc chơi với máy khi chưa đủ người. Rảnh không? Làm 1 ván!</p>
 <h2>Câu hỏi thường gặp</h2>
 {faqh}
 </section>

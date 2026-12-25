@@ -84,21 +84,21 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
     return `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`; };
   function podHtml(S,i,api,rank,me){ const p=S.P[i], s=S.seats[i], n=S.seats.length, isMe=i===me, picking=S.phase==='play'&&S.step==='pick';
     const st=picking?(p.pick!==null?'<span class="tbadge ok">✔</span>':'<span class="tbadge wt">…</span>'):'';
-    const head=`<div class="ph">${api.avatar(s.name,i)}<span class="pn">${isMe?'Bạn':api.esc(s.name)}${s.bot?' 🤖':''}</span>${st}</div>`;
+    const head=`<div class="ph">${api.avatar(s.name,i)}<span class="pn">${isMe&&api.me()>=0?'Bạn':api.esc(s.name)}${s.bot?' 🤖':''}</span>${st}</div>`;
     if(isMe) return `<div class="pod mine ${picking&&p.pick!==null?'done':''}" data-p="${i}" data-seat="${i}" style="${podPos(rank,n)}">${head}<div class="pm2">${picking&&p.pick===null?clockHtml(S,api):''}<span class="pts"><b>${p.pts}</b><small>đ</small></span><span class="rpt">${liveTxt(p)}</span></div></div>`;
     return `<div class="pod op ${picking&&p.pick!==null?'done':''}" data-p="${i}" data-seat="${i}" style="${podPos(rank,n)}">${head}<div class="pm2"><span class="pts"><b>${p.pts}</b><small>đ</small></span><span class="rpt">${liveTxt(p)}</span></div>
       <div class="tshd"><div class="tsbk">${A.back()}<b>${p.hand.length}</b></div><div class="tsrow">${rowHtml(p.table)}</div></div></div>`; }
   function potHtml(S,me,api){ const nxt=S.seats[(me+1)%S.seats.length].name;
     return `<div class="tspot"><div class="steam"><i></i><i></i><i></i></div><div class="pv">Vòng <b>${S.round}</b>/3</div><div class="pl2">Lượt <b>${S.tn}</b></div><div class="pnx">↻ <b>${api.esc(nxt)}</b></div><button data-a="menu" title="Thực đơn hôm nay">📋 Thực đơn</button></div>`; }
   const shortRule=k=>{ const r=ruleOf(k), x=r.indexOf(': '); return x>0&&x<22?r.slice(x+2):r; };
-  function mineHtml(S,ME,api){ const p=S.P[ME], canPick=S.phase==='play'&&S.step==='pick'&&p.pick===null, hasCh=p.table.indexOf('ch')>=0&&p.hand.length>=2, chosen=p.pick||[];
+  function mineHtml(S,ME,api){ const kx=api.me()<0, p=S.P[ME], canPick=S.phase==='play'&&S.step==='pick'&&p.pick===null, hasCh=p.table.indexOf('ch')>=0&&p.hand.length>=2, chosen=p.pick||[];
     const idx=p.hand.map((k,i)=>i).filter(i=>chosen.indexOf(i)<0).sort((a,b)=>TS_ORDER.indexOf(p.hand[a])-TS_ORDER.indexOf(p.hand[b])||a-b);
-    const hand=idx.map(i=>{ const c=(canPick?(chop?(i===sel?'sel':i===sel2?'sel sel2':''):(i===sel?'sel':'')):'lock')+(i===dragI?' dragging':''); return `<div class="hc ${c}" data-h="${i}" data-k="${p.hand[i]}">${A.card(p.hand[i])}</div>`; }).join('');
-    const pend=chosen.map(i=>`<div class="tsgrp pend" data-k="${p.hand[i]}">${A.card(p.hand[i])}<em>đã chọn</em></div>`).join('');
-    const rl=canPick?(chop?'🥢 Kéo 2 lá xuống bàn ăn để đánh cùng lúc':'👆 Chạm lá để xem chức năng · kéo xuống bàn ăn để lấy'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
+    const hand=idx.map(i=>{ const c=(canPick?(chop?(i===sel?'sel':i===sel2?'sel sel2':''):(i===sel?'sel':'')):'lock')+(i===dragI?' dragging':''); return `<div class="hc ${c}" data-h="${i}" data-k="${p.hand[i]}">${kx?A.back():A.card(p.hand[i])}</div>`; }).join('');
+    const pend=chosen.map(i=>`<div class="tsgrp pend" data-k="${p.hand[i]}">${kx?A.back():A.card(p.hand[i])}<em>đã chọn</em></div>`).join('');
+    const rl=kx?'Bạn đang xem ván này':canPick?(chop?'🥢 Kéo 2 lá xuống bàn ăn để đánh cùng lúc':'👆 Chạm lá để xem chức năng · kéo xuống bàn ăn để lấy'):(S.phase==='play'&&S.step==='pick'?'✔ Đã chọn — chờ mọi người lật bài…':(note||''));
     const act=canPick&&hasCh?`<button class="tbtn gold" data-a="chop">${chop?'✖ Bỏ đũa':'🥢 Dùng đũa'}</button>`:'';
     return `<div class="tsmine"><div class="tshand">${hand}</div><div class="tsrl">${rl}</div><div class="tsact">${act}</div>
-      <div class="tstray ${canPick&&!pend?'can':''}" data-p="${ME}"><div class="trlab">🍱 Bàn ăn của bạn</div><div class="tsrow tsmyrow">${pend}${rowHtml(p.table,!!pend)}</div>${canPick&&!pend&&!p.table.length?'':''}</div></div>`; }
+      <div class="tstray ${canPick&&!pend?'can':''}" data-p="${ME}"><div class="trlab">🍱 Bàn ăn của ${kx?api.esc(S.seats[ME].name):'bạn'}</div><div class="tsrow tsmyrow">${pend}${rowHtml(p.table,!!pend)}</div>${canPick&&!pend&&!p.table.length?'':''}</div></div>`; }
   function render(S,ME,api){ window.__S=S; window.__ME=ME; document.documentElement.classList.add('tsingame'); applyFx();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="ts"></div>'; root=$('#ts'); root.addEventListener('click',onClick);
       root.addEventListener('contextmenu',e=>{ const el=e.target.closest('[data-k]'); if(el){ e.preventDefault(); zoomCard(el.dataset.k); } });
@@ -117,8 +117,8 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
     const first=!root.firstChild; if(first) root.innerHTML=h; else morph(root,h);
     root.classList.toggle('land',innerWidth>innerHeight*1.05); root.classList.toggle('wide',innerWidth>=1000&&innerWidth>innerHeight*1.2); root.dataset.n=S.seats.length; applyFx(); fit(); syncResult(S,me,api); renderFeed(); if(S.phase==='over') introSeen=false; else if(!introSeen&&S.phase==='play'&&S.round===1&&S.tn===1) showIntro(S);
     if(isNew){ lastEv=ev.n; { const nm=x=>api.esc(S.seats[x].name);
-      if(ev.k==='pick') pushFeed(ev.seat===me?'✋ <b>Bạn</b> đã chọn bài':`✋ <b>${nm(ev.seat)}</b> đã chọn bài`);
-      else if(ev.k==='reveal') pushFeed(S.seats.map((_,i)=>`<b>${i===me?'Bạn':nm(i)}</b> lấy ${ev.played[i].map(k=>TS_KINDS[k].n).join(' + ')}`).join(' · ')+(ev.cancel?' (Súp Miso trùng nên bị bỏ)':''));
+      if(ev.k==='pick') pushFeed(ev.seat===ME?'✋ <b>Bạn</b> đã chọn bài':`✋ <b>${nm(ev.seat)}</b> đã chọn bài`);
+      else if(ev.k==='reveal') pushFeed(S.seats.map((_,i)=>`<b>${i===ME?'Bạn':nm(i)}</b> lấy ${ev.played[i].map(k=>TS_KINDS[k].n).join(' + ')}`).join(' · ')+(ev.cancel?' (Súp Miso trùng nên bị bỏ)':''));
       else if(ev.k==='round') pushFeed('🏁 Hết vòng '+ev.round); else if(ev.k==='newround'&&S.round>0) pushFeed('🍣 Vòng '+S.round+' bắt đầu'); }
       if(ev.k==='reveal'){ const n=S.seats.length;
         S.seats.forEach((_,i)=>{ const to=i===me?rectOf('.tstray .tsmyrow'):rectOf(`.pod[data-p="${i}"] .tsrow`); const w=Math.min(46,Math.max(26,(to?to.height:50)/1.4));
@@ -184,7 +184,7 @@ const G=['🚶','🚶‍♀️','🧑‍🍳','🙋‍♂️','🚶‍♂️','�
   function syncResult(S,ME,api){ let ov=document.getElementById('tsres'); const need=(S.step==='roundover'||S.phase==='over')&&S.rres; if(!need){ if(ov) ov.remove(); return; }
     const R=S.rres, fin=S.phase==='over';
     const rows=order(S,ME).map(i=>{ const r=R.rows.find(x=>x.seat===i), chips=CAT.filter(([k])=>r.b[k]>0).map(([k,l])=>`${l} <b>${r.b[k]}</b>`).join(' · ')||'—';
-      const pg=R.pud?R.pud.gain[i]:0; return `<div class="rb ${fin&&S.winner===i?'win':''}"><div class="rh">${api.avatar(S.seats[i].name,i)}<b>${api.esc(S.seats[i].name)}${i===ME?' (Bạn)':''}</b><span class="rg ${r.gain?'':'z'}">+${r.gain}</span><span class="pts"><b>${S.P[i].pts}</b><small>đ</small></span></div>
+      const pg=R.pud?R.pud.gain[i]:0; return `<div class="rb ${fin&&S.winner===i?'win':''}"><div class="rh">${api.avatar(S.seats[i].name,i)}<b>${api.esc(S.seats[i].name)}${i===ME&&api.me()>=0?' (Bạn)':''}</b><span class="rg ${r.gain?'':'z'}">+${r.gain}</span><span class="pts"><b>${S.P[i].pts}</b><small>đ</small></span></div>
         <div class="rl">${chips}</div>${fin?`<div class="rt">🍮 Bánh flan: ${R.pud.counts[i]} lá → ${pg>0?'+':''}${pg} điểm</div>`:`<div class="rt">🍮 Bánh flan: ${S.P[i].pud}</div>`}</div>`; }).join('');
     const html=`<div class="rp"><h3>${fin?'🏆 '+api.esc(S.seats[S.winner].name)+' thắng ván!':'Hết vòng '+R.round+' / 3'}</h3><p class="rw">${fin?'Tổng điểm sau 3 vòng, đã tính cả Bánh flan.':'Mỗi vòng ghi điểm riêng; Bánh flan chỉ tính khi hết cả 3 vòng.'}</p><div class="rbs">${rows}</div>
       <div class="rbt">${fin?'<button class="tbtn gold" data-a="again">🔁 Chơi lại</button> <a class="tbtn" href="../../index.html" style="text-decoration:none;display:inline-block">🏠 Trang chủ</a>':'<button class="tbtn gold" data-a="next">Vòng tiếp theo ▶</button>'}</div></div>`;

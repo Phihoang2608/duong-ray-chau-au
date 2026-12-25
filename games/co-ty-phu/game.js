@@ -84,6 +84,9 @@ const TP=(()=>{
   function checkEnd(S){ const a=alive(S); if(a.length===1&&S.phase==='play'){ S.phase='over'; S.winner=a[0]; S.step='over'; S.auction=null; S.trade=null; S.debt=null; log(S,'🏆 '+nm(S,a[0])+' là tỷ phú duy nhất còn lại và thắng ván!'); return true; } return S.phase==='over'; }
 
   /* ---- tiền ---- */
+  /* sổ ghi các khoản vừa trả để giao diện chiếu đúng lúc (không ảnh hưởng luật): f trả, t nhận (-1 ngân hàng), a số tiền, q ô, k loại */
+  const rec=(S,k,f,t,a,q)=>{ S.payN=(S.payN||0)+1; S.pay=(S.pay||[]).slice(-7).concat({n:S.payN,k,f,t,a,q}); };
+  const due=(S,p,to,amt,k)=>{ const q=S.pos[p]; if(owe(S,p,to,amt)){ if(amt>0) rec(S,k,p,to,amt,q); } else { S.debt.k=k; S.debt.q=q; } };
   function owe(S,from,to,amt,each){
     if(amt<=0) return true;
     if(S.cash[from]>=amt){ S.cash[from]-=amt; if(to>=0) S.cash[to]+=amt; return true; }
@@ -94,10 +97,10 @@ const TP=(()=>{
   function worth(S,p){ let w=S.cash[p]; for(let i=0;i<40;i++) if(S.ow[i]===p){ const s=SQ[i]; w+=S.mg[i]?0:s.pr/2; if(s.hc) w+=S.hs[i]*s.hc/2; } return w; }
 
   /* ---- di chuyển ---- */
-  function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
+  function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; rec(S,'xp',-1,p,200,0); log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
   function goJail(S,p){ S.pos[p]=JAIL; S.jail[p]=0; S.dbl=false; S.doubles=0; log(S,'🚔 '+nm(S,p)+' vào tù.'); S.forceEnd=1; }
   function draw(S,p,deck){
-    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,jail:c.jail,gj:c.gj,seat:p,n:(S.card?S.card.n:0)+1};
+    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,jail:c.jail,gj:c.gj,seat:p,n:(S.card?S.card.n:0)+1,sq:S.pos[p],rn:S.rn||0}; /* sq, rn: ô rút bài và lượt tung, để giao diện cho quân dừng lại lật bài rồi mới đi tiếp */
     log(S,(deck==='chance'?'🎴 Cơ Hội: ':'📦 Khí Vận: ')+c.t);
     if(c.gj){ S.gj[p].push(deck); return; }
     dk.push(idx);
@@ -115,12 +118,12 @@ const TP=(()=>{
     if(s.k==='p'||s.k==='r'||s.k==='u'){
       if(S.ow[sq]<0){ S.step='buy'; S.buy=sq; return; }
       if(S.ow[sq]!==p&&!S.mg[sq]){ let d=S.dice[0]+S.dice[1];
-        if(s.k==='u'&&o.util10){ const a=rd(),b=rd(); d=a+b; log(S,nm(S,p)+' tung '+a+'+'+b+' để tính tiền điện nước.'); const amt=10*d; log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' '+fmt(amt)+' ('+s.n+').'); owe(S,p,S.ow[sq],amt); return; }
-        const amt=rentOf(S,sq,d,o.mult); log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' tiền thuê '+fmt(amt)+' ('+s.n+').'); owe(S,p,S.ow[sq],amt); }
+        if(s.k==='u'&&o.util10){ const a=rd(),b=rd(); d=a+b; log(S,nm(S,p)+' tung '+a+'+'+b+' để tính tiền điện nước.'); const amt=10*d; log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' '+fmt(amt)+' ('+s.n+').'); due(S,p,S.ow[sq],amt,'thue'); return; }
+        const amt=rentOf(S,sq,d,o.mult); log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' tiền thuê '+fmt(amt)+' ('+s.n+').'); due(S,p,S.ow[sq],amt,'thue'); }
       return; }
     if(s.k==='chance'||s.k==='chest'){ draw(S,p,s.k); return; }
-    if(s.k==='tax'){ log(S,nm(S,p)+' nộp '+s.n.toLowerCase()+' '+fmt(s.amt)+'.'); owe(S,p,-1,s.amt); return; }
-    if(s.k==='gojail'){ goJail(S,p); return; } }
+    if(s.k==='tax'){ log(S,nm(S,p)+' nộp '+s.n.toLowerCase()+' '+fmt(s.amt)+'.'); due(S,p,-1,s.amt,'nop'); return; }
+    if(s.k==='gojail'){ S.via={seat:p,sq,rn:S.rn||0}; goJail(S,p); return; } }
   function finishAct(S){ // sau khi xử lý ô đang đứng
     if(S.phase==='over') return;
     if(S.step==='buy'||S.step==='auction'||S.step==='debt') return;
@@ -207,7 +210,7 @@ const TP=(()=>{
           log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+', vẫn ở trong tù.'); S.step='end'; S.dbl=false; return true; }
         S.dbl=dbl; if(dbl) S.doubles++; else S.doubles=0;
         if(S.doubles>=3){ log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+' đôi lần thứ ba, vào tù!'); goJail(S,p); finishAct(S); return true; }
-        const old=S.pos[p]; S.pos[p]=(old+a1+b1)%40; if(S.pos[p]<old){ S.cash[p]+=200; log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); }
+        const old=S.pos[p]; S.pos[p]=(old+a1+b1)%40; if(S.pos[p]<old){ S.cash[p]+=200; rec(S,'xp',-1,p,200,0); log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); }
         log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+(dbl?' (đôi)':'')+', đến '+SQ[S.pos[p]].n+'.'); land(S,p,{}); finishAct(S); return true; }
       if(mt==='end'&&S.rolled&&false) return false;
       return false; }
@@ -216,7 +219,7 @@ const TP=(()=>{
       if(mt==='decline'){ startAuction(S,sq); return true; }
       return false; }
     if(S.step==='debt'){ const d=S.debt;
-      if(mt==='settle'){ if(S.cash[p]<d.amt) return false; S.cash[p]-=d.amt; if(d.each){ alive(S).filter(i=>i!==p).forEach(i=>S.cash[i]+=d.each); } else if(d.to>=0) S.cash[d.to]+=d.amt; S.debt=null; log(S,nm(S,p)+' đã trả '+fmt(d.amt)+'.');
+      if(mt==='settle'){ if(S.cash[p]<d.amt) return false; S.cash[p]-=d.amt; if(d.each){ alive(S).filter(i=>i!==p).forEach(i=>S.cash[i]+=d.each); } else if(d.to>=0) S.cash[d.to]+=d.amt; S.debt=null; if(d.k) rec(S,d.k,p,d.to,d.amt,d.q); log(S,nm(S,p)+' đã trả '+fmt(d.amt)+'.');
         if(S.afterDebt==='mv'){ S.afterDebt=''; S.pos[p]=(S.pos[p]+S.dice[0]+S.dice[1])%40; S.step='roll'; land(S,p,{}); } else S.step='roll'; finishAct(S); return true; }
       if(mt==='bankrupt'){ bankrupt(S,p); return true; }
       return false; }

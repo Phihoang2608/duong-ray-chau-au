@@ -230,7 +230,7 @@ const MNUI=(()=>{
     else act=`<div class="mnact"><div class="inf ${S.phase==='window'&&canNope?'':'dflt'}">${S.phase==='window'&&canNope?'Chạm lá Từ Chối trên tay hoặc nút đỏ để chặn!':'Chạm vào lá bài để xem công dụng.'}</div></div>`;
 
     const curCnt={}; const seenCnt={}; const handHtml=hand.map((c,i)=>{ seenCnt[c]=(seenCnt[c]||0)+1; const isNew=prevCnt===null||seenCnt[c]>(prevCnt[c]||0); const lastOf=(c===holdCard&&i===hand.lastIndexOf(c)); const isSel=sel.includes(i); const usable=giveMode||(myTurn&&!['defuse','nope'].includes(c))||(canNope&&c==='nope');
-      return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
+      return `<div class="hc ${lastOf?'hold':(isNew?'newc':'')} ${isSel?'sel':''} ${usable?'ok':'dim'} ${canNope&&c==='nope'?'nopeglow':''}" data-h="${i}" style="--i:${i}">${ME<0&&S.phase!=='over'?MNArt.back():MNArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
     prevCnt=seenCnt;
     const prd=S.disc.length?S.disc[S.disc.length-1]:null;
     Oval.use('meo',{keepBg:true});
@@ -245,7 +245,7 @@ const MNUI=(()=>{
         ${opps}
       </div>
       <div class="mnstat">${stat}</div>
-      <div class="mnme ${myTurn?'turn':''} ${!iAlive&&ME>=0?'dead':''}"><div class="mn2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}<span class="hint">${hand.length} lá trên tay</span></div>
+      <div class="mnme ${myTurn?'turn':''} ${!iAlive&&ME>=0?'dead':''}"><div class="mn2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':''}<span class="hint">${hand.length} lá trên tay</span></div>
         <div class="mnhand ${giveMode?'give':''}">${handHtml}</div></div>
       ${act}
       <p class="senote"><button class="mbtn sm" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?(lite()?'Tự động (nhẹ)':'Tự động (đầy đủ)'):(fxMode()==='lite'?'Nhẹ':'Đầy đủ')}</button></p></div>`;

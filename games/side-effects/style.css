@@ -186,8 +186,8 @@ html body{background:
 .sefx::after,.sefx.mine::after{display:none}
 .fxtxt{animation:none!important}.fxtxt h2{font-size:clamp(22px,4.2vw,40px);text-shadow:0 3px 0 rgba(0,0,0,.7)}.fxtxt p{font-size:clamp(15px,2.2vw,20px)}
 .sht .lg2{margin-top:5px;font-size:.92em;color:#cdbf9a}
-@media (min-width:641px){.tbl{height:clamp(320px,40vh,480px)}.sefeed .fi:nth-child(n+4){display:none}.psyrow.big .pw{width:clamp(56px,6.6vw,84px)}.hc2{width:clamp(66px,8.6vw,104px)}.sehand{min-height:clamp(100px,14vw,170px);padding-top:26px}}
-@media (min-width:641px){.hc2{margin:0 2px}.shc{width:clamp(58px,7.6vw,92px)}.show{padding:6px;max-width:330px}.sht{font-size:13.5px;line-height:1.3}.sht .lg{margin-top:3px}}
+@media (min-width:641px) and (min-height:521px){.tbl{height:clamp(320px,40vh,480px)}.sefeed .fi:nth-child(n+4){display:none}.psyrow.big .pw{width:clamp(56px,6.6vw,84px)}.hc2{width:clamp(66px,8.6vw,104px)}.sehand{min-height:clamp(100px,14vw,170px);padding-top:26px}}
+@media (min-width:641px) and (min-height:521px){.hc2{margin:0 2px}.shc{width:clamp(58px,7.6vw,92px)}.show{padding:6px;max-width:330px}.sht{font-size:13.5px;line-height:1.3}.sht .lg{margin-top:3px}}
 .secw.tr .ovl{left:9%;right:9%;top:15%;transform:rotate(3deg)}
 .sht .lg .em{width:22px;flex:none;box-shadow:0 0 0 1px #1a0f08,0 0 0 2px #d9b45a}
 .em{width:18cqw;background-size:260% auto}.bd{gap:4.5cqw}.bd.l{left:7cqw}.bd.r{right:7cqw}
@@ -207,7 +207,7 @@ html body{background:
   radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#8d949b 0 4px,#2b2e32 5px 7px,transparent 8px)!important}
 .felt::after{bottom:4%!important;color:rgba(232,195,106,.22)!important}
 .tbl{padding:0}
-@media (min-width:641px){
+@media (min-width:641px) and (min-height:521px){
   .tbl{height:clamp(370px,47vh,520px)!important;margin:10px 12px 4px}
   .seat{width:calc((100% - 28px)/var(--n) - 10px)!important;max-width:300px;min-width:120px;transform:translate(-50%,0)!important;top:14px!important}
   .seat .psyrow.small{flex-wrap:nowrap;gap:4px}.seat .psyrow.small .pw{flex:1 1 0;min-width:0;width:auto!important;max-width:84px;cursor:zoom-in}
@@ -232,7 +232,7 @@ html body{background:
 #sezoom .zc{width:clamp(150px,34vw,220px)}#sezoom .zt{flex:1;min-width:170px;color:#eadcbc;font-size:16px}#sezoom .zo{color:#ffe08a;font-weight:bold;margin-bottom:6px}
 #sezoom hr{border:0;border-top:1px solid rgba(201,162,74,.4);margin:8px 0}#sezoom small{width:100%;text-align:center;color:#a99a78}
 #sezoom .em{width:24px}
-@media (min-width:641px){
+@media (min-width:641px) and (min-height:521px){
   .tbl{height:clamp(400px,50vh,520px)!important}
   .seat .psyrow.small .pw{max-width:68px}
   .center{bottom:34px}.show{max-width:300px}.shc{width:clamp(54px,6vw,72px)}
@@ -308,7 +308,7 @@ body.ov .sev .seat .sh{color:#fff}
 body.ov .sev .seat .sh .av{width:34px;height:34px}
 @media (max-width:640px){ body.ov .sev .tbl{height:480px!important;margin:16px 4px 4px} body.ov .sev .felt{left:1%!important;right:1%!important;top:3%!important;bottom:3%!important;border-radius:46%/30%!important;box-shadow:0 0 0 8px var(--ov-rim),0 20px 40px rgba(0,0,0,.5)!important} }
 @media (orientation:landscape) and (max-height:520px){ body.ov .sev .tbl{height:calc(100vh - 120px)!important} }
-@media (min-width:641px){ body.ov .sev .center{bottom:auto!important;top:50%!important;transform:translate(-50%,-38%)!important} body.ov .sev .tbl>.mid{bottom:7%} }
+@media (min-width:641px) and (min-height:521px){ body.ov .sev .center{bottom:auto!important;top:50%!important;transform:translate(-50%,-38%)!important} body.ov .sev .tbl>.mid{bottom:7%} }
 
 /* điện thoại xoay ngang: bàn bên trái, bệnh và tay bài bên phải */
 @media (max-height:520px) and (orientation:landscape){
@@ -320,4 +320,205 @@ body.ov .sev .seat .sh .av{width:34px;height:34px}
   html body .sev .tbl .seat{width:40%!important;max-width:200px!important;padding:3px 4px 4px!important}
   html body .sev .tbl .seat .psyrow.small .pw{max-width:38px!important}
   html body .sev .tbl .seat .sh{font-size:12px}html body.ov .sev .seat .sh .av{width:24px;height:24px}
+}
+
+/* ===== (25/12) MÔ TẢ THẺ: CHỮ TO, DỄ ĐỌC, CÓ NHÃN DẪN ===== */
+.sht .lg2 .k,#setip .lg2 .k,#sezoom .lg2 .k{ display:inline-block; min-width:96px; font-style:normal; color:#f0cf7a; font-weight:bold; }
+.sht .lg2.bad,#setip .lg2.bad,#sezoom .lg2.bad{ color:#ffb3a6; }
+.sht .lg2.bad .k,#setip .lg2.bad .k,#sezoom .lg2.bad .k{ color:#ff9c8a; }
+.sht .lg2.bad b,#setip .lg2.bad b,#sezoom .lg2.bad b{ color:#ffd8cf; }
+
+/* cửa sổ xem to một lá: chữ to hẳn lên cho dễ đọc */
+#sezoom .zbox{ max-width:min(94vw,680px); padding:18px 20px; gap:20px; }
+#sezoom .zc{ width:clamp(170px,30vw,250px); }
+#sezoom .zt{ font-size:clamp(16px,1.5vw,19px); min-width:210px; }
+#sezoom .zo{ font-size:1.12em; margin-bottom:9px; }
+#sezoom .sht{ font-size:clamp(15.5px,1.45vw,18.5px); line-height:1.52; }
+#sezoom .sht b{ font-size:1.06em; }
+#sezoom .sht .lg2{ margin-top:8px; font-size:1em; color:#e4d6b4; }
+#sezoom .sht .lg{ margin-top:7px; font-size:.97em; }
+#sezoom .sht .lg .em,#sezoom .em{ width:30px!important; }
+#sezoom small{ margin-top:10px; font-size:14px; }
+@media (max-width:640px){
+  #sezoom .zbox{ padding:14px; gap:12px; }
+  #sezoom .zt{ font-size:16.5px; min-width:0; }
+  #sezoom .sht{ font-size:16px; line-height:1.5; }
+  #sezoom .sht .lg2 .k{ min-width:0; margin-right:5px; }
+  #sezoom .zc{ width:clamp(150px,46vw,210px); }
+}
+/* bảng mô tả nhỏ cạnh lá bài trên tay cũng to lên một chút */
+.sht{ font-size:clamp(13.5px,1.45vw,16px); line-height:1.42; }
+#setip{ font-size:15px; line-height:1.45; }
+#setip .lg2 .k{ min-width:88px; }
+
+/* cửa sổ xem thẻ phải nằm trên mọi thứ, kể cả băng "Đến lượt bạn!" (z-index 9998) */
+#sezoom{ z-index:10000!important; }
+body:has(#sezoom.on) .turnbn{ display:none!important; }
+
+/* ===== (25/12) MÀN CHƠI VỪA ĐÚNG MỘT MÀN HÌNH — KHÔNG PHẢI LƯỚT LÊN XUỐNG =====
+   Trước đây bàn bầu dục cao cố định (clamp 470–680px) cộng với khu bệnh và tay bài
+   luôn vượt chiều cao cửa sổ. Giờ cả khu chơi cao đúng bằng màn hình, bàn co giãn phần còn lại. */
+html body{ min-height:100dvh; }
+@media (min-width:641px) and (min-height:521px){
+  html body .sev{
+    height:calc(100dvh - var(--nv-h,56px) - 34px);
+    min-height:380px; gap:6px; overflow:hidden;
+  }
+  html body.ov .sev .tbl,html body .sev .tbl{
+    flex:1 1 auto; height:auto!important; min-height:210px; margin:6px auto 2px!important;
+  }
+  html body .sev > *:not(.tbl){ flex:0 0 auto; }
+  html body .sev .sehand{ padding:16px 0 4px; min-height:0; }
+  html body .sev .seme{ padding:6px 10px; }
+}
+/* cửa sổ máy tính thấp: thu gọn thêm tay bài và khu bệnh */
+@media (min-width:641px) and (min-height:521px) and (max-height:820px){
+  html body .sev .sehand{ padding:12px 0 2px; }
+  html body .sev .sehand .hc2{ width:clamp(54px,6.4vw,82px); }
+  html body .sev .seme{ padding:4px 8px; border-radius:12px; }
+}
+@media (min-width:641px) and (min-height:521px) and (max-height:700px){
+  html body .sev .tbl{ min-height:180px; }
+  html body .sev .sehand{ padding:10px 0 2px; }
+  html body .sev .sehand .hc2{ width:clamp(48px,5.6vw,70px); }
+}
+
+/* điện thoại dọc: cũng vừa đúng một màn hình, không phải lướt */
+@media (max-width:640px) and (orientation:portrait){
+  html body .sev{ height:calc(100dvh - var(--nv-h,56px) - 30px); min-height:430px; gap:5px; overflow:hidden; }
+  html body.ov .sev .tbl,html body .sev .tbl{ flex:1 1 auto; height:auto!important; min-height:240px; margin:6px 2px 2px!important; }
+  html body .sev > *:not(.tbl){ flex:0 0 auto; }
+  html body .sev .sehand{ padding:16px 0 2px; min-height:0; }
+  html body .sev .seme{ padding:5px 8px; border-radius:13px; }
+}
+@media (max-width:640px) and (orientation:portrait) and (max-height:780px){
+  html body .sev .tbl{ min-height:215px; }
+  html body .sev .sehand{ padding:13px 0 2px; }
+}
+
+/* Màn hình không cao: thu nhỏ hàng bệnh của mình và tay bài để BÀN CHƠI được rộng,
+   vì bàn bầu dục bị bóp thấp quá thì ghế đối thủ sẽ đè lên chồng bài giữa bàn. */
+@media (min-width:641px) and (min-height:521px) and (max-height:1000px){
+  html body .sev .seme .psyrow.big .pw{ width:clamp(58px,6.6vw,84px); }
+  html body .sev .sehand .hc2{ width:clamp(56px,6.6vw,86px); }
+  html body .sev .seme{ padding:4px 8px; }
+}
+@media (min-width:641px) and (min-height:521px) and (max-height:860px){
+  html body .sev .seme .psyrow.big .pw{ width:clamp(44px,4.6vw,60px); }
+  html body .sev .sehand .hc2{ width:clamp(46px,4.9vw,64px); }
+  html body .sev .sehand{ padding:10px 0 2px; }
+  html body .sev .seme{ padding:3px 8px; }
+  html body .sev .tbl{ min-height:330px; }
+}
+@media (max-width:640px) and (orientation:portrait){
+  html body .sev .seme .psyrow.big .pw{ width:clamp(52px,13vw,76px); }
+  html body .sev .sehand .hc2{ width:clamp(54px,14vw,82px); }
+}
+
+/* chữ dài (tên thuốc) không được tràn khỏi khung mô tả trên máy nhỏ */
+#sezoom .zt,#sezoom .sht,#sezoom .sht .lg span{ overflow-wrap:anywhere; word-break:break-word; min-width:0; }
+#sezoom .sht .lg{ align-items:flex-start; }
+@media (max-width:420px){ #sezoom .zbox{ padding:12px 12px 10px; } #sezoom .zc{ width:clamp(130px,40vw,180px); } #sezoom .sht{ font-size:15.5px; } }
+
+/* ===== (25/12) CỬA SỔ THẤP: BÀN BÊN TRÁI, BỆNH VÀ TAY BÀI BÊN PHẢI =====
+   Xếp dọc thì bàn bầu dục bị bóp còn hơn 300px, ghế đối thủ sẽ đè lên chồng bài giữa bàn.
+   Chia hai cột thì bàn cao gần hết màn hình, không còn chèn nhau mà vẫn không phải lướt. */
+@media (min-width:900px) and (min-height:521px) and (max-height:1000px){
+  html body .sev{
+    display:grid; grid-template-columns:minmax(0,1.3fr) minmax(290px,.7fr);
+    grid-auto-rows:min-content; gap:6px 12px; align-items:start; overflow:hidden;
+  }
+  /* chiều cao ghi bằng số: ô lưới tự co nên height:100% sẽ ra 0 và cả bàn dồn chồng lên nhau */
+  html body .sev > .tbl,html body.ov .sev > .tbl{
+    grid-column:1; grid-row:1/span 8; height:calc(100dvh - var(--nv-h,56px) - 46px)!important;
+    min-height:260px!important; margin:0!important; align-self:start;
+  }
+  html body .sev > *:not(.tbl){ grid-column:2; margin-top:0!important; margin-bottom:0!important; }
+  html body .sev .sehand{ padding:12px 0 2px; flex-wrap:wrap!important; gap:2px 0; }
+  html body .sev .seme .psyrow.big .pw{ width:clamp(46px,4.6vw,66px); }
+  html body .sev .sehand .hc2{ width:clamp(44px,4.4vw,62px); }
+  html body .sev .tbl .seat{ width:clamp(120px,15vw,210px)!important; }
+  /* 4 lá bệnh của đối thủ phải nằm GỌN MỘT HÀNG, nếu xuống 2 hàng thì ghế cao thêm và đè cụm giữa */
+  html body .sev .tbl .seat .psyrow{ flex-wrap:nowrap; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(30px,3.5vw,44px); min-width:0; }
+  html body .sev .tbl > .center{ transform:translate(-50%,-22%)!important; }
+}
+/* ===== (25/12) BÀN THẤP THÌ GHẾ ĐỐI THỦ KHÔNG ĐƯỢC ĐÈ LÊN CHỒNG BÀI GIỮA BÀN =====
+   Bàn bầu dục co thấp lại để màn chơi vừa một màn hình, nên phải thu ghế và cụm giữa
+   rồi hạ cụm giữa xuống, nếu không hai khối sẽ chèn vào nhau. */
+@media (min-width:641px) and (min-height:521px) and (max-width:899px) and (max-height:900px){
+  html body .sev .tbl .seat{ padding:4px 6px 5px; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(34px,4.1vw,48px); }
+  html body .sev .tbl .seat .sh{ font-size:13px; }
+  html body .sev .tbl > .center{ top:auto!important; bottom:12%!important; transform:translateX(-50%)!important; }
+  html body .sev .tbl > .center .shc{ width:clamp(40px,4.8vw,56px); }
+  html body .sev .tbl > .center .show{ padding:4px 6px; }
+  html body .sev .tbl > .center .sht{ font-size:12.5px; line-height:1.3; }
+}
+/* Điện thoại dọc + điện thoại ngang: bàn thấp hơn bản cũ nên PHẢI ép 4 lá bệnh của đối thủ
+   nằm gọn MỘT hàng và thu nhỏ chồng bài giữa bàn, nếu không ghế sẽ đè lên chồng bài. */
+@media (max-width:640px) and (orientation:portrait){
+  html body .sev .tbl .seat{ padding:3px 4px 4px; }
+  html body .sev .tbl .seat .psyrow{ flex-wrap:nowrap; gap:3px; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(20px,5.6vw,26px); min-width:0; }
+  html body .sev .tbl .seat .sh{ font-size:11.5px; }
+  html body.ov .sev .tbl .seat .sh .av{ width:20px; height:20px; }
+  html body .sev .tbl > .center{ bottom:9%!important; top:auto!important; transform:translateX(-50%)!important; gap:4px!important; }
+  html body .sev .tbl > .center .shc{ width:clamp(38px,10.5vw,50px); }
+  html body .sev .tbl > .center .show{ padding:3px 6px; max-width:94%; }
+  html body .sev .tbl > .center .sht{ font-size:11.5px; line-height:1.28; }
+}
+@media (max-height:520px) and (orientation:landscape){
+  html body .sev .tbl .seat .psyrow{ flex-wrap:nowrap; gap:3px; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(20px,4.4vw,30px)!important; min-width:0; max-width:none!important; }
+  html body .sev .tbl .seat .sh{ font-size:11px; }
+  html body .sev .tbl > .center{ bottom:7%!important; top:auto!important; transform:translateX(-50%)!important; gap:3px!important; }
+  html body .sev .tbl > .center .shc{ width:clamp(34px,5.2vw,46px); }
+  html body .sev .tbl > .center .show{ padding:2px 5px; }
+  html body .sev .tbl > .center .sht{ font-size:11px; line-height:1.25; }
+}
+
+/* Màn hình nhỏ: cho bàn cao thêm bằng cách thu hàng bệnh và tay bài, đồng thời
+   chặn chiều cao ô thông báo giữa bàn để nó không đẩy cụm giữa lên đè vào ghế. */
+@media (max-width:640px) and (orientation:portrait) and (max-height:800px){
+  html body .sev .seme .psyrow.big .pw{ width:clamp(40px,11vw,54px); }
+  html body .sev .sehand .hc2{ width:clamp(42px,11.5vw,58px); }
+  html body .sev .sehand{ padding:10px 0 2px; }
+  html body .sev .tbl{ min-height:300px; }
+}
+@media (max-width:640px) and (orientation:portrait){
+  html body .sev .tbl > .center .show{ max-height:116px; overflow:hidden; }
+}
+@media (max-height:520px) and (orientation:landscape){
+  html body .sev .tbl > .center .show{ max-height:62px; overflow:hidden; }
+  html body .sev .tbl > .center{ bottom:4%!important; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(18px,3.4vw,24px)!important; }
+  html body .sev .tbl .seat{ padding:2px 4px 3px!important; }
+}
+
+@media (max-width:640px) and (orientation:portrait){
+  html body .sev .tbl > .center{ bottom:15%!important; }
+}
+/* Điện thoại xoay ngang: bàn rất thấp nên bỏ ô thông báo trong lòng bàn
+   (nội dung đó đã có ở thanh lượt phía dưới và ở tab Lịch sử), và nâng cụm giữa lên khỏi thanh lượt. */
+@media (max-height:470px) and (orientation:landscape){
+  html body .sev .tbl > .center .show{ display:none!important; }
+  html body .sev .tbl > .center{ top:auto!important; bottom:9%!important; transform:translateX(-50%)!important; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(16px,2.9vw,21px)!important; }
+  html body .sev .tbl .seat .sh{ font-size:10px; }
+  html body.ov .sev .tbl .seat .sh .av{ width:17px; height:17px; }
+  html body .sev .tbl > .center .shc{ width:clamp(30px,4.4vw,40px); }
+}
+
+/* Điện thoại xoay ngang: cho bàn cao bằng cả màn hình (trước đây chỉ 179px nên ghế đè chồng bài). */
+@media (max-height:520px) and (orientation:landscape){
+  html body .sev{ height:calc(100dvh - var(--nv-h,48px) - 8px); align-content:start; }
+  /* chiều cao phải ghi bằng số: ô lưới tự co nên height:100% sẽ ra 0 và mọi thứ dồn chồng lên nhau */
+  html body.ov .sev > .tbl,html body .sev > .tbl.tbl{ height:calc(100dvh - var(--nv-h,48px) - 14px)!important; min-height:0!important; align-self:start; grid-row:1/span 8!important; }
+  html body .sev .tbl .seat .psyrow .pw{ width:clamp(20px,3.2vw,28px)!important; min-width:0!important; flex:0 0 auto!important; }
+  html body .sev .tbl > .center .show{ max-height:none; }
+}
+@media (max-height:470px) and (orientation:landscape){
+  html body .sev .tbl > .center .show{ display:block!important; max-height:70px; overflow:hidden; }
+  html body .sev .tbl > .center{ bottom:19%!important; }
 }

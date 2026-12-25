@@ -28,7 +28,7 @@
 <meta property="og:image:alt" content="Thương Nhân Đá Quý – board game buôn đá quý online | 1 Ván Board Game">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Thương Nhân Đá Quý","url":"https://1vanbgvn.com/games/da-quy/","description":"Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, 90 thẻ phát triển. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.","genre":"Board game chiến thuật","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":4},"image":"https://1vanbgvn.com/games/da-quy/assets/cover-16x9.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","@id":"https://1vanbgvn.com/#organization","name":"1 Ván Board Game","url":"https://1vanbgvn.com/","logo":{"@type":"ImageObject","url":"https://1vanbgvn.com/brand/icon-512.png","width":512,"height":512}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Thương Nhân Đá Quý","url":"https://1vanbgvn.com/games/da-quy/","description":"Chơi Thương Nhân Đá Quý online miễn phí: gom đá quý, mua thẻ, mời quý tộc, 90 thẻ phát triển. Chơi với bạn bè hoặc máy trên điện thoại và máy tính.","genre":"Board game chiến thuật","inLanguage":"vi","gamePlatform":["Trình duyệt web","Điện thoại","Máy tính"],"applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":4},"image":["https://1vanbgvn.com/games/da-quy/assets/art.jpg","https://1vanbgvn.com/games/da-quy/assets/cover-16x9.jpg"],"offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","@id":"https://1vanbgvn.com/#organization","name":"1 Ván Board Game","url":"https://1vanbgvn.com/","logo":{"@type":"ImageObject","url":"https://1vanbgvn.com/brand/icon-512.png","width":512,"height":512}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"1 Ván Board Game","item":"https://1vanbgvn.com/"},{"@type":"ListItem","position":2,"name":"Thương Nhân Đá Quý","item":"https://1vanbgvn.com/games/da-quy/"}]}</script>
 <!-- SEO:END -->
 <meta name="theme-color" content="#3b0f1e">
@@ -1816,6 +1816,7 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
      add('msr-bub','✉','Tin nhắn');
      add('tb-manage','♔','Quản lý phòng',Table.API.mode()==='host'&&playing&&id('tb-manage')?.style.display==='inline-flex');
      add('tb-invite','＋','Mời bạn',!online&&playing);
+     add('tb-xem','◉',id('tb-xem')?.title,id('tb-xem')?.style.display!=='none'&&playing);
      head.querySelectorAll('#pbgv button').forEach(control=>{
        const b=document.createElement('button');b.type='button';b.textContent=control.getAttribute('aria-label')||control.title||control.textContent||'Mic';
        b.onclick=()=>{close();control.click()};list.appendChild(b)

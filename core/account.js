@@ -43,6 +43,11 @@
   /* Đã có phiên trên máy thì khỏi chờ khung phụ của Google (có thể mất 5–30 giây trên iPhone); khung này chỉ cần khi bấm đăng nhập Google */
   function skipHelper(){ if(!NOIDB||window.gapi||!ls.get(SKEY)) return; try{ if(Object.keys(sessionStorage).some(k=>/pendingRedirect/.test(k))) return; }catch(e){}
     window.gapi={__pbg:1,load:(n,o)=>setTimeout(()=>{ if(o&&o.ontimeout) o.ontimeout(); },0)}; }
+  /* Trên điện thoại, lúc mở trang Firebase chờ khung phụ của Google xong mới trả lời "có đăng nhập hay không". Khung này có thể tải được
+     một nửa rồi im luôn (tập lệnh thứ hai không trả lời), làm người chơi kẹt khoảng 30 giây ở "Đang kiểm tra đăng nhập".
+     Chỉ giới hạn đúng LẦN CHỜ ĐẦU đó ở 6 giây rồi đi tiếp bằng phiên đã lưu trên máy; bấm đăng nhập Google sau này vẫn chạy như cũ. */
+  function capHelper(a){ try{ const r=a._delegate._popupRedirectResolver, o=r._initialize; if(!r._shouldInitProactively||typeof o!=='function') return;
+    r._initialize=function(){ delete r._initialize; return Promise.race([o.apply(r,arguments),wait(6000).then(()=>{ throw new Error('khung phụ của Google không trả lời'); })]); }; }catch(e){} }
   const helperBack=()=>{ if(window.gapi&&window.gapi.__pbg){ try{ delete window.gapi; }catch(e){ window.gapi=undefined; } } };
   const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   const ago=ms=>{ const m=Math.floor(ms/60000); if(m<1) return 'vừa vào'; if(m<60) return m+' phút'; const h=Math.floor(m/60); return h+' giờ '+(m%60)+' phút'; };
@@ -355,6 +360,16 @@
   #pbg-notes .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #pbg-notes .nt small{display:block;color:#7A86A0;font-size:11.5px;margin-top:1px}
   #pbg-notes .ni .pbg-b{flex:none;padding:6px 10px;font-size:12px}
+  #pbg-notes .nsec{padding:9px 8px 4px;font:700 12px "Be Vietnam Pro",sans-serif;color:#64728F}
+  #pbg-notes a.ni{color:inherit;text-decoration:none;touch-action:manipulation}
+  #pbg-notes div.nw{cursor:default}
+  #pbg-notes .nth{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#EEF2F8}
+  #pbg-notes .nw .nt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pbg-notes .nw small i{font-style:normal;font-weight:700;color:#D96A00}
+  #pbg-notes .nw small i.k-moi{color:#1E8E4A}
+  #pbg-notes .nf{flex:none;border-top:1px solid #EEF2F8;padding:4px}
+  #pbg-notes .nf button{width:100%;min-height:40px;border:0;border-radius:10px;background:none;color:#D96A00;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer}
+  #pbg-notes .nf button:hover{background:#FFF1E2}
   #pbg-notes .ne{padding:22px 16px;text-align:center;color:#64728F;font-size:13px}
   @media(max-width:520px){#pbg-notes{left:8px!important;right:8px!important;width:auto;max-height:min(58vh,420px)}#pbg-notes .nx{width:44px;height:44px}#pbg-notes .nh .lnk{padding:13px 8px}}
   #pbg-login .gbtn.fbb{margin-top:10px;background:#1877F2!important;border-color:#1877F2!important;color:#fff!important}
@@ -386,23 +401,27 @@
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
   P.notes=[]; P.noteNew=0;
-  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen) drawNotes(); }
+  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
-  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc;
+  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
   P.bellUpd=bellUpd;
   let nOpen=false;
   function agoS(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'vừa xong':m<60?m+' phút trước':Math.floor(m/60)+' giờ trước'; }
-  function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
-    el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length?'<button class="lnk" data-clr>Xóa hết</button>':''}<button class="nx" data-x title="Đóng" aria-label="Đóng thông báo">×</button></div><div class="nl">`+
+  function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const nw=P.news?P.news.html():''; const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
+    /* tin trò chơi đứng trên các dòng "vừa vào web": web đông, các dòng đó chen lên đầu liên tục, đẩy tin khuất đi và làm bấm nhầm */
+    const dong=({n,i})=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`, ds=P.notes.map((n,i)=>({n,i})), on=ds.filter(x=>x.n.k==='on');
+    el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length||nw?'<button class="lnk" data-clr>Xóa hết</button>':''}<button class="nx" data-x title="Đóng" aria-label="Đóng thông báo">×</button></div><div class="nl">`+
       inc.map(([uid,f])=>`<div class="ni fr">${avHTML(f.av,'sm')}<div class="nt"><b>${esc(f.name||'')}</b> muốn kết bạn<small>Lời mời kết bạn</small></div><button class="pbg-b g" data-acc="${esc(uid)}">Đồng ý</button></div>`).join('')+
-      (P.notes.length?P.notes.map((n,i)=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`).join(''):(inc.length?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>'))+`</div>`;
+      ds.filter(x=>x.n.k!=='on').map(dong).join('')+nw+(on.length?(nw?'<div class="nsec">Vừa online</div>':'')+on.map(dong).join(''):'')+
+      (ds.length||inc.length||nw?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>')+`</div>`;
     el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); acceptFriend(b.dataset.acc); setTimeout(()=>{ drawNotes(); bellUpd(); },600); });
     el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ P.go(r.dataset.link); });
     el.querySelectorAll('[data-uid]').forEach(r=>r.onclick=()=>{ closeNotes(); profile(r.dataset.uid); });
     el.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const n=P.notes[+b.dataset.act]; if(!n||!n.btn) return; noteAct(n); b.disabled=true; b.textContent=n.btn.done||'Đã gửi'; });
-    const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; drawNotes(); };
-    const x=el.querySelector('[data-x]'); if(x) x.onclick=e=>{ e.stopPropagation(); closeNotes(); }; }
+    const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; P.news&&P.news.clear(); drawNotes(); bellUpd(); };
+    const x=el.querySelector('[data-x]'); if(x) x.onclick=e=>{ e.stopPropagation(); closeNotes(); };
+    try{ P.push&&P.push.hint&&P.push.hint(el,closeNotes); }catch(e){} }
   function noteAct(n){ const a=n.btn.a;
     if(a==='add'){ if(!P.user) return openLogin(); addFriend(n.uid); n.btn.done='Đã gửi'; }
     else if(a==='poke'){ if(!P.user) return openLogin(); const o=n.oid&&P.online[n.oid];
@@ -430,12 +449,15 @@
   function nKey(e){ if(nOpen&&e.key==='Escape') closeNotes(); }
   function nResize(){ const el=document.getElementById('pbg-notes'); if(nOpen&&el) nPlace(el); }
   function openNotes(){ let el=document.getElementById('pbg-notes'); if(!el){ el=document.createElement('div'); el.id='pbg-notes'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Thông báo'); document.body.appendChild(el); el.onclick=e=>e.stopPropagation(); }
-    if(nOpen) return closeNotes(); nPlace(el);
-    P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; bellUpd(); nY=scrollY;
+    if(nOpen) return closeNotes(); nPlace(el); newsLoad();
+    P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; P.news&&P.news.seen(); bellUpd(); nY=scrollY;
     document.addEventListener('pointerdown',nOut,true); addEventListener('scroll',nScroll,{passive:true}); document.addEventListener('keydown',nKey); addEventListener('resize',nResize); }
   function closeNotes(){ const el=document.getElementById('pbg-notes'); if(el) el.classList.remove('open'); nOpen=false;
     document.removeEventListener('pointerdown',nOut,true); removeEventListener('scroll',nScroll); document.removeEventListener('keydown',nKey); removeEventListener('resize',nResize); }
   P.openNotes=openNotes;
+  /* tin về trò chơi (core/news.js): nạp sau khi trang đã mở xong cho nhẹ; bấm chuông sớm thì nạp ngay */
+  let newsP=null; function newsLoad(){ if(!newsP) newsP=load(BASE+'news.js?v=1').catch(()=>{ newsP=null; }); }
+  P.notesRedraw=()=>{ if(nOpen){ drawNotes(); P.news&&P.news.seen(); } bellUpd(); };
   P.toast=toast;
   function avHTML(a,cls){ const u=PBGav(a); return `<span class="pbg-av ${cls||''}">${u?`<img src="${esc(u)}" alt="">`:esc(a||'👤')}</span>`; }
 
@@ -532,7 +554,7 @@
     let body='';
     const onHTML=()=>{ const meO=P.online[P.myId]; const L=(meO?[meO]:[]).concat(OTH);
       return `<div class="pbg-sub">${OTH.length?'Bạn và '+OTH.length+' người khác đang online':'Chỉ có bạn, chưa có ai khác online'}</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
-        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">${rcHTML(o.rp)}${o.game?'Đang ở '+esc(o.game):'Ở sảnh'} · ${ago(Date.now()-o.since)}</div></div>
+        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">${rcHTML(o.rp)}${o.game?'Đang ở '+esc(o.game)+xemA(o):'Ở sảnh'} · ${ago(Date.now()-o.since)}</div></div>
           ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); };
     const aiHTML=()=>{ try{ return window.PBG_AI&&PBG_AI.drHTML?PBG_AI.drHTML():''; }catch(e){ return ''; } };
     if(TAB==='on'){ body=onHTML()+aiHTML(); }
@@ -541,7 +563,7 @@
       const onl=uid=>Object.values(P.online).find(o=>o.uid===uid);
       body=`<div class="pbg-h">Tìm bạn theo tên</div><div class="pbg-find"><input class="pbg-in" data-q placeholder="Nhập tên người chơi…"><button class="pbg-b" data-find>Tìm</button></div><div data-res></div>`
        +(inc.length?`<div class="pbg-h">Lời mời kết bạn (${inc.length})</div>`+inc.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div></div><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button><button class="pbg-b" data-rm="${esc(id)}">Từ chối</button></div>`).join(''):'')
-       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?rcHTML(o.rp)+'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
+       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?rcHTML(o.rp)+'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game)+xemA(o):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
        +(out.length?`<div class="pbg-h">Đã gửi lời mời</div>`+out.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div><div class="s">Đang chờ đồng ý</div></div><button class="pbg-b" data-rm="${esc(id)}">Hủy</button></div>`).join(''):'')
        +(DOCKED?`<div class="pbg-h">Đang online (${nOn})</div>`+onHTML():'')+aiHTML(); }
     else if(TAB==='me'){ const s=pr.stats||{}, g=s.games||0, w=s.wins||0, by=pr.byGame||{};
@@ -643,7 +665,10 @@
 
   /* ---------- online qua MQTT ---------- */
   function presence(){ const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:P.gameTitle||null,gid:P.gameId||null,ts:Date.now()}); }
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:P.gameTitle||null,gid:P.gameId||null,xm:P.xemMa||undefined,wt:/· đang xem$/.test(P.gameTitle||'')?1:undefined,ts:Date.now()}); }
+  /* ván đang chơi mà người chơi cho xem (core/xem.js đặt mã): hiện chữ Xem ngay cạnh tên game */
+  P.setXem=ma=>{ if((P.xemMa||null)===(ma||null)) return; P.xemMa=ma||null; publish(); };
+  const xemA=o=>o&&o.game&&/^[A-Z0-9]{4,6}$/.test(o.xm||'')&&/^[a-z0-9-]{2,30}$/.test(o.gid||'')&&o.id!==P.myId?` · <a class="pbg-xemv" href="${BASE}../games/${o.gid}/#s-${o.xm}">Xem</a>`:'';
   function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
   function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
   function invite(id){ const o=P.online[id]; if(!o||!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
@@ -709,7 +734,7 @@
   /* ---------- trang cá nhân ---------- */
   function profile(uid,info){ if(!uid) return; const b=$('#pbg-login .box'); const fr=P.rel(uid), on=liveUid(uid), o=Object.values(P.online).find(x=>x.uid===uid);
     const draw=v=>{ v=v||{}; const st=v.stats||{}, g=st.games||0, w=st.wins||0, H=(v.history||[]).slice(0,8), by=v.byGame||{};
-      b.innerHTML=`<button class="close" type="button" aria-label="Đóng" data-pclose>×</button><div class="pbg-prof"><div class="hd">${P.prog&&v.prog?`<span>${P.prog.framedAv(v.avatar||(info&&info.av),60,v.prog)}</span>`:avHTML(v.avatar||(info&&info.av),'')}<div><h3>${esc(v.name||(info&&info.name)||'Người chơi')}</h3>${v.prog&&P.prog?(()=>{ const T=P.prog.badgeOf(v.prog), L=P.prog.lvl(v.prog.xp||0); return `<div class="pj-bd" style="margin:2px 0"><img src="${T.badge}" alt="" style="width:30px;height:30px">${esc(T.full)} · Cấp ${L.lv}</div>`; })():''}<div class="st"><span class="pbg-dot ${on?'':'off'}"></span>${on?'Đang online'+(o&&o.game?' · '+esc(o.game):''):'Offline'+(v.lastSeen?' · '+ago(Date.now()-v.lastSeen)+' trước':'')}</div></div></div>
+      b.innerHTML=`<button class="close" type="button" aria-label="Đóng" data-pclose>×</button><div class="pbg-prof"><div class="hd">${P.prog&&v.prog?`<span>${P.prog.framedAv(v.avatar||(info&&info.av),60,v.prog)}</span>`:avHTML(v.avatar||(info&&info.av),'')}<div><h3>${esc(v.name||(info&&info.name)||'Người chơi')}</h3>${v.prog&&P.prog?(()=>{ const T=P.prog.badgeOf(v.prog), L=P.prog.lvl(v.prog.xp||0); return `<div class="pj-bd" style="margin:2px 0"><img src="${T.badge}" alt="" style="width:30px;height:30px">${esc(T.full)} · Cấp ${L.lv}</div>`; })():''}<div class="st"><span class="pbg-dot ${on?'':'off'}"></span>${on?'Đang online'+(o&&o.game?' · '+esc(o.game)+xemA(o):''):'Offline'+(v.lastSeen?' · '+ago(Date.now()-v.lastSeen)+' trước':'')}</div></div></div>
         <div class="pbg-st"><div><b>${g}</b><span>Ván đã chơi</span></div><div><b>${w}</b><span>Ván thắng</span></div><div><b>${g?Math.round(w*100/g):0}%</b><span>Tỉ lệ thắng</span></div><div><b>${Math.floor((st.minutes||0)/60)}g ${(st.minutes||0)%60}p</b><span>Thời gian chơi</span></div><div><b>${v.createdAt?new Date(v.createdAt).toLocaleDateString('vi-VN'):'—'}</b><span>Ngày tham gia</span></div><div><b>${Object.keys(by).length}</b><span>Game đã chơi</span></div></div>
         ${H.length?`<div class="pbg-h">Ván gần đây</div>`+H.map(h=>`<div class="pbg-hi ${h.win?'w':'l'}"><div class="r1"><b>${esc(h.title)}</b><span class="res">${h.win?'Thắng':'Thua'}</span></div><div class="r2">${new Date(h.t).toLocaleDateString('vi-VN')} · ${h.mins} phút${h.pts!=null?' · '+h.pts+' điểm':''}</div></div>`).join(''):''}
         <div class="row2">${!P.user?`<button class="pbg-b g" data-l>Đăng nhập để kết bạn</button>`:uid===P.user.uid?'':fr==='friend'?'<button class="pbg-b" disabled>Đã là bạn bè</button>':fr==='outgoing'?'<button class="pbg-b" disabled>Đã gửi lời mời</button>':fr==='incoming'?'<button class="pbg-b g" data-acc>Đồng ý kết bạn</button>':'<button class="pbg-b g" data-add>+ Kết bạn</button>'}${P.room&&o&&o.id!==P.myId?'<button class="pbg-b y" data-inv>Mời vào phòng</button>':''}</div>
@@ -797,8 +822,8 @@
     fp.innerHTML=`<div class="ph"><h3>Bạn bè & Online</h3><span class="cnt" title="Số người đang online, tính cả bạn">${others.length+1} online</span></div>
       ${!P.user?`<div class="pbg-empty" style="color:inherit">Đăng nhập để kết bạn, mời bạn vào phòng và lưu thành tích.</div><button class="pbg-b g" data-hlogin style="width:100%;padding:9px">Đăng nhập / Tạo tài khoản</button>`:''}
       ${inc.length?`<div class="pbg-h2">Lời mời kết bạn</div>`+inc.map(([id,f])=>`<div class="hrow">${avHTML(f.av,'xs')}<b>${esc(f.name)}</b><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button></div>`).join(''):''}
-      ${P.user?`<div class="pbg-h2">Bạn bè (${fr.length})</div>`+(fr.length?fr.map(([id,f])=>{ const o=onl(id); return `<div class="hrow">${avHTML(f.av,'xs')}<b class="pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</b><small>${o?(o.game?esc(o.game):'ở sảnh'):'offline'}</small></div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chưa có bạn — bấm "Kết bạn" ở người đang online bên dưới.</div>'):''}
-      ${sugHTML()}<div class="pbg-h2">Đang online: bạn${others.length?' + '+others.length+' người khác':''}</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${ago(Date.now()-o.since)}${o.game?' · '+esc(o.game):''}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Gửi mã phòng hoặc lời mời để rủ bạn bè vào chơi nhé!</div>'}
+      ${P.user?`<div class="pbg-h2">Bạn bè (${fr.length})</div>`+(fr.length?fr.map(([id,f])=>{ const o=onl(id); return `<div class="hrow">${avHTML(f.av,'xs')}<b class="pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</b><small>${o?(o.game?esc(o.game)+xemA(o):'ở sảnh'):'offline'}</small></div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chưa có bạn — bấm "Kết bạn" ở người đang online bên dưới.</div>'):''}
+      ${sugHTML()}<div class="pbg-h2">Đang online: bạn${others.length?' + '+others.length+' người khác':''}</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${ago(Date.now()-o.since)}${o.game?' · '+esc(o.game)+xemA(o):''}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Gửi mã phòng hoặc lời mời để rủ bạn bè vào chơi nhé!</div>'}
       ${P.user?`<button class="pbg-b" data-hfr style="width:100%;margin-top:8px;padding:8px">Tìm bạn theo tên · Xem tất cả</button>`:''}`;
     fp.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFriend(b.dataset.add));
     fp.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{ const o=P.online[b.dataset.nudge]; if(o) nudgeGuest(o); b.disabled=true; b.textContent='Đã mời'; });
@@ -901,7 +926,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
@@ -952,7 +977,7 @@
     function boot(){ if(booting||P.fbOK) return; booting=true; P.fbFail=false;
       (window.PBG_FB?Promise.resolve():load(BASE+'fbconfig.js')).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey) throw new Error('thiếu cấu hình đăng nhập');
         return Promise.all([authStore(cfg),(window.firebase?Promise.resolve():load(CDN+'firebase-app-compat.js')).then(()=>Promise.all([firebase.auth?null:load(CDN+'firebase-auth-compat.js'),firebase.firestore?null:load(CDN+'firebase-firestore-compat.js')]))]).then(()=>{ skipHelper();
-          if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
+          if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); P.auth=firebase.auth(); capHelper(P.auth); P.db=firebase.firestore(); P.fbOK=true;
           /* Khung phụ của Google bị chặn hoặc treo (mạng công ty, chặn quảng cáo): Firebase chờ tới 30 giây mới chịu trả lời. Quá 6 giây thì báo lỗi hộ để hiện khung đăng nhập bằng email ngay */
           setTimeout(()=>{ if(!P.authKnown) document.querySelectorAll('script[src*="apis.google.com/js/api.js"]').forEach(x=>{ try{ x.onerror&&x.onerror(new Event('error')); x.remove(); }catch(e){} }); },6000);
           P.auth.onAuthStateChanged(onUser,fail);   // mặc định của Firebase trên web đã là LOCAL: nhớ đăng nhập tới khi tự đăng xuất

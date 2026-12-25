@@ -129,7 +129,7 @@ const BMUI=(()=>{
         duo:()=>({cua:''+N(e.seat)+' đánh đôi Cua: lấy 1 lá chồng bỏ',thuyen:''+N(e.seat)+' đánh đôi Thuyền: đi thêm lượt',ca:''+N(e.seat)+' đánh đôi Cá: rút thêm 1 lá',ms:''+N(e.seat)+' đánh Cá mập + Người bơi: rút trộm'}[e.kind]),
         crab:()=>''+N(e.seat)+' lấy lá chồng bỏ '+(e.pile+1),fish:()=>''+N(e.seat)+' rút thêm 1 lá',steal:()=>''+N(e.seat)+' rút trộm 1 lá của '+N(e.from),
         stop:()=>'🛑 '+N(e.seat)+' hô DỪNG',last:()=>'⏳ '+N(e.seat)+' hô CƠ HỘI CUỐI'}[k]; if(T) note=T(); }
-    if(!note) note='Chào mừng! Bạn rút bài để bắt đầu';
+    if(!note) note=ME<0?'Bạn đang xem ván này':'Chào mừng! Bạn rút bài để bắt đầu';
     const kinds=my&&S.step==='play'?actKinds(S,ME):{}; const P=ME>=0?S.P[ME]:null, mypts=P?BM.myPts(S,ME):0;
     let h=`<div class="bmwrap"><div class="bmtools"><b class="bmttl">Vịnh Gom Sò</b><a href="../../index.html" title="Menu trò chơi">🏠</a>
       <button data-tool="chat" class="bmchatb" style="${api.mode()==='local'?'display:none':''}" title="Trò chuyện trong phòng">💬<i class="bmcu"></i></button>
