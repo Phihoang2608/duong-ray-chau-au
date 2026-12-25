@@ -21,7 +21,10 @@ for (const id of only) for (const [dev, sizes, opt] of [['may-tinh', PC, {}], ['
       if (await over(page)) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(chơi ván tiếp|chơi tiếp|ván mới|ván tiếp|chơi lại|chơi ván mới)/i.test(b.textContent.trim())); if (b) b.click(); else window.Table && Table.API.rematch(); document.querySelector('#tb-modal')?.classList.remove('show'); }).catch(() => { }); await pass(page, id, 9000); await settle(page, 0); break; } }
     await settle(page, 300);
     for (const [w, h] of sizes) {
-      await page.setViewportSize({ width: w, height: h }); await tick(page, 650);
+      /* đợi trang THẬT SỰ nhận sự kiện đổi cỡ rồi mới tua đồng hồ, nếu không lần xếp lại (Lật 7 hẹn 160ms) chưa kịp chạy đã bị soi */
+      await page.evaluate(() => { window.__doiCo = 0; addEventListener('resize', () => { window.__doiCo = 1; }, { once: true }); }); const truoc = page.viewportSize();
+      await page.setViewportSize({ width: w, height: h }); if (truoc.width !== w || truoc.height !== h) await page.waitForFunction(() => window.__doiCo === 1, null, { polling: 50, timeout: 10000 });
+      await tick(page, 650);
       const r = await scanStable(page); if (r.length) found[`${w}x${h}`] = r;
       if (SHOT) await page.screenshot({ path: `${SHOT}/${id}-${w}x${h}.jpg`, type: 'jpeg', quality: 70, scale: 'css' });
     }
