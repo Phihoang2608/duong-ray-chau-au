@@ -110,12 +110,13 @@ test('P12 ván online hai tài khoản, đứt mạng giữa ván: mỗi ngườ
 });
 
 test('P13 lần đầu chọn 1 con; chưa tới cấp 10 thì không đổi được, đủ cấp 10 thì đổi được và con mới lại bị khóa', async ({ page, browser }, info) => {
+  test.setTimeout(150_000);
   const tk = await C.taoTK('Pet Mba'); await C.dangNhap(page, tk, '/index.html'); await sanPet(page); expect((await T(page)).daChon).toBe(false);
   await van(page, { may: true, so: 1 }); expect((await T(page)).cho, 'chưa chọn Pet thì EXP được để dành').toBe(30);
   await cham(page, '#petRow .pet-nut .pet-b'); await expect(page.locator('.pet-cn [data-sp]')).toHaveCount(4); await expect(page.locator('[data-nuoi]')).toBeDisabled(); await cham(page, '.pet-cn [data-sp=rong]'); await cham(page, '[data-nuoi]'); await expect(page.locator('.pet-mn button')).toHaveCount(8);
   let a = await T(page); expect(a.sp).toBe('rong'); expect(a.duocDoi).toBe(false); await expect(page.locator('[data-mu=chon]')).toHaveCount(0); expect(await page.evaluate(() => PBG.pet._thu().chonPet('soi'))).toBe(false); expect((await T(page)).sp).toBe('rong');
   await cham(page, '.pet-x'); for (let i = 2; i < 11; i++) await van(page, { so: i }); a = await T(page); expect(a.cap).toBeGreaterThanOrEqual(10); expect(a.exp.rong).toBe(570); expect(a.duocDoi).toBe(true);
-  await expect(async () => { await page.evaluate(() => { const b = document.querySelector('#pj-ov.open .x, #pj-ov.open button'); if (b) b.click(); }); await ngu(700); expect(await page.locator('#pj-ov.open').count()).toBe(0); }).toPass({ timeout: 30000 });   // bảng Lên cấp của web
+  await expect(async () => { await page.evaluate(() => { const b = document.querySelector('#pj-ov.open .x, #pj-ov.open button'); if (b) b.click(); }); await ngu(700); expect(await page.locator('#pj-ov.open').count()).toBe(0); expect(await page.locator('.pbg-t').count()).toBe(0); }).toPass({ timeout: 45000 });   // bảng Lên cấp và các dòng thông báo dồn lại vì giả lập 9 ván liền
   await cham(page, '#petRow .pet-nut .pet-b'); await cham(page, '[data-mu=chon]'); await expect(page.locator('.pet-cn [data-sp=rong]')).toBeDisabled(); await cham(page, '.pet-cn [data-sp=saola]'); await cham(page, '[data-nuoi]'); a = await T(page); expect(a.sp).toBe('saola'); expect(a.duocDoi).toBe(false); expect(a.exp.rong, 'con cũ giữ nguyên EXP').toBe(570);
   await expect.poll(async () => ((await trenMay(tk.uid)).s || {}).a || '', { timeout: 15000 }).toContain('saola'); const c2 = await mayKhac(browser, info), p2 = await c2.newPage(); await C.dangNhap(p2, tk, '/index.html'); await sanPet(p2); const b = await T(p2); expect([b.sp, b.duocDoi, b.exp.rong]).toEqual(['saola', false, 570]); await c2.close(); expect(page.loi).toEqual([]);
 });
