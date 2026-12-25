@@ -21,3 +21,12 @@ test('Khung bàn chơi nhận ra ván HOÀ là đã hết', () => {
   assert.equal(isOver({ over: true, winner: 1 }), true); assert.equal(isOver({ phase: 'over', winner: -1 }), true);
   assert.equal(isOver({ over: false, winner: null }), false); assert.equal(isOver({ phase: 'play', winner: -1 }), false);
 });
+// 25/12/2026 — Thiên Nhiên Gọi Mời: tick() tự tăng S.aid mỗi nhịp dù không có việc, máy chủ phòng và máy khách giữ hai trạng thái khác nhau.
+test('Mọi game: tick() báo không đổi gì (false) thì ván phải y nguyên', () => {
+  const sai = [];
+  for (const id of ['duong-mon', 'da-quy', 'side-effects', 'bon-mau', 'lat-7', 'tien-len', 'xi-dach', 'lieng', 'xi-to']) {
+    const { L } = loadLogic(id, 7); if (!L.tick || !L.newGame) continue; const t = 1_800_000_000_000, S = L.newGame(seats(4), t);
+    for (let k = 0; k < 5; k++) { const truoc = JSON.stringify(S); if (L.tick(S, t + k) === false && JSON.stringify(S) !== truoc) { sai.push(id); break; } }
+  }
+  assert.deepEqual(sai, []);
+});
