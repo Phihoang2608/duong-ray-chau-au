@@ -13,9 +13,11 @@ Tệp `.txt` là mô hình gốc của Phi, tệp `.glb` là bản nhẹ mà gam
     for k in fox tok vag; do python3 quan-2-nuong-mau.py $T$k 768; done
     node quan-3-dong-goi.mjs $G $T $G
 
-## Bản đồ (games/rung-tranh-ba/canh)
-- `canh-hoa-tiet.py <thư mục canh/>` vẽ lại ảnh cỏ, đất, lá, sóng.
-- `canh-nuong.mjs <thư mục repo>` tính lại địa hình, sông, chỗ đứng của cây và bóng đổ từ phần "bản đồ" trong `index.html`, ghi ra `canh-2.bin` và `/tmp/mask.raw` (RGB 1216×992). Đổi mặt nạ sang ảnh bằng Pillow: `Image.frombytes('RGB',(1216,992),...).save('canh/dat-mask-2.webp',quality=86)`. Chạy lại mỗi khi đổi cỡ khu, đường, sông hay chỗ lâu đài.
-- Các tệp `canh.bin`, `dat-mask.webp` là bản cũ, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được.
+## Bản đồ và công trình kiểu đồ chơi (games/rung-tranh-ba/do-choi)
+Dựng bằng Blender (`pip install bpy numpy pillow`), nguồn nằm ở `tools/rung-tranh-ba/do-choi`:
+- `bo_cuc.py`: vị trí 12 khu, 18 đường, sông, rừng, góc pháo đài. Số liệu này phải khớp `do-choi/ban.js`.
+- `ban_do.py`: dựng ảnh nền và bản đồ dòng nước. `vat.py`, `manh.py`: dựng riêng từng công trình có bóng, nền trong suốt.
+- `goi.py`: nén thành webp. Đổi ảnh thì đặt số mới sau tên (`nen-2.webp`), vì máy người chơi giữ ảnh cũ theo tên.
 
-Đổi ảnh trong `canh/` hoặc `img/` thì đặt tên mới, vì máy người chơi giữ ảnh cũ theo tên.
+## Bản đồ cũ (games/rung-tranh-ba/canh)
+Không còn dùng, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được. `canh-hoa-tiet.py`, `canh-nuong.mjs` thuộc bản đồ cũ này.
