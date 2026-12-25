@@ -2,7 +2,7 @@
 const C = require('./lib/chung'), mqtt = require('mqtt'), fs = require('fs'), path = require('path'); const { test, expect, cham, ngu, GAMES } = C;
 const XEM = require('../core/xem.js'), VT = require('./lib/van-thu.js');
 const KHONG = ['rung-tranh-ba'];   /* game riêng, chưa có chế độ xem: không được hiện nút Xem */
-const ANH = path.join(__dirname, 'bao-cao', 'anh-xem'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ path: path.join(ANH, info.project.name + '-' + ten + '.png') }).catch(() => {}); };
+const ANH = path.join(__dirname, 'bao-cao', 'anh-xem'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ type: 'jpeg', quality: 72, scale: 'css', path: path.join(ANH, info.project.name + '-' + ten + '.jpg') }).catch(() => {}); };
 const nguoiKhac = async (browser, info, them = {}) => { const { defaultBrowserType, ...u } = info.project.use; const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791', ...them }); await C.chanNgoai(ctx); const p = C.nghe(await ctx.newPage()); return { ctx, p }; };
 const batDau = async p => { const n = p.locator('#br-go,[data-go].tbtn.pri').first(); await n.waitFor({ timeout: 25_000 }); await cham(p, n); };
 const maXem = p => expect.poll(() => p.evaluate(() => window.PBG && PBG.xemMa || ''), { timeout: 20_000, message: 'ván đã báo là xem được' }).toMatch(/^[A-Z0-9]{4,6}$/).then(() => p.evaluate(() => PBG.xemMa));
