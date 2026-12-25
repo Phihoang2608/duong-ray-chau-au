@@ -93,7 +93,7 @@ test('P11 nhiệm vụ hôm trước không còn sót sang hôm nay @loi-cu', as
 });
 
 /* ---------- online thật: hai tài khoản, hai trình duyệt, máy chủ phòng thật (aedes) ---------- */
-const MC = 'http://localhost:8793';
+const MC = 'http://localhost:8794';   // cổng riêng: 8793 bị bài thử nâng cấp đổi phiên bản và ngắt mạng
 async function choiHet(ps, nua) { /* cho cả hai bên tự đi bằng nước của máy tính tới hết ván; giữa ván thì cắt mạng một lần */
   for (let i = 0, cat = false; i < 1500; i++) { let xong = 0; for (const p of ps) xong += await p.evaluate(() => { const S = window.__S, A = Table.API, M = A.me(); if (!S) return 0; if (S.phase === 'over') return 1; if (BM.whoActs(S).includes(M)) { const x = BM.botAction(S, M, Date.now()); if (x) A.act(x); } return 0; }).catch(() => 0);
     if (xong === ps.length) return i; if (i === 25 && !cat) { cat = true; await nua(); } await ngu(130); } throw new Error('ván không kết thúc'); }

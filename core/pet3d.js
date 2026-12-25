@@ -375,10 +375,14 @@
 
       /* ---------- chạy / dừng để đỡ tốn máy ---------- */
       let raf = 0, visible = true, onScreen = true;
-      function loop(now) { raf = requestAnimationFrame(loop); frame(now); }
+      /* đo nhịp thật: máy không vẽ nổi khoảng 14 hình/giây thì báo nơi gọi chuyển sang ảnh tĩnh */
+      let truoc = 0, dem = 0, nhip = 0;
+      function loop(now) { raf = requestAnimationFrame(loop);
+        if (truoc && ++dem > 4) { nhip += Math.min(500, now - truoc); if (dem === 16) { const tb = nhip / 12; dem = 5; nhip = 0; if (tb > 70 && opt.onSlow) { stop(); return opt.onSlow(); } } }
+        truoc = now; frame(now); }
       function run() {
         if (raf || api._destroyed || !visible || !onScreen) return;
-        t0 = performance.now(); raf = requestAnimationFrame(loop);
+        t0 = performance.now(); truoc = 0; dem = 0; nhip = 0; raf = requestAnimationFrame(loop);
       }
       function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
       api.pause = () => { onScreen = false; stop(); };

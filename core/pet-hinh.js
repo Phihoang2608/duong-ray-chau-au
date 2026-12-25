@@ -90,7 +90,7 @@ const IM={};
 
 // ---------- trang thai chuyen dong ----------
 let W=1,H=1,D=1,t0=performance.now(),last=t0,chop=2.5,nhinD=0,nhin=0,ch={x:0,y:0},nhay=0,vui=0,th=null,co={v:1,vt:0},hat=[],set_=[],vong=[],rung=0,setKe=1.5;
-const goc=true;let ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
+const goc=true;let truocV=0,demV=0,nhipV=0,ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
 const fx=E.fx,f=fx.getContext('2d'),bo=E.bong,b=bo.getContext('2d');
 new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0);mo()}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
@@ -118,6 +118,7 @@ function no(x,y,sl,v,mau,kieu){for(let i=0;i<sl;i++){const a=Math.random()*6.28,
 function khung(now){
  /* tiết kiệm pin: ẩn thì dừng hẳn; ngủ 6 hình/giây; đứng góc 25 hình/giây; máy yếu thì đứng yên */
  if(!chay)return; vong1=requestAnimationFrame(khung);
+ if(truocV&&++demV>4){nhipV+=Math.min(500,now-truocV);if(demV===24){const tb=nhipV/20;demV=5;nhipV=0;if(tb>70&&!tinh&&!th){tinh=true;PETHINH.khiCham&&PETHINH.khiCham()}}}truocV=now;
  const dong=th||nhay>0||vui>0||hat.length||set_.length||vong.length||Math.abs(1-co.v)>.002;
  if(document.hidden||W<2||!TX[GD[S.gd].k+'soi']){last=now;return} if(now-last<(tinh&&!dong?900:ngu&&!dong?160:bang||dong?14:38))return; const _t=performance.now();
  const dt=Math.min((now-last)/1000,.17);last=now;const t=tinh?0:(now-t0)/1000,g=GD[S.gd];
@@ -159,7 +160,7 @@ function khung(now){
  if(tinh&&!th&&!nhay&&!vui&&!hat.length&&!vong.length&&!set_.length&&Math.abs(1-co.v)<.002){chay=false;cancelAnimationFrame(vong1)} /* đứng yên thì dừng hẳn vòng vẽ */
 }
 
-function mo(){ if(!gl||!san.isConnected||hong>2) return; if(!chay){chay=true;last=0;cancelAnimationFrame(vong1);vong1=requestAnimationFrame(khung)} }
+function mo(){ if(!gl||!san.isConnected||hong>2) return; if(!chay){chay=true;last=0;truocV=0;demV=0;nhipV=0;cancelAnimationFrame(vong1);vong1=requestAnimationFrame(khung)} }
 function dung(){chay=false;cancelAnimationFrame(vong1)}
 async function dat(o){ /* o:{sp,gd,mac:{non,khan,ao}} */
  const i=KHOA.indexOf(o.sp); if(i<0||!gl) return false; const l=++lenh, doi=i!==ST.pet||o.gd!==S.gd||!TX[PET[i].gd[o.gd].k+'soi'];
