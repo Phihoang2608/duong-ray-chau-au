@@ -72,8 +72,8 @@ button.hc{ cursor:pointer; }
 .hr{ position:absolute; left:4cqw; right:4cqw; top:92.5cqw; height:27cqw; display:flex; align-items:stretch; gap:1cqw; } .hr>i{ font-style:normal; font-weight:700; font-size:12cqw; align-self:center; color:var(--c2); }
 .hr .on,.hr .nr{ border-radius:6cqw; border:1cqw solid var(--c1); background:var(--c0); display:flex; align-items:center; justify-content:center; overflow:hidden; } .hr .on{ width:32cqw; } .hr .nr{ flex:1 1 0; min-width:0; border-color:#e0cb98; background:#fffaf0; }
 .ic{ display:block; width:28cqw; height:26cqw; position:relative; flex:none; } .ic img{ position:absolute; width:32cqw; left:-2cqw; bottom:-3.5cqw; }
-.nr.n2 .ic{ width:24cqw; } .nr.n2 .ic img{ width:29cqw; left:-2.5cqw; bottom:-2.5cqw; }
-.nr.n3 .ic{ width:18cqw; } .nr.n3 .ic img{ width:24cqw; left:-3cqw; bottom:-1cqw; } .ic svg{ position:absolute; left:8%; right:8%; bottom:6%; width:84%; height:88%; } .ic.cam img{ opacity:.75; } .ic .gx{ left:0; bottom:0; width:100%; height:100%; }
+.nr.n2 .ic{ width:23cqw; } .nr.n2 .ic img{ width:28cqw; left:-2.5cqw; bottom:-2cqw; }
+.nr.n3 .ic{ width:15.6cqw; } .nr.n3 .ic img{ width:20cqw; left:-2.2cqw; bottom:1.5cqw; } .ic svg{ position:absolute; left:8%; right:8%; bottom:6%; width:84%; height:88%; } .ic.cam img{ opacity:.75; } .ic .gx{ left:0; bottom:0; width:100%; height:100%; }
 .hp{ position:absolute; left:2cqw; right:2cqw; bottom:3cqw; height:19cqw; display:flex; justify-content:center; gap:3cqw; } .hp b{ width:19cqw; height:19cqw; line-height:17cqw; border-radius:50%; border:1.2cqw solid var(--c2); background:#fff; color:var(--c2); font-size:12.5cqw; font-variant-numeric:tabular-nums; } .hp b.on{ background:var(--c2); color:#fff; }
 .hc.can .hb{ box-shadow:0 0 0 2.5cqw #ffc21c,0 1cqw 3cqw rgba(40,30,10,.3); } .hc.sel .hb{ box-shadow:0 0 0 3.5cqw #e8590c; }
 .hc.no{ display:block; } .hc.no span{ display:flex; align-items:center; justify-content:center; height:150cqw; border:1.5cqw dashed #8fbf7f; border-radius:10cqw; font-size:12cqw; color:#5d8a50; }
