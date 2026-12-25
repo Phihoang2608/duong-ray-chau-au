@@ -82,6 +82,8 @@ const CNUI=(()=>{
     /* chuột: rê vào ngựa là thấy trước đường đi */
     root.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const h=e.target.closest('.cn-h.can'), n=h?+h.dataset.h:-1; if(n>=0&&n!==hoverH){ hoverH=n; preview(window.__S,Table.API.me()); } });
     try{ new ResizeObserver(()=>unit()).observe(board); }catch(e){}
+    /* thanh trên hoặc hàng người chơi đổi chiều cao (chữ vừa tải xong) thì tính lại ngay, không đợi tới lượt sau */
+    try{ let hT=''; const ro=new ResizeObserver(()=>{ const h=[plsEl.offsetHeight,(document.querySelector('.tb-top')||{}).offsetHeight].join(); if(h!==hT){ hT=h; requestAnimationFrame(fit); } }); ro.observe(plsEl); const t=document.querySelector('.tb-top'); if(t) ro.observe(t); }catch(e){}
   }
   function unit(){ if(board&&board.clientWidth) board.style.setProperty('--u',(board.clientWidth/15).toFixed(3)+'px'); }
   /* avatar dùng chung: ảnh tài khoản (người) hoặc cung hoàng đạo (máy); không nạp được thì giữ chấm màu như cũ */
@@ -164,10 +166,12 @@ const CNUI=(()=>{
     clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },1700);
     setTimeout(()=>{ const e=hsEl&&hsEl.querySelector('.cn-h.hid'); if(e) e.classList.remove('hid'); },CN_KICK_MS-120);
   }
+  /* vị trí theo bố cục, không tính hiệu ứng trượt / phóng lúc màn hình mới hiện (đo giữa hiệu ứng làm bàn lệch vài px rồi tự nhảy lại ở lượt sau) */
+  function topOf(e){ let y=0; for(;e;e=e.offsetParent) y+=e.offsetTop-(e===main?0:e.scrollTop||0)+(e===main?0:e.clientTop||0); return y; }
   /* Bàn to hết màn hình: màn ngang thì người chơi bên trái, nút bên phải; màn dọc thì xếp trên dưới */
   function fit(){ if(!root||!main) return; main.style.marginTop='';
     /* chừa chỗ cho thanh thứ tự lượt (nằm cố định trên cùng) để nó không che hàng ô đầu của bàn cờ */
-    const W=main.clientWidth, top=main.getBoundingClientRect().top, H=Math.max(200,window.innerHeight-top-8), wide=W-H>=300||(W>H*1.25&&W-H>=210);
+    const W=main.clientWidth, top=topOf(main), H=Math.max(200,window.innerHeight-top-8), wide=W-H>=300||(W>H*1.25&&W-H>=210);
     root.classList.toggle('cn-wide',wide); let bs;
     if(wide){ const col=Math.max(105,Math.min(240,(W-H)/2)); root.style.setProperty('--col',Math.floor(col)+'px'); bs=Math.min(H,W-2*col-16); }
     else { bs=Math.min(W,H-(plsEl?plsEl.offsetHeight:40)-(ctlEl?ctlEl.offsetHeight:112)-16); }
