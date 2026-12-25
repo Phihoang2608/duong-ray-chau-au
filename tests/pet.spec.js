@@ -14,23 +14,23 @@ async function mayKhac(browser, info) { const u = info.project.use, c = await br
 
 test('P1 EXP chỉ vào khi ván kết thúc hợp lệ, một lần duy nhất', async ({ page }) => {
   const tk = await C.taoTK('Pet Mot'); await vao(page, tk);
-  await van(page, { lap: 4 }); expect((await T(page)).exp.moc, 'báo hết ván 4 lần vẫn cộng 1 lần').toBe(60);
-  await van(page, { giay: 20, so: 2 }); expect((await T(page)).exp.moc, 'ván 20 giây không tính').toBe(60);
+  await van(page, { lap: 4 }); expect((await T(page)).exp.soi, 'báo hết ván 4 lần vẫn cộng 1 lần').toBe(60);
+  await van(page, { giay: 20, so: 2 }); expect((await T(page)).exp.soi, 'ván 20 giây không tính').toBe(60);
   await page.evaluate(() => PBG.onState({ id: 'tien-len', title: 'x', code: 'QQQQ', mode: 'host', ME: 0, S: { phase: 'play', seats: [{}, {}], winner: -1 } })); await page.reload(); await C.daVao(page, tk.uid); await sanPet(page);
-  await page.evaluate(() => PBG.onState({ id: 'tien-len', title: 'x', code: 'QQQQ', mode: 'host', ME: 0, S: { phase: 'over', seats: [{}, {}], winner: 0 } })); expect((await T(page)).exp.moc, 'tải lại rồi vào lại ván đã xong không cộng').toBe(60);
-  await ngu(3000); expect(tong((await trenMay(tk.uid)).x.moc)).toBe(60); expect(page.loi).toEqual([]);
+  await page.evaluate(() => PBG.onState({ id: 'tien-len', title: 'x', code: 'QQQQ', mode: 'host', ME: 0, S: { phase: 'over', seats: [{}, {}], winner: 0 } })); expect((await T(page)).exp.soi, 'tải lại rồi vào lại ván đã xong không cộng').toBe(60);
+  await ngu(3000); expect(tong((await trenMay(tk.uid)).x.soi)).toBe(60); expect(page.loi).toEqual([]);
 });
 
 test('P2 cày với máy bị chặn trần mỗi ngày, chơi với người thật vẫn được', async ({ page }) => {
   const tk = await C.taoTK('Pet Hai'); await vao(page, tk);
-  for (let i = 0; i < 12; i++) await van(page, { may: true, so: i, giay: 200 + i * 3 }); const a = (await T(page)).exp.moc; expect(a).toBe(150);
-  await van(page, { so: 99 }); expect((await T(page)).exp.moc).toBe(210);
+  for (let i = 0; i < 12; i++) await van(page, { may: true, so: i, giay: 200 + i * 3 }); const a = (await T(page)).exp.soi; expect(a).toBe(150);
+  await van(page, { so: 99 }); expect((await T(page)).exp.soi).toBe(210);
 });
 
 test('P3 hai tab cùng thấy một ván kết thúc: chỉ một lần EXP', async ({ page, context }) => {
   const tk = await C.taoTK('Pet Ba'); await vao(page, tk); const t2 = C.nghe(await context.newPage()); await t2.goto('/index.html'); await C.daVao(t2, tk.uid); await sanPet(t2);
   await van(page, { code: 'HAIT' }); await ngu(1500); await van(t2, { code: 'HAIT' }); await ngu(5000);
-  expect((await T(t2)).exp.moc).toBe(60); expect(tong((await trenMay(tk.uid)).x.moc)).toBe(60);
+  expect((await T(t2)).exp.soi).toBe(60); expect(tong((await trenMay(tk.uid)).x.soi)).toBe(60);
 });
 
 test('P4 hai máy cùng chơi, một máy mất mạng giữa chừng: gộp đủ, không mất, không nhân đôi', async ({ page, browser, context }, info) => {
@@ -38,8 +38,8 @@ test('P4 hai máy cùng chơi, một máy mất mạng giữa chừng: gộp đ�
   await van(page, { code: 'MAYA' }); await van(p2, { code: 'MAYB' });                               // cùng lúc trên hai máy
   await context.setOffline(true); await van(page, { code: 'MATM', so: 3 }); await ngu(1500);       // máy 1 xong một ván lúc mất mạng rồi tắt trang
   await page.close(); await context.setOffline(false); const p1 = C.nghe(await context.newPage()); await p1.goto('/index.html'); await C.daVao(p1, tk.uid); await sanPet(p1);
-  await expect.poll(async () => tong((await trenMay(tk.uid)).x.moc), { timeout: 30000 }).toBe(180);
-  await p2.reload(); await C.daVao(p2, tk.uid); await sanPet(p2); expect((await T(p2)).exp.moc).toBe(180); expect((await T(p2)).cap).toBe(4); await c2.close();
+  await expect.poll(async () => tong((await trenMay(tk.uid)).x.soi), { timeout: 30000 }).toBe(180);
+  await p2.reload(); await C.daVao(p2, tk.uid); await sanPet(p2); expect((await T(p2)).exp.soi).toBe(180); expect((await T(p2)).cap).toBe(4); await c2.close();
 });
 
 test('P5 chuyển Pet lưu trên máy sang tài khoản: đủ cấp, đồ, dạng; mở lại nhiều lần không nhân đôi; máy khác thấy đủ', async ({ page, browser }, info) => {
@@ -61,7 +61,7 @@ test('P6 vòng quay: trừ lượt và trao quà cùng lúc, tắt trang ngay v�
 
 test('P7 vật phẩm vào tủ đồ chung, mặc được cho Pet hợp loài, máy khác thấy đúng', async ({ page, browser }, info) => {
   const tk = await C.taoTK('Pet Bay'); await vao(page, tk); await page.evaluate(() => { PBG.pet._thu().them('k-khan-do'); PBG.pet._thu().them('h-luoi-trai'); });
-  await cham(page, '#petRow [data-pt=menu].pet-b'); await cham(page, '[data-mu=pet]'); await cham(page, '[data-sp=soi]'); await cham(page, '.pet-ve [data-mu=menu]'); await cham(page, '[data-mu=do]');
+  await cham(page, '#petRow [data-pt=menu].pet-b'); await cham(page, '[data-mu=pet]'); await cham(page, '.pet-lu [data-sp=soi]'); await cham(page, '.pet-ve [data-mu=menu]'); await cham(page, '[data-mu=do]');
   await cham(page, '[data-do=k-khan-do]'); await expect(page.locator('[data-do=k-khan-do]')).toHaveAttribute('aria-pressed', 'true'); await cham(page, '[data-do=h-luoi-trai]'); await expect(page.locator('[data-do=h-luoi-trai]')).toHaveAttribute('aria-pressed', 'false');
   await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden(); await ngu(3000);
   const c2 = await mayKhac(browser, info), p2 = await c2.newPage(); await vao(p2, tk); const b = await T(p2); expect(b.sp).toBe('soi'); expect(b.ds.s.e.soi.scarf.slice(10)).toBe('k-khan-do'); await c2.close(); expect(page.loi).toEqual([]);
@@ -104,6 +104,6 @@ test('P12 ván online hai tài khoản, đứt mạng giữa ván: mỗi ngườ
   await expect(page.locator('.tb-lobby')).toContainText('Pet Khach', { timeout: 30000 }); await sanPet(k); await sanPet(page); await page.evaluate(() => { const n = document.querySelector('#l-go,#tb-start,[data-start]') || [...document.querySelectorAll('.tb-lobby button')].find(x => /bắt đầu/i.test(x.textContent)); n.click(); });
   for (const p of [page, k]) { await expect.poll(() => p.evaluate(() => !!window.__S && __S.phase !== 'over'), { timeout: 30000 }).toBe(true); await p.evaluate(() => { PBG.gStart = Date.now() - 300000; }); }
   await choiHet([page, k], () => fetch(MC + '/__ctl/cat')); await ngu(4000);
-  const [x, y] = [(await T(page)).exp.moc, (await T(k)).exp.moc]; expect([x, y].sort((m, n) => m - n)).toEqual([10, 60]);
-  for (const [p, t] of [[page, a], [k, b]]) { await p.goto(MC + '/index.html'); await C.daVao(p, t.uid); await sanPet(p); } expect([(await T(page)).exp.moc, (await T(k)).exp.moc]).toEqual([x, y]); await expect.poll(async () => tong((await trenMay(b.uid)).x.moc), { timeout: 15000 }).toBe(y); await c2.close();
+  const [x, y] = [(await T(page)).exp.soi, (await T(k)).exp.soi]; expect([x, y].sort((m, n) => m - n)).toEqual([10, 60]);
+  for (const [p, t] of [[page, a], [k, b]]) { await p.goto(MC + '/index.html'); await C.daVao(p, t.uid); await sanPet(p); } expect([(await T(page)).exp.soi, (await T(k)).exp.soi]).toEqual([x, y]); await expect.poll(async () => tong((await trenMay(b.uid)).x.soi), { timeout: 15000 }).toBe(y); await c2.close();
 });

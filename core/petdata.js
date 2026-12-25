@@ -32,6 +32,8 @@
     saola: { n: 'Sao la',      hinh: 'lop', mo: 5,      tien: [5, 10], ten: ['Mầm', 'Lâm Giác', 'Sơn Lâm Chúa'],
              mota: ['Sao la con, sừng gỗ vừa nhú hai lá non.', 'Sừng quấn dây leo, chạy êm như gió rừng.', 'Chúa tể rừng già, sừng nở hoa.'] }
   };
+  const MAC_DINH = 'soi';   // Pet của người chưa chọn con nào
+
   /* quà theo cấp cao nhất đạt được: mỗi mốc một lần cho cả tài khoản, dù nuôi nhiều Pet */
   const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-no-hoa'], 10: ['ve', 2], 12: ['it', 'g-kinh-ram'], 15: ['it', 's-sun'], 20: ['it', 's-night'] };
 
@@ -138,5 +140,5 @@
               : 'Thêm một lượt quay nữa.' };
   }
 
-  window.PETDATA = { EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, A };
+  window.PETDATA = { MAC_DINH, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, A };
 })();
