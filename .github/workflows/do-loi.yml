@@ -5,7 +5,7 @@ jobs:
   do:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { lan: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { lan: [1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,4 +17,4 @@ jobs:
       - working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=firefox do-loi.spec.js --repeat-each=8 --retries=0"
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=firefox overlay-blocking.spec.js -g bien-muoi --repeat-each=70 --retries=0"
