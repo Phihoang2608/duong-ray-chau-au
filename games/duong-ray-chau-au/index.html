@@ -3613,6 +3613,7 @@ function showEndModal(){
   }
   const win = me && res[0].pi===ME;
   try{ const k=res.map(r=>r.pi+':'+r.total).join(',')+'|'+G.players.length; if(me&&window.__xpKey!==k&&window.PBG&&PBG.prog&&PBG.prog.onGame){ window.__xpKey=k; const bots=G.players.every((p,i)=>i===ME||p.isBot);
+    try{ let h=5381; const kv=(NET.code||'may'+Math.round(Date.now()/6e4))+'|'+k; for(let i=0;i<kv.length;i++) h=(h*33^kv.charCodeAt(i))>>>0; (PBG.petQ=PBG.petQ||[]).push(p=>p.van({win:!!win,online:NET.mode!=='local'&&!bots,game:GAME_ID,title:GAME_TITLE,giay:1800,khoa:h.toString(36)})); }catch(e){}   // Pet nhận EXP, cùng chỗ và cùng điều kiện với EXP tài khoản
     PBG.prog.onGame({win:!!win,place:res.indexOf(me)+1,n:G.players.length,online:NET.mode!=='local'&&!bots,game:'duong-ray-chau-au',title:'Đường Ray Châu Âu',mins:30}); } }catch(e){}
   const m=showModal(win?'Bạn thắng rồi!':`${esc(res[0].name)} thắng!`, pod+`<table class="res"><tr><th>Người chơi</th><th>Tuyến</th><th>Vé</th>${HAS_ST?'<th>Ga</th>':''}<th>Dài nhất</th><th>Tổng</th></tr>${rows}</table>${detail}`,
     [{label:NET.mode==='client'?'Chờ ván mới':'Chơi ván mới', cls:'primary', onClick:()=>{ hideModal(); if (NET.mode==='host'){ hostBackToLobby(); } else if (NET.mode==='client'){ showLobby(); } else { goMenu(); } }}, {label:'Xem bản đồ', onClick:()=>hideModal()}], {center:true, key:'endm'});
@@ -4087,7 +4088,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const draw=()=>{ mn.innerHTML=`<div class="mzoom"><button type="button" data-k="zo" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><b>${UIS.zoom}%</b><button type="button" data-k="zi" title="Phóng to" aria-label="Phóng to">+</button><button type="button" data-k="zf" class="zf">Vừa khung</button></div>`
     +item('snd','Âm thanh',SFX.on?'Bật':'Tắt')+item('mus','Nhạc nền',MUSIC.on?'Bật':'Tắt')+item('fx','Hiệu ứng',FXL[FXMODE])+item('fs','Toàn màn hình')+'<hr>'
     +item('pl','Người chơi')+item('log','Nhật ký')+item('leg','Chú thích bản đồ')+item('rules','Luật chơi')+(window.PBG&&PBG.openMsgr?item('msg','Tin nhắn'):'')+'<hr>'
-    +(NET.mode!=='local'?item('leave','Rời phòng','','danger'):'')+item('exit','Thoát','','danger'); };
+    +(NET.mode!=='local'?item('leave','Rời phòng','','danger'):'')+item('exit','Thoát','','danger'); if(window.PBG&&PBG.pet) mn.insertAdjacentHTML('beforeend',item('pet','Pet')); };
   const openM=on=>{ if(on) draw(); mn.hidden=!on; mb.classList.toggle('on', on); };
   mb.onclick=e=>{ e.stopPropagation(); SFX.init(); openM(mn.hidden); };
   document.addEventListener('pointerdown', e=>{ if(!mn.hidden && !mn.contains(e.target) && !mb.contains(e.target)) openM(false); });
@@ -4098,7 +4099,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(k==='snd'){ hit('soundBtn'); draw(); return; } if(k==='mus'){ hit('musicBtn'); draw(); return; } if(k==='fx'){ hit('fxBtn'); draw(); return; }
     openM(false);
     if(k==='fs') hit('fsBtn'); else if(k==='pl') MN.players(); else if(k==='log') MN.log(); else if(k==='leg') showLegend(); else if(k==='rules') showRules();
-    else if(k==='msg'){ try{ if(window.PBG&&PBG.openMsgr) PBG.openMsgr(); else hit('pbg-fab'); }catch(e){} } else if(k==='leave') hit('leaveBtn'); else if(k==='exit') hit('menuBtn'); });
+    else if(k==='msg'){ try{ if(window.PBG&&PBG.openMsgr) PBG.openMsgr(); else hit('pbg-fab'); }catch(e){} } else if(k==='pet'){ try{ PBG.pet.open('menu'); }catch(e){} } else if(k==='leave') hit('leaveBtn'); else if(k==='exit') hit('menuBtn'); });
   /* bấm vào hàng người chơi: mở bảng đầy đủ */
   $('#players').addEventListener('click', ()=>{ if(G && G.phase!=='idle') MN.players(); });
   /* bài trên tay nằm sát đáy; nút Vé riêng kèm số lượng */
