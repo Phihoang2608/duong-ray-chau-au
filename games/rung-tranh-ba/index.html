@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=5">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=6">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -307,8 +307,8 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 </head>
 <body>
 <div id="loading">Đang tải rừng... (lần đầu hơi lâu một chút)</div>
-<div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span></div>
-<div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="lenh"></div>
+<div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span><button type="button" id="lenh" aria-label="Sắc lệnh của Chim"></button></div>
+<div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="tinh"></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d98a6"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#c98a14"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5b4a"/><stop offset="1" stop-color="#a61f17"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8de0"/><stop offset="1" stop-color="#23458f"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a50"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7bc65a"/><stop offset="1" stop-color="#2f7a2a"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#e0c27a"/></linearGradient></defs></svg><div id="tod"></div><div id="banner"></div>
 <div id="catBoard"><div id="cbBox"></div></div><div id="side"></div><button id="sideOpen" type="button">☰ Hành động</button>
 <div id="menu"></div>
@@ -2758,8 +2758,7 @@ function hoiRoi(){
   document.body.appendChild(d);
 }
 addEventListener('pointerdown', e => { const h = document.getElementById('hand'); if (h.classList.contains('mo') && !e.target.closest('#hand, #cardZoom')){ h.classList.remove('mo'); tayXep(); } }, {passive: true});
-addEventListener('pointerdown',e=>{if(!e.target.closest('#top'))document.querySelectorAll('#top .nc.open').forEach(x=>x.classList.remove('open'));},{passive:true});
-document.getElementById('top').addEventListener('click',e=>{const c=e.target.closest('.nc');if(!c)return;const was=c.classList.contains('open');document.querySelectorAll('#top .nc.open').forEach(x=>x.classList.remove('open'));if(!was)c.classList.add('open');});
+document.getElementById('top').addEventListener('click', e => { const c = e.target.closest('.nc'); if (c) TINH = c.id.slice(5); else if (e.target.closest('#lenh')) TINH = 'bird'; else return; veTinh(); });
 
 document.getElementById('tFit').onclick = () => fitCam(); document.getElementById('tInfo').onclick = () => openDrawer();
 document.getElementById('tLite').onclick = () => setLite(!LITE);
@@ -2883,26 +2882,35 @@ function updSlotHi(){
 }
 const datHTML = (el, h) => { if (el.__h !== h){ el.__h = h; el.innerHTML = h; } };                              // chỉ vẽ lại khi thật sự đổi
 const LAB = `<svg viewBox="0 0 20 26"><rect x="1.5" y="1.5" width="17" height="23" rx="3.5" fill="#8c2230" stroke="#fff" stroke-width="2.4"/><path d="M10 7l4 6-4 6-4-6z" fill="#ffd76a"/></svg>`;
-const NANG = {
-  cat: ['Có lâu đài: phe khác không đặt quân mới ở khu đó.', 'Mất quân có thể bỏ 1 lá cùng loài để cứu về lâu đài.', 'Bỏ 1 lá chim để thêm 1 hành động.'],
-  bird: ['Số quân bằng nhau vẫn được làm chủ khu.', 'Mỗi lượt phải làm hết Sắc Lệnh, không làm nổi thì Hỗn loạn và mất điểm.', 'Càng nhiều tổ thì cuối lượt càng nhiều điểm.'],
-  wood: ['Khi bị đánh, được lấy xúc xắc cao hơn.', 'Ai đưa quân vào khu có Cảm tình phải nộp 1 lá bài.', 'Nổi dậy: dọn sạch địch trong khu rồi dựng căn cứ.'],
-  vag: ['Đi lại không cần làm chủ khu.', 'Dùng vật phẩm thay cho quân, bị đánh thì vật phẩm hỏng.', 'Giúp phe khác để kết bạn, làm nhiệm vụ để lấy điểm.'],
-};
+const DKL = {recruit: 'img/nut-recruit.webp', move: 'img/nut-move.webp', attack: 'img/nut-attack.webp', build: 'do-choi/nut-roost-5.webp'};
+/* BẢNG TÌNH HÌNH của một người chơi: chỉ ghi những gì đang có trong ván (điểm, bài, quân, công trình, đồ) */
+let TINH = null;
+function veTinh(){
+  const el = document.getElementById('tinh'), f = TINH, mo = !!f && S.order.includes(f) && !document.body.classList.contains('inmenu'); el.classList.toggle('on', mo); if (!mo){ TINH = null; return; }
+  const anh = u => `<img src="${u}" alt="">`, o = (h, n, t) => `<span class="${n ? '' : 'k0'}">${h}<b>${n}</b><small>${t}</small></span>`, T = S.tab[f] || [];
+  const tren = f === 'vag' ? 0 : S.cl.reduce((a, c) => a + c.w[f], 0), khu = CL.filter((_, i) => ruler(i) === f).length;
+  const so = f === 'vag' ? [o(LAB, S.hand.vag.length, 'lá trên tay'), o(itI('bag'), S.vag.items.length, 'món đồ'), o(itI('sword'), S.vag.items.filter(i => i.st === 'r').length, 'món sẵn sàng'), o(anh('img/nut-quest.webp'), S.vag.qd.fox + S.vag.qd.rabbit + S.vag.qd.mouse, 'nhiệm vụ xong')]
+    : [o(LAB, S.hand[f].length, 'lá trên tay'), o(anh(DASH.troop), tren, 'quân trên bàn'), o(anh(DASH.troop), S.sup[f].w, 'quân còn lại'), o(anh('img/nut-dominance.webp'), khu, 'khu làm chủ')];
+  const nha = {cat: () => [o(anh(DASH.sawmill), totalB('cat', 'sawmill'), 'xưởng cưa'), o(anh(DASH.workshop), totalB('cat', 'workshop'), 'xưởng thợ'), o(anh(DASH.recruiter), totalB('cat', 'recruiter'), 'trại tuyển'), o(anh(DASH.wood), S.res.cat, 'gỗ')],
+    bird: () => [o(anh(DASH.roost), totalB('bird', 'roost'), 'tổ đã xây'), o(anh(DASH.roost), S.sup.bird.roost, 'tổ còn lại')],
+    wood: () => [o(anh(DASH.sym), S.cl.filter(c => c.sym).length, 'cảm tình'), o(anh(DASH.base_fox), ['fox', 'rabbit', 'mouse'].filter(k => !S.sup.wood['base_' + k]).length, 'căn cứ'), o(anh('img/nut-train.webp'), S.off, 'sĩ quan'), o(LAB, suppTotal(), 'lá ủng hộ')]}[f];
+  const N = nha ? nha() : null, D = f === 'vag' ? S.vag.items : (S.fit[f] || []).map(k => ({k, st: ''}));
+  datHTML(el, `<div class="tb k-${f}"><div class="dau"><h2>${FAC[f].name}<small>${tenNg(f)}</small></h2><nav>${S.order.map(x => `<button type="button" data-t="${x}" class="${x === f ? 'on' : ''}" style="--c:${MAU[x]}" aria-label="${FAC[x].name}">${anh(IMG.av[x])}</button>`).join('')}</nav><button type="button" class="dong" aria-label="Đóng">✕</button></div>
+    <div class="trai"><div class="hinh">${anh(IMG.ch[f])}</div><div class="diem"><i style="width:${Math.min(100, S.vp[f] / S.win * 100).toFixed(0)}%"></i><b>${S.dom[f] ? 'Thống trị' : S.vp[f] + ' / ' + S.win + ' điểm'}</b></div></div>
+    <div class="phai"><div class="hop"><div class="o4" style="--n:${so.length}">${so.join('')}</div></div>${N ? `<div class="hop"><h5>${f === 'wood' ? 'Đang có' : 'Công trình'}</h5><div class="o4" style="--n:${N.length}">${N.join('')}</div></div>` : ''}
+    <div class="hop"><h5>${f === 'vag' ? 'Đồ và lá đang giữ' : 'Đã chế tạo'}</h5><div class="day">${gopMon(D).map(m => moO(m)).join('')}${T.map((c, i) => `<button type="button" class="la s-${csuit(c)}" data-tc="${f}:${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('')}${D.length || T.length ? '' : '<small>Chưa có gì</small>'}</div></div></div></div>`);
+}
+document.getElementById('tinh').addEventListener('click', e => { const t = e.target.closest('button'); if (e.target.id === 'tinh' || (t && t.classList.contains('dong'))){ TINH = null; veTinh(); return; } if (!t) return; if (t.dataset.t){ TINH = t.dataset.t; veTinh(); } else if (t.dataset.tc){ const [f, i] = t.dataset.tc.split(':'), c = S.tab[f][+i]; if (c !== undefined) zoomCard(c); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && TINH){ TINH = null; veTinh(); } });
 function refresh(){
   oTrong.forEach((L, c) => L.forEach((g, i) => { const nh = vis && vis.s[c] && vis.s[c][i]; g.visible = !nh || !!nh.userData.len; }));        // ô nào đã có nhà thì ẩn khung trống
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
-  FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.className = 'nc' + (S.turn === f && !S.over ? ' turn' : '') + (el.classList.contains('open') ? ' open' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
-    let ex = '';
-    if (f === 'bird'){ const nR = S.sup.bird.roost !== undefined ? S.sup.bird.roost : 0; ex = `<span class="cx"><span style="flex-basis:100%;display:flex;gap:6px;align-items:center"><span class="bt"><img class="bi" src="${DASH.roost}">Còn ${nR} tổ trong kho</span></span><span style="flex-basis:100%">Sắc Lệnh</span>` + COLS.map(c => `<span class="dcol"><u>${({recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'})[c]}</u><div>${S.decree[c].map(cd => `<span class="dsl${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}${cd.viz ? '<i>★</i>' : ''}</span>`).join('') || '<span style="opacity:.6">–</span>'}</div></span>`).join('') + `</span>`; }
-    else if (f === 'wood'){ const sy = S.sup.wood.sym || 0; ex = `<span class="cx"><span class="tk">${Array.from({length: 10}, (_, i) => `<img class="st${i < sy ? '' : ' off'}" src="${DASH.sym}">`).join('')}</span>` + ['base_fox', 'base_rabbit', 'base_mouse'].map(b => `<span class="bt"><img class="bi${S.sup.wood[b] ? '' : ' off'}" src="${DASH[b]}"></span>`).join('') + `<span class="bt"><span class="i2"><img class="tr" src="${DASH.troop}"><i>★</i></span>${S.off || 0}</span><span class="bt"><span class="i2"><img src="${DASH.cards}"><i>♥</i></span>${['fox', 'rabbit', 'mouse', 'bird'].reduce((a, k) => a + (S.supp[k] || 0), 0)}</span></span>`; }
-    else if (f === 'cat'){ ex = `<span class="cx">` + ['sawmill', 'workshop', 'recruiter'].map(b => `<span class="bt"><img class="bi" src="${DASH[b]}">${S.sup.cat[b]}</span>`).join('') + `</span>`; }
-    else if (f === 'vag'){ ex = `<span class="cx vp2">${S.vag.items.map(i => `<span class="it ${i.st}" title="${ITEMS[i.k].n}: ${i.st === 'r' ? 'sẵn sàng' : i.st === 'x' ? 'đã dùng' : 'hỏng'}">${itI(i.k)}</span>`).join('')}</span>`; }
-    const nL = S.sup[f] && S.sup[f].w !== undefined ? S.sup[f].w : null, nB = S.hand[f] ? S.hand[f].length : 0, so = `${nL === null ? '' : `<span title="Lính còn trong kho"><img class="tr" src="${DASH.troop}">${nL}</span>`}${f === 'cat' ? `<span title="Gỗ"><img class="wd" src="${DASH.wood}">${S.res.cat}</span>` : f === 'bird' ? `<span title="Tổ đã xây"><img src="${DASH.roost}">${totalB('bird', 'roost')}</span>` : f === 'wood' ? `<span title="Người ủng hộ"><img src="${DASH.sym}">${suppTotal()}</span>` : `<span title="Vật phẩm dùng được"><img class="tui" src="img/do-bag.webp">${S.vag.items.filter(i => i.st === 'r').length}</span>`}<span title="Bài trên tay">${LAB}${nB}</span>`;
-    const ct = (S.tab && S.tab[f] || []).map((c, i) => `<button type="button" data-tc="${f}:${i}" title="${ctip(c)}">${laBai(c)}</button>`).join('');
-    datHTML(el, `<button type="button" class="nut" aria-label="${FAC[f].name}: ${S.vp[f]} điểm"><img src="${IMG.av[f]}" alt=""><b>${S.vp[f]}</b></button><span class="ten">${tenNg(f)}</span><span class="so">${so}</span><div class="ho"><button type="button" class="hx" aria-label="Đóng">✕</button><h4>${FAC[f].name}<small>${tenNg(f)}</small></h4><div class="tt" title="Điểm chiến thắng"><i style="width:${Math.min(100, S.vp[f] / S.win * 100).toFixed(0)}%"></i><b>${S.dom[f] ? 'Đang chơi lá Thống trị' : S.vp[f] + ' / ' + S.win + ' điểm'}</b></div><div class="cc">${so}</div>${ex}<ul class="nl">${NANG[f].map(t => `<li>${t}</li>`).join('')}</ul>${ct ? `<div class="ct"><u>Bài đang dùng</u>${ct}</div>` : ''}</div>`); });
-  { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over && (S.turn === 'bird' || viewF() === 'bird'); el.style.display = on ? '' : 'none';            // Sắc Lệnh của Chim
-    if (on) datHTML(el, COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKG[{recruit: 'recruit', move: 'move', attack: 'attack', build: 'roost'}[c]]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<i class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}</i>`).join('')}</span></span>`; }).join('')); }
+  FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.className = 'nc nc-' + f + (S.turn === f && !S.over ? ' turn' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
+    const nB = S.hand[f] ? S.hand[f].length : 0, diem = S.dom[f] ? 'đang chơi lá Thống trị' : S.vp[f] + ' điểm';
+    datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${IMG.av[f]}" alt=""><span class="gt"><b>${S.dom[f] ? `<img src="${DKG.dominance}" alt="Thống trị">` : S.vp[f]}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span></button>`); });
+  { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over; el.style.display = on ? '' : 'none';            // Sắc lệnh của Chim: luôn hiện, ai cũng thấy
+    if (on) datHTML(el, `<span class="tl">Sắc lệnh</span>` + COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKL[c]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<i class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}</i>`).join('') || '<em>–</em>'}</span></span>`; }).join('')); }
+  veTinh();
   { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
   CL.forEach((c, i) => {
     { const T = tgtMode();
@@ -3435,7 +3443,7 @@ function calcFit(){
   const W = innerWidth, H = innerHeight, land0 = W > H, I = insets(), x0 = co === 11 ? (H < 480 ? -8.4 : -5.8) : co === 0 ? (H < 480 ? -3.4 : -3.6) : 2.6, x1 = co === 2 ? 102.4 : co === 9 ? 100.6 : 98.4, y0 = 1.2, y1 = 57.4;       // mép bàn tính theo ô bản vẽ
   const aw = W - I.l - I.r, ah = H - I.t - I.b, U = Math.min(aw / (x1 - x0), ah / (y1 - y0)); if (co === 9 && land0 && H < 480 && !TAY.r) I.l -= (aw - (x1 - x0) * U) / 2;      /* điện thoại: pháo đài góc dưới phải thì dồn bàn sang trái để không nằm dưới cột nút */
   const [x, z] = doi((x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, (y0 + y1) / 2 - (I.t + ah / 2 - H / 2) / U);
-  const cx = (x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, X = u => Math.round(W / 2 + (u - cx) * U), R = document.documentElement.style; R.setProperty('--tl', (TAY.r ? W - TAY.r : land0 ? Math.max(X(60), W * .42) : 6) + 'px'); R.setProperty('--sl', X(24.5) + 'px'); R.setProperty('--sw', X(45) - X(24.5) + 'px');
+  const cx = (x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, X = u => Math.round(W / 2 + (u - cx) * U), R = document.documentElement.style; R.setProperty('--tl', (TAY.r ? W - TAY.r : land0 ? Math.max(X(60), W * .42) : 6) + 'px');
   FIT.d = H / U * 1.2 / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); FIT.tg.set(x, GY, z);
 }
 function fitDist(){ calcFit(); return FIT.d; }
