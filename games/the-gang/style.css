@@ -180,3 +180,44 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
   body.ov-cp .tg-ov .tgseat.ov-sd{top:72%!important}
   body.ov-cp .tg-ov .ov-mid{width:84%;max-width:none;top:45%}
 }
+
+/* ===== Điện thoại: chơi vừa một màn hình, ít chữ ===== */
+.rk.taken .own{background:#9b1c1c;color:#fff;font-weight:bold}
+@media (max-width:760px){
+  .tgfeed,.tglog{display:none!important}
+  .tgroot{gap:8px}
+  .tghead{padding:6px 8px}
+  .tgctl{padding:8px 10px;gap:8px}
+  .ctxt{font-size:14px;flex:1 1 100%}
+  .rkh{font-size:13.5px;margin-bottom:4px}
+  .rk{width:clamp(56px,15vw,72px)}
+  .tgrack{padding:8px 8px}
+  .tgact .acts{grid-template-columns:1fr}
+  .tgact .act p{display:none}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .tg-ov.ov-tbl{margin:30px auto 16px!important}
+  body.ov-cp .tg-ov.ov-tbl{min-height:104vw}
+  .rk .own{font-size:11px;padding:0 5px}
+  .tgseat .ov-plate{transform:scale(.92)}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .tglogo{display:none}
+  .tghead{justify-content:center}
+  .rkh{display:none}
+  #tg{padding:6px 8px 10px}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:760px){
+  body.ov-cp .tg-ov.ov-tbl{min-height:84vw}
+  .tg-ov.ov-tbl{margin:22px auto 10px!important}
+  .tgseat.me .tgcards>*{transform:scale(.7)!important}
+  .tgctl{padding:6px 8px}
+  .cbt .tbtn{padding:6px 10px;font-size:14px}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:700px){
+  body.ov-cp .tg-ov.ov-tbl{min-height:74vw}
+  .rk{width:52px}
+  .tgroot{gap:6px}
+  .ctxt{font-size:13px;line-height:1.25}
+  .tgrack{padding:6px}
+}

@@ -401,7 +401,14 @@
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
   P.notes=[]; P.noteNew=0;
-  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
+  // Mỗi thông báo (theo nội dung/khóa) chỉ được hiện TỐI ĐA 3 lần, kể cả sau khi tải lại trang
+  const NOTE_MAX=3;
+  function noteKey(n){ return n.key||((n.k||'')+'|'+String(n.html||'').replace(/<[^>]+>/g,'').slice(0,160)); }
+  function noteCnt(){ try{ return JSON.parse(localStorage.getItem('pbg-ncnt')||'{}')||{}; }catch(e){ return {}; } }
+  function note(n){ const key=noteKey(n); const cnt=noteCnt(); if((cnt[key]||0)>=NOTE_MAX) return;
+    cnt[key]=(cnt[key]||0)+1; const ks=Object.keys(cnt); if(ks.length>300) ks.slice(0,ks.length-300).forEach(k=>delete cnt[k]);
+    try{ localStorage.setItem('pbg-ncnt',JSON.stringify(cnt)); }catch(e){}
+    n.key=key; n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
   function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
@@ -896,8 +903,14 @@
 
   /* ---------- nối với bàn chơi ---------- */
   let lastPhase=null, minT=null, RD={};
+  /* Pet nhận EXP đúng lúc ván kết thúc. Khóa ván giống nhau ở mọi tab, mọi máy của cùng một người nên không cộng hai lần. */
+  function petVan(o,k){ try{ const S=o.S; let h=5381; const t=JSON.stringify([o.id,o.code||'m'+Math.round((P.gStart||0)/1000),S.gid||0,(S.seats||[]).map(x=>x&&x.name),k.luot?S.round||S.hand||S.no||Math.round(Date.now()/6e4):[S.winner,S.winners,S.order,Array.isArray(S.log)?[S.log.length,S.log[S.log.length-1]]:0]]); for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0;
+    const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
+  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=10'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
+  if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
   P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }
+    try{ const vd=!!o.S&&o.ME>=0; if(P.pet) P.pet.vanDang(vd); else if(vd!==P._pvd){ P._pvd=vd; (P.petQ=P.petQ||[]).push(p=>p.vanDang(P._pvd)); } }catch(e){}
     const S=o.S; if(!S) return; let ph=S.over?'over':S.phase;
     if(o.id==='phom'&&ph==='result') ph='over';            // phỏm: hết 1 ván = 1 lượt kết quả
     /* game chia lượt (Poker, Xì Dách, Ba Cây, Bầu Cua): hết mỗi lượt +vài EXP; cứ 8 lượt tính như 1 ván (nhiệm vụ, xu, thống kê) */
@@ -907,6 +920,7 @@
       else if(S.phase===RP&&RD.ph!==RP){ const win=ch>RD.ch; try{ P.prog&&P.prog.onRound&&P.prog.onRound({win,online:onl,title:o.title,game:o.id}); }catch(e){}
         RD.ch=ch; RD.n++; if(RD.n>=8){ const w8=ch>RD.ch0, mins=Math.max(1,Math.round((Date.now()-RD.t0)/60000));
           addStats({games:1,wins:w8?1:0,game:o.id,title:o.title,minutes:mins});
+          petVan(o,{win:w8,online:onl,giay:(Date.now()-RD.t0)/1000,luot:1});
           try{ P.prog&&P.prog.onGame({win:w8,title:o.title,place:w8?1:0,online:onl,n:(S.seats||[]).length,game:o.id,mins}); }catch(e){}
           RD.n=0; RD.ch0=ch; RD.t0=Date.now(); } }
       RD.ph=S.phase; }
@@ -916,6 +930,7 @@
     if(ph==='over'&&lastPhase&&lastPhase!=='over'&&o.ME>=0){ const ME=o.ME; const rw=S.res&&Array.isArray(S.res.rows)&&S.res.rows[ME]; const win=S.winner===ME||(Array.isArray(S.winners)&&S.winners.includes(ME))||(S.winner==null&&Array.isArray(S.order)&&S.order[0]===ME)||(rw&&rw.place===1)||(S.res&&S.res.u===ME);
       addStats({games:1,wins:win?1:0,game:o.id||o.title,title:o.title,minutes:Math.max(1,Math.round((Date.now()-(P.gStart||Date.now()))/60000))}); P.playMin=0;
       try{ if(!win&&!(S.winner===-1)&&typeof SFX!=='undefined'&&SFX.lose) setTimeout(()=>SFX.lose(),600); }catch(e){}
+      petVan(o,{win:!!win,online:o.mode!=='local'&&!(S.seats||[]).every((p,i)=>i===ME||p.bot),giay:(Date.now()-(P.gStart||Date.now()))/1000});
       try{ P.prog&&P.prog.onGame({win,title:o.title,place:rw&&rw.place?rw.place:Array.isArray(S.order)?S.order.indexOf(ME)+1:(Array.isArray(S.rank)?S.rank.indexOf(ME)+1:0),draw:S.winner===-1&&!win&&!!S.reason&&(S.seats||[]).length===2,online:o.mode!=='local'&&!(S.seats||[]).every((p,i)=>i===ME||p.bot),n:(S.seats||[]).length,game:o.id,mins:Math.round((Date.now()-(P.gStart||Date.now()))/60000)}); }catch(e){}
       try{ const sc=i=>{ const q=S.P&&S.P[i]; const v=q&&(q.pts??q.score??q.points); return v!=null?v:(S.scores&&S.scores[i]!=null?S.scores[i]:(S.pts&&S.pts[i]!=null?S.pts[i]:null)); };
         const rank=Array.isArray(S.order)?S.order.indexOf(ME)+1:(win?1:0);
@@ -953,7 +968,7 @@
       .catch(e=>{ if(n>=4||!same(u)) throw e; return wait(1500*(n+1)).then(()=>readProf(u,n+1)); }); }
     function loadProf(u){ if(profBusy===u.uid||(P.own()&&same(u))) return; profBusy=u.uid;
       readProf(u,0).then(pr=>{ profBusy=null; if(!same(u)||P.own()) return; P.prof=pr; P.profUid=u.uid; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
-        (P.prog?Promise.resolve():load(BASE+'prog.js?v=40')).then(()=>{ if(!same(u)) return; try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1').catch(()=>{}); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); })
+        (P.prog?Promise.resolve():load(BASE+'prog.js?v=41')).then(()=>{ if(!same(u)) return; try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1').catch(()=>{}); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); })
       .catch(e=>{ if(profBusy===u.uid) profBusy=null; console.warn(e); }); }
     let lastUid=null, booting=false;
     function onUser(u){ helperBack(); if(u) lsDel('pbg-out'); const first=!P.authKnown; P.fbFail=false;

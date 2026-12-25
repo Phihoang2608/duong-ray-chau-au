@@ -103,8 +103,8 @@ const TGUI=(()=>{
     for(let k=0;k<5;k++){ if(k<vis){ const fresh=k>=shownBoard && shownBoard>0 || (k>=shownBoard&&k<vis&&lastRound>=0&&S.round>lastRound); bd+=TGArt.card(S.board[k],fresh?'flip':'',`style="--i:${k}"`); } else bd+='<div class="slot"></div>'; }
     const lab=`<div class="blab"><span style="grid-column:1/4">FLOP</span><span>TURN</span><span>RIVER</span></div>`;
     let rack=''; for(let c=1;c<=n;c++){ const o=S.pick[r].indexOf(c), mineC=o===me&&o>=0, dk=TG.isDark(S,r,c), lock=dk&&o>=0, myLock=myHeld&&TG.isDark(S,r,myHeld)&&!mineC;
-      rack+=`<button class="rk ${o<0?'free':mineC?'mine':'taken'} ${dk?'dk':''}" data-chip="${c}" ${me<0||res||S.pre||lock||myLock?'disabled':''} title="${dk?'Chip mặt tối: ai lấy rồi thì giữ luôn. ':''}${o<0?'Lấy chip '+c:mineC?'Chip của bạn':'Chip của '+api.esc(S.seats[o].name)}">${TGArt.chip(r,c,dk?'dark':'')}
-        <span class="own">${o<0?(dk?'🔒 mặt tối':c===1?'yếu nhất':c===n?'mạnh nhất':'trống'):(mineC?'BẠN':api.esc(S.seats[o].name))}</span></button>`; }
+      rack+=`<button class="rk ${o<0?'free':mineC?'mine':'taken'} ${dk?'dk':''}" data-chip="${c}" ${me<0||res||S.pre||lock||myLock?'disabled':''} title="${o<0?'Lấy chip '+c:mineC?'Chip của bạn':'Cướp chip của '+api.esc(S.seats[o].name)}">${TGArt.chip(r,c,dk?'dark':'')}
+        <span class="own">${o<0?(dk?'🔒 mặt tối':c===1?'yếu nhất':c===n?'mạnh nhất':'trống'):(mineC?'BẠN':'⚔ CƯỚP')}</span></button>`; }
     const rdy=S.ready.filter(Boolean).length, allPick=S.pick[r].every(x=>x>0);
     const myName = me>=0 ? TG.name(S.hands[me],TG.boardAt(S,r)) : '';
     let h=`<div class="tgroot ${res?'isres':''}">
@@ -120,11 +120,11 @@ const TGUI=(()=>{
     }
     if(!res&&!gp){
       const dkMine=myHeld&&TG.isDark(S,r,myHeld), wait=S.prop||S.pend?' <i>Đang chờ xong lá Chuyên gia.</i>':'';
-      h+=`<div class="tgctl"><div class="ctxt">${me>=0?`Bài bạn lúc này: <b>${myName}</b>. `:''}${!allPick?'Mỗi người cần giữ <b>1 chip</b>. Bấm chip trống để lấy, bấm chip người khác để giật.':`Đã chốt <b>${rdy}/${n}</b>. Ai đổi chip thì cả băng phải chốt lại.`}${dkMine?' Chip của bạn là <b>mặt tối</b>, giữ luôn.':''}${wait}</div>
+      h+=`<div class="tgctl"><div class="ctxt">${me>=0?`Bài của bạn: <b>${myName}</b>. `:''}${!allPick?'Bấm chip trống để lấy, hoặc <b>⚔ CƯỚP</b> chip người khác.':`Đã chốt <b>${rdy}/${n}</b>.`}${dkMine?' Chip mặt tối: giữ luôn.':''}${wait}</div>
         ${me>=0?`<div class="cbt"><button class="tbtn" data-a="drop" ${myHeld&&!dkMine?'':'disabled'}>Trả chip</button>${S.ready[me]?'<button class="tbtn" data-a="unready">↩ Bỏ chốt</button>':`<button class="tbtn gold" data-a="ready" ${myHeld?'':'disabled'}>✔ Chốt vòng này</button>`}</div>`:'<div class="cbt"><i>Bạn đang xem</i></div>'}</div>`;
     } else if(res) h+=resultHtml(S,ME,api);
     h+=`<div class="tglog">${S.log.slice(0,4).map(l=>`<div>${api.esc(l)}</div>`).join('')}</div>
-      <p class="tgnote">Mở ${TG.NEED} két trước khi báo động ${S.alarmMax} lần là thắng. Không được nói trực tiếp bài của mình, chỉ trao đổi bằng chip!</p></div>`;
+      </div>`;
     root.innerHTML=h;
     Oval.side(S,ME,api,{rowsTab:'Phi vụ', rowsTitle:'Phi vụ '+S.heist, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.pick[S.round]&&S.pick[S.round][i]?'chip '+S.pick[S.round][i]:'–', i===ME]), log:S.feed.map(f=>(f.seat>=0?S.seats[f.seat].name+' ':'')+f.txt).concat(S.log)});
     if(S.phase==='play') intro(S);
