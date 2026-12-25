@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=4">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=5">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -308,7 +308,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <body>
 <div id="loading">Đang tải rừng... (lần đầu hơi lâu một chút)</div>
 <div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span></div>
-<div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="lenh"></div>
+<div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="lenh"></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d98a6"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#c98a14"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5b4a"/><stop offset="1" stop-color="#a61f17"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8de0"/><stop offset="1" stop-color="#23458f"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a50"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7bc65a"/><stop offset="1" stop-color="#2f7a2a"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#e0c27a"/></linearGradient></defs></svg><div id="tod"></div><div id="banner"></div>
 <div id="catBoard"><div id="cbBox"></div></div><div id="side"></div><button id="sideOpen" type="button">☰ Hành động</button>
 <div id="menu"></div>
@@ -323,7 +323,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=4';
+import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=5';
 
 const MS = 0.165;                       // mm -> đơn vị thế giới
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -542,6 +542,7 @@ function stepTweens(dt){
     else if (w.kind === 'pop'){ w.obj.scale.copy(w.s).multiplyScalar(0.01 + 0.99 * Math.min(1.12, ease(k) * 1.0 + Math.sin(k * Math.PI) * 0.12)); if (k >= 1) w.obj.scale.copy(w.s); }
     else if (w.kind === 'drop'){ w.obj.position.y = w.y1 + (w.y0 - w.y1) * (1 - bounce(k)); }
     else if (w.kind === 'fall'){ const e = k < .8 ? ease(k / .8) * 1.06 : 1.06 - .06 * ease((k - .8) / .2); w.obj.rotation.x = w.dir * 1.5 * e; w.obj.position.y = .22 * Math.sin(Math.min(1, k) * Math.PI) * (1 - k * .5); }
+    else if (w.kind === 'dung'){ const e = 1 - Math.pow(1 - k, 3), n = Math.sin(k * Math.PI) * .05; w.obj.scale.set(w.s.x * (1 + n * (1 - k)), w.s.y * Math.max(.04, e + n), w.s.z); if (k >= 1) w.obj.scale.copy(w.s); }      // nhà dựng từ nền lên
     else if (w.kind === 'shrink'){ w.obj.scale.copy(w.s).multiplyScalar(1 - ease(k)); }
     if (k >= 1){ tweens.splice(i, 1); if (w.onDone) w.onDone(); }
   }
@@ -609,6 +610,8 @@ function shock(x, y, z, hex, max = 4){
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.userData = {t: 0, max}; scene.add(m); rings.push(m);
 }
 const floats = [];
+/* bên nào mất quân: thẻ nhỏ mang màu phe hiện trên nhóm quân rồi tan */
+function theMat(f, n, x, y, z){ const d = document.createElement('div'); d.className = 'fxt mat'; d.style.setProperty('--c', MAU[f]); d.innerHTML = `<img src="${IMG.av[f]}" alt="">−${n}`; document.body.appendChild(d); floats.push({d, v: new THREE.Vector3(x, y, z), t: -1.9}); }
 function floatText(x, y, z, txt, col = '#ff6b5a'){
   return;
   const d = document.createElement('div'); d.className = 'fxt'; d.textContent = txt; d.style.color = col; document.body.appendChild(d);
@@ -623,8 +626,8 @@ function fxStep(dt){
   fxGeo.attributes.position.needsUpdate = true; fxGeo.attributes.color.needsUpdate = true;
   for (let i = rings.length - 1; i >= 0; i--){ const m = rings[i], u = m.userData; u.t += dt / .6; const k = Math.min(1, u.t); m.scale.setScalar(.3 + k * u.max); m.material.opacity = .9 * (1 - k); if (k >= 1){ scene.remove(m); m.geometry.dispose(); m.material.dispose(); rings.splice(i, 1); } }
   for (let i = floats.length - 1; i >= 0; i--){
-    const f = floats[i]; f.t += dt; f.v.y += dt * 2.2; _fv.copy(f.v).project(camera);
-    f.d.style.left = ((_fv.x + 1) / 2 * innerWidth) + 'px'; f.d.style.top = ((1 - _fv.y) / 2 * innerHeight) + 'px'; f.d.style.opacity = Math.max(0, 1 - f.t / 1.3); f.d.style.display = _fv.z < 1 ? '' : 'none';
+    const f = floats[i]; f.t += dt; f.v.y += dt * (f.t < 0 ? .5 : 2.2); _fv.copy(f.v).project(camera);
+    f.d.style.left = ((_fv.x + 1) / 2 * innerWidth) + 'px'; f.d.style.top = ((1 - _fv.y) / 2 * innerHeight) + 'px'; f.d.style.opacity = Math.max(0, Math.min(1, 1 - f.t / 1.3)); f.d.style.display = _fv.z < 1 ? '' : 'none';
     if (f.t > 1.3){ f.d.remove(); floats.splice(i, 1); }
   }
   brawlStep(dt);
@@ -673,19 +676,18 @@ function brawlStep(dt){
       burst(x, y, z, Math.random() < .5 ? 0xffe08a : 0xffffff, 7, 3.6, 3, .34);
       if (Math.random() < .2) shock(x, GY + .35, z, 0xffd36b, 1.6);
       if (Math.random() < .12) floatText(x, y, z, ['💥', '⭐', '✦', '💢'][Math.floor(Math.random() * 4)], '#fff');
-      shake = Math.max(shake, .18);
     }
     if (b.t >= b.dur){ scene.remove(b.g); b.puffs.forEach(sp => sp.material.dispose()); brawls.splice(i, 1); }
   }
 }
 let hitstop = 0;
-function clashFx(cid, fHex, eHex, hitsA, hitsD){ try { sfx('hit'); } catch (e){}
+function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); } catch (e){}
   hitstop = .11;
   const c = CL[cid], q0 = frontPos(cid), x = q0.x, z = q0.z, y = GY + 1.2;
   burst(x, y, z, 0xffe9a0, 34, 6.5, 4, .6); burst(x, y, z, 0xffffff, 14, 4, 5, .45);
-  shock(x, GY + .3, z, 0xffd36b, c.R * .7); shake = Math.max(shake, .5);
-  if (hitsD) floatText(x + 1.2, y + 1, z, '-' + hitsD, '#ff6b5a');
-  if (hitsA) floatText(x - 1.2, y + 1, z, '-' + hitsA, '#ff6b5a');
+  shock(x, GY + .3, z, 0xffd36b, c.R * .7);
+  if (hitsD && e) theMat(e, hitsD, x + 4, y + 3.6, z);
+  if (hitsA && f) theMat(f, hitsA, x - 4, y + 3.6, z);
   if (!hitsD && !hitsA) floatText(x, y + 1, z, 'Hụt!', '#ffffff');
 }
 function dustFx(cid){ const c = frontPos(cid); burst(c.x, GY + .2, c.z, 0xd8c79a, 14, 2.6, 1.2, .7); }
@@ -733,18 +735,18 @@ let CATSKIN = null, BIRDSKIN = null, FOXSKIN = null, VAGSKIN = null;
 const USC = 3.05;                                                     // cỡ quân trên bàn
 const RIM = {value: .30}, DAU = 1.18;                                   // DAU: đầu to hơn một chút để nhìn rõ mặt khi nhân vật nhỏ
 /* viền sáng quanh người để quân nổi khỏi nền rừng */
-function litUnit(mat, hex){
+function litUnit(mat, hex, sang = .20, net = 1.12){
   const c = new THREE.Color(hex); mat.metalness = 0; mat.roughness = .92; mat.envMapIntensity = .5;
   mat.onBeforeCompile = s => { s.uniforms.uRim = RIM; s.uniforms.uRimC = {value: c};
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim; uniform vec3 uRimC;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q = pow(diffuseColor.rgb, vec3(.86)); float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, 1.14); diffuseColor.rgb = clamp((q - .18) * 1.12 + .20, 0., 1.); }')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim; uniform vec3 uRimC;').replace('#include <map_fragment>', `#include <map_fragment>\n{ vec3 q = pow(diffuseColor.rgb, vec3(.86)); float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, 1.14); diffuseColor.rgb = clamp((q - .18) * ${net.toFixed(2)} + ${sang.toFixed(3)}, 0., 1.); }`)
       .replace('#include <opaque_fragment>', 'float rm = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); outgoingLight += uRimC * rm * uRim * (.35 + .65 * max(normal.y, 0.));\n#include <opaque_fragment>'); };
   return mat;
 }
 async function loadGlb(name, rim){
   const r = await new GLTFLoader().loadAsync('glb/' + name + '.glb'); let hi = null, lo = null;
   r.scene.traverse(o => { if (o.isSkinnedMesh){ if (/^CatLo/.test(o.name)) lo = o; else hi = o; } });
-  hi.castShadow = true; hi.frustumCulled = false; litUnit(hi.material, rim); hi.material.map.anisotropy = 4;
-  r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim) : hi.material; if (lo) lo.removeFromParent(); return r;
+  hi.castShadow = true; hi.frustumCulled = false; const nen = name === 'vag' ? [.30, 1.24] : [.205, 1.17]; litUnit(hi.material, rim, ...nen); hi.material.map.anisotropy = 8;
+  r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim, ...nen) : hi.material; if (lo) lo.removeFromParent(); return r;
 }
 const _lg = (name, rim, set) => loadGlb(name, rim).then(set).catch(e => console.warn(name, e));
 async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); }
@@ -1051,13 +1053,14 @@ const AIFLAG = {cat: false, bird: true, wood: true, vag: true};
 const RESN = {cat: 'Gỗ', bird: 'Hạt', wood: 'Người ủng hộ', vag: 'Vật phẩm'};
 const FOES = f => S.order.filter(x => x !== f);
 const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const cumX = (gi, n) => (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.9);                                        // tâm của từng nhóm quân, huy hiệu số quân cũng đặt theo đây
 function relayout(cid){
   const c = CL[cid], W = vis.w[cid], gs = WF.filter(f => W[f].length);
   /* mỗi phe một cụm riêng ở hàng trước, hiện vài quân đại diện (con số bên cạnh ghi đủ), quay mặt ra người xem */
   const az = LA, n = gs.length;
   gs.forEach((f, gi) => {
-    const arr = W[f], k = n === 1 ? (arr.length >= 6 ? 3 : arr.length >= 3 ? 2 : 1) : n === 2 && arr.length >= 5 ? 2 : 1, cx = (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.0), oz0 = RK * FRONT;
-    const spots = {1: [[0, 0]], 2: n === 2 ? [[-1.25, -.9], [1.25, .7]] : [[-2.6, -.2], [2.6, .2]], 3: [[-4.0, -.5], [4.0, -.5], [0, .8]]}[k];
+    const arr = W[f], k = n === 1 ? (arr.length >= 4 ? 3 : arr.length >= 2 ? 2 : 1) : n === 2 && arr.length >= 4 ? 2 : 1, cx = cumX(gi, n), oz0 = RK * FRONT;
+    const spots = {1: [[0, 0]], 2: n === 2 ? [[-1.75, -.55], [1.75, .55]] : [[-2.6, -.2], [2.6, .2]], 3: [[-4.0, -.5], [4.0, -.5], [0, .8]]}[k];
     arr.forEach((m, i) => {
       const u = m.userData, on = i < k, sp = spots[Math.min(i, k - 1)], ox = cx + sp[0], oz = oz0 + sp[1];
       const t = UV(cid, ox, oz); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = !on;
@@ -1146,9 +1149,10 @@ function vSacrifice(cid){
 function vQuietRemove(cid, fac){ vq(() => { const m = vis.w[cid][fac].pop(); if (m) shrinkOut(m, () => scene.remove(m)); relayout(cid); }, 800); }
 function vBuild(cid, i, type, fac){
   const g = fac === 'wood' ? makeWoodBase(type) : makeBuilding(fac, BTYPE[fac][type].m);
-  g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); if (fac === 'wood') g.userData.bsuit = type.slice(5); scene.add(g); vis.s[cid][i] = g; setSlotMark(cid, i, false);
-  dropIn(g);
-  setTimeout(() => { try { const p = g.position; [0xffe08a, 0xff8a3a, 0xffffff, 0x7fd66a].forEach(c => burst(p.x, GY + 1.6, p.z, c, 12, 4.2, 5.5, 1)); shock(p.x, GY + .3, p.z, 0xffd36b, 2.8); } catch (e){} }, 550);
+  g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); if (fac === 'wood') g.userData.bsuit = type.slice(5); scene.add(g); vis.s[cid][i] = g;
+  /* ô nền móng còn nguyên, nhà dựng dần lên từ nền, một ít bụi rồi thôi */
+  const p = g.position; g.userData.len = true; setSlotMark(cid, i, true); burst(p.x, GY + .3, p.z + 1.4, 0xd8c79a, 10, 2.0, 1.0, .7);
+  tweens.push({obj: g, s: g.scale.clone(), t: 0, dur: 1.05, kind: 'dung', onDone: () => { g.userData.len = false; if (vis.s[cid][i] === g) setSlotMark(cid, i, false); burst(p.x, GY + .25, p.z + 1.5, 0xe2d3ab, 14, 2.6, 1.0, .75); }});
 }
 function vRemoveBuilding(cid, i){
   const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); if (g) shrinkOut(g, () => scene.remove(g));
@@ -2103,7 +2107,7 @@ function attackVis(cid, f, e, rd, ra, aHits, dHits){
     wa.forEach(p => { startSwing(p, 1); setExpr(p, 'angry', 1.6); }); wd.forEach(p => { startSwing(p, -1); setExpr(p, 'angry', 1.6); });
     brawlCloud([...wa, ...wd], 2.8, cid);        // đám mây bụi che cả trận, to nhỏ theo số quân
   }, 1000);
-  setTimeout(() => { clashFx(cid, FAC[f].col, FAC[e].col, ra.w + ra.gained, rd.w + rd.gained); if (rd.w) pawnsOf(cid, e).forEach(startHit); if (ra.w) pawnsOf(cid, f).forEach(startHit); }, 1300);
+  setTimeout(() => { clashFx(cid, FAC[f].col, FAC[e].col, ra.w + ra.gained, rd.w + rd.gained, f, e); if (rd.w) pawnsOf(cid, e).forEach(startHit); if (ra.w) pawnsOf(cid, f).forEach(startHit); }, 1300);
   setTimeout(() => {
     [[e, rd], [f, ra]].forEach(([v, r]) => {
       if (v === 'vag'){ if (r.w && vis.vag) setExpr(vis.vag, 'sad', 2); } else if (r.w) _kill(cid, v, r.w, false);
@@ -2489,7 +2493,7 @@ function netRoom(){
   ps.sort((a, b) => (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0));
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
   PBGroom.theme('rung-tranh-ba', {bg: '#2f6b2c', bg2: '#4f9a3a'});
-  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-4.webp',
+  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-5.webp',
     top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
@@ -2532,7 +2536,7 @@ function netHostStart(){
 }
 function netBegin(st){
   if (NET.started) return; NET.started = true;
-  NET.fac = FACS.find(f => st.seats[f] === NET.room.id) || null; NET.on = true; NET.applied = 0; NET.acts = [];
+  NET.fac = FACS.find(f => st.seats[f] === NET.room.id) || null; NET.on = true; NET.applied = 0; NET.acts = []; NET.seats = st.seats; Object.keys(TENP).forEach(k => delete TENP[k]);
   NET.room.presence({acts: []});
   window.__seed = st.seed;
   FACS.forEach(x => { ACTIVE[x] = st.act ? !!st.act[x] : true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; AILV[x] = (st.lv && st.lv[x]) || 'med'; });
@@ -2593,6 +2597,15 @@ let NBL = []; const NKICK = new Set();
 const ZBR = () => window.PBGbot || null;
 let RZN = (ZBR() ? ZBR().shuffle() : []).slice(0, 4);
 function rzNames(){ const Z = ZBR(); if (Z && !RZN.length) RZN = Z.shuffle().slice(0, 4); return RZN; }
+/* tên hiện trên bảng người chơi: tên thật trong phòng, tên máy, hoặc tên đã đặt trên máy này */
+const TENP = {};
+function tenNg(f){
+  if (NET.on){ const id = NET.seats && NET.seats[f]; if (TENP[f]) return TENP[f]; const ps = netPeers(); let n = '';
+    if (id) n = (ps.find(x => x.id === id) || {p: {}}).p.nm; else { const h = ps.find(x => x.p.host), L = h && Array.isArray(h.p.botn) ? h.p.botn : [], k = FACS.filter(x => NET.seats && !NET.seats[x] && S.order.includes(x)).indexOf(f); n = L[k]; }
+    n = clN(n); if (n) TENP[f] = n; return n || (id ? 'Người chơi' : 'Máy'); }
+  if (!S.ai[f]){ let n = ''; try { n = clN(localStorage.getItem('bg-name')); } catch (e){} return n || 'Bạn'; }
+  return clN(rzNames()[FACS.filter(x => S.ai[x] && S.order.includes(x)).indexOf(f)]) || 'Máy';
+}
 function rzItem(n){ const Z = ZBR(); return Z ? (Z.av(n, {nt: 1}) + '<i>' + n + '</i>' + Z.tag) : ('<i>' + n + '</i>'); }
 function rbxHTML(id, L, min, max, names, ro){ names = (names && names.length) ? names : rzNames(); return `<div class="rbx" id="${id}"><div class="bh"><b><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Máy chơi cùng</b>${ro ? `<span class="n">${L.length}</span>` : `<button type="button" class="bb" data-bm="-" ${L.length <= min ? 'disabled' : ''} aria-label="Bớt 1 máy">−</button><span class="n">${L.length}</span><button type="button" class="bb" data-bm="+" ${L.length >= max ? 'disabled' : ''} aria-label="Thêm 1 máy">+</button>`}</div>${L.length ? `<div class="bl">${L.map((l, i) => `<span class="bc ${l}"><img class="bi" src="../../core/img/bot/adventure-${l}.webp" alt="" draggable="false">${rzItem(names[i] || ('Bot ' + (i + 1)))}${ro ? `<em>${RLT(l)}</em>` : `<select data-bl="${i}" aria-label="Độ khó">${RLV.map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</span>`).join('')}</div>` : ''}</div>`; }
 function rbxBind(id, get, set, min, maxF){ const el = document.getElementById(id); if (!el) return;
@@ -2616,7 +2629,7 @@ function menuStep(st){
   else if (st === 'bot'){ const all = RBL.every(x => x === RBL[0]) ? RBL[0] : '', bf = botFacs(RFAC), LV = [['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
     const LVT = v => (LV.find(x => x[0] === v) || LV[1])[1];
     h = `<div class="lb" role="dialog" aria-label="Phòng chơi với máy">
-      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-4.webp" alt="" onerror="this.style.display='none'">
+      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-5.webp" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-m="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 class="lb-title">Rừng Tranh Bá</h2></div>
       <div class="lb-body">
@@ -2652,7 +2665,7 @@ function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display
 function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; }
 function cornerPick(cb){
   const box = document.getElementById('askBox');
-  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-4.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
+  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-5.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
   box.onclick = e => { const t = e.target.closest('button'); if (!t) return; box.classList.remove('on'); box.onclick = null; cb(+t.dataset.c); };
 }
 function restartGame(){ if (NET.on){ location.reload(); return; } if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
@@ -2708,8 +2721,12 @@ document.getElementById('top').addEventListener('click',e=>{const c=e.target.clo
 
 document.getElementById('tFit').onclick = () => fitCam(); document.getElementById('tInfo').onclick = () => openDrawer();
 document.getElementById('tLite').onclick = () => setLite(!LITE);
+/* nước chảy, cờ bay, cây rìa rừng lay nhẹ: tắt được, và tự tắt khi máy đặt giảm chuyển động */
+let DONG = !matchMedia('(prefers-reduced-motion:reduce)').matches; try { const v = localStorage.getItem('rtb_dong'); if (v) DONG = v === '1'; } catch (e){}
+const datDong = v => { DONG = v; BAN.U.a.value = v ? 1 : 0; document.getElementById('tDong').textContent = '🍃 Chuyển động nền: ' + (v ? 'bật' : 'tắt'); };
+document.getElementById('tDong').onclick = () => { datDong(!DONG); try { localStorage.setItem('rtb_dong', DONG ? '1' : '0'); } catch (e){} }; datDong(DONG);
 const IMG = {"av": {"cat": "img/nv-cat.webp", "bird": "img/nv-bird.webp", "wood": "img/nv-wood.webp", "vag": "img/nv-vag.webp"}, "ch": {"cat": "img/nv-cat-2.webp", "bird": "img/nv-bird-2.webp", "wood": "img/nv-wood-2.webp", "vag": "img/nv-vag-2.webp"}, "suit": {"bird": "img/nv-bird-3.webp", "fox": "img/nv-fox.webp", "mouse": "img/nv-mouse.webp", "rabbit": "img/nv-rabbit.webp"}};
-const DASH={"troop": "img/bang-troop.webp", "wood": "img/bang-wood.webp", "cards": "img/bang-cards.webp", "pt_cat": "img/bang-pt-cat.webp", "pt_bird": "img/bang-pt-bird.webp", "pt_fox": "img/bang-pt-fox.webp", "pt_raccoon": "img/bang-pt-raccoon.webp", "back": "img/bang-back.webp", "cut_cat": "img/bang-cut-cat.webp", "cut_bird": "img/bang-cut-bird.webp", "cut_fox": "img/bang-cut-fox.webp", "cut_raccoon": "img/bang-cut-raccoon.webp", "cut_leader0": "img/bang-cut-leader0.webp", "cut_leader1": "img/bang-cut-leader1.webp", "cut_leader2": "img/bang-cut-leader2.webp", "cut_leader3": "img/bang-cut-leader3.webp", "cut_vag1": "img/bang-cut-vag1.webp", "cut_vag2": "img/bang-cut-vag2.webp", "sym": "do-choi/nut-sym-4.webp", "base_fox": "do-choi/nut-base_fox-4.webp", "base_rabbit": "do-choi/nut-base_rabbit-4.webp", "base_mouse": "do-choi/nut-base_mouse-4.webp", "sawmill": "do-choi/nut-sawmill-4.webp", "workshop": "do-choi/nut-workshop-4.webp", "recruiter": "do-choi/nut-recruiter-4.webp", "roost": "do-choi/nut-roost-4.webp"};
+const DASH={"troop": "img/bang-troop.webp", "wood": "img/bang-wood.webp", "cards": "img/bang-cards.webp", "pt_cat": "img/bang-pt-cat.webp", "pt_bird": "img/bang-pt-bird.webp", "pt_fox": "img/bang-pt-fox.webp", "pt_raccoon": "img/bang-pt-raccoon.webp", "back": "img/bang-back.webp", "cut_cat": "img/bang-cut-cat.webp", "cut_bird": "img/bang-cut-bird.webp", "cut_fox": "img/bang-cut-fox.webp", "cut_raccoon": "img/bang-cut-raccoon.webp", "cut_leader0": "img/bang-cut-leader0.webp", "cut_leader1": "img/bang-cut-leader1.webp", "cut_leader2": "img/bang-cut-leader2.webp", "cut_leader3": "img/bang-cut-leader3.webp", "cut_vag1": "img/bang-cut-vag1.webp", "cut_vag2": "img/bang-cut-vag2.webp", "sym": "do-choi/nut-sym-5.webp", "base_fox": "do-choi/nut-base_fox-5.webp", "base_rabbit": "do-choi/nut-base_rabbit-5.webp", "base_mouse": "do-choi/nut-base_mouse-5.webp", "sawmill": "do-choi/nut-sawmill-5.webp", "workshop": "do-choi/nut-workshop-5.webp", "recruiter": "do-choi/nut-recruiter-5.webp", "roost": "do-choi/nut-roost-5.webp"};
 const FCOL = {cat: ['#ffbf6e', '#e8892f', '#8a4a10'], bird: ['#8cc0f2', '#4a88c8', '#1f4a85'], wood: ['#98dc86', '#54ad48', '#256a2a'], vag: ['#dcdce8', '#9fa3bd', '#5a5e7a']};
 const CUTK=f => f === 'bird' ? 'cut_leader' + (S.leader || 0) : f === 'vag' ? ((S.vag && S.vag.ch) ? 'cut_vag' + S.vag.ch : 'cut_raccoon') : ({cat: 'cut_cat', wood: 'cut_fox'})[f];
 const PTK={cat:'pt_cat',bird:'pt_bird',wood:'pt_fox',vag:'pt_raccoon'};
@@ -2737,13 +2754,23 @@ const DE = (() => {
   const blob = cvTex(128, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); g.addColorStop(0, 'rgba(18,14,20,.72)'); g.addColorStop(.45, 'rgba(18,14,20,.42)'); g.addColorStop(1, 'rgba(18,14,20,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); });
   const ring = cvTex(128, (x, S) => { const c = S / 2; x.beginPath(); x.arc(c, c, S * .40, 0, 7); x.fillStyle = 'rgba(255,255,255,.20)'; x.fill(); x.lineWidth = S * .085; x.strokeStyle = 'rgba(38,24,12,.38)'; x.stroke(); x.lineWidth = S * .05; x.strokeStyle = '#fff'; x.stroke(); });
   const N = 96, mk = (map, ro) => { const im = new THREE.InstancedMesh(flatG, new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false}), N); im.count = 0; im.frustumCulled = false; im.renderOrder = ro; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
-  return {b: mk(blob, 3), r: mk(ring, 3.5), N, m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: Object.fromEntries(Object.entries(FCOL3).map(([k, v]) => [k, new THREE.Color(v)]))};
+  const deV = cvTex(192, (x, S) => { const c = S / 2, v = (r, f) => { x.beginPath(); x.arc(c, c, r * S, 0, 7); x.fillStyle = f; x.fill(); }; v(.49, 'rgba(24,18,26,.45)'); v(.46, '#fff7e2'); v(.405, '#c9973a'); v(.375, '#4a4f66'); const g = x.createRadialGradient(c, c, 0, c, c, S * .37); g.addColorStop(0, 'rgba(150,160,196,.9)'); g.addColorStop(1, 'rgba(74,79,102,0)'); x.fillStyle = g; x.beginPath(); x.arc(c, c, S * .37, 0, 7); x.fill(); });
+  const vm = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: deV, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); vm.renderOrder = 3.4; vm.visible = false; scene.add(vm);      // đế riêng của Lang Thang, nổi hẳn trên cỏ
+  return {v: vm, vang: new THREE.Color(0xffe066), b: mk(blob, 3), r: mk(ring, 3.5), N, m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: Object.fromEntries(Object.entries(FCOL3).map(([k, v]) => [k, new THREE.Color(v)]))};
 })();
+/* nhóm quân đang được chọn để đi: đế sáng vàng, người quay nhẹ về phía các khu đi được */
+const quanChon = () => S && S.mode === 'move' && S.sel !== null && S.sel >= 0 && !S.ai[S.turn] ? (S.turn === 'vag' ? [vis.vag] : vis.w[S.sel][S.turn]) : null;
+let nhinCu = null;
+function nhinHuong(){
+  const L = quanChon(), dang = m => tweens.some(w => w.obj === m && w.kind === 'move'); if (nhinCu) nhinCu.forEach(m => { if (m && !(L && L.includes(m)) && !m.userData.sw && !dang(m)) m.userData.faceTgt = m.userData.face || LA; }); nhinCu = L; if (!L) return;
+  let x = 0, z = 0; ADJ[S.sel].forEach(b => { if (moveWhy(S.sel, b)) return; const d = Math.hypot(CL[b].x - CL[S.sel].x, CL[b].z - CL[S.sel].z) || 1; x += (CL[b].x - CL[S.sel].x) / d; z += (CL[b].z - CL[S.sel].z) / d; });
+  if (Math.hypot(x, z) < .2) return; const a = Math.max(-.62, Math.min(.62, angTo(LA, Math.atan2(x, z)))); L.forEach(m => { if (m && !dang(m)) m.userData.faceTgt = LA + a; });
+}
 function deStep(P){
-  let k = 0;
-  for (const p of P){ if (!p.visible || k >= DE.N) continue; const u = p.userData; if (u.dead) continue; const sc = Math.min(1, p.scale.x); if (sc < .05) continue;
+  let k = 0; const ch = quanChon(); DE.v.visible = false;
+  for (const p of P){ if (!p.visible || k >= DE.N) continue; const u = p.userData; if (u.dead) continue; const on = ch && ch.includes(p); if (u.fac === 'vag'){ DE.v.visible = true; DE.v.position.set(p.position.x, GY + .13, p.position.z); DE.v.scale.setScalar(4.5 * Math.min(1, p.scale.x)); if (!on) continue; } const sc = Math.min(1, p.scale.x); if (sc < .05) continue;
     DE.p.set(p.position.x + .35, GY + .1, p.position.z - .4); DE.s.setScalar(4.6 * sc); DE.b.setMatrixAt(k, DE.m.compose(DE.p, DE.q, DE.s));
-    DE.p.set(p.position.x, GY + .14, p.position.z); DE.s.setScalar(3.5 * sc); DE.r.setMatrixAt(k, DE.m.compose(DE.p, DE.q, DE.s)); DE.r.setColorAt(k, DE.c[u.fac] || DE.c.vag); k++; }
+    DE.p.set(p.position.x, GY + .14, p.position.z); DE.s.setScalar((on ? 4.3 : 3.5) * sc); DE.r.setMatrixAt(k, DE.m.compose(DE.p, DE.q, DE.s)); DE.r.setColorAt(k, on ? DE.vang : DE.c[u.fac] || DE.c.vag); k++; }
   DE.b.count = DE.r.count = k; DE.b.instanceMatrix.needsUpdate = DE.r.instanceMatrix.needsUpdate = true; if (DE.r.instanceColor) DE.r.instanceColor.needsUpdate = true;
 }
 /* viền khu: màu phe đang làm chủ */
@@ -2787,7 +2814,7 @@ function updO(){
 }
 function updSlotHi(){
   if (!slotHi.parent) scene.add(slotHi);
-  updDest(); updO();
+  updDest(); updO(); nhinHuong();
   slotHiCid = -1; slotHi.visible = false;
   let on = false, mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || S.sel === null || !S.cl) return;
@@ -2799,17 +2826,24 @@ function updSlotHi(){
 }
 const datHTML = (el, h) => { if (el.__h !== h){ el.__h = h; el.innerHTML = h; } };                              // chỉ vẽ lại khi thật sự đổi
 const LAB = `<svg viewBox="0 0 20 26"><rect x="1.5" y="1.5" width="17" height="23" rx="3.5" fill="#8c2230" stroke="#fff" stroke-width="2.4"/><path d="M10 7l4 6-4 6-4-6z" fill="#ffd76a"/></svg>`;
+const NANG = {
+  cat: ['Có lâu đài: phe khác không đặt quân mới ở khu đó.', 'Mất quân có thể bỏ 1 lá cùng loài để cứu về lâu đài.', 'Bỏ 1 lá chim để thêm 1 hành động.'],
+  bird: ['Số quân bằng nhau vẫn được làm chủ khu.', 'Mỗi lượt phải làm hết Sắc Lệnh, không làm nổi thì Hỗn loạn và mất điểm.', 'Càng nhiều tổ thì cuối lượt càng nhiều điểm.'],
+  wood: ['Khi bị đánh, được lấy xúc xắc cao hơn.', 'Ai đưa quân vào khu có Cảm tình phải nộp 1 lá bài.', 'Nổi dậy: dọn sạch địch trong khu rồi dựng căn cứ.'],
+  vag: ['Đi lại không cần làm chủ khu.', 'Dùng vật phẩm thay cho quân, bị đánh thì vật phẩm hỏng.', 'Giúp phe khác để kết bạn, làm nhiệm vụ để lấy điểm.'],
+};
 function refresh(){
-  oTrong.forEach((L, c) => L.forEach((g, i) => { g.visible = !(vis && vis.s[c] && vis.s[c][i]); }));        // ô nào đã có nhà thì ẩn khung trống
+  oTrong.forEach((L, c) => L.forEach((g, i) => { const nh = vis && vis.s[c] && vis.s[c][i]; g.visible = !nh || !!nh.userData.len; }));        // ô nào đã có nhà thì ẩn khung trống
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
   FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.className = 'nc' + (S.turn === f && !S.over ? ' turn' : '') + (el.classList.contains('open') ? ' open' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
     let ex = '';
-    if (f === 'bird'){ const nR = S.sup.bird.roost !== undefined ? S.sup.bird.roost : 0; ex = `<span class="cx"><span style="flex-basis:100%;display:flex;gap:6px;align-items:center"><span class="bt"><img class="bi" src="${DASH.roost}">${nR}</span><span style="opacity:.95">Sắc lệnh</span></span>` + COLS.map(c => `<span class="dcol"><u>${({recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'})[c]}</u><div>${S.decree[c].map(cd => `<span class="dsl${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}${cd.viz ? '<i>★</i>' : ''}</span>`).join('') || '<span style="opacity:.6">–</span>'}</div></span>`).join('') + `</span>`; }
+    if (f === 'bird'){ const nR = S.sup.bird.roost !== undefined ? S.sup.bird.roost : 0; ex = `<span class="cx"><span style="flex-basis:100%;display:flex;gap:6px;align-items:center"><span class="bt"><img class="bi" src="${DASH.roost}">Còn ${nR} tổ trong kho</span></span><span style="flex-basis:100%">Sắc Lệnh</span>` + COLS.map(c => `<span class="dcol"><u>${({recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'})[c]}</u><div>${S.decree[c].map(cd => `<span class="dsl${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}${cd.viz ? '<i>★</i>' : ''}</span>`).join('') || '<span style="opacity:.6">–</span>'}</div></span>`).join('') + `</span>`; }
     else if (f === 'wood'){ const sy = S.sup.wood.sym || 0; ex = `<span class="cx"><span class="tk">${Array.from({length: 10}, (_, i) => `<img class="st${i < sy ? '' : ' off'}" src="${DASH.sym}">`).join('')}</span>` + ['base_fox', 'base_rabbit', 'base_mouse'].map(b => `<span class="bt"><img class="bi${S.sup.wood[b] ? '' : ' off'}" src="${DASH[b]}"></span>`).join('') + `<span class="bt"><span class="i2"><img class="tr" src="${DASH.troop}"><i>★</i></span>${S.off || 0}</span><span class="bt"><span class="i2"><img src="${DASH.cards}"><i>♥</i></span>${['fox', 'rabbit', 'mouse', 'bird'].reduce((a, k) => a + (S.supp[k] || 0), 0)}</span></span>`; }
     else if (f === 'cat'){ ex = `<span class="cx">` + ['sawmill', 'workshop', 'recruiter'].map(b => `<span class="bt"><img class="bi" src="${DASH[b]}">${S.sup.cat[b]}</span>`).join('') + `</span>`; }
-    const nL = S.sup[f] && S.sup[f].w !== undefined ? S.sup[f].w : null, nB = S.hand[f] ? S.hand[f].length : 0, so = `${nL === null ? '' : `<span title="Lính còn trong kho"><img class="tr" src="${DASH.troop}">${nL}</span>`}${f === 'cat' ? `<span title="Gỗ"><img class="wd" src="${DASH.wood}">${S.res.cat}</span>` : ''}<span title="Bài trên tay">${LAB}${nB}</span>`;
+    else if (f === 'vag'){ ex = `<span class="cx vp2">${S.vag.items.map(i => `<span class="it ${i.st}" title="${ITEMS[i.k].n}: ${i.st === 'r' ? 'sẵn sàng' : i.st === 'x' ? 'đã dùng' : 'hỏng'}">${itI(i.k)}</span>`).join('')}</span>`; }
+    const nL = S.sup[f] && S.sup[f].w !== undefined ? S.sup[f].w : null, nB = S.hand[f] ? S.hand[f].length : 0, so = `${nL === null ? '' : `<span title="Lính còn trong kho"><img class="tr" src="${DASH.troop}">${nL}</span>`}${f === 'cat' ? `<span title="Gỗ"><img class="wd" src="${DASH.wood}">${S.res.cat}</span>` : f === 'bird' ? `<span title="Tổ đã xây"><img src="${DASH.roost}">${totalB('bird', 'roost')}</span>` : f === 'wood' ? `<span title="Người ủng hộ"><img src="${DASH.sym}">${suppTotal()}</span>` : `<span title="Vật phẩm dùng được"><img class="tui" src="img/do-bag.webp">${S.vag.items.filter(i => i.st === 'r').length}</span>`}<span title="Bài trên tay">${LAB}${nB}</span>`;
     const ct = (S.tab && S.tab[f] || []).map((c, i) => `<button type="button" data-tc="${f}:${i}"><img src="${cardImg(c)}" alt=""></button>`).join('');
-    datHTML(el, `<button type="button" class="nut" aria-label="${FAC[f].name}: ${S.vp[f]} điểm"><img src="${IMG.av[f]}" alt=""><b>${S.vp[f]}</b></button><span class="so">${so}</span><div class="ho"><h4>${FAC[f].name}<small>${S.ai[f] ? 'Máy' : 'Bạn'}</small></h4><div class="cc"><span class="vp">⭐ ${S.vp[f]}/${S.win}</span>${so}</div>${ex}${ct ? `<div class="ct"><u>Bài đang dùng</u>${ct}</div>` : ''}</div>`); });
+    datHTML(el, `<button type="button" class="nut" aria-label="${FAC[f].name}: ${S.vp[f]} điểm"><img src="${IMG.av[f]}" alt=""><b>${S.vp[f]}</b></button><span class="ten">${tenNg(f)}</span><span class="so">${so}</span><div class="ho"><button type="button" class="hx" aria-label="Đóng">✕</button><h4>${FAC[f].name}<small>${tenNg(f)}</small></h4><div class="tt" title="Điểm chiến thắng"><i style="width:${Math.min(100, S.vp[f] / S.win * 100).toFixed(0)}%"></i><b>${S.dom[f] ? 'Đang chơi lá Thống trị' : S.vp[f] + ' / ' + S.win + ' điểm'}</b></div><div class="cc">${so}</div>${ex}<ul class="nl">${NANG[f].map(t => `<li>${t}</li>`).join('')}</ul>${ct ? `<div class="ct"><u>Bài đang dùng</u>${ct}</div>` : ''}</div>`); });
   { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over && (S.turn === 'bird' || viewF() === 'bird'); el.style.display = on ? '' : 'none';            // Sắc Lệnh của Chim
     if (on) datHTML(el, COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKG[{recruit: 'recruit', move: 'move', attack: 'attack', build: 'roost'}[c]]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<i class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}</i>`).join('')}</span></span>`; }).join('')); }
   { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
@@ -2943,10 +2977,11 @@ function handHTML(){
 }
 function tabUpd(){}
 document.getElementById('top').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; e.stopImmediatePropagation(); const [f, i] = b.dataset.tc.split(':'), c = S.tab[f][+i]; if (c !== undefined) zoomCard(c); }, true);
+const tenBai = c => ckind(c) || CNAME(c) ? cname(c) : 'Lá ' + SUITVN[c];
 function handHTML0(){
   const f = viewF(); const el = document.getElementById('hand'); if (!f){ el.style.display = 'none'; return; }
   const H = S.hand[f], p = S.pick && S.pick.f === f ? S.pick : null; el.style.display = 'flex';
-  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : ''}</div><div class="hc">${H.map((c, i) => `<button class="cd im ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`;
+  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : ''}</div><div class="hc">${H.map((c, i) => `<button class="cd im ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt=""><span class="tb">${tenBai(c)}</span></button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`;
 }
 function decreeHTML(){
   return `<div class="dcr">${COLS.map(c => `<div><b>${COLN[c]}</b>${S.decree[c].map(cd => `<span class="dc ${cd.suit}${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}" title="${cd.viz ? 'Tể tướng' : SUITVN[cd.suit]}">${sI(cd.suit)}${cd.viz ? '★' : ''}</span>`).join('') || '<em class="muted">trống</em>'}</div>`).join('')}</div><div class="ldrb"><img src="${LEADIMG[LEADERS[S.leader].img]}" onclick="showCardBig(this.src)" title="Bấm để xem lớn"><img src="${LEADIMG.tetuong}" onclick="showCardBig(this.src)" title="Tể tướng — bấm để xem lớn"><div class="muted"><b>Thủ lĩnh: ${LEADERS[S.leader].n}</b><br>${LEADERS[S.leader].t}</div></div>`;
@@ -3123,26 +3158,30 @@ function dockUpd(){
     if (key === 'eff'){ lab = 'Dùng'; }
     const bt = a.split(':')[1]; const ik = key === 'build' ? (DKS[bt] ? bt : 'build') : key; dockBtns.push(b); h += `<button data-i="${dockBtns.length - 1}" title="${b.textContent.trim().replace(/"/g, '')}">${dkI(ik)}</button>`; });
   const eb = side.querySelector('button[data-a="end"]'), nl = ph === 'morning' ? 'Ngày' : ph === 'day' ? (f === 'bird' ? '' : 'Đêm') : 'Xong';
-  let nxt = ''; if (eb && nl) nxt = `<button class="nx${catFixed && !h ? ' go' : ''}" data-i="${dockBtns.length}" ${human && !eb.disabled ? '' : 'disabled'} title="${eb.textContent.trim()}" aria-label="${eb.textContent.trim()}"><svg viewBox="0 0 48 48"><path d="M17 11.5v25a2.6 2.6 0 0 0 4 2.2l19-12.5a2.6 2.6 0 0 0 0-4.4L21 9.3a2.6 2.6 0 0 0-4 2.2z" fill="#fff"/></svg></button>`;
+  const nhan = !human ? 'Chờ lượt' : ph === 'evening' ? 'Kết thúc lượt' : f === 'cat' && ph === 'day' && S.cstep ? 'Bắt đầu' : f === 'bird' && ph === 'morning' ? 'Xác nhận' : ph === 'morning' ? 'Tiếp tục' : 'Kết thúc pha';
+  let nxt = ''; if (eb && nl) nxt = `<button class="nx${catFixed && !h ? ' go' : ''}" data-i="${dockBtns.length}" ${human && !eb.disabled ? '' : 'disabled'} data-n="${nhan}" title="${eb.textContent.trim()}" aria-label="${eb.textContent.trim()}"><svg viewBox="0 0 48 48"><path d="M17 11.5v25a2.6 2.6 0 0 0 4 2.2l19-12.5a2.6 2.6 0 0 0 0-4.4L21 9.3a2.6 2.6 0 0 0-4 2.2z" fill="#fff"/></svg><small>${nhan}</small></button>`;
   if (eb) dockBtns.push(eb);
   datHTML(dk, nxt + `<div class="vi">${h}</div>`);
-  let hint;
-  if (human && f === 'cat' && ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo bài, xong bấm ▶' : 'Bấm ▶ để bắt đầu 3 hành động';
-  else if (NET.on && NET.fac !== f && !S.over && !S.ai[f]) hint = '⏳ Chờ ' + FAC[f].name + ' đi…';
-  else if (S.askBuild && !S.ai[f]) hint = 'Chọn công trình muốn xây';
+  const buoi = {morning: 'Sáng sớm', day: 'Ban ngày', evening: 'Ban đêm'}[ph], VIEC = {move: 'Di chuyển', attack: 'Chiến đấu', recruit: 'Tuyển quân', build: 'Xây dựng', 'build:roost': 'Xây dựng', revolt: 'Nổi dậy', spread: 'Lan cảm tình', organize: 'Tổ chức', aid: 'Giúp đỡ', strike: 'Bắn nỏ'}; let dau = FAC[f].short + ' · ' + buoi, hint;
+  const chon = document.querySelector('#chooseBox.on .abm'), hd = chon ? chon.textContent : '';
+  if (NET.on && NET.fac !== f && !S.over && !S.ai[f]) hint = 'Chờ ' + tenNg(f) + ' đi';
+  else if (S.askBuild && !S.ai[f]){ dau = 'Xây dựng'; hint = 'Chọn công trình muốn xây'; }
+  else if (/^Đánh phe/.test(hd) && !S.ai[f]){ dau = 'Chiến đấu'; hint = 'Chọn đối thủ'; }
   else if ((S.pick || S.pend) && !S.ai[f] && !S.busy) hint = S.pick ? S.pick.prompt : 'Hãy chọn trong hộp thoại';
-  else if (!human) hint = S.busy ? '⏳ Đang diễn ra…' : `🤖 ${FAC[f].name} đang đi…`;
-  else if (S.armed) hint = 'Chạm khu sáng để ' + ({move: 'di chuyển', attack: 'tấn công', recruit: 'tuyển quân', revolt: 'nổi dậy', spread: 'lan cảm tình', organize: 'tổ chức'}[S.armed] || 'xây') + (S.armed === 'move' ? ' quân' : '');
-  else if (S.mode === 'move') hint = 'Chạm khu sáng để đi';
-  else if (S.cur) hint = `Sắc Lệnh: ${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
-  else if (catFixed && !h) hint = 'Hết việc rồi, bấm ▶';
-  else if (usable('move', 1)) hint = f === 'vag' ? 'Chạm vào Lãng khách để đi' : 'Chạm khu có quân của bạn để đi';
-  else hint = 'Chọn việc, xong bấm ▶';
+  else if (!human) hint = S.busy && !S.ai[f] ? 'Đang diễn ra' : tenNg(f) + ' đang đi';
+  else if (S.armed){ dau = VIEC[S.armed] || 'Chọn khu'; hint = {move: 'Chọn khu vực xuất phát', attack: 'Chọn khu có đối thủ', build: 'Chọn ô đất hợp lệ', 'build:roost': 'Chọn ô đất hợp lệ', recruit: 'Chọn khu có nơi tuyển quân'}[S.armed] || 'Chọn khu đang sáng'; }
+  else if (S.mode === 'move'){ dau = f === 'vag' && ph === 'morning' ? 'Trượt' : 'Di chuyển'; hint = 'Chọn điểm đến'; }
+  else if (f === 'cat' && ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo nếu muốn' : 'Bấm Bắt đầu';
+  else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? 'Thêm 1 hoặc 2 lá vào Sắc Lệnh' : 'Sắc Lệnh đã đủ, bấm Xác nhận';
+  else if (S.cur) hint = `${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
+  else if (catFixed && !h) hint = ph === 'evening' ? 'Hết việc, kết thúc lượt' : 'Hết việc, sang pha sau';
+  else if (f === 'cat' && ph === 'day' || f === 'wood' && ph === 'evening') hint = `Còn ${S.actions} hành động`;
+  else hint = {wood: {morning: 'Nổi dậy hoặc lan cảm tình', day: 'Huy động, huấn luyện hoặc chế tạo'}, vag: {morning: 'Trượt miễn phí 1 bước', day: 'Dùng vật phẩm để hành động'}}[f]?.[ph] || (ph === 'evening' ? 'Kết thúc lượt' : 'Chọn việc muốn làm');
   const cham = f === 'cat' && ph === 'day' && !S.cstep || f === 'wood' && ph === 'evening' ? Array.from({length: Math.min(9, f === 'cat' ? Math.max(S.maxAct, S.actions) : S.actions)}, (_, i) => `<i class="${i < S.actions ? '' : 'x'}"></i>`).join('') : '';
-  datHTML(ht, `<i class="bu ${ph}"></i><b style="color:${MAU[f]}">${FAC[f].short}</b><span class="ht">${hint.replace(/^(🤖|⏳) /, '')}</span>${cham ? `<span class="pip">${cham}${S.march > 0 ? '<em>+' + S.march + ' bước</em>' : ''}</span>` : ''}`);
+  datHTML(ht, `<i class="bu ${ph}"></i><b style="color:${MAU[f]}">${dau}</b><span class="ht">· ${hint}</span>${cham ? `<span class="pip">${cham}${S.march > 0 ? '<em>+' + S.march + ' bước</em>' : ''}</span>` : ''}`);
 }
 const DKS={"move": "<path d=\"M14 7h13v17l11 6c3 1.5 5 3.5 5 6v3H10V7z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 7h13v7H14z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 39h33v3H10z\" fill=\"#3a2410\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 28l5 2M29 33l5 2\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "attack": "<path d=\"M9 8l5-2 20 22-4 4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M39 8l-5-2-20 22 4 4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 31l7 7M38 31l-7 7\" stroke=\"#2a1708\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M10 31l7 7M38 31l-7 7\" stroke=\"url(#gg)\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M8 40l-3 3M40 40l3 3\" stroke=\"#6b3f1a\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "recruit": "<path d=\"M24 5l16 6v12c0 10-7 17-16 21C15 40 8 33 8 23V11z\" fill=\"url(#gb)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 14v18M15 23h18\" stroke=\"#fff8e6\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "build": "<path d=\"M6 22L24 7l18 15z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 22h28v20H10z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 42V30h8v12z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "sawmill": "<circle cx=\"24\" cy=\"24\" r=\"17\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"24\" r=\"6\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4\" stroke=\"#2a1708\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>", "workshop": "<path d=\"M7 17h30c0 5-4 8-9 8H16c-5 0-9-3-9-8z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M37 17h6l-5 5\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17 25h14l3 9H14z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 34h28v7H10z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "recruiter": "<path d=\"M24 6L5 40h38z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 20L17 40h14z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 6V2\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "roost": "<path d=\"M6 26c0 9 8 15 18 15s18-6 18-15z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"24\" cy=\"20\" rx=\"7\" ry=\"9\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M9 28l-3-4M39 28l3-4M16 34l-3 4M32 34l3 4\" stroke=\"#2a1708\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>", "overwork": "<rect x=\"5\" y=\"26\" width=\"38\" height=\"14\" rx=\"7\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"9\" y=\"11\" width=\"30\" height=\"14\" rx=\"7\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"33\" r=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "extra": "<rect x=\"11\" y=\"5\" width=\"26\" height=\"38\" rx=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 14v20M14 24h20\" stroke=\"#a61f17\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "craft": "<path d=\"M20 20L38 38\" stroke=\"#2a1708\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M20 20L38 38\" stroke=\"url(#gw)\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M8 14l8-8 18 7-4 5-4 3-6 9-5-5 3-6 3-4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "spread": "<path d=\"M6 19h9l17-10v30L15 29H6z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M34 17c4 4 4 10 0 14M39 11c7 7 7 19 0 26\" fill=\"none\" stroke=\"#2a1708\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M12 29l3 11h6l-3-11z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "organize": "<path d=\"M12 5v38\" stroke=\"#2a1708\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M12 5v38\" stroke=\"url(#gw)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M14 8h26l-6 9 6 9H14z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "revolt": "<path d=\"M12 22V13a3.5 3.5 0 017 0v-3a3.5 3.5 0 017 0v2a3.5 3.5 0 017 0v3a3.5 3.5 0 017 0v14c0 8-6 14-14 14-7 0-11-4-13-9l-5-10a3.5 3.5 0 016-3z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19 22v6M26 20v7M33 22v6\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "mobilize": "<path d=\"M6 28h36l-4 14H10z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"14\" y=\"4\" width=\"20\" height=\"26\" rx=\"3\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 11v12M18 18l6 6 6-6\" fill=\"none\" stroke=\"#23458f\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "train": "<path d=\"M24 3l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 18l14-2z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "explore": "<path d=\"M18 22h12l-2 22H20z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 3c9 8 9 13 0 19-9-6-9-11 0-19z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 12c4 4 3 6 0 8-3-2-4-4 0-8z\" fill=\"url(#gg)\"/>", "quest": "<path d=\"M12 6h26a4 4 0 014 4v28a4 4 0 01-4 4H12z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"4\" width=\"10\" height=\"38\" rx=\"5\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M22 15h14M22 24h14M22 33h8\" stroke=\"#2a1708\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "repair": "<path d=\"M36 6a10 10 0 00-12 13L7 36c-2 2-2 5 0 7s5 2 7 0l17-17A10 10 0 0042 12l-6 5-5-5z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "rest": "<path d=\"M30 6a16 16 0 100 34 16 16 0 01-14-17A16 16 0 0130 6z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 8h8l-8 8h8M38 22h6l-6 6h6\" fill=\"none\" stroke=\"#fff8e6\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "adddecree": "<path d=\"M12 6h26a4 4 0 014 4v28a4 4 0 01-4 4H12z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"4\" width=\"10\" height=\"38\" rx=\"5\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 14v18M20 23h18\" stroke=\"#23458f\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "dominance": "<path d=\"M5 13l10 10 9-14 9 14 10-10-4 28H9z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"30\" r=\"4\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "aid": "<path d=\"M24 41C8 29 5 21 5 15a9 9 0 0119-3 9 9 0 0119 3c0 6-3 14-19 26z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13 17a5 5 0 014-4\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\" fill=\"none\"/>", "strike": "<path d=\"M5 43L34 14\" stroke=\"#2a1708\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M5 43L34 14\" stroke=\"url(#gw)\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M30 8l10-2-2 10-3-3z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M6 36l-2 8 8-2M13 43l-2-6\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"url(#gr)\"/><path d=\"M36 20l8 0\" stroke=\"none\"/>", "eff": "<path d=\"M24 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L3 19l15-2z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "menu": "<path d=\"M8 13h32M8 24h32M8 35h32\" stroke=\"#fff8e6\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "next": "<path d=\"M12 6l30 18-30 18z\" fill=\"#4a2a0c\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"};
-const DKG={"move": "img/nut-move.webp", "attack": "img/nut-attack.webp", "recruit": "img/nut-recruit.webp", "build": "img/nut-build.webp", "sawmill": "do-choi/nut-sawmill-4.webp", "workshop": "do-choi/nut-workshop-4.webp", "recruiter": "do-choi/nut-recruiter-4.webp", "roost": "do-choi/nut-roost-4.webp", "overwork": "img/nut-overwork.webp", "extra": "img/nut-extra.webp", "craft": "img/nut-craft.webp", "spread": "img/nut-spread.webp", "organize": "img/nut-organize.webp", "revolt": "img/nut-revolt.webp", "mobilize": "img/nut-mobilize.webp", "train": "img/nut-train.webp", "explore": "img/nut-explore.webp", "quest": "img/nut-quest.webp", "repair": "img/nut-repair.webp", "rest": "img/nut-rest.webp", "dominance": "img/nut-dominance.webp", "aid": "img/nut-aid.webp", "strike": "img/nut-strike.webp", "adddecree": "img/nut-quest.webp", "takedom": "img/nut-dominance.webp", "eff": "img/nut-train.webp"};
+const DKG={"move": "img/nut-move.webp", "attack": "img/nut-attack.webp", "recruit": "img/nut-recruit.webp", "build": "img/nut-build.webp", "sawmill": "do-choi/nut-sawmill-5.webp", "workshop": "do-choi/nut-workshop-5.webp", "recruiter": "do-choi/nut-recruiter-5.webp", "roost": "do-choi/nut-roost-5.webp", "overwork": "img/nut-overwork.webp", "extra": "img/nut-extra.webp", "craft": "img/nut-craft.webp", "spread": "img/nut-spread.webp", "organize": "img/nut-organize.webp", "revolt": "img/nut-revolt.webp", "mobilize": "img/nut-mobilize.webp", "train": "img/nut-train.webp", "explore": "img/nut-explore.webp", "quest": "img/nut-quest.webp", "repair": "img/nut-repair.webp", "rest": "img/nut-rest.webp", "dominance": "img/nut-dominance.webp", "aid": "img/nut-aid.webp", "strike": "img/nut-strike.webp", "adddecree": "img/nut-quest.webp", "takedom": "img/nut-dominance.webp", "eff": "img/nut-train.webp"};
 Object.assign(DKG, {"recruit": "img/nut-recruit-2.webp", "move": "img/nut-move-2.webp", "attack": "img/nut-attack-2.webp", "build": "img/nut-build-2.webp", "overwork": "img/nut-overwork-2.webp", "extra": "img/nut-extra-2.webp", "craft": "img/nut-craft-2.webp", "revolt": "img/nut-revolt-2.webp", "spread": "img/nut-spread-2.webp", "organize": "img/nut-organize-2.webp", "train": "img/nut-train-2.webp", "adddecree": "img/nut-adddecree.webp"});
 function dkI(k){ if (DKG[k]) return '<img src="'+DKG[k]+'" alt="">'; return '<svg viewBox="0 0 48 48">'+(DKS[k]||DKS.eff)+'</svg>'; }
 let dockBtns = [];
@@ -3160,13 +3199,13 @@ function cntUpd(){
     const key = parts.join('|'), k = cntList.findIndex(o => o.cid === cid), old = k >= 0 ? cntList[k] : null; if ((old ? old.key : '') === key && (old || !key)) continue;
     if (!key){ old.d.remove(); cntList.splice(k, 1); continue; }
     const o = old || {d: document.createElement('div'), cid}; o.key = key; o.d.className = 'cb';
-    o.d.innerHTML = parts.map(p => `<b style="background:${MAU[p[0]]}">${p[1]}</b>`).join(''); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
+    const nq = parts.filter(p => p[0] !== 'vag').length; o.d.innerHTML = parts.map(p => `<b class="hq" style="--c:${MAU[p[0]]}">${p[1]}</b>`).join(''); o.q = parts.map(([f], i) => ({b: o.d.children[i], x: f === 'vag' ? RK * .97 : cumX(i, nq), z: f === 'vag' ? RK * .24 + 2.7 : RK * .985, t: ''})); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
   }
   cntPos();
 }
 function cntPos(){
   if (!cntList.length) return; const w = innerWidth, h = innerHeight;
-  cntList.forEach(({d, cid}) => { _cv.set(CL[cid].x, GY, CL[cid].z + RK * 1.03).project(camera); d.style.transform = `translate(${((_cv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _cv.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`; });
+  cntList.forEach(({q, cid}) => q.forEach(h1 => { _cv.set(CL[cid].x + h1.x, GY, CL[cid].z + h1.z).project(camera); const t = `translate(${((_cv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _cv.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`; if (t !== h1.t) h1.b.style.transform = h1.t = t; }));      // mỗi huy hiệu nằm ngay dưới chân nhóm quân của mình
 }
 function mvBarUpd(){
   let bar = document.getElementById('mvBar'); if (!bar){ bar = document.createElement('div'); bar.id = 'mvBar'; document.getElementById('thanh').append(bar);
@@ -3181,7 +3220,7 @@ function mvBarUpd(){
   if (!ok || S.mode !== 'move' || document.body.classList.contains('inmenu')){ bar.style.display = 'none'; document.body.classList.remove('mv'); return; }
   const own = f === 'vag' ? 1 : S.cl[S.sel].w[f];
   bar.innerHTML = S.mode === 'move'
-    ? '<span class="tx">Chạm khu sáng để đi</span>' + (f === 'vag' || own < 2 ? '' : `<button class="s" data-m="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span class="nn"><b>${S.moveN}</b>/${own} quân</span><button class="s" data-m="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button>`) + `<button class="x" data-m="x" aria-label="Thôi">✕</button>`
+    ? `<span class="tx"><b style="color:${MAU[f]}">${f === 'vag' && S.phase === 'morning' ? 'Trượt' : 'Di chuyển'} · </b>Chọn điểm đến</span>` + (f === 'vag' || own < 2 ? '' : `<button class="s" data-m="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span class="nn"><b>${S.moveN}</b>/${own}</span><button class="s" data-m="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button>`) + `<button class="x" data-m="x" aria-label="Thôi">✕</button>`
     : `<span>#${S.sel + 1}${f === 'vag' ? '' : ' · ' + own + ' quân'}</span><button data-m="go">🚶 Di chuyển</button>`;
   bar.style.display = 'flex'; document.body.classList.add('mv');
 }
@@ -3244,7 +3283,7 @@ function zoomToClearing(cid){                                        // chỉ k�
 }
 /* khung nhìn: cả bàn nằm gọn trong phần màn hình không bị nút che */
 const FIT = {d: 460, tg: new THREE.Vector3(0, GY, 0), dir: new THREE.Vector3(0, Math.cos(NGHIENG), Math.sin(NGHIENG)), key: ''};
-function insets(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 132, b: Math.max(150, H - 132 - W * .6)}; if (H < 480) return {l: 62, r: W < 720 ? 122 : 68, t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
+function insets(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: 62, r: Math.max(122, Math.min(150, W * .15)), t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
 function calcFit(){
   const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co].join(); if (FIT.key === key) return; FIT.key = key;
   const W = innerWidth, H = innerHeight, land0 = W > H, I = insets(), x0 = co === 11 ? -5.8 : co === 0 ? (H < 480 ? -2 : -3.6) : 2.6, x1 = co === 2 ? 102.4 : co === 9 ? 100.6 : 98.4, y0 = 1.2, y1 = 57.4;       // mép bàn tính theo ô bản vẽ

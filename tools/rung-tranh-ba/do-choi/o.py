@@ -8,7 +8,8 @@ def vien_o(e,cao=.2,M=None,meo=.03):   # viền đá quanh ô, dùng chung cho �
         for i in range(5):
             d=(OD-.5)/5; y=-OD/2+.25+d*(i+.5); h=cao*random.uniform(.8,1.05)*(1 if y<.6 else .65); box(M,(s_*(OW/2-.13),y,h/2),(.25,d*.93,h),(0,0,random.uniform(-.03,.03)),.05,e,meo)
 def o_trong(e):   # ô trống: khung đá thấp, lòng đất nện, bốn cọc gỗ con
-    vien_o(e,.17); box(da('#bd986a',.8,.06),(0,0,.02),(OW-.45,OD-.45,.08),bev=.02,par=e)
+    vien_o(e,.27,da('#a29179',2.2,0)); box(da('#a27c50',.8,.06),(0,0,-.02),(OW-.45,OD-.45,.06),bev=.02,par=e)   # lòng nền móng lõm xuống
+    for i in range(16): ball(da(DA2,2),(random.uniform(-1.35,1.35),random.uniform(-1.05,1.05),.02),random.uniform(.03,.07),(1.2,1,.6),e)
     for x in (-1,1): 
         for y in (-1,1): cyl(go(GO3),(x*(OW/2-.42),y*(OD/2-.42),.12 if y>0 else .16),.08,.07,.18 if y>0 else .3,par=e,n=8,bev=.02)
 def nen_o(e,tam='#b08754'): vien_o(e); box(da(tam,.8,.08),(0,0,.05),(OW-.4,OD-.4,.12),bev=.02,par=e)

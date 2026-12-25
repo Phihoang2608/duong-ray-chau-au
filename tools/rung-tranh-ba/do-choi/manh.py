@@ -11,7 +11,7 @@ def build(t):
     if t in ('sawmill','workshop','recruiter','roost','ruin') or t.startswith('base_'): e.scale=(1.2*.82,1.2*.82,1.2*.82*CAO.get(t[:4],1))
     if t.startswith('base_'): hut(e,t[5:])
     elif t=='o': o_trong(e)
-    elif t=='keep': e.scale=(.95,)*3; e.rotation_euler=(0,0,math.radians(10)); keep(e)
+    elif t=='keep': e.scale=(.86,)*3; e.rotation_euler=(0,0,math.radians(10)); keep(e)
     else: dict(sawmill=saw,workshop=forge,recruiter=tent,roost=roost,sym=bien_sym,ruin=ruin)[t](e)
 K=dict(keep=(14,10.5,4.5)); T=['sawmill','workshop','recruiter','roost','base_fox','base_rabbit','base_mouse','ruin','keep','sym']   # bề rộng khung, cao trên, cao dưới: khớp KHUNG trong ban.js
 for t in (TEN or T):

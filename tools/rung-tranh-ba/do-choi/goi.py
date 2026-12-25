@@ -5,7 +5,8 @@ import numpy as np, os, sys, glob
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 D,R,B,PX=sys.argv[1],sys.argv[2],sys.argv[3],float(sys.argv[4])
 def net(i,rong=1.3,dam=.42):
-    a=np.asarray(i).astype(np.float32)/255; al=a[...,3]; d=distance_transform_edt(~(al>.93)); v=np.clip(rong+.5-d,0,1)*dam; than=np.where(al>.93,al,0); ngoai=np.maximum(al,v)
+    a=np.array(i).astype(np.float32)/255; al=a[...,3]; pm=a[...,:3]*al[...,None]; w=np.maximum(gaussian_filter(al,2.2),1e-3)[...,None]; mo=gaussian_filter(pm,(2.2,2.2,0))/w; L=a[...,:3]+(a[...,:3]-mo)*.55; L=(L-.42)*1.07+.43; a[...,:3]=np.where((al>.93)[...,None],np.clip(L,0,1),a[...,:3])   # nét hơn, tương phản hơn một chút để còn rõ khi thu nhỏ
+    d=distance_transform_edt(~(al>.93)); v=np.clip(rong+.5-d,0,1)*dam; than=np.where(al>.93,al,0); ngoai=np.maximum(al,v)
     k=np.where(al>.93,1,np.where(ngoai>0,al*(1-v)/np.maximum(ngoai,1e-4),0))[...,None]; rgb=a[...,:3]*k+np.array([.13,.08,.05])*(1-k); return Image.fromarray((np.dstack([np.clip(rgb,0,1),ngoai])*255).round().astype(np.uint8),'RGBA')
 def tan(i):   # bóng đổ tan dần ở mép ảnh, không bị cắt thẳng
     a=np.array(i).astype(np.float32); h,w=a.shape[:2]; m=np.minimum; r=np.clip(m(m(np.arange(w),w-1-np.arange(w))[None,:],m(np.arange(h),h-1-np.arange(h))[:,None])/(w*.12),0,1); al=a[...,3]; a[...,3]=np.where(al>235,al,al*r); return Image.fromarray(a.round().astype(np.uint8),'RGBA')
