@@ -223,7 +223,7 @@
      lúc đọc và lúc ghi cũng không bị đè mất EXP, xu, rank vừa kiếm. Số giảm (tiêu xu, sang tuần mới về 0) vẫn ghi thẳng giá trị, vì luật cấm số âm. */
   const own=()=>P.own?P.own():!!(P.user&&P.prof), cl=o=>JSON.parse(JSON.stringify(o||{})), eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const ADD=['xp','xu','wxp','wes','rp','rxp','onw','bg','frz'], PVK=()=>'pbg-pv:'+(P.user&&P.user.uid), rdPv=()=>{ try{ return localStorage.getItem(PVK())||''; }catch(e){ return ''; } };
-  let base=null, pv='', syncing=null, dangGhi=0, choSync=false;
+  let base=null, pv='', syncing=null, dangGhi=0, choSync=false, docLai=false;
   const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   function merge3(b,m,t,top){ const o=cl(t); for(const k of Object.keys(m)){ if(k==='xt'||k==='tt'||eq(m[k],b[k])) continue;
       if(t[k]===undefined||eq(t[k],b[k])) o[k]=cl2(m[k]);
@@ -241,11 +241,12 @@
   /* máy chủ từ chối một lần ghi: trả base về như chưa ghi, để lần lưu sau gửi lại đúng phần đó */
   function traLai(cu,moi){ if(!base) return; for(const k of Object.keys(moi)){ if(eq(moi[k],cu[k])) continue; if(ADD.indexOf(k)>=0&&typeof base[k]==='number'&&typeof moi[k]==='number') base[k]-=moi[k]-(cu[k]||0); else if(eq(base[k],moi[k])){ if(cu[k]===undefined) delete base[k]; else base[k]=cl2(cu[k]); } } }
   const ghiXong=()=>{ dangGhi--; if(!dangGhi&&choSync){ choSync=false; syncProg(); } };
-  function syncProg(){ if(syncing) return syncing; if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
+  function syncProg(){ if(syncing){ docLai=true; return syncing; }   /* tab khác vừa lưu trong lúc đang đọc: bản đang đọc có thể đã cũ, đọc thêm một lượt */
+    if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
     if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
     return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
         const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
-      .then(x=>{ syncing=null; if(x) save(); },e=>{ syncing=null; }); }
+      .then(x=>{ syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ syncing=null; docLai=false; }); }
   addEventListener('storage',e=>{ try{ if(e.key&&P.user&&e.key===PVK()&&own()&&base) setTimeout(syncProg,300); }catch(x){} });
   function wake(away){ if(!base||!own()) return; if(rdPv()!==pv||away>5*60e3) syncProg(); }
   function save(){ if(!own()||!P.db||syncing) return; if(base&&rdPv()!==pv){ syncProg(); return; }   // đang đồng bộ: xong sẽ tự lưu phần chưa lưu
