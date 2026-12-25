@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - run: git worktree add ../goc f0fa74fe
+      - run: git worktree add ../goc 945cd3d7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
@@ -25,4 +25,4 @@ jobs:
           A="$(cd ../../goc && pwd)"; B="$(cd .. && pwd)"
           if [ $(( ${{ matrix.lan }} % 2 )) = 0 ]; then T="B A B A"; else T="A B A B"; fi
           for x in $T; do echo "=== BAN $x"; if [ $x = A ]; then W=$A; else W=$B; fi
-            WEB_MOI=$W npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=ipad ios-touch.spec.js session-resume.spec.js" 2>&1 | grep -E "[✓✘] |passed|failed" || true; done
+            WEB_MOI=$W npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=ipad auth-persistence.spec.js:10 --repeat-each=5 --workers=2" 2>&1 | grep -E "[✓✘] |passed|failed" || true; done

@@ -198,7 +198,7 @@ const DM=(()=>{
     if(any&&(need.F+need.M+need.S+need.W)===0){ for(const k of ['A','S','W','F','M']) if(pay[k]>0&&!(k==='A'&&pay.A<=c.A)){ pay[k]--; break; } }
     return pay; }
   const canVisit=(S,P,pid,res)=>!!payPlan(S,P,pid,res);
-  const gearCost=(S,seat,gid)=>S.P[seat].freeG?0:(gid==='deck'?2:DM_GEAR[gid].cost);
+  const gearCost=(S,seat,gid)=>S.P[seat]&&S.P[seat].freeG?0:(gid==='deck'?2:DM_GEAR[gid].cost);
   const canBuyAny=(S,seat,extraS)=>{ const s=S.P[seat].t.S+(extraS||0)+S.P[seat].t.A; return S.gvis.some(g=>s>=gearCost(S,seat,g))||(S.gdeck.length&&s>=gearCost(S,seat,'deck')); };
   const photoCost=()=>1;
 

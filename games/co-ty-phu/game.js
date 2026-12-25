@@ -100,7 +100,7 @@ const TP=(()=>{
   function moveTo(S,p,t,collect){ const old=S.pos[p]; S.pos[p]=t; if(collect&&t<old&&t!==old){ S.cash[p]+=200; rec(S,'xp',-1,p,200,0); log(S,nm(S,p)+' đi qua XUẤT PHÁT, nhận 200D.'); } else if(collect&&t===0&&old!==0){ /* đến thẳng */ } }
   function goJail(S,p){ S.pos[p]=JAIL; S.jail[p]=0; S.dbl=false; S.doubles=0; log(S,'🚔 '+nm(S,p)+' vào tù.'); S.forceEnd=1; }
   function draw(S,p,deck){
-    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,jail:c.jail,gj:c.gj,seat:p,n:(S.card?S.card.n:0)+1};
+    const dk=S.dk[deck], idx=dk.shift(), c=DECKS[deck][idx]; S.card={deck,t:c.t,jail:c.jail,gj:c.gj,seat:p,n:(S.card?S.card.n:0)+1,sq:S.pos[p],rn:S.rn||0}; /* sq, rn: ô rút bài và lượt tung, để giao diện cho quân dừng lại lật bài rồi mới đi tiếp */
     log(S,(deck==='chance'?'🎴 Cơ Hội: ':'📦 Khí Vận: ')+c.t);
     if(c.gj){ S.gj[p].push(deck); return; }
     dk.push(idx);
@@ -123,7 +123,7 @@ const TP=(()=>{
       return; }
     if(s.k==='chance'||s.k==='chest'){ draw(S,p,s.k); return; }
     if(s.k==='tax'){ log(S,nm(S,p)+' nộp '+s.n.toLowerCase()+' '+fmt(s.amt)+'.'); due(S,p,-1,s.amt,'nop'); return; }
-    if(s.k==='gojail'){ goJail(S,p); return; } }
+    if(s.k==='gojail'){ S.via={seat:p,sq,rn:S.rn||0}; goJail(S,p); return; } }
   function finishAct(S){ // sau khi xử lý ô đang đứng
     if(S.phase==='over') return;
     if(S.step==='buy'||S.step==='auction'||S.step==='debt') return;
