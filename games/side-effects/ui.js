@@ -100,13 +100,30 @@ const SEUI=(()=>{
     z.innerHTML=`<div class="zbox"><div class="zc">${SEArt.psy(p.d,p.tr)}</div><div class="zt"><div class="zo">${owner} · ${p.tr?'đã điều trị':'đang mắc'}</div><div class="sht">${desc('d:'+p.d)}${p.tr&&D.drug?`<hr>${desc('r:'+p.d)}`:''}</div></div><small>Chạm để đóng</small></div>`; z.classList.add('on'); }
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
+  /* xuất ra để kiểm thử tự động đọc được nội dung mô tả */
   function desc(c){ const k=c[0], key=c.slice(2), D=SE.D[key]; if(!D&&k!=='t'&&k!=='e') return '';
     const lg=(d,kind,t)=>`<div class="lg">${SEArt.em(d,kind)}<span>${t}</span></div>`;
     if(k==='d'){ const cul=SE.K.filter(y=>SE.D[y].cause.includes(key));
-      return `<b>Bệnh · ${D.n}</b><div class="lg2">Chữa bằng: ${D.drug?'<b>Thuốc '+D.drug+'</b>':'chỉ lá <b>Chữa lành</b>'}</div>`+(cul.length?`<div class="lg2">Gieo cho người đang dùng thuốc:</div>`+cul.map(y=>lg(y,'','Thuốc '+(SE.D[y].drug||SE.D[y].n))).join(''):'')+`<div class="lg2">Lên cơn: ${D.epS}</div>`; }
-    if(k==='r') return `<b>Thuốc ${D.drug}</b>`+(D.cause.length?`<div class="lg2">Tác dụng phụ:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join(''):`<div class="lg2">Không có tác dụng phụ</div>`);
-    if(k==='t') return `<b>Chữa lành</b><br>Xóa 1 bệnh của bạn (trừ Chứng run). Chán ăn chỉ chữa được bằng lá này.`;
-    return `<b>Cơn kích phát</b><br>Đánh lên 1 bệnh chưa chữa của đối thủ để kích hoạt hình phạt.`; }
+      /* Chứng run là bệnh DUY NHẤT lá Chữa lành không xoá được (xem luật 'therapy' trong game.js),
+         nên phải ghi rõ ngay trong mô tả, nếu không người chơi đánh lá Chữa lành vào sẽ không hiểu vì sao hỏng. */
+      const noTher = key==='tremors';
+      return `<b>Bệnh · ${D.n}</b>`
+        + `<div class="lg2"><i class="k">Cách chữa</i> ${D.drug?'<b>Thuốc '+D.drug+'</b>':'chỉ bằng lá <b>Chữa lành</b>'}</div>`
+        + (noTher ? `<div class="lg2 bad">Lá <b>Chữa lành</b> KHÔNG chữa được bệnh này</div>`
+                  : (D.drug ? `<div class="lg2">Hoặc dùng lá <b>Chữa lành</b></div>` : ''))
+        + (cul.length ? `<div class="lg2"><i class="k">Gieo được cho ai</i> người đang dùng:</div>`+cul.map(y=>lg(y,'','Thuốc '+(SE.D[y].drug||SE.D[y].n))).join('') : `<div class="lg2"><i class="k">Gieo được cho ai</i> không gieo được cho ai</div>`)
+        + `<div class="lg2"><i class="k">Khi lên cơn</i> ${D.epS}</div>`; }
+    if(k==='r') return `<b>Thuốc ${D.drug}</b>`
+        + `<div class="lg2"><i class="k">Dùng để chữa</i> bệnh <b>${D.n}</b></div>`
+        + (D.cause.length ? `<div class="lg2 bad"><i class="k">Tác dụng phụ</i> đang dùng thuốc này thì người khác gieo được cho bạn:</div>`+D.cause.map(y=>lg(y,'',SE.D[y].n)).join('') : `<div class="lg2">Không có tác dụng phụ</div>`);
+    if(k==='t') return `<b>Chữa lành</b>`
+        + `<div class="lg2"><i class="k">Tác dụng</i> xoá hẳn 1 bệnh của bạn</div>`
+        + `<div class="lg2 bad"><i class="k">Không dùng được</i> cho bệnh <b>Chứng run</b></div>`
+        + `<div class="lg2">Bệnh <b>Chán ăn</b> chỉ chữa được bằng lá này</div>`;
+    return `<b>Cơn kích phát</b>`
+        + `<div class="lg2"><i class="k">Tác dụng</i> đánh lên 1 bệnh CHƯA chữa của đối thủ để bắt họ chịu phạt</div>`
+        + `<div class="lg2">Phạt gì thì xem dòng “Khi lên cơn” của bệnh đó</div>`; }
+  try{ window.__SEDESC=desc; }catch(e){}
   function targets(S,v,c){ /* trả về {mine:Set(slot), opp:Map(seat->Set(slot)|true)} */
     const T={mine:new Set(),give:new Set(),epi:new Map()}; if(!c) return T; const k=c[0], key=c.slice(2);
     if(k==='r') S.psy[v].forEach((p,i)=>{ if(!p.tr&&p.d===key) T.mine.add(i); });
