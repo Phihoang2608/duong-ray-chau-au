@@ -1,5 +1,5 @@
 name: Dò lỗi đồng bộ (tạm)
-on: { push: { branches: [do-loi-firefox] } }
+on: { push: { branches: [do-dong-bo] } }
 permissions: { contents: read }
 jobs:
   do:
