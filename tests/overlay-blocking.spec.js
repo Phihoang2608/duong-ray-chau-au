@@ -12,6 +12,12 @@ async function ve(page, home, co, g) { await cham(page, home); await ngu(500); i
   if (g === 'da-quy' && !(await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 3000 }).then(() => 1, () => 0))) { /* Đá Quý về màn chọn cách chơi trước, bấm Trang chủ lần nữa mới ra */ await cham(page, home); await ngu(700); if (/\/games\//.test(page.url()) && (await co.count())) await cham(page, co); }
   await page.waitForURL(u => !/\/games\//.test(u.pathname), { timeout: 30000 }); }
 
+/* ghi lại mọi sự kiện chạm và mỗi lần bảng hỏi mở/đóng: khi bài hỏng thì biết ngay cú chạm rơi vào đâu (25/12: Firefox bấm "Không" mà bảng không đóng, không có gì để lần ra) */
+const ghiCham = page => page.evaluate(() => { if (window.__cham) return; const L = window.__cham = [], t = () => Math.round(performance.now()), n = e => e && e.tagName ? e.tagName + '#' + e.id + ' ' + (e.textContent || '').trim().slice(0, 16) : '?';
+  for (const k of ['touchstart', 'touchend', 'touchcancel', 'pointercancel', 'mousedown', 'mouseup', 'click']) addEventListener(k, e => { const d = e.changedTouches?.[0] || e; L.push([t(), k, n(e.target), Math.round(d.clientX), Math.round(d.clientY)].join(' ')); }, true);
+  const m = document.querySelector('#tb-modal'); if (m) new MutationObserver(() => L.push(t() + ' BANG ' + m.className + ' ' + m.textContent.trim().slice(0, 40))).observe(m, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+  new MutationObserver(r => r.forEach(x => x.addedNodes.forEach(e => e.nodeType === 1 && L.push(t() + ' THEM ' + n(e))))).observe(document.body, { childList: true }); });
+
 for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được, thoát về trang chủ`, async ({ da }, info) => {
   test.setTimeout(g === 'co-ty-phu' ? 420_000 : 180_000); /* Cờ Tỷ Phú vẽ 3D khổ lớn, máy thử không có card đồ họa nên rất chậm */ const page = C.nghe(await da.ctx.newPage()); const ghiNut = async () => { const k = await C.nutBiChe(page); info.annotations.push({ type: 'nut', description: JSON.stringify({ g, ...k }) }); return k; };
   try {
@@ -28,7 +34,8 @@ for (const g of GAMES) test(`game ${g}: vào, bắt đầu ván, bấm được,
       /* chia bài trúng thắng trắng thì ván xong ngay, hiện bảng kết quả: phải đóng được bằng nút của bảng */ const kq = page.locator('#tb-modal.show button', { hasText: 'Xem bàn' }); if (await kq.count()) { await cham(page, kq.first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); }
       expect(await C.lopVoHinh(page), 'lớp vô hình trong ván').toEqual([]); const k = await ghiNut(); expect(k.tong, 'có nút để bấm').toBeGreaterThan(1);
       const menu = nhin(page, '#tb-menubtn', '#tb-more', '#dq-more'); await cham(page, menu); await expect(nhin(page, '#tb-dd.open', '#dq-options:not([hidden])', '#tb-menu:not([hidden])', '#tb-menu-pop:not([hidden])', '.tp-menu:not([hidden])')).toBeVisible(); await cham(page, menu, { cho: false }); await ngu(300);
-      const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await cham(page, home); await cham(page, modal.filter({ hasText: /^Không/ }).first()); await expect(page.locator('#tb-modal.show')).toHaveCount(0); await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first(), g);
+      const home = nhin(page, '#tb-home', '#dq-home'), modal = page.locator('#tb-modal.show button'); await ghiCham(page); await cham(page, home); const cho = await cham(page, modal.filter({ hasText: /^Không/ }).first());
+      try { await expect(page.locator('#tb-modal.show')).toHaveCount(0); } catch (e) { console.log('BANG-KHONG-DONG', g, JSON.stringify(cho), JSON.stringify(await page.evaluate(k => ({ tren: (document.elementFromPoint(k.x, k.y) || {}).outerHTML?.slice(0, 160), nut: [...document.querySelectorAll('#tb-modal button')].map(b => { const r = b.getBoundingClientRect(); return b.textContent + ':' + [r.left, r.top, r.right, r.bottom].map(Math.round); }), L: window.__cham }), cho))); throw e; } await ve(page, home, modal.filter({ hasText: /^Có, rời/ }).first(), g);
     }
     await page.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(page.loi, 'lỗi JavaScript').toEqual([]);
   } finally { await page.close(); } });

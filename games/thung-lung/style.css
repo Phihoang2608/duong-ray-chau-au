@@ -28,7 +28,7 @@ body.ingame .tb-wrap{ margin:0; padding:0; max-width:none; }
 .rw.go{ cursor:pointer; background:rgba(255,255,255,.32); box-shadow:inset 0 0 0 2px rgba(255,255,255,.9); }
 .rf{ position:relative; display:block; width:min(96cqw,140cqh); aspect-ratio:3.6/2.5; } .rf .rb{ position:absolute; left:0; bottom:0; width:100%; }
 .rf .tk{ position:absolute; width:51%; } .rf .p0{ left:2.5%; bottom:-7%; } .rf .p1{ right:2.5%; bottom:-7%; } .rf .p2{ left:24.5%; bottom:19%; }
-.rf .p2{ z-index:1; } .rf .p0,.rf .p1{ z-index:2; }
+.rf img{ pointer-events:none; } /* viền trong suốt của ảnh không được nằm chắn chữ và chỗ chạm bên cạnh */ .rf .p2{ z-index:1; } .rf .p0,.rf .p1{ z-index:2; }
 .dw{ position:absolute; right:1px; top:1px; z-index:3; display:flex; align-items:center; gap:1px; background:#fff; border:2px solid #1c6fb4; border-radius:12px; padding:0 6px 0 3px; font-size:15px; font-weight:700; color:#14609c; line-height:20px; } .dr{ width:15px; height:18px; flex:none; }
 
 /* bàn chơi */
