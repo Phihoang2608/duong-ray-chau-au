@@ -72,6 +72,8 @@ const CAN=[5,10], XPC=60;
 
 // ---------- WebGL: luoi bien dang ----------
 const cv=$('gl'), gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
+/* máy không có card đồ họa (trình duyệt vẽ WebGL bằng CPU): thời gian vẽ thật không nằm trong số đo "cham" bên dưới nên phải nhận ra từ đầu, cho pet đứng yên để ván bài không giật */
+const VEBANGCPU=!!gl&&(()=>{try{const x=gl.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'')}catch(e){return false}})();
 const VS=`#version 300 es
 in vec2 a; out vec2 uv; uniform vec4 K; uniform vec2 M; uniform vec3 V; uniform float t,chan,cao,giua,rd,dd,lop,vay,nhin,thoP,duoiP;
 uniform vec2 nk,dau,dr,hd,sq,vai; uniform vec3 bom;
@@ -128,7 +130,7 @@ const IM={};
 
 // ---------- trang thai chuyen dong ----------
 let W=1,H=1,D=1,t0=performance.now(),last=t0,chop=2.5,nhinD=0,nhin=0,ch={x:0,y:0},nhay=0,vui=0,th=null,co={v:1,vt:0},hat=[],set_=[],vong=[],rung=0,setKe=1.5;
-const goc=true;let ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
+const goc=true;let ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM||VEBANGCPU,vong1=0,chay=false;
 const fx=$('fx'),f=fx.getContext('2d'),bo=$('bong'),b=bo.getContext('2d');
 new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0)}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
