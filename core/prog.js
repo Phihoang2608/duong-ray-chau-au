@@ -657,7 +657,7 @@
 
   /* ---------- bảng rank & thành tích ---------- */
   function rankOpen(){ if(window.openRkPage){ try{ ov.classList.remove('open'); }catch(e){} return window.openRkPage(); } const g=G(), L=lvl(g.xp), T=rtier(g), s=stats(), rk=g.rk||{};
-    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính bằng sao. Thắng 1 ván với người thật là lên 1 sao, đủ 100 tinh túy là thêm 1 sao. Đủ sao thì lên hạng. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
+    const b=open(`<h3>Hành trình của bạn</h3><div class="sub">Rank chung cho cả web, tính bằng sao. Thắng người thật: lên 1 sao, đủ 100 tinh túy là thêm 1 sao. Đủ sao thì lên hạng. Cấp & EXP vẫn dùng để nhận xu và quà.</div>${cardHTML(true)}
       <div class="pj-h">Thành tích xếp hạng</div><div class="pj-ach"><div class="ic">${IC('i-trophy',28)}</div><div class="t">${rk.w||0} thắng · ${rk.l||0} thua${(rk.w||rk.l)?' · '+Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'% thắng':''}<br>Chuỗi thắng: <b style="display:inline">${rk.ws||0}</b></div></div>
       <div class="pj-h">Các bậc rank</div><div class="pj-tiers">${TIERS.map(t=>`<div class="pj-tier ${t.k>T.k?'lk':''} ${t.k===T.k?'me':''}"><img src="${ROOT}brand/rank/${t.bi}.webp" alt="">${t.name}<small>${t.k>=12?'hạng đơn':(t.k===11?'hạng đơn '+TA_STARS+' sao':PER[t.k-1]+' sao/hạng')}</small></div>`).join('')}</div>
       <div class="pj-ach" style="display:block">${rkGuideHTML()}</div>

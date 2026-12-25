@@ -33,7 +33,7 @@
   /* ---------- BẢNG LOẠI TIN ----------  [mã, nhóm, ưu tiên (nhỏ là gấp), nghỉ mấy giờ, hàm trả {t,b,i,...nút} hoặc null] */
   const LOAI=[
     /* chỉ cách lên rank */
-    ['cach','rank',5,72,c=>({t:'Lên rank dễ lắm',b:'Thắng 1 ván với người thật là lên 1 sao',i:SAO,...xem('cach','Cách lên')})],
+    ['cach','rank',5,72,c=>({t:'Lên rank dễ lắm',b:'Thắng người thật: lên 1 sao',i:SAO,...xem('cach','Cách lên')})],
     ['tinhtuy','rank',5,72,c=>({t:`Bạn có ${c.es}/100 tinh túy`,b:'Đủ 100 thì được thêm 1 sao',i:SAO,...xem('cach')})],
     ['ganday','rank',2,20,c=>c.es>=80&&{t:`Tinh túy ${c.es}/100 rồi!`,b:'Sắp được thêm 1 sao, làm ván nữa thôi',i:SAO,...choiTro(goi(c,'ca'))}],
     ['trotot','rank',4,20,c=>{ const id=goi(c,'ca'); return id&&{t:`Lên sao với ${tenTro(id)}`,b:'Thắng người thật: +1 sao và thêm tinh túy',i:SAO,...choiTro(id)}; }],
