@@ -12,11 +12,14 @@ Một hệ thống duy nhất cho mọi trang. Gộp từ nhánh `pet-vong-quay`
 | `core/xem-thu.js` | Dữ liệu giả, chỉ chạy trên `*.githack.com` |
 | `tests/pet.spec.js` | Bài thử P1 đến P11 |
 
+## Luật chọn Pet
+Lần đầu chọn 1 trong 4 con. Con đang nuôi đạt cấp `CAP_DOI` (10) mới đổi được, con mới cũng phải đạt cấp 10 mới đổi tiếp. Con cũ giữ nguyên cấp và đồ. Chưa chọn Pet mà chơi xong ván thì EXP được để dành.
+
 ## Dữ liệu: `users/{uid}.prog.pet`
 Mọi ô chỉ tăng. Số đếm chia theo từng máy rồi cộng lại, chuỗi có mốc giờ đứng đầu thì lấy chuỗi lớn hơn. Gộp hai bản bao nhiêu lần cũng ra một kết quả.
 Không dùng `delete`: web lưu bằng `set(merge)` nên khóa đã xóa vẫn còn trên máy chủ. Ghi bằng giao dịch riêng, không đi chung với xu.
 
-`x` EXP theo loài và máy · `ev` dạng tiến hóa · `un` đã mở khóa · `own` đồ · `fi`/`fo` đồ ăn nhận/dùng · `ti`/`to` vé nhận/dùng · `ci`/`co` EXP chờ nhận/dùng · `fr` ngày đã quay miễn phí · `qt` nhiệm vụ đã đổi vé · `bd` EXP trong ngày · `lv` quà cấp đã nhận · `s` lựa chọn · `h` lịch sử quay · `g` ván đã tính · `mg` máy đã chuyển dữ liệu cũ
+`x` EXP theo loài và máy · `ev` dạng tiến hóa · `own` đồ · `fi`/`fo` đồ ăn nhận/dùng · `ti`/`to` vé nhận/dùng · `ci`/`co` EXP chờ nhận/dùng · `fr` ngày đã quay miễn phí · `qt` nhiệm vụ đã đổi vé · `bd` EXP trong ngày · `lv` quà cấp đã nhận · `s` lựa chọn · `h` lịch sử quay · `g` ván đã tính · `mg` máy đã chuyển dữ liệu cũ
 
 ## Khôi phục
 - Mã trước khi gộp: tag cục bộ `truoc-gop-pet`, commit `61b721ed` cộng nhánh `bon-mau-sang`; nhánh `pet-vong-quay` giữ nguyên.

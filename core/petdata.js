@@ -21,18 +21,18 @@
   };
 
   /* ---------- LOÀI PET ----------
-     mo: 'free' hoặc số cấp cần đạt (tính theo Pet cao cấp nhất đang có).
      hinh: '3d' (core/pet3d.js) hoặc 'lop' (core/pet-hinh.js, tiến hóa 3 dạng). tien: cấp để tiến hóa. */
   const LOAI = {
-    moc:   { n: 'Mộc',         hinh: '3d',  mo: 'free', tien: [],      ten: ['Mộc'], mota: ['Quân cờ gỗ hay cười, bạn đồng hành đầu tiên.'] },
-    soi:   { n: 'Sói sấm sét', hinh: 'lop', mo: 'free', tien: [5, 10], ten: ['Tích Tắc', 'Lôi Nha', 'Thiên Lôi Lang'],
+    moc:   { n: 'Mộc',         hinh: '3d',  tien: [],      ten: ['Mộc'], mota: ['Quân cờ gỗ hay cười, bạn đồng hành đầu tiên.'] },
+    soi:   { n: 'Sói sấm sét', hinh: 'lop', tien: [5, 10], ten: ['Tích Tắc', 'Lôi Nha', 'Thiên Lôi Lang'],
              mota: ['Sói con bông xù, hay giật mình vì tia điện ở chóp đuôi.', 'Bờm mây nổi giông, mỗi bước chân kéo theo tia sét.', 'Chúa tể mây giông, vai mang giáp đồng cổ.'] },
-    rong:  { n: 'Rồng lửa',    hinh: 'lop', mo: 3,      tien: [5, 10], ten: ['Tí Than', 'Hỏa Lân', 'Xích Long Vương'],
+    rong:  { n: 'Rồng lửa',    hinh: 'lop', tien: [5, 10], ten: ['Tí Than', 'Hỏa Lân', 'Xích Long Vương'],
              mota: ['Rồng con mũm mĩm, trong ngực lúc nào cũng ấm.', 'Thân dài uốn lượn, bờm lửa cháy rực.', 'Vua rồng đỏ, gạc vàng râu dài.'] },
-    saola: { n: 'Sao la',      hinh: 'lop', mo: 5,      tien: [5, 10], ten: ['Mầm', 'Lâm Giác', 'Sơn Lâm Chúa'],
+    saola: { n: 'Sao la',      hinh: 'lop', tien: [5, 10], ten: ['Mầm', 'Lâm Giác', 'Sơn Lâm Chúa'],
              mota: ['Sao la con, sừng gỗ vừa nhú hai lá non.', 'Sừng quấn dây leo, chạy êm như gió rừng.', 'Chúa tể rừng già, sừng nở hoa.'] }
   };
-  const MAC_DINH = 'soi';   // Pet của người chưa chọn con nào
+  /* Lần đầu chọn 1 trong 4 con. Con đang nuôi phải đạt cấp này mới được đổi sang con khác (con mới cũng vậy). */
+  const CAP_DOI = 10;
 
   /* quà theo cấp cao nhất đạt được: mỗi mốc một lần cho cả tài khoản, dù nuôi nhiều Pet */
   const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-no-hoa'], 10: ['ve', 2], 12: ['it', 'g-kinh-ram'], 15: ['it', 's-sun'], 20: ['it', 's-night'] };
@@ -140,5 +140,5 @@
               : 'Thêm một lượt quay nữa.' };
   }
 
-  window.PETDATA = { MAC_DINH, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, A };
+  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, A };
 })();
