@@ -85,12 +85,12 @@
     #pbg-push input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
     #pbg-push input:checked{background:#FF8A1E}#pbg-push input:checked::after{left:21px}
     #pbg-push .note{font-size:12.5px;color:#64728F;margin:10px 0 0}
-    #pbg-pa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483100;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#fff;border:1.5px solid #DFE6F1;box-shadow:0 10px 30px rgba(29,42,74,.22);font:14px/1.3 "Be Vietnam Pro",sans-serif;color:#1D2A4A;animation:pbgpa .4s ease-out}
+    #pbg-pa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483100;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#fff;border:1.5px solid #DFE6F1;box-shadow:0 10px 30px rgba(29,42,74,.22);font:14px/1.3 "Be Vietnam Pro",sans-serif;color:#1D2A4A;animation:pbgpa .25s ease-out}
     #pbg-pa .ic{flex:none;width:40px;height:40px;border-radius:50%;background:#FFF1E2;display:flex;align-items:center;justify-content:center}
     #pbg-pa div{flex:1;min-width:0}#pbg-pa b{display:block;font:800 16px "Baloo 2",sans-serif}
     #pbg-pa button{flex:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px "Baloo 2",sans-serif;cursor:pointer}
     #pbg-pa .go{background:#FF8A1E;color:#fff;box-shadow:0 3px 0 #D96A00}#pbg-pa .no{background:none;color:#64728F;padding:8px 4px}
-    @keyframes pbgpa{from{transform:translateY(140%)}}`; document.head.appendChild(st); }
+    @keyframes pbgpa{from{opacity:0;transform:translateY(8px)}}`; document.head.appendChild(st); }
   const BELL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87510" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
   function close(){ const o=document.getElementById('pbg-push'); if(o) o.remove(); }
   function open(){ css(); close(); const o=document.createElement('div'); o.id='pbg-push'; o.innerHTML='<div class="bx"><button class="x" aria-label="Đóng">×</button><h3>'+BELL+'Thông báo</h3><div class="bd"><p>Đang kiểm tra…</p></div></div>';
