@@ -1304,7 +1304,7 @@ body.xlandphone0 .mtrainrow{display:none}
 @media(max-width:420px){#brr-ov .brr-seg img{display:none}}
 </style>
 <link rel="stylesheet" href="../../fonts/fonts.css">
-<link rel="stylesheet" href="../../core/lobby-skin.css?v=3">
+<link rel="stylesheet" href="../../core/lobby-skin.css?v=4">
 <style id="v1-light">
 .invite .cpcode{display:block;margin:8px auto 0;border:0;border-radius:12px;padding:8px 16px;background:#FF8A1E;color:#fff;font:700 14px "Be Vietnam Pro",sans-serif;box-shadow:0 3px 0 #D96A00;cursor:pointer}
 
@@ -3950,7 +3950,7 @@ function botRoomRail(){
           ${RB.map((l,i)=>`<div class="lb-bot"><i>${esc(BOT_NAMES[i])}</i><select data-bl="${i}" aria-label="Độ khó của ${esc(BOT_NAMES[i])}">${RLV.map(([v,t])=>`<option value="${v}" ${v===l?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
           </div></div></div></details>
       </div>
-      <div class="lb-foot">${window.PBGxem?PBGxem.hang():''}<button type="button" class="tbtn pri" data-go>Bắt đầu chơi</button></div></div>`;
+      <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${window.PBGxem?PBGxem.hang():''}</div><button type="button" class="tbtn pri" data-go>Bắt đầu chơi</button></div></div>`;
     { const d=ov.querySelector('.lb-more'); if(d) d.ontoggle=()=>{ botRoomRail.adv=d.open; }; }
     document.body.classList.add('lbskin');
     ov.classList.add('open');

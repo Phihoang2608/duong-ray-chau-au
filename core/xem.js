@@ -158,7 +158,7 @@ function css(){ if(document.getElementById('pbg-xem-css')) return; const s=docum
 .xem-row svg{flex:none}.xem-row span{flex:1;min-width:0}.xem-row i{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:rgba(140,130,120,.55);transition:background .15s}
 .xem-row i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}.xem-row[aria-checked=true] i{background:#2f9e57}.xem-row[aria-checked=true] i::after{transform:translateX(18px)}
 .xem-row:focus-visible{outline:2px solid #e6be73;outline-offset:2px;border-radius:8px}
-@media (orientation:landscape) and (max-height:560px){.lb-foot:has(.xem-row){display:flex;align-items:center;gap:14px}.lb-foot .xem-row{flex:1 1 0;padding:0 4px}.lb-foot .xem-row+*{flex:1 1 0}}
+@media (orientation:landscape) and (max-height:560px){.xem-row{padding:0 4px}}
 body.xem-may #tb-chat,body.xem-may [data-tool=chat]{display:none!important}
 body.xem :is(.bmhand,.mnhand,.sehand,.tshand){visibility:hidden!important;pointer-events:none!important}`; document.head.appendChild(s); }
 /* hàng công tắc ở màn hình chuẩn bị chơi với máy */
