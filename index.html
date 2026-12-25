@@ -471,13 +471,15 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .sec-head .sub{font-size:13.5px;color:var(--slate)}
 .sec-head .sub b{color:var(--ink)}
 .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.g-enter{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;border-radius:inherit;cursor:pointer;touch-action:manipulation}.g-cover .g-heart{z-index:4}.g-cover .g-tag,.g-cover .g-beta,.g-cover .g-live{pointer-events:none}
+.g-card[data-open]{cursor:pointer;touch-action:manipulation}
 .g-card{position:relative;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;transition:transform .2s cubic-bezier(.2,1,.3,1),border-color .2s,box-shadow .25s;box-shadow:0 1px 2px rgba(29,42,74,.06),0 4px 10px rgba(29,42,74,.06)}
-.g-card:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:0 2px 4px rgba(29,42,74,.08),0 10px 20px rgba(29,42,74,.1),0 24px 40px rgba(255,138,30,.18),0 0 0 1px rgba(255,138,30,.18)}
+@media (hover:hover) and (pointer:fine){.g-card:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:0 2px 4px rgba(29,42,74,.08),0 10px 20px rgba(29,42,74,.1),0 24px 40px rgba(255,138,30,.18),0 0 0 1px rgba(255,138,30,.18)}}
 .g-card:active{transform:translateY(-1px);box-shadow:0 1px 2px rgba(29,42,74,.08),0 6px 14px rgba(29,42,74,.14)}
 .g-card.soon{opacity:.7}
 .g-cover{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:var(--line);cursor:pointer}
 .g-cover img,.g-cover video,.g-cover svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.g-card:hover .g-cover img,.g-card:hover .g-cover video{transform:scale(1.04)}
+@media (hover:hover) and (pointer:fine){.g-card:hover .g-cover img,.g-card:hover .g-cover video{transform:scale(1.04)}}
 .g-play-fab{display:none}
 .g-tag{position:absolute;right:8px;bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(29,42,74,.82);color:#fff;font-size:12px;font-weight:600}
 .g-rule{position:absolute;left:8px;top:8px;height:28px;padding:0 11px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:600;z-index:3}
@@ -493,7 +495,8 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .g-heart{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--slate);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
 .g-heart.on{color:#F43F5E}
 .g-body{padding:10px 4px 2px;display:flex;flex-direction:column;flex:1}
-.g-body h3{margin:0 0 2px;font-size:19px;line-height:1.2;cursor:pointer}
+/* cả phần chữ của thẻ là một liên kết thật: WebKit không tạo click cho thẻ div/h3 thường khi sự kiện gắn ở document */
+.g-name{color:inherit;text-decoration:none;touch-action:manipulation}.g-body{position:relative}.g-name::after{content:"";position:absolute;inset:0;z-index:0}.g-body .g-acts,.g-body .g-foot{position:relative;z-index:1}.g-name:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.g-body h3{margin:0 0 2px;font-size:19px;line-height:1.2;cursor:pointer}
 .g-body p{margin:0 0 10px;font-size:13.5px;color:var(--slate);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .g-acts{display:flex;gap:6px;margin-top:auto;padding-bottom:4px}.g-acts .g-act.pri{flex:1}
 .g-act{min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2;transition:border-color .15s,color .15s}
@@ -2076,12 +2079,12 @@ function card(g,isFav){
   if(bt) g=Object.assign({},g,{_beta:1});
   return `<div class="g-card ${g.ready?'':'soon'}" data-gid="${g.id}" ${g.ready?`data-open="${g.id}"`:'data-soon="1"'}>
       <div class="g-cover">
-        ${cardThumb(g)}
+        ${cardThumb(g)}${g.ready?`<button type="button" class="g-enter" aria-label="Vào ${esc(g.title)}"></button>`:''}
         ${g._beta?'<span class="g-beta">BETA</span>':''}<span class="g-tag">${g.ready?g.players+' người':'Sắp ra mắt'}</span>
         ${g.ready?`<button class="g-heart ${isFav?'on':''}" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}" title="${isFav?'Bỏ yêu thích':'Thêm vào yêu thích'}">${isFav?'♥':'♡'}</button>`:''}
       </div>
       <div class="g-body">
-        <h3>${esc(g.title)}</h3>
+        <h3>${g.ready?`<a class="g-name" href="${gameUrl(g.id)}">${esc(g.title)}</a>`:esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
         ${g.ready?`<div class="g-acts"><button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
@@ -2099,9 +2102,10 @@ function gMenuOpen(btn){
   m.hidden=false; btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   let x=Math.min(innerWidth-w-8,Math.max(8,r.right-w)), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
-  m.style.left=x+'px'; m.style.top=y+'px'; gMenuAt=Date.now(); const f=m.querySelector('[role=menuitem]'); if(f) f.focus({preventScroll:true});
+  m.style.left=x+'px'; m.style.top=y+'px'; gMenuY=r.top; gMenuW=innerWidth; const f=m.querySelector('[role=menuitem]'); if(f) f.focus({preventScroll:true});
 }
-let gMenuAt=0; addEventListener('scroll',()=>{ if(Date.now()-gMenuAt>400) gMenuClose(); },{passive:true}); addEventListener('resize',gMenuClose);
+/* Safari trên iPhone tự ẩn/hiện thanh địa chỉ (bắn 'resize') và trang tự nhích vài điểm khi ảnh tải xong: menu vừa mở không được tắt vì chuyện đó. Chỉ tắt khi người dùng cuộn đi thật hoặc xoay máy. */
+let gMenuY=0, gMenuW=0; addEventListener('scroll',()=>{ const b=document.querySelector('.g-more[aria-expanded="true"]'); if(b&&Math.abs(b.getBoundingClientRect().top-gMenuY)>60) gMenuClose(); },{passive:true}); addEventListener('resize',()=>{ if(innerWidth!==gMenuW) gMenuClose(); });
 document.addEventListener('keydown',e=>{ const m=document.getElementById('gMenu'); if(!m||m.hidden) return;
   if(e.key==='Escape'){ const b=document.querySelector('.g-more[aria-expanded="true"]'); gMenuClose(); if(b) b.focus(); }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const L=[...m.querySelectorAll('[role=menuitem]')]; const i=L.indexOf(document.activeElement); L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus(); } });
@@ -2144,7 +2148,9 @@ function renderGames(q=''){
   try{ drawLive(); }catch(e){}
 }
 
+let OG_AT=0; addEventListener('pageshow',()=>{ OG_AT=0; });
 function openGame(id,act){
+  /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu */ if(Date.now()-OG_AT<1500) return; if(act!=='rules') OG_AT=Date.now();
   noteRecent(id); ensureName();
   if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
   location.href=gameUrl(id)+(act?'#go-'+act:'');
@@ -2167,7 +2173,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-do]');
   if(d){ e.preventDefault(); openGame(d.dataset.g,d.dataset.do); return; }
   const o=e.target.closest('[data-open]');
-  if(o){ openGame(o.dataset.open); return; }
+  if(o){ if(e.target.closest('.g-name')){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); } openGame(o.dataset.open); return; }
   const a=e.target.closest('[data-go]');
   if(a){ noteRecent(a.dataset.go); ensureName(); }
 });
@@ -2320,7 +2326,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=41"></script>
+<script src="core/account.js?v=43"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
@@ -2339,7 +2345,9 @@ setTimeout(glLive,1500);
     return null; };
   document.addEventListener('click',e=>{ const t=isPlay(e.target); if(!t) return; const p=P(); if(!p||p.user) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    p.need(()=>{ if(t.tagName==='A'&&t.href) location.href=t.href; else t.click(); });
+    /* nhớ ĐÍCH ĐẾN chứ không nhớ cái nút: đăng nhập xong danh sách game được vẽ lại, nút cũ không còn trên trang */
+    const act=t.closest('[data-do]'), cd=t.closest('[data-open]'), gid=act?act.dataset.g:cd&&cd.dataset.open;
+    p.need(()=>{ if(gid) openGame(gid,act&&act.dataset.do); else if(t.tagName==='A'&&t.href) location.href=t.href; else if(t.isConnected) t.click(); });
   },true);
   const jf=document.getElementById('joinForm');
   if(jf) jf.addEventListener('submit',e=>{ const p=P(); if(!p||p.user) return; e.preventDefault(); e.stopImmediatePropagation(); p.need(()=>jf.requestSubmit()); },true);
@@ -2431,7 +2439,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   function renderVideo(){
     const box=document.getElementById('videoList'); if(!box) return;
     if(box.dataset.r==='1') return;
-    const VID=['da-quy','dao-khai-hoang','lat-7']; // game có video hướng dẫn
+    const VID=['da-quy','dao-khai-hoang','lat-7','bang','tien-len','bau-cua','phom','xi-dach','bien-muoi']; // game có video hướng dẫn
     const GS=(window.GAMES||[]);
     const list=VID.map(id=>GS.find(g=>g.id===id)).filter(Boolean);
     box.innerHTML=list.map(g=>'<a class="lu-card" href="games/'+g.id+'/luat.html#video-huong-dan"><img src="games/'+g.id+'/assets/art.jpg" alt="'+g.title+'" loading="lazy" onerror="this.src=\'games/'+g.id+'/assets/cover.jpg\'"><div class="lu-tx"><b>'+g.title+'</b><small>▶ Xem video hướng dẫn</small></div></a>').join('');

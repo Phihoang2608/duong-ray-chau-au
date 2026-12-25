@@ -11,11 +11,14 @@ KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (heade
 
 **DESKTOP CHƯA TOÀN MÀN HÌNH (BẮT BUỘC MỌI GAME):** cửa sổ trình duyệt bình thường (có thanh địa chỉ + tab) là tiêu chuẩn, fullscreen chỉ là tùy chọn. Bố cục phải vừa theo cả RỘNG lẫn CAO: dùng `100dvh`/`visualViewport` (không `100vh` cứng); khi chiều cao thấp thì thu nhỏ bàn + khoảng trống để không tràn/đè/che thanh thông báo. Thanh thông báo có hàng riêng, không bị bài/animation che; KHÔNG ép fullscreen, KHÔNG dùng z-index/overflow để giấu lỗi. Bàn oval chung (`core/oval.js`) có `fitH()` tự co khu chơi theo chiều cao. Sau MỌI lần sửa: kiểm thử viewport desktop thấp (500/600/650/700/768px), resize, bật/tắt fullscreen; sửa component/CSS dùng chung phải kiểm hồi quy TẤT CẢ game chịu ảnh hưởng; chụp ảnh cửa sổ bình thường và fullscreen. Thiếu kiểm thử thật thì ghi CHƯA KIỂM THỬ, không báo hoàn thành chỉ vì fullscreen không lỗi. Xem Skill mục 7.
 
+## BẮT BUỘC: Bảo vệ đăng nhập, cảm ứng, tự phục hồi
+MỌI lần sửa repo này, kể cả chỉ đổi màu hay sửa một game, PHẢI áp dụng thêm skill **`1vanbg-auth-recovery`** (`.claude/skills/1vanbg-auth-recovery/SKILL.md`): không làm mất phiên đăng nhập, không lớp che chặn chạm trên iPhone, không màn chờ vô tận, không ghi đè hay ghi nhầm dữ liệu người chơi. Phi không cần nhắc lại. Skill này đi kèm bài thử chạy được trong `tests/`; GitHub Actions `kiem-thu.yml` tự chạy khi đẩy mã. Không phát hành khi job KẾT LUẬN chưa xanh, không bỏ qua hay nới bài thử để cho đạt.
+
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Tên + avatar người chơi máy dùng CHUNG ở `core/bots.js` (`window.PBGbot`): 12 cung hoàng đạo, ảnh cố định trong `core/img/zodiac/*.webp`, nhãn BOT nhỏ, xáo ngẫu nhiên mỗi phòng và không trùng. Không đặt tên máy riêng trong từng game, không thêm chữ "Máy" trước tên.
 - Mỗi game ở `games/<id>/` (index.html, game.js, ui.js, art.js, style.css, luat.html, assets/). Khung chung ở `core/` (table.js, room.js, account.js, prog.js, …) — sửa `core/*` ảnh hưởng mọi game, phải thử nhiều game.
-- Sau khi sửa: tăng `const V` trong `sw.js` (+1), `git pull --rebase origin main`, rồi `git push origin main` và `git push -f origin main:gh-pages`.
+- Sau khi sửa: tăng `const V` trong `sw.js` (+1), `git pull --rebase origin main`, đẩy lên một NHÁNH và đợi `kiem-thu.yml` xanh, rồi mới `git push origin main` và `git push -f origin main:gh-pages`. Lưu ý: web đang phát thẳng từ nhánh `main`, đẩy lên `main` là người chơi thấy ngay. Nếu Phi đã đổi Settings > Pages > Source sang "GitHub Actions" thì job "phát hành khi bài thử đạt" mới là chỗ đưa bản lên web, chờ job đó xanh.
 - Online qua Firebase (Auth/Firestore) + MQTT. KHÔNG làm mất dữ liệu tài khoản/xu/rank/bạn bè; không đổi công thức rank/tiền/nhiệm vụ trừ khi được yêu cầu; đổi security rules phải hỏi chủ web.
 - Thử: `python3 -m http.server 8790` + Playwright (Chrome `/usr/bin/google-chrome`, chặn `**/firebasejs/**`, `localStorage 'pbg-skip'='1'`, MQTT giả qua BroadcastChannel). Chụp ảnh cả điện thoại dọc/ngang lẫn PC.
 

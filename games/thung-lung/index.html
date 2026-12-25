@@ -53,6 +53,14 @@
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/table.js?v=20261224room"></script>
 <script src="../../core/autosfx.js?v=1"></script>
+<script type="importmap">
+{"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
+</script>
+<script type="module">
+/* Bàn chơi 3D — nạp riêng, hỏng hay máy không chạy được WebGL thì giao diện tự dùng bản 2D */
+import('./three3d.js?v=1').then(m=>{ if(m && m.supported && m.supported()){ window.TL3D=m; window.dispatchEvent(new Event('tl3d-ready')); } })
+  .catch(e=>{ console.warn('Không nạp được bàn 3D, dùng bản 2D:', e); });
+</script>
 <script src="game.js?v=2f"></script>
 <script src="art.js?v=2f"></script>
 <script src="ui.js?v=2f"></script>

@@ -1836,7 +1836,9 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
      if(!list.hidden){close();trigger.focus({preventScroll:true})}
      else if(id('tb-modal')?.classList.contains('dq-leave'))id('tb-mbox').querySelector('button:not(.pri)')?.click();
    });
-   new MutationObserver(()=>{close();homeLabel()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+   /* chỉ đóng menu khi vào hoặc ra ván; lớp khác của body đổi liên tục, đóng theo là vừa chạm mở xong menu lại tắt */
+   let trongVan=document.body.classList.contains('ingame');
+   new MutationObserver(()=>{const v=document.body.classList.contains('ingame');if(v!==trongVan){trongVan=v;close()}homeLabel()}).observe(document.body,{attributes:true,attributeFilter:['class']});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();

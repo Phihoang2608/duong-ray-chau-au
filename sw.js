@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 508;
+const V = 518;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -67,7 +67,9 @@ function codeFirst(e, r) {
       return res;
     }).catch(() => null);
     if (cached) { e.waitUntil(net); return cached; }
-    return net.then(res => res || (nav ? caches.match('./index.html').then(i => i || offline()) : Response.error()));
+    /* mất mạng mà trang này chưa lưu: báo mất mạng, KHÔNG trả trang chủ ở địa chỉ của game (mọi file sẽ sai đường dẫn, bấm gì cũng không chạy) */
+    const home = target.url === self.registration.scope;
+    return net.then(res => res || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error()));
   });
 }
 
