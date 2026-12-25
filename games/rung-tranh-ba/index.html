@@ -688,7 +688,7 @@ function brawlStep(dt){
   }
 }
 let hitstop = 0;
-function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); } catch (e){}
+function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); sfx('brawl'); if ((hitsA | 0) + (hitsD | 0) >= 3) sfx('war'); } catch (e){}
   hitstop = .11;
   const c = CL[cid], q0 = frontPos(cid), x = q0.x, z = q0.z, y = GY + 1.2;
   burst(x, y, z, 0xffe9a0, 34, 6.5, 4, .6); burst(x, y, z, 0xffffff, 14, 4, 5, .45);
@@ -1146,7 +1146,7 @@ function vBuild(cid, i, type, fac){
   const p = g.position; g.userData.len = true; setSlotMark(cid, i, true); burst(p.x, GY + .3, p.z + 1.4, 0xd8c79a, 10, 2.0, 1.0, .7);
   tweens.push({obj: g, s: g.scale.clone(), t: 0, dur: 1.05, kind: 'dung', onDone: () => { g.userData.len = false; if (vis.s[cid][i] === g) setSlotMark(cid, i, false); burst(p.x, GY + .25, p.z + 1.5, 0xe2d3ab, 14, 2.6, 1.0, .75); }});
 }
-function vRemoveBuilding(cid, i){
+function vRemoveBuilding(cid, i){ try { sfx('crash'); sfx('boom'); } catch (_){}
   const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); if (g) shrinkOut(g, () => scene.remove(g));
 }
 function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; dropIn(g); hornSound(); }
@@ -1244,7 +1244,7 @@ function logIcon(t){
   if (/Xây|xây|dựng/.test(t)) return '🏠'; if (/Tuyển|tuyển/.test(t)) return '🪖'; if (/di chuyển|Di chuyển|đi từ|chuyển/.test(t)) return '👣';
   if (/Chế tạo|chế tạo/.test(t)) return '🔨'; if (/Sắc Lệnh|sắc lệnh/.test(t)) return '📜'; if (/Nổi dậy|nổi dậy|Ủng hộ|ủng hộ|đồng cảm/.test(t)) return '✊'; return '•';
 }
-function log(t){ try { if (/Xây|xây/.test(t) && /dựng|xây/i.test(t)) sfx('build'); else if (/Tuyển|tuyển quân/.test(t)) sfx('recruit'); else if (/ghi \d+ điểm|\+\d+ điểm/.test(t)) sfx('score'); } catch (e){} const d = document.createElement('div'); d.textContent = logIcon(t) + ' ' + t; const L = document.getElementById('log'); L.appendChild(d); L.scrollTop = L.scrollHeight; }
+function log(t){ try { if (/Hỗn loạn/.test(t)) sfx('chaos'); else if (/Nổi dậy/.test(t)) sfx('rise'); else if (/phế tích/.test(t)) sfx('ruin'); else if (/Hoàn thành nhiệm vụ/.test(t)) sfx('questok'); else if (/Xưởng cưa sinh gỗ/.test(t)) sfx('saw'); else if (/chế tạo/.test(t)) sfx('craft'); else if (/Nghỉ trong rừng|🏥/.test(t)) sfx('fix'); else if (/giúp /.test(t) && /🤝/.test(t)) sfx('loot'); else if (/chặn đường/.test(t)) sfx('draw'); else if (/Phẫn nộ/.test(t)) sfx('drum'); else if (/Chim dựng tổ/.test(t)) sfx('wing'); else if (/Ván mới/.test(t)) { sfx('shuf'); sfx('horn'); } else if (/Xây|xây/.test(t) && /dựng|xây/i.test(t)) sfx('build'); else if (/Tuyển|tuyển quân/.test(t)) sfx('recruit'); else if (/ghi \d+ điểm|\+\d+ điểm/.test(t)) sfx('score'); } catch (e){} const d = document.createElement('div'); d.textContent = logIcon(t) + ' ' + t; const L = document.getElementById('log'); L.appendChild(d); L.scrollTop = L.scrollHeight; }
 const count = (cid, f, t) => S.cl[cid].slots.filter(s => s && s.fac === f && (!t || s.type === t)).length;
 const totalB = (f, t) => S.cl.reduce((n, _, i) => n + count(i, f, t), 0);
 const warriors = (cid, f) => f === 'vag' ? (S.vag.at === cid ? vSwords() : 0) : S.cl[cid].w[f];
@@ -1679,7 +1679,7 @@ function after(){
 }
 function finish(w, why){
   if (S.coal && S.coal === w && S.dom.vag) why += ' Lãng khách (đồng minh) cũng thắng.';
-  S.over = true; refresh(); try { sfx(w && !S.ai[w] ? 'win' : 'lose'); } catch (e){}
+  S.over = true; refresh(); try { sfx(w && !S.ai[w] ? 'win' : 'lose'); if (w && !S.ai[w]) sfx('cheer'); } catch (e){}
   { const oi = document.getElementById('overI'); if (w && IMG.ch[w]){ oi.src = IMG.ch[w]; oi.style.display = 'inline-block'; } else oi.style.display = 'none'; }
   document.getElementById('overT').textContent = w ? `${FAC[w].name} thắng!` : 'Hòa!';
   document.getElementById('overP').innerHTML = `<span class="ly">${why}</span><span class="xh">${S.order.slice().sort((a, b) => (b === w) - (a === w) || S.vp[b] - S.vp[a]).map(f => `<span style="--c:${FAC[f].css}"${f === w ? ' class="nh"' : ''}><img src="${IMG.av[f]}" alt=""><b>${S.vp[f]}</b><small>${FAC[f].short}</small></span>`).join('')}</span>`;
@@ -2026,7 +2026,7 @@ const VS = {el: null, xong: 0, hen: 0,
     VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai')}${ben(e, 'phai')}<div class="xx"></div><i class="vs">VS</i>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
     const hi = Math.max(d1, d2), lo = Math.min(d1, d2), a = i.guer ? lo : hi, b = i.guer ? hi : lo, x = VS.el.querySelector('.xx'); try { sfx('turn'); } catch (_){}
     VS.xong = performance.now() + 2150;
-    setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('dice'); } catch (_){} try { const D = d12Init(); x.append(D.cv); d12Roll([a, b]); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 420);
+    setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('shake'); setTimeout(() => sfx('dice'), 260); } catch (_){} try { const D = d12Init(); x.append(D.cv); d12Roll([a, b]); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 420);
     setTimeout(() => VS.veLa(), 1700);
     VS.hen = setTimeout(() => VS.dong(), 20000);
   },
@@ -2406,7 +2406,7 @@ function nburst(t, d, fq, v, type){
 function auInit(){
   if (AU.ac){ if (AU.ac.state === 'suspended') AU.ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  const ac = AU.ac = window.__ac = new AC(); AU.mg = ac.createGain(); AU.mg.gain.value = AU.on ? 1 : 0; AU.mg.connect(ac.destination);
+  const ac = AU.ac = window.__ac = new AC(); setTimeout(sfxLoad, 0); AU.mg = ac.createGain(); AU.mg.gain.value = AU.on ? 1 : 0; AU.mg.connect(ac.destination);
   AU.mus = ac.createGain(); AU.mus.gain.value = .38; AU.mus.connect(AU.mg); AU.sf = ac.createGain(); AU.sf.gain.value = .75; AU.sf.connect(AU.mg); AU.nb = noiseBuf(2);
   const dl = ac.createDelay(1); dl.delayTime.value = .42; const fb = ac.createGain(); fb.gain.value = .35; dl.connect(fb); fb.connect(dl); AU.dl = dl; dl.connect(AU.mus);
   const ws = ac.createBufferSource(); ws.buffer = AU.nb; ws.loop = true; const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 520; wf.Q.value = .7; const wg = ac.createGain(); wg.gain.value = .05;
@@ -2416,7 +2416,7 @@ function auInit(){
 }
 const CHORDS = [[45, 52, 57, 60], [41, 48, 53, 57], [48, 55, 60, 64], [43, 50, 55, 59]], PENT = [69, 72, 74, 76, 79, 81];
 function musicTick(){
-  const ac = AU.ac; if (!ac || ac.state !== 'running') return; const ct = ac.currentTime;
+  const ac = AU.ac; if (!ac || ac.state !== 'running') return; if (AU.musFile) return; const ct = ac.currentTime;
   while (AU.nextChord < ct + 1.5){
     const t = AU.nextChord, ch = CHORDS[AU.chord % 4];
     ch.forEach((n, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = NF(n); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .05 : .09, t + 2.2); g.gain.linearRampToValueAtTime(.0001, t + 8.4); o.connect(g); g.connect(AU.mus); o.start(t); o.stop(t + 8.6); });
@@ -2428,8 +2428,16 @@ function musicTick(){
     AU.nextPluck += .8 + Math.random() * 1.8;
   }
 }
+/* âm thanh thật (ElevenLabs): file mp3 nạp lười, lỗi thì dùng âm tự tạo bên dưới */
+const SFXF = {ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', hit: 'kiem-cham', dice: 'xuc-xac-lan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'chim-hon-loan', saw: 'xuong-cua', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac'}, SFXV = {step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9}, SFXB = {};
+function sfxLoad(){ if (!AU.ac) return; Object.keys(SFXF).forEach(k => { if (SFXB[k] !== undefined) return; SFXB[k] = null; fetch('am-thanh/' + SFXF[k] + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AU.ac.decodeAudioData(b, ok, no))).then(d => { SFXB[k] = d; }).catch(() => { SFXB[k] = null; }); }); }
+function musStart(){ if (AU.mf) return; AU.mf = 1; try { const a = new Audio('am-thanh/nhac-nen.mp3'); a.loop = true; a.crossOrigin = 'anonymous'; a.addEventListener('canplaythrough', () => { try { const n = AU.ac.createMediaElementSource(a), g = AU.ac.createGain(); g.gain.value = .55; n.connect(g); g.connect(AU.mus); AU.musFile = true; a.play().catch(() => {}); } catch (_){} }, {once: true}); a.addEventListener('error', () => { AU.musFile = false; }); a.load(); } catch (_){} }
+function ambStart(){ if (AU.amb || !SFXB.ambient) return; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = SFXB.ambient; s.loop = true; g.gain.value = .13; s.connect(g); g.connect(AU.mus); s.start(); AU.amb = s; }
+function sfxFile(k){ const b = SFXB[k]; if (!b) return false; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = b; g.gain.value = SFXV[k] || 1; s.connect(g); g.connect(AU.sf); s.start(); return true; }
 function sfx(k){
   const ac = AU.ac; if (!ac || !AU.on) return; const t = ac.currentTime;
+  try { ambStart(); musStart(); } catch (_){}
+  if (sfxFile(k)) return;
   if (k === 'click') tone(880, t, .09, 'triangle', .12, AU.sf, 620);
   else if (k === 'start'){ [60, 64, 67, 72].forEach((n, i) => tone(NF(n), t + i * .11, .7, 'triangle', .16)); }
   else if (k === 'build'){ nburst(t, .18, 500, .5); tone(120, t, .25, 'sine', .4, AU.sf, 60); [72, 76, 79].forEach((n, i) => tone(NF(n), t + .15 + i * .08, .5, 'triangle', .1)); }
@@ -3028,7 +3036,7 @@ function fanHand(){ const el = document.getElementById('hand'); const cs = [...e
 function handHTML(){
   const vf = viewF(), n0 = vf && S.hand[vf] ? S.hand[vf].length : 0, prev = window.__hn;
   handHTML0(); fanHand();
-  if (vf && prev && prev.f === vf && prev.g === S.gid && n0 > prev.n){ const cs = [...document.querySelectorAll('#hand .hc .cd')]; cs.slice(prev.n).forEach((c, i) => { c.classList.add('gain'); c.style.animationDelay = (i * .15) + 's'; try { sfx('recruit'); } catch (e){} }); }
+  if (vf && prev && prev.f === vf && prev.g === S.gid && n0 > prev.n){ const cs = [...document.querySelectorAll('#hand .hc .cd')]; cs.slice(prev.n).forEach((c, i) => { c.classList.add('gain'); c.style.animationDelay = (i * .15) + 's'; try { sfx('deal'); } catch (e){} }); }
   window.__hn = {f: vf, n: n0, g: S.gid};
   tabUpd();
 }

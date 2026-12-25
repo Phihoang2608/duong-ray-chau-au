@@ -33,6 +33,8 @@ const CNUI=(()=>{
     if (p<=CN_GATE) return PATH[CN.abs(q,p)]; return HOME[q](CN.step(p)); }
   /* đặt ngựa bằng transform theo đơn vị ô (--u, tính bằng px) để trình duyệt chỉ vẽ lại, không phải dàn trang */
   function place(e,x,y){ e.style.transform=`translate(calc(var(--u) * ${(x+.5).toFixed(3)}),calc(var(--u) * ${(y+.5).toFixed(3)})) translate(-50%,-56%)`; e.style.zIndex=10+Math.round(y*2); }
+  /* tiếng ngựa thật (assets/sfx/ngua-*.mp3), ai đi cũng nghe như nhau; file chưa tải xong thì dùng tiếng cũ */
+  const keu=(n,vol,cu)=>{ try{ if(SFX.sig&&SFX.sig('ngua-'+n,{vol})) return true; }catch(_){} try{ cu&&cu(); }catch(_){} return false; };
   function rattle(ms){ try{ const sgd=SFX.sig&&SFX.sig('dice-cup',{vol:.7}); const hit=(v,f)=>{ if(sgd) return; if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:Math.max(300,f-900),q:2.2}); else SFX.clack(2); }; let t=0, g=55;
       while(t<ms-260){ const tt=t; setTimeout(()=>hit(.22+Math.random()*.2,2200+Math.random()*2200),tt); t+=g+Math.random()*45; g*=1.07; }
       [0,110,190].forEach((d,k)=>setTimeout(()=>hit(.5-k*.14,1500-k*250),ms-240+d)); }catch(e){} }
@@ -69,10 +71,10 @@ const CNUI=(()=>{
     clearInterval(walkT); walk={s:L.seat,h:L.h,kick:L.kick,seq:L.seq}; let i=0;
     const step=()=>{ const T=window.__S; if(!walk||!T||!T.last||T.last.seq!==walk.seq){ clearInterval(walkT); walk=null; return; }
       if(i>=path.length){ clearInterval(walkT); const w=walk; walk=null; if(w.kick){ disp[w.kick.s][w.kick.h]=-1; kickHide={s:w.kick.s,h:w.kick.h,until:Date.now()+CN_KICK_MS-130}; }
-        render(T,Table.API.me(),Table.API); if(w.kick) kickFx(T,Table.API.me(),Table.API); if(CN.step(T.last.to)>=3&&CN.step(T.last.from)<3) SFX.ding&&SFX.ding(); return; }
+        render(T,Table.API.me(),Table.API); if(w.kick) kickFx(T,Table.API.me(),Table.API); if(CN.step(T.last.to)>0&&!T.over) keu('chuong',.7,()=>SFX.ding&&SFX.ding()); return; }
       const p=path[i++]; disp[walk.s][walk.h]=p; const e=hEl(walk.s,walk.h), c=xy(T,walk.s,walk.h,p);
       if(e){ e.classList.remove('yard'); place(e,c[0],c[1]); e.style.zIndex=90; e.classList.add('walk'); hop(e); }
-      try{ SFX.tone?SFX.tone(520+((i*37)%120),.05,{type:'triangle',vol:.16}):SFX.pop(); }catch(_){} };
+      if(L.from<0) keu('hi',.6,()=>SFX.pop()); else keu('buoc',i%2?.5:.38,()=>SFX.tone?SFX.tone(520+((i*37)%120),.05,{type:'triangle',vol:.16}):SFX.pop()); };
     step(); walkT=setInterval(step,CN_STEP_MS); }
   function build(){
     document.getElementById('tb-game').innerHTML='<div class="ov-stage cn" id="cn">'+defs()+'<div id="cn-main"><div class="cn-pls"></div><div class="cn-wood"><div class="cn-board nt"><div class="cn-cells"></div><div class="cn-mid"></div><div class="cn-pvs"></div><div class="cn-hs"></div></div></div><div class="ov-ctrl cn-ctl"></div></div><div id="cn-dice" class="cn-roll"></div><div id="cn-fx"></div><div id="cn-hurt"></div></div>';
@@ -146,7 +148,7 @@ const CNUI=(()=>{
     first=false;
     clearTimeout(autoT); if (my&&S.phase==='move'&&S.moves.length===1) autoT=setTimeout(()=>{ const T=window.__S; if(T&&!T.over&&T.turn===ME&&T.phase==='move'&&T.seq===S.seq) api.act({t:'move',h:T.moves[0][0],d:T.moves[0][1]}); },Math.max(900,S.rollUntil-api.now()+900));
     if (S.over && !lastOver){ lastOver=true; const hien=f=>{ if(!window.__S||window.__S.seq!==S.seq) return; walk?setTimeout(()=>hien(f),150):f(); };   /* máy chậm: đợi ngựa bước xong mới hiện bảng thắng */
-      setTimeout(()=>hien(()=>api.modal(S.winner===ME?'Bạn thắng!':api.esc(S.seats[S.winner].name)+' thắng!',`<p>${api.esc(S.note)}</p><table class="rt"><tr><th>Người chơi</th><th>Ngựa về đích</th><th>Số ván thắng</th></tr>${S.seats.map((p,i)=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(p.name,i)} ${api.esc(p.name)}</td><td>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4</td><td>${S.scores[i]}</td></tr>`).join('')}</table>`,[{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp',pri:1,f:()=>api.rematch()},{t:'Xem bàn'}])),900+(S.last&&S.last.k==='move'?(S.last.from<0?1:S.last.to-S.last.from)*CN_STEP_MS:0)); if(S.winner===ME){ SFX.fanfare(); FX.rain(4); } else SFX.chime(); }
+      setTimeout(()=>hien(()=>api.modal(S.winner===ME?'Bạn thắng!':api.esc(S.seats[S.winner].name)+' thắng!',`<p>${api.esc(S.note)}</p><table class="rt"><tr><th>Người chơi</th><th>Ngựa về đích</th><th>Số ván thắng</th></tr>${S.seats.map((p,i)=>`<tr class="${i===S.winner?'w':''}"><td>${api.avatar(p.name,i)} ${api.esc(p.name)}</td><td>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4</td><td>${S.scores[i]}</td></tr>`).join('')}</table>`,[{t:api.mode()==='client'?'Chờ ván mới':'Chơi ván tiếp',pri:1,f:()=>api.rematch()},{t:'Xem bàn'}])),900+(S.last&&S.last.k==='move'?(S.last.from<0?1:S.last.to-S.last.from)*CN_STEP_MS:0)); if(S.winner===ME){ keu('thang',.8,()=>SFX.fanfare()); FX.rain(4); } else SFX.chime(); }
     if (!S.over) lastOver=false;
   }
   /* hiệu ứng đá ngựa: nổ tại ô, ngựa bị đá bay về chuồng, băng chữ; mình đá thì pháo giấy, mình bị đá thì chớp đỏ + rung */
@@ -161,7 +163,7 @@ const CNUI=(()=>{
     const fly=fx.querySelector('.cn-fly'), mx=(A[0]+B[0])/2, my=Math.min(A[1],B[1])-22;
     try{ fly.animate([{left:A[0]+'%',top:A[1]+'%',transform:'translate(-50%,-56%) rotate(0) scale(1)'},{left:mx+'%',top:my+'%',transform:'translate(-50%,-56%) rotate(200deg) scale(1.5)',offset:.5},{left:B[0]+'%',top:B[1]+'%',transform:'translate(-50%,-56%) rotate(360deg) scale(1)'}],{duration:CN_KICK_MS-150,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
     b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500);
-    try{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:90,q:1}); SFX.rumble&&SFX.rumble(); }catch(e){}
+    keu('da',.85,()=>{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:90,q:1}); SFX.rumble&&SFX.rumble(); });
     if (mine){ setTimeout(()=>{ try{ SFX.reward&&SFX.reward(); }catch(e){} },250); try{ FX.confetti(rb.left+rb.width*A[0]/100, rb.top+rb.height*A[1]/100, 90); }catch(e){} }
     else if (hurt){ const h=document.getElementById('cn-hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); try{ navigator.vibrate&&navigator.vibrate([90,50,140]); }catch(e){} setTimeout(()=>{ try{ (SFX.lose||SFX.error||SFX.chime)(); }catch(e){} },300); }
     clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },1700);
