@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=7">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=8">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -1315,10 +1315,10 @@ const draw = (f, n) => { let g = 0; for (let i = 0; i < n; i++) if (drawCard(f))
 function discardAt(f, i){ const c = S.hand[f].splice(i, 1)[0]; boLa(c); return c; }
 const cardMatch = (card, suit) => csuit(card) === suit || csuit(card) === 'bird';
 const handIdx = (f, suit) => { let bi = -1, bv = 1e9; S.hand[f].forEach((c, i) => { if (csuit(c) !== suit && csuit(c) !== 'bird') return; const v = junkVal(c) + (csuit(c) === 'bird' ? 20 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
-function drawBonus(f){
-  if (f === 'cat'){ const k = totalB('cat', 'recruiter'); return (k >= 3 ? 1 : 0) + (k >= 5 ? 1 : 0); }
-  if (f === 'bird'){ const k = totalB('bird', 'roost'); return (k >= 3 ? 1 : 0) + (k >= 6 ? 1 : 0); }
-  if (f === 'wood') return Object.keys(S.sup.wood).filter(k => k.startsWith('base_') && S.sup.wood[k] < 1).length;
+function drawBonus(f, them){                       // them: đếm như đã xây thêm 1 công trình loại này, để bảng phe báo trước phần thưởng
+  if (f === 'cat'){ const k = totalB('cat', 'recruiter') + (them === 'recruiter' ? 1 : 0); return (k >= 3 ? 1 : 0) + (k >= 5 ? 1 : 0); }
+  if (f === 'bird'){ const k = totalB('bird', 'roost') + (them === 'roost' ? 1 : 0); return (k >= 3 ? 1 : 0) + (k >= 6 ? 1 : 0); }
+  if (f === 'wood') return Object.keys(S.sup.wood).filter(k => k.startsWith('base_') && S.sup.wood[k] < 1).length + (them === 'base' ? 1 : 0);
   return S.vag.items.filter(i => i.k === 'coin' && i.st === 'r').length;
 }
 /* hộp hỏi (có/không) và chọn lá bài từ tay */
@@ -2896,6 +2896,16 @@ const DKSPEC = {
 };
 /* việc trò chơi tự làm, không có nút: [hình, chữ] */
 const TULAM = {cat: {morning: [['wood', 'Xưởng cưa ra gỗ']], evening: [['bai', 'Rút bài, giữ 5 lá']]}, bird: {evening: [['roost', 'Tổ cho điểm'], ['bai', 'Rút bài, giữ 5 lá']]}, wood: {evening: [['bai', 'Rút bài, giữ 5 lá']]}, vag: {morning: [['bag', 'Làm mới đồ']], evening: [['rest', 'Ở rừng thì sửa đồ'], ['bai', 'Rút bài, giữ 5 lá']]}};
+/* XÂY TIẾP ĐƯỢC GÌ: chỉ phần thưởng của cái kế tiếp, đọc đúng các bảng số mà trò chơi dùng khi cộng điểm và rút bài. sao: điểm (null là không có điểm cố định), la: số lá rút thêm mỗi đêm */
+const SAO = '<svg class="sao" viewBox="0 0 24 24"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z" fill="#ffc62e" stroke="#a8620c" stroke-width="1.700" stroke-linejoin="round"/></svg>';
+function xayTiep(f, t){
+  if (f === 'cat') return S.sup.cat[t] < 1 ? null : {sao: CAT_TRACK[t].v[6 - S.sup.cat[t]], la: drawBonus('cat', t) - drawBonus('cat')};
+  if (f === 'bird') return S.sup.bird.roost < 1 ? null : {sao: BIRD_VP[totalB('bird', 'roost')], la: drawBonus('bird', 'roost') - drawBonus('bird')};
+  if (t === 'sym') return S.sup.wood.sym < 1 ? null : {sao: symVP(), la: 0};
+  return ['fox', 'rabbit', 'mouse'].some(k => S.sup.wood['base_' + k] > 0) ? {sao: null, la: drawBonus('wood', 'base') - drawBonus('wood')} : null;
+}
+const theThuong = (chu, r) => `<em>${r ? chu + (r.sao === null ? '' : `<i>${SAO}<b class="s">${r.sao}</b></i>`) + (r.la ? `<i>${LAB}<b class="l">+${r.la}</b></i>` : '') : 'đã hết'}</em>`;
+const CHUTHUONG = {cat: [`${SAO} được ngay khi xây`, `${LAB} mỗi đêm rút thêm 1 lá`], bird: [`${SAO} điểm được mỗi đêm`, `${LAB} mỗi đêm rút thêm 1 lá`], wood: [`${SAO} được ngay khi đặt`, `${LAB} mỗi đêm rút thêm 1 lá`], vag: ['Xong nhiệm vụ: chọn điểm hoặc rút 2 lá']};
 const BUOIN = {morning: 'Sáng', day: 'Ngày', evening: 'Đêm'};
 function viecBuoi(f, ph){
   const tu = ((TULAM[f] || {})[ph] || []).map(([h, n]) => [h === 'bai' ? LAB : h === 'wood' ? `<img src="${DASH.wood}" alt="">` : h === 'bag' ? itI('bag') : dkI(h), n]), L = ((DKSPEC[f] || {})[ph] || []).slice(); if (f === 'cat') L.sort((a, b) => (b[0] === 'craft') - (a[0] === 'craft'));
@@ -2905,19 +2915,20 @@ const phuBuoi = (f, ph) => f === 'cat' && ph === 'day' ? '3 việc' : f === 'bir
 let TINH = null;
 function veTinh(){
   const el = document.getElementById('tinh'), f = TINH, mo = !!f && S.order.includes(f) && !document.body.classList.contains('inmenu'); el.classList.toggle('on', mo); if (!mo){ TINH = null; return; }
-  const anh = u => `<img src="${u}" alt="">`, o = (h, n, t) => `<span class="${n ? '' : 'k0'}">${h}<b>${n}</b><small>${t}</small></span>`, T = S.tab[f] || [];
+  const anh = u => `<img src="${u}" alt="">`, o = (h, n, t, x) => `<span class="${n ? '' : 'k0'}">${h}<b>${n}</b><small>${t}</small>${x || ''}</span>`, xt = (t, chu) => theThuong(chu || 'Xây tiếp', xayTiep(f, t)), T = S.tab[f] || [];
   const tren = f === 'vag' ? 0 : S.cl.reduce((a, c) => a + c.w[f], 0), khu = CL.filter((_, i) => ruler(i) === f).length;
   const so = f === 'vag' ? [o(LAB, S.hand.vag.length, 'lá trên tay'), o(itI('bag'), S.vag.items.length, 'món đồ'), o(itI('sword'), S.vag.items.filter(i => i.st === 'r').length, 'món sẵn sàng'), o(anh('img/nut-quest.webp'), S.vag.qd.fox + S.vag.qd.rabbit + S.vag.qd.mouse, 'nhiệm vụ xong')]
     : [o(LAB, S.hand[f].length, 'lá trên tay'), o(anh(DASH.troop), tren, 'quân trên bàn'), o(anh(DASH.troop), S.sup[f].w, 'quân còn lại'), o(anh('img/nut-dominance.webp'), khu, 'khu làm chủ')];
-  const nha = {cat: () => [o(anh(DASH.sawmill), totalB('cat', 'sawmill'), 'xưởng cưa'), o(anh(DASH.workshop), totalB('cat', 'workshop'), 'xưởng thợ'), o(anh(DASH.recruiter), totalB('cat', 'recruiter'), 'trại tuyển'), o(anh(DASH.wood), S.res.cat, 'gỗ')],
-    bird: () => [o(anh(DASH.roost), totalB('bird', 'roost'), 'tổ đã xây'), o(anh(DASH.roost), S.sup.bird.roost, 'tổ còn lại'), o(dkI('adddecree'), COLS.reduce((n, c) => n + S.decree[c].length, 0), 'lá Sắc lệnh')],
-    wood: () => [o(anh(DASH.sym), S.cl.filter(c => c.sym).length, 'cảm tình'), o(anh(DASH.base_fox), ['fox', 'rabbit', 'mouse'].filter(k => !S.sup.wood['base_' + k]).length, 'căn cứ'), o(anh('img/nut-train.webp'), S.off, 'sĩ quan'), o(LAB, suppTotal(), 'lá ủng hộ')]}[f];
+  const nha = {cat: () => [o(anh(DASH.sawmill), totalB('cat', 'sawmill'), 'xưởng cưa', xt('sawmill')), o(anh(DASH.workshop), totalB('cat', 'workshop'), 'xưởng thợ', xt('workshop')), o(anh(DASH.recruiter), totalB('cat', 'recruiter'), 'trại tuyển', xt('recruiter')), o(anh(DASH.wood), S.res.cat, 'gỗ')],
+    bird: () => [o(anh(DASH.roost), totalB('bird', 'roost'), 'tổ đã xây', xt('roost')), o(anh(DASH.roost), S.sup.bird.roost, 'tổ còn lại'), o(dkI('adddecree'), COLS.reduce((n, c) => n + S.decree[c].length, 0), 'lá Sắc lệnh')],
+    wood: () => [o(anh(DASH.sym), S.cl.filter(c => c.sym).length, 'cảm tình', xt('sym', 'Đặt tiếp')), o(anh(DASH.base_fox), ['fox', 'rabbit', 'mouse'].filter(k => !S.sup.wood['base_' + k]).length, 'căn cứ', xt('base', 'Dựng tiếp')), o(anh('img/nut-train.webp'), S.off, 'sĩ quan'), o(LAB, suppTotal(), 'lá ủng hộ')],
+    vag: () => ['fox', 'rabbit', 'mouse'].map(k => o(sI(k), S.vag.qd[k], 'nhiệm vụ ' + SUITVN[k], `<em>Xong tiếp<i>${SAO}<b class="s">${S.vag.qd[k] + 1}</b></i></em>`))}[f];
   const N = nha ? nha() : null, D = f === 'vag' ? S.vag.items : (S.fit[f] || []).map(k => ({k, st: ''}));
   const buoi = ['morning', 'day', 'evening'].map(ph => { const V = viecBuoi(f, ph), p = phuBuoi(f, ph); return `<div class="b-${ph}${S.turn === f && S.phase === ph && !S.over ? ' on' : ''}"><h5><i>${BUOI[ph]}</i>${BUOIN[ph]}${p ? `<small>${p}</small>` : ''}</h5><p class="v${V.length > 6 ? ' v3' : V.length > 3 ? ' v2' : ''}">${V.map(([h, n]) => `<span><i>${h}</i>${n}</span>`).join('')}</p></div>`; }).join('');
   const mon = gopMon(D).map(m => moO(m)).join('') + T.map((c, i) => `<button type="button" class="la s-${csuit(c)}" data-tc="${f}:${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('');
   datHTML(el, `<div class="tb k-${f}"><div class="dau"><h2>${FAC[f].name}<small>${tenNg(f)}</small></h2><nav>${S.order.map(x => `<button type="button" data-t="${x}" class="${x === f ? 'on' : ''}" style="--c:${MAU[x]}" aria-label="${FAC[x].name}">${anh(IMG.av[x])}</button>`).join('')}</nav><button type="button" class="dong" aria-label="Đóng">✕</button></div>
     <div class="canh">${mon ? `<div class="day" title="${f === 'vag' ? 'Đồ đang giữ' : 'Đã chế tạo'}">${mon}</div>` : ''}<img class="nv" src="${IMG.ch[f]}" alt=""><div class="diem"><i style="width:${Math.min(100, S.vp[f] / S.win * 100).toFixed(0)}%"></i><b>${S.dom[f] ? 'Thống trị' : S.vp[f] + ' / ' + S.win + ' điểm'}</b></div></div>
-    <div class="phai"><div class="so"><div class="o4">${so.join('')}</div>${N ? `<div class="o4">${N.join('')}</div>` : ''}</div>
+    <div class="phai"><div class="so"><div class="o4">${so.join('')}</div>${N ? `<div class="o4">${N.join('')}</div>` : ''}<p class="ct">${CHUTHUONG[f].map(t => `<span>${t}</span>`).join('')}</p></div>
     <h4>Lượt này làm gì</h4><div class="buoi">${buoi}</div></div></div>`);
 }
 document.getElementById('tinh').addEventListener('click', e => { const t = e.target.closest('button'); if (e.target.id === 'tinh' || (t && t.classList.contains('dong'))){ TINH = null; veTinh(); return; } if (!t) return; if (t.dataset.t){ TINH = t.dataset.t; veTinh(); } else if (t.dataset.tc){ const [f, i] = t.dataset.tc.split(':'), c = S.tab[f][+i]; if (c !== undefined) zoomCard(c); } });
