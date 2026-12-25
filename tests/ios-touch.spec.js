@@ -21,6 +21,12 @@ test('menu ba chấm của thẻ game: thanh địa chỉ co giãn, trang nhích
 
 test('15 chạm dồn 6 lần vào một game: vào một lần, không lỗi', async ({ page }) => { const tk = await C.taoTK('Cham Don'); await C.dangNhap(page, tk, '/index.html'); let n = 0; page.on('request', r => { if (r.isNavigationRequest() && /games\/poker/.test(r.url())) n++; }); await cham(page, the(page, 'poker').locator('.g-cover'), { lan: 6 }); await page.waitForURL(/games\/poker\//); await C.daVao(page, tk.uid); await ngu(1500); expect(n, 'chỉ mở trang game một lần').toBe(1); expect(page.loi).toEqual([]); });
 
+/* Chốt chống chạm dồn trước đây chỉ giữ 1,5 giây: mạng chậm hơn thế, người chơi sốt ruột chạm lại là trang game tải lại từ đầu */
+test.describe(() => { test.use({ serviceWorkers: 'block' });
+test('15b mạng chậm, 2 giây sau chạm lại đúng game đó: trang game không tải lại từ đầu @loi-cu', async ({ page }) => { const tk = await C.taoTK('Cham Lai'); await C.dangNhap(page, tk, '/index.html'); let n = 0; await page.route(/games\/poker\/(index\.html)?(#.*)?$/, async r => { if (r.request().isNavigationRequest()) { n++; await ngu(6000); } await r.continue().catch(() => {}); });
+  const k = await cham(page, the(page, 'poker').locator('.g-cover')); await expect.poll(() => n, { message: 'chạm lần đầu phải mở game' }).toBe(1); await ngu(2000); await page.touchscreen.tap(k.x, k.y).catch(async () => page.mouse.click(k.x, k.y)); await page.waitForURL(/games\/poker\//); await C.daVao(page, tk.uid); expect(n, 'chỉ mở trang game một lần').toBe(1); });
+});
+
 test('mọi thẻ game trên trang chủ: giữa ảnh không bị lớp nào che, là nút HTML thật', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('.g-card').first().waitFor(); const ds = await page.evaluate(() => GAMES.filter(g => g.ready).map(g => g.id)); expect(ds.length).toBeGreaterThan(30); const loi = [];
   for (const g of ds) { const o = the(page, g); if (!(await o.count())) { loi.push(g + ': không có thẻ'); continue; } await C.cuon(o.locator('.g-cover')); const k = await o.locator('.g-cover').evaluate(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { trong: e.contains(t), nut: !!(t && t.closest('button,a')) }; }); if (!k.trong || !k.nut) loi.push(g + ' ' + JSON.stringify(k)); } expect(loi).toEqual([]);

@@ -1346,7 +1346,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
      `null >= 0` cho true — game nào khởi tạo winner:null (ví dụ Miền Viễn Tây) sẽ bị coi
      là đã kết thúc ngay từ đầu, khiến việc chuyển quyền chủ phòng không bao giờ chạy và
      cả bàn đứng hình khi chủ phòng mất kết nối. */
-  function isOver(S){ if(!S) return false; if(S.phase==='over'||S.step==='over') return true;
+  function isOver(S){ if(!S) return false; if(S.phase==='over'||S.step==='over'||S.over===true) return true; /* S.over: ván hoà cũng là đã hết */
     const w=S.winner; if(w==null||w===false||w===-1) return false;
     return (typeof w==='number')?w>=0:true; }
   function migrateChk(){

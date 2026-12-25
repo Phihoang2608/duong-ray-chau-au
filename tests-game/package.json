@@ -1,0 +1,23 @@
+{
+  "name": "1vanbg-tests",
+  "private": true,
+  "type": "module",
+  "description": "Bộ kiểm thử chống lỗi hồi quy của 1 Ván Board Game (không ảnh hưởng web)",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check": "node check.mjs",
+    "unit": "node --test --test-reporter=spec unit/*.test.mjs",
+    "integration": "node --test --test-reporter=spec integration/*.test.mjs",
+    "e2e": "playwright test",
+    "fast": "node run.mjs fast",
+    "full": "node run.mjs full"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
