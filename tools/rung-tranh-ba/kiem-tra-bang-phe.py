@@ -128,13 +128,26 @@ def run(page):
     q('#tinh .gx').tap()
     ev("()=>{delete __game.S.dom.vag;__game.S.coal=null}")
     print('OK thao tác, thủ lĩnh, quyền xem, số liệu và vật phẩm',flush=True)
+    # Bốn nền phải khác nhau. Tách vùng chỉ số, phần chính và tài năng ở mọi cỡ màn hình.
     fails=[]
     for w,h in SIZES:
         page.set_viewport_size({'width':w,'height':h})
+        backgrounds=set()
         for f in ('cat','bird','wood','vag'):
             ev('f=>__fpn.open(f)',f)
             err=ev(LAYOUT)
             if err:fails.append([w,h,f,err])
+            base, stats, section, gap = ev("""() => {
+              const panel=document.querySelector('#tinh .tb'), body=panel.querySelector('.mot');
+              const color=(el,pseudo)=>getComputedStyle(el,pseudo).backgroundColor;
+              return [color(panel,'::after'), color(body.querySelector('.so')),
+                      color(body.querySelector('.ba3,.tos,.tui')), parseFloat(getComputedStyle(body).rowGap)];
+            }""")
+            backgrounds.add(base)
+            tones={base,stats,section}
+            assert len(tones)==3 and not tones.intersection({'rgb(255, 255, 255)','rgba(0, 0, 0, 0)'}), (w,h,f,tones)
+            assert gap and gap>0, (w,h,f,gap)
+        assert len(backgrounds)==4, (w,h,backgrounds)
     page.set_viewport_size({'width':360,'height':640})
     assert q('#rot').is_visible()
     page.set_viewport_size({'width':844,'height':390})
