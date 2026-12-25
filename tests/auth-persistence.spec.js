@@ -52,34 +52,36 @@ test('UID để sẵn trên máy không thay được đăng nhập thật', asy
   await page.goto('/games/da-quy/'); await expect(page.locator('#pbg-login.open [data-f]')).toBeVisible(); expect(await page.evaluate(() => PBG.user)).toBeNull(); expect(await page.locator('body.pbg-locked, #pbg-login.open').count()).toBeGreaterThan(0);
 });
 
-test('13 hai tab cùng tài khoản: tab cũ không ghi đè tiến độ của tab mới @loi-cu', async ({ page, context }) => {
+/* đợi ĐÚNG số cần thấy trên máy chủ (tối đa 60 giây) rồi đợi số đứng yên: máy thử chậm có lúc trang đứng 9 giây, lượt ghi tới sau 9,4 giây dù web không mất gì. Chỉ đổi cách đợi, không đổi điều phải đúng */
+const doiDiem = async (uid, a) => { await expect.poll(async () => { const c = await C.chup(uid); return c.rank > a.rank && c.xp > a.xp; }, { timeout: 60000, message: 'rank và EXP của tab 2 lên máy chủ' }).toBe(true); let t = await C.chup(uid); for (let i = 0; i < 12; i++) { await ngu(1500); const n = await C.chup(uid); if (JSON.stringify(n) === JSON.stringify(t)) return n; t = n; } return t; };
+test('13 hai tab cùng tài khoản: tab cũ không ghi đè tiến độ của tab mới @loi-cu', async ({ page, context }) => { test.setTimeout(240000);
   const tk = await C.taoTK('Hai Tab'); await C.dangNhap(page, tk, '/index.html'); await C.mocDuLieu(page, tk.uid); const t2 = C.nghe(await context.newPage()); await t2.goto('/index.html'); await C.daVao(t2, tk.uid); await C.coHoSo(t2, tk.ten); await ngu(3500); const a = await C.chup(tk.uid);
   /* tab 2 chơi xong một ván online thắng: rank, chuỗi, nhiệm vụ đổi */
-  await t2.evaluate(() => PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' })); await ngu(6000); const b = await C.chup(tk.uid); expect(b.rank).toBeGreaterThan(a.rank); expect(b.xp).toBeGreaterThan(a.xp);
+  await t2.evaluate(() => PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' })); const b = await doiDiem(tk.uid, a); expect(b.rank).toBeGreaterThan(a.rank); expect(b.xp).toBeGreaterThan(a.xp);
   /* tab 1 (mở từ trước, số cũ) làm một việc nhỏ rồi lưu */
   await page.bringToFront(); await page.evaluate(() => PBG.prog.onRound({ win: false, online: false, title: 'thử', game: 'poker' })); await ngu(16000); const c = await C.chup(tk.uid);
   expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xp).toBeGreaterThanOrEqual(b.xp); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu); expect(c.vatPham).toEqual(b.vatPham);
 });
 
 /* dựng đúng lúc hai tab ghi xen nhau: tab 1 đã đọc số cũ, lệnh ghi của nó tới máy chủ SAU khi tab 2 lưu xong EXP */
-for (const [ten, viec] of [['tab cũ chỉ đổi một mục khác', () => { PBG.prog.G().thu13 = 1; }], ['cả hai tab cùng được cộng EXP', () => { PBG.prog.onRound({ win: true, online: true, title: 'thử', game: 'poker' }); }]]) test('13b hai tab ghi xen nhau (' + ten + '): không mất EXP, xu, rank của tab nào', async ({ page, context }) => {
+for (const [ten, viec] of [['tab cũ chỉ đổi một mục khác', () => { PBG.prog.G().thu13 = 1; }], ['cả hai tab cùng được cộng EXP', () => { PBG.prog.onRound({ win: true, online: true, title: 'thử', game: 'poker' }); }]]) test('13b hai tab ghi xen nhau (' + ten + '): không mất EXP, xu, rank của tab nào', async ({ page, context }) => { test.setTimeout(240000);
   const tk = await C.taoTK('Hai Tab Xen'); await C.dangNhap(page, tk, '/index.html'); await C.mocDuLieu(page, tk.uid); const t2 = C.nghe(await context.newPage()); await t2.goto('/index.html'); await C.daVao(t2, tk.uid); await C.coHoSo(t2, tk.ten); await ngu(3500); const a = await C.chup(tk.uid);
   const them = await page.evaluate(v => { const D = firebase.firestore.DocumentReference.prototype, o = D.set; let mo; window.__cho = new Promise(ok => { mo = ok; }); window.__mo = mo; window.__giu = 0; D.set = function (...x) { if (!x[0] || !x[0].prog) return o.apply(this, x); window.__giu++; return window.__cho.then(() => o.apply(this, x)); }; const x0 = PBG.prog.G().xp; (0, eval)('(' + v + ')')(); return PBG.prog.G().xp - x0; }, viec.toString());
   await t2.evaluate(() => PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' }));
-  await expect.poll(async () => (await C.chup(tk.uid)).xp, { timeout: 20000 }).toBeGreaterThan(a.xp); await expect.poll(() => page.evaluate(() => window.__giu), { timeout: 20000, message: 'tab 1 đang giữ một lệnh ghi' }).toBeGreaterThan(0); await ngu(2500);
+  await doiDiem(tk.uid, a); await expect.poll(() => page.evaluate(() => window.__giu), { timeout: 60000, message: 'tab 1 đang giữ một lệnh ghi' }).toBeGreaterThan(0); await ngu(2500);
   const b = await C.chup(tk.uid); expect(b.rank).toBeGreaterThan(a.rank); await page.evaluate(() => window.__mo());
-  await ngu(16000); const c = await C.chup(tk.uid); expect(c.xp).toBe(b.xp + them); expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu);
-  for (const p of [page, t2]) await expect.poll(() => p.evaluate(() => PBG.prog.G().xp), { timeout: 15000 }).toBe(c.xp);
+  await ngu(16000); await expect.poll(async () => (await C.chup(tk.uid)).xp, { timeout: 45000, message: 'EXP của cả hai tab' }).toBe(b.xp + them); await ngu(3000); const c = await C.chup(tk.uid); expect(c.xp).toBe(b.xp + them); expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu);
+  for (const p of [page, t2]) await expect.poll(() => p.evaluate(() => PBG.prog.G().xp), { timeout: 45000 }).toBe(c.xp);
 });
 
 test.describe(() => { test.use({ serviceWorkers: 'block' }); /* WebKit chỉ cho chặn mạng khi không có service worker */
 /* đang thắng ván mà đường ĐỌC máy chủ nghẽn (bài 13 thỉnh thoảng hỏng trên ipad): có mạng lại là điểm tự lên, không phải đợi ván sau */
-test('13c tab khác vừa lưu, đọc máy chủ bị nghẽn đúng lúc thắng ván: có mạng lại thì rank, EXP tự lên máy chủ', async ({ page, context }) => {
+test('13c tab khác vừa lưu, đọc máy chủ bị nghẽn đúng lúc thắng ván: có mạng lại thì rank, EXP tự lên máy chủ', async ({ page, context }) => { test.setTimeout(240000);
   const tk = await C.taoTK('Doc Nghen'); await C.dangNhap(page, tk, '/index.html'); const a = await C.mocDuLieu(page, tk.uid); let chan = true;
   await context.route(/127\.0\.0\.1:8080/, r => chan && /Listen|batchGet|runQuery/i.test(r.request().url()) ? r.abort() : r.continue());
   await page.evaluate(u => { localStorage.setItem('pbg-pv:' + u, 'tab-khac'); PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' }); }, tk.uid);
   await ngu(15000); const g = await page.evaluate(() => ({ rp: PBG.prog.G().rp, xp: PBG.prog.G().xp })); expect(g.rp).toBeGreaterThan(a.rank); chan = false;
-  await expect.poll(async () => { const c = await C.chup(tk.uid); return [c.rank, c.xp]; }, { timeout: 50000, message: 'rank và EXP tự lên máy chủ' }).toEqual([g.rp, g.xp]);
+  await expect.poll(async () => { const c = await C.chup(tk.uid); return [c.rank, c.xp]; }, { timeout: 90000, message: 'rank và EXP tự lên máy chủ' }).toEqual([g.rp, g.xp]);
 });
 test('máy chủ hồ sơ không trả lời: không tạo tài khoản mới, không ghi tên trống, có mạng lại là đúng như cũ @loi-cu', async ({ page, context }) => {
   const tk = await C.taoTK('Giu Ten'); const a = await C.chup(tk.uid); await page.clock.install(); let chan = true;
