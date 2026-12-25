@@ -1,4 +1,4 @@
-MJ=os.environ.get('MJ','/root/w/moi')
+MJ=os.environ.get('MJ',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mau'))
 FC=dict(cat='#f08a2e',bird='#3b82f6',wood='#4fb23a',vag='#8f949e') if not DEM else dict(cat='#f0802a',bird='#3b7df0',wood='#46a83a',vag='#9aa0ad')
 st=mat('#dde3e9',.45,.25); dk=mat('#3b3f47',.45,.6); stone=mat('#b9b2a5' if not DEM else '#8d8a86',.9); stone2=mat('#8f8a80' if not DEM else '#6e6c6c',.9); cream=mat('#fff0d2',.8); red=mat('#e2452f',.7); goldm=mat('#f2b63c',.35,.6); black=mat('#1d1512',.9); moss=mat('#7fae48' if not DEM else '#4f7a3a',.9)
 lava=mat('#ff8a2a',.5,0,9 if DEM else 4)
