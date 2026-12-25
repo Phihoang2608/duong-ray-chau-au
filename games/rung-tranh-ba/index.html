@@ -2727,7 +2727,7 @@ function hoiRoi(){
   };
   document.body.appendChild(d);
 }
-addEventListener('pointerdown', e => { const h = document.getElementById('hand'); if (h.classList.contains('mo') && !e.target.closest('#hand, #cardZoom')) h.classList.remove('mo'); }, {passive: true});
+addEventListener('pointerdown', e => { const h = document.getElementById('hand'); if (h.classList.contains('mo') && !e.target.closest('#hand, #cardZoom')){ h.classList.remove('mo'); tayXep(); } }, {passive: true});
 addEventListener('pointerdown',e=>{if(!e.target.closest('#top'))document.querySelectorAll('#top .nc.open').forEach(x=>x.classList.remove('open'));},{passive:true});
 document.getElementById('top').addEventListener('click',e=>{const c=e.target.closest('.nc');if(!c)return;const was=c.classList.contains('open');document.querySelectorAll('#top .nc.open').forEach(x=>x.classList.remove('open'));if(!was)c.classList.add('open');});
 
@@ -3002,7 +3002,7 @@ const tenBai = c => { const t = ckind(c) || CNAME(c) ? cname(c) : 'Lá ' + SUITV
 function handHTML0(){
   const f = viewF(); const el = document.getElementById('hand'); if (!f){ el.style.display = 'none'; return; }
   const H = S.hand[f], p = S.pick && S.pick.f === f ? S.pick : null; el.style.display = 'flex';
-  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : ''}</div><div class="hc">${H.map((c, i) => `<button class="cd ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}">${laBai(c)}</button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`;
+  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : '<button data-card="dong">Thu bài lại</button>'}</div><div class="hc">${H.map((c, i) => `<button class="cd ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}">${laBai(c)}</button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`; tayXep();
 }
 function decreeHTML(){
   return `<div class="dcr">${COLS.map(c => `<div><b>${COLN[c]}</b>${S.decree[c].map(cd => `<span class="dc ${cd.suit}${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}" title="${cd.viz ? 'Tể tướng' : SUITVN[cd.suit]}">${sI(cd.suit)}${cd.viz ? '★' : ''}</span>`).join('') || '<em class="muted">trống</em>'}</div>`).join('')}</div><div class="ldrb"><img src="${LEADIMG[LEADERS[S.leader].img]}" onclick="showCardBig(this.src)" title="Bấm để xem lớn"><img src="${LEADIMG.tetuong}" onclick="showCardBig(this.src)" title="Tể tướng — bấm để xem lớn"><div class="muted"><b>Thủ lĩnh: ${LEADERS[S.leader].n}</b><br>${LEADERS[S.leader].t}</div></div>`;
@@ -3287,7 +3287,7 @@ function handAct(k){
 }
 document.getElementById('hand').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (!S.pick){ const hd = document.getElementById('hand'); if (innerHeight < 480 && !hd.classList.contains('mo')){ hd.classList.add('mo'); return; } const vf = viewF(), cc = vf && S.hand[vf] && S.hand[vf][+t.dataset.card]; if (cc !== undefined) zoomCard(cc); return; }
+  if (!S.pick){ const hd = document.getElementById('hand'); if (innerHeight < 480 && !hd.classList.contains('mo')){ hd.classList.add('mo'); tayXep(); return; } if (t.dataset.card === 'dong'){ hd.classList.remove('mo'); tayXep(); return; } const vf = viewF(), cc = vf && S.hand[vf] && S.hand[vf][+t.dataset.card]; if (cc !== undefined) zoomCard(cc); return; }
   if (netGate(['h', t.dataset.card])) return;
   handAct(t.dataset.card);
 });
@@ -3304,13 +3304,28 @@ function zoomToClearing(cid){                                        // chỉ k�
 }
 /* khung nhìn: cả bàn nằm gọn trong phần màn hình không bị nút che */
 const FIT = {d: 460, tg: new THREE.Vector3(0, GY, 0), dir: new THREE.Vector3(0, Math.cos(NGHIENG), Math.sin(NGHIENG)), key: ''};
-function insets(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: 62, r: Math.max(122, Math.min(150, W * .15)), t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
+/* TAY BÀI KHÔNG CHE BẢN ĐỒ: khi mở bài hoặc chọn bài, bàn tự thu vào phần màn hình còn trống. Điện thoại ngang: bài xếp thành ô bên phải; màn lớn: bài nằm dưới, bàn lên trên */
+const TAY = {mo: false, r: 0, b: 0, hen: 0};
+function tayDo(){                                                   // đo chỗ tay bài cần, xếp bài thành mấy cột cho lá to nhất
+  const el = document.getElementById('hand'), W = innerWidth, H = innerHeight, n = el.querySelectorAll('.cd').length, mo = W > H && el.style.display !== 'none' && n > 0 && (el.classList.contains('pk') || (H < 480 && el.classList.contains('mo')));
+  let r = 0, b = 0; if (mo && H < 480){ const P = Math.max(212, Math.min(330, W * .36)), G = 9; let w = 0, c = 1; for (let i = 1; i <= Math.min(n, 6); i++){ const g = Math.ceil(n / i), x = Math.min(112, (P - G * (i - 1)) / i, (H - 108 - G * (g - 1)) / g / 1.4); if (x > w + .5){ w = x; c = i; } } w = Math.floor(w);
+    el.style.setProperty('--tw', w + 'px'); el.style.setProperty('--tr', Math.max(212, c * w + G * (c - 1)) + 'px'); el.style.setProperty('--tc', c); r = Math.max(212, c * w + G * (c - 1)) + 20; }
+  else if (mo) b = Math.ceil(H - el.getBoundingClientRect().top + 8);
+  return {mo, r, b};
+}
+function tayXep(){                                                  // gọi mỗi khi tay bài đổi: mở thì bàn thu lại ngay, đóng thì chờ một nhịp rồi mới trả bàn về, tránh giật khi chọn nhiều lá liền nhau
+  const m = tayDo(); clearTimeout(TAY.hen); if (m.mo === TAY.mo && m.r === TAY.r && m.b === TAY.b) return;
+  const lam = () => { const x = tayDo(); if (x.mo === TAY.mo && x.r === TAY.r && x.b === TAY.b) return; Object.assign(TAY, x); document.body.classList.toggle('xembai', x.mo); fitCam(); };
+  if (m.mo) lam(); else TAY.hen = setTimeout(lam, 260);
+}
+function insets(){ const I = insets0(); if (TAY.r) I.r = TAY.r; if (TAY.b) I.b = Math.max(I.b, TAY.b); return I; }
+function insets0(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: 62, r: Math.max(122, Math.min(150, W * .15)), t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
 function calcFit(){
-  const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co].join(); if (FIT.key === key) return; FIT.key = key;
+  const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co, TAY.r, TAY.b].join(); if (FIT.key === key) return; FIT.key = key;
   const W = innerWidth, H = innerHeight, land0 = W > H, I = insets(), x0 = co === 11 ? -5.8 : co === 0 ? (H < 480 ? -2 : -3.6) : 2.6, x1 = co === 2 ? 102.4 : co === 9 ? 100.6 : 98.4, y0 = 1.2, y1 = 57.4;       // mép bàn tính theo ô bản vẽ
-  const aw = W - I.l - I.r, ah = H - I.t - I.b, U = Math.min(aw / (x1 - x0), ah / (y1 - y0)); if (co === 9 && land0 && H < 480) I.l -= (aw - (x1 - x0) * U) / 2;      /* điện thoại: pháo đài góc dưới phải thì dồn bàn sang trái để không nằm dưới cột nút */
+  const aw = W - I.l - I.r, ah = H - I.t - I.b, U = Math.min(aw / (x1 - x0), ah / (y1 - y0)); if (co === 9 && land0 && H < 480 && !TAY.r) I.l -= (aw - (x1 - x0) * U) / 2;      /* điện thoại: pháo đài góc dưới phải thì dồn bàn sang trái để không nằm dưới cột nút */
   const [x, z] = doi((x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, (y0 + y1) / 2 - (I.t + ah / 2 - H / 2) / U);
-  const cx = (x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, X = u => Math.round(W / 2 + (u - cx) * U), R = document.documentElement.style; R.setProperty('--tl', (land0 ? Math.max(X(60), W * .42) : 6) + 'px'); R.setProperty('--sl', X(24.5) + 'px'); R.setProperty('--sw', X(45) - X(24.5) + 'px');
+  const cx = (x0 + x1) / 2 - (I.l + aw / 2 - W / 2) / U, X = u => Math.round(W / 2 + (u - cx) * U), R = document.documentElement.style; R.setProperty('--tl', (TAY.r ? W - TAY.r : land0 ? Math.max(X(60), W * .42) : 6) + 'px'); R.setProperty('--sl', X(24.5) + 'px'); R.setProperty('--sw', X(45) - X(24.5) + 'px');
   FIT.d = H / U * 1.2 / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); FIT.tg.set(x, GY, z);
 }
 function fitDist(){ calcFit(); return FIT.d; }
@@ -3410,7 +3425,7 @@ function tapClearing(cid){
   pickUp(cid);
 }
 
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); fitCam(true); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); Object.assign(TAY, tayDo()); document.body.classList.toggle('xembai', TAY.mo); fitCam(true); });
 
 const clock = new THREE.Clock();
 let pulse = 0;

@@ -154,10 +154,14 @@ body>canvas{position:fixed;inset:0}
  #dock .nx{margin-bottom:9px}#dock .nx small{font-size:12px;height:18px;line-height:19px;bottom:-13px;right:-3px}
  #hint,#mvBar{flex-basis:330px}
  #lenh .ic{width:19px;height:19px}#lenh .la .si{width:15px;height:15px}#lenh{padding:2px 4px;gap:0}
- #hand:not(.pk):not(.mo){left:calc(10px + env(safe-area-inset-left));transform:none;width:76px}#hand:not(.pk):not(.mo) .hc{width:100%;--w:42px;margin-bottom:-18px}#hand:not(.pk):not(.mo) .cd{min-width:6px;margin:0 -2px}
+ #hand:not(.pk):not(.mo){left:calc(15px + env(safe-area-inset-left));transform:none;width:56px}#hand:not(.pk):not(.mo) .hc{width:100%;--w:40px;margin-bottom:-18px;justify-content:flex-start}#hand:not(.pk):not(.mo) .cd{min-width:4px;margin:0 -2px}
  #hand:not(.pk):not(.mo) .muted{font-size:11px;padding:2px 8px}
- #hand.mo{z-index:46;max-width:94vw}#hand.mo .hc{--w:112px;margin-bottom:22px}#hand.mo::before{content:'';position:fixed;inset:-100vh -100vw 0;background:rgba(18,44,18,.45)}#hand.mo .hc{position:relative}
- #hand.pk .hc{--w:96px;margin-bottom:8px}#hand .hh{font-size:14px;padding:4px 5px 4px 14px}
+ /* mở bài, chọn bài: xếp ô bên phải, bàn thu sang trái nên không bị che */
+ #hand.pk,#hand.mo{z-index:17;left:auto;right:calc(9px + env(safe-area-inset-right));top:46px;bottom:6px;transform:none;width:var(--tr,300px);max-width:none;justify-content:center;gap:7px}
+ #hand.pk .hc,#hand.mo .hc{--w:var(--tw,92px);display:grid;grid-template-columns:repeat(var(--tc,3),var(--w));gap:9px;margin:0;justify-content:center}
+ #hand.pk .cd,#hand.mo .cd{margin:0;min-width:0}
+ #hand .hh{font-size:13px;line-height:1.15;padding:3px 4px 3px 12px;gap:6px;border-radius:17px;max-width:100%;box-sizing:border-box}#hand .hh button{padding:5px 12px;min-height:30px;font-size:13px}#hand.mo:not(.pk) .hh{display:flex;padding:3px}
+ body.xembai #dock{visibility:hidden}body.xembai #hint{flex-basis:0;flex-grow:1;min-width:0}body.xembai #cnt .hq{width:21px;height:18px;font-size:12px;line-height:15px;border-radius:6px}
  #toast{bottom:14px;font-size:14px;padding:6px 16px}.nc .ho{max-width:310px}
  .abx{padding:12px 16px 16px}.abm{font-size:15px;margin-bottom:9px}.abx button{min-height:42px;font-size:15px;padding:6px 15px}#dice{padding:0 10px}
 }
@@ -245,4 +249,5 @@ body>canvas{position:fixed;inset:0}
 #cardZoom .cgi{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700}#cardZoom .cgi .si,#cardZoom .cgi .hoi{width:26px;height:26px;margin:0;border-radius:50%}
 #cardZoom .hx{position:absolute;right:-2px;top:-2px;width:40px;height:40px;margin:0;padding:0;border-radius:50%;background:#e8ecdf;color:#33422e;font-size:17px}
 @media(orientation:portrait){#cardZoom .czc{--w:min(62vw,236px);flex-direction:column;align-items:center;width:min(88vw,400px)}#cardZoom .ctt{flex:none;width:100%;box-sizing:border-box;padding:14px 6px 4px}#cardZoom .hx{right:-4px;top:auto;bottom:calc(100% + var(--w)*1.4 - 34px)}}
-#hand.pk .cd{margin:0 calc(4px*var(--k))}#hand.mo .cd{margin:0 1px}
+@media(max-height:480px) and (orientation:landscape){#hand.pk .labai,#hand.mo .labai{transform:none}#hand.pk .cd.on .labai{box-shadow:0 0 0 2px #fff,0 0 0 4.5px #ffc400,0 4px 10px rgba(18,42,18,.5)}}
+@media(min-height:481px),(orientation:portrait){#hand.pk .cd{margin:0 calc(4px*var(--k))}}
