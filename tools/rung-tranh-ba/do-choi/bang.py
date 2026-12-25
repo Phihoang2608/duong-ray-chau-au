@@ -80,25 +80,31 @@ def khung(p):
             cyl(sat(),(x,y,.6),.66,.63,.18,n=48,bev=.03)
             for k in range(8): ball(thep(),(x+math.cos(k*math.pi/4+.39)*.53,y+math.sin(k*math.pi/4+.39)*.53,.7),.055,(1,1,.6))
             cyl(vang(),(x-sx*.04,y-sy*.04,.74),.42,.42,.13,n=40,bev=.04); cyl(mat('#d7952b',.45,.6),(x-sx*.04,y-sy*.04,.81),.32,.32,.05,n=40,bev=.01); box(vang(),(x-sx*.04,y-sy*.04,.85),(.2,.2,.07),(0,0,math.pi/4),.03)
+RONG=False   # nấc chưa xây: bỏ phần ruột (dấu chân, trứng, nấm, đồng tiền), chỉ còn chỗ trống
 def moc(p):      # một nấc trên thanh xây, nhìn từ trên xuống, khung 2 x 2
     if p=='cat':
-        cyl(go(GO2,'x'),(0,0,.2),.92,.86,.4,n=48,bev=.08); cyl(mat(CAM,.55,var=.1),(0,0,.42),.76,.72,.16,n=48,bev=.05); ball(vang(),(0,-.16,.52),.32,(1.15,.9,.5))
+        cyl(go(GO2,'x'),(0,0,.2),.92,.86,.4,n=48,bev=.08); 
+        if RONG: cyl(mat('#5f3216',.9),(0,0,.385),.72,.72,.05,n=48,bev=.01); return
+        cyl(mat(CAM,.55,var=.1),(0,0,.42),.76,.72,.16,n=48,bev=.05); ball(vang(),(0,-.16,.52),.32,(1.15,.9,.5))
         for k in range(4): t=math.radians(155-k*43.3); ball(vang(),(math.cos(t)*.47,-.08+math.sin(t)*.46,.54),.14,(.85,1.15,.6))
     if p=='bird':
         for lop in range(4):
             for k in range(15):
                 a=k*2*math.pi/15+R.uniform(-.1,.1)+lop*.2; q=R.uniform(.68,.82); L=R.uniform(.5,.75); an=a+math.pi/2+R.uniform(-.25,.25); c,s_=math.cos(an),math.sin(an); x,y=math.cos(a)*q,math.sin(a)*q; z=.1+lop*.09
                 ong(go(R.choice((GO1,GO2,GO3,'#8a6a45')),'x'),[(x+c*L*t,y+s_*L*t,z) for t in (-.5,0,.5)],[.045,.06,.035],7,None,.1)
+        if RONG: cyl(mat('#4a3220',.95),(0,0,.06),.66,.66,.06,n=40,bev=.01); return
         ball(mat('#3f7de0',.45,var=.12),(0,0,.42),.55,(.86,1.12,.8))
         for k in range(9): a=k*2.4; q=.12+.045*k; ball(mat('#dfeaff',.6),(math.cos(a)*q*.8,math.sin(a)*q,.42+.44*math.sqrt(max(0,1-(q/.62)**2))),.045,(1,1,.4))
     if p=='wood':
         for k in range(6): la_dep((0,0,.12),R.uniform(.8,.95),.24,R.choice(('#4f9a34','#7cc043','#3c8030')),k*1.047+.3,.25,song='#cfe39a')
+        if RONG: cyl(mat('#5a3a1e',.95),(0,0,.3),.5,.44,.14,n=40,bev=.05); return
         ball(mat('#d8392b',.42,var=.1),(0,0,.4),.68,(1,1,.6))
         for t in range(6): a=t*1.047+.2; ball(mat('#fff4e4',.6),(math.cos(a)*.43,math.sin(a)*.43,.4+.68*.6*.78),.12,(1,1,.55))
         ball(mat('#fff4e4',.6),(0,0,.4+.68*.6),.15,(1,1,.5))
     if p=='vag':
         cyl(mat('#6b4d38',.8,var=.5),(0,0,.16),.92,.88,.3,n=48,bev=.07)
         for k in range(20): a=k*2*math.pi/20; box(mat('#ecd9b0',.9),(math.cos(a)*.8,math.sin(a)*.8,.32),(.05,.13,.05),(0,0,a),.02)
+        if RONG: cyl(mat('#3a2a20',.95),(0,0,.33),.6,.6,.04,n=40,bev=.01); return
         cyl(vang(),(0,0,.4),.64,.62,.18,n=48,bev=.05); cyl(mat('#d7952b',.45,.6),(0,0,.5),.48,.48,.06,n=48,bev=.01); box(vang(),(0,0,.56),(.34,.34,.1),(0,0,math.pi/4),.04)
 def thanh(p):    # thanh nằm ngang 12 x 1
     if p=='cat':
@@ -144,6 +150,7 @@ def nang(mau,k,troi,kt,rot):
         co_=nt.nodes.new('ShaderNodeTexCoord'); sp=nt.nodes.new('ShaderNodeSeparateXYZ'); rp=nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(co_.outputs['Generated'],sp.inputs[0]); nt.links.new(sp.outputs[2],rp.inputs[0]); nt.links.new(rp.outputs[0],bg.inputs[0]); rp.color_ramp.elements[0].color=lin(troi[0])+(1,) if len(lin(troi[0]))==3 else lin(troi[0]); rp.color_ramp.elements[1].color=lin(troi[1])+(1,) if len(lin(troi[1]))==3 else lin(troi[1]); rp.color_ramp.elements[1].position=.42
     else: bg.inputs[0].default_value=(.8,.88,1,1)
     l=bpy.data.lights.new('s','SUN'); l.energy=k; l.color=mau; l.angle=.12; o=bpy.data.objects.new('s',l); o.rotation_euler=rot; col.objects.link(o); sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=-.3
+if LOAI=='rong': RONG=True; LOAI='moc'
 if LOAI=='vien':      # khung mảnh: nẹp gỗ có rãnh khắc, bốn góc là dấu riêng của phe; giữa để trong suốt
     W2,H2=13.2,8.58; MAU={'cat':('#c4742c','#7a3d14'),'bird':('#8a6a45','#2c4f96'),'wood':('#8a5a30','#3d7a2c'),'vag':('#6b4d38','#57507c')}[PHE]
     for d in (-1,1):
