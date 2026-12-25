@@ -16,6 +16,7 @@ else { document.documentElement.style.setProperty('--nv-h',(Q.get('dau')||(inner
     let S=TL.newGame(ten.slice(0,n).map((name,i)=>({name,bot:i!==ME,lvl:'hard',color:mau[i]})),0); const buoc=+(Q.get('buoc')||60);
     const dung=()=>cho==='het'?false:S.turn===ME&&(cho==='dat'?S.tray.length===2:cho==='vot'?!S.took:cho==='linh'?S.took&&!S.tray.length&&!TL.linhWhy(S,S.P[ME]):cho==='the'?S.took&&!S.tray.length:false)||(cho==='bot'&&S.turn!==ME);
     for(let i=0;i<4000&&S.phase==='play';i++){ if(i>=buoc&&dung()) break; TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); }
+    if(Q.get('thu')){ const L=Q.get('thu').split(',').map(k=>TL_ANIMALS.find(x=>x.k===k).id); S.river=L.slice(0,4).map(id=>({id})); if(L.length>4) S.P[ME].hand=L.slice(4,7).map(id=>({id,n:0})); }   // ?thu=cong,buom,...  bày sẵn các thẻ muốn xem
     const api={me:()=>ME,mode:()=>'host',esc:x=>String(x).replace(/</g,'&lt;'),toast:t=>{ console.log('toast',t); },rematch(){ location.reload(); },act:a=>{ if(TL.apply(S,S.turn,a,0)) TLUI.render(S,ME,api); may(); }};
     let t=0; function may(){ clearTimeout(t); if(S.phase==='play'&&S.turn!==ME&&Q.get('dung')!=='1') t=setTimeout(()=>{ TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); TLUI.render(S,ME,api); may(); },500); }
     TLUI.render(S,ME,api); window.S=S; if(cho!=='bot') may(); if(Q.get('bam')) Q.get('bam').split('|').forEach(s=>{ const e=document.querySelector(s); e&&e.click(); });
