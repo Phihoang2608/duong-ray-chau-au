@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=24">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=25">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -2911,18 +2911,18 @@ function thanhXay(f){
 }
 /* TÀI RIÊNG: những gì mỗi phe đang có thật trong trò chơi, mỗi dòng khớp với hàm ghi bên cạnh. [hình, tên, chữ] */
 const TAI = {
-  cat: () => [[dkI('aid'), 'Sống lại ở lâu đài', 'Bỏ 1 lá cùng loài khu đó hoặc lá chim: quân vừa ngã sống lại. Mất lâu đài thì hết.'],          // hospital
-    ['<img src="do-choi/nut-keep-1.webp" alt="">', S.cl[S.kc].keep ? 'Khu lâu đài' : 'Đã mất lâu đài', 'Phe khác đi vào được, nhưng không đặt thêm quân, nhà hay cảm tình ở đó.'],                              // canRecruitAt, canBuild, canSpread
-    [dkI('extra'), 'Làm thêm việc', 'Ban ngày cứ bỏ 1 lá chim là được làm thêm 1 việc.']],                                                                                  // doExtra
+  cat: () => [[dkI('aid'), 'Bệnh viện dã chiến', 'Bỏ 1 lá cùng loài khu đó hoặc lá chim: quân vừa ngã sống lại. Mất pháo đài thì hết.'],          // hospital
+    ['<img src="do-choi/nut-keep-1.webp" alt="">', S.cl[S.kc].keep ? 'Pháo đài' : 'Mất pháo đài', 'Phe khác đi vào được, nhưng không đặt thêm quân, nhà hay cảm tình ở đó.'],                              // canRecruitAt, canBuild, canSpread
+    [dkI('extra'), 'Thêm hành động', 'Ban ngày cứ bỏ 1 lá chim là được làm thêm 1 việc.']],                                                                                  // doExtra
   bird: () => [[dkI('dominance'), 'Hoà vẫn làm chủ', 'Khu nào Chim ngang bằng phe khác, tính cả quân lẫn nhà, thì Chim làm chủ.'],                                          // ruler
     [dkI('adddecree'), 'Sắc lệnh bắt buộc', 'Vướng 1 lá là mất 1 điểm cho mỗi lá chim ở đó, bỏ các lá đã thêm và hết ban ngày.'],                                       // turmoil
     [dkI('craft'), 'Hạn chế chế tạo', S.leader === 0 ? 'Thủ lĩnh hiện tại cho nhận đủ điểm ghi trên lá.' : 'Mỗi món chỉ được 1 điểm, dù lá ghi nhiều hơn.']],                   // doCraft
-  wood: () => [[dkI('attack'), 'Giữ nhà giỏi', 'Bị đánh thì Liên minh lấy xúc xắc cao, bên đánh lấy xúc xắc thấp.'],                                                       // fightRound2
-    [dkI('spread'), 'Vào là phải nộp', 'Mèo, Chim đi vào khu có cảm tình, hay ai phá cảm tình, phải nộp Liên minh 1 lá.'],                                        // outrage, outrageTake
+  wood: () => [[dkI('attack'), 'Du kích', 'Bị đánh thì Liên minh lấy xúc xắc cao, bên đánh lấy xúc xắc thấp.'],                                                       // fightRound2
+    [dkI('spread'), 'Phẫn nộ', 'Mèo, Chim đi vào khu có cảm tình, hay ai phá cảm tình, phải nộp Liên minh 1 lá.'],                                        // outrage, outrageTake
     [dkI('revolt'), 'Nổi dậy', 'Ở khu có cảm tình, bỏ 2 lá ủng hộ cùng loài: dọn sạch địch, dựng căn cứ.']],                                                    // doRevolt
-  vag: () => [[dkI('move'), 'Đi khắp nơi', 'Không cần làm chủ khu. Mỗi bước tốn 1 giày, vào khu của kẻ thù tốn 2.'],                                                        // doMove0
-    [itI('sword'), 'Đồ thay quân', 'Bị đánh thì hỏng đồ chứ không mất quân. Có nhiều kiếm thì đánh mạnh hơn.'],                                                             // takeHits, vSwords
-    [dkI('aid'), 'Kết bạn', 'Đưa bài giúp phe khác để thân hơn, có điểm. Đồng minh thì dắt quân họ theo.']],                                              // doAid, doMove0, fightRound
+  vag: () => [[dkI('move'), 'Tự do di chuyển', 'Không cần làm chủ khu. Mỗi bước tốn 1 giày, vào khu của kẻ thù tốn 2.'],                                                        // doMove0
+    [itI('sword'), 'Chịu đòn', 'Bị đánh thì hỏng đồ chứ không mất quân. Có nhiều kiếm thì đánh mạnh hơn.'],                                                             // takeHits, vSwords
+    [dkI('aid'), 'Viện trợ', 'Đưa bài giúp phe khác để thân hơn, có điểm. Đồng minh thì dắt quân họ theo.']],                                              // doAid, doMove0, fightRound
 };
 /* ================= BẢNG THÔNG TIN NGƯỜI CHƠI: mỗi phe một bảng, thấy hết một lần, nút ? mở hướng dẫn. Chỉ đọc trạng thái ván, không ghi gì vào ván =================
    Chỉ dùng tin ai cũng thấy; nội dung lá bài chỉ hiện khi xem bảng của chính mình (laMinh). Khung dựng một lần, sau đó chỉ thay phần thật sự đổi nên không nháy. */
@@ -2948,101 +2948,157 @@ function ghiSo(){ const L = document.getElementById('log'); if (!VPT || VPT.g !=
   VPT.vp = {...S.vp}; VPT.n = L.children.length; }
 /* ---------- hàng con số trên cùng: [khóa giải thích, hình, số, chữ, phụ] ---------- */
 function soLieu(f){
-  const anh = u => `<img src="${u}" alt="">`, L = [['tay', LAB, S.hand[f].length, 'lá trên tay']];
-  if (f !== 'vag') L.push(['quan', anh(`do-choi/mu-${f}.webp`), demTren(f), 'dự trữ ' + S.sup[f].w, '/' + TONGQUAN[f]]);
-  if (f === 'cat') L.push(['go', anh(DASH.wood), S.res.cat, 'gỗ', '/8']);
-  if (f === 'cat'){ const di = S.turn === 'cat' && S.phase === 'day' && !S.over && !S.cstep; L.push(['viec', dkI('extra'), di ? S.actions : 3, di ? 'việc còn lại' : 'việc / ngày']); }
-  if (f === 'wood') L.push(['uh', anh('img/nut-mobilize.webp'), suppTotal(), 'lá ủng hộ', totalB('wood') ? '' : '/5'], ['sq', anh('img/nut-train.webp'), S.off, 'sĩ quan']);
-  if (f === 'vag') L.push(['do', itI('bag'), S.vag.items.filter(i => i.st === 'r').length, 'đồ dùng được', '/' + S.vag.items.length], ['kiem', itI('sword'), vSwords(), 'kiếm chưa hỏng']);
-  L.push(['ct', dkI('craft'), (f === 'vag' ? 0 : (S.fit[f] || []).length) + (S.tab[f] || []).length, 'đã chế tạo']);
+  const anh = u => `<img src="${u}" alt="">`, L = [['tay', LAB, S.hand[f].length, 'Bài trên tay']];
+  const luot = S.turn === f && !S.over;
+  if (f !== 'vag'){
+    L.push(['quan', anh(`do-choi/mu-${f}.webp`), demTren(f), 'Quân trên bàn'],
+      ['du', anh(`do-choi/mu-${f}.webp`), S.sup[f].w, 'Dự trữ']);
+  }
+  if (f === 'cat'){
+    const di = luot && S.phase === 'day' && !S.cstep;
+    L.push(['go', anh(DASH.wood), S.res.cat, 'Gỗ trên bàn', '/8'],
+      ['viec', dkI('extra'), di ? S.actions : 3, di ? 'Việc còn lại' : 'Việc mỗi ngày']);
+  }
+  if (f === 'bird'){
+    const di = luot && S.phase === 'day', ds = decreeList();
+    L.push(['lenh', dkI('adddecree'), di ? ds.filter(x => !x.done).length : ds.length, di ? 'Lệnh còn lại' : 'Lá Sắc lệnh']);
+  }
+  if (f === 'wood'){
+    const dem = luot && S.phase === 'evening';
+    L.push(['uh', anh('img/nut-mobilize.webp'), suppTotal(), 'Lá ủng hộ', totalB('wood') ? '' : '/5'],
+      ['sq', anh('img/nut-train.webp'), dem ? S.actions : S.off, dem ? 'Việc còn lại' : 'Sĩ quan', dem ? '/' + S.off : '']);
+  }
+  if (f === 'vag') L.push(['do', itI('bag'), S.vag.items.filter(i => i.st === 'r').length, 'Đồ sẵn sàng', '/' + S.vag.items.length],
+    ['kiem', itI('sword'), vSwords(), 'Kiếm còn tốt']);
+  L.push(['ct', dkI('craft'), (f === 'vag' ? 0 : (S.fit[f] || []).length) + (S.tab[f] || []).length, f === 'vag' ? 'Lá đang dùng' : 'Đồ và hiệu ứng']);
   return L;
 }
 /* điều kiện để có cái kế tiếp, hiện khi chạm vào thanh tổ hay thanh cảm tình */
 function buocKe(f){
   const tt = S.dom[f] ? '<p>Đang chơi lá Thống trị nên không cộng điểm nữa.</p>' : '';
   if (f === 'bird'){ const k = totalB('bird', 'roost'), la = 1 + MOCRUT.roost.filter(m => k + 1 >= m).length; return tt + (k < 7 ? `<p>Có ${k + 1} tổ thì mỗi đêm ${S.dom.bird ? '' : `được ${cong(BIRD_VP[k])} điểm, `}rút ${la} lá.</p><p>Muốn có thêm tổ: cần một lá Xây tổ trong Sắc lệnh, và một khu Chim làm chủ, còn ô trống, chưa có tổ.</p>` : '<p>Đã xây đủ 7 tổ.</p>'); }
-  const k = placedSym(); return tt + (k < 10 ? `<p>Cảm tình kế tiếp${S.dom.wood ? '' : ` được ${cong(SYM_VPT[k])} điểm,`} tốn ${symCost()} lá ủng hộ cùng loài khu đó. Khu có từ 3 quân của một phe khác thì thêm 1 lá.</p>` : '<p>Đã đặt đủ 10.</p>');
+  const k = placedSym(); return tt + (k < 10 ? `<p>Cảm tình kế tiếp${S.dom.wood ? '' : ` được ${cong(SYM_VPT[k])} điểm,`} tốn ${symCost()} lá ủng hộ cùng loài khu đó. Nếu một phe khác có từ 3 quân ở khu đó, trả thêm 1 lá. Lá Chim thay được lá cùng loài.</p>` : '<p>Đã đặt đủ 10.</p>');
 }
 /* ---------- bảng riêng của Chim ---------- */
-const matHL = () => { const n = decreeList().filter(x => x.suit === 'bird').length; return [n, Math.min(n, S.vp.bird)]; };
+const matHL = () => { const n = decreeList().filter(x => x.suit === 'bird').length; return [n, S.dom.bird ? 0 : Math.min(n, S.vp.bird)]; };
 function theChim(){
   const di = S.turn === 'bird' && S.phase === 'day' && !S.over;
-  const cot = COLS.map(c => { const L = S.decree[c], xong = di ? L.filter(x => x.done).length : 0, cu = S.cur && S.cur.col === c;
-    return `<div class="cotl${cu ? ' cu' : ''}"><h5><img src="${DKL[c]}" alt=""><b>${COLB[c]}</b><small>${!L.length ? '–' : di ? `${xong}/${L.length}${xong === L.length ? TICH : ''}` : L.length + ' lá'}</small></h5><div class="las${L.length > 8 ? ' rat' : L.length > 3 ? ' nho' : ''}">${L.map((cd, i) => { const dang = cu && L[S.cur.i] === cd, dn = di && cd.done, kho = !dn && !dang && !decreeCanDo(c, cd.suit);
-      return `<button type="button" data-gt="sl:${c}:${i}" class="ld${cd.viz ? ' vz' : ''}${dang ? ' cu' : ''}${dn ? ' dn' : ''}" aria-label="${COLB[c]}, lá ${SUITVN[cd.suit]}${cd.viz ? ', Tể tướng' : ''}${dn ? ', đã làm' : dang ? ', đang làm' : kho ? ', hiện chưa có chỗ làm' : ''}">${sI(cd.suit)}${dn ? `<i>${TICH}</i>` : kho ? `<i>${CHAMTHAN}</i>` : ''}</button>`; }).join('')}</div></div>`; }).join('');
-  return `<div class="slenh">${cot}</div><button type="button" class="tos" data-gt="nha"><span class="muc">Tổ chim<small>điểm và lá rút mỗi đêm</small></span>${nacHTML(thanhXay('bird')[0], 1)}</button>`;
+  const cot = COLS.map(c => {
+    const L = S.decree[c], xong = di ? L.filter(x => x.done).length : 0;
+    const cu = di && S.cur?.col === c;
+    const batDau = L.length > 3 ? Math.max(0, Math.min(cu ? S.cur.i : xong, L.length - 2)) : 0;
+    const hien = L.length > 3 ? L.slice(batDau, batDau + 2) : L;
+    const daLam = di ? `${xong}/${L.length}${xong === L.length ? TICH : ''}` : L.length + ' lá';
+    const cacLa = hien.map((cd, j) => {
+      const i = batDau + j, dang = cu && S.cur.i === i, dn = di && cd.done;
+      const kho = !dn && !dang && !decreeCanDo(c, cd.suit);
+      const ten = COLB[c] + ', lá ' + SUITVN[cd.suit] + (cd.viz ? ', Tể tướng' : '') +
+        (dn ? ', đã làm' : dang ? ', đang làm' : kho ? ', hiện chưa có chỗ làm' : '');
+      return `<button type="button" data-gt="sl:${c}:${i}" class="ld${cd.viz ? ' vz' : ''}${dang ? ' cu' : ''}${dn ? ' dn' : ''}" aria-label="${ten}">${sI(cd.suit)}${dn ? `<i>${TICH}</i>` : kho ? `<i>${CHAMTHAN}</i>` : ''}</button>`;
+    }).join('');
+    const them = L.length > 3 ? `<button type="button" class="ld nhieu" data-gt="cot:${c}" aria-label="Xem cả ${L.length} lá ${COLB[c]}">+${L.length - hien.length}</button>` : '';
+    return `<div class="cotl${cu ? ' cu' : ''}"><h5><img src="${DKL[c]}" alt=""><b>${COLB[c]}</b><small>${L.length ? daLam : '–'}</small></h5><div class="las">${cacLa}${them}</div></div>`;
+  }).join('');
+  const k = totalB('bird', 'roost'), diem = S.dom.bird ? '' : `${cong(k ? BIRD_VP[k - 1] : 0)} điểm · `;
+  return `<div class="slenh">${cot}</div><button type="button" class="tos" data-gt="nha"><span class="muc">Tổ chim ${k}/7<small>Mỗi đêm · ${diem}rút ${1 + drawBonus('bird')} lá</small></span>${nacHTML(thanhXay('bird')[0], 1)}</button>`;
 }
 /* hàng công trình: đã xây thì rõ màu, chưa xây thì nhạt, cái kế tiếp có viền vàng; điểm ghi ngay dưới */
-const nacHTML = (t, ten = 0) => { const cuoi = t.nac.filter(n => n.co).length - 1; return `<ol class="xay" style="--n:${t.nac.length}">${t.nac.map((n, i) => `<li class="${n.co ? 'co' : n.ke ? 'ke' : ''}${ten && i === cuoi ? ' nay' : ''}"><i><img src="${t.hinh}" alt=""></i><span>${n.diem === null ? '' : `<b>${n.diem ? '+' + n.diem : 0}</b>`}${n.la ? `<em title="Rút thêm 1 lá mỗi đêm">+1${LAB}</em>` : ''}</span>${ten ? `<small>${i === cuoi ? 'Hiện tại' : n.ke ? 'Tiếp theo' : ''}</small>` : ''}</li>`).join('')}</ol>`; };
+const nacHTML = (t, ten = 0) => { const cuoi = t.nac.filter(n => n.co).length - 1; return `<ol class="xay" style="--n:${t.nac.length}">${t.nac.map((n, i) => `<li class="${n.co ? 'co' : n.ke ? 'ke' : ''}${ten && i === cuoi ? ' nay' : ''}"><i><img src="${t.hinh}" alt=""></i><span>${n.diem === null ? '' : `<b>${n.diem ? '+' + n.diem : 0}</b>`}${n.la ? `<em title="Rút thêm 1 lá mỗi đêm">+1${LAB}</em>` : ''}</span>${ten ? `<small>${i === cuoi ? 'Hiện tại' : n.ke ? 'Kế tiếp' : ''}</small>` : ''}</li>`).join('')}</ol>`; };
 const hinhO = u => `<img src="${u}" alt="">`;
 /* ---------- bảng riêng của Mèo: ba thanh nhà ---------- */
 const LNHA = ['sawmill', 'workshop', 'recruiter'];
 const choXay = t => { const k = 6 - S.sup.cat[t]; if (k > 5) return []; const c = CAT_TRACK[t].c[k]; return CL.map((_, i) => i).filter(i => ruler(i) === 'cat' && S.cl[i].slots.includes(null) && woodConn(i) >= c); };
 function theMeo(){
   const L = thanhXay('cat');
-  return `<div class="ba3">${L.map((t, i) => { const k = 6 - S.sup.cat[LNHA[i]], T = CAT_TRACK[LNHA[i]]; return `<button type="button" class="th" data-gt="xn:${LNHA[i]}"><span class="nh"><img src="${t.hinh}" alt=""><b>${t.ten}</b></span>${nacHTML(t)}<span class="gia">${k < 6 ? `<img src="${DASH.wood}" alt=""><b>${T.c[k]}</b><small>gỗ để xây tiếp</small>` : '<small>đã xây hết</small>'}</span></button>`; }).join('')}</div>`;
+  return `<div class="ba3">${L.map((t, i) => { const k = 6 - S.sup.cat[LNHA[i]], T = CAT_TRACK[LNHA[i]]; return `<button type="button" class="th" data-gt="xn:${LNHA[i]}"><span class="nh"><b>${t.ten}</b><small>${k}/6 đã xây</small></span>${nacHTML(t)}<span class="gia">${k < 6 ? `<small>Xây tiếp</small><img src="${DASH.wood}" alt=""><b>${T.c[k]} gỗ</b>` : '<small>Đã đủ 6</small>'}</span></button>`; }).join('')}</div>`;
 }
 /* ---------- bảng riêng của Liên minh: thanh cảm tình và ba căn cứ ---------- */
 function theLM(){
   const t = thanhXay('wood')[0], k = placedSym();
-  return `<button type="button" class="tos" data-gt="nha"><span class="muc">Cảm tình<small>${k < 10 ? `đã đặt ${k}/10, cái kế tốn ${symCost()} lá ủng hộ` : 'đã đặt đủ 10'}</small></span>${nacHTML(t, 1)}</button>
-    <div class="ba3 cc">${SUITS3.map(b => { const o = khuNha('wood', 'base_' + b)[0]; return `<button type="button" data-gt="cc:${b}" class="${o === undefined ? 'mo' : ''}"><img src="${DASH['base_' + b]}" alt=""><span><b>Căn cứ ${SUITVN[b]}</b>${o === undefined ? 'Chưa dựng' : 'Đang ở khu ' + (o + 1)}</span><em>${LAB}+1 lá</em></button>`; }).join('')}</div>`;
+  return `<button type="button" class="tos" data-gt="nha"><span class="muc">Cảm tình ${k}/10<small>${k < 10 ? `Lan tỏa tiếp · từ ${symCost()} lá ủng hộ` : 'Đã đặt đủ'} · Rút ${1 + drawBonus('wood')} lá mỗi đêm</small></span>${nacHTML(t, 1)}</button>
+    <div class="ba3 cc">${SUITS3.map(b => { const o = khuNha('wood', 'base_' + b)[0]; return `<button type="button" data-gt="cc:${b}" class="${o === undefined ? 'mo' : ''}"><img src="${DASH['base_' + b]}" alt=""><span><b>Căn cứ ${SUITVN[b]}</b>${o === undefined ? 'Chưa dựng' : 'Khu ' + (o + 1)}</span>${o === undefined ? '' : `<em>+1${LAB}</em>`}</button>`; }).join('')}</div>`;
 }
 /* ---------- bảng riêng của Lãng khách: túi đồ, nhiệm vụ, quan hệ ---------- */
 const TUIL = () => 6 + 2 * S.vag.items.filter(i => i.k === 'bag' && i.st === 'r').length;
 const DOI2 = `<em>2${LAB}</em>`;
+function doNhiemVu(q){
+  const con = S.vag.items.slice();
+  return q.i.map(k => {
+    const i = ['r', 'x', 'd'].map(st => con.findIndex(it => it.k === k && it.st === st)).find(i => i >= 0);
+    return {k, st: i === undefined ? '' : con.splice(i, 1)[0].st};
+  });
+}
+const dungKhu = q => CL[S.vag.at]?.suit === q.s;
 function theLK(){
-  const co = q => { const d = []; return q.i.map(k => { const it = S.vag.items.find(x => x.k === k && x.st === 'r' && !d.includes(x)); if (it) d.push(it); return `<i class="${it ? '' : 'thieu'}">${itI(k)}</i>`; }).join(''); };                     // món nào chưa sẵn sàng thì mờ
-  return `<div class="tui">${Object.keys(ITEMS).map(k => { const L = S.vag.items.filter(i => i.k === k); return `<button type="button" data-gt="mon:${k}" class="${!L.length ? 'mo' : L.length > 2 ? 'dong3' : ''}"><b>${ITEMS[k].n}</b><span>${(L.length ? L : [{k, st: ''}]).map(i => `<i class="${i.st}">${itI(k)}</i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="nvw"><div class="tnv">${S.vag.qf.map((q, i) => `<button type="button" data-gt="nvm:${i}" class="s-${q.s}"><b>${sI(q.s)}<span>${q.n}</span></b><span class="can">${co(q)}</span><small>${S.dom.vag ? '' : `<u>${cong(S.vag.qd[q.s] + 1)} điểm</u>hoặc `}${DOI2}</small></button>`).join('') || '<p>Đã hết nhiệm vụ.</p>'}</div>
+  const co = q => doNhiemVu(q).map(({k, st}) => `<i class="${st === 'r' ? '' : 'thieu'}" aria-label="${ITEMS[k].n}, ${TTM[st] || 'chưa có'}">${itI(k)}</i>`).join('');
+  const lam = q => S.turn === 'vag' && S.phase === 'day' && !noAct('quest') && dungKhu(q) && questReady(q);
+  return `<div class="tui">${Object.keys(ITEMS).map(k => { const L = S.vag.items.filter(i => i.k === k); return `<button type="button" data-gt="mon:${k}" class="${!L.length ? 'mo' : L.length > 2 ? 'dong3' : ''}"><b>${ITEMS[k].n}</b><span>${(L.length ? L : [{k, st: ''}]).map(i => `<i class="${i.st}" aria-label="${TTM[i.st] || 'chưa có'}">${itI(k)}</i>`).join('')}</span></button>`; }).join('')}</div>
+    <div class="nvw"><div class="tnv">${S.vag.qf.map((q, i) => `<button type="button" data-gt="nvm:${i}" class="s-${q.s}${lam(q) ? ' san' : ''}"><b>${sI(q.s)}<span>${q.n}</span>${lam(q) ? `<i aria-label="Làm được ngay">${TICH}</i>` : ''}</b><span class="can">${co(q)}</span><small>${S.dom.vag ? 'Rút ' : `<u>${cong(S.vag.qd[q.s] + 1)} điểm</u>hoặc `}${DOI2}</small></button>`).join('') || '<p>Đã hết nhiệm vụ.</p>'}</div>
       <div class="xnv"><h5>Đã xong</h5><p>${SUITS3.map(k => `<button type="button" data-gt="nv:${k}">${sI(k)}<b>${S.vag.qd[k]}</b></button>`).join('')}</p></div></div>
     <div class="qhe"><h5>Quan hệ</h5>${S.order.filter(x => x !== 'vag').map(x => `<button type="button" data-gt="qh:${x}" class="${S.vag.rel[x] < 0 ? 'thu' : S.vag.rel[x] === 3 ? 'ban' : ''}"><img src="${avF(x)}" alt=""><span>${FAC[x].short}<b>${relName(x)}</b></span></button>`).join('')}</div>`;
 }
 /* tài năng ghi thật ngắn ngay dưới tên, đúng thứ tự trong TAI và LEADERS; chạm hay ấn giữ thì hiện đủ */
-const TAIN = {cat: () => ['bỏ 1 lá, quân ngã sống lại', S.cl[S.kc].keep ? 'phe khác không đặt quân' : 'không còn chỗ sống lại', 'bỏ 1 lá chim, thêm 1 việc'],
-  bird: () => ['bằng quân vẫn giữ', `hụt 1 lá mất ${matHL()[1]} điểm`, S.leader === 0 ? 'thủ lĩnh này không bị' : 'mỗi món chỉ 1 điểm'],
-  wood: () => ['bị đánh thì lấy xúc xắc cao', 'vào khu cảm tình nộp 1 lá', '2 lá ủng hộ, dọn sạch khu'], vag: () => ['không cần làm chủ khu', 'trúng đòn thì hỏng đồ', 'giúp phe khác để có điểm']};
-const TLN = ['chế tạo được đủ điểm', 'tuyển 2 quân thay vì 1', 'đánh thêm 1 đòn', 'phá nhà thêm 1 điểm'];
+const TAIN = {
+  cat: () => S.cl[S.kc].keep ? ['Bỏ lá khớp để cứu quân', 'Chỉ Mèo được đặt quân', '1 lá Chim → 1 việc'] : ['Không còn hiệu lực', 'Đã bị phá', '1 lá Chim → 1 việc'],
+  bird: () => ['Tính cả quân và nhà', S.dom.bird ? 'Đổi thủ lĩnh' : `Nếu xảy ra, mất ${matHL()[1]} điểm`, 'Mỗi món chỉ 1 điểm'],
+  wood: () => ['Phòng thủ lấy số cao', 'Nộp lá khi vào hoặc phá', '2 lá ủng hộ khớp loài'],
+  vag: () => ['Không cần làm chủ', 'Mỗi đòn hỏng 1 món', 'Tăng quan hệ với phe']
+};
+const TLN = ['Chế tạo đủ điểm', 'Tuyển 2 quân mỗi lần', 'Tấn công thêm 1 đòn', 'Phá nhà hoặc dấu +1 điểm'];
 /* hàng tài riêng */
 const hangTai = f => { const nut = (k, a, n, t, c = '') => `<button type="button" data-gt="${k}" class="${c}">${a}<span>${n}<small>${t}</small></span></button>`, N = TAIN[f](), T = TAI[f]().map(([a, n], i) => nut('tai:' + i, a, n, N[i]));
-  if (f === 'bird'){ T[1] = nut('hl', CHAMTHAN, 'Hỗn loạn', N[1]); T.unshift(nut('tl', `<img class="avt" src="${avF('bird')}" alt="">`, LEADERS[S.leader].n, TLN[S.leader], 'tlg')); } return `<div class="tai">${T.join('')}</div>`; };
+  if (f === 'bird'){ if (S.leader === 0 || S.dom.bird) T.pop(); T[1] = nut('hl', CHAMTHAN, 'Hỗn loạn', N[1]); T.unshift(nut('tl', `<img class="avt" src="${avF('bird')}" alt="">`, LEADERS[S.leader].n, S.dom.bird && [0, 3].includes(S.leader) ? 'Đang chơi Thống trị' : TLN[S.leader], 'tlg')); } return `<div class="tai">${T.join('')}</div>`; };
 const theRieng = f => ({cat: theMeo, bird: theChim, wood: theLM, vag: theLK})[f]();
 /* ---------- giải thích khi chạm vào một con số, một lá, một tài: {ten, h, khu} ---------- */
 const DUNGDO = {boots: 'Đi 1 bước. Vào khu do kẻ thù làm chủ thì tốn 2 giày.', sword: 'Dùng 1 kiếm để đánh. Số kiếm chưa hỏng cũng là số đòn tối đa gây được trong một trận.', torch: 'Lục soát khu có tàn tích: được 1 món đồ và 1 điểm.', tea: 'Mỗi trà còn sẵn sàng giúp buổi sáng làm mới thêm 2 món.', crossbow: 'Bắn 1 quân của phe cùng khu, hết quân thì bắn nhà hay dấu. Không bị đánh trả.', hammer: 'Sửa 1 món hỏng, hoặc chế tạo ở khu đang đứng.', bag: 'Mỗi túi còn sẵn sàng thì mang thêm được 2 món.', coin: 'Mỗi xu còn sẵn sàng thì đêm rút thêm 1 lá.'};
-const TAIDAY = {cat: [['Quân Mèo ngã thì được hỏi: bỏ 1 lá cùng loài khu đó, hoặc lá chim, là cả nhóm vừa ngã sống lại ở lâu đài. Lâu đài bị phá thì mất tài này.', 'Mất 3 quân ở một khu Thỏ: bỏ 1 lá Thỏ, 3 quân về lâu đài.'], ['Khu có lâu đài chỉ Mèo được đặt quân, xây nhà. Phe khác đi vào đánh thì vẫn được.', 'Chim không tuyển quân hay xây tổ ở khu lâu đài.'], ['Ban ngày Mèo có 3 việc. Cứ bỏ 1 lá chim trên tay là thêm 1 việc, bỏ mấy lá cũng được.', 'Bỏ 2 lá chim thì ngày đó làm 5 việc.']],
-  wood: [['Khi bị đánh, Liên minh lấy viên xúc xắc cao, bên đánh lấy viên thấp. Bình thường thì ngược lại.', 'Tung ra 3 và 1: Liên minh gây tới 3 đòn, bên đánh chỉ được 1.'], ['Mèo hay Chim dắt quân vào khu có cảm tình, hoặc ai phá cảm tình, phải đưa Liên minh 1 lá cùng loài khu đó làm lá ủng hộ. Không có thì Liên minh rút 1 lá từ chồng bài.', 'Mèo dắt quân vào khu Cáo có cảm tình: nộp 1 lá Cáo hoặc lá chim.'], ['Ở khu có cảm tình, bỏ 2 lá ủng hộ cùng loài: dọn sạch quân và nhà của Mèo, Chim ở đó, mỗi nhà hay dấu bị dọn được 1 điểm. Rồi dựng căn cứ, đặt quân bằng số cảm tình cùng loài, và thêm 1 sĩ quan.', 'Có 3 cảm tình ở các khu Thỏ, nổi dậy ở một khu Thỏ: đặt được 3 quân.']],
+const TAIDAY = {cat: [['Khi mất quân, có thể bỏ 1 lá khớp khu đó hoặc 1 lá Chim để đưa nhóm quân vừa mất về pháo đài. Khi pháo đài bị phá, Mèo mất khả năng này.', 'Mất 3 quân ở một khu Thỏ: bỏ 1 lá Thỏ, 3 quân về pháo đài.'], ['Chỉ Mèo được đặt quân, nhà hoặc dấu ở khu có pháo đài. Phe khác vẫn có thể đi vào và tấn công.', 'Chim không tuyển quân hay xây tổ ở khu pháo đài.'], ['Ban ngày Mèo có 3 việc. Cứ bỏ 1 lá chim trên tay là thêm 1 việc, bỏ mấy lá cũng được.', 'Bỏ 2 lá chim thì ngày đó làm 5 việc.']],
+  wood: [['Khi bị đánh, Liên minh lấy viên xúc xắc cao, bên đánh lấy viên thấp. Bình thường thì ngược lại.', 'Tung ra 3 và 1: Liên minh gây tới 3 đòn, bên đánh chỉ được 1.'], ['Phe khác di chuyển quân vào khu có cảm tình hoặc phá dấu cảm tình phải nộp 1 lá khớp khu đó cho Liên minh. Có thể nộp lá Chim. Không có thì Liên minh rút 1 lá từ chồng bài.', 'Mèo dắt quân vào khu Cáo có cảm tình: nộp 1 lá Cáo hoặc lá chim.'], ['Chọn khu có cảm tình và còn căn cứ cùng loài trong kho. Bỏ 2 lá ủng hộ khớp khu, có thể dùng lá Chim. Loại quân, nhà và gỗ của đối phương tại đó. Mỗi nhà hoặc dấu bị loại cho 1 điểm. Lãng khách nếu có mặt chịu 3 đòn. Dựng căn cứ, lấy quân dự trữ theo số cảm tình cùng loài rồi thêm 1 sĩ quan nếu còn quân.', 'Có 3 cảm tình ở các khu Thỏ, nổi dậy ở một khu Thỏ: đặt được 3 quân.']],
   vag: [['Lãng khách không cần làm chủ khu nào. Mỗi bước tốn 1 giày, vào khu do kẻ thù làm chủ tốn 2.', 'Có 2 giày sẵn sàng: đi được 2 bước, hoặc 1 bước vào khu của kẻ thù.'], ['Lãng khách không có quân. Bị trúng đòn nào thì hỏng 1 món đồ. Số kiếm chưa hỏng là số đòn tối đa gây được.', 'Có 2 kiếm, tung được 3: vẫn chỉ gây 2 đòn.'], ['Đưa phe cùng khu 1 lá đúng loài khu đó, dùng 1 món đồ, là giúp phe đó. Giúp đủ lần thì thân hơn và được điểm.', 'Từ Trung lập lên Thân thiện cần giúp 1 lần, được 1 điểm.']],
   bird: [['Ở mỗi khu, ai có tổng quân và nhà nhiều nhất thì làm chủ. Bằng nhau thì thường không ai làm chủ, riêng Chim thì vẫn làm chủ.', 'Khu có 2 quân Chim, 1 quân Mèo và 1 nhà Mèo: hai bên bằng 2, Chim làm chủ.'],
   ['Ban ngày Chim phải làm lần lượt từng lá trong Sắc lệnh. Tới một lá mà không khu nào làm được thì Sắc lệnh đổ.', 'Sắc lệnh có 2 lá Tể tướng và thêm 1 lá chim: đổ là mất 3 điểm.'], ['Chim không giỏi buôn bán: chế tạo món nào cũng chỉ được 1 điểm. Có một thủ lĩnh giúp Chim nhận đủ điểm.', 'Lá ghi 2 điểm thì bình thường Chim chỉ ghi 1 điểm.']]};
 function giai(f, k){
   const khuL = (L, chu) => L.length ? `<ul class="dsk">${L.map(i => `<li>${sI(CL[i].suit)}<span>${tenKhu(i)}</span><b>${chu(i)}</b></li>`).join('')}</ul>` : '<p>Chưa có khu nào.</p>', ten = FAC[f].name;
+  if (k === 'diem' && f === 'vag' && S.dom.vag && S.coal) return {ten: 'Liên minh với ' + FAC[S.coal].name, h: `<p>Lãng khách cùng thắng khi ${FAC[S.coal].name} thắng. Không tính điểm riêng nữa.</p>`};
   if (k === 'diem'){ const L = NKD.filter(x => x.f === f).slice(-10).reverse(); return {ten: S.dom[f] ? 'Đang chơi lá Thống trị' : `${S.vp[f]} điểm, đủ ${S.win} là thắng`, h: S.dom[f] ? `<p>${S.dom[f].suit === 'bird' ? 'Thắng khi làm chủ 2 góc đối diện ở đầu lượt của mình.' : `Thắng khi làm chủ 3 khu ${SUITVN[S.dom[f].suit]} ở đầu lượt của mình.`} Không tính điểm nữa.</p>` : L.length ? `<p>Điểm mới nhất nằm trên cùng.</p><ul class="nk">${L.map(x => `<li><b>${cong(x.d)}</b><span>${x.t}</span><small>vòng ${x.v}</small></li>`).join('')}</ul>` : '<p>Chưa ghi điểm nào từ lúc bạn vào ván.</p>'}; }
   if (k === 'tay') return {ten: `${S.hand[f].length} lá trên tay`, h: laMinh(f) ? `<div class="tayb">${S.hand[f].map((c, i) => `<button type="button" class="la s-${csuit(c)}" data-lb="${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('')}</div><p>Chỉ mình bạn thấy các lá này. Cuối lượt giữ tối đa ${handLim(f)} lá.</p>` : `<p>Bài trên tay là bài kín, chỉ biết số lá. Cuối lượt mỗi người giữ tối đa ${handLim(f)} lá.</p>`};
-  if (k === 'quan'){ const L = CL.map((_, i) => i).filter(i => S.cl[i].w[f] > 0).sort((a, b) => S.cl[b].w[f] - S.cl[a].w[f]); return {ten: `${demTren(f)} quân trên bàn`, h: khuL(L, i => S.cl[i].w[f] + ' quân') + `<p>${ten} có tất cả ${TONGQUAN[f]} quân: ${demTren(f)} đang trên bàn${f === 'wood' && S.off ? `, ${S.off} làm sĩ quan` : ''}, ${S.sup[f].w} còn dự trữ. Quân ngã thì quay về dự trữ, tuyển quân là lấy từ đây.</p>`, khu: L}; }
-  if (k === 'ct'){ const D = f === 'vag' ? [] : (S.fit[f] || []).map(k => ({k, st: ''})), C = S.tab[f] || []; return {ten: 'Đã chế tạo', h: (D.length ? `<div class="day">${gopMon(D).map(m => moO(m)).join('')}</div>` : '') + (C.length ? `<div class="tayb">${C.map((c, i) => `<button type="button" class="la s-${csuit(c)}" data-tc="${f}:${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('')}</div>` : '') + (D.length || C.length ? '' : '<p>Chưa chế tạo được gì.</p>') + (f === 'vag' ? '<p>Đồ chế tạo được thì nằm luôn trong túi đồ.</p>' : '')}; }
+  if (k === 'quan' || k === 'du'){ const L = CL.map((_, i) => i).filter(i => S.cl[i].w[f] > 0).sort((a, b) => S.cl[b].w[f] - S.cl[a].w[f]); return {ten: k === 'du' ? `${S.sup[f].w} quân dự trữ` : `${demTren(f)} quân trên bàn`, h: khuL(L, i => S.cl[i].w[f] + ' quân') + `<p>${ten} có tất cả ${TONGQUAN[f]} quân: ${demTren(f)} đang trên bàn${f === 'wood' && S.off ? `, ${S.off} làm sĩ quan` : ''}, ${S.sup[f].w} còn dự trữ. Quân ngã thì quay về dự trữ, tuyển quân là lấy từ đây.</p>`, khu: L}; }
+  if (k === 'ct'){ const D = f === 'vag' ? [] : (S.fit[f] || []).map(k => ({k, st: ''})), C = S.tab[f] || []; return {ten: f === 'vag' ? 'Lá đang có hiệu lực' : 'Vật phẩm và lá đang có hiệu lực', h: (D.length ? `<div class="day">${gopMon(D).map(m => moO(m)).join('')}</div>` : '') + (C.length ? `<div class="tayb">${C.map((c, i) => `<button type="button" class="la s-${csuit(c)}" data-tc="${f}:${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt="${cname(c)}"></button>`).join('')}</div>` : '') + (D.length || C.length ? '' : '<p>Hiện chưa có.</p>') + (f === 'vag' ? '<p>Đồ chế tạo được thì nằm luôn trong túi đồ.</p>' : '')}; }
   if (k === 'go'){ const L = CL.map((_, i) => i).filter(i => S.wd[i] > 0); return {ten: `${S.res.cat} gỗ trên bàn`, h: khuL(L, i => S.wd[i] + ' gỗ') + '<p>Không phải gỗ nào cũng dùng được: gỗ phải nối tới chỗ xây qua các khu Mèo làm chủ.</p>', khu: L}; }
   if (k === 'nha' && f === 'bird'){ const L = khuNha('bird', 'roost'); return {ten: `${L.length} tổ trên bàn, còn ${S.sup.bird.roost} tổ`, h: khuL(L, () => '1 tổ') + buocKe('bird') + `<p>Xây tổ không được điểm ngay. Điểm tính mỗi đêm theo số tổ đang còn; tổ bị phá thì đêm đó được ít hơn.</p>`, khu: L}; }
   if (k === 'nha'){ const L = CL.map((_, i) => i).filter(i => S.cl[i].sym); return {ten: `${L.length} cảm tình trên bàn`, h: khuL(L, () => '') + buocKe('wood'), khu: L}; }
   if (k === 'uh') return {ten: `${suppTotal()} lá ủng hộ`, h: `<p>${totalB('wood') ? 'Đang có căn cứ nên giữ bao nhiêu lá cũng được.' : 'Chưa có căn cứ thì giữ nhiều nhất 5 lá, thừa phải bỏ.'} Dùng để đặt cảm tình và nổi dậy.</p>` + (laMinh(f) ? `<ul class="dsk">${['fox', 'rabbit', 'mouse', 'bird'].map(s => `<li>${sI(s)}<span>${SUITVN[s]}</span><b>${S.supp[s]}</b></li>`).join('')}</ul><p>Chỉ mình bạn thấy loài của từng lá.</p>` : '<p>Lá ủng hộ để úp, chỉ biết số lá.</p>')};
-  if (k === 'sq') return {ten: `${S.off} sĩ quan`, h: '<p>Mỗi sĩ quan cho Liên minh 1 việc vào ban đêm: tổ chức, tuyển quân, di chuyển hoặc tấn công.</p><p>Có thêm sĩ quan khi nổi dậy, hoặc ban ngày bỏ 1 lá cùng loài với một căn cứ đang có. Mất căn cứ thì mất nửa số sĩ quan.</p>'};
-  if (f === 'cat' && k.startsWith('xn:')){ const t = k.slice(3), n = 6 - S.sup.cat[t], T = CAT_TRACK[t], L = choXay(t), co = khuNha('cat', t), lam = {sawmill: 'Mỗi xưởng cưa ra 1 gỗ vào buổi sáng.', workshop: 'Mỗi xưởng thợ giúp chế tạo 1 lần mỗi lượt, theo loài của khu có nó.', recruiter: 'Mỗi trại tuyển thêm 1 quân mỗi khi tuyển. Từ trại thứ 3 mỗi đêm rút thêm 1 lá, từ trại thứ 5 thêm 1 lá nữa.'}[t];
+  if (k === 'sq') return {ten: `${S.off} sĩ quan`, h: (S.turn === 'wood' && S.phase === 'evening' && !S.over ? `<p>Còn ${S.actions} hoạt động quân sự trong đêm nay.</p>` : '') + '<p>Mỗi sĩ quan cho Liên minh 1 việc vào ban đêm: tổ chức, tuyển quân, di chuyển hoặc tấn công.</p><p>Có thêm sĩ quan khi nổi dậy, hoặc ban ngày bỏ 1 lá cùng loài với một căn cứ đang có. Mất căn cứ thì mất nửa số sĩ quan, làm tròn lên.</p>'};
+  if (f === 'cat' && k.startsWith('xn:')){ const t = k.slice(3), n = 6 - S.sup.cat[t], T = CAT_TRACK[t], L = choXay(t), co = khuNha('cat', t), lam = {sawmill: 'Mỗi xưởng cưa tạo 1 gỗ vào buổi sáng, tối đa 8 gỗ trên bàn.', workshop: 'Mỗi xưởng thợ giúp chế tạo 1 lần mỗi lượt, theo loài của khu có nó.', recruiter: 'Mỗi trại tuyển thêm 1 quân mỗi khi tuyển. Từ trại thứ 3 mỗi đêm rút thêm 1 lá, từ trại thứ 5 thêm 1 lá nữa.'}[t];
     return {ten: `${BNAME.cat[t]}: đã xây ${n} trên 6`, h: `<p>${lam}</p>${co.length ? `<p>Đang có ở: ${co.map(i => 'khu ' + (i + 1)).join(', ')}.</p>` : ''}${n < 6 ? `<p>Cái tiếp theo tốn ${T.c[n]} gỗ${S.dom.cat ? '' : `, được ${cong(T.v[n])} điểm`}. Khu đang đủ điều kiện xây:</p>${khuL(L, i => woodConn(i) + ' gỗ nối tới')}` : '<p>Đã xây hết.</p>'}`, khu: L}; }
   if (f === 'cat' && k === 'viec') return {ten: 'Số việc ban ngày', h: `<p>Mỗi ngày Mèo làm 3 việc, chọn trong: di chuyển, tấn công, tuyển quân, xây, thêm gỗ. Một việc di chuyển đi được 2 bước.</p><p>${TAIDAY.cat[2][0]}</p>`};
   if (f === 'wood' && k.startsWith('cc:')){ const b = k.slice(3), L = khuNha('wood', 'base_' + b); return {ten: 'Căn cứ ' + SUITVN[b], h: `<p>${L.length ? `Đang ở khu ${L[0] + 1}: tuyển quân được ở đó, mỗi đêm rút thêm 1 lá.` : `Chưa dựng. Muốn có thì nổi dậy ở một khu ${SUITVN[b]} đang có cảm tình, tốn 2 lá ủng hộ ${SUITVN[b]} hoặc lá chim. Dựng rồi thì mỗi đêm rút thêm 1 lá.`}</p><p>Bị phá thì bỏ hết lá ủng hộ ${SUITVN[b]} và lá chim, mất nửa số sĩ quan (làm tròn lên).</p>`, khu: L}; }
   if (f === 'vag' && k.startsWith('mon:')){ const m = k.slice(4), L = S.vag.items.filter(i => i.k === m); return {ten: `${ITEMS[m].n}: ${L.length ? 'có ' + L.length : 'chưa có'}`, h: `<p>${DUNGDO[m]}</p>${L.length ? `<ul class="dsk">${L.map(i => `<li>${itI(m)}<span>${ITEMS[m].n}</span><b>${TTM[i.st]}</b></li>`).join('')}</ul>` : ''}<p>Buổi sáng làm mới ${3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length} món đã dùng. Món hỏng thì phải sửa bằng búa, hoặc ngủ trong rừng qua đêm.</p>`}; }
   const THUONG = b => S.dom.vag ? 'Xong thì rút 2 lá.' : `Xong thì chọn một trong hai: được ${cong(S.vag.qd[b] + 1)} điểm, hoặc rút 2 lá.`;
   if (f === 'vag' && k.startsWith('nv:')){ const b = k.slice(3), n = S.vag.qd[b]; return {ten: `Nhiệm vụ ${SUITVN[b]}: đã xong ${n}`, h: `<p>Mỗi nhiệm vụ ${SUITVN[b]} đã xong, tính cả cái vừa xong, đáng 1 điểm.</p><p>Nhiệm vụ ${SUITVN[b]} kế tiếp: ${THUONG(b).replace(/^Xong thì /, '')}</p>`}; }
-  if (f === 'vag' && k.startsWith('nvm:')){ const q = S.vag.qf[+k.slice(4)]; if (!q) return null; const d = []; return {ten: `${q.n}, nhiệm vụ ${SUITVN[q.s]}`, h: `<p>Đứng ở một khu ${SUITVN[q.s]} và dùng 2 món này, cả hai phải đang sẵn sàng.</p><ul class="dsk">${q.i.map(m => { const it = S.vag.items.find(x => x.k === m && x.st === 'r' && !d.includes(x)); if (it) d.push(it); return `<li>${itI(m)}<span>${ITEMS[m].n}</span><b>${it ? 'Sẵn sàng' : 'Chưa có'}</b></li>`; }).join('')}</ul><p>${THUONG(q.s)}</p><p>Xong một nhiệm vụ thì lật nhiệm vụ mới, trên bàn luôn có 3 cái cho tới khi hết.</p>`}; }
+  if (f === 'vag' && k.startsWith('nvm:')){ const q = S.vag.qf[+k.slice(4)]; if (!q) return null; return {ten: `${q.n} · Khu ${SUITVN[q.s]}`, h: `<p>${dungKhu(q) ? 'Đã đứng đúng khu.' : 'Cần đến một khu ' + SUITVN[q.s] + '.'} Dùng hai món sẵn sàng vào ban ngày.</p><ul class="dsk">${doNhiemVu(q).map(({k, st}) => `<li>${itI(k)}<span>${ITEMS[k].n}</span><b>${({r: 'Sẵn sàng', x: 'Đã dùng', d: 'Bị hỏng'})[st] || 'Chưa có'}</b></li>`).join('')}</ul><p>${THUONG(q.s)}</p><p>Xong một nhiệm vụ thì lật nhiệm vụ mới, trên bàn luôn có 3 cái cho tới khi hết.</p>`}; }
   if (f === 'vag' && k.startsWith('qh:')){ const e = k.slice(3), r = S.vag.rel[e]; return {ten: `${FAC[e].name}: ${relName(e)}`, h: r < 0 ? '<p>Đang là kẻ thù: vào khu họ làm chủ tốn 2 giày, và không giúp họ được. Bù lại, mỗi quân của họ bị loại được thêm điểm.</p>' : r === 3 ? '<p>Đã là đồng minh: mỗi lần giúp được 2 điểm, dắt quân họ đi cùng được, đánh nhau cũng nhờ được quân họ.</p>' : `<p>Giúp thêm ${AID_NEED[r] - S.vag.aidN[e]} lần nữa trong một lượt thì lên ${RELN[r + 2]}, được ${cong(AID_VP[r])} điểm.</p><p>Đánh chết quân của họ thì họ thành kẻ thù.</p>`}; }
-  if (k.startsWith('tai:')){ const i = +k.slice(4), t = TAI[f]()[i], d = (TAIDAY[f] || [])[i]; return {ten: t[1], h: `<p>${d ? d[0] : t[2]}</p>${d ? `<p class="vd"><b>Ví dụ</b>${d[1]}</p>` : ''}${f === 'bird' && i === 2 ? `<p>${t[2]}</p>` : ''}`}; }
+  if (k.startsWith('tai:')){ const i = +k.slice(4), t = TAI[f]()[i], d = (TAIDAY[f] || [])[i]; return {ten: t[1], h: `${f === 'cat' && i < 2 && !S.cl[S.kc].keep ? '<p class="vd">Pháo đài đã bị phá. Khả năng này không còn hiệu lực.</p>' : ''}<p>${d ? d[0] : t[2]}</p>${d ? `<p class="vd"><b>Ví dụ</b>${d[1]}</p>` : ''}${f === 'bird' && i === 2 ? `<p>${t[2]}</p>` : ''}`}; }
   if (f === 'bird' && k === 'tl'){ const o = i => `<li><img src="${AVTL[i]}" alt=""><span><b>${LEADERS[i].n}</b>${TLINH[i]}</span></li>`, con = LEADERS.map((_, i) => i).filter(i => i !== S.leader && !S.leaderUsed.includes(i)), ds = (t, L, tr) => `<div><h5>${t}</h5>${L.length ? `<ul class="dstl">${L.map(o).join('')}</ul>` : `<p>${tr}</p>`}</div>`;
     return {ten: 'Thủ lĩnh của Chim', h: `<div class="tlc"><img src="${avF('bird')}" alt=""><div><b>${LEADERS[S.leader].n}</b><p>${TLINH[S.leader]}</p><p class="tto">Hai lá Tể tướng ở ${cotTT(S.leader)}</p></div></div><div class="tlx">${ds('Còn chọn được', con, 'Hết rồi. Lần đổi tới, cả bốn lại chọn được.')}${ds('Đã bị phế', S.leaderUsed, 'Chưa ai bị phế.')}</div>`}; }
   if (k === 'tl') return {ten: FAC[f].name, h: `<div class="tlc"><img src="${avF(f)}" alt=""><div>${TAI[f]().map(([, n, t]) => `<p><b>${n}</b>${t}</p>`).join('')}</div></div>`};
-  if (f === 'bird' && k === 'hl'){ const [n, mat] = matHL(), bo = decreeList().filter(x => !x.viz).length; return {ten: 'Hỗn loạn', h: `<p>Hỗn loạn xảy ra khi tới một lá mà không khu nào làm được. Lúc đó, theo thứ tự:</p><ol class="buoc"><li>Mất 1 điểm cho mỗi lá chim trong Sắc lệnh. Hiện có ${n} lá chim, nên mất ${mat} điểm${mat < n ? ' (không xuống dưới 0)' : ''}.</li><li>Bỏ ${bo} lá đã thêm, giữ 2 lá Tể tướng.</li><li>Đổi sang thủ lĩnh khác, hai lá Tể tướng chuyển sang cột của thủ lĩnh mới.</li><li>Hết ban ngày ngay, sang ban đêm: vẫn ghi điểm theo tổ và rút bài.</li></ol>`}; }
+  if (f === 'bird' && k.startsWith('cot:')){
+    const c = k.slice(4), L = S.decree[c];
+    if (!L?.length) return null;
+    const di = S.turn === f && S.phase === 'day' && !S.over;
+    const ds = L.map((cd, i) => {
+      const dang = di && S.cur?.col === c && S.cur.i === i;
+      const tt = di && cd.done ? 'Đã xong' : dang ? 'Đang làm' : decreeCanDo(c, cd.suit) ? 'Có thể làm' : 'Chưa có chỗ';
+      return `<li>${sI(cd.suit)}<span>${i+1}. ${cd.viz ? 'Tể tướng' : SUITVN[cd.suit]}</span><b>${tt}</b></li>`;
+    });
+    return {ten: COLB[c] + ' · ' + L.length + ' lá', h: `<ul class="dsk">${ds.join('')}</ul>`};
+  }
+  if (f === 'bird' && k === 'lenh') return {ten: 'Sắc lệnh', h: '<p>Thực hiện từ trái sang phải. Mỗi lá là một việc. Chạm vào lá để xem điều kiện.</p><p>Dấu tích là đã xong. Viền xanh là lá đang thực hiện. Tam giác báo hiện chưa có chỗ làm, tình hình có thể thay đổi trước khi đến lá đó.</p><p>Vương miện đánh dấu hai lá Tể tướng. Cả hai đều tính là lá Chim.</p>'};
+  if (f === 'bird' && k === 'hl'){ const [n, mat] = matHL(), bo = decreeList().filter(x => !x.viz).length; return {ten: 'Hỗn loạn', h: `<p>Hỗn loạn xảy ra khi tới một lá mà không khu nào làm được. Lúc đó, theo thứ tự:</p><ol class="buoc"><li>${S.dom.bird ? 'Đang chơi Thống trị nên không trừ điểm.' : `Mất 1 điểm cho mỗi lá Chim trong Sắc lệnh, kể cả Tể tướng. Hiện có ${n} lá Chim nên mất ${mat} điểm${mat < n ? ' (không xuống dưới 0)' : ''}.`}</li><li>Bỏ ${bo} lá đã thêm, giữ 2 lá Tể tướng.</li><li>Đổi sang thủ lĩnh khác, hai lá Tể tướng chuyển sang cột của thủ lĩnh mới.</li><li>Sang ban đêm, ${S.dom.bird ? '' : 'ghi điểm theo tổ và '}rút bài.</li></ol>`}; }
   if (f === 'bird' && k.startsWith('sl:')){ const [, c, i] = k.split(':'), cd = S.decree[c][+i]; if (!cd) return null; const o = cd.suit === 'bird' ? 'khu nào cũng được' : 'một khu ' + SUITVN[cd.suit], di = S.turn === 'bird' && S.phase === 'day' && !S.over, dang = S.cur && S.cur.col === c && S.cur.i === +i;
     const L = {recruit: `Đặt ${S.leader === 1 ? 2 : 1} quân vào ${o} đang có tổ.`, move: `Dắt quân đi từ ${o}. Chim cần làm chủ khu đi hoặc khu đến.`, attack: `Đánh một phe khác ở ${o} đang có quân Chim.`, build: `Xây 1 tổ ở ${o} mà Chim làm chủ, còn ô trống, chưa có tổ.`}[c];
     return {ten: `${COLB[c]}: lá ${SUITVN[cd.suit]}${cd.viz ? ', Tể tướng' : ''}`, h: `<p>${L}</p>${di && cd.done ? '<p>Đã làm xong trong lượt này.</p>' : dang ? '<p>Đang tới lá này.</p>' : decreeCanDo(c, cd.suit) ? '' : '<p class="vd"><b>Hiện chưa có chỗ làm</b>Những việc làm trước lá này vẫn có thể mở ra chỗ, nên chưa chắc Sắc lệnh sẽ đổ.</p>'}${cd.viz ? '<p>Tể tướng tính là lá chim, luôn nằm lại khi các lá khác bị bỏ.</p>' : ''}`}; }
-  if (f === 'vag' && (k === 'do' || k === 'kiem')) return {ten: `Túi đồ: ${S.vag.items.length} trên ${TUIL()} món`, h: `<ul class="dsk">${S.vag.items.map(i => `<li>${itI(i.k)}<span>${ITEMS[i.k].n}</span><b>${TTM[i.st]}</b></li>`).join('')}</ul>`};
+  if (f === 'vag' && k === 'kiem') return giai(f, 'mon:sword');
+  if (f === 'vag' && k === 'do') return {ten: `Túi đồ: ${S.vag.items.length}/${TUIL()} món · ${S.vag.items.filter(i => i.st === 'r').length} sẵn sàng`, h: `<ul class="dsk">${S.vag.items.map(i => `<li>${itI(i.k)}<span>${ITEMS[i.k].n}</span><b>${TTM[i.st]}</b></li>`).join('')}</ul>`};
   return null;
 }
 /* ---------- hướng dẫn: [hình, tên mục, [[nhãn, câu]...]]. Nhãn: b bắt buộc, c có thể làm, k chưa đủ điều kiện, x đã xong, '' câu thường, v ví dụ ---------- */
@@ -3054,8 +3110,8 @@ const HD = {bird: () => { const l = S.turn === 'bird' && !S.over, sang = l && S.
     [BUOI.day, 'Ngày', [[ngay && !pieces('bird').length ? 'k' : 'c', 'Chế tạo bằng tổ. Nên làm trước, kẻo Sắc lệnh đổ là hết ban ngày.'], ['b', 'Làm hết Sắc lệnh theo đúng thứ tự: Tuyển quân, Di chuyển, Tấn công, Xây tổ.'], ['', 'Mỗi lá là 1 việc, làm ở khu cùng loài với lá. Lá chim thì khu nào cũng được.'], ['', 'Làm xong hết thì tự sang ban đêm.']]],
     [BUOI.evening, 'Đêm', [['b', `Ghi điểm theo số tổ. Đang có ${k} tổ: ${cong(k ? BIRD_VP[k - 1] : 0)} điểm.`], ['b', `Rút ${1 + drawBonus('bird')} lá bài.`], ['b', `Giữ tối đa ${handLim('bird')} lá, thừa thì bỏ.`]]],
     [DKL.move && `<img src="${DKL.move}" alt="">`, 'Các việc', [['', 'Tuyển quân: đặt 1 quân vào khu có tổ.'], ['', 'Di chuyển: dắt bao nhiêu quân cũng được sang khu kề bên.'], ['', 'Tấn công: đánh một phe cùng khu. Bên đánh lấy xúc xắc cao, bên bị đánh lấy xúc xắc thấp.'], ['', 'Xây tổ: đặt 1 tổ vào ô trống.']]],
-    [LAB, 'Điều kiện', [['', 'Tuyển quân: khu phải có tổ, và còn quân dự trữ.'], ['', 'Di chuyển: Chim làm chủ khu đi hoặc khu đến.'], ['', 'Xây tổ: Chim làm chủ khu đó, còn ô trống, chưa có tổ. Không tốn gì thêm.'], ['', 'Khu có lâu đài của Mèo: không tuyển, không xây được.']]],
-    [CHAMTHAN, 'Trường hợp đặc biệt', [['', 'Tới một lá không làm được thì Sắc lệnh đổ: mất điểm, bỏ các lá đã thêm, đổi thủ lĩnh, hết ban ngày.'], ['', 'Đi vào khu có cảm tình thì phải nộp Liên minh 1 lá.'], ['', 'Dùng hết bốn thủ lĩnh thì cả bốn lại chọn được.']]],
+    [LAB, 'Điều kiện', [['', 'Tuyển quân: khu phải có tổ, và còn quân dự trữ.'], ['', 'Di chuyển: Chim làm chủ khu đi hoặc khu đến.'], ['', 'Xây tổ: Chim làm chủ khu đó, còn ô trống, chưa có tổ. Không tốn gì thêm.'], ['', 'Khu có pháo đài của Mèo: không tuyển, không xây được.']]],
+    [CHAMTHAN, 'Trường hợp đặc biệt', [['', 'Khi không thực hiện được một lá, Chim rơi vào Hỗn loạn. Chạm vào Hỗn loạn trên bảng để xem mức phạt.'], ['', 'Đi vào khu có cảm tình thì phải nộp Liên minh 1 lá.'], ['', 'Dùng hết bốn thủ lĩnh thì cả bốn lại chọn được.']]],
     [dkI('adddecree'), 'Lỗi người mới hay gặp', [['', 'Thêm lá Xây tổ quá sớm, khi chưa có khu trống để xây.'], ['', 'Thêm nhiều lá Tấn công trong khi không có ai để đánh.'], ['', 'Quên rằng lá thêm vào thì lượt sau vẫn còn, phải làm lại.'], ['', 'Bỏ nhiều lá chim vào Sắc lệnh: dễ làm, nhưng đổ thì mất nhiều điểm.']]],
     [BUOI.day, 'Ví dụ một lượt', [['v', 'Sáng: thêm 1 lá Thỏ vào cột Di chuyển.'], ['v', 'Ngày: lá chim ở cột Tuyển quân, đặt 1 quân vào khu có tổ. Lá Thỏ, dắt 3 quân từ một khu Thỏ sang khu trống bên cạnh. Lá chim ở cột Xây tổ, xây tổ ở khu vừa tới.'], ['v', 'Đêm: có 2 tổ nên được 1 điểm, rút 1 lá.']]]]; }};
 const taiHD = f => [f === 'cat' ? hinhO('do-choi/nut-keep-1.webp') : f === 'wood' ? dkI('revolt') : itI('boots'), 'Tài riêng', TAIDAY[f].flatMap(([a, b]) => [['', a], ['v', b]])];
@@ -3068,7 +3124,7 @@ HD.cat = () => { const ngay = S.turn === 'cat' && S.phase === 'day' && !S.over, 
     [BUOI.evening, 'Đêm', demHD('cat')],
     [dkI('build'), 'Các việc', [['', 'Di chuyển: một việc đi được 2 bước, mỗi bước dắt bao nhiêu quân cũng được.'], ['', 'Tấn công: đánh một phe cùng khu.'], [ngay && S.recruited ? 'x' : 'c', 'Tuyển quân: mỗi trại đặt 1 quân. Mỗi lượt chỉ 1 lần.'], [c ? 'c' : 'k', 'Xây: trả gỗ, đặt 1 nhà vào ô trống.'], ['c', 'Thêm gỗ: bỏ 1 lá cùng loài khu có xưởng cưa, thêm 1 gỗ ở đó.']]],
     [hinhO(DASH.wood), 'Điều kiện', [['', 'Đi: phải làm chủ khu đi hoặc khu đến.'], ['', 'Xây: phải làm chủ khu đó, và còn ô trống.'], ['', 'Gỗ phải ở ngay đó, hoặc nối tới qua các khu Mèo đang làm chủ.'], ['', 'Thanh nhà cho biết nhà kế tiếp tốn mấy gỗ.']]],
-    [CHAMTHAN, 'Trường hợp đặc biệt', [['', 'Mất quyền làm chủ một khu ở giữa thì gỗ bên kia không dùng được.'], ['', 'Mất lâu đài thì quân ngã không sống lại nữa.'], ['', 'Đi vào khu có cảm tình thì phải nộp Liên minh 1 lá.']]],
+    [CHAMTHAN, 'Trường hợp đặc biệt', [['', 'Mất quyền làm chủ một khu ở giữa thì gỗ bên kia không dùng được.'], ['', 'Mất pháo đài thì quân ngã không sống lại nữa.'], ['', 'Đi vào khu có cảm tình thì phải nộp Liên minh 1 lá.']]],
     [dkI('move'), 'Lỗi người mới hay gặp', [['', 'Để gỗ nằm lẻ ở khu xa, tới lúc xây lại không dùng được.'], ['', 'Rải mỗi khu 1 quân tới cuối ván, bị lấn dần.'], ['', 'Quên tuyển quân: việc này rẻ nhất khi đã có nhiều trại.']]],
     [BUOI.day, 'Ví dụ một lượt', [['v', 'Sáng: 2 xưởng cưa ra 2 gỗ.'], ['v', 'Ngày: tuyển quân ở 2 trại, đi 2 bước để làm chủ thêm 1 khu, rồi trả 2 gỗ xây xưởng cưa thứ 3, được 2 điểm.'], ['v', 'Đêm: rút 1 lá.']]]]; };
 HD.wood = () => { const k = placedSym(), can = totalB('wood'), sang = S.turn === 'wood' && S.phase === 'morning' && !S.over;
@@ -3077,7 +3133,7 @@ HD.wood = () => { const k = placedSym(), can = totalB('wood'), sang = S.turn ===
     [BUOI.day, 'Ngày', [['c', 'Huy động: đưa 1 lá trên tay vào chồng ủng hộ.'], [can ? 'c' : 'k', 'Huấn luyện: bỏ 1 lá cùng loài với một căn cứ đang có, thêm 1 sĩ quan.'], ['c', 'Chế tạo bằng cảm tình.']]],
     [BUOI.evening, 'Đêm', [[S.off ? 'c' : 'k', `Mỗi sĩ quan cho 1 việc. Đang có ${S.off} sĩ quan.`], ['', 'Chọn trong: tổ chức, tuyển quân, di chuyển, tấn công.'], ...demHD('wood')]],
     [dkI('spread'), 'Các việc', [['', 'Lan cảm tình: đặt 1 cảm tình ở khu kề nơi đã có. Chưa có cái nào thì đặt đâu cũng được.'], ['', 'Tổ chức: đổi 1 quân lấy 1 cảm tình ở ngay khu đó, vẫn được điểm.'], ['', 'Tuyển quân: đặt 1 quân ở khu có căn cứ.']]],
-    [LAB, 'Điều kiện', [['', `Cảm tình kế tiếp tốn ${symCost()} lá ủng hộ cùng loài. Lá chim thay được mọi loài.`], ['', 'Khu có từ 3 quân của một phe khác thì tốn thêm 1 lá.'], ['', 'Mỗi khu chỉ có 1 cảm tình, và không đặt được ở khu lâu đài.'], ['', 'Nổi dậy: khu phải có cảm tình, và căn cứ loài đó chưa dựng.']]],
+    [LAB, 'Điều kiện', [['', `Cảm tình kế tiếp tốn ${symCost()} lá ủng hộ cùng loài. Lá chim thay được mọi loài.`], ['', 'Khu có từ 3 quân của một phe khác thì tốn thêm 1 lá.'], ['', 'Mỗi khu chỉ có 1 cảm tình, và không đặt được ở khu pháo đài.'], ['', 'Nổi dậy: khu phải có cảm tình, và căn cứ loài đó chưa dựng.']]],
     [CHAMTHAN, 'Trường hợp đặc biệt', [['', 'Chưa có căn cứ thì chỉ giữ được 5 lá ủng hộ.'], ['', 'Căn cứ bị phá: bỏ hết lá ủng hộ loài đó và lá chim, mất nửa số sĩ quan.'], ['', 'Nổi dậy ở khu có Lãng khách thì họ hỏng 3 món đồ.']]],
     [dkI('mobilize'), 'Lỗi người mới hay gặp', [['', 'Dùng hết lá ủng hộ để lan, không chừa 2 lá để nổi dậy.'], ['', 'Bỏ căn cứ trống quân: mất căn cứ là mất nhiều thứ cùng lúc.'], ['', 'Có căn cứ mà quên huấn luyện sĩ quan, ban đêm không có việc.']]],
     [BUOI.morning, 'Ví dụ một lượt', [['v', 'Sáng: bỏ 2 lá Thỏ, nổi dậy ở một khu Thỏ, dựng căn cứ Thỏ và có 1 sĩ quan.'], ['v', 'Ngày: đưa 2 lá trên tay vào chồng ủng hộ.'], ['v', 'Đêm: 1 việc, tuyển thêm 1 quân ở căn cứ. Rút 2 lá vì đã có 1 căn cứ.']]]]; };
@@ -3098,19 +3154,42 @@ function huongDan(f){ const L = HD[f]().map(m => [m[0], m[1], m[2].slice()]), V 
 const dongHD = L => { const V = L.filter(x => x[0] === 'v'); return L.filter(x => x[0] !== 'v').map(([n, t]) => n === 'h' ? `<h5>${t}</h5>` : `<p class="${n ? 'n-' + n : ''}">${n ? `<em>${NHAN[n]}</em>` : ''}<span>${t}</span></p>`).join('') + (V.length ? `<button type="button" class="xvd" data-vd="1" aria-expanded="${XVD}">${XVD ? 'Ẩn ví dụ' : 'Xem ví dụ'}</button>${XVD ? V.map(([, t]) => `<p class="n-v"><span>${t}</span></p>`).join('') : ''}` : ''); };
 /* ---------- vẽ ---------- */
 function veTinh(){
-  const el = document.getElementById('tinh'), f = TINH, mo = !!f && S.order.includes(f) && !document.body.classList.contains('inmenu'); el.classList.toggle('on', mo); if (!mo){ TINH = null; GT = null; return; }
-  if (!el.firstElementChild) el.innerHTML = '<div class="tb" role="dialog" aria-label="Bảng thông tin người chơi"><div class="dau"><div class="ai"></div><div class="dv"></div><nav></nav><button type="button" class="hoi"></button><button type="button" class="dong" aria-label="Đóng">✕</button></div><div class="nd"></div><div class="gt"></div></div>';
+  const el = document.getElementById('tinh'), f = TINH, daMo = el.classList.contains('on'), mo = !!f && S.order.includes(f) && !document.body.classList.contains('inmenu'); el.classList.toggle('on', mo);
+  if (!mo){
+    TINH = null; GT = null;
+    if (el.firstElementChild) el.replaceChildren();
+    if (daMo && el.nutCu?.isConnected && !SOI) el.nutCu.focus({preventScroll:true});
+    el.nutCu = el.nguon = null;
+    return;
+  }
+  if (!daMo) el.nutCu = document.activeElement;
+  if (!el.firstElementChild) el.innerHTML = '<div class="tb" role="dialog" aria-modal="true" aria-label="Bảng thông tin người chơi"><div class="dau"><div class="ai"></div><div class="dv"></div><nav></nav><button type="button" class="hoi"></button><button type="button" class="dong" aria-label="Đóng">✕</button></div><div class="nd"></div><div class="gt"></div></div>';
   const tb = el.firstElementChild, q = c => tb.querySelector(c), lop = `tb k-${f}`; if (tb.className !== lop) tb.className = lop;
   const ten = tenNg(f), may = !!S.ai[f] && !(NET.on && NET.seats && NET.seats[f]), toi = laMinh(f);
-  datHTML(q('.ai'), `<b>${FAC[f].name}</b><small>${toi ? 'Bạn' : may ? 'Máy' : ''}${ten === 'Bạn' || ten === 'Máy' ? '' : (toi || may ? ' · ' : '') + ten}</small>`);
-  datHTML(q('.dv'), `<button type="button" data-gt="diem" aria-label="Điểm, chạm để xem điểm đến từ đâu">${CUP}${S.dom[f] ? '<b>Thống trị</b>' : `<b>${S.vp[f]}</b><small>/ ${S.win} điểm</small>`}</button><em class="${S.turn === f && !S.over ? 'on' : ''}">Đến lượt</em>`);
-  { const nv = q('nav'); datHTML(nv, S.order.map(x => `<button type="button" data-t="${x}" style="--c:${MAU[x]}"><img alt=""></button>`).join('')); nv.querySelectorAll('button').forEach(b => { const x = b.dataset.t, u = avF(x), im = b.firstElementChild, ten = x === f ? (x === 'bird' ? 'Xem thủ lĩnh ' + LEADERS[S.leader].n : 'Xem ' + FAC[x].name) : FAC[x].name; if (im.getAttribute('src') !== u) im.src = u; b.classList.toggle('on', x === f); if (b.title !== ten){ b.title = ten; b.setAttribute('aria-label', ten); } }); }
+  datHTML(q('.ai'), `<b>${FAC[f].name}</b><small>${toi ? (ten === 'Bạn' ? 'Bạn' : ten + ' (bạn)') : may ? (ten === 'Máy' ? 'Máy' : ten + ' (bot)') : ten}</small>`);
+  datHTML(q('.dv'), `<button type="button" data-gt="diem" aria-label="Điểm, chạm để xem điểm đến từ đâu">${CUP}${S.dom[f] ? (f === 'vag' ? '<b>Liên minh</b>' : '<b>Thống trị</b>') : `<b>${S.vp[f]}</b><small>/ ${S.win} điểm</small>`}</button><em class="${S.turn === f && !S.over ? 'on' : ''}">Đến lượt</em>`);
+  { const nv = q('nav'); datHTML(nv, S.order.map(x => `<button type="button" data-t="${x}" style="--c:${MAU[x]}"><img alt=""></button>`).join('')); nv.querySelectorAll('button').forEach(b => { const x = b.dataset.t, u = avF(x), im = b.firstElementChild, ten = x === f ? (x === 'bird' ? 'Xem thủ lĩnh ' + LEADERS[S.leader].n : 'Xem ' + FAC[x].name) : FAC[x].name; if (im.getAttribute('src') !== u) im.src = u; b.classList.toggle('on', x === f); b.setAttribute('aria-pressed', String(x === f)); if (b.title !== ten){ b.title = ten; b.setAttribute('aria-label', ten); } }); }
   { const b = q('.hoi'), hd = TRANG === 'hd', t = hd ? 'Về bảng thông tin' : 'Hướng dẫn chơi phe này'; if (b.title !== t){ b.title = t; b.setAttribute('aria-label', t); b.textContent = hd ? '↩' : '?'; b.classList.toggle('on', hd); } }
   const nd = q('.nd'), key = f + TRANG, giu = nd.dataset.k === key ? nd.scrollTop : 0, giuM = nd.dataset.k === key && nd.querySelector('.hdm') ? nd.querySelector('.hdm').scrollTop : 0; nd.dataset.k = key; let h = '';
   if (TRANG === 'hd'){ const L = huongDan(f), m = L[Math.min(HDM, L.length - 1)]; h = `<div class="hd"><div class="hdm">${L.map((x, i) => `<button type="button" data-hd="${i}" class="${x === m ? 'on' : ''}"><i>${x[0]}</i>${x[1]}</button>`).join('')}</div><div class="hdn"><h4>${m[1]}</h4>${dongHD(m[2])}</div></div>`; }
-  else h = `<div class="mot"><div class="so">${soLieu(f).map(([k, a, n, t, p]) => `<button type="button" data-gt="${k}" class="${k}">${a}<b>${n}${p ? `<small>${p}</small>` : ''}</b><span>${t}</span></button>`).join('')}</div>${theRieng(f)}${hangTai(f)}</div>`;
+  else {
+    const soNoi = S.turn !== f || S.over ? '' : f === 'wood' && S.phase === 'evening' ? 'sq' :
+      S.phase !== 'day' ? '' : f === 'bird' ? 'lenh' : f === 'cat' && !S.cstep ? 'viec' : f === 'vag' ? 'do' : '';
+    h = `<div class="mot"><div class="so">${soLieu(f).map(([k, a, n, t, p]) => `<button type="button" data-gt="${k}" class="${k}${k === soNoi ? ' noi' : ''}">${a}<b>${n}${p ? `<small>${p}</small>` : ''}</b><span>${t}</span></button>`).join('')}</div>${theRieng(f)}${hangTai(f)}</div>`;
+  }
   datHTML(nd, h); if (giu) nd.scrollTop = giu; if (giuM) nd.querySelector('.hdm').scrollTop = giuM;
-  const g = GT ? giai(f, GT) : null, o = q('.gt'); if (GT && !g) GT = null; o.classList.toggle('on', !!g); datHTML(o, g ? `<div class="gk" role="dialog"><div class="gd"><h4>${g.ten}</h4>${g.khu && g.khu.length ? '<button type="button" class="xem">Xem trên bản đồ</button>' : ''}<button type="button" class="gx" aria-label="Đóng giải thích">✕</button></div><div class="gn">${g.h}</div></div>` : '');
+  const g = GT ? giai(f, GT) : null, o = q('.gt');
+  const gCu = o.classList.contains('on');
+  if (g && !gCu) el.nguon = document.activeElement;
+  if (GT && !g) GT = null;
+  o.classList.toggle('on', !!g);
+  nd.inert = q('.dau').inert = !!g;
+  const pos = o.dataset.k === GT && o.querySelector('.gn') ? o.querySelector('.gn').scrollTop : 0;
+  o.dataset.k = GT || '';
+  datHTML(o, g ? `<div class="gk" role="dialog" aria-modal="true" aria-labelledby="tinhTieuDe"><div class="gd"><h4 id="tinhTieuDe">${g.ten}</h4>${g.khu && g.khu.length ? '<button type="button" class="xem">Xem trên bản đồ</button>' : ''}<button type="button" class="gx" aria-label="Đóng giải thích">✕</button></div><div class="gn">${g.h}</div></div>` : '');
+  if (pos) o.querySelector('.gn').scrollTop = pos;
+  if (g && !o.contains(document.activeElement)) q('.gx').focus({preventScroll:true});
+  else if (!g && (!daMo || gCu)) (el.nguon?.isConnected && tb.contains(el.nguon) ? el.nguon : q('.dong')).focus({preventScroll:true});
 }
 /* tải sẵn hình của cả bốn bảng lúc rảnh, để mở bảng hay chuyển phe là hiện ngay */
 function taiSan(){ if (taiSan.x) return; taiSan.x = ['do-choi/vien-go-1.webp', ...new Set(S.order.flatMap(f => [...(soLieu(f).map(x => x[1]).join('') + theRieng(f) + hangTai(f)).matchAll(/src="([^"]+)"/g)].map(m => m[1])))].map(u => { const m = new Image(); m.src = u; if (m.decode) m.decode().catch(() => {}); return m; }); }
@@ -3119,16 +3198,30 @@ function soiKhu(L){ let b = document.getElementById('soiLai'); if (!b){ b = docu
 const boSoi = () => { if (!SOI) return; SOI = null; document.getElementById('soiLai').classList.remove('on'); };
 /* ấn giữ một chỗ có giải thích thì hiện luôn, không chờ nhấc tay; cú nhấc tay sau đó không tính là chạm */
 { const el = document.getElementById('tinh'); let hen = 0, x = 0, y = 0, boQua = 0; const thoi = () => { clearTimeout(hen); hen = 0; };
-  el.addEventListener('pointerdown', e => { boQua = 0; thoi(); const b = e.target.closest('.nd [data-gt], .dv [data-gt]'); if (!b || GT) return; x = e.clientX; y = e.clientY; hen = setTimeout(() => { hen = 0; boQua = 1; GT = b.dataset.gt; veTinh(); }, 380); });
-  el.addEventListener('pointermove', e => { if (hen && Math.hypot(e.clientX - x, e.clientY - y) > 12) thoi(); }); ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, () => { thoi(); if (boQua) setTimeout(() => { boQua = 0; }, 60); }));
-  el.addEventListener('click', e => { if (boQua){ boQua = 0; e.stopImmediatePropagation(); } }, true); el.addEventListener('contextmenu', e => e.preventDefault()); }
+  el.addEventListener('pointerdown', e => { boQua = 0; thoi(); const b = e.target.closest('.nd [data-gt], .dv [data-gt]'); if (!b || GT || !e.isPrimary || e.button !== 0) return; x = e.clientX; y = e.clientY; hen = setTimeout(() => { hen = 0; if (!b.isConnected || !TINH || GT) return; boQua = 1; GT = b.dataset.gt; veTinh(); }, 380); });
+  el.addEventListener('pointermove', e => { if (hen && Math.hypot(e.clientX - x, e.clientY - y) > 12) thoi(); }); ['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, thoi, true));
+  el.addEventListener('click', e => { if (boQua && e.detail){ boQua = 0; e.stopImmediatePropagation(); } }, true); el.addEventListener('contextmenu', e => e.preventDefault()); }
 document.getElementById('tinh').addEventListener('click', e => {
   const t = e.target.closest('button'); if (e.target.id === 'tinh' || (t && t.classList.contains('dong'))){ TINH = null; GT = null; TRANG = 'bang'; veTinh(); return; } if (e.target.classList.contains('gt')){ GT = null; veTinh(); return; } if (!t) return; const d = t.dataset;
   if (t.classList.contains('gx')) GT = null; else if (t.classList.contains('xem')){ soiKhu(giai(TINH, GT).khu); return; }
   else if (t.classList.contains('hoi')){ TRANG = TRANG === 'hd' ? 'bang' : 'hd'; GT = null; } else if (d.t){ if (d.t === TINH) GT = GT === 'tl' ? null : 'tl'; else { TINH = d.t; GT = null; HDM = 0; } } else if (d.vd) XVD = !XVD; else if (d.hd) HDM = +d.hd; else if (d.gt) GT = d.gt;
   else if (d.lb){ if (laMinh(TINH) && S.hand[TINH][+d.lb] !== undefined) zoomCard(S.hand[TINH][+d.lb]); return; }
   else if (d.tc){ const [f, i] = d.tc.split(':'), c = S.tab[f][+i]; if (c !== undefined) zoomCard(c); return; } veTinh(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && TINH){ if (GT) GT = null; else if (TRANG === 'hd') TRANG = 'bang'; else TINH = null; veTinh(); } });
+addEventListener('keydown', e => {
+  if (!TINH) return;
+  if (e.key === 'Escape'){
+    if (GT) GT = null; else if (TRANG === 'hd') TRANG = 'bang'; else TINH = null;
+    veTinh();
+  } else if (e.key === 'Tab'){
+    const box = document.querySelector('#tinh .gt.on') || document.querySelector('#tinh .tb');
+    const btn = [...box.querySelectorAll('button:not(:disabled)')].filter(t => t.getClientRects().length);
+    if (!btn.length) return;
+    const i = btn.indexOf(document.activeElement);
+    if (i < 0 || i === (e.shiftKey ? 0 : btn.length - 1)){
+      e.preventDefault(); btn[e.shiftKey ? btn.length - 1 : 0].focus();
+    }
+  }
+});
 function refresh(){
   ghiSo(); if (!taiSan.h && !document.body.classList.contains('inmenu')) taiSan.h = setTimeout(taiSan, 6000);
   oTrong.forEach((L, c) => L.forEach((g, i) => { const nh = vis && vis.s[c] && vis.s[c][i]; g.visible = !nh || !!nh.userData.len; }));        // ô nào đã có nhà thì ẩn khung trống
