@@ -844,7 +844,7 @@ function brawlStep(dt){
   }
 }
 let hitstop = 0;
-function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); sfx('brawl'); if ((hitsA | 0) + (hitsD | 0) >= 3) sfx('war'); } catch (e){}
+function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { if (f === 'bird') sfxR('chim_tan_cong'); sfx('hit'); sfx('brawl'); if ((hitsA | 0) + (hitsD | 0) >= 3) sfx('war'); } catch (e){}
   hitstop = .11;
   const c = CL[cid], q0 = frontPos(cid), x = q0.x, z = q0.z, y = GY + 1.2;
   burst(x, y, z, 0xffe9a0, 34, 6.5, 4, .6); burst(x, y, z, 0xffffff, 14, 4, 5, .45);
@@ -1295,17 +1295,17 @@ function vSacrifice(cid){
   }, 1800);
 }
 function vQuietRemove(cid, fac){ vq(() => { const m = vis.w[cid][fac].pop(); if (m) shrinkOut(m, () => scene.remove(m)); relayout(cid); }, 800); }
-function vBuild(cid, i, type, fac){
+function vBuild(cid, i, type, fac){ try { sfxR(fac === 'bird' ? 'xay_to_tron' : fac === 'wood' ? 'can_cu_lien_minh' : 'xay_cong_trinh_vuong'); } catch (_){}
   const g = fac === 'wood' ? makeWoodBase(type) : makeBuilding(fac, BTYPE[fac][type].m);
-  g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); if (fac === 'wood') g.userData.bsuit = type.slice(5); scene.add(g); vis.s[cid][i] = g;
+  g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); if (fac === 'wood') g.userData.bsuit = type.slice(5); g.userData.facK = fac; scene.add(g); vis.s[cid][i] = g;
   /* ô nền móng còn nguyên, nhà dựng dần lên từ nền, một ít bụi rồi thôi */
   const p = g.position; g.userData.len = true; setSlotMark(cid, i, true); burst(p.x, GY + .3, p.z + 1.4, 0xd8c79a, 10, 2.0, 1.0, .7);
   tweens.push({obj: g, s: g.scale.clone(), t: 0, dur: 1.05, kind: 'dung', onDone: () => { g.userData.len = false; if (vis.s[cid][i] === g) setSlotMark(cid, i, false); burst(p.x, GY + .25, p.z + 1.5, 0xe2d3ab, 14, 2.6, 1.0, .75); }});
 }
-function vRemoveBuilding(cid, i){ try { sfx('crash'); sfx('boom'); } catch (_){}
+function vRemoveBuilding(cid, i){ try { const fk = vis.s[cid][i] && vis.s[cid][i].userData.facK; if (fk === 'bird') sfxR('to_chim_sup'); else if (fk === 'cat') { sfxR('nha_go_sup'); sfx('boom'); } else { sfx('crash'); sfx('boom'); } } catch (_){}
   const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); if (g) shrinkOut(g, () => scene.remove(g));
 }
-function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; dropIn(g); hornSound(); }
+function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; dropIn(g); hornSound(); try { sfxR('cam_tinh'); } catch (_){} }
 function vRemoveSym(cid){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g) shrinkOut(g, () => scene.remove(g)); }
 function vVagTo(cid, instant){
   const t = cid < 0 ? forestPos(S.vag.fo) : vagPos(cid), m = vis.vag;
@@ -1400,7 +1400,7 @@ function logIcon(t){
   if (/Xây|xây|dựng/.test(t)) return '🏠'; if (/Tuyển|tuyển/.test(t)) return '🪖'; if (/di chuyển|Di chuyển|đi từ|chuyển/.test(t)) return '👣';
   if (/Chế tạo|chế tạo/.test(t)) return '🔨'; if (/Sắc Lệnh|sắc lệnh/.test(t)) return '📜'; if (/Nổi dậy|nổi dậy|Ủng hộ|ủng hộ|đồng cảm/.test(t)) return '✊'; return '•';
 }
-function log(t){ try { if (/Hỗn loạn/.test(t)) sfx('chaos'); else if (/Nổi dậy/.test(t)) sfx('rise'); else if (/phế tích/.test(t)) sfx('ruin'); else if (/Hoàn thành nhiệm vụ/.test(t)) sfx('questok'); else if (/Xưởng cưa sinh gỗ/.test(t)) sfx('saw'); else if (/chế tạo/.test(t)) sfx('craft'); else if (/Nghỉ trong rừng|🏥/.test(t)) sfx('fix'); else if (/giúp /.test(t) && /🤝/.test(t)) sfx('loot'); else if (/chặn đường/.test(t)) sfx('draw'); else if (/Phẫn nộ/.test(t)) sfx('drum'); else if (/Chim dựng tổ/.test(t)) sfx('wing'); else if (/Ván mới/.test(t)) { sfx('shuf'); sfx('horn'); } else if (/Xây|xây/.test(t) && /dựng|xây/i.test(t)) sfx('build'); else if (/Tuyển|tuyển quân/.test(t)) sfx('recruit'); else if (/ghi \d+ điểm|\+\d+ điểm/.test(t)) sfx('score'); } catch (e){} const d = document.createElement('div'); d.textContent = logIcon(t) + ' ' + t; const L = document.getElementById('log'); L.appendChild(d); L.scrollTop = L.scrollHeight; }
+function log(t){ try { if (/Hỗn loạn/.test(t)) sfx('chaos'); else if (/Nổi dậy/.test(t)) sfx('rise'); else if (/phế tích/.test(t)) sfx('ruin'); else if (/Hoàn thành nhiệm vụ/.test(t)) sfx('questok'); else if (/Xưởng cưa sinh gỗ/.test(t)) sfx('saw'); else if (/chế tạo/.test(t)) sfx('craft'); else if (/Nghỉ trong rừng|🏥/.test(t)) sfx('fix'); else if (/giúp /.test(t) && /🤝/.test(t)) sfx('loot'); else if (/chặn đường/.test(t)) sfx('draw'); else if (/Phẫn nộ/.test(t)) sfx('drum'); else if (/Chim dựng tổ/.test(t)) sfx('wing'); else if (/Ván mới/.test(t)) { sfx('shuf'); sfx('horn'); } else if (/Tuyển|tuyển quân/.test(t)) { if (/Đội Chim/.test(t)) sfxR('chim_tuyen_quan'); else sfx('recruit'); } else if (/ghi \d+ điểm|\+\d+ điểm/.test(t)) sfx('score'); } catch (e){} const d = document.createElement('div'); d.textContent = logIcon(t) + ' ' + t; const L = document.getElementById('log'); L.appendChild(d); L.scrollTop = L.scrollHeight; }
 const count = (cid, f, t) => S.cl[cid].slots.filter(s => s && s.fac === f && (!t || s.type === t)).length;
 const totalB = (f, t) => S.cl.reduce((n, _, i) => n + count(i, f, t), 0);
 const warriors = (cid, f) => f === 'vag' ? (S.vag.at === cid ? vSwords() : 0) : S.cl[cid].w[f];
@@ -1544,7 +1544,6 @@ function doCraft(f, i){
   } else if (d.k === 'per'){ S.tab[f].push(c); log(`${FAC[f].name} chế tạo lá hiệu ứng "${d.n}" và đặt trước mặt.`); }
   else { S.disc.push(c); log(`${FAC[f].name} chế tạo "${d.n}".`); onceEffect(f, nm); }
   if (!REPLAY || NET.on) PK.hien(c, d.k === 'craft' ? `${FAC[f].short} chế tạo ${ITEMS[d.it].n}` : `${FAC[f].short} chế tạo ${d.n}`, MAU[f]); vq(() => {}, 1300, 0);
-  try { sfx('build'); } catch (e){}
   syncStock(); if (!winCheck()) refresh(); return true;
 }
 /* loại quân: dùng chung takeHits để tính điểm công trình/token */
@@ -1788,7 +1787,7 @@ function toEvening(){
 }
 function finishEvening(){
   const f = S.turn; if (S.over || S.phase !== 'evening' || S.fin || S.eveDone) return; S.fin = true; S.eveDone = true;
-  if (f === 'bird'){ const n = totalB('bird', 'roost'); if (n > 0){ const vp = BIRD_VP[n - 1]; S.vp.bird += vp; log(`Ban đêm: Đội Chim có ${n} tổ, ghi ${vp} điểm.`); if (S.vp.bird >= S.win){ S.fin = false; return finish('bird', `Đạt ${S.win} điểm.`); } } }
+  if (f === 'bird'){ const n = totalB('bird', 'roost'); if (n > 0){ const vp = BIRD_VP[n - 1]; S.vp.bird += vp; log(`Ban đêm: Đội Chim có ${n} tổ, ghi ${vp} điểm.`); try { sfxR('chim_diem_dem'); } catch (_){} if (S.vp.bird >= S.win){ S.fin = false; return finish('bird', `Đạt ${S.win} điểm.`); } } }
   if (f === 'vag' && S.vag.at < 0 && vDamaged().length){ const n = vDamaged().length; vDamaged().forEach(i => i.st = 'r'); log(`Lãng khách nghỉ trong rừng: sửa ${n} vật phẩm hỏng.`); }
   const rest = () => {
     const n = 1 + drawBonus(f), g = draw(f, n); log(`${FAC[f].name} bốc ${g} lá bài.`);
@@ -1830,7 +1829,7 @@ function passTurn(){
 function after(){
   S.mode = null;
   for (const f of S.order) if (S.vp[f] >= S.win) return finish(f, `Đạt ${S.win} điểm.`);
-  if (S.turn === 'bird' && S.cur && S.actions <= 0){ S.decree[S.cur.col][S.cur.i].done = true; S.cur = null; if (!S.ai.bird) setTimeout(decreeAdvance, 1200); }
+  if (S.turn === 'bird' && S.cur && S.actions <= 0){ S.decree[S.cur.col][S.cur.i].done = true; try { sfxR('sac_lenh_xong'); } catch (_){} S.cur = null; if (!S.ai.bird) setTimeout(decreeAdvance, 1200); }
   refresh();
 }
 function finish(w, why){
@@ -1880,7 +1879,7 @@ function decreeAdvance(){
 }
 function turmoil(){
   const nb = decreeList().filter(x => x.suit === 'bird').length;
-  S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
+  try { setTimeout(() => sfxR('hon_loan_nhuc_nha'), 700); setTimeout(() => sfxR('hon_loan_truat_quyen'), 3000); } catch (_){} S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
   COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => S.disc.push(cd.suit)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
   S.cur = null; S.actions = 0;
   let down = S.leaderUsed.concat([S.leader]);                       // Phế vị: lật úp thủ lĩnh hiện tại
@@ -1888,7 +1887,7 @@ function turmoil(){
   const pool = LEADERS.map((_, i) => i).filter(i => !down.includes(i));
   const apply = li => {
     S.leaderUsed = down.filter(x => x !== li); S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); LEADERS[li].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: true}));
-    log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
+    try { sfxR('hon_loan_phe_vi'); setTimeout(() => sfxR('thu_linh_moi'), 1500); } catch (_){} log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
   };
   if (S.ai.bird) apply(bestLeader(pool));
   else ask('Phế vị: chọn Thủ lĩnh mới (Tể tướng sẽ đổi chỗ)', pool.map(li => [`${LEADERS[li].n} (${LEADERS[li].v.map(c => COLN[c]).join(' + ')})`, () => apply(li)]));
@@ -1901,7 +1900,7 @@ function decreeAddedOK(){
 function canAddDecree(i){ return S.turn === 'bird' && S.phase === 'morning' && !S.over && S.addN < 2 && S.hand.bird[i] !== undefined && !(csuit(S.hand.bird[i]) === 'bird' && S.addBird >= 1); }
 function doAddDecree(i, col){
   if (!canAddDecree(i) || !COLS.includes(col)) return false; const c = S.hand.bird.splice(i, 1)[0];
-  S.decree[col].push({suit: csuit(c), viz: false, done: false}); S.addN++; if (csuit(c) === 'bird') S.addBird++;
+  S.decree[col].push({suit: csuit(c), viz: false, done: false}); try { sfxR('sac_lenh_them'); } catch (_){} S.addN++; if (csuit(c) === 'bird') S.addBird++;
   log(`Đội Chim thêm 1 lá ${SUITVN[c]} vào cột ${COLN[col]} của Sắc Lệnh.`); refresh(); return true;
 }
 
@@ -1911,6 +1910,7 @@ let UNDO = null;
 function doMove(a, b, n){
   const f = S.turn, snap = {a, b, n, f, actions: S.actions, march: S.march, acted: S.acted, freeAtk: S.freeAtk, fm: S.fm, sel: S.sel, phase: S.phase, round: S.round};
   const r = doMove0(a, b, n);
+  try { if (f === 'bird' && r) sfxR('chim_di_chuyen'); } catch (_){}
   UNDO = (r && f === 'cat' && !NET.on && !S.ai.cat && !S.over && !(S.cl[b].sym && ACTIVE.wood)) ? snap : null;
   return r;
 }
@@ -2585,11 +2585,12 @@ function musicTick(){
   }
 }
 /* âm thanh thật (ElevenLabs): file mp3 nạp lười, lỗi thì dùng âm tự tạo bên dưới */
-const SFXF = {ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', hit: 'kiem-cham', dice: 'xuc-xac-lan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'chim-hon-loan', saw: 'xuong-cua', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac'}, SFXV = {step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9}, SFXB = {};
+const SFXF = {ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', hit: 'kiem-cham', dice: 'xuc-xac-lan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'chim-hon-loan', saw: 'xuong-cua', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac', sac_lenh_them1: 'sac-lenh-them-1', sac_lenh_them2: 'sac-lenh-them-2', sac_lenh_xong1: 'sac-lenh-xong-1', sac_lenh_xong2: 'sac-lenh-xong-2', hon_loan_nhuc_nha1: 'hon-loan-nhuc-nha-1', hon_loan_nhuc_nha2: 'hon-loan-nhuc-nha-2', hon_loan_truat_quyen1: 'hon-loan-truat-quyen-1', hon_loan_truat_quyen2: 'hon-loan-truat-quyen-2', hon_loan_phe_vi1: 'hon-loan-phe-vi-1', hon_loan_phe_vi2: 'hon-loan-phe-vi-2', thu_linh_moi1: 'thu-linh-moi-1', thu_linh_moi2: 'thu-linh-moi-2', xay_to_tron1: 'xay-to-tron-1', xay_to_tron2: 'xay-to-tron-2', xay_cong_trinh_vuong1: 'xay-cong-trinh-vuong-1', xay_cong_trinh_vuong2: 'xay-cong-trinh-vuong-2', to_chim_sup1: 'to-chim-sup-1', to_chim_sup2: 'to-chim-sup-2', nha_go_sup1: 'nha-go-sup-1', nha_go_sup2: 'nha-go-sup-2', chim_diem_dem1: 'chim-diem-dem-1', chim_diem_dem2: 'chim-diem-dem-2', cam_tinh1: 'cam-tinh-1', cam_tinh2: 'cam-tinh-2', can_cu_lien_minh1: 'can-cu-lien-minh-1', can_cu_lien_minh2: 'can-cu-lien-minh-2', chim_tuyen_quan1: 'chim-tuyen-quan-1', chim_tuyen_quan2: 'chim-tuyen-quan-2', chim_di_chuyen1: 'chim-di-chuyen-1', chim_di_chuyen2: 'chim-di-chuyen-2', chim_tan_cong1: 'chim-tan-cong-1', chim_tan_cong2: 'chim-tan-cong-2'}, SFXV = {step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9}, SFXB = {};
 function sfxLoad(){ if (!AU.ac) return; Object.keys(SFXF).forEach(k => { if (SFXB[k] !== undefined) return; SFXB[k] = null; fetch('am-thanh/' + SFXF[k] + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AU.ac.decodeAudioData(b, ok, no))).then(d => { SFXB[k] = d; }).catch(() => { SFXB[k] = null; }); }); }
 function musStart(){ if (AU.mf) return; AU.mf = 1; try { const a = new Audio('am-thanh/nhac-nen.mp3'); a.loop = true; a.crossOrigin = 'anonymous'; a.addEventListener('canplaythrough', () => { try { const n = AU.ac.createMediaElementSource(a), g = AU.ac.createGain(); g.gain.value = .55; n.connect(g); g.connect(AU.mus); AU.musFile = true; a.play().catch(() => {}); } catch (_){} }, {once: true}); a.addEventListener('error', () => { AU.musFile = false; }); a.load(); } catch (_){} }
 function ambStart(){ if (AU.amb || !SFXB.ambient) return; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = SFXB.ambient; s.loop = true; g.gain.value = .13; s.connect(g); g.connect(AU.mus); s.start(); AU.amb = s; }
 function sfxFile(k){ const b = SFXB[k]; if (!b) return false; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = b; g.gain.value = SFXV[k] || 1; s.connect(g); g.connect(AU.sf); s.start(); return true; }
+const sfxR = b => sfx(b + (Math.random() < .5 ? '1' : '2'));
 function sfx(k){
   const ac = AU.ac; if (!ac || !AU.on) return; const t = ac.currentTime;
   try { ambStart(); musStart(); } catch (_){}
@@ -4048,7 +4049,7 @@ function fpSee(ids){                                           // làm nổi b�
   clearTimeout(FPN.show); FPN.show = setTimeout(() => { try { refresh(); } catch (e){} }, 2600);
 }
 document.getElementById('top').addEventListener('click', e => { const n = e.target.closest('.nut'); if (!n) return; const c = n.closest('.nc'); if (!c) return; e.stopImmediatePropagation(); e.preventDefault(); fpnOpen(c.id.replace('chip_', '')); }, true);
-window.__fpn = {open: fpnOpen, close: fpnClose, S: () => S, troops: fpTroops, state: FPN};
+window.__fpn = {turmoil, vBuild, vRemoveBuilding, doAddDecree, sfxR, SFXB: () => SFXB, open: fpnOpen, close: fpnClose, S: () => S, troops: fpTroops, state: FPN};
 
 </script>
 <div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div><button type="button" onclick="document.body.classList.add('norot')">Vẫn chơi màn hình dọc</button><a href="../../index.html">← Về trang chủ</a></div>
