@@ -1,0 +1,32 @@
+[
+ {
+  "t": "X5.5 xem được từng game (bau-cua, chess-3d, dao-khai-hoang, lat-7, nha-doc-tai, the-gang, xi-dach)",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    95868
+   ]
+  ]
+ },
+ {
+  "t": "X5.6 xem được từng game (bien-muoi, co-ganh, dem-ninja, lieng, o-an-quan, thung-lung, xi-to)",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    90762
+   ]
+  ]
+ },
+ {
+  "t": "X6 công tắc cho xem ở màn hình chuẩn bị: mọi cỡ màn hình đều thấy, bấm được, không che nút Bắt đầu",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    45193
+   ]
+  ]
+ }
+]
