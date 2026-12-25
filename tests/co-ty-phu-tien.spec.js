@@ -45,3 +45,7 @@ test('lá Cơ Hội "Tiến thẳng tới…": quân dừng ở ô Cơ Hội l�
 test('ô Vào tù: quân tới ô Vào tù rồi mới bị đưa vào nhà tù', async ({ page }) => {
   await vaoVan(page); const g = await di(page, 23, 30, { chu: false, cuoi: 10 }); expect(g.buoc.map(x => x.o)).toContain(30); expect(g.buoc.at(-1).o).toBe(10); expect(g.that).toEqual([1000, 1000]); expect(page.loi).toEqual([]); });
 });
+
+test('ô Khí Vận trên bàn dùng hình rương giống lá bài, hình tải được', async ({ page }) => {
+  test.setTimeout(90_000); await page.addInitScript(() => { try { localStorage.setItem('pbg-skip', '1'); } catch (e) {} window.__no3d = 1; }); const r = await page.request.get('/games/co-ty-phu/assets/ic/ruong.webp'); expect(r.ok()).toBe(true);
+  const ui = fs.readFileSync(path.join(GAME, 'ui.js'), 'utf8'); expect(ui).toMatch(/chest:'<img class="cxi pop" src="assets\/ic\/ruong\.webp/); });

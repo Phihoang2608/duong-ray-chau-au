@@ -670,3 +670,6 @@ body:has(.ov.on) #tpview{visibility:hidden}
 /* thanh điều hướng chung của web: thứ tự lượt nằm giữa Trang chủ/tên game và nút ba chấm; điện thoại dọc xuống hàng 2 */
 :root:root:root:root:root body.tp-hd .tb-top{height:auto!important;max-height:none!important;padding:3px 6px!important}
 :root:root:root:root:root body.tp-hd .tb-top>h1{text-align:left!important}
+
+/* ô Khí Vận: rương kho báu giống lá bài */
+:root:root:root .c.k-chest .cx img.cxi{width:56px;height:54px;margin:-6px 0 -3px;object-fit:contain}
