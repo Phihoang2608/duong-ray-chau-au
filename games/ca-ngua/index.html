@@ -54,10 +54,11 @@
 <script src="../../core/cards.js"></script>
 <script src="../../core/oval.js?v=10"></script>
 <script src="../../core/baiviet.js?v=20261212v8"></script>
-<script src="game.js?v=20261217a"></script>
-<script src="ui.js?v=20261217a"></script>
+<script src="board.js?v=20261225a"></script>
+<script src="game.js?v=20261225a"></script>
+<script src="ui.js?v=20261225a"></script>
 <script>
-const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!important}
+const CSS=`.cn{max-width:none!important;position:relative;padding:10px 8px 4px!important}
 @media (max-height:520px) and (orientation:landscape){.cn{padding-top:4px!important}}
 #cn-main{display:flex;flex-direction:column;align-items:center}
 .cn-wide #cn-main{display:grid;grid-template-columns:var(--col,180px) auto var(--col,180px);justify-content:center;align-items:center;column-gap:8px}
@@ -68,6 +69,8 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 .cn-wide .cn-ctl{flex-direction:column;width:auto!important;margin:0!important;padding:12px 8px!important}.cn-wide .cn-ctl .bv-hint{text-align:center}
 .cn-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px auto 6px;max-width:900px}
 .cn-pl{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.92);border:2px solid rgba(255,255,255,.9);color:#1d2a44;font-size:13.5px;box-shadow:0 3px 8px rgba(20,60,120,.18);position:relative}
+.cn-pl u{text-decoration:none}.cn-pl em.no{visibility:hidden}
+.cn-wide .cn-pl{padding-right:38px}.cn-wide .cn-pl b{flex:1 1 0;min-width:0;max-width:none}.cn-wide .cn-pl span{white-space:nowrap}.cn-pl.me{background:#fff6d6}.cn-pl.me.turn{background:#fff6d6}.cn-wide .cn-pl em{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
 .cn-pl i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
 .cn-pl b{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cn-pl small{color:#6b7890}.cn-pl span{color:#56627a;font-size:12px}
@@ -75,26 +78,45 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 .cn-pl em{font-style:normal;background:#fff;color:#1d2a44;margin-left:auto;border:2px solid var(--c);border-radius:999px;min-width:24px;text-align:center;font-size:11.5px;font-weight:bold;padding:1px 3px}
 .cn-wood{width:var(--bs,min(94vw,calc(100vh - 200px)));margin:0 auto;padding:1.6%;box-sizing:border-box;border-radius:18px;background:repeating-linear-gradient(92deg,#c98a45 0 38px,#b87a38 38px 41px,#d19550 41px 86px,#bd8040 86px 88px);box-shadow:0 14px 34px rgba(20,50,100,.35),inset 0 0 0 2px rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.2)}
 .cn-board{position:relative;width:100%;aspect-ratio:1;background:#fffef9;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 0 0 1px #d9d4c4}
-.cn-c{position:absolute;width:5.5%;height:5.5%;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--c);background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold calc(var(--bs,600px)*.022)/1 "Times New Roman",serif;color:#fff}
-.cn-c.start{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--c)}
-.cn-c.gate{background:color-mix(in srgb,var(--c) 22%,#fff)}
-.cn-c.home{width:6.4%;height:6%;border-radius:18%;background:var(--c);border-color:rgba(0,0,0,.18);font-size:calc(var(--bs,600px)*.032);text-shadow:0 1px 1px rgba(0,0,0,.35)}
-.cn-c.home.goal{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
-.cn-st{position:absolute;width:32%;height:32%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--c) 14%,#fff));border:3px solid var(--c);box-sizing:border-box;box-shadow:0 0 0 5px #fbfaf4,0 0 0 6.5px color-mix(in srgb,var(--c) 55%,#fff)}
-.cn-st .wm{position:absolute;left:24%;top:16%;width:52%;height:62%;opacity:.16}
-.cn-st span{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;font:bold calc(var(--bs,600px)*.024)/1.1 "Times New Roman",serif;color:color-mix(in srgb,var(--c) 70%,#000);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cn-st.off{opacity:.28;filter:grayscale(.7)}
-.cn-mid{position:absolute;left:46.667%;top:46.667%;width:6.6667%;height:6.6667%;background:conic-gradient(from 45deg,#2faa5f 0 25%,#e5484d 0 50%,#2f7de1 0 75%,#f2b233 0);border-radius:50%;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #c9c3b0;transform:scale(.62)}
+.cn-cells,.cn-pvs{position:absolute;inset:0}.cn-pvs{pointer-events:none}
+/* khu xuất phát: 4 ô vuông bằng nhau 6×6 ô, tên nằm ở dải ngoài cùng nên không che ngựa */
+.cn-st{position:absolute;width:40%;height:40%;box-sizing:border-box;padding:1.1%;pointer-events:none}
+.cn-st::before{content:"";position:absolute;inset:2.8%;border-radius:9%;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 82%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.16),0 1px 3px rgba(60,35,10,.35)}
+.cn-st span{position:absolute;left:8%;right:8%;height:12%;text-align:center;font:bold calc(var(--u)*.56)/1.3 "Times New Roman",serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cn-st.up span{top:4.6%}.cn-st.dn span{bottom:4.6%}
+.cn-yard{position:absolute;width:30.4%;height:30.4%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 38%,#fffdf6,#f7eedb 78%,#ecdfc3);box-shadow:inset 0 2px 5px rgba(80,50,15,.32),0 0 0 2px rgba(255,255,255,.75)}
+.cn-slot{position:absolute;width:7%;height:7%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--c) 60%,#fff);background:color-mix(in srgb,var(--c) 12%,#fffdf6)}
+.cn-st.off,.cn-yard.off,.cn-slot.off{opacity:.42;filter:saturate(.35)}
+/* 56 ô đường chạy: cùng một cỡ, cách đều */
+.cn-c{position:absolute;width:5.5%;height:5.5%;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--c);background:radial-gradient(circle at 50% 35%,#fff 45%,#f4ecdb);border-radius:50%;display:flex;align-items:center;justify-content:center;color:color-mix(in srgb,var(--c) 85%,#3a2400);box-shadow:0 1px 1.5px rgba(80,50,15,.28)}
+.cn-c svg{width:62%;height:62%;display:block}
+.cn-c:not(.start):not(.gate) svg{width:52%;height:52%;opacity:.75}
+.cn-c.start{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 70%);border-color:color-mix(in srgb,var(--c) 65%,#000)}
+.cn-c.start svg{width:74%;height:74%}
+.cn-c.gate{background:color-mix(in srgb,var(--c) 20%,#fff);border-style:double;border-width:4px;color:color-mix(in srgb,var(--c) 72%,#000)}
+.cn-c.gate svg{width:86%;height:86%}
+.cn-c.home{width:6.1%;height:6.1%;border-radius:20%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 86%,#fff),var(--c));border:1.5px solid color-mix(in srgb,var(--c) 62%,#000);font:bold calc(var(--u)*.66)/1 "Times New Roman",serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.cn-c.home.q1{color:#4a2c00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.cn-c.home.goal{box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 1px 1.5px rgba(80,50,15,.28)}
+.cn-mid{position:absolute;left:46.667%;top:46.667%;width:6.6667%;height:6.6667%;background:conic-gradient(from 45deg,#e5484d 0 25%,#2faa5f 0 50%,#f2b233 0 75%,#2f7de1 0);border-radius:50%;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #c9c3b0;transform:scale(.6)}
 .cn-board{--u:calc(var(--bs,600px)/15.6)}
-.cn-h{position:absolute;left:0;top:0;width:6.4%;height:8.640%;transform:translate(-50%,-74%);pointer-events:none;transition:transform .26s cubic-bezier(.3,.75,.35,1);will-change:transform;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+/* xem trước nước đi */
+.cn-pvs i{position:absolute;width:2.5%;height:2.5%;transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--c) 60%,#000)}
+.cn-pvs b{position:absolute;width:6.2%;height:6.2%;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;border:3px solid #16a34a;background:rgba(34,197,94,.3);box-shadow:0 0 0 2px #fff,0 0 0 4px #16a34a;pointer-events:auto;cursor:pointer}
+.cn-pvs b.kick{border-color:#dc2626;background:rgba(239,68,68,.32);box-shadow:0 0 0 2px #fff,0 0 0 4px #dc2626}
+.cn-pvs b::after{content:"";position:absolute;inset:-35%}
+.cn-h{position:absolute;left:0;top:0;width:5.9%;height:7.47%;transform:translate(-50%,-56%);pointer-events:none;transition:transform .26s cubic-bezier(.3,.75,.35,1);will-change:transform}
 .cn-h.walk{transition:transform .21s cubic-bezier(.45,.05,.4,1)}
 .cn-board.nt .cn-h{transition:none!important}
-.cn-h svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 92%}
-.cn-h.done{filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.cn-h.can{pointer-events:auto;cursor:pointer;z-index:60!important;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #fde047)}
+.cn-h svg{position:relative;width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 92%}
+.cn-h.can{pointer-events:auto;cursor:pointer;z-index:60!important}
+.cn-h.can::before{content:"";position:absolute;left:-14%;right:-14%;bottom:-8%;height:52%;border-radius:50%;background:rgba(253,224,71,.55);box-shadow:0 0 0 2px #fff,0 0 0 4px #f59e0b,0 0 12px 3px rgba(245,158,11,.75)}
+.cn-h.pick::before{background:rgba(74,222,128,.55);box-shadow:0 0 0 2px #fff,0 0 0 4px #16a34a,0 0 12px 3px rgba(34,197,94,.75)}
 .cn-h.can svg{animation:cnp 1s ease-in-out infinite}
-.cn-h.can::after{content:"";position:absolute;left:-30%;right:-30%;top:-15%;bottom:-25%}
-@keyframes cnp{50%{transform:translateY(-14%) scale(1.14)}}
+.cn-h.pick svg{animation:none}
+.cn-h.can::after{content:"";position:absolute;left:-22%;right:-22%;top:-6%;bottom:-16%}
+@keyframes cnp{50%{translate:0 -7%}}
+.cn-h svg{transition:scale .2s}.cn-h.yard svg{scale:1.3}
 .cn-h.hid{visibility:hidden}
 .cn-board.shake{animation:cnshake .45s}@keyframes cnshake{15%{transform:translate(-9px,4px) rotate(-.6deg)}35%{transform:translate(9px,-5px) rotate(.6deg)}55%{transform:translate(-6px,-3px)}75%{transform:translate(5px,3px)}}
 #cn-fx{position:absolute;z-index:70;pointer-events:none}
@@ -105,8 +127,8 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 @keyframes cnstar{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(calc(-50% + var(--dx)*8),calc(-50% + var(--dy)*8)) scale(1.2) rotate(200deg);opacity:0}}
 .cn-boom b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:900 34px/1 "Baloo 2","Times New Roman",serif;color:#fff;-webkit-text-stroke:2px #c2410c;text-shadow:0 3px 0 #7c2d12,0 0 16px #fde047;animation:cnda .9s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
 @keyframes cnda{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}40%{transform:translate(-50%,-90%) scale(1.25) rotate(6deg)}80%{opacity:1}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
-.cn-fly{position:absolute;width:6.4%;height:8.64%;transform:translate(-50%,-74%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}.cn-fly svg{width:100%;height:100%;overflow:visible}
-.cn-ban{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:92%;padding:8px 18px;border-radius:999px;background:rgba(14,18,28,.92);color:#fff;font:bold clamp(13px,3.4vw,18px)/1.25 "Times New Roman",serif;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);animation:cnban 2.2s ease forwards}
+.cn-fly{position:absolute;width:5.9%;height:7.47%;transform:translate(-50%,-56%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}.cn-fly svg{width:100%;height:100%;overflow:visible}
+.cn-ban{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:92%;padding:8px 18px;border-radius:999px;background:rgba(14,18,28,.92);color:#fff;font:bold clamp(13px,3.4vw,18px)/1.25 "Times New Roman",serif;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);animation:cnban 1.6s ease forwards}
 .cn-ban.good{background:linear-gradient(180deg,#fde047,#f59e0b);color:#3a2600;border-color:#fff}
 .cn-ban.bad{background:linear-gradient(180deg,#ef4444,#991b1b);border-color:#fecaca}
 @keyframes cnban{0%{transform:translateX(-50%) translateY(-30px) scale(.6);opacity:0}12%{transform:translateX(-50%) scale(1.08);opacity:1}20%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -119,7 +141,6 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 .cn-d.v1 i.p{background:radial-gradient(circle at 40% 35%,#ff6b6b,#c0182a 72%);transform:scale(1.55)}
 .cn-d.q{opacity:.5}
 .cn-two{display:flex;gap:calc(var(--sz,40px)*.18);width:max-content}.cn-two .cn-d{flex:none}
-.cn-h.pick{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #22c55e)!important}
 .cn-die{border:0;background:none;padding:4px 5px;border-radius:12px;--sz:30px;font-family:inherit;transition:transform .2s}
 .cn-die.can{cursor:pointer;box-shadow:0 0 0 2px #fde047,0 0 12px rgba(253,224,71,.7);animation:cnd 1.1s ease-in-out infinite}@keyframes cnd{50%{transform:scale(1.07)}}
 .cn-roll{position:absolute;z-index:80;transform:translate(-50%,-50%);pointer-events:none;display:none;--sz:52px}
@@ -134,18 +155,21 @@ const CSS=`.cn{max-width:none!important;position:relative;padding:36px 8px 4px!i
 .cn-f.f2{transform:rotateY(90deg) translateZ(calc(var(--sz)/2))}.cn-f.f5{transform:rotateY(-90deg) translateZ(calc(var(--sz)/2))}
 .cn-f.f3{transform:rotateX(90deg) translateZ(calc(var(--sz)/2))}.cn-f.f4{transform:rotateX(-90deg) translateZ(calc(var(--sz)/2))}
 .cn-roll.land .cn-two3{animation:cnland .32s ease-out}@keyframes cnland{45%{transform:scale(1.07)}}
+#cn:not(.cn-wide) .cn-ctl{height:112px;align-content:center;flex-wrap:wrap}#cn:not(.cn-wide) .cn-ctl .bv-hint{max-width:calc(100% - 100px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+#cn:not(.cn-wide) .cn-pls{display:grid;grid-template-columns:1fr 1fr;width:min(96vw,var(--bs,660px))}#cn:not(.cn-wide) .cn-pl{min-width:0}#cn:not(.cn-wide) .cn-pl span:not(.pcf){margin-left:auto;white-space:nowrap}#cn:not(.cn-wide) .cn-pl b{flex:0 1 auto;min-width:0;max-width:none}#cn:not(.cn-wide) .cn-pl u,#cn:not(.cn-wide) .cn-pl small{display:none}#cn:not(.cn-wide) .cn-pl em{margin-left:0}
+.cn-wide .cn-ctl{min-height:min(250px,100%);justify-content:center;align-self:center;width:100%!important}
 @media (max-height:520px){ .cn-pl{padding:2px 8px;font-size:12px} .cn-ctl{padding:4px 8px!important} .cn-die{--sz:24px} .cn-wide .cn-pl span{padding-left:0} }`;
 
 Table.init({ rulesUrl:'luat.html', id:'ca-ngua', prefix:'cn', title:'Cờ Cá Ngựa', tagline:'Tung hai xúc xắc, ra quân, đá ngựa đối thủ và đưa 4 ngựa về đích',
   minPlayers:2, maxPlayers:4, botOptions:[1, 2, 3], defaultBots:3, turnLimit:30, botDelay:650, difficulty:true, css:CSS,
   newGame:CN.newGame, apply:CN.apply, whoActs:CN.whoActs, botAction:CN.botAction, timeoutAction:CN.timeoutAction,
   render:CNUI.render, tickView:CNUI.tickView,
-  rules:`<p><b>Bàn cờ:</b> vòng ngoài có <b>56 ô</b> (mỗi màu 14 ô), đường đi liền một vòng. Mỗi màu có chuồng ở góc, ô xuất phát có ngôi sao, ô cửa chuồng ở đầu đường về đích và 6 nấc đánh số 1 đến 6.</p>
+  rules:`<p><b>Bàn cờ:</b> vòng ngoài có <b>56 ô</b>, bốn ô xuất quân cách nhau 14 bước. Ô xuất quân có hình <b>móng ngựa</b>; ngay sát bên là <b>cửa chuồng</b> có hình mái nhà, dẫn vào 6 nấc đánh số 1 đến 6. Ngựa chạy <b>ngược chiều kim đồng hồ</b> theo mũi tên.</p>
   <p><b>Mục tiêu:</b> đưa cả <b>4 con ngựa</b> đi hết một vòng rồi lên 4 nấc cao nhất (3, 4, 5, 6).</p>
-  <p><b>Lượt đi:</b> bấm <b>Tung xúc xắc</b> để tung <b>2 viên</b>. Chờ xúc xắc dừng rồi chạm con ngựa đang sáng: ngựa đi số ô bằng <b>tổng hai viên</b>. Nếu chỉ có một nước, game tự đi.</p>
-  <p><b>Ra quân:</b> tung được <b>đôi</b> hoặc <b>1 và 6</b> thì được đưa một ngựa ra ô xuất phát, đi xong được tung thêm (tối đa 3 lần liên tiếp).</p>
+  <p><b>Lượt đi:</b> bấm <b>Tung xúc xắc</b> để tung <b>2 viên</b>. Chờ xúc xắc dừng rồi chạm con ngựa đang sáng để xem trước đường đi, chạm lần nữa (hoặc chạm ô đích) để đi. Ngựa đi đúng <b>tổng hai viên</b>. Nếu chỉ có một nước, game tự đi.</p>
+  <p><b>Ra quân:</b> tung được <b>đôi</b> hoặc <b>1 và 6</b> thì được đưa một ngựa ra ô xuất quân. Đi xong được <b>tung tiếp</b>, cho tới khi không còn ra đôi hoặc 1 và 6.</p>
   <p><b>Cản đường:</b> ngựa <b>không được nhảy qua</b> ngựa khác (của mình hay của đối thủ). Đi vào đúng ô có ngựa đối thủ thì đá ngựa đó về chuồng. Không được dừng ở ô có ngựa nhà.</p>
-  <p><b>Cửa chuồng:</b> ngựa phải dừng <b>đúng ô cửa chuồng</b> của màu mình, không được đi quá. Để vào đúng cửa, được dùng tổng hoặc số của một viên.</p>
+  <p><b>Cửa chuồng:</b> chạy đủ một vòng thì ngựa phải dừng <b>đúng ô cửa chuồng</b> của màu mình. Nếu <b>một viên vừa đủ tới cửa</b> thì viên còn lại đưa ngựa <b>vào thẳng nấc</b> mang số đó. Đứng ở cửa vẫn có thể bị đá.</p>
   <p><b>Lên nấc:</b> đứng ở cửa chuồng, tung được số nào (một viên hoặc tổng không quá 6) thì vào thẳng nấc đó. Đã ở trong chuồng thì muốn lên nấc kế tiếp phải có <b>đúng số của nấc đó</b> (ví dụ đang ở nấc 3 cần ra số 4). Không được nhảy qua ngựa nhà trong chuồng.</p>
   <p>Không có nước đi nào thì mất lượt. Mỗi lượt 30 giây.</p>` });
 </script>

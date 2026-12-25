@@ -2,31 +2,37 @@
 /* Bàn dựng một lần, ngựa là phần tử cố định và chỉ đổi vị trí bằng transform (mượt trên điện thoại).
    Xúc xắc tung là khối 3D xoay thật rồi dừng đúng mặt. */
 const CNUI=(()=>{
-  let root=null, main=null, board=null, cellsEl=null, hsEl=null, plsEl=null, ctlEl=null, dice=null, fx=null;
+  let root=null, main=null, board=null, cellsEl=null, hsEl=null, pvEl=null, plsEl=null, ctlEl=null, dice=null, fx=null;
   let kickHide=null, lastSeq=-1, lastOver=false, autoT=null, rollEnd=0, rollId=0, first=true, disp=null, walk=null, walkT=null;
-  let cellKey='', hsKey='', plsHTML='', ctlHTML='', pickH=-1;
-  // 56 ô vòng ngoài trên lưới 15×15, đường liền (có 4 ô góc sát giữa bàn), bắt đầu từ ô xuất phát của góc dưới
-  const PATH=(()=>{ const p=[]; const seg=(x0,y0,dx,dy,n)=>{ for(let k=0;k<n;k++) p.push([x0+dx*k,y0+dy*k]); };
-    seg(6,13,0,-1,5); seg(6,8,0,0,1); seg(5,8,-1,0,6); seg(0,7,0,0,1); seg(0,6,1,0,6); seg(6,6,0,0,1);
-    seg(6,5,0,-1,6); seg(7,0,0,0,1); seg(8,0,0,1,6); seg(8,6,0,0,1); seg(9,6,1,0,6); seg(14,7,0,0,1);
-    seg(14,8,-1,0,6); seg(8,8,0,0,1); seg(8,9,0,1,6); seg(7,14,0,0,1); seg(6,14,0,0,1); return p; })();
-  const HOME=[k=>[7,13-k],k=>[1+k,7],k=>[7,1+k],k=>[13-k,7]];
-  const STC=[[3,12],[3,3],[12,3],[12,12]];                       // tâm chuồng (đơn vị ô)
-  const SPOT=[[-1.25,-1.05],[1.25,-1.05],[-1.25,1.25],[1.25,1.25]];
+  let cellKey='', hsKey='', plsHTML='', ctlHTML='', pvKey='', pickH=-1, hoverH=-1, warned=false;
+  const PATH=CN_BOARD.path, HOME=CN_BOARD.home;                    // tọa độ ở board.js, luật ở game.js
   const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   const die=(v,cls)=>`<div class="cn-d ${cls||''} v${v}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${v&&PIPS[v].includes(k)?'p':''}"></i>`).join('')}</div>`;
   const two=(a,b,cls)=>`<div class="cn-two">${die(a,cls)}${die(b,cls)}</div>`;
-  const HORSE=(c,cls)=>`<svg class="${cls||''}" viewBox="0 0 40 54" aria-hidden="true"><ellipse cx="20" cy="49.5" rx="15" ry="4" fill="rgba(0,0,0,.28)"/>
-    <path d="M7.5 47.5c0-3 2.6-4.6 4.6-7.2 2.3-3 2.6-6.6 1.9-10.3-2.6.9-5.4 3.2-8 2.2-2.3-.9-2.3-3.7-.6-5.7l7.3-8.6c-.2-3.6.8-7.2 3.3-9.8l2.5 4.300c8.2.3 14.2 6.8 14.2 16.2 0 7.2-3.3 10.8-3.3 14.3 0 2.3 3.2 2.7 3.2 4.600z" fill="${c}" stroke="rgba(0,0,0,.5)" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M19.5 9.500c6.5 1 10.5 6.5 10.5 13.5 0 5-1.8 8.5-2.8 11.5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>
-    <rect x="5" y="45.5" width="30" height="5.5" rx="2.7" fill="${c}" stroke="rgba(0,0,0,.5)" stroke-width="1.3"/>
-    <circle cx="14.5" cy="19" r="1.5" fill="#fff"/><circle cx="14.3" cy="19.2" r=".700" fill="#111"/><path d="M6.5 28.500l2-1" stroke="rgba(0,0,0,.5)" stroke-width="1" stroke-linecap="round"/></svg>`;
+  /* ngựa: màu chuyển sắc dùng chung một lần cho mỗi màu (cnDefs), mọi con cùng một hình */
+  const mix=(c,t,k)=>{ const n=parseInt(c.slice(1),16), m=t?255:0; return '#'+[16,8,0].map(b=>Math.round(((n>>b)&255)*(1-k)+m*k).toString(16).padStart(2,'0')).join(''); };
+  const defs=()=>`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${CN_COL.map((c,i)=>`<linearGradient id="cnb${i}" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="${mix(c,1,.42)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,0,.38)}"/></linearGradient><linearGradient id="cnp${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${mix(c,0,.12)}"/><stop offset=".3" stop-color="${mix(c,1,.45)}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,0,.5)}"/></linearGradient>`).join('')}</defs></svg>`;
+  const HORSE=(q,cls)=>{ const c=CN_COL[q], d=mix(c,0,.62); return `<svg class="${cls||''}" viewBox="0 0 60 76" aria-hidden="true">
+    <ellipse cx="31" cy="69" rx="25" ry="6" fill="rgba(40,22,6,.3)"/>
+    <path d="M16 61c-1-9 9.500-13.500 10.500-23.500-4 1.200-6.500 4.800-10.500 6-4.600 1.400-8.800-1.400-9.600-5.300-.6-2.900 1.200-5 2.900-7.400L17.500 19c.2-4.800 2-8.800 5-11.700l.8-5.800 6.200 5.200C43 7.700 51 18 51 34.500 51 45 45.500 50.500 45.500 61M9 62v4c0 3.600 9.400 6 21 6s21-2.400 21-6v-4c-6-4-36-4-42 0z" fill="none" stroke="#fff" stroke-width="6.500" stroke-linejoin="round"/>
+    <path d="M9 62v4c0 3.600 9.400 6 21 6s21-2.400 21-6v-4z" fill="url(#cnp${q})" stroke="${d}" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="30" cy="62" rx="21" ry="5.400" fill="${mix(c,1,.3)}" stroke="${d}" stroke-width="1.400"/>
+    <path d="M16 61c-1-9 9.500-13.500 10.500-23.500-4 1.200-6.500 4.800-10.500 6-4.600 1.400-8.800-1.400-9.600-5.300-.6-2.900 1.200-5 2.900-7.400L17.500 19c.2-4.800 2-8.800 5-11.700l.8-5.800 6.200 5.200C43 7.700 51 18 51 34.500 51 45 45.500 50.500 45.500 61c-4 2.900-25.500 2.900-29.500 0z" fill="url(#cnb${q})" stroke="${d}" stroke-width="1.800" stroke-linejoin="round"/>
+    <path d="M29.500 6.700C43 7.700 51 18 51 34.500 51 45 45.500 50.500 45.500 61c-1.700 1.200-5 1.900-8.500 2.200C37 52 43 46 42.300 34 41.700 22.500 36.500 13 29.500 6.700z" fill="${mix(c,0,.42)}"/>
+    <path d="M37 14.500l6-1.500M40.700 22l6.800-1M42.300 30.500l7.800-.3M42 39.500l8.200 1.300M39.800 48l7.200 2.400" stroke="${mix(c,1,.35)}" stroke-width="1.300" stroke-linecap="round" fill="none" opacity=".8"/>
+    <path d="M19.800 20.500c.4-3.600 1.700-6.800 3.900-9.300M11.500 31.500l6-8.500" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none" opacity=".62"/>
+    <circle cx="23" cy="22.500" r="2.900" fill="#fff"/><circle cx="22.400" cy="22.800" r="1.700" fill="#1b130c"/>
+    <path d="M10.400 36.700l1.800-1.300M12 41.800c2.300.2 4.200-.9 5.600-2.500" stroke="${d}" stroke-width="1.500" stroke-linecap="round" fill="none"/></svg>`; };
+  /* ký hiệu riêng: ô xuất quân = móng ngựa trên nền màu; cửa chuồng = mái chuồng trên nền trắng */
+  const IC_START='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500C4.600 6 3.800 8.900 3.800 12c0 4.900 3.400 8.700 8.200 8.700s8.200-3.800 8.200-8.700c0-3.100-.8-6-3.200-8.500l-3.200 1.700c1.700 1.900 2.500 4.200 2.500 6.800 0 2.900-1.700 5-4.300 5s-4.300-2.100-4.300-5c0-2.600.8-4.900 2.500-6.800z" fill="#fff"/></svg>';
+  const IC_GATE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2.500 11h2.800v9.500h4.500V14h4.400v6.500h4.500V11h2.800z" fill="currentColor"/></svg>';
+  const IC_ARROW=a=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${a}deg)"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const pct=v=>((v+.5)/15*100).toFixed(3)+'%';
   function xy(S,seat,h,pp){ const q=S.quad[seat], p=pp===undefined?S.horses[seat][h]:pp;
-    if (p<0){ return [STC[q][0]+SPOT[h][0]-.5, STC[q][1]+SPOT[h][1]-.5]; }
-    if (p<=CN_GATE) return PATH[CN.abs(q,p)]; return HOME[q](p-CN_GATE-1); }
+    if (p<0) return CN_BOARD.stable(q,h);
+    if (p<=CN_GATE) return PATH[CN.abs(q,p)]; return HOME[q](CN.step(p)); }
   /* đặt ngựa bằng transform theo đơn vị ô (--u, tính bằng px) để trình duyệt chỉ vẽ lại, không phải dàn trang */
-  function place(e,x,y){ e.style.transform=`translate(calc(var(--u) * ${(x+.5).toFixed(3)}),calc(var(--u) * ${(y+.5).toFixed(3)})) translate(-50%,-74%)`; e.style.zIndex=10+Math.round(y*2); }
+  function place(e,x,y){ e.style.transform=`translate(calc(var(--u) * ${(x+.5).toFixed(3)}),calc(var(--u) * ${(y+.5).toFixed(3)})) translate(-50%,-56%)`; e.style.zIndex=10+Math.round(y*2); }
   function rattle(ms){ try{ const sgd=SFX.sig&&SFX.sig('dice-cup',{vol:.7}); const hit=(v,f)=>{ if(sgd) return; if(SFX.noise) SFX.noise(.045,{vol:v,freq:f,sweep:Math.max(300,f-900),q:2.2}); else SFX.clack(2); }; let t=0, g=55;
       while(t<ms-260){ const tt=t; setTimeout(()=>hit(.22+Math.random()*.2,2200+Math.random()*2200),tt); t+=g+Math.random()*45; g*=1.07; }
       [0,110,190].forEach((d,k)=>setTimeout(()=>hit(.5-k*.14,1500-k*250),ms-240+d)); }catch(e){} }
@@ -62,23 +68,34 @@ const CNUI=(()=>{
   function startWalk(S){ const L=S.last, path=[]; if(L.from<0) path.push(L.to); else for(let p=L.from+1;p<=L.to;p++) path.push(p);
     clearInterval(walkT); walk={s:L.seat,h:L.h,kick:L.kick,seq:L.seq}; let i=0;
     const step=()=>{ const T=window.__S; if(!walk||!T||!T.last||T.last.seq!==walk.seq){ clearInterval(walkT); walk=null; return; }
-      if(i>=path.length){ clearInterval(walkT); const w=walk; walk=null; if(w.kick){ disp[w.kick.s][w.kick.h]=-1; kickHide={s:w.kick.s,h:w.kick.h,until:Date.now()+1050}; }
+      if(i>=path.length){ clearInterval(walkT); const w=walk; walk=null; if(w.kick){ disp[w.kick.s][w.kick.h]=-1; kickHide={s:w.kick.s,h:w.kick.h,until:Date.now()+CN_KICK_MS-130}; }
         render(T,Table.API.me(),Table.API); if(w.kick) kickFx(T,Table.API.me(),Table.API); if(CN.step(T.last.to)>=3&&CN.step(T.last.from)<3) SFX.ding&&SFX.ding(); return; }
       const p=path[i++]; disp[walk.s][walk.h]=p; const e=hEl(walk.s,walk.h), c=xy(T,walk.s,walk.h,p);
-      if(e){ place(e,c[0],c[1]); e.style.zIndex=90; e.classList.add('walk'); hop(e); }
+      if(e){ e.classList.remove('yard'); place(e,c[0],c[1]); e.style.zIndex=90; e.classList.add('walk'); hop(e); }
       try{ SFX.tone?SFX.tone(520+((i*37)%120),.05,{type:'triangle',vol:.16}):SFX.pop(); }catch(_){} };
     step(); walkT=setInterval(step,CN_STEP_MS); }
   function build(){
-    document.getElementById('tb-game').innerHTML='<div class="ov-stage cn" id="cn"><div id="cn-main"><div class="cn-pls"></div><div class="cn-wood"><div class="cn-board nt"><div class="cn-cells"></div><div class="cn-mid"></div><div class="cn-hs"></div></div></div><div class="ov-ctrl cn-ctl"></div></div><div id="cn-dice" class="cn-roll"></div><div id="cn-fx"></div><div id="cn-hurt"></div></div>';
+    document.getElementById('tb-game').innerHTML='<div class="ov-stage cn" id="cn">'+defs()+'<div id="cn-main"><div class="cn-pls"></div><div class="cn-wood"><div class="cn-board nt"><div class="cn-cells"></div><div class="cn-mid"></div><div class="cn-pvs"></div><div class="cn-hs"></div></div></div><div class="ov-ctrl cn-ctl"></div></div><div id="cn-dice" class="cn-roll"></div><div id="cn-fx"></div><div id="cn-hurt"></div></div>';
     root=document.getElementById('cn'); fx=document.getElementById('cn-fx'); main=document.getElementById('cn-main'); dice=document.getElementById('cn-dice');
     board=main.querySelector('.cn-board'); cellsEl=main.querySelector('.cn-cells'); hsEl=main.querySelector('.cn-hs'); plsEl=main.querySelector('.cn-pls'); ctlEl=main.querySelector('.cn-ctl');
-    cellKey=hsKey=plsHTML=ctlHTML=''; root.addEventListener('click',onClick);
+    cellKey=hsKey=plsHTML=ctlHTML=pvKey=''; pvEl=main.querySelector('.cn-pvs'); root.addEventListener('click',onClick);
+    /* chuột: rê vào ngựa là thấy trước đường đi */
+    root.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const h=e.target.closest('.cn-h.can'), n=h?+h.dataset.h:-1; if(n>=0&&n!==hoverH){ hoverH=n; preview(window.__S,Table.API.me()); } });
     try{ new ResizeObserver(()=>unit()).observe(board); }catch(e){}
   }
   function unit(){ if(board&&board.clientWidth) board.style.setProperty('--u',(board.clientWidth/15).toFixed(3)+'px'); }
   /* avatar dùng chung: ảnh tài khoản (người) hoặc cung hoàng đạo (máy); không nạp được thì giữ chấm màu như cũ */
   const PCF=(p,col)=>{ try{ const P=window.PBG; if(P&&P.pc&&P.pc.face) return P.pc.face(p,{size:22,color:col}); }catch(e){} return '<i></i>'; };
+  /* ---- xem trước: chấm trên từng ô sẽ đi qua, vòng sáng ở ô đích (đỏ nếu đá được ngựa) ---- */
+  const pickNow=(S,ME)=>S&&!S.over&&S.turn===ME&&S.phase==='move'&&!walk&&Date.now()>=rollEnd?(S.moves.length===1?S.moves[0][0]:pickH>=0?pickH:hoverH):-1;
+  function moveName(S,ME,m){ const p=S.horses[ME][m[0]], np=CN.target(S,ME,m[0],m[1],p<0,S.dice); return p<0?'Ra quân':np>CN_GATE?(p>CN_GATE?'Lên nấc ':'Vào nấc ')+CN.step(np):np===CN_GATE?'Tới cửa chuồng':'Đi '+m[1]+' ô'; }
+  function preview(S,ME){ if(!pvEl) return; const h=pickNow(S,ME), ms=h>=0?S.moves.filter(m=>m[0]===h):[], key=ms.length?S.seq+'|'+ms.join(';'):''; if(key===pvKey) return; pvKey=key; let out='';
+    if(ms.length){ const p=S.horses[ME][h], col=CN_COL[S.quad[ME]], ends={}, dots={}; ms.forEach(m=>{ const np=CN.target(S,ME,h,m[1],p<0,S.dice); ends[np]=m; if(p>=0) for(let k=p+1;k<np;k++) dots[k]=1; });
+      Object.keys(dots).forEach(k=>{ if(ends[k]) return; const [x,y]=xy(S,ME,h,+k); out+=`<i style="left:${pct(x)};top:${pct(y)};--c:${col}"></i>`; });
+      Object.keys(ends).forEach(k=>{ const np=+k, [x,y]=xy(S,ME,h,np), o=np<=CN_GATE?CN.at(S,CN.abs(S.quad[ME],np)):null; out+=`<b class="${o&&o.s!==ME?'kick':''}" data-d="${ends[k][1]}" data-h="${h}" style="left:${pct(x)};top:${pct(y)};--c:${col}"></b>`; }); }
+    pvEl.innerHTML=out; }
   function render(S,ME,api){
+    if(S.bd!==2&&!warned){ warned=true; api.toast('Bàn cờ vừa có bản mới. Chủ phòng tải lại trang để cả phòng dùng chung một bàn nhé.'); }
     BV.css(); Oval.use('ngua');
     if(!root||!document.body.contains(root)){ build(); first=true; }
     if(!disp||disp.length!==S.seats.length||first) disp=S.horses.map(a=>a.slice());
@@ -93,30 +110,32 @@ const CNUI=(()=>{
     /* ô bàn cờ: chỉ dựng lại khi đổi người chơi */
     const ck=S.quad.join(',')+'|'+S.seats.map(p=>p.name).join('|');
     if(ck!==cellKey){ cellKey=ck; let cells='';
-      PATH.forEach(([x,y],a)=>{ const st=a%14===0?Math.floor(a/14):-1, own=Math.floor(a/14), gate=a%14===12;
-        cells+=`<div class="cn-c ${st>=0?'start':''} ${gate?'gate':''}" style="left:${pct(x)};top:${pct(y)};--c:${CN_COL[st>=0?st:gate?(own+1)%4:own]}">${st>=0?'★':''}</div>`; });
-      for (let q=0;q<4;q++){ for (let k=0;k<6;k++){ const [x,y]=HOME[q](k); cells+=`<div class="cn-c home ${k>=2?'goal':''}" style="left:${pct(x)};top:${pct(y)};--c:${CN_COL[q]}">${k+1}</div>`; }
-        const used=S.quad.indexOf(q); cells+=`<div class="cn-st ${used<0?'off':''}" style="left:${STC[q][0]/15*100}%;top:${STC[q][1]/15*100}%;--c:${CN_COL[q]}">${HORSE(CN_COL[q],'wm')}<span>${used>=0?api.esc(S.seats[used].name):''}</span></div>`; }
+      for (let q=0;q<4;q++){ const used=S.quad.indexOf(q), [ax,ay]=CN_BOARD.area[q], [mx,my]=CN_BOARD.mid[q];
+        cells+=`<div class="cn-st ${q===0||q===3?'up':'dn'} ${used<0?'off':''}" data-q="${q}" style="left:${ax/15*100}%;top:${ay/15*100}%;--c:${CN_COL[q]}"><span>${used>=0?api.esc(S.seats[used].name):''}</span></div><div class="cn-yard ${used<0?'off':''}" style="left:${mx/15*100}%;top:${my/15*100}%;--c:${CN_COL[q]}"></div>`;
+        for (let h=0;h<4;h++){ const [x,y]=CN_BOARD.stable(q,h); cells+=`<div class="cn-slot ${used<0?'off':''}" style="left:${pct(x)};top:${pct(y)};--c:${CN_COL[q]}"></div>`; } }
+      PATH.forEach(([x,y],a)=>{ const own=Math.floor(a/14), k=a%14, start=k===0, gate=k===13, arrow=k===3||k===9;
+        cells+=`<div class="cn-c ${start?'start':gate?'gate':''}" data-a="${a}" style="left:${pct(x)};top:${pct(y)};--c:${CN_COL[gate?(own+1)%4:own]}">${start?IC_START:gate?IC_GATE:arrow?IC_ARROW(CN_BOARD.dir(a)):''}</div>`; });
+      for (let q=0;q<4;q++) for (let k=1;k<=6;k++){ const [x,y]=HOME[q](k); cells+=`<div class="cn-c home q${q} ${k>=3?'goal':''}" data-n="${q}-${k}" style="left:${pct(x)};top:${pct(y)};--c:${CN_COL[q]}">${k}</div>`; }
       cellsEl.innerHTML=cells; }
     /* ngựa: phần tử cố định, chỉ đổi vị trí và lớp */
     const hk=S.quad.join(',');
-    if(hk!==hsKey){ hsKey=hk; let hs=''; S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++) hs+=`<div class="cn-h" data-k="${s}-${h}" data-h="">${HORSE(CN_COL[S.quad[s]])}</div>`; }); hsEl.innerHTML=hs; board.classList.add('nt'); }
+    if(hk!==hsKey){ hsKey=hk; let hs=''; S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++) hs+=`<div class="cn-h" data-k="${s}-${h}" data-h="" style="--c:${CN_COL[S.quad[s]]}">${HORSE(S.quad[s])}</div>`; }); hsEl.innerHTML=hs; board.classList.add('nt'); }
     S.seats.forEach((p,s)=>{ for(let h=0;h<4;h++){ const e=hEl(s,h); if(!e) continue;
       const can=!rolling&&!moving&&my&&s===ME&&S.phase==='move'&&S.moves.some(m=>m[0]===h);
       const hid=kickHide&&kickHide.s===s&&kickHide.h===h&&Date.now()<kickHide.until;
       const isWalk=walk&&walk.s===s&&walk.h===h;
-      e.classList.toggle('hid',!!hid); e.classList.toggle('can',can); e.classList.toggle('pick',can&&pickH===h); e.classList.toggle('done',CN.step(disp[s][h])>=3);
+      e.classList.toggle('hid',!!hid); e.classList.toggle('can',can); e.classList.toggle('pick',can&&pickH===h); e.classList.toggle('done',CN.step(disp[s][h])>=3); e.classList.toggle('yard',disp[s][h]<0);
       e.dataset.h=can?h:''; if(!isWalk){ e.classList.remove('walk'); const [x,y]=xy(S,s,h,disp[s][h]); place(e,x,y); if(can) e.style.zIndex=60; } } });
     if(board.classList.contains('nt')) requestAnimationFrame(()=>requestAnimationFrame(()=>board.classList.remove('nt')));
-    const st=S.over?api.esc(S.note):moving?api.esc(S.seats[S.last.seat].name)+' đang đi…':rolling?api.esc(S.seats[roller].name)+' đang tung xúc xắc…':S.phase==='roll'?(my?'Lượt bạn — tung xúc xắc':'Chờ '+api.esc(S.seats[S.turn].name)+' tung xúc xắc…'):(my?'Bạn tung được '+S.dice[0]+' và '+S.dice[1]+(CN.special(S.dice)?' (được ra quân, tung thêm)':'')+' — chạm con ngựa đang sáng':api.esc(S.seats[S.turn].name)+' tung được '+S.dice[0]+' và '+S.dice[1]);
-    if (!(my&&S.phase==='move')||rolling) pickH=-1; const popts=pickH>=0?S.moves.filter(m=>m[0]===pickH):[];
-    const atGate=pickH>=0&&S.horses[ME]&&S.horses[ME][pickH]===CN_GATE;
+    if (!(my&&S.phase==='move')||rolling||moving) pickH=hoverH=-1;
+    const st=S.over?api.esc(S.note):moving?api.esc(S.seats[S.last.seat].name)+' đang đi…':rolling?api.esc(S.seats[roller].name)+' đang tung xúc xắc…':S.phase==='roll'?(my?'Lượt bạn — tung xúc xắc':'Chờ '+api.esc(S.seats[S.turn].name)+' tung xúc xắc…'):(my?S.dice[0]+' và '+S.dice[1]+(CN.special(S.dice)?' (được tung tiếp)':'')+': '+(S.moves.length===1?'ngựa tự đi':pickH>=0?'chạm ô đích để đi':'chọn ngựa đang sáng'):api.esc(S.seats[S.turn].name)+' tung được '+S.dice[0]+' và '+S.dice[1]);
+    const popts=pickH>=0&&S.moves.length>1?S.moves.filter(m=>m[0]===pickH):[];
     const canRoll=my&&S.phase==='roll'&&!rolling&&!moving;
-    const pls=S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}">${PCF(p,CN_COL[S.quad[i]])}<b>${api.esc(p.name)}</b>${i===ME?' <small>(bạn)</small>':''}<span>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4 về đích${S.scores[i]?' · thắng '+S.scores[i]:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:''}</div>`).join('');
+    const pls=S.seats.map((p,i)=>`<div class="cn-pl ${!S.over&&S.turn===i?'turn':''} ${i===ME?'me':''}" style="--c:${CN_COL[S.quad[i]]}">${PCF(p,CN_COL[S.quad[i]])}<b>${api.esc(p.name)}</b><span>${S.horses[i].filter(x=>CN.step(x)>=3).length}/4<u> về đích</u>${S.scores[i]?`<u> · thắng ${S.scores[i]}</u>`:''}</span>${!S.over&&S.turn===i?`<em class="tmr" data-ovtm>${left}</em>`:'<em class="tmr no">30</em>'}</div>`).join('');
     if(pls!==plsHTML){ plsHTML=pls; plsEl.innerHTML=pls; }
-    const ctl=`<button class="cn-die ${canRoll?'can':''}" data-a="roll" ${canRoll?'':'disabled'} aria-label="Tung xúc xắc">${S.dice&&!rolling?two(S.dice[0],S.dice[1]):two(0,0,'q')}</button><div class="bv-hint">${st}</div>${canRoll?'<button class="tbtn pri" data-a="roll">Tung xúc xắc</button>':''}${popts.length>1?popts.map(m=>`<button class="tbtn pri" data-d="${m[1]}">${atGate?'Vào nấc '+m[1]:'Đi '+m[1]+' ô'}</button>`).join(''):''}`;
+    const ctl=`<button class="cn-die ${canRoll?'can':''}" data-a="roll" ${canRoll?'':'disabled'} aria-label="Tung xúc xắc">${S.dice&&!rolling?two(S.dice[0],S.dice[1]):two(0,0,'q')}</button><div class="bv-hint">${st}</div>${canRoll?'<button class="tbtn pri" data-a="roll">Tung xúc xắc</button>':''}${popts.map(m=>`<button class="tbtn pri" data-d="${m[1]}">${moveName(S,ME,m)}</button>`).join('')}`;
     if(ctl!==ctlHTML){ ctlHTML=ctl; ctlEl.innerHTML=ctl; }
-    fit();
+    preview(S,ME); fit();
     Oval.side(S,ME,api,{rowsTab:'Về đích', rowsTitle:'Ván '+S.round, rows:S.seats.map((p,i)=>[api.esc(p.name)+(i===ME?' (bạn)':''), S.horses[i].filter(x=>CN.step(x)>=3).length+'/4', i===ME]), log:S.log});
     if (fresh){ lastSeq=S.last.seq;
       if (S.last.k==='roll'){ if(newRoll) startRoll(S,api); if(S.last.none&&S.last.seat===ME) setTimeout(()=>api.toast('Tung được '+S.last.d[0]+' và '+S.last.d[1]+' — không có nước đi'),CN_ROLL_MS); }
@@ -135,15 +154,15 @@ const CNUI=(()=>{
     const mine=L.seat===ME, hurt=K.s===ME, me=mine?'good':hurt?'bad':'';
     const txt=mine?'Bạn đá ngựa của '+api.esc(S.seats[K.s].name)+' về chuồng!':hurt?api.esc(S.seats[L.seat].name)+' đá ngựa của bạn về chuồng!':api.esc(S.seats[L.seat].name)+' đá ngựa của '+api.esc(S.seats[K.s].name)+'!';
     let stars=''; for(let k=0;k<10;k++){ const a=k/10*6.283, d=9+Math.random()*7; stars+=`<i style="--dx:${Math.cos(a)*d}%;--dy:${Math.sin(a)*d}%;--c:${k%2?'#fde047':col}">★</i>`; }
-    fx.innerHTML=`<div class="cn-boom" style="left:${A[0]}%;top:${A[1]}%">${stars}<b>ĐÁ!</b></div><div class="cn-fly" style="left:${A[0]}%;top:${A[1]}%">${HORSE(col)}</div><div class="cn-ban ${me}">${txt}</div>`;
+    fx.innerHTML=`<div class="cn-boom" style="left:${A[0]}%;top:${A[1]}%">${stars}<b>ĐÁ!</b></div><div class="cn-fly" style="left:${A[0]}%;top:${A[1]}%">${HORSE(S.quad[K.s])}</div><div class="cn-ban ${me}">${txt}</div>`;
     const fly=fx.querySelector('.cn-fly'), mx=(A[0]+B[0])/2, my=Math.min(A[1],B[1])-22;
-    try{ fly.animate([{left:A[0]+'%',top:A[1]+'%',transform:'translate(-50%,-74%) rotate(0) scale(1)'},{left:mx+'%',top:my+'%',transform:'translate(-50%,-74%) rotate(420deg) scale(1.9)',offset:.5},{left:B[0]+'%',top:B[1]+'%',transform:'translate(-50%,-74%) rotate(720deg) scale(1)'}],{duration:1000,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
+    try{ fly.animate([{left:A[0]+'%',top:A[1]+'%',transform:'translate(-50%,-56%) rotate(0) scale(1)'},{left:mx+'%',top:my+'%',transform:'translate(-50%,-56%) rotate(200deg) scale(1.5)',offset:.5},{left:B[0]+'%',top:B[1]+'%',transform:'translate(-50%,-56%) rotate(360deg) scale(1)'}],{duration:CN_KICK_MS-150,easing:'ease-in-out',fill:'forwards'}); }catch(e){}
     b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500);
     try{ SFX.noise&&SFX.noise(.18,{vol:.55,freq:260,sweep:90,q:1}); SFX.rumble&&SFX.rumble(); }catch(e){}
     if (mine){ setTimeout(()=>{ try{ SFX.reward&&SFX.reward(); }catch(e){} },250); try{ FX.confetti(rb.left+rb.width*A[0]/100, rb.top+rb.height*A[1]/100, 90); }catch(e){} }
     else if (hurt){ const h=document.getElementById('cn-hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); try{ navigator.vibrate&&navigator.vibrate([90,50,140]); }catch(e){} setTimeout(()=>{ try{ (SFX.lose||SFX.error||SFX.chime)(); }catch(e){} },300); }
-    clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },2300);
-    setTimeout(()=>{ const e=hsEl&&hsEl.querySelector('.cn-h.hid'); if(e) e.classList.remove('hid'); },1060);
+    clearTimeout(kickFx.t); kickFx.t=setTimeout(()=>{ fx.innerHTML=''; },1700);
+    setTimeout(()=>{ const e=hsEl&&hsEl.querySelector('.cn-h.hid'); if(e) e.classList.remove('hid'); },CN_KICK_MS-120);
   }
   /* Bàn to hết màn hình: màn ngang thì người chơi bên trái, nút bên phải; màn dọc thì xếp trên dưới */
   function fit(){ if(!root||!main) return; main.style.marginTop='';
@@ -151,13 +170,17 @@ const CNUI=(()=>{
     const W=main.clientWidth, top=main.getBoundingClientRect().top, H=Math.max(200,window.innerHeight-top-8), wide=W-H>=300||(W>H*1.25&&W-H>=210);
     root.classList.toggle('cn-wide',wide); let bs;
     if(wide){ const col=Math.max(105,Math.min(240,(W-H)/2)); root.style.setProperty('--col',Math.floor(col)+'px'); bs=Math.min(H,W-2*col-16); }
-    else { bs=Math.min(W,H-(plsEl?plsEl.offsetHeight:40)-(ctlEl?ctlEl.offsetHeight:70)-22); }
+    else { bs=Math.min(W,H-(plsEl?plsEl.offsetHeight:40)-(ctlEl?ctlEl.offsetHeight:112)-16); }
     root.style.setProperty('--bs',Math.max(220,Math.floor(bs))+'px'); unit(); }
   window.addEventListener('resize',()=>{ fit(); setTimeout(fit,300); });
   function tickView(S,ME,api){ if(!root||S.over) return; const e=root.querySelector('[data-ovtm]'); if(e) e.textContent=Math.min(30,Math.max(0,30-Math.floor((api.now()-S.turnAt)/1000))); }
   function onClick(e){ const api=Table.API, S=window.__S; if(!S||S.over) return; const ME=api.me(); if(S.turn!==ME||Date.now()<rollEnd||walk) return;
     const b=e.target.closest('[data-a="roll"]'); if(b&&!b.disabled){ api.act({t:'roll'}); return; }
-    const dB=e.target.closest('[data-d]'); if(dB&&pickH>=0){ const h=pickH; pickH=-1; api.act({t:'move',h,d:+dB.dataset.d}); return; }
-    const hE=e.target.closest('.cn-h.can'); if(hE){ clearTimeout(autoT); const h=+hE.dataset.h, o=S.moves.filter(m=>m[0]===h); if(o.length>1){ pickH=h; SFX.pop(); render(S,ME,api); return; } api.act({t:'move',h,d:o[0][1]}); } }
+    const go=(h,d)=>{ clearTimeout(autoT); pickH=hoverH=-1; api.act({t:'move',h,d}); };
+    const dB=e.target.closest('[data-d]'); if(dB&&S.phase==='move'){ const h=dB.dataset.h!=null?+dB.dataset.h:pickH; if(h>=0) go(h,+dB.dataset.d); return; }
+    const hE=e.target.closest('.cn-h.can');
+    if(hE){ const h=+hE.dataset.h, o=S.moves.filter(m=>m[0]===h), seen=pickH===h||(e.pointerType==='mouse'&&hoverH===h)||S.moves.length===1;   // chuột rê vào đã thấy đường đi thì bấm là đi luôn; màn cảm ứng chạm lần đầu để xem, lần hai để đi
+      if(o.length===1&&seen){ go(h,o[0][1]); return; } pickH=h; SFX.pop(); render(S,ME,api); return; }
+    if(pickH>=0&&!e.target.closest('.cn-ctl')){ pickH=-1; render(S,ME,api); } }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
 })();
