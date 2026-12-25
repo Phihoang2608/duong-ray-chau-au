@@ -1,0 +1,22 @@
+[
+ {
+  "t": "X5.2 xem được từng game (ba-cay, ca-ngua, co-ty-phu, duong-ray-bac-my, ma-soi, poker, tiec-sushi)",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    116037
+   ]
+  ]
+ },
+ {
+  "t": "X5.4 xem được từng game (bang, chess, da-quy, ganh-xiec, meo-no, side-effects, tlmb)",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    118039
+   ]
+  ]
+ }
+]
