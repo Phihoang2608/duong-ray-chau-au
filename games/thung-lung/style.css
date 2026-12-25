@@ -83,7 +83,8 @@ button.hc{ cursor:pointer; }
 @media (prefers-reduced-motion:reduce){ .pop,.fl b{ animation-duration:.01s; } }
 
 /* cửa sổ máy tính thấp */
-@media (min-width:901px) and (max-height:640px){ .thl{ gap:6px; padding-top:5px; padding-bottom:5px; grid-template-rows:34px minmax(0,1fr) auto; } .z-act{ flex-direction:row; align-items:center; } .z-act .hint{ flex:1 1 0; min-width:0; white-space:normal; height:42px; line-height:21px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; align-content:center; font-size:16px; } .z-act .row{ height:46px; } .tr{ width:48px; height:44px; } }
+@media (min-width:901px) and (max-height:640px){ .thl{ gap:6px; padding-top:5px; padding-bottom:5px; grid-template-rows:34px minmax(0,1fr) auto; } .tr{ width:48px; height:44px; } .z-act .row{ height:46px; } }
+@media (min-width:1220px) and (max-height:640px){ .z-act{ flex-direction:row; align-items:center; } .z-act .hint{ flex:1 1 0; min-width:0; white-space:normal; height:42px; line-height:21px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; align-content:center; font-size:16px; } .z-act .row{ height:46px; } .tr{ width:48px; height:44px; } }
 
 /* điện thoại ngang và cửa sổ vừa: bè trái, bàn giữa, thẻ + nút bên phải */
 @media (max-width:900px) and (orientation:landscape){
@@ -92,6 +93,7 @@ button.hc{ cursor:pointer; }
   .ss,.pl{ font-size:13px; padding:0 7px; border-radius:10px; gap:5px; } .ss b{ font-size:14px; } .pl b{ font-size:15px; min-width:22px; } .pl{ flex-basis:120px; }
   .hint{ font-size:14px; height:18px; line-height:18px; } .z-act{ padding:3px 5px 5px; border-radius:13px; gap:2px; } .z-act .row{ height:46px; gap:4px; } .tr{ width:38px; height:44px; border-radius:10px; } .tray{ gap:3px; } .tray.dk .tr{ width:34px; } .bts{ gap:4px; } .tb{ font-size:15px; padding:0 7px; border-radius:10px; } .tb.ic2{ padding:0 6px; } .tb.dewb{ min-width:42px; padding:0 4px; }
 }
+@media (max-width:700px) and (orientation:landscape){ .tr{ width:33px; } .tray{ gap:2px; } .tb{ font-size:14px; padding:0 6px; } .pls.p3 .nm,.pls.p4 .nm{ display:none; } }
 /* điện thoại dọc */
 @media (max-width:900px) and (orientation:portrait){
   .thl{ gap:6px; padding:5px 6px max(6px,env(safe-area-inset-bottom)); grid-template-columns:clamp(70px,20vw,150px) minmax(0,1fr); grid-template-rows:34px minmax(0,1fr) auto clamp(134px,25dvh,300px); grid-template-areas:"bar bar" "raft bd" "act act" "cards cards"; }
