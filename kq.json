@@ -1,0 +1,32 @@
+[
+ {
+  "t": "X0 mọi game đều có cách che bài; bản gửi cho người xem không còn bài kín, vai, chồng bài úp",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    15346
+   ]
+  ]
+ },
+ {
+  "t": "X1 ván với máy hiện trên trang chủ, bấm Xem là vào thẳng; tắt cho xem là biến mất và người xem bị ngắt",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    57445
+   ]
+  ]
+ },
+ {
+  "t": "X2 phòng online đang chơi: người xem thấy bàn, bài kín đã che cả trên đường truyền, nhắn tin được",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    57242
+   ]
+  ]
+ }
+]
