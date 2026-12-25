@@ -24,12 +24,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { may: ipad, ban: sua, phan: a, loc: '13 hai|13b|13c', lap: 9 }
-          - { may: ipad, ban: sua, phan: b, loc: '13 hai|13b|13c', lap: 9 }
-          - { may: ipad, ban: sua, phan: c, loc: '13 hai|13b|13c', lap: 9 }
-          - { may: ipad, ban: 6bd2d5c3, phan: 13c, loc: '13c', lap: 3 }
-          - { may: iphone, ban: 68c2dfcd, phan: ty-phu, loc: 'game co-ty-phu', lap: 6 }
-          - { may: iphone, ban: 6bd2d5c3, phan: ty-phu, loc: 'game co-ty-phu', lap: 6 }
+          - { may: ipad, ban: sua, phan: a, loc: '13', lap: 9, dot: 0 }
+          - { may: ipad, ban: sua, phan: b, loc: '13', lap: 9, dot: 0 }
+          - { may: ipad, ban: sua, phan: c, loc: '13', lap: 9, dot: 8 }
+          - { may: ipad, ban: sua, phan: d, loc: '13', lap: 9, dot: 8 }
+          - { may: ipad, ban: sua, phan: e, loc: '13', lap: 9, dot: 16 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -55,5 +54,7 @@ jobs:
           node lib/chuan-bi.js
           # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
           if [ ${{ matrix.ban }} != sua ]; then git worktree add ../../web-khac ${{ matrix.ban }}; export WEB_MOI=$(cd ../../web-khac && pwd); fi
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} -g '${{ matrix.loc }}' --workers=2 --repeat-each=${{ matrix.lap }}" | tee ra.txt || true
-          echo "::notice::${{ matrix.ban }} ${{ matrix.phan }} $(grep -E '^ +(ok|x|✓|✘|-) |passed|failed|Error:|waiting for' ra.txt | cut -c1-150 | tr '\n' '|')"
+          for i in $(seq 1 ${{ matrix.dot }}); do (timeout 2400 sh -c 'while :; do :; done' &) ; done; nproc; grep -m1 'model name' /proc/cpuinfo | sed 's/^/::notice::/'
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test do-hai-tab --project=${{ matrix.may }} -g '${{ matrix.loc }}' --workers=2 --repeat-each=${{ matrix.lap }}" | tee ra.txt || true
+          echo "::notice::TỔNG $(cut -d' ' -f1 ket-do.txt | sort | uniq -c | tr '\n' ' ') $(grep ^dat ket-do.txt | grep -o 'giật [0-9]*' | sort -k2 -n | tail -1)"
+          grep ^HONG ket-do.txt | head -7 | while read -r l; do echo "::notice::${l:0:2600}"; done
