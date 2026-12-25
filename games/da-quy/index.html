@@ -1810,6 +1810,7 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
      list.replaceChildren();
      add(playing&&id('dq-fs')?'dq-fs':'tb-fs','⛶',document.fullscreenElement||document.webkitFullscreenElement?'Thu nhỏ':'Toàn màn hình');
      add('tb-sound','♫',SFX.on===false?'Bật âm thanh':'Tắt âm thanh');
+     add('tb-cv','☆',id('tb-cv')?.title);
      add('dq-fx','✦',id('dq-fx')?.textContent.replace(/^.*?Hiệu ứng/,'Hiệu ứng'),playing);
      add('dq-hist','◷','Lịch sử ván',playing);
      add('tb-chatbtn','◌','Chat trong phòng',online);

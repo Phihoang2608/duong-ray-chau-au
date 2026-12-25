@@ -1,0 +1,49 @@
+/* Tin cổ vũ trong ván (core/co-vu.js): nằm đúng chỗ trống trên thanh trên cùng, không đè gì, không làm nhảy bố cục, số liệu đúng, tắt được. */
+const C = require('./lib/chung'); const { test, expect, taoTK, dangNhap, cham, ngu, donBang, doc } = C;
+const tin = p => p.locator('#pbg-cv');
+const san = p => expect.poll(() => p.evaluate(() => !!(window.PBG && PBG.coVu)), { timeout: 20000 }).toBe(true);
+/* ván giả đưa vào đúng cửa mà bàn chơi thật dùng: PBG.onState */
+const van = (p, pts, them = {}) => p.evaluate(([pts, them]) => PBG.onState({ id: 'da-quy', title: 'Thương Nhân Đá Quý', code: null, link: null, mode: 'local', ME: 0, S: Object.assign({ phase: 'play', winner: -1, seats: pts.map((x, i) => ({ name: i ? 'Ma Kết' : 'Phi Thu', bot: !!i })), P: pts.map(x => ({ pts: x })) }, them) }), [pts, them]);
+const deLen = p => p.evaluate(() => { const c = document.getElementById('pbg-cv'); if (!c) return ['không có tin']; const a = c.getBoundingClientRect(), ra = [];
+  if (a.left < 0 || a.right > innerWidth) ra.push('tràn màn hình');
+  document.querySelectorAll('.tb-top>*:not(#dq-nav),#dq-nav>*,#nv-ord>*').forEach(e => { if (e.id === 'nv-ord' || e.id === 'tb-dd') return; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (s.visibility === 'hidden' || s.display === 'none' || r.width < 2) return;
+    let x = r.right; if (!e.children.length && e.textContent) { const g = document.createRange(); g.selectNodeContents(e); x = Math.min(x, g.getBoundingClientRect().right); }
+    if (Math.min(a.right, x) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1) ra.push(e.id || e.tagName + '.' + e.className); });
+  const b = document.querySelector('.tb-top').getBoundingClientRect(); if (a.bottom > b.bottom + 1) ra.push('thò xuống bàn chơi'); return ra; });
+
+for (const g of ['da-quy', 'co-ty-phu', 'ganh-xiec', 'lat-7']) test('đầu ván ' + g + ': tin hiện gọn trên thanh, không đè, thanh không đổi cỡ, tự mất và trả lại tên trò', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b);
+  await page.waitForSelector('body.ingame'); const cao = () => page.evaluate(() => { const r = document.querySelector('.tb-top').getBoundingClientRect(), k = document.querySelector('#tb-game').getBoundingClientRect(); return [r.height, k.top].map(Math.round).join(); });
+  await expect(tin(page)).toBeVisible({ timeout: 25000 }); const a = await cao(); expect(await deLen(page)).toEqual([]);
+  await expect(tin(page)).toHaveCount(0, { timeout: 8000 }); expect(await cao()).toBe(a); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
+
+test('giữa ván: sắp thắng thì báo đúng số điểm; tin cách nhau, không dồn', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk); await san(page); await donBang(page); await van(page, [0, 0]); await page.evaluate(() => { PBG.coVu._van().giuaLuc = 0; }); await van(page, [13, 3]);
+  await expect(tin(page).filter({ hasText: 'Bạn còn 2 điểm nữa là thắng!' })).toBeVisible({ timeout: 9000 }); const n = await page.evaluate(() => PBG.coVu._van().dem);
+  await van(page, [13, 14]); await van(page, [14, 14]); expect(await page.evaluate(() => PBG.coVu._van().dem), 'chưa đủ 20 giây thì không thêm tin').toBe(n); });
+
+test('giữa ván: bị vượt thì báo tên người vừa vượt', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk); await san(page); await donBang(page); await van(page, [0, 0]); await van(page, [4, 1]); await page.evaluate(() => { PBG.coVu._van().giuaLuc = 0; }); await van(page, [4, 6]);
+  await expect(tin(page).filter({ hasText: 'Ma Kết vừa vượt bạn' })).toBeVisible({ timeout: 9000 }); });
+
+test('cuối ván: thua sát nút báo đúng khoảng cách', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk); await san(page); await donBang(page); await van(page, [0, 0]); await van(page, [14, 14]); await van(page, [14, 15], { phase: 'over', winner: 1 });
+  for (let i = 0; i < 40 && !(await tin(page).filter({ hasText: 'Suýt thắng! Chỉ kém 1 điểm' }).count()); i++) { await donBang(page); await page.evaluate(() => { const o = document.querySelector('#sk-ov.open [data-x]'); o && o.click(); }); await ngu(500); }
+  await expect(tin(page)).toContainText('Suýt thắng! Chỉ kém 1 điểm'); });
+
+test('cuối ván: nhiệm vụ xong có nút Nhận, chạm là nhận đúng một lần', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk); await san(page); await donBang(page);
+  await page.evaluate(() => { const g = PBG.prog.G(); PBG.prog.missions(); Object.assign(g.mq.p, { play: 9, win: 9, onl: 9, onw: 9, gms: 9, long: 9 }); PBG.prog.onGame({ win: false, game: 'poker', title: 'Poker', place: 2, n: 2, online: false, mins: 5 }); });
+  const nut = page.locator('#pbg-cv button').filter({ hasText: /^Nhận \d+ xu$/ });
+  for (let i = 0; i < 60 && !(await nut.count()); i++) { await donBang(page); await page.evaluate(() => { const o = document.querySelector('#sk-ov.open [data-x]'); o && o.click(); }); await ngu(400); }
+  const xu = +(await nut.textContent()).match(/\d+/)[0]; const dem = () => page.evaluate(() => { const M = PBG.prog.missions(); return [PBG.prog.G().xu, M.d.concat(M.w).filter(x => x.got).length]; });
+  const a = await dem(); expect(await deLen(page)).toEqual([]); await cham(page, nut, { lan: 2 }); await ngu(300); const b = await dem(); expect(b[1]).toBe(a[1] + 1); expect(b[0] - a[0]).toBeGreaterThanOrEqual(xu); expect(b[0] - a[0]).toBeLessThan(xu * 2 + 30); expect(page.loi).toEqual([]); });
+
+test('tắt trong menu ba chấm thì không còn tin nào, tải lại vẫn tắt', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/ganh-xiec/'); await san(page); await donBang(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-cv'); await expect(page.locator('#tb-cv')).toContainText('tắt');
+  await page.reload(); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000); await expect(tin(page)).toHaveCount(0); });
+
+for (const [g, menu, dong] of [['da-quy', '#dq-more', '#dq-options button'], ['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong menu riêng của ' + g, async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000);
+  if (await page.locator('#pickov').count()) { await cham(page, page.locator('#pickov button').filter({ hasText: 'Chơi với' })); await expect(page.locator('#pickov')).toHaveCount(0); }
+  await cham(page, menu); await cham(page, page.locator(dong).filter({ hasText: 'Tin cổ vũ: bật' })); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); expect(page.loi).toEqual([]); });

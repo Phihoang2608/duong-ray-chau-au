@@ -953,7 +953,7 @@
       .catch(e=>{ if(n>=4||!same(u)) throw e; return wait(1500*(n+1)).then(()=>readProf(u,n+1)); }); }
     function loadProf(u){ if(profBusy===u.uid||(P.own()&&same(u))) return; profBusy=u.uid;
       readProf(u,0).then(pr=>{ profBusy=null; if(!same(u)||P.own()) return; P.prof=pr; P.profUid=u.uid; if(pr.name) ls.set('bg-name',pr.name); beat(); try{ window.dispatchEvent(new Event('pbg-sched')); }catch(e){}
-        (P.prog?Promise.resolve():load(BASE+'prog.js?v=40')).then(()=>{ if(!same(u)) return; try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1').catch(()=>{}); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); })
+        (P.prog?Promise.resolve():load(BASE+'prog.js?v=40')).then(()=>{ if(!same(u)) return; try{ P.prog.start(); }catch(e){ console.warn(e); } try{ if(!window.PBG_STREAK) load(BASE+'streak.js?v=1').catch(()=>{}); }catch(e){} try{ if(IS_GAME&&!P.coVu) load(BASE+'co-vu.js?v=1').catch(()=>{}); }catch(e){} }).catch(()=>{}); loadRecent(); fab(); drawDr(); drawChat(); applyNudges(); })
       .catch(e=>{ if(profBusy===u.uid) profBusy=null; console.warn(e); }); }
     let lastUid=null, booting=false;
     function onUser(u){ helperBack(); if(u) lsDel('pbg-out'); const first=!P.authKnown; P.fbFail=false;
