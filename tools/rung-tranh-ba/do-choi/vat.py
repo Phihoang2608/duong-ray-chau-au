@@ -152,12 +152,12 @@ def keep(e):   # Pháo đài: tường thành, bốn tháp, cổng chính, lầu
 # ---------- PHE CHIM
 def roost(e):   # Tổ chim: cổ thụ già rễ lớn, sàn gỗ quanh thân, tổ cành cây to, cờ và băng vải xanh
     v=go('#80593a','z',1.6); D=.45
-    cyl(da('#8f8a5a',1.0,.08,.5),(0,-.05,.06),2.0,1.85,.2,par=e,n=28)
-    P=[(-.2,D,0),(-.1,D,1.0),(.1,D,2.0),(.02,D,3.1)]; ong(v,P,[1.28,.92,.80,1.05],16,e,.14)
+    nen_da(e,tam='#7f8a48')
+    P=[(-.2,D,0),(-.1,D,1.0),(.06,D,1.8),(.02,D,2.6)]; ong(v,P,[1.28,.92,.80,1.05],16,e,.14)
     for i in range(8): a=i/8*6.28+.2; q=1.0 if math.sin(a)>-.3 else 1.25; ong(v,[(math.cos(a)*.6-.15,math.sin(a)*.6+D,1.0),(math.cos(a)*1.2*q-.15,math.sin(a)*1.05*q+D,.34),(math.cos(a)*1.95-.1,math.sin(a)*1.55*q+D-.1,.02)],[.42,.32,.08],8,e)
     ball(den(),(-.02,-.42,1.35),.34,(1,.35,1.35),e)
-    for a,l,z in ((.5,2.0,4.9),(2.45,2.1,5.1),(1.5,1.3,5.6)): ong(v,[(0,D,2.3),(math.cos(a)*l*.6,D+math.sin(a)*l*.6,3.5),(math.cos(a)*l*.95,D+math.sin(a)*l*.9,z)],[.44,.3,.1],8,e)
-    Z=3.25; O=.1
+    for a,l,z in ((.5,1.95,4.0),(2.62,1.95,4.0)): ong(v,[(0,D,1.9),(math.cos(a)*l*.6,D+math.sin(a)*l*.6,2.9),(math.cos(a)*l*.95,D+math.sin(a)*l*.9,z)],[.44,.3,.1],8,e)
+    Z=2.7; O=.1
     for i in range(8): x=-1.54+i*.44; L=2*math.sqrt(max(.2,1.75**2-x*x)); box(go(GO3 if i%2 else GO1,'y'),(x,O,Z),(.42,L,.16),par=e)
     for i in range(20): a=i/20*6.283; q=1.73; box(vai(LAM),(math.cos(a)*q,O+math.sin(a)*q,Z-.06),(.12,.56,.42),(0,0,a),.03,e)
     for a in (-2.3,-.85): cyl(go(GO2),(math.cos(a)*1.1,O+math.sin(a)*1.1,Z-.72),.09,.09,1.3,(math.sin(a)*.6,-math.cos(a)*.6,0),par=e,n=8,bev=0)
@@ -168,15 +168,14 @@ def roost(e):   # Tổ chim: cổ thụ già rễ lớn, sàn gỗ quanh thân, 
     cyl(go('#8a6336','x'),(0,O,Z+.52),1.02,1.08,.1,par=e,n=24)
     for x,y in ((-.38,-.10),(.3,-.18),(.0,.42)): ball(mat('#efe9d6',.8),(x,O+y,Z+.78),.35,(.84,.84,1.15),e)
     # tán lá thưa phía sau, dây cờ xanh
-    M=la_mat('to','#3f6b2c','#9cba4e'); C=[((-2.0,1.75,5.3),.72),((-1.45,2.1,5.75),.6),((1.8,1.55,5.1),.62),((.15,1.9,5.95),.7),((.75,2.0,5.6),.5)]; V,F,N,A=tan_la(C,4,.36,40); add(luoi_la(V,F,N,A,M,(cau_nhan(C),mat('#2c4a26',1))),'tan',None,par=e)
     for i in range(9):
-        t=(i+.5)/9; x=-1.75+3.4*t; y=1.35; z=4.95-math.sin(t*math.pi)*.55; luoi(vai(LAM if i%2==0 else '#f1ead6'),[(x-.17,y,z),(x+.17,y,z),(x,y-.06,z-.5)],[(0,2,1)],e)
-    co(e,(1.45,.95,3.3),3.3,1.55,LAM,cao=1.0); buom(e,(-.78,-1.62,Z-.1),.72,1.35,LAM); buom(e,(.78,-1.62,Z-.1),.72,1.35,LAM)
+        t=(i+.5)/9; x=-1.7+3.4*t; y=1.3; z=4.05-math.sin(t*math.pi)*.45; luoi(vai(LAM if i%2==0 else '#f1ead6'),[(x-.17,y,z),(x+.17,y,z),(x,y-.06,z-.5)],[(0,2,1)],e)
+    co(e,(1.5,1.1,2.6),2.9,1.5,LAM,cao=1.0); buom(e,(-.78,-1.62,Z-.1),.72,1.35,LAM); buom(e,(.78,-1.62,Z-.1),.72,1.35,LAM)
 # ---------- LIÊN MINH RỪNG
 def hut(e,su):   # Căn cứ: lều vải xanh lá, hàng rào cọc nhọn, bảng gỗ ghi loài, bếp lửa
-    cyl(da('#a9854f',.8,.05),(0,0,.12),2.05,1.95,.3,par=e,n=30)
+    nen_da(e)
     for i in range(30):
-        a=-.62+i/29*(math.pi+1.24); q=1.95; h=random.uniform(1.15,1.5); x,y=math.cos(a)*q,math.sin(a)*q*.93; o=cyl(go(random.choice([GO1,GO2,'#8d5f33'])),(x,y,h/2),.2,.18,h,(0,0,0),par=e,n=8,bev=.02); cyl(go(GO3),(x,y,h+.16),.18,0,.36,par=e,n=8,bev=0)
+        a=-.62+i/29*(math.pi+1.24); c_,s_=math.cos(a),math.sin(a); q=1/max(abs(c_)/1.9,abs(s_)/1.5); h=random.uniform(1.15,1.5); x,y=c_*q,s_*q; o=cyl(go(random.choice([GO1,GO2,'#8d5f33'])),(x,y,h/2),.2,.18,h,(0,0,0),par=e,n=8,bev=.02); cyl(go(GO3),(x,y,h+.16),.18,0,.36,par=e,n=8,bev=0)
     m=vai(LUC); m2=vai('#4f8f25')
     for sd in (-1,1):   # lều chữ A
         V=[];F=[]
@@ -190,7 +189,7 @@ def hut(e,su):   # Căn cứ: lều vải xanh lá, hàng rào cọc nhọn, b�
     for s_ in (-1,1): luoi(m2,[(s_*.08,-.98,2.6),(s_*1.28,-.98,.3),(s_*.72,-1.06,.3)],[(0,1,2)],e); box(go(GO2),(s_*.66,-1.0,1.55),(.12,.12,3.1),(0,-s_*.47,0),.03,e)
     box(go(GO2,'y'),(0,.2,2.88),(.13,2.6,.13),par=e)
     for (x,z,r) in ((-.62,1.55,.3),): luoi(vai('#b9d66a'),[(x-.14,-.3,z-.32),(x-.16,.2,z-.3),(x+.1,.18,z+.22),(x+.12,-.28,z+.2)],[(0,1,2,3)],e)
-    co(e,(.95,1.0,1.0),3.7,1.5,LUC,cao=.95)
+    co(e,(.95,1.0,1.0),3.4,1.5,LUC,cao=.95)
     # bảng tròn ghi loài ở phía trước bên phải
     box(go(GO2),(1.0,-1.42,.8),(.18,.14,1.5),par=e); q=(math.pi/2-EL*.6,0,0); cyl(go(GO1,'x'),(1.0,-1.48,1.62),.82,.82,.18,q,par=e,n=28); cyl(vai(LUC),(1.0,-1.57,1.67),.73,.73,.12,q,par=e,n=28,bev=0); disc_img('nv-%s.webp'%su,(1.0,-1.69,1.75),.66,e,q)
     # bếp lửa
@@ -204,7 +203,7 @@ def bien_sym(e):   # Cảm tình: cọc gỗ nhỏ, bảng tròn viền dây, m�
 # ---------- TÀN TÍCH
 def ruin(e):   # cổng đá cổ sập, cột gãy, rêu phủ, rương cũ hé ánh vàng
     s=da('#b3ab9a',1.6,.55,.22); s2=da('#99907f',2.0,.5,.38)
-    cyl(da('#8f8468',1.4,.5,.45),(0,.1,.1),2.0,1.9,.26,par=e,n=26); box(s2,(0,.75,.32),(3.5,1.25,.34),bev=.08,par=e,meo=.05)
+    nen_da(e,tam='#8f8468'); box(s2,(0,.75,.32),(3.5,1.25,.34),bev=.08,par=e,meo=.05)
     def cot(x,y,h,r=.42):
         box(s2,(x,y,.62),(r*2.5,r*2.5,.3),bev=.06,par=e,meo=.04); k=int(h/.62)
         for i in range(k): cyl(s,(x+random.uniform(-.04,.04),y,.98+i*.6),r*random.uniform(.96,1.04),r*random.uniform(.94,1.0),.58,(0,0,random.random()*6),par=e,n=14,bev=.06)

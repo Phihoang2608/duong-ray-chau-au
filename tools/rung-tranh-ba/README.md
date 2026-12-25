@@ -17,11 +17,12 @@ Tệp `.txt` là mô hình gốc của Phi, tệp `.glb` là bản nhẹ mà gam
 Dựng bằng Blender (`pip install bpy numpy pillow scipy`), nguồn nằm ở `tools/rung-tranh-ba/do-choi`:
 - `bo_cuc.py`: vị trí 12 khu, 18 đường, sông, rừng, góc pháo đài. Số liệu này phải khớp `do-choi/ban.js`.
 - `chat.py` chất liệu gỗ, đá, vải; `khoi.py` khối cơ bản, máy quay, nắng; `cay.py` cây, cỏ.
-- `o.py`: công trình của các phe. Quy tắc: 1 công trình = 1 ô xây, nhìn từ máy quay không món nào vượt khung ô. `vat.py`: đồ dùng chung, pháo đài, huy hiệu Cảm tình.
+- `vat.py`: công trình của các phe, pháo đài, huy hiệu Cảm tình. Quy tắc: 1 công trình = 1 ô xây, nền đá khít đúng khung ô (3,5 x 2,9), nhà cao gần bằng quân. `o.py`: khung ô xây còn trống.
+- Trong bàn chỉ để vài cụm cây thấp trên thảm cỏ, rừng dày ở rìa (mục "cây" trong `ban_do.py`).
 - `ban_do.py` dựng ảnh nền và bản đồ dòng nước, `manh.py` dựng riêng từng món nền trong suốt, `goi.py` nén thành webp.
 
 Chạy: `python3 ban_do.py nen 4096 2533 9 nen.png`, `python3 ban_do.py nuoc 1400 866 1 nuoc.png` (thu về 1024 x 633), `python3 manh.py 72 32 ra`, rồi `python3 goi.py <do-choi/> <thư mục có nen.png và ra/> <số bản> 72`.
-Đổi ảnh thì đặt số mới sau tên (`nen-3.webp`), vì máy người chơi giữ ảnh cũ theo tên.
+Đổi ảnh thì đặt số mới sau tên (`nen-4.webp`), vì máy người chơi giữ ảnh cũ theo tên.
 
 ## Bản đồ cũ (games/rung-tranh-ba/canh)
 Không còn dùng, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được. `canh-hoa-tiet.py`, `canh-nuong.mjs` thuộc bản đồ cũ này.

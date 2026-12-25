@@ -43,7 +43,7 @@ def cau_nhan(C,k=.66):   # lõi tối bên trong tán, che khe hở
     for p,q in C:
         bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=q*k,matrix=Matrix.Translation(p)); o.append(([tuple(v.co) for v in bm.verts],[tuple(v.index for v in f.verts) for f in bm.faces])); bm.free()
     return o
-def cay_la(kieu,sd,M,la_=.40,md=95):
+def cay_la(kieu,sd,M,la_=.50,md=62):
     r=random.Random(sd*7+kieu.__hash__()%5 if False else sd*7+len(kieu)); C=[]
     if kieu=='soi':   # sồi tròn rộng
         C=[((0,0,2.75),1.30)]+[((math.cos(a:=k*1.047+r.random()*.6)*r.uniform(.95,1.25),math.sin(a)*r.uniform(.95,1.2),r.uniform(1.85,2.5)),r.uniform(.72,1.02)) for k in range(6)]+[((r.uniform(-.5,.5),r.uniform(-.5,.5),3.5),r.uniform(.7,.9))]; th=than(2.1,.30,.2)
@@ -70,7 +70,7 @@ def cay_thong(sd,M,tang=6,cao=4.9,rong=1.45):   # thông: từng tầng cành r�
 def co_mat():
     if 'co' not in MATS:
         s=NT('co'); a=s.n('Attribute',attribute_name='sac').outputs['Fac']; p=s.n('NewGeometry').outputs['Position']; b=s.noise(p,.13,3); d=s.noise(p,.5,2)
-        go_=s.mix(s.rng(b,.36,.62),lin('#5b8f3c'),lin('#87ab46')); go_=s.mix(s.math('MULTIPLY',s.rng(d,.5,.72),.5),go_,lin('#a5b455')); c=s.mix(a,s.mix(.26,go_,lin('#2f5a2c')),s.mix(.14,go_,lin('#e2e08c'))); mong_la(s,c); MATS['co']=s.m
+        go_=s.mix(s.rng(b,.36,.62),lin('#79a34c'),lin('#98b659')); go_=s.mix(s.math('MULTIPLY',s.rng(d,.5,.72),.5),go_,lin('#adbd63')); c=s.mix(a,s.mix(.26,go_,lin('#2f5a2c')),s.mix(.14,go_,lin('#e2e08c'))); mong_la(s,c); MATS['co']=s.m
     return MATS['co']
 def rai_co(P,Z,cao,sd=5,la=6):   # gộp mọi ngọn cỏ vào một lưới; P (n,2), Z (n), cao (n)
     r=np.random.default_rng(sd); n=len(P); a=r.random((n,la))*6.283; q=r.random((n,la))*.16; h=cao[:,None]*r.uniform(.65,1.25,(n,la)); w=.045+.03*r.random((n,la)); ng=r.uniform(.4,1.05,(n,la))*h

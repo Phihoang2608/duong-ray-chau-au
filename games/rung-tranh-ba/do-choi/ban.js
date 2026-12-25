@@ -25,13 +25,13 @@ export function duong(a, b){
 const TL = new THREE.TextureLoader();
 const anh = (f, mau = true) => new Promise(ok => { const t = TL.load(HERE + f, () => ok(t), undefined, () => ok(null)); if (mau) t.colorSpace = THREE.SRGBColorSpace; });
 /* từng món: [bề rộng, cao phía trên, cao phía dưới, lệch ngang] tính theo ô bản vẽ, khớp với khung lúc dựng */
-const KHUNG = {keep: [14, 10.5, 4.5, .9], sym: [8, 5.2, 2.6, .9]}, KM = [8, 4.2, 2.6, .9];
+const KHUNG = {keep: [14, 10.5, 4.5, .9], sym: [8, 5.2, 2.6, .9]}, KM = [9, 6.6, 2.6, 1.3];
 const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep', 'sym', 'o'];
 
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
-  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-3.webp' : 'nen-3-nho.webp'), anh('nuoc-2.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-3.webp'))]);
+  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-4.webp' : 'nen-4-nho.webp'), anh('nuoc-4.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-4.webp'))]);
   if (!nen) throw new Error('khong tai duoc ban do');
   const an = Math.min(4, renderer.capabilities.getMaxAnisotropy()); nen.anisotropy = an; [nen, nuoc].forEach(t => { if (t) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; }); if (nhieu) nhieu.wrapS = nhieu.wrapT = THREE.RepeatWrapping;
 
@@ -46,8 +46,8 @@ void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w)); vec3
     vec2 q = vP * .085; float n = mix(texture2D(uN, q - f * a * .5).g, texture2D(uN, q + .37 - f * b * .5).g, k), n2 = texture2D(uN, vP * .19 + vec2(uT * .02, -uT * .015)).b;
     c += w.r * (smoothstep(.60, .78, n) * vec3(.05, .09, .08) + smoothstep(.70, .80, n2 * .6 + n * .4) * vec3(.16)); c -= w.r * smoothstep(.42, .26, n) * vec3(.03, .04, .02); }
   c *= 1. - uM * smoothstep(.50, .70, texture2D(uN, vP * .0034 + uT * vec2(.0024, .0013)).r);                                                                          // bóng mây trôi rất nhẹ
-  vec2 b0 = vec2(vUv.x * 152. - 26., (1. - vUv.y) * 94. - 19.), d0 = max(max(-b0, b0 - vec2(100., 56.)), 0.) / vec2(22., 18.); float xa = clamp(max(d0.x, d0.y), 0., 1.);      // rừng ngoài rìa trầm dần để mắt dồn vào bàn chơi
-  c = mix(vec3(dot(c, vec3(.33))), c, 1. - .22 * xa) * (1. - .34 * xa);
+  vec2 b0 = vec2(vUv.x * 152. - 26., (1. - vUv.y) * 94. - 19.), d0 = max(max(-b0, b0 - vec2(100., 56.)), 0.) / vec2(22., 18.); float xa = clamp(max(d0.x, d0.y), 0., 1.);      // rừng ngoài rìa mờ dần, ít tương phản, để mắt dồn vào bàn chơi
+  c = mix(c, vec3(.17, .29, .16), .34 * xa);
   gl_FragColor = vec4(c * uS, 1.);
   #include <colorspace_fragment>
 }`});

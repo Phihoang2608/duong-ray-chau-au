@@ -49,21 +49,21 @@ def attr(n,v,m=None): a=(m or me).attributes.new(n,'FLOAT','POINT'); a.data.fore
 attr('duong',ss(1.75,.75,dp)); attr('khu',ss(.7,-.7,dc)); attr('tam',ss(.2,-4.2,dc)); attr('bo',ss(1.5,.1,dr)); ngoai=np.maximum(np.abs(X)-50,0)+np.maximum(np.abs(Y)*SE-27,0); attr('xa',ss(0,16,ngoai))
 o=bpy.data.objects.new('dat',me); col.objects.link(o); s=NT('dat'); at=lambda n:s.n('Attribute',attribute_name=n).outputs['Fac']; P_=s.n('NewGeometry').outputs['Position']
 n1=s.noise(P_,.13,3); n2=s.noise(P_,.5,2); n3=s.noise(P_,2.6,4,.62); n4=s.noise(P_,.9,4,.6)
-co_=s.mix(s.rng(n1,.36,.62),lin('#5e8c42'),lin('#86a54c')); co_=s.mix(s.math('MULTIPLY',s.rng(n2,.5,.72),.45),co_,lin('#a3b255')); co_=s.mix(s.math('MULTIPLY',s.rng(n3,.42,.72),.28),co_,lin('#3f6f31'))
-dat=s.mix(s.rng(n4,.3,.7),lin('#9c7347'),lin('#b98e5c')); dat=s.mix(s.math('MULTIPLY',s.rng(n3,.45,.75),.35),dat,lin('#8a6440')); khu=s.mix(at('tam'),dat,s.mix(s.rng(n4,.3,.7),lin('#d2b07e'),lin('#e4c999'))); khu=s.mix(s.math('MULTIPLY',s.rng(n3,.5,.75),.22),khu,lin('#a98253'))
+co_=s.mix(s.rng(n1,.36,.62),lin('#79a34c'),lin('#98b659')); co_=s.mix(s.math('MULTIPLY',s.rng(n2,.5,.72),.45),co_,lin('#adbd63')); co_=s.mix(s.math('MULTIPLY',s.rng(n3,.42,.72),.12),co_,lin('#4f7f38'))
+dat=s.mix(s.rng(n4,.3,.7),lin('#9c7347'),lin('#b98e5c')); dat=s.mix(s.math('MULTIPLY',s.rng(n3,.45,.75),.35),dat,lin('#8a6440')); khu=s.mix(at('tam'),dat,s.mix(s.rng(n4,.3,.7),lin('#dfc191'),lin('#eed8ac'))); khu=s.mix(s.math('MULTIPLY',s.rng(n3,.5,.75),.22),khu,lin('#a98253'))
 def soi(sc,ng,to):   # sỏi nhỏ lẫn trong đất
     w=s.n('TexVoronoi'); s.l(P_,w.inputs['Vector']); w.inputs['Scale'].default_value=sc; q=s.n('SeparateColor'); s.l(w.outputs['Color'],q.inputs[0]); return s.math('MULTIPLY',s.rng(w.outputs['Distance'],to,to*.7),s.math('GREATER_THAN',q.outputs[0],ng)),q.outputs[1]
 f1,c1=soi(2.3,.80,.24); f2,c2=soi(4.6,.72,.26); it=s.math('SUBTRACT',1,s.math('MULTIPLY',at('tam'),.75)); f1=s.math('MULTIPLY',f1,it); f2=s.math('MULTIPLY',f2,s.math('ADD',it,.12))
 da_=lambda c_:s.mix(c_,lin('#94836a'),lin('#d8c8a8')); dat=s.mix(f1,s.mix(f2,dat,da_(c2)),da_(c1)); khu=s.mix(f1,s.mix(f2,khu,da_(c2)),da_(c1))
 lem=lambda n,k=.55:s.rng(s.math('ADD',at(n),s.math('MULTIPLY',s.math('SUBTRACT',s.math('ADD',s.math('MULTIPLY',n4,.6),s.math('MULTIPLY',n3,.4)),.5),k*2)),.42,.58)
-bo_=s.mix(s.rng(n4,.3,.7),lin('#8d7a50'),lin('#b9a574')); c=s.mix(lem('bo'),co_,s.mix(f1,bo_,da_(c1))); c=s.mix(lem('duong'),c,dat); c=s.mix(lem('khu',.35),c,khu); c=s.mix(s.math('MULTIPLY',at('xa'),.6),c,lin('#2f5230'))
+bo_=s.mix(s.rng(n4,.3,.7),lin('#8d7a50'),lin('#b9a574')); c=s.mix(lem('bo'),co_,s.mix(f1,bo_,da_(c1))); c=s.mix(lem('duong'),c,dat); c=s.mix(lem('khu',.35),c,khu); c=s.mix(s.math('MULTIPLY',at('xa'),.35),c,lin('#4a7340'))
 s.bump(s.math('ADD',s.math('MULTIPLY',n3,.5),s.math('ADD',f1,s.math('MULTIPLY',f2,.6))),.5,.1); me.materials.append(s.finish(c,.97,ao=1.4,canh=0))
 # ---- nước: nông thì ngọc sáng, sâu thì xanh đậm
 ok=(dr[:-1,:-1]<1.4).reshape(-1); wme=bpy.data.meshes.new('nuoc'); VW=V.copy(); VW[:,2]=-.55; wme.from_pydata(VW.tolist(),[],Fq[ok].tolist()); d2=dr+.25*(vn(X,Y,1.3,12)-.5); attr('sau',ss(.25,-1.75,d2),wme); attr('bot',np.maximum(ss(-.05,.12,d2)*.9,.45*ss(.10,.03,np.abs(d2+.30))),wme)
 w=bpy.data.objects.new('nuoc',wme); col.objects.link(w); s=NT('nuoc'); at=lambda n:s.n('Attribute',attribute_name=n).outputs['Fac']; P_=s.n('NewGeometry').outputs['Position']; a=at('sau'); nz=s.noise(P_,.8,3,.6,.8)
 c=s.mix(s.rng(a,.0,.45),lin('#9ed3bd'),lin('#45a9a2')); c=s.mix(s.rng(a,.4,1.0),c,lin('#1d7480')); c=s.mix(s.math('MULTIPLY',s.rng(nz,.5,.72),.28),c,lin('#7fcabd')); c=s.mix(at('bot'),c,lin('#effbf2')); s.bump(nz,.25,.1); wme.materials.append(s.finish(c,.22,ao=0,canh=0)); s.b.inputs['Specular IOR Level'].default_value=.35
 # ---- cây: gần chỗ chơi thì thấp, ra rìa thì cao và rậm
-LM=[la_mat('a','#2d6a35','#80a84a'),la_mat('b','#28663f','#76ab54'),la_mat('c','#46782f','#a3b856'),la_mat('d','#215a3d','#5f9b52')]; TM=[la_mat('t1','#24583a','#6aa35c'),la_mat('t2','#1f4f3b','#548f62')]
+LM=[la_mat('a','#3f7c3f','#86ad50'),la_mat('b','#3a7848','#7cae5a'),la_mat('c','#558a3c','#a2ba5c'),la_mat('d','#34704a','#6da45c')]; TM=[la_mat('t1','#326a45','#6fa765'),la_mat('t2','#2d6148','#619a68')]
 CAY=dict(soi=[cay_la('soi',k*3+1,LM[k%4]) for k in range(4)],cao=[cay_la('cao',k*3+2,LM[(k+1)%4]) for k in range(3)],bach=[cay_la('bach',k+5,LM[2]) for k in range(2)],bui=[cay_la('bui',k+9,LM[k%4],.30,130) for k in range(4)],thong=[cay_thong(k,TM[k%2],6+k%2,4.9+k*.4,1.45-.06*k) for k in range(4)]); CAO=dict(soi=4.3,cao=5.2,bach=4.4,bui=1.0,thong=5.3)
 KP=[g(*p) for p in KEEP.values()]; FP=[g(*p) for p in FOR]; SG=[g(*sign(i)) for i in range(12)]
 def hz(x,y): return float(height(np.array([[x]]),np.array([[y]]))[0,0])
@@ -75,8 +75,9 @@ for i in range(len(PTS)):
     gan=min(dc1[i]-1.3,dp1[i]-1.9,dr1[i]-1.2); s_=min(.42+gan*.13,.92) if inn else min(1.0+ng*.02,1.35); s_*=random.uniform(.85,1.12)
     k_='thong' if loai[i]>.55 else 'cao' if loai[i]<.30 else 'bach' if random.random()<.16 else 'soi'
     if inn and (s_<.52 or random.random()<.12): k_='bui'; s_=random.uniform(.55,1.0)
-    if inn and cl[i]<.34 and k_!='bui': continue
-    if inn and cl[i]<.26: continue
+    if inn and (cl[i]<.60 or gan<1.0) and k_!='bui': continue      # trong bàn chỉ để vài cụm cây, còn lại là thảm cỏ
+    if inn and k_=='bui' and random.random()>.09: continue
+    if not inn and ng<7 and random.random()>.30+ng*.10: continue
     CC=CAO[k_]*s_*.9; r_=(1.75 if k_=='soi' else 1.25 if k_!='bui' else .8)*s_
     if any(UP[j][0][i,0]<r_*.7+.1 or UP[j][1][i,0]<r_*.55+.5 for j,k in enumerate((1.2,2.4,3.6,4.8,6.0,7.2)) if k<CC+.4): continue
     if any(math.hypot(x-k[0],y-k[1])<6 or (abs(x-k[0])<5.4 and k[1]-3-CC<y<k[1]) for k in KP): continue
@@ -88,7 +89,7 @@ for i in range(len(PTS)):
     add(random.choice(ds),'cay',None,(x,y,hz(x,y)-.08),(random.uniform(-.05,.05),random.uniform(-.05,.05),random.random()*6.3),(s_,s_,s_*random.uniform(.92,1.12)))
 print('cây',DEM_)
 # ---- cỏ thành khóm, viền mềm quanh khu đất và đường
-Pc=rng.random((90000,2))*np.array([128,100])+np.array([-64,-52]); e1,e2,e3=[q[:,0] for q in fields(Pc[:,0:1],Pc[:,1:2])]; m_=np.minimum(e1+.35,e2-.95); mt=vn(Pc[:,0:1],Pc[:,1:2],.42,50)[:,0]; vien=np.exp(-np.abs(m_-.35)*1.6); giu=(m_>0)&(e3>.55)&(rng.random(len(Pc))<np.clip(.10+vien*.75+(mt-.52)*1.6,0,.95)); Pc=Pc[giu]; print('cỏ',len(Pc)); hc=.26+.20*rng.random(len(Pc)); rai_co(Pc,height(Pc[:,0:1],Pc[:,1:2])[:,0],hc)
+Pc=rng.random((90000,2))*np.array([128,100])+np.array([-64,-52]); e1,e2,e3=[q[:,0] for q in fields(Pc[:,0:1],Pc[:,1:2])]; m_=np.minimum(e1+.35,e2-.95); mt=vn(Pc[:,0:1],Pc[:,1:2],.42,50)[:,0]; vien=np.exp(-np.abs(m_-.35)*1.6); giu=(m_>0)&(e3>.55)&(rng.random(len(Pc))<np.clip(vien*.26+(mt-.70)*1.0,0,.4)); Pc=Pc[giu]; print('cỏ',len(Pc)); hc=.26+.20*rng.random(len(Pc)); rai_co(Pc,height(Pc[:,0:1],Pc[:,1:2])[:,0],hc)
 # ---- đá, sỏi
 rk=[]
 for k in range(5):
@@ -103,7 +104,7 @@ for i,(x,y) in enumerate(P2):
     if -.35<d3[i]<.75 and d2[i]>1.9 and cum[i]>.44 and random.random()<.55: dat_da(x,y,random.choice([.16,.22,.3,.42,.55])*random.uniform(.8,1.2),-.35 if d3[i]<.1 else None); dem[0]+=1
     elif d3[i]>1.2 and abs(d1[i]-.25)<.45 and d2[i]>1.9 and random.random()<.16: dat_da(x,y,random.uniform(.10,.30)); dem[1]+=1
     elif d3[i]>1.2 and d1[i]>.6 and abs(d2[i]-1.75)<.4 and random.random()<.07: dat_da(x,y,random.uniform(.09,.24)); dem[2]+=1
-    elif d3[i]>1.6 and d1[i]>2.4 and d2[i]>2.8 and random.random()<.012: dat_da(x,y,random.uniform(.35,.8))
+    elif d3[i]>1.6 and d1[i]>2.4 and d2[i]>2.8 and random.random()<.004: dat_da(x,y,random.uniform(.35,.7))
 print('đá',dem)
 # ---- cầu gỗ: ván, trụ, tay vịn
 for p in PT:
