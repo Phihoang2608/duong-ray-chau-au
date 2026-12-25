@@ -2154,9 +2154,9 @@ function renderGames(q=''){
   try{ drawLive(); }catch(e){}
 }
 
-let OG_AT=0; addEventListener('pageshow',()=>{ OG_AT=0; });
+let OG_AT=0,OG_DI=''; addEventListener('pageshow',()=>{ OG_AT=0; OG_DI=''; });
 function openGame(id,act){
-  /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu */ if(Date.now()-OG_AT<1500) return; if(act!=='rules') OG_AT=Date.now();
+  /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu. Mạng chậm, trang mở lâu mà chạm lại ĐÚNG chỗ đó thì giữ tới 10 giây; chạm sang game khác thì chỉ chặn 1,5 giây */ const di=id+'|'+(act||''); if(Date.now()-OG_AT<(di===OG_DI?10000:1500)) return; if(act!=='rules'){ OG_AT=Date.now(); OG_DI=di; }
   noteRecent(id); ensureName();
   if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
   location.href=gameUrl(id)+(act?'#go-'+act:'');
