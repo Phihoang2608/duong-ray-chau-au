@@ -1,7 +1,7 @@
 /* ===================== BẮN! MIỀN VIỄN TÂY — GIAO DIỆN CHƠI ===================== */
 const BGUI=(()=>{
   const A=BGART, K=id=>BG.kOf(id), TN=k=>BG.TYPE[k].name;
-  let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='', menuOpen=false;
+  let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='', menuOpen=false, shAnn=false;
   const E=s=>Table.API.esc(s);
   /* ---------- vẽ lại không nháy ---------- */
   function syncKids(a,b){ const A_=a.childNodes, B=b.childNodes; let i=0;
@@ -14,6 +14,19 @@ const BGUI=(()=>{
   function morph(par,html){ const t=document.createElement('template'); t.innerHTML=html; syncKids(par,t.content); }
   /* ---------- âm thanh ---------- */
   const ok=()=>typeof SFX!=='undefined'&&SFX.ok&&SFX.ok();
+  /* giọng thông báo riêng của Bang (assets/sfx/voice/bg-*.mp3): cảnh sát trưởng, lộ thổ phỉ/phản bội, bắn nhầm phó.
+     Nạp dần, chưa tải xong thì bỏ qua (tiếng súng/chuông tổng hợp vẫn phát bình thường). */
+  const BGVOICE=(()=>{ const buf={}, tried={}; let cur=null;
+    const base=(function(){ var s=document.currentScript&&document.currentScript.src; return s?s.replace(/ui\.js.*$/,'../../assets/sfx/voice/'):'../../assets/sfx/voice/'; })();
+    function load(n){ if(buf[n]||tried[n]||typeof SFX==='undefined'||!SFX.ctx) return; tried[n]=1;
+      fetch(base+n+'.mp3').then(function(r){return r.ok?r.arrayBuffer():Promise.reject();})
+        .then(function(b){return new Promise(function(ok2,no){SFX.ctx.decodeAudioData(b,ok2,no);});})
+        .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
+    function loadAll(){ ['bg-sheriff','bg-outlaw','bg-renegade','bg-depmistake'].forEach(load); }
+    document.addEventListener('pointerdown',function(){ if(SFX&&SFX.init)SFX.init(); setTimeout(loadAll,80); },{once:true});
+    return function(n){ if(typeof SFX==='undefined'||!SFX.ok||!SFX.ok()) return; load(n); var d=buf[n]; if(!d) return;
+      try{ if(cur)cur.stop(); }catch(_){}
+      var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=d; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); cur=s; }; })();
   const SND={ shot(){ if(!ok()) return; if(SFX.sig&&SFX.sig('gunshot',{vol:.85})) return; SFX.noise(.22,{vol:.55,freq:900,q:.6,type:'lowpass'}); SFX.noise(.08,{vol:.4,freq:3000,q:1}); SFX.tone(90,.25,{type:'sawtooth',vol:.12,slide:40}); },
     miss(){ if(!ok()) return; SFX.noise(.25,{vol:.18,freq:2400,q:3,sweep:600}); },
     hurt(){ if(!ok()) return; SFX.tone(220,.18,{type:'square',vol:.1,slide:110}); },
@@ -104,6 +117,12 @@ const BGUI=(()=>{
       for(let k=0;k<5;k++){ const w=mk('bgwind',null,bx,by); w.style.transform=`translate(-50%,-50%) rotate(${deg}deg)`; w.animate([{opacity:0,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(.2)`},{opacity:.9,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(1)`,offset:.3},{opacity:0,transform:`translate(-50%,calc(-50% + ${(k-2)*7}px)) rotate(${deg}deg) scaleX(1.4)`}],{duration:600,delay:k*40,easing:'ease-out',fill:'both'}).onfinish=()=>w.remove(); } }
     const t=mk('bgdodget','NÉ!',p.x,r.bottom-24); t.animate([{opacity:0,transform:'translate(-50%,-50%)'},{opacity:1,offset:.15},{opacity:1,transform:'translate(-50%,-90%)',offset:.75},{opacity:0,transform:'translate(-50%,-120%)'}],{duration:1200,easing:'ease-out'}).onfinish=()=>t.remove(); }
   function killBanner(S,e,ME){ BGS.bell(); if(e.role==='out') BGS.outlaw(.6); else BGS.gun(.1,.7);
+    /* lộ vai khi chết: tiếng báo thổ phỉ / phản bội; bắn nhầm phó (đồng đội) thì tiếng buồn hơn */
+    try{ const kr=(e.src!=null&&e.src!==e.seat&&S.P[e.src])?S.P[e.src].role:null;
+      if(e.role==='out') setTimeout(function(){BGVOICE('bg-outlaw');},560);
+      else if(e.role==='ren') setTimeout(function(){BGVOICE('bg-renegade');},560);
+      else if(e.role==='dep'&&(kr==='sher'||kr==='dep')) setTimeout(function(){BGVOICE('bg-depmistake');},560);
+    }catch(_){}
     const el=seatEl(e.seat); if(el) el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg) translateY(6px)'},{transform:'rotate(-4deg) translateY(4px)'}],{duration:700,easing:'ease-out'});
     const v=S.P[e.seat], k=e.src!=null&&e.src!==e.seat?e.src:null, nm=i=>i===ME?'Bạn':E(S.seats[i].name);
     const how=k!=null?`<b>${nm(k)}</b> đã hạ gục <b>${nm(e.seat)}</b>!`:`<b>${nm(e.seat)}</b> đã gục ngã!`;
@@ -396,6 +415,9 @@ const BGUI=(()=>{
       const cancel=()=>{ if(lp&&lp!=='done') clearTimeout(lp); }; document.addEventListener('touchend',e=>{ if(lp==='done'){ e.preventDefault(); lp=null; return; } cancel(); lp=null; }); document.addEventListener('touchmove',cancel,{passive:true}); }
     if(lastEv===null) lastEv=S.evN||0;
     const P=ME>=0?S.P[ME]:null;
+    /* giọng "Bạn là Cảnh sát trưởng" — CHỈ người chơi cảnh sát trưởng nghe, một lần mỗi ván (reset ở lúc chọn nhân vật) */
+    if(S.step==='pick') shAnn=false;
+    if(S.phase==='play'&&P&&P.role==='sher'&&!shAnn&&ok()){ shAnn=true; try{ setTimeout(function(){BGVOICE('bg-sheriff');},500); }catch(_){} }
     // dọn trạng thái chọn không còn hợp lệ
     if(!P||S.phase!=='play'){ sel=null; mode=null; picks=[]; }
     else { if(sel!=null&&(!P.hand.includes(sel)||S.step!=='play'||S.turn!==ME)){ sel=null; if(mode==='tcard') mode=null; }
