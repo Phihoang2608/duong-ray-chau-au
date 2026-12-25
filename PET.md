@@ -1,19 +1,19 @@
 # Hệ thống Pet chung
 
-Một hệ thống duy nhất cho mọi trang. Gộp từ nhánh `pet-vong-quay` (Mộc, vòng quay, tủ đồ) và Pet trong Bốn Màu (sói, rồng, sao la).
+Một hệ thống duy nhất cho mọi trang. Gộp từ nhánh `pet-vong-quay` (vòng quay, tủ đồ; Mộc đã bỏ theo yêu cầu) và Pet trong Bốn Màu (sói, rồng, sao la).
 
 | File | Việc |
 |---|---|
 | `core/petdata.js` | Mọi con số: EXP, trần mỗi ngày, cấp, mở khóa, vật phẩm, tỷ lệ vòng quay. Cân bằng lại thì chỉ sửa ở đây |
 | `core/pet.js` | Dữ liệu, EXP, quà, tủ đồ, bảng trợ lý, chỗ đứng |
-| `core/pet3d.js`, `core/pet-hinh.js` | Chỉ vẽ (Mộc / sói, rồng, sao la) |
+| `core/pet-hinh.js` | Chỉ vẽ |
 | `core/wheel.js` | Chỉ phần nhìn của vòng quay |
 | `core/pet-games.json` | Danh sách game cho gợi ý. Thêm game thì chạy `python3 tools/pet_games.py` |
 | `core/xem-thu.js` | Dữ liệu giả, chỉ chạy trên `*.githack.com` |
 | `tests/pet.spec.js` | Bài thử P1 đến P11 |
 
 ## Luật chọn Pet
-Lần đầu chọn 1 trong 4 con. Con đang nuôi đạt cấp `CAP_DOI` (10) mới đổi được, con mới cũng phải đạt cấp 10 mới đổi tiếp. Con cũ giữ nguyên cấp và đồ. Chưa chọn Pet mà chơi xong ván thì EXP được để dành.
+Lần đầu chọn 1 trong 3 con (sói sấm sét, rồng lửa, sao la). Con đang nuôi đạt cấp `CAP_DOI` (10) mới đổi được, con mới cũng phải đạt cấp 10 mới đổi tiếp. Con cũ giữ nguyên cấp và đồ. Chưa chọn Pet mà chơi xong ván thì EXP được để dành.
 
 ## Dữ liệu: `users/{uid}.prog.pet`
 Mọi ô chỉ tăng. Số đếm chia theo từng máy rồi cộng lại, chuỗi có mốc giờ đứng đầu thì lấy chuỗi lớn hơn. Gộp hai bản bao nhiêu lần cũng ra một kết quả.

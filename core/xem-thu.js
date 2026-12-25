@@ -3,7 +3,7 @@
    - Kênh phòng chơi có tiền tố riêng, nên phòng xem thử không hiện ở sảnh của web chính thức. */
 (function () {
   if (!/\.githack\.com$/.test(location.hostname) && !window.__XEMTHU) return;
-  const K = 'xt-db3', doc_ = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }, ghi_ = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { } };
+  const K = 'xt-db4', doc_ = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }, ghi_ = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { } };
   const laO = x => !!x && typeof x === 'object' && !Array.isArray(x) && !x.__f && !x.__t, saoRa = x => x === undefined ? null : JSON.parse(JSON.stringify(x));
   const nong = x => { if (x && typeof x === 'object') { if (x.__t) return { toMillis: () => x.__t, seconds: x.__t / 1000 | 0 }; if (Array.isArray(x)) return x.map(nong); const o = {}; for (const k in x) o[k] = nong(x[k]); return o; } return x; };
   const gt = (v, cu) => v && v.__f === 'gio' ? { __t: Date.now() } : v && v.__f === 'cong' ? (+cu || 0) + v.n : v && v.__f === 'hop' ? (cu || []).concat(v.a.filter(x => !(cu || []).includes(x))) : v && v.toMillis ? { __t: v.toMillis() } : saoRa(v);
@@ -25,7 +25,7 @@
   window.PBG_FB = { apiKey: 'xem-thu', projectId: 'xem-thu' }; window.firebase = { apps: [{}], initializeApp() { }, auth, firestore: FS };
   const d = doc_(), h = 'users/' + uid;
   if (!d[h]) { const t = Date.now(), ma = 'mau000'; d[h] = { name: 'Khách xem thử', nameLower: 'khách xem thử', avatar: 'a:gau', createdAt: t, lastSeen: t, stats: { games: 24, wins: 9, minutes: 410 }, byGame: { 'tien-len': { title: 'Tú Lơ Khơ', games: 14, wins: 6 }, 'da-quy': { title: 'Thương Nhân Đá Quý', games: 10, wins: 3 } }, history: [],
-    prog: { s0: 1, xp: 900, xu: 500, rp: 60, own: [], ach: Object.fromEntries('p1 w1 p10 w10 s3 g5 on1 d7 ps7 p50 w50 f5'.split(' ').map(k => [k, t])), day: new Date(t + 7 * 3600e3).toISOString().slice(0, 10), pet: { v: 2, ti: { [ma]: 4 }, own: { 'k-khan-do': 1, 'h-luoi-trai': 1 }, fi: { 'f-banh-quy': { [ma]: 3 } } } } }; ghi_(d); }
+    prog: { s0: 1, xp: 900, xu: 500, rp: 60, own: [], ach: Object.fromEntries('p1 w1 p10 w10 s3 g5 on1 d7 ps7 p50 w50 f5'.split(' ').map(k => [k, t])), day: new Date(t + 7 * 3600e3).toISOString().slice(0, 10), pet: { v: 2, ti: { [ma]: 4 }, own: { 'k-khan-do': 1, 'h-non-la': 1 }, fi: { 'f-banh-quy': { [ma]: 3 } } } } }; ghi_(d); }
   /* phòng chơi: vẫn qua mạng thật để hai máy chơi được với nhau, nhưng tách kênh */
   const TT = 'xemthu-1van/'; let M; const boc = m => { if (!m || m._xt || !m.connect) return m; const cu = m.connect.bind(m); m._xt = 1; m.connect = (url, o) => { o = Object.assign({}, o); if (o.will && o.will.topic) o.will = Object.assign({}, o.will, { topic: TT + o.will.topic }); const c = cu(url, o), s = c.subscribe.bind(c), us = c.unsubscribe.bind(c), p = c.publish.bind(c), on = c.on.bind(c), them = t => Array.isArray(t) ? t.map(x => TT + x) : TT + t; c.subscribe = (t, ...a) => s(them(t), ...a); c.unsubscribe = (t, ...a) => us(them(t), ...a); c.publish = (t, ...a) => p(TT + t, ...a); c.on = (e, f) => on(e, e === 'message' ? (t, ...a) => f(t.startsWith(TT) ? t.slice(TT.length) : t, ...a) : f); return c; }; return m; };
   M = boc(window.mqtt); try { Object.defineProperty(window, 'mqtt', { configurable: true, get: () => M, set: v => { M = boc(v); } }); } catch (e) { }

@@ -21,21 +21,20 @@
   };
 
   /* ---------- LOÀI PET ----------
-     hinh: '3d' (core/pet3d.js) hoặc 'lop' (core/pet-hinh.js, tiến hóa 3 dạng). tien: cấp để tiến hóa. */
+     tien: cấp để tiến hóa. */
   const LOAI = {
-    moc:   { n: 'Mộc',         hinh: '3d',  tien: [],      ten: ['Mộc'], mota: ['Quân cờ gỗ hay cười, bạn đồng hành đầu tiên.'] },
-    soi:   { n: 'Sói sấm sét', hinh: 'lop', tien: [5, 10], ten: ['Tích Tắc', 'Lôi Nha', 'Thiên Lôi Lang'],
+    soi:   { n: 'Sói sấm sét', tien: [5, 10], ten: ['Tích Tắc', 'Lôi Nha', 'Thiên Lôi Lang'],
              mota: ['Sói con bông xù, hay giật mình vì tia điện ở chóp đuôi.', 'Bờm mây nổi giông, mỗi bước chân kéo theo tia sét.', 'Chúa tể mây giông, vai mang giáp đồng cổ.'] },
-    rong:  { n: 'Rồng lửa',    hinh: 'lop', tien: [5, 10], ten: ['Tí Than', 'Hỏa Lân', 'Xích Long Vương'],
+    rong:  { n: 'Rồng lửa',    tien: [5, 10], ten: ['Tí Than', 'Hỏa Lân', 'Xích Long Vương'],
              mota: ['Rồng con mũm mĩm, trong ngực lúc nào cũng ấm.', 'Thân dài uốn lượn, bờm lửa cháy rực.', 'Vua rồng đỏ, gạc vàng râu dài.'] },
-    saola: { n: 'Sao la',      hinh: 'lop', tien: [5, 10], ten: ['Mầm', 'Lâm Giác', 'Sơn Lâm Chúa'],
+    saola: { n: 'Sao la',      tien: [5, 10], ten: ['Mầm', 'Lâm Giác', 'Sơn Lâm Chúa'],
              mota: ['Sao la con, sừng gỗ vừa nhú hai lá non.', 'Sừng quấn dây leo, chạy êm như gió rừng.', 'Chúa tể rừng già, sừng nở hoa.'] }
   };
-  /* Lần đầu chọn 1 trong 4 con. Con đang nuôi phải đạt cấp này mới được đổi sang con khác (con mới cũng vậy). */
+  /* Lần đầu chọn 1 trong 3 con. Con đang nuôi phải đạt cấp này mới được đổi sang con khác (con mới cũng vậy). */
   const CAP_DOI = 10;
 
   /* quà theo cấp cao nhất đạt được: mỗi mốc một lần cho cả tài khoản, dù nuôi nhiều Pet */
-  const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-no-hoa'], 10: ['ve', 2], 12: ['it', 'g-kinh-ram'], 15: ['it', 's-sun'], 20: ['it', 's-night'] };
+  const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-non-la'], 10: ['ve', 2], 12: ['it', 'k-khan-do'], 15: ['it', 'k-ao-choang'], 20: ['ve', 3] };
 
   /* độ hiếm: khóa, tên, màu nền, màu viền */
   const RARITY = {
@@ -53,16 +52,11 @@
     food:  'Thức ăn',
     hat:   'Mũ',
     scarf: 'Khăn quàng cổ',
-    glass: 'Kính mắt',
-    suit:  'Trang phục',
-    frame: 'Khung ảnh đại diện',
-    fx:    'Hiệu ứng hồ sơ',
-    skin:  'Ngoại hình Pet'
+    suit:  'Trang phục'
   };
 
   /* Vật phẩm.
      img: ảnh; r: độ hiếm; d: mô tả
-     hop: ['moc'], hop: ['moc'], a3d: cách dựng trên mô hình 3D — slot (hat/scarf/glass), shape, màu c1/c2
      lop: tên lớp ảnh khi mặc cho sói, rồng, sao la (non/khan/ao)
      hop: loài mặc được; bỏ trống là mọi loài. exp: EXP chờ khi cho ăn */
   const ITEMS = {
@@ -71,40 +65,10 @@
     'f-ca-rot':   { k: 'food', n: 'Cà rốt giòn',   r: 't', img: A + 'ca-rot.webp',   exp: 18, d: 'Giòn tan, nhiều năng lượng.' },
     'f-banh-kem': { k: 'food', n: 'Bánh kem nhỏ',  r: 'h', img: A + 'banh-kem.webp', exp: 40, d: 'Bánh ngày hội. Pet vui lắm đấy!' },
 
-    /* --- mũ --- */
-    'h-non-la':    { k: 'hat', n: 'Nón lá', r: 't', img: 'assets/pet/non-la.webp', d: 'Nón lá Việt Nam, ai cũng có sẵn một chiếc.', lop: 'non', hop: ['soi', 'rong', 'saola'], san: 1 },
-    'h-luoi-trai': { k: 'hat', n: 'Mũ lưỡi trai',  r: 'h', img: A + 'mu-luoi-trai.webp', d: 'Mũ thể thao năng động.',
-                     hop: ['moc'], a3d: { slot: 'hat', shape: 'mu-luoi-trai', c1: 0x4FA8E8, c2: 0x2E7FBE } },
-    'h-no-hoa':    { k: 'hat', n: 'Nơ cài đầu',    r: 'h', img: A + 'no-hoa.webp', d: 'Chiếc nơ hồng xinh xắn.',
-                     a3d: { slot: 'hat', shape: 'no-hoa', c1: 0xF08AA8, c2: 0xE8B64C } },
-    'h-mu-chop':   { k: 'hat', n: 'Mũ chóp phù thủy', r: 's', img: A + 'mu-chop.webp', d: 'Đội vào là biết chơi bài rất cao tay.',
-                     hop: ['moc'], a3d: { slot: 'hat', shape: 'mu-chop', c1: 0x6B4AA0, c2: 0xE8B64C } },
-    'h-vuong-mien':{ k: 'hat', n: 'Vương miện vàng', r: 'l', img: A + 'vuong-mien.webp', d: 'Dành cho nhà vô địch bàn chơi.',
-                     hop: ['moc'], a3d: { slot: 'hat', shape: 'vuong-mien', c1: 0xE8B64C, c2: 0xD1484B } },
-
-    /* --- khăn quàng --- */
-    'k-khan-do':   { k: 'scarf', n: 'Khăn quàng đỏ', r: 'h', img: A + 'khan-quang.webp', d: 'Ấm áp, nổi bật trên bàn chơi.',
-                     a3d: { slot: 'scarf', shape: 'khan-quang', c1: 0xC94B45, c2: 0xE8B64C }, lop: 'khan' },
-    'k-ao-choang': { k: 'suit', n: 'Áo choàng tím',  r: 's', img: A + 'ao-choang.webp', d: 'Áo choàng của bậc thầy chiến thuật.',
-                     a3d: { slot: 'scarf', shape: 'ao-choang', c1: 0x7F4FBF, c2: 0xE8B64C }, lop: 'ao' },
-
-    /* --- kính --- */
-    'g-kinh-tron': { k: 'glass', n: 'Kính tròn vàng', r: 's', img: A + 'kinh-tron.webp', d: 'Trông thông thái hẳn ra.',
-                     hop: ['moc'], a3d: { slot: 'glass', shape: 'kinh-tron', c1: 0xE8B64C } },
-    'g-kinh-ram':  { k: 'glass', n: 'Kính râm',       r: 'h', img: A + 'kinh-ram.webp', d: 'Cực ngầu khi thắng ván.',
-                     a3d: { slot: 'glass', shape: 'kinh-ram', c1: 0x22304E } },
-
-    /* --- trang trí hồ sơ --- */
-    'p-khung-vang': { k: 'frame', n: 'Khung ảnh vàng', r: 's', img: A + 'khung.webp',    d: 'Khung vàng cho ảnh đại diện của bạn.' },
-    'p-hao-quang':  { k: 'fx',    n: 'Hào quang tím',  r: 'l', img: A + 'hieu-ung.webp', d: 'Hiệu ứng lấp lánh quanh hồ sơ.' },
-
-    /* --- ngoại hình Pet --- */
-    's-mint':   { k: 'skin', hop: ['moc'], n: 'Pet Bạc Hà', r: 's', img: A + 'skin.webp', skin: 'mint',   d: 'Đổi màu Pet sang xanh bạc hà.' },
-    's-sun':    { k: 'skin', hop: ['moc'], n: 'Pet Nắng',   r: 'h', img: A + 'skin.webp', skin: 'sun',    d: 'Màu vàng nắng ấm áp.' },
-    's-rose':   { k: 'skin', hop: ['moc'], n: 'Pet Hồng Đào', r: 'h', img: A + 'skin.webp', skin: 'rose', d: 'Màu hồng đào dịu dàng.' },
-    's-wood':   { k: 'skin', hop: ['moc'], n: 'Pet Gỗ Mộc', r: 's', img: A + 'skin.webp', skin: 'wood',   d: 'Màu gỗ như quân cờ thật.' },
-    's-violet': { k: 'skin', hop: ['moc'], n: 'Pet Tím Khói', r: 's', img: A + 'skin.webp', skin: 'violet', d: 'Màu tím khói huyền bí.' },
-    's-night':  { k: 'skin', hop: ['moc'], n: 'Pet Đêm',    r: 'l', img: A + 'skin.webp', skin: 'night',  d: 'Ngoại hình hiếm nhất: xanh đêm sâu thẳm.' }
+    /* --- đồ mặc: cần có đủ lớp ảnh assets/thu-cung/<dạng>-<lop>.webp cho mọi Pet --- */
+    'h-non-la':    { k: 'hat',   n: 'Nón lá',        r: 'h', img: A + 'non-la.webp',     d: 'Nón lá Việt Nam, che nắng cực tốt.', lop: 'non' },
+    'k-khan-do':   { k: 'scarf', n: 'Khăn quàng đỏ', r: 'h', img: A + 'khan-quang.webp', d: 'Ấm áp, nổi bật trên bàn chơi.', lop: 'khan' },
+    'k-ao-choang': { k: 'suit',  n: 'Áo choàng tím', r: 's', img: A + 'ao-choang.webp',  d: 'Áo choàng của bậc thầy chiến thuật.', lop: 'ao' }
   };
 
   /* ---------- Vòng quay: 12 ô ----------
@@ -119,10 +83,10 @@
     { id: 'w6', wn: '200 xu',  kind: 'xu',   n: 200, w: 90,  r: 'h', label: '200 xu',   img: A + 'xu.webp' },
     { id: 'w7', wn: 'Vé quay',  kind: 've',   n: 1,   w: 60,  r: 'h', label: '1 vé quay', img: A + 've.webp' },
     { id: 'w8', wn: 'Bánh kem',  kind: 'item', it: 'f-banh-kem', w: 50, r: 'h' },
-    { id: 'w9', wn: 'Mũ',  kind: 'item', it: 'h-luoi-trai', w: 28, r: 'h' },
-    { id: 'w10', wn: 'Khăn', kind: 'item', it: 'k-khan-do',   w: 18, r: 's' },
-    { id: 'w11', wn: 'Kính', kind: 'item', it: 'g-kinh-tron', w: 10, r: 's' },
-    { id: 'w12', wn: 'Vương miện', kind: 'item', it: 'h-vuong-mien', w: 4, r: 'l' }
+    { id: 'w9', wn: 'Nón lá', kind: 'item', it: 'h-non-la', w: 28, r: 'h' },
+    { id: 'w10', wn: 'Khăn', kind: 'item', it: 'k-khan-do',   w: 18, r: 'h' },
+    { id: 'w11', wn: 'Áo choàng', kind: 'item', it: 'k-ao-choang', w: 10, r: 's' },
+    { id: 'w12', wn: '3 vé quay', kind: 've', n: 3, w: 4, r: 'l', label: '3 vé quay', img: A + 've.webp' }
   ];
 
   /* vật phẩm trùng (đã có mũ/kính/khăn rồi) đổi thành xu theo độ hiếm */
