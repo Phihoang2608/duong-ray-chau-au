@@ -1,0 +1,60 @@
+# Lấy bản web chính mới nhất ĐÃ ĐẠT BÀI THỬ, dựng bản phụ rồi phát ở GitHub Pages của repo này. Không cần khóa bí mật nào.
+name: Đồng bộ bản phụ
+on:
+  schedule: [{ cron: '6,21,36,51 * * * *' }]
+  push: { branches: [main], paths: [dung.py, '.github/workflows/dong-bo.yml'] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: dong-bo, cancel-in-progress: false }
+env:
+  NGUON: Phihoang2608/duong-ray-chau-au
+  DIA_CHI: https://phihoang2608.github.io/1van/
+jobs:
+  dong-bo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: { name: github-pages, url: '${{ steps.phat.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: phu }
+      - name: Tìm bản mới nhất đã đạt bài thử
+        id: tim
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          CU=$(cat phu/dang-chay.txt 2>/dev/null || true); MOI=
+          for s in $(gh api "repos/$NGUON/commits?sha=main&per_page=30" --jq '.[].sha'); do
+            k=$(gh api -X GET "repos/$NGUON/commits/$s/check-runs" -f check_name='KẾT LUẬN' --jq 'if any(.check_runs[]; .app.slug=="github-actions" and .conclusion=="success") then "success" else "chua" end')
+            echo "$s $k"
+            if [ "$k" = success ]; then MOI=$s; break; fi
+          done
+          [ -n "$MOI" ] || { echo "::warning::30 bản gần nhất chưa bản nào đạt bài thử, giữ nguyên bản đang chạy"; exit 0; }
+          echo "ma=$MOI" >> "$GITHUB_OUTPUT"
+          if [ "$MOI" != "$CU" ] || [ "${{ github.event_name }}" != schedule ]; then echo "phat=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.tim.outputs.phat == '1'
+        uses: actions/checkout@v4
+        with: { repository: '${{ env.NGUON }}', ref: '${{ steps.tim.outputs.ma }}', path: nguon }
+      - if: steps.tim.outputs.phat == '1'
+        run: python3 phu/dung.py nguon ra "$DIA_CHI" "${{ steps.tim.outputs.ma }}"
+      - if: steps.tim.outputs.phat == '1'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: ra }
+      - if: steps.tim.outputs.phat == '1'
+        id: phat
+        uses: actions/deploy-pages@v4
+      - name: Xem lại bản vừa phát
+        if: steps.tim.outputs.phat == '1'
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "${DIA_CHI}ban-phu.json?$RANDOM" | grep -q "${{ steps.tim.outputs.ma }}" && curl -fsS "$DIA_CHI?$RANDOM" | grep -q '<meta name="robots" content="noindex">'; then echo "đang phát ${{ steps.tim.outputs.ma }}"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::đã phát nhưng chưa thấy bản mới ở $DIA_CHI"; exit 1
+      # Ghi lại bản đang phát. Kèm theo: GitHub tắt lịch tự chạy khi repo 60 ngày không có thay đổi, nên quá 40 ngày thì ghi một dòng ngày
+      - name: Ghi lại
+        run: |
+          cd phu
+          if [ "${{ steps.tim.outputs.phat }}" = 1 ]; then echo "${{ steps.tim.outputs.ma }}" > dang-chay.txt; fi
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 3456000 ]; then date -u +%F > giu-lich.txt; fi
+          git add -A; git diff --cached --quiet && exit 0
+          git -c user.name=dong-bo -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Bản phụ đang phát: $(cat dang-chay.txt | cut -c1-8)"
+          git push -q

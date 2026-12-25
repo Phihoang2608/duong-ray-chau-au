@@ -13,5 +13,6 @@ module.exports = defineConfig({
     { name: 'firefox', use: { browserName: 'firefox', viewport: { width: 412, height: 839 }, ...cham } },
     { name: 'may-tinh', use: { ...devices['Desktop Chrome'], locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' } },
   ],
-  webServer: { command: 'node lib/may-chu.js', url: 'http://localhost:8793/robots.txt', reuseExistingServer: false, timeout: 30_000 },
+  webServer: [{ command: 'node lib/may-chu.js', url: 'http://localhost:8793/robots.txt', reuseExistingServer: false, timeout: 30_000 },
+    { command: 'node lib/may-chu-phu.js', url: 'http://localhost:8794/1van/ban-phu.json', reuseExistingServer: false, timeout: 60_000 }],   /* bản phụ ở địa chỉ khác */
 });
