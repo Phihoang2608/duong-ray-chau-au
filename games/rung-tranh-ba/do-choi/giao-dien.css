@@ -152,7 +152,7 @@ body>canvas{position:fixed;inset:0}
  :root{--k:.8}
  #top{gap:4px;top:8px;left:calc(9px + env(safe-area-inset-left))}
  .nc .nut{width:46px;height:46px}.nc .nut b{right:-14px;font-size:16px;height:22px;line-height:23px;min-width:26px}
- .nc>.so{display:none}#chipRound{flex-direction:row;gap:6px;font-size:12px}
+ .nc>.so{display:none}#chipRound{font-size:11.5px;line-height:1.2;padding:2px 7px 1px}
  #hint,#mvBar,#undoBtn{height:30px;border-radius:15px;font-size:14px}#undoBtn span{display:none}#undoBtn{padding:0 11px;font-size:18px}
  #mvBar button{flex:none;width:38px;height:38px;margin:-4px 1px}#mvBar button.x{width:auto;font-size:14px}
  #tMore{width:42px;height:40px}
