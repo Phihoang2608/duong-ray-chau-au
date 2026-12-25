@@ -22,6 +22,9 @@ const MNUI=(()=>{
   };
 
   /* ---------------- ÂM THANH ---------------- */
+  /* tiếng thật (assets/sfx/meo-*.mp3). Trả về false khi chưa tải xong để dùng tiếng cũ; cùng một tiếng gọi hai lần sát nhau (lúc bấm và lúc máy chủ báo lại) chỉ kêu một lần */
+  const keuAt={};
+  function keu(n,vol){ const t=Date.now(); if(t-(keuAt[n]||0)<900) return true; if(SFX.sig&&SFX.sig(n,{vol})){ keuAt[n]=t; return true; } return false; }
   const SND={
     play(){ SFX.flip(); },
     draw(){ SFX.draw(); },
@@ -35,14 +38,14 @@ const MNUI=(()=>{
     bomb(){ if(SFX.cue&&SFX.cue('boom'))return; SFX.noise(.14,{vol:.9,freq:7000,type:'highpass'}); SFX.noise(1.6,{vol:.85,freq:230,type:'lowpass',sweep:46}); SFX.tone(72,1.3,{type:'sawtooth',vol:.3,slide:26}); [0,.2,.4].forEach(a=>SFX.tone(880,.12,{type:'square',vol:.07,at:a})); },
     defuse(){ if(SFX.cue&&SFX.cue('defuse'))return; SFX.noise(.05,{vol:.5,freq:5200,q:6}); SFX.tone(1900,.05,{type:'square',vol:.14,at:.42}); SFX.noise(.05,{vol:.6,freq:6500,type:'highpass',at:.42}); setTimeout(()=>SFX.chime(),620); for(let i=0;i<4;i++) SFX.tone(R(2000,3400),.15,{vol:.05,at:.7+i*.09}); },
     hide(){ if(SFX.cue&&SFX.cue('hide'))return; SFX.tone(300,.18,{type:'triangle',vol:.14,slide:160}); SFX.noise(.1,{vol:.15,freq:1200}); },
-    attack(){ if(SFX.sig&&SFX.sig('cat-meow',{vol:.85})) return; SND.yowl(0); SND.scratch(.3); SND.hiss(.55,.35); },
-    future(){ if(SFX.cue&&SFX.cue('magic'))return; [880,1175,1568,2093].forEach((f,i)=>SFX.tone(f,.7,{vol:.09,at:i*.11})); SFX.noise(.9,{vol:.05,freq:900,q:.5,sweep:3000}); },
+    attack(){ if(keu('meo-cao',.9)){ SND.scratch(.35); return; } if(SFX.sig&&SFX.sig('cat-meow',{vol:.85})) return; SND.yowl(0); SND.scratch(.3); SND.hiss(.55,.35); },
+    future(){ if(keu('meo-cau',.75)) return; if(SFX.cue&&SFX.cue('magic'))return; [880,1175,1568,2093].forEach((f,i)=>SFX.tone(f,.7,{vol:.09,at:i*.11})); SFX.noise(.9,{vol:.05,freq:900,q:.5,sweep:3000}); },
     shuffle(){ if(SFX.cue&&SFX.cue('shuffle'))return; for(let i=0;i<7;i++) SFX.noise(.07,{vol:.22,freq:2600+i*220,q:1.5,at:i*.07}); },
-    skip(){ if(SFX.cue&&SFX.cue('whoosh'))return; SFX.tone(420,.45,{type:'triangle',vol:.15,slide:200}); SFX.tone(630,.3,{type:'sine',vol:.08,at:.1,slide:300}); },
-    steal(){ if(SFX.sig&&SFX.sig('cat-meow',{vol:.8})){ SND.bite(.18); return; } SND.bite(0); SND.hiss(.42,.3); },
-    ask(){ SFX.tone(620,.12,{type:'sawtooth',vol:.12,slide:900}); SFX.tone(900,.22,{type:'sawtooth',vol:.13,slide:520,at:.11}); },
-    out(){ if(SFX.cue&&SFX.cue('out'))return; [392,370,349,330].forEach((f,i)=>SFX.tone(f,.45,{type:'triangle',vol:.16,at:i*.22,slide:f*.88})); },
-    win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
+    skip(){ if(keu('meo-chuon',.7)) return; if(SFX.cue&&SFX.cue('whoosh'))return; SFX.tone(420,.45,{type:'triangle',vol:.15,slide:200}); SFX.tone(630,.3,{type:'sine',vol:.08,at:.1,slide:300}); },
+    steal(){ if(keu('meo-chom',.8)){ SND.bite(.5); return; } if(SFX.sig&&SFX.sig('cat-meow',{vol:.8})){ SND.bite(.18); return; } SND.bite(0); SND.hiss(.42,.3); },
+    ask(){ if(keu('meo-xin',.75)) return; SFX.tone(620,.12,{type:'sawtooth',vol:.12,slide:900}); SFX.tone(900,.22,{type:'sawtooth',vol:.13,slide:520,at:.11}); },
+    out(){ if(keu('meo-thua',.85)) return; if(SFX.cue&&SFX.cue('out'))return; [392,370,349,330].forEach((f,i)=>SFX.tone(f,.45,{type:'triangle',vol:.16,at:i*.22,slide:f*.88})); },
+    win(){ if(keu('bai-thang',.85)) return; SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
     turn(){ SFX.turn(); },
     pick(){ SFX.flip(); }
   };
@@ -96,7 +99,7 @@ const MNUI=(()=>{
         if(from&&to&&e.card&&!(e.seat===ME&&Date.now()-dragPlayed<2500)) fly(MNArt.card(e.card),from,to,{w:Math.min(84,to.width*1.1),s:1,dur:420,rot:(Math.random()*16-8)}); return 420; }
       case 'start':{ SND.shuffle(); shuffleFx('Đang xáo và chia bài…',L?1500:2000); setTimeout(()=>{ try{ dealFx(window.__S,ME); }catch(x){} },L?1100:1500); return L?2300:3200; }
       case 'draw': return drawFx(e,it);
-      case 'bomb':{ SND.bomb(); shake();
+      case 'bomb':{ SND.bomb(); shake(); if(e.saved) setTimeout(()=>keu('meo-ngoi',.5),650);   /* còn Gỡ Bom: ngòi xì xì chờ cắt dây */
         const burst=`<svg class="boom" viewBox="-100 -100 200 200"><path d="${burstPts(12,100,58)}" fill="#ffb703" stroke="#2b1346" stroke-width="5"/><path d="${burstPts(10,78,44)}" fill="#fb8500" stroke="#2b1346" stroke-width="4"/><path d="${burstPts(9,54,32)}" fill="#e63946" stroke="#2b1346" stroke-width="4"/></svg>`;
         ov('bomb',`<div class="flashred"></div>${burst}<div class="bigtxt">BÙM!</div><div class="sub">${who(e.seat)} rút trúng Bom Lông Xù!${e.saved?' Nhưng còn Gỡ Bom...':''}</div>`,L?1500:2100);
         if(!L){ try{ FX.confetti(innerWidth/2,innerHeight/2,50,['#ffb703','#fb8500','#e63946','#ffe66d','#fff']); }catch(x){} }
