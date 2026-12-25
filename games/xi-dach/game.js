@@ -55,6 +55,7 @@ const XD = {
 };
 (function(){ const base=XD.botAction; XD.botAction=function(S,seat,t){ const lv=(S.seats[seat]&&S.seats[seat].lvl)||'med'; if(S.phase==='bet'||lv==='med') return base(S,seat,t);
   if(t-S.turnAt<900) return null; const v=XD.val(S.hands[seat]), n=S.hands[seat].length;
-  if(lv==='easy') return (v<19&&n<5&&Math.random()<0.85)||v<12 ? {t:'hit'} : {t:'stand'};
+  if(v<16&&n<5) return {t:'hit'};   /* luật: chưa đủ 16 điểm thì không được dừng */
+  if(lv==='easy') return v<19&&n<5&&Math.random()<0.85 ? {t:'hit'} : {t:'stand'};
   const dv=S.dealer&&S.dealer.length?XD.val([S.dealer[0]]):10; return n<5&&(v<15||(v<17&&dv>=7)) ? {t:'hit'} : {t:'stand'}; }; })();
 if (typeof module!=='undefined') module.exports=XD;

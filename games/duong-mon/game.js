@@ -469,7 +469,7 @@ const DM=(()=>{
   /* hết 30 giây ở điểm ngắm cảnh: tự chọn Bình nước; hết 30 giây đặt bình: tự lấp theo hàng ngang */
   const PICK_MS=30000;
   function autoDiscard(P,n){ const left=Object.assign({},P.t), toks={}; for(let i=0;i<n;i++){ let ks=['F','M','S','W'].filter(k=>left[k]>0); if(!ks.length) ks=['A']; const k=ks.sort((a,b)=>left[b]-left[a])[0]; left[k]--; toks[k]=(toks[k]||0)+1; } return toks; }
-  function tick(S,t){ S.aid=(S.aid||0)+1; const pd=S.pend; if(S.phase!=='play'||!pd||!pd.at||t-pd.at<PICK_MS) return false; const seat=S.turn, P=S.P[seat];
+  function tick(S,t){ const pd=S.pend; if(S.phase!=='play'||!pd||!pd.at||t-pd.at<PICK_MS) return false; S.aid=(S.aid||0)+1; /* chỉ đánh số khi thật sự có việc, nếu không máy chủ phòng và máy khách lệch nhau */ const seat=S.turn, P=S.P[seat];
     if(pd.k==='vista'){ if(firstEmpty(P)&&(S.cvis.length||S.cstack.length)&&apply(S,seat,{t:'can',i:S.cvis.length?0:-1},t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn Bình nước.'); return true; }
       const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)) return true; S.pend=null; afterAction(S,seat,t); return true; }
     if(pd.k==='pickcan'||pd.k==='discard'||pd.k==='pay'){ const a=botAction(S,seat,t); if(a&&apply(S,seat,a,t)){ S.log.unshift(nm(S,seat)+' hết 30 giây: tự chọn.'); return true; } return false; }

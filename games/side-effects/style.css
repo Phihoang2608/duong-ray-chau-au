@@ -522,3 +522,17 @@ html body{ min-height:100dvh; }
   html body .sev .tbl > .center .show{ display:block!important; max-height:70px; overflow:hidden; }
   html body .sev .tbl > .center{ bottom:19%!important; }
 }
+
+/* ===== (25/12) MÀN THẤP VÀ ĐIỆN THOẠI NHỎ: chữ "Bài bốc / Bài đã đánh" không bị thanh lượt hay ghế đối thủ che ===== */
+@media (max-height:520px) and (orientation:landscape){
+  html body .sev .tbl > .center{ top:auto!important; bottom:calc(1% + 40px)!important; transform:translateX(-50%)!important; }
+  html body .sev .tbl > .center .piles .pc{ width:clamp(40px,11vh,52px); }
+  html body .sev .tbl > .center .shc{ width:clamp(40px,11vh,52px); }
+}
+@media (max-width:640px) and (orientation:portrait) and (max-height:700px){
+  html body .sev .tbl > .center{ flex-direction:row!important; gap:8px!important; width:94%; bottom:14%!important; }
+  html body .sev .tbl > .center .piles .pc{ width:38px; }
+  html body .sev .tbl > .center .pl{ font-size:11px; white-space:nowrap; }
+}
+/* ghế đang đi nằm trên ghế bên cạnh để nhãn "ĐANG ĐI" không bị che */
+html body .sev .tbl .seat.turn{ z-index:3; }

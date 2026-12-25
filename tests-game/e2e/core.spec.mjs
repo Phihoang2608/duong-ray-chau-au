@@ -1,0 +1,55 @@
+/* E2E phần dùng chung: trang chủ, tài khoản, tìm game, trang Tôi, luật chơi, bảng nổi, bản đã lưu (service worker). */
+import { test, expect, homeGames, prep, watch, dismiss, scanStable, startGame, settle, Broker, PC, PHONE } from '../lib/fixtures.mjs';
+import { serve } from '../lib/server.mjs';
+import { read } from '../lib/games.mjs';
+
+test('trang chủ: không lỗi, đủ game, tìm kiếm chạy', async ({ game, page }) => {
+  await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); await page.waitForTimeout(1500);
+  const ids = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href*="games/"],[data-id],[data-g],[data-game]')].map(e => (e.getAttribute('href') || '').match(/games\/([\w-]+)/)?.[1] || e.dataset.id || e.dataset.game || e.dataset.g))]);
+  expect(homeGames().map(g => g.id).filter(i => !ids.includes(i)), 'game bị mất khỏi trang chủ').toEqual([]);
+  await page.locator('#gSearch').fill('ca ngua'); await expect(page.locator('body')).toContainText('Cờ Cá Ngựa'); expect(game.errors).toEqual([]);
+});
+for (const [w, h] of [...PC, ...PHONE]) test(`trang chủ ${w}×${h}: không tràn ngang`, async ({ game, page }) => {
+  await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); await page.waitForTimeout(1200);
+  expect((await scanStable(page)).filter(x => /^(tran-ngang|hai-thanh)/.test(x))).toEqual([]); expect(game.errors).toEqual([]);
+});
+test('đăng nhập được giữ khi vào game rồi quay lại', async ({ game, page }) => {
+  await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await game.start('da-quy', 1); expect(await page.evaluate(() => PBG.user.uid)).toBe('u_phi');
+  await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); expect(await page.evaluate(() => PBG.user.uid)).toBe('u_phi');
+});
+test('chưa đăng nhập: vẫn xem được trang chủ, không lỗi', async ({ context, page }) => {
+  await prep(context, { broker: new Broker(), ls: { __mu: '' } }); const e = watch(page); await page.goto('/'); await page.waitForTimeout(3000);
+  expect(await page.evaluate(() => !!(window.PBG && PBG.user))).toBe(false); await expect(page.locator('body')).toContainText('Thương Nhân Đá Quý'); expect(e).toEqual([]);
+});
+test('trang Tôi mở ra và quay về trang chủ được', async ({ game, page }) => {
+  await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); await page.waitForTimeout(800);
+  await page.evaluate(() => { location.hash = '#me'; }); await expect(page.locator('#mePage')).toBeVisible(); await page.goBack(); await expect(page.locator('#gSearch')).toBeVisible(); expect(game.errors).toEqual([]);
+});
+test('mọi trang luật chơi mở được, không thiếu ảnh', async ({ game, page }) => {
+  test.slow(); for (const g of homeGames()) { const r = await page.goto(`/games/${g.id}/luat.html`, { waitUntil: 'load' }); expect(r.status(), g.id).toBe(200); expect((await page.locator('body').innerText()).length, g.id).toBeGreaterThan(300); }
+  expect([...new Set(game.errors)]).toEqual([]);
+});
+for (const id of ['da-quy', 'poker', 'lat-7', 'bang']) test(`${id}: menu ba chấm mở và đóng được, nút Nhà hỏi lại trước khi thoát`, async ({ game, page }) => {
+  page.setDefaultTimeout(10000); await page.setViewportSize({ width: 390, height: 844 }); await game.start(id, 'max'); await settle(page, 1500);
+  const seen = l => l.filter({ visible: true }).first(), url = page.url(), snap = () => page.evaluate(() => [...document.querySelectorAll('button,[role=menuitem]')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(b).visibility !== 'hidden'; }).length);
+  const n0 = await snap(); await seen(page.locator('#tb-menubtn,[aria-label="Tùy chọn"]')).click(); await page.waitForTimeout(400); const n1 = await snap(); expect(n1, 'menu phải hiện thêm nút').toBeGreaterThan(n0);
+  await page.mouse.click(...(id === 'da-quy' ? [195, 745] : [190, 20])); await page.waitForTimeout(400); expect(await snap(), 'bấm ra ngoài phải đóng menu').toBeLessThan(n1);
+  await seen(page.locator('#tb-home,[aria-label="Rời phòng"]')).click(); await page.waitForTimeout(600); expect(page.url(), 'chưa xác nhận thì không được rời ván').toBe(url); await expect(page.locator('body')).toContainText(/Ở lại|Chơi tiếp|Hủy|Huỷ|Không/);
+});
+/* Service worker: chạy THẬT, giả một lần đưa bản mới lên */
+test.describe('bản mới', () => { test.describe.configure({ retries: 2 });
+test('đưa bản mới lên: người chơi không bị lẫn file cũ với file mới, mất mạng vẫn mở được', async ({ playwright }, info) => {
+  /* Không dùng bộ chặn mạng của Playwright ở đây: nó làm service worker kẹt giả. Chặn mạng ngoài bằng cờ của trình duyệt. */
+  const V = +read('sw.js').match(/const V = (\d+)/)[1]; let ver = 0; const FILES = ['core/table.js', 'core/account.js', 'core/bots.js', 'games/da-quy/game.js', 'games/da-quy/ui.js'];
+  const srv = await serve(0, { override: f => { f = f.replaceAll('\\', '/'); if (/\.mp4$/.test(f)) return 'x'; if (!ver) return null; if (f === 'sw.js') return read('sw.js').replace(`const V = ${V}`, `const V = ${V + 1}`); return FILES.includes(f) ? read(f) + `\n;(window.__new=window.__new||[]).push("${f}");` : null; } });
+  const lo = info.project.use.launchOptions, browser = await playwright.chromium.launch({ ...lo, args: [...lo.args, '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
+  try {
+    const U = `http://localhost:${srv.address().port}`, ctx = await browser.newContext({ serviceWorkers: 'allow' }); let page = await ctx.newPage(); const go = u => page.goto(U + u, { waitUntil: 'domcontentloaded' });
+    const loadGame = async () => { await go('/games/da-quy/'); await page.waitForFunction(() => typeof DQUI !== 'undefined' && window.PBG); return page.evaluate(() => (window.__new || []).slice().sort()); };
+    await go('/'); await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20000 }); expect(await loadGame()).toEqual([]); await page.waitForTimeout(1500);
+    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)))), { timeout: 30000 }).toEqual(['pbg-v' + (V + 1)]);
+    expect(await loadGame(), 'phải nhận ĐỦ mọi file bản mới').toEqual([...FILES].sort()); await page.waitForTimeout(1500);
+    await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); expect(await loadGame(), 'mất mạng: vẫn mở được bằng bản đã lưu').toEqual([...FILES].sort());
+  } finally { await browser.close(); srv.closeAllConnections?.(); srv.close(); }
+});
+});

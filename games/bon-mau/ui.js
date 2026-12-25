@@ -82,12 +82,16 @@ const BMUI=(()=>{
     const hd=root.querySelector('.bmhand'); if(!hd) return; const cs=hd.querySelectorAll('.hc'); if(cs.length<2){ hd.style.removeProperty('--ov'); return; }
     const st=getComputedStyle(hd), avail=hd.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight), w=cs[0].offsetWidth, n=cs.length;
     const ov=Math.min(6,(avail-w)/(n-1)-w); hd.style.setProperty('--ov',ov.toFixed(1)+'px'); }
-  addEventListener('resize',()=>requestAnimationFrame(fit)); addEventListener('orientationchange',()=>setTimeout(fit,250));
+  /* chỗ ngồi tính theo bề rộng lúc vẽ: xoay máy hay kéo cửa sổ qua mốc 640px thì xếp lại ngay, không đợi nước đi sau */
+  let veCu=null, rongCu=null; const rong=()=>(root.clientWidth||innerWidth)>640;
+  const xepLai=()=>{ if(root&&root.isConnected&&veCu&&document.body.classList.contains('ingame')&&rong()!==rongCu) render(...veCu); fit(); };
+  addEventListener('resize',()=>requestAnimationFrame(xepLai)); addEventListener('orientationchange',()=>setTimeout(xepLai,250));
 
   /* ---------------- VẼ GIAO DIỆN ---------------- */
   function render(S,ME,api){
     BMArt.defs();
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="bm"></div>'; root=$('#bm'); root.addEventListener('click',onClick); root.addEventListener('dragstart',e=>e.preventDefault()); }
+    veCu=[S,ME,api]; rongCu=rong();
     let fresh=false; if(S.gid!==lastGid){ lastGid=S.gid; lastEv=S.evn; fxq=[]; fxBusy=false; pick=-1; multi=null; lastTurnKey=''; lastBar=''; prevN=null; fresh=true; emoOpen=false; seenEmo={}; }
     const v=ME>=0?ME:0, hand=S.hand[v], n=S.n, top=BM.top(S), P=S.pen;
     const myTurn=ME>=0&&S.phase==='play'&&S.cur===ME;
