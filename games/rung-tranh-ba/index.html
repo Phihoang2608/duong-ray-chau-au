@@ -3834,6 +3834,12 @@ window.__game = {setLod, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestP
 
 /* ========== BẢNG THÔNG TIN PHE VÀ NGƯỜI CHƠI (bấm avatar trên thanh trên) ========== */
 const FPI = k => DASH[k] || DKG[k] || '';
+const FP_NANG = {
+  cat: ['Có lâu đài: phe khác không đặt quân mới ở khu đó.', 'Mất quân có thể bỏ 1 lá cùng loài để cứu về lâu đài.', 'Bỏ 1 lá chim để thêm 1 hành động.'],
+  bird: ['Số quân bằng nhau vẫn được làm chủ khu.', 'Mỗi lượt phải làm hết Sắc Lệnh, không làm nổi thì Hỗn loạn và mất điểm.', 'Càng nhiều tổ thì cuối lượt càng nhiều điểm.'],
+  wood: ['Khi bị đánh, được lấy xúc xắc cao hơn.', 'Ai đưa quân vào khu có Cảm tình phải nộp 1 lá bài.', 'Nổi dậy: dọn sạch địch trong khu rồi dựng căn cứ.'],
+  vag: ['Đi lại không cần làm chủ khu.', 'Dùng vật phẩm thay cho quân, bị đánh thì vật phẩm hỏng.', 'Giúp phe khác để kết bạn, làm nhiệm vụ để lấy điểm.'],
+};
 const FPN = {on: false, f: null, tab: 0, ex: null, g: -1, show: null};
 const FP_TOT = {cat: 25, bird: 20, wood: 10};                       // tổng số chiến binh của mỗi phe theo bộ quân
 const FP_TABN = {cat: 'Công trình', bird: 'Sắc lệnh', wood: 'Cảm tình', vag: 'Trang bị'};
@@ -3923,7 +3929,7 @@ function fpOverview(f){
   const cs = f === 'vag' ? `<b>${cr.any}</b><small>Búa dùng được (chế tạo ở khu đang đứng)</small>` : FP_SUITS.map(s => `<span class="fp-cs">${sI(s)}<b>${cr[s]}</b><i>${cr.left[s]} chưa dùng</i></span>`).join('');
   const eff = (S.tab[f] || []).map(c => `<span class="fp-eff">${laBai(c)}<small>${cname(c)}</small></span>`).join('');
   const ab = [];
-  NANG[f].forEach((t, i) => ab.push(`<div class="fp-ab"><span class="fp-ai">${i + 1}</span><p>${t}</p></div>`));
+  FP_NANG[f].forEach((t, i) => ab.push(`<div class="fp-ab"><span class="fp-ai">${i + 1}</span><p>${t}</p></div>`));
   if (f === 'bird') ab.push(`<div class="fp-ab ld"><span class="fp-ai">★</span><p><b>${LEADERS[S.leader].n}:</b> ${LEADERS[S.leader].t}</p></div>`);
   const tr = fpTrack(f); let prog = '';
   if (f === 'bird') prog = `<div class="fp-pg"><div><small>Hiện tại · ${tr.n} tổ</small><b>+${tr.cur.vp} điểm · rút ${tr.cur.draw} lá mỗi đêm</b></div>${tr.nxt ? `<div class="nx"><small>Xây thêm 1 tổ</small><b>+${tr.nxt.vp} điểm · rút ${tr.nxt.draw} lá mỗi đêm</b></div>` : '<div class="nx"><small>Đã xây đủ 7 tổ</small></div>'}</div>`;
