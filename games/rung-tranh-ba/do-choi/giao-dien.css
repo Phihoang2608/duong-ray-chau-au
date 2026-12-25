@@ -171,7 +171,7 @@ body>canvas{position:fixed;inset:0}
 #menu .lb :is(.lb-title,h3,button,b,em,label,summary,select,i){font-family:var(--chu)!important}
 #menu .lb .lb-facs button.on{border-color:#ff9d1e;box-shadow:0 0 0 3px #ffd02e}
 #rtbRoi{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(18,44,18,.5)}
-.abx>div.cgrid.goc{display:grid;position:relative;grid-template-columns:minmax(0,126px) minmax(0,126px);justify-content:space-between;gap:34px 60px;width:min(428px,78vw);margin:0 auto;padding:12px;border-radius:20px;background:#5aa53f url(nen-1-nho.webp) center/cover}
+.abx>div.cgrid.goc{display:grid;position:relative;grid-template-columns:minmax(0,126px) minmax(0,126px);justify-content:space-between;gap:34px 60px;width:min(428px,78vw);margin:0 auto;padding:12px;border-radius:20px;background:#5aa53f url(nen-2-nho.webp) center/cover}
 .cgrid.goc button{flex-direction:column;gap:0;min-height:0;padding:4px 8px 7px;background:rgba(255,253,246,.95);color:var(--muc);box-shadow:0 0 0 3px #fff,0 4px 0 2px var(--bong);font-size:15px}.cgrid.goc button:hover{background:#fff!important;box-shadow:0 0 0 4px #ffd02e,0 4px 0 3px var(--bong)}
 .cgrid.goc img{height:clamp(54px,14dvh,92px);object-fit:contain}
 #over .box{min-width:min(380px,86vw);padding-top:12px}#over p{margin:4px 0 10px;font-size:15px}

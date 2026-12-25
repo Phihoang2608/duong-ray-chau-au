@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=1">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=2">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -323,7 +323,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=1';
+import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=2';
 
 const MS = 0.165;                       // mm -> đơn vị thế giới
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -482,10 +482,10 @@ const FRONT = .44;                                                  // tâm hàn
 const frontPos = cid => UV(cid, 0, RK * FRONT);
 const LAY = {1: [[0, -4.8]], 2: [[-3.54, -4.32], [3.54, -4.32]], 3: [[-5.7, -2.76], [0, -5.94], [5.7, -2.76]]};
 function layPos(cid, i){ const c = CL[cid], n = c.slots + (c.ruinAt ? 1 : 0), L = LAY[n], q = L[c.ruinAt ? (i === 0 ? 0 : i === 1 ? 2 : 1) : i] || L[0]; return UV(cid, q[0], q[1]); }
-const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? .92 : 1;                                // khu ba chỗ thì nhà nhỏ hơn một chút
+const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? .97 : 1.08;                              // khu ba chỗ thì nhà nhỏ hơn một chút
 const ruinPos = cid => layPos(cid, CL[cid].slots), slotPos = (cid, i) => layPos(cid, i);
 const inFront = (p, d) => new THREE.Vector3(p.x, GY, p.z + d);
-const symPos = cid => UV(cid, -RK * .97, RK * .20), vagPos = cid => UV(cid, RK * .97, RK * .24);
+const symPos = cid => UV(cid, -RK * 1.02, RK * .30), vagPos = cid => UV(cid, RK * .97, RK * .24);
 const questPos = cid => cid === 0 ? UV(cid, RK * .98, RK * .8) : UV(cid, RK * 1.02, -RK * .62);
 const setSlotMark = () => {};                                        // ô đất trống đã vẽ sẵn trên bàn, nhà đặt lên là che đi
 
@@ -654,7 +654,6 @@ function brawlCloud(pawns, dur = 2.5, cid = -1){
     sp.userData = {base, a, d, y, ph: Math.random() * 6.283, spin: (Math.random() - .5) * 1.6}; g.add(sp); puffs.push(sp);
   }
   scene.add(g); brawls.push({g, puffs, t: 0, dur, R, flash: 0, cx, cz});
-  symAnims.forEach(q => { if (Math.hypot(q.position.x - cx, q.position.z - cz) < R + 6) q.userData.fightT = dur + .4; });
   burst(cx, GY + .4, cz, 0xe9dcc0, 30, 4, 1.5, .8);
 }
 function brawlStep(dt){
@@ -702,7 +701,6 @@ const BTYPE = {
 };
 const BNAME = {cat: {sawmill: 'Xưởng cưa', workshop: 'Xưởng thợ', recruiter: 'Trại tuyển quân'}, bird: {roost: 'Tổ chim'}, wood: {base_fox: 'Căn cứ Cáo', base_rabbit: 'Căn cứ Thỏ', base_mouse: 'Căn cứ Chuột'}, vag: {}};
 const makeWoodBase = type => BAN.mieng(type);
-const symAnims = [];
 function hornSound(){
   try{
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -713,46 +711,8 @@ function hornSound(){
     f.connect(g); g.connect(ac.destination);
   } catch (e){}
 }
-function makeSymToken(){
-  if (LITE){ const q = makeFlat('sym', 4.6); q.userData = {root: q}; return q; }
-  const g = new THREE.Group();
-  if (TOKSKIN && TOKSKIN.animations && TOKSKIN.animations.length){
-    const m = SkeletonUtils.clone(TOKSKIN.scene), root = new THREE.Group(); root.add(m); m.scale.setScalar(1.5 * 1.69 * 1.4 * .7); g.add(root);
-    const mixer = new THREE.AnimationMixer(m), act = {}, w = {}, t = {};
-    TOKSKIN.animations.forEach(c => { const a = mixer.clipAction(c); a.play(); a.paused = true; a.enabled = false; act[c.name] = a; w[c.name] = 0; t[c.name] = 0; });
-    w.Idle = 1; t.Idle = Math.random() * 2;
-    const mk = (r0, r1, op, y) => { const q = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshBasicMaterial({color: 0xa8f070, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false})); q.rotation.x = -Math.PI / 2; q.position.y = y; q.renderOrder = 2; g.add(q); return q; };
-    mk(1.04, 1.2, .55, .3); mk(0.01, 1.04, .14, .28);
-    g.userData = {fx: addFaceFX(m, MOUSEFACE), root, sk: {mixer, act, w, t}, tok: true, blowT: 1.2 + Math.random(), fightT: 0, nextBlow: 6 + Math.random() * 4, phase: 0};
-    g.scale.setScalar(1.55); symAnims.push(g); return g;
-  }
-  const q = makeFlat('sym', 4.6); q.userData = {root: q}; return q;
-}
-function stepSymAnims(dt){
-  for (let i = symAnims.length - 1; i >= 0; i--){
-    const g = symAnims[i]; if (!g.parent){ symAnims.splice(i, 1); continue; }
-    const u = g.userData, K = u.sk; u.phase += dt;
-    if (u.fightT > 0) u.fightT -= dt;
-    if (u.blowT > 0) u.blowT -= dt; else if (u.fightT <= 0){ u.nextBlow -= dt; if (u.nextBlow <= 0){ u.blowT = 1.5; u.blowK = 0; u.nextBlow = 7 + Math.random() * 5; hornSoundNear(g); } }
-    const st = u.fightT > 0 ? 'Fight' : u.blowT > 0 ? 'Blow' : 'Idle';
-    if (u.fx) stepFaceFX(u.fx, dt, st === 'Fight' ? 'shut' : st === 'Blow' ? 'happy' : 'calm', u.phase);
-    for (const n in K.act){
-      const a = K.act[n], dur = a.getClip().duration;
-      K.w[n] += ((n === st ? 1 : 0) - K.w[n]) * Math.min(1, dt * 8);
-      if (n === 'Blow'){ if (st === n) K.t[n] = Math.min(.999, (1.5 - u.blowT) / 1.5) * dur; }
-      else if (K.w[n] > .003) K.t[n] = (K.t[n] + dt) % dur;
-      a.enabled = K.w[n] > .003; a.setEffectiveWeight(K.w[n]); a.time = K.t[n];
-    }
-    K.mixer.update(0);
-  }
-}
-function hornSoundNear(g){ hornSound(); }
-function riseTok(g){
-  const root = g.userData.root; root.position.y = -3.8; const s0 = g.scale.x; g.userData.blowT = 0; g.userData.nextBlow = 1.1;
-  burst(g.position.x, GY + .2, g.position.z, 0x8a6a3a, 18, 2.2, 1.6, .8); dustFx2(g.position);
-  const t0 = performance.now(), stp = () => { const k = Math.min(1, (performance.now() - t0) / 1100), e = 1 - Math.pow(1 - k, 3); root.position.y = -3.2 * (1 - e); if (k < 1) requestAnimationFrame(stp); else root.position.y = 0; };
-  requestAnimationFrame(stp);
-}
+/* Cảm tình: huy hiệu tròn xanh có mặt con chuột thổi kèn, nhỏ và khác hẳn quân lính để khỏi nhầm */
+function makeSymToken(){ const g = BAN.mieng('sym'); g.scale.setScalar(.88); return g; }
 /* ---------- công trình: ảnh dựng sẵn, xem do-choi/ban.js ---------- */
 const makeBuilding = (fac, key) => BAN.mieng(key), makeKeep = () => BAN.mieng('keep'), makeRuin = () => BAN.mieng('ruin');
 
@@ -767,8 +727,8 @@ function setExpr(p, name, secs = 0){
 const EMO = {happy: '✨', angry: '💢', sad: '💧'};
 
 /* ---------- lính 3D có xương: mô hình của Phi, mỗi con có bản gần (rõ mặt) và bản xa (nhẹ) ---------- */
-let CATSKIN = null, BIRDSKIN = null, FOXSKIN = null, TOKSKIN = null, VAGSKIN = null;
-const USC = 4.6;                                                     // cỡ quân trên bàn
+let CATSKIN = null, BIRDSKIN = null, FOXSKIN = null, VAGSKIN = null;
+const USC = 3.5;                                                     // cỡ quân trên bàn
 const RIM = {value: .42};
 /* viền sáng quanh người để quân nổi khỏi nền rừng */
 function litUnit(mat, hex){
@@ -785,7 +745,7 @@ async function loadGlb(name, rim){
   r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim) : hi.material; if (lo) lo.removeFromParent(); return r;
 }
 const _lg = (name, rim, set) => loadGlb(name, rim).then(set).catch(e => console.warn(name, e));
-async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('tok', 0xc8f08a, r => { TOKSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); }
+async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); }
 
 /* mắt mèo: lòng trắng + mống mắt + đồng tử + điểm sáng + mí mắt, gắn vào xương đầu */
 const EYE = {};
@@ -1011,9 +971,9 @@ function vQuestMark(cid){
 
 function makeSprCat(key = 'cat'){
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
-  const T = sprTex(key), D = SPRD[key], H = 8.8, W = H * D.w / D.h;
+  const T = sprTex(key), D = SPRD[key], H = 6.3, W = H * D.w / D.h;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: T[0], transparent: true, depthWrite: false}));
-  s.center.set(.5, .5); s.scale.set(W, H, 1); s.position.y = H / 2; root.add(s);
+  s.renderOrder = 6; s.center.set(.5, .5); s.scale.set(W, H, 1); s.position.y = H / 2; root.add(s);
   g.add(blobShadow(H * .3, H * .1, .25));
   const dm = () => new THREE.Group();
   g.userData = {root, fac: key, lite: LITE, spr4: true, spr: s, T, H, W, vi: -1, dieT: 0, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac: 'cat'};
@@ -1046,7 +1006,7 @@ function sprCatStep(p, u, dt, moving){
 }
 function makeLitePawn(fac){
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
-  const spr = liteSprite(liteImgTex('u_' + fac, FAC[fac].css, IMG.av && IMG.av[fac]), 9.4, 4.7); root.add(spr);
+  const spr = liteSprite(liteImgTex('u_' + fac, FAC[fac].css, IMG.av && IMG.av[fac]), 7, 3.5); root.add(spr);
   const dm = () => new THREE.Group();
   g.userData = {root, lite: true, spr, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
   return g;
@@ -1189,7 +1149,7 @@ function vBuild(cid, i, type, fac){
 function vRemoveBuilding(cid, i){
   const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); if (g) shrinkOut(g, () => scene.remove(g));
 }
-function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; if (g.userData.tok) riseTok(g); else dropIn(g); }
+function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; dropIn(g); hornSound(); }
 function vRemoveSym(cid){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g) shrinkOut(g, () => scene.remove(g)); }
 function vVagTo(cid, instant){
   const t = cid < 0 ? forestPos(S.vag.fo) : vagPos(cid), m = vis.vag;
@@ -2525,7 +2485,7 @@ function netRoom(){
   ps.sort((a, b) => (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0));
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
   PBGroom.theme('rung-tranh-ba', {bg: '#2f6b2c', bg2: '#4f9a3a'});
-  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-1.webp',
+  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-2.webp',
     top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
@@ -2652,7 +2612,7 @@ function menuStep(st){
   else if (st === 'bot'){ const all = RBL.every(x => x === RBL[0]) ? RBL[0] : '', bf = botFacs(RFAC), LV = [['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
     const LVT = v => (LV.find(x => x[0] === v) || LV[1])[1];
     h = `<div class="lb" role="dialog" aria-label="Phòng chơi với máy">
-      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-1.webp" alt="" onerror="this.style.display='none'">
+      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-2.webp" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-m="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 class="lb-title">Rừng Tranh Bá</h2></div>
       <div class="lb-body">
@@ -2688,7 +2648,7 @@ function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display
 function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; }
 function cornerPick(cb){
   const box = document.getElementById('askBox');
-  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-1.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
+  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-2.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
   box.onclick = e => { const t = e.target.closest('button'); if (!t) return; box.classList.remove('on'); box.onclick = null; cb(+t.dataset.c); };
 }
 function restartGame(){ if (NET.on){ location.reload(); return; } if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
@@ -3388,7 +3348,7 @@ const tmpA = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (!vis) return;
   const dt = Math.min(clock.getDelta(), 0.1); pulse += dt;
-  slotHi.material.opacity = .75 + Math.sin(pulse * 6) * .25; stepTweens(dt); fxStep(dt); stepSymAnims(dt);
+  slotHi.material.opacity = .75 + Math.sin(pulse * 6) * .25; stepTweens(dt); fxStep(dt);
   if (camFocus){ camera.position.lerp(camFocus.pos, 0.1); controls.target.lerp(camFocus.tg, 0.1); if (camera.position.distanceTo(camFocus.pos) < .6 && controls.target.distanceTo(camFocus.tg) < .1) camFocus = null; }
   if (camGoal){ camera.position.lerp(camGoal, 0.08); if (camera.position.distanceTo(camGoal) < 0.3) camGoal = null; }
   CL.forEach(c => { if (c.ring.visible) { const d = c.ring.userData.dim; c.ring.material.opacity = d ? 0.55 : 0.65 + Math.sin(pulse * 5) * 0.3; c.ring.userData.fill.material.opacity = d ? 0.16 : 0.12 + Math.sin(pulse * 5) * 0.06; } });

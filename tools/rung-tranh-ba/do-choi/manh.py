@@ -13,9 +13,11 @@ def build(t):
     e=emp((0,0,0),0,1.2)
     if t in ('sawmill','workshop','recruiter','roost'): dict(sawmill=saw,workshop=forge,recruiter=tent,roost=roost)[t](e)
     elif t.startswith('base_'): hut(e,t[5:])
+    elif t=='sym':   # Cảm tình: huy hiệu tròn xanh có mặt con chuột thổi kèn
+        cyl(mat('#2f8f2f',.55),(0,0,.12),1.0,.9,.3,n=36,bev=.08,par=e); cyl(mat('#2f8f2f',.55),(0,.1,.7),.2,.2,1.2,par=e); q=(math.pi/2-EL*.6,0,0); cyl(mat('#45ad35',.5),(0,0,2.35),1.62,1.62,.34,q,n=48,bev=.1,par=e); cyl(mat('#d9f5b8',.7),(0,-.12,2.42),1.36,1.36,.3,q,n=48,bev=.03,par=e); disc_img('sym.png',(0,-.27,2.52),1.33,e,q)
     elif t=='ruin': ruin(e)
     elif t=='keep': add(jmesh('keep',KW),'lau',None,(0,0,0),(0,0,math.radians(42)))
-K=dict(keep=(15,10.5,5.5)); T=['sawmill','workshop','recruiter','roost','base_fox','base_rabbit','base_mouse','ruin','keep']; info={}
+K=dict(keep=(15,10.5,5.5)); T=['sawmill','workshop','recruiter','roost','base_fox','base_rabbit','base_mouse','ruin','keep','sym']; info={}
 for t in (TEN or T):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection; exec(CHUNG); exec(VAT); build(t)
     w,up,dn=K.get(t,(10,7.6,3.6)); pl=box(mat('#d8c08a',.9),(0,0,-.05),(60,60,.1),bev=0); pl.is_shadow_catcher=True

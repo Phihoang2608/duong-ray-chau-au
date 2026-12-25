@@ -17,7 +17,7 @@ Tệp `.txt` là mô hình gốc của Phi, tệp `.glb` là bản nhẹ mà gam
 Dựng bằng Blender (`pip install bpy numpy pillow`), nguồn nằm ở `tools/rung-tranh-ba/do-choi`:
 - `bo_cuc.py`: vị trí 12 khu, 18 đường, sông, rừng, góc pháo đài. Số liệu này phải khớp `do-choi/ban.js`.
 - `ban_do.py`: dựng ảnh nền và bản đồ dòng nước. `vat.py`, `manh.py`: dựng riêng từng công trình có bóng, nền trong suốt.
-- `goi.py`: nén thành webp. Đổi ảnh thì đặt số mới sau tên (`nen-2.webp`), vì máy người chơi giữ ảnh cũ theo tên.
+- `mat_sym.py`: chân dung chuột trên huy hiệu Cảm tình. `goi.py`: thêm viền trắng quanh công trình rồi nén thành webp. Đổi ảnh thì đặt số mới sau tên (`nen-2.webp`), vì máy người chơi giữ ảnh cũ theo tên.
 
 ## Bản đồ cũ (games/rung-tranh-ba/canh)
 Không còn dùng, giữ tạm cho máy còn trang cũ trong bộ nhớ, bản sau xoá được. `canh-hoa-tiet.py`, `canh-nuong.mjs` thuộc bản đồ cũ này.
