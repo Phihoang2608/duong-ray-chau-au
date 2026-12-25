@@ -80,6 +80,43 @@ def khung(p):
             cyl(sat(),(x,y,.6),.66,.63,.18,n=48,bev=.03)
             for k in range(8): ball(thep(),(x+math.cos(k*math.pi/4+.39)*.53,y+math.sin(k*math.pi/4+.39)*.53,.7),.055,(1,1,.6))
             cyl(vang(),(x-sx*.04,y-sy*.04,.74),.42,.42,.13,n=40,bev=.04); cyl(mat('#d7952b',.45,.6),(x-sx*.04,y-sy*.04,.81),.32,.32,.05,n=40,bev=.01); box(vang(),(x-sx*.04,y-sy*.04,.85),(.2,.2,.07),(0,0,math.pi/4),.03)
+def moc(p):      # một nấc trên thanh xây, nhìn từ trên xuống, khung 2 x 2
+    if p=='cat':
+        cyl(go(GO2,'x'),(0,0,.2),.92,.86,.4,n=48,bev=.08); cyl(mat(CAM,.55,var=.1),(0,0,.42),.76,.72,.16,n=48,bev=.05); ball(vang(),(0,-.16,.52),.32,(1.15,.9,.5))
+        for k in range(4): t=math.radians(155-k*43.3); ball(vang(),(math.cos(t)*.47,-.08+math.sin(t)*.46,.54),.14,(.85,1.15,.6))
+    if p=='bird':
+        for lop in range(4):
+            for k in range(15):
+                a=k*2*math.pi/15+R.uniform(-.1,.1)+lop*.2; q=R.uniform(.68,.82); L=R.uniform(.5,.75); an=a+math.pi/2+R.uniform(-.25,.25); c,s_=math.cos(an),math.sin(an); x,y=math.cos(a)*q,math.sin(a)*q; z=.1+lop*.09
+                ong(go(R.choice((GO1,GO2,GO3,'#8a6a45')),'x'),[(x+c*L*t,y+s_*L*t,z) for t in (-.5,0,.5)],[.045,.06,.035],7,None,.1)
+        ball(mat('#3f7de0',.45,var=.12),(0,0,.42),.55,(.86,1.12,.8))
+        for k in range(9): a=k*2.4; q=.12+.045*k; ball(mat('#dfeaff',.6),(math.cos(a)*q*.8,math.sin(a)*q,.42+.44*math.sqrt(max(0,1-(q/.62)**2))),.045,(1,1,.4))
+    if p=='wood':
+        for k in range(6): la_dep((0,0,.12),R.uniform(.8,.95),.24,R.choice(('#4f9a34','#7cc043','#3c8030')),k*1.047+.3,.25,song='#cfe39a')
+        ball(mat('#d8392b',.42,var=.1),(0,0,.4),.68,(1,1,.6))
+        for t in range(6): a=t*1.047+.2; ball(mat('#fff4e4',.6),(math.cos(a)*.43,math.sin(a)*.43,.4+.68*.6*.78),.12,(1,1,.55))
+        ball(mat('#fff4e4',.6),(0,0,.4+.68*.6),.15,(1,1,.5))
+    if p=='vag':
+        cyl(mat('#6b4d38',.8,var=.5),(0,0,.16),.92,.88,.3,n=48,bev=.07)
+        for k in range(20): a=k*2*math.pi/20; box(mat('#ecd9b0',.9),(math.cos(a)*.8,math.sin(a)*.8,.32),(.05,.13,.05),(0,0,a),.02)
+        cyl(vang(),(0,0,.4),.64,.62,.18,n=48,bev=.05); cyl(mat('#d7952b',.45,.6),(0,0,.5),.48,.48,.06,n=48,bev=.01); box(vang(),(0,0,.56),(.34,.34,.1),(0,0,math.pi/4),.04)
+def thanh(p):    # thanh nằm ngang 12 x 1
+    if p=='cat':
+        box(go(GO1,'x'),(0,0,.2),(11.8,.8,.36),bev=.12); box(mat('#5f3216',.9),(0,0,.36),(11.2,.34,.12),bev=.05)
+        for x in (-5.72,5.72): ball(vang(),(x,0,.42),.09,(1,1,.6))
+    if p=='bird':
+        for lop in range(6):
+            for k in range(17):
+                x=-5.4+k*.675+R.uniform(-.2,.2); L=R.uniform(1.3,2.2); y=R.uniform(-.27,.27); a=R.uniform(-.13,.13); P=[(max(-5.9,min(5.9,x+L*t)),max(-.44,min(.44,y+math.sin(a)*L*t+R.uniform(-.03,.03))),.1+lop*.07) for t in (-.5,-.17,.17,.5)]
+                ong(go(R.choice((GO1,GO2,GO3,'#8a6a45')),'x'),P,[.045,.06,.055,.03],7,None,.12)
+    if p=='wood':
+        cyl(go('#7a5331','z'),(0,0,.28),.3,.3,11.7,(0,math.pi/2,0),n=26); D=[(-5.8+i*.2,math.sin(i*.62)*.24,.6) for i in range(59)]; ong(mat('#3f6d2a',.9),D,[.045]*59,7)
+        for i in range(1,58,2): x,y,z=D[i]; la_dep((x,y,z+.02),R.uniform(.3,.42),.11,R.choice(('#4f9a34','#7cc043','#3c8030')),(1 if i%4==1 else -1)*R.uniform(.6,1.1),.35)
+    if p=='vag':
+        box(mat('#6b4d38',.8,var=.5),(0,0,.2),(11.8,.8,.34),bev=.14)
+        for y in (-.29,.29):
+            for i in range(42): box(mat('#ecd9b0',.9),(-5.6+i*.273,y,.39),(.15,.05,.05),bev=.02)
+        for q in range(2): ong(mat('#c9a873',.95,var=.3),[(-5.6+i*.07,.06*math.cos(i*.55+q*math.pi),.42+.06*math.sin(i*.55+q*math.pi)) for i in range(161)],[.07]*161,7)
 def canh(p):
     dat={'cat':'#8fb350','bird':'#9ac25a','wood':'#6fa544','vag':'#6f8a62'}[p]; pl=luoi(mat(dat,1,var=.5),[(-60,-14,0),(60,-14,0),(60,70,0),(-60,70,0)],[(0,1,2,3)])
     Ms=[la_mat(*q) for q in (('t1','#1f4a2a','#5d9440'),('t2','#24532c','#77a845'),('t3','#1c4530','#4b8748'))]; r=random.Random({'cat':3,'bird':8,'wood':5,'vag':12}[p]); L=[cay_thong(s,Ms[s%3],6,r.uniform(4.6,5.6)) for s in range(4)]+[cay_la('soi',s,Ms[s%3]) for s in range(2)]
@@ -107,7 +144,9 @@ def nang(mau,k,troi,kt,rot):
         co_=nt.nodes.new('ShaderNodeTexCoord'); sp=nt.nodes.new('ShaderNodeSeparateXYZ'); rp=nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(co_.outputs['Generated'],sp.inputs[0]); nt.links.new(sp.outputs[2],rp.inputs[0]); nt.links.new(rp.outputs[0],bg.inputs[0]); rp.color_ramp.elements[0].color=lin(troi[0])+(1,) if len(lin(troi[0]))==3 else lin(troi[0]); rp.color_ramp.elements[1].color=lin(troi[1])+(1,) if len(lin(troi[1]))==3 else lin(troi[1]); rp.color_ramp.elements[1].position=.42
     else: bg.inputs[0].default_value=(.8,.88,1,1)
     l=bpy.data.lights.new('s','SUN'); l.energy=k; l.color=mau; l.angle=.12; o=bpy.data.objects.new('s',l); o.rotation_euler=rot; col.objects.link(o); sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=-.3
-if LOAI=='khung':
+if LOAI in ('moc','thanh'):
+    w,h=(2,2) if LOAI=='moc' else (12,1.0); (moc if LOAI=='moc' else thanh)(PHE); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=max(w,h); o=may_anh(c,w,h); o.location=(0,0,30); nang((1,.93,.8),3.6,None,.95,(math.radians(38),0,math.radians(-35))); xuat(RA,round(w*PX),round(h*PX),SPP,True)
+elif LOAI=='khung':
     khung(PHE); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=W; o=may_anh(c,W,H); o.location=(0,0,40); nang((1,.93,.8),3.6,None,.85,(math.radians(38),0,math.radians(-35))); xuat(RA,round(W*PX),round(H*PX),SPP,True)
 else:
     canh(PHE); c=bpy.data.cameras.new('c'); c.lens=40; c.sensor_width=36; c.sensor_fit='VERTICAL'; c.sensor_height=36; o=may_anh(c,8,10); o.location=(0,-13.5,4.2); o.rotation_euler=(math.radians(86.5),0,0)
