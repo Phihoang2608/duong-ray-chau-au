@@ -255,5 +255,5 @@ function nghe(o){try{const uid=(window.PBG.user&&window.PBG.user.uid)||'';if('th
  else phaTruoc=null;datSau()}catch(e){console.warn('[thu cung]',e)}}
 function noi(){const P=window.PBG;if(!P||!P.onState)return false;if(!P.onState._tc){const cu0=P.onState;P.onState=function(o){const kq=cu0.apply(this,arguments);nghe(o);return kq};P.onState._tc=1}return true}
 window.ThuCung={gan(o){KHUNG=o&&o.khung||'';docLuu('');const len=()=>{document.body.append(nut,hop)};if(document.body)len();else addEventListener('DOMContentLoaded',len);
-  if(!noi()){let i=0;const h=setInterval(()=>{if(noi()||++i>200)clearInterval(h)},150)}},mo,dong,_thu:()=>({ST,tinh,cham,ngu,chay,hong,th:!!th})};
+  if(!noi()){let i=0;const h=setInterval(()=>{if(noi()||++i>200)clearInterval(h)},150)}},mo,dong,dat:datSau,_thu:()=>({ST,tinh,cham,ngu,chay,hong,th:!!th})};
 })();
