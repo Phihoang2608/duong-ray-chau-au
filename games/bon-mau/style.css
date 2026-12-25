@@ -137,3 +137,4 @@ body.pet-an .bm2 .tc-o,body.pet-le .bm2 .tc-o{display:none}
 @media (orientation:landscape) and (max-height:520px){.bmhand{padding-top:19px}}
 
 .bm2 .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bm2 em,.bm2 .pt{flex:none;white-space:nowrap}
+.bm2 .hint{flex:none;white-space:nowrap}
