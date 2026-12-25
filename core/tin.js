@@ -105,11 +105,14 @@
       else if(ma[id]<0&&cu[id]>=0) ghi('ev-bivuot',{t:`${ten[id]} vừa vượt bạn`,b:`Bạn ấy hơn ${nay[id]-c.rp} sao. Lấy lại nào!`,i:B('chart'),...choiTro(goi(c,'ca'))}); }
     D.hon=Object.assign({},cu,ma); }
 
+  /* Cùng một câu chỉ hiện TỐI ĐA 3 lần (quy định chung của web). Nhắc việc hằng ngày (lửa, bạn bè, quà, giải tuần) thì tính riêng từng ngày. */
+  const LAPLAI=3, dauCau=(ma,nhom,o,ngay)=>ma+'|'+o.t+'|'+o.b+(/^(lua|ban|qua|tuan)$/.test(nhom)?'|'+ngay:'');
+  function dem1(k){ D.dem=D.dem||{}; D.dem[k]=(D.dem[k]||0)+1; const nay=Math.floor((Date.now()+7*GIO)/864e5), ks=Object.keys(D.dem).filter(x=>{ const m=/\|(\d{5,})$/.exec(x); if(m&&+m[1]!==nay){ delete D.dem[x]; return false; } return true; }); ks.slice(0,Math.max(0,ks.length-500)).forEach(x=>delete D.dem[x]); }
   /* ---------- chọn đúng một tin ---------- */
   function chon(c){ const t=Date.now(); D.cho=D.cho.filter(x=>t-x.luc<24*GIO); if(D.cho.length) return D.cho.shift();
     const cuoi=D.ds[0]&&D.ds[0].nhom, ds=[];
-    LOAI.forEach((L,i)=>{ if(t-(D.nho[L[0]]||0)<L[3]*GIO) return; let o=null; try{ o=L[4](c); }catch(e){ o=null; } if(o&&o.t&&!(o.a==='game'&&!o.v)) ds.push({o,p:L[2]+(L[1]===cuoi&&L[2]>1?3:0),cu:D.nho[L[0]]||0,i,L}); });
-    if(!ds.length) return null; ds.sort((a,b)=>a.p-b.p||a.cu-b.cu||((a.i*7+c.ngay)%LOAI.length)-((b.i*7+c.ngay)%LOAI.length)); const x=ds[0]; D.nho[x.L[0]]=t; return Object.assign({ma:x.L[0],nhom:x.L[1]},x.o); }
+    LOAI.forEach((L,i)=>{ if(t-(D.nho[L[0]]||0)<L[3]*GIO) return; let o=null; try{ o=L[4](c); }catch(e){ o=null; } if(o&&o.t&&!(o.a==='game'&&!o.v)&&((D.dem||{})[dauCau(L[0],L[1],o,c.ngay)]||0)<LAPLAI) ds.push({o,p:L[2]+(L[1]===cuoi&&L[2]>1?3:0),cu:D.nho[L[0]]||0,i,L}); });
+    if(!ds.length) return null; ds.sort((a,b)=>a.p-b.p||a.cu-b.cu||((a.i*7+c.ngay)%LOAI.length)-((b.i*7+c.ngay)%LOAI.length)); const x=ds[0]; D.nho[x.L[0]]=t; dem1(dauCau(x.L[0],x.L[1],x.o,c.ngay)); return Object.assign({ma:x.L[0],nhom:x.L[1]},x.o); }
   function ra(){ if(!P.user||!P.prof||!P.prog||!P.prog.G||(P.own&&!P.own())) return null; doc(); const c=boCanh(); soSanh(c); const o=chon(c); if(!o){ cat(); return null; }
     o.at=Date.now(); D.ds=[o].concat(D.ds.filter(x=>x.ma!==o.ma&&o.at-x.at<2*864e5)).slice(0,TOIDA); cat(); dai(); try{ (P.notesRedraw||P.bellUpd||(()=>{}))(); }catch(e){} return o; }
 

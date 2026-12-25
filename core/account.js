@@ -402,7 +402,14 @@
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
   P.notes=[]; P.noteNew=0;
-  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
+  // Mỗi thông báo (theo nội dung/khóa) chỉ được hiện TỐI ĐA 3 lần, kể cả sau khi tải lại trang
+  const NOTE_MAX=3;
+  function noteKey(n){ return n.key||((n.k||'')+'|'+String(n.html||'').replace(/<[^>]+>/g,'').slice(0,160)); }
+  function noteCnt(){ try{ return JSON.parse(localStorage.getItem('pbg-ncnt')||'{}')||{}; }catch(e){ return {}; } }
+  function note(n){ const key=noteKey(n); const cnt=noteCnt(); if((cnt[key]||0)>=NOTE_MAX) return;
+    cnt[key]=(cnt[key]||0)+1; const ks=Object.keys(cnt); if(ks.length>300) ks.slice(0,ks.length-300).forEach(k=>delete cnt[k]);
+    try{ localStorage.setItem('pbg-ncnt',JSON.stringify(cnt)); }catch(e){}
+    n.key=key; n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
   function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0)+(window.PBG_GOIY?PBG_GOIY.unread():0)+(window.PBG_TIN?PBG_TIN.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }

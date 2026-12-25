@@ -54,6 +54,11 @@ test('mọi loại tin đều ra được câu đúng ở tình huống của n�
     return PBG_TIN.LOAI.map(L => { let o = null; try { o = L[4](ca[L[0]] || at(20)); } catch (e) { o = { t: 'LỖI ' + e.message, b: '' }; } return [L[0], o && o.t, o && o.b, o && o.i, o && o.a, o && o.n]; }); });
   for (const [ma, t, b, i, a, n] of r) { expect(t, ma + ' ra được tin').toBeTruthy(); expect(t + ' ' + b, ma).not.toMatch(/LỖI|undefined|NaN|null|\[object/); expect(t.length, ma + ': ' + t).toBeLessThanOrEqual(46); expect(b.length, ma + ': ' + b).toBeLessThanOrEqual(62); expect(i && a && n, ma).toBeTruthy(); } console.log(r.map(x => x.slice(0, 3).join(' | ')).join('\n')); });
 
+test('cùng một câu chỉ hiện tối đa 3 lần, nhắc chuỗi hằng ngày thì vẫn còn', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
+  const r = await page.evaluate(() => { const D = PBG_TIN._doc(), goc = Date.now, dem = {}; let them = 0; Date.now = () => goc() + them; for (let n = 0; n < 40; n++) { them = n * 5 * 864e5; for (let i = 0; i < 40; i++) { const o = PBG_TIN.ra(); if (!o) break; const k = o.ma + '|' + o.t + '|' + o.b; (dem[k] = dem[k] || { ma: o.ma, n: 0 }).n++; } } Date.now = goc; return Object.values(dem); });
+  for (const x of r.filter(x => /^(cach|daumay|tinhtuy|khongmat|backe|trogon|trotot)$/.test(x.ma))) expect(x.n, x.ma).toBeLessThanOrEqual(3); expect(r.find(x => x.ma === 'cach').n).toBe(3); expect(r.filter(x => /^(luamoi|quangay|luagiu|luatoi|luagap)$/.test(x.ma)).some(x => x.n > 3), 'nhắc hằng ngày vẫn chạy').toBe(true); });
+
 test('việc vừa xảy ra được báo trước: lên hạng, vượt bạn, bị vượt', async ({ page }) => {
   const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
   const r = await page.evaluate(() => { const D = PBG_TIN._doc(), P = PBG.prog; Object.defineProperty(window, 'PBG_TOP', { get: () => [], set() {} }); P.banBe = () => [{ id: 'z1', name: 'Minh', n: 0, rp: 21 }]; const g = P.G(); g.rp = 19; PBG_TIN.ra(); const ra = []; g.rp = 22; PBG_TIN.sauVan({ T0: P.rtier({ rp: 19 }), T1: P.rtier({ rp: 20 }), lp: 1, game: 'da-quy' }); ra.push(PBG_TIN.ra().t, PBG_TIN.ra().t); P.banBe = () => [{ id: 'z1', name: 'Minh', n: 0, rp: 25 }]; ra.push(PBG_TIN.ra().t); return ra; });

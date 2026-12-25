@@ -496,7 +496,7 @@ const Table = (()=>{
     try{ navCss(); setTimeout(navTidy,600); setTimeout(navTidy,2500); }catch(e){}
     /* Menu ba chấm */
     const menuBtn=$('#tb-menubtn'), ddMenu=$('#tb-dd');
-    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} ddMenu.classList.toggle('open'); };
+    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} try{ placeBug(); }catch(x){} ddMenu.classList.toggle('open'); };
       document.addEventListener('click',e=>{ if(!e.target.closest('#tb-dd')&&!e.target.closest('#tb-menubtn')) ddMenu.classList.remove('open'); }); }
     /* Nút Home: hộp thoại xác nhận */
     const homeBtn=$('#tb-home');
@@ -530,6 +530,24 @@ const Table = (()=>{
     $('#tb-modal').classList.add('show');
   }
   function closeModal(){ $('#tb-modal').classList.remove('show'); }
+  /* ===== Báo lỗi ngay trong game: nút "🐞 Báo lỗi" nằm ngay sau mục "Tải app" trong menu ⋮ (không có thì sau "Hỏi đáp") ===== */
+  function placeBug(){ const dd=document.getElementById('tb-dd'); if(!dd||document.getElementById('tb-bug')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-bug'; b.innerHTML='🐞 Báo lỗi';
+    const app=[...dd.querySelectorAll('button')].find(x=>/Tải app/.test(x.textContent||''));
+    const anchor=app||document.getElementById('tb-ask'); if(anchor) anchor.after(b); else dd.appendChild(b);
+    b.onclick=e=>{ e.stopPropagation(); dd.classList.remove('open'); openBug(); }; }
+  function openBug(prev,err){ const cats=['Lỗi hiển thị / bố cục','Lỗi khi chơi (luật, bot, điểm)','Lỗi phòng / mạng / đăng nhập','Ý kiến khác'];
+    modal('Báo lỗi cho chúng tôi',`<p style="margin:0 0 8px;color:#5b5346">Mô tả lỗi, bạn đang làm gì và lỗi hiện ra thế nào. Cảm ơn bạn đã giúp 1 Ván tốt hơn!</p>`+
+      `<select id="tb-bugcat" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #d8cfbd">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`+
+      `<textarea id="tb-bugtxt" rows="5" maxlength="1500" placeholder="Ví dụ: bấm Rút bài xong thì bài không hiện..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #d8cfbd;font:inherit">${esc(prev||'')}</textarea>`+
+      `<div style="color:#b42318;min-height:18px;font-size:13px;margin-top:4px">${esc(err||'')}</div>`,
+      [{t:'Gửi báo lỗi',pri:1,f:()=>{ const txt=((document.getElementById('tb-bugtxt')||{}).value||'').trim(), cat=(document.getElementById('tb-bugcat')||{}).value||'';
+        if(txt.length<5){ openBug(txt,'Bạn mô tả thêm một chút nhé (ít nhất 5 ký tự).'); return; }
+        sendBug({cat,text:txt}).then(ok=>{ if(ok) modal('Đã nhận báo lỗi','Cảm ơn bạn! Chúng tôi sẽ xem xét sớm.',[{t:'Đóng',pri:1}]); else openBug(txt,'Chưa gửi được lúc này. Bạn thử lại sau ít phút nhé.'); }); }},
+       {t:'Hủy'}]); }
+  function sendBug(p){ const P=window.PBG; const rec=Object.assign({},p,{at:Date.now(),game:CFG.id,title:CFG.title,mode:MODE,page:location.pathname,ua:(navigator.userAgent||'').slice(0,160),vw:innerWidth,vh:innerHeight,uid:(P&&P.user&&P.user.uid)||null});
+    if(!(P&&P.db&&P.fbOK)) return Promise.resolve(false);
+    return P.db.collection('bugReports').add(rec).then(()=>true,()=>false); }
   const inLobby=()=>ROOM&&!document.body.classList.contains('ingame')&&(MODE==='host'?LOBBY:!S)&&document.querySelector('#tb-box .tb-lobby');
   window.addEventListener('pbg-rel',()=>{ if(inLobby()) lobby(); }); window.addEventListener('pbg-pc',()=>{ if(inLobby()) lobby(); });
   function acct(){ const P=window.PBG; let rk=null; try{ if(P&&P.user&&P.prog&&P.prog.rtier&&P.prog.G) rk=P.prog.rtier(P.prog.G()).k||null; }catch(e){} return P&&P.user?{uid:P.user.uid, av:(P.prof&&P.prof.avatar)||null, rk}:{uid:null,av:null,rk:null}; }

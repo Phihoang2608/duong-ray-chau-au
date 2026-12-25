@@ -15,7 +15,7 @@ for (const g of ['da-quy', 'co-ty-phu', 'ganh-xiec', 'lat-7']) test('đầu ván
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b);
   await page.waitForSelector('body.ingame'); const cao = () => page.evaluate(() => { const r = document.querySelector('.tb-top').getBoundingClientRect(), k = document.querySelector('#tb-game').getBoundingClientRect(); return [r.height, k.top].map(Math.round).join(); });
   /* Cờ Tỷ Phú: đang chọn nhân vật thì tin chờ, chọn xong mới hiện (máy nhanh thì tin hiện trước bảng chọn) */ for (let i = 0; i < 80 && !(await tin(page).count()); i++) { const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
-  await expect(tin(page)).toBeVisible({ timeout: 25000 }); const a = await cao(); expect(await deLen(page)).toEqual([]);
+  /* tin nhường chỗ khi có thông báo khác rồi hiện lại: đo ngay trong lúc tin đang có mặt, có lỗi nào là đỏ luôn */ let kq = ['không có tin'], a = ''; for (let i = 0; i < 100 && kq[0] === 'không có tin'; i++) { a = await cao(); kq = await deLen(page); if (kq[0] === 'không có tin') await ngu(250); } expect(kq).toEqual([]);
   await expect(tin(page)).toHaveCount(0, { timeout: 8000 }); expect(await cao()).toBe(a); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
 
 test('giữa ván: sắp thắng thì báo đúng số điểm; tin cách nhau, không dồn', async ({ page }) => {
