@@ -1438,4 +1438,34 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     :root:root:root:root:root body .tb-top .tb-dd .tbtn:hover{background:rgba(0,0,0,.06)!important}
   `;
   document.head.appendChild(s);
+
+  /* Công bố chiều cao còn lại cho khu chơi: --tbh = chiều cao nhìn thấy trừ thanh tiêu đề.
+     Chỉ ĐO rồi đặt biến, không đổi bố cục của game nào. Game nào cần thì tự dùng --tbh
+     để co khu chơi cho vừa, khỏi phải cuộn cả trang (chuẩn ổn định mục 3 và 7). */
+  (function(){
+    let last = -1;
+    function do_(){
+      const vv = window.visualViewport;
+      const vh = Math.round((vv && vv.height) || window.innerHeight || 0);
+      const top = document.querySelector('.tb-top');
+      const hd = top ? Math.round(top.getBoundingClientRect().height) : 0;
+      const h = Math.max(160, vh - hd);
+      if (h === last) return;                       // không đổi thì không ghi, tránh vẽ lại thừa
+      last = h;
+      document.documentElement.style.setProperty('--tbh', h + 'px');
+    }
+    let t = 0;
+    const go = () => { clearTimeout(t); t = setTimeout(() => requestAnimationFrame(do_), 80); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+    else go();
+    window.addEventListener('resize', go);
+    window.addEventListener('orientationchange', go);
+    document.addEventListener('fullscreenchange', go);
+    if (window.visualViewport) { visualViewport.addEventListener('resize', go); }
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(go);
+      const watch = () => { const t2 = document.querySelector('.tb-top'); if (t2) ro.observe(t2); else setTimeout(watch, 400); };
+      watch();
+    }
+  })();
 })();

@@ -61,6 +61,17 @@ test('13 hai tab cùng tài khoản: tab cũ không ghi đè tiến độ của 
   expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xp).toBeGreaterThanOrEqual(b.xp); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu); expect(c.vatPham).toEqual(b.vatPham);
 });
 
+/* dựng đúng lúc hai tab ghi xen nhau: tab 1 đã đọc số cũ, lệnh ghi của nó tới máy chủ SAU khi tab 2 lưu xong EXP */
+for (const [ten, viec] of [['tab cũ chỉ đổi một mục khác', () => { PBG.prog.G().thu13 = 1; }], ['cả hai tab cùng được cộng EXP', () => { PBG.prog.onRound({ win: true, online: true, title: 'thử', game: 'poker' }); }]]) test('13b hai tab ghi xen nhau (' + ten + '): không mất EXP, xu, rank của tab nào', async ({ page, context }) => {
+  const tk = await C.taoTK('Hai Tab Xen'); await C.dangNhap(page, tk, '/index.html'); await C.mocDuLieu(page, tk.uid); const t2 = C.nghe(await context.newPage()); await t2.goto('/index.html'); await C.daVao(t2, tk.uid); await C.coHoSo(t2, tk.ten); await ngu(3500); const a = await C.chup(tk.uid);
+  const them = await page.evaluate(v => { const D = firebase.firestore.DocumentReference.prototype, o = D.set; let mo; window.__cho = new Promise(ok => { mo = ok; }); window.__mo = mo; window.__giu = 0; D.set = function (...x) { if (!x[0] || !x[0].prog) return o.apply(this, x); window.__giu++; return window.__cho.then(() => o.apply(this, x)); }; const x0 = PBG.prog.G().xp; (0, eval)('(' + v + ')')(); return PBG.prog.G().xp - x0; }, viec.toString());
+  await t2.evaluate(() => PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' }));
+  await expect.poll(async () => (await C.chup(tk.uid)).xp, { timeout: 20000 }).toBeGreaterThan(a.xp); await expect.poll(() => page.evaluate(() => window.__giu), { timeout: 20000, message: 'tab 1 đang giữ một lệnh ghi' }).toBeGreaterThan(0); await ngu(2500);
+  const b = await C.chup(tk.uid); expect(b.rank).toBeGreaterThan(a.rank); await page.evaluate(() => window.__mo());
+  await ngu(16000); const c = await C.chup(tk.uid); expect(c.xp).toBe(b.xp + them); expect(c.rank).toBeGreaterThanOrEqual(b.rank); expect(c.xu).toBeGreaterThanOrEqual(b.xu); expect(c.nhiemVu).toEqual(b.nhiemVu);
+  for (const p of [page, t2]) await expect.poll(() => p.evaluate(() => PBG.prog.G().xp), { timeout: 15000 }).toBe(c.xp);
+});
+
 test.describe(() => { test.use({ serviceWorkers: 'block' }); /* WebKit chỉ cho chặn mạng khi không có service worker */
 test('máy chủ hồ sơ không trả lời: không tạo tài khoản mới, không ghi tên trống, có mạng lại là đúng như cũ @loi-cu', async ({ page, context }) => {
   const tk = await C.taoTK('Giu Ten'); const a = await C.chup(tk.uid); await page.clock.install(); let chan = true;

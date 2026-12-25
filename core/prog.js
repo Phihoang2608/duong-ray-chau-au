@@ -218,10 +218,12 @@
   const lastXt=()=>{ try{ return +localStorage.getItem('pbg-xt:'+P.user.uid)||0; }catch(e){ return 0; } };
   /* ---------- NHIỀU TAB / NHIỀU MÁY CÙNG MỘT TÀI KHOẢN ----------
      Mỗi lần lưu là ghi cả khối prog, nên tab mở từ trước có thể ghi đè số mới của tab khác. Cách giữ: nhớ bản máy chủ gần nhất (base);
-     tab khác vừa lưu thì đọc lại máy chủ rồi GỘP: số đếm cộng phần chênh của tab này, danh sách lấy hợp, còn lại ai đổi thì lấy của người đó. */
+     tab khác vừa lưu thì đọc lại máy chủ rồi GỘP: số đếm cộng phần chênh của tab này, danh sách lấy hợp, còn lại ai đổi thì lấy của người đó.
+     Lúc ghi chỉ gửi những mục tab này ĐÃ ĐỔI so với base; số đếm tăng thì gửi phần CỘNG THÊM (máy chủ tự cộng). Nhờ vậy tab khác ghi xen vào giữa
+     lúc đọc và lúc ghi cũng không bị đè mất EXP, xu, rank vừa kiếm. Số giảm (tiêu xu, sang tuần mới về 0) vẫn ghi thẳng giá trị, vì luật cấm số âm. */
   const own=()=>P.own?P.own():!!(P.user&&P.prof), cl=o=>JSON.parse(JSON.stringify(o||{})), eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const ADD=['xp','xu','wxp','wes','rp','rxp','onw','bg','frz'], PVK=()=>'pbg-pv:'+(P.user&&P.user.uid), rdPv=()=>{ try{ return localStorage.getItem(PVK())||''; }catch(e){ return ''; } };
-  let base=null, pv='', syncing=null;
+  let base=null, pv='', syncing=null, dangGhi=0, choSync=false, docLai=false;
   const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   function merge3(b,m,t,top){ const o=cl(t); for(const k of Object.keys(m)){ if(k==='xt'||k==='tt'||eq(m[k],b[k])) continue;
       if(t[k]===undefined||eq(t[k],b[k])) o[k]=cl2(m[k]);
@@ -230,21 +232,33 @@
       else if(isO(m[k])&&isO(t[k])) o[k]=merge3(isO(b[k])?b[k]:{},m[k],t[k],false);
       else o[k]=cl2(m[k]); } return o; }
   const cl2=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
-  function mark(d){ base=cl(d); try{ pv=Date.now()+':'+Math.random().toString(36).slice(2,8); localStorage.setItem(PVK(),pv); }catch(e){} }
-  function syncProg(){ if(syncing) return syncing; if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
+  function mark(){ try{ pv=Date.now()+':'+Math.random().toString(36).slice(2,8); localStorage.setItem(PVK(),pv); }catch(e){} }
+  /* những mục cần ghi, so với bản máy chủ gần nhất */
+  function phanDoi(d,b,xu0){ const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue, o={}; for(const k of Object.keys(d)){ const v=d[k]; if(v===undefined) continue;
+      if(k==='xt'){ o.xt=v; continue; }
+      const c=k==='xu'?xu0:b[k]; if(k!=='xu'||xu0!=null){ if(eq(v,c)) continue; }
+      o[k]=FV&&FV.increment&&ADD.indexOf(k)>=0&&typeof v==='number'&&typeof c==='number'&&v>c?FV.increment(v-c):v; } return o; }
+  /* máy chủ từ chối một lần ghi: trả base về như chưa ghi, để lần lưu sau gửi lại đúng phần đó */
+  function traLai(cu,moi){ if(!base) return; for(const k of Object.keys(moi)){ if(eq(moi[k],cu[k])) continue; if(ADD.indexOf(k)>=0&&typeof base[k]==='number'&&typeof moi[k]==='number') base[k]-=moi[k]-(cu[k]||0); else if(eq(base[k],moi[k])){ if(cu[k]===undefined) delete base[k]; else base[k]=cl2(cu[k]); } } }
+  const ghiXong=()=>{ dangGhi--; if(!dangGhi&&choSync){ choSync=false; syncProg(); } };
+  function syncProg(){ if(syncing){ docLai=true; return syncing; }   /* tab khác vừa lưu trong lúc đang đọc: bản đang đọc có thể đã cũ, đọc thêm một lượt */
+    if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
+    if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
     return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
         const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
-      .then(x=>{ syncing=null; if(x) save(); },e=>{ syncing=null; }); }
+      .then(x=>{ syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ syncing=null; docLai=false; }); }
   addEventListener('storage',e=>{ try{ if(e.key&&P.user&&e.key===PVK()&&own()&&base) setTimeout(syncProg,300); }catch(x){} });
   function wake(away){ if(!base||!own()) return; if(rdPv()!==pv||away>5*60e3) syncProg(); }
   function save(){ if(!own()||!P.db||syncing) return; if(base&&rdPv()!==pv){ syncProg(); return; }   // đang đồng bộ: xong sẽ tự lưu phần chưa lưu
-    try{ const g=G(); if(srvXu==null) srvXu=g.xu;
+    try{ const g=G(), xuGoc=srvXu; if(srvXu==null) srvXu=g.xu;
     const d=Object.assign({},g); delete d.xt; delete d.tt; let more=0;
     if(d.xu>srvXu){ const wait=XT_MS-(Date.now()-lastXt());
       if(wait>0){ d.xu=srvXu; more=wait; }
       else { d.xu=Math.min(d.xu,srvXu+XU_STEP); if(d.xu<g.xu) more=XT_MS; const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue; if(FV&&FV.serverTimestamp) d.xt=FV.serverTimestamp(); try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(e){} } }
     const prev=srvXu, uid0=P.user.uid, d0=cl(Object.assign({},d,{xt:undefined})); srvXu=d.xu;
-    P.db.collection('users').doc(P.user.uid).set({prog:d},{merge:true}).then(()=>{ xuTry=0; if(P.user&&P.user.uid===uid0) mark(d0); }).catch(e=>{ srvXu=prev; if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } });
+    const cu=base, gui=cu?phanDoi(d,cu,xuGoc):d;
+    if(Object.keys(gui).length){ const w=P.db.collection('users').doc(P.user.uid).set({prog:gui},{merge:true}); if(cu) base=cl(d0); dangGhi++;   // tính là đã gửi ngay lúc này, để lượt lưu kế tiếp không cộng trùng
+      w.then(()=>{ xuTry=0; if(P.user&&P.user.uid===uid0){ if(!base) base=cl(d0); if(rdPv()!==pv) choSync=true; mark(); } ghiXong(); }).catch(e=>{ srvXu=prev; if(cu&&P.user&&P.user.uid===uid0) traLai(cu,d0); ghiXong(); if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } }); }
     if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){} }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
   function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }

@@ -63,11 +63,25 @@ body.chess .tb-top .code,body.chess #tb-code{color:#cdbf9a}
   .chright{grid-area:right;flex:none;width:auto;min-height:0}
   .chmoves{flex:1 1 120px;min-height:90px;height:auto}
 }
-@media (max-width:860px){
-  .chv{flex-direction:column;align-items:center;padding:6px 8px 20px;gap:10px}
-  .chleft{width:100%;flex:none}
-  .chright{flex:none;width:100%;max-width:640px}
-  .chmoves{height:130px}
+/* Điện thoại cầm NGANG: giữ 2 cột, bàn cờ co theo chiều cao còn lại */
+@media (max-width:900px) and (orientation:landscape){
+  .chv{flex-direction:row;align-items:stretch;justify-content:center;gap:10px;padding:4px 8px;
+       max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .chleft{width:auto;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  .chboardwrap{max-width:min(100%,calc(var(--tbh,100dvh) - 78px));margin:0 auto}
+  .chright{flex:1 1 240px;width:auto;max-width:330px;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .chcap{display:none} .chmoves{flex:1 1 50px;min-height:46px;height:auto;overflow:auto}
+}
+@media (max-width:860px) and (orientation:portrait){
+  /* Điện thoại: khu chơi vừa đúng chỗ còn lại (--tbh do core/table.js đo),
+     bàn cờ giữ nguyên, cột thông tin tự co và cuộn BÊN TRONG — cả trang không phải cuộn. */
+  .chv{flex-direction:column;align-items:center;padding:6px 8px 8px;gap:8px;
+       max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .chleft{width:100%;flex:0 0 auto;min-height:0}
+  .chright{flex:1 1 auto;width:100%;max-width:640px;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  /* nút thao tác lên trước, danh sách nước đi dài thì cuộn ở dưới */
+  .chnote{order:1} .chstat{order:2} .chbtns{order:3} .chmoves{order:4}
+  .chmoves{height:auto;flex:1 1 60px;min-height:56px;overflow:auto}
   .chcap{display:none}
 }
 
