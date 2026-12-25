@@ -127,7 +127,7 @@ body>canvas{position:fixed;inset:0}
 .abm{margin-bottom:12px;font:700 17px/1.35 var(--chu)}.abm small{font-weight:700;font-size:14px;color:#5f7560}
 .abx>div:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;padding-bottom:4px}.abx>div:last-child:not(.cgrid)>button{min-width:118px}
 .abx button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0;padding:8px 18px;border-radius:16px;font-size:16px;line-height:1.2;background:linear-gradient(#6cc94b,#43a02c);color:#fff;box-shadow:0 4px 0 #2c7a1c}.abx button:hover:not(:disabled){background:linear-gradient(#7ad659,#4bad33)}
-.abx button:not(:first-child):last-child:not([data-c]){background:#eef2e6;color:var(--muc);box-shadow:0 4px 0 #c3cfb0}
+.abx button:not(:first-child):last-child:not([data-c]):not(.chon){background:#eef2e6;color:var(--muc);box-shadow:0 4px 0 #c3cfb0}
 .abx button i{font-style:normal;opacity:.92}.abx button small{display:block;font-size:12px;font-weight:700;opacity:.85}.abx button.off{background:#e4e9da;color:#7c8a74;box-shadow:0 4px 0 #c6d0b5;flex-direction:column;gap:0}
 .abx .bi{display:inline-grid;width:52px;height:36px;margin:0;filter:none}.abx .bi img,.abx .bi svg{width:52px;height:36px;object-fit:cover}.abx .bi svg{object-fit:contain}
 /* hộp chọn: các ô bằng nhau, hình trên chữ dưới, nút Hủy riêng một hàng */
@@ -263,7 +263,7 @@ body>canvas{position:fixed;inset:0}
 @media(min-height:481px),(orientation:portrait){#hand.pk .cd{margin:0 calc(4px*var(--k))}}
 
 /* các nút khác: màu đất nung ấm, ấn thì lún xuống */
-#tMore,#undoBtn,#hand .hh button,#mvBar button.x,.abx button.huy,.abx button:not(:first-child):last-child:not([data-c]){background:linear-gradient(#ffdc9f,#f1ab55)!important;color:#4a2608!important;box-shadow:0 calc(4px*var(--k)) 0 #8a4d17,0 calc(6px*var(--k)) calc(7px*var(--k)) rgba(14,28,8,.3)!important}#tMore i{background:#4a2608}
+#tMore,#undoBtn,#hand .hh button,#mvBar button.x,.abx button.huy,.abx button:not(:first-child):last-child:not([data-c]):not(.chon){background:linear-gradient(#ffdc9f,#f1ab55)!important;color:#4a2608!important;box-shadow:0 calc(4px*var(--k)) 0 #8a4d17,0 calc(6px*var(--k)) calc(7px*var(--k)) rgba(14,28,8,.3)!important}#tMore i{background:#4a2608}
 #mvBar button.s{box-shadow:0 calc(4px*var(--k)) 0 #2c7a1c}
 #tMore,#undoBtn,#hand .hh button,#mvBar button,.abx button{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #tMore:active,#undoBtn:active,#hand .hh button:active,#mvBar button:active:not(:disabled),.abx button:active:not(:disabled){transform:translateY(calc(3px*var(--k)));box-shadow:0 1px 0 #6b3a10!important;transition-duration:.05s}#mvBar button.s:active,.abx button[data-c]:active,.abx button[data-ask]:active{box-shadow:0 1px 0 #2c7a1c!important}
