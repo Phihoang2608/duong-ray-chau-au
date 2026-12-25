@@ -225,7 +225,14 @@
   const ADD=['xp','xu','wxp','wes','rp','rxp','onw','bg','frz'], PVK=()=>'pbg-pv:'+(P.user&&P.user.uid), rdPv=()=>{ try{ return localStorage.getItem(PVK())||''; }catch(e){ return ''; } };
   let base=null, pv='', syncing=null, dangGhi=0, choSync=false, docLai=false;
   const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  /* Pet: mọi ô chỉ tăng nên gộp = lấy số lớn hơn từng ô, hợp danh sách, chuỗi có mốc giờ đứng đầu thì lấy chuỗi lớn hơn */
+  function petJoin(a,b){ if(a==null) return cl2(b); if(b==null) return cl2(a);
+    if(typeof a==='number'&&typeof b==='number') return Math.max(a,b); if(typeof a==='string'&&typeof b==='string') return a>b?a:b;
+    if(Array.isArray(a)&&Array.isArray(b)) return [...new Set(a.concat(b))].sort().reverse().slice(0,30);
+    if(isO(a)&&isO(b)){ const o=cl(a); for(const k of Object.keys(b)) o[k]=petJoin(a[k],b[k]); return o; } return cl2(b); }
+  P.petJoin=petJoin;
   function merge3(b,m,t,top){ const o=cl(t); for(const k of Object.keys(m)){ if(k==='xt'||k==='tt'||eq(m[k],b[k])) continue;
+      if(top&&k==='pet'){ o[k]=petJoin(t[k],m[k]); continue; }
       if(t[k]===undefined||eq(t[k],b[k])) o[k]=cl2(m[k]);
       else if(typeof m[k]==='number'&&typeof t[k]==='number'&&(!top||ADD.indexOf(k)>=0)&&typeof (b[k]||0)==='number') o[k]=top?Math.max(0,t[k]+m[k]-(b[k]||0)):Math.max(t[k],m[k]);
       else if(Array.isArray(m[k])&&Array.isArray(t[k])) o[k]=t[k].concat(m[k].filter(x=>!t[k].some(y=>eq(x,y))));
@@ -251,7 +258,7 @@
   function wake(away){ if(!base||!own()) return; if(rdPv()!==pv||away>5*60e3) syncProg(); }
   function save(){ if(!own()||!P.db||syncing) return; if(base&&rdPv()!==pv){ syncProg(); return; }   // đang đồng bộ: xong sẽ tự lưu phần chưa lưu
     try{ const g=G(), xuGoc=srvXu; if(srvXu==null) srvXu=g.xu;
-    const d=Object.assign({},g); delete d.xt; delete d.tt; let more=0;
+    const d=Object.assign({},g); delete d.xt; delete d.tt; delete d.pet; let more=0;   // Pet có đường ghi riêng (core/pet.js): bản cũ trên máy này không được đè Pet của máy khác
     if(d.xu>srvXu){ const wait=XT_MS-(Date.now()-lastXt());
       if(wait>0){ d.xu=srvXu; more=wait; }
       else { d.xu=Math.min(d.xu,srvXu+XU_STEP); if(d.xu<g.xu) more=XT_MS; const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue; if(FV&&FV.serverTimestamp) d.xt=FV.serverTimestamp(); try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(e){} } }
@@ -761,9 +768,11 @@
   const MISS_W=[['w_p15','Chơi 15 ván','play',15,150,60,25],['w_w7','Thắng 7 ván','win',7,200,80,30],['w_o6','Chơi 6 ván online với người thật','onl',6,200,80,30],
     ['w_g4','Thử 4 game khác nhau','gms',4,150,60,25],['w_d5','Chơi 5 ngày trong tuần','days',5,250,100,40]];
   const W_BONUS=[300,150,60];                     // EXP, xu, tinh túy khi xong cả 5 nhiệm vụ tuần
+  /* Ngày/tuần mới phải ghi số 0 rõ ràng cho từng ô: web lưu bằng set(merge) nên ô nào không nhắc tới thì số hôm trước còn nguyên trên máy chủ. */
+  const m0=L=>{ const c={}; L.forEach(m=>c[m[0]]=0); return c; }, p0=()=>({play:0,win:0,onl:0,onw:0,long:0,gms:0});
   function mState(){ const g=G(), t=today(), w=weekId();
-    if(!g.mq||g.mq.d!==t) g.mq={d:t,p:{},c:{},gs:[]};
-    if(!g.mw||g.mw.w!==w) g.mw={w:w,p:{},c:{},gs:[],ds:[],b:0};
+    if(!g.mq||g.mq.d!==t) g.mq={d:t,p:p0(),c:m0(MISS_D),gs:[]};
+    if(!g.mw||g.mw.w!==w) g.mw={w:w,p:Object.assign(p0(),{days:0}),c:m0(MISS_W),gs:[],ds:[],b:0};
     return g; }
   function dailyPick(){ const g=G(), sd=((P.user&&P.user.uid)||'x')+today(); let h=0; for(let i=0;i<sd.length;i++) h=(h*31+sd.charCodeAt(i))>>>0;
     const idx=[]; let k=h; while(idx.length<3){ const j=k%MISS_D.length; if(idx.indexOf(j)<0) idx.push(j); k=Math.floor(k/7)+13+idx.length; } return idx; }
@@ -1336,7 +1345,7 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
+  P.prog={ save, wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 
   /* ===== PBG.pc: danh tính người chơi dùng chung (avatar tài khoản + huy hiệu Rank) cho mọi game =====
