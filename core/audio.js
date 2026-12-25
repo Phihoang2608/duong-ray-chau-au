@@ -265,7 +265,7 @@ const LIB=(()=>{
     'co-ty-phu':{shuffle:['dice-roll'],coin:['coin-drop']}
   };
   /* tiếng nạp sẵn để gọi thẳng bằng SFX.sig (lúc đổ xúc xắc cá ngựa...) */
-  var PRE={'ca-ngua':['dice-cup'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge'],'dao-khai-hoang':['dice-roll','trade','dao-robber','dao-laugh','dao-build'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
+  var PRE={'ca-ngua':['dice-cup','ngua-buoc','ngua-hi','ngua-da','ngua-chuong','ngua-thang'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge'],'dao-khai-hoang':['dice-roll','trade','dao-robber','dao-laugh','dao-build'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
   var mo=M[gid]||{}, co=C[gid]||{}, pre=PRE[gid]||[];
   var files={}; var add=function(a){a.forEach(function(f){files[f]=1;});};
   Object.keys(mo).forEach(function(k){add(mo[k]);});
