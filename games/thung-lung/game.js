@@ -1,4 +1,4 @@
-/* ===================== THUNG LŨNG HÒA SẮC: LUẬT CHƠI + MÁY (bản 3, luật riêng của 1 Ván Board Game) =====================
+/* ===================== THUNG LŨNG HÒA SẮC: LUẬT CHƠI + MÁY (bản 4, luật riêng của 1 Ván Board Game) =====================
    Mỗi người dựng một thung lũng 24 ô. Ván dài đúng 12 lượt, chia 4 mùa. Mỗi lượt vớt 1 bè (3 mảnh đất) và đặt hết,
    được nhận 1 thẻ thú và mời thú về ở. Bè trôi cuối dòng gom giọt sương; sương dùng để đổi mảnh đất hoặc đổi hàng thẻ.
    Trạng thái S là JSON thuần. File này không đụng tới giao diện. */
@@ -37,6 +37,21 @@ const TL_ANIMALS=[
  {k:'cho',name:'Chó',on:'r',near:['t1','g1'],s:[4,9,15]},
  {k:'cao',name:'Cáo',on:'r',near:['y1','t1'],s:[4,9,15]}];
 TL_ANIMALS.forEach((a,i)=>{ a.id=i; });
+/* linh thú (theo truyện dân gian Việt Nam): đủ 1 đàn thì mời được 1 con, mỗi người 1 con, đứng trên ô đúng loại cảnh.
+   Mỗi con tính điểm một kiểu, chấm khi hết ván. Trên bàn, linh thú số i được ghi là 100+i. */
+const TL_LINH=[
+ {k:'rong',name:'Rồng Mưa',on:'b',d:'2 điểm cho mỗi ô Nước kề Ruộng'},
+ {k:'nghe',name:'Nghê Đá',on:'r',d:'3 điểm cho mỗi Nhà, kể cả nhà Nghê đứng'},
+ {k:'ruavang',name:'Rùa Vàng',on:'b',d:'3 điểm cho mỗi loại cảnh khác nhau kề Rùa Vàng'},
+ {k:'lac',name:'Chim Lạc',on:'g2',d:'5 điểm cho mỗi Núi, Cây hoặc Ruộng cao 3'},
+ {k:'phuong',name:'Phượng Hoàng',on:'t2',d:'2 điểm cho mỗi loài thú khác nhau đã về ở'},
+ {k:'chep',name:'Cá Chép',on:'b',d:'3 điểm cho mỗi ô Nước Cá Chép bơi được tính từ đầu nguồn'},
+ {k:'coc',name:'Cóc Tía',on:'y1',d:'3 điểm cho mỗi giọt sương bạn còn giữ'},
+ {k:'thongoc',name:'Thỏ Ngọc',on:'t1',d:'3 điểm cho mỗi ô kề có thú ở'},
+ {k:'lan',name:'Kỳ Lân',on:'g1',d:'4 điểm cho mỗi thẻ thú đã đủ đàn'},
+ {k:'trauvang',name:'Trâu Vàng',on:'y1',d:'2 điểm cho mỗi Ruộng'}];
+TL_LINH.forEach((a,i)=>{ a.id=i; });
+const tlCon=a=>a>=100?TL_LINH[a-100]:TL_ANIMALS[a];
 const TL_MUA=['Xuân','Hạ','Thu','Đông'];
 /* thẻ mùa (Phần 2): mỗi mùa lật sẵn 1 trong 3 thẻ, chấm điểm khi hết mùa đó */
 const TL_SEASONS=[
@@ -87,7 +102,7 @@ const TL=(()=>{
   const kindsAround=(P,k)=>{ const s=new Set(); NB[k].forEach(x=>{ const c=code(P.board[x]); if(c&&c[0]!=='n') s.add(c[0]); }); return s; };
   /* ---- tính điểm. cells: điểm từng ô để giao diện chỉ rõ điểm từ đâu ---- */
   const TREE=[0,1,3,6], HOUSE=[0,0,2,4,7];
-  function score(P){ const o={suoi:0,rung:0,nui:0,ruong:0,nha:0,vat:0,mua:0,suong:0}, B=P.board;
+  function score(P){ const o={suoi:0,rung:0,nui:0,ruong:0,nha:0,vat:0,linh:0,mua:0,suong:0}, B=P.board;
     KEYS.forEach(k=>{ const cd=code(B[k]); if(!cd) return;
       if(cd[0]==='t') o.rung+=TREE[+cd[1]]+(NB[k].some(x=>code(B[x])==='b')?1:0);
       else if(cd==='r'){ const s=kindsAround(P,k); s.delete('r'); o.nha+=HOUSE[s.size]; }
@@ -95,8 +110,28 @@ const TL=(()=>{
     groups(P,'g').forEach(g=>{ if(g.length>=2) o.nui+=g.length*Math.max(...g.map(k=>+code(B[k])[1])); });
     groups(P,'b').forEach(g=>{ if(g.includes(SRC)){ o.suoi+=2*g.length; if(g.includes(MOUTH)) o.suoi+=5; } });
     P.hand.concat(P.done).forEach(h=>{ if(h.n>0) o.vat+=A[h.id].s[h.n-1]; });
+    o.linh=linhScore(P,P.linh);
     o.mua=(P.mua||[]).reduce((a,b)=>a+(b||0),0); o.suong=P.dew||0;
-    o.total=o.suoi+o.rung+o.nui+o.ruong+o.nha+o.vat+o.mua+o.suong; return o; }
+    o.total=o.suoi+o.rung+o.nui+o.ruong+o.nha+o.vat+o.linh+o.mua+o.suong; return o; }
+  /* điểm riêng của từng linh thú, w = {id,hex} */
+  function linhScore(P,w){ if(!w) return 0; const B=P.board, C=k=>code(B[k])||'', n=f=>KEYS.filter(f).length, near=(k,ch)=>NB[k].some(x=>C(x)[0]===ch);
+    switch(TL_LINH[w.id].k){
+      case 'rong': return 2*n(k=>C(k)==='b'&&near(k,'y'));
+      case 'nghe': return 3*n(k=>C(k)==='r');
+      case 'ruavang': return 3*kindsAround(P,w.hex).size;
+      case 'lac': return 5*n(k=>C(k)[1]==='3');
+      case 'phuong': return 2*new Set(KEYS.map(k=>B[k].a).filter(a=>a!=null&&a<100)).size;
+      case 'chep': return 3*boi(P,w.hex);
+      case 'coc': return 3*(P.dew||0);
+      case 'thongoc': return 3*NB[w.hex].filter(x=>B[x].a!=null).length;
+      case 'lan': return 4*P.done.length;
+      case 'trauvang': return 2*n(k=>C(k)[0]==='y'); }
+    return 0; }
+  /* số ô nước phải bơi qua (đường ngắn nhất) từ đầu nguồn tới ô k, không nối thì 0 */
+  function boi(P,k){ if(code(P.board[SRC])!=='b') return 0; const D={[SRC]:0}, q=[SRC]; while(q.length){ const x=q.shift(); if(x===k) return D[x]; NB[x].forEach(y=>{ if(!(y in D)&&code(P.board[y])==='b'){ D[y]=D[x]+1; q.push(y); } }); } return 0; }
+  const linhSpots=(P,id)=>KEYS.filter(k=>P.board[k].a==null&&fits(code(P.board[k]),TL_LINH[id].on));
+  /* vì sao chưa mời được: '' = được */
+  const linhWhy=(S,P)=>P.linh?'co':!P.done.length?'dan':!S.linh.length?'het':S.took?'':'be';
   function seasonScore(P,id){ const B=P.board, C=k=>code(B[k])||'', n=f=>KEYS.filter(f).length, near=(k,ch)=>NB[k].some(x=>C(x)[0]===ch);
     switch(id){
       case 0: return 2*n(k=>C(k)==='r');
@@ -119,9 +154,9 @@ const TL=(()=>{
     let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'base'; if(!TL_MODES[mode]) mode='base';
     const N=seats.length, bag=[]; TL_COL.forEach(x=>{ for(let i=0;i<TL_BAG.each[x]*N+TL_BAG.base[x];i++) bag.push(x); }); shuffle(bag);
     const ids=A.map(a=>a.id), deck=shuffle(N>2?ids.concat(ids):ids).map(id=>({id}));
-    const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return {board:b,hand:[],done:[],dew:0,mua:[]}; };
-    const S={v:3, opt:Object.assign({},TL_MODES[mode]), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      P:seats.map(mkP), bag, rafts:[], river:[], deck, mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
+    const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return {board:b,hand:[],done:[],dew:0,mua:[],linh:null}; };
+    const S={v:4, opt:Object.assign({},TL_MODES[mode]), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
+      P:seats.map(mkP), bag, rafts:[], river:[], deck, linh:shuffle(TL_LINH.map(a=>a.id)).slice(0,N+2).sort((a,b)=>a-b), mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
     if(S.opt.mua) for(let m=0;m<4;m++) S.mua.push(shuffle(TL_SEASONS.filter(s=>s.m===m).map(s=>s.id))[0]);
     S.first=S.turn=Math.floor(Math.random()*N);
     while(S.rafts.length<RAFTS) S.rafts.push({p:drawN(S,3),d:0}); while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop());
@@ -134,7 +169,7 @@ const TL=(()=>{
   const fx=(S,o)=>{ S.seq++; S.fx=Object.assign({n:S.seq,seat:S.turn},o); };
   const log=(S,x)=>{ S.log.unshift(x); if(S.log.length>40) S.log.length=40; };
   /* lưu để hoàn tác trong lượt (chỉ các bước không lật thông tin mới) */
-  function keep(S,P){ S.hist.push(JSON.stringify([P,S.tray,S.took,S.rafts])); }
+  function keep(S,P){ S.hist.push(JSON.stringify([P,S.tray,S.took,S.rafts,S.linh])); }
   function endTurn(S,t){
     const i=S.rafts.findIndex(r=>!r); if(i>=0){ S.rafts.splice(i,1); S.rafts.unshift({p:drawN(S,3),d:0}); }
     if(i!==RAFTS-1){ const l=S.rafts[RAFTS-1]; l.d=Math.min(3,l.d+1); }          // bè cuối dòng nằm lại: thêm 1 giọt sương
@@ -165,10 +200,12 @@ const TL=(()=>{
         P.hand.push({id:cd.id,n:0}); if(S.deck.length) S.river[j]=S.deck.pop(); else S.river.splice(j,1); S.tookCard=true; S.hist=[]; fx(S,{t:'card',id:cd.id,i:j}); log(S,who+' nhận thẻ '+A[cd.id].name+'.'); return true; }
       case 'swap': { if(!canSwap(S,P)) return false; P.dew--; const old=S.river; S.river=[]; while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop());
         S.deck=shuffle(old).concat(S.deck); while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop()); S.hist=[]; fx(S,{t:'swap'}); log(S,who+' dùng sương đổi hàng thẻ thú.'); return true; }
-      case 'pet': { const h=P.hand[a.h]; if(!h||spotsFor(P,a.h).indexOf(a.hex)<0) return false; keep(S,P); const c=A[h.id];
+      case 'pet': { const h=P.hand[a.h]; if(!S.took||!h||spotsFor(P,a.h).indexOf(a.hex)<0) return false; keep(S,P); const c=A[h.id];
         P.board[a.hex].a=h.id; h.n++; const g=c.s[h.n-1]-(h.n>1?c.s[h.n-2]:0); fx(S,{t:'pet',hex:a.hex,id:h.id,g}); log(S,who+' mời '+c.name+' về ở (+'+g+').');
         if(h.n>=c.s.length){ P.hand.splice(a.h,1); P.done.push(h); } return true; }
-      case 'undo': { if(!S.hist.length) return false; const [p,tr,tk,rf]=JSON.parse(S.hist.pop()); S.P[seat]=p; S.tray=tr; S.took=tk; S.rafts=rf; fx(S,{t:'undo'}); return true; }
+      case 'linh': { const j=S.linh.indexOf(a.id); if(linhWhy(S,P)||j<0||linhSpots(P,a.id).indexOf(a.hex)<0) return false; keep(S,P); S.linh.splice(j,1);
+        P.linh={id:a.id,hex:a.hex}; P.board[a.hex].a=100+a.id; const g=linhScore(P,P.linh); fx(S,{t:'pet',hex:a.hex,id:100+a.id,g}); log(S,who+' mời được linh thú '+TL_LINH[a.id].name+'!'); return true; }
+      case 'undo': { if(!S.hist.length) return false; const [p,tr,tk,rf,ln]=JSON.parse(S.hist.pop()); S.linh=ln; S.P[seat]=p; S.tray=tr; S.took=tk; S.rafts=rf; fx(S,{t:'undo'}); return true; }
       case 'end': if(!S.took||S.tray.length) return false; endTurn(S,t); return true; }
     return false; }
   const whoActs=S=>S.phase==='play'?[S.turn]:[];
@@ -183,7 +220,7 @@ const TL=(()=>{
     KEYS.forEach(k=>{ const s=P.board[k].st, c=codeOf(s); if(!s.length) v+=.7*left; else if(c[0]==='n') v+=1.6*s.length*left; else if(c==='g1') v+=.8*left; });
     if(S.opt.mua) for(let m=season(S.round);m<4;m++) v+=seasonScore(P,S.mua[m])*(m===season(S.round)?.8:.5);
     return v; }
-  const cp=P=>({board:Object.fromEntries(KEYS.map(k=>[k,{st:P.board[k].st.slice(),a:P.board[k].a}])),hand:P.hand.map(h=>({id:h.id,n:h.n})),done:P.done,dew:P.dew,mua:P.mua});
+  const cp=P=>({board:Object.fromEntries(KEYS.map(k=>[k,{st:P.board[k].st.slice(),a:P.board[k].a}])),hand:P.hand.map(h=>({id:h.id,n:h.n})),done:P.done,dew:P.dew,mua:P.mua,linh:P.linh});
   function bestPlace(S,P,tray,w,rnd){ let b=null,bv=-1e9; const seen={}; tray.forEach((c,i)=>{ if(seen[c]) return; seen[c]=1; legal(P,c).forEach(k=>{ const st=P.board[k].st; st.push(c); const v=evalP(S,P,w)+Math.random()*rnd; st.pop(); if(v>bv){ bv=v; b={i,hex:k,v}; } }); }); return b; }
   function botAction(S,seat,t){ if(S.phase!=='play'||S.turn!==seat) return null; const P=S.P[seat], lvl=S.seats[seat].lvl||'med', w=lvl==='easy'?.3:lvl==='hard'?1:.8, rnd=lvl==='easy'?6:lvl==='hard'?.05:2;
     if(!S.took){ let bi=-1,bv=-1e9; S.rafts.forEach((r,i)=>{ if(!r) return; const Q=cp(P), tr=r.p.slice(); let v=evalP(S,Q,w); while(tr.length){ const b=bestPlace(S,Q,tr,w,0); if(!b) break; Q.board[b.hex].st.push(tr[b.i]); tr.splice(b.i,1); v=b.v; } v+=r.d*1.5+Math.random()*rnd; if(v>bv){ bv=v; bi=i; } }); return bi<0?null:{t:'take',slot:bi}; }
@@ -191,8 +228,9 @@ const TL=(()=>{
       if(P.dew>0){ for(const c of ['v','b','g','y','n','r']) if(c!==S.tray[0]&&legal(P,c).length) return {t:'dew',i:0,c}; } return {t:'drop',force:1}; }
     /* thả thú: chọn ô ít làm mất tiềm năng nhất */
     { let ba=null,bv=-1e9; const last=S.round>=ROUNDS; P.hand.forEach((h,hi)=>spotsFor(P,hi).forEach(k=>{ const Q=cp(P); Q.board[k].a=h.id; Q.hand[hi].n++; const v=evalP(S,Q,w)+(lvl==='easy'?Math.random()*3:0); if(v>bv){ bv=v; ba={t:'pet',h:hi,hex:k}; } })); if(ba&&(last||bv>evalP(S,P,w)-1.2||lvl==='easy')) return ba; }
+    if(!linhWhy(S,P)){ let ba=null,bv=lvl==='easy'?1:S.round>=ROUNDS?.5:9-6*S.round/ROUNDS; const v0=evalP(S,P,w); S.linh.forEach(id=>linhSpots(P,id).forEach(k=>{ const Q=cp(P); Q.board[k].a=100+id; Q.linh={id,hex:k}; const v=evalP(S,Q,w)-v0+Math.random()*(lvl==='easy'?6:.2); if(v>bv){ bv=v; ba={t:'linh',id,hex:k}; } })); if(ba) return ba; }
     if(canCard(S,P)&&S.round<ROUNDS){ let bi=-1,bv=0; S.river.forEach((cd,i)=>{ if(P.hand.some(h=>h.id===cd.id)) return; const Q=cp(P); Q.hand.push({id:cd.id,n:0}); const v=evalP(S,Q,1)-evalP(S,P,1)+Math.random()*(lvl==='easy'?4:.3); if(v>bv){ bv=v; bi=i; } }); const thr=S.round>9&&lvl!=='easy'?2.5:.4; if(bi>=0&&bv>thr) return {t:'card',i:bi}; }
     return {t:'end'}; }
   function timeoutAction(S,seat,t){ return botAction(S,seat,t)||{t:'end'}; }
-  return {KEYS,NB,NN,OFF,SRC,MOUTH,ROUNDS,PER,HAND,MARKET,DEWMAX,code,codeOf,stackOK,canPlace,legal,fits,spotOK,spotsFor,why,score,seasonScore,groups,kindsAround,season,pets,newGame,apply,whoActs,tick,botAction,timeoutAction,canCard,canSwap,canDew};
+  return {KEYS,NB,NN,OFF,SRC,MOUTH,ROUNDS,PER,HAND,MARKET,DEWMAX,code,codeOf,stackOK,canPlace,legal,fits,spotOK,spotsFor,why,score,linhScore,linhSpots,linhWhy,boi,seasonScore,groups,kindsAround,season,pets,newGame,apply,whoActs,tick,botAction,timeoutAction,canCard,canSwap,canDew};
 })();

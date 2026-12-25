@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Xem thử giao diện Thung Lũng Hòa Sắc</title>
 <!-- Trang nội bộ để chụp ảnh và soát bố cục, không nối mạng, không tài khoản.
-     ?khung=360x640,740x360  mở nhiều khung;  ?n=3&mode=full&buoc=60&cho=dat|vot|the|het|bot&hat=7  dựng sẵn một thế cờ -->
+     ?khung=360x640,740x360  mở nhiều khung;  ?n=3&mode=full&buoc=60&cho=dat|vot|the|linh|het|bot&hat=7  dựng sẵn một thế cờ -->
 <base href="../../games/thung-lung/"><link rel="stylesheet" href="style.css"><style>body{margin:0}.gia{height:var(--nv-h);box-sizing:border-box;background:#fff;border-bottom:1px solid #dfe6f1;display:flex;align-items:center;justify-content:center;font:700 17px "Times New Roman"}#soat{position:fixed;left:0;bottom:0;z-index:99;font:12px monospace;background:#fff;color:#900}</style></head><body class="ingame">
 <script>
 const Q=new URLSearchParams(location.search), khung=Q.get('khung');
@@ -14,7 +14,7 @@ else { document.documentElement.style.setProperty('--nv-h',(Q.get('dau')||(inner
   (async()=>{ for(const u of ['game.js','art.js','ui.js']) await tai(u);
     const ten=['Phi','Lan','Minh Anh Nguyễn','Tú'], mau=['#e2523a','#2f9be6','#8e5bd0','#e0a21a'], n=+Q.get('n')||3, ME=+(Q.get('me')||0), cho=Q.get('cho')||'dat';
     let S=TL.newGame(ten.slice(0,n).map((name,i)=>({name,bot:i!==ME,lvl:'hard',color:mau[i]})),0); const buoc=+(Q.get('buoc')||60);
-    const dung=()=>cho==='het'?false:S.turn===ME&&(cho==='dat'?S.tray.length===2:cho==='vot'?!S.took:cho==='the'?S.took&&!S.tray.length:false)||(cho==='bot'&&S.turn!==ME);
+    const dung=()=>cho==='het'?false:S.turn===ME&&(cho==='dat'?S.tray.length===2:cho==='vot'?!S.took:cho==='linh'?S.took&&!S.tray.length&&!TL.linhWhy(S,S.P[ME]):cho==='the'?S.took&&!S.tray.length:false)||(cho==='bot'&&S.turn!==ME);
     for(let i=0;i<4000&&S.phase==='play';i++){ if(i>=buoc&&dung()) break; TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); }
     const api={me:()=>ME,mode:()=>'host',esc:x=>String(x).replace(/</g,'&lt;'),toast:t=>{ console.log('toast',t); },rematch(){ location.reload(); },act:a=>{ if(TL.apply(S,S.turn,a,0)) TLUI.render(S,ME,api); may(); }};
     let t=0; function may(){ clearTimeout(t); if(S.phase==='play'&&S.turn!==ME&&Q.get('dung')!=='1') t=setTimeout(()=>{ TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); TLUI.render(S,ME,api); may(); },500); }

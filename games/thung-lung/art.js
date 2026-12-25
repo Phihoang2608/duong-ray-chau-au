@@ -1,7 +1,7 @@
 /* ===================== THUNG LŨNG HÒA SẮC: HÌNH (đồ chơi 3D dựng sẵn thành ảnh, xem tools/thung-lung) =====================
    Mọi ảnh dựng cùng một góc máy nên chỉ cần đặt đúng chỗ là khớp. Đơn vị: 1 = bán kính ô. */
 const TLART=(()=>{
-  const DIR='assets/do-choi/', V='?v=1', SE=Math.sin(55*Math.PI/180), CE=Math.cos(55*Math.PI/180);
+  const DIR='assets/do-choi/', V='?v=2', SE=Math.sin(55*Math.PI/180), CE=Math.cos(55*Math.PI/180);
   const BW=9.5, BH=11.2, BCY=5.65, SW=2.4, SH=3.2, SB=.95, TH=.3;
   const src=n=>DIR+n+'.webp'+V, img=(n,c,a)=>`<img class="${c||''}" src="${src(n)}" alt="${a||''}" draggable="false">`;
   const pc=x=>(100*x).toFixed(3)+'%';
@@ -19,6 +19,8 @@ const TLART=(()=>{
     return `<${tag} class="hc k-${a.on[0]} ${o.cls||''}" ${o.attr||''} ${tag==='button'?`type="button" aria-label="${lb}"`:''}><span class="hb"><span class="ha">${img('the-'+a.k,'',a.name)}</span><span class="hn">${a.name}</span>
       <span class="hr"><span class="on">${icon(a.on)}</span><i>+</i><span class="nr n${a.near.length}">${a.near.map(icon).join('')}</span></span>
       <span class="hp">${a.s.map((v,i)=>`<b class="${i<n?'on':''}">${v}</b>`).join('')}</span></span></${tag}>`; }
+  /* ---- linh thú: khung vàng, ô đứng + cách tính điểm bằng chữ ---- */
+  const linh=(id,right,cls)=>{ const a=TL_LINH[id]; return `<li class="lt ${cls||''}"><span class="lp k-${a.on[0]}">${img('the-'+a.k,'',a.name)}</span><span class="lx"><b>${a.name}</b><span class="lo">${icon(a.on)}<em>Đứng trên ${tlCodeName(a.on)}${/2/.test(a.on)?' trở lên':''}</em></span><span class="ld">${a.d}.</span></span><span class="lr">${right||''}</span></li>`; };
   const raft=r=>`<span class="rf">${img('be','rb')}${r.p.map((t,i)=>tok(t,'p'+i)).join('')}</span>`;
   const drop='<svg class="dr" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.5C6 8 2.5 11.5 2.5 15.500a7.5 7.5 0 0 0 15 0C17.5 11.5 14 8 10 1.500Z" fill="#37a8f0" stroke="#14609c" stroke-width="1.6"/><path d="M6.2 15.500a3.8 3.8 0 0 0 2.6 3.6" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
   /* ---- bàn chơi: khung dựng một lần, sau đó chỉ đổi ảnh ô nào thay đổi ---- */
@@ -30,9 +32,9 @@ const TLART=(()=>{
       if(!small) hi+=`<button type="button" class="ht" data-hex="${k}" aria-label="Ô ${k}" style="left:${pc(x/BW)};top:${pc(y/BH)}"></button>`; });
     host.innerHTML=g.join('')+lo+mi+hi; ord.forEach(k=>{ C[k]={c:host.querySelector(`[data-c="${k}"]`),l:host.querySelector(`[data-l="${k}"]`),h:host.querySelector(`[data-hex="${k}"]`),s:'',on:null}; });
     return { sync(P,hl,fresh){ TL.KEYS.forEach(k=>{ const q=C[k], c=P.board[k], sg=c.st.join('')+'|'+c.a;
-        if(q.s!==sg){ q.s=sg; const n=stackImg(c), up=(c.st.length*TH*CE/SH*100).toFixed(2); q.c.innerHTML=(n?img(n,'sk'+(fresh===k&&c.a==null?' pop':'')):'')+(c.a!=null?`<img class="an${fresh===k?' pop':''}" style="bottom:${up}%" src="${src('t-'+TL_ANIMALS[c.a].k)}" alt="${TL_ANIMALS[c.a].name}" draggable="false">`:'');
-          if(q.h){ q.h.style.marginTop=(-c.st.length*.55)+'%'; q.h.setAttribute('aria-label',(c.st.length?tlCodeName(TL.codeOf(c.st)):'Ô trống')+(c.a!=null?', có '+TL_ANIMALS[c.a].name:'')); } }
+        if(q.s!==sg){ q.s=sg; const n=stackImg(c), up=(c.st.length*TH*CE/SH*100).toFixed(2); q.c.innerHTML=(n?img(n,'sk'+(fresh===k&&c.a==null?' pop':'')):'')+(c.a!=null?`<img class="an${c.a>=100?' lt':''}${fresh===k?' pop':''}" style="bottom:${up}%" src="${src('t-'+tlCon(c.a).k)}" alt="${tlCon(c.a).name}" draggable="false">`:'');
+          if(q.h){ q.h.style.marginTop=(-c.st.length*.55)+'%'; q.h.setAttribute('aria-label',(c.st.length?tlCodeName(TL.codeOf(c.st)):'Ô trống')+(c.a!=null?', có '+tlCon(c.a).name:'')); } }
         const on=!!(hl&&hl[k]); if(q.on!==on){ q.on=on; q.l.className='hl'+(on?' on':''); if(q.h) q.h.classList.toggle('on',on); } }); },
       cell:k=>C[k]&&C[k].c }; }
-  return {src,img,tok,icon,card,raft,drop,board,BW,BH};
+  return {src,img,tok,icon,card,linh,raft,drop,board,BW,BH};
 })();
