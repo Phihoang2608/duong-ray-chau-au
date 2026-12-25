@@ -97,7 +97,7 @@ button.hc{ cursor:pointer; }
 /* điện thoại ngang và cửa sổ vừa: bè trái, bàn giữa, thẻ + nút bên phải */
 @media (max-width:900px) and (orientation:landscape){
   .thl{ gap:5px; padding-top:4px; padding-bottom:max(4px,env(safe-area-inset-bottom)); grid-template-columns:86px minmax(0,1fr) minmax(300px,43vw); grid-template-rows:30px minmax(0,1fr) auto; grid-template-areas:"raft bar bar" "raft bd cards" "raft bd act"; }
-  .z-tabs .lb{ height:26px; font-size:14px; } .z-raft h4{ display:none; } .z-raft{ padding:3px; border-radius:14px; border-width:2px; }
+  .z-raft h4{ display:none; } .z-raft{ padding:3px; border-radius:14px; border-width:2px; }
   .ss,.pl{ font-size:13px; padding:0 7px; border-radius:10px; gap:5px; } .ss b{ font-size:14px; } .pl b{ font-size:15px; min-width:22px; } .pl{ flex-basis:120px; }
   .hint{ font-size:14px; height:18px; line-height:18px; } .z-act{ padding:3px 5px 5px; border-radius:13px; gap:2px; } .z-act .row{ height:46px; gap:4px; } .tr{ width:38px; height:44px; border-radius:10px; } .tray{ gap:3px; } .tray.dk .tr{ width:34px; } .bts{ gap:4px; } .tb{ font-size:15px; padding:0 7px; border-radius:10px; } .tb.ic2{ padding:0 6px; } .tb.dewb{ min-width:42px; padding:0 4px; }
 }
@@ -115,11 +115,11 @@ button.hc{ cursor:pointer; }
 /* màn nhỏ: thẻ chia 2 ngăn */
 @media (max-width:900px){
   .z-cards{ grid-template-rows:30px minmax(0,1fr); gap:0; } .z-tabs{ display:flex; gap:4px; } .z-mk h4,.z-hd h4{ display:none; }
-  .z-tabs .lb{ flex:.8 1 0; min-width:0; height:30px; border-radius:12px 12px 0 0; border-bottom:0; padding:0 3px; } .hh{ display:none; } .ll{ grid-template-columns:1fr; gap:6px; } .lp{ width:66px; height:66px; } .lx{ font-size:15px; } .lx>b{ font-size:17px; } .lr{ font-size:14px; max-width:78px; }
+  .z-tabs .lb{ flex:.8 1 0; min-width:0; height:auto; border-radius:12px 12px 0 0; border-bottom:0; padding:0 3px; } .hh{ display:none; } .ll{ grid-template-columns:1fr; gap:6px; } .lp{ width:66px; height:66px; } .lx{ font-size:15px; } .lx>b{ font-size:17px; } .lr{ font-size:14px; max-width:78px; }
   .tab{ flex:1 1 0; min-width:0; border:2px solid var(--gold); border-bottom:0; border-radius:12px 12px 0 0; background:#eadcb6; color:#6d5a30; font-size:15px; font-weight:700; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tab+.tab{ border-color:#5fa84c; background:#c9dfbd; color:#3c5f35; }
   [data-tab=cho] .z-hd,[data-tab=toi] .z-mk{ display:none; } [data-tab=cho] .tab:first-child{ background:var(--pap1); color:#7a4a08; } [data-tab=toi] .tab+.tab{ background:#f5fdf0; color:#1f5a33; }
   .z-mk,.z-hd{ grid-row:2; border-radius:0 0 14px 14px; padding:5px; } .tray.dk .tr .tk{ width:140%; left:-20%; }
   .tl-pop{ padding:6px; } .pp{ font-size:17px; padding:11px 12px; border-radius:18px; } .pp h3{ font-size:20px; margin-bottom:5px; } .pp p{ margin-bottom:5px; } .pp.pc{ gap:11px; grid-template-columns:minmax(100px,36%) minmax(0,1fr); } .pp td,.pp th{ padding:3px 5px; font-size:16px; }
 }
-@media (max-width:900px) and (orientation:landscape){ .z-cards{ grid-template-rows:26px minmax(0,1fr); } .pp.pc{ grid-template-columns:min(30%,58dvh) minmax(0,1fr); } .pp td,.pp th{ padding:1px 5px; font-size:15px; line-height:1.3; } .pp .tt td{ font-size:17px; } .pp h3{ margin-bottom:2px; } .pv>.bt,.pr>.bt{ padding:4px 0 8px; } }
+@media (max-width:900px) and (orientation:landscape){ .z-cards{ grid-template-rows:26px minmax(0,1fr); } .pp.pc{ grid-template-columns:min(30%,58dvh) minmax(0,1fr); } .pp td,.pp th{ padding:1px 5px; font-size:15px; line-height:1.3; } .pp .tt td{ font-size:17px; } .pp h3{ margin-bottom:2px; } .pv>.bt,.pr>.bt,.pl2>.bt{ padding:4px 0 8px; } .ll{ grid-template-columns:repeat(2,minmax(0,1fr)); } .lp{ width:58px; height:58px; } li.lt{ gap:7px; padding:5px 7px; } }
 @media (max-width:700px) and (orientation:portrait){ .vw{ grid-template-columns:1fr; gap:8px; } .vw .bd.sm{ width:min(100%,44dvh); } .vr .hc{ width:78px; } .vr .cs{ justify-content:center; } }
