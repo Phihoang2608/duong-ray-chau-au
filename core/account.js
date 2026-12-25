@@ -43,6 +43,11 @@
   /* Đã có phiên trên máy thì khỏi chờ khung phụ của Google (có thể mất 5–30 giây trên iPhone); khung này chỉ cần khi bấm đăng nhập Google */
   function skipHelper(){ if(!NOIDB||window.gapi||!ls.get(SKEY)) return; try{ if(Object.keys(sessionStorage).some(k=>/pendingRedirect/.test(k))) return; }catch(e){}
     window.gapi={__pbg:1,load:(n,o)=>setTimeout(()=>{ if(o&&o.ontimeout) o.ontimeout(); },0)}; }
+  /* Trên điện thoại, lúc mở trang Firebase chờ khung phụ của Google xong mới trả lời "có đăng nhập hay không". Khung này có thể tải được
+     một nửa rồi im luôn (tập lệnh thứ hai không trả lời), làm người chơi kẹt khoảng 30 giây ở "Đang kiểm tra đăng nhập".
+     Chỉ giới hạn đúng LẦN CHỜ ĐẦU đó ở 6 giây rồi đi tiếp bằng phiên đã lưu trên máy; bấm đăng nhập Google sau này vẫn chạy như cũ. */
+  function capHelper(a){ try{ const r=a._delegate._popupRedirectResolver, o=r._initialize; if(!r._shouldInitProactively||typeof o!=='function') return;
+    r._initialize=function(){ delete r._initialize; return Promise.race([o.apply(r,arguments),wait(6000).then(()=>{ throw new Error('khung phụ của Google không trả lời'); })]); }; }catch(e){} }
   const helperBack=()=>{ if(window.gapi&&window.gapi.__pbg){ try{ delete window.gapi; }catch(e){ window.gapi=undefined; } } };
   const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   const ago=ms=>{ const m=Math.floor(ms/60000); if(m<1) return 'vừa vào'; if(m<60) return m+' phút'; const h=Math.floor(m/60); return h+' giờ '+(m%60)+' phút'; };
@@ -980,7 +985,7 @@
     function boot(){ if(booting||P.fbOK) return; booting=true; P.fbFail=false;
       (window.PBG_FB?Promise.resolve():load(BASE+'fbconfig.js')).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey) throw new Error('thiếu cấu hình đăng nhập');
         return Promise.all([authStore(cfg),(window.firebase?Promise.resolve():load(CDN+'firebase-app-compat.js')).then(()=>Promise.all([firebase.auth?null:load(CDN+'firebase-auth-compat.js'),firebase.firestore?null:load(CDN+'firebase-firestore-compat.js')]))]).then(()=>{ skipHelper();
-          if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); P.auth=firebase.auth(); P.db=firebase.firestore(); P.fbOK=true;
+          if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); P.auth=firebase.auth(); capHelper(P.auth); P.db=firebase.firestore(); P.fbOK=true;
           /* Khung phụ của Google bị chặn hoặc treo (mạng công ty, chặn quảng cáo): Firebase chờ tới 30 giây mới chịu trả lời. Quá 6 giây thì báo lỗi hộ để hiện khung đăng nhập bằng email ngay */
           setTimeout(()=>{ if(!P.authKnown) document.querySelectorAll('script[src*="apis.google.com/js/api.js"]').forEach(x=>{ try{ x.onerror&&x.onerror(new Event('error')); x.remove(); }catch(e){} }); },6000);
           P.auth.onAuthStateChanged(onUser,fail);   // mặc định của Firebase trên web đã là LOCAL: nhớ đăng nhập tới khi tự đăng xuất

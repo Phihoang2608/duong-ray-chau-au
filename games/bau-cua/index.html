@@ -99,7 +99,7 @@ body.ingame{background:
 @keyframes wglow{50%{box-shadow:0 0 0 4px #ffe14d,0 0 12px rgba(255,225,77,.5)}}
 .tile.lose{filter:grayscale(.65) brightness(.7)}
 .tile .mul{position:absolute;bottom:34px;right:10px;font-size:28px;font-weight:bold;color:#fff;background:#c8262d;border:2px solid #ffe08a;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}
-@media (min-height:521px){.bc{padding-top:30px}.board{width:100%;max-width:min(100%,calc((100vh - 450px)*1.35),860px);margin:0 auto;box-sizing:border-box}.ctrl{width:100%;max-width:860px;margin:0 auto;box-sizing:border-box}}
+@media (min-height:521px){.bc{padding-top:30px}.board{width:100%;max-width:min(100%,calc((var(--tbh,100dvh) - 450px)*1.35),860px);margin:0 auto;box-sizing:border-box}.ctrl{width:100%;max-width:860px;margin:0 auto;box-sizing:border-box}}
 /* đồng xu cổ (lỗ vuông) */
 .ctrl{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#f3e6c8;border:2px solid #d9a441;border-radius:16px;padding:10px 16px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .chips{display:flex;gap:10px}
@@ -122,8 +122,55 @@ body.ingame{background:
 .rd{font-size:13px;color:#8a6a4a}.rd.y{color:#15803d}
 .bc-side .lg div{font-size:14px;border-bottom:1px dotted #d9c49c;padding:3px 0;color:#5a3a1c}
 @media (max-width:900px){ .bc{grid-template-columns:1fr} .bc-side{position:static} }
+/* Cửa sổ máy tính thấp (chưa toàn màn hình): thu gọn bát và tiêu đề cho vừa chiều cao */
+@media (min-width:901px) and (max-height:780px){
+  .bc{padding-top:10px}
+  .bc-top{padding:6px 16px;gap:14px}
+  .mam{width:170px;height:132px} .die{width:38px;height:38px}
+  .st{font-size:24px;margin:2px 0 6px}
+  .note{display:none}
+}
+/* Cửa sổ máy tính RẤT thấp: thu thêm ô cược cho vừa, không để tràn */
+@media (min-width:901px) and (max-height:660px){
+  .mam{width:140px;height:110px} .die{width:32px;height:32px}
+  .board{gap:9px;padding:9px}
+  .tile .nm{margin:-11px auto 2px} .tile .nm span{font-size:14px;padding:1px 10px}
+  .tile .tot{font-size:11px;min-height:14px}
+  .chip{width:40px;height:40px} .ctrl{padding:6px 10px}
+}
+/* Máy tính / cửa sổ thấp: khu chơi vừa đúng chỗ còn lại, bảng người chơi cuộn BÊN TRONG */
+@media (min-width:901px){
+  .bc{max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .bc-main{min-height:0}
+  .bc-side{align-self:stretch;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+}
 @media (max-width:600px){ .bc-top{flex-direction:column} }
 @media (max-width:560px){ .board{gap:10px;padding:10px} .tile .nm span{font-size:17px;padding:1px 14px} .chip{width:48px;height:48px} .st{font-size:24px} .mam{width:210px;height:170px} .die{width:38px;height:38px} }
+/* Điện thoại cầm dọc: khu chơi vừa đúng chỗ còn lại (--tbh do core/table.js đo),
+   bát và bàn cược thu gọn, bảng người chơi cuộn BÊN TRONG — cả trang không phải cuộn. */
+@media (max-width:620px) and (orientation:portrait){
+  .bc{max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box;gap:8px;padding:8px;
+      grid-template-rows:max-content minmax(70px,1fr)}   /* bàn chơi luôn đủ chỗ, bảng người chơi lấy phần còn lại */
+  .bc-main{min-height:0;gap:8px}
+  .board{max-width:320px;margin:0 auto} .chip{width:42px;height:42px}
+  .bc-top{flex-direction:row;padding:6px 12px;gap:12px}
+  .mam{width:150px;height:118px} .die{width:30px;height:30px;border-radius:6px;padding:1px} .dice{gap:4px}
+  .st{font-size:20px;margin:2px 0 4px} .rnd{font-size:12px} .cd{font-size:14px}
+  .board{gap:8px;padding:8px}
+  .ctrl{padding:6px 10px;gap:8px}
+  .note{display:none}
+  /* align-self:start của bản desktop làm bảng này không co theo ô lưới -> trả về stretch */
+  .bc-side{align-self:stretch;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+}
+/* Điện thoại dọc màn ngắn (360x640...): thu thêm một nấc cho vừa, vẫn đọc được */
+@media (max-width:620px) and (orientation:portrait) and (max-height:700px){
+  .bc{grid-template-rows:max-content minmax(56px,1fr);gap:6px;padding:6px}
+  .mam{width:122px;height:96px} .die{width:26px;height:26px} .dice{gap:3px}
+  .st{font-size:17px;margin:0 0 2px} .bc-top{padding:4px 10px;gap:10px}
+  .board{max-width:272px;gap:6px;padding:6px}
+  .tile .nm span{font-size:14px;padding:1px 10px} .tile .tot{font-size:11px;min-height:13px}
+  .chip{width:36px;height:36px} .ctrl{padding:5px 8px;gap:6px}
+}
 @media (max-height:520px) and (orientation:landscape){
   .bc{grid-template-columns:minmax(0,1fr) 220px;padding:6px;gap:8px}
   .bc-top{flex-direction:row;padding:4px 12px;gap:10px}

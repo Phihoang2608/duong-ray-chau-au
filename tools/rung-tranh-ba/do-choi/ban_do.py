@@ -122,7 +122,7 @@ for p in PT:
             ong(go('#8a6238','x'),[(k*1.55*.5,sy,cong(k*1.55*.5)+.66-(.09 if k%2 else 0)) for k in range(-4,5)],[.07]*9,8,e)
 # ---- ô xây trống, cờ loài, bãi pháo đài, bãi trong rừng
 for i,(cx,cy) in enumerate(C):
-    q=(math.pi/2-EL*.55,0,0); e=emp((*SG[i],hz(*SG[i])-.1)); cyl(go(GO2),(0,0,1.7),.15,.12,3.6,par=e,n=8); cyl(go(GO1,'x'),(0,.06,3.95),1.42,1.42,.24,q,n=36,bev=.06,par=e); disc_img('nv-%s.webp'%SU[i],(0,-.12,4.02),1.24,e,q)
+    q=(math.pi/2-EL*.55,0,0); b_=g(*bien(i)); e=emp((*b_,hz(*b_)-.1)); cyl(go(GO2),(0,0,1.7),.15,.12,3.6,par=e,n=8); cyl(go(GO1,'x'),(0,.06,3.95),1.42,1.42,.24,q,n=36,bev=.06,par=e); disc_img('nv-%s.webp'%SU[i],(0,-.12,4.02),1.24,e,q)
 for (x,y) in KP:
     for q in range(13):      # góc pháo đài: vòng bụi cây thấp thay cho vòng đá
         an=q/13*6.283+random.random()*.25; rr=5.3+random.random()*.6; px,py=x+math.cos(an)*rr,y+math.sin(an)*rr*.95; a_,b_,c_=[t_[0,0] for t_ in fields(np.array([[px]]),np.array([[py]]))]
@@ -146,4 +146,8 @@ if KIEU=='nuoc':   # ảnh dữ liệu: đỏ = nước, lục/lam = hướng ch
         me_.materials.clear(); me_.materials.append(wn if me_==wme else blk)
     bg.inputs[1].default_value=0; sc.view_settings.view_transform='Raw'; sc.view_settings.exposure=0; sc.cycles.use_denoising=False
 if os.environ.get('LUU'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['LUU'])
-xuat(OUT,W,H,SPP)
+if os.environ.get('MANH'):   # dựng lại vài mảnh nhỏ để vá vào ảnh nền: "x0,y0,x1,y1;..." theo tỉ lệ ảnh, ra OUT-0.png, OUT-1.png...
+    r_=sc.render; r_.use_border=r_.use_crop_to_border=True
+    for k_,m_ in enumerate(os.environ['MANH'].split(';')):
+        a_=list(map(float,m_.split(','))); r_.border_min_x,r_.border_min_y,r_.border_max_x,r_.border_max_y=a_[0],1-a_[3],a_[2],1-a_[1]; xuat(OUT.replace('.png','-%d.png'%k_),W,H,SPP)
+else: xuat(OUT,W,H,SPP)
