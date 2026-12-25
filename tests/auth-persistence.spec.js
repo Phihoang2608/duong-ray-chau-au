@@ -73,6 +73,14 @@ for (const [ten, viec] of [['tab cũ chỉ đổi một mục khác', () => { PB
 });
 
 test.describe(() => { test.use({ serviceWorkers: 'block' }); /* WebKit chỉ cho chặn mạng khi không có service worker */
+/* đang thắng ván mà đường ĐỌC máy chủ nghẽn (bài 13 thỉnh thoảng hỏng trên ipad): có mạng lại là điểm tự lên, không phải đợi ván sau */
+test('13c tab khác vừa lưu, đọc máy chủ bị nghẽn đúng lúc thắng ván: có mạng lại thì rank, EXP tự lên máy chủ', async ({ page, context }) => {
+  const tk = await C.taoTK('Doc Nghen'); await C.dangNhap(page, tk, '/index.html'); const a = await C.mocDuLieu(page, tk.uid); let chan = true;
+  await context.route(/127\.0\.0\.1:8080/, r => chan && /Listen|batchGet|runQuery/i.test(r.request().url()) ? r.abort() : r.continue());
+  await page.evaluate(u => { localStorage.setItem('pbg-pv:' + u, 'tab-khac'); PBG.prog.onGame({ win: true, online: true, n: 4, mins: 12, game: 'tien-len', title: 'Tiến Lên' }); }, tk.uid);
+  await ngu(15000); const g = await page.evaluate(() => ({ rp: PBG.prog.G().rp, xp: PBG.prog.G().xp })); expect(g.rp).toBeGreaterThan(a.rank); chan = false;
+  await expect.poll(async () => { const c = await C.chup(tk.uid); return [c.rank, c.xp]; }, { timeout: 50000, message: 'rank và EXP tự lên máy chủ' }).toEqual([g.rp, g.xp]);
+});
 test('máy chủ hồ sơ không trả lời: không tạo tài khoản mới, không ghi tên trống, có mạng lại là đúng như cũ @loi-cu', async ({ page, context }) => {
   const tk = await C.taoTK('Giu Ten'); const a = await C.chup(tk.uid); await page.clock.install(); let chan = true;
   await context.route(/127\.0\.0\.1:8080/, r => chan && /Listen|batchGet|runQuery/i.test(r.request().url()) ? r.abort() : r.continue());
