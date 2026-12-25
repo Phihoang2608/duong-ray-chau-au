@@ -9,6 +9,8 @@ const TIN = [
 const giaTin = (ctx, tin = TIN) => ctx.route('**/tin-tuc.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ tin }) }));
 const chuong = p => p.locator('#mbBell:visible,#topBellBtn:visible').first();
 const soTin = p => expect.poll(() => p.evaluate(() => window.PBG && PBG.news ? PBG.news.unread() : -1).catch(() => -1), { timeout: 20000 });
+/* tải lại trang rồi chờ file tin về và được đọc xong: kiểm "không có tin" trước lúc đó thì lúc nào cũng đúng */
+const taiLaiCoTin = async p => { const v = p.waitForResponse(/\/tin-tuc\.json/); await p.reload(); await (await v).finished(); await ngu(500); };
 /* máy chủ thông báo giả: chỉ trả khóa công khai */
 const KHOA = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM';
 const mayChuSong = ctx => ctx.route('https://1van-push.phialeister.workers.dev/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify({ key: KHOA, ok: true }) }));
@@ -19,10 +21,10 @@ test('chuông: khách chưa đăng nhập thấy tin về trò chơi, mở ra l�
   await expect(o).toContainText('Bốn Màu'); await expect(o).toContainText('Tin chung'); await expect(o).not.toContainText('Tin hẹn giờ'); await expect(o).not.toContainText('Tin hết hạn'); await soTin(page).toBe(0);
   await expect(o.locator('.nf')).toHaveCount(0);   /* máy chủ thông báo chưa chạy: không mời bật */
   const k = await o.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth; }); expect(k, 'bảng nằm gọn trong màn hình').toBe(true);
-  await page.reload(); await soTin(page).toBe(0); expect(page.loi).toEqual([]); });
+  await taiLaiCoTin(page); await soTin(page).toBe(0); expect(page.loi).toEqual([]); });
 
 test('chuông: chạm vào tin là mở đúng game; Xóa hết thì tin không hiện lại', async ({ page, context }) => {
-  await giaTin(context); await page.goto('/index.html'); await soTin(page).toBe(2); await cham(page, chuong(page)); await cham(page, '#pbg-notes [data-clr]'); await expect(page.locator('#pbg-notes .nw')).toHaveCount(0); await page.reload(); await ngu(1500); await cham(page, chuong(page)); await expect(page.locator('#pbg-notes .nw')).toHaveCount(0);
+  await giaTin(context); await page.goto('/index.html'); await soTin(page).toBe(2); await cham(page, chuong(page)); await cham(page, '#pbg-notes [data-clr]'); await expect(page.locator('#pbg-notes .nw')).toHaveCount(0); await taiLaiCoTin(page); await cham(page, chuong(page)); await expect(page.locator('#pbg-notes')).toBeVisible(); await expect(page.locator('#pbg-notes .nw')).toHaveCount(0);
   await page.evaluate(() => { localStorage.removeItem('pbg-news-clr'); localStorage.removeItem('pbg-news-seen'); }); await page.reload(); await soTin(page).toBe(2); await cham(page, chuong(page)); await cham(page, page.locator('#pbg-notes a.nw').first()); await page.waitForURL(/\/games\/bon-mau\//); });
 
 test('file tin hỏng hoặc mất mạng: chuông vẫn mở được', async ({ page, context }) => {
