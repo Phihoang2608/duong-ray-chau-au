@@ -231,14 +231,12 @@ body>canvas{position:fixed;inset:0}
 .labai .lh{flex:0 0 22cqw;display:flex;align-items:center;gap:2cqw;padding:0 2cqw 1.5cqw;color:#fff}
 .labai .lh .si{flex:none;width:17cqw;height:17cqw;margin:0;border-radius:50%}.labai .lh b{flex:1;font-size:9.6cqw;line-height:1;font-weight:800;text-align:left;text-shadow:0 1px 2px rgba(40,20,0,.7)}.labai .lh b.hoa{font-size:9.8cqw;line-height:1.05;letter-spacing:.02em}
 .labai .lt{position:relative;flex:0 0 78cqw;overflow:hidden;border-radius:10.5cqw;box-shadow:0 0 0 1px rgba(255,240,205,.75),0 2px 5px rgba(30,12,4,.3)}.labai .lt>img{position:absolute;left:-11%;top:0;width:122%;max-width:none;margin-top:-32cqw;border:0;border-radius:0}.labai.dom .lt>img{left:0;width:100%;height:100%;object-fit:cover;margin:0}
-/* chi phí: một hàng riêng giữa tên và tranh, không đè lên tranh */
-.labai .lg{flex:0 0 26cqw;display:flex;align-items:center;justify-content:center;gap:5.5cqw;margin-top:-1cqw}.labai .lg .si,.labai .lg .hoi{width:20.5cqw;height:20.5cqw;margin:0;border-radius:50%;box-shadow:0 0 0 1.4cqw #fff6dd,0 2px 4px rgba(30,12,4,.45)}
-.labai .lg>:nth-child(1):nth-last-child(4),.labai .lg>:nth-child(1):nth-last-child(4)~*{width:17.5cqw!important;height:17.5cqw!important}
-.labai.gia .lt{flex-basis:59cqw}.labai.gia .lt>img{width:104%;left:-2%;margin-top:-26.4cqw}
+/* chi phí: nằm trong tranh, to và tách rời từng hình */
+.labai .lg{position:absolute;left:0;right:0;bottom:3.5cqw;display:flex;justify-content:center;gap:4.5cqw}.labai .lg .si,.labai .lg .hoi{width:18cqw;height:18cqw;margin:0;border-radius:50%;box-shadow:0 0 0 1.4cqw #fff6dd,0 2px 5px rgba(20,8,2,.6)}
 .hoi{display:inline-flex;align-items:center;justify-content:center;background:#fff3cf;color:#6b4a12;font-style:normal;font-weight:800;font-size:.8em}.labai .hoi{font-size:12.5cqw}
 .labai .lc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 4cqw;font-size:11.2cqw;text-wrap:balance;text-shadow:0 1px 2px rgba(40,20,0,.7)}.labai .lc.dai{font-size:10.2cqw;line-height:1.08;padding:0 2cqw}
 .labai .ldo{display:flex;align-items:center;gap:4cqw}.labai .ldo .si{width:25cqw;height:25cqw;margin:0}.labai .ldo b{font-size:15cqw;font-weight:800;white-space:nowrap}
-.ho [data-tc]{--w:58px;padding:0;margin:0 7px 4px 0;border:0;background:none;box-shadow:none;display:inline-block;vertical-align:top}.ho [data-tc] .labai .lt>img{width:104%;height:auto;margin:-26.4cqw 0 0;border-radius:0;box-shadow:none}.ho [data-tc] .labai .lh .si{height:17cqw}.ho [data-tc] .labai .lg .si{height:20.5cqw}.ho [data-tc] .lc{font-size:0}.ho [data-tc] .ldo b{display:none}
+.ho [data-tc]{--w:58px;padding:0;margin:0 7px 4px 0;border:0;background:none;box-shadow:none;display:inline-block;vertical-align:top}.ho [data-tc] .labai .lt>img{width:122%;height:auto;margin:-32cqw 0 0;border-radius:0;box-shadow:none}.ho [data-tc] .labai .lh .si{height:17cqw}.ho [data-tc] .labai .lg .si{height:18cqw}.ho [data-tc] .lc{font-size:0}.ho [data-tc] .ldo b{display:none}
 /* chạm một lá: lá phóng to, bên cạnh là chữ đủ */
 #cardZoom .czc{--w:min(236px,56dvh,42vw);display:flex;align-items:stretch;gap:0;max-width:min(94vw,640px);border-radius:22px;background:var(--nen);box-shadow:0 0 0 4px #ffd02e,0 16px 40px rgba(10,30,10,.6);padding:14px;cursor:default}
 #cardZoom .labai{flex:none;align-self:center}
