@@ -8,7 +8,7 @@
 (function () {
   const P = window.PBG, D = window.PETDATA; if (!P || !D || P.pet) return;
   const BASE = (document.currentScript && document.currentScript.src || 'core/').replace(/[^/]*$/, ''), ROOT = BASE.replace(/core\/$/, '');
-  const V = '7', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
+  const V = '8', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   const toast = (t, ms) => P.toast && P.toast(t, ms || 3200);
@@ -266,7 +266,7 @@
     do(b) { const sp = chon(), N = [['hat', 'Mũ'], ['scarf', 'Đeo cổ'], ['suit', 'Áo'], ['wing', 'Cánh'], ['food', 'Đồ ăn']], ds = k => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === k && (k === 'food' || hopLoai(id, sp))), co = k => ds(k).filter(coDo).length;
       const R = 'thsl', L = ds(loaiDo).sort((a, c) => loaiDo === 'food' ? 0 : coDo(c) - coDo(a) || R.indexOf(D.ITEMS[a].r) - R.indexOf(D.ITEMS[c].r));
       b.innerHTML = `<div class="pet-ch pet-ld" role="tablist">` + N.map(([k, t]) => `<button type="button" class="pet-b p2" data-ld="${k}" aria-pressed="${k === loaiDo}"><span>${t}</span><small>${k === 'food' ? ds(k).reduce((a, id) => a + doAn(id), 0) : co(k) + '/' + ds(k).length}</small></button>`).join('') + '</div><div class="pet-lu pet-tu">' + L.map(id => { const i = D.ITEMS[id], f = loaiDo === 'food', c = f ? doAn(id) > 0 : coDo(id), d = !f && mac(sp, i.k) === id;
-        return `<button type="button" data-do="${id}" class="r-${i.r}${c ? '' : ' khoa'}" aria-pressed="${d}"><img class="h" src="${ROOT + i.img}" alt="" loading="lazy" decoding="async"><span>${esc(i.n)}</span><small>${f ? 'Còn ' + doAn(id) + ' · +' + i.exp + ' EXP' : d ? 'Đang mặc' : c ? D.RARITY[i.r].n : 'Chưa có'}</small></button>`; }).join('') + '</div><p class="pet-sub" style="margin-top:12px">Quay vòng quay và lên cấp để có thêm đồ. Đồ chỉ để trang trí.</p>';
+        return `<button type="button" data-do="${id}" class="r-${i.r}${c ? '' : ' khoa'}" aria-pressed="${d}"><img class="h" src="${ROOT + D.anhDo(id, sp)}" alt="" loading="lazy" decoding="async"><span>${esc(i.n)}</span><small>${f ? 'Còn ' + doAn(id) + ' · +' + i.exp + ' EXP' : d ? 'Đang mặc' : c ? D.RARITY[i.r].n : 'Chưa có'}</small></button>`; }).join('') + '</div><p class="pet-sub" style="margin-top:12px">Quay vòng quay và lên cấp để có thêm đồ. Đồ chỉ để trang trí.</p>';
       bam(b, 'ld', k => { loaiDo = k; veBang(); });
       bam(b, 'do', id => { const f = D.ITEMS[id].k === 'food'; if (f ? !doAn(id) : !coDo(id)) return toast(D.ITEMS[id].n + ': ' + D.ITEMS[id].d + ' Quay vòng quay để có món này.'); f ? choAn(id) : macDo(id); veBang(); }); },
     pet(b) { const sp = chon(), g = dang(sp), c = LOAI[sp].tien[g], d = duocTien(sp);
@@ -315,7 +315,7 @@ const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySele
   const API = { S, spins: luotQuay, mien: mienPhi, ve: ve0, quay, data: () => D, ROOT, esc, toast, xong: () => { dangQ = 0; veDau(); hv('vui'); ve(); },
     hist: () => (S().h || []).map(x => { const a = x.split('|'); return { t: parseInt(a[0], 36), s: a[2], it: a[3] || '' }; }),
     /* cho vòng quay: món có trong một ô nhóm, đã có chưa, và mặc ngay món vừa trúng */
-    nhomDo: nh => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === nh && hopLoai(id, chon())), co: id => D.ITEMS[id].k === 'food' ? doAn(id) > 0 : coDo(id), macNgay: id => { if (mac(chon(), D.ITEMS[id].k) !== id) macDo(id); } };
+    anh: id => D.anhDo(id, chon()), nhomDo: nh => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === nh && hopLoai(id, chon())), co: id => D.ITEMS[id].k === 'food' ? doAn(id) > 0 : coDo(id), macNgay: id => { if (mac(chon(), D.ITEMS[id].k) !== id) macDo(id); } };
 
   /* ---------- khởi động ---------- */
   let sanUid = '', soLan = 0;

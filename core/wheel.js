@@ -129,7 +129,7 @@
         t < 1 ? raf = requestAnimationFrame(tick) : het(); };
       raf = requestAnimationFrame(tick);
     };
-    function xong(res) { busy = false; const s = slots[res.i], f = D.slotInfo(s, res.it), mac = res.it && f.kind !== 'food'; A.xong(); dem(); lichSu(); hop(f, 'Bạn nhận được', res.note, { mung: 1, mac: mac ? res.it : '' }); }
+    function xong(res) { busy = false; const s = slots[res.i], f = Object.assign({}, D.slotInfo(s, res.it), res.it ? { img: A.anh(res.it) } : 0), mac = res.it && f.kind !== 'food'; A.xong(); dem(); lichSu(); hop(f, 'Bạn nhận được', res.note, { mung: 1, mac: mac ? res.it : '' }); }
     function chiTiet(i) { const s = slots[i], f = D.slotInfo(s), L = s.kind === 'nhom' ? A.nhomDo(s.nh) : [];
       hop(f, 'Cơ hội ' + pc(s) + ' mỗi lượt', f.d, { L }); }
 
@@ -137,7 +137,7 @@
     function hop(f, td, mo, c) {
       let w = document.getElementById('whWin'); if (!w) { w = document.createElement('div'); w.id = 'whWin'; w.className = 'wh-win'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); document.body.appendChild(w); }
       const R = D.RARITY[f.r], L = c.L || [], dong = () => { w.classList.remove('on', 'mung'); w.innerHTML = ''; };
-      w.innerHTML = `<div class="wh-wc"><div class="td">${A.esc(td)}</div>${L.length ? `<h4>${A.esc(f.wn)}</h4><p>${A.esc(mo || '')}</p><div class="wh-mon">${L.map(id => `<span class="${A.co(id) ? 'co' : ''}" title="${A.esc(D.ITEMS[id].n)}"><img src="${ROOT + D.ITEMS[id].img}" alt="${A.esc(D.ITEMS[id].n)}"></span>`).join('')}</div>`
+      w.innerHTML = `<div class="wh-wc"><div class="td">${A.esc(td)}</div>${L.length ? `<h4>${A.esc(f.wn)}</h4><p>${A.esc(mo || '')}</p><div class="wh-mon">${L.map(id => `<span class="${A.co(id) ? 'co' : ''}" title="${A.esc(D.ITEMS[id].n)}"><img src="${ROOT + A.anh(id)}" alt="${A.esc(D.ITEMS[id].n)}"></span>`).join('')}</div>`
         : `<div class="an" style="background:radial-gradient(${R.bg},${R.bg} 55%,transparent 72%)"><img src="${ROOT + f.img}" alt=""></div><h4>${A.esc(f.n)}</h4><span class="rr" style="color:${R.k === 'l' ? '#8A5600' : R.k === 't' ? '#4A5B78' : R.c};background:${R.bg}">${R.n}</span><p>${A.esc(mo || '')}</p>`}
         <div class="nut">${c.mac ? '<button class="pet-b p2" data-whx type="button">Để sau</button><button class="pet-b" data-whm type="button">Mặc ngay</button>' : `<button class="pet-b" data-whx type="button">${c.mung ? 'Tuyệt!' : 'Đóng'}</button>`}</div></div>`;
       w.classList.toggle('mung', !!c.mung); w.classList.add('on'); w.onclick = e => { if (e.target.closest('[data-whm]')) A.macNgay(c.mac); if (e.target === w || e.target.closest('[data-whx],[data-whm]')) dong(); };

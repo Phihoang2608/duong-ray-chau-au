@@ -30,3 +30,4 @@ Không dùng `delete`: web lưu bằng `set(merge)` nên khóa đã xóa vẫn c
 - 35 món, mỗi Pet mặc được 23: mũ 9, đeo cổ 6, áo choàng 4, cánh 4. Danh sách ở `core/petdata.js` (`ITEMS`), ảnh ở `assets/thu-cung/<dạng>-<lop>.webp`, hình nhỏ ở `assets/pet/do-*.webp`.
 - Thêm món mới: cần đủ ảnh cho 3 dạng của mỗi loài mặc được, bài thử P15 báo thiếu ảnh nào.
 - Vòng quay 10 ô. Ô mũ, đeo cổ, áo, cánh cho một món ngẫu nhiên hợp Pet đang nuôi, ưu tiên món chưa có; đủ hết thì đổi thành xu.
+- Bản 8: đồ được vẽ mặc thẳng lên từng dạng Pet rồi mới tách lớp, nên ôm đúng đầu, cổ, lưng. Ảnh dùng khung rộng hơn thân (thêm 30% trái, 10% phải, 12% trên, 7% dưới). File `-x` là lớp xóa phần sừng cũ dưới mũ (danh sách `XOA` trong `core/pet-hinh.js`).

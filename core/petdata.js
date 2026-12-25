@@ -81,9 +81,9 @@
     'h-nam': { k: 'hat', n: 'Mũ nấm', r: 'h', img: A + 'do-nam.webp', d: 'Hái dưới gốc cây già nhất rừng.', lop: 'nam', hop: ['saola'] },
     'h-nguyet-que': { k: 'hat', n: 'Vòng nguyệt quế', r: 's', img: A + 'do-nq.webp', d: 'Lá vàng, giữa trán có viên ngọc xanh.', lop: 'nq', hop: ['saola'] },
     'k-khan-do': { k: 'scarf', n: 'Khăn quàng đỏ', r: 't', img: A + 'khan-quang.webp', d: 'Ấm áp, nổi bật trên bàn chơi.', lop: 'khan' },
-    'k-chuong': { k: 'scarf', n: 'Vòng chuông vàng', r: 't', img: A + 'do-chuong.webp', d: 'Đi tới đâu leng keng tới đó.', lop: 'chuong' },
+    'k-chuong': { k: 'scarf', n: 'Vòng chuông vàng', r: 't', img: A + 'do-chuong.webp', imgR: A + 'do-chuong-r.webp', d: 'Đi tới đâu leng keng tới đó.', lop: 'chuong' },
     'k-no': { k: 'scarf', n: 'Nơ xanh', r: 't', img: A + 'do-no.webp', d: 'Lịch sự như đi dự tiệc.', lop: 'no' },
-    'k-huy-chuong': { k: 'scarf', n: 'Huy chương sao', r: 'h', img: A + 'do-hc.webp', d: 'Thưởng cho người bạn chăm chỉ.', lop: 'hc' },
+    'k-huy-chuong': { k: 'scarf', n: 'Huy chương sao', r: 'h', img: A + 'do-hc.webp', imgR: A + 'do-hc-r.webp', d: 'Thưởng cho người bạn chăm chỉ.', lop: 'hc' },
     'k-trang': { k: 'scarf', n: 'Vòng trăng bạc', r: 'h', img: A + 'do-trang.webp', d: 'Da đen đinh bạc, treo vầng trăng nhỏ.', lop: 'trang', hop: ['soi'] },
     'k-tia-set': { k: 'scarf', n: 'Dây tinh thể sét', r: 's', img: A + 'do-set.webp', d: 'Giữ một tia sét thật bên trong.', lop: 'set', hop: ['soi'] },
     'k-ngoc-boi': { k: 'scarf', n: 'Dây ngọc bội', r: 'h', img: A + 'do-xu.webp', d: 'Ngọc xanh và đồng tiền cổ.', lop: 'xu', hop: ['rong'] },
@@ -128,6 +128,8 @@
     list = list || WHEEL; const tot = list.reduce((s, x) => s + x.w, 0);
     return list.map(x => ({ id: x.id, p: x.w / tot }));
   }
+  /* rồng thân đỏ nên vài món có bản màu riêng (imgR) cho nổi */
+  const anhDo = (id, sp) => { const i = ITEMS[id] || {}; return sp === 'rong' && i.imgR || i.img; };
   /* id: món đã trúng, dùng khi ô là một nhóm */
   function slotInfo(s, id) {
     if (s.kind === 'nhom' && ITEMS[id]) return slotInfo({ kind: 'item', it: id });
@@ -139,5 +141,5 @@
               : 'Thêm một lượt quay nữa.' };
   }
 
-  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, A };
+  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, anhDo, A };
 })();

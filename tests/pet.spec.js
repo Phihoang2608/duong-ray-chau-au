@@ -133,6 +133,7 @@ test('P15 mỗi Pet có ít nhất 20 món mặc được và đủ ảnh cho c�
   test.skip(info.project.name !== 'may-tinh'); const fs = require('fs'), path = require('path'), G = path.join(__dirname, '..'), w = {}; new Function('window', fs.readFileSync(path.join(G, 'core/petdata.js'), 'utf8'))(w); const D = w.PETDATA, thieu = [];
   for (const [sp, c] of [['soi', 's'], ['rong', 'r'], ['saola', 'l']]) { const L = Object.values(D.ITEMS).filter(i => i.k !== 'food' && (!i.hop || i.hop.includes(sp))); expect(L.length, sp).toBeGreaterThanOrEqual(20);
     for (const i of L) for (const g of [1, 2, 3]) { const f = `assets/thu-cung/${c}${g}-${i.lop}.webp`; if (!fs.existsSync(path.join(G, f))) thieu.push(f); } }
+  const X = JSON.parse(fs.readFileSync(path.join(G, 'core/pet-hinh.js'), 'utf8').match(/const XOA=new Set\((\[[^\]]*\])\)/)[1].replace(/'/g, '"')); for (const x of X) if (!fs.existsSync(path.join(G, `assets/thu-cung/${x}-x.webp`))) thieu.push(x + '-x'); for (const i of Object.values(D.ITEMS)) if (i.imgR && !fs.existsSync(path.join(G, i.imgR))) thieu.push(i.imgR);
   for (const i of Object.values(D.ITEMS).concat(D.WHEEL.filter(x => x.img))) if (!fs.existsSync(path.join(G, i.img))) thieu.push(i.img); expect(thieu).toEqual([]);
   expect(D.WHEEL.reduce((a, x) => a + x.w, 0), 'tổng tỷ lệ').toBe(1000); for (const q of Object.values(D.QUA_CAP)) if (q[0] === 'it') expect(D.ITEMS[q[1]], q[1]).toBeTruthy();
 });

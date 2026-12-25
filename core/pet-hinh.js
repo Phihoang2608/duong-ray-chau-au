@@ -65,12 +65,14 @@ void main(){ vec4 x=texture(T,uv); if(loai==1.){vec3 z=x.a>.01?x.rgb/x.a:vec3(0)
  q+=g*sang*as; q=mix(q,mau,loe); c=vec4(q*x.a,x.a)*mo; }`;
 let P,U={},n=0,TX={};
 const N=56;
-const NEN=['soi','mi'], MON=['suit','wing','scarf','hat'];   // MON: thứ tự vẽ, món sau đè lên món trước
-/* đồ mới dùng khung rộng hơn thân (thêm 22% bên trái, 12% bên trên) cho đủ chỗ mũ cao và cánh */
-const RONG=m=>!/^(soi|mi|non|khan|ao(-.+)?)$/.test(m), KH=(g,m)=>{const[x,y,w,h]=g.khung;return RONG(m)?[x-.22*w,y-.12*h,1.22*w,1.12*h]:g.khung};
-const lops=mac=>NEN.concat(MON.map(k=>mac&&mac[k]).filter(Boolean));
+const NEN=['soi','mi'], MON=['suit','wing','hat','scarf'];   // MON: thứ tự vẽ, món sau đè lên món trước
+/* đồ mới dùng khung rộng hơn thân (thêm 30% trái, 10% phải, 12% trên, 7% dưới) cho đủ chỗ mũ cao và cánh */
+const RONG=m=>m!=='soi'&&m!=='mi', KH=(g,m)=>{const[x,y,w,h]=g.khung;return RONG(m)?[x-.3*w,y-.12*h,1.4*w,1.19*h]:g.khung};
+/* món có thêm lớp xóa (<món>-x): đội mũ này thì sừng hoặc tai vẽ lại theo mũ, phải giấu phần cũ bên dưới */
+const XOA=new Set(['l1-non','l1-vh','l1-sn','l1-nl','l1-pt','l1-ht','l1-nam','l2-non','l2-vh','l2-sn','l2-pt','l2-ht','l2-nam','l3-non','l3-vh','l3-sn','l3-nl','l3-pt','l3-ht','l3-vm','l3-nam']);
+const lops=(mac,k)=>NEN.concat(MON.flatMap(q=>{const m=mac&&mac[q];return !m?[]:XOA.has(k+'-'+m)?[m,m+'-x']:[m]}));
 /* chỉ tải ảnh của giai đoạn cần dùng và món đang mặc; món nào tải hỏng thì bỏ qua, Pet vẫn hiện */
-const giai1=(g,mac)=>{const o=IM[g.k]=IM[g.k]||{};return Promise.all(lops(mac).filter(m=>!o[m]).map(async m=>{const q=new Image();q.src=ANH+g.k+'-'+m+'.webp';try{await q.decode();o[m]=q}catch(e){if(NEN.includes(m))throw e}}))};
+const giai1=(g,mac)=>{const o=IM[g.k]=IM[g.k]||{};return Promise.all(lops(mac,g.k).filter(m=>!o[m]).map(async m=>{const q=new Image();q.src=ANH+g.k+'-'+m+'.webp';try{await q.decode();o[m]=q}catch(e){if(NEN.includes(m))throw e}}))};
 const giai=(i,gd,mac)=>giai1(PET[i].gd[gd],mac);
 function dungGL(){
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
@@ -84,7 +86,7 @@ function dungGL(){
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
 }
-function napTX(){if(!n)return;const can=new Set();for(const{k}of GD)if(IM[k]&&IM[k].soi)for(const m of lops(S.mac))if(IM[k][m])can.add(k+'|'+m);
+function napTX(){if(!n)return;const can=new Set();for(const{k}of GD)if(IM[k]&&IM[k].soi)for(const m of lops(S.mac,k))if(IM[k][m])can.add(k+'|'+m);
  for(const k in TX)if(!can.has(k)){gl.deleteTexture(TX[k]);delete TX[k]}
  for(const q of can){if(TX[q])continue;const[k,m]=q.split('|'),t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IM[k][m]);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -98,8 +100,9 @@ const goc=true;let truocV=0,demV=0,nhipV=0,ngu=false,buon=0,yen=0,bang=false,cha
 const fx=E.fx,f=fx.getContext('2d'),bo=E.bong,b=bo.getContext('2d');
 new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0);mo()}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
-const chanY=()=>goc?H-7:H-(800-722)*Math.max(W/1000,H/800);
-const CX=()=>W*(S.mac&&S.mac.wing?.57:.5), THU=()=>S.mac&&S.mac.wing?.87:1; // đeo cánh thì lùi vào một chút cho cánh không chạm mép
+const NANG=()=>ST.pet===2&&S.gd===0&&S.mac&&S.mac.suit?H*.055:0; // sao la con mặc áo: áo chùng qua móng, đứng cao lên cho khỏi cắt
+const chanY=()=>goc?H-7-NANG():H-(800-722)*Math.max(W/1000,H/800);
+const CX=()=>W*(S.mac&&S.mac.wing?(ST.pet===0&&S.gd===2?.51:.59):.5), THU=()=>S.mac&&S.mac.wing?.82:1; // đeo cánh thì lùi vào một chút cho cánh không chạm mép
 const tile=g=>THU()*(goc?Math.min((H-12)*[.80,.90,.97][GD.indexOf(g)]/g.tran,W*.98*[.86,.95,1][GD.indexOf(g)]/g.rong):Math.min(chanY()*.97*g.co/g.tran, W*.94*(.55+.45*g.co)/g.rong));
 const man=(g,x,y)=>[CX()+(x-g.giua)*tile(g)*co.v,chanY()+(y-g.chan)*tile(g)*co.v];
 function ve(g,t,o){ // o: loe,mau,ti,dx,dy,sqx,sqy
@@ -111,9 +114,10 @@ function ve(g,t,o){ // o: loe,mau,ti,dx,dy,sqx,sqy
  const duoi=(dr,hd,dd,p,nh)=>{gl.uniform2f(U.dr,...dr);gl.uniform2f(U.hd,...hd);G('dd',dd);G('duoiP',p);G('nhin',nh)}, dp=(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1))), np=nhin+.012*Math.sin(t*1.1)+.03*vui*Math.sin(t*9);
  const L=(m,lop,v)=>{const x=TX[g.k+'|'+m];if(!x)return;gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform4f(U.K,...KH(g,m));G('lop',lop);if(v)gl.uniform2f(U.vai,...v);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)};
  L('soi',0,[0,1]); if(o.nham)L('mi',0); const M=S.mac;
- if(M.suit)L(M.suit,1,g.vai);
+ gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);for(const q of MON)if(M[q]&&TX[g.k+'|'+M[q]])L(M[q]+'-x',0);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ if(M.suit)L(M.suit,ST.pet===2&&S.gd===0?.25:.8,g.vai);
  if(M.wing){const[x,y,c]=g.canh;duoi([x,y],[-.7,-.714],c*1.1,(.05+.16*vui)*Math.sin(t*(1.9+6*(vui>.1)))-.02,0);L(M.wing,0);duoi(g.duoi,g.hd,g.dd,dp,np)} /* cánh vỗ quanh gốc cánh */
- if(M.scarf)L(M.scarf,M.scarf==='khan'?1.1:0,g.khan); if(M.hat)L(M.hat,0);
+ if(M.hat)L(M.hat,0); if(M.scarf)L(M.scarf,0);
 }
 function tiaSet(x,y,x2,y2,day=2.4,doi=.22){const p=[[x,y]],k=9,dx=x2-x,dy=y2-y,l=Math.hypot(dx,dy);for(let i=1;i<k;i++){const j=(Math.random()-.5)*l*.22;p.push([x+dx*i/k-dy/l*j,y+dy*i/k+dx/l*j])}p.push([x2,y2]);set_.push({p,day,d:doi,m:doi})}
 // tia nang luong: soi phong set, rong phun lua, sao la tung la
