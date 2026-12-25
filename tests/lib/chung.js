@@ -38,7 +38,7 @@ async function chanNgoai(ctx) {   /* chỉ cho đi: máy thử, emulator, kho th
   await ctx.addInitScript(() => { try { localStorage.setItem('pbg-beta', 'phi1van'); localStorage.setItem('pbg-ib', String(Date.now())); } catch (e) {} });
 }
 const LOI_BO_QUA = /ResizeObserver|play\(\)|NotAllowedError|AbortError|The operation is not supported|WebGL|AudioContext|Failed to load because no supported source|The request is not allowed|user gesture|media resource|Fullscreen|Autoplay/i;
-function nghe(page) { page.loi = []; page.on('pageerror', e => { const m = String(e && e.message || e); if (!LOI_BO_QUA.test(m)) page.loi.push(m.slice(0, 300)); }); return page; }
+function nghe(page) { page.on('console', x => { if (/DO-THIEU/.test(x.text())) console.log(x.text().slice(0, 1200)); }); page.loi = []; page.on('pageerror', e => { const m = String(e && e.message || e); if (!LOI_BO_QUA.test(m)) page.loi.push(m.slice(0, 300)); }); return page; }
 const test = base.test.extend({
   context: async ({ context }, use) => { await chanNgoai(context); await use(context); },
   page: async ({ page }, use) => { nghe(page); await use(page); },

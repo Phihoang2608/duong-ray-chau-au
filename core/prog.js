@@ -257,6 +257,7 @@
     if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
     if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
     return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
+        { const mat=base?Object.keys(base).filter(k=>k!=='xt'&&k!=='tt'&&!rong(base[k])&&t[k]===undefined):[]; if(mat.length) console.warn('DO-THIEU '+JSON.stringify({mat,co:Object.keys(t),v:Object.keys(v),meta:d.metadata&&{c:d.metadata.fromCache,p:d.metadata.hasPendingWrites},own:t.own,luc:Date.now()})); }
         if(docDo(t)){ if(lanDo++<5) setTimeout(syncProg,3000*lanDo); return false; } lanDo=0;
         const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
       .then(x=>{ syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ syncing=null; docLai=false; }); }
