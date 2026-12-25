@@ -2841,7 +2841,7 @@ function updDest(){
 /* ô trống xây được thì viền sáng, mỗi ô một khung đúng cỡ */
 const oTex = cvTex(256, (x, S) => { const rr = (d, w, st) => { x.lineWidth = w; x.strokeStyle = st; x.beginPath(); x.roundRect(d, d, S - d * 2, S - d * 2, 18); x.stroke(); }; x.fillStyle = 'rgba(255,240,160,.30)'; x.beginPath(); x.roundRect(22, 22, S - 44, S - 44, 18); x.fill(); rr(16, 30, 'rgba(255,232,130,.38)'); rr(20, 13, '#fff6c8'); });
 const BIEN = [[23.4, 9.3], [44.6, 7.6], [75.6, 10.1], [41.5, 27.7], [2.6, 26.3], [22, 40.1, 1.9], [57.1, 25.8], [82.6, 27.5], [64.5, 53.7], [74.3, 47.2], [28.3, 48], [7, 43.8]];      // chân biển của 12 khu, theo ô bản vẽ; số thứ ba: biển cắm thấp hơn. Không biển nào nằm trên đường đi
-/* KHU CÁO, THỎ, CHUỘT: biển tròn to có đầu con vật và nền đất nhuộm màu loài, nhìn là biết khu nào */
+/* KHU CÁO, THỎ, CHUỘT: nền đất cùng một màu đất tự nhiên, nhận khu nào bằng biển tròn có đầu con vật */
 const LOAI = {fox: ['#d8432c', '#8e2215'], rabbit: ['#f2c417', '#a37a00'], mouse: ['#ee7d1d', '#9c4706']};
 function dauThu(x, k, S, c){                                       // đầu con vật, vẽ theo đúng ký hiệu trên lá bài; mắt để thủng
   const q = S / 100, p = new Path2D(), el = (a, b, rx, ry, g = 0) => { const e = new Path2D(); e.ellipse(a * q, b * q, rx * q, ry * q, g, 0, 7); p.addPath(e); };
@@ -2851,9 +2851,7 @@ function dauThu(x, k, S, c){                                       // đầu con
 }
 const matThu = {fox: [[37, 54], [63, 54]], rabbit: [[40, 61], [60, 61]], mouse: [[40, 58], [60, 58]]};
 CL.forEach((c, i) => { const [M1, M2] = LOAI[c.suit], k = c.suit;
-  if (!LOAI[k].b){ LOAI[k].b = cvTex(256, (x, S) => { x.fillStyle = '#4a240c'; x.beginPath(); x.arc(S / 2, S / 2, S * .49, 0, 7); x.fill(); x.fillStyle = '#fff1c9'; x.beginPath(); x.arc(S / 2, S / 2, S * .45, 0, 7); x.fill(); x.fillStyle = M1; x.beginPath(); x.arc(S / 2, S / 2, S * .405, 0, 7); x.fill(); x.save(); x.translate(S * .16, S * .15); dauThu(x, k, S * .68, '#fff8e2'); x.fillStyle = M2; matThu[k].forEach(([a, b]) => { x.beginPath(); x.arc(a * S * .0068, b * S * .0068, S * .048, 0, 7); x.fill(); }); x.restore(); });
-    LOAI[k].n = cvTex(512, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * .5); g.addColorStop(0, M1 + '3c'); g.addColorStop(.62, M1 + '58'); g.addColorStop(.93, M1 + 'a8'); g.addColorStop(1, M1 + '00'); x.fillStyle = g; x.fillRect(0, 0, S, S); }); }
-  const n = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: LOAI[k].n, transparent: true, depthWrite: false, toneMapped: false})); n.material.color = BAN.U.sac.value; n.scale.setScalar(c.R * 1.94); n.position.set(c.x, GY + .02, c.z); n.renderOrder = -15; scene.add(n);
+  if (!LOAI[k].b){ LOAI[k].b = cvTex(256, (x, S) => { x.fillStyle = '#4a240c'; x.beginPath(); x.arc(S / 2, S / 2, S * .49, 0, 7); x.fill(); x.fillStyle = '#fff1c9'; x.beginPath(); x.arc(S / 2, S / 2, S * .45, 0, 7); x.fill(); x.fillStyle = M1; x.beginPath(); x.arc(S / 2, S / 2, S * .405, 0, 7); x.fill(); x.save(); x.translate(S * .16, S * .15); dauThu(x, k, S * .68, '#fff8e2'); x.fillStyle = M2; matThu[k].forEach(([a, b]) => { x.beginPath(); x.arc(a * S * .0068, b * S * .0068, S * .048, 0, 7); x.fill(); }); x.restore(); }); }
   const [u, v, cao = 3.1] = BIEN[i], [bx, bz] = doi(u, v - cao), b = new THREE.Sprite(new THREE.SpriteMaterial({map: LOAI[k].b, transparent: true, depthWrite: false, depthTest: false, toneMapped: false})); b.scale.setScalar(5.7); b.position.set(bx, GY + .3, bz); b.renderOrder = 2.6; scene.add(b); c.bien = b; });
 const oMat = new THREE.MeshBasicMaterial({map: oTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false}), oSang = CL.map((c, cid) => Array.from({length: c.slots}, (_, i) => { const m = new THREE.Mesh(flatG, oMat), k = nhaCo(cid), p = slotPos(cid, i); m.scale.set(5.3 * k, 1, 4.42 * k); m.position.set(p.x, GY + .24, p.z); m.renderOrder = 3; m.visible = false; scene.add(m); return m; }));
 function updO(){
