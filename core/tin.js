@@ -38,7 +38,7 @@
     ['ganday','rank',2,20,c=>c.es>=80&&{t:`Tinh túy ${c.es}/100 rồi!`,b:'Sắp được thêm 1 sao, làm ván nữa thôi',i:SAO,...choiTro(goi(c,'ca'))}],
     ['trotot','rank',4,20,c=>{ const id=goi(c,'ca'); return id&&{t:`Lên sao với ${tenTro(id)}`,b:'Thắng người thật: +1 sao và thêm tinh túy',i:SAO,...choiTro(id)}; }],
     ['trogon','rank',4,22,c=>{ const l=S()?S().GON:[], id=l[c.ngay%l.length]; return id&&{t:`Ít thời gian? ${tenTro(id)}`,b:'Trò gọn, thắng người thật là lên 1 sao',i:SAO,...choiTro(id)}; }],
-    ['trode','rank',6,40,c=>{ const id=['bon-mau','lat-7','ca-ngua','lo-to'][c.ngay%4]; return {t:`Chơi nhẹ: ${tenTro(id)}`,b:'Trò dễ, thua không mất sao, vẫn có tinh túy',i:B('game'),...choiTro(id)}; }],
+    ['trode','rank',6,40,c=>{ const l=['bon-mau','lat-7','ca-ngua','lo-to'].filter(x=>!(window.PBG_BETA&&PBG_BETA.is(x))), id=l[c.ngay%l.length]; return {t:`Chơi nhẹ: ${tenTro(id)}`,b:'Trò dễ, thua không mất sao, vẫn có tinh túy',i:B('game'),...choiTro(id)}; }],
     ['daumay','rank',6,72,c=>({t:'Chưa có ai chơi cùng?',b:'Thắng máy 2 ván ở trò có sao là thêm 1 sao',i:B('game'),...choiTro(goi(c,'sao'))})],
     ['khongmat','rank',5,96,c=>c.T.k<=3&&{t:c.T.k===1?'Ở bậc Đồng, thua không mất sao':`Bậc ${c.T.name} thua ít mất sao`,b:c.T.k===1?'Cứ mạnh dạn chơi, chỉ có lên thôi':(c.T.k===2?'Bàn 2 người, thua 4 lần mới mất 1 sao':'Bàn 2 người, thua 2 lần mới mất 1 sao'),i:SAO,...xem('rank')}],
     ['backe','rank',6,48,c=>c.T.k<12&&{t:`Bậc kế tiếp: ${c.pg.TIERS[c.T.k].name}`,b:`Bạn đang ở ${c.T.full}, leo tiếp nào`,i:`brand/rank/${c.pg.TIERS[c.T.k].bi}.webp`,...xem('rank')}],

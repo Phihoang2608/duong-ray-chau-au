@@ -60,7 +60,9 @@
     /* đo bề rộng thật của từng câu một lần, ngoài màn hình */
     el.style.cssText='left:-9999px;top:0;width:max-content'; document.body.appendChild(el); const chu=el.querySelector('span');
     el._co=el._ds.map(x=>{ chu.textContent=x; return Math.ceil(el.getBoundingClientRect().width)+2; });
-    if(!dat(el)){ el.remove(); return false; } dang={el,m,t0:t,het:t+(n.nut?8000:4200)}; requestAnimationFrame(()=>el.classList.add('on'));
+    if(!dat(el)){ el.remove(); return false; } const o=dang={el,m,t0:t,het:t+30000};
+    /* máy khựng có lúc 8–9 giây không vẽ: đếm giờ từ lúc tin được vẽ, không thì tin hết giờ trước khi kịp hiện */
+    requestAnimationFrame(()=>{ el.classList.add('on'); o.t0=Date.now(); o.het=o.t0+(n.nut?8000:4200); });
     if(n.keu) try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} return true; }
 
   /* ---------- số liệu của người chơi ---------- */

@@ -1,7 +1,7 @@
 /* core/goi-y.js — GỢI Ý TRÒ CHƠI: mỗi giờ một trò, mỗi ngày một "Trò hôm nay". Hiện ở thẻ ngoài trang chủ (#gyCard) và trong chuông.
    - Tự đổi theo giờ Việt Nam, không cần máy chủ, không cần ai đăng. Ai mở web cùng giờ cũng thấy cùng một trò.
    - Đi hết cả danh sách rồi mới lặp lại; mỗi vòng dùng câu khác. Thêm trò / sửa câu: sửa bảng DS (mỗi câu tối đa 80 chữ cái, chỉ viết điều có thật).
-   - Trò đang thử nghiệm (core/beta.js) thì KHÔNG thêm vào đây.
+   - Trò đang thử nghiệm (core/beta.js) tự được bỏ qua.
    account.js gọi: PBG_GOIY.unread() .html() .seen() .clear() */
 (function(){
   if(window.PBG_GOIY) return;
@@ -49,6 +49,8 @@
    'lo-to':['Lô Tô','Dò vé đi, đủ 5 số một hàng thì hô Kinh!','Không cần tính toán, cứ nghe gọi số là vui','Mở web là có không khí hội chợ'],
    'xoc-dia':['Xóc Đĩa','Chẵn hay Lẻ? Bốn đồng xu trong bát','Chơi vui bằng phỉnh ảo, không dính tiền thật','Đoán đúng mấy lần liền? Vào thử xem'],
    'co-ty-phu':['Cờ Tỷ Phú','Mua đất, xây khách sạn, chờ bạn bè ghé vào','Hôm nay ai phá sản trước?','Chọn nhân vật 3D rồi tung xúc xắc thôi']};
+  /* trò vừa bị khóa thử nghiệm thì tự nghỉ, mở khóa lại thì tự quay về, khỏi phải xóa câu */
+  try{ PBG_BETA.games.forEach(id=>{ delete DS[id]; }); }catch(e){}
   const ID=Object.keys(DS), N=ID.length, GIO=36e5, NGAY=864e5, VN=7*GIO;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ls={ get(k){ try{ return +localStorage.getItem(k)||0; }catch(e){ return 0; } }, set(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} } };
@@ -57,9 +59,9 @@
   const nho={};
   function xao(v){ if(nho[v]) return nho[v]; let h=(v*2654435761+97)>>>0; const r=()=>{ h=(h+0x6D2B79F5)>>>0; let t=Math.imul(h^h>>>15,1|h); t=t+Math.imul(t^t>>>7,61|t)^t; return (t^t>>>14)>>>0; };
     const a=ID.slice(); for(let i=N-1;i>0;i--){ const j=r()%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return nho[v]=a; }
-  /* nửa đầu vòng mới là những trò không nằm ở nửa cuối vòng trước: một trò phải ít nhất 22 giờ sau mới gặp lại */
-  const xep={}, V0=Math.floor(Math.floor((Date.UTC(2026,11,1)+VN)/GIO)/N), NUA=Math.floor(N/2);
-  function vong(v){ if(v<=V0) return xao(v); for(let i=V0+1;i<=v;i++) if(!xep[i]){ const cuoi=(xep[i-1]||xao(i-1)).slice(-NUA), a=xao(i); xep[i]=a.filter(g=>!cuoi.includes(g)).concat(a.filter(g=>cuoi.includes(g))); } return xep[v]; }
+  /* vòng mới: chỗ thứ q chỉ nhận trò đã nghỉ đủ CACH giờ kể từ vòng trước, nên một trò phải ít nhất CACH giờ sau mới gặp lại, dù danh sách có mấy trò */
+  const xep={}, V0=Math.floor(Math.floor((Date.UTC(2026,11,1)+VN)/GIO)/N), CACH=Math.min(24,N-1);
+  function vong(v){ if(v<=V0) return xao(v); for(let i=V0+1;i<=v;i++) if(!xep[i]){ const vt={}; (xep[i-1]||xao(i-1)).forEach((g,p)=>vt[g]=p); const con=xao(i).slice(), ra=[]; for(let q=0;q<N;q++) ra.push(con.splice(con.findIndex(g=>vt[g]<=q+N-CACH),1)[0]); xep[i]=ra; } return xep[v]; }
   function luc(H){ const v=Math.floor(H/N), g=vong(v)[H-v*N]; return {g,cau:DS[g][1+(v%3+3)%3],at:H*GIO-VN,gio:H%24,k:'gio'}; }
   const gioNay=t=>Math.floor(((t||Date.now())+VN)/GIO);
   function hien(t){ return luc(gioNay(t)); }

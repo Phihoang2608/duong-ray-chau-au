@@ -54,3 +54,8 @@ for (const [g, menu, dong] of [['da-quy', '#dq-more', '#dq-options button'], ['c
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000);
   if (await page.locator('#pickov').count()) { await cham(page, page.locator('#pickov button').filter({ hasText: 'Chơi với' })); await expect(page.locator('#pickov')).toHaveCount(0); }
   await cham(page, menu); await cham(page, page.locator(dong).filter({ hasText: 'Tin cổ vũ: bật' })); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); expect(page.loi).toEqual([]); });
+
+/* 25/12: đo trên WebKit, máy khựng 8–9 giây không vẽ thì tin hết giờ trước khi kịp hiện, người chơi không thấy gì */
+test('máy khựng 7 giây không vẽ: tin vẫn chờ tới lúc hiện được rồi mới đếm giờ', async ({ page }) => { test.setTimeout(150_000); const tk = await taoTK(); await dangNhap(page, tk, '/games/da-quy/'); await san(page); await donBang(page);
+  await page.evaluate(() => { const that = window.requestAnimationFrame.bind(window), mo = Date.now() + 9500; window.requestAnimationFrame = f => Date.now() > mo ? that(f) : setTimeout(() => that(f), mo - Date.now()); window.__ro = 0; setInterval(() => { const c = document.querySelector('#pbg-cv.on'); if (c) window.__ro++; }, 100); });
+  await van(page, [0, 0]); await expect.poll(() => page.evaluate(() => window.__ro), { timeout: 40000, message: 'tin phải hiện ra cho người chơi thấy' }).toBeGreaterThan(20); await expect(tin(page)).toHaveCount(0, { timeout: 20000 }); });
