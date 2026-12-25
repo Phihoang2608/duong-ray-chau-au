@@ -1297,9 +1297,9 @@ const suppHave = suit => S.supp[suit] + S.supp.bird;   // lá chim là lá bài 
 function suppSpend(suit, n){ if (suppHave(suit) < n) return false; for (let i = 0; i < n; i++) suppOut(S.supp[suit] > 0 ? suit : 'bird'); suppSync(); return true; }
 /* ===== bài, tay bài, lượt chơi theo ba buổi ===== */
 const COLS = ['recruit', 'move', 'attack', 'build'], COLN = {recruit: 'Tuyển quân', move: 'Di chuyển', attack: 'Tấn công', build: 'Xây dựng'};
-const LEADERS = [{n: 'Thợ Khéo Tay', v: ['recruit', 'move'], t: 'Khi chế tạo, nhận đủ điểm ghi trên lá.'}, {n: 'Tù Và Gọi Đàn', v: ['recruit', 'attack'], t: 'Mỗi lần Tuyển quân, bạn đặt 2 chiến binh thay vì 1.'}, {n: 'Song Kiếm Đỏ', v: ['move', 'attack'], t: 'Khi Tấn công, bạn gây thêm 1 sát thương.'}, {n: 'Búa Phá Thành', v: ['move', 'build'], t: 'Ghi 1 điểm nếu bạn loại được ít nhất 1 công trình hoặc token trong giao tranh.'}];
+const LEADERS = [{n: 'Người Kiến Tạo', v: ['recruit', 'move'], t: 'Khi chế tạo, nhận đủ điểm ghi trên lá.'}, {n: 'Nhà Hiệu Triệu', v: ['recruit', 'attack'], t: 'Mỗi lần Tuyển quân, bạn đặt 2 chiến binh thay vì 1.'}, {n: 'Tổng Chỉ Huy', v: ['move', 'attack'], t: 'Khi Tấn công, bạn gây thêm 1 sát thương.'}, {n: 'Kẻ Độc Tài', v: ['move', 'build'], t: 'Ghi 1 điểm nếu bạn loại được ít nhất 1 công trình hoặc token trong giao tranh.'}];
 /* avatar đại diện phe trong ván: Chim đổi theo đúng thủ lĩnh đang dùng (S.leader), các phe khác giữ một hình. Không đụng tới avatar tài khoản */
-const AVTL = [0, 1, 2, 3].map(i => `img/chim-thu-linh-${i}.webp`), avF = f => f === 'bird' && S && S.leader >= 0 && AVTL[S.leader] || IMG.av[f];
+const AVTL = [0, 1, 2, 3].map(i => `img/thu-linh-dau-${i}.webp`), avF = f => f === 'bird' && S && S.leader >= 0 && AVTL[S.leader] || IMG.av[f];
 const TSAV = AVTL.map(u => { const m = new Image(); m.src = u; return m; });                              // tải sẵn để đổi thủ lĩnh là hiện ngay
 function showCardBig(src){ const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;cursor:pointer'; o.innerHTML = `<img src="${src}" style="height:86vh;max-width:92vw;border-radius:14px;box-shadow:0 8px 40px #000">`; o.onclick = () => o.remove(); document.body.appendChild(o); }
 const ITEMIMG = {"sword": "img/do-sword.webp", "boots": "img/do-boots.webp", "hammer": "img/do-hammer.webp", "bag": "img/do-bag.webp", "coin": "img/do-coin.webp", "tea": "img/do-tea.webp", "crossbow": "img/do-crossbow.webp", "torch": "img/do-torch.webp"};
@@ -1390,7 +1390,7 @@ function doCraft(f, i){
   if (d.k === 'craft'){
     S.isup[d.it]--; if (f === 'vag') S.vag.items.push({k: d.it, st: 'r'}); else S.fit[f].push(d.it);
     const vp = f === 'bird' && S.leader !== 0 ? 1 : d.vp; S.vp[f] += vp; S.disc.push(c);
-    log(`${FAC[f].name} chế tạo ${d.n}: nhận ${ITEMS[d.it].ic} ${ITEMS[d.it].n}, +${vp} điểm${f === 'bird' ? (S.leader === 0 ? ' (Thợ Khéo Tay nhận đủ điểm trên lá)' : ' (Khinh thường thương mại)') : ''}.`);
+    log(`${FAC[f].name} chế tạo ${d.n}: nhận ${ITEMS[d.it].ic} ${ITEMS[d.it].n}, +${vp} điểm${f === 'bird' ? (S.leader === 0 ? ' (Người Kiến Tạo nhận đủ điểm trên lá)' : ' (Khinh thường thương mại)') : ''}.`);
   } else if (d.k === 'per'){ S.tab[f].push(c); log(`${FAC[f].name} chế tạo lá hiệu ứng "${d.n}" và đặt trước mặt.`); }
   else { S.disc.push(c); log(`${FAC[f].name} chế tạo "${d.n}".`); onceEffect(f, nm); }
   if (!REPLAY || NET.on) PK.hien(c, d.k === 'craft' ? `${FAC[f].short} chế tạo ${ITEMS[d.it].n}` : `${FAC[f].short} chế tạo ${d.n}`, MAU[f]); vq(() => {}, 1300, 0);
@@ -1452,7 +1452,7 @@ function runEff(f, nm){ if (effWhy(f, nm)) return false; EFFS[nm].run(f); syncSt
 function useTab(f, nm){ const k = S.tab[f].findIndex(c => CNAME(c) === nm); if (k < 0) return false; S.disc.push(S.tab[f].splice(k, 1)[0]); return true; }
 function battleCards(cid, f, e, st, done){
   const steps = [];
-  if (f === 'bird' && S.leader === 2){ st.aX++; log('Song Kiếm Đỏ: Đội Chim gây thêm 1 sát thương khi tấn công.'); }
+  if (f === 'bird' && S.leader === 2){ st.aX++; log('Tổng Chỉ Huy: Đội Chim gây thêm 1 sát thương khi tấn công.'); }
   const offer = (who, nm, msg, want, fn, giu) => { const dung = () => { if (!giu) useTab(who, nm); fn(); VS.la(who === f ? 0 : 1, nm); log(`${FAC[who].name} dùng lá ${CARDS[nm].n}.`); };
     if (!hasT(who, nm)) return;
     steps.push(next => {
@@ -2202,7 +2202,7 @@ function fightApply(cid, f, e, d1, d2, guer, aHits, dHits, ally){
   const hostile = f === 'vag' && e !== 'vag' && S.vag.rel[e] < 0;
   const rd = takeHits(cid, e, aHits), ra = takeHits(cid, f, dHits);     // hai bên cùng nhận hit một lúc
   S.vp[f] += rd.gained + (f === 'vag' && e !== 'vag' ? (hostile ? rd.w + rd.gained : (rd.w > 0 ? Math.max(0, rd.w + rd.gained - 1) : 0)) : 0); S.vp[e] += ra.gained;   // Tai tiếng: +1 mỗi mảnh của phe thù địch bị loại (trừ lính làm họ thù địch)     // +1 điểm mỗi công trình/token bị loại
-  if (S.leader === 3 && ((f === 'bird' && rd.gained > 0) || (e === 'bird' && ra.gained > 0))){ S.vp.bird++; log('Búa Phá Thành: Đội Chim loại được công trình/token, ghi thêm 1 điểm.'); }
+  if (S.leader === 3 && ((f === 'bird' && rd.gained > 0) || (e === 'bird' && ra.gained > 0))){ S.vp.bird++; log('Kẻ Độc Tài: Đội Chim loại được công trình/token, ghi thêm 1 điểm.'); }
   if (f === 'vag' && e !== 'vag' && rd.w > 0) S.vag.rel[e] = -1; if (e === 'vag' && f !== 'vag' && ra.w > 0) S.vag.rel[f] = -1;   // chỉ thành Thù địch khi loại 1 lính
   afterLoss(e, rd, cid, f); afterLoss(f, ra, cid, e);
   if (ra.allyLost){ vKillWarriors(cid, ra.ally, ra.allyLost); if (ra.allyLost > ra.w){ S.vag.rel[ra.ally] = -1; log(`${FAC[ra.ally].name} mất nhiều lính hơn số vật phẩm hỏng nên trở thành Thù địch.`); } }
@@ -2947,7 +2947,7 @@ const cotTT = li => LEADERS[li].v.map(c => `<i><img src="${DKL[c]}" alt="">${COL
 let NKD = [], VPT = null;
 function ghiSo(){ const L = document.getElementById('log'); if (!VPT || VPT.g !== S.gid || VPT.S !== S) { NKD = []; VPT = {g: S.gid, S, n: L.children.length, vp: {...S.vp}}; return; }
   const doi = FACS.filter(f => S.vp[f] !== VPT.vp[f]); if (doi.length){ const M = [...L.children].slice(VPT.n).map(d => d.textContent).filter(t => /điểm/.test(t));
-    doi.forEach(f => { const ten = FAC[f].name, d = S.vp[f] - VPT.vp[f], t = M.filter(x => x.includes(ten)).pop() || M[M.length - 1] || ''; NKD.push({f, d, v: S.round, t: t.replace(/[<>&]/g, '').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/^\s*\d\)\s*[^:]*:\s*/, '').replace(/tại #(\d+)/g, 'ở khu $1').replace(/#(\d+)/g, 'khu $1').replace(/ \((?:Khinh|Thợ Khéo Tay)[^)]*\)/, '').replace(/\s+/g, ' ').trim()}); }); if (NKD.length > 160) NKD.splice(0, 40); }
+    doi.forEach(f => { const ten = FAC[f].name, d = S.vp[f] - VPT.vp[f], t = M.filter(x => x.includes(ten)).pop() || M[M.length - 1] || ''; NKD.push({f, d, v: S.round, t: t.replace(/[<>&]/g, '').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/^\s*\d\)\s*[^:]*:\s*/, '').replace(/tại #(\d+)/g, 'ở khu $1').replace(/#(\d+)/g, 'khu $1').replace(/ \((?:Khinh|Người Kiến Tạo)[^)]*\)/, '').replace(/\s+/g, ' ').trim()}); }); if (NKD.length > 160) NKD.splice(0, 40); }
   VPT.vp = {...S.vp}; VPT.n = L.children.length; }
 /* ---------- các con số ở thẻ Tổng quan: [khóa giải thích, hình, số, chữ, phụ] ---------- */
 function soLieu(f){
@@ -3145,7 +3145,7 @@ function refresh(){
     datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${avF(f)}" alt=""><span class="gt"><b>${S.dom[f] ? `<img src="${DKG.dominance}" alt="Thống trị">` : S.vp[f]}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span></button>`); });
   { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over; el.style.display = on ? '' : 'none';            // Sắc lệnh của Chim: luôn hiện, ai cũng thấy
     if (on) datHTML(el, `<span class="tl">Sắc lệnh</span>` + COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKL[c]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<i class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}</i>`).join('') || '<em>–</em>'}</span></span>`; }).join('')); }
-  document.querySelectorAll('#vs .av img[src*="chim-thu-linh"]').forEach(m => { if (m.getAttribute('src') !== avF('bird')) m.src = avF('bird'); });       // bảng tỉ số trận vừa xong còn hiện lúc đổi thủ lĩnh
+  document.querySelectorAll('#vs .av img[src*="thu-linh-dau"]').forEach(m => { if (m.getAttribute('src') !== avF('bird')) m.src = avF('bird'); });       // bảng tỉ số trận vừa xong còn hiện lúc đổi thủ lĩnh
   veTinh();
   { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
   CL.forEach((c, i) => {
