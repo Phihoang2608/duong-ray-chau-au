@@ -12,25 +12,25 @@ const E={}; san.querySelectorAll('[data-i]').forEach(q=>E[q.dataset.i]=q);
 const GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PET=[
 {ten:'Sói sấm sét',mau:[.97,.94,1],hat:['#fff','#c9b2ff','#ffe08a','#8f6bff'],tich:'Sói đang tích điện...',gd:[
- {k:'s1',ten:'Tích Tắc',mota:'Sói con bông xù, hay giật mình vì tia điện ở chóp đuôi của chính nó.',khung:[-20,284,320,356],chan:630,giua:152,cao:270,tran:340,co:.56,rong:270,
+ {k:'s1',canh:[146,508,205],ten:'Tích Tắc',mota:'Sói con bông xù, hay giật mình vì tia điện ở chóp đuôi của chính nó.',khung:[-20,284,320,356],chan:630,giua:152,cao:270,tran:340,co:.56,rong:270,
   co_:[178,490],dau:[198,410],rd:120,duoi:[92,505],hd:[-.72,-.7],dd:75,bom:[190,500,60],vai:[480,575],khan:[508,575]},
- {k:'s2',ten:'Lôi Nha',mota:'Bờm mây bắt đầu nổi giông, mỗi bước chân đều kéo theo tia sét.',khung:[255,120,440,530],chan:636,giua:470,cao:455,tran:505,co:.74,rong:400,
+ {k:'s2',canh:[545,385,300],ten:'Lôi Nha',mota:'Bờm mây bắt đầu nổi giông, mỗi bước chân đều kéo theo tia sét.',khung:[255,120,440,530],chan:636,giua:470,cao:455,tran:505,co:.74,rong:400,
   co_:[575,360],dau:[592,255],rd:120,duoi:[408,385],hd:[-.95,-.3],dd:115,bom:[500,290,85],vai:[355,500],khan:[360,440]},
- {k:'s3',ten:'Thiên Lôi Lang',mota:'Chúa tể mây giông. Bờm sấm cuộn quanh mình, vai mang giáp đồng cổ.',khung:[640,-50,650,710],chan:640,giua:965,cao:615,tran:680,co:.90,rong:590,
+ {k:'s3',canh:[1000,335,370],ten:'Thiên Lôi Lang',mota:'Chúa tể mây giông. Bờm sấm cuộn quanh mình, vai mang giáp đồng cổ.',khung:[640,-50,650,710],chan:640,giua:965,cao:615,tran:680,co:.90,rong:590,
   co_:[1130,265],dau:[1150,130],rd:150,duoi:[870,350],hd:[-1,.15],dd:170,bom:[880,190,170],vai:[305,490],khan:[245,350]}]},
 {ten:'Rồng lửa',mau:[1,.93,.68],hat:['#fff3b0','#ffb52e','#ff6a1f','#d8301c'],tich:'Rồng đang bùng cháy...',gd:[
- {k:'r1',ten:'Tí Than',mota:'Rồng con mũm mĩm, đốm than hồng trong ngực lúc nào cũng ấm.',khung:[8,370,290,290],chan:640,giua:150,cao:215,tran:268,co:.56,rong:245,
+ {k:'r1',canh:[166,578,178],ten:'Tí Than',mota:'Rồng con mũm mĩm, đốm than hồng trong ngực lúc nào cũng ấm.',khung:[8,370,290,290],chan:640,giua:150,cao:215,tran:268,co:.56,rong:245,
   co_:[190,556],dau:[205,500],rd:150,duoi:[95,585],hd:[-.55,-.83],dd:85,bom:[135,495,40],vai:[560,622],khan:[572,612]},
- {k:'r2',ten:'Hỏa Lân',mota:'Thân dài uốn lượn, bờm lửa cháy rực mỗi khi hăng hái.',khung:[262,184,460,476],chan:638,giua:490,cao:430,tran:440,co:.72,rong:440,
+ {k:'r2',canh:[556,485,285],ten:'Hỏa Lân',mota:'Thân dài uốn lượn, bờm lửa cháy rực mỗi khi hăng hái.',khung:[262,184,460,476],chan:638,giua:490,cao:430,tran:440,co:.72,rong:440,
   co_:[560,400],dau:[595,320],rd:250,duoi:[400,480],hd:[-.5,-.86],dd:120,bom:[490,320,55],vai:[478,562],khan:[405,458]},
- {k:'r3',ten:'Xích Long Vương',mota:'Vua rồng đỏ, gạc vàng râu dài, lửa phủ dọc sống lưng.',khung:[674,-6,606,676],chan:645,giua:975,cao:610,tran:640,co:.90,rong:600,
+ {k:'r3',canh:[1005,432,410],ten:'Xích Long Vương',mota:'Vua rồng đỏ, gạc vàng râu dài, lửa phủ dọc sống lưng.',khung:[674,-6,606,676],chan:645,giua:975,cao:610,tran:640,co:.90,rong:600,
   co_:[990,290],dau:[1080,160],rd:470,duoi:[860,370],hd:[-.6,-.8],dd:150,bom:[910,230,70],vai:[385,522],khan:[275,350]}]},
 {ten:'Sao la',mau:[.9,1,.84],hat:['#f4ffb8','#9fd65c','#4f9a3c','#7ff0b8'],tich:'Sao la đang gọi rừng...',gd:[
- {k:'l1',ten:'Mầm',mota:'Sao la con, sừng gỗ vừa nhú hai chiếc lá non.',khung:[70,358,240,318],chan:657,giua:185,cao:255,tran:288,co:.55,rong:215,
+ {k:'l1',canh:[176,572,165],ten:'Mầm',mota:'Sao la con, sừng gỗ vừa nhú hai chiếc lá non.',khung:[70,358,240,318],chan:657,giua:185,cao:255,tran:288,co:.55,rong:215,
   co_:[210,535],dau:[225,470],rd:150,duoi:[120,545],hd:[-.85,-.5],dd:45,bom:[115,520,24],vai:[535,592],khan:[545,584]},
- {k:'l2',ten:'Lâm Giác',mota:'Sừng quấn dây leo, cổ choàng dương xỉ, chạy êm như gió rừng.',khung:[332,100,366,578],chan:655,giua:505,cao:530,tran:545,co:.80,rong:345,
+ {k:'l2',canh:[556,388,280],ten:'Lâm Giác',mota:'Sừng quấn dây leo, cổ choàng dương xỉ, chạy êm như gió rừng.',khung:[332,100,366,578],chan:655,giua:505,cao:530,tran:545,co:.80,rong:345,
   co_:[590,370],dau:[605,280],rd:290,duoi:[415,380],hd:[-.9,.3],dd:55,bom:[545,385,40],vai:[385,462],khan:[355,402]},
- {k:'l3',ten:'Sơn Lâm Chúa',mota:'Chúa tể rừng già, sừng nở hoa, đom đóm bay theo từng bước.',khung:[672,-6,556,690],chan:662,giua:950,cao:640,tran:655,co:.92,rong:530,
+ {k:'l3',canh:[1030,335,310],ten:'Sơn Lâm Chúa',mota:'Chúa tể rừng già, sừng nở hoa, đom đóm bay theo từng bước.',khung:[672,-6,556,690],chan:662,giua:950,cao:640,tran:655,co:.92,rong:530,
   co_:[1090,280],dau:[1096,180],rd:900,duoi:[850,340],hd:[-.6,.8],dd:180,bom:[1010,300,75],vai:[345,450],khan:[270,332]}]}];
 const KHOA=['soi','rong','saola'];
 let ST={pet:0},S={gd:0,mac:{}},GD=PET[0].gd,lenh=0,dangNap=false,hong=0;
@@ -65,10 +65,13 @@ void main(){ vec4 x=texture(T,uv); if(loai==1.){vec3 z=x.a>.01?x.rgb/x.a:vec3(0)
  q+=g*sang*as; q=mix(q,mau,loe); c=vec4(q*x.a,x.a)*mo; }`;
 let P,U={},n=0,TX={};
 const N=56;
-const LOP=['soi','ao','khan','non','mi'];
-/* chỉ tải ảnh của giai đoạn cần dùng (5 ảnh, khoảng 170 KB) */
-const giai1=g=>IM[g.k]?Promise.resolve():Promise.all(LOP.map(async m=>{const q=new Image();q.src=ANH+g.k+'-'+m+'.webp';await q.decode();return[m,q]})).then(a=>{IM[g.k]=Object.fromEntries(a)});
-const giai=(i,gd)=>giai1(PET[i].gd[gd]);
+const NEN=['soi','mi'], MON=['suit','wing','scarf','hat'];   // MON: thứ tự vẽ, món sau đè lên món trước
+/* đồ mới dùng khung rộng hơn thân (thêm 22% bên trái, 12% bên trên) cho đủ chỗ mũ cao và cánh */
+const RONG=m=>!/^(soi|mi|non|khan|ao(-.+)?)$/.test(m), KH=(g,m)=>{const[x,y,w,h]=g.khung;return RONG(m)?[x-.22*w,y-.12*h,1.22*w,1.12*h]:g.khung};
+const lops=mac=>NEN.concat(MON.map(k=>mac&&mac[k]).filter(Boolean));
+/* chỉ tải ảnh của giai đoạn cần dùng và món đang mặc; món nào tải hỏng thì bỏ qua, Pet vẫn hiện */
+const giai1=(g,mac)=>{const o=IM[g.k]=IM[g.k]||{};return Promise.all(lops(mac).filter(m=>!o[m]).map(async m=>{const q=new Image();q.src=ANH+g.k+'-'+m+'.webp';try{await q.decode();o[m]=q}catch(e){if(NEN.includes(m))throw e}}))};
+const giai=(i,gd,mac)=>giai1(PET[i].gd[gd],mac);
 function dungGL(){
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
  P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
@@ -81,10 +84,11 @@ function dungGL(){
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
 }
-function napTX(){if(!n)return;for(const k in TX)gl.deleteTexture(TX[k]);TX={};
- for(const{k}of GD)if(IM[k])for(const m in IM[k]){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IM[k][m]);
+function napTX(){if(!n)return;const can=new Set();for(const{k}of GD)if(IM[k]&&IM[k].soi)for(const m of lops(S.mac))if(IM[k][m])can.add(k+'|'+m);
+ for(const k in TX)if(!can.has(k)){gl.deleteTexture(TX[k]);delete TX[k]}
+ for(const q of can){if(TX[q])continue;const[k,m]=q.split('|'),t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IM[k][m]);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TX[k+m]=t}
+  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);TX[q]=t}
 }
 const IM={};
 
@@ -95,16 +99,21 @@ const fx=E.fx,f=fx.getContext('2d'),bo=E.bong,b=bo.getContext('2d');
 new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0);mo()}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
 const chanY=()=>goc?H-7:H-(800-722)*Math.max(W/1000,H/800);
-const tile=g=>goc?Math.min((H-12)*[.80,.90,.97][GD.indexOf(g)]/g.tran,W*.98*[.86,.95,1][GD.indexOf(g)]/g.rong):Math.min(chanY()*.97*g.co/g.tran, W*.94*(.55+.45*g.co)/g.rong);
-const man=(g,x,y)=>[W/2+(x-g.giua)*tile(g)*co.v,chanY()+(y-g.chan)*tile(g)*co.v];
+const CX=()=>W*(S.mac&&S.mac.wing?.57:.5), THU=()=>S.mac&&S.mac.wing?.87:1; // đeo cánh thì lùi vào một chút cho cánh không chạm mép
+const tile=g=>THU()*(goc?Math.min((H-12)*[.80,.90,.97][GD.indexOf(g)]/g.tran,W*.98*[.86,.95,1][GD.indexOf(g)]/g.rong):Math.min(chanY()*.97*g.co/g.tran, W*.94*(.55+.45*g.co)/g.rong));
+const man=(g,x,y)=>[CX()+(x-g.giua)*tile(g)*co.v,chanY()+(y-g.chan)*tile(g)*co.v];
 function ve(g,t,o){ // o: loe,mau,ti,dx,dy,sqx,sqy
  const s=tile(g)*(o.ti??1)*D, G=(k,v)=>gl.uniform1f(U[k],v);
- gl.uniform4f(U.K,...g.khung);gl.uniform2f(U.M,cv.width,cv.height);gl.uniform3f(U.V,(W/2+(o.dx||0))*D,(chanY()+(o.dy||0))*D,s);
+ gl.uniform4f(U.K,...g.khung);gl.uniform2f(U.M,cv.width,cv.height);gl.uniform3f(U.V,(CX()+(o.dx||0))*D,(chanY()+(o.dy||0))*D,s);
  G('t',t);G('loai',ST.pet);G('chan',g.chan);G('cao',g.cao);G('giua',g.giua);G('rd',g.rd);G('dd',g.dd);gl.uniform2f(U.nk,...g.co_);gl.uniform2f(U.dau,...g.dau);gl.uniform2f(U.dr,...g.duoi);gl.uniform2f(U.hd,...g.hd);gl.uniform3f(U.bom,...g.bom);
  G('nhin',nhin+.012*Math.sin(t*1.1)+.03*vui*Math.sin(t*9));G('thoP',Math.sin(t*2.1));G('duoiP',(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1))));G('vay',1+vui*1.3);
  gl.uniform2f(U.sq,o.sx??1,o.sy??1);G('loe',o.loe||0);G('mo',1);G('sang',.35+.65*Math.sin(t*2.4)**2+vui*.5);gl.uniform3f(U.mau,...(o.mau||[1,1,1]));
- const L=(m,lop,v)=>{gl.bindTexture(gl.TEXTURE_2D,TX[g.k+m]);G('lop',lop);if(v)gl.uniform2f(U.vai,...v);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)};
- L('soi',0,[0,1]); if(o.nham)L('mi',0); if(S.mac.ao)L('ao',1,g.vai); if(S.mac.khan)L('khan',1.1,g.khan); if(S.mac.non)L('non',0);
+ const duoi=(dr,hd,dd,p,nh)=>{gl.uniform2f(U.dr,...dr);gl.uniform2f(U.hd,...hd);G('dd',dd);G('duoiP',p);G('nhin',nh)}, dp=(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1))), np=nhin+.012*Math.sin(t*1.1)+.03*vui*Math.sin(t*9);
+ const L=(m,lop,v)=>{const x=TX[g.k+'|'+m];if(!x)return;gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform4f(U.K,...KH(g,m));G('lop',lop);if(v)gl.uniform2f(U.vai,...v);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)};
+ L('soi',0,[0,1]); if(o.nham)L('mi',0); const M=S.mac;
+ if(M.suit)L(M.suit,1,g.vai);
+ if(M.wing){const[x,y,c]=g.canh;duoi([x,y],[-.7,-.714],c*1.1,(.05+.16*vui)*Math.sin(t*(1.9+6*(vui>.1)))-.02,0);L(M.wing,0);duoi(g.duoi,g.hd,g.dd,dp,np)} /* cánh vỗ quanh gốc cánh */
+ if(M.scarf)L(M.scarf,M.scarf==='khan'?1.1:0,g.khan); if(M.hat)L(M.hat,0);
 }
 function tiaSet(x,y,x2,y2,day=2.4,doi=.22){const p=[[x,y]],k=9,dx=x2-x,dy=y2-y,l=Math.hypot(dx,dy);for(let i=1;i<k;i++){const j=(Math.random()-.5)*l*.22;p.push([x+dx*i/k-dy/l*j,y+dy*i/k+dx/l*j])}p.push([x2,y2]);set_.push({p,day,d:doi,m:doi})}
 // tia nang luong: soi phong set, rong phun lua, sao la tung la
@@ -120,7 +129,7 @@ function khung(now){
  if(!chay)return; vong1=requestAnimationFrame(khung);
  if(truocV&&++demV>4){nhipV+=Math.min(500,now-truocV);if(demV===24){const tb=nhipV/20;demV=5;nhipV=0;if(tb>70&&!tinh&&!th){tinh=true;PETHINH.khiCham&&PETHINH.khiCham()}}}truocV=now;
  const dong=th||nhay>0||vui>0||hat.length||set_.length||vong.length||Math.abs(1-co.v)>.002;
- if(document.hidden||W<2||!TX[GD[S.gd].k+'soi']){last=now;return} if(now-last<(tinh&&!dong?900:ngu&&!dong?160:bang||dong?14:38))return; const _t=performance.now();
+ if(document.hidden||W<2||!TX[GD[S.gd].k+'|soi']){last=now;return} if(now-last<(tinh&&!dong?900:ngu&&!dong?160:bang||dong?14:38))return; const _t=performance.now();
  const dt=Math.min((now-last)/1000,.17);last=now;const t=tinh?0:(now-t0)/1000,g=GD[S.gd];
  if(goc){buon=Math.max(0,buon-dt);yen+=dt;nhinD=ngu?.10:buon?.13:-.01;if(yen>45&&!bang)ngu=true}
  nhin+=(nhinD-nhin)*(1-Math.exp(-dt*6));vui=Math.max(0,vui-dt*.55);
@@ -140,7 +149,7 @@ function khung(now){
  E.toi.style.opacity=toi;E.loe.style.opacity=lo;
  if(rung>0){rung=Math.max(0,rung-dt*2);o.dx=(o.dx||0)+(Math.random()-.5)*14*rung}
  // bong do
- b.clearRect(0,0,W,H);{const s=tile(ve2)*(o.ti??1),r=ve2.rong*.42*s*(1-cao/H*2),x=W/2,y=chanY()-ve2.cao*.02*s;b.save();b.translate(x,y);b.scale(1,.15);const q=b.createRadialGradient(0,0,0,0,0,r*1.15);q.addColorStop(0,'rgba(60,25,50,.55)');q.addColorStop(.6,'rgba(60,25,50,.32)');q.addColorStop(1,'rgba(60,25,50,0)');b.fillStyle=q;b.beginPath();b.arc(0,0,r*1.15,0,7);b.fill();b.restore()}
+ b.clearRect(0,0,W,H);{const s=tile(ve2)*(o.ti??1),r=ve2.rong*.42*s*(1-cao/H*2),x=CX(),y=chanY()-ve2.cao*.02*s;b.save();b.translate(x,y);b.scale(1,.15);const q=b.createRadialGradient(0,0,0,0,0,r*1.15);q.addColorStop(0,'rgba(60,25,50,.55)');q.addColorStop(.6,'rgba(60,25,50,.32)');q.addColorStop(1,'rgba(60,25,50,0)');b.fillStyle=q;b.beginPath();b.arc(0,0,r*1.15,0,7);b.fill();b.restore()}
  o.loe=loe;o.mau=PET[ST.pet].mau;
  if(gl&&n){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);ve(ve2,t,o)}
  // set va hat
@@ -162,11 +171,10 @@ function khung(now){
 
 function mo(){ if(!gl||!san.isConnected||hong>2) return; if(!chay){chay=true;last=0;truocV=0;demV=0;nhipV=0;cancelAnimationFrame(vong1);vong1=requestAnimationFrame(khung)} }
 function dung(){chay=false;cancelAnimationFrame(vong1)}
-async function dat(o){ /* o:{sp,gd,mac:{non,khan,ao}} */
- const i=KHOA.indexOf(o.sp); if(i<0||!gl) return false; const l=++lenh, doi=i!==ST.pet||o.gd!==S.gd||!TX[PET[i].gd[o.gd].k+'soi'];
- if(!doi){S.mac=o.mac||{};mo();return true}
- try{await giai(i,o.gd)}catch(e){hong++;return false} if(l!==lenh||th) return false;
- if(!n)dungGL(); ST.pet=i;S={gd:o.gd,mac:o.mac||{}};GD=PET[i].gd;hat=[];set_=[];vong=[];nhay=0;napTX();mo();return true}
+async function dat(o){ /* o:{sp,gd,mac:{hat,scarf,suit,wing}} mỗi giá trị là tên lớp ảnh */
+ const i=KHOA.indexOf(o.sp); if(i<0||!gl) return false; const l=++lenh, mac=o.mac||{}, doi=i!==ST.pet||o.gd!==S.gd||!TX[PET[i].gd[o.gd].k+'|soi'];
+ try{await giai(i,o.gd,mac)}catch(e){hong++;return false} if(l!==lenh||th) return false;
+ if(!n)dungGL(); ST.pet=i;GD=PET[i].gd;S={gd:o.gd,mac}; if(doi){hat=[];set_=[];vong=[];nhay=0} napTX();mo();return true}
 if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{TX={};n=0;dungGL();napTX();mo()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&san.isConnected&&!tinh)mo()});
 window.PETHINH={dat,mo,dung,ok:()=>!!gl&&hong<3,
@@ -176,6 +184,6 @@ window.PETHINH={dat,mo,dung,ok:()=>!!gl&&hong<3,
  thuc(){yen=0;ngu=false;mo()}, buon(){yen=0;ngu=false;buon=4;mo()},
  vui(){yen=0;ngu=false;vui=1;if(!tinh){nhay=nhay||1;const g=GD[S.gd],[x,y]=man(g,g.dau[0],g.dau[1]-g.cao*.12);no(x,y,18,W*.55,PET[ST.pet].hat,'')}else vui=0;mo()},
  /* diễn cảnh tiến hóa; xong() gọi đúng lúc đổi hình để nơi gọi ghi nhận */
- async tienHoa(den,xong){if(th)return false;await giai(ST.pet,den);napTX();if(tinh){S.gd=den;xong&&xong();mo();return true}th={t:0,den,xong};nhay=0;mo();return true},
+ async tienHoa(den,xong){if(th)return false;await giai(ST.pet,den,S.mac);napTX();if(tinh){S.gd=den;xong&&xong();mo();return true}th={t:0,den,xong};nhay=0;mo();return true},
  dangTienHoa:()=>!!th, _thu:()=>({chay,tinh,cham,ngu,hong,sp:KHOA[ST.pet],gd:S.gd,mac:S.mac,noi:san.parentNode&&(san.parentNode.id||san.parentNode.className)})};
 })();

@@ -25,3 +25,8 @@ Không dùng `delete`: web lưu bằng `set(merge)` nên khóa đã xóa vẫn c
 - Mã trước khi gộp: tag cục bộ `truoc-gop-pet`, commit `61b721ed` cộng nhánh `bon-mau-sang`; nhánh `pet-vong-quay` giữ nguyên.
 - Pet nằm trong một ô riêng `prog.pet`. Quay về bản web cũ thì ô này bị bỏ qua, xu, rank, bạn bè không đổi; đưa bản mới lên lại thì Pet hiện đủ như trước.
 - Dữ liệu cũ trên máy (`thu-cung:<uid>`) chỉ đọc, không xóa.
+
+## Trang phục và vòng quay (bản 7)
+- 35 món, mỗi Pet mặc được 23: mũ 9, đeo cổ 6, áo choàng 4, cánh 4. Danh sách ở `core/petdata.js` (`ITEMS`), ảnh ở `assets/thu-cung/<dạng>-<lop>.webp`, hình nhỏ ở `assets/pet/do-*.webp`.
+- Thêm món mới: cần đủ ảnh cho 3 dạng của mỗi loài mặc được, bài thử P15 báo thiếu ảnh nào.
+- Vòng quay 10 ô. Ô mũ, đeo cổ, áo, cánh cho một món ngẫu nhiên hợp Pet đang nuôi, ưu tiên món chưa có; đủ hết thì đổi thành xu.

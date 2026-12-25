@@ -63,7 +63,7 @@ test('P6 vòng quay: trừ lượt và trao quà cùng lúc, tắt trang ngay v�
 test('P7 vật phẩm vào tủ đồ chung, mặc được cho Pet hợp loài, máy khác thấy đúng', async ({ page, browser }, info) => {
   const tk = await C.taoTK('Pet Bay'); await vao(page, tk); await page.evaluate(() => { PBG.pet._thu().them('k-khan-do'); PBG.pet._thu().them('h-non-la'); });
   await cham(page, '#petRow [data-pt=menu].pet-b'); await cham(page, '[data-mu=do]');
-  await cham(page, '[data-do=k-khan-do]'); await expect(page.locator('[data-do=k-khan-do]')).toHaveAttribute('aria-pressed', 'true'); await cham(page, '[data-do=h-non-la]'); await expect(page.locator('[data-do=h-non-la]')).toHaveAttribute('aria-pressed', 'true');
+  await cham(page, '[data-ld=scarf]'); await cham(page, '[data-do=k-khan-do]'); await expect(page.locator('[data-do=k-khan-do]')).toHaveAttribute('aria-pressed', 'true'); await cham(page, '[data-ld=hat]'); await cham(page, '[data-do=h-non-la]'); await expect(page.locator('[data-do=h-non-la]')).toHaveAttribute('aria-pressed', 'true');
   await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden(); await ngu(3000);
   const c2 = await mayKhac(browser, info), p2 = await c2.newPage(); await vao(p2, tk); const b = await T(p2); expect(b.sp).toBe('soi'); expect(b.ds.s.e.soi.scarf.slice(10)).toBe('k-khan-do'); await c2.close(); expect(page.loi).toEqual([]);
 });
@@ -127,4 +127,20 @@ test('P14 đặt tên riêng cho Pet: lúc chọn, đổi lại bằng nút bút
   await page.locator('.pet-nd .pet-in').fill('<b>Sét Con</b>'); await cham(page, '[data-tn]'); const ten = await page.locator('.pet-dau h2').textContent(); expect(ten).not.toMatch(/[<>]/); expect(await page.locator('.pet-dau h2 b').count()).toBe(0);
   await page.locator('.pet-nd .pet-in').fill('Sét Con'); await cham(page, '[data-tn]'); await cham(page, '.pet-x'); await expect(page.locator('#petRow .n1 b')).toHaveText('Sét Con'); expect(await page.locator('#petRow .pet-san').evaluate(e => e.childElementCount), 'đóng bảng xong thẻ trang chủ vẫn có hình').toBeGreaterThan(0);
   await expect.poll(async () => (((await trenMay(tk.uid)).s || {}).n || {}).soi || '', { timeout: 15000 }).toContain('Sét Con'); const c2 = await mayKhac(browser, info), p2 = await c2.newPage(); await C.dangNhap(p2, tk, '/index.html'); await sanPet(p2); await expect(p2.locator('#petRow .n1 b')).toHaveText('Sét Con'); await c2.close(); expect(page.loi).toEqual([]);
+});
+
+test('P15 mỗi Pet có ít nhất 20 món mặc được và đủ ảnh cho cả 3 dạng', async ({}, info) => {
+  test.skip(info.project.name !== 'may-tinh'); const fs = require('fs'), path = require('path'), G = path.join(__dirname, '..'), w = {}; new Function('window', fs.readFileSync(path.join(G, 'core/petdata.js'), 'utf8'))(w); const D = w.PETDATA, thieu = [];
+  for (const [sp, c] of [['soi', 's'], ['rong', 'r'], ['saola', 'l']]) { const L = Object.values(D.ITEMS).filter(i => i.k !== 'food' && (!i.hop || i.hop.includes(sp))); expect(L.length, sp).toBeGreaterThanOrEqual(20);
+    for (const i of L) for (const g of [1, 2, 3]) { const f = `assets/thu-cung/${c}${g}-${i.lop}.webp`; if (!fs.existsSync(path.join(G, f))) thieu.push(f); } }
+  for (const i of Object.values(D.ITEMS).concat(D.WHEEL.filter(x => x.img))) if (!fs.existsSync(path.join(G, i.img))) thieu.push(i.img); expect(thieu).toEqual([]);
+  expect(D.WHEEL.reduce((a, x) => a + x.w, 0), 'tổng tỷ lệ').toBe(1000); for (const q of Object.values(D.QUA_CAP)) if (q[0] === 'it') expect(D.ITEMS[q[1]], q[1]).toBeTruthy();
+});
+
+test('P16 vòng quay ra trang phục: đúng loài đang nuôi, không trùng khi còn món chưa có, mặc đủ 4 chỗ', async ({ page }) => {
+  const tk = await C.taoTK('Pet Mbay'); await vao(page, tk); const r = await page.evaluate(() => { const t = PBG.pet._thu(), sp = t.sp, ti = t.ds.ti = t.ds.ti || {}; ti[t.dev] = (ti[t.dev] || 0) + 150; const L = []; for (let i = 0; i < 150; i++) L.push(PBG.pet._thu().quay().it); const D = PETDATA.ITEMS, mac = L.filter(x => x && D[x].k !== 'food'); return { sai: mac.filter(x => D[x].hop && !D[x].hop.includes(sp)), mac, moi: new Set(mac).size, ti: PBG.pet._thu().ve }; });
+  expect(r.sai).toEqual([]); expect(r.mac.length).toBeGreaterThan(5); const dem = await page.evaluate(L => { const D = PETDATA.ITEMS, o = {}; for (const x of L) { const k = D[x].k; (o[k] = o[k] || []).push(x); } return Object.entries(o).filter(([k, l]) => { const tong = Object.values(D).filter(i => i.k === k && (!i.hop || i.hop.includes(PBG.pet._thu().sp))).length; return new Set(l).size < Math.min(l.length, tong); }).map(x => x[0]); }, r.mac); expect(dem, 'loại bị trùng khi còn món mới').toEqual([]);
+  await page.evaluate(() => ['h-vuong-mien', 'k-chuong', 'a-gam', 'c-buom'].forEach(i => PBG.pet._thu().them(i))); await cham(page, '#petRow [data-pt=menu].pet-b'); await cham(page, '[data-mu=do]');
+  for (const [l, i] of [['hat', 'h-vuong-mien'], ['scarf', 'k-chuong'], ['suit', 'a-gam'], ['wing', 'c-buom']]) { await cham(page, `[data-ld=${l}]`); await cham(page, `[data-do=${i}]`); await expect(page.locator(`[data-do=${i}]`)).toHaveAttribute('aria-pressed', 'true'); }
+  if (await page.evaluate(() => !!window.PETHINH && PETHINH.ok())) await expect.poll(() => page.evaluate(() => JSON.stringify(PETHINH._thu().mac)), { timeout: 15000 }).toBe('{"hat":"vm","scarf":"chuong","suit":"ao-gam","wing":"buom"}'); expect(page.loi).toEqual([]);
 });

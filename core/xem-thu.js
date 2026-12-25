@@ -3,7 +3,7 @@
    - Kênh phòng chơi có tiền tố riêng, nên phòng xem thử không hiện ở sảnh của web chính thức. */
 (function () {
   if (!/\.githack\.com$/.test(location.hostname) && !window.__XEMTHU) return;
-  const K = 'xt-db4', doc_ = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }, ghi_ = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { } };
+  const K = 'xt-db5', doc_ = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }, ghi_ = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { } };
   const laO = x => !!x && typeof x === 'object' && !Array.isArray(x) && !x.__f && !x.__t, saoRa = x => x === undefined ? null : JSON.parse(JSON.stringify(x));
   const nong = x => { if (x && typeof x === 'object') { if (x.__t) return { toMillis: () => x.__t, seconds: x.__t / 1000 | 0 }; if (Array.isArray(x)) return x.map(nong); const o = {}; for (const k in x) o[k] = nong(x[k]); return o; } return x; };
   const gt = (v, cu) => v && v.__f === 'gio' ? { __t: Date.now() } : v && v.__f === 'cong' ? (+cu || 0) + v.n : v && v.__f === 'hop' ? (cu || []).concat(v.a.filter(x => !(cu || []).includes(x))) : v && v.toMillis ? { __t: v.toMillis() } : saoRa(v);
@@ -31,7 +31,7 @@
   M = boc(window.mqtt); try { Object.defineProperty(window, 'mqtt', { configurable: true, get: () => M, set: v => { M = boc(v); } }); } catch (e) { }
   /* chỉ ở bản thử: nút tăng cấp nhanh để xem tiến hóa và đổi Pet */
   addEventListener('load', () => setInterval(() => { const P = window.PBG, b = document.querySelector('.pet-ov:not([hidden]) .pet-mn'); if (!b || !P.pet || !P.pet.daChon() || document.getElementById('xt-cap')) return;
-    const n = document.createElement('button'); n.id = 'xt-cap'; n.type = 'button'; n.className = 'pet-b p2'; n.style.cssText = 'width:100%;margin-top:10px'; n.textContent = 'Chỉ có ở bản thử: tăng 3 cấp'; b.after(n);
+    const n = document.createElement('button'); n.id = 'xt-cap'; n.type = 'button'; n.className = 'pet-b p2'; n.style.cssText = 'width:100%;margin-top:10px'; n.textContent = 'Chỉ có ở bản thử: tăng 3 cấp'; b.after(n); const m = n.cloneNode(); m.id = 'xt-do'; m.textContent = 'Chỉ có ở bản thử: mở hết trang phục, thêm 20 vé'; n.after(m); m.onclick = () => { const t = P.pet._thu(), I = PETDATA.ITEMS; Object.keys(I).forEach(k => { if (I[k].k !== 'food' && !(t.ds.own || {})[k]) t.them(k); }); const ti = t.ds.ti = t.ds.ti || {}; ti[t.dev] = (ti[t.dev] || 0) + 20; P.pet._thu().them('f-ca-rot'); P.toast('Đã mở hết trang phục. Vào Tủ đồ để mặc thử.'); };
     n.onclick = () => { const T = P.pet._thu(), g = T.ds; g.x = g.x || {}; const m = g.x[T.sp] = g.x[T.sp] || {}; m.xemthu = (m.xemthu || 0) + 180; localStorage.setItem('pbg-pet:' + P.user.uid, JSON.stringify(g)); P.db.collection('users').doc(P.user.uid).set({ prog: { pet: g } }, { merge: true }); P.pet.refresh(); }; }, 250));
   addEventListener('load', () => setTimeout(() => { const P = window.PBG; P && P.toast && P.toast('Bản xem thử: tài khoản và xu ở đây là giả, không ảnh hưởng web chính thức.', 5000); }, 1800));
 })();

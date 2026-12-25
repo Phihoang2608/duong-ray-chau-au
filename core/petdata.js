@@ -34,7 +34,7 @@
   const CAP_DOI = 10;
 
   /* quà theo cấp cao nhất đạt được: mỗi mốc một lần cho cả tài khoản, dù nuôi nhiều Pet */
-  const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-non-la'], 10: ['ve', 2], 12: ['it', 'k-khan-do'], 15: ['it', 'k-ao-choang'], 20: ['ve', 3] };
+  const QUA_CAP = { 2: ['ve', 1], 3: ['ve', 1], 5: ['it', 'f-banh-kem'], 8: ['it', 'h-non-la'], 10: ['ve', 2], 12: ['it', 'k-khan-do'], 15: ['it', 'k-ao-choang'], 20: ['ve', 3], 25: ['it', 'h-vuong-mien'], 30: ['it', 'a-sao'], 40: ['it', 'c-thien-than'] };
 
   /* độ hiếm: khóa, tên, màu nền, màu viền */
   const RARITY = {
@@ -51,42 +51,74 @@
     ve:    'Vé quay',
     food:  'Thức ăn',
     hat:   'Mũ',
-    scarf: 'Khăn quàng cổ',
-    suit:  'Trang phục'
+    scarf: 'Đồ đeo cổ',
+    suit:  'Áo choàng',
+    wing:  'Đôi cánh'
   };
 
   /* Vật phẩm.
      img: ảnh; r: độ hiếm; d: mô tả
-     lop: tên lớp ảnh khi mặc cho sói, rồng, sao la (non/khan/ao)
-     hop: loài mặc được; bỏ trống là mọi loài. exp: EXP chờ khi cho ăn */
+     lop: tên lớp ảnh khi mặc; hop: loài mặc được, bỏ trống là mọi loài; exp: EXP chờ khi cho ăn */
   const ITEMS = {
     /* --- thức ăn --- */
     'f-banh-quy': { k: 'food', n: 'Bánh quy bơ',   r: 't', img: A + 'banh-quy.webp', exp: 12, d: 'Món ăn vặt Pet thích nhất. Ăn xong, ván kế tiếp được thêm EXP.' },
     'f-ca-rot':   { k: 'food', n: 'Cà rốt giòn',   r: 't', img: A + 'ca-rot.webp',   exp: 18, d: 'Giòn tan, nhiều năng lượng.' },
     'f-banh-kem': { k: 'food', n: 'Bánh kem nhỏ',  r: 'h', img: A + 'banh-kem.webp', exp: 40, d: 'Bánh ngày hội. Pet vui lắm đấy!' },
 
-    /* --- đồ mặc: cần có đủ lớp ảnh assets/thu-cung/<dạng>-<lop>.webp cho mọi Pet --- */
-    'h-non-la':    { k: 'hat',   n: 'Nón lá',        r: 'h', img: A + 'non-la.webp',     d: 'Nón lá Việt Nam, che nắng cực tốt.', lop: 'non' },
-    'k-khan-do':   { k: 'scarf', n: 'Khăn quàng đỏ', r: 'h', img: A + 'khan-quang.webp', d: 'Ấm áp, nổi bật trên bàn chơi.', lop: 'khan' },
-    'k-ao-choang': { k: 'suit',  n: 'Áo choàng tím', r: 's', img: A + 'ao-choang.webp',  d: 'Áo choàng của bậc thầy chiến thuật.', lop: 'ao' }
+    /* --- đồ mặc: mỗi món có ảnh assets/thu-cung/<dạng>-<lop>.webp cho từng dạng của loài mặc được ---
+       hop: đồ riêng của một loài; không ghi là con nào cũng mặc được. Mỗi Pet mặc được 23 món. */
+    'h-non-la': { k: 'hat', n: 'Nón lá', r: 't', img: A + 'non-la.webp', d: 'Nón lá Việt Nam, che nắng cực tốt.', lop: 'non' },
+    'h-vong-hoa': { k: 'hat', n: 'Vòng hoa', r: 't', img: A + 'do-vh.webp', d: 'Kết từ hoa dại buổi sớm.', lop: 'vh' },
+    'h-sinh-nhat': { k: 'hat', n: 'Mũ sinh nhật', r: 't', img: A + 'do-sn.webp', d: 'Hôm nào cũng là ngày vui.', lop: 'sn' },
+    'h-noel': { k: 'hat', n: 'Mũ Noel', r: 'h', img: A + 'do-nl.webp', d: 'Ấm hai tai, có cục bông trắng.', lop: 'nl' },
+    'h-phu-thuy': { k: 'hat', n: 'Mũ phù thủy', r: 'h', img: A + 'do-pt.webp', d: 'Thêu trăng sao, chóp mũ hơi cong.', lop: 'pt' },
+    'h-thuyen-truong': { k: 'hat', n: 'Mũ thuyền trưởng', r: 'h', img: A + 'do-ht.webp', d: 'Có mỏ neo đồng và một chiếc lông trắng.', lop: 'ht' },
+    'h-vuong-mien': { k: 'hat', n: 'Vương miện', r: 's', img: A + 'do-vm.webp', d: 'Dành cho bậc thầy trên bàn chơi.', lop: 'vm' },
+    'h-phi-cong': { k: 'hat', n: 'Mũ phi công', r: 'h', img: A + 'do-pc.webp', d: 'Da nâu lót lông, kính gió bằng đồng.', lop: 'pc', hop: ['soi'] },
+    'h-giap-sam': { k: 'hat', n: 'Mũ giáp sấm', r: 's', img: A + 'do-giap.webp', d: 'Mào tinh thể tím, chạm vào tê tay.', lop: 'giap', hop: ['soi'] },
+    'h-khan-dong': { k: 'hat', n: 'Khăn đóng gấm', r: 'h', img: A + 'do-kd.webp', d: 'Gấm đỏ hoa văn mây vàng.', lop: 'kd', hop: ['rong'] },
+    'h-long-vuong': { k: 'hat', n: 'Mũ miện long vương', r: 's', img: A + 'do-vl.webp', d: 'Ngọn lửa vàng và ngọc đỏ.', lop: 'vl', hop: ['rong'] },
+    'h-nam': { k: 'hat', n: 'Mũ nấm', r: 'h', img: A + 'do-nam.webp', d: 'Hái dưới gốc cây già nhất rừng.', lop: 'nam', hop: ['saola'] },
+    'h-nguyet-que': { k: 'hat', n: 'Vòng nguyệt quế', r: 's', img: A + 'do-nq.webp', d: 'Lá vàng, giữa trán có viên ngọc xanh.', lop: 'nq', hop: ['saola'] },
+    'k-khan-do': { k: 'scarf', n: 'Khăn quàng đỏ', r: 't', img: A + 'khan-quang.webp', d: 'Ấm áp, nổi bật trên bàn chơi.', lop: 'khan' },
+    'k-chuong': { k: 'scarf', n: 'Vòng chuông vàng', r: 't', img: A + 'do-chuong.webp', d: 'Đi tới đâu leng keng tới đó.', lop: 'chuong' },
+    'k-no': { k: 'scarf', n: 'Nơ xanh', r: 't', img: A + 'do-no.webp', d: 'Lịch sự như đi dự tiệc.', lop: 'no' },
+    'k-huy-chuong': { k: 'scarf', n: 'Huy chương sao', r: 'h', img: A + 'do-hc.webp', d: 'Thưởng cho người bạn chăm chỉ.', lop: 'hc' },
+    'k-trang': { k: 'scarf', n: 'Vòng trăng bạc', r: 'h', img: A + 'do-trang.webp', d: 'Da đen đinh bạc, treo vầng trăng nhỏ.', lop: 'trang', hop: ['soi'] },
+    'k-tia-set': { k: 'scarf', n: 'Dây tinh thể sét', r: 's', img: A + 'do-set.webp', d: 'Giữ một tia sét thật bên trong.', lop: 'set', hop: ['soi'] },
+    'k-ngoc-boi': { k: 'scarf', n: 'Dây ngọc bội', r: 'h', img: A + 'do-xu.webp', d: 'Ngọc xanh và đồng tiền cổ.', lop: 'xu', hop: ['rong'] },
+    'k-hoa-chau': { k: 'scarf', n: 'Dây hỏa châu', r: 's', img: A + 'do-ngoc.webp', d: 'Viên ngọc cháy mãi không tắt.', lop: 'ngoc', hop: ['rong'] },
+    'k-hoa-su': { k: 'scarf', n: 'Vòng hoa sứ', r: 'h', img: A + 'do-lei.webp', d: 'Thơm cả một góc rừng.', lop: 'lei', hop: ['saola'] },
+    'k-luc-bao': { k: 'scarf', n: 'Dây lục bảo', r: 's', img: A + 'do-luc.webp', d: 'Dây leo ôm giọt ngọc lục bảo.', lop: 'luc', hop: ['saola'] },
+    'k-ao-choang': { k: 'suit', n: 'Áo choàng tím', r: 'h', img: A + 'do-ao-tim.webp', d: 'Áo choàng của bậc thầy chiến thuật.', lop: 'ao' },
+    'a-gam': { k: 'suit', n: 'Áo choàng gấm đỏ', r: 'h', img: A + 'do-ao-gam.webp', d: 'Gấm đỏ dệt hoa tròn vàng.', lop: 'ao-gam' },
+    'a-sao': { k: 'suit', n: 'Áo choàng sao đêm', r: 's', img: A + 'do-ao-sao.webp', d: 'Cả bầu trời đêm trên lưng.', lop: 'ao-sao' },
+    'a-may': { k: 'suit', n: 'Áo choàng mây giông', r: 's', img: A + 'do-ao-may.webp', d: 'Dệt từ mây trước cơn mưa.', lop: 'ao-may', hop: ['soi'] },
+    'a-vay': { k: 'suit', n: 'Áo choàng vảy vàng', r: 's', img: A + 'do-ao-vay.webp', d: 'Từng lớp vảy ánh kim.', lop: 'ao-vay', hop: ['rong'] },
+    'a-la': { k: 'suit', n: 'Áo choàng lá rừng', r: 's', img: A + 'do-ao-la.webp', d: 'Xanh mát quanh năm.', lop: 'ao-la', hop: ['saola'] },
+    'c-buom': { k: 'wing', n: 'Cánh bướm', r: 's', img: A + 'do-buom.webp', d: 'Viền vàng, đổi màu theo nắng.', lop: 'buom' },
+    'c-tien': { k: 'wing', n: 'Cánh tiên', r: 's', img: A + 'do-tien.webp', d: 'Trong veo, lấp lánh bụi sao.', lop: 'tien' },
+    'c-thien-than': { k: 'wing', n: 'Cánh thiên thần', r: 'l', img: A + 'do-ct.webp', d: 'Lông trắng, chóp cánh dát vàng.', lop: 'ct' },
+    'c-giong': { k: 'wing', n: 'Cánh giông tố', r: 'l', img: A + 'do-giong.webp', d: 'Mây giông kết lại, sét chạy khắp cánh.', lop: 'giong', hop: ['soi'] },
+    'c-lua': { k: 'wing', n: 'Cánh rồng lửa', r: 'l', img: A + 'do-lua.webp', d: 'Mép cánh cháy đỏ như than.', lop: 'lua', hop: ['rong'] },
+    'c-la': { k: 'wing', n: 'Cánh lá rừng', r: 'l', img: A + 'do-la.webp', d: 'Trăm chiếc lá non và hoa trắng nhỏ.', lop: 'la', hop: ['saola'] }
   };
 
-  /* ---------- Vòng quay: 12 ô ----------
+  /* ---------- Vòng quay: 10 ô, tổng trọng số 1000 ----------
      w = trọng số. Tỷ lệ hiện cho người chơi = w / tổng w. Công khai, không giấu.
-     kind: xu | exp | ve | item */
+     kind: xu | exp | ve | nhom
+     nhom: một món ngẫu nhiên cùng loại (nh) mà Pet đang nuôi dùng được, các món bằng cơ hội nhau, ưu tiên món CHƯA có. */
   const WHEEL = [
-    { id: 'w1', wn: '50 xu',  kind: 'xu',   n: 50,  w: 180, r: 't', label: '50 xu',    img: A + 'xu.webp' },
-    { id: 'w2', wn: 'Bánh quy',  kind: 'item', it: 'f-banh-quy', w: 150, r: 't' },
-    { id: 'w3', wn: '100 xu',  kind: 'xu',   n: 100, w: 150, r: 't', label: '100 xu',   img: A + 'xu.webp' },
-    { id: 'w4', wn: '25 EXP',  kind: 'exp',  n: 25,  w: 140, r: 't', label: '25 EXP chờ', img: A + 'exp.webp' },
-    { id: 'w5', wn: 'Cà rốt',  kind: 'item', it: 'f-ca-rot',   w: 120, r: 't' },
-    { id: 'w6', wn: '200 xu',  kind: 'xu',   n: 200, w: 90,  r: 'h', label: '200 xu',   img: A + 'xu.webp' },
-    { id: 'w7', wn: 'Vé quay',  kind: 've',   n: 1,   w: 60,  r: 'h', label: '1 vé quay', img: A + 've.webp' },
-    { id: 'w8', wn: 'Bánh kem',  kind: 'item', it: 'f-banh-kem', w: 50, r: 'h' },
-    { id: 'w9', wn: 'Nón lá', kind: 'item', it: 'h-non-la', w: 28, r: 'h' },
-    { id: 'w10', wn: 'Khăn', kind: 'item', it: 'k-khan-do',   w: 18, r: 'h' },
-    { id: 'w11', wn: 'Áo choàng', kind: 'item', it: 'k-ao-choang', w: 10, r: 's' },
-    { id: 'w12', wn: '3 vé quay', kind: 've', n: 3, w: 4, r: 'l', label: '3 vé quay', img: A + 've.webp' }
+    { id: 'w1',  wn: '50 xu',     kind: 'xu',   n: 50,  w: 180, r: 't', label: '50 xu',   img: A + 'xu.webp' },
+    { id: 'g1',  wn: 'Mũ',        kind: 'nhom', nh: 'hat',   w: 90,  r: 'h', label: 'Một chiếc mũ',     img: A + 'do-pt.webp' },
+    { id: 'g0',  wn: 'Đồ ăn',     kind: 'nhom', nh: 'food',  w: 190, r: 't', label: 'Một món ăn',       img: A + 'banh-kem.webp' },
+    { id: 'g2',  wn: 'Đồ đeo cổ', kind: 'nhom', nh: 'scarf', w: 80,  r: 'h', label: 'Một món đeo cổ',   img: A + 'do-chuong.webp' },
+    { id: 'w3',  wn: '100 xu',    kind: 'xu',   n: 100, w: 150, r: 't', label: '100 xu',  img: A + 'xu.webp' },
+    { id: 'w7',  wn: 'Vé quay',   kind: 've',   n: 1,   w: 60,  r: 'h', label: '1 vé quay', img: A + 've.webp' },
+    { id: 'w4',  wn: '25 EXP',    kind: 'exp',  n: 25,  w: 120, r: 't', label: '25 EXP chờ', img: A + 'exp.webp' },
+    { id: 'g3',  wn: 'Áo choàng', kind: 'nhom', nh: 'suit',  w: 50,  r: 's', label: 'Một chiếc áo choàng', img: A + 'do-ao-sao.webp' },
+    { id: 'w6',  wn: '200 xu',    kind: 'xu',   n: 200, w: 60,  r: 'h', label: '200 xu',  img: A + 'xu.webp' },
+    { id: 'g4',  wn: 'Đôi cánh',  kind: 'nhom', nh: 'wing',  w: 20,  r: 'l', label: 'Một đôi cánh',     img: A + 'do-ct.webp' }
   ];
 
   /* vật phẩm trùng (đã có mũ/kính/khăn rồi) đổi thành xu theo độ hiếm */
@@ -96,11 +128,14 @@
     list = list || WHEEL; const tot = list.reduce((s, x) => s + x.w, 0);
     return list.map(x => ({ id: x.id, p: x.w / tot }));
   }
-  function slotInfo(s) {
+  /* id: món đã trúng, dùng khi ô là một nhóm */
+  function slotInfo(s, id) {
+    if (s.kind === 'nhom' && ITEMS[id]) return slotInfo({ kind: 'item', it: id });
     if (s.kind === 'item') { const it = ITEMS[s.it] || {}; return { n: it.n || s.it, wn: s.wn || it.n, img: it.img, r: it.r || s.r, d: it.d || '', kind: it.k }; }
     return { n: s.label, wn: s.wn || s.label, img: s.img, r: s.r, kind: s.kind,
              d: s.kind === 'xu' ? 'Xu dùng mua đồ trong Shop và đổi phỉnh.'
               : s.kind === 'exp' ? 'Cộng vào Pet khi bạn chơi xong ván kế tiếp.'
+              : s.kind === 'nhom' ? 'Các món bằng cơ hội nhau, ưu tiên món bạn chưa có. Đủ hết rồi thì đổi thành xu.'
               : 'Thêm một lượt quay nữa.' };
   }
 

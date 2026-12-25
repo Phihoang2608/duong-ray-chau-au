@@ -8,7 +8,7 @@
 (function () {
   const P = window.PBG, D = window.PETDATA; if (!P || !D || P.pet) return;
   const BASE = (document.currentScript && document.currentScript.src || 'core/').replace(/[^/]*$/, ''), ROOT = BASE.replace(/core\/$/, '');
-  const V = '6', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
+  const V = '7', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   const toast = (t, ms) => P.toast && P.toast(t, ms || 3200);
@@ -120,12 +120,14 @@
     if (!san()) throw { msg: 'Đăng nhập để quay nhé.' }; if (navigator.onLine === false) throw { msg: 'Đang mất mạng, chưa quay được. Lượt của bạn vẫn còn nguyên.' }; if (!luotQuay()) throw { msg: 'Hết lượt quay rồi.' };
     const s = S(), W = D.WHEEL; if (mienPhi()) s.fr = homNay(); else cong(s, 'to', 1);
     const b = new Uint32Array(1); crypto.getRandomValues(b); let r = b[0] / 4294967296 * W.reduce((a, x) => a + x.w, 0), i = W.length - 1; for (let k = 0; k < W.length; k++) { r -= W[k].w; if (r < 0) { i = k; break; } }
-    const w = W[i]; let note = ''; s.h = [Date.now().toString(36).padStart(9, '0') + '|' + dev + '|' + w.id].concat(s.h || []).slice(0, 30);
+    const w = W[i]; let note = '', it = '';
+    if (w.kind === 'nhom') { let L = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === w.nh && hopLoai(id, chon())); if (w.nh !== 'food') { const m = L.filter(id => !coDo(id)); if (m.length) L = m; } crypto.getRandomValues(b); it = L[b[0] % L.length]; }
+    s.h = [Date.now().toString(36).padStart(9, '0') + '|' + dev + '|' + w.id + (it ? '|' + it : '')].concat(s.h || []).slice(0, 30);
     if (w.kind === 'xu') { P.prog.wallet(w.n, 'Vòng quay may mắn'); note = '+' + w.n + ' xu đã vào ví.'; }
     else if (w.kind === 'exp') { cong(s, 'ci', w.n); note = 'Chơi xong ván kế tiếp là Pet được cộng.'; }
     else if (w.kind === 've') { cong(s, 'ti', w.n); note = 'Thêm ' + w.n + ' lượt quay!'; }
-    else note = them(w.it);
-    dangQ = bang() ? Date.now() + 5200 : 0; luu(1); return { i, note };
+    else note = them(it || w.it);
+    dangQ = bang() ? Date.now() + 5200 : 0; luu(1); return { i, note, it };
   }
   function choAn(id) { const s = S(), i = D.ITEMS[id]; if (!i || !doAn(id)) return; if (demNgay(s, 'fd') >= EXP.anMoiNgay) return toast('Hôm nay Pet ăn đủ rồi, mai cho ăn tiếp nhé!');
     cong(o(s, 'fo'), id, 1); congNgay(s, 'fd', 1); cong(s, 'ci', i.exp); luu(); hv('vui'); toast('Ngon quá! Ván kế tiếp được thêm ' + i.exp + ' EXP.'); }
@@ -140,9 +142,9 @@
   const nap = {}; const js = f => nap[f] = nap[f] || new Promise((ok, no) => { const e = document.createElement('script'); e.src = BASE + f + '?v=' + V; e.onload = ok; e.onerror = () => { delete nap[f]; e.remove(); no(); }; document.head.appendChild(e); });
   const anhNho = sp => `<img src="${ROOT}assets/pet/c-${{ soi: 's', rong: 'r', saola: 'l' }[sp]}${dang(sp) + 1}.webp" alt="" width="160" height="160" decoding="async">`;
   const nhom = () => '<div class="pet-n3">' + SP.map(anhNho).join('') + '</div>', anhPet = () => daChon() ? anhNho(chon()) : nhom();
-  let xemSp = '', tenGo = '';   // con đang ngắm thử trong màn chọn
+  let xemSp = '', tenGo = '', loaiDo = 'hat';   // con đang ngắm thử trong màn chọn
   let CHO = null, luotVe = 0;   // CHO: chỗ đang đứng {el, lon, game}
-  const doLop = sp => { const r = {}; ['hat', 'scarf', 'suit'].forEach(k => { const i = D.ITEMS[mac(sp, k)]; if (i && i.lop) r[i.lop] = 1; }); return r; };
+  const doLop = sp => { const r = {}; ['hat', 'scarf', 'suit', 'wing'].forEach(k => { const i = D.ITEMS[mac(sp, k)]; if (i && i.lop) r[k] = i.lop; }); return r; };
   async function hinhVao(c) { /* đưa Pet vào một chỗ đứng; mỗi lúc chỉ một chỗ có hoạt ảnh */
     const l = ++luotVe, sp = c.lon && xemSp || chon(), H = window.PETHINH; if (CHO && CHO.el !== c.el && CHO.el.isConnected) CHO.el.innerHTML = anhPet(); CHO = c;
     if (H) H.thao(); if (!daChon() && !(c.lon && xemSp)) { c.el.innerHTML = nhom(); return; } c.el.innerHTML = anhNho(sp);
@@ -179,14 +181,17 @@
   .pet-ds{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #DCE4EF;border-radius:14px;padding:9px 11px;margin-bottom:8px}.pet-ds .i{flex:1;min-width:0}.pet-ds small{display:block;color:#55627F;font-size:14px}.pet-ds img.g{width:58px;height:44px;object-fit:cover;border-radius:9px;flex:none;background:#EAF0F8}.pet-ds .pet-bar{margin:5px 0 3px}.pet-ds .pet-b{flex:none}
   .pet-ch{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.pet-ch .pet-b[aria-pressed=true]{background:#1D2A4A;color:#fff}
   .pet-lu{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.pet-lu button{position:relative;min-height:112px;border:2px solid #DCE4EF;border-radius:14px;background:#fff;color:#1D2A4A;padding:7px 5px;font-weight:600;font-size:14px;line-height:1.25;font-family:inherit;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center}.pet-lu button[aria-pressed=true]{border-color:#2F9E6B;background:#EDF8F2}.pet-lu .h{width:54px;height:54px;object-fit:contain}.pet-lu .h>*{width:100%;height:100%;object-fit:contain}.pet-lu small{font-weight:400;font-size:12.5px;color:#55627F}.pet-lu .kh{filter:grayscale(1);opacity:.6}
+  .pet-ch.pet-ld{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pet-ld .pet-b{flex-direction:column;gap:0;padding:5px 2px;font-size:14px;min-height:48px}.pet-ld small{font-weight:500;opacity:.8;font-size:12.5px}
+  .t-do .pet-dau{grid-template-columns:200px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:190px}
+  .pet-tu .h{width:68px;height:68px}.pet-tu button{min-height:132px}.pet-tu .r-h{background:linear-gradient(#EAF4FF,#fff 62%)}.pet-tu .r-s{background:linear-gradient(#F1E6FF,#fff 62%)}.pet-tu .r-l{background:linear-gradient(#FFEFC4,#fff 62%)}.pet-tu .khoa .h{filter:grayscale(1);opacity:.38}.pet-tu .khoa span{color:#55627F}
   .pet-doi{width:100%;margin-bottom:10px}.pet-lu button:disabled{opacity:.55;cursor:default}
   .pet-lu.pet-cn{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.pet-cn button{min-height:96px;padding:6px 3px;font-size:13px}.pet-cn .h{width:48px;height:48px}
   .pet-in{width:100%;min-height:44px;border:1.5px solid #C6D1E0;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.3;font-family:inherit;color:#1D2A4A;background:#fff;margin-bottom:10px}
   .pet-ng{position:fixed;z-index:12;border:0;padding:0;margin:0;background:none!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:0;overflow:visible}.pet-ng[hidden]{display:none!important}.pet-ng .pet-san{position:absolute;inset:0;background:none;border-radius:0;overflow:visible}
   @media(max-width:720px){.pet-the{grid-template-columns:92px minmax(0,1fr);gap:4px 12px;padding:10px;grid-template-rows:minmax(0,1fr) auto}.pet-tt b{font-size:16px}.pet-tt p{font-size:14px}.pet-nut{grid-column:1/-1;flex-direction:row}.pet-nut .pet-b{flex:1;min-width:0;padding:6px 6px;font-size:14px}
-    .pet-ov{align-items:flex-end;padding:0}.pet-bx{border-radius:20px 20px 0 0;max-height:calc(100dvh - 20px);width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}.pet-dau{grid-template-columns:92px minmax(0,1fr) 44px}.pet-dau .pet-san{height:92px}}
+    .pet-ov{align-items:flex-end;padding:0}.pet-bx{border-radius:20px 20px 0 0;max-height:calc(100dvh - 20px);width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}.pet-dau{grid-template-columns:92px minmax(0,1fr) 44px}.pet-dau .pet-san{height:92px}.t-do .pet-dau{grid-template-columns:170px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:170px}}
   @media(max-width:430px){.pet-mn{grid-template-columns:repeat(2,minmax(0,1fr))}.pet-mn button{min-height:64px;flex-direction:row;justify-content:flex-start;padding:8px 26px 8px 10px;text-align:left}.pet-mn img{width:30px;height:30px;flex:none}}
-  @media(max-height:480px){.pet-cn button{min-height:62px;flex-direction:row;font-size:12px}.pet-cn .h{width:32px;height:32px;flex:none}.pet-cn small{display:none}.pet-dau .pet-san{height:64px}.pet-dau{padding:8px 12px}.pet-mn{grid-template-columns:repeat(4,minmax(0,1fr))}.pet-mn button{min-height:62px;font-size:13px}.pet-mn img{width:26px;height:26px}}`;
+  @media(max-height:480px){.pet-cn button{min-height:62px;flex-direction:row;font-size:12px}.pet-cn .h{width:32px;height:32px;flex:none}.pet-cn small{display:none}.pet-dau .pet-san{height:64px}.pet-dau{padding:8px 12px}.t-do .pet-dau{grid-template-columns:130px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:104px}.t-quay .pet-dau{grid-template-columns:minmax(0,1fr) 44px;padding:4px 12px}.t-quay .pet-dau .pet-san,.t-quay .pet-dau .pet-bar,.t-quay .pet-dau small{display:none}.pet-mn{grid-template-columns:repeat(4,minmax(0,1fr))}.pet-mn button{min-height:62px;font-size:13px}.pet-mn img{width:26px;height:26px}}`;
   const st = document.createElement('style'); st.id = 'pet-css'; st.textContent = CSS; document.head.appendChild(st);
 
   const ic = n => `<img src="${ROOT}${n}" alt="" loading="lazy" decoding="async">`;
@@ -233,7 +238,7 @@
   }
   function dong() { if (!bang() || (window.PETHINH && PETHINH.dangTienHoa())) return; ov.hidden = true; dangQ = 0; xemSp = tenGo = ''; ov.querySelector('.pet-th').innerHTML = ''; let t = truoc; truoc = null; CHO = null; if (!t || !t.el.isConnected) { const s = daChon() && document.querySelector('#petRow .pet-san'); t = s ? { el: s } : null; /* chọn Pet xong thì thẻ trang chủ đã được dựng lại */ } window.PETHINH && PETHINH.thao(); if (t && t.el.isConnected && !an()) hinhVao(t); datCho(); try { focusCu && focusCu.focus({ preventScroll: true }); } catch (e) { } }
   function veDau() { const sp = chon(), q = s => ov.querySelector(s); if (tab === 'chon') { const x = xemSp; q('h2').textContent = x ? LOAI[x].n : daChon() ? 'Đổi Pet' : 'Chọn Pet của bạn'; q('.c').textContent = x ? LOAI[x].mota[dang(x)] : 'Chọn một con bên dưới để xem.'; q('.pet-dau .pet-bar').hidden = q('.pet-but').hidden = true; q('.e').textContent = ''; return; } q('.pet-dau .pet-bar').hidden = q('.pet-but').hidden = false; q('h2').textContent = tenPet(sp); q('.c').textContent = 'Cấp ' + cap(sp) + ' · ' + LOAI[sp].n; q('.pet-dau .pet-bar i').style.width = thanhEXP(sp) + '%'; q('.e').textContent = chuEXP(sp) + (expCho() ? ' · ' + expCho() + ' EXP chờ' : ''); }
-  function veBang(moi) { if (!bang()) return; veDau(); const b = ov.querySelector('.pet-th');
+  function veBang(moi) { if (!bang()) return; ov.firstElementChild.className = 'pet-bx t-' + tab; veDau(); const b = ov.querySelector('.pet-th');
     if (tab === 'menu') { const n = { ngay: nv('d').filter(m => m.done && !m.got).length, tuan: nv('w').filter(m => m.done && !m.got).length, quay: luotQuay(), qua: quaCho().length + nvCho().length, pet: duocTien() ? 1 : 0 };
       b.innerHTML = (duocDoi() ? '<button type="button" class="pet-b p2 pet-doi" data-mu="chon">Đổi sang Pet khác</button>' : '') + '<div class="pet-mn">' + MUC.map(m => `<button type="button" data-mu="${m[0]}">${ic(m[2])}<span>${m[1]}</span>${n[m[0]] ? `<em class="pet-em">${n[m[0]]}</em>` : ''}</button>`).join('') + '</div>'; }
     else if (tab === 'chon') veChon(b);
@@ -258,9 +263,12 @@
     quay(b) { b.innerHTML = '<p class="pet-sub">Đang mở vòng quay…</p>'; js('wheel.js').then(() => { if (b.isConnected) PETWHEEL.render(b, API); }, () => { b.innerHTML = '<p class="pet-sub">Mạng yếu, chưa mở được vòng quay. Bạn thử lại nhé.</p>'; }); },
     qua(b) { const q = quaCho(), n = nvCho(); b.innerHTML = q.map(x => `<div class="pet-ds"><div class="i"><b>${x.q[0] === 've' ? x.q[1] + ' vé quay' : esc(D.ITEMS[x.q[1]].n)}</b><small>Quà Pet đạt cấp ${x.k}</small></div><button type="button" class="pet-b" data-cp="${x.k}">Nhận</button></div>`).join('') + n.map(m => `<div class="pet-ds"><div class="i"><b>${esc(m.n)}</b><small>Nhiệm vụ đã xong</small></div><button type="button" class="pet-b" data-nh="${m.id}">Nhận</button></div>`).join('') || '<p class="pet-sub">Bạn đã nhận hết rồi. Chơi thêm để có quà mới nhé.</p>';
       bam(b, 'cp', k => { const t = nhanCap(k); if (t) toast(t); veBang(); }); bam(b, 'nh', id => { nhanNV(id); veBang(); }); },
-    do(b) { const sp = chon(), L = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === 'food' ? doAn(id) : coDo(id)), N = [['hat', 'Mũ'], ['scarf', 'Khăn'], ['suit', 'Áo choàng'], ['food', 'Đồ ăn']];
-      b.innerHTML = N.map(([k, t]) => { const l = L.filter(id => D.ITEMS[id].k === k); return l.length ? `<div class="pet-h">${t}</div><div class="pet-lu">` + l.map(id => { const i = D.ITEMS[id], h = hopLoai(id, sp), d = k !== 'food' && mac(sp, k) === id; return `<button type="button" data-do="${id}" aria-pressed="${d}"><img class="h ${h ? '' : 'kh'}" src="${ROOT + i.img}" alt=""><span>${esc(i.n)}</span><small>${k === 'food' ? 'Còn ' + doAn(id) + ' · +' + i.exp : d ? 'Đang mặc' : h ? D.RARITY[i.r].n : 'Hợp ' + esc(i.hop.length > 1 ? 'thú' : LOAI[i.hop[0]].n)}</small></button>`; }).join('') + '</div>' : ''; }).join('') + '<p class="pet-sub" style="margin-top:12px">Quay vòng quay và lên cấp để có thêm đồ. Đồ chỉ để trang trí.</p>';
-      bam(b, 'do', id => { D.ITEMS[id].k === 'food' ? choAn(id) : macDo(id); veBang(); }); },
+    do(b) { const sp = chon(), N = [['hat', 'Mũ'], ['scarf', 'Đeo cổ'], ['suit', 'Áo'], ['wing', 'Cánh'], ['food', 'Đồ ăn']], ds = k => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === k && (k === 'food' || hopLoai(id, sp))), co = k => ds(k).filter(coDo).length;
+      const R = 'thsl', L = ds(loaiDo).sort((a, c) => loaiDo === 'food' ? 0 : coDo(c) - coDo(a) || R.indexOf(D.ITEMS[a].r) - R.indexOf(D.ITEMS[c].r));
+      b.innerHTML = `<div class="pet-ch pet-ld" role="tablist">` + N.map(([k, t]) => `<button type="button" class="pet-b p2" data-ld="${k}" aria-pressed="${k === loaiDo}"><span>${t}</span><small>${k === 'food' ? ds(k).reduce((a, id) => a + doAn(id), 0) : co(k) + '/' + ds(k).length}</small></button>`).join('') + '</div><div class="pet-lu pet-tu">' + L.map(id => { const i = D.ITEMS[id], f = loaiDo === 'food', c = f ? doAn(id) > 0 : coDo(id), d = !f && mac(sp, i.k) === id;
+        return `<button type="button" data-do="${id}" class="r-${i.r}${c ? '' : ' khoa'}" aria-pressed="${d}"><img class="h" src="${ROOT + i.img}" alt="" loading="lazy" decoding="async"><span>${esc(i.n)}</span><small>${f ? 'Còn ' + doAn(id) + ' · +' + i.exp + ' EXP' : d ? 'Đang mặc' : c ? D.RARITY[i.r].n : 'Chưa có'}</small></button>`; }).join('') + '</div><p class="pet-sub" style="margin-top:12px">Quay vòng quay và lên cấp để có thêm đồ. Đồ chỉ để trang trí.</p>';
+      bam(b, 'ld', k => { loaiDo = k; veBang(); });
+      bam(b, 'do', id => { const f = D.ITEMS[id].k === 'food'; if (f ? !doAn(id) : !coDo(id)) return toast(D.ITEMS[id].n + ': ' + D.ITEMS[id].d + ' Quay vòng quay để có món này.'); f ? choAn(id) : macDo(id); veBang(); }); },
     pet(b) { const sp = chon(), g = dang(sp), c = LOAI[sp].tien[g], d = duocTien(sp);
       b.innerHTML = `<p class="pet-sub">${LOAI[sp].mota[g]}</p>${c != null ? `<button type="button" class="pet-b" data-ti="1" style="width:100%;margin-bottom:10px" ${d ? '' : 'disabled'}>${d ? 'Tiến hóa thành ' + LOAI[sp].ten[g + 1] : 'Tiến hóa ở cấp ' + c}</button>` : ''}
         <div class="pet-h">Đổi Pet</div>${duocDoi() ? '<button type="button" class="pet-b p2" data-doi="1" style="width:100%">Đổi sang Pet khác</button>' : `<p class="pet-sub">${esc(tenPet(sp))} lên cấp ${D.CAP_DOI} thì đổi được con khác, còn ${D.CAP_DOI - cap(sp)} cấp nữa.</p>`}
@@ -305,7 +313,9 @@ const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySele
 
   let tv = 0, dangQ = 0; function ve() { if (tv || Date.now() < dangQ) return; /* vòng quay đang chạy: chưa hiện quà ở chỗ khác */ tv = setTimeout(() => { tv = 0; try { veThe(); veLb(); if (bang() && !(document.activeElement && document.activeElement.matches('.pet-th input'))) veBang(); } catch (e) { console.warn('[pet]', e); } }, 30); }
   const API = { S, spins: luotQuay, mien: mienPhi, ve: ve0, quay, data: () => D, ROOT, esc, toast, xong: () => { dangQ = 0; veDau(); hv('vui'); ve(); },
-    hist: () => (S().h || []).map(x => { const a = x.split('|'); return { t: parseInt(a[0], 36), s: a[2] }; }) };
+    hist: () => (S().h || []).map(x => { const a = x.split('|'); return { t: parseInt(a[0], 36), s: a[2], it: a[3] || '' }; }),
+    /* cho vòng quay: món có trong một ô nhóm, đã có chưa, và mặc ngay món vừa trúng */
+    nhomDo: nh => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === nh && hopLoai(id, chon())), co: id => D.ITEMS[id].k === 'food' ? doAn(id) > 0 : coDo(id), macNgay: id => { if (mac(chon(), D.ITEMS[id].k) !== id) macDo(id); } };
 
   /* ---------- khởi động ---------- */
   let sanUid = '', soLan = 0;
