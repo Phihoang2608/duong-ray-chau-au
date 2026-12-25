@@ -91,3 +91,19 @@ test('P11 nhiệm vụ hôm trước không còn sót sang hôm nay @loi-cu', as
   const p = (await C.doc('users/' + tk.uid)).prog.mq; expect(p.p).toMatchObject({ play: 1, win: 0, onl: 0, onw: 0, long: 0, gms: 1 }); expect(Object.values(p.c).filter(Boolean)).toEqual([]);
   expect(await page.evaluate(() => PBG.prog.missions().d.filter(m => m.got).length)).toBe(0);
 });
+
+/* ---------- online thật: hai tài khoản, hai trình duyệt, máy chủ phòng thật (aedes) ---------- */
+const MC = 'http://localhost:8793';
+async function choiHet(ps, nua) { /* cho cả hai bên tự đi bằng nước của máy tính tới hết ván; giữa ván thì cắt mạng một lần */
+  for (let i = 0, cat = false; i < 1500; i++) { let xong = 0; for (const p of ps) xong += await p.evaluate(() => { const S = window.__S, A = Table.API, M = A.me(); if (!S) return 0; if (S.phase === 'over') return 1; if (BM.whoActs(S).includes(M)) { const x = BM.botAction(S, M, Date.now()); if (x) A.act(x); } return 0; }).catch(() => 0);
+    if (xong === ps.length) return i; if (i === 25 && !cat) { cat = true; await nua(); } await ngu(130); } throw new Error('ván không kết thúc'); }
+test('P12 ván online hai tài khoản, đứt mạng giữa ván: mỗi người nhận EXP đúng một lần', async ({ page, browser }, info) => {
+  test.setTimeout(300_000); const a = await C.taoTK('Pet Chu'), b = await C.taoTK('Pet Khach'); await C.dangNhap(page, a, MC + '/games/bon-mau/'); await sanPet(page);
+  const ma = 'P' + Math.random().toString(36).slice(2, 5).toUpperCase().replace(/[01IO]/g, 'X'); await page.goto(MC + '/games/bon-mau/#mk-' + ma); await page.reload(); await expect(page.locator('.tb-lobby')).toContainText('Pet Chu', { timeout: 30000 }); const phong = await page.evaluate(() => __tbDiag().CODE || document.getElementById('tb-code').textContent);
+  const c2 = await mayKhac(browser, info), k = C.nghe(await c2.newPage()); await C.dangNhap(k, b, MC + '/games/bon-mau/#p-' + (/[A-Z0-9]{4}/.exec(phong) || [ma])[0]); if (await k.locator('#j-go').isVisible().catch(() => false)) await cham(k, '#j-go');
+  await expect(page.locator('.tb-lobby')).toContainText('Pet Khach', { timeout: 30000 }); await sanPet(k); await sanPet(page); await page.evaluate(() => { const n = document.querySelector('#l-go,#tb-start,[data-start]') || [...document.querySelectorAll('.tb-lobby button')].find(x => /bắt đầu/i.test(x.textContent)); n.click(); });
+  for (const p of [page, k]) { await expect.poll(() => p.evaluate(() => !!window.__S && __S.phase !== 'over'), { timeout: 30000 }).toBe(true); await p.evaluate(() => { PBG.gStart = Date.now() - 300000; }); }
+  await choiHet([page, k], () => fetch(MC + '/__ctl/cat')); await ngu(4000);
+  const [x, y] = [(await T(page)).exp.moc, (await T(k)).exp.moc]; expect([x, y].sort((m, n) => m - n)).toEqual([10, 60]);
+  for (const [p, t] of [[page, a], [k, b]]) { await p.goto(MC + '/index.html'); await C.daVao(p, t.uid); await sanPet(p); } expect([(await T(page)).exp.moc, (await T(k)).exp.moc]).toEqual([x, y]); await expect.poll(async () => tong((await trenMay(b.uid)).x.moc), { timeout: 15000 }).toBe(y); await c2.close();
+});

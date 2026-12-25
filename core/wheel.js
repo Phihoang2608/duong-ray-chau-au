@@ -52,9 +52,6 @@
     background:linear-gradient(170deg,#FFFDF5,#F7EAD2);border:2px solid #E3CFA8;box-shadow:0 20px 50px rgba(40,26,8,.45);
     animation:whPop .36s cubic-bezier(.2,1.4,.5,1)}
   @keyframes whPop{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
-  .wh-wc .ray{position:absolute;inset:-40%;z-index:0;border-radius:50%;opacity:.5;
-    background:conic-gradient(from 0deg,rgba(255,214,107,.85) 0 6deg,transparent 6deg 30deg);animation:whSpin 9s linear infinite}
-  @keyframes whSpin{to{transform:rotate(360deg)}}
   .wh-wc>*{position:relative;z-index:1}
   .wh-wc img{width:98px;height:98px;object-fit:contain;filter:drop-shadow(0 7px 14px rgba(110,78,26,.3))}
   .wh-wc h4{margin:8px 0 3px;font-size:21px;color:#6B4A1E;font-family:var(--display,inherit)}
@@ -296,7 +293,7 @@
     function win(inf, R, title, desc, btn) {
       let w = document.getElementById('whWin');
       if (!w) { w = document.createElement('div'); w.id = 'whWin'; w.className = 'wh-win'; document.body.appendChild(w); }
-      w.innerHTML = `<div class="wh-wc"><i class="ray"></i>
+      w.innerHTML = `<div class="wh-wc">
         <div style="font-size:13px;font-weight:700;color:#8A7555">${A.esc(title)}</div>
         <img src="${ROOT + inf.img}" alt=""><h4>${A.esc(inf.n)}</h4>
         <span class="rr" style="color:${R.c};background:${R.bg}">${R.n}</span>
