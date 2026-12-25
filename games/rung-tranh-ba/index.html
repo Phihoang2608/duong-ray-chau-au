@@ -3273,7 +3273,7 @@ function zoomToClearing(cid){                                        // chỉ k�
 }
 /* khung nhìn: cả bàn nằm gọn trong phần màn hình không bị nút che */
 const FIT = {d: 460, tg: new THREE.Vector3(0, GY, 0), dir: new THREE.Vector3(0, Math.cos(NGHIENG), Math.sin(NGHIENG)), key: ''};
-function insets(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 130, b: 240}; if (H < 480) return {l: 62, r: 68, t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
+function insets(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 132, b: Math.max(150, H - 132 - W * .6)}; if (H < 480) return {l: 62, r: W < 720 ? 122 : 68, t: 5, b: 9}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: 92 * k, r: 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
 function calcFit(){
   const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co].join(); if (FIT.key === key) return; FIT.key = key;
   const W = innerWidth, H = innerHeight, land0 = W > H, I = insets(), x0 = co === 11 ? -5.8 : co === 0 ? (H < 480 ? -2 : -3.6) : 2.6, x1 = co === 2 ? 102.4 : co === 9 ? 100.6 : 98.4, y0 = 1.2, y1 = 57.4;       // mép bàn tính theo ô bản vẽ
