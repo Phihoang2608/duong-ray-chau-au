@@ -2149,6 +2149,8 @@ function drawLive(){ const P=window.PBG; if(!P||!P.online) return; const me=P.my
     if(!el){ el=document.createElement('div'); el.className='g-live'; cv.appendChild(el); }
     if(el.innerHTML!==h) el.innerHTML=h; el.title=nm+' đang chơi'; el.setAttribute('aria-label',nm+' đang chơi'); }); }
 addEventListener('pbg-online',drawLive);
+/* Nội dung không đổi thì giữ nguyên thẻ đang có: vẽ lại đúng lúc người chơi đang chạm là mất cú chạm */
+function gGhi(sel,html){ const e=$(sel); if(e._gh!==html){ e._gh=html; e.innerHTML=html; } }
 function renderGames(q=''){
   q=norm(q.trim());
   const F=favs();
@@ -2156,13 +2158,13 @@ function renderGames(q=''){
   const inCat=g=>GCAT==='all'||catOf(g.id)===GCAT;
   const fl=(q||GCAT!=='all')?[]:F.map(id=>GAMES.find(g=>g.id===id&&g.ready)).filter(Boolean);
   $('#favSec').hidden=!fl.length;
-  $('#favList').innerHTML=fl.map(g=>card(g,true)).join('');
+  gGhi('#favList',fl.map(g=>card(g,true)).join(''));
   const list=GAMES.filter(g=>hit(g)&&inCat(g)&&!fl.includes(g));
-  if(!list.length){ $('#gameList').innerHTML=`<div class="room-empty" style="grid-column:1/-1">Không tìm thấy trò chơi phù hợp${q?' với "'+esc(q)+'"':''}.</div>`; return; }
+  if(!list.length){ gGhi('#gameList',`<div class="room-empty" style="grid-column:1/-1">Không tìm thấy trò chơi phù hợp${q?' với "'+esc(q)+'"':''}.</div>`); return; }
   if(GCAT==='all'&&!q){
     const groups=CATS.map(c=>({c,gs:list.filter(g=>c.ids.includes(g.id))})).concat([{c:{n:'Sắp ra mắt',d:'Đang hoàn thiện'},gs:list.filter(g=>catOf(g.id)==='khac')}]).filter(x=>x.gs.length);
-    $('#gameList').innerHTML=groups.map(x=>`<div class="g-group"><div class="g-gh"><h3>${x.c.n}</h3><span>${x.c.d}</span></div><div class="games-grid">${x.gs.map(g=>card(g,F.includes(g.id))).join('')}</div></div>`).join('');
-  } else $('#gameList').innerHTML=`<div class="games-grid">${list.map(g=>card(g,F.includes(g.id))).join('')}</div>`;
+    gGhi('#gameList',groups.map(x=>`<div class="g-group"><div class="g-gh"><h3>${x.c.n}</h3><span>${x.c.d}</span></div><div class="games-grid">${x.gs.map(g=>card(g,F.includes(g.id))).join('')}</div></div>`).join(''));
+  } else gGhi('#gameList',`<div class="games-grid">${list.map(g=>card(g,F.includes(g.id))).join('')}</div>`);
   try{ drawLive(); }catch(e){}
 }
 

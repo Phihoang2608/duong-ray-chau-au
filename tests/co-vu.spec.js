@@ -16,10 +16,10 @@ const CAO = () => [document.querySelector('.tb-top').getBoundingClientRect().hei
 const canhTin = p => p.evaluate(([de, cao]) => { const D = eval('(' + de + ')'), H = eval('(' + cao + ')'); window.__do = []; new MutationObserver(() => { const c = document.getElementById('pbg-cv'); if (!c || c.__do) return; c.__do = 1; requestAnimationFrame(() => { if (c.isConnected) window.__do.push({ de: D(), cao: H(), chu: c.textContent }); }); }).observe(document.body, { childList: true }); }, [DE.toString(), CAO.toString()]);
 
 for (const g of ['da-quy', 'co-ty-phu', 'ganh-xiec', 'lat-7']) test('đầu ván ' + g + ': tin hiện gọn trên thanh, không đè, thanh không đổi cỡ, tự mất và trả lại tên trò', async ({ page }) => {
-  if (g === 'co-ty-phu') test.setTimeout(300_000); /* vẽ 3D, máy thử không có card đồ họa nên rất chậm (overlay-blocking cũng vậy) */
+  test.setTimeout(g === 'co-ty-phu' ? 300_000 : 150_000); /* vẽ 3D, máy thử không có card đồ họa nên rất chậm (overlay-blocking cũng vậy) */
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await canhTin(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); let kq = [];
   /* Cờ Tỷ Phú: đang chọn nhân vật thì tin chờ, chọn xong mới hiện (máy nhanh thì tin hiện trước bảng chọn) */
-  for (const het = Date.now() + (g === 'co-ty-phu' ? 150_000 : 40_000); Date.now() < het;) { kq = await page.evaluate(() => window.__do); if (kq.length) break; const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
+  for (const het = Date.now() + (g === 'co-ty-phu' ? 150_000 : 60_000); Date.now() < het;) { kq = await page.evaluate(() => window.__do); if (kq.length) break; await donBang(page); /* bảng quà mở chậm thì đóng như người chơi, tin chờ bảng đóng mới hiện */ const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
   expect(kq.length, 'có tin đầu ván').toBeGreaterThan(0); for (const k of kq) expect(k.de, k.chu).toEqual([]);
   await expect(tin(page)).toHaveCount(0, { timeout: 30000 }); expect(await page.evaluate(CAO)).toBe(kq[0].cao); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
 
@@ -50,6 +50,7 @@ test('tắt trong menu ba chấm thì không còn tin nào, tải lại vẫn t�
   await page.reload(); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000); await expect(tin(page)).toHaveCount(0); });
 
 for (const [g, menu, dong] of [['da-quy', '#dq-more', '#dq-options button'], ['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong menu riêng của ' + g, async ({ page }) => {
+  test.setTimeout(300_000);
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000);
   if (await page.locator('#pickov').count()) { await cham(page, page.locator('#pickov button').filter({ hasText: 'Chơi với' })); await expect(page.locator('#pickov')).toHaveCount(0); }
   await cham(page, menu); await cham(page, page.locator(dong).filter({ hasText: 'Tin cổ vũ: bật' })); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); expect(page.loi).toEqual([]); });
