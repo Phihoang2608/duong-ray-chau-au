@@ -384,10 +384,10 @@ export async function buildTownModels(o={}){ setSeed(7); const b=new B(); const 
     const ry=[0,Math.PI/2,Math.PI,-Math.PI/2][Math.floor(rnd()*4)]; await put(CITY(pick(BL)),x,z,ry,.98); }
   /* ---- xe chạy làn phải ---- */
   const CARS=['car_sedan','car_hatchback','car_stationwagon','car_taxi'];
-  for(let i=0;i<11;i++){ const z=-37+i*7; if(Math.abs(z-RO)<2.5) continue; await put(CITY(pick(CARS)),RO+(i%2?.45:-.45),z,(i%2?0:Math.PI),1,G+.1); }
-  for(let i=0;i<11;i++){ const x=-37+i*7; if(Math.abs(x-RO)<2.5) continue; await put(CITY(pick(CARS)),x,RO+(i%2?-.45:.45),(i%2?Math.PI/2:-Math.PI/2),1,G+.1); }
+  for(let i=0;i<11;i++){ const z=-37+i*7; if(Math.abs(z-RO)<2.5) continue; if(o.noCar){ pick(CARS); continue; } await put(CITY(pick(CARS)),RO+(i%2?.45:-.45),z,(i%2?0:Math.PI),1,G+.1); }
+  for(let i=0;i<11;i++){ const x=-37+i*7; if(Math.abs(x-RO)<2.5) continue; if(o.noCar){ pick(CARS); continue; } await put(CITY(pick(CARS)),x,RO+(i%2?-.45:.45),(i%2?Math.PI/2:-Math.PI/2),1,G+.1); }
   /* ---- đèn giao thông 4 góc ngã tư + cột đèn dọc đường ---- */
-  for(const [dx,dz,ry] of [[1.05,1.05,Math.PI],[1.05,-1.05,Math.PI/2],[-1.05,-1.05,0],[-1.05,1.05,-Math.PI/2]]) await put(CITY('trafficlight_A'),RO+dx,RO+dz,ry,1,G+.1);
+  if(!o.noLight) for(const [dx,dz,ry] of [[1.05,1.05,Math.PI],[1.05,-1.05,Math.PI/2],[-1.05,-1.05,0],[-1.05,1.05,-Math.PI/2]]) await put(CITY('trafficlight_A'),RO+dx,RO+dz,ry,1,G+.1);
   for(let z=-38.5; z<=41; z+=4){ if(Math.abs(z-RO)<2) continue; await put(CITY('streetlight'),RO-1.05,z,Math.PI/2,1,G+.1); }
   for(let x=-38.5; x<=41; x+=4){ if(Math.abs(x-RO)<2) continue; await put(CITY('streetlight'),x,RO-1.05,0,1,G+.1); }
   /* ---- helper: bồn cây đá bo góc (có thể gắn ghế gỗ) ---- */
