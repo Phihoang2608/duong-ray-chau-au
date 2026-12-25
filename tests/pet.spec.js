@@ -30,8 +30,9 @@ test('P2 cày với máy bị chặn trần mỗi ngày, chơi với người th
 
 test('P3 hai tab cùng thấy một ván kết thúc: chỉ một lần EXP', async ({ page, context }) => {
   const tk = await C.taoTK('Pet Ba'); await vao(page, tk); const t2 = C.nghe(await context.newPage()); await t2.goto('/index.html'); await C.daVao(t2, tk.uid); await sanPet(t2);
-  await van(page, { code: 'HAIT' }); await ngu(1500); await van(t2, { code: 'HAIT' }); await ngu(5000);
-  expect((await T(t2)).exp.soi).toBe(60); expect(tong((await trenMay(tk.uid)).x.soi)).toBe(60);
+  await van(page, { code: 'HAIT' }); await ngu(1500); await van(t2, { code: 'HAIT' }); const luc = Date.now();
+  await expect.poll(async () => tong(((await trenMay(tk.uid)).x || {}).soi), { timeout: 30000, message: 'EXP phải lên máy chủ' }).toBe(60); console.log('P3 lên máy chủ sau', Date.now() - luc, 'ms');
+  await ngu(5000); expect((await T(t2)).exp.soi).toBe(60); expect((await T(page)).exp.soi).toBe(60); expect(tong((await trenMay(tk.uid)).x.soi), 'chờ thêm vẫn không cộng hai lần').toBe(60);
 });
 
 test('P4 hai máy cùng chơi, một máy mất mạng giữa chừng: gộp đủ, không mất, không nhân đôi', async ({ page, browser, context }, info) => {
