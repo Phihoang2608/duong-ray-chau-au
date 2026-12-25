@@ -16,7 +16,7 @@
 {"id":"lat-7","t":"Liều Hay Dừng","a":3,"b":8,"c":"danhbai","d":"Rút thêm hay dừng lại? Gom các số khác nhau để lấy điểm, trùng số là bùng. Đủ 7 số thì Liều Hay Dừng thưởng 15 điểm."},
 {"id":"ganh-xiec","t":"Gánh Xiếc","a":3,"b":5,"c":"danhbai","d":"Đánh bộ bài hoặc nhặt lá từ bàn, lật số và giữ nguyên thứ tự tay bài. Ít bài dư nhất là thắng."},
 {"id":"duong-mon","t":"Thiên Nhiên Gọi Mời","a":1,"b":5,"c":"chienthuat","d":"Dắt 2 người leo núi qua 3 mùa trên bàn chơi 3D, nhặt tài nguyên, khám phá 63 danh thắng của 63 tỉnh thành Việt Nam, chụp ảnh."},
-{"id":"thung-lung","t":"Thung Lũng Hòa Sắc","a":2,"b":4,"c":"chienthuat","d":"Xếp đĩa đất 6 màu thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật về ở. Có bản mở rộng Đền thánh và Thì thầm."},
+{"id":"thung-lung","t":"Thung Lũng Hòa Sắc","a":1,"b":4,"c":"chienthuat","d":"Vớt bè đất trên sông, xếp thành suối, núi, rừng, ruộng bậc thang, nhà rồi đón 36 loài thú về ở. Có thêm phần chơi Bốn Mùa."},
 {"id":"rung-tranh-ba","t":"Rừng Tranh Bá","a":2,"b":4,"c":"chienthuat","d":"Bốn phe, bốn cách chơi trên cùng một cánh rừng: Mèo xây xưởng, Chim lập sắc lệnh, Liên Minh gây thiện cảm, Lang Thang làm nhiệm vụ. 30 điểm là thắng."},
 {"id":"tiec-sushi","t":"Tiệc Sushi Chuyền Tay","a":2,"b":5,"c":"chienthuat","d":"Mọi người cùng chọn 1 lá rồi chuyền bài sang bên cạnh. Gom nigiri, tempura, sashimi, cuốn rong biển và bánh flan qua 3 vòng."},
 {"id":"bien-muoi","t":"Vịnh Gom Sò","a":2,"b":4,"c":"danhbai","d":"Rút bài biển, đánh cặp lấy lợi thế, gom bộ sưu tập rồi hô DỪNG hoặc CƠ HỘI CUỐI đúng lúc."},

@@ -1,225 +1,252 @@
-/* ===================== THUNG LŨNG HÒA SẮC — LUẬT CHƠI + MÁY (bản 2: đầy đủ + mở rộng Crescendo) =====================
-   Mỗi người có một bảng thung lũng lục giác. Mỗi lượt lấy 3 mảnh đất ở bàn giữa và đặt hết vào bảng,
-   xếp chồng theo luật để tạo cây, núi, nhà; nhận thẻ con vật và thả con vật vào đúng mẫu địa hình.
-   Mở rộng: Đền thánh (chồng đất đặc biệt chứa nhiều con vật), Thì thầm (sinh vật nhỏ), bảng mặt C / D. */
-// Màu mảnh đất: b nước, g đá (núi), n thân cây, v tán lá, y đồng lúa, r mái nhà
+/* ===================== THUNG LŨNG HÒA SẮC: LUẬT CHƠI + MÁY (bản 4, luật riêng của 1 Ván Board Game) =====================
+   Mỗi người dựng một thung lũng 24 ô. Ván dài đúng 12 lượt, chia 4 mùa. Mỗi lượt vớt 1 bè (3 mảnh đất) và đặt hết,
+   được nhận 1 thẻ thú và mời thú về ở. Bè trôi cuối dòng gom giọt sương; sương dùng để đổi mảnh đất hoặc đổi hàng thẻ.
+   Trạng thái S là JSON thuần. File này không đụng tới giao diện. */
 const TL_COL=['b','g','n','v','y','r'];
-const TL_CN={b:'Nước',g:'Đá',n:'Thân cây',v:'Tán lá',y:'Đồng lúa',r:'Mái nhà'};
-const TL_BAG={b:23,g:23,n:21,v:19,y:19,r:15};
-// mã địa hình dùng trong mẫu thẻ: b nước · y đồng · g1/g2/g3 núi cao 1–3 · t1/t2/t3 cây cao 1–3 · r nhà (cao 2, mái đỏ)
-const TL_CODE={b:'Nước',y:'Đồng',g1:'Núi 1',g2:'Núi 2',g3:'Núi 3',t1:'Cây 1',t2:'Cây 2',t3:'Cây 3',r:'Nhà'};
-const TL_CODESTACK={b:['b'],y:['y'],g1:['g'],g2:['g','g'],g3:['g','g','g'],t1:['v'],t2:['n','v'],t3:['n','n','v'],r:['g','r']};
-// hướng (trục) cho lục giác đầu bằng: 0 phải-dưới? — dùng toạ độ trục q,r
-const TL_DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
-const D_=(i)=>TL_DIRS[i];
-// ---- thẻ con vật: ô 0 là nơi đặt khối con vật ----
+const TL_CN={b:'Nước',g:'Đá',n:'Gỗ',v:'Lá',y:'Lúa',r:'Ngói'};
+/* số mảnh trong túi: mỗi người + phần chung */
+const TL_BAG={each:{b:8,g:7,n:7,v:6,y:6,r:3}, base:{b:3,g:3,n:3,v:2,y:2,r:2}};
+/* mã cảnh: b nước · g1-3 núi · t1-3 cây · y1-3 ruộng · r nhà · n1-2 gỗ chưa có lá.  Số = độ cao ÍT NHẤT. */
+const TL_KIND={b:'Nước',g:'Núi',t:'Cây',y:'Ruộng',r:'Nhà',n:'Gỗ'};
+const TL_CODESTACK={b:['b'],g1:['g'],g2:['g','g'],g3:['g','g','g'],t1:['v'],t2:['n','v'],t3:['n','n','v'],y1:['y'],y2:['y','y'],y3:['y','y','y'],r:['n','r']};
+const tlCodeName=c=>c==='a'?'ô có thú':c==='o'?'ô trống':TL_KIND[c[0]]+(c[1]&&c[1]!=='1'?' cao '+c[1]:'');
+/* thẻ thú: on = đứng trên, near = các ô kề (mỗi yêu cầu một ô khác nhau; a = ô đang có thú, o = ô còn trống),
+   xa = không được kề loại này, s = điểm khi có 1, 2, 3… con */
 const TL_ANIMALS=[
- {k:'ech',name:'Ếch',cells:[['b'],[0,'t1']],s:[2,5,8,12]},
- {k:'vit',name:'Vịt',cells:[['b'],[0,'b'],[1,'b']],s:[4,9,14]},
- {k:'rua',name:'Rùa',cells:[['b'],[0,'y']],s:[2,5,9,13]},
- {k:'co',name:'Cò',cells:[['y'],[3,'b'],[0,'b']],s:[5,10,16]},
- {k:'tho',name:'Thỏ',cells:[['y'],[0,'t2']],s:[3,6,10,14]},
- {k:'cuu',name:'Cừu',cells:[['y'],[0,'y'],[2,'g1']],s:[4,9,15]},
- {k:'nai',name:'Nai',cells:[['t2'],[0,'t2']],s:[3,7,11,16]},
- {k:'cu',name:'Cú',cells:[['t3'],[5,'r']],s:[6,13]},
- {k:'soc',name:'Sóc',cells:[['t1'],[0,'t2'],[3,'t2']],s:[4,9,15]},
- {k:'gau',name:'Gấu',cells:[['t3'],[0,'g2']],s:[5,11,18]},
- {k:'de',name:'Dê núi',cells:[['g2'],[0,'g1']],s:[3,7,12,17]},
- {k:'bang',name:'Đại bàng',cells:[['g3'],[0,'b']],s:[6,14]},
- {k:'cao',name:'Cáo',cells:[['t1'],[0,'r'],[3,'y']],s:[4,10,16]},
- {k:'meo',name:'Mèo',cells:[['r'],[0,'y']],s:[3,6,10,14]},
- {k:'raica',name:'Rái cá',cells:[['b'],[0,'b'],[3,'t1']],s:[4,9,15]},
- {k:'boica',name:'Bói cá',cells:[['b'],[2,'t3']],s:[5,11,17]},
- {k:'haily',name:'Hải ly',cells:[['b'],[0,'t2'],[3,'t2']],s:[6,13,20]},
- {k:'ong',name:'Ong',cells:[['y'],[0,'y'],[3,'y']],s:[3,8,14]},
- {k:'nhim',name:'Nhím',cells:[['t2'],[5,'y']],s:[3,7,11,16]},
- {k:'lon',name:'Lợn rừng',cells:[['t1'],[0,'t1'],[1,'t1']],s:[4,9,14]},
- {k:'goken',name:'Gõ kiến',cells:[['t3'],[0,'t1']],s:[5,11,18]},
- {k:'soi',name:'Sói',cells:[['g3'],[5,'t2']],s:[6,13]},
- {k:'ngua',name:'Ngựa',cells:[['y'],[0,'r']],s:[3,7,12,17]},
- {k:'chuot',name:'Chuột',cells:[['r'],[3,'r']],s:[4,9,15]},
- {k:'doi',name:'Dơi',cells:[['g2'],[2,'g2'],[5,'b']],s:[5,11,17]},
- {k:'bo',name:'Bò',cells:[['y'],[2,'y'],[0,'g1']],s:[4,9,14]}];
-// ---- thẻ Thì thầm (mở rộng): 2 khối mỗi thẻ ----
-const TL_WHISPERS=[
- {k:'domdom',name:'Đom đóm',cells:[['t1'],[0,'b']]},
- {k:'buom',name:'Bướm',cells:[['y'],[0,'r']]},
- {k:'ocsen',name:'Ốc sên',cells:[['b'],[3,'g1']]},
- {k:'chuonchuon',name:'Chuồn chuồn',cells:[['b'],[0,'y']]},
- {k:'borua',name:'Bọ rùa',cells:[['t2'],[3,'y']]},
- {k:'demen',name:'Dế mèn',cells:[['y'],[5,'g1']]},
- {k:'sau',name:'Sâu xanh',cells:[['t1'],[0,'t1']]},
- {k:'nhen',name:'Nhện',cells:[['r'],[2,'t1']]},
- {k:'cua',name:'Cua',cells:[['b'],[0,'g2']]},
- {k:'chimse',name:'Chim sẻ',cells:[['r'],[5,'t2']]}];
-// ---- Đền thánh (mở rộng): chồng đất đặc biệt, 2 màu ----
-const TL_SANCTS=[
- {name:'Thác Núi',rec:['g','b','b']}, {name:'Đầm Rừng',rec:['n','b','b']}, {name:'Vườn Trên Mây',rec:['g','g','y']},
- {name:'Đảo Cây',rec:['b','b','v']}, {name:'Ruộng Bậc Thang',rec:['g','y','y']}, {name:'Nhà Sàn',rec:['b','r','r']},
- {name:'Kho Thóc',rec:['y','r','r']}, {name:'Rừng Đá',rec:['g','v','v']}, {name:'Vườn Quả',rec:['y','v','v']}, {name:'Đá Đảo',rec:['b','g','g']}];
-TL_SANCTS.forEach((t,i)=>{ t.id=i; t.cols=[...new Set(t.rec)]; });
-TL_ANIMALS.forEach((a,i)=>{ a.id=i; a.oc=TL_CODESTACK[a.cells[0][0]].slice(-1)[0]; });
-TL_WHISPERS.forEach((a,i)=>{ a.id=i; a.s=[0,0]; });
-const TL_MODES={base:{s:false,w:false,side:'A',name:'Phần 1 · Cơ bản'},sanc:{s:true,w:false,side:'A',name:'Đền thánh'},whis:{s:false,w:true,side:'D',name:'Thì thầm'},full:{s:true,w:true,side:'C',name:'Phần 2 · Crescendo'}};
+ {k:'vit',name:'Vịt',on:'b',near:['b','b'],s:[3,6,10]},
+ {k:'ech',name:'Ếch',on:'b',near:['t1','y1'],s:[3,7,12]},
+ {k:'boica',name:'Bói cá',on:'b',near:['t2','t1'],s:[4,8,13]},
+ {k:'raica',name:'Rái cá',on:'b',near:['b','g1'],s:[3,7,12]},
+ {k:'rua',name:'Rùa',on:'b',near:['y1'],s:[2,4,7,11]},
+ {k:'trau',name:'Trâu',on:'y2',near:['y1','b'],s:[5,12]},
+ {k:'co',name:'Cò',on:'y1',near:['b','b'],s:[3,7,12]},
+ {k:'ga',name:'Gà',on:'y1',near:['r'],s:[3,7,12]},
+ {k:'chuot',name:'Chuột',on:'y1',near:['y1','y1'],s:[3,7,12]},
+ {k:'ngua',name:'Ngựa',on:'y1',near:['y1','g1'],s:[3,7,12]},
+ {k:'gau',name:'Gấu',on:'t3',near:['t1','g1'],s:[8,17]},
+ {k:'soc',name:'Sóc',on:'t1',near:['t1','t1'],s:[3,7,12]},
+ {k:'khi',name:'Khỉ',on:'t2',near:['t1','b'],s:[4,9,15]},
+ {k:'cu',name:'Cú',on:'t3',near:['y1'],s:[7,15]},
+ {k:'huou',name:'Hươu',on:'t1',near:['t1','y1'],s:[3,7,12]},
+ {k:'voi',name:'Voi',on:'t2',near:['b','y1'],s:[4,10,17]},
+ {k:'ho',name:'Hổ',on:'t3',near:['t1','b'],s:[8,17]},
+ {k:'de',name:'Dê núi',on:'g2',near:['g1'],s:[4,8,13]},
+ {k:'bang',name:'Đại bàng',on:'g3',near:['b'],s:[7,15]},
+ {k:'saola',name:'Sao la',on:'g1',near:['t2','b'],s:[4,9,15]},
+ {k:'doi',name:'Dơi',on:'g2',near:['t1'],s:[4,9,15]},
+ {k:'meo',name:'Mèo',on:'r',near:['y1'],s:[3,7,12]},
+ {k:'cho',name:'Chó',on:'r',near:['t1','g1'],s:[4,9,15]},
+ {k:'cao',name:'Cáo',on:'r',near:['y1','t1'],s:[4,9,15]},
+ {k:'vooc',name:'Voọc',on:'g2',near:['t1','t1'],s:[4,9,15]},
+ {k:'tete',name:'Tê tê',on:'t1',near:['g1'],xa:'r',s:[3,7,12]},
+ {k:'cong',name:'Công',on:'t2',near:['a'],s:[4,8,13]},
+ {k:'vet',name:'Vẹt',on:'t2',near:['t1'],xa:'g',s:[4,9,15]},
+ {k:'nhim',name:'Nhím',on:'g1',near:['y1','g1'],s:[4,8,13]},
+ {k:'lonrung',name:'Lợn rừng',on:'t1',near:['y1','b'],s:[3,7,12]},
+ {k:'ong',name:'Ong',on:'y1',near:['t1','t1'],s:[3,7,12]},
+ {k:'buom',name:'Bướm',on:'y1',near:['o','o'],s:[2,5,9]},
+ {k:'casau',name:'Cá sấu',on:'b',near:['b','b'],xa:'a',s:[4,10]},
+ {k:'cua',name:'Cua đồng',on:'b',near:['y1','y1'],s:[4,8,13]},
+ {k:'bo',name:'Bò',on:'y2',near:['r'],s:[5,12]},
+ {k:'se',name:'Chim sẻ',on:'r',near:['r'],s:[4,10]}];
+TL_ANIMALS.forEach((a,i)=>{ a.id=i; });
+const tlXa=c=>c==='a'?'ô có thú':TL_KIND[c];
+/* linh thú (theo truyện dân gian Việt Nam): đủ 1 đàn thì mời được 1 con, mỗi người 1 con, đứng trên ô đúng loại cảnh.
+   Mỗi con tính điểm một kiểu, chấm khi hết ván. Trên bàn, linh thú số i được ghi là 100+i. */
+const TL_LINH=[
+ {k:'rong',name:'Rồng Mưa',on:'b',d:'2 điểm cho mỗi ô Nước kề Ruộng'},
+ {k:'nghe',name:'Nghê Đá',on:'r',d:'3 điểm cho mỗi Nhà, kể cả nhà Nghê đứng'},
+ {k:'ruavang',name:'Rùa Vàng',on:'b',d:'3 điểm cho mỗi loại cảnh khác nhau kề Rùa Vàng'},
+ {k:'lac',name:'Chim Lạc',on:'g2',d:'5 điểm cho mỗi Núi, Cây hoặc Ruộng cao 3'},
+ {k:'phuong',name:'Phượng Hoàng',on:'t2',d:'2 điểm cho mỗi loài thú khác nhau đã về ở'},
+ {k:'chep',name:'Cá Chép',on:'b',d:'3 điểm cho mỗi ô Nước Cá Chép bơi được tính từ đầu nguồn'},
+ {k:'coc',name:'Cóc Tía',on:'y1',d:'3 điểm cho mỗi giọt sương bạn còn giữ'},
+ {k:'thongoc',name:'Thỏ Ngọc',on:'t1',d:'3 điểm cho mỗi ô kề có thú ở'},
+ {k:'lan',name:'Kỳ Lân',on:'g1',d:'4 điểm cho mỗi thẻ thú đã đủ đàn'},
+ {k:'trauvang',name:'Trâu Vàng',on:'y1',d:'2 điểm cho mỗi Ruộng'}];
+TL_LINH.forEach((a,i)=>{ a.id=i; });
+const tlCon=a=>a>=100?TL_LINH[a-100]:TL_ANIMALS[a];
+const TL_MUA=['Xuân','Hạ','Thu','Đông'];
+/* thẻ mùa (Phần 2): mỗi mùa lật sẵn 1 trong 3 thẻ, chấm điểm khi hết mùa đó */
+const TL_SEASONS=[
+ {m:0,name:'Hội làng',d:'2 điểm cho mỗi Nhà'},
+ {m:0,name:'Chồi non',d:'2 điểm cho mỗi Cây cao 1'},
+ {m:0,name:'Mưa bụi',d:'1 điểm cho mỗi ô Nước'},
+ {m:1,name:'Bóng mát',d:'2 điểm cho mỗi Cây cao từ 2'},
+ {m:1,name:'Nước về đồng',d:'2 điểm cho mỗi Ruộng kề Nước'},
+ {m:1,name:'Tắm suối',d:'2 điểm cho mỗi thú đứng trên Nước hoặc kề Nước'},
+ {m:2,name:'Mùa vàng',d:'2 điểm cho mỗi Ruộng cao từ 2'},
+ {m:2,name:'Rừng thay lá',d:'2 điểm cho mỗi Cây kề Núi'},
+ {m:2,name:'Trăng rằm',d:'2 điểm cho mỗi thú đã về ở'},
+ {m:3,name:'Tuyết đỉnh núi',d:'4 điểm cho mỗi Núi cao 3'},
+ {m:3,name:'Quây quần',d:'3 điểm cho mỗi thú đứng trên Nhà hoặc kề Nhà'},
+ {m:3,name:'Đủ sắc',d:'2 điểm cho mỗi ô có ít nhất 4 loại cảnh khác nhau ở quanh'}];
+TL_SEASONS.forEach((s,i)=>{ s.id=i; });
+const TL_MODES={base:{mode:'base',mua:false,name:'Phần 1 · Cơ bản'},full:{mode:'full',mua:true,name:'Phần 2 · Bốn Mùa'}};
 
 const TL=(()=>{
-  // ---- bảng: 5 cột lục giác đầu bằng, 5-4-5-4-5 ô (cột lẻ lệch xuống nửa ô) ----
-  const ALLK=[]; for(let c=0;c<5;c++) for(let r=0;r<(c%2?4:5);r++) ALLK.push(c+','+r);
-  const ax=k=>{ const [c,r]=k.split(',').map(Number); return [c, r-(c-(c&1))/2]; };
-  const fromAx=(q,r)=>{ const c=q, row=r+(q-(q&1))/2; return c+','+row; };
-  const SIDES={A:{keys:ALLK.slice(),dry:[]}, C:{keys:ALLK.filter(k=>k!=='2,2'),dry:[]}, D:{keys:ALLK.slice(),dry:['0,0','0,4','4,0','4,4','2,0','2,4','1,3','3,0']}};
-  const NBC={}; function nbOf(keys){ const id=keys.join('|'); if(NBC[id]) return NBC[id]; const set=new Set(keys), o={};
-    keys.forEach(k=>{ const [q,r]=ax(k); o[k]=TL_DIRS.map(d=>fromAx(q+d[0],r+d[1])).filter(x=>set.has(x)); }); return NBC[id]=o; }
-  const rot=(d,n)=>{ let [q,r]=d; for(let i=0;i<n;i++){ const x=q,z=r,y=-x-z; q=-z; r=-x; } return [q,r]; };
-  const A=TL_ANIMALS, W=TL_WHISPERS, ST=TL_SANCTS;
+  /* bảng: 5 cột 4-5-6-5-4 ô. Ô viết "cột,hàng" */
+  const NN=[4,5,6,5,4], OFF=[1,.5,0,.5,1], KEYS=[];
+  NN.forEach((n,c)=>{ for(let r=0;r<n;r++) KEYS.push(c+','+r); });
+  const SRC='0,0', MOUTH='4,3';           // đầu nguồn, cửa sông
+  const xy=k=>{ const [c,r]=k.split(',').map(Number); return [c, r+OFF[c]]; };   // hàng tính theo nửa ô
+  const NB={}; KEYS.forEach(k=>{ const [c,y]=xy(k); NB[k]=KEYS.filter(j=>{ const [d,z]=xy(j), dc=Math.abs(c-d), dy=Math.abs(y-z); return (dc===0&&dy===1)||(dc===1&&dy===.5); }); });
+  const ROUNDS=12, PER=3, HAND=3, RAFTS=5, MARKET=4, DEWMAX=5;
+  const A=TL_ANIMALS;
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  const top=c=>c&&c.st.length?c.st[c.st.length-1]:null;
-  // mã địa hình của 1 ô
-  function code(c){ if(!c||!c.st.length) return null; if(c.sanct!=null) return 's'; if(c.sp!=null) return 'x'; const s=c.st, t=s[s.length-1], L=s.length;
-    if(t==='b') return 'b'; if(t==='y') return 'y';
-    if(s.every(x=>x==='g')) return 'g'+L;
-    if(t==='v') return 't'+L;
-    if(t==='r') return L===2?'r':'r'+L;
-    if(t==='n') return 'n'+L; return 'x'; }
-  // luật xếp chồng thường
-  function normalOK(st,t){ const L=st.length; if(!L) return true; const tp=st[L-1];
-    if(t==='b'||t==='y') return false;
-    if(t==='g') return L<3&&st.every(x=>x==='g');
-    if(t==='n') return L===1&&tp==='n';
-    if(t==='v') return L<=2&&st.every(x=>x==='n');
-    if(t==='r') return L===1&&(tp==='g'||tp==='n'||tp==='r');
+  /* mã cảnh của 1 chồng */
+  function codeOf(s){ const L=s.length; if(!L) return null; const t=s[L-1]; return t==='b'?'b':t==='r'?'r':t==='v'?'t'+L:t+L; }
+  const code=c=>c?codeOf(c.st):null;
+  function stackOK(s,t){ const L=s.length; if(!L) return t!=='r'; const p=s[L-1];
+    if(t==='g'||t==='y') return p===t&&L<3;
+    if(t==='n') return p==='n'&&L<2;
+    if(t==='v') return p==='n';
+    if(t==='r') return L===1&&(p==='n'||p==='g');
     return false; }
-  // ---- đặt mảnh đất (có tính Đền thánh đang xây) ----
-  function placeRule(S,P,k,t){ const c=P.board[k]; if(!c) return null; if(c.a!=null||c.w!=null||c.sanct!=null) return null;
-    const ns=c.st.concat([t]);
-    if(c.sp!=null){ const H=P.hand.find(h=>h.kind==='s'&&h.id===c.sp); if(!H) return null; const rec=ST[H.id].rec; return isPrefix(ns,rec)?{s:H.id}:null; }
-    if(normalOK(c.st,t)) return {n:1};
-    if(S&&S.opt&&S.opt.s){ for(const H of P.hand){ if(H.kind!=='s'||H.at!=null) continue; if(isPrefix(ns,ST[H.id].rec)) return {s:H.id,first:1}; } }
-    return null; }
-  const isPrefix=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
-  const legal=(S,P,t)=>Object.keys(P.board).filter(k=>placeRule(S,P,k,t));
-  const emptyCount=P=>Object.values(P.board).filter(c=>!c.st.length).length;
-  // ---- khớp mẫu thẻ ----
-  function matchAt(P,k,cells){ const B=P.board, NB=P.nb; const [q,r]=ax(k); const out=[];
-    for(let o=0;o<6;o++){ let ok=true; for(let i=1;i<cells.length;i++){ const [dir,cd]=cells[i]; const d=rot(TL_DIRS[dir],o); const kk=fromAx(q+d[0],r+d[1]); if(!(kk in B)||code(B[kk])!==cd){ ok=false; break; } } if(ok) return true; } return false; }
-  function animalSpots(P,card){ const out=[]; for(const k in P.board){ const c=P.board[k]; if(c.a!=null||c.sanct!=null) continue; if(code(c)!==card.cells[0][0]) continue; if(matchAt(P,k,card.cells)) out.push(k); } return out; }
-  function whisperSpots(P,card){ const out=[]; for(const k in P.board){ const c=P.board[k]; if(c.w!=null||c.sanct!=null) continue; if(code(c)!==card.cells[0][0]) continue; if(matchAt(P,k,card.cells)) out.push(k); } return out; }
-  const cardOf=h=>h.kind==='a'?A[h.id]:h.kind==='w'?W[h.id]:ST[h.id];
-  const need=h=>h.kind==='a'?A[h.id].s.length:h.kind==='w'?2:0;
-  function spotsFor(P,hi){ const h=P.hand[hi]; if(!h) return []; if(h.kind==='a') return h.n<need(h)?animalSpots(P,A[h.id]):[]; if(h.kind==='w') return h.n<2?whisperSpots(P,W[h.id]):[]; return []; }
-  // Đền thánh nhận khối cuối của thẻ con vật
-  function sanctFor(P,hi){ const h=P.hand[hi]; if(!h||h.kind!=='a'||h.n!==need(h)-1) return []; const oc=A[h.id].oc;
-    return Object.keys(P.board).filter(k=>{ const c=P.board[k]; return c.sanct!=null&&ST[c.sanct].cols.indexOf(oc)>=0; }); }
-  const handCount=P=>P.hand.length;
-  // ---- tính điểm ----
-  const TREE_A=[0,1,3,7], TREE_D=[0,2,4,9], RIVER=[0,0,2,5,8,11,15];
-  function isDry(P,k){ if(P.dry.indexOf(k)<0) return false; return !P.nb[k].some(x=>top(P.board[x])==='b'); }
-  function score(P,opt){ const B=P.board, NB=P.nb, side=P.side, o={cay:0,nui:0,dong:0,nha:0,nuoc:0,vat:0,thi:0,den:0};
-    for(const k in B){ const c=B[k], cd=code(c); if(!cd) continue;
-      if(cd[0]==='t'){ const h=+cd[1]; if(side==='D') o.cay+=isDry(P,k)?0:TREE_D[h]; else o.cay+=TREE_A[h]; }
-      else if(cd[0]==='g'){ if(NB[k].some(x=>{ const z=code(B[x]); return z&&z[0]==='g'; })) o.nui+=TREE_A[+cd[1]]; }
-      else if(cd==='r'){ const s=new Set(); NB[k].forEach(x=>{ const t=top(B[x]); if(t) s.add(t); }); if(side==='C'){ if(s.size>=4) o.nha+=8; } else if(s.size>=3) o.nha+=5; }
-      if(c.sanct!=null){ const cols=ST[c.sanct].cols; NB[k].forEach(x=>{ const t=top(B[x]); if(t&&cols.indexOf(t)>=0) o.den+=3; }); }
-      if(c.w!=null) o.thi+=(c.a!=null)?5:2; }
-    // đồng & sông: duyệt vùng liền
-    const seen={}; let best=0;
-    for(const k in B){ const cd=code(B[k]); if(seen[k]||(cd!=='y'&&cd!=='b')) continue; const st=[k], grp=[]; seen[k]=1;
-      while(st.length){ const x=st.pop(); grp.push(x); NB[x].forEach(y=>{ if(!seen[y]&&code(B[y])===cd){ seen[y]=1; st.push(y); } }); }
-      if(cd==='y'&&grp.length>=2){ if(side==='D'){ if(grp.some(x=>!isDry(P,x))) o.dong+=6; } else o.dong+=5; }
-      if(cd==='b') best=Math.max(best,riverLen(P,grp)); }
-    o.nuoc=best<=6?RIVER[best]:15+(best-6)*4;
-    P.hand.concat(P.done).forEach(h=>{ if(h.kind==='a'&&h.n>0) o.vat+=A[h.id].s[h.n-1]; });
-    o.total=o.cay+o.nui+o.dong+o.nha+o.nuoc+o.vat+o.thi+o.den; return o; }
-  // dòng sông dài nhất (đường đi đơn giản dài nhất trong vùng nước)
-  function riverLen(P,grp){ if(grp.length<=2) return grp.length; const set=new Set(grp), NB=P.nb; let best=1;
-    if(grp.length>12){ return grp.length; }
-    const dfs=(x,vis,len)=>{ if(len>best) best=len; if(best===grp.length) return; NB[x].forEach(y=>{ if(set.has(y)&&!vis.has(y)){ vis.add(y); dfs(y,vis,len+1); vis.delete(y); } }); };
-    grp.forEach(s=>{ if(best<grp.length) dfs(s,new Set([s]),1); }); return best; }
-  // ---- khởi tạo ----
+  const canPlace=(P,k,t)=>{ const c=P.board[k]; return !!c&&c.a==null&&stackOK(c.st,t); };
+  const legal=(P,t)=>KEYS.filter(k=>canPlace(P,k,t));
+  const fits=(cd,need)=>!!cd&&cd[0]===need[0]&&(+(cd[1]||1))>=(+(need[1]||1));
+  /* ô c có đúng yêu cầu q không: cảnh, hoặc a = đang có thú, o = còn trống */
+  const hop=(c,q)=>q==='a'?c.a!=null:q==='o'?!c.st.length:fits(code(c),q.length>1||q==='b'||q==='r'?q:q+'1');
+  /* các ô kề có đủ yêu cầu không, mỗi yêu cầu dùng một ô riêng */
+  function nearOK(cs,need,i,used){ if(i>=need.length) return true; for(let j=0;j<cs.length;j++) if(!(used>>j&1)&&hop(cs[j],need[i])&&nearOK(cs,need,i+1,used|1<<j)) return true; return false; }
+  const spotOK=(P,k,a)=>{ const c=P.board[k]; return c.a==null&&fits(code(c),a.on)&&nearOK(NB[k].map(x=>P.board[x]),a.near,0,0)&&!(a.xa&&NB[k].some(x=>hop(P.board[x],a.xa))); };
+  function spotsFor(P,hi){ const h=P.hand[hi]; if(!h||h.n>=A[h.id].s.length) return []; return KEYS.filter(k=>spotOK(P,k,A[h.id])); }
+  /* vì sao thẻ này chưa có chỗ: đếm ô đứng được nhưng thiếu ô kề */
+  function why(P,hi){ const a=A[P.hand[hi].id]; const st=KEYS.filter(k=>P.board[k].a==null&&fits(code(P.board[k]),a.on)); return !st.length?'on':a.xa&&st.some(k=>nearOK(NB[k].map(x=>P.board[x]),a.near,0,0))?'xa':'near'; }
+  function groups(P,ch){ const seen={}, out=[]; KEYS.forEach(k=>{ const c=code(P.board[k]); if(seen[k]||!c||c[0]!==ch) return; const g=[], q=[k]; seen[k]=1; while(q.length){ const x=q.pop(); g.push(x); NB[x].forEach(y=>{ const d=code(P.board[y]); if(!seen[y]&&d&&d[0]===ch){ seen[y]=1; q.push(y); } }); } out.push(g); }); return out; }
+  const kindsAround=(P,k)=>{ const s=new Set(); NB[k].forEach(x=>{ const c=code(P.board[x]); if(c&&c[0]!=='n') s.add(c[0]); }); return s; };
+  /* ---- tính điểm. cells: điểm từng ô để giao diện chỉ rõ điểm từ đâu ---- */
+  const TREE=[0,1,3,6], HOUSE=[0,0,2,4,7];
+  function score(P){ const o={suoi:0,rung:0,nui:0,ruong:0,nha:0,vat:0,linh:0,mua:0,suong:0}, B=P.board;
+    KEYS.forEach(k=>{ const cd=code(B[k]); if(!cd) return;
+      if(cd[0]==='t') o.rung+=TREE[+cd[1]]+(NB[k].some(x=>code(B[x])==='b')?1:0);
+      else if(cd==='r'){ const s=kindsAround(P,k); s.delete('r'); o.nha+=HOUSE[s.size]; }
+      else if(cd[0]==='y') NB[k].forEach(x=>{ const d=code(B[x]); if(x>k&&d&&d[0]==='y'&&Math.abs(+d[1]-+cd[1])===1) o.ruong+=3; }); });
+    groups(P,'g').forEach(g=>{ if(g.length>=2) o.nui+=g.length*Math.max(...g.map(k=>+code(B[k])[1])); });
+    groups(P,'b').forEach(g=>{ if(g.includes(SRC)){ o.suoi+=2*g.length; if(g.includes(MOUTH)) o.suoi+=5; } });
+    P.hand.concat(P.done).forEach(h=>{ if(h.n>0) o.vat+=A[h.id].s[h.n-1]; });
+    o.linh=linhScore(P,P.linh);
+    o.mua=(P.mua||[]).reduce((a,b)=>a+(b||0),0); o.suong=P.dew||0;
+    o.total=o.suoi+o.rung+o.nui+o.ruong+o.nha+o.vat+o.linh+o.mua+o.suong; return o; }
+  /* điểm riêng của từng linh thú, w = {id,hex} */
+  function linhScore(P,w){ if(!w) return 0; const B=P.board, C=k=>code(B[k])||'', n=f=>KEYS.filter(f).length, near=(k,ch)=>NB[k].some(x=>C(x)[0]===ch);
+    switch(TL_LINH[w.id].k){
+      case 'rong': return 2*n(k=>C(k)==='b'&&near(k,'y'));
+      case 'nghe': return 3*n(k=>C(k)==='r');
+      case 'ruavang': return 3*kindsAround(P,w.hex).size;
+      case 'lac': return 5*n(k=>C(k)[1]==='3');
+      case 'phuong': return 2*new Set(KEYS.map(k=>B[k].a).filter(a=>a!=null&&a<100)).size;
+      case 'chep': return 3*boi(P,w.hex);
+      case 'coc': return 3*(P.dew||0);
+      case 'thongoc': return 3*NB[w.hex].filter(x=>B[x].a!=null).length;
+      case 'lan': return 4*P.done.length;
+      case 'trauvang': return 2*n(k=>C(k)[0]==='y'); }
+    return 0; }
+  /* số ô nước phải bơi qua (đường ngắn nhất) từ đầu nguồn tới ô k, không nối thì 0 */
+  function boi(P,k){ if(code(P.board[SRC])!=='b') return 0; const D={[SRC]:0}, q=[SRC]; while(q.length){ const x=q.shift(); if(x===k) return D[x]; NB[x].forEach(y=>{ if(!(y in D)&&code(P.board[y])==='b'){ D[y]=D[x]+1; q.push(y); } }); } return 0; }
+  const linhSpots=(P,id)=>KEYS.filter(k=>P.board[k].a==null&&fits(code(P.board[k]),TL_LINH[id].on));
+  /* vì sao chưa mời được: '' = được */
+  const linhWhy=(S,P)=>P.linh?'co':!P.done.length?'dan':!S.linh.length?'het':S.took?'':'be';
+  function seasonScore(P,id){ const B=P.board, C=k=>code(B[k])||'', n=f=>KEYS.filter(f).length, near=(k,ch)=>NB[k].some(x=>C(x)[0]===ch);
+    switch(id){
+      case 0: return 2*n(k=>C(k)==='r');
+      case 1: return 2*n(k=>C(k)==='t1');
+      case 2: return n(k=>C(k)==='b');
+      case 3: return 2*n(k=>C(k)[0]==='t'&&+C(k)[1]>=2);
+      case 4: return 2*n(k=>C(k)[0]==='y'&&near(k,'b'));
+      case 5: return 2*n(k=>B[k].a!=null&&(C(k)==='b'||near(k,'b')));
+      case 6: return 2*n(k=>C(k)[0]==='y'&&+C(k)[1]>=2);
+      case 7: return 2*n(k=>C(k)[0]==='t'&&near(k,'g'));
+      case 8: return 2*n(k=>B[k].a!=null);
+      case 9: return 4*n(k=>C(k)==='g3');
+      case 10: return 3*n(k=>B[k].a!=null&&(C(k)==='r'||near(k,'r')));
+      case 11: return 2*n(k=>kindsAround(P,k).size>=4); }
+    return 0; }
+  const pets=P=>KEYS.filter(k=>P.board[k].a!=null).length;
+  const season=r=>Math.min(3,Math.floor((r-1)/PER));
+  /* ---- khởi tạo ---- */
   function newGame(seats,t){
-    let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'base'; if(mode!=='base'&&mode!=='full') mode='base';
-    const opt=Object.assign({mode},TL_MODES[mode]); const side=SIDES[opt.side];
-    const bag=[]; TL_COL.forEach(x=>{ for(let i=0;i<TL_BAG[x];i++) bag.push(x); }); shuffle(bag);
-    const deck=shuffle(A.map(a=>({kind:'a',id:a.id})).concat(opt.w?W.map(w=>({kind:'w',id:w.id})):[]));
-    const mkP=()=>{ const b={}; side.keys.forEach(k=>b[k]={st:[],a:null,w:null,sanct:null,sp:null,sc:[]}); return {board:b,hand:[],done:[],side:opt.side,dry:side.dry.slice(),nb:nbOf(side.keys)}; };
-    const S={opt, seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      P:seats.map(mkP), bag, slots:[[],[],[],[],[]], river:[], deck, spile:opt.s?shuffle(ST.map(x=>x.id)):[], svis:[],
-      turn:0, first:0, took:false, tray:[], tookCard:false, tookTile:false, phase:'play', winner:-1, last:false, round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
-    S.first=S.turn=Math.floor(Math.random()*seats.length);
-    for(let i=0;i<5;i++) refill(S,i); while(S.river.length<5&&S.deck.length) S.river.push(S.deck.pop());
-    if(opt.s) while(S.svis.length<3&&S.spile.length) S.svis.push(S.spile.pop());
-    S.log.unshift('Bắt đầu ('+opt.name+')! '+S.seats[S.turn].name+' đi trước.'); return S; }
-  function refill(S,i){ if(S.slots[i].length) return; if(S.bag.length<3){ return; } for(let j=0;j<3;j++) S.slots[i].push(S.bag.pop()); }
+    let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'base'; if(!TL_MODES[mode]) mode='base';
+    const N=seats.length, bag=[]; TL_COL.forEach(x=>{ for(let i=0;i<TL_BAG.each[x]*N+TL_BAG.base[x];i++) bag.push(x); }); shuffle(bag);
+    const ids=A.map(a=>a.id), deck=shuffle(N>2?ids.concat(shuffle(ids.slice()).slice(0,16)):ids).map(id=>({id}));
+    const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return {board:b,hand:[],done:[],dew:0,mua:[],linh:null}; };
+    const S={v:4, opt:Object.assign({},TL_MODES[mode]), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
+      P:seats.map(mkP), bag, rafts:[], river:[], deck, linh:shuffle(TL_LINH.map(a=>a.id)).slice(0,N+2).sort((a,b)=>a-b), mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
+    if(S.opt.mua) for(let m=0;m<4;m++) S.mua.push(shuffle(TL_SEASONS.filter(s=>s.m===m).map(s=>s.id))[0]);
+    S.first=S.turn=Math.floor(Math.random()*N);
+    while(S.rafts.length<RAFTS) S.rafts.push({p:drawN(S,3),d:0}); while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop());
+    S.log.unshift('Bắt đầu, '+nm(S,S.turn)+' đi trước.'); return S; }
+  function drawN(S,n){ const o=[]; while(o.length<n&&S.bag.length) o.push(S.bag.pop()); return o; }
   const nm=(S,i)=>S.seats[i].name;
-  const canCard=(S,P)=>!S.tookCard&&handCount(P)<4&&S.river.length>0;
-  const canTile=(S,P)=>S.opt.s&&!S.tookTile&&handCount(P)<4&&S.svis.length>0;
-  function finishCard(P,hi){ const h=P.hand[hi]; if(h.kind!=='s'&&h.n>=need(h)){ P.hand.splice(hi,1); P.done.push(h); return true; } return false; }
-  function endTurn(S,t){ const P=S.P[S.turn];
-    for(let i=0;i<5;i++) refill(S,i);
-    if(!S.last){ const empty=S.slots.some(s=>!s.length); if(emptyCount(P)<=2||empty){ S.last=true; S.log.unshift((emptyCount(P)<=2?'Bảng của '+nm(S,S.turn)+' sắp kín':'Hết đất trong túi')+' — đây là vòng cuối!'); } }
-    const n=S.seats.length, nxt=(S.turn+1)%n;
-    if(S.last&&nxt===S.first){ finish(S); return; }
-    S.turn=nxt; S.took=false; S.tray=[]; S.tookCard=false; S.tookTile=false; S.turnAt=t; S.turns++; if(nxt===S.first) S.round++; }
-  function finish(S){ let w=0,b=-1; S.P.forEach((P,i)=>{ const s=score(P,S.opt).total; if(s>b){ b=s; w=i; } });
-    S.phase='over'; S.winner=w; S.log.unshift(nm(S,w)+' thắng với '+b+' điểm!'); }
-  const fx=(S,o)=>{ S.seq=(S.seq||0)+1; S.fx=Object.assign({n:S.seq,seat:S.turn},o); };
-  // ---- hành động ----
+  const canCard=(S,P)=>!S.tookCard&&P.hand.length<HAND&&S.river.length>0;
+  const canSwap=(S,P)=>!S.tookCard&&P.dew>0&&S.river.length>0&&S.deck.length>0;
+  const canDew=(S,P)=>S.took&&S.tray.length>0&&P.dew>0;
+  const fx=(S,o)=>{ S.seq++; S.fx=Object.assign({n:S.seq,seat:S.turn},o); };
+  const log=(S,x)=>{ S.log.unshift(x); if(S.log.length>40) S.log.length=40; };
+  /* lưu để hoàn tác trong lượt (chỉ các bước không lật thông tin mới) */
+  function keep(S,P){ S.hist.push(JSON.stringify([P,S.tray,S.took,S.rafts,S.linh])); }
+  function endTurn(S,t){
+    const i=S.rafts.findIndex(r=>!r); if(i>=0){ S.rafts.splice(i,1); S.rafts.unshift({p:drawN(S,3),d:0}); }
+    if(i!==RAFTS-1){ const l=S.rafts[RAFTS-1]; l.d=Math.min(3,l.d+1); }          // bè cuối dòng nằm lại: thêm 1 giọt sương
+    const n=S.seats.length, nxt=(S.turn+1)%n, was=S.round;
+    S.took=false; S.tray=[]; S.tookCard=false; S.hist=[]; S.turnAt=t; S.turns++;
+    if(nxt===S.first){
+      if(was%PER===0){ const m=season(was); if(S.opt.mua){ S.P.forEach(P=>P.mua.push(seasonScore(P,S.mua[m]))); log(S,'Hết mùa '+TL_MUA[m]+', chấm thẻ "'+TL_SEASONS[S.mua[m]].name+'".'); } else if(m<3) log(S,'Sang mùa '+TL_MUA[m+1]+'.'); }
+      if(was>=ROUNDS){ finish(S); return; }
+      S.round++; }
+    S.turn=nxt; }
+  function finish(S){ const R=S.P.map((P,i)=>({i,s:score(P).total,p:pets(P)})).sort((a,b)=>b.s-a.s||b.p-a.p);
+    S.winners=R.filter(r=>r.s===R[0].s&&r.p===R[0].p).map(r=>r.i); S.phase='over'; S.winner=S.winners[0];
+    log(S,S.winners.length>1?S.winners.map(i=>nm(S,i)).join(' và ')+' hòa nhau với '+R[0].s+' điểm!':nm(S,S.winner)+' thắng với '+R[0].s+' điểm!'); }
+  /* ---- hành động ---- */
   function apply(S,seat,a,t){
     if(!S||S.phase!=='play'||!a||seat!==S.turn) return false; const P=S.P[seat], who=nm(S,seat);
     switch(a.t){
-      case 'take': { if(S.took) return false; const i=a.slot; if(!(i>=0&&i<5)||!S.slots[i].length) return false;
-        S.tray=S.slots[i].slice(); S.slots[i]=[]; S.took=true; fx(S,{t:'take',slot:i}); S.log.unshift(who+' lấy 3 mảnh đất.'); dropUnplaceable(S,P); return true; }
-      case 'place': { if(!S.took) return false; const i=a.i, k=a.hex; if(!(i>=0&&i<S.tray.length)||!(k in P.board)) return false; const ty=S.tray[i]; const rule=placeRule(S,P,k,ty); if(!rule) return false;
-        const c=P.board[k]; c.st.push(ty); S.tray.splice(i,1);
-        if(rule.s!=null){ const H=P.hand.find(h=>h.kind==='s'&&h.id===rule.s); if(H.at==null){ H.at=k; c.sp=H.id; }
-          if(c.st.length===ST[H.id].rec.length){ c.sanct=H.id; c.sp=null; P.hand.splice(P.hand.indexOf(H),1); P.done.push(H); S.log.unshift(who+' hoàn thành Đền thánh '+ST[H.id].name+'!'); } }
-        fx(S,{t:'place',hex:k,c:ty}); dropUnplaceable(S,P); return true; }
-      case 'card': { if(!canCard(S,P)) return false; const j=a.i; if(!(j>=0&&j<S.river.length)) return false; const cd=S.river.splice(j,1)[0];
-        P.hand.push({kind:cd.kind,id:cd.id,n:0}); S.tookCard=true; if(S.deck.length) S.river.push(S.deck.pop());
-        S.log.unshift(who+' nhận thẻ '+(cd.kind==='a'?A[cd.id]:W[cd.id]).name+'.'); fx(S,{t:'card'}); return true; }
-      case 'tile': { if(!canTile(S,P)) return false; const j=a.i; if(!(j>=0&&j<S.svis.length)) return false; const id=S.svis.splice(j,1)[0];
-        P.hand.push({kind:'s',id,n:0,at:null}); S.tookTile=true; if(S.spile.length) S.svis.push(S.spile.pop());
-        S.log.unshift(who+' nhận Đền thánh '+ST[id].name+'.'); fx(S,{t:'tile'}); return true; }
-      case 'cube': { const hi=a.h, h=P.hand[hi]; if(!h||h.kind==='s') return false; if(spotsFor(P,hi).indexOf(a.hex)<0) return false;
-        const c=P.board[a.hex]; if(h.kind==='a') c.a=h.id; else c.w=h.id; h.n++;
-        const card=cardOf(h); S.log.unshift(who+' thả '+card.name+(h.kind==='a'?' (+'+card.s[h.n-1]+')':'')+'.');
-        fx(S,{t:'cube',hex:a.hex,kind:h.kind}); finishCard(P,hi); return true; }
-      case 'scube': { const hi=a.h, h=P.hand[hi]; if(sanctFor(P,hi).indexOf(a.hex)<0) return false;
-        P.board[a.hex].sc.push(h.id); h.n++; S.log.unshift(who+' đưa '+A[h.id].name+' về Đền thánh (+'+A[h.id].s[h.n-1]+').'); fx(S,{t:'cube',hex:a.hex,kind:'a'}); finishCard(P,hi); return true; }
-      case 'end': { if(!S.took||S.tray.length) return false; endTurn(S,t); return true; } }
+      case 'take': { const i=a.slot; if(S.took||!Number.isInteger(i)||!S.rafts[i]) return false; keep(S,P);
+        const r=S.rafts[i]; S.tray=r.p.slice(); P.dew=Math.min(DEWMAX,P.dew+r.d); S.rafts[i]=null; S.took=true; fx(S,{t:'take',slot:i,d:r.d});
+        log(S,who+' vớt một bè'+(r.d?' và '+r.d+' giọt sương':'')+'.'); return true; }
+      case 'place': { const i=a.i,k=a.hex; if(!S.took||!Number.isInteger(i)||!S.tray[i]||!P.board[k]||!canPlace(P,k,S.tray[i])) return false; keep(S,P);
+        const c=S.tray.splice(i,1)[0]; P.board[k].st.push(c); fx(S,{t:'place',hex:k,c}); return true; }
+      case 'dew': { const i=a.i; if(!canDew(S,P)||!Number.isInteger(i)||!S.tray[i]||TL_COL.indexOf(a.c)<0||a.c===S.tray[i]) return false; keep(S,P);
+        P.dew--; S.tray[i]=a.c; fx(S,{t:'dew',i,c:a.c}); log(S,who+' dùng sương đổi một mảnh thành '+TL_CN[a.c]+'.'); return true; }
+      case 'drop': { if(!S.took||!S.tray.length||S.tray.some(x=>legal(P,x).length)) return false; if(P.dew>0&&!a.force&&TL_COL.some(c=>legal(P,c).length)) return false;
+        keep(S,P); log(S,who+' hết chỗ đặt, bỏ '+S.tray.length+' mảnh.'); S.tray=[]; fx(S,{t:'drop'}); return true; }
+      case 'card': { const j=a.i; if(!canCard(S,P)||!Number.isInteger(j)||!S.river[j]) return false; const cd=S.river[j];
+        P.hand.push({id:cd.id,n:0}); if(S.deck.length) S.river[j]=S.deck.pop(); else S.river.splice(j,1); S.tookCard=true; S.hist=[]; fx(S,{t:'card',id:cd.id,i:j}); log(S,who+' nhận thẻ '+A[cd.id].name+'.'); return true; }
+      case 'swap': { if(!canSwap(S,P)) return false; P.dew--; const old=S.river; S.river=[]; while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop());
+        S.deck=shuffle(old).concat(S.deck); while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop()); S.hist=[]; fx(S,{t:'swap'}); log(S,who+' dùng sương đổi hàng thẻ thú.'); return true; }
+      case 'pet': { const h=P.hand[a.h]; if(!S.took||!h||spotsFor(P,a.h).indexOf(a.hex)<0) return false; keep(S,P); const c=A[h.id];
+        P.board[a.hex].a=h.id; h.n++; const g=c.s[h.n-1]-(h.n>1?c.s[h.n-2]:0); fx(S,{t:'pet',hex:a.hex,id:h.id,g}); log(S,who+' mời '+c.name+' về ở (+'+g+').');
+        if(h.n>=c.s.length){ P.hand.splice(a.h,1); P.done.push(h); } return true; }
+      case 'linh': { const j=S.linh.indexOf(a.id); if(linhWhy(S,P)||j<0||linhSpots(P,a.id).indexOf(a.hex)<0) return false; keep(S,P); S.linh.splice(j,1);
+        P.linh={id:a.id,hex:a.hex}; P.board[a.hex].a=100+a.id; const g=linhScore(P,P.linh); fx(S,{t:'pet',hex:a.hex,id:100+a.id,g}); log(S,who+' mời được linh thú '+TL_LINH[a.id].name+'!'); return true; }
+      case 'undo': { if(!S.hist.length) return false; const [p,tr,tk,rf,ln]=JSON.parse(S.hist.pop()); S.linh=ln; S.P[seat]=p; S.tray=tr; S.took=tk; S.rafts=rf; fx(S,{t:'undo'}); return true; }
+      case 'end': if(!S.took||S.tray.length) return false; endTurn(S,t); return true; }
     return false; }
-  // mảnh không đặt được ở đâu thì bỏ (rất hiếm)
-  function dropUnplaceable(S,P){ if(!S.tray.length) return; const ok=S.tray.filter(x=>legal(S,P,x).length); if(ok.length===S.tray.length) return;
-    if(!ok.length){ S.log.unshift('Không còn chỗ đặt — bỏ '+S.tray.length+' mảnh.'); S.tray=[]; } }
   const whoActs=S=>S.phase==='play'?[S.turn]:[];
   const tick=()=>false;
-  // ---- máy chơi ----
-  function partial(P,card){ let best=0; for(const k in P.board){ const c=P.board[k]; if(c.a!=null||c.sanct!=null) continue; const [q,r]=ax(k);
-      const c0=code(c)===card.cells[0][0]?1:(!c.st.length||canGrow(c.st,card.cells[0][0])?0.4:0);
-      if(!c0) continue; for(let o=0;o<6;o++){ let m=c0; for(let i=1;i<card.cells.length;i++){ const [dir,cd]=card.cells[i]; const d=rot(TL_DIRS[dir],o); const kk=fromAx(q+d[0],r+d[1]); if(!(kk in P.board)){ m=-9; break; } const z=P.board[kk]; m+=code(z)===cd?1:(!z.st.length||canGrow(z.st,cd))?0.4:0; } best=Math.max(best,m/card.cells.length); } }
-    return best; }
-  function canGrow(st,cd){ const tg=TL_CODESTACK[cd]; return st.length<tg.length&&isPrefix(st,tg); }
-  function evalP(S,P){ const sc=score(P,S.opt); let pot=0; P.hand.forEach(h=>{ if(h.kind==='s'){ if(h.at!=null) pot+=4; return; } const cd=cardOf(h); const left=need(h)-h.n; if(left<=0) return;
-      const nxt=h.kind==='a'?cd.s[h.n]-(h.n?cd.s[h.n-1]:0):3; const ready=(h.kind==='a'?animalSpots(P,cd):whisperSpots(P,cd)).length;
-      pot+=ready?nxt*Math.min(ready,left)*0.9:partial(P,cd)*nxt*0.8; });
-    return sc.total+pot; }
-  function clone(P){ return {board:JSON.parse(JSON.stringify(P.board)),hand:JSON.parse(JSON.stringify(P.hand)),done:P.done,side:P.side,dry:P.dry,nb:P.nb}; }
-  function placeBest(S,P,tray,rnd){ let best=null,bv=-1e9;
-    tray.forEach((ty,i)=>{ legal(S,P,ty).forEach(k=>{ let v; if(Math.random()<rnd) v=Math.random()*5; else { const c=P.board[k]; c.st.push(ty); v=evalP(S,P)+(c.st.length>1?0.15:0); c.st.pop(); }
-      if(v>bv){ bv=v; best={i,hex:k}; } }); }); return best; }
-  function botAction(S,seat,t){ if(S.phase!=='play'||S.turn!==seat) return null; const P=S.P[seat], lvl=S.seats[seat].lvl||'med', rnd=lvl==='easy'?0.4:lvl==='hard'?0:0.1;
-    // 1) thả con vật / thì thầm nếu được
-    for(let hi=0;hi<P.hand.length;hi++){ const sp=spotsFor(P,hi); if(sp.length){ const h=P.hand[hi]; let pick=sp[0];
-        if(h.kind==='a'){ const w=sp.find(k=>P.board[k].w!=null); if(w) pick=w; } else { const w=sp.find(k=>P.board[k].a!=null); if(w) pick=w; }
-        return {t:'cube',h:hi,hex:pick}; }
-      const ss=sanctFor(P,hi); if(ss.length) return {t:'scube',h:hi,hex:ss[0]}; }
-    if(!S.took){ let bs=0,bv=-1e9; for(let i=0;i<5;i++){ if(!S.slots[i].length) continue; const sim=clone(P); let tray=S.slots[i].slice();
-        while(tray.length){ const b=placeBest(S,sim,tray,0); if(!b) break; sim.board[b.hex].st.push(tray[b.i]); tray.splice(b.i,1); }
-        const v=evalP(S,sim)+Math.random()*(lvl==='easy'?8:0.6); if(v>bv){ bv=v; bs=i; } } return {t:'take',slot:bs}; }
-    if(S.tray.length){ const b=placeBest(S,P,S.tray,rnd); return b?{t:'place',i:b.i,hex:b.hex}:null; }
-    if(canTile(S,P)&&P.hand.filter(h=>h.kind==='s').length===0&&Math.random()<(lvl==='easy'?0.15:0.35)){ return {t:'tile',i:Math.floor(Math.random()*S.svis.length)}; }
-    if(canCard(S,P)){ let bi=0,bv=-1; S.river.forEach((cd,i)=>{ const card=cd.kind==='a'?A[cd.id]:W[cd.id]; const v=partial(P,card)*(cd.kind==='a'?card.s[card.s.length-1]/card.s.length:3)+Math.random()*(lvl==='easy'?3:0.3); if(v>bv){ bv=v; bi=i; } }); return {t:'card',i:bi}; }
+  /* ---- máy chơi: thử đặt rồi chấm điểm bảng + tiềm năng của thẻ đang giữ ---- */
+  const grow=(st,cd)=>{ const g=TL_CODESTACK[cd]; if(fits(codeOf(st),cd)) return 1; if(cd==='r'&&st.length===1&&(st[0]==='n'||st[0]==='g')) return .55; if(st.length>g.length) return 0; for(let i=0;i<st.length;i++) if(st[i]!==g[i]) return 0; if(st.length===g.length) return 0; return [.62,.4,.22][g.length-st.length-1]||.15; };
+  function cardPot(P,a,left){ const v=[]; KEYS.forEach(k=>{ const c=P.board[k]; if(c.a!=null) return; let m=grow(c.st,a.on); if(!m) return; const ns=NB[k].map(x=>P.board[x]), used=[]; if(a.xa){ if(ns.some(n=>hop(n,a.xa))) return; m*=.85; } 
+      for(const q of a.near){ let b=0,bi=-1; ns.forEach((n,i)=>{ if(used[i]) return; const g=q==='a'?(n.a!=null?1:.35):q==='o'?(n.st.length?0:.7):n.a!=null?(hop(n,q)?1:0):grow(n.st,q); if(g>b){ b=g; bi=i; } }); if(bi<0){ m=0; break; } used[bi]=1; m*=b; } if(m) v.push(m); });
+    v.sort((x,y)=>y-x); return v.slice(0,left); }
+  function evalP(S,P,w){ let v=score(P).total-(P.dew||0)+(P.dew||0)*1.6; const left=(ROUNDS-S.round)/ROUNDS;
+    P.hand.forEach(h=>{ const a=A[h.id], pot=cardPot(P,a,a.s.length-h.n); pot.forEach((p,i)=>{ const g=a.s[h.n+i]-(h.n+i?a.s[h.n+i-1]:0); v+=g*(p===1?.95:p*(.35+.6*left))*w; }); });
+    KEYS.forEach(k=>{ const s=P.board[k].st, c=codeOf(s); if(!s.length) v+=.7*left; else if(c[0]==='n') v+=1.6*s.length*left; else if(c==='g1') v+=.8*left; });
+    if(S.opt.mua) for(let m=season(S.round);m<4;m++) v+=seasonScore(P,S.mua[m])*(m===season(S.round)?.8:.5);
+    return v; }
+  const cp=P=>({board:Object.fromEntries(KEYS.map(k=>[k,{st:P.board[k].st.slice(),a:P.board[k].a}])),hand:P.hand.map(h=>({id:h.id,n:h.n})),done:P.done,dew:P.dew,mua:P.mua,linh:P.linh});
+  function bestPlace(S,P,tray,w,rnd){ let b=null,bv=-1e9; const seen={}; tray.forEach((c,i)=>{ if(seen[c]) return; seen[c]=1; legal(P,c).forEach(k=>{ const st=P.board[k].st; st.push(c); const v=evalP(S,P,w)+Math.random()*rnd; st.pop(); if(v>bv){ bv=v; b={i,hex:k,v}; } }); }); return b; }
+  function botAction(S,seat,t){ if(S.phase!=='play'||S.turn!==seat) return null; const P=S.P[seat], lvl=S.seats[seat].lvl||'med', w=lvl==='easy'?.3:lvl==='hard'?1:.8, rnd=lvl==='easy'?6:lvl==='hard'?.05:2;
+    if(!S.took){ let bi=-1,bv=-1e9; S.rafts.forEach((r,i)=>{ if(!r) return; const Q=cp(P), tr=r.p.slice(); let v=evalP(S,Q,w); while(tr.length){ const b=bestPlace(S,Q,tr,w,0); if(!b) break; Q.board[b.hex].st.push(tr[b.i]); tr.splice(b.i,1); v=b.v; } v+=r.d*1.5+Math.random()*rnd; if(v>bv){ bv=v; bi=i; } }); return bi<0?null:{t:'take',slot:bi}; }
+    if(S.tray.length){ const b=bestPlace(S,P,S.tray,w,rnd); if(b) return {t:'place',i:b.i,hex:b.hex};
+      if(P.dew>0){ for(const c of ['v','b','g','y','n','r']) if(c!==S.tray[0]&&legal(P,c).length) return {t:'dew',i:0,c}; } return {t:'drop',force:1}; }
+    /* thả thú: chọn ô ít làm mất tiềm năng nhất */
+    { let ba=null,bv=-1e9; const last=S.round>=ROUNDS; P.hand.forEach((h,hi)=>spotsFor(P,hi).forEach(k=>{ const Q=cp(P); Q.board[k].a=h.id; Q.hand[hi].n++; const v=evalP(S,Q,w)+(lvl==='easy'?Math.random()*3:0); if(v>bv){ bv=v; ba={t:'pet',h:hi,hex:k}; } })); if(ba&&(last||bv>evalP(S,P,w)-1.2||lvl==='easy')) return ba; }
+    if(!linhWhy(S,P)){ let ba=null,bv=lvl==='easy'?1:S.round>=ROUNDS?.5:9-6*S.round/ROUNDS; const v0=evalP(S,P,w); S.linh.forEach(id=>linhSpots(P,id).forEach(k=>{ const Q=cp(P); Q.board[k].a=100+id; Q.linh={id,hex:k}; const v=evalP(S,Q,w)-v0+Math.random()*(lvl==='easy'?6:.2); if(v>bv){ bv=v; ba={t:'linh',id,hex:k}; } })); if(ba) return ba; }
+    if(canCard(S,P)&&S.round<ROUNDS){ let bi=-1,bv=0; S.river.forEach((cd,i)=>{ if(P.hand.some(h=>h.id===cd.id)) return; const Q=cp(P); Q.hand.push({id:cd.id,n:0}); const v=evalP(S,Q,1)-evalP(S,P,1)+Math.random()*(lvl==='easy'?4:.3); if(v>bv){ bv=v; bi=i; } }); const thr=S.round>9&&lvl!=='easy'?2.5:.4; if(bi>=0&&bv>thr) return {t:'card',i:bi}; }
     return {t:'end'}; }
-  function timeoutAction(S,seat,t){ const a=botAction(S,seat,t); return a||{t:'end'}; }
-  return {ALLK,SIDES,ax,fromAx,rot,code,normalOK,placeRule,legal,spotsFor,sanctFor,score,newGame,apply,whoActs,tick,botAction,timeoutAction,canCard,canTile,emptyCount,isDry,cardOf,need,top,handCount};
+  function timeoutAction(S,seat,t){ return botAction(S,seat,t)||{t:'end'}; }
+  return {KEYS,NB,NN,OFF,SRC,MOUTH,ROUNDS,PER,HAND,MARKET,DEWMAX,code,codeOf,stackOK,canPlace,legal,fits,spotOK,spotsFor,why,score,linhScore,linhSpots,linhWhy,boi,seasonScore,groups,kindsAround,season,pets,hop,newGame,apply,whoActs,tick,botAction,timeoutAction,canCard,canSwap,canDew};
 })();
