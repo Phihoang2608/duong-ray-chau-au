@@ -1675,7 +1675,7 @@ function passTurn(){
   }, 1300);
 }
 function after(){
-  S.mode = null;
+  S.mode = null; S.sel = null;                                       // xong một việc thì bỏ chọn khu: việc sau người chơi tự chọn khu lại từ đầu
   for (const f of S.order) if (S.vp[f] >= S.win) return finish(f, `Đạt ${S.win} điểm.`);
   if (S.turn === 'bird' && S.cur && S.actions <= 0){ S.decree[S.cur.col][S.cur.i].done = true; S.cur = null; if (!S.ai.bird) setTimeout(decreeAdvance, 1200); }
   refresh();
@@ -1722,7 +1722,7 @@ function decreeAdvance(){
   if (!nx){ log('Sắc Lệnh đã giải quyết xong.'); return toEvening(); }
   if (!decreeCanDo(nx.col, nx.suit)){ log(`Không thể thực hiện lá ${COLN[nx.col]} (${SUITVN[nx.suit]}) → HỖN LOẠN!`); return turmoil(); }
   S.cur = nx; S.actions = 1; S.mode = null;
-  const ids = CL.map((_, i) => i).filter(i => curOK(i)); S.sel = ids.length === 1 ? ids[0] : S.sel;
+  S.sel = null;
   log(`Sắc Lệnh: ${COLN[nx.col]} tại khu vực ${nx.suit === 'bird' ? 'bất kỳ (lá chim)' : SUITVN[nx.suit]}.`); refresh();
 }
 function turmoil(){
@@ -1765,7 +1765,7 @@ function undoOK(){ const u = UNDO; return !!u && S && !S.over && !S.busy && !S.l
 function doUndo(){
   if (!undoOK()) return; const u = UNDO; UNDO = null;
   S.cl[u.a].w[u.f] += u.n; S.cl[u.b].w[u.f] -= u.n; vMoveWarriors(u.b, u.a, u.f, u.n);
-  S.actions = u.actions; S.march = u.march; S.acted = u.acted; S.freeAtk = u.freeAtk; S.fm = u.fm; S.sel = u.a; S.mode = null;
+  S.actions = u.actions; S.march = u.march; S.acted = u.acted; S.freeAtk = u.freeAtk; S.fm = u.fm; S.sel = null; S.mode = null;
   log(`Hoàn tác: ${u.n} lính về lại #${u.a + 1}.`); toast('Đã hoàn tác bước đi'); refresh();
 }
 (function(){ const b = document.createElement('button'); b.id = 'undoBtn'; b.innerHTML = '↶<span> Hoàn tác</span>'; b.style.display = 'none'; b.type = 'button'; b.setAttribute('aria-label', 'Hoàn tác'); document.getElementById('thanh').prepend(b); b.onclick = doUndo;
@@ -1797,7 +1797,7 @@ function doMove0(a, b, n){
   if (ruler(a) !== f && ruler(b) !== f){ log('Luật: chỉ được di chuyển khi bạn làm chủ nơi đi hoặc nơi đến (nhiều lính + công trình nhất).'); return false; }
   if (fmv){ S.fm--; } else if (free){ S.march--; } else { spend(); S.march = f === 'cat' ? 1 : 0; }
   S.cl[a].w[f] -= n; S.cl[b].w[f] += n; vMoveWarriors(a, b, f, n); const keepMv = f === 'cat' && !fmv && !S.ai[f] && S.march > 0;
-  log(`${FAC[f].name} chuyển ${n} lính từ #${a + 1} sang #${b + 1}${f === 'cat' ? (free ? ' (bước 2 của Hành quân)' : ' (Hành quân: còn 1 bước)') : ''}.`); S.sel = b; outrage(b, f); after(); if (keepMv && !S.over){ S.mode = 'move'; S.moveN = S.cl[b].w[f]; refresh(); } return true;
+  log(`${FAC[f].name} chuyển ${n} lính từ #${a + 1} sang #${b + 1}${f === 'cat' ? (free ? ' (bước 2 của Hành quân)' : ' (Hành quân: còn 1 bước)') : ''}.`); S.sel = b; outrage(b, f); after(); if (keepMv && !S.over && !(NET.on && NET.fac !== f)) arm('move'); return true;
 }
 function canBuild(f, type, cid){
   const w = noAct('build'); if (w) return w;
@@ -2823,7 +2823,9 @@ function goPath(a, b){
     P.push(q[0] + dz / l * w, GY + .3, q[1] - dx / l * w, q[0] - dz / l * w, GY + .3, q[1] + dx / l * w); U.push(s / 2.5, 0, s / 2.5, 1); if (n){ const t = n * 2; I.push(t - 2, t - 1, t, t, t - 1, t + 1); } n++; });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, goMat.clone()); m.material.map = goTex; m.material.side = THREE.DoubleSide; m.renderOrder = 20; m.visible = false; scene.add(m); return GOP[k] = m;
 }
-const destHi = CL.map(c => { const m = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: glowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, color: 0xd8ff7a, toneMapped: false})); m.scale.setScalar(c.R * 2.62); m.position.set(c.x, GY + .2, c.z); m.renderOrder = 2.4; m.visible = false; scene.add(m); return m; });
+/* khu chọn được: cả mặt đất sáng lên, viền đậm, quầng sáng tỏa ra ngoài */
+const chonTex = cvTex(512, (x, S) => { const h = S / 2, R = h * .81, g = x.createRadialGradient(h, h, R * .97, h, h, h); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.35, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 7); x.arc(h, h, R * .97, 0, 7, true); x.fill(); x.fillStyle = 'rgba(255,255,255,.34)'; x.beginPath(); x.arc(h, h, R, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = S * .017; x.beginPath(); x.arc(h, h, R, 0, 7); x.stroke(); });
+const destHi = CL.map(c => { const m = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: chonTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, color: 0xd8ff7a, toneMapped: false})); m.scale.setScalar(c.R * 2.62); m.position.set(c.x, GY + .2, c.z); m.renderOrder = 2.4; m.visible = false; scene.add(m); return m; });
 /* đi từ a sang b có đúng luật không ('' = được) */
 function moveWhy(a, b){
   const f = S.turn; if (a === null || a < 0 || !ADJ[a].includes(b)) return 'Hai khu này không có đường nối';
@@ -2836,10 +2838,10 @@ function updDest(){
   destHi.forEach(m => m.visible = false); Object.values(GOP).forEach(m => m.visible = false);
   let mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || (NET.on && NET.fac !== S.turn)) return;
-  if (S.armed){ const col = S.armed === 'attack' ? 0xff5a3c : 0xfff0a0; CL.forEach((c, i) => { c.ring.visible = false; c.ring.userData.fill.visible = false; if (!tgtOK(S.armed, i)) return; destHi[i].visible = true; destHi[i].material.color.setHex(col); }); return; }
+  if (S.armed){ const col = S.armed === 'attack' || S.armed === 'strike' ? 0xff3d22 : 0xfff06a; CL.forEach((c, i) => { c.ring.visible = false; c.ring.userData.fill.visible = false; if (!tgtOK(S.armed, i)) return; destHi[i].visible = true; destHi[i].material.color.setHex(col); }); return; }
   if (mode !== 'moveTo' || S.sel === null || S.askBuild) return;
   CL.forEach((c, i) => { c.ring.visible = i === S.sel; c.ring.userData.fill.visible = false; });
-  ADJ[S.sel].forEach(b => { if (moveWhy(S.sel, b)) return; destHi[b].visible = true; destHi[b].material.color.setHex(0xfff0a0); const g = goPath(S.sel, b); if (g) g.visible = true; });
+  ADJ[S.sel].forEach(b => { if (moveWhy(S.sel, b)) return; destHi[b].visible = true; destHi[b].material.color.setHex(0xfff06a); const g = goPath(S.sel, b); if (g) g.visible = true; });
 }
 /* ô trống xây được thì viền sáng, mỗi ô một khung đúng cỡ */
 const oTex = cvTex(256, (x, S) => { const rr = (d, w, st) => { x.lineWidth = w; x.strokeStyle = st; x.beginPath(); x.roundRect(d, d, S - d * 2, S - d * 2, 18); x.stroke(); }; x.fillStyle = 'rgba(255,240,160,.30)'; x.beginPath(); x.roundRect(22, 22, S - 44, S - 44, 18); x.fill(); rr(16, 30, 'rgba(255,232,130,.38)'); rr(20, 13, '#fff6c8'); });
@@ -3163,6 +3165,8 @@ function tgtOK(k, i){
     if (k === 'revolt') return !canRevolt(i);
     if (k === 'organize') return !canOrganize(i);
     if (k === 'attack') return FACS.some(e => e !== f && canAttack(i, e));
+    if (k === 'aid') return i === S.vag.at && FOES('vag').some(e => here(i, e) && !canAid(e));
+    if (k === 'strike') return i === S.vag.at && FOES('vag').some(e => here(i, e) && !canStrike(e));
     if (k === 'build:roost') return !canBuild(f, 'roost', i);
     if (k === 'move') return canGo(i);
     if (k === 'eff:Thu Thuế') return !effWhy(f, 'Thu Thuế') && S.cl[i].w[f] > 0;
@@ -3209,11 +3213,10 @@ function dockPress(k, needSel){
   if (!myTurn()) return; const f = S.turn;
   if (S.armed === k){ S.armed = null; refresh(); return; }
   S.armed = null;
-  if (f === 'vag'){ if (k === 'move'){ if (S.mode === 'move') dropMove(); else pickUp(S.vag.at); return; } if (S.vag.at >= 0 && !/^(craft|repair|forest|dominance|takedom|eff:)/.test(k)) selectAt(S.vag.at); doAt(k); return; }
+  if (f === 'vag' && !PFX.includes(k)){ if (k === 'move'){ if (S.mode === 'move') dropMove(); else pickUp(S.vag.at); return; } if (S.vag.at >= 0 && !/^(craft|repair|forest|dominance|takedom|eff:)/.test(k)) selectAt(S.vag.at); doAt(k); return; }
   if (!needSel){ doAt(k); return; }
-  if (k === 'move'){ if (S.mode === 'move') dropMove(); else if (S.sel !== null && canGo(S.sel)) pickUp(S.sel); else arm(k); return; }
-  if (S.sel !== null && tgtOK(k, S.sel)){ dropMove(); doAt(k); return; }
-  arm(k);
+  if (k === 'move' && S.mode === 'move'){ dropMove(); return; }
+  arm(k);                                                             // luôn sáng mọi khu dùng được để người chơi tự chọn, không lấy sẵn khu vừa chọn trước đó
 }
 /* mặt nút: hình có sẵn đế tròn thì phủ kín nút, hình rời thì đặt giữa đế; 'la:' là tranh của lá bài đang dùng */
 const ONUT = ik => ik.startsWith('la:') ? `<span class="o la"><img src="${CARDIMGN[ik.slice(3).replace('!', '')] || ''}" alt=""></span>` : `<span class="o${/^(rest|explore|aid|quest|strike|repair|mobilize|roost|dominance|takedom)$/.test(ik) ? ' tr' : ''}">${dkI(ik)}</span>`;
@@ -3254,6 +3257,7 @@ function dockUpd(){
   const skip = /^(catboard|birdboard|woodboard|vagboard|end|plus|minus|camA|camB|new)$/;
   const seen = new Set();
   if (S.armed && S.armedAt !== f + ph) S.armed = null;
+  if (S.armed && human && !usable(S.armed, 1)) S.armed = null;           // không còn khu nào làm được việc này thì thôi chọn
   if (S.armed && S.sel !== null && human){ const k = S.armed; S.armed = null; setTimeout(() => doAt(k), 0); }
   if (!human) closeChoose();
   const DKSPEC = {
@@ -3289,7 +3293,7 @@ function dockUpd(){
   else if (/^Đánh phe/.test(hd) && !S.ai[f]){ dau = 'Chiến đấu'; hint = 'Chọn đối thủ'; }
   else if ((S.pick || S.pend) && !S.ai[f] && !S.busy) hint = S.pick ? S.pick.prompt : 'Hãy chọn trong hộp thoại';
   else if (!human) hint = S.busy && !S.ai[f] ? 'Đang diễn ra' : tenNg(f) + ' đang đi';
-  else if (S.armed){ dau = VIEC[S.armed] || 'Chọn khu'; hint = {move: 'Chọn khu vực xuất phát', attack: 'Chọn khu có đối thủ', build: 'Chọn ô đất hợp lệ', 'build:roost': 'Chọn ô đất hợp lệ', recruit: 'Chọn khu có nơi tuyển quân', 'eff:Thu Thuế': 'Chọn khu để bỏ 1 quân'}[S.armed] || 'Chọn khu đang sáng'; }
+  else if (S.armed){ dau = VIEC[S.armed] || 'Chọn khu'; hint = {move: 'Chọn khu xuất phát', attack: 'Chọn khu có đối thủ', build: 'Chọn ô đất hợp lệ', 'build:roost': 'Chọn ô đất hợp lệ', recruit: 'Chọn khu có nơi tuyển quân', 'eff:Thu Thuế': 'Chọn khu để bỏ 1 quân'}[S.armed] || 'Chọn khu đang sáng'; }
   else if (S.mode === 'move'){ dau = f === 'vag' && ph === 'morning' ? 'Trượt' : 'Di chuyển'; hint = 'Chọn điểm đến'; }
   else if (f === 'cat' && ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo nếu muốn' : 'Bấm Bắt đầu';
   else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? 'Thêm 1 hoặc 2 lá vào Sắc Lệnh' : 'Sắc Lệnh đã đủ, bấm Xác nhận';
@@ -3626,7 +3630,7 @@ renderer.setAnimationLoop(() => {
   }
   if (doMood) updateMoods();
   { const AP = allPawns(), xa = window.__q && __q.lv > 1 ? camera.position.distanceTo(controls.target) > FIT.d * .72 : false; deStep(AP); if (!LITE) AP.forEach(p => setLod(p.userData, xa));
-    BAN.step(pulse); goTex.offset.x = -(pulse * .9) % 1; const a = .72 + Math.sin(pulse * 4) * .2; destHi.forEach(m => { m.material.opacity = a; }); Object.values(GOP).forEach(m => { if (m.visible) m.material.opacity = .95; }); }
+    BAN.step(pulse); goTex.offset.x = -(pulse * .9) % 1; const a = .93 + Math.sin(pulse * 2.4) * .06; destHi.forEach(m => { m.material.opacity = a; }); Object.values(GOP).forEach(m => { if (m.visible) m.material.opacity = .95; }); }
   controls.update();
   /* kéo bàn: càng kéo gần càng được đi xa, thu hết cỡ thì bàn về giữa */
   { const t = controls.target, fd = fitDist(), L = camera.position.distanceTo(t), f = Math.max(0, Math.min(1, (fd * 1.02 - L) / (fd * .62))), cx = Math.max(FIT.tg.x - 2 - 56 * f, Math.min(FIT.tg.x + 2 + 56 * f, t.x)), cz = Math.max(FIT.tg.z - 2 - 44 * f, Math.min(FIT.tg.z + 2 + 44 * f, t.z));
