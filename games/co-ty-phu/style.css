@@ -673,3 +673,8 @@ body:has(.ov.on) #tpview{visibility:hidden}
 
 /* ô Khí Vận: rương kho báu giống lá bài */
 :root:root:root .c.k-chest .cx img.cxi{width:56px;height:54px;margin:-6px 0 -3px;object-fit:contain}
+
+/* ---- ô tô chạy trên đường (xe.js) ---- */
+.xel{position:absolute;overflow:hidden;pointer-events:none;contain:strict}
+.xel i{position:absolute;left:0;top:0;width:150px;height:130px;background-size:2700px 520px;will-change:transform}
+.xel img{position:absolute;z-index:3}

@@ -202,7 +202,7 @@ const TPUI=(()=>{
   }
   function featured(S,ME,esc){ const i=sel>=0?sel:S.pos[S.turn], b=mbtns(S,ME,i); return `<div class="fh">${sel>=0?'Thẻ đất đang xem':'Quân đang đứng ở'}</div>${deed(S,i,esc)}${b.length?`<div class="row c">${b.join('')}</div>`:''}`; }
   /* ---- vẽ ---- */
-  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="bd" id="bd"><img class="bg" src="assets/pho/${(Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'}.webp?v=21" alt="" draggable="false"><div class="iso"><div id="cells"></div></div><div class="upl"><div id="own"></div><div id="tkl"></div><div class="dice" id="dice"></div></div></div><div class="mid" id="mid"><div class="tvact" id="tvact"></div><div id="cardp"></div></div><div class="hud" id="hud"></div><div class="dock" id="dock"><div class="tvc" id="tvc"></div><div class="bar" id="bar"></div></div></div><div class="ov" id="ov"></div>`; }
+  function build(){ root.innerHTML=`<div class="stage" id="stage"><div class="bd" id="bd"><img class="bg" src="assets/pho/${(Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'}.webp?v=22" alt="" draggable="false"><div class="iso"><div id="cells"></div></div><div class="upl"><div id="own"></div><div id="tkl"></div><div class="dice" id="dice"></div></div></div><div class="mid" id="mid"><div class="tvact" id="tvact"></div><div id="cardp"></div></div><div class="hud" id="hud"></div><div class="dock" id="dock"><div class="tvc" id="tvc"></div><div class="bar" id="bar"></div></div></div><div class="ov" id="ov"></div>`; }
   let curBw=600, ASP=1.2;
   function msgBtn(){ const top=document.querySelector('.tb-top'); if(!top) return; let b=document.getElementById('tp-msg');
     if(!b){ b=document.createElement('button'); b.className='tbtn'; b.id='tp-msg'; b.title='Tin nhắn'; b.setAttribute('aria-label','Tin nhắn');
@@ -220,7 +220,7 @@ const TPUI=(()=>{
     { const g=cellGeo(0), ix=g.x-g.w/2, iz=g.z-g.d/2; window.__lawn=YW?[...PJ(-ix,-iz),...PJ(ix,iz)]:null; }
     const iso=bd.querySelector('.iso'); if(YW){ const a0=K3/100; iso.style.transform=`matrix(${a0},0,0,${(a0*SE).toFixed(6)},${(1280-K3*TU/2).toFixed(1)},${(cyT-K3*SE*TU/2).toFixed(1)})`; } else iso.style.transform=`matrix(${a.toFixed(6)},${(a*SE).toFixed(6)},${(-a).toFixed(6)},${(a*SE).toFixed(6)},1280,${(cyT-halfH).toFixed(1)})`;
     const g=bd.querySelector('img.bg'), bb=P.bgBox; g.style.cssText=`inset:auto;left:${bb[0]}px;top:${bb[1]}px;width:${bb[2]}px;height:${bb[3]}px`;
-    g.src='assets/pho/'+((m==='pc')?((Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'):P.bg)+'.webp?v=21';
+    g.src='assets/pho/'+((m==='pc')?((Math.max(screen.width,screen.height)*(devicePixelRatio||1)<1700)?'ban-m':'ban'):P.bg)+'.webp?v=22'; if(window.TPXE) try{ TPXE.dat(bd,P); }catch(e){ console.warn('xe',e); }
     const k=1.125, ia=1/(2*a), ic=1/(2*a*SE); $('#dice').style.top=cyT+'px'; if(YW) $('#cells').style.setProperty('--cm',`matrix(${k},0,0,${(k/SE).toFixed(4)},0,0)`); else $('#cells').style.setProperty('--cm',`matrix(${(k*ia).toFixed(4)},${(-k*ia).toFixed(4)},${(k*ic).toFixed(4)},${(k*ic).toFixed(4)},0,0)`);
     try{ if(window.CHARS&&CHARS.setProj) CHARS.setProj({el:P.el,H:P.H,cy:P.cy,yaw:YW?0:45}); }catch(e){}
     return true; }

@@ -44,6 +44,9 @@ test('lá Cơ Hội "Tiến thẳng tới…": quân dừng ở ô Cơ Hội l�
 
 test('ô Vào tù: quân tới ô Vào tù rồi mới bị đưa vào nhà tù', async ({ page }) => {
   await vaoVan(page); const g = await di(page, 23, 30, { chu: false, cuoi: 10 }); expect(g.buoc.map(x => x.o)).toContain(30); expect(g.buoc.at(-1).o).toBe(10); expect(g.that).toEqual([1000, 1000]); expect(page.loi).toEqual([]); });
+test('ô tô chạy trên đường: có xe, đang di chuyển, không chặn chạm, không làm trang cuộn', async ({ page }) => {
+  await vaoVan(page); const vt = () => page.evaluate(() => [...document.querySelectorAll('.xel i')].map(e => e.style.transform)); const a = await vt(); expect(a.length).toBeGreaterThan(3); await ngu(1500); const b = await vt(); expect(b.length).toBe(a.length); expect(b).not.toEqual(a);
+  const r = await page.evaluate(() => ({ cham: getComputedStyle(document.querySelector('.xel')).pointerEvents, ngang: document.documentElement.scrollWidth > innerWidth + 1, doc: document.documentElement.scrollHeight > innerHeight + 1 })); expect(r).toEqual({ cham: 'none', ngang: false, doc: false }); expect(page.loi).toEqual([]); });
 });
 
 test('ô Khí Vận trên bàn dùng hình rương giống lá bài, hình tải được', async ({ page }) => {

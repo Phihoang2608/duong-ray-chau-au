@@ -9,3 +9,5 @@ Cách dựng lại:
 
 Phép chiếu (phải khớp với `ui.js`): góc nhìn 36 độ, 96 px mỗi ô, tâm bàn ở (1280, 830) trong ảnh 2560x1600.
 `scene.js`: `buildBoard` (bàn + công viên), `buildTown` (phố cổ, sông hoa đăng), `buildHome` (đèn lồng chủ đất, nhà 1–4 tầng, khách sạn).
+
+Ô tô chạy (`games/co-ty-phu/xe.js`): nền dựng với `"models":true,"noCar":1` nên không có xe; bộ hình xe `assets/pho/xe-<36|60|70>.webp` dựng bằng `renderCars` (w 150, h 130, ax 75, ay 74, k 108, `dir:[[3.14159,1.5708],[-1.5708,0]]`, đặt biến môi trường ELEV/YAW theo góc máy); `den-*.webp` là cột đèn trước ngã tư nằm trên xe.
