@@ -62,6 +62,16 @@ def main():
         h.write(s2)
     v = int(re.search(r'const V = (\d+)', s).group(1))
 
+    # Bạn đang ở web chính mời chơi thì link mời là 1vanbgvn.com: ở bản phụ phải mở đúng phòng đó ngay tại địa chỉ phụ
+    p = os.path.join(ra, 'core', 'account.js')
+    with open(p, encoding='utf-8', newline='') as h:
+        s = h.read()
+    s2 = s.replace('P.go=u=>{ if(!u) return;', "P.go=u=>{ if(!u) return; u=String(u).replace(/^https?:\\/\\/(www\\.)?1vanbgvn\\.com\\//i,location.origin+'" + duong + "');", 1)
+    if s2 == s:
+        print('::warning::core/account.js đã đổi P.go, link mời từ web chính sẽ không tự đổi sang địa chỉ phụ')
+    with open(p, 'w', encoding='utf-8', newline='') as h:
+        h.write(s2)
+
     with open(os.path.join(ra, 'ban-phu.json'), 'w', encoding='utf-8') as h:
         json.dump({'v': v, 'ma': sha, 'luc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, h)
 
