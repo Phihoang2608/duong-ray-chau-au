@@ -2982,7 +2982,7 @@ const baiD = c => { const d = CARDS[cardKey(c)], s = csuit(c); return d || {s, k
 const giaI = d => d.c.map(x => x === 'any' ? '<i class="hoi">?</i>' : sI(x)).join('');
 const dinh = t => t.replace(/Ban (ngày|đêm)|([+]?\d) (sát|điểm|quân|bài|lượt|trận|người|khu|góc)|Phục kích|chi phí/g, x => x.replace(/ /g, '\u00a0'));   // giữ cụm chữ trên một dòng
 const gonB = d => { const v = SUITVN[d.s]; return d.it ? `<span class="ldo">${itI(d.it)}<b>+${d.vp} điểm</b></span>` : d.k === 'amb' ? `Phòng thủ ${d.s === 'bird' ? 'mọi khu' : 'khu ' + v}: gây 2 sát thương` : d.k === 'dom' ? (d.s === 'bird' ? 'Giữ 2 góc đối diện là thắng' : `Giữ 3 khu ${v} là thắng`) : d.k === 'once' ? `Loại mọi quân địch ở khu ${v}` : GON[d.n] || (d.s === 'bird' ? 'Dùng thay mọi loài' : `Trả chi phí khu ${v}`); };
-const laBai = c => { const d = baiD(c); return `<span class="labai s-${d.s}${d.k === 'dom' ? ' dom' : ''}"><span class="lh">${sI(d.s)}<b${tenBai(c).length > 13 ? ' class="dai"' : ''}>${tenBai(c)}</b></span><span class="lt"><img src="${d.k === 'dom' ? `img/tranh-dom-${d.s}.webp` : cardImg(c)}" alt="">${d.c.length ? `<span class="lg">${giaI(d)}</span>` : ''}</span><span class="lc${!d.it && gonB(d).length > 30 ? ' dai' : ''}">${d.it ? gonB(d) : dinh(gonB(d))}</span></span>`; };
+const laBai = c => { const d = baiD(c); return `<span class="labai s-${d.s}${d.k === 'dom' ? ' dom' : ''}"><span class="lh">${sI(d.s)}<b${bacBiet(c) ? ' class="hoa"' : ''}>${bacBiet(c) ? tenBai(c).replace(/ (\S+)$/, '<br>$1') : tenBai(c)}</b></span><span class="lt"><img src="${d.k === 'dom' ? `img/tranh-dom-${d.s}.webp` : cardImg(c)}" alt="">${d.c.length ? `<span class="lg">${giaI(d)}</span>` : ''}</span><span class="lc${!d.it && gonB(d).length > 30 ? ' dai' : ''}">${d.it ? gonB(d) : dinh(gonB(d))}</span></span>`; };
 function zoomCard(c){
   let z = document.getElementById('cardZoom'); if (!z){ z = document.createElement('div'); z.id = 'cardZoom'; document.body.appendChild(z); z.addEventListener('click', () => z.classList.remove('on')); }
   const d = baiD(c); z.innerHTML = `<div class="czc">${laBai(c)}<div class="ctt"><button type="button" class="hx" title="Đóng">✕</button><b>${tenBai(c)}</b><em>${LOAIB[d.k] || 'Bài thường'}</em><p>${d.t}</p>${d.c.length ? `<div class="cgi">Cần chế tạo ở khu ${giaI(d)}</div>` : ''}</div></div>`; z.classList.add('on');
@@ -2997,7 +2997,8 @@ function handHTML(){
 }
 function tabUpd(){}
 document.getElementById('top').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; e.stopImmediatePropagation(); const [f, i] = b.dataset.tc.split(':'), c = S.tab[f][+i]; if (c !== undefined) zoomCard(c); }, true);
-const tenBai = c => ckind(c) || CNAME(c) ? cname(c) : 'Lá ' + SUITVN[c];
+const bacBiet = c => ['amb', 'dom'].includes(ckind(c));                                       // Phục kích, Thống trị: tên in hoa cho dễ nhận; lá khác viết thường
+const tenBai = c => { const t = ckind(c) || CNAME(c) ? cname(c) : 'Lá ' + SUITVN[c]; return bacBiet(c) ? t.toUpperCase() : t[0] + t.slice(1).toLowerCase(); };
 function handHTML0(){
   const f = viewF(); const el = document.getElementById('hand'); if (!f){ el.style.display = 'none'; return; }
   const H = S.hand[f], p = S.pick && S.pick.f === f ? S.pick : null; el.style.display = 'flex';
