@@ -77,8 +77,8 @@ def khung(p):
                 t0+=L*9
             ong(mat('#c9a873',.95,var=.3),P+[P[0]],[.068]*(len(P)+1),7)
         for x,y,sx,sy in GOCS:
-            box(sat(),(x+sx*.2,y+sy*.2,.56),(.98,.98,.16),(0,0,0),.1); cyl(sat(),(x,y,.6),.62,.6,.16,n=36)
-            for dx,dy in ((.52,.52),(.52,-.12),(-.12,.52)): ball(thep(),(x+sx*dx*.95,y+sy*dy*.95,.67),.075,(1,1,.6))
+            cyl(sat(),(x,y,.6),.66,.63,.18,n=48,bev=.03)
+            for k in range(8): ball(thep(),(x+math.cos(k*math.pi/4+.39)*.53,y+math.sin(k*math.pi/4+.39)*.53,.7),.055,(1,1,.6))
             cyl(vang(),(x-sx*.04,y-sy*.04,.74),.42,.42,.13,n=40,bev=.04); cyl(mat('#d7952b',.45,.6),(x-sx*.04,y-sy*.04,.81),.32,.32,.05,n=40,bev=.01); box(vang(),(x-sx*.04,y-sy*.04,.85),(.2,.2,.07),(0,0,math.pi/4),.03)
 def canh(p):
     dat={'cat':'#8fb350','bird':'#9ac25a','wood':'#6fa544','vag':'#6f8a62'}[p]; pl=luoi(mat(dat,1,var=.5),[(-60,-14,0),(60,-14,0),(60,70,0),(-60,70,0)],[(0,1,2,3)])
