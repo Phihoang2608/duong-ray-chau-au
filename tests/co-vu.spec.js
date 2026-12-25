@@ -4,19 +4,24 @@ const tin = p => p.locator('#pbg-cv');
 const san = p => expect.poll(() => p.evaluate(() => !!(window.PBG && PBG.coVu)), { timeout: 20000 }).toBe(true);
 /* ván giả đưa vào đúng cửa mà bàn chơi thật dùng: PBG.onState */
 const van = (p, pts, them = {}) => p.evaluate(([pts, them]) => PBG.onState({ id: 'da-quy', title: 'Thương Nhân Đá Quý', code: null, link: null, mode: 'local', ME: 0, S: Object.assign({ phase: 'play', winner: -1, seats: pts.map((x, i) => ({ name: i ? 'Ma Kết' : 'Phi Thu', bot: !!i })), P: pts.map(x => ({ pts: x })) }, them) }), [pts, them]);
-const deLen = p => p.evaluate(() => { const c = document.getElementById('pbg-cv'); if (!c) return ['không có tin']; const a = c.getBoundingClientRect(), ra = [];
+const DE = () => { const c = document.getElementById('pbg-cv'); if (!c) return ['không có tin']; const a = c.getBoundingClientRect(), ra = [];
   if (a.left < 0 || a.right > innerWidth) ra.push('tràn màn hình');
   document.querySelectorAll('.tb-top>*:not(#dq-nav),#dq-nav>*,#nv-ord>*').forEach(e => { if (e.id === 'nv-ord' || e.id === 'tb-dd') return; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (s.visibility === 'hidden' || s.display === 'none' || r.width < 2) return;
     let x = r.right; if (!e.children.length && e.textContent) { const g = document.createRange(); g.selectNodeContents(e); x = Math.min(x, g.getBoundingClientRect().right); }
     if (Math.min(a.right, x) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1) ra.push(e.id || e.tagName + '.' + e.className); });
-  const b = document.querySelector('.tb-top').getBoundingClientRect(); if (a.bottom > b.bottom + 1) ra.push('thò xuống bàn chơi'); return ra; });
+  const b = document.querySelector('.tb-top').getBoundingClientRect(); if (a.bottom > b.bottom + 1) ra.push('thò xuống bàn chơi'); return ra; };
+const deLen = p => p.evaluate(DE);
+const CAO = () => [document.querySelector('.tb-top').getBoundingClientRect().height, document.querySelector('#tb-game').getBoundingClientRect().top].map(Math.round).join();
+/* máy thử chậm: gọi từ ngoài vào mất cả giây, tin chỉ hiện 4 giây. Nên đo NGAY TRONG TRANG, mỗi lần tin hiện ra */
+const canhTin = p => p.evaluate(([de, cao]) => { const D = eval('(' + de + ')'), H = eval('(' + cao + ')'); window.__do = []; new MutationObserver(() => { const c = document.getElementById('pbg-cv'); if (!c || c.__do) return; c.__do = 1; requestAnimationFrame(() => { if (c.isConnected) window.__do.push({ de: D(), cao: H(), chu: c.textContent }); }); }).observe(document.body, { childList: true }); }, [DE.toString(), CAO.toString()]);
 
 for (const g of ['da-quy', 'co-ty-phu', 'ganh-xiec', 'lat-7']) test('đầu ván ' + g + ': tin hiện gọn trên thanh, không đè, thanh không đổi cỡ, tự mất và trả lại tên trò', async ({ page }) => {
-  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b);
-  await page.waitForSelector('body.ingame'); const cao = () => page.evaluate(() => { const r = document.querySelector('.tb-top').getBoundingClientRect(), k = document.querySelector('#tb-game').getBoundingClientRect(); return [r.height, k.top].map(Math.round).join(); });
-  /* Cờ Tỷ Phú: đang chọn nhân vật thì tin chờ, chọn xong mới hiện (máy nhanh thì tin hiện trước bảng chọn) */ for (let i = 0; i < 80 && !(await tin(page).count()); i++) { const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
-  /* tin nhường chỗ khi có thông báo khác rồi hiện lại: đo ngay trong lúc tin đang có mặt, có lỗi nào là đỏ luôn */ let kq = ['không có tin'], a = ''; for (let i = 0; i < 100 && kq[0] === 'không có tin'; i++) { a = await cao(); kq = await deLen(page); if (kq[0] === 'không có tin') await ngu(250); } expect(kq).toEqual([]);
-  await expect(tin(page)).toHaveCount(0, { timeout: 8000 }); expect(await cao()).toBe(a); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
+  if (g === 'co-ty-phu') test.setTimeout(300_000); /* vẽ 3D, máy thử không có card đồ họa nên rất chậm (overlay-blocking cũng vậy) */
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await canhTin(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); let kq = [];
+  /* Cờ Tỷ Phú: đang chọn nhân vật thì tin chờ, chọn xong mới hiện (máy nhanh thì tin hiện trước bảng chọn) */
+  for (const het = Date.now() + (g === 'co-ty-phu' ? 150_000 : 40_000); Date.now() < het;) { kq = await page.evaluate(() => window.__do); if (kq.length) break; const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
+  expect(kq.length, 'có tin đầu ván').toBeGreaterThan(0); for (const k of kq) expect(k.de, k.chu).toEqual([]);
+  await expect(tin(page)).toHaveCount(0, { timeout: 30000 }); expect(await page.evaluate(CAO)).toBe(kq[0].cao); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
 
 test('giữa ván: sắp thắng thì báo đúng số điểm; tin cách nhau, không dồn', async ({ page }) => {
   const tk = await taoTK(); await dangNhap(page, tk); await san(page); await donBang(page); await van(page, [0, 0]); await page.evaluate(() => { PBG.coVu._van().giuaLuc = 0; }); await van(page, [13, 3]);
