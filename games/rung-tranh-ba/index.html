@@ -747,6 +747,7 @@ function litUnit(mat, hex, sang = .20, net = 1.12){
   mat.onBeforeCompile = s => { s.uniforms.uRim = RIM; s.uniforms.uRimC = {value: c};
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim; uniform vec3 uRimC;').replace('#include <map_fragment>', `#include <map_fragment>\n{ vec3 q = pow(diffuseColor.rgb, vec3(.86)); float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, 1.14); diffuseColor.rgb = clamp((q - .18) * ${net.toFixed(2)} + ${sang.toFixed(3)}, 0., 1.); }`)
       .replace('#include <opaque_fragment>', 'float rm = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); outgoingLight += uRimC * rm * uRim * (.35 + .65 * max(normal.y, 0.));\n#include <opaque_fragment>'); };
+  mat.customProgramCacheKey = () => 'lit' + net + sang;                 // mỗi phe một mức sáng riêng, không dùng lẫn của nhau
   return mat;
 }
 async function loadGlb(name, rim){
@@ -756,7 +757,7 @@ async function loadGlb(name, rim){
   { const T = hi.skeleton.bones.map(b => b.name); DG.tachDinh(hi.geometry, T); if (lo) DG.tachDinh(lo.geometry, T); } r.hi = hi.geometry; r.hiM = hi.material; r.lo = lo ? lo.geometry : hi.geometry; r.loM = lo ? litUnit(lo.material, rim, ...nen) : hi.material; if (lo) lo.removeFromParent(); return r;
 }
 const _lg = (name, rim, set) => loadGlb(name, rim).then(set).catch(e => console.warn(name, e));
-async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); }
+async function loadSkins(){ await Promise.all([_lg('cat', 0xffc27a, r => { CATSKIN = r; }), _lg('bird', 0x8fc4ff, r => { BIRDSKIN = r; }), _lg('fox', 0xc8f08a, r => { FOXSKIN = r; }), _lg('vag', 0xe4e0f4, r => { VAGSKIN = r; })]); ['cat', 'bird', 'wood', 'vag'].forEach(f => { new Image().src = `do-choi/mat-${f}-1.webp`; }); }
 
 /* mắt mèo: lòng trắng + mống mắt + đồng tử + điểm sáng + mí mắt, gắn vào xương đầu */
 const EYE = {};
@@ -823,7 +824,7 @@ function matKho(fac, m, sm){
   m.updateMatrixWorld(true); sm.skeleton.update(); inv.copy(m.matrixWorld).invert().multiply(sm.matrixWorld);
   for (let i = 0; i < n; i++){ sm.getVertexPosition(i, v); v.applyMatrix4(inv); uv[i * 2] = (v.x - cx + h) / (2 * h); uv[i * 2 + 1] = (cy + h - v.y) / (2 * h); Z[i] = v.z; }
   const id = g.index ? g.index.array : null, N = id ? id.length : n, out = []; let zM = -9; for (let i = 0; i < n; i++) if (uv[i * 2] > .1 && uv[i * 2] < .9 && uv[i * 2 + 1] > .25 && uv[i * 2 + 1] < .7) zM = Math.max(zM, Z[i]);
-  for (let t = 0; t < N; t += 3){ const q = [0, 1, 2].map(k => id ? id[t + k] : t + k), U = q.map(i => uv[i * 2]), V = q.map(i => uv[i * 2 + 1]); if (Math.max(...U) < .06 || Math.min(...U) > .94 || Math.max(...V) < .2 || Math.min(...V) > .74 || Math.max(...q.map(i => Z[i])) < zM - .42) continue; if ((U[1] - U[0]) * (V[2] - V[0]) - (V[1] - V[0]) * (U[2] - U[0]) >= 0) continue; out.push(...q); }
+  for (let t = 0; t < N; t += 3){ const q = [0, 1, 2].map(k => id ? id[t + k] : t + k), U = q.map(i => uv[i * 2]), V = q.map(i => uv[i * 2 + 1]); if (Math.max(...U) < .06 || Math.min(...U) > .94 || Math.max(...V) < .2 || Math.min(...V) > .74 || Math.max(...q.map(i => Z[i])) < zM - .42) continue; const W = q.map(i => Z[i] / (2 * h)), a = [U[1] - U[0], V[0] - V[1], W[1] - W[0]], b = [U[2] - U[0], V[0] - V[2], W[2] - W[0]], nx = a[1] * b[2] - a[2] * b[1], ny = a[2] * b[0] - a[0] * b[2], nz = a[0] * b[1] - a[1] * b[0]; if (nz < -.45 * Math.hypot(nx, ny, nz)) continue; out.push(...q); }
   const geo = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) if (g.attributes[k]) geo.setAttribute(k, g.attributes[k]); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(out); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 99);
   const goc = Array.isArray(sm.material) ? sm.material[0] : sm.material, M = {}, tex = new THREE.TextureLoader().load(`do-choi/mat-${fac}-1.webp`, () => { for (const k in M) M[k].map.needsUpdate = true; K.ok = true; }), K = {geo: null, M, ok: false};
   BCAM.forEach((k, i) => { const t = i ? tex.clone() : tex; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(.5, .5); t.offset.set(i % 2 * .5, (i >> 1) * .5); const x = goc.clone(); x.map = t; x.transparent = true; x.depthWrite = false; x.polygonOffset = true; x.polygonOffsetFactor = -1; x.polygonOffsetUnits = -2; x.onBeforeCompile = goc.onBeforeCompile; x.customProgramCacheKey = () => 'mat' + goc.customProgramCacheKey(); M[k] = x; });
