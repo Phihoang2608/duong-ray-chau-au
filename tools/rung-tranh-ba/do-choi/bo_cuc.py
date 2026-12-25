@@ -15,3 +15,6 @@ def g(x,y): return ((x-50),(28-y)/SE)
 LAY={1:[(0,3.83)],2:[(-2.75,3.33),(2.75,3.33)],3:[(-4.25,2.08),(0,4.75),(4.25,2.08)]}
 def sign(i):
     x,y=S[i][:2]; return {0:(x+7.9,y-3.2),7:(x-7.9,y-2.0),2:(x-7.9,y-2.4),11:(x-6.5,y-4.5)}.get(i,(x-7.9,y-2.2))
+# chỗ cắm biển thật: dời bốn biển (khu 3, 5, 8, 9) khỏi đường mòn, chỗ đứng của Lang Thang và công trình; rừng vẫn rải theo sign() cũ nên cây cối giữ nguyên
+DOI={3:(41.5,27.7),5:(22.0,40.1),8:(64.5,53.7),9:(74.3,47.2)}
+def bien(i): return DOI.get(i,sign(i))
