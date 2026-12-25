@@ -73,6 +73,18 @@
    "oval": true,
    "note": ""
   },
+  "bon-mau": {
+   "title": "Bốn Màu",
+   "frame": "table",
+   "players": [
+    2,
+    8
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "ca-ngua": {
    "title": "Cờ Cá Ngựa",
    "frame": "table",
