@@ -19,7 +19,7 @@
     return '<div class="nsec">Trò chơi</div>'+l.map(x=>{ const T=x.g?'a':'div';
       return '<'+T+' class="ni nw'+(x.at>s?' new':'')+'"'+(x.g?' href="'+esc(ROOT+'games/'+x.g+'/')+'"':'')+'><img class="nth" src="'+esc(ROOT+(x.g?'games/'+x.g+'/assets/thumb.jpg':'pwa/icon-192.png'))+'" alt="" width="44" height="44" decoding="async"><div class="nt"><b>'+esc(x.t)+'</b>'+(x.b?'<span class="nm">'+esc(x.b)+'</span>':'')+'<small><i class="k-'+x.k+'">'+TAG[x.k]+'</i> · '+ago(x.at)+'</small></div>'+(x.g?'<span class="pbg-b g">Chơi</span>':'')+'</'+T+'>'; }).join(''); }
   const mark=k=>{ const l=list(); if(l.length) ls.set(k,Math.max(ls.get(k),l[0].at)); };
-  const upd=()=>{ try{ P.bellUpd&&P.bellUpd(); }catch(e){} };
+  const upd=()=>{ try{ (P.notesRedraw||P.bellUpd)(); }catch(e){} };
   function load(){ if(tr) return; tr=true; fetch(ROOT+'tin-tuc.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j) raw=parse(j); upd(); }).catch(()=>{}).then(()=>{ tr=false; }); }
   P.news={ list, unread, html, seen:()=>mark('pbg-news-seen'), clear:()=>{ mark('pbg-news-seen'); mark('pbg-news-clr'); }, load, _parse:parse };
   let last=Date.now(); load();

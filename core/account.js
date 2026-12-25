@@ -441,12 +441,15 @@
   function nKey(e){ if(nOpen&&e.key==='Escape') closeNotes(); }
   function nResize(){ const el=document.getElementById('pbg-notes'); if(nOpen&&el) nPlace(el); }
   function openNotes(){ let el=document.getElementById('pbg-notes'); if(!el){ el=document.createElement('div'); el.id='pbg-notes'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Thông báo'); document.body.appendChild(el); el.onclick=e=>e.stopPropagation(); }
-    if(nOpen) return closeNotes(); nPlace(el);
+    if(nOpen) return closeNotes(); nPlace(el); newsLoad();
     P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; P.news&&P.news.seen(); bellUpd(); nY=scrollY;
     document.addEventListener('pointerdown',nOut,true); addEventListener('scroll',nScroll,{passive:true}); document.addEventListener('keydown',nKey); addEventListener('resize',nResize); }
   function closeNotes(){ const el=document.getElementById('pbg-notes'); if(el) el.classList.remove('open'); nOpen=false;
     document.removeEventListener('pointerdown',nOut,true); removeEventListener('scroll',nScroll); document.removeEventListener('keydown',nKey); removeEventListener('resize',nResize); }
   P.openNotes=openNotes;
+  /* tin về trò chơi (core/news.js): nạp sau khi trang đã mở xong cho nhẹ; bấm chuông sớm thì nạp ngay */
+  let newsP=null; function newsLoad(){ if(!newsP) newsP=load(BASE+'news.js?v=1').catch(()=>{ newsP=null; }); }
+  P.notesRedraw=()=>{ if(nOpen){ drawNotes(); P.news&&P.news.seen(); } bellUpd(); };
   P.toast=toast;
   function avHTML(a,cls){ const u=PBGav(a); return `<span class="pbg-av ${cls||''}">${u?`<img src="${esc(u)}" alt="">`:esc(a||'👤')}</span>`; }
 
@@ -912,7 +915,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); if(document.getElementById('topBellBtn')) load(BASE+'news.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
