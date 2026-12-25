@@ -1206,7 +1206,7 @@ function newGame(corner){
   const ord = FACS.filter(f => ACTIVE[f]);
   S = {
     order: ord, turn: ord[0], actions: 3, maxAct: 3, round: 1, win: 30, march: 0, recruited: false,
-    vp: new Proxy({cat: 0, bird: 0, wood: 0, vag: 0}, {set: (t, k, v) => { if (S && S.dom && S.dom[k]) return true; t[k] = v; return true; }}), wd: CL.map(() => 0), res: {cat: 0, bird: 0, wood: 0, vag: 0}, supp: {fox: 0, rabbit: 0, mouse: 0, bird: 0}, off: 0,
+    vp: new Proxy({cat: 0, bird: 0, wood: 0, vag: 0}, {set: (t, k, v) => { if (S && S.dom && S.dom[k]) return true; t[k] = v; return true; }}), wd: CL.map(() => 0), res: {cat: 0, bird: 0, wood: 0, vag: 0}, supp: {fox: 0, rabbit: 0, mouse: 0, bird: 0}, suppC: [], off: 0,
     sup: {cat: {w: 25, sawmill: 6, workshop: 6, recruiter: 6}, bird: {w: 20, roost: 7}, wood: {w: 10, sym: 10, base_fox: 1, base_rabbit: 1, base_mouse: 1}, vag: {}},
     cl: CL.map(c => ({w: {cat: 0, bird: 0, wood: 0}, slots: Array(c.slots).fill(null), keep: false, sym: false, quest: false, looted: false})),
     vag: {ch: Math.floor(grnd() * 3), at: -1, fo: Math.floor(grnd() * FORESTS.length), items: [{k: 'boots', st: 'r'}, {k: 'sword', st: 'r'}, {k: 'torch', st: 'r'}, {k: 'tea', st: 'r'}, {k: 'crossbow', st: 'r'}], rel: {cat: 0, bird: 0, wood: 0}, aidN: {cat: 0, bird: 0, wood: 0}, qd: {fox: 0, rabbit: 0, mouse: 0}, qf: [], qdeck: [], ruinItem: {}},
@@ -1229,7 +1229,7 @@ function newGame(corner){
   if (ACTIVE.vag){ vis.vag = makePawn('vag'); vis.vag.position.copy(PAD.vag); scene.add(vis.vag); vVagTo(-1); }   // Lãng khách đứng trong rừng
   if (ACTIVE.wood) suppSync();
   S.order.forEach(f => draw(f, 3));
-  if (ACTIVE.wood){ for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) S.supp[csuit(c)]++; } suppSync(); }   // 3 lá úp vào chồng Ủng hộ
+  if (ACTIVE.wood){ for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) suppIn(c); } suppSync(); }   // 3 lá úp vào chồng Ủng hộ
   S.leader = S.ai.bird ? bestLeader(LEADERS.map((_, i) => i)) : Math.floor(grnd() * LEADERS.length); LEADERS[S.leader].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false}));
   document.getElementById('askBox').classList.remove('on');
   syncStock(); logs = []; document.getElementById('log').innerHTML = '';
@@ -1268,6 +1268,10 @@ function ruler(cid){
 const randSuit = () => grnd() < .17 ? 'bird' : SUITS3[Math.floor(grnd() * 3)];
 const suppTotal = () => Object.values(S.supp).reduce((a, b) => a + b, 0);
 const suppSync = () => { S.res.wood = suppTotal(); };
+/* chồng Ủng hộ giữ đúng từng lá bài (S.suppC); lá nào dùng xong thì về chồng bỏ, nên cả ván luôn đủ 54 lá */
+const boLa = c => { if (ckind(c) === 'dom') S.domAv.push(csuit(c)); else S.disc.push(c); };
+function suppIn(c){ S.supp[csuit(c)]++; S.suppC.push(c); }
+function suppOut(k){ S.supp[k]--; let bi = -1, bv = 1e9; S.suppC.forEach((c, i) => { if (csuit(c) === k && junkVal(c) < bv){ bv = junkVal(c); bi = i; } }); if (bi >= 0) boLa(S.suppC.splice(bi, 1)[0]); }
 /* Gỗ của Mèo: mỗi token nằm ở một khu (S.wd), xây phải trả bằng gỗ nối liền qua các khu Mèo cai trị */
 const woodSum = () => S.wd.reduce((a, b) => a + b, 0);
 function woodComp(cid){
@@ -1283,15 +1287,14 @@ function trimSupp(){
   while (suppTotal() > 5){
     const ks = Object.keys(S.supp).filter(k => S.supp[k] > 0);
     if (!S.ai.wood && ks.length > 1){
-      ask(`Quá giới hạn 5 lá Ủng hộ. Bỏ lá nào?`, ks.map(k => [`${({bird: 'Chim', fox: 'Cáo', rabbit: 'Thỏ', mouse: 'Chuột'})[k] || k} (${S.supp[k]})`, () => { S.supp[k]--; suppSync(); trimSupp(); refresh(); }]), 'wood');
+      ask(`Quá giới hạn 5 lá Ủng hộ. Bỏ lá nào?`, ks.map(k => [`${({bird: 'Chim', fox: 'Cáo', rabbit: 'Thỏ', mouse: 'Chuột'})[k] || k} (${S.supp[k]})`, () => { suppOut(k); suppSync(); trimSupp(); refresh(); }]), 'wood');
       return;
     }
-    S.supp[ks[Math.floor(grnd() * ks.length)]]--;
+    suppOut(ks[Math.floor(grnd() * ks.length)]);
   }
 }
-function suppAdd(suit){ S.supp[suit]++; trimSupp(); suppSync(); }
 const suppHave = suit => S.supp[suit] + S.supp.bird;   // lá chim là lá bài đa năng
-function suppSpend(suit, n){ if (suppHave(suit) < n) return false; for (let i = 0; i < n; i++){ if (S.supp[suit] > 0) S.supp[suit]--; else S.supp.bird--; } suppSync(); return true; }
+function suppSpend(suit, n){ if (suppHave(suit) < n) return false; for (let i = 0; i < n; i++) suppOut(S.supp[suit] > 0 ? suit : 'bird'); suppSync(); return true; }
 /* ===== bài, tay bài, lượt chơi theo ba buổi ===== */
 const COLS = ['recruit', 'move', 'attack', 'build'], COLN = {recruit: 'Tuyển quân', move: 'Di chuyển', attack: 'Tấn công', build: 'Xây dựng'};
 const LEADERS = [{n: 'Người Kiến Tạo', v: ['recruit', 'move'], img: 'kientao', t: 'Bỏ qua Khinh miệt giao thương: khi chế tạo, nhận đủ điểm ghi trên lá.'}, {n: 'Nhà Hiệu Triệu', v: ['recruit', 'attack'], img: 'hieutrieu', t: 'Mỗi lần Tuyển quân, bạn đặt 2 chiến binh thay vì 1.'}, {n: 'Tổng Chỉ Huy', v: ['move', 'attack'], img: 'chihuy', t: 'Khi Tấn công, bạn gây thêm 1 sát thương.'}, {n: 'Kẻ Độc Tài', v: ['move', 'build'], img: 'doctai', t: 'Ghi 1 điểm nếu bạn loại được ít nhất 1 công trình hoặc token trong giao tranh.'}];
@@ -1309,7 +1312,7 @@ function drawCard(f){
   if (!S.deck.length) return null; const c = S.deck.pop(); S.hand[f].push(c); return c;
 }
 const draw = (f, n) => { let g = 0; for (let i = 0; i < n; i++) if (drawCard(f)) g++; return g; };
-function discardAt(f, i){ const c = S.hand[f].splice(i, 1)[0]; if (ckind(c) === 'dom') S.domAv.push(csuit(c)); else S.disc.push(c); return c; }
+function discardAt(f, i){ const c = S.hand[f].splice(i, 1)[0]; boLa(c); return c; }
 const cardMatch = (card, suit) => csuit(card) === suit || csuit(card) === 'bird';
 const handIdx = (f, suit) => { let bi = -1, bv = 1e9; S.hand[f].forEach((c, i) => { if (csuit(c) !== suit && csuit(c) !== 'bird') return; const v = junkVal(c) + (csuit(c) === 'bird' ? 20 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
 function drawBonus(f){
@@ -1693,8 +1696,8 @@ function outrage(cid, f){
 function outrageTake(cid, f){
   if (f === 'wood' || !ACTIVE.wood) return;
   const su = CL[cid].suit, H = S.hand[f]; let i = handIdx(f, su);
-  if (i >= 0){ const c = H.splice(i, 1)[0]; S.supp[csuit(c)]++; log(`Phẫn nộ! ${FAC[f].name} phải đưa 1 lá ${SUITVN[c]} vào chồng Ủng hộ của Liên minh.`); }
-  else { if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c){ S.supp[csuit(c)]++; log(`Phẫn nộ! ${FAC[f].name} không có lá ${SUITVN[su]}: xòe bài, Liên minh rút 1 lá từ chồng rút vào Ủng hộ.`); } }
+  if (i >= 0){ const c = H.splice(i, 1)[0]; suppIn(c); log(`Phẫn nộ! ${FAC[f].name} phải đưa 1 lá ${SUITVN[c]} vào chồng Ủng hộ của Liên minh.`); }
+  else { if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c){ suppIn(c); log(`Phẫn nộ! ${FAC[f].name} không có lá ${SUITVN[su]}: xòe bài, Liên minh rút 1 lá từ chồng rút vào Ủng hộ.`); } }
   trimSupp(); suppSync(); syncStock();
 }
 
@@ -1725,7 +1728,7 @@ function decreeAdvance(){
 function turmoil(){
   const nb = decreeList().filter(x => x.suit === 'bird').length;
   S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
-  COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => S.disc.push(cd.suit)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
+  COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => boLa(cd.c)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
   S.cur = null; S.actions = 0;
   let down = S.leaderUsed.concat([S.leader]);                       // Phế vị: lật úp thủ lĩnh hiện tại
   if (down.length >= LEADERS.length){ down = []; log('Mọi thủ lĩnh đều đang úp: lật ngửa lại tất cả (được chọn lại cả thủ lĩnh vừa bị phế).'); }
@@ -1745,7 +1748,7 @@ function decreeAddedOK(){
 function canAddDecree(i){ return S.turn === 'bird' && S.phase === 'morning' && !S.over && S.addN < 2 && S.hand.bird[i] !== undefined && !(csuit(S.hand.bird[i]) === 'bird' && S.addBird >= 1); }
 function doAddDecree(i, col){
   if (!canAddDecree(i) || !COLS.includes(col)) return false; const c = S.hand.bird.splice(i, 1)[0];
-  S.decree[col].push({suit: csuit(c), viz: false, done: false}); S.addN++; if (csuit(c) === 'bird') S.addBird++;
+  S.decree[col].push({suit: csuit(c), c, viz: false, done: false}); S.addN++; if (csuit(c) === 'bird') S.addBird++;
   log(`Đội Chim thêm 1 lá ${SUITVN[c]} vào cột ${COLN[col]} của Sắc Lệnh.`); refresh(); return true;
 }
 
@@ -1894,7 +1897,7 @@ function doRevolt(cid){
 }
 function canMobilize(){ return noAct('mobilize') || (S.hand.wood.length ? '' : 'Hết bài trên tay'); }
 function doMobilize(i){
-  if (canMobilize() || S.hand.wood[i] === undefined) return false; const c = S.hand.wood.splice(i, 1)[0]; S.supp[csuit(c)]++;
+  if (canMobilize() || S.hand.wood[i] === undefined) return false; const c = S.hand.wood.splice(i, 1)[0]; suppIn(c);
   const over = totalB('wood') < 1 && suppTotal() > 5; trimSupp(); suppSync(); syncStock();
   log(`Liên minh Rừng huy động: thêm 1 lá ${SUITVN[c]} vào chồng Ủng hộ${over ? ' (chưa có căn cứ: tối đa 5 lá, bỏ bớt)' : ''}.`); after(); return true;
 }
@@ -1928,7 +1931,7 @@ function doAid(e, la, mon){
   const co = e !== 'vag' && S.fit[e] ? [...new Set(S.fit[e])] : [];
   if (!S.ai.vag && mon === undefined && co.length > 1){ ask(`Bạn muốn lấy món nào của ${FAC[e].short}?`, co.map(k => [`${itI(k)} ${ITEMS[k].n}`, () => doAid(e, la, k)]), 'vag'); return true; }
   cheapReady()[0].st = 'x'; const c = S.hand.vag.splice(la === undefined ? handIdx('vag', su) : la, 1)[0];
-  if (e === 'wood'){ S.supp[csuit(c)]++; trimSupp(); suppSync(); } else S.hand[e].push(c);
+  if (e === 'wood'){ suppIn(c); trimSupp(); suppSync(); } else S.hand[e].push(c);
   let vp = 0, msg = '';
   if (v.rel[e] === 3){ vp = 2; msg = 'Đồng minh: +2 điểm'; }
   else if (v.rel[e] >= 0){ v.aidN[e]++; if (v.aidN[e] >= AID_NEED[v.rel[e]]){ vp = AID_VP[v.rel[e]]; v.rel[e]++; v.aidN[e] = 0; msg = `${relName(e)}, +${vp} điểm`; } else msg = `tiếp tế ${v.aidN[e]}/${AID_NEED[v.rel[e]]}`; }
@@ -2099,9 +2102,9 @@ function aiAllyPref(cid, n, allyF){
 }
 function afterLoss(v, r, cid, att){
   if (v === 'wood'){
-    r.bases.forEach(su => { S.supp[su] = 0; S.supp.bird = 0; const left = Math.floor(S.off / 2); S.sup.wood.w += S.off - left; S.off = left; });   // mất căn cứ: bỏ lá ủng hộ cùng loài + nửa sĩ quan
+    r.bases.forEach(su => { [su, 'bird'].forEach(k => { while (S.supp[k] > 0) suppOut(k); }); const left = Math.floor(S.off / 2); S.sup.wood.w += S.off - left; S.off = left; });   // mất căn cứ: bỏ lá ủng hộ cùng loài + nửa sĩ quan
     if (r.bases.length){ trimSupp(); suppSync(); }
-    if (r.symGone){ if (att && att !== 'wood') outrageTake(cid, att); else suppAdd(CL[cid].suit); }   // Phẫn nộ: kẻ loại token phải đưa bài
+    if (r.symGone && att && att !== 'wood') outrageTake(cid, att);   // Phẫn nộ: kẻ loại token phải đưa bài
   }
 }
 /* hai bên dàn hàng đối mặt giữa khoảng đất */
