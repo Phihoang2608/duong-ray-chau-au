@@ -9,19 +9,22 @@ const BMUI=(()=>{
   const CN=BM.CN;
 
   /* ---------------- ÂM THANH ---------------- */
+  /* tiếng thật (assets/sfx/bm-*.mp3). Trả về false khi chưa tải xong để dùng tiếng cũ; cùng một tiếng gọi hai lần sát nhau (lúc bấm và lúc máy chủ báo lại) chỉ kêu một lần */
+  const keuAt={};
+  function keu(n,vol){ const t=Date.now(); if(t-(keuAt[n]||0)<900) return true; if(SFX.sig&&SFX.sig(n,{vol})){ keuAt[n]=t; return true; } return false; }
   const SND={
     play(){ SFX.flip(); SFX.tone(520,.06,{type:'triangle',vol:.08,at:.02}); },
     draw(){ SFX.draw(); },
-    skip(){ SFX.tone(420,.4,{type:'triangle',vol:.16,slide:180}); SFX.tone(640,.25,{type:'sine',vol:.08,at:.08,slide:300}); },
-    rev(){ SFX.tone(500,.18,{type:'triangle',vol:.14,slide:900}); SFX.tone(900,.2,{type:'triangle',vol:.12,at:.16,slide:420}); },
-    d2(){ [0,.12].forEach(a=>SFX.noise(.16,{vol:.4,freq:2400,sweep:6800,q:1.2,at:a})); SFX.tone(260,.4,{type:'sawtooth',vol:.1,slide:110}); },
-    f4(){ [0,.1,.2,.3].forEach(a=>SFX.noise(.14,{vol:.45,freq:2000,sweep:7000,q:1.2,at:a})); SFX.tone(150,.7,{type:'sawtooth',vol:.18,slide:60}); },
-    wild(){ [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.28,{vol:.12,at:i*.07})); },
-    uno(){ SFX.tone(880,.12,{type:'square',vol:.12}); SFX.tone(1320,.3,{type:'square',vol:.12,at:.1}); },
-    catch(){ SFX.tone(220,.3,{type:'sawtooth',vol:.18,slide:90}); SFX.noise(.2,{vol:.4,freq:700,type:'lowpass'}); },
-    ch(){ SFX.tone(330,.15,{type:'square',vol:.12}); SFX.tone(660,.3,{type:'square',vol:.12,at:.15}); },
+    skip(){ if(keu('bm-cam',.75)) return; SFX.tone(420,.4,{type:'triangle',vol:.16,slide:180}); SFX.tone(640,.25,{type:'sine',vol:.08,at:.08,slide:300}); },
+    rev(){ if(keu('bm-dao',.7)) return; SFX.tone(500,.18,{type:'triangle',vol:.14,slide:900}); SFX.tone(900,.2,{type:'triangle',vol:.12,at:.16,slide:420}); },
+    d2(){ if(keu('bm-cong2',.8)){ SFX.tone(260,.4,{type:'sawtooth',vol:.08,slide:110,at:.5}); return; } [0,.12].forEach(a=>SFX.noise(.16,{vol:.4,freq:2400,sweep:6800,q:1.2,at:a})); SFX.tone(260,.4,{type:'sawtooth',vol:.1,slide:110}); },
+    f4(){ if(keu('bm-cong4',.85)){ SFX.tone(150,.7,{type:'sawtooth',vol:.16,slide:60,at:.7}); return; } [0,.1,.2,.3].forEach(a=>SFX.noise(.14,{vol:.45,freq:2000,sweep:7000,q:1.2,at:a})); SFX.tone(150,.7,{type:'sawtooth',vol:.18,slide:60}); },
+    wild(){ if(keu('bm-mau',.65)) return; [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.28,{vol:.12,at:i*.07})); },
+    uno(){ if(keu('bm-con1',.95)) return; SFX.tone(880,.12,{type:'square',vol:.12}); SFX.tone(1320,.3,{type:'square',vol:.12,at:.1}); },
+    catch(){ if(keu('bm-bat',.6)) return; SFX.tone(220,.3,{type:'sawtooth',vol:.18,slide:90}); SFX.noise(.2,{vol:.4,freq:700,type:'lowpass'}); },
+    ch(){ if(keu('bm-thach',.7)) return; SFX.tone(330,.15,{type:'square',vol:.12}); SFX.tone(660,.3,{type:'square',vol:.12,at:.15}); },
     swap(){ SFX.noise(.5,{vol:.25,freq:1500,q:1,sweep:5000}); SFX.pop(); },
-    win(){ SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
+    win(){ if(keu('bai-thang',.85)) return; SFX.fanfare(); setTimeout(()=>SFX.chime(),900); },
     turn(){ SFX.turn(); },
     pick(){ SFX.flip(); }
   };
@@ -58,7 +61,7 @@ const BMUI=(()=>{
       case 'ch': SND.ch(); ov('banner ch',`<div class="bt sm">${e.ok?'THÁCH THỨC ĐÚNG!':'THÁCH THỨC SAI!'}</div><div class="sub">${e.ok?api.esc(who(e.to))+' đánh +4 sai luật, rút 4 lá':api.esc(who(e.seat))+' rút 6 lá'}</div>`,L?1400:1900); return 900;
       case 'swap': SND.swap(); ov('banner swap',`<div class="bt sm">ĐỔI BÀI</div><div class="sub">${api.esc(who(e.seat))} ⇄ ${api.esc(who(e.to))}</div>`,L?1100:1500); return 700;
       case 'zero': SND.swap(); ov('banner swap',`<div class="bt sm">CHUYỀN BÀI</div><div class="sub">Cả bàn chuyền bài theo chiều chơi</div>`,L?1100:1500); return 700;
-      case 'jump': SND.uno(); api.toast(`<b>${api.esc(who(e.seat))}</b> đánh chen ngang!`); return 200;
+      case 'jump': SND.rev(); api.toast(`<b>${api.esc(who(e.seat))}</b> đánh chen ngang!`); return 200;
       case 'win':{ SND.win(); ov('win',`<div class="dimbg"></div><div class="trophy">🏆</div><div class="bt sm">${api.esc(who(e.seat)).toUpperCase()} THẮNG!</div><div class="sub">+${e.pts} điểm${e.match?' — THẮNG CẢ TRẬN!':''}</div>`,L?2600:3600);
         setTimeout(()=>{ try{ FX.confetti(innerWidth/2,innerHeight*.35,L?60:130); if(!L) FX.rain(2.5); }catch(x){} },200); return 800; }
     }
