@@ -259,6 +259,18 @@
    "oval": true,
    "note": ""
   },
+  "den-long": {
+   "title": "Đêm Hội Đèn Lồng",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "lat-7": {
    "title": "Liều Hay Dừng",
    "frame": "table",

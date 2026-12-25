@@ -9,7 +9,7 @@
   const ROOT=((document.currentScript&&document.currentScript.src)||'').replace(/core\/sao\.js.*$/,'');
   const L={
     ca:['da-quy','duong-ray-chau-au','duong-ray-bac-my','dao-khai-hoang','co-ty-phu','duong-mon','thung-lung','rung-tranh-ba','bang','co-tuong','co-vay','chess','chess-3d','ma-soi','avalon','nha-doc-tai','dem-ninja'],
-    sao:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','ganh-xiec','bien-muoi','tiec-sushi','side-effects','meo-no','the-gang','thuyen-truong','o-an-quan','co-ganh'],
+    sao:['den-long','tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','ganh-xiec','bien-muoi','tiec-sushi','side-effects','meo-no','the-gang','thuyen-truong','o-an-quan','co-ganh'],
     tt:['bon-mau','lat-7','ca-ngua','lo-to','poker','xi-to','lieng','xi-dach','ba-cay','bau-cua','xoc-dia']};
   const NUA=['lieng','xi-dach','ba-cay','bau-cua','xoc-dia'];                 // đặt cược may rủi: tinh túy tính một nửa
   const GON=['tien-len','sam-loc','phom','co-ganh','o-an-quan','ganh-xiec','bai-tan'];   // trò gọn, thắng là lên 1 sao

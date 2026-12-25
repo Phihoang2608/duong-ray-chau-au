@@ -113,7 +113,7 @@ const LIB=(()=>{
     'chess':{m:'piano',k:'wood',s:0},'chess-3d':{m:'piano',k:'wood',s:3},'co-vay':{m:'piano',k:'wood',s:1},'co-tuong':{m:'piano',k:'wood',s:2},
     'da-quy':{m:'elegant',k:'strat',s:0},'poker':{m:'elegant',k:'card',s:0},'xi-dach':{m:'elegant',k:'card',s:2},'the-gang':{m:'elegant',k:'dark',s:1},
     'ba-cay':{m:'jazz',k:'card',s:1},'tien-len':{m:'jazz',k:'card',s:3},'phom':{m:'jazz',k:'card',s:5},'bau-cua':{m:'jazz',k:'toon',s:0},
-    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
+    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'den-long':{m:'foxtrot',k:'card',s:5},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
     'dao-khai-hoang':{m:'african',k:'strat',s:1},'duong-mon':{m:'african',k:'wood',s:4},'thung-lung':{m:'african',k:'toon',s:3},
     'duong-ray-chau-au':{m:'african',k:'strat',s:2},'duong-ray-bac-my':{m:'african',k:'strat',s:3},
     'avalon':{m:'spy',k:'dark',s:0},'nha-doc-tai':{m:'spy',k:'dark',s:2},'thuyen-truong':{m:'spy',k:'toon',s:5},
