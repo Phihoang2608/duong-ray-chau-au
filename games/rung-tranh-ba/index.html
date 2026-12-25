@@ -688,7 +688,7 @@ function brawlStep(dt){
   }
 }
 let hitstop = 0;
-function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); } catch (e){}
+function clashFx(cid, fHex, eHex, hitsA, hitsD, f, e){ try { sfx('hit'); sfx('brawl'); } catch (e){}
   hitstop = .11;
   const c = CL[cid], q0 = frontPos(cid), x = q0.x, z = q0.z, y = GY + 1.2;
   burst(x, y, z, 0xffe9a0, 34, 6.5, 4, .6); burst(x, y, z, 0xffffff, 14, 4, 5, .45);
@@ -2409,7 +2409,7 @@ function nburst(t, d, fq, v, type){
 function auInit(){
   if (AU.ac){ if (AU.ac.state === 'suspended') AU.ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  const ac = AU.ac = window.__ac = new AC(); AU.mg = ac.createGain(); AU.mg.gain.value = AU.on ? 1 : 0; AU.mg.connect(ac.destination);
+  const ac = AU.ac = window.__ac = new AC(); setTimeout(sfxLoad, 0); AU.mg = ac.createGain(); AU.mg.gain.value = AU.on ? 1 : 0; AU.mg.connect(ac.destination);
   AU.mus = ac.createGain(); AU.mus.gain.value = .38; AU.mus.connect(AU.mg); AU.sf = ac.createGain(); AU.sf.gain.value = .75; AU.sf.connect(AU.mg); AU.nb = noiseBuf(2);
   const dl = ac.createDelay(1); dl.delayTime.value = .42; const fb = ac.createGain(); fb.gain.value = .35; dl.connect(fb); fb.connect(dl); AU.dl = dl; dl.connect(AU.mus);
   const ws = ac.createBufferSource(); ws.buffer = AU.nb; ws.loop = true; const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 520; wf.Q.value = .7; const wg = ac.createGain(); wg.gain.value = .05;
@@ -2431,8 +2431,13 @@ function musicTick(){
     AU.nextPluck += .8 + Math.random() * 1.8;
   }
 }
+/* âm thanh thật (ElevenLabs): file mp3 nạp lười, lỗi thì dùng âm tự tạo bên dưới */
+const SFXF = {click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', hit: 'kiem-cham', dice: 'xuc-xac-lan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat'}, SFXV = {click: .5, hit: .8, brawl: .9, war: .9, boom: .9}, SFXB = {};
+function sfxLoad(){ if (!AU.ac) return; Object.keys(SFXF).forEach(k => { if (SFXB[k] !== undefined) return; SFXB[k] = null; fetch('am-thanh/' + SFXF[k] + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AU.ac.decodeAudioData(b, ok, no))).then(d => { SFXB[k] = d; }).catch(() => { SFXB[k] = null; }); }); }
+function sfxFile(k){ const b = SFXB[k]; if (!b) return false; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = b; g.gain.value = SFXV[k] || 1; s.connect(g); g.connect(AU.sf); s.start(); return true; }
 function sfx(k){
   const ac = AU.ac; if (!ac || !AU.on) return; const t = ac.currentTime;
+  if (sfxFile(k)) return;
   if (k === 'click') tone(880, t, .09, 'triangle', .12, AU.sf, 620);
   else if (k === 'start'){ [60, 64, 67, 72].forEach((n, i) => tone(NF(n), t + i * .11, .7, 'triangle', .16)); }
   else if (k === 'build'){ nburst(t, .18, 500, .5); tone(120, t, .25, 'sine', .4, AU.sf, 60); [72, 76, 79].forEach((n, i) => tone(NF(n), t + .15 + i * .08, .5, 'triangle', .1)); }
