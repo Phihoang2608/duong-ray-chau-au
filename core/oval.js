@@ -278,7 +278,10 @@ const Oval = (()=>{
       for(let i=0;i<sr.length;i++){ if(seats[i].classList.contains('ov-mine')) continue; for(let j=0;j<sr.length;j++) if(j!==i&&(j>i||seats[j].classList.contains('ov-mine'))&&I(sr[i],sr[j])) return true; for(const m of mid) if(I(sr[i],m)) return true; }
       return false; };
     for(let z=1; z>=.8 && hit(); z-=.06) tb.style.setProperty('--ovz',(z-.06).toFixed(2));
+    fit.h=tb.style.height; fit.z=tb.style.getPropertyValue('--ovz'); fit.w=innerWidth;
   }
+  /* bàn vừa được vẽ lại (thẻ mới, chưa có chiều cao): dùng ngay chiều cao vừa đo để không chớp bẹp trước khi đo lại */
+  function giu(){ if(!fit.h||fit.w!==innerWidth||!document.body.classList.contains('ov-cp')) return; document.querySelectorAll('.ov-stage .ov-tbl').forEach(t=>{ if(!t.style.height){ t.style.setProperty('height',fit.h,'important'); t.style.setProperty('--ovz',fit.z); } }); }
   function adapt(root, o){
     o=o||{}; if(!root) return; use(o.theme||'poker');
     root.classList.add('ov-stage','ov-legacy');
@@ -323,7 +326,7 @@ const Oval = (()=>{
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
   if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
+    const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();
