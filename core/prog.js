@@ -240,10 +240,15 @@
       else o[k]=cl2(m[k]); } return o; }
   const cl2=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
   function mark(){ try{ pv=Date.now()+':'+Math.random().toString(36).slice(2,8); localStorage.setItem(PVK(),pv); }catch(e){} }
+  const rong=v=>v==null||v===0||v===''||(typeof v==='object'&&!Object.keys(v).length);
+  /* set(merge) không bao giờ xóa mục cũ, nên bản đọc về mà MẤT mục mình đã biết là bản đọc dở: không được tin (25/12/2026: vật phẩm và EXP bị ghi đè bằng số 0) */
+  const docDo=t=>!!base&&Object.keys(base).some(k=>k!=='xt'&&k!=='tt'&&!rong(base[k])&&t[k]===undefined);
+  let lanDo=0;
   /* những mục cần ghi, so với bản máy chủ gần nhất */
   function phanDoi(d,b,xu0){ const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue, o={}; for(const k of Object.keys(d)){ const v=d[k]; if(v===undefined) continue;
       if(k==='xt'){ o.xt=v; continue; }
       const c=k==='xu'?xu0:b[k]; if(k!=='xu'||xu0!=null){ if(eq(v,c)) continue; }
+      if(b[k]===undefined&&rong(v)) continue;   // máy chủ chưa có mục này mà máy này cũng trống: đừng ghi, kẻo xóa mất đồ thật khi bản vừa đọc bị thiếu mục
       o[k]=FV&&FV.increment&&ADD.indexOf(k)>=0&&typeof v==='number'&&typeof c==='number'&&v>c?FV.increment(v-c):v; } return o; }
   /* máy chủ từ chối một lần ghi: trả base về như chưa ghi, để lần lưu sau gửi lại đúng phần đó */
   function traLai(cu,moi){ if(!base) return; for(const k of Object.keys(moi)){ if(eq(moi[k],cu[k])) continue; if(ADD.indexOf(k)>=0&&typeof base[k]==='number'&&typeof moi[k]==='number') base[k]-=moi[k]-(cu[k]||0); else if(eq(base[k],moi[k])){ if(cu[k]===undefined) delete base[k]; else base[k]=cl2(cu[k]); } } }
@@ -252,6 +257,7 @@
     if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
     if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
     return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
+        if(docDo(t)){ if(lanDo++<5) setTimeout(syncProg,3000*lanDo); return false; } lanDo=0;
         const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
       .then(x=>{ syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ syncing=null; docLai=false; }); }
   addEventListener('storage',e=>{ try{ if(e.key&&P.user&&e.key===PVK()&&own()&&base) setTimeout(syncProg,300); }catch(x){} });
