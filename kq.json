@@ -1,0 +1,32 @@
+[
+ {
+  "t": "X1 ván với máy hiện trên trang chủ, bấm Xem là vào thẳng; tắt cho xem là biến mất và người xem bị ngắt",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    52946
+   ]
+  ]
+ },
+ {
+  "t": "X2 phòng online đang chơi: người xem thấy bàn, bài kín đã che cả trên đường truyền, nhắn tin được",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    53002
+   ]
+  ]
+ },
+ {
+  "t": "X9 số phòng hiện trên trang chủ bằng đúng số phòng trong danh sách, tính cả phòng có người chơi máy",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    27716
+   ]
+  ]
+ }
+]
