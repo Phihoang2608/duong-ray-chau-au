@@ -136,18 +136,19 @@ function sach(v,d){ if(d>40) return null; if(typeof v==='string') return v.repla
 function sachS(S){ S=sach(S,0); (S.seats||[]).forEach(p=>{ p.name=sach1(p.name)||'Người chơi'; if(p.color!=null&&!/^[#\w(),.% -]{1,40}$/.test(p.color)) p.color='#888'; if(p.uid!=null&&!/^[\w-]{6,40}$/.test(p.uid)) delete p.uid; if(p.av!=null&&(typeof p.av!=='string'||p.av.length>300||/[\s'()\\]/.test(p.av))) delete p.av; });
   (S.pl||[]).forEach(p=>{ p.n=sach1(p.n)||'Người chơi'; }); return S; }
 /* xem({prefix,code,name}, fn): fn nhận {s|lb, n, host, solo, ch} | {end:1} | {im:giây không thấy tin} */
-function xem(o,fn){ css(); const tp=TP+o.prefix+'-'+String(o.code).toLowerCase(), id=rid(10).toLowerCase(), C=[]; let xong=false, sid='', q=0, last=Date.now(), co=false;
+function xem(o,fn){ css(); const tp=TP+o.prefix+'-'+String(o.code).toLowerCase(), id=rid(10).toLowerCase(), C=[]; let xong=false, sid='', q=0, last=Date.now(), co=false, noi0=0; const t0=last;
   const up=m=>C.forEach(c=>{ if(c.connected) try{ c.publish(tp+'/v/'+id,JSON.stringify(Object.assign({n:o.name},m)),{qos:0}); }catch(e){} });
   const BK=typeof BROKERS!=='undefined'?BROKERS:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   const noi=()=>{ if(xong) return; (window.pbgBrokers?pbgBrokers(BK):BK).forEach(u=>{ let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:'x'+id+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:7000}); }catch(e){ return; } C.push(c);
-    c.on('connect',()=>{ if(xong){ try{ c.end(true); }catch(e){} return; } c.subscribe(tp+'/s',{qos:0},()=>up({a:'hi'})); });
+    c.on('connect',()=>{ if(xong){ try{ c.end(true); }catch(e){} return; } c.subscribe(tp+'/s',{qos:0},()=>{ if(!noi0) noi0=Date.now(); up({a:'hi'}); }); });
     c.on('message',(t,b)=>{ if(xong||t!==tp+'/s') return; let m; try{ m=JSON.parse(b.toString()); }catch(e){ return; } if(!m||typeof m!=='object'||typeof m.h!=='string') return;
       if(m.h!==sid){ sid=m.h; q=0; } if(!(m.q>q)) return; q=m.q; last=Date.now(); co=true;
       if(m.end){ fn({end:1}); return; }
       fn({s:m.s&&typeof m.s==='object'?sachS(m.s):null, lb:!!m.lb, n:+m.n||1, solo:!!m.solo, host:sach1(m.host), ch:isA(m.ch)?m.ch.slice(-20).filter(x=>x&&typeof x==='object').map(x=>({n:sach1(x.n),x:sach1(x.x,80),t:+x.t||0,v:String(x.v||'')})):[] }); });
     c.on('error',()=>{}); }); };
   let k=0; const cho=setInterval(()=>{ if(typeof mqtt!=='undefined'||window.PBG_WS||++k>50){ clearInterval(cho); noi(); } },200);
-  const iv=setInterval(()=>{ const im=Math.floor((Date.now()-last)/1000); up({a:im>14||!co?'ask':'hi'}); fn({im,co}); },3000);
+  const iv=setInterval(()=>{ const now=Date.now(), g=x=>Math.floor((now-x)/1000), im=co?g(last):noi0?g(noi0):(g(t0)>=40?g(t0):0);   /* mạng chậm: chưa nối được thì chưa kết luận là không có ván */
+    up({a:im>14||!co?'ask':'hi'}); fn({im,co,mang:!noi0}); },3000);
   const bye=()=>up({a:'bye'}); window.addEventListener('pagehide',bye);
   return {id, chat:x=>up({a:'chat',x:sach1(x,80)}), stop(){ if(xong) return; xong=true; bye(); clearInterval(iv); clearInterval(cho); window.removeEventListener('pagehide',bye); setTimeout(()=>C.forEach(c=>{ try{ c.end(true); }catch(e){} }),200); } }; }
 

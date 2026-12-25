@@ -735,7 +735,7 @@ const Table = (()=>{
     if(!XEM()) return xemHet('Chưa vào xem được','Mạng đang chậm, bạn thử lại nhé.',true);
     document.body.classList.add('online','xem'); let v=null;
     v=XV=XEM().xem({prefix:CFG.prefix,code,name:myName()||'Khách'},m=>{ if(XV!==v||MODE!=='watcher') return;
-      if(m.im!=null){ if(!m.co){ if(m.im>=12) xemHet('Không thấy ván này','Ván có thể đã xong, hoặc người chơi đã tắt cho xem.',true); }
+      if(m.im!=null){ if(!m.co){ if(m.im>=12) m.mang?xemHet('Chưa vào xem được','Mạng đang chậm, bạn thử lại nhé.',true):xemHet('Không thấy ván này','Ván có thể đã xong, hoặc người chơi đã tắt cho xem.',true); }
         else if(m.im>=60) xemHet('Ván đã dừng','Người chơi đã rời đi hoặc mất mạng.',true); else xemBao(m.im>=25?'Đang chờ người chơi kết nối lại…':''); return; }
       if(m.end) return xemHet('Ván đã kết thúc','Người chơi đã rời ván hoặc tắt cho xem.',false);
       xemBao(''); XCO=true; document.body.classList.toggle('xem-may',m.solo);
