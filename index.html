@@ -637,6 +637,8 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .quick-join-form input{width:84px}.quick-join-form input.code-in{width:76px}
 .lower-row{grid-template-columns:1fr}
 .room-stack:has(.room-empty){display:block}
+/* nhiều phòng và ván đang chơi: xếp thành nhiều hàng, đọc được hết chữ */
+#khoRoomsPanel .room-stack:not(:has(.room-empty)){grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));overflow:visible}
 .right-rail .stat-card{position:static;display:grid;grid-template-columns:92px 1fr;gap:4px 12px;align-items:center;padding:12px;background:var(--paper);border:0}
 .right-rail .stat-card .sec-head{grid-column:1/-1;margin-bottom:4px}
 .right-rail .stat-card .sec-head h2{font-size:17px!important}

@@ -160,7 +160,9 @@ function css(){ if(document.getElementById('pbg-xem-css')) return; const s=docum
 .xem-row:focus-visible{outline:2px solid #e6be73;outline-offset:2px;border-radius:8px}
 @media (orientation:landscape) and (max-height:560px){.xem-row{padding:0 4px}}
 body.xem-may #tb-chat,body.xem-may [data-tool=chat]{display:none!important}
-body.xem :is(.bmhand,.mnhand,.sehand,.tshand){visibility:hidden!important;pointer-events:none!important}`; document.head.appendChild(s); }
+body.xem :is(.bmhand,.mnhand,.sehand,.tshand){pointer-events:none!important}
+body.xem .dd-dock{display:none!important}
+@media (max-width:760px),(max-height:520px){body.xem .tb-top>h1::before{content:"Đang xem · "}}`; document.head.appendChild(s); }
 /* hàng công tắc ở màn hình chuẩn bị chơi với máy */
 const hang=()=>{ css(); return `<button type="button" class="xem-row" role="switch" aria-checked="${bat()}" data-xem>${MAT}<span>Cho người khác xem ván này</span><i></i></button>`; };
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-xem]'); if(!b) return; const v=!bat(); dat(v); document.querySelectorAll('[data-xem]').forEach(x=>x.setAttribute('aria-checked',v)); });

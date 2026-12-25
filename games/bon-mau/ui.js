@@ -155,14 +155,14 @@ const BMUI=(()=>{
 
     /* ---- bài trên tay ---- */
     const seen={}; const handHtml=hand.map((c,i)=>{ seen[c]=(seen[c]||0)+1; const isNew=prevN!==null&&seen[c]>(prevN[c]||0); const ok=playable.has(i);
-      return `<div class="hc ${isNew?'newc':''} ${ok?'ok':(myTurn||canJump?'dim':'')} ${(pick===i||(multi&&multi.i===i))?'sel':''}" data-h="${i}" style="--i:${i}">${BMArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
+      return `<div class="hc ${isNew?'newc':''} ${ok?'ok':(myTurn||canJump?'dim':'')} ${(pick===i||(multi&&multi.i===i))?'sel':''}" data-h="${i}" style="--i:${i}">${ME<0&&S.phase!=='over'?BMArt.back():BMArt.card(c)}</div>`; }).join('')||'<div class="mute">Tay bạn đang trống</div>';
     prevN=seen;
     const me=S.seats[v];
     root.innerHTML=`<div class="bmv ${S.phase==='over'?'over':''}">
       <div class="bmbar">${feed}</div>
       ${table}
       <div class="bmstat">${stat}</div>
-      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':'<em>đang xem</em>'}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span><span class="sp"></span>${ME>=0?'<button class="emob" data-e="tog" type="button" title="Biểu cảm">😊</button>':''}<button class="emob" data-fx="1" type="button" title="Hiệu ứng: ${fxMode()==='full'?'đầy đủ':'nhẹ'}">${fxMode()==='full'?'✨':'🌙'}</button><span class="tc-o"></span></div>${bub(v)}${emoOpen&&ME>=0?`<div class="emop"><div class="eg">${BM.EMO.slice(0,10).map((x,k)=>`<button type="button" data-e="${k}">${x}</button>`).join('')}</div><div class="et">${BM.EMO.slice(10).map((x,k)=>`<button type="button" data-e="${k+10}">${api.esc(x)}</button>`).join('')}</div></div>`:''}
+      <div class="bmme ${myTurn?'turn':''}"><div class="bm2">${api.avatar(me.name,v)}<span class="nm">${api.esc(me.name)}</span>${ME>=0?'<em>bạn</em>':''}${S.total[v]?`<span class="pt me">${S.total[v]} đ</span>`:''}<span class="hint">${hand.length} lá trên tay</span><span class="sp"></span>${ME>=0?'<button class="emob" data-e="tog" type="button" title="Biểu cảm">😊</button>':''}<button class="emob" data-fx="1" type="button" title="Hiệu ứng: ${fxMode()==='full'?'đầy đủ':'nhẹ'}">${fxMode()==='full'?'✨':'🌙'}</button><span class="tc-o"></span></div>${bub(v)}${emoOpen&&ME>=0?`<div class="emop"><div class="eg">${BM.EMO.slice(0,10).map((x,k)=>`<button type="button" data-e="${k}">${x}</button>`).join('')}</div><div class="et">${BM.EMO.slice(10).map((x,k)=>`<button type="button" data-e="${k+10}">${api.esc(x)}</button>`).join('')}</div></div>`:''}
         <div class="bmhand ${hand.length>9?'tight':''}">${handHtml}</div></div>
       ${act}</div>`;
     const sc2=root.querySelector('.bmhand'); if(sc2) sc2.scrollLeft=scrollL;

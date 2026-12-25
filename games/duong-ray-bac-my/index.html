@@ -3421,7 +3421,7 @@ function playFx(f){
 }
 function checkTickets(){
   if (!G || !G.players) return;
-  const now=G.players.map(p=>new Set((p.tickets||[]).filter(id=>ticketDone(p,id))));
+  const now=G.players.map(p=>new Set((p.tickets||[]).filter(id=>TK[id]&&ticketDone(p,id))));
   if (UIS.doneAll && UIS.doneAll.length===now.length && G.phase==='play'){
     let k=0;
     now.forEach((set,pi)=>set.forEach(id=>{ if(UIS.doneAll[pi].has(id)) return; const t=TK[id], pl=G.players[pi], dl=TRAIN_RUN_MS+700+k*1900; k++;
