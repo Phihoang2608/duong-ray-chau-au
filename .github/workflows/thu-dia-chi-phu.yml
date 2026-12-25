@@ -1,0 +1,35 @@
+# CHỈ DÙNG TRÊN NHÁNH THỬ thu-dia-chi-phu, không gộp vào main.
+name: Thử bản phụ
+on: { push: { branches: [thu-dia-chi-phu] }, workflow_dispatch: }
+permissions: { contents: write }
+concurrency: { group: thu-dia-chi-phu, cancel-in-progress: true }
+jobs:
+  thu:
+    name: bản phụ ${{ matrix.may }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { may: [iphone, android, may-tinh] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - working-directory: tests
+        run: for i in 1 2 3; do timeout 180 npx playwright install --with-deps ${{ matrix.may == 'iphone' && 'webkit' || 'chromium' }} && exit 0; sudo pkill apt-get || true; done; exit 1
+      - working-directory: tests
+        env: { ANH: /tmp/anh }
+        run: |
+          node lib/chuan-bi.js
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test dia-chi-phu --project=${{ matrix.may }}"
+      - if: always()
+        working-directory: tests
+        run: node lib/tom-tat.js
+      - if: always()
+        run: |
+          [ -d /tmp/anh ] || exit 0
+          cd /tmp/anh && cp $GITHUB_WORKSPACE/tests/bao-cao/tom-tat.json . || true
+          git init -q -b a && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Ảnh thử bản phụ ${{ matrix.may }}"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY a:anh-xem/dia-chi-phu-${{ matrix.may }}
