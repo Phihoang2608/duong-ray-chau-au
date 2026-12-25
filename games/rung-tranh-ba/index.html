@@ -540,6 +540,7 @@ function stepTweens(dt){
     else if (w.kind === 'move' && w.obj.userData && w.obj.userData.root){ const e = k * k * (3 - 2 * k) * .18 + k * .82; w.obj.position.lerpVectors(w.from, w.to, e); }
     else if (w.kind === 'move'){ const e = w.hops > 1 ? k * k * (3 - 2 * k) * .35 + k * .65 : ease(k); w.obj.position.lerpVectors(w.from, w.to, e); w.obj.position.y += Math.abs(Math.sin(Math.PI * w.hops * e)) * w.arc; }
     else if (w.kind === 'pop'){ w.obj.scale.copy(w.s).multiplyScalar(0.01 + 0.99 * Math.min(1.12, ease(k) * 1.0 + Math.sin(k * Math.PI) * 0.12)); if (k >= 1) w.obj.scale.copy(w.s); }
+    else if (w.kind === 'co'){ w.obj.scale.setScalar(w.a + (w.b - w.a) * ease(k)); }      // đội đông lên thì quân nhỏ lại
     else if (w.kind === 'drop'){ w.obj.position.y = w.y1 + (w.y0 - w.y1) * (1 - bounce(k)); }
     else if (w.kind === 'fall'){ const e = k < .8 ? ease(k / .8) * 1.06 : 1.06 - .06 * ease((k - .8) / .2); w.obj.rotation.x = w.dir * 1.5 * e; w.obj.position.y = .22 * Math.sin(Math.min(1, k) * Math.PI) * (1 - k * .5); }
     else if (w.kind === 'dung'){ const e = 1 - Math.pow(1 - k, 3), n = Math.sin(k * Math.PI) * .05; w.obj.scale.set(w.s.x * (1 + n * (1 - k)), w.s.y * Math.max(.04, e + n), w.s.z); if (k >= 1) w.obj.scale.copy(w.s); }      // nhà dựng từ nền lên
@@ -1035,7 +1036,7 @@ function applyLite(){
 }
 /* đổi hình quân ngay tại chỗ, ván đang chơi giữ nguyên */
 function doiHinh(){
-  const thay = m => { const n = makePawn(m.userData.fac), u = n.userData; n.position.copy(m.position); n.rotation.y = m.rotation.y; n.visible = m.visible; ['face', 'faceTgt', 'fo', 'hid', 'par', 'mood'].forEach(k => { u[k] = m.userData[k]; }); for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === m) tweens.splice(i, 1); u.snap = true; scene.remove(m); scene.add(n); return n; };
+  const thay = m => { const n = makePawn(m.userData.fac), u = n.userData; n.position.copy(m.position); n.scale.copy(m.scale); n.rotation.y = m.rotation.y; n.visible = m.visible; ['face', 'faceTgt', 'fo', 'hid', 'par', 'mood', 'co'].forEach(k => { u[k] = m.userData[k]; }); for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === m) tweens.splice(i, 1); u.snap = true; scene.remove(m); scene.add(n); return n; };
   vis.w.forEach(r => WF.forEach(f => { r[f] = r[f].map(thay); })); if (vis.vag){ vis.vag = thay(vis.vag); vVagTo(S.vag.at, true); } if (vis.parade) vis.parade = vis.parade.map(m => { const n = thay(m); if (paradeOn) setTimeout(() => paradeNext(n), 300); return n; });
   vis.sym.forEach((g, c) => { if (g){ scene.remove(g); const n = makeSymToken(); n.position.copy(symPos(c)); scene.add(n); vis.sym[c] = n; } }); CL.forEach((_, c) => relayout(c));
 }
@@ -1054,23 +1055,34 @@ const RESN = {cat: 'Gỗ', bird: 'Hạt', wood: 'Người ủng hộ', vag: 'V�
 const FOES = f => S.order.filter(x => x !== f);
 const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const cumX = (gi, n) => (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.9);                                        // tâm của từng nhóm quân, huy hiệu số quân cũng đặt theo đây
+/* xếp hàng ĐỦ quân của một phe: n = số phe trong khu, N = số quân. Đông thì thêm hàng và nhỏ dần, luôn nằm trong phần sân trước nhà */
+const DOI = {};
+function doiQuan(n, N){
+  const kh = n + '_' + N; if (DOI[kh]) return DOI[kh];
+  const ray = n === 1 ? 9.8 : n === 2 ? 4.5 : 2.2, sau = n === 1 ? 3.1 : 3.3, DX = 3.95, DZ = 2.85; let co = 1, cot = 1, hang = 1;
+  for (co = N <= 3 && n === 1 ? 1 : .92; ; co -= .02){ cot = Math.floor(ray / (DX * co) + .001) + 1; hang = Math.floor(sau / (DZ * co) + .001) + 1; if (cot * hang >= N || co <= .36) break; }
+  if (N === 1) co = 1; cot = Math.max(cot, Math.ceil(N / hang)); hang = Math.ceil(N / cot);
+  const O = []; let con = N;
+  for (let h = 0; h < hang; h++){ const m = Math.ceil(con / (hang - h)); con -= m; const dx = m > 1 ? Math.min(n === 1 && N <= 3 ? 5.2 / (m - 1) * (m === 3 ? 1.55 : 1) : DX * co, ray / (m - 1)) : 0, lech = h % 2 && m > 1 && N % hang === 0 ? dx * .25 : 0;
+    for (let c = 0; c < m; c++) O.push([(c - (m - 1) / 2) * dx + (hang > 1 && N % hang === 0 ? lech - dx * .125 : 0), .35 + (hang - 1) * DZ * co * .42 - h * DZ * co + (hang === 1 && m === 3 ? (c === 1 ? .5 : -.5) : 0)]); }
+  return DOI[kh] = {co, O};
+}
 function relayout(cid){
   const c = CL[cid], W = vis.w[cid], gs = WF.filter(f => W[f].length);
-  /* mỗi phe một cụm riêng ở hàng trước, hiện vài quân đại diện (con số bên cạnh ghi đủ), quay mặt ra người xem */
+  /* mỗi phe một đội ở sân trước nhà, hiện đủ từng quân, quay mặt ra người xem */
   const az = LA, n = gs.length;
   gs.forEach((f, gi) => {
-    const arr = W[f], k = n === 1 ? (arr.length >= 4 ? 3 : arr.length >= 2 ? 2 : 1) : n === 2 && arr.length >= 4 ? 2 : 1, cx = cumX(gi, n), oz0 = RK * FRONT;
-    const spots = {1: [[0, 0]], 2: n === 2 ? [[-1.75, -.55], [1.75, .55]] : [[-2.6, -.2], [2.6, .2]], 3: [[-4.0, -.5], [4.0, -.5], [0, .8]]}[k];
+    const arr = W[f], cx = cumX(gi, n), oz0 = RK * FRONT, D = doiQuan(n, arr.length);
     arr.forEach((m, i) => {
-      const u = m.userData, on = i < k, sp = spots[Math.min(i, k - 1)], ox = cx + sp[0], oz = oz0 + sp[1];
-      const t = UV(cid, ox, oz); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = !on;
-      const via = u.via; u.via = null;
-      if (u.snap){ u.snap = false; m.visible = on; m.position.copy(t); u.faceTgt = u.face; return; }
-      if (!on){ if (via || m.position.distanceTo(t) > 6){ m.visible = false; } m.position.copy(t); m.visible = false; for (let q = tweens.length - 1; q >= 0; q--) if (tweens[q].obj === m && tweens[q].kind === 'move') tweens.splice(q, 1); return; }
-      const born = !m.visible; m.visible = true; if (born && !via){ m.position.copy(t); u.faceTgt = u.face; popIn(m); return; }
+      const u = m.userData, sp = D.O[i], t = UV(cid, cx + sp[0], oz0 + sp[1]); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = false;
+      const via = u.via, co0 = u.co || 1; u.via = null; u.co = D.co;
+      if (u.snap){ u.snap = false; m.visible = true; m.scale.setScalar(D.co); m.position.copy(t); u.faceTgt = u.face; return; }
+      const pop = tweens.find(w => w.obj === m && w.kind === 'pop'); if (pop) pop.s.setScalar(D.co);
+      else if (co0 !== D.co){ for (let q = tweens.length - 1; q >= 0; q--) if (tweens[q].obj === m && tweens[q].kind === 'co') tweens.splice(q, 1); tweens.push({obj: m, a: m.scale.x, b: D.co, t: 0, dur: .6, kind: 'co'}); }
+      m.visible = true;
       const dist = m.position.distanceTo(t);
-      if (via){ walkPath(m, via, t, i * .16, () => { u.faceTgt = LA + (u.fo || 0); u.land = .35; }); }
-      else if (dist > .02){ u.faceTgt = Math.atan2(t.x - m.position.x, t.z - m.position.z); tweenTo(m, t, Math.min(1.7, Math.max(.5, dist / 6)), .32, () => { u.faceTgt = LA + (u.fo || 0); u.land = .35; }, 1, i * .07); }
+      if (via){ walkPath(m, via, t, Math.min(i, 6) * .12, () => { u.faceTgt = LA + (u.fo || 0); u.land = .35; }); }
+      else if (dist > .02){ u.faceTgt = Math.atan2(t.x - m.position.x, t.z - m.position.z); tweenTo(m, t, Math.min(1.7, Math.max(.5, dist / 6)), .32, () => { u.faceTgt = LA + (u.fo || 0); u.land = .35; }, 1, Math.min(i, 8) * .05); }
       else u.faceTgt = u.face;
     });
   });
@@ -1111,7 +1123,7 @@ function spawnOrigin(cid, fac, door){
 function riseFromGround(m){
   const root = m.userData.root; root.position.y = -2.2; const s0 = m.scale.x; m.scale.setScalar(s0 * .55);
   const t0 = performance.now(); burst(m.position.x, GY + .2, m.position.z, 0x8a6a3a, 18, 2.2, 1.6, .8); dustFx2(m.position);
-  const stp = () => { const k = Math.min(1, (performance.now() - t0) / 900), e = 1 - Math.pow(1 - k, 3); root.position.y = -2.2 * (1 - e); m.scale.setScalar(s0 * (.55 + .45 * e)); if (k < 1) requestAnimationFrame(stp); else { root.position.y = 0; m.scale.setScalar(s0); } };
+  const stp = () => { const k = Math.min(1, (performance.now() - t0) / 900), e = 1 - Math.pow(1 - k, 3); root.position.y = -2.2 * (1 - e); m.scale.setScalar(s0 * (.55 + .45 * e)); if (k < 1) requestAnimationFrame(stp); else { root.position.y = 0; m.scale.setScalar(m.userData.co || s0); } };
   requestAnimationFrame(stp);
 }
 function dustFx2(p){ burst(p.x, GY + .3, p.z, 0xd8c79a, 12, 1.8, 1.2, .7); }
@@ -2842,7 +2854,7 @@ function refresh(){
     else if (f === 'cat'){ ex = `<span class="cx">` + ['sawmill', 'workshop', 'recruiter'].map(b => `<span class="bt"><img class="bi" src="${DASH[b]}">${S.sup.cat[b]}</span>`).join('') + `</span>`; }
     else if (f === 'vag'){ ex = `<span class="cx vp2">${S.vag.items.map(i => `<span class="it ${i.st}" title="${ITEMS[i.k].n}: ${i.st === 'r' ? 'sẵn sàng' : i.st === 'x' ? 'đã dùng' : 'hỏng'}">${itI(i.k)}</span>`).join('')}</span>`; }
     const nL = S.sup[f] && S.sup[f].w !== undefined ? S.sup[f].w : null, nB = S.hand[f] ? S.hand[f].length : 0, so = `${nL === null ? '' : `<span title="Lính còn trong kho"><img class="tr" src="${DASH.troop}">${nL}</span>`}${f === 'cat' ? `<span title="Gỗ"><img class="wd" src="${DASH.wood}">${S.res.cat}</span>` : f === 'bird' ? `<span title="Tổ đã xây"><img src="${DASH.roost}">${totalB('bird', 'roost')}</span>` : f === 'wood' ? `<span title="Người ủng hộ"><img src="${DASH.sym}">${suppTotal()}</span>` : `<span title="Vật phẩm dùng được"><img class="tui" src="img/do-bag.webp">${S.vag.items.filter(i => i.st === 'r').length}</span>`}<span title="Bài trên tay">${LAB}${nB}</span>`;
-    const ct = (S.tab && S.tab[f] || []).map((c, i) => `<button type="button" data-tc="${f}:${i}"><img src="${cardImg(c)}" alt=""></button>`).join('');
+    const ct = (S.tab && S.tab[f] || []).map((c, i) => `<button type="button" data-tc="${f}:${i}" title="${ctip(c)}">${laBai(c)}</button>`).join('');
     datHTML(el, `<button type="button" class="nut" aria-label="${FAC[f].name}: ${S.vp[f]} điểm"><img src="${IMG.av[f]}" alt=""><b>${S.vp[f]}</b></button><span class="ten">${tenNg(f)}</span><span class="so">${so}</span><div class="ho"><button type="button" class="hx" aria-label="Đóng">✕</button><h4>${FAC[f].name}<small>${tenNg(f)}</small></h4><div class="tt" title="Điểm chiến thắng"><i style="width:${Math.min(100, S.vp[f] / S.win * 100).toFixed(0)}%"></i><b>${S.dom[f] ? 'Đang chơi lá Thống trị' : S.vp[f] + ' / ' + S.win + ' điểm'}</b></div><div class="cc">${so}</div>${ex}<ul class="nl">${NANG[f].map(t => `<li>${t}</li>`).join('')}</ul>${ct ? `<div class="ct"><u>Bài đang dùng</u>${ct}</div>` : ''}</div>`); });
   { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over && (S.turn === 'bird' || viewF() === 'bird'); el.style.display = on ? '' : 'none';            // Sắc Lệnh của Chim
     if (on) datHTML(el, COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKG[{recruit: 'recruit', move: 'move', attack: 'attack', build: 'roost'}[c]]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<i class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${sI(cd.suit)}</i>`).join('')}</span></span>`; }).join('')); }
@@ -2963,9 +2975,17 @@ const viewF = () => NET.on ? NET.fac : S.pick ? S.pick.f : (!S.ai[S.turn] ? S.tu
 const CARDIMG={"p|fox": "img/bai-p-fox.webp", "amb|fox": "img/bai-amb-fox.webp", "dom|fox": "img/bai-dom-fox.webp", "p|rabbit": "img/bai-p-rabbit.webp", "amb|rabbit": "img/bai-amb-rabbit.webp", "dom|rabbit": "img/bai-dom-rabbit.webp", "p|mouse": "img/bai-p-mouse.webp", "amb|mouse": "img/bai-amb-mouse.webp", "dom|mouse": "img/bai-dom-mouse.webp", "p|bird": "img/bai-p-bird.webp", "amb|bird": "img/bai-amb-bird.webp", "dom|bird": "img/bai-dom-bird.webp"};
 const CARDIMGN={"Hang Chỉ Huy": "img/bai-hang-chi-huy.webp", "Phục Kích Chuột": "img/bai-amb-mouse.webp", "Chim Chạy Rừng": "img/bai-chim-chay-rung.webp", "Thu Thuế": "img/bai-thu-thue.webp", "Lá Chuột": "img/bai-p-mouse.webp", "Lá Cáo": "img/bai-p-fox.webp", "Phục Kích Thỏ": "img/bai-amb-rabbit.webp", "Hầm Hang": "img/bai-ham-hang.webp", "Công Binh": "img/bai-cong-binh.webp", "Lá Thỏ": "img/bai-p-rabbit.webp", "Lối Lậu": "img/bai-loi-lau.webp", "Phục Kích Cáo": "img/bai-amb-fox.webp", "Thống Trị Cáo": "img/bai-dom-fox.webp", "Thăm Bạn": "img/bai-tham-ban.webp", "Bọc Chim": "img/bai-boc-chim.webp", "Đòn Hiểm": "img/bai-don-hiem.webp", "Thợ Giáp": "img/bai-tho-giap.webp", "Bảo Kê": "img/bai-bao-ke.webp", "Kiếm Chuột": "img/bai-kiem-chuot.webp", "Mật Mã": "img/bai-mat-ma.webp", "Hiệu Triệu Thỏ": "img/bai-hieu-trieu-tho.webp", "Thợ Giày": "img/bai-tho-giay.webp", "Nỏ Chuột": "img/bai-no-chuot.webp", "Hành Trang Cáo": "img/bai-hanh-trang-cao.webp", "Phiên Chợ": "img/bai-phien-cho.webp", "Hành Trang Chuột": "img/bai-hanh-trang-chuot.webp", "Đe Cáo": "img/bai-de-cao.webp", "Trà Cáo": "img/bai-tra-cao.webp", "Lá Chim": "img/bai-p-bird.webp", "Túi Cũ": "img/bai-tui-cu.webp", "Hiệu Triệu Chuột": "img/bai-hieu-trieu-chuot.webp", "Dừng Lại": "img/bai-dung-lai.webp", "Góp Vốn": "img/bai-gop-von.webp", "Chuột Đội Bao": "img/bai-chuot-doi-bao.webp", "Thép Cáo": "img/bai-thep-cao.webp", "Thống Trị Thỏ": "img/bai-dom-rabbit.webp", "Do Thám": "img/bai-do-tham.webp", "Ngai Vàng": "img/bai-ngai-vang.webp", "Thống Trị Chim": "img/bai-dom-bird.webp", "Phục Kích Chim": "img/bai-amb-bird.webp", "Thống Trị Chuột": "img/bai-dom-mouse.webp", "Nỏ Chim": "img/bai-no-chim.webp", "Lái Buôn Gươm": "img/bai-lai-buon-guom.webp", "Hiệu Triệu Cáo": "img/bai-hieu-trieu-cao.webp", "Trà Thỏ": "img/bai-tra-tho.webp", "Trà Chuột": "img/bai-tra-chuot.webp"};
 const cardImg=c=>{ const k = cardKey(c); return (k && CARDIMGN[k.replace('!','')]) || CARDIMG[(ckind(c)||"p")+"|"+csuit(c)]; };
+/* ---- lá bài: dựng từ dữ liệu, tranh lấy trong ảnh lá cũ. GON = công dụng nói gọn, chạm lá để đọc đủ ---- */
+const GON = {'Thu Thuế': 'Bỏ 1 quân, rút 1 bài', 'Thợ Giáp': 'Chặn sát thương xúc xắc', 'Công Binh': 'Phòng thủ: +1 sát thương', 'Đòn Hiểm': '+1 sát thương khi tấn công, địch +1 điểm', 'Dừng Lại!': 'Lấy 1 bài, người đó +1 điểm', 'Hang Chỉ Huy': 'Đầu Ban ngày: đánh 1 trận', 'Thợ Giày': 'Đầu Ban đêm: đi 1 lượt', 'Hầm Hang': 'Bạn và 1 người cùng rút 1 bài', 'Mật Mã': 'Xem bài của 1 người', 'Do Thám': 'Tấn công không sợ Phục kích', 'Ngai Vàng': '+1 điểm mỗi khu cai trị'};
+const LOAIB = {craft: 'Chế tạo đồ', per: 'Dùng lâu dài', once: 'Dùng một lần', amb: 'Phục kích', dom: 'Thống trị'};
+const baiD = c => { const d = CARDS[cardKey(c)], s = csuit(c); return d || {s, k: '', n: 'Lá ' + SUITVN[c], c: [], t: s === 'bird' ? 'Dùng thay mọi loài khi trả chi phí.' : `Dùng trả chi phí xây, tuyển quân hoặc chế tạo cho khu ${SUITVN[c]}.`}; };
+const giaI = d => d.c.map(x => x === 'any' ? '<i class="hoi">?</i>' : sI(x)).join('');
+const dinh = t => t.replace(/Ban (ngày|đêm)|([+]?\d) (sát|điểm|quân|bài|lượt|trận|người|khu|góc)|Phục kích|chi phí/g, x => x.replace(/ /g, '\u00a0'));   // giữ cụm chữ trên một dòng
+const gonB = d => { const v = SUITVN[d.s]; return d.it ? `<span class="ldo">${itI(d.it)}<b>+${d.vp} điểm</b></span>` : d.k === 'amb' ? `Phòng thủ ${d.s === 'bird' ? 'mọi khu' : 'khu ' + v}: gây 2 sát thương` : d.k === 'dom' ? (d.s === 'bird' ? 'Giữ 2 góc đối diện là thắng' : `Giữ 3 khu ${v} là thắng`) : d.k === 'once' ? `Loại mọi quân địch ở khu ${v}` : GON[d.n] || (d.s === 'bird' ? 'Dùng thay mọi loài' : `Trả chi phí khu ${v}`); };
+const laBai = c => { const d = baiD(c); return `<span class="labai s-${d.s}${d.k === 'dom' ? ' dom' : ''}"><span class="lh">${sI(d.s)}<b${tenBai(c).length > 13 ? ' class="dai"' : ''}>${tenBai(c)}</b></span><span class="lt"><img src="${d.k === 'dom' ? `img/tranh-dom-${d.s}.webp` : cardImg(c)}" alt="">${d.c.length ? `<span class="lg">${giaI(d)}</span>` : ''}</span><span class="lc${!d.it && gonB(d).length > 30 ? ' dai' : ''}">${d.it ? gonB(d) : dinh(gonB(d))}</span></span>`; };
 function zoomCard(c){
   let z = document.getElementById('cardZoom'); if (!z){ z = document.createElement('div'); z.id = 'cardZoom'; document.body.appendChild(z); z.addEventListener('click', () => z.classList.remove('on')); }
-  z.innerHTML = `<div class="czc"><img src="${cardImg(c)}" alt=""></div>`; z.classList.add('on');
+  const d = baiD(c); z.innerHTML = `<div class="czc">${laBai(c)}<div class="ctt"><button type="button" class="hx" title="Đóng">✕</button><b>${tenBai(c)}</b><em>${LOAIB[d.k] || 'Bài thường'}</em><p>${d.t}</p>${d.c.length ? `<div class="cgi">Cần chế tạo ở khu ${giaI(d)}</div>` : ''}</div></div>`; z.classList.add('on');
 }
 function fanHand(){ const el = document.getElementById('hand'); const cs = [...el.querySelectorAll('.hc .cd')], n = cs.length, st = Math.min(8, 40 / Math.max(n - 1, 1)); cs.forEach((c, i) => { const o = i - (n - 1) / 2; c.style.setProperty('--r', (o * st).toFixed(1) + 'deg'); c.style.setProperty('--y', (o * o * (n > 6 ? .9 : 1.8)).toFixed(1) + 'px'); }); }
 function handHTML(){
@@ -2981,7 +3001,7 @@ const tenBai = c => ckind(c) || CNAME(c) ? cname(c) : 'Lá ' + SUITVN[c];
 function handHTML0(){
   const f = viewF(); const el = document.getElementById('hand'); if (!f){ el.style.display = 'none'; return; }
   const H = S.hand[f], p = S.pick && S.pick.f === f ? S.pick : null; el.style.display = 'flex';
-  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : ''}</div><div class="hc">${H.map((c, i) => `<button class="cd im ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}"><img src="${cardImg(c)}" alt=""><span class="tb">${tenBai(c)}</span></button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`;
+  el.classList.toggle('pk', !!p); el.innerHTML = `<div class="hh"${p ? '' : ' hidden'}>${p ? `<span class="hp">${p.prompt}</span>${p.cancel ? '<button data-card="x">Hủy</button>' : ''}` : ''}</div><div class="hc">${H.map((c, i) => `<button class="cd ${csuit(c)}${ckind(c) ? ' sp' : ''}${p ? (p.ok(c, i) ? ' on' : ' dim') : ''}" data-card="${i}" title="${ctip(c)}">${laBai(c)}</button>`).join('') || '<span class="muted">(hết bài)</span>'}</div>`;
 }
 function decreeHTML(){
   return `<div class="dcr">${COLS.map(c => `<div><b>${COLN[c]}</b>${S.decree[c].map(cd => `<span class="dc ${cd.suit}${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}" title="${cd.viz ? 'Tể tướng' : SUITVN[cd.suit]}">${sI(cd.suit)}${cd.viz ? '★' : ''}</span>`).join('') || '<em class="muted">trống</em>'}</div>`).join('')}</div><div class="ldrb"><img src="${LEADIMG[LEADERS[S.leader].img]}" onclick="showCardBig(this.src)" title="Bấm để xem lớn"><img src="${LEADIMG.tetuong}" onclick="showCardBig(this.src)" title="Tể tướng — bấm để xem lớn"><div class="muted"><b>Thủ lĩnh: ${LEADERS[S.leader].n}</b><br>${LEADERS[S.leader].t}</div></div>`;
