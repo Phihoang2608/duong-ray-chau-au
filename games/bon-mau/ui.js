@@ -110,7 +110,7 @@ const BMUI=(()=>{
         <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
         <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
         ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ!':'CÒN 1'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
-        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${swapT?'<div class="gv">Đổi bài với người này</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
+        ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
 
     /* ---- giữa bàn ---- */
     const dirTxt=S.dir===1?'↻ Chiều thuận':'↺ Chiều ngược';
@@ -128,7 +128,7 @@ const BMUI=(()=>{
     else if(S.phase==='challenge'){ const C=S.ch, by=S.seats[C.by].name;
       stat=challengeMe?`<div class="st alert"><h3>${api.esc(by)} đánh +4, đổi sang màu ${CN[S.color].toLowerCase()}</h3><p>Nếu bạn nghi ${api.esc(by)} còn lá màu <b>${CN[C.color].toLowerCase()}</b> mà vẫn đánh +4 thì thách thức.<br>Đúng: họ rút 4 lá. Sai: bạn rút 6 lá và mất lượt.</p><div class="btns"><button class="mbtn red big" data-a="challenge">Thách thức!</button><button class="mbtn big" data-a="accept">Chấp nhận ${S.opt.stack?'':'(rút 4 lá)'}</button></div></div>`
         :`<div class="st alert"><h3>${api.esc(by)} đánh +4</h3><p>${api.esc(S.seats[C.to].name)} đang quyết định có thách thức không…</p></div>`; }
-    else if(S.phase==='swap'){ stat=swapMe?`<div class="st alert"><h3>Đánh 7: đổi bài!</h3><p>Chạm vào một người chơi để đổi toàn bộ bài trên tay với họ.</p></div>`:`<div class="st"><h3>${api.esc(S.seats[S.sw.by].name)} đang chọn người đổi bài…</h3></div>`; }
+    else if(S.phase==='swap'){ stat=swapMe?`<div class="st my"><h3>Đánh 7: chạm người muốn đổi bài</h3><p></p></div>`:`<div class="st"><h3>${api.esc(S.seats[S.sw.by].name)} đang chọn người đổi bài…</h3></div>`; }
     else { const cn=api.esc(S.seats[S.cur].name);
       let body; if(myTurn){ if(P>0) body=`Bạn đang bị cộng dồn <b>+${P}</b>. Đánh ${S.penKind==='D'?'+2':'+4'} để chuyển tiếp, hoặc chạm chồng rút để rút ${P} lá.`;
         else if(S.drew!=null) body=``;
@@ -146,7 +146,7 @@ const BMUI=(()=>{
     if(catchOn) btns.push(`<button class="mbtn red urgent" data-a="catch">Bắt ${api.esc(S.seats[S.catch.seat].name)} quên hô CÒN 1!</button>`);
     let info=''; if(pick>=0) info=`<div class="chips mau">${BM.COLORS.map(c=>`<button class="mbtn colb c-${c}" data-c="${c}">${CN[c]}</button>`).join('')}<button class="mbtn sm" data-c="x">Hủy</button></div>`;
     else if(multi){ const cs=[...new Set(multi.dup.map(j=>hand[j][0]))], n1=1+multi.dup.length;
-      info=`<div class="chips mau"><button class="mbtn gold" data-m="1">Đánh 1 lá</button>${cs.map(c=>`<button class="mbtn colb c-${c}" data-m="${c}">Cả ${n1} lá, ${CN[c].toLowerCase()}</button>`).join('')}<button class="mbtn sm" data-m="x">Hủy</button></div>`; }
+      info=`<div class="chips mau ${cs.length>2?'nhieu':''}"><button class="mbtn gold" data-m="1" aria-label="Đánh 1 lá"><span class="ca">Đánh </span>1 lá</button>${cs.map(c=>`<button class="mbtn colb c-${c}" data-m="${c}" aria-label="Đánh cả ${n1} lá, màu trên cùng ${CN[c].toLowerCase()}"><span class="ca">Cả </span>${n1} ${BMArt.dot(c)}</button>`).join('')}<button class="mbtn sm" data-m="x">Hủy</button></div>`; }
         else if(canJump) info=`<div class="inf">Đang bật <b>đánh chen ngang</b>: có lá giống hệt lá trên bàn thì chạm để đánh ngay!</div>`;
     act=`<div class="bmact">${info}${pick>=0||multi?'':`<div class="btns">${btns.join('')}</div>`}</div>`;
 
