@@ -380,6 +380,7 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
         (pick.res==null?`<button class="tbtn gold" data-a="reserve" ${P.res.length>=3?'disabled':''}>${P.res.length>=3?(D?'Đủ 3':'Đủ 3 thẻ'):(D?'Giữ':'Giữ chỗ'+(S.bank[5]?' +1 vàng':''))}</button>`:'')+
         '<button class="tbtn" data-a="cancel">Hủy</button>';
     }else if(sel.length)note=(D?'':'Đã chọn ')+sel.map(c=>A.gemSVG(c,17,c)).join('');
+    if(!P&&S.phase==='play'&&S.step!=='discard')actions='<strong>Bạn đang xem ván này</strong>';   // người xem không có nút lấy đá
     if(S.last&&S.phase==='play')note='Vòng cuối · '+note;
     return {actions,note};
   }

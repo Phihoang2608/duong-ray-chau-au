@@ -1,0 +1,19 @@
+/* Chạy nguyên máy chủ thông báo (push-server/src/index.js) ngay trong Node: SQLite thật, mạng giả. Không gửi gì ra ngoài.
+   hopThu: mọi gói Web Push máy chủ định gửi, đã giải mã bằng khóa của "máy người chơi" giả. */
+const path = require('path'), { webcrypto: W } = require('crypto'); const { DatabaseSync } = require('node:sqlite'); const S = W.subtle, te = new TextEncoder();
+const b64u = b => Buffer.from(b).toString('base64url'), un = s => new Uint8Array(Buffer.from(s, 'base64url'));
+async function hkdf(salt, ikm, info, n) { const k = await S.importKey('raw', ikm, 'HKDF', false, ['deriveBits']); return new Uint8Array(await S.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, n * 8)); }
+async function mayGia(ep) { const kp = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']), pub = new Uint8Array(await S.exportKey('raw', kp.publicKey)), auth = W.getRandomValues(new Uint8Array(16)); return { ep, kp, pub, auth, sub: { endpoint: ep, keys: { p256dh: b64u(pub), auth: b64u(auth) } } }; }
+async function giaiMa(m, body) { const salt = body.slice(0, 16), n = body[20], as = body.slice(21, 21 + n), ct = body.slice(21 + n); const pk = await S.importKey('raw', as, { name: 'ECDH', namedCurve: 'P-256' }, false, []); const z = new Uint8Array(await S.deriveBits({ name: 'ECDH', public: pk }, m.kp.privateKey, 256));
+  const ikm = await hkdf(m.auth, z, Buffer.concat([te.encode('WebPush: info\0'), m.pub, as]), 32), cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12); const k = await S.importKey('raw', cek, 'AES-GCM', false, ['decrypt']); const p = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv }, k, ct)); return JSON.parse(new TextDecoder().decode(p.slice(0, p.lastIndexOf(2)))); }
+async function taoMayChu(tin) {
+  const { Push } = await import(path.join(__dirname, '../../push-server/src/index.js')); const db = new DatabaseSync(':memory:'), kho = new Map(), may = new Map(), hopThu = []; let hen = null, ma = 201;
+  const ctx = { storage: { sql: { exec: (q, ...a) => { const s = db.prepare(q), r = /^\s*SELECT/i.test(q) ? s.all(...a) : (s.run(...a), []); return { toArray: () => r }; } }, get: async k => kho.get(k), put: async (k, v) => { kho.set(k, v); }, getAlarm: async () => hen, setAlarm: async t => { hen = t; } } };
+  const gui = async (u, o = {}) => { u = String(u); if (u === 'https://web-thu.test/tin-tuc.json') return typeof tin.v === 'string' ? new Response(tin.v, { status: 500 }) : Response.json(tin.v); const m = may.get(u); if (!m) throw new Error('máy chủ gọi ra địa chỉ lạ: ' + u); hopThu.push({ ep: u, tin: await giaiMa(m, new Uint8Array(o.body)), dau: o.headers }); return new Response(null, { status: ma }); };
+  const sv = new Push(ctx, { DEV: '1', SITE: 'https://web-thu.test/', CONTACT: 'https://web-thu.test/' }); const giay = uid => 'Bearer ' + b64u(JSON.stringify({ alg: 'none' })) + '.' + b64u(JSON.stringify({ sub: uid })) + '.';
+  const trong = async f => { const cu = globalThis.fetch; globalThis.fetch = gui; try { return await f(); } finally { globalThis.fetch = cu; } };   /* chỉ thay mạng trong lúc máy chủ chạy */
+  return { hopThu, may, db, dat: m => { ma = m; }, themMay: async ep => { const m = await mayGia(ep); may.set(ep, m); return m; },
+    goi: (p, uid, body) => trong(async () => (await sv.fetch(new Request('https://x' + p, { method: 'POST', headers: { authorization: giay(uid) }, body: JSON.stringify(body || {}) }))).json()),
+    luot: () => trong(async () => { const r = await (await sv.fetch(new Request('https://do/push/cron', { method: 'POST', headers: { 'x-cron': '1' } }))).json(); while (hen) { hen = null; await sv.alarm(); } return r.n; }), chayHang: () => trong(async () => { while (hen) { hen = null; await sv.alarm(); } }) };
+}
+module.exports = { taoMayChu };

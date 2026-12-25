@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 525;
+const V = 529;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -79,6 +79,14 @@ function notifyClients() {
   });
 }
 
+/* tin về trò chơi: luôn lấy bản mới, mất mạng mới dùng bản đã lưu; đăng tin không tính là "có bản mới" của web */
+function freshFirst(e, r) {
+  return caches.open(C).then(c => fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+    if (res && res.ok) e.waitUntil(c.put(r.url, res.clone()).catch(() => {}));
+    return res;
+  }).catch(() => c.match(r.url).then(m => m || Response.error())));
+}
+
 /* bản đã lưu trước cho nhanh, tải bản mới ở nền */
 function savedFirst(e, r) {
   return caches.open(A).then(c => c.match(r).then(m => {
@@ -97,12 +105,13 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;                                     /* Firebase, MQTT, CDN: để nguyên */
   if (r.headers.has('range') || /\.(mp4|webm|m4a)$/i.test(u.pathname)) return; /* video phát dần: để trình duyệt tự lo */
+  if (u.pathname.endsWith('/tin-tuc.json')) return e.respondWith(freshFirst(e, r));
   const code = r.mode === 'navigate' || u.pathname.endsWith('/') || /\.(html?|js|mjs|css|json|webmanifest|txt|xml)$/i.test(u.pathname);
   e.respondWith(code ? codeFirst(e, r) : savedFirst(e, r));
 });
 
 /* ---------- THÔNG BÁO ĐẨY (máy chủ push-server gửi xuống, kể cả khi app đang đóng) ----------
-   Nội dung: {t: tiêu đề, b: nội dung, u: đường dẫn trong web, k: loại, g: nhãn gộp}.
+   Nội dung: {t: tiêu đề, b: nội dung, u: đường dẫn trong web, k: loại, g: nhãn gộp, im: mã game để lấy ảnh}.
    Đang mở app và nhìn thấy màn hình thì không hiện "đến lượt" / "tin nhắn" nữa (trong app đã báo rồi). */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { t: '1 Ván Board Game', b: e.data.text() }; } catch (y) {} }
@@ -112,6 +121,7 @@ self.addEventListener('push', e => {
     if (seeing && (d.k === 'turn' || d.k === 'msg')) return null;
     return self.registration.showNotification(d.t || '1 Ván Board Game', {
       body: d.b || '', icon: scope + 'pwa/icon-192.png', badge: scope + 'pwa/badge-96.png', tag: d.g || d.k || 'pbg', renotify: true,
+      image: /^[\w-]{1,40}$/.test(d.im || '') ? scope + 'games/' + d.im + '/assets/thumb.jpg' : undefined,
       data: { u: d.u || '', k: d.k || '' }, vibrate: d.k === 'turn' || d.k === 'invite' ? [120, 60, 120] : [80]
     });
   }));
