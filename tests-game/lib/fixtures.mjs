@@ -102,12 +102,17 @@ export async function scan(page) {
     if (!modal) for (const [fx, fy] of [[.5, .5], [.3, .5], [.7, .5], [.5, .3], [.5, .75]]) { for (let p = document.elementFromPoint(W * fx, H * fy); p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p), r = p.getBoundingClientRect();
       if (/fixed|absolute/.test(c.position) && c.zIndex !== 'auto' && +c.zIndex > 0 && !p.querySelector('.tb-top,.ov-stage') && p.id !== 'tb-game' && ((r.width * r.height > W * H * .4 && c.position === 'fixed') || r.width * r.height > W * H * .1 && [...p.querySelectorAll('button')].some(b => /đóng|tiếp|đã hiểu|ván|chọn|huỷ|hủy|để sau|xong|xem|mua/i.test(b.textContent)) && !p.querySelector('#tb-game') && !/seat|plate|hand|panel|side|dock|board/i.test(p.className + ' ' + p.id))) modal = p; } if (modal) break; }
     const btns = [...document.querySelectorAll('button,[role=button],.tbtn,a.btn')].filter(b => shown(b) && getComputedStyle(b).pointerEvents !== 'none' && !b.closest('#pbg-dr,#msr-bub,#tb-dd'));
+    /* màn che phủ gần kín trang mà không có gì để bấm: người chơi bị kẹt */
+    if (modal) { const r = modal.getBoundingClientRect(); if (r.width * r.height > W * H * .8 && !modal.querySelector('button,[role=button],a[href],input') && !modal.onclick && getComputedStyle(modal).pointerEvents !== 'none') out.add('man-che: ' + nm(modal) + ' phủ kín trang mà không có nút nào'); }
     for (const b of btns) {
       const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, sc = scroller(b);
       if ((x < 0 || y < 0 || x > W || y > H) && !sc) { out.add('ngoai-man-hinh: ' + nm(b) + ' “' + norm(b.textContent) + '”'); continue; }
       if (sc) { const s = sc.getBoundingClientRect(); if (x < s.left || x > s.right || y < s.top || y > s.bottom || y > H) { if ((y < s.top || y > s.bottom || y > H) && s.width * s.height > W * H * .35 && !b.closest('[class*=log],[class*=chat]')) out.add('cuon-trong: phải cuộn trong bàn mới thấy nút ' + nm(b) + ' “' + norm(b.textContent) + '”'); continue; } }
       if (modal && !modal.contains(b)) continue;
-      if (b.disabled) continue; const t = document.elementFromPoint(x, y); if (!t || t === b || b.contains(t) || t.contains(b)) continue;
+      if (b.disabled) continue; const t = document.elementFromPoint(x, y); if (!t || t === b || b.contains(t)) continue;
+      if (t.contains(b)) { /* chạm trúng khung cha: chỉ là lỗi khi một lớp ::before/::after nổi của khung đó phủ lên nút */
+        if (['::before', '::after'].some(k => { const c = getComputedStyle(t, k); return c.content !== 'none' && c.display !== 'none' && c.pointerEvents !== 'none' && /absolute|fixed/.test(c.position) && c.zIndex !== 'auto' && +c.zIndex > 0; })) out.add('bi-che: ' + nm(b) + ' “' + norm(b.textContent) + '” bị lớp nổi của ' + nm(t) + ' che');
+        continue; }
       const ow = t.closest('button,[role=button]'); if (/toast/i.test(nm(t) + nm(t.parentElement || t))) continue;
       out.add('bi-che: ' + nm(b) + ' “' + norm(b.textContent) + '” bị ' + nm(ow || t) + ' che');
     }

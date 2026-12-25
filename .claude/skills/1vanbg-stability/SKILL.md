@@ -17,7 +17,7 @@ Không thay đổi luật chơi hay làm mất chức năng cũ khi chỉ đư�
 2. Tạo nhánh riêng từ `origin/main` và điểm khôi phục: `git tag -f truoc-khi-sua-$(date +%m%d-%H%M)` (tag ở máy, không cần đẩy).
 3. `cd tests-game && npm ci && cd .. && node tests-game/run.mjs fast`: ghi lại kết quả TRƯỚC khi sửa. Đang có lỗi sẵn thì báo ngay, đừng nhận nhầm là lỗi của mình.
 4. Xác định đúng file cần sửa và ai đang dùng nó: `grep -rl "core/<tên file>" games/*/index.html`. Tra `tests-game/game-matrix.json` (danh sách mọi game lấy từ mã nguồn, game nào dùng khung chung, bàn oval, BETA).
-5. Tính năng mới thì làm module riêng (một file trong `core/` hoặc thư mục game), CSS có tiền tố riêng, không thêm biến toàn cục trùng tên, dọn timer và listener khi tắt. Rủi ro cao thì có công tắc: `window.PBG_OFF` hoặc một khoá trong file json (như `ai-config.json`), bọc `try/catch` để hỏng riêng nó mà web và game cũ vẫn chạy.
+5. Tính năng mới thì làm module riêng (một file trong `core/` hoặc thư mục game), CSS có tiền tố riêng, không thêm biến toàn cục trùng tên, dọn timer và listener khi tắt. Rủi ro cao thì PHẢI có công tắc riêng: một khoá `on` trong file json của tính năng đó (mẫu đang chạy: `ai-config.json`, đọc ở `core/ai.js`), nạp bằng `try/catch`; `on:false` hoặc file hỏng thì tính năng tự ẩn, web và game cũ vẫn chạy. Web CHƯA có công tắc dùng chung cho mọi tính năng, đừng ghi là có. Kèm một bài kiểm thử: tắt công tắc rồi mở trang chủ và một game, không được có lỗi.
 6. Đổi cấu trúc dữ liệu: đọc được cả dạng cũ lẫn dạng mới, không xoá trường cũ. Xu, EXP, vật phẩm, lượt quay phải do máy chủ duyệt (`server/src/bank.js`), mỗi giao dịch có mã riêng để không cộng hai lần.
 
 ## 1. Bố cục cố định (không giật, không nhảy)
@@ -131,6 +131,7 @@ Người chơi thường mở ở cửa sổ trình duyệt bình thường (có
 - Lỗi bố cục cũ nằm trong `tests-game/e2e/layout-baseline.json`: chỉ được bớt đi. Sửa xong lỗi cũ thì chạy `UPDATE_LAYOUT=1 npx playwright test games` rồi `node tools/layout-baseline.mjs` (trong thư mục `tests-game`). Không thêm lỗi mới vào đó để cho qua.
 - Giao diện đổi CÓ CHỦ Ý theo yêu cầu: khai tên màn và lý do vào `tests-game/visual-ok.json` với đúng số V. Ảnh trước, sau, chỗ khác nhau nằm ở `tests-game/.out/visual/`, gửi cho chủ web.
 - Lỗi biết trước nhưng chưa sửa: `tests-game/known-issues.json`, ghi rõ triệu chứng. Sửa xong thì xoá dòng đó.
+- Bộ soi bố cục tự được kiểm tra bằng lỗi giả ở `tests-game/e2e/bo-soi.spec.mjs`. Gặp kiểu che mới mà bộ soi không thấy thì thêm lỗi giả vào đó trước, rồi mới sửa `scan`.
 - Thêm game mới: chạy `node tests-game/tools/matrix.mjs`; các bài kiểm thử tự nhận game mới.
 - Bộ này là trình duyệt Chrome thật nhưng GIẢ LẬP cỡ màn hình, Firebase và máy chủ tin nhắn. Chưa thay được: iPhone thật (Safari), bật toàn màn hình thật, 4G thật, gọi thoại. Khi báo cáo phải ghi những thứ đó là CHƯA KIỂM THỬ nếu chưa làm.
 
