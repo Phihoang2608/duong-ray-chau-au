@@ -22,4 +22,10 @@ MỌI lần sửa repo này, kể cả chỉ đổi màu hay sửa một game, P
 - Online qua Firebase (Auth/Firestore) + MQTT. KHÔNG làm mất dữ liệu tài khoản/xu/rank/bạn bè; không đổi công thức rank/tiền/nhiệm vụ trừ khi được yêu cầu; đổi security rules phải hỏi chủ web.
 - Thử: `python3 -m http.server 8790` + Playwright (Chrome `/usr/bin/google-chrome`, chặn `**/firebasejs/**`, `localStorage 'pbg-skip'='1'`, MQTT giả qua BroadcastChannel). Chụp ảnh cả điện thoại dọc/ngang lẫn PC.
 
+## Đăng tin về trò chơi
+Phi nhắn một câu (vd "đăng tin: có game Bốn Màu") là đủ. Claude thêm một mục vào đầu `tin-tuc.json` rồi đẩy lên, không cần tăng `V`:
+- `id` không trùng (ngày-tên), `at` giờ đăng có `+07:00` (đặt giờ tương lai = hẹn giờ), `k`: `moi` / `capnhat` / `sukien`, `g` mã game (rỗng nếu chung), `t` tối đa 60 chữ cái, `b` tối đa 100, `end` giờ hết hạn (không bắt buộc).
+- Không có `"push": 1` thì tin chỉ nằm trong chuông trên web. Có `"push": 1` thì đẩy tới điện thoại mọi người đã bật: CHỈ thêm khi Phi nói rõ là báo tới điện thoại, và cho Phi xem chữ trước.
+- Chỉ ghi điều có thật trên web. Không tự đăng tin khi Phi chưa bảo. `tests/thong-bao.spec.js` kiểm tra file này.
+
 Xem thêm skill `phi-board-games-web` cho chi tiết cấu trúc và cách thêm game mới.
