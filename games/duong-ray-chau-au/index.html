@@ -3350,7 +3350,8 @@ function renderClock(){
 setInterval(()=>{ if(!G || !document.getElementById('turnPill')) return; updateTurnClock(); const sec=renderClock();
   /* Canh bảng chọn vé: đang phải chọn mà bảng biến mất thì mở lại ngay (chỉ kiểm tra, không vẽ lại bàn) */
   try{ if (ME>=0 && ((G.phase==='pick' && G.initial && G.initial[ME]) || (G.phase==='play' && G.pending && G.pending.pi===ME))
-        && !document.querySelector('#tkPick .tpick')) ensureModal(); }catch(e){}
+        && !document.querySelector('#tkPick .tpick')
+        && !(UIS.modalKey==='user' && $('#modal').classList.contains('show'))) ensureModal(); }catch(e){}   /* đang mở hộp hỏi rời đi, cài đặt… thì để người chơi bấm xong đã */
   if (sec==null) return;
   if (sec>=WARN_AT && sec<TURN_LIMIT && !document.hidden){ UIS.tickOdd=!UIS.tickOdd; SFX.tick(UIS.tickOdd, G.phase==='play' && G.cur===ME); }
   // Hết 60 giây: máy chủ (chơi đơn hoặc chủ phòng) tự chuyển lượt
