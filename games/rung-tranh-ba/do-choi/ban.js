@@ -8,7 +8,7 @@ export const M = 1.2, GOC = 48 * Math.PI / 180, SE = Math.sin(GOC), CE = Math.co
 export const doi = (u, v) => [(u - 50) * M, (v - 28) / SE * M];                       // ô bản vẽ (100 x 56) -> toạ độ bàn
 export const VUNG = {x: 50, y: 28, w: 152, h: 94};                                    // phần bản vẽ có trong ảnh nền
 export const KHU = [[15.5,12.5],[52.5,9.8],[83.5,12.5],[33.5,20.8],[10.5,28.5],[30.5,35.5],[65,28],[90.5,29.5],[57,46.3],[82.5,49],[36.2,50.2],[13.5,48.3]];
-export const LAU = {0: [3.2,9.8], 2: [97.3,10.2], 11: [-.6,47.6], 9: [95.3,44]};      // bốn chỗ đặt lâu đài
+export const LAU = {0: [3.3,9.7], 2: [96.6,10.2], 11: [.9,47.6], 9: [94.9,44]};      // bốn chỗ đặt lâu đài
 export const RUNG = [[28.5,13.6],[21.5,24.6],[76,20.8],[19.2,36.2],[64.5,38.6],[25.2,46.6],[80,35.6]];   // bảy bãi trống trong rừng
 const CONG = {'0_1': 2.6, '1_2': 1.6, '0_3': -1.3, '2_3': -1.6, '6_9': 1, '7_9': -1.6, '4_11': -.8, '0_4': -.8, '2_7': 1.2, '8_9': .9, '5_8': 1, '10_11': -1, '5_11': 1.2, '4_5': .8, '3_5': .7, '5_6': -1.3, '6_7': 1, '8_10': -.8};
 /* đường mòn, uốn đúng như trong ảnh nền */
@@ -25,13 +25,13 @@ export function duong(a, b){
 const TL = new THREE.TextureLoader();
 const anh = (f, mau = true) => new Promise(ok => { const t = TL.load(HERE + f, () => ok(t), undefined, () => ok(null)); if (mau) t.colorSpace = THREE.SRGBColorSpace; });
 /* từng món: [bề rộng, cao phía trên, cao phía dưới, lệch ngang] tính theo ô bản vẽ, khớp với khung lúc dựng */
-const KHUNG = {keep: [15, 10.5, 5.5, .9]}, KM = [10, 7.6, 3.6, .9];
-const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep', 'sym'];
+const KHUNG = {keep: [14, 10.5, 4.5, .9], sym: [8, 5.2, 2.6, .9]}, KM = [8, 4.2, 2.6, .9];
+const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep', 'sym', 'o'];
 
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
-  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-2.webp' : 'nen-2-nho.webp'), anh('nuoc-1.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-2.webp'))]);
+  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-3.webp' : 'nen-3-nho.webp'), anh('nuoc-2.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-3.webp'))]);
   if (!nen) throw new Error('khong tai duoc ban do');
   const an = Math.min(4, renderer.capabilities.getMaxAnisotropy()); nen.anisotropy = an; [nen, nuoc].forEach(t => { if (t) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; }); if (nhieu) nhieu.wrapS = nhieu.wrapT = THREE.RepeatWrapping;
 
@@ -44,8 +44,10 @@ float gap(float t, float lo, float hi){ if (t < 0.) return lo * (1. - abs(1. - m
 void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w)); vec3 c = texture2D(map, u).rgb; vec4 w = texture2D(uW, u);
   if (w.r > .02){ vec2 f = (w.gb / max(w.r, .001) * 2. - 1.); f.y = -f.y; float a = fract(uT * .16), b = fract(uT * .16 + .5), k = abs(a - .5) * 2.;                       // nước trôi theo dòng
     vec2 q = vP * .085; float n = mix(texture2D(uN, q - f * a * .5).g, texture2D(uN, q + .37 - f * b * .5).g, k), n2 = texture2D(uN, vP * .19 + vec2(uT * .02, -uT * .015)).b;
-    c += w.r * (smoothstep(.60, .74, n) * vec3(.20, .24, .22) + smoothstep(.66, .78, n2 * .6 + n * .4) * vec3(.24)); c -= w.r * smoothstep(.42, .26, n) * vec3(.05, .05, .02); }
+    c += w.r * (smoothstep(.60, .78, n) * vec3(.05, .09, .08) + smoothstep(.70, .80, n2 * .6 + n * .4) * vec3(.16)); c -= w.r * smoothstep(.42, .26, n) * vec3(.03, .04, .02); }
   c *= 1. - uM * smoothstep(.50, .70, texture2D(uN, vP * .0034 + uT * vec2(.0024, .0013)).r);                                                                          // bóng mây trôi rất nhẹ
+  vec2 b0 = vec2(vUv.x * 152. - 26., (1. - vUv.y) * 94. - 19.), d0 = max(max(-b0, b0 - vec2(100., 56.)), 0.) / vec2(22., 18.); float xa = clamp(max(d0.x, d0.y), 0., 1.);      // rừng ngoài rìa trầm dần để mắt dồn vào bàn chơi
+  c = mix(vec3(dot(c, vec3(.33))), c, 1. - .22 * xa) * (1. - .34 * xa);
   gl_FragColor = vec4(c * uS, 1.);
   #include <colorspace_fragment>
 }`});

@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=2">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=3">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -323,7 +323,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=2';
+import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=3';
 
 const MS = 0.165;                       // mm -> đơn vị thế giới
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -478,16 +478,18 @@ const vcMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8,
    (u, v): u sang phải, v về phía người xem */
 const LA = 0;                                                       // bàn luôn nhìn thẳng từ phía nam
 const UV = (cid, u, v) => new THREE.Vector3(CL[cid].x + u, GY, CL[cid].z + v);
-const FRONT = .44;                                                  // tâm hàng quân, tính theo bán kính khu
+const FRONT = .60;                                                  // tâm hàng quân, tính theo bán kính khu
 const frontPos = cid => UV(cid, 0, RK * FRONT);
-const LAY = {1: [[0, -4.8]], 2: [[-3.54, -4.32], [3.54, -4.32]], 3: [[-5.7, -2.76], [0, -5.94], [5.7, -2.76]]};
+const LAY = {1: [[0, -4.6]], 2: [[-3.3, -4.0], [3.3, -4.0]], 3: [[-5.1, -2.5], [0, -5.7], [5.1, -2.5]]};      // mọi ô nằm gọn trong viền khu, không ô nào chạm ô nào
 function layPos(cid, i){ const c = CL[cid], n = c.slots + (c.ruinAt ? 1 : 0), L = LAY[n], q = L[c.ruinAt ? (i === 0 ? 0 : i === 1 ? 2 : 1) : i] || L[0]; return UV(cid, q[0], q[1]); }
-const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? .97 : 1.08;                              // khu ba chỗ thì nhà nhỏ hơn một chút
+const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? 1.1 / 1.2 : 1;                         // 1 công trình = 1 ô xây: cỡ nhà đi theo đúng cỡ ô vẽ trên bàn
 const ruinPos = cid => layPos(cid, CL[cid].slots), slotPos = (cid, i) => layPos(cid, i);
 const inFront = (p, d) => new THREE.Vector3(p.x, GY, p.z + d);
 const symPos = cid => UV(cid, -RK * 1.02, RK * .30), vagPos = cid => UV(cid, RK * .97, RK * .24);
 const questPos = cid => cid === 0 ? UV(cid, RK * .98, RK * .8) : UV(cid, RK * 1.02, -RK * .62);
-const setSlotMark = () => {};                                        // ô đất trống đã vẽ sẵn trên bàn, nhà đặt lên là che đi
+/* ô xây trống: khung đá thấp. Xây nhà lên thì ô nhường chỗ cho nhà, nhà bị phá thì ô hiện lại */
+const oTrong = CL.map((c, cid) => Array.from({length: c.slots}, (_, i) => { const g = BAN.mieng('o'); g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); g.children[0].renderOrder = 2.6; scene.add(g); return g; }));
+const setSlotMark = (cid, i, on) => { if (oTrong[cid] && oTrong[cid][i]) oTrong[cid][i].visible = !!on; };
 
 /* token gỗ của Đội Mèo đặt cạnh các xưởng cưa trên bản đồ (không còn khay tài nguyên) */
 const stock = {cat: []};
@@ -728,13 +730,13 @@ const EMO = {happy: '✨', angry: '💢', sad: '💧'};
 
 /* ---------- lính 3D có xương: mô hình của Phi, mỗi con có bản gần (rõ mặt) và bản xa (nhẹ) ---------- */
 let CATSKIN = null, BIRDSKIN = null, FOXSKIN = null, VAGSKIN = null;
-const USC = 3.5;                                                     // cỡ quân trên bàn
-const RIM = {value: .42};
+const USC = 3.05;                                                     // cỡ quân trên bàn
+const RIM = {value: .30}, DAU = 1.18;                                   // DAU: đầu to hơn một chút để nhìn rõ mặt khi nhân vật nhỏ
 /* viền sáng quanh người để quân nổi khỏi nền rừng */
 function litUnit(mat, hex){
-  const c = new THREE.Color(hex); mat.metalness = 0; mat.roughness = .74; mat.envMapIntensity = .9;
+  const c = new THREE.Color(hex); mat.metalness = 0; mat.roughness = .92; mat.envMapIntensity = .5;
   mat.onBeforeCompile = s => { s.uniforms.uRim = RIM; s.uniforms.uRimC = {value: c};
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim; uniform vec3 uRimC;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pow(diffuseColor.rgb, vec3(.92)) * 1.06;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim; uniform vec3 uRimC;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q = pow(diffuseColor.rgb, vec3(.86)); float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, 1.14); diffuseColor.rgb = clamp((q - .18) * 1.12 + .20, 0., 1.); }')
       .replace('#include <opaque_fragment>', 'float rm = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 2.6); outgoingLight += uRimC * rm * uRim * (.35 + .65 * max(normal.y, 0.));\n#include <opaque_fragment>'); };
   return mat;
 }
@@ -855,12 +857,13 @@ function makeSkinCat(SK = CATSKIN, fac = 'cat'){
   SK.animations.forEach(c => { const a = mixer.clipAction(c); a.play(); a.paused = true; a.enabled = false; act[c.name] = a; w[c.name] = 0; t[c.name] = 0; });
   w.Idle = 1; t.Idle = Math.random() * 2;
   const dm = () => new THREE.Group();
-  g.userData = {root, skin: {mixer, act, w, t, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
+  g.userData = {root, than: m, lean: null, skin: {mixer, act, w, t, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
   if (fac === 'wood') g.userData.fx = addFaceFX(m, FOXFACE); else if (fac === 'vag') g.userData.fx = addFaceFX(m, VAGFACE);
   return g;
 }
 /* cái hồn của nhân vật: đầu nhìn theo chỗ đang có chuyện, thỉnh thoảng ngó quanh, đuôi vẫy, được chọn thì nhún chào */
 const _qs = new THREE.Quaternion(), _ay = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(1, 0, 0);
+const NGUA = .46, NGA = .20;                                        // ngẩng mặt và ngả nhẹ về phía người xem, nhìn từ trên xuống vẫn thấy mặt
 let POI = null;                                                    // điểm mọi người đang chú ý (khu vừa chọn, trận đánh)
 const viewAz = () => { const c = camera.position, t = controls.target; return Math.atan2(c.x - t.x, c.z - t.z); };
 function soulStep(p, u, K, st, dt){
@@ -869,8 +872,9 @@ function soulStep(p, u, K, st, dt){
   if (K.lookT > 0) K.lookT -= dt; if (K.nodT > 0) K.nodT -= dt;
   let yaw = 0; if (st === 'Idle'){ if (POI && POI.until > pulse){ const dx = POI.x - p.position.x, dz = POI.z - p.position.z; if (dx * dx + dz * dz > 9) yaw = Math.max(-.85, Math.min(.85, angTo(p.rotation.y, Math.atan2(dx, dz)))); } else if (K.lookT > 0) yaw = K.look; }
   K.yaw = (K.yaw || 0) + (yaw - (K.yaw || 0)) * Math.min(1, dt * 5);
-  if (K.head){ _qs.setFromAxisAngle(_ay, K.yaw); K.head.quaternion.multiply(_qs); if (K.nodT > 0){ _qs.setFromAxisAngle(_ax, Math.sin(K.nodT * 14) * .1); K.head.quaternion.multiply(_qs); } }
+  if (K.head){ K.head.scale.setScalar(DAU); K.ngua = (K.ngua || 0) + ((st === 'Idle' || st === 'Cheer' ? NGUA : NGUA * .4) - (K.ngua || 0)) * Math.min(1, dt * 5); _qs.setFromAxisAngle(_ay, K.yaw); K.head.quaternion.multiply(_qs); _qs.setFromAxisAngle(_ax, -K.ngua); K.head.quaternion.multiply(_qs); if (K.nodT > 0){ _qs.setFromAxisAngle(_ax, Math.sin(K.nodT * 14) * .1); K.head.quaternion.multiply(_qs); } }
   const T = pulse * (st === 'Walk' ? 7 : 2.2) + u.phase, A = st === 'Walk' ? .16 : .2;
+  if (u.lean !== p.rotation.y){ u.lean = p.rotation.y; _qs.setFromAxisAngle(_ay, u.lean); _qz.setFromAxisAngle(_ax, -NGA); u.than.quaternion.setFromAxisAngle(_ay, -u.lean).multiply(_qz).multiply(_qs); }
   K.tails.forEach((b, i) => { _qs.setFromAxisAngle(_ax, Math.sin(T - i * .7) * A); b.quaternion.multiply(_qs); });
 }
 /* xa thì dùng bản nhẹ, lại gần mới dùng bản rõ mặt */
@@ -971,7 +975,7 @@ function vQuestMark(cid){
 
 function makeSprCat(key = 'cat'){
   const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
-  const T = sprTex(key), D = SPRD[key], H = 6.3, W = H * D.w / D.h;
+  const T = sprTex(key), D = SPRD[key], H = 5.6, W = H * D.w / D.h;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: T[0], transparent: true, depthWrite: false}));
   s.renderOrder = 6; s.center.set(.5, .5); s.scale.set(W, H, 1); s.position.y = H / 2; root.add(s);
   g.add(blobShadow(H * .3, H * .1, .25));
@@ -2485,7 +2489,7 @@ function netRoom(){
   ps.sort((a, b) => (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0));
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
   PBGroom.theme('rung-tranh-ba', {bg: '#2f6b2c', bg2: '#4f9a3a'});
-  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-2.webp',
+  PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-3.webp',
     top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
@@ -2612,7 +2616,7 @@ function menuStep(st){
   else if (st === 'bot'){ const all = RBL.every(x => x === RBL[0]) ? RBL[0] : '', bf = botFacs(RFAC), LV = [['easy','Dễ'],['med','Trung bình'],['hard','Khó']];
     const LVT = v => (LV.find(x => x[0] === v) || LV[1])[1];
     h = `<div class="lb" role="dialog" aria-label="Phòng chơi với máy">
-      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-2.webp" alt="" onerror="this.style.display='none'">
+      <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-3.webp" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-m="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 class="lb-title">Rừng Tranh Bá</h2></div>
       <div class="lb-body">
@@ -2648,7 +2652,7 @@ function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display
 function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; }
 function cornerPick(cb){
   const box = document.getElementById('askBox');
-  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-2.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
+  box.innerHTML = `<div class="abx"><div class="abm"><b>Đặt Pháo đài ở góc nào?</b><br><small>Chim sẽ đặt tổ ở góc đối diện chéo.</small></div><div class="cgrid goc">${KEEPC.map(c => `<button data-c="${c}" style="order:${[0, 2, 11, 9].indexOf(c)}" aria-label="${KCNAME[c]}"><img src="do-choi/nha-keep-3.webp" alt="">${KCNAME[c]}</button>`).join('')}</div></div>`; box.classList.add('on');
   box.onclick = e => { const t = e.target.closest('button'); if (!t) return; box.classList.remove('on'); box.onclick = null; cb(+t.dataset.c); };
 }
 function restartGame(){ if (NET.on){ location.reload(); return; } if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
@@ -2705,7 +2709,7 @@ document.getElementById('top').addEventListener('click',e=>{const c=e.target.clo
 document.getElementById('tFit').onclick = () => fitCam(); document.getElementById('tInfo').onclick = () => openDrawer();
 document.getElementById('tLite').onclick = () => setLite(!LITE);
 const IMG = {"av": {"cat": "img/nv-cat.webp", "bird": "img/nv-bird.webp", "wood": "img/nv-wood.webp", "vag": "img/nv-vag.webp"}, "ch": {"cat": "img/nv-cat-2.webp", "bird": "img/nv-bird-2.webp", "wood": "img/nv-wood-2.webp", "vag": "img/nv-vag-2.webp"}, "suit": {"bird": "img/nv-bird-3.webp", "fox": "img/nv-fox.webp", "mouse": "img/nv-mouse.webp", "rabbit": "img/nv-rabbit.webp"}};
-const DASH={"troop": "img/bang-troop.webp", "wood": "img/bang-wood.webp", "cards": "img/bang-cards.webp", "pt_cat": "img/bang-pt-cat.webp", "pt_bird": "img/bang-pt-bird.webp", "pt_fox": "img/bang-pt-fox.webp", "pt_raccoon": "img/bang-pt-raccoon.webp", "back": "img/bang-back.webp", "cut_cat": "img/bang-cut-cat.webp", "cut_bird": "img/bang-cut-bird.webp", "cut_fox": "img/bang-cut-fox.webp", "cut_raccoon": "img/bang-cut-raccoon.webp", "cut_leader0": "img/bang-cut-leader0.webp", "cut_leader1": "img/bang-cut-leader1.webp", "cut_leader2": "img/bang-cut-leader2.webp", "cut_leader3": "img/bang-cut-leader3.webp", "cut_vag1": "img/bang-cut-vag1.webp", "cut_vag2": "img/bang-cut-vag2.webp", "sym": "img/bang-sym.webp", "base_fox": "img/bang-base-fox.webp", "base_rabbit": "img/bang-base-rabbit.webp", "base_mouse": "img/bang-base-mouse.webp", "sawmill": "img/bang-sawmill.webp", "workshop": "img/bang-workshop.webp", "recruiter": "img/bang-recruiter.webp", "roost": "img/bang-roost.webp"};
+const DASH={"troop": "img/bang-troop.webp", "wood": "img/bang-wood.webp", "cards": "img/bang-cards.webp", "pt_cat": "img/bang-pt-cat.webp", "pt_bird": "img/bang-pt-bird.webp", "pt_fox": "img/bang-pt-fox.webp", "pt_raccoon": "img/bang-pt-raccoon.webp", "back": "img/bang-back.webp", "cut_cat": "img/bang-cut-cat.webp", "cut_bird": "img/bang-cut-bird.webp", "cut_fox": "img/bang-cut-fox.webp", "cut_raccoon": "img/bang-cut-raccoon.webp", "cut_leader0": "img/bang-cut-leader0.webp", "cut_leader1": "img/bang-cut-leader1.webp", "cut_leader2": "img/bang-cut-leader2.webp", "cut_leader3": "img/bang-cut-leader3.webp", "cut_vag1": "img/bang-cut-vag1.webp", "cut_vag2": "img/bang-cut-vag2.webp", "sym": "do-choi/nut-sym-3.webp", "base_fox": "do-choi/nut-base_fox-3.webp", "base_rabbit": "do-choi/nut-base_rabbit-3.webp", "base_mouse": "do-choi/nut-base_mouse-3.webp", "sawmill": "do-choi/nut-sawmill-3.webp", "workshop": "do-choi/nut-workshop-3.webp", "recruiter": "do-choi/nut-recruiter-3.webp", "roost": "do-choi/nut-roost-3.webp"};
 const FCOL = {cat: ['#ffbf6e', '#e8892f', '#8a4a10'], bird: ['#8cc0f2', '#4a88c8', '#1f4a85'], wood: ['#98dc86', '#54ad48', '#256a2a'], vag: ['#dcdce8', '#9fa3bd', '#5a5e7a']};
 const CUTK=f => f === 'bird' ? 'cut_leader' + (S.leader || 0) : f === 'vag' ? ((S.vag && S.vag.ch) ? 'cut_vag' + S.vag.ch : 'cut_raccoon') : ({cat: 'cut_cat', wood: 'cut_fox'})[f];
 const PTK={cat:'pt_cat',bird:'pt_bird',wood:'pt_fox',vag:'pt_raccoon'};
@@ -2731,7 +2735,7 @@ const FCOL3 = {cat: 0xff8420, bird: 0x2f7dff, wood: 0x35b82c, vag: 0xb9bdd0};
 const flatG = new THREE.PlaneGeometry(1, 1); flatG.rotateX(-Math.PI / 2);
 const DE = (() => {
   const blob = cvTex(128, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); g.addColorStop(0, 'rgba(18,14,20,.72)'); g.addColorStop(.45, 'rgba(18,14,20,.42)'); g.addColorStop(1, 'rgba(18,14,20,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); });
-  const ring = cvTex(128, (x, S) => { x.beginPath(); x.arc(S / 2, S / 2, S * .40, 0, 7); x.fillStyle = 'rgba(255,255,255,.34)'; x.fill(); x.lineWidth = S * .075; x.strokeStyle = 'rgba(255,255,255,.98)'; x.stroke(); x.lineWidth = S * .02; x.strokeStyle = 'rgba(40,26,14,.75)'; x.beginPath(); x.arc(S / 2, S / 2, S * .45, 0, 7); x.stroke(); });
+  const ring = cvTex(128, (x, S) => { const c = S / 2; x.beginPath(); x.arc(c, c, S * .40, 0, 7); x.fillStyle = 'rgba(255,255,255,.20)'; x.fill(); x.lineWidth = S * .085; x.strokeStyle = 'rgba(38,24,12,.38)'; x.stroke(); x.lineWidth = S * .05; x.strokeStyle = '#fff'; x.stroke(); });
   const N = 96, mk = (map, ro) => { const im = new THREE.InstancedMesh(flatG, new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false}), N); im.count = 0; im.frustumCulled = false; im.renderOrder = ro; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
   return {b: mk(blob, 3), r: mk(ring, 3.5), N, m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: Object.fromEntries(Object.entries(FCOL3).map(([k, v]) => [k, new THREE.Color(v)]))};
 })();
@@ -2743,10 +2747,10 @@ function deStep(P){
   DE.b.count = DE.r.count = k; DE.b.instanceMatrix.needsUpdate = DE.r.instanceMatrix.needsUpdate = true; if (DE.r.instanceColor) DE.r.instanceColor.needsUpdate = true;
 }
 /* viền khu: màu phe đang làm chủ */
-const rimTex = cvTex(256, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, S * .30, S / 2, S / 2, S * .485); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(255,255,255,0)'); g.addColorStop(.9, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,.5)'); x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S * .485, 0, 7); x.fill(); x.lineWidth = S * .040; x.strokeStyle = "#fff"; x.beginPath(); x.arc(S / 2, S / 2, S * .47, 0, 7); x.stroke(); });
+const rimTex = cvTex(512, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, S * .36, S / 2, S / 2, S * .47); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.16)'); x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S * .47, 0, 7); x.fill(); x.lineWidth = S * .036; x.strokeStyle = 'rgba(34,22,12,.42)'; x.beginPath(); x.arc(S / 2, S / 2, S * .47, 0, 7); x.stroke(); x.lineWidth = S * .024; x.strokeStyle = '#fff'; x.stroke(); });
 CL.forEach(c => { const m = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: rimTex, transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, toneMapped: false})); m.scale.setScalar(c.R * 2.02); m.position.set(c.x, GY + .16, c.z); m.renderOrder = 2.5; m.visible = false; scene.add(m); c.rul = m; });
 /* khu đi được: vầng sáng + mũi tên chạy dọc đường mòn */
-const glowTex = cvTex(256, (x, S) => { const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * .48); g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(.7, 'rgba(255,255,255,.38)'); g.addColorStop(1, 'rgba(255,255,255,.85)'); x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S * .48, 0, 7); x.fill(); x.lineWidth = S * .06; x.strokeStyle = '#fff'; x.beginPath(); x.arc(S / 2, S / 2, S * .445, 0, 7); x.stroke(); });
+const glowTex = cvTex(512, (x, S) => { const c = S / 2, g = x.createRadialGradient(c, c, S * .395, c, c, S * .5); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.12, 'rgba(255,255,255,.75)'); g.addColorStop(.42, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); x.lineWidth = S * .017; x.strokeStyle = '#fff'; x.beginPath(); x.arc(c, c, S * .418, 0, 7); x.stroke(); });      // rỗng ở giữa để màu phe đang giữ khu vẫn thấy nguyên
 const goTex = cvTex(64, (x, S) => { x.lineWidth = 11; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = 'rgba(30,50,16,.55)'; const v = () => { x.beginPath(); x.moveTo(20, 10); x.lineTo(42, S / 2); x.lineTo(20, S - 10); x.stroke(); }; x.lineWidth = 17; v(); x.lineWidth = 10; x.strokeStyle = '#fff'; v(); }); goTex.wrapS = THREE.RepeatWrapping;
 const goMat = new THREE.MeshBasicMaterial({map: goTex, transparent: true, depthWrite: false, depthTest: false, color: 0xe9ff9a, toneMapped: false}), GOP = {};
 function goPath(a, b){
@@ -2755,7 +2759,7 @@ function goPath(a, b){
     P.push(q[0] + dz / l * w, GY + .3, q[1] - dx / l * w, q[0] - dz / l * w, GY + .3, q[1] + dx / l * w); U.push(s / 2.5, 0, s / 2.5, 1); if (n){ const t = n * 2; I.push(t - 2, t - 1, t, t, t - 1, t + 1); } n++; });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, goMat.clone()); m.material.map = goTex; m.material.side = THREE.DoubleSide; m.renderOrder = 20; m.visible = false; scene.add(m); return GOP[k] = m;
 }
-const destHi = CL.map(c => { const m = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: glowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, color: 0xd8ff7a, toneMapped: false})); m.scale.setScalar(c.R * 2.12); m.position.set(c.x, GY + .2, c.z); m.renderOrder = 2.8; m.visible = false; scene.add(m); return m; });
+const destHi = CL.map(c => { const m = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: glowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, color: 0xd8ff7a, toneMapped: false})); m.scale.setScalar(c.R * 2.62); m.position.set(c.x, GY + .2, c.z); m.renderOrder = 2.4; m.visible = false; scene.add(m); return m; });
 /* đi từ a sang b có đúng luật không ('' = được) */
 function moveWhy(a, b){
   const f = S.turn; if (a === null || a < 0 || !ADJ[a].includes(b)) return 'Hai khu này không có đường nối';
@@ -2768,28 +2772,35 @@ function updDest(){
   destHi.forEach(m => m.visible = false); Object.values(GOP).forEach(m => m.visible = false);
   let mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || (NET.on && NET.fac !== S.turn)) return;
-  if (S.armed){ const col = S.armed === 'attack' ? 0xff8a5c : 0xd8ff7a; CL.forEach((c, i) => { c.ring.visible = false; c.ring.userData.fill.visible = false; if (!tgtOK(S.armed, i)) return; destHi[i].visible = true; destHi[i].material.color.setHex(col); }); return; }
-  if (mode !== 'moveTo' || S.sel === null) return;
+  if (S.armed){ const col = S.armed === 'attack' ? 0xff5a3c : 0xfff0a0; CL.forEach((c, i) => { c.ring.visible = false; c.ring.userData.fill.visible = false; if (!tgtOK(S.armed, i)) return; destHi[i].visible = true; destHi[i].material.color.setHex(col); }); return; }
+  if (mode !== 'moveTo' || S.sel === null || S.askBuild) return;
   CL.forEach((c, i) => { c.ring.visible = i === S.sel; c.ring.userData.fill.visible = false; });
-  ADJ[S.sel].forEach(b => { if (moveWhy(S.sel, b)) return; destHi[b].visible = true; destHi[b].material.color.setHex(0xd8ff7a); const g = goPath(S.sel, b); if (g) g.visible = true; });
+  ADJ[S.sel].forEach(b => { if (moveWhy(S.sel, b)) return; destHi[b].visible = true; destHi[b].material.color.setHex(0xfff0a0); const g = goPath(S.sel, b); if (g) g.visible = true; });
+}
+/* ô trống xây được thì viền sáng, mỗi ô một khung đúng cỡ */
+const oTex = cvTex(256, (x, S) => { const rr = (d, w, st) => { x.lineWidth = w; x.strokeStyle = st; x.beginPath(); x.roundRect(d, d, S - d * 2, S - d * 2, 18); x.stroke(); }; x.fillStyle = 'rgba(255,240,160,.30)'; x.beginPath(); x.roundRect(22, 22, S - 44, S - 44, 18); x.fill(); rr(16, 30, 'rgba(255,232,130,.38)'); rr(20, 13, '#fff6c8'); });
+const oMat = new THREE.MeshBasicMaterial({map: oTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false}), oSang = CL.map((c, cid) => Array.from({length: c.slots}, (_, i) => { const m = new THREE.Mesh(flatG, oMat), k = nhaCo(cid), p = slotPos(cid, i); m.scale.set(5.3 * k, 1, 4.42 * k); m.position.set(p.x, GY + .24, p.z); m.renderOrder = 3; m.visible = false; scene.add(m); return m; }));
+function updO(){
+  oSang.forEach(L => L.forEach(m => { m.visible = false; })); if (S.over || S.ai[S.turn] || !S.cl || (NET.on && NET.fac !== S.turn)) return;
+  let mode = null; try { mode = tgtMode(); } catch (e){} const lit = cid => S.cl[cid].slots.forEach((q, i) => { if (q === null && oSang[cid][i]) oSang[cid][i].visible = true; });
+  if (S.armed === 'build' || S.armed === 'build:roost') CL.forEach((_, i) => { if (tgtOK(S.armed, i)) lit(i); }); else if (S.sel !== null && S.sel >= 0 && (S.askBuild || mode === 'build')) lit(S.sel);
 }
 function updSlotHi(){
   if (!slotHi.parent) scene.add(slotHi);
-  updDest();
-  if (slotHiCid >= 0 && S.cl && S.cl[slotHiCid]){ S.cl[slotHiCid].slots.forEach((s, i) => setSlotMark(slotHiCid, i, s === null)); }
+  updDest(); updO();
   slotHiCid = -1; slotHi.visible = false;
   let on = false, mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || S.sel === null || !S.cl) return;
   if (!(S.askBuild || mode === 'build')) return;
   const cid = S.sel, i = S.cl[cid].slots.indexOf(null); if (i < 0) return;
   const p = slotPos(cid, i); slotHi.position.set(CL[cid].x, GY + .35, CL[cid].z); slotHi.scale.setScalar(CL[cid].R * 2.45);
-  S.cl[cid].slots.forEach((s, j) => { if (j !== i) setSlotMark(cid, j, false); }); setSlotMark(cid, i, false);
   slotHi.renderOrder = 60;
-  slotHiCid = cid; slotHi.visible = true; CL[cid].ring.visible = false; CL[cid].ring.userData.fill.visible = false;
+  slotHiCid = cid; slotHi.visible = false; CL[cid].ring.visible = false; CL[cid].ring.userData.fill.visible = false;
 }
 const datHTML = (el, h) => { if (el.__h !== h){ el.__h = h; el.innerHTML = h; } };                              // chỉ vẽ lại khi thật sự đổi
 const LAB = `<svg viewBox="0 0 20 26"><rect x="1.5" y="1.5" width="17" height="23" rx="3.5" fill="#8c2230" stroke="#fff" stroke-width="2.4"/><path d="M10 7l4 6-4 6-4-6z" fill="#ffd76a"/></svg>`;
 function refresh(){
+  oTrong.forEach((L, c) => L.forEach((g, i) => { g.visible = !(vis && vis.s[c] && vis.s[c][i]); }));        // ô nào đã có nhà thì ẩn khung trống
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
   FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.className = 'nc' + (S.turn === f && !S.over ? ' turn' : '') + (el.classList.contains('open') ? ' open' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
     let ex = '';
@@ -2804,7 +2815,7 @@ function refresh(){
   { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
   CL.forEach((c, i) => {
     { const T = tgtMode();
-      if (T === 'moveTo' && !S.over && !S.ai[S.turn]){ const ok = S.sel === i ? null : ADJ[S.sel].includes(i); c.ring.userData.dim = false; c.ring.visible = ok !== false; c.ring.userData.fill.visible = ok === true; c.ring.material.color.setHex(ok ? 0x39e07a : 0xfff2b0); if (ok) c.ring.userData.fill.material.color.setHex(0x39e07a); }
+      if (T === 'moveTo' && !S.over && !S.ai[S.turn]){ const ok = S.sel === i ? null : ADJ[S.sel].includes(i); c.ring.userData.dim = false; c.ring.visible = ok !== false; c.ring.userData.fill.visible = false; c.ring.material.color.setHex(0xfff2b0); if (ok) c.ring.userData.fill.material.color.setHex(0x39e07a); }
       else if (T && T !== 'moveTo' && !S.over && !S.ai[S.turn]){ const ok = tgtOK(T, i); c.ring.visible = ok; c.ring.userData.dim = false; c.ring.material.color.setHex(0xd8ff7a); c.ring.userData.fill.material.color.setHex(0xd8ff7a); c.ring.userData.fill.visible = ok; }
       else { c.ring.userData.dim = false; c.ring.userData.fill.visible = false; c.ring.visible = S.sel === i && !S.lock;
         c.ring.material.color.setHex(S.sel === i ? 0xfff2b0 : 0x5ad1ff); } }
@@ -3131,7 +3142,7 @@ function dockUpd(){
   datHTML(ht, `<i class="bu ${ph}"></i><b style="color:${MAU[f]}">${FAC[f].short}</b><span class="ht">${hint.replace(/^(🤖|⏳) /, '')}</span>${cham ? `<span class="pip">${cham}${S.march > 0 ? '<em>+' + S.march + ' bước</em>' : ''}</span>` : ''}`);
 }
 const DKS={"move": "<path d=\"M14 7h13v17l11 6c3 1.5 5 3.5 5 6v3H10V7z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 7h13v7H14z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 39h33v3H10z\" fill=\"#3a2410\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 28l5 2M29 33l5 2\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "attack": "<path d=\"M9 8l5-2 20 22-4 4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M39 8l-5-2-20 22 4 4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 31l7 7M38 31l-7 7\" stroke=\"#2a1708\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M10 31l7 7M38 31l-7 7\" stroke=\"url(#gg)\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M8 40l-3 3M40 40l3 3\" stroke=\"#6b3f1a\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "recruit": "<path d=\"M24 5l16 6v12c0 10-7 17-16 21C15 40 8 33 8 23V11z\" fill=\"url(#gb)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 14v18M15 23h18\" stroke=\"#fff8e6\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "build": "<path d=\"M6 22L24 7l18 15z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 22h28v20H10z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 42V30h8v12z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "sawmill": "<circle cx=\"24\" cy=\"24\" r=\"17\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"24\" r=\"6\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4\" stroke=\"#2a1708\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>", "workshop": "<path d=\"M7 17h30c0 5-4 8-9 8H16c-5 0-9-3-9-8z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M37 17h6l-5 5\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17 25h14l3 9H14z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 34h28v7H10z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "recruiter": "<path d=\"M24 6L5 40h38z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 20L17 40h14z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 6V2\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "roost": "<path d=\"M6 26c0 9 8 15 18 15s18-6 18-15z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"24\" cy=\"20\" rx=\"7\" ry=\"9\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M9 28l-3-4M39 28l3-4M16 34l-3 4M32 34l3 4\" stroke=\"#2a1708\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>", "overwork": "<rect x=\"5\" y=\"26\" width=\"38\" height=\"14\" rx=\"7\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"9\" y=\"11\" width=\"30\" height=\"14\" rx=\"7\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"33\" r=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "extra": "<rect x=\"11\" y=\"5\" width=\"26\" height=\"38\" rx=\"4\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 14v20M14 24h20\" stroke=\"#a61f17\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "craft": "<path d=\"M20 20L38 38\" stroke=\"#2a1708\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M20 20L38 38\" stroke=\"url(#gw)\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M8 14l8-8 18 7-4 5-4 3-6 9-5-5 3-6 3-4z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "spread": "<path d=\"M6 19h9l17-10v30L15 29H6z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M34 17c4 4 4 10 0 14M39 11c7 7 7 19 0 26\" fill=\"none\" stroke=\"#2a1708\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M12 29l3 11h6l-3-11z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "organize": "<path d=\"M12 5v38\" stroke=\"#2a1708\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M12 5v38\" stroke=\"url(#gw)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M14 8h26l-6 9 6 9H14z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "revolt": "<path d=\"M12 22V13a3.5 3.5 0 017 0v-3a3.5 3.5 0 017 0v2a3.5 3.5 0 017 0v3a3.5 3.5 0 017 0v14c0 8-6 14-14 14-7 0-11-4-13-9l-5-10a3.5 3.5 0 016-3z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M19 22v6M26 20v7M33 22v6\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "mobilize": "<path d=\"M6 28h36l-4 14H10z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"14\" y=\"4\" width=\"20\" height=\"26\" rx=\"3\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 11v12M18 18l6 6 6-6\" fill=\"none\" stroke=\"#23458f\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "train": "<path d=\"M24 3l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 18l14-2z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "explore": "<path d=\"M18 22h12l-2 22H20z\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 3c9 8 9 13 0 19-9-6-9-11 0-19z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 12c4 4 3 6 0 8-3-2-4-4 0-8z\" fill=\"url(#gg)\"/>", "quest": "<path d=\"M12 6h26a4 4 0 014 4v28a4 4 0 01-4 4H12z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"4\" width=\"10\" height=\"38\" rx=\"5\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M22 15h14M22 24h14M22 33h8\" stroke=\"#2a1708\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "repair": "<path d=\"M36 6a10 10 0 00-12 13L7 36c-2 2-2 5 0 7s5 2 7 0l17-17A10 10 0 0042 12l-6 5-5-5z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "rest": "<path d=\"M30 6a16 16 0 100 34 16 16 0 01-14-17A16 16 0 0130 6z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 8h8l-8 8h8M38 22h6l-6 6h6\" fill=\"none\" stroke=\"#fff8e6\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "adddecree": "<path d=\"M12 6h26a4 4 0 014 4v28a4 4 0 01-4 4H12z\" fill=\"url(#gp)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"4\" width=\"10\" height=\"38\" rx=\"5\" fill=\"url(#gw)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 14v18M20 23h18\" stroke=\"#23458f\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "dominance": "<path d=\"M5 13l10 10 9-14 9 14 10-10-4 28H9z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"30\" r=\"4\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "aid": "<path d=\"M24 41C8 29 5 21 5 15a9 9 0 0119-3 9 9 0 0119 3c0 6-3 14-19 26z\" fill=\"url(#gr)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13 17a5 5 0 014-4\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\" fill=\"none\"/>", "strike": "<path d=\"M5 43L34 14\" stroke=\"#2a1708\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M5 43L34 14\" stroke=\"url(#gw)\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M30 8l10-2-2 10-3-3z\" fill=\"url(#gs)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M6 36l-2 8 8-2M13 43l-2-6\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"url(#gr)\"/><path d=\"M36 20l8 0\" stroke=\"none\"/>", "eff": "<path d=\"M24 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L3 19l15-2z\" fill=\"url(#gg)\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>", "menu": "<path d=\"M8 13h32M8 24h32M8 35h32\" stroke=\"#fff8e6\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "next": "<path d=\"M12 6l30 18-30 18z\" fill=\"#4a2a0c\" stroke=\"#2a1708\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"};
-const DKG={"move": "img/nut-move.webp", "attack": "img/nut-attack.webp", "recruit": "img/nut-recruit.webp", "build": "img/nut-build.webp", "sawmill": "img/nut-sawmill.webp", "workshop": "img/nut-workshop.webp", "recruiter": "img/nut-recruiter.webp", "roost": "img/nut-roost.webp", "overwork": "img/nut-overwork.webp", "extra": "img/nut-extra.webp", "craft": "img/nut-craft.webp", "spread": "img/nut-spread.webp", "organize": "img/nut-organize.webp", "revolt": "img/nut-revolt.webp", "mobilize": "img/nut-mobilize.webp", "train": "img/nut-train.webp", "explore": "img/nut-explore.webp", "quest": "img/nut-quest.webp", "repair": "img/nut-repair.webp", "rest": "img/nut-rest.webp", "dominance": "img/nut-dominance.webp", "aid": "img/nut-aid.webp", "strike": "img/nut-strike.webp", "adddecree": "img/nut-quest.webp", "takedom": "img/nut-dominance.webp", "eff": "img/nut-train.webp"};
+const DKG={"move": "img/nut-move.webp", "attack": "img/nut-attack.webp", "recruit": "img/nut-recruit.webp", "build": "img/nut-build.webp", "sawmill": "do-choi/nut-sawmill-3.webp", "workshop": "do-choi/nut-workshop-3.webp", "recruiter": "do-choi/nut-recruiter-3.webp", "roost": "do-choi/nut-roost-3.webp", "overwork": "img/nut-overwork.webp", "extra": "img/nut-extra.webp", "craft": "img/nut-craft.webp", "spread": "img/nut-spread.webp", "organize": "img/nut-organize.webp", "revolt": "img/nut-revolt.webp", "mobilize": "img/nut-mobilize.webp", "train": "img/nut-train.webp", "explore": "img/nut-explore.webp", "quest": "img/nut-quest.webp", "repair": "img/nut-repair.webp", "rest": "img/nut-rest.webp", "dominance": "img/nut-dominance.webp", "aid": "img/nut-aid.webp", "strike": "img/nut-strike.webp", "adddecree": "img/nut-quest.webp", "takedom": "img/nut-dominance.webp", "eff": "img/nut-train.webp"};
 Object.assign(DKG, {"recruit": "img/nut-recruit-2.webp", "move": "img/nut-move-2.webp", "attack": "img/nut-attack-2.webp", "build": "img/nut-build-2.webp", "overwork": "img/nut-overwork-2.webp", "extra": "img/nut-extra-2.webp", "craft": "img/nut-craft-2.webp", "revolt": "img/nut-revolt-2.webp", "spread": "img/nut-spread-2.webp", "organize": "img/nut-organize-2.webp", "train": "img/nut-train-2.webp", "adddecree": "img/nut-adddecree.webp"});
 function dkI(k){ if (DKG[k]) return '<img src="'+DKG[k]+'" alt="">'; return '<svg viewBox="0 0 48 48">'+(DKS[k]||DKS.eff)+'</svg>'; }
 let dockBtns = [];
@@ -3348,7 +3359,7 @@ const tmpA = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (!vis) return;
   const dt = Math.min(clock.getDelta(), 0.1); pulse += dt;
-  slotHi.material.opacity = .75 + Math.sin(pulse * 6) * .25; stepTweens(dt); fxStep(dt);
+  slotHi.material.opacity = .75 + Math.sin(pulse * 6) * .25; oMat.opacity = .82 + Math.sin(pulse * 4) * .16; stepTweens(dt); fxStep(dt);
   if (camFocus){ camera.position.lerp(camFocus.pos, 0.1); controls.target.lerp(camFocus.tg, 0.1); if (camera.position.distanceTo(camFocus.pos) < .6 && controls.target.distanceTo(camFocus.tg) < .1) camFocus = null; }
   if (camGoal){ camera.position.lerp(camGoal, 0.08); if (camera.position.distanceTo(camGoal) < 0.3) camGoal = null; }
   CL.forEach(c => { if (c.ring.visible) { const d = c.ring.userData.dim; c.ring.material.opacity = d ? 0.55 : 0.65 + Math.sin(pulse * 5) * 0.3; c.ring.userData.fill.material.opacity = d ? 0.16 : 0.12 + Math.sin(pulse * 5) * 0.06; } });
