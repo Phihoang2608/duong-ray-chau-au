@@ -1,8 +1,7 @@
 name: Deploy may chu (Cloudflare Worker)
+# CHỈ chạy tay. Hai secret Cloudflare dùng chung với máy chủ thông báo (push-server.yml); nếu tự chạy theo push thì thêm secret để bật
+# thông báo sẽ vô tình bật luôn máy chủ phòng chơi + ngân hàng xu, và web tự chuyển sang dùng nó.
 on:
-  push:
-    branches: [main]
-    paths: ['server/**', '.github/workflows/server.yml']
   workflow_dispatch:
 jobs:
   deploy:

@@ -9,6 +9,7 @@
   const KINDS=[
     ['Bạn bè',[['invite','Bạn bè rủ chơi'],['friend','Lời mời kết bạn'],['msg','Tin nhắn mới'],['turn','Đến lượt bạn'],['sched','Phòng hẹn giờ sắp mở']]],
     ['Hằng ngày',[['gift','Quà hằng ngày'],['chest','Rương tối đã mở'],['streak','Sắp mất chuỗi ngày chơi'],['quest','Nhiệm vụ còn dở']]],
+    ['Trò chơi',[['news','Game mới và cập nhật']]],
     ['Khác',[['week','Kết quả giải tuần'],['fstreak','Chuỗi bạn bè sắp đứt'],['back','Rủ quay lại chơi']]]
   ];
   const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -84,12 +85,12 @@
     #pbg-push input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
     #pbg-push input:checked{background:#FF8A1E}#pbg-push input:checked::after{left:21px}
     #pbg-push .note{font-size:12.5px;color:#64728F;margin:10px 0 0}
-    #pbg-pa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483100;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#fff;border:1.5px solid #DFE6F1;box-shadow:0 10px 30px rgba(29,42,74,.22);font:14px/1.3 "Be Vietnam Pro",sans-serif;color:#1D2A4A;animation:pbgpa .4s ease-out}
+    #pbg-pa{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483100;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#fff;border:1.5px solid #DFE6F1;box-shadow:0 10px 30px rgba(29,42,74,.22);font:14px/1.3 "Be Vietnam Pro",sans-serif;color:#1D2A4A;animation:pbgpa .25s ease-out}
     #pbg-pa .ic{flex:none;width:40px;height:40px;border-radius:50%;background:#FFF1E2;display:flex;align-items:center;justify-content:center}
     #pbg-pa div{flex:1;min-width:0}#pbg-pa b{display:block;font:800 16px "Baloo 2",sans-serif}
     #pbg-pa button{flex:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px "Baloo 2",sans-serif;cursor:pointer}
     #pbg-pa .go{background:#FF8A1E;color:#fff;box-shadow:0 3px 0 #D96A00}#pbg-pa .no{background:none;color:#64728F;padding:8px 4px}
-    @keyframes pbgpa{from{transform:translateY(140%)}}`; document.head.appendChild(st); }
+    @keyframes pbgpa{from{opacity:0;transform:translateY(8px)}}`; document.head.appendChild(st); }
   const BELL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87510" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
   function close(){ const o=document.getElementById('pbg-push'); if(o) o.remove(); }
   function open(){ css(); close(); const o=document.createElement('div'); o.id='pbg-push'; o.innerHTML='<div class="bx"><button class="x" aria-label="Đóng">×</button><h3>'+BELL+'Thông báo</h3><div class="bd"><p>Đang kiểm tra…</p></div></div>';
@@ -100,30 +101,34 @@
     if(!k){ bd.innerHTML='<p>Thông báo sắp có. Bạn quay lại sau nhé!</p>'; return; }
     if(!P.user){ bd.innerHTML='<p>Đăng nhập để nhận thông báo khi bạn bè rủ chơi.</p><button class="go" data-lg>Đăng nhập</button>'; bd.querySelector('[data-lg]').onclick=()=>{ close(); P.openLogin&&P.openLogin(); }; return; }
     if(perm()==='denied'){ bd.innerHTML='<p>Bạn đang <b>chặn</b> thông báo của 1 Ván. Vào <b>Cài đặt máy → Thông báo → 1 Ván</b> để mở lại.</p>'; return; }
-    if(!isOn()){ bd.innerHTML='<p>Bạn bè rủ chơi, đến lượt, có quà là máy báo ngay, kể cả khi đã đóng app.</p><button class="go" data-on>Bật thông báo</button><button class="alt" data-no>Để sau</button>';
+    if(!isOn()){ bd.innerHTML='<p>Bạn bè rủ chơi, đến lượt, có game mới là máy báo ngay, kể cả khi đã đóng app.</p><button class="go" data-on>Bật thông báo</button><button class="alt" data-no>Để sau</button>';
       const b=bd.querySelector('[data-on]'); b.onclick=()=>{ b.disabled=true; b.textContent='Đang bật…'; enable().then(()=>{ toast('Đã bật thông báo'); draw(bd,k); }).catch(e=>{ toast(e.message||'Không bật được'); draw(bd,k); }); };
       bd.querySelector('[data-no]').onclick=close; return; }
     const pf=prefs();
-    bd.innerHTML=KINDS.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(x=>'<label><span>'+x[1]+'</span><input type="checkbox" data-k="'+x[0]+'"'+(pf[x[0]]===0?'':' checked')+'></label>').join('')).join('')+'<p class="note">Lời nhắc hằng ngày tối đa 2 cái mỗi ngày, không gửi sau 22h.</p><button class="alt" data-off>Tắt hết thông báo trên máy này</button>';
+    bd.innerHTML=KINDS.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(x=>'<label><span>'+x[1]+'</span><input type="checkbox" data-k="'+x[0]+'"'+(pf[x[0]]===0?'':' checked')+'></label>').join('')).join('')+'<p class="note">Lời nhắc và tin game tối đa 2 cái mỗi ngày, không gửi sau 22h.</p><button class="alt" data-off>Tắt hết thông báo trên máy này</button>';
     bd.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{ const p=prefs(); if(i.checked) delete p[i.dataset.k]; else p[i.dataset.k]=0; ls.set('pbg-push-prefs',JSON.stringify(p)); report(true); });
     bd.querySelector('[data-off]').onclick=()=>{ disable().then(()=>{ toast('Đã tắt thông báo'); draw(bd,k); }); }; }
 
   /* gợi ý bật thông báo: chỉ trong APP đã cài, đã đăng nhập, chưa hỏi lần nào trong 7 ngày, không hiện giữa ván */
-  function ask(){ try{ if(!sup||!standalone()||!P.user||perm()!=='default'||/\/games\//.test(location.pathname)||document.getElementById('pbg-pa')) return;
+  function ask(){ try{ if(!sup||!standalone()||!P.user||perm()!=='default'||/\/games\//.test(location.pathname)||document.getElementById('pbg-pa')||document.documentElement.classList.contains('bmingame')) return;
       if(Date.now()-(+ls.get('pbg-push-ask')||0)<7*864e5) return;
-      if(document.querySelector('#pj-ov.open,#pbg-login.open,#pbg-dr.open,#pbg-push')){ setTimeout(ask,4000); return; }
+      if(document.querySelector('#pj-ov.open,#pbg-login.open,#pbg-dr.open,#pbg-notes.open,#pbg-push')){ setTimeout(ask,4000); return; }
       key().then(k=>{ if(!k||!P.user||perm()!=='default'||document.getElementById('pbg-pa')) return; css();
-        const b=document.createElement('div'); b.id='pbg-pa'; b.innerHTML='<span class="ic">'+BELL+'</span><div><b>Bật thông báo</b>Biết ngay khi bạn bè rủ chơi</div><button class="go">Bật</button><button class="no">Để sau</button>';
+        const b=document.createElement('div'); b.id='pbg-pa'; b.innerHTML='<span class="ic">'+BELL+'</span><div><b>Bật thông báo</b>Bạn rủ chơi, đến lượt, game mới</div><button class="go">Bật</button><button class="no">Để sau</button>';
         const done=()=>{ ls.set('pbg-push-ask',String(Date.now())); b.remove(); };
         b.querySelector('.go').onclick=()=>{ done(); enable().then(()=>P.toast&&P.toast('Đã bật thông báo')).catch(e=>P.toast&&P.toast(e.message||'Không bật được')); };
         b.querySelector('.no').onclick=done; document.body.appendChild(b); }); }catch(e){} }
+
+  /* dòng "Bật thông báo" cuối bảng chuông: chỉ hiện khi máy chủ đang chạy và máy này chưa bật */
+  function hint(el,done){ if(isOn()||(sup?perm()==='denied':!(ios()&&!standalone()))) return;
+    key().then(k=>{ if(!k||!el.classList.contains('open')||el.querySelector('.nf')) return; const f=document.createElement('div'); f.className='nf'; f.innerHTML='<button type="button">Bật thông báo trên máy này</button>'; f.firstChild.onclick=e=>{ e.stopPropagation(); done&&done(); open(); }; el.appendChild(f); }); }
 
   /* bấm vào thông báo: mở đúng chỗ */
   function po(k){ try{ if(k==='msg'&&P.openMsgr) P.openMsgr(); else if(k==='friend'&&P.open) P.open('fr'); }catch(e){} }
   try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{ const d=ev&&ev.data; if(d&&d.t==='po'){ if(d.u&&d.u.charAt(0)==='#') try{ location.hash=d.u; }catch(e){} po(d.k); } }); }catch(e){}
   try{ const m=location.search.match(/[?&]po=(\w+)/); if(m){ const k=m[1]; history.replaceState({},'',location.pathname+location.hash); addEventListener('pbg-auth',()=>setTimeout(()=>po(k),1500),{once:true}); } }catch(e){}
 
-  P.push={ open, enable, disable, send, relay, msg, report, isOn, supported:sup, _snap:snap };
+  P.push={ hint, open, enable, disable, send, relay, msg, report, isOn, supported:sup, _snap:snap };
   addEventListener('pbg-auth',()=>{ if(P.user){ setTimeout(upkeep,2500); setTimeout(ask,6000); } });
   if(P.user){ setTimeout(upkeep,2500); setTimeout(ask,6000); }
   setInterval(()=>{ if(document.visibilityState==='visible') report(false); },60e3);

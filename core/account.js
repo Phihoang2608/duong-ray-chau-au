@@ -355,6 +355,16 @@
   #pbg-notes .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #pbg-notes .nt small{display:block;color:#7A86A0;font-size:11.5px;margin-top:1px}
   #pbg-notes .ni .pbg-b{flex:none;padding:6px 10px;font-size:12px}
+  #pbg-notes .nsec{padding:9px 8px 4px;font:700 12px "Be Vietnam Pro",sans-serif;color:#64728F}
+  #pbg-notes a.ni{color:inherit;text-decoration:none;touch-action:manipulation}
+  #pbg-notes div.nw{cursor:default}
+  #pbg-notes .nth{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#EEF2F8}
+  #pbg-notes .nw .nt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pbg-notes .nw small i{font-style:normal;font-weight:700;color:#D96A00}
+  #pbg-notes .nw small i.k-moi{color:#1E8E4A}
+  #pbg-notes .nf{flex:none;border-top:1px solid #EEF2F8;padding:4px}
+  #pbg-notes .nf button{width:100%;min-height:40px;border:0;border-radius:10px;background:none;color:#D96A00;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer}
+  #pbg-notes .nf button:hover{background:#FFF1E2}
   #pbg-notes .ne{padding:22px 16px;text-align:center;color:#64728F;font-size:13px}
   @media(max-width:520px){#pbg-notes{left:8px!important;right:8px!important;width:auto;max-height:min(58vh,420px)}#pbg-notes .nx{width:44px;height:44px}#pbg-notes .nh .lnk{padding:13px 8px}}
   #pbg-login .gbtn.fbb{margin-top:10px;background:#1877F2!important;border-color:#1877F2!important;color:#fff!important}
@@ -386,23 +396,27 @@
   }
   function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
   P.notes=[]; P.noteNew=0;
-  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen) drawNotes(); }
+  function note(n){ n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
-  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc;
+  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
   P.bellUpd=bellUpd;
   let nOpen=false;
   function agoS(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'vừa xong':m<60?m+' phút trước':Math.floor(m/60)+' giờ trước'; }
-  function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
-    el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length?'<button class="lnk" data-clr>Xóa hết</button>':''}<button class="nx" data-x title="Đóng" aria-label="Đóng thông báo">×</button></div><div class="nl">`+
+  function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const nw=P.news?P.news.html():''; const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
+    /* tin trò chơi đứng trên các dòng "vừa vào web": web đông, các dòng đó chen lên đầu liên tục, đẩy tin khuất đi và làm bấm nhầm */
+    const dong=({n,i})=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`, ds=P.notes.map((n,i)=>({n,i})), on=ds.filter(x=>x.n.k==='on');
+    el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length||nw?'<button class="lnk" data-clr>Xóa hết</button>':''}<button class="nx" data-x title="Đóng" aria-label="Đóng thông báo">×</button></div><div class="nl">`+
       inc.map(([uid,f])=>`<div class="ni fr">${avHTML(f.av,'sm')}<div class="nt"><b>${esc(f.name||'')}</b> muốn kết bạn<small>Lời mời kết bạn</small></div><button class="pbg-b g" data-acc="${esc(uid)}">Đồng ý</button></div>`).join('')+
-      (P.notes.length?P.notes.map((n,i)=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`).join(''):(inc.length?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>'))+`</div>`;
+      ds.filter(x=>x.n.k!=='on').map(dong).join('')+nw+(on.length?(nw?'<div class="nsec">Vừa online</div>':'')+on.map(dong).join(''):'')+
+      (ds.length||inc.length||nw?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>')+`</div>`;
     el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); acceptFriend(b.dataset.acc); setTimeout(()=>{ drawNotes(); bellUpd(); },600); });
     el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ P.go(r.dataset.link); });
     el.querySelectorAll('[data-uid]').forEach(r=>r.onclick=()=>{ closeNotes(); profile(r.dataset.uid); });
     el.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const n=P.notes[+b.dataset.act]; if(!n||!n.btn) return; noteAct(n); b.disabled=true; b.textContent=n.btn.done||'Đã gửi'; });
-    const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; drawNotes(); };
-    const x=el.querySelector('[data-x]'); if(x) x.onclick=e=>{ e.stopPropagation(); closeNotes(); }; }
+    const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; P.news&&P.news.clear(); drawNotes(); bellUpd(); };
+    const x=el.querySelector('[data-x]'); if(x) x.onclick=e=>{ e.stopPropagation(); closeNotes(); };
+    try{ P.push&&P.push.hint&&P.push.hint(el,closeNotes); }catch(e){} }
   function noteAct(n){ const a=n.btn.a;
     if(a==='add'){ if(!P.user) return openLogin(); addFriend(n.uid); n.btn.done='Đã gửi'; }
     else if(a==='poke'){ if(!P.user) return openLogin(); const o=n.oid&&P.online[n.oid];
@@ -430,12 +444,15 @@
   function nKey(e){ if(nOpen&&e.key==='Escape') closeNotes(); }
   function nResize(){ const el=document.getElementById('pbg-notes'); if(nOpen&&el) nPlace(el); }
   function openNotes(){ let el=document.getElementById('pbg-notes'); if(!el){ el=document.createElement('div'); el.id='pbg-notes'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Thông báo'); document.body.appendChild(el); el.onclick=e=>e.stopPropagation(); }
-    if(nOpen) return closeNotes(); nPlace(el);
-    P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; bellUpd(); nY=scrollY;
+    if(nOpen) return closeNotes(); nPlace(el); newsLoad();
+    P._seen=0; drawNotes(); P._seen=P.notes.length; el.classList.add('open'); nOpen=true; P.noteNew=0; P.news&&P.news.seen(); bellUpd(); nY=scrollY;
     document.addEventListener('pointerdown',nOut,true); addEventListener('scroll',nScroll,{passive:true}); document.addEventListener('keydown',nKey); addEventListener('resize',nResize); }
   function closeNotes(){ const el=document.getElementById('pbg-notes'); if(el) el.classList.remove('open'); nOpen=false;
     document.removeEventListener('pointerdown',nOut,true); removeEventListener('scroll',nScroll); document.removeEventListener('keydown',nKey); removeEventListener('resize',nResize); }
   P.openNotes=openNotes;
+  /* tin về trò chơi (core/news.js): nạp sau khi trang đã mở xong cho nhẹ; bấm chuông sớm thì nạp ngay */
+  let newsP=null; function newsLoad(){ if(!newsP) newsP=load(BASE+'news.js?v=1').catch(()=>{ newsP=null; }); }
+  P.notesRedraw=()=>{ if(nOpen){ drawNotes(); P.news&&P.news.seen(); } bellUpd(); };
   P.toast=toast;
   function avHTML(a,cls){ const u=PBGav(a); return `<span class="pbg-av ${cls||''}">${u?`<img src="${esc(u)}" alt="">`:esc(a||'👤')}</span>`; }
 
@@ -904,7 +921,7 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;

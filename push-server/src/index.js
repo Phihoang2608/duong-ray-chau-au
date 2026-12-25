@@ -2,7 +2,8 @@
    - Lưu đăng ký nhận thông báo của từng máy, gửi Web Push (không cần Firebase Messaging).
    - Thông báo từ bạn bè (rủ chơi, kết bạn, tin nhắn, đến lượt): web gọi /push/send, máy chủ tự soạn chữ.
    - Nhắc hằng ngày/tuần: cron 15 phút gọi /cron, dựa trên trạng thái người chơi tự báo lên (/push/state).
-   - Giới hạn: nhắc tối đa 2 cái/ngày/người, chỉ gửi 9h-22h giờ Việt Nam, người chơi tắt được từng loại. */
+   - Tin về trò chơi (game mới, cập nhật, sự kiện): đọc SITE/tin-tuc.json mỗi lượt cron, chỉ đẩy tin có "push":1 (xem pickNews).
+   - Giới hạn: nhắc + tin tối đa 2 cái/ngày/người, chỉ gửi 9h-22h giờ Việt Nam, người chơi tắt được từng loại. */
 import { verifyToken } from './auth.js';
 import { vapidNew, send as wpSend } from './wp.js';
 
@@ -11,7 +12,7 @@ const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: 
 const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const vn = (ms = Date.now()) => new Date(ms + 7 * 3600e3);
 const dayOf = (ms = Date.now()) => vn(ms).toISOString().slice(0, 10);
-export const KINDS = ['invite', 'friend', 'msg', 'turn', 'sched', 'gift', 'chest', 'streak', 'quest', 'week', 'fstreak', 'back'];
+export const KINDS = ['invite', 'friend', 'msg', 'turn', 'sched', 'gift', 'chest', 'streak', 'quest', 'week', 'fstreak', 'back', 'news'];
 const SOCIAL = { invite: 30, freq: 600, facc: 60, msg: 4, turn: 45 };      // giây tối thiểu giữa 2 lần cùng người gửi -> người nhận
 const PREF_OF = { invite: 'invite', freq: 'friend', facc: 'friend', msg: 'msg', turn: 'turn' };
 
@@ -67,6 +68,25 @@ export function remind(u, now = Date.now()) {
   return out;
 }
 
+/* ---------- Tin về trò chơi ----------
+   Lọc tin-tuc.json: chỉ giữ tin cho phép đẩy, đã tới giờ, đăng chưa quá 48 giờ, chưa hết hạn, chữ và đường dẫn hợp lệ. Mới nhất đứng trước. */
+export function cleanNews(j, now = Date.now()) {
+  const l = Array.isArray(j) ? j : j && Array.isArray(j.tin) ? j.tin : [];
+  return l.slice(0, 60).map(x => { if (!x || typeof x !== 'object') return null; const at = Date.parse(x.at), end = x.end ? Date.parse(x.end) : Infinity, g = /^[\w-]{1,40}$/.test(x.g || '') ? x.g : '';
+    return { id: clip(x.id, 40), t: clip(x.t, 60), b: clip(x.b, 100), g, at, end, push: x.push === 1 || x.push === true }; })
+    .filter(x => x && x.push && /^[\w-]+$/.test(x.id) && x.t && x.at <= now && now - x.at < 48 * 3600e3 && x.end > now).sort((a, b) => b.at - a.at);
+}
+/* Chọn tối đa 1 tin cho 1 người. u = {prefs, seen, sent (đã gửi hôm nay), news: [{id, t}] tin đã đẩy 30 ngày qua}.
+   Không báo dồn: 9h-21h, đang mở app thì thôi, tối đa 1 tin/ngày và 3 tin/7 ngày, tính chung vào hạn 2 lời nhắc/ngày. */
+export function pickNews(u, list, now = Date.now()) {
+  const pf = u.prefs || {}, sent = u.sent || {}, had = u.news || [], d = vn(now), min = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (!list.length || pf.news === 0 || pf.news === false || min < 9 * 60 || min >= 21 * 60) return null;
+  if (now - (u.seen || 0) < 20 * 60e3) return null;
+  if (Object.keys(sent).filter(k => !k.startsWith('sched:')).length >= 2 || had.some(x => dayOf(x.t) === dayOf(now)) || had.filter(x => now - x.t < 7 * 864e5).length >= 3) return null;
+  const x = list.find(n => !had.some(h => h.id === n.id)); if (!x) return null;
+  return { k: 'news', key: 'news', id: x.id, t: x.t, b: x.b, u: x.g ? path('games/' + x.g + '/') : '', im: x.g };
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -86,6 +106,7 @@ export class Push {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY, name TEXT, prefs TEXT, st TEXT, seen INTEGER, st_t INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS sent(uid TEXT, day TEXT, k TEXT, PRIMARY KEY(uid, day, k))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS queue(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, payload TEXT, opt TEXT, t INTEGER)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS news(uid TEXT, id TEXT, t INTEGER, PRIMARY KEY(uid, id))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS rl(key TEXT PRIMARY KEY, t INTEGER, n INTEGER)`);
   }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
@@ -117,18 +138,22 @@ export class Push {
     }
     if (this.one('SELECT id FROM queue LIMIT 1')) await this.ctx.storage.setAlarm(Date.now() + 1000);
   }
+  async news(now) { try { const r = await fetch((this.env.SITE || 'https://1vanbgvn.com/') + 'tin-tuc.json', { headers: { 'cache-control': 'no-cache' } }); return r.ok ? cleanNews(await r.json(), now) : []; } catch (e) { return []; } }
   async cron() {
-    const now = Date.now(), today = dayOf(now); let n = 0;
-    this.sql.exec('DELETE FROM sent WHERE day<?', dayOf(now - 3 * 864e5)); this.sql.exec('DELETE FROM rl WHERE t<?', now - 864e5);
-    const rows = this.all('SELECT u.* FROM users u WHERE u.seen>? AND EXISTS(SELECT 1 FROM subs s WHERE s.uid=u.uid)', now - 9 * 864e5);
+    const now = Date.now(), today = dayOf(now), list = await this.news(now); let n = 0;
+    this.sql.exec('DELETE FROM sent WHERE day<?', dayOf(now - 3 * 864e5)); this.sql.exec('DELETE FROM rl WHERE t<?', now - 864e5); this.sql.exec('DELETE FROM news WHERE t<?', now - 30 * 864e5);
+    const rows = this.all('SELECT u.* FROM users u WHERE u.seen>? AND EXISTS(SELECT 1 FROM subs s WHERE s.uid=u.uid)', now - 30 * 864e5);
     for (const r of rows) {
       const sent = {}; for (const x of this.all('SELECT k FROM sent WHERE uid=? AND day=?', r.uid, today)) sent[x.k] = 1;
       let st = {}, prefs = {}; try { st = JSON.parse(r.st || '{}'); prefs = JSON.parse(r.prefs || '{}'); } catch (e) {}
       for (const m of remind({ uid: r.uid, st, prefs, sent, seen: r.seen, st_t: r.st_t }, now)) {
         this.sql.exec('INSERT OR IGNORE INTO sent(uid,day,k) VALUES(?,?,?)', r.uid, today, m.key);
         if (m.mark) { st.back = m.mark; this.sql.exec('UPDATE users SET st=? WHERE uid=?', JSON.stringify(st), r.uid); }
-        this.enqueue(r.uid, { t: m.t, b: m.b, u: m.u || '', k: m.k, g: m.k }, { ttl: m.k === 'sched' ? 900 : 3 * 3600, topic: m.k }); n++;
+        this.enqueue(r.uid, { t: m.t, b: m.b, u: m.u || '', k: m.k, g: m.k }, { ttl: m.k === 'sched' ? 900 : 3 * 3600, topic: m.k }); n++; sent[m.key] = 1;
       }
+      const w = list.length && pickNews({ prefs, sent, seen: r.seen, news: this.all('SELECT id,t FROM news WHERE uid=?', r.uid) }, list, now);
+      if (w) { this.sql.exec('INSERT OR IGNORE INTO sent(uid,day,k) VALUES(?,?,?)', r.uid, today, w.key); this.sql.exec('INSERT OR REPLACE INTO news(uid,id,t) VALUES(?,?,?)', r.uid, w.id, now);
+        this.enqueue(r.uid, { t: w.t, b: w.b, u: w.u, k: w.k, g: 'news-' + w.id, im: w.im }, { ttl: 12 * 3600, topic: 'news' }); n++; }
     }
     if (n) await this.kick(); return n;
   }
