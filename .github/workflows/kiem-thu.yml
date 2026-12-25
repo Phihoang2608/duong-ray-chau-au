@@ -48,8 +48,8 @@ jobs:
         working-directory: tests
         run: |
           node lib/chuan-bi.js
-          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=2' || '' }}"
+          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chiều 25/12 máy còn chậm hơn: 2 bài vẫn sát hạn (84 trên 90 giây, bản V540 trên web cũng hỏng) nên chạy từng bài. Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=1' || '' }}"
       - name: Tóm tắt
         if: always()
         working-directory: tests
