@@ -1816,6 +1816,7 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
      add('msr-bub','✉','Tin nhắn');
      add('tb-manage','♔','Quản lý phòng',Table.API.mode()==='host'&&playing&&id('tb-manage')?.style.display==='inline-flex');
      add('tb-invite','＋','Mời bạn',!online&&playing);
+     add('tb-xem','◉',id('tb-xem')?.title,id('tb-xem')?.style.display!=='none'&&playing);
      head.querySelectorAll('#pbgv button').forEach(control=>{
        const b=document.createElement('button');b.type='button';b.textContent=control.getAttribute('aria-label')||control.title||control.textContent||'Mic';
        b.onclick=()=>{close();control.click()};list.appendChild(b)
