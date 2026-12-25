@@ -37,6 +37,9 @@ jobs:
         with: { path: ~/.cache/firebase/emulators, key: emulator-13.35.1 }
       - run: npm ci --no-audit --no-fund
         working-directory: tests
+      # giữ lại trình duyệt đã tải để khỏi tải lại mỗi lần (25/12: kho tải treo cả 3 lần, báo hỏng dù chưa chạy bài nào)
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/ms-playwright, key: "trinh-duyet-${{ matrix.may }}-${{ hashFiles('tests/package-lock.json') }}" }
       - name: Cài trình duyệt
         working-directory: tests
         # kho tải có lúc treo: mỗi lần tối đa 3 phút, thử lại 3 lần
