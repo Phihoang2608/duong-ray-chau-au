@@ -15,7 +15,7 @@ env:
   BAN_CU: e841bbe7   # bản trước khi sửa lỗi iPhone: dùng để thử nâng cấp và để chứng minh bài thử bắt được lỗi
 jobs:
   thu:
-    name: đo ${{ matrix.lan }}
+    name: ${{ matrix.ban }} ${{ matrix.may }}
     # PR trong cùng repo đã chạy ở sự kiện push; chỉ chạy thêm cho PR từ repo khác
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
@@ -23,8 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        may: [android]
-        lan: [1, 2, 3, 4, 5, 6, 7, 8]
+        may: [android, iphone]
+        ban: [truoc, sau]
         phan: [2/3]
     steps:
       - uses: actions/checkout@v4
@@ -47,9 +47,6 @@ jobs:
         run: |
           node lib/chuan-bi.js
           # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=2' || '' }}" || true
-          while read -r l; do echo "::notice::$l"; done < <(grep -E 'HONG|\{' do.txt | head -8); echo "::notice::$(cut -c1-60 do.txt | sed 's/{.*//' | tr '\n' '|')"
-      - name: Tóm tắt
-        if: always()
-        working-directory: tests
-        run: node lib/tom-tat.js
+          if [ ${{ matrix.ban }} = truoc ]; then git worktree add ../../web-truoc 945cd3d7; export WEB_MOI=$(cd ../../web-truoc && pwd); fi
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test auth-recovery --project=${{ matrix.may }} -g 'khung phụ|Gapi|Google' --workers=2" | tee ra.txt || true
+          echo "::notice::$(grep -E '^ +(ok|x|✓|✘|-) |passed|failed' ra.txt | cut -c1-190 | tr '\n' '|')"
