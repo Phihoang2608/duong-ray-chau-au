@@ -1,0 +1,32 @@
+[
+ {
+  "t": "X3 phòng riêng tư không hiện và không xem được, kể cả khi vào lại phòng; mất mạng vẫn chơi với máy được",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    35002
+   ]
+  ]
+ },
+ {
+  "t": "X4 công tắc \"Cho người khác xem\" tắt từ đầu: ván không lên danh sách, không gửi gì ra ngoài",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    15177
+   ]
+  ]
+ },
+ {
+  "t": "X5.1 xem được từng game (avalon, bon-mau, co-tuong, duong-mon, lo-to, phom, thuyen-truong, xoc-dia)",
+  "ok": true,
+  "e": [],
+  "ms": [
+   [
+    87088
+   ]
+  ]
+ }
+]
