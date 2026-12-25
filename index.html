@@ -2199,11 +2199,11 @@ function renderRooms(){
   const now=Date.now();
   const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&!r.hide).sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
   const open=list.filter(r=>r.open);
-  $('#sRooms').textContent=open.length; $('#sPlaying').textContent=list.length-open.length;
-  $('#cRooms').textContent=list.length;
   const shown=FILTER==='sched'?[]:list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open)).slice(0,60);
   const live=new Set(list.map(r=>r.g+'|'+r.code));
-  const AIX=window.PBG_AI, aiRooms=(AIX&&(FILTER==='all'||FILTER==='open'))?AIX.rooms().filter(r=>!live.has(r.g+'|'+r.code)&&GAMES.some(g=>g.id===r.g&&g.ready)):[];
+  const AIX=window.PBG_AI, aiAll=AIX?AIX.rooms().filter(r=>!live.has(r.g+'|'+r.code)&&GAMES.some(g=>g.id===r.g&&g.ready)):[], aiRooms=(FILTER==='all'||FILTER==='open')?aiAll:[];
+  /* số đếm là tổng số phòng có trong danh sách, tính cả phòng có người chơi máy (chủ web chốt 25/12) */
+  $('#sRooms').textContent=open.length+aiAll.length; $('#sPlaying').textContent=list.length-open.length; $('#cRooms').textContent=list.length+aiAll.length;
   const aiHtml=aiRooms.map(r=>{ const g=GAMES.find(x=>x.id===r.g); return `<div class="room-item ai">
         <div class="room-thumb">${THUMBS[g.id]?THUMBS[g.id]():''}</div>
         <div class="room-info">
@@ -2487,7 +2487,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   if(/^#\/luat/.test(location.hash)) setTimeout(()=>kho('luat'),100);
   if(/^#\/video/.test(location.hash)) setTimeout(()=>kho('video'),100);
   /* đồng bộ số phòng vào tab */
-  setInterval(()=>{ const n=document.querySelectorAll('#roomList .room-item:not(.ai)').length; const t=document.getElementById('pgTabRoomsN'); if(t) t.textContent=n?String(n):''; },1500);
+  setInterval(()=>{ const n=+(document.getElementById('cRooms')||{}).textContent||0; const t=document.getElementById('pgTabRoomsN'); if(t) t.textContent=n?String(n):''; },1500);
 
   /* panel chung dùng cho Bạn bè & Xếp hạng — mượn rpPanel */
   function openRP(title, html, cb){
