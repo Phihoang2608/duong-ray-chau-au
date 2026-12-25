@@ -819,6 +819,8 @@ function limbSpread(K, st, dt){
 const FOXFACE = {eyes: [[0.0375, -0.487, 1.34], [0.2525, -0.453, 1.34]], er: [.056, .042], skin: 0xe9782b, browZ: .058, brow: 0x3a1c0c, mouth: [0.138, -0.574, 1.213], mr: [.036, .026]};
 const VAGFACE = {eyes: [[-0.152, -0.111, 1.535], [0.13, -0.104, 1.538]], er: [.054, .044], skin: 0x4c4d57, browZ: .075, brow: 0x1b1c20, mouth: [-0.01, -0.232, 1.395], mr: [.04, .025]};
 const MOUSEFACE = {eyes: [[-0.075, -0.232, 1.165], [0.131, -0.232, 1.144]], er: [.034, .032], skin: 0xe3680f, browZ: .05, brow: 0x4a210a, mouth: null, mr: [.05, .03]};
+const CATFACE = {eyes: [[-.180, -.351, 1.268], [.076, -.364, 1.274]], er: [.074, .05], skin: 0xd9641a, browZ: .062, brow: 0x54200a, mouth: [-.045, -.40, 1.150], mr: [.04, .028]};
+const BIRDFACE = {eyes: [[-.1195, -.188, 1.571], [.1147, -.197, 1.574]], er: [.05, .046], skin: 0x1c74d6, browZ: .058, brow: 0x0a2a63, mouth: null, mr: [.04, .03]};
 function addFaceFX(m, F){
   const head = m.getObjectByName('head'); if (!head) return null;
   m.updateMatrixWorld(true);
@@ -850,12 +852,12 @@ function stepFaceFX(fx, dt, mode, t){
     fx.brows.forEach(b => b.visible = ang || mode === 'shut'); fx.lines.forEach(l => l.visible = hurt); fx.arcs.forEach(a => a.visible = hap);
     if (fx.mouth){ fx.mouth.visible = ang || mode === 'hurt'; fx.tongue.visible = ang; fx.mouth.scale.set(fx.F.mr[0] * (ang ? 1 : .55), fx.F.mr[1] * (ang ? 1 : 1.3), 1); }
     fx.sweat.visible = hurt;
-    fx.brows.forEach((b, i) => b.rotation.z = (i ? 1 : -1) * (mode === 'shut' ? .38 : -.38));
+    fx.brows.forEach((b, i) => b.rotation.z = (i ? 1 : -1) * (mode === 'shut' ? -.38 : .38));
   }
   fx.blinkT -= dt; if (fx.blinkT <= 0){ fx.blink = .16; fx.blinkT = 2.4 + Math.random() * 3.4; }
   let bl = 0; if (fx.blink > 0){ fx.blink -= dt; bl = Math.sin(Math.max(0, fx.blink) / .16 * Math.PI); }
   const closed = (mode === 'hurt' || mode === 'shut' || mode === 'happy') ? 1 : bl;
-  fx.lids.forEach(l => { l.scale.y = Math.max(1e-3, closed * fx.F.er[1]); });
+  fx.lids.forEach(l => { l.visible = !fx.hide && closed > .03; l.scale.y = Math.max(1e-3, closed * fx.F.er[1]); });
   if (fx.mouth && fx.mouth.visible && mode === 'angry') fx.mouth.scale.y = fx.F.mr[1] * (.75 + .35 * Math.abs(Math.sin(t * 14)));
 }
 function makeSkinCat(SK = CATSKIN, fac = 'cat'){
@@ -865,7 +867,7 @@ function makeSkinCat(SK = CATSKIN, fac = 'cat'){
   const D = DG.gan(m, SK, fac);
   const dm = () => new THREE.Group();
   g.userData = {root, than: m, lean: null, skin: {D, sm, SK, lo: false, eyes: null, head: fxOn, tails: ['tail1', 'tail2', 'tail3'].map(n => m.getObjectByName(n)).filter(Boolean), look: 0, lookT: 0, nodT: 0, idleT: 3 + Math.random() * 9, bones: ['upperL','upperR','thighL','thighR'].reduce((o, n) => (o[n] = m.getObjectByName(n), o), {})}, armR: dm(), armL: dm(), wep: null, headG: dm(), legs: [dm(), dm()], eyeSide: [], ears: [dm(), dm()], brows: [], mouths: [], blinkT: 9, blink: 0, gazeT: 9, gx: 0, gy: 0, tx: 0, ty: 0, earT: 9, earK: 0, earD: 1, phase: Math.random() * 6.28, face: 0, faceTgt: 0, sw: 0, dir: 1, exprT: 0, cheer: 0, fac};
-  if (fac === 'wood') g.userData.fx = addFaceFX(m, FOXFACE); else if (fac === 'vag') g.userData.fx = addFaceFX(m, VAGFACE);
+  g.userData.fx = addFaceFX(m, {wood: FOXFACE, vag: VAGFACE, bird: BIRDFACE}[fac] || CATFACE);
   return g;
 }
 /* cái hồn của nhân vật: đầu nhìn theo chỗ đang có chuyện, thỉnh thoảng ngó quanh, đuôi vẫy, được chọn thì nhún chào */
@@ -1105,7 +1107,7 @@ function vqRun(){
   setTimeout(() => { if (gen !== vqGen) return; vqBusy = false; vqRun(); }, j.dur + (j.nghi === undefined ? 1000 : j.nghi));
 }
 function vq(fn, dur, nghi){ VQ.push({fn, dur, nghi}); vqRun(); }
-function vqReset(){ GIU.clear(); VS.dong(); PK.het = 0; clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
+function vqReset(){ GIU.clear(); VS.dong(); PK.het = 0; PK.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
 async function vqIdle(){ while ((VQ.length || vqBusy) && !S.over) await sleep(150); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* nơi quân xuất hiện: Mèo ra từ trại tuyển quân, Chim ra từ tổ, Liên minh chui từ dưới đất lên */
@@ -2035,24 +2037,27 @@ function d12Roll(vals){
 }
 /* PHỤC KÍCH: lá bài lật ra giữa màn, rồi quân tấn công trúng đòn trước khi tung xúc xắc */
 const PK = {het: 0, el: null, hien(c, msg, mau){
-  if (!PK.el){ PK.el = document.createElement('div'); PK.el.id = 'pk'; document.body.append(PK.el); } PK.el.classList.remove('on'); PK.el.style.setProperty('--c', mau); PK.el.innerHTML = `<span>${laBai(c)}</span><b>${msg}</b>`; void PK.el.offsetWidth; PK.el.classList.add('on'); PK.het = Math.max(PK.het, performance.now()) + 1500; try { sfx('turn'); } catch (_){} setTimeout(() => { if (performance.now() >= PK.het - 60) PK.el.classList.remove('on'); }, 1500); }};
+  const cho = Math.max(0, PK.het - performance.now()), gid = S.gid; PK.het = performance.now() + cho + 1500;
+  setTimeout(() => { if (!S || S.gid !== gid) return; if (!PK.el){ PK.el = document.createElement('div'); PK.el.id = 'pk'; document.body.append(PK.el); } PK.el.classList.remove('on'); PK.el.style.setProperty('--c', mau); PK.el.innerHTML = `<span>${laBai(c)}</span><b>${msg}</b>`; void PK.el.offsetWidth; PK.el.classList.add('on'); try { sfx('turn'); } catch (_){}
+    clearTimeout(PK.hen); PK.hen = setTimeout(PK.dong, 1450); }, cho); }, dong(){ if (PK.el) PK.el.classList.remove('on'); }};
 /* ---------- BẢNG ĐỐI ĐẦU: hai con vật hai bên, chữ VS, hai viên xúc xắc 12 mặt lăn ở giữa ---------- */
 const VS = {el: null, xong: 0, hen: 0,
   mo(cid, f, e, d1, d2, st, i){ const cho = PK.het - performance.now(); if (cho > 0){ VS.xong = PK.het + 2250; clearTimeout(VS.cho); VS.cho = setTimeout(() => VS.mo(cid, f, e, d1, d2, st, i), cho); return; }                                      // i: {guer, attW, defW}; st.aR, st.dR là sát thương xúc xắc sau khi tính số quân
     clearTimeout(VS.hen); if (!VS.el){ VS.el = document.createElement('div'); VS.el.id = 'vs'; document.body.append(VS.el); }
     const ben = (x, k, n, vt) => `<div class="b ${k}" style="--c:${MAU[x]}"><img src="${SPRD[x].v[0]}" alt=""><div><b>${FAC[x].name}</b><span>${vt} · ${x === 'vag' ? `${n} kiếm` : `${n} lính`}</span><em></em></div></div>`;
-    VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai', i.attW, 'Tấn công')}${ben(e, 'phai', i.defW, 'Phòng thủ')}<i class="vs">VS</i><div class="xx"></div>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
+    VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai', i.attW, 'Tấn công')}${ben(e, 'phai', i.defW, 'Phòng thủ')}<i class="vs">VS</i><div class="xx"></div>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
     const hi = Math.max(d1, d2), lo = Math.min(d1, d2), a = i.guer ? lo : hi, b = i.guer ? hi : lo, x = VS.el.querySelector('.xx'); try { sfx('turn'); } catch (_){}
     VS.xong = performance.now() + 2250;
     setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('dice'); } catch (_){} try { const D = d12Init(); x.append(D.cv); d12Roll([a, b]); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 520);
-    const [ta, tb] = VS.el.querySelectorAll('em'); setTimeout(() => { VS.el.classList.add('ro'); const gay = (n, x) => n < x ? `Chỉ gây ${n} vì ít quân` : `Gây ${n} sát thương`; ta.textContent = gay(st.aR, a); tb.textContent = gay(st.dR, b); }, 1780);
+    const [ta, tb] = VS.el.querySelectorAll('em'); setTimeout(() => { VS.el.classList.add('ro'); VS.veLa(); const gay = (n, x) => n < x ? `Chỉ gây ${n} vì ít quân` : `Gây ${n} sát thương`; ta.textContent = gay(st.aR, a); tb.textContent = gay(st.dR, b); }, 1780);
     VS.hen = setTimeout(() => VS.dong(), 20000);
   },
-  la(ben, nm){ if (!VS.el || !VS.el.classList.contains('on')) return; const b = VS.el.querySelectorAll('.b')[ben]; if (b) b.insertAdjacentHTML('beforeend', `<u title="${CARDS[nm].n}"><img src="${CARDIMGN[nm]}" alt=""></u>`); VS.xong = Math.max(VS.xong, performance.now() + 900); },
-  nho(aH, dH){ if (!VS.el || !VS.el.classList.contains('on')) return; const [ta, tb] = VS.el.querySelectorAll('em'); ta.textContent = `Gây ${aH} sát thương`; tb.textContent = `Gây ${dH} sát thương`; VS.el.classList.add('nho'); document.body.classList.remove('dangvs');
+  ds: [], ro: 0, la(ben, nm){ VS.ds.push([ben, nm]); if (VS.ro) VS.veLa(); VS.xong = Math.max(VS.xong, performance.now() + 900); },
+  veLa(){ VS.ro = 1; VS.ds.splice(0).forEach(([k, nm]) => { const b = VS.el.querySelectorAll('.b')[k]; if (b) b.insertAdjacentHTML('beforeend', `<u title="${CARDS[nm].n}"><img src="${CARDIMGN[nm]}" alt=""></u>`); }); },
+  nho(aH, dH){ if (!VS.el || !VS.el.classList.contains('on')) return; const [ta, tb] = VS.el.querySelectorAll('em'); ta.textContent = `Gây ${aH} sát thương`; tb.textContent = `Gây ${dH} sát thương`; VS.ro = 0; VS.ds.length = 0; VS.el.classList.add('nho'); document.body.classList.remove('dangvs');
     const h = (document.getElementById('hint') || document.body).getBoundingClientRect(), W = VS.el.offsetWidth, L = 84, cho = h.left - L - 8 >= W; VS.el.style.left = (cho ? Math.min(innerWidth / 2, h.left - 8 - W / 2) : innerWidth / 2) + 'px'; VS.el.style.top = (cho ? 6 : h.bottom + 6) + 'px'; },
   tru(a, d){ if (!VS.el || !VS.el.classList.contains('on')) return; [[0, a], [1, d]].forEach(([k, t]) => { const b = VS.el.querySelectorAll('.b')[k], s = b.querySelector('em'); s.textContent = t || 'Không mất quân'; b.classList.toggle('mat', !!t); }); VS.el.classList.add('kq'); },
-  dong(){ clearTimeout(VS.hen); document.body.classList.remove('dangvs'); if (VS.el) VS.el.classList.remove('on'); }
+  dong(){ clearTimeout(VS.hen); VS.ro = 0; VS.ds.length = 0; document.body.classList.remove('dangvs'); if (VS.el) VS.el.classList.remove('on'); }
 };
 function lockFor(ms){}
 function startSwing(p, dir, delay = 0){ const u = p.userData; u.sw = 0.0001 - delay; u.dir = dir; u.faceTgt = dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
@@ -2150,9 +2155,10 @@ function attackVis(cid, f, e, rd, ra, aHits, dHits, ngan){
   const K0 = ngan || !wd.length ? T.gap : T.gap + 1250, nhip = [];
   sau(K0, () => {                                                    // hai bên xông vào nhau, khói bốc lên che kín
     con([...wa, ...wd], (p, i) => { const s = wa.includes(p) ? -1 : 1; tweenTo(p, new THREE.Vector3(c.x + s * (.7 + (i % 3) * .55), GY, c.z + (((i * 5) % 7) / 6 - .5) * 3.6), .3, .25, null, 1, (i % 4) * .03); p.userData.sw = -.12 - (i % 3) * .12; });
-    brawlCloud([...wa, ...wd], (T.khoi + 900) / 1000, cid);
+    brawlCloud([...wa, ...wd], (T.khoi + 620) / 1000, cid);
     for (let k = 0; k < (brawlLite ? 3 : 6); k++) nhip.push(sau(180 + k * T.khoi / 6.5, () => { const a = Math.random() * 6.28, d = Math.random() * 2.6; saoNo(c.x + Math.cos(a) * d, GY + 1.6 + Math.random() * 2, c.z + Math.sin(a) * d + 1.4, 2.2 + Math.random() * 1.4); try { if (k % 2 === 0) sfx('hit'); } catch (_){} con([...wa, ...wd], (p, i) => { if (!(p.userData.sw > 0) && (i + k) % 2 === 0) p.userData.sw = .0001; }); }));
   });
+  sau(T.kq - 330, () => [[wa, A], [wd, D]].forEach(([L, V]) => con(L, (p, i) => tweenTo(p, V[L.indexOf(p)], .3, .3, null, 1))));      // tản ra trong khói để lúc khói tan thấy rõ từng con
   sau(T.kq, () => {                                                  // khói tan: ai thua thì ngã, số quân bây giờ mới trừ
     con([...wa, ...wd], p => { p.userData.sw = 0; }); const mat = (v, r) => v === 'vag' ? (r.w ? `Hỏng ${r.w} vật phẩm` : '') : [r.w ? `Mất ${r.w} lính` : '', r.gained ? `mất ${r.gained} công trình` : ''].filter(Boolean).join(', ').replace(/^m/, 'M'); VS.tru(mat(f, ra), mat(e, rd));
     [[e, rd], [f, ra]].forEach(([v, r]) => {
@@ -3667,7 +3673,7 @@ setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); set
 document.getElementById('loading').remove();
 
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {setLod, stepFaceFX, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 </script>
 <div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div><button type="button" onclick="document.body.classList.add('norot')">Vẫn chơi màn hình dọc</button><a href="../../index.html">← Về trang chủ</a></div>
 <script>
