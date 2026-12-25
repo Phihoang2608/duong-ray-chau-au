@@ -18,6 +18,7 @@ const Table = (()=>{
   let AIR=[], AIROOM=null, AIPEND=null, AIAT=0, AIRND=0;
   (function(){ try{ if(!window.PBG_AI&&!document.getElementById('pbg-ai-js')){ const cs=document.currentScript; const a=document.createElement('script'); a.id='pbg-ai-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'ai.js?v=1'; document.head.appendChild(a); }
     /* CHO XEM VÁN ĐANG CHƠI (core/xem.js) */
+    if(!window.PBG_SAO&&!document.getElementById('pbg-sao-js')){ const cs=document.currentScript, a=document.createElement('script'); a.id='pbg-sao-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'sao.js?v=1'; document.head.appendChild(a); }
     if(!window.PBGxem&&!document.getElementById('pbg-xem-js')){ const cs=document.currentScript, a=document.createElement('script'); a.id='pbg-xem-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'xem.js?v=1'; document.head.appendChild(a); } }catch(e){} })();
   const AIX=()=>window.PBG_AI||null, XEM=()=>window.PBGxem||null;
   /* gắn mã + avatar AI vào ghế máy theo tên (newGame của từng game chỉ giữ name/bot/lvl) */
@@ -656,7 +657,7 @@ const Table = (()=>{
             ${(CFG.options||[]).length?`<div class="lb-fld">${optHtml('l')}</div>`:''}
             ${CFG.setup&&CFG.setupInMore?CFG.setup.html(MB.length+1):''}</div></details>`:''}
         </div>
-        <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${XEM()?XEM().hang():''}</div><button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
+        <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${XEM()?XEM().hang():''}</div>${window.PBG_SAO?PBG_SAO.vanHTML(CFG.id,true):`<p class="sg-van" data-sg="${esc(CFG.id)}" style="min-height:22px;margin:0 0 7px"></p>`}<button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
       document.body.classList.add('lbskin');
       { const d=$('#tb-box .lb-more'); if(d&&_op) d.open=true; const nb=$('#tb-box .lb-body'); if(nb&&_st) nb.scrollTop=_st; } /* vẽ lại không nhảy lên đầu */
 

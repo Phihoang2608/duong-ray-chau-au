@@ -234,7 +234,7 @@
   }
   function load(){
     const p=P(); if(!p||!p.db||!p.user) { LISTERR=!(p&&p.user); render(); return; }
-    p.db.collection('users').orderBy('prog.rp','desc').limit(10).get().then(s=>{ LIST=s.docs.map(d=>{ const x=d.data()||{}; return {id:d.id,name:x.name,avatar:x.avatar,prog:x.prog||{}}; }).filter(u=>(u.prog.rp||0)>0); LISTERR=false; render(); })
+    p.db.collection('users').orderBy('prog.rp','desc').limit(10).get().then(s=>{ LIST=s.docs.map(d=>{ const x=d.data()||{}; return {id:d.id,name:x.name,avatar:x.avatar,prog:x.prog||{}}; }).filter(u=>(u.prog.rp||0)>0); window.PBG_TOP=LIST; LISTERR=false; render(); })
       .catch(()=>{ LIST=[]; render(); });
   }
   let tries=0, loaded=false, hooked=false;

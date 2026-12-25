@@ -55,7 +55,7 @@
       if(hien(m,n,t)) hang.splice(i,1);
     }catch(e){ cat(); hang=[]; clearInterval(nhip); nhip=0; console.warn(e); } }
   function hien(m,n,t){ const el=document.createElement('div'); el.id='pbg-cv'; el.className=n.m||''; el.setAttribute('role','status'); el._ds=n.nut?n.t.concat(''):n.t;
-    el.innerHTML=`<img src="${ROOT}brand/ic/${n.i||'i-game'}.webp" alt=""><span></span>`; el.title=n.t[0];
+    el.innerHTML=`<img src="${ROOT}brand/${n.i==='sao'?'rank/star-on':'ic/'+(n.i||'i-game')}.webp" alt=""><span></span>`; el.title=n.t[0];
     if(n.nut){ const b=document.createElement('button'); b.type='button'; b.textContent=n.nut; b.onclick=()=>{ cat(); try{ n.f(); }catch(e){ console.warn(e); } }; el.appendChild(b); }
     /* đo bề rộng thật của từng câu một lần, ngoài màn hình */
     el.style.cssText='left:-9999px;top:0;width:max-content'; document.body.appendChild(el); const chu=el.querySelector('span');
@@ -68,7 +68,8 @@
   const g=()=>P.prog.G()||{};
   function ganXong(){ const M=P.prog.missions(); return M.d.concat(M.w).filter(x=>!x.done&&x.t>1&&x.t-x.p===1)[0]||null; }
   function capGan(){ const L=P.prog.lvl(g().xp), con=L.need-L.cur; return !L.max&&con>0&&con<=60?{i:'i-exp',t:[`Còn ${con} EXP là lên cấp ${L.lv+1}`,`Còn ${con} EXP lên cấp`,'Sắp lên cấp']}:null; }
-  function tinDau(id){ const h=P.prog.habit(), q=(h.qs||[]), b=((P.prof||{}).byGame||{})[id], ws=g().ws||0, m=ganXong();
+  function tinDau(id){ const h=P.prog.habit(), q=(h.qs||[]), b=((P.prof||{}).byGame||{})[id], ws=g().ws||0, m=ganXong(), sa=window.PBG_SAO, k=sa&&sa.of(id), T=P.prog.rtier(g());
+    if(k&&k!=='tt'&&van&&van.nguoi) return T.div>0&&T.div<=6&&T.lp===T.div-1?{i:'sao',m:'len',t:['Thắng ván này là thăng hạng!','Thắng là thăng hạng!']}:{i:'sao',t:['Thắng ván này là lên 1 sao','Thắng: +1 sao']};
     if(h.st>0&&!h.hot) return {i:'i-fire',t:[`Chơi hết ván này để giữ chuỗi ${h.st} ngày`,`Xong ván để giữ chuỗi ${h.st} ngày`,`Giữ chuỗi ${h.st} ngày`]};
     if(ws>=2) return {i:'i-trophy',t:[`Bạn đang thắng ${ws} ván liền`,`Đang thắng ${ws} ván`]};
     if(m) return {i:'i-check',t:[`Sắp xong: ${m.n} (${m.p}/${m.t})`,`${m.n} (${m.p}/${m.t})`,'Sắp xong nhiệm vụ']};
@@ -97,6 +98,7 @@
   /* ---------- cuối ván ---------- */
   function tinCuoi(o,truoc){ const ra=[], G=g(), M=P.prog.missions(), tat=M.d.concat(M.w), b=((P.prof||{}).byGame||{})[o.game]||{};
     const D=van&&van.id===o.game&&van.D, ME=van?van.me:-1;
+    const R=sau; if(R&&R.lp>0) ra.push({i:'sao',m:'len',keu:1,t:[`+${R.lp} sao! ${R.T1.full}${R.T1.div>0&&R.T1.div<=6?` · ${R.T1.lp}/${R.T1.div}`:''}`,`+${R.lp} sao!`]}); else if(R&&R.lp<0) ra.push({i:'sao',m:'gap',t:['Mất 1 sao, thắng 1 ván là lấy lại','Mất 1 sao']}); else if(R&&R.may) ra.push({i:'sao',t:[`Thắng máy: +${R.may} tinh túy, 2 ván là 1 sao`,`+${R.may} tinh túy`]});
     if(o.win&&G.ws>=2) ra.push({i:'i-trophy',keu:1,t:[`Thắng ${G.ws} ván liền!`]});
     else if(o.win&&[1,5,10,25,50,100,200].includes(b.wins)) ra.push({i:'i-medal',keu:1,t:b.wins===1?['Ván thắng đầu tiên ở trò này!','Ván thắng đầu tiên!']:[`Ván thắng thứ ${b.wins} ở trò này!`,`Ván thắng thứ ${b.wins}!`]});
     else if(!o.win&&!o.draw&&D){ const kem=Math.max(...D.d)-D.d[ME]; if(kem>0&&kem<=Math.max(2,(D.dich||0)*.1)) ra.push({i:'i-chart',t:[`Suýt thắng! Chỉ kém ${kem} điểm`,`Chỉ kém ${kem} điểm!`]}); }
@@ -106,15 +108,16 @@
     if(ra.length<3) ra.push({lay:capGan});
     ra.slice(0,3).forEach((x,i)=>them(Object.assign({k:'cuoi',cho:5000+i*50},x))); }
 
+  let sau=null; window.addEventListener('pbg-rank',e=>{ sau=e.detail; });
   /* ---------- nối vào ván ---------- */
   const het=S=>S.over||S.phase==='over'||S.step==='over';
   function nghe(o){ if(!o||!o.S||!(o.ME>=0)||!P.user||!P.prof||!Array.isArray(o.S.seats)){ if(o&&!o.S){ van=null; hang=[]; cat(); } return; }
     const S=o.S; if(het(S)){ if(van&&!van.het){ van.het=1; const D=diem(o.id,S); if(D) van.D=D; hang=hang.filter(m=>m.k==='cuoi'); if(dang&&dang.m.k!=='cuoi') cat(); } return; }
-    if(!van||van.het||van.id!==o.id||van.me!==o.ME){ van={id:o.id,me:o.ME,dem:0,giuaLuc:Date.now(),k:'',nhat:-1,bk:(S.bk||[]).filter(Boolean).length,bks:(S.bk||[]).slice()}; hang=[]; cat(); them({k:'dau',cho:2500,lay:()=>tinDau(o.id)}); }
+    if(!van||van.het||van.id!==o.id||van.me!==o.ME){ van={id:o.id,me:o.ME,nguoi:o.mode!=='local'&&S.seats.some((p,i)=>i!==o.ME&&!p.bot),dem:0,giuaLuc:Date.now(),k:'',nhat:-1,bk:(S.bk||[]).filter(Boolean).length,bks:(S.bk||[]).slice()}; hang=[]; cat(); them({k:'dau',cho:2500,lay:()=>tinDau(o.id)}); }
     theoDoi(o.id,S,o.ME); }
   { const cu=P.onState; P.onState=Object.assign(function(o){ let r; if(o&&o.S&&het(o.S)) try{ nghe(o); }catch(e){} r=cu.apply(this,arguments); if(!(o&&o.S&&het(o.S))) try{ nghe(o); }catch(e){ console.warn(e); } return r; },cu); }
   { const cu=P.prog.onGame; P.prog.onGame=function(o){ const truoc={}; try{ const M=P.prog.missions(); M.d.concat(M.w).forEach(x=>{ if(x.done) truoc[x.id]=1; }); }catch(e){}
-      const r=cu.apply(this,arguments); try{ if(P.user&&P.prof) tinCuoi(o,truoc); }catch(e){ console.warn(e); } return r; }; }
+      sau=null; const r=cu.apply(this,arguments); try{ if(P.user&&P.prof) tinCuoi(o,truoc); }catch(e){ console.warn(e); } return r; }; }
 
   /* ---------- công tắc trong menu ba chấm ---------- */
   function nut(){ const dd=$('#tb-dd'); if(!dd||$('#tb-cv')) return; const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-cv';
