@@ -75,7 +75,7 @@ G = {
  'co-ty-phu': ('Cờ Tỷ Phú', 'Chơi Cờ Tỷ Phú online miễn phí – mua đất xây nhà với bạn bè',
    'Chơi Cờ Tỷ Phú online miễn phí: tung xúc xắc mua đất, xây nhà và khách sạn, thu tiền thuê, đấu giá, trao đổi và làm đối thủ phá sản. 2–6 người.', '2–6', 'Board game kinh tế', 'assets/cover.jpg', 'Monopoly'),
  'thung-lung': ('Thung Lũng Hòa Sắc', 'Thung Lũng Hòa Sắc – board game xếp đất nuôi thú online',
-   'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 26 loài vật. Có bản mở rộng.', '2–4', 'Board game xếp ô', 'assets/cover.jpg', 'Harmonies'),
+   'Chơi Thung Lũng Hòa Sắc online: xếp đĩa đất thành rừng, núi, sông, đồng, nhà rồi đón 24 loài thú về ở. Có thêm phần chơi Bốn Mùa.', '1–4', 'Board game xếp ô', 'assets/cover.jpg', 'Xếp đất nuôi thú'),
  'tiec-sushi': ('Tiệc Sushi Chuyền Tay', 'Tiệc Sushi Chuyền Tay – game bài chọn và chuyền bài online',
    'Chơi Tiệc Sushi Chuyền Tay online: chọn 1 lá rồi chuyền bài, gom nigiri, tempura, sashimi qua 3 vòng. Chơi cùng bạn bè hoặc máy.', '2–5', 'Game bài', 'assets/cover.jpg', 'Sushi Go'),
  'bien-muoi': ('Vịnh Gom Sò', 'Vịnh Gom Sò – game bài gom bộ sưu tập online',

@@ -1,130 +1,100 @@
-/* ===================== THUNG LŨNG HÒA SẮC — GIAO DIỆN (bản 2) ===================== */
+/* ===================== THUNG LŨNG HÒA SẮC: GIAO DIỆN (bản 3) =====================
+   Khung dựng một lần. Mỗi vùng chỉ vẽ lại khi nội dung vùng đó đổi, nên màn hình đứng yên khi không ai làm gì. */
 const TLUI=(()=>{
-  const A=TLART, $=s=>document.querySelector(s);
-  let api=null, root=null, selT=0, selH=null, lastKey='', lastFx=0, fresh=null, viewP=null;
-  /* ----- bàn chơi 3D (three3d.js). Máy không chạy được WebGL hoặc người chơi tắt thì dùng bản vẽ 2D như cũ ----- */
-  let host3d=null, v3d=null, want3d=null, q3d=null, lastSync='';
-  const LS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } };
-  const LSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  const wideScreen=()=>{ try{ return window.matchMedia('(min-width:1000px)').matches; }catch(e){ return (window.innerWidth||0)>=1000; } };
-  let lastWide=null;
-  try{ window.addEventListener('resize',()=>{ const w=wideScreen(); if(lastWide!==null&&w!==lastWide){ const S=window.__TS; if(S&&api) render(S,api.me(),api); } lastWide=w; }); }catch(e){}
-  function on3d(){ if(want3d==null) want3d = LS('tl-3d','1')==='1'; return want3d && !!window.TL3D; }
-  function qual(){ if(q3d==null) q3d = LS('tl-3dq', (navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'med' : 'high'); return q3d; }
-  function ensure3d(){
-    if(!window.TL3D) return null;
-    if(!host3d){ host3d=document.createElement('div'); host3d.className='bd3'; }
-    if(!v3d){
-      try{
-        v3d = window.TL3D.create(host3d, { quality: qual(),
-          animalKey: id => (TL_ANIMALS[id]||{}).k, whisperKey: id => (TL_WHISPERS[id]||{}).k });
-        v3d.onPick = k => { const S=window.__TS; if(S&&api) hexTap(S, api.me(), k); };
-      }catch(e){ console.warn('Bàn 3D lỗi, chuyển về bản 2D:', e); want3d=false; v3d=null; }
-    }
-    return v3d;
-  }
-  function kill3d(){ if(v3d){ try{ v3d.dispose(); }catch(e){} v3d=null; } if(host3d&&host3d.parentNode) host3d.parentNode.removeChild(host3d); host3d=null; lastSync=''; }
-  window.addEventListener('tl3d-ready', ()=>{ const S=window.__TS; if(S&&api&&on3d()) render(S,api.me(),api); });
-
-  const SCN=[['cay','Cây'],['nui','Núi'],['dong','Đồng'],['nha','Nhà'],['nuoc','Sông'],['vat','Con vật'],['thi','Thì thầm'],['den','Đền thánh']];
+  const A=TLART;
+  let api=null, root=null, Z={}, bd=null, cache={}, sel=0, pet=null, dewPick=false, tab='cho', key='', lastFx=-1, pop=null, popHTML='', hidRes=false;
+  const PARTS=[['suoi','Suối'],['rung','Rừng'],['nui','Dãy núi'],['ruong','Ruộng bậc thang'],['nha','Nhà'],['vat','Thú'],['mua','Thẻ mùa'],['suong','Giọt sương']];
+  const put=(k,h)=>{ if(cache[k]!==h){ cache[k]=h; Z[k].innerHTML=h; } };
+  function build(){ const g=document.getElementById('tb-game'); g.innerHTML=`<div class="thl" id="thl"><div class="z-bar"></div><div class="z-raft"></div><div class="z-bd"><div class="bd"></div><div class="fl" aria-hidden="true"></div></div><div class="z-act"></div><div class="z-cards"><div class="z-tabs"></div><div class="z-mk"></div><div class="z-hd"></div></div></div><div class="tl-pop" id="tl-pop" hidden></div>`;
+    root=g.querySelector('#thl'); ['bar','raft','bd','act','cards','tabs','mk','hd'].forEach(k=>{ Z[k]=root.querySelector('.z-'+k); }); Z.pop=g.querySelector('#tl-pop'); cache={}; popHTML=''; bd=A.board(root.querySelector('.bd'));
+    root.addEventListener('click',onClick); Z.pop.addEventListener('click',onClick); }
+  const nameOf=(S,i,ME)=>i===ME?'Bạn':api.esc(S.seats[i].name);
   function hint(S,ME,my,P){
-    if(S.phase==='over') return S.seats[S.winner].name+' thắng!';
-    if(!my) return 'Đang chờ <b>'+S.seats[S.turn].name+'</b> đi…';
-    if(!S.took) return '<b>Lượt của bạn.</b> Chọn 1 ô ở <b>bàn giữa</b> để lấy 3 mảnh đất';
-    if(S.tray.length) return 'Chạm 1 mảnh đất bên dưới, rồi chạm <b>ô sáng</b> trên bảng để đặt';
-    if(selH!=null) return 'Chạm <b>ô sáng</b> để thả con vật';
-    return 'Có thể nhận 1 thẻ, thả con vật vào ô đúng mẫu. Xong bấm <b>Kết thúc lượt</b>'; }
-  function hlFor(S,P,my){ const hl={}; if(!my||!P) return hl;
-    if(S.took&&S.tray.length){ TL.legal(S,P,S.tray[selT]).forEach(k=>hl[k]=1); return hl; }
-    const list=selH!=null?[selH]:P.hand.map((_,i)=>i); list.forEach(i=>{ TL.spotsFor(P,i).forEach(k=>hl[k]=1); TL.sanctFor(P,i).forEach(k=>hl[k]=1); }); return hl; }
+    if(S.phase==='over') return 'Ván đã xong';
+    if(!my) return `${api.esc(S.log[0]||'')}`;
+    if(!S.took) return 'Lượt của bạn: chạm một bè để vớt 3 mảnh đất';
+    if(dewPick) return 'Chọn loại đất muốn đổi thành';
+    if(S.tray.length){ if(!S.tray.some(x=>TL.legal(P,x).length)) return P.dew>0?'Không còn chỗ đặt: đổi mảnh bằng sương hoặc bỏ':'Không còn chỗ đặt, đành bỏ các mảnh này'; return TL.legal(P,S.tray[sel]).length?`Chạm ô sáng để đặt ${TL_CN[S.tray[sel]]}`:`Chưa có chỗ cho ${TL_CN[S.tray[sel]]}, chọn mảnh khác`; }
+    if(pet!=null&&P.hand[pet]) return `Chạm ô sáng để mời ${TL_ANIMALS[P.hand[pet].id].name} về ở`;
+    if(P.hand.some((_,i)=>TL.spotsFor(P,i).length)) return 'Có thú tìm được chỗ ở: chạm ô sáng, hoặc kết thúc lượt';
+    return TL.canCard(S,P)?'Có thể nhận 1 thẻ thú, rồi kết thúc lượt':'Xong rồi thì kết thúc lượt'; }
+  function hlFor(S,P,my){ const h={}; if(!my||!S.took||dewPick) return h;
+    if(S.tray.length&&pet==null){ TL.legal(P,S.tray[sel]).forEach(k=>h[k]=1); return h; }
+    (pet!=null?[pet]:P.hand.map((_,i)=>i)).forEach(i=>TL.spotsFor(P,i).forEach(k=>h[k]=1)); return h; }
   function render(S,ME,API){
-    api=API; if(!root){ document.getElementById('tb-game').innerHTML='<div class="thl" id="thl"></div>'; root=$('#thl'); root.addEventListener('click',onClick); }
-    window.__TS=S; const my=S.phase==='play'&&S.turn===ME, P=ME>=0?S.P[ME]:null, esc=API.esc;
-    const key=S.turns+':'+S.turn; if(key!==lastKey){ lastKey=key; selT=0; selH=null; }
-    if(selT>=S.tray.length) selT=Math.max(0,S.tray.length-1); if(selH!=null&&(!P||!P.hand[selH])) selH=null;
-    if(S.fx&&S.fx.n!==lastFx){ lastFx=S.fx.n; fresh=(S.fx.t==='place'||S.fx.t==='cube')&&S.fx.seat===ME?S.fx.hex:null; try{ if(typeof SFX!=='undefined'){ const t=S.fx.t; if(t==='take') SFX.clack(2); else if(t==='place') SFX.stone(); else if(t==='cube'){ SFX.tone(660,.12,{type:'triangle',vol:.18}); SFX.tone(990,.18,{type:'triangle',vol:.14,at:.09}); } else SFX.draw(); } }catch(e){} }
-    const sc=S.P.map(p=>TL.score(p,S.opt)), hl=hlFor(S,P,my);
-    const use3=on3d();
-    /* Chỉ dời bảng thẻ con vật sang cột phải trên màn hình RỘNG (máy tính).
-       Trên điện thoại giữ nguyên chỗ cũ như bản 2D, nếu không trang sẽ dài gấp đôi. */
-    const wide3 = use3 && wideScreen();
-    let h=`<div class="tl-top"><div class="pls">${S.seats.map((p,i)=>`<div class="pl ${S.turn===i&&S.phase==='play'?'turn':''} ${i===ME?'me':''}" data-view="${i}"><i style="background:${p.color||'#888'}"></i><b>${Table.API.chip(i,'s')}${esc(i===ME?'Bạn':p.name)}</b><span>${sc[i].total}</span></div>`).join('')}</div>
-      <div class="lg"><span class="md">${S.opt.name}${S.last?' · <b>Vòng cuối</b>':''}</span>${esc(S.log[0]||'')}</div></div><div class="tl-main">`;
-    // ---- cột trái: bàn giữa, thẻ, đền thánh ----
-    h+=`<aside class="tl-mk"><div class="pn mkt"><h4>Bàn giữa <small>túi còn ${S.bag.length}</small></h4><div class="wells">${S.slots.map((sl,i)=>`<button class="wl ${my&&!S.took&&sl.length?'go':''}" data-slot="${i}" ${my&&!S.took&&sl.length?'':'disabled'}>${sl.length?A.well(sl,86):'<span class="em">trống</span>'}</button>`).join('')}</div></div>
-      `;
-    const rivHTML=`<div class="pn riv"><h4>Thẻ con vật <small>còn ${S.deck.length}</small></h4><div class="cards">${S.river.map((cd,i)=>{ const can=my&&TL.canCard(S,P); return A.card(cd,{cls:can?'can take':'',attr:can?`data-card="${i}" role="button" tabindex="0"`:'',foot:can?'<b class="tk">Nhận thẻ này</b>':''}); }).join('')}</div></div>`;
-    if(!wide3) h+=rivHTML;
-    h+=`</aside>`;
-    // ---- giữa: bảng của tôi ----
-    if(P){ h+=`<section class="tl-me ${my?'turn':''}"><div class="hint">${hint(S,ME,my,P)}</div>${use3?`<div class="bd bd3w" id="tl-bd3"><div class="c3"><button class="t3" data-cam="r" title="Về góc nhìn mặc định">⟲ Góc mặc định</button><button class="t3" data-cam="t" title="Nhìn thẳng từ trên xuống để đếm tầng">⤓ Nhìn từ trên</button><button class="t3" data-cam="q" title="Chất lượng đồ hoạ">◐ ${{low:'Thấp',med:'Vừa',high:'Cao'}[qual()]}</button><button class="t3" data-cam="2" title="Chuyển về bàn phẳng 2D">▦ Bàn 2D</button></div></div>`
-      :`<div class="bd">${A.boardSvg(P,{s:46,hl,fresh})}${window.TL3D?'<div class="c3 c3b"><button class="t3" data-cam="3" title="Chuyển sang bàn 3D">⛰ Bàn 3D</button></div>':''}</div>`}`;
-      if(my&&S.took&&S.tray.length) h+=`<div class="tray"><span class="lb">Đặt hết 3 mảnh:</span>${S.tray.map((c,i)=>`<button class="tr ${i===selT?'on':''}" data-tray="${i}">${A.tok(c,60)}<small>${TL_CN[c]}</small></button>`).join('')}</div>`;
-      if(my) h+=`<div class="acts">${S.took&&!S.tray.length?`<button class="tb pri big" data-end="1">Kết thúc lượt</button>`:`<button class="tb dis big" disabled>${S.took?'Đặt hết mảnh đất trước':'Lấy mảnh đất trước'}</button>`}</div>`;
-      h+=`<div class="brk">${SCN.filter(([k])=>(k!=='thi'||S.opt.w)&&(k!=='den'||S.opt.s)).map(([k,n])=>`<span><small>${n}</small><b>${sc[ME][k]}</b></span>`).join('')}<span class="tt"><small>Tổng</small><b>${sc[ME].total}</b></span></div></section>`; }
-    // ---- cột phải: thẻ đang giữ + đối thủ ----
-    h+=`<aside class="tl-side">`;
-    if(wide3) h+=rivHTML;
-    if(S.opt.s) h+=`<div class="pn sts"><h4>Đền thánh <small>xây chồng đất đặc biệt</small></h4><div class="tiles">${S.svis.map((id,i)=>{ const can=my&&TL.canTile(S,P); return A.tile(id,{foot:can?`<button class="tb gold" data-tile="${i}">Nhận</button>`:''}); }).join('')||'<span class="em">hết</span>'}</div></div>`;
-    if(P){ h+=`<div class="pn hand"><h4>Thẻ của bạn <small>${TL.handCount(P)}/4</small></h4><div class="cards">${P.hand.length?P.hand.map((hd,i)=>{
-        if(hd.kind==='s') return A.tile(hd.id,{cls:'mine',foot:`<small class="sx">${hd.at?'Đang xây…':'Chưa bắt đầu'}</small>`});
-        const can=my&&(TL.spotsFor(P,i).length||TL.sanctFor(P,i).length); return A.card(hd,{cls:(can?'can ':'')+(selH===i?'sel':''),attr:`data-hand="${i}"`}); }).join(''):'<span class="em">Chưa có thẻ — mỗi lượt được nhận 1 thẻ con vật</span>'}</div>
-        ${P.done.length?`<div class="done"><small>Đã xong:</small>${P.done.map(d=>`<span>${d.kind==='s'?TL_SANCTS[d.id].name:TL.cardOf(d).name}${d.kind==='a'?' +'+TL_ANIMALS[d.id].s[d.n-1]:''}</span>`).join('')}</div>`:''}</div>`; }
-    h+=`<div class="pn opps"><h4>Người chơi khác</h4>${S.seats.map((p,i)=>i===ME?'':`<div class="op ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}"><div class="oh"><i style="background:${p.color||'#888'}"></i><b>${Table.API.chip(i,'s')}${esc(p.name)}</b><span>${sc[i].total} điểm</span></div>${A.boardSvg(S.P[i],{s:17,mini:1})}<div class="oc">${S.P[i].hand.map(hd=>`<em>${hd.kind==='s'?'Đền':TL.cardOf(hd).name}${hd.kind!=='s'?' '+hd.n+'/'+TL.need(hd):''}</em>`).join('')}</div></div>`).join('')}</div></aside></div>`;
-    // ---- kết thúc ----
-    if(S.phase==='over'){ const rows=S.seats.map((p,i)=>({p,i,s:sc[i]})).sort((a,b)=>b.s.total-a.s.total);
-      h+=`<div class="tl-res"><div class="rp"><h3>${esc(S.seats[S.winner].name)} thắng!</h3><table><tr><th></th>${rows.map(r=>`<th>${esc(r.p.name)}</th>`).join('')}</tr>${SCN.filter(([k])=>(k!=='thi'||S.opt.w)&&(k!=='den'||S.opt.s)).map(([k,n])=>`<tr><td>${n}</td>${rows.map(r=>`<td>${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr class="tt"><td>Tổng</td>${rows.map(r=>`<td>${r.s.total}</td>`).join('')}</tr></table>${API.mode()!=='client'?'<button class="tb pri big" data-again="1">Chơi ván mới</button>':'<p class="em">Chờ chủ phòng bắt đầu ván mới…</p>'}</div></div>`; }
-    if(viewP!=null&&S.P[viewP]&&viewP!==ME) h+=`<div class="tl-view" data-close="1"><div class="vp"><h3>Thung lũng của ${esc(S.seats[viewP].name)} · ${sc[viewP].total} điểm</h3>${A.boardSvg(S.P[viewP],{s:40})}<div class="cards">${S.P[viewP].hand.map(hd=>hd.kind==='s'?A.tile(hd.id,{}):A.card(hd,{})).join('')}</div><button class="tb" data-close="1">Đóng</button></div></div>`;
-    root.className='thl'+(use3?' tl3':'')+(wide3?' tl3w':''); root.innerHTML=h; fresh=null;
-    /* canvas 3D phải được GIỮ LẠI, chỉ chuyển chỗ — dựng lại sẽ mất ngữ cảnh WebGL và gây giật */
-    if(use3&&P){ const box=$('#tl-bd3'), v=ensure3d();
-      if(box&&v&&host3d){ box.insertBefore(host3d, box.firstChild);
-        const layout=Object.keys(P.board).join('|');
-        if(lastSync!==layout){ lastSync=layout; v.setBoard(Object.keys(P.board), P.dry||[]); }
-        v.sync(P.board, hl);
-        const t=(my&&S.took&&S.tray.length)?S.tray[selT]:null; v.preview(null,null);
-        v.resize(); window.__V3=v;
-      } else if(box&&!v){ want3d=false; render(S,ME,API); return; }
-    } else if(!use3) kill3d();
-  }
-  function onClick(e){ const S=window.__TS; if(!S||!api) return; const ME=api.me(), my=S.phase==='play'&&S.turn===ME, P=S.P[ME]; let el;
-    let c3;
-    if((c3=e.target.closest('[data-cam]'))){ const v=c3.dataset.cam;
-      if(v==='r'&&v3d) v3d.resetCamera();
-      else if(v==='t'&&v3d) v3d.topView();
-      else if(v==='q'){ const o=['low','med','high'], i=(o.indexOf(qual())+1)%3; q3d=o[i]; LSet('tl-3dq',q3d); if(v3d) v3d.setQuality(q3d); lastSync=''; render(S,ME,api); }
-      else if(v==='2'){ want3d=false; LSet('tl-3d','0'); kill3d(); render(S,ME,api); }
-      else if(v==='3'){ want3d=true; LSet('tl-3d','1'); render(S,ME,api); }
-      return; }
-    if(e.target.closest('[data-again]')){ api.rematch(); return; }
-    if(e.target.closest('[data-close]')&&(e.target.closest('.vp')==null||e.target.closest('button'))){ viewP=null; render(S,ME,api); return; }
-    if((el=e.target.closest('[data-view]'))){ const i=+el.dataset.view; if(i!==ME){ viewP=i; render(S,ME,api); } return; }
+    api=API; if(!root||!root.isConnected) build(); window.__TS=S;
+    const V=ME>=0&&S.P[ME]?ME:S.turn, my=S.phase==='play'&&S.turn===ME, P=S.P[V], sc=S.P.map(p=>TL.score(p));
+    const nk=S.turns+':'+S.turn+':'+S.phase; if(nk!==key){ key=nk; sel=0; pet=null; dewPick=false; if(S.phase==='play') hidRes=false; }
+    if(sel>=S.tray.length) sel=Math.max(0,S.tray.length-1); if(pet!=null&&(!P.hand[pet]||!TL.spotsFor(P,pet).length)) pet=null; if(!S.tray.length||!P.dew) dewPick=false;
+    let fresh=null; if(S.fx&&S.fx.n!==lastFx){ const first=lastFx<0; lastFx=S.fx.n; if(!first){ if((S.fx.t==='place'||S.fx.t==='pet')&&S.fx.seat===V) fresh=S.fx.hex; sound(S.fx); } }
+    root.classList.toggle('my',my); root.dataset.tab=tab;
+    // thanh trên: mùa, lượt, điểm từng người
+    const m=TL.season(S.round), goal=S.opt.mua?TL_SEASONS[S.mua[m]]:null;
+    put('bar',`<button type="button" class="ss m${m}" data-season="1"><b>Mùa ${TL_MUA[m]}</b><span>${S.phase==='over'?'hết ván':'lượt '+S.round+'/'+TL.ROUNDS}</span>${goal?`<em>${goal.name}</em>`:''}</button><div class="pls">${S.seats.map((p,i)=>`<button type="button" class="pl ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}" title="Xem thung lũng"><i style="background:${p.color||'#888'}"></i><span class="nm">${nameOf(S,i,ME)}</span><b>${sc[i].total}</b></button>`).join('')}</div>`);
+    // bè trên sông
+    put('raft',`<h4>Bè trên sông</h4><div class="rs">${S.rafts.map((r,i)=>r?`<button type="button" class="rw ${my&&!S.took?'go':''}" data-slot="${i}" ${my&&!S.took?'':'disabled'} aria-label="Bè ${i+1}: ${r.p.map(x=>TL_CN[x]).join(', ')}${r.d?', '+r.d+' giọt sương':''}">${A.raft(r)}${r.d?`<span class="dw">${A.drop}${r.d}</span>`:''}</button>`:'<div class="rw em"></div>').join('')}</div>`);
+    // bàn chơi
+    const hl=hlFor(S,P,my); bd.sync(P,hl,fresh);
+    if(fresh&&S.fx.t==='pet') floatUp(fresh,'+'+S.fx.g);
+    // hàng thao tác: lời nhắc + mảnh đang cầm + nút
+    const slots=[0,1,2].map(i=>my&&S.tray[i]?`<button type="button" class="tr ${i===sel&&pet==null?'on':''}" data-tray="${i}" aria-label="${TL_CN[S.tray[i]]}">${A.tok(S.tray[i])}</button>`:'<span class="tr no"></span>').join('');
+    const stuck=my&&S.tray.length&&!S.tray.some(x=>TL.legal(P,x).length);
+    const tray=dewPick?TL_COL.map(c=>`<button type="button" class="tr" data-to="${c}" ${c===S.tray[sel]?'disabled':''} aria-label="Đổi thành ${TL_CN[c]}">${A.tok(c)}</button>`).join(''):slots;
+    put('act',`<div class="hint" role="status">${hint(S,ME,my,P)}</div><div class="row"><div class="tray ${dewPick?'dk':''}">${tray}</div><div class="bts">
+      <button type="button" class="tb ic2" data-undo="1" ${my&&S.hist.length?'':'disabled'} aria-label="Hoàn tác" title="Hoàn tác"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2" transform="translate(0 -2)"/></svg></button>
+      <button type="button" class="tb dewb ${dewPick?'on':''}" data-dew="1" ${my&&TL.canDew(S,P)?'':'disabled'} title="Dùng 1 giọt sương đổi mảnh đang chọn">${A.drop}<span>${P.dew}</span></button>
+      ${stuck?'<button type="button" class="tb pri" data-drop="1">Bỏ mảnh</button>':`<button type="button" class="tb pri" data-end="1" ${my&&S.took&&!S.tray.length?'':'disabled'}>Kết thúc lượt</button>`}</div></div>`);
+    // thẻ thú
+    put('tabs',`<button type="button" class="tab" data-tab="cho">Thú tìm chỗ ở</button><button type="button" class="tab" data-tab="toi">Thẻ của bạn ${P.hand.length}/${TL.HAND}</button>`);
+    const can=my&&TL.canCard(S,P);
+    put('mk',`<h4>Thú tìm chỗ ở <small>còn ${S.deck.length} thẻ</small></h4><div class="cs">${S.river.map((c,i)=>A.card(c,{attr:`data-card="${i}"`,cls:can?'can':''})).join('')}</div>`);
+    put('hd',`<h4>${ME>=0?'Thẻ của bạn':'Thẻ của '+api.esc(S.seats[V].name)} <small>${P.hand.length}/${TL.HAND}${P.done.length?' · đủ đàn '+P.done.length:''}</small></h4><div class="cs">${[0,1,2].map(i=>P.hand[i]?A.card(P.hand[i],{attr:`data-hand="${i}"`,cls:(my&&S.took&&TL.spotsFor(P,i).length?'can ':'')+(pet===i?'sel':'')}):'<div class="hc no"><span>Chỗ trống</span></div>').join('')}</div>`);
+    if(S.phase==='over'&&!hidRes&&!pop) pop={t:'res'}; if(S.phase!=='over'&&pop&&pop.t==='res') pop=null;
+    drawPop(S,ME,my,P,sc); }
+  /* ---- bảng nổi: luôn có nút đóng ---- */
+  function drawPop(S,ME,my,P,sc){ let h=''; const X='<button type="button" class="tb" data-close="1">Đóng</button>', T=(q)=>`<div class="pp ${q||''}">`;
+    if(pop){ if(pop.t==='card'||pop.t==='hand'){ const cd=pop.t==='card'?S.river[pop.i]:P.hand[pop.i]; if(!cd||cd.id!==pop.id) pop=null; else { const a=TL_ANIMALS[cd.id], ok=pop.t==='card'&&my&&TL.canCard(S,P), no=pop.t==='card'&&my&&!ok?(S.tookCard?'Lượt này bạn đã nhận 1 thẻ.':'Bạn đang giữ đủ 3 thẻ.'):'';
+          h=T('pc')+A.card(cd,{cls:'big'})+`<div class="tx"><h3>${a.name}</h3><p>Đứng trên ${tlCodeName(a.on)}${/[123]/.test(a.on)&&a.on[1]!=='1'&&a.on[1]!=='3'?' trở lên':''}.</p><p>Kề bên có ${a.near.map(c=>'1 '+tlCodeName(c)+(c[1]==='2'?' trở lên':'')).join(' và ')}${a.near.length>1?', mỗi thứ ở một ô riêng':''}.</p><p>${a.s.map((v,i)=>`${i+1} con được ${v} điểm`).join(', ')}.</p>${pop.t==='hand'?`<p class="nt">${TL.spotsFor(P,pop.i).length?'Đã có chỗ ở, chạm ô sáng trên bàn.':TL.why(P,pop.i)==='on'?'Chưa có ô '+tlCodeName(a.on)+' nào trống thú.':'Có ô đứng được nhưng xung quanh còn thiếu.'}</p>`:no?`<p class="nt">${no}</p>`:''}<div class="bt">${ok?`<button type="button" class="tb pri" data-get="${pop.i}">Nhận thẻ này</button>`:''}${pop.t==='card'&&my&&TL.canSwap(S,P)?`<button type="button" class="tb" data-swap="1">${A.drop} Đổi cả hàng thẻ</button>`:''}${X}</div></div></div>`; } }
+      else if(pop.t==='view'&&S.P[pop.i]){ const q=S.P[pop.i], s=sc[pop.i]; h=T('pv')+`<h3>Thung lũng của ${nameOf(S,pop.i,ME)}: ${s.total} điểm</h3><div class="vw"><div class="bd sm"></div><div class="vr"><table>${PARTS.filter(([k])=>k!=='mua'||S.opt.mua).map(([k,n])=>`<tr><td>${n}</td><td>${s[k]}</td></tr>`).join('')}</table><div class="cs">${q.hand.map(c=>A.card(c)).join('')}</div></div></div><div class="bt">${X}</div></div>`; }
+      else if(pop.t==='season'){ const cur=TL.season(S.round); h=T()+`<h3>Bốn mùa trong ván</h3><p>Ván dài 12 lượt, mỗi mùa 3 lượt.</p><ul class="sl">${TL_MUA.map((n,i)=>`<li class="${i===cur&&S.phase==='play'?'on':''}"><b>${n}</b><span>${S.opt.mua?TL_SEASONS[S.mua[i]].name+': '+TL_SEASONS[S.mua[i]].d+'.':'Lượt '+(i*3+1)+' đến '+(i*3+3)}</span>${S.opt.mua&&ME>=0?`<em>${S.P[ME].mua[i]!=null?'+'+S.P[ME].mua[i]:'đang có '+TL.seasonScore(S.P[ME],S.mua[i])}</em>`:''}</li>`).join('')}</ul><div class="bt">${X}</div></div>`; }
+      else if(pop.t==='res'&&S.phase==='over'){ const R=S.seats.map((p,i)=>({p,i,s:sc[i]})).sort((a,b)=>S.winners.includes(b.i)-S.winners.includes(a.i)||b.s.total-a.s.total);
+        h=T('pr')+`<h3>${S.winners.length>1?S.winners.map(i=>nameOf(S,i,ME)).join(' và ')+' hòa nhau!':nameOf(S,S.winner,ME)+' thắng!'}</h3><div class="ov"><table><tr><th></th>${R.map(r=>`<th>${nameOf(S,r.i,ME)}</th>`).join('')}</tr>${PARTS.filter(([k])=>k!=='mua'||S.opt.mua).map(([k,n])=>`<tr><td>${n}</td>${R.map(r=>`<td>${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr class="tt"><td>Tổng</td>${R.map(r=>`<td>${r.s.total}</td>`).join('')}</tr></table></div><div class="bt">${api.mode()!=='client'?'<button type="button" class="tb pri" data-again="1">Chơi ván mới</button>':'<span class="nt">Chờ chủ phòng mở ván mới</span>'}<button type="button" class="tb" data-close="1">Xem bàn chơi</button></div></div>`; }
+      else pop=null; }
+    if(h!==popHTML){ popHTML=h; Z.pop.innerHTML=h; Z.pop.hidden=!h; }
+    if(pop&&pop.t==='view'){ const el=Z.pop.querySelector('.bd'); if(el){ if(!el._b) el._b=A.board(el,1); el._b.sync(S.P[pop.i]); } } }
+  function floatUp(k,t){ const c=bd.cell(k), f=root.querySelector('.fl'); if(!c) return; const e=document.createElement('b'), r=c.getBoundingClientRect(), q=f.getBoundingClientRect(); e.textContent=t; e.style.left=(r.left+r.width/2-q.left)+'px'; e.style.top=(r.top+r.height*.3-q.top)+'px'; f.appendChild(e); setTimeout(()=>e.remove(),1100); }
+  function sound(f){ try{ if(typeof SFX==='undefined') return; const t=f.t; if(t==='take') SFX.clack(2); else if(t==='place') SFX.stone(); else if(t==='pet'){ SFX.tone(660,.12,{type:'triangle',vol:.18}); SFX.tone(990,.18,{type:'triangle',vol:.14,at:.09}); } else if(t==='card'||t==='swap') SFX.draw(); }catch(e){} }
+  function onClick(e){ const S=window.__TS; if(!S||!api) return; const ME=api.me(), my=S.phase==='play'&&S.turn===ME, P=S.P[ME]; const b=e.target.closest('button'), re=()=>render(S,ME,api);
+    if(!b){ if(e.target===Z.pop){ if(pop&&pop.t==='res') hidRes=true; pop=null; re(); } return; } if(b.disabled) return; const d=b.dataset;
+    if('close' in d){ if(pop&&pop.t==='res') hidRes=true; pop=null; re(); return; }
+    if('again' in d){ pop=null; hidRes=false; api.rematch(); return; }
+    if('tab' in d){ tab=d.tab; re(); return; }
+    if('season' in d){ pop={t:'season'}; re(); return; }
+    if('view' in d){ if(S.phase==='over'){ hidRes=true; } pop={t:'view',i:+d.view}; re(); return; }
+    if('card' in d){ const i=+d.card; pop={t:'card',i,id:S.river[i].id}; re(); return; }
+    if('hand' in d){ const i=+d.hand, V=ME>=0?ME:S.turn, h=S.P[V].hand[i]; if(!h) return; if(my&&S.took&&TL.spotsFor(P,i).length){ pet=pet===i?null:i; dewPick=false; re(); } else { pop={t:'hand',i,id:h.id}; re(); } return; }
     if(!my) return;
-    if((el=e.target.closest('[data-slot]'))){ api.act({t:'take',slot:+el.dataset.slot}); return; }
-    if((el=e.target.closest('[data-card]'))){ api.act({t:'card',i:+el.dataset.card}); return; }
-    if((el=e.target.closest('[data-tile]'))){ api.act({t:'tile',i:+el.dataset.tile}); return; }
-    if(e.target.closest('[data-end]')){ api.act({t:'end'}); return; }
-    if((el=e.target.closest('[data-tray]'))){ selT=+el.dataset.tray; render(S,ME,api); return; }
-    if((el=e.target.closest('[data-hand]'))){ const i=+el.dataset.hand; if(!TL.spotsFor(P,i).length&&!TL.sanctFor(P,i).length){ api.toast('Bảng chưa có chỗ đúng mẫu cho thẻ này'); return; } selH=selH===i?null:i; render(S,ME,api); return; }
-    if((el=e.target.closest('.tl-me [data-hex]'))){ hexTap(S,ME,el.dataset.hex); return; } }
-  /* chạm một ô trên bảng của mình — dùng chung cho bản 2D và bản 3D */
-  function hexTap(S,ME,k){ if(!S||!api) return; const my=S.phase==='play'&&S.turn===ME, P=S.P[ME]; if(!my||!P) return;
-    {
-      if(S.took&&S.tray.length){ if(TL.placeRule(S,P,k,S.tray[selT])) api.act({t:'place',i:selT,hex:k}); else api.toast('Không đặt '+TL_CN[S.tray[selT]]+' vào ô này được'); return; }
-      const list=selH!=null?[selH]:P.hand.map((_,i)=>i); const opts=[];
-      list.forEach(i=>{ if(TL.spotsFor(P,i).indexOf(k)>=0) opts.push({t:'cube',h:i,hex:k}); if(TL.sanctFor(P,i).indexOf(k)>=0) opts.push({t:'scube',h:i,hex:k}); });
-      if(opts.length===1){ api.act(opts[0]); selH=null; } else if(opts.length>1) api.toast('Chạm thẻ con vật muốn thả trước'); else if(!S.took) api.toast('Lấy mảnh đất ở bàn giữa trước'); return; } }
+    if('slot' in d){ api.act({t:'take',slot:+d.slot}); return; }
+    if('get' in d){ const i=+d.get; pop=null; tab='toi'; api.act({t:'card',i}); return; }
+    if('swap' in d){ pop=null; api.act({t:'swap'}); return; }
+    if('tray' in d){ sel=+d.tray; pet=null; re(); return; }
+    if('dew' in d){ dewPick=!dewPick; pet=null; re(); return; }
+    if('to' in d){ dewPick=false; api.act({t:'dew',i:sel,c:d.to}); return; }
+    if('undo' in d){ pet=null; api.act({t:'undo'}); return; }
+    if('drop' in d){ api.act({t:'drop',force:1}); return; }
+    if('end' in d){ api.act({t:'end'}); return; }
+    if('hex' in d) hexTap(S,P,d.hex); }
+  function hexTap(S,P,k){
+    if(!S.took){ api.toast('Vớt một bè trước đã'); return; }
+    if(S.tray.length&&pet==null&&!dewPick){ if(TL.canPlace(P,k,S.tray[sel])) api.act({t:'place',i:sel,hex:k}); else api.toast(P.board[k].a!=null?'Ô này đã có thú ở, không xây thêm được':'Không đặt '+TL_CN[S.tray[sel]]+' vào ô này được'); return; }
+    const L=(pet!=null?[pet]:P.hand.map((_,i)=>i)).filter(i=>TL.spotsFor(P,i).includes(k));
+    if(L.length===1){ pet=null; api.act({t:'pet',h:L[0],hex:k}); } else if(L.length>1){ tab='toi'; render(S,api.me(),api); api.toast('Ô này hợp với nhiều thú, chạm thẻ muốn mời trước'); } }
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&pop&&api){ if(pop.t==='res') hidRes=true; pop=null; render(window.__TS,api.me(),api); } });
   return {render,tickView(){}};
 })();
 
 /* ========== TIẾNG +ĐIỂM KHI LÊN ĐIỂM (score-up dùng chung) ========== */
 (function(){
-  if(typeof TLUI==='undefined'||!TLUI.render) return;
-  var last=null;
-  function getScore(S,ME){ if(ME==null||ME<0||!S||!S.P||!S.P[ME]) return null; try{ var v=TL.score(S.P[ME],S.opt); return (typeof v==='number'&&isFinite(v))?v:null; }catch(e){ return null; } }
-  function watch(S,ME){ var v=getScore(S,ME); if(v==null) return;
-    if(last==null){ last=v; return; }
-    if(v>last){ try{ if(typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); }catch(e){} }
-    last=v; }
-  var r=TLUI.render; TLUI.render=function(S,ME,api){ try{watch(S,ME);}catch(e){} return r.apply(this,arguments); };
+  let last=null; const r=TLUI.render;
+  TLUI.render=function(S,ME,api){ try{ const v=ME>=0&&S.P[ME]?TL.score(S.P[ME]).total:null; if(v!=null){ if(last!=null&&v>last&&typeof SFX!=='undefined'&&SFX.score&&SFX.ok&&SFX.ok()) SFX.score({vol:.8}); last=v; } }catch(e){} return r.apply(this,arguments); };
 })();
