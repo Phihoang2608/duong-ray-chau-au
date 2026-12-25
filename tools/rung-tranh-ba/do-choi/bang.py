@@ -151,20 +151,11 @@ def nang(mau,k,troi,kt,rot):
     else: bg.inputs[0].default_value=(.8,.88,1,1)
     l=bpy.data.lights.new('s','SUN'); l.energy=k; l.color=mau; l.angle=.12; o=bpy.data.objects.new('s',l); o.rotation_euler=rot; col.objects.link(o); sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=-.3
 if LOAI=='rong': RONG=True; LOAI='moc'
-if LOAI=='vien':      # khung mảnh: nẹp gỗ có rãnh khắc, bốn góc là dấu riêng của phe; giữa để trong suốt
-    W2,H2=13.2,8.58; MAU={'cat':('#c4742c','#7a3d14'),'bird':('#8a6a45','#2c4f96'),'wood':('#8a5a30','#3d7a2c'),'vag':('#6b4d38','#57507c')}[PHE]
+if LOAI=='vien':      # khung mảnh dùng chung bốn phe: một nẹp gỗ tự nhiên, mặt trong có gờ nhỏ, không trang trí góc; giữa để trong suốt
+    W2,H2=13.2,8.58
     for d in (-1,1):
-        for (t,r,k) in ((.36,.44,0),(.36,.13,1)):
-            m=go(MAU[0],'x') if not k else mat(MAU[1],.8); m2=go(MAU[0],'y') if not k else m
-            box(m,(0,d*(H2/2-t),.2+k*.2),(W2-.3,r,.3 if not k else .06),bev=.07 if not k else .02); box(m2,(d*(W2/2-t),0,.19+k*.2),(r,H2-.3,.3 if not k else .06),bev=.07 if not k else .02)
-    for x in (-1,1):
-        for y in (-1,1):
-            cu=set(bpy.data.objects); moc(PHE); e=bpy.data.objects.new('g',None); bpy.context.scene.collection.objects.link(e)
-            if PHE in ('bird','wood'):
-                for a in (0,math.pi/2): la_dep((-x*.2,-y*.2,.02),1.35,.34,'#3f73c8' if PHE=='bird' else '#5fae3a',math.atan2(-y,-x)+(.62 if a else -.62),.15)
-            for q in list(bpy.data.objects):
-                if q not in cu and q is not e and q.parent is None: q.parent=e
-            e.location=(x*(W2/2-.62),y*(H2/2-.62),.42); e.scale=(.56,.56,.56)
+        box(go('#a8713c','x'),(0,d*(H2/2-.24),.2),(W2-.06,.4,.3),bev=.1); box(go('#a8713c','y'),(d*(W2/2-.24),0,.19),(.4,H2-.06,.3),bev=.1)
+        box(go('#7a4a22','x'),(0,d*(H2/2-.45),.14),(W2-.86,.07,.24),bev=.03); box(go('#7a4a22','y'),(d*(W2/2-.45),0,.14),(.07,H2-.86,.24),bev=.03)
     c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=W2; o=may_anh(c,W2,H2); o.location=(0,0,30); nang((1,.93,.8),3.6,None,.95,(math.radians(38),0,math.radians(-35))); xuat(RA,round(W2*PX),round(H2*PX),SPP,True)
 elif LOAI in ('moc','thanh'):
     w,h=(2,2) if LOAI=='moc' else (12,1.0); (moc if LOAI=='moc' else thanh)(PHE); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=max(w,h); o=may_anh(c,w,h); o.location=(0,0,30); nang((1,.93,.8),3.6,None,.95,(math.radians(38),0,math.radians(-35))); xuat(RA,round(w*PX),round(h*PX),SPP,True)
