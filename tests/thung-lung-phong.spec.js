@@ -3,6 +3,8 @@ const C = require('./lib/chung'), fs = require('fs'), path = require('path'); co
 const ANH = path.join(__dirname, 'bao-cao', 'anh-thung-lung'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ type: 'jpeg', quality: 82, scale: 'css', path: path.join(ANH, info.project.name + '-' + ten + '.jpg') }).catch(() => {}); };
 const chi = info => test.skip(!['may-tinh', 'iphone', 'android'].includes(info.project.name), 'chạy trên máy tính, iPhone và Android giả lập');
 const batDau = async p => { const n = p.locator('#br-go,[data-go].tbtn.pri').first(); await n.waitFor({ timeout: 25_000 }); await cham(p, n); await expect(p.locator('body.ingame .thl')).toBeVisible({ timeout: 20_000 }); };
+/* màn bốc thăm thứ tự che bàn vài giây đầu ván rồi tự tắt */
+const hetBocTham = async p => { await ngu(700); await expect(p.locator('#dice-ov')).toHaveCount(0, { timeout: 25_000 }); };
 const the = p => p.evaluate(() => { const S = __TS; return JSON.stringify([S.seq, S.turn, S.round, S.phase, S.P, S.rafts, S.river, S.linh, S.winners]); });
 /* đi một nước bằng máy tính nước giúp, nhưng gửi qua đúng đường của người chơi */
 const di = p => p.evaluate(() => { const S = __TS, me = Table.API.me(); if (S.phase !== 'play' || S.turn !== me) return null; const a = TL.botAction(S, me, Date.now()); Table.API.act(a); return a.t; });
@@ -12,7 +14,7 @@ test('TL1 phòng online: hai người chơi trọn ván, hai màn luôn giống 
   await C.dangNhap(page, a, '/games/thung-lung/'); await page.goto('/index.html'); await page.goto('/games/thung-lung/#mk-' + MA); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25_000 });
   const { defaultBrowserType, ...u } = info.project.use, ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx); const q = C.nghe(await ctx.newPage()); await C.dangNhap(q, b, '/games/thung-lung/'); await q.goto('/index.html'); await q.goto('/games/thung-lung/#p-' + MA); const go = q.locator('#j-go'); await go.waitFor({ timeout: 15_000 }).then(() => cham(q, '#j-go')).catch(() => {});
   await expect(q.locator('.tb-lobby')).toContainText('Chu Phong', { timeout: 25_000 }); await expect(page.locator('.tb-lobby')).toContainText('Ban Choi', { timeout: 25_000 }); await anh(page, info, 'phong-cho'); await cham(page, '#l-start');
-  for (const p of [page, q]) await expect(p.locator('body.ingame .thl')).toBeVisible({ timeout: 40_000 });
+  for (const p of [page, q]) await expect(p.locator('body.ingame .thl')).toBeVisible({ timeout: 40_000 }); for (const p of [page, q]) await hetBocTham(p);
   /* lượt đầu bấm bằng tay: vớt bè rồi đặt một mảnh */
   await expect.poll(() => page.evaluate(() => __TS && __TS.phase), { timeout: 20_000 }).toBe('play'); const p0 = (await page.evaluate(() => __TS.turn === Table.API.me())) ? page : q; await cham(p0, p0.locator('.rw.go').first()); await expect(p0.locator('.tr .tk')).toHaveCount(3); await cham(p0, p0.locator('.ht.on').nth(8)); await expect(p0.locator('.tr .tk')).toHaveCount(2);
   let n = 0, linh = 0, lech = 0, xong = false; const t0 = Date.now(); while (Date.now() - t0 < 170_000) { let di1 = false; for (const p of [page, q]) { const s0 = await p.evaluate(() => __TS.seq + ':' + __TS.turns), t = await di(p); if (!t) continue; di1 = true; n++; if (t === 'linh') { linh++; } await expect.poll(() => p.evaluate(() => __TS.seq + ':' + __TS.turns + __TS.phase), { timeout: 10_000, message: 'nước ' + t + ' được nhận' }).not.toBe(s0 + 'play'); if (t === 'linh') { await ngu(400); await anh(p, info, 'linh-thu-' + linh); } }
@@ -22,7 +24,7 @@ test('TL1 phòng online: hai người chơi trọn ván, hai màn luôn giống 
   console.log(info.project.name, 'số nước', n, 'linh thú', linh); expect(page.loi).toEqual([]); expect(q.loi).toEqual([]); await ctx.close(); });
 
 test('TL2 mọi cỡ màn hình: không cuộn trang, các vùng không đè, nút bấm được, bảng nổi đóng được, để yên không nhảy', async ({ page }, info) => {
-  chi(info); test.setTimeout(200_000); const a = await C.taoTK('Do Khung'); await C.dangNhap(page, a, '/games/thung-lung/'); await batDau(page); const loi = [];
+  chi(info); test.setTimeout(200_000); const a = await C.taoTK('Do Khung'); await C.dangNhap(page, a, '/games/thung-lung/'); await batDau(page); await hetBocTham(page); const loi = [];
   await expect.poll(() => page.evaluate(() => __TS.turn === Table.API.me()), { timeout: 60_000 }).toBe(true);
   const co = info.project.name === 'may-tinh' ? [[1920, 1080], [1366, 768], [1366, 700], [1366, 650], [1366, 600], [1280, 560], [1280, 500], [1000, 500]] : [[360, 640], [390, 844], [412, 839], [740, 360], [844, 390], [667, 375]];
   for (const [w, h] of co) { await page.setViewportSize({ width: w, height: h }); await ngu(500); const r = await page.evaluate(() => { const L = [], V = ['.z-bar', '.z-raft', '.z-bd', '.z-act', '.z-cards'].map(s => [s, document.querySelector(s).getBoundingClientRect()]), d = document.documentElement;
