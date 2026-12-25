@@ -237,7 +237,22 @@ const LIB=(()=>{
     'poker':{clack:['chip-stack'],reward:['win-chips']},
     'xi-dach':{reward:['win-chips']},
     'ba-cay':{reward:['win-chips']},
-    'the-gang':{clack:['chip-stack'],reward:['win-chips']}
+    'the-gang':{clack:['chip-stack'],reward:['win-chips']},
+    /* bài tây: tiếng đập lá thật; mỗi nhóm game một kiểu chia bài cho khỏi giống nhau */
+    'tien-len':{flip:['card-slap'],draw:['card-riffle']},
+    'tlmb':{flip:['card-slap'],draw:['card-riffle']},
+    'sam-loc':{flip:['card-slap'],draw:['card-riffle']},
+    'bai-tan':{flip:['card-slap'],draw:['deal-card']},
+    'phom':{flip:['card-slap'],draw:['deal-card'],reward:['chip-stack']},
+    'mau-binh':{flip:['card-slap'],draw:['deal-card'],reward:['chip-stack']},
+    'cat-te':{flip:['card-slap'],draw:['deal-card'],reward:['win-chips']},
+    'lieng':{flip:['card-slap'],clack:['chip-stack'],reward:['win-chips']},
+    'xi-to':{flip:['card-slap'],clack:['chip-stack'],reward:['win-chips']},
+    /* các game bài bộ riêng */
+    'bon-mau':{flip:['card-slap'],draw:['deal-card'],chime:['bell-ding'],error:['bust-buzz']},
+    'lat-7':{flip:['card-slap'],draw:['deal-card'],error:['bust-buzz'],fanfare:['circus-fanfare']},
+    'ganh-xiec':{pop:['card-slap'],score:['circus-fanfare']},
+    'da-quy':{stone:['gem'],clack:['gem'],reward:['coin-drop']}
   };
   /* thay SFX.cue('<tên>') */
   var C={
@@ -265,7 +280,7 @@ const LIB=(()=>{
       .then(function(b){return new Promise(function(ok,no){SFX.ctx.decodeAudioData(b,ok,no);});})
       .then(function(d){buf[n]=d;}).catch(function(){tried[n]=0;}); }
   function loadAll(){ names.forEach(load); }
-  var V={whistle:.95,clack:.6,draw:.3,stone:.6,ding:.7,chime:.7,boom:1,defuse:.85,out:.9,coin:.75,place:.72,bad:.8,magic:.72};
+  var V={whistle:.95,clack:.6,draw:.3,stone:.6,ding:.7,chime:.7,boom:1,defuse:.85,out:.9,coin:.75,place:.72,bad:.8,magic:.72,flip:.5,pop:.45,reward:.8,error:.7,score:.7};
   function play(list,gain){ if(!SFX.ok||!SFX.ok()||!list) return false;
     var have=list.filter(function(n){return buf[n];}); if(!have.length) return false;
     var n=have[Math.floor(Math.random()*have.length)], c=SFX.ctx, s=c.createBufferSource(), g=c.createGain();
