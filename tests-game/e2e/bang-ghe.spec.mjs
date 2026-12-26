@@ -24,3 +24,11 @@ test('bang: thước đo bắt được lỗi cũ (hàng máu – bài – tầm
   await page.addStyleTag({ content: '#bg .seat .sm{flex:0 1 auto!important;min-height:0!important;max-height:26px!important;overflow:hidden!important}' });
   expect((await do1(page, 'ảnh của Phi')).join('; ')).toMatch(/bị cắt/);
 });
+/* Ký hiệu tầm bắn in trên lá súng: đúng số của luật, ở trên tay lẫn trong bảng lá bài của trang luật */
+test('bang: lá súng xanh có ký hiệu tầm bắn đúng số', async ({ game, page }) => {
+  await moBan(page); await page.setViewportSize({ width: 384, height: 771 }); expect(await do1(page, '4 người: trên tay có đủ năm loại súng')).toEqual([]);
+  const doc = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.bgc')].filter(e => e.closest('.bghand,.cardtab') && e.querySelector('.tam')).map(e => [e.className.match(/k-(\w+)/)[1], +e.querySelector('.tam').textContent])));
+  const dung = await page.evaluate(() => Object.fromEntries(Object.entries(BG.TYPE).filter(([, t]) => t.gun).map(([k, t]) => [k, t.gun])));
+  expect(Object.keys(dung).length).toBe(5); expect(await doc()).toEqual(dung); expect(game.errors).toEqual([]);
+  await page.goto('/games/bang/luat.html', { waitUntil: 'load' }); await expect.poll(doc).toEqual(dung); expect(await page.locator('#chars .ch').count()).toBeGreaterThan(10); expect(game.errors).toEqual([]);
+});
