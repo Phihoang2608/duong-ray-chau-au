@@ -997,7 +997,8 @@
       loadProf(u);
       P.myId=u.uid; republishId();
       setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
-      P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ if(!same(u)) return; P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.own()&&P.prog.refCheck(); }catch(e){} },()=>{}); }
+      ngheBan(u); }
+    function ngheBan(u){ P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ if(!same(u)) return; P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.own()&&P.prog.refCheck(); }catch(e){} },()=>{}); }
     const fail=e=>{ if(e) console.warn('[dang nhap]',e.code||e.message||e.type||e); P.fbFail=true; try{ window.dispatchEvent(new Event('pbg-auth')); }catch(e){} gateSay(); fab(); };
     function boot(){ if(booting||P.fbOK) return; booting=true; P.fbFail=false;
       (window.PBG_FB?Promise.resolve():load(BASE+'fbconfig.js')).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey) throw new Error('thiếu cấu hình đăng nhập');
@@ -1008,13 +1009,28 @@
           P.auth.onAuthStateChanged(onUser,fail);   // mặc định của Firebase trên web đã là LOCAL: nhớ đăng nhập tới khi tự đăng xuất
         }); }).catch(fail).then(()=>{ booting=false; }); }
     boot();
+    /* ---------- KẾT NỐI DỮ LIỆU TỰ PHỤC HỒI ----------
+       Thư viện Firestore có lỗi sẵn (firebase-js-sdk #8250, gặp nhiều trên iPhone/iPad): thỉnh thoảng báo "INTERNAL ASSERTION FAILED" rồi chết hẳn,
+       từ đó mọi lần lưu và đọc đều hỏng cho tới khi tải lại trang. Ở đây: thấy lỗi đó thì hỏi lại cho chắc là đã chết, thay bằng kết nối mới
+       (vẫn tài khoản đó, không tải lại trang, ván đang chơi giữ nguyên), nghe lại bạn bè, tin nhắn và gửi nốt phần chưa lưu. */
+    const CHET=/FIRESTORE.*INTERNAL (ASSERTION|UNHANDLED)/i; let dangNoi=false, noiLan=0, noiLuc=0;
+    const daChet=db=>Promise.race([Promise.resolve().then(()=>db.waitForPendingWrites()).then(()=>false,e=>CHET.test(e&&e.message||'')),wait(500).then(()=>false)]);
+    async function noiLai(){ if(dangNoi||!P.fbOK||!P.db) return; dangNoi=true;
+      try{ const cu=P.db; if(!await daChet(cu)) return; if(Date.now()-noiLuc>10*60e3) noiLan=0; if(noiLan>=8) return; if(noiLan) await wait(Math.min(30000,1000*Math.pow(2,noiLan))); noiLan++; noiLuc=Date.now();
+        const kho=firebase.app()._delegate.container, d=cu._delegate; if(P.unsubF){ try{ P.unsubF(); }catch(e){} P.unsubF=null; }
+        ['_authCredentials','_appCheckCredentials'].forEach(k=>{ try{ d[k].shutdown(); }catch(e){} });   // kết nối cũ thôi nghe việc đổi phiên, kẻo lại báo lỗi
+        ['firestore-compat','firestore'].forEach(n=>kho.getProvider(n).clearInstance()); const moi=firebase.firestore(); if(moi===cu) return; P.db=moi; console.warn('[du lieu] ket noi cu da hong, da thay ket noi moi');
+        profBusy=null; if(P.user){ ngheBan(P.user); try{ P.msgrNoiLai&&P.msgrNoiLai(); }catch(e){} if(P.own()){ try{ P.progNoiLai&&P.progNoiLai(); }catch(e){} } else loadProf(P.user); }
+      }catch(e){ console.warn('[du lieu] chua noi lai duoc',e&&e.message); } finally{ dangNoi=false; } }
+    P.dbLoi=e=>{ if(!CHET.test(String(e&&e.message||e||''))) return false; noiLai(); return true; };
+    addEventListener('error',e=>P.dbLoi(e.error||e.message)); addEventListener('unhandledrejection',e=>P.dbLoi(e.reason));
     /* ---------- QUAY LẠI WEB (mở khóa máy, chuyển app, nút Quay lại của Safari, có mạng lại) ----------
        Chỉ kiểm tra và nối lại phần bị đứt; không tải lại trang, không tạo thêm listener hay kết nối. */
     let hidAt=0, wakeT=0; const onHide=()=>{ if(!hidAt) hidAt=Date.now(); };
     function wake(){ clearTimeout(wakeT); wakeT=setTimeout(()=>{ if(document.hidden) return; const away=hidAt?Date.now()-hidAt:0; hidAt=0;
       if(!P.fbOK) boot(); gateSay();
       if(P.authKnown){ const L=$('#pbg-login');
-        if(P.user){ if(IS_GAME&&!gated&&!P.reloading&&document.getElementById('pbg-gate')) unGate(); if(!P.own()) loadProf(P.user); else if(P.prog&&P.prog.wake) P.prog.wake(away); }
+        if(P.user){ if(IS_GAME&&!gated&&!P.reloading&&document.getElementById('pbg-gate')) unGate(); if(!P.own()) loadProf(P.user); else if(P.prog&&P.prog.wake) P.prog.wake(away); if(P.db) daChet(P.db).then(x=>{ if(x) noiLai(); }); }
         else if(IS_GAME&&!P._out&&!L.classList.contains('open')){ LOCK=true; gated=true; openLogin('Đăng nhập để vào chơi.'); } }
       const c=P.mq; if(c&&navigator.onLine!==false) try{ if(!c.connected){ if(away>3000||!c.stream||c.stream.destroyed) c.reconnect(); } else { publish(); if(away>25000){ const t=Date.now(); setTimeout(()=>{ if(P.mq===c&&c.connected&&!(P._echo>=t)&&c.stream&&c.stream.destroy) c.stream.destroy(); },5000); } } }catch(e){} },250); }
     document.addEventListener('visibilitychange',()=>{ document.hidden?onHide():wake(); });

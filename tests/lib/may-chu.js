@@ -50,6 +50,6 @@ function tao(port, macDinh) {
 }
 /* Auth phải gọi useEmulator trước mọi yêu cầu mạng: gài vào firebase.auth() lần đầu. Firestore cũng vậy. */
 const NOI_AUTH = `;(function(){ const F=window.firebase, o=F.auth; let xong=0; const n=function(){ const a=o.apply(F,arguments); if(!xong){ xong=1; a.useEmulator('http://127.0.0.1:9099',{disableWarnings:true}); } return a; }; for(const k of Object.getOwnPropertyNames(o)) if(!(k in n)||k==='Auth') try{ n[k]=o[k]; }catch(e){} F.auth=n; })();`;
-const NOI_FS = `;(function(){ const F=window.firebase, o=F.firestore; let xong=0; const n=function(){ const a=o.apply(F,arguments); if(!xong){ xong=1; a.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true}); a.useEmulator('127.0.0.1',8080); } return a; }; for(const k of Object.getOwnPropertyNames(o)) try{ if(!(k in n)) n[k]=o[k]; }catch(e){} F.firestore=n; })();`;
+const NOI_FS = `;(function(){ const F=window.firebase, o=F.firestore; let xong=null; const n=function(){ const a=o.apply(F,arguments); if(xong!==a){ xong=a; a.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true}); a.useEmulator('127.0.0.1',8080); } return a; }; for(const k of Object.getOwnPropertyNames(o)) try{ if(!(k in n)) n[k]=o[k]; }catch(e){} F.firestore=n; })();`;
 module.exports = { tao, doi };
 if (require.main === module) { const v = process.env.WEB || 'moi'; tao(8791, v); tao(8792, v); tao(8793, v); tao(8794, v); }   /* 8791: chính · 8792: thử cắt mạng phòng · 8793: thử nâng cấp phiên bản */

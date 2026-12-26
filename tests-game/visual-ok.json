@@ -1,5 +1,13 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 548,
- "man": { "trang-chu": "Chủ web yêu cầu 26/12: thêm nhạc nền trang chủ (3 bản xoay vòng) kèm nút bật/tắt hình nốt nhạc ở thanh trên (desktop + mobile)" }
+ "V": 553,
+ "man": {
+  "lieng": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "xi-to": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "xi-dach": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "tien-len": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "tlmb": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "cat-te": "Phi yêu cầu 26/12 (làm nốt đi): bàn đông không để lá bài và nhãn đè nhau, bài nằm cạnh thẻ tên trên màn ngang",
+  "thuyen-truong": "Phi yêu cầu 26/12 (làm nốt đi): bảng tự co theo màn hình để hai nút Lật thẻ, Đặt thẻ luôn thấy, không phải cuộn"
+ }
 }

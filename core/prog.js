@@ -227,6 +227,7 @@
   const own=()=>P.own?P.own():!!(P.user&&P.prof), cl=o=>JSON.parse(JSON.stringify(o||{})), eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const ADD=['xp','xu','wxp','wes','rp','rxp','onw','bg','frz'], PVK=()=>'pbg-pv:'+(P.user&&P.user.uid), rdPv=()=>{ try{ return localStorage.getItem(PVK())||''; }catch(e){ return ''; } };
   let base=null, pv='', syncing=null, dangGhi=0, choSync=false, docLai=false;
+  let bay=[], dot=0, gocBay=null;   // bay: các lượt ghi đang gửi dở; dot: đợt kết nối, đổi khi kết nối dữ liệu chết và được thay (core/account.js: noiLai)
   const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   /* Pet: mọi ô chỉ tăng nên gộp = lấy số lớn hơn từng ô, hợp danh sách, chuỗi có mốc giờ đứng đầu thì lấy chuỗi lớn hơn */
   function petJoin(a,b){ if(a==null) return cl2(b); if(b==null) return cl2(a);
@@ -258,11 +259,14 @@
   const ghiXong=()=>{ dangGhi--; if(!dangGhi&&choSync){ choSync=false; syncProg(); } };
   function syncProg(){ if(syncing){ docLai=true; return syncing; }   /* tab khác vừa lưu trong lúc đang đọc: bản đang đọc có thể đã cũ, đọc thêm một lượt */
     if(dangGhi){ choSync=true; return Promise.resolve(); }   // còn lượt ghi chưa xong thì đọc về sẽ thiếu phần đó
-    if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv();
-    return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
+    if(!own()||!P.db) return Promise.resolve(); const uid=P.user.uid, seen=rdPv(), nay=dot;
+    return syncing=P.db.collection('users').doc(uid).get({source:'server'}).then(d=>{ if(nay!==dot||!own()||P.user.uid!==uid||!d.exists) return; const v=d.data(), t=v.prog||{}, m=cl(P.prof.prog);
         if(docDo(t)){ if(lanDo<6) setTimeout(syncProg,400*Math.pow(2,lanDo++)); return false; } lanDo=0;
+        /* kết nối chết lúc đang gửi: không biết máy chủ đã nhận tới đâu. So số trên máy chủ với mốc trước khi gửi để chỉ gửi nốt phần chưa tới, không mất và không cộng hai lần */
+        if(gocBay&&base){ const g0=gocBay, b=cl(g0); ADD.forEach(k=>{ const a=+g0[k]||0, gui=(+base[k]||0)-a; if(gui>0) b[k]=a+Math.min(gui,Math.max(0,(+t[k]||0)-a)); else if(base[k]!==undefined) b[k]=base[k]; }); base=b; } gocBay=null;
         const o=merge3(base||t,m,t,true), dirty=!eq(o,Object.assign(cl(t),{xt:o.xt,tt:o.tt})); P.prof=Object.assign({},v,{prog:o}); base=cl(t); srvXu=t.xu||0; pv=seen; refresh(); return dirty; })
-      .then(x=>{ syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ syncing=null; docLai=false; }); }
+      .then(x=>{ if(nay!==dot) return; syncing=null; if(docLai){ docLai=false; syncProg(); } else if(x) save(); },e=>{ if(nay!==dot) return; syncing=null; docLai=false; if(gocBay) setTimeout(()=>{ if(nay===dot&&gocBay) syncProg(); },4000); }); }
+  P.progNoiLai=()=>{ dot++; if(!gocBay&&bay.length) gocBay=cl(bay[0]); bay=[]; dangGhi=0; choSync=false; docLai=false; syncing=null; if(base&&own()) syncProg(); };
   addEventListener('storage',e=>{ try{ if(e.key&&P.user&&e.key===PVK()&&own()&&base) setTimeout(syncProg,300); }catch(x){} });
   function wake(away){ if(!base||!own()) return; if(rdPv()!==pv||away>5*60e3) syncProg(); }
   function save(){ if(!own()||!P.db||syncing) return; if(base&&rdPv()!==pv){ syncProg(); return; }   // đang đồng bộ: xong sẽ tự lưu phần chưa lưu
@@ -273,10 +277,10 @@
       else { d.xu=Math.min(d.xu,srvXu+XU_STEP); if(d.xu<g.xu) more=XT_MS; const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue; if(FV&&FV.serverTimestamp) d.xt=FV.serverTimestamp(); try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(e){} } }
     const prev=srvXu, uid0=P.user.uid, d0=cl(Object.assign({},d,{xt:undefined})); srvXu=d.xu;
     const cu=base, gui=cu?phanDoi(d,cu,xuGoc):d;
-    if(Object.keys(gui).length){ const w=P.db.collection('users').doc(P.user.uid).set({prog:gui},{merge:true}); if(cu) base=cl(d0); dangGhi++;   // tính là đã gửi ngay lúc này, để lượt lưu kế tiếp không cộng trùng
-      w.then(()=>{ xuTry=0; if(gui.xt!==undefined) try{ localStorage.setItem('pbg-xt:'+uid0,String(Date.now())); }catch(_){}   // đếm từ lúc máy chủ NHẬN: mạng chậm không làm lần sau bị từ chối
-        if(P.user&&P.user.uid===uid0){ if(!base) base=cl(d0); if(rdPv()!==pv) choSync=true; mark(); } ghiXong(); }).catch(e=>{ srvXu=prev; if(cu&&P.user&&P.user.uid===uid0) traLai(cu,d0); ghiXong(); if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,xuTry===1?300:XT_MS+500); } }); }   // bị từ chối vì xu thì gửi lại ngay phần còn lại (EXP, nhiệm vụ…), xu đợi đủ giờ
-    if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){} }
+    if(Object.keys(gui).length){ const w=P.db.collection('users').doc(P.user.uid).set({prog:gui},{merge:true}); const nay=dot, dang=cu||{}; if(cu){ base=cl(d0); bay.push(dang); } dangGhi++; const roi=()=>{ const i=bay.indexOf(dang); if(i>=0) bay.splice(i,1); };   // tính là đã gửi ngay lúc này, để lượt lưu kế tiếp không cộng trùng
+      w.then(()=>{ if(nay!==dot) return; roi(); xuTry=0; if(gui.xt!==undefined) try{ localStorage.setItem('pbg-xt:'+uid0,String(Date.now())); }catch(_){}   // đếm từ lúc máy chủ NHẬN: mạng chậm không làm lần sau bị từ chối
+        if(P.user&&P.user.uid===uid0){ if(!base) base=cl(d0); if(rdPv()!==pv) choSync=true; mark(); } ghiXong(); }).catch(e=>{ if(nay!==dot) return; if(P.dbLoi&&P.dbLoi(e)) return; roi(); srvXu=prev; if(cu&&P.user&&P.user.uid===uid0) traLai(cu,d0); ghiXong(); if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,xuTry===1?300:XT_MS+500); } }); }   // bị từ chối vì xu thì gửi lại ngay phần còn lại (EXP, nhiệm vụ…), xu đợi đủ giờ
+    if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){ P.dbLoi&&P.dbLoi(e); } }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
   function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }
   function curFrame(prog){ prog=prog||G(); if(prog.fr) return prog.fr; return 'f'+Math.max(1,rtier(prog).uk); }

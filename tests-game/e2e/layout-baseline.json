@@ -290,52 +290,8 @@
    "chu-bi-che: span.tag trong div.hd bị che (vd “# lá” bởi div.fan)"
   ]
  },
- "lieng|dien-thoai": {
-  "844x390": [
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.back)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi div.pc.back)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.bv-betc)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.pc.back)",
-   "chu-bi-che: div.ov-tag.info trong div.ov-seat.bv-seat bị che (vd “xem” bởi div.pc.back)"
-  ]
- },
- "lieng|may-tinh": {
-  "1366x600": [
-   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “TỔNG CƯỢC” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-pot trong div.ov-pot bị che (vd “#” bởi div.pc.back)",
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi span.mid)",
-   "chu-bi-che: span.x trong div.ov-pot bị che (vd “· tiền tẩy #” bởi div.pc.back)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Đã góp #” bởi div.pc)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “# điểm” bởi div.pc.red)",
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “+# · # điểm” bởi div.pc)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.bv-seat)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards",
-   "chu-bi-che: div.ov-tag.info trong div.ov-seat.bv-seat bị che (vd “xem” bởi div.pc.back)"
-  ],
-  "1366x650": [
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards",
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “+# · # điểm” bởi span.tl)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.back)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Đã góp #” bởi div.pc.back)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd"
-  ],
-  "1366x768": [
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd"
-  ],
-  "1280x500": [
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd"
-  ]
- },
+ "lieng|dien-thoai": {},
+ "lieng|may-tinh": {},
  "ma-soi|dien-thoai": {
   "360x640": [
    "cat-day: phần dưới bàn chơi bị cắt, không cuộn tới được",
@@ -544,33 +500,8 @@
    "ngoai-man-hinh: div.hc.a “#Vịt Nhận thẻ này”"
   ]
  },
- "thuyen-truong|dien-thoai": {
-  "360x640": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ],
-  "390x844": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ],
-  "844x390": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.bh “#”",
-   "ngoai-man-hinh: button.bh.done “#✓”"
-  ]
- },
- "thuyen-truong|may-tinh": {
-  "1280x500": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ],
-  "1366x600": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ],
-  "1366x650": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ],
-  "1366x768": [
-   "cuon-doc: cả trang phải cuộn dọc"
-  ]
- },
+ "thuyen-truong|dien-thoai": {},
+ "thuyen-truong|may-tinh": {},
  "tiec-sushi|may-tinh": {
   "1280x500": [
    "bi-che: button “📋 Thực đơn” bị span.pn che",
@@ -592,14 +523,7 @@
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
   ]
  },
- "tien-len|may-tinh": {
-  "1366x600": [
-   "de-bai: bài ở div.fan đè bài ở div.pile.in-bottom"
-  ],
-  "1366x650": [
-   "de-bai: bài ở div.fan đè bài ở div.pile.in-right"
-  ]
- },
+ "tien-len|may-tinh": {},
  "tlmb|dien-thoai": {
   "360x640": [
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn “Xem bàn”",
@@ -610,147 +534,9 @@
    "cuon-trong: phải cuộn trong bàn mới thấy nút button.tbtn.pri “Chơi ván tiếp”"
   ]
  },
- "tlmb|may-tinh": {
-  "1366x600": [
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “TÊN đang ra bài” bởi div.ov-seat.bv-seat)",
-   "de-bai: bài ở div.fan đè bài ở div.bv-pile"
-  ],
-  "1366x650": [
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “TÊN đang ra bài” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “VÁN #” bởi div.ov-tag.lose)",
-   "de-bai: bài ở div.fan đè bài ở div.bv-pile"
-  ],
-  "1366x768": [
-   "de-bai: bài ở div.fan đè bài ở div.bv-pile"
-  ]
- },
- "xi-dach|dien-thoai": {
-  "360x640": [
-   "chu-bi-che: div.st trong div.center bị che (vd “Lượt của bạn: Rút thêm hay” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: span.chip trong div.betc bị che (vd “#” bởi div.cards)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi span.chip)",
-   "chu-bi-che: div.tag.info trong div.dealer bị che (vd “# điểm” bởi div.cards)",
-   "chu-bi-che: div.tag.win trong div.seatbox.ov-lseat bị che (vd “+#” bởi span.chip)"
-  ],
-  "390x844": [
-   "bi-che: button.tbtn “Dằn” bị div.seatbox.ov-lseat che",
-   "chu-bi-che: button.tbtn trong div.btns bị che (vd “Dằn” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.btns trong div.btns bị che (vd “Bài của bạn:” bởi div.)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi header.tb-top)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Quắc (#)” bởi header.tb-top)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi header.tb-top)",
-   "chu-bi-che: span.chip trong button.ch bị che (vd “#” bởi div.seatbox.ov-lseat)"
-  ],
-  "844x390": [
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh · cược #” bởi div.pc.back)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.chip)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span.chip)",
-   "chu-bi-che: span.chip trong div.betc bị che (vd “#” bởi div.pc.back)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “Xì dách” bởi span.chip)",
-   "chu-bi-che: div.tag.info trong div.dealer bị che (vd “Quắc (#)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.win trong div.seatbox.ov-lseat bị che (vd “+#” bởi span.chip)"
-  ]
- },
- "xi-dach|may-tinh": {
-  "1280x500": [
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.info trong div.dealer bị che (vd “# điểm” bởi div.st)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh · cược #” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi div.seatbox.ov-lseat)",
-   "de-bai: bài ở div.cards đè bài ở div.cards"
-  ],
-  "1366x600": [
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “NHÀ CÁI RÚT ĐẾN # · XÌ BÀN” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.info trong div.dealer bị che (vd “# điểm” bởi div.st)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi div.seatbox.ov-lseat)"
-  ],
-  "1366x650": [
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “NHÀ CÁI RÚT ĐẾN # · XÌ BÀN” bởi div.pc.back)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.tag.info trong div.dealer bị che (vd “Quắc (#)” bởi div.st)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi div.seatbox.ov-lseat)",
-   "de-bai: bài ở div.cards đè bài ở div.cards"
-  ],
-  "1366x768": [
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)",
-   "chu-bi-che: div.arc trong div.felt.tbl bị che (vd “NHÀ CÁI RÚT ĐẾN # · XÌ BÀN” bởi span.mid)",
-   "chu-bi-che: div.tag.info trong div.seatbox.ov-lseat bị che (vd “# điểm” bởi div.seatbox.ov-lseat)"
-  ],
-  "1920x1080": [
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.seatbox.ov-lseat)"
-  ]
- },
- "xi-to|dien-thoai": {
-  "844x390": [
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi div.pc.back)",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “# phỉnh” bởi div.pc.red)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “+#” bởi span.tl)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.pc.back)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi div.bv-betc)",
-   "chu-bi-che: div.bv-betc trong div.bv-betc bị che (vd “#” bởi div.)",
-   "chu-bi-che: span.chip trong div.bv-betc bị che (vd “#” bởi span.av.zav)",
-   "chu-bi-che: div.ov-tag.info trong div.ov-seat.bv-seat bị che (vd “xem” bởi div.pc.back)",
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd"
-  ],
-  "390x844": [
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd"
-  ]
- },
- "xi-to|may-tinh": {
-  "1366x600": [
-   "chu-bi-che: div.ov-st trong div.ov-mid bị che (vd “Chờ TÊN…” bởi span.mid)",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “TỔNG CƯỢC” bởi div.pc.back)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.red)",
-   "chu-bi-che: div.ov-tag.win trong div.ov-seat.bv-seat bị che (vd “+#” bởi div.pc.red)",
-   "chu-bi-che: span.x trong div.ov-pot bị che (vd “· lá thứ #/#” bởi div.pc)",
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Đã góp #” bởi div.pc.red)",
-   "chu-bi-che: div.ov-pot trong div.ov-pot bị che (vd “#” bởi div.pc.red)",
-   "chu-bi-che: div.bv-betc trong div.bv-betc bị che (vd “#” bởi div.)",
-   "chu-bi-che: span.chip trong div.bv-betc bị che (vd “#” bởi div.)",
-   "chu-bi-che: div.ov-tag.info trong div.ov-seat.bv-seat bị che (vd “xem” bởi div.pc.red)",
-   "chu-bi-che: div.ov-n trong div.ov-tx bị che (vd “TÊN” bởi span)",
-   "chu-bi-che: span.zbot trong div.ov-n bị che (vd “(bot)” bởi div.ov-seat.bv-seat)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
-  ],
-  "1366x650": [
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd",
-   "chu-bi-che: div. trong div.ov-tx bị che (vd “Đã góp #” bởi div.pc.red)",
-   "chu-bi-che: div.bv-betc trong div.bv-betc bị che (vd “#” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-tag.lose trong div.ov-seat.bv-seat bị che (vd “Úp bài” bởi div.pc.red)",
-   "chu-bi-che: span.chip trong div.bv-betc bị che (vd “#” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “TỔNG CƯỢC” bởi div.ov-seat.bv-seat)",
-   "chu-bi-che: div.ov-pot trong div.ov-pot bị che (vd “#” bởi span)",
-   "chu-bi-che: span.x trong div.ov-pot bị che (vd “· lá thứ #/#” bởi div.ov-seat.bv-seat)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
-  ],
-  "1366x768": [
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd",
-   "chu-bi-che: div.bv-betc trong div.bv-betc bị che (vd “#” bởi div.pc.red)",
-   "chu-bi-che: span.chip trong div.bv-betc bị che (vd “#” bởi div.pc.red)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
-  ],
-  "1280x500": [
-   "de-bai: bài ở div.cards đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards.fd",
-   "de-bai: bài ở div.cards đè bài ở div.cards",
-   "chu-bi-che: div.bv-betc trong div.bv-betc bị che (vd “#” bởi div.ov-tag.lose)",
-   "chu-bi-che: span.chip trong div.bv-betc bị che (vd “#” bởi div.ov-tag.lose)",
-   "de-bai: bài ở div.cards.fd đè bài ở div.cards"
-  ]
- }
+ "tlmb|may-tinh": {},
+ "xi-dach|dien-thoai": {},
+ "xi-dach|may-tinh": {},
+ "xi-to|dien-thoai": {},
+ "xi-to|may-tinh": {}
 }

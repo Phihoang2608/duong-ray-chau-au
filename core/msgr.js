@@ -56,6 +56,8 @@
     unMsgs[cid]=cref(cid).collection('msgs').orderBy('t','desc').limit(60).onSnapshot(s=>{ const c=M.convs[cid]; if(!c) return;
       merge(cid,{meta:c.meta,msgs:s.docs.map(d=>d.data())},true); },()=>stopConv(cid)); }
   function dropConv(cid){ stopConv(cid); delete M.convs[cid]; try{ localStorage.removeItem('msr-c:'+cid); }catch(e){} saveCids(); if(M.view.cid===cid) M.view={k:'list'}; }
+  /* kết nối dữ liệu vừa được thay (core/account.js): nghe lại danh sách và những cuộc trò chuyện đang nghe */
+  P.msgrNoiLai=()=>{ const m=Object.keys(unMsgs); stopAll(); listenConvs(); m.forEach(listenMsgs); };
   function listenConvs(){ if(!db()||!me()||unConvs) return;
     unConvs=db().collection('convs').where('mids','array-contains',me()).onSnapshot(s=>{ const seen=new Set();
       s.docs.forEach(d=>{ const x=d.data(), cid=d.id; seen.add(cid);
