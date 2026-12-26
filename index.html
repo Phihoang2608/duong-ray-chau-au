@@ -677,6 +677,17 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .gy-card em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:#fff;background:var(--orange);padding:9px 16px;border-radius:12px;box-shadow:0 3px 0 var(--orange-d)}.gy-card:active em{transform:translateY(2px);box-shadow:0 1px 0 var(--orange-d)}
 #gyCard small{color:var(--orange-d)}.tin-strip{width:100%;height:62px;margin-top:8px;font:inherit;text-align:left;cursor:pointer}.tin-strip img{width:40px;height:40px;object-fit:contain;background:none;border-radius:0}.tin-strip b{font-size:14.5px}.tin-strip small{font-size:12.5px!important;font-weight:500!important;color:var(--slate)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tin-strip em{background:#fff;color:var(--orange-d);box-shadow:inset 0 0 0 1.5px var(--orange);font-size:13px;padding:8px 13px}
 @media(max-width:540px){.tin-strip{height:62px!important}.gy-card>span>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px;line-height:1.2}.gy-card{gap:10px;height:80px}.gy-card small{font-size:11.5px;line-height:1.2}.gy-card b{font-size:14.5px;line-height:1.2}.gy-card em{padding:9px 13px}}
+/* Trang chủ gọn: banner thấp, ba thẻ nằm chung một hàng (điện thoại: hai thẻ nhỏ rồi tới Pet) để thấy trò chơi ngay màn đầu */
+.gon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:10px;margin:10px 0 0}
+.gon .gy-card,.gon .tin-strip{width:auto;min-width:0;margin:0;height:64px!important;padding:7px 10px 7px 8px;gap:10px;border-radius:14px}
+.gon .gy-card img{width:46px;height:46px;border-radius:10px}.gon .tin-strip img{width:36px;height:36px}
+.gon #gyCard>span>span{display:none}.gon .gy-card b{font-size:14.5px}.gon .gy-card em{font-size:13px;padding:8px 12px;white-space:nowrap}
+.pet-row,.pet-row.thu{height:64px;margin:0;min-width:0}
+@media(min-width:861px){.hero-row .hero-banner{min-height:176px;max-height:176px}.hero-row .hero-text{padding:12px 24px}.hero-row .hero-badge{margin-bottom:5px;padding:2px 10px;font-size:12.5px}.hero-row .hero-title{font-size:25px}.hero-row .hero-desc{-webkit-line-clamp:1;margin-bottom:8px}}
+@media(max-width:1180px){.gon{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gon .pet-row{grid-column:1/-1}}
+@media(max-width:860px){.hero-row .hero-banner{min-height:140px!important}.hero-row .hero-desc{display:none!important}.hero-row .hero-title{margin-bottom:5px!important}}
+@media(max-width:540px){.gon{gap:8px}.gon .gy-card,.gon .tin-strip{height:54px!important;padding:5px 8px 5px 6px;gap:8px}.gon .gy-card img{width:40px;height:40px}.gon .tin-strip img{width:30px;height:30px}.gon .gy-card b{font-size:13px}.gon .gy-card small,.gon .tin-strip small{font-size:11.5px!important}.gon .gy-card em{display:none}.gon .gy-card small{line-height:1.2!important}.gon #gyCard b,.gon #tinStrip small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.18!important}.pet-row,.pet-row.thu{height:58px}
+#games .sec-head{margin-bottom:4px;flex-wrap:nowrap}#games .sec-head h2{font-size:18px}#games .sec-head .sub{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gameList .g-gh span{display:none}}
 @media(max-width:860px){.app-strip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:8px 10px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
 .app-strip img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 6px rgba(29,42,74,.12)}
 .app-strip span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.app-strip b{font-size:14px}.app-strip small{font-size:12px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1551,9 +1562,14 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
           <div class="hero-art-box" id="heroThumb"></div>
         </div>
       </div>
+      <!-- Hàng gọn dưới banner: gợi ý giờ, tin riêng, Pet. Cao cố định để không đẩy danh sách trò chơi -->
+      <div class="gon">
       <a class="gy-card" id="gyCard" href="#games" aria-label="Mỗi giờ một trò"><img alt="" width="58" height="58" decoding="async"><span><small></small><b></b><span></span></span><em>Chơi</em></a>
       <script src="core/goi-y.js?v=1"></script>
       <button type="button" class="gy-card tin-strip" id="tinStrip"><img src="brand/rank/star-on.webp" alt="" width="40" height="40"><span><b>Lên rank dễ lắm</b><small>Thắng người thật: lên 1 sao</small></span><em>Cách lên</em></button>
+      <section class="pet-row" id="petRow" aria-label="Pet đồng hành"></section>
+      <script>try{ if(localStorage.getItem('pbg-pet-an')==='1') document.getElementById('petRow').classList.add('thu'); }catch(e){}</script>
+      </div>
       <script src="core/sao.js?v=1"></script>
 
       <nav class="m-quick" aria-label="Lối tắt">
@@ -1567,10 +1583,6 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
 
     <section class="rk-hub" id="rkHub" aria-label="Rank và bảng xếp hạng"></section>
 
-    <!-- Pet: khung cao cố định để không đẩy trang khi nạp xong. Nội dung do core/pet.js vẽ -->
-    <style>.pet-row{height:148px;margin:14px 0}.pet-row.thu{height:52px}@media(max-width:720px){.pet-row{height:178px}.pet-row.thu{height:52px}}</style>
-    <section class="pet-row" id="petRow" aria-label="Pet đồng hành"></section>
-    <script>try{ if(localStorage.getItem('pbg-pet-an')==='1') document.getElementById('petRow').classList.add('thu'); }catch(e){}</script>
 
     <section class="lower-row" id="games">
       <div>
@@ -1828,9 +1840,6 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
 
 <div class="toast" id="toast"></div>
 <script src="core/rankhub.js?v=32"></script>
-<!-- Pet đồng hành + vòng quay may mắn (pet3d.js và wheel.js tự nạp khi cần) -->
-<script src="core/petdata.js?v=1"></script>
-<script src="core/pet.js?v=1" defer></script>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -2071,7 +2080,7 @@ function ensureName(){
 }
 
 function favs(){ try{ return JSON.parse(localStorage.getItem('pbg-fav')||'[]'); }catch(e){ return []; } }
-const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang'.split(' ').forEach(s=>TSR[s]=1);
+const TSR={};'dao-khai-hoang co-ty-phu da-quy ganh-xiec meo-no duong-ray-chau-au duong-ray-bac-my tiec-sushi side-effects bang ma-soi lat-7 thuyen-truong bien-muoi tien-len phom poker xi-dach ba-cay bau-cua nha-doc-tai duong-mon co-tuong co-vay chess-3d avalon dem-ninja rung-tranh-ba the-gang den-long'.split(' ').forEach(s=>TSR[s]=1);
 function openTeaser(id){
   const g=GAMES.find(x=>x.id===id);
   let ov=document.getElementById('tsrOv');
