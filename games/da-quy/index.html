@@ -1856,7 +1856,7 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
      /* thanh này chỉ hiện trong ván; trước ván dùng menu chung của web */
      list.replaceChildren();
      /* iPhone không cho trang web bật toàn màn hình: không hiện mục bấm vào không có gì */
-     if(document.fullscreenEnabled||document.webkitFullscreenEnabled)muc('⛶',document.fullscreenElement||document.webkitFullscreenElement?'Thu nhỏ':'Toàn màn hình',bam('tb-fs'));
+     if(document.fullscreenEnabled||document.webkitFullscreenEnabled)muc('⛶',document.fullscreenElement||document.webkitFullscreenElement?'Thu nhỏ':'Toàn màn hình',()=>window.DQfs?DQfs():id('tb-fs').click());
      muc('⚙\uFE0E','Cài đặt',caiDat);
      if(window.DQfx){
        const h=document.createElement('div');h.className='dq-muc';h.innerHTML='<p><i aria-hidden="true">✦</i>Hiệu ứng</p><div role="group" aria-label="Hiệu ứng"><button type="button" data-fx="full">Đầy đủ</button><button type="button" data-fx="lite">Nhẹ</button><button type="button" data-fx="off">Tắt</button></div>';

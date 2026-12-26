@@ -355,6 +355,7 @@ ${ticks}${rn}
     if(isFS()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
     const rq=d.requestFullscreen||d.webkitRequestFullscreen;
     if(rq){ try{ const p=rq.call(d,{navigationUI:'hide'}); if(p&&p.catch) p.catch(()=>fsHelp()); }catch(e){ fsHelp(); } } else fsHelp(); }
+  window.DQfs=toggleFS;   /* mục Toàn màn hình trong menu: trình duyệt từ chối thì hiện hướng dẫn, không im lặng */
   function fsHelp(){ Table.API.modal('Chơi toàn màn hình', '<p>Trình duyệt này không cho bật toàn màn hình trực tiếp.</p><p><b>Cách chơi không còn thanh địa chỉ:</b></p><p>• <b>iPhone (Safari):</b> bấm nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>, rồi mở game từ biểu tượng ngoài màn hình chính.</p><p>• <b>Android (Chrome):</b> bấm ⋮ → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>.</p><p>• Nếu đang mở trong Zalo / Messenger: bấm ⋮ → <b>Mở bằng trình duyệt</b> trước.</p>', [{t:'Đã hiểu',pri:1}]); }
   document.addEventListener('fullscreenchange',()=>{ document.documentElement.classList.toggle('dqfs',isFS()); const b=document.getElementById('dq-fs'); if(b) b.textContent=isFS()?'⛶ Thoát toàn màn hình':'⛶ Toàn màn hình'; setTimeout(()=>{ try{ fit(); }catch(e){} },300); });
   function ensureHdr(){ if(document.getElementById('dq-hist')) return; const dd=document.getElementById('tb-dd')||document.querySelector('.tb-top'); if(!dd) return;
