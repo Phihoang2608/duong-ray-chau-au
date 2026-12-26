@@ -57,7 +57,7 @@ body.gbg.ingame .tb-wrap{padding:0!important;max-width:none!important}
 .wl{padding:0}.op .wl i:not(.on) img{display:none}
 .k0{background:#4a2434}.k1{background:#4a3c14}.k2{background:#153f25}.k3{background:#143a5c}.k4{background:#37205a}
 .op .ln i.sl{border-width:1px}
-#gb .rw.ok .sl{border-color:#ffe2a0;background:#2a2008}#gb .rw.ok{background:#8a6414}#gb .rw.bad{opacity:.4!important}#gb .rw.ok .pv img{opacity:.6}
+#gb .rw.ok .sl{border-color:#ffe2a0;background:#2a2008}#gb .rw.ok{background:#8a6414}#gb .rw.ok .br{color:#fff}#gb .rw.bad{opacity:.4!important}#gb .rw.ok .pv img{opacity:.6}
 .gb-fl{display:flex;align-items:center;gap:var(--g)}
 #gb .gb-fl{margin-top:calc(var(--u)*.14);width:calc(var(--u)*10.67 + var(--g)*8)}#gb .gb-me .gb-fl{width:calc(var(--u)*11.29 + var(--g)*9)}
 .gb-fl .t{flex:1;min-width:0;text-align:left;color:var(--gb-mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}.op .gb-fl .t{visibility:hidden;font-size:1px}

@@ -62,7 +62,7 @@ const GB=(()=>{
     if(!S||S.phase!=='play'||S.step!=='tile'||t<S.at) return false;
     let r=S.row+1; while(r<5&&!rowReady(S,r)) r++;
     if(r<5){ const g=S.P.map(p=>{ const l=p.line[r]; if(l.n!==r+1) return null; const c=l.c, k=colOf(r,c); p.wall[r*5+k]=1; S.lid[c]+=r; p.line[r]={c:-1,n:0}; const v=gain(p.wall,r,k), q=runs(p.wall,r,k); p.pts+=v; return {c,k,v,h:q.h,d:q.v,fr:rowDone(p.wall,r),fc:colDone(p.wall,k),fs:setDone(p.wall,c)}; });
-      S.row=r; S.at=t+1600; ev(S,{t:'tile',r,g}); log(S,'Lát hàng '+(r+1)+': '+g.map((x,i)=>x?nm(S,i)+' +'+x.v:'').filter(Boolean).join(', ')+'.'); return true; }
+      S.row=r; S.at=t+(g.some(x=>x&&(x.fr||x.fc||x.fs))?2600:1600); ev(S,{t:'tile',r,g}); log(S,'Lát hàng '+(r+1)+': '+g.map((x,i)=>x?nm(S,i)+' +'+x.v:'').filter(Boolean).join(', ')+'.'); return true; }
     if(S.row<5){ const lost=S.P.map(p=>{ const b=p.pts; p.pts=Math.max(0,p.pts+floorPts(p)); p.fl.forEach(c=>{ if(c!==SEAL) S.lid[c]++; }); p.fl=[]; return b-p.pts; });
       S.row=5; S.at=t+(lost.some(Boolean)?1300:500); ev(S,{t:'floor',lost}); if(lost.some(Boolean)) log(S,'Gạch vỡ: '+lost.map((x,i)=>x?nm(S,i)+' −'+x:'').filter(Boolean).join(', ')+'.'); return true; }
     if(S.P.some(p=>tally(p.wall,rowDone))) finish(S,t); else startRound(S,t);
