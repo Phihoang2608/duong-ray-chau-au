@@ -211,11 +211,8 @@ body.chongoc :is(#top,#thanh,#lenh,#hand,#log,#side,#dock,#cnt,#hint,#ke,#cheTao
 /* chạm một lá: lá phóng to, bên cạnh là chữ đủ */
 #cardZoom .czc{--w:min(262px,60dvh,40vw);display:flex;align-items:center;gap:22px;max-width:min(94vw,700px);cursor:default}
 #cardZoom .labai{flex:none;align-self:center}
-/* lá Thống trị: viền vàng, nguyệt quế, vương miện, chữ vàng. Lá Phục kích: viền thép có gai, hai dao găm, chữ xanh băng */
-.labai.dom,.labai.amb{position:relative}.labai.dom{background:linear-gradient(rgba(46,16,0,.44),rgba(46,16,0,.44)),var(--mau)}.labai.amb{background:linear-gradient(rgba(6,18,30,.5),rgba(6,18,30,.5)),var(--mau)}
-.labai:is(.dom,.amb)::after{content:"";position:absolute;inset:0;background:url(khung-thong-tri-1.svg) center/100% 100% no-repeat;pointer-events:none}.labai.amb::after{background-image:url(khung-phuc-kich-1.svg)}
-.labai:is(.dom,.amb) .lh{padding:2.4cqw 4cqw 1.4cqw 4.5cqw;box-sizing:border-box}.labai:is(.dom,.amb) .lh b.hoa{font-size:9.2cqw;line-height:1.02}.labai:is(.dom,.amb) .lh .si{width:15.5cqw;height:15.5cqw}.labai:is(.dom,.amb) .lc{padding:.5cqw 11cqw 3.5cqw;font-size:10.3cqw}
-.labai.dom :is(.lh b,.lc){color:#ffe27a;text-shadow:0 0 2px #2c1000,0 1px 2px #2c1000,0 0 4px rgba(44,16,0,.8)}.labai.amb :is(.lh b,.lc){color:#c4f1ff;text-shadow:0 0 2px #04121c,0 1px 2px #04121c,0 0 4px rgba(4,18,28,.8)}
+/* lá Thống trị và Phục kích: màu, chữ, tranh y như lá thường, chỉ khác khung (vàng đính đá đỏ, thép có răng nhọn) */
+.labai.dom,.labai.amb{position:relative}.labai:is(.dom,.amb)::after{content:"";position:absolute;inset:0;background:url(khung-thong-tri-2.svg) center/100% 100% no-repeat;pointer-events:none}.labai.amb::after{background-image:url(khung-phuc-kich-2.svg)}.labai:is(.dom,.amb) .lh{padding-top:2.2cqw;padding-bottom:0;box-sizing:border-box}.labai:is(.dom,.amb) .lh b.hoa{line-height:1}
 #cardZoom .ctt{position:relative;flex:1 1 320px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:20px 18px 20px 22px;border-radius:22px;background:var(--nen);box-shadow:0 0 0 4px #ffd02e,0 16px 40px rgba(10,30,10,.5);color:#22301f}
 #cardZoom .ctt>b{font-size:23px;line-height:1.15;padding-right:46px}#cardZoom .ctt em{font-style:normal;font-weight:700;font-size:14px;padding:3px 12px;border-radius:12px;background:#e4ead7}#cardZoom .ctt p{margin:0;font-size:17px;line-height:1.42;font-weight:600}
 #cardZoom .cgi{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700}#cardZoom .cgi .si,#cardZoom .cgi .hoi{width:26px;height:26px;margin:0;border-radius:50%}
