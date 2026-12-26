@@ -83,6 +83,8 @@ for (const id of gameIds().filter(i => meta(i).table && meta(i).max >= 3)) test(
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL }); await prep(ctx, { name: 'Vân', uid: 'u_van00003', broker }); const c = await ctx.newPage(), loi = watch(c);
   await c.goto(`/games/${id}/#p-${code}`); await c.waitForSelector('#j-go', { timeout: 20000 }); await c.waitForTimeout(400); await dismiss(c); await c.click('#j-go');
   /* game vẽ nặng (Thiên Nhiên Gọi Mời) mở 3 trình duyệt trên máy không có card đồ hoạ mất hơn 1 phút: chờ lâu hơn, điều kiện kiểm tra giữ nguyên */ await c.waitForSelector('#tb-sit', { timeout: 100000, state: 'attached' }); await settle(c, 300); expect(await c.evaluate(() => __tbDiag().ME)).toBe(-1);
+  /* Mèo Nổ, Thiên Nhiên Gọi Mời tự mở toàn màn hình khi bấm vào chơi; có bản Chromium không cho đổi cỡ cửa sổ lúc đó: thoát toàn màn hình rồi mới soi từng cỡ */
+  await c.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await c.waitForFunction(() => !document.fullscreenElement);
   const xau = {}; for (const [w, h] of SOI) { await c.setViewportSize({ width: w, height: h }); await c.waitForTimeout(350); const r = await c.evaluate(soiNut); if (r) xau[w + 'x' + h] = r; if (process.env.SHOTS) await c.screenshot({ path: `${process.env.SHOTS}/${id}-${w}x${h}.jpg`, type: 'jpeg', quality: 70 }); }
   await c.setViewportSize({ width: 1280, height: 700 }); expect(xau).toEqual({});
   await c.click('#tb-sit button'); const cho = await c.locator('#tb-mbox', { hasText: 'Hết ván này' }).count(); await c.click('#tb-mbox [data-sit]'); const ghe = () => c.evaluate(() => __tbDiag().ME);
