@@ -33,8 +33,9 @@ const GB=(()=>{
   const empty=S=>S.tray.every(a=>!a.length)&&!sum(S.mid);
 
   /* điểm của một viên vừa lát: đếm dải liền theo hàng ngang và theo cột dọc */
-  function gain(wall,r,k){ const run=(dr,dk)=>{ let n=0; for(let a=r+dr,b=k+dk;a>=0&&a<5&&b>=0&&b<5&&wall[a*5+b];a+=dr,b+=dk) n++; return n; };
-    const h=1+run(0,-1)+run(0,1), v=1+run(-1,0)+run(1,0); return h>1&&v>1?h+v:Math.max(h,v); }
+  function runs(wall,r,k){ const run=(dr,dk)=>{ let n=0; for(let a=r+dr,b=k+dk;a>=0&&a<5&&b>=0&&b<5&&wall[a*5+b];a+=dr,b+=dk) n++; return n; };
+    const h=1+run(0,-1)+run(0,1), v=1+run(-1,0)+run(1,0); return {h,v}; }
+  const gain=(wall,r,k)=>{ const {h,v}=runs(wall,r,k); return h>1&&v>1?h+v:Math.max(h,v); };
   const rowDone=(w,r)=>[0,1,2,3,4].every(k=>w[r*5+k]), colDone=(w,k)=>[0,1,2,3,4].every(r=>w[r*5+k]), setDone=(w,c)=>[0,1,2,3,4].every(r=>w[r*5+colOf(r,c)]);
   const tally=(w,f)=>[0,1,2,3,4].filter(i=>f(w,i)).length;
   const bonus=w=>({row:tally(w,rowDone),col:tally(w,colDone),set:tally(w,setDone)});
@@ -60,8 +61,8 @@ const GB=(()=>{
   function tick(S,t){
     if(!S||S.phase!=='play'||S.step!=='tile'||t<S.at) return false;
     let r=S.row+1; while(r<5&&!rowReady(S,r)) r++;
-    if(r<5){ const g=S.P.map(p=>{ const l=p.line[r]; if(l.n!==r+1) return null; const c=l.c, k=colOf(r,c); p.wall[r*5+k]=1; S.lid[c]+=r; p.line[r]={c:-1,n:0}; const v=gain(p.wall,r,k); p.pts+=v; return {c,k,v}; });
-      S.row=r; S.at=t+1150; ev(S,{t:'tile',r,g}); log(S,'Lát hàng '+(r+1)+': '+g.map((x,i)=>x?nm(S,i)+' +'+x.v:'').filter(Boolean).join(', ')+'.'); return true; }
+    if(r<5){ const g=S.P.map(p=>{ const l=p.line[r]; if(l.n!==r+1) return null; const c=l.c, k=colOf(r,c); p.wall[r*5+k]=1; S.lid[c]+=r; p.line[r]={c:-1,n:0}; const v=gain(p.wall,r,k), q=runs(p.wall,r,k); p.pts+=v; return {c,k,v,h:q.h,d:q.v,fr:rowDone(p.wall,r),fc:colDone(p.wall,k),fs:setDone(p.wall,c)}; });
+      S.row=r; S.at=t+1600; ev(S,{t:'tile',r,g}); log(S,'Lát hàng '+(r+1)+': '+g.map((x,i)=>x?nm(S,i)+' +'+x.v:'').filter(Boolean).join(', ')+'.'); return true; }
     if(S.row<5){ const lost=S.P.map(p=>{ const b=p.pts; p.pts=Math.max(0,p.pts+floorPts(p)); p.fl.forEach(c=>{ if(c!==SEAL) S.lid[c]++; }); p.fl=[]; return b-p.pts; });
       S.row=5; S.at=t+(lost.some(Boolean)?1300:500); ev(S,{t:'floor',lost}); if(lost.some(Boolean)) log(S,'Gạch vỡ: '+lost.map((x,i)=>x?nm(S,i)+' −'+x:'').filter(Boolean).join(', ')+'.'); return true; }
     if(S.P.some(p=>tally(p.wall,rowDone))) finish(S,t); else startRound(S,t);
@@ -97,6 +98,6 @@ const GB=(()=>{
     if(lvl==='hard'){ const nx=(seat+1)%S.N; R.slice(0,10).forEach(x=>{ const Q=after(S,seat,x.a), M=moves(Q,nx); x.v-=M.length?.45*Math.max(...M.map(m=>worth(Q,nx,m,'med'))):0; }); return R.slice(0,10).sort((x,y)=>y.v-x.v)[0].a; }
     return R[0].a; }
   const timeoutAction=(S,seat)=>botAction(S,seat);
-  return {C,FLOOR,SEAL,TRAYS,colOf,kindAt,newGame,apply,whoActs,tick,botAction,timeoutAction,fits,count,gain,bonus,floorPts,rowDone,colDone,setDone,finish};
+  return {C,FLOOR,SEAL,TRAYS,colOf,kindAt,newGame,apply,whoActs,tick,botAction,timeoutAction,fits,count,gain,runs,bonus,floorPts,rowDone,colDone,setDone,finish};
 })();
 if(typeof module!=='undefined') module.exports=GB;
