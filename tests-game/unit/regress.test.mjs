@@ -30,3 +30,9 @@ test('Mọi game: tick() báo không đổi gì (false) thì ván phải y nguy�
   }
   assert.deepEqual(sai, []);
 });
+
+// 26/12/2026 — Menu ba chấm: mục chỉ hiện theo tình huống mà không ẩn sẵn thì hiện nhầm khoảng 1 giây rồi biến mất, cả menu tụt lên một dòng, chạm "Pet" lại trúng "Luật chơi" (iPhone, iPad).
+test('Menu ba chấm: các mục hiện theo tình huống phải ẩn sẵn ngay từ đầu', () => {
+  const s = read('core/table.js'), sai = ['tb-manage', 'tb-chatbtn', 'tb-invite', 'tb-xem', 'tb-leave'].filter(id => { const m = s.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`)); return !m || !/style="display:\s*none/.test(m[0]); });
+  assert.deepEqual(sai, []);
+});
