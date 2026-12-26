@@ -73,7 +73,7 @@
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
       ${pane('chat',o.chat||'',' data-keep')}
-      <div class="wr-foot${o.host?'':' ro'}"><p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:''}</div>
+      <div class="wr-foot${o.host?'':' ro'}">${window.PBG_SAO?PBG_SAO.vanHTML(o.id,!!(o.bots&&(o.bots.length||+o.bots))&&(o.people||[]).filter(p=>!p.bot).length<2):''}<p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:''}</div>
     </div>`; }
 
   /* ---------- chỉ sửa phần khác nhau ---------- */

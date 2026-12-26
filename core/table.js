@@ -18,6 +18,7 @@ const Table = (()=>{
   let AIR=[], AIROOM=null, AIPEND=null, AIAT=0, AIRND=0;
   (function(){ try{ if(!window.PBG_AI&&!document.getElementById('pbg-ai-js')){ const cs=document.currentScript; const a=document.createElement('script'); a.id='pbg-ai-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'ai.js?v=1'; document.head.appendChild(a); }
     /* CHO XEM VÁN ĐANG CHƠI (core/xem.js) */
+    if(!window.PBG_SAO&&!document.getElementById('pbg-sao-js')){ const cs=document.currentScript, a=document.createElement('script'); a.id='pbg-sao-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'sao.js?v=1'; document.head.appendChild(a); }
     if(!window.PBGxem&&!document.getElementById('pbg-xem-js')){ const cs=document.currentScript, a=document.createElement('script'); a.id='pbg-xem-js'; a.src=(cs&&cs.src?cs.src.replace(/table\.js(\?.*)?$/,''):'../../core/')+'xem.js?v=1'; document.head.appendChild(a); } }catch(e){} })();
   const AIX=()=>window.PBG_AI||null, XEM=()=>window.PBGxem||null;
   /* gắn mã + avatar AI vào ghế máy theo tên (newGame của từng game chỉ giữ name/bot/lvl) */
@@ -229,7 +230,8 @@ const Table = (()=>{
   .tb-toast div.big{font-size:22px;background:var(--grad);padding:10px 22px}
   @keyframes tbt{0%{opacity:0;transform:translateY(-10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
   .tb-modal{position:fixed;inset:0;z-index:70;background:rgba(29,27,46,.35);display:none;align-items:center;justify-content:center;padding:16px}
-  .tb-modal.show{display:flex}.tb-modal .tb-panel{max-width:520px;max-height:90vh;overflow:auto;animation:tbpop .3s}
+  .tb-modal.show{display:flex}.tb-modal .tb-panel{max-width:520px;max-height:90vh;overflow:auto;animation:tbmo .2s}
+  @keyframes tbmo{from{opacity:0}} /* bảng chỉ hiện dần, KHÔNG phóng to: đang phóng to thì nút xê dịch, chạm nhanh trên iPhone bị trượt ra ngoài (đo 25/12: 7/1800 lần) */
   #fxcanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:65}
   #tmsg{display:none}
   @media (max-width:640px){ .tb-top .tbtn,body .tb-top #pbgv button{width:34px!important;height:34px!important} .tb-top #pbgv{gap:4px!important} .tb-top{gap:6px;padding:5px 8px} .tb-top h1{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis} .tb-top .sp{display:none} .tb-top .tbtn{font-size:13px} .tb-top .code{display:none} }
@@ -674,7 +676,7 @@ const Table = (()=>{
             ${(CFG.options||[]).length?`<div class="lb-fld">${optHtml('l')}</div>`:''}
             ${CFG.setup&&CFG.setupInMore?CFG.setup.html(MB.length+1):''}</div></details>`:''}
         </div>
-        <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${XEM()?XEM().hang():''}</div><button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
+        <div class="lb-foot"><div class="xem-ph" style="min-height:48px">${XEM()?XEM().hang():''}</div>${window.PBG_SAO?PBG_SAO.vanHTML(CFG.id,true):`<p class="sg-van" data-sg="${esc(CFG.id)}" style="min-height:22px;margin:0 0 7px"></p>`}<button class="tbtn pri" id="br-go">Bắt đầu chơi</button></div></div>`);
       document.body.classList.add('lbskin');
       { const d=$('#tb-box .lb-more'); if(d&&_op) d.open=true; const nb=$('#tb-box .lb-body'); if(nb&&_st) nb.scrollTop=_st; } /* vẽ lại không nhảy lên đầu */
 
