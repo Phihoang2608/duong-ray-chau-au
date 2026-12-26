@@ -682,4 +682,5 @@ body:has(.ov.on) #tpview{visibility:hidden}
 .tp .ov.kb .sh:not(.pls){max-height:100%;padding-bottom:12px}
 .tp .ov.kb .sh .row.c:last-child{bottom:-12px}
 .tp .ov.kbs .sh .row.c:last-child{position:static}
+.tp .ov.kbs{padding-top:0;padding-bottom:0}
 @media (pointer:coarse){.sh input[type=number]{font-size:16px}}
