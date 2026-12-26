@@ -66,13 +66,13 @@ body>canvas{position:fixed;inset:0}
 #dock .vi>button:not(.vb){width:calc(54px*var(--k));height:calc(54px*var(--k));border-radius:50%;padding:6px}
 
 /* ---- bài trên tay ---- */
-#hand{position:fixed;z-index:14;left:50%;bottom:0;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 560px*var(--k));pointer-events:none}
-#hand .hc{display:flex;justify-content:center;align-items:flex-end;max-width:100%;--w:calc(126px*var(--k));--ld:.55;margin-bottom:calc(var(--w)*var(--ld)*-1)}
+#hand{--anToan:env(safe-area-inset-bottom,0px);position:fixed;z-index:14;left:50%;bottom:0;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 560px*var(--k));pointer-events:none}
+#hand .hc{display:flex;justify-content:center;align-items:flex-end;max-width:100%;--w:calc(126px*var(--k));margin-bottom:calc(9px + env(safe-area-inset-bottom)*.6)}
 #hand .cd{pointer-events:auto;flex:0 1 var(--w);min-width:26px;width:var(--w);height:calc(var(--w)*1.4);margin:0 calc(-4px*var(--k));padding:0;border:0;border-radius:calc(9px*var(--k));background:none;box-shadow:none;overflow:visible}
 
 
 #hand .cd:last-child{flex:none}#hand .cd:hover{background:none!important;z-index:4}
-@media(hover:hover) and (pointer:fine){#hand .cd:hover{z-index:4}#hand:not(.pk) .cd:hover .labai{transform:translateY(calc(var(--w)*var(--ld)*-1 - 8px)) scale(1.22)}}
+@media(hover:hover) and (pointer:fine){#hand .cd:hover{z-index:4}#hand:not(.pk) .cd:hover .labai{transform:translateY(-8px) scale(1.22)}}
 #hand .muted{padding:4px 12px;border-radius:12px;background:rgba(255,253,246,.9);margin-bottom:8px;font-size:13px}
 #hand .hh{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 16px;border-radius:20px;background:var(--nen);box-shadow:0 0 0 3px #ffd02e,0 4px 0 2px var(--bong);font-size:calc(15px*var(--k));line-height:1.25}#hand .hh[hidden]{display:none}#hand .hh button{margin:0;padding:6px 14px;background:#eef2e6;font-size:14px}
 #hand.pk{z-index:52;max-width:calc(100vw - 24px)}#hand.pk .hc{margin-bottom:10px;--w:calc(114px*var(--k))}#hand .cd.dim{opacity:1}#hand .cd.dim .labai{filter:grayscale(.75) brightness(.7)}#hand .cd.on .labai{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffc400,0 6px 14px rgba(18,42,18,.5)}#hand .cd.on{z-index:2}
@@ -124,7 +124,7 @@ body>canvas{position:fixed;inset:0}
  #cnt .hq{width:25px;height:21px;border-width:2px;border-radius:7px;font-size:14px;line-height:18px}
  #dock .nx{margin-bottom:9px}#dock .nx small{font-size:12px;height:18px;line-height:19px;bottom:-13px;right:-3px}
  #hint,#mvBar{flex-basis:330px}
- #hand:not(.pk){max-width:min(372px,calc(100vw - 420px))}#hand:not(.pk) .hc{--w:76px;--ld:.61}#hand:not(.pk) .cd{min-width:8px;margin:0 -2px}
+ #hand:not(.pk){max-width:max(calc(100vw - 436px),min(408px,calc(100vw - 420px)))}#hand:not(.pk) .hc{--w:76px;margin-bottom:calc(7px + env(safe-area-inset-bottom)*.6)}#hand:not(.pk) .cd{min-width:8px;margin:0 -2px}
  #hand:not(.pk) .muted{font-size:12px;padding:2px 8px;margin-bottom:52px}
  /* mở bài, chọn bài: xếp ô bên phải, bàn thu sang trái nên không bị che */
  #hand.pk{z-index:17;left:auto;right:calc(9px + env(safe-area-inset-right));top:46px;bottom:6px;transform:none;width:var(--tr,300px);max-width:none;justify-content:center;gap:7px}
@@ -139,7 +139,7 @@ body>canvas{position:fixed;inset:0}
 @media(orientation:portrait){
  #top{flex-direction:row;gap:8px}#chipRound{display:none}
  #thanh{top:calc(93px*var(--k));left:8px}
- #hand:not(.pk) .labai{transform:translateY(calc(var(--y,0px)*.6)) rotate(calc(var(--r,0deg)*.45))}#hand:not(.pk){left:12px;right:98px;bottom:calc(46px + env(safe-area-inset-bottom));transform:none;max-width:none}#hand.pk{left:18px;right:18px;bottom:8px;transform:none;max-width:none}#hand.pk .hc{width:100%;--w:min(calc(114px*var(--k)),27vw)}#hand.pk .cd{min-width:10px}#hand:not(.pk) .hc{width:100%;--w:min(calc(112px*var(--k)),30vw);--ld:0}#hand:not(.pk) .cd{margin:0;min-width:10px}
+ #hand:not(.pk) .labai{transform:translateY(calc(var(--y,0px)*.6)) rotate(calc(var(--r,0deg)*.45))}#hand:not(.pk){left:22px;right:98px;bottom:calc(46px + env(safe-area-inset-bottom));transform:none;max-width:none}#hand.pk{left:18px;right:18px;bottom:8px;transform:none;max-width:none}#hand.pk .hc{width:100%;--w:min(calc(114px*var(--k)),27vw)}#hand.pk .cd{min-width:10px}#hand:not(.pk) .hc{width:100%;--w:min(calc(112px*var(--k)),30vw);margin-bottom:0}#hand:not(.pk) .cd{margin:0;min-width:10px}
 }
 @media(prefers-reduced-motion:reduce){#dock .nx.go,#rot i{animation:none}}
 
@@ -195,7 +195,7 @@ body>canvas{position:fixed;inset:0}
 /* ================= LÁ BÀI ================= */
 .labai{--mau:linear-gradient(155deg,#f07a4c 0%,#cf4430 46%,#8f1f2b 100%);display:flex;flex-direction:column;box-sizing:border-box;width:var(--w);height:calc(var(--w)*1.4);padding:calc(var(--w)*.05);border-radius:calc(var(--w)*.155);overflow:hidden;text-align:center;container-type:inline-size;font-family:var(--chu);font-weight:800;line-height:1.12;background:var(--mau);color:#fff;box-shadow:inset 0 0 0 calc(var(--w)*.018) #f2d596,0 3px 5px rgba(18,12,8,.28),0 8px 18px rgba(18,12,8,.38)}
 .labai.s-rabbit{--mau:linear-gradient(155deg,#e9b92c 0%,#c08d0c 46%,#855a08 100%)}.labai.s-mouse{--mau:linear-gradient(155deg,#f9a748 0%,#db7421 46%,#9d4413 100%)}.labai.s-bird{--mau:linear-gradient(155deg,#45c3a2 0%,#1f8f82 46%,#125468 100%)}
-#hand .labai{pointer-events:none;transform-origin:50% 170%;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transition:transform .34s cubic-bezier(.22,.95,.28,1.05),box-shadow .2s;will-change:transform}#hand:not(.pk) .cd:active .labai{transform:translateY(-12px) rotate(calc(var(--r,0deg)*.5));transition-duration:.12s}
+#hand .labai{pointer-events:none;transform-origin:50% 170%;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transition:transform .34s cubic-bezier(.22,.95,.28,1.05),box-shadow .2s;will-change:transform}@media(orientation:landscape){#hand:not(.pk) .labai{transform:translateY(calc(var(--y,0px)*.35)) rotate(calc(var(--r,0deg)*.4))}}#hand:not(.pk) .cd:active .labai{transform:translateY(-12px) rotate(calc(var(--r,0deg)*.5));transition-duration:.12s}
 #hand.pk .labai{transform:translateY(calc(var(--y,0px)*.35)) rotate(calc(var(--r,0deg)*.35))}
 .labai .lh{flex:0 0 22cqw;display:flex;align-items:center;gap:2cqw;padding:0 2cqw 1.5cqw;color:#fff}
 .labai .lh .si{flex:none;width:17cqw;height:17cqw;margin:0;border-radius:50%}.labai .lh b{flex:1;font-size:9.6cqw;line-height:1;font-weight:800;text-align:left;text-shadow:0 1px 2px rgba(40,20,0,.7)}.labai .lh b.hoa{font-size:9.8cqw;line-height:1.05;letter-spacing:.02em}

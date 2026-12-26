@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=31">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=32">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -3498,7 +3498,7 @@ function tabUpd(){
 }
 /* hai bên tay bài: bên trái là túi và dụng cụ, bên phải là các lá đã chế tạo. Màn dọc thì cả hai nằm một hàng ngay trên tay bài */
 function keXep(){
-  const el = document.getElementById('ke'), ct = document.getElementById('cheTao'), h = document.querySelector('#hand .hc'); if (!el || !h || document.body.classList.contains('xembai')) return; const T = h.parentNode.getBoundingClientRect(), C = [...h.querySelectorAll('.cd')], d0 = C[0], d1 = C[C.length - 1], ng = d0 ? Math.sin(Math.abs(parseFloat(d0.style.getPropertyValue('--r')) || 0) * Math.PI / 180) * d0.offsetHeight * 1.2 : 0, r = d0 ? {left: T.left + d0.offsetLeft - ng, right: T.left + d1.offsetLeft + d1.offsetWidth + ng, top: T.top + d0.offsetTop, width: 1} : {left: innerWidth / 2 - 60, right: innerWidth / 2 + 60, top: innerHeight - 40, width: 0}, W = innerWidth, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1, x = (e, l, p, d, m) => { e.style.left = l === null ? '' : Math.round(l) + 'px'; e.style.right = p === null ? '' : Math.round(p) + 'px'; e.style.bottom = d === null ? '' : Math.round(d) + 'px'; e.style.maxWidth = Math.round(Math.max(40, m)) + 'px'; };
+  const el = document.getElementById('ke'), ct = document.getElementById('cheTao'), h = document.querySelector('#hand .hc'); if (!el || !h || document.body.classList.contains('xembai')) return; const T = h.parentNode.getBoundingClientRect(), C = [...h.querySelectorAll('.cd')], d0 = C[0], d1 = C[C.length - 1], ng = d0 ? Math.sin(Math.abs(parseFloat(d0.style.getPropertyValue('--r')) || 0) * Math.PI / 180) * d0.offsetHeight * (innerWidth > innerHeight ? .35 : 1.2) : 0, r = d0 ? {left: T.left + d0.offsetLeft - ng, right: T.left + d1.offsetLeft + d1.offsetWidth + ng, top: T.top + d0.offsetTop, width: 1} : {left: innerWidth / 2 - 60, right: innerWidth / 2 + 60, top: innerHeight - 40, width: 0}, W = innerWidth, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1, x = (e, l, p, d, m) => { e.style.left = l === null ? '' : Math.round(l) + 'px'; e.style.right = p === null ? '' : Math.round(p) + 'px'; e.style.bottom = d === null ? '' : Math.round(d) + 'px'; e.style.maxWidth = Math.round(Math.max(40, m)) + 'px'; };
   if (W < innerHeight){ const d = innerHeight - r.top + 14 * k; x(el, 8, null, d, W * .5 - 20); x(ct, null, 100, d, W * .5 - 60); return; }
   const nho = innerHeight < 480, tr = nho ? 98 : 92 * k, dk = document.querySelector('#dock .nx'), ph = dk && dk.offsetWidth ? dk.getBoundingClientRect().left - (nho ? 72 : 90 * k) : W - 150;
   el.classList.remove('gon'); x(el, null, W - r.left + 14 * (nho ? .8 : k), null, r.left - tr - 14); if (nho && el.offsetHeight > 44) el.classList.add('gon');              // màn rất nhỏ: chỉ để túi, chạm vào túi vẫn thấy đủ đồ
@@ -3878,7 +3878,9 @@ function tayXep(){                                                  // gọi m�
   const lam = () => { const x = tayDo(); if (x.mo === TAY.mo && x.r === TAY.r && x.b === TAY.b) return; Object.assign(TAY, x); document.body.classList.toggle('xembai', x.mo); fitCam(); };
   if (m.mo) lam(); else TAY.hen = setTimeout(lam, 260);
 }
-function insets(){ const I = insets0(); I.r = Math.max(I.r, DKR.r); if (TAY.r) I.r = TAY.r; if (TAY.b) I.b = Math.max(I.b, TAY.b); return I; }
+/* bài trên tay đứng trọn lá ở mép dưới: bàn chừa đúng chiều cao một lá, để bài không che khoảng đất hàng dưới */
+function caoTay(){ const el = document.getElementById('hand'), an = parseFloat(getComputedStyle(el).getPropertyValue('--anToan')) || 0, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; return innerHeight < 480 ? 76 * 1.4 + 7 + 6 + an * .6 : 126 * 1.4 * k + 9 + 8 + an * .6; }
+function insets(){ const I = insets0(); if (innerWidth > innerHeight && !TAY.r){ I.b = Math.max(I.b, caoTay()); if (innerHeight < 480) I.t = 12; } I.r = Math.max(I.r, DKR.r); if (TAY.r) I.r = TAY.r; if (TAY.b) I.b = Math.max(I.b, TAY.b); return I; }
 function insets0(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: 146, b: Math.max(150, H - 146 - W * .6)}; if (H < 480) return {l: W < 740 ? 80 : 62, r: Math.max(138, Math.min(150, W * .165)), t: 5, b: H < 360 ? 50 : 62}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: (W / H < 1.7 ? 128 : 108) * k, r: H < 640 ? 150 : 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
 function calcFit(){
   const co = vis && vis.keep && vis.keep.visible !== false ? KCL : -1, key = [innerWidth, innerHeight, co, TAY.r, TAY.b, DKR.r].join(); if (FIT.key === key) return; FIT.key = key;
