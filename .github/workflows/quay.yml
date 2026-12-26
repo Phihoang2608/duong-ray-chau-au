@@ -1,6 +1,6 @@
 # Nhánh tạm chỉ để chụp ảnh và quay video phòng Pet. Không gộp vào main.
 name: Quay phòng Pet
-on: { push: { branches: [quay-phong-pet] } }
+on: { workflow_dispatch: {} }
 permissions: { contents: write }
 concurrency: { group: quay, cancel-in-progress: true }
 jobs:

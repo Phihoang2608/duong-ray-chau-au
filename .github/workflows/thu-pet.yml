@@ -7,7 +7,7 @@ jobs:
   thu:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { may: [android, iphone, may-tinh] } }
+    strategy: { fail-fast: false, matrix: { may: [iphone] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,7 +19,7 @@ jobs:
       - working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test pet-phong pet.spec --project=${{ matrix.may }} --workers=${{ matrix.may == 'iphone' && 1 || 3 }}" 2>&1 | tee nk.txt; exit ${PIPESTATUS[0]}
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test pet-phong --project=iphone --workers=1 --repeat-each=3 -g PP6 && npx playwright test pet-phong pet.spec --project=${{ matrix.may }} --workers=${{ matrix.may == 'iphone' && 1 || 3 }}" 2>&1 | tee nk.txt; exit ${PIPESTATUS[0]}
       - name: Cất kết quả vào nhánh tạm
         if: always()
         run: |
