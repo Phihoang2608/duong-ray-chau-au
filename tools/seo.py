@@ -66,6 +66,8 @@ G = {
    'Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.', '5–12', 'Game suy luận', 'assets/cover.jpg', 'Werewolf'),
  'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài xếp bộ online',
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Chơi cùng bạn bè hoặc máy.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'den-long': ('Đêm Hội Đèn Lồng', 'Đêm Hội Đèn Lồng – game bài suy luận online',
+   'Chơi Đêm Hội Đèn Lồng online miễn phí tiếng Việt: giữ kín một lá, đoán lá người khác, giữ đèn sáng tới cuối vòng. 2–6 người, thêm máy nếu thiếu.', '2–6', 'Game bài suy luận', 'assets/cover.jpg', 'Đêm hội đèn lồng'),
  'lat-7': ('Liều Hay Dừng', 'Liều Hay Dừng – game bài đẩy vận may online',
    'Chơi Liều Hay Dừng online miễn phí: rút thêm hay dừng lại, gom số khác nhau, trùng số là bùng, Đủ Bảy thưởng 15 điểm. 3–8 người, thêm máy nếu thiếu.', '3–8', 'Game bài', 'assets/cover.jpg', 'Flip 7'),
  'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',

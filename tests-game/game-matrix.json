@@ -81,7 +81,7 @@
     8
    ],
    "home": true,
-   "beta": false,
+   "beta": true,
    "oval": false,
    "note": ""
   },
@@ -211,6 +211,18 @@
    "players": [
     4,
     11
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
+  "den-long": {
+   "title": "Đêm Hội Đèn Lồng",
+   "frame": "table",
+   "players": [
+    2,
+    6
    ],
    "home": true,
    "beta": false,
