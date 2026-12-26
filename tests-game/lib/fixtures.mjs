@@ -57,7 +57,7 @@ export async function startGame(page, id, bots = 'max', { freeze = false } = {})
     await page.evaluate(() => document.getElementById('rotateOk')?.click()); await tick(page, 700); return;
   }
   if (id === 'rung-tranh-ba') {
-    await page.waitForFunction(() => document.querySelector('[data-m=bot]'), null, { timeout: 60000 }); await dismiss(page);
+    await page.waitForFunction(() => document.querySelector('[data-m=bot],[data-m=botgo]') /* game tự sang màn Chơi với máy sau 0,7 giây: máy chậm thì nút đầu đã qua mất */, null, { timeout: 60000 }); await dismiss(page);
     for (let i = 0; i < 20 && !await page.locator('[data-m=botgo]').count(); i++) { await page.evaluate(() => document.querySelector('[data-m=bot]')?.click()); await page.waitForTimeout(500); } await page.evaluate(() => document.querySelector('[data-m=botgo]').click());
     await page.waitForSelector('#askBox [data-c]', { timeout: 20000 }); await page.waitForTimeout(500); await page.evaluate(() => document.querySelector('#askBox [data-c]').click());
     await page.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 30000 }); await page.waitForTimeout(800); return;
