@@ -12,6 +12,7 @@
    'duong-ray-bac-my':['Đường Ray Bắc Mỹ','Từ Vancouver tới La Habana, bạn nối được mấy tuyến?','Vượt dãy Rocky, chiếm tuyến đường dài nhất','Bản đồ rộng, vé dài, điểm lớn'],
    'dao-khai-hoang':['Đảo Khai Hoang','Đổ xúc xắc, gom gỗ gạch, dựng làng đầu tiên','Đổi cừu lấy lúa không? Khéo trao đổi là thắng','Mở đường, xây thành phố, chiếm cả hòn đảo'],
    'bang':['Miền Viễn Tây','Cảnh sát trưởng hay Thổ phỉ? Rút súng đi!','Ai là Kẻ phản bội trong bàn? Vai nào cũng bí mật','16 nhân vật, mỗi người một chiêu riêng'],
+   'rung-tranh-ba':['Rừng Tranh Bá','Mèo, Chim, Liên Minh, Lang Thang: bạn chọn phe nào?','Bốn phe, bốn cách chơi, ai chạm 30 điểm trước?','Xây xưởng, nổi dậy, chiếm rừng. Rủ 2–4 người vào phòng'],
    'co-tuong':['Cờ Tướng','Một ván cờ tướng cho tỉnh người nào','Đấu máy 3 mức: dễ, vừa, khó. Bạn thắng tới mức nào?','Rủ một người bạn vào phòng, phân cao thấp'],
    'co-vay':['Cờ Vây','Mới chơi? Bắt đầu từ bàn 9×9 cho nhanh','Đặt quân, vây đất, luật ít mà sâu','Bàn 19×19 đang chờ người đủ kiên nhẫn'],
    'chess-3d':['Cờ Vua 3D','Xoay góc nhìn, chiếu hết trên bàn cờ 3D','Quân cờ đổ bóng như thật, vào ngắm thử một ván','Đấu máy khó xem trụ được bao nhiêu nước'],
