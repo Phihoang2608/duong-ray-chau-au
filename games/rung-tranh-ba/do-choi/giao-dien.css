@@ -82,7 +82,7 @@ body>canvas{position:fixed;inset:0}
 /* ---- số quân ở mỗi khu ---- */
 #cnt{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #cnt .hq{position:absolute;left:0;top:0;box-sizing:border-box;width:calc(31px*var(--k));height:calc(27px*var(--k));border-radius:calc(9px*var(--k));border:calc(2.4px*var(--k)) solid #f0c969;border-color:#ffe6a0 #d9a441 #a8701f #e3b454;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 46%,rgba(0,0,0,.20)),var(--c);color:#fff;font:800 calc(17px*var(--k))/calc(23.5px*var(--k)) var(--chu);text-align:center;letter-spacing:-.02em;box-shadow:0 0 0 calc(1.5px*var(--k)) #4a2b10,0 calc(2.5px*var(--k)) calc(3px*var(--k)) rgba(30,24,8,.42);text-shadow:0 1px 1px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;will-change:transform}
-.fxt.mat{position:fixed;z-index:17;display:flex;align-items:center;gap:4px;padding:1px 9px 1px 3px;border-radius:16px;background:var(--c);color:#fff;font:800 calc(20px*var(--k))/1.3 var(--chu);box-shadow:0 0 0 2.5px #fff,0 3px 8px rgba(20,24,8,.5);transform:translate(-50%,-50%);pointer-events:none}.fxt.mat img{width:calc(25px*var(--k));height:calc(25px*var(--k));border-radius:50%}
+.fxt.mat{position:fixed;z-index:17;color:var(--c);font:900 max(17px,calc(22px*var(--k)))/1 var(--chu);-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;text-shadow:0 1px 3px rgba(20,24,8,.45);transform:translate(-50%,-50%);pointer-events:none}
 
 /* ---- bảng hỏi, thông báo ---- */
 #askBox,#chooseBox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(18,44,18,.42)}#askBox.on,#chooseBox.on{display:flex}
