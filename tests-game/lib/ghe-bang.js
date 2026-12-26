@@ -4,22 +4,26 @@
   const CH = 'bart black cala gringo jesse jour kit lucky paul pedro rose sid slab suzy vult willy miner cardsharp sniper priest bandit drover gambler vet barkeep lefty underdog tinker'.split(' ');
   const TEN = ['Nguyễn Hoàng Dươ', 'Bảo Bình', 'Song Tử', 'Hanh', 'Bọ Cạp', 'Bạch Dương', 'Thiên Bình'];
   /* bộ trang bị thật của một người: mỗi loại một lá, súng một khẩu, tối đa 8 lá */
-  const BO = [[], ['scho'], ['scope', 'scho'], ['barrel', 'mustang', 'scho'], ['barrel', 'mustang', 'scope', 'volc'], ['dyn', 'barrel', 'mustang', 'scope', 'winc'], ['jail', 'dyn', 'barrel', 'mustang', 'scope', 'winc', 'plate', 'calumet']];
+  const BO = [[], ['scho'], ['scope', 'scho'], ['barrel', 'mustang', 'scho'], ['barrel', 'mustang', 'scope', 'volc'], ['dyn', 'barrel', 'mustang', 'scope', 'winc'], ['jail', 'dyn', 'barrel', 'mustang', 'scope', 'winc', 'plate', 'calumet'], ['dyn'], ['scope', 'volc']];
   /* dựng một ván ở trạng thái cho trước. bo(i) = số thứ tự bộ trang bị của ghế i; sher(i) = ghế i là Cảnh sát trưởng */
-  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play' }) => {
-    const S = BG.newGame(Array.from({ length: n }, (_, i) => ({ name: TEN[i], bot: true })), Date.now(), null, { dc: true, hn: false, fc: false });
+  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play', ten = TEN, hn = null, pend = null }) => {
+    const S = BG.newGame(Array.from({ length: n }, (_, i) => ({ name: ten[i], bot: true })), Date.now(), null, { dc: true, hn: false, fc: false });
     S.intro = 0; S.diceUntil = 0; S.evs = []; S.ev = null; S.pend = null; S.phase = 'play'; S.step = step; S.turn = turn; S.turnAt = Date.now(); S.log = ['Hanh rút 2 lá.'];
     const kho = BG.CARDS.map(c => c.id), lay = k => { const i = kho.findIndex(id => BG.CARDS[id].k === k); return i < 0 ? BG.CARDS.find(c => c.k === k).id : kho.splice(i, 1)[0]; };
     S.P.forEach((p, i) => { p.role = sher(i) ? 'sher' : 'out'; p.shown = p.role === 'sher'; p.ch = ch(i); p.max = BG.CH[p.ch].hp + (sher(i) ? 1 : 0); p.dead = dead(i); p.life = p.dead ? 0 : p.max - 1; if (p.dead) p.shown = true;
       p.eq = p.dead ? [] : BO[bo(i)].filter(k => !(k === 'jail' && sher(i))).map(lay); });
-    S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.deck = S.deck.slice(0, 40); S.disc = [0]; return S; };
+    S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
   /* những cảnh khó nhất */
-  window.__bangCanh = { 'ảnh của Phi': { n: 4, me: -1, turn: 2, bo: i => [0, 2, 0, 1][i], sher: i => i === 1, ch: i => ['lucky', 'cala', 'slab', 'gringo'][i], hand: i => [2, 0, 3, 5][i] },
+  window.__bangCanh = { 'ảnh của Phi': { n: 4, me: -1, turn: 2, bo: i => [7, 0, 0, 8][i], sher: i => i === 3, ch: i => ['lucky', 'slab', 'gringo', 'cala'][i], hand: i => [2, 3, 5, 0][i], ten: ['Song Tử', 'Song Ngư', 'Hanh', 'Bọ Cạp'] },
     ...Object.fromEntries([4, 5, 6, 7].flatMap(n => [0, -1].flatMap(me => [
       [`${n} người ${me < 0 ? 'xem' : 'chơi'}: ít trang bị`, { n, me, bo: i => (i + 1) % 3, sher: i => i === 1, ch: i => CH[(i * 5 + n) % CH.length], hand: i => i % 5 }],
       [`${n} người ${me < 0 ? 'xem' : 'chơi'}: mỗi người 3–4 lá, có người đã gục`, { n, me, bo: i => 3 + i % 2, sher: i => i === n - 1, dead: i => i === 2, ch: i => CH[(i * 3 + n) % CH.length] }],
       [`${n} người ${me < 0 ? 'xem' : 'chơi'}: ai cũng Cảnh sát trưởng 6 máu, thuốc nổ, 5–7 lá`, { n, me, bo: i => 5 + i % 2, sher: () => true }],
       [`${n} người ${me < 0 ? 'xem' : 'chơi'}: ai cũng bị nhốt, giữ thuốc nổ, 8 lá`, { n, me, bo: () => 6, sher: i => i === 0 && me === 0, ch: () => 'willy' }],
+    ])).concat([4, 6, 7].flatMap(n => [
+      [`${n} người: mình đang bị bắn, có 3 nút`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => i ? CH[(i * 3 + n) % CH.length] : 'sid', turn: 1, pend: { k: 'shot', who: 0, from: 1, need: 1, got: 0, kind: 'bang' } }],
+      [`${n} người: mình phải bỏ bài cuối lượt`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, step: 'discard' }],
+      [`${n} người: có sự kiện High Noon`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, hn: 'doctor' }],
     ]))) };
   window.__bangDo = S => { const loi = [], vis = e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0 && r.height > 0; }, T = .75;
     const bang = document.querySelector('#bg'), sat = [...bang.querySelectorAll('.seat')], giua = bang.querySelector('.bgctr .piles').getBoundingClientRect();

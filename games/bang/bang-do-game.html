@@ -71,7 +71,7 @@ Table.init({ order:false, /* game đã có thanh thứ tự riêng (.bgord: có 
     {id:'fc',label:'Mở rộng A Fistful of Cards (sự kiện mỗi lượt)',def:'off',choices:[['off','Tắt'],['on','Bật']]}],
   rulesUrl:'luat.html' });
 </script>
-<script src="../../tests-game/lib/ghe-bang.js"></script><style>#msr-bub,#pbg-toast,.pbg-toast,#tb-toast,#pbg-gate,#pbg-login,#pj-ov{display:none!important}*{animation:none!important;transition:none!important}</style>
+<script src="../../tests-game/lib/ghe-bang.js"></script><style>#msr-bub,#pbg-toast,.pbg-toast,#tb-toast,#pbg-gate,#pbg-login,#pj-ov{display:none!important}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pbg-t,[class*=pbg-t]{display:none!important}</style>
 <script>window.__san=new Promise(ok=>{ const t=setInterval(()=>{ const b=document.querySelector('#br-go'); if(b&&!window.__bam){ window.__bam=1; [...document.querySelectorAll('#tb-box [data-bn]')].at(-1)?.click(); setTimeout(()=>document.querySelector('#br-go').click(),50); } if(document.body.classList.contains('ingame')){ clearInterval(t); setTimeout(()=>{ window.__khoa=1; const c=Table.API.chip; Table.API.chip=(i,z)=>c(1+i%6,z); ok(); },400); } },100); });
 window.__ve=(ten,tuy)=>{ const c=Object.assign({},__bangCanh[ten],tuy||{}), S=__bangVan(c); document.querySelector('#bgintro')?.remove(); BGUI.render(S,c.me,Table.API); document.querySelector('#bgintro')?.remove(); document.querySelectorAll('.bgban,.bgfx').forEach(e=>e.remove()); return S; };</script>
 </body>
