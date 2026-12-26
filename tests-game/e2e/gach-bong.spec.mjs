@@ -1,0 +1,12 @@
+/* NGHỆ NHÂN GẠCH BÔNG: chạm thật vào gạch rồi vào hàng; bàn đứng yên tuyệt đối khi chọn, khi máy đi, khi lát nền; bảng kết quả mở và đóng được. */
+import { test, expect, settle, prep, watch, startGame, Broker } from '../lib/fixtures.mjs';
+for (const [ten, w, h, m] of [['máy tính', 1366, 650, false], ['điện thoại', 390, 844, true]]) test(`gach-bong: chọn gạch, xếp hàng, bàn không xê dịch – ${ten}`, async ({ browser }, info) => {
+  test.slow(); const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL });
+  await prep(ctx, { broker: new Broker(), seed: 77 }); const page = await ctx.newPage(), loi = watch(page); await startGame(page, 'gach-bong', 'max'); await settle(page, 200);
+  const cham = async q => { const e = page.locator(q).first(); m ? await e.tap() : await e.click(); };
+  const cho = () => page.evaluate(() => ['.gb-me .in', '.gb-me .wl', '.gb-me .gb-fl', '.ty', '.gb-mid', '.op', '.gb-nt p'].map(q => { const b = document.querySelector(q).getBoundingClientRect(); return [q, b.x, b.y, b.width, b.height].map(x => typeof x === 'number' ? Math.round(x * 2) / 2 : x).join(' '); }));
+  const goc = await cho(), nuoc = () => page.evaluate(() => { const S = __GS, me = Table.API.me(); return S.step === 'pick' && S.turn === me ? GB.botAction(S, me) || GB.timeoutAction(S, me) : null; });
+  let luot = 0; await expect.poll(async () => { expect(await cho()).toEqual(goc); const a = await nuoc(); if (a) { await cham(`[data-pick="${a.s},${a.c}"]:not([disabled])`); expect(await cho(), 'đang chọn gạch').toEqual(goc); const truoc = await page.evaluate(() => __GS.seq); await cham(`[data-r="${a.r}"]`); expect(await page.evaluate(() => __GS.seq)).toBe(truoc + 1); luot++; } return luot; }, { timeout: 60000, intervals: [150] }).toBeGreaterThanOrEqual(3);
+  /* tua tới hết ván bằng chính luật của game rồi xem bảng kết quả */
+  await page.evaluate(() => { const L = JSON.parse(JSON.stringify(__GS)); let t = Date.now(); for (let i = 0; L.phase === 'play' && i < 4000; i++) { t += 5000; GB.tick(L, t); GB.whoActs(L).forEach(s => GB.apply(L, s, GB.botAction(L, s, t), t)); } GBUI.render(L, Table.API.me(), Table.API); });
+  await expect(page.locator('.gb-ov')).toBeVisible(); await cham('.gb-ov [data-hide]'); await expect(page.locator('.gb-ov')).toHaveCount(0); await cham('.gb-nt [data-hide]'); await expect(page.locator('.gb-ov')).toBeVisible(); expect(loi).toEqual([]); await ctx.close(); });
