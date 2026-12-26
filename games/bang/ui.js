@@ -230,14 +230,19 @@ const BGUI=(()=>{
     if(P.dead) cls.push('dead'); if(tg) cls.push(tgOn?'tgt':'notgt');
     return `<div class="${cls.join(' ')}" data-p="${i}" data-seat="${i}" ${tgOn?`data-tg="${i}"`:''} title="Chạm để xem kỹ năng và trang bị">
       <div class="sx"><span class="pt" data-ch="${P.ch}">${A.portrait(P.ch)}</span>
-        <div class="sn"><b>${Table.API.chip(i,'s')}${E(p.name)}</b><small>${C.n}</small></div>
+        <div class="sn"><b>${Table.API.chip(i,'s')}${E(p.name)}</b>${tgOn?'<span class="aim">'+BGI.ic('tap')+' Chọn</span>':`<small>${C.n}</small>`}</div>
         ${P.shown?`<span class="rb" title="${BG_ROLE[P.role].n}">${A.role(P.role)}</span>`:''}</div>
       <div class="sm">${A.bullets(P.life,P.max)}
         <span class="ch hc" title="Số lá trên tay">${BGI.ic('hand')}${P.hand.length}</span>
-        <span class="ch rg" title="Tầm bắn của ${E(p.name)}">${BGI.ic('range')}${BG.range(S,i)}</span>
-        ${d==null?'':`<span class="ch dc ${inR?'in':''}" title="${inR?'Trong tầm bắn của bạn':'Ngoài tầm bắn của bạn'}">${inR?BGI.ic('ok'):BGI.ic('no')}${d}</span>`}${statusChips(S,i)}</div>
-      <div class="seq">${P.eq.slice(0,3).map(eqMini).join('')}${P.eq.length>3?`<span class="eqmore" title="Còn ${P.eq.length-3} lá trang bị nữa — chạm vào ô này để xem hết">+${P.eq.length-3}</span>`:''}</div>
-      ${tgOn?'<span class="aim">'+BGI.ic('tap')+' Chọn</span>':''}</div>`; }
+        <span class="cr"><span class="ch rg" title="Tầm bắn của ${E(p.name)}">${BGI.ic('range')}${BG.range(S,i)}</span>
+        ${d==null?'':`<span class="ch dc ${inR?'in':''}" title="${inR?'Trong tầm bắn của bạn':'Ngoài tầm bắn của bạn'}">${inR?BGI.ic('ok'):BGI.ic('no')}${d}</span>`}${statusChips(S,i)}</span></div>
+      <div class="seq">${P.eq.map(eqMini).join('')}${P.eq.length>2?'<span class="eqmore" hidden></span>':''}</div></div>`; }
+  /* Hiện nhiều lá trang bị nhất mà ô còn chỗ, phần còn lại ghi +N (chạm vào ô để xem hết). Đo một lượt rồi mới ghi, chạy ngay sau khi vẽ và khi đổi cỡ màn hình. */
+  function fitEq(){ if(!root) return; const L=[...root.querySelectorAll('.seat .seq')].filter(q=>q.querySelector('.eqmore')); L.forEach(q=>{ [...q.children].forEach(e=>{ e.hidden=false; }); });
+    const M=L.map(q=>{ const c=q.querySelector('.eqm'), g=parseFloat(getComputedStyle(q).columnGap)||0; return {q,W:q.clientWidth,w:c.offsetWidth+g,g,m:q.querySelector('.eqmore').offsetWidth}; });
+    M.forEach(({q,W,w,g,m})=>{ const C=[...q.querySelectorAll('.eqm')], more=q.querySelector('.eqmore'), n=C.length; const k=Math.floor((W+g)/w)>=n?n:Math.max(1,Math.floor((W-m)/w));
+      C.forEach((e,i)=>{ e.hidden=i>=k; }); more.hidden=k>=n; more.textContent='+'+(n-k); more.title='Còn '+(n-k)+' lá trang bị nữa — chạm vào ô này để xem hết'; }); }
+  addEventListener('resize',()=>requestAnimationFrame(fitEq));
   /* ------- bảng chi tiết khi chạm vào một tay súng ------- */
   function showSeat(S,i,ME){ hideTip(); const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch], api=Table.API;
     const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1;
@@ -263,9 +268,9 @@ const BGUI=(()=>{
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       ${slotsHtml(S,ME)}</div>`; }
-  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
+  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip" role="button" title="Chạm để đọc sự kiện"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
-    return `<div class="bgctr"><div class="piles">
+    const ev=(S.evH?1:0)+(S.evF?1:0); return `<div class="bgctr ${ev?'ev ev'+ev:''}"><div class="piles">
       <div class="pile dk"><div class="ph"><div class="stk">${A.back('')}</div></div><small>Chồng rút <b>${S.deck.length}</b></small></div>
       <div class="pile dis ${S.step==='discard'&&S.turn===ME?'drop':''}"><div class="ph">${top!=null?A.card(top,'sm'):'<div class="bgc empty"></div>'}</div><small>Chồng bỏ <b>${S.disc.length}</b></small></div>
       <div class="pile chk ${f?'on':''}"><div class="ph">${f?(f.ids||[f.pick]).map(id=>A.card(id,'sm '+(id===f.pick&&(f.ids||[]).length>1?'pk':''))).join(''):'<div class="bgc empty"></div>'}</div><small>${f?`Rút thử <b class="${f.ok?'ok':'no'}">${f.ok?'ĐƯỢC':'TRƯỢT'}</b>`:'Ô rút thử'}</small></div>
@@ -428,7 +433,7 @@ const BGUI=(()=>{
     const acts=BG.whoActs(S);
     const tg=(P&&sel!=null&&mode==null&&S.step==='play'&&S.turn===ME&&needsTarget(P,sel))?targetsFor(S,ME,sel):null;
     const n=S.seats.length, order=[]; if(ME>=0){ for(let k=1;k<n;k++) order.push((ME+k)%n); } else for(let k=0;k<n;k++) order.push(k);
-    let h=toolsHtml(S,ME,api)+ordHtml(S,ME,acts,api)+`<div class="bgmain">`;
+    let h=toolsHtml(S,ME,api)+ordHtml(S,ME,acts,api)+`<div class="bgmain ${P?'play':'watch'}">`;
     /* Xếp chỗ như một bàn thật: mình ngồi dưới cùng, HAI NGƯỜI NGỒI CẠNH MÌNH
        (người đi ngay sau mình và người đi ngay trước mình — đều cách 1) nằm ở
        hàng dưới, hai bên chồng bài. Những người ở xa hơn ngồi hàng trên. */
@@ -445,7 +450,8 @@ const BGUI=(()=>{
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
-    try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){}
+    try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'start'}); }catch(e){}
+    fitEq();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
   /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
@@ -490,6 +496,7 @@ const BGUI=(()=>{
         tgtSeat=j; mode='tcard'; SND.pop(); rr(); return; }
       const id=sel; sel=null; api.act({t:'play',id,tg:j}); return; }
     const zc=e.target.closest('[data-zc]'); if(zc){ cardTip(zc,+zc.dataset.zc,''); return; }
+    const ec=e.target.closest('.evchip'); if(ec){ api.modal(ec.querySelector('b').textContent,'<p>'+E(ec.querySelector('span').textContent)+'</p>',[{t:'Đóng',pri:1}]); return; }
     const st=e.target.closest('[data-seat]'); if(st&&!e.target.closest('[data-ch],[data-zc]')){ showSeat(S,+st.dataset.seat,ME); return; }
     const ch=e.target.closest('[data-ch]'); if(ch){ zoomChar(ch.dataset.ch); return; }
     if(e.target.closest('[data-role]')&&P){ showRole(S,ME); return; }
@@ -498,7 +505,9 @@ const BGUI=(()=>{
       if(S.step==='resp'&&S.pend&&S.pend.who===ME){ cardTip(cd,id,''); return; }
       if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; hideTip(); rr(); return; }
         const okIds=playableIds(S,ME); if(!okIds.includes(id)){ cardTip(cd,id,whyNot(S,ME,id)); return; }
-        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`); cardTip(ne||cd,id,''); return; }
+        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`);
+        /* lá cần chọn người: câu giải thích đã nằm trên thanh nút, không bật thêm bảng nhỏ vì nó che mất ô người chơi cần bấm */
+        if(needsTarget(P,id)) hideTip(); else cardTip(ne||cd,id,''); return; }
       cardTip(cd,id,''); return; }
     if(sel!=null&&!e.target.closest('.bghand,.bgbar,.op')){ sel=null; rr(); } }
   return {render,tickView};
