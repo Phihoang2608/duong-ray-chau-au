@@ -13,6 +13,7 @@ jobs:
           - { ten: moi-android, tep: menu-da-quy, may: android, web: moi }
           - { ten: moi-may-tinh, tep: menu-da-quy, may: may-tinh, web: moi }
           - { ten: moi-iphone, tep: menu-da-quy, may: iphone, web: moi }
+          - { ten: moi-firefox, tep: menu-da-quy, may: firefox, web: moi }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
