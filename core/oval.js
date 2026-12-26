@@ -207,6 +207,9 @@ const Oval = (()=>{
   body.ov-ng .ov-tbl > * > .bv-betc,body.ov-ng .ov-tbl > * > .betc{grid-area:be;margin:0}
   body.ov-ng .ov-tbl > .ov-ngL,body.ov-ng .ov-tbl > .ov-ngT{grid-template:"pl ca be" auto "pl ta be" 22px / auto auto auto}
   body.ov-ng .ov-tbl > .ov-ngR{grid-template:"be ca pl" auto "be ta pl" 22px / auto auto auto}
+  /* Liêng, Xì Tố: phỉnh cược chung hàng với nhãn, dưới lá bài, để ghế hẹp bớt */
+  body.ov-ng .ov-tbl > .ov-seat.ov-ngL,body.ov-ng .ov-tbl > .ov-seat.ov-ngT{grid-template:"pl ca ca" auto "pl ta be" 24px / auto auto 1fr}
+  body.ov-ng .ov-tbl > .ov-seat.ov-ngR{grid-template:"ca ca pl" auto "be ta pl" 24px / 1fr auto auto}
   body.ov-ng .ov-tbl > .ov-ngL{left:-1%!important;transform:translate(0,-50%);justify-items:start}
   body.ov-ng .ov-tbl > .ov-ngR{left:auto!important;right:-1%;transform:translate(0,-50%);justify-items:end}
   body.ov-ng .ov-tbl > .ov-ngT{transform:translate(-88px,-34px);justify-items:start}
