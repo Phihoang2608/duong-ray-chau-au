@@ -56,6 +56,12 @@
     wing:  'Đôi cánh'
   };
 
+  /* xu và EXP dùng đúng hình chung của cả web, không vẽ hình riêng */
+  const XU = 'brand/ic/i-coin.webp', EX = 'brand/ic/i-exp.webp';
+  /* Giá trong Shop (xu, tiền ảo của web) theo độ hiếm; đồ ăn có giá riêng */
+  const GIA = { t: 120, h: 250, s: 600, l: 1500 }, GIA_AN = { 'f-banh-quy': 15, 'f-ca-rot': 20, 'f-banh-kem': 45 };
+  const giaShop = id => GIA_AN[id] || (ITEMS[id] ? GIA[ITEMS[id].r] : 0) || 0;
+
   /* Vật phẩm.
      img: ảnh; r: độ hiếm; d: mô tả
      lop: tên lớp ảnh khi mặc; hop: loài mặc được, bỏ trống là mọi loài; exp: EXP chờ khi cho ăn */
@@ -109,15 +115,15 @@
      kind: xu | exp | ve | nhom
      nhom: một món ngẫu nhiên cùng loại (nh) mà Pet đang nuôi dùng được, các món bằng cơ hội nhau, ưu tiên món CHƯA có. */
   const WHEEL = [
-    { id: 'w1',  wn: '50 xu',     kind: 'xu',   n: 50,  w: 180, r: 't', label: '50 xu',   img: A + 'xu.webp' },
+    { id: 'w1',  wn: '50 xu',     kind: 'xu',   n: 50,  w: 180, r: 't', label: '50 xu',   img: XU },
     { id: 'g1',  wn: 'Mũ',        kind: 'nhom', nh: 'hat',   w: 90,  r: 'h', label: 'Một chiếc mũ',     img: A + 'do-pt.webp' },
     { id: 'g0',  wn: 'Đồ ăn',     kind: 'nhom', nh: 'food',  w: 190, r: 't', label: 'Một món ăn',       img: A + 'banh-kem.webp' },
     { id: 'g2',  wn: 'Đồ đeo cổ', kind: 'nhom', nh: 'scarf', w: 80,  r: 'h', label: 'Một món đeo cổ',   img: A + 'do-chuong.webp' },
-    { id: 'w3',  wn: '100 xu',    kind: 'xu',   n: 100, w: 150, r: 't', label: '100 xu',  img: A + 'xu.webp' },
+    { id: 'w3',  wn: '100 xu',    kind: 'xu',   n: 100, w: 150, r: 't', label: '100 xu',  img: XU },
     { id: 'w7',  wn: 'Vé quay',   kind: 've',   n: 1,   w: 60,  r: 'h', label: '1 vé quay', img: A + 've.webp' },
-    { id: 'w4',  wn: '25 EXP',    kind: 'exp',  n: 25,  w: 120, r: 't', label: '25 EXP chờ', img: A + 'exp.webp' },
+    { id: 'w4',  wn: '25 EXP',    kind: 'exp',  n: 25,  w: 120, r: 't', label: '25 EXP chờ', img: EX },
     { id: 'g3',  wn: 'Áo choàng', kind: 'nhom', nh: 'suit',  w: 50,  r: 's', label: 'Một chiếc áo choàng', img: A + 'do-ao-sao.webp' },
-    { id: 'w6',  wn: '200 xu',    kind: 'xu',   n: 200, w: 60,  r: 'h', label: '200 xu',  img: A + 'xu.webp' },
+    { id: 'w6',  wn: '200 xu',    kind: 'xu',   n: 200, w: 60,  r: 'h', label: '200 xu',  img: XU },
     { id: 'g4',  wn: 'Đôi cánh',  kind: 'nhom', nh: 'wing',  w: 20,  r: 'l', label: 'Một đôi cánh',     img: A + 'do-ct.webp' }
   ];
 
@@ -141,5 +147,5 @@
               : 'Thêm một lượt quay nữa.' };
   }
 
-  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, anhDo, A };
+  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, anhDo, giaShop, A };
 })();
