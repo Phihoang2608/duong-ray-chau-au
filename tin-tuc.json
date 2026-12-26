@@ -1,5 +1,6 @@
 {
   "tin": [
+    { "id": "2026-12-26-den-long", "at": "2026-12-26T19:35:00+07:00", "k": "moi", "g": "den-long", "t": "Có game mới: Đêm Hội Đèn Lồng", "b": "Đoán lá bài người khác đang giấu để làm họ tắt đèn, 2–6 người" },
     { "id": "2026-12-25-bon-mau", "at": "2026-12-25T09:30:00+07:00", "k": "moi", "g": "bon-mau", "t": "Bốn Màu", "b": "Đánh bài cùng màu hoặc cùng số, 2–8 người" },
     { "id": "2026-12-25-phong-kham", "at": "2026-12-25T10:00:00+07:00", "k": "capnhat", "g": "side-effects", "t": "Phòng Khám Tâm Trí", "b": "Chữ trên thẻ to và rõ hơn, chơi vừa một màn hình" },
     { "id": "2026-12-24-phong-cho", "at": "2026-12-24T18:32:00+07:00", "k": "capnhat", "g": "", "t": "Phòng chờ mới cho mọi game", "b": "Thêm người chơi máy ngay trong phòng" },
