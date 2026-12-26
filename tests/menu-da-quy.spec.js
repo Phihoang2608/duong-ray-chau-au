@@ -4,7 +4,8 @@ const ANH = path.join(__dirname, 'bao-cao', 'anh-menu'); const anh = async (p, i
 const DS = '#dq-options button', chuMuc = p => p.locator(DS).evaluateAll(L => L.map(b => b.lastChild.textContent.trim()));
 const mo = async p => { if (await p.locator('#dq-options').isHidden()) await cham(p, '#dq-more'); await expect(p.locator('#dq-options')).toBeVisible(); };
 const bam = async (p, chu) => { await mo(p); await cham(p, p.locator(DS).filter({ hasText: chu })); await expect(p.locator('#dq-options')).toBeHidden(); };
-const vaoBan = p => expect(p.locator('body.ingame #dq .dqwrap')).toHaveCount(1, { timeout: 30_000 });
+/* vào bàn rồi còn màn tung xúc xắc chọn lượt phủ lên vài giây: đợi nó tự đóng như người chơi */
+const vaoBan = async p => { await expect(p.locator('body.ingame #dq .dqwrap')).toHaveCount(1, { timeout: 30_000 }); await ngu(1200); await expect(p.locator('#dice-ov')).toHaveCount(0, { timeout: 25_000 }); };
 const nguoiKhac = async (browser, info, ten) => { const { defaultBrowserType, ...u } = info.project.use; const tk = await C.taoTK(ten), ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx); const p = C.nghe(await ctx.newPage()); await C.dangNhap(p, tk, '/index.html'); return { ctx, p }; };
 const maXem = p => expect.poll(() => p.evaluate(() => window.PBG && PBG.xemMa || ''), { timeout: 20_000 }).toMatch(/^[A-Z0-9]{4,6}$/).then(() => p.evaluate(() => PBG.xemMa));
 const xem = async (p, ma) => { await p.goto('/games/da-quy/#s-' + ma); await vaoBan(p); await expect(p.locator('body')).toHaveClass(/\bxem\b/); await ngu(1500); await C.donBang(p); };
