@@ -483,7 +483,8 @@
   const retry=()=>{ if(P.fbOK&&!P.authKnown) ls.set('pbg-noidb','1'); location.reload(); };   // Firebase tải được mà không trả lời: lần sau cất phiên ở localStorage
   /* lý do đang phải chờ, nói thẳng cho người chơi biết */
   const whyWait=()=>navigator.onLine===false?'Máy đang mất kết nối mạng. Có mạng lại là web tự thử tiếp.':P.fbOK?'Chưa xác nhận được phiên đăng nhập. Tài khoản của bạn vẫn còn nguyên, bấm Thử lại nhé.':'Chưa tải được phần đăng nhập. Kiểm tra wifi hoặc 4G rồi bấm Thử lại nhé.';
-  function openLogin(msg,mode){ const b=$('#pbg-login .box'), shut=()=>{ P.afterLogin=null; closeLogin(); }; /* người chơi tự đóng: bỏ luôn việc định làm sau khi đăng nhập */ if(P._lgOpen&&$('#pbg-login').classList.contains('open')&&P._lgKey===String(msg)+'|'+String(mode)&&Date.now()-P._lgAt<60000&&b.contains(document.activeElement)) return; P._lgKey=String(msg)+'|'+String(mode); P._lgAt=Date.now(); P._lgOpen=true; $('#pbg-login').removeAttribute('data-prof'); mode=mode||'in';
+  function openLogin(msg,mode){ if(!$('#pbg-login')){ setTimeout(()=>{ if(!P.user) openLogin(msg,mode); },300); return; }   /* gọi sớm khi khung chưa dựng: chờ, không báo lỗi */
+    const b=$('#pbg-login .box'), shut=()=>{ P.afterLogin=null; closeLogin(); }; /* người chơi tự đóng: bỏ luôn việc định làm sau khi đăng nhập */ if(P._lgOpen&&$('#pbg-login').classList.contains('open')&&P._lgKey===String(msg)+'|'+String(mode)&&Date.now()-P._lgAt<60000&&b.contains(document.activeElement)) return; P._lgKey=String(msg)+'|'+String(mode); P._lgAt=Date.now(); P._lgOpen=true; $('#pbg-login').removeAttribute('data-prof'); mode=mode||'in';
     if(typeof msg==='object'&&msg){ mode=msg.mode||mode; msg=msg.msg; }
     const logo=`<img class="lg-logo" src="${ROOT}brand/logo.webp" alt="1 Ván Board Game">`;
     const close=LOCK?'':'<button class="close" type="button" aria-label="Đóng">×</button>';
@@ -916,7 +917,7 @@
   /* Pet nhận EXP đúng lúc ván kết thúc. Khóa ván giống nhau ở mọi tab, mọi máy của cùng một người nên không cộng hai lần. */
   function petVan(o,k){ try{ const S=o.S; let h=5381; const t=JSON.stringify([o.id,o.code||'m'+Math.round((P.gStart||0)/1000),S.gid||0,(S.seats||[]).map(x=>x&&x.name),k.luot?S.round||S.hand||S.no||Math.round(Date.now()/6e4):[S.winner,S.winners,S.order,Array.isArray(S.log)?[S.log.length,S.log[S.log.length-1]]:0]]); for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0;
     const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
-  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=10'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
+  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=12'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
   if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
   P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }
