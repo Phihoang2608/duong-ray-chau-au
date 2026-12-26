@@ -1,4 +1,4 @@
-# Búa rèn đồ chơi cho cảnh chế tạo: đầu búa bên trái, cán sang phải. python3 bua.py <ra.png> <px mỗi đơn vị> <mẫu>
+# Cây búa trơn cho cảnh chế tạo: đầu búa bên trái, cán sang phải. python3 bua.py <ra.png> <px mỗi đơn vị> <mẫu>
 import bpy, math, sys, json, random, os
 import numpy as np
 from mathutils import Vector, Matrix, Euler
@@ -6,12 +6,20 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); from b
 KIEU='manh'; IMG=''; RA,PX,SPP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3])
 random.seed(4); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection
 exec(''.join(open(os.path.join(HERE,f)).read()+'\n' for f in ('chat.py','khoi.py','vat.py')))
-o=emp((0,0,0),0,1); o.rotation_euler=(.34,0,.22)
-cyl(go(GO3,'x'),(1.75,0,.1),.2,.17,4.3,rot=(0,math.pi/2,0),par=o,n=18,bev=.03)
-for x in (2.75,3.0,3.25,3.5): cyl(da('#8a3b22',.9,.05),(x,0,.1),.225,.225,.2,rot=(0,math.pi/2,0),par=o,n=18)
-cyl(vang(),(3.86,0,.1),.26,.26,.16,rot=(0,math.pi/2,0),par=o,n=18)
-box(sat(),(-.35,0,.1),(.95,.95,1.0),bev=.12,par=o)
-cyl(thep(),(-.35,0,-.62),.6,.52,.55,par=o,n=28,bev=.08); cyl(vang(),(-.35,0,-.36),.55,.55,.12,par=o,n=28)
-cyl(thep(),(-.35,0,.78),.44,.52,.45,par=o,n=28,bev=.08); cyl(vang(),(-.35,0,.58),.52,.52,.1,par=o,n=28)
-W,H=5.6,3.2; c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=W; q=bpy.data.objects.new('c',c); q.location=(1.45,-60,.25); q.rotation_euler=(math.pi/2,0,0); col.objects.link(q); sc.camera=q
+def tron_mau(h):   # một màu phẳng, không vân
+    m=bpy.data.materials.new(h); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=lin(h); b.inputs['Roughness'].default_value=.55; b.inputs['Specular IOR Level'].default_value=.35; return m
+def khoi2d(M,P,day,bo=.12,par=None):   # một khối trơn: hình phẳng đùn dày, bo tròn cạnh
+    cu=bpy.data.curves.new('k','CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; sp=cu.splines.new('POLY'); sp.points.add(len(P)-1)
+    for i,(x,z) in enumerate(P): sp.points[i].co=(x,z,0,1)
+    sp.use_cyclic_u=True; cu.extrude=day/2; cu.bevel_depth=bo; cu.bevel_resolution=5; cu.offset=-bo; cu.materials.append(M); o=bpy.data.objects.new('k',cu); o.rotation_euler=(math.pi/2,0,0); o.parent=par; col.objects.link(o); return o
+def tron(P,r=.16,n=6):   # bo tròn các góc
+    R=[]; m=len(P)
+    for i in range(m):
+        a,b,c=(Vector(P[(i+k)%m]) for k in (-1,0,1)); u=(a-b); v=(c-b); q=min(r,u.length*.45,v.length*.45); s=b+u.normalized()*q; e=b+v.normalized()*q
+        for k in range(n+1): t=k/n; R.append(tuple(s*(1-t)**2+b*2*t*(1-t)+e*t*t))
+    return R
+e=emp((0,0,0),0,1); e.rotation_euler=(.12,0,0)
+cyl(tron_mau('#7d5533'),(1.75,0,.05),.2,.2,4.1,rot=(0,math.pi/2,0),par=e,n=24,bev=.12)
+khoi2d(tron_mau('#9aa5b2'),tron([(-1.0,.92),(.3,.92),(.3,-.82),(-1.0,-.82)],.24),.7,.09,e)
+W,H=5.4,2.6; c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=W; q=bpy.data.objects.new('c',c); q.location=(1.4,-60,.05); q.rotation_euler=(math.pi/2,0,0); col.objects.link(q); sc.camera=q
 nen_sang(1.05); xuat(RA,round(W*PX),round(H*PX),SPP,True)

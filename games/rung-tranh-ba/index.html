@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=45">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=46">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -2274,7 +2274,7 @@ const CTAO = {el: null, an: [], hen: [], hien(c, f, d){ const x = {c, f, k: d.k,
   mo(x){
     if (GIO.tua || S.over || S.gid !== x.gid){ CTAO.xong(x); return; } let e = CTAO.el; if (!e){ e = CTAO.el = document.createElement('div'); e.id = 'ctao'; document.body.append(e); }
     const it = matchMedia('(prefers-reduced-motion:reduce)').matches, h = (ms, fn) => CTAO.hen.push(setTimeout(fn, ms)); CTAO.hen.forEach(clearTimeout); CTAO.hen = []; tabUpd();
-    const manh = [300, 640, 980].map((t, n) => Array.from({length: n === 2 ? 12 : 7}, (_, i) => { const g = Math.PI * (1.05 + .9 * (i + Math.random()) / (n === 2 ? 12 : 7)), r = (n === 2 ? .3 : .2) + Math.random() * .12; return `<i class="mv${i % 3 ? '' : ' go'}" style="--x:${(Math.cos(g) * r).toFixed(3)};--y:${(Math.sin(g) * r).toFixed(3)};--r:${Math.round(Math.random() * 500 - 250)}deg;animation-delay:${t}ms"></i>`; }).join('')).join('');
+    const manh = [300, 640, 980].map((t, n) => Array.from({length: n === 2 ? 6 : 4}, (_, i) => { const g = Math.PI * (1.05 + .9 * (i + Math.random()) / (n === 2 ? 6 : 4)), r = (n === 2 ? .3 : .2) + Math.random() * .12; return `<i class="mv${i % 3 ? '' : ' go'}" style="--x:${(Math.cos(g) * r).toFixed(3)};--y:${(Math.sin(g) * r).toFixed(3)};--r:${Math.round(Math.random() * 500 - 250)}deg;animation-delay:${t}ms"></i>`; }).join('')).join('');
     e.style.setProperty('--c', MAU[x.f]); e.className = 'on ' + x.k; vungTren(e); e.innerHTML = `<img class="de" src="img/de-ren.webp" alt="">${it ? '' : manh}<div class="bua"><img src="img/bua-ren.webp" alt=""></div><div class="the">${laBai(x.c)}<img class="ai" src="${avF(x.f)}" alt=""></div>${x.k === 'craft' ? `<img class="do" src="${ITEMIMG[x.it]}" alt="">` : ''}`;
     [300, 640, 980].forEach((t, n) => h(t - 15, () => sfx(n === 2 ? 'bua2' : 'bua1')));
     if (x.k === 'once') h(2500, () => { e.className = ''; e.innerHTML = ''; });
