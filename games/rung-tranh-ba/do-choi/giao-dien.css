@@ -725,7 +725,7 @@ body.hoibd #hint{visibility:hidden}
 #askBox .abx:has(button.slc)>div:last-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .abx button.slc{--rong:148px;--cao:74px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:9px 8px 14px;border-radius:16px;background:var(--pn);color:var(--pi);box-shadow:inset 0 0 0 2.500px var(--pm),0 4px 0 var(--pe)}
 .abx button.slc:hover:not(:disabled){background:#fff;filter:none}
-.slc .dt{display:flex;align-items:center;gap:6px;font:700 16px/1.1 var(--chu);white-space:nowrap}.slc .dt .hi{flex:none;width:34px;height:34px;object-fit:contain;margin:0}.slc .dt b{flex:1;text-align:left;font-weight:700;overflow:hidden}.slc .dt small{font-size:15px;font-weight:700;opacity:.8}
+.slc .dt{display:flex;align-items:center;gap:6px;font:700 16px/1.1 var(--chu);white-space:nowrap}.slc .dt .hi{flex:none;width:34px;height:34px;object-fit:contain;margin:0}.slc .dt b{flex:1;text-align:left;font-weight:700;line-height:1.45;overflow:visible}.slc .dt small{font-size:15px;font-weight:700;opacity:.8}
 .slc .ds{--w:min(calc(var(--rong)/var(--c)/1.36),calc(var(--cao)/var(--h)/1.44));height:var(--cao);justify-content:start;padding:2px 0 0 2px}.slc .ds>span{display:block}
 .lsl.cho .si{opacity:.55;box-shadow:none!important}.lsl.cho::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #c96a00}.abx button.slc:hover .lsl.cho .si,.abx button.slc:active .lsl.cho .si{opacity:1}
 @media(max-height:480px) and (orientation:landscape){.abx button.slc{--rong:138px;--cao:70px;padding:7px 6px 12px;gap:6px}.slc .dt{font-size:14px;gap:4px}.slc .dt .hi{width:28px;height:28px}.abx:has(button.slc) .abm .si,.abx:has(button.slc) .abm .hi{width:28px;height:28px}}
