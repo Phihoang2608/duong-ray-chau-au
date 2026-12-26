@@ -1,0 +1,14 @@
+mốc 0 Bấm Phòng Pet ở trang chủ
+mốc 26 Pet đang đói
+mốc 88 Nhận bánh miễn phí mỗi ngày
+mốc 122 Chạm vào bánh để cho ăn
+mốc 253 Vuốt ve Pet
+mốc 334 Chạm dồn dập thì Pet giật mình
+mốc 394 Bấm giường cho Pet ngủ
+mốc 520 Đánh thức
+mốc 581 Thắng ván thì ăn mừng
+mốc 647 Thua ván thì buồn
+mốc 713 Lên cấp
+mốc 779 Bỏ đi lâu thì dỗi
+{"nen":"","bc":"","coGL":true,"kieu":"doc","dangAn":0} []
+ĐẠT video 283323ms
