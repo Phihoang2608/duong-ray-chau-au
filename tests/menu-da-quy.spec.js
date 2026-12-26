@@ -12,7 +12,10 @@ const nguoiKhac = async (browser, info, ten) => { const { defaultBrowserType, ..
 const maXem = p => expect.poll(() => p.evaluate(() => window.PBG && PBG.xemMa || ''), { timeout: 20_000 }).toMatch(/^[A-Z0-9]{4,6}$/).then(() => p.evaluate(() => PBG.xemMa));
 const xem = async (p, ma) => { await p.goto('/games/da-quy/#s-' + ma); await vaoBan(p); await expect(p.locator('body')).toHaveClass(/\bxem\b/); await ngu(1500); await C.donBang(p); };
 const LAM = {
-  'Toàn màn hình': async p => { await bam(p, 'Toàn màn hình'); await expect.poll(() => p.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))).toBe(true); await ngu(700); await bam(p, 'Thu nhỏ'); await expect.poll(() => p.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))).toBe(false); await ngu(700); },
+  'Toàn màn hình': async (p, { nhieuCuaSo }) => { await p.evaluate(() => { window.__fe = 0; document.addEventListener('fullscreenerror', () => __fe++); }); await bam(p, 'Toàn màn hình');
+    /* Firefox trong máy thử, khi mở nhiều cửa sổ cùng lúc, từ chối toàn màn hình ("not in the currently focused tab", đo 27/12, bản web cũ cũng vậy). Khi đó phải hiện hướng dẫn chứ không im lặng. Chơi một cửa sổ (M1) vẫn phải bật được thật. */
+    if (nhieuCuaSo && await p.evaluate(() => /Firefox/.test(navigator.userAgent))) { await ngu(1500); if (await p.evaluate(() => __fe > 0)) { await expect(p.locator('#tb-modal.show')).toContainText('Chơi toàn màn hình'); await cham(p, '#tb-mbox .tb-grid button'); await expect(p.locator('#tb-modal.show')).toHaveCount(0); return; } }
+    await expect.poll(() => p.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))).toBe(true); await ngu(700); await bam(p, 'Thu nhỏ'); await expect.poll(() => p.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))).toBe(false); await ngu(700); },
   'Cài đặt': async (p, { xem, chua, anhTen, info }) => { await bam(p, 'Cài đặt'); await expect(p.locator('.cd-ov.show .cd-win')).toBeVisible(); await expect(p.locator('.cd-ov .dq-cd')).toHaveCount(xem ? 0 : 1); await ngu(300); if (anhTen) await anh(p, info, anhTen); const g = p.locator('.cd-ov .dq-cd'), sw = t => g.locator('.cd-sw[aria-label="' + t + '"]'), ls = k => p.evaluate(x => localStorage.getItem(x), k);
     if (!xem) { for (const v of ['0', '1']) { await cham(p, sw('Tin cổ vũ')); expect(await ls('pbg-co-vu')).toBe(v); await expect(sw('Tin cổ vũ')).toHaveAttribute('aria-checked', String(v === '1')); }
       if (!chua) for (const v of ['0', '1']) { await cham(p, sw('Cho người khác xem')); expect(await ls('pbg-xem')).toBe(v); await expect(sw('Cho người khác xem')).toHaveAttribute('aria-checked', String(v === '1')); } }
@@ -47,15 +50,15 @@ test('M1 đang chơi với máy: mục nào cũng bấm được', async ({ page
 
 test('M2 xem ván với máy: không còn "Tin nhắn", không có "Chat trong phòng" bấm không ăn', async ({ page, browser }, info) => { test.setTimeout(240_000);
   await C.dangNhap(page, await C.taoTK('Nguoi Choi'), '/games/da-quy/'); await cham(page, '#br-go'); await vaoBan(page); const ma = await maXem(page), k = await nguoiKhac(browser, info, 'Nguoi Xem'); await xem(k.p, ma);
-  await soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Luật chơi'], { xem: true, anhMenu: '2-xem-van-voi-may', anhTen: '6-cai-dat-nguoi-xem' }); await k.ctx.close(); });
+  await soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Luật chơi'], { nhieuCuaSo: true, xem: true, anhMenu: '2-xem-van-voi-may', anhTen: '6-cai-dat-nguoi-xem' }); await k.ctx.close(); });
 
 test('M3 phòng online: chủ phòng, khách và người xem đều có đúng mục của mình', async ({ page, browser }, info) => { test.setTimeout(420_000);
   const MA = 'M' + Math.random().toString(36).replace(/[^a-z2-9]/g, '').slice(0, 3).toUpperCase().padEnd(3, 'K'); await C.dangNhap(page, await C.taoTK('Chu Phong'), '/games/da-quy/'); await page.goto('/index.html'); await page.goto('/games/da-quy/#mk-' + MA); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25_000 });
   const k = await nguoiKhac(browser, info, 'Khach'); await k.p.goto('/games/da-quy/#p-' + MA); await cham(k.p, '#j-go'); await expect(page.locator('.tb-lobby')).toContainText('Khach', { timeout: 20_000 }); await cham(page, '#l-start'); await vaoBan(page); await vaoBan(k.p); await ngu(3500);
   const x = await nguoiKhac(browser, info, 'Khan Gia'); await xem(x.p, MA);
-  await test.step('người xem', () => soat(x.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Luật chơi'], { xem: true, anhMenu: '4-xem-phong-online' }));
-  await test.step('chủ phòng', () => soat(page, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Quản lý phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { anhMenu: '3-choi-online' }));
-  await test.step('khách', () => soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { chua: true }));
+  await test.step('người xem', () => soat(x.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Luật chơi'], { nhieuCuaSo: true, xem: true, anhMenu: '4-xem-phong-online' }));
+  await test.step('chủ phòng', () => soat(page, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Quản lý phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, anhMenu: '3-choi-online' }));
+  await test.step('khách', () => soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, chua: true }));
   await x.ctx.close(); await k.ctx.close(); });
 
 test('M5 giảm lag nhớ qua lần mở sau, bàn chơi không còn hoạt ảnh nào chạy', async ({ page }, info) => { test.setTimeout(120_000);
