@@ -71,7 +71,7 @@
   P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
   P.go=(u,boVan)=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; }
     /* đang giữa ván với người thật: một chạm không được làm rời ván, phải hỏi lại */
-    if(P.van===2&&!boVan&&!P.inGL()){ if(P._hoiRoi) P._hoiRoi.remove(); P._hoiRoi=toast('Bạn đang chơi dở với người khác. Sang phòng kia là rời ván này.',15000,[{t:'Chơi tiếp',cls:'g'},{t:'Rời ván',f:()=>P.go(u,1)}]); return; }
+    if(P.van===2&&!boVan&&!P.inGL()){ if(P._hoiRoi) P._hoiRoi.remove(); P._hoiRoi=toast('<span>Bạn đang chơi dở với người khác. Sang phòng kia là rời ván này.</span>',15000,[{t:'Chơi tiếp',cls:'g'},{t:'Rời ván',f:()=>P.go(u,1)}],1); return; }
     if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } location.href=u; if(u.split('#')[0]===location.href.split('#')[0]) location.reload(); };
 
   /* ---------- giao diện ---------- */
@@ -269,6 +269,9 @@
   #pbg-login .pbg-in{background:#F2F6FC;color:#1D2A4A;border-color:#DFE6F1}
   #pbg-login .gbtn{border:1.5px solid #DFE6F1;border-radius:999px;font-family:"Be Vietnam Pro",sans-serif;font-weight:600}
   #pbg-login .skip{color:#1D6AB0;font-family:"Be Vietnam Pro",sans-serif}
+  /* thông báo có câu dài và nút: rộng gần hết màn hình điện thoại, nút xuống hàng dưới, không bị bóp thành cột cao che bàn */
+  .pbg-t.rong{box-sizing:border-box;flex-wrap:wrap;width:min(400px,calc(100vw - 20px));max-width:none}.pbg-t.rong>span{flex:1 1 200px;min-width:0;line-height:1.35}
+  body.lbskin:not(.ingame):not(.playing) .pbg-t.rong{width:min(360px,76vw)}
   .pbg-t{background:#1D2A4A;border:0;color:#fff;font:14px "Be Vietnam Pro",sans-serif;box-shadow:0 10px 30px rgba(29,42,74,.3)}
   #pbg-fab{background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:600 13px "Be Vietnam Pro",sans-serif;box-shadow:0 6px 18px rgba(29,42,74,.18)}
   #pbg-fab .av{background:#E7F1FC;border:0}
@@ -411,7 +414,7 @@
     $('#pbg-fab').onclick=()=>P.user?openDr():openLogin();
     $('#pbg-dim').onclick=closeDr;
   }
-  function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); return t; }
+  function toast(html,ms,btns,rong){ const t=document.createElement('div'); t.className='pbg-t'+(rong?' rong':''); t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); return t; }
   P.notes=[]; P.noteNew=0;
   // Mỗi thông báo (theo nội dung/khóa) chỉ được hiện TỐI ĐA 3 lần, kể cả sau khi tải lại trang
   const NOTE_MAX=3;

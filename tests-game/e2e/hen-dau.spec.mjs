@@ -33,7 +33,7 @@ async function vaoVan(X, Y, id, code = 'VAN2') {
 }
 async function moPhong(X, id = 'dao-khai-hoang', code = 'CATA') { await X.page.goto(`/games/${id}/#mk-${code}`); await X.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(X.page); await X.page.click('.wr-tabs [data-lt=invite]'); }
 const nut = (A, B) => A.page.locator(`#l-inv [data-iv="${B.uid}"]`);
-const chay = async (p, them = 1) => { const v = (await st(p)).v; await expect.poll(async () => (await st(p)).v, { timeout: 40000, message: 'ván phải chạy tiếp' }).toBeGreaterThan(v + them); };
+const chay = async (p, them = 1) => { const v = (await st(p)).v; await expect.poll(async () => { const s = await st(p); return s.over || s.v > v + them; /* ván ngắn có thể vừa đánh xong */ }, { timeout: 40000, message: 'ván phải chạy tiếp' }).toBe(true); };
 const khongLoi = (...L) => expect([...new Set(L.flatMap(x => x.errors))]).toEqual([]);
 
 test('hẹn đấu: không mời được người đang chơi, ván của họ chạy tiếp, chơi xong thấy lời hẹn và vào đúng phòng', async ({ ba }) => {
@@ -67,9 +67,9 @@ test('đang chơi với người: một chạm vào link phòng khác không r�
   /* Lương là chủ phòng, rời hẳn về trang chủ: Tùng nhận quyền, ván chạy tiếp, và lời hẹn hiện ở trang chủ + chuông */
   await B.page.goto('/'); await expect.poll(() => C.page.evaluate(() => Table.API.mode()), { timeout: 45000 }).toBe('host'); await chay(C.page);
   await dismiss(B.page); const the = B.page.locator('#pbg-hen'); await expect(the).toContainText('Phi hẹn bạn chơi', { timeout: 20000 }); await chup(B.page, '8-trang-chu'); await the.locator('[data-dong]').click(); await expect(the).toHaveCount(0); await B.page.waitForTimeout(4000); await expect(the).toHaveCount(0);
-  await B.page.evaluate(() => PBG.openNotes()); await expect(B.page.locator('#pbg-notes .ni.hen')).toContainText('Phi hẹn bạn chơi'); await chup(B.page, '9-chuong');
+  await B.page.locator('#topBellBtn:visible,#mbBell:visible').first().click(); await expect(B.page.locator('#pbg-notes .ni.hen')).toBeVisible(); await expect(B.page.locator('#pbg-notes .ni.hen')).toContainText('Phi hẹn bạn chơi'); await chup(B.page, '9-chuong');
   /* người hẹn đóng phòng: thẻ báo đúng, không đưa vào phòng đã mất */
-  await A.page.goto('/'); await B.page.evaluate(() => { PBG.openNotes(); }); await expect.poll(() => B.page.evaluate(() => PBG.hen.html()), { timeout: 15000 }).toContain('chưa mở phòng'); expect(await B.page.evaluate(() => PBG.hen.html())).toContain('Nhắn tin'); khongLoi(A, B, C);
+  await A.page.goto('/'); await expect.poll(() => B.page.evaluate(() => PBG.hen.html()), { timeout: 15000 }).toContain('chưa mở phòng'); expect(await B.page.evaluate(() => PBG.hen.html())).toContain('Nhắn tin'); khongLoi(A, B, C);
 });
 
 test('chỉ chơi với máy, đang ở phòng chờ hoặc đang xem: vẫn mời được như trước', async ({ ba }) => {
