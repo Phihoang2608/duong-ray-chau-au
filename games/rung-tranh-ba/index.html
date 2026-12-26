@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=44">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=45">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -2251,7 +2251,9 @@ const PK = {het: 0, el: null, hien(c, msg, mau){
   const cho = Math.max(0, PK.het - performance.now()), gid = S.gid; PK.het = performance.now() + cho + 1900; if (GIO.tua) return;
   setTimeout(() => { if (!S || S.gid !== gid) return; if (!PK.el){ PK.el = document.createElement('div'); PK.el.id = 'pk'; document.body.append(PK.el); } PK.el.classList.remove('on'); PK.el.style.setProperty('--c', mau); PK.el.innerHTML = `<span>${laBai(c)}</span><b>${msg}</b>`; void PK.el.offsetWidth; PK.el.classList.add('on'); try { sfx('turn'); } catch (_){}
     clearTimeout(PK.hen); PK.hen = setTimeout(PK.dong, 1850); }, cho); }, dong(){ if (PK.el) PK.el.classList.remove('on'); }};
-/* PHẪN NỘ: nội tại của Liên minh. Một bảng xanh lá to, phía sau là hàng vũ khí nổi dậy; không tia sáng, không quầng sáng. Đi vào khu có cảm thông hay phá token cảm thông thì hiện to giữa màn cho cả bàn biết ai làm, và nộp lá nào.
+/* vùng trống phía trên tay bài: hình to hiện giữa vùng này để không bao giờ che lá bài. --v là cạnh vùng, --t là mép trên */
+const vungTren = e => { const h = document.querySelector('#hand .hc'), y = h && h.parentNode.getBoundingClientRect().top, T = h ? [...h.querySelectorAll('.cd')].filter(x => x.offsetHeight > 20).map(x => y + x.offsetTop) : [], z = Math.max(innerHeight * .42, Math.min(innerHeight, ...T) - 10), v = Math.min(z, innerWidth * .62, 470); e.style.setProperty('--v', v.toFixed(1) + 'px'); e.style.setProperty('--t', ((z - v) / 2).toFixed(1) + 'px'); };
+/* PHẪN NỘ: nội tại của Liên minh. Huy hiệu mặt cáo với vũ khí nổi dậy, bên dưới là con vật đi vào và token cảm thông (phá token thì token vỡ đôi). Không tia sáng, không che tay bài.
    Lá nộp là bài kín: chỉ người nộp và Liên minh thấy mặt lá, người khác chỉ thấy lưng lá */
 const PN = {el: null, hen: 0, hien(cid, f, vi, la){ queueMicrotask(() => vq(() => PN.mo(cid, f, vi, la), 2900, 0)); },
   mo(cid, f, vi, la){
@@ -2259,12 +2261,12 @@ const PN = {el: null, hen: 0, hien(cid, f, vi, la){ queueMicrotask(() => vq(() =
     const v = viewF(), ro = la && (v === f || v === 'wood'), pha = vi === 'pha';
     const tk = '<img src="do-choi/nha-sym-6.webp" alt="">', the = la ? `<div class="lanop${ro ? '' : ' up'}">${ro ? laBai(la) : LAB}</div>` : '';
     e.className = 'on ' + (pha ? 'pha' : 'vao'); e.style.setProperty('--c', MAU[f]);
-    e.innerHTML = `<div class="nen"></div><img class="vk" src="img/vu-khi-noi-day.webp" alt=""><div class="bang"></div><img class="cao" src="${IMG.ch.wood}" alt=""><div class="giua"><b class="ch">PHẪN NỘ!</b><div class="ai"><img class="ke" src="${avF(f)}" alt="${FAC[f].short}"><i class="mt"></i><div class="tk">${pha ? `<span class="m a">${tk}</span><span class="m b">${tk}</span>` : `<span class="m">${tk}</span>`}</div></div></div>${the}`;
+    vungTren(e); e.innerHTML = `<img class="cao" src="img/phan-no-cao.webp" alt="Phẫn nộ!"><div class="ai"><img class="ke" src="${avF(f)}" alt="${FAC[f].short}"><i class="mt"></i><div class="tk">${pha ? `<span class="m a">${tk}</span><span class="m b">${tk}</span>` : `<span class="m">${tk}</span>`}</div></div>${the}`;
     sfx('phan_no'); clearTimeout(PN.hen); PN.hen = setTimeout(() => { e.classList.add('tat'); PN.hen = setTimeout(() => { e.className = ''; e.innerHTML = ''; }, 320); }, 2550);
   }, dong(){ clearTimeout(PN.hen); if (PN.el){ PN.el.className = ''; PN.el.innerHTML = ''; } }};
-/* CHẾ TẠO, chung cho mọi phe: búa đập 3 nhát vào lá bài. Lá có đồ vật thì món đồ bật ra rồi bay về chỗ đồ của người làm, lá dùng lâu dài thì bay sang gắn ở cột lá bên phải, lá dùng một lần thì tan đi.
+/* CHẾ TẠO, chung cho mọi phe: búa gõ 3 nhát trên đe, lá bài bật ra đứng yên bên cạnh. Lá có đồ vật thì món đồ bật ra rồi bay về chỗ đồ của người làm, lá dùng lâu dài thì bay sang gắn ở cột lá bên phải, lá dùng một lần thì tan đi.
    Món (hay lá) đang bay chưa hiện ở chỗ đồ, bay tới nơi mới hiện: xem CTAO.an trong tabUpd */
-const CTAO = {el: null, an: [], hen: [], hien(c, f, d){ const x = {c, f, k: d.k, it: d.it, gid: S.gid}; if (GIO.tua || (REPLAY && !NET.on)){ vq(() => {}, 300, 0); return; } if (d.k !== 'once') CTAO.an.push(x); vq(() => CTAO.mo(x), 2500, 0); },
+const CTAO = {el: null, an: [], hen: [], hien(c, f, d){ const x = {c, f, k: d.k, it: d.it, gid: S.gid}; if (GIO.tua || (REPLAY && !NET.on)){ vq(() => {}, 300, 0); return; } if (d.k !== 'once') CTAO.an.push(x); vq(() => CTAO.mo(x), 2750, 0); },
   cho: (f, k) => CTAO.an.filter(x => x.f === f && (!k || x.k === k)),
   xong(x){ const i = CTAO.an.indexOf(x); if (i >= 0) CTAO.an.splice(i, 1); tabUpd(); },
   dich(x){ const thay = e => { const r = e && e.getBoundingClientRect(); return r && r.width > 4 && getComputedStyle(e).visibility !== 'hidden' ? e : null; };
@@ -2272,12 +2274,12 @@ const CTAO = {el: null, an: [], hen: [], hien(c, f, d){ const x = {c, f, k: d.k,
   mo(x){
     if (GIO.tua || S.over || S.gid !== x.gid){ CTAO.xong(x); return; } let e = CTAO.el; if (!e){ e = CTAO.el = document.createElement('div'); e.id = 'ctao'; document.body.append(e); }
     const it = matchMedia('(prefers-reduced-motion:reduce)').matches, h = (ms, fn) => CTAO.hen.push(setTimeout(fn, ms)); CTAO.hen.forEach(clearTimeout); CTAO.hen = []; tabUpd();
-    const manh = [420, 820, 1240].map((t, n) => Array.from({length: n === 2 ? 12 : 7}, (_, i) => { const g = Math.PI * (1.05 + .9 * (i + Math.random()) / (n === 2 ? 12 : 7)), r = (n === 2 ? .3 : .2) + Math.random() * .12; return `<i class="mv${i % 3 ? '' : ' go'}" style="--x:${(Math.cos(g) * r).toFixed(3)};--y:${(Math.sin(g) * r).toFixed(3)};--r:${Math.round(Math.random() * 500 - 250)}deg;animation-delay:${t}ms"></i>`; }).join('')).join('');
-    e.style.setProperty('--c', MAU[x.f]); e.className = 'on ' + x.k; e.innerHTML = `<div class="the"><div class="lat">${laBai(x.c)}</div><img class="ai" src="${avF(x.f)}" alt=""></div>${it ? '' : manh + '<img class="bua" src="img/bua-ren.webp" alt="">'}${x.k === 'craft' ? `<img class="do" src="${ITEMIMG[x.it]}" alt="">` : ''}`;
-    [420, 820, 1240].forEach((t, n) => h(t - 15, () => sfx(n === 2 ? 'bua2' : 'bua1')));
-    if (x.k === 'once') h(2100, () => { e.className = ''; e.innerHTML = ''; });
-    else { h(1880, () => { const v = e.querySelector(x.k === 'craft' ? '.do' : '.the'), t = CTAO.dich(x); if (!v || !t) return; e.classList.add('bay'); const a = v.getBoundingClientRect(), b = t.getBoundingClientRect(), la = x.k !== 'craft' && t.closest('#cheTao'); v.style.animation = 'none'; void v.offsetWidth; v.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${((la ? b.width : Math.min(b.width, b.height)) / a.width).toFixed(3)})`; });
-      h(2340, () => { const t = CTAO.dich(x), la = t && t.closest('#ke .do, #cheTao, #nutDo, .nc'); CTAO.xong(x); sfx(x.k === 'craft' ? 'loot' : 'gan_la'); e.className = ''; e.innerHTML = ''; if (la){ la.classList.remove('nhun'); void la.offsetWidth; la.classList.add('nhun'); setTimeout(() => la.classList.remove('nhun'), 420); } }); }
+    const manh = [300, 640, 980].map((t, n) => Array.from({length: n === 2 ? 12 : 7}, (_, i) => { const g = Math.PI * (1.05 + .9 * (i + Math.random()) / (n === 2 ? 12 : 7)), r = (n === 2 ? .3 : .2) + Math.random() * .12; return `<i class="mv${i % 3 ? '' : ' go'}" style="--x:${(Math.cos(g) * r).toFixed(3)};--y:${(Math.sin(g) * r).toFixed(3)};--r:${Math.round(Math.random() * 500 - 250)}deg;animation-delay:${t}ms"></i>`; }).join('')).join('');
+    e.style.setProperty('--c', MAU[x.f]); e.className = 'on ' + x.k; vungTren(e); e.innerHTML = `<img class="de" src="img/de-ren.webp" alt="">${it ? '' : manh}<div class="bua"><img src="img/bua-ren.webp" alt=""></div><div class="the">${laBai(x.c)}<img class="ai" src="${avF(x.f)}" alt=""></div>${x.k === 'craft' ? `<img class="do" src="${ITEMIMG[x.it]}" alt="">` : ''}`;
+    [300, 640, 980].forEach((t, n) => h(t - 15, () => sfx(n === 2 ? 'bua2' : 'bua1')));
+    if (x.k === 'once') h(2500, () => { e.className = ''; e.innerHTML = ''; });
+    else { h(2060, () => { const v = e.querySelector(x.k === 'craft' ? '.do' : '.the'), t = CTAO.dich(x); if (!v || !t) return; e.classList.add('bay'); const a = v.getBoundingClientRect(), b = t.getBoundingClientRect(), la = x.k !== 'craft' && t.closest('#cheTao'); v.style.animation = 'none'; void v.offsetWidth; v.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${((la ? b.width : Math.min(b.width, b.height)) / a.width).toFixed(3)})`; });
+      h(2520, () => { const t = CTAO.dich(x), la = t && t.closest('#ke .do, #cheTao, #nutDo, .nc'); CTAO.xong(x); sfx(x.k === 'craft' ? 'loot' : 'gan_la'); e.className = ''; e.innerHTML = ''; if (la){ la.classList.remove('nhun'); void la.offsetWidth; la.classList.add('nhun'); setTimeout(() => la.classList.remove('nhun'), 420); } }); }
   }, dong(){ CTAO.hen.forEach(clearTimeout); CTAO.hen = []; CTAO.an = []; if (CTAO.el){ CTAO.el.className = ''; CTAO.el.innerHTML = ''; } }};
 /* ---------- BẢNG ĐỐI ĐẦU: hai con vật hai bên, chữ VS, hai viên xúc xắc 12 mặt lăn ở giữa ---------- */
 const VS = {el: null, xong: 0, hen: 0, DAI: 420 + DLAN + DNGHI + DVE + 900,
