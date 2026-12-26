@@ -3,7 +3,7 @@
    Playwright không có bàn phím ảo: giả lập bằng cách thu thấp cửa sổ (Android) hoặc thu thấp visualViewport (iPhone, Chrome mới). */
 const C = require('./lib/chung'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); const { test, expect, ngu, cham } = C;
 const GAME = path.join(C.GOC, 'games', 'co-ty-phu'), BAN_LOI = '8ada4624';   /* bản có lỗi, để chứng minh bài thử bắt được lỗi */
-const ANH = path.join(__dirname, 'bao-cao', 'anh-trao-doi'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ path: path.join(ANH, info.project.name + '-' + ten + '.png') }).catch(() => {}); };
+const ANH = path.join(__dirname, 'bao-cao', 'anh-trao-doi'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ type: 'jpeg', quality: 80, path: path.join(ANH, info.project.name + '-' + ten + '.jpg') }).catch(() => {}); };
 const cu = f => { try { return execFileSync('git', ['show', BAN_LOI + ':games/co-ty-phu/' + f], { cwd: C.GOC, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return ''; } };
 test.use({ serviceWorkers: 'block' });
 
@@ -15,7 +15,7 @@ async function chuanBi(page, { ui, css } = {}) {
 async function vaoVan(page) {
   await page.addInitScript(() => { try { localStorage.setItem('pbg-skip', '1'); } catch (e) {} });
   await page.goto('/games/co-ty-phu/'); await page.waitForFunction(() => typeof TP !== 'undefined' && document.querySelector('#br-go,#tp'), null, { timeout: 30000 }); await page.evaluate(() => { ['pbg-gate', 'pbg-login'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.body.classList.remove('pbg-locked'); });
-  if (await page.locator('#br-go').count()) await page.locator('#br-go').click(); await page.waitForFunction(() => window.__tp && __tp.S && __tp.S.phase === 'play', null, { timeout: 30000 }); }
+  if (await page.locator('#br-go').count()) await page.locator('#br-go').click(); await page.waitForFunction(() => window.__tp && __tp.S && __tp.S.phase === 'play' && !document.getElementById('dice-ov'), null, { timeout: 30000 }); }
 /* thế ván giống video: đến lượt `ai`, hai bên đều có đất, máy đứng yên */
 const theVan = (page, ai) => page.evaluate(ai => { const S = __tp.S, n = S.seats.length, B = (ai + 1) % n; window.__tpBusy = () => true; Object.assign(S, { pk: S.pk.map(() => 1), pkUntil: 0, diceUntil: 0, card: null, auction: null, trade: null, debt: null, turn: ai, step: 'end', rolled: 1, dbl: false, doubles: 0, turnAt: Date.now() + 9e5 }); S.jail = S.jail.map(() => -1); for (let i = 0; i < 40; i++) S.ow[i] = -1, S.hs[i] = 0, S.mg[i] = 0;
   [6, 11, 24, 26, 35, 39].forEach(i => S.ow[i] = ai); [8, 15, 18, 25].forEach(i => S.ow[i] = B); S.cash = S.cash.map(() => 1000); S.pos = S.pos.map(() => 20); S.pos.forEach((x, k) => { __tp.disp[k] = x; }); __tp.rr(); __tp.place(); return { ten: S.seats[B].name, B }; }, ai);

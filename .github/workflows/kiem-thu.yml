@@ -1,6 +1,7 @@
 # NHÁNH TẠM: chỉ chạy bài thử bảng Trao đổi của Cờ Tỷ Phú cho nhanh. Không gộp vào main.
 name: thử tạm trao đổi
 on: { push: { branches: [thu-trao-doi-tam] } }
+concurrency: { group: trao-doi-tam, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   thu:
@@ -27,6 +28,9 @@ jobs:
         run: |
           node lib/chuan-bi.js
           npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test co-ty-phu-trao-doi --workers=2 ${{ matrix.may == 'iphone' && '--project=iphone --project=ipad' || '--project=android --project=may-tinh --project=firefox' }}"
+      - if: always()
+        working-directory: tests/bao-cao/anh-trao-doi
+        run: for f in *.jpg; do echo "ANH|$f|$(base64 -w0 "$f")"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'trao-doi-${{ matrix.may }}', path: "tests/bao-cao\ntests/ket-qua", retention-days: 5 }
