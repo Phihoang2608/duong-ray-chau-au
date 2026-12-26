@@ -5,7 +5,7 @@ const GBUI=(()=>{
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} }, cue=n=>{ try{ if(SFX.cue) SFX.cue(n); }catch(e){} };
   const sig=(n,v)=>{ try{ return !!(SFX.sig&&SFX.sig(n,{vol:v})); }catch(e){ return false; } }, sau=(f,ms)=>setTimeout(f,ms);
   const noFx=()=>{ try{ if(typeof FXMODE!=='undefined'&&FXMODE==='off') return true; }catch(e){} return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches); };
-  const V='?v=4', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
+  const V='?v=5', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
 
   /* ô vừa tạo điểm trong lúc lát nền: cả dải ngang và dải dọc của viên mới */
   function sang(S,i){ const e=S.ev, g=S.step==='tile'&&e&&e.t==='tile'&&e.g[i]; const on=new Set(); if(!g) return on; const w=S.P[i].wall, r=e.r, k=g.k; on.add(r*5+k); [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr,dk])=>{ for(let a=r+dr,b=k+dk;a>=0&&a<5&&b>=0&&b<5&&w[a*5+b];a+=dr,b+=dk) on.add(a*5+b); }); return on; }
