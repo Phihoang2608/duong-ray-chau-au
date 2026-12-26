@@ -54,9 +54,9 @@
 <script src="../../core/table.js?v=20261224room"></script>
 <script src="game.js?v=3"></script>
 <script src="setup.js?v=3"></script>
-<script src="ui.js?v=42"></script>
+<script src="ui.js?v=43"></script>
 <script>
-Table.init({ rulesUrl:'luat.html', teaser:null, teaserPoster:'assets/cover.jpg?v=1', diceOrder:true, id:'thuyen-truong', prefix:'tt', title:'Hải Tặc Săn Vàng', tagline:'Lật thẻ, xếp cột, gom xu và Bản Đồ Kho Báu',
+Table.init({ noFit:true /* bảng tự co theo màn hình trong ui.js: khung chung không thu nhỏ thêm lần nữa */, rulesUrl:'luat.html', teaser:null, teaserPoster:'assets/cover.jpg?v=1', diceOrder:true, id:'thuyen-truong', prefix:'tt', title:'Hải Tặc Săn Vàng', tagline:'Lật thẻ, xếp cột, gom xu và Bản Đồ Kho Báu',
   minPlayers:2, maxPlayers:5, botOptions:[1,2,3,4], defaultBots:1, turnLimit:75, botDelay:900, difficulty:true,
   newGame:TT.newGame, apply:TT.apply, tick:TT.tick, whoActs:TT.whoActs, botAction:TT.botAction, timeoutAction:TT.timeoutAction,
   setup:TTSET, render:TTUI.render, tickView:TTUI.tickView,

@@ -1,6 +1,6 @@
 /* 26/12/2026: bàn đông người ở sáu game bài, lá bài và nhãn điểm của người này đè lên người kia.
    Dựng TÌNH HUỐNG CHẬT NHẤT (đủ người, đủ lá, ai cũng có nhãn và phỉnh cược) rồi soi ở mọi cỡ màn hình: không chữ nào bị che, không bài nào đè bài người khác. */
-import { test, expect, settle, scanStable, tick, prep, startGame, Broker, PC, PHONE, LONG, autopilot } from '../lib/fixtures.mjs';
+import { test, expect, settle, scanStable, tick, prep, startGame, Broker, PC, PHONE, LONG, autopilot, dungYen } from '../lib/fixtures.mjs';
 const SHOT = process.env.SHOTS;
 /* mỗi tình huống: sửa bản sao của ván đang chạy rồi vẽ lại bằng đúng hàm vẽ của game */
 const CASES = {
@@ -40,7 +40,7 @@ for (const id in CASES) for (const [dev, sizes, opt] of [['may-tinh', PC, {}], [
           await page.waitForTimeout(30); await page.clock.runFor(40);
           if (await page.locator('.ov-tbl[data-thu]').count()) break; expect(lan, 'dựng được tình huống').toBeLessThan(7);
         }
-        await page.waitForTimeout(800); /* chờ thật cho lá bài bay vào xong */
+        await page.waitForTimeout(500); await dungYen(page); /* chờ lá bài bay vào xong */
         const x = (await scanStable(page)).filter(s => !/^cuon-/.test(s)); /* đo khung thật: thẻ tên, bài, nhãn, phỉnh của mỗi ghế không được chạm ghế khác hay dòng chữ giữa bàn */
         x.push(...await page.evaluate(CHAM));
         if (x.length) found[`${w}x${h} ${ten}`] = x;
@@ -54,7 +54,7 @@ for (const id in CASES) test(`${id} – xoay máy giữa ván không đè nhau`,
   test.slow(); const found = {}; const ctx = await browser.newContext({ isMobile: true, hasTouch: true, deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL });
   await prep(ctx, { name: LONG, broker: new Broker(), seed: 20261225 }); const page = await ctx.newPage(); await page.clock.install({ time: new Date('2026-12-25T10:00:00+07:00') });
   await startGame(page, id, 'max', { freeze: true }); await autopilot(page, id); await settle(page, 200);
-  for (let i = 0; i < 6; i++) { await page.clock.runFor(4000); const dung = i % 2; await page.setViewportSize(dung ? { width: 390, height: 844 } : { width: 844, height: 390 }); await page.waitForTimeout(200); await page.clock.runFor(400); await page.waitForTimeout(700);
+  for (let i = 0; i < 6; i++) { await page.clock.runFor(4000); const dung = i % 2; await page.setViewportSize(dung ? { width: 390, height: 844 } : { width: 844, height: 390 }); await page.waitForTimeout(200); await page.clock.runFor(400); await page.waitForTimeout(500); await dungYen(page);
     const x = await page.evaluate(CHAM); if (x.length) found[`lần ${i + 1} ${dung ? 'dọc' : 'ngang'}`] = x; }
   await ctx.close(); expect(found).toEqual({});
 });

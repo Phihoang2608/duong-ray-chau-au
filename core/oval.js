@@ -401,6 +401,7 @@ const Oval = (()=>{
   if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} try{ chiaPhia(); ngang(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
     /* xoay máy, thanh trên đổi chiều cao, thanh địa chỉ thu vào: bàn đổi cỡ mà không có gì được vẽ lại, nên phải tự theo dõi cỡ bàn để xếp lại */
     let RO=null, cho=0; const kenh=typeof MessageChannel!=='undefined'?new MessageChannel():null; if(kenh) kenh.port1.onmessage=()=>{ cho=0; run(); };
+    if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',()=>{ if(NG.has(cur)) run(); });   // phông chữ tải xong muộn làm thẻ tên rộng ra
     const theoCo=ds=>{ if(!kenh||typeof ResizeObserver==='undefined') return; if(!RO) RO=new ResizeObserver(es=>{ let doi=false; es.forEach(e=>{ const k=e.target.clientWidth+'x'+e.target.clientHeight; if(e.target._co&&e.target._co!==k) doi=true; e.target._co=k; }); if(doi&&!cho){ cho=1; kenh.port2.postMessage(0); } }); RO.disconnect(); ds.forEach(t=>RO.observe(t)); };
     const start=()=>{ new MutationObserver(()=>{ chiaPhia(); giu();
       /* sáu game trong NG: bàn vừa vẽ mới thì xếp NGAY trước khi trình duyệt kịp hiện ra, không đợi khung hình sau, để không chớp cảnh bài đè nhau */

@@ -112,7 +112,10 @@ const TTUI=(()=>{
     root.style.setProperty('--o',o+'px'); root.style.setProperty('--r',Math.floor(doc?Math.min(rongToi,o*1.45):o)+'px');   // máy thấp: ô rộng hơn cao cho dễ chạm
     if(!doc){ const t=sd.getBoundingClientRect().top+scrollY; sd.style.maxHeight=Math.max(180,Math.floor(H-t-8))+'px'; } else sd.style.maxHeight='';
   }
-  if(typeof addEventListener!=='undefined'){ const lai=()=>{ if(S0&&api&&root) render(S0,api.me(),api); }; addEventListener('resize',lai); if(window.visualViewport) visualViewport.addEventListener('resize',vua); }
+  if(typeof addEventListener!=='undefined'){ const lai=()=>{ if(S0&&api&&root) render(S0,api.me(),api); }; addEventListener('resize',lai); if(window.visualViewport) visualViewport.addEventListener('resize',vua);
+    /* thanh trên đổi chiều cao hoặc phông chữ tải xong muộn: chỗ trống đổi theo, đo lại */
+    if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',vua);
+    if(typeof ResizeObserver!=='undefined'){ let c=''; const ro=new ResizeObserver(()=>{ const t=document.querySelector('.tb-top'), k=t?t.offsetHeight+'':''; if(k!==c){ c=k; const m=new MessageChannel(); m.port1.onmessage=vua; m.port2.postMessage(0); } }); const xem=()=>{ const t=document.querySelector('.tb-top'); if(t) ro.observe(t); else setTimeout(xem,400); }; if(document.body) xem(); else addEventListener('DOMContentLoaded',xem); } }
   function render(S,ME,a){
     api=a; S0=S; window.__TS=S;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="tt" id="tt"></div>'; root=$('#tt'); root.addEventListener('click',onClick); lastEv=S.evN||0; }
