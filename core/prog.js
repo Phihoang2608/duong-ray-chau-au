@@ -427,7 +427,8 @@
   function open(html,lock){ ov.querySelector('.bx').innerHTML=(lock?'':'<button class="x" data-x>×</button>')+html; ov.dataset.lock=lock?'1':''; ov.classList.add('open'); const x=ov.querySelector('[data-x]'); if(x) x.onclick=close; return ov.querySelector('.bx'); }
   function close(){ ov.classList.remove('open'); const q=queue.shift(); if(q) setTimeout(q,250); }
   const queue=[]; const later=f=>{ if(ov.classList.contains('open')) queue.push(f); else f(); };
-  function fly(txt,el){ const f=document.createElement('div'); f.className='pj-fly'; f.textContent=txt;
+  const chuSao=s=>window.PBG_SAO&&PBG_SAO.chu?PBG_SAO.chu(s):esc(s);
+  function fly(txt,el){ const f=document.createElement('div'); f.className='pj-fly'; f.innerHTML=chuSao(txt);
     if(el){ const r=el.getBoundingClientRect(); f.style.left=(r.left+r.width/2-40)+'px'; f.style.top=(r.top-10)+'px'; }
     else f.style.visibility='hidden';   /* không có nút gốc: đặt ở phía trên, tránh đè chữ trong hộp thoại giữa màn hình */
     document.body.appendChild(f);
@@ -767,7 +768,7 @@
     if(NOW()-pg.seen<LEAVE_MS) return;                                   // còn trong 5 phút: vẫn được quay lại
     g.pg=null; if((pg.seen-pg.s)<MIN_MINS*60e3){ save(); return; }       // ván dưới 3 phút không tính
     g.ws=0; const R=rankGame(false,true,{game:pg.game,n:Math.max(2,pg.n||2)}); save(); refresh();
-    if(!R.skip) later(()=>{ P.toast&&P.toast('Bạn đã rời một ván online quá 5 phút nên ván đó tính là thua'+(R.delta<0?' (−1 sao)':'')+'.'); }); }
+    if(!R.skip) later(()=>{ P.toast&&P.toast('Bạn đã rời một ván online quá 5 phút nên ván đó tính là thua'+(R.delta<0?' ('+chuSao('−1 sao')+')':'')+'.'); }); }
   setInterval(()=>{ try{ if(liveAt&&Date.now()-liveAt<9e4&&Date.now()-liveSave>6e4){ const g=G(); if(g.pg){ g.pg.seen=NOW(); liveSave=Date.now(); save(); } } }catch(e){} },3e4);
 
   function markDay(){ const g=G(), t=today(); g.days=g.days||[]; if(g.days[g.days.length-1]!==t){ g.days.push(t); while(g.days.length>62) g.days.shift(); save(); } }
