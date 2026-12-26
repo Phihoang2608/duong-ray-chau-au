@@ -48,8 +48,8 @@ test('PP5 chế độ nhẹ vẫn cho ăn và vuốt được; tắt công tắc
 
 test('PP6 mọi nút trong phòng nằm gọn trong màn hình, không đè nhau, Pet không bị khay che', async ({ page }, info) => {
   test.skip(info.project.name === 'firefox'); test.setTimeout(150_000); await vao(page, 'Phong Sau'); await vaoPhong(page);
-  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [667, 375], [768, 1024], [1366, 600], [1600, 900]]) { await page.setViewportSize({ width: w, height: h }); await ngu(500);
-    const r = await page.evaluate(() => { const sai = [], hop = e => e.getBoundingClientRect(), khay = hop(document.querySelector('.pp-khay')), tren = hop(document.querySelector('.pp-tren')), pet = hop(document.querySelector('.pp-pet'));
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [667, 375], [768, 1024], [1366, 600], [1600, 900]]) { await page.setViewportSize({ width: w, height: h }); await ngu(500);
+    const r = await page.evaluate(() => { const sai = innerWidth > document.documentElement.clientWidth + 1 ? ['trang bị kéo rộng ' + innerWidth] : [], hop = e => e.getBoundingClientRect(), khay = hop(document.querySelector('.pp-khay')), tren = hop(document.querySelector('.pp-tren')), pet = hop(document.querySelector('.pp-pet'));
       for (const b of document.querySelectorAll('.pp-khay button:not([hidden]),.pp-lui')) { const q = hop(b), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1) sai.push('tràn ' + b.className + b.textContent.slice(0, 12)); else if (!t || !b.contains(t)) sai.push('bị che ' + b.className + b.textContent.slice(0, 12)); }
       const de = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 24 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 12; if (de(khay, tren)) sai.push('khay đè thanh trên'); if (de(khay, pet)) sai.push('khay đè Pet'); if (pet.height < 88) sai.push('Pet quá bé ' + pet.height); return sai; }); expect(r, `${w}x${h}`).toEqual([]); }
 });
