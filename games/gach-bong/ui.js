@@ -173,7 +173,8 @@ const GBUI=(()=>{
       const m={t:'take',s:sel.s,c:sel.c,r}; gui=Date.now(); if(api.act(m)===false) gui=null; const N=window.__GS; if(N===S&&gui) re(); return; }
     if(sel&&(q('.gb-mk')||ev.target===root)){ sel=null; re(); } }
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&root&&api&&(pop||sel)){ pop=null; sel=null; render(window.__GS,api.me(),api); } });
-  let rt=0; const again=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(root&&api&&window.__GS&&document.body.classList.contains('ingame')) render(window.__GS,api.me(),api); },90); };
+  /* đổi cỡ, xoay, toàn màn hình: xếp lại ngay trong khung hình đó (không để lộ bàn cỡ cũ), rồi soát lại một lần khi thanh trên và thanh địa chỉ đã đứng yên */
+  let rt=0, rf=0; const xep=()=>{ rf=0; if(root&&api&&window.__GS&&document.body.classList.contains('ingame')) render(window.__GS,api.me(),api); }, again=()=>{ if(!rf) rf=requestAnimationFrame(xep); clearTimeout(rt); rt=setTimeout(xep,160); };
   addEventListener('resize',again); addEventListener('orientationchange',again); addEventListener('fullscreenchange',again); if(window.visualViewport) visualViewport.addEventListener('resize',again);
   return {render,tickView(){},_tinh:tinh};
 })();
