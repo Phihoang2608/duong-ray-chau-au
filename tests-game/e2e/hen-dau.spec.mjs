@@ -18,7 +18,7 @@ const test = base.extend({
       page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) broker.drop(page); });
       return { ctx, page, errors, uid, ten: name }; };
     const A = await mk('Phi', 'u_phi0001'), B = await mk('Lương', 'u_luong02'), C = await mk('Tùng', 'u_tung003');
-    await use({ A, B, C }); for (const x of [A, B, C]) await x.ctx.close(); }
+    const them = []; await use({ A, B, C, may: async (n, u) => { const x = await mk(n, u); them.push(x); return x; } }); for (const x of [A, B, C, ...them]) await x.ctx.close(); }
 });
 const st = p => p.evaluate(() => window.__ap?.S ? { v: __ap.S.v, me: __ap.ME, n: __ap.S.seats.length, over: __ap.S.phase === 'over' } : null).catch(() => null);
 /* X mở phòng game id, Y vào, bắt đầu ván */
@@ -92,6 +92,9 @@ test('bản cũ và tab khác: chưa có cờ đang chơi thì chỉ hẹn; tab 
   expect(await A.page.evaluate(() => [{ game: 'Cờ Tỷ Phú · phòng AB12' }, { game: 'Cờ Tỷ Phú · đang xem', wt: 1 }, { game: 'Cờ Tỷ Phú' }, { game: 'Cờ Tỷ Phú · phòng AB12', pl: 0 }, { game: 'Cờ Tỷ Phú · phòng AB12', pl: 1 }, { game: 'Cờ Tỷ Phú · phòng AB12', pl: 2 }].map(o => PBG.dangChoi(o)))).toEqual([true, false, false, false, false, true]);
   await vaoVan(B, C, 'da-quy'); const hai = await B.ctx.newPage(); await hai.goto('/'); await hai.waitForFunction(() => window.PBG && PBG.user, null, { timeout: 20000 }); expect(await hai.evaluate(() => PBG.dangVan())).toBe(2);
   await expect.poll(() => A.page.evaluate(u => { const o = Object.values(PBG.online).find(x => x.uid === u); return o && o.pl; }, B.uid), { timeout: 15000 }).toBe(2);
+  /* cùng tài khoản mở thêm web ở MÁY khác (không chung bộ nhớ): dòng online vẫn phải là "đang chơi" */
+  const may2 = await ba.may('Lương', B.uid); await may2.page.goto('/'); await expect.poll(() => may2.page.evaluate(() => window.PBG && PBG.user && PBG.dangVan()).catch(() => 0), { timeout: 20000 }).toBe(2); await may2.page.evaluate(() => PBG.setGame('Sảnh')); await A.page.waitForTimeout(1500);
+  expect(await A.page.evaluate(u => PBG.dangChoi(Object.values(PBG.online).find(x => x.uid === u)), B.uid)).toBe(true); khongLoi(A, B, C, may2);
 });
 
 for (const id of ['duong-ray-chau-au', 'duong-ray-bac-my']) test(`${id}: báo đúng đang chơi với người, với máy, hết ván`, async ({ ba }) => {

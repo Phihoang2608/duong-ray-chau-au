@@ -699,7 +699,10 @@
     if(n>P.vanCong) vanHa(); else if(n<P.vanCong) vT=setTimeout(vanHa,2500); };
   /* ván của tài khoản này ở tab khác (tab đó còn sống thì cứ 20 giây ghi một lần) */
   const vanKhac=()=>{ const m=vanDoc(); return m.n&&!m.dong&&m.tab!==VTAB&&m.ai===P.myId&&Date.now()-m.t<90000?m:null; };
-  P.vanTT=()=>{ const k=vanKhac(); return k&&k.n>P.vanCong?{n:k.n,title:k.title,id:k.id,khac:1}:{n:P.vanCong,title:P.gameTitle,id:P.gameId}; };
+  /* ván của tài khoản này ở MÁY khác (chơi trên điện thoại, máy tính vẫn mở trang chủ): hai máy cùng ghi một dòng online, máy rảnh không được xoá chữ "đang chơi" của máy kia */
+  let vanMay=null, vanNhac=0;
+  const vanNghe=o=>{ if(!o||!o.tb||o.tb===VTAB||o.kh) return; if(o.pl) vanMay={n:o.pl,title:o.game,id:o.gid,tab:o.tb,t:Date.now()}; else { if(vanMay&&vanMay.tab===o.tb) vanMay=null; if(P.vanCong===2&&Date.now()-vanNhac>3000){ vanNhac=Date.now(); setTimeout(publish,200); } } };
+  P.vanTT=()=>{ const k=vanKhac()||(vanMay&&Date.now()-vanMay.t<130000?vanMay:null); return k&&k.n>P.vanCong?{n:k.n,title:k.title,id:k.id,khac:1}:{n:P.vanCong,title:P.gameTitle,id:P.gameId}; };
   P.dangVan=()=>P.vanTT().n;
   /* người o (trong danh sách online) có đang chơi với người thật không. Máy họ còn bản cũ, chưa có pl: đang ở trong phòng thì coi như đang chơi cho chắc */
   P.dangChoi=o=>!!o&&(o.pl===2||(o.pl===undefined&&!o.wt&&/· phòng /.test(o.game||'')));
@@ -711,7 +714,7 @@
     const w=S.winner; if(!luot&&w!=null&&w!==false&&w!==-1&&(typeof w!=='number'||w>=0)) return 0;
     return o.mode!=='local'&&(S.seats||[]).some((p,i)=>i!==o.ME&&p&&!p.bot)?2:1; }
   function presence(){ const V=P.vanTT(); const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:V.title||null,gid:V.id||null,pl:V.n,xm:P.xemMa||undefined,wt:/· đang xem$/.test(V.title||'')?1:undefined,ts:Date.now()}); }
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:V.title||null,gid:V.id||null,pl:V.n,kh:V.khac,tb:VTAB,xm:P.xemMa||undefined,wt:/· đang xem$/.test(V.title||'')?1:undefined,ts:Date.now()}); }
   /* ván đang chơi mà người chơi cho xem (core/xem.js đặt mã): hiện chữ Xem ngay cạnh tên game */
   P.setXem=ma=>{ if((P.xemMa||null)===(ma||null)) return; P.xemMa=ma||null; publish(); };
   const xemA=o=>o&&o.game&&/^[A-Z0-9]{4,6}$/.test(o.xm||'')&&/^[a-z0-9-]{2,30}$/.test(o.gid||'')&&o.id!==P.myId?` · <a class="pbg-xemv" href="${BASE}../games/${o.gid}/#s-${o.xm}">Xem</a>`:'';
@@ -735,6 +738,7 @@
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
     if(t.startsWith(TP+'on/')){ const id=t.slice((TP+'on/').length); if(id===P.myId) P._echo=Date.now(); if(!m){ if(P.online[id]){ delete P.online[id]; fab(); drawDr(); } return; }
       let o; try{ o=JSON.parse(m); }catch(e){ return; } if(Date.now()-o.ts>200000) return;
+      if(id===P.myId) vanNghe(o);
       // cùng một tài khoản mở nhiều tab: chỉ giữ 1 dòng
       if(o.uid) for(const k in P.online) if(k!==id&&P.online[k].uid===o.uid&&P.online[k].ts<o.ts) delete P.online[k];
       const isNew=!P.online[id]; P.online[id]=o; rememberSeen(o);
