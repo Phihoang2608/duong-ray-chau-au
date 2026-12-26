@@ -8,7 +8,7 @@
 (function () {
   const P = window.PBG, D = window.PETDATA; if (!P || !D || P.pet) return;
   const BASE = (document.currentScript && document.currentScript.src || 'core/').replace(/[^/]*$/, ''), ROOT = BASE.replace(/core\/$/, '');
-  const V = '12', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
+  const V = '13', EXP = D.EXP, LOAI = D.LOAI, SP = Object.keys(LOAI);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   const toast = (t, ms) => P.toast && P.toast(t, ms || 3200);
@@ -103,8 +103,7 @@
     const on = !!v.online, tran = on ? EXP.tranNguoiNgay : EXP.tranMayNgay, b = o(s, 'bd'), goc = v.win ? (on ? EXP.thangNguoi : EXP.thangMay) : EXP.choiXong;
     const e = Math.max(0, Math.min(goc, tran - demNgay(b, on ? 'o' : 'm'))), th = e ? Math.min(expCho(), EXP.choMoiVan) : 0, c0 = cap(sp);
     if (e) { congNgay(b, on ? 'o' : 'm', e); if (!daChon()) cong(s, 'ci', e); /* chưa chọn Pet: để dành, không mất */ else { if (th) cong(s, 'co', th); cong(o(s, 'x'), sp, e + th); } }
-    luu(); if (!daChon()) { setTimeout(() => toast('Chọn một Pet ở trang chủ để nhận ' + e + ' EXP vừa rồi.'), 3600); return 0; } if (v.win) hv('vui'); else hv('buon');
-    const c1 = cap(sp), T = tenPet(sp);
+    luu(); if (!daChon()) { setTimeout(() => toast('Chọn một Pet ở trang chủ để nhận ' + e + ' EXP vừa rồi.'), 3600); return 0; } const c1 = cap(sp), T = tenPet(sp), kq = c1 > c0 ? 'lencap' : v.win ? 'mung' : 'buon'; hv(kq, 5000); ls.set('pbg-pet-kq', Date.now() + '|' + kq);
     setTimeout(() => toast(!e ? T + ' đã đủ EXP ' + (on ? '' : 'với máy ') + 'hôm nay.' : duocTien(sp) && c1 > c0 ? T + ' đủ cấp tiến hóa rồi! Mở Pet để tiến hóa.' : c1 > c0 ? T + ' lên cấp ' + c1 + '!' : T + ' +' + (e + th) + ' EXP'), 3600);
     return e + th;
   }
@@ -129,14 +128,14 @@
     else note = them(it || w.it);
     dangQ = bang() ? Date.now() + 5200 : 0; luu(1); return { i, note, it };
   }
-  function choAn(id) { const s = S(), i = D.ITEMS[id]; if (!i || !doAn(id)) return; if (demNgay(s, 'fd') >= EXP.anMoiNgay) return toast('Hôm nay Pet ăn đủ rồi, mai cho ăn tiếp nhé!');
-    cong(o(s, 'fo'), id, 1); congNgay(s, 'fd', 1); cong(s, 'ci', i.exp); luu(); hv('vui'); toast('Ngon quá! Ván kế tiếp được thêm ' + i.exp + ' EXP.'); }
+  function choAn(id, im) { const s = S(), i = D.ITEMS[id]; if (!i || !doAn(id)) return false; if (demNgay(s, 'fd') >= EXP.anMoiNgay) { toast('Hôm nay Pet ăn đủ rồi, mai cho ăn tiếp nhé!'); return false; }
+    cong(o(s, 'fo'), id, 1); congNgay(s, 'fd', 1); cong(s, 'ci', i.exp); daCham(); luu(); if (im) return true; hv('an'); nenMat(); toast('Ngon quá! Ván kế tiếp được thêm ' + i.exp + ' EXP.'); }
   const sachTen = v => String(v || '').normalize('NFC').replace(/[<>|\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   function datTen(sp, v) { v = sachTen(v); dat(o(S(), 's', 'n'), sp, LOAI[sp].ten.includes(v) ? '' : v); luu(); }
   function chonPet(sp) { if (!LOAI[sp] || sp === lay(cd(), 'a', '')) return false; if (!duocDoi()) { toast(tenPet() + ' phải đạt cấp ' + D.CAP_DOI + ' mới đổi được Pet.'); return false; }
     dat(o(S(), 's'), 'a', sp); xemSp = ''; luu(); hinhLai(); datSau(); return true; }
   function macDo(id) { const i = D.ITEMS[id], sp = chon(); if (!i || !coDo(id)) return; if (!hopLoai(id, sp)) return toast(i.n + ' hợp với ' + hopVoi(id) + '.');
-    const e = o(S(), 's', 'e', sp); dat(e, i.k, mac(sp, i.k) === id ? '' : id); luu(); hinhLai(); hv('vui'); }
+    const e = o(S(), 's', 'e', sp); dat(e, i.k, mac(sp, i.k) === id ? '' : id); luu(); hinhLai(); if (mac(sp, i.k) === id) hv('metit'); }
 
   /* ================= HÌNH ================= */
   const nap = {}; const js = f => nap[f] = nap[f] || new Promise((ok, no) => { const e = document.createElement('script'); e.src = BASE + f + '?v=' + V; e.onload = ok; e.onerror = () => { delete nap[f]; e.remove(); no(); }; document.head.appendChild(e); });
@@ -149,11 +148,29 @@
     const l = ++luotVe, sp = c.lon && xemSp || chon(), H = window.PETHINH; if (CHO && CHO.el !== c.el && CHO.el.isConnected) CHO.el.innerHTML = anhPet(); CHO = c;
     if (H) H.thao(); if (!daChon() && !(c.lon && xemSp)) { c.el.innerHTML = nhom(); return; } c.el.innerHTML = anhNho(sp);
     try {
-      await js('pet-hinh.js'); if (l !== luotVe) return; PETHINH.nhe(NHE()); PETHINH.khiCham = mayCham; if (await PETHINH.dat({ sp, gd: dang(sp), mac: doLop(sp) }) && l === luotVe) { c.el.innerHTML = ''; PETHINH.gan(c.el, { lon: c.lon, lat: c.lat }); }
-    } catch (e) { }
+      await js('pet-hinh.js'); if (l !== luotVe) return; PETHINH.nhe(NHE()); PETHINH.khiCham = mayCham; nenMat(); if (await PETHINH.dat({ sp, gd: dang(sp), mac: doLop(sp) }) && l === luotVe) { c.el.innerHTML = ''; PETHINH.gan(c.el, { lon: c.lon, lat: c.lat }); c.xong && c.xong(1); }
+      else if (l === luotVe && c.xong) c.xong(0);
+    } catch (e) { if (l === luotVe && c.xong) c.xong(0); }
   }
   function hinhLai() { if (CHO && CHO.el.isConnected) hinhVao(CHO); }
-  function hv(k) { const sp = chon(); if (NHE()) return; if (window.PETHINH && CHO) PETHINH[k](); }
+  /* k: tên biểu cảm trong core/pet-hinh.js (BC). Chế độ nhẹ vẫn đổi mắt, chỉ không nhảy */
+  function hv(k, ms) { const H = window.PETHINH; if (H && CHO && H.bieuCam) H.bieuCam(k, ms); }
+  /* vẻ mặt giữ lâu theo cách chăm: vắng 3 ngày thì dỗi, hôm nay chưa ăn thì đói, khuya thì buồn ngủ */
+  const vangNgay = () => { const g = san() && S().gp; return g ? Math.round((Date.parse(homNay()) - Date.parse(g)) / 864e5) : 0; };
+  const gio = () => vn().getUTCHours(), khuya = () => gio() >= 22 || gio() < 5;
+  const tamTrang = () => !san() || !daChon() ? '' : vangNgay() >= 3 ? 'gian' : !demNgay(S(), 'fd') ? 'doi' : khuya() ? 'buonngu' : '';
+  const nenMat = () => { const H = window.PETHINH; if (H && H.nen) H.nen(CHO && CHO.nen != null ? CHO.nen : xemSp ? '' : tamTrang()); };
+  /* thanh Vui vẻ: ăn, được vuốt ve và chơi game trong ngày */
+  const doVui = () => { const b = S().bd, choi = demNgay(b, 'o') + demNgay(b, 'm') > 0; return Math.min(100, 10 + demNgay(S(), 'fd') * 10 + Math.min(3, demNgay(S(), 'vv')) * 8 + (choi ? 16 : 0)); };
+  /* đã chăm hôm nay: ghi một ô ngày, chỉ tăng nên gộp hai máy vẫn đúng */
+  function daCham() { const s = S(); if ((s.gp || '') < homNay()) { s.gp = homNay(); return true; } return false; }
+  function vuot() { if (!san() || !daChon()) return; const s = S(), m = daCham(); if (demNgay(s, 'vv') < 3) { congNgay(s, 'vv', 1); luu(); } else if (m) luu(); }
+  /* mỗi ngày một bánh quy miễn phí */
+  const banhFree = () => san() && daChon() && (S().bq || '') < homNay();
+  function nhanBanh() { if (!banhFree()) return false; const s = S(); s.bq = homNay(); cong(o(s, 'fi'), 'f-banh-quy', 1); luu(); return true; }
+  /* mua đồ ăn ngay trong phòng: cùng giá, cùng ví xu với Shop */
+  function muaAn(id) { const i = D.ITEMS[id], gia = D.giaShop(id); if (!san() || !i || i.k !== 'food' || !gia) return false; const x = P.prog.G().xu || 0; if (x < gia) { toast('Chưa đủ xu: cần ' + gia + ', bạn có ' + x + '. Chơi game và nhận quà hằng ngày để có thêm nhé!'); return false; }
+    P.prog.wallet(-gia, 'Mua: ' + i.n); cong(o(S(), 'fi'), id, 1); luu(1); try { P.prog.refresh(); } catch (e) { } return true; }
 
   /* ================= GIAO DIỆN ================= */
   const CSS = `
@@ -211,38 +228,42 @@
   let the = null, kieu = '';
   function veThe() { const h = document.getElementById('petRow'); if (!h) return; const moi = san() && !daChon(), k = an() ? 'an' : moi ? 'moi' : 'mo'; h.classList.toggle('thu', an());
     if (k !== kieu) { kieu = k; the = h;
-      if (an()) { h.innerHTML = '<div class="pet-thu"><span>Pet đang ẩn</span><button type="button" class="pet-b p2" data-pt="hien">Hiện Pet</button></div>'; if (CHO && !CHO.game && !bang()) { window.PETHINH && PETHINH.thao(); CHO = null; } }
-      else { h.innerHTML = `<div class="pet-the"><button type="button" class="pet-san" data-pt="menu" aria-label="Mở bảng Pet"></button><div class="pet-tt"><div class="n1"><b></b><span class="c"></span></div><div class="pet-bar"><i></i></div><p></p></div>
-        <div class="pet-nut"><button type="button" class="pet-b" data-pt="menu">${moi ? 'Chọn Pet' : 'Mở Pet'}<em class="pet-em" hidden></em></button>${moi ? '' : '<button type="button" class="pet-b p2" data-pt="quay" aria-label="Vòng quay"><span class="dai">Vòng quay</span><span class="ngan">Quay</span></button>'}</div></div>`; xem.observe(h); }
+      if (an()) { h.innerHTML = '<div class="pet-thu"><span>Pet đang ẩn</span><button type="button" class="pet-b p2" data-pt="hien">Hiện Pet</button></div>'; if (CHO && !CHO.game && !ban()) { window.PETHINH && PETHINH.thao(); CHO = null; } }
+      else { h.innerHTML = `<div class="pet-the"><button type="button" class="pet-san" data-pt="phong" aria-label="Vào phòng Pet"></button><div class="pet-tt"><div class="n1"><b></b><span class="c"></span></div><div class="pet-bar"><i></i></div><p></p></div>
+        <div class="pet-nut"><button type="button" class="pet-b" data-pt="phong">${moi ? 'Chọn Pet' : coPhong ? 'Phòng Pet' : 'Mở Pet'}<em class="pet-em" hidden></em></button>${moi ? '' : '<button type="button" class="pet-b p2" data-pt="quay" aria-label="Vòng quay"><span class="dai">Vòng quay</span><span class="ngan">Quay</span></button>'}</div></div>`; xem.observe(h); }
       h.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => b.dataset.pt === 'hien' ? anHien(0) : mo(b.dataset.pt)); }
     if (an()) return; const sp = chon(), q = s => h.querySelector(s); const cho = moi || !san(); q('.n1 b').textContent = moi ? 'Chọn Pet' : cho ? 'Pet của bạn' : tenPet(sp); q('.n1 .c').textContent = cho ? '' : 'Cấp ' + cap(sp); q('.pet-bar').hidden = cho; q('.pet-tt p').hidden = !cho; q('.pet-bar i').style.width = thanhEXP(sp) + '%'; q('.pet-tt p').textContent = moi ? 'Nuôi 1 trong 3 con' : 'Đăng nhập để nuôi';
     const n = moi ? 0 : soViec(), e = q('.pet-em'); e.hidden = !n; e.textContent = n; const s = q('.pet-san'); if (!san() || moi) { if (!s.querySelector('.pet-n3')) { if (CHO && CHO.el === s) { window.PETHINH && PETHINH.thao(); CHO = null; } s.innerHTML = nhom(); } } else if (!s.firstChild) s.innerHTML = anhNho(sp); }
   const soViec = () => san() ? quaCho().length + nvCho().length + (mienPhi() ? 1 : 0) + (duocTien() ? 1 : 0) : 0;
   /* chỉ nạp phần hoạt ảnh khi thẻ thật sự nằm trong màn hình và máy đang rảnh */
-  const xem = new IntersectionObserver(es => { const s = document.querySelector('#petRow .pet-san'); if (!s || bang()) return; if (es[es.length - 1].isIntersecting) { if (!CHO || CHO.el !== s) (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!an() && !bang() && s.isConnected) hinhVao({ el: s }); }, { timeout: 4000 }); else if (window.PETHINH) PETHINH.mo(); } else if (CHO && CHO.el === s && window.PETHINH) PETHINH.dung(); }, { threshold: .15 });
-  function anHien(v) { ls.set('pbg-pet-an', v ? '1' : '0'); dong(); veThe(); datCho(); document.querySelectorAll('.pet-lb').forEach(e => e.hidden = !!v); }
+  const xem = new IntersectionObserver(es => { const s = document.querySelector('#petRow .pet-san'); if (!s || ban()) return; if (es[es.length - 1].isIntersecting) { if (!CHO || CHO.el !== s) (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!an() && !ban() && s.isConnected) hinhVao({ el: s }); }, { timeout: 4000 }); else if (window.PETHINH) PETHINH.mo(); } else if (CHO && CHO.el === s && window.PETHINH) PETHINH.dung(); }, { threshold: .15 });
+  function anHien(v) { ls.set('pbg-pet-an', v ? '1' : '0'); dong(); if (v && window.PETPHONG) PETPHONG.dong(); veThe(); datCho(); document.querySelectorAll('.pet-lb').forEach(e => e.hidden = !!v); }
 
   /* ---------- bảng trợ lý ---------- */
   /* màn chọn Pet: lần đầu, và khi con đang nuôi đã đủ cấp để đổi. Chạm để ngắm, bấm nút dưới mới chốt */
   function veChon(b) { const cu = daChon() ? chon() : '', x = xemSp;
     b.innerHTML = (cu ? '<div class="pet-ve"><button type="button" class="pet-b p2" data-mu="menu">‹ Quay lại</button></div>' : '') + '<div class="pet-lu pet-cn" role="group" aria-label="Chọn Pet">' + SP.map(k => `<button type="button" data-sp="${k}" aria-pressed="${k === x}" ${k === cu ? 'disabled' : ''}><span class="h">${anhNho(k)}</span><span>${LOAI[k].n}</span>${k === cu ? '<small>Đang nuôi</small>' : expCua(k) ? '<small>Cấp ' + cap(k) + '</small>' : ''}</button>`).join('') + `</div><p class="pet-sub">Con bạn chọn phải lên cấp ${D.CAP_DOI} thì mới đổi sang con khác được${cu ? '. ' + esc(tenPet(cu)) + ' vẫn giữ nguyên cấp và đồ' : ''}.</p>${x ? `<div class="pet-h">Đặt tên cho bé</div><input class="pet-in" data-ten="1" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="${LOAI[x].ten[dang(x)]}" value="${esc(tenGo || lay(cd().n, x, ''))}" aria-label="Tên Pet">` : ''}<button type="button" class="pet-b" data-nuoi="1" style="width:100%" ${x ? '' : 'disabled'}>${x ? 'Nuôi ' + LOAI[x].n : 'Chọn một con ở trên'}</button>`;
     b.querySelectorAll('[data-sp]').forEach(e => e.onclick = () => { xemSp = e.dataset.sp; veBang(); hinhLai(); }); const ot = b.querySelector('[data-ten]'); if (ot) { ot.oninput = () => tenGo = ot.value; ot.onkeydown = e => { if (e.key === 'Enter') ot.blur(); }; }
-    b.querySelector('[data-nuoi]').onclick = () => { const k = xemSp, t = tenGo; if (k && chonPet(k)) { if (sachTen(t)) datTen(k, t); tenGo = ''; tab = 'menu'; veBang(true); toast('Từ giờ ' + tenPet() + ' đi cùng bạn!'); } }; }
+    b.querySelector('[data-nuoi]').onclick = () => { const k = xemSp, t = tenGo; if (k && chonPet(k)) { if (sachTen(t)) datTen(k, t); tenGo = ''; if (vaoPhong) { vaoPhong = false; dong(); moPhong(); } else { tab = 'menu'; veBang(true); } toast('Từ giờ ' + tenPet() + ' đi cùng bạn!'); } }; }
   let ov = null, tab = '', truoc = null, focusCu = null; const bang = () => !!ov && !ov.hidden;
+  const coPhong = D.PHONG !== false, phong = () => !!(window.PETPHONG && PETPHONG.mo_()), ban = () => bang() || phong(); let vaoPhong = false;   // bảng hoặc phòng đang mở thì không nơi khác được lấy khung vẽ
   const MUC = [['ngay', 'Nhiệm vụ hôm nay', 'brand/ic/i-check.webp'], ['tuan', 'Nhiệm vụ tuần', 'brand/ic/i-trophy.webp'], ['goiy', 'Gợi ý trò chơi', 'brand/ic/i-game.webp'], ['huongdan', 'Hướng dẫn chơi', 'brand/ic/i-exp.webp'], ['quay', 'Vòng quay may mắn', 'assets/pet/ve.webp'], ['qua', 'Phần thưởng chưa nhận', 'brand/ic/i-chest.webp'], ['do', 'Tủ đồ', 'assets/pet/non-la.webp'], ['pet', 'Thông tin Pet', 'assets/pet/c-r1.webp']];
+  /* phòng Pet: core/pet-phong.js, chỉ tải khi bấm vào. Tải hỏng hoặc tắt công tắc PHONG trong petdata.js thì mở bảng cũ */
+  function moPhong() { if (!coPhong) return mo('menu'); if (an()) anHien(0); vaoPhong = !daChon(); if (vaoPhong) return mo('menu'); js('pet-phong.js').then(() => { if (!san()) return; if (bang()) dong(); PETPHONG.mo(PH); }, () => { toast('Mạng yếu, chưa mở được phòng. Mở tạm bảng Pet nhé.'); mo('menu'); }); }
   function mo(t) {
     if (!P.user || !P.prof) { if (P.authKnown && !P.user) P.openLogin ? P.openLogin() : P.login && P.login(); else toast('Đang tải hồ sơ, đợi mình chút nhé.'); return; }
+    if (t === 'phong') return moPhong();
     if (!ov) { ov = document.createElement('div'); ov.className = 'pet-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Pet');
       ov.innerHTML = '<div class="pet-bx"><div class="pet-dau"><div class="pet-san"></div><div style="min-width:0"><div class="pet-hd"><h2></h2><button type="button" class="pet-but" aria-label="Đổi tên Pet" title="Đổi tên"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div><small class="c"></small><div class="pet-bar"><i></i></div><small class="e"></small></div><button type="button" class="pet-x" aria-label="Đóng">×</button></div><div class="pet-th"></div></div>';
       document.body.appendChild(ov); ov.querySelector('.pet-x').onclick = dong; ov.querySelector('.pet-but').onclick = () => { tab = 'pet'; veBang(true); const i = ov.querySelector('.pet-nd .pet-in'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); i.select(); } }; ov.onclick = e => { if (e.target === ov) dong(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && bang() && !document.querySelector('.wh-win.on')) dong(); }); }
     if (!bang()) { focusCu = document.activeElement; truoc = CHO; ov.hidden = false; hinhVao({ el: ov.querySelector('.pet-san'), lon: 1 }); ov.querySelector('.pet-x').focus({ preventScroll: true }); }
     doiVe(); tab = !daChon() ? 'chon' : t || 'menu'; veBang(true);
   }
-  function dong() { if (!bang() || (window.PETHINH && PETHINH.dangTienHoa())) return; ov.hidden = true; dangQ = 0; xemSp = tenGo = ''; if (document.body.classList.contains('shop-mode') && P.prog.shopLai) P.prog.shopLai(); ov.querySelector('.pet-th').innerHTML = ''; let t = truoc; truoc = null; CHO = null; if (!t || !t.el.isConnected) { const s = daChon() && document.querySelector('#petRow .pet-san'); t = s ? { el: s } : null; /* chọn Pet xong thì thẻ trang chủ đã được dựng lại */ } window.PETHINH && PETHINH.thao(); if (t && t.el.isConnected && !an()) hinhVao(t); datCho(); try { focusCu && focusCu.focus({ preventScroll: true }); } catch (e) { } }
+  function dong() { if (!bang() || (window.PETHINH && PETHINH.dangTienHoa())) return; ov.hidden = true; dangQ = 0; xemSp = tenGo = ''; vaoPhong = false; if (document.body.classList.contains('shop-mode') && P.prog.shopLai) P.prog.shopLai(); ov.querySelector('.pet-th').innerHTML = ''; let t = truoc; truoc = null; CHO = null; if (!t || !t.el.isConnected) { const s = daChon() && document.querySelector('#petRow .pet-san'); t = s ? { el: s } : null; /* chọn Pet xong thì thẻ trang chủ đã được dựng lại */ } window.PETHINH && PETHINH.thao(); if (t && t.el.isConnected && !an()) hinhVao(t); else if (phong()) PETPHONG.dung(); datCho(); if (phong()) PETPHONG.ve(); try { focusCu && focusCu.focus({ preventScroll: true }); } catch (e) { } }
   function veDau() { const sp = chon(), q = s => ov.querySelector(s); if (tab === 'chon') { const x = xemSp; q('h2').textContent = x ? LOAI[x].n : daChon() ? 'Đổi Pet' : 'Chọn Pet của bạn'; q('.c').textContent = x ? LOAI[x].mota[dang(x)] : 'Chọn một con bên dưới để xem.'; q('.pet-dau .pet-bar').hidden = q('.pet-but').hidden = true; q('.e').textContent = ''; return; } q('.pet-dau .pet-bar').hidden = q('.pet-but').hidden = false; q('h2').textContent = tenPet(sp); q('.c').textContent = 'Cấp ' + cap(sp) + ' · ' + LOAI[sp].n; q('.pet-dau .pet-bar i').style.width = thanhEXP(sp) + '%'; q('.e').textContent = chuEXP(sp) + (expCho() ? ' · ' + expCho() + ' EXP chờ' : ''); }
   function veBang(moi) { if (!bang()) return; ov.firstElementChild.className = 'pet-bx t-' + tab; veDau(); const b = ov.querySelector('.pet-th');
     if (tab === 'menu') { const n = { ngay: nv('d').filter(m => m.done && !m.got).length, tuan: nv('w').filter(m => m.done && !m.got).length, quay: luotQuay(), qua: quaCho().length + nvCho().length, pet: duocTien() ? 1 : 0 };
-      b.innerHTML = (duocDoi() ? '<button type="button" class="pet-b p2 pet-doi" data-mu="chon">Đổi sang Pet khác</button>' : '') + '<div class="pet-mn">' + MUC.map(m => `<button type="button" data-mu="${m[0]}">${ic(m[2])}<span>${m[1]}</span>${n[m[0]] ? `<em class="pet-em">${n[m[0]]}</em>` : ''}</button>`).join('') + '</div>'; }
+      b.innerHTML = (duocDoi() ? '<button type="button" class="pet-b p2 pet-doi" data-mu="chon">Đổi sang Pet khác</button>' : '') + (coPhong && !phong() && !trongVan() ? '<button type="button" class="pet-b pet-doi" data-vp="1">Vào phòng Pet</button>' : '') + '<div class="pet-mn">' + MUC.map(m => `<button type="button" data-mu="${m[0]}">${ic(m[2])}<span>${m[1]}</span>${n[m[0]] ? `<em class="pet-em">${n[m[0]]}</em>` : ''}</button>`).join('') + '</div>'; const vp = b.querySelector('[data-vp]'); if (vp) vp.onclick = moPhong; }
     else if (tab === 'chon') veChon(b);
     else if (tab === 'quay' && !moi) return;                                     // vòng quay tự cập nhật, không vẽ lại giữa lúc quay
     else { const y = b.scrollTop; b.innerHTML = `<div class="pet-ve"><button type="button" class="pet-b p2" data-mu="menu">‹ Quay lại</button><h3>${MUC.find(m => m[0] === tab)[1]}</h3></div><div class="pet-nd"></div>`; TRANG[tab](b.querySelector('.pet-nd')); b.scrollTop = moi ? 0 : y; }
@@ -297,12 +318,12 @@ const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySele
 
   /* ---------- trong ván: chỉ đứng ở lề trống hoặc ô game chừa sẵn ---------- */
   let KH = '', ng = null, choCu = '', rf = 0, vanDang = false;
-  function datCho() { if (!KH || !ng) return; const k = document.querySelector(KH), tat = () => { document.body.classList.remove('pet-le'); if (!ng.hidden) { ng.hidden = true; if (CHO && CHO.game && !bang()) { window.PETHINH && PETHINH.thao(); CHO = null; } } };
+  function datCho() { if (!KH || !ng) return; const k = document.querySelector(KH), tat = () => { document.body.classList.remove('pet-le'); if (!ng.hidden) { ng.hidden = true; if (CHO && CHO.game && !ban()) { window.PETHINH && PETHINH.thao(); CHO = null; } } };
     if (!k || !vanDang || !trongVan() || an() || !daChon()) { document.body.classList.toggle('pet-an', an()); return tat(); } document.body.classList.remove('pet-an');
     const r = k.getBoundingClientRect(), le = innerWidth - r.right, ria = le >= 124 && innerHeight >= 480; document.body.classList.toggle('pet-le', ria); let x, y, w, h;
     if (ria) { w = h = Math.round(Math.min(150, le - 14)); x = r.right + (le - w) / 2; y = innerHeight - h - 12; } else { const q = k.querySelector('.tc-o'), z = q && q.getBoundingClientRect(); if (!z || z.width < 20 || z.height < 20) return tat(); x = z.left; y = z.top; w = z.width; h = z.height; }
     const c = [x, y, w, h].map(Math.round); if (c.join() !== choCu) { choCu = c.join(); ['left', 'top', 'width', 'height'].forEach((p, i) => ng.style[p] = c[i] + 'px'); }
-    ng.hidden = false; if (!bang() && (!CHO || !CHO.game)) hinhVao({ el: ng.firstChild, game: 1, lat: 1 }); }
+    ng.hidden = false; if (!ban() && (!CHO || !CHO.game)) hinhVao({ el: ng.firstChild, game: 1, lat: 1 }); }
   const datSau = () => { if (!rf) rf = requestAnimationFrame(() => { rf = 0; datCho(); }); };
   function gan(q) { KH = q.khung; ng = document.createElement('button'); ng.type = 'button'; ng.className = 'pet-ng'; ng.hidden = true; ng.setAttribute('aria-label', 'Mở bảng Pet'); ng.innerHTML = '<div class="pet-san"></div>'; ng.onclick = () => mo('menu'); document.body.appendChild(ng); addEventListener('resize', datSau); window.visualViewport && visualViewport.addEventListener('resize', datSau); }
 
@@ -313,11 +334,20 @@ const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySele
     R.mount = function (box) { const r = cu.apply(this, arguments); try { if (box && !box.querySelector(':scope>.pet-lb')) { const d = document.createElement('div'); d.className = 'pet-lb'; d.hidden = an(); d.innerHTML = '<div class="a"></div><div class="t"></div><button type="button" class="pet-b p2">Mở Pet</button>'; d.querySelector('button').onclick = () => mo('menu'); box.appendChild(d); veLb(); } } catch (e) { } return r; }; R.mount._pet = 1; }
   const veLb = () => document.querySelectorAll('.pet-lb').forEach(d => { const h = anhPet(); if (d._h !== h) { d._h = h; d.querySelector('.a').innerHTML = h; } d.querySelector('.t').textContent = (daChon() ? tenPet() + ': ' : '') + noi(); });
 
-  let tv = 0, dangQ = 0; function ve() { if (tv || Date.now() < dangQ) return; /* vòng quay đang chạy: chưa hiện quà ở chỗ khác */ tv = setTimeout(() => { tv = 0; try { veThe(); veLb(); if (bang() && !(document.activeElement && document.activeElement.matches('.pet-th input'))) veBang(); } catch (e) { console.warn('[pet]', e); } }, 30); }
+  let tv = 0, dangQ = 0; function ve() { if (tv || Date.now() < dangQ) return; /* vòng quay đang chạy: chưa hiện quà ở chỗ khác */ tv = setTimeout(() => { tv = 0; try { veThe(); veLb(); if (!ban()) nenMat(); if (phong()) PETPHONG.ve(); if (bang() && !(document.activeElement && document.activeElement.matches('.pet-th input'))) veBang(); } catch (e) { console.warn('[pet]', e); } }, 30); }
   const API = { S, spins: luotQuay, mien: mienPhi, ve: ve0, quay, data: () => D, ROOT, esc, toast, xong: () => { dangQ = 0; veDau(); hv('vui'); ve(); },
     hist: () => (S().h || []).map(x => { const a = x.split('|'); return { t: parseInt(a[0], 36), s: a[2], it: a[3] || '' }; }),
     /* cho vòng quay: món có trong một ô nhóm, đã có chưa, và mặc ngay món vừa trúng */
     anh: id => D.anhDo(id, chon()), nhomDo: nh => Object.keys(D.ITEMS).filter(id => D.ITEMS[id].k === nh && hopLoai(id, chon())), co: id => D.ITEMS[id].k === 'food' ? doAn(id) > 0 : coDo(id), macNgay: id => { if (mac(chon(), D.ITEMS[id].k) !== id) macDo(id); } };
+
+  /* phần dữ liệu và việc làm mà phòng Pet dùng. Phòng chỉ lo hình và nút, không tự ghi gì */
+  const PH = { D, ROOT, esc, toast, ten: () => tenPet(), cap: () => cap(chon()), exp: () => thanhEXP(chon()), chuEXP: () => chuEXP(chon()), xu: () => P.prog.G().xu || 0, dang: () => ({ soi: 's', rong: 'r', saola: 'l' })[chon()] + (dang(chon()) + 1),
+    doAn, daAn: () => demNgay(S(), 'fd'), doVui, tamTrang, khuya, nhe: NHE, san, soViec: () => ({ quay: luotQuay(), nv: nvCho().length, them: quaCho().length + (duocTien() ? 1 : 0) }),
+    choAn: id => choAn(id, true), muaAn, banhFree, nhanBanh, vuot, bang: () => bang(), moBang: mo,
+    dung(el, xong) { truocPhong = CHO && CHO.el !== el ? CHO : truocPhong; hinhVao({ el, lon: 1, nen: '', xong }); }, nen(k) { if (CHO) CHO.nen = k; nenMat(); },
+    ve() { const t = truocPhong; truocPhong = null; CHO = null; window.PETHINH && PETHINH.thao(); const s = t && t.el.isConnected ? t : daChon() && document.querySelector('#petRow .pet-san') ? { el: document.querySelector('#petRow .pet-san') } : null; if (s && !an()) hinhVao(s); datCho(); ve(); },
+    ketQua() { const x = (ls.get('pbg-pet-kq') || '').split('|'); if (!x[1] || Date.now() - x[0] > 15 * 6e4) return ''; ls.set('pbg-pet-kq', ''); return x[1]; } };
+  let truocPhong = null;
 
   /* Đồ Pet bán trong Shop: chỉ hiện món con đang nuôi dùng được. Xu do core/prog.js trừ, ở đây chỉ trao món và mặc luôn */
   const LOP_SHOP = [['hat', 'Mũ'], ['scarf', 'Đồ đeo cổ'], ['suit', 'Áo choàng'], ['wing', 'Đôi cánh'], ['food', 'Đồ ăn']];
@@ -332,7 +362,7 @@ const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySele
     if (chuan(cur) !== mayChu) luu(); /* bản sao trên máy hoặc dữ liệu cũ có phần máy chủ chưa có */ doiVe(); const c = cho; cho = []; c.forEach(van); hinhLai(); ve(); datSau(); if (document.body.classList.contains('shop-mode') && P.prog.shopLai) P.prog.shopLai(); return true; }
   function khoi() { veThe(); if (/\/games\//.test(location.pathname)) { nutMenu(0); } phongCho(0); const h = setInterval(() => { if (batDau()) { clearInterval(h); } else if (++soLan > 300) clearInterval(h); else if (soLan % 5 === 0) ve(); }, 400); }
   addEventListener('pbg-auth', () => { batDau(); ve(); }); addEventListener('storage', e => { if (e.key === khoa() && san()) { cur = null; S(); ve(); } });
-  P.pet = { open: mo, daChon, shop, ten: () => tenPet(), close: dong, van, gan, dat: datSau, vanDang(v) { if (v !== vanDang) { vanDang = v; datSau(); } }, refresh: ve, spins: luotQuay, _thu: () => ({ sp: chon(), cap: cap(chon()), exp: SP.reduce((a, x) => (a[x] = expCua(x), a), {}), ve: ve0(), mien: mienPhi(), cho: expCho(), ds: S(), dev, goiY, dsGame, them: (id, n) => { them(id, n); luu(); }, quay, nhanCap, chonPet, daChon: daChon(), duocDoi: duocDoi(), nhe: NHE(), san: san() }) };
+  P.pet = { open: mo, daChon, shop, ten: () => tenPet(), close: dong, van, gan, dat: datSau, vanDang(v) { if (v !== vanDang) { vanDang = v; datSau(); } }, refresh: ve, spins: luotQuay, _thu: () => ({ an: demNgay(S(), 'fd'), vv: demNgay(S(), 'vv'), tt: tamTrang(), vui: doVui(), banh: banhFree(), sp: chon(), cap: cap(chon()), exp: SP.reduce((a, x) => (a[x] = expCua(x), a), {}), ve: ve0(), mien: mienPhi(), cho: expCho(), ds: S(), dev, goiY, dsGame, them: (id, n) => { them(id, n); luu(); }, quay, nhanCap, chonPet, daChon: daChon(), duocDoi: duocDoi(), nhe: NHE(), san: san() }) };
   if (window.PET_KHUNG) gan({ khung: window.PET_KHUNG });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoi); else khoi();
   (P.petQ || []).forEach(f => { try { f(P.pet); } catch (e) { } }); P.petQ = { push(f) { f(P.pet); } };
