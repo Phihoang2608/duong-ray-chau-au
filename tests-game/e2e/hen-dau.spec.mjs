@@ -13,7 +13,7 @@ const test = base.extend({
       await prep(ctx, { name, uid, broker }); const page = await ctx.newPage(); const errors = watch(page);
       /* đổi trang là kết nối của trang cũ đứt, máy chủ phát "lời trăng trối" như ngoài đời */
       page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) broker.drop(page); });
-      return { ctx, page, errors, uid }; };
+      return { ctx, page, errors, uid, ten: name }; };
     const A = await mk('Phi', 'u_phi0001'), B = await mk('Lương', 'u_luong02'), C = await mk('Tùng', 'u_tung003');
     await use({ A, B, C }); for (const x of [A, B, C]) await x.ctx.close(); }
 });
@@ -22,7 +22,7 @@ const st = p => p.evaluate(() => window.__ap?.S ? { v: __ap.S.v, me: __ap.ME, n:
 async function vaoVan(X, Y, id, code = 'VAN2') {
   await X.page.goto(`/games/${id}/#mk-${code}`); await X.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(X.page); await autopilot(X.page, id);
   await Y.page.goto(`/games/${id}/#p-${code}`); await Y.page.waitForSelector('#j-go', { timeout: 20000 }); await Y.page.waitForTimeout(400); await dismiss(Y.page); await autopilot(Y.page, id); await Y.page.click('#j-go');
-  await expect(X.page.locator('#tb-box .wr-row')).toHaveCount(2, { timeout: 15000 });
+  await expect(X.page.locator('#tb-box [data-lp=room]')).toContainText(Y.ten, { timeout: 15000 });
   for (let i = 2; i < (meta(id).min || 2); i++) await X.page.evaluate(() => document.querySelector('#tb-box [data-wr=add]').click());
   await X.page.evaluate(() => document.querySelector('#l-start').click());
   for (const p of [X.page, Y.page]) await p.waitForFunction(() => window.__ap && __ap.S && __ap.ME >= 0, null, { timeout: 20000 });
@@ -45,7 +45,7 @@ test('hẹn đấu: không mời được người đang chơi, ván của họ 
   const the = B.page.locator('#pbg-hen'); await expect(the).toContainText('Phi hẹn bạn chơi Đảo Khai Hoang', { timeout: 20000 }); await expect(the).toContainText('Phòng CATA đang mở'); await chup(B.page, '4-luong-choi-xong');
   await expect(A.page.locator('#pbg-toasts .pbg-t', { hasText: 'chơi xong rồi' })).toBeVisible({ timeout: 15000 }); await expect(nut(A, B)).toHaveText('Mời chơi'); await chup(A.page, '5-phi-duoc-bao');
   await the.locator('button', { hasText: 'Vào phòng' }).click(); await B.page.waitForURL(/dao-khai-hoang\/index\.html#p-CATA/, { timeout: 15000 }); await B.page.waitForSelector('#j-go', { timeout: 20000 }); await dismiss(B.page); await B.page.click('#j-go');
-  await A.page.click('.wr-tabs [data-lt=room]'); await expect(A.page.locator('#tb-box .wr-row')).toHaveCount(2, { timeout: 20000 }); await chup(A.page, '6-phi-luong-chung-phong'); khongLoi(A, B, C);
+  await A.page.click('.wr-tabs [data-lt=room]'); await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương', { timeout: 20000 }); await chup(A.page, '6-phi-luong-chung-phong'); khongLoi(A, B, C);
 });
 
 test('lời mời lọt tới người đang chơi (tab cũ, tin online về trễ): tự thành lời hẹn, không có nút rời ván', async ({ ba }) => {
