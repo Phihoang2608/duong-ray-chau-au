@@ -3307,7 +3307,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     var from=audio.volume, steps=Math.max(1,Math.round(ms/50)), i=0;
     fadeT=setInterval(function(){ i++; var v=from+(target-from)*i/steps; audio.volume=Math.max(0,Math.min(1,v));
       if(i>=steps){ clearInterval(fadeT); fadeT=null; } },50); }
-  function play(){ if(!on()) return; mk(); if(!audio.src) cur();
+  function play(){ if(!on()) return; mk(); if(!audio.getAttribute('src')) cur();
     var p=audio.play(); if(p&&p.catch) p.catch(function(){}); started=true; fadeTo(VOL,1400); }
   function nextTrack(){ idx=(idx+1)%order.length; cur(); play(); }
   function stop(){ if(!audio) return; fadeTo(0,450); setTimeout(function(){ try{ audio.pause(); }catch(e){} },500); }
@@ -3316,7 +3316,10 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   /* tạm dừng khi rời tab, chơi lại khi quay về (nếu đang bật) */
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ if(audio) try{ audio.pause(); }catch(e){} }
-    else if(on()&&started&&audio){ var p=audio.play(); if(p&&p.catch) p.catch(function(){}); } });
+    else if(on()&&started&&audio&&audio.getAttribute('src')){ var p=audio.play(); if(p&&p.catch) p.catch(function(){}); } });
+  /* rời trang chủ: nhả hẳn file nhạc đang tải, nếu không Firefox giữ đường tải lại và trang game mở sau quay mãi không xong; bấm Quay lại thì phát tiếp */
+  addEventListener('pagehide', function(){ if(!audio) return; if(fadeT){ clearInterval(fadeT); fadeT=null; } try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(e){} });
+  addEventListener('pageshow', function(e){ if(e.persisted&&started&&on()) play(); });
   /* nút bật/tắt (desktop + mobile) */
   var btns=[document.getElementById('topMusicBtn'), document.getElementById('mbMusicBtn')].filter(Boolean);
   function sync(){ btns.forEach(function(b){ b.classList.toggle('bgm-off', !on());
