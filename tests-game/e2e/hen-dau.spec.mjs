@@ -22,7 +22,7 @@ const test = base.extend({
     const A = await mk('Phi', 'u_phi0001'), B = await mk('Lương', 'u_luong02'), C = await mk('Tùng', 'u_tung003');
     const them = []; await use({ A, B, C, may: async (n, u) => { const x = await mk(n, u); them.push(x); return x; } }); for (const x of [A, B, C, ...them]) await x.ctx.close(); }
 });
-const st = p => p.evaluate(() => window.__ap?.S ? { v: __ap.S.v, me: __ap.ME, n: __ap.S.seats.length, over: __ap.S.phase === 'over' } : null).catch(() => null);
+const st = p => p.evaluate(() => window.__ap?.S ? { v: __ap.S.v, me: __ap.ME, n: __ap.S.seats.length, over: __ap.S.phase === 'over' || __ap.S.over === true } : null).catch(() => null);
 /* X mở phòng game id, Y vào, bắt đầu ván */
 async function vaoVan(X, Y, id, code = 'VAN2') {
   await X.page.goto(`/games/${id}/#mk-${code}`); await X.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(X.page); await autopilot(X.page, id);
