@@ -4,6 +4,14 @@
 (function(){
   if (window.PBG) return;
   const BASE=(document.currentScript&&document.currentScript.src||'').replace(/account\.js.*$/,'');
+  /* File trang trí (CSS) tải hụt thì tự tải lại, ở mọi trang có nạp file này. Không có đoạn này thì trang trơ ra nút trắng tới khi mở lại web */
+  (function(){ let lan=0, hen=0; /* Chrome vẫn để lại một vỏ rỗng cho file tải hụt: đọc nội dung là báo lỗi */ const hong=l=>{ if(!l.sheet) return true; if(new URL(l.href,location.href).origin!==location.origin) return false; try{ return !l.sheet.cssRules.length; }catch(e){ return true; } };
+    const cu=()=>[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>!l._cho&&hong(l));
+    function chua(){ clearTimeout(hen); if(document.readyState!=='complete') return; const ds=cu(); if(!ds.length) return; lan++;
+      ds.forEach(l=>{ const m=document.createElement('link'); m.rel='stylesheet'; const u=new URL(l.href,location.href); u.searchParams.set('lai',lan); m.href=u.href; m._cho=1; m.onload=()=>{ m._cho=0; l.remove(); }; m.onerror=()=>m.remove(); l.after(m); });
+      if(lan<6) hen=setTimeout(chua,1500*lan); }
+    const xem=()=>setTimeout(chua,300); if(document.readyState==='complete') xem(); else addEventListener('load',xem);
+    addEventListener('online',()=>{ lan=0; xem(); }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ lan=0; xem(); } }); })();
   const FBV='10.12.2', CDN='https://www.gstatic.com/firebasejs/'+FBV+'/';
   const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   const TP='phibg/v1/';
@@ -908,7 +916,7 @@
   /* Pet nhận EXP đúng lúc ván kết thúc. Khóa ván giống nhau ở mọi tab, mọi máy của cùng một người nên không cộng hai lần. */
   function petVan(o,k){ try{ const S=o.S; let h=5381; const t=JSON.stringify([o.id,o.code||'m'+Math.round((P.gStart||0)/1000),S.gid||0,(S.seats||[]).map(x=>x&&x.name),k.luot?S.round||S.hand||S.no||Math.round(Date.now()/6e4):[S.winner,S.winners,S.order,Array.isArray(S.log)?[S.log.length,S.log[S.log.length-1]]:0]]); for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0;
     const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
-  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=11'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
+  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=12'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
   if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
   P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }

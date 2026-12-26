@@ -151,3 +151,13 @@ test('P16 vòng quay ra trang phục: đúng loài đang nuôi, không trùng kh
   for (const [l, i] of [['hat', 'h-vuong-mien'], ['scarf', 'k-chuong'], ['suit', 'a-gam'], ['wing', 'c-buom']]) { await cham(page, `[data-ld=${l}]`); await cham(page, `[data-do=${i}]`); await expect(page.locator(`[data-do=${i}]`)).toHaveAttribute('aria-pressed', 'true'); }
   if (await page.evaluate(() => !!window.PETHINH && PETHINH.ok())) await expect.poll(() => page.evaluate(() => JSON.stringify(PETHINH._thu().mac)), { timeout: 15000 }).toBe('{"hat":"vm","scarf":"chuong","suit":"ao-gam","wing":"buom"}'); expect(page.loi).toEqual([]);
 });
+
+test('P17 Shop bán đồ Pet: trừ đúng xu, mặc luôn, không mua trùng, lưu lên máy chủ; hình xu trong vòng quay là hình xu của web', async ({ page }) => {
+  const tk = await C.taoTK('Pet Shop'); await vao(page, tk); await ngu(800); const xu = () => page.evaluate(() => PBG.prog.G().xu), dau = await xu();
+  expect(await page.evaluate(() => PETDATA.WHEEL.filter(w => w.kind === 'xu').map(w => w.img))).toEqual(Array(3).fill('brand/ic/i-coin.webp'));
+  await page.evaluate(() => shopOpen()); await cham(page, '.sp-tabs [data-tab=pet]'); await expect(page.locator('.sp-card')).toHaveCount(26); expect(await page.evaluate(() => [...document.querySelectorAll('.sp-card img')].filter(i => i.complete && !i.naturalWidth).length)).toBe(0);
+  const mon = page.locator('.sp-card', { hasText: 'Mũ Noel' }), gia = await page.evaluate(() => PETDATA.giaShop('h-noel')); await cham(page, mon); await page.locator('#pj-ov [data-y]').click(); await ngu(600);
+  expect(await xu()).toBe(dau - gia); await expect(mon).toContainText('Đang dùng'); await cham(page, mon); await expect(page.locator('#pj-ov [data-y]')).toHaveCount(0); await page.locator('#pj-ov [data-n]').click();
+  const ca = page.locator('.sp-card', { hasText: 'Cà rốt giòn' }); await cham(page, ca); await page.locator('#pj-ov [data-y]').click(); await ngu(600); expect(await xu()).toBe(dau - gia - 20);
+  await expect.poll(async () => { const p = await trenMay(tk.uid) || {}; return !!(p.own || {})['h-noel'] && tong((p.fi || {})['f-ca-rot']) === 1; }, { timeout: 20000, message: 'món mua phải lên máy chủ' }).toBe(true);
+  await page.reload(); await C.daVao(page, tk.uid); await sanPet(page); await ngu(1500); expect(await xu()).toBe(dau - gia - 20); expect(page.loi).toEqual([]); });
