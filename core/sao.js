@@ -28,6 +28,7 @@
   .sg-tag.tt{background:linear-gradient(180deg,#fff,#E6EEFF);border-color:#A9BEF5;color:#3F4FC4;padding:0 7px 0 9px}.sg-tag.tt .sg-ng{margin-left:2px}
   @media(max-width:640px){.sg-tag{right:6px;top:6px;height:26px;font-size:13.5px;padding:0 4px 0 7px}.sg-tag .sg-i{width:21px!important;height:21px!important}.sg-tag .sg-ng{width:17px!important;height:17px!important;margin-left:2px}.sg-tag.tt{padding:0 6px 0 8px}}
   .sg-kh{display:inline-flex;align-items:center;gap:1px;font-weight:800;white-space:nowrap}.sg-kh .sg-i{width:1.55em!important;height:1.55em!important;vertical-align:0}.sg-kh .sg-ng{width:1.2em!important;height:1.2em!important;margin-left:3px}
+  .sg-so{white-space:nowrap}.sg-s{display:inline-block;width:1.3em;height:1.3em;margin:0 .12em;vertical-align:-.3em;overflow:hidden;white-space:nowrap;text-indent:200%;background:url(${ROOT}brand/rank/star-on.webp) center/contain no-repeat;filter:saturate(1.7) brightness(1.18)}
   .sg-van{display:flex;align-items:center;justify-content:center;gap:5px;min-height:22px;margin:0 0 7px;font:700 13px/1.3 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;color:inherit}
   .sg-hang{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.sg-hang img{width:30px;height:30px;object-fit:contain}
   .sg{scroll-margin-top:170px;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1D2A4A;text-align:left}.sg h4{margin:18px 0 8px;font:800 16px "Baloo 2","Be Vietnam Pro",sans-serif}.sg h4:first-child{margin-top:4px}
@@ -44,6 +45,8 @@
   const KH=(...x)=>`<span class="sg-kh">${x.join('')}</span>`;
   /* câu trước ván. may = đấu với máy */
   function van(g,may){ const k=of(g); if(k==='tt') return 'Thắng ván này: '+KH('+',NGOC); return may?`Thắng máy: ${KH('+'+MAY,NGOC)} · Thắng 2 ván: ${KH('+1',NGOI())}`:`Thắng ván này: ${KH('+1',NGOI(),k==='ca'?NGOC:'')}`; }
+  /* câu có số sao ("+1 sao", "2/4 sao"): đổi chữ "sao" đứng sau con số thành hình. Chữ vẫn nằm trong trang cho máy đọc màn hình. Nhận chữ thường, trả HTML đã an toàn. */
+  const chu=s=>esc(s).replace(/([+−-]?\d[\d.\/]*)( sao)(?![\p{L}\p{M}])/gu,'<span class="sg-so">$1<span class="sg-s">$2</span></span>');
   const vanHTML=(g,may)=>`<p class="sg-van"><span>${van(g,may)}</span></p>`;
   /* một dãy sao của hạng hiện tại: sáng = đã có */
   function hang(co,tong){ if(!(tong>0&&tong<=6)) return ''; let h=''; for(let i=0;i<tong;i++) h+=`<img src="${ROOT}brand/rank/star-${i<co?'on':'off'}.webp" alt="" width="30" height="30">`; return `<div class="sg-hang" role="img" aria-label="${co} trên ${tong} sao">${h}</div>`; }
@@ -59,6 +62,6 @@
       <div class="sg-n tt"><strong>${KH('+',NGOC)}<em>chỉ có tinh túy</em></strong><p>Trò dễ, nhanh, vui. Thua cũng không mất sao.</p>${ds('tt')}</div>
       <h4>Chơi với máy</h4><p>Thắng máy ở trò có sao được ${MAY} tinh túy, nên thắng 2 ván là thêm 1 sao. Thua máy không mất sao. Mỗi ngày tính 10 ván máy đầu tiên.</p>
       <h4>Khi nào mất sao?</h4><ul><li>Đồng: thua không mất sao.</li><li>Bạc: 4 lần thua mới mất 1 sao. Vàng: 2 lần. Bạch Kim: 4 lần mất 3 sao.</li><li>Từ Ngọc Trai trở lên: mỗi lần thua mất 1 sao.</li><li>Số trên là bàn 2 người. Bàn càng đông càng lâu mất: bàn 4 người thì chậm gấp 3.</li><li>Đang ở 0 sao của bậc thì có 3 lần được giữ bậc.</li><li>Ván hòa và ván dưới 3 phút không đổi sao. Bỏ ván với người thật quá 5 phút tính là thua.</li><li>Từ Kim Cương, nghỉ quá 14 ngày thì mỗi ngày mất 2 sao, nhưng không rớt khỏi Kim Cương.</li></ul></div>`; }
-  window.PBG_SAO={of,L,NUA,GON,MAY,tag,van,vanHTML,hang,guide,NGOI,ROOT};
+  window.PBG_SAO={of,L,NUA,GON,MAY,tag,van,vanHTML,chu,hang,guide,NGOI,ROOT};
   document.querySelectorAll('[data-sg]').forEach(e=>{ e.innerHTML='<span>'+van(e.dataset.sg,true)+'</span>'; });   /* bàn chơi vẽ xong trước khi file này về */
 })();
