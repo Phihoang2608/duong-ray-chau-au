@@ -40,7 +40,7 @@
   .sg ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:#64728F}`; document.head.appendChild(css);
 
   /* ký hiệu trên ảnh trò ở trang chủ */
-  function tag(g){ const k=of(g), ten=k==='tt'?'Thắng được tinh túy':'Thắng người thật: +1 sao'+(k==='ca'?' và tinh túy':''); return `<span class="sg-tag${k==='tt'?' tt':''}" role="img" aria-label="${ten}" title="${ten}">${k==='tt'?'+'+NGOC:'+1'+NGOI()+(k==='ca'?NGOC:'')}</span>`; }
+  function tag(g){ if(g==='rung-tranh-ba') return ''; /* game riêng, chưa cộng sao và tinh túy: không ghi thưởng kẻo hứa suông */ const k=of(g), ten=k==='tt'?'Thắng được tinh túy':'Thắng người thật: +1 sao'+(k==='ca'?' và tinh túy':''); return `<span class="sg-tag${k==='tt'?' tt':''}" role="img" aria-label="${ten}" title="${ten}">${k==='tt'?'+'+NGOC:'+1'+NGOI()+(k==='ca'?NGOC:'')}</span>`; }
   const KH=(...x)=>`<span class="sg-kh">${x.join('')}</span>`;
   /* câu trước ván. may = đấu với máy */
   function van(g,may){ const k=of(g); if(k==='tt') return 'Thắng ván này: '+KH('+',NGOC); return may?`Thắng máy: ${KH('+'+MAY,NGOC)} · Thắng 2 ván: ${KH('+1',NGOI())}`:`Thắng ván này: ${KH('+1',NGOI(),k==='ca'?NGOC:'')}`; }
