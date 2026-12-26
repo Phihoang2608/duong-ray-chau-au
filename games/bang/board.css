@@ -711,7 +711,7 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .bgme .mr{width:54px}
   .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
   .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
-  .play .bgbar{gap:3px;padding:3px;flex-wrap:nowrap;min-height:0;flex-shrink:0}
+  .play .bgbar{gap:3px;padding:3px;flex-wrap:nowrap}
   .play .bgbar .logl{flex:1 1 0}
   .play .bgbar:has(.bgbtn~.bgbtn),.play .bgbar.disc{flex-wrap:wrap}
   .play .bgbar:has(.msg) .logl{display:none}
