@@ -5,7 +5,7 @@ const DLUI=(()=>{
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} }, cue=n=>{ try{ if(SFX.cue) SFX.cue(n); }catch(e){} };
   const sig=(n,v)=>{ try{ return !!(SFX.sig&&SFX.sig(n,{vol:v})); }catch(e){ return false; } }, sau=(f,ms)=>setTimeout(f,ms);
   /* mỗi con vật một tiếng riêng khi đánh ra: [tên file trong assets/sfx, độ to] */
-  const TIENG=[['bell-ding',.5],['card-slap',.5],['cat-meow',.6],['gavel',.6],['go-stone',.75],['toon3',.6],['card-riffle',.45],['bird-chirp',.6],['swell1',.55],['water-drop',.7]];
+  const TIENG=[['dl-domdom',.7],['dl-cu',.55],['cat-meow',.6],['gavel',.6],['go-stone',.75],['toon3',.6],['card-riffle',.45],['bird-chirp',.6],['swell1',.55],['water-drop',.7]];
   const card=(c,w,cls)=>`<span class="dc ${cls||''}" style="--w:${w}px;--k:${KC[c]}"><img src="assets/cards/${c}.webp?v=2" alt="" draggable="false"><span class="v">${c}</span><span class="t"><b>${C[c].n}</b><small>${C[c].a}</small></span></span>`;
   const back=w=>`<span class="dc bk" style="--w:${w}px"><img src="assets/cards/back.webp?v=2" alt="" draggable="false"></span>`;
   const lamps=(k,n)=>`<span class="lt" title="${k}/${n} đèn">${Array.from({length:n},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`;
@@ -72,12 +72,12 @@ const DLUI=(()=>{
 
   /* tới lượt mình: giọng "Đến lượt bạn", trễ một nhịp để không chồng lên tiếng nước đi trước */
   let myKey='';
-  function baoLuot(S,ME){ const k=S.phase==='play'&&S.step==='play'&&S.turn===ME?S.round+'/'+S.seq:''; if(k&&k!==myKey) sau(()=>{ const N=window.__GS; if(N&&N.phase==='play'&&N.turn===ME) sfx('turn'); },S.ev&&S.ev.ko!=null?1300:800); myKey=k; }
+  function baoLuot(S,ME){ const k=S.phase==='play'&&S.step==='play'&&S.turn===ME?S.round+'/'+S.seq:''; if(k&&k!==myKey) sau(()=>{ const N=window.__GS; if(N&&N.phase==='play'&&N.turn===ME) sfx('turn'); },S.ev&&S.ev.ko!=null?1700:800); myKey=k; }
   function effects(S,ME){ const e=S.ev; if(!e) return; if(!primed){ primed=true; lastEv=e.n; return; } if(e.n===lastEv) return; lastEv=e.n;
     if(e.t==='round') cue('shuffle'); else if(e.t==='keep') sig('deal-card',.35);
     else if(e.t==='play'){ const [n,v]=TIENG[e.c]; if(!sig(n,v)) sfx('flip');
-      if(e.c===1&&!e.none) sau(()=>{ if(e.ok) sig('reveal-sting',.6); else sig('trade-fail',.4); },380);
-      if(e.ko!=null) sau(()=>cue(e.ko===ME?'out':'bad'),e.c===1?1000:650); }
+      if(e.c===1&&!e.none) sau(()=>{ if(e.ok) sig('reveal-sting',.6); else sig('trade-fail',.4); },900);
+      if(e.ko!=null) sau(()=>cue(e.ko===ME?'out':'bad'),e.c===1?1450:650); }
     else if(e.t==='end') sau(()=>cue(e.win.includes(ME)||e.bonus===ME?'good':'ding'),900);
     else if(e.t==='win') sau(()=>{ if(S.winners.includes(ME)) sfx('win'); else sfx('lose'); },900); }
 
