@@ -2750,7 +2750,7 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     const g=P&&P.prog&&P.prog.G&&P.prog.G(), xu=(g&&g.xu)||0;
     /* thanh điện thoại hẹp: số xu từ 10.000 trở lên viết gọn (12,5K · 1,2M) để không đẩy avatar ra ngoài; chạm vào chip vẫn xem được số đầy đủ ở Shop */
     el.textContent = xu.toLocaleString('vi-VN'); el.parentNode.title='Xu của bạn: '+xu;
-    const dot=document.getElementById('mbBellDot'); const n=((P&&P.noteNew||0)+(P&&P.news?P.news.unread():0)+(window.PBG_GOIY?PBG_GOIY.unread():0))|0; if(dot) dot.hidden=n<=0;
+    const dot=document.getElementById('mbBellDot'); const n=((P&&P.noteNew||0)+(P&&P.hen?P.hen.so():0)+(P&&P.news?P.news.unread():0)+(window.PBG_GOIY?PBG_GOIY.unread():0))|0; if(dot) dot.hidden=n<=0;
     const cd=document.getElementById('mdChatDot'); const unr=(P&&P.unread)||0; if(cd) cd.hidden=unr<=0;
     // Lửa streak chỉ hiện khi đã đăng nhập
     const stC=document.getElementById('mbStChip'), stN=document.getElementById('mbStN');
