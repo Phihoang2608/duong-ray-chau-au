@@ -723,7 +723,16 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .play .bgbar .bgbtn .bgic{width:15px;height:15px}
 }
 
+/* rất thấp (điện thoại nhỏ xoay ngang): lúc phải trả lời hoặc bỏ bài, bài trên tay nhỏ lại một chút để câu nhắc và các nút hiện trọn */
+@media (max-height:380px) and (orientation:landscape){
+  .bgmain:has(.bgbar.disc) .bghand{--hw:49px}
+  .bgmain:has(.msg~.bgbtn~.bgbtn) .bghand{--hw:45px}
+  .bgmain:has(.msg~.bgbtn~.bgbtn) .slot{width:28px;height:28px}
+  .bgmain:has(.msg~.bgbtn~.bgbtn) .slot .si{width:21px;height:21px}
+}
+
 /* --- máy tính --- */
+@media (min-width:1000px) and (min-height:600px) and (max-height:649px){.play .bgbar:has(.msg~.bgbtn~.bgbtn) .logl{display:none}}
 @media (min-width:1000px) and (min-height:600px){
   .bgseats{--sh:170px}
   .bgctr .piles{--pm:104px}
