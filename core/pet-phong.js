@@ -33,7 +33,7 @@
   .pp-f{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
   .pp.nang .pp-khay{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:auto;top:16px;width:min(372px,42vw);border-radius:22px;padding:8px 14px 14px;box-shadow:0 8px 26px rgba(20,30,60,.22)}.pp.nang .pp-tren{width:min(480px,calc(100% - min(372px,42vw) - 48px))}
   @media(max-height:480px){.pp.nang .pp-khay{top:8px;right:max(8px,env(safe-area-inset-right,0px));padding:4px 10px 10px;width:min(372px,46vw)}.pp.nang .pp-tren{width:calc(100% - min(372px,46vw) - 34px)}.pp-m{min-height:104px}.pp-m img.a{width:40px;height:40px}.pp-nut button{min-height:50px}.pp-nut img{width:20px;height:20px}.pp.nang .pp-do2{position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(372px,46vw)}}
-  body.pet-phong #msr-bub,body.pet-phong #msr-peek{display:none!important}
+  html.pet-phong,body.pet-phong{overflow:hidden!important}body.pet-phong #msr-bub,body.pet-phong #msr-peek{display:none!important}
   @media(max-width:350px){.pp-m{font-size:12.5px}.pp-nut button{font-size:11.5px}}`;
   let el = null, PH = null, mo_ = false, H = 0, kieu = '', bcT = '', nen = '', tT = 0, nhipT = 0, rongT = 0, lan = 0, cham = [], xacNhan = '', xnT = 0, dangAn = 0, coGL = true, ghiChu = '', gcT = 0, focusCu = null, ro = null, vuiTruoc = 0;
   const $ = q => el.querySelector(q), ngu = ms => new Promise(r => setTimeout(r, ms)), hinh = () => window.PETHINH;
@@ -141,10 +141,12 @@
   }
   const xong = (a, ms) => Promise.race([new Promise(r => { a.onfinish = a.oncancel = r; }), ngu(ms + 300)]);   // ẩn trang giữa chừng cũng không kẹt
 
+  /* khóa trang phía sau: trang chủ có chỗ rộng hơn màn hình vài chấm ở máy 430 và 320, không khóa thì phòng bị kéo rộng theo và cắt mép phải */
+  const khoa = v => [document.documentElement, document.body].forEach(e => e.classList.toggle('pet-phong', v));
   function dungPet() { PH.dung($('.pp-pet'), ok => { coGL = !!ok; anhTinh(); if (bcT && hinh() && hinh().bieuCam && ok) hinh().bieuCam(bcT, 2000); }); PH.nen(nen); }
   function mo(ph) {
-    PH = ph; if (!el) dung_(); if (mo_) return; mo_ = true; focusCu = document.activeElement; el.hidden = false; kieu = ''; ghiChu = xacNhan = ''; bcT = ''; dangAn = 0; cham = []; rong(); document.body.classList.add('pet-phong'); nen = ''; dat(); dungPet(); theoCham(); clearInterval(nhipT); nhipT = setInterval(nhip, 1700); $('.pp-lui').focus({ preventScroll: true });
+    PH = ph; if (!el) dung_(); if (mo_) return; mo_ = true; focusCu = document.activeElement; el.hidden = false; kieu = ''; ghiChu = xacNhan = ''; bcT = ''; dangAn = 0; cham = []; rong(); khoa(true); nen = ''; dat(); dungPet(); theoCham(); clearInterval(nhipT); nhipT = setInterval(nhip, 1700); $('.pp-lui').focus({ preventScroll: true });
     const kq = PH.ketQua(); setTimeout(() => { if (mo_ && !bcT && !PH.bang()) { if (kq) bc(kq, 4200); else if (!nen) bc('vui', 1900); } }, 700); }
-  function dong() { if (!mo_) return; mo_ = false; clearInterval(nhipT); clearTimeout(tT); clearTimeout(gcT); clearTimeout(xnT); don(); el.hidden = true; el.classList.remove('ngu'); document.body.classList.remove('pet-phong'); PH.ve(); try { focusCu && focusCu.isConnected && focusCu.focus({ preventScroll: true }); } catch (e) { } }
+  function dong() { if (!mo_) return; mo_ = false; clearInterval(nhipT); clearTimeout(tT); clearTimeout(gcT); clearTimeout(xnT); don(); el.hidden = true; el.classList.remove('ngu'); khoa(false); PH.ve(); try { focusCu && focusCu.isConnected && focusCu.focus({ preventScroll: true }); } catch (e) { } }
   window.PETPHONG = { mo, dong, mo_: () => mo_, dung: () => mo_ && dungPet(), ve() { if (mo_ && !dangAn && !['ngu', 'buonngu'].includes(nen) && nen !== PH.tamTrang()) theoCham(); ve(); }, _thu: () => ({ nen, bc: bcT, coGL, kieu, dangAn, bcGoi: bc, nenGoi: datNen }) };
 })();
