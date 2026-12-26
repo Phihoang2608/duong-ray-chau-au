@@ -4,6 +4,14 @@
 (function(){
   if (window.PBG) return;
   const BASE=(document.currentScript&&document.currentScript.src||'').replace(/account\.js.*$/,'');
+  /* File trang trí (CSS) tải hụt thì tự tải lại, ở mọi trang có nạp file này. Không có đoạn này thì trang trơ ra nút trắng tới khi mở lại web */
+  (function(){ let lan=0, hen=0; /* Chrome vẫn để lại một vỏ rỗng cho file tải hụt: đọc nội dung là báo lỗi */ const hong=l=>{ if(!l.sheet) return true; if(new URL(l.href,location.href).origin!==location.origin) return false; try{ return !l.sheet.cssRules.length; }catch(e){ return true; } };
+    const cu=()=>[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>!l._cho&&hong(l));
+    function chua(){ clearTimeout(hen); if(document.readyState!=='complete') return; const ds=cu(); if(!ds.length) return; lan++;
+      ds.forEach(l=>{ const m=document.createElement('link'); m.rel='stylesheet'; const u=new URL(l.href,location.href); u.searchParams.set('lai',lan); m.href=u.href; m._cho=1; m.onload=()=>{ m._cho=0; l.remove(); }; m.onerror=()=>m.remove(); l.after(m); });
+      if(lan<6) hen=setTimeout(chua,1500*lan); }
+    const xem=()=>setTimeout(chua,300); if(document.readyState==='complete') xem(); else addEventListener('load',xem);
+    addEventListener('online',()=>{ lan=0; xem(); }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ lan=0; xem(); } }); })();
   const FBV='10.12.2', CDN='https://www.gstatic.com/firebasejs/'+FBV+'/';
   const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   const TP='phibg/v1/';
