@@ -1,0 +1,35 @@
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 360x640 6202ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 412x915 6742ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 320x568 6064ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 390x844 6171ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 430x932 6615ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: ["pp-do bongundefined"]
+ĐẠT cỡ 844x390 6624ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: ["pp-do bongundefined"]
+ĐẠT cỡ 667x375 6034ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} che: []
+ĐẠT cỡ 768x1024 7266ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: ["pp-do bongundefined"]
+ĐẠT cỡ 1024x768 6515ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: []
+ĐẠT cỡ 1366x768 6323ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: []
+ĐẠT cỡ 1366x600 6167ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: []
+ĐẠT cỡ 1600x900 6526ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"ngang","dangAn":0} che: []
+ĐẠT cỡ 1920x1080 6694ms
+ĐẠT biểu cảm soi 26940ms
+ĐẠT biểu cảm rong 15977ms
+ĐẠT biểu cảm saola 15924ms
+ĐẠT tiến hóa soi 2 7655ms
+ĐẠT tiến hóa rong 1 7912ms
+ĐẠT tiến hóa rong 2 7975ms
+ĐẠT tiến hóa saola 1 8001ms
+ĐẠT tiến hóa saola 2 8879ms
+ĐẠT trang chủ máy tính 4936ms
