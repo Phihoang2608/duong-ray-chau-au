@@ -850,3 +850,27 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 @keyframes ctmanh{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(calc(var(--v)*var(--x)*.5),calc(var(--v)*(var(--y) + .1)*.5)) rotate(var(--r))}}
 @keyframes ctnhun{40%{transform:scale(1.16)}70%{transform:scale(.96)}}
 @media(prefers-reduced-motion:reduce){#ctao *,.nhun{animation-duration:.01s!important;transition:none!important}}
+/* ĐIỂM NHẢY LÊN: hình tròn màu phe, bật lên tại khu ăn điểm rồi bay về ô điểm */
+.nhayd{position:fixed;z-index:19;width:max(38px,calc(54px*var(--k)));height:max(38px,calc(54px*var(--k)));transform:translate(-50%,-50%);pointer-events:none}
+.nhayd b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),var(--c);box-shadow:0 0 0 max(2.5px,calc(3.5px*var(--k))) #fff8dc,0 0 0 max(4.5px,calc(6.5px*var(--k))) #e2a92f,0 6px 12px rgba(20,24,8,.4);color:#fff;font:900 max(19px,calc(27px*var(--k)))/1 var(--chu);letter-spacing:-.04em;text-shadow:0 2px 3px rgba(20,16,8,.5);animation:nhaylen .42s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes nhaylen{from{opacity:0;transform:translateY(60%) scale(.2)}}
+.nc .gt b.cong{animation:congso .5s cubic-bezier(.2,1.6,.4,1)}@keyframes congso{35%{transform:scale(1.55);color:#ffe27a}}
+/* QUAN HỆ CỦA LÃNG KHÁCH: giúp đỡ, thân hơn, đồng minh, thù địch. Cả bàn cùng thấy, không chặn chạm */
+#qh{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px}#qh.on{display:block}#qh.tat{animation:pntat .3s both}
+#qh .av{flex:none;border-radius:50%;object-fit:cover;background:#fffdf3}
+#qh .tk{position:absolute;left:50%;top:calc(var(--v)*.03 + 6px);display:flex;align-items:center;gap:7px;height:46px;padding:0 15px 0 6px;border-radius:23px;background:#fffbe9;color:#3a2a12;box-shadow:inset 0 0 0 2px #e2a92f,0 4px 12px rgba(20,24,8,.32);transform:translateX(-50%);white-space:nowrap;animation:qhxuong .34s cubic-bezier(.2,1.4,.4,1) both}
+#qh .tk .av{width:36px;height:36px;box-shadow:0 0 0 2px #7d8494}#qh .tk .av:last-of-type{box-shadow:0 0 0 2px var(--c)}#qh .tk b{font:800 18px/1 var(--chu)}
+#qh .tk i{display:flex;flex:none}#qh .tk .la svg{width:21px;height:28px}#qh .tk .mon img{width:30px;height:30px;object-fit:contain}#qh .tk .hi img{width:26px;height:26px}
+#qh .mt{width:15px;height:15px;background:#c98a1b;clip-path:polygon(0 32%,50% 32%,50% 0,100% 50%,50% 100%,50% 68%,0 68%)}#qh .mt.n{transform:scaleX(-1)}
+#qh .ns{display:flex;gap:4px}#qh .ns u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #c9b98a}#qh .ns u.d{background:#4fa83a;box-shadow:none}
+#qh .to{position:absolute;left:50%;top:calc(8px + var(--v)*.03);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+#qh .hai{display:flex;align-items:center;--a:max(56px,calc(var(--v)*.225))}#qh .hai .av{width:var(--a);height:var(--a);box-shadow:0 0 0 calc(var(--v)*.012) #fff8dc,0 0 0 calc(var(--v)*.022) #7d8494,0 8px 16px rgba(20,24,8,.35)}#qh .hai .av:last-child{box-shadow:0 0 0 calc(var(--v)*.012) #fff8dc,0 0 0 calc(var(--v)*.022) var(--c),0 8px 16px rgba(20,24,8,.35)}
+#qh .gi{z-index:1;flex:none;display:flex;margin:0 calc(var(--v)*-.02);animation:pndap .4s .26s cubic-bezier(.2,1.6,.4,1) both}#qh .gi img{width:calc(var(--v)*.19);height:calc(var(--v)*.19);object-fit:contain;filter:drop-shadow(0 4px 5px rgba(20,16,8,.5))}
+#qh .ch{z-index:2;margin-top:calc(var(--v)*-.035);padding:.24em .8em .2em;border-radius:1em;font:900 max(20px,calc(var(--v)*.088))/1.1 var(--chu);color:#fff;white-space:nowrap;background:#3f8f35;box-shadow:inset 0 0 0 3px #f3cf5a,0 5px 12px rgba(20,24,8,.35);animation:pncao .36s .3s cubic-bezier(.2,1.5,.4,1) both}
+#qh.thu .ch{background:#b3261e}#qh.thu .hai .av:first-child{animation:qhtrai .5s cubic-bezier(.3,1.5,.5,1) both,qhrung .32s .5s 3}#qh.thu .hai .av:last-child{animation:qhphai .5s cubic-bezier(.3,1.5,.5,1) both,qhrung .32s .5s 3 reverse}
+#qh.ban .hai .av:first-child,#qh.than .hai .av:first-child{animation:qhtrai .5s cubic-bezier(.2,1.3,.4,1) both,qhnhun .5s .55s 2}#qh.ban .hai .av:last-child,#qh.than .hai .av:last-child{animation:qhphai .5s cubic-bezier(.2,1.3,.4,1) both,qhnhun .5s .6s 2}
+#qh.ban .hai::before{content:'';position:absolute;left:50%;top:calc(var(--a)*.5);width:calc(var(--v)*1.25);height:calc(var(--v)*1.25);margin:calc(var(--v)*-.625);z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.85),rgba(255,226,120,0) 66%);animation:pnhien .5s both}
+@keyframes qhxuong{from{opacity:0;transform:translate(-50%,-60px)}}@keyframes qhtrai{from{opacity:0;transform:translateX(-90%)}}@keyframes qhphai{from{opacity:0;transform:translateX(90%)}}
+@keyframes qhrung{25%{transform:translateX(-4%) rotate(-5deg)}75%{transform:translateX(4%) rotate(5deg)}}@keyframes qhnhun{50%{transform:translateY(-9%) scale(1.05)}}
+@media(max-height:480px) and (orientation:landscape){#qh .tk{height:38px;border-radius:19px;gap:6px}#qh .tk .av{width:30px;height:30px}#qh .tk b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#qh *,.nhayd b,.nc .gt b.cong{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
