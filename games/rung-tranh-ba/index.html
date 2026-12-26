@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=42">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=43">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -755,7 +755,7 @@ function quet(cid, mat, viec, noi){
   mat = mat.filter(m => m[1] > 0); mat.forEach(([v, n]) => giuThem(cid, v, n)); vq(() => {
     POI = {x: CL[cid].x, z: CL[cid].z, until: pulse + 4}; camVao(cid, .56);
     setTimeout(() => { quetFx(cid); quetTieng(noi); }, 480);
-    setTimeout(() => { mat.forEach(([v, n]) => { _kill(cid, v, n, false); giuBo(cid, v, n); }); if (viec) viec(); cntUpd(); }, 860);
+    setTimeout(() => { mat.forEach(([v, n]) => { _kill(cid, v, n, false, true); giuBo(cid, v, n); }); if (viec) viec(); cntUpd(); }, 860);
     setTimeout(() => { const q = frontPos(cid); mat.forEach(([v, n], i) => theMat(v, n, q.x + (i - (mat.length - 1) / 2) * 6, GY + 3.4, q.z)); relayout(cid); }, 1750);
   }, 2900, 150);
 }
@@ -1224,8 +1224,8 @@ function vMoveWarriors(a, b, fac, n){
     relayout(a); relayout(b); dustFx(a); setTimeout(() => dustFx(b), 420);
   }, 2300);
 }
-function _kill(cid, fac, n, relay = true){
-  for (let i = 0; i < n; i++){ const A = vis.w[cid][fac]; let m = A.pop(); if (m && !m.visible){ const j = A.findIndex(x => x.visible && !x.userData.dead); if (j >= 0){ const v = A[j]; A.splice(j, 1); A.push(m); m = v; } } if (m){ m.userData.dead = true; m.visible = true; setExpr(m, 'sad'); burst(m.position.x, GY + .8, m.position.z, 0xcfcfcf, 10, 2, 2.5, .8); fallOut(m, () => scene.remove(m)); } }
+function _kill(cid, fac, n, relay = true, tan = false){                    // tan: mất hẳn trong khói nổ, không nằm lại
+  for (let i = 0; i < n; i++){ const A = vis.w[cid][fac]; let m = A.pop(); if (m && !m.visible){ const j = A.findIndex(x => x.visible && !x.userData.dead); if (j >= 0){ const v = A[j]; A.splice(j, 1); A.push(m); m = v; } } if (m && tan){ m.userData.dead = true; for (let q = tweens.length - 1; q >= 0; q--) if (tweens[q].obj === m) tweens.splice(q, 1); scene.remove(m); } else if (m){ m.userData.dead = true; m.visible = true; setExpr(m, 'sad'); burst(m.position.x, GY + .8, m.position.z, 0xcfcfcf, 10, 2, 2.5, .8); fallOut(m, () => scene.remove(m)); } }
   if (relay) relayout(cid);
 }
 function vKillWarriors(cid, fac, n){ vq(() => _kill(cid, fac, n), 1500); }
@@ -1708,7 +1708,7 @@ function startTurn(first){
   const f = S.turn;
   if (gameStarted && luatMoi() && f === 'cat' && !S.ai.cat && !S.datNha){ S.datNha = true; S.phase = 'morning'; S.pick = null; setPhase('morning', f); datNhaDau(() => startTurn(first)); return; }
   S.eveDone = false;
-  S.phase = 'morning'; S.sel = null; S.mode = null; S.march = 0; S.recruited = false; S.cur = null; S.slip = 0; S.actions = 0; S.maxAct = 0; S.addN = 0; S.addBird = 0; S.restUsed = false; S.pick = null; S.pend = false; S.used = {}; S.fm = 0; S.freeAtk = false; S.cu = {}; S.acted = false;
+  S.phase = 'morning'; S.lan = false; S.sel = null; S.mode = null; S.march = 0; S.recruited = false; S.cur = null; S.slip = 0; S.actions = 0; S.maxAct = 0; S.addN = 0; S.addBird = 0; S.restUsed = false; S.pick = null; S.pend = false; S.used = {}; S.fm = 0; S.freeAtk = false; S.cu = {}; S.acted = false;
   if (!first) log(`Lượt ${FAC[f].name} (vòng ${S.round}) · Sáng sớm.`);
   if (checkDominance(f)) return;
   if (S.ai[f]) aiDominance(f);
@@ -2083,7 +2083,7 @@ function canSpread(cid){
 }
 function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; vq(() => vSym(cid), 900); S.vp.wood += vp; return vp; }
 function doSpread(cid){
-  if (canSpread(cid)) return false; const c = spreadCost(cid), su = CL[cid].suit; suppSpend(su, c); const vp = placeSym(cid); spend(); syncStock();
+  if (canSpread(cid)) return false; const c = spreadCost(cid), su = CL[cid].suit; suppSpend(su, c); const vp = placeSym(cid); S.lan = true; spend(); syncStock();
   log(`Liên minh Rừng lan toả cảm tình tại #${cid + 1} (−${c} lá ${SUITVN[su]}${vp ? `, +${vp} điểm` : ''}).`); after(); return true;
 }
 function canOrganize(cid){ return !noAct('organize') && S.cl[cid].w.wood >= 1 && !S.cl[cid].sym && !S.cl[cid].keep && S.sup.wood.sym >= 1 ? '' : S.cl[cid].keep ? 'Khu Pháo đài: chỉ Mèo được đặt mảnh' : 'Cần lính Liên minh ở khu chưa có cảm tình'; }
@@ -2093,7 +2093,7 @@ function doOrganize(cid){
 }
 function canRevolt(cid){
   const cl = S.cl[cid], suit = CL[cid].suit;
-  const nw = noAct('revolt'); if (nw) return nw; if (!cl.sym) return 'Cần có cảm tình'; if (cl.keep) return 'Khu Pháo đài: chỉ Mèo được đặt mảnh';
+  const nw = noAct('revolt'); if (nw) return nw; if (S.lan && luat3()) return 'Đã lan cảm tình: lượt sau mới nổi dậy'; if (!cl.sym)      /* Sáng sớm: nổi dậy trước, lan cảm tình sau */ return 'Cần có cảm tình'; if (cl.keep) return 'Khu Pháo đài: chỉ Mèo được đặt mảnh';
   if (count(cid, 'wood') > 0) return 'Đã có căn cứ'; if (S.sup.wood['base_' + suit] < 1) return 'Căn cứ loài này đã dựng'; if (suppHave(suit) < 2) return `Cần 2 lá ${SUITVN[suit]} (hoặc lá chim)`;
   if (!cl.slots.includes(null) && !cl.slots.some(x => x && x.fac !== 'wood')) return 'Không còn ô trống để dựng căn cứ';
   return '';
@@ -2258,7 +2258,7 @@ const PN = {el: null, hen: 0, hien(cid, f, vi, la){ queueMicrotask(() => vq(() =
   mo(cid, f, vi, la){
     if (GIO.tua || S.over) return; let e = PN.el; if (!e){ e = PN.el = document.createElement('div'); e.id = 'pn'; e.setAttribute('role', 'status'); document.body.append(e); }
     const v = viewF(), ro = la && (v === f || v === 'wood'), pha = vi === 'pha', su = CL[cid].suit;
-    const tk = '<img src="do-choi/nha-sym-6.webp" alt="">', the = la ? `<div class="lc${ro ? '' : ' up'}">${ro ? laBai(la) : LAB}</div>` : '';
+    const tk = '<img src="do-choi/nha-sym-6.webp" alt="">', the = la ? `<div class="lanop${ro ? '' : ' up'}">${ro ? laBai(la) : LAB}</div>` : '';
     e.className = 'on ' + (pha ? 'pha' : 'vao'); e.style.setProperty('--c', MAU[f]);
     e.innerHTML = `<div class="nen"></div><div class="tia"></div><img class="cao" src="${IMG.ch.wood}" alt=""><div class="giua"><b class="ch">PHẪN NỘ!</b><div class="ai"><img src="${avF(f)}" alt=""><span><b>${FAC[f].short}</b> ${pha ? 'phá token cảm thông' : 'đi vào khu có cảm thông'}</span>${sI(su)}</div>${la === null ? '' : `<div class="nop">${la ? 'Nộp 1 lá cho Liên minh' : `${FAC[f].short} hết lá hợp, Liên minh rút 1 lá`}</div>`}</div><div class="tk"><i class="vg"></i><i class="vg v2"></i>${pha ? `<span class="m a">${tk}</span><span class="m b">${tk}</span>` : `<span class="m">${tk}</span>`}${the}</div>`;
     sfx('phan_no'); clearTimeout(PN.hen); PN.hen = setTimeout(() => { e.classList.add('tat'); PN.hen = setTimeout(() => { e.className = ''; e.innerHTML = ''; }, 320); }, 2550);
@@ -3253,7 +3253,7 @@ const TAI = {
     [dkI('craft'), 'Hạn chế chế tạo', S.leader === 0 ? 'Thủ lĩnh hiện tại cho nhận đủ điểm ghi trên lá.' : 'Mỗi món chỉ được 1 điểm, dù lá ghi nhiều hơn.']],                   // doCraft
   wood: () => [[dkI('attack'), 'Du kích', 'Bị đánh thì Liên minh lấy xúc xắc cao, bên đánh lấy xúc xắc thấp.'],                                                       // fightRound2
     [dkI('spread'), 'Phẫn nộ', 'Mèo, Chim đi vào khu có cảm tình, hay ai phá cảm tình, phải nộp Liên minh 1 lá.'],                                        // outrage, outrageTake
-    [dkI('revolt'), 'Nổi dậy', 'Ở khu có cảm tình, bỏ 2 lá ủng hộ cùng loài: dọn sạch địch, dựng căn cứ.']],                                                    // doRevolt
+    [dkI('revolt'), 'Nổi dậy', 'Làm trước khi lan cảm tình. Ở khu có cảm tình, bỏ 2 lá ủng hộ cùng loài: dọn sạch địch, dựng căn cứ.']],                                                    // doRevolt
   vag: () => [[dkI('move'), 'Tự do di chuyển', 'Không cần làm chủ khu. Mỗi bước tốn 1 giày, vào khu của kẻ thù tốn 2.'],                                                        // doMove0
     [itI('sword'), 'Chịu đòn', 'Bị đánh thì hỏng đồ chứ không mất quân. Có nhiều kiếm thì đánh mạnh hơn.'],                                                             // takeHits, vSwords
     [dkI('aid'), 'Viện trợ', 'Đưa bài giúp phe khác để thân hơn, có điểm. Đồng minh thì dắt quân họ theo.']],                                              // doAid, doMove0, fightRound
