@@ -1,5 +1,5 @@
 /* ===================== BOM LÔNG XÙ — luật chơi thuần (không đụng giao diện) =====================
-   Lá bài là chuỗi: 'bomb' Bom Lông Xù, 'defuse' Gỡ Bom, 'nope' Từ Chối, 'attack' Tấn Công, 'skip' Bỏ Lượt,
+   Lá bài là chuỗi: 'bomb' Mèo Nổ, 'defuse' Gỡ Bom, 'nope' Từ Chối, 'attack' Tấn Công, 'skip' Bỏ Lượt,
    'favor' Nhờ Vả, 'shuffle' Xáo Bài, 'future' Xem Tương Lai, 'cat1'..'cat5' bài mèo.
    Chồng rút: phần tử CUỐI mảng là lá trên cùng.
    Giai đoạn (S.phase): play | window (cửa sổ Từ Chối) | favor | defuse | insert | over */
@@ -7,7 +7,7 @@ const MN_WIN=3750;      /* cửa sổ chờ Từ Chối (ms) — tăng 25% so v�
 const MN_WIN_FAST=900;  /* khi không ai còn Từ Chối trên tay */
 const MN_CATS=['cat1','cat2','cat3','cat4','cat5'];
 const MN_INFO={
-  bomb:{n:'Bom Lông Xù'}, defuse:{n:'Gỡ Bom'}, nope:{n:'Từ Chối'}, attack:{n:'Tấn Công'}, skip:{n:'Bỏ Lượt'},
+  bomb:{n:'Mèo Nổ'}, defuse:{n:'Gỡ Bom'}, nope:{n:'Từ Chối'}, attack:{n:'Tấn Công'}, skip:{n:'Bỏ Lượt'},
   favor:{n:'Nhờ Vả'}, shuffle:{n:'Xáo Bài'}, future:{n:'Xem Tương Lai'},
   cat1:{n:'Mèo Phi Hành Gia',cat:1}, cat2:{n:'Mèo Đầu Bếp',cat:1}, cat3:{n:'Mèo Cướp Biển',cat:1}, cat4:{n:'Mèo Pháp Sư',cat:1}, cat5:{n:'Mèo Ninja',cat:1}
 };
@@ -38,7 +38,7 @@ const MN={
       seats:seats.map(s=>({name:s.name,bot:!!s.bot,peer:s.peer||null,pid:s.pid||null,color:s.color,lvl:s.lvl})),
       n, deck, disc:[], hand, alive:seats.map(()=>true), cur:0, turns:1, plays:0, phase:'play', pending:null, peek:null,
       winner:-1, evn:0, evs:[], feed:[], log:[], turnAt:t };
-    MN.say(S,-1,'Có '+(n-1)+' Bom Lông Xù trong chồng rút. Ai sống sót đến cuối là người thắng!');
+    MN.say(S,-1,'Có '+(n-1)+' Mèo Nổ trong chồng rút. Ai sống sót đến cuối là người thắng!');
     return S;
   },
   say(S,seat,txt){ S.feed.unshift({seat,txt,n:(S.feed.length?S.feed[0].n:0)+1}); if(S.feed.length>8) S.feed.length=8;
@@ -77,7 +77,7 @@ const MN={
       MN.say(S,seat,'cắt dây — GỠ BOM thành công!'); MN.ev(S,'defuse',{seat}); return true; }
     if(S.phase==='insert'){
       if(a.t!=='insert'||seat!==P.seat) return false; const pos=Math.max(0,Math.min(S.deck.length,a.pos|0));
-      S.deck.splice(S.deck.length-pos,0,'bomb'); MN.say(S,seat,'giấu Bom Lông Xù trở lại chồng rút.'); MN.ev(S,'hide',{seat});
+      S.deck.splice(S.deck.length-pos,0,'bomb'); MN.say(S,seat,'giấu Mèo Nổ trở lại chồng rút.'); MN.ev(S,'hide',{seat});
       S.pending=null; MN.afterDraw(S,t); return true; }
     if(S.phase==='play'){
       if(seat!==S.cur) return false;
@@ -86,8 +86,8 @@ const MN={
     }
     return false;
   },
-  /* An toàn: chồng rút lúc nào cũng phải còn (số người sống − 1) Bom Lông Xù. Nếu chồng rút cạn hoặc thiếu Bom Lông Xù
-     thì xáo chồng bỏ thành chồng rút mới và bù đủ Bom Lông Xù, để ván luôn chơi tiếp được tới khi còn 1 người. */
+  /* An toàn: chồng rút lúc nào cũng phải còn (số người sống − 1) Mèo Nổ. Nếu chồng rút cạn hoặc thiếu Mèo Nổ
+     thì xáo chồng bỏ thành chồng rút mới và bù đủ Mèo Nổ, để ván luôn chơi tiếp được tới khi còn 1 người. */
   refill(S){ const need=Math.max(0,MN.aliveCount(S)-1), have=S.deck.filter(c=>c==='bomb').length;
     if(S.deck.length>0&&have>=need) return false;
     if(S.deck.length===0){ const back=S.disc.filter(c=>c!=='bomb'); S.disc=S.disc.filter(c=>c==='bomb').slice(-1); S.deck=back; }
