@@ -3300,16 +3300,20 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
     var from=audio.volume, steps=Math.max(1,Math.round(ms/50)), i=0;
     fadeT=setInterval(function(){ i++; var v=from+(target-from)*i/steps; audio.volume=Math.max(0,Math.min(1,v));
       if(i>=steps){ clearInterval(fadeT); fadeT=null; } },50); }
-  function play(){ if(!on()) return; mk(); if(!audio.src) cur();
+  function play(){ if(!on()) return; mk(); if(!audio.getAttribute('src')) cur();
     var p=audio.play(); if(p&&p.catch) p.catch(function(){}); started=true; fadeTo(VOL,1400); }
   function nextTrack(){ idx=(idx+1)%order.length; cur(); play(); }
   function stop(){ if(!audio) return; fadeTo(0,450); setTimeout(function(){ try{ audio.pause(); }catch(e){} },500); }
   /* bắt đầu khi người dùng chạm lần đầu (đúng chính sách tự phát của trình duyệt) */
-  document.addEventListener('pointerdown', function once(){ if(on()) play(); }, {once:true, capture:true});
+  /* chờ nửa giây: lần chạm đầu thường chính là bấm vào game, trang sắp đi thì đừng tải nhạc làm gì */
+  var cho=null; document.addEventListener('pointerdown', function(){ cho=setTimeout(function(){ if(on()) play(); },500); }, {once:true, capture:true});
+  /* rời trang: ngắt hẳn việc tải nhạc. Để dở thì Firefox giữ đường truyền, trang game quay mãi không tải xong (26/12) */
+  window.addEventListener('pagehide', function(){ clearTimeout(cho); if(!audio) return; if(fadeT){ clearInterval(fadeT); fadeT=null; } try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(e){} });
+  window.addEventListener('pageshow', function(e){ if(e.persisted&&on()&&started) play(); });
   /* tạm dừng khi rời tab, chơi lại khi quay về (nếu đang bật) */
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ if(audio) try{ audio.pause(); }catch(e){} }
-    else if(on()&&started&&audio){ var p=audio.play(); if(p&&p.catch) p.catch(function(){}); } });
+    else if(on()&&started&&audio&&audio.getAttribute('src')){ var p=audio.play(); if(p&&p.catch) p.catch(function(){}); } });
   /* nút bật/tắt (desktop + mobile) */
   var btns=[document.getElementById('topMusicBtn'), document.getElementById('mbMusicBtn')].filter(Boolean);
   function sync(){ btns.forEach(function(b){ b.classList.toggle('bgm-off', !on());

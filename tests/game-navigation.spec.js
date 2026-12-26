@@ -35,3 +35,12 @@ test('11c đăng nhập xong mà trang tải lại bị treo: quá 12 giây vẫ
 });
 
 test('link tạo phòng (#mk-) khi chưa đăng nhập: đăng nhập xong vẫn tạo đúng mã phòng @loi-cu', async ({ page }) => { const tk = await C.taoTK('Tao Phong'); await page.goto('/games/tien-len/#mk-AB2C'); await ngu(1500); await C.dienDangNhap(page, tk); await C.daVao(page, tk.uid); await ngu(5000); /* trang tự tải lại một lần sau khi đăng nhập */ await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 15000 }); await expect(page.locator('.tb-lobby')).toContainText('AB2C'); const d = await page.evaluate(() => __tbDiag()); expect(d.MODE).toBe('host'); expect(d.PID).toMatch(/^a/); });
+
+/* 26/12: từ khi có nhạc nền trang chủ, bài 01 trên Firefox hỏng: file nhạc tải dở giữ đường truyền, trang game không tải xong */
+test('nhạc nền trang chủ: vẫn phát khi ở lại, chạm thẳng vào game thì không tải, rời trang thì ngắt hẳn', async ({ page }) => {
+  await page.addInitScript(() => { window.__am = []; const A = window.Audio; window.Audio = function (...x) { const a = new A(...x); window.__am.push(a); return a; }; }); const nhac = []; page.on('request', r => { if (/assets\/music/.test(r.url())) nhac.push(r.url()); });
+  const tk = await C.taoTK('Nghe Nhac'); await C.dangNhap(page, tk, '/index.html'); await page.goto('/index.html?x=1'); await page.waitForSelector('.g-card'); const co = () => page.evaluate(() => window.__am.some(a => /assets\/music/.test(a.getAttribute('src') || '')));
+  await page.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await expect.poll(co, { timeout: 5000 }).toBe(true);
+  await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); }); expect(await co(), 'rời trang phải nhả nhạc').toBe(false);
+  await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); await expect.poll(co, { timeout: 5000, message: 'quay lại thì nhạc phát tiếp' }).toBe(true);
+  await page.goto('/index.html?x=2'); await page.waitForSelector('.g-card'); await page.waitForFunction(() => window.PBG && PBG.user); nhac.length = 0; await cham(page, page.locator('.g-card[data-gid="poker"] .g-cover').first()); await page.waitForURL(/games\/poker/); expect(nhac).toEqual([]); });
