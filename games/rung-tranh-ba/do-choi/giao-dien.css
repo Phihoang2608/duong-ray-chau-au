@@ -791,3 +791,25 @@ body.hoibd #hint{visibility:hidden}
 #dich .dv{display:flex;align-items:center;gap:5px;margin-top:7px;padding:5px 8px;border-radius:12px;background:#fff0d0;color:#7a3a08;font-size:13.5px;white-space:normal}#dich .dv img,#dich .dv .hi{flex:none;width:22px;height:22px;object-fit:contain}
 .hlv{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 11px;border-radius:14px;background:#fff0d0;color:#5a2c08;font:600 15px/1.35 var(--chu);text-align:left}.hlv .hi{flex:none;width:32px;height:32px;object-fit:contain}.hlv span{flex:1 1 auto}.kho{display:block;margin:2px 0;font:700 12px/1.2 var(--chu);color:#b23a12}
 #dich .dv .lsl,.hlv .lsl{flex:none;width:28px;height:28px}#dich .dv .lsl .si,.hlv .lsl .si{width:100%;height:100%}
+/* thông báo ngắn: rộng vừa chữ, không kéo dài */
+#hint,#mvBar{flex:0 1 auto!important;max-width:calc(372px*var(--k))}#hint .ht{flex:0 1 auto}#hint{padding-right:calc(13px*var(--k))}
+/* nút trên cùng: hoàn tác, đổi lá Thống trị, đồ đã chế tạo */
+#undoBtn,#nutDo,#nutDom{position:relative;flex:none;box-sizing:border-box;display:grid;place-items:center;width:calc(42px*var(--k));height:calc(40px*var(--k));min-width:0;margin:0;padding:0;border-radius:calc(13px*var(--k));-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .12s,opacity .15s}
+#undoBtn svg{width:64%;height:64%;display:block}#undoBtn.mo,#nutDom.mo{opacity:.5}
+#nutDo,#nutDom{background:linear-gradient(#ffdc9f,#f1ab55)!important;box-shadow:0 calc(4px*var(--k)) 0 #8a4d17,0 calc(6px*var(--k)) calc(9px*var(--k)) rgba(12,24,8,.35)!important}
+#nutDo:active,#nutDom:active{transform:translateY(calc(3px*var(--k)));box-shadow:0 1px 0 #6b3a10!important}
+#nutDo img,#nutDom img{width:78%;height:78%;object-fit:contain;display:block}
+#nutDo b,#nutDom b{position:absolute;right:calc(-5px*var(--k));top:calc(-6px*var(--k));min-width:calc(20px*var(--k));height:calc(20px*var(--k));padding:0 3px;box-sizing:border-box;border-radius:calc(10px*var(--k));background:#fff;color:#4a2a12;font:800 calc(13px*var(--k))/calc(20px*var(--k)) var(--chu);text-align:center;box-shadow:0 1px 2px rgba(40,20,5,.5)}
+#nutDom{order:3}#nutDo{order:4}
+@media(max-height:480px) and (orientation:landscape){#undoBtn,#nutDo,#nutDom{width:40px;height:36px;border-radius:12px}#nutDo b,#nutDom b{min-width:18px;height:18px;font-size:12px;line-height:18px;border-radius:9px;right:-4px;top:-5px}#hint,#mvBar{height:32px;border-radius:16px}}
+/* mic và nghe bạn bè nằm trong bảng ba gạch, thành hai ô như các ô khác */
+#tools .tl #pbgv{display:none!important}#tools .tl #pbgv.show{display:contents!important}
+body #tools .tl #pbgv.dock button{position:static;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:auto;height:auto;padding:9px 13px;border:0!important;border-radius:calc(13px*var(--k));background:#f1f7e6;color:var(--muc);box-shadow:0 2px 0 #cfdcb9;font:700 14px/1.2 var(--chu);cursor:pointer}
+body #tools .tl #pbgv.dock button svg{width:18px;height:18px}#tools .tl #pbgv i{display:none!important}
+#tools .tl #pbgv-mic::after{content:'Mic: tắt'}#tools .tl #pbgv-mic.on::after{content:'Mic: bật'}#tools .tl #pbgv-spk::after{content:'Nghe bạn: tắt'}#tools .tl #pbgv-spk.on::after{content:'Nghe bạn: bật'}
+body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;color:#1d5a14}
+#tools .tl #pbgv-t{position:static!important;grid-column:1/-1;width:auto;max-width:300px}
+#tMore{position:relative}#tMore.mic::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px #fff}
+/* bảng đồ: phần mình đã chế tạo nằm trên cùng */
+#kho .cua{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 10px;padding:2px}#kho .cua .cap small{color:#22301f}#kho .cua>em{font:600 15px/1.35 var(--chu);color:#5f6d57;font-style:normal}
+#kho .cua .lc{--w:58px;position:relative;width:58px;height:82px;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:left}
