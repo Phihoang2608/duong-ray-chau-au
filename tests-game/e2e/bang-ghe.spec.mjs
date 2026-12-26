@@ -10,7 +10,7 @@ const moBan = async page => { /* khoá phần vẽ của ván thật để ván 
   await page.route(/\/games\/bang\/(index\.html)?(\?.*)?$/, r => r.fulfill({ body: khoa, contentType: 'text/html; charset=utf-8' }));
   await page.setViewportSize({ width: CO[0][0], height: CO[0][1] }); await startGame(page, 'bang', 'max');
   await page.evaluate(() => { window.__khoa = 1; }); await page.addScriptTag({ path: ROOT + '/tests-game/lib/ghe-bang.js' });
-  await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}#msr-bub,.pbg-toast,#pbg-toast,#tb-toast,#pbg-gate,#pbg-login,#pj-ov,[class*=pbg-t]{display:none!important}' }); };
+  await page.addStyleTag({ content: '*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#msr-bub,.pbg-toast,#pbg-toast,#tb-toast,#pbg-gate,#pbg-login,#pj-ov,[class*=pbg-t]{display:none!important}' }); };
 const do1 = (page, ten) => page.evaluate(async t => { const S = window.__bangVe(t); await new Promise(r => setTimeout(r, 30)); return window.__bangDo(S); }, ten);
 
 for (const [w, h] of CO) test(`bang: mọi nhãn trong ô người chơi hiện đủ ở ${w}x${h}`, async ({ game, page }) => {
