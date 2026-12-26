@@ -6,6 +6,7 @@
   const P=window.PBG; if(!P||P.coVu||!P.prog) return;
   const KEY='pbg-co-vu', ROOT=(document.currentScript&&document.currentScript.src||'../../core/co-vu.js').replace(/core\/co-vu\.js.*$/,'');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const chu=s=>window.PBG_SAO&&PBG_SAO.chu?PBG_SAO.chu(s):esc(s);
   const bat=()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } };
   const $=s=>document.querySelector(s);
   const NGAN=20000, HAN={dau:45000,giua:6000,cuoi:60000}, MAX_GIUA=4;
@@ -38,7 +39,7 @@
   /* mỗi tin có câu đủ, câu ngắn, câu rất ngắn: chọn câu dài nhất vừa chỗ; ưu tiên không phải ẩn tên trò */
   function chon(cs,co){ for(let v=0;v<co.length;v++) for(const c of cs) if(co[v]<=c.w) return {v,w:co[v],c}; return null; }
   function dat(el){ const cs=cho(), k0=cs&&chon(cs,el._co); if(!k0) return false; const {v,w,c}=k0, l=c.an.length?c.l:c.l+c.w-w, k=[v,Math.round(l),Math.round(c.y-15)].join(); if(el._k===k) return true; el._k=k;
-    el.querySelector('span').textContent=el._ds[v]; el.style.left=Math.round(l)+'px'; el.style.top=Math.round(c.y-15)+'px'; el.style.width=w+'px';
+    el.querySelector('span').innerHTML=chu(el._ds[v]); el.style.left=Math.round(l)+'px'; el.style.top=Math.round(c.y-15)+'px'; el.style.width=w+'px';
     (el._an||[]).forEach(e=>e.classList.remove('cv-an')); el._an=c.an; c.an.forEach(e=>e.classList.add('cv-an')); return true; }
   function cat(){ if(!dang) return; const el=dang.el; dang=null; luotCuoi=Date.now(); (el._an||[]).forEach(e=>e.classList.remove('cv-an')); el.remove(); }
 
@@ -51,15 +52,15 @@
       hang=hang.filter(m=>t<m.luc+HAN[m.k]); if(!hang.length){ clearInterval(nhip); nhip=0; return; }
       if(ban()||t-luotCuoi<500) return; const i=hang.findIndex(m=>m.luc<=t); if(i<0) return;
       const m=hang[i], n=m.lay?m.lay():m; if(!n){ hang.splice(i,1); return; }
-      if(!$('.tb-top')){ hang.splice(i,1); if(m.k==='cuoi') P.toast(esc(n.t[0]),n.nut?8000:4500,n.nut?[{t:n.nut,cls:'g',f:n.f}]:[]); return; }
+      if(!$('.tb-top')){ hang.splice(i,1); if(m.k==='cuoi') P.toast(chu(n.t[0]),n.nut?8000:4500,n.nut?[{t:n.nut,cls:'g',f:n.f}]:[]); return; }
       if(hien(m,n,t)) hang.splice(i,1);
     }catch(e){ cat(); hang=[]; clearInterval(nhip); nhip=0; console.warn(e); } }
   function hien(m,n,t){ const el=document.createElement('div'); el.id='pbg-cv'; el.className=n.m||''; el.setAttribute('role','status'); el._ds=n.nut?n.t.concat(''):n.t;
     el.innerHTML=`<img src="${ROOT}brand/${n.i==='sao'?'rank/star-on':'ic/'+(n.i||'i-game')}.webp" alt=""><span></span>`; el.title=n.t[0];
     if(n.nut){ const b=document.createElement('button'); b.type='button'; b.textContent=n.nut; b.onclick=()=>{ cat(); try{ n.f(); }catch(e){ console.warn(e); } }; el.appendChild(b); }
     /* đo bề rộng thật của từng câu một lần, ngoài màn hình */
-    el.style.cssText='left:-9999px;top:0;width:max-content'; document.body.appendChild(el); const chu=el.querySelector('span');
-    el._co=el._ds.map(x=>{ chu.textContent=x; return Math.ceil(el.getBoundingClientRect().width)+2; });
+    el.style.cssText='left:-9999px;top:0;width:max-content'; document.body.appendChild(el); const o1=el.querySelector('span');
+    el._co=el._ds.map(x=>{ o1.innerHTML=chu(x); return Math.ceil(el.getBoundingClientRect().width)+2; });
     if(!dat(el)){ el.remove(); return false; } const o=dang={el,m,t0:t,het:t+30000};
     /* máy khựng có lúc 8–9 giây không vẽ: đếm giờ từ lúc tin được vẽ, không thì tin hết giờ trước khi kịp hiện */
     requestAnimationFrame(()=>{ el.classList.add('on'); o.t0=Date.now(); o.het=o.t0+(n.nut?8000:4200); });
@@ -71,7 +72,7 @@
   function ganXong(){ const M=P.prog.missions(); return M.d.concat(M.w).filter(x=>!x.done&&x.t>1&&x.t-x.p===1)[0]||null; }
   function capGan(){ const L=P.prog.lvl(g().xp), con=L.need-L.cur; return !L.max&&con>0&&con<=60?{i:'i-exp',t:[`Còn ${con} EXP là lên cấp ${L.lv+1}`,`Còn ${con} EXP lên cấp`,'Sắp lên cấp']}:null; }
   function tinDau(id){ const h=P.prog.habit(), q=(h.qs||[]), b=((P.prof||{}).byGame||{})[id], ws=g().ws||0, m=ganXong(), sa=window.PBG_SAO, k=sa&&sa.of(id), T=P.prog.rtier(g());
-    if(k&&k!=='tt'&&van&&van.nguoi) return T.div>0&&T.div<=6&&T.lp===T.div-1?{i:'sao',m:'len',t:['Thắng ván này là thăng hạng!','Thắng là thăng hạng!']}:{i:'sao',t:['Thắng ván này là lên 1 sao','Thắng: +1 sao']};
+    if(k&&k!=='tt'&&van&&van.nguoi) return T.div>0&&T.div<=6&&T.lp===T.div-1?{i:'sao',m:'len',t:['Thắng ván này là thăng hạng!','Thắng là thăng hạng!']}:{i:'i-trophy',t:['Thắng ván này: +1 sao','Thắng: +1 sao']};
     if(h.st>0&&!h.hot) return {i:'i-fire',t:[`Chơi hết ván này để giữ chuỗi ${h.st} ngày`,`Xong ván để giữ chuỗi ${h.st} ngày`,`Giữ chuỗi ${h.st} ngày`]};
     if(ws>=2) return {i:'i-trophy',t:[`Bạn đang thắng ${ws} ván liền`,`Đang thắng ${ws} ván`]};
     if(m) return {i:'i-check',t:[`Sắp xong: ${m.n} (${m.p}/${m.t})`,`${m.n} (${m.p}/${m.t})`,'Sắp xong nhiệm vụ']};
@@ -101,7 +102,7 @@
   /* ---------- cuối ván ---------- */
   function tinCuoi(o,truoc){ const ra=[], G=g(), M=P.prog.missions(), tat=M.d.concat(M.w), b=((P.prof||{}).byGame||{})[o.game]||{};
     const D=van&&van.id===o.game&&van.D, ME=van?van.me:-1;
-    const R=sau; if(R&&R.lp>0) ra.push({i:'sao',m:'len',keu:1,t:[`+${R.lp} sao! ${R.T1.full}${R.T1.div>0&&R.T1.div<=6?` · ${R.T1.lp}/${R.T1.div}`:''}`,`+${R.lp} sao!`]}); else if(R&&R.lp<0) ra.push({i:'sao',m:'gap',t:['Mất 1 sao, thắng 1 ván là lấy lại','Mất 1 sao']}); else if(R&&R.may) ra.push({i:'sao',t:[`Thắng máy: +${R.may} tinh túy, 2 ván là 1 sao`,`+${R.may} tinh túy`]});
+    const R=sau; if(R&&R.lp>0) ra.push({i:'i-trophy',m:'len',keu:1,t:[`+${R.lp} sao! ${R.T1.full}${R.T1.div>0&&R.T1.div<=6?` · ${R.T1.lp}/${R.T1.div}`:''}`,`+${R.lp} sao!`]}); else if(R&&R.lp<0) ra.push({i:'i-chart',m:'gap',t:['Mất 1 sao, thắng 1 ván là lấy lại','Mất 1 sao']}); else if(R&&R.may) ra.push({i:'i-trophy',t:[`Thắng máy: +${R.may} tinh túy, 2 ván là 1 sao`,`+${R.may} tinh túy`]});
     if(o.win&&G.ws>=2) ra.push({i:'i-trophy',keu:1,t:[`Thắng ${G.ws} ván liền!`]});
     else if(o.win&&[1,5,10,25,50,100,200].includes(b.wins)) ra.push({i:'i-medal',keu:1,t:b.wins===1?['Ván thắng đầu tiên ở trò này!','Ván thắng đầu tiên!']:[`Ván thắng thứ ${b.wins} ở trò này!`,`Ván thắng thứ ${b.wins}!`]});
     else if(!o.win&&!o.draw&&D){ const kem=Math.max(...D.d)-D.d[ME]; if(kem>0&&kem<=Math.max(2,(D.dich||0)*.1)) ra.push({i:'i-chart',t:[`Suýt thắng! Chỉ kém ${kem} điểm`,`Chỉ kém ${kem} điểm!`]}); }
@@ -123,7 +124,7 @@
       sau=null; const r=cu.apply(this,arguments); try{ if(P.user&&P.prof) tinCuoi(o,truoc); }catch(e){ console.warn(e); } return r; }; }
 
   /* ---------- công tắc trong menu ba chấm ---------- */
-  function nut(){ const dd=$('#tb-dd'); if(!dd||$('#tb-cv')) return; const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-cv';
+  function nut(){ const dd=$('#tb-dd'); if(!dd||$('#tb-cv')) return; if(dd.classList.contains('open')) return void setTimeout(nut,400); const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-cv';
     const ve=()=>{ b.setAttribute('aria-pressed',bat()); b.title='Tin cổ vũ: '+(bat()?'bật':'tắt'); b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20h4"/></svg> Tin cổ vũ: ${bat()?'bật':'tắt'}`; };
     b.onclick=()=>{ try{ localStorage.setItem(KEY,bat()?'0':'1'); }catch(e){} if(!bat()){ hang=[]; cat(); } ve(); }; ve(); const s=$('#tb-sound'); if(s&&s.parentNode===dd) s.after(b); else dd.appendChild(b); }
   nut(); setTimeout(nut,1500);

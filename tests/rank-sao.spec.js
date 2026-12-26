@@ -37,6 +37,15 @@ test('ký hiệu thưởng dùng hình ngôi sao, không còn chữ "sao"; máy 
   expect(r[0][0]).toEqual({ chu: '+1', sao: 1, ngoc: 1, nhan: 'Thắng người thật: +1 sao và tinh túy' }); expect(r[1][0]).toEqual({ chu: '+1', sao: 1, ngoc: 0, nhan: 'Thắng người thật: +1 sao' }); expect(r[2][0]).toEqual({ chu: '+', sao: 0, ngoc: 1, nhan: 'Thắng được tinh túy' });
   expect(r.map(x => x[1].chu)).toEqual(['Thắng ván này: +1', 'Thắng ván này: +1', 'Thắng ván này: +']); expect(r.map(x => x[1].sao)).toEqual([1, 1, 0]); });
 
+test('chữ "sao" sau con số thành hình ở dải tin, chuông, tin trong ván và dòng cuối ván; chữ thường và tên lạ vẫn an toàn', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
+  const r = await page.evaluate(() => { const h = s => { const d = document.createElement('div'); d.innerHTML = PBG_SAO.chu(s); return [d.textContent === s, d.querySelectorAll('.sg-s').length, d.querySelectorAll('*').length]; };
+    PBG_TIN._doc().ds = [{ ma: 'x', at: Date.now(), t: 'Bạn đang hơn <img src=x onerror=1> 12 sao', b: 'Đồng II · 2/4 sao', i: 'brand/rank/star-on.webp', a: 'rank', n: 'Xem' }]; const d = document.createElement('div'); d.innerHTML = PBG_TIN.html();
+    return { mot: h('+1 sao! Bạc IV · 2/4 sao'), khong: h('Vì sao lên sao, 3 saola'), la: h('<b>5 sao</b>'), chuong: [d.querySelectorAll('.nt .sg-s').length, d.querySelectorAll('.nt img').length] }; });
+  expect(r).toEqual({ mot: [true, 2, 4], khong: [true, 0, 0], la: [true, 1, 2], chuong: [2, 0] });
+  const f = await page.evaluate(() => new Promise(ok => { const o = new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.className === 'pj-fly' && / sao/.test(n.textContent)) { o.disconnect(); ok([n.textContent.slice(0, 6), n.querySelectorAll('.sg-s').length]); } }))); o.observe(document.body, { childList: true }); Object.assign(PBG.prog.G(), { rp: 20 }); PBG.prog.onGame({ title: 'x', game: 'phom', n: 2, mins: 10, online: true, win: true, place: 1 }); setTimeout(() => ok(null), 8000); }));
+  expect(f).toEqual(['+1 sao', 1]); expect(page.loi).toEqual([]); });
+
 test('khách chưa đăng nhập chạm dải tin là thấy hướng dẫn lên rank đủ ba loại trò, chạm tên trò là vào', async ({ page }) => {
   await page.goto('/index.html'); await expect.poll(() => page.evaluate(() => !!window.PBG_SAO && !!window.openRkPage)).toBe(true); await ngu(1500); await cham(page, '#tinStrip'); const sg = page.locator('#rkPage .sg'); await expect(sg).toBeVisible(); await ngu(1500); expect((await sg.boundingBox()).y).toBeLessThan(page.viewportSize().height * .5);
   await expect(sg.locator('.sg-n')).toHaveCount(3); expect(await sg.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); await cham(page, sg.locator('.sg-c a').filter({ hasText: /^Phỏm$/ })); await page.waitForURL(/\/games\/phom\//); });
@@ -68,3 +77,13 @@ test('việc vừa xảy ra được báo trước: lên hạng, vượt bạn, 
   const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
   const r = await page.evaluate(() => { const D = PBG_TIN._doc(), P = PBG.prog; Object.defineProperty(window, 'PBG_TOP', { get: () => [], set() {} }); P.banBe = () => [{ id: 'z1', name: 'Minh', n: 0, rp: 21 }]; const g = P.G(); g.rp = 19; PBG_TIN.ra(); const ra = []; g.rp = 22; PBG_TIN.sauVan({ T0: P.rtier({ rp: 19 }), T1: P.rtier({ rp: 20 }), lp: 1, game: 'da-quy' }); ra.push(PBG_TIN.ra().t, PBG_TIN.ra().t); P.banBe = () => [{ id: 'z1', name: 'Minh', n: 0, rp: 25 }]; ra.push(PBG_TIN.ra().t); return ra; });
   expect(r).toEqual(['Bạn đã lên Bạc III!', 'Bạn vừa vượt Minh!', 'Minh vừa vượt bạn']); });
+
+test('nhóm Suy luận và Đồng đội: đủ trò, số trên nút đúng số thẻ hiện ra, mỗi trò chỉ có một nhóm chính', async ({ page }) => {
+  await page.goto('/index.html'); await page.waitForSelector('.g-card[data-gid="ma-soi"]'); const r = await page.evaluate(() => { const d = {}; CATS.forEach(c => c.ids.forEach(i => { d[i] = (d[i] || 0) + 1; })); const o = { trung: Object.keys(d).filter(i => d[i] > 1), thieu: GAMES.filter(g => g.ready && !d[g.id]).map(g => g.id), nhom: {}, lech: [] };
+    for (const c of CATS) { document.querySelector(`#gCats [data-cat="${c.k}"]`).click(); { const n = document.querySelector('#gCats .on').getBoundingClientRect(), h = document.querySelector('#gCats').getBoundingClientRect(); if (n.left < h.left - 1 || n.right > h.right + 1) o.lech.push('nút khuất ' + c.k); } const t = [...document.querySelectorAll('#gameList .g-card')].map(e => e.dataset.gid); o.nhom[c.k] = t; if (+document.querySelector(`#gCats [data-cat="${c.k}"] i`).textContent !== t.length) o.lech.push(c.k); } document.querySelector('#gCats [data-cat="all"]').click(); return o; });
+  expect([r.trung, r.thieu, r.lech]).toEqual([[], [], []]); expect(r.nhom.suyluan).toEqual(expect.arrayContaining(['ma-soi', 'nha-doc-tai', 'avalon', 'dem-ninja'])); expect(r.nhom.dongdoi).toContain('the-gang'); expect(r.nhom.baitay).toContain('the-gang'); });
+
+test('vòng tròn cấp đứng riêng, không ghi chung dòng với tên hạng; số và phần viền đúng EXP', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/index.html#me'); await expect(page.locator('#meRkCard .pj-cap')).toBeVisible({ timeout: 15000 });
+  const r = await page.evaluate(() => { const c = document.querySelector('#meRkCard .pj-card'), v = c.querySelector('.pj-cap'), a = v.getBoundingClientRect(), i = c.querySelector('.i').getBoundingClientRect(), k = c.getBoundingClientRect(), L = PBG.prog.lvl(PBG.prog.G().xp); return { so: v.querySelector('b').textContent === String(L.lv), vien: +v.querySelector('.c').getAttribute('stroke-dasharray').split(' ')[0] === Math.round(L.cur * 100 / L.need), tron: Math.abs(a.width - a.height) < 1, de: i.right > a.left + 1 || a.right > k.right, chu: /Cấp/.test(c.querySelector('.lv').textContent) }; });
+  expect(r).toEqual({ so: true, vien: true, tron: true, de: false, chu: false }); });
