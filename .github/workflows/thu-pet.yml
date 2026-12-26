@@ -1,7 +1,7 @@
 # Nhánh tạm: chỉ chạy bài thử Pet cho nhanh trước khi chạy đủ bộ trên nhánh phong-pet
 name: Thử Pet nhanh
 on: { push: { branches: [quay-phong-pet] } }
-permissions: { contents: read }
+permissions: { contents: write }
 concurrency: { group: thu-pet, cancel-in-progress: true }
 jobs:
   thu:
@@ -19,7 +19,10 @@ jobs:
       - working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test pet-phong pet.spec --project=${{ matrix.may }} --workers=${{ matrix.may == 'iphone' && 1 || 3 }}"
-      - uses: actions/upload-artifact@v4
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test pet-phong pet.spec --project=${{ matrix.may }} --workers=${{ matrix.may == 'iphone' && 1 || 3 }}" 2>&1 | tee nk.txt; exit ${PIPESTATUS[0]}
+      - name: Cất kết quả vào nhánh tạm
         if: always()
-        with: { name: 'thu-${{ matrix.may }}', path: "tests/ket-qua", retention-days: 3 }
+        run: |
+          mkdir -p tests/ket-qua; mv tests/nk.txt tests/ket-qua/; find tests/ket-qua -name '*.zip' -delete
+          mkdir -p /tmp/kq && cp -r "tests/ket-qua"/. /tmp/kq/ && cd /tmp/kq && git init -q && git config user.name may-thu && git config user.email may-thu@users.noreply.github.com
+          git add -A && git commit -qm "Kết quả ${{ matrix.may }} [skip ci]" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tam-ket-qua-${{ matrix.may }}

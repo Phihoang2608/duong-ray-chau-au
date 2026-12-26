@@ -1,7 +1,7 @@
 # Nhánh tạm chỉ để chụp ảnh và quay video phòng Pet. Không gộp vào main.
 name: Quay phòng Pet
 on: { push: { branches: [quay-phong-pet] } }
-permissions: { contents: read }
+permissions: { contents: write }
 concurrency: { group: quay, cancel-in-progress: true }
 jobs:
   quay:
@@ -15,6 +15,9 @@ jobs:
       - run: npm ci --no-audit --no-fund && timeout 300 npx playwright install --with-deps chromium
         working-directory: tests
       - run: node quay/quay.js ${{ matrix.viec }}
-      - uses: actions/upload-artifact@v4
+      - name: Cất kết quả vào nhánh tạm
         if: always()
-        with: { name: 'quay-${{ matrix.viec }}', path: quay/ra, retention-days: 5 }
+        run: |
+          if [ -d quay/ra/k ]; then sudo apt-get install -y -q ffmpeg >/dev/null 2>&1 || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg >/dev/null; }; ffmpeg -v error -y -framerate 25 -i quay/ra/k/%04d.jpg -c:v libx264 -crf 17 -pix_fmt yuv420p quay/ra/goc.mp4; rm -rf quay/ra/k; fi
+          mkdir -p /tmp/kq && cp -r "quay/ra"/. /tmp/kq/ && cd /tmp/kq && git init -q && git config user.name may-thu && git config user.email may-thu@users.noreply.github.com
+          git add -A && git commit -qm "Kết quả ${{ matrix.viec }} [skip ci]" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tam-ket-qua-${{ matrix.viec }}
