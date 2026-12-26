@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=37">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=38">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1423,7 +1423,7 @@ const oPhe = (x, fn, n = 0) => [`<img class="av" src="${avF(x)}" alt="">${XX(n)}
 const luoiSL = (n, nho) => { const [c, h] = nho && n <= 4 ? [4, 1] : n <= 10 ? [5, 2] : n <= 18 ? [6, 3] : [8, Math.max(4, Math.ceil(n / 8))]; return `style="--c:${c};--h:${h}"`; };
 const laSL = (su, viz, lop = '') => `<i class="lsl s-${su}${viz ? ' tt' : ''}${lop}">${sI(su)}</i>`, MOISL = new WeakMap(), laMoiSL = cd => S.turn === 'bird' && MOISL.get(cd) === S.gid + '.' + S.round;
 /* chọn cột: thấy đủ các lá đã đặt từ trước, lá đang cầm hiện mờ ở chỗ sẽ nằm */
-const oCot = (c, fn, su) => { const L = S.decree[c]; return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span><span class="ds" ${luoiSL(L.length + 1)}>${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: `${COLB[c]}: đang có ${L.length} lá`}]; };
+const oCot = (c, fn, su) => { const L = S.decree[c], kho = decreeCanDo(c, su) ? '' : viSaoVuong(c, su); return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span>${kho ? '<span class="kho">Giờ chưa có chỗ làm</span>' : ''}<span class="ds" ${luoiSL(L.length + 1)}>${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: kho ? `${COLB[c]}: ${kho}` : `${COLB[c]}: đang có ${L.length} lá`}]; };
 const oTL = (li, fn) => [`<img class="avc" src="${AVTL[li]}" alt=""><span>${LEADERS[li].n}</span>${LEADERS[li].v.map(c => HI(DKL[c])).join('')}`, fn, {k: 'tl', t: `${LEADERS[li].n}: ${LEADERS[li].v.map(c => COLN[c]).join(' + ')}`}];
 const diemI = n => `<b class="dm">+${n}</b><small>điểm</small>`, LAUP = '<i class="lup"></i>';
 function ask(msg, opts, f){
@@ -1857,6 +1857,16 @@ function decreeCanDo(col, suit){
   if (col === 'attack') return ids.some(i => S.cl[i].w.bird > 0 && FOES(f).some(e => here(i, e)));
   if (col === 'build') return S.sup.bird.roost > 0 && ids.some(i => ruler(i) === 'bird' && !S.cl[i].keep && S.cl[i].slots.includes(null) && count(i, 'bird', 'roost') === 0);
 }
+/* vì sao lá này không làm được: nói đúng điều kiện còn thiếu, để người chơi biết sao lại Hỗn loạn */
+function viSaoVuong(col, suit){
+  const o = suit === 'bird' ? 'khu nào' : 'khu ' + SUITVN[suit] + ' nào', ids = CL.map((_, i) => i).filter(i => suit === 'bird' || CL[i].suit === suit), quan = ids.filter(i => S.cl[i].w.bird > 0);
+  if (col === 'recruit') return S.sup.bird.w < 1 ? 'đã hết quân để tuyển' : `không ${o} có tổ`;
+  if (col === 'move') return !quan.length ? `không ${o} có quân Chim` : 'quân ở đó không có đường đi hợp lệ';
+  if (col === 'attack') return !quan.length ? `không ${o} có quân Chim` : 'chỗ có quân Chim không có địch để đánh';
+  if (S.sup.bird.roost < 1) return 'đã hết tổ để xây';
+  const chu = ids.filter(i => ruler(i) === 'bird'); if (!chu.length) return `Chim không làm chủ ${o}`;
+  return chu.every(i => count(i, 'bird', 'roost') > 0) ? 'khu đang làm chủ đều có tổ rồi' : 'khu đang làm chủ không còn chỗ xây tổ';
+}
 function decreeAdvance(){
   if (S.over || S.turn !== 'bird' || S.phase !== 'day' || S.cur || S.cstep) return;
   if (S.pend){ if (!S.ai.bird){ clearTimeout(decreeAdvance.t); decreeAdvance.t = setTimeout(decreeAdvance, 400); } return; }   // đang có hộp hỏi (vd. Bệnh viện dã chiến): chờ trả lời xong rồi đi tiếp
@@ -1870,13 +1880,13 @@ function decreeAdvance(){
 }
 function batLa(nx){
   if (!nx){ log('Sắc Lệnh đã giải quyết xong.'); return toEvening(); }
-  if (!decreeCanDo(nx.col, nx.suit)){ log(`Không thể thực hiện lá ${COLN[nx.col]} (${SUITVN[nx.suit]}) → HỖN LOẠN!`); return turmoil(); }
+  if (!decreeCanDo(nx.col, nx.suit)){ log(`Không thể thực hiện lá ${COLN[nx.col]} (${SUITVN[nx.suit]}) → HỖN LOẠN!`); return turmoil(nx); }
   S.cur = nx; S.actions = 1; S.mode = null;
   S.sel = null;
   log(`Sắc Lệnh: ${COLN[nx.col]} tại khu vực ${nx.suit === 'bird' ? 'bất kỳ (lá chim)' : SUITVN[nx.suit]}.`); refresh();
 }
-function turmoil(){
-  const nb = decreeList().filter(x => x.suit === 'bird').length;
+function turmoil(vuong){
+  const lyDo = vuong ? viSaoVuong(vuong.col, vuong.suit) : '', diem = S.vp.bird, nb = decreeList().filter(x => x.suit === 'bird').length;
   try { setTimeout(() => sfxR('hon_loan_nhuc_nha'), 700); setTimeout(() => sfxR('hon_loan_truat_quyen'), 3000); } catch (_){} S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
   COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => boLa(cd.c)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
   S.cur = null; S.actions = 0;
@@ -1888,7 +1898,7 @@ function turmoil(){
     try { sfxR('hon_loan_phe_vi'); setTimeout(() => sfxR('thu_linh_moi'), 1500); } catch (_){} log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
   };
   if (S.ai.bird) apply(bestLeader(pool));
-  else ask('Hỗn loạn: chọn Thủ lĩnh mới', pool.map(li => oTL(li, () => apply(li))));
+  else ask((vuong ? `<div class="hlv">${HI(DKL[vuong.col])}${laSL(vuong.suit, vuong.viz)}<span><b>Hỗn loạn</b> vì còn lá ${COLB[vuong.col]} chưa làm được: ${lyDo}.${S.dom.bird || !Math.min(nb, diem) ? '' : ` Mất ${Math.min(nb, diem)} điểm.`}</span></div>Chọn Thủ lĩnh mới` : 'Hỗn loạn: chọn Thủ lĩnh mới'), pool.map(li => oTL(li, () => apply(li))));
   refresh();
 }
 function decreeAddedOK(){
@@ -3771,7 +3781,7 @@ function renderPanel(){
     <p><b>Lãng khách</b>: mỗi hành động dùng vật phẩm (Giày, Kiếm, Đuốc, Nỏ, Búa…). Sáng sớm làm mới vật phẩm. Ban đêm nghỉ ngơi sửa vật phẩm hỏng, bốc bài (+1 lá mỗi Xu).</p><p><b>Bài</b>: bộ 54 lá thật. <b>Chế tạo</b> (Ban ngày): mỗi lá cần mảnh chế tạo đặt ở khu vực đúng loài (Mèo: xưởng, Chim: tổ, Liên minh: cảm tình, Lãng khách: búa); lá có đồ vật cho đồ + điểm, lá hiệu ứng đặt trước mặt dùng dần, lá Hiệu Triệu/Đột Kích dùng ngay. Lá Thống trị bị bỏ làm bài thường sẽ vào chồng có thể lấy; ai trả 1 lá cùng loài thì lấy được.</p></details></section>`;
   side.innerHTML = `<button id="sideX" title="Ẩn bảng" style="position:sticky;top:0;float:right;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #6b7a4a;background:#2b3a22;color:#f0e6c8;font-size:18px;cursor:pointer;margin:-4px -6px 0 6px">✕</button>` + h;
   document.getElementById('sideX').onclick = () => { side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; };
-  handHTML(); mvBarUpd(); dockUpd(); cntUpd(); buoiUpd();
+  handHTML(); mvBarUpd(); dichUpd(); dockUpd(); cntUpd(); buoiUpd();
 }
 
 const DOCKI={move:['🚶','Đi'],recruit:['🛡️','Tuyển'],overwork:['🪵','Gỗ'],extra:['➕','Thêm'],craft:['🔨','Chế'],spread:['📣','Lan'],organize:['🚩','Tổ chức'],revolt:['✊','Nổi dậy'],mobilize:['📥','Huy động'],train:['🎖️','Luyện'],explore:['🔦','Lục'],quest:['📜','Quest'],repair:['🔧','Sửa'],rest:['🛏️','Nghỉ'],adddecree:['📜','Sắc lệnh'],dominance:['👑','Thống trị'],takedom:['👑','Lấy'],
@@ -3974,7 +3984,7 @@ function mvBarUpd(){
   if (!ok || S.mode !== 'move' || document.body.classList.contains('inmenu')){ bar.style.display = 'none'; document.body.classList.remove('mv'); return; }
   const own = f === 'vag' ? 1 : S.cl[S.sel].w[f];
   bar.innerHTML = S.mode === 'move'
-    ? `<span class="tx"><b style="color:${MAU[f]}">${f === 'vag' && S.phase === 'morning' ? 'Trượt' : 'Di chuyển'} · </b>Chọn điểm đến</span>` + (f === 'vag' || own < 2 ? '' : `<button class="s" data-m="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span class="nn"><b>${S.moveN}</b>/${own}</span><button class="s" data-m="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button>`) + `<button class="x" data-m="x">Hủy</button>`
+    ? `<span class="tx"><b style="color:${MAU[f]}">${f === 'vag' && S.phase === 'morning' ? 'Trượt' : 'Di chuyển'} · </b>Chọn điểm đến</span>` + `<button class="x" data-m="x">Hủy</button>`
     : `<span>#${S.sel + 1}${f === 'vag' ? '' : ' · ' + own + ' quân'}</span><button data-m="go">${hN('move')} Di chuyển</button>`;
   bar.style.display = 'flex'; document.body.classList.add('mv');
 }
@@ -4133,6 +4143,25 @@ const myTurn = () => !S.over && !S.ai[S.turn] && !S.busy && !S.lock && !S.pend &
 const emitC = cid => { if (netGate(['c', cid])) return false; mapClick(cid); return true; };
 const emitM = k => { if (BARCLICK) BARCLICK({target: {closest: () => ({dataset: {m: k}})}}); };
 const dropMove = () => { if (S.mode === 'move' && S.sel !== null) emitM('x'); };
+/* CHỌN SỐ QUÂN: chạm khu đích thì hiện bảng cộng trừ ngay tại đó, bấm Đi mới đi. Bảng chỉ nằm trên máy người đang chơi, lệnh gửi đi vẫn là các lệnh cũ */
+let DICH = null, dichEl = null;
+/* đi n quân từ a sang b xong thì lá Sắc lệnh nào đang làm được sẽ hết chỗ làm */
+function lenhSeVuong(a, b, n){
+  if (S.turn !== 'bird' || !S.cur || S.fm > 0) return null; const L = decreeList().filter(x => !x.done && !(x.col === S.cur.col && x.i === S.cur.i)), W = S.cl[a].w, Z = S.cl[b].w, truoc = L.map(x => decreeCanDo(x.col, x.suit));
+  W.bird -= n; Z.bird += n; try { return L.find((x, i) => truoc[i] && !decreeCanDo(x.col, x.suit)) || null; } finally { W.bird += n; Z.bird -= n; }
+}
+function dichUpd(){
+  const f = S.turn, on = DICH && S.mode === 'move' && S.sel === DICH.a && f === DICH.f && !S.busy && !S.lock && !S.pend && !S.over && !S.ai[f] && !document.body.classList.contains('inmenu');
+  if (!on){ DICH = null; if (dichEl) dichEl.classList.remove('on'); return; }
+  if (!dichEl){ dichEl = document.createElement('div'); dichEl.id = 'dich'; document.body.appendChild(dichEl);
+    dichEl.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || !DICH || t.disabled) return; const k = t.dataset.k; if (k === 'di'){ const b = DICH.b; DICH = null; emitC(b); if (dichEl && !DICH) dichEl.classList.remove('on'); } else if (k === 'x'){ DICH = null; dichUpd(); } else emitM(k); }); }
+  const own = S.cl[S.sel].w[f], v = lenhSeVuong(DICH.a, DICH.b, S.moveN);
+  dichEl.className = 'on p-' + f; dichEl.innerHTML = `<div class="dh"><button data-k="minus"${S.moveN <= 1 ? ' disabled' : ''} aria-label="Bớt quân">−</button><span><img src="${avF(f)}" alt=""><b>${S.moveN}</b><small>/${own}</small></span><button data-k="plus"${S.moveN >= own ? ' disabled' : ''} aria-label="Thêm quân">+</button><button class="di" data-k="di">Đi</button><button class="x" data-k="x" aria-label="Chọn nơi khác">✕</button></div>${v ? `<div class="dv">${HI(DKL[v.col])}${laSL(v.suit, v.viz)}<span>Đi ${S.moveN} quân thì lá này hết chỗ làm, dễ Hỗn loạn</span></div>` : ''}`; dichPos();
+}
+function dichPos(){
+  if (!DICH || !dichEl) return; const c = CL[DICH.b], v = new THREE.Vector3(c.x, GY, c.z).project(camera), w = dichEl.offsetWidth, h = dichEl.offsetHeight, W = innerWidth, H = innerHeight, x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; v.set(c.x, GY, c.z - c.R).project(camera); const r = Math.abs(y - (1 - v.y) / 2 * H) + 8;
+  const X = Math.max(W > H ? 100 : 6, Math.min(W - w - 6, x - w / 2)); let Y = y - r - h; if (Y < 48) Y = Math.min(H - h - 6, y + r); const t = `translate(${Math.round(X)}px,${Math.round(Y)}px)`; if (dichEl.__t !== t) dichEl.style.transform = dichEl.__t = t;
+}
 function selectAt(cid){ dropMove(); if (S.sel !== cid) emitC(cid); }
 function pickUp(cid){ S.armed = null; dropMove(); if (!emitC(cid)) return; if (canGo(cid)){ emitM('go'); greet(cid); } }
 function greet(cid){ const f = S.turn, L = f === 'vag' ? [vis.vag] : vis.w[cid][f]; L.forEach(m => { const u = m && m.userData; if (!u || !m.visible) return; u.cheer = .55 + Math.random() * .2; try { if (u.fx || u.brows) setExpr(m, 'happy', .9); } catch (e){} }); POI = {x: CL[cid].x + Math.sin(viewAz()) * 30, z: CL[cid].z + Math.cos(viewAz()) * 30, until: pulse + 1.4}; try { sfx('step'); } catch (e){} }
@@ -4158,7 +4187,7 @@ function tapClearing(cid){
   if (S.mode === 'move' && S.sel !== null){
     if (cid === S.sel){ emitM('x'); return; }
     const w = moveWhy(S.sel, cid);
-    if (!w){ emitC(cid); return; }
+    if (!w){ const f = S.turn; if (f !== 'vag' && S.cl[S.sel].w[f] > 1 && !(DICH && DICH.b === cid)){ DICH = {a: S.sel, b: cid, f}; dichUpd(); return; } DICH = null; emitC(cid); return; }
     if (canGo(cid)){ pickUp(cid); return; }
     if (ADJ[S.sel].includes(cid)){ toast(w); return; }
     dropMove(); emitC(cid); return;
@@ -4282,7 +4311,7 @@ renderer.setAnimationLoop(() => {
         else if (Q.lv === 4){ renderer.setPixelRatio(1); }
         else renderer.setPixelRatio(.8);
         renderer.setSize(innerWidth, innerHeight, false); } } }
-  const sh = shake * .6, sx = (Math.random() - .5) * sh, sz = (Math.random() - .5) * sh; camera.position.x += sx; camera.position.z += sz; cntPos(); FRN++; if (MOBILE || (window.__q && __q.lv > 0)){ renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = FRN % 3 === 0; } renderer.render(scene, camera); camera.position.x -= sx; camera.position.z -= sz;
+  const sh = shake * .6, sx = (Math.random() - .5) * sh, sz = (Math.random() - .5) * sh; camera.position.x += sx; camera.position.z += sz; cntPos(); dichPos(); FRN++; if (MOBILE || (window.__q && __q.lv > 0)){ renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = FRN % 3 === 0; } renderer.render(scene, camera); camera.position.x -= sx; camera.position.z -= sz;
 });
 
 if (!LITE) await loadSkins();
