@@ -63,7 +63,7 @@
     const doc = w < h * .86, k = doc ? 'doc' : 'ngang', B = BO[k], khay = $('.pp-khay'); if (kieu !== k) { kieu = k; el.classList.toggle('nang', !doc); const G = PH.ROOT + 'assets/pet/phong/' + k; $('.nen').src = G + '.webp'; $('.day').src = G + '-bat-day.webp'; $('.trong').src = G + '-bat-trong.webp'; }
     let s, ox, oy, cao, day; const tren = $('.pp-tren').getBoundingClientRect().bottom + 6;
     if (doc) { const hs = h - khay.offsetHeight; day = hs - Math.min(34, hs * .06); s = Math.max(w / B.w, day / (B.chan * B.h)); ox = (w - B.w * s) / 2; oy = day - B.chan * B.h * s; }
-    else { const ws = w - khay.offsetWidth - 16; s = Math.max(h / B.h, w / B.w, (w - ws / 2) / (B.w / 2)); ox = Math.min(0, ws / 2 - B.w * s / 2); oy = Math.min(0, h - B.h * s); day = oy + B.chan * B.h * s; if (day > h - 10) { oy -= day - h + 10; day = h - 10; } }
+    else { const ws = w - khay.offsetWidth - 16; s = Math.max(h / B.h, w / B.w, (w - ws / 2) / (B.w / 2)); ox = Math.min(0, ws / 2 - B.w * s / 2); oy = Math.min(0, h - B.h * s); if (h <= 480) oy = Math.min(0, Math.max(oy, h - 32 - B.chan * B.h * s)); /* điện thoại xoay ngang: hạ cảnh xuống để Pet đứng to hơn */ day = oy + B.chan * B.h * s; if (day > h - 10) { oy -= day - h + 10; day = h - 10; } }
     const c = $('.pp-canh').style; c.width = B.w * s + 'px'; c.height = B.h * s + 'px'; c.transform = `translate(${ox}px,${oy}px)`;
     for (const [q, b] of [['.giuong', B.giuong], ['.bong', B.bong]]) { const z = $(q).style; z.left = b[0] * 100 + '%'; z.top = b[1] * 100 + '%'; z.width = b[2] * 100 + '%'; z.height = b[3] * 100 + '%'; }
     cao = Math.max(90, Math.min(day - tren, (doc ? 318 : 470) * s)); const rong_ = Math.min(cao * 1.12, doc ? w * .84 : w * .5), x = Math.max(6, ox + B.x * B.w * s - rong_ / 2);

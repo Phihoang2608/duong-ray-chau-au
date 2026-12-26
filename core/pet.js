@@ -103,7 +103,7 @@
     const on = !!v.online, tran = on ? EXP.tranNguoiNgay : EXP.tranMayNgay, b = o(s, 'bd'), goc = v.win ? (on ? EXP.thangNguoi : EXP.thangMay) : EXP.choiXong;
     const e = Math.max(0, Math.min(goc, tran - demNgay(b, on ? 'o' : 'm'))), th = e ? Math.min(expCho(), EXP.choMoiVan) : 0, c0 = cap(sp);
     if (e) { congNgay(b, on ? 'o' : 'm', e); if (!daChon()) cong(s, 'ci', e); /* chưa chọn Pet: để dành, không mất */ else { if (th) cong(s, 'co', th); cong(o(s, 'x'), sp, e + th); } }
-    luu(); if (!daChon()) { setTimeout(() => toast('Chọn một Pet ở trang chủ để nhận ' + e + ' EXP vừa rồi.'), 3600); return 0; } const c1 = cap(sp), T = tenPet(sp), kq = c1 > c0 ? 'lencap' : v.win ? 'mung' : 'buon'; hv(kq, 5000); ls.set('pbg-pet-kq', Date.now() + '|' + kq);
+    if (daChon()) daCham(); luu(); if (!daChon()) { setTimeout(() => toast('Chọn một Pet ở trang chủ để nhận ' + e + ' EXP vừa rồi.'), 3600); return 0; } const c1 = cap(sp), T = tenPet(sp), kq = c1 > c0 ? 'lencap' : v.win ? 'mung' : 'buon'; hv(kq, 5000); ls.set('pbg-pet-kq', Date.now() + '|' + kq);
     setTimeout(() => toast(!e ? T + ' đã đủ EXP ' + (on ? '' : 'với máy ') + 'hôm nay.' : duocTien(sp) && c1 > c0 ? T + ' đủ cấp tiến hóa rồi! Mở Pet để tiến hóa.' : c1 > c0 ? T + ' lên cấp ' + c1 + '!' : T + ' +' + (e + th) + ' EXP'), 3600);
     return e + th;
   }
