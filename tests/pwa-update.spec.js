@@ -1,7 +1,7 @@
 /* Cập nhật web khi người chơi đang đăng nhập; bộ nhớ đệm; mất mạng. Dùng máy chủ thử số 3 (đổi được phiên bản giữa chừng). */
 const C = require('./lib/chung'); const { test, expect, cham, ngu } = C; const MC = 'http://localhost:8793';
 test.describe.configure({ mode: 'serial' });
-test.afterEach(async () => { await fetch(MC + '/__ctl/ngat?v=0'); });
+test.afterEach(async () => { await fetch(MC + '/__ctl/ngat?v=0'); await fetch(MC + '/__ctl/hut?n=0'); });
 const V = p => p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const w = r && r.active; if (!w) return 0; return new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data.v); w.postMessage({ t: 'ver' }, [c.port2]); setTimeout(() => ok(-1), 3000); }); });
 const coSW = p => expect.poll(() => V(p).catch(() => 0), { timeout: 25000, message: 'service worker chạy' }).toBeGreaterThan(400);
 
@@ -20,3 +20,13 @@ test('bộ nhớ đệm không chứa trả lời đăng nhập hay hồ sơ; ch
 test('mất mạng, mở game chưa từng mở: báo mất mạng có nút Thử lại, không hiện trang chủ hỏng @loi-cu', async ({ page, context }, info) => {
   /* Firefox của Playwright: setOffline chặn luôn cả service worker, nên ngắt ở phía máy chủ */ const matMang = v => info.project.name === 'firefox' ? fetch(MC + '/__ctl/ngat?v=' + +v) : context.setOffline(v);
   await page.goto(MC + '/index.html'); await coSW(page); await page.reload(); await ngu(1500); await matMang(true); await page.goto(MC + '/games/chess/', { waitUntil: 'domcontentloaded' }).catch(() => {}); await expect(page.locator('body')).toContainText('Mất kết nối mạng', { timeout: 10000 }); await matMang(false); await cham(page, page.locator('button', { hasText: 'Thử lại' })); await expect(page.locator('#pbg-gate,#pbg-login,.tb-top').first()).toBeAttached({ timeout: 20000 }); });
+
+/* 26/12: ngay sau khi lên bản mới, trang Xếp hạng của chủ web trơ ra nút trắng vì hai file trang trí tải hụt mà không ai tải lại */
+const dep = p => p.evaluate(() => { const b = document.querySelector('#rkPage .xh-tab'); return !!b && getComputedStyle(b).borderTopStyle !== 'outset' && getComputedStyle(document.querySelector('#rkPage .xh-card')).borderRadius === '20px'; });
+for (const f of ['core/xephang.css', 'fonts/fonts.css']) test('file trang trí tải hụt 3 lần: trang tự tải lại, không để trơ nút trắng: ' + f, async ({ page }) => {
+  await fetch(MC + '/__ctl/hut?n=3&f=' + f); await page.goto(MC + '/index.html#rank'); await expect.poll(() => page.evaluate(f => [...document.querySelectorAll('link[rel="stylesheet"]')].some(l => { try { return l.href.includes(f) && l.sheet.cssRules.length > 0; } catch (e) { return false; } }), f), { timeout: 25000 }).toBe(true); await expect.poll(() => dep(page), { timeout: 15000 }).toBe(true); });
+
+test('lên bản mới đúng lúc mạng hụt file trang trí: chưa nhận bản mới, bản cũ còn đủ; có mạng lại thì nhận, mất mạng vẫn đẹp', async ({ page, context }, info) => {
+  test.skip(info.project.name === 'firefox', 'setOffline của Firefox chặn cả service worker'); await page.goto(MC + '/index.html'); await coSW(page); await page.reload(); await ngu(1500); const v0 = await V(page), cap = () => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update().catch(() => {}); });
+  await fetch(MC + '/__ctl/hut?n=99&f=core/xephang.css'); await fetch(MC + '/__ctl/tang'); await cap(); await ngu(5000); expect(await V(page), 'thiếu file thì không được xoá bản cũ').toBe(v0);
+  await fetch(MC + '/__ctl/hut?n=0'); await cap(); await expect.poll(() => V(page), { timeout: 25000 }).toBeGreaterThan(v0); await context.setOffline(true); try { await page.goto(MC + '/index.html#rank', { waitUntil: 'domcontentloaded' }); await expect.poll(() => dep(page), { timeout: 15000 }).toBe(true); } finally { await context.setOffline(false); } });
