@@ -210,6 +210,7 @@
   @media(max-width:540px){.pet-the{grid-template-columns:50px minmax(0,1fr) auto;gap:8px;padding:5px 6px}.pet-tt b{font-size:14px}.pet-nut .pet-b{font-size:13px;padding:6px 11px}.pet-nut .dai{display:none}.pet-nut .ngan{display:inline}}
   @media(max-width:720px){
     .pet-ov{align-items:flex-end;padding:0}.pet-bx{border-radius:20px 20px 0 0;max-height:calc(100dvh - 20px);width:100%;padding-bottom:env(safe-area-inset-bottom,0px)}.pet-dau{grid-template-columns:92px minmax(0,1fr) 44px}.pet-dau .pet-san{height:92px}.pet-bx.t-do{height:calc(100dvh - 20px)}.t-do .pet-dau{grid-template-columns:170px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:170px}}
+  @media(max-width:360px){.t-do .pet-dau{grid-template-columns:110px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:120px}}
   @media(max-height:480px){.pet-cn button{min-height:62px;flex-direction:row;font-size:12px}.pet-cn .h{width:32px;height:32px;flex:none}.pet-cn small{display:none}.pet-dau .pet-san{height:64px}.pet-dau{padding:8px 12px}.t-do .pet-dau{grid-template-columns:130px minmax(0,1fr) 44px}.t-do .pet-dau .pet-san{height:104px}.t-quay .pet-dau{grid-template-columns:minmax(0,1fr) 44px;padding:4px 12px}.t-quay .pet-dau .pet-san,.t-quay .pet-dau .pet-bar,.t-quay .pet-dau small{display:none}}`;
   const st = document.createElement('style'); st.id = 'pet-css'; st.textContent = CSS; document.head.appendChild(st);
 
