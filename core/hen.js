@@ -22,6 +22,9 @@
 
   const noi=(h,ms,nut)=>P.toast('<span>'+h+'</span>',ms,nut||[],1), co=(x,h,ms,nut)=>P.toast(P.avHTML(x.av,'sm')+'<span>'+h+'</span>',ms,nut||[],1);
 
+  /* thông báo cũ của cùng một lời hẹn: tin mới tới thì cất đi, không để hai câu chồng nhau */
+  const cuTB={}, kh=o=>'di:'+(o.uid||o.id); const thay=(k,el,o)=>{ if(cuTB[k]) cuTB[k].el.remove(); if(el) cuTB[k]={el,o}; else delete cuTB[k]; };
+
   /* ---------- gửi lời hẹn ---------- */
   function gui(o){ if(!o) return; if(!P.user) return P.openLogin('Đăng nhập để hẹn đấu.');
     if(da(o)) return noi('Bạn đã hẹn '+ten(o)+' rồi. Bạn ấy chơi xong web sẽ báo.');
@@ -29,7 +32,7 @@
     ghi('di',doc('di').concat({hid,uid:o.uid||null,id:o.id,name:o.name,av:o.av,at:Date.now()}));
     const msg=()=>P.send(to,{t:'hen',hid,title:R.title||'',link:R.link||'',code:R.code||''});
     msg(); const cu=o.pl===undefined; if(cu) P.send(to,{t:'poke'});   /* máy bên kia còn chạy bản cũ, chưa hiểu lời hẹn: báo kiểu cũ, loại không làm rời ván */
-    noi('Đã hẹn '+ten(o)+'. Bạn ấy chơi xong web sẽ báo bạn.',6000);
+    thay(kh(o),noi('Đã hẹn '+ten(o)+'. Bạn ấy chơi xong web sẽ báo bạn.',6000),o);
     if(!cu) [4000,9000,16000].forEach((ms,i)=>setTimeout(()=>{ const x=doc('di').find(y=>y.hid===hid); if(!x||x.ok) return; if(i<2) return msg();
       bo('di',hid); veLai(); noi('Chưa gửi được lời hẹn tới '+ten(o)+'. Bạn thử lại hoặc nhắn tin nhé.',7000); },ms));
     veLai(); }
@@ -41,14 +44,14 @@
     const L=doc('den').filter(x=>!(uid?x.uid===uid:x.id===id));
     const x={hid:String(m.hid||'i'+Date.now().toString(36)).slice(0,24),uid,id,name:String(m.name||'Người chơi').slice(0,40),av:String(m.av||'👤').slice(0,300),title:String(m.title||'').slice(0,60),at:Date.now(),thay:0};
     ghi('den',L.concat(x)); try{ P.bellUpd(); }catch(e){} return x; }
-  function bao(x){ if(P.dangVan()<2) return nhip(); co(x,`${ten(x)} hẹn bạn chơi${x.title?' <b>'+esc(x.title)+'</b>':''}. Xong ván này web sẽ nhắc.`,7000,[{t:'Đã rõ'}]); }
+  function bao(x){ if(P.dangVan()<2) return nhip(); thay('den',co(x,`${ten(x)} hẹn bạn chơi${x.title?' <b>'+esc(x.title)+'</b>':''}. Xong ván này web sẽ nhắc.`,7000,[{t:'Đã rõ'}])); }
   function onMsg(m){ if(!m) return;
     if(m.t==='hen'){ P.send(m.fuid||m.from,{t:'hennhan',hid:m.hid}); if(doc('den').some(x=>x.hid===m.hid)) return; bao(them(m)); }
     else if(m.t==='inv'){ const cu=doc('den').find(x=>x.uid&&x.uid===m.fuid&&Date.now()-x.at<60000); if(!cu) bao(them(m)); P.send(m.fuid||m.from,{t:'henban',title:tenGame({game:P.vanTT().title})}); }
     else if(m.t==='hennhan') sua('di',m.hid,x=>{ x.ok=1; });
     else if(m.t==='henban'){ const o={uid:m.fuid||null,id:m.from,name:m.name,av:m.av}; if(da(o)) return;
       ghi('di',doc('di').concat({hid:'b'+Date.now().toString(36),uid:o.uid,id:o.id,name:o.name,av:o.av,at:Date.now(),ok:1,cho:Date.now()+8000}));
-      noi(ten(o)+' đang chơi dở'+(m.title?' <b>'+esc(m.title)+'</b>':'')+' nên lời mời đã đổi thành lời hẹn. Bạn ấy chơi xong web sẽ báo bạn.',8000); veLai(); } }
+      thay(kh(o),noi(ten(o)+' đang chơi dở'+(m.title?' <b>'+esc(m.title)+'</b>':'')+' nên lời mời đã đổi thành lời hẹn. Bạn ấy chơi xong web sẽ báo bạn.',8000),o); veLai(); } }
 
   /* ---------- thẻ "Lời hẹn đấu" sau ván ---------- */
   function tinh(x){ const o=tim(x); if(!o) return {s:'Không còn online',nt:1};
@@ -85,10 +88,11 @@
   const che=()=>!!document.querySelector('#pbg-gate,#pbg-login.open,#pj-ov.open'+(innerWidth<640?',#msr.open':''));
   function nhip(){ if(!P.user||document.hidden) return;
     if(P.dangVan()>=2){ if(mo) dong(); }
-    else if(biet()){ const L=doc('den'); if(L.some(x=>!x.thay)&&!che()){ L.forEach(x=>{ x.thay=1; }); ghi('den',L); mo=true; } if(mo) ve(); }
+    else if(biet()){ const L=doc('den'); if(L.some(x=>!x.thay)&&!che()){ L.forEach(x=>{ x.thay=1; }); ghi('den',L); mo=true; thay('den'); } if(mo) ve(); }
+    if(P.room) for(const k in cuTB){ const o=cuTB[k].o&&tim(cuTB[k].o), r=o&&phong(o); if(r&&r.code===P.room.code) thay(k); }   /* bạn ấy đã vào phòng mình rồi, khỏi nhắc mời nữa */
     doc('di').forEach(x=>{ if(x.cho&&Date.now()<x.cho) return; const o=tim(x); if(!o||P.dangChoi(o)) return;
       bo('di',x.hid); veLai(); const minh=P.van===2, moi=!!P.room&&!minh, y={uid:o.uid,name:o.name||x.name,av:o.av||x.av};
-      co(y,`${ten(y)} chơi xong rồi.`,20000,minh?[{t:'Đã rõ'}]:[moi?{t:'Mời chơi',cls:'g',f:()=>P.invite(o.id)}:{t:'Nhắn tin',cls:'g',f:()=>P.openDM&&P.openDM(y)},{t:'Để sau'}]);
+      thay(kh(y),co(y,`${ten(y)} chơi xong rồi.`,20000,minh?[{t:'Đã rõ'}]:[moi?{t:'Mời chơi',cls:'g',f:()=>P.invite(o.id)}:{t:'Nhắn tin',cls:'g',f:()=>P.openDM&&P.openDM(y)},{t:'Để sau'}]),y);
       P.note({av:y.av,uid:y.uid,html:ten(y)+' đã chơi xong, bạn hẹn đấu với bạn ấy lúc nãy',k:'inv',key:'hen|'+x.hid}); }); }
   setInterval(nhip,3000); addEventListener('pbg-van',()=>setTimeout(nhip,1200)); addEventListener('pbg-online',()=>{ if(doc('di').length||mo) nhip(); });
 

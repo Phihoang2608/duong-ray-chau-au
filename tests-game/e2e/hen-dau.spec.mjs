@@ -39,20 +39,22 @@ const chay = async (p, them = 1) => { const v = (await st(p)).v; await expect.po
 const khongLoi = (...L) => expect([...new Set(L.flatMap(x => x.errors))]).toEqual([]);
 
 test('hẹn đấu: không mời được người đang chơi, ván của họ chạy tiếp, chơi xong thấy lời hẹn và vào đúng phòng', async ({ ba }) => {
-  test.setTimeout(240000); const { A, B, C } = ba; await vaoVan(B, C, 'tlmb'); await moPhong(A);
+  test.setTimeout(240000); const { A, B, C } = ba; await vaoVan(B, C, 'tlmb');
+  /* ván Tiến Lên hai người có khi vài giây là hết: cho Lương dừng tay tới khi hẹn xong */
+  await B.page.evaluate(() => { window.__buoc = __apStep; window.__apStep = () => {}; }); await moPhong(A);
   await expect(nut(A, B)).toHaveText('Hẹn đấu', { timeout: 15000 }); await expect(nut(A, C)).toHaveText('Hẹn đấu'); await chup(A.page, '1-phi-moi-ban');
   const url = B.page.url(); await nut(A, B).click(); await expect(nut(A, B)).toHaveText('Đã hẹn'); await expect(nut(A, B)).toBeDisabled(); await expect(A.page.locator('#pbg-toasts')).toContainText('Đã hẹn Lương'); await chup(A.page, '2-phi-da-hen');
-  const t = B.page.locator('#pbg-toasts .pbg-t', { hasText: 'hẹn bạn chơi' }); await expect(t).toContainText('Đảo Khai Hoang'); await expect(t.locator('button')).toHaveText(['Đã rõ']); await gon(B.page, t); await chup(B.page, '3-luong-dang-choi');
+  const t = B.page.locator('#pbg-toasts .pbg-t', { hasText: 'hẹn bạn chơi' }); await expect(t).toContainText('Đảo Khai Hoang'); await expect(t.locator('button')).toHaveText(['Đã rõ']); await gon(B.page, t); await chup(B.page, '3-luong-dang-choi'); expect((await st(B.page)).over).toBe(false); await B.page.evaluate(() => { window.__apStep = window.__buoc; });
   await expect(B.page.locator('#pbg-hen')).toHaveCount(0); expect(B.page.url()).toBe(url); await chay(B.page); await chay(C.page);
   /* máy bên kia xác nhận đã nhận lời hẹn */
   expect(await A.page.evaluate(() => JSON.parse(localStorage.getItem('pbg-hen-di:' + PBG.myId)).map(x => x.ok))).toEqual([1]);
   await expect.poll(async () => (await st(B.page)).over, { timeout: 150000, intervals: [500] }).toBe(true);
-  const the = B.page.locator('#pbg-hen'); await expect(the).toContainText('Phi hẹn bạn chơi Đảo Khai Hoang', { timeout: 20000 }); await expect(the).toContainText('Phòng CATA đang mở'); await chup(B.page, '4-luong-choi-xong');
+  const the = B.page.locator('#pbg-hen'); await expect(the).toContainText('Phi hẹn bạn chơi Đảo Khai Hoang', { timeout: 20000 }); await expect(the).toContainText('Phòng CATA đang mở'); await expect(t, 'câu nhắc cũ phải cất đi khi thẻ hẹn hiện').toHaveCount(0); await chup(B.page, '4-luong-choi-xong');
   /* cùng thẻ đó trên màn hình máy tính */
   const co = B.page.viewportSize(); await B.page.setViewportSize({ width: 1280, height: 800 }); await chup(B.page, '10-may-tinh'); await B.page.setViewportSize(co);
   const x = A.page.locator('#pbg-toasts .pbg-t', { hasText: 'chơi xong rồi' }); await expect(x).toBeVisible({ timeout: 15000 }); await gon(A.page, x); await expect(nut(A, B)).toHaveText('Mời chơi'); await chup(A.page, '5-phi-duoc-bao');
   await the.locator('button', { hasText: 'Vào phòng' }).click(); await B.page.waitForURL(/dao-khai-hoang\/index\.html#p-CATA/, { timeout: 15000 }); await B.page.waitForSelector('#j-go', { timeout: 20000 }); await dismiss(B.page); await B.page.click('#j-go');
-  await A.page.click('.wr-tabs [data-lt=room]'); await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương', { timeout: 20000 }); await chup(A.page, '6-phi-luong-chung-phong'); khongLoi(A, B, C);
+  await A.page.click('.wr-tabs [data-lt=room]'); await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương', { timeout: 20000 }); await expect(x, 'Lương vào rồi thì thôi nhắc mời').toHaveCount(0, { timeout: 15000 }); await chup(A.page, '6-phi-luong-chung-phong'); khongLoi(A, B, C);
 });
 
 test('lời mời lọt tới người đang chơi (tab cũ, tin online về trễ): tự thành lời hẹn, không có nút rời ván', async ({ ba }) => {
