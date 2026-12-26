@@ -20,7 +20,7 @@
    'poker':['Poker Texas Hold\'em','2 lá tẩy, 5 lá chung. Bạn theo hay bỏ?','Mặt lạnh lên, bài xấu vẫn thắng được','4 vòng tố, ván nào cũng hồi hộp'],
    'side-effects':['Phòng Khám Tâm Trí','Chữa cho mình, tặng tác dụng phụ cho bạn bè','Chữa hết rối loạn trước là thắng','Trò bài lạ, càng chơi xấu nhau càng vui'],
    'bon-mau':['Bốn Màu','Còn 1 lá mà quên hô là toang!','Tung +4 vào mặt đứa bạn thân xem sao','Tối đa 8 người, càng đông càng loạn'],
-   'meo-no':['Bom Lông Xù','Rút lá tiếp theo… có phải bom không?','Còn thẻ Gỡ Bom thì còn cười được','Đẩy lượt cho người khác, để họ ăn bom'],
+   'meo-no':['Mèo Nổ','Rút lá tiếp theo… có phải bom không?','Còn thẻ Gỡ Bom thì còn cười được','Đẩy lượt cho người khác, để họ ăn bom'],
    'the-gang':['Băng Cướp','Cả bàn cùng một phe: mở đủ 3 két là thắng','Không được nói bài, chỉ được xếp chip. Hiểu nhau không?','Trò hợp tác, không ai phải thua một mình'],
    'lat-7':['Liều Hay Dừng','Rút thêm một lá nữa thôi… hay dừng?','Đủ 7 số khác nhau: thưởng ngay 15 điểm','Luật học trong 1 phút, tham là bùng!'],
    'ganh-xiec':['Gánh Xiếc','Không được xếp lại bài trên tay, khó mà vui','Lật ngược cả tay bài, thế cờ đổi luôn','Đánh hay nhặt? Một quyết định đổi cả ván'],

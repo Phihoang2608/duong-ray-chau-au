@@ -1,4 +1,4 @@
-/* Tiếng thật của Bốn Màu và Bom Lông Xù: mỗi tình huống gọi đúng file, file mở được, hai lần gọi sát nhau chỉ kêu một lần. */
+/* Tiếng thật của Bốn Màu và Mèo Nổ: mỗi tình huống gọi đúng file, file mở được, hai lần gọi sát nhau chỉ kêu một lần. */
 const C = require('./lib/chung'); const { test, expect, ngu, cham } = C;
 const BO = {
   'bon-mau': { file: ['bm-con1', 'bm-cam', 'bm-dao', 'bm-cong2', 'bm-cong4', 'bm-mau', 'bm-bat', 'bm-thach', 'bai-thang'], ev: S => [[{ k: 'skip', seat: 0, to: 1 }, 'bm-cam'], [{ k: 'rev', seat: 0 }, 'bm-dao'], [{ k: 'd2', seat: 0, to: 1, pen: 2 }, 'bm-cong2'], [{ k: 'f4', seat: 0, to: 1, color: 'r' }, 'bm-cong4'], [{ k: 'play', seat: 1, card: 'kW', color: 'g' }, 'bm-mau'], [{ k: 'uno', seat: 1 }, 'bm-con1'], [{ k: 'catch', seat: 0, to: 1 }, 'bm-bat'], [{ k: 'ch', seat: 0, to: 1, ok: true }, 'bm-thach'], [{ k: 'win', seat: 0, pts: 5 }, 'bai-thang']] },
