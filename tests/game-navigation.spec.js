@@ -38,7 +38,7 @@ test('link tạo phòng (#mk-) khi chưa đăng nhập: đăng nhập xong vẫn
 
 /* 26/12: từ khi có nhạc nền trang chủ, bài 01 trên Firefox hỏng: file nhạc tải dở giữ đường truyền, trang game không tải xong */
 test('nhạc nền trang chủ: vẫn phát khi ở lại, chạm thẳng vào game thì không tải, rời trang thì ngắt hẳn', async ({ page }) => {
-  await page.addInitScript(() => { window.__am = []; const A = window.Audio; window.Audio = function (...x) { const a = new A(...x); window.__am.push(a); return a; }; }); const nhac = []; page.on('request', r => { if (/assets\/music/.test(r.url())) nhac.push(r.url()); });
+  await page.addInitScript(() => { window.__am = []; const A = window.Audio; window.Audio = function (...x) { const a = new A(...x); window.__am.push(a); return a; }; }); const nhac = []; page.on('request', r => { if (/assets\/music\/home-/.test(r.url())) nhac.push(r.url()); });
   const tk = await C.taoTK('Nghe Nhac'); await C.dangNhap(page, tk, '/index.html'); await page.goto('/index.html?x=1'); await page.waitForSelector('.g-card'); const co = () => page.evaluate(() => window.__am.some(a => /assets\/music/.test(a.getAttribute('src') || '')));
   await page.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await expect.poll(co, { timeout: 5000 }).toBe(true);
   await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); }); expect(await co(), 'rời trang phải nhả nhạc').toBe(false);

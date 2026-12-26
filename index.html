@@ -3305,8 +3305,9 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
   function nextTrack(){ idx=(idx+1)%order.length; cur(); play(); }
   function stop(){ if(!audio) return; fadeTo(0,450); setTimeout(function(){ try{ audio.pause(); }catch(e){} },500); }
   /* bắt đầu khi người dùng chạm lần đầu (đúng chính sách tự phát của trình duyệt) */
-  /* chờ nửa giây: lần chạm đầu thường chính là bấm vào game, trang sắp đi thì đừng tải nhạc làm gì */
-  var cho=null; document.addEventListener('pointerdown', function(){ cho=setTimeout(function(){ if(on()) play(); },500); }, {once:true, capture:true});
+  /* lần chạm vào game hay liên kết là trang sắp đi: đừng tải nhạc, để dành lần chạm sau. Chạm chỗ khác thì chờ nửa giây rồi mới phát */
+  var cho=null; document.addEventListener('pointerdown', function dau(e){ if(e.target.closest&&e.target.closest('a[href],.g-card,#gMenu,#joinForm,.quick-join-form,.room-card,[data-join]')) return;
+    document.removeEventListener('pointerdown', dau, true); cho=setTimeout(function(){ if(on()) play(); },500); }, true);
   /* rời trang: ngắt hẳn việc tải nhạc. Để dở thì Firefox giữ đường truyền, trang game quay mãi không tải xong (26/12) */
   window.addEventListener('pagehide', function(){ clearTimeout(cho); if(!audio) return; if(fadeT){ clearInterval(fadeT); fadeT=null; } try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(e){} });
   window.addEventListener('pageshow', function(e){ if(e.persisted&&on()&&started) play(); });
