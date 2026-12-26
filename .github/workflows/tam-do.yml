@@ -1,0 +1,28 @@
+# TẠM: đo bài "lên bản mới đúng lúc mạng hụt" trên iPad giả lập, so main với gach-bong. Xoá sau khi đo xong.
+name: Tạm đo iPad
+on: { push: { branches: [tam-do-ipad] } }
+permissions: { contents: read }
+jobs:
+  do:
+    name: ${{ matrix.ref }} ${{ matrix.lan }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { ref: [main, gach-bong], lan: [1, 2] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - working-directory: tests
+        run: |
+          npm ci --no-audit --no-fund
+          for i in 1 2 3; do timeout 180 npx playwright install --with-deps webkit && break; done
+          # chỉ thêm dòng ghi giờ vào máy chủ thử, không đổi bài thử
+          sed -i "s#^    if (ngat) return q.socket.destroy();#    if (/sw.js|xephang.css|index.html|account.js/.test(p)) console.error('GIO', Date.now() % 1e7, p, 'hut=' + hut, 'V+' + vTang);\n&#; s#^    if (p.startsWith('/__ctl/')) {#&\n      console.error('GIO', Date.now() % 1e7, 'LENH', q.url);#" lib/may-chu.js
+          grep -c "console.error('GIO'" lib/may-chu.js
+          node lib/chuan-bi.js
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test pwa-update.spec.js --project=ipad --workers=1 --repeat-each=12 --grep 'lên bản mới đúng lúc'"
