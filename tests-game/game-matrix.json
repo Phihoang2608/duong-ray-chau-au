@@ -408,7 +408,7 @@
    "frame": "rieng-3d",
    "players": null,
    "home": true,
-   "beta": true,
+   "beta": false,
    "oval": false,
    "note": ""
   },
