@@ -13,6 +13,7 @@
 {"id":"bon-mau","t":"Bốn Màu","a":2,"b":8,"c":"danhbai","d":"Đánh bài cùng màu hoặc cùng số, tung Cấm lượt, Đảo chiều, +2, +4. Nhớ hô Còn 1 trước khi đánh lá cuối!"},
 {"id":"meo-no","t":"Mèo Nổ","a":2,"b":5,"c":"danhbai","d":"Rút bài né Mèo Nổ: Gỡ Bom cứu mạng, Từ Chối chặn bài, Tấn Công đẩy lượt cho người khác. Ai sống sót đến cuối là người thắng."},
 {"id":"the-gang","t":"Băng Cướp","a":2,"b":6,"c":"baitay","d":"Game hợp tác: cả băng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két thành công 3/4 để thắng."},
+{"id":"den-long","t":"Đêm Hội Đèn Lồng","a":2,"b":6,"c":"danhbai","d":"Giữ kín một lá, đoán lá người khác để làm họ tắt đèn. Vòng chơi chỉ một hai phút, ai gom đủ đèn trước là thắng."},
 {"id":"lat-7","t":"Liều Hay Dừng","a":3,"b":8,"c":"danhbai","d":"Rút thêm hay dừng lại? Gom các số khác nhau để lấy điểm, trùng số là bùng. Đủ 7 số thì Liều Hay Dừng thưởng 15 điểm."},
 {"id":"ganh-xiec","t":"Gánh Xiếc","a":3,"b":5,"c":"danhbai","d":"Đánh bộ bài hoặc nhặt lá từ bàn, lật số và giữ nguyên thứ tự tay bài. Ít bài dư nhất là thắng."},
 {"id":"duong-mon","t":"Thiên Nhiên Gọi Mời","a":1,"b":5,"c":"chienthuat","d":"Dắt 2 người leo núi qua 3 mùa trên bàn chơi 3D, nhặt tài nguyên, khám phá 63 danh thắng của 63 tỉnh thành Việt Nam, chụp ảnh."},

@@ -30,6 +30,7 @@ const M={
   'lo-to':S=>zero(S,'bag'),
   'co-ty-phu':S=>{ if(S.dk) zero(S.dk,...Object.keys(S.dk)); },
   'thung-lung':S=>{ S.bag=fill(S.bag,'b'); if(isA(S.deck)) S.deck=S.deck.map(c=>Object.assign({},c,{id:0})); if(isA(S.spile)) S.spile=S.spile.map(c=>c&&typeof c==='object'?Object.assign({},c,{id:0}):0); },
+  'den-long':S=>{ zero(S,'deck'); S.priv={}; S.kn=fill(S.kn,null); if(S.phase==='over'||S.step==='roundend') return; if(S.aside!=null) S.aside=0; S.hand=(S.hand||[]).map(h=>fill(h,0)); },
   'lat-7':S=>{ if(isA(S.deck)) S.deck=S.deck.map(()=>({id:'x',k:'n',v:0})); },
   'thuyen-truong':S=>{ const up=t=>{ if(t&&isA(t.f)) t.f=[t.f[t.u],t.f[t.u]]; }; if(isA(S.bag)) S.bag=S.bag.map(()=>({f:['swab','swab'],u:0})); up(S.cur); if(!over(S)) (S.B||[]).forEach(b=>(b||[]).forEach(c=>(c||[]).forEach(up))); },
   /* bài tây */
