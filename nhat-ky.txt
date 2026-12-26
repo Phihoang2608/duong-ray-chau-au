@@ -1,0 +1,13 @@
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0} {"an":0,"vv":0,"tt":"doi","vui":10,"banh":true,"cap":1,"xu":500,"own":{"k-khan-do":1,"h-non-la":1}}
+{"an":2,"vv":0,"tt":"buonngu","vui":30,"banh":false,"cap":1,"xu":480,"own":{"k-khan-do":1,"h-non-la":1}}
+{"an":5,"vv":0,"tt":"buonngu","vui":60,"banh":false,"cap":1,"xu":480,"own":{"k-khan-do":1,"h-non-la":1}}
+ĐẠT cho ăn 50192ms
+{"nen":"doi","bc":"giatminh","coGL":true,"kieu":"doc","dangAn":0}
+{"nen":"doi","bc":"giatminh","coGL":true,"kieu":"doc","dangAn":0}
+ĐẠT vuốt, ngủ, đánh thức 18988ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0}
+ĐẠT mở bảng cũ rồi về phòng 26010ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0}
+ĐẠT chế độ nhẹ 14617ms
+{"nen":"doi","bc":"","coGL":true,"kieu":"doc","dangAn":0}
+ĐẠT chưa chọn Pet 15516ms
