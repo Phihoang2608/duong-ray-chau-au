@@ -1991,9 +1991,13 @@ const GKW = {
 };
 const CATS=[
   {k:'chienthuat',n:'Chiến thuật',d:'Board game tính toán, xây dựng, chiếm đất',ids:['co-tuong','co-vay','chess','chess-3d','da-quy','duong-ray-chau-au','duong-ray-bac-my','dao-khai-hoang','duong-mon','thung-lung','rung-tranh-ba','tiec-sushi','co-ty-phu','thuyen-truong']},
-  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','poker','xi-to','lieng','xi-dach','ba-cay','the-gang']},
-  {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['den-long','bon-mau','bang','meo-no','side-effects','lat-7','ganh-xiec','bien-muoi','ma-soi','avalon','nha-doc-tai','dem-ninja']},
+  {k:'suyluan',n:'Suy luận',d:'Vai bí mật, đoán xem ai là kẻ xấu',ids:['ma-soi','nha-doc-tai','avalon','dem-ninja'],them:['bang','den-long']},
+  {k:'dongdoi',n:'Đồng đội',d:'Cả bàn cùng một phe, thắng thua có nhau',ids:['the-gang'],them:['ma-soi','nha-doc-tai','avalon','dem-ninja']},
+  {k:'baitay',n:'Bài tây',d:'Chơi bằng bộ bài 52 lá quen thuộc',ids:['tien-len','tlmb','sam-loc','phom','mau-binh','bai-tan','cat-te','poker','xi-to','lieng','xi-dach','ba-cay'],them:['the-gang']},
+  {k:'danhbai',n:'Game đánh bài',d:'Bộ bài riêng, chức năng riêng, đấu trí lật kèo',ids:['den-long','bon-mau','bang','meo-no','side-effects','lat-7','ganh-xiec','bien-muoi']},
   {k:'dangian',n:'Trò chơi dân gian',d:'Ô ăn quan, cá ngựa, lô tô… vui cả nhà',ids:['o-an-quan','ca-ngua','co-ganh','lo-to','bau-cua','xoc-dia']}];
+/* them: trò vẫn nằm ở nhóm chính của nó, nhưng bấm vào nhóm này thì cũng thấy */
+const trongNhom=(id,k)=>k==='all'||catOf(id)===k||((CATS.find(c=>c.k===k)||{}).them||[]).includes(id);
 const catOf=id=>(CATS.find(c=>c.ids.includes(id))||{}).k||'khac';
 
 
@@ -2151,9 +2155,10 @@ document.addEventListener('keydown',e=>{ const m=document.getElementById('gMenu'
   if(e.key==='Escape'){ const b=document.querySelector('.g-more[aria-expanded="true"]'); gMenuClose(); if(b) b.focus(); }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const L=[...m.querySelectorAll('[role=menuitem]')]; const i=L.indexOf(document.activeElement); L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus(); } });
 let GCAT=(()=>{ try{ return localStorage.getItem('pbg-gcat')||'all'; }catch(e){ return 'all'; } })();
-function drawCats(){ const cnt=k=>GAMES.filter(g=>g.ready&&(k==='all'||catOf(g.id)===k)).length;
+function drawCats(){ const cnt=k=>GAMES.filter(g=>g.ready&&trongNhom(g.id,k)).length;
   $('#gCats').innerHTML=[{k:'all',n:'Tất cả'}].concat(CATS).map(c=>`<button role="tab" class="${GCAT===c.k?'on':''}" data-cat="${c.k}" aria-selected="${GCAT===c.k}">${c.n}<i>${cnt(c.k)}</i></button>`).join('');
-  $('#gCats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ GCAT=b.dataset.cat; try{ localStorage.setItem('pbg-gcat',GCAT); }catch(e){} drawCats(); renderGames(curQ()); }); }
+  $('#gCats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ GCAT=b.dataset.cat; try{ localStorage.setItem('pbg-gcat',GCAT); }catch(e){} drawCats(); renderGames(curQ()); });
+  /* vẽ lại thì hàng nút về đầu: cuộn NGANG tới nút đang chọn, không động tới trang */ const h=$('#gCats'), o=h.querySelector('.on'); if(o){ const a=o.getBoundingClientRect(), b=h.getBoundingClientRect(); if(a.right>b.right-8||a.left<b.left) h.scrollLeft+=a.left-b.left-(b.width-a.width)/2; } }
 const curQ=()=>($('#gSearch').value||$('#searchGame').value||'');
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 /* người đang chơi: tối đa 3 avatar ở góc ảnh game (lấy từ danh sách online, khớp theo id game; bản cũ chưa có id thì khớp theo tên) */
@@ -2178,7 +2183,7 @@ function renderGames(q=''){
   q=norm(q.trim());
   const F=favs();
   const hit=g=>!q||norm(g.title+' '+g.desc+' '+g.id+' '+((typeof GKW!=='undefined'&&GKW[g.id])||'')+' '+((CATS.find(c=>c.k===catOf(g.id))||{}).n||'')).includes(q);
-  const inCat=g=>GCAT==='all'||catOf(g.id)===GCAT;
+  const inCat=g=>trongNhom(g.id,GCAT);
   const fl=(q||GCAT!=='all')?[]:F.map(id=>GAMES.find(g=>g.id===id&&g.ready)).filter(Boolean);
   $('#favSec').hidden=!fl.length;
   gGhi('#favList',fl.map(g=>card(g,true)).join(''));
