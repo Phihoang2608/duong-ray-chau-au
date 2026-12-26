@@ -69,7 +69,10 @@
   P.profUid=null; P.own=()=>!!(P.user&&P.prof&&P.profUid===P.user.uid);
   /* Đang ở trong phòng giao lưu thì mở game/lời mời ở tab mới, để không bị văng khỏi phòng giao lưu */
   P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
-  P.go=u=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; } if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } location.href=u; if(u.split('#')[0]===location.href.split('#')[0]) location.reload(); };
+  P.go=(u,boVan)=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; }
+    /* đang giữa ván với người thật: một chạm không được làm rời ván, phải hỏi lại */
+    if(P.van===2&&!boVan&&!P.inGL()){ if(P._hoiRoi) P._hoiRoi.remove(); P._hoiRoi=toast('<span>Bạn đang chơi dở với người khác. Sang phòng kia là rời ván này.</span>',15000,[{t:'Chơi tiếp',cls:'g'},{t:'Rời ván',f:()=>P.go(u,1)}],1); return; }
+    if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } location.href=u; if(u.split('#')[0]===location.href.split('#')[0]) location.reload(); };
 
   /* ---------- giao diện ---------- */
   const CSS=`
@@ -266,6 +269,10 @@
   #pbg-login .pbg-in{background:#F2F6FC;color:#1D2A4A;border-color:#DFE6F1}
   #pbg-login .gbtn{border:1.5px solid #DFE6F1;border-radius:999px;font-family:"Be Vietnam Pro",sans-serif;font-weight:600}
   #pbg-login .skip{color:#1D6AB0;font-family:"Be Vietnam Pro",sans-serif}
+  /* thông báo có câu dài và nút: rộng gần hết màn hình điện thoại, nút xuống hàng dưới, không bị bóp thành cột cao che bàn */
+  .pbg-t.rong{box-sizing:border-box;flex-wrap:wrap;width:min(400px,calc(100vw - 20px));max-width:none}.pbg-t.rong>span:not(.pbg-av){flex:1 1 190px;min-width:0;line-height:1.35}
+  .pbg-t.rong.hai>span:not(.pbg-av){flex-basis:calc(100% - 60px)}.pbg-t.rong.hai>span:not(.pbg-av)+button{margin-left:auto}
+  body.lbskin:not(.ingame):not(.playing) .pbg-t.rong{width:min(360px,76vw)}
   .pbg-t{background:#1D2A4A;border:0;color:#fff;font:14px "Be Vietnam Pro",sans-serif;box-shadow:0 10px 30px rgba(29,42,74,.3)}
   #pbg-fab{background:#fff;border:1.5px solid #DFE6F1;color:#1D2A4A;font:600 13px "Be Vietnam Pro",sans-serif;box-shadow:0 6px 18px rgba(29,42,74,.18)}
   #pbg-fab .av{background:#E7F1FC;border:0}
@@ -408,7 +415,7 @@
     $('#pbg-fab').onclick=()=>P.user?openDr():openLogin();
     $('#pbg-dim').onclick=closeDr;
   }
-  function toast(html,ms,btns){ const t=document.createElement('div'); t.className='pbg-t'; t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); }
+  function toast(html,ms,btns,rong){ const t=document.createElement('div'); t.className='pbg-t'+(rong?' rong'+((btns||[]).length>1?' hai':''):''); t.innerHTML=html; (btns||[]).forEach(b=>{ const e=document.createElement('button'); e.className='pbg-b '+(b.cls||''); e.textContent=b.t; e.onclick=()=>{ t.remove(); b.f&&b.f(); }; t.appendChild(e); }); $('#pbg-toasts').appendChild(t); setTimeout(()=>t.remove(),ms||4500); return t; }
   P.notes=[]; P.noteNew=0;
   // Mỗi thông báo (theo nội dung/khóa) chỉ được hiện TỐI ĐA 3 lần, kể cả sau khi tải lại trang
   const NOTE_MAX=3;
@@ -419,31 +426,32 @@
     try{ localStorage.setItem('pbg-ncnt',JSON.stringify(cnt)); }catch(e){}
     n.key=key; n.at=Date.now(); P.notes.unshift(n); if(P.notes.length>40) P.notes.length=40; P.noteNew++; bellUpd(); if(nOpen&&n.k!=='on') drawNotes(); }   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */   /* đang mở bảng: dòng "vừa vào web" để lần mở sau mới hiện, không vẽ lại làm nút xê dịch lúc người chơi đang bấm */
   P.note=note;
-  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.news?P.news.unread():0)+(window.PBG_GOIY?PBG_GOIY.unread():0)+(window.PBG_TIN?PBG_TIN.unread():0);
+  function bellUpd(){ const b=document.getElementById('topBellBtn'); if(!b) return; let c=b.querySelector('.nb'); const inc=Object.values(P.friends||{}).filter(f=>f.status==='incoming').length; const n=P.noteNew+inc+(P.hen?P.hen.so():0)+(P.news?P.news.unread():0)+(window.PBG_GOIY?PBG_GOIY.unread():0)+(window.PBG_TIN?PBG_TIN.unread():0);
     if(!c){ c=document.createElement('span'); c.className='nb'; b.appendChild(c); } c.textContent=n>9?'9+':n; c.style.display=n?'flex':'none'; }
   P.bellUpd=bellUpd;
   let nOpen=false;
   function agoS(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'vừa xong':m<60?m+' phút trước':Math.floor(m/60)+' giờ trước'; }
   function drawNotes(){ const el=document.getElementById('pbg-notes'); if(!el) return; const nw=(window.PBG_TIN?PBG_TIN.html():'')+(P.news?P.news.html():'')+(window.PBG_GOIY?PBG_GOIY.html():''); const inc=Object.entries(P.friends||{}).filter(([,f])=>f.status==='incoming');
     /* tin trò chơi đứng trên các dòng "vừa vào web": web đông, các dòng đó chen lên đầu liên tục, đẩy tin khuất đi và làm bấm nhầm */
-    const dong=({n,i})=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`, ds=P.notes.map((n,i)=>({n,i})), on=ds.filter(x=>x.n.k==='on');
+    const dong=({n,i})=>`<div class="ni ${n.k||''} ${i<P._seen?'':'new'}" ${n.link?`data-link="${esc(n.link)}"`:''}${n.uid?` data-uid="${esc(n.uid)}"`:''}>${avHTML(n.av,'sm')}<div class="nt"><span class="nm">${n.html}</span><small>${agoS(n.at)}</small></div>${n.btn?`<button class="pbg-b ${n.btn.a==='add'?'y':'g'}" data-act="${i}">${esc(n.btn.t)}</button>`:n.link?`<button class="pbg-b g">${n.k==='room'?'Vào chơi':'Vào'}</button>`:''}</div>`, ds=P.notes.map((n,i)=>({n,i})), on=ds.filter(x=>x.n.k==='on'), hen=P.hen?P.hen.html():'';
     el.innerHTML=`<div class="nh"><b>Thông báo</b>${P.notes.length||nw?'<button class="lnk" data-clr>Xóa hết</button>':''}<button class="nx" data-x title="Đóng" aria-label="Đóng thông báo">×</button></div><div class="nl">`+
       inc.map(([uid,f])=>`<div class="ni fr">${avHTML(f.av,'sm')}<div class="nt"><b>${esc(f.name||'')}</b> muốn kết bạn<small>Lời mời kết bạn</small></div><button class="pbg-b g" data-acc="${esc(uid)}">Đồng ý</button></div>`).join('')+
-      ds.filter(x=>x.n.k!=='on').map(dong).join('')+nw+(on.length?(nw?'<div class="nsec">Vừa online</div>':'')+on.map(dong).join(''):'')+
-      (ds.length||inc.length||nw?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>')+`</div>`;
+      hen+ds.filter(x=>x.n.k!=='on').map(dong).join('')+nw+(on.length?(nw?'<div class="nsec">Vừa online</div>':'')+on.map(dong).join(''):'')+
+      (ds.length||inc.length||nw||hen?'':'<div class="ne">Chưa có thông báo nào.<br>Ai vào web, mời bạn chơi hay kết bạn sẽ hiện ở đây.</div>')+`</div>`;
     el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); acceptFriend(b.dataset.acc); setTimeout(()=>{ drawNotes(); bellUpd(); },600); });
     el.querySelectorAll('[data-link]').forEach(r=>r.onclick=()=>{ P.go(r.dataset.link); });
     el.querySelectorAll('[data-uid]').forEach(r=>r.onclick=()=>{ closeNotes(); profile(r.dataset.uid); });
     el.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const n=P.notes[+b.dataset.act]; if(!n||!n.btn) return; noteAct(n); b.disabled=true; b.textContent=n.btn.done||'Đã gửi'; });
     const c=el.querySelector('[data-clr]'); if(c) c.onclick=e=>{ e.stopPropagation(); P.notes=[]; P._seen=0; P.news&&P.news.clear(); window.PBG_GOIY&&PBG_GOIY.clear(); window.PBG_TIN&&PBG_TIN.clear(); drawNotes(); bellUpd(); };
     const x=el.querySelector('[data-x]'); if(x) x.onclick=e=>{ e.stopPropagation(); closeNotes(); };
+    if(hen) P.hen.gan(el);
     try{ window.PBG_TIN&&PBG_TIN.bind(el); }catch(e){}
     try{ P.push&&P.push.hint&&P.push.hint(el,closeNotes); }catch(e){} }
   function noteAct(n){ const a=n.btn.a;
     if(a==='add'){ if(!P.user) return openLogin(); addFriend(n.uid); n.btn.done='Đã gửi'; }
     else if(a==='poke'){ if(!P.user) return openLogin(); const o=n.oid&&P.online[n.oid];
-      if(P.room&&o) invite(n.oid); else send(n.uid||n.oid,{t:'poke'}); toast('Đã rủ '+(o?esc(o.name):'bạn ấy')+' chơi. Tạo phòng rồi bấm Mời để vào cùng nhau nhé!',5000); n.btn.done='Đã rủ'; }
-    else if(a==='play'){ closeNotes(); const r=document.getElementById('roomsSec')||document.getElementById('games'); if(r) r.scrollIntoView({behavior:'smooth'}); else location.href=(BASE||'core/').replace(/core\/$/,'')+'index.html#games'; }
+      if(o&&P.dangChoi(o)){ henDau(o); n.btn.done='Đã hẹn'; return; } if(P.room&&o) invite(n.oid); else send(n.uid||n.oid,{t:'poke'}); toast('Đã rủ '+(o?esc(o.name):'bạn ấy')+' chơi. Tạo phòng rồi bấm Mời để vào cùng nhau nhé!',5000); n.btn.done='Đã rủ'; }
+    else if(a==='play'){ closeNotes(); const r=document.getElementById('roomsSec')||document.getElementById('games'); if(r) r.scrollIntoView({behavior:'smooth'}); else P.go((BASE||'core/').replace(/core\/$/,'')+'index.html#games'); }
     else if(a==='link'&&n.link) P.go(n.link); }
   // gợi ý định kỳ: kết bạn và rủ chơi
   let lastSug=0; const sugDone={};
@@ -646,7 +654,8 @@
     if(TAB==='top') loadTop(d.querySelector('[data-top]'));
     if(TAB==='chat') bindChat(document.getElementById('pbg-chat-dr'));
   }
-  function inviteBtn(o){ return P.room&&o.id!==P.myId?`<button class="pbg-b y" data-inv="${esc(o.id)}">Mời chơi</button>`:''; }
+  const daHen=o=>!!(P.hen&&P.hen.da(o)), cungPhong=o=>!!(P.room&&P.room.code&&String(o.game||'').endsWith('· phòng '+P.room.code));
+  function inviteBtn(o){ if(o.id!==P.myId&&P.dangChoi(o)) return cungPhong(o)?'': `<button class="pbg-b hen" data-inv="${esc(o.id)}" ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`; return P.room&&o.id!==P.myId?`<button class="pbg-b y" data-inv="${esc(o.id)}">Mời chơi</button>`:''; }
 
   function logout(){ if(NOIDB) ls.set('pbg-out','1'); P._out=1; P.auth.signOut().then(()=>NOIDB?Promise.race([idbForget(),wait(1500)]):null).then(()=>location.reload()).catch(()=>{ P._out=0; lsDel('pbg-out'); toast('Chưa đăng xuất được, thử lại nhé'); }); }
   P.logout=logout;
@@ -682,14 +691,43 @@
     if(o.game){ const b=(P.prof.byGame=P.prof.byGame||{}); const g=b[o.game]=b[o.game]||{title:o.title,games:0,wins:0}; g.games+=o.games||0; g.wins+=o.wins||0; } }
 
   /* ---------- online qua MQTT ---------- */
-  function presence(){ const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:P.gameTitle||null,gid:P.gameId||null,xm:P.xemMa||undefined,wt:/· đang xem$/.test(P.gameTitle||'')?1:undefined,ts:Date.now()}); }
+  /* ---------- ĐANG CHƠI ----------
+     P.van: ván trên trang này. 2 = với người thật, 1 = chỉ với máy, 0 = không ở trong ván (phòng chờ, đang xem, hết ván).
+     P.vanCong: số báo cho mọi người (pl trong tin online). Xuống thì chờ 2,5 giây, vì đổi chủ phòng hay nối lại có lúc mất ván trong chốc lát.
+     pbg-van trong máy: để tab khác của cùng tài khoản biết, và để tải lại trang giữa ván không bị coi là đã chơi xong. */
+  P.van=0; P.vanCong=0; P.vanBiet=false; const VTAB=Math.random().toString(36).slice(2); let vT=null;
+  const vanDoc=()=>{ try{ return JSON.parse(ls.get('pbg-van')||'null')||{}; }catch(e){ return {}; } };
+  const vanGhi=dong=>{ const m=vanDoc(); if(P.vanCong||m.tab===VTAB) ls.set('pbg-van',JSON.stringify({n:P.vanCong,t:Date.now(),id:P.gameId||'',title:P.gameTitle||'',tab:VTAB,dong:dong?1:0,ai:P.myId})); };
+  const vanHa=()=>{ vT=null; if(P.vanCong===P.van) return; P.vanCong=P.van; vanGhi(); publish(); try{ window.dispatchEvent(new Event('pbg-van')); }catch(e){} };
+  P.setVan=function(n){ n=+n||0; if(n===P.van&&P.vanBiet) return; if(n===P.van&&!n&&P.vanCong) return; /* vừa tải lại trang giữa ván, chưa vào lại */ P.vanBiet=true; P.van=n; clearTimeout(vT); vT=null;
+    if(n>P.vanCong) vanHa(); else if(n<P.vanCong) vT=setTimeout(vanHa,2500); };
+  /* ván của tài khoản này ở tab khác (tab đó còn sống thì cứ 20 giây ghi một lần) */
+  const vanKhac=()=>{ const m=vanDoc(); return m.n&&!m.dong&&m.tab!==VTAB&&m.ai===P.myId&&Date.now()-m.t<90000?m:null; };
+  /* ván của tài khoản này ở MÁY khác (chơi trên điện thoại, máy tính vẫn mở trang chủ): hai máy cùng ghi một dòng online, máy rảnh không được xoá chữ "đang chơi" của máy kia */
+  let vanMay=null, vanNhac=0;
+  const vanNghe=o=>{ if(!o||!o.tb||o.tb===VTAB||o.kh) return; if(o.pl) vanMay={n:o.pl,title:o.game,id:o.gid,tab:o.tb,t:Date.now()}; else { if(vanMay&&vanMay.tab===o.tb) vanMay=null; if(P.vanCong===2&&Date.now()-vanNhac>3000){ vanNhac=Date.now(); setTimeout(publish,200); } } };
+  P.vanTT=()=>{ const k=vanKhac()||(vanMay&&Date.now()-vanMay.t<130000?vanMay:null); return k&&k.n>P.vanCong?{n:k.n,title:k.title,id:k.id,khac:1}:{n:P.vanCong,title:P.gameTitle,id:P.gameId}; };
+  P.dangVan=()=>P.vanTT().n;
+  /* người o (trong danh sách online) có đang chơi với người thật không. Máy họ còn bản cũ, chưa có pl: đang ở trong phòng thì coi như đang chơi cho chắc */
+  P.dangChoi=o=>!!o&&(o.pl===2||(o.pl===undefined&&!o.wt&&/· phòng /.test(o.game||'')));
+  setInterval(()=>{ if(P.vanCong) vanGhi(); },20000);
+  addEventListener('pagehide',()=>vanGhi(1)); addEventListener('pageshow',e=>{ if(e.persisted&&P.vanCong) vanGhi(); });
+  /* cách tính từ trạng thái ván mà bàn chơi báo lên */
+  function vanTu(o){ const S=o.S; if(!S||!(o.ME>=0)||o.mode==='watcher'||S.over===true||S.phase==='over'||S.step==='over'||(o.id==='phom'&&S.phase==='result')) return 0;
+    const luot=/^(poker|xi-dach|ba-cay|bau-cua|lieng|xi-to|xoc-dia)$/.test(o.id||''); /* chơi nhiều lượt liền, hết lượt chưa phải hết ván */
+    const w=S.winner; if(!luot&&w!=null&&w!==false&&w!==-1&&(typeof w!=='number'||w>=0)) return 0;
+    return o.mode!=='local'&&(S.seats||[]).some((p,i)=>i!==o.ME&&p&&!p.bot)?2:1; }
+  function presence(){ const V=P.vanTT(); const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:V.title||null,gid:V.id||null,pl:V.n,kh:V.khac,tb:VTAB,xm:P.xemMa||undefined,wt:/· đang xem$/.test(V.title||'')?1:undefined,ts:Date.now()}); }
   /* ván đang chơi mà người chơi cho xem (core/xem.js đặt mã): hiện chữ Xem ngay cạnh tên game */
   P.setXem=ma=>{ if((P.xemMa||null)===(ma||null)) return; P.xemMa=ma||null; publish(); };
   const xemA=o=>o&&o.game&&/^[A-Z0-9]{4,6}$/.test(o.xm||'')&&/^[a-z0-9-]{2,30}$/.test(o.gid||'')&&o.id!==P.myId?` · <a class="pbg-xemv" href="${BASE}../games/${o.gid}/#s-${o.xm}">Xem</a>`:'';
   function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
   function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
-  function invite(id){ const o=P.online[id]; if(!o||!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
+  P.send=send;
+  function henDau(o){ if(P.hen) P.hen.gui(o); else toast('Đang tải, bạn bấm lại sau vài giây nhé.'); }
+  P.invite=id=>invite(id);
+  function invite(id){ const o=P.online[id]; if(!o) return; if(P.dangChoi(o)) return henDau(o); if(!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
   function mqttStart(){ if(P.mq) return; const go=()=>{ let bi=0; const conn=()=>{ const c=mqtt.connect(BROKERS[bi%BROKERS.length],{clientId:'pbg_'+P.myId+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
         will:{topic:TP+'on/'+P.myId,payload:'',retain:true,qos:0}});
       P.mq=c; let ok=false;
@@ -704,6 +742,7 @@
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
     if(t.startsWith(TP+'on/')){ const id=t.slice((TP+'on/').length); if(id===P.myId) P._echo=Date.now(); if(!m){ if(P.online[id]){ delete P.online[id]; fab(); drawDr(); } return; }
       let o; try{ o=JSON.parse(m); }catch(e){ return; } if(Date.now()-o.ts>200000) return;
+      if(id===P.myId) vanNghe(o);
       // cùng một tài khoản mở nhiều tab: chỉ giữ 1 dòng
       if(o.uid) for(const k in P.online) if(k!==id&&P.online[k].uid===o.uid&&P.online[k].ts<o.ts) delete P.online[k];
       const isNew=!P.online[id]; P.online[id]=o; rememberSeen(o);
@@ -713,7 +752,8 @@
         else note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> vừa vào ${where}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
-    if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }
+    if(/^hen/.test(msg.t)||(msg.t==='inv'&&P.dangVan()>=2)){ if(P.hen) P.hen.onMsg(msg); else (P.henQ=P.henQ||[]).push(msg); }   /* đang giữa ván với người thật: lời mời tự thành lời hẹn, không có nút rời ván */
+    else if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }
     else if(msg.t==='freq'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> gửi lời mời kết bạn`,k:'fr'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]); }
     else if(msg.t==='nudge'){ if(P.user){ if(msg.fuid&&!P.friends[msg.fuid]) addFriend(msg.fuid); return; } let L=[]; try{ L=JSON.parse(ls.get('pbg-nudge')||'[]'); }catch(e){} L.push({fuid:msg.fuid,name:msg.name,av:msg.av}); ls.set('pbg-nudge',JSON.stringify(L.slice(-10)));
       toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> muốn kết bạn với bạn — đăng nhập để đồng ý</span>`,20000,[{t:'Đăng nhập',cls:'g',f:()=>openLogin('Đăng nhập xong sẽ tự gửi lời mời kết bạn tới '+msg.name+'.')},{t:'Để sau'}]); }
@@ -742,10 +782,10 @@
   P.acceptFriend=uid=>acceptFriend(uid);
   P.renderInvite=function(box){ if(!P.user){ const lh='<div class="mute" style="padding:6px 2px">Đăng nhập để mời bạn bè. <button class="tbtn sm" data-il>Đăng nhập</button></div>'; if(box._ih===lh) return; box._ih=lh; box.innerHTML=lh; box.querySelector('[data-il]').onclick=()=>openLogin(); return; }
     const L=Object.values(P.online).filter(o=>o.id!==P.myId&&!(P.room&&o.game&&o.game.includes(P.room.code))); const fr=L.filter(o=>o.uid&&P.rel(o.uid)==='friend'), ot=L.filter(o=>!(o.uid&&P.rel(o.uid)==='friend'));
-    const row=(o,isF)=>`<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${o.game?esc(o.game):'ở sảnh'}</small><button class="tbtn sm pri" data-iv="${esc(o.id)}">Mời chơi</button>${!isF&&P.user?(o.guest?`<button class="tbtn sm" data-ng="${esc(o.id)}">Mời kết bạn</button>`:P.rel(o.uid)==='outgoing'?'':`<button class="tbtn sm" data-ia="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`;
+    const row=(o,isF)=>`<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${P.dangChoi(o)?'đang chơi '+esc(o.game||''):o.game?esc(o.game):'ở sảnh'}</small>${P.dangChoi(o)?`<button class="tbtn sm pri" data-iv="${esc(o.id)}" data-hen ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`:`<button class="tbtn sm pri" data-iv="${esc(o.id)}">Mời chơi</button>`}${!isF&&P.user?(o.guest?`<button class="tbtn sm" data-ng="${esc(o.id)}">Mời kết bạn</button>`:P.rel(o.uid)==='outgoing'?'':`<button class="tbtn sm" data-ia="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`;
     const ih=(fr.length?`<div class="pbg-h2">Bạn bè đang online</div>`+fr.map(o=>row(o,true)).join(''):`<div class="mute" style="padding:6px 2px">Chưa có bạn bè nào đang online.</div>`)+(ot.length?`<div class="pbg-h2">Người khác đang online</div>`+ot.slice(0,20).map(o=>row(o,false)).join(''):'');
     if(box._ih===ih) return; box._ih=ih; box.innerHTML=ih;
-    box.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ invite(b.dataset.iv); b.disabled=true; b.textContent='Đã mời'; });
+    box.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ const h=b.hasAttribute('data-hen'); invite(b.dataset.iv); if(h&&!P.hen) return; b.disabled=true; b.textContent=h?'Đã hẹn':'Đã mời'; });
     box.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{ addFriend(b.dataset.ia); b.disabled=true; b.textContent='Đã gửi'; });
     box.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{ const o=P.online[b.dataset.ng]; if(o) nudgeGuest(o); b.disabled=true; b.textContent='Đã mời'; });
     box.querySelectorAll('[data-prof]').forEach(b=>{ if(b.dataset.prof) b.onclick=()=>profile(b.dataset.prof,{name:b.dataset.n,av:b.dataset.a}); }); };
@@ -755,7 +795,7 @@
       b.innerHTML=`<button class="close" type="button" aria-label="Đóng" data-pclose>×</button><div class="pbg-prof"><div class="hd">${P.prog&&v.prog?`<span>${P.prog.framedAv(v.avatar||(info&&info.av),60,v.prog)}</span>`:avHTML(v.avatar||(info&&info.av),'')}<div><h3>${esc(v.name||(info&&info.name)||'Người chơi')}</h3>${v.prog&&P.prog?(()=>{ const T=P.prog.badgeOf(v.prog), L=P.prog.lvl(v.prog.xp||0); return `<div class="pj-bd" style="margin:2px 0"><img src="${T.badge}" alt="" style="width:30px;height:30px">${esc(T.full)} · Cấp ${L.lv}</div>`; })():''}<div class="st"><span class="pbg-dot ${on?'':'off'}"></span>${on?'Đang online'+(o&&o.game?' · '+esc(o.game)+xemA(o):''):'Offline'+(v.lastSeen?' · '+ago(Date.now()-v.lastSeen)+' trước':'')}</div></div></div>
         <div class="pbg-st"><div><b>${g}</b><span>Ván đã chơi</span></div><div><b>${w}</b><span>Ván thắng</span></div><div><b>${g?Math.round(w*100/g):0}%</b><span>Tỉ lệ thắng</span></div><div><b>${Math.floor((st.minutes||0)/60)}g ${(st.minutes||0)%60}p</b><span>Thời gian chơi</span></div><div><b>${v.createdAt?new Date(v.createdAt).toLocaleDateString('vi-VN'):'—'}</b><span>Ngày tham gia</span></div><div><b>${Object.keys(by).length}</b><span>Game đã chơi</span></div></div>
         ${H.length?`<div class="pbg-h">Ván gần đây</div>`+H.map(h=>`<div class="pbg-hi ${h.win?'w':'l'}"><div class="r1"><b>${esc(h.title)}</b><span class="res">${h.win?'Thắng':'Thua'}</span></div><div class="r2">${new Date(h.t).toLocaleDateString('vi-VN')} · ${h.mins} phút${h.pts!=null?' · '+h.pts+' điểm':''}</div></div>`).join(''):''}
-        <div class="row2">${!P.user?`<button class="pbg-b g" data-l>Đăng nhập để kết bạn</button>`:uid===P.user.uid?'':fr==='friend'?'<button class="pbg-b" disabled>Đã là bạn bè</button>':fr==='outgoing'?'<button class="pbg-b" disabled>Đã gửi lời mời</button>':fr==='incoming'?'<button class="pbg-b g" data-acc>Đồng ý kết bạn</button>':'<button class="pbg-b g" data-add>+ Kết bạn</button>'}${P.room&&o&&o.id!==P.myId?'<button class="pbg-b y" data-inv>Mời vào phòng</button>':''}</div>
+        <div class="row2">${!P.user?`<button class="pbg-b g" data-l>Đăng nhập để kết bạn</button>`:uid===P.user.uid?'':fr==='friend'?'<button class="pbg-b" disabled>Đã là bạn bè</button>':fr==='outgoing'?'<button class="pbg-b" disabled>Đã gửi lời mời</button>':fr==='incoming'?'<button class="pbg-b g" data-acc>Đồng ý kết bạn</button>':'<button class="pbg-b g" data-add>+ Kết bạn</button>'}${P.user&&o&&o.id!==P.myId&&P.dangChoi(o)?cungPhong(o)?'':`<button class="pbg-b hen" data-inv ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn sau ván':'Hẹn sau ván này'}</button>`:P.room&&o&&o.id!==P.myId?'<button class="pbg-b y" data-inv>Mời vào phòng</button>':''}</div>
         ${P.user&&uid!==P.user.uid&&P.openDM?'<div class="row2"><button class="pbg-b y" data-dmsg>💬 Nhắn tin</button>'+(P.challenge?'<button class="pbg-b hen" data-hen>⚔️ Hẹn đấu</button>':'')+'</div>':''}<button class="skip">Đóng</button></div>`;
       const q=x=>b.querySelector(x); const pc=()=>{ $('#pbg-login').classList.remove('open'); $('#pbg-login').removeAttribute('data-prof'); if(LOCK&&!P.user) openLogin(); }; q('.skip').onclick=pc; q('[data-pclose]').onclick=pc; if(q('[data-dmsg]')) q('[data-dmsg]').onclick=()=>{ closeLogin(); P.openDM({uid,name:v.name||(info&&info.name),av:v.avatar||(info&&info.av)}); }; if(q('[data-l]')) q('[data-l]').onclick=()=>openLogin(); if(q('[data-hen]')) q('[data-hen]').onclick=()=>{ closeLogin(); P.challenge({uid,name:v.name||(info&&info.name),av:v.avatar||(info&&info.av)}); };
       if(q('[data-add]')) q('[data-add]').onclick=()=>{ P.addFriend(uid,{name:v.name||(info&&info.name),av:v.avatar||(info&&info.av)}); setTimeout(()=>profile(uid,info),400); };
@@ -765,6 +805,9 @@
     if(P.user&&P.db) uref(uid).get().then(d=>{ if(d.exists&&$('#pbg-login').classList.contains('open')) draw(d.data()); }).catch(()=>{}); }
   document.addEventListener('click',e=>{ const L=$('#pbg-login'); if(L&&e.target===L&&L.hasAttribute('data-prof')){ const c=L.querySelector('[data-pclose]'); c&&c.click(); } });
   document.addEventListener('keydown',e=>{ const L=$('#pbg-login'); if(e.key==='Escape'&&L&&L.classList.contains('open')&&L.hasAttribute('data-prof')){ const c=L.querySelector('[data-pclose]'); c&&c.click(); } });
+  /* link sang phòng khác (thẻ mở phòng trong tin nhắn, chữ Xem) cũng phải hỏi khi đang giữa ván với người thật */
+  document.addEventListener('click',e=>{ if(P.van!==2) return; const a=e.target.closest&&e.target.closest('a[data-go],a.pbg-xemv'); if(!a) return; e.preventDefault(); P.go(a.href); },true);
+  addEventListener('pbg-hen',()=>{ try{ fab(); drawDr(); }catch(e){} });
   P.profile=profile; P.toast=toast; P.saveProf=saveProf;
   /* ---------- Phòng hẹn giờ: lưu trong users/{uid}.sched (mảng), schedAt = giờ hẹn gần nhất để sảnh tìm ---------- */
   P.sched=(function(){ const S={pub:[],t:0};
@@ -917,10 +960,11 @@
   /* Pet nhận EXP đúng lúc ván kết thúc. Khóa ván giống nhau ở mọi tab, mọi máy của cùng một người nên không cộng hai lần. */
   function petVan(o,k){ try{ const S=o.S; let h=5381; const t=JSON.stringify([o.id,o.code||'m'+Math.round((P.gStart||0)/1000),S.gid||0,(S.seats||[]).map(x=>x&&x.name),k.luot?S.round||S.hand||S.no||Math.round(Date.now()/6e4):[S.winner,S.winners,S.order,Array.isArray(S.log)?[S.log.length,S.log[S.log.length-1]]:0]]); for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0;
     const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
-  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=13'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
+  function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=14'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
   if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
   P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }
+    try{ P.setVan(vanTu(o)); }catch(e){}
     try{ const vd=!!o.S&&o.ME>=0; if(P.pet) P.pet.vanDang(vd); else if(vd!==P._pvd){ P._pvd=vd; (P.petQ=P.petQ||[]).push(p=>p.vanDang(P._pvd)); } }catch(e){}
     const S=o.S; if(!S) return; let ph=S.over?'over':S.phase;
     if(o.id==='phom'&&ph==='result') ph='over';            // phỏm: hết 1 ván = 1 lượt kết quả
@@ -952,11 +996,12 @@
   P.setGame=function(title){ P.gameTitle=title; publish(); beat(); };
 
   /* ---------- khởi động ---------- */
-  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); if(document.getElementById('tinStrip')&&!window.PBG_TIN) load(BASE+'tin.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
+  function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); load(BASE+'hen.js?v=1').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); if(document.getElementById('tinStrip')&&!window.PBG_TIN) load(BASE+'tin.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
     const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
-    if(IS_GAME){ const m=location.pathname.match(/\/games\/([\w-]+)/); P.gameId=m?m[1]:null; }
+    if(IS_GAME){ const m=location.pathname.match(/\/games\/([\w-]+)/); P.gameId=m?m[1]:null;
+      { const v=vanDoc(); if(v.n===2&&v.id===P.gameId&&Date.now()-v.t<30000){ P.vanCong=2; vT=setTimeout(vanHa,25000); } } }   /* tải lại trang giữa ván: vẫn báo đang chơi trong lúc vào lại */
     /* ---------- MÀN CHỜ XÁC NHẬN ĐĂNG NHẬP ----------
        3 giây: báo đang kết nối. 12 giây (hoặc mất mạng, hoặc Firebase lỗi): có nút Thử lại + Về trang chủ.
        Hết giờ KHÔNG BAO GIỜ tự cho vào game khi chưa đăng nhập, và cũng không bao giờ coi "đang chờ" là "đã đăng xuất". */

@@ -254,7 +254,8 @@
     else if(a==='tothread'){ M.view={k:'th',cid}; M.pick=new Map(); draw(); }
     else if(a==='new'){ M.pick=new Map(); M.q2=''; M.gname=''; M.view={k:'new'}; draw(); }
     else if(a==='add'){ M.pick=new Map(); M.q2=''; M.view={k:'add',cid}; draw(); }
-    else if(a==='room'){ M.view={k:'room',cid}; draw(); }
+    else if(a==='room'){ const c=M.convs[cid], u=c&&other(c), o=u&&Object.values(P.online||{}).find(x=>x.uid===u.uid);
+      if(o&&P.dangChoi&&P.dangChoi(o)){ P.toast('<b>'+esc(u.name||o.name)+'</b> đang chơi dở với người khác, bạn hẹn giờ đấu nhé.',5000); HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; } else M.view={k:'room',cid}; draw(); }
     else if(a==='hen'){ HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; draw(); }
     else if(a==='hensend'){ henSend(cid); }
     else if(a==='cal'){ M.view={k:'cal'}; draw(); }

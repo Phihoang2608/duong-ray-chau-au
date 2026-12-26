@@ -678,3 +678,9 @@ body:has(.ov.on) #tpview{visibility:hidden}
 .xel{position:absolute;overflow:hidden;pointer-events:none;contain:strict}
 .xel i{position:absolute;left:0;top:0;width:150px;height:130px;background-size:2700px 520px;will-change:transform}
 .xel img{position:absolute;z-index:3}
+/* bàn phím điện thoại đang mở trong bảng Trao đổi: bảng nằm trọn trên bàn phím (ui.js, kbFit). Chữ 16px để iPhone không tự phóng to trang */
+.tp .ov.kb .sh:not(.pls){max-height:100%;padding-bottom:12px}
+.tp .ov.kb .sh .row.c:last-child{bottom:-12px}
+.tp .ov.kbs .sh .row.c:last-child{position:static}
+.tp .ov.kbs{padding-top:0;padding-bottom:0}
+@media (pointer:coarse){.sh input[type=number]{font-size:16px}}

@@ -67,14 +67,6 @@
    "de-bai: bài ở div.fan đè bài ở div.fan"
   ]
  },
- "bang|dien-thoai": {
-  "360x640": [
-   "chu-bi-che: div.nm trong div.bgc.brown bị che (vd “BẮN!” bởi div.seat)",
-   "chu-bi-che: div.pile.chk trong div.pile.chk bị che (vd “Ô rút thử” bởi div.bgseats.near)",
-   "chu-bi-che: div.pile.dis trong div.pile.dis bị che (vd “Chồng bỏ” bởi div.bgseats.near)",
-   "chu-bi-che: div.pile.dk trong div.pile.dk bị che (vd “Chồng rút” bởi div.bgseats.near)"
-  ]
- },
  "bau-cua|dien-thoai": {
   "360x640": [
    "cuon-doc: cả trang phải cuộn dọc",
