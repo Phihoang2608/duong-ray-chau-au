@@ -47,7 +47,7 @@
   const ban=()=>{ const t=$('#pbg-toasts'); return document.hidden||(t&&t.children.length>0)||!!$('#pj-ov.open,#sk-ov.open,#pbg-login.open,#pbg-gate,#pickov'); };
   function them(m){ if(!bat()) return; hang.push(Object.assign({luc:Date.now()+(m.cho||0)},m)); if(!nhip) nhip=setInterval(chay,300); }
   function chay(){ const t=Date.now(); try{
-      if(dang){ if(ban()){ const m=dang.m; const moi=t-dang.t0<1500; cat(); if(moi) hang.unshift(m); return; }
+      if(dang){ if(ban()){ const m=dang.m; const moi=!dang.ve||t-dang.t0<1500; /* chưa được vẽ lần nào thì người chơi chưa thấy, phải chờ hiện lại */ cat(); if(moi) hang.unshift(m); return; }
         if(t>dang.het||!dat(dang.el)) cat(); return; }
       hang=hang.filter(m=>t<m.luc+HAN[m.k]); if(!hang.length){ clearInterval(nhip); nhip=0; return; }
       if(ban()||t-luotCuoi<500) return; const i=hang.findIndex(m=>m.luc<=t); if(i<0) return;
@@ -63,7 +63,7 @@
     el._co=el._ds.map(x=>{ o1.innerHTML=chu(x); return Math.ceil(el.getBoundingClientRect().width)+2; });
     if(!dat(el)){ el.remove(); return false; } const o=dang={el,m,t0:t,het:t+30000};
     /* máy khựng có lúc 8–9 giây không vẽ: đếm giờ từ lúc tin được vẽ, không thì tin hết giờ trước khi kịp hiện */
-    requestAnimationFrame(()=>{ el.classList.add('on'); o.t0=Date.now(); o.het=o.t0+(n.nut?8000:4200); });
+    requestAnimationFrame(()=>{ el.classList.add('on'); o.ve=1; o.t0=Date.now(); o.het=o.t0+(n.nut?8000:4200); });
     if(n.keu) try{ window.SFX&&SFX.play&&SFX.play('chime'); }catch(e){} return true; }
 
   /* ---------- số liệu của người chơi ---------- */
