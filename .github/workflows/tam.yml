@@ -10,9 +10,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: sau, tep: menu-da-quy, may: android, web: moi }
-          - { ten: sau-iphone, tep: menu-da-quy, may: iphone, web: moi }
-          - { ten: sau-may-tinh, tep: menu-da-quy, may: may-tinh, web: moi }
+          - { ten: truoc-android, tep: do-menu, may: android, DO: dq, web: cu }
+          - { ten: het-1, tep: do-menu, may: android, DO: het, PHAN: 1/3, web: cu }
+          - { ten: het-2, tep: do-menu, may: android, DO: het, PHAN: 2/3, web: cu }
+          - { ten: het-3, tep: do-menu, may: android, DO: het, PHAN: 3/3, web: cu }
+          - { ten: het-iphone, tep: do-menu, may: iphone, DO: het, PHAN: 5/12, web: cu }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}' }
     steps:
       - uses: actions/checkout@v4
