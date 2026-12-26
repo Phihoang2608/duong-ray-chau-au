@@ -10,15 +10,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: ctp-moi-1, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: moi }
-          - { ten: ctp-moi-2, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: moi }
-          - { ten: ctp-goc-1, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: goc }
-          - { ten: ctp-goc-2, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: goc }
+          - { ten: ctp-30c1, tep: ctp, may: iphone, web: '30c1269f' }
+          - { ten: ctp-5d96, tep: ctp, may: iphone, web: '5d96a09c' }
+          - { ten: ctp-99f4, tep: ctp, may: iphone, web: '99f47113' }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - run: git worktree add --detach ../cu 99f47113 && ([ "${{ matrix.web }}" = goc ] && echo "WEB_MOI=$(cd ../cu && pwd)" >> "$GITHUB_ENV" || true)
+      - run: git worktree add --detach ../cu ${{ matrix.web }} && ([ "${{ matrix.web }}" != moi ] && echo "WEB_MOI=$(cd ../cu && pwd)" >> "$GITHUB_ENV" || true)
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
@@ -28,7 +27,7 @@ jobs:
       - working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test ${{ matrix.tep }} --project=${{ matrix.may }} --workers=2"
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "bash chay.sh"
       - if: always()
         working-directory: tests
         run: |

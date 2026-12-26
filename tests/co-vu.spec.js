@@ -17,9 +17,10 @@ const canhTin = p => p.evaluate(([de, cao]) => { const D = eval('(' + de + ')'),
 
 for (const g of ['da-quy', 'co-ty-phu', 'ganh-xiec', 'lat-7']) test('đầu ván ' + g + ': tin hiện gọn trên thanh, không đè, thanh không đổi cỡ, tự mất và trả lại tên trò', async ({ page }) => {
   test.setTimeout(g === 'co-ty-phu' ? 300_000 : 150_000); /* vẽ 3D, máy thử không có card đồ họa nên rất chậm (overlay-blocking cũng vậy) */
-  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await canhTin(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); let kq = [];
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await canhTin(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); let kq = []; await page.evaluate(() => { const t0 = Date.now(); window.__nk = []; let cu = ''; setInterval(() => { const x = ['#pickov', '#pj-ov.open', '#sk-ov.open', '#pbg-login.open', '#pbg-gate', '#pbg-cv'].filter(q => document.querySelector(q)).join(' ') + ' tb=' + (document.querySelector('#pbg-toasts')?.children.length || 0) + (document.hidden ? ' AN' : ''); if (x !== cu) { cu = x; __nk.push(Math.round((Date.now() - t0) / 100) / 10 + 's ' + x); } }, 100); });
   /* Cờ Tỷ Phú: đang chọn nhân vật thì tin chờ, chọn xong mới hiện (máy nhanh thì tin hiện trước bảng chọn) */
   for (const het = Date.now() + (g === 'co-ty-phu' ? 150_000 : 60_000); Date.now() < het;) { kq = await page.evaluate(() => window.__do); if (kq.length) break; await donBang(page); /* bảng quà mở chậm thì đóng như người chơi, tin chờ bảng đóng mới hiện */ const o = page.locator('#pickov button').filter({ hasText: 'Chơi với' }); if (await o.count()) await cham(page, o); await ngu(300); }
+  console.log('NK| ' + g + ' tin=' + kq.length + ' ' + JSON.stringify(await page.evaluate(() => __nk)));
   expect(kq.length, 'có tin đầu ván').toBeGreaterThan(0); for (const k of kq) expect(k.de, k.chu).toEqual([]);
   await expect(tin(page)).toHaveCount(0, { timeout: 30000 }); expect(await page.evaluate(CAO)).toBe(kq[0].cao); expect(await page.locator('.cv-an').count()).toBe(0); expect(page.loi).toEqual([]); });
 
