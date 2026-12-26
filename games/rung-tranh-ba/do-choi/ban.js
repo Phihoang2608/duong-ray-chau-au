@@ -34,7 +34,7 @@ const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabb
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}, a: {value: 1}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
-  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-6.webp' : 'nen-6-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-5.webp'))]);
+  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-7.webp' : 'nen-7-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-5.webp'))]);
   if (!nen) throw new Error('khong tai duoc ban do');
   const an = Math.min(4, renderer.capabilities.getMaxAnisotropy()); nen.anisotropy = an; [nen, nuoc].forEach(t => { if (t) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; }); if (nhieu) nhieu.wrapS = nhieu.wrapT = THREE.RepeatWrapping;
 
