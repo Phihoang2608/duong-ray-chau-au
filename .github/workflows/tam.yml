@@ -10,11 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: ff, tep: do-menu, may: firefox, DO: ff, web: cu }
-          - { ten: het-a, tep: do-menu, may: android, DO: het, LOC: 'bang co-ty-phu duong-mon', web: cu }
-          - { ten: het-b, tep: do-menu, may: android, DO: het, LOC: 'bien-muoi tiec-sushi rung-tranh-ba duong-ray-chau-au duong-ray-bac-my', web: cu }
-          - { ten: het-c, tep: do-menu, may: android, DO: het, CHIXEM: 1, LOC: 'bon-mau dao-khai-hoang meo-no lo-to tien-len thung-lung ca-ngua chess-3d lat-7', web: cu }
-          - { ten: het-d, tep: do-menu, may: android, DO: het, CHIXEM: 1, LOC: 'poker side-effects xoc-dia cat-te co-ganh lieng mau-binh the-gang', web: cu }
+          - { ten: moi-android, tep: menu-da-quy, may: android, web: moi }
+          - { ten: moi-may-tinh, tep: menu-da-quy, may: may-tinh, web: moi }
+          - { ten: moi-iphone, tep: menu-da-quy, may: iphone, web: moi }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
