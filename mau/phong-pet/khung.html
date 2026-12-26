@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Khung thử</title><style>body{margin:0;background:#E8EEF7;display:flex;gap:18px;padding:6px;overflow:hidden}.k{overflow:hidden;border-radius:22px;box-shadow:0 0 0 4px #1D2A4A;flex:none}iframe{border:0;transform-origin:0 0;display:block}#n{position:fixed;left:4px;bottom:2px;font:12px sans-serif;color:#456}</style><div id="n"></div><script>
 /* ?u=<commit>&f=rộng.cao.tỉ_lệ.kịch_bản,...  kịch bản: các bước nối bằng + */
 const Q=new URLSearchParams(location.search),U='/Phihoang2608/duong-ray-chau-au/'+Q.get('u')+'/',ngu=m=>new Promise(r=>setTimeout(r,m)),N=document.getElementById('n');
-(Q.get('f')||'390_844_1.1_phong').split(',').forEach(async(x,i)=>{const[w,h,s,kb]=x.split('_'),d=document.createElement('div');d.className='k';d.style.cssText=`width:${w*s}px;height:${h*s}px`;const f=document.createElement('iframe');f.width=w;f.height=h;f.style.transform=`scale(${s})`;d.append(f);document.body.append(d);
+setTimeout(()=>(Q.get('f')||'390_844_1.1_phong').split(',').forEach(async(x,i)=>{const[w,h,s,kb]=x.split('_'),d=document.createElement('div');d.className='k';d.style.cssText=`width:${w*s}px;height:${h*s}px`;const f=document.createElement('iframe');f.width=w;f.height=h;f.style.transform=`scale(${s})`;d.append(f);document.body.append(d);
  localStorage.setItem('pbg-ib',Date.now());f.src=U+(Q.get('p')||'index.html');await new Promise(r=>f.onload=r);const W=f.contentWindow,D=W.document;W.addEventListener('error',e=>N.textContent+=' LỖI:'+e.message);W.addEventListener('unhandledrejection',e=>N.textContent+=' LỖI-P:'+(e.reason&&e.reason.message));
  const st=D.createElement('style');st.textContent='::-webkit-scrollbar{display:none}';D.head.append(st);for(let j=0;j<100&&!(W.PBG&&W.PBG.pet&&W.PBG.pet._thu().san);j++)await ngu(200);const P=W.PBG.pet,T=()=>P._thu(),bam=q=>{const e=D.querySelector(q);if(!e){N.textContent+=' thiếu '+q;return}e.click()};
  setInterval(()=>D.querySelectorAll('#pj-ov.open').forEach(e=>e.classList.remove('open')),200);await ngu(400*i);
@@ -17,5 +17,5 @@ const Q=new URLSearchParams(location.search),U='/Phihoang2608/duong-ray-chau-au/
   else if(l==='nen')W.PETPHONG._thu().nenGoi(v);
   else if(l==='cho')await ngu(+v);
   else if(l==='do'){const e=D.querySelector('.pp');N.textContent+=` [${w}x${h} khay ${D.querySelector('.pp-khay').offsetHeight} GL ${W.PETPHONG._thu().coGL} ${W.PETPHONG._thu().kieu} tràn ${D.querySelector('.pp-khay').scrollWidth-D.querySelector('.pp-khay').clientWidth}]`}}
- N.textContent+=' xong'+i});
+ N.textContent+=' xong'+i}),4000);
 </script>
