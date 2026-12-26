@@ -63,3 +63,13 @@ test('đưa bản mới lên: người chơi không bị lẫn file cũ với fi
   } finally { await browser.close(); srv.closeAllConnections?.(); srv.close(); }
 });
 });
+
+/* Đèn Lồng: chỗ chọn bản luật nằm trên cùng phòng chờ; bản gốc 16 lá tự bớt còn 3 máy; điện thoại ngang chữ ở chân phòng không đè nhau */
+for (const [w, h] of [[390, 844], [844, 390], [1366, 650]]) test(`den-long ${w}×${h}: chọn Bản gốc 16 lá`, async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', locale: 'vi-VN' }); await prep(ctx, { broker: new Broker(), seed: 5 }); const page = await ctx.newPage();
+  await page.goto('/games/den-long/#local'); await page.waitForSelector('#br-go', { timeout: 20000 }); await page.waitForTimeout(400);
+  await page.locator('[data-bn="5"]').click(); const goc = page.locator('[data-ban="goc"]'), moi = page.locator('[data-ban="moi"]'); await expect(moi).toHaveAttribute('aria-checked', 'true');
+  expect(await page.evaluate(() => { const a = document.querySelector('.dl-ban').getBoundingClientRect(), b = document.querySelector('.lb-body').getBoundingClientRect(); return a.top - b.top; }), 'nằm trên cùng').toBeLessThan(40);
+  await goc.click(); await expect(goc).toHaveAttribute('aria-checked', 'true'); await expect(page.locator('[data-bn].on')).toHaveText('3'); await expect(page.locator('[data-bn="4"]')).toBeHidden();
+  const de = await page.evaluate(() => { const r = [...document.querySelectorAll('.lb-foot>*')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height); let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left) > 2 && Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top) > 2) n++; const o = document.querySelector('.lb-foot .xem-ph'); return [n, o ? Math.max(0, o.scrollHeight - o.clientHeight) > 2 : false]; }); expect(de, 'chân phòng không đè nhau').toEqual([0, false]);
+  await page.locator('#br-go').click(); await page.waitForFunction(() => window.__GS && window.__GS.seats); expect(await page.evaluate(() => [__GS.goc, __GS.N, __GS.goal])).toEqual([true, 4, 4]); await ctx.close(); });
