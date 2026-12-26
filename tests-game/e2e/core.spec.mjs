@@ -21,6 +21,15 @@ test('chưa đăng nhập: vẫn xem được trang chủ, không lỗi', async 
   await prep(context, { broker: new Broker(), ls: { __mu: '' } }); const e = watch(page); await page.goto('/'); await page.waitForTimeout(3000);
   expect(await page.evaluate(() => !!(window.PBG && PBG.user))).toBe(false); await expect(page.locator('body')).toContainText('Thương Nhân Đá Quý'); expect(e).toEqual([]);
 });
+/* 26/12/2026: nhạc nền giữ đường tải sau khi rời trang chủ, Firefox mở game sau quay mãi (bài 01 vào ra 30 lần trong tests/ hỏng từ V548) */
+test('nhạc trang chủ: rời trang thì nhả file đang tải, quay lại thì phát tiếp, tắt thì im', async ({ game, page }) => {
+  await page.addInitScript(() => { const A = window.Audio; window.__nhac = []; window.Audio = function (...a) { const x = new A(...a); window.__nhac.push(x); return x; }; });
+  await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); const src = () => page.evaluate(() => { const a = window.__nhac.find(x => /home-/.test(x.getAttribute('src') || '') || x.__nha); if (a) a.__nha = 1; return a ? a.getAttribute('src') : 'chưa có'; });
+  await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await expect.poll(src).toMatch(/home-/);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))); expect(await src(), 'đã nhả file nhạc').toBe(null);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await expect.poll(src).toMatch(/home-/);
+  await page.evaluate(() => { localStorage.setItem('pbg-home-bgm', '0'); dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); await page.waitForTimeout(300); expect(await src(), 'đã tắt thì không tự phát lại').toBe(null); expect(game.errors).toEqual([]);
+});
 test('trang Tôi mở ra và quay về trang chủ được', async ({ game, page }) => {
   await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); await page.waitForTimeout(800);
   await page.evaluate(() => { location.hash = '#me'; }); await expect(page.locator('#mePage')).toBeVisible(); await page.goBack(); await expect(page.locator('#gSearch')).toBeVisible(); expect(game.errors).toEqual([]);
