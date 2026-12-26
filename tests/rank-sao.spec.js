@@ -37,6 +37,15 @@ test('ký hiệu thưởng dùng hình ngôi sao, không còn chữ "sao"; máy 
   expect(r[0][0]).toEqual({ chu: '+1', sao: 1, ngoc: 1, nhan: 'Thắng người thật: +1 sao và tinh túy' }); expect(r[1][0]).toEqual({ chu: '+1', sao: 1, ngoc: 0, nhan: 'Thắng người thật: +1 sao' }); expect(r[2][0]).toEqual({ chu: '+', sao: 0, ngoc: 1, nhan: 'Thắng được tinh túy' });
   expect(r.map(x => x[1].chu)).toEqual(['Thắng ván này: +1', 'Thắng ván này: +1', 'Thắng ván này: +']); expect(r.map(x => x[1].sao)).toEqual([1, 1, 0]); });
 
+test('chữ "sao" sau con số thành hình ở dải tin, chuông, tin trong ván và dòng cuối ván; chữ thường và tên lạ vẫn an toàn', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
+  const r = await page.evaluate(() => { const h = s => { const d = document.createElement('div'); d.innerHTML = PBG_SAO.chu(s); return [d.textContent === s, d.querySelectorAll('.sg-s').length, d.querySelectorAll('*').length]; };
+    PBG_TIN._doc().ds = [{ ma: 'x', at: Date.now(), t: 'Bạn đang hơn <img src=x onerror=1> 12 sao', b: 'Đồng II · 2/4 sao', i: 'brand/rank/star-on.webp', a: 'rank', n: 'Xem' }]; const d = document.createElement('div'); d.innerHTML = PBG_TIN.html();
+    return { mot: h('+1 sao! Bạc IV · 2/4 sao'), khong: h('Vì sao lên sao, 3 saola'), la: h('<b>5 sao</b>'), chuong: [d.querySelectorAll('.nt .sg-s').length, d.querySelectorAll('.nt img').length] }; });
+  expect(r).toEqual({ mot: [true, 2, 4], khong: [true, 0, 0], la: [true, 1, 2], chuong: [2, 0] });
+  const f = await page.evaluate(() => new Promise(ok => { const o = new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.className === 'pj-fly' && / sao/.test(n.textContent)) { o.disconnect(); ok([n.textContent.slice(0, 6), n.querySelectorAll('.sg-s').length]); } }))); o.observe(document.body, { childList: true }); Object.assign(PBG.prog.G(), { rp: 20 }); PBG.prog.onGame({ title: 'x', game: 'phom', n: 2, mins: 10, online: true, win: true, place: 1 }); setTimeout(() => ok(null), 8000); }));
+  expect(f).toEqual(['+1 sao', 1]); expect(page.loi).toEqual([]); });
+
 test('khách chưa đăng nhập chạm dải tin là thấy hướng dẫn lên rank đủ ba loại trò, chạm tên trò là vào', async ({ page }) => {
   await page.goto('/index.html'); await expect.poll(() => page.evaluate(() => !!window.PBG_SAO && !!window.openRkPage)).toBe(true); await ngu(1500); await cham(page, '#tinStrip'); const sg = page.locator('#rkPage .sg'); await expect(sg).toBeVisible(); await ngu(1500); expect((await sg.boundingBox()).y).toBeLessThan(page.viewportSize().height * .5);
   await expect(sg.locator('.sg-n')).toHaveCount(3); expect(await sg.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0); await cham(page, sg.locator('.sg-c a').filter({ hasText: /^Phỏm$/ })); await page.waitForURL(/\/games\/phom\//); });

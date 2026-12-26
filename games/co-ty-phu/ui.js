@@ -388,6 +388,7 @@ const TPUI=(()=>{
       const nb=(a,t,ok)=>`<button class="gb sm${um&&(um===a||(a==='logb'&&um==='log')||(a==='assets'&&um==='pl'&&plK===ME))?' on':''}" data-a="${a}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[a]}</svg><span>${t}</span></button>`;
       bar+='<div class="bs">'+nb('assets','Tài sản',alive)+nb('free','Đất đai',true)+nb('trade','Trao đổi',alive&&mgmtOK(S,ME)&&S.step!=='debt')+nb('logb','Nhật ký',true)+'</div>'; }
     $('#bar').innerHTML=bar;
+    if(um==='trade'&&(!play||S.turn!==ME)){ um=''; tr=null; } /* hết lượt khi đang soạn: đóng hẳn, không tự bật lại ở lượt sau */
     const hold=!['free','pl','log'].includes(um)&&!(um==='trade'&&tr&&mgmtOK(S,ME)&&S.step!=='debt')&&play&&S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k]);
     const sh=hold?'':sheet(S,ME,esc), ov=$('#ov');  const key=sh?sh.slice(0,60)+S.step+(S.auction?S.auction.bid:''):''; if(sh&&key!==lastKey2) sheetAt=Date.now(); lastKey2=key; ov.classList.toggle('on',!!sh); ov.classList.toggle('side',sh.indexOf('class="sh pls"')>=0);
     const trOn=sh.indexOf('data-tr=')>=0, hk=trOn?trBare(sh):sh;
