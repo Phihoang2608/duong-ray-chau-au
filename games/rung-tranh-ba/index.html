@@ -33,6 +33,8 @@
 <!-- SEO:END -->
 <link rel="stylesheet" href="../../core/lobby-skin.css?v=3">
 <link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/baloo-2-latin-800-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/baloo-2-vietnamese-800-normal.woff2" crossorigin>
 <style>
 :root{--panel:#16200fee;--line:#43573a;--gold:#f0c86a;--ink:#f4efe0;--muted:#b9c2a8}
 *{box-sizing:border-box}
@@ -295,18 +297,19 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=36">
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="../../core/wsmqtt.js?v=3"></script>
-<script src="../../core/room.js?v=4"></script>
-<script src="../../core/lobby-room.js?v=1"></script>
-<script src="../../core/bots.js?v=1"></script>
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=37">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
 </head>
 <body>
-<div id="loading">Đang tải rừng... (lần đầu hơi lâu một chút)</div>
+<div id="loading"><img class="ld-nen" src="do-choi/bia-5.webp" alt="" onload="this.classList.add('co')"><div class="ld"><b>Rừng Tranh Bá</b><i></i><div class="ld-c" role="status">Đang vào rừng…</div></div></div>
+<script>/* màn chờ che kín cho tới khi trang đầu đủ chữ, đủ hình; các file dưới đây đứng sau nó để màn chờ hiện ngay */ try { const c = document.querySelector('#loading .ld-c'), h = location.hash; if (!h && sessionStorage.getItem('rtb-van')) c.textContent = 'Đang vào lại ván…'; else if (h === '#go-create') c.textContent = 'Đang mở phòng…'; } catch (e){}</script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="../../core/wsmqtt.js?v=3"></script>
+<script src="../../core/room.js?v=4"></script>
+<script src="../../core/lobby-room.js?v=1"></script>
+<script src="../../core/bots.js?v=1"></script>
 <div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span><button type="button" id="lenh" ></button></div>
 <div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="tinh"></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d98a6"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#c98a14"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5b4a"/><stop offset="1" stop-color="#a61f17"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8de0"/><stop offset="1" stop-color="#23458f"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a50"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7bc65a"/><stop offset="1" stop-color="#2f7a2a"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#e0c27a"/></linearGradient></defs></svg><div id="tod"></div><div id="banner"></div>
@@ -2817,7 +2820,14 @@ function veCho(st){
   let k = null; try { const ai = v => netPeers().find(p => !p.me && p.id === v.sid), L = Object.keys(localStorage).filter(x => x.startsWith(VANK + NET.code + ':')).map(x => [x, docVan(x)]).filter(([, v]) => v && v.st.seed === st.seed), o = L.find(([, v]) => !ai(v)) || L.find(([, v]) => Date.now() - ai(v).t > 15000); k = o && o[0]; if (k) sessionStorage.setItem('rtb-van', k); } catch (e){ return false; }
   if (!k) return false; NET.vao = true; cheVao('Đang vào lại ván…'); try { NET.room.leave(); } catch (e){} henThat(() => location.reload(), 300); return true;
 }
-const cheVao = h => { let d = document.getElementById('loading'); if (!d){ d = document.createElement('div'); d.id = 'loading'; document.body.append(d); } d.innerHTML = h; return d; };
+const cheVao = h => { let d = document.getElementById('loading'); if (!d){ d = document.createElement('div'); d.id = 'loading'; d.innerHTML = '<img class="ld-nen co" src="do-choi/bia-5.webp" alt=""><div class="ld"><b>Rừng Tranh Bá</b><i></i><div class="ld-c" role="status"></div></div>'; document.body.append(d); } d.classList.remove('tan'); d.querySelector('.ld-c').innerHTML = h; d.classList.toggle('dung', h.includes('<button')); return d; };
+/* mở màn chờ một lần duy nhất: đợi chữ và hình của trang sắp hiện xong rồi mờ dần, không nhảy trang, không khung trống */
+async function moMan(xong){
+  const d = document.getElementById('loading'); if (!d) return; const nghi = ms => new Promise(r => henThat(r, ms)), khung = () => new Promise(r => requestAnimationFrame(() => r()));
+  if (xong) for (let i = 0; i < 60 && !xong(); i++) await nghi(100);
+  await Promise.race([nghi(1800), khung().then(khung).then(() => Promise.all([document.fonts ? document.fonts.ready : 0, ...[...menuEl.querySelectorAll('img')].map(i => i.decode().catch(() => {}))]))]);
+  d.classList.add('tan'); henThat(() => { if (d.classList.contains('tan')) d.remove(); }, 340);
+}
 async function vaoLai(v){
   let phong; NET.vao = true; cheVao('Đang vào lại ván…');
   try { phong = await PeerRoom.join('rtb3d-' + v.code, {}); }
@@ -2831,7 +2841,7 @@ async function vaoLai(v){
   finally { GIO.lech = GIO.t - gioThat.now(); GIO.tua = false; GIO.hang.forEach(j => { if (!j.bo) j.that = henThat(j.fn, j.luc - GIO.t); }); GIO.hang = []; }
   { const b = document.getElementById('askBox'); if (b.classList.contains('on') && HOI) b.classList.toggle('an', NET.fac !== HOI.f); }
   NET.vao = false; phong.onPeers(netOnPeers); ghiVan(); document.getElementById('log').scrollTop = 1e6; refresh(); fitCam(true); cntUpd();
-  const d = document.getElementById('loading'); if (d) d.remove(); toast('Đã vào lại ván');
+  moMan(); toast('Đã vào lại ván');
 }
 /* chạy giờ ảo tới khi diễn hết các nước đã có và ván đứng chờ một người chơi thật */
 async function tuaToi(fac){
@@ -4277,10 +4287,9 @@ renderer.setAnimationLoop(() => {
 
 if (!LITE) await loadSkins();
 fitCam(true); newGame();
-side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van'); return k && !location.hash && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); if (gh){ if (gh[1] === 'local') menuStep('bot'); else if (gh[1] === 'create'){ const b = menuEl.querySelector('[data-m="n:mk"]'); if (b) b.click(); } else menuStep('guide'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e){} } }
-if (!location.hash && !VANDO) setTimeout(() => { try{ const b=document.querySelector('[data-m="bot"]'); if(b) b.click(); }catch(e){} }, 700);
+side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van'); return k && !location.hash && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); let doiPhong = null; { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); if (gh){ if (gh[1] === 'local') menuStep('bot'); else if (gh[1] === 'create'){ const b = menuEl.querySelector('[data-m="n:mk"]'); if (b) b.click(); doiPhong = () => document.body.classList.contains('wroom') || (NET.err && NET.err !== 'Đang kết nối…'); } else menuStep('guide'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e){} } else if (!location.hash && !VANDO) menuStep('bot'); }
 setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); setTimeout(() => { if (paradeOn) stopParade(); }, 60000); } catch (e){ console.warn(e); } }, 1500);
-if (VANDO) vaoLai(VANDO); else document.getElementById('loading').remove();
+if (VANDO) vaoLai(VANDO); else moMan(doiPhong);
 
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
 window.__game = {setLod, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
