@@ -70,6 +70,10 @@ const TGUI=(()=>{
     else if(ME>=0) h+=`<div class="spf">${g.r?`<label>${top} có lá <select data-s="grank">${TG.RL.map((x,k)=>`<option value="${k}" ${String(k)===sel.grank?'selected':''}>${x}</option>`).join('')}</select></label>`:''}${g.f?`<label>Bộ bài của ${top} <select data-s="gcat">${TG.CAT.map((x,k)=>`<option value="${k}" ${String(k)===sel.gcat?'selected':''}>${x}</option>`).join('')}</select></label>`:''}<button class="tbtn gold" data-a="guess">Nộp câu trả lời của cả băng</button></div><small>Bàn với cả băng qua chat rồi một người bấm nộp.</small>`;
     return h+'</div>'; }
 
+  const nextBtn=over=>over?'<button class="tbtn gold" data-a="again">Chơi lại từ đầu</button>':'<button class="tbtn gold" data-a="next">Phi vụ tiếp theo ›</button>';
+  /* điện thoại cầm dọc: lật bài xong thì nút đi tiếp hiện vào chỗ bốn bước (đã xong hết) ở hàng trên cùng, khỏi phải cuộn xuống đáy */
+  function topNext(S){ if(!S.res) return ''; if(!resStart[S.gid]) resStart[S.gid]=Date.now(); return `<div class="ract rtop">${nextBtn(S.phase==='over')}</div>`; }
+  const topDelay=S=>S.res?`style="--rd:${((S.res.order.length+2)*0.9-(Date.now()-resStart[S.gid])/1000).toFixed(2)}s"`:'';
   function resultHtml(S,ME,api){
     const R=S.res, over=S.phase==='over', win=S.vault>=TG.NEED, now=Date.now(); if(!resStart[S.gid]) resStart[S.gid]=now; const el=(now-resStart[S.gid])/1000;
     const dl=k=>`style="animation-delay:${(k*0.9-el).toFixed(2)}s"`;
@@ -83,7 +87,7 @@ const TGUI=(()=>{
       <div class="rtitle" ${dl(k)}>${R.pass?TGArt.vaultDoor(64):TGArt.siren(64)}<div><h2>${R.pass?'MỞ ĐƯỢC KÉT!':'BÁO ĐỘNG!'}</h2><p>${why}</p></div></div>
       ${!over&&S.mode!=='basic'&&S.mode!=='master'?`<p class="rnext" ${dl(k+1)}>${R.pass?'Phi vụ sau sẽ khó hơn: thêm 1 lá Thử thách.':'Phi vụ sau sẽ dễ hơn: có 1 lá Chuyên gia giúp sức.'}</p>`:''}
       ${over?`<div class="rfin ${win?'win':'lose'}" ${dl(k+1)}>${win?TGArt.bag(70):TGArt.siren(70)}<h2>${win?'CẢ BĂNG THẮNG! Đã mở '+S.vault+' két':'CẢ BĂNG THUA! Báo động '+S.alarm+' lần'}</h2></div>`:''}
-      <div class="ract" ${dl(k+1)}>${over?'<button class="tbtn gold" data-a="again">Chơi lại từ đầu</button>':'<button class="tbtn gold" data-a="next">Phi vụ tiếp theo ›</button>'}</div></div>`;
+      <div class="ract" ${dl(k+1)}>${nextBtn(over)}</div></div>`;
   }
 
   /* màn hình mở lá mới đầu phi vụ */
@@ -107,8 +111,9 @@ const TGUI=(()=>{
         <span class="own">${o<0?(dk?'🔒 mặt tối':c===1?'yếu nhất':c===n?'mạnh nhất':'trống'):(mineC?'BẠN':'⚔ CƯỚP')}</span></button>`; }
     const rdy=S.ready.filter(Boolean).length, allPick=S.pick[r].every(x=>x>0);
     const myName = me>=0 ? TG.name(S.hands[me],TG.boardAt(S,r)) : '';
+    const topN=topNext(S);
     let h=`<div class="tgroot ${res?'isres':''}">
-      <div class="tghead"><div class="tglogo">${TGArt.mask(54)}<div><h1>BĂNG CƯỚP</h1><small>THE GANG · ${TG.MODES[S.mode]||'Cơ bản'}</small></div></div><div class="steps">${steps}</div><div class="trk" title="Mở 3 két để thắng, ${S.alarmMax} lần báo động là thua"><div class="tv">${[0,1,2].map(q=>`<span class="${q<S.vault?'on':''}">${TGArt.vaultDoor(30)}</span>`).join('')}</div><div class="ta">${[...Array(S.alarmMax)].map((_,q)=>`<span class="${q<S.alarm?'on':''}">${TGArt.siren(26)}</span>`).join('')}</div></div></div>
+      <div class="tghead"><div class="tglogo">${TGArt.mask(54)}<div><h1>BĂNG CƯỚP</h1><small>THE GANG · ${TG.MODES[S.mode]||'Cơ bản'}</small></div></div><div class="stw" ${topDelay(S)}><div class="steps">${steps}</div>${topN}</div><div class="trk" title="Mở 3 két để thắng, ${S.alarmMax} lần báo động là thua"><div class="tv">${[0,1,2].map(q=>`<span class="${q<S.vault?'on':''}">${TGArt.vaultDoor(30)}</span>`).join('')}</div><div class="ta">${[...Array(S.alarmMax)].map((_,q)=>`<span class="${q<S.alarm?'on':''}">${TGArt.siren(26)}</span>`).join('')}</div></div></div>
       ${actHtml(S)}
 `;
     h+=`<div class="ov-tbl tg-ov"><div class="ov-mid"><div class="tgvl"><div class="vwall">${TGArt.vaultDoor(150)}</div><div class="board">${bd}</div>${lab}</div></div>${S.seats.map((_,i)=>seatHtml(S,i,ME,api,!!res)).join('')}</div>`;

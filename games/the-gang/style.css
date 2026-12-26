@@ -226,3 +226,14 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
   .tghead{flex-wrap:nowrap;gap:6px}.steps{flex-wrap:nowrap;gap:3px;min-width:0}.step b{font-size:10.5px}
   body.ov-cp .tg-ov.ov-tbl{min-height:108vw}
 }
+/* lật bài xong: điện thoại cầm dọc thấy ngay nút đi tiếp ở hàng trên cùng (thay chỗ bốn bước đã xong), không phải cuộn xuống đáy */
+.stw{display:contents}.rtop{display:none}
+@media (max-width:760px) and (orientation:portrait){
+  .stw{display:grid;align-items:center;justify-items:center;min-width:0}
+  .stw>*{grid-area:1/1}
+  .isres .stw>.steps{animation:tgout .4s var(--rd,0s) both}
+  .isres .stw>.rtop{display:block;margin:0;animation-delay:var(--rd,0s)}
+  .rtop .tbtn{white-space:nowrap}
+  .isres .tgres>.ract{display:none}
+}
+@keyframes tgout{to{opacity:0;visibility:hidden}}

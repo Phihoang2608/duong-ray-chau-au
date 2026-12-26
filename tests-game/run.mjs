@@ -17,7 +17,7 @@ if (mode !== 'fast' && rows.every(r => r[1])) {
   const live = T + '/.out/live', env = mode === 'game' ? { GAMES: games } : {};
   try { git('worktree', 'remove', '--force', live); } catch { } try { git('worktree', 'prune'); git('worktree', 'add', '--detach', '-f', live, process.env.LIVE_REF || 'origin/main'); } catch (e) { console.log('Không dựng được bản đang chạy:', e.message); }
   run('4. Trang chủ, tài khoản, bản đã lưu', 'npx', pw('core', 'bo-soi', 'du-lieu', 'dinh-dang'));
-  run('5. Bố cục mọi game, mọi cỡ màn hình', 'npx', pw('games', 'ban-dong', 'thuyen-truong'), env);
+  run('5. Bố cục mọi game, mọi cỡ màn hình', 'npx', pw('games', 'ban-dong', 'thuyen-truong', 'bang-cuop'), env);
   run('6. Multiplayer', 'npx', mode === 'game' ? pw('multiplayer', '-g', games.split(',').map(g => g + ':').concat('mạng', 'bấm nút', 'tải lại', 'rời phòng').join('|')) : pw('multiplayer'));
   run('7. Hiệu năng', 'npx', pw('perf'), env);
   run('8. So ảnh trước – sau', 'npx', pw('visual'), env);
