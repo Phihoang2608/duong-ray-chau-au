@@ -1,0 +1,48 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test pet-phong pet.spec --project=android --workers=3[22m
+
+Running 26 tests using 3 workers
+
+  ✓   1 [android] › pet-phong.spec.js:21:1 › PP2 hết đồ thì mua bằng xu ảo: chạm một lần chỉ hỏi, chạm lần hai mới trừ đúng giá (27.1s)
+  ✓   2 [android] › pet-phong.spec.js:28:1 › PP3 bánh miễn phí mỗi ngày một lần, tải lại không nhận thêm được (28.0s)
+  ✓   3 [android] › pet-phong.spec.js:11:1 › PP1 vào phòng từ trang chủ, cho ăn tại chỗ, trừ đồ, no 5 bữa thì thôi, tải lại vẫn đúng (40.4s)
+  ✓   5 [android] › pet-phong.spec.js:42:1 › PP5 chế độ nhẹ vẫn cho ăn và vuốt được; tắt công tắc PHONG thì nút mở bảng cũ (17.1s)
+  -   7 [android] › pet-phong.spec.js:57:1 › PP7 đủ ảnh mắt cho cả 9 dạng và ảnh phòng
+  ✓   8 [android] › pet.spec.js:19:1 › P1 EXP chỉ vào khi ván kết thúc hợp lệ, một lần duy nhất (13.7s)
+  ✓   4 [android] › pet-phong.spec.js:34:1 › PP4 vuốt ve, giường ngủ, đánh thức, đủ 12 biểu cảm, đóng phòng không để lại lớp che (34.0s)
+  ✓   6 [android] › pet-phong.spec.js:49:1 › PP6 mọi nút trong phòng nằm gọn trong màn hình, không đè nhau, Pet không bị khay che (26.4s)
+  ✓   9 [android] › pet.spec.js:28:1 › P2 cày với máy bị chặn trần mỗi ngày, chơi với người thật vẫn được (12.3s)
+P3 lên máy chủ sau 52 ms
+  ✓  10 [android] › pet.spec.js:34:1 › P3 hai tab cùng thấy một ván kết thúc: chỉ một lần EXP (19.6s)
+  ✓  11 [android] › pet.spec.js:41:1 › P4 hai máy cùng chơi, một máy mất mạng giữa chừng: gộp đủ, không mất, không nhân đôi (37.4s)
+  ✓  12 [android] › pet.spec.js:50:1 › P5 chuyển Pet lưu trên máy sang tài khoản: đủ cấp, đồ, dạng; mở lại nhiều lần không nhân đôi; máy khác thấy đủ (44.7s)
+  ✓  13 [android] › pet.spec.js:58:1 › P6 vòng quay: trừ lượt và trao quà cùng lúc, tắt trang ngay vẫn đủ, tải lại không quay lại được (36.9s)
+  ✓  16 [android] › pet.spec.js:82:1 › P19 mục Nhiệm vụ trong phòng Pet: đúng nhiệm vụ của trang chủ, nhận một lần được xu và 1 vé quay, tải lại không nhận thêm (24.5s)
+  ✓  15 [android] › pet.spec.js:75:1 › P8 bảng Pet gọn: chỉ Thông tin, Nhiệm vụ và Tủ đồ, chạm được, vòng quay mở từ trang chủ, đóng xong không để lại lớp che (27.9s)
+  ✓  14 [android] › pet.spec.js:67:1 › P7 vật phẩm vào tủ đồ chung, mặc được cho Pet hợp loài, máy khác thấy đúng (48.6s)
+  ✓  17 [android] › pet.spec.js:90:1 › P9 ẩn Pet: nhớ sau khi tải lại, hiện lại được (21.9s)
+  ✓  18 [android] › pet.spec.js:95:1 › P10 trong ván: mở Pet từ menu ba chấm ở nhiều game rồi đóng, bàn chơi vẫn chạm được (26.2s)
+  ✓  19 [android] › pet.spec.js:100:1 › P11 nhiệm vụ hôm trước không còn sót sang hôm nay @loi-cu (18.0s)
+  ✓  20 [android] › pet.spec.js:114:1 › P12 ván online hai tài khoản, đứt mạng giữa ván: mỗi người nhận EXP đúng một lần (50.1s)
+  -  23 [android] › pet.spec.js:145:1 › P15 mỗi Pet có ít nhất 20 món mặc được và đủ ảnh cho cả 3 dạng
+  ✓  22 [android] › pet.spec.js:137:1 › P14 đặt tên riêng cho Pet: lúc chọn, đổi lại bằng nút bút, máy khác thấy đúng tên, không chạy được mã lạ (46.0s)
+  ✓  21 [android] › pet.spec.js:125:1 › P13 lần đầu chọn 1 con; chưa tới cấp 10 thì không đổi được, đủ cấp 10 thì đổi được và con mới lại bị khóa (1.0m)
+  ✓  26 [android] › pet.spec.js:177:1 › P18 mở khung đăng nhập trước khi trang dựng xong: không báo lỗi, khung vẫn hiện (4.6s)
+  ✓  25 [android] › pet.spec.js:167:1 › P17 Shop bán đồ Pet: trừ đúng xu, mặc luôn, không mua trùng, lưu lên máy chủ; hình xu trong vòng quay là hình xu của web (19.9s)
+  ✓  24 [android] › pet.spec.js:154:1 › P16 vòng quay ra trang phục: đúng loài đang nuôi, không trùng khi còn món chưa có, mặc đủ 4 chỗ (28.5s)
+
+  2 skipped
+  24 passed (4.1m)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
