@@ -7,7 +7,7 @@ jobs:
   thu:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { may: [iphone, android, may-tinh] } }
+    strategy: { fail-fast: false, matrix: { may: [android, iphone, may-tinh] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
