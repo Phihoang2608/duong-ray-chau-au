@@ -5,16 +5,16 @@ const GBUI=(()=>{
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} }, cue=n=>{ try{ if(SFX.cue) SFX.cue(n); }catch(e){} };
   const sig=(n,v)=>{ try{ return !!(SFX.sig&&SFX.sig(n,{vol:v})); }catch(e){ return false; } }, sau=(f,ms)=>setTimeout(f,ms);
   const noFx=()=>{ try{ if(typeof FXMODE!=='undefined'&&FXMODE==='off') return true; }catch(e){} return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches); };
-  const V='?v=1', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
+  const V='?v=2', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
 
   /* bàn của một người: giàn xếp (trái) + nền nhà (phải) + hàng gạch vỡ. me=true thì bấm được */
   function board(S,i,me,can){ const p=S.P[i], a=can&&sel?sel:null, n=a?G.count(S,a.s,a.c):0; let h='<div class="gb-bd">';
     R5.forEach(r=>{ const l=p.line[r], ok=a&&G.fits(p,a.c,r), put=ok?Math.min(n,r+1-l.n):0, br=ok?n-put:0; let c='';
       for(let k=0;k<5;k++){ const j=4-k; if(j>r){ c+='<i class="no"></i>'; continue; } /* ô thứ j tính từ phải sang */
-        c+=j<l.n?`<i class="sl" data-l="${i}-${r}-${j}">${img(l.c)}</i>`:`<i class="sl${j<l.n+put?' pv':''}" data-l="${i}-${r}-${j}">${j<l.n+put?ghost(a.c):''}</i>`; }
+        c+=j<l.n?`<i class="sl" data-l="${i}-${r}-${j}">${img(l.c)}</i>`:`<i class="sl${j<l.n+put?' pv':''}" data-l="${i}-${r}-${j}">${j<l.n+put?img(a.c):''}</i>`; }
       const inner=`<span class="br">${br?'−'+br:''}</span><span class="ln">${c}</span>`;
       h+=me&&a?`<button class="rw${ok?' ok':' bad'}" data-r="${r}" ${ok?'':'disabled'} aria-label="Hàng ${r+1}${br?', vỡ '+br:''}">${inner}</button>`:`<div class="rw">${inner}</div>`;
-      h+='<div class="wl">'+R5.map(k=>{ const t=G.kindAt(r,k), on=p.wall[r*5+k]; return `<i class="${on?'on':''}" data-w="${i}-${r}-${k}">${on?img(t):ghost(t)}</i>`; }).join('')+'</div>'; });
+      h+='<div class="wl">'+R5.map(k=>{ const t=G.kindAt(r,k), on=p.wall[r*5+k]; return `<i class="${on?'on':'k'+t}" data-w="${i}-${r}-${k}">${on?img(t):ghost(t)}</i>`; }).join('')+'</div>'; });
     const fl=G.FLOOR.map((v,k)=>`<i data-f="${i}-${k}">${p.fl[k]!=null?img(p.fl[k]):`<small>${('' + v).replace('-','−')}</small>`}</i>`).join('');
     h+='</div>'+(me&&a?`<button class="gb-fl ok" data-r="-1" aria-label="Bỏ hết xuống gạch vỡ"><span class="t">Gạch vỡ</span>${fl}</button>`:`<div class="gb-fl"><span class="t">Gạch vỡ</span>${fl}</div>`);
     return h; }
