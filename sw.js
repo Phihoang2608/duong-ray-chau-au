@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 545;
+const V = 546;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -21,9 +21,14 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== A).map(k => caches.delete(k))))
+  /* giữ lại kho của ĐÚNG MỘT bản trước làm dự phòng: file nào của bản mới tải trượt thì dùng tạm file cũ, trang không bị mất định dạng (26/12/2026: trang Rank) */
+  e.waitUntil(caches.keys().then(ks => { const cu = khoCu(ks); return Promise.all(ks.filter(k => k !== C && k !== A && k !== cu[0]).map(k => caches.delete(k))); })
     .then(() => caches.open(A)).then(trim).catch(() => {}).then(() => self.clients.claim()));
 });
+
+const khoCu = ks => ks.filter(k => /^pbg-v\d+$/.test(k) && k !== C).sort((a, b) => +b.slice(5) - +a.slice(5));
+/* tìm trong kho bản trước; số ?v= có thể đã khác nên bỏ qua phần sau dấu ? */
+const banCu = q => caches.keys().then(ks => khoCu(ks).reduce((p, k) => p.then(m => m || caches.open(k).then(c => c.match(q, { ignoreVary: true }).then(x => x || c.match(q, { ignoreVary: true, ignoreSearch: true })))), Promise.resolve(null))).catch(() => null);
 
 self.addEventListener('message', e => {
   const d = e.data || {};
@@ -50,8 +55,10 @@ function codeFirst(e, r) {
   /* Mỗi trang lưu theo ĐÚNG địa chỉ của nó (bỏ phần ?...). Tuyệt đối không trả trang chủ thay cho trang khác:
      mở link phòng giao lưu / link game phải ra đúng trang đó. */
   const target = nav ? new Request(r.url.split('#')[0].split('?')[0]) : r;
-  return caches.match(target, { ignoreVary: true }).then(cached => {
-    const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+  return caches.open(C).then(c => c.match(target, { ignoreVary: true })).then(cached => {
+    const lay = () => fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { if (!res.ok && (res.status >= 500 || res.status === 429)) throw 0; return res; });
+    /* tải trượt thì đợi một chút rồi thử lại một lần (chỉ khi chưa có gì để hiện) */
+    const net = lay().catch(x => { if (cached || self.navigator.onLine === false) throw x; return new Promise(k => setTimeout(k, 700)).then(lay); }).then(res => {
       /* Địa chỉ thiếu dấu / cuối (vd /v, /giao-luu) bị máy chủ chuyển hướng: bảo trình duyệt đi tiếp tới địa chỉ đúng
          (giữ nguyên phần #...), nếu không trình duyệt báo lỗi mạng khi mở link */
       if (res && res.redirected && nav) return Response.redirect(res.url, 302);
@@ -69,7 +76,7 @@ function codeFirst(e, r) {
     if (cached) { e.waitUntil(net); return cached; }
     /* mất mạng mà trang này chưa lưu: báo mất mạng, KHÔNG trả trang chủ ở địa chỉ của game (mọi file sẽ sai đường dẫn, bấm gì cũng không chạy) */
     const home = target.url === self.registration.scope;
-    return net.then(res => res || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error()));
+    return net.then(res => res || banCu(target).then(cu => cu || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error())));
   });
 }
 

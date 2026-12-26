@@ -47,7 +47,7 @@ test('đưa bản mới lên: người chơi không bị lẫn file cũ với fi
     const U = `http://localhost:${srv.address().port}`, ctx = await browser.newContext({ serviceWorkers: 'allow' }); let page = await ctx.newPage(); const go = u => page.goto(U + u, { waitUntil: 'domcontentloaded' });
     const loadGame = async () => { await go('/games/da-quy/'); await page.waitForFunction(() => typeof DQUI !== 'undefined' && window.PBG); return page.evaluate(() => (window.__new || []).slice().sort()); };
     await go('/'); await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20000 }); expect(await loadGame()).toEqual([]); await page.waitForTimeout(1500);
-    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)))), { timeout: 30000 }).toEqual(['pbg-v' + (V + 1)]);
+    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)).sort())), { timeout: 30000, message: 'có kho bản mới, và chỉ giữ một kho bản trước làm dự phòng' }).toEqual(['pbg-v' + V, 'pbg-v' + (V + 1)]);
     expect(await loadGame(), 'phải nhận ĐỦ mọi file bản mới').toEqual([...FILES].sort()); await page.waitForTimeout(1500);
     await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); expect(await loadGame(), 'mất mạng: vẫn mở được bằng bản đã lưu').toEqual([...FILES].sort());
   } finally { await browser.close(); srv.closeAllConnections?.(); srv.close(); }

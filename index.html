@@ -39,6 +39,8 @@
 
 <link rel="preload" href="fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/baloo-2-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* file định dạng tải trượt thì tự tải lại, tối đa 3 lần, để trang không hiện trơ khung */
+addEventListener('error',function(e){var l=e.target;if(!l||l.tagName!=='LINK'||l.rel!=='stylesheet')return;var n=+(l.dataset.lan||0);if(n>=3)return;setTimeout(function(){var m=l.cloneNode();m.dataset.lan=n+1;var u=new URL(l.href);u.searchParams.set('tl',n+1);m.href=u.href;l.replaceWith(m)},600*(n+1))},true);</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="core/xephang.css?v=3">
 <style>
