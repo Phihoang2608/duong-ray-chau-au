@@ -10,7 +10,10 @@ const chup = (p, ten) => p.screenshot({ path: ANH + 'hen-' + ten + '.png' });
 const test = base.extend({
   ba: async ({ browser, broker }, use, info) => {
     const mk = async (name, uid) => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL });
-      await prep(ctx, { name, uid, broker }); const page = await ctx.newPage(); const errors = watch(page);
+      await prep(ctx, { name, uid, broker });
+      /* Firebase giả không có hồ sơ: đặt tên và ảnh đại diện như tài khoản thật */
+      await ctx.addInitScript(({ name, av }) => { const h = setInterval(() => { const P = window.PBG; if (P && P.user) { if (!P.prof) P.prof = { name, avatar: av }; clearInterval(h); } }, 20); }, { name, av: { u_phi0001: 'a:gau', u_luong02: 'a:cao', u_tung003: 'a:ech' }[uid] });
+      const page = await ctx.newPage(); const errors = watch(page);
       /* đổi trang là kết nối của trang cũ đứt, máy chủ phát "lời trăng trối" như ngoài đời */
       page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) broker.drop(page); });
       return { ctx, page, errors, uid, ten: name }; };
