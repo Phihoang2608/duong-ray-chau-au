@@ -5,7 +5,7 @@ const GBUI=(()=>{
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} }, cue=n=>{ try{ if(SFX.cue) SFX.cue(n); }catch(e){} };
   const sig=(n,v)=>{ try{ return !!(SFX.sig&&SFX.sig(n,{vol:v})); }catch(e){ return false; } }, sau=(f,ms)=>setTimeout(f,ms);
   const noFx=()=>{ try{ if(typeof FXMODE!=='undefined'&&FXMODE==='off') return true; }catch(e){} return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches); };
-  const V='?v=2', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
+  const V='?v=3', img=c=>`<img src="assets/${c===5?'an':'g'+c}.webp${V}" alt="${c===5?'Ấn Thợ Cả':C[c].n}" draggable="false">`, ghost=c=>`<img src="assets/m${c}.webp${V}" alt="" draggable="false">`;
 
   /* bàn của một người: giàn xếp (trái) + nền nhà (phải) + hàng gạch vỡ. me=true thì bấm được */
   function board(S,i,me,can){ const p=S.P[i], a=can&&sel?sel:null, n=a?G.count(S,a.s,a.c):0; let h='<div class="gb-bd">';
