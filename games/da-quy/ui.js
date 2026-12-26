@@ -50,6 +50,7 @@ const DQUI=(()=>{
   function fxMode(){ let m=null; try{ m=localStorage.getItem('dq-fx'); }catch(e){} if(m&&FXN[m]) return m; return 'lite'; }
   function applyFx(){ if(root)root.querySelectorAll('.tilt').forEach(x=>{x.classList.remove('tilt');x.style.transform=''}); const m=fxMode(), d=document.documentElement; d.classList.toggle('dqlite',m!=='full'); d.classList.toggle('dqoff',m==='off');
     const b=document.getElementById('dq-fx'); if(b) b.textContent=FXN[m]; document.querySelectorAll('[data-tool=fx]').forEach(x=>x.textContent=m==='full'?'✨':m==='lite'?'🌙':'⚡'); }
+  window.DQfx={get:fxMode,set:m=>{ if(!FXN[m]) return; try{ localStorage.setItem('dq-fx',m); }catch(e){} applyFx(); }};   /* bảng Cài đặt trong menu ba chấm dùng */
   function cycleFx(){ const m=fxMode(), n=m==='full'?'lite':m==='lite'?'off':'full'; try{ localStorage.setItem('dq-fx',n); }catch(e){} applyFx(); Table.API.toast(FXN[n]+(n==='full'?' — đẹp nhất':n==='lite'?' — tắt ánh sáng nặng, vẫn có chuyển động':' — không chuyển động, mượt nhất cho máy yếu')); }
   applyFx();
   function buyFly(from,seat,id,done,fromRes){ const pl=root&&root.querySelector(`.pl[data-p="${seat}"]`); if(!from||!pl) return; const C=DQ.CARDS[id];
