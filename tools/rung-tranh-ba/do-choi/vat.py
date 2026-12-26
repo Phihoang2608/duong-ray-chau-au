@@ -132,7 +132,7 @@ def thap(e,x,y,r,h,mr=1.0,co_=False):   # tháp canh tròn
     for i in range(3): a=-math.pi/2+(i-1)*.8; box(den(),(x+math.cos(a)*r*.99,y+math.sin(a)*r*.99,h*.72),(.12,.2,.5),(0,0,a),.02,e)
     non(e,go(CAM,'z'),(x,y,h+.3),r*1.42,r*2.0*mr,4,12); ball(vang(),(x,y,h+.36+r*2.0*mr),.13,par=e)
     if co_: co(e,(x,y,h+.2+r*2.0*mr),1.25,1.15,CAM,cao=.7)
-def keep(e):   # Pháo đài: tường thành, bốn tháp, cổng chính, lầu giữa
+def keep(e,xoay=None):   # Pháo đài: tường thành, bốn tháp, cổng chính, lầu giữa; xoay: góc quay (rad) của bản đặt cạnh ô đất, cổng mở sẵn, cờ vẫn hướng ra người xem
     R=3.05; Y=2.35; s=da(DA1,1.5); s2=da(DA2,2.0)
     box(da('#a88a5e',.7,.1),(0,0,.12),(R*2+.6,Y*2+.6,.3),bev=.1,par=e)
     def tuong(p,L,rz,h=1.75):
@@ -145,14 +145,21 @@ def keep(e):   # Pháo đài: tường thành, bốn tháp, cổng chính, lầu
     box(da(KEM,.9,.08),(0,.55,2.0),(2.7,2.1,3.9),bev=.08,par=e); box(s2,(0,.55,3.95),(3.05,2.45,.3),bev=.06,par=e)
     for x in (-1.3,1.3): box(go(GO2),(x,-.53,2.0),(.18,.12,3.7),par=e)
     for x in (-.62,.62): box(den(),(x,-.52,3.05),(.42,.1,.72),par=e); box(go(GO2,'x'),(x,-.56,2.64),(.62,.14,.12),par=e)
-    ngoi(e,go(CAM,'x'),'x',(0,.55,4.05),2.9,3.4,1.7,5,8); co(e,(0,.55,5.7),1.7,1.7,CAM,cao=1.0)
+    ngoi(e,go(CAM,'x'),'x',(0,.55,4.05),2.9,3.4,1.7,5,8); co(e if xoay is None else emp((0,.55,0),-xoay,1,e),(0,.55 if xoay is None else 0,5.7),1.7,1.7,CAM,cao=1.0)
     for x,y in ((-R,-Y),(R,-Y)): thap(e,x,y,.86,2.5)
     # cổng
     for x in (-1.0,1.0): box(s,(x,-Y-.12,1.25),(.62,.95,2.5),bev=.06,par=e)
     box(s,(0,-Y-.12,2.32),(2.5,.95,.6),bev=.06,par=e)
     for i in range(4): box(s,(-.95+i*.633,-Y-.4,2.82),(.36,.3,.42),bev=.05,par=e)
-    box(den(),(0,-Y-.02,1.0),(1.45,.5,2.0),par=e); box(go(GO2),(0,-Y-.32,.82),(1.36,.12,1.5),par=e); 
-    for z in (.45,1.2): box(sat(),(0,-Y-.4,z),(1.36,.06,.12),bev=.02,par=e)
+    box(den(),(0,-Y-.02 if xoay is None else -Y-.3,1.0),(1.45,.5,2.0),par=e)
+    if xoay is None:
+        box(go(GO2),(0,-Y-.32,.82),(1.36,.12,1.5),par=e)
+        for z in (.45,1.2): box(sat(),(0,-Y-.4,z),(1.36,.06,.12),bev=.02,par=e)
+    else:   # hai cánh cổng mở ra ngoài, thềm đất trước cổng
+        box(da('#c79a63',.7,.1),(0,-Y-1.0,.06),(1.7,1.1,.12),bev=.05,par=e)
+        for k in (-1,1):
+            c=emp((k*.72,-Y-.6,0),-k*1.25,1,e); box(go(GO2),(-k*.36,0,.86),(.7,.12,1.6),par=c)
+            for z in (.45,1.25): box(sat(),(-k*.36,-.08,z),(.7,.05,.12),bev=.02,par=c)
     buom(e,(-1.98,-Y-.36,1.62),.7,1.0,CAM); buom(e,(1.98,-Y-.36,1.62),.7,1.0,CAM)
 # ---------- PHE CHIM
 def roost(e):   # Tổ chim: cổ thụ già rễ lớn, sàn gỗ quanh thân, tổ cành cây to, cờ và băng vải xanh
