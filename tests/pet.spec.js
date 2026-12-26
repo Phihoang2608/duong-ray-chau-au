@@ -161,3 +161,7 @@ test('P17 Shop bán đồ Pet: trừ đúng xu, mặc luôn, không mua trùng, 
   const ca = page.locator('.sp-card', { hasText: 'Cà rốt giòn' }); await cham(page, ca); await page.locator('#pj-ov [data-y]').click(); await ngu(600); expect(await xu()).toBe(dau - gia - 20);
   await expect.poll(async () => { const p = await trenMay(tk.uid) || {}; return !!(p.own || {})['h-noel'] && tong((p.fi || {})['f-ca-rot']) === 1; }, { timeout: 20000, message: 'món mua phải lên máy chủ' }).toBe(true);
   await page.reload(); await C.daVao(page, tk.uid); await sanPet(page); await ngu(1500); expect(await xu()).toBe(dau - gia - 20); expect(page.loi).toEqual([]); });
+
+test('P18 mở khung đăng nhập trước khi trang dựng xong: không báo lỗi, khung vẫn hiện', async ({ page }) => {
+  await page.goto('/index.html'); await page.waitForFunction(() => window.PBG && PBG.authKnown && document.querySelector('#pbg-login'));
+  await page.evaluate(() => { const e = document.querySelector('#pbg-login'), c = e.parentNode; e.remove(); PBG.login(); setTimeout(() => c.appendChild(e), 500); }); await expect(page.locator('#pbg-login.open')).toBeVisible({ timeout: 5000 }); expect(page.loi).toEqual([]); });

@@ -52,8 +52,8 @@ G = {
    'Chơi Phòng Khám Tâm Trí online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
  'bon-mau': ('Bốn Màu', 'Bốn Màu online – game bài 4 màu tiếng Việt',
    'Chơi Bốn Màu online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Còn 1 trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Bốn Màu'),
- 'meo-no': ('Bom Lông Xù', 'Chơi Bom Lông Xù online miễn phí – game bài né bom tiếng Việt',
-   'Chơi Bom Lông Xù online miễn phí: rút bài né Bom Lông Xù, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
+ 'meo-no': ('Mèo Nổ', 'Chơi Mèo Nổ online miễn phí – game bài né bom tiếng Việt',
+   'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp', 'Băng Cướp – game poker hợp tác online',
    'Chơi Băng Cướp online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
  'avalon': ('Hiệp Sĩ Bàn Tròn', 'Hiệp Sĩ Bàn Tròn online tiếng Việt – chơi với bạn bè',
@@ -99,12 +99,12 @@ G = {
 }
 NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
 HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè | 1vanbgvn.com'
-HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Bom Lông Xù, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 40+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
+HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Mèo Nổ, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 40+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
 FAQ = [
  ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
  ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
  ('Không đủ người thì chơi được không?', 'Được. Mỗi game đều có máy chơi cùng với 3 mức dễ, vừa, khó, nên bạn có thể chơi một mình bất cứ lúc nào.'),
- ('Web có những board game nào?', 'Có Bom Lông Xù, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Phòng Khám Tâm Trí, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Vịnh Gom Sò cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
+ ('Web có những board game nào?', 'Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Phòng Khám Tâm Trí, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Vịnh Gom Sò cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
  ('Có cài thành app trên điện thoại được không?', 'Được. Bấm nút Tải app trên web để thêm 1 Ván Board Game ra màn hình chính, mở toàn màn hình như một ứng dụng.'),
 ]
 A = html.escape

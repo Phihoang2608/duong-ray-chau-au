@@ -483,7 +483,8 @@
   const retry=()=>{ if(P.fbOK&&!P.authKnown) ls.set('pbg-noidb','1'); location.reload(); };   // Firebase tải được mà không trả lời: lần sau cất phiên ở localStorage
   /* lý do đang phải chờ, nói thẳng cho người chơi biết */
   const whyWait=()=>navigator.onLine===false?'Máy đang mất kết nối mạng. Có mạng lại là web tự thử tiếp.':P.fbOK?'Chưa xác nhận được phiên đăng nhập. Tài khoản của bạn vẫn còn nguyên, bấm Thử lại nhé.':'Chưa tải được phần đăng nhập. Kiểm tra wifi hoặc 4G rồi bấm Thử lại nhé.';
-  function openLogin(msg,mode){ const b=$('#pbg-login .box'), shut=()=>{ P.afterLogin=null; closeLogin(); }; /* người chơi tự đóng: bỏ luôn việc định làm sau khi đăng nhập */ if(P._lgOpen&&$('#pbg-login').classList.contains('open')&&P._lgKey===String(msg)+'|'+String(mode)&&Date.now()-P._lgAt<60000&&b.contains(document.activeElement)) return; P._lgKey=String(msg)+'|'+String(mode); P._lgAt=Date.now(); P._lgOpen=true; $('#pbg-login').removeAttribute('data-prof'); mode=mode||'in';
+  function openLogin(msg,mode){ if(!$('#pbg-login')){ setTimeout(()=>{ if(!P.user) openLogin(msg,mode); },300); return; }   /* gọi sớm khi khung chưa dựng: chờ, không báo lỗi */
+    const b=$('#pbg-login .box'), shut=()=>{ P.afterLogin=null; closeLogin(); }; /* người chơi tự đóng: bỏ luôn việc định làm sau khi đăng nhập */ if(P._lgOpen&&$('#pbg-login').classList.contains('open')&&P._lgKey===String(msg)+'|'+String(mode)&&Date.now()-P._lgAt<60000&&b.contains(document.activeElement)) return; P._lgKey=String(msg)+'|'+String(mode); P._lgAt=Date.now(); P._lgOpen=true; $('#pbg-login').removeAttribute('data-prof'); mode=mode||'in';
     if(typeof msg==='object'&&msg){ mode=msg.mode||mode; msg=msg.msg; }
     const logo=`<img class="lg-logo" src="${ROOT}brand/logo.webp" alt="1 Ván Board Game">`;
     const close=LOCK?'':'<button class="close" type="button" aria-label="Đóng">×</button>';
