@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=28">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=29">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -1332,10 +1332,11 @@ const oMon = (k, fn, st = '', n = 1) => [`<i class="mon ${st}">${itI(k)}</i>${XX
 const oLa = (c, fn, t) => [laBai(c), fn, {k: 'la', t: t || cname(c)}];
 const oLoai = (k, fn, n = 1) => [`${sI(k)}${XX(n)}`, fn, {k: 'anh', t: SUITVN[k]}];
 const oPhe = (x, fn, n = 0) => [`<img class="av" src="${avF(x)}" alt="">${XX(n)}`, fn, {k: 'anh', t: n ? `${n} lính ${FAC[x].short}` : FAC[x].short}];
-/* một lá trong Sắc lệnh: vẽ như lá bài thật, màu theo loài; lá Tể tướng có vương miện */
-const laSL = (su, viz, lop = '') => `<i class="lsl s-${su}${viz ? ' tt' : ''}${lop}">${sI(su)}${sI(su)}</i>`, MOISL = new WeakMap(), laMoiSL = cd => S.turn === 'bird' && MOISL.get(cd) === S.gid + '.' + S.round;
+/* một lá trong Sắc lệnh: ký hiệu tròn của loài, lá Tể tướng có vương miện. luoiSL: số ô mỗi hàng và số hàng, 10 lá trở xuống luôn cùng một cỡ */
+const luoiSL = (n, nho) => { const [c, h] = nho && n <= 4 ? [4, 1] : n <= 10 ? [5, 2] : n <= 18 ? [6, 3] : [8, Math.max(4, Math.ceil(n / 8))]; return `style="--c:${c};--h:${h}"`; };
+const laSL = (su, viz, lop = '') => `<i class="lsl s-${su}${viz ? ' tt' : ''}${lop}">${sI(su)}</i>`, MOISL = new WeakMap(), laMoiSL = cd => S.turn === 'bird' && MOISL.get(cd) === S.gid + '.' + S.round;
 /* chọn cột: thấy đủ các lá đã đặt từ trước, lá đang cầm hiện mờ ở chỗ sẽ nằm */
-const oCot = (c, fn, su) => { const L = S.decree[c]; return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span><span class="ds">${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: `${COLB[c]}: đang có ${L.length} lá`}]; };
+const oCot = (c, fn, su) => { const L = S.decree[c]; return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span><span class="ds" ${luoiSL(L.length + 1)}>${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: `${COLB[c]}: đang có ${L.length} lá`}]; };
 const oTL = (li, fn) => [`<img class="avc" src="${AVTL[li]}" alt=""><span>${LEADERS[li].n}</span>${LEADERS[li].v.map(c => HI(DKL[c])).join('')}`, fn, {k: 'tl', t: `${LEADERS[li].n}: ${LEADERS[li].v.map(c => COLN[c]).join(' + ')}`}];
 const diemI = n => `<b class="dm">+${n}</b><small>điểm</small>`, LAUP = '<i class="lup"></i>';
 function ask(msg, opts, f){
@@ -3075,8 +3076,8 @@ function theChim(){
       const ten = COLB[c] + ', lá ' + SUITVN[cd.suit] + (cd.viz ? ', Tể tướng' : '') +
         (dn ? ', đã làm' : dang ? ', đang làm' : kho ? ', hiện chưa có chỗ làm' : '') + (moi ? ', mới thêm' : '');
       return `<button type="button" data-gt="sl:${c}:${i}" class="lx${dang ? ' cu' : ''}${dn ? ' dn' : ''}" aria-label="${ten}">${laSL(cd.suit, cd.viz, moi ? ' moi' : '')}${dn ? `<em>${TICH}</em>` : kho ? `<em>${CHAMTHAN}</em>` : ''}</button>`;
-    }).join('') || '<span class="lx"><i class="lsl trong"></i></span>';
-    return `<div class="cotl${cu ? ' cu' : ''}"><h5><img src="${DKL[c]}" alt=""><b>${COLB[c]}</b><small>${L.length ? daLam : '–'}</small></h5><div class="las">${cacLa}</div></div>`;
+    }).join('');
+    return `<div class="cotl${cu ? ' cu' : ''}"><h5><img src="${DKL[c]}" alt=""><b>${COLB[c]}</b><small>${L.length ? daLam : '–'}</small></h5><div class="las"><div class="lsw" ${luoiSL(L.length)}>${cacLa}</div></div></div>`;
   }).join('');
   const k = totalB('bird', 'roost'), diem = S.dom.bird ? '' : `${cong(k ? BIRD_VP[k - 1] : 0)} điểm · `;
   return `<div class="slenh">${cot}</div><button type="button" class="tos" data-gt="nha"><span class="muc">Tổ chim ${k}/7<small>Mỗi đêm · ${diem}rút ${1 + drawBonus('bird')} lá</small></span>${nacHTML(thanhXay('bird')[0], 1)}</button>`;
@@ -3309,7 +3310,7 @@ function refresh(){
     const nB = S.hand[f] ? S.hand[f].length : 0, diem = S.dom[f] ? 'đang chơi lá Thống trị' : S.vp[f] + ' điểm';
     datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${avF(f)}" alt=""><span class="gt"><b>${S.dom[f] ? `<img src="${DKG.dominance}" alt="Thống trị">` : S.vp[f]}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span></button>`); });
   { const el = document.getElementById('lenh'), on = S.order.includes('bird') && !S.over; el.style.display = on ? '' : 'none';            // Sắc lệnh của Chim: luôn hiện, ai cũng thấy
-    if (on) datHTML(el, `<span class="tl">Sắc lệnh</span>` + COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKL[c]}" alt="${COLN[c]}"><span class="la">${L.map(cd => `<b class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('') || '<em>–</em>'}</span></span>`; }).join('')); }
+    if (on) datHTML(el, `<span class="tl">Sắc lệnh</span>` + COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKL[c]}" alt="${COLN[c]}"><span class="la"><span class="lsw" ${luoiSL(L.length, 1)}>${L.map(cd => `<b class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}</span></span></span>`; }).join('')); }
   document.querySelectorAll('#vs .av img[src*="thu-linh-dau"]').forEach(m => { if (m.getAttribute('src') !== avF('bird')) m.src = avF('bird'); });       // bảng tỉ số trận vừa xong còn hiện lúc đổi thủ lĩnh
   veTinh();
   { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
