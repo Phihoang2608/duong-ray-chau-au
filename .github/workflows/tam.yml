@@ -10,8 +10,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: ctp-sua-1, tep: ctp, may: iphone, web: moi }
-          - { ten: ctp-sua-2, tep: ctp, may: iphone, web: moi }
+          - { ten: menu-android, tep: menu, may: android, web: moi }
+          - { ten: menu-iphone, tep: menu, may: iphone, web: moi }
+          - { ten: menu-may-tinh, tep: menu, may: may-tinh, web: moi }
+          - { ten: menu-firefox, tep: menu, may: firefox, web: moi }
+          - { ten: pet-android, tep: pet, may: android, web: moi }
+          - { ten: pet-iphone, tep: pet, may: iphone, web: moi }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +30,7 @@ jobs:
       - working-directory: tests
         run: |
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "bash chay.sh"
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "bash chay.sh ${{ matrix.tep }} ${{ matrix.may }}"
       - if: always()
         working-directory: tests
         run: |

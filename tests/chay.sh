@@ -1,1 +1,1 @@
-npx playwright test co-vu.spec.js -g "đầu ván co-ty-phu" --repeat-each=12 --project=iphone --workers=3
+if [ "$1" = menu ]; then npx playwright test menu-da-quy --project=$2 --workers=2; else npx playwright test pet.spec.js co-vu.spec.js den-long.spec.js -g "P10|đầu ván|công tắc|Đèn Lồng|den-long" --project=$2 --workers=2; fi
