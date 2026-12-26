@@ -13,6 +13,8 @@ setTimeout(()=>(Q.get('f')||'390_844_1.1_phong').split(',').forEach(async(x,i)=>
   else if(l==='nhe')W.localStorage.setItem('pbg-pet-nhe',v);
   else if(l==='an'){bam(`[data-an=${v}]`)}
   else if(l==='bam')bam(v);
+  else if(l==='sach'){const z=D.createElement('style');z.textContent='#xt-cap,#xt-do{display:none!important}';D.head.append(z);W.document.activeElement&&W.document.activeElement.blur()}
+  else if(l==='toi')D.querySelector(v).scrollIntoView({block:'center'});
   else if(l==='bc')W.PETPHONG._thu().bcGoi(v,60000);
   else if(l==='nen')W.PETPHONG._thu().nenGoi(v);
   else if(l==='cho')await ngu(+v);
