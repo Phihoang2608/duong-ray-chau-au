@@ -113,7 +113,7 @@ const LIB=(()=>{
     'chess':{m:'piano',k:'wood',s:0},'chess-3d':{m:'piano',k:'wood',s:3},'co-vay':{m:'piano',k:'wood',s:1},'co-tuong':{m:'piano',k:'wood',s:2},
     'da-quy':{m:'elegant',k:'strat',s:0},'poker':{m:'elegant',k:'card',s:0},'xi-dach':{m:'elegant',k:'card',s:2},'the-gang':{m:'elegant',k:'dark',s:1},
     'ba-cay':{m:'jazz',k:'card',s:1},'tien-len':{m:'jazz',k:'card',s:3},'phom':{m:'jazz',k:'card',s:5},'bau-cua':{m:'jazz',k:'toon',s:0},
-    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
+    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'den-long':{m:'foxtrot',k:'card',s:5},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
     'dao-khai-hoang':{m:'african',k:'strat',s:1},'duong-mon':{m:'african',k:'wood',s:4},'thung-lung':{m:'african',k:'toon',s:3},
     'duong-ray-chau-au':{m:'african',k:'strat',s:2},'duong-ray-bac-my':{m:'african',k:'strat',s:3},
     'avalon':{m:'spy',k:'dark',s:0},'nha-doc-tai':{m:'spy',k:'dark',s:2},'thuyen-truong':{m:'spy',k:'toon',s:5},
@@ -274,7 +274,7 @@ try{ window.PBGaudio=LIB; }catch(e){}
     'co-ty-phu':{shuffle:['dice-roll'],coin:['coin-drop']}
   };
   /* tiếng nạp sẵn để gọi thẳng bằng SFX.sig (lúc đổ xúc xắc cá ngựa...) */
-  var PRE={'bon-mau':['bm-con1','bm-cam','bm-dao','bm-cong2','bm-cong4','bm-mau','bm-bat','bm-thach','bai-thang'],'ca-ngua':['dice-cup','ngua-buoc','ngua-hi','ngua-da','ngua-chuong','ngua-thang'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge','meo-cao','meo-chom','meo-xin','meo-chuon','meo-cau','meo-thua','meo-ngoi','bai-thang'],'dao-khai-hoang':['dice-roll','trade','trade-fail','dao-robber','dao-laugh','dao-build','dao-road','dao-army','dao-devcard'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
+  var PRE={'den-long':['dl-domdom','dl-cu','cat-meow','gavel','go-stone','toon3','card-riffle','bird-chirp','swell1','water-drop','reveal-sting','trade-fail','deal-card'],'bon-mau':['bm-con1','bm-cam','bm-dao','bm-cong2','bm-cong4','bm-mau','bm-bat','bm-thach','bai-thang'],'ca-ngua':['dice-cup','ngua-buoc','ngua-hi','ngua-da','ngua-chuong','ngua-thang'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge','meo-cao','meo-chom','meo-xin','meo-chuon','meo-cau','meo-thua','meo-ngoi','bai-thang'],'dao-khai-hoang':['dice-roll','trade','trade-fail','dao-robber','dao-laugh','dao-build','dao-road','dao-army','dao-devcard'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
   var mo=M[gid]||{}, co=C[gid]||{}, pre=PRE[gid]||[];
   var files={}; var add=function(a){a.forEach(function(f){files[f]=1;});};
   Object.keys(mo).forEach(function(k){add(mo[k]);});
