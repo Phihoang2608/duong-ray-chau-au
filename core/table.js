@@ -485,7 +485,7 @@ const Table = (()=>{
     if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=4'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
     <header class="tb-top"><button class="tbtn home" id="tb-home" title="Về trang chủ" aria-label="Về trang chủ">${TI.home}</button><h1>${esc(CFG.title)}</h1><div class="nv-ord" id="nv-ord" aria-label="Thứ tự lượt chơi"></div><span class="code" id="tb-code"></span><button class="tbtn tb-menu-btn" id="tb-menubtn" title="Thêm" aria-label="Thêm"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
-      <nav class="tb-dd" id="tb-dd"><button class="tbtn" id="tb-manage" title="Quản lý phòng">👑 Quản lý phòng</button><button class="tbtn" id="tb-chatbtn" style="display:none">${TI.chat} Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button><button class="tbtn" id="tb-invite" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg> Mời bạn bè</button><button class="tbtn" id="tb-xem" style="display:none" title="Cho người khác xem ván"></button><button class="tbtn" id="tb-sound">${TI.sndOn} Âm thanh</button><button class="tbtn" id="tb-fs">${TI.fs} Toàn màn hình</button><button class="tbtn" id="tb-rules">${TI.rules} Luật chơi</button><button class="tbtn" id="tb-ask">${TI.ask} Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">${TI.leave} Rời phòng</button></nav></header>
+      <nav class="tb-dd" id="tb-dd"><button class="tbtn" id="tb-manage" title="Quản lý phòng">👑 Quản lý phòng</button><button class="tbtn" id="tb-chatbtn" style="display:none">${TI.chat} Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button><button class="tbtn" id="tb-invite" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg> Mời bạn bè</button><button class="tbtn" id="tb-xem" style="display:none" title="Cho người khác xem ván"></button><button class="tbtn" id="tb-sound">${TI.sndOn} Cài đặt</button><button class="tbtn" id="tb-fs">${TI.fs} Toàn màn hình</button><button class="tbtn" id="tb-rules">${TI.rules} Luật chơi</button><button class="tbtn" id="tb-ask">${TI.ask} Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">${TI.leave} Rời phòng</button></nav></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
       <div class="qk">${(CFG.quick||['Hay quá!','Nhanh lên!','GG','Haha','Đỉnh!','Tiếc quá']).map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>
@@ -503,7 +503,14 @@ const Table = (()=>{
     if(homeBtn){ homeBtn.onclick=e=>{ e.preventDefault();
       modal('Bạn có muốn rời đi không?','Bạn sẽ quay lại danh sách trò chơi.',
         [{t:'Có, rời đi',pri:1,f:()=>{ leaveQuiet(); location.href=ROOTP+'index.html'; }},{t:'Không'}]); }; }
-    $('#tb-sound').onclick=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=(SFX.on?TI.sndOn:TI.sndOff)+' Âm thanh'; $('#tb-sound').title='Nhạc và hiệu ứng: '+(SFX.on?'bật':'tắt'); };
+    /* Cài đặt: âm thanh (chung, hiệu ứng, nhạc nền, báo lượt, giọng đọc, rung) + màn hình (sáng/tối/bảo vệ mắt, độ sáng).
+       Nạp core/caidat.js lần đầu bấm; lỗi mạng thì quay về bật/tắt tiếng như cũ để không bao giờ kẹt. */
+    const camTat=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=(SFX.on?TI.sndOn:TI.sndOff)+' Cài đặt'; };
+    $('#tb-sound').onclick=()=>{ SFX.init();
+      if(window.PBGcd) return PBGcd.open();
+      const e=document.createElement('script'); e.src=ROOTP+'core/caidat.js?v=1';
+      e.onload=()=>{ if(window.PBGcd) PBGcd.open(); else camTat(); };
+      e.onerror=camTat; document.head.appendChild(e); };
     /* Nút toàn màn hình */
     const fsBtn=$('#tb-fs'); if(fsBtn){
       const tgl=()=>{ try{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} };
@@ -1170,7 +1177,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     dd.querySelectorAll(':scope>button,:scope>a').forEach(el=>{ if(el.querySelector('.nv-lb')) return; let tx=''; el.childNodes.forEach(n=>{ if(n.nodeType===3) tx+=n.textContent; else if(n.nodeType===1&&!n.classList.contains('bd')&&n.tagName!=='svg'&&n.tagName!=='SVG') tx+=n.textContent; }); if(tx.trim().length>1) return;
       const lb=(el.getAttribute('title')||el.getAttribute('aria-label')||'').split(/[:,(]/)[0].trim(); if(!lb) return; const sp=document.createElement('span'); sp.className='nv-lb'; sp.textContent=lb; const bd=el.querySelector('.bd'); if(bd) el.insertBefore(sp,bd); else el.appendChild(sp); el.classList.add('nv-ad'); }); }
   /* Game đời cũ tự vẽ thanh công cụ riêng (.bgtools/.bmtools/.tstools) và giấu thanh chung: nay dùng thanh chung, nút riêng của game vào menu ba chấm */
-  const NV_SKIP=/Menu trò chơi|Toàn màn hình|Luật chơi|Trò chuyện|Âm thanh$/;
+  const NV_SKIP=/Menu trò chơi|Toàn màn hình|Luật chơi|Trò chuyện|Âm thanh$|Cài đặt$/;
   function navLegacy(){ const tl=document.querySelector('#tb-game .bgtools,#tb-game .bmtools,#tb-game .tstools'), dd=document.getElementById('tb-dd'); if(!tl||!dd) return;
     document.body.classList.add('nv-legacy');
     const its=[...tl.querySelectorAll('button,a')].filter(b=>b.title&&!NV_SKIP.test(b.title)&&b.style.display!=='none');

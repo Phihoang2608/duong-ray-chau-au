@@ -16,8 +16,8 @@ const MNUI=(()=>{
     future:'Xem lén 3 lá trên cùng của chồng rút.',
     cat2:'Đôi mèo giống nhau: lấy NGẪU NHIÊN 1 lá từ tay người bạn chọn.',
     cat3:'Bộ ba mèo giống nhau: chọn người và GỌI TÊN 1 loại bài, nếu họ có thì phải đưa bạn.',
-    nope:'Hủy 1 lá vừa được đánh (không hủy được Bom Lông Xù, Gỡ Bom). Có thể bị Từ Chối lại.',
-    defuse:'Cứu bạn khỏi Bom Lông Xù. Dùng tự động khi rút trúng, rồi bạn giấu Bom Lông Xù lại vào chồng rút.',
+    nope:'Hủy 1 lá vừa được đánh (không hủy được Mèo Nổ, Gỡ Bom). Có thể bị Từ Chối lại.',
+    defuse:'Cứu bạn khỏi Mèo Nổ. Dùng tự động khi rút trúng, rồi bạn giấu Mèo Nổ lại vào chồng rút.',
     cat:'Bài mèo: đánh 2 hoặc 3 lá giống nhau để lấy bài của người khác.'
   };
 
@@ -101,7 +101,7 @@ const MNUI=(()=>{
       case 'draw': return drawFx(e,it);
       case 'bomb':{ SND.bomb(); shake(); if(e.saved) setTimeout(()=>keu('meo-ngoi',.5),650);   /* còn Gỡ Bom: ngòi xì xì chờ cắt dây */
         const burst=`<svg class="boom" viewBox="-100 -100 200 200"><path d="${burstPts(12,100,58)}" fill="#ffb703" stroke="#2b1346" stroke-width="5"/><path d="${burstPts(10,78,44)}" fill="#fb8500" stroke="#2b1346" stroke-width="4"/><path d="${burstPts(9,54,32)}" fill="#e63946" stroke="#2b1346" stroke-width="4"/></svg>`;
-        ov('bomb',`<div class="flashred"></div>${burst}<div class="bigtxt">BÙM!</div><div class="sub">${who(e.seat)} rút trúng Bom Lông Xù!${e.saved?' Nhưng còn Gỡ Bom...':''}</div>`,L?1500:2100);
+        ov('bomb',`<div class="flashred"></div>${burst}<div class="bigtxt">BÙM!</div><div class="sub">${who(e.seat)} rút trúng Mèo Nổ!${e.saved?' Nhưng còn Gỡ Bom...':''}</div>`,L?1500:2100);
         if(!L){ try{ FX.confetti(innerWidth/2,innerHeight/2,50,['#ffb703','#fb8500','#e63946','#ffe66d','#fff']); }catch(x){} }
         return e.saved?1700:1500; }
       case 'defuse':{ SND.defuse();
@@ -194,7 +194,7 @@ const MNUI=(()=>{
 
     const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b> ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
     const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
-    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Bom Lông Xù!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
+    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Mèo Nổ!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
     const nP=S.seats.length, order=[]; for(let k=1;k<nP;k++) order.push((v+k)%nP);
     const tleft=Math.max(0,45-Math.floor((api.now()-S.turnAt)/1000));
     const opps=order.map((o,j)=>{ const p=S.seats[o], P=Oval.pos(nP,j+1), dead=!S.alive[o], turn=S.cur===o&&S.phase!=='over'&&!dead, tg=!!(cb&&cb.need&&victims.includes(o)), n=S.hand[o].length, top=P.y<50;
@@ -206,7 +206,7 @@ const MNUI=(()=>{
 
     /* ---- khung trạng thái giữa bàn ---- */
     let stat='';
-    if(S.phase==='over'){ stat=`<div class="st win"><h2>🏆 ${api.esc(S.seats[S.winner].name)} sống sót!</h2><p>Người cuối cùng còn lại không bị Bom Lông Xù.</p><button class="mbtn gold" data-a="again">Chơi lại</button></div>`; }
+    if(S.phase==='over'){ stat=`<div class="st win"><h2>🏆 ${api.esc(S.seats[S.winner].name)} sống sót!</h2><p>Người cuối cùng còn lại không bị Mèo Nổ.</p><button class="mbtn gold" data-a="again">Chơi lại</button></div>`; }
     else if(S.phase==='window'){ const c=P.card, pl=P.count>1?`<div class="mc-x">×${P.count}</div>`:'';
       const eff=P.nopes%2===1?`<b class="bad">Đang bị HỦY</b>`:`<b class="good">Vẫn có hiệu lực</b>`;
       const lab=P.count===1?MN.name(c):(P.count===2?'đôi '+MN.name(c):'bộ ba '+MN.name(c));
@@ -214,8 +214,8 @@ const MNUI=(()=>{
         <div class="wn">${P.nopes?`Từ Chối ×${P.nopes} · `:''}${eff} · <span id="mncd">${(Math.min(P.until-P.born,Math.max(0,P.until-api.now()))/1000).toFixed(1)}</span>s</div><div class="bar"><i style="animation-duration:${Math.max(300,P.until-P.born)}ms;animation-delay:-${Math.min(Math.max(0,api.now()-P.born),Math.max(0,P.until-P.born-50))}ms"></i></div>
         ${canNope?`<button class="mbtn red big" data-a="nope">✋ TỪ CHỐI!</button>`:(ME>=0&&iAlive?`<div class="mute">${ownTop?'Không thể Từ Chối lá bạn vừa đánh ra.':'Bạn không có lá Từ Chối.'}</div>`:'')}</div></div>`; }
     else if(S.phase==='favor'){ stat=`<div class="st"><h3>Nhờ vả</h3><p>${P.from===ME?`<b>${api.esc(S.seats[P.to].name)}</b> nhờ bạn. Hãy chọn 1 lá trên tay để đưa.`:`${api.esc(S.seats[P.from].name)} đang chọn 1 lá để đưa cho ${api.esc(P.to===ME?'bạn':S.seats[P.to].name)}…`}</p></div>`; }
-    else if(S.phase==='defuse'){ stat=P.seat===ME?`<div class="st alert"><h3>💣 Bom Lông Xù!</h3><p>Dùng Gỡ Bom để cắt dây cứu mạng!</p><div class="mdef">${MNArt.card('defuse',{cls:'wcard'})}</div><button class="mbtn green big" data-a="defuse">✂ Dùng Gỡ Bom</button></div>`:`<div class="st alert"><h3>💣 ${api.esc(S.seats[P.seat].name)} rút trúng Bom Lông Xù!</h3><p>Đang cắt dây…</p></div>`; }
-    else if(S.phase==='insert'){ stat=P.seat===ME?`<div class="st"><h3>Giấu Bom Lông Xù lại vào chồng</h3><p>Chọn vị trí (chồng còn ${S.deck.length} lá). Không ai nhìn thấy bạn giấu ở đâu.</p><div class="chips">${chipsPos(S.deck.length).map(([p,t])=>`<button class="mbtn" data-pos="${p}">${t}</button>`).join('')}<button class="mbtn" data-pos="rnd">Ngẫu nhiên</button></div></div>`:`<div class="st"><h3>${api.esc(S.seats[P.seat].name)} đang giấu Bom Lông Xù…</h3></div>`; }
+    else if(S.phase==='defuse'){ stat=P.seat===ME?`<div class="st alert"><h3>💣 Mèo Nổ!</h3><p>Dùng Gỡ Bom để cắt dây cứu mạng!</p><div class="mdef">${MNArt.card('defuse',{cls:'wcard'})}</div><button class="mbtn green big" data-a="defuse">✂ Dùng Gỡ Bom</button></div>`:`<div class="st alert"><h3>💣 ${api.esc(S.seats[P.seat].name)} rút trúng Mèo Nổ!</h3><p>Đang cắt dây…</p></div>`; }
+    else if(S.phase==='insert'){ stat=P.seat===ME?`<div class="st"><h3>Giấu Mèo Nổ lại vào chồng</h3><p>Chọn vị trí (chồng còn ${S.deck.length} lá). Không ai nhìn thấy bạn giấu ở đâu.</p><div class="chips">${chipsPos(S.deck.length).map(([p,t])=>`<button class="mbtn" data-pos="${p}">${t}</button>`).join('')}<button class="mbtn" data-pos="rnd">Ngẫu nhiên</button></div></div>`:`<div class="st"><h3>${api.esc(S.seats[P.seat].name)} đang giấu Mèo Nổ…</h3></div>`; }
     else { const cn=api.esc(S.seats[S.cur].name);
       const peekBox=S.peek&&S.peek.seat===ME&&S.cur===ME?`<div class="peek"><span>3 lá trên cùng (1 = rút kế tiếp):</span><div class="pk">${S.peek.cards.map(c=>MNArt.card(c,{cls:'tiny'})).join('')}</div></div>`:'';
       stat=`<div class="st ${myTurn?'my':''}"><h3>${myTurn?'🌟 Lượt của BẠN':'Lượt của '+cn}</h3><p>${myTurn?`Đánh bài tuỳ ý rồi <b>rút 1 lá</b> để kết thúc lượt${S.turns>1?` (còn <b>${S.turns}</b> lượt rút)`:''}. <span class="tm" id="mncd"></span>`:`Đang chờ ${cn}… <span class="tm" id="mncd"></span>`}</p>${peekBox}</div>`; }
