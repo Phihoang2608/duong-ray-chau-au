@@ -1182,7 +1182,7 @@ function stopParade(now){
   const b = document.getElementById('paradeBtn'); if (b) b.textContent = '🐾 Xem đàn mèo diễu hành';
 }
 function startParade(){
-  if (!vis || paradeOn) return; paradeOn = true; vis.parade = [];
+  if (!vis || paradeOn || !document.body.classList.contains('inmenu')) return; paradeOn = true; vis.parade = [];
   const N = 9, ids = [];
   for (let i = 0; i < N; i++){
     const c = CL[i % CL.length], a = i * 2.4, m = makePawn('cat');
@@ -2791,7 +2791,7 @@ function cornerPick(cb){
   const box = document.getElementById('askBox'); if (paradeOn) stopParade(true);
   if (vis){ vqReset(); tweens.length = 0; vis.w.forEach(r => WF.forEach(f => r[f].forEach(m => scene.remove(m)))); vis.w.forEach(r => WF.forEach(f => r[f].length = 0)); vis.s.forEach((r, c) => r.forEach((g, i) => { if (g){ scene.remove(g); r[i] = null; setSlotMark(c, i, true); } })); (vis.parade || []).forEach(m => scene.remove(m)); vis.parade = []; vis.sym.forEach(g => { if (g) g.visible = false; }); if (vis.vag) vis.vag.visible = false; if (vis.keep) vis.keep.visible = false; }
   CL[0].datBien(); document.body.classList.add('chongoc');
-  box.innerHTML = `<div class="gtb"><img src="do-choi/nut-keep-1.webp" alt=""><b>Chọn ô đất đặt Pháo đài</b></div>${KEEPC.map(c => `<button data-c="${c}" aria-label="Đặt Pháo đài ở góc ${KCNAME[c].toLowerCase()}"></button>`).join('')}`; box.className = 'on goc';
+  box.innerHTML = `<div class="gtb"><img src="do-choi/nut-keep-t-5.webp" alt=""><b>Chọn ô đất đặt Pháo đài</b></div>${KEEPC.map(c => `<button data-c="${c}" aria-label="Đặt Pháo đài ở góc ${KCNAME[c].toLowerCase()}"></button>`).join('')}`; box.className = 'on goc';
   fitCam(true); const v = new THREE.Vector3(), px = (x, z) => { v.set(x, GY, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   const dat = () => { if (!box.classList.contains('goc')) return; camera.updateMatrixWorld(); box.querySelectorAll('[data-c]').forEach(b => { const c = CL[b.dataset.c], [x0] = px(c.x - c.R, c.z), [x1] = px(c.x + c.R, c.z), [x, y0] = px(c.x, c.z - c.R), [, y1] = px(c.x, c.z + c.R), s = `left:${Math.round(x0)}px;top:${Math.round(y0)}px;width:${Math.round(x1 - x0)}px;height:${Math.round(y1 - y0)}px`; if (b.style.cssText !== s && b.dataset.s !== s){ b.style.cssText = s; b.dataset.s = s; } }); const g = box.querySelector('.gtb'), t = Math.max(8, Math.round(px(CL[1].x, CL[1].z - CL[1].R)[1] - g.offsetHeight * 1.7)) + 'px'; if (g.style.top !== t) g.style.top = t; requestAnimationFrame(dat); }; dat();
   box.onclick = e => { const t = e.target.closest('[data-c]'); if (!t) return; box.className = ''; box.innerHTML = ''; box.onclick = null; document.body.classList.remove('chongoc'); cb(+t.dataset.c); };
