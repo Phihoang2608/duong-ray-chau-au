@@ -41,7 +41,7 @@
   const ib=(k,ic,t,cls,data)=>`<button type="button" class="wr-ib ${cls||''}" data-wr="${k}" title="${E(t)}" aria-label="${E(t)}"${data||''}>${ic}</button>`;
   /* p: {k,av,name,me,host,uid,guest,rank:{badge,full},fr:'friend|incoming|outgoing|none|login|',extra,pid,manage} */
   function person(p){ const d=` data-uid="${E(p.uid||'')}" data-pid="${E(p.pid||'')}" data-n="${E(p.name)}" data-a="${E(p.avv||'')}"`;
-    const st=p.host?'Chủ phòng':p.over?'Phòng đủ, vào xem':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào';
+    const st=p.stat?E(p.stat):(p.host?'Chủ phòng':p.over?'Phòng đủ, vào xem':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào');
     const rk=p.sub?E(p.sub):p.rank?`<img src="${E(p.rank.badge)}" alt="">${E(p.rank.full)}`:(p.uid?'':'Khách');
     const ac=(p.fr==='incoming'?ib('acc',I.acc,'Đồng ý kết bạn với '+p.name,'w-pri',d):p.fr==='none'?ib('add-fr',I.add,'Kết bạn với '+p.name,'',d):p.fr==='login'?ib('login',I.add,'Đăng nhập để kết bạn','',d):'')
       +(p.manage?ib('xfer',I.crown,'Trao quyền chủ phòng cho '+p.name,'w-gold',d)+ib('kick',I.x,'Mời '+p.name+' ra khỏi phòng','w-red',d):'');
@@ -73,7 +73,7 @@
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
       ${pane('chat',o.chat||'',' data-keep')}
-      <div class="wr-foot${o.host?'':' ro'}">${window.PBG_SAO?PBG_SAO.vanHTML(o.id,!!(o.bots&&(o.bots.length||+o.bots))&&(o.people||[]).filter(p=>!p.bot).length<2):''}<p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:''}</div>
+      <div class="wr-foot${o.host?'':' ro'}">${window.PBG_SAO?PBG_SAO.vanHTML(o.id,!!(o.bots&&(o.bots.length||+o.bots))&&(o.people||[]).filter(p=>!p.bot).length<2):''}<p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:(o.ready?`<button type="button" class="wr-go" id="l-ready" data-wr="ready"${o.ready.on?' disabled':''}>${o.ready.on?'Đã sẵn sàng ✓':'Sẵn sàng vào ván mới'}</button>`:'')}</div>
     </div>`; }
 
   /* ---------- chỉ sửa phần khác nhau ---------- */
@@ -114,7 +114,7 @@
       if(k==='del') return run('del',+b.dataset.i); run(k,b.dataset); };
     root.onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.wr-row.w-tap')){ e.preventDefault(); run('prof',e.target.dataset); } };
     root.onchange=e=>{ const s=e.target.closest('[data-wrl]'); if(s) run('lvl',+s.dataset.wrl,s.value); };
-    const go=root.querySelector('.wr-go'); if(go) go.onclick=()=>run('start');
+    const go=root.querySelector('.wr-go:not([data-wr])'); if(go) go.onclick=()=>run('start');
     fit(); return {root,ownNew}; }
   function off(){ if(document.body) document.body.classList.remove('wroom','wr-low','wr-min','wr-menu'); const s=document.documentElement.style; s.removeProperty('--wr-h'); s.removeProperty('--wr-t'); V.code=null; }
 
