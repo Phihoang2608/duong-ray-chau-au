@@ -918,7 +918,7 @@ const Table = (()=>{
     const X=AIX(), own=host?optHtml('l')+(CFG.setup?CFG.setup.html(rows.length+bots.length):''):((CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):'');
     const ci=$('#l-chatf input'), cv=ci?ci.value:'', cf=ci&&document.activeElement===ci;
     const R=lobbyBox(PBGroom.html({id:CFG.id, title:CFG.title, code:CODE, host, people:rows, bots, max:CFG.maxPlayers||4, min:CFG.minPlayers||2, cover:coverUrl(),
-      sched:sch&&sch.at?schedBanner(sch.at):'', own, ownTitle:host?'Tuỳ chỉnh ván':'Thiết lập ván', named:(host&&X&&X.show()&&!AIROOM)?{on:AIR.some(Boolean)}:null,
+      sched:sch&&sch.at?schedBanner(sch.at):'', top:CFG.setup&&CFG.setup.top?CFG.setup.top(host,hb&&hb.presence.setup,rows.length+bots.length):'', own, ownTitle:host?'Tuỳ chỉnh ván':'Thiết lập ván', named:(host&&X&&X.show()&&!AIROOM)?{on:AIR.some(Boolean)}:null,
       note:note2, ready:rdyBtn, early:host&&early, auto:!!(AIROOM&&!early),
       chat:PBGroom.chat({quick:['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'],stk:STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')})}),{
       copy:()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE),
