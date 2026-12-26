@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix, Euler
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); from bo_cuc import *
 PX,SPP,RA=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; TEN=sys.argv[4:]; KIEU='manh'; IMG=os.environ.get('IMG','/home/claude/duong-ray-chau-au/games/rung-tranh-ba/img/')
 SRC=''.join(open(os.path.join(HERE,f)).read()+'\n' for f in ('chat.py','khoi.py','cay.py','vat.py','o.py'))
-CAO=dict(sawm=1.12)   # nâng thêm chiều cao cho món thấp
+CAO={}   # nâng thêm chiều cao cho món thấp
 def build(t):
     e=emp((0,0,0),0,1.2)
     if t in ('sawmill','workshop','recruiter','roost','ruin') or t.startswith('base_'): e.scale=(1.2*.82,1.2*.82,1.2*.82*CAO.get(t[:4],1))
