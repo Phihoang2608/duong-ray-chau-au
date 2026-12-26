@@ -98,6 +98,21 @@ const TTUI=(()=>{
 
   function floatTxt(el,txt,cls){ if(!el) return; const d=document.createElement('span'); d.className='flt '+(cls||''); d.textContent=txt; el.appendChild(d); setTimeout(()=>d.remove(),1400); }
 
+  /* VỪA MÀN HÌNH: ô thẻ co theo chiều cao còn trống để bảng, thẻ đang cầm và hai nút Lật thẻ, Đặt thẻ luôn nằm trong màn hình, không phải cuộn.
+     Điện thoại dọc: khung thẻ chừa sẵn chỗ cho lời nhắc và hai nút, nên tới lượt mình bảng không nhảy cỡ. */
+  const gon=()=>innerWidth<=760||innerHeight<=520;
+  function vua(){
+    if(!root||!root.isConnected) return; const g=root.querySelector('.tt-grid'), bw=root.querySelector('.tt-bwrap'), sd=root.querySelector('.tt-side'); if(!g||!root.clientWidth) return;
+    document.body.classList.toggle('tt-gon',gon()); document.body.classList.toggle('tt-ngang',gon()&&innerWidth>innerHeight); document.body.classList.toggle('tt-nho',innerWidth<=760&&innerHeight<720); document.body.classList.toggle('tt-xong',!!S0&&S0.phase==='over');
+    const H=(window.visualViewport&&visualViewport.height)||innerHeight, hang=Math.round(g.children.length/5), khe=parseFloat(getComputedStyle(g).columnGap)||5;
+    root.style.setProperty('--o','20px'); root.style.setProperty('--r','20px');
+    const doc=gon()&&innerWidth<=innerHeight, day=(doc?sd:bw).getBoundingClientRect().bottom+scrollY+(doc?6:8);
+    const caoToi=20+(H-day)/hang, trong=g.parentNode.clientWidth-parseFloat(getComputedStyle(g.parentNode).paddingLeft)*2;
+    const rongToi=((gon()&&!doc?Math.min(innerWidth*.5,460):trong)-khe*4)/5, o=Math.floor(Math.max(26,Math.min(caoToi,rongToi)));
+    root.style.setProperty('--o',o+'px'); root.style.setProperty('--r',Math.floor(doc?Math.min(rongToi,o*1.45):o)+'px');   // máy thấp: ô rộng hơn cao cho dễ chạm
+    if(!doc){ const t=sd.getBoundingClientRect().top+scrollY; sd.style.maxHeight=Math.max(180,Math.floor(H-t-8))+'px'; } else sd.style.maxHeight='';
+  }
+  if(typeof addEventListener!=='undefined'){ const lai=()=>{ if(S0&&api&&root) render(S0,api.me(),api); }; addEventListener('resize',lai); if(window.visualViewport) visualViewport.addEventListener('resize',vua); }
   function render(S,ME,a){
     api=a; S0=S; window.__TS=S;
     if(!root){ document.getElementById('tb-game').innerHTML='<div class="tt" id="tt"></div>'; root=$('#tt'); root.addEventListener('click',onClick); lastEv=S.evN||0; }
@@ -138,8 +153,9 @@ const TTUI=(()=>{
       ${chips(S,ME,bv)}
       <div class="tt-main"><div class="tt-bwrap">
         <div class="tt-btitle">Bảng của <b>${api.esc(S.seats[bv].name)}</b>${S.endBy>=0&&S.phase==='play'?' · <em>Vòng cuối!</em>':''}</div>
-        ${board(S,ME,bv,canPlace,pickSet,stillNew)}${info||bonusTip}</div>
-        <div class="tt-side"><div class="tt-act">${actHtml}</div><ul class="tt-log">${logs}</ul></div></div>`;
+        ${board(S,ME,bv,canPlace,pickSet,stillNew)}</div>
+        <div class="tt-side"><div class="tt-act">${S.phase!=='over'&&(info||bonusTip)?actHtml.replace(/<p class="tt-msg[^"]*">[\s\S]*?<\/p>/,`<p class="tt-msg tipm">${(info||bonusTip).replace(/<\/?div[^>]*>/g,'')}</p>`):actHtml}</div><ul class="tt-log">${logs}</ul></div></div>`;
+    vua();
     // hiệu ứng xu bay
     evs.forEach(e=>{ if(e.t==='coin'&&e.n){ const el=root.querySelector('.chip[data-seat="'+e.s+'"] .cs'); floatTxt(el,(e.n>0?'+':'')+e.n,e.n>0?'up':'dn'); } });
     if(S.phase==='over'&&evs.some(e=>e.t==='over')&&typeof FX!=='undefined'){ try{ FX.confetti(innerWidth/2,innerHeight*.35,40,['#ffc93c','#ff8a1e','#2e8bda','#fff']); }catch(e){} }

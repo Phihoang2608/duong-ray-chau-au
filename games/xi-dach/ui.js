@@ -4,8 +4,11 @@ const XDUI=(()=>{
   const $=s=>document.querySelector(s);
   function pos(n, rel){ // người chơi xếp theo vòng cung phía dưới, nhà cái ở trên
     if(n>=3 && innerWidth<=760 && innerHeight>innerWidth){ // điện thoại dọc: mình ở giữa dưới, người khác xếp thành hai cột bám hai mép
-      const mid=Math.floor((n-1)/2), L=mid, Rn=n-1-mid, ys=(k,c)=>c<=1?56:c===2?[32,70][k]:(16+60*k/(c-1));
-      if(rel===mid) return {x:50,y:86}; if(rel<mid) return {x:13,y:ys(rel,L)}; return {x:87,y:ys(Rn-1-(rel-mid-1),Rn)}; }
+      const mid=Math.floor((n-1)/2), L=mid, Rn=n-1-mid, ys=(k,c)=>c<=1?56:c===2?[32,70][k]:(18+64*k/(c-1));
+      if(rel===mid) return {x:50,y:96}; if(rel<mid) return {x:13,y:ys(rel,L)}; return {x:87,y:ys(Rn-1-(rel-mid-1),Rn)}; }
+    /* màn ngang: mình ở giữa dưới, người khác chia hai bên, bài nằm cạnh thẻ tên (core/oval.js: ov-ng) */
+    if(!(innerWidth<=760 && innerHeight>innerWidth)){ const mid=Math.floor((n-1)/2), L=mid, Rn=n-1-mid, ys=(k,c)=>[[],[52],[30,74],[17,50,83],[12,37,62,87]][c][k];
+      if(rel===mid) return {x:50,y:96}; if(rel<mid) return {x:13,y:ys(rel,L)}; return {x:87,y:ys(Rn-1-(rel-mid-1),Rn)}; }
     const a = n===1 ? Math.PI/2 : Math.PI*(0.86 - 0.72*rel/(n-1)); return {x:50+44*Math.cos(a), y:46+42*Math.sin(a)}; }
   function render(S,ME,api){
     Cards.css();

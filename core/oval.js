@@ -197,8 +197,49 @@ const Oval = (()=>{
     .ov-n{font-size:12.5px}.ov-l2{font-size:11.5px}.ov-l3{display:none}
     .ov-tm{min-width:20px;height:20px;font-size:10.5px;right:-5px;bottom:-5px}
     .ov-seat.top{transform:translate(-50%,-22px)}.ov-seat.bot{transform:translate(-50%,calc(-100% + 22px))}
-  }`;
+  }
+  /* BÀN ĐÔNG TRÊN MÀN NGANG (body.ov-ng): bài và nhãn nằm CẠNH thẻ tên chứ không chồng dọc, nên hai người cùng một bên không đè nhau.
+     Chỉ các game trong danh sách NG. Hàng nhãn luôn chừa sẵn chỗ để nhãn hiện hay mất thì ghế vẫn đứng yên. */
+  body.ov-ng .ov-tbl > .ov-seat,body.ov-ng .ov-tbl > .seatbox{display:grid;width:max-content;align-items:center;justify-items:center;gap:4px 8px;min-width:0;grid-auto-columns:auto}
+  body.ov-ng .ov-tbl > * > .ov-plate{grid-area:pl}
+  body.ov-ng .ov-tbl > * > .cards,body.ov-ng .ov-tbl > * > .fan{grid-area:ca}
+  body.ov-ng .ov-tbl > * > .ov-tag,body.ov-ng .ov-tbl > * > .tag{grid-area:ta}
+  body.ov-ng .ov-tbl > * > .bv-betc,body.ov-ng .ov-tbl > * > .betc{grid-area:be;margin:0}
+  body.ov-ng .ov-tbl > .ov-ngL,body.ov-ng .ov-tbl > .ov-ngT{grid-template:"pl ca be" auto "pl ta be" 22px / auto auto auto}
+  body.ov-ng .ov-tbl > .ov-ngR{grid-template:"be ca pl" auto "be ta pl" 22px / auto auto auto}
+  body.ov-ng .ov-tbl > .ov-ngL{left:-1%!important;transform:translate(0,-50%);justify-items:start}
+  body.ov-ng .ov-tbl > .ov-ngR{left:auto!important;right:-1%;transform:translate(0,-50%);justify-items:end}
+  body.ov-ng .ov-tbl > .ov-ngT{transform:translate(-88px,-34px);justify-items:start}
+  body.ov-ng .ov-tbl > .ov-ngM{grid-template:"xx ca be" auto "xx ta be" 22px "pl pl pl" auto / 1fr auto 1fr;transform:translate(-50%,calc(-100% + 34px))}
+  body.ov-ng .ov-tbl > .ov-ngM > .bv-betc,body.ov-ng .ov-tbl > .ov-ngM > .betc{justify-self:start}
+  body.ov-ng.ov-ngt .ov-tbl > .ov-ngM{grid-template:"ca pl" auto "ta be" 22px / auto auto;transform:translate(-50%,calc(-100% + 30px))}
+  body.ov-ng .ov-tbl > .ov-seat:not(.ov-ngM),body.ov-ng .ov-tbl > .seatbox:not(.ov-ngM){zoom:var(--ovz,1)}
+  body.ov-ng .ov-tbl > * > .cards .pc + .pc,body.ov-ng .ov-tbl > .dealer > .cards .pc + .pc{margin-left:var(--ngm,0px)}
+  body.ov-ng .ov-tbl > .ov-ngL .fan,body.ov-ng .ov-tbl > .ov-ngT .fan{padding-left:6px}
+  /* game có tay bài riêng dưới bàn: ghế của mình chỉ có thẻ tên, nhãn đứng bên phải để chừa chỗ cho bài giữa bàn */
+  body.ov-ng:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-tbl > .ov-ngM{grid-template:"xx pl ta" auto / 1fr auto 1fr;transform:translate(-50%,calc(-100% + 34px))}
+  body.ov-ng:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-tbl > .ov-ngM > .ov-tag{justify-self:start}
+  body.ov-ng .ov-tbl > .dealer{top:2%}body.ov-ng.ovt-xidach .ov-tbl > .center{top:52.5%!important}
+  body.ov-ng.ov-ngt .ov-tbl > .dealer{display:grid;grid-template:"dl ca" auto "ta ca" 22px / auto auto;gap:4px 8px;justify-items:center;align-items:center}
+  body.ov-ng.ov-ngt .ov-tbl > .dealer > .dl{grid-area:dl}
+  @media (max-height:520px){ body.ov-ng .ov-tbl > .ov-ngT{transform:translate(-75px,-14px)} }
+  body.ov-ng.ov-ngt:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid{top:46%!important;gap:4px}
+  body.ov-ng.ov-ngt:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid .pc{--cw:clamp(30px,3.2vw,46px)}
+  body.ov-ng.ov-ngt:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid .ov-st{padding:3px 12px}
+  body.ov-ng .ov-legacy .felt.ov-tbl .arc{display:none}
+  /* điện thoại dọc, các game trong NG: lá bài xếp chồng mép cho vừa bề ngang ghế; Xì Dách để nhãn điểm và phỉnh cược chung một hàng */
+  body.ov-cp.ov-ngd .ov-tbl > * > .cards .pc + .pc{margin-left:var(--ngm,0px)!important}
+  body.ov-cp.ovt-xidach .ov-tbl > .seatbox{display:grid;width:max-content;grid-template:"ca ca" auto "ta be" 20px "pl pl" auto / auto auto;gap:3px 5px;justify-items:center;justify-content:center;align-items:center}
+  body.ov-cp.ovt-xidach .ov-tbl > * > .ov-plate{grid-area:pl}body.ov-cp.ovt-xidach .ov-tbl > .seatbox > .cards{grid-area:ca}body.ov-cp.ovt-xidach .ov-tbl > .seatbox > .tag{grid-area:ta}
+  body.ov-cp.ovt-xidach .ov-tbl > .seatbox > .betc{grid-area:be;margin:0}body.ov-cp.ovt-xidach .seatbox .betc .chip{min-width:20px;width:20px;height:20px;font-size:8px;border-width:2px;padding:0}
+  body.ov-cp.ovt-xidach .ov-tbl > .seatbox.ov-mine .ov-plate{max-width:176px}
+  body.ov-cp.ovt-xidach .ov-tbl > .dealer{top:4%}
+  body.ov-cp:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-tbl > .ov-mid{top:54%!important;gap:3px;max-width:calc(100% - 180px)}
+  body.ov-cp:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid .ov-st{font-size:12.5px;line-height:1.25;padding:3px 9px;border-radius:12px}
+  body.ov-cp:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid .ov-pot{font-size:11px;line-height:1.25}body.ov-cp:is(.ovt-tienlen,.ovt-tlmb,.ovt-catte) .ov-mid .ov-pot b{font-size:12.5px}
+  body.ov-cp:is(.ovt-tienlen,.ovt-tlmb) .ov-mid :is(.pile,.bv-pile){flex-wrap:nowrap;gap:0}body.ov-cp:is(.ovt-tienlen,.ovt-tlmb) .ov-mid :is(.pile,.bv-pile) .pc + .pc{margin-left:var(--ngm,3px)}`;
   let injected=false, cur=null, tab='rows';
+  const NG=new Set(['lieng','xito','xidach','tienlen','tlmb','catte']); // game dùng cách xếp ghế nằm ngang khi màn ngang
   const OWN=new Set(['bien','xiec','meo','side','ngua','quan','loto','xocdia','lat7','sushi','west']); // game có bàn riêng: giữ nguyên cách xếp cũ
   function use(name,opt){
     const t=TH[name]||TH.poker; if(opt&&opt.keepBg) document.body.classList.add('ov-keepbg');
@@ -253,7 +294,7 @@ const Oval = (()=>{
   function tick(left){ document.querySelectorAll('.ov-plate.turn [data-ovtm]').forEach(e=>{ e.textContent=left; e.classList.toggle('hot', left<=10); }); }
   /* chuyển giao diện cũ (.felt.tbl + .seatbox .nm/.sub) sang bàn mới, không phải viết lại luật vẽ của từng game */
   /* kéo các ô người chơi vào trong màn hình để không bị tràn mép/che trên điện thoại */
-  function clampSeats(root){ const vw=document.documentElement.clientWidth; root.querySelectorAll('.seatbox,.ov-seat').forEach(sb=>{ sb.style.marginLeft=''; sb.style.marginTop=''; const r=sb.getBoundingClientRect(); if(!r.width) return; const ob=document.getElementById('tb-ord'), lim=ob?ob.getBoundingClientRect().bottom+6:0; if(lim&&r.top<lim&&r.top>lim-90) sb.style.marginTop=Math.round(lim-r.top)+'px'; let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) sb.style.marginLeft=Math.round(dx)+'px'; }); }
+  function clampSeats(root){ if(laNgang()){ root.querySelectorAll('.seatbox,.ov-seat').forEach(sb=>{ sb.style.marginLeft=''; sb.style.marginTop=''; }); return; } const vw=document.documentElement.clientWidth; root.querySelectorAll('.seatbox,.ov-seat').forEach(sb=>{ sb.style.marginLeft=''; sb.style.marginTop=''; const r=sb.getBoundingClientRect(); if(!r.width) return; const ob=document.getElementById('tb-ord'), lim=ob?ob.getBoundingClientRect().bottom+6:0; if(lim&&r.top<lim&&r.top>lim-90) sb.style.marginTop=Math.round(lim-r.top)+'px'; let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) sb.style.marginLeft=Math.round(dx)+'px'; }); }
   /* điện thoại dọc: kéo bàn cao hết phần trống, rồi thu nhỏ ô người chơi cho tới khi không còn ô nào đè nhau hay đè giữa bàn */
   function fit(stage){
     const tb=stage.querySelector('.ov-tbl'); if(!tb) return;
@@ -264,10 +305,11 @@ const Oval = (()=>{
     seats.forEach(s=>{ const x=parseFloat(s.style.left), y=parseFloat(s.style.top), me=s.classList.contains('me')||!!s.querySelector('.ov-plate.me');
       s.classList.toggle('ov-mine', me);
       s.classList.toggle('ov-sd', !me && (x<22||x>78) && y>8 && y<92); s.classList.toggle('ov-tp', !me && y<=8); });
+    if(NG.has(cur)){ epBai(tb); epGiua(tb); }
     tb.style.setProperty('--ovz',1); tb.style.removeProperty('height');
     if(!tb.getBoundingClientRect().width){ fit.cho=true; return; }   // bàn còn đang ẩn, chưa có bề rộng: đo lại sau, không thì bàn bị bẹp
     const host=document.getElementById('tb-game')||stage.parentNode; let bot=0;
-    [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
+    [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')||(e.parentNode.closest&&e.parentNode.closest('.xlog'))) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
     const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95);
     const ord=document.getElementById('tb-ord'), top=tb.getBoundingClientRect().top, lim=ord?ord.getBoundingClientRect().bottom+4:0;
     const lo=seats.length<=4?.6:.72; const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
@@ -277,8 +319,33 @@ const Oval = (()=>{
       const sr=seats.map(R), mid=[...tb.querySelectorAll(':scope > .ov-mid > *, :scope > .center > *')].filter(e=>e.offsetWidth).map(R);
       for(let i=0;i<sr.length;i++){ if(seats[i].classList.contains('ov-mine')) continue; for(let j=0;j<sr.length;j++) if(j!==i&&(j>i||seats[j].classList.contains('ov-mine'))&&I(sr[i],sr[j])) return true; for(const m of mid) if(I(sr[i],m)) return true; }
       return false; };
-    for(let z=1; z>=.8 && hit(); z-=.06) tb.style.setProperty('--ovz',(z-.06).toFixed(2));
+    for(let z=1; z>=(NG.has(cur)?.74:.8) && hit(); z-=.06) tb.style.setProperty('--ovz',(z-.06).toFixed(2));
     fit.h=tb.style.height; fit.z=tb.style.getPropertyValue('--ovz'); fit.w=innerWidth;
+  }
+  /* màn ngang, bàn đông: chọn phía cho từng ghế, xếp lá bài chồng mép vừa bề rộng, rồi thu nhỏ ghế nếu vẫn chạm nhau.
+     Mức thu nhỏ chỉ giảm chứ không tăng lại trong cùng một cỡ màn hình, để ghế không phình ra thu vào giữa ván. */
+  function laNgang(){ return NG.has(cur) && !(innerWidth<=760 && innerHeight>innerWidth); }
+  function ghe(tb){ return [...tb.querySelectorAll(':scope > .ov-seat, :scope > .seatbox')]; }
+  function chiaPhia(){ const on=laNgang(), b=document.body, thap=cur==='xidach'?520:620; if(b.classList.contains('ov-ng')!==on) b.classList.toggle('ov-ng',on); if(b.classList.contains('ov-ngt')!==(on&&innerHeight<=thap)) b.classList.toggle('ov-ngt',on&&innerHeight<=thap); b.classList.toggle('ov-ngd',NG.has(cur)&&!on);
+    document.querySelectorAll('.ov-stage .ov-tbl').forEach(tb=>ghe(tb).forEach(s=>{ const x=parseFloat(s.style.left), me=s.classList.contains('me')||!!s.querySelector('.ov-plate.me');
+      const c=!on?'':me?'ov-ngM':x<42?'ov-ngL':x>58?'ov-ngR':parseFloat(s.style.top)<50?'ov-ngT':'ov-ngM';
+      ['ov-ngM','ov-ngL','ov-ngR','ov-ngT'].forEach(k=>{ if(s.classList.contains(k)!==(k===c)) s.classList.toggle(k,k===c); }); })); }
+  /* lá bài của một người xếp chồng mép để không rộng quá chỗ dành cho ghế đó */
+  function epBai(tb){ const W=tb.clientWidth, doc=document.body.classList.contains('ov-cp');
+    tb.querySelectorAll(':scope > * > .cards').forEach(c=>{ const n=c.children.length; c.style.setProperty('gap','0px'); if(n<2){ c.style.removeProperty('--ngm'); return; } const w=c.children[0].offsetWidth, o=c.parentNode, cai=o.classList.contains('dealer'), me=o.classList.contains('ov-ngM')||o.classList.contains('ov-mine');
+      const max=Math.max(w*1.5, doc?(cai?W-190:me?W*.52:Math.min(92,W*.235)):W*(cai||me?.28:.125)); c.style.setProperty('--ngm',Math.min(3,(max-w)/(n-1)-w).toFixed(1)+'px'); }); }
+  function epGiua(tb){ const p=tb.querySelector('.ov-mid .pile,.ov-mid .bv-pile'); if(!p) return; const n=p.children.length, w=n?p.children[0].offsetWidth:0; if(n>1&&w) p.style.setProperty('--ngm',Math.min(3,(tb.clientWidth-184-w)/(n-1)-w).toFixed(1)+'px'); }
+  let ngK='', ngZ=1;
+  function ngang(stage){
+    const tb=stage.querySelector('.ov-tbl'); if(!tb||!laNgang()) return; const W=tb.clientWidth; if(!W) return;
+    const seats=ghe(tb), k=innerWidth+'x'+innerHeight+'|'+seats.length; if(k!==ngK){ ngK=k; ngZ=1; }
+    epBai(tb);
+    tb.style.setProperty('--ovz',ngZ);
+    const R=e=>e.getBoundingClientRect(), I=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2;
+    const cham=()=>{ const g=seats.map(s=>[...s.children].filter(e=>e.offsetWidth).map(R)), m=[...tb.querySelectorAll(':scope > .ov-mid > *, :scope > .center > *, :scope > .dealer > *')].filter(e=>e.offsetWidth).map(R);
+      for(let i=0;i<g.length;i++){ if(seats[i].classList.contains('ov-ngM')) continue; for(let j=0;j<g.length;j++) if(j>i||(j<i&&seats[j].classList.contains('ov-ngM'))) for(const a of g[i]) for(const b of g[j]) if(I(a,b)) return true; for(const a of g[i]) for(const b of m) if(I(a,b)) return true; }
+      return false; };
+    while(ngZ>.66 && cham()){ ngZ=+(ngZ-.06).toFixed(2); tb.style.setProperty('--ovz',ngZ); }
   }
   /* bàn vừa được vẽ lại (thẻ mới, chưa có chiều cao): dùng ngay chiều cao vừa đo để không chớp bẹp trước khi đo lại */
   function giu(){ if(!fit.h||fit.w!==innerWidth||!document.body.classList.contains('ov-cp')) return; document.querySelectorAll('.ov-stage .ov-tbl').forEach(t=>{ if(!t.style.height){ t.style.setProperty('height',fit.h,'important'); t.style.setProperty('--ovz',fit.z); } }); }
@@ -325,8 +392,8 @@ const Oval = (()=>{
     stage.style.transform='scale('+f.toFixed(3)+')';
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
-  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} try{ chiaPhia(); ngang(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+    const start=()=>{ new MutationObserver(()=>{ chiaPhia(); giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();
