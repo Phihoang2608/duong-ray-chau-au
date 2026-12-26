@@ -6,7 +6,7 @@ from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__)); O=D+'/../../games/gach-bong/assets/'; os.makedirs(D+'/lon',exist_ok=True)
 N,B=800,72                                              # cỡ ra, bề rộng cạnh vát
 TO=[1.0,1.15,1.17,1.0,1.0]                              # phóng to hoa văn cho 5 viên đều nhau
-NHAT=[('#fbdde7','#f0b4c8'),('#fcefc0','#ead28a'),('#d6efdc','#a5d3b2'),('#d5e8fa','#a3c9ea'),('#e6daf8','#c3abe8')]
+NHAT=[('#f6e3dc','#eec3c6'),('#f7ecd0','#ecd79c'),('#e2eedd','#bcdcc0'),('#dde9ec','#b5d1e6'),('#e8e0ec','#cdbbe4')]   # hoa văn chìm khoảng 25% độ đậm
 rgb=lambda h:np.array([int(h[k:k+2],16) for k in (1,3,5)],np.float32)
 def cat(a):                                             # tìm mép viên gạch trên nền trắng
     m=(a.max(2).astype(int)-a.min(2))>60; y=np.where(m.mean(1)>.5)[0]; x=np.where(m.mean(0)>.5)[0]; return a[y[0]:y[-1]+1,x[0]:x[-1]+1]

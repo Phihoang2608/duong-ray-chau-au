@@ -41,6 +41,13 @@ const GB=(()=>{
   const bonus=w=>({row:tally(w,rowDone),col:tally(w,colDone),set:tally(w,setDone)});
   const floorPts=p=>sum(FLOOR.slice(0,p.fl.length));
 
+  const penOf=n=>sum(FLOOR.slice(0,n));
+  /* xem trước một nước đi, CHỈ ĐỌC trạng thái: đặt được mấy, vỡ mấy, có nhận Ấn không, đang phạt / phạt thêm / tổng phạt dự kiến */
+  function preview(S,seat,{s,c,r}){ const p=S.P[seat], n=count(S,s,c), f0=p.fl.length, l=r>=0?p.line[r]:null; let why='';
+    if(l){ if(l.n===r+1) why='Đã đầy'; else if(l.n&&l.c!==c) why='Đang xếp '+C[l.c].n; else if(p.wall[r*5+colOf(r,c)]) why='Đã lát '+C[c].n; }
+    const ok=n>0&&!why, seal=s===-1&&!!S.seal, put=ok&&l?Math.min(n,r+1-l.n):0, broken=n-put, f1=Math.min(7,f0+(seal?1:0)+broken), left=l?r+1-l.n-put:0;
+    return {ok,why,n,put,broken,left,seal,pen0:penOf(f0),pen1:penOf(f1),add:penOf(f1)-penOf(f0),sealPen:seal&&f0<7?FLOOR[f0]:0,kind:!ok?'bad':broken||!l?'vo':left?'thieu':'du'}; }
+
   /* nước đi: {t:'take', s:khay 0.. hoặc -1 (giữa bàn), c:loại gạch, r:hàng 0–4 hoặc -1 (gạch vỡ)} */
   function apply(S,seat,a,t){
     if(!S||S.phase!=='play'||S.step!=='pick'||seat!==S.turn||!a||a.t!=='take') return false;
@@ -98,6 +105,6 @@ const GB=(()=>{
     if(lvl==='hard'){ const nx=(seat+1)%S.N; R.slice(0,10).forEach(x=>{ const Q=after(S,seat,x.a), M=moves(Q,nx); x.v-=M.length?.45*Math.max(...M.map(m=>worth(Q,nx,m,'med'))):0; }); return R.slice(0,10).sort((x,y)=>y.v-x.v)[0].a; }
     return R[0].a; }
   const timeoutAction=(S,seat)=>botAction(S,seat);
-  return {C,FLOOR,SEAL,TRAYS,colOf,kindAt,newGame,apply,whoActs,tick,botAction,timeoutAction,fits,count,gain,runs,bonus,floorPts,rowDone,colDone,setDone,finish};
+  return {C,FLOOR,SEAL,TRAYS,colOf,kindAt,newGame,apply,whoActs,tick,botAction,timeoutAction,fits,count,preview,gain,runs,bonus,floorPts,rowDone,colDone,setDone,finish};
 })();
 if(typeof module!=='undefined') module.exports=GB;

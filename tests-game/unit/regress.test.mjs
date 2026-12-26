@@ -80,3 +80,22 @@ test('Gạch Bông: gạch vỡ quá 7 ô, Ấn khi hàng vỡ đã đầy, túi
   S = L.newGame(seats(2), 1); S.tray = [[0]]; S.mid = [0, 0, 0, 0, 0]; S.bag = [1, 0, 0, 0, 0]; S.lid = [0, 10, 10, 5, 0]; assert.ok(L.apply(S, 0, { t: 'take', s: 0, c: 0, r: 4 }, 2)); for (let t = 1e5; S.step === 'tile'; t += 1e5) L.tick(S, t); assert.equal(S.tray.flat().length, 20); assert.equal(S.bag.reduce((a, b) => a + b) + S.lid.reduce((a, b) => a + b), 6);
   S = L.newGame(seats(2), 1); S.tray = [[2]]; S.mid = [0, 0, 0, 0, 0]; [0, 1, 3, 4].forEach(k => { S.P[0].wall[k] = 1; }); [1, 2, 3, 4].forEach(r => { S.P[0].wall[r * 5 + 2] = 1; }); assert.ok(L.apply(S, 0, { t: 'take', s: 0, c: 2, r: 0 }, 2)); L.tick(S, 1e6); const g = N(S.ev.g[0]); assert.equal(g.v, 10); assert.deepEqual([g.h, g.d, g.fr, g.fc, g.fs], [5, 5, true, true, false]);
 });
+
+test('Gạch Bông: xem trước nước đi khớp đúng kết quả thật, không đụng tới ván', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'); const N = x => JSON.parse(JSON.stringify(x)); let so = 0, day = 0, an = 0;
+  for (let seed = 1; seed <= 12; seed++) { const n = 2 + seed % 3, { L } = loadLogic('gach-bong', seed), S = L.newGame(seats(n, 'easy'), 1); for (let t = 1, i = 0; S.phase === 'play' && i < 2000; i++, t += 60000) { L.tick(S, t); const p = L.whoActs(S)[0]; if (p == null) continue;
+    if (i % 3 === 0) for (const vo of [null, 4, 6, 7]) { const S0 = S, S1 = N(S); if (vo != null) S1.P[p].fl = Array(vo).fill(1); (S => { for (let s = -1; s < S.tray.length; s++) for (let c = 0; c < 5; c++) if (L.count(S, s, c)) for (let r = -1; r < 5; r++) { const goc = JSON.stringify(S), q = N(L.preview(S, p, { s, c, r })); assert.equal(JSON.stringify(S), goc, 'xem trước làm đổi ván'); const T = N(S), ok = L.apply(T, p, { t: 'take', s, c, r }, t); assert.equal(q.ok, !!ok); if (!ok) { assert.ok(q.why); continue; } so++;
+      assert.equal(q.pen0, L.floorPts(S.P[p])); assert.equal(q.pen1, L.floorPts(T.P[p])); assert.equal(q.add, q.pen1 - q.pen0); assert.equal(q.put, T.ev.put); assert.equal(q.broken, T.ev.broken); assert.equal(q.seal, T.ev.seal); if (r >= 0) assert.equal(q.left, r + 1 - T.P[p].line[r].n); assert.equal(q.kind, q.broken || r < 0 ? 'vo' : q.left ? 'thieu' : 'du'); if (S.P[p].fl.length > 5) day++; if (q.seal) an++; } })(vo == null ? S0 : S1); }
+    L.apply(S, p, L.botAction(S, p, t), t); } }
+  assert.ok(so > 3000 && day > 50 && an > 300, `${so}/${day}/${an}`);
+  /* đúng ví dụ: 2 Sóng ở giữa bàn kèm Ấn, hàng vỡ đang trống */
+  const { L } = loadLogic('gach-bong', 1), S = L.newGame(seats(2), 1); S.mid = [0, 0, 0, 2, 0]; S.P[0].line[3] = { c: 3, n: 2 }; let q = L.preview(S, 0, { s: -1, c: 3, r: 0 }); assert.deepEqual([q.put, q.broken, q.seal, q.add, q.pen1], [1, 1, true, -2, -2]); q = L.preview(S, 0, { s: -1, c: 3, r: 3 }); assert.deepEqual([q.put, q.broken, q.seal, q.add, q.kind], [2, 0, true, -1, 'du']);
+  S.P[0].fl = [1, 1, 1, 1, 1, 1, 1]; q = L.preview(S, 0, { s: -1, c: 3, r: 0 }); assert.deepEqual([q.broken, q.add, q.pen0, q.pen1], [1, 0, -14, -14]);
+});
+test('Gạch Bông: cỡ ô luôn dương và hợp lệ ở mọi cỡ màn hình (lỗi co về 0 ở 667×375, 640×360)', async () => {
+  const { readFileSync } = await import('node:fs'), vm = await import('node:vm'), { ROOT } = await import('../lib/games.mjs'); const sb = { addEventListener() { }, document: { addEventListener() { } }, setTimeout }; sb.window = sb; vm.createContext(sb); for (const f of ['game', 'ui']) vm.runInContext(readFileSync(`${ROOT}/games/gach-bong/${f}.js`, 'utf8') + (f === 'ui' ? ';globalThis.U=GBUI;' : ''), sb);
+  for (let W = 200; W <= 2600; W += 37) for (let H = 150; H <= 1500; H += 53) for (const n of [1, 2, 3, 4]) { const side = W > H * 1.12, low = side && H < 420, b = sb.U._tinh({ W, H, n: Math.min(n, 3), T: [5, 7, 9, 9][n - 1], me: n < 4, side, low });
+    for (const k of ['t', 'm', 'tc', 'nt', 'g']) assert.ok(Number.isFinite(b[k]) && b[k] > 0, `${W}×${H} ${n}: ${k}=${b[k]}`); if (n < 4) assert.ok(b.u >= 6 && Number.isFinite(b.u)); assert.ok(Number.isFinite(b.op) && b.op >= 0);
+    /* từ cỡ điện thoại nhỏ trở lên: ô bàn mình ≥ 20, cả khay luôn đủ to để chạm (≥ 44) */
+    if (n < 4 && ((side && W >= 610 && H >= 300) || (!side && W >= 340 && H >= 540))) { assert.ok(b.u >= 20, `${W}×${H} ${n}: ô ${b.u}`); assert.ok(b.t * 3.14 >= 44, `${W}×${H} ${n}: khay ${b.t}`); } }
+});
