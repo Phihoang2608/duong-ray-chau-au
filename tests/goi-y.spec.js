@@ -8,7 +8,7 @@ test.beforeEach(async ({ context, page }) => { await page.routeWebSocket(/\/mqtt
 test('thẻ trang chủ: hiện đủ tên, câu mời, ảnh; chạm là mở đúng trò', async ({ page }) => {
   await page.goto('/index.html'); await expect(the(page)).toContainText('Gợi ý lúc 17 giờ'); const x = await page.evaluate(() => { const l = PBG_GOIY.list()[0]; return { g: l.g, ten: PBG_GOIY.DS[l.g][0], cau: l.cau }; });
   await expect(the(page)).toContainText(x.ten); await expect(the(page)).toContainText(x.cau); await expect.poll(() => the(page).locator('img').evaluate(i => i.naturalWidth)).toBeGreaterThan(50);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(await the(page).evaluate(e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('small,b,span,em,img')].every(k => { const q = k.getBoundingClientRect(); return q.top >= r.top && q.bottom <= r.bottom && q.right <= r.right; }); }), 'chữ nằm gọn trong thẻ').toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(await the(page).evaluate(e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('small,b,span,em,img')].filter(x => x.getClientRects().length).every(k => { const q = k.getBoundingClientRect(); return q.top >= r.top && q.bottom <= r.bottom && q.right <= r.right; }); }), 'chữ nằm gọn trong thẻ').toBe(true);
   await cham(page, the(page)); await page.waitForURL(new RegExp('/games/' + x.g + '/')); });
 
 test('sang giờ mới: thẻ đổi trò, chuông có số, trang không xê dịch; đang cuộn xa thì báo một dòng, một lần', async ({ page }) => {
