@@ -25,16 +25,16 @@ export function duong(a, b){
 const TL = new THREE.TextureLoader();
 const anh = (f, mau = true) => new Promise(ok => { const t = TL.load(HERE + f, () => ok(t), undefined, () => ok(null)); if (mau) t.colorSpace = THREE.SRGBColorSpace; });
 /* từng món: [bề rộng, cao phía trên, cao phía dưới, lệch ngang] tính theo ô bản vẽ, khớp với khung lúc dựng */
-const KHUNG = {'keep-t': [14, 10.5, 4.5, .9], 'keep-p': [14, 10.5, 4.5, .9], sym: [4, 2, 2, 0]}, KM = [9, 6.6, 2.6, 1.3];
+const KHUNG = {'keep-t': [14, 10.5, 4.5, .9], 'keep-p': [14, 10.5, 4.5, .9], sym: [4, 2, 2, 0], go: [4, 2, 2, 0]}, KM = [9, 6.6, 2.6, 1.3];
 /* chỗ lá cờ trên từng nhà [x cán, x đuôi, y, đỉnh, đáy], cùng đơn vị với khung */
 const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO = {recruiter: co(-.05, 1.70, .35, 5.23, 4.1, .984), roost: co(1.55, 3.05, 1.1, 5.38, 4.2, .984), 'keep-t': co(-.36, 1.36, .37, 7.28, 5.95, .86), 'keep-p': co(.45, 2.17, .37, 7.28, 5.95, .86)};
 CO.base_fox = CO.base_rabbit = CO.base_mouse = co(1.0, 2.5, 1.0, 4.28, 3.15, .984);
-const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o'];
+const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o', 'go'], BANSO = {sym: 6, sawmill: 6, workshop: 7, go: 1};
 
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}, a: {value: 1}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
-  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-7.webp' : 'nen-7-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + (t === 'sym' ? '-6.webp' : '-5.webp')))]);
+  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-7.webp' : 'nen-7-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-' + (BANSO[t] || 5) + '.webp'))]);
   if (!nen) throw new Error('khong tai duoc ban do');
   const an = Math.min(4, renderer.capabilities.getMaxAnisotropy()); nen.anisotropy = an; [nen, nuoc].forEach(t => { if (t) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; }); if (nhieu) nhieu.wrapS = nhieu.wrapT = THREE.RepeatWrapping;
 
