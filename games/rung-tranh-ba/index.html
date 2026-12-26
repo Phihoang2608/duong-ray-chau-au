@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=46">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=47">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -2253,7 +2253,7 @@ const PK = {het: 0, el: null, hien(c, msg, mau){
     clearTimeout(PK.hen); PK.hen = setTimeout(PK.dong, 1850); }, cho); }, dong(){ if (PK.el) PK.el.classList.remove('on'); }};
 /* vùng trống phía trên tay bài: hình to hiện giữa vùng này để không bao giờ che lá bài. --v là cạnh vùng, --t là mép trên */
 const vungTren = e => { const h = document.querySelector('#hand .hc'), y = h && h.parentNode.getBoundingClientRect().top, T = h ? [...h.querySelectorAll('.cd')].filter(x => x.offsetHeight > 20).map(x => y + x.offsetTop) : [], z = Math.max(innerHeight * .42, Math.min(innerHeight, ...T) - 10), v = Math.min(z, innerWidth * .62, 470); e.style.setProperty('--v', v.toFixed(1) + 'px'); e.style.setProperty('--t', ((z - v) / 2).toFixed(1) + 'px'); };
-/* PHẪN NỘ: nội tại của Liên minh. Huy hiệu mặt cáo với vũ khí nổi dậy, bên dưới là con vật đi vào và token cảm thông (phá token thì token vỡ đôi). Không tia sáng, không che tay bài.
+/* PHẪN NỘ: nội tại của Liên minh. Huy hiệu mặt cáo với hai cây đuốc, bên dưới là con vật đi vào và token cảm thông (phá token thì token vỡ đôi). Không tia sáng, không che tay bài.
    Lá nộp là bài kín: chỉ người nộp và Liên minh thấy mặt lá, người khác chỉ thấy lưng lá */
 const PN = {el: null, hen: 0, hien(cid, f, vi, la){ queueMicrotask(() => vq(() => PN.mo(cid, f, vi, la), 2900, 0)); },
   mo(cid, f, vi, la){
