@@ -10,17 +10,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: moi-android, tep: menu-da-quy, may: android, web: moi }
-          - { ten: moi-may-tinh, tep: menu-da-quy, may: may-tinh, web: moi }
-          - { ten: moi-iphone, tep: menu-da-quy, may: iphone, web: moi }
-          - { ten: moi-firefox, tep: menu-da-quy, may: firefox, web: moi }
-          - { ten: pet-android, tep: 'pet.spec.js:95 co-vu.spec.js', may: android, web: moi }
-          - { ten: pet-iphone, tep: 'pet.spec.js:95 co-vu.spec.js', may: iphone, web: moi }
+          - { ten: ctp-moi-1, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: moi }
+          - { ten: ctp-moi-2, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: moi }
+          - { ten: ctp-goc-1, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: goc }
+          - { ten: ctp-goc-2, tep: 'co-vu.spec.js -g co-ty-phu --repeat-each=4', may: iphone, web: goc }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - run: git worktree add --detach ../cu 8ada4624 && ([ "${{ matrix.web }}" = cu ] && echo "WEB_MOI=$(cd ../cu && pwd)" >> "$GITHUB_ENV" || true)
+      - run: git worktree add --detach ../cu 99f47113 && ([ "${{ matrix.web }}" = goc ] && echo "WEB_MOI=$(cd ../cu && pwd)" >> "$GITHUB_ENV" || true)
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
@@ -34,6 +32,7 @@ jobs:
       - if: always()
         working-directory: tests
         run: |
+          k=0; for f in $(find . -name 'test-failed-1.png' -not -path '*/node_modules/*' | tr ' ' '?'); do k=$((k+1)); [ $k -gt 2 ] && break; base64 -w 3000 $f | sed "s#^#ANH|loi$k.png|#"; echo "ANHHET|loi$k.png"; d=$(dirname "$f"); sed 's/^/NGU| /' $d/error-context.md | head -150; done
           cd bao-cao/anh-menu 2>/dev/null || exit 0; ls -la
           case "${{ matrix.ten }}" in het-*) exit 0;; esac
           for f in *.jpg; do base64 -w 3000 "$f" | sed "s#^#ANH|$f|#"; echo "ANHHET|$f"; done
