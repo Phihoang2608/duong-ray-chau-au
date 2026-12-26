@@ -64,7 +64,7 @@ test('ngồi thế chỗ máy: người vào giữa ván nhận được ghế m
   expect(await ghe(p3)).toBeLessThan(0);
   /* nút nằm gọn trong thanh đầu trang, không đè lên nút hay chữ nào, trang không tràn ngang */
   const dat = await p3.evaluate(() => { const R = e => e.getBoundingClientRect(), b = R(document.querySelector('#tb-sit')), t = R(document.querySelector('.tb-top'));
-    const de = [...document.querySelectorAll('.tb-top>*')].filter(e => e.id !== 'tb-sit' && R(e).width && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).position !== 'absolute').filter(e => { const r = R(e); return r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1; }).map(e => e.id || e.tagName);
+    const de = [...document.querySelectorAll('.tb-top>*')].filter(e => !e.contains(document.querySelector('#tb-sit')) && R(e).width && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).position !== 'absolute').filter(e => { const r = R(e); return r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1; }).map(e => e.id || e.tagName);
     return { trong: b.top >= t.top - 1 && b.bottom <= t.bottom + 1 && b.right <= innerWidth, de, tran: document.documentElement.scrollWidth > innerWidth + 1 }; });
   expect(dat).toEqual({ trong: true, de: [], tran: false });
   await p3.screenshot({ path: info.outputPath('the-cho-nut.png') });
@@ -89,7 +89,8 @@ test('bàn có phỉnh: phải chờ hết ván mới được vào ghế, và v
   await p3.locator('#tb-sit button').click(); await expect(p3.locator('#tb-mbox')).toContainText('Hết ván này'); await p3.locator('#tb-mbox [data-sit]').first().click();
   await expect(p3.locator('#tb-sit')).toContainText('Đang chờ ghế');
   let luc = null;
-  for (let i = 0; i < 400 && luc === null; i++) { const d = await p3.evaluate(() => { const d = __tbDiag(); return [d.ME, d.phase]; }); if (d[0] >= 0) luc = d[1]; else await ngu(300); }
+  for (let i = 0; i < 400 && luc === null; i++) { const d = await p3.evaluate(() => { const d = __tbDiag(); return [d.ME, d.phase]; }); if (d[0] >= 0) luc = d[1]; else { /* hai người thật bấm bài cho ván trôi, không ngồi chờ hết giờ từng lượt */
+    for (const x of [page, k]) await x.evaluate(() => { const b = [...document.querySelectorAll('#tb-game button')].find(b => b.offsetParent && !b.disabled && /^(bỏ bài|úp bài|bỏ|xem|fold|check)/i.test(b.textContent.trim())); if (b) b.click(); }).catch(() => {}); await ngu(400); } }
   expect(['result', 'wait']).toContain(luc);
   expect(p3.loi).toEqual([]); expect(page.loi).toEqual([]); expect(k.loi).toEqual([]);
 });
