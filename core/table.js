@@ -1011,7 +1011,7 @@ const Table = (()=>{
     modal('Quản lý phòng '+esc(CODE||''), html, [{t:'Đóng'}]);
     $$('#tb-mbox [data-mx]').forEach(x=>x.onclick=()=>{ closeModal(); askXfer(x.dataset.mx,x.dataset.pn); });
     $$('#tb-mbox [data-mk]').forEach(x=>x.onclick=()=>{ closeModal(); askKick(x.dataset.mk,x.dataset.pn); }); }
-  setInterval(()=>{ const b=document.getElementById('tb-manage'); if(b) b.style.display=(MODE==='host'&&ROOM&&S&&!LOBBY&&S.seats.some(p=>!p.bot&&p.pid&&p.pid!==PID))?'inline-flex':'none'; },1000);
+  setInterval(()=>{ const b=document.getElementById('tb-manage'); if(b&&b.closest('#tb-dd.open')) return; /* menu đang mở thì không thêm bớt hàng, kẻo ngón tay ấn trúng nút khác */ if(b) b.style.display=(MODE==='host'&&ROOM&&S&&!LOBBY&&S.seats.some(p=>!p.bot&&p.pid&&p.pid!==PID))?'inline-flex':'none'; },1000);
 
   /* ---------- Phòng hẹn giờ ---------- */
   function fmtLeft(ms){ ms=Math.max(0,ms); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3), s=Math.floor(ms%60e3/1e3); return h?`${h} giờ ${String(m).padStart(2,'0')} phút`:m?`${m} phút ${String(s).padStart(2,'0')} giây`:`${s} giây`; }
