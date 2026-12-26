@@ -109,7 +109,7 @@
       +body+(rkB.err?'<p class="xh-foot">Không tải được bảng từ máy chủ.</p>':'')+'</section>'; }
   function meHTML(){
     const p=PB(), pr=PR();
-    if(!p||!p.user) return loginHTML('Đăng nhập để xem hạng của bạn','Mỗi ván thắng giúp bạn leo qua 12 bậc Rank, từ Đồng đến Thánh Đế.')+(window.PBG_SAO?'<section class="xh-card">'+PBG_SAO.guide()+'</section>':'');
+    if(!p||!p.user) return loginHTML('Đăng nhập để xem hạng của bạn','Mỗi ván thắng giúp bạn leo qua 12 bậc Rank, từ Đồng đến Thánh Đế.')+(window.PBG_SAO?'<section class="xh-card xh-gd">'+PBG_SAO.guide()+'</section>':'');
     if(!pr||!p.prof) return '<div class="xh-card xh-empty">Đang tải hạng của bạn…</div>';
     const g=pr.G(), T=pr.rtier(g), TI=pr.TIERS, M=pr.rkMeta, cur=T.k-1, rk=g.rk||{}, es=Math.max(0,Math.min(100,+rk.es||0));
     if(sel<0||sel>11) sel=cur;

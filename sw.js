@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 547;
+const V = 548;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -16,8 +16,20 @@ const PRECACHE = [
   './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
   './pwa/icon-192.png', './pwa/icon-512.png'
 ];
+/* Lên bản mới là kho cũ bị xoá. Nên trước khi nhận bản mới phải lấy ĐỦ các file trang trí (CSS) mà trang chủ dùng:
+   lấy hụt thì cài lại sau, máy vẫn chạy bản cũ còn nguyên (26/12: trang Xếp hạng mất hết trang trí vì xephang.css, fonts.css tải hụt).
+   File JS của trang chủ thì lấy sẵn được bao nhiêu hay bấy nhiêu. */
+const lay = (c, u, cache) => c.add(new Request(u, { cache })).catch(() => new Promise(r => setTimeout(r, 800)).then(() => c.add(new Request(u, { cache }))));
+function trangChu(c) {
+  return c.match('./index.html').then(r => { if (!r) throw new Error('chưa lấy được trang chủ'); return r.text(); }).then(h => {
+    const tim = (re) => [...h.matchAll(re)].map(m => m[1]).filter(u => !/^(https?:)?\/\//.test(u));
+    const css = tim(/<link rel="stylesheet" href="([^"]+)"/g), js = tim(/<script[^>]* src="([^"]+)"/g);
+    Promise.all(js.map(u => lay(c, u, 'no-cache').catch(() => {})));
+    return Promise.all(css.map(u => lay(c, u, 'no-cache')));
+  });
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))).then(() => trangChu(c))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
