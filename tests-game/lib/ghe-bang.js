@@ -6,13 +6,13 @@
   /* bộ trang bị thật của một người: mỗi loại một lá, súng một khẩu, tối đa 8 lá */
   const BO = [[], ['scho'], ['scope', 'scho'], ['barrel', 'mustang', 'scho'], ['barrel', 'mustang', 'scope', 'volc'], ['dyn', 'barrel', 'mustang', 'scope', 'winc'], ['jail', 'dyn', 'barrel', 'mustang', 'scope', 'winc', 'plate', 'calumet'], ['dyn'], ['scope', 'volc']];
   /* dựng một ván ở trạng thái cho trước. bo(i) = số thứ tự bộ trang bị của ghế i; sher(i) = ghế i là Cảnh sát trưởng */
-  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play', ten = TEN, hn = null, pend = null }) => {
+  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play', ten = TEN, hn = null, pend = null, them = [] }) => {
     const S = BG.newGame(Array.from({ length: n }, (_, i) => ({ name: ten[i], bot: true })), Date.now(), null, { dc: true, hn: false, fc: false });
     S.intro = 0; S.diceUntil = 0; S.evs = []; S.ev = null; S.pend = null; S.phase = 'play'; S.step = step; S.turn = turn; S.turnAt = Date.now(); S.log = ['Hanh rút 2 lá.'];
     const kho = BG.CARDS.map(c => c.id), lay = k => { const i = kho.findIndex(id => BG.CARDS[id].k === k); return i < 0 ? BG.CARDS.find(c => c.k === k).id : kho.splice(i, 1)[0]; };
     S.P.forEach((p, i) => { p.role = sher(i) ? 'sher' : 'out'; p.shown = p.role === 'sher'; p.ch = ch(i); p.max = BG.CH[p.ch].hp + (sher(i) ? 1 : 0); p.dead = dead(i); p.life = p.dead ? 0 : p.max - 1; if (p.dead) p.shown = true;
       p.eq = p.dead ? [] : BO[bo(i)].filter(k => !(k === 'jail' && sher(i))).map(lay); });
-    S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
+    const co = them.map(lay); S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.P[0].hand.unshift(...co); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
   /* những cảnh khó nhất */
   window.__bangCanh = { 'ảnh của Phi': { n: 4, me: -1, turn: 2, bo: i => [7, 0, 0, 8][i], sher: i => i === 3, ch: i => ['lucky', 'slab', 'gringo', 'cala'][i], hand: i => [2, 3, 5, 0][i], ten: ['Song Tử', 'Song Ngư', 'Hanh', 'Bọ Cạp'] },
     ...Object.fromEntries([4, 5, 6, 7].flatMap(n => [0, -1].flatMap(me => [
@@ -23,8 +23,13 @@
     ])).concat([4, 6, 7].flatMap(n => [
       [`${n} người: mình đang bị bắn, có 3 nút`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => i ? CH[(i * 3 + n) % CH.length] : 'sid', turn: 1, pend: { k: 'shot', who: 0, from: 1, need: 1, got: 0, kind: 'bang' } }],
       [`${n} người: mình phải bỏ bài cuối lượt`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, step: 'discard' }],
+      [`${n} người: đang chọn người để bắn`, { n, me: 0, bo: i => i ? 5 + i % 2 : 5, sher: i => i === 1, ch: i => CH[(i * 7 + n) % CH.length], them: ['bang'], chon: 'bang' }],
       [`${n} người: có sự kiện High Noon`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, hn: 'doctor' }],
     ]))) };
+  /* vẽ một cảnh lên bàn đang mở (ván thật đã bị khoá vẽ), rồi chạm lá bài nếu cảnh cần chọn mục tiêu */
+  window.__bangVe = ten => { const c = window.__bangCanh[ten], S = window.__bangVan(c), don = () => { document.querySelector('#bgintro')?.remove(); document.querySelectorAll('.bgban,.bgfx').forEach(e => e.remove()); };
+    Table.API.me = () => c.me; Table.API.chip = i => { const t = S.seats[i].name; return PBGbot.is(t) ? '<span class="pcs s">' + PBGbot.av(t, { nt: 1 }) + '</span>' : ''; };
+    don(); BGUI.render(S, c.me, Table.API); if (c.chon) { const id = S.P[c.me].hand.find(h => BG.CARDS[h].k === c.chon); document.querySelector(`#bg .bghand [data-cid="${id}"]`).click(); } don(); return S; };
   window.__bangDo = S => { const loi = [], vis = e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0 && r.height > 0; }, T = .75;
     const bang = document.querySelector('#bg'), sat = [...bang.querySelectorAll('.seat')], giua = bang.querySelector('.bgctr .piles').getBoundingClientRect();
     const cat = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > T && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > T;
