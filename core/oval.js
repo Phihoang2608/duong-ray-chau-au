@@ -330,6 +330,9 @@ const Oval = (()=>{
   function laNgang(){ return NG.has(cur) && !(innerWidth<=760 && innerHeight>innerWidth); }
   function ghe(tb){ return [...tb.querySelectorAll(':scope > .ov-seat, :scope > .seatbox')]; }
   function chiaPhia(){ const on=laNgang(), b=document.body, thap=cur==='xidach'?520:620; if(b.classList.contains('ov-ng')!==on) b.classList.toggle('ov-ng',on); if(b.classList.contains('ov-ngt')!==(on&&innerHeight<=thap)) b.classList.toggle('ov-ngt',on&&innerHeight<=thap); b.classList.toggle('ov-ngd',NG.has(cur)&&!on);
+    /* vừa xoay máy: ghế còn giữ chỗ của chiều cũ, tính lại theo chiều mới (ghế xếp theo thứ tự người chơi, ghế của mình là gốc) */
+    if(NG.has(cur)) document.querySelectorAll('.ov-stage .ov-tbl').forEach(tb=>{ if(tb._ng===undefined){ tb._ng=on; return; } if(tb._ng===on) return; tb._ng=on; const g=[...tb.querySelectorAll(':scope > .ov-seat')], n=g.length, me=Math.max(0,g.findIndex(s=>s.classList.contains('me')));
+      g.forEach((s,i)=>{ const P=pos(n,(i-me+n)%n); s.style.left=P.x+'%'; s.style.top=P.y+'%'; }); });
     document.querySelectorAll('.ov-stage .ov-tbl').forEach(tb=>ghe(tb).forEach(s=>{ const x=parseFloat(s.style.left), me=s.classList.contains('me')||!!s.querySelector('.ov-plate.me');
       const c=!on?'':me?'ov-ngM':x<42?'ov-ngL':x>58?'ov-ngR':parseFloat(s.style.top)<50?'ov-ngT':'ov-ngM';
       ['ov-ngM','ov-ngL','ov-ngR','ov-ngT'].forEach(k=>{ if(s.classList.contains(k)!==(k===c)) s.classList.toggle(k,k===c); }); })); }
@@ -396,7 +399,12 @@ const Oval = (()=>{
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
   if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} try{ chiaPhia(); ngang(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(()=>{ chiaPhia(); giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
+    /* xoay máy, thanh trên đổi chiều cao, thanh địa chỉ thu vào: bàn đổi cỡ mà không có gì được vẽ lại, nên phải tự theo dõi cỡ bàn để xếp lại */
+    let RO=null, cho=0; const kenh=typeof MessageChannel!=='undefined'?new MessageChannel():null; if(kenh) kenh.port1.onmessage=()=>{ cho=0; run(); };
+    const theoCo=ds=>{ if(!kenh||typeof ResizeObserver==='undefined') return; if(!RO) RO=new ResizeObserver(es=>{ let doi=false; es.forEach(e=>{ const k=e.target.clientWidth+'x'+e.target.clientHeight; if(e.target._co&&e.target._co!==k) doi=true; e.target._co=k; }); if(doi&&!cho){ cho=1; kenh.port2.postMessage(0); } }); RO.disconnect(); ds.forEach(t=>RO.observe(t)); };
+    const start=()=>{ new MutationObserver(()=>{ chiaPhia(); giu();
+      /* sáu game trong NG: bàn vừa vẽ mới thì xếp NGAY trước khi trình duyệt kịp hiện ra, không đợi khung hình sau, để không chớp cảnh bài đè nhau */
+      if(NG.has(cur)){ const moi=[...document.querySelectorAll('.ov-stage .ov-tbl')].filter(t=>!t._xep); if(moi.length){ moi.forEach(t=>{ t._xep=1; }); run(); theoCo(moi); } } go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();
