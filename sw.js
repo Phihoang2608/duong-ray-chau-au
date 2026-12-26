@@ -124,10 +124,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;                                     /* Firebase, MQTT, CDN: để nguyên */
   if (r.headers.has('range') || /\.(mp4|webm|m4a)$/i.test(u.pathname)) return; /* video phát dần: để trình duyệt tự lo */
-  /* nhạc và tiếng phát bằng thẻ audio cũng phát dần. Vừa phát vừa chép vào kho mà người chơi rời trang giữa chừng thì phần chép kẹt lại, khóa luôn kho ảnh:
-     Firefox mở game sau quay mãi (đo 26/12/2026: bật nhạc hỏng 3/5 lượt, tắt nhạc 0/5). Có sẵn trong kho thì dùng, chưa có thì lấy thẳng, không chép. */
-  if (/\/assets\/music\//.test(u.pathname)) return;
-  if (r.destination === 'audio') return e.respondWith(caches.open(A).then(c => c.match(r)).then(m => m || fetch(r)));
+  if (/\/assets\/music\//.test(u.pathname)) return;   /* nhạc nền nặng: để trình duyệt tự lưu, không đẩy ảnh game ra khỏi kho */
   if (u.pathname.endsWith('/tin-tuc.json')) return e.respondWith(freshFirst(e, r));
   const code = r.mode === 'navigate' || u.pathname.endsWith('/') || /\.(html?|js|mjs|css|json|webmanifest|txt|xml)$/i.test(u.pathname);
   e.respondWith(code ? codeFirst(e, r) : savedFirst(e, r));
