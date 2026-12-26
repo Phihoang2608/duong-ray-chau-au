@@ -118,3 +118,11 @@ body:not(.dl-nofx) .dc.nw{animation:dlin .35s ease-out}
 .dl-p .nm>span{display:flex;align-items:center;gap:6px;min-width:0;height:17px;overflow:hidden}.dl-p .st{white-space:nowrap;line-height:15px;padding:0 6px}
 @media (max-width:560px){.dl-p .st{font-size:11.5px;padding:0 5px}.dl-p .lt i{width:8px;height:12px}}
 .dl-md .pl .l{color:#f3eaff;text-shadow:0 1px 3px #000,0 0 8px #000}.dl-nt p{background:rgba(18,11,44,.82)}.dl-nt>span{color:#f3eaff;text-shadow:0 1px 3px #000}
+
+/* chọn bản luật ở phòng chờ */
+#tb-box .dl-ban h3{margin:0 0 8px}
+#tb-box .dl-ban .bs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tb-box .dl-ban .bs button{appearance:none;min-width:0;min-height:52px;margin:0;padding:5px 4px;border-radius:12px;border:1.5px solid #E2D9C8;background:#F6F1E7;color:#3a2a1c;font:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
+#tb-box .dl-ban .bs small{display:block;margin-top:2px;font-weight:400;font-size:13px}
+#tb-box .dl-ban .bs button.on{background:var(--lb-acc,#ff8a1e);border-color:var(--lb-acc,#ff8a1e);color:#fff;font-weight:700}
+#tb-box .dl-ban p{margin:8px 0 0;font-size:14px;line-height:1.35}
