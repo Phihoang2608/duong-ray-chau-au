@@ -1,23 +1,24 @@
 /* ===================== ĐÊM HỘI ĐÈN LỒNG — GIAO DIỆN ===================== */
 const DLUI=(()=>{
   const G=DL, C=G.C, KC=['#1f7a55','#7d4d2a','#5a2a7a','#a8352a','#1f7a72','#a8601a','#c2481a','#2a62a8','#1b4fa8','#b8325e'];
-  let root=null, api=null, sel=null, to=null, keep=null, low=null, showT=false, lastEv=-1, primed=false, privSeen=-1, tkey='', last='';
+  let GS=null, root=null, api=null, sel=null, to=null, keep=null, low=null, showT=false, lastEv=-1, primed=false, privSeen=-1, tkey='', last='';
   const sfx=n=>{ try{ if(SFX[n]) SFX[n](); }catch(e){} }, cue=n=>{ try{ if(SFX.cue) SFX.cue(n); }catch(e){} };
   const sig=(n,v)=>{ try{ return !!(SFX.sig&&SFX.sig(n,{vol:v})); }catch(e){ return false; } }, sau=(f,ms)=>setTimeout(f,ms);
   /* mỗi con vật một tiếng riêng khi đánh ra: [tên file trong assets/sfx, độ to] */
   const TIENG=[['dl-domdom',.7],['dl-cu',.55],['cat-meow',.6],['gavel',.6],['go-stone',.75],['toon3',.6],['card-riffle',.45],['bird-chirp',.6],['swell1',.55],['water-drop',.7]];
-  const card=(c,w,cls)=>`<span class="dc ${cls||''}" style="--w:${w}px;--k:${KC[c]}"><img src="assets/cards/${c}.webp?v=2" alt="" draggable="false"><span class="v">${c}</span><span class="t"><b>${C[c].n}</b><small>${C[c].a}</small></span></span>`;
+  const card=(c,w,cls)=>`<span class="dc ${cls||''}" style="--w:${w}px;--k:${KC[c]}"><img src="assets/cards/${c}.webp?v=2" alt="" draggable="false"><span class="v">${G.val(GS,c)}</span><span class="t"><b>${C[c].n}</b><small>${C[c].a}</small></span></span>`;
   const back=w=>`<span class="dc bk" style="--w:${w}px"><img src="assets/cards/back.webp?v=2" alt="" draggable="false"></span>`;
   const lamps=(k,n)=>`<span class="lt" title="${k}/${n} đèn">${Array.from({length:n},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`;
   const mini=(L,w,max)=>{ const a=L.slice(-max); return (L.length>max?`<em>+${L.length-max}</em>`:'')+a.map((p,i)=>card(p.c,w,'mn')).join(''); };
 
   function table(S,ME,full){ const n=ME>=0?G.unseen(S,ME):G.unseen(S,-1);
-    return `<div class="dl-tb${full?' full':''}"><h4>${full?'Các lá trong bộ bài':'Lá bạn chưa thấy'}</h4><ul>`+C.map((x,c)=>`<li class="${n[c]?'':'z'}">${full?card(c,44,'mn'):`<b>${c}</b>`}<span>${x.n}<small>${full?x.d:x.a}</small></span><i title="Còn chưa thấy / tổng số">${n[c]}/${G.CNT[c]}</i></li>`).join('')+'</ul>'
+    const K=G.cnt(S);
+    return `<div class="dl-tb${full?' full':''}"><h4>${full?'Các lá trong bộ bài':'Lá bạn chưa thấy'}</h4><ul>`+C.map((x,c)=>!K[c]?'':`<li class="${n[c]?'':'z'}">${full?card(c,44,'mn'):`<b>${G.val(S,c)}</b>`}<span>${x.n}<small>${full?x.d:x.a}</small></span><i title="Còn chưa thấy / tổng số">${n[c]}/${K[c]}</i></li>`).join('')+'</ul>'
       +(full?'':'<div class="lg"><h4>Diễn biến</h4>'+S.log.slice(0,9).map(l=>`<p>${api.esc(l)}</p>`).join('')+'</div>')+'</div>'; }
 
   function opp(S,i,ME,w,max,T,nar){ const p=S.seats[i], off=S.out[i], kn=ME>=0&&!off?S.kn[ME][i]:null, tg=T.includes(i), turn=S.step!=='roundend'&&S.phase==='play'&&S.turn===i;
     const st=off?`<span class="st ko" title="Tắt đèn">Tắt${nar?'':' đèn'}</span>`:S.safe[i]?`<span class="st sf" title="Được che">${nar?'Che':'Được che'}</span>`:'', tag=tg?'button':'div';
-    return `<${tag} class="dl-p${off?' off':''}${turn?' turn':''}${tg?' tg':''}${to===i?' sel':''}" ${tg?`data-to="${i}" aria-label="Chọn ${api.esc(p.name)}"`:''}><span class="h">${(p.bot&&api.botAv(i))||api.avatar(p.name,i)}<span class="nm"><b>${api.esc(p.name)}</b><span>${lamps(S.tok[i],S.goal)}${kn!=null?`<span class="st kn" title="Bạn biết lá này">${kn}${nar?'':' '+C[kn].n}</span>`:st}</span></span></span><span class="rw">${S.pl[i].length?mini(S.pl[i],w,max):'<em>chưa đánh lá nào</em>'}</span></${tag}>`; }
+    return `<${tag} class="dl-p${off?' off':''}${turn?' turn':''}${tg?' tg':''}${to===i?' sel':''}" ${tg?`data-to="${i}" aria-label="Chọn ${api.esc(p.name)}"`:''}><span class="h">${(p.bot&&api.botAv(i))||api.avatar(p.name,i)}<span class="nm"><b>${api.esc(p.name)}</b><span>${lamps(S.tok[i],S.goal)}${kn!=null?`<span class="st kn" title="Bạn biết lá này">${G.val(S,kn)}${nar?'':' '+C[kn].n}</span>`:st}</span></span></span><span class="rw">${S.pl[i].length?mini(S.pl[i],w,max):'<em>chưa đánh lá nào</em>'}</span></${tag}>`; }
 
   function dock(S,ME){ const my=S.phase==='play'&&S.turn===ME, h=S.hand[ME]||[];
     if(S.out[ME]) return '<div class="q">Bạn đã tắt đèn, chờ vòng sau nhé.</div>';
@@ -31,12 +32,12 @@ const DLUI=(()=>{
     if(!T.length){ const none=[1,2,3,7].includes(sel); return `<div class="q go">${C[sel].n}: ${none?'không chọn được ai':C[sel].a}</div><p class="tx">${none?'Mọi người còn lại đang được che, đánh lá này sẽ không có tác dụng.':C[sel].d}</p><div class="ro"><button class="dl-b pri" data-go="1">${sel===9?'Vẫn đánh (tắt đèn)':'Đánh'}</button></div>`; }
     if(to==null) return `<div class="q go">${C[sel].n}: chọn một người</div><p class="tx${T.length>2?' hd3':''}">${C[sel].d}</p><div class="ro who">${T.map(i=>`<button class="dl-b" data-to="${i}"><b>${i===ME?'Chính bạn':api.esc(S.seats[i].name)}</b></button>`).join('')}</div>`;
     const who=to===ME?'chính bạn':api.esc(S.seats[to].name);
-    if(sel===1){ const n=G.unseen(S,ME); return `<div class="q go one">${who} cầm lá nào?</div><div class="dl-gs">${C.map((x,c)=>c===1?'':`<button data-g="${c}" class="${n[c]?'':'z'}"><b>${c}</b><span>${x.n}</span></button>`).join('')}</div>`; }
+    if(sel===1){ const n=G.unseen(S,ME); return `<div class="q go one">${who} cầm lá nào?</div><div class="dl-gs">${C.map((x,c)=>c===1||!G.cnt(S)[c]?'':`<button data-g="${c}" class="${n[c]?'':'z'}"><b>${G.val(S,c)}</b><span>${x.n}</span></button>`).join('')}</div>`; }
     return `<div class="q go">${C[sel].n} → ${who}</div><p class="tx">${C[sel].d}</p><div class="ro"><button class="dl-b" data-un="1">Chọn lại</button><button class="dl-b pri" data-go="1">Đánh</button></div>`; }
 
   function result(S,ME){ const r=S.rs, over=S.phase==='over', N=i=>api.esc(S.seats[i].name);
-    return `<div class="dl-ov"><div class="bx"><h3>${over?S.winners.map(N).join(', ')+' thắng cả trận!':r.win.map(N).join(', ')+' được 1 đèn'}</h3><p class="sb">${r.why==='last'?'Người cuối cùng còn giữ đèn':'Hết chồng rút, lá lớn nhất thắng'}</p><div class="dl-rs">`
-      +S.seats.map((p,i)=>`<div class="${r.win.includes(i)?'w':''}">${r.hand[i]!=null?card(r.hand[i],36,'mn'):'<span class="no"></span>'}<span><b>${api.esc(p.name)}${i===ME?' (bạn)':''}</b><small>${r.hand[i]!=null?'Cầm '+C[r.hand[i]].n+' ('+r.hand[i]+')':'Đã tắt đèn'}${r.bonus===i?' · Đom Đóm +1':''}</small></span>${lamps(S.tok[i],S.goal)}</div>`).join('')+'</div>'
+    return `<div class="dl-ov"><div class="bx"><h3>${over?S.winners.map(N).join(', ')+' thắng cả trận!':r.win.map(N).join(', ')+' được 1 đèn'}</h3><p class="sb">${r.why==='last'?'Người cuối cùng còn giữ đèn':r.tie?'Cùng cầm lá lớn nhất, so tổng số các lá đã ra':'Hết chồng rút, lá lớn nhất thắng'}</p><div class="dl-rs">`
+      +S.seats.map((p,i)=>`<div class="${r.win.includes(i)?'w':''}">${r.hand[i]!=null?card(r.hand[i],36,'mn'):'<span class="no"></span>'}<span><b>${api.esc(p.name)}${i===ME?' (bạn)':''}</b><small>${r.hand[i]!=null?'Cầm '+C[r.hand[i]].n+' ('+G.val(S,r.hand[i])+')'+(r.tie&&r.tie.includes(i)?', tổng '+r.sum[i]:''):'Đã tắt đèn'}${r.bonus===i?' · Đom Đóm +1':''}</small></span>${lamps(S.tok[i],S.goal)}</div>`).join('')+'</div>'
       +(over?(api.mode()!=='client'&&ME>=0?'<button class="dl-b pri" data-again="1">Chơi trận mới</button>':'<div class="dl-w">Chờ chủ phòng mở trận mới</div>')
         :ME>=0&&!S.ready[ME]?'<button class="dl-b pri" data-next="1">Vòng tiếp theo</button>':`<div class="dl-w">Chờ ${S.seats.filter((p,i)=>!S.ready[i]).map(p=>api.esc(p.name)).join(', ')||'mọi người'}…</div>`)+'</div></div>'; }
   function secret(S,ME,p){ const N=i=>i===ME?'Bạn':api.esc(S.seats[i].name); let h='',b='';
@@ -45,7 +46,7 @@ const DLUI=(()=>{
     else { h='Đổi lá với '+N(p.to); b=`<div>${card(p.x,104)}Bạn đưa</div><div>${card(p.y,104)}Bạn nhận</div>`; }
     return `<div class="dl-ov"><div class="bx"><h3>${h}</h3><p class="sb">Chỉ mình bạn thấy</p><div class="two">${b}</div><button class="dl-b pri" data-ps="1">Đã rõ</button></div></div>`; }
 
-  function render(S,ME,a){ api=a;
+  function render(S,ME,a){ api=a; GS=S;
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="dl"></div>'; root=document.getElementById('dl'); root.addEventListener('click',click); document.body.classList.add('dlg'); }
     window.__GS=S; try{ document.body.classList.toggle('dl-nofx',typeof FXMODE!=='undefined'&&FXMODE==='off'); }catch(e){}
     const k=S.round+'/'+S.turn+'/'+S.step+'/'+(S.pl[S.turn]||[]).length; if(k!==tkey){ tkey=k; sel=to=keep=null; low=false; }
