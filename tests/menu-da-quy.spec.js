@@ -2,7 +2,9 @@
 const C = require('./lib/chung'), fs = require('fs'), path = require('path'); const { test, expect, cham, ngu } = C;
 const ANH = path.join(__dirname, 'bao-cao', 'anh-menu'); const anh = async (p, info, ten) => { fs.mkdirSync(ANH, { recursive: true }); await p.screenshot({ type: 'jpeg', quality: 62, path: path.join(ANH, info.project.name + '-' + ten + '.jpg') }).catch(() => {}); };
 const DS = '#dq-options button', chuMuc = p => p.locator(DS).evaluateAll(L => L.map(b => b.lastChild.textContent.trim()));
-const mo = async p => { if (await p.locator('#dq-options').isHidden()) await cham(p, '#dq-more'); await expect(p.locator('#dq-options')).toBeVisible(); };
+/* phòng để lâu không ai đi thì web hiện thanh "Đồng bộ lại" đè lên nút ba chấm: bấm nút của nó như người chơi rồi mới mở menu */
+const boThanh = async p => { const b = p.locator('#tb-stall button'); if (await b.count()) { await b.click({ timeout: 3000 }).catch(() => {}); await ngu(300); } };
+const mo = async p => { await boThanh(p); if (await p.locator('#dq-options').isHidden()) await cham(p, '#dq-more'); await expect(p.locator('#dq-options')).toBeVisible(); };
 const bam = async (p, chu) => { await mo(p); await cham(p, p.locator(DS).filter({ hasText: chu })); await expect(p.locator('#dq-options')).toBeHidden(); };
 /* vào bàn rồi còn màn tung xúc xắc chọn lượt phủ lên vài giây: đợi nó tự đóng như người chơi */
 const vaoBan = async p => { await expect(p.locator('body.ingame #dq .dqwrap')).toHaveCount(1, { timeout: 30_000 }); await ngu(1200); await expect(p.locator('#dice-ov')).toHaveCount(0, { timeout: 25_000 }); };
@@ -27,6 +29,7 @@ const LAM = {
   'Luật chơi': async p => { await bam(p, 'Luật chơi'); await expect(p.locator('#tb-rpage')).toBeVisible(); await expect(p.locator('#tb-rpage .dq-hoi')).toHaveCount(1); await cham(p, '#tb-rpage .dq-hoi button'); await expect(p.locator('.hp-w.show')).toBeVisible(); await expect(p.locator('#tb-rpage')).toBeHidden(); await ngu(300); await cham(p, '.hp-w [data-x]'); await expect(p.locator('.hp-w.show')).toHaveCount(0); await bam(p, 'Luật chơi'); await expect(p.locator('#tb-rpage .dq-hoi')).toHaveCount(1); await cham(p, '#tb-rpage .x'); await expect(p.locator('#tb-rpage')).toBeHidden(); }
 };
 const soat = async (p, info, cho, o = {}) => {
+  await p.bringToFront(); /* Firefox chỉ cho cửa sổ đang ở trước bật toàn màn hình */
   await C.donBang(p); await mo(p); await ngu(200); if (o.anhMenu) await anh(p, info, o.anhMenu); const co = await p.evaluate(() => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)), L = await chuMuc(p);
   expect(L, 'đúng các mục cần trong tình huống này').toEqual(co ? ['Toàn màn hình', ...cho] : cho);
   const tran = await p.locator('#dq-options').evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && e.scrollHeight <= e.clientHeight + 1; }); expect(tran, 'menu nằm gọn trong màn hình, không phải cuộn').toBe(true);
