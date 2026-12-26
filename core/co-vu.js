@@ -124,7 +124,7 @@
       sau=null; const r=cu.apply(this,arguments); try{ if(P.user&&P.prof) tinCuoi(o,truoc); }catch(e){ console.warn(e); } return r; }; }
 
   /* ---------- công tắc trong menu ba chấm ---------- */
-  function nut(){ const dd=$('#tb-dd'); if(!dd||$('#tb-cv')) return; const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-cv';
+  function nut(){ const dd=$('#tb-dd'); if(!dd||$('#tb-cv')) return; if(dd.classList.contains('open')) return void setTimeout(nut,400); const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-cv';
     const ve=()=>{ b.setAttribute('aria-pressed',bat()); b.title='Tin cổ vũ: '+(bat()?'bật':'tắt'); b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20h4"/></svg> Tin cổ vũ: ${bat()?'bật':'tắt'}`; };
     b.onclick=()=>{ try{ localStorage.setItem(KEY,bat()?'0':'1'); }catch(e){} if(!bat()){ hang=[]; cat(); } ve(); }; ve(); const s=$('#tb-sound'); if(s&&s.parentNode===dd) s.after(b); else dd.appendChild(b); }
   nut(); setTimeout(nut,1500);
