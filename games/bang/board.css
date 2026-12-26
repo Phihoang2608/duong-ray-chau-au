@@ -494,22 +494,6 @@ html body #tb-modal .tb-panel .tbtn{font-family:"Times New Roman",serif!importan
 html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a8,#e8b84e 55%,#c48b22)!important;
   color:#3a2208!important;border-color:#8a5a14!important}
 
-/* ---------- bàn 7 người trên điện thoại: thẻ hẹp nên xếp dọc cho đủ chỗ tên ---------- */
-@media (max-width:699px){
-  .bgtable[data-n="6"] .bgseats{--sh:118px}
-  .bgtable[data-n="6"] .seat{padding:4px 4px;align-items:center}
-  .bgtable[data-n="6"] .seat .sx{flex-direction:column;gap:1px;width:100%;text-align:center}
-  .bgtable[data-n="6"] .seat .pt{width:28px;height:28px}
-  .bgtable[data-n="6"] .seat .sn{width:100%}
-  .bgtable[data-n="6"] .seat .sn b{font-size:11.5px}
-  .bgtable[data-n="6"] .seat .sn small{font-size:9.5px}
-  .bgtable[data-n="6"] .seat .rb{position:absolute;top:3px;right:3px;width:17px;height:17px}
-  .bgtable[data-n="6"] .seat .sm{justify-content:center;gap:3px}
-  .bgtable[data-n="6"] .seat .ch{height:16px;font-size:10px;padding:0 4px}
-  .bgtable[data-n="6"] .seat .ch .bgic{width:11px;height:11px}
-  .bgtable[data-n="6"] .seat .bglife i{width:5px;height:10px}
-  .bgtable[data-n="6"] .seat .seq{justify-content:center;width:100%}
-}
 /* chữ hiệu ứng nhỏ lại cho vừa thẻ hẹp */
 @media (max-width:699px){.bgdodget{font-size:24px}.bgbangt{font-size:34px!important}}
 
@@ -650,21 +634,21 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
     .bgmain>.bgtable .bgctr .evchip{font-size:10px;line-height:1.1;padding:3px 5px}
     .bgmain>.bgtable .bgctr .evchip span{display:none}
     .bgmain>.bgtable .bgctr .piles{grid-template-columns:auto auto;gap:4px;padding:4px;border-width:4px;border-radius:12px;
-      --pw:clamp(18px,min((100cqh - 92px - var(--ev))/2.84,(100cqw - 48px)/2),44px)}
+      --pw:clamp(18px,min((100cqh - 100px - var(--ev))/2.84,(100cqw - 48px)/2),44px)}
     .bgmain>.bgtable .bgctr .pile.chk{grid-column:1/-1;justify-self:center}
     .bgmain>.bgtable .bgctr .pile{padding:2px;border-width:1.5px;gap:1px;min-width:calc(var(--pw) + 9px)}
-    .bgmain>.bgtable .bgctr small{font-size:9.5px;white-space:normal;line-height:1.05;max-width:calc(var(--pw) + 9px)}
+    .bgmain>.bgtable .bgctr small{font-size:9.5px;white-space:normal;line-height:1.15;padding-top:2px;max-width:calc(var(--pw) + 9px)}
   }
   @media (max-width:699px) and (max-height:820px) and (orientation:portrait){
     .bgmain>.bgtable[data-n="6"]>.bgctr{grid-row:2/4;margin-inline:calc((100% - 3*var(--sg))/4 + var(--sg))}
-    .bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 46px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
+    .bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 52px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
     .bgmain>.bgtable[data-n="6"]>.bgctr .pile.chk{grid-column:auto}
     .bgmain>.bgtable[data-n="6"]>.bgctr .pile{padding:2px;border-width:1.5px;gap:1px;min-width:calc(var(--pw) + 9px)}
-    .bgmain>.bgtable[data-n="6"]>.bgctr small{font-size:9.5px;white-space:normal;line-height:1.05;max-width:calc(var(--pw) + 9px)}
+    .bgmain>.bgtable[data-n="6"]>.bgctr small{font-size:9.5px;white-space:normal;line-height:1.15;padding-top:2px;max-width:calc(var(--pw) + 9px)}
   }
   /* giữa hai ghế còn rộng (bàn bốn ô một hàng, hoặc xem ván hết chiều ngang): ba chồng nằm một hàng */
   @media (max-height:450px) and (orientation:landscape){
-    .bgmain.watch>.bgtable>.bgctr .piles,.bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 46px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
+    .bgmain.watch>.bgtable>.bgctr .piles,.bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 52px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
     .bgmain.watch>.bgtable>.bgctr .pile.chk,.bgmain>.bgtable[data-n="6"]>.bgctr .pile.chk{grid-column:auto}
   }
 }
@@ -685,18 +669,41 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .play .bgbar:has(.bgbtn~.bgbtn) .bgbtn{font-size:12.5px;padding:5px 8px;min-height:36px}
   .play .bgbar .bgbtn .bgic{width:15px;height:15px}
 }
-@media (max-width:699px) and (max-height:700px) and (orientation:portrait){
-  .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
-  .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
-  .bgmain:has(.bgbtn~.bgbtn) .bghand{--hw:50px}
-}
-@media (max-width:699px) and (max-height:760px){
+@media (max-width:699px) and (max-height:760px) and (orientation:portrait){
   .bgme{gap:3px;padding:4px}
+  .bghand{--hw:62px}
   .bgme .mrow{padding:3px 6px}
   .bgme .pt{width:36px;height:36px}
   .slot{width:34px;height:34px}
   .slot .si{width:25px;height:25px}
-  .bghand{--hw:62px;padding:3px 5px}
+  .bghand{padding:3px 5px}
+}
+@media (max-width:699px) and (max-height:700px) and (orientation:portrait){
+  .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
+  .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
+  .bgmain{gap:4px;padding-top:4px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+  .bghand{--hw:58px}
+  .bgmain:has(.msg~.bgbtn) .bghand{--hw:50px}
+  .play .bgbar.disc{flex-wrap:wrap;gap:3px}
+  .play .bgbar.disc .msg{flex:1 1 100%;font-size:12px;line-height:1.2;padding:2px 6px}
+  /* lúc bỏ bài cuối lượt không cần nhìn trang bị của mình: nhường chỗ cho bài trên tay */
+  .bgmain:has(>.bgtable[data-n="6"]):has(.bgbar.disc) .slots{display:none}
+}
+/* xoay ngang: khu của mình gọn trong hai hàng, câu nhắc hiện trọn */
+@media (max-height:450px) and (orientation:landscape){
+  .bgme .mrow{padding:3px 6px;gap:6px}
+  .bgme .ml{flex-wrap:nowrap;gap:5px}
+  .bgme .bglife i{width:7px;height:14px}
+  .bgme .rng{padding:1px 6px}
+  .bgme .mr{width:54px}
+  .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
+  .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
+  .play .bgbar{gap:3px;padding:3px}
+  .play .bgbar:has(.msg){flex-wrap:wrap}
+  .play .bgbar:has(.msg) .logl{display:none}
+  .play .bgbar .msg{flex:1 1 100%;font-size:11.5px;line-height:1.2;padding:2px 6px}
+  .play .bgbar:has(.msg) .bgbtn{font-size:12px;padding:4px 8px;min-height:32px}
+  .play .bgbar .bgbtn .bgic{width:15px;height:15px}
 }
 
 /* --- máy tính --- */
