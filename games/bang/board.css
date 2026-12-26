@@ -514,7 +514,8 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 .seat .eqmore{box-sizing:border-box;min-width:24px;padding:2px 3px;text-align:center}
 .seat.sher .sn{padding:0}
 /* nhãn "Chọn" nằm đúng chỗ tên nhân vật, không đè lên máu và trang bị */
-.seat .sn .aim{position:static;transform:none;display:inline-flex;max-width:100%;margin:0;padding:0 7px;font-size:10.5px;line-height:12px;height:12px;vertical-align:top}
+.seat .sn .aim{position:static;transform:none;display:flex;width:fit-content;max-width:100%;box-sizing:border-box;margin:0;padding:0 7px;font-size:10.5px;line-height:11px;height:11px}
+.bgtable[data-n="6"] .seat .sn .aim{margin-inline:auto}
 .seat .sn .aim .bgic{width:10px;height:10px}
 
 /* chồng bài ở giữa: lấy đúng phần còn trống, thiếu chỗ thì lá bài nhỏ lại */
@@ -680,6 +681,7 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .slot{width:34px;height:34px}
   .slot .si{width:25px;height:25px}
   .bghand{padding:3px 5px}
+  .bghand .bgc.sel,.bghand .bgc.pk{transform:translateY(-1px)}
 }
 @media (max-width:699px) and (max-height:700px) and (orientation:portrait){
   .bgme .mr img,.bgme .mr svg{width:28px;height:28px}

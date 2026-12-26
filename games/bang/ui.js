@@ -505,7 +505,9 @@ const BGUI=(()=>{
       if(S.step==='resp'&&S.pend&&S.pend.who===ME){ cardTip(cd,id,''); return; }
       if(S.phase==='play'&&S.step==='play'&&S.turn===ME){ if(sel===id){ sel=null; hideTip(); rr(); return; }
         const okIds=playableIds(S,ME); if(!okIds.includes(id)){ cardTip(cd,id,whyNot(S,ME,id)); return; }
-        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`); cardTip(ne||cd,id,''); return; }
+        sel=id; mode=null; SND.pop(); rr(); const ne=root.querySelector(`.bghand [data-cid="${id}"]`);
+        /* lá cần chọn người: câu giải thích đã nằm trên thanh nút, không bật thêm bảng nhỏ vì nó che mất ô người chơi cần bấm */
+        if(needsTarget(P,id)) hideTip(); else cardTip(ne||cd,id,''); return; }
       cardTip(cd,id,''); return; }
     if(sel!=null&&!e.target.closest('.bghand,.bgbar,.op')){ sel=null; rr(); } }
   return {render,tickView};
