@@ -84,20 +84,18 @@ def saw(e):   # Xưởng cưa: không mái, bánh cưa thép khổng lồ giữa
     khuc(e,(X-.1,-.95,.86),.36,2.7,'x'); 
     for x in (X-1.0,X+.85): box(g,(x,-.95,.5),(.26,.8,.3),par=e)
     for x,z in ((1.02,.74),(1.78,.74),(1.40,1.38)): khuc(e,(x,-.55+random.uniform(-.05,.05),z),.385,1.9,'y',random.uniform(-.03,.03))
-def forge(e):   # Xưởng thợ: nhà đá thấp, mái nhọn quay đầu hồi ra trước, lò lửa đỏ rực giữa nhà, ống khói đá cao, đe và búa lớn phía trước
-    nen_da(e); g=go(GO2); w=da(KEM,.9,.06)
-    box(da(DA1,1.9),(-.32,.55,1.15),(3.2,2.1,1.75),par=e)
-    tam_giac(e,w,(-.32,-.46,2.0),3.1,2.25,.2)
-    for k in (-1,1): box(g,(-.32+k*.80,-.6,3.1),(.2,.14,2.75),(0,k*-.62,0),.03,e)
-    box(go(GO2,'x'),(-.32,-.6,2.05),(3.3,.16,.22),par=e); box(g,(-.32,-.6,3.0),(.18,.12,1.75),par=e)
-    ngoi(e,go(CAM,'y'),'y',(-.32,.5,2.0),3.95,2.35,2.5,5,6)
-    box(da(DA1,2.4),(1.62,.85,2.5),(1.0,1.0,4.5),bev=.08,par=e); box(da(DA2,2.4),(1.62,.85,4.8),(1.28,1.28,.34),bev=.07,par=e); box(den(),(1.62,.85,4.99),(.72,.72,.08),par=e)
-    # miệng lò
-    H=(math.pi/2,0,0); cyl(da(DA2,2.4),(-.32,-.56,1.2),.98,.98,.3,H,par=e,n=26); cyl(den(),(-.32,-.70,1.16),.76,.76,.08,H,par=e,n=26); cyl(mat('#ff4a00',.7,0,.9),(-.32,-.76,1.06),.62,.56,.06,H,par=e,n=22); cyl(mat('#ffb01c',.7,0,1.0),(-.32,-.81,.94),.36,.3,.06,H,par=e,n=18)
-    # đe, búa
-    khuc(e,(.72,-1.28,.62),.5,.62,'z'); box(sat(),(.72,-1.28,1.06),(.62,.44,.28),par=e); box(sat(),(.76,-1.28,1.42),(1.6,.58,.4),bev=.1,par=e); cyl(sat(),(-.28,-1.28,1.44),.21,.02,.62,(0,-math.pi/2,0),par=e)
-    box(go(GO3,'z'),(1.22,-1.33,2.0),(.14,.14,1.35),(0,.6,0),.02,e); box(thep(),(1.62,-1.33,2.56),(.44,.42,.84),(0,.6+math.pi/2,0),.06,e)
-    cyl(go(GO3),(-1.62,-1.15,.72),.36,.32,.8,par=e,n=16); cyl(mat('#3f87b8',.25,0),(-1.62,-1.15,1.1),.29,.29,.06,par=e,n=16)
+def forge(e):   # Xưởng thợ: một cái đe thép khổng lồ trên gốc cây thấp, búa lớn đang gõ xuống; không nhà, không mái
+    nen_da(e); D=mat('#565e6b',.42,.7); D2=mat('#b9c3ce',.34,.8)
+    cyl(go(GO2,'z'),(.3,.1,.62),1.5,1.42,.9,par=e,n=28,bev=.05); cyl(mat(CAM,.6),(.3,.1,.66),1.53,1.51,.24,par=e,n=32)
+    a=emp((.3,0,1.04),0,1.2,e)   # đe: chân, eo, thân, mặt sáng, mỏ nhọn chĩa sang trái
+    box(D,(0,0,.2),(2.5,1.5,.4),bev=.1,par=a); box(D,(0,0,.5),(1.8,1.15,.3),bev=.1,par=a); box(D,(0,0,.85),(1.15,.9,.6),bev=.1,par=a)
+    box(D,(.2,0,1.38),(2.5,1.25,.62),bev=.12,par=a); box(D2,(.24,0,1.72),(2.5,1.28,.15),bev=.05,par=a)
+    cyl(D,(-1.62,0,1.44),.5,.05,1.45,(0,-math.pi/2-.10,0),par=a,n=26,bev=.03)
+    box(mat('#ff6a12',.6,0,.9),(-.66,-.2,1.88),(.85,.32,.18),bev=.04,par=a)   # thỏi sắt nung đỏ
+    b=emp((.36,-.1,2.62),0,1.12,a); b.rotation_euler=(.12,-.5,0)   # búa lớn, cán chĩa sang phải lên trên
+    cyl(go(GO3,'x'),(1.45,0,0),.2,.18,2.4,(0,math.pi/2,0),par=b,n=16); cyl(mat(CAM,.6),(2.3,0,0),.25,.25,.62,(0,math.pi/2,0),par=b,n=16)
+    box(sat(),(0,0,0),(.82,.86,.8),bev=.09,par=b); cyl(D2,(0,0,-.5),.52,.47,.34,par=b,n=26,bev=.06); cyl(D2,(0,0,.5),.47,.52,.34,par=b,n=26,bev=.06)
+    for z in (-.34,.34): cyl(vang(),(0,0,z),.5,.5,.09,par=b,n=26)
 def leu_tron(e,c,r,cao,hv,m1,m2,n=10,cua=True):   # lều tròn: vách + mái chóp sọc hai màu
     x0,y0,z0=c; r2=r*1.14
     for i in range(n):
