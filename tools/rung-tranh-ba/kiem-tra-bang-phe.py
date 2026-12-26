@@ -76,10 +76,8 @@ def run(page):
     q = page.locator
     q('#chip_bird .nut').tap()
     assert q('#tinh.on').count() == 1 and q('#fpn.on').count() == 0
-    assert q('#tinh .ld.cu').get_attribute('data-gt') == 'sl:move:9'
-    q('#tinh .nhieu').tap()
-    assert q('#tinh .gn li').count() == 12
-    page.keyboard.press('Escape')
+    assert q('#tinh .lx.cu').get_attribute('data-gt') == 'sl:move:9'
+    assert q('#tinh .cotl.cu button.lx').count() == 12          # đủ mọi lá đã đặt, không gom thành +10
     q('#tinh [data-gt=hl]').tap()
     assert 'mất 1 điểm' in q('#tinh .gn').inner_text()
     q('#tinh .gx').tap()
