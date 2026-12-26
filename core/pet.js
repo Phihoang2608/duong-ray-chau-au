@@ -252,7 +252,7 @@
   const TRANG = {
     ngay(b) { b.innerHTML = '<p class="pet-sub">Làm mới lúc 0 giờ. Ván bỏ dở không tính.</p>' + dsNV(nv('d')); bam(b, 'nh', id => { nhanNV(id); veBang(); }); },
     tuan(b) { const w = nv('wb'); b.innerHTML = '<p class="pet-sub">Làm mới vào thứ Hai.</p>' + dsNV(nv('w')) + (w.ready && !w.got ? `<div class="pet-ds"><div class="i"><b>Trọn bộ tuần</b><small>Thưởng thêm ${EXP.veTronTuan} vé quay</small></div><button type="button" class="pet-b" data-nh="wb">Nhận</button></div>` : ''); bam(b, 'nh', id => { nhanNV(id); veBang(); }); },
-    async goiy(b) { const L = await dsGame(); if (!b.isConnected) return; const n = +(ls.get('pbg-pet-ng') || 2), th = lay(cd(), 'lk', '').split(',').filter(Boolean), K = [['chienthuat', 'Chiến thuật'], ['baitay', 'Bài tây'], ['danhbai', 'Bài chức năng'], ['dangian', 'Dân gian']];
+    async goiy(b) { const L = await dsGame(); if (!b.isConnected) return; const n = +(ls.get('pbg-pet-ng') || 2), th = lay(cd(), 'lk', '').split(',').filter(Boolean), K = [['chienthuat', 'Chiến thuật'], ['suyluan', 'Suy luận'], ['dongdoi', 'Đồng đội'], ['baitay', 'Bài tây'], ['danhbai', 'Bài chức năng'], ['dangian', 'Dân gian']];
       b.innerHTML = `<div class="pet-h">Mấy người chơi?</div><div class="pet-ch">${[[1, 'Một mình'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6 trở lên']].map(x => `<button type="button" class="pet-b p2" data-ng="${x[0]}" aria-pressed="${n === x[0]}">${x[1]}</button>`).join('')}</div>
         <div class="pet-h">Bạn thích kiểu nào?</div><div class="pet-ch">${K.map(x => `<button type="button" class="pet-b p2" data-th="${x[0]}" aria-pressed="${th.includes(x[0])}">${x[1]}</button>`).join('')}</div>` +
         goiY(L, n, th).map(g => dongGame(g, g.ly, 'index.html', 'Chơi')).join('');
