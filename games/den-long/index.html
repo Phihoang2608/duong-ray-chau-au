@@ -37,7 +37,7 @@
 <meta name="apple-mobile-web-app-title" content="Đêm Hội Đèn Lồng">
 <link rel="manifest" href="../../manifest.json">
 
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Đêm Hội Đèn Lồng – game bài suy luận online</h1>
@@ -51,10 +51,11 @@
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/table.js?v=20261224room"></script>
-<script src="game.js?v=1"></script>
-<script src="ui.js?v=4"></script>
+<script src="game.js?v=2"></script>
+<script src="ban.js?v=2"></script>
+<script src="ui.js?v=5"></script>
 <script>
-Table.init({ rulesUrl:'luat.html', id:'den-long', prefix:'dl', title:'Đêm Hội Đèn Lồng', tagline:'Giữ kín một lá, đoán lá người khác. Ai giữ đèn sáng đến cuối thì thắng vòng!',
+Table.init(DLBAN.noi({ rulesUrl:'luat.html', id:'den-long', prefix:'dl', title:'Đêm Hội Đèn Lồng', tagline:'Giữ kín một lá, đoán lá người khác. Ai giữ đèn sáng đến cuối thì thắng vòng!',
   minPlayers:2, maxPlayers:6, botOptions:[1,2,3,4,5], defaultBots:3, turnLimit:45, botDelay:1900, difficulty:true,
   newGame:DL.newGame, apply:DL.apply, tick:DL.tick, whoActs:DL.whoActs, botAction:DL.botAction, timeoutAction:DL.timeoutAction,
   render:DLUI.render, tickView:DLUI.tickView,
@@ -62,7 +63,8 @@ Table.init({ rulesUrl:'luat.html', id:'den-long', prefix:'dl', title:'Đêm Hộ
   rules:`<p><b>Mục tiêu:</b> gom đủ đèn trước: 2 người 6 đèn, 3 người 5, 4 người 4, 5–6 người 3.</p>
   <p><b>Lượt chơi:</b> bạn luôn giữ kín 1 lá. Tới lượt thì rút 1 lá, đánh 1 trong 2 lá và làm theo tác dụng.</p>
   <p><b>Hết vòng:</b> còn một người giữ được đèn thì người đó thắng vòng. Hết chồng rút thì ai cầm lá lớn nhất thắng, bằng nhau thì cùng thắng.</p>
-  ${DL.C.map((x,c)=>`<p><b>${c} · ${x.n}</b> (${DL.CNT[c]} lá): ${x.d}</p>`).join('')}` });
+  ${DL.C.map((x,c)=>`<p><b>${c} · ${x.n}</b> (${DL.CNT[c]} lá): ${x.d}</p>`).join('')}
+  <p><b>Bản gốc 2012:</b> 16 lá, 2–4 người. Không có Đom Đóm và Cáo Đỏ, chỉ có 5 Cú Mèo; Cò Trắng, Công Lam, Thỏ Ngọc mang số 6, 7, 8. Cần 7 đèn (2 người), 5 đèn (3 người), 4 đèn (4 người). Hết chồng rút mà bằng nhau thì ai có tổng số các lá đã ra lớn hơn thắng.</p>` }));
 </script>
 </body>
 </html>
