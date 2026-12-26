@@ -21,6 +21,16 @@ test('chưa đăng nhập: vẫn xem được trang chủ, không lỗi', async 
   await prep(context, { broker: new Broker(), ls: { __mu: '' } }); const e = watch(page); await page.goto('/'); await page.waitForTimeout(3000);
   expect(await page.evaluate(() => !!(window.PBG && PBG.user))).toBe(false); await expect(page.locator('body')).toContainText('Thương Nhân Đá Quý'); expect(e).toEqual([]);
 });
+/* 26/12/2026: nhạc nền tải dần làm Firefox mở game sau quay mãi (bài 01 vào ra 30 lần trong tests/ hỏng từ V548) */
+test('nhạc trang chủ: chạm mở game thì không tải nhạc; ở lại mới tải và phát; rời trang thì nhả; tắt thì im', async ({ game, page }) => {
+  const tai = []; page.on('request', r => /music\/home-/.test(r.url()) && tai.push(r.resourceType())); await page.addInitScript(() => { const A = window.Audio; window.__nhac = []; window.Audio = function (...a) { const x = new A(...a); window.__nhac.push(x); return x; }; });
+  const vao = async () => { await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); }, cham = () => page.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.__a = window.__nhac.find(x => (x.getAttribute('src') || '').startsWith('data:audio/wav')); }), src = () => page.evaluate(() => (window.__a && window.__a.getAttribute('src') || '').slice(0, 5));
+  /* bấm mở game mà mạng chậm: trang chủ còn sống thêm vài giây, vẫn không được tải nhạc */ await vao(); await page.route('**/games/da-quy/', async r => { await new Promise(k => setTimeout(k, 3500)); await r.continue().catch(() => {}); }); await page.locator('.g-card[data-gid="da-quy"] .g-cover').first().click({ noWaitAfter: true }); await page.waitForTimeout(2600); expect(tai, 'đang mở game').toEqual([]); await page.waitForURL(/games\/da-quy/, { timeout: 15000 }); await page.unroute('**/games/da-quy/');
+  await vao(); await cham(); await expect.poll(src, { timeout: 8000 }).toBe('blob:'); expect(tai, 'tải trọn file, không để thẻ audio tải dần').toEqual(['fetch']);
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))); expect(await src(), 'đã nhả nhạc').toBe('');
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await expect.poll(src, { timeout: 8000 }).toBe('blob:');
+  await page.evaluate(() => { localStorage.setItem('pbg-home-bgm', '0'); dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); await page.waitForTimeout(1800); expect(await src(), 'đã tắt thì không tự phát lại').toBe(''); expect(game.errors).toEqual([]);
+});
 test('trang Tôi mở ra và quay về trang chủ được', async ({ game, page }) => {
   await page.goto('/'); await page.waitForFunction(() => window.PBG && PBG.user); await dismiss(page); await page.waitForTimeout(800);
   await page.evaluate(() => { location.hash = '#me'; }); await expect(page.locator('#mePage')).toBeVisible(); await page.goBack(); await expect(page.locator('#gSearch')).toBeVisible(); expect(game.errors).toEqual([]);
@@ -47,7 +57,7 @@ test('đưa bản mới lên: người chơi không bị lẫn file cũ với fi
     const U = `http://localhost:${srv.address().port}`, ctx = await browser.newContext({ serviceWorkers: 'allow' }); let page = await ctx.newPage(); const go = u => page.goto(U + u, { waitUntil: 'domcontentloaded' });
     const loadGame = async () => { await go('/games/da-quy/'); await page.waitForFunction(() => typeof DQUI !== 'undefined' && window.PBG); return page.evaluate(() => (window.__new || []).slice().sort()); };
     await go('/'); await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20000 }); expect(await loadGame()).toEqual([]); await page.waitForTimeout(1500);
-    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)))), { timeout: 30000 }).toEqual(['pbg-v' + (V + 1)]);
+    ver = 1; await go('/'); await page.waitForTimeout(5000); await page.close(); page = await ctx.newPage(); await go('/'); /* người chơi đóng app rồi mở lại */ await expect.poll(() => page.evaluate(() => caches.keys().then(k => k.filter(x => /^pbg-v/.test(x)).sort())), { timeout: 30000, message: 'có kho bản mới, và chỉ giữ một kho bản trước làm dự phòng' }).toEqual(['pbg-v' + V, 'pbg-v' + (V + 1)]);
     expect(await loadGame(), 'phải nhận ĐỦ mọi file bản mới').toEqual([...FILES].sort()); await page.waitForTimeout(1500);
     await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); expect(await loadGame(), 'mất mạng: vẫn mở được bằng bản đã lưu').toEqual([...FILES].sort());
   } finally { await browser.close(); srv.closeAllConnections?.(); srv.close(); }

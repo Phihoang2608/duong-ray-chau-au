@@ -274,7 +274,8 @@
     const prev=srvXu, uid0=P.user.uid, d0=cl(Object.assign({},d,{xt:undefined})); srvXu=d.xu;
     const cu=base, gui=cu?phanDoi(d,cu,xuGoc):d;
     if(Object.keys(gui).length){ const w=P.db.collection('users').doc(P.user.uid).set({prog:gui},{merge:true}); if(cu) base=cl(d0); dangGhi++;   // tính là đã gửi ngay lúc này, để lượt lưu kế tiếp không cộng trùng
-      w.then(()=>{ xuTry=0; if(P.user&&P.user.uid===uid0){ if(!base) base=cl(d0); if(rdPv()!==pv) choSync=true; mark(); } ghiXong(); }).catch(e=>{ srvXu=prev; if(cu&&P.user&&P.user.uid===uid0) traLai(cu,d0); ghiXong(); if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,XT_MS+500); } }); }
+      w.then(()=>{ xuTry=0; if(gui.xt!==undefined) try{ localStorage.setItem('pbg-xt:'+uid0,String(Date.now())); }catch(_){}   // đếm từ lúc máy chủ NHẬN: mạng chậm không làm lần sau bị từ chối
+        if(P.user&&P.user.uid===uid0){ if(!base) base=cl(d0); if(rdPv()!==pv) choSync=true; mark(); } ghiXong(); }).catch(e=>{ srvXu=prev; if(cu&&P.user&&P.user.uid===uid0) traLai(cu,d0); ghiXong(); if(e&&/permission/i.test(e.code||e.message||'')&&xuTry<3){ xuTry++; try{ localStorage.setItem('pbg-xt:'+P.user.uid,String(Date.now())); }catch(_){} clearTimeout(xuTm); xuTm=setTimeout(save,xuTry===1?300:XT_MS+500); } }); }   // bị từ chối vì xu thì gửi lại ngay phần còn lại (EXP, nhiệm vụ…), xu đợi đủ giờ
     if(more){ clearTimeout(xuTm); xuTm=setTimeout(save,more+500); } }catch(e){} }
   function owns(a){ const g=G(); if(!a) return false; if(a.how==='free') return true; if(a.how.startsWith('tier:')) return rtier(g).uk>=+a.how.slice(5); return g.own.indexOf(a.k)>=0; }
   function ownsF(F){ const g=G(); if(F.how==='free') return true; if(F.how.startsWith('tier:')) return rtier(g).uk>=+F.how.slice(5); return g.own.indexOf('fr:'+F.k)>=0; }

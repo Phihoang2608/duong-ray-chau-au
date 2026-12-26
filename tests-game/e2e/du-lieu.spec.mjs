@@ -10,7 +10,9 @@ const kho = ho => { const D = window.__kho = { u: ho, thieu: 0, ghi: [] }, cl = 
   const chup = o => ({ exists: !!o, data: () => o && cl(o) }), col = n => ({ doc: id => doc(n, id), orderBy: () => col(n), limit: () => col(n), where: () => col(n), get: async () => ({ docs: [], forEach() { }, size: 0 }), onSnapshot: () => () => { } });
   const doc = (n, id) => { const toi = n === 'users' && id === 'u_phi', d = { id, parent: null, collection: () => col('x'), onSnapshot: () => () => { },
     get: async () => { if (!toi) return chup(null); const o = cl(D.u); if (D.thieu > 0) { D.thieu--; o.prog = { tt: 1 }; } return chup(o); },
-    set: async o => { if (toi) { D.ghi.push(cl(o)); gop(D.u, o); } } }; d.parent = col(n); return d; };
+    set: async o => { if (!toi) return; /* luật thật trên máy chủ: hai lần cộng xu phải cách nhau 10 giây, không thì từ chối CẢ GÓI */
+      const v = o.prog && o.prog.xu, tang = isO(v) ? v.__i > 0 : typeof v === 'number' && v > (D.u.prog.xu || 0); if (tang && D.luat) { if (Date.now() - (D.xt || 0) < 10000) { D.tuChoi = (D.tuChoi || 0) + 1; throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }); } D.xt = Date.now(); }
+      D.ghi.push(cl(o)); gop(D.u, o); } }; d.parent = col(n); return d; };
   const db = { collection: col, doc: () => doc('x', 'y'), runTransaction: async f => f({ get: r => r.get(), set: (r, o) => { r.set(o); } }) }, fs = () => db;
   Object.defineProperty(fs, 'FieldValue', { get: () => ({ serverTimestamp: () => 0, increment: n => ({ __i: n }), arrayUnion: () => 0 }), set() { } });
   let that; Object.defineProperty(window, 'firebase', { configurable: true, get: () => that, set(v) { v.firestore = fs; that = v; } }); };
@@ -31,4 +33,11 @@ test('đồng bộ bình thường: vẫn nhận phần máy khác vừa có và
   expect(await page.evaluate(() => PBG.prog.G().own)).toContain('cb:moi'); const x = await page.evaluate(() => window.__kho.u.prog.xp);
   await page.evaluate(() => { const g = PBG.prog.G(); g.own.push('tb:xanh'); g.xp += 7; PBG.prog.save(); }); await page.waitForTimeout(800);
   const [own, xp] = await page.evaluate(() => [window.__kho.u.prog.own, window.__kho.u.prog.xp]); expect(own).toEqual(expect.arrayContaining(['fr:lua', 'skin:go', 'cb:moi', 'tb:xanh'])); expect(new Set(own).size, 'không trùng').toBe(own.length); expect(xp).toBe(x + 7);
+});
+/* 26/12/2026 (GitHub, Firefox và iPhone, bài 13 hai tab): rank đã lưu mà EXP chưa. Mạng chậm nên giờ máy chủ nhận xu trễ hơn giờ máy này ghi; lần cộng xu kế tiếp bị từ chối và EXP đi chung gói bị giữ hơn 12 giây. */
+test('máy chủ từ chối cộng xu vì quá sát lần trước: EXP vẫn lưu ngay, xu lưu sau, không cộng hai lần', async ({ game, page }) => {
+  await vao(page); await page.evaluate(() => { const D = window.__kho; D.luat = true; D.xt = Date.now(); localStorage.setItem('pbg-xt:u_phi', String(Date.now() - 13000)); });
+  const t = await page.evaluate(() => { const g = PBG.prog.G(), r = [g.xp + 60, g.xu + 20]; g.xp += 60; g.xu += 20; PBG.prog.save(); return r; });
+  await expect.poll(() => page.evaluate(() => window.__kho.u.prog.xp), { timeout: 3000, message: 'EXP lên máy chủ ngay' }).toBe(t[0]); expect(await page.evaluate(() => window.__kho.tuChoi), 'đúng tình huống bị từ chối').toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__kho.u.prog.xu), { timeout: 30000, message: 'xu lên sau' }).toBe(t[1]); await page.waitForTimeout(1500); expect(await page.evaluate(() => [window.__kho.u.prog.xp, window.__kho.u.prog.xu])).toEqual(t);
 });
