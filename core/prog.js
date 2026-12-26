@@ -564,6 +564,7 @@
   .sp-prev.t-cb{background:linear-gradient(160deg,#2F3A57,#1C2338)}
   .sp-prev.t-tb{background:linear-gradient(160deg,#EAF4EE,#D6E9DD)}
   .sp-prev.t-sp{background:linear-gradient(160deg,#FFF5E5,#FFE6C7)}
+  .sp-prev.t-pet{background:radial-gradient(circle at 50% 40%,#FFFFFF,#DCEBF8 80%)}.sp-prev .ptp{width:116px;height:116px;object-fit:contain}
   .sp-prev.t-it{background:linear-gradient(160deg,#E7F3FF,#CFE6FF)}
   .sp-prev .av{width:112px;height:112px;border-radius:50%;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.12);background:#f3ead6}
   .sp-prev.lk .av,.sp-prev.lk .pj-fw{filter:grayscale(.7);opacity:.8}
@@ -599,7 +600,7 @@
   .sp-dlg .acts .pj-ok{margin:0}
   .sp-dlg .acts .no{background:#EEF1F7!important;color:#1D2540!important;box-shadow:0 4px 0 #D3D8E3!important}
   .sp-dlg .note{font-size:13.5px;color:#46516B;margin:-4px 0 12px}
-  @media(max-width:860px){.sp-head{padding:16px}.sp-head h1{font-size:24px}.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-prev{height:124px}.sp-prev .av{width:92px;height:92px}.sp-nm{font-size:14px}.sp-price{font-size:15px}.sp-buy{display:none}}
+  @media(max-width:860px){.sp-head{padding:16px}.sp-head h1{font-size:24px}.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-prev{height:124px}.sp-prev .av{width:92px;height:92px}.sp-prev .ptp{width:98px;height:98px}.sp-nm{font-size:14px}.sp-price{font-size:15px}.sp-buy{display:none}}
   @media(prefers-reduced-motion:reduce){.sp-card{transition:none}.sp-card:hover{transform:none}}
   `;
   function spItems(){ const g=G(), cur=(P.prof||{}).avatar, cf=curFrame(); const L=[];
@@ -617,43 +618,48 @@
       buy:()=>{ g.own.push('sp:'+p.k); save(); }}); });
     L.push({t:'it',k:'frz',n:'Băng giữ chuỗi ('+(g.frz||0)+'/2)',grp:'Vật phẩm',price:200,own:false,use:false,max:(g.frz||0)>=2,prev:'<span class="big">🧊</span>',note:'Lỡ 1 ngày không chơi, chuỗi ngày vẫn được giữ (tự dùng).',
       buy:()=>{ g.frz=(g.frz||0)+1; save(); refresh(); }});
+    petDo().forEach(x=>L.push({...x,prev:`<img class="ptp" src="${esc(x.img)}" alt="" loading="lazy" decoding="async">`}));
     return L; }
-  const SPT={av:'Ảnh đại diện',fr:'Khung viền',cb:'Lưng bài',tb:'Màu bàn',sp:'Nhãn dán',it:'Vật phẩm'};
+  const petDo=()=>{ try{ return P.pet&&P.pet.shop?P.pet.shop():[]; }catch(e){ return []; } };   // đồ Pet do core/pet.js giữ
+  const SPT={av:'Ảnh đại diện',fr:'Khung viền',cb:'Lưng bài',tb:'Màu bàn',sp:'Nhãn dán',pet:'Đồ Pet',it:'Vật phẩm'};
   function spCard(it,i){ const st=it.use?'<span class="sp-st on">Đang dùng</span>':it.own?`<span class="sp-st ok">${it.t==='sp'?'Đã có':'Đã có · Dùng'}</span>`:it.max?'<span class="sp-st lk">Đã đủ 2/2</span>':it.price?`<span class="sp-price">${IC('i-coin',20)}${it.price}</span><span class="sp-buy">Mua</span>`:`<span class="sp-st lk">🔒 ${esc(it.lock||'')}</span>`;
     return `<button class="sp-card ${it.use?'on':''}" data-spi="${i}" aria-label="${esc(it.n)}"><span class="sp-prev t-${it.t} ${!it.own&&!it.price?'lk':''}">${it.prev}</span><span class="sp-nm">${esc(it.n)}</span><span class="sp-foot">${st}</span></button>`; }
   function spDlg(it,host){ const g=G(), can=it.price&&!it.own&&!it.max, left=g.xu-(it.price||0);
     const st=it.use?'<span class="sp-st on st">Đang dùng</span>':it.own?'<span class="sp-st ok st">Đã sở hữu</span>':it.price?'<span class="sp-st lk st">Chưa sở hữu</span>':`<span class="sp-st lk st">🔒 ${esc(it.lock||'')}</span>`;
     let body='', acts='';
     if(can){ body=`<div class="bill"><div><span>Giá</span><b>${it.price} xu</b></div><div><span>Bạn đang có</span><span>${g.xu} xu</span></div><div class="t"><span>Còn lại sau khi mua</span><span class="${left<0?'neg':''}">${left} xu</span></div></div>`+(left<0?`<div class="warn">Bạn còn thiếu ${-left} xu. Chơi game và nhận quà hằng ngày để có thêm xu nhé!</div>`:'');
-      acts=`<button class="pj-ok" data-y ${left<0?'disabled':''}>${it.t==='sp'||it.t==='it'?'Mua ngay':'Mua & dùng ngay'}</button><button class="pj-ok no" data-n>Thôi</button>`; }
+      acts=`<button class="pj-ok" data-y ${left<0?'disabled':''}>${it.t==='sp'||it.t==='it'||it.an?'Mua ngay':'Mua & dùng ngay'}</button><button class="pj-ok no" data-n>Thôi</button>`; }
     else if(it.own&&!it.use&&it.useIt) acts=`<button class="pj-ok" data-u>Dùng ngay</button><button class="pj-ok no" data-n>Đóng</button>`;
     else acts=`<button class="pj-ok no" data-n>Đóng</button>`;
     const b=open(`<div class="sp-dlg"><div class="sp-prev t-${it.t}">${it.prev}</div><h3>${esc(it.n)}</h3><div style="font-size:13.5px;color:#46516B">${SPT[it.t]||''}</div>${st}${it.note?`<div class="note">${esc(it.note)}</div>`:''}${it.max?'<div class="note">Bạn đã có tối đa 2 băng giữ chuỗi.</div>':''}${body}<div class="acts">${acts}</div></div>`);
     const n=b.querySelector('[data-n]'); if(n) n.onclick=close;
     const u=b.querySelector('[data-u]'); if(u) u.onclick=()=>{ close(); it.useIt(); avOpen(); P.toast&&P.toast('Đã dùng: '+esc(it.n)); };
-    const y=b.querySelector('[data-y]'); if(y) y.onclick=()=>{ const g2=G(); if(g2.xu<it.price) return; wallet(-it.price,'Mua: '+it.n); save(); close(); it.buy(); refresh(); avOpen(); P.toast&&P.toast('Đã mua thành công: '+esc(it.n)); };
+    const y=b.querySelector('[data-y]'); if(y) y.onclick=()=>{ const g2=G(); if(g2.xu<it.price) return; if(it.daCo&&it.daCo()){ close(); avOpen(); P.toast&&P.toast('Bạn đã có món này rồi'); return; } wallet(-it.price,'Mua: '+it.n); save(); close(); it.buy(); refresh(); avOpen(); P.toast&&P.toast('Đã mua thành công: '+esc(it.n)); };
     const f=b.querySelector('[data-y],[data-u],[data-n]'); if(f) f.focus({preventScroll:true}); }
   function avPage(host){ if(ov.classList.contains('open')) close();
     if(!document.getElementById('sp-css')){ const s=document.createElement('style'); s.id='sp-css'; s.textContent=SPCSS; document.head.appendChild(s); }
     const g=G(), L=spItems(); if(AVTAB==='sh') AVTAB='all';
     const forSale=L.filter(it=>it.price);
-    const cnt={all:forSale.length,av:L.filter(x=>x.t==='av').length,fr:L.filter(x=>x.t==='fr').length,cb:L.filter(x=>x.t==='cb').length,tb:L.filter(x=>x.t==='tb').length,sp:L.filter(x=>x.t==='sp').length};
-    const tabs=[['all','Tất cả'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']];
+    const cnt={all:forSale.length,av:L.filter(x=>x.t==='av').length,fr:L.filter(x=>x.t==='fr').length,cb:L.filter(x=>x.t==='cb').length,tb:L.filter(x=>x.t==='tb').length,sp:L.filter(x=>x.t==='sp').length,pet:L.filter(x=>x.t==='pet').length};
+    const tabs=[['all','Tất cả'],['pet','Đồ Pet'],['av','Ảnh đại diện'],['fr','Khung viền'],['cb','Lưng bài'],['tb','Màu bàn'],['sp','Nhãn dán'],['vi','Ví xu']];
     const grid=list=>`<div class="sp-grid">${list.map(it=>spCard(it,L.indexOf(it))).join('')}</div>`;
     const sec=(t,list,sub)=>list.length?`<div class="sp-sec"><h2>${t}</h2><span>${sub||list.length+' món'}</span></div>${grid(list)}`:'';
     let body='';
-    if(AVTAB==='all'){ body=`<p class="sp-note">Bấm vào món đồ để xem trước và mua. Mua xong dùng được ngay.</p>`+['av','fr','cb','tb','sp','it'].map(t=>{ const l=forSale.filter(x=>x.t===t); const nOwn=l.filter(x=>x.own).length; return sec(SPT[t],l,l.length+' món'+(nOwn?' · đã có '+nOwn:'')); }).join(''); }
+    if(AVTAB==='all'){ body=`<p class="sp-note">Bấm vào món đồ để xem trước và mua. Mua xong dùng được ngay.</p>`+['pet','av','fr','cb','tb','sp','it'].map(t=>{ const l=forSale.filter(x=>x.t===t); const nOwn=l.filter(x=>x.own).length; return sec(SPT[t],l,l.length+' món'+(nOwn?' · đã có '+nOwn:'')); }).join(''); }
     else if(AVTAB==='vi') body=skinBody('vi');
+    else if(AVTAB==='pet'&&!cnt.pet) body='<div class="sp-empty">Bạn chưa có Pet. Chọn một con để nuôi rồi quay lại mua đồ nhé!<br><button class="pj-ok" data-sppet style="margin-top:14px">Chọn Pet</button></div>';
     else { const l=L.filter(x=>x.t===AVTAB); const grps=[...new Set(l.map(x=>x.grp))];
-      body=`<p class="sp-note">${AVTAB==='fr'?'Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!':AVTAB==='av'?'Ảnh đại diện hiện ở trang cá nhân, phòng chơi và bảng xếp hạng.':(l[0]&&l[0].note)||''}</p>`+grps.map(gp=>sec(gp,l.filter(x=>x.grp===gp))).join(''); }
+      body=`<p class="sp-note">${AVTAB==='fr'?'Khung mặc định đổi theo rank. Chọn khung khác để khoe với bạn bè!':AVTAB==='pet'?'Đồ hợp với '+esc(P.pet.ten())+', mua xong mặc luôn. Đồ mặc chỉ để trang trí.':AVTAB==='av'?'Ảnh đại diện hiện ở trang cá nhân, phòng chơi và bảng xếp hạng.':(l[0]&&l[0].note)||''}</p>`+grps.map(gp=>sec(gp,l.filter(x=>x.grp===gp))).join(''); }
     host.innerHTML=`<div class="sp-page"><nav class="sp-crumb" aria-label="Đường dẫn"><button data-sp-back>← Trang chủ</button><span>/</span><b>Shop vật phẩm</b></nav>
-      <header class="sp-head"><div><h1>Shop vật phẩm</h1><p>Dùng xu mua ảnh đại diện, khung viền, lưng bài, màu bàn và nhãn dán.</p></div><div class="sp-bal">${IC('i-coin',40)}<div><small>Bạn có</small><b>${g.xu}</b> <span style="font-weight:700">xu</span></div></div></header>
+      <header class="sp-head"><div><h1>Shop vật phẩm</h1><p>Dùng xu mua đồ cho Pet, ảnh đại diện, khung viền, lưng bài, màu bàn và nhãn dán.</p></div><div class="sp-bal">${IC('i-coin',40)}<div><small>Bạn có</small><b>${g.xu}</b> <span style="font-weight:700">xu</span></div></div></header>
       <div class="sp-tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${AVTAB===k}" data-tab="${k}" class="${AVTAB===k?'on':''}">${n}${cnt[k]!=null?`<i>${cnt[k]}</i>`:''}</button>`).join('')}</div>
       <div class="sp-body">${body||'<div class="sp-empty">Chưa có món nào ở mục này.</div>'}</div></div>`;
     const tb=host.querySelector('.sp-tabs'), on=tb.querySelector('.on'); if(on&&on.scrollIntoView) tb.scrollLeft=Math.max(0,on.offsetLeft-40);
     host.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{ AVTAB=t.dataset.tab; avPage(host); });
     host.querySelectorAll('[data-spi]').forEach(c=>c.onclick=()=>spDlg(L[+c.dataset.spi],host));
+    const cp=host.querySelector('[data-sppet]'); if(cp) cp.onclick=()=>{ if(P.pet) P.pet.open(); };
     const bk=host.querySelector('[data-sp-back]'); if(bk) bk.onclick=()=>{ if(window.shopClose) shopClose(); else history.back(); }; }
+  function shopLai(){ const h=spHost(); if(h&&!ov.classList.contains('open')) avPage(h); }   // Pet nạp xong hoặc vừa chọn Pet: vẽ lại Shop
   function spHost(){ return document.body&&document.body.classList.contains('shop-mode')?document.getElementById('shopView'):null; }
   function buy(price,name,done){ const g=G(); if(g.xu<price){ P.toast&&P.toast('Chưa đủ xu: cần '+price+', bạn có '+g.xu+'. Chơi game và nhận quà hằng ngày để có thêm xu nhé!'); return; }
     const b=open(`<div class="pj-up"><img src="${ROOT}brand/ic/i-coin.webp" style="width:80px;height:80px" alt=""><h3>Đổi ${price} xu?</h3><div class="sub">Lấy "${esc(name)}". Bạn đang có ${g.xu} xu.</div><div style="display:flex;gap:10px;justify-content:center"><button class="pj-ok" data-y>Đổi ngay</button><button class="pj-ok" data-n style="background:#e9dfcd;color:#5a4630;box-shadow:0 4px 0 #cbbfae">Thôi</button></div></div>`);
@@ -1330,7 +1336,7 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ save, banBe, chestInfo, dailyState, today, wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
+  P.prog={ save, shopLai, banBe, chestInfo, dailyState, today, wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 
   /* ===== PBG.pc: danh tính người chơi dùng chung (avatar tài khoản + huy hiệu Rank) cho mọi game =====
