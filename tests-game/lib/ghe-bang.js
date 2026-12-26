@@ -49,6 +49,8 @@
     /* cả bàn: không khu nào đè khu nào, không phải cuộn */
     const mn = bang.querySelector('.bgmain'); if (mn.scrollHeight > mn.clientHeight + 1) loi.push(`bàn phải cuộn ${mn.scrollHeight - mn.clientHeight}px`);
     const khu = ['.bgme', '.bgbar', '.bghand'].map(k => bang.querySelector(k)).filter(Boolean); for (const k of khu) { const r = k.getBoundingClientRect(); if (r.bottom > innerHeight + 1) loi.push('.' + k.className.split(' ')[0] + ' lòi ra ngoài màn hình'); if (cat(r, giua)) loi.push('.' + k.className.split(' ')[0] + ' đè chồng bài giữa'); sat.forEach(z => cat(r, z.getBoundingClientRect()) && loi.push('.' + k.className.split(' ')[0] + ' đè ghế')); }
+    const thanh = bang.querySelector('.bgbar'); if (thanh && thanh.scrollHeight > thanh.clientHeight + 1 && thanh.querySelectorAll('.bgbtn').length < 4) loi.push(`thanh nút phải cuộn ${thanh.scrollHeight - thanh.clientHeight}px`);
+    const tay = bang.querySelector('.bghand'), len = tay && tay.querySelector('.bgc.sel'); if (len && len.getBoundingClientRect().top < tay.getBoundingClientRect().top - T) loi.push('lá đang chọn bị cắt ở mép trên');
     /* thanh thứ tự: người đang đi phải hiện đủ, không ô nào bị cắt dở ở mép */
     const ow = bang.querySelector('.bgord .ow'); if (ow) { const w = ow.getBoundingClientRect(); ow.querySelectorAll('.o').forEach((e, k) => { const r = e.getBoundingClientRect(), th = Math.min(r.right, w.right) - Math.max(r.left, w.left); if (th > 1 && th < r.width - 1.5) loi.push(`thanh lượt: ô ${k + 1} bị cắt dở (${Math.round(th)}/${Math.round(r.width)}px)`); if (e.classList.contains('on') && th < r.width - 1.5) loi.push('thanh lượt: không thấy đủ người đang đi'); }); }
     return [...new Set(loi)]; };

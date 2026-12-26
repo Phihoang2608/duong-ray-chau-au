@@ -711,10 +711,14 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .bgme .mr{width:54px}
   .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
   .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
-  .play .bgbar{gap:3px;padding:3px}
-  .play .bgbar:has(.msg){flex-wrap:wrap}
+  .play .bgbar{gap:3px;padding:3px;flex-wrap:nowrap;min-height:0;flex-shrink:0}
+  .play .bgbar .logl{flex:1 1 0}
+  .play .bgbar:has(.bgbtn~.bgbtn),.play .bgbar.disc{flex-wrap:wrap}
   .play .bgbar:has(.msg) .logl{display:none}
-  .play .bgbar .msg{flex:1 1 100%;font-size:11.5px;line-height:1.2;padding:2px 6px}
+  .play .bgbar .msg{flex:1 1 0;min-width:0;font-size:11.5px;line-height:1.2;padding:2px 6px}
+  .play .bgbar:has(.bgbtn~.bgbtn) .msg,.play .bgbar.disc .msg{flex:1 1 100%}
+  .play .bgbar .bgbtn{font-size:12px;padding:4px 10px;min-height:32px}
+  .bghand .bgc.sel,.bghand .bgc.pk{transform:translateY(-1px)}
   .play .bgbar:has(.msg) .bgbtn{font-size:12px;padding:4px 8px;min-height:32px}
   .play .bgbar .bgbtn .bgic{width:15px;height:15px}
 }
