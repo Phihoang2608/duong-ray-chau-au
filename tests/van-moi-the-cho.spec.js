@@ -1,6 +1,10 @@
 /* Ván mới phải được người chơi đồng ý (bấm Sẵn sàng), và người vào giữa ván ngồi thế chỗ máy được. */
 const C = require('./lib/chung.js'), { test, expect, ngu, cham } = C;
 
+/* Trình duyệt của người chơi thêm phải đóng sau mỗi bài: để mở thì ván cũ vẫn chạy ngầm, bài sau (xem ván trên iPhone) bị chậm tới quá giờ */
+const MO = []; const mo = c => { MO.push(c); return c; };
+test.afterEach(async () => { for (const c of MO.splice(0)) await c.close().catch(() => {}); });
+
 /* Dựng sẵn một phòng: chủ phòng + 1 khách + 2 máy, đã vào ván. */
 async function moPhong(page, browser, info, game = 'da-quy') {
   const { defaultBrowserType, ...u } = info.project.use;
@@ -11,7 +15,7 @@ async function moPhong(page, browser, info, game = 'da-quy') {
   await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
   const ma = await page.evaluate(() => { const k = Object.keys(localStorage).find(k => /-last$/.test(k) && /"role":"host"/.test(localStorage.getItem(k))); return JSON.parse(localStorage.getItem(k)).code; });
   /* khách vào từ cổng 8791 để có localStorage riêng */
-  const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx);
+  const ctx = mo(await browser.newContext({ ...u, baseURL: 'http://localhost:8791' })); await C.chanNgoai(ctx);
   const k = C.nghe(await ctx.newPage());
   await k.goto('/games/' + game + '/#p-' + ma); await C.dienDangNhap(k, khach); await C.daVao(k, khach.uid);
   await ngu(1200); await C.daVao(k, khach.uid); await cham(k, '#j-go');
@@ -50,7 +54,7 @@ test('ván mới: khách KHÔNG bị kéo vào, phải tự bấm Sẵn sàng @l
 /* Người thứ ba vào phòng khi ván đang chơi */
 async function vaoThem(browser, info, ma, game, ten = 'Khach Hai') {
   const { defaultBrowserType, ...u } = info.project.use; const hai = await C.taoTK(ten);
-  const ctx = await browser.newContext({ ...u, baseURL: 'http://localhost:8791' }); await C.chanNgoai(ctx);
+  const ctx = mo(await browser.newContext({ ...u, baseURL: 'http://localhost:8791' })); await C.chanNgoai(ctx);
   const p = C.nghe(await ctx.newPage());
   await p.goto('/games/' + game + '/#p-' + ma); await C.dienDangNhap(p, hai); await C.daVao(p, hai.uid);
   await ngu(1200); await C.daVao(p, hai.uid); await cham(p, '#j-go'); await expect(p.locator('#tb-sit')).toBeVisible({ timeout: 25000 });
