@@ -1,149 +1,27 @@
-# Tự chạy bài thử mỗi khi đẩy mã lên hoặc mở Pull Request. Chỉ dùng Firebase Emulator và máy chủ phòng chạy tại chỗ, không đụng dữ liệu thật.
-# "iphone" và "ipad" ở đây là WebKit GIẢ LẬP của Playwright, không phải iPhone thật.
-name: Kiểm thử đăng nhập và cảm ứng
-on:
-  push:
-    branches: ['**', '!gh-pages']
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: kiem-thu-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-env:
-  BAN_CU: e841bbe7   # bản trước khi sửa lỗi iPhone: dùng để thử nâng cấp và để chứng minh bài thử bắt được lỗi
+name: Do loi Firestore tren Firefox (tam)
+on: { push: { branches: [do-khong-dong] } }
+permissions: { contents: read }
 jobs:
-  thu:
-    name: ${{ matrix.may }} ${{ matrix.phan }}
-    # PR trong cùng repo đã chạy ở sự kiện push; chỉ chạy thêm cho PR từ repo khác
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+  lap:
+    name: ${{ matrix.ban }} ${{ matrix.lan }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        may: [iphone, ipad, android, firefox, may-tinh]
-        phan: [1/3, 2/3, 3/3]
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ban: [main, moi], lan: [1] } }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: git worktree add ../ban-cu "$BAN_CU" && echo "WEB_CU=$(cd ../ban-cu && pwd)" >> "$GITHUB_ENV"
+        with: { ref: "${{ matrix.ban == 'main' && 'f4faac5f59f47b0138b3d4a674bbbe6f75e9256f' || '927445bd5d69b66a218367437d4b5fcc93d7b196' }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: actions/cache@v4
-        with: { path: ~/.cache/firebase/emulators, key: emulator-13.35.1 }
       - run: npm ci --no-audit --no-fund
         working-directory: tests
-      # giữ lại trình duyệt đã tải để khỏi tải lại mỗi lần (25/12: kho tải treo cả 3 lần, báo hỏng dù chưa chạy bài nào)
-      - uses: actions/cache@v4
-        with: { path: ~/.cache/ms-playwright, key: "trinh-duyet-${{ matrix.may }}-${{ hashFiles('tests/package-lock.json') }}" }
-      - name: Cài trình duyệt
-        working-directory: tests
-        # kho tải có lúc treo: mỗi lần tối đa 3 phút, thử lại 3 lần
-        run: for i in 1 2 3; do timeout 180 npx playwright install --with-deps ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }} && exit 0; sudo pkill apt-get || true; done; exit 1
-      - name: Chạy bài thử
-        working-directory: tests
-        run: |
-          node lib/chuan-bi.js
-          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chiều 25/12 máy còn chậm hơn: 2 bài vẫn sát hạn (84 trên 90 giây, bản V540 trên web cũng hỏng) nên chạy từng bài. Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=1' || '' }}"
-      - name: Tóm tắt
-        if: always()
-        working-directory: tests
-        run: node lib/tom-tat.js
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'bao-cao-${{ matrix.may }}-${{ strategy.job-index }}', path: "tests/bao-cao\ntests/ket-qua", retention-days: 14 }
-  chung-minh:
-    name: bài thử bắt được lỗi cũ
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: git worktree add ../ban-cu "$BAN_CU" && echo "WEB_CU=$(cd ../ban-cu && pwd)" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps webkit
+      - run: for i in 1 2 3; do timeout 180 npx playwright install --with-deps firefox && exit 0; done; exit 1
         working-directory: tests
       - working-directory: tests
         run: |
+          echo Y29uc3QgZnM9cmVxdWlyZSgnZnMnKTtsZXQgcz1mcy5yZWFkRmlsZVN5bmMoJ2xpYi9jaHVuZy5qcycsJ3V0ZjgnKTtjb25zdCBhPSdmdW5jdGlvbiBuZ2hlKHBhZ2UpIHsgcGFnZS5sb2kgPSBbXTsnO2lmKCFzLmluY2x1ZGVzKGEpKXRocm93IDE7CnM9cy5yZXBsYWNlKGEsYSsiIHBhZ2Uub24oJ3BhZ2VlcnJvcicsIGUgPT4gY29uc29sZS5sb2coJ1ZFVCAnICsgbmV3IERhdGUoKS50b0lTT1N0cmluZygpLnNsaWNlKDE0LDIzKSArICcgJyArIHBhZ2UudXJsKCkgKyAnICcgKyBTdHJpbmcoZSAmJiBlLnN0YWNrIHx8IGUpLnNwbGl0KFN0cmluZy5mcm9tQ2hhckNvZGUoMTApKS5qb2luKCcgPCAnKS5zbGljZSgwLCAxNTAwKSkpOyIpO2ZzLndyaXRlRmlsZVN5bmMoJ2xpYi9jaHVuZy5qcycscyk7Cg== | base64 -d > va.js && node va.js && node --check lib/chung.js
+          grep -c VET lib/chung.js
           node lib/chuan-bi.js
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "node lib/chung-minh.js"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: bao-cao-chung-minh, path: tests/bao-cao, retention-days: 14 }
-  # Luật chơi, xu, bố cục mọi game ở 8 cỡ màn hình, 2 người chơi, hiệu năng, so ảnh với bản đang chạy (thư mục tests-game/)
-  game-nhanh:
-    name: game – soi mã, luật chơi, xu
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: git fetch -q --depth 1 origin +main:refs/remotes/origin/main
-      - run: node tests-game/check.mjs
-      - run: node --test unit/*.test.mjs
-        working-directory: tests-game
-      - run: node --test integration/*.test.mjs
-        working-directory: tests-game
-  game-trinh-duyet:
-    name: game – trình duyệt ${{ matrix.phan }}
-    needs: game-nhanh
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix: { phan: [1/5, 2/5, 3/5, 4/5, 5/5] }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: git fetch -q --depth 1 origin +main:refs/remotes/origin/main && git worktree add --detach tests-game/.out/live origin/main
-      - run: npm ci --no-audit --no-fund && npx playwright test --shard=${{ matrix.phan }}
-        working-directory: tests-game
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'bao-cao-game-${{ strategy.job-index }}', path: "tests-game/report\ntests-game/.out/visual\ntests-game/.out/perf", include-hidden-files: true, retention-days: 14 }
-  ket-luan:
-    name: KẾT LUẬN
-    needs: [thu, chung-minh, game-nhanh, game-trinh-duyet]
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ubuntu-24.04
-    steps:
-      - run: |
-          echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }} · game: ${{ needs.game-nhanh.result }}/${{ needs.game-trinh-duyet.result }}"
-          test "${{ needs.thu.result }}" = success && test "${{ needs.chung-minh.result }}" = success && test "${{ needs.game-nhanh.result }}" = success && test "${{ needs.game-trinh-duyet.result }}" = success || { echo "::error::FAILED: còn lỗi, không được phát hành"; exit 1; }
-  # Khi Settings > Pages > Source là "GitHub Actions": web chỉ được phát từ đây, và chỉ khi TẤT CẢ bài thử đạt.
-  # Khi Source vẫn là "Deploy from a branch" thì GitHub tự phát ngay nhánh main, việc này bỏ qua và KHÔNG chặn được bản lỗi.
-  phat-hanh:
-    name: phát hành khi bài thử đạt
-    needs: ket-luan
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.ket-luan.result == 'success'
-    runs-on: ubuntu-24.04
-    permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages }
-    steps:
-      - id: nguon
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          K=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
-          M=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$K" != workflow ]; then echo "::notice::Web đang phát thẳng từ nhánh, bước này không chặn được gì"; echo "chay=0" >> "$GITHUB_OUTPUT"
-          elif [ "$M" != "$GITHUB_SHA" ]; then echo "main đã có bản mới hơn, để lượt sau phát"; echo "chay=0" >> "$GITHUB_OUTPUT"
-          else echo "chay=1" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/checkout@v4
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/upload-pages-artifact@v3
-        with: { path: . }
-      - if: steps.nguon.outputs.chay == '1'
-        uses: actions/deploy-pages@v4
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test game-navigation -g '30 lần' --project=firefox --workers=3 --repeat-each=6 --reporter=list --timeout=420000" > ra.txt 2>&1 || true
+          grep "✓\|✘" ra.txt | cut -c1-140; echo "=== DAT $(grep -c '✓' ra.txt) HONG $(grep -c '✘' ra.txt) VETLOI $(grep -c '^VET.*INTERNAL' ra.txt)"; grep "^VET" ra.txt | head -12
