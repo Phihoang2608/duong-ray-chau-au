@@ -309,7 +309,7 @@ const Oval = (()=>{
     tb.style.setProperty('--ovz',1); tb.style.removeProperty('height');
     if(!tb.getBoundingClientRect().width){ fit.cho=true; return; }   // bàn còn đang ẩn, chưa có bề rộng: đo lại sau, không thì bàn bị bẹp
     const host=document.getElementById('tb-game')||stage.parentNode; let bot=0;
-    [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')||(e.parentNode.closest&&e.parentNode.closest('.xlog'))) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
+    [...host.querySelectorAll('*')].forEach(e=>{ if(e.closest('.ov-seat,.seatbox')||(NG.has(cur)&&e.parentNode.closest&&e.parentNode.closest('.xlog'))) return; const r=e.getBoundingClientRect(); if(r.width&&r.height&&getComputedStyle(e).position!=='fixed') bot=Math.max(bot,r.bottom); });
     const w=tb.getBoundingClientRect().width, h0=Math.max(tb.getBoundingClientRect().height, w*.95);
     const ord=document.getElementById('tb-ord'), top=tb.getBoundingClientRect().top, lim=ord?ord.getBoundingClientRect().bottom+4:0;
     const lo=seats.length<=4?.6:.72; const slack=innerHeight-scrollY-bot-6 + (tb.getBoundingClientRect().height-h0);
