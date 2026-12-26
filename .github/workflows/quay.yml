@@ -1,0 +1,20 @@
+# Nhánh tạm chỉ để chụp ảnh và quay video phòng Pet. Không gộp vào main.
+name: Quay phòng Pet
+on: { push: { branches: [quay-phong-pet] } }
+permissions: { contents: read }
+concurrency: { group: quay, cancel-in-progress: true }
+jobs:
+  quay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { viec: [thu, anh, video] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund && timeout 300 npx playwright install --with-deps chromium
+        working-directory: tests
+      - run: node quay/quay.js ${{ matrix.viec }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'quay-${{ matrix.viec }}', path: quay/ra, retention-days: 5 }
