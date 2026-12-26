@@ -14,6 +14,8 @@ jobs:
           - { ten: moi-may-tinh, tep: menu-da-quy, may: may-tinh, web: moi }
           - { ten: moi-iphone, tep: menu-da-quy, may: iphone, web: moi }
           - { ten: moi-firefox, tep: menu-da-quy, may: firefox, web: moi }
+          - { ten: pet-android, tep: 'pet.spec.js:95 co-vu.spec.js', may: android, web: moi }
+          - { ten: pet-iphone, tep: 'pet.spec.js:95 co-vu.spec.js', may: iphone, web: moi }
     env: { DO: '${{ matrix.DO }}', PHAN: '${{ matrix.PHAN }}', LOC: '${{ matrix.LOC }}', CHIXEM: '${{ matrix.CHIXEM }}' }
     steps:
       - uses: actions/checkout@v4
