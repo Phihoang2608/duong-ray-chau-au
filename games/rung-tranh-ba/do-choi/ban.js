@@ -8,7 +8,7 @@ export const M = 1.2, GOC = 48 * Math.PI / 180, SE = Math.sin(GOC), CE = Math.co
 export const doi = (u, v) => [(u - 50) * M, (v - 28) / SE * M];                       // ô bản vẽ (100 x 56) -> toạ độ bàn
 export const VUNG = {x: 50, y: 28, w: 152, h: 94};                                    // phần bản vẽ có trong ảnh nền
 export const KHU = [[15.5,12.5],[52.5,9.8],[83.5,12.5],[33.5,20.8],[10.5,28.5],[30.5,35.5],[65,28],[90.5,29.5],[57,46.3],[82.5,49],[36.2,50.2],[13.5,48.3]];
-export const LAU = {0: [3.3,9.7], 2: [96.6,10.2], 11: [.9,47.6], 9: [94.9,44]};      // bốn chỗ đặt lâu đài
+export const LAU = {0: [6.2,10.5], 2: [92.8,10.5], 11: [4.2,46.3], 9: [91.8,47]};     // bốn chỗ đặt lâu đài: sát mép ô đất, cổng quay vào ô
 export const RUNG = [[28.5,13.6],[21.5,24.6],[76,20.8],[19.2,36.2],[64.5,38.6],[25.2,46.6],[80,35.6]];   // bảy bãi trống trong rừng
 const CONG = {'0_1': 2.6, '1_2': 1.6, '0_3': -1.3, '2_3': -1.6, '6_9': 1, '7_9': -1.6, '4_11': -.8, '0_4': -.8, '2_7': 1.2, '8_9': .9, '5_8': 1, '10_11': -1, '5_11': 1.2, '4_5': .8, '3_5': .7, '5_6': -1.3, '6_7': 1, '8_10': -.8};
 /* đường mòn, uốn đúng như trong ảnh nền */
@@ -25,16 +25,16 @@ export function duong(a, b){
 const TL = new THREE.TextureLoader();
 const anh = (f, mau = true) => new Promise(ok => { const t = TL.load(HERE + f, () => ok(t), undefined, () => ok(null)); if (mau) t.colorSpace = THREE.SRGBColorSpace; });
 /* từng món: [bề rộng, cao phía trên, cao phía dưới, lệch ngang] tính theo ô bản vẽ, khớp với khung lúc dựng */
-const KHUNG = {keep: [14, 10.5, 4.5, .9], sym: [8, 5.2, 2.6, .9]}, KM = [9, 6.6, 2.6, 1.3];
+const KHUNG = {'keep-t': [14, 10.5, 4.5, .9], 'keep-p': [14, 10.5, 4.5, .9], sym: [8, 5.2, 2.6, .9]}, KM = [9, 6.6, 2.6, 1.3];
 /* chỗ lá cờ trên từng nhà [x cán, x đuôi, y, đỉnh, đáy], cùng đơn vị với khung */
-const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO = {recruiter: co(-.05, 1.70, .35, 5.23, 4.1, .984), roost: co(1.55, 3.05, 1.1, 5.38, 4.2, .984), keep: co(-.05, 1.62, .7, 7.28, 5.95, .86)};
+const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO = {recruiter: co(-.05, 1.70, .35, 5.23, 4.1, .984), roost: co(1.55, 3.05, 1.1, 5.38, 4.2, .984), 'keep-t': co(-.36, 1.36, .37, 7.28, 5.95, .86), 'keep-p': co(.45, 2.17, .37, 7.28, 5.95, .86)};
 CO.base_fox = CO.base_rabbit = CO.base_mouse = co(1.0, 2.5, 1.0, 4.28, 3.15, .984);
-const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep', 'sym', 'o'];
+const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o'];
 
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}, a: {value: 1}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
-  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-6.webp' : 'nen-6-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-5.webp'))]);
+  const [nen, nuoc, nhieu, ...mon] = await Promise.all([anh(lon ? 'nen-7.webp' : 'nen-7-nho.webp'), anh('nuoc-5.png', false), anh('nhieu-1.webp', false), ...TEN.map(t => anh('nha-' + t + '-5.webp'))]);
   if (!nen) throw new Error('khong tai duoc ban do');
   const an = Math.min(4, renderer.capabilities.getMaxAnisotropy()); nen.anisotropy = an; [nen, nuoc].forEach(t => { if (t) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; }); if (nhieu) nhieu.wrapS = nhieu.wrapT = THREE.RepeatWrapping;
 
