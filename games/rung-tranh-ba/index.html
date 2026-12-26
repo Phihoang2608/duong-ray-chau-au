@@ -484,7 +484,7 @@ CL.forEach((c, i) => {
 
 /* ===== hình học tô màu theo đỉnh, gộp thành 1 mesh ===== */
 const vcMat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8, metalness: .03});
-/* BỐ TRÍ MỘT KHU: nhà ở hàng sau, gỗ ngay trước xưởng cưa, quân ở hàng trước, cảm tình mép trái, Lãng khách mép phải.
+/* BỐ TRÍ MỘT KHU: nhà ở hàng sau, gỗ ngay trước xưởng cưa, quân ở hàng trước, token cảm thông nằm trong ô đất bên trái (quân đứng dịch sang phải nhường chỗ), Lãng khách mép phải.
    (u, v): u sang phải, v về phía người xem */
 const LA = 0;                                                       // bàn luôn nhìn thẳng từ phía nam
 const UV = (cid, u, v) => new THREE.Vector3(CL[cid].x + u, GY, CL[cid].z + v);
@@ -495,7 +495,7 @@ function layPos(cid, i){ const c = CL[cid], n = c.slots + (c.ruinAt ? 1 : 0), L 
 const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? 1.1 / 1.2 : 1;                         // 1 công trình = 1 ô xây: cỡ nhà đi theo đúng cỡ ô vẽ trên bàn
 const ruinPos = cid => layPos(cid, CL[cid].slots), slotPos = (cid, i) => layPos(cid, i);
 const inFront = (p, d) => new THREE.Vector3(p.x, GY, p.z + d);
-const symPos = cid => UV(cid, -RK * 1.02, RK * .30), vagPos = cid => UV(cid, RK * .97, RK * .24);
+const symPos = cid => UV(cid, -RK * .68, RK * (BIEN[cid][0] > 200 ? .13 : .26)), vagPos = cid => UV(cid, RK * .97, RK * .24);
 const questPos = cid => cid === 0 ? UV(cid, RK * .98, RK * .8) : UV(cid, RK * 1.02, -RK * .62);
 /* ô xây trống: khung đá thấp. Xây nhà lên thì ô nhường chỗ cho nhà, nhà bị phá thì ô hiện lại */
 const oTrong = CL.map((c, cid) => Array.from({length: c.slots + (c.ruinAt ? 1 : 0)}, (_, i) => { const g = BAN.mieng('o'); g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); g.children[0].renderOrder = 2.6; scene.add(g); return g; }));
@@ -737,7 +737,7 @@ function hornSound(){
   } catch (e){}
 }
 /* Cảm tình: huy hiệu tròn xanh có mặt con chuột thổi kèn, nhỏ và khác hẳn quân lính để khỏi nhầm */
-function makeSymToken(){ const g = BAN.mieng('sym'); g.scale.setScalar(.88); return g; }
+function makeSymToken(){ const g = BAN.mieng('sym'); g.scale.setScalar(.80); g.children[0].renderOrder = 2.7; return g; }      // đồng token nằm sát đất: nhà và quân luôn vẽ đè lên, không bao giờ che ai
 /* ---------- công trình: ảnh dựng sẵn, xem do-choi/ban.js ---------- */
 const makeBuilding = (fac, key) => BAN.mieng(key), makeKeep = () => BAN.mieng(KCL === 0 || KCL === 11 ? 'keep-t' : 'keep-p'), makeRuin = () => BAN.mieng('ruin');
 
@@ -1048,7 +1048,7 @@ const AIFLAG = {cat: false, bird: true, wood: true, vag: true};
 const RESN = {cat: 'Gỗ', bird: 'Hạt', wood: 'Người ủng hộ', vag: 'Vật phẩm'};
 const FOES = f => S.order.filter(x => x !== f);
 const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-const cumX = (gi, n) => (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.9);                                        // tâm của từng nhóm quân, huy hiệu số quân cũng đặt theo đây
+const cumX = (gi, n, sym) => sym ? (n >= 3 ? 2 + (gi - 1) * 4.2 : 1.6 + (gi - (n - 1) / 2) * 6.4) : (gi - (n - 1) / 2) * (n >= 3 ? 5.2 : 7.9);                                        // tâm của từng nhóm quân, huy hiệu số quân cũng đặt theo đây
 /* xếp ĐỦ quân của một phe: con nào cũng to bằng nhau (CQ) ở mọi khu; đông thì đứng sát, chen vào nhau thành một đội, hàng sau so le nên vẫn thấy từng con */
 const DOI = {}, CQ = .9;
 function doiQuan(n, N){
@@ -1065,7 +1065,7 @@ function relayout(cid){
   /* mỗi phe một đội ở sân trước nhà, hiện đủ từng quân, quay mặt ra người xem */
   const az = LA, n = gs.length;
   gs.forEach((f, gi) => {
-    const arr = W[f], cx = cumX(gi, n), oz0 = RK * FRONT, D = doiQuan(n, arr.length);
+    const arr = W[f], cx = cumX(gi, n, vis.sym[cid]), oz0 = RK * FRONT, D = doiQuan(n, arr.length);
     arr.forEach((m, i) => {
       const u = m.userData, sp = D.O[i], t = UV(cid, cx + sp[0], oz0 + sp[1]); u.fo = (n === 1 ? 0 : gi === 0 ? .3 : gi === n - 1 ? -.3 : 0) + ((i * 7 + cid * 3) % 5 - 2) * .07; u.face = az + u.fo; u.hid = false;
       const via = u.via, co0 = u.co || 1; u.via = null; u.co = D.co;
@@ -1167,8 +1167,8 @@ function vBuild(cid, i, type, fac){ try { sfxR(fac === 'bird' ? 'xay_to_tron' : 
 function vRemoveBuilding(cid, i){ try { const fk = vis.s[cid][i] && vis.s[cid][i].userData.facK; if (fk === 'bird') sfxR('to_chim_sup'); else if (fk === 'cat') { sfxR('nha_go_sup'); sfx('boom'); } else { sfx('crash'); sfx('boom'); } } catch (_){}
   const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); if (g) shrinkOut(g, () => scene.remove(g));
 }
-function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; dropIn(g); hornSound(); try { sfxR('cam_tinh'); } catch (_){} }
-function vRemoveSym(cid){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g) shrinkOut(g, () => scene.remove(g)); }
+function vSym(cid){ const g = makeSymToken(); g.position.copy(symPos(cid)); scene.add(g); vis.sym[cid] = g; relayout(cid); cntUpd(); dropIn(g); hornSound(); try { sfxR('cam_tinh'); } catch (_){} }
+function vRemoveSym(cid){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g){ shrinkOut(g, () => scene.remove(g)); relayout(cid); cntUpd(); } }
 function vVagTo(cid, instant){
   const t = cid < 0 ? forestPos(S.vag.fo) : vagPos(cid), m = vis.vag;
   if (instant){ m.position.copy(t); return; }
@@ -3854,10 +3854,10 @@ function cntUpd(){
   for (let cid = 0; cid < CL.length; cid++){                         // chỉ thay ô số nào thật sự đổi, không dựng lại cả bàn
     const parts = []; WF.forEach(f => { const n = S.cl[cid].w[f] + giuSo(cid, f); if (S.order.includes(f) && n > 0) parts.push([f, n]); });
     if (S.order.includes('vag') && S.vag.at === cid) parts.push(['vag', 1]);
-    const key = parts.join('|'), k = cntList.findIndex(o => o.cid === cid), old = k >= 0 ? cntList[k] : null; if ((old ? old.key : '') === key && (old || !key)) continue;
+    const key = parts.length ? parts.join('|') + (vis.sym[cid] ? '|s' : '') : '', k = cntList.findIndex(o => o.cid === cid), old = k >= 0 ? cntList[k] : null; if ((old ? old.key : '') === key && (old || !key)) continue;
     if (!key){ old.d.remove(); cntList.splice(k, 1); continue; }
     const o = old || {d: document.createElement('div'), cid}; o.key = key; o.d.className = 'cb';
-    const nq = parts.filter(p => p[0] !== 'vag').length; o.d.innerHTML = parts.map(p => `<b class="hq" style="--c:${MAU[p[0]]}">${p[1]}</b>`).join(''); o.q = parts.map(([f], i) => ({b: o.d.children[i], x: f === 'vag' ? RK * .97 : cumX(i, nq), z: f === 'vag' ? RK * .24 + 2.7 : RK * .985, t: ''})); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
+    const nq = parts.filter(p => p[0] !== 'vag').length, chat = nq > 2 && vis.sym[cid] ? 1 : 0; o.d.innerHTML = parts.map(p => `<b class="hq" style="--c:${MAU[p[0]]}">${p[1]}</b>`).join(''); o.q = parts.map(([f], i) => ({b: o.d.children[i], x: f === 'vag' ? RK * .97 + chat * 1.3 : chat ? 1.2 + (i - 1) * 4.9 : cumX(i, nq, vis.sym[cid]), z: f === 'vag' ? RK * .24 + 2.7 - chat * .7 : RK * .985, t: ''})); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
   }
   cntPos();
 }
@@ -3986,7 +3986,7 @@ function nhaInfo(h){
 function nhaAt(px, py){                                             // công trình nằm dưới ngón tay (gần người xem nhất)
   if (!vis || !S.cl) return null; const v = new THREE.Vector3(), L = []; let best = null, bd = 1e9;
   vis.s.forEach((A, cid) => A.forEach((g, i) => { if (g) L.push({g, cid, i, h: 5.4, w: 2.6}); })); Object.entries(vis.ruinAt).forEach(([c, g]) => { if (!S.cl[c].looted) L.push({g, cid: +c, k: 'ruin', h: 4.6, w: 2.6}); });
-  vis.sym.forEach((g, cid) => { if (g) L.push({g, cid, k: 'sym', h: 4.4, w: 1.6}); }); if (vis.keep && vis.keep.visible !== false && S.kc != null) L.push({g: vis.keep, cid: S.kc, k: 'keep', h: 9, w: 5.8});
+  vis.sym.forEach((g, cid) => { if (g) L.push({g, cid, k: 'sym', h: 1.8, w: 1.6}); }); if (vis.keep && vis.keep.visible !== false && S.kc != null) L.push({g: vis.keep, cid: S.kc, k: 'keep', h: 9, w: 5.8});
   const W = innerWidth, H = innerHeight, az = viewAz(), rx = Math.cos(az), rz = -Math.sin(az);
   L.forEach(o => { const p = o.g.position; v.set(p.x, GY, p.z).project(camera); if (v.z > 1) return; const x0 = (v.x + 1) / 2 * W, y0 = (1 - v.y) / 2 * H, dz = v.z; v.set(p.x, GY + o.h, p.z).project(camera); const y1 = (1 - v.y) / 2 * H; v.set(p.x + rx * o.w, GY, p.z + rz * o.w).project(camera); const w = Math.max(11, Math.abs((v.x + 1) / 2 * W - x0)); 
     if (px > x0 - w && px < x0 + w && py > y1 - 2 && py < y0 + w * .55 && dz < bd){ bd = dz; o.x = x0; o.y = y1; best = o; } });
