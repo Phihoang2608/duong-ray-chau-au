@@ -20,12 +20,12 @@ const GBUI=(()=>{
   const loi=g=>`+${g.v} (${g.h>1&&g.d>1?`ngang ${g.h} + dọc ${g.d}`:g.h>1?`ngang ${g.h} viên`:g.d>1?`dọc ${g.d} viên`:'đứng một mình'})${g.fr?' · Đủ hàng +2':''}${g.fc?' · Đủ cột +7':''}${g.fs?' · Đủ bộ 5 +10':''}`;
 
   /* câu đầy đủ của một nước xem trước: dùng cho thanh thông báo (rê chuột) và người dùng trình đọc màn hình */
-  function cau(q,r){ if(!q.ok) return `Hàng ${r+1} không đặt được: ${q.why.toLowerCase()}`; const a=[r<0?`Bỏ cả ${q.n} viên`:`Hàng ${r+1}: đặt ${q.put}`]; if(q.broken&&r>=0) a.push('vỡ '+q.broken); else if(r>=0) a.push(q.left?'còn thiếu '+q.left:'vừa đủ'); if(q.seal) a.push('nhận Ấn'); a.push(q.add?`phạt thêm ${am(q.add)}`:q.broken||q.seal?'hàng vỡ đã đầy, không phạt thêm':'không phạt'); if(q.pen0) a.push(`đang ${am(q.pen0)}, tổng ${am(q.pen1)}`); return a.join(' · '); }
+  function cau(q,r){ if(!q.ok) return `Hàng ${r+1}: ${q.why.toLowerCase()}`; const a=[r<0?`Bỏ cả ${q.n} viên`:`Hàng ${r+1}: đặt ${q.put}`]; if(q.broken&&r>=0) a.push('vỡ '+q.broken); else if(r>=0) a.push(q.left?'còn thiếu '+q.left:'vừa đủ'); if(q.seal) a.push('nhận Ấn'); a.push(q.add?`phạt thêm ${am(q.add)}`:q.broken||q.seal?'hàng vỡ đã đầy, không phạt thêm':'không phạt'); if(q.pen0) a.push(`đang ${am(q.pen0)}, tổng ${am(q.pen1)}`); return a.join(' · '); }
   /* chú thích ngắn ngay trên hàng; bề rộng còn trống mỗi hàng khác nhau nên hàng càng dài chữ càng gọn */
   function info(q,r){ const w=B.u*.85+(4-r)*(B.u+B.g)-6, fs=Math.max(12.5,Math.min(16,B.u*.3)), ic=Math.max(13,Math.min(20,B.u*.38)), dai=t=>t.length*fs*.5+5, ro=n=>n<=w;
-    if(!q.ok) return `<span class="if">${IC.bad}${ro(ic+dai(q.why))?`<span>${q.why}</span>`:''}</span>`;
-    const t=q.broken?'Vỡ '+q.broken:q.left?'Thiếu '+q.left:'Vừa đủ', p=q.add?am(q.add):'', tg=q.add&&q.pen0?'tổng '+am(q.pen1):''; let n=ic+(p?dai(p)+4:0); const doc=p&&!ro(n+2), chu=ro(n+dai(t)); if(chu) n+=dai(t); const co=q.seal&&p&&chu&&ro(n+fs*1.3); if(co) n+=fs*1.3; const tong=tg&&chu&&ro(n+dai(tg));
-    return `<span class="if${doc?' nho':''}">${IC[q.kind]}${chu?`<span>${t}</span>`:''}${p?`<b class="ph">${co?img(AN):''}${p}</b>`:''}${tong?`<span class="tg">${tg}</span>`:''}</span>`; }
+    if(!q.ok) return `<span class="if">${IC.bad}</span>`;
+    const t=q.broken?'Vỡ '+q.broken:'', p=q.add?am(q.add):'', tg=q.add&&q.pen0?'tổng '+am(q.pen1):''; let n=ic+(p?dai(p)+4:0); const doc=p&&!ro(n+2), chu=t?ro(n+dai(t)):!doc; if(chu&&t) n+=dai(t); const co=q.seal&&p&&chu&&ro(n+fs*1.3); if(co) n+=fs*1.3; const tong=tg&&chu&&ro(n+dai(tg));
+    return `<span class="if${doc?' nho':''}">${IC[q.kind]}${chu&&t?`<span>${t}</span>`:''}${p?`<b class="ph">${co?img(AN):''}${p}</b>`:''}${tong?`<span class="tg">${tg}</span>`:''}</span>`; }
 
   /* bàn của một người. k: 'me' = bàn mình, bấm được · 'xem' = bàn phóng to · 'op' = bàn thu nhỏ */
   function board(S,i,k,can){ const p=S.P[i], big=k!=='op', hl=big?sang(S,i):new Set(), a=k==='me'&&can&&sel?sel:null; let h='<div class="gb-bd">';
@@ -45,17 +45,17 @@ const GBUI=(()=>{
   const an=(S,i)=>`<span class="an${cam(S,i)?'':' o'}" title="${cam(S,i)?'Giữ Ấn Thợ Cả: đi đầu vòng sau':''}">${cam(S,i)?img(AN):''}</span>`;
   const pts=(S,i)=>`<b class="pt" data-p="${i}">${S.P[i].pts}</b>`;
   function opp(S,i){ const l=ten(S,i); return `<button class="op${B.lv===2?'':' gon'}${di(S,i)?' turn':''}" data-op="${i}" aria-label="Xem bàn của ${l}, ${S.P[i].pts} điểm${di(S,i)?', đang đến lượt':''}"><span class="hd">${face(S,i)}<span class="nm">${l}</span>${an(S,i)}${pts(S,i)}</span>${B.lv===2?board(S,i,'op'):''}</button>`; }
-  const dau=(S,i,me)=>`<div class="hd">${face(S,i)}<span class="nm">${ten(S,i)}</span>${an(S,i)}<span class="lt${di(S,i)?'':' o'}">${me?'Lượt bạn':'Đang đi'}</span>${pts(S,i)}<small>điểm</small></div>`;
+  const dau=(S,i,me)=>`<div class="hd">${face(S,i)}<span class="nm">${ten(S,i)}</span>${an(S,i)}${pts(S,i)}</div>`;
 
   function khay(S,s){ const a=S.tray[s]; if(!a.length) return ''; const t=(c,j)=>B.pk?`<span class="tl" data-q="${s},${c}">${img(c)}</span>`:`<button class="tl" data-q="${s},${c}" data-pick="${s},${c}" aria-label="Khay ${s+1}: lấy ${a.filter(x=>x===c).length} ${C[c].n}">${img(c)}</button>`;
     return B.pk?`<button class="tg" data-tray="${s}" aria-label="Khay ${s+1}: ${[...new Set(a)].map(c=>a.filter(x=>x===c).length+' '+C[c].n).join(', ')}">${a.map(t).join('')}</button>`:`<div class="tg">${a.map(t).join('')}</div>`; }
   function pool(S){ return `<button class="sq${S.seal?'':' z'}" data-an="1" data-seal="1" aria-label="Ấn Thợ Cả${S.seal?'':', đã có người nhận'}: chạm để xem giải thích">${img(AN)}</button>`+R5.map(c=>{ const n=S.mid[c]; return `<button class="mt${n?'':' z'}" data-q="-1,${c}" data-m="${c}" ${n?`data-pick="-1,${c}"`:'disabled'} aria-label="Giữa bàn: ${n} ${C[c].n}">${img(c)}<b>×${n}</b></button>`; }).join(''); }
 
   function hint(S,ME){ if(S.phase==='over') return S.log[0]; if(nhac) return nhac; const e=S.ev;
-    if(ME>=0&&di(S,ME)){ if(gui) return 'Đang đặt gạch…'; if(!sel) return 'Lượt bạn · Chọn gạch'; return `Đã chọn ${G.count(S,sel.s,sel.c)} ${C[sel.c].n} · Chọn hàng đặt`; }
-    if(S.step==='tile'){ if(ME>=0&&e&&e.t==='tile'&&e.g[ME]) return 'Hàng '+(e.r+1)+': '+loi(e.g[ME]); if(ME>=0&&e&&e.t==='floor'&&e.lost[ME]) return 'Gạch vỡ: '+am(-e.lost[ME])+' điểm'; return 'Đang lát gạch và tính điểm'; }
-    if(ME>=0&&e&&e.t==='take'&&e.seat===ME&&e.seal) return 'Bạn nhận Ấn · Đi đầu vòng sau';
-    return e&&e.t==='take'&&e.seat!==ME?S.log[0]:`Chờ ${S.seats[S.turn].name} chọn gạch`; }
+    if(ME>=0&&di(S,ME)){ if(gui) return 'Đang đặt…'; if(!sel) return 'Lượt bạn'; return `${G.count(S,sel.s,sel.c)} ${C[sel.c].n} · Chọn hàng`; }
+    if(S.step==='tile'){ if(ME>=0&&e&&e.t==='tile'&&e.g[ME]) return 'Hàng '+(e.r+1)+': '+loi(e.g[ME]); if(ME>=0&&e&&e.t==='floor'&&e.lost[ME]) return 'Gạch vỡ: '+am(-e.lost[ME])+' điểm'; return 'Đang lát gạch'; }
+    if(ME>=0&&e&&e.t==='take'&&e.seat===ME&&e.seal) return 'Nhận Ấn · Đi đầu vòng sau';
+    return e&&e.t==='take'&&e.seat!==ME?`${S.seats[e.seat].name}: ${e.k} ${C[e.c].n}${e.r>=0?' → hàng '+(e.r+1):''}${e.broken?' · vỡ '+e.broken:''}`:`Chờ ${S.seats[S.turn].name}`; }
 
   function result(S,ME){ const W=S.winners, ord=S.seats.map((_,i)=>i).sort((x,y)=>S.res[y].pts-S.res[x].pts||S.res[y].row-S.res[x].row), cell=(n,k)=>n?`${n}<small> +${n*k}</small>`:'0';
     return `<div class="gb-ov kq"><div class="bx"><h3>${W.map(i=>i===ME?'Bạn':ten(S,i)).join(', ')} thắng!</h3><div class="tb"><table><tr><th></th><th>Lát nền</th><th>Hàng</th><th>Cột</th><th>Bộ 5</th><th>Tổng</th></tr>`
@@ -66,19 +66,19 @@ const GBUI=(()=>{
   const bang=(cls,t,b)=>`<div class="gb-ov ${cls}" data-ngoai="1"><div class="bx" role="dialog" aria-label="${t}"><div class="td"><h3>${t}</h3><button class="x" data-dong="1" aria-label="Đóng">×</button></div><div class="tb">${b}</div></div></div>`;
   function chuThich(){ const w=(on,hl)=>'<div class="mw">'+Array.from({length:25},(_,x)=>{ const r=x/5|0,k=x%5,t=G.kindAt(r,k),o=on.includes(x); return `<i class="${o?'':'k'+t}${hl.includes(x)?' hl':''}">${o?img(t):''}</i>`; }).join('')+'</div>';
     const o=(h,d,t,x)=>`<div class="ck">${h}<div><div class="tt"><b>${t}</b><em>${x}</em></div><p>${d}</p></div></div>`, cung=R5.map(r=>r*5+G.colOf(r,2));
-    return bang('ct','Cách tính điểm','<h4>Mỗi khi lát 1 viên (cộng ngay)</h4><div class="cs">'
-      +o(w([6,18],[6]),'Không có viên nào nằm sát cạnh.','Đứng một mình','+1')
-      +o(w([6,7,8,20],[6,7,8]),'Tính số viên của cả dải liền nhau, gồm viên mới.','Nối dải ngang 3 viên','+3')
-      +o(w([6,11,16,3],[6,11,16]),'Dải dọc cũng tính giống dải ngang.','Nối dải dọc 3 viên','+3')
-      +o(w([6,7,8,12,17],[6,7,8,12,17]),'Viên mới nằm ở chỗ giao nhau thì được cả hai dải: 3 + 3.','Nối cả ngang và dọc','+6')
-      +'</div><h4>Gạch vỡ (trừ cuối mỗi vòng)</h4><div class="gv">'+G.FLOOR.map(v=>`<i>${am(v)}</i>`).join('')+'</div><p>Mỗi ô có gạch bị trừ đúng số ghi trên ô, Ấn Thợ Cả cũng chiếm 1 ô. Đầy 7 ô là trừ 14, vỡ thêm nữa không trừ. Điểm không xuống dưới 0.</p><h4>Thưởng khi hết ván</h4><div class="cs">'
-      +o(w([10,11,12,13,14],[10,11,12,13,14]),'Mỗi hàng ngang lát kín 5 viên.','Đủ hàng ngang','+2')
-      +o(w([2,7,12,17,22],[2,7,12,17,22]),'Mỗi cột dọc lát kín 5 viên.','Đủ cột dọc','+7')
-      +o(w(cung,cung),'Lát đủ 5 viên cùng một loại.','Đủ bộ 5','+10')
-      +'</div><p>Ván kết thúc sau vòng có người lát kín một hàng ngang. Bằng điểm thì ai nhiều hàng ngang hơn thắng, vẫn bằng thì cùng thắng.</p>'); }
-  function anGiai(S,ME){ const f=ME>=0?S.P[ME].fl.length:0, g=cam(S,ME)||S.seal?null:S.next; return bang('nho','Ấn Thợ Cả',`<div class="ag">${img(AN)}<div><p>Người đầu tiên lấy gạch ở giữa bàn trong vòng sẽ nhận Ấn.</p><p class="lo">Được: đi đầu vòng sau.</p><p class="ha">Mất: Ấn chiếm 1 ô gạch vỡ${ME>=0&&S.seal?f<7?`. Lúc này bạn nhận là ${am(G.FLOOR[f])} điểm`:'. Hàng vỡ của bạn đã đầy nên không bị trừ thêm':''}.</p><p>${S.seal?'Ấn đang ở giữa bàn.':ME>=0&&S.next===ME?'Bạn đang giữ Ấn.':`${ten(S,g==null?S.next:g)} đang giữ Ấn.`}</p></div></div>`); }
-  function chonKhay(S,s){ const a=S.tray[s]||[]; return bang('nho ck2','Khay '+(s+1)+': chọn loại gạch',`<div class="pk">${[...new Set(a)].map(c=>`<button data-pick="${s},${c}">${img(c)}<span>${a.filter(x=>x===c).length} ${C[c].n}</span></button>`).join('')}</div>`); }
-  function xemBan(S,i){ return bang('xb','Bàn của '+ten(S,i),`<div class="gb-me"><div class="in${di(S,i)?' turn':''}">${dau(S,i,false)}${board(S,i,'xem')}</div></div>`); }
+    return bang('ct','Cách tính điểm','<h4>Lát 1 viên</h4><div class="cs">'
+      +o(w([6,18],[6]),'Không có viên sát cạnh.','Đứng một mình','+1')
+      +o(w([6,7,8,20],[6,7,8]),'Đếm cả dải liền nhau.','Nối dải ngang 3 viên','+3')
+      +o(w([6,11,16,3],[6,11,16]),'Đếm như dải ngang.','Nối dải dọc 3 viên','+3')
+      +o(w([6,7,8,12,17],[6,7,8,12,17]),'Được cả hai dải: 3 + 3.','Nối cả ngang và dọc','+6')
+      +'</div><h4>Gạch vỡ, trừ cuối vòng</h4><div class="gv">'+G.FLOOR.map(v=>`<i>${am(v)}</i>`).join('')+'</div><p>Ấn cũng chiếm 1 ô. Điểm không xuống dưới 0.</p><h4>Thưởng cuối ván</h4><div class="cs">'
+      +o(w([10,11,12,13,14],[10,11,12,13,14]),'Mỗi hàng kín 5 viên.','Đủ hàng ngang','+2')
+      +o(w([2,7,12,17,22],[2,7,12,17,22]),'Mỗi cột kín 5 viên.','Đủ cột dọc','+7')
+      +o(w(cung,cung),'Đủ 5 viên cùng loại.','Đủ bộ 5','+10')
+      +'</div><p>Có người kín 1 hàng ngang thì hết ván. Bằng điểm: ai nhiều hàng ngang hơn thắng.</p>'); }
+  function anGiai(S,ME){ const f=ME>=0?S.P[ME].fl.length:0, g=cam(S,ME)||S.seal?null:S.next; return bang('nho','Ấn Thợ Cả',`<div class="ag">${img(AN)}<div><p>Ai lấy ở giữa bàn trước thì nhận.</p><p class="lo">Được: đi đầu vòng sau.</p><p class="ha">Mất: 1 ô gạch vỡ${ME>=0&&S.seal?f<7?` (${am(G.FLOOR[f])})`:' (đã đầy, không trừ)':''}.</p>${S.seal?'':`<p>${ME>=0&&S.next===ME?'Bạn':ten(S,g==null?S.next:g)} đang giữ.</p>`}</div></div>`); }
+  function chonKhay(S,s){ const a=S.tray[s]||[]; return bang('nho ck2','Chọn gạch',`<div class="pk">${[...new Set(a)].map(c=>`<button data-pick="${s},${c}">${img(c)}<span>${a.filter(x=>x===c).length} ${C[c].n}</span></button>`).join('')}</div>`); }
+  function xemBan(S,i){ return bang('xb',ten(S,i),`<div class="gb-me"><div class="in${di(S,i)?' turn':''}">${dau(S,i,false)}${board(S,i,'xem')}</div></div>`); }
 
   /* chỉ thay phần thật sự đổi để màn hình đứng yên và không mất cú chạm */
   function set(id,h){ if(H[id]===h) return; H[id]=h; const e=$(id); if(e) e.innerHTML=h; }
@@ -123,7 +123,7 @@ const GBUI=(()=>{
     window.__GS=S; const k=S.round+'/'+S.seq; if(k!==tkey){ tkey=k; sel=null; gui=null; nhac=''; if(pop&&pop.k==='khay') pop=null; if(S.phase!=='over') hide=false; }
     const from=before(S), can=ME>=0&&di(S,ME), n=S.seats.length, others=S.seats.map((_,i)=>i).filter(i=>i!==ME).sort((x,y)=>((x-ME+n)%n)-((y-ME+n)%n));
     layout(S,ME); const h=api.esc(hint(S,ME)), xong=S.phase==='over'&&hide;
-    set('gb-nt',`<p role="status" class="${can?'go':''}" title="${h}">${h}</p><span>Vòng <b>${S.round}</b></span><button ${xong?'data-hide="1"':'data-ct="1"'}>${xong?'Kết quả':'Tính điểm'}</button>`);
+    set('gb-nt',`<p role="status" class="${can?'go':''}" title="${h}">${h}</p><span>Vòng <b>${S.round}</b></span><button ${xong?'data-hide="1" aria-label="Xem kết quả"':'data-ct="1" aria-label="Cách tính điểm"'}>${xong?'★':'?'}</button>`);
     set('gb-ops',others.map(i=>opp(S,i)).join(''));
     set('gb-tys',S.tray.map((_,s)=>`<div class="ty" id="gb-y${s}" data-s="${s}"></div>`).join('')); S.tray.forEach((t,s)=>{ const kk=(B.pk?'p':'')+t.join(), id='gb-y'+s, e=$(id); if(e&&e._k!==kk){ e._k=kk; e.innerHTML=khay(S,s); e.classList.toggle('z',!t.length); } });
     set('gb-mid',pool(S)); set('gb-me',ME>=0?`<div class="in${can?' turn':''}">${dau(S,ME,true)}${board(S,ME,'me',can&&!gui)}</div>`:'');
