@@ -80,7 +80,7 @@
 
   /* ---------- nhịp: hiện thẻ khi mình chơi xong, báo khi người mình hẹn chơi xong ---------- */
   const biet=()=>GAME?(P.vanBiet||Date.now()-T0>26000):Date.now()-T0>2500;
-  const che=()=>!!document.querySelector('#pbg-gate,#pbg-login.open,#pj-ov.open,#msr.open');
+  const che=()=>!!document.querySelector('#pbg-gate,#pbg-login.open,#pj-ov.open'+(innerWidth<640?',#msr.open':''));
   function nhip(){ if(!P.user||document.hidden) return;
     if(P.dangVan()>=2){ if(mo) dong(); }
     else if(biet()){ const L=doc('den'); if(L.some(x=>!x.thay)&&!che()){ L.forEach(x=>{ x.thay=1; }); ghi('den',L); mo=true; } if(mo) ve(); }
