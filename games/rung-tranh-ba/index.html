@@ -295,7 +295,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=35">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=36">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
 <script src="../../core/room.js?v=4"></script>
@@ -2707,7 +2707,7 @@ function netRoom(){
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
   PBGroom.theme('rung-tranh-ba', {bg: '#2f6b2c', bg2: '#4f9a3a'});
   PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-5.webp',
-    top: FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
+    top: XOAYN + FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
     note: !mine ? 'Chạm một phe để chọn' : host ? (!ready ? 'Chờ mọi người chọn phe' : n < 2 ? 'Cần thêm 1 người hoặc máy để bắt đầu' : '') : hp ? 'Chờ ' + clN(hp.p.nm) + ' bắt đầu ván' : 'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
@@ -2874,13 +2874,15 @@ function rbxBind(id, get, set, min, maxF){ const el = document.getElementById(id
   el.addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (!b || b.disabled) return; e.stopPropagation(); const L = get().slice(); if (b.dataset.bm === '+' && L.length < maxF()) L.push(L.length ? L[L.length - 1] : 'med'); else if (b.dataset.bm === '-' && L.length > min) L.pop(); set(L); }, true);
   el.addEventListener('change', e => { const s = e.target.closest('[data-bl]'); if (!s) return; const L = get().slice(); L[+s.dataset.bl] = s.value; set(L); }); }
 function botFacs(me){ return FACS.filter(x => x !== me); }
+/* lời nhắc xoay ngang, có sẵn trong phòng chờ, phòng chơi với máy và màn chính; chỉ hiện khi điện thoại đang cầm dọc */
+const XOAYN = `<div class="xn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="33" rx="4"/><path d="M22 34.5h4"/></svg><span><b>Trò này chơi màn hình ngang</b><small>Xoay ngang máy trước khi vào ván nhé</small><small class="xk">Máy chưa xoay? Mở khóa xoay màn hình rồi cầm ngang</small></span><i role="button" tabindex="0" data-xoay>Xoay</i></div>`;
 function menuStep(st){
   if (st === 'room' && window.PBGroom && NET.room) return netRoom();
   roomOff();
   let h = '';
   if (st === 'home' || (st === 'online' && !NET.room && typeof PeerRoom !== 'undefined')){
     const live = gameStarted && S && !S.over;
-    h = `<div class="hp"><div class="anh">${['bird', 'cat', 'wood', 'vag'].map(f => `<img src="${IMG.ch[f]}" alt="" style="--c:${FAC[f].css}">`).join('')}</div><div class="ttl">Rừng Tranh Bá</div>
+    h = `<div class="hp"><div class="anh">${['bird', 'cat', 'wood', 'vag'].map(f => `<img src="${IMG.ch[f]}" alt="" style="--c:${FAC[f].css}">`).join('')}</div><div class="ttl">Rừng Tranh Bá</div>${XOAYN}
       ${live ? '<button class="big" data-m="resume">▶ Tiếp tục ván</button>' : ''}
       <button class="big" data-m="n:mk">👥 Tạo phòng</button>
       <button data-m="bot"><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Chơi với máy</button>
@@ -2894,7 +2896,7 @@ function menuStep(st){
       <div class="lb-hero"><img class="lb-cover" src="do-choi/bia-5.webp" alt="" onerror="this.style.display='none'">
         <button type="button" class="lb-back" data-m="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 class="lb-title">Rừng Tranh Bá</h2></div>
-      <div class="lb-body">
+      <div class="lb-body">${XOAYN}
         <section class="lb-sec"><h3>Phe của bạn</h3><div class="lb-facs">${FACS.map(f => `<button type="button" data-bf="${f}" class="${f === RFAC ? 'on' : ''}" aria-pressed="${f === RFAC}"><img src="${IMG.ch[f]}" alt=""><span>${MENU_F[f][0]}</span></button>`).join('')}</div></section>
         <section class="lb-sec"><h3>Số máy chơi cùng</h3><div class="lb-seg" role="radiogroup" aria-label="Số máy">${[1,2,3].map(n => `<button type="button" data-bn="${n}" class="${n === RBL.length ? 'on' : ''}" role="radio" aria-checked="${n === RBL.length}">${n}</button>`).join('')}</div></section>
         <section class="lb-sec"><h3>Độ khó</h3><div class="lb-seg lv" role="radiogroup" aria-label="Độ khó">${LV.map(([v, t]) => `<button type="button" data-ball="${v}" class="${v} ${all === v ? 'on' : ''}" role="radio" aria-checked="${all === v}">${t}</button>`).join('')}</div></section>
@@ -4298,11 +4300,22 @@ window.__fpn = {
 };
 
 </script>
-<div id="rot"><i>📱</i><div>Xoay ngang điện thoại để chơi</div><button type="button" onclick="document.body.classList.add('norot')">Vẫn chơi màn hình dọc</button><a href="../../index.html">← Về trang chủ</a></div>
+<div id="rot" role="dialog" aria-modal="true" aria-labelledby="rotT">
+  <div class="rt-canh" aria-hidden="true"><div class="rt-may"><span><img src="do-choi/bia-5.webp" alt=""></span></div><svg class="rt-cung" viewBox="0 0 100 100"><path d="M84 40A36 36 0 0 0 52 14"/><path d="M61 6.5 51 14l9 8.5"/></svg></div>
+  <div class="rt-the"><h2 id="rotT">Xoay ngang để vào rừng</h2><p>Rừng Tranh Bá chỉ chơi ở màn hình ngang. Bạn đồng ý xoay rồi cầm ngang máy là vào ván ngay, chỗ của bạn vẫn được giữ.</p>
+    <button type="button" data-xoay>Đồng ý xoay ngang</button><div class="rt-giup" role="status" hidden></div><a href="../../index.html">← Về trang chủ</a></div>
+</div>
 <script>
-(function(){ const lock = () => { try { const d = document.documentElement; (d.requestFullscreen ? d.requestFullscreen() : Promise.resolve()).catch(() => {}).finally(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e){} }); } catch (e){} };
-  try { screen.orientation.lock('landscape').catch(() => {}); } catch (e){}
-  let done = false; addEventListener('pointerdown', () => { if (done || !matchMedia('(max-width:900px)').matches) return; done = true; lock(); }, {passive: true}); })();
+/* CHỈ CHƠI MÀN HÌNH NGANG: điện thoại cầm dọc thì chưa vào được ván. Android bấm đồng ý là máy tự xoay; iPhone không cho trang web tự xoay nên chỉ cách mở khóa xoay */
+(function(){ const D = document.documentElement, B = document.body, ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), doc = matchMedia('(orientation:portrait) and (max-width:900px)');
+  if (!navigator.maxTouchPoints && !('ontouchstart' in window) && matchMedia('(hover:hover) and (pointer:fine)').matches) B.classList.add('norot');      // máy tính kéo cửa sổ hẹp: vẫn chơi như cũ
+  const khoa = () => { try { return screen.orientation.lock('landscape').catch(() => {}); } catch (e){ return Promise.resolve(); } };
+  const lock = () => { try { return (D.requestFullscreen && !document.fullscreenElement ? D.requestFullscreen() : Promise.resolve()).catch(() => {}).then(khoa); } catch (e){ return khoa(); } };
+  const app = /FBAN|FBAV|Instagram|Zalo|TikTok|musical_ly/i.test(ua), giup = document.querySelector('#rot .rt-giup');
+  const chi = () => { giup.hidden = false; giup.innerHTML = '<b>Máy chưa tự xoay được, bạn làm giúp mình:</b><ol>' + (ios ? '<li>Vuốt từ góc phải trên cùng xuống</li><li>Tắt nút hình ổ khóa có mũi tên xoay</li>' : '<li>Vuốt từ mép trên màn hình xuống</li><li>Bật nút Tự động xoay</li>') + '<li>Cầm ngang điện thoại</li></ol>' + (app ? '<p>Nếu vẫn chưa xoay, mở trang này bằng ' + (ios ? 'Safari' : 'Chrome') + ' nhé.</p>' : ''); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-xoay]'); if (!b) return; e.preventDefault(); e.stopPropagation(); lock(); setTimeout(() => { if (!doc.matches) return; if (b.closest('#rot')) chi(); else b.closest('.xn').classList.add('mo'); }, 900); }, true);
+  const doi = () => { if (!doc.matches) giup.hidden = true; }; doc.addEventListener ? doc.addEventListener('change', doi) : doc.addListener && doc.addListener(doi);
+  khoa(); let done = false; addEventListener('pointerdown', e => { if (done || !matchMedia('(max-width:900px)').matches || (e.target.closest && e.target.closest('[data-xoay],input'))) return; done = true; lock(); }, {passive: true}); })();
 </script>
 </body>
 </html>
