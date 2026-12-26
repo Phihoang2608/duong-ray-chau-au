@@ -1,0 +1,24 @@
+nhà {"iw":443,"ih":959,"cw":430,"sw":443,"bw":442,"vv":430,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 442","SPAN#mbAvL. static 438","ASIDE#rpPanel.rp fixed 916","DIV#.rp-h static 916","H3#rpTitle. static 858","BUTTON#rpClose.rp-x static 900","DIV#rpBody.rp-body static 916","NAV#.mobile-dock fixed 443"]}
+phòng {"iw":443,"ih":959,"cw":430,"sw":443,"bw":442,"vv":430,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 442","SPAN#mbAvL. static 438","ASIDE#rpPanel.rp fixed 916","DIV#.rp-h static 916","H3#rpTitle. static 858","BUTTON#rpClose.rp-x static 900","DIV#rpBody.rp-body static 916","NAV#.mobile-dock fixed 443"]}
+ĐẠT đo 430 6962ms
+nhà {"iw":443,"ih":959,"cw":430,"sw":443,"bw":442,"vv":430,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 442","SPAN#mbAvL. static 438","ASIDE#rpPanel.rp fixed 916","DIV#.rp-h static 916","H3#rpTitle. static 858","BUTTON#rpClose.rp-x static 900","DIV#rpBody.rp-body static 916","NAV#.mobile-dock fixed 443"]}
+phòng, khóa cuộn {"iw":430,"ih":932,"cw":430,"sw":430,"bw":442,"vv":430,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 442","SPAN#mbAvL. static 438","ASIDE#rpPanel.rp fixed 903","DIV#.rp-h static 903","H3#rpTitle. static 845","BUTTON#rpClose.rp-x static 887","DIV#rpBody.rp-body static 903","DIV#pbg-dr. fixed 808"]}
+ĐẠT đo 430 6824ms
+nhà {"iw":360,"ih":639,"cw":320,"sw":360,"bw":360,"vv":320,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 360","SPAN#mbAvL. static 356","ASIDE#rpPanel.rp fixed 712","DIV#.rp-h static 712","H3#rpTitle. static 654","BUTTON#rpClose.rp-x static 696","DIV#rpBody.rp-body static 712","NAV#.mobile-dock fixed 360"]}
+phòng {"iw":360,"ih":639,"cw":320,"sw":360,"bw":360,"vv":320,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 360","SPAN#mbAvL. static 356","ASIDE#rpPanel.rp fixed 712","DIV#.rp-h static 712","H3#rpTitle. static 654","BUTTON#rpClose.rp-x static 696","DIV#rpBody.rp-body static 712","NAV#.mobile-dock fixed 360"]}
+ĐẠT đo 320 6372ms
+nhà {"iw":360,"ih":639,"cw":320,"sw":360,"bw":360,"vv":320,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 360","SPAN#mbAvL. static 356","ASIDE#rpPanel.rp fixed 712","DIV#.rp-h static 712","H3#rpTitle. static 654","BUTTON#rpClose.rp-x static 696","DIV#rpBody.rp-body static 712","NAV#.mobile-dock fixed 360"]}
+phòng, khóa cuộn {"iw":320,"ih":568,"cw":320,"sw":320,"bw":360,"vv":320,"sc":1,"tran":["BUTTON#mbAv.mb-av relative 360","SPAN#mbAvL. static 356","ASIDE#rpPanel.rp fixed 672","DIV#.rp-h static 672","H3#rpTitle. static 614","BUTTON#rpClose.rp-x static 656","DIV#rpBody.rp-body static 672","DIV#pbg-dr. fixed 636"]}
+ĐẠT đo 320 6304ms
+nhà {"iw":412,"ih":915,"cw":412,"sw":412,"bw":412,"vv":412,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 865","DIV#.rp-h static 865","H3#rpTitle. static 807","BUTTON#rpClose.rp-x static 849","DIV#rpBody.rp-body static 865","DIV#pbg-dr. fixed 790"]}
+phòng {"iw":412,"ih":915,"cw":412,"sw":412,"bw":412,"vv":412,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 865","DIV#.rp-h static 865","H3#rpTitle. static 807","BUTTON#rpClose.rp-x static 849","DIV#rpBody.rp-body static 865","DIV#pbg-dr. fixed 790"]}
+ĐẠT đo 412 6626ms
+nhà {"iw":412,"ih":915,"cw":412,"sw":412,"bw":412,"vv":412,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 865","DIV#.rp-h static 865","H3#rpTitle. static 807","BUTTON#rpClose.rp-x static 849","DIV#rpBody.rp-body static 865","DIV#pbg-dr. fixed 790"]}
+phòng, khóa cuộn {"iw":412,"ih":915,"cw":412,"sw":412,"bw":412,"vv":412,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 865","DIV#.rp-h static 865","H3#rpTitle. static 807","BUTTON#rpClose.rp-x static 849","DIV#rpBody.rp-body static 865","DIV#pbg-dr. fixed 790"]}
+ĐẠT đo 412 7008ms
+nhà {"iw":390,"ih":844,"cw":390,"sw":390,"bw":390,"vv":390,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 819","DIV#.rp-h static 819","H3#rpTitle. static 761","BUTTON#rpClose.rp-x static 803","DIV#rpBody.rp-body static 819","DIV#pbg-dr. fixed 768"]}
+phòng {"iw":390,"ih":844,"cw":390,"sw":390,"bw":390,"vv":390,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 819","DIV#.rp-h static 819","H3#rpTitle. static 761","BUTTON#rpClose.rp-x static 803","DIV#rpBody.rp-body static 819","DIV#pbg-dr. fixed 768"]}
+ĐẠT đo 390 7409ms
+nhà {"iw":390,"ih":844,"cw":390,"sw":390,"bw":390,"vv":390,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 819","DIV#.rp-h static 819","H3#rpTitle. static 761","BUTTON#rpClose.rp-x static 803","DIV#rpBody.rp-body static 819","DIV#pbg-dr. fixed 768"]}
+phòng, khóa cuộn {"iw":390,"ih":844,"cw":390,"sw":390,"bw":390,"vv":390,"sc":1,"tran":["ASIDE#rpPanel.rp fixed 819","DIV#.rp-h static 819","H3#rpTitle. static 761","BUTTON#rpClose.rp-x static 803","DIV#rpBody.rp-body static 819","DIV#pbg-dr. fixed 768"]}
+ĐẠT đo 390 8292ms
