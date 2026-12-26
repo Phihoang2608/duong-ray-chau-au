@@ -328,6 +328,11 @@
   .pj-card .bg{width:64px;height:64px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
   .pj-card .i{flex:1;min-width:0}
   .pj-card .rk{font:800 17px/1.15 "Baloo 2","Be Vietnam Pro",sans-serif}
+  .pj-cap{position:relative;flex:none;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff,#E3EEFF);box-shadow:0 2px 6px rgba(30,70,150,.22);box-sizing:border-box}
+  .pj-cap svg{position:absolute;inset:0;width:100%;height:100%}.pj-cap circle{fill:none;stroke-width:5.5}.pj-cap .n{stroke:#C9DAF6}.pj-cap .c{stroke:#2F7BEA;stroke-linecap:round}
+  .pj-cap b{position:relative;display:block!important;margin:-9px 0 0!important;font:800 21px/1 "Baloo 2","Be Vietnam Pro",sans-serif!important;color:#1B4FA8!important}.pj-cap>i{position:absolute;left:0;right:0;bottom:11px;text-align:center;font:800 8.5px/1 "Be Vietnam Pro",sans-serif;letter-spacing:.06em;color:#5C7FB8}
+  .pbg-avc{position:relative;flex:none;margin-bottom:8px}.pbg-avc .pj-cap{position:absolute;right:-3px;bottom:-14px;width:36px;height:36px;border:2px solid #fff}.pbg-avc .pj-cap b{margin:0!important;font-size:15px!important}.pbg-avc .pj-cap>i{display:none}
+  .pj-up .pj-cap{margin:6px auto 2px}
   .pj-card .lv{font-size:12.5px;color:#6b5a78;margin:2px 0 4px}
   .pj-bar{height:9px;border-radius:9px;background:#f1e3c8;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
   .pj-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffb23e,#ff7a1e)}
@@ -468,7 +473,7 @@
     if(ex) setTimeout(()=>P.toast&&P.toast('Đã max cấp '+MAXLV+': EXP thừa đổi thành +'+ex+' xu'),600); }
 
   function levelUp(L,T,newTier,gained){ const un=newTier?AVS.filter(a=>a.how==='tier:'+T.k):[];
-    const b=open(`<div class="pj-up"><img class="bg" src="${T.badge}" alt=""><div class="big">${newTier?'LÊN RANK!':'LÊN CẤP!'}</div><h3>${esc(T.full)} · Cấp ${L.lv}${L.max?' · MAX':''}</h3>${gained?`<div class="pj-gain"><span class="pj-xu">+${gained*LV_XU}</span><span>✦ +${gained*LV_ES} tinh túy</span><span>Tinh túy mỗi ván +${L.lv}%</span></div>`:''}
+    const b=open(`<div class="pj-up"><img class="bg" src="${T.badge}" alt=""><div class="big">${newTier?'LÊN RANK!':'LÊN CẤP!'}</div><h3>${esc(T.full)}</h3>${capHTML(G().xp)}${gained?`<div class="pj-gain"><span class="pj-xu">+${gained*LV_XU}</span><span>✦ +${gained*LV_ES} tinh túy</span><span>Tinh túy mỗi ván +${L.lv}%</span></div>`:''}
       ${un.length?`<div class="sub">Mở khóa ảnh đại diện mới:</div><div style="display:flex;justify-content:center;gap:10px">${un.map(a=>`<div class="pj-av"><img src="${a.src}" alt=""><span>${esc(a.n)}</span></div>`).join('')}</div>`:'<div class="sub">Chơi tiếp để leo rank cao hơn!</div>'}
       <button class="pj-ok" data-ok>Tuyệt vời!</button></div>`);
     try{ window.SFX&&SFX.play&&SFX.play('win'); }catch(e){} b.querySelector('[data-ok]').onclick=close; }
@@ -673,8 +678,11 @@
       <div class="pj-h">Cách nhận EXP & xu</div><div class="pj-ach"><div class="ic">${IC('i-game',28)}</div><div class="t">Chơi xong 1 ván: <b style="display:inline">+20 EXP</b>, thắng thêm <b style="display:inline">+40 EXP</b><br>Xu theo thứ hạng ván: hạng 1 <b style="display:inline">+20</b>, hạng 2 +10, hạng 3 +5, còn lại +2 (chơi với máy: 1/3)<br>Chơi online với người thật: <b style="display:inline">EXP x1,5</b><br>Ván càng lâu EXP càng nhiều (ván dài nhất ×1,8, ván chớp nhoáng ×0,5)<br>Nhiệm vụ ngày và tuần đều có thưởng xu<br>Tối đa cấp ${MAXLV}. Từ cấp 20 trở lên mỗi cấp cần khoảng 30 ván</div></div>
       <div class="pj-h">Thành tích (${ACH.filter(A=>g.ach[A.id]).length}/${ACH.length})</div>${ACH.map(A=>`<div class="pj-ach ${g.ach[A.id]?'ok':''}"><div class="ic">${IC(g.ach[A.id]?'i-medal':'i-lock',26)}</div><div class="t"><b>${esc(A.n)}</b>${esc(A.d)}</div><div class="rw">${rwHTML(A)}${A.av?'<span class="av">+ ảnh đại diện</span>':''}</div></div>`).join('')}`);
     bindCard(b); }
+  /* Vòng tròn cấp: đứng riêng, không ghi chung dòng với tên hạng. Viền xanh chạy theo EXP */
+  function capHTML(xp){ const L=lvl(xp), pt=L.max?100:Math.max(0,Math.min(100,Math.round(L.cur*100/L.need))), t=L.max?'Cấp '+L.lv+', cao nhất':`Cấp ${L.lv}, còn ${L.need-L.cur} EXP là lên cấp ${L.lv+1}`;
+    return `<span class="pj-cap" role="img" aria-label="${t}" title="${t}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="n" cx="30" cy="30" r="26"/><circle class="c" cx="30" cy="30" r="26" pathLength="100" stroke-dasharray="${pt} 100" transform="rotate(-90 30 30)"/></svg><b>${L.lv}</b><i>CẤP</i></span>`; }
   function cardHTML(inModal){ const g=G(), L=lvl(g.xp), T=rtier(g), S=dailyState();
-    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · Cấp ${L.lv} · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div></div>
+    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · <span class="pj-xu">${g.xu}</span></div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div>${capHTML(g.xp)}</div>
       <div class="pj-row"><button class="pj-btn o" data-pj="daily">${IC('i-gift',22)}Quà hằng ngày${S.claimed?'':'<span class="dot"></span>'}</button><button class="pj-btn" data-pj="shop">${IC('i-coin',22)}Shop vật phẩm</button><button class="pj-btn" data-pj="av">${IC('i-avatar',22)}Tủ đồ</button>${inModal?'':`<button class="pj-btn" data-pj="rank">${IC('i-trophy',22)}Rank & thành tích</button>`}</div>
       ${(()=>{ const CI=chestInfo(), st=stShow(g), hot=g.pd===today();
         const qd=g.qd===today(), qs=QUESTS.map(q=>[qd&&g[q[0]],q[1],'+'+q[2]+' EXP · +'+q[3]+' xu · ✦+'+q[4]]), nq=qs.filter(q=>q[0]).length;
@@ -684,9 +692,9 @@
           <button class="pj-btn sm" data-pj="chest">${IC('i-chest',20)}Rương tối${(!CI.claimed&&CI.ready)?'<span class="dot"></span>':''}</button>
           <button class="pj-btn sm" data-pj="lg">${IC('i-trophy',20)}Giải tuần</button></div>
         <div class="pj-qs"><b class="qh">Nhiệm vụ hôm nay · ${nq}/3</b>${qs.map(q=>`<span class="q ${q[0]?'ok':''}">${IC(q[0]?'i-check':'i-clock',15)}${q[1]}<i>${q[2]}</i></span>`).join('')}</div>`; })()}`; }
-  /* Thẻ rank gọn cho trang "Tôi" trên điện thoại: chỉ huy hiệu + tên bậc + "x/y sao · Cấp n" + thanh tiến độ (xu đã có ở thanh trên cùng) */
+  /* Thẻ rank gọn cho trang "Tôi" trên điện thoại: chỉ huy hiệu + tên bậc + "x/y sao" + thanh tiến độ + vòng tròn cấp (xu đã có ở thanh trên cùng) */
   function rankHTML(){ const g=G(), L=lvl(g.xp), T=rtier(g);
-    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))} · Cấp ${L.lv}</div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div></div>`; }
+    return `<div class="pj-card"><img class="bg" src="${T.badge}" alt="Rank ${esc(T.full)}"><div class="i"><div class="rk" style="color:${T.col2}">${esc(T.full)}</div><div class="lv">${esc(lpText(T))}</div><div class="pj-bar"><i style="width:${T.pct}%"></i></div></div>${capHTML(g.xp)}</div>`; }
   function bindCard(root){ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pj; if(k==='daily') dailyOpen(); else if(k==='shop') avOpen('sh'); else if(k==='av') avOpen('av'); else if(k==='frz') buyFreeze(); else if(k==='chest') chestOpen(); else if(k==='lg') leagueOpen(); else rankOpen(); }); }
 
   /* ---------- gắn vào trang ---------- */
@@ -1093,10 +1101,11 @@
         <img class="fs-rkb fs-rkb-me" src="${ROOT}brand/rank/${TIERS[curIdx].bi}.webp" alt="${esc(T.name)}" width="104" height="104">
         <div class="fskh-y">
           <div class="fskh-dh" style="color:${T.col}!important">${esc(T.full||T.name)}</div>
-          <div class="fskh-sub">Cấp <b>${L.lv}</b>${L.max?' (max)':''} · ${g.rp||0} sao tích lũy</div>
+          <div class="fskh-sub">${g.rp||0} sao tích lũy</div>
           ${nxTier?`<div class="fskh-bar"><i style="width:${pctInTier}%"></i></div>
           <div class="fskh-nx">Đạt ${pctInTier}% bậc hiện tại · Bậc kế: <b>${nxTier.name}</b></div>`:'<div class="fskh-nx fskh-max">👑 Bậc cao nhất — Thánh Đế</div>'}
         </div>
+        ${capHTML(g.xp)}
       </div>
     </div>
     <div class="fskms">
@@ -1333,7 +1342,7 @@
     const g=G(), T=g.tbl; if(!T||!betApi||T.pend) return; if(g.xu<RB_XU){ P.toast&&P.toast('Không đủ xu.'); return; } if(dayLeft(g)<RB_XU){ P.toast&&P.toast('Hôm nay bạn đã đổi đủ '+DAY_MAX+' xu sang phỉnh. Mai mới đổi tiếp được.'); return; }
     T.pend={c:T.chips,t:NOW()}; t.disabled=true; t.textContent='Đang mua…'; betApi.act({t:'rebuy'}); });
   window.addEventListener('pagehide',()=>{ try{ if(G().tbl) save(); }catch(e){} });
-  P.prog={ save, shopLai, banBe, chestInfo, dailyState, today, wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
+  P.prog={ save, shopLai, banBe, capHTML, chestInfo, dailyState, today, wake, onRound, refCheck, bet, betSettle, walletOpen, stkOwned, applySkins, wallet, fsLoad, fsBadge, fsTop, fsHTML, fsPageHTML, fsBdgOf, fsTitle, fsTier, FS_MS, qsPageHTML, stPageHTML, rkPageHTML, lgPageHTML, lgLoad, lgBoard, LG_PRIZE, rkGuideHTML, avInner, rkMeta:{START,PER,TA_STARS,LOSSF,DIV}, achPageHTML, questHTML, questBind, questBadge, missions, missionClaim, weekBonusClaim, habit, QUESTS, stMul, start, refresh, onGame, live, liveEnd, streakInfo, fsAll, dailyOpen, avOpen, rankOpen, chestOpen, leagueOpen, buyFreeze, cardHTML, rankHTML, bindCard, lvl, rtier, TIERS, AVS, ACH, G,
     badgeOf:(prog)=>rtier(prog||{}), lpText, framedAv, FRAMES };
 
   /* ===== PBG.pc: danh tính người chơi dùng chung (avatar tài khoản + huy hiệu Rank) cho mọi game =====

@@ -34,12 +34,12 @@ Không dùng `delete`: web lưu bằng `set(merge)` nên khóa đã xóa vẫn c
 - Vòng quay 10 ô. Ô mũ, đeo cổ, áo, cánh cho một món ngẫu nhiên hợp Pet đang nuôi, ưu tiên món chưa có; đủ hết thì đổi thành xu.
 - Bản 8: đồ được vẽ mặc thẳng lên từng dạng Pet rồi mới tách lớp, nên ôm đúng đầu, cổ, lưng. Ảnh dùng khung rộng hơn thân (thêm 30% trái, 10% phải, 12% trên, 7% dưới). File `-x` là lớp xóa phần sừng cũ dưới mũ (danh sách `XOA` trong `core/pet-hinh.js`).
 
-## Phòng Pet và biểu cảm (bản 14, V=571)
-- Nút "Phòng Pet" ở trang chủ mở phòng. Trong phòng có đúng hai nút Tủ đồ và Thông tin. Trong ván thì không mở phòng, menu ba chấm mở bảng Pet có hai mục đó.
+## Phòng Pet và biểu cảm (bản 15, V=573)
+- Nút "Phòng Pet" ở trang chủ mở phòng. Trong phòng có đúng ba nút Tủ đồ, Nhiệm vụ và Thông tin. Trong ván thì không mở phòng, menu ba chấm mở bảng Pet có ba mục đó.
 - Tắt phòng: `PHONG: false` trong `core/petdata.js`, nút ở trang chủ trở lại mở bảng cũ.
 - Cho ăn ngay trong phòng: chạm món đang có là ăn, món chưa có thì chạm hai lần để mua bằng xu ảo. Trần 5 món một ngày giữ nguyên. Mỗi ngày nhận một bánh quy miễn phí.
 - Ô dữ liệu mới, vẫn chỉ tăng: `gp` ngày gần nhất chơi với Pet · `vv` số lần vuốt được tính trong ngày · `bq` ngày đã nhận bánh miễn phí.
 - 12 vẻ mặt có hiệu ứng riêng: vui, thích, ăn, đói, buồn ngủ, ngủ, ăn mừng, buồn, lên cấp, dỗi, mê tít, giật mình (bảng `BC` trong `core/pet-hinh.js`). Mắt là ảnh chồng `assets/thu-cung/<dạng>-m-<kiểu mắt>.webp`, đủ 9 dạng x 7 kiểu.
 - Tâm trạng nền (`tamTrang` trong `core/pet.js`): vắng 3 ngày thì dỗi, chưa ăn thì đói, 22 giờ đến 5 giờ thì buồn ngủ. Để yên trong phòng 42 giây thì buồn ngủ, 80 giây thì ngủ. Pet không bao giờ ốm, chết hay tụt cấp.
 - Chế độ nhẹ: mắt vẫn đổi, hiệu ứng đứng yên. Máy không có WebGL2 thì dùng ảnh tĩnh, mắt vẫn đổi.
-- Menu Pet gọn theo yêu cầu 27/12: bỏ nhiệm vụ, gợi ý trò chơi, hướng dẫn chơi, phần thưởng khỏi bảng Pet. Nhiệm vụ nhận ở nút Nhiệm vụ của trang chủ, vé quay của nhiệm vụ vẫn tự cộng (`doiVe`) khi mở phòng, mở vòng quay hoặc vào lại trang. Vòng quay chỉ còn nút Quay trên thẻ Pet, quà lên cấp nằm trong Thông tin.
+- Menu Pet gọn theo yêu cầu 27/12: bỏ gợi ý trò chơi, hướng dẫn chơi, phần thưởng khỏi bảng Pet. Phi muốn giữ Nhiệm vụ: một mục gồm hôm nay và tuần này, cùng dữ liệu với nút Nhiệm vụ của trang chủ, nhận ở đâu cũng được và vé quay tự cộng (`doiVe`). Vòng quay chỉ còn nút Quay trên thẻ Pet, quà lên cấp nằm trong Thông tin.

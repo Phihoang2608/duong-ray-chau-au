@@ -10,7 +10,7 @@ const van = (p, { win = true, may = false, giay = 200, id = 'tien-len', code = '
 const trenMay = async uid => ((await C.doc('users/' + uid)).prog || {}).pet || {};
 const tong = m => Object.values(m || {}).reduce((a, b) => a + b, 0);
 const chonSoi = p => p.evaluate(() => { if (!PBG.pet.daChon()) PBG.pet._thu().chonPet('soi'); });
-/* từ bản 571 nút ở trang chủ mở phòng Pet, bảng Thông tin và Tủ đồ mở từ hai nút trong phòng */
+/* từ bản 571 nút ở trang chủ mở phòng Pet, bảng Pet mở từ ba nút Tủ đồ, Nhiệm vụ, Thông tin trong phòng */
 async function moBang(p) { await cham(p, '#petRow [data-pt=phong].pet-b'); await expect(p.locator('.pp')).toBeVisible(); await cham(p, '.pp [data-mo=pet]'); await expect(p.locator('.pet-ov')).toBeVisible(); }
 const roiPhong = async p => { await cham(p, '.pet-x'); await expect(p.locator('.pet-ov')).toBeHidden(); await cham(p, '.pp-lui'); await expect(p.locator('.pp')).toBeHidden(); };
 async function vao(p, tk) { await C.dangNhap(p, tk, '/index.html'); await sanPet(p); await chonSoi(p); }
@@ -72,11 +72,19 @@ test('P7 vật phẩm vào tủ đồ chung, mặc được cho Pet hợp loài,
   const c2 = await mayKhac(browser, info), p2 = await c2.newPage(); await vao(p2, tk); const b = await T(p2); expect(b.sp).toBe('soi'); expect(b.ds.s.e.soi.scarf.slice(10)).toBe('k-khan-do'); await c2.close(); expect(page.loi).toEqual([]);
 });
 
-test('P8 bảng Pet gọn: chỉ Thông tin và Tủ đồ, chạm được, vòng quay mở từ trang chủ, đóng xong không để lại lớp che', async ({ page }) => {
-  const tk = await C.taoTK('Pet Tam'); await vao(page, tk); await moBang(page); await expect(page.locator('.pet-2 button')).toHaveCount(2);
-  for (const m of ['do', 'pet']) { await cham(page, `[data-mu=${m}]`); await expect(page.locator(`[data-mu=${m}]`)).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.pet-nd > *').first()).toBeVisible(); }
-  expect(await page.locator('.pet-ov').textContent(), 'menu gọn: không còn nhiệm vụ và vòng quay').not.toMatch(/nhiệm vụ|vòng quay may mắn/i); await roiPhong(page); await cham(page, '#petRow [data-pt=quay]'); await expect(page.locator('.pet-ve h3')).toHaveText('Vòng quay may mắn'); await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden();
+test('P8 bảng Pet gọn: chỉ Thông tin, Nhiệm vụ và Tủ đồ, chạm được, vòng quay mở từ trang chủ, đóng xong không để lại lớp che', async ({ page }) => {
+  const tk = await C.taoTK('Pet Tam'); await vao(page, tk); await moBang(page); await expect(page.locator('.pet-2 button')).toHaveCount(3);
+  for (const m of ['do', 'nv', 'pet']) { await cham(page, `[data-mu=${m}]`); await expect(page.locator(`[data-mu=${m}]`)).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.pet-nd > *').first()).toBeVisible(); }
+  expect(await page.locator('.pet-ov').textContent(), 'menu gọn: không còn vòng quay, gợi ý, hướng dẫn').not.toMatch(/vòng quay may mắn|gợi ý trò|hướng dẫn chơi/i); await roiPhong(page); await cham(page, '#petRow [data-pt=quay]'); await expect(page.locator('.pet-ve h3')).toHaveText('Vòng quay may mắn'); await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden();
   await ngu(400); expect(await C.lopVoHinh(page)).toEqual([]); expect(page.loi).toEqual([]);
+});
+
+test('P19 mục Nhiệm vụ trong phòng Pet: đúng nhiệm vụ của trang chủ, nhận một lần được xu và 1 vé quay, tải lại không nhận thêm', async ({ page }) => {
+  const tk = await C.taoTK('Pet Mchin'); await vao(page, tk); await page.evaluate(() => { const g = PBG.prog.G(); PBG.prog.missions(); Object.assign(g.mq.p, { play: 9, win: 9, onl: 9, onw: 9, gms: 9, long: 9 }); PBG.prog.save(); });
+  const M = () => page.evaluate(() => { const m = PBG.prog.missions(), n = m.d[0]; return { id: n.id, n: n.n, got: m.d.filter(x => x.got).length, xu: PBG.prog.G().xu, thuong: n.xu, ve: PBG.pet._thu().ve }; });
+  await cham(page, '#petRow [data-pt=phong].pet-b'); await expect(page.locator('.pp')).toBeVisible(); const a = await M(); await expect(page.locator('.pp [data-mo=nv] em')).toBeVisible(); await cham(page, '.pp [data-mo=nv]'); await expect(page.locator('.pet-nd')).toContainText(a.n); await expect(page.locator('.pet-nd')).toContainText('Tuần này');
+  await cham(page, `.pet-nd [data-nh="${a.id}"]`); await expect(page.locator(`.pet-nd [data-nh="${a.id}"]`)).toHaveCount(0); const b = await M(); expect(b.got).toBe(a.got + 1); expect(b.xu).toBe(a.xu + a.thuong); expect(b.ve, 'thêm đúng 1 vé').toBe(a.ve + 1);
+  await ngu(3000); await page.reload(); await C.daVao(page, tk.uid); await sanPet(page); await ngu(1500); const c = await M(); expect(c.got).toBe(b.got); expect(c.xu).toBe(b.xu); expect(c.ve).toBe(b.ve); expect(page.loi).toEqual([]);
 });
 
 test('P9 ẩn Pet: nhớ sau khi tải lại, hiện lại được', async ({ page }) => {
@@ -86,7 +94,7 @@ test('P9 ẩn Pet: nhớ sau khi tải lại, hiện lại được', async ({ p
 
 test('P10 trong ván: mở Pet từ menu ba chấm ở nhiều game rồi đóng, bàn chơi vẫn chạm được', async ({ page }) => {
   const tk = await C.taoTK('Pet Muoi'); await C.dangNhap(page, tk, '/games/tien-len/');
-  for (const g of ['tien-len', 'da-quy', 'meo-no', 'bon-mau']) { await page.goto('/games/' + g + '/'); await C.daVao(page, tk.uid); await sanPet(page); await chonSoi(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-pet'); await expect(page.locator('.pet-2 button')).toHaveCount(2); await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden(); expect(page.loi, g).toEqual([]); }
+  for (const g of ['tien-len', 'da-quy', 'meo-no', 'bon-mau']) { await page.goto('/games/' + g + '/'); await C.daVao(page, tk.uid); await sanPet(page); await chonSoi(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-pet'); await expect(page.locator('.pet-2 button')).toHaveCount(3); await cham(page, '.pet-x'); await expect(page.locator('.pet-ov')).toBeHidden(); expect(page.loi, g).toEqual([]); }
 });
 
 test('P11 nhiệm vụ hôm trước không còn sót sang hôm nay @loi-cu', async ({ page }) => {
@@ -118,7 +126,7 @@ test('P13 lần đầu chọn 1 con; chưa tới cấp 10 thì không đổi đ�
   test.setTimeout(150_000);
   const tk = await C.taoTK('Pet Mba'); await C.dangNhap(page, tk, '/index.html'); await sanPet(page); expect((await T(page)).daChon).toBe(false);
   await van(page, { may: true, so: 1 }); expect((await T(page)).cho, 'chưa chọn Pet thì EXP được để dành').toBe(30);
-  await cham(page, '#petRow .pet-nut .pet-b'); await expect(page.locator('.pet-cn [data-sp]')).toHaveCount(3); await expect(page.locator('[data-nuoi]')).toBeDisabled(); await cham(page, '.pet-cn [data-sp=rong]'); await cham(page, '[data-nuoi]'); await expect(page.locator('.pp')).toBeVisible(); await cham(page, '.pp [data-mo=pet]'); await expect(page.locator('.pet-2 button')).toHaveCount(2);
+  await cham(page, '#petRow .pet-nut .pet-b'); await expect(page.locator('.pet-cn [data-sp]')).toHaveCount(3); await expect(page.locator('[data-nuoi]')).toBeDisabled(); await cham(page, '.pet-cn [data-sp=rong]'); await cham(page, '[data-nuoi]'); await expect(page.locator('.pp')).toBeVisible(); await cham(page, '.pp [data-mo=pet]'); await expect(page.locator('.pet-2 button')).toHaveCount(3);
   let a = await T(page); expect(a.sp).toBe('rong'); expect(a.duocDoi).toBe(false); await expect(page.locator('[data-doi]')).toHaveCount(0); expect(await page.evaluate(() => PBG.pet._thu().chonPet('soi'))).toBe(false); expect((await T(page)).sp).toBe('rong');
   await roiPhong(page); for (let i = 2; i < 11; i++) await van(page, { so: i }); a = await T(page); expect(a.cap).toBeGreaterThanOrEqual(10); expect(a.exp.rong).toBe(570); expect(a.duocDoi).toBe(true);
   await expect(async () => { await page.evaluate(() => { const b = document.querySelector('#pj-ov.open .x, #pj-ov.open button'); if (b) b.click(); }); await ngu(700); expect(await page.locator('#pj-ov.open').count()).toBe(0); expect(await page.locator('.pbg-t').count()).toBe(0); }).toPass({ timeout: 45000 });   // bảng Lên cấp và các dòng thông báo dồn lại vì giả lập 9 ván liền
