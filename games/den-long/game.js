@@ -16,7 +16,7 @@ const DL=(()=>{
     {n:'Cò Trắng',a:'Đổi lá',d:'Chọn một người và đổi lá trên tay với họ.'},
     {n:'Công Lam',a:'Buộc phải ra',d:'Không có tác dụng. Nhưng nếu cầm chung với Khỉ Con hoặc Cò Trắng thì bắt buộc phải đánh Công Lam.'},
     {n:'Thỏ Ngọc',a:'Đừng để lộ',d:'Lá lớn nhất. Nếu bạn đánh hoặc phải bỏ lá này vì bất kỳ lý do gì, bạn tắt đèn ngay.'}];
-  const GOAL=(n,goc)=>goc?({2:7,3:5,4:4})[n]:({2:6,3:5,4:4})[n]||3;
+  const GOAL=(n,goc)=>goc===true?({2:7,3:5,4:4})[n]:({2:6,3:5,4:4})[n]||3;
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
   const mkDeck=S=>{ const d=[]; cnt(S).forEach((k,v)=>{ for(let i=0;i<k;i++) d.push(v); }); return shuffle(d); };
