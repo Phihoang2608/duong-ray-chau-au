@@ -12,8 +12,10 @@ def build(t):
     if t.startswith('base_'): hut(e,t[5:])
     elif t=='o': o_trong(e)
     elif t=='keep': e.scale=(.86,)*3; e.rotation_euler=(0,0,math.radians(10)); keep(e)
+    elif t.startswith('keep-'): e.scale=(.86,)*3; e.rotation_euler=(0,0,math.radians(GOCK[t[5:]])); keep(e,math.radians(GOCK[t[5:]]))   # pháo đài đặt ở bốn góc: cổng quay vào ô đất
     else: dict(sawmill=saw,workshop=forge,recruiter=tent,roost=roost,sym=bien_sym,ruin=ruin)[t](e)
-K=dict(keep=(14,10.5,4.5)); T=['sawmill','workshop','recruiter','roost','base_fox','base_rabbit','base_mouse','ruin','keep','sym']   # bề rộng khung, cao trên, cao dưới: khớp KHUNG trong ban.js
+GOCK=dict(t=float(os.environ.get('GT',48)),p=-float(os.environ.get('GP',48)))   # t: pháo đài bên trái ô đất, p: bên phải
+K=dict(keep=(14,10.5,4.5),**{'keep-t':(14,10.5,4.5),'keep-p':(14,10.5,4.5)}); T=['sawmill','workshop','recruiter','roost','base_fox','base_rabbit','base_mouse','ruin','keep','sym']   # bề rộng khung, cao trên, cao dưới: khớp KHUNG trong ban.js
 for t in (TEN or T):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection; exec(SRC); build(t)
     w,up,dn=K.get(t,(9,6.6,2.6) if t!='sym' else (8,5.2,2.6)); me=bpy.data.meshes.new('s'); me.from_pydata([(-30,-30,0),(30,-30,0),(30,30,0),(-30,30,0)],[],[(0,1,2,3)]); pl=bpy.data.objects.new('s',me); col.objects.link(pl); pl.is_shadow_catcher=True
