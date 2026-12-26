@@ -81,7 +81,7 @@
     8
    ],
    "home": true,
-   "beta": false,
+   "beta": true,
    "oval": false,
    "note": ""
   },
@@ -217,6 +217,18 @@
    "oval": false,
    "note": ""
   },
+  "den-long": {
+   "title": "Đêm Hội Đèn Lồng",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "duong-mon": {
    "title": "Thiên Nhiên Gọi Mời",
    "frame": "table",
@@ -257,18 +269,6 @@
    "home": true,
    "beta": false,
    "oval": true,
-   "note": ""
-  },
-  "den-long": {
-   "title": "Đêm Hội Đèn Lồng",
-   "frame": "table",
-   "players": [
-    2,
-    6
-   ],
-   "home": true,
-   "beta": false,
-   "oval": false,
    "note": ""
   },
   "lat-7": {
