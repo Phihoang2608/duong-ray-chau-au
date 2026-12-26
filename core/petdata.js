@@ -147,5 +147,5 @@
               : 'Thêm một lượt quay nữa.' };
   }
 
-  window.PETDATA = { CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, anhDo, giaShop, A };
+  window.PETDATA = { PHONG: true /* công tắc phòng Pet: false thì nút ở trang chủ mở bảng Pet như cũ */, CAP_DOI, EXP, LOAI, QUA_CAP, RARITY, KIND, ITEMS, WHEEL, DUP_XU, wheelRates, slotInfo, anhDo, giaShop, A };
 })();

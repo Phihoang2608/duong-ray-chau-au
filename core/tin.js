@@ -8,6 +8,7 @@
   const P=window.PBG; if(!P||window.PBG_TIN) return;
   const S=()=>window.PBG_SAO, ROOT=P.ROOT||'', GIO=36e5, TRANGCHU=()=>!!document.getElementById('tinStrip');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const chu=s=>S()&&S().chu?S().chu(s):esc(s);
   const DAU=7000, CACH=3*60e3, TOIDA=8;                       // tin đầu sau 7 giây, các tin sau cách nhau 3 phút, chuông giữ 8 tin
   const B=t=>'brand/ic/i-'+t+'.webp', SAO='brand/rank/star-on.webp';
   const khoa=()=>'pbg-tin:'+(P.user&&P.user.uid||'');
@@ -124,9 +125,9 @@
     if(o.a==='game') location.href=ROOT+'games/'+o.v+'/'; else if(o.a==='cach') cachLen(); else if(o.a==='rank') (window.openRkPage||(()=>pg&&pg.rankOpen()))(); else if(o.a==='tuan') (window.openLgPage||(()=>pg&&pg.leagueOpen()))();
     else if(o.a==='lua') window.PBG_STREAK&&PBG_STREAK.open(); else if(o.a==='ban') P.open&&P.open('fr'); else if(o.a==='nv') P.open&&P.open('quest'); else if(o.a==='quangay') pg.dailyOpen(); else if(o.a==='ruong') pg.chestOpen(); else if(o.a==='shop') (window.shopOpen||(()=>pg.avOpen('sh')))();
     else if(o.a==='nhan'){ if(P.openDM){ const f=(P.friends||{})[o.v]||{}; P.openDM({uid:o.v,name:f.name,av:f.av}); } else P.open&&P.open('fr'); } }
-  function dai(){ const e=document.getElementById('tinStrip'); if(!e) return; const o=P.user&&doc().ds[0]; if(!o) return; const k=o.ma+o.at; if(e.dataset.k===k) return; e.dataset.k=k; e.querySelector('img').src=anh(o.i); e.querySelector('b').textContent=o.t; e.querySelector('small').textContent=o.b; e.querySelector('em').textContent=o.n; }
+  function dai(){ const e=document.getElementById('tinStrip'); if(!e) return; const o=P.user&&doc().ds[0]; if(!o) return; const k=o.ma+o.at; if(e.dataset.k===k) return; e.dataset.k=k; e.querySelector('img').src=anh(o.i); e.querySelector('b').innerHTML=chu(o.t); e.querySelector('small').innerHTML=chu(o.b); e.querySelector('em').textContent=o.n; }
   function unread(){ if(!P.user) return 0; doc(); return D.ds.filter(x=>x.at>(D.xem||0)).length; }
-  function html(){ if(!P.user) return ''; doc(); if(!D.ds.length) return ''; return '<div class="nsec">Dành cho bạn</div>'+D.ds.map((o,i)=>`<button type="button" class="ni gy tn${o.at>(D.xem||0)?' new':''}" data-tin="${i}"><img class="nth" src="${esc(anh(o.i))}" alt="" width="44" height="44"><span class="nt"><b>${esc(o.t)}</b><span class="nm">${esc(o.b)}</span></span><span class="pbg-b g">${esc(o.n)}</span></button>`).join(''); }
+  function html(){ if(!P.user) return ''; doc(); if(!D.ds.length) return ''; return '<div class="nsec">Dành cho bạn</div>'+D.ds.map((o,i)=>`<button type="button" class="ni gy tn${o.at>(D.xem||0)?' new':''}" data-tin="${i}"><img class="nth" src="${esc(anh(o.i))}" alt="" width="44" height="44"><span class="nt"><b>${chu(o.t)}</b><span class="nm">${chu(o.b)}</span></span><span class="pbg-b g">${esc(o.n)}</span></button>`).join(''); }
   const bind=el=>el.querySelectorAll('[data-tin]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const o=doc().ds[+b.dataset.tin]; if(P.closeNotes) P.closeNotes(); lam(o); });
   window.PBG_TIN={LOAI,ra,html,bind,unread,seen:()=>{ if(P.user){ doc(); D.xem=Date.now(); cat(); } },clear:()=>{ if(P.user){ doc(); D.ds=[]; cat(); } },sauVan,_boCanh:boCanh,_doc:doc};
 
