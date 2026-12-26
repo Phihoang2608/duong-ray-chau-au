@@ -34,7 +34,7 @@ Không dùng `delete`: web lưu bằng `set(merge)` nên khóa đã xóa vẫn c
 - Vòng quay 10 ô. Ô mũ, đeo cổ, áo, cánh cho một món ngẫu nhiên hợp Pet đang nuôi, ưu tiên món chưa có; đủ hết thì đổi thành xu.
 - Bản 8: đồ được vẽ mặc thẳng lên từng dạng Pet rồi mới tách lớp, nên ôm đúng đầu, cổ, lưng. Ảnh dùng khung rộng hơn thân (thêm 30% trái, 10% phải, 12% trên, 7% dưới). File `-x` là lớp xóa phần sừng cũ dưới mũ (danh sách `XOA` trong `core/pet-hinh.js`).
 
-## Phòng Pet và biểu cảm (bản 13, V=565)
+## Phòng Pet và biểu cảm (bản 13, V=571)
 - Nút "Phòng Pet" ở trang chủ mở phòng. Bảng trợ lý cũ nằm sau nút "Thêm" trong phòng. Trong ván thì không mở phòng, menu ba chấm vẫn mở bảng như trước.
 - Tắt phòng: `PHONG: false` trong `core/petdata.js`, nút ở trang chủ trở lại mở bảng cũ.
 - Cho ăn ngay trong phòng: chạm món đang có là ăn, món chưa có thì chạm hai lần để mua bằng xu ảo. Trần 5 món một ngày giữ nguyên. Mỗi ngày nhận một bánh quy miễn phí.

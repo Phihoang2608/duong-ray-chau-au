@@ -10,7 +10,7 @@ const van = (p, { win = true, may = false, giay = 200, id = 'tien-len', code = '
 const trenMay = async uid => ((await C.doc('users/' + uid)).prog || {}).pet || {};
 const tong = m => Object.values(m || {}).reduce((a, b) => a + b, 0);
 const chonSoi = p => p.evaluate(() => { if (!PBG.pet.daChon()) PBG.pet._thu().chonPet('soi'); });
-/* từ bản 565 nút ở trang chủ mở phòng Pet, bảng trợ lý nằm sau nút Thêm trong phòng */
+/* từ bản 571 nút ở trang chủ mở phòng Pet, bảng trợ lý nằm sau nút Thêm trong phòng */
 async function moBang(p) { await cham(p, '#petRow [data-pt=phong].pet-b'); await expect(p.locator('.pp')).toBeVisible(); await cham(p, '.pp [data-mo=menu]'); await expect(p.locator('.pet-ov')).toBeVisible(); }
 const roiPhong = async p => { await cham(p, '.pet-x'); await expect(p.locator('.pet-ov')).toBeHidden(); await cham(p, '.pp-lui'); await expect(p.locator('.pp')).toBeHidden(); };
 async function vao(p, tk) { await C.dangNhap(p, tk, '/index.html'); await sanPet(p); await chonSoi(p); }

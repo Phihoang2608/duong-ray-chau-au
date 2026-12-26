@@ -4,7 +4,7 @@
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 565;
+const V = 571;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -146,6 +146,9 @@ self.addEventListener('push', e => {
     });
   }));
 });
+/* App đang mở giữa ván với người khác thì KHÔNG tự chuyển trang (người chơi sẽ văng khỏi ván): hỏi trang trước, để trang tự hỏi lại người chơi (core/hen.js) */
+const dangVan = c => new Promise(ok => { const k = new MessageChannel(), h = setTimeout(() => ok(false), 700);
+  k.port1.onmessage = m => { clearTimeout(h); ok(!!(m.data && m.data.van)); }; try { c.postMessage({ t: 'van?' }, [k.port2]); } catch (x) { clearTimeout(h); ok(false); } });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {}, scope = self.registration.scope;
@@ -154,7 +157,7 @@ self.addEventListener('notificationclick', e => {
   const url = scope + (u.charAt(0) === '#' || u.charAt(0) === '?' ? 'index.html' + u : u2);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(x => x.url.indexOf(scope) === 0);
-    if (c && 'focus' in c) return c.focus().then(w => { try { if (u && w.navigate && w.url.split('#')[0] !== url.split('#')[0]) return w.navigate(url); w.postMessage({ t: 'po', k: d.k, u: u }); } catch (x) {} });
+    if (c && 'focus' in c) return dangVan(c).then(van => c.focus().then(w => { try { if (van) { if (u) w.postMessage({ t: 'di', u: url }); } else if (u && w.navigate && w.url.split('#')[0] !== url.split('#')[0]) return w.navigate(url); w.postMessage({ t: 'po', k: d.k, u: u }); } catch (x) {} }));
     return self.clients.openWindow(url);
   }));
 });
