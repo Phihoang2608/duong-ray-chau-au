@@ -24,6 +24,7 @@
       [`${n} người: mình đang bị bắn, có 3 nút`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => i ? CH[(i * 3 + n) % CH.length] : 'sid', turn: 1, pend: { k: 'shot', who: 0, from: 1, need: 1, got: 0, kind: 'bang' } }],
       [`${n} người: mình phải bỏ bài cuối lượt`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, step: 'discard' }],
       [`${n} người: đang chọn người để bắn`, { n, me: 0, bo: i => i ? 5 + i % 2 : 5, sher: i => i === 1, ch: i => CH[(i * 7 + n) % CH.length], them: ['bang'], chon: 'bang' }],
+      [`${n} người: trên tay có đủ năm loại súng`, { n, me: 0, bo: i => [1, 2, 4, 5, 8][i % 5], sher: i => i === 1, them: ['volc', 'scho', 'remi', 'carb', 'winc'] }],
       [`${n} người: có sự kiện High Noon`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, hn: 'doctor' }],
     ]))) };
   /* vẽ một cảnh lên bàn đang mở (ván thật đã bị khoá vẽ), rồi chạm lá bài nếu cảnh cần chọn mục tiêu */
