@@ -773,3 +773,14 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 .bgctr .evchip{cursor:pointer;touch-action:manipulation}
 /* khu của mình: dải tên rộng đúng bằng khung, không dài quá làm chữ vai ở mép phải bị cắt */
 .bgme .mrow{align-self:stretch;min-width:0;box-sizing:border-box}
+
+/* ================= KÝ HIỆU TẦM BẮN TRÊN LÁ SÚNG XANH (26/12/2026) =================
+   Vòng ngắm và con số nằm ở góc dưới phải của lá, to nhỏ theo cỡ lá (--cw). Lá trang bị bé trong ô người chơi chỉ hiện con số. */
+.bgc .tam{position:absolute;right:calc(var(--cw)*.035);bottom:calc(var(--cw)*.035);z-index:2;display:inline-flex;align-items:center;gap:calc(var(--cw)*.02);
+  box-sizing:border-box;height:calc(var(--cw)*.27);padding:0 calc(var(--cw)*.07) 0 calc(var(--cw)*.025);border-radius:calc(var(--cw)*.14);
+  font:bold calc(var(--cw)*.22)/1 "Times New Roman",serif;color:#1f3a12;background:#e4f0d6;border:max(1px,calc(var(--cw)*.015)) solid #6a9a4a;pointer-events:none}
+.bgc .tam .bgic{width:calc(var(--cw)*.21);height:calc(var(--cw)*.21);margin:0}
+.seat .eqm .ec{position:relative}
+.seat .eqm .tamn{position:absolute;right:0;bottom:0;min-width:10px;height:11px;padding:0 1px;box-sizing:border-box;border-radius:4px 0 2px 0;
+  font:bold 10px/11px "Times New Roman",serif;text-align:center;color:#1f3a12;background:#e4f0d6;pointer-events:none}
+@media (min-width:1000px) and (min-height:600px){.seat .eqm .tamn{min-width:15px;height:16px;font-size:14px;line-height:16px}}
