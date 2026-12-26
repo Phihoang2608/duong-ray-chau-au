@@ -118,3 +118,22 @@ body:not(.dl-nofx) .dc.nw{animation:dlin .35s ease-out}
 .dl-p .nm>span{display:flex;align-items:center;gap:6px;min-width:0;height:17px;overflow:hidden}.dl-p .st{white-space:nowrap;line-height:15px;padding:0 6px}
 @media (max-width:560px){.dl-p .st{font-size:11.5px;padding:0 5px}.dl-p .lt i{width:8px;height:12px}}
 .dl-md .pl .l{color:#f3eaff;text-shadow:0 1px 3px #000,0 0 8px #000}.dl-nt p{background:rgba(18,11,44,.82)}.dl-nt>span{color:#f3eaff;text-shadow:0 1px 3px #000}
+
+/* chọn bản luật ở phòng chờ: nằm trên cùng, cả phòng chơi với máy lẫn phòng online.
+   Khung phòng online đặt kiểu rất mạnh, nên ba dòng đầu phải nhân mã phần tử lên mới đè được */
+#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box .wr-top:has(.dl-ban){display:block!important}
+#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box .tb-lobby:has(.wr-top .dl-ban) .wr-own-b{display:none!important}
+@media (min-width:900px) and (min-height:600px){#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box#tb-box .wr-top:has(.dl-ban){display:none!important}}
+#tb-box .dl-ban h3{margin:0 0 8px}
+#tb-box .dl-ban .bs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tb-box .dl-ban .nb{box-sizing:border-box;min-width:0;min-height:52px;padding:6px 4px;border-radius:12px;border:1.5px solid #E2D9C8;background:#F6F1E7;color:#3a2a1c;font-weight:600;font-size:15px;line-height:1.2;text-align:center;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tb-box .dl-ban .nb small{display:block;margin-top:2px;font-weight:400;font-size:13px}
+#tb-box .dl-ban .nb.on{background:var(--lb-acc,#9a6a10);border-color:var(--lb-acc,#9a6a10);color:#fff;font-weight:700}
+#tb-box .wr .dl-ban .nb.on{background:var(--wr-pri,#3a2478);border-color:var(--wr-pri,#3a2478)}
+#tb-box .dl-ban .nb:focus-visible{outline:3px solid #8a5a00;outline-offset:2px}
+#tb-box .dl-ban p{margin:8px 0 0;font-size:14px;line-height:1.35}
+#tb-box .lb-body>.lb-own:has(.dl-ban){order:-1}
+#tb-box .wr-top .dl-ban h3{margin:0 0 6px;font-size:15px}
+#tb-box .wr-top .dl-ban p{margin:5px 0 0;font-size:13.5px}
+#tb-box .wr-top .dl-ban p.one{font-weight:600}
+@media (max-height:700px){#tb-box .wr-top .dl-ban h3,#tb-box .wr-top .dl-ban p:not(.one){display:none}#tb-box .wr-top .dl-ban .nb{min-height:44px;padding:3px 4px}}
