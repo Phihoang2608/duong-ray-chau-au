@@ -30,3 +30,72 @@ test('Mọi game: tick() báo không đổi gì (false) thì ván phải y nguy�
   }
   assert.deepEqual(sai, []);
 });
+
+/* NGHỆ NHÂN GẠCH BÔNG: đúng luật chọn gạch, lát nền, tính điểm */
+test('Gạch Bông: điểm lát, gạch vỡ, Ấn Thợ Cả, thưởng cuối ván, đủ 100 viên', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'); const { L } = loadLogic('gach-bong', 3); const plain = x => JSON.parse(JSON.stringify(x));
+  for (const [n, k] of [[2, 5], [3, 7], [4, 9]]) assert.equal(L.newGame(seats(n), 1).tray.length, k);
+  for (let r = 0; r < 5; r++) assert.equal(new Set([0, 1, 2, 3, 4].map(c => L.colOf(r, c))).size, 5);
+  const w = on => { const a = Array(25).fill(0); on.forEach(([r, k]) => { a[r * 5 + k] = 1; }); return a; };
+  assert.equal(L.gain(w([[1, 2], [4, 0]]), 1, 2), 1); assert.equal(L.gain(w([[1, 2], [1, 1]]), 1, 2), 2); assert.equal(L.gain(w([[1, 1], [1, 2], [1, 3], [2, 2], [3, 2]]), 1, 2), 6); assert.equal(L.gain(w([[1, 0], [1, 2]]), 1, 2), 1);
+  /* lấy ở khay: gạch khác loại dồn giữa bàn; dư thì vỡ */
+  let S = L.newGame(seats(2), 1); S.tray = [[0, 0, 0, 1], [2, 2, 3, 3]]; assert.ok(L.apply(S, 0, { t: 'take', s: 0, c: 0, r: 1 }, 2)); assert.deepEqual(plain(S.mid), [0, 1, 0, 0, 0]); assert.deepEqual(plain(S.P[0].line[1]), { c: 0, n: 2 }); assert.deepEqual(plain(S.P[0].fl), [0]); assert.equal(S.turn, 1);
+  /* lấy giữa bàn đầu tiên: nhận Ấn vào ô trống đầu, đi đầu vòng sau */
+  assert.ok(L.apply(S, 1, { t: 'take', s: -1, c: 1, r: 0 }, 3)); assert.deepEqual(plain(S.P[1].fl), [L.SEAL]); assert.equal(S.next, 1); assert.equal(S.seal, false);
+  /* hàng đang có loại khác, hoặc nền đã có loại đó: không được đặt */
+  assert.equal(L.apply(S, 0, { t: 'take', s: 1, c: 2, r: 1 }, 4), false); S.P[0].wall[3 * 5 + L.colOf(3, 2)] = 1; assert.equal(L.apply(S, 0, { t: 'take', s: 1, c: 2, r: 3 }, 4), false);
+  /* lát nền: hàng đầy lát 1 viên, trừ gạch vỡ, không xuống dưới 0, người giữ Ấn đi trước */
+  S.P[0].wall = Array(25).fill(0); assert.ok(L.apply(S, 0, { t: 'take', s: 1, c: 2, r: 3 }, 4)); assert.ok(L.apply(S, 1, { t: 'take', s: -1, c: 3, r: 1 }, 5)); assert.equal(S.step, 'tile'); for (let t = 1e4; S.step === 'tile'; t += 1e4) L.tick(S, t);
+  assert.equal(S.P[0].wall[5 + L.colOf(1, 0)], 1); assert.equal(S.P[0].pts, 0); assert.equal(S.P[1].pts, 1); assert.deepEqual(plain(S.P[0].line[3]), { c: 2, n: 2 }); assert.equal(S.turn, 1); assert.equal(S.round, 2);
+  /* thưởng cuối ván 2 / 7 / 10 và phân định khi bằng điểm */
+  const full = w([0, 1, 2, 3, 4].flatMap(i => [[0, i], [i, 0], [i, L.colOf(i, 2)]])); assert.deepEqual(plain(L.bonus(full)), { row: 1, col: 1, set: 1 });
+  S = L.newGame(seats(2), 1); S.P[0].pts = 12; S.P[1].pts = 10; S.P[1].wall = w([[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]]); L.finish(S, 9); assert.deepEqual(plain(S.winners), [1]);
+  /* túi, gạch bỏ ra và gạch trên bàn luôn đủ mỗi loại 20 viên */
+  for (let seed = 1; seed < 6; seed++) { const { L } = loadLogic('gach-bong', seed), S = L.newGame(seats(4, 'mix'), 1); for (let t = 1, i = 0; S.phase === 'play' && i < 3000; i++, t += 1000) { L.tick(S, t); for (const s of L.whoActs(S)) assert.ok(L.apply(S, s, L.botAction(S, s, t), t));
+    for (let c = 0; c < 5; c++) { let k = S.bag[c] + S.lid[c] + S.mid[c]; S.tray.forEach(a => a.forEach(x => { k += x === c; })); S.P.forEach(p => { p.line.forEach(l => { if (l.n && l.c === c) k += l.n; }); p.fl.forEach(x => { k += x === c; }); for (let r = 0; r < 5; r++) k += p.wall[r * 5 + L.colOf(r, c)]; }); assert.equal(k, 20, `hạt ${seed} loại ${c}`); } } assert.equal(S.phase, 'over'); }
+});
+
+/* Đối chiếu độc lập: viết lại luật tính điểm theo cách khác hẳn, chơi nhiều ván ngẫu nhiên rồi so từng vòng, từng người với game */
+test('Gạch Bông: điểm từng vòng và cuối ván khớp bộ tính độc lập qua 40 ván', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'); let vong = 0, thuong = 0;
+  const dem = (o, r, k, dr, dk) => { let n = 0; for (r += dr, k += dk; o.has(r + ',' + k); r += dr, k += dk) n++; return n; };
+  const tinh = P => P.map(p => { const o = new Set(); p.wall.forEach((x, i) => x && o.add((i / 5 | 0) + ',' + i % 5)); let d = p.pts, line = p.line.map(l => ({ ...l }));
+    line.forEach((l, r) => { if (l.n < r + 1) return; const k = [0, 1, 2, 3, 4].find(k => (k - r + 5) % 5 === l.c); assert.ok(!o.has(r + ',' + k), 'lát vào ô đã có gạch'); o.add(r + ',' + k); const h = 1 + dem(o, r, k, 0, 1) + dem(o, r, k, 0, -1), v = 1 + dem(o, r, k, 1, 0) + dem(o, r, k, -1, 0); d += h === 1 && v === 1 ? 1 : (h > 1 ? h : 0) + (v > 1 ? v : 0); line[r] = { c: -1, n: 0 }; });
+    d = Math.max(0, d - [0, 1, 2, 4, 6, 8, 11, 14][p.fl.length]); return { d, o, line }; });
+  for (let seed = 1; seed <= 40; seed++) { const n = 2 + seed % 3, { L } = loadLogic('gach-bong', seed), S = L.newGame(seats(n, 'mix'), 1), N = x => JSON.parse(JSON.stringify(x)); let t = 1;
+    while (S.phase === 'play') { t += 60000; if (S.step === 'pick') { const s = S.turn, a = L.botAction(S, s, t), tr = N(S); assert.deepEqual([...L.whoActs(S)], [s]); assert.ok(L.apply(S, s, a, t));
+        /* mỗi hàng một loại, không quá sức chứa, không trùng loại đã lát ở hàng đó; không ai khác bị đổi bàn */
+        S.P.forEach((p, i) => { p.line.forEach((l, r) => { assert.ok(l.n <= r + 1); if (l.n) assert.equal(p.wall[r * 5 + L.colOf(r, l.c)], 0); }); assert.ok(p.fl.length <= 7); if (i !== s) assert.deepEqual(N(p), tr.P[i]); }); if (S.step === 'pick') assert.equal(S.turn, (s + 1) % n); continue; }
+      const ky = tinh(N(S.P)), dau = S.next, r0 = S.round; vong++; while (S.phase === 'play' && S.step === 'tile') L.tick(S, t += 60000);
+      const het = ky.some(q => [0, 1, 2, 3, 4].some(r => [0, 1, 2, 3, 4].every(k => q.o.has(r + ',' + k)))); assert.equal(S.phase === 'over', het, 'hết ván đúng lúc');
+      S.P.forEach((p, i) => { const q = ky[i], co = f => [0, 1, 2, 3, 4].filter(a => [0, 1, 2, 3, 4].every(b => q.o.has(f(a, b)))).length, th = 2 * co((a, b) => a + ',' + b) + 7 * co((a, b) => b + ',' + a) + 10 * co((c, r) => r + ',' + (c + r) % 5); if (het && th) thuong++; assert.equal(p.pts, q.d + (het ? th : 0), `hạt ${seed} vòng ${r0} người ${i}`); assert.deepEqual(N(p.line), q.line); assert.equal(p.fl.length, 0); });
+      if (!het) { assert.equal(S.turn, dau, 'người giữ Ấn đi trước'); assert.equal(S.round, r0 + 1); assert.equal(S.seal, true); } }
+    const cao = Math.max(...S.P.map(p => p.pts)); S.winners.forEach(i => assert.equal(S.P[i].pts, cao)); }
+  assert.ok(vong > 150 && thuong > 40, `vòng ${vong}, thưởng ${thuong}`);
+});
+test('Gạch Bông: gạch vỡ quá 7 ô, Ấn khi hàng vỡ đã đầy, túi hết gạch thì đổ lại, chi tiết điểm để chú thích', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'), { L } = loadLogic('gach-bong', 5); const N = x => JSON.parse(JSON.stringify(x));
+  let S = L.newGame(seats(2), 1); S.tray = [[4, 4, 4, 4], [1, 1, 1, 1]]; S.mid = [6, 0, 0, 0, 0]; S.seal = false; S.P[0].fl = [1, 1, 1]; const lid = S.lid[0]; assert.ok(L.apply(S, 0, { t: 'take', s: -1, c: 0, r: -1 }, 2)); assert.equal(S.P[0].fl.length, 7); assert.equal(S.lid[0], lid + 2); assert.equal(L.floorPts(S.P[0]), -14);
+  S = L.newGame(seats(2), 1); S.mid = [2, 0, 0, 0, 0]; S.P[0].fl = [1, 1, 1, 1, 1, 1, 1]; assert.ok(L.apply(S, 0, { t: 'take', s: -1, c: 0, r: 1 }, 2)); assert.equal(S.next, 0); assert.equal(S.P[0].fl.length, 7);
+  S = L.newGame(seats(2), 1); S.tray = [[0]]; S.mid = [0, 0, 0, 0, 0]; S.bag = [1, 0, 0, 0, 0]; S.lid = [0, 10, 10, 5, 0]; assert.ok(L.apply(S, 0, { t: 'take', s: 0, c: 0, r: 4 }, 2)); for (let t = 1e5; S.step === 'tile'; t += 1e5) L.tick(S, t); assert.equal(S.tray.flat().length, 20); assert.equal(S.bag.reduce((a, b) => a + b) + S.lid.reduce((a, b) => a + b), 6);
+  S = L.newGame(seats(2), 1); S.tray = [[2]]; S.mid = [0, 0, 0, 0, 0]; [0, 1, 3, 4].forEach(k => { S.P[0].wall[k] = 1; }); [1, 2, 3, 4].forEach(r => { S.P[0].wall[r * 5 + 2] = 1; }); assert.ok(L.apply(S, 0, { t: 'take', s: 0, c: 2, r: 0 }, 2)); L.tick(S, 1e6); const g = N(S.ev.g[0]); assert.equal(g.v, 10); assert.deepEqual([g.h, g.d, g.fr, g.fc, g.fs], [5, 5, true, true, false]);
+});
+
+test('Gạch Bông: xem trước nước đi khớp đúng kết quả thật, không đụng tới ván', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'); const N = x => JSON.parse(JSON.stringify(x)); let so = 0, day = 0, an = 0;
+  for (let seed = 1; seed <= 12; seed++) { const n = 2 + seed % 3, { L } = loadLogic('gach-bong', seed), S = L.newGame(seats(n, 'easy'), 1); for (let t = 1, i = 0; S.phase === 'play' && i < 2000; i++, t += 60000) { L.tick(S, t); const p = L.whoActs(S)[0]; if (p == null) continue;
+    if (i % 3 === 0) for (const vo of [null, 4, 6, 7]) { const S0 = S, S1 = N(S); if (vo != null) S1.P[p].fl = Array(vo).fill(1); (S => { for (let s = -1; s < S.tray.length; s++) for (let c = 0; c < 5; c++) if (L.count(S, s, c)) for (let r = -1; r < 5; r++) { const goc = JSON.stringify(S), q = N(L.preview(S, p, { s, c, r })); assert.equal(JSON.stringify(S), goc, 'xem trước làm đổi ván'); const T = N(S), ok = L.apply(T, p, { t: 'take', s, c, r }, t); assert.equal(q.ok, !!ok); if (!ok) { assert.ok(q.why); continue; } so++;
+      assert.equal(q.pen0, L.floorPts(S.P[p])); assert.equal(q.pen1, L.floorPts(T.P[p])); assert.equal(q.add, q.pen1 - q.pen0); assert.equal(q.put, T.ev.put); assert.equal(q.broken, T.ev.broken); assert.equal(q.seal, T.ev.seal); if (r >= 0) assert.equal(q.left, r + 1 - T.P[p].line[r].n); assert.equal(q.kind, q.broken || r < 0 ? 'vo' : q.left ? 'thieu' : 'du'); if (S.P[p].fl.length > 5) day++; if (q.seal) an++; } })(vo == null ? S0 : S1); }
+    L.apply(S, p, L.botAction(S, p, t), t); } }
+  assert.ok(so > 3000 && day > 50 && an > 300, `${so}/${day}/${an}`);
+  /* đúng ví dụ: 2 Sóng ở giữa bàn kèm Ấn, hàng vỡ đang trống */
+  const { L } = loadLogic('gach-bong', 1), S = L.newGame(seats(2), 1); S.mid = [0, 0, 0, 2, 0]; S.P[0].line[3] = { c: 3, n: 2 }; let q = L.preview(S, 0, { s: -1, c: 3, r: 0 }); assert.deepEqual([q.put, q.broken, q.seal, q.add, q.pen1], [1, 1, true, -2, -2]); q = L.preview(S, 0, { s: -1, c: 3, r: 3 }); assert.deepEqual([q.put, q.broken, q.seal, q.add, q.kind], [2, 0, true, -1, 'du']);
+  S.P[0].fl = [1, 1, 1, 1, 1, 1, 1]; q = L.preview(S, 0, { s: -1, c: 3, r: 0 }); assert.deepEqual([q.broken, q.add, q.pen0, q.pen1], [1, 0, -14, -14]);
+});
+test('Gạch Bông: cỡ ô luôn dương và hợp lệ ở mọi cỡ màn hình (lỗi co về 0 ở 667×375, 640×360)', async () => {
+  const { readFileSync } = await import('node:fs'), vm = await import('node:vm'), { ROOT } = await import('../lib/games.mjs'); const sb = { addEventListener() { }, document: { addEventListener() { } }, setTimeout }; sb.window = sb; vm.createContext(sb); for (const f of ['game', 'ui']) vm.runInContext(readFileSync(`${ROOT}/games/gach-bong/${f}.js`, 'utf8') + (f === 'ui' ? ';globalThis.U=GBUI;' : ''), sb);
+  for (let W = 200; W <= 2600; W += 37) for (let H = 150; H <= 1500; H += 53) for (const n of [1, 2, 3, 4]) { const side = W > H * 1.12, low = side && H < 420, b = sb.U._tinh({ W, H, n: Math.min(n, 3), T: [5, 7, 9, 9][n - 1], me: n < 4, side, low });
+    for (const k of ['t', 'm', 'tc', 'nt', 'g']) assert.ok(Number.isFinite(b[k]) && b[k] > 0, `${W}×${H} ${n}: ${k}=${b[k]}`); if (n < 4) assert.ok(b.u >= 6 && Number.isFinite(b.u)); assert.ok(Number.isFinite(b.op) && b.op >= 0);
+    /* từ cỡ điện thoại nhỏ trở lên: ô bàn mình ≥ 20, cả khay luôn đủ to để chạm (≥ 44) */
+    if (n < 4 && ((side && W >= 610 && H >= 300) || (!side && W >= 340 && H >= 540))) { assert.ok(b.u >= 20, `${W}×${H} ${n}: ô ${b.u}`); assert.ok(b.t * 3.14 >= 44, `${W}×${H} ${n}: khay ${b.t}`); } }
+});

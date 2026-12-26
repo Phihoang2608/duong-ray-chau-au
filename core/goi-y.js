@@ -23,6 +23,7 @@
    'bon-mau':['Bốn Màu','Còn 1 lá mà quên hô là toang!','Tung +4 vào mặt đứa bạn thân xem sao','Tối đa 8 người, càng đông càng loạn'],
    'meo-no':['Mèo Nổ','Rút lá tiếp theo… có phải bom không?','Còn thẻ Gỡ Bom thì còn cười được','Đẩy lượt cho người khác, để họ ăn bom'],
    'the-gang':['Băng Cướp','Cả bàn cùng một phe: mở đủ 3 két là thắng','Không được nói bài, chỉ được xếp chip. Hiểu nhau không?','Trò hợp tác, không ai phải thua một mình'],
+   'gach-bong':['Nghệ Nhân Gạch Bông','Lấy đúng số gạch cho đầy hàng, dư một viên là vỡ','Lát được cả cột dọc không? Thưởng 7 điểm','Luật dễ nhớ, càng chơi càng nhiều nước hay'],
    'den-long':['Đêm Hội Đèn Lồng','Đoán trúng lá người khác là họ tắt đèn ngay','Giữ kín Thỏ Ngọc tới cuối vòng được không?','Mỗi vòng chỉ một hai phút, luật dễ nhớ'],
    'lat-7':['Liều Hay Dừng','Rút thêm một lá nữa thôi… hay dừng?','Đủ 7 số khác nhau: thưởng ngay 15 điểm','Luật học trong 1 phút, tham là bùng!'],
    'ganh-xiec':['Gánh Xiếc','Không được xếp lại bài trên tay, khó mà vui','Lật ngược cả tay bài, thế cờ đổi luôn','Đánh hay nhặt? Một quyết định đổi cả ván'],
