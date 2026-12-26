@@ -3296,7 +3296,10 @@ function showDice(S){
   ov.querySelector('.go').onclick=close; setTimeout(close, Math.max(tDone+1800, left-200));
 }
 
-function render(){ if(!G) return; MUSIC.sync((G.phase==='play'||G.phase==='pick') && $('#menu').classList.contains('hidden')); if (UIS.focus && (ME<0 || !G.players[ME] || !G.players[ME].tickets.includes(UIS.focus.id))) UIS.focus=null; updateTurnClock(); renderPlayers(); renderMap(); renderSide(); ensureModal(); processFx(); checkTickets(); try{ showDice(G); }catch(e){} try{ const ck=(G.ordDice&&G.ordDice.id)+':'+(G.players[ME]?G.players[ME].tickets.length:0); if(G.phase==='play'&&document.body.classList.contains('portphone')&&!UIS.portWhole&&UIS.centerKey!==ck){ UIS.centerKey=ck; requestAnimationFrame(centerMapOnMe); } }catch(e){} }
+/* báo cho core/account.js biết có đang ở giữa ván với người thật không (người đang chơi thì chỉ hẹn đấu, không mời) */
+function baoVan(){ try{ const P=window.PBG; if(!P||!P.setVan) return; const dang=ME>=0&&G&&G.players&&G.players[ME]&&G.phase!=='idle'&&G.phase!=='end'&&$('#menu').classList.contains('hidden')&&(NET.mode==='local'||NET.inGame)&&!XR.v;
+  P.setVan(!dang?0:NET.mode!=='local'&&G.players.some((p,i)=>i!==ME&&!p.isBot)?2:1); }catch(e){} }
+function render(){ if(!G) return; baoVan(); MUSIC.sync((G.phase==='play'||G.phase==='pick') && $('#menu').classList.contains('hidden')); if (UIS.focus && (ME<0 || !G.players[ME] || !G.players[ME].tickets.includes(UIS.focus.id))) UIS.focus=null; updateTurnClock(); renderPlayers(); renderMap(); renderSide(); ensureModal(); processFx(); checkTickets(); try{ showDice(G); }catch(e){} try{ const ck=(G.ordDice&&G.ordDice.id)+':'+(G.players[ME]?G.players[ME].tickets.length:0); if(G.phase==='play'&&document.body.classList.contains('portphone')&&!UIS.portWhole&&UIS.centerKey!==ck){ UIS.centerKey=ck; requestAnimationFrame(centerMapOnMe); } }catch(e){} }
 
 /* ----- Thu phóng bản đồ ----- */
 UIS.zoom=100;
