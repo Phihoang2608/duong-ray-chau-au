@@ -268,7 +268,7 @@ const BGUI=(()=>{
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       ${slotsHtml(S,ME)}</div>`; }
-  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
+  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip" title="Chạm để đọc sự kiện"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
     const ev=(S.evH?1:0)+(S.evF?1:0); return `<div class="bgctr ${ev?'ev ev'+ev:''}"><div class="piles">
       <div class="pile dk"><div class="ph"><div class="stk">${A.back('')}</div></div><small>Chồng rút <b>${S.deck.length}</b></small></div>
@@ -496,6 +496,7 @@ const BGUI=(()=>{
         tgtSeat=j; mode='tcard'; SND.pop(); rr(); return; }
       const id=sel; sel=null; api.act({t:'play',id,tg:j}); return; }
     const zc=e.target.closest('[data-zc]'); if(zc){ cardTip(zc,+zc.dataset.zc,''); return; }
+    const ec=e.target.closest('.evchip'); if(ec){ api.modal(ec.querySelector('b').textContent,'<p>'+E(ec.querySelector('span').textContent)+'</p>',[{t:'Đóng',pri:1}]); return; }
     const st=e.target.closest('[data-seat]'); if(st&&!e.target.closest('[data-ch],[data-zc]')){ showSeat(S,+st.dataset.seat,ME); return; }
     const ch=e.target.closest('[data-ch]'); if(ch){ zoomChar(ch.dataset.ch); return; }
     if(e.target.closest('[data-role]')&&P){ showRole(S,ME); return; }

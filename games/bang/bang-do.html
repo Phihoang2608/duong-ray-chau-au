@@ -1,11 +1,11 @@
-<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><title>Đo ô người chơi</title><style>body{margin:0;background:#222;color:#eee;font:14px sans-serif}iframe{border:0;display:block;background:#000}#k{display:flex;flex-wrap:wrap;gap:12px}pre{white-space:pre-wrap;margin:8px}</style><div id="k" aria-hidden="true"></div><pre id="o">đang đo…</pre>
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><title>Đo ô người chơi</title><style>body{margin:0;background:#222;color:#eee;font:14px sans-serif}iframe{border:0;display:block;background:#000}pre{white-space:pre-wrap;margin:8px}</style><div id="k" aria-hidden="true"></div><pre id="o">đang đo…</pre>
 <script>
 /* #do=1&w=384&h=771,... : đo mọi cảnh ở nhiều cỡ | #anh=<số cảnh>,...&co=384x771,... : hiện hình */
-const Q=new URLSearchParams(location.hash.slice(1)), CO=(Q.get('co')||'384x771').split(',').map(s=>s.split('x').map(Number)), k=document.getElementById('k'), o=document.getElementById('o');
-const mo=(w,h)=>new Promise(ok=>{ const f=document.createElement('iframe'); f.width=w; f.height=h; f.src='bang-do-game.html'; k.appendChild(f); f.onload=()=>f.contentWindow.__san.then(()=>ok(f)); });
+const Q=new URLSearchParams(location.hash.slice(1)), CO=(Q.get('co')||'384x771').split(',').map(s=>s.split('x').map(Number)), k=document.getElementById('k').attachShadow({mode:'closed'}), o=document.getElementById('o');
+const mo=(w,h)=>new Promise(ok=>{ const f=document.createElement('iframe'); f.width=w; f.height=h; f.src='bang-do-game.html'; f.style.cssText='border:0;margin:0 10px 10px 0'; k.appendChild(f); f.onload=()=>f.contentWindow.__san.then(()=>ok(f)); });
 const g=l=>Q.get('day')?l.join('; '):[...new Set(l.map(x=>x.replace(/^ghế \d+: /,'').replace(/\(\d+px\)/,'')))].join('; ');
 const nghi=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{ if(Q.get('anh')){ o.textContent=''; for(const [w,h] of CO) for(const c of Q.get('anh').split(',')){ const f=await mo(w,h), W=f.contentWindow, t=Object.keys(W.__bangCanh)[+c]; const S=W.__ve(t); if(Q.get('chon')) W.eval(Q.get('chon')); await nghi(400); o.textContent+=t+' '+w+'x'+h+': '+(W.__bangDo(S).join('; ')||'SẠCH')+'\n'; } document.title='xong'; return; }
   const f=await mo(...CO[0]), W=f.contentWindow, ten=Object.keys(W.__bangCanh); let ra='', n=0, xau=0; for(const [w,h] of CO){ f.width=w; f.height=h; await nghi(250); const L={}; for(const t of ten){ const S=W.__ve(t); await nghi(25); const l=W.__bangDo(S); n++; if(l.length){ xau++; (L[g(l)]=L[g(l)]||[]).push(ten.indexOf(t)); } } ra+=w+'x'+h+': '+(Object.keys(L).length?'\n'+Object.entries(L).map(([a,b])=>'  cảnh '+b.join(',')+': '+a.slice(0,+(Q.get('dai')||420))).join('\n'):'SẠCH')+'\n'; o.textContent=ra; }
-  o.textContent=ra+'XONG '+n+' lượt, '+xau+' lượt có lỗi'; k.style.display='none'; document.title='xong'; })().catch(e=>{ o.textContent+='LỖI '+e.stack; });
+  o.textContent=ra+'XONG '+n+' lượt, '+xau+' lượt có lỗi'; document.getElementById('k').style.display='none'; document.title='xong'; })().catch(e=>{ o.textContent+='LỖI '+e.stack; });
 </script></html>

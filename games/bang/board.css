@@ -556,6 +556,7 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .seat .sm{gap:3px}
   .seat .ch{height:18px;padding:0 3px;gap:1px}
   .seat .sst .st{padding:3px}
+  .seat .bglife{gap:1.5px}
   .seat .eqm{width:20px}
   .seat .eqm .ec{width:20px;height:24px}
   .seat.dead .rb{position:absolute;right:5px;bottom:5px}
@@ -564,8 +565,10 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .bgseats{--sh:109px}
   .seat,.seat.sher{padding:4px;gap:2px}
   .seat .pt{width:30px;height:30px}
-  .seat .sm{gap:2px 3px}
+  .seat .sm{gap:2px}
+  .seat .bglife i{width:5px}
   .seat .ch{height:17px;font-size:11px}
+  .seat .sst .st{padding:3px 2px}
   .seat .ch .bgic{width:11px;height:11px}
   .seat .eqm{width:19px}
   .seat .eqm .ec{width:19px;height:22px}
@@ -573,14 +576,16 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 
 /* --- điện thoại xoay ngang, cửa sổ thấp --- */
 @media (max-height:599px) and (orientation:landscape){
-  .bgseats{--sh:104px}
+  .bgseats{--sh:108px}
   .bgctr .piles{--pm:60px}
-  .seat,.seat.sher{padding:4px 5px;gap:2px;border-width:3px}
+  .seat,.seat.sher{padding:4px;gap:2px;border-width:3px}
   .seat .pt{width:28px;height:28px}
-  .seat .sm{gap:2px 3px}
+  .seat .sm{gap:2px}
+  .seat .bglife{gap:1.5px}
+  .seat .bglife i{width:5px}
   .seat .ch{height:17px;font-size:11px;padding:0 3px;gap:1px}
   .seat .ch.rg{display:inline-flex}
-  .seat .sst .st{padding:3px}
+  .seat .sst .st{padding:3px 2px}
   .seat .seq{display:flex}
   .seat .eqm{width:19px}
   .seat .eqm .ec{width:19px;height:22px}
@@ -588,14 +593,14 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 }
 
 /* --- xem ván 7 người trên điện thoại: hàng trên có 5 ô. Cầm dọc xếp 3 + 2; xoay ngang thì bàn rộng hết màn hình, nhật ký xuống đáy --- */
-@media (max-width:699px){.bgtable[data-n="7"]{--sc:3!important}}
+@media (max-width:699px) and (orientation:portrait){.bgtable[data-n="7"]{--sc:3!important}}
 @media (max-height:599px) and (orientation:landscape){
   .bgmain.watch{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;row-gap:5px}
   .bgmain.watch>.bgside{grid-column:1;grid-row:2}
 }
 
 /* --- bàn 7 người trên điện thoại (bốn ô một hàng, ô hẹp): máu và số bài nằm cạnh chân dung --- */
-@media (max-width:699px),(max-height:450px) and (orientation:landscape){
+@media (max-width:699px) and (orientation:portrait){
   .bgtable[data-n="6"] .bgseats{--sh:136px}
   .bgtable[data-n="6"] .seat{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:12px 15px auto auto auto;align-content:start;gap:2px 4px;padding:4px;
     grid-template-areas:"pt life" "pt hc" "sn sn" "cr cr" "eq eq"}
@@ -615,22 +620,52 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .bgtable[data-n="6"] .seat .seq{grid-area:eq;justify-content:center;width:auto}
   .bgtable[data-n="6"] .seat .rb{position:absolute;top:auto;right:4px;bottom:4px;width:20px;height:20px}
 }
+@media (max-height:450px) and (orientation:landscape){
+  .play>.bgtable[data-n="6"] .bgseats{--sh:136px}
+  .play>.bgtable[data-n="6"] .seat{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:12px 15px auto auto auto;align-content:start;gap:2px 4px;padding:4px;
+    grid-template-areas:"pt life" "pt hc" "sn sn" "cr cr" "eq eq"}
+  .play>.bgtable[data-n="6"] .seat .sx,.play>.bgtable[data-n="6"] .seat .sm{display:contents}
+  .play>.bgtable[data-n="6"] .seat .pt{grid-area:pt;width:28px;height:28px;align-self:center}
+  .play>.bgtable[data-n="6"] .seat .bglife{grid-area:life;gap:1px;align-self:center;justify-self:start}
+  .play>.bgtable[data-n="6"] .seat .bglife i{width:5px;height:10px;box-sizing:border-box}
+  .play>.bgtable[data-n="6"] .seat .hc{grid-area:hc;justify-self:start}
+  .play>.bgtable[data-n="6"] .seat .sn{grid-area:sn;width:auto;min-width:0;text-align:center}
+  .play>.bgtable[data-n="6"] .seat .sn b{font-size:11.5px}
+  .play>.bgtable[data-n="6"] .seat .sn small{font-size:9.5px}
+  .play>.bgtable[data-n="6"] .seat .cr{grid-area:cr;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px}
+  .play>.bgtable[data-n="6"] .seat .ch{height:15px;font-size:10px;padding:0 3px;box-sizing:border-box}
+  .play>.bgtable[data-n="6"] .seat .ch .bgic{width:10px;height:10px}
+  .play>.bgtable[data-n="6"] .seat .sst .st{box-sizing:border-box;height:15px;padding:0 3px}
+  .play>.bgtable[data-n="6"] .seat .sst .st b{font-size:10px}
+  .play>.bgtable[data-n="6"] .seat .seq{grid-area:eq;justify-content:center;width:auto}
+  .play>.bgtable[data-n="6"] .seat .rb{position:absolute;top:auto;right:4px;bottom:4px;width:20px;height:20px}
+}
 
 /* --- màn hình không đủ cao cho ba tầng: chồng bài nằm giữa hai người ngồi cạnh mình --- */
 @supports (width:1cqh){
-  @media (max-width:699px) and (max-height:700px),(max-height:450px) and (orientation:landscape){
-    .bgmain>.bgtable[data-n]>.bgctr{grid-row:2/4;margin-inline:calc((100% - (var(--sc,3) - 1)*var(--sg))/var(--sc,3) + var(--sg))}
-    .bgmain>.bgtable:not([data-n="6"])>.bgctr .piles{grid-template-columns:auto auto;gap:4px;padding:4px;border-width:4px;border-radius:12px;
-      --pw:clamp(20px,min((100cqh - 74px - var(--ev))/2.84,(100cqw - 48px)/2),44px)}
-    .bgmain>.bgtable:not([data-n="6"])>.bgctr .pile.chk{grid-column:1/-1;justify-self:center}
-    .bgmain>.bgtable .bgctr .pile{padding:2px;border-width:1.5px;gap:1px}
-    .bgmain>.bgtable .bgctr small{font-size:9.5px}
+  @media (max-width:699px) and (max-height:700px) and (orientation:portrait),(max-height:450px) and (orientation:landscape){
+    .bgmain>.bgtable[data-n]>.bgctr{grid-row:2/4;margin-inline:calc((100% - (var(--sc,3) - 1)*var(--sg))/var(--sc,3) + var(--sg));--ev:0px}
+    .bgmain>.bgtable[data-n]>.bgctr.ev1{--ev:38px}
+    .bgmain>.bgtable[data-n]>.bgctr.ev2{--ev:76px}
+    .bgmain>.bgtable .bgctr .evchip{font-size:10px;line-height:1.1;padding:3px 5px}
+    .bgmain>.bgtable .bgctr .evchip span{display:none}
+    .bgmain>.bgtable .bgctr .piles{grid-template-columns:auto auto;gap:4px;padding:4px;border-width:4px;border-radius:12px;
+      --pw:clamp(18px,min((100cqh - 92px - var(--ev))/2.84,(100cqw - 48px)/2),44px)}
+    .bgmain>.bgtable .bgctr .pile.chk{grid-column:1/-1;justify-self:center}
+    .bgmain>.bgtable .bgctr .pile{padding:2px;border-width:1.5px;gap:1px;min-width:calc(var(--pw) + 9px)}
+    .bgmain>.bgtable .bgctr small{font-size:9.5px;white-space:normal;line-height:1.05;max-width:calc(var(--pw) + 9px)}
   }
-  @media (max-width:699px) and (max-height:820px),(max-height:450px) and (orientation:landscape){
+  @media (max-width:699px) and (max-height:820px) and (orientation:portrait){
     .bgmain>.bgtable[data-n="6"]>.bgctr{grid-row:2/4;margin-inline:calc((100% - 3*var(--sg))/4 + var(--sg))}
-    .bgmain>.bgtable[data-n="6"]>.bgctr .piles{gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(20px,min((100cqh - 36px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
-    .bgmain>.bgtable[data-n="6"]>.bgctr .pile{padding:2px;border-width:1.5px}
-    .bgmain>.bgtable[data-n="6"]>.bgctr small{font-size:9.5px;white-space:normal;line-height:1.05}
+    .bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 46px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
+    .bgmain>.bgtable[data-n="6"]>.bgctr .pile.chk{grid-column:auto}
+    .bgmain>.bgtable[data-n="6"]>.bgctr .pile{padding:2px;border-width:1.5px;gap:1px;min-width:calc(var(--pw) + 9px)}
+    .bgmain>.bgtable[data-n="6"]>.bgctr small{font-size:9.5px;white-space:normal;line-height:1.05;max-width:calc(var(--pw) + 9px)}
+  }
+  /* giữa hai ghế còn rộng (bàn bốn ô một hàng, hoặc xem ván hết chiều ngang): ba chồng nằm một hàng */
+  @media (max-height:450px) and (orientation:landscape){
+    .bgmain.watch>.bgtable>.bgctr .piles,.bgmain>.bgtable[data-n="6"]>.bgctr .piles{grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-width:4px;border-radius:12px;--pw:clamp(18px,min((100cqh - 46px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
+    .bgmain.watch>.bgtable>.bgctr .pile.chk,.bgmain>.bgtable[data-n="6"]>.bgctr .pile.chk{grid-column:auto}
   }
 }
 
@@ -641,6 +676,19 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .play .bgbar:has(.msg) .logl{display:none}
   .play .bgbar:has(.bgbtn~.bgbtn){flex-wrap:wrap}
   .play .bgbar:has(.bgbtn~.bgbtn) .msg{flex:1 1 100%}
+}
+.bgside>.bgme,.bgside>.bghand{flex:none}
+.bgside>.bgbar{flex:0 1 auto;min-height:44px}
+@media (max-width:699px) and (orientation:portrait){
+  .bgtable{min-height:auto}
+  .play .bgbar:has(.bgbtn~.bgbtn){gap:4px}
+  .play .bgbar:has(.bgbtn~.bgbtn) .bgbtn{font-size:12.5px;padding:5px 8px;min-height:36px}
+  .play .bgbar .bgbtn .bgic{width:15px;height:15px}
+}
+@media (max-width:699px) and (max-height:700px) and (orientation:portrait){
+  .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
+  .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
+  .bgmain:has(.bgbtn~.bgbtn) .bghand{--hw:50px}
 }
 @media (max-width:699px) and (max-height:760px){
   .bgme{gap:3px;padding:4px}
@@ -673,10 +721,10 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 .bgord .o{scroll-snap-align:start}
 @supports (width:1cqw){
   .bgord .ow{container-type:inline-size;--k:2}
-  .bgord .o{width:min(132px,calc((100cqw - 5px*(var(--k,2) - 1))/var(--k,2)))}
+  .bgord .o{width:min(var(--mx,999px),calc((100cqw - 5px*(var(--k,2) - 1))/var(--k,2)))}
   @container (min-width:293px){.bgord .o{--k:3}}
   @container (min-width:390px){.bgord .o{--k:4}}
   @container (min-width:487px){.bgord .o{--k:5}}
   @container (min-width:585px){.bgord .o{--k:6}}
-  @container (min-width:682px){.bgord .o{--k:7}}
+  @container (min-width:682px){.bgord .o{--k:7;--mx:132px}}
 }
