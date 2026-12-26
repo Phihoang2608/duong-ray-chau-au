@@ -768,3 +768,5 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 }
 
 .bgctr .evchip{cursor:pointer;touch-action:manipulation}
+/* khu của mình: dải tên rộng đúng bằng khung, không dài quá làm chữ vai ở mép phải bị cắt */
+.bgme .mrow{align-self:stretch;min-width:0;box-sizing:border-box}
