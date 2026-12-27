@@ -1042,6 +1042,9 @@ body.xlandphone0 .paytrain img{height:20px}body.xlandphone0 .paylab{font-size:11
 #fxBtn[data-m="off"]{opacity:.75}
 body.fx-lite .cloud,body.fx-off .cloud{display:none!important}
 body.fx-lite .ship,body.fx-off .ship{animation:none!important}
+/* cối xay và vòng đồng hồ nằm trên bản đồ vẽ bằng hơn 2.000 nét: chuyển động liên tục là máy phải tô lại suốt ván */
+body.fx-lite .mill,body.fx-off .mill{animation:none!important}
+body.fx-lite .carc,body.fx-off .carc{transition:stroke .3s!important}
 body.fx-lite .brays,body.fx-off .brays{animation:none!important}
 body.fx-lite #mapWrap,body.fx-off #mapWrap{box-shadow:none!important}
 body.fx-lite .hcar .wimg,body.fx-off .hcar .wimg,body.fx-lite .wagonfly{filter:none!important}

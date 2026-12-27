@@ -325,8 +325,10 @@ const Oval = (()=>{
     stage.style.transform='scale('+f.toFixed(3)+')';
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
+  /* đồng hồ mỗi giây chỉ thay chữ số, không đổi cỡ bàn: không đo lại cả bàn (đo hàng trăm phần tử mỗi giây làm máy yếu khựng) */
+  const dongHo=m=>m.target.nodeType===1&&!!m.target.closest('.ov-tm,.tmr')&&[...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===3);
   if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
+    const start=()=>{ new MutationObserver(l=>{ if(l.every(dongHo)) return; giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();
