@@ -110,3 +110,24 @@ test('ván mới cùng đúng nhóm người: số ván và điểm cộng dồn
   await expect.poll(() => so(k), { timeout: 20000 }).toBe(2);
   expect(await so(page)).toBe(2); expect(page.loi).toEqual([]); expect(k.loi).toEqual([]);
 });
+
+/* 27/12: chủ web không thấy chức năng vì trang chủ chỉ có nút Xem, vào bằng Xem thì không có đường ngồi vào ghế máy */
+test('từ trang chủ: phòng đang chơi có nút Thế chỗ; đang xem cũng bấm Vào chơi được @loi-cu', async ({ page, browser }, info) => {
+  test.setTimeout(240000);
+  const { ma } = await moPhong(page, browser, info);
+  const { defaultBrowserType, ...u } = info.project.use, ctx = mo(await browser.newContext({ ...u, baseURL: 'http://localhost:8791' })); await C.chanNgoai(ctx);
+  const p = C.nghe(await ctx.newPage()), tk = await C.taoTK('Tu Trang Chu'); await C.dangNhap(p, tk, '/index.html');
+  await cham(p, '.pg-tab[data-tabk="rooms"]'); const dong = p.locator('#roomList .room-item', { hasText: ma });
+  await expect(dong.locator('.room-act.sit')).toHaveText('Thế chỗ', { timeout: 30000 }); await expect(dong.locator('.room-act.watch')).toHaveText('Xem');
+  await p.locator('#khoRoomsPanel').evaluate(e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 130)); await ngu(500); await p.screenshot({ path: info.outputPath('tc-trang-chu.png') });
+  /* đường 1: bấm Xem rồi bấm Vào chơi */
+  await cham(p, dong.locator('.room-act.watch')); await expect(p.locator('body.ingame #tb-code')).toHaveText('Đang xem', { timeout: 25000 });
+  await expect(p.locator('#tb-sit')).toBeVisible({ timeout: 10000 }); await ngu(800); await p.screenshot({ path: info.outputPath('tc-dang-xem.png') });
+  await cham(p, p.locator('#tb-sit button')); await expect(p.locator('#tb-mbox')).toContainText('Ngồi thế chỗ máy', { timeout: 30000 }); await ngu(400); await p.screenshot({ path: info.outputPath('tc-chon-ghe.png') });
+  await p.evaluate(() => [...document.querySelectorAll('#tb-mbox .tbtn')].pop().click());
+  /* đường 2: về trang chủ, bấm Thế chỗ là tới thẳng bảng chọn ghế */
+  await p.goto('/index.html'); await cham(p, '.pg-tab[data-tabk="rooms"]'); await cham(p, dong.locator('.room-act.sit'));
+  await expect(p.locator('#tb-mbox')).toContainText('Ngồi thế chỗ máy', { timeout: 40000 }); await cham(p, p.locator('#tb-mbox [data-sit]').first());
+  await expect.poll(() => ghe(p), { timeout: 20000 }).toBeGreaterThanOrEqual(0); await p.screenshot({ path: info.outputPath('tc-da-ngoi.png') });
+  expect(p.loi).toEqual([]); expect(page.loi).toEqual([]);
+});
