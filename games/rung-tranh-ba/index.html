@@ -1187,7 +1187,7 @@ function vqRun(){
   setTimeout(() => { if (gen !== vqGen) return; vqBusy = false; vqRun(); }, j.dur + (j.nghi === undefined ? 1000 : j.nghi));
 }
 function vq(fn, dur, nghi){ VQ.push({fn, dur, nghi}); vqRun(); }
-function vqReset(){ GIU.clear(); VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); NHAY.xoa(); DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
+function vqReset(){ GIU.clear(); VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); NHAY.xoa(); DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
 async function vqIdle(){ while ((VQ.length || vqBusy) && !S.over) await sleep(150); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* nơi quân xuất hiện: ở khu Pháo đài thì Mèo đi ra từ cổng, khu khác ra từ trại tuyển quân; Chim ra từ tổ, Liên minh chui từ dưới đất lên */
@@ -1911,15 +1911,15 @@ function batLa(nx){
 }
 function turmoil(vuong){
   const lyDo = vuong ? viSaoVuong(vuong.col, vuong.suit) : '', diem = S.vp.bird, nb = decreeList().filter(x => x.suit === 'bird').length;
-  try { setTimeout(() => sfxR('hon_loan_nhuc_nha'), 700); setTimeout(() => sfxR('hon_loan_truat_quyen'), 3000); } catch (_){} S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
+  if (!GIO.tua && !(REPLAY && !NET.on)) vq(() => { sfxR('hon_loan_nhuc_nha'); setTimeout(() => sfxR('hon_loan_truat_quyen'), 1500); }, 2900, 0); S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
   COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => boLa(cd.c)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
   S.cur = null; S.actions = 0; LUI.L = [];
   let down = S.leaderUsed.concat([S.leader]);                       // Phế vị: lật úp thủ lĩnh hiện tại
   if (down.length >= LEADERS.length){ down = []; log('Mọi thủ lĩnh đều đang úp: lật ngửa lại tất cả (được chọn lại cả thủ lĩnh vừa bị phế).'); }
   const pool = LEADERS.map((_, i) => i).filter(i => !down.includes(i));
   const apply = li => {
-    S.leaderUsed = down.filter(x => x !== li); S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); LEADERS[li].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: true}));
-    try { sfxR('hon_loan_phe_vi'); setTimeout(() => sfxR('thu_linh_moi'), 1500); } catch (_){} log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
+    DCH.bao(S.leader, li); S.leaderUsed = down.filter(x => x !== li); S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); LEADERS[li].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: true}));
+    log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
   };
   if (S.ai.bird) apply(bestLeader(pool));
   else ask((vuong ? `<div class="hlv">${HI(DKL[vuong.col])}${laSL(vuong.suit, vuong.viz)}<span><b>Hỗn loạn</b> vì còn lá ${COLB[vuong.col]} chưa làm được: ${lyDo}.${S.dom.bird || !Math.min(nb, diem) ? '' : ` Mất ${Math.min(nb, diem)} điểm.`}</span></div>Chọn Thủ lĩnh mới` : 'Hỗn loạn: chọn Thủ lĩnh mới'), pool.map(li => oTL(li, () => apply(li))));
@@ -2220,9 +2220,9 @@ const D12 = {};
 function d12Init(){
   if (D12.ok) return D12;
   const cv = document.createElement('canvas'), r = new THREE.WebGLRenderer({canvas: cv, alpha: true, antialias: true}); r.setClearColor(0, 0);
-  const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-4, 4, 1.6, -1.6, .1, 30); cam.position.set(0, 0, 10);
+  const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-4, 4, 2, -2, .1, 30); cam.position.set(0, 0, 10);
   sc.add(new THREE.HemisphereLight(0xffffff, 0xd9b48a, 1.7)); const dl = new THREE.DirectionalLight(0xfff4dc, 2.1); dl.position.set(-1.6, 2.6, 6); sc.add(dl);
-  const tex = [0, 1, 2, 3].map(n => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.font = '900 236px ' + (getComputedStyle(document.documentElement).getPropertyValue('--chu').trim() || getComputedStyle(document.body).fontFamily); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; const m = x.measureText(String(n)), y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.fillStyle = '#fffaf0'; x.fillText(String(n), 128, y + 5); x.fillStyle = '#7a1420'; x.fillText(String(n), 128, y); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+  const tex = [0, 1, 2, 3].map(n => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.scale(2, 2); x.font = '900 246px ' + (getComputedStyle(document.documentElement).getPropertyValue('--chu').trim() || getComputedStyle(document.body).fontFamily); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; const m = x.measureText(String(n)), y = 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; x.strokeStyle = '#fffdf6'; x.lineWidth = 16; x.strokeText(String(n), 128, y); x.fillStyle = '#5c0712'; x.fillText(String(n), 128, y); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; });
   /* khối 12 mặt vát cạnh: mỗi mặt thu nhỏ một chút, khe giữa các mặt là dải vàng bo tròn */
   const g0 = new THREE.DodecahedronGeometry(1, 0).toNonIndexed(), pos = g0.attributes.position, F = [], key = v => [v.x, v.y, v.z].map(t => Math.round(t * 50)).join();
   for (let k = 0; k < 12; k++){ const V = new Map(); for (let i = 0; i < 9; i++){ const v = new THREE.Vector3().fromBufferAttribute(pos, k * 9 + i); V.set(key(v), v); } const L = [...V.values()], c = L.reduce((a, v) => a.add(v), new THREE.Vector3()).divideScalar(L.length), n = c.clone().normalize(), up = L[0].clone().sub(c).normalize(), ph = new THREE.Vector3().crossVectors(up, n);
@@ -2233,22 +2233,22 @@ function d12Init(){
   F.forEach((a, i) => F.forEach((b, j) => { if (j <= i) return; const C = a.L.map((v, k) => [k, b.L.findIndex(w => w.distanceTo(v) < .02)]).filter(x => x[1] >= 0); if (C.length !== 2) return; const [[p, q], [u, v]] = C; ba([a.S[p], a.n], [a.S[u], a.n], [b.S[q], b.n], VG); ba([a.S[u], a.n], [b.S[v], b.n], [b.S[q], b.n], VG); }));
   const go = new Map(); F.forEach(f => f.L.forEach((v, i) => { const k = key(v); go.set(k, (go.get(k) || []).concat([[f.S[i], f.n]])); })); go.forEach(L => { if (L.length === 3) ba(...L, VG); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(M, 3));
-  const fm = new THREE.MeshPhongMaterial({vertexColors: true, shininess: 60, specular: 0x6a5636}), mp = new THREE.PlaneGeometry(.98, .98);
+  const fm = new THREE.MeshPhongMaterial({vertexColors: true, shininess: 60, specular: 0x6a5636}), mp = new THREE.PlaneGeometry(1.06, 1.06);
   const khung = f => new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(f.up, f.n), f.up, f.n);
   const mk = () => { const d = new THREE.Group(); d.add(new THREE.Mesh(g, fm)); d.userData.so = F.map((f, k) => { const p = new THREE.Mesh(mp, new THREE.MeshBasicMaterial({map: tex[k % 4], transparent: true, depthWrite: false})); p.position.copy(f.n).multiplyScalar(f.c.length() + .008); p.quaternion.setFromRotationMatrix(khung(f)); d.add(p); return p; }); sc.add(d); return d; };
   Object.assign(D12, {dice: [mk(), mk()], thang: F.map(f => new THREE.Quaternion().setFromRotationMatrix(khung(f).transpose())), r, sc, cam, cv, anim: null, ok: 1}); return D12;
 }
-const DLAN = 1250, DVE = 620, DNGHI = 230;                             // lăn, nhìn số một nhịp, rồi về bên
+const DLAN = 1950, DVE = 620, DNGHI = 230;                             // lăn, nhìn số một nhịp, rồi về bên
 /* v: số của hai viên theo thứ tự tung; doi: viên trái thuộc về bên phải (đổi chỗ) */
 function d12Roll(v, doi){
-  const D = d12Init(), w = D.cv.clientWidth || 313, h = D.cv.clientHeight || 125, pr = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); D.r.setPixelRatio(pr); D.r.setSize(w, h, false);
-  const mat = v.map(x => x + 4 * Math.floor(Math.random() * 3)), ax = v.map(() => new THREE.Vector3(.6 + Math.random() * .5, Math.random() - .5, (Math.random() - .5) * .5).normalize()), dich = doi ? [2.28, -2.28] : [-2.28, 2.28], t0 = performance.now();
+  const D = d12Init(), w = D.cv.clientWidth || 313, h = D.cv.clientHeight || 156, pr = Math.min(4, Math.max(2, (window.devicePixelRatio || 1) * 1.25)); D.r.setPixelRatio(pr); D.r.setSize(w, h, false);
+  const mat = v.map(x => x + 4 * Math.floor(Math.random() * 3)), ax = v.map(() => new THREE.Vector3(.6 + Math.random() * .5, Math.random() - .5, (Math.random() - .5) * .5).normalize()), dich = doi ? [2.14, -2.14] : [-2.14, 2.14], t0 = performance.now();
   cancelAnimationFrame(D.anim);
-  const step = () => { const ms = performance.now() - t0, t = giamDong ? 1 : min1(ms / DLAN), e = 1 - Math.pow(1 - t, 3), k0 = min1((ms - DLAN - DNGHI) / DVE), k = k0 < .5 ? 4 * k0 * k0 * k0 : 1 - Math.pow(2 - 2 * k0, 3) / 2, mo = 1 - min1((t - .72) / .2);
-    D.dice.forEach((d, i) => { const s = i ? 1 : -1, x0 = s * 1.12, cung = Math.sin(k * Math.PI);
-      d.quaternion.setFromAxisAngle(ax[i], (1 - e) * (13 + i * 2.6)).multiply(D.thang[mat[i]]);
-      d.position.set(x0 + (dich[i] - x0) * k + s * (1 - e) * 2.6, Math.abs(Math.sin(t * Math.PI * 2.5)) * .5 * (1 - t) + (doi ? (i ? -.42 : .42) * cung : 0), doi ? (i ? -2.5 : 2.5) * cung : 0);
-      d.scale.setScalar(1.12 + (giamDong ? 0 : (doi && !i ? .16 : .06) * cung)); d.userData.so.forEach((p, j) => { p.material.opacity = j === mat[i] ? 1 : mo; p.visible = j === mat[i] || mo > .01; }); });
+  const step = () => { const ms = performance.now() - t0, t = giamDong ? 1 : min1(ms / DLAN), e = 1 - Math.pow(1 - t, 2.3), k0 = min1((ms - DLAN - DNGHI) / DVE), k = k0 < .5 ? 4 * k0 * k0 * k0 : 1 - Math.pow(2 - 2 * k0, 3) / 2, mo = 1 - min1((ms - DLAN) / 110), noi = giamDong ? 1 : min1((ms - DLAN) / 200);      // số luôn rõ nét suốt lúc lăn; dừng hẳn thì số ở mặt khác tắt nhanh, số trúng nở to
+    D.dice.forEach((d, i) => { const s = i ? 1 : -1, x0 = s * 1.36, cung = Math.sin(k * Math.PI);
+      d.quaternion.setFromAxisAngle(ax[i], (1 - e) * (34 + i * 4)).multiply(D.thang[mat[i]]);
+      d.position.set(x0 + (dich[i] - x0) * k + s * (1 - e) * 1.25, Math.abs(Math.sin(t * Math.PI * 3.5)) * .62 * (1 - t) + (doi ? (i ? -.42 : .42) * cung : 0), doi ? (i ? -2.5 : 2.5) * cung : 0);
+      d.scale.setScalar((.55 + .45 * min1(t / .14)) * 1.3 + (giamDong ? 0 : (doi && !i ? .16 : .06) * cung)); d.userData.so.forEach((p, j) => { p.material.opacity = j === mat[i] ? 1 : mo; p.visible = j === mat[i] || mo > .01; p.scale.setScalar(j === mat[i] ? 1 + .22 * (1 - Math.pow(1 - noi, 3)) : 1); }); });
     D.r.render(D.sc, D.cam); if (ms < DLAN + DNGHI + DVE + 40) D.anim = requestAnimationFrame(step); };
   step();
 }
@@ -2504,6 +2504,14 @@ const QH = {el: null, hen: 0, dong(){ clearTimeout(QH.hen); if (QH.el){ QH.el.cl
   bao(kieu, e, cid){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => { QH.mo(kieu, e); const L = cid >= 0 ? (vis.w[cid][e] || []).filter(p => p.visible) : [], v = vis.vag; sfx(kieu === 'thu' ? 'drum' : kieu === 'ban' ? 'cheer' : 'questok'); if (!v) return;
       if (kieu === 'thu'){ [v, ...L].forEach(p => { setExpr(p, 'angry', 3); p.userData.guard = true; }); L.forEach(p => quayVe(p, v.position.x, v.position.z)); setTimeout(() => [v, ...L].forEach(p => { p.userData.guard = false; p.userData.faceTgt = p.userData.face || 0; }), 2000); }
       else [v, ...L].forEach(cheer); }, 2000, 100); }};
+/* CHIM ĐỔI CHỈ HUY: vương miện rơi khỏi đầu chỉ huy cũ, chỉ huy cũ xám đi và chìm xuống, chỉ huy mới đi lên đội lại vương miện, dưới là tên và hai cột của Tể tướng */
+const DCH = {el: null, hen: [], dong(){ DCH.hen.forEach(clearTimeout); DCH.hen = []; if (DCH.el){ DCH.el.className = ''; DCH.el.innerHTML = ''; } },
+  mo(cu, moi){
+    if (GIO.tua || S.over || !LEADERS[moi]) return; DCH.dong(); let o = DCH.el; if (!o){ o = DCH.el = document.createElement('div'); o.id = 'dch'; o.setAttribute('role', 'status'); document.body.append(o); }
+    const h = (ms, fn) => DCH.hen.push(setTimeout(fn, ms)), L = LEADERS[moi]; vungTren(o);
+    o.innerHTML = `<div class="o">${LEADERS[cu] ? `<img class="av cu" src="${AVTL[cu]}" alt="${LEADERS[cu].n}">` : ''}<img class="av moi" src="${AVTL[moi]}" alt=""><svg class="vm" viewBox="0 0 100 74" aria-hidden="true"><path d="M9 62 3 21l25 17L50 5l22 33 25-17-6 41z" fill="#ffc933" stroke="#7a4a06" stroke-width="5" stroke-linejoin="round"/><path d="M12 53h76" stroke="#e99a12" stroke-width="7"/><circle cx="50" cy="38" r="6.5" fill="#d8312f" stroke="#7a4a06" stroke-width="2.5"/><circle cx="27" cy="46" r="4.5" fill="#2f7de0" stroke="#7a4a06" stroke-width="2"/><circle cx="73" cy="46" r="4.5" fill="#2f7de0" stroke="#7a4a06" stroke-width="2"/></svg></div><div class="ten"><b>${L.n}</b>${L.v.map(c => HI(DKL[c])).join('')}</div>`;
+    o.className = 'on'; sfxR('hon_loan_phe_vi'); h(1250, () => sfxR('thu_linh_moi')); h(3150, () => o.classList.add('tat')); h(3460, DCH.dong);
+  }, bao(cu, moi){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => DCH.mo(cu, moi), 3400, 0); }};
 function thanhThu(e, cid){ const cu = S.vag.rel[e]; S.vag.rel[e] = -1; return cu >= 0; }      // trả về true nếu vừa trở mặt
 
 /* TRẬN ĐÁNH: kéo gần → dàn hàng thủ thế → đánh qua đỡ lại → xông vào làn khói → khói tan, ai ngã mới trừ → về chỗ */
