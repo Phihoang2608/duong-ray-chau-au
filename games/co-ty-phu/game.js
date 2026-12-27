@@ -58,7 +58,9 @@ const TP=(()=>{
     {t:'Bạn được thừa kế 100D.',gain:100}];
   const DECKS={chance:CHANCE,chest:CHEST};
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  const rd=()=>1+Math.floor(Math.random()*6);
+  /* Túi xúc xắc (S.tx, cả bàn rút chung): đủ 36 cách ra của hai viên, mỗi lần tung rút ngẫu nhiên một cách và không bỏ lại, còn dưới 7 cách thì đầy lại túi, như Đảo Khai Hoang.
+     Túi không xếp sẵn thứ tự nên ai đọc trạng thái phòng cũng không biết số sắp ra. Ván cũ chưa có túi thì tự tạo ở lần tung kế tiếp. */
+  const tung=S=>{ if(!Array.isArray(S.tx)||S.tx.length<7) S.tx=[...Array(36).keys()]; const x=S.tx.splice(Math.floor(Math.random()*S.tx.length),1)[0]; return [1+Math.floor(x/6),1+x%6]; };
 
   function newGame(seats,t){
     const n=seats.length, S={gid:Math.random().toString(36).slice(2,9),seats:seats.map(s=>Object.assign({},s)),phase:'play',winner:-1,log:['Ván Cờ Tỷ Phú bắt đầu. Mỗi người có 1500.'],turnAt:t,turn:0,step:'roll',
@@ -118,7 +120,7 @@ const TP=(()=>{
     if(s.k==='p'||s.k==='r'||s.k==='u'){
       if(S.ow[sq]<0){ S.step='buy'; S.buy=sq; return; }
       if(S.ow[sq]!==p&&!S.mg[sq]){ let d=S.dice[0]+S.dice[1];
-        if(s.k==='u'&&o.util10){ const a=rd(),b=rd(); d=a+b; log(S,nm(S,p)+' tung '+a+'+'+b+' để tính tiền điện nước.'); const amt=10*d; log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' '+fmt(amt)+' ('+s.n+').'); due(S,p,S.ow[sq],amt,'thue'); return; }
+        if(s.k==='u'&&o.util10){ const [a,b]=tung(S); d=a+b; log(S,nm(S,p)+' tung '+a+'+'+b+' để tính tiền điện nước.'); const amt=10*d; log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' '+fmt(amt)+' ('+s.n+').'); due(S,p,S.ow[sq],amt,'thue'); return; }
         const amt=rentOf(S,sq,d,o.mult); log(S,nm(S,p)+' trả '+nm(S,S.ow[sq])+' tiền thuê '+fmt(amt)+' ('+s.n+').'); due(S,p,S.ow[sq],amt,'thue'); }
       return; }
     if(s.k==='chance'||s.k==='chest'){ draw(S,p,s.k); return; }
@@ -204,7 +206,7 @@ const TP=(()=>{
       if(S.jail[p]>=0){
         if(mt==='jailpay'){ if(S.cash[p]<50) return false; S.cash[p]-=50; S.jail[p]=-1; log(S,nm(S,p)+' nộp 50 để ra tù.'); return true; }
         if(mt==='jailcard'){ if(!S.gj[p].length) return false; const dk=S.gj[p].pop(); S.dk[dk].push(DECKS[dk].findIndex(c=>c.gj)); S.jail[p]=-1; log(S,nm(S,p)+' dùng thẻ ra tù.'); return true; } }
-      if(mt==='roll'){ S.rn=(S.rn||0)+1; const a1=rd(),b1=rd(); S.dice=[a1,b1]; const dbl=a1===b1; S.rolled=1;
+      if(mt==='roll'){ S.rn=(S.rn||0)+1; const [a1,b1]=tung(S); S.dice=[a1,b1]; const dbl=a1===b1; S.rolled=1;
         if(S.jail[p]>=0){ if(dbl){ S.jail[p]=-1; S.dbl=false; log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+' đôi, ra tù!'); S.pos[p]=(S.pos[p]+a1+b1)%40; moveTo(S,p,S.pos[p],false); land(S,p,{}); finishAct(S); return true; }
           S.jail[p]++; if(S.jail[p]>=3){ log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+', lần thứ 3 không ra đôi, phải nộp 50 ra tù.'); S.jail[p]=-1; S.dbl=false; if(!owe(S,p,-1,50)){ S.afterDebt='mv'; return true; } S.pos[p]=(S.pos[p]+a1+b1)%40; land(S,p,{}); finishAct(S); return true; }
           log(S,'🎲 '+nm(S,p)+' tung '+a1+'+'+b1+', vẫn ở trong tù.'); S.step='end'; S.dbl=false; return true; }
