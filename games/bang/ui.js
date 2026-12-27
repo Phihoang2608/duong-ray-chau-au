@@ -104,7 +104,9 @@ const BGUI=(()=>{
     const w=Math.max(46,Math.min(110,to.width||70)), el=mk('bgthrow',html,null,null); el.style.setProperty('--cw',w+'px');
     const fx=from.left+from.width/2, fy=from.top+from.height/2, tx=to.left+to.width/2, ty=to.top+to.height/2; el.style.left=fx+'px'; el.style.top=fy+'px'; el.style.opacity='0'; /* đang chờ tới lượt bay thì chưa hiện, không nằm đè lên ô người chơi */
     const mx=(tx-fx)/2, my=(ty-fy)/2-Math.min(140,Math.abs(tx-fx)*.25+50), rot=spin||((Math.random()<.5?-1:1)*(200+Math.random()*160));
-    const an=el.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:.3},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) rotate(${rot*.55}deg)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${tx-fx}px),calc(-50% + ${ty-fy}px)) rotate(${rot}deg)`,opacity:1}],{duration:560,delay,easing:'cubic-bezier(.3,.05,.4,1)',fill:'forwards'});
+    /* lúc rời hoặc chạm một ô người chơi thì lá bài thu nhỏ, để vẫn đọc được tên, máu và nhãn trong ô */
+    const oGhe=(x,y)=>[...root.querySelectorAll('.seat')].some(s=>{ const r=s.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; }), co=(x,y)=>oGhe(x,y)?.4:1;
+    const an=el.animate([{transform:`translate(-50%,-50%) rotate(0deg) scale(${co(fx,fy)})`,opacity:.3},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) rotate(${rot*.55}deg) scale(1)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${tx-fx}px),calc(-50% + ${ty-fy}px)) rotate(${rot}deg) scale(${co(tx,ty)})`,opacity:1}],{duration:560,delay,easing:'cubic-bezier(.3,.05,.4,1)',fill:'forwards'});
     later(delay,()=>BGS.swish());
     an.onfinish=()=>{ el.remove(); if(toEl&&toEl.style) toEl.style.visibility=''; BGS.slap(); const p={x:tx,y:ty}; particles(p,6,{colors:['#d9b77a','#c79a5a','#f0dcae'],dist:36,size:7,dur:500});  onLand&&onLand(); }; }
   function dealTo(seat,ME,n,delay){ const d=deckEl(); if(!d) return; const r=d.getBoundingClientRect(); const to=seat===ME?(root.querySelector('.bghand')||null):seatEl(seat); if(!to) return; const tr=to.getBoundingClientRect();
