@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=50">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=51">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -326,7 +326,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=9';
+import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=10';
 import * as DG from './do-choi/dong.js?v=2';
 
 /* ĐỒNG HỒ CỦA VÁN: bình thường là giờ thật. Lúc vào lại ván (tải lại trang), mọi hẹn giờ của game chạy theo giờ ảo:
@@ -1478,7 +1478,7 @@ const cardKey = c => CNAME(c) || (ckind(c) === 'amb' ? 'Phục Kích ' + SUITVN[
 const CD = c => (CNAME(c) && CARDS[CNAME(c)]) || null;
 const ctip = c => { const d = CARDS[cardKey(c)]; return d ? (d.n + ' — ' + d.t).replace(/"/g, '&quot;') : cname(c); };
 const hasT = (f, nm) => !!(S && S.tab) && S.tab[f].some(c => CNAME(c) === nm);
-const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4;
+const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5;
 const handLim = f => hasT(f, 'Khôn Ngoan') ? 6 : 5;
 const junkVal = c => ({craft: 1, once: 1, per: 2, amb: 3, dom: 8}[ckind(c)] || 0);
 const junkIdx = f => { let bi = 0, bv = 1e9; S.hand[f].forEach((c, i) => { const v = junkVal(c) + (csuit(c) === 'bird' ? 4 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
@@ -1758,8 +1758,8 @@ function forestWhy(){ const w = noAct('slip'); return w || (S.vag.at < 0 ? 'Đã
 function slipForest(){
   if (forestWhy()) return false; const opts = FORESTS.map((f, i) => i).filter(i => FORESTS[i].cl.includes(S.vag.at));
   const go = i => { S.slip = 0; S.vag.fo = i; S.vag.at = -1; S.vag.stay = true; S.sel = null; vVagTo(-1); log('Lãng khách trượt vào rừng: cuối Ban đêm sẽ được nghỉ, sửa hết vật phẩm hỏng.'); refresh(); };
-  if (opts.length === 1 || S.ai.vag){ go(opts[0]); return true; }
-  ask(`${hN('forest')} Vào khu rừng nào?`, opts.map(i => ['', () => go(i), {rung: i, t: 'Khu rừng'}]).concat([['Hủy', () => {}]]), 'vag'); return true;
+  if ((opts.length === 1 && !luat5()) || S.ai.vag){ go(opts[0]); return true; }
+  ask(`${hN('forest')} Vào khu rừng nào?${luat5() ? '<small class="nho">Tối sửa hết đồ hỏng. Ban ngày ra lại tốn 1 giày.</small>' : ''}`, opts.map(i => ['', () => go(i), {rung: i, t: 'Khu rừng'}]).concat([['Hủy', () => {}]]), 'vag'); return true;
 }
 function forestSlip(){
   if (S.turn !== 'vag' || S.vag.at >= 0 || S.over || S.phase !== 'morning') return;
@@ -1994,6 +1994,16 @@ function luiBan(cu, ve){
 }
 (function(){ const b = document.createElement('button'); b.id = 'undoBtn'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4.500 10H14a5.500 5.500 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.style.display = 'none'; b.type = 'button'; b.title = 'Hoàn tác'; b.setAttribute('aria-label', 'Hoàn tác'); document.getElementById('thanh').prepend(b); b.onclick = doUndo;
   setInterval(() => { const hien = S && gameStarted && !S.over && luat3() && !S.ai[S.turn] && (!NET.on || NET.fac === S.turn) && !document.body.classList.contains('inmenu'); b.style.display = hien ? '' : 'none'; if (hien && !S.lock && !S.busy) b.classList.toggle('mo', !luiDich()); }, 250); })();
+/* GIÀY CỦA LÃNG KHÁCH: mỗi bước 1 giày, khu có lính của phe thù địch thì 2 giày. Trượt thì không tốn. Đang ở trong rừng, ban ngày vẫn dùng giày đi ra khu cạnh rừng được; chỉ đi VÀO rừng mới phải trượt */
+const thuO = b => luat5() ? WF.find(x => S.order.includes(x) && S.vag.rel[x] < 0 && S.cl[b].w[x] > 0) : (x => x && x !== 'vag' && S.vag.rel[x] < 0 ? x : null)(ruler(b));
+const giayCan = b => S.fm > 0 ? 0 : thuO(b) ? 2 : 1, giayCo = () => S.vag.items.filter(i => i.k === 'boots' && i.st === 'r').length;
+const thieuGiay = b => giayCo() >= giayCan(b) ? '' : giayCan(b) > 1 ? `${FAC[thuO(b)].short} đang thù địch, vào đây tốn 2 giày, bạn còn ${giayCo()}` : 'Hết giày chưa dùng';
+function raRungWhy(){ return !luat5() || S.vag.at >= 0 || S.vag.fo < 0 || S.phase === 'morning' ? 'Không đi được' : noAct('move') || (FORESTS[S.vag.fo].cl.some(b => !thieuGiay(b)) ? '' : 'Không đủ giày'); }
+function raRung(){
+  if (S.turn !== 'vag' || raRungWhy()) return false; const K = FORESTS[S.vag.fo].cl, o = K.filter(b => !thieuGiay(b)).map(b => ['', () => doMove(-1, b, 1), {khu: b, t: 'Khu ' + SUITVN[CL[b].suit]}]).concat([['Hủy', () => {}]]);
+  o.giay = K; o.lyDo = b => K.includes(b) ? thieuGiay(b) : 'Khu này không nằm cạnh khu rừng'; ask(`${hN('move')} Đi ra khu nào?`, o, 'vag'); return true;
+}
+const bamRaRung = () => { if (!netGate(['a', 'raRung'])) raRung(); };
 function doMove(a, b, n){ const f = S.turn, r = doMove0(a, b, n); try { if (f === 'bird' && r) sfxR('chim_di_chuyen'); } catch (_){} return r; }
 function doMove0(a, b, n){
   const f = S.turn; if (!(a < 0 ? (f === 'vag' && S.vag.fo >= 0 && FORESTS[S.vag.fo].cl.includes(b)) : ADJ[a].includes(b))) return false;
@@ -2003,12 +2013,12 @@ function doMove0(a, b, n){
     if (slip){ if (noAct('slip') || S.slip < 1) return false; S.slip = 0; }
     else {
       if (noAct('move')) return false;
-      const rl = ruler(b), need = S.fm > 0 ? 0 : 1 + (rl && rl !== 'vag' && S.vag.rel[rl] < 0 ? 1 : 0), rb = S.vag.items.filter(i => i.k === 'boots' && i.st === 'r');
+      const need = giayCan(b), rb = S.vag.items.filter(i => i.k === 'boots' && i.st === 'r');
       if (rb.length < need){ log(`Cần ${need} giày chưa dùng để đi ${need > 1 ? 'vào khu vực của kẻ thù' : ''}.`); return false; }
       for (let k = 0; k < need; k++) rb[k].st = 'x'; if (S.fm > 0) S.fm--;
     }
     S.vag.at = b; vVagTo(b); log(`Lãng khách ${slip ? 'trượt' : 'đi'} từ ${a < 0 ? 'khu rừng' : '#' + (a + 1)} sang #${b + 1}.`); S.sel = b; outrage(b, f);
-    const al = a >= 0 && !slip ? ['cat', 'bird', 'wood'].filter(x => S.vag.rel[x] === 3 && S.cl[a].w[x] > 0) : [];
+    const al = a >= 0 && (!slip || luat5()) ? ['cat', 'bird', 'wood'].filter(x => S.vag.rel[x] === 3 && S.cl[a].w[x] > 0) : [];
     if (al.length){
       const mvA = (x, k) => { S.cl[a].w[x] -= k; S.cl[b].w[x] += k; vMoveWarriors(a, b, x, k); QH.mo('cung', x, 'move'); log(`Lãng khách dắt ${k} lính ${FAC[x].short} đồng minh đi cùng.`); relayout(a); relayout(b); if (luat3() && S.cl[b].sym) outrageTake(b, 'vag', 'vao'); refresh(); };      // dắt lính vào khu có cảm thông cũng gây Phẫn nộ, Lãng khách là người nộp lá
       if (S.ai.vag) mvA(al[0], S.cl[a].w[al[0]]);
@@ -2698,7 +2708,7 @@ function pickVag(){
   const st = FOES('vag').find(e => !canStrike(e) && v.rel[e] < 0 && warriors(at, e) <= 2); if (st) return () => doStrike(st);
   if (!canRepair()) return () => doRepair();
   const nxt = stepToward(at, vGoal);
-  if (nxt !== null && nxt !== undefined && vReady('boots')) return () => doMove(at, nxt, 1);
+  if (nxt !== null && nxt !== undefined && vReady('boots') && (!luat5() || !thieuGiay(nxt))) return () => doMove(at, nxt, 1);
   return null;
 }
 /* Chim: lá Xây dựng có thể làm sau khi Di chuyển (cột Di chuyển chạy trước cột Xây dựng) */
@@ -2879,7 +2889,7 @@ const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quâ
 
 /* ---------- CHƠI ONLINE (nhiều người, mỗi người một máy) ---------- */
 let REPLAY = false, BARCLICK = null;
-const LUATV = 4;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
+const LUATV = 5;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
 const NET = {on: false, fac: null, applied: 0, acts: [], room: null, code: '', host: false, step: 'online', started: false, err: '', pumping: false};
 const VIEWA = ['catboard', 'birdboard', 'woodboard', 'vagboard', 'camA', 'camB'];
 /* sid: mã chỗ ngồi. Tải lại trang thì phòng cấp mã mới, nhưng người đó vẫn mang mã chỗ ngồi cũ nên cả phòng nhận ra đúng người */
@@ -3331,12 +3341,12 @@ function chamHoi(px, py){
   const H = hoiBD(); if (!H || !hoiCua(H.f)) return; const W = innerWidth, hh = innerHeight, v = new THREE.Vector3(), az = viewAz(); let best = -1, bd = 1.3;
   H.opts.forEach((o, i) => { const m = o[2] || {}, q = m.khu !== undefined ? CL[m.khu] : m.rung !== undefined ? forestPos(m.rung) : null; if (!q) return; const r = m.khu !== undefined ? q.R : RUNGR;
     v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * r, GY, q.z - Math.sin(az) * r).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < bd){ bd = d; best = i; } });
-  if (best < 0) toast('Chạm vào chỗ đang sáng'); else document.querySelector(`#askBox [data-ask="${best}"]`).click();
+  if (best < 0){ let k = -1, g = 1.3; if (H.opts.lyDo) CL.forEach((q, i) => { v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * q.R, GY, q.z - Math.sin(az) * q.R).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < g){ g = d; k = i; } }); toast(k >= 0 && H.opts.lyDo(k) || 'Chạm vào chỗ đang sáng'); } else document.querySelector(`#askBox [data-ask="${best}"]`).click();
 }
 /* đi từ a sang b có đúng luật không ('' = được) */
 function moveWhy(a, b){
   const f = S.turn; if (a === null || a < 0 || !ADJ[a].includes(b)) return 'Hai khu này không có đường nối';
-  if (f === 'vag'){ if (S.vag.at !== a) return 'Lãng khách không ở đây'; if (S.phase === 'morning') return S.slip > 0 && !noAct('slip') ? '' : 'Đã trượt rồi'; const w = noAct('move'); if (w) return w; const rl = ruler(b), need = S.fm > 0 ? 0 : 1 + (rl && rl !== 'vag' && S.vag.rel[rl] < 0 ? 1 : 0); return S.vag.items.filter(i => i.k === 'boots' && i.st === 'r').length >= need ? '' : `Cần ${need} giày chưa dùng`; }
+  if (f === 'vag'){ if (S.vag.at !== a) return 'Lãng khách không ở đây'; if (S.phase === 'morning') return S.slip > 0 && !noAct('slip') ? '' : 'Đã trượt rồi'; return noAct('move') || thieuGiay(b); }
   const w = noAct('move'); if (w) return w; if (S.cl[a].w[f] < 1) return 'Không có quân của bạn ở đây'; if (f === 'bird' && !(S.fm > 0) && !curOK(a)) return 'Lá Sắc Lệnh này chỉ cho đi từ khu ' + SUITVN[S.cur.suit];
   return ruler(a) === f || ruler(b) === f ? '' : 'Phải làm chủ nơi đi hoặc nơi đến mới được đi';
 }
@@ -3375,9 +3385,15 @@ function updO(){
   let mode = null; try { mode = tgtMode(); } catch (e){} const lit = cid => S.cl[cid].slots.forEach((q, i) => { if (q === null && oSang[cid][i]) oSang[cid][i].visible = true; });
   if (S.armed === 'build' || S.armed === 'build:roost') CL.forEach((_, i) => { if (tgtOK(S.armed, i)) lit(i); }); else if (S.sel !== null && S.sel >= 0 && (S.askBuild || mode === 'build')) lit(S.sel);
 }
+/* bãi trống giữa rừng nơi Lãng khách đứng: nền cỏ sáng, viền trắng */
+const bayTex = cvTex(512, (x, S) => { const h = S / 2, g = x.createRadialGradient(h, h, 0, h, h, h * .92); g.addColorStop(0, 'rgba(214,232,150,.95)'); g.addColorStop(.72, 'rgba(176,206,110,.85)'); g.addColorStop(.86, 'rgba(150,186,92,.6)'); g.addColorStop(1, 'rgba(150,186,92,0)'); x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 7); x.fill(); x.lineWidth = S * .02; x.strokeStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(h, h, h * .8, 0, 7); x.stroke(); });
+/* hàng thông đứng quanh Lãng khách lúc đang ở trong rừng, chừa phía trước để thấy rõ con vật. [ngang, dọc, cao] */
+const CAYR = [[-1.500, -2.900, 4.4], [1.200, -3, 4.8], [-3.700, -2, 4.6], [3.500, -2.100, 4.5], [-5.100, -.5, 4.2], [5, -.6, 4.300], [-5.500, 1.300, 3.6], [5.600, 1.400, 3.400]];
+const cayTex = cvTex(256, (x, S) => { const T = (y, w, h, a, b) => { const g = x.createLinearGradient(128 - w, 0, 128 + w, 0); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, '#12351c'); x.fillStyle = g; x.beginPath(); x.moveTo(128, y); x.quadraticCurveTo(128 + w * .45, y + h * .62, 128 + w, y + h); x.quadraticCurveTo(128 + w * .5, y + h * .9, 128 + w * .34, y + h * 1.04); x.quadraticCurveTo(128, y + h * .92, 128 - w * .34, y + h * 1.04); x.quadraticCurveTo(128 - w * .5, y + h * .9, 128 - w, y + h); x.quadraticCurveTo(128 - w * .45, y + h * .62, 128, y); x.fill(); };
+  x.fillStyle = 'rgba(16,34,10,.42)'; x.beginPath(); x.ellipse(134, 236, 74, 15, 0, 0, 7); x.fill(); x.fillStyle = '#5a3a1c'; x.fillRect(117, 196, 22, 42); T(110, 84, 106, '#5f9a45', '#2f6b34'); T(62, 68, 92, '#6fae4e', '#357a3a'); T(12, 50, 84, '#8ac45c', '#3f8a41'); });
 function updSlotHi(){
   if (!slotHi.parent) scene.add(slotHi);
-  updDest(); updO(); nhinHuong();
+  updDest(); updO(); nhinHuong(); giayUpd();
   slotHiCid = -1; slotHi.visible = false;
   let on = false, mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || S.sel === null || !S.cl) return;
@@ -4099,7 +4115,7 @@ function doAt(k){
 function usable(k, needSel){
   const f = S.turn; try {
     if (f === 'vag' && !/^(eff:|dominance|takedom|craft)/.test(k)){ const at = S.vag.at;
-      if (at < 0) return k === 'repair' ? !canRepair() : false;
+      if (at < 0) return k === 'repair' ? !canRepair() : k === 'move' ? !raRungWhy() : false;
       if (k === 'move') return canGo(at); if (k === 'attack') return FOES('vag').some(e => canAttack(at, e));
       if (k === 'aid') return FOES('vag').some(e => here(at, e) && !canAid(e)); if (k === 'strike') return FOES('vag').some(e => here(at, e) && !canStrike(e));
       if (k === 'explore') return !canExplore(); if (k === 'quest') return !canQuest(); if (k === 'repair') return !canRepair(); if (k === 'forest') return !forestWhy();
@@ -4113,7 +4129,7 @@ function dockPress(k, needSel){
   if (!myTurn()) return; const f = S.turn;
   if (S.armed === k){ S.armed = null; refresh(); return; }
   S.armed = null;
-  if (f === 'vag' && !PFX.includes(k)){ if (k === 'move'){ if (S.mode === 'move') dropMove(); else pickUp(S.vag.at); return; } if (S.vag.at >= 0 && !/^(craft|repair|forest|dominance|takedom|eff:)/.test(k)) selectAt(S.vag.at); doAt(k); return; }
+  if (f === 'vag' && !PFX.includes(k)){ if (k === 'move'){ if (S.vag.at < 0) bamRaRung(); else if (S.mode === 'move') dropMove(); else pickUp(S.vag.at); return; } if (S.vag.at >= 0 && !/^(craft|repair|forest|dominance|takedom|eff:)/.test(k)) selectAt(S.vag.at); doAt(k); return; }
   if (!needSel){ doAt(k); return; }
   if (k === 'move' && S.mode === 'move'){ dropMove(); return; }
   arm(k);                                                             // luôn sáng mọi khu dùng được để người chơi tự chọn, không lấy sẵn khu vừa chọn trước đó
@@ -4194,6 +4210,7 @@ function dockUpd(){
   else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? 'Thêm 1 hoặc 2 lá' : 'Bấm Xác nhận';
   else if (S.cur) hint = `${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
   else if (f === 'bird' && slHet()) hint = 'Xong Sắc lệnh';
+  else if (f === 'vag' && S.vag.at < 0 && (ph !== 'morning' || S.vag.stay)) hint = ph === 'morning' ? 'Đã vào rừng' : !raRungWhy() ? 'Đi ra hoặc nghỉ' : vDamaged().length ? 'Tối nghỉ, sửa hết đồ' : 'Nghỉ trong rừng';
   else if (catFixed && !h) hint = 'Hết việc';
   const cham = f === 'cat' && ph === 'day' && !S.cstep || f === 'wood' && ph === 'evening' ? Array.from({length: Math.min(9, f === 'cat' ? Math.max(S.maxAct, S.actions) : S.actions)}, (_, i) => `<i class="${i < S.actions ? '' : 'x'}"></i>`).join('') : '';
   datHTML(ht, `<span class="avl"><img src="${avF(f)}" alt=""><i class="bu ${ph}">${BUOI[ph]}</i></span><b style="color:${MAU[f]}">${FAC[f].short}</b>${hint ? `<span class="ht">${hint}</span>` : ''}${cham ? `<span class="pip">${cham}${S.march > 0 ? '<em>+' + S.march + ' bước</em>' : ''}</span>` : ''}`);
@@ -4225,7 +4242,27 @@ function cntUpd(){
   }
   cntPos();
 }
+/* huy hiệu 2 giày trên khu có kẻ thù (đỏ: không đủ giày) và dấu chỗ Lãng khách đang đứng trong rừng */
+let GIAYB = [], giayEl = null, rungDau = null, cayDau = null;
+/* chỗ đặt huy hiệu 2 giày ở mép khu: chọn chỗ xa con Lãng khách, xa biển loài và token cảm thông nhất */
+function choGiay(b){
+  const c = CL[b], T = [[c.bien.position.x, c.bien.position.z], [c.x, c.z + RK * .985]], q = S.vag.at < 0 ? forestPos(S.vag.fo) : vagPos(S.vag.at); T.push([q.x, q.z - 1], [q.x + 3.4, q.z + 1.2]); if (S.cl[b].sym){ const g = symPos(b); T.push([g.x, g.z]); }
+  let best = null, bs = -1; [[1, .4], [1, -.25], [-1, .5], [.8, .75]].forEach(([u, v]) => { const x = c.x + u * c.R, z = c.z + v * c.R, d = Math.min(8, ...T.map(t => Math.hypot(t[0] - x, (t[1] - z) * .8))); if (d > bs + .4){ bs = d; best = [x, z]; } }); return best;
+}
+function giayUpd(){
+  if (!giayEl){ giayEl = document.createElement('div'); giayEl.id = 'giay'; document.body.appendChild(giayEl); }
+  const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && luat5() && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
+  if (ds) ds.forEach(b => { if (giayCan(b) < 2) return; const [gx, gz] = choGiay(b); L.push({x: gx, z: gz, h: `<b class="g2${thieuGiay(b) ? ' thieu' : ''}"><img src="${DKG.move}" alt="">2</b>`}); });
+  if (trong){ const q = forestPos(S.vag.fo); L.push({x: q.x + 3.4, z: q.z + 1.2, h: `<b class="hq" style="--c:${MAU.vag}">1</b>`}); }
+  if (!rungDau){ rungDau = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: bayTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); rungDau.scale.setScalar(RUNGR * 2.3); rungDau.renderOrder = 2.45; scene.add(rungDau); }
+  rungDau.visible = !!trong; if (trong){ const q = forestPos(S.vag.fo); rungDau.position.set(q.x, GY + .22, q.z); }
+  if (!cayDau){ cayDau = new THREE.Group(); CAYR.forEach(([x, z, c]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: cayTex, transparent: true, depthWrite: false, toneMapped: false})); m.center.set(.5, .06); m.scale.set(c * .78, c, 1); m.position.set(x, .1, z); m.renderOrder = 2.7 + z * .01; cayDau.add(m); }); scene.add(cayDau); }
+  cayDau.visible = !!trong; if (trong){ const q = forestPos(S.vag.fo); cayDau.position.set(q.x, GY, q.z); }
+  datHTML(giayEl, L.map(o => o.h).join('')); GIAYB = L.map((o, i) => ({x: o.x, z: o.z, b: giayEl.children[i]})); giayPos();
+}
+function giayPos(){ const w = innerWidth, h = innerHeight; GIAYB.forEach(o => { if (!o.b) return; _cv.set(o.x, GY, o.z).project(camera); const t = `translate(${((_cv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _cv.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`; if (t !== o.t) o.b.style.transform = o.t = t; }); }
 function cntPos(){
+  giayPos();
   if (!cntList.length) return; const w = innerWidth, h = innerHeight;
   cntList.forEach(({q, cid}) => q.forEach(h1 => { _cv.set(CL[cid].x + h1.x, GY, CL[cid].z + h1.z).project(camera); const t = `translate(${((_cv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _cv.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`; if (t !== h1.t) h1.b.style.transform = h1.t = t; }));      // mỗi huy hiệu nằm ngay dưới chân nhóm quân của mình
 }
@@ -4252,7 +4289,7 @@ function sideAct(a){
   else if (a === 'birdboard') openBirdBoard();
   else if (a === 'woodboard') openWoodBoard();
   else if (a === 'vagboard') openVagBoard();
-  else if (a === 'end') endTurn();
+  else if (a === 'end') endTurn(); else if (a === 'raRung') raRung();
   else if (a === 'craft') pickCard(f, 'Chọn lá để chế tạo', c => !!CD(c) && !craftWhy(f, c, 1), i => { pickDone(); doCraft(f, i); }, () => pickDone());
   else if (a === 'takedom'){ const opts = S.domAv.filter(s => domSpend(f, s).length).map(s => oLa('dom|' + s, () => pickCard(f, `Chọn lá ${s === 'bird' ? 'Chim' : SUITVN[s] + ' (hoặc Chim)'} để trả`, c => s === 'bird' ? csuit(c) === 'bird' : cardMatch(c, s), i => { pickDone(); doTakeDom(f, s, i); }, () => pickDone()))); opts.push(['Hủy', () => {}]); ask('Lấy lá nào?', opts, f); }
   else if (a.startsWith('eff:')) runEff(f, a.slice(4));
@@ -4442,6 +4479,7 @@ function armWhy(k, cid){
 function tapClearing(cid){
   if (S.over) return;
   if (!myTurn()){ if (!NET.on) emitC(cid); return; }
+  if (S.turn === 'vag' && S.vag.at < 0 && S.phase === 'day' && luat5()){ const K = FORESTS[S.vag.fo].cl.includes(cid), w = K ? thieuGiay(cid) : 'Khu này không nằm cạnh khu rừng'; if (w) toast(w); else bamRaRung(); return; }                    // đang trong rừng, chạm khu cạnh rừng: mở luôn chỗ đi ra
   if (S.armed){
     const k = S.armed;
     if (!tgtOK(k, cid)){ toast(armWhy(k, cid) || 'Chọn một khu đang sáng'); return; }
