@@ -6,13 +6,14 @@
   /* bộ trang bị thật của một người: mỗi loại một lá, súng một khẩu, tối đa 8 lá */
   const BO = [[], ['scho'], ['scope', 'scho'], ['barrel', 'mustang', 'scho'], ['barrel', 'mustang', 'scope', 'volc'], ['dyn', 'barrel', 'mustang', 'scope', 'winc'], ['jail', 'dyn', 'barrel', 'mustang', 'scope', 'winc', 'plate', 'calumet'], ['dyn'], ['scope', 'volc']];
   /* dựng một ván ở trạng thái cho trước. bo(i) = số thứ tự bộ trang bị của ghế i; sher(i) = ghế i là Cảnh sát trưởng */
-  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play', ten = TEN, hn = null, pend = null, them = [] }) => {
+  window.__bangVan = ({ n, bo, sher, ch = i => 'vet', hand = i => 10 + i % 3, dead = () => false, turn = 0, step = 'play', ten = TEN, hn = null, fc = null, store = 0, flip = false, dong = '', pend = null, them = [] }) => {
     const S = BG.newGame(Array.from({ length: n }, (_, i) => ({ name: ten[i], bot: true })), Date.now(), null, { dc: true, hn: false, fc: false });
     S.intro = 0; S.diceUntil = 0; S.evs = []; S.ev = null; S.pend = null; S.phase = 'play'; S.step = step; S.turn = turn; S.turnAt = Date.now(); S.log = ['Hanh rút 2 lá.'];
     const kho = BG.CARDS.map(c => c.id), lay = k => { const i = kho.findIndex(id => BG.CARDS[id].k === k); return i < 0 ? BG.CARDS.find(c => c.k === k).id : kho.splice(i, 1)[0]; };
     S.P.forEach((p, i) => { p.role = sher(i) ? 'sher' : 'out'; p.shown = p.role === 'sher'; p.ch = ch(i); p.max = BG.CH[p.ch].hp + (sher(i) ? 1 : 0); p.dead = dead(i); p.life = p.dead ? 0 : p.max - 1; if (p.dead) p.shown = true;
       p.eq = p.dead ? [] : BO[bo(i)].filter(k => !(k === 'jail' && sher(i))).map(lay); });
-    const co = them.map(lay); S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.P[0].hand.unshift(...co); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
+    const co = them.map(lay); S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.P[0].hand.unshift(...co); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; S.evF = fc; if (dong) S.log.unshift(dong); if (flip) S.flip = { ids: [1, 2], pick: 2, ok: true }; if (store) { S.step = 'store'; S.store = { ids: kho.splice(0, store), order: [1], who: 1 }; } if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
+  const DAI = k => Object.entries(BG[k]).sort((a, b) => b[1].n.length - a[1].n.length)[0][0]; /* sự kiện có tên dài nhất */
   /* những cảnh khó nhất */
   window.__bangCanh = { 'ảnh của Phi': { n: 4, me: -1, turn: 2, bo: i => [7, 0, 0, 8][i], sher: i => i === 3, ch: i => ['lucky', 'slab', 'gringo', 'cala'][i], hand: i => [2, 3, 5, 0][i], ten: ['Song Tử', 'Song Ngư', 'Hanh', 'Bọ Cạp'] },
     ...Object.fromEntries([4, 5, 6, 7].flatMap(n => [0, -1].flatMap(me => [
@@ -26,6 +27,12 @@
       [`${n} người: đang chọn người để bắn`, { n, me: 0, bo: i => i ? 5 + i % 2 : 5, sher: i => i === 1, ch: i => CH[(i * 7 + n) % CH.length], them: ['bang'], chon: 'bang' }],
       [`${n} người: trên tay có đủ năm loại súng`, { n, me: 0, bo: i => [1, 2, 4, 5, 8][i % 5], sher: i => i === 1, them: ['volc', 'scho', 'remi', 'carb', 'winc'] }],
       [`${n} người: có sự kiện High Noon`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, hn: 'doctor' }],
+    ])).concat([4, 5, 6, 7].flatMap(n => [
+      [`${n} người: hai sự kiện cùng lúc, nhật ký dài`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => CH[(i * 4 + n) % CH.length], hn: 'sermon', fc: 'medic', dong: 'Nguyễn Hoàng Dươ quậy phá, bắt Bạch Dương bỏ lá Thùng gỗ đang đặt trước mặt.' }],
+      [`${n} người xem: hai sự kiện, đang rút thử hai lá`, { n, me: -1, bo: i => i % 4, sher: i => i === 0, ch: i => CH[(i * 6 + n) % CH.length], hn: 'sermon', fc: 'medic', flip: true }],
+      [`${n} người: hai sự kiện tên dài, mình đang bị bắn`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => i ? CH[(i * 3 + n) % CH.length] : 'sid', turn: 1, hn: DAI('EVH'), fc: DAI('EVF'), pend: { k: 'shot', who: 0, from: 1, need: 1, got: 0, kind: 'bang' } }],
+      [`${n} người: hai sự kiện tên dài, mình phải bỏ bài`, { n, me: 0, bo: i => 5 + i % 2, sher: i => i === 1, hn: DAI('EVH'), fc: DAI('EVF'), step: 'discard' }],
+      [`${n} người: chợ phiên, người khác đang chọn`, { n, me: 0, bo: i => 2 + i % 3, sher: i => i === 1, turn: 1, store: n }],
     ]))) };
   /* vẽ một cảnh lên bàn đang mở (ván thật đã bị khoá vẽ), rồi chạm lá bài nếu cảnh cần chọn mục tiêu */
   window.__bangVe = ten => { const c = window.__bangCanh[ten], S = window.__bangVan(c), don = () => { document.querySelector('#bgintro')?.remove(); document.querySelectorAll('.bgban,.bgfx').forEach(e => e.remove()); };
@@ -50,10 +57,19 @@
     /* cả bàn: không khu nào đè khu nào, không phải cuộn */
     const mn = bang.querySelector('.bgmain'); if (mn.scrollHeight > mn.clientHeight + 1) loi.push(`bàn phải cuộn ${mn.scrollHeight - mn.clientHeight}px`);
     const khu = ['.bgme', '.bgbar', '.bghand'].map(k => bang.querySelector(k)).filter(Boolean); for (const k of khu) { const r = k.getBoundingClientRect(); if (r.bottom > innerHeight + 1) loi.push('.' + k.className.split(' ')[0] + ' lòi ra ngoài màn hình'); if (cat(r, giua)) loi.push('.' + k.className.split(' ')[0] + ' đè chồng bài giữa'); sat.forEach(z => cat(r, z.getBoundingClientRect()) && loi.push('.' + k.className.split(' ')[0] + ' đè ghế')); }
+    for (const e of bang.querySelectorAll('.evchip')) { const r = e.getBoundingClientRect(); if ([...sat, ...khu].some(z => cat(r, z.getBoundingClientRect()))) loi.push('tên sự kiện đè ô người chơi hoặc khu của mình'); if (!e.closest('.piles') && cat(r, giua)) loi.push('tên sự kiện đè chồng bài giữa'); }
     const toi = bang.querySelector('.bgme'); if (toi) { const o = toi.getBoundingClientRect(); for (const k of ['.pt', '.mn b', '.bglife', '.rng', '.mr', '.mr small', '.slot']) for (const e of toi.querySelectorAll(k)) { if (!vis(e)) continue; const r = e.getBoundingClientRect(); if (r.left < o.left - T || r.right > o.right + T || r.top < o.top - T || r.bottom > o.bottom + T) { loi.push(`khu của mình: ${k} bị cắt`); break; } } }
     const thanh = bang.querySelector('.bgbar'); if (thanh && thanh.scrollHeight > thanh.clientHeight + 1 && thanh.querySelectorAll('.bgbtn').length < 4) loi.push(`thanh nút phải cuộn ${thanh.scrollHeight - thanh.clientHeight}px`);
     const tay = bang.querySelector('.bghand'), len = tay && tay.querySelector('.bgc.sel'); if (len && len.getBoundingClientRect().top < tay.getBoundingClientRect().top - T) loi.push('lá đang chọn bị cắt ở mép trên');
     /* thanh thứ tự: người đang đi phải hiện đủ, không ô nào bị cắt dở ở mép */
     const ow = bang.querySelector('.bgord .ow'); if (ow) { const w = ow.getBoundingClientRect(); ow.querySelectorAll('.o').forEach((e, k) => { const r = e.getBoundingClientRect(), th = Math.min(r.right, w.right) - Math.max(r.left, w.left); if (th > 1 && th < r.width - 1.5) loi.push(`thanh lượt: ô ${k + 1} bị cắt dở (${Math.round(th)}/${Math.round(r.width)}px)`); if (e.classList.contains('on') && th < r.width - 1.5) loi.push('thanh lượt: không thấy đủ người đang đi'); }); }
+    const rong = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width; }; /* dư chưa tới 1px cũng thành … nên không dựa vào scrollWidth */
+    /* chữ phải đọc được trọn: tên người máy, tên nhân vật, nhật ký. Tên người thật dài tới 16 chữ thì cho phép … khi ô đã kín */
+    for (const e of bang.querySelectorAll('.seat .sn b,.seat .sn small,.bgme .mn b,.bgme .mn small,.bgme .tin,.logl span')) if (vis(e) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 2 || (!e.classList.contains('hai') && rong(e) > e.getBoundingClientRect().width + .02)) && !/Nguyễn Hoàng/.test(e.textContent)) loi.push(`${e.closest('.seat') ? 'ô' : e.closest('.bgme') ? 'khu của mình' : 'nhật ký'}: chữ bị cụt "${e.textContent.trim().slice(0, 40)}"`);
     return [...new Set(loi)]; };
+  /* hiện một bảng thông báo dài rồi đo: không đè ô nào, không lòi khỏi màn hình */
+  window.__bangBan = () => { document.querySelectorAll('.bgban').forEach(e => e.remove()); const loi = []; BGUI.banner('📜 Thầy Thuốc Ghé Qua', 'Mỗi lượt được bắn tối đa 2 lá BẮN! nếu có đủ bài.', 900); const b = [...document.querySelectorAll('.bgban')].at(-1); if (!b) return ['không thấy bảng thông báo'];
+    const x = b.offsetWidth, y = b.offsetHeight, cx = parseFloat(b.style.left), cy = parseFloat(b.style.top), r = { left: cx - x / 2, right: cx + x / 2, top: cy - y / 2, bottom: cy + y / 2 };
+    for (const e of document.querySelectorAll('#bg .seat,#bg .bgme,#bg .bghand,#bg .bgord')) { const q = e.getBoundingClientRect(); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) loi.push('bảng thông báo đè lên ' + (e.classList.contains('seat') ? 'ô người chơi' : '.' + e.classList[0])); }
+    if (parseFloat(getComputedStyle(b.querySelector('.t')).fontSize) < 12) loi.push('chữ bảng thông báo quá nhỏ'); b.remove(); return [...new Set(loi)]; };
 })();
