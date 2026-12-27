@@ -1,6 +1,6 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 578,
+ "V": 576,
  "man": {
   "bang": "Miền Viễn Tây: tên dài xuống hai dòng thay vì bị cắt, ô người chơi trên máy hẹp cao thêm 4 đến 9px, bảng thông báo sự kiện nằm giữa bàn, hai lá sự kiện nằm cạnh nhau."
  }
