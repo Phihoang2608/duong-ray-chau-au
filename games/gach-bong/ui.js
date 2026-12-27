@@ -28,13 +28,14 @@ const GBUI=(()=>{
     return `<span class="if${doc?' nho':''}">${IC[q.kind]}${chu&&t?`<span>${t}</span>`:''}${p?`<b class="ph">${co?img(AN):''}${p}</b>`:''}${tong?`<span class="tg">${tg}</span>`:''}</span>`; }
 
   /* bàn của một người. k: 'me' = bàn mình, bấm được · 'xem' = bàn phóng to · 'op' = bàn thu nhỏ */
-  function board(S,i,k,can){ const p=S.P[i], big=k!=='op', hl=big?sang(S,i):new Set(), a=k==='me'&&can&&sel?sel:null; let h='<div class="gb-bd">';
+  function board(S,i,k,can){ const p=S.P[i], big=k!=='op', hl=big?sang(S,i):new Set(), a=k==='me'&&can&&sel?sel:null, ls=big||S.step!=='pick'?null:p.last; let h='<div class="gb-bd">'+(ls?`<span class="vl${ls.r<0?' bo':''}">${img(ls.c)}<b>×${ls.k}</b></span>`:'');
     R5.forEach(r=>{ const l=p.line[r], q=a?G.preview(S,i,{s:a.s,c:a.c,r}):null, put=q?q.put:0; let c='';
       for(let j=4;j>=0;j--) if(j<=r) c+=j<l.n?`<i class="sl co" data-l="${i}-${r}-${j}">${img(l.c)}</i>`:`<i class="sl${j<l.n+put?' pv':''}" data-l="${i}-${r}-${j}">${j<l.n+put?img(a.c):''}</i>`;
       const x=(big?(q?info(q,r):'<span class="if"></span>'):'')+c;
-      h+=q?`<button class="rw ${q.kind}" data-r="${r}" ${q.ok?'':'aria-disabled="true"'} aria-label="${cau(q,r)}">${x}</button>`:`<div class="rw">${x}</div>`;
+      h+=q?`<button class="rw ${q.kind}" data-r="${r}" ${q.ok?'':'aria-disabled="true"'} aria-label="${cau(q,r)}">${x}</button>`:`<div class="rw${ls&&ls.r===r?' moi':''}">${x}</div>`;
       h+='<div class="wl">'+R5.map(k=>{ const t=G.kindAt(r,k), on=p.wall[r*5+k]; return `<i class="${on?'on':'k'+t}${hl.has(r*5+k)?' hl':''}" data-w="${i}-${r}-${k}">${on?img(t):ghost(t)}</i>`; }).join('')+(big?`<b class="bn${G.rowDone(p.wall,r)?' ok':''}" data-b="r${r}" title="Lát đủ hàng ngang này: +2 điểm cuối ván">+2</b>`:'')+'</div>'; });
-    if(big) h+='<div class="st" title="Lát đủ 5 viên cùng loại: +10 điểm cuối ván"><b class="bn">+10</b>'+R5.map(c=>{ const n=R5.filter(r=>p.wall[r*5+G.colOf(r,c)]).length; return `<span class="${n===5?'ok':''}" data-b="s${c}">${img(c)}<b>${n}/5</b></span>`; }).join('')+'</div><div class="wl cd">'+R5.map(k=>`<b class="bn${G.colDone(p.wall,k)?' ok':''}" data-b="c${k}" title="Lát đủ cột dọc này: +7 điểm cuối ván">+7</b>`).join('')+'</div>';
+    if(big) h+='<div class="st" title="Lát đủ 5 viên cùng loại: +10 điểm cuối ván"><b class="bn">+10</b>'+R5.map(c=>{ const n=R5.filter(r=>p.wall[r*5+G.colOf(r,c)]).length; return `<span class="${n===5?'ok':''}" data-b="s${c}">${img(c)}<b>${n}${B.u<36&&k!=='xem'?'':'/5'}</b></span>`; }).join('')+'</div><div class="wl cd">'+R5.map(k=>`<b class="bn${G.colDone(p.wall,k)?' ok':''}" data-b="c${k}" title="Lát đủ cột dọc này: +7 điểm cuối ván">+7</b>`).join('')+'</div>';
+    if(!big&&B.mini) return h+'</div>';
     const q=a?G.preview(S,i,{s:a.s,c:a.c,r:-1}):null, pn=G.floorPts(p);
     const fl=(big?`<span class="t">${q?`${IC.vo}<span>Bỏ hết</span><b class="ph">${am(q.add)}</b>`:`<span>Gạch vỡ</span>${pn?`<b class="ph">${am(pn)}</b>`:''}`}</span>`:'')+G.FLOOR.map((v,k)=>`<i class="${p.fl[k]!=null?'co':''}" data-f="${i}-${k}">${p.fl[k]!=null?img(p.fl[k]):big?`<small>${am(v)}</small>`:''}</i>`).join('');
     return h+'</div>'+(q?`<button class="gb-fl ok" data-r="-1" aria-label="${cau(q,-1)}">${fl}</button>`:`<div class="gb-fl">${fl}</div>`); }
@@ -44,7 +45,7 @@ const GBUI=(()=>{
   const cam=(S,i)=>!S.seal&&S.next===i&&S.phase==='play';
   const an=(S,i)=>`<span class="an${cam(S,i)?'':' o'}" title="${cam(S,i)?'Giữ Ấn Thợ Cả: đi đầu vòng sau':''}">${cam(S,i)?img(AN):''}</span>`;
   const pts=(S,i)=>`<b class="pt" data-p="${i}">${S.P[i].pts}</b>`;
-  function opp(S,i){ const l=ten(S,i); return `<button class="op${B.lv===2?'':' gon'}${di(S,i)?' turn':''}" data-op="${i}" aria-label="Xem bàn của ${l}, ${S.P[i].pts} điểm${di(S,i)?', đang đến lượt':''}"><span class="hd">${face(S,i)}<span class="nm">${l}</span>${an(S,i)}${pts(S,i)}</span>${B.lv===2?board(S,i,'op'):''}</button>`; }
+  function opp(S,i){ const l=ten(S,i); return `<button class="op${B.lv===2?'':' gon'}${di(S,i)?' turn':''}" data-op="${i}" aria-label="Xem bàn của ${l}, ${S.P[i].pts} điểm${di(S,i)?', đang đến lượt':''}"><span class="hd">${face(S,i)}<span class="nm">${l}</span>${B.lv===2&&B.mini&&G.floorPts(S.P[i])?`<span class="pv0" title="Gạch vỡ">${am(G.floorPts(S.P[i]))}</span>`:''}${an(S,i)}${pts(S,i)}</span>${B.lv===2?board(S,i,'op'):''}</button>`; }
   const dau=(S,i,me)=>`<div class="hd">${face(S,i)}<span class="nm">${ten(S,i)}</span>${an(S,i)}${pts(S,i)}</div>`;
 
   function khay(S,s){ const a=S.tray[s]; if(!a.length) return ''; const t=(c,j)=>B.pk?`<span class="tl" data-q="${s},${c}">${img(c)}</span>`:`<button class="tl" data-q="${s},${c}" data-pick="${s},${c}" aria-label="Khay ${s+1}: lấy ${a.filter(x=>x===c).length} ${C[c].n}">${img(c)}</button>`;
@@ -91,16 +92,16 @@ const GBUI=(()=>{
   function cao(){ const vv=window.visualViewport, ae=document.activeElement, go=ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName); if(go&&vhCu) return vhCu;      /* đang gõ chat: bàn phím không được làm bàn chơi co lại */
     let h=window.innerHeight||document.documentElement.clientHeight||600; if(vv&&Math.abs(vv.scale-1)<.02&&vv.height>120) h=Math.min(h,Math.round(vv.height)); return vhCu=h; }
   function tinh(o){ const {W,H:HH,n,T,me,side,low}=o, F=3.14, g=low?2:3, nt=low?26:34, hd=low?28:40, gp=low?5:8, cg=low?6:12, mp=low?4:8, exW=low?16:26, exH=low?10:22, h=HH-nt-gp;
-    const meW=c=>me?11.72*c+9*g+exW:0, meH=c=>me?6.48*c+5*g+hd+exH:0; let best=null;
+    const meW=c=>me?11.72*c+9*g+exW:0, meH=c=>me?6.48*c+5*g+hd+exH:0, uMin=side?(W>=610?20:15):W>=340?20:15; let best=null;
     const fit=(w,hh)=>{ let b=[0,3,0]; for(let c=1;c<=T;c++){ const r=Math.ceil(T/c), t=Math.min((w-(c-1)*gp)/c,(hh-(r-1)*gp)/r)/F, v=t*(c*r===T?1.2:1); if(v>b[2]) b=[t,c,v]; } return b; };
     const giua=(w,hh,doc)=>{ if(doc){ const m=Math.min(46,(hh-10-5*gp)/6-6); return m<16?null:{m,gon:1,pw:m+18,t:fit(w-m-18-gp,hh)}; }
-      let m=Math.min(46,(w-14-5*gp-138)/6), gon=0; if(m<30){ m=Math.min(44,(w-14-5*gp-36)/6); gon=1; } return m<14?null:{m,gon,pw:0,t:fit(w,hh-m-18-gp)}; };
-    for(const lv of n?[2,1]:[0]){ let op=0,oW=0,oH=0;
-      if(side){ if(lv===2){ op=Math.min(27,((h-(n-1)*gp)/n-(low?36:52))/5.78,(W*.195-32)/10.25); if(op<9) continue; oW=op*10.25+32+cg; } else if(lv) oW=(low?74:92)+cg; }
-      else if(lv===2){ op=Math.min(22,((W-(n-1)*6)/n-24)/10.25); if(op<7) continue; oH=op*5.78+48+gp; } else if(lv) oH=42+gp;
+      let m=Math.min(46,(w-14-5*gp-138)/6), gon=0; if(m<30){ m=Math.min(44,(w-14-5*gp-36)/6); gon=1; } return m<14?null:{m,gon,pw:0,t:fit(w,hh-m-(gon&&m<26?30:18)-gp)}; };
+    for(const lv of n?[2,1]:[0]){ if(lv===1&&best&&best.t>=15&&best.u>=(me?uMin:0)) break; let op=0,oW=0,oH=0;      /* bàn đối thủ luôn hiện sẵn; chỉ thu gọn khi màn hình quá nhỏ */
+      if(side){ if(lv===2){ op=low?Math.min(18,((h-(n-1)*gp)/n-34)/5,(W*.22-32)/10.25):Math.min(27,((h-(n-1)*gp)/n-52)/5.78,(W*.195-32)/10.25); if(op<(low?7:9)) continue; oW=op*10.25+32+cg; } else if(lv) oW=(low?74:92)+cg; }
+      else if(lv===2){ op=Math.min(W<600?13:20,((W-(n-1)*6)/n-24)/10.25); if(op<6.4) continue; oH=op*5+42+gp; } else if(lv) oH=42+gp;
       for(const doc of side?[0,1]:[0]) for(let c=me?Math.floor(side?Math.min(80,(h-meH(0))/6.48):Math.min(64,(W-9*g-exW)/11.72)):0;c>=(me?6:0);c--){
         const w=side?W-oW-(me?meW(c)+cg:0)-2*mp:W-2*mp, hh=side?h-2*mp:h-oH-(me?meH(c)+gp:0)-2*mp; if(w<60||hh<50){ if(!me) break; continue; }
-        const q=giua(w,hh,doc); if(q&&q.t[0]>=5){ const t=Math.min(66,q.t[0]), tot=(me?Math.min(c,t*1.22,q.m*1.7):t)+.04*c+.12*t; const x={lv,op,doc,u:c,t,tc:q.t[1],m:q.m,gon:q.gon,g,nt,hd,gp,cg,mp,tot}; if(!best||x.tot>best.tot*(best.lv===2&&lv===1?(best.t<34||best.u<30?1.02:1.22):1)) best=x; }
+        const q=giua(w,hh,doc); if(q&&q.t[0]>=5){ const t=Math.min(66,q.t[0]), tot=(me?Math.min(c,t*1.22,q.m*1.7):t)+.04*c+.12*t-(lv===2&&me&&c<uMin?50:0)-(lv===2&&t<15?50:0); const x={lv,op,doc,u:c,t,tc:q.t[1],m:q.m,gon:q.gon,g,nt,hd,gp,cg,mp,tot}; if(!best||x.tot>best.tot*(best.lv===2&&lv===1?(best.t<34||best.u<30?1.02:1.22):1)) best=x; }
         if(!me) break; } }
     if(!best) best={lv:n?1:0,op:0,doc:0,u:me?10:0,t:12,tc:Math.min(T,5),m:16,gon:1,g,nt,hd,gp,cg,mp};
     best.u=me?Math.floor(so(best.u,10,6,96)):0; best.t=Math.floor(so(best.t,12,5,66)); best.m=Math.floor(so(best.m,16,14,46)); best.op=so(best.op,0,0,27); best.tc=so(best.tc,3,1,T); return best; }
@@ -110,8 +111,8 @@ const GBUI=(()=>{
     root.className=(side?'side':'doc')+(low?' low':''); st.height=HH+'px';
     const cs=getComputedStyle(root), f=x=>parseFloat(cs[x])||0;                                                      /* lề đã gồm vùng tai thỏ, Dynamic Island */
     B=tinh({W:Math.max(180,VW-f('paddingLeft')-f('paddingRight')),H:Math.max(150,HH-f('paddingTop')-f('paddingBottom')),n:S.N-(ME>=0?1:0),T:S.tray.length,me:ME>=0,side,low});
-    B.pk=tay?B.t<34:B.t<20;                                                                                           /* gạch nhỏ hơn cỡ ngón tay: chạm khay để mở bảng chọn gạch lớn */
-    B.xu=Math.floor(so(Math.min((VW-70)/11.9,(HH-150)/6.7),20,14,60)); root.classList.toggle('pdoc',!!B.doc); root.classList.toggle('pgon',!!B.gon); root.classList.toggle('khaybam',B.pk);
+    B.mini=!side||low; B.pk=tay?B.t<24.5:B.t<20;       /* mỗi viên nhận chạm cả một phần tư khay (1,57 lần cỡ gạch); vẫn nhỏ hơn ngón tay thì chạm khay để mở bảng chọn gạch lớn */
+    B.xu=Math.floor(so(Math.min((VW-70)/11.9,(HH-150)/6.7),20,14,60)); root.classList.toggle('pdoc',!!B.doc); root.classList.toggle('pgon',!!B.gon); root.classList.toggle('khaybam',B.pk); root.classList.toggle('mnho',!!B.gon&&!B.doc&&B.m<26);
     for(const [a,v] of [['tb',tb+'px'],['u0',B.u+'px'],['o',B.op.toFixed(2)+'px'],['t',B.t+'px'],['m',B.m+'px'],['tc',B.tc],['n',Math.max(1,S.N-(ME>=0?1:0))],['hd',B.hd+'px'],['nt',B.nt+'px'],['g0',B.g+'px'],['gp',B.gp+'px'],['cg',B.cg+'px'],['mp',B.mp+'px'],['xu',B.xu+'px']]) st.setProperty('--'+a,v); }
 
   /* chọn gạch chỉ bật tắt lớp trên các viên có sẵn, không vẽ lại khay */
@@ -127,8 +128,11 @@ const GBUI=(()=>{
     set('gb-ops',others.map(i=>opp(S,i)).join(''));
     set('gb-tys',S.tray.map((_,s)=>`<div class="ty" id="gb-y${s}" data-s="${s}"></div>`).join('')); S.tray.forEach((t,s)=>{ const kk=(B.pk?'p':'')+t.join(), id='gb-y'+s, e=$(id); if(e&&e._k!==kk){ e._k=kk; e.innerHTML=khay(S,s); e.classList.toggle('z',!t.length); } });
     set('gb-mid',pool(S)); set('gb-me',ME>=0?`<div class="in${can?' turn':''}">${dau(S,ME,true)}${board(S,ME,'me',can&&!gui)}</div>`:'');
-    danh(S,ME); set('gb-end',pop?(pop.k==='ct'?chuThich():pop.k==='an'?anGiai(S,ME):pop.k==='khay'?chonKhay(S,pop.s):xemBan(S,pop.i)):S.phase==='over'&&!hide?result(S,ME):'');
+    vua(); danh(S,ME); set('gb-end',pop?(pop.k==='ct'?chuThich():pop.k==='an'?anGiai(S,ME):pop.k==='khay'?chonKhay(S,pop.s):xemBan(S,pop.i)):S.phase==='over'&&!hide?result(S,ME):'');
     effects(S,ME,from); if(ME>=0) baoLuot(S,ME); }
+
+  /* chữ chú thích trên hàng không đủ chỗ thì bỏ bớt phần phụ, không để bị cắt */
+  function vua(){ if(!sel) return; root.querySelectorAll('.gb-me .rw .if').forEach(e=>{ const tran=()=>{ const x=e.getBoundingClientRect().right; return [...e.children].some(c=>c.getBoundingClientRect().right>x+.5); }; for(const s of ['.tg','span:not(.tg)','.ph img']){ if(!tran()) return; const c=e.querySelector(s); if(c) c.remove(); } const p=e.querySelector('.ph'); if(p&&tran()){ p.style.fontSize='9.5px'; if(tran()) p.remove(); } }); }
 
   /* tới lượt mình: giọng "Đến lượt bạn", trễ một nhịp để không chồng lên tiếng nước đi trước */
   function baoLuot(S,ME){ const k=di(S,ME)?S.round+'/'+S.seq:''; if(k&&k!==myKey) sau(()=>{ const N=window.__GS; if(N&&di(N,ME)) sfx('turn'); },800); myKey=k; }
@@ -141,9 +145,9 @@ const GBUI=(()=>{
     if(e.t==='take'){ if(e.s<0) return [box(`[data-m="${e.c}"] img`)].filter(Boolean); const all=[...root.querySelectorAll(`#gb-y${e.s} [data-q]`)], cq=e.s+','+e.c, L=all.filter(x=>x.dataset.q===cq).map(x=>x.getBoundingClientRect()); L.rest=all.filter(x=>x.dataset.q!==cq).map(x=>({c:+x.dataset.q.split(',')[1],b:x.getBoundingClientRect()})); return L; }
     if(e.t==='tile') return e.g.map((g,i)=>g?box(`[data-l="${i}-${e.r}-0"]`):null); return null; }
   function lop(){ if(!layer||!layer.isConnected){ layer=document.createElement('div'); layer.className='gb-fly'; layer.setAttribute('aria-hidden','true'); document.body.appendChild(layer); } return layer; }
-  function fly(c,a,q,i,ms,delay,to){ const el=cho(q,i); if(!a||!el) return; const b=el.getBoundingClientRect(); if(!b.width) return; const nho=el.classList.contains('pt'), bw=nho?14:b.width;
+  function fly(c,a,q,i,ms,delay,to,ro){ const el=cho(q,i); if(!a||!el) return; const b=el.getBoundingClientRect(); if(!b.width) return; const nho=el.classList.contains('pt'), bw=nho?14:b.width;
     const w=Math.max(a.width,bw), m=document.createElement('img'); m.src=src(c); m.alt=''; m.style.width=m.style.height=w+'px'; lop().appendChild(m); const at=(x,y,s)=>`translate(${x-w/2}px,${y-w/2}px) scale(${s})`, ax=a.left+a.width/2, ay=a.top+a.height/2, bx=b.left+b.width/2, by=b.top+b.height/2, sa=a.width/w, sb=bw/w; m.style.transform=at(ax,ay,sa);
-    const t=to&&!nho?el.querySelector('img'):null; if(t) t.style.opacity=0; try{ m.animate([{transform:at(ax,ay,sa)},{transform:at((ax+bx)/2,(ay+by)/2-16,Math.max(sa,sb)*1.08)},{transform:at(bx,by,sb)}],{duration:ms,delay,easing:'cubic-bezier(.35,.05,.3,1)',fill:'both'}); }catch(e){}
+    const t=to&&!nho?el.querySelector('img'):null; if(t) t.style.opacity=0; try{ m.animate([{transform:at(ax,ay,sa)},{transform:at((ax+bx)/2,(ay+by)/2-16,Math.max(sa,sb)*(ro?1.3:1.08))},{transform:at(bx,by,sb)}],{duration:ms,delay,easing:'cubic-bezier(.35,.05,.3,1)',fill:'both'}); }catch(e){}
     sau(()=>{ m.remove(); if(t) t.style.opacity=''; },ms+delay); }
   function noi(q,i,txt,bad){ const el=cho(q,i); if(!el||noFx()) return; const b=el.getBoundingClientRect(); if(!b.width) return; const d=document.createElement('b'); d.className=bad?'bad':''; d.textContent=txt; d.style.fontSize=Math.max(16,Math.min(32,b.width*.7))+'px'; lop().appendChild(d); const VW=document.documentElement.clientWidth, x=Math.max(d.offsetWidth*.1+6,Math.min(VW-d.offsetWidth*1.1-6,b.left+b.width/2-d.offsetWidth/2)), y=b.top+b.height/2-d.offsetHeight/2;
     try{ d.animate([{transform:`translate(${x}px,${y+6}px) scale(.6)`,opacity:0},{transform:`translate(${x}px,${y-4}px) scale(1.12)`,opacity:1,offset:.25},{transform:`translate(${x}px,${y-10}px) scale(1)`,opacity:1,offset:.7},{transform:`translate(${x}px,${y-22}px) scale(1)`,opacity:0}],{duration:1000,fill:'both'}); }catch(e){} sau(()=>d.remove(),1000); }
@@ -151,7 +155,7 @@ const GBUI=(()=>{
   function effects(S,ME,from){ const e=S.ev; if(!e) return; if(!primed){ primed=true; lastEv=e.n; return; } if(e.n===lastEv) return; lastEv=e.n; const p=S.P[e.seat];
     if(e.t==='round'){ if(!sig('pebble-sow',.5)) cue('shuffle'); if(!noFx()) root.querySelectorAll('.tg').forEach((t,i)=>{ try{ t.animate([{transform:'scale(.86)',opacity:0},{transform:'none',opacity:1}],{duration:240,delay:i*35,easing:'ease-out',fill:'backwards'}); }catch(x){} }); }
     else if(e.t==='take'){ sig('go-stone',.7)||sfx('stone'); if(e.broken) sau(()=>sig('plate-tap',.65),330); if(e.seal) sau(()=>sig('gavel',.5),380);
-      if(from&&from.length){ const f=j=>from[Math.min(j,from.length-1)]; for(let j=0;j<e.put;j++) fly(e.c,f(j),`[data-l="${e.seat}-${e.r}-${p.line[e.r].n-1-j}"]`,e.seat,400,j*45,1); const fl=p.fl.length; for(let j=0;j<Math.min(e.broken,7);j++){ const k=fl-1-j; if(k>=0&&p.fl[k]===e.c) fly(e.c,f(e.put+j),`[data-f="${e.seat}-${k}"]`,e.seat,400,(e.put+j)*45,1); } (from.rest||[]).forEach((x,j)=>fly(x.c,x.b,`[data-m="${x.c}"]`,-1,360,50+j*35)); } }
+      if(from&&from.length){ const f=j=>from[Math.min(j,from.length-1)], ro=e.seat!==ME, ms=ro?760:400; for(let j=0;j<e.put;j++) fly(e.c,f(j),`[data-l="${e.seat}-${e.r}-${p.line[e.r].n-1-j}"]`,e.seat,ms,j*45,1,ro); const fl=p.fl.length; for(let j=0;j<Math.min(e.broken,7);j++){ const k=fl-1-j; if(k>=0&&p.fl[k]===e.c) fly(e.c,f(e.put+j),`[data-f="${e.seat}-${k}"]`,e.seat,ms,(e.put+j)*45,1,ro); } (from.rest||[]).forEach((x,j)=>fly(x.c,x.b,`[data-m="${x.c}"]`,-1,360,50+j*35)); } }
     else if(e.t==='tile'){ sig('piece-move',.75)||sfx('stone'); let mine=0; e.g.forEach((g,i)=>{ if(!g) return; const q=`[data-w="${i}-${e.r}-${g.k}"]`; if(from) fly(g.c,from[i],q,i,430,0,1); sau(()=>noi(q,i,'+'+g.v),430); if(i===ME){ mine=g.v; sau(()=>{ if(g.fr) noi(`[data-b="r${e.r}"]`,i,'Đủ hàng +2'); if(g.fc) noi(`[data-b="c${g.k}"]`,i,'Đủ cột +7'); if(g.fs) noi(`[data-b="s${g.c}"]`,i,'Đủ bộ 5 +10'); },1400); } }); if(mine) sau(()=>mine>=5?cue('good'):sig('score-up',.35),430); }
     else if(e.t==='floor'){ if(e.lost.some(Boolean)) sig('trade-fail',.35); e.lost.forEach((v,i)=>{ if(v) noi(`[data-f="${i}-1"]`,i,'−'+v,1); }); }
     else if(e.t==='win'){ if(layer) layer.textContent=''; sau(()=>{ if(S.winners.includes(ME)) sfx('win'); else sfx('lose'); },500); } }
@@ -166,11 +170,11 @@ const GBUI=(()=>{
     if((b=q('[data-op]'))){ pop={k:'op',i:+b.dataset.op}; return re(); }
     if(q('[data-hide]')){ hide=!hide; return re(); }
     if(q('[data-again]')) return api.rematch();
-    if(ME<0||!di(S,ME)||(gui&&Date.now()-gui<4000)) return; gui=null; nhac='';
+    if(ME<0||!di(S,ME)||gui) return; nhac='';
     if((b=q('[data-tray]'))){ const s=+b.dataset.tray, a=[...new Set(S.tray[s])]; sfx('pop'); if(sel&&sel.s===s){ sel=null; return re(); } if(a.length===1) sel={s,c:a[0]}; else { sel=null; pop={k:'khay',s}; } return re(); }
     if((b=q('[data-pick]'))){ const [s,c]=b.dataset.pick.split(',').map(Number); sfx('pop'); pop=null; sel=sel&&sel.s===s&&sel.c===c?null:{s,c}; return re(); }
     if((b=q('[data-r]'))&&sel){ const r=+b.dataset.r, x=G.preview(S,ME,{s:sel.s,c:sel.c,r}); if(!x.ok){ nhac=cau(x,r); return re(); }
-      const m={t:'take',s:sel.s,c:sel.c,r}; gui=Date.now(); if(api.act(m)===false) gui=null; const N=window.__GS; if(N===S&&gui) re(); return; }
+      const m={t:'take',s:sel.s,c:sel.c,r}; const g=gui=Date.now(); if(api.act(m)===false) gui=null; else sau(()=>{ if(gui===g){ gui=null; xep(); } },8300);      /* mạng rớt hoặc nước không được nhận: mở khóa để bấm lại (khung phòng gửi lại một lần ở giây thứ 4) */ const N=window.__GS; if(N===S&&gui) re(); return; }
     if(sel&&(q('.gb-mk')||ev.target===root)){ sel=null; re(); } }
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&root&&api&&(pop||sel)){ pop=null; sel=null; render(window.__GS,api.me(),api); } });
   /* đổi cỡ, xoay, toàn màn hình: xếp lại ngay trong khung hình đó (không để lộ bàn cỡ cũ), rồi soát lại một lần khi thanh trên và thanh địa chỉ đã đứng yên */

@@ -105,3 +105,7 @@ test('Gạch Bông: cỡ ô luôn dương và hợp lệ ở mọi cỡ màn hì
     /* từ cỡ điện thoại nhỏ trở lên: ô bàn mình ≥ 20, cả khay luôn đủ to để chạm (≥ 44) */
     if (n < 4 && ((side && W >= 610 && H >= 300) || (!side && W >= 340 && H >= 540))) { assert.ok(b.u >= 20, `${W}×${H} ${n}: ô ${b.u}`); assert.ok(b.t * 3.14 >= 44, `${W}×${H} ${n}: khay ${b.t}`); } }
 });
+
+test('Nghệ Nhân Gạch Bông: hết sạch gạch để chọn thì tính điểm, ván không đứng', async () => {
+  const { loadLogic, seats } = await import('../lib/games.mjs'); const { L } = loadLogic('gach-bong', 2), S = L.newGame(seats(2), 1); S.tray = S.tray.map(() => []); S.mid = [0, 0, 0, 0, 0]; S.bag = [0, 0, 0, 0, 0]; S.lid = [0, 0, 0, 0, 0]; S.step = 'tile'; S.row = 5; S.at = 1; L.tick(S, 5); assert.equal(S.phase, 'over'); assert.ok(S.winners.length);
+});
