@@ -798,11 +798,11 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 .bgban.giua.out{animation-name:bgbanout}
 .seat .sn b.hai,.seat .sn small.hai,.bgme .mn small.hai{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.02;overflow:hidden}
 .seat .sn:has(small.hai) b{line-height:1}
-.seat.gon,.seat.sher.gon{gap:1px;padding-top:2px;padding-bottom:2px}
+.bgmain .bgtable .seat.gon.gon{row-gap:1px;padding-top:2px;padding-bottom:2px}
 .seat.gon .eqm .ec{height:20px}
-.seat.gon .sm,.bgtable .seat.gon .cr{column-gap:1px}
-.bgtable .seat.gon .ch{padding:0 2px}
-.bgtable .seat.gon .sst .st{padding:0 2px}
+.seat.gon .sm,.bgmain .bgtable .seat.gon.gon .cr{column-gap:1px;row-gap:1px}
+.bgmain .bgtable .seat.gon.gon .ch{padding:0 2px}
+.bgmain .bgtable .seat.gon.gon .sst .st{padding:0 2px}
 @media (max-height:450px) and (orientation:landscape){.play .bgbar.disc{gap:2px}.play .bgbar.disc .msg{line-height:1.12;padding:1px 6px}}
 .bgbar .logl span.hai{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11.5px;line-height:1.1;overflow:hidden}
 .bgctr .evchips{flex-wrap:nowrap;align-items:stretch;max-width:100%}
