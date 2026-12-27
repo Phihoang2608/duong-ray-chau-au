@@ -32,6 +32,8 @@ test('gach-bong: các bảng mở thêm đóng được bằng nút, chạm ra n
   await cham('[data-an]'); await expect(ov).toContainText('đi đầu vòng sau'); await page.touchscreen.tap(12, 200); await expect(ov).toHaveCount(0);
   await cham('[data-op]'); await expect(page.locator('.gb-ov.xb .wl i').first()).toBeVisible(); const kh = await page.evaluate(() => { const b = document.querySelector('.gb-ov .bx').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }); expect(kh).toBe(true); await page.keyboard.press('Escape'); await expect(ov).toHaveCount(0);
   await expect(page.locator('#gb-me .bn')).toHaveCount(11); await expect(page.locator('#gb-me .st span')).toHaveCount(5);
+  /* tới lượt mình thì ván thật đứng yên, không máy nào đi một nước làm vẽ đè lên cảnh hết ván dựng sẵn */
+  await toiLuot(page);
   await page.evaluate(() => { const L = JSON.parse(JSON.stringify(__GS)); let t = Date.now(); for (let i = 0; L.phase === 'play' && i < 4000; i++) { t += 5000; GB.tick(L, t); GB.whoActs(L).forEach(s => GB.apply(L, s, GB.botAction(L, s, t), t)); } GBUI.render(L, Table.API.me(), Table.API); document.querySelector('.gb-ov.kq [data-hide]').click(); });
   await expect(ov).toHaveCount(0); await cham('.gb-nt [data-hide]'); await expect(page.locator('.gb-ov.kq')).toBeVisible(); expect(loi).toEqual([]); await ctx.close(); });
 
