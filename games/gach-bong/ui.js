@@ -105,7 +105,7 @@ const GBUI=(()=>{
       let m=Math.min(46,(w-14-5*gp-138)/6), gon=0; if(m<30){ m=Math.min(44,(w-14-5*gp-36)/6); gon=1; } return m<14?null:{m,gon,pw:0,t:fit(w,hh-m-(gon&&m<26?30:18)-gp)}; };
     for(const lv of n?[2,1]:[0]){ if(lv===1&&best&&best.t>=15&&best.u>=(me?uMin:0)) break; let op=0,oW=0,oH=0;      /* bàn đối thủ luôn hiện sẵn; chỉ thu gọn khi màn hình quá nhỏ */
       if(side){ if(lv===2){ op=low?Math.min(18,((h-(n-1)*gp)/n-34)/5,(W*.22-32)/10.25):Math.min(27,((h-(n-1)*gp)/n-52)/5.78,(W*.195-32)/10.25); if(op<(low?7:9)) continue; oW=op*10.25+32+cg; } else if(lv) oW=(low?74:92)+cg; }
-      else if(lv===2){ op=Math.min(W<600?13:20,((W-(n-1)*6)/n-24)/10.25); if(op<6.4) continue; oH=op*5+42+gp; } else if(lv) oH=42+gp;
+      else if(lv===2){ op=Math.min(W<600?13:20,((W-(n-1)*6)/n-24)/10.25); if(op<6.4) continue; oH=op*5+(W<330?42:46)+gp; } else if(lv) oH=42+gp;
       for(const doc of side?[0,1]:[0]) for(let c=me?Math.floor(side?Math.min(80,(h-meH(0))/6.48):Math.min(64,(W-9*g-exW)/11.72)):0;c>=(me?6:0);c--){
         const w=side?W-oW-(me?meW(c)+cg:0)-2*mp:W-2*mp, hh=side?h-2*mp:h-oH-(me?meH(c)+gp:0)-2*mp; if(w<60||hh<50){ if(!me) break; continue; }
         const q=giua(w,hh,doc); if(q&&q.t[0]>=5){ const t=Math.min(66,q.t[0]), tot=(me?Math.min(c,t*1.22,q.m*1.7):t)+.04*c+.12*t-(lv===2&&me&&c<uMin?50:0)-(lv===2&&t<15?50:0); const x={lv,op,doc,u:c,t,tc:q.t[1],m:q.m,gon:q.gon,g,nt,hd,gp,cg,mp,tot}; if(!best||x.tot>best.tot*(best.lv===2&&lv===1?(best.t<34||best.u<30?1.02:1.22):1)) best=x; }
@@ -118,7 +118,7 @@ const GBUI=(()=>{
     root.className=(side?'side':'doc')+(low?' low':''); st.height=HH+'px';
     const cs=getComputedStyle(root), f=x=>parseFloat(cs[x])||0;                                                      /* lề đã gồm vùng tai thỏ, Dynamic Island */
     B=tinh({W:Math.max(180,VW-f('paddingLeft')-f('paddingRight')),H:Math.max(150,HH-f('paddingTop')-f('paddingBottom')),n:S.N-(ME>=0?1:0),T:S.tray.length,me:ME>=0,side,low});
-    B.mini=!side||low; B.pk=tay?B.t<24.5:B.t<20;       /* mỗi viên nhận chạm cả một phần tư khay (1,57 lần cỡ gạch); vẫn nhỏ hơn ngón tay thì chạm khay để mở bảng chọn gạch lớn */
+    B.mini=!side||low; root.classList.toggle('hep',!side&&VW<346); B.pk=tay?B.t<24.5:B.t<20;       /* mỗi viên nhận chạm cả một phần tư khay (1,57 lần cỡ gạch); vẫn nhỏ hơn ngón tay thì chạm khay để mở bảng chọn gạch lớn */
     B.xu=Math.floor(so(Math.min((VW-70)/11.9,(HH-150)/6.7),20,14,60)); root.classList.toggle('pdoc',!!B.doc); root.classList.toggle('pgon',!!B.gon); root.classList.toggle('khaybam',B.pk); root.classList.toggle('mnho',!!B.gon&&!B.doc&&B.m<26);
     for(const [a,v] of [['tb',tb+'px'],['u0',B.u+'px'],['o',B.op.toFixed(2)+'px'],['t',B.t+'px'],['m',B.m+'px'],['tc',B.tc],['n',Math.max(1,S.N-(ME>=0?1:0))],['hd',B.hd+'px'],['nt',B.nt+'px'],['g0',B.g+'px'],['gp',B.gp+'px'],['cg',B.cg+'px'],['mp',B.mp+'px'],['xu',B.xu+'px']]) st.setProperty('--'+a,v); }
 
@@ -131,8 +131,9 @@ const GBUI=(()=>{
     window.__GS=S; const k=S.round+'/'+S.seq; if(k!==tkey){ tkey=k; sel=null; gui=null; nhac=''; if(pop&&pop.k==='khay') pop=null; if(S.phase!=='over') hide=false; }
     const from=before(S), can=ME>=0&&di(S,ME), n=S.seats.length, others=S.seats.map((_,i)=>i).filter(i=>i!==ME).sort((x,y)=>((x-ME+n)%n)-((y-ME+n)%n));
     layout(S,ME); const h=api.esc(hint(S,ME)), xong=S.phase==='over'&&hide;
-    set('gb-nt',`<p role="status" class="${can?'go':''}" title="${h}">${h}</p><span>Vòng <b>${S.round}</b></span><button ${xong?'data-hide="1" aria-label="Xem kết quả"':'data-ct="1" aria-label="Cách tính điểm"'}>${xong?'★':'?'}</button>`);
-    set('gb-ops',others.map(i=>opp(S,i)).join(''));
+    /* nút và bàn từng người nằm ở ô riêng: người khác đi một nước thì không vẽ lại chỗ mình đang chạm */
+    set('gb-nt','<div class="o" id="gb-tb"></div><span id="gb-vg"></span><div class="o" id="gb-nu"></div>'); set('gb-tb',`<p role="status" class="${can?'go':''}" title="${h}">${h}</p>`); set('gb-vg',`Vòng <b>${S.round}</b>`); set('gb-nu',`<button ${xong?'data-hide="1" aria-label="Xem kết quả"':'data-ct="1" aria-label="Cách tính điểm"'}>${xong?'★':'?'}</button>`);
+    const ds=others.map(i=>`<div class="o" id="gb-o${i}"></div>`).join(''); if(H['gb-ops']!==ds){ others.forEach(i=>delete H['gb-o'+i]); set('gb-ops',ds); } others.forEach(i=>set('gb-o'+i,opp(S,i)));
     set('gb-tys',S.tray.map((_,s)=>`<div class="ty" id="gb-y${s}" data-s="${s}"></div>`).join('')); S.tray.forEach((t,s)=>{ const kk=(B.pk?'p':'')+t.join(), id='gb-y'+s, e=$(id); if(e&&e._k!==kk){ e._k=kk; e.innerHTML=khay(S,s); e.classList.toggle('z',!t.length); } });
     set('gb-mid',pool(S)); set('gb-me',ME>=0?`<div class="in${can?' turn':''}">${dau(S,ME,true)}${board(S,ME,'me',can&&!gui)}</div>`:'');
     vua(); danh(S,ME); set('gb-end',pop?(pop.k==='ct'?chuThich():pop.k==='an'?anGiai(S,ME):pop.k==='gc'?ghiChu(S,pop.x):pop.k==='khay'?chonKhay(S,pop.s):xemBan(S,pop.i)):S.phase==='over'&&!hide?result(S,ME):'');
