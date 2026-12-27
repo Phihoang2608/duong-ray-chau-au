@@ -23,7 +23,9 @@ const converge = async ({ A, B }) => expect.poll(async () => { const a = await s
 for (const id of gameIds().filter(i => meta(i).table)) test(`${id}: tạo phòng, vào phòng, bắt đầu, hai máy đồng bộ`, async ({ duo }) => {
   if (D3.has(id)) test.slow(); await open(duo, id); const { A, B } = duo; for (const p of [A.page, B.page]) await settle(p, 300);
   const a = await st(A.page), b = await st(B.page); expect(a.seats).toEqual(b.seats); expect(a.me).not.toBe(b.me); expect(a.seats[a.me]).toBe('Phi'); expect(b.seats[b.me]).toBe('Lương');
-  /* mọi game đều phải báo đúng là đang chơi với người thật: dựa vào đó để không ai bị mời rời ván (core/hen.js) */ for (const p of [A.page, B.page]) expect(await p.evaluate(() => [PBG.van, PBG.vanCong])).toEqual([2, 2]);
+  /* mọi game đều phải báo đúng là đang chơi với người thật: dựa vào đó để không ai bị mời rời ván (core/hen.js) */ for (const p of [A.page, B.page]) {
+    /* ván ngắn (Cát Tê 2 người) có khi đã phân thắng bại trước lúc soi: hết ván thì đúng ra phải là 0, phần báo cho người khác vẫn giữ 2 (core/account.js). Đo 27/12: 3/8 lần chạy rơi vào lúc này, lần nào cũng có người thắng */
+    const r = await p.evaluate(() => ({ het: __ap.S.phase === 'over' || typeof __ap.S.winner === 'number' && __ap.S.winner >= 0, van: [PBG.van, PBG.vanCong] })); if (r.het && r.van[0] === 0) expect(r.van).toEqual([0, 2]); else expect(r.van).toEqual([2, 2]); }
   await A.page.waitForTimeout(4000); await converge(duo);
   expect([...new Set([...A.errors, ...B.errors])]).toEqual([]);
 });
