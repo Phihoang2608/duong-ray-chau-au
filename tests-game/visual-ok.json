@@ -1,5 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 589,
- "man": {}
+ "V": 590,
+ "man": {
+  "rung-tranh-ba": "Chủ web nhờ 28/12 lúc 01:10: cuối ván điểm chạy đủ rồi mới hiện bảng thắng mới, đẹp hơn. Chờ chủ web duyệt mới đăng."
+ }
 }

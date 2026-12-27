@@ -3,7 +3,7 @@
    Thêm tài khoản được phép: thêm email vào danh sách emails. */
 (function(){
   const B=window.PBG_BETA={
-    games:['thung-lung','bon-mau'],
+    games:['thung-lung'],
     code:'phi1van',
     emails:['phituan2619@gmail.com'],
     is(id){ return B.games.includes(id); },
