@@ -13,6 +13,7 @@
     S.P.forEach((p, i) => { p.role = sher(i) ? 'sher' : 'out'; p.shown = p.role === 'sher'; p.ch = ch(i); p.max = BG.CH[p.ch].hp + (sher(i) ? 1 : 0); p.dead = dead(i); p.life = p.dead ? 0 : p.max - 1; if (p.dead) p.shown = true;
       p.eq = p.dead ? [] : BO[bo(i)].filter(k => !(k === 'jail' && sher(i))).map(lay); });
     const co = them.map(lay); S.P.forEach((p, i) => { p.hand = p.dead ? [] : Array.from({ length: hand(i) }, () => kho.pop() ?? 0); }); S.P[0].hand.unshift(...co); S.deck = S.deck.slice(0, 40); S.disc = [0]; S.evH = hn; S.evF = fc; if (dong) S.log.unshift(dong); if (flip) S.flip = { ids: [1, 2], pick: 2, ok: true }; if (store) { S.step = 'store'; S.store = { ids: kho.splice(0, store), order: [1], who: 1 }; } if (pend) { S.pend = pend; S.step = 'resp'; } return S; };
+  const DAI = k => Object.entries(BG[k]).sort((a, b) => b[1].n.length - a[1].n.length)[0][0]; /* sự kiện có tên dài nhất */
   /* những cảnh khó nhất */
   window.__bangCanh = { 'ảnh của Phi': { n: 4, me: -1, turn: 2, bo: i => [7, 0, 0, 8][i], sher: i => i === 3, ch: i => ['lucky', 'slab', 'gringo', 'cala'][i], hand: i => [2, 3, 5, 0][i], ten: ['Song Tử', 'Song Ngư', 'Hanh', 'Bọ Cạp'] },
     ...Object.fromEntries([4, 5, 6, 7].flatMap(n => [0, -1].flatMap(me => [
@@ -29,6 +30,8 @@
     ])).concat([4, 5, 6, 7].flatMap(n => [
       [`${n} người: hai sự kiện cùng lúc, nhật ký dài`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => CH[(i * 4 + n) % CH.length], hn: 'sermon', fc: 'medic', dong: 'Nguyễn Hoàng Dươ quậy phá, bắt Bạch Dương bỏ lá Thùng gỗ đang đặt trước mặt.' }],
       [`${n} người xem: hai sự kiện, đang rút thử hai lá`, { n, me: -1, bo: i => i % 4, sher: i => i === 0, ch: i => CH[(i * 6 + n) % CH.length], hn: 'sermon', fc: 'medic', flip: true }],
+      [`${n} người: hai sự kiện tên dài, mình đang bị bắn`, { n, me: 0, bo: i => 3 + i % 2, sher: i => i === 1, ch: i => i ? CH[(i * 3 + n) % CH.length] : 'sid', turn: 1, hn: DAI('EVH'), fc: DAI('EVF'), pend: { k: 'shot', who: 0, from: 1, need: 1, got: 0, kind: 'bang' } }],
+      [`${n} người: hai sự kiện tên dài, mình phải bỏ bài`, { n, me: 0, bo: i => 5 + i % 2, sher: i => i === 1, hn: DAI('EVH'), fc: DAI('EVF'), step: 'discard' }],
       [`${n} người: chợ phiên, người khác đang chọn`, { n, me: 0, bo: i => 2 + i % 3, sher: i => i === 1, turn: 1, store: n }],
     ]))) };
   /* vẽ một cảnh lên bàn đang mở (ván thật đã bị khoá vẽ), rồi chạm lá bài nếu cảnh cần chọn mục tiêu */
