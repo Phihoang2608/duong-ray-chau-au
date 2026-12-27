@@ -1924,7 +1924,7 @@ function turmoil(vuong){
   const pool = LEADERS.map((_, i) => i).filter(i => !down.includes(i));
   const apply = li => {
     DCH.bao(S.leader, li); S.leaderUsed = down.filter(x => x !== li); S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); LEADERS[li].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: true}));
-    log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); setTimeout(toEvening, 600);
+    log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); hoiSau(() => { S.pend = false; toEvening(); });      // diễn xong cảnh hỗn loạn và đổi chỉ huy mới sang Ban đêm
   };
   if (S.ai.bird) apply(bestLeader(pool));
   else hoiSau(() => ask((vuong ? `<div class="hlv">${HI(DKL[vuong.col])}${laSL(vuong.suit, vuong.viz)}<span><b>Hỗn loạn</b> vì còn lá ${COLB[vuong.col]} chưa làm được: ${lyDo}.${S.dom.bird || !Math.min(nb, diem) ? '' : ` Mất ${Math.min(nb, diem)} điểm.`}</span></div>Chọn Thủ lĩnh mới` : 'Hỗn loạn: chọn Thủ lĩnh mới'), pool.map(li => oTL(li, () => apply(li)))));
