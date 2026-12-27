@@ -254,15 +254,25 @@ const BGUI=(()=>{
   /* Tên người chơi, tên nhân vật và dòng nhật ký phải đọc được trọn: chữ nhỏ lại một chút, rồi xuống hai dòng nếu ô còn chỗ. Chỉ khi thật sự hết chỗ mới để dấu … */
   const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2;
   function nhoChu(e,min){ let c=parseFloat(getComputedStyle(e).fontSize); while(cut(e)&&c>min){ c=Math.max(min,c-.5); e.style.fontSize=c+'px'; } return !cut(e); }
+  let tTen=0;
   function fitTen(){ if(!root) return;
+    /* đo lại từ đầu mỗi lần: màn hình có thể vừa rộng ra, ký hiệu cạnh tên có thể vừa hiện */
+    root.querySelectorAll('.seat.gon').forEach(s=>s.classList.remove('gon')); root.querySelectorAll('.sn b,.sn small,.mn b,.mn small,.tin').forEach(e=>{ e.classList.remove('hai'); e.style.fontSize=''; if(e.dataset.d) e.textContent=e.dataset.d; });
+    root.querySelectorAll('.sn .pcs,.mn .pcs,.mebadge').forEach(e=>{ e.style.display=''; }); { const l=root.querySelector('.logl span'); if(l) l.classList.remove('hai'); }
     root.querySelectorAll('.seat').forEach(s=>{ const b=s.querySelector('.sn b'), m=s.querySelector('.sn small'), q=s.querySelector('.seq'), day=()=>s.getBoundingClientRect().bottom-s.clientTop;
-      const con=()=>[...s.children,...s.querySelectorAll('.cr')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=day()-1)&&(!q||q.scrollHeight<=q.clientHeight+1);
+      const con=()=>[...s.children,...s.querySelectorAll('.cr')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=day()-1)&&(!q||q.scrollHeight<=q.clientHeight);
       /* xuống hai dòng; ô chật thì các hàng xích lại gần nhau, vẫn không đủ thì trả về như cũ */
       const hai=(e,c)=>{ const f=e.style.fontSize; e.classList.add('hai'); e.style.fontSize=c+'px'; if(con()&&!cut(e)) return; s.classList.add('gon'); if(con()&&!cut(e)) return; e.classList.remove('hai'); e.style.fontSize=f; if(!s.querySelector('.hai')) s.classList.remove('gon'); };
       if(b&&cut(b)&&!nhoChu(b,12)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; } if(!nhoChu(b,11.5)) hai(b,11.5); }
       if(m&&cut(m)&&!nhoChu(m,10)) hai(m,10); if(m&&cut(m)) nhoChu(m,9); });
-    const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'); if(b&&cut(b)&&!nhoChu(b,13)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; nhoChu(b,12); } } if(m&&cut(m)&&!nhoChu(m,10)){ m.classList.add('hai'); m.style.fontSize='9.5px'; } if(t&&t.offsetWidth&&cut(t)&&!nhoChu(t,11)&&t.dataset.n){ t.style.fontSize=''; t.textContent=t.dataset.n+' người'; nhoChu(t,10); } }
+    const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'), h=me.querySelector('.mebadge');
+      const vua=()=>{ if(b&&cut(b)) nhoChu(b,13); if(m&&cut(m)&&!nhoChu(m,10)){ m.classList.add('hai'); m.style.fontSize='9.5px'; } return !(b&&cut(b))&&!(m&&cut(m)); };
+      if(!vua()){ const z=b&&b.querySelector('.pcs'); [z,h].some(x=>{ if(!x) return false; x.style.display='none'; [b,m].forEach(e=>{ if(e){ e.classList.remove('hai'); e.style.fontSize=''; } }); return vua(); }); }
+      if(t&&t.offsetWidth&&cut(t)&&!nhoChu(t,11)&&t.dataset.n){ t.dataset.d=t.textContent; t.style.fontSize=''; t.textContent=t.dataset.n+' người'; nhoChu(t,10); } }
     const l=root.querySelector('.logl span'); if(l&&cut(l)) l.classList.add('hai'); }
+  /* ký hiệu cạnh tên tải xong muộn thì tên bị đẩy sang: đo lại */
+  const henTen=()=>{ clearTimeout(tTen); tTen=setTimeout(fitTen,60); };
+  document.addEventListener('load',e=>{ const x=e.target; if(x&&x.closest&&x.closest('.seat .sn,.bgme .mn')) henTen(); },true);
   addEventListener('resize',()=>requestAnimationFrame(()=>{ fitEq(); fitTen(); }));
   /* ------- bảng chi tiết khi chạm vào một tay súng ------- */
   function showSeat(S,i,ME){ hideTip(); const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch], api=Table.API;
@@ -472,7 +482,7 @@ const BGUI=(()=>{
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
     try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'start'}); }catch(e){}
-    fitEq(); fitTen();
+    fitEq(); fitTen(); clearTimeout(tTen); tTen=setTimeout(fitTen,400);
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
   /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
