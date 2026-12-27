@@ -49,7 +49,16 @@ const BGUI=(()=>{
     b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height/2+(dy||0))+'px';
     b.animate([{opacity:0,transform:'translate(-50%,-40%)'},{opacity:1,transform:'translate(-50%,-50%)',offset:.15},{opacity:1,transform:'translate(-50%,-70%)',offset:.7},{opacity:0,transform:'translate(-50%,-95%)'}],{duration:1300,easing:'ease-out',fill:'both'}).onfinish=()=>b.remove(); }
   function shake(i,ME){ const e=seatEl(i); if(!e) return; e.classList.remove('shake','hit'); void e.offsetWidth; e.classList.add('shake','hit'); setTimeout(()=>e.classList.remove('shake','hit'),700); }
-  function banner(t,m,ms){ const b=document.createElement('div'); b.className='bgban'; b.innerHTML=`<div class="t">${t}</div>${m?`<div class="m">${m}</div>`:''}`; document.body.appendChild(b); setTimeout(()=>b.classList.add('out'),ms||1700); setTimeout(()=>b.remove(),(ms||1700)+500); }
+  /* Bảng thông báo nằm gọn trong khoảng trống giữa bàn (chỗ chồng bài), không đè lên ô người chơi. Nhiều tin một lúc thì hiện lần lượt, không chồng lên nhau. */
+  let banDang=null, banHang=[], banLuc=0;
+  function banner(t,m,ms){ banHang.push([t,m,ms||1700]); if(banHang.length>3) banHang.shift(); banTiep(); }
+  function banTiep(){ if(!banHang.length) return; const doi=banDang&&banDang.isConnected?1300-(Date.now()-banLuc):0; if(doi>0){ clearTimeout(banTiep.t); banTiep.t=setTimeout(banTiep,doi); return; }
+    if(banDang) banDang.remove(); const [t,m,ms]=banHang.shift(), b=document.createElement('div'); b.className='bgban'; b.innerHTML=`<div class="t">${t}</div>${m?`<div class="m">${m}</div>`:''}`; document.body.appendChild(b); banDang=b; banLuc=Date.now(); datBan(b);
+    setTimeout(()=>b.classList.add('out'),ms); setTimeout(()=>{ b.remove(); if(banDang===b) banDang=null; },ms+500); if(banHang.length) banTiep(); }
+  function datBan(b){ const c=root&&root.querySelector('.bgctr'); if(!c) return; const r=c.getBoundingClientRect(); if(r.width<60||r.height<40) return;
+    b.classList.add('giua'); b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height/2)+'px'; b.style.maxWidth=Math.min(r.width-4,460)+'px';
+    const T=b.querySelector('.t'), M=b.querySelector('.m'), qua=()=>b.offsetHeight>r.height-2||b.scrollWidth>b.clientWidth+1; let co=parseFloat(getComputedStyle(T).fontSize); if(r.width<200) b.style.padding='5px 6px';
+    while(co>12&&qua()){ co--; T.style.fontSize=co+'px'; if(M) M.style.fontSize=Math.max(11,co*.72)+'px'; } if(M&&qua()) M.remove(); }
   /* ================= HIỆU ỨNG ================= */
   const LITE=(innerWidth<900||innerHeight<520||(navigator.hardwareConcurrency||8)<=4||matchMedia('(pointer:coarse)').matches);
   if(LITE) document.documentElement.classList.add('bglite');
@@ -93,9 +102,9 @@ const BGUI=(()=>{
   function throwCard(html,from,toEl,{delay=0,spin=0,scale=1,onLand,hideDest=true}={}){ const to=toEl&&toEl.getBoundingClientRect?toEl.getBoundingClientRect():toEl; if(!from||!to) return;
     if(hideDest&&toEl&&toEl.style) toEl.style.visibility='hidden';
     const w=Math.max(46,Math.min(110,to.width||70)), el=mk('bgthrow',html,null,null); el.style.setProperty('--cw',w+'px');
-    const fx=from.left+from.width/2, fy=from.top+from.height/2, tx=to.left+to.width/2, ty=to.top+to.height/2; el.style.left=fx+'px'; el.style.top=fy+'px';
+    const fx=from.left+from.width/2, fy=from.top+from.height/2, tx=to.left+to.width/2, ty=to.top+to.height/2; el.style.left=fx+'px'; el.style.top=fy+'px'; el.style.opacity='0'; /* đang chờ tới lượt bay thì chưa hiện, không nằm đè lên ô người chơi */
     const mx=(tx-fx)/2, my=(ty-fy)/2-Math.min(140,Math.abs(tx-fx)*.25+50), rot=spin||((Math.random()<.5?-1:1)*(200+Math.random()*160));
-    const an=el.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:.3},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) rotate(${rot*.55}deg)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${tx-fx}px),calc(-50% + ${ty-fy}px)) rotate(${rot}deg)`,opacity:1}],{duration:560,delay,easing:'cubic-bezier(.3,.05,.4,1)',fill:'both'});
+    const an=el.animate([{transform:`translate(-50%,-50%) rotate(0deg)`,opacity:.3},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) rotate(${rot*.55}deg)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${tx-fx}px),calc(-50% + ${ty-fy}px)) rotate(${rot}deg)`,opacity:1}],{duration:560,delay,easing:'cubic-bezier(.3,.05,.4,1)',fill:'forwards'});
     later(delay,()=>BGS.swish());
     an.onfinish=()=>{ el.remove(); if(toEl&&toEl.style) toEl.style.visibility=''; BGS.slap(); const p={x:tx,y:ty}; particles(p,6,{colors:['#d9b77a','#c79a5a','#f0dcae'],dist:36,size:7,dur:500});  onLand&&onLand(); }; }
   function dealTo(seat,ME,n,delay){ const d=deckEl(); if(!d) return; const r=d.getBoundingClientRect(); const to=seat===ME?(root.querySelector('.bghand')||null):seatEl(seat); if(!to) return; const tr=to.getBoundingClientRect();
@@ -242,7 +251,17 @@ const BGUI=(()=>{
     const M=L.map(q=>{ const c=q.querySelector('.eqm'), g=parseFloat(getComputedStyle(q).columnGap)||0; return {q,W:q.clientWidth,w:c.offsetWidth+g,g,m:q.querySelector('.eqmore').offsetWidth}; });
     M.forEach(({q,W,w,g,m})=>{ const C=[...q.querySelectorAll('.eqm')], more=q.querySelector('.eqmore'), n=C.length; const k=Math.floor((W+g)/w)>=n?n:Math.max(1,Math.floor((W-m)/w));
       C.forEach((e,i)=>{ e.hidden=i>=k; }); more.hidden=k>=n; more.textContent='+'+(n-k); more.title='Còn '+(n-k)+' lá trang bị nữa — chạm vào ô này để xem hết'; }); }
-  addEventListener('resize',()=>requestAnimationFrame(fitEq));
+  /* Tên người chơi, tên nhân vật và dòng nhật ký phải đọc được trọn: chữ nhỏ lại một chút, rồi xuống hai dòng nếu ô còn chỗ. Chỉ khi thật sự hết chỗ mới để dấu … */
+  const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2;
+  function nhoChu(e,min){ let c=parseFloat(getComputedStyle(e).fontSize); while(cut(e)&&c>min){ c=Math.max(min,c-.5); e.style.fontSize=c+'px'; } return !cut(e); }
+  function fitTen(){ if(!root) return;
+    root.querySelectorAll('.seat').forEach(s=>{ const b=s.querySelector('.sn b'), m=s.querySelector('.sn small'), con=()=>{ const r=s.getBoundingClientRect(), q=[...s.children].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().bottom); return getComputedStyle(s).display==='grid'?s.scrollHeight<=s.clientHeight:Math.max(...q)<=r.bottom-s.clientTop-1; };
+      const hai=(e,c)=>{ const f=e.style.fontSize; e.classList.add('hai'); e.style.fontSize=c+'px'; if(!con()||cut(e)){ e.classList.remove('hai'); e.style.fontSize=f; } };
+      if(b&&cut(b)&&!nhoChu(b,12)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; } if(!nhoChu(b,11.5)) hai(b,11.5); }
+      if(m&&cut(m)&&!nhoChu(m,10)) hai(m,10); });
+    const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'); if(b&&cut(b)&&!nhoChu(b,13)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; nhoChu(b,12); } } if(m&&cut(m)) nhoChu(m,10); if(t&&t.offsetWidth&&cut(t)&&!nhoChu(t,11)&&t.dataset.n){ t.style.fontSize=''; t.textContent=t.dataset.n+' người'; nhoChu(t,10); } }
+    const l=root.querySelector('.logl span'); if(l&&cut(l)) l.classList.add('hai'); }
+  addEventListener('resize',()=>requestAnimationFrame(()=>{ fitEq(); fitTen(); }));
   /* ------- bảng chi tiết khi chạm vào một tay súng ------- */
   function showSeat(S,i,ME){ hideTip(); const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch], api=Table.API;
     const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1;
@@ -265,7 +284,7 @@ const BGUI=(()=>{
     return `<div class="${cls.join(' ')}" data-p="${ME}">
       <div class="mrow"><span class="pt" data-ch="${P.ch}" title="Chạm để xem kỹ năng">${A.portrait(P.ch)}</span>
       <div class="mi"><div class="mn"><b>${Table.API.chip(ME,'s')}${E(S.seats[ME].name)}</b><span class="mebadge">BẠN</span><small>${C.n}</small></div>
-        <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
+        <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" data-n="${P.dead?'':inR.length||''}" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       ${slotsHtml(S,ME)}</div>`; }
   function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip" role="button" title="Chạm để đọc sự kiện"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
@@ -451,7 +470,7 @@ const BGUI=(()=>{
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
     try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'start'}); }catch(e){}
-    fitEq();
+    fitEq(); fitTen();
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
   /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
@@ -510,5 +529,5 @@ const BGUI=(()=>{
         if(needsTarget(P,id)) hideTip(); else cardTip(ne||cd,id,''); return; }
       cardTip(cd,id,''); return; }
     if(sel!=null&&!e.target.closest('.bghand,.bgbar,.op')){ sel=null; rr(); } }
-  return {render,tickView};
+  return {render,tickView,banner};
 })();
