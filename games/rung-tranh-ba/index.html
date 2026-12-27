@@ -1771,7 +1771,7 @@ const LATT = {cho: {}, dung(f, su){
 }, bay(f, xong){ const a = PK.el && PK.el.querySelector('.labai'), o = document.getElementById('chip_' + f); if (!a || !o || giamDong || !a.animate) return xong(); const x = a.getBoundingClientRect(), y = o.getBoundingClientRect(), g = a.parentNode.cloneNode(true); g.id = 'ttBay'; g.style.cssText = `position:fixed;z-index:26;margin:0;left:${x.left}px;top:${x.top}px;width:${x.width}px;--w:${x.width}px;pointer-events:none`; document.body.append(g); PK.dong();
     const z = g.animate([{transform: 'none'}, {transform: `translate(${y.left + y.width * .45 - x.left - x.width / 2}px,${y.top + y.height / 2 - x.top - x.height / 2}px) rotate(-8deg) scale(.16)`, opacity: .9}], {duration: 520, easing: 'cubic-bezier(.5,-.1,.7,1)', fill: 'forwards'}); setTimeout(() => { z.cancel(); g.remove(); xong(); }, 520); },
   co: f => S.dom[f] && LATT.cho[f] !== S};
-const avTT = f => `<img src="do-choi/tt-${S.dom[f].suit}.svg" alt="Thống trị ${SUITVN[S.dom[f].suit]}">`;      // khiên Thống trị: mặt con vật của lá đang chơi
+const avTT = f => `<img class="kh" src="${IMG.suit[S.dom[f].suit]}" alt="Thống trị ${SUITVN[S.dom[f].suit]}">`;      // ký hiệu loài của lá Thống trị đang chơi, viền vàng mảnh
 function checkDominance(f){
   const d = S.dom[f]; if (!d || f === 'vag' || S.over) return false;
   if (domOK(f, d.suit)){ finish(f, `Thắng nhờ Thống trị: ${datTT(d.suit)}.`, d.suit); return true; }
