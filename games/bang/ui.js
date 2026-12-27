@@ -256,6 +256,9 @@ const BGUI=(()=>{
   /* Tên người chơi, tên nhân vật và dòng nhật ký phải đọc được trọn: chữ nhỏ lại một chút, rồi xuống hai dòng nếu ô còn chỗ. Chỉ khi thật sự hết chỗ mới để dấu … */
   const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2;
   function nhoChu(e,min){ let c=parseFloat(getComputedStyle(e).fontSize); while(cut(e)&&c>min){ c=Math.max(min,c-.5); e.style.fontSize=c+'px'; } return !cut(e); }
+  /* Chỗ giữa bàn không đủ cho ba chồng bài và tên sự kiện: sự kiện thu thành ký hiệu nằm cạnh ô rút thử (chạm để đọc), không đẩy chồng bài chui xuống dưới ô người chơi */
+  function fitGiua(){ const c=root&&root.querySelector('.bgctr'), p=c&&c.querySelector('.piles'), v=c&&c.querySelector('.evchips'); if(!v) return; c.classList.remove('chat'); if(v.parentNode!==c) c.appendChild(v);
+    const o=c.getBoundingClientRect(), a=p.getBoundingClientRect(), b=v.getBoundingClientRect(); if(a.top<o.top-1||b.bottom>o.bottom+1||b.width>o.width+1){ c.classList.add('chat'); p.appendChild(v); } }
   let tTen=0;
   function fitTen(){ if(!root) return;
     /* đo lại từ đầu mỗi lần: màn hình có thể vừa rộng ra, ký hiệu cạnh tên có thể vừa hiện */
@@ -275,7 +278,7 @@ const BGUI=(()=>{
   /* ký hiệu cạnh tên tải xong muộn thì tên bị đẩy sang: đo lại */
   const henTen=()=>{ clearTimeout(tTen); tTen=setTimeout(fitTen,60); };
   document.addEventListener('load',e=>{ const x=e.target; if(x&&x.closest&&x.closest('.seat .sn,.bgme .mn')) henTen(); },true);
-  addEventListener('resize',()=>requestAnimationFrame(()=>{ fitEq(); fitTen(); }));
+  addEventListener('resize',()=>requestAnimationFrame(()=>{ fitGiua(); fitEq(); fitTen(); }));
   /* ------- bảng chi tiết khi chạm vào một tay súng ------- */
   function showSeat(S,i,ME){ hideTip(); const p=S.seats[i], P=S.P[i], C=BG.CH[P.ch], api=Table.API;
     const live=ME>=0&&!S.P[ME].dead&&!P.dead, d=live?BG.dist(S,ME,i):null, r=ME>=0?BG.range(S,ME):1;
@@ -301,7 +304,7 @@ const BGUI=(()=>{
         <div class="ml">${A.bullets(P.life,P.max)}<span class="mlt">${P.life}/${P.max}</span><span class="rng">${BGI.ic('range')}Tầm ${r}</span><span class="tin" data-n="${P.dead?'':inR.length||''}" title="Những người bạn bắn tới được">${P.dead?'—':inR.length?inR.join(', '):'chưa ai trong tầm'}</span></div></div>
       <div class="mr" data-role="1" title="Vai bí mật của bạn">${A.role(P.role)}<small>${BG_ROLE[P.role].n}</small></div></div>
       ${slotsHtml(S,ME)}</div>`; }
-  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip" role="button" title="Chạm để đọc sự kiện"><b>${ic} ${e.n}</b><span>${e.d}</span></div>`).join('')}</div>`:''; }
+  function evChip(S){ const a=[]; if(S.evH&&BG.EVH[S.evH]) a.push(['📜',BG.EVH[S.evH]]); if(S.evF&&BG.EVF[S.evF]) a.push(['🎴',BG.EVF[S.evF]]); return a.length?`<div class="evchips">${a.map(([ic,e])=>`<div class="evchip" role="button" title="Chạm để đọc sự kiện"><b>${ic}<em> ${e.n}</em></b><span>${e.d}</span></div>`).join('')}</div>`:''; }
   function centerHtml(S,ME,api){ const top=S.disc.length?S.disc[S.disc.length-1]:null, f=S.flip;
     const ev=(S.evH?1:0)+(S.evF?1:0); return `<div class="bgctr ${ev?'ev ev'+ev:''}"><div class="piles">
       <div class="pile dk"><div class="ph"><div class="stk">${A.back('')}</div></div><small>Chồng rút <b>${S.deck.length}</b></small></div>
@@ -484,7 +487,7 @@ const BGUI=(()=>{
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
     try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'start'}); }catch(e){}
-    fitEq(); fitTen(); clearTimeout(tTen); tTen=setTimeout(fitTen,400);
+    fitGiua(); fitEq(); fitTen(); clearTimeout(tTen); tTen=setTimeout(fitTen,400);
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
   /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
