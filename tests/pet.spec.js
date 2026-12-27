@@ -43,7 +43,7 @@ test('P4 hai máy cùng chơi, một máy mất mạng giữa chừng: gộp đ�
   await van(page, { code: 'MAYA' }); await van(p2, { code: 'MAYB' });                               // cùng lúc trên hai máy
   await context.setOffline(true); await van(page, { code: 'MATM', so: 3 }); await ngu(1500);       // máy 1 xong một ván lúc mất mạng rồi tắt trang
   await page.close(); await context.setOffline(false); const p1 = C.nghe(await context.newPage()); await p1.goto('/index.html'); await C.daVao(p1, tk.uid); await sanPet(p1);
-  await expect.poll(async () => tong((await trenMay(tk.uid)).x.soi), { timeout: 30000 }).toBe(180);
+  /* máy chủ chưa kịp ghi thì chưa có x: coi là 0 và hỏi lại, không văng lỗi */ await expect.poll(async () => { const x = (await trenMay(tk.uid) || {}).x; return x && x.soi ? tong(x.soi) : 0; }, { timeout: 30000 }).toBe(180);
   await p2.reload(); await C.daVao(p2, tk.uid); await sanPet(p2); expect((await T(p2)).exp.soi).toBe(180); expect((await T(p2)).cap).toBe(4); await c2.close();
 });
 
