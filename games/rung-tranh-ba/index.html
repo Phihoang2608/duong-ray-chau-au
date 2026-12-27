@@ -1500,6 +1500,7 @@ function drawBonus(f){
   return S.vag.items.filter(i => i.k === 'coin' && i.st === 'r').length;
 }
 /* hộp hỏi (có/không) và chọn lá bài từ tay */
+const SVGLUI = '<svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4.500 10H14a5.500 5.500 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ASKQ = [], RUNGR = 6.2; let HOI = null;
 /* mỗi lựa chọn: [hình hoặc chữ trên nút, việc làm, {t: tên (ấn giữ là hiện), k: kiểu nút, khu hoặc rung: chỗ trên bản đồ}] */
 const nutHoi = (o, a) => { const m = o[2] || {}, tron = String(o[0]).replace(/<[^>]*>/g, '').trim(), huy = m.k === 'huy' || (!m.k && /^(Hủy|Không|Đóng|Quay lại|Không dắt)$/.test(tron)), t = (m.t || tron).replace(/"/g, ''); return `<button ${a} class="${huy ? 'huy' : m.k || ''}${m.khu !== undefined || m.rung !== undefined ? ' cho' : ''}" title="${t}" aria-label="${t}">${o[0]}</button>`; };
@@ -1515,16 +1516,18 @@ const laSL = (su, viz, lop = '') => `<i class="lsl s-${su}${viz ? ' tt' : ''}${l
 const oCot = (c, fn, su) => { const L = S.decree[c], kho = decreeCanDo(c, su) ? '' : viSaoVuong(c, su); return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span>${kho ? '<span class="kho">Giờ chưa có chỗ làm</span>' : ''}<span class="ds" ${luoiSL(L.length + 1)}>${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: kho ? `${COLB[c]}: ${kho}` : `${COLB[c]}: đang có ${L.length} lá`}]; };
 const oTL = (li, fn) => [`<img class="avc" src="${AVTL[li]}" alt=""><span>${LEADERS[li].n}</span>${LEADERS[li].v.map(c => HI(DKL[c])).join('')}`, fn, {k: 'tl', t: `${LEADERS[li].n}: ${LEADERS[li].v.map(c => COLN[c]).join(' + ')}`}];
 const diemI = n => `<b class="dm">+${n}</b><small>điểm</small>`, LAUP = '<i class="lup"></i>';
-function ask(msg, opts, f){
+function ask(msg, opts, f, lui){                       // lui: câu hỏi mở lại được khi hoàn tác, xem MOHOI
   const box = document.getElementById('askBox');
-  if (box.classList.contains('on') && ASKQ.g === S.gid){ ASKQ.push([msg, opts, f]); S.pend = true; return; }      // đang hỏi câu khác: xếp hàng, không đè mất câu trước
+  if (box.classList.contains('on') && ASKQ.g === S.gid){ ASKQ.push([msg, opts, f, lui]); S.pend = true; return; }      // đang hỏi câu khác: xếp hàng, không đè mất câu trước
   if (ASKQ.g !== S.gid){ ASKQ.length = 0; ASKQ.g = S.gid; }
-  S.pend = true; S.askF = f || null; const cua = f || S.turn; HOI = {opts, f: cua, g: S.gid};
-  box.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div>${opts.map((o, i) => nutHoi(o, `data-ask="${i}"`)).join('')}</div></div>`;
+  S.pend = true; S.askF = f || null; const cua = f || S.turn; HOI = {opts, f: cua, g: S.gid}; if (luat7()) S.hoiL = lui || null;
+  box.innerHTML = `<div class="abx">${luat7() && laMinh(cua) ? `<button type="button" class="lui" title="Hoàn tác" aria-label="Hoàn tác" hidden>${SVGLUI}</button>` : ''}<div class="abm">${msg}</div><div>${opts.map((o, i) => nutHoi(o, `data-ask="${i}"`)).join('')}</div></div>`;
   box.className = 'on p-' + cua + (opts.some(o => o[2] && o[2].sl) ? ' bd sl' : opts.some(o => o[2] && (o[2].khu !== undefined || o[2].rung !== undefined)) ? ' bd' : S.turn === 'bird' && f === 'bird' && S.phase === 'day' ? ' ben' : '') + (NET.on && NET.fac !== cua ? ' an' : '');          // người khác không thấy câu hỏi: trong đó có thể có bài kín
-  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'bd', 'sl', 'ben'); S.pend = S.choHoi > 0; S.askBuild = false; o[1](); if (ASKQ.length && ASKQ.g === S.gid && !box.classList.contains('on')) ask(...ASKQ.shift()); refresh(); };
-  refresh();
+  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.ask === undefined) return doUndo(); if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'bd', 'sl', 'ben'); S.pend = S.choHoi > 0; S.askBuild = false; if (S.hoiL) S.hoiL = null; o[1](); if (ASKQ.length && ASKQ.g === S.gid && !box.classList.contains('on')) ask(...ASKQ.shift()); refresh(); };
+  refresh(); luiNut();
 }
+/* nút Hoàn tác ngay trong câu hỏi: chỉ hiện khi có bước để lùi và câu đó không có sẵn nút Hủy */
+function luiNut(){ const b = document.querySelector('#askBox.on .lui'); if (b) b.hidden = !(S.hoiL || HOI && !HOI.opts.some(o => ['Hủy', 'Không', 'Đóng'].includes(o[0]))) || !luiDich(); }
 /* câu hỏi chờ diễn xong cảnh đi hoặc đánh rồi mới hiện; trong lúc chờ không ai làm việc khác được */
 function hoiSau(hoi, ms = 0){ const s = S; S.choHoi++; S.pend = true; setTimeout(() => vq(() => { if (S !== s) return; S.choHoi--; if (!S.over) hoi(); }, ms), 0); }
 function pickCard(f, prompt, ok, cb, cancel){
@@ -1544,7 +1547,7 @@ const cardKey = c => CNAME(c) || (ckind(c) === 'amb' ? 'Phục Kích ' + SUITVN[
 const CD = c => (CNAME(c) && CARDS[CNAME(c)]) || null;
 const ctip = c => { const d = CARDS[cardKey(c)]; return d ? (d.n + ' — ' + d.t).replace(/"/g, '&quot;') : cname(c); };
 const hasT = (f, nm) => !!(S && S.tab) && S.tab[f].some(c => CNAME(c) === nm);
-const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5;
+const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5, luat7 = () => S.rv >= 7;      // 7: hoàn tác được từ lúc bày quân và khi đang có câu hỏi
 const handLim = f => hasT(f, 'Khôn Ngoan') ? 6 : 5;
 const junkVal = c => ({craft: 1, once: 1, per: 2, amb: 3, dom: 8}[ckind(c)] || 0);
 const junkIdx = f => { let bi = 0, bv = 1e9; S.hand[f].forEach((c, i) => { const v = junkVal(c) + (csuit(c) === 'bird' ? 4 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
@@ -1783,18 +1786,25 @@ function aiDominance(f){
   if (i >= 0){ const ph = S.phase; S.phase = 'day'; doDominance(f, i); S.phase = ph; }
 }
 /* đầu ván, người chơi Mèo tự đặt xưởng cưa, xưởng thợ, trại tuyển ở khu lâu đài hoặc khu kề */
-function datNhaDau(xong){
-  const K = [S.kc].concat(ADJ[S.kc]), T = [['sawmill', 'xưởng cưa'], ['workshop', 'xưởng thợ'], ['recruiter', 'trại tuyển quân']];
+function datNhaDau(k, first){
+  const K = [S.kc].concat(ADJ[S.kc]), T = [['sawmill', 'xưởng cưa'], ['workshop', 'xưởng thợ'], ['recruiter', 'trại tuyển quân']], sau = () => startTurn(first);
   const xay = (cid, t) => { const i = S.cl[cid].slots.indexOf(null); S.cl[cid].slots[i] = {type: t, fac: 'cat'}; S.sup.cat[t]--; vBuild(cid, i, t, 'cat'); syncStock(); };
-  const cho = () => K.filter(i => S.cl[i].slots.includes(null)), giup = k => { for (; k < 3; k++){ const L = cho(), it = L.filter(i => S.cl[i].slots.every(x => !x)), C = it.length ? it : L; xay(C[Math.floor(grnd() * C.length)], T[k][0]); } xong(); };
-  const buoc = k => { if (k > 2) return xong(); ask(`${hN(T[k][0])} Đặt ${T[k][1]}`, cho().map(i => ['', () => { xay(i, T[k][0]); buoc(k + 1); }, {khu: i, t: T[k][1]}]).concat([['Đặt giúp', () => giup(k), {k: 'huy'}]]), 'cat'); };
-  buoc(0);
+  const xong = () => luat7() && !S.chonRung && S.order.includes('vag') && !S.ai.vag ? ask(`${hN('recruiter')} Đặt xong 3 công trình`, [['Xong', () => { LUI.L = []; sau(); }]], 'cat', {k: 'nhaX', first}) : sau();      // kế tiếp là người khác chọn: chờ bấm Xong, vì sang tay người khác rồi thì không lùi được nữa
+  if (k > 2) return xong();
+  const cho = () => K.filter(i => S.cl[i].slots.includes(null)), giup = () => { for (; k < 3; k++){ const L = cho(), it = L.filter(i => S.cl[i].slots.every(x => !x)), C = it.length ? it : L; xay(C[Math.floor(grnd() * C.length)], T[k][0]); } xong(); };
+  ask(`${hN(T[k][0])} Đặt ${T[k][1]}`, cho().map(i => ['', () => { xay(i, T[k][0]); datNhaDau(k + 1, first); }, {khu: i, t: T[k][1]}]).concat([['Đặt giúp', giup, {k: 'huy'}]]), 'cat', {k: 'nha', b: k, first});
 }
+/* Lãng khách chọn khu rừng đứng lúc đầu: chọn xong vẫn đổi khu khác được, tới khi bấm Xong */
+function chonRungDau(first, da){
+  ask(`${hN('forest')} Bắt đầu ở khu rừng nào?`, FORESTS.map((_, i) => ['', () => { S.vag.fo = i; vVagTo(-1); log('Lãng khách chọn khu rừng bắt đầu.'); if (luat7()) chonRungDau(first, 1); else startTurn(first); }, {rung: i, t: 'Khu rừng'}]).concat(da ? [['Xong', () => { LUI.L = []; startTurn(first); }]] : []), 'vag', {k: 'rung', first, da: da ? 1 : 0});
+}
+const chonTLDau = () => ask('Chọn Thủ lĩnh', LEADERS.map((L, li) => oTL(li, () => {
+  S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); })), 'bird', {k: 'tl'});
 function startTurn(first){
   const f = S.turn;
-  if (gameStarted && luatMoi() && f === 'cat' && !S.ai.cat && !S.datNha){ S.datNha = true; S.phase = 'morning'; S.pick = null; setPhase('morning', f); datNhaDau(() => startTurn(first)); return; }
+  if (gameStarted && luatMoi() && f === 'cat' && !S.ai.cat && !S.datNha){ S.datNha = true; S.phase = 'morning'; S.pick = null; setPhase('morning', f); datNhaDau(0, first); return; }
   if (gameStarted && luat4() && !S.chonRung && S.order.includes('vag') && !S.ai.vag){                       // luật: Lãng khách tự chọn khu rừng đứng lúc đầu
-    S.chonRung = true; S.phase = 'morning'; setPhase('morning', f); ask(`${hN('forest')} Bắt đầu ở khu rừng nào?`, FORESTS.map((_, i) => ['', () => { S.vag.fo = i; vVagTo(-1); log('Lãng khách chọn khu rừng bắt đầu.'); startTurn(first); }, {rung: i, t: 'Khu rừng'}]), 'vag'); return;
+    S.chonRung = true; S.phase = 'morning'; setPhase('morning', f); chonRungDau(first); return;
   }
   S.eveDone = false;
   S.phase = 'morning'; S.lan = false; S.sel = null; S.mode = null; S.march = 0; S.recruited = false; S.cur = null; S.slip = 0; S.actions = 0; S.maxAct = 0; S.addN = 0; S.addBird = 0; S.restUsed = false; S.pick = null; S.pend = false; S.used = {}; S.fm = 0; S.freeAtk = false; S.cu = {}; S.acted = false;
@@ -1804,13 +1814,12 @@ function startTurn(first){
   if (f === 'cat'){ let n = 0; const G = []; S.cl.forEach((c, i) => { const k = count(i, 'cat', 'sawmill'); for (let j = 0; j < k && woodSum() < 8; j++){ S.wd[i]++; n++; G.push([i, j]); } }); vCuaGo(G); S.res.cat = woodSum(); if (n) log(`Sáng sớm: ${n} gỗ xuất hiện ở các xưởng cưa (mỗi xưởng 1 gỗ, tối đa 8 trên bàn).`); }
   if (f === 'bird' && !S.hand.bird.length){ draw('bird', 1); log('Đội Chim hết bài trên tay nên bốc 1 lá.'); }
   if (gameStarted && luatMoi() && f === 'bird' && !S.ai.bird && !S.chonTL){                     // người chơi Chim tự chọn Thủ lĩnh đầu ván
-    S.chonTL = true; ask('Chọn Thủ lĩnh', LEADERS.map((L, li) => oTL(li, () => {
-      S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); })), 'bird');
+    S.chonTL = true; chonTLDau();
   }
   if (f === 'wood') S.actions = 999;
   if (f === 'vag'){
     let n = 3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length, c = 0; const order = ['sword', 'boots', 'torch', 'crossbow', 'hammer', 'tea', 'bag', 'coin'];
-    { const cu = S.vag.items.filter(i => i.st === 'x'); if (luatMoi() && !S.ai.vag && cu.length > n && new Set(cu.map(i => i.k)).size > 1){ chonMoi(cu, n); n = 0; } }
+    { const cu = S.vag.items.filter(i => i.st === 'x'); if (luatMoi() && !S.ai.vag && cu.length > n && new Set(cu.map(i => i.k)).size > 1){ chonMoi(n); n = 0; } }
     S.vag.items.filter(i => i.st === 'x').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).forEach(i => { if (n > 0){ i.st = 'r'; n--; c++; } });
     S.slip = 1; S.vag.stay = false; S.vag.aidN = {cat: 0, bird: 0, wood: 0}; if (c || !S.pend) log(`Lãng khách làm mới ${c} vật phẩm. Có thể "Trượt" 1 bước miễn phí.`);
   }
@@ -1821,13 +1830,11 @@ function startTurn(first){
   else if (f === 'cat' && !S.over){ const tr = S.round; setTimeout(() => { if (S === s0 && S.turn === 'cat' && S.round === tr && S.phase === 'morning' && !S.ai.cat) toDay(); }, 1800); }
 }
 /* nhiều món đã dùng hơn số được làm mới thì người chơi chọn; hỏi theo phía ít câu hơn: chọn món làm mới, hoặc chọn món để lại */
-function chonMoi(cu, n){
-  const de = cu.length - n < n, can = de ? cu.length - n : n, chon = [];
-  const buoc = () => {
-    if (chon.length >= can){ cu.forEach(i => { if (chon.includes(i) !== de) i.st = 'r'; }); log(`Lãng khách làm mới ${n} vật phẩm.`); syncStock(); return; }
-    const con = cu.filter(i => !chon.includes(i));
-    ask(de ? `Món nào KHÔNG làm mới? <b>${chon.length}/${can}</b>` : `Làm mới món nào? <b>${chon.length}/${can}</b>`, [...new Set(con.map(i => i.k))].map(x => oMon(x, () => { chon.push(con.find(i => i.k === x)); buoc(); }, 'r', con.filter(i => i.k === x).length)), 'vag');
-  }; buoc();
+function chonMoi(n, chon = []){                                        // chon: thứ tự các món đã chọn trong ba lô
+  const I = S.vag.items, cu = I.filter(i => i.st === 'x'), de = cu.length - n < n, can = de ? cu.length - n : n;
+  if (chon.length >= can){ const C = chon.map(j => I[j]); cu.forEach(i => { if (C.includes(i) !== de) i.st = 'r'; }); log(`Lãng khách làm mới ${n} vật phẩm.`); syncStock(); if (S.vag.at < 0){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); } return; }
+  const con = cu.filter(i => !chon.includes(I.indexOf(i)));
+  ask(de ? `Món nào KHÔNG làm mới? <b>${chon.length}/${can}</b>` : `Làm mới món nào? <b>${chon.length}/${can}</b>`, [...new Set(con.map(i => i.k))].map(x => oMon(x, () => chonMoi(n, chon.concat(I.indexOf(con.find(i => i.k === x)))), 'r', con.filter(i => i.k === x).length)), 'vag', {k: 'moi', n, chon});
 }
 const rungKe = a => luatMoi() ? FORESTS.map((_, i) => i).filter(i => i !== a && FORESTS[i].cl.some(x => FORESTS[a].cl.includes(x) && FORESTS[i].cl.some(y => y !== x && FORESTS[a].cl.includes(y) && ADJ[x].includes(y)))) : [];   // hai khu rừng chỉ cách nhau một con đường
 const sangRung = i => { S.slip = 0; S.vag.stay = true; S.vag.fo = i; vVagTo(-1); log('Lãng khách trượt sang khu rừng kề: cuối Ban đêm sẽ được nghỉ, sửa hết vật phẩm hỏng.'); refresh(); };
@@ -1846,7 +1853,7 @@ function forestSlip(){
   if (S.ai.vag){ const best = opts.filter(i => CL[i].ruinAt && !S.cl[i].looted), pool = best.length ? best : opts; doMove(-1, pool[Math.floor(grnd() * pool.length)], 1); return; }
   if (S.pend || S.lock || S.busy || S.vag.stay){ if (!S.vag.stay){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); } return; }      // chờ hoạt cảnh trước xong mới hỏi
   S.vag.hoi = S.round;
-  ask(`${hN('move')} Trượt đi đâu?`, opts.map(b => ['', () => doMove(-1, b, 1), {khu: b, t: 'Khu ' + SUITVN[CL[b].suit]}]).concat([[`${hN('rest')} Ở lại nghỉ`, () => { S.slip = 0; S.vag.stay = true; log('Lãng khách ở lại trong rừng.'); refresh(); }, {k: 'huy'}]], rungKe(S.vag.fo).map(i => ['', () => sangRung(i), {rung: i, t: 'Khu rừng kề'}])), 'vag');
+  ask(`${hN('move')} Trượt đi đâu?`, opts.map(b => ['', () => doMove(-1, b, 1), {khu: b, t: 'Khu ' + SUITVN[CL[b].suit]}]).concat([[`${hN('rest')} Ở lại nghỉ`, () => { S.slip = 0; S.vag.stay = true; log('Lãng khách ở lại trong rừng.'); refresh(); }, {k: 'huy'}]], rungKe(S.vag.fo).map(i => ['', () => sangRung(i), {rung: i, t: 'Khu rừng kề'}])), 'vag', {k: 'truot'});
 }
 function toDay(){
   const f = S.turn; if (S.phase !== 'morning' || S.over || S.pend) return;
@@ -1988,7 +1995,7 @@ function decreeAdvance(){
   if (nx && luatMoi()){                                       // trong một cột thì lá nào làm trước cũng được; chỉ Hỗn loạn khi không lá nào trong cột làm được
     const L = decreeList().filter(x => !x.done && x.col === nx.col && decreeCanDo(x.col, x.suit)), K = L.filter((x, i) => L.findIndex(y => y.suit === x.suit) === i).sort((a, b) => (a.suit === 'bird') - (b.suit === 'bird'));
     if (K.length) nx = K[0];
-    if (K.length > 1 && !S.ai.bird){ ask(`${HI(DKL[nx.col])} Lá nào trước?`, K.map(x => { const o = oLoai(x.suit, () => batLa(x)); o[2].sl = {col: x.col, suit: x.suit}; return o; }), 'bird'); return; }      // không mở hộp giữa màn hình: chọn ngay trên bảng Sắc lệnh hoặc chạm khu sáng trên bản đồ
+    if (K.length > 1 && !S.ai.bird){ ask(`${HI(DKL[nx.col])} Lá nào trước?`, K.map(x => { const o = oLoai(x.suit, () => batLa(x)); o[2].sl = {col: x.col, suit: x.suit}; return o; }), 'bird', {k: 'sl'}); return; }      // không mở hộp giữa màn hình: chọn ngay trên bảng Sắc lệnh hoặc chạm khu sáng trên bản đồ
   }
   batLa(nx);
 }
@@ -2003,16 +2010,16 @@ function turmoil(vuong){
   const lyDo = vuong ? viSaoVuong(vuong.col, vuong.suit) : '', diem = S.vp.bird, nb = decreeList().filter(x => x.suit === 'bird').length;
   HL.bao(S.dom.bird ? 0 : Math.min(nb, diem)); S.vp.bird = Math.max(0, S.vp.bird - nb); log(`1) Nhục nhã: Đội Chim mất ${nb} điểm (mỗi lá Chim trên Sắc Lệnh, gồm Tể tướng).`);
   COLS.forEach(c => { S.decree[c].filter(cd => !cd.viz).forEach(cd => boLa(cd.c)); S.decree[c] = S.decree[c].filter(cd => cd.viz); }); log('2) Truất quyền: loại bỏ toàn bộ Sắc Lệnh, ngoại trừ Tể tướng.');
-  S.cur = null; S.actions = 0; LUI.L = [];
+  S.cur = null; S.actions = 0; if (!luat7()) LUI.L = [];
   let down = S.leaderUsed.concat([S.leader]);                       // Phế vị: lật úp thủ lĩnh hiện tại
   if (down.length >= LEADERS.length){ down = []; log('Mọi thủ lĩnh đều đang úp: lật ngửa lại tất cả (được chọn lại cả thủ lĩnh vừa bị phế).'); }
   const pool = LEADERS.map((_, i) => i).filter(i => !down.includes(i));
-  const apply = li => {
+  const apply = li => { LUI.L = [];
     DCH.bao(S.leader, li); S.leaderUsed = down.filter(x => x !== li); S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); LEADERS[li].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: true}));
     log(`3) Phế vị: chọn Thủ lĩnh mới "${LEADERS[li].n}", Tể tướng ở ${LEADERS[li].v.map(c => COLN[c]).join(' & ')}.`); log('4) Nghỉ ngơi: kết thúc Ban ngày ngay lập tức.'); refresh(); hoiSau(() => { S.pend = false; toEvening(); });      // diễn xong cảnh hỗn loạn và đổi chỉ huy mới sang Ban đêm
   };
   if (S.ai.bird) apply(bestLeader(pool));
-  else hoiSau(() => ask((vuong ? `<div class="hlv">${HI(DKL[vuong.col])}${laSL(vuong.suit, vuong.viz)}<span><b>Hỗn loạn</b> vì còn lá ${COLB[vuong.col]} chưa làm được: ${lyDo}.${S.dom.bird || !Math.min(nb, diem) ? '' : ` Mất ${Math.min(nb, diem)} điểm.`}</span></div>Chọn Thủ lĩnh mới` : 'Hỗn loạn: chọn Thủ lĩnh mới'), pool.map(li => oTL(li, () => apply(li)))));
+  else hoiSau(() => ask((vuong ? `<div class="hlv">${HI(DKL[vuong.col])}${laSL(vuong.suit, vuong.viz)}<span><b>Hỗn loạn</b> vì còn lá ${COLB[vuong.col]} chưa làm được: ${lyDo}.${S.dom.bird || !Math.min(nb, diem) ? '' : ` Mất ${Math.min(nb, diem)} điểm.`}</span></div>Chọn Thủ lĩnh mới` : 'Hỗn loạn: chọn Thủ lĩnh mới'), pool.map(li => oTL(li, () => apply(li))), 'bird', {k: 'hl'}));
   refresh();
 }
 function decreeAddedOK(){
@@ -2036,8 +2043,15 @@ function saoChep(x){ if (Array.isArray(x)) return x.map(saoChep); if (!x || type
 function luiChup(){ const o = {_vp: FACS.map(f => S.vp[f])}; Object.keys(S).filter(k => !LUIBO.has(k)).sort().forEach(k => { o[k] = saoChep(S[k]); }); return o; }
 const luiSo = k => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); return h >>> 0; };
 const slHet = () => S.turn === 'bird' && S.phase === 'day' && !S.cstep && !S.cur && decreeList().every(x => x.done);      // Chim đã làm hết Sắc lệnh
+/* câu hỏi mở lại được: lùi về đúng lúc câu đó đang hỏi thì hỏi lại */
+const MOHOI = {nha: o => datNhaDau(o.b, o.first), nhaX: o => datNhaDau(3, o.first), rung: o => chonRungDau(o.first, o.da), tl: () => chonTLDau(), moi: o => chonMoi(o.n, o.chon), truot: () => forestSlip(), sl: () => decreeAdvance()};
+const hoiMo = () => !!HOI && HOI.g === S.gid && document.getElementById('askBox').classList.contains('on') && !document.body.classList.contains('chongoc');
+const luiAi = () => S.hoiL && S.askF || S.turn;                       // ai đang được quyết định, cũng là người được hoàn tác
+/* đang hỏi dở giữa một việc của người tới lượt: hoàn tác là bỏ cả việc đó */
+const luiGiua = () => luat7() && S.pend && !S.hoiL && !S.pick && !S.choHoi && !S.over && !S.busy && !S.lock && !S.ai[S.turn] && hoiMo() && HOI.f === S.turn;
+const luiGoc = () => luat7() && !NET.on && !!S.hoiL && S.hoiL.k === 'nha' && !S.hoiL.b && hoiMo();      // Mèo chưa đặt công trình nào: lùi về lúc chọn góc Pháo đài
 function luiYen(){                                                   // lúc trò chơi đang tự làm việc kế tiếp thì chưa chụp, chưa lùi
-  const f = S.turn, p = S.phase; if (S.over || S.ai[f] || S.busy || S.lock || S.pend || S.pick) return false;
+  const f = S.turn, p = S.phase; if (S.hoiL) return S.pend && !S.pick && !S.choHoi && !S.over && !S.busy && !S.lock && !S.ai[S.askF] && hoiMo(); if (S.over || S.ai[f] || S.busy || S.lock || S.pend || S.pick) return false;
   return !(f === 'cat' && p === 'morning') && !(f === 'vag' && p === 'morning' && S.vag.at < 0 && !S.vag.stay) && !(f === 'bird' && p === 'day' && !S.cstep && !S.cur && !slHet());
 }
 function luiLuot(){ const l = S.round + S.turn; if (LUI.S !== S || LUI.luot !== l){ LUI.S = S; LUI.luot = l; LUI.L = []; LUI.vi = ''; } }
@@ -2046,22 +2060,26 @@ function luiGhi(){
   if (!t || t.k !== k) LUI.L.push({k, h: luiSo(k), o, rs: RS, nk: NKD.length}); if (LUI.L.length > 60) LUI.L.shift();
 }
 function luiDich(){
-  if (!S || !luat3() || !luiYen() || (NET.on && (NET.fac !== S.turn || netPendingRemote()))) return null; luiLuot();
-  const L = LUI.L; if (!L.length) return null; const k = JSON.stringify(luiChup()); let i = L.length - 1; while (i >= 0 && L[i].k === k) i--; if (i < 0) return null;
+  if (!S || !luat3()) return null; const giua = luiGiua(); if (!giua && !luiYen() || (NET.on && (NET.fac !== luiAi() || netPendingRemote()))) return null; luiLuot();
+  const L = LUI.L; if (!L.length) return luiGoc() ? {goc: true} : null; let i = L.length - 1; if (!giua){ const k = JSON.stringify(luiChup()); while (i >= 0 && L[i].k === k) i--; } if (i < 0) return luiGoc() ? {goc: true} : null;
   const o = L[i].o, moi = o.deck.length !== S.deck.length || o.vag.qdeck.length !== S.vag.qdeck.length || o.cl.some((c, j) => c.looted !== S.cl[j].looted); if (moi){ LUI.vi = 'Đã thấy bài hoặc đồ mới nên không hoàn tác được'; return null; }
   return L[i];
 }
-function doUndo(){ const m = luiDich(); if (!m){ if (S && !S.over && !S.busy && !S.lock && !S.pend && !S.pick) toast(LUI.vi || 'Chưa có gì để hoàn tác'); return; } if (netGate(['u', m.h])) return; luiVe(m.h); }
+function doUndo(){ const m = luiDich(); if (!m){ if (S && !S.over && !S.busy && !S.lock && !S.pend && !S.pick) toast(LUI.vi || 'Chưa có gì để hoàn tác'); return; } if (m.goc) return luiVeGoc(); if (netGate(['u', m.h])) return; luiVe(m.h); }
+/* về lúc chọn góc Pháo đài: cùng một bộ bài, chỉ đổi góc */
+function luiVeGoc(){ const g = S0seed; LUI.L = []; dongHoi(); cornerPick(c => { window.__seed = g; newGame(c); window.__seed = null; refresh(); fitCam(); }); }
+function dongHoi(){ const b = document.getElementById('askBox'); b.className = ''; b.innerHTML = ''; b.onclick = null; ASKQ.length = 0; HOI = null; S.pend = false; S.askF = null; }
+const luiAi2 = m => m.o.hoiL && {rung: 'vag', nha: 'cat', nhaX: 'cat'}[m.o.hoiL.k] || S.turn;
 function luiVe(h){
   let i = LUI.L.length - 1; while (i >= 0 && LUI.L[i].h !== h) i--; if (i < 0){ console.warn('hoan tac: khong thay buoc', h); return; }
-  const m = LUI.L[i], o = m.o, cu = S.cl, pha = S.phase, at = S.vag.at, fo = S.vag.fo; LUI.L.length = i; closeChoose(); DICH = null;
+  const m = LUI.L[i], o = m.o, cu = S.cl, pha = S.phase, at = S.vag.at, fo = S.vag.fo; LUI.L.length = i; if (luat7() && S.pend) dongHoi(); closeChoose(); DICH = null;
   Object.keys(S).forEach(k => { if (!LUIBO.has(k) && !(k in o)) delete S[k]; }); Object.keys(o).forEach(k => { if (k !== '_vp') S[k] = o[k]; });
   S.dom = {}; FACS.forEach((f, j) => { S.vp[f] = o._vp[j]; }); S.dom = o.dom; RS = m.rs; S.lui = (S.lui || 0) + 1;
   S.sel = null; S.mode = null; S.armed = null; S.moveN = 1; S.askBuild = false; LUI.vi = '';
   luiBan(cu, at !== S.vag.at || fo !== S.vag.fo); if (pha !== S.phase) setPhase(S.phase === 'day' ? 'noon' : S.phase, S.turn, false);
-  log(`${FAC[S.turn].name} hoàn tác 1 bước.`); if (NET.on && NET.fac !== S.turn) toast(`${FAC[S.turn].short} hoàn tác 1 bước`);
+  { const f = luiAi2(m); log(`${FAC[f].name} hoàn tác 1 bước.`); if (NET.on && NET.fac !== f) toast(`${FAC[f].short} hoàn tác 1 bước`); }
   if (VPT){ NKD.length = Math.min(NKD.length, m.nk); VPT.vp = {...S.vp}; VPT.n = document.getElementById('log').children.length; }
-  vq(() => {}, 500, 0); refresh();
+  vq(() => {}, 500, 0); refresh(); if (S.hoiL){ const o = S.hoiL; S.hoiL = null; MOHOI[o.k](o); }
 }
 /* dựng lại quân, nhà, token trên bàn cho khớp: quân nào còn thì đi bộ về chỗ cũ, chỉ thêm bớt phần chênh */
 function luiBan(cu, ve){
@@ -2077,8 +2095,8 @@ function luiBan(cu, ve){
   if (S.cl[S.kc].keep && !vis.keep){ vis.keep = makeKeep(); vis.keep.position.set(KP.x, GY, KP.z); scene.add(vis.keep); popIn(vis.keep); }
   if (ve && vis.vag) vVagTo(S.vag.at); xep.forEach(relayout); syncStock(); cntUpd();
 }
-(function(){ const b = document.createElement('button'); b.id = 'undoBtn'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4.500 10H14a5.500 5.500 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.style.display = 'none'; b.type = 'button'; b.title = 'Hoàn tác'; b.setAttribute('aria-label', 'Hoàn tác'); document.getElementById('thanh').prepend(b); b.onclick = doUndo;
-  setInterval(() => { const hien = S && gameStarted && !S.over && luat3() && !S.ai[S.turn] && (!NET.on || NET.fac === S.turn) && !document.body.classList.contains('inmenu'); b.style.display = hien ? '' : 'none'; if (hien && !S.lock && !S.busy) b.classList.toggle('mo', !luiDich()); }, 250); })();
+(function(){ const b = document.createElement('button'); b.id = 'undoBtn'; b.innerHTML = SVGLUI; b.style.display = 'none'; b.type = 'button'; b.title = 'Hoàn tác'; b.setAttribute('aria-label', 'Hoàn tác'); document.getElementById('thanh').prepend(b); b.onclick = doUndo;
+  setInterval(() => { const hien = S && gameStarted && !S.over && luat3() && !S.ai[luiAi()] && (!NET.on || NET.fac === luiAi()) && !document.body.classList.contains('inmenu'); b.style.display = hien ? '' : 'none'; luiNut(); if (hien && !S.lock && !S.busy) b.classList.toggle('mo', !luiDich()); }, 250); })();
 /* GIÀY CỦA LÃNG KHÁCH: mỗi bước 1 giày, khu có lính của phe thù địch thì 2 giày. Trượt thì không tốn. Đang ở trong rừng, ban ngày vẫn dùng giày đi ra khu cạnh rừng được; chỉ đi VÀO rừng mới phải trượt */
 const thuO = b => luat5() ? WF.find(x => S.order.includes(x) && S.vag.rel[x] < 0 && S.cl[b].w[x] > 0) : (x => x && x !== 'vag' && S.vag.rel[x] < 0 ? x : null)(ruler(b));
 const giayCan = b => S.fm > 0 ? 0 : thuO(b) ? 2 : 1, giayCo = () => S.vag.items.filter(i => i.k === 'boots' && i.st === 'r').length;
@@ -2993,7 +3011,7 @@ const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quâ
 
 /* ---------- CHƠI ONLINE (nhiều người, mỗi người một máy) ---------- */
 let REPLAY = false, BARCLICK = null;
-const LUATV = 6;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
+const LUATV = 7;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
 const NET = {on: false, fac: null, applied: 0, acts: [], room: null, code: '', host: false, step: 'online', started: false, err: '', pumping: false};
 const VIEWA = ['catboard', 'birdboard', 'woodboard', 'vagboard', 'camA', 'camB'];
 /* sid: mã chỗ ngồi. Tải lại trang thì phòng cấp mã mới, nhưng người đó vẫn mang mã chỗ ngồi cũ nên cả phòng nhận ra đúng người */
@@ -3130,11 +3148,11 @@ function netBegin(st, lai){
 function netPendingRemote(){ const m = netAll(); return Object.keys(m).some(k => +k >= NET.applied); }
 function netGate(ev){
   if (!NET.on || REPLAY){ if (!NET.on && ev[0] !== 'u') luiGhi(); return false; } if (GIO.tua) return true;
-  const t = ev[0], who = t === 'h' ? (S.pick && S.pick.f) : t === 'q' ? (S.askF || S.turn) : S.turn;
+  const t = ev[0], who = t === 'h' ? (S.pick && S.pick.f) : t === 'q' ? (S.askF || S.turn) : t === 'u' ? luiAi() : S.turn;
   if (!NET.fac || who !== NET.fac){ if (t !== 'c') toast('Chưa tới lượt bạn'); return true; }
   if (netPendingRemote()) return true;
   if (t === 'a' && ev[1] === 'end' && S.turn === 'vag' && S.phase === 'morning' && S.vag.at < 0 && !S.vag.stay && S.vag.hoi !== S.round) return true;   // hộp chọn ra khỏi rừng sắp mở: chờ nó, tránh hai máy lệch nhịp
-  if (t !== 'h' && t !== 'q' && (S.pend || S.pick || S.busy || S.lock)) return true;
+  if (t !== 'h' && t !== 'q' && (S.pend && !(t === 'u' && luat7() && hoiMo()) || S.pick || S.busy || S.lock)) return true;
   if (t !== 'u') luiGhi();
   const e = [NET.applied++].concat(ev, netStep());
   NET.acts.push(e); NET.log[e[0]] = e; ghiVan(); NET.room.presence({acts: NET.acts.slice()});
@@ -3150,6 +3168,7 @@ async function netReady(e){
   if (e[3] !== undefined && st > e[3] && t === 'a' && e[2] === 'end') return true;
   if (t === 'h') return !!S.pick;
   if (t === 'q') return box.classList.contains('on') && !!box.onclick;
+  if (t === 'u' && luat7() && S.pend) return !S.busy && !S.lock && !S.pick && !S.choHoi && hoiMo();
   return !S.busy && !S.lock && !S.pend && !S.pick;
 }
 function netDo(e){
