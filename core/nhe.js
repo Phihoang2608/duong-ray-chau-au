@@ -28,9 +28,9 @@ body:not(.ingame) #tb-nhe{display:none!important}
 #tb-nhe svg{width:15px!important;height:15px!important;flex:none;fill:currentColor}
 :root:root:root:root:root body .tb-top>#tb-nhe[aria-pressed=true]{background:#493c29!important;color:#ffda91!important;-webkit-text-fill-color:currentColor!important}
 #tb-nhe:focus-visible{outline:2px solid #ffda91;outline-offset:2px}
-@media (max-height:520px) and (orientation:landscape){:root:root:root:root:root body .tb-top>#tb-nhe{height:28px!important}
-/* Thiên Nhiên Gọi Mời nằm ngang trên điện thoại: thanh đầu có điểm từng người, nút chỉ còn hình tia chớp để không ép tên */
-:root:root:root:root:root body.dm-game .tb-top>#tb-nhe{width:34px!important;font-size:0!important;gap:0!important}}`;
+@media (max-height:520px) and (orientation:landscape){:root:root:root:root:root body .tb-top>#tb-nhe{height:28px!important}}
+/* máy tính bảng và điện thoại nằm ngang: thanh đầu một hàng còn phải chứa thứ tự lượt và tin cổ vũ, nút chỉ còn hình tia chớp */
+@media (min-width:641px) and (max-width:1100px){:root:root:root:root:root body .tb-top>#tb-nhe{width:34px!important;font-size:0!important;gap:0!important}}`;
   document.head.appendChild(st);
   /* hiệu ứng viết bằng Element.animate: khi tắt thì xong ngay (vẫn báo "finish") */
   const A = Element.prototype.animate;

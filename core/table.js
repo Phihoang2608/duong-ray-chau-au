@@ -1498,6 +1498,8 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
       document.head.appendChild(st); }
     if(!b){ b=document.createElement('div'); b.id='tb-stall'; b.innerHTML='<span class="m"></span><button type="button">Đồng bộ lại</button>';
       b.querySelector('button').onclick=()=>{ resync(); }; document.body.appendChild(b); }
+    /* nằm DƯỚI thanh đầu: trước đây đè lên Trang chủ, Vào chơi, Giảm lag và nút ba chấm */
+    { const t=document.querySelector('.tb-top'), r=t&&t.getBoundingClientRect(); b.style.top=r&&r.height?Math.round(r.bottom+6)+'px':''; }
     const m=b.querySelector('.m'); if(m.textContent!==msg) m.textContent=msg; }
   /* Đồng bộ lại trạng thái mới nhất mà KHÔNG rời phòng, không đụng tới bài hay máu */
   function resync(){ try{

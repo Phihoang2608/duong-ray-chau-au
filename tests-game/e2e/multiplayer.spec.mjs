@@ -95,3 +95,7 @@ for (const id of gameIds().filter(i => meta(i).table && meta(i).max >= 3)) test(
     await expect.poll(() => A.page.evaluate(() => Table.API._seats().some(x => x[0] === 'Vân' && !x[1])), { timeout: 15000 }).toBe(true); }
   await c.waitForTimeout(1500); await ctx.close(); expect([...new Set([...A.errors, ...B.errors, ...loi])]).toEqual([]);
 });
+
+test('thanh báo ván đứng nằm dưới thanh đầu, không che nút nào', async ({ duo }) => { test.slow(); const { A, B, broker } = duo;
+  await A.page.goto('/games/tien-len/#mk-STAL'); await A.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(A.page); await B.page.goto('/games/tien-len/#p-STAL'); await B.page.waitForSelector('#j-go', { timeout: 20000 }); await B.page.waitForTimeout(400); await dismiss(B.page); await B.page.click('#j-go'); await expect(A.page.locator('#tb-box')).toContainText('Lương', { timeout: 15000 }); await A.page.click('#l-start'); await B.page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 60000 });
+  broker.cut.add(A.page); await B.page.waitForSelector('#tb-stall', { timeout: 30000 }); const r = await B.page.evaluate(() => [document.querySelector('.tb-top').getBoundingClientRect().bottom, document.querySelector('#tb-stall').getBoundingClientRect().top]); broker.cut.delete(A.page); expect(r[1]).toBeGreaterThanOrEqual(r[0]); });
