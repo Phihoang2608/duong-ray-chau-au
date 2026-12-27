@@ -1,5 +1,6 @@
 /* Miền Viễn Tây: ô người chơi phải hiện ĐỦ máu, số bài, tầm bắn, khoảng cách, trạng thái và trang bị, ở mọi cỡ màn hình.
    Lỗi cũ (26/12/2026, người chơi báo hai lần): ô có trang bị thì hàng "máu – bài – tầm bắn" bị ép lại, nửa dưới các nhãn bị cắt và bị lá trang bị đè.
+   Lỗi thứ hai (27/12/2026): lúc ván đang chạy, bảng thông báo sự kiện nằm đè lên ô, tên dài bị cắt cụt, hai lá sự kiện đẩy ô đè lên chồng bài giữa.
    Mỗi cỡ màn hình đo mọi cảnh trong lib/ghe-bang.js: 4–7 người, đang chơi và đang xem, 0–8 lá trang bị, bị nhốt, thuốc nổ, đã gục, đang bị bắn, chọn người để bắn, bỏ bài, có sự kiện. */
 import { test, expect, startGame } from '../lib/fixtures.mjs';
 import { ROOT, read } from '../lib/games.mjs';
@@ -11,7 +12,7 @@ const moBan = async page => { /* khoá phần vẽ của ván thật để ván 
   await page.setViewportSize({ width: CO[0][0], height: CO[0][1] }); await startGame(page, 'bang', 'max');
   await page.evaluate(() => { window.__khoa = 1; }); await page.addScriptTag({ path: ROOT + '/tests-game/lib/ghe-bang.js' });
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#msr-bub,.pbg-toast,#pbg-toast,#tb-toast,#pbg-gate,#pbg-login,#pj-ov,[class*=pbg-t]{display:none!important}' }); };
-const do1 = (page, ten) => page.evaluate(async t => { const S = window.__bangVe(t); await new Promise(r => setTimeout(r, 30)); return window.__bangDo(S); }, ten);
+const do1 = (page, ten) => page.evaluate(async t => { const S = window.__bangVe(t); await new Promise(r => setTimeout(r, 30)); return [...window.__bangDo(S), ...window.__bangBan()]; }, ten);
 
 for (const [w, h] of CO) test(`bang: mọi nhãn trong ô người chơi hiện đủ ở ${w}x${h}`, async ({ game, page }) => {
   await moBan(page); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(400);
