@@ -4073,7 +4073,7 @@ function nutTren(){
   const T = document.getElementById('thanh'); let a = document.getElementById('nutDo'), d = document.getElementById('nutDom');
   if (!a){ a = document.createElement('button'); a.id = 'nutDo'; a.type = 'button'; a.onclick = moKho; d = document.createElement('button'); d.id = 'nutDom'; d.type = 'button'; d.onclick = () => { const w = !myTurn() ? 'Chưa tới lượt bạn' : takeDomWhy(S.turn); if (w){ toast(w); return; } dockPress('takedom', 0); }; T.append(d, a); }
   const f = viewF(), an = !f || S.over || document.body.classList.contains('inmenu'), n = an ? 0 : daChe(f) - CTAO.cho(f).length, k = S.domAv.length; a.style.display = an ? 'none' : ''; d.style.display = an || !k ? 'none' : ''; if (an) return;
-  a.title = `Đồ bạn đã chế tạo: ${n}`; a.setAttribute('aria-label', a.title); datHTML(a, `<img src="${ITEMIMG.bag}" alt=""><b>${n}</b>`);
+  a.title = `Đồ bạn đã chế tạo: ${n}`; a.setAttribute('aria-label', a.title); datHTML(a, `<img src="do-choi/tui-nut.webp" alt=""><b>${n}</b>`);
   if (k){ d.title = 'Đổi lấy lá Thống trị'; d.setAttribute('aria-label', `Đổi lấy lá Thống trị, đang có ${k} lá`); d.classList.toggle('mo', !myTurn() || !!takeDomWhy(S.turn)); datHTML(d, `<img class="ltt" src="img/tranh-dom2-${S.domAv[S.domAv.length - 1]}.webp" alt=""><b>${k}</b>`); }
 }
 /* nút mic và nút nghe bạn bè: đang chơi thì nằm trong bảng ba gạch, ở phòng chờ thì như cũ */

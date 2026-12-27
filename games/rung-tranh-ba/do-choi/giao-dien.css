@@ -964,5 +964,25 @@ body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
 /* đang chơi Thống trị: ô điểm đổi thành ký hiệu loài của lá đang chơi */
 .kltt{display:block;position:relative;width:var(--t);height:var(--t);background:url(nguyet-que.svg) center/100% 100% no-repeat;filter:drop-shadow(0 1px 1.5px rgba(10,16,30,.5))}.nc .gt b.tt .kltt img,#over .xh b.tt .kltt img{position:absolute;left:21.5%;top:21.5%;width:57%;height:57%;margin:0;border-radius:50%;object-fit:contain;box-shadow:0 0 0 calc(var(--t)*.03) #ffd75e,0 0 0 calc(var(--t)*.045) #8a5a12}.nc .gt b.tt .kltt{--t:calc(34px*var(--k));margin:calc(-3px*var(--k)) 0 0 calc(1px*var(--k))}#over .xh b.tt{margin-top:-20px;padding:0;background:none;box-shadow:none}#over .xh b.tt .kltt{--t:40px;margin:0 auto -2px}#pk.tt{bottom:auto;height:var(--z)}#pk.tt>b{text-align:center}#pk.tt>span{--w:min(calc(150px*var(--k)),calc(var(--z)*.44));--cw:var(--w);width:var(--w)}#pk>b small{display:block;margin-top:4px;font-size:.62em;font-weight:800}#nutDom img.ltt{border-radius:7px;object-fit:cover;box-shadow:0 0 0 1.5px #fff}
 @media(max-height:480px) and (orientation:landscape){.nc .gt b.tt .kltt{--t:25.5px;margin:-3.5px 0 0 1px}}@media(orientation:portrait){.nc .gt b.tt .kltt{--t:23px;margin:-3px 0 0 1px}}
-/* nút Hoàn tác nằm trong câu hỏi */
-.abx button.lui,.abx button.lui:hover:not(:disabled){position:absolute;left:10px;top:9px;box-sizing:border-box;width:38px;min-width:0;height:34px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border-radius:12px;color:var(--pi)!important;background:var(--pn)!important;box-shadow:0 3px 0 var(--pm2)!important}.abx button.lui[hidden]{display:none}.abx button.lui svg{width:24px;height:24px;display:block}#askBox .abx{position:relative}#askBox.bd .abx button.lui{position:static;flex:none;margin-right:2px}
+/* hàng nút trên cùng và các nút trong ô hỏi: một cỡ, một viền, một độ dày đáy, thẳng hàng nhau */
+:root{--ntc:calc(40px*var(--k));--ntr:calc(13px*var(--k));--ntg:calc(29px*var(--k));--ntd:4px}
+@media(max-height:480px) and (orientation:landscape){:root{--ntc:36px;--ntr:12px;--ntg:26px}}
+#undoBtn,#nutDo,#nutDom,#tMore,.abx button.lui{box-sizing:border-box;width:calc(var(--ntc) + 2px);min-width:0;height:var(--ntc);min-height:0;margin:0;padding:0;border:0;border-radius:var(--ntr)}
+#nutDo,#nutDom,#tMore{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 var(--ntd) 0 #8a4d17,0 6px 5px rgba(12,24,8,.26)!important}
+#undoBtn,.abx button.lui,.abx button.lui:hover:not(:disabled){display:grid;place-items:center;color:var(--pm2)!important;background:linear-gradient(#fff,var(--pn))!important;box-shadow:inset 0 0 0 2.500px var(--pm),0 var(--ntd) 0 var(--pe),0 6px 5px rgba(12,24,8,.26)!important}
+#undoBtn svg,.abx button.lui svg{width:58%;height:auto;aspect-ratio:1;display:block}.abx button.lui[hidden]{display:none}
+#hint,#mvBar,#askBox.bd .abx{box-sizing:border-box;height:calc(var(--ntc) - 5px);margin-block:2.500px;border-radius:calc(var(--ntc)/2);box-shadow:0 0 0 2.500px var(--pm),0 var(--ntd) 0 2.500px var(--pe),0 8px 5px rgba(12,24,8,.26)}
+#askBox.bd .abx{margin-block:0;gap:9px;padding:0 4px 0 13px}#askBox.bd .abx:not(:has(>div:last-child>button:not(.cho))){padding-right:14px}#askBox.bd .abx>div:last-child:not(:has(>button:not(.cho))){display:none}
+#askBox .abx{position:relative}.abx button.lui{position:absolute;left:12px;top:10px}#askBox.bd .abx{position:absolute}#askBox.bd .abx button.lui{left:auto;right:calc(100% + 2.500px + 8px*var(--k));top:-2.500px}
+#hint,#mvBar{margin-inline:2.500px}
+#mvBar{padding:0 4px 0 13px}#askBox.bd .abx>div:last-child{gap:5px;align-items:center}
+#askBox.bd .abx>div:last-child>button,#mvBar button.x{position:relative;box-sizing:border-box;width:auto;min-width:0;height:calc(var(--ntg) - 2px);min-height:0;margin:0 0 2px!important;padding:0 13px;border-radius:calc(var(--ntg)/2);font:800 14px/1 var(--chu);box-shadow:0 2px 0 var(--pe)!important}
+#askBox.bd .abx>div:last-child>button.huy,#mvBar button.x{box-shadow:0 2px 0 var(--pm2)!important}
+#askBox.bd .abx>div:last-child>button::after,#mvBar button.x::after{content:"";position:absolute;inset:-8px -3px}
+#askBox .abx>div:last-child>button.huy{margin-top:0}#askBox:not(.bd) .abx:has(>.lui:not([hidden]))>.abm{padding-inline:46px}
+#undoBtn:active,#nutDo:active,#nutDom:active,#tMore:active,.abx button.lui:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 2.500px var(--pm),0 1px 0 var(--pe)!important}#nutDo:active,#nutDom:active,#tMore:active{box-shadow:0 1px 0 #6b3a10!important}
+#askBox.bd .abx>div:last-child>button:active,#mvBar button.x:active{transform:translateY(1px);box-shadow:0 1px 0 var(--pe)!important}
+#nutDo img{width:74%;height:74%}
+/* nút chữ trong hộp hỏi: rộng, cao bằng nhau */
+#askBox:not(.bd):not(.ben) .abx>div:last-child>button:is([class=""],.huy),#chooseBox:not(.gan) .abx button:is(.huy,:not([class]):not(:has(.bi,img))){min-width:108px;min-height:42px;align-self:center}
+#chooseBox:not(.gan) .abx button.huy{padding:6px 15px}
