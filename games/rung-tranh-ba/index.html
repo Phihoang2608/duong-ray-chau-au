@@ -1580,8 +1580,9 @@ function runEff(f, nm){ if (effWhy(f, nm)) return false; EFFS[nm].run(f); syncSt
 function useTab(f, nm){ const k = S.tab[f].findIndex(c => CNAME(c) === nm); if (k < 0) return false; S.disc.push(S.tab[f].splice(k, 1)[0]); return true; }
 function battleCards(cid, f, e, st, done){
   const steps = [];
-  if (f === 'bird' && S.leader === 2){ st.aX++; log('Tổng Chỉ Huy: Đội Chim gây thêm 1 sát thương khi tấn công.'); }
-  const offer = (who, nm, msg, want, fn, giu) => { const dung = () => { if (!giu) useTab(who, nm); fn(); VS.la(who === f ? 0 : 1, nm); log(`${FAC[who].name} dùng lá ${CARDS[nm].n}.`); };
+  if (st.aX) VS.them(0, 1, HI(DKG.attack), f, 'Bên kia không còn quân: thêm 1 sát thương');
+  if (f === 'bird' && S.leader === 2){ st.aX++; VS.them(0, 1, `<img class="l" src="${AVTL[2]}" alt="">`, 'bird', LEADERS[2].n); log('Tổng Chỉ Huy: Đội Chim gây thêm 1 sát thương khi tấn công.'); }
+  const offer = (who, nm, msg, want, fn, giu) => { const dung = () => { if (!giu) useTab(who, nm); { const a = st.aR + st.aX, b = st.dR + st.dX; fn(); const x = st.aR + st.aX - a, y = st.dR + st.dX - b; if (x) VS.la(0, x, nm, who); if (y) VS.la(1, y, nm, who); } log(`${FAC[who].name} dùng lá ${CARDS[nm].n}.`); };
     if (!hasT(who, nm)) return;
     steps.push(next => {
       if (S.ai[who]){ if (want()) dung(); return next(); }
@@ -2298,17 +2299,23 @@ const VS = {el: null, xong: 0, hen: 0, DAI: 420 + DLAN + DNGHI + DVE + 900,
     if (GIO.tua){ VS.xong = performance.now(); return; }
     clearTimeout(VS.hen); if (!VS.el){ VS.el = document.createElement('div'); VS.el.id = 'vs'; document.body.append(VS.el); }
     const ben = (x, k) => `<div class="b ${k}" style="--c:${MAU[x]}"><span class="av"><img src="${avF(x)}" alt="${FAC[x].name}"></span></div>`;
-    VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai')}${ben(e, 'phai')}<div class="xx"></div><i class="vs">VS</i>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
+    VS.ro = 0; VS.el.className = ''; VS.el.style.left = VS.el.style.top = ''; VS.el.innerHTML = `${ben(f, 'trai')}${ben(e, 'phai')}<div class="xx"></div><i class="vs">VS</i><div class="sat a"></div><div class="sat d"></div>`; void VS.el.offsetWidth; VS.el.classList.add('on'); document.body.classList.add('dangvs');
     const hi = Math.max(d1, d2), lo = Math.min(d1, d2), a = i.guer ? lo : hi, b = i.guer ? hi : lo, x = VS.el.querySelector('.xx'); try { sfx('turn'); } catch (_){}
-    VS.xong = performance.now() + VS.DAI - 100;
+    VS.xong = performance.now() + VS.DAI - 100; VS.so = [a, b]; VS.ds.length = 0; [[a, st.aR, f], [b, st.dR, e]].forEach(([n, m, x], k) => { if (m < n) VS.them(k, m - n, `<img class="q" src="${DASH.troop}" alt="">`, x, `Chỉ có ${m} quân nên gây tối đa ${m}`, 1); });      // ít quân hơn số trên xúc xắc thì sát thương chỉ bằng số quân
     setTimeout(() => { if (!VS.el.classList.contains('on')) return; try { sfx('shake'); setTimeout(() => sfx('dice'), DLAN - 850); } catch (_){} try { x.append(d12Init().cv); d12Roll([d1, d2], d1 !== a); } catch (_){ x.innerHTML = `<div class="die">${a}</div><div class="die">${b}</div>`; } VS.el.classList.add('lan'); }, 420);
     setTimeout(() => { if (VS.el.classList.contains('lan')) VS.el.classList.add('ve'); }, 420 + DLAN + DNGHI + DVE * .6);
     setTimeout(() => VS.veLa(), 420 + DLAN + DNGHI + DVE);
     VS.hen = setTimeout(() => VS.dong(), 20000);
   },
-  ds: [], ro: 0, la(ben, nm){ if (GIO.tua) return; VS.ds.push([ben, nm]); if (VS.ro) VS.veLa(); VS.xong = Math.max(VS.xong, performance.now() + 900); },
-  veLa(){ VS.ro = 1; VS.ds.splice(0).forEach(([k, nm]) => { const b = VS.el.querySelectorAll('.b')[k]; if (b) b.insertAdjacentHTML('beforeend', `<u title="${CARDS[nm].n}"><img src="${CARDIMGN[nm]}" alt=""></u>`); }); },
-  dong(){ clearTimeout(VS.hen); VS.ro = 0; VS.ds.length = 0; document.body.classList.remove('dangvs'); if (VS.el) VS.el.classList.remove('on'); }
+  /* dưới mỗi viên: số sát thương. Mỗi thứ cộng (hay trừ) hiện một thẻ nhỏ: hình khả năng hoặc lá bài kèm +1, rồi số ở dưới đổi theo */
+  ds: [], ro: 0, so: [0, 0], NHIP: 480,
+  them(k, n, hinh, x, chu, quan){ if (GIO.tua || !n) return; VS.ds.push([k, n, hinh, x, chu, quan]); if (VS.ro){ VS.xong = Math.max(VS.xong, performance.now() + 300 + VS.NHIP * VS.ds.length + 700); VS.veLa(); } else VS.xong += VS.NHIP; },
+  la(k, n, nm, x){ VS.them(k, n, `<img class="lb" src="${CARDIMGN[nm]}" alt="">`, x, CARDS[nm].n); },
+  tong(k){ const o = VS.el.querySelectorAll('.sat')[k]; let t = o.querySelector('.t'); if (!t) o.insertAdjacentHTML('beforeend', `<b class="t">${HI(DKG.attack)}<em></em></b>`); t = o.querySelector('.t em'); t.textContent = VS.so[k]; t.classList.remove('nay'); void t.offsetWidth; t.classList.add('nay'); },
+  veLa(){ if (!VS.el || !VS.el.classList.contains('on')) return; if (!VS.ro){ VS.ro = 1; VS.tong(0); VS.tong(1); if (VS.ds.length) VS.hs = setTimeout(VS.buoc, 420); return; } if (!VS.hs) VS.buoc(); },
+  buoc(){ VS.hs = 0; const x = VS.ds.shift(); if (!x || !VS.el.classList.contains('on')) return; const [k, n, hinh, f, chu, quan] = x, o = VS.el.querySelectorAll('.sat')[k]; VS.so[k] = Math.max(0, VS.so[k] + n);
+    o.insertAdjacentHTML('beforeend', `<u class="${n < 0 ? 'bot' : ''}" style="--c:${MAU[f]};--i:${o.querySelectorAll('u').length}" title="${chu}">${hinh}<i>${n > 0 ? '+' + n : quan ? '×' + VS.so[k] : '−' + -n}</i></u>`); try { sfx(n > 0 ? 'hit' : 'gan_la'); } catch (_){} setTimeout(() => { if (VS.ro) VS.tong(k); }, 170); VS.hs = setTimeout(VS.buoc, VS.NHIP); },
+  dong(){ clearTimeout(VS.hen); clearTimeout(VS.hs); VS.hs = 0; VS.ro = 0; VS.ds.length = 0; document.body.classList.remove('dangvs'); if (VS.el) VS.el.classList.remove('on'); }
 };
 function lockFor(ms){}
 function startSwing(p, dir, delay = 0){ const u = p.userData; u.sw = 0.0001 - delay; u.dir = dir; u.faceTgt = dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
