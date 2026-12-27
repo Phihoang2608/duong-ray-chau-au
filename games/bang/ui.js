@@ -254,7 +254,8 @@ const BGUI=(()=>{
     M.forEach(({q,W,w,g,m})=>{ const C=[...q.querySelectorAll('.eqm')], more=q.querySelector('.eqmore'), n=C.length; const k=Math.floor((W+g)/w)>=n?n:Math.max(1,Math.floor((W-m)/w));
       C.forEach((e,i)=>{ e.hidden=i>=k; }); more.hidden=k>=n; more.textContent='+'+(n-k); more.title='Còn '+(n-k)+' lá trang bị nữa — chạm vào ô này để xem hết'; }); }
   /* Tên người chơi, tên nhân vật và dòng nhật ký phải đọc được trọn: chữ nhỏ lại một chút, rồi xuống hai dòng nếu ô còn chỗ. Chỉ khi thật sự hết chỗ mới để dấu … */
-  const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2;
+  /* scrollWidth bị làm tròn: chữ dư chưa tới 1px là trình duyệt đã đổi thành "…", nên đo thêm bề rộng thật của chữ */
+  const cut=e=>{ if(e.scrollWidth>e.clientWidth||e.scrollHeight>e.clientHeight+2) return true; if(e.classList.contains('hai')) return false; const g=document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width>e.getBoundingClientRect().width+.02; };
   function nhoChu(e,min){ let c=parseFloat(getComputedStyle(e).fontSize); while(cut(e)&&c>min){ c=Math.max(min,c-.5); e.style.fontSize=c+'px'; } return !cut(e); }
   /* Chỗ giữa bàn không đủ cho ba chồng bài và tên sự kiện: sự kiện thu thành ký hiệu nằm cạnh ô rút thử (chạm để đọc), không đẩy chồng bài chui xuống dưới ô người chơi */
   function fitGiua(){ const c=root&&root.querySelector('.bgctr'), p=c&&c.querySelector('.piles'), v=c&&c.querySelector('.evchips'); if(!v) return; c.classList.remove('chat'); if(v.parentNode!==c) c.appendChild(v);
