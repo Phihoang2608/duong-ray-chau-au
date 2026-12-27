@@ -380,9 +380,13 @@ const SUIT = {
 };
 const LS = 1.25, RK = 8.4;                                         // RK: bán kính mỗi khu
 const BSC = 1;
-const CL = [['fox',2,'keep'],['rabbit',2],['mouse',2],['rabbit',2,'ruin'],['mouse',2,'ruin'],['fox',2],['mouse',3],['fox',2,'ruin'],['mouse',2],['rabbit',1],['fox',2,'ruin'],['rabbit',2]].map(([suit, slots, o], i) => {
-  const [x, z] = doi(...KHU[i]), c = {x: +x.toFixed(2), z: +z.toFixed(2), suit, slots, R0: RK, R: RK}; if (o === 'ruin') c.ruinAt = [0, -5.94]; return c;
-});
+/* Số ô xây trống của từng khu và 4 khu có tàn tích (tàn tích chiếm thêm 1 ô, đốt xong thì thành ô trống): 22 ô, đúng bản đồ gốc.
+   Bản cũ (28 ô) chỉ còn dùng khi trong phòng online có máy chưa tải bản mới, để hai máy không lệch nhau */
+const KHUXAY = {moi: [[1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1], [3, 5, 6, 7]], cu: [[2, 2, 2, 2, 2, 2, 3, 2, 2, 1, 2, 2], [3, 4, 7, 10]]};
+const CL = ['fox', 'rabbit', 'mouse', 'rabbit', 'mouse', 'fox', 'mouse', 'fox', 'mouse', 'rabbit', 'fox', 'rabbit'].map((suit, i) => { const [x, z] = doi(...KHU[i]); return {x: +x.toFixed(2), z: +z.toFixed(2), suit, slots: KHUXAY.moi[0][i], ruinAt: KHUXAY.moi[1].includes(i), R0: RK, R: RK}; });
+let KHUDANG = 'moi';
+function bayKhu(b){ if (b === KHUDANG) return; KHUDANG = b; CL.forEach((c, i) => { c.slots = KHUXAY[b][0][i]; c.ruinAt = KHUXAY[b][1].includes(i); });
+  CL.forEach((c, cid) => { oTrong[cid].forEach(g => scene.remove(g)); oTrong[cid] = oTrongMoi(c, cid); oSang[cid].forEach(m => scene.remove(m)); oSang[cid] = oSangMoi(c, cid); }); }
 const EDGES = [[0,1],[0,3],[0,4],[1,2],[2,3],[2,7],[3,5],[4,5],[4,11],[5,6],[5,8],[5,11],[6,7],[6,9],[7,9],[8,9],[8,10],[10,11]];
 /* 4 góc bản đồ: Pháo đài Mèo đặt ở 1 góc, Chim đặt tổ ở góc đối diện chéo */
 const KEEPC = [0, 2, 11, 9], OPP = {0: 9, 9: 0, 2: 11, 11: 2};
@@ -493,14 +497,14 @@ const UV = (cid, u, v) => new THREE.Vector3(CL[cid].x + u, GY, CL[cid].z + v);
 const FRONT = .60;                                                  // tâm hàng quân, tính theo bán kính khu
 const frontPos = cid => UV(cid, 0, RK * FRONT);
 const LAY = {1: [[0, -4.6]], 2: [[-3.3, -4.0], [3.3, -4.0]], 3: [[-5.1, -2.5], [0, -5.7], [5.1, -2.5]]};      // mọi ô nằm gọn trong viền khu, không ô nào chạm ô nào
-function layPos(cid, i){ const c = CL[cid], n = c.slots + (c.ruinAt ? 1 : 0), L = LAY[n], q = L[c.ruinAt ? (i === 0 ? 0 : i === 1 ? 2 : 1) : i] || L[0]; return UV(cid, q[0], q[1]); }
+function layPos(cid, i){ const c = CL[cid], n = c.slots + (c.ruinAt ? 1 : 0), L = LAY[n], q = L[c.ruinAt && n === 3 ? (i === 0 ? 0 : i === 1 ? 2 : 1) : i] || L[0]; return UV(cid, q[0], q[1]); }
 const nhaCo = cid => CL[cid].slots + (CL[cid].ruinAt ? 1 : 0) > 2 ? 1.1 / 1.2 : 1;                         // 1 công trình = 1 ô xây: cỡ nhà đi theo đúng cỡ ô vẽ trên bàn
 const ruinPos = cid => layPos(cid, CL[cid].slots), slotPos = (cid, i) => layPos(cid, i);
 const inFront = (p, d) => new THREE.Vector3(p.x, GY, p.z + d);
 const symPos = cid => UV(cid, -RK * .68, RK * (BIEN[cid][0] > 200 ? .13 : .26)), vagPos = cid => UV(cid, RK * (S && S.wd && S.wd[cid] > 0 ? 1.1 : .97), RK * .24), goPos = cid => UV(cid, RK * .75, RK * .17);
 const questPos = cid => cid === 0 ? UV(cid, RK * .98, RK * .8) : UV(cid, RK * 1.02, -RK * .62);
 /* ô xây trống: khung đá thấp. Xây nhà lên thì ô nhường chỗ cho nhà, nhà bị phá thì ô hiện lại */
-const oTrong = CL.map((c, cid) => Array.from({length: c.slots + (c.ruinAt ? 1 : 0)}, (_, i) => { const g = BAN.mieng('o'); g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); g.children[0].renderOrder = 2.6; scene.add(g); return g; }));
+const oTrongMoi = (c, cid) => Array.from({length: c.slots + (c.ruinAt ? 1 : 0)}, (_, i) => { const g = BAN.mieng('o'); g.position.copy(slotPos(cid, i)); g.scale.setScalar(nhaCo(cid)); g.children[0].renderOrder = 2.6; scene.add(g); return g; }), oTrong = CL.map(oTrongMoi);
 const setSlotMark = (cid, i, on) => { if (oTrong[cid] && oTrong[cid][i]) oTrong[cid][i].visible = !!on; };
 
 /* token gỗ của Đội Mèo: mỗi khu có gỗ thì đặt 1 token tròn bên phải, đối xứng với token cảm thông; số gỗ hiện ở góc token (xem cntUpd) */
@@ -1306,6 +1310,7 @@ function newGame(corner){
   tweens.length = 0;
   (window.__qm || []).forEach(g => scene.remove(g)); window.__qm = [];
   vqReset();
+  bayKhu(!NET.on || (NET.rv || 1) >= 4 ? 'moi' : 'cu');
   vis = {w: CL.map(() => ({cat: [], bird: [], wood: []})), s: CL.map(c => Array(c.slots).fill(null)), sym: CL.map(() => null), keep: null, ruins: [], ruinAt: {}, vag: null};
   const order = FACS.filter(f => ACTIVE[f]); if (order.length < 2) FACS.forEach(f => ACTIVE[f] = true);
   const ord = FACS.filter(f => ACTIVE[f]);
@@ -3348,7 +3353,7 @@ const matThu = {fox: [[37, 54], [63, 54]], rabbit: [[40, 61], [60, 61]], mouse: 
 CL.forEach((c, i) => { const [M1, M2] = LOAI[c.suit], k = c.suit;
   if (!LOAI[k].b){ LOAI[k].b = cvTex(256, (x, S) => { x.fillStyle = '#4a240c'; x.beginPath(); x.arc(S / 2, S / 2, S * .49, 0, 7); x.fill(); x.fillStyle = '#fff1c9'; x.beginPath(); x.arc(S / 2, S / 2, S * .45, 0, 7); x.fill(); x.fillStyle = M1; x.beginPath(); x.arc(S / 2, S / 2, S * .405, 0, 7); x.fill(); x.save(); x.translate(S * .16, S * .15); dauThu(x, k, S * .68, '#fff8e2'); x.fillStyle = M2; matThu[k].forEach(([a, b]) => { x.beginPath(); x.arc(a * S * .0068, b * S * .0068, S * .048, 0, 7); x.fill(); }); x.restore(); }); }
   const [goc0, nho = 1.7] = BIEN[i], b = new THREE.Sprite(new THREE.SpriteMaterial({map: LOAI[k].b, transparent: true, depthWrite: false, depthTest: false, toneMapped: false})); b.scale.setScalar(BCO); c.datBien = g => { const goc = (g || goc0) * Math.PI / 180, dx = Math.cos(goc), dz = -Math.sin(goc) / NGH, l = c.R / Math.hypot(dx, dz) + nho; b.position.set(c.x + dx * l, GY + .3, c.z + dz * l); }; c.datBien(); b.renderOrder = 2.6; scene.add(b); c.bien = b; });
-const oMat = new THREE.MeshBasicMaterial({map: oTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false}), oSang = CL.map((c, cid) => Array.from({length: c.slots + (c.ruinAt ? 1 : 0)}, (_, i) => { const m = new THREE.Mesh(flatG, oMat), k = nhaCo(cid), p = slotPos(cid, i); m.scale.set(5.3 * k, 1, 4.42 * k); m.position.set(p.x, GY + .24, p.z); m.renderOrder = 3; m.visible = false; scene.add(m); return m; }));
+const oMat = new THREE.MeshBasicMaterial({map: oTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false}), oSangMoi = (c, cid) => Array.from({length: c.slots + (c.ruinAt ? 1 : 0)}, (_, i) => { const m = new THREE.Mesh(flatG, oMat), k = nhaCo(cid), p = slotPos(cid, i); m.scale.set(5.3 * k, 1, 4.42 * k); m.position.set(p.x, GY + .24, p.z); m.renderOrder = 3; m.visible = false; scene.add(m); return m; }), oSang = CL.map(oSangMoi);
 function updO(){
   oSang.forEach(L => L.forEach(m => { m.visible = false; })); if (S.over || S.ai[S.turn] || !S.cl || (NET.on && NET.fac !== S.turn)) return;
   let mode = null; try { mode = tgtMode(); } catch (e){} const lit = cid => S.cl[cid].slots.forEach((q, i) => { if (q === null && oSang[cid][i]) oSang[cid][i].visible = true; });
