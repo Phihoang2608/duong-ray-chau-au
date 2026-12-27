@@ -4222,7 +4222,7 @@ function tgtOK(k, i){
 }
 function choose(msg, opts, onClose){
   let b = document.getElementById('chooseBox'); if (!b){ b = document.createElement('div'); b.id = 'chooseBox'; document.body.appendChild(b); }
-  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div class="luoi">${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : ''} title="${o[3] || ''}" aria-label="${o[3] || ''}">${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div><button class="huy">Hủy</button></div>`; b.className = 'on';
+  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div class="luoi">${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : o[4] ? ` class="${o[4]}"` : ''} title="${o[3] || ''}" aria-label="${o[3] || ''}">${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div><button class="huy">Hủy</button></div>`; b.className = 'on';
   b.onclick = e => { let t = e.target.closest('button'); const in_ = e.target.closest('.abx'); if (!t && in_) return; if (t && t.classList.contains('huy')) t = null; if (t && opts[+t.dataset.c][2]){ toast(opts[+t.dataset.c][2]); return; } b.classList.remove('on'); if (onClose) onClose(); if (t) opts[+t.dataset.c][1](); };
 }
 /* lượt Chim: hộp chọn con để đánh thu nhỏ, đứng sát khu đang đánh, bản đồ vẫn thấy rõ */
@@ -4249,7 +4249,7 @@ function doAt(k){
   if (!PFX.includes(k)){ sideClick(k); return; }
   const L = [...side.querySelectorAll(`button[data-a^="${k}:"]:not([disabled])`)].map(b => b.dataset.a);
   if (L.length < 2){ if (L[0]) sideClick(L[0]); return; }
-  choose({attack: 'Đánh phe nào?', aid: 'Giúp phe nào?', strike: 'Bắn phe nào?'}[k], L.map(a => { const x = a.split(':')[1]; return [`<span class="bi"><img src="${avF(x)}"></span>`, () => sideClick(a), '', FAC[x].short]; }));
+  choose({attack: 'Đánh phe nào?', aid: 'Giúp phe nào?', strike: 'Bắn phe nào?'}[k], L.map(a => { const x = a.split(':')[1]; return [`<img class="av" src="${avF(x)}" alt="">`, () => sideClick(a), '', FAC[x].short, 'anh']; }));      // chọn phe bằng avatar, ấn giữ thì hiện tên
   if (S.turn === 'bird') chooseGan(S.sel);
 }
 /* việc này lúc này có làm được ở đâu không */

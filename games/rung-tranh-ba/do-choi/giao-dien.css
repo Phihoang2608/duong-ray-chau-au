@@ -986,3 +986,6 @@ body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
 /* nút chữ trong hộp hỏi: rộng, cao bằng nhau */
 #askBox:not(.bd):not(.ben) .abx>div:last-child>button:is([class=""],.huy),#chooseBox:not(.gan) .abx button:is(.huy,:not([class]):not(:has(.bi,img))){min-width:108px;min-height:42px;align-self:center}
 #chooseBox:not(.gan) .abx button.huy{padding:6px 15px}
+/* chọn phe để đánh, bắn, giúp: avatar tròn to, không chữ */
+#chooseBox .luoi:has(>.anh){grid-auto-columns:max-content;justify-content:center}#chooseBox .luoi>button.anh{min-width:88px!important;min-height:0;padding:8px 10px 9px}#chooseBox .luoi>button.anh .av{width:64px;height:64px;box-shadow:0 0 0 2.500px #fff}
+#chooseBox.gan .luoi>button.anh{min-width:62px!important;padding:5px 7px 6px}#chooseBox.gan .luoi>button.anh .av{width:46px;height:46px}
