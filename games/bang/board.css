@@ -83,6 +83,9 @@ html.bgingame #tb-ord{display:none!important}
 .bgseats{display:flex;flex-wrap:wrap;justify-content:center;align-content:start;gap:var(--sg,6px)}
 .bgseats>.seat{flex:none;min-width:0;width:calc((100% - (var(--sc,3) - 1) * var(--sg,6px)) / var(--sc,3))}
 .bgseats.near{justify-content:space-between;flex-wrap:nowrap}
+/* hàng dưới trải ngang cả chồng bài giữa: khoảng trống giữa hai ô không được chắn chồng bài */
+.bgseats.near{pointer-events:none}
+.bgseats.near>.seat{pointer-events:auto}
 .seat{position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;
   height:var(--sh,98px);padding:5px 6px;overflow:hidden;
   border-radius:7px;border:3px solid #6b3e1e;
