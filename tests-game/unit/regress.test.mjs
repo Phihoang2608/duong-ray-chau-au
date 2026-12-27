@@ -109,3 +109,32 @@ test('Gạch Bông: cỡ ô luôn dương và hợp lệ ở mọi cỡ màn hì
 test('Nghệ Nhân Gạch Bông: hết sạch gạch để chọn thì tính điểm, ván không đứng', async () => {
   const { loadLogic, seats } = await import('../lib/games.mjs'); const { L } = loadLogic('gach-bong', 2), S = L.newGame(seats(2), 1); S.tray = S.tray.map(() => []); S.mid = [0, 0, 0, 0, 0]; S.bag = [0, 0, 0, 0, 0]; S.lid = [0, 0, 0, 0, 0]; S.step = 'tile'; S.row = 5; S.at = 1; L.tick(S, 5); assert.equal(S.phase, 'over'); assert.ok(S.winners.length);
 });
+
+// 27/12/2026 — Cờ Tỷ Phú: Phi báo xúc xắc ra 10, 11, 12 dồn dập và lặp số nhiều. Trước đây mỗi lần tung ngẫu nhiên riêng, nay cả bàn rút chung túi 36 cách như Đảo Khai Hoang.
+test('Cờ Tỷ Phú: xúc xắc rút từ túi 36 cách, mỗi túi không ra lại cách đã ra', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const { L } = loadLogic('co-ty-phu', seed); let S = L.newGame(seats(4, 'mix'), 1), tung = 0, day = 0;
+    for (let i = 0, t = 1; S.phase === 'play' && i < 4000; i++) {
+      t += 60000; const p = L.whoActs(S)[0], rn = S.rn || 0, cu = S.tx && S.tx.length >= 7 ? [...S.tx] : [...Array(36).keys()], moi = !S.tx || S.tx.length < 7;
+      if (!L.apply(S, p, L.botAction(S, p, t), t)) L.apply(S, p, L.timeoutAction(S, p, t), t);
+      if ((S.rn || 0) !== rn) { tung++; if (moi) day++; const x = (S.dice[0] - 1) * 6 + S.dice[1] - 1; assert.ok(cu.includes(x), 'số vừa ra phải là một cách còn trong túi');
+        if (S.tx.length < cu.length) { assert.ok(!S.tx.includes(x), 'cách vừa ra không còn trong túi'); assert.ok(cu.length - S.tx.length <= 2 && S.tx.every(v => cu.includes(v)), 'mỗi lần tung chỉ rút một cách, thêm một cách khi tính tiền điện nước'); }
+        else assert.deepEqual([cu.length, S.tx.length], [7, 35], 'chỉ đầy lại túi khi còn dưới 7 cách'); }
+      if (i % 50 === 0) S = JSON.parse(JSON.stringify(S)); /* đổi chủ phòng, tải lại trang: túi đi theo ván */
+    }
+    assert.ok(tung > 60 && day >= 2, `${tung} lần tung, ${day} túi`);
+  }
+});
+test('Cờ Tỷ Phú: ván đang chơi dở từ bản cũ (chưa có túi) vẫn tung tiếp được, nước đi sai không rút túi', () => {
+  const { L } = loadLogic('co-ty-phu', 3), S = L.newGame(seats(3), 1); delete S.tx; S.turns = 9; S.rolled = 0;
+  assert.equal(L.apply(S, 1, { t: 'roll' }, 2), false); assert.equal(S.tx, undefined, 'chưa tới lượt thì không đụng túi');
+  assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.ok(S.tx.length >= 34); assert.ok(S.dice.every(v => v >= 1 && v <= 6));
+});
+test('Cờ Tỷ Phú: tung đôi, ba lần đôi, ra tù, ở tù ba lượt vẫn đúng luật với túi xúc xắc', () => {
+  const { L } = loadLogic('co-ty-phu', 4), moi = () => { const S = L.newGame(seats(2), 1); S.turns = 5; return S; }, ep = (S, a, b) => { S.tx = Array(7).fill((a - 1) * 6 + b - 1); };
+  let S = moi(); ep(S, 5, 5); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.pos[0], 10); assert.equal(S.step, 'roll', 'ra đôi được tung thêm'); assert.equal(S.turn, 0);
+  S = moi(); S.doubles = 2; S.dbl = true; ep(S, 3, 3); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], 0, 'đôi lần thứ ba vào tù'); assert.equal(S.pos[0], 10); assert.equal(S.step, 'end');
+  S = moi(); S.pos[0] = 10; S.jail[0] = 0; ep(S, 5, 5); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], -1, 'ra đôi thì ra tù'); assert.equal(S.pos[0], 20); assert.equal(S.step, 'end', 'ra tù bằng đôi thì không tung thêm');
+  S = moi(); S.pos[0] = 10; S.jail[0] = 0; ep(S, 4, 6); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], 1); assert.equal(S.pos[0], 10);
+  S = moi(); S.pos[0] = 10; S.jail[0] = 2; ep(S, 4, 6); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], -1); assert.equal(S.cash[0], 1450); assert.equal(S.pos[0], 20);
+});
