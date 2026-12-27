@@ -255,11 +255,13 @@ const BGUI=(()=>{
   const cut=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2;
   function nhoChu(e,min){ let c=parseFloat(getComputedStyle(e).fontSize); while(cut(e)&&c>min){ c=Math.max(min,c-.5); e.style.fontSize=c+'px'; } return !cut(e); }
   function fitTen(){ if(!root) return;
-    root.querySelectorAll('.seat').forEach(s=>{ const b=s.querySelector('.sn b'), m=s.querySelector('.sn small'), con=()=>{ const r=s.getBoundingClientRect(), q=[...s.children].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().bottom); return getComputedStyle(s).display==='grid'?s.scrollHeight<=s.clientHeight:Math.max(...q)<=r.bottom-s.clientTop-1; };
-      const hai=(e,c)=>{ const f=e.style.fontSize; e.classList.add('hai'); e.style.fontSize=c+'px'; if(!con()||cut(e)){ e.classList.remove('hai'); e.style.fontSize=f; } };
+    root.querySelectorAll('.seat').forEach(s=>{ const b=s.querySelector('.sn b'), m=s.querySelector('.sn small'), q=s.querySelector('.seq'), day=()=>s.getBoundingClientRect().bottom-s.clientTop;
+      const con=()=>[...s.children,...s.querySelectorAll('.cr')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=day()-1)&&(!q||q.scrollHeight<=q.clientHeight+1);
+      /* xuống hai dòng; ô chật thì các hàng xích lại gần nhau, vẫn không đủ thì trả về như cũ */
+      const hai=(e,c)=>{ const f=e.style.fontSize; e.classList.add('hai'); e.style.fontSize=c+'px'; if(con()&&!cut(e)) return; s.classList.add('gon'); if(con()&&!cut(e)) return; e.classList.remove('hai'); e.style.fontSize=f; if(!s.querySelector('.hai')) s.classList.remove('gon'); };
       if(b&&cut(b)&&!nhoChu(b,12)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; } if(!nhoChu(b,11.5)) hai(b,11.5); }
-      if(m&&cut(m)&&!nhoChu(m,10)) hai(m,10); });
-    const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'); if(b&&cut(b)&&!nhoChu(b,13)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; nhoChu(b,12); } } if(m&&cut(m)) nhoChu(m,10); if(t&&t.offsetWidth&&cut(t)&&!nhoChu(t,11)&&t.dataset.n){ t.style.fontSize=''; t.textContent=t.dataset.n+' người'; nhoChu(t,10); } }
+      if(m&&cut(m)&&!nhoChu(m,10)) hai(m,10); if(m&&cut(m)) nhoChu(m,9); });
+    const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'); if(b&&cut(b)&&!nhoChu(b,13)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; nhoChu(b,12); } } if(m&&cut(m)&&!nhoChu(m,10)){ m.classList.add('hai'); m.style.fontSize='9.5px'; } if(t&&t.offsetWidth&&cut(t)&&!nhoChu(t,11)&&t.dataset.n){ t.style.fontSize=''; t.textContent=t.dataset.n+' người'; nhoChu(t,10); } }
     const l=root.querySelector('.logl span'); if(l&&cut(l)) l.classList.add('hai'); }
   addEventListener('resize',()=>requestAnimationFrame(()=>{ fitEq(); fitTen(); }));
   /* ------- bảng chi tiết khi chạm vào một tay súng ------- */

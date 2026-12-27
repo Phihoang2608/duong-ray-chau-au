@@ -250,9 +250,10 @@ html.bgingame #tb-ord{display:none!important}
 .bgbar.disc .msg{font-size:14px;background:rgba(120,20,5,.72)}
 
 /* ---------- 7. BẢNG CHỌN: tấm nhỏ dưới màn hình, không che bàn ---------- */
-@media (min-width:1000px) and (min-height:600px){.bgov{left:auto;right:0;width:calc(clamp(380px,32vw,470px) + 20px)}}
 .bgov{position:fixed;inset:auto 0 0 0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
   background:none;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));pointer-events:none}
+/* máy tính: bảng chọn nằm trong cột của mình bên phải. Luật này phải đứng SAU luật .bgov ở trên, đứng trước thì bảng nhảy sang trái và che ô người chơi */
+@media (min-width:1000px) and (min-height:600px){.bgov{left:auto;right:0;width:calc(clamp(380px,32vw,470px) + 20px)}}
 .bgov .box{pointer-events:auto;width:min(620px,100%);max-height:48dvh;overflow:auto;
   background:linear-gradient(180deg,#fdf3dc,#efd9a8);color:#2b1a0c;border:3px solid #8a5a2b;
   border-radius:16px 16px 10px 10px;box-shadow:0 0 0 2px #e0b04a,0 -8px 30px rgba(0,0,0,.55);
@@ -794,7 +795,10 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 .bgban.giua{transform:translate(-50%,-50%);width:max-content;box-sizing:border-box;line-height:1.15;animation-name:bgbanin}
 .bgban.giua .m{line-height:1.2}
 .bgban.giua.out{animation-name:bgbanout}
-.seat .sn b.hai,.seat .sn small.hai{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.05;overflow:hidden}
+.seat .sn b.hai,.seat .sn small.hai,.bgme .mn small.hai{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.02;overflow:hidden}
+.seat .sn:has(small.hai) b{line-height:1}
+.seat.gon,.seat.sher.gon{gap:1px;padding-top:2px;padding-bottom:2px}
+.seat.gon .eqm .ec{height:20px}
 .bgbar .logl span.hai{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11.5px;line-height:1.1;overflow:hidden}
 .bgctr .evchips{flex-wrap:nowrap;align-items:stretch;max-width:100%}
 .bgctr .evchip{min-width:0;box-sizing:border-box}
@@ -802,4 +806,11 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
 @supports (width:1cqh){
   .bgtable>.bgctr.ev1,.bgtable>.bgctr.ev2{--ev:56px}
   @container (max-height:215px){.bgctr .evchip span{display:none}.bgctr .evchip{font-size:11px;padding:2px 7px}.bgctr .piles{--ev:38px}}
+  /* điện thoại xoay ngang, chỗ giữa hai ô rất thấp: có sự kiện thì ba chồng bài nằm một hàng, tên sự kiện nằm dưới */
+  @media (max-height:450px) and (orientation:landscape){
+    .bgmain>.bgtable[data-n]>.bgctr.ev .piles{grid-template-columns:repeat(3,auto);--ev:44px;--pw:clamp(16px,min((100cqh - 52px - var(--ev))/1.42,(100cqw - 58px)/3),46px)}
+    .bgmain>.bgtable[data-n]>.bgctr.ev .pile.chk{grid-column:auto}
+    .bgmain>.bgtable .bgctr .evchip{font-size:9.5px;line-height:1.08;padding:2px 4px}
+    .bgmain>.bgtable .bgctr .evchips{gap:3px}
+  }
 }
