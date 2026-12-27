@@ -12,10 +12,15 @@ html body{font-family:"Times New Roman",Times,serif;font-size:15px;color:#fdf8ea
 html body.gbg.ingame{background:var(--nen)!important}
 /* hoa văn gốm rất nhẹ: lớp cố định nằm sau, không nhận chạm, không chuyển động */
 body.gbg.ingame::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(assets/nen.webp?v=6) center/148px}
+/* đang chơi thì trang đứng yên: không trượt lên xuống, không nảy khi vuốt (iPhone tính 100vh cao hơn phần nhìn thấy). Bảng mở thêm vẫn cuộn được bên trong */
+html:has(body.gbg.ingame),html body.gbg.ingame{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+/* không dùng touch-action:none ở đây: nó làm mất cú chạm đầu tiên ngay sau khi vuốt */
+#gb .gb-ov .tb{overscroll-behavior:contain}
 body.gbg.ingame .tb-wrap{padding:0!important;max-width:none!important}
 
 #gb{--u:var(--u0);--g:var(--g0);box-sizing:border-box;width:100%;overflow:hidden;color:var(--chu);display:grid;gap:var(--gp) var(--cg);padding:4px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template:"nt" var(--nt) "op" auto "mk" minmax(0,1fr) "me" auto/minmax(0,1fr)}
 #gb *{box-sizing:border-box}
+#gb .o{display:contents}
 #gb.side{grid-template:"nt nt nt" var(--nt) "op mk me" minmax(0,1fr)/auto minmax(0,1fr) auto;padding:6px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #gb.side.low{padding:3px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #gb button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;text-align:inherit}
@@ -45,7 +50,7 @@ body.gbg.ingame #tb-toast div{padding:3px 14px;font-size:14.5px;line-height:1.2;
 #gb .op.turn,.gb-me .in.turn{border-color:#ff9a1f;box-shadow:0 0 0 2px #ff9a1f,0 3px 10px rgba(8,38,39,.3)}
 .op .hd{display:flex;align-items:center;gap:5px;height:24px;margin-bottom:3px;min-width:0;width:calc(var(--u)*10.25 + 8px)}
 #gb.low .op .hd{height:18px;margin-bottom:1px}
-.op .hd .av,.op .hd .nv-z,.op .hd .zb{width:20px!important;height:20px!important;flex:none}#gb.low .op .hd .av{width:16px!important;height:16px!important}
+.op .hd .av,.op .hd .nv-z,.op .hd .zb{width:23px!important;height:23px!important;flex:none;font-size:12px}#gb.low .op .hd .av,#gb.low .op .hd .nv-z,#gb.low .op .hd .zb{width:18px!important;height:18px!important;font-size:10px}
 .op .nm{font-size:14px}.op .pt{font-size:18px}#gb.low .op .nm{font-size:12.5px}#gb.low .op .pt{font-size:15px}
 .hd .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .pt{flex:none;min-width:1.6em;text-align:right;color:#7a3300;font-variant-numeric:tabular-nums}
@@ -55,7 +60,7 @@ body.gbg.ingame #tb-toast div{padding:3px 14px;font-size:14.5px;line-height:1.2;
 #gb .vl img{width:calc(var(--u)*1.45);height:calc(var(--u)*1.45);flex:none;border-radius:2px}.vl b{font-weight:bold}.vl.bo{color:var(--do)}
 #gb .op .rw.moi i{outline:1.5px solid #ff8a00;outline-offset:-.5px}
 .op .pv0{flex:none;color:var(--do);font-size:13.5px}#gb.low .op .pv0{font-size:12px}
-#gb.doc .op:not(.gon) .nm{font-size:13px}#gb.doc .op:not(.gon) .hd{height:20px;gap:3px}#gb.doc .op:not(.gon) .pt{font-size:17px;min-width:1.1em}
+#gb.doc .op:not(.gon) .nm{font-size:13px}#gb.doc .op:not(.gon) .hd{height:24px;gap:3px}#gb.doc.hep .op:not(.gon) .hd{height:20px}#gb.hep .op:not(.gon) .hd .av,#gb.hep .op:not(.gon) .hd .nv-z,#gb.hep .op:not(.gon) .hd .zb{width:18px!important;height:18px!important;font-size:10px}#gb.doc .op:not(.gon) .pt{font-size:17px;min-width:1.1em}
 #gb.doc .op:not(.gon) .an,#gb.low .op:not(.gon) .an{width:15px;height:15px}
 /* thu gọn (chỉ khi màn hình quá nhỏ): avatar, tên, điểm; chạm để xem cả bàn */
 #gb .op.gon{padding:4px 8px;height:42px}#gb .op.gon .hd{width:100%;height:100%;margin:0}
@@ -64,7 +69,6 @@ body.gbg.ingame #tb-toast div{padding:3px 14px;font-size:14.5px;line-height:1.2;
 #gb.side .op.gon .hd>:first-child{grid-area:a}#gb.side .op.gon .nm{grid-area:n;font-size:12.5px;line-height:16px;text-align:center}#gb.side .op.gon .pt{grid-area:p;font-size:19px}#gb.side .op.gon .an{grid-area:s;width:15px;height:15px;align-self:center}
 #gb .op.gon .hd .av,#gb .op.gon .hd .nv-z{width:26px!important;height:26px!important}
 #gb.doc .op.gon .hd{display:grid;grid-template:"a n n" 16px "a p s" 18px/28px auto minmax(0,1fr);gap:0 6px;align-content:center}#gb.doc .op.gon .hd>:first-child{grid-area:a;align-self:center}#gb.doc .op.gon .nm{grid-area:n;font-size:13px;line-height:16px}#gb.doc .op.gon .pt{grid-area:p;font-size:18px;line-height:18px;min-width:1.3em;text-align:left}#gb.doc .op.gon .an{grid-area:s;width:16px;height:16px;align-self:center}
-#gb.doc .op:not(.gon) .hd>.av,#gb.doc .op:not(.gon) .hd>.nv-z{display:none!important}
 
 /* ---------- bảng cá nhân: phần dễ nhìn nhất ---------- */
 .gb-me{grid-area:me;min-width:0;display:flex;justify-content:center;align-items:center}
