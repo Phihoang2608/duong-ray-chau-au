@@ -23,7 +23,7 @@ for (const id of only) for (const [dev, sizes, opt] of [['may-tinh', PC, {}], ['
     for (const [w, h] of sizes) {
       /* đợi trang THẬT SỰ nhận sự kiện đổi cỡ rồi mới tua đồng hồ, nếu không lần xếp lại (Lật 7 hẹn 160ms) chưa kịp chạy đã bị soi */
       await page.evaluate(() => { window.__doiCo = 0; addEventListener('resize', () => { window.__doiCo = 1; }, { once: true }); }); const truoc = page.viewportSize();
-      await page.setViewportSize({ width: w, height: h }); if (truoc.width !== w || truoc.height !== h) await page.waitForFunction(() => window.__doiCo === 1, null, { polling: 50, timeout: 10000 });
+      await page.setViewportSize({ width: w, height: h }); if (truoc.width !== w || truoc.height !== h) await page.waitForFunction(() => window.__doiCo === 1, null, { polling: 50, timeout: 40000 }); /* máy thử không có card đồ họa: bàn Đường Ray vẽ bằng CPU nên sự kiện tới trễ 3 tới 11 giây (đo 27/12: trang chỉ bận 0,1 tới 0,6 giây, phần còn lại là tiến trình vẽ). Chỉ là chờ lâu hơn, bố cục vẫn soi như cũ */
       await tick(page, 650);
       const r = await scanStable(page); if (r.length) found[`${w}x${h}`] = r;
       if (SHOT) await page.screenshot({ path: `${SHOT}/${id}-${w}x${h}.jpg`, type: 'jpeg', quality: 70, scale: 'css' });
