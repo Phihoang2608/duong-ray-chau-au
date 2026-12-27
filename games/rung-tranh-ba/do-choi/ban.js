@@ -27,9 +27,9 @@ const anh = (f, mau = true) => new Promise(ok => { const t = TL.load(HERE + f, (
 /* từng món: [bề rộng, cao phía trên, cao phía dưới, lệch ngang] tính theo ô bản vẽ, khớp với khung lúc dựng */
 const KHUNG = {'keep-t': [14, 10.5, 4.5, .9], 'keep-p': [14, 10.5, 4.5, .9], sym: [4, 2, 2, 0], go: [4, 2, 2, 0]}, KM = [9, 6.6, 2.6, 1.3];
 /* chỗ lá cờ trên từng nhà [x cán, x đuôi, y, đỉnh, đáy], cùng đơn vị với khung */
-const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO = {recruiter: co(-.05, 1.70, .35, 5.23, 4.1, .984), roost: co(1.55, 3.05, 1.1, 5.38, 4.2, .984), 'keep-t': co(-.36, 1.36, .37, 7.28, 5.95, .86), 'keep-p': co(.45, 2.17, .37, 7.28, 5.95, .86)};
+const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO = {recruiter: co(-.05, 1.70, .35, 5.23, 4.1, .984), roost: co(1.77, 3.52, 1.0, 6.83, 5.55, .984), 'keep-t': co(-.36, 1.36, .37, 7.28, 5.95, .86), 'keep-p': co(.45, 2.17, .37, 7.28, 5.95, .86)};
 CO.base_fox = CO.base_rabbit = CO.base_mouse = co(1.0, 2.5, 1.0, 4.28, 3.15, .984);
-const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o', 'go'], BANSO = {sym: 6, sawmill: 6, workshop: 7, go: 1};
+const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o', 'go'], BANSO = {sym: 6, sawmill: 6, workshop: 7, roost: 8, go: 1};
 
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}, a: {value: 1}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
@@ -64,8 +64,8 @@ void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w));
   /* cờ trên nhà bay chậm: chỉ uốn phần ảnh có lá cờ, càng xa cán càng uốn nhiều */
   function coBay(m, t){
     const [kw, up, dn, ox] = KHUNG[t] || KM, [x0, x1, y, z1, z0] = CO[t], L = kw / 2 - ox, H = up + dn, v = z => (y * SE + z * CE + dn) / H, o = new THREE.Vector4((x0 + L) / kw, (x1 + L) / kw, v(z0), v(z1));
-    m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uA = U.a; s.uniforms.uCo = {value: o}; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT, uA; uniform vec4 uCo;')
-      .replace('#include <map_fragment>', 'vec2 qu = vMapUv; { float p = (qu.x - uCo.x) / (uCo.y - uCo.x), k = smoothstep(.04, .7, p) * step(p, 1.12) * smoothstep(uCo.z - .035, uCo.z, qu.y) * smoothstep(uCo.w + .035, uCo.w, qu.y); qu.y += uA * k * sin(p * 5.2 - uT * 2.1) * .0085; } diffuseColor *= texture2D(map, qu);'); };
+    m.customProgramCacheKey = () => t === 'roost' ? 'co-net' : 'co'; m.onBeforeCompile = s => { s.uniforms.uT = U.t; s.uniforms.uA = U.a; s.uniforms.uCo = {value: o}; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT, uA; uniform vec4 uCo;')
+      .replace('#include <map_fragment>', 'vec2 qu = vMapUv; { float p = (qu.x - uCo.x) / (uCo.y - uCo.x), k = smoothstep(.04, .7, p) * step(p, 1.12) * smoothstep(uCo.z - .035, uCo.z, qu.y) * smoothstep(uCo.w + .035, uCo.w, qu.y); qu.y += uA * k * sin(p * 5.2 - uT * 2.1) * .0085; } diffuseColor *= texture2D(map, qu' + (t === 'roost' ? ', -.7' : '') + ');'); };
   }
   /* một công trình: tấm ảnh dựng đứng quay về người xem, quân đi phía sau bị che, phía trước thì không */
   function mieng(t){
