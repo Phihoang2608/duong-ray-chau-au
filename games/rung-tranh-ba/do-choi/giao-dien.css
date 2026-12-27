@@ -853,9 +853,9 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 @media(prefers-reduced-motion:reduce){#ctao *,.nhun{animation-duration:.01s!important;transition:none!important}}
 /* ĐIỂM NHẢY LÊN: hình tròn màu phe, bật lên tại khu ăn điểm rồi bay về ô điểm */
 .nhayd{position:fixed;z-index:19;width:max(38px,calc(54px*var(--k)));height:max(38px,calc(54px*var(--k)));transform:translate(-50%,-50%);pointer-events:none}
-.nhayd b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),var(--c);box-shadow:0 0 0 max(2.5px,calc(3.5px*var(--k))) #fff8dc,0 0 0 max(4.5px,calc(6.5px*var(--k))) #e2a92f,0 6px 12px rgba(20,24,8,.4);color:#fff;font:900 max(19px,calc(27px*var(--k)))/1 var(--chu);letter-spacing:-.04em;text-shadow:0 2px 3px rgba(20,16,8,.5);animation:nhaylen .42s cubic-bezier(.2,1.7,.4,1) both}
+.nhayd b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:0 5px 10px rgba(20,24,8,.35);color:#fff;font:900 max(19px,calc(27px*var(--k)))/1 var(--chu);letter-spacing:-.04em;text-shadow:0 2px 3px rgba(20,16,8,.5);animation:nhaylen .42s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes nhaylen{from{opacity:0;transform:translateY(60%) scale(.2)}}
-.nc .gt b.cong{animation:congso .5s cubic-bezier(.2,1.6,.4,1)}@keyframes congso{35%{transform:scale(1.55);color:#ffe27a}}
+.nc .gt b.cong{animation:congso .8s ease-out}@keyframes congso{0%{transform:none}18%{transform:translateY(-34%) scale(1.75)}40%{transform:none}56%{transform:translateY(-16%) scale(1.3)}74%{transform:none}86%{transform:translateY(-5%) scale(1.08)}100%{transform:none}}
 /* QUAN HỆ CỦA LÃNG KHÁCH: giúp đỡ, thân hơn, đồng minh, thù địch. Cả bàn cùng thấy, không chặn chạm */
 #qh{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px}#qh.on{display:block}#qh.tat{animation:pntat .3s both}
 #qh .av{flex:none;border-radius:50%;object-fit:cover;background:#fffdf3}
