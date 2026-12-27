@@ -180,6 +180,14 @@ i.sl.co{border:0;background:none}
 .ck .tt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.ck em{font-style:normal;font-size:21px;line-height:1;color:#a84a00}.ck p{padding-top:4px;font-size:15px}
 .mw{display:grid;grid-template-columns:repeat(5,17px);gap:2px;padding:2px;background:#a89772;border-radius:3px}.mw i{display:block;width:17px;height:17px;border-radius:1px}.mw img{width:100%;height:100%}
 .gv{display:flex;gap:5px;margin-bottom:6px}.gv i{display:grid;place-items:center;width:34px;height:30px;border-radius:3px;background:#fbe9e0;border:1.5px solid #c98570;color:#a03a22;font-style:normal}
+/* ô +2, +7, +10 bấm được: vùng chạm rộng hơn ô nhìn thấy; đang chọn gạch thì thu lại để không chắn nút chọn hàng */
+#gb [data-gc]{cursor:pointer;position:relative}
+#gb .wl:not(.cd)>[data-gc]::after{content:"";position:absolute;inset:calc(var(--u)*-.2) -11px calc(var(--u)*-.2) -2px}
+#gb .wl.cd>[data-gc]::after,#gb .st>[data-gc]::after{content:"";position:absolute;inset:calc(var(--u)*-.75) -1px -4px}
+#gb.chon .st>[data-gc]::after,#gb.chon .wl.cd>[data-gc]::after{inset:-1px}
+.mw.to{grid-template-columns:repeat(5,26px)}.mw.to i{width:26px;height:26px}.mw .mo{opacity:.4}
+.gb-ov.gc .ag{grid-template-columns:auto minmax(0,1fr)}#gb .gb-ov.gc .ag img{width:100%;height:100%}.gb-ov.gc .ag p{font-size:17px}
+.bo5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}#gb .bo5 button{display:grid;place-items:center;height:48px;border-radius:10px;background:#fffdf6;border:1.5px solid #cdbf9b}#gb .bo5 .on{outline:3px solid #ff8a00;outline-offset:-3px}.bo5 img{width:32px;height:32px}
 .gb-ov.nho .bx{width:min(440px,100%)}
 .ag{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;font-size:16px}.ag img{width:76px;height:76px}.ag p{margin:4px 0}.ag .lo{color:#1f6a37}.ag .ha{color:var(--do)}
 .pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}
