@@ -5,7 +5,7 @@ window.TPXE=(()=>{
   const K=108, R2=Math.SQRT1_2, CX=1280, RO=-8.5, LAN=.45, Y=-.2, W=150, H=130, AX=75, AY=74, N=9, V=1.5;
   const DEN={36:[1248,49,64,136],60:[1248,-105.3,64,98.7],70:[443.3,483.3,64.4,78.9]}; /* cột đèn trước ngã tư nằm trên xe */
   let lop=null, xe=[], P=null, SE=1, CE=0, box=null, E=null, hen=0;
-  const dung=()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+  const dung=()=>{ try{ return document.documentElement.classList.contains('nhe-off')||matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
   let nhe=false; /* chế độ hiệu ứng nhẹ: bớt nửa số xe */
   const pj=(x,z)=>P.sq?[CX+K*x,P.cy+K*(z*SE-Y*CE)]:[CX+K*(x-z)*R2,P.cy+K*((x+z)*R2*SE-Y*CE)];
   /* làn 0 (sát bàn): từ đường dọc đi lên rồi rẽ phải; làn 1 (ngoài): đi ngược lại, rẽ trái */
@@ -27,5 +27,5 @@ window.TPXE=(()=>{
     [0,1].forEach(d=>{ const w=lan(d), n=Math.max(2,Math.round(w.L/(nhe?17:8.5))); for(let i=0;i<n;i++){ const e=document.createElement('i'); e.style.backgroundImage=`url(${src})`; e.style.zIndex=d?1:2; l.appendChild(e); xe.push({e,l:w,s:(i+[.1,.32,-.12,.2,-.05,.28][i%6]+d*.4)*w.L/n+w.L,k:(i*3+d*2+(i>>2))%4,f:-1}); } });
     const q=DEN[cfg.el]; if(q){ const g=document.createElement('img'); g.src=`assets/pho/den-${cfg.el}.webp?v=1`; g.alt=''; g.draggable=false; g.style.cssText=`left:${q[0]-box[0]}px;top:${q[1]-box[1]}px;width:${q[2]}px;height:${q[3]}px`; l.appendChild(g); }
 const yen=dung(); xe.forEach(c=>{ c.s%=c.l.L; const m=moc(c.l); if(c.e.animate){ c.an=c.e.animate(m,{duration:c.l.L/V*1000,iterations:Infinity,easing:'linear'}); c.an.currentTime=c.s/V*1000; if(yen) c.an.pause(); } else c.e.style.transform=px(cho(c.l,c.s)); }); doi(); if(!yen) nhip(); }
-  return {dat,ve,get so(){ return xe.length; }};
+  return {dat,ve,lai(){ if(lop&&lop.parentElement&&P) dat(lop.parentElement,P); },get so(){ return xe.length; }};
 })();

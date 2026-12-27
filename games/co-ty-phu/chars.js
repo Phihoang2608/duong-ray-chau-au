@@ -13,7 +13,7 @@ const RECOLOR=false;
 const SC=.70;
 const HC=(window.TPCHAR||[]).length?window.TPCHAR.map(x=>x.c):['#EF8A32','#3478D4','#ED74AC','#32965D','#DA4545','#23AF9B','#EDB829','#8054CC'];   /* màu nhà của 6 quân: trang phục nhân vật nhuộm cùng màu */                     /* chiều cao nhân vật ≈ 1.3–1.5 nhà */
 let CAM_YAW=Math.PI/4;         /* hướng nhìn về camera (+x,+z) */
-const lowfx=()=>{ try{ return localStorage.getItem('tp-lowfx')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const lowfx=()=>{ try{ return document.documentElement.classList.contains('nhe-off')||localStorage.getItem('tp-lowfx')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
 
 let lblBox=null, pending={}, haloTex=null;
 function haloTexture(){ if(haloTex) return haloTex; const cv=document.createElement('canvas'); cv.width=cv.height=128; const q=cv.getContext('2d'); const g=q.createRadialGradient(64,64,6,64,64,64); g.addColorStop(0,'rgba(255,226,120,.9)'); g.addColorStop(.3,'rgba(255,200,70,.5)'); g.addColorStop(.7,'rgba(255,180,40,.12)'); g.addColorStop(1,'rgba(255,170,30,0)'); q.fillStyle=g; q.fillRect(0,0,128,128); haloTex=new THREE.CanvasTexture(cv); return haloTex; } const V3=new THREE.Vector3();
@@ -41,11 +41,11 @@ function init(bd){
   outlineMat=new THREE.MeshBasicMaterial({color:'#ffd76a',side:THREE.BackSide,transparent:true,opacity:.55,depthWrite:false});
   loader=new GLTFLoader();
   setScale(1,1); start();
-  const ro=new ResizeObserver(()=>fit()); ro.observe(bd); fit();
+  const ro=new ResizeObserver(()=>fit()); ro.observe(bd); fit(); addEventListener('pbg-nhe',()=>{ banT=performance.now(); canVe=true; fit(); });
   ready=true;
 }
 let curPR=0;
-function fit(){ if(!renderer||!canvas) return; const r=canvas.getBoundingClientRect(); const s=Math.max(.05,r.width/W); const pr=Math.min(1.6,Math.max(.4,s*(devicePixelRatio||1))); if(Math.abs(pr-curPR)>.02){ curPR=pr; renderer.setPixelRatio(pr); renderer.setSize(W,H,false); } }
+function fit(){ if(!renderer||!canvas) return; const r=canvas.getBoundingClientRect(); const s=Math.max(.05,r.width/W); const pr=Math.min(1.6,Math.max(.4,s*(devicePixelRatio||1)))*(lowfx()?.7:1); if(Math.abs(pr-curPR)>.02){ curPR=pr; renderer.setPixelRatio(pr); renderer.setSize(W,H,false); canVe=true; } }
 function setScale(){}
 /* đổi góc camera (PC 36° / điện thoại dọc 60°): khung bd cao H, gốc bàn chiếu xuống y=CY */
 function setProj(o){ ELEV=o.el*Math.PI/180; CAM_YAW=(o.yaw===0?0:Math.PI/4); for(const q of chars){ if(q){ q.tyaw=CAM_YAW; } } H=o.H; CY=o.cy; if(!renderer||!canvas) return; camera=cam(); canvas.style.height=H+'px'; if(lblBox) lblBox.style.height=H+'px'; curPR=0; fit(); }
@@ -138,7 +138,10 @@ const api={
 };
 
 const qa=new THREE.Quaternion(), qb=new THREE.Quaternion(), AX=new THREE.Vector3(0,1,0);
-function tick(now){ if(!running) return; requestAnimationFrame(tick); const low=lowfx(); if(low&&now-lastT<50) return; const dt=Math.min(.05,(now-lastT)/1000||0); lastT=now;
+/* nhịp vẽ: quân đang đi, nhảy, xoay thì vẽ đủ nhịp; cả bàn đứng yên thì 30 hình/giây là đủ cho dáng thở.
+   Giảm lag: đang đi 30 hình/giây, đứng yên thì ngừng dáng thở, chỉ vẽ lại khi có gì đổi (canVe) */
+let banT=0, canVe=true; ['set','turn','jail','hide','label','scale','face','play'].forEach(k=>{ const f=api[k]; api[k]=function(){ canVe=true; const r=f.apply(this,arguments); if(r&&r.then) r.then(()=>{ canVe=true; },()=>{}); return r; }; }); const dangBan=c=>c&&!c.hidden&&(c.path||c.glide||c.oneShot||c.glow>.01||Math.abs(Math.atan2(Math.sin(c.tyaw-c.yaw),Math.cos(c.tyaw-c.yaw)))>.02||(c.tsc!==undefined&&Math.abs(c.tsc-c.sc)>.002));
+function tick(now){ if(!running) return; requestAnimationFrame(tick); if(document.hidden) return; const low=lowfx(); if(chars.some(dangBan)) banT=now; const ban=now-banT<700; if(now-lastT<(ban?(low?30:0):(low?250:30))) return; if(low&&!ban&&!canVe&&now-lastT<3000) return; canVe=false; const dt=Math.min(.05,(now-lastT)/1000||0); lastT=now;
   let active=false; const lbls=[];
   for(const c of chars){ if(!c||c.hidden) continue; active=true;
     if(c.path){ const p=c.path; let u=(now-p.t0)/p.T; if(u>=1) u=1; /* tăng tốc nhẹ – đều – giảm tốc nhẹ */ const e=u<.12?(u/.12)*(u/.12)*.12*.5/.5:u>.88?1-((1-u)/.12)*((1-u)/.12)*.12:u; const ue=Math.max(0,Math.min(1,smooth(u)));
@@ -160,7 +163,7 @@ function tick(now){ if(!running) return; requestAnimationFrame(tick); const low=
   /* bảng tên không đè nhau: thẻ ở dưới giữ chỗ, thẻ sau bị đè thì đẩy lên trên */
   lbls.sort((a,b)=>b.y-a.y); const done=[];
   for(const l of lbls){ let guard=0; while(guard++<6&&done.some(d=>Math.abs(d.x-l.x)<(d.w+l.w)/2+6&&Math.abs(d.y-l.y)<(d.h+l.h)/2+6)) l.y-=l.h+4; { const v=window.__bdVis; if(v&&v[1]-v[0]>l.w) l.x=Math.max(v[0]+l.w/2+8,Math.min(v[1]-l.w/2-8,l.x)); } done.push(l); l.el.style.transform='translate(-50%,-100%) translate('+l.x.toFixed(1)+'px,'+l.y.toFixed(1)+'px)'; }
-  for(const m of mixers) m.update(dt);
+  if(!low||ban) for(const m of mixers) m.update(dt);
   if(active) renderer.render(scene,camera); }
 const smooth=u=>{ /* ease in/out nhẹ (15% đầu, 15% cuối), giữa tuyến tính */ const a=.15; if(u<a) return (u*u)/(2*a)/(1-a); if(u>1-a) return 1-((1-u)*(1-u))/(2*a)/(1-a); return (u-a/2)/(1-a); };
 function start(){ if(running) return; running=true; lastT=performance.now(); requestAnimationFrame(tick); }

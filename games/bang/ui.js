@@ -434,7 +434,7 @@ const BGUI=(()=>{
       <button class="tbi more" data-tool="more" title="Thêm chức năng" aria-label="Thêm chức năng">${BGI.ic('more')}<i class="cu"></i></button>
       <div class="bgmenu">
         ${loc?'':it('chat','chat','Trò chuyện trong phòng')}
-        ${it('hist','log','Nhật ký ván đấu')}
+        ${it('hist','log','Nhật ký ván đấu','title="Nhật ký ván đấu"')}
         ${it('rules','rules','Luật chơi')}
         ${it('fs','fs','Toàn màn hình')}
         ${it('snd',SFX.on===false?'sndoff':'snd','Âm thanh')}

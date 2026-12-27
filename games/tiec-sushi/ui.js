@@ -27,6 +27,7 @@ const TSUI=(()=>{
   const FXN={full:'✨ Hiệu ứng: Đầy đủ',lite:'🌙 Hiệu ứng: Nhẹ',off:'⚡ Hiệu ứng: Tắt'};
   function fxMode(){ let m=null; try{ m=localStorage.getItem('ts-fx'); }catch(e){} return m&&FXN[m]?m:'lite'; }
   function applyFx(){ const m=fxMode(), d=document.documentElement; d.classList.toggle('tslite',m!=='full'); d.classList.toggle('tsoff',m==='off'); document.querySelectorAll('[data-tool="fx"]').forEach(b=>{ b.textContent=m==='full'?'✨':m==='lite'?'🌙':'⚡'; b.title=FXN[m]; }); }
+  addEventListener('pbg-nhe',()=>applyFx());
   function cycleFx(){ const o=['full','lite','off'], m=o[(o.indexOf(fxMode())+1)%3]; try{ localStorage.setItem('ts-fx',m); }catch(e){} applyFx(); Table.API.toast(FXN[m]); }
   applyFx();
   const SND={ tach(){ if(SFX.cue&&SFX.cue('place'))return; if(!SFX.ok||!SFX.ok()) return; SFX.noise(.045,{vol:.38,freq:4200,q:2}); SFX.noise(.035,{vol:.22,freq:1700,q:1,at:.035}); SFX.tone(1900,.03,{type:'triangle',vol:.05,at:.002}); },

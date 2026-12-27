@@ -45,6 +45,7 @@
 <script src="../../core/effects.js"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
+<script src="../../core/nhe.js?v=1"></script>
 <script src="../../core/table.js?v=20261224room"></script>
 <script src="../../core/cards.js"></script>
 <script src="game.js?v=20261218discardfix"></script>
@@ -52,11 +53,11 @@
 <script>
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('khhid',document.hidden));
 window.KH_FX=(function(){const d=document.documentElement;
- function mode(){let m=null;try{m=localStorage.getItem('kh-fx');}catch(e){} if(m==='full'||m==='lite') return m;
+ function mode(){let m=null;try{m=localStorage.getItem('kh-fx');}catch(e){} if(m==='full') return m;
   return 'lite';}
  function apply(){const m=mode();d.classList.toggle('khlite',m==='lite');window.KH_LITE=m==='lite';return m;}
  function toggle(){const n=mode()==='lite'?'full':'lite';try{localStorage.setItem('kh-fx',n);}catch(e){} return apply();}
- apply(); return {mode,apply,toggle};})();
+ addEventListener('pbg-nhe',apply); apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218wood386"></script>
 <script src="ui.js?v=20261218rob387"></script>

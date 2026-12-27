@@ -132,9 +132,9 @@ const DMUI=(()=>{
   function dmMenuX(){ const dd=document.getElementById('tb-dd'); if(!dd||dd.dataset.dmx) return; dd.dataset.dmx='1';
     const ref=document.getElementById('tb-rules');
     const add=(id,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id=id; b.innerHTML=html; b.onclick=e=>{ e.stopPropagation(); dd.classList.remove('open'); fn(); }; if(ref&&ref.parentNode) ref.parentNode.insertBefore(b,ref); else dd.appendChild(b); };
-    add('dm-logbtn','📜 Nhật ký ván',()=>{ showLog=!showLog; render(S0,ME0,api); });
+    add('dm-logbtn','Nhật ký ván',()=>{ showLog=!showLog; render(S0,ME0,api); });
     if(isPhone()){ const z=d=>()=>{ const u=d===0?1:Math.max(.6,Math.min(2.5,uzGet()*(d>0?1.2:1/1.2))); localStorage.setItem('dm-uz',u.toFixed(3)); applyZ(); };
-      add('dm-zin','➕ Phóng to bàn chơi',z(1)); add('dm-zout','➖ Thu nhỏ bàn chơi',z(-1)); add('dm-zfit','⤢ Vừa màn hình',z(0)); } }
+      const r=document.createElement('div'); r.className='nv-co'; r.innerHTML='<span>Cỡ bàn</span><button type="button" id="dm-zout" aria-label="Thu nhỏ bàn chơi">−</button><button type="button" id="dm-zin" aria-label="Phóng to bàn chơi">+</button><button type="button" id="dm-zfit" aria-label="Vừa màn hình">⤢</button>'; [['zout',-1],['zin',1],['zfit',0]].forEach(([k,d])=>{ r.querySelector('#dm-'+k).onclick=e=>{ e.stopPropagation(); z(d)(); }; }); if(ref&&ref.parentNode) ref.parentNode.insertBefore(r,ref); else dd.appendChild(r); } }
   function syncTopBar(S,ME,sc){
     const tb=document.querySelector('.tb-top'); if(!tb) return;
     document.body.classList.add('dm-game');

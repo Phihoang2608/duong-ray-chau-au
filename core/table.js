@@ -53,6 +53,8 @@ const Table = (()=>{
   .tb-bg i:nth-child(1){width:480px;height:480px;left:-120px;top:-140px;background:#ffb5d0}.tb-bg i:nth-child(2){width:460px;height:460px;right:-100px;top:-80px;background:#b9c8ff}
   .tb-bg i:nth-child(3){width:420px;height:420px;left:35%;top:40%;background:#c9f2e1}.tb-bg i:nth-child(4){width:400px;height:400px;right:5%;bottom:-160px;background:#ffe2b3}
   @keyframes tbf{to{transform:translate(50px,40px) scale(1.1)}}
+  /* trong ván: nền mờ đứng yên. Bốn khối blur 70px chuyển động suốt ván làm máy phải vẽ lại cả màn hình mỗi khung dù bàn chơi che gần hết */
+  body.ingame .tb-bg i{animation:none!important}
   .tb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--th-topbg,rgba(255,255,255,.92));backdrop-filter:blur(10px);border-bottom:1px solid var(--th-line,#e0d8c8);min-height:40px;color:var(--th-ink,#2b2a22)}
   .tb-dd{display:none;position:absolute;right:8px;top:100%;min-width:200px;max-width:240px;background:#fffdf8;border:1px solid #e0d8c8;border-radius:12px;box-shadow:0 6px 24px rgba(60,40,10,.18);padding:4px 0;z-index:40;flex-direction:column;animation:tbddIn .18s ease-out}
   .tb-dd.open{display:flex}
@@ -457,7 +459,8 @@ const Table = (()=>{
     let ov=document.getElementById('tb-rpage');
     if(!ov){ const st=document.createElement('style'); st.textContent=`#tb-rpage{position:fixed;inset:0;z-index:2147483001;display:flex;flex-direction:column;background:#F2F6FC}#tb-rpage .rb{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1.5px solid #DFE6F1}#tb-rpage .rb b{flex:1;color:#1D2A4A;font:800 18px "Baloo 2",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tb-rpage .rb button,#tb-rpage .rb a{font:600 14px "Be Vietnam Pro",sans-serif;color:#fff;background:#FF8A1E;box-shadow:0 3px 0 #D96A00;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}#tb-rpage iframe{flex:1;width:100%;border:0;background:#fff}`; document.head.appendChild(st);
       ov=document.createElement('div'); ov.id='tb-rpage';
-      ov.innerHTML=`<div class="rb"><button type="button" class="x">← Quay lại ván</button><b>Luật chơi ${esc(CFG.title)}</b><a href="${url}" target="_blank" rel="noopener">Mở tab mới</a></div><iframe src="${url}${url.includes('?')?'&':'?'}ingame=1" title="Luật chơi"></iframe>`;
+      ov.innerHTML=`<div class="rb"><button type="button" class="x">← Quay lại ván</button><b>Luật chơi ${esc(CFG.title)}</b><a href="${url}" target="_blank" rel="noopener">Mở tab mới</a></div><iframe src="${url}${url.includes('?')?'&':'?'}ingame=1" title="Luật chơi"></iframe><div class="rb dq-hoi" style="border:0;border-top:1.5px solid #DFE6F1;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))"><button type="button" style="flex:1;max-width:360px;margin:auto;min-height:40px">Hỏi đáp luật chơi</button></div>`;
+      ov.querySelector('.dq-hoi button').onclick=()=>{ ov.style.display='none'; const a=$('#tb-ask'); if(a) a.click(); };
       document.body.appendChild(ov); ov.querySelector('.x').onclick=()=>{ ov.style.display='none'; };
     } else ov.style.display='flex';
   }
@@ -484,7 +487,7 @@ const Table = (()=>{
     }catch(e){} }
     if(!CFG.noLobbySkin&&!document.getElementById('lb-skin')){ try{ const me=[...document.scripts].find(x=>/core\/table\.js/.test(x.src||'')); if(me){ const lk=document.createElement('link'); lk.id='lb-skin'; lk.rel='stylesheet'; lk.href=me.src.replace(/table\.js(\?.*)?$/,'lobby-skin.css?v=4'); document.head.appendChild(lk); document.body.classList.add('lbskin'); document.documentElement.style.setProperty('--lb-cover','url("'+new URL(String(CFG.cover||'assets/cover.jpg'),location.href).href+'")'); } }catch(e){} }
     document.body.insertAdjacentHTML('afterbegin',`<div class="tb-bg"><i></i><i></i><i></i><i></i></div>
-    <header class="tb-top"><button class="tbtn home" id="tb-home" title="Về trang chủ" aria-label="Về trang chủ">${TI.home}</button><h1>${esc(CFG.title)}</h1><div class="nv-ord" id="nv-ord" aria-label="Thứ tự lượt chơi"></div><span class="code" id="tb-code"></span><button class="tbtn tb-menu-btn" id="tb-menubtn" title="Thêm" aria-label="Thêm"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    <header class="tb-top"><button class="tbtn home" id="tb-home" title="Về trang chủ" aria-label="Về trang chủ">${TI.home}</button><h1>${esc(CFG.title)}</h1><div class="nv-ord" id="nv-ord" aria-label="Thứ tự lượt chơi"></div><span class="code" id="tb-code"></span>${window.PBGnhe?PBGnhe.nut():''}<button class="tbtn tb-menu-btn" id="tb-menubtn" title="Thêm" aria-label="Thêm"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       <nav class="tb-dd" id="tb-dd"><button class="tbtn" id="tb-manage" style="display:none" title="Quản lý phòng">👑 Quản lý phòng</button><button class="tbtn" id="tb-chatbtn" style="display:none">${TI.chat} Trò chuyện<span class="bd" id="tb-unread" style="display:none"></span></button><button class="tbtn" id="tb-invite" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg> Mời bạn bè</button><button class="tbtn" id="tb-xem" style="display:none" title="Cho người khác xem ván"></button><button class="tbtn" id="tb-sound">${TI.sndOn} Cài đặt</button><button class="tbtn" id="tb-fs">${TI.fs} Toàn màn hình</button><button class="tbtn" id="tb-rules">${TI.rules} Luật chơi</button><button class="tbtn" id="tb-ask">${TI.ask} Hỏi đáp</button><button class="tbtn" id="tb-leave" style="display:none">${TI.leave} Rời phòng</button></nav></header>
     <div class="tb-wrap"><div id="tb-screen" class="tb-screen"><div class="tb-panel" id="tb-box"></div></div><div id="tb-game"></div></div>
     <div class="tb-chat" id="tb-chat"><div class="hd">Trò chuyện trong phòng <button class="tbtn" id="tb-chatx" style="padding:2px 8px">Đóng</button></div><div class="ls" id="tb-chatls"></div>
@@ -494,6 +497,9 @@ const Table = (()=>{
     <div class="tb-toast" id="tb-toast"></div><div class="tb-modal" id="tb-modal"><div class="tb-panel" id="tb-mbox"></div></div><canvas id="fxcanvas"></canvas><div id="tmsg"></div>`);
     try{ FX.setup(); }catch(e){}
     try{ navCss(); setTimeout(navTidy,600); setTimeout(navTidy,2500); }catch(e){}
+    /* Menu gọn: "Cho xem", "Tin cổ vũ", "Báo lỗi" nằm trong Cài đặt; "Hỏi đáp" nằm cuối trang Luật chơi. Nút gốc vẫn ở trong trang để các phần khác gọi.
+       Thương Nhân Đá Quý có menu riêng nên không áp dụng. */
+    if(CFG.id!=='da-quy'){ $('#tb-dd').classList.add('gon'); window.PBGcdVan=cdVan; }
     /* Menu ba chấm */
     const menuBtn=$('#tb-menubtn'), ddMenu=$('#tb-dd');
     if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} try{ placeBug(); }catch(x){} ddMenu.classList.toggle('open'); };
@@ -515,11 +521,11 @@ const Table = (()=>{
     const fsBtn=$('#tb-fs'); if(fsBtn){
       const tgl=()=>{ try{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} };
       const sync=()=>{ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); fsBtn.innerHTML=(on?TI.fsx:TI.fs)+' '+(on?'Thu nhỏ':'Toàn màn hình'); fsBtn.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; fsBtn.setAttribute('aria-label',fsBtn.title); fsBtn.classList.toggle('on',on); };
-      fsBtn.onclick=tgl;
+      fsBtn.onclick=tgl; if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled) fsBtn.style.display='none'; /* iPhone không cho trang web bật toàn màn hình: không hiện mục bấm vào không có gì */
       if(!document.__tbfsBind){ document.__tbfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ const b=document.getElementById('tb-fs'); if(b){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.innerHTML=(on?TI.fsx:TI.fs)+' '+(on?'Thu nhỏ':'Toàn màn hình'); b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; b.setAttribute('aria-label',b.title); b.classList.toggle('on',on); } })); }
       sync();
     }
-    $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
+    $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1},{t:'Hỏi đáp luật chơi',f:()=>$('#tb-ask').click()}]);
     $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-xem').onclick=()=>{ const X=XEM(); if(!X) return; X.dat(!X.bat()); toast(X.bat()?'Ván này hiện trên trang chủ, ai cũng vào xem được. Bài kín đã được che':'Đã tắt. Không ai xem được ván này nữa'); };
     $('#tb-leave').onclick=askLeave; $('#tb-manage').onclick=manageRoom;
@@ -538,6 +544,16 @@ const Table = (()=>{
   }
   function closeModal(){ $('#tb-modal').classList.remove('show'); }
   /* ===== Báo lỗi ngay trong game: nút "🐞 Báo lỗi" nằm ngay sau mục "Tải app" trong menu ⋮ (không có thì sau "Hỏi đáp") ===== */
+  /* phần "Trong ván" ở đầu bảng Cài đặt và mục báo lỗi ở cuối (core/caidat.js gọi mỗi lần vẽ bảng) */
+  function cdVan(bd,muc){
+    const v=document.createDocumentFragment(), X=XEM(), xb=$('#tb-xem'), cb=$('#tb-cv'), CV=window.PBG&&PBG.coVu, N=window.PBGnhe;
+    const hang=(ten,phu,bat,bam)=>{ const r=document.createElement('div'); r.className='cd-row'; r.innerHTML=`<div class="cd-lb">${ten}<small>${phu}</small></div><button type="button" class="cd-sw" role="switch" aria-label="${ten}"></button>`; const b=r.lastChild, ve=()=>b.setAttribute('aria-checked',!!bat()); ve(); b.onclick=()=>{ bam(); ve(); }; v.append(r); return b; };
+    if(X&&xb&&xb.style.display!=='none'){ const n=X.so(); hang('Cho người khác xem',n?n+' người đang xem':'Ván hiện trên trang chủ, bài kín được che',()=>X.bat(),()=>xb.click()).id='cd-xem'; }
+    if(CV&&cb&&!document.body.classList.contains('xem')) hang('Tin cổ vũ','Dòng tin ngắn trên thanh trên cùng',()=>CV.bat(),()=>cb.click()).id='cd-cv';
+    if(N&&N.muc.length>2){ const T={full:'Đầy đủ',lite:'Nhẹ',off:'Tắt'}, l=document.createElement('div'), s=document.createElement('div'); l.className='cd-lb'; l.style.margin='8px 0 6px'; l.textContent='Hiệu ứng hình ảnh'; s.className='cd-seg'; s.id='cd-nhe';
+      const ve=()=>[...s.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===N.get())); N.muc.forEach(m=>{ const b=document.createElement('button'); b.type='button'; b.dataset.m=m; b.textContent=T[m]; b.onclick=()=>{ N.dat(m); ve(); }; s.append(b); }); ve(); v.append(l,s); }
+    if(v.childNodes.length){ v.prepend(muc('Trong ván')); bd.prepend(v); }
+    const r=document.createElement('div'); r.className='cd-row'; r.innerHTML='<div class="cd-lb">Gặp lỗi khi chơi?<small>Kể cho chúng tôi để sửa sớm</small></div><button type="button" class="cd-bug" id="cd-bug">🐞 Báo lỗi</button>'; r.lastChild.onclick=()=>{ PBGcd.close(); openBug(); }; bd.append(r); }
   function placeBug(){ const dd=document.getElementById('tb-dd'); if(!dd||document.getElementById('tb-bug')) return;
     const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-bug'; b.innerHTML='🐞 Báo lỗi';
     const app=[...dd.querySelectorAll('button')].find(x=>/Tải app/.test(x.textContent||''));
@@ -1226,6 +1242,8 @@ ${N} .tb-top #nv-ord{order:10!important;flex:1 1 0!important;min-width:0!importa
 @media (max-width:640px) and (orientation:portrait){#nv-ord.five{gap:3px}#nv-ord.five .nv-o{padding:0 4px 0 3px;gap:3px;font-size:11.5px}#nv-ord.five .nv-o>b{width:15px;height:15px;font-size:10px}}
 ${N} .tb-top #tb-dd .nv-ad{display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:14px!important;text-align:left;white-space:nowrap;justify-content:flex-start;position:static!important;margin:0!important}
 ${N} .tb-top #tb-dd .nv-ad::before{content:none!important}
+${N} .tb-top #tb-dd.gon>:is(#tb-xem,#tb-cv,#tb-bug,#tb-ask){display:none!important}
+#tb-dd .nv-co{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 16px;color:var(--th-ddt,#e8e0d0);font:500 14px "Be Vietnam Pro",system-ui,sans-serif}#tb-dd .nv-co span{flex:1}#tb-dd .nv-co button{width:40px;height:32px;padding:0;border-radius:9px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font:700 17px/1 system-ui;cursor:pointer}
 ${N} .tb-top #tb-dd :is(.tbtn,.nv-ad){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:40px;padding:8px 16px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;position:static!important;text-align:left!important;white-space:nowrap;font-size:14px!important;font-weight:600!important;box-sizing:border-box!important;transform:none!important;filter:none!important}
 ${N} .tb-top #tb-dd :is(.tbtn,.nv-ad):hover{background:color-mix(in srgb,currentColor 10%,transparent)!important}
 ${N} .tb-top #tb-dd :is(.tbtn,.nv-ad)[style*="display: none"],${N} .tb-top #tb-dd :is(.tbtn,.nv-ad)[style*="display:none"]{display:none!important}
@@ -1246,7 +1264,7 @@ ${N}.nv-legacy.ingame :is(#bg,#bm,#ts){top:var(--nv-h,46px)!important;bottom:0!i
 ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-index:60!important}`;
     document.head.appendChild(st); }
   /* Nút lẻ các game tự gắn lên thanh trên cùng → gom hết vào menu ba chấm (nút trùng chức năng Toàn màn hình thì bỏ) */
-  const NV_KEEP={'tb-home':1,'nv-ord':1,'tb-code':1,'tb-menubtn':1,'tb-dd':1,'tb-more':1};
+  const NV_KEEP={'tb-home':1,'tb-nhe':1,'nv-ord':1,'tb-code':1,'tb-menubtn':1,'tb-dd':1,'tb-more':1};
   function navTidy(){ const top=document.querySelector('.tb-top'), dd=document.getElementById('tb-dd'); if(!top||!dd) return;
     if(document.body.classList.contains('tp-hd')) return; /* Cờ Tỷ Phú tự gom nút vào menu ba chấm riêng (#tb-more) */
     [...top.children].forEach(el=>{ if(NV_KEEP[el.id]||el.tagName==='H1'||el.classList.contains('sp')) return;
@@ -1262,12 +1280,14 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
   const NV_SKIP=/Menu trò chơi|Toàn màn hình|Luật chơi|Trò chuyện|Âm thanh$|Cài đặt$/;
   function navLegacy(){ const tl=document.querySelector('#tb-game .bgtools,#tb-game .bmtools,#tb-game .tstools'), dd=document.getElementById('tb-dd'); if(!tl||!dd) return;
     document.body.classList.add('nv-legacy');
-    const its=[...tl.querySelectorAll('button,a')].filter(b=>b.title&&!NV_SKIP.test(b.title)&&b.style.display!=='none');
-    const key=its.map(b=>b.title+'|'+b.className).join('~'); let box=document.getElementById('nv-xt');
+    const its=[...tl.querySelectorAll('button,a')].filter(b=>b.title&&!NV_SKIP.test(b.title)&&!/^(fx|app|acc|home|more|zin|zout)$/.test(b.dataset.tool||'')&&b.style.display!=='none'), pt=tl.querySelector('[data-tool=zin]')&&tl.querySelector('[data-tool=zout]');
+    const key=(pt?'z':'')+its.map(b=>b.title+'|'+b.className).join('~'); let box=document.getElementById('nv-xt');
     if(!box){ box=document.createElement('div'); box.id='nv-xt'; box.style.display='contents'; dd.insertBefore(box,document.getElementById('tb-sound'));
-      box.addEventListener('click',e=>{ const b=e.target.closest('[data-nvt]'); if(!b) return; const t=b.dataset.nvt; const src=[...document.querySelectorAll('#tb-game .bgtools *,#tb-game .bmtools *,#tb-game .tstools *')].find(x=>x.title===t); dd.classList.remove('open'); if(src) src.click(); }); }
+      box.addEventListener('click',e=>{ const z=e.target.closest('[data-nvz]'); if(z){ const g=document.querySelector('#tb-game [data-tool='+z.dataset.nvz+']'); if(g) g.click(); return; } const b=e.target.closest('[data-nvt]'); if(!b) return; const t=b.dataset.nvt; const src=[...document.querySelectorAll('#tb-game .bgtools *,#tb-game .bmtools *,#tb-game .tstools *')].find(x=>x.title===t); dd.classList.remove('open'); if(src) src.click(); }); }
     if(box._k===key) return; box._k=key;
-    box.innerHTML=its.map(b=>`<button class="tbtn nv-ad" type="button" data-nvt="${esc(b.title)}"><span class="nv-ic">${b.innerHTML}</span><span class="nv-lb">${esc(b.title.split('·')[0].trim())}</span></button>`).join(''); }
+    box.innerHTML=its.map(b=>`<button class="tbtn nv-ad" type="button" data-nvt="${esc(b.title)}"><span class="nv-ic">${b.innerHTML.replace(/<span>.*?<\/span>/g,'')}</span><span class="nv-lb">${esc(b.title.split('·')[0].trim())}</span></button>`).join('')+(pt?coBan('data-nvz="zout"','data-nvz="zin"'):''); }
+  /* cỡ bàn: thu nhỏ và phóng to chung một dòng, bấm xong menu vẫn mở */
+  const coBan=(a,b)=>`<div class="nv-co"><span>Cỡ bàn</span><button type="button" ${a} aria-label="Thu nhỏ bàn chơi">−</button><button type="button" ${b} aria-label="Phóng to bàn chơi">+</button></div>`;
   function navH(){ try{ const t=document.querySelector('.tb-top'); if(!t) return; const set=()=>{ const h=Math.round(t.getBoundingClientRect().height); if(h!==navH._h){ const first=navH._h==null; navH._h=h; document.documentElement.style.setProperty('--nv-h',h+'px'); /* thanh đổi chiều cao (vd xuống 2 hàng): báo cho game tự tính lại bố cục */ clearTimeout(navH._t); navH._t=setTimeout(()=>{ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },first?250:60); } }; set(); if(!navH._ro&&window.ResizeObserver){ navH._ro=new ResizeObserver(set); navH._ro.observe(t); } }catch(e){} }
   const shortNm=n=>{ const t=String(n||'').replace(/^(Máy|Bot)\s+/i,''); return t||n; };
   try{ window.addEventListener('pbg-pc',()=>{ try{ if(S&&document.body.classList.contains('ingame')) orderBar(); }catch(e){} }); }catch(e){}
