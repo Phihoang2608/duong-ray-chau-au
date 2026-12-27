@@ -692,6 +692,7 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
   .bgme .mr img,.bgme .mr svg{width:28px;height:28px}
   .bgme .mr small,.bgme.sher .mr small{font-size:9px;line-height:1}
   .bgmain{gap:4px;padding-top:4px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+  .bgtable[data-n="6"] .bgseats{--sh:136px}
   .bghand{--hw:58px}
   .bgmain:has(.msg~.bgbtn) .bghand{--hw:50px}
   .play .bgbar.disc{flex-wrap:wrap;gap:3px}

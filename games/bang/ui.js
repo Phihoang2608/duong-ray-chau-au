@@ -264,7 +264,7 @@ const BGUI=(()=>{
       /* xuống hai dòng; ô chật thì các hàng xích lại gần nhau, vẫn không đủ thì trả về như cũ */
       const hai=(e,c)=>{ const f=e.style.fontSize; e.classList.add('hai'); e.style.fontSize=c+'px'; if(con()&&!cut(e)) return; s.classList.add('gon'); if(con()&&!cut(e)) return; e.classList.remove('hai'); e.style.fontSize=f; if(!s.querySelector('.hai')) s.classList.remove('gon'); };
       if(b&&cut(b)&&!nhoChu(b,12)){ const z=b.querySelector('.pcs'); if(z){ z.style.display='none'; b.style.fontSize=''; } if(!nhoChu(b,11.5)) hai(b,11.5); }
-      if(m&&cut(m)&&!nhoChu(m,10)) hai(m,10); if(m&&cut(m)) nhoChu(m,9); });
+      if(m&&cut(m)&&!nhoChu(m,10)){ hai(m,Math.min(10,parseFloat(getComputedStyle(m).fontSize))); if(cut(m)) hai(m,9); } if(m&&cut(m)) nhoChu(m,9); });
     const me=root.querySelector('.bgme'); if(me){ const b=me.querySelector('.mn b'), m=me.querySelector('.mn small'), t=me.querySelector('.tin'), h=me.querySelector('.mebadge');
       const vua=()=>{ if(b&&cut(b)) nhoChu(b,13); if(m&&cut(m)&&!nhoChu(m,10)){ m.classList.add('hai'); m.style.fontSize='9.5px'; } return !(b&&cut(b))&&!(m&&cut(m)); };
       if(!vua()){ const z=b&&b.querySelector('.pcs'); [z,h].some(x=>{ if(!x) return false; x.style.display='none'; [b,m].forEach(e=>{ if(e){ e.classList.remove('hai'); e.style.fontSize=''; } }); return vua(); }); }
