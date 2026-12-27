@@ -4276,7 +4276,7 @@ function cntUpd(){
     if (!key){ old.d.remove(); cntList.splice(k, 1); continue; }
     const o = old || {d: document.createElement('div'), cid}; o.key = key; o.d.className = 'cb';
     const Q = parts.filter(p => WF.includes(p[0])), H = Q.length ? doiHinhKhu(Q, vis.sym[cid], goTok[cid]) : []; o.d.innerHTML = parts.map(p => p[0] === 'go' ? `<b class="hq go" title="Gỗ">${p[1]}</b>` : `<b class="hq" style="--c:${MAU[p[0]]}">${p[1]}</b>`).join('');
-    o.q = parts.map(([f], i) => { const d = {b: o.d.children[i], t: ''}; if (f === 'vag'){ d.x = vagPos(cid).x - CL[cid].x; d.z = RK * .24 + 2.7; } else if (f === 'go'){ const p = goPos(cid); d.x = p.x - CL[cid].x + 1.9; d.z = p.z - CL[cid].z + 2.3; } else { d.x = H[i].x; d.z = RK * .985; } return d; }); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
+    o.q = parts.map(([f], i) => { const d = {b: o.d.children[i], t: ''}; if (f === 'vag'){ const go = S.wd && S.wd[cid] > 0; d.x = vagPos(cid).x - CL[cid].x + (go ? 2.3 : 0); d.z = RK * .24 + (go ? 3.5 : 2.7); } /* có token gỗ thì số của Lãng khách dịch ra, không đè số gỗ */ else if (f === 'go'){ const p = goPos(cid); d.x = p.x - CL[cid].x + 1.9; d.z = p.z - CL[cid].z + 2.3; } else { d.x = H[i].x; d.z = RK * .985; } return d; }); if (!old){ cntEl.appendChild(o.d); cntList.push(o); }
   }
   cntPos();
 }
