@@ -2045,7 +2045,7 @@ const luiSo = k => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = 
 const slHet = () => S.turn === 'bird' && S.phase === 'day' && !S.cstep && !S.cur && decreeList().every(x => x.done);      // Chim đã làm hết Sắc lệnh
 /* câu hỏi mở lại được: lùi về đúng lúc câu đó đang hỏi thì hỏi lại */
 const MOHOI = {nha: o => datNhaDau(o.b, o.first), nhaX: o => datNhaDau(3, o.first), rung: o => chonRungDau(o.first, o.da), tl: () => chonTLDau(), moi: o => chonMoi(o.n, o.chon), truot: () => forestSlip(), sl: () => decreeAdvance()};
-const hoiMo = () => !!HOI && HOI.g === S.gid && document.getElementById('askBox').classList.contains('on') && !document.body.classList.contains('chongoc');
+const hoiMo = () => !!HOI && !ASKQ.length && HOI.g === S.gid && document.getElementById('askBox').classList.contains('on') && !document.body.classList.contains('chongoc');
 const luiAi = () => S.hoiL && S.askF || S.turn;                       // ai đang được quyết định, cũng là người được hoàn tác
 /* đang hỏi dở giữa một việc của người tới lượt: hoàn tác là bỏ cả việc đó */
 const luiGiua = () => luat7() && S.pend && !S.hoiL && !S.pick && !S.choHoi && !S.over && !S.busy && !S.lock && !S.ai[S.turn] && hoiMo() && HOI.f === S.turn;
