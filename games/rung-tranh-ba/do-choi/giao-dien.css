@@ -218,8 +218,8 @@ body.chongoc :is(#top,#thanh,#lenh,#hand,#log,#side,#dock,#cnt,#giay,#hint,#ke,#
 /* chạm một lá: lá phóng to, bên cạnh là chữ đủ */
 #cardZoom .czc{--w:min(262px,60dvh,40vw);display:flex;align-items:center;gap:22px;max-width:min(94vw,700px);cursor:default}
 #cardZoom .labai{flex:none;align-self:center}
-/* lá Thống trị và Phục kích: màu, chữ, tranh y như lá thường, chỉ khác khung (vàng đính đá đỏ, thép có răng nhọn) */
-.labai.dom,.labai.amb{position:relative}.labai:is(.dom,.amb)::after{content:"";position:absolute;inset:0;background:url(khung-thong-tri-2.svg) center/100% 100% no-repeat;pointer-events:none}.labai.amb::after{background-image:url(khung-phuc-kich-2.svg)}.labai:is(.dom,.amb) .lh{padding-top:2.2cqw;padding-bottom:0;box-sizing:border-box}.labai:is(.dom,.amb) .lh b.hoa{line-height:1}
+/* lá Phục kích: màu, chữ, tranh y như lá thường, chỉ khác khung thép có răng nhọn. Lá Thống trị dùng khung như lá thường */
+.labai.amb{position:relative}.labai.amb::after{content:"";position:absolute;inset:0;background:url(khung-phuc-kich-2.svg) center/100% 100% no-repeat;pointer-events:none}.labai.amb .lh{padding-top:2.2cqw;padding-bottom:0;box-sizing:border-box}.labai.amb .lh b.hoa{line-height:1}.labai.dom .lh{gap:1.6cqw;padding-right:.5cqw}.labai.dom .lh .si{width:15.5cqw;height:15.5cqw}.labai.dom .lh b.hoa{font-size:8cqw;line-height:1.3;letter-spacing:-.012em;white-space:nowrap}
 #cardZoom .ctt{position:relative;flex:1 1 320px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:20px 18px 20px 22px;border-radius:22px;background:var(--nen);box-shadow:0 0 0 4px #ffd02e,0 16px 40px rgba(10,30,10,.5);color:#22301f}
 #cardZoom .ctt>b{font-size:23px;line-height:1.15;padding-right:46px}#cardZoom .ctt em{font-style:normal;font-weight:700;font-size:14px;padding:3px 12px;border-radius:12px;background:#e4ead7}#cardZoom .ctt p{margin:0;font-size:17px;line-height:1.42;font-weight:600}
 #cardZoom .cgi{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700}#cardZoom .cgi .si,#cardZoom .cgi .hoi{width:26px;height:26px;margin:0;border-radius:50%}
@@ -843,8 +843,8 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 @keyframes ctnhun{40%{transform:scale(1.16)}70%{transform:scale(.96)}}
 @media(prefers-reduced-motion:reduce){#ctao *,.nhun{animation-duration:.01s!important;transition:none!important}}
 /* ĐIỂM NHẢY LÊN: hình tròn màu phe, bật lên tại khu ăn điểm rồi bay về ô điểm */
-.nhayd{position:fixed;z-index:19;width:max(38px,calc(54px*var(--k)));height:max(38px,calc(54px*var(--k)));transform:translate(-50%,-50%);pointer-events:none}
-.nhayd b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:0 5px 10px rgba(20,24,8,.35);color:#fff;font:900 max(19px,calc(27px*var(--k)))/1 var(--chu);letter-spacing:-.04em;text-shadow:0 2px 3px rgba(20,16,8,.5);animation:nhaylen .42s cubic-bezier(.2,1.7,.4,1) both}
+.nhayd{position:fixed;z-index:19;width:var(--dn,20px);height:var(--dn,20px);transform:translate(-50%,-50%);pointer-events:none}
+.nhayd b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--c);box-sizing:border-box;border:max(1px,calc(var(--dn,20px)*.07)) solid #fff;box-shadow:0 0 0 .5px rgba(20,24,8,.55),0 1px 4px rgba(20,24,8,.5);color:#fff;font:900 calc(var(--dn,20px)*.65)/1 var(--chu);letter-spacing:-.08em;padding-right:.06em;animation:nhaylen .42s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes nhaylen{from{opacity:0;transform:translateY(60%) scale(.2)}}
 .nc .gt b.cong{animation:congso .8s ease-out}@keyframes congso{0%{transform:none}18%{transform:translateY(-34%) scale(1.75)}40%{transform:none}56%{transform:translateY(-16%) scale(1.3)}74%{transform:none}86%{transform:translateY(-5%) scale(1.08)}100%{transform:none}}
 /* QUAN HỆ CỦA LÃNG KHÁCH: giúp đỡ, thân hơn, đồng minh, thù địch. Cả bàn cùng thấy, không chặn chạm */
@@ -955,3 +955,9 @@ body.slto #dock{flex-direction:row-reverse;align-items:flex-end;gap:calc(14px*va
 @media(max-height:480px) and (max-width:760px) and (orientation:landscape){#slto .td{gap:0}#slto .td b{font-size:10px;letter-spacing:-.3px}#slto .td img{width:15px;height:15px}}
 body.slto #vs,body.slto #tc .o{left:var(--gi,50%)}body.slto #tc .o{--u:min(calc(var(--v)*.38),15vw)}
 @media(min-height:481px) and (max-aspect-ratio:3/2){#slto.on{--o:calc(54px*var(--k))}#slto .td b{font-size:calc(13.5px*var(--k))}}
+/* chọn lá nào trước ngay trên bảng Sắc lệnh: lá làm được có viền vàng sáng, lá chưa làm được mờ đi */
+body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
+#slto .lsw b.sang .lsl .si{box-shadow:0 0 0 calc(2.5px*var(--k)) #fff,0 0 0 calc(6px*var(--k)) #f07a1c!important}#slto .lsw:has(.sang) b:not(.sang):not(.dn) .lsl{opacity:.5}#slto .lsw b.sang:active .lsl{transform:scale(.92)}
+/* câu hỏi giữa lượt Chim nằm sát mép dưới, không phủ mờ bản đồ */
+#askBox.ben{background:none;pointer-events:none;align-items:flex-end;padding-bottom:8px}#askBox.ben .abx{pointer-events:auto}@media(max-height:480px) and (orientation:landscape){#askBox.ben{padding-bottom:6px}#askBox.ben .abx{padding:7px 12px 8px;border-radius:18px}#askBox.ben .abm{margin-bottom:5px;font-size:14px;line-height:1.2}#askBox.ben .abm .hi{width:26px;height:26px}#askBox.ben .abx button.la{--w:70px;padding:3px}#askBox.ben .abx>div:last-child{gap:7px 8px;padding-bottom:3px}#askBox.ben .abx button.tl{min-height:38px;padding:3px 10px;font-size:14px}}
+#chooseBox.gan{display:block;background:none;padding:0}#chooseBox.gan .abx{position:absolute;padding:8px 10px 9px;border-radius:16px}#chooseBox.gan .abm{margin-bottom:6px;font-size:14px}#chooseBox.gan .luoi{grid-auto-columns:minmax(0,1fr);gap:8px;padding:0 0 4px}#chooseBox.gan .luoi button{min-height:0;padding:5px 10px;border-radius:12px}#chooseBox.gan .luoi .bi,#chooseBox.gan .luoi .bi img{width:46px;height:38px}#chooseBox.gan button.huy{margin-top:6px;min-height:30px;padding:0 16px;font-size:13px}

@@ -153,27 +153,23 @@ def keep(e,xoay=None):   # Pháo đài: tường thành, bốn tháp, cổng ch�
             for z in (.45,1.25): box(sat(),(-k*.36,-.08,z),(.7,.05,.12),bev=.02,par=c)
     buom(e,(-1.98,-Y-.36,1.62),.7,1.0,CAM); buom(e,(1.98,-Y-.36,1.62),.7,1.0,CAM)
 # ---------- PHE CHIM
-def roost(e):   # Tổ chim: cổ thụ già rễ lớn, sàn gỗ quanh thân, tổ cành cây to, cờ và băng vải xanh
-    v=go('#80593a','z',1.6); D=.45
+def roost(e):   # Tổ chim: thân cây cao đỡ sàn viền xanh, tổ to ít cành nhưng cành dày, ba quả trứng lớn; ít chi tiết vụn để thu nhỏ vẫn rõ
+    v=go('#a8713f','z',1.3); D=.35; Z=4.35; O=.1
     nen_da(e,tam='#7f8a48')
-    P=[(-.2,D,0),(-.1,D,1.0),(.06,D,1.8),(.02,D,2.6)]; ong(v,P,[1.28,.92,.80,1.05],16,e,.14)
-    for i in range(8): a=i/8*6.28+.2; q=1.0 if math.sin(a)>-.3 else 1.25; ong(v,[(math.cos(a)*.6-.15,math.sin(a)*.6+D,1.0),(math.cos(a)*1.2*q-.15,math.sin(a)*1.05*q+D,.34),(math.cos(a)*1.95-.1,math.sin(a)*1.55*q+D-.1,.02)],[.42,.32,.08],8,e)
-    ball(den(),(-.02,-.42,1.35),.34,(1,.35,1.35),e)
-    for a,l,z in ((.5,1.95,4.0),(2.62,1.95,4.0)): ong(v,[(0,D,1.9),(math.cos(a)*l*.6,D+math.sin(a)*l*.6,2.9),(math.cos(a)*l*.95,D+math.sin(a)*l*.9,z)],[.44,.3,.1],8,e)
-    Z=2.7; O=.1
-    for i in range(8): x=-1.54+i*.44; L=2*math.sqrt(max(.2,1.75**2-x*x)); box(go(GO3 if i%2 else GO1,'y'),(x,O,Z),(.42,L,.16),par=e)
-    for i in range(20): a=i/20*6.283; q=1.73; box(vai(LAM),(math.cos(a)*q,O+math.sin(a)*q,Z-.06),(.12,.56,.42),(0,0,a),.03,e)
-    for a in (-2.3,-.85): cyl(go(GO2),(math.cos(a)*1.1,O+math.sin(a)*1.1,Z-.72),.09,.09,1.3,(math.sin(a)*.6,-math.cos(a)*.6,0),par=e,n=8,bev=0)
-    cyl(go('#6b4726','x'),(0,O,Z+.24),1.05,1.3,.42,par=e,n=24)
-    for i in range(230):
-        a=random.random()*6.283; u=random.random(); z=Z+.16+u*.85; q=1.05+u*.40+random.uniform(-.1,.1); L=random.uniform(.6,1.15); h=random.choice(['#b98b55','#9b6d3e','#d0a96c','#7d5632'])
-        cyl(go(h),(math.cos(a)*q,O+math.sin(a)*q,z),.055,.035,L,(math.pi/2+random.uniform(-.3,.3),0,a+random.uniform(-.32,.32)),par=e,n=6,bev=0)
-    cyl(go('#8a6336','x'),(0,O,Z+.52),1.02,1.08,.1,par=e,n=24)
-    for x,y in ((-.38,-.10),(.3,-.18),(.0,.42)): ball(mat('#efe9d6',.8),(x,O+y,Z+.78),.35,(.84,.84,1.15),e)
-    # tán lá thưa phía sau, dây cờ xanh
-    for i in range(9):
-        t=(i+.5)/9; x=-1.7+3.4*t; y=1.3; z=4.05-math.sin(t*math.pi)*.45; luoi(vai(LAM if i%2==0 else '#f1ead6'),[(x-.17,y,z),(x+.17,y,z),(x,y-.06,z-.5)],[(0,2,1)],e)
-    co(e,(1.5,1.1,2.6),2.9,1.5,LAM,cao=1.0); buom(e,(-.78,-1.62,Z-.1),.72,1.35,LAM); buom(e,(.78,-1.62,Z-.1),.72,1.35,LAM)
+    ong(v,[(-.12,D,0),(-.06,D,1.2),(.04,D,2.6),(.0,D,Z)],[1.18,.80,.74,1.15],16,e,.10)
+    for i in range(6): a=i/6*6.28+.35; ong(v,[(math.cos(a)*.5-.1,math.sin(a)*.5+D,1.0),(math.cos(a)*1.1-.1,math.sin(a)*.95+D,.36),(math.cos(a)*1.72-.05,math.sin(a)*1.35+D-.1,.05)],[.42,.34,.12],10,e)
+    cyl(go(GO3),(-.02,-.40,1.5),.50,.50,.2,(math.pi/2,0,0),par=e,n=20); ball(den(),(-.02,-.47,1.5),.38,(1,.3,1),e)
+    for a in (-2.45,-.69,.75,2.4): ong(v,[(0,D,Z-1.5),(math.cos(a)*.95,O+math.sin(a)*.95,Z-.75),(math.cos(a)*1.5,O+math.sin(a)*1.5,Z-.2)],[.26,.22,.18],8,e)
+    cyl(vai(LAM),(0,O,Z-.18),1.80,1.98,.80,par=e,n=40,bev=.08); cyl(vang(),(0,O,Z+.25),2.0,2.0,.12,par=e,n=40,bev=.03)
+    cyl(vai('#2559b8'),(0,O,Z+.30),1.86,1.86,.12,par=e,n=40)
+    cyl(go('#4a2f1a','x'),(0,O,Z+.42),1.1,1.3,.35,par=e,n=24)
+    for h in range(4):
+        n=15; q=1.22+h*.10
+        for i in range(n):
+            a=(i+h*.5)/n*6.283+random.uniform(-.06,.06); c=('#c99a5b','#e2bd7f','#b07c42')[(i+h)%3]
+            cyl(go(c),(math.cos(a)*q,O+math.sin(a)*q,Z+.48+h*.22),.15,.11,random.uniform(.95,1.2),(math.pi/2+random.uniform(-.14,.14),0,a+random.uniform(-.22,.22)),par=e,n=7,bev=.02)
+    for x,y in ((-.50,-.16),(.48,-.20),(.02,.46)): ball(mat('#fbf6ea',.7),(x,O+y,Z+1.0),.47,(.86,.86,1.12),e)
+    co(e,(1.72,1.0,Z),2.6,1.75,LAM,cao=1.15); buom(e,(-1.05,-1.76,Z-.45),.85,1.75,LAM); buom(e,(1.05,-1.76,Z-.45),.85,1.75,LAM)
 # ---------- LIÊN MINH RỪNG
 def hut(e,su):   # Căn cứ: lều vải xanh lá, hàng rào cọc nhọn, bảng gỗ ghi loài, bếp lửa
     nen_da(e)
