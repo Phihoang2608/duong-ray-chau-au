@@ -24,7 +24,9 @@ const GB=(()=>{
     let k=Math.floor(Math.random()*sum(S.bag)); for(let c=0;c<5;c++){ if(k<S.bag[c]){ S.bag[c]--; return c; } k-=S.bag[c]; } return -1; }
   function startRound(S,t){ S.round++; S.tray=[]; S.mid=[0,0,0,0,0]; S.seal=true;
     for(let i=0;i<TRAYS(S.N);i++){ const a=[]; for(let j=0;j<4;j++){ const c=draw(S); if(c>=0) a.push(c); } S.tray.push(a.sort()); }
-    S.start=S.next; S.turn=S.start; S.step='pick'; S.row=-1; S.turnAt=t;
+    S.start=S.next; S.turn=S.start; S.step='pick'; S.row=-1; S.turnAt=t; S.P.forEach(p=>{ p.last=null; });
+    /* cả 100 viên đều đang nằm trên các bàn thì không còn gì để chọn: tính điểm luôn, không để ván đứng */
+    if(empty(S)) return finish(S,t);
     log(S,'Vòng '+S.round+': '+nm(S,S.start)+' đi trước.'); ev(S,{t:'round',seat:S.start}); }
 
   /* loại gạch c có đặt được vào hàng r của người chơi p không */
@@ -58,6 +60,7 @@ const GB=(()=>{
     else { S.tray[s].forEach(x=>{ if(x!==c) S.mid[x]++; }); S.tray[s]=[]; }
     let put=0; if(r>=0){ const l=p.line[r]; put=Math.min(n,r+1-l.n); l.c=c; l.n+=put; }
     const broken=n-put; for(let i=0;i<broken;i++){ if(p.fl.length<7) p.fl.push(c); else S.lid[c]++; }
+    p.last={c,k:n,r,b:broken};      /* nước vừa đi, để người khác nhìn thấy ngay trên bàn của người này */
     log(S,nm(S,seat)+' lấy '+n+' gạch '+C[c].n+(r>=0?' vào hàng '+(r+1):'')+(broken?', vỡ '+broken:'')+(seal?', nhận Ấn Thợ Cả':'')+'.');
     ev(S,{t:'take',seat,s,c,r,k:n,put,broken,seal});
     if(empty(S)){ S.step='tile'; S.row=-1; S.at=t+1300; } else S.turn=(S.turn+1)%S.N;
