@@ -953,3 +953,4 @@ body.slto #hand .cd.keo{touch-action:none;cursor:grab}body.slto #hand .cd.chon .
 body.slto #dock{flex-direction:row-reverse;align-items:flex-end;gap:calc(14px*var(--k))}
 @media(max-height:480px) and (orientation:landscape){body.slto #hand:not(.pk){left:calc(50% - 44px)}}
 @media(max-height:480px) and (max-width:760px) and (orientation:landscape){#slto .td{gap:0}#slto .td b{font-size:10px;letter-spacing:-.3px}#slto .td img{width:15px;height:15px}}
+body.slto #vs,body.slto #tc .o{left:var(--gi,50%)}body.slto #tc .o{--u:min(calc(var(--v)*.38),15vw)}

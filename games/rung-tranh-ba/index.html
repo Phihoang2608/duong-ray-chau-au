@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=55">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=56">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1864,7 +1864,7 @@ function passTurn(){
 function after(){
   S.mode = null; S.sel = null;                                       // xong một việc thì bỏ chọn khu: việc sau người chơi tự chọn khu lại từ đầu
   for (const f of S.order) if (S.vp[f] >= S.win) return finish(f, `Đạt ${S.win} điểm.`);
-  if (S.turn === 'bird' && S.cur && S.actions <= 0){ S.decree[S.cur.col][S.cur.i].done = true; try { sfxR('sac_lenh_xong'); } catch (_){} S.cur = null; if (!S.ai.bird) setTimeout(decreeAdvance, 300); }
+  if (S.turn === 'bird' && S.cur && S.actions <= 0){ S.decree[S.cur.col][S.cur.i].done = true; try { sfxR('sac_lenh_xong'); } catch (_){} S.cur = null; if (!S.ai.bird){ if (demTu1()) vq(decreeAdvance, 0, 0); else setTimeout(decreeAdvance, 300); } }          // diễn xong việc này mới tới lệnh sau, để không lộ kết quả trận trước lúc đánh xong
   refresh();
 }
 function finish(w, why){
@@ -2526,7 +2526,7 @@ const NHAY = {L: [], hen: [], xoa(){ NHAY.hen.forEach(clearTimeout); NHAY.hen = 
     const cac = NHAY.L.slice(); NHAY.hen.push(setTimeout(() => cac.forEach(NHAY.bay), giamDong ? 900 : 820));
   },
   bay(x){ const o = document.querySelector(`#chip_${x.f} .gt b`), r = o && o.getBoundingClientRect(), a = x.d.getBoundingClientRect(); x.bay = 1; if (r && r.width && !giamDong){ x.d.style.transition = 'transform .46s cubic-bezier(.5,-.1,.7,1),opacity .46s'; x.d.style.transform = `translate(${r.left + r.width / 2 - a.left - a.width / 2}px,${r.top + r.height / 2 - a.top - a.height / 2}px) translate(-50%,-50%) scale(.42)`; } else x.d.style.opacity = 0;
-    NHAY.hen.push(setTimeout(() => { x.d.remove(); const i = NHAY.L.indexOf(x); if (i >= 0) NHAY.L.splice(i, 1); CHOD[x.f] = Math.max(0, CHOD[x.f] - x.n); sfx('diem_ve'); const b = document.querySelector(`#chip_${x.f} .gt b`); if (b && !S.dom[x.f]){ b.textContent = S.vp[x.f] - CHOD[x.f]; b.classList.remove('cong'); void b.offsetWidth; b.classList.add('cong'); } }, 470)); },
+    NHAY.hen.push(setTimeout(() => { x.d.remove(); const i = NHAY.L.indexOf(x); if (i >= 0) NHAY.L.splice(i, 1); CHOD[x.f] = Math.max(0, CHOD[x.f] - x.n); sfx('diem_ve'); const b = document.querySelector(`#chip_${x.f} .gt b`); if (b && !S.dom[x.f]){ b.textContent = Math.max(0, S.vp[x.f] - CHOD[x.f]); b.classList.remove('cong'); void b.offsetWidth; b.classList.add('cong'); } }, 470)); },
   buoc(dt){ NHAY.L.forEach(x => { if (x.bay) return; x.t += dt; let l = innerWidth / 2, t = innerHeight * .3; if (x.cid >= 0){ _fv.set((x.o || CL[x.cid]).x, GY + 2 + Math.min(1, x.t / .8) * 2.4, (x.o || CL[x.cid]).z).project(camera); l = (_fv.x + 1) / 2 * innerWidth; t = (1 - _fv.y) / 2 * innerHeight; } const w = x.d.offsetWidth; x.d.style.left = Math.max(w, Math.min(innerWidth - w, l + x.lech * w * 1.15)) + 'px'; x.d.style.top = Math.max(w * .6, Math.min(innerHeight - w * .6, t)) + 'px'; }); }};
 function nhay(L, them){ L = L.filter(x => x[1] > 0); if (!L.length || GIO.tua || (REPLAY && !NET.on)) return; L.forEach(([f, n]) => { CHOD[f] += n; }); vq(() => { if (GIO.tua || S.over){ L.forEach(([f, n]) => { CHOD[f] = Math.max(0, CHOD[f] - n); }); return; } NHAY.mo(L, them); }, 1000, 0); }
 const diemDoi = (v0, cid) => S.order.map(f => [f, S.vp[f] - v0[f], cid]);
@@ -3788,7 +3788,7 @@ function refresh(){
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
   FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.className = 'nc nc-' + f + (S.turn === f && !S.over ? ' turn' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
     const nB = S.hand[f] ? S.hand[f].length : 0, diem = S.dom[f] ? 'đang chơi lá Thống trị' : S.vp[f] + ' điểm';
-    datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${avF(f)}" alt=""><span class="gt"><b>${S.dom[f] ? `<img src="${DKG.dominance}" alt="Thống trị">` : S.vp[f] - (S.over ? 0 : CHOD[f])}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span>${f === 'vag' ? '' : `<span class="qc" title="Còn ${S.sup[f].w} quân trong kho${f === 'cat' ? `, có ${S.res.cat} gỗ` : ''}"><i><img src="do-choi/mu-${f}.webp" alt="Quân còn">${S.sup[f].w}</i>${f === 'cat' ? `<i><img src="${DASH.wood}" alt="Gỗ">${S.res.cat}</i>` : ''}</span>`}</button>`); });
+    datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${avF(f)}" alt=""><span class="gt"><b>${S.dom[f] ? `<img src="${DKG.dominance}" alt="Thống trị">` : Math.max(0, S.vp[f] - (S.over ? 0 : CHOD[f]))}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span>${f === 'vag' ? '' : `<span class="qc" title="Còn ${S.sup[f].w} quân trong kho${f === 'cat' ? `, có ${S.res.cat} gỗ` : ''}"><i><img src="do-choi/mu-${f}.webp" alt="Quân còn">${S.sup[f].w}</i>${f === 'cat' ? `<i><img src="${DASH.wood}" alt="Gỗ">${S.res.cat}</i>` : ''}</span>`}</button>`); });
   { const el = document.getElementById('lenh'), f = S.turn, on = !S.over && !!BANGNHO[f] && !(f === 'bird' && sltoMo()); el.style.display = on ? '' : 'none';               // bảng nhỏ của phe đang tới lượt: ai cũng thấy
     if (on){ if (el.dataset.f !== f){ el.dataset.f = f; el.className = 'p-' + f; el.setAttribute('aria-label', f === 'bird' ? 'Sắc lệnh của Chim' : 'Tình hình của ' + FAC[f].name); if (DONG && el.animate) el.animate([{opacity: .2, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)'}); } datHTML(el, `<span class="tl">${f === 'bird' ? 'Sắc lệnh' : FAC[f].short}</span>` + BANGNHO[f]()); } }
   
@@ -4412,10 +4412,12 @@ function sltoVe(){
   const mo = sltoMo(), B = document.body.classList; SLTO.mo = mo; B.toggle('slto', mo); if (!mo){ if (SLTO.el) SLTO.el.className = ''; sltoBo(); } let r = 0;
   if (mo){ let o = SLTO.el; if (!o){ o = SLTO.el = document.createElement('div'); o.id = 'slto'; document.body.append(o); o.addEventListener('click', e => { if (e.target.closest('.tl')){ TINH = 'bird'; TRANG = 'bang'; taiSan(); refresh(); return; } const t = e.target.closest('[data-c]'); if (!t || !sltoKeo()) return; if (SLTO.i >= 0) sltoTha(SLTO.i, +t.dataset.c); else if (S.addN < 2) rungNhe(document.getElementById('hand')); }); }
     if (SLTO.i >= 0 && !sltoDc(SLTO.i)) SLTO.i = -1; const them = sltoKeo() && S.hand.bird.some((c, i) => canAddDecree(i));
-    datHTML(o, `<button type="button" class="tl" title="Xem bảng Chim">Sắc lệnh</button><div class="cs">${COLS.map((c, k) => { const L = S.decree[c], n = L.length + (them ? 1 : 0), cot = n <= 3 ? 1 : n <= 8 ? 2 : 3; return `<div class="co${S.cur && S.cur.col === c ? ' cu' : ''}" data-c="${k}" title="${COLB[c]}"><span class="td"><img src="${DKL[c]}" alt=""><b>${{recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'}[c]}</b></span><span class="lo"><span class="lsw" style="--c:${cot};--h:${Math.max(cot === 1 ? 3 : 4, Math.ceil(n / cot))}">${L.map(cd => `<b class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}${them ? '<u></u>' : ''}</span></span></div>`; }).join('')}</div>`);
+    if (!o.firstChild) o.innerHTML = `<button type="button" class="tl" title="Xem bảng Chim">Sắc lệnh</button><div class="cs">${COLS.map((c, k) => `<div class="co" data-c="${k}" title="${COLB[c]}"><span class="td"><img src="${DKL[c]}" alt=""><b>${{recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'}[c]}</b></span><span class="lo"></span></div>`).join('')}</div>`;
+    COLS.forEach((c, k) => { const L = S.decree[c], n = L.length + (them ? 1 : 0), cot = n <= 3 ? 1 : n <= 8 ? 2 : 3, e = o.querySelector(`[data-c="${k}"]`), cu = !!S.cur && S.cur.col === c; e.classList.toggle('cu', cu);          // ô nào đổi mới vẽ lại ô đó, hình không nháy
+      datHTML(e.lastElementChild, `<span class="lsw" style="--c:${cot};--h:${Math.max(cot === 1 ? 3 : 4, Math.ceil(n / cot))}">${L.map((cd, i) => `<b class="${cd.done ? 'dn' : ''}${cu && S.cur.i === i ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}${them ? '<u></u>' : ''}</span>`); });
     o.className = 'on' + (them ? ' them' : '') + (SLTO.i >= 0 || SLTO.keo && SLTO.keo.g ? ' cho' : ''); r = innerWidth - o.offsetLeft + 8; if (r > innerWidth * .6) r = 0; }
   document.querySelectorAll('#hand .cd').forEach((t, i) => { t.classList.toggle('keo', mo && sltoDc(i)); t.classList.toggle('chon', mo && i === SLTO.i); });
-  if (r !== SLTO.r){ SLTO.r = r; fitCam(); }
+  if (r !== SLTO.r){ SLTO.r = r; const t = document.getElementById('chip_bird').getBoundingClientRect().right; if (r) document.body.style.setProperty('--gi', Math.round((innerWidth - r + t + 8) / 2) + 'px'); fitCam(); }
 }
 function sltoTha(i, k){ SLTO.i = -1; if (!sltoDc(i) || !COLS[k]) return sltoVe(); if (netGate(['sl', i * 4 + k])) return; doAddDecree(i, COLS[k]); }
 function sltoBo(){ const k = SLTO.keo; SLTO.keo = null; SLTO.i = -1; if (k && k.g) k.g.remove(); document.querySelectorAll('#hand .cd.dang').forEach(t => t.classList.remove('dang')); }
