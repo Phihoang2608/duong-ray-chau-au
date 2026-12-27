@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=58">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=59">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1474,8 +1474,8 @@ function ask(msg, opts, f){
   if (ASKQ.g !== S.gid){ ASKQ.length = 0; ASKQ.g = S.gid; }
   S.pend = true; S.askF = f || null; const cua = f || S.turn; HOI = {opts, f: cua, g: S.gid};
   box.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div>${opts.map((o, i) => nutHoi(o, `data-ask="${i}"`)).join('')}</div></div>`;
-  box.className = 'on p-' + cua + (opts.some(o => o[2] && (o[2].khu !== undefined || o[2].rung !== undefined)) ? ' bd' : '') + (NET.on && NET.fac !== cua ? ' an' : '');          // người khác không thấy câu hỏi: trong đó có thể có bài kín
-  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'bd'); S.pend = S.choHoi > 0; S.askBuild = false; o[1](); if (ASKQ.length && ASKQ.g === S.gid && !box.classList.contains('on')) ask(...ASKQ.shift()); refresh(); };
+  box.className = 'on p-' + cua + (opts.some(o => o[2] && o[2].sl) ? ' bd sl' : opts.some(o => o[2] && (o[2].khu !== undefined || o[2].rung !== undefined)) ? ' bd' : S.turn === 'bird' && f === 'bird' && S.phase === 'day' ? ' ben' : '') + (NET.on && NET.fac !== cua ? ' an' : '');          // người khác không thấy câu hỏi: trong đó có thể có bài kín
+  box.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (netGate(['q', t.dataset.ask])) return; const o = opts[+t.dataset.ask]; box.classList.remove('on', 'bd', 'sl', 'ben'); S.pend = S.choHoi > 0; S.askBuild = false; o[1](); if (ASKQ.length && ASKQ.g === S.gid && !box.classList.contains('on')) ask(...ASKQ.shift()); refresh(); };
   refresh();
 }
 /* câu hỏi chờ diễn xong cảnh đi hoặc đánh rồi mới hiện; trong lúc chờ không ai làm việc khác được */
@@ -1906,6 +1906,11 @@ function decreeCanDo(col, suit){
   if (col === 'attack') return ids.some(i => S.cl[i].w.bird > 0 && FOES(f).some(e => here(i, e)));
   if (col === 'build') return S.sup.bird.roost > 0 && ids.some(i => ruler(i) === 'bird' && !S.cl[i].keep && S.cl[i].slots.includes(null) && count(i, 'bird', 'roost') === 0);
 }
+/* các khu làm được lá này */
+function khuLenh(col, suit){
+  return CL.map((_, i) => i).filter(i => (suit === 'bird' || CL[i].suit === suit) && (col === 'recruit' ? S.sup.bird.w > 0 && canRecruitAt(i, 'bird') : col === 'move' ? S.cl[i].w.bird > 0 && ADJ[i].some(b => ruler(i) === 'bird' || ruler(b) === 'bird')
+    : col === 'attack' ? S.cl[i].w.bird > 0 && FOES('bird').some(e => here(i, e)) : S.sup.bird.roost > 0 && ruler(i) === 'bird' && !S.cl[i].keep && S.cl[i].slots.includes(null) && count(i, 'bird', 'roost') === 0));
+}
 /* vì sao lá này không làm được: nói đúng điều kiện còn thiếu, để người chơi biết sao lại Hỗn loạn */
 function viSaoVuong(col, suit){
   const o = suit === 'bird' ? 'khu nào' : 'khu ' + SUITVN[suit] + ' nào', ids = CL.map((_, i) => i).filter(i => suit === 'bird' || CL[i].suit === suit), quan = ids.filter(i => S.cl[i].w.bird > 0);
@@ -1923,7 +1928,7 @@ function decreeAdvance(){
   if (nx && luatMoi()){                                       // trong một cột thì lá nào làm trước cũng được; chỉ Hỗn loạn khi không lá nào trong cột làm được
     const L = decreeList().filter(x => !x.done && x.col === nx.col && decreeCanDo(x.col, x.suit)), K = L.filter((x, i) => L.findIndex(y => y.suit === x.suit) === i).sort((a, b) => (a.suit === 'bird') - (b.suit === 'bird'));
     if (K.length) nx = K[0];
-    if (K.length > 1 && !S.ai.bird){ ask(`${HI(DKL[nx.col])} Lá nào trước?`, K.map(x => oLoai(x.suit, () => batLa(x))), 'bird'); return; }
+    if (K.length > 1 && !S.ai.bird){ ask(`${HI(DKL[nx.col])} Lá nào trước?`, K.map(x => { const o = oLoai(x.suit, () => batLa(x)); o[2].sl = {col: x.col, suit: x.suit}; return o; }), 'bird'); return; }      // không mở hộp giữa màn hình: chọn ngay trên bảng Sắc lệnh hoặc chạm khu sáng trên bản đồ
   }
   batLa(nx);
 }
@@ -2519,13 +2524,15 @@ let zT = null;
 function zBay(v){ if (GIO.tua || giamDong) return; if (!zT) zT = cvTex(64, (c, S) => { c.font = '900 50px "Baloo 2", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeStyle = '#3d5a80'; c.strokeText('Z', 32, 34); c.fillStyle = '#fff'; c.fillText('Z', 32, 34); }); const m = new THREE.Sprite(new THREE.SpriteMaterial({map: zT, transparent: true, depthWrite: false, depthTest: false, toneMapped: false})); m.scale.setScalar(1.3); m.renderOrder = 9; m.position.set(v.position.x + .9, GY + 4, v.position.z); scene.add(m); popIn(m); tweenTo(m, new THREE.Vector3(v.position.x + 2, GY + 6, v.position.z), 1, 0, () => shrinkOut(m, () => scene.remove(m))); }
 /* ---------- ĐIỂM NHẢY LÊN: hình tròn màu phe ghi +1, +2 bật lên ngay tại khu ăn điểm, khu đó sáng lên, rồi hình tròn bay về ô điểm và số mới cộng ---------- */
 const CHOD = {cat: 0, bird: 0, wood: 0, vag: 0}, vangL = [];
+const TOKCO = 3.3;      // bề ngang token cảm thông trên bàn
 const NHAY = {L: [], hen: [], xoa(){ NHAY.hen.forEach(clearTimeout); NHAY.hen = []; NHAY.L.forEach(x => x.d.remove()); NHAY.L = []; FACS.forEach(f => { CHOD[f] = 0; }); },
   mo(L, them){
-    const co = {}, lan = {}; L.forEach(([f, n, cid]) => { const d = document.createElement('div'); d.className = 'nhayd'; d.style.setProperty('--c', MAU[f]); d.innerHTML = `<b>+${n}</b>`; document.body.appendChild(d); const c = cid >= 0 ? cid : -1, k = lan[c] = (lan[c] || 0) + 1, x = {d, cid: c, f, n, lech: 0, k, t: 0, o: CHAYO[c]}; NHAY.L.push(x); if (c >= 0 && !co[c]){ co[c] = 1; khuSang(c, f); } });
+    const co = {}, lan = {}; document.documentElement.style.setProperty('--dn', NHAY.co() + 'px'); L.forEach(([f, n, cid]) => { const d = document.createElement('div'); d.className = 'nhayd'; d.style.setProperty('--c', MAU[f]); d.innerHTML = `<b>+${n}</b>`; document.body.appendChild(d); const c = cid >= 0 ? cid : -1, k = lan[c] = (lan[c] || 0) + 1, x = {d, cid: c, f, n, lech: 0, k, t: 0, o: CHAYO[c]}; NHAY.L.push(x); if (c >= 0 && !co[c]){ co[c] = 1; khuSang(c, f); } });
     NHAY.L.forEach(x => { x.lech = (x.k - ((lan[x.cid] || 1) + 1) / 2); }); L.forEach(x => { delete CHAYO[x[2]]; }); (them || []).forEach(c => { if (!co[c]){ co[c] = 1; khuSang(c, L[0][0]); } }); sfx('cong_diem'); NHAY.buoc(0);
     const cac = NHAY.L.slice(); NHAY.hen.push(setTimeout(() => cac.forEach(NHAY.bay), giamDong ? 900 : 820));
   },
-  bay(x){ const o = document.querySelector(`#chip_${x.f} .gt b`), r = o && o.getBoundingClientRect(), a = x.d.getBoundingClientRect(); x.bay = 1; if (r && r.width && !giamDong){ x.d.style.transition = 'transform .46s cubic-bezier(.5,-.1,.7,1),opacity .46s'; x.d.style.transform = `translate(${r.left + r.width / 2 - a.left - a.width / 2}px,${r.top + r.height / 2 - a.top - a.height / 2}px) translate(-50%,-50%) scale(.42)`; } else x.d.style.opacity = 0;
+  co(){ const c = CL[5], x = d => (_fv.set(c.x + d, GY, c.z).project(camera).x + 1) / 2 * innerWidth; return Math.round(Math.max(11.5, Math.min(24, Math.abs(x(TOKCO / 2) - x(-TOKCO / 2)) * .86)) * 10) / 10; },      // tính cả viền vẫn nhỏ hơn token cảm thông trên bản đồ
+  bay(x){ const o = document.querySelector(`#chip_${x.f} .gt b`), r = o && o.getBoundingClientRect(), a = x.d.getBoundingClientRect(); x.bay = 1; if (r && r.width && !giamDong){ x.d.style.transition = 'transform .46s cubic-bezier(.5,-.1,.7,1),opacity .46s'; x.d.style.transform = `translate(${r.left + r.width / 2 - a.left - a.width / 2}px,${r.top + r.height / 2 - a.top - a.height / 2}px) translate(-50%,-50%) scale(.85)`; } else x.d.style.opacity = 0;
     NHAY.hen.push(setTimeout(() => { x.d.remove(); const i = NHAY.L.indexOf(x); if (i >= 0) NHAY.L.splice(i, 1); CHOD[x.f] = Math.max(0, CHOD[x.f] - x.n); sfx('diem_ve'); const b = document.querySelector(`#chip_${x.f} .gt b`); if (b && !S.dom[x.f]){ b.textContent = Math.max(0, S.vp[x.f] - CHOD[x.f]); b.classList.remove('cong'); void b.offsetWidth; b.classList.add('cong'); } }, 470)); },
   buoc(dt){ NHAY.L.forEach(x => { if (x.bay) return; x.t += dt; let l = innerWidth / 2, t = innerHeight * .3; if (x.cid >= 0){ _fv.set((x.o || CL[x.cid]).x, GY + 2 + Math.min(1, x.t / .8) * 2.4, (x.o || CL[x.cid]).z).project(camera); l = (_fv.x + 1) / 2 * innerWidth; t = (1 - _fv.y) / 2 * innerHeight; } const w = x.d.offsetWidth; x.d.style.left = Math.max(w, Math.min(innerWidth - w, l + x.lech * w * 1.15)) + 'px'; x.d.style.top = Math.max(w * .6, Math.min(innerHeight - w * .6, t)) + 'px'; }); }};
 function nhay(L, them){ L = L.filter(x => x[1] > 0); if (!L.length || GIO.tua || (REPLAY && !NET.on)) return; L.forEach(([f, n]) => { CHOD[f] += n; }); vq(() => { if (GIO.tua || S.over){ L.forEach(([f, n]) => { CHOD[f] = Math.max(0, CHOD[f] - n); }); return; } NHAY.mo(L, them); }, 1000, 0); }
@@ -3374,11 +3381,19 @@ const sangLen = (m, f) => { m.visible = true; m.material.map = CHONT[f]; m.mater
 /* câu hỏi trả lời bằng cách chạm lên bản đồ: khu hoặc khu rừng nào chọn được thì sáng lên */
 const hoiCua = f => !S.ai[f] && (!NET.on || NET.fac === f);
 function hoiBD(){ const b = document.getElementById('askBox'); return HOI && HOI.g === S.gid && b.classList.contains('on') && b.classList.contains('bd') ? HOI : null; }
+/* Sắc lệnh có mấy lá làm được: hỏi lá nào trước ngay trên bảng Sắc lệnh và trên bản đồ */
+const slHoi = () => { const H = hoiBD(); return H && document.getElementById('askBox').classList.contains('sl') ? H : null; };
+function khuGan(px, py){ const W = innerWidth, hh = innerHeight, v = new THREE.Vector3(), az = viewAz(); let k = -1, g = 1.3; CL.forEach((q, i) => { v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * q.R, GY, q.z - Math.sin(az) * q.R).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < g){ g = d; k = i; } }); return k; }
+/* chạm một khu: lấy lá đúng loài của khu đó (không có thì lá chim) rồi làm luôn tại khu ấy */
+function chamSL(H, px, py){
+  const k = khuGan(px, py), ok = su => H.opts.findIndex(o => o[2].sl.suit === su && khuLenh(o[2].sl.col, su).includes(k)); if (k < 0) return void toast('Chạm vào chỗ đang sáng');
+  let i = ok(CL[k].suit); if (i < 0) i = ok('bird'); if (i < 0) return void toast('Khu này không làm được lệnh này'); document.querySelector(`#askBox [data-ask="${i}"]`).click(); if (S.cur && !S.pend) tapClearing(k);
+}
 function chamHoi(px, py){
-  const H = hoiBD(); if (!H || !hoiCua(H.f)) return; const W = innerWidth, hh = innerHeight, v = new THREE.Vector3(), az = viewAz(); let best = -1, bd = 1.3;
+  const H = hoiBD(); if (!H || !hoiCua(H.f)) return; if (slHoi()) return chamSL(H, px, py); const W = innerWidth, hh = innerHeight, v = new THREE.Vector3(), az = viewAz(); let best = -1, bd = 1.3;
   H.opts.forEach((o, i) => { const m = o[2] || {}, q = m.khu !== undefined ? CL[m.khu] : m.rung !== undefined ? forestPos(m.rung) : null; if (!q) return; const r = m.khu !== undefined ? q.R : RUNGR;
     v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * r, GY, q.z - Math.sin(az) * r).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < bd){ bd = d; best = i; } });
-  if (best < 0){ let k = -1, g = 1.3; if (H.opts.lyDo) CL.forEach((q, i) => { v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * q.R, GY, q.z - Math.sin(az) * q.R).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < g){ g = d; k = i; } }); toast(k >= 0 && H.opts.lyDo(k) || 'Chạm vào chỗ đang sáng'); } else document.querySelector(`#askBox [data-ask="${best}"]`).click();
+  if (best < 0){ const k = H.opts.lyDo ? khuGan(px, py) : -1; toast(k >= 0 && H.opts.lyDo(k) || 'Chạm vào chỗ đang sáng'); } else document.querySelector(`#askBox [data-ask="${best}"]`).click();
 }
 /* đi từ a sang b có đúng luật không ('' = được) */
 function moveWhy(a, b){
@@ -3392,7 +3407,7 @@ function updDest(){
   destHi.forEach(m => m.visible = false); Object.values(GOP).forEach(m => m.visible = false);
   if (SOI){ CL.forEach((c, i) => { if (SOI.khu.includes(i)){ sangLen(destHi[i], TINH || S.turn); } }); return; }                          // đang chỉ khu từ bảng thông tin
   rungHi.forEach(m => m.visible = false); const H = hoiBD();
-  if (H){ CL.forEach(c => { c.ring.visible = false; c.ring.userData.fill.visible = false; }); if (hoiCua(H.f)) H.opts.forEach(o => { const m = o[2] && (o[2].khu !== undefined ? destHi[o[2].khu] : o[2].rung !== undefined ? rungHi[o[2].rung] : null); if (m) sangLen(m, H.f); }); return; }
+  if (H){ CL.forEach(c => { c.ring.visible = false; c.ring.userData.fill.visible = false; }); if (hoiCua(H.f)) H.opts.forEach(o => { if (o[2] && o[2].sl) return khuLenh(o[2].sl.col, o[2].sl.suit).forEach(i => sangLen(destHi[i], H.f)); const m = o[2] && (o[2].khu !== undefined ? destHi[o[2].khu] : o[2].rung !== undefined ? rungHi[o[2].rung] : null); if (m) sangLen(m, H.f); }); return; }
   let mode = null; try { mode = tgtMode(); } catch (e){}
   if (S.over || S.ai[S.turn] || (NET.on && NET.fac !== S.turn)) return;
   if (S.armed){ CL.forEach((c, i) => { c.ring.visible = false; c.ring.userData.fill.visible = false; if (!tgtOK(S.armed, i)) return; sangLen(destHi[i], S.turn); }); return; }
@@ -4125,8 +4140,14 @@ function tgtOK(k, i){
 }
 function choose(msg, opts, onClose){
   let b = document.getElementById('chooseBox'); if (!b){ b = document.createElement('div'); b.id = 'chooseBox'; document.body.appendChild(b); }
-  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div class="luoi">${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : ''} title="${o[3] || ''}" aria-label="${o[3] || ''}">${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div><button class="huy">Hủy</button></div>`; b.classList.add('on');
+  b.innerHTML = `<div class="abx"><div class="abm">${msg}</div><div class="luoi">${opts.map((o, i) => `<button data-c="${i}"${o[2] ? ' class="off"' : ''} title="${o[3] || ''}" aria-label="${o[3] || ''}">${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div><button class="huy">Hủy</button></div>`; b.className = 'on';
   b.onclick = e => { let t = e.target.closest('button'); const in_ = e.target.closest('.abx'); if (!t && in_) return; if (t && t.classList.contains('huy')) t = null; if (t && opts[+t.dataset.c][2]){ toast(opts[+t.dataset.c][2]); return; } b.classList.remove('on'); if (onClose) onClose(); if (t) opts[+t.dataset.c][1](); };
+}
+/* lượt Chim: hộp chọn con để đánh thu nhỏ, đứng sát khu đang đánh, bản đồ vẫn thấy rõ */
+function chooseGan(cid){
+  const b = document.getElementById('chooseBox'), a = b && b.querySelector('.abx'), c = CL[cid]; if (!a || !c || !b.classList.contains('on')) return; b.classList.add('gan');
+  const v = new THREE.Vector3(), W = innerWidth, H = innerHeight, cho = (dx, dz) => { v.set(c.x + dx, GY, c.z + dz).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, [x, y] = cho(0, 0), ry = Math.abs(cho(0, -c.R)[1] - y) + 8, w = a.offsetWidth, h = a.offsetHeight, phai = SLTO.r ? W - SLTO.r : W;
+  a.style.left = Math.max(8, Math.min(phai - w - 8, x - w / 2)) + 'px'; a.style.top = Math.max(8, y - ry - h >= 8 ? y - ry - h : Math.min(H - h - 8, y + ry + 16)) + 'px';
 }
 { let hen = 0, giu = 0; const N = '#askBox button,#chooseBox button,#dock .vb';
   addEventListener('pointerdown', e => { clearTimeout(hen); giu = 0; const b = e.target.closest && e.target.closest(N); if (b && b.title) hen = setTimeout(() => { giu = 1; toast(b.title); }, 420); }, true);
@@ -4147,6 +4168,7 @@ function doAt(k){
   const L = [...side.querySelectorAll(`button[data-a^="${k}:"]:not([disabled])`)].map(b => b.dataset.a);
   if (L.length < 2){ if (L[0]) sideClick(L[0]); return; }
   choose({attack: 'Đánh phe nào?', aid: 'Giúp phe nào?', strike: 'Bắn phe nào?'}[k], L.map(a => { const x = a.split(':')[1]; return [`<span class="bi"><img src="${avF(x)}"></span>`, () => sideClick(a), '', FAC[x].short]; }));
+  if (S.turn === 'bird') chooseGan(S.sel);
 }
 /* việc này lúc này có làm được ở đâu không */
 function usable(k, needSel){
@@ -4205,7 +4227,7 @@ function dockUpd(){
     dk.addEventListener('pointerdown', () => { nhanT = performance.now(); }, {passive: true}); }
   const f = S.turn, ph = S.phase, human = !S.ai[f] && !S.busy && !S.over && !S.lock && !S.pend;
   dk.style.setProperty('--dc', MAU[f]);
-  { const hop = document.getElementById('askBox').classList.contains('on'), ph = S.pick ? S.pick.f : hop && S.askF ? S.askF : f, B = document.body.classList, k = 'p-' + ph; if (!B.contains(k)){ FACS.forEach(x => B.remove('p-' + x)); B.add(k); } B.toggle('hoibd', !!hoiBD() && hoiCua(HOI.f));
+  { const hop = document.getElementById('askBox').classList.contains('on'), ph = S.pick ? S.pick.f : hop && S.askF ? S.askF : f, B = document.body.classList, k = 'p-' + ph; if (!B.contains(k)){ FACS.forEach(x => B.remove('p-' + x)); B.add(k); } B.toggle('hoibd', !!hoiBD() && hoiCua(HOI.f) && !(slHoi() && sltoMo()));
     if (hoiBD()){ const r = ht.getBoundingClientRect(), a = document.querySelector('#askBox .abx'); if (r.width){ a.style.top = r.top + 'px'; a.style.right = innerWidth - r.right + 'px'; a.style.minWidth = r.width + 'px'; } } }
   if (S.over || document.body.classList.contains('inmenu')){ dk.style.display = ht.style.display = 'none'; return; }
   dk.style.display = ht.style.display = '';
@@ -4241,6 +4263,7 @@ function dockUpd(){
   if (!human && !((S.pick || S.pend) && !S.ai[f] && !S.busy) || NET.on && NET.fac !== f) hint = !S.ai[f] && !(NET.on && NET.fac !== f) ? '' : 'đang đi';
   else if (S.askBuild) hint = 'Xây gì?';
   else if (/^Đánh phe/.test(hd)) hint = 'Đánh ai?';
+  else if (slHoi() && hoiCua('bird')) hint = 'Lá nào trước?';
   else if (S.pick || S.pend) hint = S.pick ? S.pick.prompt : '';
   else if (S.armed) hint = {move: 'Đi từ đâu?', attack: 'Đánh ở đâu?', build: 'Xây ở đâu?', 'build:roost': 'Xây ở đâu?', recruit: 'Tuyển ở đâu?', 'eff:Thu Thuế': 'Thu thuế ở đâu?'}[S.armed] || 'Chọn khu đang sáng';
   else if (S.mode === 'move') hint = 'Đi tới đâu?';
@@ -4410,11 +4433,12 @@ const sltoNut = n => { const c = n <= 1 ? 1 : n <= 4 ? 2 : 3, nho = innerHeight 
 const sltoDc = i => sltoKeo() && canAddDecree(i);
 function sltoVe(){
   const mo = sltoMo(), B = document.body.classList; SLTO.mo = mo; B.toggle('slto', mo); if (!mo){ if (SLTO.el) SLTO.el.className = ''; sltoBo(); } let r = 0;
-  if (mo){ let o = SLTO.el; if (!o){ o = SLTO.el = document.createElement('div'); o.id = 'slto'; document.body.append(o); o.addEventListener('click', e => { if (e.target.closest('.tl')){ TINH = 'bird'; TRANG = 'bang'; taiSan(); refresh(); return; } const t = e.target.closest('[data-c]'); if (!t || !sltoKeo()) return; if (SLTO.i >= 0) sltoTha(SLTO.i, +t.dataset.c); else if (S.addN < 2) rungNhe(document.getElementById('hand')); }); }
+  if (mo){ let o = SLTO.el; if (!o){ o = SLTO.el = document.createElement('div'); o.id = 'slto'; document.body.append(o); o.addEventListener('click', e => { if (e.target.closest('.tl')){ TINH = 'bird'; TRANG = 'bang'; taiSan(); refresh(); return; } const t = e.target.closest('[data-c]'); if (t && slHoi() && hoiCua('bird')){ const L = [...t.querySelectorAll('[data-q]')].map(b => { const r = b.getBoundingClientRect(); return [Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), b.dataset.q]; }).sort((a, b) => a[0] - b[0])[0]; if (L) document.querySelector(`#askBox [data-ask="${L[1]}"]`).click(); return; } if (!t || !sltoKeo()) return; if (SLTO.i >= 0) sltoTha(SLTO.i, +t.dataset.c); else if (S.addN < 2) rungNhe(document.getElementById('hand')); }); }
     if (SLTO.i >= 0 && !sltoDc(SLTO.i)) SLTO.i = -1; const them = sltoKeo() && S.hand.bird.some((c, i) => canAddDecree(i));
     if (!o.firstChild) o.innerHTML = `<button type="button" class="tl" title="Xem bảng Chim">Sắc lệnh</button><div class="cs">${COLS.map((c, k) => `<div class="co" data-c="${k}" title="${COLB[c]}"><span class="td"><img src="${DKL[c]}" alt=""><b>${{recruit: 'Tuyển', move: 'Đi', attack: 'Đánh', build: 'Xây'}[c]}</b></span><span class="lo"></span></div>`).join('')}</div>`;
-    COLS.forEach((c, k) => { const L = S.decree[c], n = L.length + (them ? 1 : 0), cot = n <= 3 ? 1 : n <= 8 ? 2 : 3, e = o.querySelector(`[data-c="${k}"]`), cu = !!S.cur && S.cur.col === c; e.classList.toggle('cu', cu);          // ô nào đổi mới vẽ lại ô đó, hình không nháy
-      datHTML(e.lastElementChild, `<span class="lsw" style="--c:${cot};--h:${Math.max(cot === 1 ? 3 : 4, Math.ceil(n / cot))}">${L.map((cd, i) => `<b class="${cd.done ? 'dn' : ''}${cu && S.cur.i === i ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}${them ? '<u></u>' : ''}</span>`); });
+    const hoi = hoiCua('bird') ? slHoi() : null, cauHoi = (c, cd) => hoi && !cd.done ? hoi.opts.findIndex(o => o[2].sl.col === c && o[2].sl.suit === cd.suit) : -1;
+    COLS.forEach((c, k) => { const L = S.decree[c], n = L.length + (them ? 1 : 0), cot = n <= 3 ? 1 : n <= 8 ? 2 : 3, e = o.querySelector(`[data-c="${k}"]`), cu = !!S.cur && S.cur.col === c; e.classList.toggle('cu', cu || !!hoi && hoi.opts[0][2].sl.col === c);          // ô nào đổi mới vẽ lại ô đó, hình không nháy
+      datHTML(e.lastElementChild, `<span class="lsw" style="--c:${cot};--h:${Math.max(cot === 1 ? 3 : 4, Math.ceil(n / cot))}">${L.map((cd, i) => `<b class="${cd.done ? 'dn' : ''}${cu && S.cur.i === i ? ' cu' : ''}${cauHoi(c, cd) >= 0 ? ' sang' : ''}"${cauHoi(c, cd) >= 0 ? ` data-q="${cauHoi(c, cd)}"` : ''}>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}${them ? '<u></u>' : ''}</span>`); });
     o.className = 'on' + (them ? ' them' : '') + (SLTO.i >= 0 || SLTO.keo && SLTO.keo.g ? ' cho' : ''); r = innerWidth - o.offsetLeft + 8; if (r > innerWidth * .6) r = 0; }
   document.querySelectorAll('#hand .cd').forEach((t, i) => { t.classList.toggle('keo', mo && sltoDc(i)); t.classList.toggle('chon', mo && i === SLTO.i); });
   if (r !== SLTO.r){ SLTO.r = r; const t = document.getElementById('chip_bird').getBoundingClientRect().right; if (r) document.body.style.setProperty('--gi', Math.round((innerWidth - r + t + 8) / 2) + 'px'); fitCam(); }
