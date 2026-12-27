@@ -1,7 +1,9 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 586,
+ "V": 588,
  "man": {
-  "rung-tranh-ba": "Chủ web yêu cầu 27/12 lúc 19:00: hoàn tác được từ lúc bày quân đầu ván, nên ô hỏi có thêm nút hoàn tác."
+  "rung-tranh-ba": "Chủ web đồng ý đăng 27/12 lúc 22:02: hoàn tác từ lúc bày quân đầu ván, hàng nút cùng cỡ, chọn phe bằng avatar.",
+  "trang-chu": "Chủ web đồng ý đăng 27/12 lúc 21:59: ảnh bìa mới của Cờ Tỷ Phú, đủ 8 nhân vật trong game.",
+  "co-ty-phu": "Chủ web đồng ý đăng 27/12 lúc 21:59: ảnh bìa mới của Cờ Tỷ Phú, đủ 8 nhân vật trong game."
  }
 }
