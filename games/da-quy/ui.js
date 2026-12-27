@@ -49,7 +49,9 @@ const DQUI=(()=>{
   const FXN={full:'✨ Hiệu ứng: Đầy đủ',lite:'🌙 Hiệu ứng: Nhẹ',off:'⚡ Hiệu ứng: Tắt'};
   function fxMode(){ let m=null; try{ m=localStorage.getItem('dq-fx'); }catch(e){} if(m&&FXN[m]) return m; return 'lite'; }
   function applyFx(){ if(root)root.querySelectorAll('.tilt').forEach(x=>{x.classList.remove('tilt');x.style.transform=''}); const m=fxMode(), d=document.documentElement; d.classList.toggle('dqlite',m!=='full'); d.classList.toggle('dqoff',m==='off');
-    const b=document.getElementById('dq-fx'); if(b) b.textContent=FXN[m]; document.querySelectorAll('[data-tool=fx]').forEach(x=>x.textContent=m==='full'?'✨':m==='lite'?'🌙':'⚡'); }
+    const b=document.getElementById('dq-fx'); if(b) b.textContent=FXN[m]; document.querySelectorAll('[data-tool=fx]').forEach(x=>x.textContent=m==='full'?'✨':m==='lite'?'🌙':'⚡'); window.DQfxVe&&DQfxVe(m); }
+  /* nút Giảm lag và 3 mức trong menu ba chấm (index.html) dùng; truoc = mức trước khi giảm lag */
+  let FX0='lite'; window.DQfx={get:fxMode,truoc:()=>FX0,set:m=>{ if(!FXN[m]) return; const c=fxMode(); if(c!=='off') FX0=c; try{ localStorage.setItem('dq-fx',m); }catch(e){} applyFx(); }};
   function cycleFx(){ const m=fxMode(), n=m==='full'?'lite':m==='lite'?'off':'full'; try{ localStorage.setItem('dq-fx',n); }catch(e){} applyFx(); Table.API.toast(FXN[n]+(n==='full'?' — đẹp nhất':n==='lite'?' — tắt ánh sáng nặng, vẫn có chuyển động':' — không chuyển động, mượt nhất cho máy yếu')); }
   applyFx();
   function buyFly(from,seat,id,done,fromRes){ const pl=root&&root.querySelector(`.pl[data-p="${seat}"]`); if(!from||!pl) return; const C=DQ.CARDS[id];
@@ -353,6 +355,7 @@ ${ticks}${rn}
     if(isFS()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
     const rq=d.requestFullscreen||d.webkitRequestFullscreen;
     if(rq){ try{ const p=rq.call(d,{navigationUI:'hide'}); if(p&&p.catch) p.catch(()=>fsHelp()); }catch(e){ fsHelp(); } } else fsHelp(); }
+  window.DQfs=toggleFS;   /* mục Toàn màn hình trong menu: trình duyệt từ chối thì hiện hướng dẫn, không im lặng */
   function fsHelp(){ Table.API.modal('Chơi toàn màn hình', '<p>Trình duyệt này không cho bật toàn màn hình trực tiếp.</p><p><b>Cách chơi không còn thanh địa chỉ:</b></p><p>• <b>iPhone (Safari):</b> bấm nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>, rồi mở game từ biểu tượng ngoài màn hình chính.</p><p>• <b>Android (Chrome):</b> bấm ⋮ → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>.</p><p>• Nếu đang mở trong Zalo / Messenger: bấm ⋮ → <b>Mở bằng trình duyệt</b> trước.</p>', [{t:'Đã hiểu',pri:1}]); }
   document.addEventListener('fullscreenchange',()=>{ document.documentElement.classList.toggle('dqfs',isFS()); const b=document.getElementById('dq-fs'); if(b) b.textContent=isFS()?'⛶ Thoát toàn màn hình':'⛶ Toàn màn hình'; setTimeout(()=>{ try{ fit(); }catch(e){} },300); });
   function ensureHdr(){ if(document.getElementById('dq-hist')) return; const dd=document.getElementById('tb-dd')||document.querySelector('.tb-top'); if(!dd) return;

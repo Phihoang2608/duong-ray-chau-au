@@ -1598,6 +1598,19 @@ body.ingame #dq-nav>#dq-home{flex:none}
   body.ingame #dq-nav>span{flex:1 1 0;max-width:none}
 }
 @media(orientation:landscape) and (max-height:500px){body.ingame #dq-nav{min-height:34px}}
+/* Giảm lag: nút nằm ngoài, bấm một cái là tắt hiệu ứng; bấm lại thì về mức cũ. Khung cố định, bật chỉ đổi màu */
+html body.ingame #dq-nav>#dq-nhe{order:19;flex:none;width:92px;height:32px;gap:4px;border-radius:99px;font:600 12.5px system-ui!important;white-space:nowrap}
+html body.ingame #dq-nav>#dq-nhe svg{width:15px;height:15px;flex:none;fill:currentColor;stroke:none}
+html body.ingame #dq-nav>#dq-nhe[aria-pressed=true]{background:#493c29!important;color:#ffda91!important}
+html body.ingame #dq-nav>#dq-nhe:focus-visible{outline:2px solid #ffda91;outline-offset:2px}
+@media(orientation:landscape) and (max-height:500px){html body.ingame #dq-nav>#dq-nhe{height:28px}}
+/* Hiệu ứng: 3 mức bấm thẳng trong menu, bấm xong menu vẫn mở để thấy mức vừa chọn */
+body.ingame #dq-options .dq-muc{padding:7px 12px 8px}
+body.ingame #dq-options .dq-muc p{display:flex;align-items:center;gap:10px;margin:0 0 7px;font:500 14px system-ui;color:#f3ebde}
+body.ingame #dq-options .dq-muc i{width:19px;text-align:center;color:#efcc86;font:normal 17px system-ui}
+body.ingame #dq-options .dq-muc div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+html body.ingame #dq-nav #dq-options .dq-muc button{justify-content:center;min-height:36px;padding:4px 2px;text-align:center;font:500 13px system-ui!important;background:#4a1d29!important}
+html body.ingame #dq-nav #dq-options .dq-muc button[aria-pressed=true]{background:#493c29!important;color:#ffda91!important;box-shadow:inset 0 0 0 1px #edc27f!important}
 </style>
 <style id="dq-sang">
 /* ================================================================
@@ -1793,37 +1806,73 @@ body.ingame #dq-info{font-family:"Times New Roman",Times,serif!important;backgro
    const head=document.querySelector('header.tb-top');if(!head){const wait=new MutationObserver(()=>{if(document.querySelector('header.tb-top')){wait.disconnect();setup()}});wait.observe(document.body,{childList:true,subtree:true});return}
    if(id('dq-nav'))return;
    const nav=document.createElement('nav');nav.id='dq-nav';nav.setAttribute('aria-label','Điều khiển trò chơi');
-   nav.innerHTML='<button type="button" id="dq-home" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg></button><span>Thương Nhân Đá Quý</span><button type="button" id="dq-more" aria-label="Tùy chọn" aria-expanded="false" aria-controls="dq-options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div id="dq-options" hidden></div>';
+   nav.innerHTML='<button type="button" id="dq-home" aria-label="Trang chủ" title="Trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg></button><span>Thương Nhân Đá Quý</span><button type="button" id="dq-nhe" aria-pressed="false" title="Giảm lag: tắt hiệu ứng cho máy chạy nhẹ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5H11L9.5 22 19.5 9.800H13Z"/></svg>Giảm lag</button><button type="button" id="dq-more" aria-label="Tùy chọn" aria-expanded="false" aria-controls="dq-options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div id="dq-options" hidden></div>';
    head.append(nav);head.classList.add('dq-compact');
    /* thanh điều hướng chung: thứ tự lượt nằm giữa Home/tên game và nút ba chấm */
    {const o=id('nv-ord');if(o)nav.insertBefore(o,id('dq-more'))}
-   const trigger=id('dq-more'),list=id('dq-options');
+   const trigger=id('dq-more'),list=id('dq-options'),nhe=id('dq-nhe');
+   /* ui.js gọi lại hàm này mỗi khi mức hiệu ứng đổi, nên nút ngoài và menu luôn khớp nhau */
+   window.DQfxVe=m=>{nhe.setAttribute('aria-pressed',m==='off');list.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===m))};
+   if(window.DQfx)DQfxVe(DQfx.get());
+   nhe.onclick=()=>{close();const bat=DQfx.get()!=='off';DQfx.set(bat?'off':DQfx.truoc());Table.API.toast(bat?'Đã giảm lag: tắt hiệu ứng cho máy chạy nhẹ':'Đã bật lại hiệu ứng')};
    function close(){list.hidden=true;trigger.setAttribute('aria-expanded','false')}
-   function add(key,icon,label,visible=true){
-     if(!visible||!id(key))return;
-     const b=document.createElement('button'),i=document.createElement('i');b.type='button';i.textContent=icon;i.setAttribute('aria-hidden','true');b.append(i,label);
-     b.onclick=()=>{close();id(key)?.click()};list.appendChild(b)
+   /* Menu gọn (26/12): chỉ hiện mục bấm được NGAY LÚC NÀY, đúng tình huống (chơi với máy, chơi online, xem ván).
+      Âm thanh, tin cổ vũ, cho xem ván: nằm chung trong Cài đặt. Hiệu ứng: 3 mức ngay trong menu, thêm nút Giảm lag ở ngoài. Hỏi đáp luật: nằm cuối trang Luật chơi. */
+   function muc(icon,label,run){
+     const b=document.createElement('button'),i=document.createElement('i');b.type='button';i.setAttribute('aria-hidden','true');
+     if(icon.nodeType)i.append(icon);else i.textContent=icon;
+     b.append(i,label);b.onclick=()=>{close();run()};list.appendChild(b)
+   }
+   const bam=k=>()=>id(k)?.click(),hien=k=>!!id(k)&&getComputedStyle(id(k)).display!=='none',tatBat=(b,bat,f)=>{b.setAttribute('aria-checked',bat());b.onclick=()=>{f();b.setAttribute('aria-checked',bat())}};
+   /* bảng Cài đặt chung (core/caidat.js) được vẽ lại mỗi lần gạt nút, nên phần riêng của ván phải tự gắn lại */
+   function caiDat(){
+     id('tb-sound').click();
+     let lan=0;const cho=setInterval(()=>{const bd=document.querySelector('.cd-ov .cd-bd');if(!bd&&++lan<60)return;clearInterval(cho);if(!bd||bd._dq)return;bd._dq=1;gan(bd);new MutationObserver(()=>gan(bd)).observe(bd,{childList:true})},50)
+   }
+   function gan(bd){
+     if(bd.querySelector('.dq-cd'))return;
+     const v=document.createElement('div'),cv=window.PBG&&PBG.coVu,X=window.PBGxem;v.className='dq-cd';
+     const hang=(ten,phu)=>{const r=document.createElement('div');r.className='cd-row';r.innerHTML='<div class="cd-lb">'+ten+'<small>'+phu+'</small></div><button type="button" class="cd-sw" role="switch" aria-label="'+ten+'"></button>';v.append(r);return r.lastChild};
+     v.innerHTML='<div class="cd-sec">Trong ván</div>';
+     if(X&&hien('tb-xem')){const n=X.so();tatBat(hang('Cho người khác xem',n?n+' người đang xem':'Ván hiện trên trang chủ, bài kín được che'),X.bat,bam('tb-xem'))}
+     if(cv&&id('tb-cv')&&!document.body.classList.contains('xem'))tatBat(hang('Tin cổ vũ','Dòng tin ngắn trên thanh trên cùng'),cv.bat,bam('tb-cv'));
+     if(v.children.length>1)bd.prepend(v)
+   }
+   /* nút mic và lời nhắn của nó nằm trong thanh đã ẩn: báo lại lên màn hình để bấm là biết mic bật hay bị chặn */
+   function baoMic(m){
+     const t=id('pbgv-t');if(!m||!t||t._dq)return;t._dq=1;let cu=m.classList.contains('on');
+     new MutationObserver(()=>{const v=m.classList.contains('on');if(v!==cu){cu=v;Table.API.toast(v?'Mic đang bật, cả phòng nghe được bạn':'Mic đang tắt')}}).observe(m,{attributes:true,attributeFilter:['class']});
+     new MutationObserver(()=>{if(t.classList.contains('show')&&t.textContent)Table.API.toast(t.textContent)}).observe(t,{childList:true})
+   }
+   function luat(){
+     id('tb-rules').click();
+     const tr=id('tb-rpage');if(!tr||tr.querySelector('.dq-hoi'))return;
+     const d=document.createElement('div'),b=document.createElement('button');d.className='rb dq-hoi';d.style.cssText='border:0;border-top:1.5px solid #DFE6F1;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))';
+     b.type='button';b.textContent='Hỏi đáp luật chơi';b.style.cssText='flex:1;max-width:360px;margin:auto;min-height:40px';
+     b.onclick=()=>{tr.style.display='none';window.HELP?HELP.open('da-quy'):id('tb-ask').click()};d.append(b);tr.append(d)
    }
    trigger.onclick=()=>{
      if(!list.hidden){close();return}
-     const playing=document.body.classList.contains('ingame'),online=Table.API.mode()!=='local';
+     /* thanh này chỉ hiện trong ván; trước ván dùng menu chung của web */
      list.replaceChildren();
-     add(playing&&id('dq-fs')?'dq-fs':'tb-fs','⛶',document.fullscreenElement||document.webkitFullscreenElement?'Thu nhỏ':'Toàn màn hình');
-     add('tb-sound','♫',SFX.on===false?'Bật âm thanh':'Tắt âm thanh');
-     add('tb-cv','☆',id('tb-cv')?.title);
-     add('dq-fx','✦',id('dq-fx')?.textContent.replace(/^.*?Hiệu ứng/,'Hiệu ứng'),playing);
-     add('dq-hist','◷','Lịch sử ván',playing);
-     add('tb-chatbtn','◌','Chat trong phòng',online);
-     add('msr-bub','✉','Tin nhắn');
-     add('tb-manage','♔','Quản lý phòng',Table.API.mode()==='host'&&playing&&id('tb-manage')?.style.display==='inline-flex');
-     add('tb-invite','＋','Mời bạn',!online&&playing);
-     add('tb-xem','◉',id('tb-xem')?.title,id('tb-xem')?.style.display!=='none'&&playing);
-     head.querySelectorAll('#pbgv button').forEach(control=>{
-       const b=document.createElement('button');b.type='button';b.textContent=control.getAttribute('aria-label')||control.title||control.textContent||'Mic';
-       b.onclick=()=>{close();control.click()};list.appendChild(b)
-     });
-     add('tb-rules','☷','Luật chơi');
-     add('tb-ask','?','Hỏi đáp luật chơi');
+     /* iPhone không cho trang web bật toàn màn hình: không hiện mục bấm vào không có gì */
+     if(document.fullscreenEnabled||document.webkitFullscreenEnabled)muc('⛶',document.fullscreenElement||document.webkitFullscreenElement?'Thu nhỏ':'Toàn màn hình',()=>window.DQfs?DQfs():id('tb-fs').click());
+     muc('⚙\uFE0E','Cài đặt',caiDat);
+     if(window.DQfx){
+       const h=document.createElement('div');h.className='dq-muc';h.innerHTML='<p><i aria-hidden="true">✦</i>Hiệu ứng</p><div role="group" aria-label="Hiệu ứng"><button type="button" data-fx="full">Đầy đủ</button><button type="button" data-fx="lite">Nhẹ</button><button type="button" data-fx="off">Tắt</button></div>';
+       h.querySelectorAll('button').forEach(b=>b.onclick=()=>DQfx.set(b.dataset.fx));list.appendChild(h);DQfxVe(DQfx.get())
+     }
+     if(id('dq-hist'))muc('◷','Lịch sử ván',bam('dq-hist'));
+     if(hien('tb-chatbtn'))muc('◌','Chat trong phòng',bam('tb-chatbtn'));
+     if(Table.API.mode()==='host'&&id('tb-manage')?.style.display==='inline-flex')muc('♔','Quản lý phòng',bam('tb-manage'));
+     /* mic, loa: chỉ khi đang nối thoại của phòng */
+     if(head.querySelector('#pbgv.show')){
+       const m=id('pbgv-mic'),s=id('pbgv-spk'),hinh=b=>b.querySelector('svg').cloneNode(true),on=b=>b.classList.contains('on');
+       baoMic(m);
+       if(m)muc(hinh(m),on(m)?'Tắt mic':'Bật mic',()=>m.click());
+       if(s)muc(hinh(s),on(s)?'Tắt loa':'Bật loa',()=>{s.click();Table.API.toast(on(s)?'Loa đang bật, bạn nghe được cả phòng':'Loa đang tắt')})
+     }
+     muc('☷','Luật chơi',luat);
      list.hidden=false;trigger.setAttribute('aria-expanded','true');
    };
    function homeLabel(){

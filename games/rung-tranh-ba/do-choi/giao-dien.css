@@ -437,7 +437,8 @@ body.xembai #ke,#hand.pk~#ke,body.chonbai #ke,body.xembai #cheTao,#hand.pk~#cheT
 #askBox.bd .abm{flex:1;margin:0;text-align:left;font-size:15px;white-space:nowrap}#askBox.bd .abm .hi{width:28px;height:28px}
 #askBox.bd .abx>div:last-child{padding:0;flex-wrap:nowrap}#askBox.bd button.cho{display:none}
 #askBox.bd .abx>div:last-child>button{min-width:0;min-height:0;height:calc(30px*var(--k));margin-bottom:3px;padding:0 13px;border-radius:17px;font-size:14px;white-space:nowrap}#askBox.bd button .hi{width:26px;height:26px;margin:-3px 0}
-body.hoibd #hint{visibility:hidden}
+/* lúc đang hỏi thì Hoàn tác không dùng được, dải câu hỏi nằm đè lên đúng chỗ nút: cất nút đi */
+body.hoibd :is(#hint,#undoBtn){visibility:hidden}
 /* cụm nút việc và thanh báo lượt */
 #hint,#mvBar{box-shadow:0 0 0 2.500px var(--pm),0 calc(4px*var(--k)) 0 1px var(--pe)}#hint>b,#mvBar .tx b,#mvBar .nn b{color:var(--pm2)!important}
 #mvBar button,#mvBar button.s{background:linear-gradient(var(--pm),var(--pm2));box-shadow:0 0 0 2px #fff,0 3px 0 1px var(--pe)}

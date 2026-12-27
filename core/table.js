@@ -745,7 +745,7 @@ const Table = (()=>{
     if(wasHost){ let n=0; const iv=setInterval(()=>{ if(ROOM!==r||MODE!=='client'||S||++n>40){ clearInterval(iv); return; } if(n<2) return; const h=hostPeer(); if(h&&fresh(h.peer)) return;
       if(PEERS.some(p=>!p.sameTab&&p.presence&&p.presence.xfer&&fresh(p.peer))) return; clearInterval(iv); createRoom(code); },1800); }
   }
-  function leaveQuiet(){ try{ ROOM && ROOM.leave(); }catch(e){} ROOM=null; PEERS=[]; annKey=''; if(XV){ XV.stop(); XV=null; } document.body.classList.remove('xem','xem-may'); xemBao(''); }
+  function leaveQuiet(){ try{ ROOM && ROOM.leave(); }catch(e){} ROOM=null; PEERS=[]; annKey=''; RK=0; RDY=0; PREV=null; SITQ=null; if(XV){ XV.stop(); XV=null; } document.body.classList.remove('xem','xem-may'); xemBao(''); }
 
   /* ---------- Xem ván người khác đang chơi (core/xem.js) ----------
      Người xem KHÔNG vào kênh chính của phòng: chỉ nhận bản ván đã che bài kín do máy của người chơi gửi. */
@@ -831,30 +831,54 @@ const Table = (()=>{
   let RDY=0;       /* ma van moi ma chinh toi da bam San sang */
   let RNUM=0;      /* so nguoi cua van vua xong, de bu may cho du */
   let startWarn=0; /* lan bam Bat dau dau tien khi con nguoi chua san sang */
+  let PREV=null, PREVB=''; /* ván vừa xong: cùng đúng những người đó chơi tiếp thì giữ điểm cộng dồn, phỉnh, đổi bên */
   function botSeats2(){ return (S&&Array.isArray(S.seats))?S.seats.map((p,i)=>({i,p})).filter(x=>x.p.bot):[]; }
-  function canSit(){ return MODE==='client' && !!S && !LOBBY && ME<0 && botSeats2().length>0; }
+  /* Bàn có phỉnh (đổi từ xu): chỉ được vào ghế lúc giữa hai ván, và bắt đầu với phỉnh của chính mình */
+  const coPhinh=()=>!!(S&&S.tid&&(Array.isArray(S.chips)||Array.isArray(S.coins)));
+  const nghiVan=()=>['result','show','wait'].includes(S&&S.phase);
+  function canSit(){ return MODE==='client' && !!S && !LOBBY && ME<0 && !isOver(S) && botSeats2().length>0; }
+  function sitOff(){ if(SITQ===null) return; SITQ=null; if(ROOM) ROOM.presence({sit:null}).catch(()=>{}); }
+  /* Nút nằm TRONG thanh đầu trang (không nổi đè lên bàn chơi); chỉ sửa khi đổi trạng thái để không mất cú chạm */
   function sitBar(){ let b=document.getElementById('tb-sit');
-    if(!canSit()){ if(b) b.remove(); return; } if(b) return;
-    if(!document.getElementById('tb-sit-css')){ const st=document.createElement('style'); st.id='tb-sit-css';
-      st.textContent='#tb-sit{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99998;display:flex;align-items:center;gap:10px;max-width:94vw;padding:8px 12px;border-radius:14px;background:linear-gradient(#7a1d1d,#4d0f0f);border:2px solid #ffcf6b;color:#fff;font:700 14px/1.2 inherit;box-shadow:0 6px 18px rgba(0,0,0,.45)}#tb-sit>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:460px){#tb-sit>span{display:none}#tb-sit{padding:6px 10px}}#tb-sit button{border:0;border-radius:10px;padding:8px 12px;font:800 14px inherit;color:#3b1d00;background:linear-gradient(#ffe08a,#f2a81d);cursor:pointer;white-space:nowrap;touch-action:manipulation}';
-      document.head.appendChild(st); }
-    b=document.createElement('div'); b.id='tb-sit';
-    b.innerHTML='<span>Bạn đang xem ván này</span><button type="button">Ngồi thế chỗ máy</button>';
-    document.body.appendChild(b); b.querySelector('button').onclick=askSit; }
-  function askSit(){ const L=botSeats2();
-    if(!L.length){ toast('Không còn ghế máy nào để ngồi'); sitBar(); return; }
-    modal('Ngồi thế chỗ máy','<p>Chọn một ghế máy để ngồi vào. Bạn nhận luôn bài và điểm ghế đó đang có.</p><div class="tb-mg">'
+    if(SITQ!==null&&(ME>=0||!S||LOBBY)) sitOff();
+    else if(SITQ!==null&&S.seats[SITQ]&&!S.seats[SITQ].bot){ sitOff(); toast('Ghế đó vừa có người ngồi rồi, bạn chọn ghế khác nhé'); }
+    if(!canSit()){ if(b) b.remove(); return; }
+    if(!b){ if(!document.querySelector('.tb-top')) return;
+      if(!document.getElementById('tb-sit-css')){ const st=document.createElement('style'); st.id='tb-sit-css';
+        st.textContent=':root:root:root:root:root:root body .tb-top #tb-sit#tb-sit#tb-sit{order:18!important;flex:none!important;grid-area:1/2;justify-self:end;display:flex!important;align-items:center;position:static!important;visibility:visible!important;margin:0!important}:root:root:root:root:root:root body .tb-top #tb-sit#tb-sit#tb-sit>button{display:block!important;width:auto!important;min-width:0!important;height:32px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:10px!important;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif!important;color:#3b1d00!important;background:#f7b733!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer;white-space:nowrap;touch-action:manipulation}:root:root:root:root:root:root body.f7g .tb-top #tb-sit#tb-sit#tb-sit{order:1!important}:root:root:root:root:root:root body .tb-top #tb-sit#tb-sit#tb-sit>button:active{transform:scale(.96)}:root:root:root:root:root:root body .tb-top #tb-sit#tb-sit#tb-sit>button.cho{background:#e8dcc4!important;color:#4a3a22!important}';
+        document.head.appendChild(st); }
+      b=document.createElement('span'); b.id='tb-sit'; b.innerHTML='<button type="button"></button>'; b.firstChild.onclick=askSit; }
+    /* Thương Nhân Đá Quý gom cả thanh vào ô riêng #dq-nav (dựng sau): nút phải vào đúng ô đó, ngay trước nút ba chấm */
+    { const dq=document.getElementById('dq-nav'), cha=(dq&&dq.closest('.tb-top'))?dq:document.querySelector('.tb-top'); if(b.parentElement!==cha){ const m=dq===cha&&[...dq.children].filter(x=>x.tagName==='BUTTON').pop(); cha.insertBefore(b,m||null); } }
+    const x=b.firstChild, t=SITQ===null?'Vào chơi':'Đang chờ ghế'; if(x.textContent!==t){ x.textContent=t; x.classList.toggle('cho',SITQ!==null); x.title=SITQ===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
+  function askSit(){ if(SITQ!==null){ sitOff(); sitBar(); toast('Đã thôi chờ ghế'); return; }
+    const L=botSeats2(); if(!canSit()){ toast('Không còn ghế máy nào để ngồi'); sitBar(); return; }
+    modal('Ngồi thế chỗ máy','<p>'+(coPhinh()?'Hết ván này bạn được vào ghế, bắt đầu với phỉnh của mình.':'Bạn nhận luôn bài và điểm của ghế đó.')+'</p><div class="tb-mg">'
       +L.map(x=>`<div class="r"><b>${esc(x.p.name)}</b><button class="tbtn sm own" type="button" data-sit="${x.i}">Ngồi ghế này</button></div>`).join('')+'</div>',[{t:'Huỷ'}]);
     $$('#tb-mbox [data-sit]').forEach(x=>x.onclick=()=>{ closeModal(); doSit(+x.dataset.sit); }); }
-  function doSit(i){ if(!ROOM||MODE!=='client'||!S||LOBBY) return;
+  function doSit(i){ if(!ROOM||!canSit()){ toast('Ván đã thay đổi, chưa ngồi được'); return; }
     const st=S.seats[i]; if(!st||!st.bot){ toast('Ghế đó vừa có người ngồi rồi'); return; }
-    SITQ=i; ROOM.presence({sit:i, sitv:(S.v||0)}).catch(()=>{}); toast('Đang xin ngồi vào ghế ' + esc(st.name) + '…');
-    setTimeout(()=>{ if(ME<0&&canSit()) toast('Chưa ngồi được — chủ phòng có thể đang mất kết nối'); },6000); }
+    SITQ=i; ROOM.presence({sit:i}).catch(()=>{}); sitBar();
+    if(coPhinh()){ toast('Hết ván này bạn được vào ghế '+esc(st.name)); return; }
+    setTimeout(()=>{ if(SITQ===i&&ME<0&&canSit()) toast('Chưa ngồi được, chủ phòng có thể đang mất kết nối'); },6000); }
+  /* Chủ phòng xếp người đang chờ vào ghế máy. Trả về true nếu có ghế đổi chủ */
+  function sitChk(){ if(MODE!=='host'||!S||LOBBY||isOver(S)) return false; const ph=coPhinh(); if(ph&&!nghiVan()) return false; let ch=false;
+    guests().forEach(g=>{ const pr=g.presence||{}, i=pr.sit; if(!Number.isInteger(i)||i<0||i>=S.seats.length) return;
+      if(S.seats.some(p=>p.peer===g.peer||(!p.bot&&p.pid&&p.pid===String(pr.pid||'')))) return; const st=S.seats[i]; if(!st||!st.bot) return;
+      const nm=clean(pr.name)||st.name, cu=st.name;
+      st.bot=false; st.peer=g.peer; st.pid=String(pr.pid||'').slice(0,20); st.name=nm;
+      st.uid=okUid(pr)||undefined; st.av=okAv(pr.av)||undefined; delete st.lvl; delete st.ai;
+      if(S.ordDice&&Array.isArray(S.ordDice.rows)) S.ordDice.rows.forEach(x=>{ if(x.name===cu) x.name=nm; });
+      if(ph){ (Array.isArray(S.chips)?S.chips:S.coins)[i]=1000; if(S.bin&&st.pid){ delete S.bin[st.pid]; if(S.bin._w) delete S.bin._w[st.pid]; } }
+      lastAct[g.peer]=(pr.act&&pr.act.n)||0;
+      if(Array.isArray(S.log)) S.log.unshift(nm+' ngồi vào thế chỗ '+cu+'.');
+      toast(esc(nm)+' ngồi vào thế chỗ '+esc(cu)); ch=true; });
+    return ch; }
   function hostRK(){ const h=hostPeer(); return h?+(h.presence.rkv||0):0; }
   function imReady(){ return !!RDY && RDY===hostRK(); }
   function gReady(g){ return +((g.presence&&g.presence.rdy)||0)===RK; }
   function setReady(){ const k=hostRK(); if(!k||!ROOM) return; RDY=k; ROOM.presence({rdy:k}).catch(()=>{}); lobby(); }
-  function lobby(){ if(needRoom()) return; try{ sitBar(); if(SITQ!==null&&ROOM){ SITQ=null; ROOM.presence({sit:null}).catch(()=>{}); } }catch(e){} try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S:null,ME:-1}); }catch(e){}
+  function lobby(){ if(needRoom()) return; try{ sitBar(); }catch(e){} try{ window.PBG&&PBG.onState&&PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S:null,ME:-1}); }catch(e){}
     setTop();
     const A0=acct(), P=window.PBG, pv=pr=>({uid:pr.uid||null,av:pr.av||null});
     const people = MODE==='host' ? [Object.assign({name:myName(),host:1,me:1},A0), ...guests().map(g=>Object.assign({name:clean(g.presence.name),pid:String(g.presence.pid||'')},pv(g.presence)))]
@@ -919,6 +943,10 @@ const Table = (()=>{
   /* uid khách gửi qua phòng chỉ dùng để tra hồ sơ; pid của người đăng nhập luôn dẫn xuất từ uid nên đối chiếu được */
   function okUid(pr){ const u=pr&&pr.uid; return (typeof u==='string'&&/^[\w-]{6,40}$/.test(u)&&pr.pid===uidPid(u))?u:undefined; }
   function okAv(a){ return (typeof a==='string'&&a.length<300&&(/^a:[\w-]+$/.test(a)||/^https:/.test(a)||a.length<=4))?a:undefined; }
+  /* Đúng những người và máy của ván vừa xong: giữ nguyên ghế để điểm, phỉnh, lượt đổi bên nối tiếp. Có người mới hay vắng thì trả null (ván mới tinh) */
+  function vanCu(gs){ if(JSON.stringify(LB)!==PREVB) return null; const ng=PREV.seats.filter(p=>!p.bot&&p.pid!==PID); if(ng.length!==gs.length||!PREV.seats.some(p=>!p.bot&&p.pid===PID)) return null;
+    const out=PREV.seats.map(p=>{ if(p.bot) return p; if(p.pid===PID) return Object.assign({},p,{peer:MYPEER}); const g=gs.find(x=>String(x.presence.pid||'')===p.pid); return g?Object.assign({},p,{peer:g.peer}):null; });
+    return out.every(Boolean)?out:null; }
   function hostStart(){ optSave('l'); if(SCHED&&SCHED.at>Date.now()){ toast('Chưa đến giờ hẹn — còn '+fmtLeft(SCHED.at-Date.now())); return; }
     let gs=guests();
     if(RK){ const no=gs.filter(g=>!gReady(g));
@@ -927,13 +955,15 @@ const Table = (()=>{
       startWarn=0; gs=gs.filter(gReady);
       const needB=Math.max(0,(RNUM||0)-1-gs.length);
       if(LB.length<needB) LB=LB.concat(Array.from({length:needB-LB.length},()=>ls.get('bg-diff')||'med')); }
+    const cu=(RK&&PREV)?vanCu(gs):null;
+    if(cu){ gs.forEach(g=>lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0); const pv=PREV; RK=0; PREV=null; LOBBY=false; S=newGameDice(cu,now(),pv); S.v=(pv.v||0)+1; ME=S.seats.findIndex(p=>!p.bot&&p.pid===PID); commit(); return; }
     gs=gs.slice(0, CFG.maxPlayers-1);
     const A1=acct(), seats=[{name:myName(),pid:PID,peer:MYPEER,uid:A1.uid||undefined,av:A1.av||undefined}, ...gs.map(g=>({name:clean(g.presence.name), peer:g.peer, pid:String(g.presence.pid||'').slice(0,20), uid:okUid(g.presence), av:okAv(g.presence.av)}))];
     botSeats(LB.slice(0,Math.max(0,CFG.maxPlayers-seats.length)),AIR).forEach(b=>seats.push(b));
     if (seats.length<CFG.minPlayers){ toast(`Cần ít nhất ${CFG.minPlayers} người chơi — bấm Thêm máy hoặc chờ bạn bè vào phòng`); return; }
     if (SCHED){ try{ window.PBG&&PBG.sched&&PBG.sched.started(CODE).catch(()=>{}); }catch(e){} SCHED=null; }
     gs.forEach(g=>lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0);
-    LOBBY=false; startGame(seats,'host');
+    RK=0; PREV=null; LOBBY=false; startGame(seats,'host');
   }
 
 
@@ -1258,7 +1288,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
       if(e.sent||t-e.t<8000) continue; e.sent=1;
       let uid=p.uid||null; try{ const pr=PEERS.find(x=>x.peer===p.peer); if(pr&&pr.presence&&pr.presence.uid) uid=pr.presence.uid; }catch(x){}
       if(uid) PB.send(uid,'turn',{title:CFG.title,code:CODE,link:CODE?inviteLink():''}); } }
-  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); try{ sitBar(); if(SITQ!==null&&ME>=0&&ROOM){ SITQ=null; ROOM.presence({sit:null}).catch(()=>{}); } }catch(e){} CFG.render(S, ME, API); requestAnimationFrame(()=>{ keepIn(); fitLand(); }); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&MODE==='watcher'?PBG.onState({id:CFG.id,title:CFG.title+' · đang xem',code:null,link:null,mode:MODE,S:null,ME:-1}):PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
+  function draw(){ if(!S) return; document.body.classList.add('ingame'); setTop(); try{ sitBar(); }catch(e){} CFG.render(S, ME, API); requestAnimationFrame(()=>{ keepIn(); fitLand(); }); try{ showDice(S); }catch(e){} orderBar(); try{ window.PBG&&PBG.onState&&MODE==='watcher'?PBG.onState({id:CFG.id,title:CFG.title+' · đang xem',code:null,link:null,mode:MODE,S:null,ME:-1}):PBG.onState({id:CFG.id,title:CFG.title,code:CODE,link:CODE?inviteLink():null,mode:MODE,S,ME}); }catch(e){} }
   function act(a){
     SFX.init(); if (!S) return false;
     if (MODE==='watcher'){ toast('Bạn đang ở chế độ xem, không thể thực hiện lượt chơi'); return false; }
@@ -1284,15 +1314,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
       let i=S.seats.findIndex(p=>!p.bot && p.pid && p.pid===pr.pid && p.peer!==MYPEER && (!fresh(p.peer) || (first[g.peer]||0)>(first[p.peer]||0)));
       if (i<0) i=S.seats.findIndex(p=>!p.bot && p.peer!==MYPEER && !fresh(p.peer) && p.name===clean(pr.name));
       if (i>=0){ S.seats[i].peer=g.peer; lastAct[g.peer]=(pr.act&&pr.act.n)||0; toast(esc(S.seats[i].name)+' đã vào lại phòng'); ch=true; } });
-    /* Ngồi thế chỗ máy: khách chọn một ghế máy, vào luôn, không cần duyệt */
-    guests().forEach(g=>{ if(S.seats.some(p=>p.peer===g.peer)) return; const pr=g.presence; const i=+(pr&&pr.sit);
-      if(!(i>=0&&i<S.seats.length)) return; const st=S.seats[i]; if(!st||!st.bot) return;
-      const nm=clean(pr.name)||st.name;
-      st.bot=false; st.peer=g.peer; st.pid=String(pr.pid||'').slice(0,20); st.name=nm;
-      st.uid=okUid(pr)||undefined; st.av=okAv(pr.av)||undefined; delete st.lvl; delete st.ai;
-      lastAct[g.peer]=(pr.act&&pr.act.n)||0;
-      if(Array.isArray(S.log)) S.log.unshift(nm+' đã ngồi vào thế chỗ máy.');
-      toast(esc(nm)+' đã ngồi vào thế chỗ máy'); ch=true; });
+    if(sitChk()) ch=true;
     guests().forEach(g=>{ const a=g.presence.act; if(!a||typeof a.n!=='number'||a.n<=(lastAct[g.peer]||0)) return; lastAct[g.peer]=a.n;
       const seat=S.seats.findIndex(p=>p.peer===g.peer); if(seat>=0){ if(CFG.apply(S, seat, a, now())) ch=true; else ack=true; } });
     if (ch||ack){ hpKey=''; commit(); return; }
@@ -1327,6 +1349,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     let ch=false; const t=now();
     if (S.diceUntil && t<S.diceUntil){ CFG.tickView && CFG.tickView(S,ME,API); return; }
     if (buyHold(S,t)){ if(S.phaseAt) S.phaseAt=t; if(S.turnAt) S.turnAt=t; if(t-holdSync>5000){ holdSync=t; commit(); } else CFG.tickView && CFG.tickView(S,ME,API); return; }
+    if (sitChk()) ch=true; /* xếp ghế trước khi chia ván mới */
     if (CFG.tick && CFG.tick(S,t)) ch=true;
     const who=CFG.whoActs(S)||[];
     try{ pushTurn(who,t); }catch(e){}
@@ -1393,7 +1416,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
 
   /* cho game tự vẽ khung người chơi: botAv(i,{nt,cls}) = avatar cung hoàng đạo của ghế máy i ('' nếu là người thật hoặc AI), botTag(i) = nhãn BOT nhỏ cạnh tên */
   const seatBot=i=>{ const st=S&&S.seats&&S.seats[i]; return st&&st.bot&&!st.ai?st:null; };
-  const API={ seatInfo, act, now, toast, modal, esc, avatar, chip, botAv:(i,o)=>{ const st=seatBot(i); return st?botAv(st.name,o):''; }, botTag:i=>seatBot(i)?zTag():'', me:()=>ME, mode:()=>MODE==='watcher'?'client':MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(!S||!S.seats) return; if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng mời cả phòng vào ván mới'); if(MODE!=='host'){ const pidMe=S.seats[ME]&&S.seats[ME].pid; aiRest(); S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); return; } RNUM=S.seats.length; RK=Date.now(); RDY=RK; startWarn=0; aiRest(); S=null; ME=-1; LOBBY=true; sitBar(); hostPresence(); lobby(); toast('Đã mời cả phòng vào ván mới — chờ mọi người bấm Sẵn sàng'); } };
+  const API={ seatInfo, act, now, toast, modal, esc, avatar, chip, botAv:(i,o)=>{ const st=seatBot(i); return st?botAv(st.name,o):''; }, botTag:i=>seatBot(i)?zTag():'', me:()=>ME, mode:()=>MODE==='watcher'?'client':MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(!S||!S.seats) return; if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng mời cả phòng vào ván mới'); if(MODE!=='host'||AIROOM||!guests().length){ const pidMe=S.seats[ME]&&S.seats[ME].pid; aiRest(); S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); return; } { const b=S.seats.filter(p=>p.bot); LB=b.map(p=>p.lvl||'med'); AIR=b.some(p=>p.ai)?b.map(p=>p.ai||null):[]; PREV=S; PREVB=JSON.stringify(LB); } RNUM=S.seats.length; RK=Date.now(); RDY=RK; startWarn=0; aiRest(); S=null; ME=-1; LOBBY=true; sitBar(); hostPresence(); lobby(); toast('Đã mời cả phòng vào ván mới — chờ mọi người bấm Sẵn sàng'); } };
   /* Chủ phòng thoát giữa ván: một người chơi còn lại được chọn ngẫu nhiên (giống nhau trên mọi máy) làm chủ phòng mới */
   let goneSince=0, wokeAt=0, hidAt=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden) hidAt=Date.now(); else if(hidAt&&Date.now()-hidAt>8000) wokeAt=Date.now(); });
   function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
@@ -1480,7 +1503,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     } else if(d<=9000) stallBar(false); }
   /* Nhật ký kỹ thuật: mở Console gõ __tbDiag() để xem vì sao ván đứng */
   window.__tbDiag=()=>{ const h=hostPeer(); return {MODE,LOBBY,co_S:!!S,ME,PID,phase:S&&S.phase,step:S&&S.step,
-    maVanMoi:RK, choVanMoi:(MODE==='host'?!!RK:!!hostRK()), toiSanSang:(MODE==='host'?true:imReady()),
+    van:S&&S.round!=null?S.round:null, maVanMoi:RK, choVanMoi:(MODE==='host'?!!RK:!!hostRK()), toiSanSang:(MODE==='host'?true:imReady()),
     daSanSang:(MODE==='host'?guests().filter(gReady).length:null), soKhach:(MODE==='host'?guests().length:null), ngoiDuoc:canSit(),
     winner:S?(S.winner===undefined?'(chua co)':S.winner):null, daXong:isOver(S), v:S&&S.v,
     phaiDi:(S&&CFG&&CFG.whoActs)?(CFG.whoActs(S)||[]).map(i=>({ghe:i,ten:S.seats[i]&&S.seats[i].name,may:!!(S.seats[i]&&S.seats[i].bot)})):[],

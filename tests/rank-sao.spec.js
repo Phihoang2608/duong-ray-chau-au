@@ -52,6 +52,7 @@ test('khách chưa đăng nhập chạm dải tin là thấy hướng dẫn lên
 
 test('tin riêng: từng tin một, không lặp loại, nhắc chuỗi bạn bè, có trong chuông và bấm được', async ({ page }) => {
   const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
+  /* có loại tin cần bảng xếp hạng: chờ tải xong rồi mới đếm (sáng Chủ nhật 27/12: đếm trước thì chỉ có 13 loại) */ await expect.poll(() => page.evaluate(() => (window.PBG_TOP || []).length), { timeout: 20000, message: 'bảng xếp hạng tải xong' }).toBeGreaterThan(0);
   const r = await page.evaluate(() => { const g = PBG.prog.G(), y = new Date(Date.now() + 7 * 36e5 - 864e5).toISOString().slice(0, 10), id = Object.keys(PBG.friends)[0]; g.fs = { [id]: { n: 5, l: y, m: 5 } }; g.pd = y; g.pst = 6; const ra = []; for (let i = 0; i < 60; i++) { const o = PBG_TIN.ra(); if (!o) break; ra.push([o.ma, o.t, o.b]); } return ra; });
   expect(r.length, 'đủ nhiều loại').toBeGreaterThanOrEqual(14); expect(new Set(r.map(x => x[0])).size).toBe(r.length); expect(r.some(x => /Bạn Thân/.test(x[1] + x[2]))).toBe(true); for (const x of r) expect(x.join(' ')).not.toMatch(/undefined|NaN|null|\[object/);
   expect(await page.evaluate(() => PBG_TIN._doc().ds.length)).toBe(8); await expect(page.locator('#tinStrip b')).toHaveText(r[r.length - 1][1]); await cham(page, page.locator('#mbBell:visible,#topBellBtn:visible').first()); await expect(page.locator('#pbg-notes [data-tin]')).toHaveCount(8); expect(await page.evaluate(() => PBG_TIN.unread())).toBe(0);

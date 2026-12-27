@@ -259,6 +259,18 @@
    "oval": false,
    "note": ""
   },
+  "gach-bong": {
+   "title": "Nghệ Nhân Gạch Bông",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "ganh-xiec": {
    "title": "Gánh Xiếc",
    "frame": "table",
@@ -396,7 +408,7 @@
    "frame": "rieng-3d",
    "players": null,
    "home": true,
-   "beta": true,
+   "beta": false,
    "oval": false,
    "note": ""
   },

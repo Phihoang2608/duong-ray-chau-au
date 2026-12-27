@@ -49,7 +49,8 @@ test('tắt trong menu ba chấm thì không còn tin nào, tải lại vẫn t�
   const tk = await taoTK(); await dangNhap(page, tk, '/games/ganh-xiec/'); await san(page); await donBang(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-cv'); await expect(page.locator('#tb-cv')).toContainText('tắt');
   await page.reload(); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000); await expect(tin(page)).toHaveCount(0); });
 
-for (const [g, menu, dong] of [['da-quy', '#dq-more', '#dq-options button'], ['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong menu riêng của ' + g, async ({ page }) => {
+/* Đá Quý: công tắc nằm trong Cài đặt (menu gọn 26/12), bấm thử ở menu-da-quy.spec.js */
+for (const [g, menu, dong] of [['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong menu riêng của ' + g, async ({ page }) => {
   test.setTimeout(300_000);
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000);
   if (await page.locator('#pickov').count()) { await cham(page, page.locator('#pickov button').filter({ hasText: 'Chơi với' })); await expect(page.locator('#pickov')).toHaveCount(0); }
