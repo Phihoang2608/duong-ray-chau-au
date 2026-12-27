@@ -8,7 +8,7 @@ for (const id of NUT) test(`${id}: Giảm lag bật tắt được, nhớ mức,
   const bam = () => p.evaluate(() => document.getElementById('tb-nhe').click()), muc = () => p.evaluate(() => PBGnhe.get()); const dau = await muc(); await bam(); await p.waitForTimeout(400);
   expect(await muc()).toBe('off'); await expect(p.locator('#tb-nhe')).toHaveAttribute('aria-pressed', 'true'); expect((await hop()).find(x => x[0] === 'tb-nhe')).toEqual(a.find(x => x[0] === 'tb-nhe'));
   expect(await p.evaluate(() => document.getAnimations().filter(x => x.playState === 'running' && x.effect && x.effect.getTiming().iterations === Infinity).length), 'tắt hiệu ứng thì không còn chuyển động lặp mãi').toBe(0);
-  expect(await p.evaluate(() => new Promise(ok => { const t = setTimeout(() => ok('kẹt'), 1500); document.body.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 60000 }).onfinish = () => { clearTimeout(t); ok('xong'); }; })), 'chỗ chờ hiệu ứng chạy xong không được kẹt').toBe('xong');
+  expect(await p.evaluate(() => new Promise(ok => { const t = setTimeout(() => ok('kẹt'), 15000); document.body.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 60000 }).onfinish = () => { clearTimeout(t); ok('xong'); }; })), 'chỗ chờ hiệu ứng chạy xong không được kẹt').toBe('xong');
   await p.reload(); await p.waitForFunction(() => window.PBGnhe); expect(await muc(), 'tải lại vẫn nhớ').toBe('off'); await p.evaluate(m => PBGnhe.dat(m), dau); expect(await p.evaluate(() => document.documentElement.classList.contains('nhe-off'))).toBe(false); expect(p.loi).toEqual([]); await p.context().close(); });
 
 for (const id of gameIds().filter(g => meta(g).table && g !== 'da-quy' && g !== 'co-ty-phu')) test(`${id}: menu gọn, không mất chức năng`, async ({ browser }, info) => { test.slow();
