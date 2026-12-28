@@ -70,7 +70,7 @@ void main(){ float d = length(v); vec2 q = v * (.86 + .22 * d * d);
     { let a = 9, b = 0; H.forEach(t => { a = Math.min(a, t); b = Math.max(b, t); }); for (let i = 0; i < H.length; i++) H[i] = (H[i] - a) / (b - a); }
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){ const k = (y * S + x) * 4, h = (a, b) => H[((y + b + S) % S) * S + (x + a + S) % S], q = t => Math.max(0, Math.min(255, 127.5 + t * 127.5 * 5)); D[k] = h(0, 0) * 255; D[k + 1] = q(h(-1, 0) - h(1, 0)); D[k + 2] = q(h(0, -1) - h(0, 1)); D[k + 3] = 255; }
     MUI = new THREE.DataTexture(D, S, S); MUI.wrapS = MUI.wrapT = THREE.RepeatWrapping; MUI.magFilter = THREE.LinearFilter; MUI.minFilter = THREE.LinearMipmapLinearFilter; MUI.generateMipmaps = true; MUI.needsUpdate = true; return MUI; };
-  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => mui());
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => { mui(); cucLua({x: 0, y: -50, z: 0, dx: 0, dz: 0, c0: .001, c1: .001, tu: .1, doi: .3}); });      // vẽ thử một cục giấu dưới đất để lần nổ đầu không bị khựng
   /* o: x,y,z chỗ bắt đầu; dx,dz đi ngang tới đâu; len: bay lên bao cao; c0,c1 cỡ; nguoi: giây nguội hẳn; tu,doi: lúc bắt đầu tan và hết */
   function cucLua(o){
     const m = new THREE.Mesh(GC, MC.clone()), u = m.material.uniforms; u.uN.value = mui(); u.s.value.set(R(), R()); u.mau.value.setHex(o.mau || 0x8a7768, THREE.LinearSRGBColorSpace); u.dam.value = o.dam || 1; m.renderOrder = o.ro || 7.3; m.frustumCulled = false; m.visible = false;
