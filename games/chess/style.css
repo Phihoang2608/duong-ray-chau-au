@@ -63,13 +63,17 @@ body.chess .tb-top .code,body.chess #tb-code{color:#cdbf9a}
   .chright{grid-area:right;flex:none;width:auto;min-height:0}
   .chmoves{flex:1 1 120px;min-height:90px;height:auto}
 }
-/* Điện thoại cầm NGANG: giữ 2 cột, bàn cờ co theo chiều cao còn lại */
-@media (max-width:900px) and (orientation:landscape){
-  .chv{flex-direction:row;align-items:stretch;justify-content:center;gap:10px;padding:4px 8px;
-       max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
-  .chleft{width:auto;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
-  .chboardwrap{max-width:min(100%,calc(var(--tbh,100dvh) - 78px));margin:0 auto}
-  .chright{flex:1 1 240px;width:auto;max-width:330px;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+/* Điện thoại cầm NGANG: bàn cờ cao hết phần còn lại ở bên trái, hai người chơi và thông tin ở cột phải.
+   Trước 28/12 bàn cờ không có bề rộng nên co về 0, cầm ngang là không thấy bàn */
+@media (max-width:900px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){
+  .chv{display:grid;grid-template-columns:auto minmax(0,330px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"b top" "b right" "b bot";align-items:start;justify-content:center;gap:4px 12px;padding:4px 8px;
+       height:var(--tbh,100dvh);max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .chleft{display:contents}
+  .chboardwrap{grid-area:b;align-self:center;width:min(calc(100vw - 290px),calc(var(--tbh,100dvh) - 14px));max-width:none;margin:0}
+  #chtop{grid-area:top}#chbot{grid-area:bot;align-self:end}
+  #chtop,#chbot{margin:0;padding-top:3px;padding-bottom:3px}
+  .chright{grid-area:right;align-self:stretch;width:auto;max-width:none;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .chnote{order:1} .chstat{order:2} .chbtns{order:3} .chmoves{order:4}
   .chcap{display:none} .chmoves{flex:1 1 50px;min-height:46px;height:auto;overflow:auto}
 }
 @media (max-width:860px) and (orientation:portrait){
