@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+KQ 11 rabbit,fox,rabbit,mouse,mouse,fox,fox,mouse,rabbit,rabbit,fox,mouse
+KQ 222 fox,mouse,rabbit,fox,rabbit,fox,fox,mouse,rabbit,mouse,rabbit,mouse
+KQ 5050 rabbit,fox,mouse,fox,mouse,rabbit,rabbit,rabbit,fox,mouse,mouse,fox
+KQ loi []
+  ✓  1 e2e/mua-dong-tam.spec.mjs:49:19 › quay (3.2m)
+
+  1 passed (3.5m)
