@@ -145,3 +145,22 @@ test('Giảm lag: game có nút thì nạp core/nhe.js trước core/table.js v�
 test('Đường Ray: cối xay và vòng đồng hồ không tô lại bản đồ liên tục ở mức hiệu ứng nhẹ', () => {
   for (const g of ['chau-au', 'bac-my']) { const s = read(`games/duong-ray-${g}/index.html`); assert.match(s, /body\.fx-lite \.mill[^{]*\{animation:none!important\}/); assert.match(s, /body\.fx-lite \.carc[^{]*\{transition:stroke/); }
 });
+// 28/12/2026 — Miền Viễn Tây: người chơi báo thuốc nổ nổ mất 3 máu rồi còn chuyền sang người khác. Luật: rút ♠ 2–9 thì nổ, mất 3 máu, BỎ lá; không thì chuyền sang người kế; xét trước Nhà tù.
+test('Miền Viễn Tây: thuốc nổ nổ là bỏ, không chuyền; không nổ thì chuyền đúng người kế', () => {
+  for (const ch of ['vet', 'lucky', 'gambler', 'bart', 'pedro', 'jesse', 'kit', 'sid']) for (const tu of [0, 1]) for (const s of 'shdc') for (let r = 2; r <= 14; r++) {
+    const { L } = loadLogic('bang', 3), t = 1e6, S = L.newGame(seats(5), t), C = L.CARDS, K = k => C.find(c => c.k === k).id, la = C.find(c => c.s === s && c.r === r && c.k !== 'dyn' && c.k !== 'jail'); if (!la) continue;
+    S.phase = 'play'; S.step = 'play'; S.turn = 0; S.first = 0; S.diceUntil = 0; S.P.forEach((p, i) => { p.role = ['sher', 'out', 'out', 'ren', 'dep'][i]; p.ch = i === 1 ? ch : 'vet'; p.max = p.life = 5; p.eq = []; p.hand = []; });
+    const bo = [K('dyn'), K('jail'), la.id]; S.deck = C.filter(c => !c.x && !bo.includes(c.id) && !L.TYPE[c.k].x).map(c => c.id); S.disc = []; S.P[1].eq = tu ? [K('jail'), K('dyn')] : [K('dyn')]; S.deck.push(la.id); if (ch === 'lucky') S.deck.splice(-1, 0, la.id); /* Chàng May Mắn lật hai lá: cho cả hai như nhau */
+    const n0 = S.evN; assert.ok(L.apply(S, 0, { t: 'end' }, t)); const no = s === 's' && r <= 9, e = S.evs.filter(x => x.q > n0), ten = `${ch} ${s}${r} tù ${tu}`;
+    assert.equal(e.some(x => x.k === 'boom' && x.seat === 1), no, ten); const giu = S.P.findIndex(p => p.eq.includes(K('dyn')));
+    if (no) { assert.equal(giu, -1, ten + ': nổ rồi không ai giữ'); assert.ok(S.disc.includes(K('dyn')) || S.P[1].hand.includes(K('dyn')), ten); assert.equal(e.some(x => x.k === 'dynpass'), false, ten); assert.equal(S.P[1].life, ch === 'sid' ? S.P[1].life : 2, ten); }
+    else { const c = e.find(x => x.k === 'dynpass'); assert.deepEqual([c.from, c.to], [1, 2], ten + ': chuyền sang người kế'); assert.equal(S.P[1].life, 5, ten); if (!tu) assert.equal(giu, 2, ten); /* ngồi tù thì người kế rút thử luôn trong cùng nước đi */ const b = e.findIndex(x => x.k === 'boom'); if (b >= 0) { assert.equal(giu, -1, ten); assert.equal([...e].slice(b).some(x => x.k === 'dynpass'), false, ten); } }
+    const q = [...S.evs].map(x => x.q); assert.equal(q.join(), [...q].sort((a, b) => a - b).join()); assert.equal(new Set(q).size, q.length, 'số thứ tự sự kiện không trùng'); }
+});
+
+test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (chủ web chốt 28/12)', () => {
+  const doc = read;
+  for (const f of ['index.html', 'core/goi-y.js', 'core/msgr.js', 'core/pet-games.json', 'giao-luu/index.html', 'tin-tuc.json', 'games/bon-mau/index.html', 'games/bon-mau/luat.html', 'games/bon-mau/ui.js'])
+    assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
+  assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
+});

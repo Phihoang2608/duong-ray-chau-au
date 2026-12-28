@@ -1,11 +1,15 @@
 /* ===================== BẮN! — BỘ BIỂU TƯỢNG RIÊNG (SVG, phong cách huy hiệu đồng miền Tây) ===================== */
 const BGI=(()=>{
   const INK='#3a1a08', BR1='#ffe9a8', BR2='#e0a83a', BR3='#9a6414';
-  let gid=0;
+  /* Màu loang của khung đồng nằm CHUNG một chỗ trong trang. Trước đây mỗi ký hiệu mang một mã riêng tăng dần, nên lần vẽ lại nào
+     trình duyệt cũng tưởng mọi ký hiệu đều mới và thay hết, máy yếu bị khựng (đo 28/12/2026). */
+  const MAU={};
+  function mau(c1,c2,c3){ const k=c1+c2+c3; if(MAU[k]) return MAU[k]; const g=MAU[k]='bgig'+(Object.keys(MAU).length+1);
+    let d=document.getElementById('bgi-mau'); if(!d){ d=document.createElementNS('http://www.w3.org/2000/svg','svg'); d.id='bgi-mau'; d.setAttribute('width','0'); d.setAttribute('height','0'); d.setAttribute('aria-hidden','true'); d.style.position='absolute'; (document.body||document.documentElement).appendChild(d); }
+    d.insertAdjacentHTML('beforeend',`<defs><radialGradient id="${g}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient></defs>`); return g; }
   // khung huy hiệu đồng tròn
-  function coin(inner,{c1=BR1,c2=BR2,c3=BR3}={}){ const g='bgig'+(++gid);
-    return `<defs><radialGradient id="${g}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient></defs>
-      <circle cx="50" cy="50" r="46" fill="url(#${g})" stroke="${INK}" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>${inner}`; }
+  function coin(inner,{c1=BR1,c2=BR2,c3=BR3}={}){
+    return `<circle cx="50" cy="50" r="46" fill="url(#${mau(c1,c2,c3)})" stroke="${INK}" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>${inner}`; }
   const S=(body,vb)=>`<svg viewBox="${vb||'0 0 100 100'}" class="bgic" aria-hidden="true">${body}</svg>`;
   const P={
     // tầm bắn: kính ngắm

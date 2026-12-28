@@ -265,7 +265,7 @@ body #msr-bub{display:none!important}
 .c .cp{font-weight:800;text-shadow:0 0 1px #fff,0 0 2px #fff}
 /* nền phụ: ảnh bản đồ phóng to + làm mờ để không còn khoảng trống ở màn dọc */
 .tp{isolation:isolate}
-.tp::before{content:"";position:absolute;inset:-6%;z-index:-1;pointer-events:none;background:url(assets/pho/ban-m.webp?v=20) center/cover no-repeat;filter:blur(14px) saturate(.85) brightness(1.05);opacity:.9}
+.tp::before{content:"";position:absolute;inset:-6%;z-index:-1;pointer-events:none;background:url(assets/pho/ban-m.webp?v=23) center/cover no-repeat;filter:blur(14px) saturate(.85) brightness(1.05);opacity:.9}
 
 /* ===== ô đất kiểu tile board game: chữ to hơn 25–35%, tương phản cao, không viền đen dày ===== */
 .c .cn{font-size:23px;color:#2e1a0c;letter-spacing:-.3px;text-shadow:0 0 2px #fff,0 0 3px #fff;padding:4px 3px}
