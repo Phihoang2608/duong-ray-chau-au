@@ -5,7 +5,7 @@
    Ở đây dựng đúng thế bài khó, giả cỡ chữ Noto Serif, rồi đo từng khu có đè nhau hay bị cắt không. */
 import { test, expect, tick } from '../lib/fixtures.mjs';
 import { mo, dat, soi, DOC, NGANG } from '../lib/phong-kham.mjs';
-const LA = ['r:depression', 'r:tremors', 'r:anxiety', 'd:tremors', 'd:despair', 'd:depression', 'd:anorexia', 't', 'e'];
+const BENH = ['madness', 'despair', 'depression', 'tremors', 'gambling', 'anxiety', 'impotence', 'anorexia'], LA = [...BENH.map(b => 'd:' + b), ...BENH.slice(0, 7).map(b => 'r:' + b), 't', 'e'];
 
 for (const [ten, CO] of [['dọc', DOC], ['ngang', NGANG]]) for (const may of [1, 2, 3, 4, 5])
   test(`Phòng Khám Tâm Trí trên điện thoại ${ten}, ${may} đối thủ: không gì đè nhau hay bị cắt`, async ({ browser }, info) => {
@@ -14,7 +14,7 @@ for (const [ten, CO] of [['dọc', DOC], ['ngang', NGANG]]) for (const may of [1
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); await tick(page, 300);
       const thu = async (nhan, o) => { await dat(page, o); const r = await soi(page); if (r.length) kq[`${w}×${h} ${nhan}`] = r; };
       for (const chon of LA) await thu('chọn ' + chon, { chon });
-      await thu('tay 8 lá', { tay: 8 }); await thu('8 bệnh, tay 6', { benh: 8, benhDich: 6, tay: 6, chua: 3 }); await thu('phải bỏ bớt', { tay: 8, them: 'bo' }); await thu('chứng run', { tay: 6, them: 'run' }); await thu('chọn lá để lấy', { them: 'lo' }); await thu('không được đánh', { them: 'phat' }); await thu('lượt người khác', { cur: false });
+      await thu('tay 8 lá', { tay: 8 }); await thu('8 bệnh, tay 6', { benh: 8, benhDich: 6, tay: 6, chua: 3 }); await thu('phải bỏ bớt', { tay: 8, them: 'bo' }); await thu('chứng run', { tay: 6, them: 'run' }); await thu('chọn lá để lấy', { them: 'lo' }); for (const chon of ['d:madness', 'd:tremors', 'r:depression']) { await thu('không được đánh, chọn ' + chon, { chon, them: 'phat' }); await thu('không được rút, chọn ' + chon, { chon, them: 'rut' }); } await thu('lượt người khác', { cur: false }); await thu('tên dài', { cur: false, ten: 'Nguyễn Hoàng Dươ' });
     }
     await ctx.close(); expect([...new Set(loi)]).toEqual([]); expect(kq).toEqual({});
   });

@@ -4,7 +4,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, 
 /* Noto Serif: chữ rộng hơn Times khoảng 16%, dòng cao 1,36 lần cỡ chữ */
 const PHONG = [['normal', 'Regular', ''], ['bold', 'Bold', ' Bold']].map(([w, a, b]) => `@font-face{font-family:"Times New Roman";font-weight:${w};src:local("Liberation Serif${b}"),local("LiberationSerif${a === 'Regular' ? '' : '-' + a}"),local("Tinos${b}"),local("Times New Roman${b}");size-adjust:116%;ascent-override:92%;descent-override:25%;line-gap-override:0%}`).join('');
 /* máy của Phi, điện thoại phổ biến, điện thoại nhỏ, trình duyệt còn thanh địa chỉ, và máy đặt cỡ hiển thị/cỡ chữ to (màn CSS hẹp lại) */
-export const DOC = [[384, 853], [384, 725], [412, 915], [390, 760], [360, 740], [360, 640], [320, 711], [320, 640]], NGANG = [[853, 384], [844, 390], [740, 360], [667, 375]];
+export const DOC = [[384, 853], [384, 725], [412, 915], [390, 760], [360, 740], [360, 640], [320, 711], [320, 640]], NGANG = [[853, 384], [844, 390], [780, 340], [740, 360], [667, 375], [800, 310]];
 
 export async function mo(browser, info, may, co, phong = PHONG) {
   const ctx = await browser.newContext({ isMobile: true, hasTouch: true, deviceScaleFactor: 1.875, userAgent: UA, viewport: { width: co[0], height: co[1] }, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL });
@@ -13,7 +13,7 @@ export async function mo(browser, info, may, co, phong = PHONG) {
   if (phong) await page.addStyleTag({ content: phong }); await page.waitForFunction(() => window.__S && document.querySelector('#se .sehand')); return { ctx, page, loi };
 }
 /* Đặt thế bài: chon = lá đang chọn, benh/benhDich = số bệnh, tay = số lá trên tay, co = nhãn phạt của đối thủ cuối */
-export async function dat(page, { chon = 'r:depression', tay = 5, benh = 4, benhDich = 3, co = true, chua = 0, them = null, cur = true } = {}) {
+export async function dat(page, { chon = 'r:depression', tay = 5, benh = 4, benhDich = 3, co = true, chua = 0, them = null, cur = true, ten = '' } = {}) {
   await page.evaluate(o => {
     document.querySelectorAll('.flyc,.flyl,.flyg,.flyd,.flyf,.turnbn,#setip').forEach(e => e.remove()); document.getElementById('sezoom')?.classList.remove('on');
     const S = window.__S, A = Table.API, me = A.me(), K = SE.K, xoay = (n, k) => Array.from({ length: n }, (_, i) => K[(i + k) % K.length]);
@@ -26,10 +26,11 @@ export async function dat(page, { chon = 'r:depression', tay = 5, benh = 4, benh
     S.skip = S.seats.map(() => ({ sit: false, noPlay: false, noDraw: false })); if (o.co) S.skip[(me + S.n - 1) % S.n].noPlay = true;
     S.disc = ['d:despair', 'e']; if (o.them === 'bo') { S.phase = 'discard'; } if (o.them === 'run') S.pending = { type: 'tremor', seat: me, left: 3, until: A.now() + 5000 };
     if (o.them === 'lo') { S.pending = { type: 'anx', seat: me, target: (me + 1) % S.n }; S.hand[(me + 1) % S.n] = kho.slice(0, 8); }
-    if (o.them === 'phat') { S.noPlayNow = true; }
+    if (o.them === 'phat') S.noPlayNow = true; if (o.them === 'rut') S.noDrawNow = true;
+    if (o.ten) { S.seats.forEach((p, i) => { if (i !== me) p.name = o.ten; }); S.feed.unshift({ seat: S.cur, txt: 'kích hoạt cơn Suy nghĩ tự tử của ' + o.ten + '!', n: 99 }); }
     S.gid = 'thu-' + Math.random(); SEUI.render(S, me, A); SEUI.tickView(S, me, A);
-  }, { chon, tay, benh, benhDich, co, chua, them, cur });
-  if (chon && !them && cur) await page.evaluate(() => document.querySelector('#se [data-h="0"]').click());
+  }, { chon, tay, benh, benhDich, co, chua, them, cur, ten });
+  if (chon && (!them || them === 'phat' || them === 'rut') && cur) await page.evaluate(() => document.querySelector('#se [data-h="0"]').click());
   await page.waitForTimeout(350);
 }
 export const soi = page => page.evaluate(() => {

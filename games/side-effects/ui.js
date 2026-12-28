@@ -71,7 +71,7 @@ const SEUI=(()=>{
     else if(ev.k==='epi'){ setTimeout(()=>SND.epi(ev.d),1050); from=seatRc(ev.seat,ME); to=psyRc(ev.to,ME,ev.d); label=`Cơn ${D.n}! ${who(ev.to)}: ${D.epS}`; }
     else return;
     const mid=rc('#se .tbl'); if(!from||!to||!mid) return;
-    const W=innerWidth<640?58:84, cx=r=>r.left+r.width/2-W/2, cy=r=>r.top+r.height/2-W*.75;
+    const W=innerWidth<640||DT()?58:84, cx=r=>r.left+r.width/2-W/2, cy=r=>r.top+r.height/2-W*.75;
     const el=document.createElement('div'); el.className='flyc'; el.style.cssText=`width:${W}px;--c:${c}`;
     el.innerHTML=back?SEArt.back():(key==='t'||key==='e'?SEArt.card(key):SEArt.card(key,{nobadge:0}));
     document.body.appendChild(el);
@@ -80,6 +80,7 @@ const SEUI=(()=>{
     el.animate([{transform:P(from,.6,-8),opacity:.2,offset:0},{transform:Pm,opacity:1,offset:.3},{transform:Pm,opacity:1,offset:.62},{transform:P(to,.7,4),opacity:.95,offset:.93},{transform:P(to,.55,0),opacity:0,offset:1}],{duration:T,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
     const g=document.createElement('div'); g.className='flyg'; g.style.cssText=`left:${mx}px;top:${my}px;--c:${c}`; document.body.appendChild(g);
     const l=document.createElement('div'); l.className='flyl'; l.style.cssText=`left:${mx}px;top:${my+W*.75*sc+10}px;--c:${c}`; l.textContent=label; document.body.appendChild(l);
+    if(DT()){ const h=l.offsetHeight, w=l.offsetWidth; l.style.top=Math.min(my+W*.75*sc+10,innerHeight-h-4)+'px'; l.style.left=Math.max(w/2+4,Math.min(innerWidth-w/2-4,mx))+'px'; }
     fxTimer=setTimeout(()=>{ el.remove(); g.remove(); l.remove(); },T+80);
     if(ev.k==='epi') setTimeout(()=>epiHit(ev,S,ME,D,c),Math.round(T*.86)); 
   }
@@ -191,7 +192,7 @@ const SEUI=(()=>{
     if(S.phase==='over') status=`<div class="mid win">${api.esc(S.seats[S.winner].name)} đã chữa khỏi mọi bệnh!</div>`;
     else if(P&&P.type==='tremor') status=`<div class="mid alert">${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)} lên cơn CHỨNG RUN, bỏ <b>${P.left}</b> lá trong 5 giây! <span class="tm" id="setm">5</span><div class="bar"><i style="animation-duration:${SE_TREM_MS}ms" data-k="${P.until}"></i></div></div>`;
     else if(P&&P.type==='anx') status=`<div class="mid alert">${api.esc(S.seats[P.target].name)} lộ bài cho ${P.seat===ME?'BẠN':api.esc(S.seats[P.seat].name)}${P.seat===ME?', chọn 1 lá để lấy':''}</div>`;
-    else { const cn=api.esc(S.seats[S.cur].name); status=`<div class="mid ${myTurn?'my':''}">${myTurn?'Lượt của BẠN':'Lượt của <b>'+cn+'</b>'} · đã đánh <b>${S.plays}/2</b>${S.phase==='discard'?' · <b class="warn">bỏ bớt còn 6 lá</b>':''}${S.noPlayNow?' · <b class="warn">không được đánh (Liệt dương)</b>':''}${S.noDrawNow?' · <b class="warn">không được rút (Chán ăn)</b>':''} <span class="tm" id="setm"></span></div>`; }
+    else { const cn=api.esc(S.seats[S.cur].name); status=`<div class="mid ${myTurn?'my':''}">${myTurn?'Lượt của BẠN':'Lượt của <b>'+cn+'</b>'} <span class="dd ${S.phase==='discard'||S.noPlayNow?'dai':''}">· đã đánh <b>${S.plays}/2</b></span>${S.phase==='discard'?' · <b class="warn">bỏ bớt còn 6 lá</b>':''}${S.noPlayNow?' · <b class="warn">không được đánh<span class="dai"> (Liệt dương)</span></b>':''}${S.noDrawNow?' · <b class="warn">không được rút<span class="dai"> (Chán ăn)</span></b>':''} <span class="tm" id="setm"></span></div>`; }
     h+=`<div class="center"><div class="piles"><div class="pl"><div class="pc">${SEArt.back()}<em>${S.deck.length}</em></div><small>Bài bốc</small></div><div class="pl"><div class="pc">${S.disc.length?SEArt.card(S.disc[S.disc.length-1]):'<div class="empty"></div>'}<em>${S.disc.length}</em></div><small>Bài đã đánh</small></div></div>
       <div class="show">${showC?`<div class="shc" data-k="${showC}">${SEArt.card(showC)}</div>`:''}<div class="sht">${showTxt}</div></div></div>${status}`;
     if(P&&P.type==='anx'&&P.seat===ME) h+=`<div class="anxrow">${S.hand[P.target].map((c,i)=>`<div class="ac" data-anx="${i}">${SEArt.card(c,{cls:'hand'})}</div>`).join('')}<button class="sbtn" data-a="anxSkip">Không lấy</button></div>`;
