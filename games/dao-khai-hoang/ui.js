@@ -64,7 +64,7 @@ const KHUI=(()=>{
     if(o)status=o.from===me?'Bạn đang đề nghị trao đổi':api.esc(S.seats[o.from].name)+' muốn trao đổi';
     else if(pendingOffer)status='Đang gửi yêu cầu trao đổi…';
     else if(seven)status='Ra số 7!'+(waiting?'':' · '+(st||'').replace(/^Ra 7!\s*/,''));
-    else if(knight)status=S.turn!==me?api.esc(S.seats[S.turn].name)+' dùng thẻ Hiệp sĩ':'Dùng thẻ Hiệp sĩ · '+(robH!=null?'Chọn người lấy 1 lá':'Bấm ô đất dời kẻ cướp');
+    else if(knight)status=S.turn!==me?api.esc(S.seats[S.turn].name)+' dùng thẻ Hiệp sĩ':'Dùng thẻ Hiệp sĩ · '+(robH!=null?'Chọn người lấy 1 lá':'Chọn ô dời kẻ cướp');
     else if(own&&!waiting&&!/^Đến lượt bạn/.test(status))status='Đến lượt bạn · '+status.replace(/^Lượt của bạn · /,'');
     const msg=waiting?'Đang lăn xúc xắc…':(pendingOffer?'Chờ chủ phòng xác nhận…':Date.now()<sayUntil&&sayTxt?sayTxt:(log[0]?api.esc(log[0]):'Ván đấu đang diễn ra.'));
     setH(root.querySelector('.kh-notice-status'),status);
