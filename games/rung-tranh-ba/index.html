@@ -2618,7 +2618,8 @@ const HL = {el: null, hen: [], im: null, dung: null, nap(){ if (!HL.im){ HL.im =
     if (GIO.tua || S.over) return; HL.dong(); let o = HL.el; if (!o){ o = HL.el = document.createElement('div'); o.id = 'hl'; o.setAttribute('role', 'status'); document.body.append(o); }
     const h = (ms, fn) => HL.hen.push(setTimeout(fn, ms)), D = HLC.DAI * 1000; vungTren(o);
     o.innerHTML = `<div class="o"><canvas role="img" aria-label="Hỗn loạn!"></canvas>${mat ? `<b class="tru" style="--c:${MAU.bird}">−${mat}</b>` : ''}</div>`;
-    o.className = 'on'; HL.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), {nhe: LITE || brawlLite, tinh: giamDong}); HL.nhac(.3); sfx('chaos'); h(D - 300, () => o.classList.add('tat')); h(D, HL.dong);
+    o.className = 'on'; HL.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), {nhe: LITE || brawlLite, tinh: giamDong}); HL.nhac(.3); sfx('chaos'); const noi = () => VQ.some(v => v.fn.noi);      // cảnh đổi thủ lĩnh đang chờ ngay sau thì giữ hình lại cho nó tan vào
+    h(D - 300, () => noi() || o.classList.add('tat')); h(D, () => noi() || HL.dong()); h(D + 700, HL.dong);
   }, bao(mat){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => HL.mo(mat), HLC.DAI * 1000, 0); }};
 /* CHIM ĐỔI THỦ LĨNH: diễn tiếp cảnh Hỗn loạn với đúng chiếc ngai và vương miện đó, xem do-choi/len-ngoi.js */
 const DCH = {el: null, hen: [], dung: null, anh: null,
@@ -2627,11 +2628,11 @@ const DCH = {el: null, hen: [], dung: null, anh: null,
   dong(){ DCH.hen.forEach(clearTimeout); DCH.hen = []; if (DCH.dung){ DCH.dung(); DCH.dung = null; HL.nhac(1); } if (DCH.el){ DCH.el.className = ''; DCH.el.innerHTML = ''; } },
   mo(cu, moi){
     if (GIO.tua || S.over || !LEADERS[moi]) return; DCH.dong(); let o = DCH.el; if (!o){ o = DCH.el = document.createElement('div'); o.id = 'dch'; o.setAttribute('role', 'status'); document.body.append(o); }
-    const h = (ms, fn) => DCH.hen.push(setTimeout(fn, ms)), L = LEADERS[moi], A = DCH.nap(), D = LNC.DAI * 1000, co = LEADERS[cu], b = {nhe: LITE || brawlLite, tinh: giamDong, moi: A.chim[moi], k: moi, cu: co ? A.chim[cu] : null, kc: cu, ten: L.n, viec: L.v.map(c => A.viec[c])}; vungTren(o);
+    const h = (ms, fn) => DCH.hen.push(setTimeout(fn, ms)), L = LEADERS[moi], A = DCH.nap(), D = LNC.DAI * 1000, co = LEADERS[cu], noi = !!HL.el && HL.el.className === 'on', b = {noi, nhe: LITE || brawlLite, tinh: giamDong, moi: A.chim[moi], k: moi, cu: co ? A.chim[cu] : null, kc: cu, ten: L.n, viec: L.v.map(c => A.viec[c])}; vungTren(o);
     o.innerHTML = `<div class="o"><canvas role="img" aria-label="Thủ lĩnh mới: ${L.n}"></canvas></div>`;
     const du = () => { if (!b.moi.naturalWidth || co && !b.cu.naturalWidth) return false; if (co && !b.toi) b.toi = DCH.toi(b.cu); return true; };
-    o.className = 'on'; DCH.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), b, LNC.ve, LNC.DAI, LNC.DUNG, du); HL.nhac(.3); sfx('len_ngoi'); h(D - 300, () => o.classList.add('tat')); h(D, DCH.dong);
-  }, bao(cu, moi){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => DCH.mo(cu, moi), LNC.DAI * 1000, 0); }};
+    o.className = noi ? 'on noi' : 'on'; if (noi){ HL.hen.forEach(clearTimeout); HL.hen = [setTimeout(() => { HL.dong(); HL.nhac(.3); }, 400)]; HL.el.className = 'on tan'; } DCH.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), b, LNC.ve, LNC.DAI, LNC.DUNG, du); HL.nhac(.3); sfx('len_ngoi'); h(D - 300, () => o.classList.add('tat')); h(D, DCH.dong);
+  }, bao(cu, moi){ if (GIO.tua || (REPLAY && !NET.on)) return; const f = () => DCH.mo(cu, moi); f.noi = true; vq(f, LNC.DAI * 1000, 0); }};
 function thanhThu(e, cid){ const cu = S.vag.rel[e]; S.vag.rel[e] = -1; return cu >= 0; }      // trả về true nếu vừa trở mặt
 
 /* TRẬN ĐÁNH: kéo gần → dàn hàng thủ thế → đánh qua đỡ lại → xông vào làn khói → khói tan, ai ngã mới trừ → về chỗ */

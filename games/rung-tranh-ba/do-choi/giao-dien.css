@@ -899,10 +899,10 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 #hl canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}@keyframes hlhien{from{opacity:0}}
 #hl .tru{position:absolute;right:-9%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1.6s cubic-bezier(.2,1.7,.4,1) both}
 /* Chim đổi thủ lĩnh: cùng khuôn với #hl, cảnh vẽ ở len-ngoi.js */
-#dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.95)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}
+#dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.95)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}#hl.tan{animation:hltan .38s both}@keyframes hltan{to{opacity:0}}
 #dch .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.05);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
 #dch .o:before{content:"";position:absolute;inset:-34%;background:radial-gradient(closest-side,rgba(8,14,42,.72),rgba(8,14,42,.46) 55%,rgba(8,14,42,0));animation:hlhien .3s both}
-#dch canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}
+#dch canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}#dch.noi canvas{animation:none}#dch.noi .o:before{animation-duration:.38s}
 @media(max-height:480px) and (orientation:landscape){#qh .tk{height:38px;border-radius:19px;gap:6px}#qh .tk .av{width:30px;height:30px}#qh .tk b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#qh *,#dch *,#hl *,.nhayd b,.nc .gt b.cong{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
