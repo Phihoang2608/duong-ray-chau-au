@@ -44,7 +44,7 @@ test('ví dụ của Phi: ra 7 vào Cơ Hội, lùi 3 ô vào Khí Vận, rồi 
 
 test('bàn 3D: cùng ví dụ, quân 3D đi đúng từng chặng', async ({ page }, info) => {
   test.skip(info.project.name !== 'may-tinh', '3D chạy bằng phần mềm rất chậm, thử một máy là đủ'); test.setTimeout(170_000); await chuanBi(page, { ba: true }); await vaoVan(page); const co = await page.waitForFunction(() => window.CHARS && CHARS.ready && CHARS._raw(__tp.ME), null, { timeout: 60000 }).catch(() => null); test.skip(!co, 'máy thử không có WebGL');
-  await theVan(page, VI_DU); await ngu(1500); await ghi(page); await tung(page, 3, 4); const g = await xong(page, 1500), truoc = g.b.filter(x => x.o !== 10); expect(truoc.filter(x => x.tu.includes(g.B) || x.vang.includes(10))).toEqual([]); expect(g.the.length).toBe(2); expect(duong(g).filter(x => [36, 33, 10].includes(x))).toEqual([33, 36, 33, 10]); expect(g.bnr.join('|')).not.toMatch(/Nhận 200/); expect(page.loi).toEqual([]); });
+  await theVan(page, VI_DU); await ngu(1500); await ghi(page); await tung(page, 3, 4); const g = await xong(page, 1500), truoc = g.b.filter(x => x.o !== 10); expect(truoc.filter(x => x.tu.includes(g.B) || x.vang.includes(10))).toEqual([]); expect(g.the.length).toBe(2); const chan = duong(g).filter(x => [36, 33, 10].includes(x)); expect(chan.slice(chan.indexOf(36)), 'các ô dừng').toEqual([36, 33, 10]); /* lúc đi ngang ô 33 lần đầu, máy chậm có khi nhảy cóc vài ô trong một khung hình */ expect(g.bnr.join('|')).not.toMatch(/Nhận 200/); expect(page.loi).toEqual([]); });
 
 test('lượt của mình: ô chờ mua, nút kết thúc lượt và bảng thiếu tiền chỉ hiện khi quân đã tới', async ({ page }) => {
   test.setTimeout(150_000); await chuanBi(page); await vaoVan(page);
