@@ -2,19 +2,19 @@
    Mọi thứ là hàm của thời gian t (giây) nên xem ở khung nào cũng giống nhau. Tọa độ theo hình gốc 1254 x 1254. Mảnh cắt bằng tools/rung-tranh-ba/hon-loan */
 export const DAI = 4.7, MIEN = [1.56, 2.3, 2.66], ANH = 'img/hon-loan-manh.webp?v=1';
 /* tên: [x, y, rộng, cao trong tấm ghép, x, y, rộng, cao trong hình gốc] */
-const M = {"bird":[0,0,552,585,225,300,766,813],"throneL":[554,0,220,546,293,34,305,759],"throneR":[776,0,210,546,671,34,292,759],"wingR":[0,587,278,298,773,349,386,414],"wingL":[280,587,276,297,94,350,384,413],"flagL":[558,587,238,271,22,153,330,376],"flagR":[798,587,235,271,907,151,326,377],"nestR":[0,887,338,207,604,850,470,288],"capeR":[340,887,329,206,775,688,457,286],"capeL":[671,887,326,203,32,688,453,282],"nestL":[0,1096,330,203,184,856,459,282],"crown":[332,1096,200,180,512,15,278,250],"scrollL":[988,0,179,156,138,778,249,216],"scrollR":[534,1096,185,156,848,783,257,216],"ribbon":[0,1301,667,141,161,1045,927,196],"long3":[1035,587,69,132,15,520,96,183],"long4":[1106,587,67,129,1145,524,93,179],"long2":[999,887,108,124,1026,88,150,172],"long5":[721,1096,91,124,35,1004,126,172],"long6":[814,1096,89,123,1092,1005,123,171],"long1":[905,1096,107,120,80,88,149,166],"gay1":[1109,887,47,60,105,938,65,83],"gay3":[1014,1096,64,54,1022,989,89,75],"gay2":[1080,1096,41,30,1103,942,57,42],"gay4":[1123,1096,40,17,169,1049,56,23]};
-const PI = Math.PI, kep = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, doan = (t, a, b) => kep((t - a) / (b - a)), em = k => k * k * (3 - 2 * k), ra = k => 1 - (1 - k) ** 3, vao = k => k * k,
+export const M = {"bird":[0,0,552,585,225,300,766,813],"throneL":[554,0,220,546,293,34,305,759],"throneR":[776,0,210,546,671,34,292,759],"wingR":[0,587,278,298,773,349,386,414],"wingL":[280,587,276,297,94,350,384,413],"flagL":[558,587,238,271,22,153,330,376],"flagR":[798,587,235,271,907,151,326,377],"nestR":[0,887,338,207,604,850,470,288],"capeR":[340,887,329,206,775,688,457,286],"capeL":[671,887,326,203,32,688,453,282],"nestL":[0,1096,330,203,184,856,459,282],"crown":[332,1096,200,180,512,15,278,250],"scrollL":[988,0,179,156,138,778,249,216],"scrollR":[534,1096,185,156,848,783,257,216],"ribbon":[0,1301,667,141,161,1045,927,196],"long3":[1035,587,69,132,15,520,96,183],"long4":[1106,587,67,129,1145,524,93,179],"long2":[999,887,108,124,1026,88,150,172],"long5":[721,1096,91,124,35,1004,126,172],"long6":[814,1096,89,123,1092,1005,123,171],"long1":[905,1096,107,120,80,88,149,166],"gay1":[1109,887,47,60,105,938,65,83],"gay3":[1014,1096,64,54,1022,989,89,75],"gay2":[1080,1096,41,30,1103,942,57,42],"gay4":[1123,1096,40,17,169,1049,56,23]};
+export const PI = Math.PI, kep = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, doan = (t, a, b) => kep((t - a) / (b - a)), em = k => k * k * (3 - 2 * k), ra = k => 1 - (1 - k) ** 3, vao = k => k * k,
   bat = (k, s = 1.7) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2, lo = (a, b, k) => a + (b - a) * k, NUT = .62;
 /* lò xo tắt dần sau một cú va lúc t0 */
-const rung = (t, t0, tan, tat) => t < t0 ? 0 : Math.exp(-(t - t0) * tat) * Math.sin((t - t0) * tan);
-function manh(c, im, n){ const m = M[n]; c.drawImage(im, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7]); }
+export const rung = (t, t0, tan, tat) => t < t0 ? 0 : Math.exp(-(t - t0) * tat) * Math.sin((t - t0) * tan);
+export function manh(c, im, n){ const m = M[n]; c.drawImage(im, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7]); }
 /* vải và cánh: cắt thành nhiều dải dọc, mỗi dải xiên theo dải kế bên nên uốn lượn liền mạch */
-function dai(c, im, n, so, f){
+export function dai(c, im, n, so, f){
   const m = M[n], b = Math.ceil(m[2] / so), tx = m[6] / m[2]; let q = f(0);
   for (let x = 0; x < m[2]; x += b){ const w = Math.min(b, m[2] - x), r = f((x + w) / m[2]), W = w * tx, them = x + w < m[2] ? 1 : 0; c.save(); c.transform((W + r[0] - q[0]) / W, (r[1] - q[1]) / W, 0, (q[2] + r[2]) / 2, m[4] + x * tx + q[0], m[5] + q[1]); c.drawImage(im, m[0] + x, m[1], w + them, m[3], 0, 0, (w + them) * tx, m[7]); c.restore(); q = r; }
 }
-function xoay(c, px, py, g, dx = 0, dy = 0, sx = 1, sy = 1){ c.translate(px + dx, py + dy); c.rotate(g); c.scale(sx, sy); c.translate(-px, -py); }
-const boc = (c, h) => { c.save(); h(); c.restore(); };
+export function xoay(c, px, py, g, dx = 0, dy = 0, sx = 1, sy = 1){ c.translate(px + dx, py + dy); c.rotate(g); c.scale(sx, sy); c.translate(-px, -py); }
+export const boc = (c, h) => { c.save(); h(); c.restore(); };
 /* mí mắt: phủ lông xanh lên nửa trên của mắt */
 const MAT = [[[521, 592], [530, 566], [549, 546], [572, 539], [602, 550], [619, 574], [613, 592], [590, 607], [551, 618], [527, 616]], [[673, 581], [696, 565], [720, 558], [745, 577], [757, 606], [758, 635], [738, 634], [699, 615], [680, 602]]];
 function miMat(c, k){
@@ -93,8 +93,9 @@ export function ve(c, im, t, o = {}){
 }
 /* chạy cảnh trên một tấm canvas. Vùng vẽ rộng hơn hình để lông và mảnh vỡ bay ra ngoài khung */
 export const VUNG = {x: -190, y: -110, w: 1634, h: 1420};
-export function chay(cv, im, o = {}){
+/* dùng chung cho cảnh đổi thủ lĩnh (len-ngoi.js): h là hàm vẽ, dai là số giây, dung là khung đứng yên khi máy bật bớt chuyển động */
+export function chay(cv, im, o = {}, h = ve, giay = DAI, dung = 3.5, du = () => true){
   const c = cv.getContext('2d'), rong = cv.clientWidth || 400, dp = Math.min(o.nhe ? 1.25 : 2, window.devicePixelRatio || 1), W = cv.width = Math.round(rong * dp), H = cv.height = Math.round(W * VUNG.h / VUNG.w), k = W / VUNG.w, t0 = performance.now(); let id = 0, cuoi = -1, xong = false;
-  const khung = () => { if (xong) return; const t = o.tinh ? 3.5 : (performance.now() - t0) / 1000; if (!o.nhe || o.tinh || t - cuoi > .03){ cuoi = t; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); if (im.complete && im.naturalWidth){ c.setTransform(k, 0, 0, k, -VUNG.x * k, -VUNG.y * k); ve(c, im, t, o); } } if (t < DAI + .4 && !(o.tinh && im.complete)) id = requestAnimationFrame(khung); };
+  const khung = () => { if (xong) return; const t = o.tinh ? dung : (performance.now() - t0) / 1000; if (!o.nhe || o.tinh || t - cuoi > .03){ cuoi = t; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); const co = im.complete && im.naturalWidth && du(); if (co){ c.setTransform(k, 0, 0, k, -VUNG.x * k, -VUNG.y * k); h(c, im, t, o); } if (o.tinh && co) return; } if ((performance.now() - t0) / 1000 < giay + .4) id = requestAnimationFrame(khung); };
   khung(); return () => { xong = true; cancelAnimationFrame(id); };
 }
