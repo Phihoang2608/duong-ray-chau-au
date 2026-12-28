@@ -1,0 +1,65 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+(node:4200) MetadataLookupWarning: received unexpected error = Request failed with status code 401 code = UNKNOWN
+(Use `node --trace-warnings ...` to show where the warning was created)
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test /ho-so.spec.js --project=android --workers=2 --reporter=list[22m
+
+Running 11 tests using 2 workers
+
+  ✓   1 [android] › ho-so.spec.js:24:1 › mọi bảng xếp hạng đều chạm được: BXH tuần, danh sách ở khung bên (6.6s)
+  ✓   2 [android] › ho-so.spec.js:12:1 › chạm người trong bảng xếp hạng: hồ sơ, các ván của một game, bảng tổng kết, quay lại, đóng (7.5s)
+  ✓   3 [android] › ho-so.spec.js:29:1 › người chưa chơi ván nào, tài khoản đã xóa, khách chưa đăng nhập (5.2s)
+  ✓   4 [android] › ho-so.spec.js:35:1 › rất nhiều ván: tải từng 10 ván một, hết thì thôi; ván cũ chỉ còn tên và điểm (5.6s)
+  ✓   5 [android] › ho-so.spec.js:43:1 › ván cũ Miền Viễn Tây không ghi được thắng thua: không ghi bừa là thua (4.4s)
+  ✓   6 [android] › ho-so.spec.js:47:1 › mạng đứt lúc mở hồ sơ: có nút Thử lại, không treo; có mạng là xem được (3.8s)
+  ✓   7 [android] › ho-so.spec.js:51:1 › luật máy chủ: chỉ thêm ván của chính mình, không sửa, không xóa, không đọc tràn lan (3.9s)
+  ✓   8 [android] › ho-so.spec.js:59:87 › xong một ván bang: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (5.3s)
+  ✓   9 [android] › ho-so.spec.js:59:87 › xong một ván da-quy: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (4.8s)
+  ✘  10 [android] › ho-so.spec.js:59:87 › xong một ván phom: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (5.3s)
+  ✓  11 [android] › ho-so.spec.js:66:1 › vừa mọi cỡ màn hình, bàn đông người không tràn trang, không nút nào bị che (8.7s)
+
+
+  1) [android] › ho-so.spec.js:59:87 › xong một ván phom: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần 
+
+    TypeError: Cannot read properties of undefined (reading 't')
+
+      61 |   const r = await page.evaluate(([g, ns, n]) => { const L = (0, eval)(ns), ghe = Array.from({ length: n }, (_, i) => ({ name: i ? 'Bạn ' + i : 'Phi Thu', bot: i > 0, lvl: 'easy', pid: 'BIMAT' + i, av: 'a:cao' })); let t = Date.now(), S, i; for (let lan = 0; lan < 30; lan++) { S = L.newGame(ghe.map(x => ({ ...x, bot: true })), t); const goc = JSON.parse(JSON.stringify(S)); for (i = 0; i < 6000 && !(S.phase === 'over' || S.phase === 'result'); i++) { t += 1000; if (L.tick) L.tick(S, t); for (const s of L.whoActs(S) || []) { const a = L.botAction(S, s, t); if (a && L.apply(S, s, a, t)) break; } }
+      62 |       const W = PBG_VAN.doc(g, S).w; if (!W.includes(0)) continue; S.seats.forEach((p, i) => p.bot = i > 0); const o = { id: g, title: g, code: 'ABCD', link: 'x', mode: 'host', ME: 0 }; PBG.onState({ ...o, S: goc }); PBG.onState({ ...o, S }); PBG.onState({ ...o, S }); return { W: [...W], n: S.seats.length }; } return null; }, [g, ns, n]); expect(r).toBeTruthy();
+    > 63 |   await expect.poll(async () => ((await doc('users/' + tk.uid)).byGame || {})[g], { timeout: 15000 }).toMatchObject({ games: 1, wins: 1 }); const h = await doc('users/' + tk.uid), t = h.history[0].t; expect(h.history).toHaveLength(1); expect(h.history[0].win).toBe(true);
+         |                                                                                                                                                                                                      ^
+      64 |   let v; await expect.poll(async () => v = await doc(`users/${tk.uid}/van/${g}/tran/${t}`), { timeout: 15000 }).toBeTruthy(); expect(v.b).not.toContain('BIMAT'); expect(v.b).not.toContain('ABCD'); const b = JSON.parse(v.b); expect([b.k, b.p.length, b.w]).toEqual([1, n, r.W]); expect(b.r.length).toBeGreaterThan(0); expect(page.loi).toEqual([]); });
+      65 |
+      66 | test('vừa mọi cỡ màn hình, bàn đông người không tràn trang, không nút nào bị che', async ({ page }, info) => {
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/ho-so.spec.js:63:198
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/ho-so-xong-một-ván-phom-số-e7943-ết-lên-máy-chủ-đúng-một-lần-android/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/ho-so-xong-một-ván-phom-số-e7943-ết-lên-máy-chủ-đúng-một-lần-android/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/ho-so-xong-một-ván-phom-số-e7943-ết-lên-máy-chủ-đúng-một-lần-android/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/ho-so-xong-một-ván-phom-số-e7943-ết-lên-máy-chủ-đúng-một-lần-android/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [android] › ho-so.spec.js:59:87 › xong một ván phom: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần 
+  10 passed (34.5s)
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test /ho-so.spec.js --project=android --workers=2 --reporter=list[22m" exited with code 1
