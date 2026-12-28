@@ -1,0 +1,22 @@
+
+Running 17 tests using 4 workers
+
+  ✓   3 e2e/chup.spec.mjs:6:36 › chup 3 (13.6s)
+  ✓   1 e2e/chup.spec.mjs:6:36 › chup 1 (13.7s)
+  ✓   2 e2e/chup.spec.mjs:6:36 › chup 4 (15.5s)
+  ✓   5 e2e/chup.spec.mjs:6:36 › chup 5 (13.2s)
+  ✓   4 e2e/chup.spec.mjs:6:36 › chup 2 (1.3m)
+  ✓   6 e2e/chup.spec.mjs:26:97 › van doc 1 (1.7m)
+  ✓   7 e2e/chup.spec.mjs:26:97 › van doc 2 (1.8m)
+  ✓   8 e2e/chup.spec.mjs:26:97 › van doc 3 (1.7m)
+  ✓   9 e2e/chup.spec.mjs:26:97 › van doc 5 (1.7m)
+  ✓  10 e2e/chup.spec.mjs:26:97 › van nho 1 (1.7m)
+  ✓  11 e2e/chup.spec.mjs:26:97 › van nho 2 (1.7m)
+  ✓  12 e2e/chup.spec.mjs:26:97 › van nho 3 (1.7m)
+  ✓  13 e2e/chup.spec.mjs:26:97 › van nho 5 (1.6m)
+  ✓  14 e2e/chup.spec.mjs:26:97 › van ngang 1 (1.7m)
+  ✓  15 e2e/chup.spec.mjs:26:97 › van ngang 2 (1.7m)
+  ✓  16 e2e/chup.spec.mjs:26:97 › van ngang 3 (1.7m)
+  ✓  17 e2e/chup.spec.mjs:26:97 › van ngang 5 (1.3m)
+
+  17 passed (6.1m)
