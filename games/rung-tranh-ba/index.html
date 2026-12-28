@@ -702,43 +702,16 @@ function hinhDong(g, dai, buoc){ scene.add(g); buoc(0); hinhL.push({g, dai, buoc
 function hinhStep(dt){ for (let i = hinhL.length - 1; i >= 0; i--){ const h = hinhL[i]; h.t += dt; if (h.t < h.dai){ h.buoc(h.t); continue; } scene.remove(h.g); h.g.children.forEach(m => m.material.dispose()); hinhL.splice(i, 1); } }
 const bat = x => { x = min1(x) - 1; return 1 + x * x * (2.9 * x + 1.9); };      // phồng quá một chút rồi về cỡ thật
 const tam = (map, mau, ro = 8) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map, color: mau, transparent: true, depthWrite: false, depthTest: false, toneMapped: false})); m.renderOrder = ro; m.scale.setScalar(.001); return m; };
-/* Cụm mây nặn tròn như đồ chơi: mép gọn, sáng phía trên, sẫm phía dưới. Tô màu lửa hay khói bằng màu của tấm hình */
-let mayTex = null, loeTex = null, manhTex = null;
-function noTexture(){
-  if (mayTex) return; const h = n => hash(n * 4.7 + 1);
-  mayTex = cvTex(256, (g, S) => { const B = [[128, 132, 78]]; for (let i = 0; i < 9; i++){ const a = i / 9 * 6.283 + h(i) * .4; B.push([128 + Math.cos(a) * 64, 130 + Math.sin(a) * 60, 36 + h(i + 20) * 15]); }
-    const T = (x, y, r) => { const q = g.createRadialGradient(x - r * .3, y - r * .42, r * .08, x, y, r * 1.04); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#f3efe9'); q.addColorStop(.85, '#cfc4b8'); q.addColorStop(1, '#b3a496'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); };
-    B.slice(1).sort((a, b) => a[1] - b[1]).forEach(b => T(...b)); T(...B[0]); [[98, 104, 34], [152, 96, 30], [128, 142, 38], [92, 152, 28], [164, 150, 30]].forEach(b => { g.globalAlpha = .85; T(...b); }); g.globalAlpha = 1;
-    g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(0, 40, 0, 230); q.addColorStop(0, 'rgba(255,255,255,.35)'); q.addColorStop(.45, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(96,44,16,.42)'); g.fillStyle = q; g.fillRect(0, 0, S, S); });
-  loeTex = cvTex(256, (g, S) => { const ve = (R, r, m) => { g.fillStyle = m; g.beginPath(); for (let i = 0; i < 28; i++){ const a = i / 28 * 6.283, q = i % 2 ? r : R * (.78 + .22 * h(i)); g.lineTo(S / 2 + Math.cos(a) * q, S / 2 + Math.sin(a) * q); } g.closePath(); g.fill(); }; const q = g.createRadialGradient(128, 128, 10, 128, 128, 128); q.addColorStop(0, 'rgba(255,214,90,.95)'); q.addColorStop(.55, 'rgba(255,170,50,.55)'); q.addColorStop(1, 'rgba(255,140,30,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); ve(S * .41, S * .2, '#ff9a24'); ve(S * .34, S * .17, '#ffd24a'); ve(S * .25, S * .13, '#fffbe6'); });
-  manhTex = [0, 1, 2].map(k => cvTex(64, (g, S) => { g.translate(32, 32); g.lineJoin = 'round'; if (k === 0){ g.fillStyle = '#7a4a22'; g.beginPath(); g.roundRect(-26, -8, 52, 17, 5); g.fill(); g.fillStyle = '#b87a3e'; g.beginPath(); g.roundRect(-26, -10, 52, 14, 5); g.fill(); g.fillStyle = '#d79a5a'; g.fillRect(-20, -7, 34, 3); }
-    else if (k === 1){ g.fillStyle = '#6d4a2c'; g.beginPath(); g.moveTo(-18, 8); g.lineTo(-12, -13); g.lineTo(8, -17); g.lineTo(19, 0); g.lineTo(9, 16); g.closePath(); g.fill(); g.fillStyle = '#96693f'; g.beginPath(); g.moveTo(-12, 1); g.lineTo(-8, -11); g.lineTo(7, -14); g.lineTo(12, -3); g.closePath(); g.fill(); } else laVe(g, 24, '#6fa53a', '#3f6f22'); }));
-}
 function laVe(g, r, m, v){ const p = new Path2D(`M0 ${-r}C${r * .85} ${-r * .5} ${r * .75} ${r * .55} 0 ${r}C${-r * .75} ${r * .55} ${-r * .85} ${-r * .5} 0 ${-r}Z`); g.fillStyle = m; g.fill(p); g.save(); g.clip(p); g.fillStyle = 'rgba(255,255,190,.28)'; g.fillRect(-r, -r, r, r * 2); g.restore(); g.strokeStyle = v; g.lineWidth = r * .1; g.beginPath(); g.moveTo(0, -r * .8); g.lineTo(0, r * 1.2); g.stroke(); }
-const DAIMAU = [[0, 0xfff3a6], [.16, 0xffd034], [.38, 0xff8f22], [.6, 0xea5a28], [.78, 0xc98a62], [1, 0xf0dfc4]].map(([k, m]) => [k, new THREE.Color(m)]);
-const mauNo = (c, k) => { let i = 1; while (i < DAIMAU.length - 1 && DAIMAU[i][0] < k) i++; const [a, A] = DAIMAU[i - 1], [b, B] = DAIMAU[i]; return c.lerpColors(A, B, min1((k - a) / (b - a))); };
-/* NỔ BÙM: loé sao, quả lửa phồng lên từ giữa, vòng bụi lăn ra sát đất, mảnh gỗ và đất bắn tung rồi mây co lại biến mất */
+/* NỔ BÙM: chớp sáng, lửa phụt ra bốn phía, bụi dày che kín khu rồi cuộn lên thành khói (do-choi/sup.js) */
 function quetFx(cid){
-  if (GIO.tua) return; noTexture(); const x = CL[cid].x, z = CL[cid].z + RK * .16, R = RK * 1.02, it = brawlLite || LITE || MOBILE, g = new THREE.Group(), P = [], M = [], rd = Math.random; g.position.set(x, GY, z);
-  const may = u => { const m = tam(mayTex, u.mau || 0xffffff, u.ro || 8); m.material.rotation = (rd() - .5) * .5; m.userData = u; g.add(m); P.push(m); };
-  const nV = it ? 11 : 16, nN = it ? 8 : 11, nC = it ? 6 : 8, KM = [0xf6e3bf, 0xe9cfa2, 0xdcbb8c];
-  for (let i = 0; i < nV; i++){ const a = (i + rd() * .5) / nV * 6.283; may({a, d0: R * .35, d1: R * (1.02 + rd() * .22), y0: .5, y1: .9 + rd() * .6, co: 4 + rd() * 1.8, tre: .04, tan: .72 + rd() * .3, mau: KM[i % 3], ro: 7}); }
-  for (let i = 0; i < nN; i++) may({lua: .72 + (i % 3) * .1, a: i * 2.4, d0: 0, d1: R * .72 * Math.sqrt((i + .4) / nN), y0: 1, y1: 1.6 + rd() * 1.2, co: 8.2 + rd() * 1.2, tre: i / nN * .1, tan: .92 + rd() * .22});
-  for (let i = 0; i < nC; i++){ const h = (i + 1) / nC; may({lua: .98 + (i % 2) * .14, a: i * 2.4 + 1, d0: 0, d1: R * (.12 + (h > .5 ? .26 : .1)), y0: 1, y1: 2.5 + h * 6.5, co: 5.4 + h * 2.6, tre: .06 + h * .1, tan: 1.05 + h * .2, ro: 9}); }
-  if (!giamDong) for (let i = 0, n = it ? 12 : 18; i < n; i++){ const m = tam(manhTex[i % 3], 0xffffff, 10), a = i / n * 6.283 + rd() * .4, v = 7 + rd() * 6; m.userData = {vx: Math.cos(a) * v, vz: Math.sin(a) * v * .7, vy: 12 + rd() * 9, q: rd() * 6, w: (rd() - .5) * 16, co: 1.5 + rd() * .9}; g.add(m); M.push(m); }
-  const L = tam(loeTex, 0xffffff, 11); L.position.y = 2.6; L.material.rotation = rd() * 6; g.add(L);
-  hinhDong(g, 1.95, t => {
-    L.scale.setScalar(Math.max(.001, R * 3.5 * bat(t / .12) * (1 - min1((t - .13) / .16)))); L.visible = t < .3;
-    P.forEach(m => { const u = m.userData, k = t - u.tre; if (k < 0) return; const e = giamDong ? 1 : em3(k / (u.lua ? .34 : .62)), c = min1((k - u.tan) / .5), d = u.d0 + (u.d1 - u.d0) * e;
-      m.scale.setScalar(Math.max(.001, u.co * bat(k / .24) * (1 + min1(k / 1.2) * .12) * (1 - c * c * (3 - 2 * c)))); m.position.set(Math.cos(u.a) * d, u.y0 + (u.y1 - u.y0) * e + c * 1.6, Math.sin(u.a) * d * .78); if (u.lua) mauNo(m.material.color, k / u.lua); });
-    M.forEach(m => { const u = m.userData, y = 1.4 + u.vy * t - 17 * t * t, dat = y < .3; if (!dat || !u.x){ u.x = u.vx * t; u.z = u.vz * t; u.r = u.q + u.w * t; } const c = min1((t - 1.35) / .4); m.position.set(u.x, Math.max(.3, y), u.z); m.material.rotation = u.r; m.scale.setScalar(Math.max(.001, u.co * min1(t / .08) * (1 - c))); });
-  });
-  shock(x, GY + .3, z, 0xfff0c0, R * 1.5); if (!giamDong && DONG) shake = Math.max(shake, .75);
+  if (GIO.tua) return; const x = CL[cid].x, z = CL[cid].z + RK * .16, R = RK * 1.02;
+  SUP.no(x, z, R); shock(x, GY + .3, z, 0xfff0c0, R * 1.5); if (!giamDong && DONG) shake = Math.max(shake, .75);
 }
 /* PHỤC KÍCH: bụi cây mọc lên xào xạc quanh khu, ba nhát chém vút qua, lá bay tung. Không nổ, không khói */
 let buiTex = null, chemTex = null, laTex = null; const PHUC = .78;       // giây thứ mấy thì chém, khớp với tiếng
 function phucFx(cid, mau){
-  if (GIO.tua) return; noTexture(); const h = n => hash(n * 6.1 + 3), rd = Math.random, it = brawlLite || LITE || MOBILE;
+  if (GIO.tua) return; const h = n => hash(n * 6.1 + 3), rd = Math.random, it = brawlLite || LITE || MOBILE;
   if (!buiTex){ buiTex = cvTex(256, (g, S) => { const M = ['#2f5c22', '#3f7a2a', '#55983a', '#74b448', '#93cb58']; for (let k = 0; k < 5; k++) for (let i = 0, n = 30 - k * 4; i < n; i++){ const a = h(i + k * 40) * 6.283, d = Math.sqrt(h(i + k * 40 + 9)) * (1 - k * .15), x = 128 + Math.cos(a) * d * 92, y = 156 - k * 13 + Math.sin(a) * d * 62; g.save(); g.translate(x, y); g.rotate(Math.atan2(y - 190, x - 128) + 1.57 + (h(i + 77) - .5)); laVe(g, 25 - k * 1.5, M[k], M[Math.max(0, k - 1)]); g.restore(); } });
     laTex = ['#8cc84f', '#5fa237', '#d9b23c'].map(m => cvTex(64, (g, S) => { g.translate(32, 30); laVe(g, 24, m, '#3f6f22'); }));
     chemTex = cvTex(256, (g, S) => { const ve = (w, m) => { g.fillStyle = m; g.beginPath(); g.arc(128, 150, 118, Math.PI * 1.06, Math.PI * 1.94); g.arc(128, 150 + w, 118 + w * .28, Math.PI * 1.9, Math.PI * 1.1, true); g.closePath(); g.fill(); }; g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 10; ve(44, '#ffffff'); }); }

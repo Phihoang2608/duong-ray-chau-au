@@ -36,9 +36,9 @@ void main(){ float y = v.y, x = (v.x - .5) * 2.;
     const to = u.co * (.35 + .65 * h); m.scale.set(to * u.rong * u.lat, to * (.7 + .3 * h) * 1.5, 1); m.material.uniforms.t.value = giam ? u.t * .25 : u.t * u.nh; m.material.uniforms.k.value = h; } }
 
   /* ---------- KHÓI VÀ BỤI ---------- */
-  function cuon(o){ const m = new THREE.Sprite(new THREE.SpriteMaterial({map: khoiTex(), color: o.mau, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, rotation: R() * 6.28})); m.renderOrder = o.ro || 6; m.position.set(o.x, o.y, o.z); m.userData = Object.assign({t: -(o.tre || 0), w: (R() - .5) * .9}, o); scene.add(m); may.push(m); }
+  function cuon(o){ const m = new THREE.Sprite(new THREE.SpriteMaterial({map: khoiTex(), color: o.mau, transparent: true, opacity: 0, depthWrite: false, depthTest: !o.phu, toneMapped: false, rotation: R() * 6.28})); m.renderOrder = o.ro || 6; m.position.set(o.x, o.y, o.z); m.userData = Object.assign({t: -(o.tre || 0), w: (R() - .5) * .9}, o); scene.add(m); may.push(m); }
   function mayBuoc(dt){ for (let i = may.length - 1; i >= 0; i--){ const m = may[i], u = m.userData; u.t += dt; if (u.t < 0) continue; const k = u.t / u.doi; if (k >= 1){ scene.remove(m); m.material.dispose(); may.splice(i, 1); continue; }
-    const c = Math.exp(-u.can * dt); u.vx *= c; u.vz *= c; if (u.bui) u.vy *= c; m.position.x += (u.vx + (u.gio || 0)) * dt; m.position.y += u.vy * dt; m.position.z += u.vz * dt; m.material.rotation += u.w * dt; const e = 1 - (1 - k) * (1 - k); m.scale.setScalar(u.c0 + (u.c1 - u.c0) * e); m.material.opacity = u.dam * em(min1(k / .16)) * em(min1((1 - k) / .7)); } }
+    const c = Math.exp(-u.can * dt); u.vx *= c; u.vz *= c; if (u.bui) u.vy *= c; m.position.x += (u.vx + (u.gio || 0)) * dt; m.position.y += u.vy * dt; m.position.z += u.vz * dt; m.material.rotation += u.w * dt; const e = 1 - (1 - k) * (1 - k); m.scale.setScalar(u.c0 + (u.c1 - u.c0) * e); m.material.opacity = u.dam * em(min1(k / (u.nhanh ? .07 : .16))) * em(min1((1 - k) / .7)); } }
   function buiToa(x, z, n, manh, tre = 0){ for (let i = 0; i < n; i++){ const a = (i + R()) / n * 6.283, v = (2.6 + R() * 2.6) * manh; cuon({x: x + Math.cos(a) * 1.1, y: GY + .45 + R() * .5, z: z + Math.sin(a) * .8, vx: Math.cos(a) * v, vz: Math.sin(a) * v * .7, vy: .7 + R() * .9, can: 2.2, bui: 1, c0: 1.2, c1: (3.1 + R() * 1.6) * Math.sqrt(manh), doi: .9 + R() * .55, dam: .62, mau: [0xe0cba4, 0xcdb48a, 0xb9a27c][i % 3], tre: tre + R() * .08}); } }
   function khoiLen(x, z, n, to, tu, den){ for (let i = 0; i < n; i++){ const k = i / Math.max(1, n - 1); cuon({x: x + (R() - .5) * 2 * to, y: GY + 1.4 * to + R() * .6, z: z + (R() - .5) * .8, vx: (R() - .5) * .6, vz: 0, vy: 2.5 + R() * .9, can: .5, gio: .55, c0: 1.1 * to, c1: (3.9 + R() * 1.4) * to, doi: 1.7 + R() * .6, dam: .42, mau: [0x5b534c, 0x736a62, 0x8a8178][i % 3], tre: tu + (den - tu) * k, ro: 6.6}); } }
   /* tàn lửa bay lên, lượn theo gió rồi tắt */
@@ -47,6 +47,17 @@ void main(){ float y = v.y, x = (v.x - .5) * 2.;
     tan.push({m, P, C, t: -tre, h: Array.from({length: n}, () => ({x: x + (R() - .5) * 3 * to, z: z + (R() - .5) * 1.6, v: 2.6 + R() * 3, a: R() * 6.3, tre: R() * 1.1, doi: .7 + R() * .9}))}); }
   function tanBuoc(dt){ for (let i = tan.length - 1; i >= 0; i--){ const o = tan[i]; o.t += dt; if (o.t < 0) continue; let con = 0; o.h.forEach((h, j) => { const t = o.t - h.tre, k = t / h.doi; if (k < 1) con = 1; if (k < 0 || k >= 1){ o.P[j * 3 + 1] = -999; return; } o.P[j * 3] = h.x + Math.sin(t * 5 + h.a) * .35 + t * .6; o.P[j * 3 + 1] = GY + .8 + h.v * t; o.P[j * 3 + 2] = h.z; const s = (1 - k) * (.7 + .3 * Math.sin(t * 40 + h.a)); o.C[j * 3] = s; o.C[j * 3 + 1] = s * (.75 - .4 * k); o.C[j * 3 + 2] = s * .25; });
     o.m.geometry.attributes.position.needsUpdate = o.m.geometry.attributes.color.needsUpdate = true; if (!con){ scene.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); tan.splice(i, 1); } } }
+
+  /* NỔ LỚN lúc quét sạch một khu: chớp sáng, lửa phụt ra bốn phía, bụi dày che kín giữa khu rồi cuộn lên và tan. r: bán kính khu */
+  function no(x, z, r){
+    const l = lite(), P = (a, d, y, o) => cuon(Object.assign({x: x + Math.cos(a) * d, y: GY + y, z: z + Math.sin(a) * d * .72, vz: 0, vx: 0, vy: 0, can: 2.6, phu: 1}, o)), n1 = l ? 7 : 12, n2 = l ? 8 : 16, n3 = l ? 5 : 10;
+    quangLua(x, z, r * 3.2, .5); quangLua(x, z, r * 2.1, 1.5, .1);
+    for (let i = 0; i < n1; i++){ const a = i * 2.4, d = r * .55 * Math.sqrt((i + .4) / n1); P(a, d * .4, 1.2 + R(), {vx: Math.cos(a) * d * 1.7, vz: Math.sin(a) * d * 1.2, vy: 1.6 + R() * 1.6, c0: 3.2, c1: 8 + R() * 1.6, doi: 1.25 + R() * .35, dam: .96, mau: [0xc9a67c, 0xb08e68, 0x96785a][i % 3], tre: i * .006, ro: 7.2, nhanh: 1}); }
+    for (let i = 0; i < n2; i++){ const a = (i + R() * .6) / n2 * 6.283; P(a, r * .25, .6, {vx: Math.cos(a) * r * 2.2, vz: Math.sin(a) * r * 1.6, vy: .8 + R() * .8, c0: 2, c1: 5 + R() * 1.8, doi: 1.05 + R() * .5, dam: .8, mau: [0xe6d2ac, 0xd3bb90, 0xc0a57a][i % 3], tre: .03, ro: 7.1, nhanh: 1}); }
+    for (let i = 0; i < n3; i++) P(R() * 6.283, r * .3, 2.6, {vx: (R() - .5) * 2, vy: 4.2 + R() * 2.4, can: 1, gio: .5, c0: 2, c1: 6.4 + R() * 2, doi: 1.4 + R() * .6, dam: .55, mau: [0x5b534c, 0x736a62][i % 2], tre: .2 + i * .06, ro: 7.3});
+    if (!giam) for (let i = 0, n = l ? 6 : 12; i < n; i++){ const a = i / n * 6.283 + R() * .3, d = r * (i % 2 ? .52 : .26); const m = ngonLua(x + Math.cos(a) * d, GY + .1, z + Math.sin(a) * d * .7 + .3, 4.2 + R() * 1.6, .95 + R() * .45, .02 + R() * .08); m.renderOrder = 7.5; m.material.depthTest = false; }
+    tanBay(x, z, l ? 14 : 40, r * .42, .05);
+  }
 
   /* ---------- MẢNH VỠ ---------- */
   const DAY = .30, XA = Math.cos(.8378) / Math.sin(.8378), SANG = new THREE.Vector3(-.35, .80, .48).normalize(), v = new THREE.Vector3(), q0 = new THREE.Quaternion(), e0 = new THREE.Euler(0, 0, 0, 'YXZ'), n0 = new THREE.Vector3();
@@ -101,7 +112,7 @@ void main(){ float y = v.y, x = (v.x - .5) * 2.;
   const GQ = new THREE.PlaneGeometry(1, 1);
   function hatBuoc(dt){ for (let i = HAT.length - 1; i >= 0; i--){ const m = HAT[i], u = m.userData; u.t += dt; const k = u.t / u.doi; if (k >= 1){ scene.remove(m); m.material.dispose(); HAT.splice(i, 1); continue; } m.material.opacity = k < 0 ? 0 : .55 * em(min1(u.t / .3)) * em(min1((1 - k) / .5)) * (giam ? 1 : .86 + .14 * Math.sin(u.t * 17) * Math.sin(u.t * 7.3)); } }
 
-  return {sup, ngonLua, quangLua, buiToa, khoiLen, tanBay,
+  return {sup, no, ngonLua, quangLua, buiToa, khoiLen, tanBay,
     buoc(dt){ if (nha.length) nhaBuoc(dt); if (lua.length) luaBuoc(dt); if (may.length) mayBuoc(dt); if (tan.length) tanBuoc(dt); if (HAT.length) hatBuoc(dt); },
     dem: () => nha.length + lua.length + may.length + tan.length + HAT.length,
     don(){ nha.forEach(A => { scene.remove(A.g); if (A.m && A.m.isObject3D){ scene.remove(A.m); scene.remove(A.b); A.m.geometry.dispose(); } }); [...lua, ...may, ...HAT, ...tan.map(o => o.m)].forEach(m => { scene.remove(m); m.material.dispose(); }); nha.length = lua.length = may.length = tan.length = HAT.length = 0; }};
