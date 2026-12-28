@@ -170,3 +170,12 @@ test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (c
     assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
   assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
 });
+// 28/12/2026 — Rừng Tranh Bá: tiếng kèn của token cảm thông đi thẳng ra loa nên tắt âm thanh vẫn kêu. Và cảnh Hỗn loạn mới của Chim: mọi khung vẽ được, tiếng và ảnh có đủ.
+test('Rừng Tranh Bá: tắt âm thanh là tắt hết, file tiếng có đủ, cảnh Hỗn loạn vẽ được ở mọi lúc', async () => {
+  const fs = await import('node:fs'), { ROOT } = await import('../lib/games.mjs'), G = ROOT + '/games/rung-tranh-ba/', h = read('games/rung-tranh-ba/index.html');
+  assert.deepEqual([...h.matchAll(/(\w+(?:\.\w+)?)\.connect\(ac\.destination\)/g)].map(m => m[1]), ['AU.mg'], 'chỉ nút âm lượng chung được nối ra loa');
+  const bang = vm.runInNewContext('(' + h.match(/const SFXF = (\{[^}]*\})/)[1] + ')'); for (const k in bang) assert.ok(fs.existsSync(G + 'am-thanh/' + bang[k] + '.mp3'), k + ' thiếu file ' + bang[k]);
+  const m = await import('data:text/javascript;base64,' + Buffer.from(read('games/rung-tranh-ba/do-choi/hon-loan.js')).toString('base64')); assert.ok(fs.existsSync(G + m.ANH.replace(/\?.*/, ''))); assert.ok(m.DAI < 5 && m.MIEN.every(x => x < m.DAI));
+  let sau = 0, ve = 0; const so = a => a.forEach(x => { if (typeof x === 'number') assert.ok(Number.isFinite(x)); }), c = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { so(a); if (k === 'save') sau++; if (k === 'restore') sau--; if (k === 'drawImage') ve++; if (k === 'measureText') return { width: 50 }; if (/Gradient/.test(k)) return { addColorStop(v) { so([v]); assert.ok(v >= 0 && v <= 1); } }; } });
+  for (const nhe of [false, true]) for (let t = 0; t <= m.DAI + .4; t += .05) { ve = 0; m.ve(c, {}, t, { nhe }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 20); }
+});
