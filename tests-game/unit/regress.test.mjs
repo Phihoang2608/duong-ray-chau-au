@@ -150,3 +150,10 @@ test('Miền Viễn Tây: thuốc nổ nổ là bỏ, không chuyền; không n�
     else { const c = e.find(x => x.k === 'dynpass'); assert.deepEqual([c.from, c.to], [1, 2], ten + ': chuyền sang người kế'); assert.equal(S.P[1].life, 5, ten); if (!tu) assert.equal(giu, 2, ten); /* ngồi tù thì người kế rút thử luôn trong cùng nước đi */ const b = e.findIndex(x => x.k === 'boom'); if (b >= 0) { assert.equal(giu, -1, ten); assert.equal([...e].slice(b).some(x => x.k === 'dynpass'), false, ten); } }
     const q = [...S.evs].map(x => x.q); assert.equal(q.join(), [...q].sort((a, b) => a - b).join()); assert.equal(new Set(q).size, q.length, 'số thứ tự sự kiện không trùng'); }
 });
+
+test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (chủ web chốt 28/12)', () => {
+  const doc = read;
+  for (const f of ['index.html', 'core/goi-y.js', 'core/msgr.js', 'core/pet-games.json', 'giao-luu/index.html', 'tin-tuc.json', 'games/bon-mau/index.html', 'games/bon-mau/luat.html', 'games/bon-mau/ui.js'])
+    assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
+  assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
+});

@@ -20,7 +20,7 @@
    'tien-len':['Tú Lơ Khơ','Chặt heo bằng tứ quý, đã tay hết nấc!','Cầm đôi thông mà chưa đánh thì phí quá','Tiến Lên miền Nam, vào là chơi được luôn'],
    'poker':['Poker Texas Hold\'em','2 lá tẩy, 5 lá chung. Bạn theo hay bỏ?','Mặt lạnh lên, bài xấu vẫn thắng được','4 vòng tố, ván nào cũng hồi hộp'],
    'side-effects':['Phòng Khám Tâm Trí','Chữa cho mình, tặng tác dụng phụ cho bạn bè','Chữa hết rối loạn trước là thắng','Trò bài lạ, càng chơi xấu nhau càng vui'],
-   'bon-mau':['Bốn Màu','Còn 1 lá mà quên hô là toang!','Tung +4 vào mặt đứa bạn thân xem sao','Tối đa 8 người, càng đông càng loạn'],
+   'bon-mau':['Uno','Còn 1 lá mà quên hô là toang!','Tung +4 vào mặt đứa bạn thân xem sao','Tối đa 8 người, càng đông càng loạn'],
    'meo-no':['Mèo Nổ','Rút lá tiếp theo… có phải bom không?','Còn thẻ Gỡ Bom thì còn cười được','Đẩy lượt cho người khác, để họ ăn bom'],
    'the-gang':['Băng Cướp','Cả bàn cùng một phe: mở đủ 3 két là thắng','Không được nói bài, chỉ được xếp chip. Hiểu nhau không?','Trò hợp tác, không ai phải thua một mình'],
    'gach-bong':['Nghệ Nhân Gạch Bông','Lấy đúng số gạch cho đầy hàng, dư một viên là vỡ','Lát được cả cột dọc không? Thưởng 7 điểm','Luật dễ nhớ, càng chơi càng nhiều nước hay'],
