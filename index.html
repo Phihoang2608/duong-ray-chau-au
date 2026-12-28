@@ -3261,12 +3261,12 @@ setInterval(()=>{ try{ const P=window.PBG, el=document.getElementById('shopXu');
           top10.forEach((d,i)=>{
             const v=d.v, pr=v.prog||{}, Tv=P.prog.rtier(pr);
             const isMe=d.id===me;
-            rows+='<div class="bxh-row '+(isMe?'me':'')+'"><span class="bx-no '+(i<3?'g':'')+'">'+(i+1)+'</span><span class="bx-av">'+avInner(v.avatar||v.av)+'</span><span class="bx-nm">'+esc(v.name||'Người chơi')+(isMe?' (bạn)':'')+'</span><img class="bx-bd" src="'+esc(Tv.badge)+'" alt="" title="'+esc(Tv.full)+'"><span class="bx-st">'+esc(Tv.full)+'</span></div>';
+            rows+='<div class="bxh-row hs-r '+(isMe?'me':'')+'">'+(P.nutHS?P.nutHS(d.id,v.name,v.avatar):'')+'<span class="bx-no '+(i<3?'g':'')+'">'+(i+1)+'</span><span class="bx-av">'+avInner(v.avatar||v.av)+'</span><span class="bx-nm">'+esc(v.name||'Người chơi')+(isMe?' (bạn)':'')+'</span><img class="bx-bd" src="'+esc(Tv.badge)+'" alt="" title="'+esc(Tv.full)+'"><span class="bx-st">'+esc(Tv.full)+'</span></div>';
           });
           // ghim dòng của tôi nếu ngoài top 10
           if(myI>=10){
             const d=docs[myI], v=d.v, pr=v.prog||{}, Tv=P.prog.rtier(pr);
-            rows+='<div class="bxh-row me" style="margin-top:6px"><span class="bx-no">'+(myI+1)+'</span><span class="bx-av">'+avInner(v.avatar||v.av)+'</span><span class="bx-nm">'+esc(v.name||'Bạn')+' (bạn)</span><img class="bx-bd" src="'+esc(Tv.badge)+'" alt=""><span class="bx-st">'+esc(Tv.full)+'</span></div>';
+            rows+='<div class="bxh-row hs-r me" style="margin-top:6px">'+(P.nutHS?P.nutHS(d.id,v.name,v.avatar):'')+'<span class="bx-no">'+(myI+1)+'</span><span class="bx-av">'+avInner(v.avatar||v.av)+'</span><span class="bx-nm">'+esc(v.name||'Bạn')+' (bạn)</span><img class="bx-bd" src="'+esc(Tv.badge)+'" alt=""><span class="bx-st">'+esc(Tv.full)+'</span></div>';
           }
           b.innerHTML='<div class="bxh-list">'+rows+'</div><div style="text-align:center;margin-top:8px"><button class="ts-btn sec" data-goto="top" type="button">Xem đầy đủ</button></div>';
           b.querySelectorAll('[data-goto="top"]').forEach(x=>x.addEventListener('click',()=>{ close(); if(P.open) P.open('top'); else { const n=document.querySelector('[data-go="xephang"]'); if(n) n.click(); } }));
