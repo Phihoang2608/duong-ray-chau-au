@@ -893,11 +893,11 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 /* đang hỏi dùng lá trong trận: bảng xúc xắc dời lên trên hộp hỏi để vẫn thấy số */
 #vs{transition:top .25s}body.dangvs:has(#askBox.on) #vs.ve{top:19%;z-index:61}
 /* Chim hỗn loạn */
-#hl{position:fixed;inset:0;z-index:57;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:var(--v)}#hl.on{display:block}#hl.tat{animation:pntat .3s both}
-#hl .o{position:absolute;left:50%;top:var(--t);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
+#hl{position:fixed;inset:0;z-index:57;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.95)}#hl.on{display:block}#hl.tat{animation:pntat .3s both}
+#hl .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.05);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
 #hl .o:before{content:"";position:absolute;inset:-34%;background:radial-gradient(closest-side,rgba(8,14,42,.72),rgba(8,14,42,.46) 55%,rgba(8,14,42,0));animation:hlhien .3s both}
 #hl canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}@keyframes hlhien{from{opacity:0}}
-#hl .tru{position:absolute;right:-3%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1.6s cubic-bezier(.2,1.7,.4,1) both}
+#hl .tru{position:absolute;right:-9%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1.6s cubic-bezier(.2,1.7,.4,1) both}
 /* Chim đổi chỉ huy */
 #dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.5)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}
 #dch .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.2);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
