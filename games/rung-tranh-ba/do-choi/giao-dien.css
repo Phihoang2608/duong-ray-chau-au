@@ -1014,4 +1014,5 @@ body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
 :root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button{flex-direction:row!important;justify-content:center!important;gap:8px!important;height:38px!important;padding:3px 8px 3px 4px!important}
 :root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button img{flex:none!important;width:52px!important;height:30px!important;object-fit:cover!important;border-radius:7px!important}
 :root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button:disabled:not(.w-on){opacity:.45!important}
+:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button.w-on:disabled{opacity:1!important}
 @media (min-width:560px) and (max-height:599px){:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button{height:30px!important}:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button img{width:42px!important;height:24px!important}}
