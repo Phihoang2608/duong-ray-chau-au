@@ -1,0 +1,338 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test co-ty-phu-dung-luc -g 32 --repeat-each=8 --project=may-tinh --workers=4 --reporter=list[22m
+
+Running 8 tests using 4 workers
+
+  ✘  1 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.7m)
+  ✘  2 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+  ✘  3 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+  ✘  4 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+  ✘  5 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.7m)
+  ✘  6 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+  ✘  7 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+  ✘  8 [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván (1.8m)
+
+
+  1) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "chest 7: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]}]",
+    +   "chest 10: lộ kết quả trước khi lật lá [{\"o\":12,\"lan\":false,\"di\":true,\"vang\":[12],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,900]},{\"o\":13,\"lan\":false,\"di\":true,\"vang\":[13],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,900]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,950]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,950]}]",
+    +   "chest 8: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]}]",
+    +   "chest 9: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1100]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1100]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "chest 7: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 8: lộ kết quả trước khi lật lá [{\"o\":17,\"lan\":false,\"di\":true,\"vang\":[17],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 10: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]}]",
+    +   "chest 15: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":12,\"lan\":false,\"di\":true,\"vang\":[12],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]},{\"o\":13,\"lan\":false,\"di\":true,\"vang\":[13],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]}]",
+    +   "chest 7: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 8: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 9: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]}]",
+    +   "chest 15: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat3/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat3/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,950,1000]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,950,1000]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat4/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat4/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":15,\"lan\":false,\"di\":true,\"vang\":[15],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,950]},{\"o\":16,\"lan\":false,\"di\":true,\"vang\":[16],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,950]}]",
+    +   "chest 8: lộ kết quả trước khi lật lá [{\"o\":12,\"lan\":false,\"di\":true,\"vang\":[12],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]},{\"o\":13,\"lan\":false,\"di\":true,\"vang\":[13],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1020]}]",
+    +   "chest 9: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1100]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1000,1000,1100]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat5/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat5/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]}]",
+    +   "chest 7: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 10: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]}]",
+    +   "chest 15: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat6/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat6/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "chest 2: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[950,1000,1000]}]",
+    +   "chest 7: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 8: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]},{\"o\":11,\"lan\":false,\"di\":true,\"vang\":[11],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1020,1000,1000]}]",
+    +   "chest 9: lộ kết quả trước khi lật lá [{\"o\":10,\"lan\":true,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]},{\"o\":10,\"lan\":false,\"di\":true,\"vang\":[10],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[1100,1000,1000]}]",
+    +   "chest 10: lộ kết quả trước khi lật lá [{\"o\":16,\"lan\":false,\"di\":true,\"vang\":[16],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]},{\"o\":17,\"lan\":false,\"di\":true,\"vang\":[17],\"mua\":[],\"tu\":[],\"bnr\":\"\",\"the\":\"\",\"nut\":\"\",\"bang\":false,\"tien\":[900,1000,1000]}]",
+    + ]
+
+      78 |     bao(i > 0, 'không lật lá bài'); bao(g.b[i] && g.b[i].o === o, 'lật khi quân chưa tới ô rút bài'); bao(truoc.every(x => !x.tu.length && !x.mua.length && (!x.tien || x.tien.every(t => t === 1000))), 'lộ kết quả trước khi lật lá ' + JSON.stringify(truoc.filter(x => x.tu.length || x.mua.length || x.tien && x.tien.some(t => t !== 1000)).slice(0, 2))); bao(g.b.slice(g.n0).every(x => x.vang.length === 1 && x.vang[0] === x.o), 'khung vàng không theo quân'); bao(g.b.every(x => x.o === 10 && !x.di || !x.tu.includes(g.B)), 'nhãn Tù hiện sớm'); bao(g.b.every(x => !x.di || !x.mua.length), 'ô chờ mua hiện sớm');
+      79 |     bao(!g.di && g.disp === g.pos, 'quân chưa về đúng ô'); bao(JSON.stringify(g.hien) === JSON.stringify(g.cash), `tiền trên thẻ ${g.hien} khác ván ${g.cash}`); bao(JSON.stringify(g.b.at(-1).tu) === JSON.stringify(g.jail), 'nhãn Tù cuối lượt sai'); }
+    > 80 |   expect(sai).toEqual([]); expect(page.loi).toEqual([]); });
+         |               ^
+      81 |
+      82 | test('phòng online: chủ phòng và khách đều thấy đúng thứ tự', async ({ page, browser }, info) => {
+      83 |   test.setTimeout(170_000); const { defaultBrowserType, ...u } = info.project.use, chu = await C.taoTK('Chu Phong'), khach = await C.taoTK('Khach Mot'); await chuanBi(page); await C.dangNhap(page, chu, '/games/co-ty-phu/'); const lui = page.locator('#br-back'); if (await lui.count()) await C.cham(page, lui); await C.cham(page, '#m-create'); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/co-ty-phu-dung-luc.spec.js:80:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat7/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat7/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/co-ty-phu-dung-luc-đủ-32-l-4b0fb-i-đổi-xong-thì-khớp-với-ván-may-tinh-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+    [may-tinh] › co-ty-phu-dung-luc.spec.js:71:1 › đủ 32 lá Cơ Hội và Khí Vận: lá nào cũng lật trước, rồi quân mới đi và tiền mới đổi, xong thì khớp với ván 
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test co-ty-phu-dung-luc -g 32 --repeat-each=8 --project=may-tinh --workers=4 --reporter=list[22m" exited with code 1
