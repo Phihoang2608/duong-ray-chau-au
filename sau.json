@@ -1,0 +1,66 @@
+{
+ "kq": [
+  [
+   0,
+   null
+  ],
+  [
+   1,
+   null
+  ],
+  [
+   5.2,
+   1
+  ],
+  [
+   7.6,
+   null
+  ],
+  [
+   8.2,
+   null
+  ],
+  [
+   12.4,
+   1
+  ],
+  [
+   13.6,
+   null
+  ],
+  [
+   15.4,
+   null
+  ],
+  [
+   16.4,
+   true
+  ]
+ ],
+ "tieng": [
+  [
+   1200,
+   "dao-v-offer"
+  ],
+  [
+   8400,
+   "dao-v-offer"
+  ]
+ ],
+ "seats": [
+  "Bảo Bình",
+  "Song Tử",
+  "Phi"
+ ],
+ "log": [
+  "Phi dùng Hiệp sĩ.",
+  "Bảo Bình đổi với Phi: 1 Lúa ⇄ 1 Cừu.",
+  "Bảo Bình muốn đổi: đưa 1 Lúa, lấy 1 Cừu.",
+  "Song Tử đổ 5. Bảo Bình +1 Cừu · Song Tử +1 Gỗ, 1 Cừu",
+  "Bảo Bình đổi với Song Tử: 1 Lúa ⇄ 1 Đá.",
+  "Bảo Bình muốn đổi: đưa 1 Lúa, lấy 1 Đá.",
+  "Bắt đầu! Bảo Bình đổ xúc xắc trước.",
+  "🎲 Tung xúc xắc chọn lượt: 1. Bảo Bình (6→10), 2. Song Tử (6→6), 3. Phi (2).",
+  "Xếp nhà đầu tiên: mỗi người đặt 1 nhà và 1 đường, rồi đi ngược lại lần hai."
+ ]
+}

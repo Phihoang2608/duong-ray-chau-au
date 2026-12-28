@@ -1,0 +1,7 @@
+
+Running 2 tests using 2 workers
+
+  ✓  2 e2e/quay.spec.mjs:4:37 › quay sau (6.4m)
+  ✓  1 e2e/quay.spec.mjs:4:37 › quay truoc (6.4m)
+
+  2 passed (6.6m)
