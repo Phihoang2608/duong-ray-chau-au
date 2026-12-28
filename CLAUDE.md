@@ -32,6 +32,8 @@ MỌI lần sửa repo này, kể cả chỉ đổi màu hay sửa một game, P
 ## Tag "Game mới" ở trang chủ
 Game nào mở cho mọi người (kể cả vừa gỡ BETA) thì thêm `ngay:'2026-12-27T09:47+07:00'` (đúng giờ lên web) vào dòng của game đó trong `GAMES` ở `index.html`. Trang chủ tự gắn tag "Game mới" lên ảnh bìa đúng 7 ngày rồi tự bỏ, không phải xóa tay. Game còn BETA thì không gắn. Phi yêu cầu 27/12/2026: game mới nào cũng phải có tag này trong một tuần.
 
+Game mới còn phải khai bảng tổng kết ván ở `T` trong `core/van-dau.js` (hồ sơ người chơi đọc bảng này; bài `tests-game/unit/van-dau.test.mjs` báo đỏ nếu thiếu).
+
 ## Đăng tin về trò chơi
 Phi nhắn một câu (vd "đăng tin: có game Bốn Màu") là đủ. Claude thêm một mục vào đầu `tin-tuc.json` rồi đẩy lên, không cần tăng `V`:
 - `id` không trùng (ngày-tên), `at` giờ đăng có `+07:00` (đặt giờ tương lai = hẹn giờ), `k`: `moi` / `capnhat` / `sukien`, `g` mã game (rỗng nếu chung), `t` tối đa 60 chữ cái, `b` tối đa 100, `end` giờ hết hạn (không bắt buộc).
