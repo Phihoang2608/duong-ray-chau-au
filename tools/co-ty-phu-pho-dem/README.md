@@ -11,3 +11,5 @@ Phép chiếu (phải khớp với `ui.js`): góc nhìn 36 độ, 96 px mỗi ô
 `scene.js`: `buildBoard` (bàn + công viên), `buildTown` (phố cổ, sông hoa đăng), `buildHome` (đèn lồng chủ đất, nhà 1–4 tầng, khách sạn).
 
 Ô tô chạy (`games/co-ty-phu/xe.js`): nền dựng với `"models":true,"noCar":1` nên không có xe; bộ hình xe `assets/pho/xe-<36|60|70>.webp` dựng bằng `renderCars` (w 150, h 130, ax 75, ay 74, k 108, `dir:[[3.14159,1.5708],[-1.5708,0]]`, đặt biến môi trường ELEV/YAW theo góc máy); `den-*.webp` là cột đèn trước ngã tư nằm trên xe.
+
+Sửa thẳng trên ảnh bàn đã dựng (28/12/2026, thư mục `sua-anh/`, chỉ cần numpy và Pillow): đổi thẻ Cơ hội sang tím của ô, đặt lại cây trong 2 bồn giữa bàn, 4 chậu dài và 6 chậu dừa, giữ nguyên phần còn lại của ảnh. Ảnh gốc lấy ở commit d14a276. Chạy: `ANH_GOC=<thư mục 5 ảnh ban*.webp gốc> python3 sua-anh/sua.py ban-s` rồi lấy `ra/ban-s.png` nén webp. `scene.js` đã sửa cùng vị trí nên dựng lại từ đầu cũng đúng.
