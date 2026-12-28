@@ -893,15 +893,11 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 /* đang hỏi dùng lá trong trận: bảng xúc xắc dời lên trên hộp hỏi để vẫn thấy số */
 #vs{transition:top .25s}body.dangvs:has(#askBox.on) #vs.ve{top:19%;z-index:61}
 /* Chim hỗn loạn */
-#hl{position:fixed;inset:0;z-index:57;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.96)}#hl.on{display:block}#hl.tat{animation:pntat .3s both}
-#hl .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.02);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5);transform-origin:50% 100%;animation:pncao .46s cubic-bezier(.2,1.5,.4,1) both}
-#hl .o img{position:absolute;filter:drop-shadow(0 4px 0 rgba(6,20,60,.4))}#hl .than{inset:0;width:100%;height:100%;transform-origin:50% 82%;animation:hllac .34s .5s ease-in-out 5}
-#hl .vm{left:66.28%;top:2.56%;width:30.23%;animation:hlvm 1.15s .75s cubic-bezier(.45,0,.75,.6) both}
-#hl .l{animation:hllong 1.9s .6s ease-in-out both}#hl .l1{left:12.09%;top:11.51%;width:13.6%;--x:-70%;--g:-120deg}#hl .l2{left:82.67%;top:48.72%;width:15.35%;--x:60%;--g:100deg}#hl .l3{left:2.09%;top:56.16%;width:15.58%;--x:-45%;--g:-80deg}
-#hl .tru{position:absolute;right:-3%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1s cubic-bezier(.2,1.7,.4,1) both}
-@keyframes hllac{0%,100%{transform:none}25%{transform:rotate(-3.2deg) translateX(-1%)}75%{transform:rotate(3.2deg) translateX(1%)}}
-@keyframes hlvm{0%{transform:none}22%{transform:translate(4%,-16%) rotate(-14deg)}80%{opacity:1}100%{transform:translate(34%,320%) rotate(210deg);opacity:0}}
-@keyframes hllong{0%{transform:none}35%{transform:translate(calc(var(--x)*.8),40%) rotate(calc(var(--g)*.35))}70%{transform:translate(calc(var(--x)*.2),130%) rotate(calc(var(--g)*.7));opacity:1}100%{transform:translate(var(--x),240%) rotate(var(--g));opacity:0}}
+#hl{position:fixed;inset:0;z-index:57;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.95)}#hl.on{display:block}#hl.tat{animation:pntat .3s both}
+#hl .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.05);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
+#hl .o:before{content:"";position:absolute;inset:-34%;background:radial-gradient(closest-side,rgba(8,14,42,.72),rgba(8,14,42,.46) 55%,rgba(8,14,42,0));animation:hlhien .3s both}
+#hl canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}@keyframes hlhien{from{opacity:0}}
+#hl .tru{position:absolute;right:-9%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1.6s cubic-bezier(.2,1.7,.4,1) both}
 /* Chim đổi chỉ huy */
 #dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.5)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}
 #dch .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.2);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
