@@ -1016,3 +1016,4 @@ body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
 :root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button:disabled:not(.w-on){opacity:.45!important}
 :root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button.w-on:disabled{opacity:1!important}
 @media (min-width:560px) and (max-height:599px){:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button{height:30px!important}:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button img{width:42px!important;height:24px!important}}
+@media(min-width:900px) and (min-height:561px){#menu .lb-body:has(>.bdo){display:grid;grid-template-columns:1fr 1fr;align-content:start}#menu .lb-body:has(>.bdo)>*{grid-column:1/-1}#menu .lb-body:has(>.bdo)>.lb-sec:is(:nth-child(2),.bdo){grid-column:auto}}
