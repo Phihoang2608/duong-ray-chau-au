@@ -1,0 +1,26 @@
+name: tam co ty phu dung luc
+on: { push: { branches: ['tam-ctp-dung-luc'] } }
+permissions: { contents: write }
+jobs:
+  thu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { ban: [cu, moi] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: tests
+      - if: matrix.ban == 'cu'
+        run: git checkout 5128cbdbe66828ff0407449cdc28d13c9333dfbd -- games/co-ty-phu/ui.js || { git fetch -q origin 5128cbdbe66828ff0407449cdc28d13c9333dfbd && git checkout FETCH_HEAD -- games/co-ty-phu/ui.js; }
+      - run: |
+          mkdir -p /tmp/ra; node lib/chuan-bi.js
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test co-ty-phu-dung-luc -g 32 --repeat-each=8 --project=may-tinh --workers=4 --reporter=list" > /tmp/ra/thu.txt 2>&1 || true
+          tail -n 60 /tmp/ra/thu.txt
+        working-directory: tests
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "ket qua ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/ctp-thu-${{ matrix.ban == 'cu' && 'may-tinh' || 'iphone' }}
