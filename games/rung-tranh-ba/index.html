@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=62">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=63">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1950,8 +1950,8 @@ function finish(w, why, tt){
 function bangThang(w, why, tt){
   const dm = w && S.coal === w && S.dom.vag, X = S.order.slice().sort((a, b) => (b === w) - (a === w) || (dm ? (b === 'vag') - (a === 'vag') : 0) || S.vp[b] - S.vp[a]), cao = Math.max(S.win, ...S.order.map(f => S.vp[f])), hoa = w ? [] : X.filter(f => S.vp[f] === S.vp[X[0]]);
   if (w && !tt && S.vp[w] >= S.win) why = `Đạt ${S.vp[w]} điểm`; if (dm) why = why.replace(/\.$/, '') + '. Lãng khách đồng minh cùng thắng';
-  const o = document.getElementById('over'), h = document.getElementById('overI'), tron = f => f === 'bird' && avF(f) !== IMG.av.bird; o.style.setProperty('--c', w ? MAU[w] : '#43a02c');
-  h.className = 'hinh' + (w ? '' : ' hoa n' + hoa.length); h.innerHTML = w ? `<i class="dia"></i><img class="vong" src="do-choi/nguyet-que.svg" alt=""><img class="wi${tron(w) ? ' tr' : ''} w-${w}" src="${tron(w) ? avF(w) : IMG.ch[w]}" alt="${FAC[w].short}">${dm ? `<img class="ban" src="${avF('vag')}" alt="Lãng khách">` : ''}` : hoa.map(f => `<img src="${avF(f)}" style="--c:${MAU[f]}" alt="${FAC[f].short}">`).join('');
+  const o = document.getElementById('over'), h = document.getElementById('overI'); o.style.setProperty('--c', w ? MAU[w] : '#43a02c');
+  h.className = 'hinh' + (w ? '' : ' hoa n' + hoa.length); h.innerHTML = w ? `<i class="dia"></i><img class="vong" src="do-choi/nguyet-que.svg" alt=""><img class="wi" src="${avF(w)}" alt="${FAC[w].short}">${dm ? `<img class="ban" src="${avF('vag')}" alt="Lãng khách">` : ''}` : hoa.map(f => `<img src="${avF(f)}" style="--c:${MAU[f]}" alt="${FAC[f].short}">`).join('');
   document.getElementById('overT').textContent = w ? `${FAC[w].name} thắng!` : 'Hòa!';
   document.getElementById('overP').innerHTML = `<p class="ly">${why.replace(/\.$/, '')}</p><div class="xh">${X.map(f => { const t = tenNg(f), nh = f === w || dm && f === 'vag'; return `<div class="hg${nh ? ' nh' : ''}" style="--c:${MAU[f]};--p:${S.dom[f] ? 100 : Math.round(S.vp[f] / cao * 100)}%"><i></i><img src="${avF(f)}" alt=""><span>${FAC[f].short}${t && t !== FAC[f].short ? `<small>${t}</small>` : ''}</span><b${S.dom[f] ? ' class="tt"' : ''}>${S.dom[f] ? avTT(f) : S.vp[f]}</b></div>`; }).join('')}</div>`;
   o.querySelectorAll('.pg').forEach(x => x.remove()); if (w) o.insertAdjacentHTML('afterbegin', Array.from({length: 26}, (_, i) => `<i class="pg" style="left:${(i * 37 + 9) % 100}%;background:${['#ff9d1e', '#3b7df2', '#43a02c', '#ffd02e', '#e8486a'][i % 5]};animation-delay:${(i * 0.13) % 1.6}s"></i>`).join(''));
