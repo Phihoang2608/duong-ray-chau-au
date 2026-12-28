@@ -614,6 +614,10 @@ html body .sev .tbl .seat.turn{ z-index:3; }
   html body .sev:has(> .tbl:is(.o4,.o5)) .sehand .hc2{ --wm:42px; } html body .sev:has(> .tbl:is(.o4,.o5)) .sehand{ padding:16px 0 2px; }
   html body .sev .tbl:is(.o4,.o5) > .center .show.show{ padding:2px 7px; }
 }
+/* 6 người trên máy hẹp: bớt lề và cỡ hình trong ô mô tả cho đủ chỗ dòng cuối */
+@media (max-width:370px) and (max-height:780px) and (orientation:portrait){
+  html body .sev .tbl.o5 > .center .show.show{ padding:2px 7px; } html body .sev .tbl.o5 > .center .sht .lg .em{ width:14px!important; height:14px!important; }
+}
 /* máy thấp hay hẹp: lúc bị phạt, thanh lượt giữ một hàng để ô mô tả còn đủ chỗ cho dòng cuối */
 @media (max-width:370px) and (orientation:portrait),(max-width:640px) and (max-height:680px) and (orientation:portrait),(max-height:520px) and (max-width:700px) and (orientation:landscape){
   html body .sev .tbl > .mid:has(.warn) .dd{ display:none; }
