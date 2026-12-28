@@ -1,0 +1,49 @@
+
+Running 14 tests using 3 workers
+
+  ✓   3 e2e/khai-hoang.spec.mjs:37:1 › bấm Từ chối: người mời thấy tên người không muốn, không có lý do (27.5s)
+  ✓   1 e2e/khai-hoang.spec.mjs:31:1 › người thiếu tài nguyên: nghe tiếng thì có bảng; người mời chỉ thấy là không muốn trao đổi (40.8s)
+  ✓   4 e2e/khai-hoang.spec.mjs:44:1 › khách mời chủ phòng, hai lời mời liền nhau, rồi huỷ: bảng nào cũng hiện, ván không kẹt (35.7s)
+  ✓   5 e2e/khai-hoang.spec.mjs:50:59 › lời mời tới lúc đang mở bảng khác, 1280x700: bảng trao đổi luôn nằm trên cùng (41.0s)
+  ✘   2 e2e/khai-hoang.spec.mjs:40:1 › máy không giành mất lời mời; đồng ý thì tài nguyên đúng trên cả hai máy (1.6m)
+  ✓   6 e2e/khai-hoang.spec.mjs:50:59 › lời mời tới lúc đang mở bảng khác, 390x844: bảng trao đổi luôn nằm trên cùng (43.8s)
+  ✓   7 e2e/khai-hoang.spec.mjs:50:59 › lời mời tới lúc đang mở bảng khác, 844x390: bảng trao đổi luôn nằm trên cùng (47.9s)
+  ✓   8 e2e/khai-hoang.spec.mjs:56:1 › tải lại trang giữa lúc đang có lời mời: về ghế là thấy bảng (39.5s)
+  ✓   9 e2e/khai-hoang.spec.mjs:61:1 › mạng chậm, tin gửi trùng, rớt mạng lúc trả lời: vẫn đổi đúng một lần (36.5s)
+  ✓  12 e2e/khai-hoang.spec.mjs:82:1 › câu báo thẻ Hiệp sĩ đọc được trọn trên điện thoại hẹp (9.5s)
+  ✓  11 e2e/khai-hoang.spec.mjs:70:1 › dùng thẻ Hiệp sĩ trong lượt đã ra 7: báo Hiệp sĩ, hiện lá thẻ, không ai bỏ bài; ra 7 thật vẫn báo 7 (24.7s)
+  ✓  10 e2e/khai-hoang.spec.mjs:64:1 › ba người, một người chỉ xem: hai người được mời cùng thấy bảng, người xem không bị hỏi (36.7s)
+  ✓  13 e2e/khai-hoang.spec.mjs:86:1 › ô người chơi: chữ trong một hàng cùng chân chữ, nhà, avatar, tên thẳng hàng ở mọi cỡ (15.5s)
+  ✓  14 e2e/khai-hoang.spec.mjs:94:1 › Xem lại ván và bảng kết quả: ai cũng có avatar bằng nhau, nhà, avatar, tên thẳng hàng (28.0s)
+
+
+  1) e2e/khai-hoang.spec.mjs:40:1 › máy không giành mất lời mời; đồng ý thì tài nguyên đúng trên cả hai máy 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.click: Target page, context or browser has been closed
+    Call log:
+      - waiting for locator('.kh-offer-layer [data-a=yes]')
+        - locator resolved to <button data-a="yes" type="button" class="kh-offer-accept">Đồng ý</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+      - element was detached from the DOM, retrying
+
+
+      39 |
+      40 | test('máy không giành mất lời mời; đồng ý thì tài nguyên đúng trên cả hai máy', async ({ ban }) => { const { A, B } = await ban.phong(2); await dat(A, A.ghe, { [A.ghe]: [2, 0, 0, 0, 0], [B.ghe]: [0, 2, 0, 0, 0], [A.may[0]]: [5, 5, 5, 5, 5], [A.may[1]]: [5, 5, 5, 5, 5] }); await moi(A, GO, GACH);
+    > 41 |   await expect(bang(B)).toBeVisible({ timeout: 6000 }); await B.page.waitForTimeout(4000); await expect(bang(B)).toBeVisible(); expect(await bam(B, 'yes')).toBe(''); await B.page.click('.kh-offer-layer [data-a=yes]');
+         |                                                                                                                                                                                    ^
+      42 |   for (const x of [A, B]) { await expect.poll(() => cua(x, A.ghe), { timeout: 8000 }).toEqual([1, 1, 0, 0, 0]); expect(await cua(x, B.ghe)).toEqual([1, 1, 0, 0, 0]); await expect(bang(x)).toBeHidden(); } khongLoi(A, B); });
+      43 |
+      44 | test('khách mời chủ phòng, hai lời mời liền nhau, rồi huỷ: bảng nào cũng hiện, ván không kẹt', async ({ ban }) => { const { A, B } = await ban.phong(1); await dat(A, B.ghe, { [B.ghe]: [3, 0, 0, 0, 0], [A.ghe]: [0, 3, 0, 0, 0] }); await dong(A, B);
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/khai-hoang.spec.mjs:41:180
+
+    Error Context: test-results/khai-hoang-máy-không-giành-2b409-nguyên-đúng-trên-cả-hai-máy/error-context.md
+
+  1 failed
+    e2e/khai-hoang.spec.mjs:40:1 › máy không giành mất lời mời; đồng ý thì tài nguyên đúng trên cả hai máy 
+  13 passed (3.3m)
