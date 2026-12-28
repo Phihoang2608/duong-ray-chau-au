@@ -145,6 +145,19 @@ test('Giảm lag: game có nút thì nạp core/nhe.js trước core/table.js v�
 test('Đường Ray: cối xay và vòng đồng hồ không tô lại bản đồ liên tục ở mức hiệu ứng nhẹ', () => {
   for (const g of ['chau-au', 'bac-my']) { const s = read(`games/duong-ray-${g}/index.html`); assert.match(s, /body\.fx-lite \.mill[^{]*\{animation:none!important\}/); assert.match(s, /body\.fx-lite \.carc[^{]*\{transition:stroke/); }
 });
+// 28/12/2026 — Cờ Tỷ Phú: Phi báo vừa rắc xúc xắc đã hiện hiệu ứng ô cuối. Luật nay ghi lại từng chặng (S.way) để giao diện diễn đúng thứ tự; bài thử giao diện ở tests/co-ty-phu-dung-luc.spec.js.
+test('Cờ Tỷ Phú: đường đi của quân ghi đủ từng chặng, chặng cuối luôn đúng ô đang đứng', () => {
+  const { L } = loadLogic('co-ty-phu', 5); let S = L.newGame(seats(3), 1); S.turns = 5; S.pos[0] = 29; S.tx = Array(7).fill(15); S.dk.chance = [9, ...S.dk.chance.filter(x => x !== 9)]; S.dk.chest = [5, ...S.dk.chest.filter(x => x !== 5)];
+  assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.deepEqual(Array.from(S.way.st, x => [x.q, x.h, x.c ? x.c.t : '']), [[36, 'di', 'Lùi lại 3 ô.'], [33, 'lui', 'Vào tù. Đi thẳng vào tù, không qua XUẤT PHÁT, không nhận 200D.'], [10, 'tu', '']]); assert.deepEqual([S.pos[0], S.jail[0], S.cash[0]], [10, 0, 1500]);
+  let di = 0, tu = 0, hai = 0;
+  for (let seed = 1; seed <= 8; seed++) { const { L } = loadLogic('co-ty-phu', seed); S = L.newGame(seats(2 + seed % 5, 'mix'), 1);
+    for (let i = 0, t = 1; S.phase === 'play' && i < 2500; i++) { t += 60000; const p = L.whoActs(S)[0], n = S.way ? S.way.n : 0, cu = S.pos.slice(), dong = S.lgn || 0, dau = S.log[0]; if (!L.apply(S, p, L.botAction(S, p, t), t)) L.apply(S, p, L.timeoutAction(S, p, t), t);
+      if (S.log.length < 60) assert.equal(S.log.length, S.lgn + 1, 'đếm đúng số dòng nhật ký'); if (S.lgn > dong && S.lgn - dong < 60) assert.equal(S.log[S.lgn - dong], dau);
+      if (!S.way || S.way.n === n) { assert.deepEqual(Array.from(S.pos), Array.from(cu), 'quân đổi ô mà không ghi đường đi'); continue; }
+      const w = S.way, c = w.st.at(-1); assert.equal(w.n, n + 1); assert.equal(w.k, p); if (!c) { assert.equal(S.pos[p], cu[p]); continue; } di++; assert.equal(c.q, S.pos[p], 'chặng cuối là ô đang đứng'); if (c.h === 'tu') { tu++; assert.equal(S.jail[p], 0); } if (w.st.filter(x => x.c).length > 1) hai++;
+      w.st.forEach((x, j) => { if (x.c) { assert.equal(x.c.sq, x.q); assert.ok(['chance', 'chest'].includes(L.SQ[x.q].k)); } if (j < w.st.length - 1) assert.ok(x.l > dong && x.l <= S.lgn); }); if (i % 40 === 0) S = JSON.parse(JSON.stringify(S)); } }
+  assert.ok(di > 300 && tu > 5, `${di} lần đi, ${tu} lần vào tù, ${hai} lần hai lá bài`);
+});
 // 28/12/2026 — Miền Viễn Tây: người chơi báo thuốc nổ nổ mất 3 máu rồi còn chuyền sang người khác. Luật: rút ♠ 2–9 thì nổ, mất 3 máu, BỎ lá; không thì chuyền sang người kế; xét trước Nhà tù.
 test('Miền Viễn Tây: thuốc nổ nổ là bỏ, không chuyền; không nổ thì chuyền đúng người kế', () => {
   for (const ch of ['vet', 'lucky', 'gambler', 'bart', 'pedro', 'jesse', 'kit', 'sid']) for (const tu of [0, 1]) for (const s of 'shdc') for (let r = 2; r <= 14; r++) {
