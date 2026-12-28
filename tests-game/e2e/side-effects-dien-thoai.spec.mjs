@@ -41,3 +41,10 @@ test('Phòng Khám Tâm Trí trên điện thoại: chạm hay nhấn giữ lá 
   const r = await page.evaluate(() => { const e = document.querySelector('#se .hc2 .sec'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); e.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return !!document.querySelector('#setip.on'); });
   await ctx.close(); expect(r).toBe(false);
 });
+/* 28/12: người khác lên cơn chứng run thì thanh báo cao ba hàng, ô mô tả lá đang chọn hụt dòng cuối */
+for (const [ten, CO] of [['dọc', DOC], ['ngang', NGANG]]) test(`Phòng Khám Tâm Trí trên điện thoại ${ten}: người khác lên cơn chứng run không làm hụt ô mô tả`, async ({ browser }, info) => {
+  test.slow(); const kq = {}; for (const may of [3, 5]) { const { ctx, page } = await mo(browser, info, may, CO[0]);
+    for (const [w, h] of CO) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); for (const chon of ['d:madness', 'd:impotence', 'r:depression']) { await dat(page, { chon });
+      await page.evaluate(() => { const S = window.__S, A = Table.API, me = A.me(); S.cur = (me + 1) % S.n; S.pending = { type: 'tremor', seat: S.cur, left: 3, until: A.now() + 5000 }; SEUI.render(S, me, A); SEUI.tickView(S, me, A); }); await page.waitForTimeout(120); const r = await soi(page); if (r.length) kq[`${may} đối thủ ${w}×${h} ${chon}`] = r; } }
+    await ctx.close(); } expect(kq).toEqual({});
+});

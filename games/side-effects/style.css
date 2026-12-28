@@ -480,6 +480,8 @@ html body .sev .tbl .seat.turn{ z-index:3; }
   /* thanh lượt */
   html body .sev .tbl > .mid.mid{ position:relative; left:auto; bottom:auto; transform:none; grid-column:1/-1; width:auto; box-sizing:border-box; padding:4px 10px; font-size:14px; line-height:1.35; }
   /* có lời nhắc thì rút gọn chữ phụ để thanh lượt vẫn một dòng, không lấn chỗ ô mô tả */
+  /* cơn chứng run: thanh báo giữ một hàng, vạch đếm giờ nằm sát đáy, để ô mô tả không bị hụt dòng cuối */
+  html body .sev .tbl > .mid.mid.alert{ font-size:clamp(11.5px,3.4vw,13px); line-height:1.5; padding:2px 6px 3px; } html body .sev .tbl > .mid.alert .bar{ position:absolute; left:10px; right:10px; bottom:2px; height:3px; margin:0; }
   html body .sev .tbl > .mid .dai{ display:none; } html body .sev .tbl > .mid:has(.warn){ font-size:12.5px; line-height:1.5; }
   html body .sev .tbl > .mid .tm{ font-size:13px; margin-left:5px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 
