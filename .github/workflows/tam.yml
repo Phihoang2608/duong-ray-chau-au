@@ -1,0 +1,21 @@
+name: tam gio tin
+on: { push: { branches: ['tam-khai-hoang'] } }
+permissions: { contents: read }
+jobs:
+  thu:
+    name: gio ${{ matrix.may }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { may: [firefox, may-tinh, android, iphone] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/firebase/emulators, key: emulator-13.35.1 }
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps ${{ matrix.may == 'iphone' && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }}
+        working-directory: tests
+      - working-directory: tests
+        run: node lib/chuan-bi.js && npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test rank-sao --project=${{ matrix.may }} --grep 'tin riêng' --repeat-each=3 --retries=0 --workers=1"
