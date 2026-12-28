@@ -7,7 +7,8 @@ async function nguoi(ten, sua) { const tk = await taoTK(ten), h = await doc('use
 const mo = (p, tk) => p.evaluate(([u, n]) => PBG.profile(u, { name: n, av: 'a:gau' }), [tk.uid, tk.ten]);
 const khung = p => p.locator('#pbg-login .box').evaluate(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
 const o = (p, s) => p.locator('#pbg-login.open ' + s), so = (p, i) => o(p, '.pbg-st b').nth(i);
-const tran = p => p.evaluate(() => ({ trang: document.documentElement.scrollWidth - innerWidth, khung: (e => e ? e.scrollWidth - e.clientWidth : 0)(document.querySelector('.hs-b')) }));
+/* đo riêng khung hồ sơ: trang chủ phía sau có hình trang trí chuyển động, có lúc nhô ra mép vài điểm ảnh */
+const tran = p => p.evaluate(() => ({ trang: [...document.querySelectorAll('#pbg-login .box, #pbg-login .box *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.hs-t') && (r.right > innerWidth + 1 || r.left < -1); }).length, khung: (e => e ? e.scrollWidth - e.clientWidth : 0)(document.querySelector('.hs-b')) }));
 
 test('chạm người trong bảng xếp hạng: hồ sơ, các ván của một game, bảng tổng kết, quay lại, đóng', async ({ page }) => {
   const kia = await nguoi('Lan Anh', h => { h.stats = { games: 40, wins: 17, minutes: 700 }; h.byGame = { 'da-quy': { title: 'Thương Nhân Đá Quý', games: 25, wins: 11 }, 'co-ty-phu': { title: 'Cờ Tỷ Phú', games: 15, wins: 6 } }; });
