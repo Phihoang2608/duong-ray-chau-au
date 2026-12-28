@@ -1285,7 +1285,7 @@ function vCuaGo(L){
 /* PHÁ CÔNG TRÌNH: rung, nứt rồi sụp thành từng mảnh đúng màu của nó, cháy một lúc rồi chìm xuống đất. to: cỡ đám cháy; loai: 'cat', 'bird', 'wood' hay 'token' */
 function phaNha(g, loai, to = 1, tre = 0, thu = 0, het = 2.55){                // thu: món thứ mấy cùng sập một lúc, het: giây thứ mấy thì mảnh vỡ chìm đi
   if (!g) return; const bo = () => scene.remove(g); if (GIO.tua) return bo();
-  const p = g.position, nho = loai === 'token', tieng = () => thu < 2 && setTimeout(() => { sfxR(loai === 'bird' ? 'to_chim_sup' : 'nha_go_sup'); if (loai === 'bird') sfxR('nha_go_sup'); if (loai === 'wood') sfx('crash'); if (!nho) setTimeout(() => sfx('dot_lua'), 420); }, tre);
+  const p = g.position, nho = loai === 'token', tieng = () => thu < 2 && setTimeout(() => { sfxR(loai === 'bird' ? 'to_chim_sup' : 'nha_go_sup'); if (loai === 'bird') sfxR('nha_go_sup'); if (loai === 'wood') sfx('crash'); if (!nho && !giamDong) setTimeout(() => sfx('dot_lua'), 420); }, tre);
   if (SUP.sup(g, {to, tre: tre / 1000, dep: nho, chay: !nho, het, nay: () => { if (!nho && DONG && !giamDong) shake = Math.max(shake, .32 * to); }})) return tieng();
   tieng(); setTimeout(() => mocLen(g, .85, bo, true), tre + 200);                     // chưa tải được mảnh vỡ: lún xuống như cũ
 }
