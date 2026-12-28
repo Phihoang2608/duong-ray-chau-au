@@ -137,7 +137,7 @@ html.bgingame #tb-ord{display:none!important}
 .seat.dead{filter:grayscale(.9) brightness(.72)}
 .seat.dead::after{content:none}
 .seat.jailed::after{content:none}
-.seat.dynd .pt{animation:bgfuse .5s infinite alternate}
+.seat.dynd .pt{box-shadow:0 0 0 3px #ff8a1e}
 /* các mảnh của bố cục cũ không dùng nữa */
 .seat .trn,.seat .srng,.seat .sbadge,.seat .srib,.seat .none,.seat .dc .lt{display:none!important}
 
@@ -832,3 +832,22 @@ html body #tb-modal .tb-panel .tbtn.pri{background:linear-gradient(180deg,#ffe9a
     .bgmain>.bgtable[data-n]:not([data-n="6"])>.bgctr.chat.chat.chat .piles{grid-template-columns:auto auto;--pw:clamp(18px,min((100cqh - 100px)/2.84,(100cqw - 48px)/2),44px)}
   }
 }
+
+/* ================= GIẢM HIỆU ỨNG CHO HẾT GIẬT (28/12/2026, Phi yêu cầu) =================
+   Hiệu ứng chỉ động bằng transform và opacity. Không bộ lọc (filter), không hoà màu, không bóng đổ chuyển động: những thứ đó bắt máy tô lại cả bàn mỗi khung hình. */
+#bgfxl{contain:strict}
+.bgshot2,.bgshot2.arw,.bgthrow,.bgdynshow{filter:none}
+.bgfire{mix-blend-mode:normal}
+.bgshock,.bgguard{box-shadow:none}
+.bgbangt{text-shadow:0 4px 0 #5a0c04}
+.bgdodget{text-shadow:0 3px 0 #0e3a5a}
+.bgimpact{width:72px;height:72px}
+.bgsung{width:58px;height:58px}
+.bgsung .bgic{display:block;width:100%;height:100%;margin:0}
+/* vòng vàng của Cảnh sát trưởng đứng yên trên cả máy nhẹ */
+html.bglite .seat.sher:not(.turn):not(.act):not(.tgt){box-shadow:0 0 0 2px #f6d77a,0 2px 6px rgba(0,0,0,.45)}
+/* thuốc nổ: lá đang giữ và lá vừa rút thử nằm cạnh nhau, dưới là kết quả */
+.bgdynshow,html.bglite .bgdynshow{--cw:72px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:none}
+.bgdynshow .hl{display:flex;gap:6px}
+.bgdynshow>b{font:bold 16px "Times New Roman",serif;white-space:nowrap;padding:3px 11px;border-radius:999px;color:#eaffe0;background:#1f5a2a;border:1.5px solid #9df07a}
+.bgdynshow.no>b{color:#fff3d0;background:#8a1a0e;border-color:#ffb3a0}

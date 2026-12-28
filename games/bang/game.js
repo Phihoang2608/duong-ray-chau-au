@@ -111,7 +111,8 @@ const BG=(()=>{
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const nm=(S,i)=>S.seats[i].name;
   const cn=id=>TYPE[kOf(id)].name;
-  const ev=(S,o)=>{ S.evN=(S.evN||0)+1; S.ev=Object.assign({n:S.evN},o); (S.evs=S.evs||[]).push(S.ev); if(S.evs.length>12) S.evs.shift(); };
+  /* q = số thứ tự sự kiện. n cũng là số thứ tự, trừ sự kiện có số lượng riêng (mất máu, rút bài): n của nó là số lượng, nên giao diện phải theo q */
+  const ev=(S,o)=>{ S.evN=(S.evN||0)+1; S.ev=Object.assign({n:S.evN},o,{q:S.evN}); (S.evs=S.evs||[]).push(S.ev); if(S.evs.length>12) S.evs.shift(); };
   const log=(S,s)=>{ S.log.unshift(s); if(S.log.length>160) S.log.length=160; };
 
   // ---- Khởi tạo ----
