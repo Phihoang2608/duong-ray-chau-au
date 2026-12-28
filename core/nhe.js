@@ -32,7 +32,9 @@ body:not(.ingame) #tb-nhe{display:none!important}
 /* điện thoại dọc: chỉ còn chữ, nhường chỗ cho tên trò và nút nhắn tin */
 @media (max-width:640px) and (orientation:portrait){:root:root:root:root:root body .tb-top>#tb-nhe{width:62px!important;font-size:11.5px!important}#tb-nhe svg{display:none!important}}
 /* máy tính bảng và điện thoại nằm ngang: thanh đầu một hàng còn phải chứa thứ tự lượt và tin cổ vũ, nút chỉ còn hình tia chớp */
-@media (min-width:641px) and (max-width:1100px){:root:root:root:root:root body .tb-top>#tb-nhe{width:34px!important;font-size:0!important;gap:0!important}}`;
+@media (min-width:641px) and (max-width:1100px){:root:root:root:root:root body .tb-top>#tb-nhe{width:34px!important;font-size:0!important;gap:0!important}
+/* thêm nút nhắn tin thì ô thứ tự lượt hẹp lại một chút, không thì hết chỗ cho tin cổ vũ */
+:root:root:root:root:root body.ingame .tb-top #nv-ord>*{max-width:98px!important}}`;
   document.head.appendChild(st);
   /* hiệu ứng viết bằng Element.animate: khi tắt thì xong ngay (vẫn báo "finish") */
   const A = Element.prototype.animate;
