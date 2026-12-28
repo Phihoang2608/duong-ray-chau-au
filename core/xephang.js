@@ -17,6 +17,8 @@
   const fnum=x=>{ const v=Math.round(x*10)/10; return (v%1===0?String(v):v.toFixed(1)).replace('.',','); };
   const avHTML=av=>{ const p=PR(); let h=''; try{ h=p.avInner(av); }catch(e){ h=esc(av||''); } return '<span class="xh-av">'+h+'</span>'; };
 
+  const nut=r=>{ const p=PB(); return p&&p.nutHS?p.nutHS(r.uid,r.name,r.av):''; };   // chạm vào người chơi: mở hồ sơ (core/ho-so.js)
+
   let ladPrev=null, ladInit=false, tab='me', board=null, boardAt=0, busy=false, sel=-1, cdTm=null, built=false;
 
   /* ---------- thời gian tuần ---------- */
@@ -45,10 +47,10 @@
     return st; }
   function podCell(r,pos,meUid){
     if(!r) return '<div class="xh-pc p'+pos+' nil"><div class="xh-avw"><span class="xh-av">?</span></div><div class="xh-pnm">Còn trống</div><div class="xh-pes xh-es">&nbsp;</div><div class="xh-step">'+pos+'</div></div>';
-    return '<div class="xh-pc p'+pos+(r.uid===meUid?' me':'')+'"><div class="xh-avw">'+(pos===1?IC.crown:'')+avHTML(r.av)+'<i class="xh-pno">'+pos+'</i></div>'
+    return '<div class="xh-pc hs-r p'+pos+(r.uid===meUid?' me':'')+'">'+nut(r)+'<div class="xh-avw">'+(pos===1?IC.crown:'')+avHTML(r.av)+'<i class="xh-pno">'+pos+'</i></div>'
       +'<div class="xh-pnm" title="'+esc(r.name)+'">'+esc(r.name)+'</div><div class="xh-pes xh-es">'+IC.es+fnum(r.es)+'</div><div class="xh-step">'+pos+'</div></div>'; }
   function rowHTML(r,no,meUid){ const p=PR(); let T=null; try{ T=p.rtier(r.prog); }catch(e){}
-    return '<div class="xh-row'+(r.uid===meUid?' me':'')+'"><span class="no">'+no+'</span>'+avHTML(r.av)
+    return '<div class="xh-row hs-r'+(r.uid===meUid?' me':'')+'">'+nut(r)+'<span class="no">'+no+'</span>'+avHTML(r.av)
       +'<span class="nm"><span>'+esc(r.name)+(r.uid===meUid?' (bạn)':'')+'</span>'+(T?'<img src="'+esc(T.badge)+'" alt="'+esc(T.full)+'" title="'+esc(T.full)+'" loading="lazy">':'')+'</span>'
       +'<span class="xh-es">'+IC.es+fnum(r.es)+'</span></div>'; }
   function weekHTML(){
@@ -97,7 +99,7 @@
     rkB={rows, me:p.user.uid, exact:inList||fetched<RK_MAX, err}; rkAt=Date.now(); rkBusy=false; draw(); }
   function rkPos(){ if(!rkB) return null; const i=rkB.rows.findIndex(r=>r.uid===rkB.me); if(i<0) return null; return rkB.exact?('#'+(i+1)):(RK_MAX+'+'); }
   function rkRow(r,no,meUid){ const pr=PR(); let T=null; try{ T=pr.rtier(r.prog); }catch(e){}
-    return '<div class="xh-row'+(r.uid===meUid?' me':'')+(no<=3?' t'+no:'')+'"'+(r.uid===meUid?' id="xhRkMe"':'')+'><span class="no">'+no+'</span>'+avHTML(r.av)
+    return '<div class="xh-row hs-r'+(r.uid===meUid?' me':'')+(no<=3?' t'+no:'')+'"'+(r.uid===meUid?' id="xhRkMe"':'')+'>'+nut(r)+'<span class="no">'+no+'</span>'+avHTML(r.av)
       +'<span class="nm2"><b>'+esc(r.name)+(r.uid===meUid?' (bạn)':'')+'</b>'+(T?'<small><img src="'+esc(T.badge)+'" alt="" loading="lazy">'+esc(T.full)+'</small>':'')+'</span>'
       +'<span class="xh-tr">'+fnum(r.rp)+' sao</span></div>'; }
   function rkListHTML(){
