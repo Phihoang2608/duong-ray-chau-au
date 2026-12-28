@@ -176,8 +176,8 @@ export function buildBoard(){ setSeed(7); const b=new B();
   { const pl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshStandardMaterial({map:parkTex(),roughness:.96})); pl.rotation.x=-Math.PI/2; pl.receiveShadow=true; pl.position.y=.034; b.g.add(pl);
     [[0,4.52,9.1,.07],[0,-4.52,9.1,.07],[4.52,0,.07,9.1],[-4.52,0,.07,9.1]].forEach(([x,z,w,d])=>b.rbox(w,.07,d,'#b6babf',x,0,z,.02));
     const greens=['#5f8a4e','#6f9a58','#557d46','#67935180'.slice(0,7)];
-    if(YAW===0){ b.put(cardDeck('CƠ HỘI','#d9671c','q'),0,.02,-3.2,0,1.05); b.put(cardDeck('KHÍ VẬN','#0f8a78','s'),0,.02,3.25,0,1.05); }
-    else { b.put(cardDeck('CƠ HỘI','#d9671c','q'),-3.05,.02,-.05,Math.PI/4,1.25); b.put(cardDeck('KHÍ VẬN','#0f8a78','s'),-.05,.02,-3.05,Math.PI/4,1.25); }
+    if(YAW===0){ b.put(cardDeck('CƠ HỘI','#7b45e0','q'),0,.02,-3.2,0,1.05); b.put(cardDeck('KHÍ VẬN','#0f8a78','s'),0,.02,3.25,0,1.05); }
+    else { b.put(cardDeck('CƠ HỘI','#7b45e0','q'),-3.05,.02,-.05,Math.PI/4,1.25); b.put(cardDeck('KHÍ VẬN','#0f8a78','s'),-.05,.02,-3.05,Math.PI/4,1.25); }
     /* dưới-trái (+z): 3 cây + 1 ghế */
 
     /* dưới-phải (+x): 3 cây + 1 ghế */
@@ -229,8 +229,8 @@ function palmFrondGeo(len,droop,twist){ const seg=14, leaflets=9, pos=[], idx=[]
       const d0=k===0?0:2+(k-1)*2, d1=2+k*2; // bên -z
       if(k%2===0){ idx.push(a+d1,b+d0,a+d0, a+d1,b+d1,b+d0); } } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
-function palm(b,x,z,s){ setSeed(Math.floor((x*73+z*31)*1000)&0x7fffffff);
-  const hvar=.85+rnd()*.35, lean=(.3+rnd()*.35)*s, dir=rnd()*6.283, H=1.35*s*hvar;
+function palm(b,x,z,s,thang){ /* thang: góc nhìn thẳng từ trên, thân ngả về phía người xem để tán nằm trên chậu */ setSeed(Math.floor((x*73+z*31)*1000)&0x7fffffff);
+  const hvar=.85+rnd()*.35, lean=thang?.38*s:(.3+rnd()*.35)*s, dir=thang?Math.PI/2:rnd()*6.283, H=1.35*s*hvar;
   const trunkMat=M('#b8945f',{roughness:.88}), ringMat=M('#8f6b3e',{roughness:.9});
   // thân: chuỗi đoạn trụ thuôn dần, cong theo sin, có đốt
   const N=9; let px=x,pz=z,py=0; const pts=[];
@@ -392,12 +392,12 @@ export async function buildTownModels(o={}){ setSeed(7); const b=new B(); const 
   for(let x=-38.5; x<=41; x+=4){ if(Math.abs(x-RO)<2) continue; await put(CITY('streetlight'),x,RO-1.05,0,1,G+.1); }
   /* ---- helper: bồn cây đá bo góc (có thể gắn ghế gỗ) ---- */
   const planter=async(x,z,w,d,ry,opt={})=>{ const wall=M('#ffffff',{map:concreteTex('#b9b2a2'),roughness:.9});
-    const bx=new B(); bx.rbox(w,.26,d,wall,0,0,0,.08); bx.rbox(w-.16,.06,d-.16,M('#5c4a36',{roughness:1}),0,.2,0,.04);
+    const bx=new B(); bx.rbox(w,.26,d,wall,0,0,0,.08); bx.rbox(w-.16,.06,d-.16,M('#5c4a36',{roughness:1}),0,.206,0,.04);
     if(opt.bench){ bx.box(w*.8,.05,.22,M('#9a6a3c',{roughness:.8}),0,.27,d/2+.12); [-1,1].forEach(sx=>bx.box(.05,.22,.2,M('#7a5330'),sx*w*.36,.06,d/2+.12)); }
     b.put(bx,x,G,z,ry);
     if(opt.tree){ const m=await mdl(HEX(opt.tree)); m.position.set(x,G+.22,z); m.rotation.y=rnd()*6.28; m.scale.setScalar(opt.s||.7); b.g.add(m); }
-    if(opt.bush){ for(let i=0;i<opt.bush;i++){ const px=x+(rnd()-.5)*(Math.max(w,d)-.6), pz=z+(rnd()-.5)*(Math.min(w,d)-.3); bush(b,px,pz,.34,pick(['#4f9a5a','#3f8a4e','#5aa868']),rnd()<.5?pick(['#ff6a8a','#ffd24a','#ffffff','#e85aa0']):null); } }
-    if(opt.palm){ palm(b,x,z,.95); } };
+    if(opt.bush){ for(let i=0;i<opt.bush;i++){ const doc=d>w, u=(i-(opt.bush-1)/2)*(Math.max(w,d)-.24)/opt.bush, n=(rnd()-.5)*.08, px=x+(doc?n:u), pz=z+(doc?u:n); /* xếp dọc theo chiều dài chậu */ bush(b,px,pz,.52,pick(['#4f9a5a','#3f8a4e','#5aa868']),rnd()<.5?pick(['#ff6a8a','#ffd24a','#ffffff','#e85aa0']):null); } }
+    if(opt.palm){ palm(b,x,z,.95,YAW===0); } };
   /* ---- VỈA HÈ 2 ĐẠI LỘ: bồn cây nhỏ theo hàng phía bàn cờ ---- */
   for(let z=-38.5; z<=8; z+=4){ if(Math.abs(z-RO)<2.6) continue; await planter(RO+1.6,z,.6,.6,0,{tree:'trees_B_small',s:.4}); }
   for(let x=-38.5; x<=8; x+=4){ if(Math.abs(x-RO)<2.6) continue; await planter(x,RO+1.6,.6,.6,0,{tree:'trees_B_small',s:.4}); }
@@ -420,8 +420,8 @@ export async function buildTownModels(o={}){ setSeed(7); const b=new B(); const 
           plan.forEach(([x,z,r,col])=>{ const bb=bush(x,z,r,col); bb.position.y=.17; g.add(bb); });
           for(let i=0;i<6;i++){ const f=flower((Math.random()-.5)*(w-.3),(Math.random()-.5)*(d-.3),i%2?'#fff6d6':'#f6d34a'); f.position.y=.33; g.add(f); }
           g.position.set(cx,.02,cz); g.rotation.y=ry; return g; };
-        b.g.add(bed(YAW===0?-3.3:-.2,YAW===0?0:3.0,YAW===0?.8:1.5,YAW===0?1.5:.8,0,[[-.45,-.1,.22,'#4f8f45'],[.1,.1,.28,'#3f7f3a'],[.55,-.15,.18,'#5c9c4f']]));
-        b.g.add(bed(YAW===0?3.3:3.0,YAW===0?0:-.1,.8,1.5,0,[[.05,-.5,.2,'#5c9c4f'],[-.12,.0,.26,'#4f8f45'],[.1,.5,.17,'#3f7f3a'],[-.2,.42,.14,'#6aa85a']])); }
+        b.g.add(bed(YAW===0?-3.3:-.2,YAW===0?0:3.0,YAW===0?.8:1.5,YAW===0?1.5:.8,0,YAW===0?[[0,-.41,.21,'#4f8f45'],[-.01,.06,.265,'#3f7f3a'],[0,.5,.165,'#5c9c4f']]:[[-.45,-.1,.22,'#4f8f45'],[.1,.1,.28,'#3f7f3a'],[.55,-.15,.18,'#5c9c4f']]));
+        b.g.add(bed(YAW===0?3.3:3.0,YAW===0?0:-.1,.8,1.5,0,YAW===0?[[0,-.43,.195,'#5c9c4f'],[-.01,.02,.255,'#4f8f45'],[.13,.49,.155,'#3f7f3a'],[-.17,.45,.125,'#6aa85a']]:[[.05,-.5,.2,'#5c9c4f'],[-.12,.0,.26,'#4f8f45'],[.1,.5,.17,'#3f7f3a'],[-.2,.42,.14,'#6aa85a']])); }
   return b; }
 /* ---------- nhà của chủ đất: số tầng = số nhà, tầng 5 = khách sạn ---------- */
 /* đặc điểm con vật trên nóc nhà: 0 Mèo,1 Chó,2 Thỏ,3 Rồng,4 Ô tô,5 Robot */
