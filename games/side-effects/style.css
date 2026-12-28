@@ -476,14 +476,13 @@ html body .sev .tbl .seat.turn{ z-index:3; }
   html body .sev .sht .lg2 .k{ min-width:0; margin-right:4px; }
   html body .sev .sht .lg{ display:inline-flex; gap:5px; margin:3px 9px 0 0; font-size:1em; vertical-align:top; }
   html body .sev .sht .lg .em{ width:17px!important; }
-  html body .sev .sht .lg2 + .lg{ margin-left:4px; }
 
   /* thanh lượt */
   html body .sev .tbl > .mid.mid{ position:relative; left:auto; bottom:auto; transform:none; grid-column:1/-1; width:auto; box-sizing:border-box; padding:4px 10px; font-size:14px; line-height:1.35; }
   html body .sev .tbl > .mid .tm{ font-size:13px; margin-left:5px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 
-  /* chọn 1 lá của người lộ bài: bảng nổi phủ đúng mặt bàn, lá tự nhỏ lại để thấy đủ */
-  html body .sev .tbl > .anxrow.anxrow{ left:8px; right:8px; top:8px; bottom:8px; transform:none; align-content:center; gap:6px; padding:6px; container-type:size; }
+  /* chọn 1 lá của người lộ bài: bảng nổi phủ mặt bàn, chừa thanh lượt đang nói phải làm gì; lá tự nhỏ lại để thấy đủ */
+  html body .sev .tbl > .anxrow.anxrow{ grid-row:1/-2; grid-column:1/-1; left:0; right:0; top:0; bottom:0; transform:none; align-content:center; gap:6px; padding:6px; container-type:size; }
   html body .sev .tbl > .anxrow .ac{ width:min(64px,calc((100cqw - 26px)/5),calc((100cqh - 62px)/3.5)); }
 
   /* khung của mình */
@@ -577,7 +576,7 @@ html body .sev .tbl .seat.turn{ z-index:3; }
 @media (max-width:640px) and (orientation:portrait){
   html body .sev .tbl.chon:is(.o4,.o5) > .center :is(.piles,.shc){ display:none; }
   html body .sev .tbl:is(.o4,.o5) > .center .sht{ font-size:12px; line-height:1.24; }
-  html body .sev .tbl:is(.o4,.o5) > .center .sht .lg2{ display:inline; }
+  html body .sev .tbl:is(.o4,.o5) > .center .sht .lg2{ display:inline; } html body .sev .tbl:is(.o4,.o5) > .center .sht .lg2 + .lg{ margin-left:4px; }
   html body .sev .tbl:is(.o4,.o5) > .center .sht > b:has(+ .lg2)::after,html body .sev .tbl:is(.o4,.o5) > .center .sht .lg2:not(:has(+ .lg))::after{ content:" · "; }
 }
 /* dọc, 4 hoặc 5 đối thủ, màn không cao: ghế gọn lại, nhãn phạt thay chỗ tên (tên vẫn có trên thanh lượt trên cùng) */
@@ -594,7 +593,7 @@ html body .sev .tbl .seat.turn{ z-index:3; }
 /* máy rất nhỏ, hoặc máy đặt chữ và màn hiển thị rất to */
 @media (max-width:640px) and (orientation:portrait) and (max-height:680px),(max-width:340px) and (orientation:portrait){
   html body .sev .seact .inf{ display:none; }
-  html body .sev .tbl > .center .sht .lg2{ display:inline; }
+  html body .sev .tbl > .center .sht .lg2{ display:inline; } html body .sev .tbl > .center .sht .lg2 + .lg{ margin-left:4px; }
   html body .sev .tbl > .center .sht > b:has(+ .lg2)::after,html body .sev .tbl > .center .sht .lg2:not(:has(+ .lg))::after{ content:" · "; }
   html body .sev .seme .psyrow.big{ --cb:clamp(36px,6.2dvh,44px); }
   html body #sezoom .zc{ width:min(34vw,16dvh); } html body #sezoom .sht,html body #sezoom .zt{ font-size:14px; line-height:1.34; }
