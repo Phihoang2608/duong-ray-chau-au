@@ -1,7 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 591,
+ "V": 592,
  "man": {
-  "rung-tranh-ba": "Chủ web đồng ý 28/12 lúc 12:04 (\"Đưa nút lên web\"): bảng thắng thêm nút Tạo phòng mới, Thoát game, sửa Chơi lại khi online."
+  "side-effects": "Chủ web báo 28/12 lúc 11:41 kèm ảnh: trên điện thoại ghế đối thủ đè chồng bài, ô mô tả bị cắt, chữ có lúc kín màn. Xếp lại bố cục điện thoại dọc và ngang; máy tính giữ nguyên."
  }
 }

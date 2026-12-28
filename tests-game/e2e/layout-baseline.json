@@ -443,16 +443,6 @@
    "chu-bi-che: div.ov-pot trong div.ov-mid bị che (vd “VÁN #” bởi div.ov-tag.lose)"
   ]
  },
- "side-effects|dien-thoai": {
-  "360x640": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
-  ],
-  "390x844": [
-   "cuon-doc: cả trang phải cuộn dọc",
-   "ngoai-man-hinh: button.sbtn.fxb “Hiệu ứng: tự động”"
-  ]
- },
  "side-effects|may-tinh": {
   "1366x600": [
    "cuon-doc: cả trang phải cuộn dọc",
