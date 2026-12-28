@@ -1,0 +1,76 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test /ho-so.spec.js --project=firefox --workers=2 --reporter=list[22m
+
+Running 12 tests using 2 workers
+
+  ✓   1 [firefox] › ho-so.spec.js:24:1 › mọi bảng xếp hạng đều chạm được: BXH tuần, danh sách ở khung bên (7.9s)
+  ✓   2 [firefox] › ho-so.spec.js:12:1 › chạm người trong bảng xếp hạng: hồ sơ, các ván của một game, bảng tổng kết, quay lại, đóng (11.0s)
+  ✓   3 [firefox] › ho-so.spec.js:29:1 › người chưa chơi ván nào, tài khoản đã xóa, khách chưa đăng nhập (6.7s)
+  ✓   4 [firefox] › ho-so.spec.js:35:1 › rất nhiều ván: tải từng 10 ván một, hết thì thôi; ván cũ chỉ còn tên và điểm (9.1s)
+  ✓   5 [firefox] › ho-so.spec.js:43:1 › ván cũ Miền Viễn Tây không ghi được thắng thua: không ghi bừa là thua (5.0s)
+  ✓   7 [firefox] › ho-so.spec.js:52:1 › mạng đứt lúc mở hồ sơ: có nút Thử lại, không treo; có mạng là xem được (4.9s)
+  ✓   6 [firefox] › ho-so.spec.js:47:1 › máy chủ chưa mở luật mới: vẫn xem được hồ sơ và các ván cũ, không báo lỗi (5.0s)
+  ✓   8 [firefox] › ho-so.spec.js:56:1 › luật máy chủ: chỉ thêm ván của chính mình, không sửa, không xóa, không đọc tràn lan (5.2s)
+  ✓   9 [firefox] › ho-so.spec.js:64:87 › xong một ván bang: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (6.5s)
+  ✓  10 [firefox] › ho-so.spec.js:64:87 › xong một ván da-quy: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (5.7s)
+  ✓  11 [firefox] › ho-so.spec.js:64:87 › xong một ván phom: số ván, ván thắng và bảng tổng kết lên máy chủ đúng một lần (5.7s)
+  ✘  12 [firefox] › ho-so.spec.js:71:1 › vừa mọi cỡ màn hình, bàn đông người không tràn trang, không nút nào bị che (4.5s)
+
+
+  1) [firefox] › ho-so.spec.js:71:1 › vừa mọi cỡ màn hình, bàn đông người không tràn trang, không nút nào bị che 
+
+    Error: 360x640 các ván
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "khung": 0,
+    -   "trang": 0,
+    +   "trang": 9,
+      }
+
+      73 |   const tk = await taoTK(); await dangNhap(page, tk, '/index.html'); await san(page); await donBang(page);
+      74 |   const co = info.project.name === 'may-tinh' ? [[1280, 500], [1366, 768], [1920, 1080], [360, 640], [320, 640], [844, 390]] : [[360, 640], [390, 844], [844, 390]];
+    > 75 |   for (const [w, h] of co) { await page.setViewportSize({ width: w, height: h }); await mo(page, kia); await expect(o(page, '.hs-g')).toHaveCount(1); const k = await khung(page), vua = async m => { const q = await khung(page); expect(q, `${w}x${h} ${m}: khung nhảy`).toEqual(k); expect(q[0] >= 0 && q[1] >= 0 && q[0] + q[2] <= w && q[1] + q[3] <= h, `${w}x${h} ${m}: ra ngoài màn hình ${q}`).toBe(true); expect(await tran(page), `${w}x${h} ${m}`).toEqual({ trang: 0, khung: 0 }); };
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+      76 |     await vua('hồ sơ'); await cham(page, o(page, '.hs-g').first()); await expect(o(page, '.hs-v')).toHaveCount(2); await vua('các ván'); for (const i of [0, 1]) { await cham(page, o(page, '.hs-v').nth(i)); await expect(o(page, '.hs-t')).toBeVisible(); await vua('bảng ' + i); await cham(page, '#pbg-login [data-hs-lui]'); } await cham(page, '#pbg-login [data-pclose]'); }
+      77 |   expect(page.loi).toEqual([]); });
+      78 |
+        at vua (/home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/ho-so.spec.js:75:448)
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/ho-so.spec.js:76:116
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/ho-so-vừa-mọi-cỡ-màn-hình--7c157--trang-không-nút-nào-bị-che-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/ho-so-vừa-mọi-cỡ-màn-hình--7c157--trang-không-nút-nào-bị-che-firefox/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/ho-so-vừa-mọi-cỡ-màn-hình--7c157--trang-không-nút-nào-bị-che-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/ho-so-vừa-mọi-cỡ-màn-hình--7c157--trang-không-nút-nào-bị-che-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [firefox] › ho-so.spec.js:71:1 › vừa mọi cỡ màn hình, bàn đông người không tràn trang, không nút nào bị che 
+  11 passed (42.2s)
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test /ho-so.spec.js --project=firefox --workers=2 --reporter=list[22m" exited with code 1
