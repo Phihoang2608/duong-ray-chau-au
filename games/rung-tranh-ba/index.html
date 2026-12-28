@@ -703,10 +703,10 @@ function hinhStep(dt){ for (let i = hinhL.length - 1; i >= 0; i--){ const h = hi
 const bat = x => { x = min1(x) - 1; return 1 + x * x * (2.9 * x + 1.9); };      // phồng quá một chút rồi về cỡ thật
 const tam = (map, mau, ro = 8) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map, color: mau, transparent: true, depthWrite: false, depthTest: false, toneMapped: false})); m.renderOrder = ro; m.scale.setScalar(.001); return m; };
 function laVe(g, r, m, v){ const p = new Path2D(`M0 ${-r}C${r * .85} ${-r * .5} ${r * .75} ${r * .55} 0 ${r}C${-r * .75} ${r * .55} ${-r * .85} ${-r * .5} 0 ${-r}Z`); g.fillStyle = m; g.fill(p); g.save(); g.clip(p); g.fillStyle = 'rgba(255,255,190,.28)'; g.fillRect(-r, -r, r, r * 2); g.restore(); g.strokeStyle = v; g.lineWidth = r * .1; g.beginPath(); g.moveTo(0, -r * .8); g.lineTo(0, r * 1.2); g.stroke(); }
-/* NỔ BÙM: chớp sáng, lửa phụt ra bốn phía, bụi dày che kín khu rồi cuộn lên thành khói (do-choi/sup.js) */
+/* NỔ BÙM: chớp sáng, quả cầu lửa phồng kín khu, sóng bụi lăn ra, đất đá và mảnh nhà văng tung rồi cuộn thành nấm khói (do-choi/sup.js) */
 function quetFx(cid){
   if (GIO.tua) return; const x = CL[cid].x, z = CL[cid].z + RK * .16, R = RK * 1.02;
-  SUP.no(x, z, R); shock(x, GY + .3, z, 0xfff0c0, R * 1.5); if (!giamDong && DONG) shake = Math.max(shake, .75);
+  SUP.no(x, z, R * 1.14); shock(x, GY + .3, z, 0xfff0c0, R * 1.5); if (!giamDong && DONG) shake = Math.max(shake, 1.05);
 }
 /* PHỤC KÍCH: bụi cây mọc lên xào xạc quanh khu, ba nhát chém vút qua, lá bay tung. Không nổ, không khói */
 let buiTex = null, chemTex = null, laTex = null; const PHUC = .78;       // giây thứ mấy thì chém, khớp với tiếng
@@ -733,7 +733,7 @@ function quet(cid, mat, viec, noi){
   mat = mat.filter(m => m[1] > 0); mat.forEach(([v, n]) => giuThem(cid, v, n)); vq(() => {
     POI = {x: CL[cid].x, z: CL[cid].z, until: pulse + 4}; camVao(cid, .56);
     setTimeout(() => { quetFx(cid); quetTieng(noi); }, 480);
-    setTimeout(() => { mat.forEach(([v, n]) => { _kill(cid, v, n, false, true); giuBo(cid, v, n); }); if (viec) viec(); cntUpd(); }, 860);
+    setTimeout(() => { mat.forEach(([v, n]) => { _kill(cid, v, n, false, true); giuBo(cid, v, n); }); if (viec){ BUNG = {x: CL[cid].x, z: CL[cid].z + RK * .16}; viec(); BUNG = null; } cntUpd(); }, 860);
     setTimeout(() => { const q = frontPos(cid); mat.forEach(([v, n], i) => theMat(v, n, q.x + (i - (mat.length - 1) / 2) * 6, GY + 3.4, q.z)); relayout(cid); }, 1750);
   }, 2900, 150);
 }
@@ -1283,17 +1283,18 @@ function vCuaGo(L){
   }, giamDong ? 600 : 1800, 0);
 }
 /* PHÁ CÔNG TRÌNH: rung, nứt rồi sụp thành từng mảnh đúng màu của nó, cháy một lúc rồi chìm xuống đất. to: cỡ đám cháy; loai: 'cat', 'bird', 'wood' hay 'token' */
+let BUNG = null;                                                       // tâm vụ nổ: nhà vỡ lúc này thì mảnh văng ra khỏi tâm, không cháy âm ỉ
 function phaNha(g, loai, to = 1, tre = 0, thu = 0, het = 2.55){                // thu: món thứ mấy cùng sập một lúc, het: giây thứ mấy thì mảnh vỡ chìm đi
   if (!g) return; const bo = () => scene.remove(g); if (GIO.tua) return bo();
-  const p = g.position, nho = loai === 'token', tieng = () => thu < 2 && setTimeout(() => { sfxR(loai === 'bird' ? 'to_chim_sup' : 'nha_go_sup'); if (loai === 'bird') sfxR('nha_go_sup'); if (loai === 'wood') sfx('crash'); if (!nho && !giamDong) setTimeout(() => sfx('dot_lua'), 420); }, tre);
-  if (SUP.sup(g, {to, tre: tre / 1000, dep: nho, chay: !nho, het, nay: () => { if (!nho && DONG && !giamDong) shake = Math.max(shake, .32 * to); }})) return tieng();
+  const p = g.position, nho = loai === 'token', no = BUNG, tieng = () => thu < 2 && setTimeout(() => { sfxR(loai === 'bird' ? 'to_chim_sup' : 'nha_go_sup'); if (loai === 'bird') sfxR('nha_go_sup'); if (loai === 'wood') sfx('crash'); if (!nho && !giamDong && !no) setTimeout(() => sfx('dot_lua'), 420); }, tre);
+  if (SUP.sup(g, {to, tre: tre / 1000, dep: nho, chay: !nho && !no, bung: no, het, nay: () => { if (!nho && !no && DONG && !giamDong) shake = Math.max(shake, .32 * to); }})) return tieng();
   tieng(); setTimeout(() => mocLen(g, .85, bo, true), tre + 200);                     // chưa tải được mảnh vỡ: lún xuống như cũ
 }
 /* mọi thứ bên v bị đánh mất trong một trận: nhà, căn cứ, token cảm thông, token gỗ, pháo đài */
 const CHAYO = {};                                                    // chỗ món vừa cháy ở mỗi khu: hình tròn điểm bật ra từ đó
 function matNha(cid, v, r, keep){
   { const o = r.gone.length && vis.s[cid][r.gone[0]] || r.symGone && vis.sym[cid] || keep, q = o ? o.position : r.go ? goPos(cid) : null; if (q && !GIO.tua) CHAYO[cid] = {x: q.x, z: q.z}; }
-  let k = 0; const tre = () => 170 * k++, het = v ? 2.55 : 1.5;                       // nổi dậy: căn cứ mới mọc ngay chỗ đó nên mảnh vỡ dọn sớm hơn
+  let k = 0; const tre = () => (BUNG ? 0 : 170) * k++, het = v && !BUNG ? 2.55 : 1.5;                       // nổi dậy: căn cứ mới mọc ngay chỗ đó nên mảnh vỡ dọn sớm hơn
   r.gone.forEach(i => { const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); phaNha(g, v || (g && g.userData.facK), 1, tre(), k - 1, het); });
   if (r.symGone){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g){ phaNha(g, 'token', .8, tre(), k - 1, het); relayout(cid); } }
   if (r.go){ let g = goTok[cid]; if (g && !goSo(cid)) goTok[cid] = null; else { g = BAN.mieng('go'); g.position.copy(goPos(cid)); } phaNha(g, 'token', .8, tre(), k - 1, het); }
