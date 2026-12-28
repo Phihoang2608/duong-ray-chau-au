@@ -1,0 +1,19 @@
+
+Running 14 tests using 4 workers
+
+  ✓   4 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại dọc, 2 đối thủ: không gì đè nhau hay bị cắt (1.6m)
+  ✓   2 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại dọc, 3 đối thủ: không gì đè nhau hay bị cắt (1.6m)
+  ✓   3 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại dọc, 4 đối thủ: không gì đè nhau hay bị cắt (1.6m)
+  ✓   1 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại dọc, 1 đối thủ: không gì đè nhau hay bị cắt (1.6m)
+  ✓   6 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại ngang, 1 đối thủ: không gì đè nhau hay bị cắt (1.2m)
+  ✓   7 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại ngang, 2 đối thủ: không gì đè nhau hay bị cắt (1.2m)
+  ✓   8 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại ngang, 3 đối thủ: không gì đè nhau hay bị cắt (1.2m)
+  ✓   5 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại dọc, 5 đối thủ: không gì đè nhau hay bị cắt (1.6m)
+  ✓  12 e2e/side-effects-dien-thoai.spec.mjs:39:1 › Phòng Khám Tâm Trí trên điện thoại: chạm hay nhấn giữ lá bài không bật khung chữ nổi (2.9s)
+  ✓  11 e2e/side-effects-dien-thoai.spec.mjs:22:1 › Phòng Khám Tâm Trí trên điện thoại: bảng xem to và băng "Đến lượt bạn" không để chữ che kín bài (31.4s)
+  ✓  13 e2e/side-effects-dien-thoai.spec.mjs:45:59 › Phòng Khám Tâm Trí trên điện thoại dọc: người khác lên cơn chứng run không làm hụt ô mô tả (31.6s)
+  ✓  14 e2e/side-effects-dien-thoai.spec.mjs:45:59 › Phòng Khám Tâm Trí trên điện thoại ngang: người khác lên cơn chứng run không làm hụt ô mô tả (24.5s)
+  ✓   9 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại ngang, 4 đối thủ: không gì đè nhau hay bị cắt (1.2m)
+  ✓  10 e2e/side-effects-dien-thoai.spec.mjs:11:3 › Phòng Khám Tâm Trí trên điện thoại ngang, 5 đối thủ: không gì đè nhau hay bị cắt (1.2m)
+
+  14 passed (4.0m)
