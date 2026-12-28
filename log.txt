@@ -1,0 +1,19 @@
+
+Running 7 tests using 2 workers
+
+KQ pc-thap {"v":[7,true],"mo":49,"hop":[455,19,825,389],"tay":399,"tru":"−2","cv":[482,419],"ms":181} {"hop":null,"tay":399,"pe":"none","dong":11570,"khung":[18,617,1067],"dch":11571,"dhop":[455,19,825,389],"dcv":true,"dkich":[482,419],"dms":108,"dchTat":12657,"xong":12657,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem"],"con":0} LOI []
+  ✓  1 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-thap (31.2s)
+KQ pc-1366 {"v":[7,true],"mo":36,"hop":[460,64,906,511],"tay":561,"tru":"−2","cv":[582,506],"ms":217} {"hop":null,"tay":561,"pe":"none","dong":18348,"khung":[16,1000,2750],"dch":18348,"dhop":[460,64,906,511],"dcv":true,"dkich":[582,506],"dms":195,"dchTat":20312,"xong":20312,"S":[7,"day","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-2","ting-diem","ken-cam-thong-2"],"con":0} LOI []
+  ✓  2 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-1366 (42.5s)
+KQ dt-844 {"v":[7,true],"mo":45,"hop":[295,13,549,267],"tay":277,"tru":"−2","cv":[660,574],"ms":134} {"hop":null,"tay":277,"pe":"none","dong":13943,"khung":[33,383,850],"dch":13943,"dhop":[295,13,549,267],"dcv":true,"dkich":[660,574],"dms":112,"dchTat":15075,"xong":15075,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","ken-cam-thong-2"],"con":0} LOI []
+  ✓  3 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-844 (28.4s)
+KQ dt-667 {"v":[7,true],"mo":63,"hop":[214,13,453,252],"tay":262,"tru":"−2","cv":[622,541],"ms":95} {"hop":null,"tay":262,"pe":"none","dong":13498,"khung":[29,300,1483],"dch":13498,"dhop":[214,13,453,252],"dcv":true,"dkich":[622,541],"dms":84,"dchTat":14336,"xong":14336,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","ken-cam-thong-1"],"con":0} LOI []
+  ✓  4 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-667 (28.4s)
+KQ dt-640-nhe {"v":[7,true],"mo":66,"hop":[208,12,432,237],"tay":247,"tru":"−2","cv":[366,318],"ms":25} {"hop":null,"tay":247,"pe":"none","dong":7294,"khung":[66,100,283],"dch":7294,"dhop":[208,12,432,237],"dcv":true,"dkich":[366,318],"dms":46,"dchTat":9311,"xong":9311,"S":[7,"evening","bird"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-2"],"con":0} LOI []
+  ✓  5 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-640-nhe (20.9s)
+KQ pc-giam-dong {"v":[7,true],"mo":132,"hop":[460,64,906,511],"tay":561,"tru":"−2","cv":[582,506],"ms":151} {"hop":null,"tay":561,"pe":"none","dong":15249,"khung":[17,800,1650],"dch":15249,"dhop":[460,64,906,511],"dcv":true,"dkich":[582,506],"dms":193,"dchTat":17181,"xong":17181,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-2","ting-diem","ken-cam-thong-1"],"con":0} LOI []
+  ✓  6 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-giam-dong (33.4s)
+KQ ipad {"v":[7,true],"mo":60,"hop":[289,64,735,511],"tay":561,"tru":"−2","cv":[582,506],"ms":208} {"hop":null,"tay":561,"pe":"none","dong":13682,"khung":[19,683,2100],"dch":13682,"dhop":[289,64,735,511],"dcv":true,"dkich":[582,506],"dms":82,"dchTat":14505,"xong":14505,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","ken-cam-thong-1"],"con":0} LOI []
+  ✓  7 e2e/len-ngoi-tam.spec.mjs:26:30 › co ipad (28.6s)
+
+  7 passed (1.9m)
