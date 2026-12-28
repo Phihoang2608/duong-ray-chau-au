@@ -105,7 +105,7 @@ const BMUI=(()=>{
     const bub=o=>{ const em=S.emo&&S.emo[o]; if(!em||api.now()-em.at>3500) return ''; const x=BM.EMO[em.e]||''; return `<div class="ebub ${x.length>3?'tx':''}" data-at="${em.at}">${api.esc(x)}</div>`; };
     const fline=f=>f.seat>=0?`<span class="fd" style="background:${S.seats[f.seat].color||'#888'}">${api.esc(S.seats[f.seat].name.charAt(0).toUpperCase())}</span><span class="ft"><b>${api.esc(S.seats[f.seat].name)}</b>${/^\p{Lu}/u.test(f.txt)?':':''} ${api.esc(f.txt)}</span>`:`<span class="fd sys">★</span><span class="ft">${api.esc(f.txt)}</span>`;
     const f0=S.feed[0], bk=S.evn+':'+(f0?f0.txt:''), barNew=bk!==lastBar; lastBar=bk;
-    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Bốn Màu!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
+    const feed=`<div class="bl big ${barNew?'new':''}">${f0?fline(f0):'<span class="fd sys">★</span><span class="ft">Chào mừng đến bàn Uno!</span>'}</div>${S.feed.slice(1,3).map(f=>`<div class="bl old">${fline(f)}</div>`).join('')}`;
 
     /* ---- người chơi khác ---- */
     const opps=[]; for(let k=1;k<n;k++) opps.push((v+k)%n);

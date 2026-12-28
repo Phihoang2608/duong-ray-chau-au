@@ -138,3 +138,10 @@ test('Cờ Tỷ Phú: tung đôi, ba lần đôi, ra tù, ở tù ba lượt v�
   S = moi(); S.pos[0] = 10; S.jail[0] = 0; ep(S, 4, 6); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], 1); assert.equal(S.pos[0], 10);
   S = moi(); S.pos[0] = 10; S.jail[0] = 2; ep(S, 4, 6); assert.ok(L.apply(S, 0, { t: 'roll' }, 2)); assert.equal(S.jail[0], -1); assert.equal(S.cash[0], 1450); assert.equal(S.pos[0], 20);
 });
+
+test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (chủ web chốt 28/12)', () => {
+  const doc = read;
+  for (const f of ['index.html', 'core/goi-y.js', 'core/msgr.js', 'core/pet-games.json', 'giao-luu/index.html', 'tin-tuc.json', 'games/bon-mau/index.html', 'games/bon-mau/luat.html', 'games/bon-mau/ui.js'])
+    assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
+  assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
+});
