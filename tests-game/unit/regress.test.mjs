@@ -1,5 +1,6 @@
 /* REGRESSION: mỗi lỗi đã gặp có một bài ở đây. KHÔNG xoá, không tắt. Ghi ngày, triệu chứng, nguyên nhân. */
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { read, loadLogic, seats } from '../lib/games.mjs';
@@ -169,4 +170,10 @@ test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (c
   for (const f of ['index.html', 'core/goi-y.js', 'core/msgr.js', 'core/pet-games.json', 'giao-luu/index.html', 'tin-tuc.json', 'games/bon-mau/index.html', 'games/bon-mau/luat.html', 'games/bon-mau/ui.js'])
     assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
   assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
+});
+
+test('Uno: nút, bảng chữ và luật đều gọi là hô Uno, không còn "hô Còn 1" (chủ web chốt 29/12)', () => {
+  for (const f of ['index.html', 'core/helper.js', 'core/pet-games.json', 'games/bon-mau/game.js', 'games/bon-mau/ui.js', 'games/bon-mau/index.html', 'games/bon-mau/luat.html'])
+    assert.ok(!/hô còn 1|CÒN 1/i.test(read(f).replace(/chỉ còn 1 lá/g, '')), f + ' còn chữ cũ');
+  assert.match(read('games/bon-mau/ui.js'), /data-a="uno">UNO!</); assert.ok(fs.existsSync(new URL('../../assets/sfx/bm-uno.mp3', import.meta.url)));
 });
