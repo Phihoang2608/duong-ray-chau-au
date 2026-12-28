@@ -1,0 +1,17 @@
+
+Running 6 tests using 3 workers
+
+truoc 1366 [ true, 612, false ]
+truoc 844 [ true, 612, false ]
+truoc 390 [ true, 612, false ]
+  ✓  2 e2e/chup.spec.mjs:4:109 › chup truoc 1366 (39.7s)
+  ✓  3 e2e/chup.spec.mjs:4:109 › chup truoc 844 (45.7s)
+  ✓  1 e2e/chup.spec.mjs:4:109 › chup truoc 390 (50.3s)
+sau 1366 [ true, 612, false ]
+sau 390 [ true, 612, false ]
+sau 844 [ true, 612, false ]
+  ✓  4 e2e/chup.spec.mjs:4:109 › chup sau 1366 (40.0s)
+  ✓  5 e2e/chup.spec.mjs:4:109 › chup sau 390 (47.9s)
+  ✓  6 e2e/chup.spec.mjs:4:109 › chup sau 844 (46.0s)
+
+  6 passed (1.7m)
