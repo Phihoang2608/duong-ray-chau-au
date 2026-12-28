@@ -4,13 +4,15 @@ const BGUI=(()=>{
   let root=null, sel=null, mode=null, picks=[], tgtSeat=null, lastEv=null, kitPick=[], resKey='', resClosed='', menuOpen=false, shAnn=false;
   const E=s=>Table.API.esc(s);
   /* ---------- vẽ lại không nháy ---------- */
-  function syncKids(a,b){ const A_=a.childNodes, B=b.childNodes; let i=0;
-    for(;i<B.length;i++){ const o=A_[i], n=B[i]; if(!o){ a.appendChild(n.cloneNode(true)); continue; } if(o.isEqualNode(n)) continue;
+  /* core/bots.js tự chèn hình cung hoàng đạo (img.zin) trước tên máy: tên không đổi thì để yên hình đó, đừng gỡ ra rồi để nó chèn lại mỗi lần vẽ */
+  const hinhMay=e=>!!e&&e.nodeName==='IMG'&&e.classList.contains('zin');
+  function syncKids(a,b){ const A_=a.childNodes, B=b.childNodes; let i=0, du=0;
+    for(;i<B.length;i++){ const n=B[i]; if(hinhMay(A_[i+du])&&!hinhMay(n)&&A_[i+du+1]&&A_[i+du+1].isEqualNode(n)) du++; const o=A_[i+du]; if(!o){ a.appendChild(n.cloneNode(true)); continue; } if(o.isEqualNode(n)) continue;
       if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName||o.nodeType!==1||o.namespaceURI!==n.namespaceURI||o.nodeName==='svg'){ a.replaceChild(n.cloneNode(true),o); continue; }
       const oa=o.attributes, na=n.attributes; for(let k=oa.length-1;k>=0;k--){ const at=oa[k]; if(!n.hasAttribute(at.name)) o.removeAttribute(at.name); }
       for(let k=0;k<na.length;k++){ const at=na[k]; if(o.getAttribute(at.name)!==at.value) o.setAttribute(at.name,at.value); }
       syncKids(o,n); }
-    while(A_.length>B.length) a.removeChild(a.lastChild); }
+    while(A_.length>B.length+du) a.removeChild(a.lastChild); }
   function morph(par,html){ const t=document.createElement('template'); t.innerHTML=html; syncKids(par,t.content); }
   /* ---------- âm thanh ---------- */
   const ok=()=>typeof SFX!=='undefined'&&SFX.ok&&SFX.ok();

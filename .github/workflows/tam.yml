@@ -1,0 +1,25 @@
+name: tam do bang
+on: { push: { branches: ['tam-bang'] } }
+permissions: { contents: read }
+concurrency: { group: tam-bang, cancel-in-progress: true }
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { bai: ["bang-hieu-ung","bang-ghe"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: git fetch -q --depth 1 origin b18918ed12344f17b58c4c4a96c502659cb653d7 && git worktree add --detach tests-game/.out/live FETCH_HEAD
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests-game
+      - if: contains(matrix.bai, 'quay')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: mkdir -p /tmp/ra && RA=/tmp/ra npx playwright test --retries=0 ${{ contains(matrix.bai, 'do-bang') && '--workers=1' || '--workers=2' }} --reporter=list ${{ matrix.bai }}
+        working-directory: tests-game
+      - if: always()
+        run: for f in /tmp/ra/*.mp4 /tmp/ra/*.png /tmp/ra/*.jpg; do [ -f "$f" ] && echo "@@ANH $(basename "$f")" && base64 -w 3000 "$f" | sed 's/^/@@/' && echo "@@HET"; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ra-${{ strategy.job-index }}', path: "/tmp/ra\ntests-game/test-results", include-hidden-files: true, retention-days: 7, if-no-files-found: ignore }
