@@ -170,3 +170,38 @@ test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (c
     assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
   assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
 });
+// 28/12/2026 — Rừng Tranh Bá: tiếng kèn của token cảm thông đi thẳng ra loa nên tắt âm thanh vẫn kêu. Và cảnh Hỗn loạn mới của Chim: mọi khung vẽ được, tiếng và ảnh có đủ.
+test('Rừng Tranh Bá: tắt âm thanh là tắt hết, file tiếng có đủ, cảnh Hỗn loạn vẽ được ở mọi lúc', async () => {
+  const fs = await import('node:fs'), { ROOT } = await import('../lib/games.mjs'), G = ROOT + '/games/rung-tranh-ba/', h = read('games/rung-tranh-ba/index.html');
+  assert.deepEqual([...h.matchAll(/(\w+(?:\.\w+)?)\.connect\(ac\.destination\)/g)].map(m => m[1]), ['AU.mg'], 'chỉ nút âm lượng chung được nối ra loa');
+  const bang = vm.runInNewContext('(' + h.match(/const SFXF = (\{[^}]*\})/)[1] + ')'); for (const k in bang) assert.ok(fs.existsSync(G + 'am-thanh/' + bang[k] + '.mp3'), k + ' thiếu file ' + bang[k]);
+  const m = await import('data:text/javascript;base64,' + Buffer.from(read('games/rung-tranh-ba/do-choi/hon-loan.js')).toString('base64')); assert.ok(fs.existsSync(G + m.ANH.replace(/\?.*/, ''))); assert.ok(m.DAI < 5 && m.MIEN.every(x => x < m.DAI));
+  let sau = 0, ve = 0; const so = a => a.forEach(x => { if (typeof x === 'number') assert.ok(Number.isFinite(x)); }), c = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { so(a); if (k === 'save') sau++; if (k === 'restore') sau--; if (k === 'drawImage') ve++; if (k === 'measureText') return { width: 50 }; if (/Gradient/.test(k)) return { addColorStop(v) { so([v]); assert.ok(v >= 0 && v <= 1); } }; } });
+  for (const nhe of [false, true]) for (let t = 0; t <= m.DAI + .4; t += .05) { ve = 0; m.ve(c, {}, t, { nhe }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 20); }
+});
+
+// 28/12/2026 — Đảo Khai Hoang: nghe tiếng mời trao đổi mà không có bảng để trả lời; và cả bàn đọc được ai thiếu tài nguyên.
+// Nguyên nhân: người thiếu tài nguyên bị loại ngay lúc gửi lời mời (vẫn nghe tiếng), hoặc máy khác nhận mất sau chưa đầy 1 giây.
+const KHV = (lv = 'hard', bots = [2, 3]) => { const { L } = loadLogic('dao-khai-hoang', 5), t = 1_800_000_000_000, S = L.newGame(seats(4).map((s, i) => ({ ...s, name: 'Người ' + i, bot: bots.includes(i), lvl: lv })), t); let k = 0;
+  while (S.phase === 'setup' && k++ < 99) L.apply(S, S.turn, L.botAction(S, S.turn, Infinity), t); S.turn = 0; S.step = 'main'; S.rolled = true; S.dice = [2, 3]; S.P.forEach(p => { p.res = [0, 0, 0, 0, 0]; }); return { L, S, t }; };
+const MOI = { t: 'offer', give: [1, 0, 0, 0, 0], get: [0, 1, 0, 0, 0], to: -1 };
+test('Đảo Khai Hoang: ai được mời cũng nhận lời mời, kể cả người thiếu; không câu nào nói ai thiếu', () => {
+  for (let ca = 0; ca < 8; ca++) { const { L, S, t } = KHV('hard', []); S.P[0].res = [2, 0, 0, 0, 0]; [1, 2, 3].forEach(i => { S.P[i].res[1] = ca >> (i - 1) & 1; }); const log0 = S.log.length;
+    assert.ok(L.apply(S, 0, MOI, t)); assert.ok(S.offer, 'không tự huỷ dù cả bàn đều thiếu'); assert.deepEqual([...S.offer.no], [], 'không loại ai trước'); assert.deepEqual([...L.whoActs(S)], [1, 2, 3], 'thanh lượt không để lộ ai bị bỏ qua');
+    let u = t; while (S.offer && u < t + 40000) { u += 400; L.tick(S, u); if (S.offer && u < t + 5000) assert.equal(S.offer.no.length, 0, 'không từ chối ngay tức khắc'); }
+    const chu = S.log.slice(0, S.log.length - log0).join(' '); assert.doesNotMatch(chu, /đủ|thiếu/); if (ca === 0) { assert.match(chu, /Không ai muốn trao đổi với Người 0/); assert.ok(u - t <= 11600); } else assert.match(chu, /hết hạn/); } });
+test('Đảo Khai Hoang: mời đúng một người, người đó thiếu thì chỉ báo là không muốn; không nhận được khi thiếu', () => {
+  const { L, S, t } = KHV('hard', []); S.P[0].res = [1, 0, 0, 0, 0]; assert.ok(L.apply(S, 0, { ...MOI, to: 2 }, t)); assert.deepEqual([...L.whoActs(S)], [2]); assert.equal(L.apply(S, 2, { t: 'answer', ok: true }, t + 1), false); assert.equal(L.apply(S, 1, { t: 'answer', ok: true }, t + 1), false);
+  assert.ok(L.apply(S, 2, { t: 'answer', ok: false }, t + 2)); assert.equal(S.offer, null); assert.equal(S.log[0], 'Người 2 không muốn trao đổi với Người 0.'); assert.deepEqual([S.ev.k, S.ev.seat, S.ev.to], ['nodeal', 0, 2]); });
+test('Đảo Khai Hoang: máy nhường người thật 10 giây, có đủ hay thiếu đều trả lời cùng lúc; chỉ có máy thì trả lời ngay', () => {
+  for (const du of [0, 1]) { const { L, S, t } = KHV(); S.P[0].res[0] = 1; S.P[1].res[1] = 1; S.P[2].res = [5, 5 * du, 5, 5, 5]; assert.ok(L.apply(S, 0, MOI, t));
+    for (let u = t; u < t + 10000; u += 400) assert.equal(L.botAction(S, 2, u), null, 'máy chưa được giành khi người thật còn đang đọc'); assert.equal(L.botAction(S, 2, t + 10000)?.t, 'answer');
+    assert.ok(L.apply(S, 1, { t: 'answer', ok: false }, t + 900)); assert.equal(L.botAction(S, 2, t + 1000)?.t, 'answer', 'người thật trả lời xong thì máy trả lời luôn'); }
+  const { L, S, t } = KHV('hard', [1, 2, 3]); S.P[0].res[0] = 1; assert.ok(L.apply(S, 0, MOI, t)); assert.equal(L.botAction(S, 1, t + 700)?.t, 'answer'); });
+test('Đảo Khai Hoang: đổi xong tài nguyên sang đúng người, đúng số; hai người cùng nhận thì chỉ một người được', () => {
+  const { L, S, t } = KHV('hard', []); S.P[0].res = [2, 0, 1, 0, 0]; S.P[1].res = [0, 3, 0, 1, 0]; S.P[2].res = [0, 2, 0, 0, 0]; assert.ok(L.apply(S, 0, { t: 'offer', give: [2, 0, 1, 0, 0], get: [0, 2, 0, 0, 0], to: -1 }, t));
+  assert.ok(L.apply(S, 1, { t: 'answer', ok: true }, t + 1)); assert.equal(L.apply(S, 2, { t: 'answer', ok: true }, t + 1), false); assert.deepEqual(S.P.slice(0, 3).map(p => [...p.res]), [[0, 2, 0, 0, 0], [2, 1, 1, 1, 0], [0, 2, 0, 0, 0]]); assert.equal(S.offer, null); assert.deepEqual([...L.whoActs(S)], [0], 'ván đi tiếp'); });
+// 28/12/2026 — Đảo Khai Hoang: trong lượt đã ra 7, dùng thẻ Hiệp sĩ thì thanh thông báo lại hiện "Ra số 7!".
+test('Đảo Khai Hoang: thẻ Hiệp sĩ được ghi riêng, không ai phải bỏ bài, dời xong thì hết', () => {
+  const { L, S, t } = KHV('hard', [0]); S.dice = [3, 4]; S.P[0].dev = ['knight']; S.P[1].res = [3, 3, 3, 3, 0]; S.robber = S.hex.findIndex(h => h.res >= 5); assert.ok(L.apply(S, 0, { t: 'knight' }, t)); assert.equal(S.kn, 1); assert.equal(S.step, 'robber'); assert.equal(S.disc ?? null, null); assert.equal(L.tot(S.P[1].res), 12);
+  assert.equal(L.botAction(S, 0, t + 1000), null, 'máy chờ lá thẻ hiện xong'); const a = L.botAction(S, 0, t + 2000); assert.equal(a.t, 'robber'); assert.ok(L.apply(S, 0, a, t + 2000)); assert.equal(S.kn, undefined); assert.equal(S.step, 'main'); });

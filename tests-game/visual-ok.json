@@ -1,9 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 593,
+ "V": 597,
  "man": {
-  "side-effects": "Chủ web đồng ý 28/12 lúc 14:22 (\"Đưa hết lên đi\"): điện thoại dọc và ngang xếp lại, không gì đè nhau hay bị cắt; máy tính giữ nguyên.",
-  "co-ty-phu": "Chủ web đồng ý 28/12 lúc 14:22 (\"Đưa hết lên đi\"): chồng thẻ Cơ hội giữa bàn sang tím cho đồng bộ với ô, cây nằm đúng trong chậu.",
-  "bang": "Chủ web đồng ý 28/12 lúc 14:22 (\"Đưa hết lên đi\"): chống giật lag, giảm hiệu ứng, bắn chỉ còn súng và viên đạn; viền vàng quanh ô Cảnh sát trưởng đứng yên."
+  "dao-khai-hoang": "Chủ web đồng ý 29/12 lúc 01:20 (\"Đưa lên web\"): hàng Tài nguyên, Thẻ PT, Hiệp sĩ thẳng chân chữ; ai cũng có avatar cùng cỡ trong ô người chơi."
  }
 }
