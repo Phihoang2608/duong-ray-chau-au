@@ -59,13 +59,13 @@
   let X=null, so=0;                      // X: hồ sơ đang mở; so: số thứ tự lần mở, câu trả lời của lần mở cũ thì bỏ
   const KHO={};                          // ván đã tải, nhớ 2 phút: uid|game → {t,ds,het,last}
   const tenGame=(id,t)=>{ const g=(window.GAMES||[]).find(x=>x.id===id); return (g&&g.title)||t||id; };
-  const okId=id=>/^[a-z0-9-]{2,40}$/.test(id||''), anhGame=(id,ngay)=>okId(id)?`<img src="${ROOT}games/${id}/assets/thumb.jpg" alt="" width="44" height="44" ${ngay?'':'loading="lazy" '}decoding="async">`:'';
+  const okId=id=>/^[a-z0-9-]{2,40}$/.test(id||''), anhGame=id=>okId(id)?`<img src="${ROOT}games/${id}/assets/thumb.jpg" alt="" width="44" height="44">`:'';
   const s0=n=>Number(n||0).toLocaleString('vi-VN'), diem=(v,s)=>typeof v==='number'?(s&&v>0?'+':'')+v.toLocaleString('vi-VN'):esc(v);
   const truoc=ms=>{ const d=Math.floor(ms/864e5); return d>=365?Math.floor(d/365)+' năm trước':d>=30?Math.floor(d/30)+' tháng trước':d>=2?d+' ngày trước':H.ago(ms)+' trước'; };
   const hai=n=>String(n).padStart(2,'0'), ngay=t=>{ const d=new Date(t); return hai(d.getDate())+'/'+hai(d.getMonth()+1)+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():'')+' '+hai(d.getHours())+':'+hai(d.getMinutes()); };
   const KQ={1:'Thắng',0:'Thua',2:'Hòa'}, kq=k=>KQ[k]||'—';
   function av(p){ const a=p.av||'', z=/^z:/.test(a)?a.slice(2):Object.keys(CUNG).find(k=>!a&&p.bot&&CUNG[k]===String(p.name).replace(/\s+\d+$/,'')), u=z&&CUNG[z]?ROOT+'core/img/zodiac/'+z+'.webp?v=1':(!z&&window.PBGav?PBGav(a):null);
-    return `<span class="hs-a" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:esc(!z&&a&&a.length<=8&&!/^a:/.test(a)?a:(String(p.name||'?').trim()[0]||'?').toUpperCase())}</span>`; }
+    return `<span class="hs-a" aria-hidden="true">${u?`<img src="${esc(u)}" alt="">`:esc(!z&&a&&a.length<=8&&!/^a:/.test(a)?a:(String(p.name||'?').trim()[0]||'?').toUpperCase())}</span>`; }
 
   /* ---------- gom ván: ván có bảng tổng kết (cloud) + 30 ván gần nhất trong hồ sơ ---------- */
   function vanCu(h){ const opp=(Array.isArray(h.opp)?h.opp:[]).slice(0,15), p=[{name:X.v.name||X.info.name||'Người chơi',av:X.v.avatar||'',pts:h.pts,win:!!h.win}].concat(opp), d=p.map(x=>typeof x.pts==='number'?x.pts:null);
@@ -113,7 +113,7 @@
     if(n<=4) return `<div class="hs-w"><table class="hs-t${ngan?' deu':''}"><tr><th></th>${th.map(i=>`<th scope="col" class="nguoi${W(i)?' thang':''}">${av(x.p[i])}<span class="ten">${esc(x.p[i].name)}</span>${W(i)?'<em>Thắng</em>':''}</th>`).join('')}</tr>${x.d?`<tr class="tong"><th scope="row">${esc(tong)}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${diem(x.d[i],x.s)}</td>`).join('')}</tr>`:''}${x.r.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${o(r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     return `<div class="hs-w"><table class="hs-t doc"><tr><th>Người chơi</th>${x.d?`<td>${esc(tong)}</td>`:''}${x.r.map(r=>`<td>${esc(r[0])}</td>`).join('')}</tr>${th.map(i=>`<tr class="${W(i)?'thang':''}"><th scope="row"><span class="o">${av(x.p[i])}<span class="ten">${esc(x.p[i].name)}${W(i)?'<em>Thắng</em>':''}</span></span></th>${x.d?`<td class="d">${diem(x.d[i],x.s)}</td>`:''}${x.r.map(r=>`<td>${o(r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`; }
   function manVan(){ const x=X.van, ten=tenGame(x.game,x.ten||((X.v.byGame||{})[x.game]||{}).title);
-    return dauTrang('Bảng tổng kết',1)+`<div class="hs-b"><div class="hs-kq">${anhGame(x.game,1)}<div><b>${esc(ten)}${x.k>=0?' · '+kq(x.k):''}</b><small>${ngay(x.t)}${x.m?' · '+x.m+' phút':''}</small>${x.g?`<small>${esc(x.g)}</small>`:''}</div></div>${bang(x)}${x.cu?`<p class="hs-n">Ván này chỉ lưu tên${x.d?' và điểm':''}, không có bảng chi tiết.</p>`:''}</div>`; }
+    return dauTrang('Bảng tổng kết',1)+`<div class="hs-b"><div class="hs-kq">${anhGame(x.game)}<div><b>${esc(ten)}${x.k>=0?' · '+kq(x.k):''}</b><small>${ngay(x.t)}${x.m?' · '+x.m+' phút':''}</small>${x.g?`<small>${esc(x.g)}</small>`:''}</div></div>${bang(x)}${x.cu?`<p class="hs-n">Ván này chỉ lưu tên${x.d?' và điểm':''}, không có bảng chi tiết.</p>`:''}</div>`; }
 
   function ve(giuCuon){ const b=box(); if(!X||!b||!$('#pbg-login[data-prof]')) return; const cu=b.querySelector('.hs-b'), y=cu&&giuCuon!==0&&b._man===X.man?cu.scrollTop:(X.cuon&&X.cuon[X.man])||0;
     const h=X.man==='van'?manVan():X.man==='game'?manGame():manHoSo(); if(b._man===X.man&&b._h===h&&b.querySelector('.hs-h')) return; b._man=X.man; b._h=h; b.innerHTML=h; const n=b.querySelector('.hs-b'); if(n) n.scrollTop=y; }
