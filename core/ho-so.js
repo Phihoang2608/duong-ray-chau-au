@@ -20,7 +20,7 @@
   .hs-h button[hidden]{display:grid;visibility:hidden}
   .hs-b{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 18px 18px}
   #pbg-login .hs-b .pbg-prof .hd{padding-right:0}
-  #pbg-login .hs-b h3{text-align:left}
+  #pbg-login .box .hs-b h3{padding:0!important;text-align:left!important}
   .hs-b .row2:empty{display:none}
   .hs-l{display:flex;flex-direction:column;gap:6px;margin:0}
   .hs-g,.hs-v{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:7px 10px 7px 7px;border:0;border-radius:12px;background:#F2F6FC;color:#1D2A4A;text-align:left;font:400 14px/1.3 "Be Vietnam Pro",sans-serif;cursor:pointer;touch-action:manipulation}
@@ -34,7 +34,7 @@
   .hs-them{display:block;width:100%;margin:8px 0 0;padding:11px;border:1.5px solid #DFE6F1;border-radius:12px;background:#fff;color:#1D6AB0;font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer;touch-action:manipulation}
   .hs-n{margin:10px 2px 0!important;text-align:center;font-size:13px!important;line-height:1.45;color:#5A6885}
   .hs-cho{padding:26px 8px;text-align:center;color:#5A6885;font-size:14px}
-  .hs-kq{display:flex;align-items:center;gap:12px;margin:0 0 12px}.hs-kq img{flex:none;width:52px;height:52px;border-radius:11px;object-fit:cover}
+  .hs-kq{display:flex;align-items:center;gap:12px;margin:0 0 12px}.hs-kq img{flex:none;background:#DFE6F1;width:52px;height:52px;border-radius:11px;object-fit:cover}
   .hs-kq b{display:block;font:800 18px/1.2 "Baloo 2",sans-serif;color:#1D2A4A}.hs-kq small{display:block;font-size:13px;line-height:1.4;color:#5A6885}
   .hs-w{overflow:auto hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border:1px solid #DFE6F1;border-radius:14px}
   .hs-t{width:100%;border-collapse:separate;border-spacing:0;font:400 13.5px/1.3 "Be Vietnam Pro",sans-serif;color:#1D2A4A;font-variant-numeric:tabular-nums}
@@ -47,6 +47,9 @@
   .hs-t.doc th:first-child{min-width:140px;max-width:180px;color:#1D2A4A;font-weight:600}.hs-t.doc tr.thang th:first-child{background:#FFF8E1}.hs-t.doc .o{display:flex;align-items:center;gap:8px}.hs-t.doc .o span.ten{min-width:0;overflow-wrap:anywhere;font-size:13px}.hs-t.doc em{margin:2px 0 0;padding:0 7px}
   .hs-t.doc tr:first-child>*{color:#5A6885;font-weight:500;font-size:13px;vertical-align:bottom}.hs-t.doc td.d{font:800 17px/1.1 "Baloo 2",sans-serif}
   .hs-a{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#E3EAF6;color:#3B4A6B;font:700 15px/1 "Be Vietnam Pro",sans-serif}.hs-a img{width:100%;height:100%;object-fit:cover;display:block}
+  /* tối đa 4 người và số ngắn: chia cột đều cho vừa bề ngang điện thoại, khỏi phải kéo */
+  @media (min-width:350px) and (max-width:520px){ .hs-t.deu{table-layout:fixed}.hs-t.deu th:first-child{width:80px;min-width:0}.hs-t.deu .nguoi{min-width:0}.hs-t.deu th,.hs-t.deu td{padding-left:3px;padding-right:3px}.hs-t.deu th:first-child{padding-left:10px}.hs-t.deu .tong td{font-size:18px} }
+  @media (max-width:520px){ .hs-t.doc{font-size:13px}.hs-t.doc th,.hs-t.doc td{padding-left:4px;padding-right:4px}.hs-t.doc th:first-child{min-width:116px;max-width:130px;padding-left:8px}.hs-t.doc .o{gap:6px} }
   @media (max-height:480px){ #pbg-login .box:has(>.hs-h){width:min(660px,96vw)!important;height:calc(100dvh - 12px)} .hs-h{height:46px} .hs-h button{width:38px;height:38px} .hs-b{padding:10px 16px 14px} }
   @media (max-width:380px){ .hs-b{padding-left:12px;padding-right:12px} .hs-t th,.hs-t td{padding-left:4px;padding-right:4px} .hs-t th:first-child{min-width:74px;padding-left:9px} }
   @media (hover:hover) and (pointer:fine){ .hs-g:hover,.hs-v:hover{box-shadow:inset 0 0 0 1.5px #BFD2EC} .hs-them:hover{background:#F6F8FC} }
@@ -56,7 +59,7 @@
   let X=null, so=0;                      // X: hồ sơ đang mở; so: số thứ tự lần mở, câu trả lời của lần mở cũ thì bỏ
   const KHO={};                          // ván đã tải, nhớ 2 phút: uid|game → {t,ds,het,last}
   const tenGame=(id,t)=>{ const g=(window.GAMES||[]).find(x=>x.id===id); return (g&&g.title)||t||id; };
-  const okId=id=>/^[a-z0-9-]{2,40}$/.test(id||''), anhGame=id=>okId(id)?`<img src="${ROOT}games/${id}/assets/thumb.jpg" alt="" width="44" height="44" loading="lazy" decoding="async">`:'';
+  const okId=id=>/^[a-z0-9-]{2,40}$/.test(id||''), anhGame=(id,ngay)=>okId(id)?`<img src="${ROOT}games/${id}/assets/thumb.jpg" alt="" width="44" height="44" ${ngay?'':'loading="lazy" '}decoding="async">`:'';
   const s0=n=>Number(n||0).toLocaleString('vi-VN'), diem=(v,s)=>typeof v==='number'?(s&&v>0?'+':'')+v.toLocaleString('vi-VN'):esc(v);
   const truoc=ms=>{ const d=Math.floor(ms/864e5); return d>=365?Math.floor(d/365)+' năm trước':d>=30?Math.floor(d/30)+' tháng trước':d>=2?d+' ngày trước':H.ago(ms)+' trước'; };
   const hai=n=>String(n).padStart(2,'0'), ngay=t=>{ const d=new Date(t); return hai(d.getDate())+'/'+hai(d.getMonth()+1)+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():'')+' '+hai(d.getHours())+':'+hai(d.getMinutes()); };
@@ -106,10 +109,11 @@
     return dauTrang(tenGame(id,x.title),1)+`<div class="hs-b"><div class="pbg-prof"><div class="pbg-st"><div><b>${s0(g)}</b><span>Ván đã chơi</span></div><div><b>${s0(w)}</b><span>Ván thắng</span></div><div><b>${g?Math.round(w*100/g):0}%</b><span>Tỉ lệ thắng</span></div></div>${THIEU_THANG.includes(id)?'<p class="hs-n" style="margin:0 2px 10px!important">Các ván cũ của game này không ghi được thắng thua, nên số thắng có thể thiếu.</p>':''}<div class="pbg-h">Các ván đã chơi</div><div class="hs-l">${D.map(v=>dongVan(v)).join('')}</div>${cuoi}</div></div>`; }
   function bang(x){ const n=x.p.length, W=i=>x.w.includes(i), th=x.x||x.p.map((_,i)=>i).sort((a,b)=>W(b)-W(a)||(x.d&&typeof x.d[a]==='number'&&typeof x.d[b]==='number'?x.d[b]-x.d[a]:0)||a-b);
     const tong=x.d?(x.u==='điểm'?'Tổng điểm':x.u==='Đ'?'Tài sản':x.u==='phỉnh'?(x.s?'Phỉnh':'Phỉnh cuối ván'):x.u[0].toUpperCase()+x.u.slice(1)):'', o=(r,i)=>diem(r[1][i],0);
-    if(n<=4) return `<div class="hs-w"><table class="hs-t"><tr><th></th>${th.map(i=>`<th scope="col" class="nguoi${W(i)?' thang':''}">${av(x.p[i])}<span class="ten">${esc(x.p[i].name)}</span>${W(i)?'<em>Thắng</em>':''}</th>`).join('')}</tr>${x.d?`<tr class="tong"><th scope="row">${esc(tong)}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${diem(x.d[i],x.s)}</td>`).join('')}</tr>`:''}${x.r.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${o(r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    const ngan=(x.d||[]).every(v=>diem(v,x.s).length<=6)&&x.r.every(r=>r[1].every(v=>String(diem(v,0)).split(/\s+/).every(c=>c.length<=7)));
+    if(n<=4) return `<div class="hs-w"><table class="hs-t${ngan?' deu':''}"><tr><th></th>${th.map(i=>`<th scope="col" class="nguoi${W(i)?' thang':''}">${av(x.p[i])}<span class="ten">${esc(x.p[i].name)}</span>${W(i)?'<em>Thắng</em>':''}</th>`).join('')}</tr>${x.d?`<tr class="tong"><th scope="row">${esc(tong)}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${diem(x.d[i],x.s)}</td>`).join('')}</tr>`:''}${x.r.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${th.map(i=>`<td class="${W(i)?'thang':''}">${o(r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     return `<div class="hs-w"><table class="hs-t doc"><tr><th>Người chơi</th>${x.d?`<td>${esc(tong)}</td>`:''}${x.r.map(r=>`<td>${esc(r[0])}</td>`).join('')}</tr>${th.map(i=>`<tr class="${W(i)?'thang':''}"><th scope="row"><span class="o">${av(x.p[i])}<span class="ten">${esc(x.p[i].name)}${W(i)?'<em>Thắng</em>':''}</span></span></th>${x.d?`<td class="d">${diem(x.d[i],x.s)}</td>`:''}${x.r.map(r=>`<td>${o(r,i)}</td>`).join('')}</tr>`).join('')}</table></div>`; }
   function manVan(){ const x=X.van, ten=tenGame(x.game,x.ten||((X.v.byGame||{})[x.game]||{}).title);
-    return dauTrang('Bảng tổng kết',1)+`<div class="hs-b"><div class="hs-kq">${anhGame(x.game)}<div><b>${esc(ten)}${x.k>=0?' · '+kq(x.k):''}</b><small>${ngay(x.t)}${x.m?' · '+x.m+' phút':''}</small>${x.g?`<small>${esc(x.g)}</small>`:''}</div></div>${bang(x)}${x.cu?`<p class="hs-n">Ván này chỉ lưu tên${x.d?' và điểm':''}, không có bảng chi tiết.</p>`:''}</div>`; }
+    return dauTrang('Bảng tổng kết',1)+`<div class="hs-b"><div class="hs-kq">${anhGame(x.game,1)}<div><b>${esc(ten)}${x.k>=0?' · '+kq(x.k):''}</b><small>${ngay(x.t)}${x.m?' · '+x.m+' phút':''}</small>${x.g?`<small>${esc(x.g)}</small>`:''}</div></div>${bang(x)}${x.cu?`<p class="hs-n">Ván này chỉ lưu tên${x.d?' và điểm':''}, không có bảng chi tiết.</p>`:''}</div>`; }
 
   function ve(giuCuon){ const b=box(); if(!X||!b||!$('#pbg-login[data-prof]')) return; const cu=b.querySelector('.hs-b'), y=cu&&giuCuon!==0&&b._man===X.man?cu.scrollTop:(X.cuon&&X.cuon[X.man])||0;
     const h=X.man==='van'?manVan():X.man==='game'?manGame():manHoSo(); if(b._man===X.man&&b._h===h&&b.querySelector('.hs-h')) return; b._man=X.man; b._h=h; b.innerHTML=h; const n=b.querySelector('.hs-b'); if(n) n.scrollTop=y; }
