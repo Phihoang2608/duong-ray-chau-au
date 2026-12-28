@@ -494,8 +494,9 @@ const BGUI=(()=>{
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
-    try{ const on=root.querySelector('.bgord .o.on'), d=on&&on.parentElement; /* chỉ cuộn khi dãy thứ tự dài hơn chỗ chứa và vừa đổi lượt: cuộn mỗi lần vẽ bắt máy tính lại cả trang */ if(on&&d._luot!==S.turn){ d._luot=S.turn; if(d.scrollWidth>d.clientWidth+1) on.scrollIntoView({block:'nearest',inline:'start'}); } }catch(e){}
     fitGiua(); fitVua(SACH);
+    /* thanh lượt: người đang đi phải thấy trọn. Đo sau khi mọi thứ đã xếp xong nên không bắt máy tính lại cả trang, và chỉ cuộn khi đang bị khuất hoặc vừa đổi lượt */
+    try{ const on=root.querySelector('.bgord .o.on'), d=on&&on.parentElement; if(on&&d.scrollWidth>d.clientWidth+1){ const a=on.getBoundingClientRect(), b=d.getBoundingClientRect(); if(d._luot!==S.turn||a.left<b.left-1||a.right>b.right+1){ d._luot=S.turn; on.scrollIntoView({block:'nearest',inline:'start'}); } } }catch(e){}
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }
   /* bố cục đã vừa màn hình bằng flex/grid nên không cần thu nhỏ bằng zoom nữa */
