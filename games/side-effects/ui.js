@@ -8,6 +8,8 @@ const SEUI=(()=>{
   function fxMode(){ try{ return localStorage.getItem('se-fx')||'auto'; }catch(e){ return 'auto'; } }
   function lite(){ const m=fxMode(); if(m==='lite') return true; if(m==='full') return false;
     return (navigator.hardwareConcurrency||8)<=4 || (navigator.deviceMemory||8)<=2 || fpsLow || (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  /* điện thoại dọc hoặc ngang: cùng điều kiện với khối điện thoại trong style.css */
+  const DT=()=>!!window.matchMedia&&matchMedia('(max-width:640px) and (orientation:portrait),(max-height:520px) and (orientation:landscape)').matches;
   const Q=n=>lite()?Math.max(3,Math.round(n*.3)):n;
 
   /* ---------------- ÂM THANH ---------------- */
@@ -92,8 +94,8 @@ const SEUI=(()=>{
     add('flyb',`<svg viewBox="0 0 ${BW} ${H.toFixed(0)}" width="${BW}" height="${H.toFixed(0)}">${st(11,c,.25)}${st(6,c,.5)}${st(3,'#fff',.6)}${st(1.6,'#fff',1)}</svg>`,`left:${bx}px;top:${by}px;width:${BW}px;height:${H}px;--c:${c}`,950);
     add('flyb fl',``,`left:${slot.left-8}px;top:${slot.top-8}px;width:${slot.width+16}px;height:${slot.height+16}px;--c:${c}`,950);
     if(frame){ add('flyf',``,`left:${frame.left-3}px;top:${frame.top-3}px;width:${frame.width+6}px;height:${frame.height+6}px;--c:${c}`,3200);
-      const w=Math.min(frame.width-12,320);
-      add('flyd',`<b>${ev.to===ME?'BẠN':Table.API.esc(S.seats[ev.to].name)} · ${D.n}</b><span>${D.epS}</span>`,`left:${frame.left+frame.width/2-w/2}px;top:${Math.max(60,Math.min(innerHeight-70,frame.bottom+8))}px;width:${w}px;--c:${c}`,3200); } }
+      const w=Math.min(frame.width-12,320), sh=DT()?rc('#se .show'):null; /* điện thoại: đặt lên ô mô tả, không che lá bài nào */
+      add('flyd',`<b>${ev.to===ME?'BẠN':Table.API.esc(S.seats[ev.to].name)} · ${D.n}</b><span>${D.epS}</span>`,sh?`left:${sh.left}px;top:${sh.top}px;width:${sh.width}px;--c:${c}`:`left:${frame.left+frame.width/2-w/2}px;top:${Math.max(60,Math.min(innerHeight-70,frame.bottom+8))}px;width:${w}px;--c:${c}`,3200); } }
   /* phóng to một lá bệnh để đọc (cả của đối thủ) */
   function zoomPsy(S,o,i){ const p=S.psy[o]&&S.psy[o][i]; if(!p) return; let z=document.getElementById('sezoom'); if(!z){ z=document.createElement('div'); z.id='sezoom'; z.addEventListener('click',()=>z.classList.remove('on')); document.body.appendChild(z); }
     const owner=Table.API.esc(S.seats[o].name), D=SE.D[p.d];
@@ -151,6 +153,7 @@ const SEUI=(()=>{
       const b=document.createElement('div'); b.className='turnbn'+(mine?' me':'');
       b.innerHTML=(prev>=0&&prev!==cur?`<small>${prev===ME?'Bạn':nm(prev)} đã kết thúc lượt</small>`:'')+`<b>${mine?'Đến lượt bạn!':'Lượt của '+nm(cur)}</b>`+(drawn>0?`<small>${mine?'Bạn':nm(cur)} rút ${drawn} lá bài</small>`:'');
       document.body.appendChild(b); setTimeout(()=>b.remove(),mine?1900:1500);
+      if(DT()){ const m=rc('#se .tbl>.mid'); if(m){ b.style.left=(m.left+m.width/2)+'px'; b.style.top=(m.top+m.height/2)+'px'; } }
       if(drawn>0) setTimeout(()=>{
         const deck=rc('#se .piles .pc'), to=cur===ME?(rc('#se .sehand')||rc('#se .seme')):rc(`#se .seat[data-give="${cur}"]`); if(!deck||!to) return;
         const W=innerWidth<640?44:64, pos=r=>`translate(${r.left+r.width/2-W/2}px,${r.top+r.height/2-W*.75}px)`;
@@ -176,7 +179,7 @@ const SEUI=(()=>{
     const flag=i=>{ const s=S.skip[i]; let f=''; if(s.sit) f+='<span class="flag">nghỉ lượt</span>'; if(s.noPlay) f+='<span class="flag">không đánh</span>'; if(s.noDraw) f+='<span class="flag">không rút</span>'; return f; };
     const opps=S.seats.map((_,o)=>o).filter(o=>o!==v).sort((a,b)=>((a-v+S.n)%S.n)-((b-v+S.n)%S.n));
     Oval.use('side');
-    let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl" style="--n:${S.n-1}"><div class="felt"></div>`;
+    let h=`<div class="sev ${S.phase==='over'?'over':''}"><div class="tbl o${S.n-1}${sel>=0&&hand[sel]?' chon':''}" style="--n:${S.n-1}"><div class="felt"></div>`;
     opps.forEach((o,i)=>{ const p=S.seats[o], pos=seatPos(i,opps.length), turn=S.cur===o&&S.phase!=='over', giveOk=T.give.has(o);
       h+=`<div class="seat ${turn?'turn':''} ${giveOk?'tgt give':''}" data-give="${o}" style="left:${pos.x}%;top:${pos.y}%;--sc:${p.color||'#888'}">
         <div class="sh">${api.avatar(p.name,o)}<b>${api.esc(p.name)}</b><span class="hc">${SEArt.back('tiny')}<em>${S.hand[o].length}</em></span></div>
@@ -195,9 +198,9 @@ const SEUI=(()=>{
     h+='</div>';
     /* phần của mình */
     const trem=P&&P.type==='tremor'&&P.seat===ME, disc=myTurn&&S.phase==='discard';
-    h+=`<div class="seme ${myTurn?'turn':''}"><div class="mn">${api.avatar(me.name,v)}<b>${api.esc(me.name)}</b>${ME>=0?'<em>bạn</em>':''}${flag(v)}<span class="hint">${selC?'Chọn mục tiêu đang phát sáng':(ME>=0?'Bệnh của bạn':'Các bệnh cần chữa')}</span></div><div class="psyrow big">${psyHtml(S,v,'',T,ch)}</div></div>`;
+    h+=`<div class="seme ${myTurn?'turn':''}"><div class="mn">${api.avatar(me.name,v)}<b>${api.esc(me.name)}</b>${ME>=0?'<em>bạn</em>':''}${flag(v)}<span class="hint">${selC?'Chọn mục tiêu đang phát sáng':(ME>=0?'Bệnh của bạn':'Các bệnh cần chữa')}</span></div><div class="psyrow big" style="--k:${S.psy[v].length}">${psyHtml(S,v,'',T,ch)}</div></div>`;
     h+=`<div class="sehand ${trem?'trem':''} ${disc?'disc':''}" style="--n:${hand.length}">${hand.map((c,i)=>`<div class="hc2 ${i===sel?'sel':''} ${canPlay&&okCard(S,v,c)?'ok':''}" data-h="${i}" style="--i:${i}">${ME<0&&S.phase!=='over'?SEArt.back('hand'):SEArt.card(c,{cls:'hand'})}</div>`).join('')||'<div class="mute">Tay bạn đang trống</div>'}</div>`;
-    h+=`<div class="seact"><div class="inf">${disc?'Bạn có '+hand.length+' lá, bấm lá muốn bỏ để còn tối đa 6.':(myTurn&&!P?'Bấm 1 lá để xem công dụng và chọn mục tiêu. Mỗi lượt đánh tối đa 2 lá.':'Bấm vào lá bài để xem công dụng.')}</div><div class="btns">${myTurn&&S.phase==='turn'&&!P?`<button class="sbtn gold" data-a="end">${S.plays>=2||S.noPlayNow?'Kết thúc lượt':'Bỏ qua / kết thúc lượt'}</button>`:''}${S.phase==='over'?'<button class="sbtn gold" data-a="again">Chơi lại</button>':''}<button class="sbtn fxb" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?'tự động':(fxMode()==='lite'?'nhẹ':'đầy đủ')}</button></div></div>
+    h+=`<div class="seact"><div class="inf">${disc?'Bạn có '+hand.length+' lá, bấm lá muốn bỏ để còn tối đa 6.':(myTurn&&!P?'Bấm 1 lá để xem công dụng và chọn mục tiêu.<span class="inf2"> Mỗi lượt đánh tối đa 2 lá.</span>':'Bấm vào lá bài để xem công dụng.')}</div><div class="btns">${myTurn&&S.phase==='turn'&&!P?`<button class="sbtn gold" data-a="end">${S.plays>=2||S.noPlayNow?'Kết thúc lượt':'Bỏ qua / kết thúc lượt'}</button>`:''}${S.phase==='over'?'<button class="sbtn gold" data-a="again">Chơi lại</button>':''}<button class="sbtn fxb" data-fx="1" type="button">Hiệu ứng: ${fxMode()==='auto'?'tự động':(fxMode()==='lite'?'nhẹ':'đầy đủ')}</button></div></div>
       <div class="sefeed">${S.feed.slice(0,5).map((f,k)=>`<div class="fi ${k===0?'new':''}">${f.seat>=0?`<b>${api.esc(S.seats[f.seat].name)}</b> `:''}${api.esc(f.txt)}</div>`).join('')}</div>
       <p class="senote">Trò chơi chỉ để giải trí. Các vấn đề tâm lý ngoài đời thật rất đáng được quan tâm; nếu bạn cần giúp đỡ, hãy nói chuyện với người thân hoặc chuyên gia.</p></div>`;
     root.innerHTML=h;
@@ -218,7 +221,9 @@ const SEUI=(()=>{
   function tipShow(el,html){ if(!tip){ tip=document.createElement('div'); tip.id='setip'; document.body.appendChild(tip); } tip.innerHTML=html; tip.classList.add('on');
     const r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight; let x=r.left+r.width/2-w/2, y=r.top-h-10; if(y<56) y=r.bottom+10; x=Math.max(8,Math.min(innerWidth-w-8,x)); y=Math.max(56,Math.min(innerHeight-h-8,y)); tip.style.left=x+'px'; tip.style.top=y+'px'; }
   function tipHide(){ if(tip) tip.classList.remove('on'); }
-  document.addEventListener('mouseover',e=>{ const S=window.__S; if(!S||!root||!e.target.closest) return; const h=e.target.closest('#se [data-h]'), p=e.target.closest('#se .pw');
+  /* chạm tay cũng sinh ra 'mouseover' (nhất là khi nhấn giữ), khung chữ sẽ nằm lì trên bài: chỉ hiện với chuột thật */
+  let tay=false; ['pointerdown','pointerover'].forEach(k=>document.addEventListener(k,e=>{ tay=!!e.pointerType&&e.pointerType!=='mouse'; if(tay) tipHide(); },true));
+  document.addEventListener('mouseover',e=>{ const S=window.__S; if(tay||!S||!root||!e.target.closest) return; const h=e.target.closest('#se [data-h]'), p=e.target.closest('#se .pw');
     if(h){ const c=S.hand[Table.API.me()>=0?Table.API.me():0][+h.dataset.h]; if(c) tipShow(h,desc(c)); return; }
     if(p){ const pp=S.psy[+p.dataset.o]&&S.psy[+p.dataset.o][+p.dataset.s]; if(pp) tipShow(p,desc('d:'+pp.d)+(pp.tr?'<hr>Đã điều trị bằng <b>Thuốc '+SE.D[pp.d].drug+'</b>':'')); return; }
     tipHide(); });
