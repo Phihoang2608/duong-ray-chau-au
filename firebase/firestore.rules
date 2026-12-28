@@ -1,6 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Bảng tổng kết từng ván (hồ sơ người chơi): ai đăng nhập cũng xem được, mỗi lần tối đa 20 ván;
+    // chỉ chủ tài khoản được THÊM ván của mình, không ai sửa hay xóa được ván đã ghi. Mỗi ván chỉ gồm giờ (t) và một chuỗi kết quả ngắn (b).
+    match /users/{uid}/van/{game}/tran/{tid} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 20;
+      allow create: if request.auth != null && request.auth.uid == uid && game.size() <= 40
+        && request.resource.data.keys().hasOnly(['t', 'b']) && request.resource.data.t is int && tid == string(request.resource.data.t)
+        && request.resource.data.t > 1700000000000 && request.resource.data.t < request.time.toMillis() + 86400000
+        && request.resource.data.b is string && request.resource.data.b.size() <= 4000;
+      allow update, delete: if false;
+    }
+
     // Hồ sơ người chơi: ai đăng nhập cũng xem được (tìm bạn, bảng xếp hạng), chỉ chủ tài khoản được sửa
     // Giới hạn tiến độ (prog): mỗi lần ghi chỉ được TĂNG sao/xu (≤700, cách nhau ≥10 giây)/EXP/tinh túy tuần trong mức hợp lý (giảm thì tự do vì còn tiêu xu).
     // Chặn kiểu F12 đặt thẳng sao = 99999, xu = 1.000.000; giá trị phải là số, không phải chuỗi. Không thay được việc tính thưởng ở máy chủ.
