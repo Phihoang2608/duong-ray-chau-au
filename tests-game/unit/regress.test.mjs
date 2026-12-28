@@ -140,7 +140,7 @@ test('Cờ Tỷ Phú: tung đôi, ba lần đôi, ra tù, ở tù ba lượt v�
 });
 test('Giảm lag: game có nút thì nạp core/nhe.js trước core/table.js và có trong bộ nhớ sẵn của sw.js', () => {
   assert.match(read('sw.js'), /'\.\/core\/nhe\.js'/);
-  for (const g of ['tiec-sushi', 'bien-muoi', 'dao-khai-hoang', 'co-ty-phu', 'duong-mon']) { const s = read(`games/${g}/index.html`), a = s.indexOf('core/nhe.js'), b = s.indexOf('core/table.js'); assert.ok(a > 0 && a < b, g); }
+  for (const g of ['bang', 'tiec-sushi', 'bien-muoi', 'dao-khai-hoang', 'co-ty-phu', 'duong-mon']) { const s = read(`games/${g}/index.html`), a = s.indexOf('core/nhe.js'), b = s.indexOf('core/table.js'); assert.ok(a > 0 && a < b, g); }
 });
 test('Đường Ray: cối xay và vòng đồng hồ không tô lại bản đồ liên tục ở mức hiệu ứng nhẹ', () => {
   for (const g of ['chau-au', 'bac-my']) { const s = read(`games/duong-ray-${g}/index.html`); assert.match(s, /body\.fx-lite \.mill[^{]*\{animation:none!important\}/); assert.match(s, /body\.fx-lite \.carc[^{]*\{transition:stroke/); }

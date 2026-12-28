@@ -1,6 +1,6 @@
 /* Nút Giảm lag (core/nhe.js) và menu gọn (27/12/2026). */
 import { test, expect, prep, startGame, Broker, settle, gameIds, meta } from '../lib/fixtures.mjs';
-const NUT = ['tiec-sushi', 'dao-khai-hoang', 'co-ty-phu', 'duong-mon'];
+const NUT = ['bang', 'tiec-sushi', 'dao-khai-hoang', 'co-ty-phu', 'duong-mon'];
 const mo = async (browser, info, id, w = 390, h = 780) => { const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL }); await prep(ctx, { name: 'Minh', broker: new Broker() }); const p = await ctx.newPage(); p.loi = []; p.on('pageerror', e => p.loi.push(e.message)); await startGame(p, id, 'max'); await settle(p, 200); return p; };
 for (const id of NUT) test(`${id}: Giảm lag bật tắt được, nhớ mức, không xô thanh đầu, không đè nút khác`, async ({ browser }, info) => { test.slow();
   const p = await mo(browser, info, id, 844, 390), hop = () => p.evaluate(() => [...document.querySelectorAll('.tb-top>*')].filter(e => e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.matches('#tb-dd,.sp')).map(e => { const r = e.getBoundingClientRect(); return [e.id || e.tagName, Math.round(r.left), Math.round(r.right), Math.round(r.top)]; }));

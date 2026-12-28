@@ -58,6 +58,8 @@ const BGUI=(()=>{
   /* ================= HIỆU ỨNG ================= */
   const LITE=(innerWidth<900||innerHeight<520||(navigator.hardwareConcurrency||8)<=4||matchMedia('(pointer:coarse)').matches);
   if(LITE) document.documentElement.classList.add('bglite');
+  /* nút Giảm lag (core/nhe.js): không vẽ lá bài bay, lửa; kết quả nước đi hiện thẳng trên bàn, tiếng vẫn có */
+  const TAT=()=>!!window.PBGnhe&&PBGnhe.get()==='off';
   const LAYER=()=>{ let l=document.getElementById('bgfxl'); if(!l){ l=document.createElement('div'); l.id='bgfxl'; document.body.appendChild(l); } return l; };
   const mk=(cls,html,x,y)=>{ const e=document.createElement('div'); e.className=cls; if(html) e.innerHTML=html; if(x!=null){ e.style.left=x+'px'; e.style.top=y+'px'; } LAYER().appendChild(e); return e; };
   const ctr=r=>r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;
@@ -65,7 +67,7 @@ const BGUI=(()=>{
   const HEN=new Set(), later=(ms,f)=>{ const t=setTimeout(()=>{ HEN.delete(t); f(); },ms||0); HEN.add(t); return t; };
   /* GIẢM HIỆU ỨNG (Phi yêu cầu 28/12/2026: chơi bị giật). Mỗi cảnh chỉ còn vài phần tử, chỉ chuyển động bằng transform và opacity.
      Đã bỏ: khói, tia lửa, rung bàn, chớp màn hình, vệt đạn, lỗ đạn, chữ BẮN!. */
-  function fireball(p){ if(!p) return; const sw=mk('bgshock',null,p.x,p.y); sw.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(3)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>sw.remove();
+  function fireball(p){ if(!p||TAT()) return; const sw=mk('bgshock',null,p.x,p.y); sw.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(3)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>sw.remove();
     for(let k=0;k<2;k++){ const e=mk('bgfire',null,p.x+(k?22:-14),p.y+(k?-14:10)), s1=k?1.5:2.1; e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(-50%,-50%) scale(${s1})`,opacity:.95,offset:.4},{transform:`translate(-50%,-65%) scale(${s1*1.15})`,opacity:0}],{duration:760,delay:k*70,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); } }
   function chuNo(p,txt){ if(!p) return; p={x:Math.max(80,Math.min(innerWidth-80,p.x)),y:Math.max(40,p.y-52)};
     const e=mk('bgbangt',txt,p.x,p.y); e.style.fontSize='56px';
@@ -76,14 +78,14 @@ const BGUI=(()=>{
   function chamDich(b,small){ const t=mk('bgimpact',null,b.x,b.y), s1=small?.7:1; t.animate([{transform:`translate(-50%,-50%) scale(${.25*s1})`,opacity:1},{transform:`translate(-50%,-50%) scale(${s1})`,opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>t.remove(); }
   /* bắn: súng giật, viên đạn bay tới mục tiêu, một chớp nhỏ chỗ trúng. Không có chữ */
   function shoot(from,to,{delay=0,small=false,kind='bullet',coSung=true,tieng=true}={}){ later(delay,()=>{ const a=ctr(rectOfSeat(from)), b=ctr(rectOfSeat(to)); if(!a||!b) return; const r=Math.atan2(b.y-a.y,b.x-a.x), ang=r*180/Math.PI;
-      if(kind==='bullet'){ if(coSung) sung(a,ang); if(tieng) BGS.gun(0,small?.6:1); }
+      if(kind==='bullet'){ if(coSung&&!TAT()) sung(a,ang); if(tieng) BGS.gun(0,small?.6:1); } if(TAT()) return;
       const x0=a.x+Math.cos(r)*34, y0=a.y+Math.sin(r)*34, dx=b.x-x0, dy=b.y-y0, el=mk('bgshot2 '+(kind==='arrow'?'arw':''),kind==='arrow'?ARROW:BULLET,x0,y0);
       el.animate([{transform:`translate(-50%,-50%) rotate(${ang}deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${ang}deg)`}],{duration:Math.max(260,Math.min(520,Math.hypot(dx,dy)*.9)),easing:'cubic-bezier(.35,.1,.7,1)',fill:'both'}).onfinish=()=>{ el.remove(); if(kind==='bullet') chamDich(b,small); }; }); }
   /* ném lá bài */
   const discEl=()=>root&&root.querySelector('.bgctr .pile.dis .bgc');
   const deckEl=()=>root&&root.querySelector('.bgctr .pile.dk .bgc');
   function srcRect(seat,ME,id,PREV){ if(seat===ME&&PREV&&PREV.hand[id]) return PREV.hand[id]; if(seat===ME){ const h=root.querySelector('.bghand'); return h?h.getBoundingClientRect():null; } return rectOfSeat(seat); }
-  function throwCard(html,from,toEl,{delay=0,spin=0,scale=1,onLand,hideDest=true}={}){ const to=toEl&&toEl.getBoundingClientRect?toEl.getBoundingClientRect():toEl; if(!from||!to) return;
+  function throwCard(html,from,toEl,{delay=0,spin=0,scale=1,onLand,hideDest=true}={}){ if(TAT()){ if(!from||!toEl) return; later(delay,()=>{ BGS.slap(); onLand&&onLand(); }); return; } const to=toEl&&toEl.getBoundingClientRect?toEl.getBoundingClientRect():toEl; if(!from||!to) return;
     if(hideDest&&toEl&&toEl.style) toEl.style.visibility='hidden';
     const w=Math.max(46,Math.min(110,to.width||70)), el=mk('bgthrow',html,null,null); el.style.setProperty('--cw',w+'px');
     const fx=from.left+from.width/2, fy=from.top+from.height/2, tx=to.left+to.width/2, ty=to.top+to.height/2; el.style.left=fx+'px'; el.style.top=fy+'px'; el.style.opacity='0'; /* đang chờ tới lượt bay thì chưa hiện, không nằm đè lên ô người chơi */
@@ -95,7 +97,7 @@ const BGUI=(()=>{
     an.onfinish=()=>{ el.remove(); if(toEl&&toEl.style) toEl.style.visibility=''; BGS.slap(); onLand&&onLand(); }; }
   function dealTo(seat,ME,n,delay){ const d=deckEl(); if(!d) return; const r=d.getBoundingClientRect(); const to=seat===ME?(root.querySelector('.bghand')||null):seatEl(seat); if(!to) return; const tr=to.getBoundingClientRect();
     for(let k=0;k<Math.min(n,4);k++) throwCard(A.back(''),r,{left:tr.left+tr.width/2-30+k*14,top:tr.top+tr.height/2-40,width:60,height:85},{delay:(delay||0)+k*120,spin:(Math.random()-.5)*60,scale:.8,hideDest:false}); }
-  function hearts(i,n){ const p=ctr(rectOfSeat(i)); if(!p) return; for(let k=0;k<(n||2);k++){ const e=mk('bgplus','+',p.x+(k?18:-14),p.y+20); e.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:0},{transform:'translate(-50%,-80%) scale(1.2)',opacity:1,offset:.25},{transform:'translate(-50%,-190%) scale(.9)',opacity:0}],{duration:1100,delay:k*120,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); } }
+  function hearts(i,n){ if(TAT()) return; const p=ctr(rectOfSeat(i)); if(!p) return; for(let k=0;k<(n||2);k++){ const e=mk('bgplus','+',p.x+(k?18:-14),p.y+20); e.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:0},{transform:'translate(-50%,-80%) scale(1.2)',opacity:1,offset:.25},{transform:'translate(-50%,-190%) scale(.9)',opacity:0}],{duration:1100,delay:k*120,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove(); } }
   /* ---------- THUỐC NỔ: rút thử → (chuyền sang người kế | nổ, mất 3 máu, lá bay vào chồng bỏ) ---------- */
   const DYN={xem:900, bay:560, no:700};
   /* lá thuốc nổ và lá vừa rút thử hiện cạnh nhau ở người đang giữ, kèm kết quả */
@@ -492,7 +494,7 @@ const BGUI=(()=>{
     const res=document.getElementById('bgres'); if(res) res.remove();
     const PREV={hand:{}}; root.querySelectorAll('.bghand [data-cid]').forEach(c=>{ PREV.hand[c.dataset.cid]=c.getBoundingClientRect(); });
     morph(root,h); if(res) root.appendChild(res);
-    try{ const on=root.querySelector('.bgord .o.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'start'}); }catch(e){}
+    try{ const on=root.querySelector('.bgord .o.on'), d=on&&on.parentElement; /* chỉ cuộn khi dãy thứ tự dài hơn chỗ chứa và vừa đổi lượt: cuộn mỗi lần vẽ bắt máy tính lại cả trang */ if(on&&d._luot!==S.turn){ d._luot=S.turn; if(d.scrollWidth>d.clientWidth+1) on.scrollIntoView({block:'nearest',inline:'start'}); } }catch(e){}
     fitGiua(); fitVua(SACH);
     playEvents(S,ME,PREV); syncResult(S,ME,api); syncIntro(S,ME,api);
     const cu=root.querySelector('.bgtools .cu'), tu=document.getElementById('tb-unread'); if(cu&&tu) cu.style.display=tu.style.display==='none'?'none':'block'; }

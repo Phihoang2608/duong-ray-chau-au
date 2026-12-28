@@ -12,6 +12,8 @@
     'dao-khai-hoang': { k: 'kh-fx', md: 'lite', muc: ['full', 'lite', 'off'], nut: 1 },
     'co-ty-phu': { k: 'tp-nhe', md: 'full', muc: ['full', 'off'], nut: 1 },
     'duong-mon': { k: 'dm-nhe', md: 'full', muc: ['full', 'off'], nut: 1 },
+    /* rieng: game tự tắt hiệu ứng trong mã của mình, chỉ cần dừng đúng vài phần có chuyển động (quét mọi phần tử lại nặng hơn) */
+    'bang': { k: 'bang-nhe', md: 'full', muc: ['full', 'off'], nut: 1, rieng: ':is(.seat,.sbadge,.bgbar,.bghand,.pile,.pt,.tmr,.box,.yt,.bgbn,.bgc)' },
   }[id] || { k: 'pbg-nhe-' + id, md: 'full', muc: ['full', 'off'], nut: 1 };
   const doc = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
   let m = doc(G.k); if (!G.muc.includes(m)) m = G.md;
@@ -20,8 +22,9 @@
   const ve = () => { const b = document.getElementById('tb-nhe'); if (b) b.setAttribute('aria-pressed', m === 'off'); };
   function dat(x) { if (!G.muc.includes(x) || x === m) return; if (x === 'off') { cu = m; ghi(G.k + '-cu', cu); } m = x; ghi(G.k, m); lop(); ve(); dispatchEvent(new CustomEvent('pbg-nhe', { detail: m })); }
   lop();
-  const st = document.createElement('style'); st.textContent = `
-html.nhe-off body :is(*,*::before,*::after){animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  const st = document.createElement('style'); st.textContent = (G.rieng ? `
+html.nhe-off ${G.rieng}{animation:none!important;transition:none!important}` : `
+html.nhe-off body :is(*,*::before,*::after){animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}`) + `
 body:not(.ingame) #tb-nhe{display:none!important}
 :root:root:root:root:root body .tb-top>#tb-nhe{order:19!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:92px!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:99px!important;font:600 12.5px/1 "Be Vietnam Pro",system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important}
 :root:root:root:root:root body:not(.ingame) .tb-top>#tb-nhe{display:none!important}
