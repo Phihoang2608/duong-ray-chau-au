@@ -318,7 +318,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <div id="stock"></div><div id="toast"></div>
 <div id="log"></div><div id="hand"></div><div id="askBox"></div>
 <div id="dice"></div>
-<div id="over"><div class="box" role="dialog" aria-labelledby="overT"><div class="hinh" id="overI"></div><div class="noi"><h1 id="overT"></h1><div id="overP"></div><button class="primary" id="again">Chơi lại</button></div></div></div>
+<div id="over"><div class="box" role="dialog" aria-labelledby="overT"><div class="hinh" id="overI"></div><div class="noi"><h1 id="overT"></h1><div id="overP"></div><div class="nut3"><button class="primary" id="again">Chơi lại</button><button type="button" id="overMoi">Tạo phòng mới</button><button type="button" id="overThoat">Thoát game</button></div></div></div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -3365,7 +3365,23 @@ function cornerPick(cb){
   const dat = () => { if (!box.classList.contains('goc')) return; camera.updateMatrixWorld(); box.querySelectorAll('[data-c]').forEach(b => { const c = CL[b.dataset.c], [x0] = px(c.x - c.R, c.z), [x1] = px(c.x + c.R, c.z), [x, y0] = px(c.x, c.z - c.R), [, y1] = px(c.x, c.z + c.R), s = `left:${Math.round(x0)}px;top:${Math.round(y0)}px;width:${Math.round(x1 - x0)}px;height:${Math.round(y1 - y0)}px`; if (b.style.cssText !== s && b.dataset.s !== s){ b.style.cssText = s; b.dataset.s = s; } }); const g = box.querySelector('.gtb'), t = Math.max(8, Math.round(px(CL[1].x, CL[1].z - CL[1].R)[1] - g.offsetHeight * 1.7)) + 'px'; if (g.style.top !== t) g.style.top = t; requestAnimationFrame(dat); }; dat();
   box.onclick = e => { const t = e.target.closest('[data-c]'); if (!t) return; box.className = ''; box.innerHTML = ''; box.onclick = null; document.body.classList.remove('chongoc'); cb(+t.dataset.c); };
 }
-function restartGame(){ if (NET.on){ xoaVan(); location.reload(); return; } if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
+/* hết ván: rời phòng cũ mà không tải lại trang (giữ toàn màn hình), rồi mở phòng mới hoặc về trang chủ */
+function xongVan(){ try { if (NET.room) NET.room.leave(); } catch (e){} xoaVan(); NET.room = null; NET.on = false; NET.started = false; NET.fac = null; NET.lai = null; document.getElementById('over').style.display = 'none'; }
+function phongMoi(){ xongVan(); NBL = []; NKICK.clear(); showMenu(); netClick('mk'); }
+/* Chơi lại khi online: cả bàn cùng tính ra một mã phòng mới từ ván vừa xong, ai bấm Chơi lại cũng gặp nhau ở đó, giữ phe cũ.
+   Chủ phòng cũ vẫn làm chủ; chủ không quay lại thì người đứng đầu trong những người đã vào làm chủ thay. */
+async function choiLaiOnline(){
+  const st = NET.st, f = NET.fac, chu = NET.host, bots = FACS.filter(x => st.act && st.act[x] && !st.seats[x]).map(x => (st.lv && st.lv[x]) || 'med'); let ma = 1000 + st.seed % 9000; if (String(ma) === NET.code) ma = 1000 + (ma + 1) % 9000;
+  xongVan(); NKICK.clear(); NBL = bots; showMenu(); await netJoin(String(ma), chu); if (!NET.room) return;
+  NET.lai = {hang: chu ? 0 : f ? 1 + FACS.indexOf(f) : 9, tu: Date.now()}; NET.room.presence(Object.assign({hang: NET.lai.hang, bots: NBL}, f ? {fac: f, ft: Date.now()} : {})); const phong = NET.room;
+  for (let i = 0; i < 400 && NET.room === phong && !NET.on; i++){ await sleep(1500); if (NET.room === phong && !NET.on) giuChu(); }
+}
+function giuChu(){
+  const L = netPeers().filter(x => !x.me), h = L.find(x => x.p.host), cao = x => +(x.p.hang ?? 99) < NET.lai.hang; let doi = false;
+  if (NET.host && h && cao(h)){ NET.host = false; doi = true; } else if (!NET.host && !h && Date.now() - NET.lai.tu > 5000 && !L.some(cao)){ NET.host = true; doi = true; }
+  if (doi){ NET.room.presence({host: NET.host ? 1 : 0}); if (NET.step === 'room') menuStep('room'); }
+}
+function restartGame(){ if (NET.on) return choiLaiOnline(); if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
 const TIPS={cat:['Mèo: xây xưởng cưa, nhà lính, đe để lấy điểm.','Mỗi lượt có 3 hành động, bài chim cho thêm.','Gỗ phải nối liền qua các khu bạn cai trị.'],bird:['Chim: xếp lá vào Sắc lệnh (4 cột).','Mỗi lượt làm lần lượt từ trái sang phải.','Làm không được là Rối loạn: mất điểm, đổi chỉ huy.'],wood:['Liên minh: rải cảm tình để lấy lá ủng hộ.','Đủ lá thì Nổi dậy, đặt căn cứ, gọi quân.','Cuối lượt dùng sĩ quan để đi, đánh, tuyển.'],vag:['Lãng khách: đi một mình, dùng vật phẩm làm hành động.','Giúp đỡ phe khác để kết bạn, lấy điểm.','Vào rừng nghỉ để sửa đồ hỏng.']};
 function showTip(f){ try{ if (localStorage.getItem('rtb_tip_'+f)) return; localStorage.setItem('rtb_tip_'+f,'1'); }catch(e){}
   let t = document.getElementById('tip'); if (!t){ t = document.createElement('div'); t.id = 'tip'; document.body.appendChild(t); t.onclick = () => t.classList.remove('on'); }
@@ -4517,6 +4533,8 @@ side.addEventListener('change', e => {
   else if (t.dataset.act){ ACTIVE[t.dataset.act] = t.checked; }
 });
 document.getElementById('again').onclick = () => { document.getElementById('over').style.display = 'none'; restartGame(); };
+document.getElementById('overMoi').onclick = phongMoi;
+document.getElementById('overThoat').onclick = () => { xongVan(); location.href = '../../index.html'; };
 let camGoal = null, camFocus = null, FRN = 0;
 function camTo(p){ camGoal = p; camFocus = null; }
 function zoomToClearing(cid){                                        // chỉ kéo gần một chút, không lao sát vào ô
