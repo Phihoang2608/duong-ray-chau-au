@@ -1,0 +1,36 @@
+name: tam chup anh phong kham
+on: { push: { branches: ['tam-se-anh'] } }
+permissions: { contents: write }
+jobs:
+  chup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { ban: [sau], viec: [chup, thu] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          sudo apt-get update -qq || true; sudo apt-get install -y -qq fonts-noto-core fonts-liberation >/dev/null
+          mkdir -p ~/.config/fontconfig; cat > /tmp/noto.conf <<'X'
+          <?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include>/etc/fonts/fonts.conf</include>
+          <match target="pattern"><test name="family"><string>Times New Roman</string></test><edit name="family" mode="assign" binding="strong"><string>Noto Serif</string></edit></match>
+          <match target="pattern"><test name="family"><string>Times</string></test><edit name="family" mode="assign" binding="strong"><string>Noto Serif</string></edit></match></fontconfig>
+          X
+          FONTCONFIG_FILE=/tmp/noto.conf fc-match "Times New Roman"
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests-game
+      - if: matrix.ban == 'truoc'
+        run: git fetch -q --depth 1 origin d14a276100415a63d99aaebbf192a4c8b1ecd22e && git checkout FETCH_HEAD -- games/side-effects
+      - if: matrix.viec == 'chup'
+        run: |
+          mkdir -p /tmp/ra; FONTCONFIG_FILE=/tmp/noto.conf RA=/tmp/ra/anh npx playwright test chup --retries=0 --workers=4 --reporter=list > /tmp/ra/chup.txt 2>&1 || true
+          tail -n 30 /tmp/ra/chup.txt
+        working-directory: tests-game
+      - if: matrix.viec == 'thu'
+        run: |
+          mkdir -p /tmp/ra; npx playwright test side-effects-dien-thoai --retries=0 --workers=4 --reporter=list > /tmp/ra/thu.txt 2>&1 || true
+          tail -n 30 /tmp/ra/thu.txt
+        working-directory: tests-game
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "anh ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/pk-${{ matrix.ban }}-${{ matrix.viec }}
