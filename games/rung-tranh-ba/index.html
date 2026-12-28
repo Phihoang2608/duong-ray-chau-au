@@ -328,6 +328,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=11';
 import * as DG from './do-choi/dong.js?v=2';
+import {taoSup} from './do-choi/sup.js?v=1';
 
 /* ĐỒNG HỒ CỦA VÁN: bình thường là giờ thật. Lúc vào lại ván (tải lại trang), mọi hẹn giờ của game chạy theo giờ ảo:
    nhảy thẳng tới việc kế tiếp nên các nước đã đi được diễn lại đúng thứ tự cũ trong vài giây, không phải ngồi xem */
@@ -636,7 +637,7 @@ function fxStep(dt){
     f.d.style.left = ((_fv.x + 1) / 2 * innerWidth) + 'px'; f.d.style.top = ((1 - _fv.y) / 2 * innerHeight) + 'px'; f.d.style.opacity = Math.max(0, Math.min(1, 1 - f.t / 1.3)); f.d.style.display = _fv.z < 1 ? '' : 'none';
     if (f.t > 1.3){ f.d.remove(); floats.splice(i, 1); }
   }
-  brawlStep(dt); hinhStep(dt); longStep(dt); saoStep(dt); luaStep(dt); vangStep(dt); NHAY.buoc(dt); canhBuoc(dt);
+  brawlStep(dt); hinhStep(dt); longStep(dt); saoStep(dt); SUP.buoc(dt); vangStep(dt); NHAY.buoc(dt); canhBuoc(dt);
   shake = Math.max(0, shake - dt * 2.2); todStep(dt);
 }
 /* ---------- ĐÁM MÂY BỤI KHI ĐÁNH NHAU: che hết đám đang đánh, to nhỏ theo số quân; hết trận thì tan dần ---------- */
@@ -1194,7 +1195,7 @@ function vqRun(){
   setTimeout(() => { if (gen !== vqGen) return; vqBusy = false; vqRun(); }, j.dur + (j.nghi === undefined ? luotChim() ? 120 : 1000 : j.nghi));
 }
 function vq(fn, dur, nghi){ VQ.push({fn, dur, nghi}); vqRun(); }
-function vqReset(){ GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
+function vqReset(){ SUP.don(); GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
 async function vqIdle(){ while ((VQ.length || vqBusy) && !S.over) await sleep(150); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* nơi quân xuất hiện: ở khu Pháo đài thì Mèo đi ra từ cổng, khu khác ra từ trại tuyển quân; Chim ra từ tổ, Liên minh chui từ dưới đất lên */
@@ -1308,23 +1309,22 @@ function vCuaGo(L){
     });
   }, giamDong ? 600 : 1800, 0);
 }
-/* CHÁY NỔ: nhà, token bị đánh mất thì nổ một tiếng, lửa bốc lên rồi sụp xuống đất. to: cỡ đám lửa */
-function noChay(x, z, to = 1, tre = 0){
-  if (GIO.tua) return; const n = LITE || brawlLite ? 4 : giamDong ? 5 : 8;
-  setTimeout(() => { saoNo(x, GY + 1.6 * to, z + 1, 4.4 * to); burst(x, GY + 1.2, z, 0xffa033, LITE ? 10 : 22, 4.5 * to, 4.5, .8); shock(x, GY + .3, z, 0xff8a2a, 3.4 * to); sfx('boom'); setTimeout(() => sfx('dot_lua'), 180);
-    for (let i = 0; i < n; i++) ngonLua(x + (((i * 5) % n) / (n - 1) - .5) * 3.6 * to, GY + .1 + (i % 3) * .7 * to, z + .6, (2.2 + (i % 3) * .5) * to, 1.55 - (i % 3) * .15, .1 + i * .05); }, tre);
+/* PHÁ CÔNG TRÌNH: rung, nứt rồi sụp thành từng mảnh đúng màu của nó, cháy một lúc rồi chìm xuống đất. to: cỡ đám cháy; loai: 'cat', 'bird', 'wood' hay 'token' */
+function phaNha(g, loai, to = 1, tre = 0, thu = 0, het = 2.55){                // thu: món thứ mấy cùng sập một lúc, het: giây thứ mấy thì mảnh vỡ chìm đi
+  if (!g) return; const bo = () => scene.remove(g); if (GIO.tua) return bo();
+  const p = g.position, nho = loai === 'token', tieng = () => thu < 2 && setTimeout(() => { sfxR(loai === 'bird' ? 'to_chim_sup' : 'nha_go_sup'); if (loai === 'bird') sfxR('nha_go_sup'); if (loai === 'wood') sfx('crash'); if (!nho) setTimeout(() => sfx('dot_lua'), 420); }, tre);
+  if (SUP.sup(g, {to, tre: tre / 1000, dep: nho, chay: !nho, het, nay: () => { if (!nho && DONG && !giamDong) shake = Math.max(shake, .32 * to); }})) return tieng();
+  tieng(); setTimeout(() => mocLen(g, .85, bo, true), tre + 200);                     // chưa tải được mảnh vỡ: lún xuống như cũ
 }
-/* gỡ một món khỏi bàn trong lửa: đen dần, đứng cháy một nhịp rồi lún xuống */
-function chayRoi(g, to = 1, tre = 0){ if (!g) return; if (GIO.tua){ scene.remove(g); return; } noChay(g.position.x, g.position.z, to, tre); setTimeout(() => mocLen(g, .85, () => scene.remove(g), true), tre + 620); }
 /* mọi thứ bên v bị đánh mất trong một trận: nhà, căn cứ, token cảm thông, token gỗ, pháo đài */
 const CHAYO = {};                                                    // chỗ món vừa cháy ở mỗi khu: hình tròn điểm bật ra từ đó
 function matNha(cid, v, r, keep){
   { const o = r.gone.length && vis.s[cid][r.gone[0]] || r.symGone && vis.sym[cid] || keep, q = o ? o.position : r.go ? goPos(cid) : null; if (q && !GIO.tua) CHAYO[cid] = {x: q.x, z: q.z}; }
-  let k = 0; const tre = () => 170 * k++;
-  r.gone.forEach(i => { const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); chayRoi(g, 1, tre()); });
-  if (r.symGone){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g){ chayRoi(g, .8, tre()); relayout(cid); } }
-  if (r.go){ const p = goPos(cid); noChay(p.x, p.z, .7, tre()); }
-  if (keep) chayRoi(keep, 1.25, tre());
+  let k = 0; const tre = () => 170 * k++, het = v ? 2.55 : 1.5;                       // nổi dậy: căn cứ mới mọc ngay chỗ đó nên mảnh vỡ dọn sớm hơn
+  r.gone.forEach(i => { const g = vis.s[cid][i]; vis.s[cid][i] = null; setSlotMark(cid, i, true); phaNha(g, v || (g && g.userData.facK), 1, tre(), k - 1, het); });
+  if (r.symGone){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g){ phaNha(g, 'token', .8, tre(), k - 1, het); relayout(cid); } }
+  if (r.go){ let g = goTok[cid]; if (g && !goSo(cid)) goTok[cid] = null; else { g = BAN.mieng('go'); g.position.copy(goPos(cid)); } phaNha(g, 'token', .8, tre(), k - 1, het); }
+  if (keep) phaNha(keep, 'cat', 1.5, tre(), k - 1, het);
 }
 function vRemoveSym(cid){ const g = vis.sym[cid]; vis.sym[cid] = null; if (g){ shrinkOut(g, () => scene.remove(g)); relayout(cid); cntUpd(); } }
 function vVagTo(cid, instant){
@@ -2550,11 +2550,9 @@ function khoiDo(ten){                                                 // dựng 
   DOTAY[ten] = g; return g.clone();
 }
 let lungT = null; const lungTex = () => lungT || (lungT = cvTex(160, (c, S) => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(22, 2, 116, 156, 20); c.fill(); c.fillStyle = '#8c2230'; c.beginPath(); c.roundRect(32, 12, 96, 136, 13); c.fill(); c.fillStyle = '#ffd76a'; c.beginPath(); c.moveTo(80, 42); c.lineTo(108, 80); c.lineTo(80, 118); c.lineTo(52, 80); c.fill(); }));
-let luaT = null; const luaTex = () => luaT || (luaT = cvTex(128, (c, S) => { const g = (r, y, m) => { c.fillStyle = m; c.beginPath(); c.moveTo(64, y); c.bezierCurveTo(64 + r * .5, y + r * .9, 64 + r * 1.15, 108 - r * .75, 64 + r * .72, 112); c.quadraticCurveTo(64, 126, 64 - r * .72, 112); c.bezierCurveTo(64 - r * 1.15, 108 - r * .5, 64 - r * .2, y + r * 1.1, 64, y); c.fill(); }; g(46, 4, '#e8491d'); g(35, 30, '#ff8f1f'); g(23, 58, '#ffd64a'); g(12, 84, '#fff6c8'); }));
-/* đốm lửa cháy tại chỗ: mỗi ngọn phồng lên, lung lay rồi tắt */
-const luaL = [];
-function ngonLua(x, y, z, co, doi, tre = 0, theo = null){ if (GIO.tua) return; const m = new THREE.Sprite(new THREE.SpriteMaterial({map: luaTex(), transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0})); m.center.set(.5, .1); m.renderOrder = 8; m.position.set(x, y, z); m.userData = {t: -tre, co, doi, pha: Math.random() * 6, theo}; scene.add(m); luaL.push(m); }
-function luaStep(dt){ for (let i = luaL.length - 1; i >= 0; i--){ const m = luaL[i], u = m.userData; u.t += dt; if (u.t < 0) continue; const k = u.t / u.doi, h = Math.min(1, u.t / .3) * Math.min(1, Math.max(0, 1 - k) / .22), l = giamDong ? 0 : Math.sin(u.t * 13 + u.pha); if (u.theo && u.theo.parent) u.theo.getWorldPosition(m.position); m.scale.set(u.co * h * (1 - .08 * l) + .001, u.co * h * (1.15 + .14 * l) + .001, 1); m.material.rotation = l * .07; m.material.opacity = Math.min(1, h * 1.4); if (k >= 1){ scene.remove(m); m.material.dispose(); luaL.splice(i, 1); } } }
+/* lửa, khói, bụi và cảnh công trình sụp thành mảnh: do-choi/sup.js */
+const SUP = taoSup({scene, camera, GY, khoiTex: khoiTexture, lite: () => LITE || brawlLite, giam: giamDong});
+const ngonLua = (...a) => { if (!GIO.tua) SUP.ngonLua(...a); };
 /* đưa đồ vào tay và bắt đầu một việc: st là Ban, Dot, Bua, Dua, Nghi */
 const DOVIEC = {Ban: 'crossbow', Dot: 'torch', Bua: 'hammer', Dua: 'card'};
 function boDo(u){ if (u.doTay){ u.doTay.parent && u.doTay.parent.remove(u.doTay); u.doTay = null; } if (u.kiemB){ u.kiemB.scale.setScalar(1); u.kiemB = null; } if (u.doNho){ u.doNho.visible = false; } }
@@ -2593,7 +2591,7 @@ function vDot(cid, k){
     const p = g.position, s = v.position.x < p.x ? -1 : 1, dung = new THREE.Vector3(p.x + s * 3, GY, p.z + 1.1), ve = vagPos(cid);
     diDuong(v, [v.position.clone(), dung], 0, () => { quayVe(v, p.x, p.z); lamViec(v, 'Dot'); sfx('dot_lua'); });
     setTimeout(() => { sfx('dot_lua'); const n = LITE || brawlLite ? 5 : 9; for (let i = 0; i < n; i++) ngonLua(p.x + (((i * 7) % n) / (n - 1) - .5) * 4.2, GY + .1 + (i % 3) * .8, p.z + .5, 2.5 + (i % 3) * .55, 2.1 - (i % 3) * .2, i * .07); }, 1750);
-    setTimeout(() => { sfx('ruin'); mocLen(g, 1.35, xong, true); }, 2750);
+    setTimeout(() => { sfx('ruin'); if (SUP.sup(g, {het: 1.5})){ SUP.khoiLen(p.x, p.z, LITE || brawlLite ? 3 : 7, 1, 0, 1); SUP.tanBay(p.x, p.z + .4, LITE || brawlLite ? 8 : 18, 1, 0); setTimeout(xong, 1350); } else mocLen(g, 1.35, xong, true); }, 2750);
     setTimeout(() => { hoiMon(p.x, p.z, k); setExpr(v, 'happy', 2); cheer(v); }, 4150);
     setTimeout(() => { const u = v.userData; u.cheer = 0; diDuong(v, [v.position.clone(), ve], 0, () => { u.faceTgt = u.face || 0; }); }, 5350);
   }, 5000, 100);
@@ -4832,7 +4830,7 @@ setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); set
 if (VANDO) vaoLai(VANDO); else moMan(doiPhong);
 
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {setLod, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {setLod, SUP, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 
 // Tương thích với công cụ kiểm tra bảng phe. Chỉ có một bảng và một nơi nhận thao tác avatar.
 window.__fpn = {
