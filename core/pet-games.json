@@ -1,4 +1,5 @@
-[{"id":"gach-bong","t":"Nghệ Nhân Gạch Bông","a":2,"b":4,"c":"chienthuat","d":"Chọn gạch bông từ các khay, xếp đầy hàng rồi lát nền nhà. Lấy khéo thì ghi điểm liền dải, lấy dư thì vỡ và bị trừ điểm."},
+[{"id":"van-dong-vien","t":"Vận Động Viên Phép Thuật","a":2,"b":6,"c":"chienthuat","d":"Chọn đội vận động viên quái chiêu, đổ xúc xắc đua 4 chặng. 36 nhân vật, mỗi người một năng lực làm đảo lộn cả đường đua."},
+{"id":"gach-bong","t":"Nghệ Nhân Gạch Bông","a":2,"b":4,"c":"chienthuat","d":"Chọn gạch bông từ các khay, xếp đầy hàng rồi lát nền nhà. Lấy khéo thì ghi điểm liền dải, lấy dư thì vỡ và bị trừ điểm."},
 {"id":"da-quy","t":"Thương Nhân Đá Quý","a":2,"b":4,"c":"chienthuat","d":"Gom đá quý mua mỏ và thương điếm, mời quý tộc ghé thăm. Đạt 15 điểm để thắng."},
 {"id":"duong-ray-chau-au","t":"Đường Ray Châu Âu","a":2,"b":5,"c":"chienthuat","d":"Thu thập bài toa tàu, chiếm các tuyến đường sắt và nối liền các thành phố châu Âu."},
 {"id":"duong-ray-bac-my","t":"Đường Ray Bắc Mỹ","a":2,"b":5,"c":"chienthuat","d":"Chinh phục mạng đường sắt từ Vancouver đến La Habana qua dãy Rocky."},

@@ -1,0 +1,9 @@
+# Nguồn đối chiếu luật
+- Sách luật bản 2025 và bản in 8/2026 (qua các trang tóm tắt luật công khai) cho luật chung, thuật ngữ và ghi chú từng nhân vật.
+- github.com/visnup/magical-athlete (giấy phép MIT, © 2026 Visnu Pitiyanuvath): vị trí ô Đường Quái, cách xử lý năng lực chồng nhau, điểm mạnh yếu từng nhân vật để máy chọn đội. Phần động cơ trong game.js viết lại theo cách xử lý của bộ mô phỏng này.
+- github.com/pschonev/magsim: đối chiếu lần hai vị trí các ô Đường Quái.
+- Điểm bạc 1, 2, 2, 3: chặng 1 và chặng 4 theo bài đánh giá trên BoardGameGeek và trang Turnwise; chặng 2 theo magsim; chặng 3 suy ra từ hai chặng kề. Bộ mô phỏng visnup ghi 2, 3, 3, 4 nên nếu có hộp game thật thì so lại số in trên chip bạc rồi sửa SILVER trong game.js.
+
+Tên nhân vật, lời văn và toàn bộ hình vẽ là của riêng web, không chép từ game gốc.
+
+Giấy phép MIT của phần tham khảo: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
