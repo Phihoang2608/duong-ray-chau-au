@@ -29,6 +29,8 @@ body:not(.ingame) #tb-nhe{display:none!important}
 :root:root:root:root:root body .tb-top>#tb-nhe[aria-pressed=true]{background:#493c29!important;color:#ffda91!important;-webkit-text-fill-color:currentColor!important}
 #tb-nhe:focus-visible{outline:2px solid #ffda91;outline-offset:2px}
 @media (max-height:520px) and (orientation:landscape){:root:root:root:root:root body .tb-top>#tb-nhe{height:28px!important}}
+/* điện thoại dọc: chỉ còn chữ, nhường chỗ cho tên trò và nút nhắn tin */
+@media (max-width:640px) and (orientation:portrait){:root:root:root:root:root body .tb-top>#tb-nhe{width:62px!important;font-size:11.5px!important}#tb-nhe svg{display:none!important}}
 /* máy tính bảng và điện thoại nằm ngang: thanh đầu một hàng còn phải chứa thứ tự lượt và tin cổ vũ, nút chỉ còn hình tia chớp */
 @media (min-width:641px) and (max-width:1100px){:root:root:root:root:root body .tb-top>#tb-nhe{width:34px!important;font-size:0!important;gap:0!important}}`;
   document.head.appendChild(st);

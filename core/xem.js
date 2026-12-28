@@ -101,7 +101,7 @@ function onV(t,buf){ if(!H.topic||!t.startsWith(H.topic+'/v/')) return; const id
   const cu=H.V[id]; if(!cu&&soXem()>=60) return; const v=H.V[id]={n:sach1(m.n)||'Khách',at:Date.now(),c:cu?cu.c:0,cAt:cu?cu.cAt:0};
   if(!cu){ if(H.onView){ const moi=Date.now()-H.noteAt>6000; if(moi) H.noteAt=Date.now(); H.onView(soXem(),moi?v.n:''); } gui(true); }
   else if(m.a==='ask') gui(true);
-  if(m.a==='chat'&&H.cur&&!H.cur.solo&&H.onChat){ const x=sach1(m.x,80), now=Date.now(); if(x&&now-v.cAt>1200){ v.cAt=now; H.onChat({i:id+':'+(++v.c),n:v.n,x}); gui(true); } } }
+  if(m.a==='chat'&&H.cur&&H.onChat){ const x=sach1(m.x,80), now=Date.now(); if(x&&now-v.cAt>1200){ v.cAt=now; H.onChat({i:id+':'+(++v.c),n:v.n,x}); gui(true); } } }
 /* gửi bản ván đã che cho người xem: chỉ khi có người xem, ván có thay đổi, cách nhau ít nhất nửa giây */
 function gui(ngay){ const g=H.cur; if(!g||!H.topic||!soXem()) return; const now=Date.now(), d=now-H.lastPub;
   if(!ngay&&g.ver===H.lastVer&&d<10000) return;
@@ -150,8 +150,10 @@ function xem(o,fn){ css(); const tp=TP+o.prefix+'-'+String(o.code).toLowerCase()
   let k=0; const cho=setInterval(()=>{ if(typeof mqtt!=='undefined'||window.PBG_WS||++k>50){ clearInterval(cho); noi(); } },200);
   const iv=setInterval(()=>{ const now=Date.now(), g=x=>Math.floor((now-x)/1000), im=co?g(last):noi0?g(noi0):(g(t0)>=40?g(t0):0);   /* mạng chậm: chưa nối được thì chưa kết luận là không có ván */
     up({a:im>14||!co?'ask':'hi'}); fn({im,co,mang:!noi0}); },3000);
+  /* máy người chơi bỏ tin gửi cách nhau dưới 1,2 giây (chống phá): xếp hàng để nhắn nhanh không bị mất tin */
+  const hangTin=[]; let hangT=0; const guiTin=()=>{ if(xong||!hangTin.length){ hangT=0; return; } up({a:'chat',x:hangTin.shift()}); hangT=setTimeout(guiTin,1400); };
   const bye=()=>up({a:'bye'}); window.addEventListener('pagehide',bye);
-  return {id, chat:x=>up({a:'chat',x:sach1(x,80)}), stop(){ if(xong) return; xong=true; bye(); clearInterval(iv); clearInterval(cho); window.removeEventListener('pagehide',bye); setTimeout(()=>C.forEach(c=>{ try{ c.end(true); }catch(e){} }),200); } }; }
+  return {id, chat:x=>{ x=sach1(x,80); if(!x||hangTin.length>=5) return false; hangTin.push(x); if(!hangT) guiTin(); return true; }, stop(){ if(xong) return; xong=true; bye(); clearInterval(iv); clearInterval(cho); window.removeEventListener('pagehide',bye); setTimeout(()=>C.forEach(c=>{ try{ c.end(true); }catch(e){} }),200); } }; }
 
 /* ---------- Giao diện nhỏ dùng chung: con mắt, công tắc ---------- */
 const MAT='<svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.9"/></svg>';
@@ -161,7 +163,6 @@ function css(){ if(document.getElementById('pbg-xem-css')) return; const s=docum
 .xem-row i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}.xem-row[aria-checked=true] i{background:#2f9e57}.xem-row[aria-checked=true] i::after{transform:translateX(18px)}
 .xem-row:focus-visible{outline:2px solid #e6be73;outline-offset:2px;border-radius:8px}
 @media (orientation:landscape) and (max-height:560px){.xem-row{padding:0 4px}}
-body.xem-may #tb-chat,body.xem-may [data-tool=chat]{display:none!important}
 body.xem :is(.bmhand,.mnhand,.sehand,.tshand){pointer-events:none!important}
 body.xem .dd-dock{display:none!important}
 @media (max-width:760px),(max-height:520px){body.xem .tb-top>h1::before{content:"Đang xem · "}}`; document.head.appendChild(s); }

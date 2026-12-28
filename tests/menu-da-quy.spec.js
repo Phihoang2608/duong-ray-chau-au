@@ -23,7 +23,7 @@ const LAM = {
     await cham(p, p.locator('.cd-ov .cd-sw[aria-label="Âm thanh"]')); expect(await p.evaluate(() => PBGcd.get('am'))).toBe(0); await expect(g).toHaveCount(xem ? 0 : 1); await cham(p, p.locator('.cd-ov .cd-sw[aria-label="Âm thanh"]')); expect(await p.evaluate(() => PBGcd.get('am'))).toBe(1); await expect(g).toHaveCount(xem ? 0 : 1);
     await cham(p, '.cd-ov .cd-x'); await expect(p.locator('.cd-ov.show')).toHaveCount(0); },
   'Lịch sử ván': async p => { await bam(p, 'Lịch sử ván'); await expect(p.locator('#tb-modal.show')).toContainText('Lịch sử ván'); await cham(p, '#tb-mbox .tb-grid button'); await expect(p.locator('#tb-modal.show')).toHaveCount(0); },
-  'Chat trong phòng': async p => { await bam(p, 'Chat trong phòng'); await expect(p.locator('#tb-chat.show')).toBeVisible(); await cham(p, '#tb-chatx'); await expect(p.locator('#tb-chat.show')).toHaveCount(0); },
+  'nut-nhan-tin': async p => { await cham(p, '#dq-nhan'); await expect(p.locator('#tb-chat.show')).toBeVisible(); await cham(p, '#tb-chatx'); await expect(p.locator('#tb-chat.show')).toHaveCount(0); },
   'Quản lý phòng': async p => { await bam(p, 'Quản lý phòng'); await expect(p.locator('#tb-modal.show')).toContainText('Quản lý phòng'); await cham(p, p.locator('#tb-mbox .tb-grid button').last()); await expect(p.locator('#tb-modal.show')).toHaveCount(0); },
   'Bật mic': async p => { await p.evaluate(() => { window.__t = []; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => __t.push(n.textContent)))).observe(document.getElementById('tb-toast'), { childList: true }); }); await bam(p, 'Bật mic'); await expect.poll(() => p.evaluate(() => __t.some(x => /mic/i.test(x))), { message: 'bấm mic phải có lời báo: đang bật, hoặc vì sao không bật được' }).toBe(true); await mo(p); if ((await chuMuc(p)).includes('Tắt mic')) await bam(p, 'Tắt mic'); },
   'Tắt loa': async p => { await bam(p, 'Tắt loa'); expect(await p.evaluate(() => localStorage.getItem('pbgv-listen'))).toBe('0'); await bam(p, 'Bật loa'); expect(await p.evaluate(() => localStorage.getItem('pbgv-listen'))).toBe('1'); },
@@ -56,9 +56,11 @@ test('M3 phòng online: chủ phòng, khách và người xem đều có đúng 
   const MA = 'M' + Math.random().toString(36).replace(/[^a-z2-9]/g, '').slice(0, 3).toUpperCase().padEnd(3, 'K'); await C.dangNhap(page, await C.taoTK('Chu Phong'), '/games/da-quy/'); await page.goto('/index.html'); await page.goto('/games/da-quy/#mk-' + MA); await expect(page.locator('.tb-lobby')).toBeVisible({ timeout: 25_000 });
   const k = await nguoiKhac(browser, info, 'Khach'); await k.p.goto('/games/da-quy/#p-' + MA); await cham(k.p, '#j-go'); await expect(page.locator('.tb-lobby')).toContainText('Khach', { timeout: 20_000 }); await cham(page, '#l-start'); await vaoBan(page); await vaoBan(k.p); await ngu(3500);
   const x = await nguoiKhac(browser, info, 'Khan Gia'); await xem(x.p, MA);
-  await test.step('người xem', () => soat(x.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Luật chơi'], { nhieuCuaSo: true, xem: true, anhMenu: '4-xem-phong-online' }));
-  await test.step('chủ phòng', () => soat(page, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Quản lý phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, anhMenu: '3-choi-online' }));
-  await test.step('khách', () => soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Chat trong phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, chua: true }));
+  await test.step('người xem', () => soat(x.p, info, ['Cài đặt', 'Lịch sử ván', 'Luật chơi'], { nhieuCuaSo: true, xem: true, anhMenu: '4-xem-phong-online' }));
+  /* trước bước chủ phòng: bước đó tắt thử "Cho người khác xem" nên người xem bị ngắt đúng như thiết kế */
+  await test.step('nút nhắn tin trên thanh đầu: ai cũng có', async () => { for (const p of [page, k.p, x.p]) await LAM['nut-nhan-tin'](p); });
+  await test.step('chủ phòng', () => soat(page, info, ['Cài đặt', 'Lịch sử ván', 'Quản lý phòng', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, anhMenu: '3-choi-online' }));
+  await test.step('khách', () => soat(k.p, info, ['Cài đặt', 'Lịch sử ván', 'Bật mic', 'Tắt loa', 'Luật chơi'], { nhieuCuaSo: true, chua: true }));
   await x.ctx.close(); await k.ctx.close(); });
 
 test('M5 giảm lag nhớ qua lần mở sau, bàn chơi không còn hoạt ảnh nào chạy', async ({ page }, info) => { test.setTimeout(120_000);

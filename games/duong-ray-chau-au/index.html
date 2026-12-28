@@ -1396,7 +1396,7 @@ body.mn #tmsg .tm{position:absolute!important;inset:0!important;display:flex!imp
 body.mn #tmsg .tm.cur{animation:none!important}
 body.mn #tmsg b,body.mn #tmsg strong{color:var(--mnavy)!important;font-weight:700!important}
 body.mn #chatBtn{display:none!important;flex:none!important;position:relative!important;width:36px!important;height:34px!important;padding:0!important;align-items:center!important;justify-content:center!important}
-body.mn.online #chatBtn{display:flex!important}
+body.mn #chatBtn,body.mn.online #chatBtn{display:flex!important}
 body.mn #chatBtn.on{background:var(--mnavy)!important;color:#fff!important;border-color:var(--mnavy)!important}
 /* menu ☰ */
 body.mn #mnMenu{position:fixed!important;z-index:70!important;left:calc(8px + env(safe-area-inset-left))!important;top:calc(50px + env(safe-area-inset-top))!important;width:232px!important;max-height:calc(100dvh - 60px)!important;overflow-y:auto!important;padding:6px!important;background:#fff!important;border:1px solid var(--mline)!important;border-radius:12px!important;box-shadow:0 12px 32px rgba(27,42,74,.18)!important;display:flex!important;flex-direction:column!important;gap:1px!important}
@@ -3652,21 +3652,27 @@ const xrMenuDong=()=>$('#menu').classList.contains('hidden');
 function xrGet(){ const solo=NET.mode==='local'&&XR.solo&&!XR.v&&!!G&&G.phase!=='idle'&&xrMenuDong();
   if(!solo&&!(NET.mode==='host'&&NET.room&&(NET.lobby||G))) return null;
   const lobby=!solo&&(NET.lobby||!NET.inGame);
-  return {id:GAME_ID,title:GAME_TITLE,prefix:MAP_ID==='na'?'na':'dr',code:solo?XR.code:NET.code,solo,lobby,ver:lobby?'cho':XR.n+':'+G.phase,xong:!!G&&G.phase==='end',host:solo?myName():NET.name,max:5,bots:G?G.players.filter(p=>p.isBot).length:0,
+  return {id:GAME_ID,title:GAME_TITLE,prefix:MAP_ID==='na'?'na':'dr',code:solo?XR.code:NET.code,solo,lobby,ver:(lobby?'cho':XR.n+':'+G.phase)+':'+(CHAT.list.length?CHAT.list.length+'.'+CHAT.list[CHAT.list.length-1].t:0),chat:()=>CHAT.list.slice(-20).map(m=>({n:m.me?(solo?myName():NET.name):m.name,x:m.x,t:m.t,v:m.v||''})),xong:!!G&&G.phase==='end',host:solo?myName():NET.name,max:5,bots:G?G.players.filter(p=>p.isBot).length:0,
     S:()=>{ const v=G.ver, s=snapshot(6); G.ver=v; return s; }}; }
 function xrBao(t){ let b=document.getElementById('xr-bao'); if(!t){ if(b) b.remove(); return; } if(!b){ b=document.createElement('div'); b.id='xr-bao'; b.setAttribute('role','status'); b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9500;max-width:92vw;padding:9px 16px;border-radius:14px;background:#2A3B63;color:#fff;font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;pointer-events:none'; document.body.appendChild(b); } if(b.textContent!==t) b.textContent=t; }
+/* nhắn tin giữa người chơi và người xem: máy người chơi nhận tin của người xem rồi chuyển cho cả phòng qua presence xc */
+let XRC=[], XRT=-1;
+const chatMoRoi=()=>{ const p=$('#chatPanel'); return !!p&&p.classList.contains('open'); };
+function xrNhan(m){ XRC=XRC.concat({i:m.i,n:m.n,x:m.x}).slice(-4); chatThem({k:'x:'+m.i,peer:'',me:false,name:cleanName(m.n)+' (xem)',x:cleanText(m.x),t:Date.now(),v:m.i.split(':')[0]}); CHAT.seen.add('x:'+m.i); if(NET.room) NET.room.presence({xc:XRC}).catch(()=>{}); renderChat(); }
+function chatThem(msg){ if(!msg.x) return; CHAT.list.push(msg); CHAT.list=CHAT.list.slice(-80); if(!chatMoRoi()) CHAT.unread++; Ticker.push(`<b>${esc(msg.name)}</b>: ${esc(msg.x)}`,'chat'); SFX.chatPing(); }
+function xrChat(ch,id){ const cu=XRT; CHAT.list=ch.map(x=>({k:x.t+x.n,peer:'',me:x.v===id,name:x.n,x:cleanText(x.x),t:x.t})); XRT=CHAT.list.reduce((a,x)=>Math.max(a,x.t),Math.max(0,cu)); if(cu>=0) CHAT.list.filter(x=>x.t>cu&&!x.me).forEach(x=>{ if(!chatMoRoi()) CHAT.unread++; Ticker.push(`<b>${esc(x.name)}</b>: ${esc(x.x)}`,'chat'); }); renderChat(); }
 const xrVe=()=>{ location.href='../../index.html'; };
 function xrDung(){ if(!XR.v) return; XR.v.stop(); XR.v=null; NET.mode='local'; NET.inGame=false; xrBao(''); document.body.classList.remove('xem','xem-may'); }
 function xrHet(td,tx,lai){ const c=XR.code; xrDung(); showLobbyView(`<h2>${td}</h2><p style="text-align:center">${tx}</p>`,[{label:'Về trang chủ',cls:'primary',onClick:xrVe},{label:lai?'Thử lại':'Chơi game này',onClick:()=>lai?xrXem(c):(hideLobby(),botRoomRail())}]); }
-function xrXem(code){ leaveRoom(); XR.solo=false; XR.code=code; NET.mode='client'; NET.inGame=false; ME=-1; clearTimeout(UIS.botT); showLobbyView('<h2>Đang vào xem ván…</h2><div class="spinner"></div>',[{label:'Về trang chủ',onClick:xrVe}]);
+function xrXem(code){ leaveRoom(); XRT=-1; CHAT.list=[]; CHAT.unread=0; XR.solo=false; XR.code=code; NET.mode='client'; NET.inGame=false; ME=-1; clearTimeout(UIS.botT); showLobbyView('<h2>Đang vào xem ván…</h2><div class="spinner"></div>',[{label:'Về trang chủ',onClick:xrVe}]);
   document.body.classList.add('xem'); let v=null, dau=true; v=XR.v=PBGxem.xem({prefix:MAP_ID==='na'?'na':'dr',code,name:myName()},m=>{ if(XR.v!==v) return;
     if(m.im!=null){ if(!m.co){ if(m.im>=12) m.mang?xrHet('Chưa vào xem được','Mạng đang chậm, bạn thử lại nhé.',true):xrHet('Không thấy ván này','Ván có thể đã xong, hoặc người chơi đã tắt cho xem.',true); } else if(m.im>=60) xrHet('Ván đã dừng','Người chơi đã rời đi hoặc mất mạng.',true); else xrBao(m.im>=25?'Đang chờ người chơi kết nối lại…':''); return; }
     if(m.end) return xrHet('Ván đã kết thúc','Người chơi đã rời ván hoặc tắt cho xem.',false);
-    xrBao(''); document.body.classList.toggle('xem-may',m.solo);
+    xrBao(''); document.body.classList.toggle('xem-may',m.solo); xrChat(m.ch||[],v.id);
     if(m.lb||!m.s){ NET.inGame=false; dau=true; showLobbyView(`<h2>Đang chờ ván mới</h2><p style="text-align:center">Chủ phòng <b>${esc(m.host||'')}</b> chưa bắt đầu. Ván bắt đầu là bạn thấy ngay ở đây.</p><div class="spinner"></div>`,[{label:'Về trang chủ',onClick:xrVe}]); return; }
     try{ restore(m.s); }catch(e){ console.error(e); return; } NET.inGame=true; ME=-1; if(dau||G.fxN<UIS.lastFx){ dau=false; hideLobby(); resetUI(); UIS.lastFx=Math.max(0,G.fxN-1); } render();
     try{ PBG.onState({id:GAME_ID,title:GAME_TITLE+' · đang xem',code:null,link:null,mode:'watcher',S:null,ME:-1}); }catch(e){} }); }
-if(window.PBGxem) setTimeout(()=>PBGxem.host(xrGet,{onView:(n,ten)=>{ if(ten) toast(ten+' đang xem ván của bạn'); }}),0);
+if(window.PBGxem) setTimeout(()=>PBGxem.host(xrGet,{onView:(n,ten)=>{ if(ten) toast(ten+' đang xem ván của bạn'); if(!CHAT.list.length) renderChat(); },onChat:xrNhan}),0);
 window.addEventListener('pbg-xem',()=>{ NET.annKey=null; announceRoom(); });
 
 /* ===================== ONLINE ===================== */
@@ -3821,7 +3827,10 @@ const CHAT={mine:[], seq:0, seen:new Set(), list:[], unread:0, primed:false};
 function cleanText(s){ return String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,80); }
 function chatReset(){ Object.assign(CHAT,{mine:[], seq:0, seen:new Set(), list:[], unread:0, primed:false}); document.body.classList.add('online'); renderChat(); }
 function chatSend(text){
-  text=cleanText(text); if(!text || NET.mode==='local' || !NET.room) return false;
+  text=cleanText(text); if(!text) return false;
+  if(XR.v){ if(XR.v.chat(text)===false){ toast('Bạn nhắn nhanh quá, chờ một chút nhé'); return false; } return true; }
+  if(NET.mode==='local'){ if(!XR.solo) return false; CHAT.list.push({k:'m'+Date.now(),peer:'',me:true,name:'Bạn',x:text,t:Date.now()}); renderChat(); if(window.PBGxem) PBGxem.doi(); return true; }
+  if(!NET.room) return false;
   CHAT.seq++; CHAT.mine.push({i:CHAT.seq, x:text, t:Date.now()}); CHAT.mine=CHAT.mine.slice(-3);
   NET.room.presence({chat:CHAT.mine}).catch(()=>{ CHAT.mine=CHAT.mine.slice(-1); NET.room.presence({chat:CHAT.mine}).catch(()=>toast('Không gửi được tin nhắn, thử lại nhé.')); });
   return true;
@@ -3837,6 +3846,7 @@ function chatIngest(){
       const msg={k, peer:pe.peer, me:pe.sameTab, name:cleanName(pe.presence.name), x:cleanText(m.x), t:Math.min(Date.now(), +m.t||Date.now())};
       if (!msg.x) return; CHAT.list.push(msg);
       if (!pe.sameTab && CHAT.primed){ fresh++; if(!($('#chatPanel')&&$('#chatPanel').classList.contains('open'))) CHAT.unread++; Ticker.push(`<b>${esc(msg.name)}</b>: ${esc(msg.x)}`, 'chat'); } }); });
+  NET.peers.forEach(pe=>{ const arr=pe.presence&&pe.presence.xc; if(pe.sameTab||!Array.isArray(arr)) return; arr.slice(-4).forEach(m=>{ if(!m||typeof m.x!=='string') return; const k='x:'+m.i; if(CHAT.seen.has(k)) return; CHAT.seen.add(k); const msg={k,peer:'',me:false,name:cleanName(m.n)+' (xem)',x:cleanText(m.x),t:Date.now(),v:String(m.i||'').split(':')[0]}; if(!msg.x) return; CHAT.list.push(msg); if(CHAT.primed){ fresh++; if(!chatMoRoi()) CHAT.unread++; Ticker.push(`<b>${esc(msg.name)}</b>: ${esc(msg.x)}`,'chat'); } }); });
   CHAT.primed=true;
   if (fresh) SFX.chatPing();
   CHAT.list.sort((a,b)=>a.t-b.t); CHAT.list=CHAT.list.slice(-80); renderChat();
@@ -3844,7 +3854,7 @@ function chatIngest(){
 function renderChat(){
   const html = CHAT.list.length ? CHAT.list.map(m=>{ const d=new Date(m.t); const tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
       return `<div class="cm ${m.me?'me':''}"><span class="cmn" style="color:${chatColor(m.peer)}">${esc(m.me?'Bạn':m.name)}</span><span class="cmx">${esc(m.x)}</span><time>${tm}</time></div>`; }).join('')
-    : (NET.mode==='local' ? '<div class="cmempty">Trò chuyện dùng khi chơi online.<br>Vào Menu → Tạo phòng và gửi mã cho bạn bè để cùng chơi và nhắn tin.</div>' : '<div class="cmempty">Chưa có tin nhắn. Chào mọi người một câu nhé!</div>');
+    : (NET.mode==='local' ? `<div class="cmempty">${window.PBGxem&&!PBGxem.bat()?'Bạn đang tắt “Cho người khác xem”, bật lên để người xem nhắn được với bạn.':window.PBGxem&&PBGxem.so()?'Có người đang xem, chào họ một câu nhé!':'Chưa có ai vào xem. Có người xem là hai bên nhắn được cho nhau ở đây.'}</div>` : '<div class="cmempty">Chưa có tin nhắn. Chào mọi người một câu nhé!</div>');
   $$('.chatList').forEach(el=>{ const atBottom = el.scrollHeight-el.scrollTop-el.clientHeight<40; el.innerHTML=html; if(atBottom || true) el.scrollTop=el.scrollHeight; });
   const b=$('#chatBtn'); if(b){ b.querySelector('.badge').textContent=CHAT.unread||''; b.classList.toggle('has', CHAT.unread>0); }
 }
@@ -4063,7 +4073,7 @@ function bind(){
   document.addEventListener('submit', e=>{ const f=e.target.closest('.chatForm'); if(!f) return; e.preventDefault(); SFX.init(); const inp=f.querySelector('input'); if (chatSend(inp.value)) inp.value=''; });
   document.addEventListener('click', e=>{ const q=e.target.closest('.quick button'); if(!q) return; SFX.init(); chatSend(q.dataset.q); });
   $$('.chatBox').forEach(el=>el.addEventListener('focusin', ()=>{ CHAT.unread=0; renderChat(); }));
-  $('#chatBtn').onclick=()=>{ const p=$('#chatPanel'); if(!p) return; const open=!p.classList.contains('open'); p.classList.toggle('open',open); $('#chatBtn').classList.toggle('on',open); CHAT.unread=0; renderChat(); if(open) setTimeout(()=>{ const i=p.querySelector('input'); if(i && innerWidth>900) i.focus({preventScroll:true}); }, 120); };
+  $('#chatBtn').onclick=()=>{ const p=$('#chatPanel'); if(!p) return; renderChat(); const open=!p.classList.contains('open'); p.classList.toggle('open',open); $('#chatBtn').classList.toggle('on',open); CHAT.unread=0; renderChat(); if(open) setTimeout(()=>{ const i=p.querySelector('input'); if(i && innerWidth>900) i.focus({preventScroll:true}); }, 120); };
   { const cx=$('#chatClose'); if(cx) cx.onclick=()=>{ $('#chatPanel').classList.remove('open'); $('#chatBtn').classList.remove('on'); }; }
   { const fb=$('#fxBtn'); const lab={lite:'Hiệu ứng: Đơn giản',full:'Hiệu ứng: Đầy đủ',off:'Hiệu ứng: Tắt'};
     const upd=()=>{ if(fb){ fb.dataset.m=FXMODE; fb.title=lab[FXMODE]+' (bấm để đổi)'; fb.querySelector('span').textContent={lite:'Đơn giản',full:'Đầy đủ',off:'Tắt'}[FXMODE]; } };

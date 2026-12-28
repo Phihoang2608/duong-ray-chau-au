@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=61">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=62">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -311,7 +311,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span><button type="button" id="lenh" ></button></div>
-<div id="thanh"><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tChat" type="button">💬 Chat</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="tinh"></div>
+<div id="thanh"><button id="tNhan" type="button" title="Nhắn tin trong phòng" aria-label="Nhắn tin trong phòng" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500h16V16H10l-4.500 3.500V16H4z"/><path d="M8.500 9.500h7M8.500 12.500h4.500"/></svg><b hidden></b></button><div id="tools"><button id="tMore" type="button" title="Thêm" aria-label="Thêm"><i></i><i></i><i></i></button><div class="tl"><button id="tFit" type="button">🗺️ Xem cả bàn</button><button id="tSnd" type="button">🔊 Âm thanh: bật</button><button id="tGuide" type="button">❓ Cách chơi</button><button id="tLog" type="button">📜 Nhật ký</button><button id="tInfo" type="button">☰ Bảng chi tiết</button><button id="tLite" type="button">⚡ Chế độ máy yếu</button><button id="tDong" type="button">🍃 Chuyển động nền: bật</button><button id="tSet" type="button">⚙️ Cài đặt</button><button id="tMenu" type="button">🏠 Rời ván</button></div></div></div><div id="tinh"></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d98a6"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#c98a14"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5b4a"/><stop offset="1" stop-color="#a61f17"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8de0"/><stop offset="1" stop-color="#23458f"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a50"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7bc65a"/><stop offset="1" stop-color="#2f7a2a"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#e0c27a"/></linearGradient></defs></svg><div id="tod"></div><div id="banner"></div>
 <div id="catBoard"><div id="cbBox"></div></div><div id="side"></div><button id="sideOpen" type="button">☰ Hành động</button>
 <div id="menu"></div>
@@ -2934,7 +2934,6 @@ function renderStock(){
 function toast(t){ if (GIO.tua) return; const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { el.style.display = 'none'; }, 2200); }
 function openDrawer(id){ side.style.display = ''; document.getElementById('sideOpen').style.display = 'none'; document.getElementById('sideOpen').classList.remove('pulse'); if (id){ const e = document.getElementById(id); if (e){ if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); } } }
 document.getElementById('tLog').onclick = () => document.getElementById('log').classList.toggle('on');
-document.getElementById('tChat').onclick = () => toast('Chat sẽ có khi chơi online nhiều người');
 document.getElementById('tGuide').onclick = () => openDrawer('guideD');
 document.getElementById('tSet').onclick = () => openDrawer('setSec');
 
@@ -3072,11 +3071,29 @@ const clN = s => String(s || '').replace(/[<>"'`&\u0000-\u001f]/g, '').trim().sl
 function netName(id){ let n = ''; try { n = clN(localStorage.getItem('bg-name')); } catch (e){} return n || 'Khách ' + String(id).slice(-3); }
 function roomChat(){
   const L = []; netPeers().forEach(x => (Array.isArray(x.p.chat) ? x.p.chat : []).slice(-20).forEach(m => { if (Array.isArray(m) && m[1]) L.push({t: +m[0] || 0, x: String(m[1]).slice(0, 80), n: x.p.nm || 'Người chơi', me: x.me}); }));
-  L.sort((a, b) => a.t - b.t); const el = document.querySelector('#lroom .chatList'); if (!el) return;
+  L.sort((a, b) => a.t - b.t); nhanMoi(L);
   const E = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const h = L.slice(-60).map(m => `<div class="cm ${m.me ? 'me' : ''}"><span class="cmn">${m.me ? 'Bạn' : E(m.n)}</span><span class="cmx">${E(m.x)}</span></div>`).join('') || '<div class="cmempty">Chưa có tin nhắn</div>';
-  if (el._h !== h){ el._h = h; el.innerHTML = h; el.scrollTop = el.scrollHeight; }
+  document.querySelectorAll('#lroom .chatList,#nhanK .chatList').forEach(el => { if (el._h !== h){ el._h = h; el.innerHTML = h; el.scrollTop = el.scrollHeight; } });
 }
+/* nhắn tin ngay trong ván: nút cạnh ba gạch, chỉ hiện khi chơi online với người khác */
+let NHT = -1, NHC = 0;
+const nhanTrong = () => !!NET.room && NET.on && !document.body.classList.contains('inmenu');
+function nhanMoi(L){
+  const k = document.getElementById('nhanK'), moRoi = !!k && !k.hidden, cu = NHT; NHT = L.reduce((a, m) => Math.max(a, m.t), Math.max(0, cu));
+  if (cu >= 0 && nhanTrong() && !moRoi) L.filter(m => m.t > cu && !m.me).forEach(m => { NHC++; toast(`${m.n}: ${m.x}`); });
+  if (moRoi) NHC = 0; const b = document.querySelector('#tNhan b'); if (b){ b.hidden = !NHC; b.textContent = NHC > 9 ? '9+' : NHC; }
+}
+function nhanMo(mo){
+  let k = document.getElementById('nhanK'); if (!k){ if (!mo) return; k = document.createElement('div'); k.id = 'nhanK'; k.hidden = true;
+    k.innerHTML = `<div class="hd"><span>Trò chuyện trong phòng</span><button type="button" class="x">Đóng</button></div><div class="chatList"></div><div class="quick">${['Hay quá!', 'Nhanh lên!', 'Tha cho mình đi', 'GG'].map(q => `<button type="button">${q}</button>`).join('')}</div><form autocomplete="off"><input maxlength="80" enterkeyhint="send" placeholder="Nhắn cho cả phòng…" aria-label="Nhắn cho cả phòng"><button type="submit">Gửi</button></form>`;
+    document.body.append(k); k.querySelector('.x').onclick = () => nhanMo(false); k.querySelectorAll('.quick button').forEach(b => { b.onclick = () => { roomSay(b.textContent); roomChat(); }; });
+    k.querySelector('form').onsubmit = e => { e.preventDefault(); const i = k.querySelector('input'); if (roomSay(i.value)) i.value = ''; roomChat(); };
+    const vv = window.visualViewport, co = () => { const bp = innerHeight - vv.height > 120; k.style.setProperty('--nb', bp ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px' : '0px'); k.style.setProperty('--nh', bp ? Math.round(vv.height) + 'px' : '100dvh'); }; if (vv){ vv.addEventListener('resize', co); vv.addEventListener('scroll', co); } }
+  k.hidden = !mo; if (mo) k.querySelector('.chatList')._h = null; else if (k.contains(document.activeElement)) document.activeElement.blur(); roomChat();
+}
+document.getElementById('tNhan').onclick = () => { const k = document.getElementById('nhanK'); nhanMo(!k || k.hidden); };
+setInterval(() => { const co = nhanTrong(), b = document.getElementById('tNhan'); if (b.hidden === co) b.hidden = !co; if (!co){ if (!NET.room){ NHT = -1; NHC = 0; } const k = document.getElementById('nhanK'); if (k && !k.hidden) nhanMo(false); return; } roomChat(); }, 700);
 function roomSay(v){ v = String(v || '').trim().slice(0, 80); if (!v || !NET.room) return false; RCHAT.push([Date.now(), v]); RCHAT = RCHAT.slice(-12); NET.room.presence({chat: RCHAT}); return true; }
 function copyT(t, msg){ const ok = () => toast(msg), fb = () => { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); const r = document.execCommand('copy'); a.remove(); r ? ok() : toast('Mã phòng: ' + NET.code); } catch (e){ toast('Mã phòng: ' + NET.code); } }; try { navigator.clipboard && isSecureContext ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch (e){ fb(); } }
 function roomOff(){ menuEl.style.visibility = ''; if (window.PBGroom) PBGroom.room(0); }

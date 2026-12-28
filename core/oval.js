@@ -241,7 +241,7 @@ const Oval = (()=>{
     if(!el){ el=document.createElement('aside'); el.id='ov-side'; el.className='ov-side'; document.body.appendChild(el);
       el.addEventListener('click',e=>{ const b=e.target.closest('[data-ovt]'); if(!b) return; tab=b.dataset.ovt;
         document.body.classList.toggle('ov-chat', tab==='chat');
-        if(tab==='chat'){ const c=document.getElementById('tb-chat'); if(c&&!c.classList.contains('show')){ const cb=document.getElementById('tb-chatbtn'); if(cb) cb.click(); else c.classList.add('show'); } }
+        if(tab==='chat'){ const c=document.getElementById('tb-chat'); if(c) c.classList.add('show'); }
         side.last&&side(side.last[0],side.last[1],side.last[2],side.last[3]); }); }
     side.last=[S,ME,api,o];
     const rows=(o.rows||[]).map(r=>`<div class="ov-row ${r[2]?'me':''}"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('');
