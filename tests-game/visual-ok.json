@@ -1,5 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 597,
- "man": {}
+ "V": 600,
+ "man": {
+  "rung-tranh-ba": "Chủ web đồng ý 29/12 lúc 09:40: thêm ô chọn Bản đồ (Rừng xanh, Mùa đông) trong phòng chơi."
+ }
 }

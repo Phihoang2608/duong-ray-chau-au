@@ -74,12 +74,12 @@ const BM={
     if(S.phase==='over'||!a||!(seat>=0&&seat<S.n)) return false;
     const h=S.hand[seat];
     if(a.t==='uno'){
-      if(S.catch&&S.catch.seat===seat){ S.catch=null; BM.say(S,seat,'hô Còn 1 kịp lúc!'); BM.ev(S,'uno',{seat}); return true; }
-      if(h.length>=1&&h.length<=2&&!S.said[seat]){ S.said[seat]=true; BM.say(S,seat,'hô CÒN 1!'); BM.ev(S,'uno',{seat}); return true; }
+      if(S.catch&&S.catch.seat===seat){ S.catch=null; BM.say(S,seat,'hô Uno kịp lúc!'); BM.ev(S,'uno',{seat}); return true; }
+      if(h.length>=1&&h.length<=2&&!S.said[seat]){ S.said[seat]=true; BM.say(S,seat,'hô UNO!'); BM.ev(S,'uno',{seat}); return true; }
       return false; }
     if(a.t==='catch'){
       const C=S.catch; if(!C||C.seat===seat||t>C.until+300) return false;
-      const v=C.seat; S.catch=null; BM.draw(S,v,2); BM.say(S,seat,'bắt '+S.seats[v].name+' quên hô Còn 1 — phạt rút 2 lá!'); BM.ev(S,'catch',{seat,to:v}); return true; }
+      const v=C.seat; S.catch=null; BM.draw(S,v,2); BM.say(S,seat,'bắt '+S.seats[v].name+' quên hô Uno — phạt rút 2 lá!'); BM.ev(S,'catch',{seat,to:v}); return true; }
     if(S.phase==='challenge'){ const C=S.ch; if(!C||seat!==C.to) return false;
       if(a.t==='accept'){ BM.acceptF(S,t); return true; }
       if(a.t==='challenge'){ BM.doChallenge(S,t); return true; }
@@ -125,10 +125,10 @@ const BM={
       if(!S.opt.multi||seat!==S.cur||!BM.isNum(c)||S.pen>0||S.drew!=null||(S.opt.seven&&(c[1]==='7'||c[1]==='0'))) return false;
       const seen=new Set([i]); for(const j0 of a.more){ const j=j0|0; if(!(j>=0&&j<h.length)||seen.has(j)||h[j][1]!==c[1]||BM.isWild(h[j])) return false; seen.add(j); more.push(j); }
       if(more.length>7) return false; col=h[more[more.length-1]][0]; }
-    /* đánh lá cuối cùng mà chưa hô Còn 1: không được thắng, phải rút đủ 7 lá và mất lượt */
+    /* đánh lá cuối cùng mà chưa hô Uno: không được thắng, phải rút đủ 7 lá và mất lượt */
     if(h.length===1+more.length&&!S.said[seat]&&!a.uno){
       const k=Math.max(0,7-h.length); BM.draw(S,seat,k); S.said[seat]=false; S.catch=null;
-      BM.ev(S,'forget',{seat,cnt:k}); BM.say(S,seat,'quên hô Còn 1 trước khi đánh lá cuối — phải rút đủ '+h.length+' lá!');
+      BM.ev(S,'forget',{seat,cnt:k}); BM.say(S,seat,'quên hô Uno trước khi đánh lá cuối — phải rút đủ '+h.length+' lá!');
       BM.advance(S,seat,1,t); return true; }
     const prevColor=S.color, first=S.pen===0;
     let played=[c];
@@ -138,7 +138,7 @@ const BM={
     BM.ev(S,'play',{seat,card:played[played.length-1],color:col,multi:played.length});
     BM.say(S,seat,played.length>1?'đánh '+played.length+' lá '+c[1]+' cùng lúc → màu '+BM_CN[col].toLowerCase()+'.':'đánh '+BM.name(c)+(c[0]==='k'?' → '+BM_CN[col].toLowerCase():'')+'.');
     if(S.catch&&S.catch.seat!==seat) S.catch=null;
-    /* hô Còn 1 */
+    /* hô Uno */
     if(h.length===1){ if(S.said[seat]||a.uno){ S.said[seat]=true; if(a.uno) BM.ev(S,'uno',{seat}); } }
     /* hết bài: thắng ván */
     if(h.length===0){ return BM.win(S,seat,c,t); }
@@ -190,7 +190,7 @@ const BM={
   botAction(S,seat,t){
     if(S.phase==='over') return null;
     const lvl=S.seats[seat].lvl||'med', rnd=Math.random, h=S.hand[seat];
-    /* bắt người quên hô Còn 1 */
+    /* bắt người quên hô Uno */
     if(S.catch&&S.catch.seat!==seat){
       const C=S.catch; if(!C.dec[seat]&&t-C.born>800+rnd()*1200){ C.dec[seat]=1; const p=lvl==='hard'?.9:lvl==='med'?.55:.2; if(rnd()<p) return {t:'catch'}; } }
     const acting=S.phase==='challenge'?S.ch.to:S.phase==='swap'?S.sw.by:S.cur; if(acting!==seat) return null;
