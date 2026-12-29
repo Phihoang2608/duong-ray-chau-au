@@ -353,6 +353,21 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-width:579px){#miniPhe .rtQuests{grid-template-columns:1fr}}
 @media(max-height:480px){#miniPhe header{margin-bottom:3px}#miniPhe section{margin:3px 0}#miniPhe section .rtItem{padding:1px 3px}#miniPhe .rtQuests button{gap:3px;padding:5px}#miniPhe .rtName{min-height:24px}#miniPhe .rtQuests em{padding:3px}}
 
+/* Cùng bảng màu với lá bài trên tay. Màu loài độc lập với trạng thái hành động. */
+#miniPhe [data-suit=fox]{--face:linear-gradient(155deg,#f07a4c 0%,#cf4430 46%,#8f1f2b 100%);--edge:#b43628;--wash:#ffdfd6}
+#miniPhe [data-suit=rabbit]{--face:linear-gradient(155deg,#e9b92c 0%,#c08d0c 46%,#855a08 100%);--edge:#ab7704;--wash:#fff0b2}
+#miniPhe [data-suit=mouse]{--face:linear-gradient(155deg,#f9a748 0%,#db7421 46%,#9d4413 100%);--edge:#c25a12;--wash:#ffdbb0}
+#miniPhe [data-suit=bird]{--edge:#168276;--wash:#d4f5ef}
+#miniPhe [data-supp][data-suit]{border-left:5px solid var(--edge);background:linear-gradient(100deg,var(--wash),#fffdf4)}
+#miniPhe .rtQuests button[data-suit]{--pad:8px;padding:var(--pad);border:1px solid var(--edge);background:linear-gradient(var(--wash),#fffaf0);box-shadow:0 2px 0 var(--edge);overflow:hidden}
+#miniPhe .rtQuests button[data-suit]:enabled:hover{box-shadow:0 0 0 2px var(--leaf)}
+#miniPhe .rtName{box-sizing:border-box;flex:0 0 calc(100% + 2 * var(--pad));margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;padding:5px var(--pad);color:white;background:linear-gradient(#32130435,#32130435),var(--face);border-bottom:1px solid var(--edge);text-shadow:0 1px 2px #471d0b80}
+#miniPhe .rtName span{margin-left:auto;font-size:12px;font-weight:700}
+#miniPhe .rtName img{background:#fff8dd;border-radius:50%}
+#miniPhe .rtQuests strong{width:100%;font-size:15px}
+#miniPhe .rtQuests small b{font-size:14px;color:#492808}
+@media(max-height:480px){#miniPhe .rtQuests button[data-suit]{--pad:5px}#miniPhe .rtName{padding-block:3px}#miniPhe .rtQuests strong{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -3711,10 +3726,10 @@ miniPhe.id='miniPhe';miniPhe.setAttribute('aria-labelledby','miniTitle');documen
 function xemNho(f){
   if(!S || S.over || !S.order.includes(f) || (f==='wood' && !laMinh(f))) return;
   const active=f==='vag' && myTurn() && S.turn===f && S.phase==='day';
-  const btn=(k,t,why)=>'<button type="button" data-use="'+k+'" '+(why?'disabled':'')+'>'+t+(why?'<small>'+why+'</small>':'')+'</button>';
+  const btn=(k,t,why,suit='')=>'<button type="button" data-suit="'+suit+'" data-use="'+k+'" '+(why?'disabled':'')+'>'+t+(why?'<small>'+why+'</small>':'')+'</button>';
   let h='<header><img alt="" src="'+IMG.av[f]+'"><strong id="miniTitle">'+(f==='wood'?'Lá ủng hộ · '+suppTotal()+(totalB(f)?'':' / 5'):'Nhiệm vụ & dụng cụ')+'</strong><button type="button" data-close aria-label="Đóng">×</button></header>';
   if(f==='wood'){
-    h+=S.suppC.map((c,i)=>'<button type="button" data-supp="'+i+'">'+sI(csuit(c))+'<b>'+tenBai(c)+'</b><small>'+SUITVN[csuit(c)]+'</small></button>').join('') || '<p>Chưa có lá ủng hộ.</p>';
+    h+=S.suppC.map((c,i)=>'<button type="button" data-suit="'+csuit(c)+'" data-supp="'+i+'">'+sI(csuit(c))+'<b>'+tenBai(c)+'</b><small>'+SUITVN[csuit(c)]+'</small></button>').join('') || '<p>Chưa có lá ủng hộ.</p>';
   }else{
     h+='<section>'+S.vag.items.map(it=>'<span class="rtItem" data-st="'+it.st+'">'+itI(it.k)+ITEMS[it.k].n+' · '+TTM[it.st]+'</span>').join('')+'</section>';
     const why=!active ? 'Chờ Ban ngày của Lãng khách' : '';
@@ -3723,7 +3738,7 @@ function xemNho(f){
     h+='<div class="rtQuests">'+(S.vag.qf.map((q,i)=>{
       const items=doNhiemVu(q).map(({k,st})=>'<span class="rtItem" data-st="'+st+'">'+itI(k)+ITEMS[k].n+(st==='r'?'':' · '+(TTM[st]||'thiếu'))+'</span>').join('');
       const reason=why || (!dungKhu(q)?'Đến khu '+SUITVN[q.s]:!questReady(q)?'Cần đủ đồ sẵn sàng':'');
-      return btn('quest:'+i,'<span class="rtName">'+sI(q.s)+'<b>'+q.n+'</b></span>'+items+(reason?'':'<em>Thực hiện</em>')+'<small>'+(S.dom.vag?'Rút 2 lá':(S.vag.qd[q.s]+1)+' điểm hoặc rút 2 lá')+'</small>',reason);
+      return btn('quest:'+i,'<span class="rtName">'+sI(q.s)+'<b>'+SUITVN[q.s]+'</b><span>Đã xong '+S.vag.qd[q.s]+'</span></span><strong>'+q.n+'</strong>'+items+(reason?'':'<em>Thực hiện</em>')+'<small>'+(S.dom.vag?'Rút 2 lá':'<b>+'+(S.vag.qd[q.s]+1)+' điểm</b> hoặc rút 2 lá')+'</small>',reason,q.s);
     }).join('') || '<p>Đã hết nhiệm vụ.</p>')+'</div>';
   }
   miniPhe.dataset.f=f; miniPhe.gid=S.gid; datHTML(miniPhe,h);
