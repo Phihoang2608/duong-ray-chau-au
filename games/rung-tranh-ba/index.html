@@ -4499,7 +4499,7 @@ function dockUpd(){
   else if (S.mode === 'move') hint = f === 'vag' && ph === 'morning' ? 'Trượt tới đâu?' : 'Đi tới đâu?';
   else if (ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo trước' : 'Bấm Bắt đầu';
   else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? (sltoMo() && demTu1() ? 'Kéo 1 hay 2 lá' : 'Thêm 1 hoặc 2 lá') : 'Bấm Xác nhận';
-  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Kéo bài vào Ủng hộ';
+  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Thả lá ủng hộ';
   else if (S.cur) hint = `${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
   else if (f === 'bird' && slHet()) hint = 'Xong Sắc lệnh';
   else if (f === 'vag' && S.vag.at < 0 && (ph !== 'morning' || S.vag.stay)) hint = ph === 'morning' ? 'Đã vào rừng' : !raRungWhy() ? 'Đi ra hoặc nghỉ' : vDamaged().length ? 'Tối nghỉ, sửa hết đồ' : 'Nghỉ trong rừng';
@@ -4744,7 +4744,8 @@ function showNha(o){
 /* chọn khoảng trống bằng chuột/cảm ứng */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
-renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; camFocus = null; });
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (!e.isPrimary) camFocus = null; });
+renderer.domElement.addEventListener('pointermove', e => { if (camFocus && down && e.buttons && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) camFocus = null; });      // chỉ kéo bàn mới dừng máy quay; chạm một cái thì máy quay vẫn về đúng chỗ, bàn không bị khuất dưới bảng
 controls.addEventListener('start', () => hideNha());
 renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null;
