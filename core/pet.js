@@ -105,6 +105,8 @@
     if (e) { congNgay(b, on ? 'o' : 'm', e); if (!daChon()) cong(s, 'ci', e); /* chưa chọn Pet: để dành, không mất */ else { if (th) cong(s, 'co', th); cong(o(s, 'x'), sp, e + th); } }
     if (daChon()) daCham(); luu(); if (!daChon()) { setTimeout(() => toast('Chọn một Pet ở trang chủ để nhận ' + e + ' EXP vừa rồi.'), 3600); return 0; } const c1 = cap(sp), T = tenPet(sp), kq = c1 > c0 ? 'lencap' : v.win ? 'mung' : 'buon'; hv(kq, 5000); ls.set('pbg-pet-kq', Date.now() + '|' + kq);
     setTimeout(() => toast(!e ? T + ' đã đủ EXP ' + (on ? '' : 'với máy ') + 'hôm nay.' : duocTien(sp) && c1 > c0 ? T + ' đủ cấp tiến hóa rồi! Mở Pet để tiến hóa.' : c1 > c0 ? T + ' lên cấp ' + c1 + '!' : T + ' +' + (e + th) + ' EXP'), 3600);
+    /* Pet phản ứng ngay cho ra con vật sống: thắng thì nhảy mừng, thua thì ỉu một lúc rồi thôi. */
+    try { const H = window.PETHINH; if (H && CHO) { if (v.win) { H.thuc && H.thuc(); H.vui && H.vui(); hv('vui', 3200); } else { H.buon && H.buon(); hv('doi', 2600); } } } catch (e) { }
     return e + th;
   }
 
@@ -156,6 +158,46 @@
   }
   function hinhLai() { if (CHO && CHO.el.isConnected) hinhVao(CHO); }
   /* k: tên biểu cảm trong core/pet-hinh.js (BC). Chế độ nhẹ vẫn đổi mắt, chỉ không nhảy */
+  /* Đến lượt người chơi: Pet tỉnh dậy, nghiêng đầu ngó sang. Bám vào tiếng báo lượt sẵn có của core/audio.js
+     nên không phải sửa từng game, và tôn trọng cài đặt tắt tiếng (vẫn phản ứng hình, chỉ không kêu). */
+  /* Ảnh khoe Pet: nền ấm, Pet to giữa khung, tên, cấp, loài và địa chỉ web. Tải thẳng về máy. */
+  async function anhKhoe() {
+    const H = window.PETHINH; if (!H || !H.chup) return toast('Mở Pet lên rồi chụp nhé.');
+    toast('Đang chụp…');
+    const k = await H.chup(); if (!k) return toast('Chưa chụp được, thử lại sau một giây nhé.');
+    const sp = chon(), W = 1080, Hc = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hc; const x = c.getContext('2d');
+    const nen = x.createLinearGradient(0, 0, 0, Hc); nen.addColorStop(0, '#2d1430'); nen.addColorStop(.55, '#4a1d33'); nen.addColorStop(1, '#2a1026');
+    x.fillStyle = nen; x.fillRect(0, 0, W, Hc);
+    const r = x.createRadialGradient(W / 2, Hc * .46, 40, W / 2, Hc * .46, W * .62);
+    r.addColorStop(0, 'rgba(255,214,140,.30)'); r.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = r; x.fillRect(0, 0, W, Hc);
+    /* cắt bớt viền trong suốt quanh Pet để nó to và nằm giữa khung, không bị lọt thỏm */
+    let sx = 0, sy = 0, sw = k.width, sh = k.height;
+    try { const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data;
+      let x0 = k.width, y0 = k.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < k.height; y++) for (let i = y * k.width * 4 + 3, xx = 0; xx < k.width; xx++, i += 4)
+        if (d[i] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 > x0 && y1 > y0) { const m = Math.round(Math.max(x1 - x0, y1 - y0) * .06);
+        sx = Math.max(0, x0 - m); sy = Math.max(0, y0 - m);
+        sw = Math.min(k.width - sx, x1 - x0 + 1 + m * 2); sh = Math.min(k.height - sy, y1 - y0 + 1 + m * 2); }
+    } catch (e) { }
+    const vua = Math.min(W * .80 / sw, Hc * .60 / sh), pw = sw * vua, ph = sh * vua;
+    x.drawImage(k, sx, sy, sw, sh, (W - pw) / 2, Hc * .44 - ph / 2, pw, ph);
+    x.textAlign = 'center'; x.fillStyle = '#ffe9bd';
+    x.font = '700 76px "Times New Roman",Times,serif'; x.fillText(tenPet(sp), W / 2, Hc * .80);
+    x.fillStyle = '#e4c7a8'; x.font = '40px "Times New Roman",Times,serif';
+    x.fillText(LOAI[sp].n + ' · Cấp ' + cap(sp), W / 2, Hc * .855);
+    x.fillStyle = 'rgba(255,233,189,.72)'; x.font = '34px "Times New Roman",Times,serif';
+    x.fillText('1vanbgvn.com', W / 2, Hc * .945);
+    const ten = 'pet-' + tenPet(sp).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.png';
+    c.toBlob(bl => { if (!bl) return toast('Chưa chụp được.'); const u = URL.createObjectURL(bl), a = document.createElement('a');
+      a.href = u; a.download = ten || 'pet.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast('Đã lưu ảnh ' + tenPet(sp) + ' về máy.'); }, 'image/png');
+  }
+
+  function luotToi() { const H = window.PETHINH; if (!H || !CHO || !san() || !daChon()) return; try { H.thuc && H.thuc(); hv('nghieng', 1800); } catch (e) { } }
+  (function () { const g = () => { if (typeof SFX === 'undefined' || SFX.__pet) return !!(typeof SFX !== 'undefined'); SFX.__pet = 1; const c = SFX.myTurn; if (typeof c === 'function') SFX.myTurn = function () { try { luotToi(); } catch (e) { } return c.apply(this, arguments); }; return true; };
+    if (!g()) { let n = 0; const t = setInterval(() => { if (g() || ++n > 40) clearInterval(t); }, 300); } })();
+
   function hv(k, ms) { const H = window.PETHINH; if (H && CHO && H.bieuCam) H.bieuCam(k, ms); }
   /* vẻ mặt giữ lâu theo cách chăm: vắng 3 ngày thì dỗi, hôm nay chưa ăn thì đói, khuya thì buồn ngủ */
   const vangNgay = () => { const g = san() && S().gp; return g ? Math.round((Date.parse(homNay()) - Date.parse(g)) / 864e5) : 0; };
@@ -286,8 +328,9 @@
         <div class="pet-h">Đổi Pet</div>${duocDoi() ? '<button type="button" class="pet-b p2" data-doi="1" style="width:100%">Đổi sang Pet khác</button>' : `<p class="pet-sub">${esc(tenPet(sp))} lên cấp ${D.CAP_DOI} thì đổi được con khác, còn ${D.CAP_DOI - cap(sp)} cấp nữa.</p>`}
         <div class="pet-h">Tên riêng (tối đa 14 chữ cái)</div><div style="display:flex;gap:8px"><input class="pet-in" maxlength="14" value="${esc(tenPet(sp))}" aria-label="Tên Pet"><button type="button" class="pet-b" data-tn="1" style="height:44px">Lưu</button></div>
         <div class="pet-h">Cách có EXP</div><p class="pet-sub">Thắng người thật ${EXP.thangNguoi}, thắng máy ${EXP.thangMay}, chơi xong ${EXP.choiXong}. Với máy, mỗi ngày tối đa ${EXP.tranMayNgay} (hôm nay ${demNgay(S().bd, 'm')}).</p>
+        <div class="pet-h">Khoe Pet</div><button type="button" class="pet-b p2" data-anh="1" style="width:100%">Chụp ảnh ${esc(tenPet(sp))}</button><p class="pet-sub">Lưu một tấm ảnh Pet về máy để đăng lên mạng.</p>
         <div class="pet-ch"><button type="button" class="pet-b p2" data-nhe="1" aria-pressed="${NHE()}">Chế độ nhẹ: ${NHE() ? 'bật' : 'tắt'}</button><button type="button" class="pet-b p2" data-an="1">${an() ? 'Hiện Pet' : 'Ẩn Pet'}</button></div>`;
-      bam(b, 'cp', k => { const t = nhanCap(k); if (t) toast(t); veBang(); }); bam(b, 'ti', tien); bam(b, 'doi', () => { tab = 'chon'; veBang(true); }); bam(b, 'nhe', () => { ls.set('pbg-pet-nhe', NHE() ? '0' : '1'); hinhLai(); veBang(); }); bam(b, 'an', () => anHien(!an()));
+      bam(b, 'cp', k => { const t = nhanCap(k); if (t) toast(t); veBang(); }); bam(b, 'ti', tien); bam(b, 'doi', () => { tab = 'chon'; veBang(true); }); bam(b, 'anh', () => { anhKhoe(); }); bam(b, 'nhe', () => { ls.set('pbg-pet-nhe', NHE() ? '0' : '1'); hinhLai(); veBang(); }); bam(b, 'an', () => anHien(!an()));
 const luuTen = () => { datTen(sp, b.querySelector('.pet-in').value); b.querySelector('.pet-in').blur(); veBang(); toast('Từ giờ mình tên là ' + tenPet(sp) + '!'); }; bam(b, 'tn', luuTen); b.querySelector('.pet-in').onkeydown = e => { if (e.key === 'Enter') luuTen(); }; }
   };
   let dangT = false;
