@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+KQ luot luot-cu [["bird",{"chim":{"vb":[],"nx":"khóa Xác nhận","hint":"Chim Kéo 1 hay 2 lá"},"meo":{"vb":["Sắc Lệnh"],"nx":"khóa Xác nhận","hint":"Chim đang đi"}}],["cat",{"chim":{"vb":["Xây","Tuyển","Đi"],"nx":"bấm được Kết thúc pha","hint":"Mèo đang đi"},"meo":{"vb":["Xây","Tuyển","Đi"],"nx":"bấm được Kết thúc pha","hint":"Mèo"}}]] LOI [[],[]]
+  ✓  1 e2e/l2-tam.spec.mjs:117:30 › luot (1.0m)
+
+  1 passed (1.1m)
