@@ -111,3 +111,50 @@ test('T4 cùng một tài khoản xem ván mình đang làm chủ ở máy khác
   expect(await dg(A.p)).toMatchObject({ MODE: 'host', ME: d0.ME, ingame: true, roiRa: false });
   expect(A.p.loi).toEqual([]); expect(B.p.loi).toEqual([]);
 });
+
+test('T5 phòng riêng tư: vẫn hiện ở trang chủ nhưng không lộ mã, không Xem, không Vào, không thế chỗ; có mã thì vào được', async ({ browser }, info) => {
+  test.skip(!/android|may-tinh/.test(info.project.name), 'đủ trên một máy'); test.setTimeout(240000);
+  const tk = await C.taoTK('Chu Rieng'), A = await may(browser, info), MA = maMoi();
+  await C.dangNhap(A.p, tk, '/games/da-quy/'); await A.p.goto('/index.html'); await A.p.goto('/games/da-quy/#mk-' + MA);
+  await expect(A.p.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+  await expect(A.p.locator('#l-rieng')).toContainText('Phòng riêng tư: Tắt'); await cham(A.p, '#l-rieng'); await expect(A.p.locator('#l-rieng')).toContainText('Phòng riêng tư: Bật');
+  for (let i = 0; i < 2; i++) { await cham(A.p, A.p.locator('[data-wr="add"]').first()); await ngu(500); }
+  await ngu(800); await anh(A.p, info, '12-phong-cho-rieng-tu');
+  const B = await may(browser, info), tkB = await C.taoTK('Nguoi La'); await C.dangNhap(B.p, tkB, '/index.html'); await cham(B.p, '.pg-tab[data-tabk="rooms"]');
+  const dong = B.p.locator('#roomList .room-item', { hasText: 'Chu Rieng' });
+  await expect(dong).toContainText('Riêng tư', { timeout: 30000 }); await expect(dong).toContainText('Cần mã phòng'); await expect(dong).not.toContainText(MA); await expect(dong.locator('a')).toHaveCount(0);
+  await cham(A.p, '#l-start'); await expect(A.p.locator('body.ingame')).toHaveCount(1, { timeout: 25000 });
+  await expect(dong).toContainText('Đang chơi', { timeout: 30000 }); await expect(dong.locator('a')).toHaveCount(0); await expect(dong).not.toContainText(MA);
+  await B.p.locator('#khoRoomsPanel').evaluate(e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 70)); await ngu(600); await anh(B.p, info, '13-trang-chu-phong-rieng-tu');
+  /* gõ thẳng đường xem: không xem được */
+  await B.p.goto('/games/da-quy/#s-' + MA); await expect(B.p.locator('#tb-box')).toContainText('Không thấy ván này', { timeout: 40000 });
+  /* có mã thì vào được, nhưng không có nút Thế chỗ; máy chủ phòng cũng không cấp ghế dù có người xin */
+  await B.p.goto('/index.html'); await B.p.goto('/games/da-quy/#p-' + MA); const j = B.p.locator('#j-go'); await j.waitFor({ timeout: 25000 }); await cham(B.p, j);
+  await expect(B.p.locator('body.ingame')).toHaveCount(1, { timeout: 25000 }); await ngu(4000); await expect(B.p.locator('#tb-sit')).toHaveCount(0); expect((await dg(B.p)).ME).toBe(-1);
+  await anh(B.p, info, '14-vao-bang-ma-khong-the-cho');
+  expect(await dg(A.p)).toMatchObject({ MODE: 'host', ingame: true, roiRa: false });
+  expect(A.p.loi).toEqual([]); expect(B.p.loi).toEqual([]);
+});
+
+/* Phi 29/12: "hay hiện dòng chủ phòng mất kết nối" dù mọi người vẫn chơi bình thường. Tái hiện: người chơi suy nghĩ lâu, đồng hồ điện thoại lệch vài giây */
+test('T6 người chơi suy nghĩ lâu, đồng hồ máy lệch 8 giây: không báo chủ phòng mất kết nối, không tự chuyển chủ phòng', async ({ browser }, info) => {
+  test.skip(!/android|may-tinh/.test(info.project.name), 'đủ trên một máy'); test.setTimeout(240000);
+  const tk = await C.taoTK('Chu Phong'), tkB = await C.taoTK('Khach Lech Gio'), A = await may(browser, info), MA = maMoi();
+  const B = await may(browser, info); await B.ctx.addInitScript(() => { const o = Date.now.bind(Date); Date.now = () => o() + 8000; });
+  await C.dangNhap(A.p, tk, '/games/da-quy/'); await A.p.goto('/index.html'); await A.p.goto('/games/da-quy/#mk-' + MA);
+  await expect(A.p.locator('.tb-lobby')).toBeVisible({ timeout: 25000 });
+  await B.p.goto('/games/da-quy/#p-' + MA); await C.dienDangNhap(B.p, tkB); await C.daVao(B.p, tkB.uid); await ngu(1200); await cham(B.p, '#j-go');
+  await expect(B.p.locator('body')).toContainText(MA, { timeout: 25000 });
+  await cham(A.p, A.p.locator('[data-wr="add"]').first()); await ngu(800); await cham(A.p, '#l-start');
+  await expect(A.p.locator('body.ingame')).toHaveCount(1, { timeout: 25000 }); await expect(B.p.locator('body.ingame')).toHaveCount(1, { timeout: 25000 });
+  const co = { A: 0, B: 0 }, chuyen = [], t0 = Date.now(); const kichThuoc = await A.p.evaluate(() => JSON.stringify(__S).length); console.log('cỡ ván gửi đi mỗi lần (ký tự):', kichThuoc);
+  while (Date.now() - t0 < 55000) {   /* không ai bấm gì: hai người thật đều đang "suy nghĩ" */
+    for (const [k, p] of [['A', A.p], ['B', B.p]]) if (await p.locator('#tb-stall').count()) co[k]++;
+    const a = await dg(A.p), b = await dg(B.p); if (a.MODE !== 'host' || b.MODE !== 'client') chuyen.push([Math.round((Date.now() - t0) / 1000), a.MODE, b.MODE]);
+    await ngu(1000);
+  }
+  console.log('số giây thấy dòng mất kết nối:', JSON.stringify(co), 'lần chủ phòng bị đổi:', JSON.stringify(chuyen.slice(0, 5)));
+  await anh(B.p, info, '15-nghi-lau-khong-bao-mat-ket-noi');
+  expect(co).toEqual({ A: 0, B: 0 }); expect(chuyen).toEqual([]);
+  expect(A.p.loi).toEqual([]); expect(B.p.loi).toEqual([]);
+});
