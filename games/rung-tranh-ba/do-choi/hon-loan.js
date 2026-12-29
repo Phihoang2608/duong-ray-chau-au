@@ -1,6 +1,6 @@
 /* CẢNH HỖN LOẠN CỦA CHIM (hình của Phi, 28/12/2026): ngai nứt đôi, vương miện văng lên rồi rơi trúng mũ và nằm lại trong tổ, vua chim gào rồi rũ xuống.
    Mọi thứ là hàm của thời gian t (giây) nên xem ở khung nào cũng giống nhau. Tọa độ theo hình gốc 1254 x 1254. Mảnh cắt bằng tools/rung-tranh-ba/hon-loan */
-export const DAI = 4.7, MIEN = [1.56, 2.3, 2.66], ANH = 'img/hon-loan-manh.webp?v=1';
+export const DAI = 4.7, MIEN = [1.56, 2.3, 2.66], ANH = 'img/hon-loan-manh.webp?v=1', ANHVM = 'img/vuong-mien-chim.webp?v=1';
 /* tên: [x, y, rộng, cao trong tấm ghép, x, y, rộng, cao trong hình gốc] */
 export const M = {"bird":[0,0,552,585,225,300,766,813],"throneL":[554,0,220,546,293,34,305,759],"throneR":[776,0,210,546,671,34,292,759],"wingR":[0,587,278,298,773,349,386,414],"wingL":[280,587,276,297,94,350,384,413],"flagL":[558,587,238,271,22,153,330,376],"flagR":[798,587,235,271,907,151,326,377],"nestR":[0,887,338,207,604,850,470,288],"capeR":[340,887,329,206,775,688,457,286],"capeL":[671,887,326,203,32,688,453,282],"nestL":[0,1096,330,203,184,856,459,282],"crown":[332,1096,200,180,512,15,278,250],"scrollL":[988,0,179,156,138,778,249,216],"scrollR":[534,1096,185,156,848,783,257,216],"ribbon":[0,1301,667,141,161,1045,927,196],"long3":[1035,587,69,132,15,520,96,183],"long4":[1106,587,67,129,1145,524,93,179],"long2":[999,887,108,124,1026,88,150,172],"long5":[721,1096,91,124,35,1004,126,172],"long6":[814,1096,89,123,1092,1005,123,171],"long1":[905,1096,107,120,80,88,149,166],"gay1":[1109,887,47,60,105,938,65,83],"gay3":[1014,1096,64,54,1022,989,89,75],"gay2":[1080,1096,41,30,1103,942,57,42],"gay4":[1123,1096,40,17,169,1049,56,23]};
 export const PI = Math.PI, kep = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, doan = (t, a, b) => kep((t - a) / (b - a)), em = k => k * k * (3 - 2 * k), ra = k => 1 - (1 - k) ** 3, vao = k => k * k,
@@ -15,6 +15,12 @@ export function dai(c, im, n, so, f){
 }
 export function xoay(c, px, py, g, dx = 0, dy = 0, sx = 1, sy = 1){ c.translate(px + dx, py + dy); c.rotate(g); c.scale(sx, sy); c.translate(-px, -py); }
 export const boc = (c, h) => { c.save(); h(); c.restore(); };
+/* vương miện dựng 3D: 12 góc quay quanh trục đứng, mũ đối xứng 90 độ nên lặp lại liền mạch. (x, y) là điểm cao hơn mép dưới `tru` điểm ảnh: 34 là giữa đai mũ, 128 là giữa cả chiếc; rong là bề ngang của đai, quay tính bằng vòng */
+export const VM = {w: 300, h: 310, dai: 285, rong: 254};
+export function vuongMien(c, vm, x, y, rong, g = 0, quay = 0, sx = 1, sy = 1, tru = 34){
+  if (!vm || !(vm.naturalWidth || vm.width)) return; const z = rong / VM.rong, v = ((quay * 4) % 1 + 1) % 1 * 12, i = Math.floor(v) % 12, d = v - Math.floor(v);
+  boc(c, () => { c.translate(x, y); c.rotate(g); c.scale(z * sx, z * sy); const o = j => c.drawImage(vm, j % 4 * (VM.w + 3), Math.floor(j / 4) * (VM.h + 3), VM.w, VM.h, -VM.w / 2, -VM.dai + tru, VM.w, VM.h); o(i); if (d > .5) { c.globalAlpha *= (d - .5) * 2; o((i + 1) % 12); } });
+}
 /* mí mắt: phủ lông xanh lên nửa trên của mắt */
 const MAT = [[[521, 592], [530, 566], [549, 546], [572, 539], [602, 550], [619, 574], [613, 592], [590, 607], [551, 618], [527, 616]], [[673, 581], [696, 565], [720, 558], [745, 577], [757, 606], [758, 635], [738, 634], [699, 615], [680, 602]]];
 function miMat(c, k){
@@ -38,6 +44,8 @@ function mien(t){
   else { x = 626; y = 902; g = .2 + rung(t, d, 15, 5) * .09; }
   return [x, y, g];
 }
+/* bề ngang vương miện, và vòng tự quay: đang văng thì quay nhanh, nằm trong tổ thì đứng lại */
+export const RONG_MIEN = 262, QUAY_NAM = 1.3126; const quayMien = t => t < NUT ? 0 : t < MIEN[1] ? QUAY_NAM * ra((t - NUT) / (MIEN[1] - NUT)) : QUAY_NAM;
 /* mảnh vỡ vàng bắn ra từ vết nứt, mảnh gỗ văng khỏi tổ */
 const VO = Array.from({length: 16}, (_, i) => { const r = n => { const s = Math.sin(i * 91.7 + n * 47.3) * 9301; return s - Math.floor(s); }; return {x: 560 + r(1) * 170, y: 220 + r(2) * 190, vx: (r(3) - .5) * 1500, vy: -300 - r(4) * 620, q: (r(5) - .5) * 22, s: 9 + r(6) * 15, m: ['#ffd24a', '#f5a80f', '#ffefac'][i % 3], g: r(7) * 6}; });
 const GAY = [['gay1', -330, -260, -5], ['gay4', -300, -120, 6], ['gay3', 330, -280, 5], ['gay2', 380, -200, -6]];
@@ -81,8 +89,8 @@ export function ve(c, im, t, o = {}){
   /* trời sầm lại: phủ xanh đêm lên hình, không phủ dải tên */
   if (ru > 0) boc(c, () => { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; const g = c.createLinearGradient(0, 0, 0, 1100); g.addColorStop(0, `rgba(10,18,58,${.46 * ru})`); g.addColorStop(.6, `rgba(10,18,58,${.2 * ru})`); g.addColorStop(1, 'rgba(10,18,58,0)'); c.fillStyle = g; c.fillRect(-300, -300, 1854, 1450); });
   /* vương miện */
-  { const m = M.crown, [x, y, g] = mien(t), cx = m[4] + m[6] / 2, cy = m[5] + m[7] / 2, dat = doan(t, MIEN[1] - .3, MIEN[1]); if (dat > 0) boc(c, () => { c.globalAlpha *= .4 * dat; c.fillStyle = '#1a0c02'; c.beginPath(); c.ellipse(626, 1012, 124, 24, 0, 0, 7); c.fill(); }); const ep = Math.abs(rung(t, MIEN[1], 26, 9)) * .1;
-    boc(c, () => { c.translate(x, y); c.rotate(g); c.scale(1 + ep, 1 - ep); c.translate(-cx, -cy); manh(c, im, 'crown'); });
+  { const [x, y, g] = mien(t), dat = doan(t, MIEN[1] - .3, MIEN[1]); if (dat > 0) boc(c, () => { c.globalAlpha *= .4 * dat; c.fillStyle = '#1a0c02'; c.beginPath(); c.ellipse(626, 1012, 124, 24, 0, 0, 7); c.fill(); }); const ep = Math.abs(rung(t, MIEN[1], 26, 9)) * .1;
+    vuongMien(c, o.vm, x, y, RONG_MIEN, g, quayMien(t), 1 + ep, 1 - ep, 128);
     [MIEN[0], MIEN[1]].forEach((q, i) => { const k = (t - q) / .3; if (k > 0 && k < 1) boc(c, () => { c.translate(i ? 630 : 640, i ? 1000 : 412); c.strokeStyle = i ? '#ffdf7a' : '#fff'; c.lineWidth = 9 * (1 - k); c.lineCap = 'round'; for (let j = 0; j < 9; j++){ const a = PI + j * PI / 8, r = 120 + 80 * ra(k); c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r * .6); c.lineTo(Math.cos(a) * (r + 44 * (1 - k)), Math.sin(a) * (r + 44 * (1 - k)) * .6); c.stroke(); } }); }); }
   /* dải tên */
   boc(c, () => { xoay(c, 626, 1150, Math.sin(t * 2.2) * .006 + rung(t, 1.5, 22, 7) * .012, 0, rung(t, NUT, 26, 6) * 8); manh(c, im, 'ribbon');
