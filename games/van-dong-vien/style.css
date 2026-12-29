@@ -5,7 +5,7 @@ html body{font-family:"Times New Roman",Times,serif;font-size:15px;color:var(--v
 .tb-bg{display:none!important}
 .tb-top{background:linear-gradient(180deg,#1d5a7a,#123c56)!important;border-bottom:2px solid var(--vd-gold)!important;backdrop-filter:none!important;color:var(--vd-ink)!important}
 .tb-top .tbtn,.tb-chat .tbtn{color:#fff3d0!important;background:#1f6286!important;border:1px solid var(--vd-gold)!important;font-weight:normal}
-html body.vdg.ingame{background:linear-gradient(180deg,#1a5674,#123a52) fixed!important;overflow:hidden}
+html body.vdg.ingame{background:radial-gradient(120% 70% at 50% 0,#3a93bd 0,#1d5f82 45%,#123a55 100%) fixed!important;overflow:hidden}
 body.vdg.ingame .tb-wrap{padding:0!important;max-width:none!important}
 #vd{box-sizing:border-box;width:100%;overflow:hidden;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center}#vd.low{padding:4px;gap:4px}
 #vd *{box-sizing:border-box}#vd button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;appearance:none}#vd p,#vd h2,#vd h3{margin:0}#vd img{display:block;object-fit:contain}
@@ -18,21 +18,13 @@ body.vdg.ingame .tb-wrap{padding:0!important;max-width:none!important}
 #vd .b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vd .b img{width:30px;height:30px;flex:none;margin:-3px 0}
 #vd .b.pri{background:linear-gradient(180deg,#ffb84a,#ff8a1e);border-color:#ffdf9a;color:#2a1200;font-weight:bold;box-shadow:0 2px 0 #c25f08}
 #vd .b:active{transform:translateY(2px);box-shadow:none}#vd .b:disabled{opacity:.45;cursor:default}
-/* đường đua */
-.vd-bd{position:relative;flex:none;border-radius:22px;background:#4fae62}.vd-bd.wild{background:#4c3a8c}
-.vd-bd .o{position:absolute;border:2px solid #fff3d6;background:#e8845a;border-radius:9px;color:#fff}.vd-bd .o.ka{background:#dd7750}
-.wild .o{background:#c25a9e}.wild .o.ka{background:#b34f92}
-.vd-bd .o em{position:absolute;left:5px;top:2px;font-style:normal;font-size:12.5px;line-height:1.1;color:#fff}
-.vd-bd .o svg{position:absolute;right:3px;bottom:3px;width:26px;height:26px}.vd-bd .o>b{position:absolute;right:4px;bottom:3px;font-size:17px;line-height:1;padding:3px 6px;border-radius:8px;background:#fff;color:#14703a}.vd-bd .o.lu>b{color:#b3202f}
-.wild .o.up{background:#2f9e68}.wild .o.lu{background:#c23a4a}.wild .o.ro{background:#6d7088}.wild .o.sa{background:#d99a1c}
-.vd-bd .o.st{background:#3a7fd0}.vd-bd .o.fi{background:conic-gradient(#fff 25%,#2b2348 0 50%,#fff 0 75%,#2b2348 0) 0 0/22px 22px}.vd-bd .o.fi em{left:0;right:0;top:auto;bottom:0;text-align:center;background:var(--vd-or);color:#2a1200;font-weight:bold;font-size:14px;padding:2px}
-#vd.low .vd-bd .o svg{width:20px;height:20px}#vd.low .vd-bd .o>b{font-size:14px;padding:2px 4px}#vd.doc .vd-bd .o svg{top:50%;bottom:auto;margin-top:-11px;width:22px;height:22px}#vd.doc .vd-bd .o>b{top:50%;bottom:auto;margin-top:-10px;font-size:14px;padding:3px 5px}
-#vd.doc .vd-bd .o.st em,#vd.low .vd-bd .o.st em{font-size:11.5px}
+/* đường đua: cả dải đường là một hình SVG do ui.js vẽ, nét ở mọi cỡ màn hình */
+.vd-bd{position:relative;flex:none}.vd-bd .dg{position:absolute;inset:0;display:block}
 .vd-tk{position:absolute;inset:0;pointer-events:none}
 .vd-tk .t{position:absolute;left:0;top:0;width:var(--tk);height:var(--tk);transition:transform .16s linear;will-change:transform}
 .vd-tk .t.wp{transition:transform .42s ease-in-out}
-.vd-tk .t::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:24%;border-radius:50%;background:var(--c);border:2px solid #fff}
-.vd-tk .t.cur::before{border-color:var(--vd-gold);box-shadow:0 0 0 3px var(--vd-gold)}
+.vd-tk .t::before{content:"";position:absolute;left:14%;right:14%;bottom:0;height:23%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#fff8,transparent 60%),var(--c);border:2px solid #fff;box-shadow:0 3px 5px rgba(20,8,40,.5)}
+.vd-tk .t.cur::before{border-color:var(--vd-gold);box-shadow:0 0 0 3px var(--vd-gold),0 0 14px 5px rgba(255,214,80,.85)}
 .vd-tk .im{position:absolute;inset:0 0 7% 0}.vd-tk .im img{width:100%;height:100%;transform-origin:50% 90%}
 .vd-tk .t.trip img{transform:rotate(82deg) translate(8%,14%)}.vd-tk .t.out{opacity:0}
 /* giữa sân */
@@ -100,3 +92,17 @@ body.vdg.ingame .tb-wrap{padding:0!important;max-width:none!important}
 /* hình đại diện nhỏ web tự gắn trước tên người chơi máy */
 #vd b img,#vd small img,#vd .pn img{display:inline-block!important;width:18px!important;height:18px!important;vertical-align:-4px;border-radius:50%}
 #vd .gon .c.da b{white-space:nowrap}
+/* lớp bóng bẩy: thẻ kem nổi, ảnh nhân vật trên nền màu của người chơi */
+.vd-ls .r{background:linear-gradient(180deg,#fffdf5,#fbeecb);box-shadow:0 3px 0 rgba(40,20,60,.28)}.vd-ls .r>img{border-radius:10px;background:radial-gradient(circle at 50% 30%,#fff,transparent 75%),var(--c)}
+.vd-ls .r.cur{background:linear-gradient(180deg,#fff3b8,#ffd766)}
+.vd-an{background:linear-gradient(180deg,#fff,#f1ecff);box-shadow:0 3px 0 rgba(40,20,60,.28)}
+.vd-dk,.vd-ch .dk{background:linear-gradient(180deg,#fffdf5,#fbeecb);border-color:#ffd97a;box-shadow:0 4px 0 rgba(20,10,40,.3)}
+#vd .c{background:linear-gradient(180deg,#ffffff,#fdeec6);border-color:#ffdf94;box-shadow:0 4px 0 rgba(20,10,40,.28)}#vd .c.on{background:linear-gradient(180deg,#fff3b8,#ffd766)}
+#vd .b.pri{border-radius:16px;font-size:17px;background:linear-gradient(180deg,#ffd070 0,#ff9a2c 48%,#ff7f10 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 4px 0 #b9540a}
+.xx{background:linear-gradient(145deg,#fff 30%,#dcd3f0);box-shadow:inset -3px -4px 6px rgba(90,70,150,.22),inset 3px 3px 4px #fff,0 4px 0 #9488b8}
+#vd.doc .vd-dk .dd{width:78px}#vd.doc .vd-dk .xx{width:70px;height:70px;padding:9px}#vd.doc .bs.n1,#vd.doc .bs.n2{grid-auto-rows:minmax(0,58px)}
+#vd.doc .vd-md{gap:3px}#vd.doc .vd-an{height:32px}#vd.doc .vd-an img{width:28px;height:28px}#vd.doc .n5 .vd-ls,#vd.doc .n6 .vd-ls{gap:4px}#vd.doc .n5 .vd-ls .r,#vd.doc .n6 .vd-ls .r{padding:0 5px;line-height:1.05}#vd.doc .n5 .vd-ls .nn b,#vd.doc .n6 .vd-ls .nn b{font-size:14px;line-height:1.08}#vd.doc .n5 .vd-ls small,#vd.doc .n6 .vd-ls small{font-size:12px;line-height:1.05}#vd.doc .n5 .vd-ls .s,#vd.doc .n6 .vd-ls .s{font-size:12.5px;line-height:1.12;max-height:none}#vd.doc .n6 .vd-ls .r>img,#vd.doc .n5 .vd-ls .r>img{height:min(92%,38px)}
+#vd.land .bs.n1{grid-template-columns:minmax(0,420px)}
+.vd-tk{isolation:isolate}
+#vd.doc .vd-ls .tt{top:auto;bottom:0;right:auto;left:1px;font-size:12px}#vd.doc .vd-ls .tt:not(:empty){padding:0 5px}
+#vd.be .n5 .vd-ls small,#vd.be .n6 .vd-ls small{display:none}

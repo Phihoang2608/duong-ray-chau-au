@@ -108,7 +108,11 @@ const IM={};
 
 // ---------- trang thai chuyen dong ----------
 let W=1,H=1,D=1,t0=performance.now(),last=t0,chop=2.5,nhinD=0,nhin=0,ch={x:0,y:0},nhay=0,vui=0,th=null,co={v:1,vt:0},hat=[],set_=[],vong=[],rung=0,setKe=1.5;
-const goc=true;let truocV=0,demV=0,nhipV=0,ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
+const goc=true;
+/* Cử động tự nhiên: thở hai nhịp, dồn trọng tâm, thỉnh thoảng ngó nghiêng và vẩy đuôi.
+   nheNguoi: chế độ nhẹ do người chơi/máy đặt — khác với lúc tự hạ vì máy vẽ chậm (còn gỡ lại được). */
+let chupCho=null,chupHD=0,chupD=0,nheNguoi=false,tuHa=0,hoiKe=0,thoDai=0,thoKe=6,ngoKe=4,ngoT=0,ngoH=0,veKe=0,veT=0,dayT=0,nhipChop=0;
+let truocV=0,demV=0,nhipV=0,ngu=false,buon=0,yen=0,bang=false,cham=0,tinh=GIAM,vong1=0,chay=false;
 const fx=E.fx,f=fx.getContext('2d'),bo=E.bong,b=bo.getContext('2d');
 new ResizeObserver(()=>{const r=san.getBoundingClientRect();if(r.width<2)return;D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D}f.setTransform(D,0,0,D,0,0);b.setTransform(D,0,0,D,0,0);mo()}).observe(san);
 // san go: tam dia theo khung svg (slice, can day)
@@ -121,7 +125,13 @@ function ve(g,t,o){ // o: loe,mau,ti,dx,dy,sqx,sqy
  const s=tile(g)*(o.ti??1)*D, G=(k,v)=>gl.uniform1f(U[k],v);
  gl.uniform4f(U.K,...g.khung);gl.uniform2f(U.M,cv.width,cv.height);gl.uniform3f(U.V,(CX()+(o.dx||0))*D,(chanY()+(o.dy||0))*D,s);
  G('t',t);G('loai',ST.pet);G('chan',g.chan);G('cao',g.cao);G('giua',g.giua);G('rd',g.rd);G('dd',g.dd);gl.uniform2f(U.nk,...g.co_);gl.uniform2f(U.dau,...g.dau);gl.uniform2f(U.dr,...g.duoi);gl.uniform2f(U.hd,...g.hd);gl.uniform3f(U.bom,...g.bom);
- const gat=bc().gat&&!tinh?.055*Math.sin(t*10):0;G('nhin',nhin+gat+.012*Math.sin(t*1.1)+.03*vui*Math.sin(t*9));G('thoP',Math.sin(t*2.1));G('duoiP',(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1))));G('vay',1+vui*1.3);
+ const gat=bc().gat&&!tinh?.055*Math.sin(t*10):0;
+ /* nhịp thở trộn hai tần số cho khỏi đều tăm tắp, cộng thêm một hơi sâu khi thoDai>0 */
+ const tho=Math.sin(t*2.1)*(1+.85*thoDai)+.2*Math.sin(t*.37)+.1*Math.sin(t*1.33);
+ G('nhin',nhin+gat+ngoH+.012*Math.sin(t*1.1)+.008*Math.sin(t*.61)+.03*vui*Math.sin(t*9));
+ G('thoP',tho);
+ G('duoiP',(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1)))+.035*Math.sin(t*.83)+veT*.5*Math.sin(veT*9));
+ G('vay',1+vui*1.3);
  gl.uniform2f(U.sq,o.sx??1,o.sy??1);G('loe',o.loe||0);G('mo',1);G('sang',.35+.65*Math.sin(t*2.4)**2+vui*.5);gl.uniform3f(U.mau,...(o.mau||[1,1,1]));
  const duoi=(dr,hd,dd,p,nh)=>{gl.uniform2f(U.dr,...dr);gl.uniform2f(U.hd,...hd);G('dd',dd);G('duoiP',p);G('nhin',nh)}, dp=(.07+.17*vui)*Math.sin(t*(2.4+5*(vui>.1))), np=nhin+gat+.012*Math.sin(t*1.1)+.03*vui*Math.sin(t*9);
  const L=(m,lop,v)=>{const x=TX[g.k+'|'+m];if(!x)return;gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform4f(U.K,...KH(g,m));G('lop',lop);if(v)gl.uniform2f(U.vai,...v);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)};
@@ -143,16 +153,29 @@ function no(x,y,sl,v,mau,kieu){for(let i=0;i<sl;i++){const a=Math.random()*6.28,
 function khung(now){
  /* tiết kiệm pin: ẩn thì dừng hẳn; ngủ 6 hình/giây; đứng góc 25 hình/giây; máy yếu thì đứng yên */
  if(!chay)return; vong1=requestAnimationFrame(khung);
- if(truocV&&++demV>4){nhipV+=Math.min(500,now-truocV);if(demV===24){const tb=nhipV/20;demV=5;nhipV=0;if(tb>70&&!tinh&&!th){tinh=true;PETHINH.khiCham&&PETHINH.khiCham()}}}truocV=now;
+ if(truocV&&++demV>4){nhipV+=Math.min(500,now-truocV);if(demV===24){const tb=nhipV/20;demV=5;nhipV=0;if(tb>95&&!tinh&&!th){tinh=true;hoiLai();PETHINH.khiCham&&PETHINH.khiCham()}}}truocV=now;
  const dong=th||nhay>0||vui>0||hat.length||set_.length||vong.length||Math.abs(1-co.v)>.002;
- if(document.hidden||W<2||!TX[GD[S.gd].k+'|soi']){last=now;return} if(now-last<(tinh&&!dong?900:ngu&&!dong?160:bang||dong?14:38))return; const _t=performance.now();
+ if(document.hidden||W<2||!TX[GD[S.gd].k+'|soi']){last=now;return} if(now-last<(tinh&&!dong?900:ngu&&!dong?160:bang||dong?14:20))return; const _t=performance.now();
+ if(chupHD===1){ chupD=D; D=Math.min(4,Math.max(2,D*3)); for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D} f.setTransform(D,0,0,D,0,0); b.setTransform(D,0,0,D,0,0); chupHD=2; }
  const dt=Math.min((now-last)/1000,.17);last=now;const t=tinh?0:(now-t0)/1000,g=GD[S.gd];
  if(goc){buon=Math.max(0,buon-dt);yen+=dt;nhinD=bc().nhin??(ngu?.10:buon?.13:-.01);if(yen>45&&!bang)ngu=true}
  nhin+=(nhinD-nhin)*(1-Math.exp(-dt*6));vui=Math.max(0,vui-dt*.55);
  // lo xo co gian khi moi tien hoa
  co.vt+=((1-co.v)*170-co.vt*13)*dt;co.v+=co.vt*dt;
- chop-=dt;if(chop<-.13)chop=2+Math.random()*3.5;
+ chop-=dt;if(chop<-.13){ /* chớp mắt theo cụm như thú thật: thỉnh thoảng chớp liền hai cái */
+   chop=(nhipChop>0?(nhipChop--,.22+Math.random()*.12):(nhipChop=Math.random()<.3?1:0,1.7+Math.random()*3.6)); }
+ if(!tinh&&!ngu){
+   /* thở: thỉnh thoảng một hơi sâu, xen giữa những nhịp đều */
+   thoDai=Math.max(0,thoDai-dt*.5); if((thoKe-=dt)<0){thoKe=7+Math.random()*9;thoDai=1}
+   /* ngó nghiêng: vài giây lại liếc sang một bên rồi về, lò xo sẵn có làm mượt */
+   if(ngoT>0){ngoT-=dt;if(ngoT<=0)ngoH=0}else if((ngoKe-=dt)<0){ngoKe=4+Math.random()*7;ngoH=(Math.random()<.5?-1:1)*(.05+Math.random()*.06);ngoT=.7+Math.random()*1.1}
+   /* vẩy đuôi: cú vẩy rời rạc, không phải sóng đều tăm tắp */
+   veT=Math.max(0,veT-dt*2.2); if((veKe-=dt)<0){veKe=(vui>.1?1.1:3.4)+Math.random()*3.2;veT=1}
+   dayT+=dt;
+ }
  let o={sx:1,sy:1,ti:co.v,nham:ngu||!tinh&&chop<0||nhay>0&&nhay<.55&&vui>.6}, cao=0;
+ /* dồn trọng tâm qua lại cho đỡ như tượng; biên độ rất nhỏ nên không xô bố cục */
+ if(!tinh&&!ngu&&!th){const w=Math.sin(dayT*.52)+.4*Math.sin(dayT*.29);o.dx=(o.dx||0)+w*W*.006;o.sy*=1+.004*Math.sin(dayT*.52+1.6);o.sx*=1-.003*Math.sin(dayT*.52+1.6)}
  if(nhay>0){nhay=Math.max(0,nhay-dt*1.5);const q=1-nhay,z=q<.18?0:q<.78?Math.sin((q-.18)/.6*Math.PI):0,e=q<.18?Math.sin(q/.18*Math.PI/2):q>.78?Math.sin((1-q)/.22*Math.PI):0;cao=z*H*.09;o.dy=-cao;o.sy=1-.09*e+.035*z;o.sx=1+.07*e-.02*z}
  let ve2=g,loe=0,toi=0,lo=0;
  if(th){ // canh tien hoa
@@ -180,8 +203,12 @@ function khung(now){
   else if(h.kieu=='dom'){const z=a*(.55+.45*Math.sin(h.d*6+h.r*20));f.globalAlpha=z*.3;f.beginPath();f.arc(h.X,h.Y,h.r*3,0,7);f.fill();f.globalAlpha=z;f.beginPath();f.arc(h.X,h.Y,h.r,0,7);f.fill()}
   else if(h.kieu=='lua'){const q=h.r*(.3+.7*h.d/h.m);f.beginPath();f.moveTo(h.X,h.Y-q*2.4);f.quadraticCurveTo(h.X+q*1.5,h.Y,h.X,h.Y+q);f.quadraticCurveTo(h.X-q*1.5,h.Y,h.X,h.Y-q*2.4);f.fill()}
   else{f.beginPath();f.arc(h.X,h.Y,h.r,0,7);f.fill()}}f.globalAlpha=1;
+ if(chupCho&&chupHD===2){ const f_=chupCho; chupCho=null; chupHD=0;
+   try{ const k=document.createElement('canvas'); k.width=cv.width; k.height=cv.height; const x=k.getContext('2d');
+     x.drawImage(bo,0,0); x.drawImage(cv,0,0); x.drawImage(fx,0,0); f_(k); }catch(e){ f_(null); }
+   D=chupD||D; for(const c of [cv,fx,bo]){c.width=W*D;c.height=H*D} f.setTransform(D,0,0,D,0,0); b.setTransform(D,0,0,D,0,0); mo(); }
  /* máy vẽ chậm liên tục thì chuyển sang đứng yên */
- const _c=performance.now()-_t;cham=cham*.95+_c*.05;if(!tinh&&cham>(bang?26:14))tinh=true;
+ const _c=performance.now()-_t;cham=cham*.95+_c*.05;if(!tinh&&cham>(bang?30:18)){tinh=true;hoiLai()}
  if(tinh&&!th&&!nhay&&!vui&&!hat.length&&!vong.length&&!set_.length&&Math.abs(1-co.v)<.002){chay=false;cancelAnimationFrame(vong1)} /* đứng yên thì dừng hẳn vòng vẽ */
 }
 
@@ -193,10 +220,14 @@ async function dat(o){ /* o:{sp,gd,mac:{hat,scarf,suit,wing}} mỗi giá trị l
  if(!n)dungGL(); ST.pet=i;GD=PET[i].gd;S={gd:o.gd,mac}; if(doi){hat=[];set_=[];vong=[];nhay=0} napTX();mo();doiMat();return true}
 if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{TX={};n=0;dungGL();napTX();mo()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&san.isConnected&&!tinh)mo()});
+/* Máy chậm một lúc (đang tải ảnh, máy bận) không có nghĩa là chậm mãi: thử mượt lại tối đa 2 lần. */
+function hoiLai(){ if(nheNguoi||GIAM||tuHa>=2) return; tuHa++; clearTimeout(hoiKe); hoiKe=setTimeout(()=>{ if(nheNguoi||GIAM) return; tinh=false; cham=0; truocV=0; demV=0; nhipV=0; mo(); }, 20000+tuHa*25000); }
 window.PETHINH={dat,mo,dung,ok:()=>!!gl&&hong<3,
+ /* Ảnh Pet lúc này: trả về canvas gồm bóng đổ + thân + hiệu ứng. Phải lấy ngay trong khung vẽ. */
+ chup(){ return new Promise(ok=>{ if(!gl||W<2){ok(null);return} const h=setTimeout(()=>{chupCho=null;chupHD=0;ok(null)},3000); chupHD=1; chupCho=k=>{clearTimeout(h);ok(k)}; tinh&&(tinh=false); mo(); }); },
  gan(host,o){o=o||{};san.classList.toggle('lat',!!o.lat);bang=!!o.lon;if(san.parentNode!==host)host.appendChild(san);E.toi.style.opacity=E.loe.style.opacity=0;mo()},
  thao(){dung();san.remove();hat=[];set_=[];vong=[]},
- nhe(v){tinh=GIAM||!!v;if(!tinh)cham=0;mo()},
+ nhe(v){nheNguoi=!!v;tinh=GIAM||!!v;if(!tinh){cham=0;tuHa=0;clearTimeout(hoiKe)}mo()},
  thuc(){yen=0;ngu=false;mo()},
  /* nen(k): vẻ mặt giữ lâu; bieuCam(k,ms): vẻ mặt thoáng qua rồi về vẻ mặt giữ lâu */
  BC, nen(k){k=BC[k]?k:'';if(k===nenB)return;nenB=k;if(!tamB)datBC()},

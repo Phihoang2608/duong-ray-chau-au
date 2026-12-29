@@ -136,7 +136,7 @@
   function chips(arr){ const d=document.createElement('div'); d.className='hp-ch'; d.innerHTML=arr.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''); ls().appendChild(d); ls().scrollTop=1e9; }
   function sugg(){
     const G={ 'tien-len':['Chặt heo thế nào?','Đôi thông là gì?','Thứ tự lá bài'], 'phom':['Ù là gì?','Cách tính điểm','Ăn bài thế nào?'], 'da-quy':['Quý tộc ghé thăm khi nào?','Giữ thẻ dự trữ','Bao nhiêu điểm thì thắng?'],
-      'duong-mon':['Cuối đường làm được gì?','Bình nước dùng thế nào?','Lửa trại để làm gì?'], 'bon-mau':['Khi nào phải hô Còn 1?','Đánh +4 lúc nào?','Đảo chiều là gì?'], 'meo-no':['Gỡ Bom dùng sao?','Bài Tấn Công','Từ Chối là gì?'] };
+      'duong-mon':['Cuối đường làm được gì?','Bình nước dùng thế nào?','Lửa trại để làm gì?'], 'bon-mau':['Khi nào phải hô Uno?','Đánh +4 lúc nào?','Đảo chiều là gì?'], 'meo-no':['Gỡ Bom dùng sao?','Bài Tấn Công','Từ Chối là gì?'] };
     return G[GAME]||['Cách chơi với bạn bè','Phòng giao lưu là gì?','Xu và rank để làm gì?','Luật Tiến Lên chặt heo'];
   }
   async function ask(q){

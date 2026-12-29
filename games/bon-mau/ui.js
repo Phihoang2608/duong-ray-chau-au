@@ -20,7 +20,7 @@ const BMUI=(()=>{
     d2(){ if(keu('bm-cong2',.8)){ SFX.tone(260,.4,{type:'sawtooth',vol:.08,slide:110,at:.5}); return; } [0,.12].forEach(a=>SFX.noise(.16,{vol:.4,freq:2400,sweep:6800,q:1.2,at:a})); SFX.tone(260,.4,{type:'sawtooth',vol:.1,slide:110}); },
     f4(){ if(keu('bm-cong4',.85)){ SFX.tone(150,.7,{type:'sawtooth',vol:.16,slide:60,at:.7}); return; } [0,.1,.2,.3].forEach(a=>SFX.noise(.14,{vol:.45,freq:2000,sweep:7000,q:1.2,at:a})); SFX.tone(150,.7,{type:'sawtooth',vol:.18,slide:60}); },
     wild(){ if(keu('bm-mau',.65)) return; [523,659,784,1047].forEach((f,i)=>SFX.tone(f,.28,{vol:.12,at:i*.07})); },
-    uno(){ if(keu('bm-con1',.95)) return; SFX.tone(880,.12,{type:'square',vol:.12}); SFX.tone(1320,.3,{type:'square',vol:.12,at:.1}); },
+    uno(){ if(keu('bm-uno',.95)) return; SFX.tone(880,.12,{type:'square',vol:.12}); SFX.tone(1320,.3,{type:'square',vol:.12,at:.1}); },
     catch(){ if(keu('bm-bat',.6)) return; SFX.tone(220,.3,{type:'sawtooth',vol:.18,slide:90}); SFX.noise(.2,{vol:.4,freq:700,type:'lowpass'}); },
     ch(){ if(keu('bm-thach',.7)) return; SFX.tone(330,.15,{type:'square',vol:.12}); SFX.tone(660,.3,{type:'square',vol:.12,at:.15}); },
     swap(){ SFX.noise(.5,{vol:.25,freq:1500,q:1,sweep:5000}); SFX.pop(); },
@@ -55,9 +55,9 @@ const BMUI=(()=>{
       case 'rev': SND.rev(); ov('banner rev',`<div class="bt">ĐẢO CHIỀU</div>`,L?900:1300); return 650;
       case 'd2': SND.d2(); ov('banner d2',`<div class="bt">+2</div><div class="sub">${api.esc(who(e.to))} ${e.pen>2?'đang bị cộng dồn '+e.pen:'rút 2 lá'}</div>`,L?1000:1400); return 700;
       case 'f4': SND.f4(); ov('banner f4',`<div class="bt">+4</div><div class="sub">${api.esc(who(e.seat))} → ${api.esc(who(e.to))}, màu mới: ${CN[e.color]}</div>`,L?1200:1600); return 800;
-      case 'uno': SND.uno(); ov('banner uno',`<div class="bt">CÒN 1!</div><div class="sub">${api.esc(who(e.seat))} chỉ còn 1 lá</div>`,L?800:1200); return 500;
-      case 'forget': SND.catch(); ov('banner catch',`<div class="bt sm">QUÊN HÔ CÒN 1!</div><div class="sub">${api.esc(who(e.seat))} phải rút đủ 7 lá</div>`,L?1300:1800); return 800;
-      case 'catch': SND.catch(); ov('banner catch',`<div class="bt sm">BỊ BẮT!</div><div class="sub">${api.esc(who(e.to))} quên hô Còn 1 — phạt rút 2 lá</div>`,L?1200:1600); return 700;
+      case 'uno': SND.uno(); ov('banner uno',`<div class="bt">UNO!</div><div class="sub">${api.esc(who(e.seat))} chỉ còn 1 lá</div>`,L?800:1200); return 500;
+      case 'forget': SND.catch(); ov('banner catch',`<div class="bt sm">QUÊN HÔ UNO!</div><div class="sub">${api.esc(who(e.seat))} phải rút đủ 7 lá</div>`,L?1300:1800); return 800;
+      case 'catch': SND.catch(); ov('banner catch',`<div class="bt sm">BỊ BẮT!</div><div class="sub">${api.esc(who(e.to))} quên hô Uno — phạt rút 2 lá</div>`,L?1200:1600); return 700;
       case 'ch': SND.ch(); ov('banner ch',`<div class="bt sm">${e.ok?'THÁCH THỨC ĐÚNG!':'THÁCH THỨC SAI!'}</div><div class="sub">${e.ok?api.esc(who(e.to))+' đánh +4 sai luật, rút 4 lá':api.esc(who(e.seat))+' rút 6 lá'}</div>`,L?1400:1900); return 900;
       case 'swap': SND.swap(); ov('banner swap',`<div class="bt sm">ĐỔI BÀI</div><div class="sub">${api.esc(who(e.seat))} ⇄ ${api.esc(who(e.to))}</div>`,L?1100:1500); return 700;
       case 'zero': SND.swap(); ov('banner swap',`<div class="bt sm">CHUYỀN BÀI</div><div class="sub">Cả bàn chuyền bài theo chiều chơi</div>`,L?1100:1500); return 700;
@@ -116,7 +116,7 @@ const BMUI=(()=>{
       return `<div class="seat mo ${py<40?'dn':''} ${turn?'turn':''} ${swapT?'tg':''} ${miss?'miss':''} ${S.winner===o?'won':''}" data-o="${o}" ${miss&&catchOn?'data-a="catch"':''} ${swapT?`data-s="${o}"`:''} style="--sc:${p.color||'#888'};left:${px}%;top:${py}%">
         <div class="avw">${api.avatar(p.name,o)}</div><div class="sn">${api.esc(p.name)}${p.bot?' <em>máy</em>':''}</div>
         <div class="sh"><span class="fan">${Array.from({length:Math.min(5,cnt)},(_,k)=>`<span class="mcb" style="--k:${k}"></span>`).join('')}</span><b class="cnt">${cnt}</b></div>
-        ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ!':'CÒN 1'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
+        ${one?`<div class="unob ${miss?'bad':''}">${miss?'CHƯA HÔ!':'UNO!'}</div>`:''}${S.total[o]?`<div class="pt">${S.total[o]} đ</div>`:''}
         ${turn?'<div class="turnmark">'+(S.phase==='play'&&S.drew!=null?'ĐANG CHỌN':'ĐANG ĐI')+'</div>':''}${miss&&catchOn?'<div class="gv red">BẮT!</div>':''}${bub(o)}</div>`; }).join('');
 
     /* ---- giữa bàn ---- */
@@ -141,16 +141,16 @@ const BMUI=(()=>{
         else if(S.drew!=null) body=``;
         else body=``; }
       else body='';
-      stat=`<div class="st ${myTurn?'my':''} ${(myTurn&&P>0)?'keep':''}"><h3>${!myTurn?'Đợi '+cn+'…':pick>=0?'Chọn màu mới':multi?'Đánh 1 lá hay cả '+(1+multi.dup.length)+' lá số '+hand[multi.i][1]+'?':(hand.length<=2&&!S.said[ME]&&P===0&&playable.size)?'Bấm CÒN 1! rồi mới đánh nhé':P>0?'Bạn đang bị +'+P:S.drew!=null?'Đánh lá vừa rút, hoặc bỏ lượt':playable.size?'Tới bạn: đánh '+CN[S.color].toLowerCase()+(BM.isNum(top)?' hoặc số '+top[1]:BM.isWild(top)?'':' hoặc lá cùng ký hiệu'):'Không có lá hợp, rút một lá nhé'} <span class="tm" id="bmcd"></span></h3><p>${body}</p></div>`; }
+      stat=`<div class="st ${myTurn?'my':''} ${(myTurn&&P>0)?'keep':''}"><h3>${!myTurn?'Đợi '+cn+'…':pick>=0?'Chọn màu mới':multi?'Đánh 1 lá hay cả '+(1+multi.dup.length)+' lá số '+hand[multi.i][1]+'?':(hand.length<=2&&!S.said[ME]&&P===0&&playable.size)?'Bấm UNO! rồi mới đánh nhé':P>0?'Bạn đang bị +'+P:S.drew!=null?'Đánh lá vừa rút, hoặc bỏ lượt':playable.size?'Tới bạn: đánh '+CN[S.color].toLowerCase()+(BM.isNum(top)?' hoặc số '+top[1]:BM.isWild(top)?'':' hoặc lá cùng ký hiệu'):'Không có lá hợp, rút một lá nhé'} <span class="tm" id="bmcd"></span></h3><p>${body}</p></div>`; }
 
     /* ---- nút hành động ---- */
     let act='';
     const btns=[];
-    if(ME>=0&&S.phase!=='over'&&hand.length<=2&&!S.said[ME]) btns.push(`<button class="mbtn uno ${S.catch&&S.catch.seat===ME?'urgent':''}" data-a="uno">CÒN 1!</button>`);
+    if(ME>=0&&S.phase!=='over'&&hand.length<=2&&!S.said[ME]) btns.push(`<button class="mbtn uno ${S.catch&&S.catch.seat===ME?'urgent':''}" data-a="uno">UNO!</button>`);
     if(myTurn&&S.drew==null&&S.pen===0) btns.push(`<button class="mbtn gold" data-a="draw">Rút bài</button>`);
     if(myTurn&&S.drew!=null) btns.push(`<button class="mbtn" data-a="pass">Bỏ lượt</button>`);
     if(myTurn&&P>0) btns.push(`<button class="mbtn red" data-a="draw">Rút ${P} lá</button>`);
-    if(catchOn) btns.push(`<button class="mbtn red urgent" data-a="catch">Bắt ${api.esc(S.seats[S.catch.seat].name)} quên hô CÒN 1!</button>`);
+    if(catchOn) btns.push(`<button class="mbtn red urgent" data-a="catch">Bắt ${api.esc(S.seats[S.catch.seat].name)} quên hô UNO!</button>`);
     let info=''; if(pick>=0) info=`<div class="chips mau">${BM.COLORS.map(c=>`<button class="mbtn colb c-${c}" data-c="${c}">${CN[c]}</button>`).join('')}<button class="mbtn sm" data-c="x">Hủy</button></div>`;
     else if(multi){ const cs=[...new Set(multi.dup.map(j=>hand[j][0]))], n1=1+multi.dup.length;
       info=`<div class="chips mau ${cs.length>2?'nhieu':''}"><button class="mbtn gold" data-m="1" aria-label="Đánh 1 lá"><span class="ca">Đánh </span>1 lá</button>${cs.map(c=>`<button class="mbtn colb c-${c}" data-m="${c}" aria-label="Đánh cả ${n1} lá, màu trên cùng ${CN[c].toLowerCase()}"><span class="ca">Cả </span>${n1} ${BMArt.dot(c)}</button>`).join('')}<button class="mbtn sm" data-m="x">Hủy</button></div>`; }
