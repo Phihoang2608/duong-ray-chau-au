@@ -1,0 +1,29 @@
+
+Running 11 tests using 2 workers
+
+KQ pc-thap {"v":[7,true],"mo":117,"hop":[455,19,825,389],"tay":399,"tru":"−2","cv":[482,419],"ms":243} {"hop":null,"tay":399,"pe":"none","dong":14802,"khung":[15,717,1733],"dch":14802,"dhop":[455,19,825,389],"dcv":true,"dkich":[482,419],"noi":"on noi|on tan","dms":137,"dchTat":16179,"xong":16179,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","chia-bai","gan-la"],"con":0} LOI []
+  ✓   2 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-thap (41.9s)
+KQ pc-1366 {"v":[7,true],"mo":102,"hop":[460,64,906,511],"tay":561,"tru":"−2","cv":[582,506],"ms":503} {"hop":null,"tay":561,"pe":"none","dong":24381,"khung":[15,1350,1983],"dch":24381,"dhop":[460,64,906,511],"dcv":true,"dkich":[582,506],"noi":"on noi|on tan","dms":226,"dchTat":26640,"xong":26640,"S":[7,"morning","vag"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","chia-bai","gan-la","ken-cam-thong-1","gan-la","gan-la","gan-la","buoc-chan-rung"],"con":0} LOI []
+  ✓   1 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-1366 (56.7s)
+KQ dt-844 {"v":[7,true],"mo":90,"hop":[295,13,549,267],"tay":277,"tru":"−2","cv":[660,574],"ms":133} {"hop":null,"tay":277,"pe":"none","dong":16959,"khung":[32,483,1450],"dch":16959,"dhop":[295,13,549,267],"dcv":true,"dkich":[660,574],"noi":"on noi|on tan","dms":88,"dchTat":17842,"xong":17842,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","chia-bai","ken-cam-thong-1","gan-la"],"con":0} LOI []
+  ✓   3 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-844 (37.3s)
+KQ dt-667 {"v":[7,true],"mo":113,"hop":[214,13,453,252],"tay":262,"tru":"−2","cv":[622,541],"ms":128} {"hop":null,"tay":262,"pe":"none","dong":16674,"khung":[24,583,1300],"dch":16674,"dhop":[214,13,453,252],"dcv":true,"dkich":[622,541],"noi":"on noi|on tan","dms":135,"dchTat":18029,"xong":18029,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","chia-bai","gan-la","ken-cam-thong-1"],"con":0} LOI []
+  ✓   4 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-667 (39.1s)
+KQ dt-640-nhe {"v":[7,true],"mo":103,"hop":[208,12,432,237],"tay":247,"tru":"−2","cv":[366,318],"ms":76} {"hop":null,"tay":247,"pe":"none","dong":9414,"khung":[55,117,617],"dch":9414,"dhop":[208,12,432,237],"dcv":true,"dkich":[366,318],"noi":"on noi|on tan","dms":43,"dchTat":9843,"xong":9843,"S":[7,"evening","bird"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-2","ting-diem"],"con":0} LOI []
+  ✓   5 e2e/len-ngoi-tam.spec.mjs:26:30 › co dt-640-nhe (24.4s)
+KQ pc-giam-dong {"v":[7,true],"mo":59,"hop":[460,64,906,511],"tay":561,"tru":"−2","cv":[582,506],"ms":146} {"hop":null,"tay":561,"pe":"none","dong":17173,"khung":[16,1083,2367],"dch":17173,"dhop":[460,64,906,511],"dcv":true,"dkich":[582,506],"noi":"on noi|on tan","dms":278,"dchTat":19956,"xong":19956,"S":[7,"day","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","ken-cam-thong-1"],"con":0} LOI []
+  ✓   6 e2e/len-ngoi-tam.spec.mjs:26:30 › co pc-giam-dong (41.8s)
+KQ ipad {"v":[7,true],"mo":118,"hop":[289,64,735,511],"tay":561,"tru":"−2","cv":[582,506],"ms":153} {"hop":null,"tay":561,"pe":"none","dong":17198,"khung":[16,1100,2083],"dch":17198,"dhop":[289,64,735,511],"dcv":true,"dkich":[582,506],"noi":"on noi|on tan","dms":260,"dchTat":19802,"xong":19802,"S":[7,"morning","wood"],"am":["hon-loan-sup-do","dang-quang","chim-diem-dem-1","ting-diem","chia-bai","gan-la","ken-cam-thong-2"],"con":0} LOI []
+  ✓   7 e2e/len-ngoi-tam.spec.mjs:26:30 › co ipad (44.3s)
+KQ cham dt {"c":[1,0],"sup":true,"v":[7,true]} [7,"day","wood",0,["nha-xuong-cua-2","ken-cam-thong-2","hon-loan-sup-do","dat-quan-go","dang-quang","chim-diem-dem-1","ting-diem","gan-la"]] LOI []
+  ✓   9 e2e/len-ngoi-tam.spec.mjs:33:108 › cham nhau dt (31.5s)
+KQ cham pc {"c":[1,0],"sup":true,"v":[7,true]} [7,"day","vag",0,["nha-xuong-cua-2","ken-cam-thong-1","hon-loan-sup-do","dang-quang","chim-diem-dem-2","ting-diem","gan-la","buoc-chan-rung","dat-quan-go","dot-lua","cua-da-tan-tich","nhat-do-vao-tui","cong-diem"]] LOI []
+  ✓   8 e2e/len-ngoi-tam.spec.mjs:33:108 › cham nhau pc (52.2s)
+KQ tat tieng {"tat":[],"bat":["ken-cam-thong-1"],"chu":"🔊 Âm thanh: bật"}
+  ✓  10 e2e/len-ngoi-tam.spec.mjs:38:3 › tat tieng (37.1s)
+ma 6037
+truoc [["cat","day",false,"p-cat"],["cat","day",false,"p-cat an"]]
+KQ online [[7,false],[7,false]] hoi luc canh con chay: false [[7,1,"{\"recruit\":[{\"suit\":\"bird\",\"viz\":true,\"done\":true}],\"move\":[],\"attack\":[{\"suit\":\"bird\",\"viz\":true,\"done\":true}],\"build\":[]}","day","cat",["hon-loan-sup-do","dang-quang"]],[7,1,"{\"recruit\":[{\"suit\":\"bird\",\"viz\":true,\"done\":true}],\"move\":[],\"attack\":[{\"suit\":\"bird\",\"viz\":true,\"done\":true}],\"build\":[]}","day","cat",["hon-loan-sup-do","dang-quang"]]] [[],[]]
+  ✓  11 e2e/len-ngoi-tam.spec.mjs:39:3 › online (2.9m)
+
+  11 passed (6.2m)
