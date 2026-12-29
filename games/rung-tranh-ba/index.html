@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=65">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=67">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -326,9 +326,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=11';
+import {dungBan, duong, doi, KHU, LAU, RUNG} from './do-choi/ban.js?v=12';
 import * as DG from './do-choi/dong.js?v=2';
-import * as HLC from './do-choi/hon-loan.js?v=1';
+import * as HLC from './do-choi/hon-loan.js?v=3';
+import * as LNC from './do-choi/len-ngoi.js?v=2';
 import {taoSup} from './do-choi/sup.js?v=1';
 
 /* ĐỒNG HỒ CỦA VÁN: bình thường là giờ thật. Lúc vào lại ván (tải lại trang), mọi hẹn giờ của game chạy theo giờ ảo:
@@ -385,10 +386,18 @@ const BSC = 1;
 /* Số ô xây trống của từng khu và 4 khu có tàn tích (tàn tích chiếm thêm 1 ô, đốt xong thì thành ô trống): 22 ô, đúng bản đồ gốc.
    Bản cũ (28 ô) chỉ còn dùng khi trong phòng online có máy chưa tải bản mới, để hai máy không lệch nhau */
 const KHUXAY = {moi: [[1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1], [3, 5, 6, 7]], cu: [[2, 2, 2, 2, 2, 2, 3, 2, 2, 1, 2, 2], [3, 4, 7, 10]]};
-const CL = ['fox', 'rabbit', 'mouse', 'rabbit', 'mouse', 'fox', 'mouse', 'fox', 'mouse', 'rabbit', 'fox', 'rabbit'].map((suit, i) => { const [x, z] = doi(...KHU[i]); return {x: +x.toFixed(2), z: +z.toFixed(2), suit, slots: KHUXAY.moi[0][i], ruinAt: KHUXAY.moi[1].includes(i), R0: RK, R: RK}; });
+const LOAIG = ['fox', 'rabbit', 'mouse', 'rabbit', 'mouse', 'fox', 'mouse', 'fox', 'mouse', 'rabbit', 'fox', 'rabbit'];      // loài của 12 khu ở bản đồ thường; bản đồ mùa đông xáo lại đúng 12 loài này, xem bayMua
+const CL = LOAIG.map((suit, i) => { const [x, z] = doi(...KHU[i]); return {x: +x.toFixed(2), z: +z.toFixed(2), suit, slots: KHUXAY.moi[0][i], ruinAt: KHUXAY.moi[1].includes(i), R0: RK, R: RK}; });
 let KHUDANG = 'moi';
 function bayKhu(b){ if (b === KHUDANG) return; KHUDANG = b; CL.forEach((c, i) => { c.slots = KHUXAY[b][0][i]; c.ruinAt = KHUXAY[b][1].includes(i); });
   CL.forEach((c, cid) => { oTrong[cid].forEach(g => scene.remove(g)); oTrong[cid] = oTrongMoi(c, cid); oSang[cid].forEach(m => scene.remove(m)); oSang[cid] = oSangMoi(c, cid); }); }
+/* BẢN ĐỒ MÙA ĐÔNG: khu, đường, ô xây, luật chơi y bản đồ thường. Chỉ đổi cảnh sang tuyết và xáo chỗ 4 khu Cáo, 4 khu Thỏ, 4 khu Chuột mỗi ván.
+   Cách xáo tính từ hạt ngẫu nhiên của ván nên mọi máy trong phòng, lúc tải lại trang và lúc hoàn tác đều ra đúng một kiểu. Dùng bộ số riêng, không đụng tới grnd() của ván */
+const BDO = {thuong: ['Rừng xanh', 'do-choi/bd-thuong-1.webp', 'Vị trí khu cố định'], dong: ['Mùa đông', 'do-choi/bd-dong-1.webp', 'Xáo khu mỗi ván']};
+const bdOK = m => BDO[m] ? m : 'thuong', xaoLoai = hat => { const r = mulberry32((hat ^ 0x51ED27) >>> 0), L = LOAIG.slice(); for (let i = 11; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+let RMAP = (() => { try { return bdOK(localStorage.getItem('rtb-map')); } catch (e){ return 'thuong'; } })();      // bản đồ mình chọn, máy nhớ cho lần sau
+function bayMua(m, hat){ const L = m === 'dong' ? xaoLoai(hat) : LOAIG; CL.forEach((c, i) => { c.suit = L[i]; if (c.bien) c.bien.material.map = LOAI[L[i]].b; }); if (rungDau) rungDau.material.map = bayTex[m]; if (cayDau) cayDau.children.forEach(x => { x.material.map = cayTex[m]; }); MUADANG = m; BAN.mua(m); }
+let MUADANG = 'thuong';
 const EDGES = [[0,1],[0,3],[0,4],[1,2],[2,3],[2,7],[3,5],[4,5],[4,11],[5,6],[5,8],[5,11],[6,7],[6,9],[7,9],[8,9],[8,10],[10,11]];
 /* 4 góc bản đồ: Pháo đài Mèo đặt ở 1 góc, Chim đặt tổ ở góc đối diện chéo */
 const KEEPC = [0, 2, 11, 9], OPP = {0: 9, 9: 0, 2: 11, 11: 2};
@@ -1077,7 +1086,7 @@ function liteStep(p, u, dt, moving){
 }
 /* chế độ máy yếu: quân là hình phẳng, không bóng đổ, bớt nét; bàn và nhà vẫn như thường */
 function applyLite(){
-  sun.castShadow = BAN.bong.visible = renderer.shadowMap.enabled = !LITE; renderer.setPixelRatio(LITE ? Math.min(devicePixelRatio, 1.25) : PRMAX()); renderer.setSize(innerWidth, innerHeight, false);
+  sun.castShadow = BAN.bong.visible = renderer.shadowMap.enabled = !LITE; BAN.nhe = LITE; renderer.setPixelRatio(LITE ? Math.min(devicePixelRatio, 1.25) : PRMAX()); renderer.setSize(innerWidth, innerHeight, false);
   document.body.classList.toggle('lite', LITE); scene.traverse(o => { if (o.material && !o.material.isShaderMaterial) o.material.needsUpdate = true; });
 }
 /* đổi hình quân ngay tại chỗ, ván đang chơi giữ nguyên */
@@ -1341,7 +1350,7 @@ function newGame(corner){
   tweens.length = 0;
   (window.__qm || []).forEach(g => scene.remove(g)); window.__qm = [];
   vqReset();
-  bayKhu(!NET.on || (NET.rv || 1) >= 4 ? 'moi' : 'cu');
+  bayKhu(!NET.on || (NET.rv || 1) >= 4 ? 'moi' : 'cu'); bayMua(!gameStarted ? 'thuong' : NET.on ? bdOK(NET.st && NET.st.map) : RMAP, S0seed);
   vis = {w: CL.map(() => ({cat: [], bird: [], wood: []})), s: CL.map(c => Array(c.slots).fill(null)), sym: CL.map(() => null), keep: null, ruins: [], ruinAt: {}, vag: null};
   const order = FACS.filter(f => ACTIVE[f]); if (order.length < 2) FACS.forEach(f => ACTIVE[f] = true);
   const ord = FACS.filter(f => ACTIVE[f]);
@@ -1374,7 +1383,7 @@ function newGame(corner){
   S.leader = S.ai.bird ? bestLeader(LEADERS.map((_, i) => i)) : Math.floor(grnd() * LEADERS.length); LEADERS[S.leader].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false}));
   document.getElementById('askBox').className = '';
   syncStock(); logs = []; document.getElementById('log').innerHTML = '';
-  log(`Bắt đầu! ${S.order.map(f => FAC[f].name).join(' → ')}. Thắng khi đạt ${S.win} điểm.`); log(`Bày quân: Pháo đài Mèo ở khu #${kc + 1} (${KCNAME[kc]}), Chim đặt tổ ở góc đối diện #${bc + 1}, Lãng khách trong rừng.`);
+  log(`Bắt đầu! ${S.order.map(f => FAC[f].name).join(' → ')}. Thắng khi đạt ${S.win} điểm.`); log(`Bày quân: Pháo đài Mèo ở khu #${kc + 1} (${KCNAME[kc]}), Chim đặt tổ ở góc đối diện #${bc + 1}, Lãng khách trong rừng.`); if (MUADANG === 'dong') log('Bản đồ mùa đông: các khu Cáo, Thỏ, Chuột đã được xáo chỗ.');
   startTurn(true);
 }
 
@@ -2610,23 +2619,28 @@ const QH = {el: null, hen: 0, dong(){ clearTimeout(QH.hen); if (QH.el){ QH.el.cl
       if (kieu === 'thu'){ [v, ...L].forEach(p => { setExpr(p, 'angry', 3); p.userData.guard = true; }); L.forEach(p => quayVe(p, v.position.x, v.position.z)); setTimeout(() => [v, ...L].forEach(p => { p.userData.guard = false; p.userData.faceTgt = p.userData.face || 0; }), 2000); }
       else [v, ...L].forEach(cheer); }, 2000, 100); }};
 /* HỖN LOẠN của Chim (hình của Phi): ngai nứt đôi, vương miện rơi, vua chim rũ xuống, xem do-choi/hon-loan.js. Tiếng hon-loan-sup-do khớp từng cú rơi, nhạc nền nhỏ lại trong lúc diễn */
-const HL = {el: null, hen: [], im: null, dung: null, nap(){ if (!HL.im){ HL.im = new Image(); HL.im.src = HLC.ANH; HL.im.decode().catch(() => {}); } return HL.im; },
+const HL = {el: null, hen: [], im: null, vm: null, dung: null, nap(){ if (!HL.im) [HL.im, HL.vm] = [HLC.ANH, HLC.ANHVM].map(u => { const x = new Image(); x.src = u; x.decode().catch(() => {}); return x; }); return HL.im; },
   nhac(v){ try { if (AU.ac && AU.mus) AU.mus.gain.setTargetAtTime(.38 * v, AU.ac.currentTime, .18); } catch (_){} },
   dong(){ HL.hen.forEach(clearTimeout); HL.hen = []; if (HL.dung){ HL.dung(); HL.dung = null; HL.nhac(1); } if (HL.el){ HL.el.className = ''; HL.el.innerHTML = ''; } },
   mo(mat){
     if (GIO.tua || S.over) return; HL.dong(); let o = HL.el; if (!o){ o = HL.el = document.createElement('div'); o.id = 'hl'; o.setAttribute('role', 'status'); document.body.append(o); }
     const h = (ms, fn) => HL.hen.push(setTimeout(fn, ms)), D = HLC.DAI * 1000; vungTren(o);
     o.innerHTML = `<div class="o"><canvas role="img" aria-label="Hỗn loạn!"></canvas>${mat ? `<b class="tru" style="--c:${MAU.bird}">−${mat}</b>` : ''}</div>`;
-    o.className = 'on'; HL.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), {nhe: LITE || brawlLite, tinh: giamDong}); HL.nhac(.3); sfx('chaos'); h(D - 300, () => o.classList.add('tat')); h(D, HL.dong);
+    o.className = 'on'; HL.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), {nhe: LITE || brawlLite, tinh: giamDong, vm: HL.vm}, HLC.ve, HLC.DAI, 3.5, () => HL.vm.naturalWidth); HL.nhac(.3); sfx('chaos'); const noi = () => VQ.some(v => v.fn.noi);      // cảnh đổi thủ lĩnh đang chờ ngay sau thì giữ hình lại cho nó tan vào
+    h(D - 300, () => noi() || o.classList.add('tat')); h(D, () => noi() || HL.dong()); h(D + 700, HL.dong);
   }, bao(mat){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => HL.mo(mat), HLC.DAI * 1000, 0); }};
-/* CHIM ĐỔI CHỈ HUY: vương miện rơi khỏi đầu chỉ huy cũ, chỉ huy cũ xám đi và chìm xuống, chỉ huy mới đi lên đội lại vương miện, dưới là tên và hai cột của Tể tướng */
-const DCH = {el: null, hen: [], dong(){ DCH.hen.forEach(clearTimeout); DCH.hen = []; if (DCH.el){ DCH.el.className = ''; DCH.el.innerHTML = ''; } },
+/* CHIM ĐỔI THỦ LĨNH: diễn tiếp cảnh Hỗn loạn với đúng chiếc ngai và vương miện đó, xem do-choi/len-ngoi.js */
+const DCH = {el: null, hen: [], dung: null, anh: null,
+  nap(){ if (!DCH.anh){ const m = u => { const x = new Image(); x.src = u; x.decode().catch(() => {}); return x; }; DCH.anh = {chim: LEADERS.map((_, i) => m(`img/vs-bird-${i}.webp`)), viec: Object.fromEntries(COLS.map(c => [c, m(DKL[c])]))}; HL.nap(); } return DCH.anh; },
+  toi(im){ if (!im.naturalWidth) return null; const q = document.createElement('canvas'), c = q.getContext('2d'); q.width = 460; q.height = 330; c.drawImage(im, 0, 0, 460, 330); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(16,24,58,.72)'; c.fillRect(0, 0, 460, 330); return q; },
+  dong(){ DCH.hen.forEach(clearTimeout); DCH.hen = []; if (DCH.dung){ DCH.dung(); DCH.dung = null; HL.nhac(1); } if (DCH.el){ DCH.el.className = ''; DCH.el.innerHTML = ''; } },
   mo(cu, moi){
     if (GIO.tua || S.over || !LEADERS[moi]) return; DCH.dong(); let o = DCH.el; if (!o){ o = DCH.el = document.createElement('div'); o.id = 'dch'; o.setAttribute('role', 'status'); document.body.append(o); }
-    const h = (ms, fn) => DCH.hen.push(setTimeout(fn, ms)), L = LEADERS[moi]; vungTren(o);
-    o.innerHTML = `<div class="o">${LEADERS[cu] ? `<img class="av cu" src="${AVTL[cu]}" alt="${LEADERS[cu].n}">` : ''}<img class="av moi" src="${AVTL[moi]}" alt=""><svg class="vm" viewBox="0 0 100 74" aria-hidden="true"><path d="M9 62 3 21l25 17L50 5l22 33 25-17-6 41z" fill="#ffc933" stroke="#7a4a06" stroke-width="5" stroke-linejoin="round"/><path d="M12 53h76" stroke="#e99a12" stroke-width="7"/><circle cx="50" cy="38" r="6.5" fill="#d8312f" stroke="#7a4a06" stroke-width="2.5"/><circle cx="27" cy="46" r="4.5" fill="#2f7de0" stroke="#7a4a06" stroke-width="2"/><circle cx="73" cy="46" r="4.5" fill="#2f7de0" stroke="#7a4a06" stroke-width="2"/></svg></div><div class="ten"><b>${L.n}</b>${L.v.map(c => HI(DKL[c])).join('')}</div>`;
-    o.className = 'on'; h(1080, () => sfx('mien_roi')); h(1330, () => sfx('len_ngoi')); h(3150, () => o.classList.add('tat')); h(3460, DCH.dong);
-  }, bao(cu, moi){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => DCH.mo(cu, moi), 3400, 0); }};
+    const h = (ms, fn) => DCH.hen.push(setTimeout(fn, ms)), L = LEADERS[moi], A = DCH.nap(), D = LNC.DAI * 1000, co = LEADERS[cu], noi = !!HL.el && HL.el.className === 'on', b = {noi, nhe: LITE || brawlLite, tinh: giamDong, vm: HL.vm, moi: A.chim[moi], k: moi, cu: co ? A.chim[cu] : null, kc: cu, ten: L.n, viec: L.v.map(c => A.viec[c])}; vungTren(o);
+    o.innerHTML = `<div class="o"><canvas role="img" aria-label="Thủ lĩnh mới: ${L.n}"></canvas></div>`;
+    const du = () => { if (!HL.vm.naturalWidth || !b.moi.naturalWidth || co && !b.cu.naturalWidth) return false; if (co && !b.toi) b.toi = DCH.toi(b.cu); b.bong = b.bong || LNC.bong(b.moi, moi, (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h})); return true; };
+    o.className = noi ? 'on noi' : 'on'; if (noi){ HL.hen.forEach(clearTimeout); HL.hen = [setTimeout(() => { HL.dong(); HL.nhac(.3); }, 400)]; HL.el.className = 'on tan'; } DCH.dung = HLC.chay(o.querySelector('canvas'), HL.nap(), b, LNC.ve, LNC.DAI, LNC.DUNG, du); HL.nhac(.3); sfx('len_ngoi'); h(D - 300, () => o.classList.add('tat')); h(D, DCH.dong);
+  }, bao(cu, moi){ if (GIO.tua || (REPLAY && !NET.on)) return; const f = () => DCH.mo(cu, moi); f.noi = true; vq(f, LNC.DAI * 1000, 0); }};
 function thanhThu(e, cid){ const cu = S.vag.rel[e]; S.vag.rel[e] = -1; return cu >= 0; }      // trả về true nếu vừa trở mặt
 
 /* TRẬN ĐÁNH: kéo gần → dàn hàng thủ thế → đánh qua đỡ lại → xông vào làn khói → khói tan, ai ngã mới trừ → về chỗ */
@@ -2955,7 +2969,7 @@ function musicTick(){
   }
 }
 /* âm thanh thật (ElevenLabs): file mp3 nạp lười, lỗi thì dùng âm tự tạo bên dưới */
-const SFXF = {ban_no: 'ban-no', dot_lua: 'dot-lua', cong_diem: 'cong-diem', diem_ve: 'diem-ve', bua1: 'bua-dap-1', bua2: 'bua-dap-2', gan_la: 'gan-la', ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', tuyen: 'tuyen-quan', phan_no: 'phan-no', hit: 'kiem-cham', dice: 'xuc-xac-lan-ngan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'hon-loan-sup-do', mien_roi: 'vuong-mien-roi', len_ngoi: 'thu-linh-len', cua_go: 'cua-go-ngan', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', tuyen_chien: 'tuyen-chien', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac-ngan', sac_lenh_them1: 'sac-lenh-them-1', sac_lenh_them2: 'sac-lenh-them-2', sac_lenh_xong1: 'sac-lenh-xong-1', sac_lenh_xong2: 'sac-lenh-xong-2', to_chim_sup1: 'to-chim-sup-1', to_chim_sup2: 'to-chim-sup-2', nha_go_sup1: 'nha-go-sup-1', nha_go_sup2: 'nha-go-sup-2', chim_diem_dem1: 'chim-diem-dem-1', chim_diem_dem2: 'chim-diem-dem-2', cam_tinh1: 'ken-cam-thong-1', cam_tinh2: 'ken-cam-thong-2', chim_tuyen_quan1: 'chim-tuyen-quan-1', chim_tuyen_quan2: 'chim-tuyen-quan-2', chim_di_chuyen1: 'chim-di-chuyen-1', chim_di_chuyen2: 'chim-di-chuyen-2', chim_tan_cong1: 'chim-tan-cong-1', chim_tan_cong2: 'chim-tan-cong-2', nha_xuong_cua1: 'nha-xuong-cua-1', nha_xuong_cua2: 'nha-xuong-cua-2', nha_xuong_tho1: 'nha-xuong-tho-1', nha_xuong_tho2: 'nha-xuong-tho-2', nha_trai_tuyen1: 'nha-trai-tuyen-1', nha_trai_tuyen2: 'nha-trai-tuyen-2', nha_to_chim1: 'nha-to-chim-1', nha_to_chim2: 'nha-to-chim-2', nha_can_cu1: 'nha-can-cu-1', nha_can_cu2: 'nha-can-cu-2', phuc1: 'phuc-kich-1', phuc2: 'phuc-kich-2', quet_no1: 'quet-no-1', quet_no2: 'quet-no-2', quet_sach1: 'quet-sach-1', quet_sach2: 'quet-sach-2', noi_day1: 'noi-day-1', noi_day2: 'noi-day-2'}, SFXV = {cong_diem: .8, dot_lua: .8, score: .6, step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9, nha_xuong_cua1: .6, nha_xuong_cua2: .6, nha_can_cu1: .7, nha_can_cu2: .7, quet_sach1: 1.5, quet_sach2: 1.3, noi_day1: .7, noi_day2: .8}, SFXB = {};
+const SFXF = {ban_no: 'ban-no', dot_lua: 'dot-lua', cong_diem: 'cong-diem', diem_ve: 'diem-ve', bua1: 'bua-dap-1', bua2: 'bua-dap-2', gan_la: 'gan-la', ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', tuyen: 'tuyen-quan', phan_no: 'phan-no', hit: 'kiem-cham', dice: 'xuc-xac-lan-ngan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'hon-loan-sup-do', len_ngoi: 'dang-quang', cua_go: 'cua-go-ngan', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', tuyen_chien: 'tuyen-chien', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac-ngan', sac_lenh_them1: 'sac-lenh-them-1', sac_lenh_them2: 'sac-lenh-them-2', sac_lenh_xong1: 'sac-lenh-xong-1', sac_lenh_xong2: 'sac-lenh-xong-2', to_chim_sup1: 'to-chim-sup-1', to_chim_sup2: 'to-chim-sup-2', nha_go_sup1: 'nha-go-sup-1', nha_go_sup2: 'nha-go-sup-2', chim_diem_dem1: 'chim-diem-dem-1', chim_diem_dem2: 'chim-diem-dem-2', cam_tinh1: 'ken-cam-thong-1', cam_tinh2: 'ken-cam-thong-2', chim_tuyen_quan1: 'chim-tuyen-quan-1', chim_tuyen_quan2: 'chim-tuyen-quan-2', chim_di_chuyen1: 'chim-di-chuyen-1', chim_di_chuyen2: 'chim-di-chuyen-2', chim_tan_cong1: 'chim-tan-cong-1', chim_tan_cong2: 'chim-tan-cong-2', nha_xuong_cua1: 'nha-xuong-cua-1', nha_xuong_cua2: 'nha-xuong-cua-2', nha_xuong_tho1: 'nha-xuong-tho-1', nha_xuong_tho2: 'nha-xuong-tho-2', nha_trai_tuyen1: 'nha-trai-tuyen-1', nha_trai_tuyen2: 'nha-trai-tuyen-2', nha_to_chim1: 'nha-to-chim-1', nha_to_chim2: 'nha-to-chim-2', nha_can_cu1: 'nha-can-cu-1', nha_can_cu2: 'nha-can-cu-2', phuc1: 'phuc-kich-1', phuc2: 'phuc-kich-2', quet_no1: 'quet-no-1', quet_no2: 'quet-no-2', quet_sach1: 'quet-sach-1', quet_sach2: 'quet-sach-2', noi_day1: 'noi-day-1', noi_day2: 'noi-day-2'}, SFXV = {cong_diem: .8, dot_lua: .8, score: .6, step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9, nha_xuong_cua1: .6, nha_xuong_cua2: .6, nha_can_cu1: .7, nha_can_cu2: .7, quet_sach1: 1.5, quet_sach2: 1.3, noi_day1: .7, noi_day2: .8}, SFXB = {};
 function sfxLoad(){ if (!AU.ac) return; Object.keys(SFXF).forEach(k => { if (SFXB[k] !== undefined) return; SFXB[k] = null; fetch('am-thanh/' + SFXF[k] + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AU.ac.decodeAudioData(b, ok, no))).then(d => { SFXB[k] = d; }).catch(() => { SFXB[k] = null; }); }); }
 function musStart(){ if (AU.mf) return; AU.mf = 1; try { const a = new Audio('am-thanh/nhac-nen.mp3'); a.loop = true; a.crossOrigin = 'anonymous'; a.addEventListener('canplaythrough', () => { try { const n = AU.ac.createMediaElementSource(a), g = AU.ac.createGain(); g.gain.value = .55; n.connect(g); g.connect(AU.mus); AU.musFile = true; a.play().catch(() => {}); } catch (_){} }, {once: true}); a.addEventListener('error', () => { AU.musFile = false; }); a.load(); } catch (_){} }
 function ambStart(){ if (AU.amb || !SFXB.ambient) return; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = SFXB.ambient; s.loop = true; g.gain.value = .13; s.connect(g); g.connect(AU.mus); s.start(); AU.amb = s; }
@@ -2990,7 +3004,7 @@ const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quâ
 
 /* ---------- CHƠI ONLINE (nhiều người, mỗi người một máy) ---------- */
 let REPLAY = false, BARCLICK = null;
-const LUATV = 7;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
+const LUATV = 8;                                   // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
 const NET = {on: false, fac: null, applied: 0, acts: [], room: null, code: '', host: false, step: 'online', started: false, err: '', pumping: false};
 const VIEWA = ['catboard', 'birdboard', 'woodboard', 'vagboard', 'camA', 'camB'];
 /* sid: mã chỗ ngồi. Tải lại trang thì phòng cấp mã mới, nhưng người đó vẫn mang mã chỗ ngồi cũ nên cả phòng nhận ra đúng người */
@@ -3010,8 +3024,8 @@ async function netJoin(code, host){
   NET.err = 'Đang kết nối…'; NET.step = 'online'; menuStep('online');
   try {
     const room = await PeerRoom.join('rtb3d-' + code, {});
-    RCHAT = []; NET.room = room; NET.id = room.id; NET.code = code; NET.host = host; NET.err = ''; NET.started = false;
-    await room.presence({nm: netName(room.id), fac: null, ft: 0, host: host ? 1 : 0, acts: [], rv: LUATV});
+    RCHAT = []; NET.room = room; NET.id = room.id; NET.code = code; NET.host = host; NET.err = ''; NET.started = false; NET.map = NET.mapLai || RMAP; NET.mapLai = null;
+    await room.presence({nm: netName(room.id), fac: null, ft: 0, host: host ? 1 : 0, acts: [], rv: LUATV, map: NET.map});
     room.onPeers(netOnPeers);
     NET.step = 'room'; menuStep('room');
   } catch (e){ NET.err = 'Không vào được phòng: ' + (e && e.message || e); NET.room = null; menuStep('online'); }
@@ -3021,7 +3035,7 @@ function netOnPeers(){
   const me = NET.room && NET.id, hp0 = netPeers().find(x => x.p.host && !x.me);
   if (hp0 && Array.isArray(hp0.p.kick) && hp0.p.kick.includes(me)){ try { NET.room.leave(); } catch (e){} xoaVan(); NET.room = null; NET.on = false; NET.started = false; NET.err = 'Bạn đã được chủ phòng mời ra khỏi phòng.'; showMenu && showMenu(); menuStep('home'); return; }
   const xf = netPeers().find(x => !x.me && x.p.xfer && x.p.xfer.id === me && Date.now() - (+x.p.xfer.t || 0) < 90000);
-  if (xf && !NET.host && !NET.started && !hp0){ NET.host = true; NBL = Array.isArray(xf.p.xfer.bots) ? xf.p.xfer.bots : []; NET.room.presence({host: 1, bots: NBL}); toast('Bạn đã được trao quyền chủ phòng'); }
+  if (xf && !NET.host && !NET.started && !hp0){ NET.host = true; NBL = Array.isArray(xf.p.xfer.bots) ? xf.p.xfer.bots : []; NET.map = bdOK(xf.p.xfer.map); NET.room.presence({host: 1, bots: NBL, map: NET.map}); toast('Bạn đã được trao quyền chủ phòng'); }
   if (NET.on){ if (NET.fac || S.over || !veCho(NET.st)) netPump(); return; }
   const h = netPeers().find(x => x.p.host && (x.p.start2 || x.p.start));
   if (h && !NET.started){ const st = h.p.start2 || h.p.start; if (!veCho(st)) netBegin(st); return; }
@@ -3069,9 +3083,10 @@ function netRoom(){
   const ready = ps.length > 0 && ps.every(facOf), mine = facOf({id: myId}), n = ps.length + bl.length;
   ps.sort((a, b) => (b.p.host ? 1 : 0) - (a.p.host ? 1 : 0));
   const setB = L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL, botn: rzNames().slice(0, NBL.length)}); netRoom(); };
+  const bd = phongBd(); if (bd !== 'thuong') BAN.taiMua(bd);
   PBGroom.theme('rung-tranh-ba', {bg: '#2f6b2c', bg2: '#4f9a3a'});
   PBGroom.mount(PBGroom.room(1), PBGroom.html({id: 'rung-tranh-ba', title: 'Rừng Tranh Bá', code: NET.code, host, max: 4, min: 2, cover: 'do-choi/bia-5.webp',
-    top: XOAYN + FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join(''),
+    top: XOAYN + FACS.map(f => { const o = own[f], me = o && o.id === myId; return `<button type="button" data-wr="pick" data-v="${f}" class="${me ? 'w-on' : o ? 'w-busy' : ''}" aria-pressed="${!!me}" title="${MENU_F[f][1]}"><img src="${IMG.ch[f]}" alt=""><span>${FAC[f].short}</span></button>`; }).join('') + `<div class="rbd" role="radiogroup" aria-label="Bản đồ">${Object.keys(BDO).map(k => `<button type="button" data-wr="m:map" data-v="${k}" class="${k === bd ? 'w-on' : ''}" role="radio" aria-checked="${k === bd}"${host ? '' : ' disabled'} title="${BDO[k][2]}"><img src="${BDO[k][1]}" alt=""><span>${BDO[k][0]}</span></button>`).join('')}</div>`,
     people: ps.map((x, i) => { const f = facOf(x), r = PBGroom.row({name: clN(x.p.nm) || 'Người chơi', me: x.me, host: !!x.p.host, pid: x.id}, i, host); r.sub = f ? 'Phe ' + FAC[f].short : 'Chưa chọn phe'; if (f) r.av = pic(f); return r; }),
     bots: bl.map((l, i) => { const nm = bn[i] || ('Máy ' + (i + 1)), Z = ZBR(); return {k: 'b' + nm, i, lvl: l, ro: !host, name: nm, sub: free[i] ? FAC[free[i]].short : '', tag: Z ? Z.tag : '', av: Z ? Z.av(nm, {nt: 1}) : pic(free[i] || 'cat')}; }),
     note: !mine ? 'Chạm một phe để chọn' : host ? (!ready ? 'Chờ mọi người chọn phe' : n < 2 ? 'Cần thêm 1 người hoặc máy để bắt đầu' : '') : hp ? 'Chờ ' + clN(hp.p.nm) + ' bắt đầu ván' : 'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
@@ -3083,12 +3098,15 @@ function netRoom(){
       lvl: (i, v) => { if (RLV.some(r => r[0] === v)) setB(NBL.map((x, k) => k === i ? v : x)); },
       pick: f => { auInit(); netClick('f:' + f); }, say: d => roomSay(d.v),
       kick: d => { PBGroom.ask('Mời ' + d.n + ' ra khỏi phòng?', 'Mời ra', () => { NKICK.add(d.pid); NET.room.presence({kick: [...NKICK]}); netRoom(); }); },
-      xfer: d => { PBGroom.ask('Trao quyền chủ phòng cho ' + d.n + '?', 'Trao quyền', () => { NET.host = false; NET.room.presence({host: 0, xfer: {id: d.pid, t: Date.now(), bots: NBL}}); netRoom(); }); },
+      xfer: d => { PBGroom.ask('Trao quyền chủ phòng cho ' + d.n + '?', 'Trao quyền', () => { NET.host = false; NET.room.presence({host: 0, xfer: {id: d.pid, t: Date.now(), bots: NBL, map: NET.map}}); netRoom(); }); },
+      'm:map': d => { if (!NET.host || !BDO[d.v]) return; if (d.v !== 'thuong' && netPeers().some(x => !x.me && (+x.p.rv || 1) < 8)) return toast('Có người trong phòng đang dùng bản cũ, nhờ họ tải lại trang để chơi bản đồ mùa đông'); NET.map = RMAP = d.v; try { localStorage.setItem('rtb-map', RMAP); } catch (e){} NET.room.presence({map: NET.map}); netRoom(); },
       home: roomLeave, 'm:leave': roomLeave, 'm:snd': () => { auInit(); setSound(!AU.on); netRoom(); }, 'm:guide': () => window.open('luat.html', '_blank')});
   const inv = document.getElementById('l-inv'); if (inv && !inv.firstChild){ inv.innerHTML = `<div class="wr-invx"><span>Gửi mã phòng cho bạn bè</span><button type="button" class="pri">Gửi lời mời</button></div>`; inv.querySelector('button').onclick = roomShare; }
   const f = document.querySelector('#lroom .chatForm'); if (f && !f._b){ f._b = 1; f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); if (roomSay(i.value)) i.value = ''; i.focus({preventScroll: true}); }; }
   roomChat();
 }
+/* bản đồ của phòng: chủ phòng chọn, cả phòng thấy. Phòng có máy chưa tải bản mới thì chơi bản đồ thường */
+function phongBd(){ const ps = netPeers(), h = NET.host ? null : ps.find(x => x.p.host && !x.me), m = NET.host ? NET.map : h ? bdOK(h.p.map) : 'thuong'; return ps.some(x => !x.me && (+x.p.rv || 1) < 8) ? 'thuong' : m; }
 function roomShare(){ const u = location.origin + location.pathname, t = `Vào chơi Rừng Tranh Bá với mình nhé, mã phòng ${NET.code}:`; PBGroom.share({title: 'Rừng Tranh Bá', text: t, url: u}, () => copyT(t + ' ' + u, 'Đã sao chép lời mời, dán vào Zalo/Messenger để gửi')); }
 function roomLeave(){ PBGroom.ask('Rời phòng ' + NET.code + '?', 'Rời phòng', () => netClick('leave')); }
 function netClick(a){
@@ -3109,6 +3127,7 @@ function netHostStart(){
   const free = FACS.filter(f => !own[f]), act = {}, lv = {}; FACS.forEach(f => { act[f] = !!own[f]; });
   free.slice(0, NBL.length).forEach((f, i) => { act[f] = true; lv[f] = NBL[i]; });
   const st = {seed: 1 + Math.floor(Math.random() * 2147483000), seats, act, lv, rv: Math.min(LUATV, ...ps.map(x => x.me ? LUATV : +x.p.rv || 1))};
+  if (NET.map !== 'thuong'){ if (st.rv >= 8) st.map = NET.map; else toast('Có máy đang dùng bản cũ nên ván này chơi bản đồ thường'); }
   NET.room.presence(st.rv > 1 ? {start2: st} : {start: st}); netBegin(st);      // máy bản cũ vào xem sau không hiểu start2 nên đứng ngoài, không xem ván sai
 }
 function netBegin(st, lai){
@@ -3272,6 +3291,7 @@ function menuStep(st){
         <h2 class="lb-title">Rừng Tranh Bá</h2></div>
       <div class="lb-body">${XOAYN}
         <section class="lb-sec"><h3>Phe của bạn</h3><div class="lb-facs">${FACS.map(f => `<button type="button" data-bf="${f}" class="${f === RFAC ? 'on' : ''}" aria-pressed="${f === RFAC}"><img src="${IMG.ch[f]}" alt=""><span>${MENU_F[f][0]}</span></button>`).join('')}</div></section>
+        <section class="lb-sec bdo"><h3>Bản đồ</h3><div class="lb-bdo" role="radiogroup" aria-label="Bản đồ">${Object.keys(BDO).map(k => `<button type="button" data-bd="${k}" class="${k === RMAP ? 'on' : ''}" role="radio" aria-checked="${k === RMAP}"><img src="${BDO[k][1]}" alt=""><span>${BDO[k][0]}<small>${BDO[k][2]}</small></span></button>`).join('')}</div></section>
         <section class="lb-sec"><h3>Số máy chơi cùng</h3><div class="lb-seg" role="radiogroup" aria-label="Số máy">${[1,2,3].map(n => `<button type="button" data-bn="${n}" class="${n === RBL.length ? 'on' : ''}" role="radio" aria-checked="${n === RBL.length}">${n}</button>`).join('')}</div></section>
         <section class="lb-sec"><h3>Độ khó</h3><div class="lb-seg lv" role="radiogroup" aria-label="Độ khó">${LV.map(([v, t]) => `<button type="button" data-ball="${v}" class="${v} ${all === v ? 'on' : ''}" role="radio" aria-checked="${all === v}">${t}</button>`).join('')}</div></section>
         <section class="lb-sec"><h3>Người chơi<span>${RBL.length + 1} người</span></h3><div class="lb-ppl">
@@ -3289,7 +3309,8 @@ function menuStep(st){
   menuEl.innerHTML = h;
   document.body.classList.toggle('lbskin', !!menuEl.querySelector('.lb'));
   rbxBind('rbxm', () => RBL, L => { RBL = L; try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); } catch (e){} menuStep('home'); }, 1, () => 3);
-  if (st === 'bot'){ const sv = () => { try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); localStorage.setItem('rtb-fac', RFAC); } catch (e){} };
+  if (st === 'bot'){ const sv = () => { try { localStorage.setItem('rtb-bots', JSON.stringify(RBL)); localStorage.setItem('rtb-fac', RFAC); localStorage.setItem('rtb-map', RMAP); } catch (e){} }; if (RMAP !== 'thuong') BAN.taiMua(RMAP);
+    menuEl.querySelectorAll('[data-bd]').forEach(b => b.onclick = e => { e.stopPropagation(); RMAP = bdOK(b.dataset.bd); sv(); menuStep('bot'); });
     menuEl.querySelectorAll('[data-bf]').forEach(b => b.onclick = e => { e.stopPropagation(); RFAC = b.dataset.bf; sv(); menuStep('bot'); });
     menuEl.querySelectorAll('[data-bn]').forEach(b => b.onclick = e => { e.stopPropagation(); const n = +b.dataset.bn, d = RBL[RBL.length - 1] || 'med'; while (RBL.length < n) RBL.push(d); RBL.length = n; sv(); menuStep('bot'); });
     menuEl.querySelectorAll('[data-ball]').forEach(b => b.onclick = e => { e.stopPropagation(); RBL = RBL.map(() => b.dataset.ball); sv(); menuStep('bot'); });
@@ -3297,7 +3318,7 @@ function menuStep(st){
   const rf = document.getElementById('rfac'); if (rf) rf.onchange = () => { RFAC = rf.value; try { localStorage.setItem('rtb-fac', RFAC); } catch (e){} menuStep('home'); };
   rbxBind('rbxr', () => NBL, L => { NBL = L; if (NET.room) NET.room.presence({bots: NBL}); menuStep('room'); }, 0, () => Math.max(0, 4 - netPeers().length));
   menuEl.querySelectorAll('[data-nk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Mời người này ra khỏi phòng?')) return; NKICK.add(b.dataset.nk); NET.room.presence({kick: [...NKICK]}); menuStep('room'); });
-  menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL}}); menuStep('room'); });
+  menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL, map: NET.map}}); menuStep('room'); });
 }
 function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
 function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; }
@@ -3312,13 +3333,13 @@ function cornerPick(cb){
   box.onclick = e => { const t = e.target.closest('[data-c]'); if (!t) return; box.className = ''; box.innerHTML = ''; box.onclick = null; document.body.classList.remove('chongoc'); cb(+t.dataset.c); };
 }
 /* hết ván: rời phòng cũ mà không tải lại trang (giữ toàn màn hình), rồi mở phòng mới hoặc về trang chủ */
-function xongVan(){ try { if (NET.room) NET.room.leave(); } catch (e){} xoaVan(); NET.room = null; NET.on = false; NET.started = false; NET.fac = null; NET.lai = null; document.getElementById('over').style.display = 'none'; }
+function xongVan(){ try { if (NET.room) NET.room.leave(); } catch (e){} xoaVan(); NET.room = null; NET.on = false; NET.started = false; NET.fac = null; NET.lai = null; NET.mapLai = null; document.getElementById('over').style.display = 'none'; }
 function phongMoi(){ xongVan(); NBL = []; NKICK.clear(); showMenu(); netClick('mk'); }
 /* Chơi lại khi online: cả bàn cùng tính ra một mã phòng mới từ ván vừa xong, ai bấm Chơi lại cũng gặp nhau ở đó, giữ phe cũ.
    Chủ phòng cũ vẫn làm chủ; chủ không quay lại thì người đứng đầu trong những người đã vào làm chủ thay. */
 async function choiLaiOnline(){
   const st = NET.st, f = NET.fac, chu = NET.host, bots = FACS.filter(x => st.act && st.act[x] && !st.seats[x]).map(x => (st.lv && st.lv[x]) || 'med'); let ma = 1000 + st.seed % 9000; if (String(ma) === NET.code) ma = 1000 + (ma + 1) % 9000;
-  xongVan(); NKICK.clear(); NBL = bots; showMenu(); await netJoin(String(ma), chu); if (!NET.room) return;
+  xongVan(); NKICK.clear(); NBL = bots; showMenu(); NET.mapLai = bdOK(st.map); await netJoin(String(ma), chu); if (!NET.room) return;
   NET.lai = {hang: chu ? 0 : f ? 1 + FACS.indexOf(f) : 9, tu: Date.now()}; NET.room.presence(Object.assign({hang: NET.lai.hang, bots: NBL}, f ? {fac: f, ft: Date.now()} : {})); const phong = NET.room;
   for (let i = 0; i < 400 && NET.room === phong && !NET.on; i++){ await sleep(1500); if (NET.room === phong && !NET.on) giuChu(); }
 }
@@ -3327,7 +3348,9 @@ function giuChu(){
   if (NET.host && h && cao(h)){ NET.host = false; doi = true; } else if (!NET.host && !h && Date.now() - NET.lai.tu > 5000 && !L.some(cao)){ NET.host = true; doi = true; }
   if (doi){ NET.room.presence({host: NET.host ? 1 : 0}); if (NET.step === 'room') menuStep('room'); }
 }
-function restartGame(){ if (NET.on) return choiLaiOnline(); if (S && !S.ai.cat) cornerPick(c => newGame(c)); else newGame(); }
+function restartGame(){ if (NET.on) return choiLaiOnline(); const vao = hatVan(newGame); if (S && !S.ai.cat) cornerPick(vao); else vao(); }
+/* bốc hạt ngẫu nhiên của ván và bày loài các khu ngay, để người chơi Mèo thấy đúng khu Cáo, Thỏ, Chuột rồi mới chọn góc đặt Pháo đài */
+function hatVan(cb){ const hat = window.__seed != null ? window.__seed : Math.floor(Math.random() * 4294967295); bayMua(RMAP, (hat >>> 0) || 1); return c => { const cu = window.__seed; window.__seed = hat; try { cb(c); } finally { window.__seed = cu; } }; }
 const TIPS={cat:['Mèo: xây xưởng cưa, nhà lính, đe để lấy điểm.','Mỗi lượt có 3 hành động, bài chim cho thêm.','Gỗ phải nối liền qua các khu bạn cai trị.'],bird:['Chim: xếp lá vào Sắc lệnh (4 cột).','Mỗi lượt làm lần lượt từ trái sang phải.','Làm không được là Rối loạn: mất điểm, đổi chỉ huy.'],wood:['Liên minh: rải cảm tình để lấy lá ủng hộ.','Đủ lá thì Nổi dậy, đặt căn cứ, gọi quân.','Cuối lượt dùng sĩ quan để đi, đánh, tuyển.'],vag:['Lãng khách: đi một mình, dùng vật phẩm làm hành động.','Giúp đỡ phe khác để kết bạn, lấy điểm.','Vào rừng nghỉ để sửa đồ hỏng.']};
 function showTip(f){ try{ if (localStorage.getItem('rtb_tip_'+f)) return; localStorage.setItem('rtb_tip_'+f,'1'); }catch(e){}
   let t = document.getElementById('tip'); if (!t){ t = document.createElement('div'); t.id = 'tip'; document.body.appendChild(t); t.onclick = () => t.classList.remove('on'); }
@@ -3338,7 +3361,7 @@ function startPlay(f){
   FACS.forEach(x => { ACTIVE[x] = x === f || bf.includes(x); S.ai[x] = x !== f; AIFLAG[x] = x !== f; AILV[x] = 'med'; });
   bf.forEach((x, i) => { AILV[x] = RBL[i] || 'med'; });
   document.getElementById('over').style.display = 'none';
-  const go = c => { gameStarted = true; newGame(c); document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); toast(`Bạn chơi ${MENU_F[f][0]}. Chạm khu có quân, rồi chạm khu sáng để đi.`); showTip(f); };
+  const go = hatVan(c => { gameStarted = true; newGame(c); document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); toast(`Bạn chơi ${MENU_F[f][0]}. Chạm khu có quân, rồi chạm khu sáng để đi.`); showTip(f); });
   if (f === 'cat'){ hideMenu(); cornerPick(go); } else go();
 }
 menuEl.addEventListener('click', e => {
@@ -3512,11 +3535,11 @@ function updO(){
   if (S.armed === 'build' || S.armed === 'build:roost') CL.forEach((_, i) => { if (tgtOK(S.armed, i)) lit(i); }); else if (S.sel !== null && S.sel >= 0 && (S.askBuild || mode === 'build')) lit(S.sel);
 }
 /* bãi trống giữa rừng nơi Lãng khách đứng: nền cỏ sáng, viền trắng */
-const bayTex = cvTex(512, (x, S) => { const h = S / 2, g = x.createRadialGradient(h, h, 0, h, h, h * .92); g.addColorStop(0, 'rgba(214,232,150,.95)'); g.addColorStop(.72, 'rgba(176,206,110,.85)'); g.addColorStop(.86, 'rgba(150,186,92,.6)'); g.addColorStop(1, 'rgba(150,186,92,0)'); x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 7); x.fill(); x.lineWidth = S * .02; x.strokeStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(h, h, h * .8, 0, 7); x.stroke(); });
+const bayTexMoi = M => cvTex(512, (x, S) => { const h = S / 2, g = x.createRadialGradient(h, h, 0, h, h, h * .92); g.addColorStop(0, M[0]); g.addColorStop(.72, M[1]); g.addColorStop(.86, M[2]); g.addColorStop(1, M[3]); x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 7); x.fill(); x.lineWidth = S * .02; x.strokeStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(h, h, h * .8, 0, 7); x.stroke(); }), bayTex = {thuong: bayTexMoi(['rgba(214,232,150,.95)', 'rgba(176,206,110,.85)', 'rgba(150,186,92,.6)', 'rgba(150,186,92,0)']), dong: bayTexMoi(['rgba(250,253,255,.96)', 'rgba(222,234,248,.88)', 'rgba(176,198,226,.6)', 'rgba(176,198,226,0)'])};
 /* hàng thông đứng quanh Lãng khách lúc đang ở trong rừng, chừa phía trước để thấy rõ con vật. [ngang, dọc, cao] */
 const CAYR = [[-1.500, -2.900, 4.4], [1.200, -3, 4.8], [-3.700, -2, 4.6], [3.500, -2.100, 4.5], [-5.100, -.5, 4.2], [5, -.6, 4.300], [-5.500, 1.300, 3.6], [5.600, 1.400, 3.400]];
-const cayTex = cvTex(256, (x, S) => { const T = (y, w, h, a, b) => { const g = x.createLinearGradient(128 - w, 0, 128 + w, 0); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, '#12351c'); x.fillStyle = g; x.beginPath(); x.moveTo(128, y); x.quadraticCurveTo(128 + w * .45, y + h * .62, 128 + w, y + h); x.quadraticCurveTo(128 + w * .5, y + h * .9, 128 + w * .34, y + h * 1.04); x.quadraticCurveTo(128, y + h * .92, 128 - w * .34, y + h * 1.04); x.quadraticCurveTo(128 - w * .5, y + h * .9, 128 - w, y + h); x.quadraticCurveTo(128 - w * .45, y + h * .62, 128, y); x.fill(); };
-  x.fillStyle = 'rgba(16,34,10,.42)'; x.beginPath(); x.ellipse(134, 236, 74, 15, 0, 0, 7); x.fill(); x.fillStyle = '#5a3a1c'; x.fillRect(117, 196, 22, 42); T(110, 84, 106, '#5f9a45', '#2f6b34'); T(62, 68, 92, '#6fae4e', '#357a3a'); T(12, 50, 84, '#8ac45c', '#3f8a41'); });
+const cayTexMoi = M => cvTex(256, (x, S) => { const T = (y, w, h, a, b) => { const g = x.createLinearGradient(128 - w, 0, 128 + w, 0); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, '#12351c'); x.fillStyle = g; x.beginPath(); x.moveTo(128, y); x.quadraticCurveTo(128 + w * .45, y + h * .62, 128 + w, y + h); x.quadraticCurveTo(128 + w * .5, y + h * .9, 128 + w * .34, y + h * 1.04); x.quadraticCurveTo(128, y + h * .92, 128 - w * .34, y + h * 1.04); x.quadraticCurveTo(128 - w * .5, y + h * .9, 128 - w, y + h); x.quadraticCurveTo(128 - w * .45, y + h * .62, 128, y); x.fill(); };
+  x.fillStyle = 'rgba(16,34,10,.42)'; x.beginPath(); x.ellipse(134, 236, 74, 15, 0, 0, 7); x.fill(); x.fillStyle = '#5a3a1c'; x.fillRect(117, 196, 22, 42); T(110, 84, 106, ...M[0]); T(62, 68, 92, ...M[1]); T(12, 50, 84, ...M[2]); }), cayTex = {thuong: cayTexMoi([['#5f9a45', '#2f6b34'], ['#6fae4e', '#357a3a'], ['#8ac45c', '#3f8a41']]), dong: cayTexMoi([['#9dbdc9', '#2f5f62'], ['#c9dde8', '#3f7474'], ['#f4f9ff', '#5c908f']])};
 function updSlotHi(){
   if (!slotHi.parent) scene.add(slotHi);
   updDest(); updO(); nhinHuong(); giayUpd();
@@ -3841,7 +3864,7 @@ function veTinh(){
   else if (!g && (!daMo || gCu)) (el.nguon?.isConnected && tb.contains(el.nguon) ? el.nguon : q('.dong')).focus({preventScroll:true});
 }
 /* tải sẵn hình của cả bốn bảng lúc rảnh, để mở bảng hay chuyển phe là hiện ngay */
-function taiSan(){ if (taiSan.x) return; if (S.order.includes('bird')) HL.nap(); taiSan.x = ['do-choi/vien-go-1.webp', ...new Set(S.order.flatMap(f => [...(soLieu(f).map(x => x[1]).join('') + theRieng(f) + hangTai(f)).matchAll(/src="([^"]+)"/g)].map(m => m[1])))].map(u => { const m = new Image(); m.src = u; if (m.decode) m.decode().catch(() => {}); return m; }); }
+function taiSan(){ if (taiSan.x) return; if (S.order.includes('bird')) DCH.nap(); taiSan.x = ['do-choi/vien-go-1.webp', ...new Set(S.order.flatMap(f => [...(soLieu(f).map(x => x[1]).join('') + theRieng(f) + hangTai(f)).matchAll(/src="([^"]+)"/g)].map(m => m[1])))].map(u => { const m = new Image(); m.src = u; if (m.decode) m.decode().catch(() => {}); return m; }); }
 /* chỉ khu trên bản đồ: ẩn bảng, làm sáng viền các khu, bấm nút là quay lại đúng chỗ đang xem. Không đụng tới lượt hay ô đang chọn */
 function soiKhu(L){ let b = document.getElementById('soiLai'); if (!b){ b = document.createElement('button'); b.id = 'soiLai'; b.type = 'button'; b.textContent = '↩ Về bảng thông tin'; document.body.append(b); b.addEventListener('click', e => { e.stopPropagation(); const l = SOI; SOI = null; b.classList.remove('on'); if (l){ TINH = l.f; GT = l.gt; } refresh(); }); } SOI = {f: TINH, gt: GT, khu: L}; TINH = null; b.classList.add('on'); refresh(); }
 const boSoi = () => { if (!SOI) return; SOI = null; document.getElementById('soiLai').classList.remove('on'); };
@@ -4392,9 +4415,9 @@ function giayUpd(){
   const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && luat5() && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
   if (ds) ds.forEach(b => { if (giayCan(b) < 2) return; const [gx, gz] = choGiay(b); L.push({x: gx, z: gz, h: `<b class="g2${thieuGiay(b) ? ' thieu' : ''}"><img src="${DKG.move}" alt="">2</b>`}); });
   if (trong){ const q = forestPos(S.vag.fo); L.push({x: q.x + 3.4, z: q.z + 1.2, h: `<b class="hq" style="--c:${MAU.vag}">1</b>`}); }
-  if (!rungDau){ rungDau = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: bayTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); rungDau.scale.setScalar(RUNGR * 2.3); rungDau.renderOrder = 2.45; scene.add(rungDau); }
+  if (!rungDau){ rungDau = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: bayTex[MUADANG], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); rungDau.scale.setScalar(RUNGR * 2.3); rungDau.renderOrder = 2.45; scene.add(rungDau); }
   rungDau.visible = !!trong; if (trong){ const q = forestPos(S.vag.fo); rungDau.position.set(q.x, GY + .22, q.z); }
-  if (!cayDau){ cayDau = new THREE.Group(); CAYR.forEach(([x, z, c]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: cayTex, transparent: true, depthWrite: false, toneMapped: false})); m.center.set(.5, .06); m.scale.set(c * .78, c, 1); m.position.set(x, .1, z); m.renderOrder = 2.7 + z * .01; cayDau.add(m); }); scene.add(cayDau); }
+  if (!cayDau){ cayDau = new THREE.Group(); CAYR.forEach(([x, z, c]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: cayTex[MUADANG], transparent: true, depthWrite: false, toneMapped: false})); m.center.set(.5, .06); m.scale.set(c * .78, c, 1); m.position.set(x, .1, z); m.renderOrder = 2.7 + z * .01; cayDau.add(m); }); scene.add(cayDau); }
   cayDau.visible = !!trong; if (trong){ const q = forestPos(S.vag.fo); cayDau.position.set(q.x, GY, q.z); }
   datHTML(giayEl, L.map(o => o.h).join('')); GIAYB = L.map((o, i) => ({x: o.x, z: o.z, b: giayEl.children[i]})); giayPos();
 }
@@ -4780,7 +4803,7 @@ renderer.setAnimationLoop(() => {
     if (now - Q.t > 2000){ const fps = Q.f * 1000 / (now - Q.t); Q.t = now; Q.f = 0;
       if (fps < (Q.lv >= 3 ? 24 : 38) && Q.lv < 5 && !LITE && gameStarted){ Q.lv++;
         if (Q.lv === 1) renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), MOBILE ? 1.2 : 1.25));
-        else if (Q.lv === 2) BAN.U.may.value = 0;
+        else if (Q.lv === 2){ BAN.U.may.value = 0; BAN.nhe = true; }
         else if (Q.lv === 3){ sun.castShadow = false; renderer.shadowMap.enabled = false; brawlLite = true; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
         else if (Q.lv === 4){ renderer.setPixelRatio(1); }
         else renderer.setPixelRatio(.8);
@@ -4795,7 +4818,7 @@ setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); set
 if (VANDO) vaoLai(VANDO); else moMan(doiPhong);
 
 window.__cam = {camera, controls, stop: () => { camFocus = null; camGoal = null; }};
-window.__game = {setLod, SUP, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
+window.__game = {BAN, xaoLoai, LOAIG, setLod, SUP, stepFaceFX, GIU, CHET, dkI, stopParade, finish, forestPos, layPos, frontPos, symPos, vagPos, slotPos, nhaAt: (x, y) => nhaAt(x, y), mkAny: (f, t) => t === 'keep' ? makeKeep() : t === 'ruin' ? makeRuin() : f === 'wood' ? makeWoodBase(t) : makeBuilding(f, BTYPE[f][t].m), controls, setLod, setPhase, moveWhy, canGo, tgtOK, tapClearing, usable, FIT, mkB: (f,k) => makeBuilding(f,k), NET, THREE, showDice: (a,b) => showDice(a,b), vBuild: (c,i,t,f) => vBuild(c,i,t,f), vSym: c => vSym(c), vQuestMark: c => vQuestMark(c), refresh: () => refresh(), doMove: (a, b, n) => doMove(a, b, n), zoomTo: cid => zoomToClearing(cid), get camera(){return camera}, get scene(){return scene}, get vis(){return vis}, get S(){return S}, CL, CARDS, doCraft: (f, i) => doCraft(f, i), craftWhy: (f, c) => craftWhy(f, c), runEff: (f, n) => runEff(f, n), pieces: f => pieces(f), takeDomWhy: f => takeDomWhy(f), doTakeDom: (f, s, i) => doTakeDom(f, s, i), onceEffect: (f, n) => onceEffect(f, n), ruler: c => ruler(c), junkIdx: f => junkIdx(f), battleCards: (...a) => battleCards(...a), fightRound: (...a) => fightRound(...a), doDominance: (...a) => doDominance(...a), slotPos: (a, b) => slotPos(a, b), syncStock: () => syncStock(), startTurn: (f) => startTurn(f), canAddDecree, decreeList, toDay: () => toDay(), toEvening: () => toEvening(), endTurn: () => endTurn(), doRecruit, hospital, doBuild, doExtra, doOverwork, doAddDecree, decreeAdvance, doMobilize, doTrain, doSpread, doRevolt, doOrganize, doAid, doQuest, doExplore, doStrike, doRepair, doRest, canBuild, canAttack, refresh, recruitTargets, runAI, vSym, vSacrifice, doAttack, doMove, vSpawnWarrior, vqIdle, makeSymToken, brawlCloud, fallOut, get vis(){ return vis; }, startSwing, startHit, cheer, slump, setExpr, tweenTo, THREE, renderer, setPhase, clashFx, dustFx, burst, floatText, shock, makeRuin, makeBuilding, makeSym: makeSymToken, makePawn, stepTweens, CL, PATHS, controls, doSpread, doOrganize, doRevolt, doMobilize, doTrain, doAid, doQuest, doExplore, doRest, FOES, get S(){ return S; }, makeBuilding, makeSym: makeSymToken, makePawn, doMove, doBuild, doAttack, doRecruit, endTurn, THREE, scene, camera};
 
 // Tương thích với công cụ kiểm tra bảng phe. Chỉ có một bảng và một nơi nhận thao tác avatar.
 window.__fpn = {

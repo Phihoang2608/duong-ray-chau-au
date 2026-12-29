@@ -31,6 +31,9 @@ const co = (x0, x1, y, z1, z0, k) => [x0 * k, x1 * k, y * k, z1 * k, z0 * k], CO
 CO.base_fox = CO.base_rabbit = CO.base_mouse = co(1.0, 2.5, 1.0, 4.28, 3.15, .984);
 const TEN = ['sawmill', 'workshop', 'recruiter', 'roost', 'base_fox', 'base_rabbit', 'base_mouse', 'ruin', 'keep-t', 'keep-p', 'sym', 'o', 'go'], BANSO = {sym: 6, sawmill: 6, workshop: 7, roost: 8, go: 1};
 
+/* HAI MÙA CỦA CÙNG MỘT BÀN: khu, đường, cầu, ô xây nằm y một chỗ, chỉ khác ảnh nền. ria: màu rừng mờ ngoài rìa; bang: 1 = sông đóng băng, không chảy */
+const MUA = {thuong: {nen: 'nen-7', ria: [.17, .29, .16], dam: .34, bang: 0, bong: 0x24340f, dam2: .42}, dong: {nen: 'nen-dong-1', ria: [.22, .33, .42], dam: .30, bang: 1, bong: 0x24344f, dam2: .36}};
+
 export async function dungBan({scene, renderer, mobile, GY}){
   const U = {t: {value: 0}, sac: {value: new THREE.Color(1, 1, 1)}, may: {value: .10}, a: {value: 1}}, G = new THREE.Group(); G.name = 'ban'; scene.add(G);
   const lon = !mobile && renderer.capabilities.maxTextureSize >= 4096;
@@ -40,19 +43,19 @@ export async function dungBan({scene, renderer, mobile, GY}){
 
   /* mặt bàn: ngoài rìa ảnh thì soi gương tiếp nên không bao giờ lộ mép */
   const w = VUNG.w * M, h = VUNG.h / SE * M, g = new THREE.PlaneGeometry(w * 5, h * 5); g.rotateX(-Math.PI / 2); { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5 - 2, uv.getY(i) * 5 - 2); }
-  const m = new THREE.ShaderMaterial({depthWrite: false, depthTest: false, toneMapped: false, uniforms: {map: {value: nen}, uW: {value: nuoc}, uN: {value: nhieu}, uT: U.t, uS: U.sac, uM: U.may, uA: U.a, uL: {value: new THREE.Vector4(.12, .16, .19, .22)}},
+  const m = new THREE.ShaderMaterial({depthWrite: false, depthTest: false, toneMapped: false, uniforms: {map: {value: nen}, uW: {value: nuoc}, uN: {value: nhieu}, uT: U.t, uS: U.sac, uM: U.may, uA: U.a, uR: {value: new THREE.Vector4(...MUA.thuong.ria, MUA.thuong.dam)}, uB: {value: 0}, uL: {value: new THREE.Vector4(.12, .16, .19, .22)}},
     vertexShader: 'varying vec2 vUv; varying vec2 vP; void main(){ vUv = uv; vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform sampler2D map, uW, uN; uniform float uT, uM, uA; uniform vec3 uS; uniform vec4 uL; varying vec2 vUv, vP;
+    fragmentShader: `uniform sampler2D map, uW, uN; uniform float uT, uM, uA, uB; uniform vec3 uS; uniform vec4 uL, uR; varying vec2 vUv, vP;
 float gap(float t, float lo, float hi){ if (t < 0.) return lo * (1. - abs(1. - mod(-t / lo, 2.))); if (t > 1.) return 1. - hi * (1. - abs(1. - mod((t - 1.) / hi, 2.))); return t; }      // ngoài mép ảnh: chỉ lặp lại dải rừng, không lặp khu đất
 void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w));
   vec2 b0 = vec2(vUv.x * 152. - 26., (1. - vUv.y) * 94. - 19.), d0 = max(max(-b0, b0 - vec2(100., 56.)), 0.) / vec2(22., 18.); float xa = clamp(max(d0.x, d0.y), 0., 1.);
   float gio = texture2D(uN, vP * .012).r; vec2 lay = vec2(sin(uT * 1.15 + gio * 14.), .35 * sin(uT * .9 + gio * 9.)) * .00042 * uA * smoothstep(.10, .45, xa) * smoothstep(.50, .62, gio);      // vài khoảnh cây ngoài rìa lay rất nhẹ
   vec3 c = texture2D(map, u + lay).rgb; vec4 w = texture2D(uW, u);
-  if (w.r > .02){ vec2 f = (w.gb / max(w.r, .001) * 2. - 1.); f.y = -f.y; float a = fract(uT * .16), b = fract(uT * .16 + .5), k = abs(a - .5) * 2.;                       // nước trôi theo dòng
+  if (w.r > .02 && uB < .5){ vec2 f = (w.gb / max(w.r, .001) * 2. - 1.); f.y = -f.y; float a = fract(uT * .16), b = fract(uT * .16 + .5), k = abs(a - .5) * 2.;                       // nước trôi theo dòng
     vec2 q = vP * .085; float n = mix(texture2D(uN, q - f * a * .5).g, texture2D(uN, q + .37 - f * b * .5).g, k), n2 = texture2D(uN, vP * .19 + vec2(uT * .02, -uT * .015)).b;
     c += w.r * (smoothstep(.60, .78, n) * vec3(.05, .09, .08) + smoothstep(.70, .80, n2 * .6 + n * .4) * vec3(.16)); c -= w.r * smoothstep(.42, .26, n) * vec3(.03, .04, .02); }
   c *= 1. - uM * smoothstep(.50, .70, texture2D(uN, vP * .0034 + uT * vec2(.0024, .0013)).r);                                                                          // bóng mây trôi rất nhẹ
-  c = mix(c, vec3(.17, .29, .16), .34 * xa);
+  c = mix(c, uR.rgb, uR.a * xa);
   gl_FragColor = vec4(c * uS, 1.);
   #include <colorspace_fragment>
 }`});
@@ -72,5 +75,19 @@ void main(){ vec2 u = vec2(gap(vUv.x, uL.x, uL.y), gap(vUv.y, uL.z, uL.w));
     const [kw, up, dn, ox] = KHUNG[t] || KM, k = kw + '_' + up; if (!GM[k]){ const q = new THREE.PlaneGeometry(kw * M, (up + dn) / CE * M); q.translate(ox * M, (up - dn) / 2 / CE * M, 0); GM[k] = q; }
     const o = new THREE.Group(), s = new THREE.Mesh(GM[k], TM[t] || new THREE.MeshBasicMaterial({color: 0xb98a4a})); s.renderOrder = 4; o.add(s); o.userData = {root: o, mieng: t}; return o;
   }
-  let tn = 0, tc = 0; return {group: G, U, bong, mieng, step(t){ if (U.a.value > 0) tn += Math.min(.1, Math.max(0, t - tc)); tc = t; U.t.value = tn % 3600; }};      // tắt chuyển động thì nước và cờ đứng yên
+  /* đổi mùa: ảnh nền mùa đông chỉ tải khi có người chọn. Ảnh chưa về thì bàn vẫn là nền cũ, về tới nơi thì thay ngay, không dừng ván */
+  const kho = {thuong: Promise.resolve(nen)}; let dang = 'thuong', muon = 'thuong', tuyet = null, nhe = false;
+  const taiMua = k => kho[k] || (kho[k] = anh(MUA[k].nen + (lon ? '.webp' : '-nho.webp')).then(t => { if (!t){ delete kho[k]; return null; } t.anisotropy = an; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t; }));
+  async function mua(k){ muon = k; if (k === dang) return true; const t = await taiMua(k); if (!t || muon !== k || dang === k) return dang === k; const cu = m.uniforms.map.value, q = MUA[k];
+    m.uniforms.map.value = t; m.uniforms.uR.value.set(...q.ria, q.dam); m.uniforms.uB.value = q.bang; bong.material.color.set(q.bong); bong.material.opacity = q.dam2; dang = k; cu.dispose(); if (k === 'dong' && !tuyet) tuyet = tuyetRoi(); return true; }      // dispose: trả lại bộ nhớ đồ họa của nền cũ, ảnh gốc còn đó nên đổi lại không phải tải
+  /* tuyết rơi thưa và nhỏ, chỉ có ở bản đồ mùa đông; máy yếu hoặc tắt chuyển động nền thì không có */
+  function tuyetRoi(){
+    const n = mobile ? 70 : 110, P = new Float32Array(n * 3), B = new Float32Array(n * 2), g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++){ P.set([(Math.random() - .5) * 150, Math.random() * 60, (Math.random() - .5) * 110], i * 3); B.set([.7 + Math.random() * .8, Math.random() * 6.28], i * 2); }
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('bay', new THREE.BufferAttribute(B, 2));
+    const o = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, depthTest: false, toneMapped: false, uniforms: {uT: U.t, uP: {value: 1}},
+      vertexShader: 'attribute vec2 bay; uniform float uT, uP; varying float vA; void main(){ vec3 p = position; p.y = mod(p.y - uT * 3.2 * bay.x, 60.); p.x += sin(uT * .5 * bay.x + bay.y) * 2.2; vA = smoothstep(0., 8., p.y) * smoothstep(60., 50., p.y); gl_PointSize = 4.6 * bay.x * uP; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }',
+      fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., 1., 1., smoothstep(1., .25, d) * .85 * vA); }'}));
+    o.frustumCulled = false; o.renderOrder = 24; o.name = 'tuyet'; G.add(o); return o;
+  }
+  let tn = 0, tc = 0; return {group: G, U, bong, mieng, mua, taiMua, get dang(){ return dang; }, get muon(){ return muon; }, set nhe(v){ nhe = v; }, step(t){ if (U.a.value > 0) tn += Math.min(.1, Math.max(0, t - tc)); tc = t; U.t.value = tn % 3600; if (tuyet){ tuyet.visible = dang === 'dong' && U.a.value > 0 && !nhe; tuyet.material.uniforms.uP.value = renderer.getPixelRatio(); } }};      // tắt chuyển động thì nước và cờ đứng yên
 }

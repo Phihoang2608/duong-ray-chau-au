@@ -898,19 +898,11 @@ body #tools .tl #pbgv.dock :is(#pbgv-mic.on,#pbgv-spk.on){background:#cdeeb6;col
 #hl .o:before{content:"";position:absolute;inset:-34%;background:radial-gradient(closest-side,rgba(8,14,42,.72),rgba(8,14,42,.46) 55%,rgba(8,14,42,0));animation:hlhien .3s both}
 #hl canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}@keyframes hlhien{from{opacity:0}}
 #hl .tru{position:absolute;right:-9%;top:44%;display:flex;align-items:center;justify-content:center;width:calc(var(--v)*.21);height:calc(var(--v)*.21);border-radius:50%;background:var(--c);color:#fff;font:900 calc(var(--v)*.115)/1 var(--chu);letter-spacing:-.04em;box-shadow:0 5px 10px rgba(20,24,8,.4);animation:nhaylen .42s 1.6s cubic-bezier(.2,1.7,.4,1) both}
-/* Chim đổi chỉ huy */
-#dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.5)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}
-#dch .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.2);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
-#dch .av{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fffdf3;box-shadow:0 0 0 calc(var(--v)*.014) #fff8dc,0 0 0 calc(var(--v)*.03) #2f6fd6,0 10px 18px rgba(20,24,8,.4)}
-#dch .cu{animation:pncao .36s cubic-bezier(.2,1.5,.4,1) both,dchcu .6s .85s cubic-bezier(.5,0,.8,.4) forwards}
-#dch .moi{animation:dchmoi .55s 1.3s cubic-bezier(.2,1.5,.4,1) both}
-#dch .vm{position:absolute;z-index:2;left:21%;top:-31%;width:58%;overflow:visible;filter:drop-shadow(0 4px 3px rgba(40,24,4,.45));animation:pncao .36s .1s cubic-bezier(.2,1.5,.4,1) both,dchroi .62s .62s cubic-bezier(.4,0,.8,.6) forwards,dchdoi .5s 1.62s cubic-bezier(.3,1.35,.5,1) forwards}
-#dch .ten{position:absolute;z-index:3;left:50%;top:calc(var(--t) + var(--v)*.7);display:flex;align-items:center;gap:calc(var(--v)*.03);padding:calc(var(--v)*.022) calc(var(--v)*.06);border-radius:calc(var(--v)*.12);color:#fff;white-space:nowrap;background:#1f5fc4;box-shadow:inset 0 0 0 calc(var(--v)*.01) #f3cf5a,0 5px 12px rgba(20,24,8,.4);transform:translateX(-50%);animation:pnai .36s 1.9s cubic-bezier(.2,1.4,.4,1) both}
-#dch .ten b{font:900 max(18px,calc(var(--v)*.078))/1.15 var(--chu)}#dch .ten img{width:calc(var(--v)*.12);height:calc(var(--v)*.12);object-fit:contain;filter:drop-shadow(0 2px 2px rgba(10,20,50,.5))}
-@keyframes dchcu{0%{filter:none}30%{transform:rotate(-7deg);filter:grayscale(1)}to{transform:translateY(55%) scale(.6) rotate(-14deg);filter:grayscale(1) brightness(.7);opacity:0}}
-@keyframes dchmoi{0%{transform:translateY(60%) scale(.5);opacity:0}to{transform:none;opacity:1}}
-@keyframes dchroi{0%{transform:none}25%{transform:translate(12%,-18%) rotate(18deg);opacity:1}75%{opacity:1}to{transform:translate(120%,190%) rotate(150deg);opacity:0}}
-@keyframes dchdoi{0%{transform:translateY(-150%) rotate(-24deg);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+/* Chim đổi thủ lĩnh: cùng khuôn với #hl, cảnh vẽ ở len-ngoi.js */
+#dch{position:fixed;inset:0;z-index:56;display:none;overflow:hidden;pointer-events:none;font-family:var(--chu);--v:270px;--t:0px;--a:calc(var(--v)*.95)}#dch.on{display:block}#dch.tat{animation:pntat .3s both}#hl.tan{animation:hltan .38s both}@keyframes hltan{to{opacity:0}}
+#dch .o{position:absolute;left:50%;top:calc(var(--t) + var(--v)*.05);width:var(--a);height:var(--a);margin-left:calc(var(--a)*-.5)}
+#dch .o:before{content:"";position:absolute;inset:-34%;background:radial-gradient(closest-side,rgba(8,14,42,.72),rgba(8,14,42,.46) 55%,rgba(8,14,42,0));animation:hlhien .3s both}
+#dch canvas{position:absolute;left:-15.15%;top:-8.77%;width:130.3%;height:113.24%;animation:hlhien .16s both}#dch.noi canvas{animation:none}#dch.noi .o:before{animation-duration:.38s}
 @media(max-height:480px) and (orientation:landscape){#qh .tk{height:38px;border-radius:19px;gap:6px}#qh .tk .av{width:30px;height:30px}#qh .tk b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#qh *,#dch *,#hl *,.nhayd b,.nc .gt b.cong{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
@@ -997,3 +989,19 @@ body.slto #askBox.sl{display:none!important}#slto .co:has(.sang){cursor:pointer}
 /* chọn phe để đánh, bắn, giúp: avatar tròn to, không chữ */
 #chooseBox .luoi:has(>.anh){grid-auto-columns:max-content;justify-content:center}#chooseBox .luoi>button.anh{min-width:88px!important;min-height:0;padding:8px 10px 9px}#chooseBox .luoi>button.anh .av{width:64px;height:64px;box-shadow:0 0 0 2.500px #fff}
 #chooseBox.gan .luoi>button.anh{min-width:62px!important;padding:5px 7px 6px}#chooseBox.gan .luoi>button.anh .av{width:46px;height:46px}
+/* chọn bản đồ: phòng chơi với máy (.lb-bdo) và phòng chờ online (.rbd) */
+.lb-bdo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb-bdo button{min-width:0;min-height:72px;padding:6px;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--lb-line);border-radius:12px;background:var(--lb-soft);color:var(--lb-ink);font:600 13px/1.2 system-ui,sans-serif;text-align:left}
+.lb-bdo img{flex:0 1 92px;min-width:0;width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#cfd8c4}
+.lb-bdo span{flex:1;min-width:0}.lb-bdo small{display:block;margin-top:2px;font-weight:500;font-size:11.5px;line-height:1.2;color:var(--lb-mut)}
+.lb-bdo button.on{background:var(--lb-acc-sf);border-color:var(--lb-acc);color:var(--lb-acc-d);box-shadow:inset 0 0 0 1px var(--lb-acc)}
+#menu .labai .lb-bdo button.on{border-color:#ff9d1e;box-shadow:0 0 0 3px #ffd02e}#menu .labai .lb-bdo :is(button,span,small){font-family:var(--chu)!important}
+@media(max-width:480px){.lb-bdo button{flex-direction:column;align-items:stretch;text-align:center;gap:5px}.lb-bdo img{flex:none;width:100%}}
+@media(orientation:landscape) and (max-height:560px){.lb-body>.lb-sec.bdo{grid-column:auto!important}.lb-bdo button{min-height:0;height:72px;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;gap:3px;padding:5px}.lb-bdo img{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto}.lb-bdo span{flex:none}.lb-bdo small{display:none}}
+#lroom .wr-top .rbd{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button{flex-direction:row!important;justify-content:center!important;gap:8px!important;height:38px!important;padding:3px 8px 3px 4px!important}
+:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button img{flex:none!important;width:52px!important;height:30px!important;object-fit:cover!important;border-radius:7px!important}
+:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button:disabled:not(.w-on){opacity:.45!important}
+:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button.w-on:disabled{opacity:1!important}
+@media (min-width:560px) and (max-height:599px){:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button{height:30px!important}:root body.wroom:not(.ingame) #lroom#lroom#lroom#lroom .wr.wr .rbd button img{width:42px!important;height:24px!important}}
+@media(min-width:900px) and (min-height:561px){#menu .lb-body:has(>.bdo){display:grid;grid-template-columns:1fr 1fr;align-content:start}#menu .lb-body:has(>.bdo)>*{grid-column:1/-1}#menu .lb-body:has(>.bdo)>.lb-sec:is(:nth-child(2),.bdo){grid-column:auto}}

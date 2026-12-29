@@ -1,0 +1,21 @@
+name: tam mua dong
+on: { push: { branches: ['tam-mua-dong'] } }
+permissions: { contents: write }
+jobs:
+  lam:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { viec: [choi] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund; if [ "${{ matrix.viec }}" = quay ]; then sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg >/dev/null; fi
+        working-directory: tests-game
+      - run: |
+          mkdir -p /tmp/ra; RA=/tmp/ra VIEC=${{ matrix.viec }} npx playwright test mua-dong-tam --retries=0 --workers=2 --reporter=list > /tmp/ra/log.txt 2>&1 || true
+          tail -n 60 /tmp/ra/log.txt
+          [ -d /tmp/ra/k ] && ffmpeg -loglevel error -y -framerate 20 -i /tmp/ra/k/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" /tmp/ra/quay.mp4 && rm -rf /tmp/ra/k; ls -la /tmp/ra
+        working-directory: tests-game
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "ket qua ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/md-${{ matrix.viec }}
