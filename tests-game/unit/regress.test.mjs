@@ -213,3 +213,17 @@ test('Đảo Khai Hoang: đổi xong tài nguyên sang đúng người, đúng s
 test('Đảo Khai Hoang: thẻ Hiệp sĩ được ghi riêng, không ai phải bỏ bài, dời xong thì hết', () => {
   const { L, S, t } = KHV('hard', [0]); S.dice = [3, 4]; S.P[0].dev = ['knight']; S.P[1].res = [3, 3, 3, 3, 0]; S.robber = S.hex.findIndex(h => h.res >= 5); assert.ok(L.apply(S, 0, { t: 'knight' }, t)); assert.equal(S.kn, 1); assert.equal(S.step, 'robber'); assert.equal(S.disc ?? null, null); assert.equal(L.tot(S.P[1].res), 12);
   assert.equal(L.botAction(S, 0, t + 1000), null, 'máy chờ lá thẻ hiện xong'); const a = L.botAction(S, 0, t + 2000); assert.equal(a.t, 'robber'); assert.ok(L.apply(S, 0, a, t + 2000)); assert.equal(S.kn, undefined); assert.equal(S.step, 'main'); });
+
+// 29/12/2026 — Rừng Tranh Bá: người chơi báo Lãng khách đi vào rừng xong không bấm được nút nào trong phòng online.
+// Nguyên nhân: tính năng "ban ngày dùng giày ra khỏi rừng" (luật gốc, đã áp dụng từ lâu, LUATV=7) vẫn bị 4 chỗ khoá theo
+// cờ tương thích ngược luat5(). Phòng online lấy rv THẤP NHẤT trong số người chơi (kể cả máy cũ chưa tải lại trang),
+// nên chỉ cần một máy báo rv cũ là CẢ PHÒNG mất hẳn nút ra khỏi rừng, Lãng khách kẹt tới sáng hôm sau mới trượt được.
+// doMove0 (áp nước đi thật) không hề kiểm tra luat5() cho đường này, nên bỏ khoá ở 4 chỗ giao diện là an toàn.
+test('Rừng Tranh Bá: Lãng khách luôn có cách ra khỏi rừng, không phụ thuộc rv (bản luật) của phòng', () => {
+  const h = read('games/rung-tranh-ba/index.html');
+  const raRungWhy = h.match(/function raRungWhy\(\)\{[^}]*\}/); assert.ok(raRungWhy, 'không tìm thấy raRungWhy()');
+  assert.ok(!/luat5/.test(raRungWhy[0]), 'raRungWhy() còn khoá theo rv phòng (luat5): ' + raRungWhy[0]);
+  assert.ok(h.includes(": trong && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;"), 'bảng đánh dấu khu để chạm ra khỏi rừng còn khoá theo luat5()');
+  assert.ok(h.includes("if (S.turn === 'vag' && S.vag.at < 0 && S.phase === 'day'){ const K = FORESTS[S.vag.fo].cl.includes(cid),"), 'chạm vào khu cạnh rừng (tapClearing) còn khoá theo luat5()');
+  assert.ok(h.includes("if (nxt !== null && nxt !== undefined && vReady('boots') && !thieuGiay(nxt)) return () => doMove(at, nxt, 1);"), 'máy (bot) Lãng khách còn khoá theo luat5(), có thể cũng bị kẹt trong rừng');
+});

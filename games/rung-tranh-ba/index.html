@@ -2171,7 +2171,7 @@ function luiBan(cu, ve){
 const thuO = b => luat5() ? WF.find(x => S.order.includes(x) && S.vag.rel[x] < 0 && S.cl[b].w[x] > 0) : (x => x && x !== 'vag' && S.vag.rel[x] < 0 ? x : null)(ruler(b));
 const giayCan = b => S.fm > 0 ? 0 : thuO(b) ? 2 : 1, giayCo = () => S.vag.items.filter(i => i.k === 'boots' && i.st === 'r').length;
 const thieuGiay = b => giayCo() >= giayCan(b) ? '' : giayCan(b) > 1 ? `${FAC[thuO(b)].short} đang thù địch, vào đây tốn 2 giày, bạn còn ${giayCo()}` : 'Hết giày chưa dùng';
-function raRungWhy(){ return !luat5() || S.vag.at >= 0 || S.vag.fo < 0 || S.phase === 'morning' ? 'Không đi được' : noAct('move') || (FORESTS[S.vag.fo].cl.some(b => !thieuGiay(b)) ? '' : 'Không đủ giày'); }
+function raRungWhy(){ return S.vag.at >= 0 || S.vag.fo < 0 || S.phase === 'morning' ? 'Không đi được' : noAct('move') || (FORESTS[S.vag.fo].cl.some(b => !thieuGiay(b)) ? '' : 'Không đủ giày'); }
 function raRung(){
   if (S.turn !== 'vag' || raRungWhy()) return false; const K = FORESTS[S.vag.fo].cl, o = K.filter(b => !thieuGiay(b)).map(b => ['', () => doMove(-1, b, 1), {khu: b, t: 'Khu ' + SUITVN[CL[b].suit]}]).concat([['Hủy', () => {}]]);
   o.giay = K; o.lyDo = b => K.includes(b) ? thieuGiay(b) : 'Khu này không nằm cạnh khu rừng'; ask(`${hN('move')} Đi ra khu nào?`, o, 'vag'); return true;
@@ -2919,7 +2919,7 @@ function pickVag(){
   const st = FOES('vag').find(e => !canStrike(e) && v.rel[e] < 0 && warriors(at, e) <= 2); if (st) return () => doStrike(st);
   if (!canRepair()) return () => doRepair();
   const nxt = stepToward(at, vGoal);
-  if (nxt !== null && nxt !== undefined && vReady('boots') && (!luat5() || !thieuGiay(nxt))) return () => doMove(at, nxt, 1);
+  if (nxt !== null && nxt !== undefined && vReady('boots') && !thieuGiay(nxt)) return () => doMove(at, nxt, 1);
   return null;
 }
 /* Chim: lá Xây dựng có thể làm sau khi Di chuyển (cột Di chuyển chạy trước cột Xây dựng) */
@@ -4580,7 +4580,7 @@ function choGiay(b){
 }
 function giayUpd(){
   if (!giayEl){ giayEl = document.createElement('div'); giayEl.id = 'giay'; document.body.appendChild(giayEl); }
-  const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && luat5() && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
+  const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
   if (ds) ds.forEach(b => { if (giayCan(b) < 2) return; const [gx, gz] = choGiay(b); L.push({x: gx, z: gz, h: `<b class="g2${thieuGiay(b) ? ' thieu' : ''}"><img src="${DKG.move}" alt="">2</b>`}); });
   if (trong){ const q = forestPos(S.vag.fo); L.push({x: q.x + 3.4, z: q.z + 1.2, h: `<b class="hq" style="--c:${MAU.vag}">1</b>`}); }
   if (!rungDau){ rungDau = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: bayTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); rungDau.scale.setScalar(RUNGR * 2.3); rungDau.renderOrder = 2.45; scene.add(rungDau); }
@@ -4842,7 +4842,7 @@ function armWhy(k, cid){
 function tapClearing(cid){
   if (S.over) return;
   if (!myTurn()){ if (!NET.on) emitC(cid); return; }
-  if (S.turn === 'vag' && S.vag.at < 0 && S.phase === 'day' && luat5()){ const K = FORESTS[S.vag.fo].cl.includes(cid), w = K ? thieuGiay(cid) : 'Khu này không nằm cạnh khu rừng'; if (w) toast(w); else bamRaRung(); return; }                    // đang trong rừng, chạm khu cạnh rừng: mở luôn chỗ đi ra
+  if (S.turn === 'vag' && S.vag.at < 0 && S.phase === 'day'){ const K = FORESTS[S.vag.fo].cl.includes(cid), w = K ? thieuGiay(cid) : 'Khu này không nằm cạnh khu rừng'; if (w) toast(w); else bamRaRung(); return; }                    // đang trong rừng, chạm khu cạnh rừng: mở luôn chỗ đi ra
   if (S.armed){
     const k = S.armed;
     if (!tgtOK(k, cid)){ toast(armWhy(k, cid) || 'Chọn một khu đang sáng'); return; }
