@@ -1,0 +1,52 @@
+
+Running 7 tests using 2 workers
+
+KQ dt tran: []
+KQ pc tran: []
+KQ dt thuong true
+KQ pc thuong true
+KQ dt loi []
+  ✓  2 e2e/mua-dong-tam.spec.mjs:17:30 › anh dt (1.5m)
+KQ dtnho tran: []
+KQ pc loi []
+  ✓  1 e2e/mua-dong-tam.spec.mjs:17:30 › anh pc (2.1m)
+KQ dtnho thuong true
+KQ nhe tran: []
+KQ dtnho loi []
+  ✓  3 e2e/mua-dong-tam.spec.mjs:17:30 › anh dtnho (2.1m)
+KQ nhe thuong true
+KQ doc tran: []
+  ✓  5 e2e/mua-dong-tam.spec.mjs:17:30 › anh doc (33.1s)
+KQ pcthap tran: []
+KQ pcthap thuong true
+KQ pcthap loi []
+  ✓  6 e2e/mua-dong-tam.spec.mjs:17:30 › anh pcthap (4.1m)
+  ✘  4 e2e/mua-dong-tam.spec.mjs:17:30 › anh nhe (6.8m)
+  ✓  7 e2e/mua-dong-tam.spec.mjs:24:3 › lang khach trong rung (1.1m)
+
+
+  1) e2e/mua-dong-tam.spec.mjs:17:30 › anh nhe ─────────────────────────────────────────────────────
+
+    Test timeout of 400000ms exceeded.
+
+    Error: page.waitForFunction: Test ended.
+
+       6 |   const ls = { rtb_lite2: o.nhe ? '1' : '0', ...(o.ls || {}) }; ['cat', 'bird', 'wood', 'vag'].forEach(f => { ls['rtb_tip_' + f] = '1'; }); await prep(ctx, { broker: o.broker || new Broker(), ls, name: o.ten || 'Phi', uid: o.uid || 'u_phi' }); const page = await ctx.newPage(); page.loi = watch(page); return page; };
+       7 | const tat = p => p.evaluate(() => document.querySelectorAll('#pbg-gate,#pbg-login,#pj-ov').forEach(e => { e.classList.remove('open'); e.style.display = 'none'; }));
+    >  8 | const phong = async p => { await p.goto('/games/rung-tranh-ba/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__game && document.querySelector('[data-m=botgo]') && !document.getElementById('loading'), null, { timeout: 90000 }); await tat(p); };
+         |                                                                                                              ^
+       9 | const bam = (p, s) => p.evaluate(s => document.querySelector(s).click(), s);
+      10 | const chon = async (p, { map = 'dong', fac = 'bird', hat = 11, goc = 0 } = {}) => { await bam(p, `[data-bd=${map}]`); await bam(p, `[data-bf=${fac}]`); await bam(p, '[data-bn="3"]'); await p.evaluate(h => { window.__seed = h; }, hat); };
+      11 | const vao = async (p, o = {}) => { await chon(p, o); await bam(p, '[data-m=botgo]'); if (o.fac === 'cat') { await p.waitForSelector('#askBox [data-c]'); if (o.truocGoc) await o.truocGoc(); await bam(p, `#askBox [data-c="${o.goc || 0}"]`); } await p.waitForFunction(() => document.body.classList.contains('playing')); await p.evaluate(() => { window.__seed = null; }); await p.waitForFunction(m => __game.BAN.dang === m, o.map || 'dong', { timeout: 40000 }); };
+        at phong (/home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/mua-dong-tam.spec.mjs:8:110)
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/mua-dong-tam.spec.mjs:20:69
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/mua-dong-tam-anh-nhe/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/mua-dong-tam-anh-nhe/error-context.md
+
+  1 failed
+    e2e/mua-dong-tam.spec.mjs:17:30 › anh nhe ──────────────────────────────────────────────────────
+  6 passed (9.5m)
