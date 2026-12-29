@@ -227,3 +227,17 @@ test('Rừng Tranh Bá: Lãng khách luôn có cách ra khỏi rừng, không ph
   assert.ok(h.includes("if (S.turn === 'vag' && S.vag.at < 0 && S.phase === 'day'){ const K = FORESTS[S.vag.fo].cl.includes(cid),"), 'chạm vào khu cạnh rừng (tapClearing) còn khoá theo luat5()');
   assert.ok(h.includes("if (nxt !== null && nxt !== undefined && vReady('boots') && !thieuGiay(nxt)) return () => doMove(at, nxt, 1);"), 'máy (bot) Lãng khách còn khoá theo luat5(), có thể cũng bị kẹt trong rừng');
 });
+
+// 29/12/2026 — Rừng Tranh Bá: thu nhỏ hết cỡ thì quân chỉ còn icon phẳng (cáo/chim/mèo/lãng khách) + số quân tại #cnt,
+// mô hình 3D ẩn hết, không còn phân biệt được từng khu lúc chơi đông quân. Kéo lại gần thì trở về bình thường.
+test('Rừng Tranh Bá: thu camera ra xa quá mức thì bật chế độ icon phẳng, kéo lại gần thì tắt', () => {
+  const h = read('games/rung-tranh-ba/index.html');
+  assert.ok(h.includes("let cntEl = null, cntList = [], flatZoom = false;"), 'thiếu biến trạng thái flatZoom');
+  assert.ok(h.includes('flatNow = camD > FIT.d * 1.55'), 'ngưỡng bật icon phẳng theo khoảng cách camera bị đổi hoặc mất');
+  assert.ok(h.includes('if (flatNow !== flatZoom){ flatZoom = flatNow; cntUpd(); if (!flatZoom) AP.forEach(p => { p.visible = true; }); }'), 'chỗ bật/tắt flatZoom và khôi phục hiện quân bị đổi hoặc mất');
+  assert.ok(h.includes('if (flatZoom) AP.forEach(p => { p.visible = false; });'), 'chỗ ẩn hết mô hình 3D khi đang icon phẳng bị đổi hoặc mất');
+  assert.ok(h.includes("+ (flatZoom ? '|f' : '')"), 'khoá icon phẳng vào trong key của #cnt (để ép vẽ lại khi bật/tắt) bị mất');
+  assert.ok(h.includes("`<b class=\"hq${flatZoom ? ' ico' : ''}\" style=\"--c:${MAU[p[0]]}\">${flatZoom ? `<img class=\"ic\" src=\"${avF(p[0])}\" alt=\"\">` : ''}${p[1]}</b>`"), 'huy hiệu icon phẳng (ảnh + số) trong #cnt bị đổi hoặc mất');
+  const css = fs.readFileSync(new URL('../../games/rung-tranh-ba/do-choi/giao-dien.css', import.meta.url), 'utf8');
+  assert.match(css, /#cnt \.hq\.ico\{/, 'thiếu CSS cho huy hiệu icon phẳng .hq.ico');
+});
