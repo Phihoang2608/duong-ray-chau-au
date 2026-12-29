@@ -1167,7 +1167,7 @@ function vqRun(){
   setTimeout(() => { if (gen !== vqGen) return; vqBusy = false; vqRun(); }, j.dur + (j.nghi === undefined ? luotChim() ? 120 : 1000 : j.nghi));
 }
 function vq(fn, dur, nghi){ VQ.push({fn, dur, nghi}); vqRun(); }
-function vqReset(){ SUP.don(); GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); UH.dong(); BUH.dong(); BNV.dong(); BOC.dong(); LUOT.dong(); TUNG.dong(); NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
+function vqReset(){ SUP.don(); GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); UH.dong(); BUH.dong(); BNV.dong(); BOC.dong(); LUOT.dong(); TUNG.dong(); XEPF = null; NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
 async function vqIdle(){ while ((VQ.length || vqBusy) && !S.over) await sleep(150); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* nơi quân xuất hiện: ở khu Pháo đài thì Mèo đi ra từ cổng, khu khác ra từ trại tuyển quân; Chim ra từ tổ, Liên minh chui từ dưới đất lên */
@@ -1191,8 +1191,6 @@ function vSpawnWarrior(cid, fac){
   spawnBatch.push([cid, fac]);
   if (spawnBatch.length === 1) queueMicrotask(() => { const B = spawnBatch; spawnBatch = []; if (B.length) vq(() => { let n = 0; B.forEach(([c, f]) => _spawnOne(c, f, f === 'cat' && S.cl[c].keep ? n++ : 0)); }, luotChim() ? 1500 : 2400); });
 }
-/* bày quân đầu ván: phe nào ra xong hẳn phe đó rồi mới tới phe kế */
-function xaQuan(){ const B = spawnBatch; spawnBatch = []; if (B.length) vq(() => { let n = 0; B.forEach(([c, f]) => _spawnOne(c, f, f === 'cat' && S.cl[c].keep ? n++ : 0)); }, 2200, 100); }
 function _spawnOne(cid, fac, k){
   const m = makePawn(fac), cong = fac === 'cat' && S.cl[cid].keep && vis.keep, o = cong ? null : spawnOrigin(cid, fac); m.position.y = GY; scene.add(m);
   vis.w[cid][fac].push(m);
@@ -1378,12 +1376,12 @@ function newGame(corner){
     CL.forEach((_, i) => { if (i !== bc) place(i, 'cat', 1); });   // 1 lính ở mọi khoảng trống, trừ góc của Chim
     if (S.ai.cat || !gameStarted || !luatMoi()){ const nb = ADJ[kc].slice().sort(() => grnd() - .5); build(kc, 'cat', 'sawmill'); build(nb[0], 'cat', 'workshop'); build(nb[1], 'cat', 'recruiter'); }   // mỗi loại 1 công trình, ở pháo đài hoặc khu kề bên
   }
-  if (S.rv >= 10) xaQuan();                                        // Mèo ra xong rồi mới tới Chim
-  if (ACTIVE.bird){ place(bc, 'bird', 6); build(bc, 'bird', 'roost'); }   // 1 tổ + 6 lính ở góc đối diện chéo Pháo đài
-  if (ACTIVE.vag){ vis.vag = makePawn('vag'); vis.vag.position.copy(PAD.vag); scene.add(vis.vag); if (gameStarted && S.rv >= 10){ const v = vis.vag; xaQuan(); if (ACTIVE.wood) vq(() => BOC.mo('wood', 3), 1250, 100); v.visible = false; vq(() => { v.visible = true; popIn(v); sfx('recruit'); }, 700, 100); } vVagTo(-1); }   // Lãng khách đứng trong rừng
+  const lan = gameStarted && S.rv >= 10; if (lan) S.bay = 0;      // bày lần lượt từng phe: xepQuan lo tiếp Chim, Liên minh, Lãng khách
+  if (ACTIVE.bird && !lan){ place(bc, 'bird', 6); build(bc, 'bird', 'roost'); }   // 1 tổ + 6 lính ở góc đối diện chéo Pháo đài
+  if (ACTIVE.vag){ vis.vag = makePawn('vag'); vis.vag.position.copy(PAD.vag); scene.add(vis.vag); if (lan) vis.vag.visible = false; vVagTo(-1); }   // Lãng khách đứng trong rừng
   if (ACTIVE.wood) suppSync();
   S.order.forEach(f => draw(f, 3));
-  if (ACTIVE.wood){ for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) suppIn(c); } suppSync(); }   // 3 lá úp vào chồng Ủng hộ
+  if (ACTIVE.wood && !lan){ for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) suppIn(c); } suppSync(); }   // 3 lá úp vào chồng Ủng hộ
   S.leader = S.ai.bird ? bestLeader(LEADERS.map((_, i) => i)) : Math.floor(grnd() * LEADERS.length); LEADERS[S.leader].v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false}));
   document.getElementById('askBox').className = '';
   syncStock(); logs = []; document.getElementById('log').innerHTML = '';
@@ -1787,12 +1785,15 @@ const chonTLDau = (first, da) => ask('Chọn Thủ lĩnh', LEADERS.map((L, li) =
   S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); if (first) chonTLDau(first, 1); }, da && S.leader === li)).concat(da ? [['Xong', () => { LUI.L = []; startTurn(first); }]] : []), 'bird', first ? {k: 'tl', first, da: da ? 1 : 0} : {k: 'tl'});
 /* BÀY QUÂN rồi BỐC THĂM: Mèo đặt công trình, Chim chọn Thủ lĩnh, Liên minh nhận lá ủng hộ, Lãng khách chọn khu rừng; ai cũng xong thì mới bốc thăm thứ tự đi của cả ván. Các máy trong phòng dùng chung hạt ngẫu nhiên nên ra cùng một thứ tự */
 function xepQuan(){
-  const co = f => S.order.includes(f) && !S.ai[f]; S.phase = 'morning'; S.pick = null; setPhase('morning', S.turn, false);
-  if (co('cat') && !S.datNha){ S.datNha = true; return datNhaDau(0, true); }
-  if (co('bird') && !S.chonTL){ S.chonTL = true; return chonTLDau(true); }
-  if (co('vag') && !S.chonRung){ S.chonRung = true; return chonRungDau(true); }
-  S.datNha = S.chonTL = S.chonRung = S.tung = true; LUI.L = []; S.order = shuffleArr(S.order.slice()); S.turn = S.order[0]; S.busy = true; TUNG.bao(S.order); refresh();
-  log(`Bốc thăm: ${S.order.map(f => FAC[f].name).join(' → ')}.`); setTimeout(() => { if (S.over) return; S.busy = false; startTurn(true); }, 900);
+  const co = f => S.order.includes(f), hoi = f => co(f) && !S.ai[f], toi = f => { const s = S; vq(() => { if (s !== S) return; XEPF = f; refresh(); }, 450, 0); }; S.phase = 'morning'; S.pick = null; setPhase('morning', S.turn, false);
+  if (S.bay === 0){ if (co('cat')){ if (!S.datNha) toi('cat'); if (hoi('cat') && !S.datNha){ S.datNha = true; return datNhaDau(0, true); } } S.bay = 1;
+    if (co('bird')){ toi('bird'); const b = S.bc; S.cl[b].w.bird += 6; S.sup.bird.w -= 6; for (let i = 0; i < 6; i++) vSpawnWarrior(b, 'bird'); const i = S.cl[b].slots.indexOf(null); S.cl[b].slots[i] = {type: 'roost', fac: 'bird'}; S.sup.bird.roost--; vBuild(b, i, 'roost', 'bird'); syncStock(); } }      // 1 tổ + 6 lính ở góc đối diện chéo Pháo đài
+  if (S.bay === 1){ if (hoi('bird') && !S.chonTL){ S.chonTL = true; return hoiSau(() => chonTLDau(true)); } S.bay = 2;
+    if (co('wood')){ toi('wood'); BOC.xep('wood', 3); for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) suppIn(c); } suppSync(); } }      // 3 lá úp vào chồng Ủng hộ
+  if (S.bay === 2){ S.bay = 3; if (co('vag')){ toi('vag'); const v = vis.vag; if (v) vq(() => { v.visible = true; popIn(v); sfx('recruit'); refresh(); }, 700, 100); } }
+  if (hoi('vag') && !S.chonRung){ S.chonRung = true; return hoiSau(() => chonRungDau(true)); }
+  const s = S; S.datNha = S.chonTL = S.chonRung = S.tung = true; S.bay = 4; LUI.L = []; S.order = shuffleArr(S.order.slice()); S.turn = S.order[0]; S.busy = true; TUNG.bao(S.order);
+  log(`Bốc thăm thứ tự đi: ${S.order.map(f => FAC[f].name).join(' → ')}.`); refresh(); vqIdle().then(() => { if (s !== S || S.over) return; S.busy = false; startTurn(true); });
 }
 function startTurn(first){
   if (gameStarted && luat10() && !S.tung) return xepQuan();
@@ -2744,7 +2745,8 @@ const lopTren = id => { let o = document.getElementById(id); if (!o){ o = docume
 /* BỐC BÀI cuối lượt, phe nào cũng có: chồng bài hiện ra giữa bàn, từng lá úp bay về avatar phe đó; phe của mình thì lá bay thẳng xuống tay và lật ngửa */
 const BOC = {hen: [], tu: null, dong(){ BOC.hen.forEach(clearTimeout); BOC.hen = []; BOC.tu = null; const o = document.getElementById('boc'); if (o) o.innerHTML = ''; }, goc: () => BOC.tu,
   bao(f, n){ if (!n || GIO.tua || (REPLAY && !NET.on)) return; const minh = viewF() === f, s = S; vq(() => { if (minh && !(s === S && S.turn === f && S.phase === 'evening' && (window.__hn || {}).n < S.hand[f].length)) return; BOC.mo(f, n); }, 620 + 230 * n + (minh ? 560 : 420), 0); },
-  mo(f, n){ if (GIO.tua || hetVan()) return; BOC.dong(); const o = lopTren('boc'), w = Math.max(44, Math.min(74, innerHeight * .13)), x = innerWidth * .5, y = innerHeight * .4, minh = viewF() === f && f === S.turn && S.phase === 'evening', h = (ms, fn) => BOC.hen.push(setTimeout(fn, ms)), D = document.createElement('div'); if (minh) BOC.tu = [x, y];
+  xep(f, n){ if (!GIO.tua && !(REPLAY && !NET.on)) vq(() => BOC.mo(f, n), 620 + 230 * n, 200); },
+  mo(f, n){ if (GIO.tua || hetVan()) return; BOC.dong(); const o = lopTren('boc'), w = Math.max(44, Math.min(74, innerHeight * .13)), x = innerWidth * .5, y = innerHeight * .4, minh = S.bay !== 2 && viewF() === f && f === S.turn && S.phase === 'evening', h = (ms, fn) => BOC.hen.push(setTimeout(fn, ms)), D = document.createElement('div'); if (minh) BOC.tu = [x, y];
     D.className = 'ch'; D.style.cssText = `--w:${w}px;left:${x - w / 2}px;top:${y - w * .7}px`; D.innerHTML = `<i>${LAB}</i>`.repeat(4); o.append(D); if (!giamDong && D.animate) D.animate([{opacity: 0, transform: 'translateY(-14px) scale(.8)'}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'ease-out'});
     if (!minh) for (let i = 0; i < n; i++) h(320 + 230 * i, () => { const c = document.createElement('div'), [a, b] = chipTam(f), dx = a - x, dy = b - y; c.className = 'la'; c.style.cssText = D.style.cssText; c.innerHTML = LAB; o.append(c); sfx('deal');
       const het = () => { c.remove(); const q = document.querySelector(`#chip_${f} .nut`); if (q && q.animate && !giamDong) q.animate([{transform: 'none'}, {transform: 'scale(1.06)'}, {transform: 'none'}], {duration: 220}); }; if (giamDong || !c.animate) return void h(300, het);
@@ -2759,9 +2761,11 @@ const LUOT = {hen: [], tieng: {cat: 'drum', bird: 'wing', wood: 'cam_tinh1', vag
     h(940, () => { const r = m.getBoundingClientRect(), [a, b] = chipTam(f), k = m.cloneNode(); k.className = 'bay'; k.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${MAU[f]}`; o.append(k); m.style.visibility = 'hidden'; d.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'forwards'});
       k.animate([{transform: 'none'}, {transform: `translate(${a - r.left - r.width / 2}px,${b - r.top - r.height / 2}px) scale(.34)`}], {duration: 460, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards'}); }); h(1430, LUOT.dong); }};
 /* BỐC THĂM thứ tự đi: bốn avatar xáo chỗ rồi dừng lại theo thứ tự 1, 2, 3, 4 */
-const TUNG = {hen: [], dong(){ TUNG.hen.forEach(clearTimeout); TUNG.hen = []; const o = document.getElementById('tung'); if (o) o.innerHTML = ''; }, bao(L){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => TUNG.mo(L), 3500, 0); },
-  mo(L){ if (GIO.tua || hetVan()) return; TUNG.dong(); const o = lopTren('tung'), n = L.length, h = (ms, fn) => TUNG.hen.push(setTimeout(fn, ms)); o.innerHTML = `<div class="k"><b>Ai đi trước?</b><div class="h" style="--n:${n}">${L.map(f => `<span style="--c:${MAU[f]}"><img src="${avF(f)}" alt=""><i></i></span>`).join('')}</div></div>`;
-    const A = [...o.querySelectorAll('.h span')], xong = () => { A.forEach((s, i) => { s.style.transform = ''; s.lastChild.textContent = i + 1; s.classList.add('co'); if (!i) s.classList.add('dau'); }); sfx('dice'); h(260, () => sfx('turn')); }; if (giamDong) return xong(), void h(3300, TUNG.dong);
+let XEPF = null;      // phe đang bày quân; '' là đang bốc thăm, chưa cho biết ai đi trước
+const THUTUDI = () => XEPF === null || !S.tung ? S.order : FACS, LUOTAI = () => XEPF === null ? S.turn : XEPF;
+const TUNG = {hen: [], dong(){ TUNG.hen.forEach(clearTimeout); TUNG.hen = []; const o = document.getElementById('tung'); if (o) o.innerHTML = ''; }, bao(L){ if (GIO.tua || (REPLAY && !NET.on)) return void (XEPF = null); XEPF = ''; vq(() => TUNG.mo(L), 3500, 0); },
+  mo(L){ if (GIO.tua || hetVan()) return void (XEPF = null); TUNG.dong(); const o = lopTren('tung'), n = L.length, h = (ms, fn) => TUNG.hen.push(setTimeout(fn, ms)); o.innerHTML = `<div class="k"><b>Ai đi trước?</b><div class="h" style="--n:${n}">${L.map(f => `<span style="--c:${MAU[f]}"><img src="${avF(f)}" alt=""><i></i></span>`).join('')}</div></div>`;
+    const A = [...o.querySelectorAll('.h span')], xong = () => { A.forEach((s, i) => { s.style.transform = ''; s.lastChild.textContent = i + 1; s.classList.add('co'); if (!i) s.classList.add('dau'); }); sfx('dice'); XEPF = null; refresh(); h(260, () => sfx('turn')); }; if (giamDong) return xong(), void h(3300, TUNG.dong);
     const b = A.length > 1 ? A[1].offsetLeft - A[0].offsetLeft : 0; let cho = L.map((_, i) => i); sfx('shake'); h(650, () => sfx('shake'));
     for (let k = 0; k < 9; k++) h(60 + 165 * k, () => { cho = cho.map(x => (x + 1 + (n > 2 ? k % 2 : 0)) % n); if (k === 8) cho = cho.map((_, i) => i); A.forEach((s, i) => { s.style.transform = `translate(${(cho[i] - i) * b}px,${cho[i] % 2 === k % 2 ? -7 : 5}px)`; }); });
     h(1640, xong); h(3180, () => o.firstChild && o.firstChild.classList.add('tat')); h(3480, TUNG.dong); }};
@@ -4068,10 +4072,10 @@ function refresh(){
   ghiSo(); if (GIO.tua) return; if (!taiSan.h && !document.body.classList.contains('inmenu')) taiSan.h = setTimeout(taiSan, 6000);
   oTrong.forEach((L, c) => L.forEach((g, i) => { const nh = vis && vis.s[c] && vis.s[c][i]; g.visible = (!nh || !!nh.userData.len) && !(S && S.cl && i >= S.cl[c].slots.length) && !(DANGDOT.has(c) && i === S.cl[c].slots.length - 1); }));        // ô nào đã có nhà thì ẩn khung trống
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
-  FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.style.order = S.order.indexOf(f); el.className = 'nc nc-' + f + (S.turn === f && !S.over ? ' turn' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
+  FACS.forEach(f => { const el = document.getElementById('chip_' + f), co = S.order.includes(f); el.style.display = co ? '' : 'none'; el.style.order = THUTUDI().indexOf(f); el.className = 'nc nc-' + f + (LUOTAI() === f && !S.over ? ' turn' : ''); if (!co) return; el.style.setProperty('--c', MAU[f]);
     const nB = S.hand[f] ? S.hand[f].length : 0, diem = LATT.co(f) ? 'đang chơi lá Thống trị ' + SUITVN[S.dom[f].suit] : S.vp[f] + ' điểm';
     datHTML(el, `<button type="button" class="nut" title="Xem tình hình ${FAC[f].name}" aria-label="${FAC[f].name}, ${tenNg(f)}: ${diem}, ${nB} lá bài. Chạm để xem tình hình"><img src="${avF(f)}" alt=""><span class="gt"><b${LATT.co(f) ? ' class="tt"' : ''}>${LATT.co(f) ? avTT(f) : Math.max(0, S.vp[f] - (hetVan() ? 0 : CHOD[f]))}</b></span><i class="sb">${nB}</i><span class="ten">${tenNg(f)}</span>${f === 'vag' ? '' : `<span class="qc" title="Còn ${S.sup[f].w} quân trong kho${f === 'cat' ? `, có ${S.res.cat} gỗ` : f === 'wood' ? `, có ${suppTotal()} lá ủng hộ` : ''}"><i><img src="do-choi/mu-${f}.webp" alt="Quân còn">${S.sup[f].w}</i>${f === 'cat' ? `<i><img src="${DASH.wood}" alt="Gỗ">${S.res.cat}</i>` : f === 'wood' ? `<i><img src="${DKG.mobilize}" alt="Lá ủng hộ">${suppTotal()}</i>` : ''}</span>`}</button>`); });
-  { const el = document.getElementById('lenh'), f = S.turn, on = !S.over && !!BANGNHO[f] && !(f === 'bird' && sltoMo()); el.style.display = on ? '' : 'none';               // bảng nhỏ của phe đang tới lượt: ai cũng thấy
+  { const el = document.getElementById('lenh'), f = LUOTAI(), on = !S.over && !!BANGNHO[f] && !(f === 'bird' && sltoMo()); el.style.display = on ? '' : 'none';               // bảng nhỏ của phe đang tới lượt: ai cũng thấy
     if (on){ if (el.dataset.f !== f){ el.dataset.f = f; el.className = 'p-' + f; el.setAttribute('aria-label', f === 'bird' ? 'Sắc lệnh của Chim' : 'Tình hình của ' + FAC[f].name); if (DONG && el.animate) el.animate([{opacity: .2, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)'}); } datHTML(el, `<span class="tl">${f === 'bird' ? 'Sắc lệnh' : FAC[f].short}</span>` + BANGNHO[f]()); } }
   
   veTinh();
@@ -4588,7 +4592,7 @@ function choGiay(b){
 }
 function giayUpd(){
   if (!giayEl){ giayEl = document.createElement('div'); giayEl.id = 'giay'; document.body.appendChild(giayEl); }
-  const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && luat5() && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
+  const L = [], trong = S && S.cl && S.order.includes('vag') && S.vag.at < 0 && S.vag.fo >= 0 && !(S.bay < 3) && !document.body.classList.contains('inmenu'), H = S && S.cl ? hoiBD() : null, ds = !S || !S.cl || S.over || !S.order.includes('vag') ? null : H && H.opts.giay && hoiCua('vag') ? H.opts.giay : S.turn === 'vag' && S.phase !== 'morning' && S.mode === 'move' && S.sel === S.vag.at && S.sel >= 0 && !S.pend && hoiCua('vag') ? ADJ[S.sel] : trong && luat5() && S.turn === 'vag' && S.phase !== 'morning' && !S.pend && !S.ai.vag && hoiCua('vag') ? FORESTS[S.vag.fo].cl : null;
   if (ds) ds.forEach(b => { if (giayCan(b) < 2) return; const [gx, gz] = choGiay(b); L.push({x: gx, z: gz, h: `<b class="g2${thieuGiay(b) ? ' thieu' : ''}"><img src="${DKG.move}" alt="">2</b>`}); });
   if (trong){ const q = forestPos(S.vag.fo); L.push({x: q.x + 3.4, z: q.z + 1.2, h: `<b class="hq" style="--c:${MAU.vag}">1</b>`}); }
   if (!rungDau){ rungDau = new THREE.Mesh(flatG, new THREE.MeshBasicMaterial({map: bayTex[MUADANG], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false})); rungDau.scale.setScalar(RUNGR * 2.3); rungDau.renderOrder = 2.45; scene.add(rungDau); }
