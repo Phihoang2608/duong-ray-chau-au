@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+KQ mang 1898 lan so 443 lech [] [[9,15,"wood","morning",{"cat":0,"bird":0,"wood":32,"vag":11},9,447,1],[9,15,"wood","morning",{"cat":0,"bird":0,"wood":32,"vag":11},9,447,1]] [{"nut:Lan toả":15,"khu":58,"tiep":49,"thaungho":26,"nut:Chế tạo":8,"chonla":19,"hoantac":21,"nut:Nổi dậy":4,"hoi:Trả lá nào?":4,"hoi:Dùng Công Binh để gây th":1,"nut:Thu thuế":6,"nut:Tuyển":8,"nut:Luyện":5,"nut:Đi":15,"nut:Tổ chức":2},{"hoi:Bắt đầu ở khu rừng nào?":6,"tiep":51,"hoi:Trượt đi đâu?":2,"nut:Đi":19,"hoi:Đi ra khu nào?":3,"hoi:Làm mới  món":33,"nut:Trượt":10,"hoi:Trượt tới đâu?":10,"hoantac":12,"nut:Giúp":2,"khu":19,"chonla":9,"hoi:Dùng món nào để giúp?":1,"nut:Bắn nỏ":3,"hoi:Chọn  lá nộp cho Liên mi":5,"nut:Chế tạo":1,"lui-hoi":4,"nut:Đánh":2,"hoi:− Để hỏng món nào?":1,"nut:Lục soát":3,"hoi:Bỏ  món":2,"nut:Nhiệm vụ":2,"nhiemvu":2}] LOI [[],[]]
+  ✓  1 e2e/ll-tam.spec.mjs:59:30 › mang (9.3m)
+
+  Slow test file: e2e/ll-tam.spec.mjs (9.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (9.5m)
