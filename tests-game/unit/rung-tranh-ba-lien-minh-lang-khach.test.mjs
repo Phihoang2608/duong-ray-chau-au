@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const H = fs.readFileSync(new URL('../../games/rung-tranh-ba/index.html', import.meta.url), 'utf8');
 /* lấy nguyên một khai báo trong trang: từ đầu dòng có chữ a tới dòng đóng cùng cấp */
 const khoi = a => { const i = H.indexOf('\n' + a); assert.ok(i >= 0, a); const s = H.slice(i + 1), d = s.indexOf('\n'); if (/[;}]\s*(\/\/.*|\/\*.*\*\/)?$/.test(s.slice(0, d)) && !/\{\s*(\/\/.*)?$/.test(s.slice(0, d))) return s.slice(0, d); const e = s.search(/\n\}[;)]*/); return s.slice(0, s.indexOf('\n', e + 1)); };
-const moi = (them, S) => new Function('S', 'ghi', `const csuit = c => c.split('|')[1], ckind = c => c.split('|')[0], junkVal = () => 1, SUITVN = {fox:'Cáo',rabbit:'Thỏ',mouse:'Chuột',bird:'Chim'}, sI = k => k, hN = k => k, itI = k => k, oMon = (k, fn, st) => [k, fn, {k:'anh', t:k}], log = t => ghi.log.push(t), refresh = () => {}, after = () => {}, syncStock = () => {}, spend = () => {}, vViec = () => {}, vQuestMark = () => {}, nhay = L => ghi.nhay.push(L), draw = (f, n) => { ghi.rut += n; }, ask = (msg, opts, f, lui) => { ghi.hoi = {msg, opts, f, lui}; }, forestSlip = () => {}, noAct = () => '', luat9 = () => S.rv >= 9, luatMoi = () => true,
+const moi = (them, S) => new Function('S', 'ghi', `const csuit = c => c.split('|')[1], ckind = c => c.split('|')[0], junkVal = () => 1, SUITVN = {fox:'Cáo',rabbit:'Thỏ',mouse:'Chuột',bird:'Chim'}, sI = k => k, hN = k => k, itI = k => k, oMon = (k, fn, st) => [k, fn, {k:'anh', t:k}], log = t => ghi.log.push(t), refresh = () => {}, after = () => {}, syncStock = () => {}, spend = () => {}, vViec = () => {}, vQuestMark = () => {}, nhay = L => ghi.nhay.push(L), draw = (f, n) => { ghi.rut += n; }, ask = (msg, opts, f, lui) => { ghi.hoi = {msg, opts, f, lui}; }, forestSlip = () => {}, noAct = () => '', luat8 = () => S.rv >= 8, luat9 = () => S.rv >= 9, luatMoi = () => true,
   ITEMS = {boots:{n:'Giày'},sword:{n:'Kiếm'},torch:{n:'Đuốc'},tea:{n:'Trà'},crossbow:{n:'Nỏ'},hammer:{n:'Búa'},bag:{n:'Túi'},coin:{n:'Xu'}}, TTM = {r:'sẵn sàng',x:'đã dùng',d:'hỏng'}, CL = [{suit:'fox'},{suit:'rabbit'}], QH = {moi: (L, t) => { ghi.moi = [L, t]; }, nv: (q, v) => { ghi.nv = v; }, mo(){}}, UH = {tra(){}, nhan(){}};
 ${them.map(khoi).join('\n')}
 return {${them.map(a => a.match(/^(?:const|function) (\w+)/)[1]).join(', ')}};`);
@@ -20,7 +20,7 @@ test('Liên minh: chỉ có một cách trả, máy chơi, hay phòng còn máy 
 });
 test('Liên minh: không trả được nhiều hơn số lá đang có', () => { const g = lm(['rabbit', 'bird']); assert.equal(g.suppSpend('rabbit', 2, 0), null); assert.equal(g.suppSpend('rabbit', 3), null); assert.equal(g.S.suppC.length, 2); });
 
-const LK = ['const soTra', 'function lamMoi'], do_ = s => s.split(' ').map(x => ({ k: x.slice(0, -1), st: x.slice(-1) }));
+const LK = ['const soTra', 'const canLamMoi', 'function lamMoi', 'function hoiLamMoi'], do_ = s => s.split(' ').map(x => ({ k: x.slice(0, -1), st: x.slice(-1) }));
 const lk = (s, rv = 9) => G(LK, { rv, ai: { vag: false }, vag: { at: 0, items: do_(s) } }), nut = (g, re) => g.ghi.hoi.opts.find(o => re.test(o[2].t || o[0]));
 test('Lãng khách: không có trà thì chỉ làm mới 3 món, tự chọn món nào', () => {
   const g = lk('swordx bootsx torchx crossbowx hammerx'); g.lamMoi(); assert.match(g.ghi.hoi.msg, /0\/3/); assert.equal(g.ghi.hoi.opts.length, 5);
@@ -33,7 +33,14 @@ test('Lãng khách: mỗi ấm trà còn sẵn sàng thêm 2 món, trà đã dù
 test('Lãng khách: đủ sức làm mới hết thì đánh dấu sẵn, bấm một cái là xong; chưa đủ số thì chưa có nút làm mới', () => {
   const g = lk('swordx bootsx torchr'); g.lamMoi(); assert.match(g.ghi.hoi.msg, /2\/2/); g.ghi.hoi.opts[0][1](); assert.match(g.ghi.hoi.msg, /1\/2/); assert.equal(nut(g, /^Làm mới/), undefined); g.ghi.hoi.opts[0][1](); nut(g, /^Làm mới/)[1](); assert.ok(g.S.vag.items.every(i => i.st === 'r'));
 });
-const NV = ['const dungKhu', 'function doNhiemVu', 'function questReady', 'const questsHere', 'function finishQuest', 'function nvWhy', 'const lamNV'];
+test('Lãng khách: món hỏng mà đã dùng cũng làm mới được, vẫn hỏng nhưng sửa xong là dùng được ngay', () => {
+  const g = lk('swordx bootsd torchd'); g.S.vag.items[1].pst = 'x'; g.S.vag.items[2].pst = 'r'; g.lamMoi(); assert.match(g.ghi.hoi.msg, /2\/2/); nut(g, /^Làm mới/)[1](); assert.deepEqual(g.S.vag.items.map(i => i.st + (i.pst || '')), ['r', 'dr', 'dr']);
+});
+test('phòng có máy bản 601: hỏi làm mới từng món đúng thứ tự như máy đó', () => {
+  const g = lk('swordx bootsx torchx', 8); g.hoiLamMoi(3); assert.deepEqual(g.ghi.hoi.opts.map(o => o[2] && o[2].t), [undefined, 'Kiếm', 'Giày', 'Đuốc']); g.ghi.hoi.opts[2][1](); assert.deepEqual([g.ghi.hoi.lui.k, g.ghi.hoi.lui.chon], ['doiMoi', [1]]); g.ghi.hoi.opts[0][1](); assert.ok(g.S.vag.items.every(i => i.st === 'r'));
+  const h = lk('swordx bootsx torchx hammerx', 8); h.hoiLamMoi(3); assert.equal(h.ghi.hoi.opts.length, 4); for (const k of [0, 0, 0]) h.ghi.hoi.opts[k][1](); assert.deepEqual(h.S.vag.items.map(i => i.st), ['r', 'r', 'r', 'x']);
+});
+const NV = ['const dungKhu', 'function doNhiemVu', 'function questReady', 'const questsHere', 'function canQuest', 'function finishQuest', 'function nvWhy', 'const lamNV'];
 const nv = o => G(NV, { rv: 9, ai: {}, dom: {}, turn: 'vag', phase: 'day', vp: { vag: 0 }, cl: [{}, {}], vag: { at: 0, items: do_('torchr hammerr swordx'), qd: { fox: 0, rabbit: 0, mouse: 0 }, qf: [{ n: 'Sửa nhà kho', s: 'fox', i: ['torch', 'hammer'] }, { n: 'Canh gác', s: 'rabbit', i: ['torch', 'sword'] }, { n: 'Chạy việc', s: 'fox', i: ['tea', 'boots'] }], qdeck: [] }, ...o });
 test('nhiệm vụ: bấm là xong, cái thứ mấy của loài thì được bấy nhiêu điểm, từng loài tính riêng', () => {
   for (const [xong, diem] of [[0, 1], [1, 2], [3, 4]]) { const g = nv(); g.S.vag.qd = { fox: xong, rabbit: 5, mouse: 0 }; g.lamNV(0); assert.equal(g.S.vp.vag, diem); assert.equal(g.S.vag.qd.fox, xong + 1); assert.equal(g.S.vag.qf.length, 2); assert.deepEqual(g.S.vag.items.map(i => i.st), ['x', 'x', 'x']); assert.equal(g.ghi.rut, 0); }

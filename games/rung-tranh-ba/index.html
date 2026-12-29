@@ -1529,7 +1529,7 @@ const cardKey = c => CNAME(c) || (ckind(c) === 'amb' ? 'Phục Kích ' + SUITVN[
 const CD = c => (CNAME(c) && CARDS[CNAME(c)]) || null;
 const ctip = c => { const d = CARDS[cardKey(c)]; return d ? (d.n + ' — ' + d.t).replace(/"/g, '&quot;') : cname(c); };
 const hasT = (f, nm) => !!(S && S.tab) && S.tab[f].some(c => CNAME(c) === nm);
-const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5, luat7 = () => S.rv >= 7, luat9 = () => S.rv >= 9;      // 9: Liên minh chọn lá trả, Lãng khách tự chọn đồ làm mới, trượt bằng một nút, bấm thẳng nhiệm vụ. 7: hoàn tác được từ lúc bày quân và khi đang có câu hỏi
+const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5, luat7 = () => S.rv >= 7, luat8 = () => S.rv >= 8, luat9 = () => S.rv >= 9;      // 9: Liên minh chọn lá trả, Lãng khách tự chọn đồ làm mới, trượt bằng một nút, bấm thẳng nhiệm vụ. 7: hoàn tác được từ lúc bày quân và khi đang có câu hỏi
 const handLim = f => hasT(f, 'Khôn Ngoan') ? 6 : 5;
 const junkVal = c => ({craft: 1, once: 1, per: 2, amb: 3, dom: 8}[ckind(c)] || 0);
 const junkIdx = f => { let bi = 0, bv = 1e9; S.hand[f].forEach((c, i) => { const v = junkVal(c) + (csuit(c) === 'bird' ? 4 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
@@ -1800,10 +1800,10 @@ function startTurn(first){
   }
   if (f === 'wood') S.actions = 999;
   if (f === 'vag'){
-    let n = 3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length, c = 0; const dm = [], order = ['sword', 'boots', 'torch', 'crossbow', 'hammer', 'tea', 'bag', 'coin'];
-    if (luat9() && !S.ai.vag && S.vag.items.some(i => i.st === 'x')){ lamMoi(); n = 0; }
+    let n = 3 + 2 * soTra(), c = 0; const dm = [], order = ['sword', 'boots', 'torch', 'crossbow', 'hammer', 'tea', 'bag', 'coin'];
+    if (luat8() && !S.ai.vag){ S.slip = 1; S.vag.stay = false; S.vag.aidN = {cat: 0, bird: 0, wood: 0}; if (S.vag.items.some(canLamMoi)){ if (luat9()) lamMoi(); else hoiLamMoi(n); } n = 0; }
     { const cu = S.vag.items.filter(i => i.st === 'x'); if (luatMoi() && !S.ai.vag && cu.length > n && new Set(cu.map(i => i.k)).size > 1){ chonMoi(n); n = 0; } }
-    S.vag.items.filter(i => i.st === 'x').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).forEach(i => { if (n > 0){ i.st = 'r'; n--; c++; dm.push(i.k); } }); if (c) QH.moi(dm, soTra());
+    S.vag.items.filter(i => i.st === 'x').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).forEach(i => { if (n > 0){ i.st = 'r'; n--; c++; dm.push(i.k); } }); if (luat9()) S.vag.items.filter(i => i.st === 'd' && i.pst === 'x').forEach(i => { if (n > 0){ i.pst = 'r'; n--; c++; dm.push(i.k); } }); if (c) QH.moi(dm, soTra());
     S.slip = 1; S.vag.stay = false; S.vag.aidN = {cat: 0, bird: 0, wood: 0}; if (c || !S.pend) log(`Lãng khách làm mới ${c} vật phẩm. Có thể "Trượt" 1 bước miễn phí.`);
   }
   setPhase('morning', f); syncStock(); refresh();
@@ -1814,14 +1814,31 @@ function startTurn(first){
 }
 /* LÀM MỚI ĐỒ buổi sáng: 3 món, thêm 2 món với mỗi ấm trà còn sẵn sàng. Bày hết món đã dùng ra, chạm món nào thì món đó sáng lên; đủ số thì bấm nút làm mới.
    Được làm mới hết thì đánh dấu sẵn cả, chỉ cần bấm một cái */
-const soTra = () => S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length;
+const soTra = () => { const n = S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length; return luat8() ? Math.min(3, n) : n; };      // hàng trà chỉ có 3 chỗ
 function lamMoi(chon){
-  const I = S.vag.items, cu = I.map((_, j) => j).filter(j => I[j].st === 'x'), tra = soTra(), can = Math.min(3 + 2 * tra, cu.length); chon = chon || (cu.length <= can ? cu : []); const du = chon.length === can;
-  ask(`Làm mới <b>${chon.length}/${can}</b> món <span class="lmt">3${tra ? ` + ${itI('tea').repeat(tra)} ${2 * tra}` : ''}</span>`, cu.map(j => { const co = chon.includes(j), o = oMon(I[j].k, () => lamMoi(co ? chon.filter(x => x !== j) : chon.slice(du ? 1 : 0).concat(j)), co ? 'r' : 'x'); o[2] = {k: 'anh lm' + (co ? ' chon' : ''), ben: 1, t: ITEMS[I[j].k].n + (co ? ': sẽ làm mới' : ': chưa chọn')}; return o; }).concat(du ? [[`Làm mới ${can} món`, () => {
-    chon.forEach(j => { I[j].st = 'r'; }); log(`Lãng khách làm mới ${can} vật phẩm: ${chon.map(j => ITEMS[I[j].k].n).join(', ')}.`); QH.moi(chon.map(j => I[j].k), tra); syncStock(); if (S.vag.at < 0){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); }
+  const I = S.vag.items, cu = I.map((_, j) => j).filter(j => canLamMoi(I[j])), tra = soTra(), can = Math.min(3 + 2 * tra, cu.length); chon = chon || (cu.length <= can ? cu : []); const du = chon.length === can;
+  ask(`Làm mới <b>${chon.length}/${can}</b> món <span class="lmt">3${tra ? ` + ${itI('tea').repeat(tra)} ${2 * tra}` : ''}</span>`, cu.map(j => { const co = chon.includes(j), o = oMon(I[j].k, () => lamMoi(co ? chon.filter(x => x !== j) : chon.slice(du ? 1 : 0).concat(j)), I[j].st === 'd' ? 'd' : co ? 'r' : 'x'); o[2] = {k: 'anh lm' + (co ? ' chon' : ''), ben: 1, t: ITEMS[I[j].k].n + (I[j].st === 'd' ? ' (hỏng)' : '') + (co ? ': sẽ làm mới' : ': chưa chọn')}; return o; }).concat(du ? [[`Làm mới ${can} món`, () => {
+    chon.forEach(j => { if (I[j].st === 'd') I[j].pst = 'r'; else I[j].st = 'r'; }); log(`Lãng khách làm mới ${can} vật phẩm: ${chon.map(j => ITEMS[I[j].k].n).join(', ')}.`); QH.moi(chon.map(j => I[j].k), tra); syncStock(); if (S.vag.at < 0){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); }
   }, {k: 'dongy', ben: 1}]] : []), 'vag', {k: 'moi', chon});
 }
 /* nhiều món đã dùng hơn số được làm mới thì người chơi chọn; hỏi theo phía ít câu hơn: chọn món làm mới, hoặc chọn món để lại */
+const canLamMoi = it => it.st === 'x' || (it.st === 'd' && it.pst === 'x');
+function hoiLamMoi(n, chon = []){
+  const I = S.vag.items, con = I.map((it,j)=>j).filter(j=>canLamMoi(I[j]) && !chon.includes(j));
+  function xong(ids){
+    for(const j of ids){ const it = I[j]; if(it.st === 'd') it.pst = 'r'; else it.st = 'r'; }
+    log('Lãng khách làm mới ' + ids.length + ' vật phẩm.'); syncStock();
+  }
+  const opts = con.map(j=>{
+    const it = I[j], ten = ITEMS[it.k].n + (it.st === 'd' ? ' (vẫn hỏng)' : '');
+    return [itI(it.k)+' '+ten,()=>{
+      const ds = chon.concat(j);
+      if(ds.length === n || con.length === 1) xong(ds); else hoiLamMoi(n,ds);
+    },{t:ten}];
+  });
+  if(con.length <= n-chon.length) opts.unshift(['Làm mới tất cả',()=>xong(chon.concat(con))]);
+  ask('Làm mới · '+chon.length+'/'+Math.min(n,con.length+chon.length)+' món',opts,'vag',{k:'doiMoi',n,chon});
+}
 function chonMoi(n, chon = []){                                        // chon: thứ tự các món đã chọn trong ba lô
   const I = S.vag.items, cu = I.filter(i => i.st === 'x'), de = cu.length - n < n, can = de ? cu.length - n : n;
   if (chon.length >= can){ const C = chon.map(j => I[j]); cu.forEach(i => { if (C.includes(i) !== de) i.st = 'r'; }); log(`Lãng khách làm mới ${n} vật phẩm.`); syncStock(); if (S.vag.at < 0){ clearTimeout(forestSlip.t); forestSlip.t = setTimeout(forestSlip, 400); } return; }
@@ -2053,7 +2070,7 @@ function luiChup(){ const o = {_vp: FACS.map(f => S.vp[f])}; Object.keys(S).filt
 const luiSo = k => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); return h >>> 0; };
 const slHet = () => S.turn === 'bird' && S.phase === 'day' && !S.cstep && !S.cur && decreeList().every(x => x.done);      // Chim đã làm hết Sắc lệnh
 /* câu hỏi mở lại được: lùi về đúng lúc câu đó đang hỏi thì hỏi lại */
-const MOHOI = {nha: o => datNhaDau(o.b, o.first), nhaX: o => datNhaDau(3, o.first), rung: o => chonRungDau(o.first, o.da), tl: () => chonTLDau(), moi: o => luat9() ? lamMoi(o.chon) : chonMoi(o.n, o.chon), truot: () => forestSlip(), sl: () => decreeAdvance()};
+const MOHOI = {doiMoi: o => hoiLamMoi(o.n, o.chon), nha: o => datNhaDau(o.b, o.first), nhaX: o => datNhaDau(3, o.first), rung: o => chonRungDau(o.first, o.da), tl: () => chonTLDau(), moi: o => luat9() ? lamMoi(o.chon) : chonMoi(o.n, o.chon), truot: () => forestSlip(), sl: () => decreeAdvance()};
 const hoiMo = () => !!HOI && !ASKQ.length && HOI.g === S.gid && document.getElementById('askBox').classList.contains('on') && !document.body.classList.contains('chongoc');
 const luiAi = () => S.hoiL && S.askF || S.turn;                       // ai đang được quyết định, cũng là người được hoàn tác
 /* đang hỏi dở giữa một việc của người tới lượt: hoàn tác là bỏ cả việc đó */
@@ -2216,11 +2233,26 @@ function canSpread(cid){
   return '';
 }
 function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; vq(() => vSym(cid), giamDong ? 900 : 1500); S.vp.wood += vp; nhay([['wood', vp, cid]]); return vp; }
-function doSpread(cid){
-  if (canSpread(cid)) return false; chonTra('spread', CL[cid].suit, spreadCost(cid), k => lanTai(cid, k)); return true;
+/* phòng có máy bản 601: hỏi và trả đúng như máy đó để hai máy không lệch */
+function cachTra(cid){
+  const n = spreadCost(cid), s = CL[cid].suit, opts = [];
+  for(let b = Math.max(0,n-S.supp[s]); b <= Math.min(n,S.supp.bird); b++)
+    opts.push([...Array(n-b).fill(s), ...Array(b).fill('bird')]);
+  return opts;
+}
+function rai8(cid, tra){
+  if (S.turn !== 'wood' || !CL[cid] || canSpread(cid)) return false; const O = cachTra(cid);
+  if (!tra){ ask(`${hN('spread')} Trả lá nào?`, O.map(ds => [`<span class="tra">${ds.map(s => sI(s)).join('')}</span>`, () => rai8(cid, ds), {t: ds.map(s => SUITVN[s]).join(' + ')}]).concat([['Hủy', () => {}]]), 'wood'); return true; }
+  if (!O.some(ds => ds.join() === tra.join())) return false; const L = tra.map(s => suppOut(s)); suppSync(); UH.tra(L, cid); lanXong(cid, L); return true;
+}
+function doSpread(cid, tra){
+  if (S.rv === 8 && !S.ai.wood) return rai8(cid, tra); if (canSpread(cid)) return false; chonTra('spread', CL[cid].suit, spreadCost(cid), k => lanTai(cid, k)); return true;
 }
 function lanTai(cid, chim){
-  const L = suppSpend(CL[cid].suit, spreadCost(cid), chim); UH.tra(L, cid); const vp = placeSym(cid); S.lan = true; spend(); syncStock();
+  const L = suppSpend(CL[cid].suit, spreadCost(cid), chim); UH.tra(L, cid); lanXong(cid, L);
+}
+function lanXong(cid, L){
+  const vp = placeSym(cid); S.lan = true; spend(); syncStock();
   log(`Liên minh Rừng lan toả cảm tình tại #${cid + 1} (trả ${tenTra(L)}${vp ? `, +${vp} điểm` : ''}).`); after();
 }
 function canOrganize(cid){ return !noAct('organize') && S.cl[cid].w.wood >= 1 && !S.cl[cid].sym && !S.cl[cid].keep && S.sup.wood.sym >= 1 ? '' : S.cl[cid].keep ? 'Khu Pháo đài: chỉ Mèo được đặt mảnh' : 'Cần lính Liên minh ở khu chưa có cảm tình'; }
@@ -2309,6 +2341,7 @@ const questsHere = cid => S.vag.qf.map((q, i) => ({q, i})).filter(x => x.q.s ===
 function canQuest(){ const w = noAct('quest'); if (w) return w; const h = questsHere(S.vag.at); return !h.length ? 'Không có nhiệm vụ cùng loại khu vực' : h.some(x => questReady(x.q)) ? '' : 'Thiếu vật phẩm chưa dùng cho nhiệm vụ'; }
 /* thuong: 0 lấy điểm, 1 rút 2 lá; bỏ trống thì hỏi */
 function finishQuest(i, thuong){
+  if (luat8() && (S.turn !== 'vag' || !S.vag.qf[i] || canQuest() || !dungKhu(S.vag.qf[i]) || !questReady(S.vag.qf[i]))) return false;
   const q = S.vag.qf[i], cid = S.vag.at, suit = q.s, used = [];
   q.i.forEach(k => { const it = S.vag.items.find(x => x.k === k && x.st === 'r' && !used.includes(x)); if (it){ it.st = 'x'; used.push(it); } });
   S.vag.qd[suit]++; const vp = S.vag.qd[suit]; S.vag.qf.splice(i, 1); if (S.vag.qdeck.length) S.vag.qf.push(S.vag.qdeck.shift());
@@ -2696,7 +2729,7 @@ const BUH = bangTo('bangUH', 'wood', () => `<h3>Chồng ủng hộ<em>${suppTota
 const BNV = bangTo('bangNV', 'vag', () => {
   const Q = S.vag.qf, tt = S.dom.vag; return `<h3>Nhiệm vụ${tt ? '' : `<em class="dq">${SUITS3.map(k => `<span title="${SUITVN[k]}: đã xong ${S.vag.qd[k]}">${sI(k)}<b>${S.vag.qd[k]}</b></span>`).join('')}</em>`}</h3><div class="nvc">${Q.map((q, i) => { const w = nvWhy(i) || (myTurn() ? '' : 'Chờ một chút'), n = S.vag.qd[q.s] + 1, D = doNhiemVu(q);
     return `<div class="s-${q.s}${w ? '' : ' san'}"><b class="ten">${sI(q.s)}<span>${q.n}</span></b><div class="hai">${D.map(({k, st}) => `<span class="o ${st || 'kc'}">${itI(k)}${st === 'r' ? `<i>${TICH}</i>` : ''}<small>${ITEMS[k].n}${st === 'r' ? '' : `<br><em>${TTM[st] || 'chưa có'}</em>`}</small></span>`).join('')}</div>${w ? `<div class="cho">${tt ? '' : `<u>+${n}</u>`}<span>${w}</span></div>` : `<div class="lam">${tt ? '' : `<button type="button" data-nv="${i * 2}"><b>+${n}</b> điểm</button>`}<button type="button" data-nv="${i * 2 + 1}" class="rut">Rút 2${LAB}</button></div>`}</div>`; }).join('') || '<p>Đã hết nhiệm vụ.</p>'}</div>${tt ? '' : `<p>Nhiệm vụ thứ mấy của một loài thì được bấy nhiêu điểm.</p>`}`;
-}, e => { const b = e.target.closest('[data-nv]'); if (!b) return; const v = +b.dataset.nv; if (!myTurn() || nvWhy(v >> 1)) return BNV.ve(); BNV.dong(); if (!luat9()){ selectAt(S.vag.at); sideClick('quest'); return; } if (netGate(['nv', v])) return; lamNV(v); });
+}, e => { const b = e.target.closest('[data-nv]'); if (!b) return; const v = +b.dataset.nv; if (!myTurn() || nvWhy(v >> 1)) return BNV.ve(); BNV.dong(); if (S.rv === 8){ const a = 'quest:' + (v >> 1); if (!netGate(['a', a])) sideAct(a); return; } if (!luat9()){ selectAt(S.vag.at); sideClick('quest'); return; } if (netGate(['nv', v])) return; lamNV(v); });
 /* HỖN LOẠN của Chim (hình của Phi): ngai nứt đôi, vương miện rơi, vua chim rũ xuống, xem do-choi/hon-loan.js. Tiếng hon-loan-sup-do khớp từng cú rơi, nhạc nền nhỏ lại trong lúc diễn */
 const HL = {el: null, hen: [], im: null, vm: null, dung: null, nap(){ if (!HL.im) [HL.im, HL.vm] = [HLC.ANH, HLC.ANHVM].map(u => { const x = new Image(); x.src = u; x.decode().catch(() => {}); return x; }); return HL.im; },
   nhac(v){ try { if (AU.ac && AU.mus) AU.mus.gain.setTargetAtTime(.38 * v, AU.ac.currentTime, .18); } catch (_){} },
@@ -3577,9 +3610,9 @@ function chamSL(H, px, py){
 }
 function chamHoi(px, py){
   const H = hoiBD(); if (!H || !hoiCua(H.f)) return; if (slHoi()) return chamSL(H, px, py); const W = innerWidth, hh = innerHeight, v = new THREE.Vector3(), az = viewAz(); let best = -1, bd = 1.3;
-  H.opts.forEach((o, i) => { const m = o[2] || {}, q = m.khu !== undefined ? CL[m.khu] : m.rung !== undefined ? forestPos(m.rung) : null; if (!q) return; const r = m.khu !== undefined ? q.R : RUNGR;
+  H.opts.forEach((o, i) => { const q = CL[(o[2] || {}).khu]; if (!q) return; const r = q.R;
     v.set(q.x, GY, q.z).project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * hh; v.set(q.x + Math.cos(az) * r, GY, q.z - Math.sin(az) * r).project(camera); const R = Math.max(24, Math.abs((v.x + 1) / 2 * W - x)), d = Math.hypot((px - x) / R, (py - y) / (R * .8)); if (d < bd){ bd = d; best = i; } });
-  if (best < 0 || H.opts[best][2].rung !== undefined){ ptr.set(px / W * 2 - 1, 1 - py / hh * 2); ray.setFromCamera(ptr, camera); const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -GY), v), k = g ? H.opts.findIndex(o => o[2] && o[2].rung !== undefined && trongRung(o[2].rung, g.x, g.z)) : -1; if (k >= 0) best = k; }      // chạm chỗ nào trong viền cũng là chọn khu rừng đó
+  if (best < 0 || bd > 1){ ptr.set(px / W * 2 - 1, 1 - py / hh * 2); ray.setFromCamera(ptr, camera); const g = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -GY), v), k = g ? H.opts.findIndex(o => o[2] && o[2].rung !== undefined && trongRung(o[2].rung, g.x, g.z)) : -1; if (k >= 0) best = k; }      // chạm chỗ nào trong viền cũng là chọn khu rừng đó
   if (best < 0){ const k = H.opts.lyDo ? khuGan(px, py) : -1; toast(k >= 0 && H.opts.lyDo(k) || 'Chạm vào chỗ đang sáng'); } else document.querySelector(`#askBox [data-ask="${best}"]`).click();
 }
 /* đi từ a sang b có đúng luật không ('' = được) */
@@ -3694,15 +3727,16 @@ const TLINH = ['Chế tạo đồ được đủ điểm ghi trên lá.', 'Mỗi
 const COLB = {...COLN, build: 'Xây tổ'};
 /* BẢNG NHỎ cạnh bản đồ của phe đang tới lượt, để đối thủ biết phe đó có gì và làm được gì. Chỉ ghi điều ai cũng thấy trên bàn: bài kín và lá ủng hộ úp thì chỉ ghi số lá */
 const hangN = (hinh, ten, h, c = '') => `<span class="cot${c}" title="${ten}">${hinh ? `<img class="ic" src="${hinh}" alt="">` : ''}<span class="la bn">${h}</span></span>`, soN = (n, u) => `<b>${n}</b><img src="${u}" alt="">`;
+document.getElementById('lenh').addEventListener('click', e => { if (e.target.closest('.mo')){ e.stopPropagation(); (S.turn === 'wood' ? BUH : BNV).mo(); } });
 const BANGNHO = {
   bird: () => COLS.map(c => { const L = S.decree[c]; return `<span class="cot${S.cur && S.cur.col === c ? ' cu' : ''}" title="${COLN[c]}"><img class="ic" src="${DKL[c]}" alt="${COLN[c]}"><span class="la"><span class="lsw" ${luoiSL(L.length, 1)}>${L.map(cd => `<b class="${cd.done ? 'dn' : ''}${S.cur && S.cur.col === c && L[S.cur.i] === cd ? ' cu' : ''}">${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</b>`).join('')}</span></span></span>`; }).join(''),
   cat: () => LNHA.map(t => { const k = 6 - S.sup.cat[t], g = CAT_TRACK[t].c[k]; return hangN(DASH[t], `${BNAME.cat[t]}: đã xây ${k} trên 6${k < 6 ? `, cái tiếp theo tốn ${g} gỗ` : ''}`, `<span class="nac">${Array.from({length: 6}, (_, i) => `<u${i < k ? ' class="co"' : ''}></u>`).join('')}</span>${k < 6 ? `<span class="gg${choXay(t).length ? ' du' : ''}">${soN(g, DASH.wood)}</span>` : ''}`); }).join('') + hangN('', `${S.res.cat} gỗ trên bàn, còn ${S.actions} việc`, `<span class="gg">${soN(S.res.cat, DASH.wood)}</span><span class="gg">${soN(S.phase === 'day' && !S.cstep ? S.actions : 3, DKG.extra)}</span>`, ' hai'),
   wood: () => { const k = placedSym(), cc = SUITS3.map(b => `<img class="cn${khuNha('wood', 'base_' + b).length ? '' : ' mo'}" src="${DASH['base_' + b]}" alt="">`).join('');
-    return hangN(DASH.sym, `Cảm tình: ${k} trên 10${k < 10 ? `, cái tiếp theo tốn ${symCost()} lá ủng hộ` : ''}`, `<span class="gg"><b>${k}</b><small>/10</small></span>${k < 10 ? `<span class="gg${suppTotal() >= symCost() ? ' du' : ''}">${soN(symCost(), DKG.mobilize)}</span>` : ''}`) + hangN(DKG.mobilize, `${suppTotal()} lá ủng hộ`, `<span class="gg"><b>${suppTotal()}</b><small>lá</small></span>`)
+    return hangN(DASH.sym, `Cảm tình: ${k} trên 10${k < 10 ? `, cái tiếp theo tốn ${symCost()} lá ủng hộ` : ''}`, `<span class="gg"><b>${k}</b><small>/10</small></span>${k < 10 ? `<span class="gg${suppTotal() >= symCost() ? ' du' : ''}">${soN(symCost(), DKG.mobilize)}</span>` : ''}`) + hangN(DKG.mobilize, `${suppTotal()} lá ủng hộ`, `<span class="gg"><b>${suppTotal()}</b><small>lá</small></span>`, laMinh('wood') ? ' mo' : '')
       + hangN(DKG.train, `${S.off} sĩ quan, ${demTren('wood')} quân trên bàn`, `<span class="gg"><b>${S.off}</b></span><span class="gg">${soN(demTren('wood'), 'do-choi/mu-wood.webp')}</span>`) + hangN('', 'Căn cứ đã dựng', cc, ' ba'); },
   vag: () => { const L = S.vag.items, c = L.length <= 8 ? 4 : L.length <= 10 ? 5 : Math.ceil(L.length / 3); return hangN('', `${L.filter(i => i.st === 'r').length} món sẵn sàng trên ${L.length} món đồ`, `<span class="tdo" style="--c:${c};--h:${Math.max(2, Math.ceil(L.length / c))};--cd:${Math.max(4, Math.ceil(L.length / 2))}">${L.map(i => `<i class="mon ${i.st}">${itI(i.k)}</i>`).join('')}</span>`, ' cao')
       + hangN('', 'Quan hệ với các phe', S.order.filter(x => x !== 'vag').map(x => `<span class="qh${S.vag.rel[x] < 0 ? ' thu' : S.vag.rel[x] === 3 ? ' ban' : ''}" title="${FAC[x].name}: ${relName(x)}"><img src="${avF(x)}" alt="">${S.vag.rel[x] < 0 ? `<i><img src="${DKG.attack}" alt=""></i>` : `<i>${S.vag.rel[x]}</i>`}</span>`).join(''), ' ba')
-      + hangN('', 'Nhiệm vụ đã xong', SUITS3.map(k => `<span class="gg">${sI(k)}<b>${S.vag.qd[k]}</b></span>`).join(''), ' ba'); }
+      + hangN('', 'Nhiệm vụ đã xong', SUITS3.map(k => `<span class="gg">${sI(k)}<b>${S.vag.qd[k]}</b></span>`).join(''), laMinh('vag') ? ' ba mo' : ' ba'); }
 };
 const cotTT = li => LEADERS[li].v.map(c => `<i><img src="${DKL[c]}" alt="">${COLB[c]}</i>`).join('');
 /* sổ điểm: mỗi lần điểm của ai đổi thì ghi lại kèm dòng nhật ký vừa hiện. Chỉ để xem, không ảnh hưởng ván */
@@ -4067,7 +4101,7 @@ function renderWoodBoard(){ showBoardImg('wood','wood'); return;
   <div class="cbp"><h3>☀️ Ban ngày</h3>Bạn được phép làm các hành động sau không giới hạn số lần:<ul><li>Chế tạo: sử dụng Cảm thông.</li><li>Huy động: thêm 1 lá bài vào chồng bài Ủng hộ.</li><li>Đào tạo: tiêu hao 1 lá bài cùng loài với căn cứ đã xây để đặt 1 chiến binh vào ô Sĩ Quan. Chiến binh đó trở thành Sĩ Quan.</li></ul></div>
   <div class="cbp"><h3>🌙 Ban đêm</h3><div><u>1. Hoạt động quân sự</u> (dựa theo số Sĩ quan): Di chuyển, Tấn công, Tuyển quân (đặt 1 chiến binh vào vùng đất có căn cứ), Tổ chức (loại bỏ 1 chiến binh để đặt 1 token Cảm thông).</div><div style="margin-top:6px">2. Bốc bài: bốc 1 lá, +1 lá cho mỗi biểu tượng hiển thị. Bỏ bớt bài: tối đa 5 lá trên tay.</div></div></div>
   <div class="cbg" style="margin-top:10px"><div class="cbp"><h3>🌲 Căn cứ</h3><div class="cbs" style="justify-content:flex-start">${['fox','rabbit','mouse'].map(k => `<span style="${S.sup.wood['base_'+k] ? '' : 'opacity:.4'}">${baseN[k]}${S.sup.wood['base_'+k] ? ': trong kho' : ': đã đặt'}</span>`).join('')}</div>Phá hủy căn cứ: nếu căn cứ bị loại khỏi bản đồ, bỏ tất cả lá ủng hộ tương ứng (gồm lá chim) và bỏ 1 nửa số Sĩ quan (làm tròn lên). Nếu không còn căn cứ nào trên bản đồ, bỏ lá Ủng hộ xuống còn 5.</div>
-  <div class="cbp"><h3>🤝 Ủng hộ</h3>Lá Cáo ${S.supp.fox} · Thỏ ${S.supp.rabbit} · Chuột ${S.supp.mouse} · Chim ${S.supp.bird}<br>Khi chưa có căn cứ nào trên bản đồ, chồng bài Ủng hộ bị giới hạn tối đa 5 lá. Hủy bỏ bất cứ lá nào vượt quá giới hạn.</div></div>
+  <div class="cbp"><h3>🤝 Ủng hộ</h3>${laMinh('wood') ? `Lá Cáo ${S.supp.fox} · Thỏ ${S.supp.rabbit} · Chuột ${S.supp.mouse} · Chim ${S.supp.bird}` : suppTotal() + ' lá úp'}<br>Khi chưa có căn cứ nào trên bản đồ, chồng bài Ủng hộ bị giới hạn tối đa 5 lá. Hủy bỏ bất cứ lá nào vượt quá giới hạn.</div></div>
   <div class="cbp" style="margin-top:10px"><h3>Thang Cảm thông (tròn xanh = đã đặt, viền xanh lá = token kế tiếp)</h3><div class="cbq">${SYM_VPT.map((v,i) => `<div class="${i < placed ? 'done' : i === placed ? 'next' : ''}"><span class="small">${SYM_COST[i]} lá</span><b style="font-weight:normal;font-size:16px">+${v}★</b></div>`).join('')}</div>
   <div class="muted" style="color:#6a5a2a;margin-top:6px">Giới hạn vùng đất: mỗi khu vực chỉ có thể có tối đa 1 Cảm thông. Thiết quân luật: bạn phải tiêu hao thêm 1 lá Supporter cùng loài nếu vùng đất đó có ít nhất 3 chiến binh của người chơi khác.</div></div>`;
   document.getElementById('cbX').onclick = () => cb.classList.remove('on');
@@ -4248,7 +4282,7 @@ function renderPanel(){
     if (ph === 'morning') h += `<div>${btn('adddecree', `Thêm lá vào Sắc Lệnh (${S.addN}/2)`, off(S.addN >= 2 ? 'Đã thêm đủ 2 lá' : !S.hand.bird.length ? 'Hết bài' : S.hand.bird.every((c, i) => !canAddDecree(i)) ? 'Không thêm được (tối đa 1 lá chim)' : ''))}</div>`;
     if (ph === 'day') h += `<div class="muted">${S.cur ? `Đang giải quyết: <b style="font-weight:bold">${COLN[S.cur.col]}</b> tại khu vực ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}. Chọn khu vực trên bản đồ rồi bấm nút bên dưới.` : 'Đang chuẩn bị lá kế tiếp…'}</div>${S.cur && S.cur.col === 'recruit' ? `<div>${btn('recruit', 'Tuyển quân tại khu vực đang chọn', off(recruitTargets('bird').length ? '' : 'Không có tổ ở khu vực đúng loài'))}</div>` : ''}`;
   } else if (f === 'wood'){
-    h += `<div class="row"><span>Sĩ quan · hđ quân sự còn · lính kho · bài</span><span>${S.off} · ${ph === 'evening' ? S.actions : '—'} · ${S.sup.wood.w} · ${S.hand.wood.length}</span></div><div class="row"><span>Ủng hộ (Cáo · Thỏ · Chuột · Chim)</span><span>${S.supp.fox} · ${S.supp.rabbit} · ${S.supp.mouse} · ${S.supp.bird}</span></div>`;
+    h += `<div class="row"><span>Sĩ quan · hđ quân sự còn · lính kho · bài</span><span>${S.off} · ${ph === 'evening' ? S.actions : '—'} · ${S.sup.wood.w} · ${S.hand.wood.length}</span></div><div class="row"><span>Ủng hộ (Cáo · Thỏ · Chuột · Chim)</span><span>${laMinh('wood') ? S.supp.fox : '–'} · ${laMinh('wood') ? S.supp.rabbit : '–'} · ${laMinh('wood') ? S.supp.mouse : '–'} · ${laMinh('wood') ? S.supp.bird : '–'}</span></div>`;
     if (ph === 'day') h += `<div>${btn('mobilize', 'Huy động (bỏ 1 lá vào Ủng hộ)', off(canMobilize()))}${btn('train', 'Huấn luyện sĩ quan', off(canTrain()), 'Bỏ 1 lá cùng loài với căn cứ đã xây')}</div>`;
     if (ph === 'evening') h += `<div>${btn('recruit', `Tuyển quân (${recruitTargets('wood').length} căn cứ)`, off(recruitTargets('wood').length && S.sup.wood.w > 0 ? noAct('recruit') : 'Không thể tuyển'))}</div>`;
   } else {
@@ -4544,6 +4578,7 @@ function mvBarUpd(){
 }
 function sideAct(a){
   const f = S.turn;
+  if (f === 'vag' && luat8() && /^quest:[0-2]$/.test(a)) return finishQuest(+a.slice(6));      // máy bản 601 gửi kiểu này
   if (a === 'catboard') openCatBoard();
   else if (a === 'birdboard') openBirdBoard();
   else if (a === 'woodboard') openWoodBoard();
