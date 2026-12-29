@@ -1,4 +1,4 @@
-/* ===================== BỐN MÀU — BỘ BÀI PHẲNG, THIẾT KẾ RIÊNG CỦA 1 VÁN BOARD GAME =====================
+/* ===================== UNO — BỘ BÀI PHẲNG, THIẾT KẾ RIÊNG CỦA 1 VÁN BOARD GAME =====================
    Mỗi màu đi với một hình: đỏ = tròn, vàng = sao, xanh lá = chiếc lá, xanh dương = giọt nước.
    Người khó phân biệt màu vẫn nhìn hình mà đánh được. Không dùng logo, chữ hay bố cục của hãng nào. */
 const BMArt=(()=>{

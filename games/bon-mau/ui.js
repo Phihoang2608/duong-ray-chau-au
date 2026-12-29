@@ -1,4 +1,4 @@
-/* ===================== BỐN MÀU — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
+/* ===================== UNO — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
 const BMUI=(()=>{
   let multi=null, root=null, lastGid='', lastEv=-1, fxq=[], fxBusy=false, pick=-1, lastTurnKey='', lastBar='', fpsLow=false, scrollL=0, prevN=null;
   const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
@@ -30,7 +30,10 @@ const BMUI=(()=>{
   };
 
   /* ---------------- HIỆU ỨNG ---------------- */
-  function ov(cls,inner,ms){ const d=document.createElement('div'); d.className='bmfx '+cls+(lite()?' lt':''); d.innerHTML=inner; document.body.appendChild(d);
+  function ov(cls,inner,ms){ const d=document.createElement('div'); d.className='bmfx '+cls+(lite()?' lt':''); d.innerHTML=inner;
+    /* chữ báo nằm gọn trong mặt bàn, không chạm thanh 'Tới bạn' và bài trên tay khi cửa sổ thấp */
+    const kb=/^banner/.test(cls)&&rectOf($('.bmtable')); if(kb&&kb.height>60){ d.classList.add('kb'); d.style.top=kb.top+'px'; d.style.height=kb.height+'px'; d.style.setProperty('--kh',Math.round(kb.height)+'px'); }
+    document.body.appendChild(d);
     setTimeout(()=>d.classList.add('out'),Math.max(250,ms-300)); setTimeout(()=>d.remove(),ms); return d; }
   const rectOf=el=>el?el.getBoundingClientRect():null;
   const pt=r=>r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
@@ -55,7 +58,7 @@ const BMUI=(()=>{
       case 'rev': SND.rev(); ov('banner rev',`<div class="bt">ĐẢO CHIỀU</div>`,L?900:1300); return 650;
       case 'd2': SND.d2(); ov('banner d2',`<div class="bt">+2</div><div class="sub">${api.esc(who(e.to))} ${e.pen>2?'đang bị cộng dồn '+e.pen:'rút 2 lá'}</div>`,L?1000:1400); return 700;
       case 'f4': SND.f4(); ov('banner f4',`<div class="bt">+4</div><div class="sub">${api.esc(who(e.seat))} → ${api.esc(who(e.to))}, màu mới: ${CN[e.color]}</div>`,L?1200:1600); return 800;
-      case 'uno': SND.uno(); ov('banner uno',`<div class="bt">UNO!</div><div class="sub">${api.esc(who(e.seat))} chỉ còn 1 lá</div>`,L?800:1200); return 500;
+      case 'uno': SND.uno(); ov('banner uno',`<div class="bt">UNO!</div><div class="sub">${api.esc(who(e.seat))} ${e.cnt?'còn '+e.cnt+' lá':'sắp hết bài'}</div>`,L?800:1200); return 500;
       case 'forget': SND.catch(); ov('banner catch',`<div class="bt sm">QUÊN HÔ UNO!</div><div class="sub">${api.esc(who(e.seat))} phải rút đủ 7 lá</div>`,L?1300:1800); return 800;
       case 'catch': SND.catch(); ov('banner catch',`<div class="bt sm">BỊ BẮT!</div><div class="sub">${api.esc(who(e.to))} quên hô Uno — phạt rút 2 lá</div>`,L?1200:1600); return 700;
       case 'ch': SND.ch(); ov('banner ch',`<div class="bt sm">${e.ok?'THÁCH THỨC ĐÚNG!':'THÁCH THỨC SAI!'}</div><div class="sub">${e.ok?api.esc(who(e.to))+' đánh +4 sai luật, rút 4 lá':api.esc(who(e.seat))+' rút 6 lá'}</div>`,L?1400:1900); return 900;
