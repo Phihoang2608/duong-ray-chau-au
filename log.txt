@@ -1,0 +1,17 @@
+
+Running 6 tests using 4 workers
+
+KQ may 32 cat vong 6 im 0 cho -1 7 2 1 0 3 0 1 {"cat":11,"bird":10,"wood":3,"vag":8} LOI []
+  ✓  2 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Mèo đi trước, hạt 32: không ai đứng đơ (1.1m)
+KQ may 32 vag vong 6 im 0 cho -1 7 2 1 0 1 0 3 0 4 5 4 0 {"cat":13,"bird":12,"wood":3,"vag":12} LOI []
+  ✓  1 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Lãng khách đi trước, hạt 32: không ai đứng đơ (1.6m)
+KQ may 31 cat vong 10 im 0 cho -1 5 3 2 1 0 3 0 4 5 {"cat":32,"bird":7,"wood":17,"vag":8} LOI []
+  ✓  4 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Mèo đi trước, hạt 31: không ai đứng đơ (2.7m)
+KQ may 33 cat vong 7 im 0 cho -1 5 3 0 1 2 3 5 6 7 {"cat":30,"bird":13,"wood":8,"vag":8} LOI []
+  ✓  6 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Mèo đi trước, hạt 33: không ai đứng đơ (1.2m)
+KQ may 31 vag vong 13 im 0 cho -1 5 3 0 1 2 1 0 3 2 3 2 3 2 3 2 {"cat":16,"bird":13,"wood":31,"vag":5} LOI []
+  ✓  3 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Lãng khách đi trước, hạt 31: không ai đứng đơ (2.9m)
+KQ may 33 vag vong 8 im 0 cho -1 5 3 0 1 2 7 6 5 7 2 7 2 6 7 2 6 7 6 {"cat":30,"bird":13,"wood":10,"vag":7} LOI []
+  ✓  5 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 30 vòng, Lãng khách đi trước, hạt 33: không ai đứng đơ (1.9m)
+
+  6 passed (3.0m)
