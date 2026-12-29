@@ -1,0 +1,9 @@
+
+Running 2 tests using 2 workers
+
+KQ choi 22 581 im 0 {"vong":8,"vp":{"cat":30,"bird":16,"wood":7,"vag":8},"over":true,"turn":"cat","phase":"day","pend":false,"busy":true,"lock":true,"pick":null,"hoi":" Trả lá nào?Hủy","ap":"wood"} {"la=54":0} {"nut:Lan toả":10,"khu":11,"tiep":25,"hoantac":8,"thaungho":9,"nut:Chế tạo":2,"chonla":4,"hoi:Trả lá nào?":2,"nut:Nổi dậy":1,"nut:Luyện":2,"nut:Thu thuế":3,"nut:Tuyển":3,"nut:Đi":3,"nut:Đánh":1,"hop":1} LOI []
+  ✓  1 e2e/ll-tam.spec.mjs:54:109 › choi 22 (54.4s)
+KQ choi 21 1550 im 0 {"vong":14,"vp":{"cat":20,"bird":32,"wood":21,"vag":9},"over":true,"turn":"bird","phase":"evening","pend":false,"busy":true,"lock":true,"pick":null,"hoi":" Không có lá hợp, xòe bài cho bạn xemHành trang chuột+1 điểmLối lậu+1 điểmĐóng","ap":"wood"} {"la=54":0} {"hoi:Bắt đầu ở khu rừng nào?":3,"nut:Lan toả":16,"khu":57,"tiep":86,"thaungho":21,"hoi:Trượt đi đâu?":1,"nut:Đi":16,"hoi:Đi ra khu nào?":1,"nut:Giúp":2,"hoi:Dùng món nào để giúp?":1,"nut:Bắn nỏ":1,"hoantac":17,"hoi:Làm mới  món":11,"nut:Trượt":11,"hoi:Trượt tới đâu?":11,"nut:Đánh":8,"hop":1,"hoi:Không có lá hợp, xòe bài":5,"nut:Nổi dậy":2,"lui-hoi":1,"nut:Lục soát":2,"chonla":14,"hoi:đánh bạn. Phục kích? −":4,"hoi:− Để hỏng món nào?":2,"hoi:Trả lá nào?":6,"nut:Luyện":4,"nut:Tuyển":13,"hoi:Bỏ  món":1,"nut:Chế tạo":2,"nut:Huy động":2} LOI []
+  ✓  2 e2e/ll-tam.spec.mjs:54:109 › choi 21 (1.6m)
+
+  2 passed (1.7m)
