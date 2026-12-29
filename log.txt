@@ -1,0 +1,56 @@
+
+Running 2 tests using 2 workers
+
+KQ may 3 cat vong 1 im 61 cho -1 {"cat":1,"bird":0,"wood":0,"vag":0} LOI ["TypeError: Cannot read properties of undefined (reading 'forEach') |     at bfsDist (http://localhost:8791/games/rung-tranh-ba/:2915:49) |     at stepToward (http://localhost:8791/games/rung-tranh-ba/:2928:13)"]
+KQ may 3 vag vong 1 im 61 cho -1 {"cat":0,"bird":0,"wood":0,"vag":0} LOI ["TypeError: Cannot read properties of undefined (reading 'forEach') |     at bfsDist (http://localhost:8791/games/rung-tranh-ba/:2915:49) |     at stepToward (http://localhost:8791/games/rung-tranh-ba/:2928:13)"]
+  ✘  1 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 3: không ai đứng đơ (25.7s)
+  ✘  2 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 3: không ai đứng đơ (25.9s)
+
+
+  1) e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 3: không ai đứng đơ 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "TypeError: Cannot read properties of undefined (reading 'forEach') |     at bfsDist (http://localhost:8791/games/rung-tranh-ba/:2915:49) |     at stepToward (http://localhost:8791/games/rung-tranh-ba/:2928:13)",
+    + ]
+
+      14 |     const luot = {}, cho = []; let im = 0, cu = ''; for (let i = 0; i < 2600; i++) { await p.clock.runFor(1000); const t = await p.evaluate(() => { const S = __game.S; return { r: S.round, f: S.turn, ph: S.phase, at: S.vag.at, fo: S.vag.fo, stay: S.vag.stay, over: S.over, vp: S.vp, k: [S.turn, S.phase, S.round, S.lui, S.logs && S.logs.length, JSON.stringify(S.vp), JSON.stringify(S.cl.map(c => [c.w, c.sym])), S.vag.at, S.vag.items.map(i => i.st).join('')].join() }; });
+      15 |       (luot[t.r] ||= new Set()).add(t.f); if (cho.at(-1) !== t.at) cho.push(t.at); im = t.k === cu ? im + 1 : 0; cu = t.k; if (t.over || t.r > VONG || im > 60) { console.log('KQ may', hat, dau, 'vong', t.r, 'im', im, 'cho', cho.join(' '), JSON.stringify(t.vp), 'LOI', JSON.stringify(loi)); break; } }
+    > 16 |     expect(loi).toEqual([]); expect(im, 'cả ván đứng yên quá 60 giây').toBeLessThan(60); for (const r in luot) if (+r <= VONG && luot[+r + 1]) expect([...luot[r]].sort(), 'vòng ' + r).toEqual(['bird', 'cat', 'vag', 'wood']); expect(cho.filter(x => x >= 0).length, 'Lãng khách phải đi lại').toBeGreaterThan(2); await ctx.close();
+         |                 ^
+      17 |   });
+      18 |
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/games-rung-tranh-ba-may.spec.mjs:16:17
+
+    Error Context: test-results/games-rung-tranh-ba-may-ru-29e31-rước-hạt-3-không-ai-đứng-đơ/error-context.md
+
+  2) e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 3: không ai đứng đơ 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "TypeError: Cannot read properties of undefined (reading 'forEach') |     at bfsDist (http://localhost:8791/games/rung-tranh-ba/:2915:49) |     at stepToward (http://localhost:8791/games/rung-tranh-ba/:2928:13)",
+    + ]
+
+      14 |     const luot = {}, cho = []; let im = 0, cu = ''; for (let i = 0; i < 2600; i++) { await p.clock.runFor(1000); const t = await p.evaluate(() => { const S = __game.S; return { r: S.round, f: S.turn, ph: S.phase, at: S.vag.at, fo: S.vag.fo, stay: S.vag.stay, over: S.over, vp: S.vp, k: [S.turn, S.phase, S.round, S.lui, S.logs && S.logs.length, JSON.stringify(S.vp), JSON.stringify(S.cl.map(c => [c.w, c.sym])), S.vag.at, S.vag.items.map(i => i.st).join('')].join() }; });
+      15 |       (luot[t.r] ||= new Set()).add(t.f); if (cho.at(-1) !== t.at) cho.push(t.at); im = t.k === cu ? im + 1 : 0; cu = t.k; if (t.over || t.r > VONG || im > 60) { console.log('KQ may', hat, dau, 'vong', t.r, 'im', im, 'cho', cho.join(' '), JSON.stringify(t.vp), 'LOI', JSON.stringify(loi)); break; } }
+    > 16 |     expect(loi).toEqual([]); expect(im, 'cả ván đứng yên quá 60 giây').toBeLessThan(60); for (const r in luot) if (+r <= VONG && luot[+r + 1]) expect([...luot[r]].sort(), 'vòng ' + r).toEqual(['bird', 'cat', 'vag', 'wood']); expect(cho.filter(x => x >= 0).length, 'Lãng khách phải đi lại').toBeGreaterThan(2); await ctx.close();
+         |                 ^
+      17 |   });
+      18 |
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/games-rung-tranh-ba-may.spec.mjs:16:17
+
+    Error Context: test-results/games-rung-tranh-ba-may-ru-5dd1a-rước-hạt-3-không-ai-đứng-đơ/error-context.md
+
+  2 failed
+    e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 3: không ai đứng đơ 
+    e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 3: không ai đứng đơ 
