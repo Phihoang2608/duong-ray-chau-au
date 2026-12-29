@@ -1,0 +1,8 @@
+
+Running 3 tests using 2 workers
+
+  ✓  2 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, chọn Mèo: hộp tắt hẳn, bấm tiếp được (44.1s)
+  ✓  1 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, chọn Liên minh rồi nộp lá: hộp tắt hẳn, bấm tiếp được (51.1s)
+  ✓  3 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, Hủy: hộp tắt hẳn, bấm tiếp được (31.6s)
+
+  3 passed (1.3m)
