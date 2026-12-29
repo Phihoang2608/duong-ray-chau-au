@@ -1,0 +1,9 @@
+
+Running 2 tests using 2 workers
+
+KQ choi 32 1012 im 0 {"vong":12,"vp":{"cat":30,"bird":17,"wood":11,"vag":2},"over":true,"turn":"cat","phase":"day","pend":false,"busy":true,"lock":true,"pick":null,"hoi":" Trượt tới đâu?Hủy","ap":"vag"} {"la=54":0} {"hoi:Bắt đầu ở khu rừng nào?":2,"tiep":37,"hoi:Trượt đi đâu?":3,"nut:Đi":2,"khu":18,"nut:Bắn nỏ":6,"nut:Nhiệm vụ":1,"nhiemvu":1,"chonla":19,"hoi:Làm mới  món":13,"lui-hoi":2,"nut:Trượt":10,"hoi:Trượt tới đâu?":10,"nut:Đánh":4,"hoi:− Để hỏng món nào?":4,"hoantac":8,"hop":3,"nut:Giúp":6,"hoi:Dùng món nào để giúp?":3,"hoi:Lấy món nào?":3,"hoi:Bỏ  món":2} LOI []
+  ✓  1 e2e/ll-tam.spec.mjs:54:109 › choi 32 (1.6m)
+KQ choi 31 1371 im 0 {"vong":13,"vp":{"cat":30,"bird":25,"wood":16,"vag":9},"over":true,"turn":"cat","phase":"day","pend":true,"busy":true,"lock":true,"pick":null,"hoi":" Chọn 1 lá nộp cho Liên minhTrà chuột+2 điểmHiệu triệu chuộtLoại mọi quân địch ở","ap":"vag"} {"la=54":0} {"hoi:Bắt đầu ở khu rừng nào?":2,"nut:Lan toả":14,"khu":62,"hoantac":21,"tiep":82,"thaungho":20,"hoi:Trượt đi đâu?":6,"nut:Bắn nỏ":5,"nut:Nhiệm vụ":3,"nhiemvu":3,"chonla":27,"nut:Nổi dậy":3,"nut:Luyện":7,"nut:Đi":17,"hoi:Làm mới  món":60,"nut:Trượt":5,"hoi:Trượt tới đâu?":5,"nut:Chế tạo":6,"nut:Tuyển":10,"hoi:Đi ra khu nào?":2,"hoi:Trả lá nào?":4,"nut:Mật mã":6,"hoi:Xem bài trên tay ai?":6,"hoi:Bài trên tay MèoThợ giáp":1,"nut:Đánh":8,"nut:Lục soát":2,"hoi:Bài trên tay Lãng kháchP":1,"hop":6,"nut:Giúp":4,"hoi:Dùng món nào để giúp?":3,"nut:Sửa đồ":2,"hoi:Sửa món nào?":2,"hoi:Bỏ  món":3,"hoi:Bài trên tay MèoHiệu tri":1,"hoi:Không có lá hợp, xòe bài":1,"nut:Thu thuế":4,"lui-hoi":5,"hoi:Bài trên tay ChimGóp vốn":1,"hoi:Bài trên tay MèoPHỤC KÍC":1,"hoi:Đối phương gây  sát thươ":1,"hoi:− Để hỏng món nào?":2,"hoi:Bài trên tay ChimPHỤC KÍ":1,"hoi:Chọn  lá nộp cho Liên mi":1} LOI []
+  ✓  2 e2e/ll-tam.spec.mjs:54:109 › choi 31 (2.0m)
+
+  2 passed (2.0m)
