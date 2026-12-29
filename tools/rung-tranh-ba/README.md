@@ -22,6 +22,7 @@ Dựng bằng Blender (`pip install bpy numpy pillow scipy`), nguồn nằm ở 
 - `ban_do.py` dựng ảnh nền và bản đồ dòng nước, `manh.py` dựng riêng từng món nền trong suốt, `goi.py` nén thành webp.
 
 Chạy: `python3 ban_do.py nen 4096 2533 9 nen.png`, `python3 ban_do.py nuoc 1400 866 1 nuoc.png` (thu về 1024 x 633), `python3 manh.py 72 32 ra`, rồi `python3 goi.py <do-choi/> <thư mục có nen.png và ra/> <số bản> 72`.
+Bản đồ mùa đông: `python3 mua-dong.py <do-choi/> nen-dong.png` đổi `nen-7.webp` sang cảnh tuyết, giữ nguyên chỗ mọi khu, đường, cầu. Đổi nền thường thì chạy lại để hai mùa khớp nhau.
 Đổi ảnh thì đặt số mới sau tên (`nen-7.webp`), vì máy người chơi giữ ảnh cũ theo tên.
 
 ## Bản đồ cũ (games/rung-tranh-ba/canh)

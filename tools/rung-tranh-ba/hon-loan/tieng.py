@@ -1,5 +1,5 @@
-"""Tiếng cảnh Hỗn loạn của Chim (4,9 giây) và hai tiếng kèn vui lúc token cảm thông hiện lên.
-Tiếng thật lấy từ kho của Phi (skill kho-am-thanh-video): ken-tap-hop_1, xuong-go-sup_1, nha-go-sup_1, dieu-hau-keu_4 (wav) và am-thanh/vuong-mien-roi.mp3.
+"""Tiếng cảnh Hỗn loạn của Chim (4,9 giây) hai tiếng kèn vui lúc token cảm thông hiện lên, và tiếng đăng quang lúc đổi thủ lĩnh.
+Tiếng thật lấy từ kho của Phi (skill kho-am-thanh-video): ken-tap-hop_1, xuong-go-sup_1, nha-go-sup_1, dieu-hau-keu_4, cua-da-mo_1 (wav) và vuong-mien-roi.mp3 nằm cạnh file này.
 Dùng: python3 tieng.py <thư mục tiếng gốc> <thư mục ra>"""
 import subprocess,sys,numpy as np
 SR=44100; GOC,RA=sys.argv[1:3]; rng=np.random.RandomState(7)
@@ -70,3 +70,20 @@ for b,L in BAI.items():
     for t,n in ((.06,48),(.34,55),(.62,48),(.92,55)): dat(o,buc(n),t,.30)
     for t,n in ((1.14,84),(1.20,88),(1.27,91)): dat(o,chuong(n),t,.085)
     ghi(duoi(chuan(vang(o,.8,.16,4200),-15.5),.3),f'ken-cam-thong-{b}')
+
+# ---------- ĐỔI THỦ LĨNH: ngai khép lại 1,26; ba nốt kèn lấy đà; vương miện đội vừa đầu 2,34 thì kèn mừng Rê trưởng (Hỗn loạn là Rê thứ) ----------
+rng=np.random.RandomState(11); D=4.5; o=np.zeros(int(D*SR)); k=np.zeros_like(o); giay=lambda T:np.arange(int(T*SR))/SR
+da=doc('cua-da-mo_1.wav'); i0=np.where(np.abs(da)>.05*np.abs(da).max())[0][0]; da=thap(da[i0+int(.3*SR):i0+int(1.35*SR)],1500); dat(o,da/np.abs(da).max()*np.linspace(.15,1,len(da))**1.5,.24,.55)      # đá nghiến khi hai nửa ngai kéo lại
+dat(k,day(38,1.3,.9,.1,600),0,.22); dat(k,day(45,1.3,1.0,.1,700),0,.15)
+dat(o,trong(1),1.26,.62); dat(o,ga/np.abs(ga).max()*np.exp(-np.arange(len(ga))/SR*5),1.24,.38)
+def choe(T=1.6,g=1): t=giay(T); return g*cao(thap(rng.randn(len(t)),7500),2600)*np.exp(-t*3.2)*np.minimum(1,t/.004)      # chũm chọe
+for i,n in enumerate((74,78,81,86,90,93)): dat(o,chuong(n,.7),.92+i*.125,.05+.006*i)      # lấp lánh theo vương miện bay lên
+t=giay(.58); dat(o,thap(rng.randn(len(t)),900)*(.55+.45*np.sin(2*np.pi*17*t))*(t/.58)**2,1.76,.9)      # trống rung dồn
+for t0 in (1.98,2.10,2.22): dat(k,thap(ken([(0,68.6),(.02,69),(.10,69)],.01,.03),2600),t0,.20); dat(k,thap(ken([(0,57),(.10,57)],.01,.03),1600),t0,.13)
+dat(o,trong(1),2.34,.60); dat(o,choe(1.7),2.33,.20); dat(o,vm,2.34,.60)
+for t0,T,N in ((2.34,.62,[62,66,69,74]),(2.98,.36,[62,67,71,76]),(3.36,1.10,[62,66,69,74,78])):
+    for j,n in enumerate(N): dat(k,thap(ken([(0,n-.4),(.04,n),(T,n)],.03,.10 if T<1 else .7,.12),2700),t0,.15 if n==N[-1] else .10)
+    for n in (38,50,57): dat(k,day(n,T+.15,.05,.2 if T<1 else .7,1100),t0,.16)
+dat(o,trong(1),3.36,.42); dat(o,choe(1.2),3.35,.11)
+for i,n in enumerate((86,90,93,98)): dat(o,chuong(n,.9),3.40+i*.07,.06)
+ghi(duoi(chuan(vang(o+k*1.05,1.7,.26,4200),-13.6,.84),.5),'dang-quang')
