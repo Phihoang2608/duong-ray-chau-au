@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=69">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=70">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -2232,7 +2232,7 @@ function canSpread(cid){
   if (S.cl.some(c => c.sym) && !ADJ[cid].some(j => S.cl[j].sym)) return 'Phải kề nơi đã có cảm tình';
   return '';
 }
-function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; vq(() => vSym(cid), giamDong ? 900 : 1500); S.vp.wood += vp; nhay([['wood', vp, cid]]); return vp; }
+function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; UH.token(cid); vq(() => vSym(cid), giamDong ? 900 : 1500); S.vp.wood += vp; nhay([['wood', vp, cid]]); return vp; }
 /* phòng có máy bản 601: hỏi và trả đúng như máy đó để hai máy không lệch */
 function cachTra(cid){
   const n = spreadCost(cid), s = CL[cid].suit, opts = [];
@@ -2700,9 +2700,12 @@ const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []
   tam(e){ const r = e && e.getBoundingClientRect(); return r && r.width > 4 && getComputedStyle(e).visibility !== 'hidden' ? [r.left + r.width / 2, r.top + r.height / 2] : null; },
   den: [], chong: k => viewF() === 'wood' && (UHTO.mo && UH.tam(UHTO.el.querySelector(k ? `[data-k="${k}"] .lo` : '.cs')) || UH.tam(document.querySelector('#ke .uh .chong'))) || UH.tam(document.getElementById('chip_wood')) || [innerWidth / 2, 40],
   khu(cid){ _fv.set(CL[cid].x, GY + .6, CL[cid].z).project(camera); return [(_fv.x + 1) / 2 * innerWidth, (1 - _fv.y) / 2 * innerHeight]; },
-  nhip: n => ({ra: 760 + 260 * (n - 1), doc: 800, bay: 1050, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
+  nhip: n => ({ra: 760 + 260 * (n - 1), doc: 640, bay: 1050, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
   ava(){ const q = document.getElementById('chip_wood'); return UH.tam(q && (q.querySelector('img') || q)) || UH.chong(); },
-  tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1500 : N.ra + N.doc + N.bay + N.cach * (L.length - 1) + 260, 0); },
+  tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1500 : N.ra + N.doc + N.bay + N.cach * (L.length - 1) - 140, 0); },
+  /* rồi chính thẻ Cảm thông rời avatar Liên minh, bay chậm xuống khu */
+  token(cid){ if (giamDong || GIO.tua || (REPLAY && !NET.on)) return; vq(() => { if (GIO.tua || hetVan()) return; const o = UH.khung(), k = document.createElement('i'), [a, b] = UH.ava(), [x, y] = UH.khu(cid), w = Math.max(40, Math.min(84, innerHeight * .15)); k.className = 'tk'; k.style.cssText = `left:${a - w / 2}px;top:${b - w / 2}px;width:${w}px;height:${w}px`; k.innerHTML = '<img src="do-choi/nha-sym-6.webp" alt="">'; o.append(k); if (!k.animate) return void k.remove(); sfx('wing');
+    k.animate([{transform: 'scale(.35)', opacity: 0}, {transform: 'translateY(-10px) scale(1.15)', opacity: 1, offset: .24}, {transform: `translate(${(x - a) * .55}px,${(y - b) * .5 - 34}px) scale(1.2)`, opacity: 1, offset: .62}, {transform: `translate(${x - a}px,${y - b}px) scale(.6)`, opacity: .85}], {duration: 1150, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'forwards'}); setTimeout(() => k.remove(), 1170); }, 1100, 0); },
   mo(L, cid){
     if (GIO.tua || hetVan()) return; UH.dong(); const o = UH.khung(), n = L.length, N = UH.nhip(n), h = (ms, fn) => UH.hen.push(setTimeout(fn, ms)), [kx, ky] = UH.khu(cid), W = innerWidth, H = innerHeight;
     const w = Math.max(62, Math.min(132, H * .235)), g = w * .12, cao = w * 1.4, x0 = Math.max(w * .7 + 8, Math.min(W - (w + g) * n - 8 + w / 2, kx - (w + g) * (n - 1) / 2)), len = ky - RK * 1.1 * UH.don() - cao - 14, y0 = len >= 6 ? len : Math.min(H - cao - 8, ky + RK * .9 * UH.don() + 10);      // hàng lá nằm ngay trên khu, sát mép trên màn hình thì nằm dưới khu
