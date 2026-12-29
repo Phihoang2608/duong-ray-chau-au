@@ -1,0 +1,39 @@
+
+Running 2 tests using 2 workers
+
+KQ lk dt-667 {"m0":["Làm mới 0/5 món 3 +  2",["Hoàn tác","Đuốc: chưa chọn","Kiếm: chưa chọn","Kiếm: chưa chọn","Búa: chưa chọn","Giày: chưa chọn","Nỏ: chưa chọn","Giày: chưa chọn"],"on p-vag ben"],"m1":"tear torchr swordr swordr hammerr bootsr crossbowx bootsx","t1":[true,[]],"t2":[" Trượt tới đâu?",["Hoàn tác","Khu Thỏ","Khu Chuột","Khu Chuột","Khu Chuột","Khu Thỏ","Khu rừng","Khu rừng","Khu rừng","Khu rừng","Khu rừng","Hủy"]],"keo":[[178,337,209,371],"nho gon","nvn sg"],"n1":[279,279,["Sửa nhà kho Đuốc Búa +3 điểm Rút 2","Canh gác Đuốc Kiếm +2 Đến khu Thỏ","Hộ tống Giày Giày đã dùng +1 Đến khu Chuột"]],"s":{"vp":3,"qd":{"fox":3,"rabbit":1,"mouse":0},"i":"tear torchx swordr swordr hammerx bootsr crossbowx bootsx"}} LOI []
+  ✓  1 e2e/ll-tam.spec.mjs:29:3 › lk dt-667 (42.2s)
+  ✘  2 e2e/ll-tam.spec.mjs:18:3 › lm dt-667 (1.0m)
+
+
+  1) e2e/ll-tam.spec.mjs:18:3 › lm dt-667 ──────────────────────────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   26,
+    +   6,
+      ]
+
+      25 |     await p.evaluate(k => { const e = document.querySelectorAll('#hand .cd')[0], o = (t, x, y, el) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y, pointerType: 'touch' })); e.setPointerCapture = () => {}; o('pointerdown', k[0], k[1], e); for (let i = 1; i <= 8; i++) o('pointermove', k[0] + (k[2] - k[0]) * i / 8, k[1] + (k[3] - k[1]) * i / 8, window); }, keo); await p.waitForTimeout(200); await chup('lm-8-keo'); await p.evaluate(k => window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, isPrimary: true, clientX: k[2], clientY: k[3], pointerType: 'touch' })), keo); await p.waitForTimeout(500); await chup('lm-9-tha'); const k1 = await ev(p, `[S.hand.wood.length, suppTotal()]`);
+      26 |     await p.evaluate(() => document.querySelector('#hand .cd').click()); await p.waitForTimeout(250); await chup('lm-10-cham'); await p.evaluate(() => document.querySelector('#uhto .co').click()); await p.waitForTimeout(400); const k2 = await ev(p, `[S.hand.wood.length, suppTotal()]`); await p.waitForTimeout(500); const map = await ev(p, `(() => { const v = new THREE.Vector3(CL[9].x + CL[9].R, GY, CL[9].z).project(camera), w = new THREE.Vector3(CL[6].x + CL[6].R, GY, CL[6].z).project(camera), z = new THREE.Vector3(CL[7].x + CL[7].R, GY, CL[7].z).project(camera); return [v, w, z].map(q => Math.round((q.x + 1) / 2 * innerWidth)).concat([UHTO.el.offsetLeft, SLTO.r, Math.round(FIT.d), Math.round(camera.position.distanceTo(controls.target)), !!camFocus]); })()`); const zo = await p.evaluate(() => !document.querySelector('#uhto .labai')); await ev(p, `BUH.mo()`); await p.waitForTimeout(400); await chup('lm-12-bang'); await ev(p, `BUH.dong()`); await p.waitForTimeout(500);
+    > 27 |     await ev(p, `{ [6, 4, 1, 9].forEach((n, j) => { for (let q = 0; q < n; q++){ const i = S.deck.findIndex(c => csuit(c) === LOAI4[j]); if (i >= 0){ const c = S.deck.splice(i, 1)[0]; S.suppC.push(c); S.supp[LOAI4[j]]++; } } }); refresh(); }`); await p.waitForTimeout(400); await chup('lm-13-nhieu'); keo[5] = (await ev(p, `suppTotal()`)) - 2; await ev(p, `{ S.hand.cat.push(S.deck.pop()); outrageTake(${khu}, 'cat', 'vao'); refresh(); }`); for (let i = 0; i < 4; i++) { await p.waitForTimeout(900); await chup('lm-11-phanno' + i); } await yen(p); const k3 = await ev(p, `[suppTotal(), UH.den.length, document.querySelectorAll('#uhto .den').length]`); expect(k1).toEqual([keo[4] - 1, keo[5] + 1]); expect(k2).toEqual([keo[4] - 2, keo[5] + 2]); expect(zo).toBe(true); expect(k3).toEqual([keo[5] + 3, 0, 0]);
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+      28 |     console.log('KQ lm', ten, JSON.stringify({ ke, bang, n1, khu, hoi, sau, lui, keo, k1, k2, k3, map }), 'LOI', JSON.stringify(p.loi)); expect(p.loi).toEqual([]); expect(sau.supp).toEqual({ fox: 1, rabbit: 1, mouse: 0, bird: 1 }); expect(sau.con).toBe(0); expect(lui.supp).toEqual({ fox: 1, rabbit: 2, mouse: 0, bird: 2 }); expect(lui.sym).toBeFalsy(); });
+      29 |   test('lk ' + ten, async ({ browser }) => { test.setTimeout(300_000); const p = await mk(browser, o), chup = n => p.screenshot({ path: `${RA}/${ten}-${n}.png` }); await vao(p);
+      30 |     await ev(p, `{ S.ai = {cat: true, bird: true, wood: true, vag: false}; S.vag.fo = 1; S.vag.at = -1; vVagTo(-1, true); chonRungDau('cat'); refresh(); }`); await p.waitForTimeout(1500); await chup('lk-0-rung');
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/ll-tam.spec.mjs:27:664
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ll-tam-lm-dt-667/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/ll-tam-lm-dt-667/error-context.md
+
+  1 failed
+    e2e/ll-tam.spec.mjs:18:3 › lm dt-667 ───────────────────────────────────────────────────────────
+  1 passed (1.1m)
