@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+KQ tl 0 37 0
+KQ tl 2 37 2
+KQ tl 3 37 3
+KQ loi []
+  ✓  1 e2e/len-ngoi-tam.spec.mjs:14:34 › quay (14.0m)
+
+  Slow test file: e2e/len-ngoi-tam.spec.mjs (14.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (14.3m)
