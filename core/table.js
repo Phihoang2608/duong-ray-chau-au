@@ -840,7 +840,9 @@ const Table = (()=>{
   const nghiVan=()=>['result','show','wait'].includes(S&&S.phase);
   /* Đang XEM một phòng online (bấm Xem ở trang chủ, danh sách bạn bè) cũng thế chỗ được: bấm nút thì chuyển từ xem sang vào phòng thật. Xem ván người ta chơi một mình với máy thì không có phòng để vào */
   const xemPhongThat=()=>MODE==='watcher'&&!!XV&&XCO&&!document.body.classList.contains('xem-may');
-  function canSit(){ return (MODE==='client'||xemPhongThat()) && !!S && !LOBBY && ME<0 && !isOver(S) && botSeats2().length>0; }
+  /* đang xem mà tài khoản của mình đang ngồi trong ván này (chơi ở máy khác): KHÔNG cho thế chỗ, vì vào phòng bằng cùng tài khoản là máy kia (có khi là chủ phòng) bị đẩy ra */
+  const toiDangChoi=()=>{ const u=window.PBG&&PBG.user&&PBG.user.uid; return !!u&&!!S&&Array.isArray(S.seats)&&S.seats.some(p=>p&&!p.bot&&p.uid===u); };
+  function canSit(){ return (MODE==='client'||(xemPhongThat()&&!toiDangChoi())) && !!S && !LOBBY && ME<0 && !isOver(S) && botSeats2().length>0; }
   function sitOff(){ if(SITQ===null) return; SITQ=null; if(ROOM) ROOM.presence({sit:null}).catch(()=>{}); }
   /* Nút nằm TRONG thanh đầu trang (không nổi đè lên bàn chơi); chỉ sửa khi đổi trạng thái để không mất cú chạm */
   function sitBar(){ let b=document.getElementById('tb-sit');
@@ -854,7 +856,7 @@ const Table = (()=>{
       b=document.createElement('span'); b.id='tb-sit'; b.innerHTML='<button type="button"></button>'; b.firstChild.onclick=askSit; }
     /* Thương Nhân Đá Quý gom cả thanh vào ô riêng #dq-nav (dựng sau): nút phải vào đúng ô đó, ngay trước nút ba chấm */
     { const dq=document.getElementById('dq-nav'), cha=(dq&&dq.closest('.tb-top'))?dq:document.querySelector('.tb-top'); if(b.parentElement!==cha){ const m=dq===cha&&[...dq.children].filter(x=>x.tagName==='BUTTON').pop(); cha.insertBefore(b,m||null); } }
-    const x=b.firstChild, t=SITQ===null?'Vào chơi':'Đang chờ ghế'; if(x.textContent!==t){ x.textContent=t; x.classList.toggle('cho',SITQ!==null); x.title=SITQ===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
+    const x=b.firstChild, t=SITQ===null?'Thế chỗ':'Đang chờ ghế'; if(x.textContent!==t){ x.textContent=t; x.classList.toggle('cho',SITQ!==null); x.title=SITQ===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
   let NGOI=0; /* lúc bắt đầu vào phòng để thế chỗ: vào tới bàn là hiện bảng chọn ghế ngay */
   function vaoNgoi(code){ NGOI=Date.now(); document.body.classList.remove('ingame'); if(!myName()){ askJoin(code); return; } joinRoom(code); }
   /* vừa vào tới bàn (hoặc phòng chờ): mở bảng chọn ghế một lần, không còn ghế máy thì nói rõ */
