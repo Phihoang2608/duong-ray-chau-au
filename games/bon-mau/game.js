@@ -1,4 +1,4 @@
-/* ===================== BỐN MÀU — luật chơi thuần (không đụng giao diện) =====================
+/* ===================== UNO — luật chơi thuần (không đụng giao diện) =====================
    Lá bài là chuỗi 2 ký tự: [màu][loại].
    Màu: r đỏ, y vàng, g xanh lá, b xanh dương, k bài đen (Wild).
    Loại: '0'..'9' số, S cấm lượt, R đảo chiều, D +2, W đổi màu (kW), F đổi màu + rút 4 (kF).

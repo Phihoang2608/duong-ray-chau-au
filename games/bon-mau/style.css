@@ -1,4 +1,4 @@
-/* ===================== BỐN MÀU — GIAO DIỆN SÁNG, PHẲNG, ÍT KHUNG =====================
+/* ===================== UNO — GIAO DIỆN SÁNG, PHẲNG, ÍT KHUNG =====================
    Mặt bàn nhuộm theo màu đang chơi. Một dòng báo việc vừa xảy ra, một dòng báo việc cần làm. */
 :root{--cr:#f25a56;--cy:#f9c22e;--cg:#34b87a;--cb:#4491f2;--bmk:#2a2d4a;--bmk2:#6b6f92;--mcw:76px;--bo:'Baloo 2','Be Vietnam Pro',system-ui,sans-serif;--chu:'Be Vietnam Pro',system-ui,sans-serif}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{-webkit-tap-highlight-color:transparent}

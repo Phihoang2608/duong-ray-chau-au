@@ -1,4 +1,4 @@
-/* ===================== BỐN MÀU — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
+/* ===================== UNO — GIAO DIỆN, HIỆU ỨNG, ÂM THANH ===================== */
 const BMUI=(()=>{
   let multi=null, root=null, lastGid='', lastEv=-1, fxq=[], fxBusy=false, pick=-1, lastTurnKey='', lastBar='', fpsLow=false, scrollL=0, prevN=null;
   const $=s=>document.querySelector(s), R=(a,b)=>a+Math.random()*(b-a);
