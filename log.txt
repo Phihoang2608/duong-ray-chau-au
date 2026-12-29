@@ -1,0 +1,9 @@
+
+Running 2 tests using 2 workers
+
+LOI []
+  ✓  2 e2e/l2-tam.spec.mjs:103:92 › phong doc (7.9s)
+LOI []
+  ✓  1 e2e/l2-tam.spec.mjs:103:92 › phong ngang (9.1s)
+
+  2 passed (18.8s)
