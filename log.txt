@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+KQ bay pc {"meo":[0,"nha",null,3,0,0,0,0,"cat"],"meo1":[0,"nhaX",null,3,0,0,0,3,"cat"],"lui":true,"meo2":[0,"nha",null,3,0,0,0,0,"cat"],"chim":[1,"tl",0,3,0,6,0,3,"bird"],"chim1":[1,"tl",1,2,0,6,0,3,"bird"],"luiTL":true,"chim2":[1,"tl",0,3,0,6,0,3,"bird"],"vag":[3,"rung",0,0,0,6,3,3,"vag"],"luiR":[true,[3,"rung",0,0,0,6,3,3,"vag"]],"cuoi":[["vag","bird","wood","cat"],"vag",true,null,false],"con":[0,0,0]} LOI []
+  ✓  1 e2e/l2-tam.spec.mjs:22:153 › bay pc (47.4s)
+
+  1 passed (59.0s)
