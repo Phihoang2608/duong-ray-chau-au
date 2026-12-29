@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ quay l1 320 LOI []
+  ✓  1 e2e/l2-tam.spec.mjs:81:30 › quay (3.3m)
+
+  1 passed (3.5m)
