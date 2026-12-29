@@ -56,7 +56,7 @@
   /* khung trò chuyện mặc định (table.js): giữ các id cũ l-chatls, l-chatf */
   function chat(o){ return `<div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${o.quick.map(q=>`<button type="button" data-q="${E(q)}">${E(q)}</button>`).join('')}</div>${o.stk?`<div class="stkr">${o.stk}</div>`:''}<form id="l-chatf" autocomplete="off"><input maxlength="80" enterkeyhint="send" placeholder="Nhắn cho cả phòng…" aria-label="Nhắn cho cả phòng"><button class="wr-send" type="submit">Gửi</button></form></div>`; }
 
-  /* o: {id,title,code,host,people[],bots[],max,min,sched,own,ownTitle,named:{on}|null,note,auto,early,canStart,chat,cover,bar} */
+  /* o: {id,title,code,host,people[],bots[],max,min,sched,own,ownTitle,rieng:{on}|null,note,auto,early,canStart,chat,cover,bar} */
   function html(o){ if(V.code!==o.code){ V.code=o.code; V.tab='room'; V.own=false; }
     const n=Math.min(o.max,o.people.length+o.bots.length), empty=Math.max(0,o.max-n), full=n>=o.max, own=!!o.own; if(!own) V.own=false;
     const tab=(k,t)=>`<button type="button" role="tab" data-lt="${k}" aria-selected="${V.tab===k}" class="${V.tab===k?'w-on':''}">${t}</button>`;
@@ -70,7 +70,7 @@
       ${pane('room',`<div class="wr-head"><b>Người chơi</b><span class="wr-cnt" aria-label="${n} trên ${o.max} người">${n}/${o.max}</span><span class="wr-gap"></span><button type="button" class="wr-sm" data-wr="invite">${I.inv}Mời bạn</button>${o.host?`<button type="button" class="wr-sm" data-wr="add"${full?' disabled':''}>${I.bot}Thêm máy</button>`:''}</div>
         ${o.top?`<div class="wr-top" data-raw="t">${o.top}</div>`:''}
         <div class="wr-list">${o.people.map((p,i)=>person(o.host&&i>=o.max?Object.assign({},p,{over:1}):p)).join('')}${o.bots.map(bot).join('')}${Array.from({length:empty},(_,i)=>`<div class="wr-row w-empty" data-k="e${n+i}"><span class="wr-av"></span><span class="wr-nm">Ghế trống</span></div>`).join('')}</div>
-        ${own||o.named||o.rieng?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.named?`<button type="button" class="wr-sm wr-nmd${o.named.on?' w-on':''}" data-wr="named" id="l-aitog" aria-pressed="${!!o.named.on}">Máy có tên: ${o.named.on?'Bật':'Tắt'}</button>`:''}${o.rieng?`<button type="button" class="wr-sm wr-nmd wr-rt${o.rieng.on?' w-on':''}" data-wr="rieng" id="l-rieng" aria-pressed="${!!o.rieng.on}" title="Bật: không ai xem được, không ai thế chỗ được, phòng vẫn hiện nhưng phải có mã mới vào được">${I.lock||''}Phòng riêng tư: ${o.rieng.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
+        ${own||o.rieng?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.rieng?`<button type="button" class="wr-sm wr-nmd wr-rt${o.rieng.on?' w-on':''}" data-wr="rieng" id="l-rieng" aria-pressed="${!!o.rieng.on}" title="Bật: không ai xem được, không ai thế chỗ được, phòng vẫn hiện nhưng phải có mã mới vào được">${I.lock||''}Phòng riêng tư: ${o.rieng.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
       ${pane('chat',o.chat||'',' data-keep')}
@@ -97,7 +97,7 @@
     if(k==='chat'){ const l=root.querySelector('.ls,.chatList'); if(l) l.scrollTop=l.scrollHeight; } }
   function setOwn(root,on){ V.own=on; root.classList.toggle('ownon',on); }
 
-  /* gắn vào khung cha. on: {copy,share,start,add,del(i),lvl(i,v),named,prof(d),add-fr(d),acc(d),login,xfer(d),kick(d),home,'m:…'}.
+  /* gắn vào khung cha. on: {copy,share,start,add,del(i),lvl(i,v),rieng,prof(d),add-fr(d),acc(d),login,xfer(d),kick(d),home,'m:…'}.
      Trả về {root, ownNew}: ownNew = phần tuỳ chỉnh vừa được dựng lại, game cần gắn lại sự kiện. */
   function mount(box,h,on){ css(); document.body.classList.add('wroom');
     let root=box.querySelector(':scope>.wr'); const tmp=document.createElement('div'); tmp.innerHTML=h; const nw=tmp.firstElementChild;

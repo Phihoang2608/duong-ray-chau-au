@@ -931,10 +931,10 @@ const Table = (()=>{
       :(rkG&&MODE==='client')?(imReady()?'Đã sẵn sàng — chờ chủ phòng':'Chủ phòng mời bạn vào ván mới')
       :note;
     const rdyBtn=(rkG&&MODE==='client')?{on:imReady()}:null;
-    const X=AIX(), own=host?optHtml('l')+(CFG.setup?CFG.setup.html(rows.length+bots.length):''):((CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):'');
+    const own=host?optHtml('l')+(CFG.setup?CFG.setup.html(rows.length+bots.length):''):((CFG.setup&&CFG.setup.view&&hb&&hb.presence.setup)?CFG.setup.view(hb.presence.setup):'');
     const ci=$('#l-chatf input'), cv=ci?ci.value:'', cf=ci&&document.activeElement===ci;
     const R=lobbyBox(PBGroom.html({id:CFG.id, title:CFG.title, code:CODE, host, people:rows, bots, max:CFG.maxPlayers||4, min:CFG.minPlayers||2, cover:coverUrl(),
-      sched:sch&&sch.at?schedBanner(sch.at):'', top:CFG.setup&&CFG.setup.top?CFG.setup.top(host,hb&&hb.presence.setup,rows.length+bots.length):'', own, ownTitle:host?'Tuỳ chỉnh ván':'Thiết lập ván', named:(host&&X&&X.show()&&!AIROOM)?{on:AIR.some(Boolean)}:null, rieng:(host&&!AIROOM)?{on:rieng()}:null,
+      sched:sch&&sch.at?schedBanner(sch.at):'', top:CFG.setup&&CFG.setup.top?CFG.setup.top(host,hb&&hb.presence.setup,rows.length+bots.length):'', own, ownTitle:host?'Tuỳ chỉnh ván':'Thiết lập ván', rieng:(host&&!AIROOM)?{on:rieng()}:null,
       note:note2, ready:rdyBtn, early:host&&early, auto:!!(AIROOM&&!early),
       chat:PBGroom.chat({quick:['Chào cả nhà!','Sẵn sàng!','Chờ chút nhé','Vào nhanh nào'],stk:STKS.map(k=>`<button type="button" data-stk="${k}"><img src="${ROOTP}brand/stk/${k}.webp" alt="" loading="lazy"></button>`).join('')})}),{
       copy:()=>copyTxt(CODE,'Đã sao chép mã phòng '+CODE),
@@ -943,7 +943,6 @@ const Table = (()=>{
       del:i=>{ if(!(i>=0&&i<LB.length)) return; AIR.splice(i,1); if(ZORD&&i<ZORD.length) ZORD=ZORD.filter((_,k)=>k!==i).concat(ZORD[i]); setBots(LB.filter((_,k)=>k!==i)); }, /* bớt đúng máy đó, các máy còn lại giữ nguyên tên */
       lvl:(i,v)=>{ if(!LVLS.some(l=>l[0]===v)) return; ls.set('bg-diff',v); setBots(LB.map((x,k)=>k===i?v:x)); },
       rieng:()=>doiRieng(),
-      named:()=>{ if(AIR.some(Boolean)){ AIR=[]; } else { if(!LB.length&&people.length<CFG.maxPlayers) LB=[ls.get('bg-diff')||'med']; AIR=[null]; aiFill(true); } hostPresence(); lobby(); },
       prof:d=>P&&P.profile&&P.profile(d.uid,{name:d.n,av:d.a}), 'add-fr':d=>{ P&&P.addFriend(d.uid,{name:d.n,av:d.a}); toast('Đã gửi lời mời kết bạn tới '+esc(d.n)); }, acc:d=>P&&P.acceptFriend(d.uid), login:()=>P&&P.login(),
       xfer:d=>askXfer(d.pid,d.n), kick:d=>askKick(d.pid,d.n), ready:()=>setReady(), start:()=>hostStart() });
     lobbyBind(cv,cf);
