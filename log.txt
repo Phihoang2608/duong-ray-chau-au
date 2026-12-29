@@ -1,0 +1,19 @@
+
+Running 4 tests using 2 workers
+
+KQ dat nha thuong 1 nut an: false sau hoan tac:  true
+KQ dat nha dong 1 nut an: false sau hoan tac:  true
+  ✓  1 e2e/mua-dong-tam.spec.mjs:36:3 › hoan tac dat nha (55.6s)
+KQ khach bam duoc: [ true, true ]
+KQ rv khach [ 8, 7 ]
+  ✓  3 e2e/mua-dong-tam.spec.mjs:46:3 › phong co may ban cu (1.4m)
+KQ nut lui false
+KQ sau hoan tac 1 0
+KQ choi lai nut true
+KQ choi lai nut true
+KQ choi lai ban do dong dong
+KQ online [[],[]]
+  ✓  2 e2e/mua-dong-tam.spec.mjs:37:3 › online mua dong (5.1m)
+  ✓  4 e2e/mua-dong-tam.spec.mjs:47:3 › hoan tac ve luc chon goc (2.8m)
+
+  4 passed (5.2m)
