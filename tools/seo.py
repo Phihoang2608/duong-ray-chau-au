@@ -51,7 +51,7 @@ G = {
  'side-effects': ('Phòng Khám Tâm Trí', 'Phòng Khám Tâm Trí – game bài tâm lý online tiếng Việt',
    'Chơi Phòng Khám Tâm Trí online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
  'bon-mau': ('Uno', 'Uno online – game bài 4 màu tiếng Việt',
-   'Chơi Uno online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Còn 1 trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Uno'),
+   'Chơi Uno online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Uno trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Uno'),
  'meo-no': ('Mèo Nổ', 'Chơi Mèo Nổ online miễn phí – game bài né bom tiếng Việt',
    'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp', 'Băng Cướp – game poker hợp tác online',
