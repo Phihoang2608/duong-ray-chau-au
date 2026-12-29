@@ -1,0 +1,13 @@
+
+Running 4 tests using 4 workers
+
+KQ may 3 vag vong 6 im 0 cho -1 3 0 1 0 4 0 5 6 5 6 {"cat":15,"bird":11,"wood":6,"vag":8} LOI []
+KQ may 8 vag vong 6 im 0 cho -1 3 0 1 0 4 0 5 6 5 6 {"cat":15,"bird":11,"wood":6,"vag":8} LOI []
+  ✓  1 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 3: không ai đứng đơ (1.1m)
+  ✓  3 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 8: không ai đứng đơ (1.1m)
+KQ may 8 cat vong 6 im 0 cho -1 3 0 1 0 1 0 4 5 4 0 {"cat":20,"bird":6,"wood":1,"vag":8} LOI []
+  ✓  4 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 8: không ai đứng đơ (1.2m)
+KQ may 3 cat vong 6 im 0 cho -1 3 0 1 0 1 0 4 5 4 0 {"cat":20,"bird":6,"wood":1,"vag":8} LOI []
+  ✓  2 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 3: không ai đứng đơ (1.2m)
+
+  4 passed (1.3m)
