@@ -1,5 +1,6 @@
 /* REGRESSION: mỗi lỗi đã gặp có một bài ở đây. KHÔNG xoá, không tắt. Ghi ngày, triệu chứng, nguyên nhân. */
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { read, loadLogic, seats } from '../lib/games.mjs';
@@ -170,6 +171,13 @@ test('game bon-mau hiện tên Uno ở mọi nơi, game meo-no tên Mèo Nổ (c
     assert.ok(!doc(f).includes('Bốn Màu'), f + ' còn tên cũ');
   assert.match(doc('index.html'), /id:'bon-mau',[^}]*title:'Uno'/); assert.match(doc('index.html'), /id:'meo-no',[^}]*title:'Mèo Nổ'/);
 });
+
+test('Uno: nút, bảng chữ và luật đều gọi là hô Uno, không còn "hô Còn 1" (chủ web chốt 29/12)', () => {
+  for (const f of ['index.html', 'core/helper.js', 'core/pet-games.json', 'games/bon-mau/game.js', 'games/bon-mau/ui.js', 'games/bon-mau/index.html', 'games/bon-mau/luat.html'])
+    assert.ok(!/hô còn 1|CÒN 1/i.test(read(f).replace(/chỉ còn 1 lá/g, '')), f + ' còn chữ cũ');
+  assert.match(read('games/bon-mau/ui.js'), /data-a="uno">UNO!</); assert.ok(fs.existsSync(new URL('../../assets/sfx/bm-uno.mp3', import.meta.url)));
+});
+
 // 28/12/2026 — Rừng Tranh Bá: tiếng kèn của token cảm thông đi thẳng ra loa nên tắt âm thanh vẫn kêu. Và cảnh Hỗn loạn mới của Chim: mọi khung vẽ được, tiếng và ảnh có đủ.
 test('Rừng Tranh Bá: tắt âm thanh là tắt hết, file tiếng có đủ, cảnh Hỗn loạn vẽ được ở mọi lúc', async () => {
   const fs = await import('node:fs'), { ROOT } = await import('../lib/games.mjs'), G = ROOT + '/games/rung-tranh-ba/', h = read('games/rung-tranh-ba/index.html');
@@ -177,11 +185,11 @@ test('Rừng Tranh Bá: tắt âm thanh là tắt hết, file tiếng có đủ,
   const bang = vm.runInNewContext('(' + h.match(/const SFXF = (\{[^}]*\})/)[1] + ')'); for (const k in bang) assert.ok(fs.existsSync(G + 'am-thanh/' + bang[k] + '.mp3'), k + ' thiếu file ' + bang[k]);
   const m = await import('data:text/javascript;base64,' + Buffer.from(read('games/rung-tranh-ba/do-choi/hon-loan.js')).toString('base64')); assert.ok(fs.existsSync(G + m.ANH.replace(/\?.*/, ''))); assert.ok(fs.existsSync(G + m.ANHVM.replace(/\?.*/, ''))); assert.ok(m.DAI < 5 && m.MIEN.every(x => x < m.DAI));
   let sau = 0, ve = 0; const so = a => a.forEach(x => { if (typeof x === 'number') assert.ok(Number.isFinite(x)); }), c = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { so(a); if (k === 'save') sau++; if (k === 'restore') sau--; if (k === 'drawImage') ve++; if (k === 'measureText') return { width: 50 }; if (/Gradient/.test(k)) return { addColorStop(v) { so([v]); assert.ok(v >= 0 && v <= 1); } }; } });
-  for (const nhe of [false, true]) for (let t = 0; t <= m.DAI + .4; t += .05) { ve = 0; m.ve(c, {}, t, { nhe }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 20); }
+  for (const nhe of [false, true]) for (let t = 0; t <= m.DAI + .4; t += .05) { ve = 0; m.ve(c, {}, t, { nhe, vm: { width: 1209 } }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 20); }
   // cảnh đổi thủ lĩnh nối tiếp: cùng ngai và vương miện, đủ bốn thủ lĩnh, kể cả lúc không có thủ lĩnh cũ
   const tam = fs.mkdtempSync((await import('node:os')).tmpdir() + '/rtb-'); fs.writeFileSync(tam + '/package.json', '{"type":"module"}'); for (const f of ['hon-loan.js', 'len-ngoi.js']) fs.writeFileSync(tam + '/' + f, read('games/rung-tranh-ba/do-choi/' + f).replace(/hon-loan\.js\?v=\d+/, 'hon-loan.js'));
   const l = await import('file://' + tam + '/len-ngoi.js'), im = { width: 460, height: 330 }; fs.rmSync(tam, { recursive: true }); assert.ok(l.KHEP < l.DOI && l.DOI < l.DUNG && l.DUNG < l.DAI && l.DAI < 5); [0, 1, 2, 3].forEach(i => assert.ok(fs.existsSync(G + `img/vs-bird-${i}.webp`)));
-  for (const k of [0, 1, 2, 3]) for (const nhe of [false, true]) for (let t = 0; t <= l.DAI + .4; t += .05) { ve = 0; l.ve(c, {}, t, { nhe, moi: im, k, cu: k ? im : null, toi: k ? im : null, kc: (k + 1) % 4, ten: 'Nhà Hiệu Triệu', viec: [im, im] }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 12); }
+  for (const k of [0, 1, 2, 3]) for (const nhe of [false, true]) for (let t = 0, bong = l.bong(im, k, () => ({ getContext: () => c })); t <= l.DAI + .4; t += .05) { ve = 0; l.ve(c, {}, t, { nhe, vm: { width: 1209 }, bong, moi: im, k, cu: k ? im : null, toi: k ? im : null, kc: (k + 1) % 4, ten: 'Nhà Hiệu Triệu', viec: [im, im] }); assert.equal(sau, 0, 'save và restore phải khớp'); assert.ok(ve > 12); }
 });
 
 // 28/12/2026 — Đảo Khai Hoang: nghe tiếng mời trao đổi mà không có bảng để trả lời; và cả bàn đọc được ai thiếu tài nguyên.
