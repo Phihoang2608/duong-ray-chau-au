@@ -74,8 +74,8 @@ const BM={
     if(S.phase==='over'||!a||!(seat>=0&&seat<S.n)) return false;
     const h=S.hand[seat];
     if(a.t==='uno'){
-      if(S.catch&&S.catch.seat===seat){ S.catch=null; BM.say(S,seat,'hô Uno kịp lúc!'); BM.ev(S,'uno',{seat}); return true; }
-      if(h.length>=1&&h.length<=2&&!S.said[seat]){ S.said[seat]=true; BM.say(S,seat,'hô UNO!'); BM.ev(S,'uno',{seat}); return true; }
+      if(S.catch&&S.catch.seat===seat){ S.catch=null; BM.say(S,seat,'hô Uno kịp lúc!'); BM.ev(S,'uno',{seat,cnt:h.length}); return true; }
+      if(h.length>=1&&h.length<=2&&!S.said[seat]){ S.said[seat]=true; BM.say(S,seat,'hô UNO!'); BM.ev(S,'uno',{seat,cnt:h.length}); return true; }
       return false; }
     if(a.t==='catch'){
       const C=S.catch; if(!C||C.seat===seat||t>C.until+300) return false;
@@ -139,7 +139,7 @@ const BM={
     BM.say(S,seat,played.length>1?'đánh '+played.length+' lá '+c[1]+' cùng lúc → màu '+BM_CN[col].toLowerCase()+'.':'đánh '+BM.name(c)+(c[0]==='k'?' → '+BM_CN[col].toLowerCase():'')+'.');
     if(S.catch&&S.catch.seat!==seat) S.catch=null;
     /* hô Uno */
-    if(h.length===1){ if(S.said[seat]||a.uno){ S.said[seat]=true; if(a.uno) BM.ev(S,'uno',{seat}); } }
+    if(h.length===1){ if(S.said[seat]||a.uno){ S.said[seat]=true; if(a.uno) BM.ev(S,'uno',{seat,cnt:h.length}); } }
     /* hết bài: thắng ván */
     if(h.length===0){ return BM.win(S,seat,c,t); }
     const k=c[1], n=S.n;
