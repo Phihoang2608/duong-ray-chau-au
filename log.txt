@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+KQ mang 3079 lan so 586 thoang 8 lech [] [[10,22,"bird","morning",{"cat":17,"bird":1,"wood":0,"vag":0},10,538,false],[10,22,"bird","morning",{"cat":17,"bird":1,"wood":0,"vag":0},10,538,false]] [{"hoi:Đặt xưởng cưa":1,"hoi:Đặt xưởng thợ":1,"hoi:Đặt trại tuyển quân":1,"hoi:Đặt xong  công trình":1,"nut:Chế tạo":9,"chonla":28,"nut:Mật mã":21,"hoi:Xem bài trên tay ai?":21,"hoi:Bài trên tay ChimĐòn hiể":1,"tiep":48,"nut:Xây":8,"khu":102,"hop":8,"nut:Đi":21,"hoantac":20,"nut:Tuyển":7,"hoi:× Bỏ lá nào để đưa lính ":2,"hoi:Bài trên tay ChimChuột đ":2,"hoi:Bài trên tay ChimBọc chi":1,"hoi:Bài trên tay ChimPHỤC KÍ":2,"nut:Đánh":4,"hoi:Phục kích! Chặn lại?":1,"hoi:Bài trên tay ChimHiệu tr":1,"hoi:× Bỏ lá này để đưa lính ":2,"nut:Thêm việc":4,"hoi:Bài trên tay ChimThu thu":1,"nut:Thêm gỗ":3,"hoi:Bài trên tay ChimHành tr":1,"hoi:đánh bạn. Phục kích? −":1,"hoi:Bài trên tay ChimCông bi":2,"hoi:Bài trên tay ChimNgai và":1,"hoi:Bài trên tay ChimBảo kê ":1,"hoi:Bài trên tay ChimHầm han":1,"hoi:Bài trên tay ChimDo thám":1,"hoi:Bài trên tay ChimGóp vốn":2,"hoi:Bài trên tay ChimTHỐNG T":2,"hoi:Bài trên tay ChimThép cá":1,"hoi:Bài trên tay ChimPhiên c":1},{"hoi:Chọn Thủ lĩnh":3,"saclenh":25,"tiep":32,"nut:Chế tạo":1,"chonla":1,"hoi:Lá nào trước?":7,"khu":110,"hoi:Bạn chịu  sát thương xúc":1,"hoi:Hỗn loạn vì còn lá Tuyển":8,"hoantac":14,"lui-hoi":1,"nut:Tuyển":3,"hoi:Hỗn loạn vì còn lá Tấn c":3,"hoi:đánh bạn. Phục kích? −":1,"hoi:Hỗn loạn vì còn lá Xây t":1,"hoi:Hỗn loạn vì còn lá Di ch":2,"nut:Đi":1}] LOI [[],[]]
+  ✓  1 e2e/l2-tam.spec.mjs:69:30 › mang (14.7m)
+
+  Slow test file: e2e/l2-tam.spec.mjs (14.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (14.8m)
