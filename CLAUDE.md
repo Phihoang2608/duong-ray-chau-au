@@ -21,6 +21,9 @@ KHÔNG CHỒNG LỚP: không phần tử nào đè lên phần tử khác (heade
 ## BẮT BUỘC: Bảo vệ đăng nhập, cảm ứng, tự phục hồi
 MỌI lần sửa repo này, kể cả chỉ đổi màu hay sửa một game, PHẢI áp dụng thêm skill **`1vanbg-auth-recovery`** (`.claude/skills/1vanbg-auth-recovery/SKILL.md`): không làm mất phiên đăng nhập, không lớp che chặn chạm trên iPhone, không màn chờ vô tận, không ghi đè hay ghi nhầm dữ liệu người chơi. Phi không cần nhắc lại. Skill này đi kèm bài thử chạy được trong `tests/`; GitHub Actions `kiem-thu.yml` tự chạy khi đẩy mã. Không phát hành khi job KẾT LUẬN chưa xanh, không bỏ qua hay nới bài thử để cho đạt.
 
+## BẮT BUỘC: Không bao giờ tự thêm máy (Phi, 29/12/2026)
+Người chơi máy CHỈ có khi người chơi tự chọn: chủ phòng bấm "Thêm máy" ở phòng chờ, hoặc người chơi tự chọn số máy ở "Chơi với máy". KHÔNG có đường nào khác được tự thêm, tự bù hay tự giữ máy vào ván: không bù cho đủ số ghế ván trước, không bù cho đủ số người tối thiểu, không bù cho người chưa bấm Sẵn sàng, không mang máy chơi thay người bị mời ra sang ván sau. Thiếu người theo luật thì chỉ BÁO "cần thêm N người hoặc máy", không tự thêm. Áp dụng cho MỌI game, cả game có mã phòng riêng (Đường Ray, Rừng Tranh Bá). Lỗi cũ: "Ván mới" tự bù máy làm phòng 2 người Gạch Bông thành 3 (sửa ở `core/table.js` hostStart). Bài thử `tests-game/e2e/van-moi-khong-bu-may.spec.mjs` phải luôn đạt; sửa phòng chờ, Ván mới, ghép phòng, hẹn giờ, phòng AI hay game mới thì thêm bài thử tương tự. Số người tối thiểu (`minPlayers`) phải đúng luật gốc của game, không đặt cao hơn để ép thêm máy.
+
 ## Cơ bản
 - Repo: `Phihoang2608/duong-ray-chau-au`. Sửa thẳng file là chạy (không có bước build).
 - Tên + avatar người chơi máy dùng CHUNG ở `core/bots.js` (`window.PBGbot`): 12 cung hoàng đạo, ảnh cố định trong `core/img/zodiac/*.webp`, nhãn BOT nhỏ, xáo ngẫu nhiên mỗi phòng và không trùng. Không đặt tên máy riêng trong từng game, không thêm chữ "Máy" trước tên.

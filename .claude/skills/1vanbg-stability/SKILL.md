@@ -93,6 +93,12 @@ Chụp ảnh thật là bắt buộc (chủ web yêu cầu: "làm gì cũng ph�
 - Màu rank theo bậc nhưng phải đủ tương phản; không dùng chữ vàng nhạt trên nền trắng.
 - Tiền hiển thị có dấu phân cách hàng nghìn (1.479), không viết tắt k/M, không tràn.
 
+## 5A. Không bao giờ tự thêm máy (Phi, 29/12/2026) — BẮT BUỘC mọi game
+- Máy chỉ vào ván khi người chơi tự chọn: chủ phòng bấm "Thêm máy", hoặc tự chọn số máy ở "Chơi với máy". Không code nào được tự thêm, tự bù hay tự giữ máy.
+- Cấm: bù máy cho đủ số ghế ván trước khi bấm "Ván mới"; bù cho đủ `minPlayers`; bù cho người chưa bấm Sẵn sàng; mang máy chơi thay người bị mời ra sang ván sau; giữ máy chủ phòng đã bớt.
+- Thiếu người theo luật thì chỉ báo "Cần thêm N người hoặc máy". `minPlayers` đúng luật gốc, không đặt cao để ép máy.
+- Kiểm tra: số ghế lúc bắt đầu = người thật trong phòng + đúng số máy đang hiện ở phòng chờ. Bài `tests-game/e2e/van-moi-khong-bu-may.spec.mjs` phải đạt; sửa phòng chờ, Ván mới, ghép phòng, hẹn giờ, phòng AI hay thêm game mới thì thêm bài thử tương tự.
+
 ## 6. Không chồng lớp (overlap) — BẮT BUỘC
 Không phần tử nào được ĐÈ lên phần tử khác ngoài ý muốn, trên cả điện thoại dọc/ngang lẫn máy tính, với MỌI số người chơi (tối thiểu đến tối đa).
 - Thanh trên (header): Home bên trái · tên trò ở GIỮA bằng flex (KHÔNG căn giữa bằng `position:absolute` đè lên thành phần khác) · ba chấm bên phải · dãy thứ tự người chơi xuống HÀNG 2 khi hẹp. Cho `.tb-top` được `flex-wrap:wrap`, tên dài cắt bằng `…`.

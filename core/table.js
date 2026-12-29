@@ -837,7 +837,6 @@ const Table = (()=>{
   let SITQ=null;   /* ghe may toi vua xin ngoi vao */
   let RK=0;        /* ma van moi: chu phong doi moi lan moi ca phong vao van moi */
   let RDY=0;       /* ma van moi ma chinh toi da bam San sang */
-  let RNUM=0;      /* so nguoi cua van vua xong, de bu may cho du */
   let startWarn=0; /* lan bam Bat dau dau tien khi con nguoi chua san sang */
   let PREV=null, PREVB=''; /* ván vừa xong: cùng đúng những người đó chơi tiếp thì giữ điểm cộng dồn, phỉnh, đổi bên */
   function botSeats2(){ return (S&&Array.isArray(S.seats))?S.seats.map((p,i)=>({i,p})).filter(x=>x.p.bot):[]; }
@@ -960,17 +959,15 @@ const Table = (()=>{
   function okUid(pr){ const u=pr&&pr.uid; return (typeof u==='string'&&/^[\w-]{6,40}$/.test(u)&&pr.pid===uidPid(u))?u:undefined; }
   function okAv(a){ return (typeof a==='string'&&a.length<300&&(/^a:[\w-]+$/.test(a)||/^https:/.test(a)||a.length<=4))?a:undefined; }
   /* Đúng những người và máy của ván vừa xong: giữ nguyên ghế để điểm, phỉnh, lượt đổi bên nối tiếp. Có người mới hay vắng thì trả null (ván mới tinh) */
-  function vanCu(gs){ if(JSON.stringify(LB)!==PREVB) return null; const ng=PREV.seats.filter(p=>!p.bot&&p.pid!==PID); if(ng.length!==gs.length||!PREV.seats.some(p=>!p.bot&&p.pid===PID)) return null;
+  function vanCu(gs){ if(JSON.stringify(LB)!==PREVB||PREV.seats.some(p=>p.bot&&p.pid)) return null; const ng=PREV.seats.filter(p=>!p.bot&&p.pid!==PID); if(ng.length!==gs.length||!PREV.seats.some(p=>!p.bot&&p.pid===PID)) return null;
     const out=PREV.seats.map(p=>{ if(p.bot) return p; if(p.pid===PID) return Object.assign({},p,{peer:MYPEER}); const g=gs.find(x=>String(x.presence.pid||'')===p.pid); return g?Object.assign({},p,{peer:g.peer}):null; });
     return out.every(Boolean)?out:null; }
   function hostStart(){ optSave('l'); if(SCHED&&SCHED.at>Date.now()){ toast('Chưa đến giờ hẹn — còn '+fmtLeft(SCHED.at-Date.now())); return; }
     let gs=guests();
     if(RK){ const no=gs.filter(g=>!gReady(g));
       if(no.length){ const t=Date.now();
-        if(!(startWarn&&t-startWarn<8000)){ startWarn=t; toast('Còn '+no.length+' người chưa bấm Sẵn sàng. Bấm lần nữa để bắt đầu, ghế của họ sẽ do máy chơi.'); return; } }
-      startWarn=0; gs=gs.filter(gReady);
-      const needB=Math.max(0,(RNUM||0)-1-gs.length);
-      if(LB.length<needB) LB=LB.concat(Array.from({length:needB-LB.length},()=>ls.get('bg-diff')||'med')); }
+        if(!(startWarn&&t-startWarn<8000)){ startWarn=t; toast('Còn '+no.length+' người chưa bấm Sẵn sàng. Bấm lần nữa để bắt đầu không có họ, họ vẫn ở phòng xem ván.'); return; } }
+      startWarn=0; gs=gs.filter(gReady); /* không tự bù máy cho đủ số người ván trước: thêm máy hay không là do chủ phòng chọn (Phi, 29/12) */ }
     const cu=(RK&&PREV)?vanCu(gs):null;
     if(cu){ gs.forEach(g=>lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0); const pv=PREV; RK=0; PREV=null; LOBBY=false; S=newGameDice(cu,now(),pv); S.v=(pv.v||0)+1; ME=S.seats.findIndex(p=>!p.bot&&p.pid===PID); commit(); return; }
     gs=gs.slice(0, CFG.maxPlayers-1);
@@ -1432,7 +1429,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
 
   /* cho game tự vẽ khung người chơi: botAv(i,{nt,cls}) = avatar cung hoàng đạo của ghế máy i ('' nếu là người thật hoặc AI), botTag(i) = nhãn BOT nhỏ cạnh tên */
   const seatBot=i=>{ const st=S&&S.seats&&S.seats[i]; return st&&st.bot&&!st.ai?st:null; };
-  const API={ seatInfo, act, now, toast, modal, esc, avatar, chip, botAv:(i,o)=>{ const st=seatBot(i); return st?botAv(st.name,o):''; }, botTag:i=>seatBot(i)?zTag():'', me:()=>ME, mode:()=>MODE==='watcher'?'client':MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(!S||!S.seats) return; if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng mời cả phòng vào ván mới'); if(MODE!=='host'||AIROOM||!guests().length){ const pidMe=S.seats[ME]&&S.seats[ME].pid; aiRest(); S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); return; } { const b=S.seats.filter(p=>p.bot); LB=b.map(p=>p.lvl||'med'); AIR=b.some(p=>p.ai)?b.map(p=>p.ai||null):[]; PREV=S; PREVB=JSON.stringify(LB); } RNUM=S.seats.length; RK=Date.now(); RDY=RK; startWarn=0; aiRest(); S=null; ME=-1; LOBBY=true; sitBar(); hostPresence(); lobby(); toast('Đã mời cả phòng vào ván mới — chờ mọi người bấm Sẵn sàng'); } };
+  const API={ seatInfo, act, now, toast, modal, esc, avatar, chip, botAv:(i,o)=>{ const st=seatBot(i); return st?botAv(st.name,o):''; }, botTag:i=>seatBot(i)?zTag():'', me:()=>ME, mode:()=>MODE==='watcher'?'client':MODE, _seats:()=>S&&S.seats.map(s=>[s.name,!!s.bot,s.lvl||'']), isMine:seat=>seat===ME, menu, rematch:()=>{ if(!S||!S.seats) return; if(MODE==='watcher') return toast('Khán giả không thể yêu cầu chơi lại'); if(MODE==='client') return toast('Chờ chủ phòng mời cả phòng vào ván mới'); if(MODE!=='host'||AIROOM||!guests().length){ const pidMe=S.seats[ME]&&S.seats[ME].pid; aiRest(); S=newGameDice(S.seats, now(), S); if(pidMe){ const k=S.seats.findIndex(p=>!p.bot&&p.pid===pidMe); if(k>=0) ME=k; } commit(); return; } { const b=S.seats.filter(p=>p.bot&&!p.pid); /* chỉ giữ máy chủ phòng đã thêm; ghế máy chơi thay người bị mời ra thì bỏ */ LB=b.map(p=>p.lvl||'med'); AIR=b.some(p=>p.ai)?b.map(p=>p.ai||null):[]; PREV=S; PREVB=JSON.stringify(LB); } RK=Date.now(); RDY=RK; startWarn=0; aiRest(); S=null; ME=-1; LOBBY=true; sitBar(); hostPresence(); lobby(); toast('Đã mời cả phòng vào ván mới — chờ mọi người bấm Sẵn sàng'); } };
   /* Chủ phòng thoát giữa ván: một người chơi còn lại được chọn ngẫu nhiên (giống nhau trên mọi máy) làm chủ phòng mới */
   let goneSince=0, wokeAt=0, hidAt=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden) hidAt=Date.now(); else if(hidAt&&Date.now()-hidAt>8000) wokeAt=Date.now(); });
   function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
