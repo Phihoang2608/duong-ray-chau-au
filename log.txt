@@ -1,0 +1,43 @@
+
+Running 1 test using 1 worker
+
+KQ mang 2391 lan so 844 lech [] [[9,20,"wood","evening",{"cat":0,"bird":0,"wood":31,"vag":9},8,652,1],[8,20,"wood","evening",{"cat":0,"bird":0,"wood":31,"vag":9},8,652,1]] [{"nut:Lan toả":8,"khu":132,"hoi:Trả lá nào?":8,"tiep":63,"nut:Huy động":21,"chonla":56,"nut:Chế tạo":7,"nut:Nổi dậy":3,"nut:Luyện":4,"nut:Tuyển":9,"nut:Đi":51,"nut:Tổ chức":6,"hoantac":30,"nut:Mật mã":8,"hoi:Xem bài trên tay ai?":8,"hoi:Bài trên tay Lãng kháchT":2,"hoi:đánh bạn. Phục kích? −":1,"hoi:Dùng Công Binh để gây th":1,"hoi:Bài trên tay Lãng kháchK":1,"nut:Ngai vàng":1,"hoi:Bài trên tay Lãng kháchC":5},{"hoi:Bắt đầu ở khu rừng nào?":3,"tiep":65,"hoi:Trượt đi đâu?":2,"nut:Đi":33,"hoi:Đi ra khu nào?":6,"hoantac":18,"nut:Lục soát":2,"nut:Nhiệm vụ":95,"dongmini":92,"hoi:Làm mới ·  món":27,"khu":27,"nut:Vào rừng":7,"hoi:Vào khu rừng nào?Tối sửa":7,"nhiemvu":3,"hoi:Chọn thưởng":3,"chonla":18,"nut:Chế tạo":1,"hoi:Bỏ  món":2,"nut:Bắn nỏ":3,"hoi:Chọn  lá nộp cho Liên mi":3,"nut:Đánh":1,"hoi:− Để hỏng món nào?":1}] LOI [[],["404: /games/rung-tranh-ba/am-thanh/vuong-mien-roi.mp3","404: /games/rung-tranh-ba/am-thanh/thu-linh-len.mp3"]]
+  ✘  1 e2e/ll-tam.spec.mjs:59:30 › mang (11.3m)
+
+
+  1) e2e/ll-tam.spec.mjs:59:30 › mang ──────────────────────────────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "404: /games/rung-tranh-ba/am-thanh/vuong-mien-roi.mp3",
+    +   "404: /games/rung-tranh-ba/am-thanh/thu-linh-len.mp3",
+    + ]
+
+      64 |   const TT = `({n: NET.applied, k: S.turn + S.phase, yen: !S.lock && !S.busy && !VQ.length && !S.ai[S.turn] && !S.choHoi, over: !!S.over, s: JSON.stringify(luiChup()), hoi: document.querySelector('#askBox.on') ? 1 : 0})`; const lech = [], het = Date.now() + 860_000; let so = 0, k = 0;
+      65 |   for (; Date.now() < het; k++) { const [a, b] = await Promise.all([ev(A, TT), ev(B, TT)]); if (a.over || b.over) break; if (a.yen && b.yen && a.n === b.n && a.k === b.k && a.hoi === b.hoi) { so++; if (a.s !== b.s) { const x = JSON.parse(a.s), y = JSON.parse(b.s); lech.push([a.n, a.k, Object.keys(x).filter(q => JSON.stringify(x[q]) !== JSON.stringify(y[q]))]); if (lech.length > 3) break; } const chu = await ev(A, `S.pick ? S.pick.f : document.querySelector('#askBox.on') ? S.askF : S.turn`); await (chu === pa ? A : B).evaluate(BUOC); } await A.waitForTimeout(260); }
+    > 66 |   const kt = await Promise.all([A, B].map(p => ev(p, `[LUATV, S.round, S.turn, S.phase, S.vp, S.rv, NET.applied, S.over && 1]`))); await A.screenshot({ path: RA + '/mang-a.png' }); await B.screenshot({ path: RA + '/mang-b.png' }); console.log('KQ mang', k, 'lan so', so, 'lech', JSON.stringify(lech), JSON.stringify(kt), JSON.stringify(await Promise.all([A, B].map(p => p.evaluate(() => window.__dem)))), 'LOI', JSON.stringify([A.loi.slice(0, 4), B.loi.slice(0, 4)])); expect(lech).toEqual([]); expect(so).toBeGreaterThan(20); expect(A.loi).toEqual([]); expect(B.loi).toEqual([]); });
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^
+      67 |
+      68 | /* quay video đúng 30 hình mỗi giây: giờ của trang chỉ chạy theo từng hình nên không giật */
+      69 | const NGHE = () => { const T = new WeakMap(), P = Response.prototype, ab = P.arrayBuffer; window.__am = []; P.arrayBuffer = async function () { const b = await ab.call(this), m = /am-thanh\/(.+?)\.mp3/.exec(this.url || ''); if (m) T.set(b, m[1]); return b; }; const B = (window.BaseAudioContext || AudioContext).prototype, d = B.decodeAudioData; B.decodeAudioData = function (b, ok, no) { const n = T.get(b); return d.call(this, b, x => { x.__n = n; ok && ok(x); }, no); }; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.__n) window.__am.push([this.buffer.__n, Date.now()]); return s.apply(this, a); }; };
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/ll-tam.spec.mjs:66:569
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ll-tam-mang/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ll-tam-mang/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/ll-tam-mang/error-context.md
+
+  Slow test file: e2e/ll-tam.spec.mjs (11.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    e2e/ll-tam.spec.mjs:59:30 › mang ───────────────────────────────────────────────────────────────
