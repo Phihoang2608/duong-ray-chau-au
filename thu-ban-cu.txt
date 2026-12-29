@@ -1,0 +1,64 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test the-cho-trong-van.spec.js --grep T6 --project=android --reporter=list[22m
+
+Running 1 test using 1 worker
+
+cỡ ván gửi đi mỗi lần (ký tự): 2177
+số giây thấy dòng mất kết nối: {"A":0,"B":40} lần chủ phòng bị đổi: []
+  ✘  1 [android] › the-cho-trong-van.spec.js:140:1 › T6 người chơi suy nghĩ lâu, đồng hồ máy lệch 8 giây: không báo chủ phòng mất kết nối, không tự chuyển chủ phòng (1.2m)
+
+
+  1) [android] › the-cho-trong-van.spec.js:140:1 › T6 người chơi suy nghĩ lâu, đồng hồ máy lệch 8 giây: không báo chủ phòng mất kết nối, không tự chuyển chủ phòng 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "A": 0,
+    -   "B": 0,
+    +   "B": 40,
+      }
+
+      156 |   console.log('số giây thấy dòng mất kết nối:', JSON.stringify(co), 'lần chủ phòng bị đổi:', JSON.stringify(chuyen.slice(0, 5)));
+      157 |   await anh(B.p, info, '15-nghi-lau-khong-bao-mat-ket-noi');
+    > 158 |   expect(co).toEqual({ A: 0, B: 0 }); expect(chuyen).toEqual([]);
+          |              ^
+      159 |   expect(A.p.loi).toEqual([]); expect(B.p.loi).toEqual([]);
+      160 | });
+      161 |
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests/the-cho-trong-van.spec.js:158:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/the-cho-trong-van-T6-người-0395c-i-không-tự-chuyển-chủ-phòng-android/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ket-qua/the-cho-trong-van-T6-người-0395c-i-không-tự-chuyển-chủ-phòng-android/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ket-qua/the-cho-trong-van-T6-người-0395c-i-không-tự-chuyển-chủ-phòng-android/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ket-qua/the-cho-trong-van-T6-người-0395c-i-không-tự-chuyển-chủ-phòng-android/trace.zip
+    Usage:
+
+        npx playwright show-trace ket-qua/the-cho-trong-van-T6-người-0395c-i-không-tự-chuyển-chủ-phòng-android/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [android] › the-cho-trong-van.spec.js:140:1 › T6 người chơi suy nghĩ lâu, đồng hồ máy lệch 8 giây: không báo chủ phòng mất kết nối, không tự chuyển chủ phòng 
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test the-cho-trong-van.spec.js --grep T6 --project=android --reporter=list[22m" exited with code 1

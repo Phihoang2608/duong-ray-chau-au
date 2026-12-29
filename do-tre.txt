@@ -1,0 +1,6 @@
+emqx gói 1000 ký tự: nối 672 ms, trễ giữa 76 ms, 90% dưới 76 ms, chậm nhất 77 ms, mất 0/40
+emqx gói 8000 ký tự: nối 560 ms, trễ giữa 75 ms, 90% dưới 76 ms, chậm nhất 77 ms, mất 0/40
+emqx gói 20000 ký tự: nối 550 ms, trễ giữa 135 ms, 90% dưới 136 ms, chậm nhất 286 ms, mất 0/40
+hivemq gói 1000 ký tự: nối 563 ms, trễ giữa 94 ms, 90% dưới 95 ms, chậm nhất 102 ms, mất 0/40
+hivemq gói 8000 ký tự: nối 465 ms, trễ giữa 95 ms, 90% dưới 106 ms, chậm nhất 134 ms, mất 0/40
+hivemq gói 20000 ký tự: nối 1486 ms, trễ giữa 94 ms, 90% dưới 97 ms, chậm nhất 279 ms, mất 0/40
