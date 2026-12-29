@@ -1,0 +1,21 @@
+name: tam l2
+on: { push: { branches: ['tam-kep'] } }
+permissions: { contents: write }
+jobs:
+  lam:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { viec: [kep-sua, kep-cu] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg >/dev/null; npm ci --no-audit --no-fund
+        working-directory: tests-game
+      - run: |
+          mkdir -p /tmp/ra; export RA=/tmp/ra VIEC=${{ matrix.viec }}; [ $VIEC = kep-cu ] && cp kep-cu.css ../games/rung-tranh-ba/do-choi/giao-dien.css; sed -i 's#await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2);#const ch = async k => { await p.waitForTimeout(400); await p.screenshot({ path: `/tmp/ra/${bam}-${k}.png` }); }; await ch("truoc"); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(bam === "wood" ? 14000 : 1500); await ch("sau");#; s#deviceScaleFactor: 1#&#; s#isMobile: true, hasTouch: true, serviceWorkers#isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers#' e2e/games-rung-tranh-ba-chon-phe.spec.mjs; npx playwright test games-rung-tranh-ba-chon-phe --retries=0 --workers=2 --reporter=list > /tmp/ra/log.txt 2>&1 || true
+          tail -n 60 /tmp/ra/log.txt
+          cp -r test-results /tmp/ra/ 2>/dev/null; [ -d /tmp/ra/k ] && ffmpeg -loglevel error -y -framerate 30 -i /tmp/ra/k/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 14 -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" /tmp/ra/quay.mp4 && rm -rf /tmp/ra/k; ls -la /tmp/ra
+        working-directory: tests-game
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "ket qua ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/l2-${{ matrix.viec }}
