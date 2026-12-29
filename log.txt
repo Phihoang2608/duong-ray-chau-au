@@ -1,0 +1,9 @@
+
+Running 2 tests using 2 workers
+
+KQ lk dt-844 {"m0":["Làm mới 0/5 món 3 +  2",["Hoàn tác","Đuốc: chưa chọn","Kiếm: chưa chọn","Kiếm: chưa chọn","Búa: chưa chọn","Giày: chưa chọn","Nỏ: chưa chọn","Giày: chưa chọn"],"on p-vag ben"],"m1":"tear torchr swordr swordr hammerr bootsr crossbowx bootsx","t1":[true,[]],"t2":[" Trượt tới đâu?",["Hoàn tác","Khu Thỏ","Khu Chuột","Khu Chuột","Khu Chuột","Khu Thỏ","Khu rừng","Khu rừng","Khu rừng","Khu rừng","Khu rừng","Hủy"]],"keo":[[125,352,156,386],"nho","nvn sg"],"n1":[281,281,["Sửa nhà kho Đuốc Búa +3 điểm Rút 2","Canh gác Đuốc Kiếm +2 Đến khu Thỏ","Hộ tống Giày Giày đã dùng +1 Đến khu Chuột"]],"s":{"vp":3,"qd":{"fox":3,"rabbit":1,"mouse":0},"i":"tear torchx swordr swordr hammerx bootsr crossbowx bootsx"}} LOI []
+  ✓  1 e2e/ll-tam.spec.mjs:29:3 › lk dt-844 (1.2m)
+KQ lm dt-844 {"ke":{"ke":[585,52,834,211],"tay":412,"nut":[[774,308,836,370],[642,323,690,371],[709,323,757,371]],"la":5},"bang":"1,2,0,2","n1":[true,["Nổi dậy","Lan toả"]],"khu":3,"hoi":["on p-wood ben",["Hoàn tác","2 lá Thỏ","1 lá Thỏ, 1 lá Chim","2 lá Chim","Hủy"]],"sau":{"supp":{"fox":1,"rabbit":1,"mouse":0,"bird":1},"sym":true,"disc":2,"n":3,"con":0,"bay":["lb","lb","kh s-rabbit","kh s-bird"]},"lui":{"supp":{"fox":1,"rabbit":2,"mouse":0,"bird":2},"sym":false,"n":5},"keo":[288,316.609375,709.5,131.5,3,5,"Liên minhThả lá ủng hộ",["Luyện"]],"k1":[2,6],"k2":[1,7],"k3":[28,0,0],"map":[519,437,553,585,267,727,727,false]} LOI []
+  ✓  2 e2e/ll-tam.spec.mjs:18:3 › lm dt-844 (1.6m)
+
+  2 passed (1.7m)
