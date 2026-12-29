@@ -1432,7 +1432,8 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     S.seats.forEach(p=>{ if(p!==mine && !p.bot && !fresh(p.peer)) p.peer=null; });
     guests().forEach(g=>{ lastAct[g.peer]=(g.presence.act&&g.presence.act.n)||0; });
     if(S.turnAt) S.turnAt=now(); ME=S.seats.indexOf(mine);
-    ROOM.presence({act:null,xfer:null}).catch(()=>{}); toast(msg||'Chủ phòng đã thoát — bạn được chọn làm chủ phòng mới'); commit(); }
+    ROOM.presence({act:null,xfer:null}).catch(()=>{}); toast(msg||'Chủ phòng đã thoát — bạn được chọn làm chủ phòng mới'); commit();
+    /* máy chủ phòng cũ rời ra có thể gỡ tin rao phòng sau khi mình đã rao: rao lại để phòng không biến mất ở trang chủ */ [1500,4000].forEach(ms=>setTimeout(()=>{ if(MODE==='host'){ annKey=''; announce(); } },ms)); }
   /* Ván đã kết thúc chưa. LƯU Ý: không được viết `S.winner>=0`, vì trong JavaScript
      `null >= 0` cho true — game nào khởi tạo winner:null (ví dụ Miền Viễn Tây) sẽ bị coi
      là đã kết thúc ngay từ đầu, khiến việc chuyển quyền chủ phòng không bao giờ chạy và
@@ -1444,11 +1445,11 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     if(MODE!=='client'||!S||LOBBY||!ROOM||isOver(S)||ME<0){ goneSince=0; return; }
     const h=hostPeer();
     /* Máy (bot) luôn đi trong khoảng 1 giây. Nếu người phải đi toàn là máy mà bàn vẫn
-       đứng im thì chắc chắn máy của chủ phòng đang ngủ — khi đó chỉ cần chờ 9 giây là
-       đủ kết luận, thay vì 25 giây như với người thật (người thật có thể mạng kém). */
+       đứng im thì nhiều khả năng máy của chủ phòng đang ngủ — khi đó kết luận sớm hơn (IM_LANG)
+       so với lúc chờ người thật. Không được ngắn hơn nhịp báo 10 giây của core/room.js. */
     let choMay=false;
     try{ const w=(CFG&&CFG.whoActs)?(CFG.whoActs(S)||[]):[]; choMay = w.length>0 && w.every(i=>S.seats[i]&&S.seats[i].bot); }catch(e){}
-    const imQua = h ? (Date.now()-h.updatedAt > (choMay?9000:16000)) : true;
+    const imQua = h ? (Date.now()-h.updatedAt > (choMay?IM_LANG:16000)) : true;
     if(h&&!imQua&&!h.presence.lobby){ goneSince=0; return; }
     if(typeof ROOM.connected==='function'&&!ROOM.connected()){ goneSince=0; return; }
     if(Date.now()-wokeAt<9000){ goneSince=0; return; }   /* vừa mở khóa máy / quay lại app: chờ nối lại rồi mới kết luận chủ phòng đã mất, tránh tách thành hai ván */
@@ -1462,22 +1463,28 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
        nhận thì dupHostChk sẽ xử lý. */
     if(Date.now()-goneSince>6000 && cand[0]===PID) becomeHost(); }
   function dupHostChk(){ if(MODE!=='host'||!ROOM) return; const o=hostPeer(); if(!o||!fresh(o.peer)||o.presence.lobby&&!LOBBY) return; if(String(o.presence.pid||'')===PID){ selfChk(); return; } /* 2 chủ phòng cùng tài khoản: phiên mới hơn giữ phòng */ const ov=(o.presence.st&&o.presence.st.v)||0, mv=(S&&S.v)||0; if(LOBBY||ov>mv||(ov===mv&&String(o.presence.pid)<String(PID))){ const code=CODE; leaveQuiet(); MODE='local'; S=null; joinRoom(code); } }
+  /* Thanh báo mạng dùng chung: thẻ trắng gọn, nằm ngay dưới thanh đầu trang, nút cam như các nút khác của web */
+  function baoCss(){ const t=document.querySelector('.tb-top'), r=t&&t.getBoundingClientRect(); document.documentElement.style.setProperty('--bao-t',Math.round(r&&r.height?Math.max(0,r.bottom):0)+8+'px');
+    if(document.getElementById('tb-bao-css')) return; const st=document.createElement('style'); st.id='tb-bao-css';
+    st.textContent='#tb-rj,#tb-stall{position:fixed;left:50%;top:var(--bao-t,64px);transform:translateX(-50%);z-index:8000;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(94vw,460px);padding:8px 8px 8px 16px;border-radius:18px;background:#fff;color:#1D2A4A;border:1.5px solid #E3E9F4;box-shadow:0 8px 24px rgba(29,42,74,.22);font:600 14px/1.35 "Be Vietnam Pro",system-ui,sans-serif}'
+      +'#tb-rj>span,#tb-stall>.m{flex:1 1 auto;min-width:0}#tb-rj::before,#tb-stall::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:3px solid #FFD9B0;border-top-color:#FF8A1E;box-sizing:border-box;animation:baoq 1s linear infinite}@keyframes baoq{to{transform:rotate(360deg)}}#tb-stall.tu{padding-right:16px}#tb-stall.tu button{display:none}'
+      +'#tb-rj button,#tb-stall button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#FF8A1E;color:#fff;box-shadow:0 3px 0 #D96A00;font:700 14px/1 "Baloo 2","Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}#tb-rj button:active,#tb-stall button:active{transform:translateY(2px);box-shadow:0 1px 0 #D96A00}@media (prefers-reduced-motion:reduce){#tb-rj::before,#tb-stall::before{animation:none}}';
+    document.head.appendChild(st); }
   let offSince=0;
   function rejoinBar(show){ let b=document.getElementById('tb-rj'); if(!show){ if(b) b.remove(); return; } if(b) return;
-    if(!document.getElementById('tb-rj-css')){ const st=document.createElement('style'); st.id='tb-rj-css'; st.textContent='#tb-rj{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:10px;max-width:94vw;padding:8px 12px;border-radius:14px;background:linear-gradient(#7a1d1d,#4d0f0f);border:2px solid #ffcf6b;color:#fff;font:700 14px/1.2 inherit;box-shadow:0 6px 18px rgba(0,0,0,.5)}#tb-rj button{border:0;border-radius:10px;padding:8px 12px;font:800 14px inherit;color:#3b1d00;background:linear-gradient(#ffe08a,#f2a81d);cursor:pointer;white-space:nowrap}'; document.head.appendChild(st); }
-    b=document.createElement('div'); b.id='tb-rj'; b.innerHTML='<span>Mất kết nối phòng <b>'+esc(CODE||'')+'</b></span><button type="button">Vào lại phòng</button>'; document.body.appendChild(b);
+    baoCss(); b=document.createElement('div'); b.id='tb-rj'; b.innerHTML='<span>Mất kết nối phòng <b>'+esc(CODE||'')+'</b></span><button type="button">Vào lại phòng</button>'; document.body.appendChild(b);
     b.querySelector('button').onclick=()=>{ const code=CODE, host=MODE==='host'; rejoinBar(false); offSince=0; if(host && S && !LOBBY) savedS=S; leaveQuiet(); host?createRoom(code):joinRoom(code); }; }
   /* ===== Theo dõi ván bị đứng hình =====
      Chỉ báo khi thực sự bất thường: chủ phòng mất tăm, hoặc lượt đã quá hạn mà vẫn
      không ai đi được. Người chơi suy nghĩ lâu thì KHÔNG bị báo nhầm. */
+  /* Máy chủ phòng báo có mặt 10 giây một lần (core/room.js), nên im dưới 13 giây là BÌNH THƯỜNG. Trước 29/12 để 7 giây: cứ ai nghĩ lâu là báo nhầm chủ phòng mất kết nối. */
+  const IM_LANG=13000;
   let seenV=-1, stallAt=0, stallSaid=0;
-  function stallBar(show,msg){ let b=document.getElementById('tb-stall');
-    if(!show){ if(b) b.remove(); return; }
-    if(!document.getElementById('tb-stall-css')){ const st=document.createElement('style'); st.id='tb-stall-css';
-      st.textContent='#tb-stall{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:10px;max-width:94vw;padding:7px 12px;border-radius:999px;background:rgba(20,10,4,.92);color:#ffe9b8;border:1.5px solid #e0b04a;box-shadow:0 6px 18px rgba(0,0,0,.5);font:600 13.5px "Times New Roman",serif}#tb-stall button{white-space:nowrap;font:bold 13px "Times New Roman",serif;padding:5px 12px;border-radius:999px;border:1.5px solid #e0b04a;background:linear-gradient(180deg,#ffe9a8,#e0a62c);color:#3a2208;cursor:pointer}';
-      document.head.appendChild(st); }
-    if(!b){ b=document.createElement('div'); b.id='tb-stall'; b.innerHTML='<span class="m"></span><button type="button">Đồng bộ lại</button>';
+  function stallBar(show,msg,tu){ let b=document.getElementById('tb-stall');
+    if(!show){ if(b) b.remove(); return; } baoCss();
+    if(!b){ b=document.createElement('div'); b.id='tb-stall'; b.setAttribute('role','status'); b.innerHTML='<span class="m"></span><button type="button">Đồng bộ lại</button>';
       b.querySelector('button').onclick=()=>{ resync(); }; document.body.appendChild(b); }
+    b.classList.toggle('tu',!!tu);   /* tu: máy tự lo, người chơi không phải bấm gì */
     const m=b.querySelector('.m'); if(m.textContent!==msg) m.textContent=msg; }
   /* Đồng bộ lại trạng thái mới nhất mà KHÔNG rời phòng, không đụng tới bài hay máu */
   function resync(){ try{
@@ -1496,19 +1503,18 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     if(!stallAt){ stallAt=Date.now(); return; }
     const d=Date.now()-stallAt;
     const h=MODE==='client'?hostPeer():null;
-    /* Báo cho người chơi biết SỚM HƠN lúc máy tự chuyển quyền chủ phòng (9–16 giây),
-       để họ hiểu vì sao bàn đang khựng chứ không tưởng là máy mình lỗi. */
+    /* Chỉ báo mất kết nối khi thật sự không nghe chủ phòng quá một nhịp; nghe lại được là tự ẩn ngay. */
     const imLang = (MODE!=='client')?0:(h?(Date.now()-h.updatedAt):1e9);
-    const chuPhongMat = imLang > 7000;
-    const quaHan = !!S.turnAt && Date.now()-S.turnAt > ((CFG&&CFG.turnLimit)||60)*1000 + 8000;
-    /* Máy không bao giờ "suy nghĩ" lâu: nếu người phải đi toàn là máy mà 9 giây rồi
-       vẫn chưa đi, chắc chắn máy của chủ phòng đang ngủ hoặc mất mạng. */
+    const chuPhongMat = imLang > IM_LANG && !(typeof ROOM.connected==='function'&&!ROOM.connected());   /* mạng của chính mình đứt thì đã có thanh "Vào lại phòng" */
+    /* Lượt quá hạn: đếm theo đồng hồ máy mình từ lần bàn đổi gần nhất. Trò không giới hạn giờ (cờ…) thì nghĩ bao lâu cũng được. */
+    const cho = buyHold(S,Date.now()), han = CFG&&CFG.turnLimit&&CFG.timeoutAction?CFG.turnLimit*1000+15000:0;
+    const quaHan = !!han && !!S.turnAt && d > han;
     let mayDungIm=false;
-    try{ const w=(CFG&&CFG.whoActs)?(CFG.whoActs(S)||[]):[]; mayDungIm = MODE==='client' && w.length>0 && w.every(i=>S.seats[i]&&S.seats[i].bot) && d>9000; }catch(e){}
-    if(d>12000 && (chuPhongMat||quaHan) || mayDungIm){
-      stallBar(true, (chuPhongMat||mayDungIm)?'Chủ phòng đang mất kết nối — ván sẽ tự chuyển quyền…':'Ván đang đứng — thử đồng bộ lại');
-      if(!stallSaid){ stallSaid=1; try{ console.warn('[1van] VAN DUNG HINH', JSON.stringify(window.__tbDiag?window.__tbDiag():{})); }catch(e){} }
-    } else if(d<=9000) stallBar(false); }
+    try{ const w=(CFG&&CFG.whoActs)?(CFG.whoActs(S)||[]):[]; mayDungIm = MODE==='client' && w.length>0 && w.every(i=>S.seats[i]&&S.seats[i].bot) && d>20000; }catch(e){}
+    if(d>12000 && chuPhongMat){ stallBar(true,'Mạng của chủ phòng đang chập chờn, ván sẽ tự nối tiếp…',true); }
+    else if(!cho && (quaHan||mayDungIm)) stallBar(true,'Ván đang đứng lại',false);
+    else { stallBar(false); return; }
+    if(!stallSaid){ stallSaid=1; try{ console.warn('[1van] VAN DUNG HINH', JSON.stringify(window.__tbDiag?window.__tbDiag():{})); }catch(e){} } }
   /* Nhật ký kỹ thuật: mở Console gõ __tbDiag() để xem vì sao ván đứng */
   window.__tbDiag=()=>{ const h=hostPeer(); return {MODE,LOBBY,co_S:!!S,ME,PID,phase:S&&S.phase,step:S&&S.step,
     van:S&&S.round!=null?S.round:null, maVanMoi:RK, choVanMoi:(MODE==='host'?!!RK:!!hostRK()), toiSanSang:(MODE==='host'?true:imReady()),

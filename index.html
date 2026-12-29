@@ -2207,7 +2207,7 @@ let OG_AT=0,OG_DI=''; addEventListener('pageshow',()=>{ OG_AT=0; OG_DI=''; });
 function openGame(id,act){
   /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu. Mạng chậm, trang mở lâu mà chạm lại ĐÚNG chỗ đó thì giữ tới 10 giây; chạm sang game khác thì chỉ chặn 1,5 giây */ const di=id+'|'+(act||''); if(Date.now()-OG_AT<(di===OG_DI?10000:1500)) return; if(act!=='rules'){ OG_AT=Date.now(); OG_DI=di; }
   noteRecent(id); ensureName();
-  if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
+  if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&Date.now()-x._ts<RTTL); if(r){ location.href=gameUrl(id,r.code); return; } }
   location.href=gameUrl(id)+(act?'#go-'+act:'');
 }
 drawCats(); renderGames();
@@ -2233,7 +2233,7 @@ document.addEventListener('click',e=>{
   if(a){ noteRecent(a.dataset.go); ensureName(); }
 });
 
-const ROOMS={};
+const ROOMS={}, RSEQ={}, RTTL=75000; /* chủ phòng báo 10 giây một lần, nhưng điện thoại để nền thì trình duyệt chỉ cho chạy 1 phút một lần: quá 75 giây mới coi là phòng đã tắt */
 let FILTER='all', SCHED=[];
 function schAt(t){ const d=new Date(t); const k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' '+(k===0?'hôm nay':k===1?'ngày mai':k===2?'ngày kia':d.getDate()+'/'+(d.getMonth()+1)); }
 function schLeft(ms){ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); return h?h+' giờ '+m+' phút':m+':'+String(s).padStart(2,'0'); }
@@ -2246,7 +2246,7 @@ const MYID='h'+Math.random().toString(36).slice(2,10);
 const PAGE_T=Date.now();
 function renderRooms(){
   const now=Date.now();
-  const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&!r.hide).sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
+  const list=Object.values(ROOMS).filter(r=>now-r._ts<RTTL&&!r.hide).sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
   const open=list.filter(r=>r.open);
   const shown=FILTER==='sched'?[]:list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open)).slice(0,60);
   const live=new Set(list.map(r=>r.g+'|'+r.code));
@@ -2358,7 +2358,7 @@ function connect(){
       const key=topic.slice(TOPIC.length);
       if(!txt){ delete ROOMS[key]; renderRooms(); return; }
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)) return; if(ROOMS[key]&&ROOMS[key]._ts>r._ts) return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)) return; /* _sq: giờ máy chủ phòng, chỉ để xếp thứ tự. _ts: giờ máy mình nhận tin. Đồng hồ hai máy lệch nhau thì phòng vẫn không bị ẩn */ const cu=ROOMS[key], sq=r._ts, q=RSEQ[key]; if(q!==undefined&&sq<q&&q-sq<60000) return; RSEQ[key]=sq; const moi=q!==undefined&&sq!==q; if(!moi&&!cu&&Date.now()-sq>RTTL) return; r._ts=moi?Date.now():(cu?cu._ts:Math.min(sq,Date.now())); const isNew=!cu; ROOMS[key]=r; renderRooms();
         if(isNew&&r.open&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
           PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
