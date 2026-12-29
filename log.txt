@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+KQ quay keo 161 LOI []
+  ✓  1 e2e/ll-tam.spec.mjs:72:30 › quay (1.8m)
+
+  1 passed (1.8m)
