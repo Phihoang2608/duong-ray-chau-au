@@ -9,3 +9,4 @@ test('máy gặp lỗi giữa lượt: lỗi vẫn báo ra, nhưng lượt vẫn
 test('còn trong rừng thì không tìm đường, không văng lỗi', () => assert.match(H, /function stepToward\(from, goalFn\)\{\s*if \(from < 0\) return null;/));
 test('rải cảm thông: chỉ ký hiệu bay xuống, không có lá bài', () => { const k = doan('  mo(L, cid){', '  don(){'); assert.match(k, /sI\(csuit\(c\)\)/); assert.doesNotMatch(k, /laKH|LAB|'lb'/); });
 test('đầu ván: các ô trượt về thứ tự đi, không mở bảng', () => { const k = doan('const TUNG = {', '\nconst '); assert.match(k, /chip_/); assert.doesNotMatch(k, /lopTren|Ai đi trước/); });
+test('thẻ Liên minh mọc từ dưới đất lên, không bay từ ô người chơi ra (chủ web nhắc 20:01 ngày 29/12)', () => { assert.match(H, /function vSym\(cid\)\{[^\n]*moToken\(g\); \}/); assert.match(doan('function placeSym(cid){', '\n'), /vq\(\(\) => vSym\(cid\)/); assert.doesNotMatch(H, /UH\.token|token\(cid\)\{/); });

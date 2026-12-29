@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=72">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=73">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -2246,7 +2246,7 @@ function canSpread(cid){
   if (S.cl.some(c => c.sym) && !ADJ[cid].some(j => S.cl[j].sym)) return 'Phải kề nơi đã có cảm tình';
   return '';
 }
-function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; UH.token(cid); vq(() => vSym(cid), giamDong ? 900 : 1500); S.vp.wood += vp; nhay([['wood', vp, cid]]); return vp; }
+function placeSym(cid){ const vp = symVP(); S.cl[cid].sym = true; S.sup.wood.sym--; vq(() => vSym(cid), giamDong ? 900 : 1500); S.vp.wood += vp; nhay([['wood', vp, cid]]); return vp; }
 /* phòng có máy bản 601: hỏi và trả đúng như máy đó để hai máy không lệch */
 function cachTra(cid){
   const n = spreadCost(cid), s = CL[cid].suit, opts = [];
@@ -2707,7 +2707,7 @@ const QH = {el: null, hen: 0, dong(){ clearTimeout(QH.hen); if (QH.el){ QH.el.cl
   bao(kieu, e, cid){ if (GIO.tua || (REPLAY && !NET.on)) return; vq(() => { QH.mo(kieu, e); const L = cid >= 0 ? (vis.w[cid][e] || []).filter(p => p.visible) : [], v = vis.vag; sfx(kieu === 'thu' ? 'drum' : kieu === 'ban' ? 'cheer' : 'questok'); if (!v) return;
       if (kieu === 'thu'){ [v, ...L].forEach(p => { setExpr(p, 'angry', 3); p.userData.guard = true; }); L.forEach(p => quayVe(p, v.position.x, v.position.z)); setTimeout(() => [v, ...L].forEach(p => { p.userData.guard = false; p.userData.faceTgt = p.userData.face || 0; }), 2000); }
       else [v, ...L].forEach(cheer); }, 2000, 100); }};
-/* CHỒNG ỦNG HỘ CỦA LIÊN MINH, ai cũng thấy: trả lá nào thì ký hiệu của lá đó đi từ avatar Liên minh ra giữa bàn, rồi ký hiệu Cáo, Thỏ, Chuột, Chim trên lá bay vào đúng khu; lá nộp hay huy động thì bay úp vào chồng, chỉ Liên minh thấy mặt */
+/* CHỒNG ỦNG HỘ CỦA LIÊN MINH, ai cũng thấy: trả lá nào thì ký hiệu Cáo, Thỏ, Chuột, Chim của lá đó bay từ avatar Liên minh vào đúng khu, rồi thẻ Liên minh mọc từ dưới đất lên (moToken); lá nộp hay huy động thì bay úp vào chồng, chỉ Liên minh thấy mặt */
 const laKH = k => `<span class="lkh s-${k}">${sI(k)}</span>`;      // trong chồng ủng hộ chỉ cần biết loài: Phi muốn hiện ký hiệu, không hiện cả lá bài
 const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []; UH.den = []; if (UH.el) UH.el.innerHTML = ''; },
   khung(){ if (!UH.el){ UH.el = document.createElement('div'); UH.el.id = 'uhb'; document.body.append(UH.el); } return UH.el; },
@@ -2717,9 +2717,6 @@ const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []
   nhip: n => ({bay: 1250, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
   ava(){ const q = document.getElementById('chip_wood'); return UH.tam(q && (q.querySelector('img') || q)) || UH.chong(); },
   tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1100 : N.bay + N.cach * (L.length - 1), 0); },
-  /* rồi chính thẻ Cảm thông rời avatar Liên minh, bay chậm xuống khu */
-  token(cid){ if (giamDong || GIO.tua || (REPLAY && !NET.on)) return; vq(() => { if (GIO.tua || hetVan()) return; const o = UH.khung(), k = document.createElement('i'), [a0, b] = UH.ava(), [x, y] = UH.khu(cid), w = Math.max(40, Math.min(84, innerHeight * .15)), a = Math.max(a0, w * .7); k.className = 'tk'; k.style.cssText = `left:${a - w / 2}px;top:${b - w / 2}px;width:${w}px;height:${w}px`; k.innerHTML = '<img src="do-choi/nha-sym-6.webp" alt="">'; o.append(k); if (!k.animate) return void k.remove(); sfx('wing');
-    k.animate([{transform: 'scale(.35)', opacity: 0}, {transform: 'translateY(-10px) scale(1.15)', opacity: 1, offset: .24}, {transform: `translate(${(x - a) * .55}px,${(y - b) * .5 - 34}px) scale(1.2)`, opacity: 1, offset: .62}, {transform: `translate(${x - a}px,${y - b}px) scale(.6)`, opacity: .85}], {duration: 1150, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'forwards'}); setTimeout(() => k.remove(), 1170); }, 1100, 0); },
   mo(L, cid){      // không hiện lá bài: chỉ ký hiệu của từng lá đã trả hiện lên ở avatar rồi bay chậm xuống khu
     if (GIO.tua || hetVan()) return; UH.dong(); const o = UH.khung(), N = UH.nhip(L.length), h = (ms, fn) => UH.hen.push(setTimeout(fn, ms)), [x, y] = UH.khu(cid), [a0, b] = UH.ava(), w = Math.max(42, Math.min(86, innerHeight * .155)), a = Math.max(a0, w * .68);      // avatar sát mép trái: ký hiệu không bị cắt
     L.forEach((c, i) => h(N.cach * i, () => { const k = document.createElement('i'), X = giamDong ? x + (i - (L.length - 1) / 2) * w * .8 : a, Y = giamDong ? y : b; k.className = 'kh s-' + csuit(c); k.innerHTML = sI(csuit(c)); k.style.cssText = `left:${X}px;top:${Y}px;--c:${w}px`; o.append(k); sfx('deal'); const G = 'translate(-50%,-50%)', T = (m, n) => `translate(calc(-50% + ${m}px),calc(-50% + ${n}px))`;
