@@ -1189,7 +1189,7 @@ function riseFromGround(m){
 function dustFx2(p){ burst(p.x, GY + .3, p.z, 0xd8c79a, 12, 1.8, 1.2, .7); }
 function vSpawnWarrior(cid, fac){
   spawnBatch.push([cid, fac]);
-  if (spawnBatch.length === 1) queueMicrotask(() => { const B = spawnBatch; spawnBatch = []; if (B.length) vq(() => { let n = 0; B.forEach(([c, f]) => _spawnOne(c, f, f === 'cat' && S.cl[c].keep ? n++ : 0)); }, luotChim() ? 1500 : 2400); });
+  if (spawnBatch.length === 1) queueMicrotask(() => { const B = spawnBatch; spawnBatch = []; if (B.length) vq(() => { let n = 0; B.forEach(([c, f]) => _spawnOne(c, f, f === 'cat' && S.cl[c].keep ? n++ : 0)); }, !luotChim() ? 2400 : S.ai.bird ? 1500 : 900, luotChim() && !S.ai.bird ? 0 : undefined); });      // người cầm Chim: quân mới vừa đứng yên là hiện nút của lệnh sau
 }
 function _spawnOne(cid, fac, k){
   const m = makePawn(fac), cong = fac === 'cat' && S.cl[cid].keep && vis.keep, o = cong ? null : spawnOrigin(cid, fac); m.position.y = GY; scene.add(m);
@@ -1201,7 +1201,7 @@ function _spawnOne(cid, fac, k){
   if (!o){ riseFromGround(m); }
 }
 function vMoveWarriors(a, b, fac, n){
-  vq(() => {
+  vq(() => { if (fac !== 'bird') sfxR('linh_di');                     // Mèo, Liên minh: tiếng bước chân đúng lúc quân bắt đầu đi (Chim có tiếng vỗ cánh riêng trong doMove)
     const via = pathPts(a, b); for (let i = 0; i < n; i++){ const m = vis.w[a][fac].pop(); if (m){ m.userData.via = via; vis.w[b][fac].push(m); } }
     POI = {x: CL[b].x, z: CL[b].z, until: pulse + 3};
     relayout(a); relayout(b); dustFx(a); setTimeout(() => dustFx(b), 420);
@@ -1723,6 +1723,8 @@ function noAct(kind){
 }
 const PHN = {morning: 'Sáng sớm', day: 'Ban ngày', evening: 'Ban đêm'};
 const canAct = () => !noAct('move');
+/* phe f do người ngồi ở máy này cầm. Chơi mạng thì phe của người khác chỉ để xem: không bày nút, không sáng chỗ bấm */
+const minhCam = f => !S.ai[f] && !(NET.on && NET.fac !== f);
 const curOK = cid => !(S.turn === 'bird' && S.cur) || S.cur.suit === 'bird' || CL[cid].suit === S.cur.suit;
 
 
@@ -2029,7 +2031,7 @@ function viSaoVuong(col, suit){
 }
 function decreeAdvance(){
   if (S.over || S.turn !== 'bird' || S.phase !== 'day' || S.cur || S.cstep) return;
-  if (S.pend){ if (!S.ai.bird){ clearTimeout(decreeAdvance.t); decreeAdvance.t = setTimeout(decreeAdvance, 400); } return; }   // đang có hộp hỏi (vd. Bệnh viện dã chiến): chờ trả lời xong rồi đi tiếp
+  if (S.pend){ if (!S.ai.bird){ clearTimeout(decreeAdvance.t); decreeAdvance.t = setTimeout(decreeAdvance, 120); } return; }   // đang có hộp hỏi (vd. Bệnh viện dã chiến): chờ trả lời xong rồi đi tiếp
   let nx = decreeList().find(x => !x.done);
   if (nx && luatMoi()){                                       // trong một cột thì lá nào làm trước cũng được; chỉ Hỗn loạn khi không lá nào trong cột làm được
     const L = decreeList().filter(x => !x.done && x.col === nx.col && decreeCanDo(x.col, x.suit)), K = L.filter((x, i) => L.findIndex(y => y.suit === x.suit) === i).sort((a, b) => (a.suit === 'bird') - (b.suit === 'bird'));
@@ -2231,7 +2233,7 @@ function hospital(cid, n){
   if (S.ai.cat){ run(); return; }
   S.pend = true; queueMicrotask(() => vq(() => { S.pend = false; if (S.over) return; { const i = handIdx('cat', su); if (i < 0) return; const L = luat3() ? [...new Set(S.hand.cat.filter(c => cardMatch(c, su)))].sort((a, b) => (csuit(a) === 'bird') - (csuit(b) === 'bird')) : [];
     if (L.length > 1){ ask(`<img class="avn" src="${avF('cat')}" alt=""><b>×${n}</b> Bỏ lá nào để đưa lính về ${HI('do-choi/nut-keep-1.webp')}?`, L.map(c => oLa(c, () => run(c), 'Bỏ lá này: ' + cname(c))).concat([['Không', () => {}]]), 'cat'); return; }
-    ask(`<img class="avn" src="${avF('cat')}" alt=""><b>×${n}</b> Bỏ lá này để đưa lính về ${HI('do-choi/nut-keep-1.webp')}?`, [oLa(S.hand.cat[i], () => run(), 'Bỏ lá, đưa lính về'), ['Không', () => {}]], 'cat'); } }, 2200));
+    ask(`<img class="avn" src="${avF('cat')}" alt=""><b>×${n}</b> Bỏ lá này để đưa lính về ${HI('do-choi/nut-keep-1.webp')}?`, [oLa(S.hand.cat[i], () => run(), 'Bỏ lá, đưa lính về'), ['Không', () => {}]], 'cat'); } }, 150, 0));
 }
 
 /* --- Liên minh Rừng --- */
@@ -2793,7 +2795,7 @@ const DCH = {el: null, hen: [], dung: null, anh: null,
 function thanhThu(e, cid){ const cu = S.vag.rel[e]; S.vag.rel[e] = -1; return cu >= 0; }      // trả về true nếu vừa trở mặt
 
 /* TRẬN ĐÁNH: kéo gần → dàn hàng thủ thế → đánh qua đỡ lại → xông vào làn khói → khói tan, ai ngã mới trừ → về chỗ */
-const TRAN = ngan => ngan ? {gap: 700, khoi: 1350, kq: 2050, het: 3500} : {gap: 850, khoi: 1500, kq: 3500, het: 5000};
+const TRAN = ngan => ngan ? {gap: 700, khoi: 1350, kq: 2050, het: 3500} : {gap: 850, khoi: 1500, kq: 3500, het: 4500};
 function attackVis(cid, f, e, rd, ra, aHits, dHits, ngan){
   const wa = pawnsOf(cid, f).filter(p => p.visible), wd = pawnsOf(cid, e).filter(p => p.visible), FA = Math.PI / 2, T = TRAN(ngan), c = frontPos(cid); POI = {x: CL[cid].x, z: CL[cid].z, until: pulse + 7}; hitstop = 0;
   camVao(cid); VS.dong();
@@ -2890,8 +2892,9 @@ function fightApply(cid, f, e, d1, d2, guer, aHits, dHits, ally){
   if (ra.allyLost){ vKillWarriors(cid, ra.ally, ra.allyLost); if (ra.allyLost > ra.w){ if (thanhThu(ra.ally)) tro.push(ra.ally); log(`${FAC[ra.ally].name} mất nhiều lính hơn số vật phẩm hỏng nên trở thành Thù địch.`); } }
   spend(); syncStock(); const ngan = S.ai[f] && S.ai[e] || luotChim() && !!S.ai.bird; giuThem(cid, e, e === 'vag' ? 0 : rd.w); giuThem(cid, f, f === 'vag' ? 0 : ra.w);
   vq(() => {}, Math.max(0, VS.xong - performance.now() - (ngan ? 500 : 0)), 0);
-  vq(() => attackVis(cid, f, e, rd, ra, aHits, dHits, ngan), TRAN(ngan).het, 0); nhay(diemDoi(v0, cid)); tro.forEach(x => QH.bao('thu', x, cid));
-  vq(() => { VS.dong(); camRa(); [f, e].forEach(x => pawnsOf(cid, x).forEach(p => { p.userData.guard = false; if (x !== 'vag') p.userData.home = null; })); relayout(cid); if (vis.vag && vis.vag.userData.home) tweenTo(vis.vag, vis.vag.userData.home, .9, .3, () => { vis.vag.userData.faceTgt = vis.vag.userData.face || 0; }); if (vis.vag) vis.vag.userData.home = null; }, 1000, 350);   // sau đó 1 giây quân còn sống mới về chỗ
+  vq(() => attackVis(cid, f, e, rd, ra, aHits, dHits, ngan), TRAN(ngan).het, 0); const diem = diemDoi(v0, cid), coDiem = diem.some(x => x[1] > 0);
+  vq(() => { VS.dong(); camRa(); [f, e].forEach(x => pawnsOf(cid, x).forEach(p => { p.userData.guard = false; if (x !== 'vag') p.userData.home = null; })); relayout(cid); if (vis.vag && vis.vag.userData.home) tweenTo(vis.vag, vis.vag.userData.home, .9, .3, () => { vis.vag.userData.faceTgt = vis.vag.userData.face || 0; }); if (vis.vag) vis.vag.userData.home = null; }, coDiem ? 0 : 900, 0);   // thấy kết quả 1 giây rồi quân còn sống về chỗ; điểm bay về cùng lúc đó, để nút của việc sau hiện ngay khi quân đứng yên
+  nhay(diem); tro.forEach(x => QH.bao('thu', x, cid));
   const lost = (v, r) => `${v === 'vag' ? `Lãng khách bị hỏng ${r.w} vật phẩm` : `${FAC[v].name} mất ${r.w} lính`}${r.gained ? ` và ${r.gained} công trình/token (+${r.gained} điểm cho đối thủ)` : ''}`;
   log(`${FAC[f].name} tấn công ${FAC[e].name} tại #${cid + 1}: xúc xắc ${d1}-${d2}${guer ? ' (du kích)' : ''}. ${lost(e, rd)}; ${lost(f, ra)}.`);
   if (e === 'cat') hospital(cid, rd.w); if (f === 'cat') hospital(cid, ra.w);
@@ -3128,7 +3131,7 @@ function musicTick(){
   }
 }
 /* âm thanh thật (ElevenLabs): file mp3 nạp lười, lỗi thì dùng âm tự tạo bên dưới */
-const SFXF = {ban_no: 'ban-no', dot_lua: 'dot-lua', cong_diem: 'cong-diem', diem_ve: 'diem-ve', bua1: 'bua-dap-1', bua2: 'bua-dap-2', gan_la: 'gan-la', ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', tuyen: 'tuyen-quan', phan_no: 'phan-no', hit: 'kiem-cham', dice: 'xuc-xac-lan-ngan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'hon-loan-sup-do', len_ngoi: 'dang-quang', cua_go: 'cua-go-ngan', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', tuyen_chien: 'tuyen-chien', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac-ngan', sac_lenh_them1: 'sac-lenh-them-1', sac_lenh_them2: 'sac-lenh-them-2', sac_lenh_xong1: 'sac-lenh-xong-1', sac_lenh_xong2: 'sac-lenh-xong-2', to_chim_sup1: 'to-chim-sup-1', to_chim_sup2: 'to-chim-sup-2', nha_go_sup1: 'nha-go-sup-1', nha_go_sup2: 'nha-go-sup-2', chim_diem_dem1: 'chim-diem-dem-1', chim_diem_dem2: 'chim-diem-dem-2', cam_tinh1: 'ken-cam-thong-1', cam_tinh2: 'ken-cam-thong-2', chim_tuyen_quan1: 'chim-tuyen-quan-1', chim_tuyen_quan2: 'chim-tuyen-quan-2', chim_di_chuyen1: 'chim-di-chuyen-1', chim_di_chuyen2: 'chim-di-chuyen-2', chim_tan_cong1: 'chim-tan-cong-1', chim_tan_cong2: 'chim-tan-cong-2', nha_xuong_cua1: 'nha-xuong-cua-1', nha_xuong_cua2: 'nha-xuong-cua-2', nha_xuong_tho1: 'nha-xuong-tho-1', nha_xuong_tho2: 'nha-xuong-tho-2', nha_trai_tuyen1: 'nha-trai-tuyen-1', nha_trai_tuyen2: 'nha-trai-tuyen-2', nha_to_chim1: 'nha-to-chim-1', nha_to_chim2: 'nha-to-chim-2', nha_can_cu1: 'nha-can-cu-1', nha_can_cu2: 'nha-can-cu-2', phuc1: 'phuc-kich-1', phuc2: 'phuc-kich-2', quet_no1: 'quet-no-1', quet_no2: 'quet-no-2', quet_sach1: 'quet-sach-1', quet_sach2: 'quet-sach-2', noi_day1: 'noi-day-1', noi_day2: 'noi-day-2'}, SFXV = {cong_diem: .8, dot_lua: .8, score: .6, step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9, nha_xuong_cua1: .6, nha_xuong_cua2: .6, nha_can_cu1: .7, nha_can_cu2: .7, quet_sach1: 1.5, quet_sach2: 1.3, noi_day1: .7, noi_day2: .8}, SFXB = {};
+const SFXF = {ban_no: 'ban-no', dot_lua: 'dot-lua', cong_diem: 'cong-diem', diem_ve: 'diem-ve', bua1: 'bua-dap-1', bua2: 'bua-dap-2', gan_la: 'gan-la', ambient: 'nen-tieng-rung', click: 'bam-nut', build: 'xay-nha-bua', recruit: 'dat-quan-go', tuyen: 'tuyen-quan', phan_no: 'phan-no', hit: 'kiem-cham', dice: 'xuc-xac-lan-ngan', score: 'ting-diem', turn: 'chuong-toi-luot', win: 'nhac-thang', lose: 'nhac-thua', move: 'quan-di-chuyen', linh_di1: 'linh-di-1', linh_di2: 'linh-di-2', brawl: 'danh-nhau-bui', war: 'dai-chien', boom: 'no-dat', questok: 'xong-nhiem-vu', quest: 'nhan-nhiem-vu', chaos: 'hon-loan-sup-do', len_ngoi: 'dang-quang', cua_go: 'cua-go-ngan', crash: 'nha-sup', wing: 'chim-ung-vo-canh', draw: 'tuot-kiem', cheer: 'quan-reo-mung', fix: 'sua-do', tuyen_chien: 'tuyen-chien', drum: 'trong-chien', horn: 'ken-hieu', step: 'buoc-chan-rung', deal: 'chia-bai', shuf: 'xao-bai', rise: 'dam-dong-noi-day', ruin: 'cua-da-tan-tich', loot: 'nhat-do-vao-tui', craft: 'che-tao-xong', shake: 'xuc-xac-lac-ngan', sac_lenh_them1: 'sac-lenh-them-1', sac_lenh_them2: 'sac-lenh-them-2', sac_lenh_xong1: 'sac-lenh-xong-1', sac_lenh_xong2: 'sac-lenh-xong-2', to_chim_sup1: 'to-chim-sup-1', to_chim_sup2: 'to-chim-sup-2', nha_go_sup1: 'nha-go-sup-1', nha_go_sup2: 'nha-go-sup-2', chim_diem_dem1: 'chim-diem-dem-1', chim_diem_dem2: 'chim-diem-dem-2', cam_tinh1: 'ken-cam-thong-1', cam_tinh2: 'ken-cam-thong-2', chim_tuyen_quan1: 'chim-tuyen-quan-1', chim_tuyen_quan2: 'chim-tuyen-quan-2', chim_di_chuyen1: 'chim-di-chuyen-1', chim_di_chuyen2: 'chim-di-chuyen-2', chim_tan_cong1: 'chim-tan-cong-1', chim_tan_cong2: 'chim-tan-cong-2', nha_xuong_cua1: 'nha-xuong-cua-1', nha_xuong_cua2: 'nha-xuong-cua-2', nha_xuong_tho1: 'nha-xuong-tho-1', nha_xuong_tho2: 'nha-xuong-tho-2', nha_trai_tuyen1: 'nha-trai-tuyen-1', nha_trai_tuyen2: 'nha-trai-tuyen-2', nha_to_chim1: 'nha-to-chim-1', nha_to_chim2: 'nha-to-chim-2', nha_can_cu1: 'nha-can-cu-1', nha_can_cu2: 'nha-can-cu-2', phuc1: 'phuc-kich-1', phuc2: 'phuc-kich-2', quet_no1: 'quet-no-1', quet_no2: 'quet-no-2', quet_sach1: 'quet-sach-1', quet_sach2: 'quet-sach-2', noi_day1: 'noi-day-1', noi_day2: 'noi-day-2'}, SFXV = {cong_diem: .8, dot_lua: .8, score: .6, step: .45, click: .5, hit: .8, brawl: .9, war: .9, boom: .9, nha_xuong_cua1: .6, nha_xuong_cua2: .6, nha_can_cu1: .7, nha_can_cu2: .7, quet_sach1: 1.5, quet_sach2: 1.3, noi_day1: .7, noi_day2: .8}, SFXB = {};
 function sfxLoad(){ if (!AU.ac) return; Object.keys(SFXF).forEach(k => { if (SFXB[k] !== undefined) return; SFXB[k] = null; fetch('am-thanh/' + SFXF[k] + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AU.ac.decodeAudioData(b, ok, no))).then(d => { SFXB[k] = d; }).catch(() => { SFXB[k] = null; }); }); }
 function musStart(){ if (AU.mf) return; AU.mf = 1; try { const a = new Audio('am-thanh/nhac-nen.mp3'); a.loop = true; a.crossOrigin = 'anonymous'; a.addEventListener('canplaythrough', () => { try { const n = AU.ac.createMediaElementSource(a), g = AU.ac.createGain(); g.gain.value = .55; n.connect(g); g.connect(AU.mus); AU.musFile = true; a.play().catch(() => {}); } catch (_){} }, {once: true}); a.addEventListener('error', () => { AU.musFile = false; }); a.load(); } catch (_){} }
 function ambStart(){ if (AU.amb || !SFXB.ambient) return; const s = AU.ac.createBufferSource(), g = AU.ac.createGain(); s.buffer = SFXB.ambient; s.loop = true; g.gain.value = .13; s.connect(g); g.connect(AU.mus); s.start(); AU.amb = s; }
@@ -3601,7 +3604,7 @@ const DE = (() => {
   return {v: vm, vang: new THREE.Color(0xffe066), b: mk(blob, 3), r: mk(ring, 3.5), N, m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: Object.fromEntries(Object.entries(FCOL3).map(([k, v]) => [k, new THREE.Color(v)]))};
 })();
 /* nhóm quân đang được chọn để đi: đế sáng vàng, người quay nhẹ về phía các khu đi được */
-const quanChon = () => S && S.mode === 'move' && S.sel !== null && S.sel >= 0 && !S.ai[S.turn] ? (S.turn === 'vag' ? [vis.vag] : vis.w[S.sel][S.turn]) : null;
+const quanChon = () => S && S.mode === 'move' && S.sel !== null && S.sel >= 0 && minhCam(S.turn) ? (S.turn === 'vag' ? [vis.vag] : vis.w[S.sel][S.turn]) : null;
 let nhinCu = null;
 function nhinHuong(){
   const L = quanChon(), dang = m => tweens.some(w => w.obj === m && w.kind === 'move'); if (nhinCu) nhinCu.forEach(m => { if (m && !(L && L.includes(m)) && !m.userData.sw && !dang(m)) m.userData.faceTgt = m.userData.face || LA; }); nhinCu = L; if (!L) return;
@@ -4078,12 +4081,12 @@ function refresh(){
     if (on){ if (el.dataset.f !== f){ el.dataset.f = f; el.className = 'p-' + f; el.setAttribute('aria-label', f === 'bird' ? 'Sắc lệnh của Chim' : 'Tình hình của ' + FAC[f].name); if (DONG && el.animate) el.animate([{opacity: .2, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)'}); } datHTML(el, `<span class="tl">${f === 'bird' ? 'Sắc lệnh' : FAC[f].short}</span>` + BANGNHO[f]()); } }
   
   veTinh();
-  { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', !S.ai[S.turn] && !S.over && side.style.display === 'none'); }
+  { const sb = document.getElementById('sideOpen'); sb.classList.toggle('pulse', minhCam(S.turn) && !S.over && side.style.display === 'none'); }
   CL.forEach((c, i) => {
     { const T = tgtMode();
-      if (T === 'moveTo' && !S.over && !S.ai[S.turn]){ const ok = S.sel === i ? null : ADJ[S.sel].includes(i); c.ring.userData.dim = false; c.ring.visible = ok !== false; c.ring.userData.fill.visible = false; c.ring.material.color.setHex(PHS[S.turn]); if (ok) c.ring.userData.fill.material.color.setHex(PHS[S.turn]); }
-      else if (T && T !== 'moveTo' && !S.over && !S.ai[S.turn]){ const ok = tgtOK(T, i); c.ring.visible = ok; c.ring.userData.dim = false; c.ring.material.color.setHex(PHS[S.turn]); c.ring.userData.fill.material.color.setHex(PHS[S.turn]); c.ring.userData.fill.visible = ok; }
-      else { c.ring.userData.dim = false; c.ring.userData.fill.visible = false; c.ring.visible = S.sel === i && !S.lock;
+      if (T === 'moveTo' && !S.over && minhCam(S.turn)){ const ok = S.sel === i ? null : ADJ[S.sel].includes(i); c.ring.userData.dim = false; c.ring.visible = ok !== false; c.ring.userData.fill.visible = false; c.ring.material.color.setHex(PHS[S.turn]); if (ok) c.ring.userData.fill.material.color.setHex(PHS[S.turn]); }
+      else if (T && T !== 'moveTo' && !S.over && minhCam(S.turn)){ const ok = tgtOK(T, i); c.ring.visible = ok; c.ring.userData.dim = false; c.ring.material.color.setHex(PHS[S.turn]); c.ring.userData.fill.material.color.setHex(PHS[S.turn]); c.ring.userData.fill.visible = ok; }
+      else { c.ring.userData.dim = false; c.ring.userData.fill.visible = false; c.ring.visible = S.sel === i && !S.lock && minhCam(S.turn);
         c.ring.material.color.setHex(S.sel === i ? 0xfff2b0 : 0x5ad1ff); } }
     if (c.amb){ let on = false; try { const vf = viewF(); on = !!(vf && S.hand[vf] && S.hand[vf].some(h => ckind(h) === 'amb' && (csuit(h) === 'bird' || csuit(h) === CL[i].suit))); } catch (e){} c.amb.visible = on && !S.over; }
     if (c.rul){ const rf = S.over ? null : ruler(i); c.rul.visible = !!rf; if (rf) c.rul.material.color.setHex(FCOL3[rf]);  c.rul.scale.setScalar(RK * 2.03); }
@@ -4283,7 +4286,7 @@ function tabUpd(){ nutTren();
   const lam = f === 'vag' ? S.vag.qf.map((_, i) => !nvWhy(i)) : [], rieng = f === 'wood' ? uhtoMo() ? '' : `<button type="button" class="uh" title="Chồng ủng hộ của bạn: ${suppTotal()} lá" aria-label="Chồng ủng hộ: ${suppTotal()} lá. ${LOAI4.map(k => SUITVN[k] + ' ' + S.supp[k]).join(', ')}"><span class="chong${suppTotal() > 1 ? ' day' : ''}${suppTotal() ? '' : ' rong'}">${LAB}<b>${suppTotal()}</b></span>${LOAI4.map(k => `<i class="${S.supp[k] ? '' : 'kc'}">${sI(k)}<b>${S.supp[k]}</b></i>`).join('')}</button>`
     : f === 'vag' ? `<button type="button" class="nvn${lam.includes(true) ? ' sg' : ''}" title="Nhiệm vụ" aria-label="Nhiệm vụ">${hN('quest')}${S.vag.qf.map((q, i) => `<i class="${lam[i] ? 'lam' : ''}">${sI(q.s)}</i>`).join('')}</button>` : '';
   datHTML(el, rieng + (M.length ? `<button type="button" class="do" title="Dụng cụ của bạn">${M.map(m => { const bay = CTAO.cho(f, 'craft').filter(x => x.it === m.k && m.st !== 'x' && m.st !== 'd').length; return bay ? moO({...m, n: Math.max(1, m.n - bay)}, m.n > bay ? ' nhan' : ' cho') : moO(m); }).join('')}</button>` : ''));
-  const bayLa = CTAO.cho(f, 'per').map(x => x.c); datHTML(ct, T.map((c, i) => { const nm = CNAME(c), sg = S.turn === f && !S.ai[f] && EFFS[nm] && !effWhy(f, nm), roi = S.turn === f && S.used[nm]; return `<button type="button" class="${sg ? 'sg' : ''}${roi ? ' roi' : ''}${bayLa.includes(c) ? ' cho' : ''}" data-la="${i}" aria-label="${CARDS[nm].n}">${laBai(c)}</button>`; }).join(''));
+  const bayLa = CTAO.cho(f, 'per').map(x => x.c); datHTML(ct, T.map((c, i) => { const nm = CNAME(c), sg = S.turn === f && minhCam(f) && EFFS[nm] && !effWhy(f, nm), roi = S.turn === f && S.used[nm]; return `<button type="button" class="${sg ? 'sg' : ''}${roi ? ' roi' : ''}${bayLa.includes(c) ? ' cho' : ''}" data-la="${i}" aria-label="${CARDS[nm].n}">${laBai(c)}</button>`; }).join(''));
   keXep();
 }
 /* hai bên tay bài: bên trái là túi và dụng cụ, bên phải là các lá đã chế tạo. Màn dọc thì cả hai nằm một hàng ngay trên tay bài */
@@ -4317,7 +4320,7 @@ function decreeHTML(){
   return `<div class="dcr">${COLS.map(c => `<div><b>${COLN[c]}</b>${S.decree[c].map(cd => `<span class="dc ${cd.suit}${cd.viz ? ' vz' : ''}${cd.done ? ' dn' : ''}${S.cur && S.cur.col === c && S.decree[c][S.cur.i] === cd ? ' cu' : ''}" title="${cd.viz ? 'Tể tướng' : SUITVN[cd.suit]}">${sI(cd.suit)}${cd.viz ? '★' : ''}</span>`).join('') || '<em class="muted">trống</em>'}</div>`).join('')}</div><div class="ldrb"><img src="${avF('bird')}" onclick="showCardBig(this.src)" title="Bấm để xem lớn"><div class="muted"><b>Thủ lĩnh: ${LEADERS[S.leader].n}</b><br>${LEADERS[S.leader].t}</div></div>`;
 }
 function renderPanel(){
-  const f = S.turn, ph = S.phase, human = !S.ai[f] && !S.busy && !S.over && !S.lock && !S.pend, off = why => human ? why : 'Chưa tới lượt';
+  const f = S.turn, ph = S.phase, human = minhCam(f) && !S.busy && !S.over && !S.lock && !S.pend, off = why => human ? why : 'Chưa tới lượt';
   let h = `<section><h2>Lượt: <span style="color:${FAC[f].css}">${FAC[f].name}</span> · Vòng ${S.round}</h2>
     <div class="phs">${['morning', 'day', 'evening'].map(p => `<span class="${p === ph ? 'cur' : ''}">${PHI[p]}</span>`).join('')}</div>
     <div class="muted" style="margin:4px 0">${PHTXT[f][ph]}</div>
@@ -4502,7 +4505,7 @@ function dockUpd(){
     dk.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || t.disabled) return; if (t.dataset.d === 'menu'){ openDrawer(); return; } const b = dockBtns[+t.dataset.i]; if (!b || b.disabled) return;
       const cho = e.isTrusted ? 110 - (performance.now() - nhanT) : 0; if (cho <= 0){ b.click(); return; } if (choNut) return; choNut = setTimeout(() => { choNut = 0; b.click(); }, cho); });      // chạm nhanh vẫn kịp thấy nút lún xuống
     dk.addEventListener('pointerdown', () => { nhanT = performance.now(); }, {passive: true}); }
-  const f = S.turn, ph = S.phase, human = !S.ai[f] && !S.busy && !S.over && !S.lock && !S.pend;
+  const f = S.turn, ph = S.phase, human = minhCam(f) && !S.busy && !S.over && !S.lock && !S.pend;
   dk.style.setProperty('--dc', MAU[f]);
   { const hop = document.getElementById('askBox').classList.contains('on'), ph = S.pick ? S.pick.f : hop && S.askF ? S.askF : XEPF || f, B = document.body.classList, k = 'p-' + ph; if (!B.contains(k)){ FACS.forEach(x => B.remove('p-' + x)); B.add(k); } B.toggle('hoibd', !!hoiBD() && hoiCua(HOI.f) && !(slHoi() && sltoMo()));
     if (hoiBD()){ const r = ht.getBoundingClientRect(), a = document.querySelector('#askBox .abx'); if (r.width){ a.style.top = r.top + 'px'; a.style.right = innerWidth - r.right + 'px'; a.style.minWidth = r.width + 'px'; } } }
@@ -4539,6 +4542,7 @@ function dockUpd(){
   /* thông báo: chỉ tên phe và đúng một việc cần làm; buổi nào thì đã có hình mặt trời, mặt trăng */
   let hint = ''; const chon = document.querySelector('#chooseBox.on .abm'), hd = chon ? chon.textContent : '';
   if (!human && !((S.pick || S.pend) && !S.ai[f] && !S.busy) || NET.on && NET.fac !== f) hint = !S.ai[f] && !(NET.on && NET.fac !== f) ? '' : 'đang đi';
+  else if (hoiMo() && !hoiCua(HOI.f)) hint = `Chờ ${FAC[HOI.f].short} chọn`;      // lượt mình mà phe khác đang phải trả lời (vd. Mèo hồi sinh): nói rõ đang chờ ai
   else if (S.askBuild) hint = 'Xây gì?';
   else if (/^Đánh phe/.test(hd)) hint = 'Đánh ai?';
   else if (slHoi() && hoiCua('bird')) hint = 'Lá nào trước?';
@@ -4617,7 +4621,7 @@ function mvBarUpd(){
       else if (a === 'all') S.moveN = own;
       else if (a === 'x') S.mode = null;
       refresh(); }); }
-  const f = S.turn, mb = side.querySelector('button[data-a="move"]'), ok = !S.over && !S.ai[f] && !S.busy && !S.lock && !S.pend && S.sel !== null && (S.mode === 'move' || (mb && !mb.disabled));
+  const f = S.turn, mb = side.querySelector('button[data-a="move"]'), ok = !S.over && minhCam(f) && !S.busy && !S.lock && !S.pend && S.sel !== null && (S.mode === 'move' || (mb && !mb.disabled));
   if (!ok || S.mode !== 'move' || document.body.classList.contains('inmenu')){ bar.style.display = 'none'; document.body.classList.remove('mv'); return; }
   const own = f === 'vag' ? 1 : S.cl[S.sel].w[f];
   bar.innerHTML = S.mode === 'move'
@@ -4837,7 +4841,7 @@ function lenhSeVuong(a, b, n){
 }
 function dichUpd(){
   const f = S.turn; if (f !== 'vag' && S.mode === 'move' && S.sel !== null && myTurn() && !(DICH && DICH.a === S.sel && DICH.f === f) && S.cl[S.sel].w[f] > 1) DICH = {a: S.sel, b: null, f, chinh: false};
-  const on = DICH && S.mode === 'move' && S.sel === DICH.a && f === DICH.f && !S.busy && !S.lock && !S.pend && !S.over && !S.ai[f] && !document.body.classList.contains('inmenu');
+  const on = DICH && S.mode === 'move' && S.sel === DICH.a && f === DICH.f && !S.busy && !S.lock && !S.pend && !S.over && minhCam(f) && !document.body.classList.contains('inmenu');
   if (!on){ DICH = null; if (dichEl) dichEl.classList.remove('on'); return; }
   if (!dichEl){ dichEl = document.createElement('div'); dichEl.id = 'dich'; document.body.appendChild(dichEl);
     dichEl.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || !DICH || t.disabled) return; const k = t.dataset.k; if (k === 'di'){ const b = DICH.b; DICH = null; emitC(b); if (dichEl && !DICH) dichEl.classList.remove('on'); } else if (k === 'x'){ DICH.b = null; dichUpd(); } else { DICH.chinh = true; emitM(k); } }); }
