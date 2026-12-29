@@ -23,6 +23,7 @@
     add:S('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/>',16),
     acc:S('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.5 0 2.8.4 3.9 1.1"/><path d="M15.5 18.5l2.2 2.2 4-4.4"/>',16),
     set:S('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',16),
+    lock:S('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',15),
     back:S('<path d="M15 18l-6-6 6-6"/>',16), next:S('<path d="M9 18l6-6-6-6"/>',14),
     home:S('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',20),
     dots:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' };
@@ -69,7 +70,7 @@
       ${pane('room',`<div class="wr-head"><b>Người chơi</b><span class="wr-cnt" aria-label="${n} trên ${o.max} người">${n}/${o.max}</span><span class="wr-gap"></span><button type="button" class="wr-sm" data-wr="invite">${I.inv}Mời bạn</button>${o.host?`<button type="button" class="wr-sm" data-wr="add"${full?' disabled':''}>${I.bot}Thêm máy</button>`:''}</div>
         ${o.top?`<div class="wr-top" data-raw="t">${o.top}</div>`:''}
         <div class="wr-list">${o.people.map((p,i)=>person(o.host&&i>=o.max?Object.assign({},p,{over:1}):p)).join('')}${o.bots.map(bot).join('')}${Array.from({length:empty},(_,i)=>`<div class="wr-row w-empty" data-k="e${n+i}"><span class="wr-av"></span><span class="wr-nm">Ghế trống</span></div>`).join('')}</div>
-        ${own||o.named?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.named?`<button type="button" class="wr-sm wr-nmd${o.named.on?' w-on':''}" data-wr="named" id="l-aitog" aria-pressed="${!!o.named.on}">Máy có tên: ${o.named.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
+        ${own||o.named||o.rieng?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.named?`<button type="button" class="wr-sm wr-nmd${o.named.on?' w-on':''}" data-wr="named" id="l-aitog" aria-pressed="${!!o.named.on}">Máy có tên: ${o.named.on?'Bật':'Tắt'}</button>`:''}${o.rieng?`<button type="button" class="wr-sm wr-nmd wr-rt${o.rieng.on?' w-on':''}" data-wr="rieng" id="l-rieng" aria-pressed="${!!o.rieng.on}" title="Bật: không ai xem được, không ai thế chỗ được, phòng vẫn hiện nhưng phải có mã mới vào được">${I.lock||''}Phòng riêng tư: ${o.rieng.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
       ${pane('chat',o.chat||'',' data-keep')}

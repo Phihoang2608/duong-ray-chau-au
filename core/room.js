@@ -12,12 +12,13 @@ const PeerRoom = {
       if (typeof mqtt==='undefined'&&!window.PBG_WS) return reject(new Error('Chưa tải được thư viện kết nối'));
       const base = 'duongraychauau/v3/' + name + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-      const S = { members:{}, ts:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
+      const S = { members:{}, ts:{}, rx:{}, handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
+      /* rxAt: lúc MÁY MÌNH nhận tin gần nhất của từng người. updatedAt là giờ trên máy NGƯỜI GỬI, đồng hồ hai máy lệch nhau vài giây là tính sai "bao lâu rồi chưa thấy" */
       const emit = ()=>{
         const now = Date.now();
-        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; } });
+        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.rx[id]; } });
         S.members[myId] = S.me;
-        S.last = Object.keys(S.members).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now }));
+        S.last = Object.keys(S.members).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now, rxAt:S.rx[id]||now }));
         S.handlers.forEach(h=>{ try{ h({peers:S.last, joined:[], left:[], updated:[]}); }catch(e){ console.error(e); } });
       };
       // Gửi lên MỌI máy chủ đang nối được: chỉ cần 2 người chung 1 máy chủ là thấy nhau
@@ -39,12 +40,12 @@ const PeerRoom = {
         announce(obj){ S.ann = obj; pubAnn(); },
         leave: async ()=>{ try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} S.closed=true; clearInterval(S.hb); document.removeEventListener('visibilitychange',onVis); window.removeEventListener('online',wake); window.removeEventListener('pageshow',wake); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.annTopic) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
-      const onMsg = (topic, buf)=>{
+      const onMsg = (topic, buf, pk)=>{
         const id = topic.slice(base.length); if (id===myId){ if (buf&&buf.length!==0) S.echo=Date.now(); return; } if (!id || S.closed) return;
         const txt = buf ? buf.toString() : '';
         if (!txt){ delete S.members[id]; delete S.ts[id]; emit(); return; }
         try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
-          if (Date.now()-t > 40000 || t < (S.ts[id]||0)) return; delete p._ts; S.members[id]=p; S.ts[id]=t; emit(); }catch(e){}
+          if (Date.now()-t > 40000 || t < (S.ts[id]||0)) return; delete p._ts; S.members[id]=p; S.ts[id]=t; S.rx[id]=(pk&&pk.retain)?Math.min(Date.now(),Math.max(S.rx[id]||0,t)):Date.now(); emit();  /* tin giữ sẵn trên máy chủ (retain) là tin CŨ: không coi là vừa nghe thấy */ }catch(e){}
       };
       (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((url,i)=>{
         let c; try{ c = (window.pbgConnect||mqtt.connect.bind(mqtt))(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,
