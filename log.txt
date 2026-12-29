@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+KQ mang 2111 lan so 427 lech [] [[9,15,"wood","morning",{"cat":0,"bird":0,"wood":30,"vag":12},9,442,1],[9,15,"wood","morning",{"cat":0,"bird":0,"wood":30,"vag":12},9,442,1]] [{"hoi:Bắt đầu ở khu rừng nào?":2,"tiep":47,"hoi:Trượt đi đâu?":2,"nut:Lục soát":3,"hoi:Làm mới  món":16,"nut:Trượt":12,"hoi:Trượt tới đâu?":12,"nut:Nhiệm vụ":4,"nhiemvu":4,"nut:Đi":8,"khu":15,"chonla":15,"hoantac":6,"nut:Giúp":4,"hoi:Dùng món nào để giúp?":3,"nut:Đánh":3,"nut:Bắn nỏ":3,"hoi:Chọn  lá nộp cho Liên mi":4,"hoi:Bỏ  món":1,"lui-hoi":2,"nut:Chế tạo":3,"nut:Mật mã":5,"hoi:Xem bài trên tay ai?":5,"hoi:Bài trên tay Liên minhTH":1,"hoi:Bài trên tay Liên minhTh":2,"hoi:Bài trên tay Liên minhĐò":1,"hoi:Đi ra khu nào?":1,"hoi:Bài trên tay Liên minhTr":1},{"nut:Lan toả":18,"khu":50,"hoi:Trả lá nào?":7,"hoantac":24,"tiep":53,"thaungho":21,"nut:Chế tạo":5,"chonla":18,"hoi:Không có lá hợp, xòe bài":1,"nut:Nổi dậy":3,"nut:Đi":16,"nut:Thu thuế":6,"nut:Luyện":6,"nut:Tuyển":12,"nut:Huy động":1,"nut:Tổ chức":1}] LOI [[],[]]
+  ✓  1 e2e/ll-tam.spec.mjs:59:30 › mang (10.3m)
+
+  Slow test file: e2e/ll-tam.spec.mjs (10.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (10.3m)
