@@ -1,4 +1,4 @@
-/* Rừng Tranh Bá V 605 (chủ web báo 29/12/2026 19:37): Lãng khách máy đứng đơ; rải cảm thông không hiện lá bài; đầu ván chỉ xếp lại thứ tự */
+/* Rừng Tranh Bá V 606 (chủ web báo 29/12/2026 19:37): Lãng khách máy đứng đơ; rải cảm thông không hiện lá bài; đầu ván chỉ xếp lại thứ tự */
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 const H = fs.readFileSync(new URL('../../games/rung-tranh-ba/index.html', import.meta.url), 'utf8'), doan = (a, b) => { const i = H.indexOf(a), j = H.indexOf(b, i + a.length); assert.ok(i >= 0 && j > i, a); return H.slice(i, j); };
 const may = khoaMs => { const S = { turn: 'vag', round: 1, phase: 'morning', over: false, lock: true, slip: 1, vag: { at: -1, stay: false }, ghi: [] }; setTimeout(() => { S.lock = false; }, khoaMs);
