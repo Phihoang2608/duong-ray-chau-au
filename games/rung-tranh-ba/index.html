@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=71">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=72">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1167,7 +1167,7 @@ function vqRun(){
   setTimeout(() => { if (gen !== vqGen) return; vqBusy = false; vqRun(); }, j.dur + (j.nghi === undefined ? luotChim() ? 120 : 1000 : j.nghi));
 }
 function vq(fn, dur, nghi){ VQ.push({fn, dur, nghi}); vqRun(); }
-function vqReset(){ SUP.don(); GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); UH.dong(); BUH.dong(); BNV.dong(); BOC.dong(); LUOT.dong(); TUNG.dong(); XEPF = null; NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
+function vqReset(){ SUP.don(); GIU.clear(); GOBAY.fill(0); CANH.length = 0; VS.dong(); PK.het = 0; PK.dong(); PN.dong(); QH.dong(); DCH.dong(); HL.dong(); TC.dong(); UH.dong(); BUH.dong(); BNV.dong(); BOC.dong(); LUOT.dong(); XEPF = null; NHAY.xoa(); NHAY.lan = 0; CUOI = null; DANGDOT.clear(); if (vis && vis.vag){ vis.vag.userData.viec = null; boDo(vis.vag.userData); } CTAO.dong(); clearTimeout(VS.cho); CHET.length = 0; VQ.length = 0; vqBusy = false; vqGen++; spawnBatch = []; }
 async function vqIdle(){ while ((VQ.length || vqBusy) && !S.over) await sleep(150); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* nơi quân xuất hiện: ở khu Pháo đài thì Mèo đi ra từ cổng, khu khác ra từ trại tuyển quân; Chim ra từ tổ, Liên minh chui từ dưới đất lên */
@@ -1792,7 +1792,7 @@ function xepQuan(){
     if (co('wood')){ toi('wood'); BOC.xep('wood', 3); for (let k = 0; k < 3; k++){ if (!S.deck.length) S.deck = shuffleArr(S.disc.splice(0)); const c = S.deck.pop(); if (c) suppIn(c); } suppSync(); } }      // 3 lá úp vào chồng Ủng hộ
   if (S.bay === 2){ S.bay = 3; if (co('vag')){ toi('vag'); const v = vis.vag; if (v) vq(() => { v.visible = true; popIn(v); sfx('recruit'); refresh(); }, 700, 100); } }
   if (hoi('vag') && !S.chonRung){ S.chonRung = true; return hoiSau(() => chonRungDau(true)); }
-  const s = S; S.datNha = S.chonTL = S.chonRung = S.tung = true; S.bay = 4; LUI.L = []; S.order = shuffleArr(S.order.slice()); S.turn = S.order[0]; S.busy = true; TUNG.bao(S.order);
+  const s = S; S.datNha = S.chonTL = S.chonRung = S.tung = true; S.bay = 4; LUI.L = []; S.order = shuffleArr(S.order.slice()); S.turn = S.order[0]; S.busy = true; TUNG.bao();
   log(`Bốc thăm thứ tự đi: ${S.order.map(f => FAC[f].name).join(' → ')}.`); refresh(); vqIdle().then(() => { if (s !== S || S.over) return; S.busy = false; startTurn(true); });
 }
 function startTurn(first){
@@ -1821,7 +1821,7 @@ function startTurn(first){
     S.slip = 1; S.vag.stay = false; S.vag.aidN = {cat: 0, bird: 0, wood: 0}; if (c || !S.pend) log(`Lãng khách làm mới ${c} vật phẩm. Có thể "Trượt" 1 bước miễn phí.`);
   }
   setPhase('morning', f); syncStock(); refresh();
-  if (f === 'vag' && S.vag.at < 0) setTimeout(forestSlip, S.ai.vag ? 900 : 500);
+  if (f === 'vag' && S.vag.at < 0 && !S.ai.vag) setTimeout(forestSlip, 500);      // máy thì tự ra rừng trong runAI, lúc các cảnh đã diễn xong
   const s0 = S;
   if (S.ai[f] && !S.over) setTimeout(() => { if (S === s0 && S.turn === f && !S.over) runAI(); }, 1500);
   else if (f === 'cat' && !S.over){ const tr = S.round; setTimeout(() => { if (S === s0 && S.turn === 'cat' && S.round === tr && S.phase === 'morning' && !S.ai.cat) toDay(); }, 1800); }
@@ -2714,22 +2714,18 @@ const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []
   tam(e){ const r = e && e.getBoundingClientRect(); return r && r.width > 4 && getComputedStyle(e).visibility !== 'hidden' ? [r.left + r.width / 2, r.top + r.height / 2] : null; },
   den: [], chong: k => viewF() === 'wood' && (UHTO.mo && UH.tam(UHTO.el.querySelector(k ? `[data-k="${k}"] .lo` : '.cs')) || UH.tam(document.querySelector('#ke .uh .chong'))) || UH.tam(document.getElementById('chip_wood')) || [innerWidth / 2, 40],
   khu(cid){ _fv.set(CL[cid].x, GY + .6, CL[cid].z).project(camera); return [(_fv.x + 1) / 2 * innerWidth, (1 - _fv.y) / 2 * innerHeight]; },
-  nhip: n => ({ra: 760 + 260 * (n - 1), doc: 640, bay: 1050, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
+  nhip: n => ({bay: 1250, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
   ava(){ const q = document.getElementById('chip_wood'); return UH.tam(q && (q.querySelector('img') || q)) || UH.chong(); },
-  tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1500 : N.ra + N.doc + N.bay + N.cach * (L.length - 1) - 140, 0); },
+  tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1100 : N.bay + N.cach * (L.length - 1), 0); },
   /* rồi chính thẻ Cảm thông rời avatar Liên minh, bay chậm xuống khu */
-  token(cid){ if (giamDong || GIO.tua || (REPLAY && !NET.on)) return; vq(() => { if (GIO.tua || hetVan()) return; const o = UH.khung(), k = document.createElement('i'), [a, b] = UH.ava(), [x, y] = UH.khu(cid), w = Math.max(40, Math.min(84, innerHeight * .15)); k.className = 'tk'; k.style.cssText = `left:${a - w / 2}px;top:${b - w / 2}px;width:${w}px;height:${w}px`; k.innerHTML = '<img src="do-choi/nha-sym-6.webp" alt="">'; o.append(k); if (!k.animate) return void k.remove(); sfx('wing');
+  token(cid){ if (giamDong || GIO.tua || (REPLAY && !NET.on)) return; vq(() => { if (GIO.tua || hetVan()) return; const o = UH.khung(), k = document.createElement('i'), [a0, b] = UH.ava(), [x, y] = UH.khu(cid), w = Math.max(40, Math.min(84, innerHeight * .15)), a = Math.max(a0, w * .7); k.className = 'tk'; k.style.cssText = `left:${a - w / 2}px;top:${b - w / 2}px;width:${w}px;height:${w}px`; k.innerHTML = '<img src="do-choi/nha-sym-6.webp" alt="">'; o.append(k); if (!k.animate) return void k.remove(); sfx('wing');
     k.animate([{transform: 'scale(.35)', opacity: 0}, {transform: 'translateY(-10px) scale(1.15)', opacity: 1, offset: .24}, {transform: `translate(${(x - a) * .55}px,${(y - b) * .5 - 34}px) scale(1.2)`, opacity: 1, offset: .62}, {transform: `translate(${x - a}px,${y - b}px) scale(.6)`, opacity: .85}], {duration: 1150, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'forwards'}); setTimeout(() => k.remove(), 1170); }, 1100, 0); },
-  mo(L, cid){
-    if (GIO.tua || hetVan()) return; UH.dong(); const o = UH.khung(), n = L.length, N = UH.nhip(n), h = (ms, fn) => UH.hen.push(setTimeout(fn, ms)), [kx, ky] = UH.khu(cid), W = innerWidth, H = innerHeight;
-    const w = Math.max(62, Math.min(132, H * .235)), g = w * .12, cao = w * 1.4, x0 = Math.max(w * .7 + 8, Math.min(W - (w + g) * n - 8 + w / 2, kx - (w + g) * (n - 1) / 2)), len = ky - RK * 1.1 * UH.don() - cao - 14, y0 = len >= 6 ? len : Math.min(H - cao - 8, ky + RK * .9 * UH.don() + 10);      // hàng lá nằm ngay trên khu, sát mép trên màn hình thì nằm dưới khu
-    L.forEach((c, i) => { const d = document.createElement('div'), X = x0 + i * (w + g), Y = y0 + cao / 2; const [cx, cy] = UH.ava(); d.className = 'lb'; d.style.cssText = `--w:${w}px;--cw:${w}px;left:${X - w / 2}px;top:${y0}px`; d.innerHTML = `<span class="mt">${laKH(csuit(c))}</span><span class="ul">${LAB}</span>`; o.append(d);
-      if (giamDong || !d.animate){ h(1400, () => d.remove()); return; }
-      d.animate([{transform: `translate(${cx - X}px,${cy - Y}px) scale(.34) rotateY(180deg)`}, {transform: `translate(${(cx - X) * .3}px,${(cy - Y) * .3 - 20}px) scale(.86) rotateY(150deg)`, offset: .62}, {transform: 'none'}], {duration: 760, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.25,1)', fill: 'backwards'}); h(260 * i, () => sfx('deal'));
-      h(N.ra + N.doc + N.cach * i, () => { const s = d.querySelector('.lkh .si'), r = s ? s.getBoundingClientRect() : d.getBoundingClientRect(), a = r.left + r.width / 2, b = r.top + r.height / 2, k = document.createElement('i'), c0 = Math.max(34, w * .5); k.className = 'kh s-' + csuit(c); k.innerHTML = sI(csuit(c)); k.style.cssText = `left:${a}px;top:${b}px;--c:${c0}px`; o.append(k);
-        k.animate([{transform: 'translate(-50%,-50%) scale(.5)'}, {transform: 'translate(-50%,-50%) scale(1.25)', offset: .3}, {transform: `translate(calc(-50% + ${(kx - a) * .6}px),calc(-50% + ${(ky - b) * .6 - 14}px)) scale(1.1)`, offset: .68}, {transform: `translate(calc(-50% + ${kx - a}px),calc(-50% + ${ky - b}px)) scale(.62)`}], {duration: N.bay, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards'});
-        d.animate([{opacity: 1}, {opacity: 0, transform: 'translateY(-14px) scale(.94)'}], {duration: 340, delay: 140, fill: 'forwards'});
-        h(N.bay, () => { k.remove(); d.remove(); sfx('gan_la'); burst(CL[cid].x, GY + 1, CL[cid].z, MAUU[csuit(c)], LITE ? 8 : 16, 3.4, 3.4, .6); }); }); });
+  mo(L, cid){      // không hiện lá bài: chỉ ký hiệu của từng lá đã trả hiện lên ở avatar rồi bay chậm xuống khu
+    if (GIO.tua || hetVan()) return; UH.dong(); const o = UH.khung(), N = UH.nhip(L.length), h = (ms, fn) => UH.hen.push(setTimeout(fn, ms)), [x, y] = UH.khu(cid), [a0, b] = UH.ava(), w = Math.max(42, Math.min(86, innerHeight * .155)), a = Math.max(a0, w * .68);      // avatar sát mép trái: ký hiệu không bị cắt
+    L.forEach((c, i) => h(N.cach * i, () => { const k = document.createElement('i'), X = giamDong ? x + (i - (L.length - 1) / 2) * w * .8 : a, Y = giamDong ? y : b; k.className = 'kh s-' + csuit(c); k.innerHTML = sI(csuit(c)); k.style.cssText = `left:${X}px;top:${Y}px;--c:${w}px`; o.append(k); sfx('deal'); const G = 'translate(-50%,-50%)', T = (m, n) => `translate(calc(-50% + ${m}px),calc(-50% + ${n}px))`;
+      if (giamDong || !k.animate) return void h(500, () => k.remove());
+      k.animate([{transform: G + ' scale(.35)', opacity: 0}, {transform: T(0, -8) + ' scale(1.15)', opacity: 1, offset: .22}, {transform: T((x - a) * .55, (y - b) * .5 - 30) + ' scale(1.15)', opacity: 1, offset: .62}, {transform: T(x - a, y - b) + ' scale(.62)', opacity: 1}], {duration: N.bay, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'both'});
+      h(N.bay - 20, () => { k.remove(); sfx('gan_la'); burst(CL[cid].x, GY + 1, CL[cid].z, MAUU[csuit(c)], LITE ? 8 : 16, 3.4, 3.4, .6); }); }));
   },
   don(){ const c = CL[5], x = d => (_fv.set(c.x + d, GY, c.z).project(camera).x + 1) / 2 * innerWidth; return Math.abs(x(1) - x(-1)) / 2; },      // một đơn vị trên bàn dài bao nhiêu điểm ảnh
   nhun(){ const q = viewF() === 'wood' ? UHTO.mo ? UHTO.el : document.querySelector('#ke .uh') : document.querySelector('#chip_wood .nut'); if (q && q === UHTO.el){ if (!giamDong && q.animate) q.animate([{transform: 'none'}, {transform: 'scale(1.045)'}, {transform: 'none'}], {duration: 300, easing: 'ease-out'}); } else if (q){ q.classList.remove('nhun'); void q.offsetWidth; q.classList.add('nhun'); setTimeout(() => q.classList.remove('nhun'), 420); } sfx('gan_la'); },
@@ -2760,15 +2756,11 @@ const LUOT = {hen: [], tieng: {cat: 'drum', bird: 'wing', wood: 'cam_tinh1', vag
     d.animate([{clipPath: 'inset(0 100% 0 0)', opacity: 1}, {clipPath: 'inset(0 0 0 0)', opacity: 1}], {duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'}); m.animate([{transform: 'scale(.4)'}, {transform: 'scale(1.16)', offset: .7}, {transform: 'none'}], {duration: 380, easing: 'ease-out', fill: 'backwards'});
     h(940, () => { const r = m.getBoundingClientRect(), [a, b] = chipTam(f), k = m.cloneNode(); k.className = 'bay'; k.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${MAU[f]}`; o.append(k); m.style.visibility = 'hidden'; d.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'forwards'});
       k.animate([{transform: 'none'}, {transform: `translate(${a - r.left - r.width / 2}px,${b - r.top - r.height / 2}px) scale(.34)`}], {duration: 460, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards'}); }); h(1430, LUOT.dong); }};
-/* BỐC THĂM thứ tự đi: bốn avatar xáo chỗ rồi dừng lại theo thứ tự 1, 2, 3, 4 */
-let XEPF = null;      // phe đang bày quân; '' là đang bốc thăm, chưa cho biết ai đi trước
+/* THỨ TỰ ĐI: bốc thăm xong thì các ô người chơi trượt về đúng thứ tự, ai đi trước nằm trên cùng. Không mở bảng, không xoay */
+let XEPF = null;      // phe đang bày quân; bày xong hết mới xếp theo thứ tự đi
 const THUTUDI = () => XEPF === null || !S.tung ? S.order : FACS, LUOTAI = () => XEPF === null ? S.turn : XEPF;
-const TUNG = {hen: [], dong(){ TUNG.hen.forEach(clearTimeout); TUNG.hen = []; const o = document.getElementById('tung'); if (o) o.innerHTML = ''; }, bao(L){ if (GIO.tua || (REPLAY && !NET.on)) return void (XEPF = null); XEPF = ''; vq(() => TUNG.mo(L), 3500, 0); },
-  mo(L){ if (GIO.tua || hetVan()) return void (XEPF = null); TUNG.dong(); const o = lopTren('tung'), n = L.length, h = (ms, fn) => TUNG.hen.push(setTimeout(fn, ms)); o.innerHTML = `<div class="k"><b>Ai đi trước?</b><div class="h" style="--n:${n}">${L.map(f => `<span style="--c:${MAU[f]}"><img src="${avF(f)}" alt=""><i></i></span>`).join('')}</div></div>`;
-    const A = [...o.querySelectorAll('.h span')], xong = () => { A.forEach((s, i) => { s.style.transform = ''; s.lastChild.textContent = i + 1; s.classList.add('co'); if (!i) s.classList.add('dau'); }); sfx('dice'); XEPF = null; refresh(); h(260, () => sfx('turn')); }; if (giamDong) return xong(), void h(3300, TUNG.dong);
-    const b = A.length > 1 ? A[1].offsetLeft - A[0].offsetLeft : 0; let cho = L.map((_, i) => i); sfx('shake'); h(650, () => sfx('shake'));
-    for (let k = 0; k < 9; k++) h(60 + 165 * k, () => { cho = cho.map(x => (x + 1 + (n > 2 ? k % 2 : 0)) % n); if (k === 8) cho = cho.map((_, i) => i); A.forEach((s, i) => { s.style.transform = `translate(${(cho[i] - i) * b}px,${cho[i] % 2 === k % 2 ? -7 : 5}px)`; }); });
-    h(1640, xong); h(3180, () => o.firstChild && o.firstChild.classList.add('tat')); h(3480, TUNG.dong); }};
+const TUNG = {bao(){ const O = S.order.map(f => document.getElementById('chip_' + f)).filter(Boolean), cu = O.map(e => e.getBoundingClientRect()); XEPF = null; refresh(); if (GIO.tua || giamDong || (REPLAY && !NET.on)) return; vq(() => {}, 750, 0); sfx('deal');
+  O.forEach((e, i) => { const r = e.getBoundingClientRect(), x = cu[i].left - r.left, y = cu[i].top - r.top; if ((x || y) && cu[i].width && r.width && e.animate) e.animate([{transform: `translate(${x}px,${y}px)`}, {transform: 'none'}], {duration: 620, easing: 'cubic-bezier(.3,.1,.2,1)'}); }); }};
 const MAUU = {fox: 0xe0553a, rabbit: 0xf2c417, mouse: 0xee7d1d, bird: 0x2fb39a}, LOAI4 = ['fox', 'rabbit', 'mouse', 'bird'];
 /* khung chung của hai bảng lớn: Chồng ủng hộ (Liên minh) và Nhiệm vụ (Lãng khách). Chỉ người cầm phe đó mở được; đang mở thì tự cập nhật */
 const bangTo = (id, phe, ve, bam) => { const B = {el: null, mo(){ if (viewF() !== phe) return; if (!B.el){ B.el = document.createElement('div'); B.el.id = id; B.el.className = 'bto p-' + phe; B.el.innerHTML = '<div class="kb"></div>'; document.body.append(B.el); B.el.addEventListener('click', e => { if (e.target === B.el || e.target.closest('.hx')) return B.dong(); bam && bam(e); }); } B.el.classList.add('on'); sfx('tap'); B.ve(); },
@@ -2925,6 +2917,7 @@ function bestAttack(f, min = 0.9){
   return best;
 }
 function stepToward(from, goalFn){
+  if (from < 0) return null;                              // Lãng khách còn trong rừng: không có đường nối nào để tính
   const d = bfsDist(from); let tgt = -1, td = 99;
   CL.forEach((_, j) => { if (j !== from && goalFn(j) && d[j] < td){ td = d[j]; tgt = j; } });
   if (tgt < 0) return null;
@@ -3058,10 +3051,19 @@ async function aiDay(f){
 async function aiEvening(f){
   if (f === 'wood'){ for (let g = 0; g < 8 && S.actions > 0 && !S.over; g++){ const a = pickWoodMil(); if (!a) break; await aiAct(a); } }
 }
+/* máy gặp lỗi giữa lượt thì vẫn phải hết lượt, không để cả bàn đứng chờ; lỗi vẫn báo ra để bài thử thấy */
 async function runAI(){
+  const s = S, f = S.turn, tr = S.round;
+  try { await luotMay(); } catch (e){
+    setTimeout(() => { throw e; }); if (S !== s || S.over || S.turn !== f || S.round !== tr) return;
+    await aiWait(); if (S !== s || S.over || S.turn !== f || S.round !== tr) return; if (S.phase !== 'evening') toEvening(); if (S.turn === f && S.phase === 'evening') finishEvening();
+  }
+}
+async function luotMay(){
   const f = S.turn, tr = S.round; S.busy = true; refresh();
   const alive = () => !S.over && S.turn === f && S.round === tr;
   await aiWait(); await sleep(600); if (!alive()) return;
+  if (f === 'vag' && S.vag.at < 0 && S.phase === 'morning'){ await aiWait(); if (!alive()) return; forestSlip(); await aiWait(); if (!alive()) return; if (S.vag.at < 0 && !S.vag.stay){ S.slip = 0; S.vag.stay = true; } }      // đang trong rừng: trượt ra khu cạnh rừng trước đã
   await aiTabs(f, 'morning'); if (!alive()) return;
   await aiMorning(f); if (!alive()) return;
   await aiWait(); await sleep(400); if (!alive()) return;
