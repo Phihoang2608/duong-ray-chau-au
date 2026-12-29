@@ -508,6 +508,18 @@
    "oval": true,
    "note": ""
   },
+  "van-dong-vien": {
+   "title": "Vận Động Viên Phép Thuật",
+   "frame": "table",
+   "players": [
+    2,
+    6
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "xi-dach": {
    "title": "Xì Dách",
    "frame": "table",
