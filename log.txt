@@ -1,0 +1,31 @@
+
+Running 13 tests using 2 workers
+
+KQ bird 0 thuong {"cat":{"suit":"bird"}} vong 7 cat {"cat":11,"bird":4,"wood":11,"vag":4} HET VAN doi loai: 0 loi [] 45s
+  ✓   1 e2e/mua-dong-tam.spec.mjs:26:181 › choi bird 3D van 1 thuong (56.5s)
+KQ cat 0 dong {"vag":{"suit":"mouse"}} vong 12 wood {"cat":8,"bird":20,"wood":41,"vag":11} HET VAN doi loai: 0 loi [] 49s
+  ✓   2 e2e/mua-dong-tam.spec.mjs:26:181 › choi cat 3D van 1 dong (1.1m)
+KQ bird 0 dong {"cat":{"suit":"mouse"}} vong 5 cat {"cat":10,"bird":4,"wood":6,"vag":4} HET VAN doi loai: 0 loi [] 20s
+  ✓   3 e2e/mua-dong-tam.spec.mjs:26:181 › choi bird 3D van 1 dong (35.7s)
+KQ wood 0 dong {"cat":{"suit":"bird"}} vong 11 cat {"cat":19,"bird":18,"wood":17,"vag":10} HET VAN doi loai: 0 loi [] 42s
+  ✓   4 e2e/mua-dong-tam.spec.mjs:26:181 › choi wood 3D van 1 dong (57.7s)
+KQ vag 0 dong {"bird":{"suit":"bird"}} vong 10 cat {"cat":30,"bird":12,"wood":12,"vag":7} HET VAN doi loai: 0 loi [] 48s
+  ✓   5 e2e/mua-dong-tam.spec.mjs:26:181 › choi vag 3D van 1 dong (1.1m)
+KQ cat 0 dong {"bird":{"suit":"fox"}} vong 17 wood {"cat":17,"bird":11,"wood":30,"vag":8} HET VAN doi loai: 0 loi [] 82s
+  ✓   6 e2e/mua-dong-tam.spec.mjs:26:181 › choi cat 3D van 2 dong (1.6m)
+KQ bird 0 dong {} vong 12 cat {"cat":31,"bird":0,"wood":25,"vag":9} HET VAN doi loai: 0 loi [] 86s
+  ✓   7 e2e/mua-dong-tam.spec.mjs:26:181 › choi bird 3D van 2 dong (1.7m)
+KQ wood 0 dong {} vong 8 cat {"cat":30,"bird":7,"wood":12,"vag":16} HET VAN doi loai: 0 loi [] 36s
+  ✓   8 e2e/mua-dong-tam.spec.mjs:26:181 › choi wood 3D van 2 dong (52.2s)
+KQ vag 0 dong {} vong 9 cat {"cat":30,"bird":19,"wood":2,"vag":9} HET VAN doi loai: 0 loi [] 36s
+  ✓   9 e2e/mua-dong-tam.spec.mjs:26:181 › choi vag 3D van 2 dong (59.3s)
+KQ cat 1 dong {} vong 12 bird {"cat":2,"bird":31,"wood":18,"vag":8} HET VAN doi loai: 0 loi [] 53s
+  ✓  10 e2e/mua-dong-tam.spec.mjs:26:181 › choi cat 2D van 3 dong (1.1m)
+KQ bird 1 dong {} vong 8 cat {"cat":31,"bird":1,"wood":8,"vag":10} HET VAN doi loai: 0 loi [] 42s
+  ✓  11 e2e/mua-dong-tam.spec.mjs:26:181 › choi bird 2D van 3 dong (55.7s)
+KQ wood 1 dong {} vong 8 cat {"cat":30,"bird":6,"wood":18,"vag":7} HET VAN doi loai: 0 loi [] 33s
+  ✓  12 e2e/mua-dong-tam.spec.mjs:26:181 › choi wood 2D van 3 dong (45.2s)
+KQ vag 1 dong {} vong 11 bird {"cat":27,"bird":31,"wood":4,"vag":8} HET VAN doi loai: 0 loi [] 27s
+  ✓  13 e2e/mua-dong-tam.spec.mjs:26:181 › choi vag 2D van 3 dong (39.2s)
+
+  13 passed (7.0m)
