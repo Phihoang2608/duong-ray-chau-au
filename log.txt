@@ -1,0 +1,14 @@
+
+Running 3 tests using 2 workers
+
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ cham cham-cu may-khong-hoi-sinh danh 0.00 | khoi tan 9.67 | nut xay 12.55 LOI []
+  ✓  1 e2e/l2-tam.spec.mjs:111:162 › cham may-khong-hoi-sinh (44.2s)
+KQ cham cham-cu may-hoi-sinh danh 0.00 | khoi tan 9.67 | nut xay 14.19 LOI []
+  ✓  2 e2e/l2-tam.spec.mjs:111:162 › cham may-hoi-sinh (46.1s)
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ cham cham-cu nguoi-hoi-sinh danh 0.00 | khoi tan 9.64 | hoi Meo 12.52 | bam 12.95 | nut xay 16.48 LOI []
+  ✓  3 e2e/l2-tam.spec.mjs:111:162 › cham nguoi-hoi-sinh (46.1s)
+
+  3 passed (1.7m)
