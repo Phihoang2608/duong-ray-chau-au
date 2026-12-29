@@ -1,0 +1,13 @@
+
+Running 4 tests using 3 workers
+
+KQ luot khac cat 2
+KQ luot khac cat 2
+  ✓  1 e2e/games-rung-tranh-ba-luot-khac.spec.mjs:4:1 › rung-tranh-ba – lượt của người khác thì không thấy, không bấm được nút của họ (40.1s)
+  ✓  2 e2e/games-rung-tranh-ba-luot-khac.spec.mjs:4:1 › rung-tranh-ba – lượt của người khác thì không thấy, không bấm được nút của họ (40.7s)
+KQ luot khac cat 2
+  ✓  3 e2e/games-rung-tranh-ba-luot-khac.spec.mjs:4:1 › rung-tranh-ba – lượt của người khác thì không thấy, không bấm được nút của họ (44.8s)
+KQ luot khac bird 2
+  ✓  4 e2e/games-rung-tranh-ba-luot-khac.spec.mjs:4:1 › rung-tranh-ba – lượt của người khác thì không thấy, không bấm được nút của họ (29.0s)
+
+  4 passed (1.2m)
