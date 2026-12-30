@@ -55,7 +55,7 @@ export function loadLogic(id, seed = 1) {
   sb.__rnd = rng(seed); vm.runInContext('Math.random=__rnd', sb); // ngẫu nhiên có hạt giống
   // các thư viện luật dùng chung mà game này thật sự nạp
   const page = read(`games/${id}/index.html`);
-  for (const c of ['core/cards.js', 'core/baiviet.js']) if (page.includes(c)) vm.runInContext(read(c), sb, { filename: c });
+  for (const c of ['core/cards.js', 'core/baiviet.js', 'core/nghi.js']) if (page.includes(c)) vm.runInContext(read(c), sb, { filename: c });
   vm.runInContext(fs.readFileSync(file, 'utf8') + `\n;globalThis.__L=${ns};`, sb, { filename: path.relative(ROOT, file) });
   return { L: sb.__L, meta: m, sandbox: sb };
 }
