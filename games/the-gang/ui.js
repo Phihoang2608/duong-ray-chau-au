@@ -25,8 +25,9 @@ const TGUI=(()=>{
     const l2 = held ? 'Giữ chip '+held : 'Chưa có chip';
     const l3 = res||S.phase==='guess' ? (S.hands[i]&&open?TG.name(S.hands[i],TG.boardAt(S,r)):'') : (!held?'Chưa chọn':rd?'✔ Đã chốt':'Đang cân nhắc…');
     const pl=Oval.plate({av:api.avatar(p.name,i), name:p.name, me:mine, bot:p.bot, l2, l3, turn:mine&&!rd&&!res, cls:rd&&!res?'rd':''});
-    const body=`<div class="tgcards">${cards}</div>${nm}${tags}${prev}<div class="tghist">${hist}</div>`;
-    return `<div class="ov-seat tgseat ${top?'top':'bot'} ${mine?'me':''} ${rd&&!res?'rd':''}" style="left:${P.x}%;top:${P.y}%;--sc:${p.color||'#888'}">${top?pl+body:body+pl}</div>`;
+    const body=`<div class="tgcards">${cards}</div><div class="tgi">${nm}${tags}${prev}<div class="tghist">${hist}</div></div>`;
+    const cho=Math.abs(P.x-50)<2?'sg':P.x<22?'sb sl':P.x>78?'sb sr':P.x<50?'sk kt':'sk kp', thap=P.y>70&&P.x<22||P.y>70&&P.x>78?'sx':'';   /* chỗ ngồi: giữa / hai bên / góc trên */
+    return `<div class="ov-seat tgseat ${cho} ${thap} ${top?'top':'bot'} ${mine?'me':''} ${rd&&!res?'rd':''}" style="left:${P.x}%;top:${P.y}%;--sc:${p.color||'#888'}">${top?pl+body:body+pl}</div>`;
   }
 
   /* các lá đang có hiệu lực */
