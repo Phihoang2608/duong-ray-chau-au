@@ -1,0 +1,30 @@
+name: tam do khung
+on: { push: { branches: ['tam-do-khung'] } }
+permissions: { contents: write }
+jobs:
+  thu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ban: [da284488, b24353f5] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git checkout ${{ matrix.ban }} -- games core sw.js index.html tests/co-ty-phu-trao-doi.spec.js tests/overlay-blocking.spec.js tests/lib
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          npm ci --no-audit --no-fund; for i in 1 2 3; do timeout 200 npx playwright install --with-deps chromium && break; sudo pkill apt-get || true; done
+        working-directory: tests
+      - run: |
+          mkdir -p /tmp/ra; node lib/chuan-bi.js
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test do-khung.spec.js --project=android --workers=1 --reporter=list" > /tmp/ra/khung.txt 2>&1 || true
+          grep DOKHUNG /tmp/ra/khung.txt || tail -30 /tmp/ra/khung.txt
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test co-ty-phu-trao-doi.spec.js -g 'bản cũ' --project=android --workers=1 --repeat-each=10 --reporter=list" > /tmp/ra/ban-cu.txt 2>&1 || true
+          grep -E "passed|failed|flaky" /tmp/ra/ban-cu.txt
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test overlay-blocking.spec.js -g 'game co-ty-phu' --project=android --workers=2 --repeat-each=10 --reporter=list" > /tmp/ra/overlay.txt 2>&1 || true
+          grep -E "passed|failed|flaky" /tmp/ra/overlay.txt; mkdir -p /tmp/ra/hong; for f in $(find ket-qua -name 'test-failed*.png' | head -8); do cp $f /tmp/ra/hong/$(basename $(dirname $f)).png; done; true
+        working-directory: tests
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "ket qua ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/dk-${{ matrix.ban }}

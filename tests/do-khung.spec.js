@@ -1,0 +1,14 @@
+/* TẠM: đo khung hình Cờ Tỷ Phú lúc đến lượt mình (nút Trao đổi đang sáng), CPU chậm 4 và 6 lần, 3D bật như người chơi thật. */
+const C = require('./lib/chung'), fs = require('fs'), path = require('path'); const { test, expect, ngu } = C;
+test.use({ serviceWorkers: 'block' });
+for (const cham of [1, 4, 6]) test(`đo khung CPU x${cham}`, async ({ page }, info) => {
+  test.setTimeout(240_000); await page.addInitScript(() => { try { localStorage.setItem('pbg-skip', '1'); } catch (e) {} });
+  await page.route('**/co-ty-phu/ui.js*', r => { const s = fs.readFileSync(path.join(C.GOC, 'games', 'co-ty-phu', 'ui.js'), 'utf8'), k = 'return {render,tickView(){}};'; r.fulfill({ contentType: 'application/javascript', body: s.replace(k, 'window.__tp={get S(){return curS},get ME(){return curME},get disp(){return disp},rr,place(){placeAll();}}; ' + k) }); });
+  await page.goto('/games/co-ty-phu/'); await page.waitForFunction(() => typeof TP !== 'undefined' && document.querySelector('#br-go,#tp'), null, { timeout: 60000 }); await page.evaluate(() => { ['pbg-gate', 'pbg-login'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.body.classList.remove('pbg-locked'); });
+  if (await page.locator('#br-go').count()) await page.locator('#br-go').click(); await page.waitForFunction(() => window.__tp && __tp.S && __tp.S.phase === 'play' && !document.getElementById('dice-ov'), null, { timeout: 60000 });
+  await page.evaluate(() => { const S = __tp.S, ai = __tp.ME; window.__tpBusy = () => true; Object.assign(S, { pk: S.pk.map(() => 1), pkUntil: 0, diceUntil: 0, card: null, auction: null, trade: null, debt: null, turn: ai, step: 'end', rolled: 1, turnAt: Date.now() + 9e5 }); S.pos.forEach((x, k) => { __tp.disp[k] = x; }); __tp.rr(); }); await ngu(4000);
+  const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cham }); await ngu(1500);
+  const r = await page.evaluate(() => new Promise(res => { const t0 = performance.now(); let n = 0, last = t0, max = 0; const lt = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => lt.push(e.duration))).observe({ entryTypes: ['longtask'] }); } catch (e) {} const f = t => { n++; max = Math.max(max, t - last); last = t; if (t - t0 < 4000) requestAnimationFrame(f); else res({ fps: +(n / ((t - t0) / 1000)).toFixed(1), maxGap: Math.round(max), longTasks: lt.length, longMs: Math.round(lt.reduce((a, b) => a + b, 0)), hot: !!document.querySelector('#bar [data-a="trade"].hot') }); }; requestAnimationFrame(f); }));
+  const t1 = Date.now(); await page.locator('#tb-more,#tb-menubtn').first().click({ timeout: 20000 }).catch(e => {}); const bam = Date.now() - t1;
+  const tr = []; for (let i = 0; i < 5; i++) { const a = Date.now(); await page.evaluate(() => 1); tr.push(Date.now() - a); }
+  console.log('DOKHUNG ' + JSON.stringify({ cpu: cham, ...r, bamMenuMs: bam, evalMs: tr })); });
