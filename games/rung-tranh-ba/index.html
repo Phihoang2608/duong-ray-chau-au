@@ -318,6 +318,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-aspect-ratio:3/2){#uhto.on{--o:calc(65px * var(--k))}}
 @media(max-height:480px){#uhto.on{--o:63px}#uhto .uhCards{max-height:calc(var(--cao) - 24px);padding:0 4px 4px;gap:2px}#uhto .uhCard img.art{height:calc(var(--cao) - 69px)}}
 @media(max-width:700px){#uhto.on{--o:51px}#uhto .uhCard{font-size:9px}}
+#dock .vb[title="Huy động"]{margin-right:24px}
 </style>
 </head>
 <body>
@@ -4670,7 +4671,7 @@ function sideAct(a){
   else if (a === 'quest') doQuest(); else if (a === 'explore') doExplore(); else if (a === 'forest') slipForest(); else if (a === 'slip') truot(); else if (a === 'repair') doRepair();
   else if (a === 'extra') pickCard('cat', 'Chọn 1 lá CHIM để bỏ (+1 hành động)', chimBo, i => { pickDone(); doExtra(i); }, () => pickDone());
   else if (a === 'overwork') pickCard('cat', 'Chọn lá cùng loài với khu vực có xưởng cưa', (c, i) => overworkCards().some(x => x.i === i), i => { pickDone(); doOverwork(i); }, () => pickDone());
-  else if (a === 'mobilize') pickCard('wood', 'Chọn lá thêm vào chồng Ủng hộ', () => true, i => { pickDone(); doMobilize(i); }, () => pickDone());
+  else if (a === 'mobilize') pickCard('wood', luat3() && uhDay() ? 'Đã đủ 5 lá. Lá bạn chọn sẽ bị bỏ.' : 'Chọn lá thêm vào chồng Ủng hộ', () => true, i => { pickDone(); doMobilize(i); }, () => pickDone());
   else if (a === 'train') pickCard('wood', 'Chọn lá cùng loài với căn cứ đã xây', (c, i) => trainCards().some(x => x.i === i), i => { pickDone(); doTrain(i); }, () => pickDone());
   else if (a === 'dominance'){ const opts = S.hand[f].map((c, i) => [c, i]).filter(x => ckind(x[0]) === 'dom').map(x => oLa(x[0], () => doDominance(f, x[1]), `Thống trị ${SUITVN[x[0]]}: ${domProg(f, csuit(x[0]))}`)); opts.push(['Hủy', () => {}]); ask(`${hN('dominance')} Bỏ hết <b>${S.vp[f]} điểm</b>, thắng theo lá này?<br><small>Không đổi lại được</small>`, opts, f); }
   else if (a === 'adddecree') pickCard('bird', 'Chọn lá bài thêm vào Sắc Lệnh', (c, i) => canAddDecree(i), i => { const c = S.hand.bird[i]; pickDone(); ask(`${hN('adddecree')} Thêm lá ${sI(csuit(c))} <b>${SUITVN[csuit(c)]}</b> vào cột nào?`, COLS.map(col => oCot(col, () => doAddDecree(i, col), csuit(c)))); }, () => pickDone());
