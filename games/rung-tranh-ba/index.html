@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=73">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=74">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -1497,7 +1497,8 @@ const luoiSL = (n, nho) => { const [c, h] = nho && n <= 4 ? [4, 1] : n <= 10 ? [
 const laSL = (su, viz, lop = '') => `<i class="lsl s-${su}${viz ? ' tt' : ''}${lop}">${sI(su)}</i>`, MOISL = new WeakMap(), laMoiSL = cd => S.turn === 'bird' && MOISL.get(cd) === S.gid + '.' + S.round;
 /* chọn cột: thấy đủ các lá đã đặt từ trước, lá đang cầm hiện mờ ở chỗ sẽ nằm */
 const oCot = (c, fn, su) => { const L = S.decree[c], kho = decreeCanDo(c, su) ? '' : viSaoVuong(c, su); return [`<span class="dt">${HI(DKL[c])}<b>${COLB[c]}</b><small>${L.length || ''}</small></span>${kho ? '<span class="kho">Giờ chưa có chỗ làm</span>' : ''}<span class="ds" ${luoiSL(L.length + 1)}>${L.map(cd => `<span>${laSL(cd.suit, cd.viz, laMoiSL(cd) ? ' moi' : '')}</span>`).join('')}<span>${laSL(su, 0, ' cho')}</span></span>`, fn, {k: 'slc', t: kho ? `${COLB[c]}: ${kho}` : `${COLB[c]}: đang có ${L.length} lá`}]; };
-const oTL = (li, fn, chon) => [`<img class="avc" src="${AVTL[li]}" alt=""><span>${LEADERS[li].n}</span>${LEADERS[li].v.map(c => HI(DKL[c])).join('')}`, fn, {k: chon ? 'tl chon' : 'tl', t: `${LEADERS[li].n}: ${LEADERS[li].v.map(c => COLN[c]).join(' + ')}`}];
+/* Thủ lĩnh bày thành lá bài: tranh của lá bài gốc, hai cột có Tể tướng, chức năng ở dưới */
+const oTL = (li, fn, chon) => { const L = LEADERS[li]; return [`<span class="labai s-bird ltl"><span class="lh">${sI('bird')}<b>${L.n}</b></span><span class="lt"><img decoding="sync" src="img/tranh-tl-${li}.webp" alt=""><span class="vt">${L.v.map(c => `<i>${HI(DKL[c])}${COLN[c]}</i>`).join('')}</span></span><span class="lc${L.t.length > 60 ? ' dai' : ''}">${L.t}</span></span>`, fn, {k: chon ? 'tl chon' : 'tl', t: `${L.n}: ${L.t}`}]; };
 const diemI = n => `<b class="dm">+${n}</b><small>điểm</small>`, LAUP = '<i class="lup"></i>';
 function ask(msg, opts, f, lui){                       // lui: câu hỏi mở lại được khi hoàn tác, xem MOHOI
   const box = document.getElementById('askBox');
@@ -1784,7 +1785,7 @@ function chonRungDau(first, da){
   ask(`${hN('forest')} Bắt đầu ở khu rừng nào?`, FORESTS.map((_, i) => ['', () => { S.vag.fo = i; vVagTo(-1); log('Lãng khách chọn khu rừng bắt đầu.'); if (luat7()) chonRungDau(first, 1); else startTurn(first); }, {rung: i, t: 'Khu rừng'}]).concat(da ? [['Xong', () => { LUI.L = []; startTurn(first); }]] : []), 'vag', {k: 'rung', first, da: da ? 1 : 0});
 }
 const chonTLDau = (first, da) => ask('Chọn Thủ lĩnh', LEADERS.map((L, li) => oTL(li, () => {
-  S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); if (first) chonTLDau(first, 1); }, da && S.leader === li)).concat(da ? [['Xong', () => { LUI.L = []; startTurn(first); }]] : []), 'bird', first ? {k: 'tl', first, da: da ? 1 : 0} : {k: 'tl'});
+  S.leader = li; COLS.forEach(c => { S.decree[c] = S.decree[c].filter(cd => !cd.viz); }); L.v.forEach(c => S.decree[c].push({suit: 'bird', viz: true, done: false})); log(`Đội Chim chọn Thủ lĩnh "${L.n}", Tể tướng ở ${L.v.map(c => COLN[c]).join(' & ')}.`); if (first) chonTLDau(first, 1); }, da && S.leader === li)).concat(da ? [['Xong', () => { LUI.L = []; startTurn(first); }, {k: 'xongtl'}]] : []), 'bird', first ? {k: 'tl', first, da: da ? 1 : 0} : {k: 'tl'});
 /* BÀY QUÂN rồi BỐC THĂM: Mèo đặt công trình, Chim chọn Thủ lĩnh, Liên minh nhận lá ủng hộ, Lãng khách chọn khu rừng; ai cũng xong thì mới bốc thăm thứ tự đi của cả ván. Các máy trong phòng dùng chung hạt ngẫu nhiên nên ra cùng một thứ tự */
 function xepQuan(){
   const co = f => S.order.includes(f), hoi = f => co(f) && !S.ai[f], toi = f => { const s = S; vq(() => { if (s !== S) return; XEPF = f; refresh(); }, 450, 0); }; S.phase = 'morning'; S.pick = null; setPhase('morning', S.turn, false);
