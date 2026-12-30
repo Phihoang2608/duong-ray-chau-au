@@ -758,3 +758,5 @@ body:has(.ov.on) #tpview{visibility:hidden}
 .tp[data-m="pt"] .chip.trpc b,.tp[data-m="ls"] .chip.trpc b{font-size:13px}.tp[data-m="pt"] .chip.trpc small,.tp[data-m="ls"] .chip.trpc small{font-size:10.5px}
 .tp[data-m="pt"] .chips.trp .trav,.tp[data-m="ls"] .chips.trp .trav{width:28px;height:28px}
 .tp[data-m="ls"] .ov .sh.trs .trh{font-size:17px;margin-bottom:0}.tp[data-m="ls"] .ov .sh.trs .trl0{margin:0 0 4px}
+/* màn rất thấp (điện thoại xoay ngang): nút Gửi đề nghị nằm cuối bảng, không dính đè lên ô đất */
+@media (max-height:420px){.tp .ov .sh.trs .row.c:last-child{position:static;margin-top:6px;padding:6px 0 4px}}
