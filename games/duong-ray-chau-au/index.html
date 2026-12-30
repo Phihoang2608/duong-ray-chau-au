@@ -3191,6 +3191,7 @@ function renderSide(){
   $('#status').innerHTML=st;
   $('#status').classList.toggle('myturn', isMyTurn());
   // tay bài
+  if (!me) ['#mnTkN','#mnHandN'].forEach(k=>{ const b=$(k); if(b) b.textContent='0'; }); /* đang xem: không để sót số bài của ván trước */
   if (me){
     const gain=[]; if (UIS.prevHand) CARDS.forEach(c=>{ for(let k=UIS.prevHand[c];k<me.hand[c];k++) gain.push(c); }); UIS.gain=gain;
     const ORD=['loco',...CARDS.filter(c=>c!=='loco')];
