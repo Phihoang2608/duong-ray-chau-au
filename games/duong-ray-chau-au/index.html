@@ -3655,7 +3655,7 @@ function xrGet(){ const solo=NET.mode==='local'&&XR.solo&&!XR.v&&!!G&&G.phase!==
     S:()=>{ const v=G.ver, s=snapshot(6); G.ver=v; return s; }}; }
 function xrBao(t){ let b=document.getElementById('xr-bao'); if(!t){ if(b) b.remove(); return; } if(!b){ b=document.createElement('div'); b.id='xr-bao'; b.setAttribute('role','status'); b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9500;max-width:92vw;padding:9px 16px;border-radius:14px;background:#2A3B63;color:#fff;font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;pointer-events:none'; document.body.appendChild(b); } if(b.textContent!==t) b.textContent=t; }
 const xrVe=()=>{ location.href='../../index.html'; };
-function xrDung(){ if(!XR.v) return; XR.v.stop(); XR.v=null; NET.mode='local'; NET.inGame=false; xrBao(''); document.body.classList.remove('xem','xem-may'); }
+function xrDung(){ if(!XR.v) return; XR.v.stop(); XR.v=null; NET.mode='local'; NET.inGame=false; sitBar(); xrBao(''); document.body.classList.remove('xem','xem-may'); }
 function xrHet(td,tx,lai){ const c=XR.code; xrDung(); showLobbyView(`<h2>${td}</h2><p style="text-align:center">${tx}</p>`,[{label:'Về trang chủ',cls:'primary',onClick:xrVe},{label:lai?'Thử lại':'Chơi game này',onClick:()=>lai?xrXem(c):(hideLobby(),botRoomRail())}]); }
 function xrXem(code){ leaveRoom(); XR.solo=false; XR.code=code; NET.mode='client'; NET.inGame=false; ME=-1; clearTimeout(UIS.botT); showLobbyView('<h2>Đang vào xem ván…</h2><div class="spinner"></div>',[{label:'Về trang chủ',onClick:xrVe}]);
   document.body.classList.add('xem'); let v=null, dau=true; v=XR.v=PBGxem.xem({prefix:MAP_ID==='na'?'na':'dr',code,name:myName()},m=>{ if(XR.v!==v) return;
@@ -3663,13 +3663,13 @@ function xrXem(code){ leaveRoom(); XR.solo=false; XR.code=code; NET.mode='client
     if(m.end) return xrHet('Ván đã kết thúc','Người chơi đã rời ván hoặc tắt cho xem.',false);
     xrBao(''); document.body.classList.toggle('xem-may',m.solo);
     if(m.lb||!m.s){ NET.inGame=false; dau=true; showLobbyView(`<h2>Đang chờ ván mới</h2><p style="text-align:center">Chủ phòng <b>${esc(m.host||'')}</b> chưa bắt đầu. Ván bắt đầu là bạn thấy ngay ở đây.</p><div class="spinner"></div>`,[{label:'Về trang chủ',onClick:xrVe}]); return; }
-    try{ restore(m.s); }catch(e){ console.error(e); return; } NET.inGame=true; ME=-1; if(dau||G.fxN<UIS.lastFx){ dau=false; hideLobby(); resetUI(); UIS.lastFx=Math.max(0,G.fxN-1); } render();
+    try{ restore(m.s); }catch(e){ console.error(e); return; } NET.inGame=true; ME=-1; XR.may=!!m.solo; if(dau||G.fxN<UIS.lastFx){ dau=false; hideLobby(); resetUI(); UIS.lastFx=Math.max(0,G.fxN-1); } render(); sitBar();
     try{ PBG.onState({id:GAME_ID,title:GAME_TITLE+' · đang xem',code:null,link:null,mode:'watcher',S:null,ME:-1}); }catch(e){} }); }
 if(window.PBGxem) setTimeout(()=>PBGxem.host(xrGet,{onView:(n,ten)=>{ if(ten) toast(ten+' đang xem ván của bạn'); }}),0);
 window.addEventListener('pbg-xem',()=>{ NET.annKey=null; announceRoom(); });
 
 /* ===================== ONLINE ===================== */
-const NET = { first:{}, savedG:null, mode:'local', room:null, code:null, name:'', myPeer:null, seq:0, lastAct:{}, peers:[], seen:{}, lastV:null, inGame:false, lobby:false, startAt:0,
+const NET = { rk:0 /* mã ván mới: đổi mỗi lần cả phòng về phòng chờ sau một ván */, rdy:0 /* mã ván mới mình đã bấm Sẵn sàng */, sit:null, ngoi:0, warn:0, vang:'', first:{}, savedG:null, mode:'local', room:null, code:null, name:'', myPeer:null, seq:0, lastAct:{}, peers:[], seen:{}, lastV:null, inGame:false, lobby:false, startAt:0,
   isPresent(peer){ return !!peer && this.peers.some(p=>p.peer===peer); },
   fresh(peer){ const p=peer && this.peers.find(q=>q.peer===peer); return !!p && (p.sameTab || Date.now()-p.updatedAt < 25000); },
   absentFor(peer){ if (this.fresh(peer)) return 0; return Date.now() - Math.max(this.seen[peer]||0, this.startAt); } };
@@ -3714,7 +3714,7 @@ async function createRoom(fixedCode){
   const code=(typeof fixedCode==='string'&&fixedCode)||genCode(); let r;
   try { r=await api.join('dr-'+code.toLowerCase(), {host:true}); } catch(e){ return roomUnavailable(e); }
   const resume=typeof fixedCode==='string' && !!NET.savedG;
-  Object.assign(NET,{mode:'host', room:r, code, name, lastAct:resume?NET.lastAct:{}, peers:[], seen:{}, lobby:true, inGame:false}); chatReset();
+  Object.assign(NET,{mode:'host', rk:0, rdy:0, sit:null, room:r, code, name, lastAct:resume?NET.lastAct:{}, peers:[], seen:{}, lobby:true, inGame:false}); chatReset();
   r.onPeers(ch=>{ if (NET.room!==r) return; NET.peers=ch.peers; const me=ch.peers.find(p=>p.sameTab); if(me) NET.myPeer=me.peer; NET.mode==='host'?hostOnPeers():clientOnPeers(); }, onRoomError);
   saveLastRoom(code,'host'); refreshResume();
   if (typeof fixedCode==='string' && NET.savedG){ // chủ phòng quay lại: khôi phục ván đang chơi
@@ -3731,7 +3731,7 @@ async function joinRoom(code){
   const name=myName(); showLobbyView('<h2>Đang vào phòng '+esc(code)+'…</h2><div class="spinner"></div>',[]);
   const api=await getRoomApi(); if(!api) return roomUnavailable();
   let r; try { r=await api.join('dr-'+code.toLowerCase(), {host:false}); } catch(e){ return roomUnavailable(e, code); }
-  Object.assign(NET,{mode:'client', room:r, code, name, seq:0, peers:[], lastV:null, inGame:false, lobby:true}); chatReset();
+  Object.assign(NET,{mode:'client', rk:0, rdy:0, sit:null, vang:'', room:r, code, name, seq:0, peers:[], lastV:null, inGame:false, lobby:true}); chatReset();
   r.onPeers(ch=>{ if (NET.room!==r) return; NET.peers=ch.peers; const me=ch.peers.find(p=>p.sameTab); if(me) NET.myPeer=me.peer; NET.mode==='host'?hostOnPeers():clientOnPeers(); }, onRoomError);
   r.presence(Object.assign({role:'guest', name, pid:MY_PID, act:null},ACC())).catch(()=>{}); saveLastRoom(code,'guest'); refreshResume();
   showLobby();
@@ -3747,7 +3747,7 @@ function announceRoom(){
   const w=!!(window.PBGxem&&PBGxem.duoc(GAME_ID)); const key = [NET.lobby, names.join(','), NET.name, w].join('|'); if (key===NET.annKey) return; NET.annKey=key;
   NET.room.announce({g:GAME_ID, t:GAME_TITLE, code:NET.code, host:NET.name, n, max:5, open:!!NET.lobby, names, ...(w?{w:1}:{})});
 }
-function leaveRoom(){ xrDung(); NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', room:null, code:null, inGame:false, lobby:false, peers:[]}); document.body.classList.remove('online'); try{ window.PBG&&PBG.onState&&PBG.onState({id:GAME_ID,title:GAME_TITLE,code:null,mode:'local',S:null,ME:-1}); }catch(e){} }
+function leaveRoom(){ xrDung(); NET.annKey=null; if (NET.mode==='host' && NET.inGame && G && G.phase!=='end') NET.savedG=G; try{ NET.room && NET.room.leave(); }catch(e){} Object.assign(NET,{mode:'local', rk:0, rdy:0, sit:null, room:null, code:null, inGame:false, lobby:false, peers:[]}); sitBar(); document.body.classList.remove('online'); try{ window.PBG&&PBG.onState&&PBG.onState({id:GAME_ID,title:GAME_TITLE,code:null,mode:'local',S:null,ME:-1}); }catch(e){} }
 function hostPeer(){ return NET.peers.find(p=>!p.sameTab && p.presence && p.presence.role==='host'); }
 function guestsHere(){ return NET.peers.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && !KICKED.has(String(p.presence.pid||''))); }
 function broadcast(){
@@ -3773,6 +3773,7 @@ function hostOnPeers(){
     if (s2>=0){ const pl=G.players[s2]; pl.peer=pe.peer; if (typeof pr.pid==='string') pl.pid=pr.pid.slice(0,20);
       NET.lastAct[pe.peer]=pr.act&&pr.act.n||0; log(`${pl.name} đã vào lại phòng.`,'sys'); pushFx({k:'back', p:s2}); changed=true; }
   });
+  if (sitChk()) changed=true;
   guestsHere().forEach(pe=>{
     const a=pe.presence.act; if(!a || typeof a.n!=='number' || a.n<=(NET.lastAct[pe.peer]||0)) return;
     NET.lastAct[pe.peer]=a.n; const seat=G.players.findIndex(p=>p.peer===pe.peer); if(seat<0) return;
@@ -3780,16 +3781,61 @@ function hostOnPeers(){
   });
   if (changed) afterChange(); else { renderPlayers(); scheduleBots(); }
 }
+/* THẾ CHỖ MÁY: giống các game khác (core/table.js). Người đang xem bấm Thế chỗ rồi chọn ghế máy, chủ phòng xếp vào: nhận luôn bài, vé và điểm của ghế đó. */
+function sitChk(){ if (NET.mode!=='host' || NET.lobby || !G || !(G.phase==='pick'||G.phase==='play')) return false; let ch=false;
+  guestsHere().forEach(pe=>{ const pr=pe.presence||{}, i=pr.sit; if (!Number.isInteger(i) || i<0 || i>=G.players.length || !NET.fresh(pe.peer)) return;
+    if (G.players.some(p=>p.peer===pe.peer || (!p.isBot && p.pid && p.pid===pr.pid))) return;
+    const pl=G.players[i]; if (!pl || !pl.isBot) return; const cu=pl.name, nm=cleanName(pr.name)||cu;
+    const moi={name:nm, isBot:false, lvl:null, peer:pe.peer, pid:typeof pr.pid==='string'?pr.pid.slice(0,20):null, uid:okU(pr.uid), av:undefined};
+    Object.assign(pl,moi);
+    /* người khác bấm Đi lại thì ván quay về bản lưu cũ: ghế này trong bản lưu cũng phải là người thật */
+    (G.hist||[]).forEach(h=>{ try{ const o=JSON.parse(h.st); Object.assign(o.players[i],moi); h.st=JSON.stringify(o); }catch(e){} });
+    if (G.ordDice && Array.isArray(G.ordDice.rows)) G.ordDice.rows.forEach(x=>{ if (x.p===i) x.name=nm; });
+    NET.lastAct[pe.peer]=pr.act&&pr.act.n||0; log(`${nm} ngồi vào thế chỗ ${cu}.`,'sys'); toast(`${nm} ngồi vào thế chỗ ${cu}`); ch=true; });
+  return ch; }
+const gheMay=()=>G&&Array.isArray(G.players)?G.players.map((p,i)=>({p,i})).filter(o=>o.p.isBot):[];
+function canSit(){ if (NET.mode!=='client' || !G || ME>=0 || !NET.inGame || !(G.phase==='pick'||G.phase==='play') || !gheMay().length) return false;
+  if (!XR.v) return !!hostPeer();
+  /* đang xem ván của chính mình ở máy khác: vào phòng là đẩy máy kia ra, nên không cho */
+  const u=ACC().uid; return !XR.may && !(u && G.players.some(p=>!p.isBot && p.uid===u)); }
+function sitOff(){ if (NET.sit===null) return; NET.sit=null; try{ NET.room && NET.room.presence({sit:null}); }catch(e){} }
+function sitBar(){ let b=document.getElementById('dr-sit');
+  if (NET.sit!==null){ if (NET.mode!=='client' || !NET.inGame || ME>=0) sitOff(); else if (G.players[NET.sit] && !G.players[NET.sit].isBot){ sitOff(); toast('Ghế đó vừa có người ngồi rồi, bạn chọn ghế khác nhé'); } }
+  if (!canSit()){ if (b) b.remove(); if (UIS.modalKey==='ngoi') hideModal(); return; }
+  if (!b){ const hd=document.querySelector('header'); if (!hd) return; b=document.createElement('button'); b.id='dr-sit'; b.type='button'; b.onclick=askSit; hd.insertBefore(b, document.getElementById('chatBtn')||null); }
+  const t=NET.sit===null?'Thế chỗ':'Đang chờ ghế'; if (b.textContent!==t){ b.textContent=t; b.classList.toggle('cho',NET.sit!==null); b.title=NET.sit===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
+/* vừa vào tới bàn sau khi bấm Thế chỗ lúc đang xem: mở bảng chọn ghế một lần */
+function ngoiMo(){ if (!NET.ngoi || XR.v || NET.mode!=='client' || !NET.inGame) return; const cu=Date.now()-NET.ngoi>90000; NET.ngoi=0; if (cu || ME>=0) return; if (canSit()) askSit(); else toast('Bàn không còn ghế máy để thế chỗ, bạn đang xem ván này'); }
+function askSit(){ SFX.init();
+  if (XR.v){ if (!canSit()) return; const c=XR.code; let ten=''; try{ ten=localStorage.getItem('bg-name')||''; }catch(e){} NET.ngoi=Date.now(); if (ten || ACC().uid){ xrDung(); joinRoom(c); } else { xrDung(); askJoin(c); } return; }
+  if (NET.sit!==null){ sitOff(); sitBar(); toast('Đã thôi chờ ghế'); return; }
+  if (!canSit()){ toast('Không còn ghế máy nào để ngồi'); sitBar(); return; }
+  showModal('Ngồi thế chỗ máy', `<p>Bạn nhận luôn bài, vé và điểm của ghế đó.</p><div class="seatpick">${gheMay().map(o=>`<button type="button" data-sit="${o.i}" style="--pc:${o.p.color}">${chipLoco(o.p.color)}<b>${esc(o.p.name)}</b> <small>${o.p.score} điểm · còn ${o.p.trains} toa</small></button>`).join('')}</div>`, [{label:'Huỷ', onClick:()=>hideModal()}], {center:true, key:'ngoi'});
+  $$('.seatpick [data-sit]').forEach(b=>b.onclick=()=>{ hideModal(); doSit(+b.dataset.sit); }); }
+function doSit(i){ if (!NET.room || !canSit()){ toast('Ván đã thay đổi, chưa ngồi được'); return; }
+  if (!G.players[i] || !G.players[i].isBot){ toast('Ghế đó vừa có người ngồi rồi'); return; }
+  NET.sit=i; NET.room.presence({sit:i, act:null}).catch(()=>{}); sitBar();
+  setTimeout(()=>{ if (NET.sit===i && ME<0 && canSit()) toast('Chưa ngồi được, chủ phòng có thể đang mất kết nối'); },6000); }
+/* SẴN SÀNG: hết ván cả phòng về phòng chờ, ai muốn chơi tiếp thì bấm. Không ai bị kéo vào ván mới. */
+const hostRK=()=>{ const h=hostPeer(); return h?+(h.presence.rkv||0):0; };
+const imReady=()=>!!NET.rdy && NET.rdy===hostRK();
+const gReady=g=>+((g.presence&&g.presence.rdy)||0)===NET.rk;
+function setReady(){ const k=hostRK(); if (!k || !NET.room) return; NET.rdy=k; NET.room.presence({rdy:k}).catch(()=>{}); showLobby(); }
+
 function hostStart(withBots){
-  const guests=guestsHere().slice(0,4);
+  let guests=guestsHere();
+  if (NET.rk){ const no=guests.filter(g=>!gReady(g)).length, t=Date.now();
+    if (no && !(NET.warn && t-NET.warn<8000)){ NET.warn=t; toast('Còn '+no+' người chưa bấm Sẵn sàng. Bấm lần nữa để bắt đầu không có họ, họ vẫn ở phòng xem ván.'); return; }
+    NET.warn=0; guests=guests.filter(gReady); }
+  guests=guests.slice(0,4);
   const seats=[{name:NET.name, peer:NET.myPeer, pid:MY_PID, uid:ACC().uid}, ...guests.map(g=>({name:cleanName(g.presence.name), uid:okU(g.presence.uid), peer:g.peer, pid:typeof g.presence.pid==='string'?g.presence.pid.slice(0,20):null}))];
   LBOTS.slice(0,Math.max(0,5-seats.length)).forEach((lv,i)=>seats.push({name:BOT_NAMES[i],bot:true,lvl:lv}));
   
   if (seats.length<2){ toast('Cần ít nhất 2 người chơi — bấm Thêm máy hoặc chờ bạn bè vào phòng.'); return; }
   guests.forEach(g=>NET.lastAct[g.peer]=g.presence.act&&g.presence.act.n||0);
-  NET.lobby=false; NET.inGame=true; NET.startAt=Date.now(); announceRoom(); resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
+  NET.rk=0; NET.lobby=false; NET.inGame=true; NET.startAt=Date.now(); announceRoom(); resetUI(); newGame(seats); ME=0; hideLobby(); UIS.lastFx=0; afterChange();
 }
-function hostBackToLobby(){ NET.lobby=true; NET.annKey=null; setTimeout(announceRoom,50); NET.inGame=false; clearTimeout(UIS.botT); hostPres(); showLobby(); }
+function hostBackToLobby(){ NET.rk=Date.now(); NET.warn=0; NET.lobby=true; NET.annKey=null; setTimeout(announceRoom,50); NET.inGame=false; clearTimeout(UIS.botT); hostPres(); showLobby(); }
 function clientOnPeers(){
   chatIngest(); if (railKickChk()) return;
   const h=hostPeer();
@@ -3800,15 +3846,15 @@ function clientOnPeers(){
       NET.lastV=st.v; const first=!NET.inGame; restore(st); NET.inGame=true;
       ME=G.players.findIndex(p=>p.peer===NET.myPeer);
       if (first || G.fxN<UIS.lastFx){ hideLobby(); resetUI(); UIS.lastFx=Math.max(0,G.fxN-1); }
-      UIS.waiting=false; clearTimeout(UIS.waitT); render(); maybeAskSeat();
+      UIS.waiting=false; clearTimeout(UIS.waitT); render(); maybeAskSeat(); sitBar(); ngoiMo();
     } else renderPlayersSafe();
-  } else { NET.inGame=false; showLobby(); }
+  } else { NET.inGame=false; ME=-1; NET.ngoi=0; NET.vang=''; sitBar(); if (UIS.modalKey==='seat') hideModal(); showLobby(); }
 }
 function maybeAskSeat(){
   if (NET.mode!=='client' || ME>=0 || !G || G.phase==='end'){ if (ME>=0 && UIS.modalKey==='seat') hideModal(); return; }
   if (UIS.modalKey==='seat') return;
-  const seats=G.players.map((p,i)=>({p,i})).filter(o=>!o.p.isBot && o.i!==0);
-  if (!seats.length) return;
+  const seats=G.players.map((p,i)=>({p,i})).filter(o=>!o.p.isBot && o.i!==0 && !NET.fresh(o.p.peer)), ma=seats.map(o=>o.i).join();
+  if (ma===NET.vang) return; NET.vang=ma; if (!seats.length || NET.ngoi || NET.sit!==null || UIS.modalKey==='ngoi') return;
   showModal('Bạn là người chơi nào?', `<p>Ván đang chơi dở. Chọn đúng ghế của bạn để vào chơi tiếp:</p><div class="seatpick">${seats.map(o=>`<button data-s="${o.i}" style="--pc:${o.p.color}">${chipLoco(o.p.color)}<b>${esc(o.p.name)}</b> <small>${o.p.score} điểm · ${NET.isPresent(o.p.peer)?'<span class=on>đang online</span>':'<span class=off>đang vắng</span>'}</small></button>`).join('')}</div><p class="hint">Hoặc cứ để đó để xem mọi người chơi.</p>`,
     [{label:'Chỉ xem thôi', onClick:()=>{ hideModal(); UIS.modalKey='seat-no'; }}], {center:true, key:'seat'});
   $$('.seatpick button').forEach(b=>b.onclick=()=>{ SFX.init(); const s=+b.dataset.s; NET.room.presence({claim:s, act:null}).catch(()=>{}); toast('Đang xin vào ghế '+G.players[s].name+'…'); hideModal(true); });
@@ -3864,15 +3910,15 @@ function rbBind(id,get,set,min,maxF){ const el=document.getElementById(id); if(!
   el.onchange=e=>{ const s=e.target.closest('[data-bl]'); if(!s) return; const L=get().slice(); L[+s.dataset.bl]=s.value; set(L); }; }
 function drawMenuBots(){ const w=document.getElementById('rbotsw'); if(!w) return; w.innerHTML=rbHTML('rbots',RB,1,4); rbBind('rbots',()=>RB,L=>{ RB=L; try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} drawMenuBots(); },1,()=>4); }
 setTimeout(drawMenuBots,0);
-function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, botn:BOT_NAMES.slice(0,LBOTS.length), xfer:null}).catch(()=>{}); }
+function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, botn:BOT_NAMES.slice(0,LBOTS.length), rkv:NET.rk||null, rdy:null, sit:null, xfer:null}).catch(()=>{}); }
 function kickGuest(pid,name){ showModal('Mời người chơi ra khỏi phòng?',`<p><b>${esc(name)}</b> sẽ bị đưa ra khỏi phòng và không vào lại được phòng này.</p>`,[{label:'Mời ra',cls:'primary',onClick:()=>{ hideModal(); KICKED.add(pid); hostPres(); showLobby(); toast('Đã mời '+name+' ra khỏi phòng'); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'kick'}); }
 function xferHost(pid,name){ showModal('Trao quyền chủ phòng?',`<p><b>${esc(name)}</b> sẽ thành chủ phòng: bắt đầu ván, thêm máy, mời người ra. Bạn vẫn ở trong phòng.</p>`,[{label:'Trao quyền',cls:'primary',onClick:()=>{ hideModal();
-    NET.room.presence({uid:ACC().uid||null, role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, xfer:{pid, t:Date.now(), bots:LBOTS}}).catch(()=>{});
-    NET.mode='client'; NET.seq=0; NET.lastV=null; NET.inGame=false; NET.lobby=true; saveLastRoom(NET.code,'guest'); toast('Đã trao quyền chủ phòng cho '+name); showLobby();
+    NET.room.presence({uid:ACC().uid||null, role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, rkv:null, rdy:null, xfer:{pid, t:Date.now(), bots:LBOTS, rk:NET.rk||0}}).catch(()=>{});
+    NET.mode='client'; NET.rk=0; NET.rdy=0; NET.seq=0; NET.lastV=null; NET.inGame=false; NET.lobby=true; saveLastRoom(NET.code,'guest'); toast('Đã trao quyền chủ phòng cho '+name); showLobby();
     setTimeout(()=>{ if(NET.room&&NET.mode==='client') NET.room.presence({xfer:null}).catch(()=>{}); },60000); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'xfer'}); }
 function railKickChk(){ const h=hostPeer(); if(h&&Array.isArray(h.presence.kick)&&h.presence.kick.includes(MY_PID)){ const c=NET.code; leaveRoom(); try{ localStorage.removeItem('dr-last'); }catch(e){} goMenu(); showModal('Bạn đã được mời ra khỏi phòng',`<p>Chủ phòng <b>${esc(c||'')}</b> đã mời bạn ra khỏi phòng.</p>`,[{label:'Đã hiểu',cls:'primary',onClick:()=>hideModal()}],{center:true,key:'kicked'}); return true; }
   const x=NET.peers.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&p.presence.xfer.pid===MY_PID&&Date.now()-(+p.presence.xfer.t||0)<90000&&p.presence.xfer.t!==XDONE);
-  if(x&&!h&&!NET.inGame){ XDONE=x.presence.xfer.t; NET.mode='host'; NET.lobby=true; NET.inGame=false; NET.lastAct={}; NET.seen={}; LBOTS=Array.isArray(x.presence.xfer.bots)?x.presence.xfer.bots:[]; saveLastRoom(NET.code,'host'); hostPres(); announceRoom(); toast('Bạn đã được trao quyền chủ phòng'); showLobby(); return true; }
+  if(x&&!h&&!NET.inGame){ XDONE=x.presence.xfer.t; NET.mode='host'; NET.rk=+x.presence.xfer.rk||0; NET.rdy=0; NET.lobby=true; NET.inGame=false; NET.lastAct={}; NET.seen={}; LBOTS=Array.isArray(x.presence.xfer.bots)?x.presence.xfer.bots:[]; saveLastRoom(NET.code,'host'); hostPres(); announceRoom(); toast('Bạn đã được trao quyền chủ phòng'); showLobby(); return true; }
   return false; }
 const roomOff=()=>{ $('#lobby').style.visibility=''; if(window.PBGroom) PBGroom.room(0); };
 const inRoomView=()=>NET.mode!=='local'&&!$('#lobby').classList.contains('hidden')&&!!$('#lroom');
@@ -3893,21 +3939,23 @@ function showLobby(){
   const host=NET.mode==='host', people=lobbyPeople(), hb=host?null:hostPeer(), P=window.PBG;
   if(host&&people.length+LBOTS.length>5) LBOTS=LBOTS.slice(0,Math.max(0,5-people.length));
   const bl=host?LBOTS:((hb&&Array.isArray(hb.presence.bots))?hb.presence.bots:[]).slice(0,4), hn=hb?cleanName(hb.presence.name):'', need=2-people.length-bl.length;
+  const gs=host&&NET.rk?guestsHere():null, rkG=host?0:hostRK(), sx=gs?new Set(gs.filter(gReady).map(g=>String(g.presence.pid||''))):null;
   const bn=(hb&&Array.isArray(hb.presence.botn))?hb.presence.botn.map(cleanName):BOT_NAMES;
   const l=$('#lobby'); l._lk=null; l.style.visibility='hidden'; const box=PBGroom.room(1);
   l.classList.remove('hidden'); $('#menu').classList.add('hidden');
   try{ P&&P.onState&&P.onState({id:GAME_ID,title:GAME_TITLE,code:NET.code,link:inviteLink(),mode:NET.mode,S:null,ME:-1}); }catch(e){}
   const set=L=>{ LBOTS=L; hostPres(); showLobby(); };
   const R=PBGroom.mount(box, PBGroom.html({id:GAME_ID, title:GAME_TITLE, code:NET.code, host, max:5, min:2, cover:'assets/art-wide.jpg',
-    people:people.map((p,i)=>PBGroom.row(p,i,host)),
+    people:people.map((p,i)=>Object.assign(PBGroom.row(p,i,host), sx&&!p.host?{stat:sx.has(String(p.pid||''))?'Sẵn sàng':'Chưa sẵn sàng'}:{})),
     bots:bl.map((lv,i)=>({k:'b'+bn[i], i, lvl:lv, ro:!host, name:bn[i]||'Máy', tag:zTag(), av:zAv(bn[i])||'<img class="wr-pic" src="../../core/img/bot/adventure-bot.webp" alt="">'})),
-    note:host?(need>0?`Cần thêm ${need} người hoặc máy để bắt đầu`:''):hb?`Chờ ${hn} bắt đầu ván`:'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
+    ready:rkG?{on:imReady()}:null,
+    note:gs&&gs.length?`${sx.size}/${gs.length} người đã bấm Sẵn sàng${need>0?` · cần thêm ${need}`:''}`:host?(need>0?`Cần thêm ${need} người hoặc máy để bắt đầu`:''):rkG?(imReady()?'Đã sẵn sàng, chờ chủ phòng':'Chủ phòng mời bạn vào ván mới'):hb?`Chờ ${hn} bắt đầu ván`:'Chưa thấy chủ phòng, kiểm tra lại mã phòng',
     chat:`<div class="wrchat">${chatWidgetHTML()}</div>`, bar:[['rules','Luật chơi'],['snd','Âm thanh: '+(SFX.on?'Bật':'Tắt')],['fs','Toàn màn hình'],['leave','Rời phòng']]}), Object.assign(PBGroom.social(toast),{
       copy:copyCode, share:()=>PBGroom.share({title:GAME_TITLE,text:`Vào chơi ${GAME_TITLE} với mình nhé:`,url:inviteLink()},copyInvite),
       add:()=>{ if(lobbyPeople().length+LBOTS.length<5) set(LBOTS.concat(LBOTS.length?LBOTS[LBOTS.length-1]:'med')); },
       del:i=>{ if(!(i>=0&&i<LBOTS.length)) return; const n=BOT_NAMES[i]; if(n!=null) BOT_NAMES=BOT_NAMES.filter((_,k)=>k!==i).concat(n); set(LBOTS.filter((_,k)=>k!==i)); },
       lvl:(i,v)=>{ if(RLV.some(x=>x[0]===v)) set(LBOTS.map((x,k)=>k===i?v:x)); },
-      xfer:d=>xferHost(d.pid,d.n), kick:d=>kickGuest(d.pid,d.n), start:()=>hostStart(), home:askLeave,
+      xfer:d=>xferHost(d.pid,d.n), kick:d=>kickGuest(d.pid,d.n), ready:()=>setReady(), start:()=>hostStart(), home:askLeave,
       'm:rules':showRules, 'm:snd':()=>{ $('#soundBtn').onclick(); showLobby(); }, 'm:fs':()=>$('#fsBtn').onclick(), 'm:leave':askLeave }));
   PBGroom.invite(); const cl=R.root.querySelector('.chatList'); if(cl&&!cl._r){ cl._r=1; renderChat(); }
 }
@@ -4122,7 +4170,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   hd.insertBefore(nvHt, hd.firstChild); hd.insertBefore(nvHb, hd.firstChild);
   const cb=$('#chatBtn'); if(cb) hd.appendChild(cb);
   hd.appendChild(mb);
-  if(!document.getElementById('nv-dr-css')){ const st=document.createElement('style'); st.id='nv-dr-css'; st.textContent='html body.mn #nvHome{flex:none!important;width:36px!important;height:34px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2A3B63!important;border:1px solid #2A3B63!important;color:#fff!important;cursor:pointer}html body.mn #nvHome svg{width:18px!important;height:18px!important;display:block}html body.mn.portphone #nvHome{width:34px!important;height:32px!important}html body.mn.landphone #nvHome{width:36px!important;height:32px!important}html body.mn #nvTitle{display:none;flex:none;font:800 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;white-space:nowrap;margin-right:4px}@media (min-width:1000px){html body.mn #nvTitle{display:block}}html body.mn #mnBtn{order:20!important}'; document.head.appendChild(st); }
+  if(!document.getElementById('nv-dr-css')){ const st=document.createElement('style'); st.id='nv-dr-css'; st.textContent='html body.mn header #dr-sit#dr-sit{flex:none!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0 11px!important;border:0!important;border-radius:10px!important;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif!important;color:#3b1d00!important;background:#f7b733!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;touch-action:manipulation}html body.mn header #dr-sit#dr-sit.cho{background:#e8dcc4!important;color:#4a3a22!important}html body.mn #nvHome{flex:none!important;width:36px!important;height:34px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2A3B63!important;border:1px solid #2A3B63!important;color:#fff!important;cursor:pointer}html body.mn #nvHome svg{width:18px!important;height:18px!important;display:block}html body.mn.portphone #nvHome{width:34px!important;height:32px!important}html body.mn.landphone #nvHome{width:36px!important;height:32px!important}html body.mn #nvTitle{display:none;flex:none;font:800 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;white-space:nowrap;margin-right:4px}@media (min-width:1000px){html body.mn #nvTitle{display:block}}html body.mn #mnBtn{order:20!important}'; document.head.appendChild(st); }
   const mn=document.createElement('div'); mn.id='mnMenu'; mn.hidden=true; document.body.appendChild(mn);
   const FXL={lite:'Đơn giản',full:'Đầy đủ',off:'Tắt'};
   const item=(k,label,val,cls)=>`<button type="button" data-k="${k}" class="${cls||''}"><span>${label}</span>${val?`<span class="mv">${val}</span>`:''}</button>`;
