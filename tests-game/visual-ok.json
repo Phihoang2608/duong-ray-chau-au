@@ -1,6 +1,6 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 613,
+ "V": 615,
  "man": {
   "co-tuong": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Xin hòa / Đầu hàng / Xoay bàn lên trước danh sách nước đi.",
   "co-vay": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Bỏ lượt / Đầu hàng lên trước danh sách nước đi.",
@@ -14,6 +14,10 @@
   "chess-3d": "V 611 (30/12/2026): chủ web yêu cầu lúc 12:44 \"tối giản các nút, có nút điều chỉnh chất lượng, có phần tin nhắn\" như Đá Quý. Nút Đồ họa chuyển vào menu ba chấm.",
   "phom": "V 611 (30/12/2026): chủ web yêu cầu lúc 12:44 \"tối giản các nút, có nút điều chỉnh chất lượng, có phần tin nhắn\" như Đá Quý. Lúc hạ bài không để chữ giữa bàn.",
   "bien-muoi": "Lá giữa bàn không bị cắt, hàng nút không đè ô tên.",
-  "rung-tranh-ba": "Bảng Chọn Thủ lĩnh bốn lá."
+  "rung-tranh-ba": "Bảng Chọn Thủ lĩnh bốn lá.",
+  "trang-chu": "V 613–614 (30/12/2026): ảnh thẻ Hải Tặc Săn Vàng chỉnh lại để nhãn +1 sao không che mặt Vẹt. Chủ web đã xem ảnh trước và sau, 12:40 nhắn \"cái gì bạn chưa đăng lên hộ tôi liền đi\".",
+  "nha-doc-tai": "V 615: điện thoại, bảng bỏ phiếu và nút Đồng ý / Từ chối phải nằm trong màn hình (lỗi 30/12).",
+  "duong-ray-chau-au": "V 615: thanh đầu trang có nút Thế chỗ; menu ba chấm gọn theo yêu cầu chủ web 12:44 ngày 30/12.",
+  "duong-ray-bac-my": "V 615: thanh đầu trang có nút Thế chỗ; menu ba chấm gọn theo yêu cầu chủ web 12:44 ngày 30/12."
  }
 }
