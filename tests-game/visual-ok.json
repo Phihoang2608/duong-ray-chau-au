@@ -1,5 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 616,
- "man": {}
+ "V": 622,
+ "man": {
+  "avalon": "V 622 (30/12/2026): điện thoại dọc, bảng phải bấm và vòng người chơi lên ngay dưới hàng nhiệm vụ, bản đồ màn chơi xuống dưới, phần chơi cuộn trong khung dừng trên cụm Chat Mic Loa, để không phải cuộn mới chọn được người và cụm nút không che chữ. Chủ web nhắn 17:43 \"Đăng hết lên cái nào xong r đi\"."
+ }
 }
