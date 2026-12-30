@@ -1,5 +1,7 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 616,
- "man": {}
+ "V": 622,
+ "man": {
+  "co-ty-phu": "V 622 (30/12/2026): chủ web yêu cầu lúc 15:32 \"thiết kế nút trao đổi to lên, nhấp nháy chuyển động để ng chơi ấn vào, bảng trao đổi cx hiện rõ và đẹp lên\", chọn bản A lúc 19:13. Nút Trao đổi to, màu cam, nhấp nháy khi dùng được."
+ }
 }
