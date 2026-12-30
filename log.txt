@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ kc cat cat,evening,4,18,{"cat":3,"bird":3,"wood":5,"vag":9},180 bang dung 0 van dung [] LOI []
+KQ hint {"vag|đang đi":63,"vag|Trượt":29,"vag|Chế tạo":14,"vag|Lục tàn tích":14,"vag|Di chuyển":60,"vag|Xong nhiệm vụ":29,"vag|Rút 1 lá":15,"bird|đang đi":77,"bird|Thêm Sắc lệnh":71,"bird|Tuyển 2 quân":25,"bird|Hỗn loạn":30,"bird|Rút 1 lá":11,"wood|đang đi":150,"wood|Rải cảm tình":46,"wood|Huy động":25,"vag|Làm mới 3 món":44,"vag|Giúp <Liên minh>":14,"bird|Đi 10 quân":15,"vag|Giúp <Mèo>":57,"bird|Tuyển 1 quân":37,"bird|Đi 2 quân":14,"wood|Nổi dậy":15,"wood| Hồi sinh<Mèo>":15,"wood|Chế tạo":31,"wood|Luyện sĩ quan":28,"wood|Tuyển 1 quân":77,"wood|Rút 2 lá":8,"bird|Đi 9 quân":12,"wood|Luyện sĩ quan|CAT CHU":2}
+  ✓  1 e2e/l2-tam.spec.mjs:196:29 › kc (4.8m)
+
+  1 passed (5.1m)
