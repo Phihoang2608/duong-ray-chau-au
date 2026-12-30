@@ -206,7 +206,7 @@
     if(!LIST.length) return `<div class="rk-empty">Chưa có ai lên bảng. Chơi online với người thật để có sao nhé!</div>`;
     const myId=p&&p.user&&p.user.uid;
     return `<div class="rk-list">`+LIST.map((u,i)=>{ const T=pg.rtier(u.prog), av=pg.framedAv?pg.framedAv(u.avatar,32,u.prog):'';
-      return `<div class="rk-row ${u.id===myId?'me':''}"><span class="rk-no">${i+1}</span><span class="rk-av">${av}</span><span class="rk-nmx"><b>${esc(u.name||'Người chơi')}</b><small>${esc(T.full)}</small></span><span class="rk-mini"><img src="${esc(T.badge)}" alt=""><span>${Math.floor(T.rp)} sao</span></span></div>`; }).join('')+`</div>`;
+      return `<div class="rk-row hs-r ${u.id===myId?'me':''}">${p.nutHS?p.nutHS(u.id,u.name,u.avatar):''}<span class="rk-no">${i+1}</span><span class="rk-av">${av}</span><span class="rk-nmx"><b>${esc(u.name||'Người chơi')}</b><small>${esc(T.full)}</small></span><span class="rk-mini"><img src="${esc(T.badge)}" alt=""><span>${Math.floor(T.rp)} sao</span></span></div>`; }).join('')+`</div>`;
   }
   function burst(es){ const bar=es.querySelector('.rk-pb'); if(!bar) return; const n=16;
     for(let k=0;k<n;k++){ const d=document.createElement('b'); d.className='rk-bp'; const a=k/n*Math.PI*2+Math.random()*.4, r=34+Math.random()*34;
@@ -234,7 +234,7 @@
   }
   function load(){
     const p=P(); if(!p||!p.db||!p.user) { LISTERR=!(p&&p.user); render(); return; }
-    p.db.collection('users').orderBy('prog.rp','desc').limit(10).get().then(s=>{ LIST=s.docs.map(d=>{ const x=d.data()||{}; return {id:d.id,name:x.name,avatar:x.avatar,prog:x.prog||{}}; }).filter(u=>(u.prog.rp||0)>0); LISTERR=false; render(); })
+    p.db.collection('users').orderBy('prog.rp','desc').limit(10).get().then(s=>{ LIST=s.docs.map(d=>{ const x=d.data()||{}; return {id:d.id,name:x.name,avatar:x.avatar,prog:x.prog||{}}; }).filter(u=>(u.prog.rp||0)>0); window.PBG_TOP=LIST; LISTERR=false; render(); })
       .catch(()=>{ LIST=[]; render(); });
   }
   let tries=0, loaded=false, hooked=false;

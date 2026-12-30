@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Xem thử giao diện Thung Lũng Hòa Sắc</title>
+<!-- Trang nội bộ để chụp ảnh và soát bố cục, không nối mạng, không tài khoản.
+     ?khung=360x640,740x360  mở nhiều khung;  ?n=3&mode=full&buoc=60&cho=dat|vot|the|linh|het|bot&hat=7  dựng sẵn một thế cờ -->
+<base href="../../games/thung-lung/"><link rel="stylesheet" href="style.css"><style>body{margin:0}.gia{height:var(--nv-h);box-sizing:border-box;background:#fff;border-bottom:1px solid #dfe6f1;display:flex;align-items:center;justify-content:center;font:700 17px "Times New Roman"}#soat{position:fixed;left:0;bottom:0;z-index:99;font:12px monospace;background:#fff;color:#900}</style></head><body class="ingame">
+<script>
+const Q=new URLSearchParams(location.search), khung=Q.get('khung');
+if(khung){ document.body.className=''; document.body.style.cssText='background:#667;display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:flex-start;overflow:auto';
+  khung.split(',').forEach(k=>{ const [w,h]=k.split('x'), q=new URLSearchParams(Q); q.delete('khung'); const f=document.createElement('iframe'); f.width=w; f.height=h; f.style.cssText='border:0;flex:none;background:#fff'; f.src=location.pathname+'?'+q; document.body.appendChild(f); }); }
+else { document.documentElement.style.setProperty('--nv-h',(Q.get('dau')||(innerWidth<700&&innerHeight>innerWidth?78:innerHeight<450?42:56))+'px');
+  document.body.insertAdjacentHTML('afterbegin','<div class="gia">Thung Lũng Hòa Sắc</div><div class="tb-wrap"><div id="tb-game"></div></div>');
+  if(Q.get('hat')){ let s=+Q.get('hat'); Math.random=()=>{ s=(s*1103515245+12345)%2147483648; return s/2147483648; }; }
+  window.Table={opt:()=>Q.get('mode')||'base'};
+  const tai=u=>new Promise(r=>{ const s=document.createElement('script'); s.src=u; s.onload=r; document.body.appendChild(s); });
+  (async()=>{ for(const u of ['game.js','art.js','ui.js']) await tai(u);
+    const ten=['Phi','Lan','Minh Anh Nguyễn','Tú'], mau=['#e2523a','#2f9be6','#8e5bd0','#e0a21a'], n=+Q.get('n')||3, ME=+(Q.get('me')||0), cho=Q.get('cho')||'dat';
+    let S=TL.newGame(ten.slice(0,n).map((name,i)=>({name,bot:i!==ME,lvl:'hard',color:mau[i]})),0); const buoc=+(Q.get('buoc')||60);
+    const dung=()=>cho==='het'?false:S.turn===ME&&(cho==='dat'?S.tray.length===2:cho==='vot'?!S.took:cho==='linh'?S.took&&!S.tray.length&&!TL.linhWhy(S,S.P[ME]):cho==='the'?S.took&&!S.tray.length:false)||(cho==='bot'&&S.turn!==ME);
+    for(let i=0;i<4000&&S.phase==='play';i++){ if(i>=buoc&&dung()) break; TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); }
+    if(Q.get('thu')){ const L=Q.get('thu').split(',').map(k=>TL_ANIMALS.find(x=>x.k===k).id); S.river=L.slice(0,4).map(id=>({id})); if(L.length>4) S.P[ME].hand=L.slice(4,7).map(id=>({id,n:0})); }   // ?thu=cong,buom,...  bày sẵn các thẻ muốn xem
+    const api={me:()=>ME,mode:()=>'host',esc:x=>String(x).replace(/</g,'&lt;'),toast:t=>{ console.log('toast',t); },rematch(){ location.reload(); },act:a=>{ if(TL.apply(S,S.turn,a,0)) TLUI.render(S,ME,api); may(); }};
+    let t=0; function may(){ clearTimeout(t); if(S.phase==='play'&&S.turn!==ME&&Q.get('dung')!=='1') t=setTimeout(()=>{ TL.apply(S,S.turn,TL.botAction(S,S.turn,0),0); TLUI.render(S,ME,api); may(); },500); }
+    TLUI.render(S,ME,api); window.S=S; if(cho!=='bot') may(); if(Q.get('bam')) Q.get('bam').split('|').forEach(s=>{ const e=document.querySelector(s); e&&e.click(); });
+    if(Q.get('soat')) setTimeout(()=>{ const loi=[], W=innerWidth,H=innerHeight, vung=['.z-bar','.z-raft','.z-bd','.z-act','.z-cards'].map(s=>[s,document.querySelector(s).getBoundingClientRect()]);
+      vung.forEach(([s,r],i)=>{ if(r.right>W+1||r.bottom>H+1||r.left<-1||r.width<20||r.height<20) loi.push('tràn '+s); vung.slice(i+1).forEach(([q,p])=>{ if(Math.min(r.right,p.right)-Math.max(r.left,p.left)>1&&Math.min(r.bottom,p.bottom)-Math.max(r.top,p.top)>1) loi.push('đè '+s+' '+q); }); });
+      document.querySelectorAll('.thl button,.hint').forEach(b=>{ const r=b.getBoundingClientRect(); if(!r.width) return; const z=b.closest('[class^=z-]').getBoundingClientRect(); if(r.right>z.right+1.5||r.bottom>z.bottom+1.5||r.left<z.left-1.5||r.top<z.top-1.5) loi.push('lòi '+(b.className||b.tagName)); if(b.matches('.tb,.tab,.hint')&&b.scrollWidth>b.clientWidth+1) loi.push('cắt chữ '+b.textContent.trim().slice(0,22)); });
+      const o=document.querySelector('.bd .ht').getBoundingClientRect(); const d=document.createElement('div'); d.id='soat'; d.textContent=W+'x'+H+' ô '+Math.round(o.width)+'x'+Math.round(o.height)+' thẻ '+Math.round((document.querySelector('.hc[data-card]')||document.querySelector('.hc')).getBoundingClientRect().width)+': '+(loi.length?loi.join('; '):'SẠCH'); document.body.appendChild(d); },900);
+  })(); }
+</script></body></html>

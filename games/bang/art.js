@@ -79,8 +79,10 @@ const BGART=(()=>{
 
   /* ---------- lá bài ---------- */
   const T=k=>BG.TYPE[k];
+  /* ký hiệu tầm bắn in ngay trên lá súng (vòng ngắm + số), đi theo lá ở mọi chỗ: trên tay, lúc rút, chồng bỏ, chợ phiên, ô trang bị */
+  const gunTag=n=>`<span class="tam" title="Tầm bắn ${n}">${BGI.ic('range')}${n}</span>`;
   function card(id,cls,attr){ const C=BG.CARDS[id], t=T(C.k), red=C.s==='h'||C.s==='d';
-    return `<div class="bgc ${t.blue?'blue':'brown'} k-${C.k} ${cls||''}" data-cid="${id}" ${attr||''}><div class="nm">${t.name}</div><div class="art">${icon(C.k)}</div>
+    return `<div class="bgc ${t.blue?'blue':'brown'} k-${C.k} ${cls||''}" data-cid="${id}" ${attr||''}><div class="nm">${t.name}</div><div class="art">${icon(C.k)}</div>${t.gun?gunTag(t.gun):''}
       <div class="ft"><span class="su ${red?'red':''}">${BG_RANK(C.r)}${BG_SUIT[C.s]}</span><span class="tx">${t.sh}</span></div></div>`; }
   function back(cls){ return `<div class="bgc back ${cls||''}"><div class="bk">${IMG('cd/back','bkimg')}</div></div>`; }
   function backSvg(cls){ return `<div class="bgc back ${cls||''}"><div class="bk"><svg viewBox="0 0 60 84"><defs><pattern id="bkp" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 1l1.5 3.5L11 5l-3 2.5 1 4L6 9.5 3 11.5l1-4L1 5l3.5-.5z" fill="#a8742f" opacity=".45"/></pattern></defs>

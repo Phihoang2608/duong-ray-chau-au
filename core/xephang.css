@@ -227,3 +227,5 @@ body.view-rk .rail-btn[data-open-page="rk"]{background:#FFF1E2;color:var(--orang
 #rkPage .xh-row.me .xh-tr{color:var(--xh-ink)}
 #rkPage .xh-row.t1 .no{color:#B8862B;font-weight:800}#rkPage .xh-row.t2 .no{color:#7C879B;font-weight:800}#rkPage .xh-row.t3 .no{color:#B4703C;font-weight:800}
 #rkPage .xh-jump{margin-top:16px;width:100%;max-width:420px;margin-inline:auto;position:relative}
+/* hướng dẫn lên rank lúc chưa đăng nhập */
+#rkPage .xh-gd{padding:18px 16px;margin-top:16px}

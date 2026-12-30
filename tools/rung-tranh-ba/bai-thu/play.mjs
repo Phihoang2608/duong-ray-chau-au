@@ -1,0 +1,23 @@
+// người máy bấm như người thật (chạm khu, bấm nút, chọn bài) hết ván
+import {launch} from './lib.mjs'; import {page} from './lib.mjs'; import {URL0} from './lib.mjs';
+export const PLAYER=()=>{ window.__pl=(me)=>{ const G=__game; const R=()=>window.__pr=((window.__pr||777)*16807)%2147483647, rnd=n=>R()%n, pick=a=>a[rnd(a.length)]; window.__L=window.__L||{}; const L=k=>{ window.__L[k]=(window.__L[k]||0)+1; };
+  window.__step=()=>{ const S=G.S; if(!S||S.over) return; const q=s=>[...document.querySelectorAll(s)];
+   const ab=document.getElementById('askBox'); if(ab.classList.contains('on')){ const all=q('#askBox button'), b=all.filter(x=>!/Hủy/.test(x.textContent)); (pick(b.length?b:all)||{click(){}}).click(); L('ask'); return; }
+   const cb=document.getElementById('chooseBox'); if(cb&&cb.classList.contains('on')){ const b=q('#chooseBox button:not(.off):not(.huy)'); if(b.length) pick(b).click(); L('choose'); return; }
+   const cs=q('#cs.on button,#capBox.on button'); if(cs.length){ pick(cs).click(); return; }
+   if(S.pick&&(!S.ai[S.pick.f])&&(!me||S.pick.f===me)){ const b=q('#hand .cd.on'); if(b.length){ pick(b).click(); L('pick'); } else { const x=document.querySelector('#hand [data-card=x]'); if(x) x.click(); } return; }
+   if(S.ai[S.turn]||(me&&S.turn!==me)||S.busy||S.lock||S.pend) return;
+   if(S.armed){ const T=G.CL.map((_,i)=>i).filter(i=>G.tgtOK(S.armed,i)); L('armed:'+S.armed); G.tapClearing(T.length?pick(T):rnd(12)); return; }
+   if(S.mode==='move'&&S.sel!==null){ const T=G.CL.map((_,i)=>i).filter(i=>!G.moveWhy(S.sel,i)); if(rnd(4)===0){ const b=document.querySelector('#mvBar [data-m=minus]:not([disabled])'); if(b){ b.click(); L('minus'); return; } } L('go'); G.tapClearing(T.length&&rnd(8)?pick(T):rnd(12)); return; }
+   const B=q('#dock button.vb'), nx=document.querySelector('#dock .nx:not([disabled])'), mv=G.CL.map((_,i)=>i).filter(i=>G.canGo(i)), O=[]; B.forEach(b=>{ O.push(()=>{ L('dock:'+b.title.trim()); b.click(); }); }); if(mv.length) O.push(()=>{ L('tap'); G.tapClearing(pick(mv)); }); if(nx&&(!O.length||rnd(6)===0)){ L('next'); nx.click(); return; } if(O.length) pick(O)(); else if(nx) nx.click(); }; setInterval(window.__step,900); }; };
+export const BOTN=+(process.env.BOTN||0);
+export const FAST=()=>{ const st=window.setTimeout.bind(window); window.requestAnimationFrame=cb=>st(()=>cb(performance.now()),100); };
+export async function openFast(br,o={}){ const p=await page(br,o); await p.clock.install({time:new Date('2026-12-24T10:00:00')}); await p.addInitScript(()=>{ window.__q={t:1e15,f:0,lv:0,last:0}; }); await p.addInitScript(FAST); await p.addInitScript(PLAYER); if (BOTN) await p.addInitScript(n=>localStorage.setItem('rtb-bots',JSON.stringify(Array(n).fill('med'))),BOTN); await p.goto(o.url||URL0); const t0=Date.now(); while(!(await p.evaluate(()=>!!window.__game&&!document.getElementById('loading')))){ await p.clock.runFor(100); await new Promise(r=>setTimeout(r,60)); if(Date.now()-t0>90000) throw new Error('load '+p.errs); } await p.evaluate(()=>{ const r=__game.renderer; r.__o=r.render; r.render=()=>{}; }); p.run=ms=>p.clock.runFor(ms); return p; }
+if (process.argv[1].endsWith('play.mjs')){
+ const F=(process.argv[2]||'cat,bird,wood,vag').split(','), lite=process.argv[3]==='1', LIM=+(process.argv[4]||95)*1000, seed=+(process.argv[5]||777), mob=process.argv[6]==='m';
+ await Promise.all(F.map(async f=>{ const br=await launch(); const p=await openFast(br,mob?{w:844,h:390,mobile:true,lite}:{w:1366,h:768,lite}); const t0=Date.now();
+  await p.run(900); await p.evaluate(f=>{ const b=document.querySelector('[data-bf="'+f+'"]'); if(b) b.click(); },f); await p.run(60); await p.evaluate(()=>document.querySelector('[data-m="botgo"]').click()); await p.run(300);
+  await p.evaluate(s=>{ window.__pr=s; __pl(); },seed); let last='',same=0,stuck='';
+  while(Date.now()-t0<LIM){ await p.run(10000); const s=await p.evaluate(()=>{ const S=__game.S; return {k:[S.round,S.turn,S.phase,S.actions,S.sel,S.mode,JSON.stringify(S.vp),S.logs.length,S.hand[S.turn]&&S.hand[S.turn].length].join('|'),over:S.over,sum:`v${S.round} ${S.turn} ${S.phase} vp${JSON.stringify(S.vp)}`,ui:document.getElementById('hint').textContent+' ask:'+document.getElementById('askBox').className+' busy'+S.busy+' lock'+S.lock+' pend'+S.pend}; }); p.last=s; if(s.over) break; if(s.k===last){ if(++same>8){ stuck=' KẸT '+s.ui; break; } } else same=0; last=s.k; }
+  console.log(f,lite?'2D':'3D',((Date.now()-t0)/1000).toFixed(0)+'s',p.last.sum,p.last.over?'HẾT VÁN':'chưa hết',stuck,'lỗi:',JSON.stringify(p.errs.slice(0,4)),'\n   ',JSON.stringify(await p.evaluate(()=>window.__L))); await br.close(); }));
+}

@@ -26,10 +26,12 @@ const ray=S=>{ if(S.ph==='end') return; (S.pl||[]).forEach(p=>{ const n=(p.h||[]
   if(S.in) Object.keys(S.in).forEach(k=>{ S.in[k]=fill(S.in[k],0); }); if(S.pd) S.pd.t=fill(S.pd.t||[],0); };
 const M={
   /* bàn cờ, xúc xắc: không có gì giấu */
-  'co-tuong':none,'co-vay':none,'chess':none,'chess-3d':none,'co-ganh':none,'o-an-quan':none,'ca-ngua':none,'bau-cua':none,'xoc-dia':none,
+  'co-tuong':none,'co-vay':none,'chess':none,'chess-3d':none,'gach-bong':none,'co-ganh':none,'o-an-quan':none,'ca-ngua':none,'bau-cua':none,'xoc-dia':none,
+  'van-dong-vien':S=>{ zero(S,'deck'); if(isA(S.picks)) S.picks=S.picks.map(p=>p?['?']:null); ['base','R'].forEach(k=>{ if(S[k]) zero(S[k],'deck'); }); },
   'lo-to':S=>zero(S,'bag'),
   'co-ty-phu':S=>{ if(S.dk) zero(S.dk,...Object.keys(S.dk)); },
   'thung-lung':S=>{ S.bag=fill(S.bag,'b'); if(isA(S.deck)) S.deck=S.deck.map(c=>Object.assign({},c,{id:0})); if(isA(S.spile)) S.spile=S.spile.map(c=>c&&typeof c==='object'?Object.assign({},c,{id:0}):0); },
+  'den-long':S=>{ zero(S,'deck'); S.priv={}; S.kn=fill(S.kn,null); if(S.phase==='over'||S.step==='roundend') return; if(S.aside!=null) S.aside=0; S.hand=(S.hand||[]).map(h=>fill(h,0)); },
   'lat-7':S=>{ if(isA(S.deck)) S.deck=S.deck.map(()=>({id:'x',k:'n',v:0})); },
   'thuyen-truong':S=>{ const up=t=>{ if(t&&isA(t.f)) t.f=[t.f[t.u],t.f[t.u]]; }; if(isA(S.bag)) S.bag=S.bag.map(()=>({f:['swab','swab'],u:0})); up(S.cur); if(!over(S)) (S.B||[]).forEach(b=>(b||[]).forEach(c=>(c||[]).forEach(up))); },
   /* bài tây */
