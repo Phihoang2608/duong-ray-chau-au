@@ -751,10 +751,10 @@ body:has(.ov.on) #tpview{visibility:hidden}
 .trg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:3px}
 .sh.tro.toi{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c66,0 12px 36px #0008}
 .sh.tro .trcho{margin:10px 0 0}
-/* điện thoại: hàng chọn người cuộn ngang một dòng, bảng cao hơn, để đất hai bên nằm trên nút Gửi đề nghị */
+/* điện thoại, màn ngang thấp: thẻ chọn người gọn, bảng cao hơn, để đất hai bên nằm trên nút Gửi đề nghị */
 .tp[data-m="pt"] .ov .sh.trs{max-height:82%}
-.tp[data-m="pt"] .chips.trp,.tp[data-m="ls"] .chips.trp{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:3px 3px 6px;scrollbar-width:thin}
-.tp[data-m="pt"] .chips.trp>:first-child,.tp[data-m="ls"] .chips.trp>:first-child{margin-left:auto}.tp[data-m="pt"] .chips.trp>:last-child,.tp[data-m="ls"] .chips.trp>:last-child{margin-right:auto}
-.tp[data-m="pt"] .sh .chip.trpc,.tp[data-m="ls"] .sh .chip.trpc{flex:none;min-height:42px;padding:3px 10px 3px 3px;white-space:nowrap}
-.tp[data-m="pt"] .chips.trp .trav,.tp[data-m="ls"] .chips.trp .trav{width:30px;height:30px}
+.tp[data-m="pt"] .chips.trp,.tp[data-m="ls"] .chips.trp{gap:5px}
+.tp[data-m="pt"] .sh .chip.trpc,.tp[data-m="ls"] .sh .chip.trpc{min-height:36px;padding:2px 9px 2px 2px;gap:6px;border-width:1.5px}
+.tp[data-m="pt"] .chip.trpc b,.tp[data-m="ls"] .chip.trpc b{font-size:13px}.tp[data-m="pt"] .chip.trpc small,.tp[data-m="ls"] .chip.trpc small{font-size:10.5px}
+.tp[data-m="pt"] .chips.trp .trav,.tp[data-m="ls"] .chips.trp .trav{width:28px;height:28px}
 .tp[data-m="ls"] .ov .sh.trs .trh{font-size:17px;margin-bottom:0}.tp[data-m="ls"] .ov .sh.trs .trl0{margin:0 0 4px}
