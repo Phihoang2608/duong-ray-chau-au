@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/games.spec.mjs:11:3 › nha-doc-tai – dien-thoai (6.5s)
+
+  1 passed (7.3s)

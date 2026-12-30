@@ -1,0 +1,5 @@
+lan 1 ma 0
+lan 2 ma 0
+lan 3 ma 0
+lan 4 ma 0
+lan 5 ma 0
