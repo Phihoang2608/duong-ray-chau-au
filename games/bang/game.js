@@ -349,7 +349,7 @@ const BG=(()=>{
         log(S,nm(S,seat)+' xem '+kn+' lá, giữ '+a.keep.length+' lá.'); ev(S,{k:'draw',seat,n:a.keep.length}); return true;
       case 'play': if(seat!==S.turn) return false;
         if(a.t==='end'){ endTurn(S,t); return true; }
-        if(a.t==='play'){ if(!canPlay(S,seat,a.id,a.tg,a.tc)) return false; play(S,seat,a.id,a.tg,a.tc,t); S.turnAt=t; return true; }
+        if(a.t==='play'){ if(!CARDS[a.id]||!canPlay(S,seat,a.id,a.tg,a.tc)) return false; play(S,seat,a.id,a.tg,a.tc,t); S.turnAt=t; return true; }
         return false;
       case 'discard': if(seat!==S.turn||a.t!=='disc'||!Array.isArray(a.ids)) return false;
         { const need=P.hand.length-limit(S,seat); if(a.ids.length!==need||new Set(a.ids).size!==need||!a.ids.every(id=>P.hand.includes(id))) return false;

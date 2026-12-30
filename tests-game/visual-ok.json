@@ -1,6 +1,6 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 611,
+ "V": 613,
  "man": {
   "co-tuong": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Xin hòa / Đầu hàng / Xoay bàn lên trước danh sách nước đi.",
   "co-vay": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Bỏ lượt / Đầu hàng lên trước danh sách nước đi.",
