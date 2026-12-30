@@ -157,6 +157,8 @@ body.ingame{background:
   .mam{width:150px;height:118px} .die{width:30px;height:30px;border-radius:6px;padding:1px} .dice{gap:4px}
   .st{font-size:20px;margin:2px 0 4px} .rnd{font-size:12px} .cd{font-size:14px}
   .board{gap:8px;padding:8px}
+  /* lịch sử các ván: chỉ giữ 2 hàng mới nhất (4 ván) — để dài thì mỗi ván một dòng, đẩy bàn cược và nút Chốt cược ra khỏi màn hình */
+  .hist{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 6px;margin-top:4px}.hist span:nth-child(n+5){display:none}.hist i{width:20px;height:20px}
   .ctrl{padding:6px 10px;gap:8px}
   .note{display:none}
   /* align-self:start của bản desktop làm bảng này không co theo ô lưới -> trả về stretch */
