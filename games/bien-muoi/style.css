@@ -202,6 +202,8 @@ body.ov .bmpl{flex:1 1 auto!important}
 .bm-oval.ov-tbl{width:calc(100% - 120px);max-width:1200px;margin:26px auto 26px;aspect-ratio:2.4/1;max-height:calc(100vh - 440px);min-height:240px}
 .bm-oval .bm-mid{width:58%;top:48%}
 .bm-oval .bmbody{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+/* khung giữa bàn tròn cao theo lá (lá ở đây có cỡ riêng --pw của .bmpiles), không cắt lá hay dòng "Chờ ..." */
+.bm-oval .bmbody{height:auto;min-height:0;overflow:visible}.bm-oval .bmside,.bm-oval .bmstat{overflow:visible}
 .bm-oval .bm-seat{gap:5px}
 .bm-oval .bm-mini{display:flex;gap:2px;max-width:220px;flex-wrap:wrap;justify-content:center}
 .bm-oval .bm-seat.tgt .ov-plate{border-color:#9be7ff;box-shadow:0 0 0 2px #9be7ff,0 0 20px rgba(155,231,255,.5);cursor:pointer}
@@ -262,7 +264,7 @@ body.ov .bmc.empty{border-color:rgba(155,231,255,.75);background:rgba(155,231,25
 .bmoff .bm-sea .ray,.bmoff .bm-sea .bub,.bmoff .bm-sea .weed,.bmlite .bm-sea .ray,.bmlite .bm-sea .bub,.bmlite .bm-sea .weed{animation:none}
 .bmoff .bm-sea{display:none}
 
-@media (max-width:760px){ .bm-oval.ov-tbl{width:calc(100% - 30px);aspect-ratio:1/1;max-height:none;margin:22px auto 24px} .bm-oval .bm-mid{width:82%} .bm-oval .bm-mini{display:none} }
+@media (max-width:760px){ .bm-oval.ov-tbl{width:calc(100% - 30px);aspect-ratio:1/1;max-height:none;margin:22px auto 46px} .bm-oval .bm-mid{width:82%} .bm-oval .bm-mini{display:none} }
 @media (orientation:landscape) and (max-height:520px){ .bm-oval.ov-tbl{min-height:0;margin:16px auto} .bm-oval .bm-mini{display:none} }
 .bm-oval .bmpiles{--pw:min(17vw,104px)!important}
 @media (min-width:761px){ .bm-oval .bmpiles{--pw:104px!important} }
@@ -274,6 +276,7 @@ body.ov .bmacts{justify-content:center}
   .bm-oval .bmpiles{--pw:62px!important}
 }
 
+/* điện thoại: chừa 46px dưới bàn tròn cho ô tên người ngồi ở đáy bàn, để hàng nút Đôi Cua / Kết thúc lượt không đè lên (Phi 30/12) */
 /* điện thoại dọc: hai ô bên thu thành cột hẹp, đưa lên vành trên để không che bài giữa bàn */
 @media (max-width:760px) and (orientation:portrait){
   .bm-oval .bm-seat.sd{top:25%!important;transform:translate(-50%,-50%)!important}
