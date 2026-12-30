@@ -1368,7 +1368,17 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     try{ pushTurn(who,t); }catch(e){}
     for (const seat of who){ const p=S.seats[seat]; if(!p) continue;
       const away = MODE==='host' && !p.bot && p.peer!==MYPEER && (!p.peer || !fresh(p.peer));
-      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy()) && !(p.bot && p.ai && aiThinking(seat,p,t))){ let a=CFG.botAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t)) && away && CFG.timeoutAction){ a=CFG.timeoutAction(S,seat,t); if(!(a && CFG.apply(S,seat,a,t))) a=null; } if(a){ ch=true; lastBot=t; if(p.ai&&AITH[seat]) AITH[seat].k=null; break; } }
+      if ((p.bot || away) && t-lastBot>(CFG.botDelay||900) && !(CFG.botBusy && CFG.botBusy()) && !(p.bot && p.ai && aiThinking(seat,p,t))){
+        const a=CFG.botAction(S,seat,t);
+        let applied=a && CFG.apply(S,seat,a,t);
+        const expired=CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000;
+        if(!applied && (away || expired) && CFG.timeoutAction){
+          const fallback=CFG.timeoutAction(S,seat,t);
+          applied=fallback && CFG.apply(S,seat,fallback,t);
+        }
+        // Chỉ đồng bộ khi bàn chấp nhận nước đi. Ghế khác vẫn được phản hồi.
+        if(applied){ ch=true; lastBot=t; if(p.ai&&AITH[seat]) AITH[seat].k=null; break; }
+      }
       else if (CFG.turnLimit && S.turnAt && t-S.turnAt>CFG.turnLimit*1000 && CFG.timeoutAction){ const a=CFG.timeoutAction(S,seat,t); if(a && CFG.apply(S,seat,a,t)){ ch=true; toast(esc(p.name)+' hết giờ — tự động đi'); break; } }
     }
     if (ch) commit(); else CFG.tickView && CFG.tickView(S,ME,API);

@@ -70,8 +70,16 @@ const TAN = {
     TAN.startBout(S, ok?def:TAN.nextWith(S,def), t);
   },
   whoActs(S){ return S.over?[]:[S.phase==='att'?S.thrower:S.def]; },
-  botAction(S,seat){
+  nghi(S,seat,t){ if(typeof Nghi==='undefined') return null; let cs;
+    if (S.phase==='att'){ cs=TAN.canThrow(S,seat).map(c=>({t:'atk',c})); if (S.table.length) cs.push({t:'done'}); }
+    else { const op=TAN.open(S); cs=S.hands[seat].filter(c=>TAN.canBeat(S,c,op.a)).map(c=>({t:'beat',c})); cs.push({t:'take'}); }
+    if (cs.length<2) return null; const thua=1/S.seats.length;
+    return Nghi.chon({L:TAN,S,seat,t,cands:cs,lan:50,ms:90,toiDa:260,xong:C=>C.over,
+      giau:(C,s)=>{ const day=C.deck.length?C.deck.shift():null; Nghi.xaoTay(C.hands,s,C.deck); if(day!=null) C.deck.unshift(day); TAN.sortAll(C); },   // lá đáy (chủ) ai cũng thấy
+      diem:C=>C.over?(C.winner===seat?1:0)-(C.loser===seat?.6:0):thua-C.hands[seat].length*.02}); },
+  botAction(S,seat,t){
     const lv=S.seats[seat].lvl||'med', hand=S.hands[seat], late=S.deck.length===0;
+    if (lv==='hard'){ const a=TAN.nghi(S,seat,t||0); if (a) return a; }
     if (S.phase==='att'){
       const can=TAN.canThrow(S,seat).sort((a,b)=>TAN.val(S,a)-TAN.val(S,b));
       if (!S.table.length) return {t:'atk',c: lv==='easy'?can[Math.floor(Math.random()*can.length)]:can[0]};
