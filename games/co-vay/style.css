@@ -91,3 +91,19 @@ body.covay .gright .tb-chat form{border-top:1px solid #5a3a1c}
 body.covay .gright .tb-chat input{background:#14110c;color:#f3e6c0;border-color:#5a4824}
 /* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt trong #gstat */
 body.covay #tb-ord{display:none!important}
+
+/* Bàn ngang thấp: giữ cả hai phía bàn cờ trong màn hình. */
+@media (orientation:landscape) and (max-width:860px), (orientation:landscape) and (max-height:560px){
+ .gv{--room:min(100dvh - 60px,100vw - 244px);display:grid;grid-template-areas:"b top" "b right" "b bot";grid-template-columns:auto minmax(212px,400px);grid-template-rows:auto minmax(0,1fr) auto;gap:5px 12px;justify-content:center;align-items:stretch;box-sizing:border-box;height:calc(100dvh - 50px);padding:5px 8px}
+ .gleft{display:contents}
+ .gboardwrap{grid-area:b;margin:0;align-self:center;width:calc(var(--room) * 1)}
+ #gtop{grid-area:top}
+ #gbot{grid-area:bot}
+ .gright{grid-area:right;min-height:0;gap:4px;overflow:auto;overscroll-behavior:contain}
+ .gright>*{flex-shrink:0}
+ .gmoves{flex:1 1 60px;min-height:30px;height:auto;padding:3px 6px}
+ .gbtns{gap:4px}
+ .gb{padding:5px 9px;min-height:32px}
+ .gstat{padding:4px 8px}
+ .gstat{order:1}.gbtns{order:2}.gscore{order:3}.gmoves{order:4}
+}
