@@ -165,3 +165,19 @@ body.xq{background:
 
 /* Ẩn thanh thứ tự lượt nổi — game đã có thông tin lượt riêng */
 body.xq #tb-ord{display:none!important}
+
+/* Bàn ngang thấp: giữ cả hai phía bàn cờ trong màn hình. */
+@media (orientation:landscape) and (max-width:860px), (orientation:landscape) and (max-height:560px){
+ .chv{--room:min(100dvh - 60px,100vw - 244px);display:grid;grid-template-areas:"b top" "b right" "b bot";grid-template-columns:auto minmax(212px,400px);grid-template-rows:auto minmax(0,1fr) auto;gap:5px 12px;justify-content:center;align-items:stretch;box-sizing:border-box;height:calc(100dvh - 50px);padding:5px 8px}
+ .chleft{display:contents}
+ .chboardwrap{grid-area:b;margin:0;align-self:center;width:calc(var(--room) * .91)}
+ #chtop{grid-area:top}
+ #chbot{grid-area:bot}
+ .chright{grid-area:right;min-height:0;gap:4px;overflow:auto;overscroll-behavior:contain}
+ .chright>*{flex-shrink:0}
+ .chmoves{flex:1 1 60px;min-height:30px;height:auto;padding:3px 6px}
+ .chbtns{gap:4px}
+ .chb{padding:5px 9px;min-height:32px}
+ .chstat{padding:4px 8px}
+ #chtoasts{left:auto;right:8px;top:45px;bottom:auto;width:min(270px,calc(100vw - var(--board-width, 51vw) - 14px))}
+}
