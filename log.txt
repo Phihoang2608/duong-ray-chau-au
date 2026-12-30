@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ kb a [ 1, true ]
+HINT Mèo
+KQ kb b [ 1, false ]
+HINT Mèo
+KQ LOI []
+  ✓  1 e2e/l2-tam.spec.mjs:192:29 › kb (1.5m)
+
+  1 passed (1.6m)
