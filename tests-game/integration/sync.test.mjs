@@ -21,7 +21,7 @@ test('mọi game dùng CÙNG một bản khung bàn chơi và phòng (không l�
 });
 test('mọi game trên trang chủ mở được từ Messenger và phòng giao lưu', () => {
   const m = read('core/msgr.js'), miss = homeGames().map(g => g.id).filter(id => !m.includes(`'${id}'`) && !m.includes(`"${id}"`) && !/PBG.*GAMES|window\.GAMES/.test(m));
-  assert.deepEqual(miss, ['duong-mon'], 'chỉ Thiên Nhiên Gọi Mời đang thiếu (known-issues.json); game khác thiếu là lỗi mới');
+  assert.deepEqual(miss, [], 'game nào cũng phải mở phòng được từ Messenger');
 });
 test('luật Firestore vẫn giữ các chốt bảo vệ tài khoản và xu', () => {
   const r = read('firebase/firestore.rules');
