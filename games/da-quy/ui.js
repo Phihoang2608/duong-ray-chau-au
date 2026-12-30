@@ -432,10 +432,20 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     const last=footer.querySelector('.dq-last'); if(last) morph(last,lastLine(S,api));
     placePop(S,ME,api);
   }
+  // Chỉ giữ lựa chọn khi người chơi vẫn nhìn thấy đúng lá ở ô cũ.
+  let pickedKey=null;
+  function cardKey(S,ME,x){
+    const id=x.deck ? S.decks[x.deck]?.length || null :
+      x.res!=null ? S.P[ME]?.res[x.res] : S.board[x.lv]?.[x.i];
+    return id==null ? null : [S.t0,ME,id].join(':');
+  }
   function render(S,ME,api){ ensureHdr(); document.documentElement.classList.add('dqingame'); setTimeout(()=>S.P.forEach((q,i)=>PREV[i]=q.pts),0);
     if(!root){ document.getElementById('tb-game').innerHTML=A.defs()+'<div id="dq"></div>'; root=$('#dq'); root.addEventListener('click',onClick); }
 
     fit(); const t=api.now(), my=S.phase==='play'&&S.turn===ME, P=ME>=0?S.P[ME]:null;
+    if (pick && (!P || S.phase!=='play' || S.step!=='main' || pickedKey!==cardKey(S,ME,pick))){
+      pick=null; peek=null;
+    }
     if (!my){ sel=[]; if(pick&&pick.res==null) pick=null; }
     if(lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv;
     const motion=prepareMotion(S,ev,isNew);
@@ -498,6 +508,10 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if(e.target.closest('[data-hist]')){ showHist(); return; } const tl=e.target.closest('[data-tool]'); if(tl){ const k=tl.dataset.tool; if(k==='chat'){ const cb=document.getElementById('tb-chatbtn'); if(cb) cb.click(); } else if(k==='fx'){ cycleFx(); } else if(k==='app'){ window.PBG&&PBG.install(); } else if(k==='acc'){ if(window.PBG) (PBG.user?PBG.open():PBG.login()); } else if(k==='fs') toggleFS(); else if(k==='snd'){ const sb=document.getElementById('tb-sound'); sb&&sb.click(); tl.textContent=SFX.on===false?'🔇':'🔊'; } else if(k==='rules'){ const rb=document.getElementById('tb-rules'); rb&&rb.click(); }  return; } const rt=e.target.closest('[data-ret]'); if(rt){ api.act({t:'ret',c:+rt.dataset.ret}); return; }
     const cd=e.target.closest('[data-lv],[data-res],[data-deck]'); if(cd){ const d=cd.dataset;
       const np = d.deck?{deck:+d.deck}:d.res!=null?{res:+d.res}:{lv:+d.lv,i:+d.i};
+      const key=cardKey(S,ME,np);
+      if(key===null){ pick=null; peek=null; updateSelection(S,ME,api); api.toast(np.deck?'Chồng thẻ này đã hết.':'Thẻ này không còn ở đây.'); return; }
+      if(pick && pickedKey!==cardKey(S,ME,pick)){ pick=null; peek=null; }
+      pickedKey=key;
       const isTouch = matchMedia('(pointer:coarse)').matches;
       if (!isTouch && pick && JSON.stringify(pick)===JSON.stringify(np) && my && !np.deck){ const cid=np.res!=null?S.P[ME].res[np.res]:S.board[np.lv][np.i]; if(DQ.payPlan(S.P[ME],DQ.CARDS[cid])){ api.act(np.res!=null?{t:'buy',res:np.res}:{t:'buy',lv:np.lv,i:np.i}); pick=null; return; } }
       { const pk=np.deck?{deck:np.deck}:{cid:np.res!=null?(S.P[ME]?S.P[ME].res[np.res]:null):S.board[np.lv][np.i]};
@@ -511,6 +525,9 @@ const cid=pick.deck?null:(pick.res!=null?P.res[pick.res]:S.board[pick.lv][pick.i
     if (a==='review'){ showReview(window.__S,api); return; }
     if (a==='victory'){ showVictory(window.__S,ME_,api,true); return; }
     if (a==='take'){ api.act({t:'take',g:sel.slice()}); sel=[]; return; }
+    if ((a==='buy'||a==='reserve') && pick && (!my || S.step!=='main' || pickedKey!==cardKey(S,ME,pick))){
+      pick=null; peek=null; updateSelection(S,ME,api); return;
+    }
     if (a==='buy'&&pick){ api.act(pick.res!=null?{t:'buy',res:pick.res}:{t:'buy',lv:pick.lv,i:pick.i}); pick=null; return; }
     if (a==='reserve'&&pick){ api.act(pick.deck?{t:'reserve',deck:pick.deck}:{t:'reserve',lv:pick.lv,i:pick.i}); pick=null; return; } }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); try{ checkVictory(S,ME,api); }catch(e){ console.error(e); } }, tickView };
