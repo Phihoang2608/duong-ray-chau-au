@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+KQ roi {"ok":1,"truoc":{"on":true,"fac":"vag","turn":"cat","vb":[],"nx":"Chờ lượt","menu":0},"menu":{"on":false,"fac":"vag","turn":"cat","vb":[],"nx":"Chờ lượt","menu":["▶ Tiếp tục ván","👥 Tạo phòng","Chơi với máy","🔑 Vào","📖 Cách chơi","🔊 Âm thanh: bật","🟢 Máy yếu (2D): bật","🏠 Về trang chủ 1 Ván"]},"co":true,"sau":{"on":false,"fac":"vag","turn":"cat","vb":[],"nx":"Chờ lượt","menu":0}} LOI [[],[]]
+  ✓  1 e2e/l2-tam.spec.mjs:168:29 › roi (1.0m)
+
+  1 passed (1.2m)
