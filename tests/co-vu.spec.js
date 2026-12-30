@@ -47,8 +47,9 @@ test('cuối ván: nhiệm vụ xong có nút Nhận, chạm là nhận đúng m
 
 /* menu gọn (30/12): công tắc Tin cổ vũ nằm trong Cài đặt (menu ba chấm), phần Trong ván */
 const swCv = p => p.locator('.cd-ov .nv-cd .cd-sw[aria-label="Tin cổ vũ"]');
-test('tắt trong Cài đặt của menu ba chấm thì không còn tin nào, tải lại vẫn tắt', async ({ page }) => {
-  const tk = await taoTK(); await dangNhap(page, tk, '/games/ganh-xiec/'); await san(page); await donBang(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-sound'); await cham(page, swCv(page)); await expect(swCv(page)).toHaveAttribute('aria-checked', 'false'); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); await cham(page, '.cd-ov .cd-x');
+/* trước ván, menu chung vẫn đủ dòng (menu chỉ gọn khi đang trong ván) */
+test('tắt trong menu ba chấm thì không còn tin nào, tải lại vẫn tắt', async ({ page }) => {
+  const tk = await taoTK(); await dangNhap(page, tk, '/games/ganh-xiec/'); await san(page); await donBang(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-cv'); await expect(page.locator('#tb-cv')).toContainText('tắt');
   await page.reload(); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000); await expect(tin(page)).toHaveCount(0); });
 
 /* Đá Quý: công tắc nằm trong Cài đặt (menu gọn 26/12), bấm thử ở menu-da-quy.spec.js */
