@@ -559,13 +559,13 @@ const Table = (()=>{
     const ds=[...dd.querySelectorAll(':scope>button,:scope>a,#nv-xt>button')];
     ds.forEach(b=>b.classList.remove('nv-an')); let zr=document.getElementById('nv-zm'); if(!trong){ if(zr) zr.hidden=true; return; }
     const fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled), xem=document.body.classList.contains('xem')||MODE==='watcher';
-    const da={}, zin=[], zout=[];
+    const da={}, zin=[], zout=[]; { const f=document.getElementById('tb-fs'); if(f&&fsOk) da[ngTen(f).toLowerCase()]=1; }
     ds.forEach(b=>{ const t=ngTen(b); let an=NG_ID[b.id]||NG_AN.test(t);
       if(b.id==='tb-fs') an=!fsOk;                                   /* iPhone không bật được toàn màn hình: không hiện mục bấm vào không có gì */
       else if(b.id==='tb-leave') an=an||xem;                          /* người xem: nút Trang chủ đã là rời đi */
       else if(/^Phóng to/i.test(t)&&!/^Phóng to (bảng|ô)/i.test(t)){ zin.push(b); an=true; }
       else if(/^Thu nhỏ/i.test(t)&&!/màn hình/i.test(t)){ zout.push(b); an=true; }
-      const k=t.toLowerCase(); if(!an&&k&&b.style.display!=='none'){ if(da[k]) an=true; else da[k]=1; }  /* hai dòng cùng chữ: giữ một */
+      const k=t.toLowerCase(); if(!an&&k&&b.id!=='tb-fs'&&b.style.display!=='none'&&getComputedStyle(b).display!=='none'){ if(da[k]) an=true; else da[k]=1; }  /* hai dòng cùng chữ: giữ một (dòng đang ẩn sẵn và nút Toàn màn hình chung không tính) */
       if(an) b.classList.add('nv-an'); });
     if(zin.length||zout.length){ if(!zr){ zr=document.createElement('div'); zr.id='nv-zm'; zr.className='nv-zm'; zr.innerHTML='<span class="nv-ic">⤢</span><span class="nv-lb">Cỡ bàn</span><button type="button" data-z="-1" aria-label="Thu nhỏ bàn">−</button><button type="button" data-z="1" aria-label="Phóng to bàn">+</button>';
         zr.addEventListener('click',e=>{ e.stopPropagation(); const z=e.target.closest('[data-z]'); if(!z) return; const L=z.dataset.z==='1'?zr._in:zr._out; if(L&&L[0]) L[0].click(); }); }
