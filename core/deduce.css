@@ -791,3 +791,4 @@ body.dd-slim #dd-sh .sh-card{flex:0 1 auto;min-width:0}
 body.dd-slim #dd-sh .sh-card .sh-pol img{width:min(26vw,18dvh,120px);height:auto;margin:0 auto}
 body.dd-slim #dd-sh .sh-card small{color:var(--dd-ink);margin-top:2px}
 body.dd-slim #dd-sh:has([data-nom],[data-pw])>.dd-grid{order:1} /* phải chạm vào một người: danh sách người nằm ngay dưới nút */
+body.dd-slim #dd-sh>.dd-pn p b{display:inline-block;white-space:nowrap}
