@@ -10,8 +10,11 @@ for (let n = 0; n < NHOM; n++) test(`phòng chờ mọi game chỉ có nút Thê
   await prep(ctx, { broker: new Broker(), name: 'Phi', uid: 'u_phi0001' });
   for (const id of ID.filter((_, i) => i % NHOM === n)) { const p = await ctx.newPage(), loi = watch(p);
     await p.goto(`/games/${id}/#mk-NUT${n}`); await p.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(p); await p.waitForTimeout(500);
-    await expect(p.locator('#tb-box [data-wr=add]'), id).toHaveCount(1); await expect(p.locator('#tb-box'), id).toContainText('Thêm máy');
-    await expect(p.locator('#tb-box'), id).not.toContainText(/máy có tên/i); await expect(p.locator('#l-aitog, [data-wr=named]'), id).toHaveCount(0);
-    await p.evaluate(() => document.querySelector('#tb-box [data-wr=add]').click()); await expect(p.locator('#tb-box [data-wr=del]'), id).toHaveCount(1);
+    /* Đường Ray (từ V 614 nạp core/table.js để thế chỗ máy) vẫn dùng phòng chờ riêng #lroom của core/lobby-room.js: soát đúng chỗ đó */
+    const B = await p.locator('#lroom').count() ? '#lroom' : '#tb-box';
+    await expect(p.locator(B + ' [data-wr=add]'), id).toHaveCount(1); await expect(p.locator(B), id).toContainText('Thêm máy');
+    await expect(p.locator(B), id).not.toContainText(/máy có tên/i); await expect(p.locator('#l-aitog, [data-wr=named]'), id).toHaveCount(0);
+    await p.evaluate(B => document.querySelector(B + ' [data-wr=add]').click(), B);
+    if (B === '#tb-box') await expect(p.locator('#tb-box [data-wr=del]'), id).toHaveCount(1); else await expect(p.locator('#lroom .wr-cnt'), id).toHaveText(/^2\//);
     expect(loi, id).toEqual([]); await p.close(); }
   await ctx.close(); });
