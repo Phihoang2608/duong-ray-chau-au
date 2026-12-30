@@ -316,16 +316,15 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 #askBox .lkPick .lkCard.tinker{--mau:linear-gradient(152deg,#bb7043,#884229 54%,#572818)}
 #askBox .lkCard .lh{flex-basis:18cqw;padding:0 0 1cqw}
 #askBox .lkCard .lh b{text-align:center;font-size:10.2cqw}
-#askBox .lkCard .lt{flex-basis:67cqw;background:radial-gradient(ellipse at 50% 33%,#fff4cb 0%,#c5d2d3 39%,#68879b)}
-#askBox .ranger .lt{background:radial-gradient(ellipse at 50% 33%,#fff4cb,#c1d9b3 44%,#598873)}
-#askBox .tinker .lt{background:radial-gradient(ellipse at 50% 33%,#fff4cb,#f1c891 44%,#ba794f)}
-#askBox .lkCard .lt:before{content:"";position:absolute;inset:0;background:currentColor;opacity:.24;color:#224238;clip-path:polygon(0 0,8% 0,11% 17%,23% 8%,13% 23%,19% 58%,27% 0,30% 0,27% 56%,53% 81%,69% 68%,75% 0,79% 0,79% 48%,90% 0,96% 0,93% 24%,100% 11%,100% 100%,0 100%)}
-#askBox .lkCard .lt>img{height:85%;width:100%;top:3%;object-fit:contain;filter:drop-shadow(0 1cqw 1.3cqw #241a154a)}
-#askBox .lkCard .vt{height:24cqw;gap:4cqw;padding:0 0 1.9cqw;background:linear-gradient(transparent,#142528b8 49%,#0a2028eb)}
-#askBox .lkCard .vt img{width:16cqw;height:16cqw;object-fit:contain;border-radius:50%;margin:0;background:#fff4db;box-shadow:0 0 0 1cqw #ffde94}
-#askBox .lkCard .lc{display:flex;flex-direction:column;gap:1.4cqw;padding:1cqw 1cqw 0;font:700 7.7cqw/1.1 var(--chu);white-space:normal}
-#askBox .lkCard .lc strong{display:flex;align-items:center;justify-content:center;gap:1cqw;color:#ffdf93;font:800 9cqw/1 var(--chu)}
-#askBox .lkCard .lc img{height:11cqw;width:11cqw;object-fit:contain;margin:0}
+#askBox .lkCard .lt{flex-basis:70cqw;border-radius:7cqw;background:#183c41}
+#askBox .lkCard .lt>img{position:absolute;left:0;top:-3%;width:301%;max-width:none;height:auto;object-fit:contain;margin:0}
+#askBox .lkCard.thief .lt>img{left:-100.5%;top:-8%}
+#askBox .lkCard.tinker .lt>img{left:-201%}
+#askBox .lkCard .vt{height:23cqw;gap:4.5cqw;padding:0 0 2.5cqw;background:linear-gradient(transparent,#10131dcc 78%)}
+#askBox .lkCard .vt img{width:15.6cqw;height:15.6cqw;object-fit:contain;border-radius:50%;margin:0;background:#fff6dc;box-shadow:0 0 0 .8cqw #efc57a,0 1cqw 2cqw #161712}
+#askBox .lkCard .lc{display:flex;flex-direction:column;gap:1.2cqw;padding:1cqw .6cqw 0;font:700 7.55cqw/1.09 var(--chu);white-space:normal}
+#askBox .lkCard .lc strong{display:flex;align-items:center;justify-content:center;gap:1.4cqw;color:#ffe7ac;font:800 9cqw/1 var(--chu)}
+#askBox .lkCard .lc img{height:10.5cqw;width:10.5cqw;object-fit:contain;margin:0}
 #bangNV [data-lkitem]{cursor:pointer;pointer-events:auto}
 #lenh.p-vag{--size:clamp(23px,4.7vh,40px);width:calc(4 * var(--size) + 16px);padding:0 4px 4px;gap:3px;flex-direction:column}
 #lenh.p-vag .tl{width:calc(100% + 8px);margin:0 -4px;font-size:clamp(12px,1.9vh,17px);line-height:1.35}
@@ -1866,23 +1865,24 @@ function datNhaDau(k, first){
 }
 /* Lãng khách chọn khu rừng đứng lúc đầu: chọn xong vẫn đổi khu khác được, tới khi bấm Xong */
 const LK = [
-  {name:'Đạo chích', skill:'Trộm bài', art:'raccoon', gear:['tea','sword'], text:'Lấy ngẫu nhiên 1 lá trên tay một phe cùng khu.'},
-  {name:'Thợ thủ công', skill:'Nhặt lại', art:'vag1', gear:['bag','hammer'], text:'Lấy 1 lá khớp loài khu đang đứng từ chồng bài bỏ.'},
-  {name:'Kiểm lâm', skill:'Ẩn náu', art:'vag2', gear:['crossbow','sword'], text:'Sửa tối đa 3 món hỏng rồi chuyển ngay sang Ban đêm.'}
+  {name:'Đạo chích', skill:'Trộm bài',  gear:['tea','sword'], text:'Lấy ngẫu nhiên 1 lá từ tay một phe cùng khu.'},
+  {name:'Thợ thủ công', skill:'Nhặt lại',  gear:['bag','hammer'], text:'Nhặt 1 lá cùng loài với khu hoặc lá Chim từ chồng bỏ.'},
+  {name:'Kiểm lâm', skill:'Ẩn náu',  gear:['crossbow','sword'], text:'Sửa tối đa 3 món hỏng rồi chuyển ngay sang Ban đêm.'}
 ];
+const lkGear = i => ['boots','torch',...LK[i].gear];
 const lkActive = () => S.rv >= 11 && S.vag.chosen;
 function equipLK(i){
   const v = S.vag;
   v.ch = i; v.chosen = true;
-  v.items = ['boots','torch',...LK[i].gear].map(k => ({k,st:'r'}));
+  v.items = lkGear(i).map(k => ({k,st:'r'}));
 }
 function chooseLK(first){
   ask('Chọn Lãng Khách', [2,0,1].map(i => {
     const t = LK[i];
-    const gear=['boots','torch',...t.gear], names=gear.map(k=>ITEMS[k].n).join(', ');
+    const gear=lkGear(i), names=gear.map(k=>ITEMS[k].n).join(', ');
     return [`<span class="labai ltl lkCard ${['thief','tinker','ranger'][i]}">
       <span class="lh"><b>${t.name}</b></span>
-      <span class="lt"><img decoding="sync" src="img/bang-cut-${t.art}.webp" alt=""><span class="vt" title="${names}">${gear.map(itI).join('')}</span></span>
+      <span class="lt"><img decoding="sync" src="img/lang-khach-621.webp" alt=""><span class="vt" title="${names}">${gear.map(itI).join('')}</span></span>
       <span class="lc"><strong>${itI('torch')}${t.skill}</strong><span>${t.text}</span></span>
     </span>`, () => {
       equipLK(i); log('Lãng Khách chọn ' + t.name); chonRungDau(first);
