@@ -1427,8 +1427,10 @@ const KEMAU = [
   [/^Lãng khách làm mới (\d+) vật phẩm/, 'repair', 'Làm mới $1 món'], [/lục soát tàn tích/, 'explore', 'Lục tàn tích'], [/tiếp tế (Đội Mèo|Đội Chim|Liên minh Rừng):/, 'aid', 'Giúp @'], [/bắn nỏ vào (Đội Mèo|Đội Chim|Liên minh Rừng) tại/, 'strike', 'Bắn @'], [/hoàn thành nhiệm vụ/, 'quest', 'Xong nhiệm vụ'], [/^Lãng khách sửa /, 'repair', 'Sửa đồ'], [/nghỉ (?:ngơi|trong rừng): sửa/, 'rest', 'Nghỉ, sửa đồ'],
   [/chơi lá Thống trị/, 'dominance', 'Lá Thống trị'], [/lấy lá Thống trị/, 'takedom', 'Lấy lá Thống trị'], [/ dùng lá (.+)\.$/, 'eff', '$1'], [/ bốc (\d+) lá bài\.$/, 'quest', 'Rút $1 lá']];
 const KE = {L: [], nay: null, hen: 0, g: null, NHIP: 1100, GIU: 3200,
-  doc(t){ for (const [m, k, chu] of KEMAU){ const x = m.exec(t); if (x) return {k, chu: chu.replace('$1', x[1] || '').replace('@', () => { const f = FACS.find(f => FAC[f].name === x[1]); return f ? `<img class="mt" src="${avF(f)}" alt="${FAC[f].short}">` : ''; })}; } return null; },
-  nhan(t){ if (GIO.tua || !S || !gameStarted) return; const v = KE.doc(t); if (!v) return; if (KE.g !== S){ KE.g = S; KE.L = []; KE.nay = null; } v.f = S.turn; KE.L.push(v); if (KE.L.length > 6) KE.L.splice(0, KE.L.length - 6); if (!KE.hen) KE.buoc(); },
+  doc(t){ for (const [m, k, chu] of KEMAU){ const x = m.exec(t); if (x) return {k, chu: chu.replace('$1', x[1] || '').replace('@', () => { const f = FACS.find(f => FAC[f].name === x[1]); return f ? KE.mat(f) : ''; }), ai: /^Bệnh viện/.test(t) ? 'cat' : FACS.find(f => t.startsWith(FAC[f].name)) || null}; } return null; },
+  mat: f => `<img class="mt" src="${avF(f)}" alt="${FAC[f].short}">`,
+  nhan(t){ if (GIO.tua || !S || !gameStarted) return; const v = KE.doc(t); if (!v) return; if (KE.g !== S){ KE.g = S; KE.L = []; KE.nay = null; } v.f = S.turn; if (v.ai && v.ai !== v.f) v.chu = KE.mat(v.ai) + ' ' + v.chu;      // việc của phe khác xen vào (Phục kích, Hồi sinh): kèm mặt phe đó
+    KE.L.push(v); if (KE.L.length > 6) KE.L.splice(0, KE.L.length - 6); if (!KE.hen) KE.buoc(); },
   buoc(){ KE.hen = 0; if (KE.g !== S || S.over){ KE.L = []; KE.nay = null; return; } while (KE.L.length && KE.L[0].f !== S.turn) KE.L.shift(); const v = KE.L.shift(); if (!v && !KE.nay) return; KE.nay = v || null; KE.hen = setTimeout(KE.buoc, v ? KE.L.length ? KE.NHIP : KE.GIU : 0); if (!minhCam(S.turn)) try { dockUpd(); } catch (_){} },
   chu(){ const v = KE.nay; return v && KE.g === S && v.f === S.turn ? `${hN(v.k)}<i class="kv">${v.chu}</i>` : ''; }};
 const count = (cid, f, t) => S.cl[cid].slots.filter(s => s && s.fac === f && (!t || s.type === t)).length;
@@ -4591,7 +4593,7 @@ function dockUpd(){
   const [cot, co, dau0] = sltoMo() || uhtoMo() ? sltoNut(LAM.length) : dockXep(LAM.length); dockCho(cot, co, f + S.round); datHTML(dk, nxt + `<div class="vi${LAM.length ? ' o' : ''}${cot > 2 ? ' c3' : ''}" style="--cot:${cot};--vb:${co}px;--d0:${dau0}">${h}</div>`);
   /* thông báo: chỉ tên phe và đúng một việc cần làm; buổi nào thì đã có hình mặt trời, mặt trăng */
   let hint = ''; const chon = document.querySelector('#chooseBox.on .abm'), hd = chon ? chon.textContent : '';
-  if (!human && !((S.pick || S.pend) && !S.ai[f] && !S.busy) || NET.on && NET.fac !== f) hint = !S.ai[f] && !(NET.on && NET.fac !== f) ? '' : 'đang đi';
+  if (!human && !((S.pick || S.pend) && !S.ai[f] && !S.busy) || NET.on && NET.fac !== f) hint = !S.ai[f] && !(NET.on && NET.fac !== f) ? '' : hoiMo() && HOI.f !== f && !S.ai[HOI.f] && !hoiCua(HOI.f) ? `Chờ ${FAC[HOI.f].short} chọn` : 'đang đi';
   else if (hoiMo() && !hoiCua(HOI.f)) hint = `Chờ ${FAC[HOI.f].short} chọn`;      // lượt mình mà phe khác đang phải trả lời (vd. Mèo hồi sinh): nói rõ đang chờ ai
   else if (S.askBuild) hint = 'Xây gì?';
   else if (/^Đánh phe/.test(hd)) hint = 'Đánh ai?';
