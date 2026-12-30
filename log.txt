@@ -1,0 +1,72 @@
+03:28:29 [33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+03:28:29 [36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+03:28:29 [36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+03:28:29 [33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+03:28:29 [36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+03:28:30 
+03:28:30 [36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+03:28:32 [32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+03:28:37 [36m[1mi [22m[39m Running script: [1mnpx playwright test overlay-blocking --project=firefox --retries=0 --reporter=list[22m
+03:28:37 
+03:28:37 Running 51 tests using 3 workers
+03:28:37 
+03:28:58   ✓   3 [firefox] › overlay-blocking.spec.js:21:24 › game ba-cay: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.0s)
+03:28:59   ✓   2 [firefox] › overlay-blocking.spec.js:21:24 › game bai-tan: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.8s)
+03:29:02   ✓   1 [firefox] › overlay-blocking.spec.js:21:24 › game avalon: vào, bắt đầu ván, bấm được, thoát về trang chủ (13.6s)
+03:29:10   ✓   5 [firefox] › overlay-blocking.spec.js:21:24 › game bau-cua: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.9s)
+03:29:14   ✓   6 [firefox] › overlay-blocking.spec.js:21:24 › game bien-muoi: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.1s)
+03:29:15   ✓   4 [firefox] › overlay-blocking.spec.js:21:24 › game bang: vào, bắt đầu ván, bấm được, thoát về trang chủ (17.2s)
+03:29:20   ✓   7 [firefox] › overlay-blocking.spec.js:21:24 › game bon-mau: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.2s)
+03:29:24   ✓   8 [firefox] › overlay-blocking.spec.js:21:24 › game ca-ngua: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.2s)
+03:29:25   ✓   9 [firefox] › overlay-blocking.spec.js:21:24 › game cat-te: vào, bắt đầu ván, bấm được, thoát về trang chủ (9.8s)
+03:29:29   ✓  10 [firefox] › overlay-blocking.spec.js:21:24 › game chess: vào, bắt đầu ván, bấm được, thoát về trang chủ (9.6s)
+03:29:34   ✓  11 [firefox] › overlay-blocking.spec.js:21:24 › game chess-3d: vào, bắt đầu ván, bấm được, thoát về trang chủ (9.4s)
+03:29:35   ✓  12 [firefox] › overlay-blocking.spec.js:21:24 › game co-ganh: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.0s)
+03:29:39   ✓  13 [firefox] › overlay-blocking.spec.js:21:24 › game co-tuong: vào, bắt đầu ván, bấm được, thoát về trang chủ (9.6s)
+03:29:46   ✓  15 [firefox] › overlay-blocking.spec.js:21:24 › game co-vay: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.9s)
+03:29:49   ✓  14 [firefox] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (15.4s)
+03:29:58   ✓  16 [firefox] › overlay-blocking.spec.js:21:24 › game da-quy: vào, bắt đầu ván, bấm được, thoát về trang chủ (18.7s)
+03:30:00   ✓  18 [firefox] › overlay-blocking.spec.js:21:24 › game dem-ninja: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.0s)
+03:30:02   ✓  17 [firefox] › overlay-blocking.spec.js:21:24 › game dao-khai-hoang: vào, bắt đầu ván, bấm được, thoát về trang chủ (15.9s)
+03:30:09   ✓  19 [firefox] › overlay-blocking.spec.js:21:24 › game den-long: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.0s)
+03:30:13   ✓  21 [firefox] › overlay-blocking.spec.js:21:24 › game duong-ray-bac-my: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.6s)
+03:30:16   ✓  20 [firefox] › overlay-blocking.spec.js:21:24 › game duong-mon: vào, bắt đầu ván, bấm được, thoát về trang chủ (15.9s)
+03:30:21   ✓  22 [firefox] › overlay-blocking.spec.js:21:24 › game duong-ray-chau-au: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.5s)
+03:30:26   ✓  23 [firefox] › overlay-blocking.spec.js:21:24 › game gach-bong: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.5s)
+03:30:29   ✓  24 [firefox] › overlay-blocking.spec.js:21:24 › game ganh-xiec: vào, bắt đầu ván, bấm được, thoát về trang chủ (13.1s)
+03:30:32   ✓  25 [firefox] › overlay-blocking.spec.js:21:24 › game lat-7: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.9s)
+03:30:37   ✓  26 [firefox] › overlay-blocking.spec.js:21:24 › game lieng: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.0s)
+03:30:40   ✓  27 [firefox] › overlay-blocking.spec.js:21:24 › game lo-to: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.6s)
+03:30:44   ✓  28 [firefox] › overlay-blocking.spec.js:21:24 › game ma-soi: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.8s)
+03:30:50   ✓  29 [firefox] › overlay-blocking.spec.js:21:24 › game mau-binh: vào, bắt đầu ván, bấm được, thoát về trang chủ (13.4s)
+03:30:52   ✓  30 [firefox] › overlay-blocking.spec.js:21:24 › game meo-no: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.1s)
+03:30:57   ✓  31 [firefox] › overlay-blocking.spec.js:21:24 › game nha-doc-tai: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.8s)
+03:31:02   ✓  32 [firefox] › overlay-blocking.spec.js:21:24 › game o-an-quan: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.8s)
+03:31:03   ✓  33 [firefox] › overlay-blocking.spec.js:21:24 › game phom: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.2s)
+03:31:05   ✓  35 [firefox] › overlay-blocking.spec.js:21:24 › game rung-tranh-ba: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.7s)
+03:31:09   ✓  34 [firefox] › overlay-blocking.spec.js:21:24 › game poker: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.1s)
+03:31:15   ✓  36 [firefox] › overlay-blocking.spec.js:21:24 › game sam-loc: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.6s)
+03:31:16   ✓  37 [firefox] › overlay-blocking.spec.js:21:24 › game side-effects: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.8s)
+03:31:24   ✓  38 [firefox] › overlay-blocking.spec.js:21:24 › game the-gang: vào, bắt đầu ván, bấm được, thoát về trang chủ (14.6s)
+03:31:31   ✓  39 [firefox] › overlay-blocking.spec.js:21:24 › game thung-lung: vào, bắt đầu ván, bấm được, thoát về trang chủ (15.6s)
+03:31:32   ✓  40 [firefox] › overlay-blocking.spec.js:21:24 › game thuyen-truong: vào, bắt đầu ván, bấm được, thoát về trang chủ (16.4s)
+03:31:41   ✓  41 [firefox] › overlay-blocking.spec.js:21:24 › game tiec-sushi: vào, bắt đầu ván, bấm được, thoát về trang chủ (16.8s)
+03:31:43   ✓  42 [firefox] › overlay-blocking.spec.js:21:24 › game tien-len: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.8s)
+03:31:45   ✓  43 [firefox] › overlay-blocking.spec.js:21:24 › game tlmb: vào, bắt đầu ván, bấm được, thoát về trang chủ (12.8s)
+03:31:51   ✓  44 [firefox] › overlay-blocking.spec.js:21:24 › game van-dong-vien: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.7s)
+03:31:55   ✓  46 [firefox] › overlay-blocking.spec.js:21:24 › game xi-to: vào, bắt đầu ván, bấm được, thoát về trang chủ (10.3s)
+03:31:57   ✓  45 [firefox] › overlay-blocking.spec.js:21:24 › game xi-dach: vào, bắt đầu ván, bấm được, thoát về trang chủ (13.7s)
+03:32:03   ✓  47 [firefox] › overlay-blocking.spec.js:21:24 › game xoc-dia: vào, bắt đầu ván, bấm được, thoát về trang chủ (11.8s)
+03:32:03   -  50 [firefox] › overlay-blocking.spec.js:47:1 › Rừng Tranh Bá cầm dọc điện thoại: mở "Cách chơi" không bị màn nhắc xoay ngang che kín, quay lại được @loi-cu
+03:32:04   -  51 [firefox] › overlay-blocking.spec.js:51:1 › Rừng Tranh Bá mở lên: màn chờ che kín, vào thẳng một trang, không lộ bảng trống
+03:32:06   ✓  49 [firefox] › overlay-blocking.spec.js:45:1 › Hải Tặc Săn Vàng: bảng "Chín nhân vật" mở ra đóng lại được @loi-cu (9.1s)
+03:32:08   ✓  48 [firefox] › overlay-blocking.spec.js:43:1 › Thương Nhân Đá Quý: menu ba chấm vừa mở không tự tắt khi trang đổi trạng thái @loi-cu (12.7s)
+03:32:08 
+03:32:08   2 skipped
+03:32:08   49 passed (3.5m)
+03:32:08 [32m[1m✔ [22m[39m Script exited successfully (code 0)
+03:32:09 [36m[1mi  emulators:[22m[39m Shutting down emulators.
+03:32:09 [36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+03:32:09 [36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+03:32:09 [36m[1mi  hub:[22m[39m Stopping emulator hub
+03:32:09 [36m[1mi  logging:[22m[39m Stopping Logging Emulator
