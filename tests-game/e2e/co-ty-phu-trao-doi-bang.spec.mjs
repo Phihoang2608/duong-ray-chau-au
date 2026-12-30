@@ -11,7 +11,7 @@ const the = (page, ai, B, giu = true) => page.evaluate(([ai, B, giu]) => { const
   S.cash = S.cash.map(() => 1000); S.pos = S.pos.map(() => 20); S.pos.forEach((x, k) => { __tp.disp[k] = x; }); __tp.rr(); __tp.place(); }, [ai, B, giu]);
 const bam = async (page, q) => { await page.waitForTimeout(950); await page.locator(q).first().click({ timeout: 6000 }); };
 /* nút trong bảng: đủ to để chạm, nằm trong bảng, chữ không bị cắt, không đè nhau */
-const soi = async page => { await page.waitForTimeout(450); /* chờ bảng trượt lên xong */ return soiNgay(page); };
+const soi = async page => { await page.waitForFunction(() => { const x = document.querySelector('#ov .sh.xds'); return x && [x, x.parentElement].every(e => e.getAnimations().every(a => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)); }, null, { timeout: 8000 }); /* chờ bảng trượt lên xong, máy chậm cũng đo đúng */ return soiNgay(page); };
 const soiNgay = page => page.evaluate(() => { const o = [], sh = document.querySelector('#ov .sh.xds'); if (!sh) return ['không thấy bảng']; const s = sh.getBoundingClientRect(); if (s.left < -1 || s.right > innerWidth + 1 || s.bottom > innerHeight + 1 || s.top < 0) o.push('bảng tràn màn hình'); if (sh.scrollWidth > sh.clientWidth + 1) o.push('bảng tràn ngang');
   for (const b of sh.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.height < 32 || r.width < 32) o.push('nút nhỏ: ' + b.textContent.trim()); if (r.left < s.left - 1 || r.right > s.right + 1) o.push('nút lòi ngang: ' + b.textContent.trim()); }
   for (const e of sh.querySelectorAll('.xdi b,.xdi small,.xdi em,.xdh,.xdsum b')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') o.push('chữ bị cắt: ' + e.textContent); return o; });
@@ -33,6 +33,8 @@ test('chưa trao đổi được thì nói rõ lý do; máy đồng ý món hờ
   await the(page, B, ME); await page.waitForTimeout(400); await page.locator('#bar [data-a=trade]').click({ force: true }); await bao('Tới lượt bạn thì trao đổi được'); await expect(page.locator('#ov .xds')).toHaveCount(0);
   await the(page, ME, B); await bam(page, '#bar [data-a=trade]'); await expect(page.locator('#ov .xdh.a'), 'chỉ có một đối thủ thì chọn sẵn').toBeVisible(); await bam(page, '#ov [data-a=offer]'); await bao('Chọn đất hoặc nhập tiền trước đã');
   await page.fill('#ov [data-tr=gc]', '5000'); await expect(page.locator('.xdsum')).toContainText('Bạn chỉ có 1000Đ'); await bam(page, '#ov [data-a=offer]'); expect(await page.evaluate(() => __tp.S.trade)).toBe(null);
+  /* còn 8 giây mà mở bảng soạn thì được thêm giờ, bảng không bị đóng giữa chừng */
+  await bam(page, '#ov .xds [data-a=close]'); await the(page, ME, B); await page.evaluate(() => { __tp.S.turnAt = Date.now() - 82000; }); await bam(page, '#bar [data-a=trade]'); await page.waitForTimeout(12000); await expect(page.locator('#ov .xdh.a')).toBeVisible(); expect(await page.evaluate(() => __tp.S.turn === __tp.ME && Date.now() - __tp.S.turnAt < 20000)).toBe(true);
   /* món lỗ cho máy: xin đất, không đưa gì */
   await page.fill('#ov [data-tr=gc]', ''); await bam(page, '#ov [data-k=wp][data-sq="13"]'); await bam(page, '#ov [data-a=offer]'); await page.evaluate(() => { window.__tpBusy = __busy0; }); await bao('từ chối. Thử đưa thêm'); expect(await page.evaluate(() => __tp.S.ow[13])).toBe(B);
   /* món hời: trả 500 cho ô 140 */

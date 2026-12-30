@@ -456,7 +456,9 @@ const TPUI=(()=>{
     const trOn=sh.indexOf('data-tr=')>=0, hk=trOn?trBare(sh):sh;
     if((ov._h!==hk||trOn&&ov._tr!==tr)&&!(trOn&&ov._tr===tr&&trPatch(ov,sh))){ const st=ov.firstElementChild?ov.firstElementChild.scrollTop:0, pl0=ov.querySelector('.pll'), sl=pl0&&!!pl0.querySelector('.bk')===(plSel>=0)?pl0.scrollTop:0; ov.innerHTML=sh; { const q=ov.querySelector('.pll'); if(q) q.scrollTop=sl; } ov.dataset.k=key; if(ov.firstElementChild&&ov.dataset.same==='1') ov.firstElementChild.style.animation='none'; if(ov.firstElementChild) ov.firstElementChild.scrollTop=st; ov.dataset.same=sh?'1':'0'; ov._tc=trOn?trKids(ov.firstElementChild):null; }
     ov._h=hk; ov._tr=trOn?tr:null; if(trOn) ov.querySelectorAll('[data-tr]').forEach(e=>{ const v=tr[e.dataset.tr]||0; if(e!==document.activeElement&&(+e.value||0)!==v) e.value=v||''; }); }
-  function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) { tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); const m=root.querySelector('.xdsum'); if(m&&tr.to>=0) m.innerHTML=tdSum(curS,curME); } }
+  /* đang soạn thì giữ giờ lượt: đồng hồ 90 giây không được đóng bảng giữa chừng (luật cho tối đa 3 lần mỗi lượt) */
+  let soanAt=0; function giuGio(mo){ const S=curS, t=Date.now(); if(!S||!curApi||S.turn!==curME||!S.turnAt||t-soanAt<5000||(S.soanK===S.turns&&S.soanC>=3)||(t-S.turnAt<(mo?10000:45000))) return; soanAt=t; curApi.act({t:'soan'}); }
+  function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) { tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); const m=root.querySelector('.xdsum'); if(m&&tr.to>=0) m.innerHTML=tdSum(curS,curME); giuGio(); } }
   function rr(){ render(curS,curME,curApi); }
   let lastAct2=0;
   function onClick(e){ const el=e.target.closest('[data-a]'); if(!el&&e.target.classList.contains('ov')){ sel=-1; um=''; tr=null; rr(); return; } if(!el||!curApi) return; const S=curS, a=el.dataset.a, api=curApi, sq=+el.dataset.sq, ME=curME;
@@ -474,11 +476,11 @@ const TPUI=(()=>{
     if(a==='ffl'){ flt=el.dataset.k; snd('pop'); rr(); return; }
     if(a==='free'){ um='free'; sel=-1; snd('pop'); rr(); return; }
     if(a==='logb'){ um='log'; sel=-1; rr(); return; }
-    if(a==='trade'){ const v=tdVi(S,ME,dangDi(S)); if(v){ api.toast(v); return; } const q=S.seats.map((_,i)=>i).filter(i=>i!==ME&&!S.bk[i]); um='trade'; snd('pop'); tr={to:q.length===1?q[0]:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; rr(); return; }
-    if(a==='tadd'){ if(!tr) return; const k=el.dataset.k, mx=S.cash[k==='gc'?ME:tr.to]; tr[k]=Math.min(mx,(tr[k]||0)+(+el.dataset.v)); snd('pop'); const o=root.querySelector(`[data-tr="${k}"]`); if(o) o.value=tr[k]||''; rr(); return; }
+    if(a==='trade'){ const v=tdVi(S,ME,dangDi(S)); if(v){ api.toast(v); return; } const q=S.seats.map((_,i)=>i).filter(i=>i!==ME&&!S.bk[i]); um='trade'; snd('pop'); tr={to:q.length===1?q[0]:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; rr(); giuGio(true); return; }
+    if(a==='tadd'){ if(!tr) return; giuGio(); const k=el.dataset.k, mx=S.cash[k==='gc'?ME:tr.to]; tr[k]=Math.min(mx,(tr[k]||0)+(+el.dataset.v)); snd('pop'); const o=root.querySelector(`[data-tr="${k}"]`); if(o) o.value=tr[k]||''; rr(); return; }
     if(a==='bkask'){ bkAsk=true; rr(); return; }
-    if(a==='tto'){ tr={to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; rr(); return; }
-    if(a==='trp'){ const k=el.dataset.k, ix=tr[k].indexOf(sq); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(sq); rr(); return; }
+    if(a==='tto'){ tr={to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; rr(); giuGio(); return; }
+    if(a==='trp'){ giuGio(); const k=el.dataset.k, ix=tr[k].indexOf(sq); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(sq); rr(); return; }
     if(a==='offer'){ if(!tr||tr.to<0) return; if(!(tr.gp.length+tr.wp.length+(tr.gc||0)+(tr.wc||0))){ api.toast('Chọn đất hoặc nhập tiền trước đã'); return; } if(tr.gc>S.cash[ME]||tr.wc>S.cash[tr.to]){ api.toast(tr.gc>S.cash[ME]?`Bạn chỉ có ${D(S.cash[ME])}`:`Họ chỉ có ${D(S.cash[tr.to])}`); return; } const T={t:'offer',to:tr.to,gp:tr.gp,wp:tr.wp,gc:tr.gc||0,wc:tr.wc||0}; if(!TP.tradeOk(S,{from:ME,to:T.to,gc:T.gc,wc:T.wc,gp:T.gp,wp:T.wp,gj:0,wj:0})){ api.toast('Đề nghị chưa hợp lệ (kiểm tra tiền và đất)'); return; } tr=null; um=''; api.act(T); return; }
     if(a==='rematch'){ api.rematch(); return; }
     if(a==='bid'){ api.act({t:'bid',amt:S.auction.bid+(+el.dataset.inc)}); snd('cash'); return; }

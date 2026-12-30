@@ -191,8 +191,10 @@ const TP=(()=>{
     const ok=(()=>{
     const p=S.turn;
     if(S.trade){ const T=S.trade;
-      if(a.t==='accept'&&seat===T.to){ if(!tradeOk(S,T)||!tradeDo(S,T)){ S.trade=null; log(S,'Giao dịch không còn hợp lệ.'); return true; } log(S,'🤝 '+nm(S,T.to)+' đồng ý trao đổi với '+nm(S,T.from)+'.'); S.trade=null; return true; }
-      if((a.t==='reject'&&seat===T.to)||(a.t==='cancel'&&seat===T.from)){ log(S,a.t==='reject'?nm(S,T.to)+' từ chối trao đổi.':nm(S,T.from)+' rút lại đề nghị.'); S.trade=null; return true; }
+      /* kết quả lần trao đổi gần nhất: giao diện của người gửi và người nhận báo to cho cả hai cùng biết */
+      const kq=k=>{ S.trKq={n:((S.trKq&&S.trKq.n)||0)+1,from:T.from,to:T.to,kq:k}; };
+      if(a.t==='accept'&&seat===T.to){ if(!tradeOk(S,T)||!tradeDo(S,T)){ S.trade=null; kq('loi'); log(S,'Giao dịch không còn hợp lệ.'); return true; } log(S,'🤝 '+nm(S,T.to)+' đồng ý trao đổi với '+nm(S,T.from)+'.'); S.trade=null; kq('ok'); return true; }
+      if((a.t==='reject'&&seat===T.to)||(a.t==='cancel'&&seat===T.from)){ log(S,a.t==='reject'?nm(S,T.to)+' từ chối trao đổi.':nm(S,T.from)+' rút lại đề nghị.'); kq(a.t==='reject'?'no':'huy'); S.trade=null; return true; }
       return false; }
     if(S.auction){ const A=S.auction; if(seat!==A.cur) return false;
       if(a.t==='bid'){ const amt=Math.floor(+a.amt); if(!(amt>A.bid)||amt>S.cash[seat]) return false; A.bid=amt; A.bidder=seat; log(S,nm(S,seat)+' trả '+fmt(amt)+'.'); auctionSettle(S); return true; }
@@ -205,6 +207,8 @@ const TP=(()=>{
       if(mt==='sellb'&&canSell(S,p,a.sq)){ const s=SQ[a.sq]; S.cash[p]+=s.hc/2; if(S.hs[a.sq]===5){ S.tl++; S.hl-=4; } else S.hl++; S.hs[a.sq]--; log(S,nm(S,p)+' bán '+(S.hs[a.sq]===4?'khách sạn':'một nhà')+' ở '+s.n+', nhận '+fmt(s.hc/2)+'.'); return true; }
       if(mt==='mort'&&canMort(S,p,a.sq)){ S.mg[a.sq]=1; S.cash[p]+=mgVal(a.sq); log(S,nm(S,p)+' thế chấp '+SQ[a.sq].n+', nhận '+fmt(mgVal(a.sq))+'.'); return true; }
       if(mt==='unmort'&&S.step!=='debt'&&canUnmort(S,p,a.sq)){ S.mg[a.sq]=0; S.cash[p]-=umCost(a.sq); log(S,nm(S,p)+' chuộc '+SQ[a.sq].n+' với '+fmt(umCost(a.sq))+'.'); return true; }
+      /* đang soạn đề nghị trao đổi: đặt lại đồng hồ lượt (tối đa 3 lần mỗi lượt) để không bị hết giờ, tự kết thúc lượt giữa chừng */
+      if(mt==='soan'&&S.step!=='debt'){ if(S.soanK!==S.turns){ S.soanK=S.turns; S.soanC=0; } if(S.soanC>=3) return false; S.soanC++; return true; }
       if(mt==='offer'&&S.step!=='debt'){ const T={from:p,to:Number(a.to),gc:Math.max(0,Math.floor(+a.gc||0)),wc:Math.max(0,Math.floor(+a.wc||0)),gp:Array.isArray(a.gp)?a.gp.map(Number):null,wp:Array.isArray(a.wp)?a.wp.map(Number):null,gj:Math.floor(+a.gj)||0,wj:Math.floor(+a.wj)||0};
         if(!tradeOk(S,T)) return false; S.trade=T; log(S,'🤝 '+nm(S,p)+' đề nghị trao đổi với '+nm(S,T.to)+'.'); return true; } }
     if(S.step==='roll'){
