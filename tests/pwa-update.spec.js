@@ -1,7 +1,7 @@
 /* Cập nhật web khi người chơi đang đăng nhập; bộ nhớ đệm; mất mạng. Dùng máy chủ thử số 3 (đổi được phiên bản giữa chừng). */
 const C = require('./lib/chung'); const { test, expect, cham, ngu } = C; const MC = 'http://localhost:8793';
 test.describe.configure({ mode: 'serial' });
-test.afterEach(async () => { await fetch(MC + '/__ctl/ngat?v=0'); await fetch(MC + '/__ctl/hut?n=0'); });
+test.afterEach(async () => { await fetch(MC + '/__ctl/ngat?v=0'); await fetch(MC + '/__ctl/hut?n=0'); await fetch(MC + '/__ctl/cham?ms=0'); });
 const V = p => p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const w = r && r.active; if (!w) return 0; return new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data.v); w.postMessage({ t: 'ver' }, [c.port2]); setTimeout(() => ok(-1), 3000); }); });
 const coSW = p => expect.poll(() => V(p).catch(() => 0), { timeout: 25000, message: 'service worker chạy' }).toBeGreaterThan(400);
 
@@ -13,6 +13,15 @@ test('09 đang đăng nhập ở bản cũ (507), web lên bản mới: không m
 test('09b phát hành bản mới lúc đang chơi: không tự tải lại, phiên và kho đăng nhập còn nguyên', async ({ page }) => {
   const tk = await C.taoTK('Dang Choi'); await C.dangNhap(page, tk, MC + '/games/tien-len/'); await coSW(page); await cham(page, '#br-go'); await expect.poll(() => page.evaluate(() => document.body.classList.contains('ingame'))).toBe(true); await page.evaluate(() => { window.__dau = 'con'; }); const v0 = await V(page); await fetch(MC + '/__ctl/tang'); await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update()); await expect.poll(() => V(page), { timeout: 20000 }).toBeGreaterThan(v0); await ngu(3000);
   expect(await page.evaluate(() => window.__dau)).toBe('con'); expect(await page.evaluate(() => document.body.classList.contains('ingame'))).toBe(true); await page.goto(MC + '/games/tien-len/'); await C.daVao(page, tk.uid); });
+
+/* 30/12: web đã sửa lỗi mà người chơi vẫn gặp: lần mở game đầu tiên sau khi phát hành vẫn chạy trang cũ đã lưu */
+const dauBan = p => p.evaluate(() => [window.__trang || 0, window.__ma || 0]), moSan = async p => { await p.goto(MC + '/games/da-quy/'); await coSW(p); await p.goto(MC + '/games/da-quy/'); await p.waitForFunction(() => window.TB_ICO || document.querySelector('#br-go,#m-local,.tb-top')); await ngu(1500); };
+test('web vừa lên bản mới: lần mở game đầu tiên đã là bản mới, trang và mã cùng một bản @loi-cu', async ({ page }) => {
+  await moSan(page); const n = +await (await fetch(MC + '/__ctl/tang?dau=1')).text(); await page.goto(MC + '/games/da-quy/'); expect(await dauBan(page)).toEqual([n, n]); await ngu(4000); expect(await page.locator('body').innerText()).not.toContain('Đã có bản mới'); });
+
+test('web vừa lên bản mới mà mạng ì: vẫn mở ngay bản đã lưu, không trộn trang mới với mã cũ; mạng khá lại thì là bản mới', async ({ page }) => {
+  await moSan(page); const cu = await dauBan(page); expect(cu[0]).toBe(cu[1]); const n = +await (await fetch(MC + '/__ctl/tang?dau=1')).text(); await fetch(MC + '/__ctl/cham?ms=4000'); try { const t = Date.now(); await page.goto(MC + '/games/da-quy/', { waitUntil: 'commit' }); expect(Date.now() - t, 'mở bản đã lưu, không chờ mạng').toBeLessThan(3500); await page.waitForFunction(() => window.TB_ICO || window.__ma, null, { timeout: 20000 }); expect(await dauBan(page)).toEqual(cu); } finally { await fetch(MC + '/__ctl/cham?ms=0'); }
+  await expect.poll(async () => { await page.goto(MC + '/games/da-quy/'); return dauBan(page); }, { timeout: 40000, intervals: [3000] }).toEqual([n, n]); });
 
 test('bộ nhớ đệm không chứa trả lời đăng nhập hay hồ sơ; chỉ giữ một bản trang + mã', async ({ page }) => {
   const tk = await C.taoTK('Bo Nho Dem'); await C.dangNhap(page, tk, MC + '/index.html'); await coSW(page); await page.reload(); await ngu(3000); const r = await page.evaluate(async () => { const o = { kho: await caches.keys(), la: [] }; for (const k of o.kho) for (const q of await (await caches.open(k)).keys()) if (!/\/__sdk\//.test(q.url) && (new URL(q.url).origin !== location.origin || /identitytoolkit|securetoken|firestore|users\//.test(q.url))) o.la.push(q.url); return o; }); expect(r.la).toEqual([]); expect(r.kho.filter(k => /^pbg-v/.test(k)).length).toBe(1); });

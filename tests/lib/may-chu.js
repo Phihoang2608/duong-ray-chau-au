@@ -18,16 +18,17 @@ function doi(txt, port) {
     .replace(/apiKey:"AIza[^"]+"/, 'apiKey:"khoa-gia"').replace('projectId:"phiboardgames"', 'projectId:"demo-1van"').replace('authDomain:"phiboardgames.firebaseapp.com"', 'authDomain:"localhost:9099"');
 }
 function tao(port, macDinh) {
-  const aedes = require('aedes')(); let goc = macDinh === 'cu' && CU ? CU : MOI; let vTang = 0, ngat = 0, hut = 0, hutF = ''; const dem = {};
+  const aedes = require('aedes')(); let goc = macDinh === 'cu' && CU ? CU : MOI; let vTang = 0, dau = 0, cham = 0, ngat = 0, hut = 0, hutF = ''; const dem = {};
   const srv = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'); let p = decodeURIComponent(u.pathname);
     const gui = (c, t, b) => { r.writeHead(c, { 'content-type': t, 'cache-control': 'max-age=0', 'service-worker-allowed': '/' }); r.end(b); };
     if (p.startsWith('/__ctl/')) {
       if (p === '/__ctl/goc') { const v = u.searchParams.get('v'); if (v === 'cu' && !CU) return gui(500, 'text/plain', 'khong co ban cu'); goc = v === 'cu' ? CU : MOI; return gui(200, 'text/plain', goc); }
-      if (p === '/__ctl/tang') { vTang++; return gui(200, 'text/plain', String(vTang)); }      /* giả lập vừa phát hành bản mới: tăng V trong sw.js */
+      if (p === '/__ctl/tang') { vTang++; if (u.searchParams.get('dau')) dau = vTang; return gui(200, 'text/plain', String(vTang)); }      /* giả lập vừa phát hành bản mới: tăng V trong sw.js */
       if (p === '/__ctl/cat') { Object.values(aedes.clients).forEach(c => c.close()); return gui(200, 'text/plain', 'da cat'); }       /* giả lập đổi Wi-Fi sang 4G: mọi kết nối phòng đứt */
       if (p === '/__ctl/ngat') { ngat = +u.searchParams.get('v'); return gui(200, 'text/plain', String(ngat)); }       /* giả lập có sóng mà không ra được mạng */
       if (p === '/__ctl/hut') { hut = +u.searchParams.get('n'); hutF = u.searchParams.get('f') || ''; return gui(200, 'text/plain', hut + hutF); }       /* giả lập mạng chập chờn: n lần gọi tới đúng một file thì hụt */
+      if (p === '/__ctl/cham') { cham = +u.searchParams.get('ms'); return gui(200, 'text/plain', String(cham)); }       /* giả lập mạng ì: mọi file tới muộn */
       if (p === '/__ctl/noi') return gui(200, 'application/json', JSON.stringify(Object.keys(aedes.clients)));
       return gui(404, 'text/plain', '');
     }
@@ -38,10 +39,10 @@ function tao(port, macDinh) {
     let f = path.join(goc, p); if (!f.startsWith(goc)) return gui(403, 'text/plain', '');
     try { const st = fs.statSync(f); if (st.isDirectory()) { if (!p.endsWith('/')) { r.writeHead(301, { location: p + '/' + u.search }); return r.end(); } f = path.join(f, 'index.html'); } } catch (e) { return gui(404, 'text/html', 'khong co'); }
     let b; try { b = fs.readFileSync(f); } catch (e) { return gui(404, 'text/plain', 'khong co'); }
-    const x = f.split('.').pop().toLowerCase(); if (/^(html|js|mjs)$/.test(x)) { b = doi(b.toString('utf8'), port); if (vTang && f.endsWith('/sw.js')) b = b.replace(/const V = (\d+)/, (m, n) => 'const V = ' + (+n + vTang)); }
+    const x = f.split('.').pop().toLowerCase(); if (/^(html|js|mjs)$/.test(x)) { b = doi(b.toString('utf8'), port); if (vTang && f.endsWith('/sw.js')) b = b.replace(/const V = (\d+)/, (m, n) => 'const V = ' + (+n + vTang)); if (dau && /\.html$|core\/table\.js$/.test(f)) b += x === 'html' ? `<script>window.__trang=${dau}</script>` : `;window.__ma=${dau};`; }
     dem[p] = (dem[p] || 0) + 1; const g = q.headers.range && /bytes=(\d+)-(\d*)/.exec(q.headers.range);
     if (g && Buffer.isBuffer(b)) { const a = +g[1], z = g[2] ? Math.min(+g[2], b.length - 1) : b.length - 1; r.writeHead(206, { 'content-type': MIME[x] || 'application/octet-stream', 'content-range': `bytes ${a}-${z}/${b.length}`, 'accept-ranges': 'bytes', 'content-length': z - a + 1 }); return r.end(b.subarray(a, z + 1)); }
-    gui(200, MIME[x] || 'application/octet-stream', b);
+    const xong = () => gui(200, MIME[x] || 'application/octet-stream', b); if (cham) setTimeout(xong, cham); else xong();
   });
   const wss = new WebSocketServer({ server: srv, path: '/mqtt', handleProtocols: s => s.has('mqtt') ? 'mqtt' : [...s][0] });
   wss.on('connection', (ws, req) => { const d = createWebSocketStream(ws); d.on('error', () => {}); aedes.handle(d, req); });

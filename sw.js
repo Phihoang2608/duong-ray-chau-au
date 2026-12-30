@@ -2,12 +2,14 @@
    - MỞ CỰC NHANH: trang, JS, CSS, ảnh đều hiện NGAY bản đã lưu (stale-while-revalidate),
      đồng thời tải bản mới ngầm ở nền. Có bản mới thì sw gửi {t:'nv'} xuống client để
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
+   - VÀO GAME thì hỏi nhanh web đã lên bản mới chưa; có thì lấy bản mới ngay lần mở này (xem hoiBan bên dưới).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
 const V = 612;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
+const HOI_MS = 1200;            /* vào game: hỏi web có bản mới chưa, quá mức này thì mở luôn bản đã lưu */
 const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạm bản đã lưu */
 
 const PRECACHE = [
@@ -61,13 +63,33 @@ function offline() {
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
+/* 30/12/2026: web đã sửa lỗi mà người chơi vẫn gặp, vì lần mở đầu sau khi phát hành vẫn chạy trang cũ đã lưu.
+   Nay mỗi lần vào game thì hỏi sw.js trên web: có V lớn hơn thì từ đó trang và mã đều lấy bản mới (CU = true),
+   tới khi sw mới lên thay. Phải lấy cả trang lẫn mã, không để trang mới chạy với mã cũ. */
+let CU = null;
+const dauCu = () => CU !== null ? Promise.resolve(CU) : caches.open(C).then(c => c.match('./__cu')).then(m => CU !== null ? CU : (CU = !!m)).catch(() => false);
+const ghiCu = v => { CU = v; return caches.open(C).then(c => v ? c.put('./__cu', new Response('1')) : c.delete('./__cu')).catch(() => {}).then(() => v); };
+function hoiBan() {
+  return dauCu().then(cu => {
+    if (cu || self.navigator.onLine === false) return cu;
+    let het = false;                                                              /* trả lời muộn thì bỏ: trang cũ đã mở rồi, đừng cho nó mã mới */
+    return Promise.race([
+      fetch('./sw.js', { cache: 'no-cache', credentials: 'same-origin' }).then(x => x.ok ? x.text() : '').then(t => {
+        const m = /const V = (\d+)/.exec(t); if (het || !m) return false;
+        return +m[1] > V ? ghiCu(true) : false;
+      }),
+      new Promise(k => setTimeout(() => { het = true; k(CU === true); }, HOI_MS))
+    ]).catch(() => false);
+  });
+}
+
 /* bản đã lưu TRƯỚC (mở ngay), bản mới tải ngầm; đổi version báo client */
 function codeFirst(e, r) {
-  const nav = r.mode === 'navigate';
+  const nav = r.mode === 'navigate', hoi = nav && /\/games\//.test(new URL(r.url).pathname) ? hoiBan() : dauCu();
   /* Mỗi trang lưu theo ĐÚNG địa chỉ của nó (bỏ phần ?...). Tuyệt đối không trả trang chủ thay cho trang khác:
      mở link phòng giao lưu / link game phải ra đúng trang đó. */
   const target = nav ? new Request(r.url.split('#')[0].split('?')[0]) : r;
-  return caches.open(C).then(c => c.match(target, { ignoreVary: true })).then(cached => {
+  return caches.open(C).then(c => c.match(target, { ignoreVary: true })).then(cached => (cached ? hoi : Promise.resolve(false)).then(moi => {
     const lay = () => fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { if (!res.ok && (res.status >= 500 || res.status === 429)) throw 0; return res; });
     /* tải trượt thì đợi một chút rồi thử lại một lần (chỉ khi chưa có gì để hiện) */
     const net = lay().catch(x => { if (cached || self.navigator.onLine === false) throw x; return new Promise(k => setTimeout(k, 700)).then(lay); }).then(res => {
@@ -78,18 +100,22 @@ function codeFirst(e, r) {
         const cp = res.clone();
         e.waitUntil(caches.open(C).then(c => c.put(target, cp)).then(() => {
           /* So sánh với cached để báo có bản mới */
-          if (cached) return cp.clone().text().then(nText => cached.clone().text().then(oText => {
+          if (cached && !moi) return cp.clone().text().then(nText => cached.clone().text().then(oText => {
             if (nText !== oText) return notifyClients();
           }).catch(() => {}));
         }).catch(() => {}));
       }
       return res;
     }).catch(() => null);
+    if (cached && moi) {                                                           /* web có bản mới: chờ bản mới; mạng quá chậm hoặc rớt thì mở bản đã lưu, trọn bộ cũ */
+      e.waitUntil(net);
+      return Promise.race([net, new Promise(k => setTimeout(k, SLOW_MS, null))]).then(res => res || (nav ? ghiCu(false) : Promise.resolve()).then(() => cached));
+    }
     if (cached) { e.waitUntil(net); return cached; }
     /* mất mạng mà trang này chưa lưu: báo mất mạng, KHÔNG trả trang chủ ở địa chỉ của game (mọi file sẽ sai đường dẫn, bấm gì cũng không chạy) */
     const home = target.url === self.registration.scope;
-    return net.then(res => res || banCu(target).then(cu => cu || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error())));
-  });
+    return net.then(res => hoi.then(() => res)).then(res => res || banCu(target).then(cu => cu || (nav ? (home ? caches.match('./index.html').then(i => i || offline()) : offline()) : Response.error())));
+  }));
 }
 
 function notifyClients() {
