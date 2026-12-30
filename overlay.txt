@@ -1,0 +1,27 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test overlay-blocking.spec.js -g 'game co-ty-phu' --project=android --workers=2 --repeat-each=10 --reporter=list[22m
+
+Running 10 tests using 2 workers
+
+  ✓   1 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.2m)
+  ✓   2 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.3m)
+  ✓   3 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.3m)
+  ✓   4 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.2m)
+  ✓   6 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.2m)
+  ✓   5 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.4m)
+  ✓   7 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.2m)
+  ✓   8 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.2m)
+  ✓   9 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.4m)
+  ✓  10 [android] › overlay-blocking.spec.js:21:24 › game co-ty-phu: vào, bắt đầu ván, bấm được, thoát về trang chủ (2.3m)
+
+  10 passed (11.9m)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

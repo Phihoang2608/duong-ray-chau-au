@@ -1,0 +1,26 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test do-khung.spec.js --project=android --workers=1 --reporter=list[22m
+
+Running 3 tests using 1 worker
+
+DOKHUNG {"cpu":1,"fps":4.2,"maxGap":417,"longTasks":15,"longMs":3826,"hot":true,"bamMenuMs":20330,"evalMs":[776,779,758,769,758]}
+  ✓  1 [android] › do-khung.spec.js:4:31 › đo khung CPU x1 (47.4s)
+DOKHUNG {"cpu":4,"fps":3.3,"maxGap":350,"longTasks":12,"longMs":3887,"hot":true,"bamMenuMs":20484,"evalMs":[1044,1109,1025,1078,1092]}
+  ✓  2 [android] › do-khung.spec.js:4:31 › đo khung CPU x4 (49.4s)
+DOKHUNG {"cpu":6,"fps":3,"maxGap":400,"longTasks":12,"longMs":4281,"hot":true,"bamMenuMs":20520,"evalMs":[1199,1155,1209,1184,1219]}
+  ✓  3 [android] › do-khung.spec.js:4:31 › đo khung CPU x6 (50.5s)
+
+  3 passed (2.5m)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
