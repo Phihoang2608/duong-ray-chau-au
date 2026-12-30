@@ -184,6 +184,18 @@ const TPUI=(()=>{
   const tradeable=(S,p)=>[...Array(40).keys()].filter(i=>S.ow[i]===p&&SQ[i].pr&&!(SQ[i].g&&TP.GROUPS[SQ[i].g].some(j=>S.hs[j]>0)));
   const chip=(i,on,attr,S)=>`<button class="chip${on?' on':''}" ${attr} style="--g:${colOf(SQ[i])}"><i></i>${SQ[i].n}${S.mg[i]?' (TC)':''}</button>`;
   const offerText=(S,T,esc)=>{ const L=(arr,c)=>[...arr.map(i=>SQ[i].n),...(c?[c+'Đ']:[])].join(', ')||'không gì'; return `<b>${esc(S.seats[T.from].name)}</b> đưa: ${esc(L(T.gp,T.gc))}<br>và muốn nhận: ${esc(L(T.wp,T.wc))}`; };
+  /* ---- Trao đổi: bảng soạn và bảng đề nghị ---- */
+  const trFace=(S,i,esc,cls)=>`<span class="trav${cls?' '+cls:''}" style="--hc:${HC[tkOf(S,i)]};--bg:${TC8[tkOf(S,i)]?TC8[tkOf(S,i)].bg:'#fff'}"><img src="${faceImg(tkOf(S,i))}" alt="" draggable="false"></span>`;
+  /* một gói hàng trong đề nghị: các ô đất (màu nhóm) và số tiền */
+  const trGoi=(S,arr,c,esc)=>{ const it=arr.map(i=>`<span class="trit" style="--g:${colOf(SQ[i])}"><i></i>${esc(SQ[i].n)}${S.mg[i]?' <small>(thế chấp)</small>':''}</span>`); if(c) it.push(`<span class="trit tien"><i></i>${D(c)}</span>`); return it.length?it.join(''):'<span class="trit rong">Không có gì</span>'; };
+  const trTom=(S,ME,esc)=>{ if(!tr||tr.to<0) return ''; return `<div class="trsum"><span class="trs1"><b>Bạn đưa</b>${trGoi(S,tr.gp,tr.gc||0,esc)}</span><span class="trx" aria-hidden="true">⇄</span><span class="trs2"><b>Bạn nhận</b>${trGoi(S,tr.wp,tr.wc||0,esc)}</span></div>`; };
+  const trChip=(S,i,on,k,esc)=>`<button class="chip trl${on?' on':''}" data-a="trp" data-k="${k}" data-sq="${i}" style="--g:${colOf(SQ[i])}" aria-pressed="${on?'true':'false'}"><i></i><span>${esc(SQ[i].n)}${S.mg[i]?' (TC)':''}</span><small>${D(SQ[i].pr)}</small></button>`;
+  /* vì sao lúc này chưa bấm được Trao đổi (để báo khi người chơi chạm vào nút mờ) */
+  function trVi(S,ME,cho){ if(ME<0) return 'Bạn đang xem ván này'; if(S.bk[ME]) return 'Bạn đã phá sản'; if(S.trade) return 'Đang có một đề nghị trao đổi chờ trả lời'; if(S.auction) return 'Đang đấu giá, xong mới trao đổi được';
+    if(S.turn!==ME) return 'Đến lượt bạn mới trao đổi được'; if(cho) return 'Đợi quân đi xong rồi trao đổi nhé'; if(S.step==='buy') return 'Chọn mua hoặc đấu giá ô đất trước đã'; if(S.step==='debt') return 'Trả xong khoản nợ rồi mới trao đổi được'; return ''; }
+  let soanAt=0, kqSeen=null;
+  /* đang soạn đề nghị: xin đặt lại đồng hồ lượt để không bị hết giờ giữa chừng (luật cho tối đa 3 lần mỗi lượt) */
+  function giuGio(S,ME,api,force){ if(!S||S.turn!==ME||!S.turnAt||!api) return; const t=Date.now(); if(t-soanAt<15000) return; if(!force&&t-S.turnAt<30000) return; if(S.soanK===S.turns&&S.soanC>=3) return; soanAt=t; api.act({t:'soan'}); }
   /* ---- cửa sổ nổi ---- */
   /* số tiền đang hiện (chờ hiệu ứng tiền bay xong mới đổi): thẻ và bảng tài sản luôn giống nhau */
   /* tiền đang "trên đường": đã tính trong ván nhưng chờ quân tới nơi / xu bay xong mới cộng trừ trên thẻ. Mỗi khoản có hạn, quá hạn tự hiện đúng số thật */
@@ -207,15 +219,18 @@ const TPUI=(()=>{
     return `<div class="sh pls">${head}<div class="pll">${body||'<p class="sm">Chưa có tài sản nào.</p>'}</div></div>`; }
   function sheet(S,ME,esc){ const my=S.phase==='play'&&ME>=0&&S.turn===ME; let t='',b='',cls='';
     if(S.phase==='over'){ return `<div class="sh win"><div class="crown">🏆</div><h3>${esc(S.seats[S.winner].name)} là tỷ phú!</h3><p class="sm">${S.seats.map((p,i)=>`${esc(p.name)}: ${S.bk[i]?'phá sản':TP.worth(S,i)+'Đ'}`).join(' · ')}</p><button class="gb pri big" data-a="rematch">Chơi lại</button></div>`; }
-    if(S.trade){ const T=S.trade; return `<div class="sh"><h3>🤝 Đề nghị trao đổi</h3><p>${offerText(S,T,esc)}</p>`+(T.to===ME?`<div class="row"><button class="gb pri" data-a="accept">Đồng ý</button><button class="gb" data-a="reject">Từ chối</button></div>`:T.from===ME?`<div class="row"><button class="gb" data-a="cancel">Rút lại</button></div><p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`:`<p class="sm">Chờ ${esc(S.seats[T.to].name)} trả lời…</p>`)+'</div>'; }
+    if(S.trade){ const T=S.trade, A=S.seats[T.from], B=S.seats[T.to], toi=T.to===ME;
+      const ben=(k,arr,c,ch)=>`<div class="trb${k===ME?' me':''}">${trFace(S,k,esc)}<b class="trn">${k===ME?'Bạn':esc(S.seats[k].name)}</b><span class="trv">${ch}</span><div class="trg">${trGoi(S,arr,c,esc)}</div></div>`;
+      return `<div class="sh tro${toi?' toi':''}"><h3>🤝 Đề nghị trao đổi</h3><p class="trsub">${toi?`<b>${esc(A.name)}</b> muốn trao đổi với bạn`:T.from===ME?`Đã gửi cho <b>${esc(B.name)}</b>`:`<b>${esc(A.name)}</b> đề nghị với <b>${esc(B.name)}</b>`}</p><div class="trw">${ben(T.from,T.gp,T.gc,'đưa')}<span class="trx" aria-hidden="true">⇄</span>${ben(T.to,T.wp,T.wc,'đưa lại')}</div>`
+        +(toi?`<div class="row c"><button class="gb pri big" data-a="accept">Đồng ý</button><button class="gb big" data-a="reject">Từ chối</button></div>`:T.from===ME?`<p class="sm trcho">Chờ ${esc(B.name)} trả lời…</p><div class="row c"><button class="gb" data-a="cancel">Rút lại</button></div>`:`<p class="sm trcho">Chờ ${esc(B.name)} trả lời…</p>`)+'</div>'; }
     if(S.auction){ return ''; }
     if(false&&S.auction){ const Z=S.auction, mine=Z.cur===ME; return `<div class="sh"><h3>🔨 Đấu giá</h3><p class="bidt">Giá hiện tại <b>${Z.bid}Đ</b>${Z.bidder>=0?' · '+esc(S.seats[Z.bidder].name):' · chưa ai trả'}</p>`+(mine?`<div class="row c shtop">${[1,10,50,100].map(x=>`<button class="gb ${Z.bid+x<=S.cash[ME]?'pri':''}" data-a="bid" data-inc="${x}" ${Z.bid+x<=S.cash[ME]?'':'disabled'}>+${x}</button>`).join('')}<button class="gb" data-a="pass">Bỏ qua</button></div>`:`<p class="sm">Đến lượt ${esc(S.seats[Z.cur].name)} trả giá…</p>`)+deed(S,Z.sq,esc)+'</div>'; }
     if(S.step==='buy'&&my){ return ''; }
     if(false&&S.step==='buy'&&my){ const q=SQ[S.buy]; return `<div class="sh"><h3>Bạn đến ${esc(q.n)}</h3><div class="row c shtop"><button class="gb pri big" data-a="buy" ${S.cash[ME]>=q.pr?'':'disabled'}>Mua ${q.pr}Đ</button><button class="gb big" data-a="decline">Đấu giá</button></div>${deed(S,S.buy,esc)}</div>`; }
     if(S.step==='debt'&&my){ const d=S.debt; return `<div class="sh bad"><h3>⚠️ Bạn thiếu tiền</h3><p>Cần trả <b>${d.amt}Đ</b>${d.to>=0?' cho '+esc(S.seats[d.to].name):''}. Bạn có ${S.cash[ME]}Đ.</p><p class="sm">Thế chấp đất hoặc bán nhà để gom tiền.</p>${assets(S,ME,esc)}<div class="row c"><button class="gb pri" data-a="settle" ${S.cash[ME]>=d.amt?'':'disabled'}>Trả tiền</button>${bkAsk?'<button class="gb danger" data-a="bankrupt">Chắc chắn phá sản</button>':'<button class="gb" data-a="bkask">Phá sản</button>'}</div></div>`; }
-    if(um==='trade'&&tr&&mgmtOK(S,ME)&&S.step!=='debt'){ const mine=tradeable(S,ME), their=tr.to>=0?tradeable(S,tr.to):[];
-      let h=`<div class="sh"><button class="x" data-a="close">✕</button><h3>Trao đổi</h3><div class="lbl">Chọn người</div><div class="chips">${S.seats.map((p,i)=>i!==ME&&!S.bk[i]?`<button class="chip${tr.to===i?' on':''}" data-a="tto" data-to="${i}"><i style="--g:${HC[tkOf(S,i)]};background:${HC[tkOf(S,i)]}"></i>${esc(p.name)}</button>`:'').join('')}</div>`;
-      if(tr.to>=0) h+=`<div class="lbl">Bạn đưa</div><div class="chips">${mine.map(i=>chip(i,tr.gp.includes(i),`data-a="trp" data-k="gp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền (Đ): <input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" inputmode="numeric" enterkeyhint="done" value="${tr.gc||''}" placeholder="0"></label><div class="lbl">Bạn nhận</div><div class="chips">${their.map(i=>chip(i,tr.wp.includes(i),`data-a="trp" data-k="wp" data-sq="${i}"`,S)).join('')||'<small>không có đất tự do</small>'}</div><label>Tiền (Đ): <input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" inputmode="numeric" enterkeyhint="done" value="${tr.wc||''}" placeholder="0"></label><div class="row c"><button class="gb pri" data-a="offer">Gửi đề nghị</button></div>`;
+    if(um==='trade'&&tr&&mgmtOK(S,ME)&&S.step!=='debt'){ const mine=tradeable(S,ME), their=tr.to>=0?tradeable(S,tr.to):[], cash=shownCash(S);
+      let h=`<div class="sh trs"><button class="x" data-a="close" aria-label="Đóng">✕</button><h3 class="trh">🤝 Trao đổi</h3><div class="lbl trl0">${tr.to<0?'Chọn người bạn muốn trao đổi':'Trao đổi với'}</div><div class="chips trp">${S.seats.map((p,i)=>i!==ME&&!S.bk[i]?`<button class="chip trpc${tr.to===i?' on':''}" data-a="tto" data-to="${i}" style="--hc:${HC[tkOf(S,i)]}">${trFace(S,i,esc)}<span><b>${esc(p.name)}</b><small>${D(cash[i])} · ${tradeable(S,i).length} đất</small></span></button>`:'').join('')}</div>`;
+      if(tr.to>=0) h+=`<div class="lbl trl1"><span class="trtag">Bạn đưa</span><small>Bạn có ${D(S.cash[ME])}</small></div><div class="chips trc1">${mine.map(i=>trChip(S,i,tr.gp.includes(i),'gp',esc)).join('')||'<small class="trno">Bạn không có đất trao đổi được</small>'}</div><label class="trm1"><span>Tiền</span><input type="number" min="0" max="${S.cash[ME]}" data-tr="gc" inputmode="numeric" enterkeyhint="done" value="${tr.gc||''}" placeholder="0"><b>Đ</b></label><div class="lbl trl2"><span class="trtag">Bạn nhận</span><small>${esc(S.seats[tr.to].name)} có ${D(S.cash[tr.to])}</small></div><div class="chips trc2">${their.map(i=>trChip(S,i,tr.wp.includes(i),'wp',esc)).join('')||'<small class="trno">Người này không có đất trao đổi được</small>'}</div><label class="trm2"><span>Tiền</span><input type="number" min="0" max="${S.cash[tr.to]}" data-tr="wc" inputmode="numeric" enterkeyhint="done" value="${tr.wc||''}" placeholder="0"><b>Đ</b></label>${trTom(S,ME,esc)}<div class="row c"><button class="gb pri big" data-a="offer">Gửi đề nghị</button></div>`;
       return h+'</div>'; }
     if(um==='free'){ const all=LIST.filter(i=>SQ[i].pr), L=all.filter(i=>flt==='all'||(flt==='free'?S.ow[i]<0:(flt==='mine'?S.ow[i]===ME:S.ow[i]>=0)));
       const tab=(k,t,n)=>`<button class="ftab${flt===k?' on':''}" data-a="ffl" data-k="${k}">${t} <small>${n}</small></button>`;
@@ -409,6 +424,15 @@ const TPUI=(()=>{
       if(po&&po.gid===S.gid&&S.jail){ S.seats.forEach((pl,k)=>{ if(S.jail[k]>=0&&po.jail&&po.jail[k]<0&&!S.bk[k]) whenArrived(k,()=>jailFx(k),250); }); }
       window.__pOw={payn:S.payN||0,cardn:S.card?S.card.n:0,jail:S.jail.slice(),auc:!!S.auction,gid:S.gid,ow:S.ow.slice(),cash:S.cash.slice(),turn:S.turn,hs:S.hs.slice()}; }
     curME=ME; tvFill();
+    /* trao đổi: báo to kết quả cho mọi người, có tiếng khi có đề nghị gửi tới mình */
+    { const K=S.trKq; if(kqSeen!==null&&K&&K.n!==kqSeen&&S.seats[K.from]&&S.seats[K.to]){ const e=api.esc, a=S.seats[K.from].name, b=S.seats[K.to].name, minh=ME===K.from||ME===K.to;
+        /* người trong cuộc: thông báo to trên đầu màn hình (điện thoại dọc không có dải chữ giữa bàn); người ngoài: dải chữ giữa bàn */
+        const bao=(txt,cls,ms)=>{ if(minh) api.toast(txt,true); else showBanner(txt.replace(/<[^>]*>/g,''),cls,ms); };
+        if(K.kq==='ok'){ bao('🤝 Trao đổi xong! <b>'+e(b)+'</b> đồng ý với <b>'+e(a)+'</b>','gold sm',2200); snd('cash'); if(use3d()){ try{ CHARS.play(K.from,'cheer'); CHARS.play(K.to,'cheer'); }catch(x){} } }
+        else if(K.kq==='no') bao(K.from===ME?'<b>'+e(b)+'</b>'+(S.seats[K.to].bot?' chưa đồng ý. Thử đưa thêm tiền hoặc đổi đất khác nhé.':' chưa đồng ý đề nghị của bạn.'):'<b>'+e(b)+'</b> từ chối trao đổi','red sm',2000);
+        else if(K.kq==='huy') bao('<b>'+e(a)+'</b> rút lại đề nghị trao đổi','purple sm',1600);
+        else bao('Giao dịch không còn hợp lệ (đất hoặc tiền đã đổi)','red sm',1800); }
+      kqSeen=K?K.n:0; const tk=S.trade?JSON.stringify(S.trade):''; if(tk&&S.trade.to===ME&&tk!==window.__trSeen) snd('pop'); window.__trSeen=tk; }
     const lk=S.rn+':'+S.pos[S.turn]; if(play&&S.rolled!==undefined&&(Date.now()>=holdUntil||(say&&say.lk===lk&&Date.now()<say.until))&&lk!==lastLand&&!dangDi(S)){ lastLand=lk; const q=SQ[S.pos[S.turn]]; if(q&&(q.k==='p'||q.k==='r'||q.k==='u')&&S.ow[S.pos[S.turn]]>=0&&!(S.card&&S.card.n!==lastCard)){ clearTimeout(cardTimer); $('#cardp').innerHTML=landCard(S,S.pos[S.turn],esc); cardTimer=setTimeout(()=>{ const e=$('#cardp'); if(e) e.innerHTML=''; },7000); } }
     // hud
     const SLOT={pc:['l0','l1','l2','l3','l4','l5'],ls:['bl','tl','tr','tl2','tr2','bl2'],pt:['bl','t0','t1','t2','t3','t4']}[MODE], base=ME>=0?ME:0, ns=S.seats.length;
@@ -427,7 +451,9 @@ const TPUI=(()=>{
     else if(play&&!(my&&S.step==='buy'&&!S.auction&&!S.trade)) bar=`<div class="bm wait"><span>Đang chờ</span> <b>${esc(S.seats[S.trade?S.trade.to:S.auction?S.auction.cur:S.turn].name)}</b></div>`;
     if(play){ const alive=ME>=0&&!S.bk[ME], IC={trade:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',assets:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',free:'<path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/>',logb:'<path d="M7 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6"/>'};
       const nb=(a,t,ok)=>`<button class="gb sm${um&&(um===a||(a==='logb'&&um==='log')||(a==='assets'&&um==='pl'&&plK===ME))?' on':''}" data-a="${a}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[a]}</svg><span>${t}</span></button>`;
-      bar+='<div class="bs">'+nb('assets','Tài sản',alive)+nb('free','Đất đai',true)+nb('trade','Trao đổi',alive&&!cho&&mgmtOK(S,ME)&&S.step!=='debt')+nb('logb','Nhật ký',true)+'</div>'; }
+      /* nút Trao đổi: to, nổi, nhấp nháy khi dùng được. Lúc chưa dùng được vẫn chạm được để báo lý do */
+      const trOk=alive&&!cho&&mgmtOK(S,ME)&&S.step!=='debt', trBtn=`<button class="gb sm trbtn${trOk?' hot':' off'}${um==='trade'?' on':''}" data-a="trade" aria-disabled="${trOk?'false':'true'}" title="${trOk?'Trao đổi đất và tiền với người chơi khác':esc(trVi(S,ME,cho))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${IC.trade}</svg><span>Trao đổi</span></button>`;
+      bar+='<div class="bs">'+nb('assets','Tài sản',alive)+nb('free','Đất đai',true)+trBtn+nb('logb','Nhật ký',true)+'</div>'; }
     $('#bar').innerHTML=bar;
     if(um==='trade'&&(!play||S.turn!==ME)){ um=''; tr=null; } /* hết lượt khi đang soạn: đóng hẳn, không tự bật lại ở lượt sau */
     const hold=!['free','pl','log'].includes(um)&&!(um==='trade'&&tr&&mgmtOK(S,ME)&&S.step!=='debt')&&play&&(S.seats.some((p,k)=>!S.bk[k]&&disp[k]!==undefined&&disp[k]!==S.pos[k])||cho&&S.step==='debt'&&my);
@@ -435,7 +461,7 @@ const TPUI=(()=>{
     const trOn=sh.indexOf('data-tr=')>=0, hk=trOn?trBare(sh):sh;
     if((ov._h!==hk||trOn&&ov._tr!==tr)&&!(trOn&&ov._tr===tr&&trPatch(ov,sh))){ const st=ov.firstElementChild?ov.firstElementChild.scrollTop:0, pl0=ov.querySelector('.pll'), sl=pl0&&!!pl0.querySelector('.bk')===(plSel>=0)?pl0.scrollTop:0; ov.innerHTML=sh; { const q=ov.querySelector('.pll'); if(q) q.scrollTop=sl; } ov.dataset.k=key; if(ov.firstElementChild&&ov.dataset.same==='1') ov.firstElementChild.style.animation='none'; if(ov.firstElementChild) ov.firstElementChild.scrollTop=st; ov.dataset.same=sh?'1':'0'; ov._tc=trOn?trKids(ov.firstElementChild):null; }
     ov._h=hk; ov._tr=trOn?tr:null; if(trOn) ov.querySelectorAll('[data-tr]').forEach(e=>{ const v=tr[e.dataset.tr]||0; if(e!==document.activeElement&&(+e.value||0)!==v) e.value=v||''; }); }
-  function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr) tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); }
+  function onInput(e){ const el=e.target.closest('[data-tr]'); if(el&&tr){ tr[el.dataset.tr]=Math.max(0,Math.floor(+el.value||0)); const o=document.querySelector('#ov .trsum'); if(o&&curS){ const t=document.createElement('template'); t.innerHTML=trTom(curS,curME,curApi?curApi.esc:(x=>x)); const n=t.content.firstElementChild; if(n) o.innerHTML=n.innerHTML; } } }
   function rr(){ render(curS,curME,curApi); }
   let lastAct2=0;
   function onClick(e){ const el=e.target.closest('[data-a]'); if(!el&&e.target.classList.contains('ov')){ sel=-1; um=''; tr=null; rr(); return; } if(!el||!curApi) return; const S=curS, a=el.dataset.a, api=curApi, sq=+el.dataset.sq, ME=curME;
@@ -453,10 +479,10 @@ const TPUI=(()=>{
     if(a==='ffl'){ flt=el.dataset.k; snd('pop'); rr(); return; }
     if(a==='free'){ um='free'; sel=-1; snd('pop'); rr(); return; }
     if(a==='logb'){ um='log'; sel=-1; rr(); return; }
-    if(a==='trade'){ um='trade'; tr={to:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; rr(); return; }
+    if(a==='trade'){ if(el.classList.contains('off')){ const v=trVi(S,ME,dangDi(S)); if(v) api.toast(v); return; } um='trade'; tr={to:-1,gp:[],wp:[],gc:0,wc:0}; sel=-1; snd('pop'); giuGio(S,ME,api,true); rr(); return; }
     if(a==='bkask'){ bkAsk=true; rr(); return; }
-    if(a==='tto'){ tr={to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; rr(); return; }
-    if(a==='trp'){ const k=el.dataset.k, ix=tr[k].indexOf(sq); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(sq); rr(); return; }
+    if(a==='tto'){ tr={to:+el.dataset.to,gp:[],wp:[],gc:0,wc:0}; snd('pop'); giuGio(S,ME,api); rr(); return; }
+    if(a==='trp'){ const k=el.dataset.k, ix=tr[k].indexOf(sq); if(ix>=0) tr[k].splice(ix,1); else tr[k].push(sq); snd('pop'); rr(); return; }
     if(a==='offer'){ if(!tr||tr.to<0) return; const T={t:'offer',to:tr.to,gp:tr.gp,wp:tr.wp,gc:tr.gc||0,wc:tr.wc||0}; if(!TP.tradeOk(S,{from:ME,to:T.to,gc:T.gc,wc:T.wc,gp:T.gp,wp:T.wp,gj:0,wj:0})){ api.toast('Đề nghị chưa hợp lệ (kiểm tra tiền và đất)'); return; } tr=null; um=''; api.act(T); return; }
     if(a==='rematch'){ api.rematch(); return; }
     if(a==='bid'){ api.act({t:'bid',amt:S.auction.bid+(+el.dataset.inc)}); snd('cash'); return; }
