@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+KQ dk ok true
+KQ capnhat [["truoc",{"trang":"cu","sw":605,"bao":false}],["mo lan 1 ngay",{"trang":"cu","sw":605,"bao":false}],["mo lan 1 sau 9 giay",{"trang":"cu","sw":607,"bao":false}],["mo lan 2",{"trang":"607","sw":607,"bao":false}]]
+  ✓  1 e2e/l2-tam.spec.mjs:153:25 › capnhat (54.0s)
+
+  1 passed (55.9s)
