@@ -1,0 +1,29 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test pwa-update --project=iphone --retries=0 --workers=1 --reporter=list[22m
+
+Running 9 tests using 1 worker
+
+  ✓  1 [iphone] › pwa-update.spec.js:8:1 › 09 đang đăng nhập ở bản cũ (507), web lên bản mới: không mất phiên, không mất dữ liệu (30.6s)
+  ✓  2 [iphone] › pwa-update.spec.js:13:1 › 09b phát hành bản mới lúc đang chơi: không tự tải lại, phiên và kho đăng nhập còn nguyên (9.0s)
+  ✓  3 [iphone] › pwa-update.spec.js:19:1 › web vừa lên bản mới: lần mở game đầu tiên đã là bản mới, trang và mã cùng một bản @loi-cu (8.1s)
+  ✓  4 [iphone] › pwa-update.spec.js:22:1 › web vừa lên bản mới mà mạng ì: vẫn mở ngay bản đã lưu, không trộn trang mới với mã cũ; mạng khá lại thì là bản mới (10.0s)
+  ✓  5 [iphone] › pwa-update.spec.js:26:1 › bộ nhớ đệm không chứa trả lời đăng nhập hay hồ sơ; chỉ giữ một bản trang + mã (12.3s)
+  ✓  6 [iphone] › pwa-update.spec.js:29:1 › mất mạng, mở game chưa từng mở: báo mất mạng có nút Thử lại, không hiện trang chủ hỏng @loi-cu (5.0s)
+  ✓  7 [iphone] › pwa-update.spec.js:35:58 › file trang trí tải hụt 3 lần: trang tự tải lại, không để trơ nút trắng: core/xephang.css (2.1s)
+  ✓  8 [iphone] › pwa-update.spec.js:35:58 › file trang trí tải hụt 3 lần: trang tự tải lại, không để trơ nút trắng: fonts/fonts.css (2.1s)
+  ✓  9 [iphone] › pwa-update.spec.js:38:1 › lên bản mới đúng lúc mạng hụt file trang trí: chưa nhận bản mới, bản cũ còn đủ; có mạng lại thì nhận, mất mạng vẫn đẹp (11.4s)
+
+  9 passed (1.5m)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
