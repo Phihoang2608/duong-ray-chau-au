@@ -3980,7 +3980,7 @@ function botRoomRail(){
 function startLocal(){
   SFX.init(); leaveRoom(); const AC0=ACC(); const seats=[{name:myName(),uid:AC0.uid,av:(window.PBG&&PBG.prof&&PBG.prof.avatar)||undefined}].concat(RB.map((lv,i)=>({name:BOT_NAMES[i], bot:true, lvl:lv})));
   resetUI(); newGame(seats); ME=0; XR.solo=true; XR.code=window.PBGxem?PBGxem.rid(5):''; hideLobby(); UIS.lastFx=0; afterChange();
-  try{ if(window.PBGxem&&PBGxem.duoc(GAME_ID)&&!localStorage.getItem('pbg-xem-bao')){ localStorage.setItem('pbg-xem-bao','1'); setTimeout(()=>toast('Ván này hiện trên trang chủ cho mọi người xem. Tắt ở nút ⋮'),1800); } }catch(e){}
+  try{ if(window.PBGxem&&PBGxem.duoc(GAME_ID)&&!localStorage.getItem('pbg-xem-bao')){ localStorage.setItem('pbg-xem-bao','1'); setTimeout(()=>toast('Mọi người có thể xem ván này. Tắt ở nút ⋮'),1800); } }catch(e){}
 }
 function askJoin(prefill){
   showLobbyView(`<h2>Vào phòng${prefill?' '+esc(prefill):' bằng mã'}</h2>
@@ -4122,14 +4122,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
   hd.insertBefore(nvHt, hd.firstChild); hd.insertBefore(nvHb, hd.firstChild);
   const cb=$('#chatBtn'); if(cb) hd.appendChild(cb);
   hd.appendChild(mb);
-  if(!document.getElementById('nv-dr-css')){ const st=document.createElement('style'); st.id='nv-dr-css'; st.textContent='html body.mn #nvHome{flex:none!important;width:36px!important;height:34px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2A3B63!important;border:1px solid #2A3B63!important;color:#fff!important;cursor:pointer}html body.mn #nvHome svg{width:18px!important;height:18px!important;display:block}html body.mn.portphone #nvHome{width:34px!important;height:32px!important}html body.mn.landphone #nvHome{width:36px!important;height:32px!important}html body.mn #nvTitle{display:none;flex:none;font:800 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;white-space:nowrap;margin-right:4px}@media (min-width:1000px){html body.mn #nvTitle{display:block}}html body.mn #mnBtn{order:20!important}'; document.head.appendChild(st); }
+  if(!document.getElementById('nv-dr-css')){ const st=document.createElement('style'); st.id='nv-dr-css'; st.textContent='#mnMenu .mgon{padding:7px 14px 8px}#mnMenu .mgon p{margin:0 0 5px;font-size:13px;opacity:.75}#mnMenu .mgon>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}html body.mn #mnMenu#mnMenu button.nho.nho{display:block;width:auto;min-height:34px;padding:0 5px;margin:0;text-align:center;font-size:12.5px!important;justify-content:center!important;padding:0 4px!important;font-weight:600!important;white-space:nowrap;border:1px solid #cdd6e6!important;border-radius:9px!important;background:none!important}html body.mn #mnMenu#mnMenu button.nho.nho[aria-pressed=true]{background:#2A3B63!important;border-color:#2A3B63!important;color:#fff!important}html body.mn #nvHome{flex:none!important;width:36px!important;height:34px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2A3B63!important;border:1px solid #2A3B63!important;color:#fff!important;cursor:pointer}html body.mn #nvHome svg{width:18px!important;height:18px!important;display:block}html body.mn.portphone #nvHome{width:34px!important;height:32px!important}html body.mn.landphone #nvHome{width:36px!important;height:32px!important}html body.mn #nvTitle{display:none;flex:none;font:800 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;white-space:nowrap;margin-right:4px}@media (min-width:1000px){html body.mn #nvTitle{display:block}}html body.mn #mnBtn{order:20!important}'; document.head.appendChild(st); }
   const mn=document.createElement('div'); mn.id='mnMenu'; mn.hidden=true; document.body.appendChild(mn);
   const FXL={lite:'Đơn giản',full:'Đầy đủ',off:'Tắt'};
   const item=(k,label,val,cls)=>`<button type="button" data-k="${k}" class="${cls||''}"><span>${label}</span>${val?`<span class="mv">${val}</span>`:''}</button>`;
+  const nho=(k,t,on)=>`<button type="button" class="nho" style="border:1px solid ${on?'#2A3B63':'#cdd6e6'}!important;background:${on?'#2A3B63':'none'}!important;color:${on?'#fff':'#1B2A4A'}!important;justify-content:center!important;padding:0 4px!important" data-k="${k}" aria-pressed="${!!on}">${t}</button>`;
   const draw=()=>{ mn.innerHTML=`<div class="mzoom"><button type="button" data-k="zo" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><b>${UIS.zoom}%</b><button type="button" data-k="zi" title="Phóng to" aria-label="Phóng to">+</button><button type="button" data-k="zf" class="zf">Vừa khung</button></div>`
-    +item('snd','Âm thanh',SFX.on?'Bật':'Tắt')+item('mus','Nhạc nền',MUSIC.on?'Bật':'Tắt')+item('fx','Hiệu ứng',FXL[FXMODE])+item('fs','Toàn màn hình')+(window.PBGxem&&(NET.mode==='host'||(NET.mode==='local'&&XR.solo&&xrMenuDong()))?item('xem','Cho người khác xem',PBGxem.bat()?(PBGxem.so()?PBGxem.so()+' người':'Bật'):'Tắt'):'')+'<hr>'
-    +item('pl','Người chơi')+item('log','Nhật ký')+item('leg','Chú thích bản đồ')+item('rules','Luật chơi')+(window.PBG&&PBG.openMsgr?item('msg','Tin nhắn'):'')+'<hr>'
-    +(NET.mode!=='local'?item('leave','Rời phòng','','danger'):'')+item('exit','Thoát','','danger'); if(window.PBG&&PBG.pet) mn.insertAdjacentHTML('beforeend',item('pet','Pet')); };
+    /* gọn như Đá Quý (Phi 30/12): bật tắt gom một hàng, hiệu ứng 3 mức; Người chơi mở bằng cách bấm hàng người chơi, Chú thích nằm cuối trang Luật chơi, Pet ở trang chủ */
+    +`<div class="mgon"><p>Bật / tắt</p><div>${nho('snd','Tiếng',SFX.on)}${nho('mus','Nhạc',MUSIC.on)}${window.PBGxem&&(NET.mode==='host'||(NET.mode==='local'&&XR.solo&&xrMenuDong()))?nho('xem','Cho xem',PBGxem.bat()):''}</div></div>`
+    +`<div class="mgon"><p>Hiệu ứng</p><div>${nho('fx-full','Đầy đủ',FXMODE==='full')}${nho('fx-lite','Nhẹ',FXMODE==='lite')}${nho('fx-off','Tắt',FXMODE==='off')}</div></div>`
+    +(document.fullscreenEnabled||document.webkitFullscreenEnabled?item('fs','Toàn màn hình'):'')+item('log','Nhật ký')+(window.PBG&&PBG.openMsgr?item('msg','Tin nhắn'):'')+item('rules','Luật chơi')
+    +(NET.mode!=='local'?item('leave','Rời phòng','','danger'):item('exit','Thoát','','danger')); };
+  /* Chú thích bản đồ: nút ở cuối trang Luật chơi */
+  function themChuThich(){ const ov=document.getElementById('tb-rpage'), a=ov&&ov.querySelector('.rb a'); if(!a||document.getElementById('mnLeg')) return; const b=document.createElement('button'); b.id='mnLeg'; b.type='button'; b.textContent='Chú thích bản đồ'; b.onclick=()=>{ ov.style.display='none'; showLegend(); }; a.before(b); }
   const openM=on=>{ if(on) draw(); mn.hidden=!on; mb.classList.toggle('on', on); };
   mb.onclick=e=>{ e.stopPropagation(); SFX.init(); openM(mn.hidden); };
   document.addEventListener('pointerdown', e=>{ if(!mn.hidden && !mn.contains(e.target) && !mb.contains(e.target)) openM(false); });
@@ -4137,9 +4142,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const hit=id=>{ const b=document.getElementById(id); if(b) b.click(); };
   mn.addEventListener('click', e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; const k=b.dataset.k;
     if(k==='zo'){ hit('zoomOut'); draw(); return; } if(k==='zi'){ hit('zoomIn'); draw(); return; } if(k==='zf'){ hit('zoomFit'); draw(); return; }
-    if(k==='snd'){ hit('soundBtn'); draw(); return; } if(k==='mus'){ hit('musicBtn'); draw(); return; } if(k==='fx'){ hit('fxBtn'); draw(); return; } if(k==='xem'){ PBGxem.dat(!PBGxem.bat()); draw(); return; }
+    if(k==='snd'){ hit('soundBtn'); draw(); return; } if(k==='mus'){ hit('musicBtn'); draw(); return; } if(k.startsWith('fx-')){ for(let i=0;i<3&&FXMODE!==k.slice(3);i++) hit('fxBtn'); draw(); return; } if(k==='xem'){ PBGxem.dat(!PBGxem.bat()); draw(); return; }
     openM(false);
-    if(k==='fs') hit('fsBtn'); else if(k==='pl') MN.players(); else if(k==='log') MN.log(); else if(k==='leg') showLegend(); else if(k==='rules') showRules();
+    if(k==='fs') hit('fsBtn'); else if(k==='pl') MN.players(); else if(k==='log') MN.log(); else if(k==='leg') showLegend(); else if(k==='rules'){ showRules(); setTimeout(themChuThich,60); }
     else if(k==='msg'){ try{ if(window.PBG&&PBG.openMsgr) PBG.openMsgr(); else hit('pbg-fab'); }catch(e){} } else if(k==='pet'){ try{ PBG.pet.open('menu'); }catch(e){} } else if(k==='leave') hit('leaveBtn'); else if(k==='exit') hit('menuBtn'); });
   /* bấm vào hàng người chơi: mở bảng đầy đủ */
   $('#players').addEventListener('click', ()=>{ if(G && G.phase!=='idle') MN.players(); });

@@ -36,3 +36,10 @@ test('M2 người xem Vịnh Gom Sò (điện thoại dọc): lá giữa bàn hi
   expect(await de(page), 'người chơi: nút đè ô tên').toEqual([]); expect(await de(k), 'người xem: nút đè ô tên').toEqual([]);
   await moMenu(k); const L = await dong(k); expect(kiem('người xem', L)).toEqual([]); expect(L).not.toContain('Rời phòng');
   expect(k.loi).toEqual([]); expect(page.loi).toEqual([]); await ctx.close(); });
+
+test('M3 menu ba chấm: Hiệu ứng 3 mức đổi thật và nhớ, Tin nhắn mở ra bảng tin nhắn (30/12: Phi yêu cầu như Đá Quý)', async ({ page }, info) => {
+  test.skip(!['android', 'may-tinh'].includes(info.project.name), 'chạy trên điện thoại và máy tính'); test.setTimeout(200_000); await C.dangNhap(page, await C.taoTK('Chat Luong'), '/index.html');
+  for (const g of ['tien-len', 'bon-mau', 'side-effects', 'dao-khai-hoang']) { await page.goto(`/games/${g}/`); await batDau(page); await expect(page.locator('body.ingame')).toHaveCount(1, { timeout: 25_000 }); await ngu(6000); await C.donBang(page);
+    for (const m of ['full', 'off', 'lite']) { if (!await page.locator('#tb-dd.open').count()) await moMenu(page); await cham(page, `#nv-hu [data-hu="${m}"]`); await expect(page.locator(`#nv-hu [data-hu="${m}"]`)).toHaveAttribute('aria-pressed', 'true'); expect(await page.evaluate(() => localStorage.getItem('pbg-fx')), g).toBe(m); await expect(page.locator('body')).toHaveClass(new RegExp('fx-' + m)); }
+    if (!await page.locator('#tb-dd.open').count()) await moMenu(page); await cham(page, '#nv-tin'); await expect(page.locator('#msr.open'), g + ': bấm Tin nhắn phải mở bảng').toBeVisible(); await expect(page.locator('#tb-dd.open')).toHaveCount(0); }
+  expect(page.loi).toEqual([]); });

@@ -77,7 +77,7 @@ const CN = {
   botAction(S,seat,t){
     if (t<S.turnAt+500 || t<(S.rollUntil||0)+300) return null;
     if (S.phase==='roll') return {t:'roll'};
-    const lv=S.seats[seat].lvl||'med', ms=S.moves; if (lv==='easy'){ const m=ms[Math.floor(Math.random()*ms.length)]; return {t:'move',h:m[0],d:m[1]}; }
+    const lv=S.seats[seat].lvl||'med', ms=S.moves; if (lv==='easy' || lv==='med' && Math.random()<.45){ /* Vừa: gần nửa số lượt đi tuỳ hứng, để khác hẳn mức Khó (đo 30/12: trước đó Vừa mạnh ngang Khó) */ const m=ms[Math.floor(Math.random()*ms.length)]; return {t:'move',h:m[0],d:m[1]}; }
     let best=ms[0], bv=-1e9; ms.forEach(m=>{ const h=m[0], p=S.horses[seat][h], np=CN.target(S,seat,h,m[1],p<0,S.dice); let v=Math.random();
       if (np<=CN_GATE){ const o=CN.at(S,CN.abs(S.quad[seat],np)); if(o) v+=60+S.horses[o.s][o.h]; }
       if (p<0) v+=35; if (np===CN_GATE) v+=40; if (np>CN_GATE&&p<=CN_GATE) v+=30+np; if (p>CN_GATE) v+=25; v+=np*0.4;

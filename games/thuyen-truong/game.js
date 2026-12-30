@@ -240,7 +240,7 @@ const TT=(()=>{
     if(S.step==='pick') return lvl==='easy'&&Math.random()<.5?{t:'pick',c:S.pick.opts[0].c,k:S.pick.opts[0].k}:bestPick(S,seat,t);
     if(S.step!=='hand') return null;
     const cols=legalCols(S,seat); if(!cols.length) return null;
-    if(lvl==='easy'){ if(!S.flipped&&Math.random()<.2) return {t:'flip'}; if(Math.random()<.5) return {t:'place',c:cols[Math.floor(Math.random()*cols.length)]}; return {t:'place',c:bestPlace(S,seat,t,3).c}; }
+    if(lvl==='easy'||lvl==='med'&&Math.random()<.3){ /* Vừa: thỉnh thoảng đi tuỳ hứng, để khác hẳn mức Khó */ if(!S.flipped&&Math.random()<.2) return {t:'flip'}; if(Math.random()<.5) return {t:'place',c:cols[Math.floor(Math.random()*cols.length)]}; return {t:'place',c:bestPlace(S,seat,t,3).c}; }
     const noise=lvl==='hard'?0.05:0.8, cur=bestPlace(S,seat,t,noise);
     if(!S.flipped){ // đoán giá trị trung bình của mặt chưa thấy, chỉ lật khi mặt hiện tại tệ hơn mức trung bình
       const here=face(S.cur); let tot=0,n=0; CH.forEach(ch=>{ if(ch===here) return; const C=clone(S); C.cur={f:[ch,here],u:0}; tot+=bestPlace(C,seat,t,0).v; n++; });

@@ -15,9 +15,9 @@ const PHUI=(()=>{
     if(!root){ document.getElementById('tb-game').innerHTML='<div id="ph"></div>'; root=$('#ph'); root.addEventListener('click',onClick); }
     const n=S.seats.length, t=api.now(), me=Math.max(0,ME), R=S.res, fresh=S.round!==dealt; dealt=S.round;
     const top = S.phase==='play' ? PH.topDiscard(S) : null;
-    let h=`<div class="felt tbl ph"><div class="arc">PHỎM · TÁ LẢ · ${PH_ROUNDS} VÒNG ĐÁNH</div>
+    let h=`<div class="felt tbl ph">${R?'':`<div class="arc">PHỎM · TÁ LẢ · ${PH_ROUNDS} VÒNG ĐÁNH</div>`}
       <div class="center"><div class="deckp">${S.deck.length&&!R?Cards.back('')+`<span>${S.deck.length}</span>`:''}</div>
-      <div class="st">${R?'Hạ bài — ván '+S.round:(S.turn===ME?(S.step==='draw'?'Đến lượt bạn: <b>Bốc</b> hoặc <b>Ăn</b>':'Chọn 1 lá để <b>Đánh</b>'):'Chờ '+api.esc(S.seats[S.turn]?S.seats[S.turn].name:'')+(S.step==='draw'?' bốc bài':' đánh bài'))}</div></div>`;
+      ${/* hạ bài: bài của bốn nhà trải ra kín giữa bàn, không để chữ ở đó (30/12: tên và ảnh đại diện che mất chữ) */R?'':'<div class="st">'+(S.turn===ME?(S.step==='draw'?'Đến lượt bạn: <b>Bốc</b> hoặc <b>Ăn</b>':'Chọn 1 lá để <b>Đánh</b>'):'Chờ '+api.esc(S.seats[S.turn]?S.seats[S.turn].name:'')+(S.step==='draw'?' bốc bài':' đánh bài'))+'</div>'}</div>`;
     S.seats.forEach((p,i)=>{ const rel=(i-me+n)%n, P=pos(n,rel), mine=i===ME, row=R&&R.rows[i];
       const left=S.turn===i?Math.max(0,30-Math.floor((t-S.turnAt)/1000)):null;
       let inner='';
