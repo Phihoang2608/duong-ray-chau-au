@@ -202,6 +202,8 @@ body.ov .bmpl{flex:1 1 auto!important}
 .bm-oval.ov-tbl{width:calc(100% - 120px);max-width:1200px;margin:26px auto 26px;aspect-ratio:2.4/1;max-height:calc(100vh - 440px);min-height:240px}
 .bm-oval .bm-mid{width:58%;top:48%}
 .bm-oval .bmbody{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+/* khung giữa bàn tròn cao theo lá (lá ở đây có cỡ riêng --pw của .bmpiles), không cắt lá hay dòng "Chờ ..." */
+.bm-oval .bmbody{height:auto;min-height:0;overflow:visible}.bm-oval .bmside{overflow:visible}
 .bm-oval .bm-seat{gap:5px}
 .bm-oval .bm-mini{display:flex;gap:2px;max-width:220px;flex-wrap:wrap;justify-content:center}
 .bm-oval .bm-seat.tgt .ov-plate{border-color:#9be7ff;box-shadow:0 0 0 2px #9be7ff,0 0 20px rgba(155,231,255,.5);cursor:pointer}

@@ -57,6 +57,11 @@ const Table = (()=>{
   .tb-dd{display:none;position:absolute;right:8px;top:100%;min-width:200px;max-width:240px;background:#fffdf8;border:1px solid #e0d8c8;border-radius:12px;box-shadow:0 6px 24px rgba(60,40,10,.18);padding:4px 0;z-index:40;flex-direction:column;animation:tbddIn .18s ease-out}
   .tb-dd.open{display:flex}
   .tb-dd .tbtn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px!important;border:0!important;border-radius:0!important;background:none!important;color:#2b2a22!important;font-size:13.5px;text-align:left;white-space:nowrap;height:auto!important;width:auto!important;justify-content:flex-start}
+  .tb-dd .nv-an,.tb-dd .nv-zm[hidden]{display:none!important}
+  .tb-dd .nv-zm{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:6px 14px;color:var(--th-ddt,#2b2a22);font-size:13.5px;font-family:"Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap}
+  .tb-dd .nv-zm .nv-lb{flex:1}
+  .tb-dd .nv-zm button{flex:none;width:32px;height:28px;border-radius:9px;border:1px solid currentColor;background:none;color:inherit;font:600 17px/1 system-ui;cursor:pointer;opacity:.9;padding:0}
+  .tb-dd .nv-zm button:active{opacity:.6}
   .tb-dd .tbtn[style*="display:none"]{display:none!important}.tb-dd .tbtn[style*="display: none"]{display:none!important}
   .tb-dd .tbtn:hover{background:rgba(0,0,0,.05)!important}
   .tb-dd .tbtn .ti,.tb-dd .tbtn svg{width:18px;height:18px;flex:none;color:#7a705a}
@@ -496,7 +501,7 @@ const Table = (()=>{
     try{ navCss(); setTimeout(navTidy,600); setTimeout(navTidy,2500); }catch(e){}
     /* Menu ba chấm */
     const menuBtn=$('#tb-menubtn'), ddMenu=$('#tb-dd');
-    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} try{ placeBug(); }catch(x){} ddMenu.classList.toggle('open'); };
+    if(menuBtn&&ddMenu){ menuBtn.onclick=e=>{ e.stopPropagation(); try{ navTidy(); navLegacy(); }catch(x){} try{ placeBug(); }catch(x){} try{ navGon(); }catch(x){} ddMenu.classList.toggle('open'); };
       document.addEventListener('click',e=>{ if(!e.target.closest('#tb-dd')&&!e.target.closest('#tb-menubtn')) ddMenu.classList.remove('open'); }); }
     /* Nút Home: hộp thoại xác nhận */
     const homeBtn=$('#tb-home');
@@ -506,7 +511,7 @@ const Table = (()=>{
     /* Cài đặt: âm thanh (chung, hiệu ứng, nhạc nền, báo lượt, giọng đọc, rung) + màn hình (sáng/tối/bảo vệ mắt, độ sáng).
        Nạp core/caidat.js lần đầu bấm; lỗi mạng thì quay về bật/tắt tiếng như cũ để không bao giờ kẹt. */
     const camTat=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=(SFX.on?TI.sndOn:TI.sndOff)+' Cài đặt'; };
-    $('#tb-sound').onclick=()=>{ SFX.init();
+    $('#tb-sound').onclick=()=>{ SFX.init(); try{ ngCaiDat(); }catch(e){}
       if(window.PBGcd) return PBGcd.open();
       const e=document.createElement('script'); e.src=ROOTP+'core/caidat.js?v=1';
       e.onload=()=>{ if(window.PBGcd) PBGcd.open(); else camTat(); };
@@ -519,7 +524,7 @@ const Table = (()=>{
       if(!document.__tbfsBind){ document.__tbfsBind=1; ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ const b=document.getElementById('tb-fs'); if(b){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); b.innerHTML=(on?TI.fsx:TI.fs)+' '+(on?'Thu nhỏ':'Toàn màn hình'); b.title=on?'Thoát toàn màn hình (Esc)':'Toàn màn hình (F11)'; b.setAttribute('aria-label',b.title); b.classList.toggle('on',on); } })); }
       sync();
     }
-    $('#tb-rules').onclick=()=>CFG.rulesUrl?rulesPage(CFG.rulesUrl):modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]);
+    $('#tb-rules').onclick=()=>{ if(CFG.rulesUrl){ rulesPage(CFG.rulesUrl); try{ ngHoi(); }catch(e){} } else modal('Luật chơi', CFG.rules, [{t:'Đã hiểu',pri:1}]); };
     $('#tb-ask').onclick=()=>{ const go=()=>HELP.toggle(CFG.id); if(window.HELP) go(); else { const a=document.createElement('script'); a.src=ROOTP+'core/helper.js?v=9'; a.onload=go; document.head.appendChild(a); } };
     $('#tb-xem').onclick=()=>{ const X=XEM(); if(!X) return; X.dat(!X.bat()); toast(X.bat()?'Ván này hiện trên trang chủ, ai cũng vào xem được. Bài kín đã được che':'Đã tắt. Không ai xem được ván này nữa'); };
     $('#tb-leave').onclick=askLeave; $('#tb-manage').onclick=manageRoom;
@@ -543,6 +548,39 @@ const Table = (()=>{
     const app=[...dd.querySelectorAll('button')].find(x=>/Tải app/.test(x.textContent||''));
     const anchor=app||document.getElementById('tb-ask'); if(anchor) anchor.after(b); else dd.appendChild(b);
     b.onclick=e=>{ e.stopPropagation(); dd.classList.remove('open'); openBug(); }; }
+  /* ===== Menu ba chấm GỌN trong ván, giống Thương Nhân Đá Quý (Phi 27/12, 30/12: "sửa hết game thanh menu cũng thế"):
+     chỉ còn Toàn màn hình, Cài đặt, hiệu ứng, lịch sử, trò chuyện, quản lý phòng, mic/loa, luật chơi và nút riêng của game.
+     Tin cổ vũ, Cho người khác xem vào trong Cài đặt; Hỏi đáp nằm cuối trang Luật chơi; phóng to/thu nhỏ bàn gộp một dòng.
+     Bỏ khỏi menu trong ván: Bạn bè, Tài khoản, Tải app, Báo lỗi, Pet, Mời bạn bè (vẫn có ở trang chủ, phòng chờ).
+     Chỉ ẨN (không xoá) để mã khác vẫn bấm được; ra khỏi ván thì hiện lại như cũ. */
+  const NG_AN=/^(Bạn bè|Tài khoản|Tải app|Báo lỗi|Pet|Hỏi đáp|Âm thanh|Mời bạn bè|Tin cổ vũ|Cho người khác xem|\d+ người đang xem)/i, NG_ID={'pbg-topfr':1,'tb-bug':1,'tb-pet':1,'tb-ask':1,'tb-cv':1,'tb-xem':1,'tb-invite':1};
+  const ngTen=b=>{ const l=b.querySelector('.nv-lb'); return ((l?l.textContent:b.textContent)||b.title||'').replace(/\s+/g,' ').trim(); };
+  function navGon(){ const dd=document.getElementById('tb-dd'); if(!dd) return; const trong=document.body.classList.contains('ingame');
+    const ds=[...dd.querySelectorAll(':scope>button,:scope>a,#nv-xt>button')];
+    ds.forEach(b=>b.classList.remove('nv-an')); let zr=document.getElementById('nv-zm'); if(!trong){ if(zr) zr.hidden=true; return; }
+    const fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled), xem=document.body.classList.contains('xem')||MODE==='watcher';
+    const da={}, zin=[], zout=[];
+    ds.forEach(b=>{ const t=ngTen(b); let an=NG_ID[b.id]||NG_AN.test(t);
+      if(b.id==='tb-fs') an=!fsOk;                                   /* iPhone không bật được toàn màn hình: không hiện mục bấm vào không có gì */
+      else if(b.id==='tb-leave') an=an||xem;                          /* người xem: nút Trang chủ đã là rời đi */
+      else if(/^Phóng to/i.test(t)&&!/^Phóng to (bảng|ô)/i.test(t)){ zin.push(b); an=true; }
+      else if(/^Thu nhỏ/i.test(t)&&!/màn hình/i.test(t)){ zout.push(b); an=true; }
+      const k=t.toLowerCase(); if(!an&&k&&b.style.display!=='none'){ if(da[k]) an=true; else da[k]=1; }  /* hai dòng cùng chữ: giữ một */
+      if(an) b.classList.add('nv-an'); });
+    if(zin.length||zout.length){ if(!zr){ zr=document.createElement('div'); zr.id='nv-zm'; zr.className='nv-zm'; zr.innerHTML='<span class="nv-ic">⤢</span><span class="nv-lb">Cỡ bàn</span><button type="button" data-z="-1" aria-label="Thu nhỏ bàn">−</button><button type="button" data-z="1" aria-label="Phóng to bàn">+</button>';
+        zr.addEventListener('click',e=>{ e.stopPropagation(); const z=e.target.closest('[data-z]'); if(!z) return; const L=z.dataset.z==='1'?zr._in:zr._out; if(L&&L[0]) L[0].click(); }); }
+      zr._in=zin; zr._out=zout; const ref=document.getElementById('tb-sound'); if(zr.parentNode!==dd||zr.nextSibling!==ref) dd.insertBefore(zr,ref&&ref.parentNode===dd?ref:null); zr.hidden=false; }
+    else if(zr) zr.hidden=true; }
+  /* Cài đặt trong ván: thêm phần "Trong ván" (Cho người khác xem, Tin cổ vũ) như Đá Quý. Bảng Cài đặt vẽ lại mỗi lần gạt nút nên phải gắn lại. */
+  function ngCaiDat(){ if(CFG.id==='da-quy'||!document.body.classList.contains('ingame')) return; let lan=0; const cho=setInterval(()=>{ const bd=document.querySelector('.cd-ov .cd-bd'); if(!bd&&++lan<60) return; clearInterval(cho); if(!bd) return; ngGan(bd); if(!bd._ng){ bd._ng=1; new MutationObserver(()=>ngGan(bd)).observe(bd,{childList:true}); } },50); }
+  function ngGan(bd){ if(bd.querySelector('.nv-cd')||bd.querySelector('.dq-cd')||!document.body.classList.contains('ingame')) return; const X=XEM(), cv=window.PBG&&PBG.coVu, v=document.createElement('div'); v.className='nv-cd'; v.innerHTML='<div class="cd-sec">Trong ván</div>';
+    const hang=(ten,phu,bat,bam)=>{ const r=document.createElement('div'); r.className='cd-row'; r.innerHTML='<div class="cd-lb">'+esc(ten)+'<small>'+esc(phu)+'</small></div><button type="button" class="cd-sw" role="switch" aria-label="'+esc(ten)+'"></button>'; const sw=r.lastChild; sw.setAttribute('aria-checked',bat()); sw.onclick=()=>{ bam(); sw.setAttribute('aria-checked',bat()); }; v.appendChild(r); };
+    const bx=document.getElementById('tb-xem'); if(X&&bx&&MODE!=='watcher'&&!document.body.classList.contains('xem')&&bx.style.display!=='none'){ const n=X.so?X.so():0; hang('Cho người khác xem',n?n+' người đang xem':'Ván hiện trên trang chủ, bài kín được che',X.bat,()=>bx.click()); }
+    const bc=document.getElementById('tb-cv'); if(cv&&bc&&!document.body.classList.contains('xem')) hang('Tin cổ vũ','Dòng tin ngắn trên thanh trên cùng',cv.bat,()=>bc.click());
+    if(v.children.length>1) bd.prepend(v); }
+  /* Hỏi đáp luật chơi: nút ở cuối trang Luật chơi (thay cho dòng Hỏi đáp trong menu) */
+  function ngHoi(){ if(CFG.id==='da-quy') return; const tr=document.getElementById('tb-rpage'); if(!tr||tr.querySelector('.nv-hoi')) return; const d=document.createElement('div'), b=document.createElement('button'); d.className='rb nv-hoi'; d.style.cssText='border:0;border-top:1.5px solid #DFE6F1;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))';
+    b.type='button'; b.textContent='Hỏi đáp luật chơi'; b.style.cssText='flex:1;max-width:360px;margin:auto;min-height:40px'; b.onclick=()=>{ tr.style.display='none'; const a=document.getElementById('tb-ask'); if(a) a.click(); }; d.appendChild(b); tr.appendChild(d); }
   function openBug(prev,err){ const cats=['Lỗi hiển thị / bố cục','Lỗi khi chơi (luật, bot, điểm)','Lỗi phòng / mạng / đăng nhập','Ý kiến khác'];
     modal('Báo lỗi cho chúng tôi',`<p style="margin:0 0 8px;color:#5b5346">Mô tả lỗi, bạn đang làm gì và lỗi hiện ra thế nào. Cảm ơn bạn đã giúp 1 Ván tốt hơn!</p>`+
       `<select id="tb-bugcat" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #d8cfbd">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`+
