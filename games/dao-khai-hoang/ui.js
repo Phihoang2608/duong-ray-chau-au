@@ -583,6 +583,9 @@ const KHUI=(()=>{
       <div class="xdb"><button type="button" class="tbtn" data-a="dauto">Tự chọn</button><button type="button" class="tbtn" data-a="dclr" ${sel?'':'disabled'}>Làm lại</button><button type="button" class="tbtn pri xdok" data-a="ddo" ${sel===need?'':'disabled'}>Bỏ ${need} lá</button></div></div>`); }
   let lastTk=-1; function tickView(S,ME,api){ const el=root&&root.querySelector('.pl.turn .tmr'); if(!el) return; const l=Math.max(0,60-Math.floor((api.now()-S.turnAt)/1000)); el.textContent=l; const low=l<=10&&l>0; el.classList.toggle('low',low); const pl=el.closest('.pl'); if(pl) pl.classList.toggle('lowt',low); if(low&&l!==lastTk&&S.turn===ME&&S.phase!=='over'){ try{ SFX.tone(l<=3?1500:1100,.09,{type:'square',vol:.16}); }catch(e){} } lastTk=l; }
   function onChange(e){ const s=e.target.dataset.s; if(!s) return; const v=+e.target.value; if(s==='g') tg=v; else if(s==='w') tw=v; else if(s==='og') og=v; else if(s==='oq') oq=v; else if(s==='ow') ow=v; else if(s==='on') on=v; else if(s==='ot') ot=v; render(window.__S,Table.API.me(),Table.API); }
+  function offerAction(S,t){
+    return {t,gameAt:S.t0,offerAt:S.offer.at,offerFrom:S.offer.from};
+  }
   function onClick(e){ const api=Table.API, S=window.__S, ME=api.me(); if(!S) return; const rr=()=>render(S,ME,api);
     const t=e.target.closest('[data-port],[data-v],[data-e],[data-c],[data-h],[data-vic],[data-m],[data-a],[data-dev],[data-pr]'); if(!t) return; const d=t.dataset;
     if (t.disabled) return;
@@ -630,9 +633,10 @@ const KHUI=(()=>{
       if(a[2]==='p'){ if(a[1]==='g'&&V[r]>=Pm.res[r]) return; if(V[r]>=9) return; if(O[r]) O[r]=0; V[r]++; } else { if(V[r]<=0) return; V[r]--; } rr(); return; }
     if (a==='tgt'){ const dest=+d.p;if(dest===-2){const rates=standardBankRate?[4,4,4,4,4]:KH.rates(S,ME),selected=TG.findIndex((x,r)=>x>0&&S.P[ME].res[r]>=rates[r]);if(selected>=0)tg=selected;const wanted=TW.findIndex((x,r)=>x>0&&r!==tg);if(wanted>=0)tw=wanted;pop='bank';}else{ot=dest;pop='offer';}rr();return; }
     if (a==='tclr'){ TG=[0,0,0,0,0]; TW=[0,0,0,0,0]; rr(); return; }
-    if (a==='yes'||a==='no'){const o=S.offer;if(!o||ME<0||ME===o.from||(o.to>=0&&o.to!==ME)||(o.no||[]).includes(ME))return;const ok=api.act({t:'answer',ok:a==='yes'});if(ok===false){say('Chưa gửi được phản hồi. Hãy thử lại.');return;}panel='';syncPanel();
+    if (a==='yes'||a==='no'){const o=S.offer;if(!o||ME<0||ME===o.from||(o.to>=0&&o.to!==ME)||(o.no||[]).includes(ME))return;const ok=api.act({...offerAction(S,'answer'),ok:a==='yes'});if(ok===false){say('Chưa gửi được phản hồi. Hãy thử lại.');return;}panel='';syncPanel();
       /* máy chủ phòng chưa nhận được câu trả lời (mạng rớt): lời mời còn đó thì mở lại bảng để bấm lại */
       if(api.mode()==='client'){const k=seenOffer;setTimeout(()=>{if(lastArgs&&k===seenOffer&&!panel&&invited(lastArgs[0],lastArgs[1])){openOffer();syncPanel();}},9000);}return;}
+    if(a==='cancel'){ if(S.offer&&ME===S.offer.from) api.act(offerAction(S,'cancel')); return; }
     if (a) api.act({t:a}); }
   return { render:(S,ME,api)=>{ window.__S=S; render(S,ME,api); }, tickView };
 })();

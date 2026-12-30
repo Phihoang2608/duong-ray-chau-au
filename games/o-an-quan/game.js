@@ -51,9 +51,22 @@ const OAQ = {
   whoActs(S){ return S.over?[]:[S.turn]; },
   evalMove(S,seat,m,depth){ const r=OAQ.sim(S.b,S.q,m[0],m[1]); let v=r.gain; if (depth>0){ const T={b:r.b,q:r.q}; const opp=1-seat; let o=OAQ.own(opp); if(o.every(j=>T.b[j]===0)){ T.b=T.b.slice(); o.forEach(j=>T.b[j]=1); v+=5; }
       let best=0; OAQ.moves(T,opp).forEach(mm=>{ best=Math.max(best,OAQ.evalMove(T,opp,mm,depth-1)); }); v-=best; } return v; },
+  /* Khó: tính trước nhiều nước (cắt tỉa alpha-beta), tính cả dân còn lại ở nhà và lúc hết quan. han: số lần thử tối đa để máy yếu không khựng */
+  tim(b,q,seat,depth,al,be,cnt){
+    if (!q[0]&&!q[6]){ let v=b[0]+b[6]; v=-v; OAQ.own(seat).forEach(j=>v+=b[j]); OAQ.own(1-seat).forEach(j=>v-=b[j]); return v; }   // quân lẻ ở ô quan thuộc người vừa đi
+    let phat=0; const o=OAQ.own(seat); if (o.every(j=>b[j]===0)){ b=b.slice(); o.forEach(j=>b[j]=1); phat=-5; }
+    if (depth<=0||cnt.n>cnt.han){ let v=0; o.forEach(j=>v+=b[j]); OAQ.own(1-seat).forEach(j=>v-=b[j]); return v*.35+phat; }
+    const ms=[]; o.forEach(i=>{ if(b[i]>0) [1,-1].forEach(d=>{ cnt.n++; ms.push(OAQ.sim(b,q,i,d)); }); }); ms.sort((x,y)=>y.gain-x.gain);
+    let best=-1e9; for (const r of ms){ const v=r.gain-OAQ.tim(r.b,r.q,1-seat,depth-1,-(be-phat-r.gain),-(al-phat-r.gain),cnt); if (v>best) best=v; if (best+phat>al) al=best+phat; if (al>=be) break; }
+    return best+phat;
+  },
+  kho(S,seat,ms){ let best=null; const cnt={n:0,han:6000}; let th=ms.map(m=>({m,r:OAQ.sim(S.b,S.q,m[0],m[1]),v:0}));
+    for (let d=2;d<=7&&cnt.n<cnt.han;d++){ th.forEach(x=>{ x.w=x.r.gain-OAQ.tim(x.r.b,x.r.q,1-seat,d-1,-1e9,1e9,cnt); }); if (cnt.n>cnt.han&&best) break; th.forEach(x=>x.v=x.w); th.sort((x,y)=>y.v-x.v); best=th[0].m; }
+    return best; },
   botAction(S,seat,t){
     if (t<S.busyUntil+500) return null; const ms=OAQ.moves(S,seat); if(!ms.length) return null; const lv=S.seats[seat].lvl||'med';
     if (lv==='easy' && Math.random()<.6){ const m=ms[Math.floor(Math.random()*ms.length)]; return {t:'move',i:m[0],dir:m[1]}; }
+    if (lv==='hard'){ const m=OAQ.kho(S,seat,ms); if (m) return {t:'move',i:m[0],dir:m[1]}; }
     let best=null, bv=-1e9; ms.forEach(m=>{ const v=OAQ.evalMove(S,seat,m,lv==='hard'?2:lv==='med'?1:0)+Math.random()*.5; if(v>bv){ bv=v; best=m; } });
     return {t:'move',i:best[0],dir:best[1]};
   },

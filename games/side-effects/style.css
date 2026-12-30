@@ -301,7 +301,7 @@ body.ov .sev .felt{left:2%!important;right:2%!important;top:6%!important;bottom:
   background:radial-gradient(ellipse at 50% 42%,var(--ov-f1) 0%,var(--ov-f2) 78%)!important;
   box-shadow:0 0 0 14px var(--ov-rim),0 0 0 15px rgba(255,255,255,.1),0 30px 70px rgba(0,0,0,.55),inset 0 10px 40px rgba(0,0,0,.45)!important}
 body.ov .sev .felt::before{inset:14px!important;border-radius:999px!important;border:1px dashed rgba(255,255,255,.12)!important;background:none!important}
-body.ov .sev .felt::after{content:"✦ TÁC DỤNG PHỤ ✦"!important;color:rgba(255,255,255,.14)!important;bottom:12%!important}
+body.ov .sev .felt::after{content:"✦ PHÒNG KHÁM TÂM TRÍ ✦"!important;color:rgba(255,255,255,.14)!important;bottom:12%!important}
 body.ov .sev .seat{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(10px);border-radius:12px!important;box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
 body.ov .sev .seat.turn{border-color:var(--ov-hi)!important;box-shadow:0 0 0 1px var(--ov-hi),0 0 26px color-mix(in srgb,var(--ov-hi) 45%,transparent)!important}
 body.ov .sev .seat .sh{color:#fff}
@@ -632,4 +632,49 @@ html body .sev .tbl .seat.turn{ z-index:3; }
   html body .sev .tbl:is(.o4,.o5) .seat .psyrow.small{ --hb:28px; }
   html body .sev .tbl > .center .sht .lg .em{ width:14px!important; height:14px!important; }
   html body .sev .seact .btns .sbtn.sbtn{ font-size:12px!important; padding-left:4px!important; padding-right:4px!important; }
+}
+
+/* ===== (30/12) MÁY TÍNH VÀ MÁY TÍNH BẢNG: GHẾ ĐỐI THỦ XẾP HÀNG, KHÔNG ĐÈ NHAU =====
+   Trước đây ghế ghim theo % nên bàn 5–6 người đè lên nhau, che mất tên và bệnh của đối thủ (phải nhìn thấy mới đánh được).
+   Giờ bàn là lưới như trên điện thoại: hàng ghế ở trên, chồng bài và ô mô tả ở giữa, thanh lượt ở dưới. Chỉ xếp lại chỗ, không đổi màu hay kiểu nút.
+   Thử bằng tests-game/e2e/side-effects-may-tinh.spec.mjs */
+@media (min-width:641px) and (min-height:521px){
+  html body.ov .sev > .tbl.tbl{ --hb:clamp(54px,10.5dvh,110px); display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:auto minmax(0,1fr) auto; gap:10px 12px; box-sizing:border-box; padding:22px 34px 20px; }
+  html body.ov .sev .tbl.o4,html body.ov .sev .tbl.o5{ grid-template-rows:auto auto minmax(0,1fr) auto; }
+  html body.ov .sev .felt{ border-radius:90px!important; }
+  html body.ov .sev .felt::before{ border-radius:76px!important; }
+  html body.ov .sev .felt::after{ display:none; }
+  html body.ov .sev .tbl .seat.seat.seat{ position:relative; left:auto!important; top:auto!important; transform:none!important; grid-column:span 2; width:auto!important; max-width:none!important; min-width:0; box-sizing:border-box; padding:7px 10px 5px;
+    display:flex; flex-wrap:wrap; align-content:flex-start; justify-content:center; gap:4px 6px; }
+  html body.ov .sev .tbl.o1 .seat.seat.seat{ grid-column:2/span 4; }
+  html body.ov .sev .tbl.o2 .seat.seat.seat,html body.ov .sev .tbl.o4 .seat.seat.seat{ grid-column:span 3; }
+  html body.ov .sev .tbl.o5 .seat.seat.seat:nth-child(5){ grid-column:2/span 2; }
+  html body .sev .tbl .seat .sh{ flex:0 0 100%; min-width:0; margin:0; }
+  html body .sev .tbl .seat .psyrow.small{ order:1; flex:0 0 100%; flex-wrap:nowrap; justify-content:center; gap:5px; min-width:0; align-items:center; height:var(--hb); }
+  html body .sev .tbl .seat .psyrow.small .pw.pw{ flex:0 1 calc(var(--hb)*.6); width:auto!important; max-width:none!important; min-width:0; }
+  html body .sev .tbl .seat::after{ content:""; order:3; width:0; height:18px; }
+  html body .sev .tbl .seat .flag,html body .sev .tbl .seat .turnmark,html body .sev .tbl .seat .gv{ order:2; position:static; box-sizing:border-box; height:18px; margin:0; padding:0 8px; font-size:12px; line-height:16px; white-space:nowrap; }
+  html body .sev .tbl .seat:has(.flag) .gv{ display:none; }
+  html body.ov .sev .tbl > .center.center.center{ position:relative; left:auto; top:auto!important; bottom:auto!important; transform:none!important; grid-column:1/-1; width:auto; min-width:0; min-height:0; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:16px; }
+  html body .sev .tbl > .center .piles .pc.pc{ width:clamp(42px,8dvh,84px); }
+  html body .sev .tbl > .center .show.show{ flex:0 1 660px; width:auto; max-width:none; min-width:0; min-height:0; max-height:100%; box-sizing:border-box; padding:6px 12px; overflow-x:hidden; overflow-y:auto; align-items:center; }
+  html body .sev .tbl > .center .sht{ flex:1 1 0; min-width:0; font-size:clamp(13px,1.7dvh,17px); line-height:1.32; }
+  html body .sev .tbl > .center .sht .lg2{ margin-top:2px; font-size:1em; } html body .sev .tbl > .center .sht .lg2 .k{ min-width:0; margin-right:5px; }
+  html body .sev .tbl > .center .sht .lg{ display:inline-flex; gap:5px; margin:3px 10px 0 0; font-size:1em; vertical-align:top; } html body .sev .tbl > .center .sht .lg .em{ width:19px!important; }
+  html body .sev .tbl > .center .shc.shc{ width:clamp(46px,8.6dvh,92px); }
+  html body.ov .sev .tbl > .mid.mid{ position:relative; left:auto; top:auto; bottom:auto; transform:none; grid-column:1/-1; justify-self:center; margin:0; }
+}
+@media (min-width:641px) and (min-height:521px) and (max-height:700px){
+  html body.ov .sev > .tbl.tbl{ gap:6px 10px; padding:14px 26px 12px; }
+}
+/* màn hình cao và rộng (1920×1080 toàn màn hình): cả 4–5 đối thủ nằm một hàng, chừa chỗ cho giữa bàn */
+@media (min-width:1000px) and (min-height:1001px){
+  html body.ov .sev > .tbl.tbl.o4,html body.ov .sev > .tbl.tbl.o5{ --hb:96px; grid-template-rows:auto minmax(0,1fr) auto; }
+  html body.ov .sev > .tbl.tbl.o4{ grid-template-columns:repeat(4,minmax(0,1fr)); } html body.ov .sev > .tbl.tbl.o5{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+  html body.ov .sev .tbl.o4 .seat.seat.seat,html body.ov .sev .tbl.o5 .seat.seat.seat.seat:nth-child(n){ grid-column:span 1; }
+}
+/* cửa sổ máy tính rất thấp: thu lá bệnh của đối thủ thêm một chút để ô mô tả đủ dòng */
+@media (min-width:641px) and (min-height:521px) and (max-height:600px){
+  html body.ov .sev > .tbl.tbl.o4,html body.ov .sev > .tbl.tbl.o5{ --hb:50px; padding-top:10px; padding-bottom:9px; }
+  html body .sev .tbl > .center .show.show{ padding:3px 10px; }
 }

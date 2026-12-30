@@ -118,6 +118,12 @@ const KH = (()=>{
     if (!a||S.phase==='over') return false;
     /* chỉ nhận số nguyên cho ô, đỉnh, cạnh, tài nguyên (chặn nước đi gian lận từ máy khác) */
     for (const k of ['h','v','e','give','get','r','r1','r2']) if (!(a.t==='offer'&&(k==='give'||k==='get')) && a[k]!=null && !Number.isInteger(a[k])) return false;
+    // Phản hồi gửi lại sau mất mạng chỉ thuộc lời mời ban đầu.
+    // Bot tại bàn và máy phiên bản trước chưa gắn thông tin này.
+    if ((a.t==='answer'||a.t==='cancel') && a.offerAt!==undefined){
+      const o=S.offer;
+      if(!o||o.at!==a.offerAt||o.from!==a.offerFrom||S.t0!==a.gameAt) return false;
+    }
     if (a.t==='answer') return answer(S,seat,!!a.ok,t);
     if (a.t==='discard') return discardAct(S,seat,a,t);
     if (S.step==='discard') return false;

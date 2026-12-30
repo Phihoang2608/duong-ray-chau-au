@@ -301,6 +301,25 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
+<style>
+#buoi,#hint .avl .bu,.bu:is(.morning,.day,.evening){border-radius:50%!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:hidden!important;clip-path:circle(49%)}
+#uhto.on{--o:calc(88px * var(--k))}
+#uhto .co{height:auto}
+#uhto .uhCards{contain:inline-size;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;padding:0 6px 6px;box-sizing:border-box;max-height:calc(var(--cao) - 30px * var(--k));overflow:auto;touch-action:pan-y}
+#uhto .uhCard{display:flex;flex-direction:column;position:relative;min-width:0;align-items:stretch;cursor:pointer;background:#b03622;color:white;padding:2px;border-radius:9px;border:1px solid #71361940;font:800 clamp(10px,calc(12px * var(--k)),16px)/1.06 var(--chu)}
+#uhto .uhCard.s-rabbit{background:#f1c239;color:#442501}
+#uhto .uhCard.s-mouse{background:#e97c20;color:#321600}
+#uhto .uhCard.s-bird{background:#146d76}
+#uhto .uhCard img.art{width:100%;height:min(calc(var(--cao) - 76px * var(--k)),calc(1.05 * var(--o)));object-fit:cover;object-position:50% 10%;border-radius:6px}
+#uhto .uhCard .si{position:absolute;top:2px;left:2px;width:clamp(14px,calc(22px * var(--k)),26px);height:auto;margin:0;border-radius:50%;box-shadow:0 0 0 1px white}
+#uhto .uhCard b{margin:auto 0;padding:3px 0 1px;overflow-wrap:anywhere;text-align:center}
+#uhto.cho .uhCards{background:#fff1c2}
+#uhto.nhan .uhCards{background:#ffcb52}
+@media(max-aspect-ratio:3/2){#uhto.on{--o:calc(65px * var(--k))}}
+@media(max-height:480px){#uhto.on{--o:63px}#uhto .uhCards{max-height:calc(var(--cao) - 18px);padding:0 4px 4px;gap:2px}#uhto .uhCard img.art{height:calc(var(--cao) - 69px)}}
+@media(max-width:700px){#uhto.on{--o:51px}#uhto .uhCard{font-size:9px}}
+#dock .vb[title="Huy động"]{margin-right:24px}
+</style>
 </head>
 <body>
 <div id="loading"><img class="ld-nen" src="do-choi/bia-5.webp" alt="" onload="this.classList.add('co')"><div class="ld"><b>Rừng Tranh Bá</b><i></i><div class="ld-c" role="status">Đang vào rừng…</div></div></div>
@@ -3483,7 +3502,7 @@ function menuStep(st){
   menuEl.querySelectorAll('[data-nk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Mời người này ra khỏi phòng?')) return; NKICK.add(b.dataset.nk); NET.room.presence({kick: [...NKICK]}); menuStep('room'); });
   menuEl.querySelectorAll('[data-nx]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!confirm('Trao quyền chủ phòng cho người này?')) return; NET.host = false; NET.room.presence({host: 0, xfer: {id: b.dataset.nx, t: Date.now(), bots: NBL, map: NET.map}}); menuStep('room'); });
 }
-function showMenu(){ document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
+function showMenu(){ clearCardZoom(); document.body.classList.add('inmenu'); menuEl.style.display = 'flex'; menuStep('home'); if (!paradeOn && !gameStarted){ try { startParade(); } catch (e){} } }
 function hideMenu(){ roomOff(); document.body.classList.remove('inmenu'); document.body.classList.remove('lbskin'); menuEl.style.display = 'none'; }
 /* CHỌN GÓC PHÁO ĐÀI NGAY TRÊN BÀN: bàn trống, bốn ô đất ở góc được khoanh tròn, chạm ô nào thì pháo đài mọc ở ô đó */
 function cornerPick(cb){
@@ -4071,6 +4090,7 @@ addEventListener('keydown', e => {
   }
 });
 function refresh(){
+  if (ZOOM.owner && (ZOOM.owner !== viewF() || S.ai[ZOOM.owner] || S.over)) clearCardZoom();
   ghiSo(); if (GIO.tua) return; if (!taiSan.h && !document.body.classList.contains('inmenu')) taiSan.h = setTimeout(taiSan, 6000);
   oTrong.forEach((L, c) => L.forEach((g, i) => { const nh = vis && vis.s[c] && vis.s[c][i]; g.visible = (!nh || !!nh.userData.len) && !(S && S.cl && i >= S.cl[c].slots.length) && !(DANGDOT.has(c) && i === S.cl[c].slots.length - 1); }));        // ô nào đã có nhà thì ẩn khung trống
   datHTML(document.getElementById('chipRound'), `<b>Vòng ${S.round}</b><span title="Chồng bài rút">${LAB}${S.deck.length}</span>`);
@@ -4207,19 +4227,26 @@ const dinh = t => t.replace(/Ban (ngày|đêm)|([+]?\d) (sát|điểm|quân|bài
 const gonB = d => { const v = SUITVN[d.s]; return d.it ? `<span class="ldo">${itI(d.it)}<b>+${d.vp} điểm</b></span>` : d.k === 'amb' ? `Phòng thủ ${d.s === 'bird' ? 'mọi khu' : 'khu ' + v}: gây 2 sát thương` : d.k === 'dom' ? (d.s === 'bird' ? 'Giữ 2 góc đối diện là thắng' : `Giữ 3 khu ${v} là thắng`) : d.k === 'once' ? `Loại mọi quân địch ở khu ${v}` : GON[d.n] || (d.s === 'bird' ? 'Dùng thay mọi loài' : `Trả chi phí khu ${v}`); };
 const laBai = c => { const d = baiD(c); return `<span class="labai s-${d.s}${d.k === 'dom' ? ' dom' : bacBiet(c) ? ' amb' : ''}${d.c.length ? ' gia' : ''}"><span class="lh">${sI(d.s)}<b${bacBiet(c) ? ' class="hoa"' : ''}>${d.k === 'amb' ? tenBai(c).replace(/ (\S+)$/, '<br>$1') : tenBai(c)}</b></span><span class="lt"><img decoding="sync" src="${d.k === 'dom' ? `img/tranh-dom2-${d.s}.webp` : cardImg(c)}" alt="">${d.c.length ? `<span class="lg">${giaI(d)}</span>` : ''}</span><span class="lc${!d.it && gonB(d).length > 30 ? ' dai' : ''}">${d.it ? gonB(d) : dinh(gonB(d))}</span></span>`; };
 /* CHẠM LÀ PHÓNG TO: lá bài bay từ chỗ đang nằm ra giữa màn hình, chức năng hiện ở bên phải; đóng lại thì lá bay về chỗ cũ */
-const ZOOM = {tu: null, dong: 0}, EMEM = 'cubic-bezier(.22,.9,.24,1)';
+const ZOOM = {tu: null, dong: 0, owner: null}, EMEM = 'cubic-bezier(.22,.9,.24,1)';
 const tamO = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, e.offsetWidth || b.width]; };
 const lech = (tu, den) => { const a = tamO(tu), b = tamO(den), g = getComputedStyle(tu).getPropertyValue('--r') || '0deg'; return `translate(${(a[0] - b[0]).toFixed(1)}px,${(a[1] - b[1]).toFixed(1)}px) rotate(${g}) scale(${(a[2] / b[2]).toFixed(3)})`; };
+function clearCardZoom(){
+  clearTimeout(ZOOM.hen);
+  const z = document.getElementById('cardZoom');
+  if (z){ z.classList.remove('on'); z.replaceChildren(); }
+  if (ZOOM.tu) ZOOM.tu.style.visibility = '';
+  ZOOM.tu = ZOOM.owner = null; ZOOM.dong = 0;
+}
 function dongZoom(){
   const z = document.getElementById('cardZoom'); if (!z || !z.classList.contains('on') || ZOOM.dong) return;
-  const tu = ZOOM.tu && (ZOOM.tu.isConnected ? ZOOM.tu : [...document.querySelectorAll('#hand .cd')].filter(x => x.dataset.k === ZOOM.k).map(x => x.querySelector('.labai'))[0]), het = () => { z.classList.remove('on'); if (ZOOM.tu) ZOOM.tu.style.visibility = ''; ZOOM.tu = null; ZOOM.dong = 0; };
+  const tu = ZOOM.tu && (ZOOM.tu.isConnected ? ZOOM.tu : [...document.querySelectorAll('#hand .cd')].filter(x => x.dataset.k === ZOOM.k).map(x => x.querySelector('.labai'))[0]), het = clearCardZoom;
   if (!DONG || !z.animate){ het(); return; } ZOOM.dong = 1; const la = z.querySelector('.labai'), o = {duration: 300, easing: 'cubic-bezier(.4,.05,.3,1)', fill: 'forwards'};
   z.animate([{backgroundColor: 'rgba(18,44,18,.6)'}, {backgroundColor: 'rgba(18,44,18,0)'}], {duration: 300}); z.querySelector('.ctt').animate([{opacity: 1}, {opacity: 0}], {duration: 130, fill: 'forwards'});
   if (tu && tu.getBoundingClientRect().width) la.animate([{transform: 'none'}, {transform: lech(tu, la)}], o); else la.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'scale(.8)'}], o); clearTimeout(ZOOM.hen); ZOOM.hen = setTimeout(het, 290);
 }
 function zoomCard(c, nut = '', tu = null){
   let z = document.getElementById('cardZoom'); if (!z){ z = document.createElement('div'); z.id = 'cardZoom'; document.body.appendChild(z); z.addEventListener('click', e => { const b = e.target.closest('[data-dung]'); if (b && b.disabled) return; dongZoom(); if (b) dungLa(b.dataset.dung); }); }
-  clearTimeout(ZOOM.hen); ZOOM.dong = 0; if (ZOOM.tu) ZOOM.tu.style.visibility = ''; ZOOM.tu = tu; ZOOM.k = tu && tu.parentNode.dataset.k;
+  ZOOM.owner = viewF(); clearTimeout(ZOOM.hen); ZOOM.dong = 0; if (ZOOM.tu) ZOOM.tu.style.visibility = ''; ZOOM.tu = tu; ZOOM.k = tu && tu.parentNode.dataset.k;
   const d = baiD(c); z.innerHTML = `<div class="czc">${laBai(c)}<div class="ctt"><button type="button" class="hx" title="Đóng">✕</button><b>${tenBai(c)}</b><em>${LOAIB[d.k] || 'Bài thường'}</em><p>${d.t}</p>${d.c.length ? `<div class="cgi">Cần chế tạo ở khu ${giaI(d)}</div>` : ''}${nut}</div></div>`; z.classList.add('on');
   if (!DONG || !z.animate) return; const la = z.querySelector('.labai'); z.animate([{backgroundColor: 'rgba(18,44,18,0)'}, {backgroundColor: 'rgba(18,44,18,.6)'}], {duration: 320});
   la.animate([{transform: tu ? lech(tu, la) : 'scale(.7)', opacity: tu ? 1 : 0}, {transform: 'none', opacity: 1}], {duration: tu ? 460 : 260, easing: EMEM}); z.querySelector('.ctt').animate([{opacity: 0, transform: 'translateX(-26px)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: tu ? 170 : 60, easing: EMEM, fill: 'backwards'}); if (tu) tu.style.visibility = 'hidden';
@@ -4551,7 +4578,7 @@ function dockUpd(){
   else if (S.mode === 'move') hint = f === 'vag' && ph === 'morning' ? 'Trượt tới đâu?' : 'Đi tới đâu?';
   else if (ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo trước' : 'Bấm Bắt đầu';
   else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? (sltoMo() && demTu1() ? 'Kéo 1 hay 2 lá' : 'Thêm 1 hoặc 2 lá') : 'Bấm Xác nhận';
-  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Thả lá ủng hộ';
+  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = innerWidth <= 700 ? (uhDay() ? 'Đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng' : 'Chọn lá') : uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Chạm hoặc kéo lá';
   else if (S.cur) hint = `${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
   else if (f === 'bird' && slHet()) hint = 'Xong Sắc lệnh';
   else if (f === 'vag' && S.vag.at < 0 && (ph !== 'morning' || S.vag.stay)) hint = ph === 'morning' ? 'Đã vào rừng' : !raRungWhy() ? 'Đi ra hoặc nghỉ' : vDamaged().length ? 'Tối nghỉ, sửa hết đồ' : 'Nghỉ trong rừng';
@@ -4652,7 +4679,7 @@ function sideAct(a){
   else if (a === 'quest') doQuest(); else if (a === 'explore') doExplore(); else if (a === 'forest') slipForest(); else if (a === 'slip') truot(); else if (a === 'repair') doRepair();
   else if (a === 'extra') pickCard('cat', 'Chọn 1 lá CHIM để bỏ (+1 hành động)', chimBo, i => { pickDone(); doExtra(i); }, () => pickDone());
   else if (a === 'overwork') pickCard('cat', 'Chọn lá cùng loài với khu vực có xưởng cưa', (c, i) => overworkCards().some(x => x.i === i), i => { pickDone(); doOverwork(i); }, () => pickDone());
-  else if (a === 'mobilize') pickCard('wood', 'Chọn lá thêm vào chồng Ủng hộ', () => true, i => { pickDone(); doMobilize(i); }, () => pickDone());
+  else if (a === 'mobilize') pickCard('wood', luat3() && uhDay() ? 'Đã đủ 5 lá. Lá bạn chọn sẽ bị bỏ.' : 'Chọn lá thêm vào chồng Ủng hộ', () => true, i => { pickDone(); doMobilize(i); }, () => pickDone());
   else if (a === 'train') pickCard('wood', 'Chọn lá cùng loài với căn cứ đã xây', (c, i) => trainCards().some(x => x.i === i), i => { pickDone(); doTrain(i); }, () => pickDone());
   else if (a === 'dominance'){ const opts = S.hand[f].map((c, i) => [c, i]).filter(x => ckind(x[0]) === 'dom').map(x => oLa(x[0], () => doDominance(f, x[1]), `Thống trị ${SUITVN[x[0]]}: ${domProg(f, csuit(x[0]))}`)); opts.push(['Hủy', () => {}]); ask(`${hN('dominance')} Bỏ hết <b>${S.vp[f]} điểm</b>, thắng theo lá này?<br><small>Không đổi lại được</small>`, opts, f); }
   else if (a === 'adddecree') pickCard('bird', 'Chọn lá bài thêm vào Sắc Lệnh', (c, i) => canAddDecree(i), i => { const c = S.hand.bird[i]; pickDone(); ask(`${hN('adddecree')} Thêm lá ${sI(csuit(c))} <b>${SUITVN[csuit(c)]}</b> vào cột nào?`, COLS.map(col => oCot(col, () => doAddDecree(i, col), csuit(c)))); }, () => pickDone());
@@ -4677,7 +4704,7 @@ document.getElementById('hand').addEventListener('pointerdown', e => { const t =
 document.getElementById('hand').addEventListener('contextmenu', e => e.preventDefault());
 document.getElementById('hand').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (giuLa.x){ giuLa.x = 0; return; } if (!S.pick){ const i = +t.dataset.card; if (sltoDc(i)){ SLTO.i = SLTO.i === i ? -1 : i; sfx('tap'); sltoVe(); return; } xemLa(t); return; }
+  if (giuLa.x){ giuLa.x = 0; return; } if (!S.pick){ const i = +t.dataset.card; if (sltoDc(i)){ SLTO.i = SLTO.i === i ? -1 : i; SLTO.key = sltoKey(i); sfx('tap'); sltoVe(); return; } xemLa(t); return; }
   if (netGate(['h', t.dataset.card])) return;
   handAct(t.dataset.card);
 });
@@ -4714,6 +4741,8 @@ function tayXep(){                                                  // gọi m�
 function caoTay(){ const el = document.getElementById('hand'), an = parseFloat(getComputedStyle(el).getPropertyValue('--anToan')) || 0, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; return innerHeight < 480 ? 76 * 1.4 + 7 + 6 + an * .6 : 126 * 1.4 * k + 9 + 8 + an * .6; }
 /* SẮC LỆNH TO: chỉ người đang cầm Chim thấy, đứng bên phải bản đồ. Kéo lá trên tay thả vào ô, hoặc chạm lá rồi chạm ô. Người khác vẫn xem bảng nhỏ ở góc */
 const SLTO = {el: null, r: 0, i: -1, keo: null, mo: false};
+// Lưu cả phe và lá bài để tránh dùng nhầm lá khi tay bài đổi thứ tự.
+const sltoKey = i => S.turn + '|' + S.hand[S.turn]?.[i];
 const sltoMo = () => !!(S && S.cl && S.turn === 'bird' && !S.over && laMinh('bird') && innerWidth > innerHeight && innerHeight >= 330 && innerWidth >= 640 && !S.pick && (S.phase === 'morning' || S.phase === 'day') && !document.body.classList.contains('inmenu') && !document.body.classList.contains('chongoc'));
 const sltoKeo = () => SLTO.mo && S.turn === 'bird' && demTu1() && S.phase === 'morning' && !S.busy && !S.lock && !S.pend && (!NET.on || NET.fac === 'bird');       // đang được thêm lá
 const sltoNut = n => { const c = n <= 1 ? 1 : n <= 4 ? 2 : 3, nho = innerHeight < 480; return [c, nho ? 48 : 60 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1), n % c ? c - n % c + 1 : 1]; };       // bảng to đứng trên, nên nút việc xếp ngang bên trái nút Xác nhận
@@ -4723,15 +4752,25 @@ const UHTO = {el: null, mo: false}, uhtoMo = () => !!(S && S.cl && S.order.inclu
 const uhDay = () => totalB('wood') < 1 && suppTotal() >= 5, uhtoKeo = () => UHTO.mo && luat9() && S.turn === 'wood' && myTurn() && !canMobilize() && !uhDay();
 const loKH = (k, n, an = []) => { const c = n <= 3 ? 1 : n <= 8 ? 2 : 3; return `<span class="lo" style="--c:${c};--h:${Math.max(c === 1 ? 3 : 4, Math.ceil(n / c))}">${Array.from({length: n}, (_, i) => `<i${an[i] ? ' class="den"' : ''}>${sI(k)}</i>`).join('')}</span>`; };
 function uhtoVe(mo){
-  UHTO.mo = mo; if (!mo){ if (UHTO.el) UHTO.el.className = ''; return 0; } let o = UHTO.el;
-  if (!o){ o = UHTO.el = document.createElement('div'); o.id = 'uhto'; o.innerHTML = `<div class="tl"></div><div class="cs">${LOAI4.map(k => `<div class="co s-${k}" data-k="${k}"></div>`).join('')}</div>`; document.body.append(o);
-    o.addEventListener('click', e => { if (SLTO.i >= 0 && uhtoKeo()) return sltoTha(SLTO.i, 0); if (uhtoKeo()) rungNhe(document.getElementById('hand')); }); }
-  const them = uhtoKeo(), den = UH.den.slice(); datHTML(o.firstChild, `<span>Ủng hộ</span><b>${suppTotal() - den.length}${totalB('wood') ? '' : '/5'}</b>`);
+  UHTO.mo = mo; if (!mo){ if (UHTO.el){ UHTO.el.className = ''; for (const q of UHTO.el.querySelectorAll('.tl,.co,.uhCards')) datHTML(q,''); } return 0; } let o = UHTO.el;
+  if (!o){ o = UHTO.el = document.createElement('div'); o.id = 'uhto'; o.innerHTML = `<div class="tl"></div><div class="cs">${LOAI4.map(k => `<div class="co s-${k}" data-k="${k}"></div>`).join('')}</div><div class="uhCards"></div>`; document.body.append(o);
+    o.addEventListener('click', e => { if (SLTO.i >= 0 && uhtoKeo()) return sltoTha(SLTO.i, 0); const card = e.target.closest('[data-uh]'); if (card && uhtoMo() && S.suppC[card.dataset.uh]) return zoomCard(S.suppC[card.dataset.uh]); if (uhtoKeo()) rungNhe(document.getElementById('hand')); }); }
+  const them = uhtoKeo(), den = UH.den.slice(), hidden = new Set(); datHTML(o.firstChild, `<span>Ủng hộ</span><b>${suppTotal() - den.length}${totalB('wood') ? '' : '/5'}</b>`);
   LOAI4.forEach(k => { const L = S.suppC.map((c, i) => [c, i]).filter(([c]) => csuit(c) === k), an = new Set(); den.filter(c => csuit(c) === k).forEach(c => { const x = L.filter(([a, i]) => a === c && !an.has(i)).pop(); if (x) an.add(x[1]); });
-    datHTML(o.querySelector(`[data-k="${k}"]`), `<span class="td">${sI(k)}<b>${L.length - an.size}</b></span>${loKH(k, L.length, L.map(([, i]) => an.has(i)))}`); });
+    an.forEach(i => hidden.add(i));
+    datHTML(o.querySelector(`[data-k="${k}"]`), `<span class="td">${sI(k)}<b>${L.length - an.size}</b></span>`); });
+  const cards = o.lastElementChild;
+  cards.style.setProperty('--cols', Math.max(3, Math.min(5, S.suppC.length)));
+  datHTML(cards, S.suppC.map((c,i) => {
+    const k = csuit(c), src = ckind(c) === 'dom' ? `img/tranh-dom2-${k}.webp` : cardImg(c);
+    return `<button type="button" data-uh="${i}" class="uhCard s-${k}" aria-label="${tenBai(c)} · ${SUITVN[k]}"${hidden.has(i) ? ' style="visibility:hidden"' : ''}><img class="art" src="${src}" alt="">${sI(k)}<b>${tenBai(c)}</b></button>`;
+  }).join(''));
   o.className = 'on' + (them && S.hand.wood.length ? ' them' : '') + (them && (SLTO.i >= 0 || SLTO.keo && SLTO.keo.g) ? ' cho' : ''); const r = innerWidth - o.offsetLeft + 8; return r > innerWidth * .6 ? 0 : r;
 }
 function sltoVe(){
+  const drag = SLTO.keo;
+  if (drag && (drag.key !== sltoKey(drag.i) || !drag.t.isConnected || !sltoDc(drag.i))) cancelCardDrag();
+  if (SLTO.i >= 0 && SLTO.key !== sltoKey(SLTO.i)) SLTO.i = -1;
   const mo = sltoMo(), lm = !mo && uhtoMo(), B = document.body.classList; SLTO.mo = mo; B.toggle('slto', mo || lm); B.toggle('uhto', lm); if (!mo && SLTO.el) SLTO.el.className = ''; if (!mo && !(lm && S.turn === 'wood' && S.phase === 'day')) sltoBo(); let r = 0; if (!mo && SLTO.i >= 0 && !(UHTO.mo && sltoDc(SLTO.i))) SLTO.i = -1;
   { const x = uhtoVe(lm); if (lm) r = x; }
   if (mo){ let o = SLTO.el; if (!o){ o = SLTO.el = document.createElement('div'); o.id = 'slto'; document.body.append(o); o.addEventListener('click', e => { if (e.target.closest('.tl')){ TINH = 'bird'; TRANG = 'bang'; taiSan(); refresh(); return; } const t = e.target.closest('[data-c]'); if (t && slHoi() && hoiCua('bird')){ const L = [...t.querySelectorAll('[data-q]')].map(b => { const r = b.getBoundingClientRect(); return [Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), b.dataset.q]; }).sort((a, b) => a[0] - b[0])[0]; if (L) document.querySelector(`#askBox [data-ask="${L[1]}"]`).click(); return; } if (!t || !sltoKeo()) return; if (SLTO.i >= 0) sltoTha(SLTO.i, +t.dataset.c); else if (S.addN < 2) rungNhe(document.getElementById('hand')); }); }
@@ -4745,16 +4784,26 @@ function sltoVe(){
   if (r !== SLTO.r){ SLTO.r = r; const t = document.getElementById('chip_bird').getBoundingClientRect().right; if (r) document.body.style.setProperty('--gi', Math.round((innerWidth - r + t + 8) / 2) + 'px'); fitCam(); }
 }
 function sltoTha(i, k){ SLTO.i = -1; if (S.turn === 'wood'){ if (!sltoDc(i)) return sltoVe(); if (netGate(['uh', i])) return; doMobilize(i); refresh(); return; } if (!sltoDc(i) || !COLS[k]) return sltoVe(); if (netGate(['sl', i * 4 + k])) return; doAddDecree(i, COLS[k]); }
-function sltoBo(){ const k = SLTO.keo; SLTO.keo = null; SLTO.i = -1; if (k && k.g) k.g.remove(); document.querySelectorAll('#hand .cd.dang').forEach(t => t.classList.remove('dang')); }
+function sltoBo(){ const k = SLTO.keo; SLTO.keo = null; SLTO.i = -1; if (k){ clearTimeout(giuLa.hen); k.o?.classList.remove('nhan'); k.g?.remove(); } document.querySelectorAll('#hand .cd.dang').forEach(t => t.classList.remove('dang')); }
+function cancelCardDrag(){
+  if (!SLTO.keo) return;
+  giuLa.x = 1;
+  sltoBo();
+  for (const el of [UHTO.el, SLTO.el]) el?.classList.remove('cho');
+  document.querySelectorAll('#hand .cd.chon').forEach(t => t.classList.remove('chon'));
+}
 function rungNhe(el){ if (el && el.animate && !giamDong) el.querySelectorAll('.cd.keo').forEach(t => t.animate([{transform: 'none'}, {transform: 'translateY(-10px)'}, {transform: 'none'}], {duration: 380, easing: 'ease-out'})); }
 const sltoO = (x, y) => { if (S.turn === 'wood'){ const b = UHTO.el && UHTO.mo && UHTO.el.getBoundingClientRect(); return b && x >= b.left - 14 && x <= b.right + 14 && y >= b.top - 20 && y <= b.bottom + 24 ? UHTO.el : null; } const o = SLTO.el && [...SLTO.el.querySelectorAll('[data-c]')].find(t => { const b = t.getBoundingClientRect(); return x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 26 && y <= b.bottom + 26; }); return o || null; };
 function sltoNoi(){                                                 // kéo thả lá bài bằng chuột hay ngón tay
-  document.getElementById('hand').addEventListener('pointerdown', e => { const t = e.target.closest('.cd'); if (!t || e.button > 0 || SLTO.keo) return; const i = +t.dataset.card; if (!sltoDc(i)) return; SLTO.keo = {i, t, id: e.pointerId, x: e.clientX, y: e.clientY, g: null, o: null}; try { t.setPointerCapture(e.pointerId); } catch (_){} clearTimeout(giuLa.hen); giuLa.hen = setTimeout(() => { if (SLTO.keo && !SLTO.keo.g){ SLTO.keo = null; giuLa.x = 1; xemLa(t); } }, 480); });
+  document.getElementById('hand').addEventListener('pointerdown', e => { const t = e.target.closest('.cd'); if (!t || e.button > 0 || SLTO.keo) return; const i = +t.dataset.card; if (!sltoDc(i)) return; SLTO.keo = {i, t, key: sltoKey(i), id: e.pointerId, x: e.clientX, y: e.clientY, g: null, o: null}; try { t.setPointerCapture(e.pointerId); } catch (_){} clearTimeout(giuLa.hen); giuLa.hen = setTimeout(() => { if (SLTO.keo && !SLTO.keo.g){ SLTO.keo = null; giuLa.x = 1; xemLa(t); } }, 480); });
   addEventListener('pointermove', e => { const k = SLTO.keo; if (!k || e.pointerId !== k.id) return; const dx = e.clientX - k.x, dy = e.clientY - k.y;
     if (!k.g){ if (Math.hypot(dx, dy) < 9) return; if (!sltoDc(k.i)){ sltoBo(); return; } clearTimeout(giuLa.hen); giuLa.x = 1; const b = k.t.getBoundingClientRect(), g = document.createElement('div'); g.id = 'sltoLa'; g.style.width = b.width + 'px'; g.innerHTML = laBai(S.hand[S.turn][k.i]); document.body.append(g); k.g = g; k.t.classList.add('dang'); SLTO.i = -1; (S.turn === 'wood' ? UHTO : SLTO).el.classList.add('cho'); sfx('tap'); }
     k.g.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-62%) rotate(${Math.max(-8, Math.min(8, e.movementX || 0))}deg)`; const o = sltoO(e.clientX, e.clientY); if (o !== k.o){ if (k.o) k.o.classList.remove('nhan'); if (o) o.classList.add('nhan'); k.o = o; k.g.classList.toggle('vao', !!o); } }, {passive: true});
-  const tha = e => { const k = SLTO.keo; if (!k || e.pointerId !== k.id) return; clearTimeout(giuLa.hen); if (!k.g){ SLTO.keo = null; return; } const o = e.type === 'pointerup' ? sltoO(e.clientX, e.clientY) : null, i = k.i; sltoBo(); if (o) sltoTha(i, +(o.dataset.c || 0)); else sltoVe(); setTimeout(() => { giuLa.x = 0; }, 60); };
+  const tha = e => { const k = SLTO.keo; if (!k || e.pointerId !== k.id) return; clearTimeout(giuLa.hen); if (e.type === 'pointercancel' || k.key !== sltoKey(k.i) || !sltoDc(k.i)) return cancelCardDrag(); if (!k.g){ SLTO.keo = null; return; } const o = e.type === 'pointerup' ? sltoO(e.clientX, e.clientY) : null, i = k.i; sltoBo(); if (o) sltoTha(i, +(o.dataset.c || 0)); else sltoVe(); setTimeout(() => { giuLa.x = 0; }, 60); };
   addEventListener('pointerup', tha); addEventListener('pointercancel', tha);
+  addEventListener('blur', cancelCardDrag);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelCardDrag(); });
+  addEventListener('lostpointercapture', e => { if (SLTO.keo?.id === e.pointerId) cancelCardDrag(); });
 }
 function insets(){ if (document.body.classList.contains('chongoc')){ const k = Math.max(.8, Math.min(1.25, innerHeight / 768)); return {l: 14, r: 14, t: 74 * k, b: 16}; } const I = insets0(); if (innerWidth > innerHeight && !TAY.r){ I.b = Math.max(I.b, caoTay()); if (innerHeight < 480) I.t = 12; } I.r = Math.max(I.r, DKR.r, SLTO.r); if (TAY.r) I.r = TAY.r; if (TAY.b) I.b = Math.max(I.b, TAY.b); return I; }
 function insets0(){ const W = innerWidth, H = innerHeight, land = W > H; if (!land) return {l: 4, r: 4, t: H < 700 ? 170 : 186, b: Math.max(150, H - (H < 700 ? 170 : 186) - W * .6)}; if (H < 480) return {l: W < 740 ? 100 : 94, r: Math.max(138, Math.min(150, W * .165)), t: 5, b: H < 360 ? 50 : 62}; const k = Math.max(.8, Math.min(1.25, H / 768)); return {l: (W / H < 1.7 ? 160 : 146) * k, r: H < 640 ? 150 : 104 * k, t: 12, b: H < 640 ? 72 : 112 * k}; }
