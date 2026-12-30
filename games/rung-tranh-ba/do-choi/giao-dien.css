@@ -1094,3 +1094,57 @@ body.uhto #hand .cd.keo{touch-action:none;cursor:grab}
 #askBox .abx button.xongtl{grid-column:1/-1;justify-self:center;min-width:168px!important;min-height:46px;margin-top:17px;font-size:18px}
 #askBox:has(button.tl[data-ask="3"]):not(:has(.xongtl)):not(:has(.hlv)) .abx>div:last-child::after{content:"";grid-column:1/-1;height:46px;margin-top:17px}
 @media(orientation:portrait){#askBox.on:has(button.tl){--wtl:min(43vw,calc((100dvh - 150px)/2.9),236px)}#askBox .abx:has(button.tl)>div:last-child{grid-template-columns:auto auto!important;gap:14px}}
+
+/* Lãng khách: nhãn công dụng dưới món đồ, ô nhiệm vụ trống, thanh quan hệ rõ hơn */
+#tinh .tui .cd{display:block;font:500 calc(14*var(--u))/1.1 var(--chu);font-style:normal;color:var(--phu);text-align:center;white-space:nowrap}
+#tinh .tui button.mo .cd{opacity:.8}
+#tinh .tnv button.trong{background:repeating-linear-gradient(135deg,#f3ede1 0 8px,#ebe3d3 8px 16px)!important;box-shadow:inset 0 0 0 2px #b9ab93!important;color:#6b5a44;border-style:dashed}
+#tinh .tnv button.trong b{background:transparent;color:#6b5a44}
+#tinh .tnv button.trong .can small{display:block;font-size:calc(14*var(--u));line-height:1.2;text-align:center;padding:0 6px;color:#6b5a44}
+#tinh .qhe .lkTrack{gap:4px;margin:4px 0}
+#tinh .lkTrack i{height:10px;min-width:12px;box-shadow:inset 0 0 0 1px #a89878}
+#tinh .lkTrack i.filled{box-shadow:none}
+#tinh .lkTrack i.cur{outline:2px solid #17502f;outline-offset:1px}
+#tinh .qhe .thu .lkTrack i{background:#d9b3a8}
+#tinh .qhe .lkNote{display:block;font-size:calc(14.5*var(--u));line-height:1.2;color:var(--phu)}
+#tinh .qhe button>span{min-width:0;flex:1 1 0}
+#tinh .qhe button>img{flex:none}
+#tinh .qhe .lkTrack i{min-width:0}
+#tinh .qhe .lkNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tinh .qhe{padding-right:10px;box-sizing:border-box}
+#tinh .qhe .lkTrack i{height:10px}
+#tinh .qhe button>span{padding-top:2px}
+#tinh .tui button{overflow:hidden}
+#tinh .tui b,#tinh .tui .cd{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tinh .tui b{font-size:calc(16*var(--u))}
+@media(max-width:700px){#tinh .tui .cd{font-size:calc(13*var(--u))}}
+#tinh .mot>*{min-width:0}
+#tinh .lkNote .ngan{display:none}
+@media(max-width:700px){#tinh .lkNote .dai{display:none}#tinh .lkNote .ngan{display:inline}}
+#tinh .k-vag .tai button{min-height:36px;height:auto}
+#tinh .k-vag .tai{min-height:38px}
+@media(max-height:400px){
+#tinh .k-vag .tai button{min-height:32px}#tinh .k-vag .tai{min-height:34px}
+#tinh .tui span{min-height:0}
+#tinh .tui button{gap:2px}
+#tinh .tnv button.trong .can small{font-size:12px}
+#tinh .qhe button{min-height:0}
+}
+@media(max-height:380px){
+#tinh .tnv .can i{width:28px!important;height:28px!important}
+#tinh .tnv small{padding-bottom:3px;font-size:13px}
+#tinh .tnv b{padding-top:2px;padding-bottom:2px}
+#tinh .qhe .lkTrack{margin:2px 0}
+}
+@media(max-height:380px){
+#tinh .xnv p button{display:flex;align-items:center;justify-content:center;gap:4px}
+#tinh .xnv p button img{width:22px;height:22px}
+#tinh .tnv .can i{width:24px!important;height:24px!important}
+#tinh .tnv b img.si{width:16px;height:16px}
+}
+@media(max-height:380px){
+#tinh .k-vag .tai button{min-height:30px}#tinh .k-vag .tai{min-height:32px}
+#tinh .tnv small{font-size:12px;padding-bottom:1px}
+#tinh .tnv .can{padding-top:1px;padding-bottom:1px}
+#tinh .qhe{min-height:0}
+}
