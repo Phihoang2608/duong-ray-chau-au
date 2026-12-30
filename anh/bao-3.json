@@ -1,0 +1,178 @@
+[
+ {
+  "g": "bang",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   0,
+   ""
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   0,
+   ""
+  ],
+  "loi": []
+ },
+ {
+  "g": "ca-ngua",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "co-ganh",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "da-quy",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#dq-more",
+   8,
+   "⛶ Toàn màn hình | ⚙︎ Cài đặt | ✦ Hiệu ứng Đầy đủ Nhẹ Tắt | Đầy đủ | Nhẹ | Tắt | ◷ Lịch sử ván | ☷ Luật chơi"
+  ],
+  "menuChoi": [
+   "#dq-more",
+   8,
+   "⛶ Toàn màn hình | ⚙︎ Cài đặt | ✦ Hiệu ứng Đầy đủ Nhẹ Tắt | Đầy đủ | Nhẹ | Tắt | ◷ Lịch sử ván | ☷ Luật chơi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "duong-mon",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   0,
+   ""
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   0,
+   ""
+  ],
+  "loi": []
+ },
+ {
+  "g": "ganh-xiec",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "ma-soi",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "o-an-quan",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "side-effects",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ },
+ {
+  "g": "tiec-sushi",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   15,
+   "Bạn bè | 🌙 🌙 Hiệu ứng: Nhẹ | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   16,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | 🌙 🌙 Hiệu ứng: Nhẹ | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp"
+  ],
+  "loi": []
+ },
+ {
+  "g": "xi-dach",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   9,
+   "Bạn bè | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   10,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | 🐞 Báo lỗi"
+  ],
+  "loi": []
+ }
+]
