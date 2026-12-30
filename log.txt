@@ -1,0 +1,120 @@
+
+Running 3 tests using 2 workers
+
+  ✘  2 e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác (3.5m)
+  ✘  1 e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác (3.5m)
+  ✘  3 e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác (3.3m)
+
+
+  1) e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
+
+    Error: máy Mèo phải đang có nút của Mèo
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        "cat",
+    -   "day",
+    -   true,
+    +   "morning",
+    +   false,
+      ]
+
+      19 |   /* đi tới ban ngày của Mèo, trên máy Mèo nút lớn đang sáng */
+      20 |   let a = await m.evaluate(NHIN); for (const het = Date.now() + 180_000; Date.now() < het && !(a.yen && a.f === 'cat' && a.ph === 'day' && a.nx.mo);) { await m.evaluate(BAM); await v.evaluate(BAM); await m.waitForTimeout(400); a = await m.evaluate(NHIN); }
+    > 21 |   expect([a.f, a.ph, a.nx.mo], 'máy Mèo phải đang có nút của Mèo').toEqual(['cat', 'day', true]);
+         |                                                                    ^
+      22 |   await v.waitForFunction(() => __game.S.turn === 'cat' && __game.S.phase === 'day', null, { timeout: 60000 }); const truoc = await v.evaluate(NHIN); expect(truoc.vb).toEqual([]); expect(truoc.nx).toEqual({ mo: false, chu: 'Chờ lượt' }); expect(truoc.vien, 'khung tình hình của Mèo trên máy Lãng khách không có viền xanh').toBe(0);
+      23 |   await v.evaluate(() => document.getElementById('tMenu').click()); await v.evaluate(() => document.querySelector('#rtbRoi [data-r="1"]').click()); await v.waitForSelector('[data-m="resume"]', { timeout: 20000 });
+      24 |   await v.evaluate(() => { window.__trangCu = 1; document.querySelector('[data-m="resume"]').click(); }); await v.waitForFunction(() => !window.__trangCu && window.__game && __game.NET.on && __game.NET.fac && document.body.classList.contains('playing') && !document.getElementById('loading'), null, { timeout: 90000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/games-rung-tranh-ba-roi-phong.spec.mjs:21:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác/error-context.md
+
+  2) e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
+
+    Error: máy Mèo phải đang có nút của Mèo
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        "cat",
+    -   "day",
+    -   true,
+    +   "morning",
+    +   false,
+      ]
+
+      19 |   /* đi tới ban ngày của Mèo, trên máy Mèo nút lớn đang sáng */
+      20 |   let a = await m.evaluate(NHIN); for (const het = Date.now() + 180_000; Date.now() < het && !(a.yen && a.f === 'cat' && a.ph === 'day' && a.nx.mo);) { await m.evaluate(BAM); await v.evaluate(BAM); await m.waitForTimeout(400); a = await m.evaluate(NHIN); }
+    > 21 |   expect([a.f, a.ph, a.nx.mo], 'máy Mèo phải đang có nút của Mèo').toEqual(['cat', 'day', true]);
+         |                                                                    ^
+      22 |   await v.waitForFunction(() => __game.S.turn === 'cat' && __game.S.phase === 'day', null, { timeout: 60000 }); const truoc = await v.evaluate(NHIN); expect(truoc.vb).toEqual([]); expect(truoc.nx).toEqual({ mo: false, chu: 'Chờ lượt' }); expect(truoc.vien, 'khung tình hình của Mèo trên máy Lãng khách không có viền xanh').toBe(0);
+      23 |   await v.evaluate(() => document.getElementById('tMenu').click()); await v.evaluate(() => document.querySelector('#rtbRoi [data-r="1"]').click()); await v.waitForSelector('[data-m="resume"]', { timeout: 20000 });
+      24 |   await v.evaluate(() => { window.__trangCu = 1; document.querySelector('[data-m="resume"]').click(); }); await v.waitForFunction(() => !window.__trangCu && window.__game && __game.NET.on && __game.NET.fac && document.body.classList.contains('playing') && !document.getElementById('loading'), null, { timeout: 90000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/games-rung-tranh-ba-roi-phong.spec.mjs:21:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat1/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat1/error-context.md
+
+  3) e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
+
+    Error: máy Mèo phải đang có nút của Mèo
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        "cat",
+    -   "day",
+    -   true,
+    +   "morning",
+    +   false,
+      ]
+
+      19 |   /* đi tới ban ngày của Mèo, trên máy Mèo nút lớn đang sáng */
+      20 |   let a = await m.evaluate(NHIN); for (const het = Date.now() + 180_000; Date.now() < het && !(a.yen && a.f === 'cat' && a.ph === 'day' && a.nx.mo);) { await m.evaluate(BAM); await v.evaluate(BAM); await m.waitForTimeout(400); a = await m.evaluate(NHIN); }
+    > 21 |   expect([a.f, a.ph, a.nx.mo], 'máy Mèo phải đang có nút của Mèo').toEqual(['cat', 'day', true]);
+         |                                                                    ^
+      22 |   await v.waitForFunction(() => __game.S.turn === 'cat' && __game.S.phase === 'day', null, { timeout: 60000 }); const truoc = await v.evaluate(NHIN); expect(truoc.vb).toEqual([]); expect(truoc.nx).toEqual({ mo: false, chu: 'Chờ lượt' }); expect(truoc.vien, 'khung tình hình của Mèo trên máy Lãng khách không có viền xanh').toBe(0);
+      23 |   await v.evaluate(() => document.getElementById('tMenu').click()); await v.evaluate(() => document.querySelector('#rtbRoi [data-r="1"]').click()); await v.waitForSelector('[data-m="resume"]', { timeout: 20000 });
+      24 |   await v.evaluate(() => { window.__trangCu = 1; document.querySelector('[data-m="resume"]').click(); }); await v.waitForFunction(() => !window.__trangCu && window.__game && __game.NET.on && __game.NET.fac && document.body.classList.contains('playing') && !document.getElementById('loading'), null, { timeout: 90000 });
+        at /home/runner/work/duong-ray-chau-au/duong-ray-chau-au/tests-game/e2e/games-rung-tranh-ba-roi-phong.spec.mjs:21:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat2/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/games-rung-tranh-ba-roi-ph-c0313-không-thấy-nút-của-phe-khác-repeat2/error-context.md
+
+  3 failed
+    e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
+    e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
+    e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác 
