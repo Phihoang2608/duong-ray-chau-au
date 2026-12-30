@@ -1,0 +1,10 @@
+/* 30/12/2026 — Bí Mật Của Nhà Độc Tài: tới lượt mình bỏ phiếu hay chọn lá luật thì nút nằm dưới hai bảng luật, ngoài đáy màn hình (điện thoại lẫn máy tính cửa sổ thường). */
+import { test, expect, prep, startGame, settle, watch, Broker } from '../lib/fixtures.mjs';
+test('Nhà Độc Tài: việc phải bấm luôn nằm trong màn hình, không bị che', async ({ browser }, info) => {
+  test.slow(); const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', baseURL: info.project.use.baseURL }); await prep(ctx, { broker: new Broker(), seed: 5 });
+  const page = await ctx.newPage(), loi = watch(page), sai = []; await startGame(page, 'nha-doc-tai', 'max'); await settle(page, 1200);
+  for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1366, 650], [1920, 1080]]) for (const st of ['vote', 'pdisc', 'nominate']) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+    const r = await page.evaluate(st => { const S = JSON.parse(JSON.stringify(window.__AS)), me = Table.API.me(); S.phase = 'play'; S.stage = st; S.alive = S.alive.map(() => true); S.pres = st === 'vote' ? (me + 1) % S.N : me; S.chan = st === 'nominate' ? -1 : (me + 2) % S.N; S.votes = {}; S.hand = ['L', 'F', 'F']; SHUI.render(S, me, Table.API); scrollTo(0, 0);
+      const L = [...document.querySelectorAll('.sh-vb,.sh-card,[data-nom]')], o = []; if (!L.length) o.push('không thấy nút'); if (!document.querySelector('.sh-bd')?.offsetWidth) o.push('mất bảng luật');
+      for (const e of L) { const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (!t || !(e.contains(t) || t.contains(e)) || q.bottom > innerHeight || q.left < 0 || q.right > innerWidth) o.push(e.className + ' ' + Math.round(q.top) + '-' + Math.round(q.bottom)); } return o; }, st); if (r.length) sai.push(`${w}×${h} ${st}: ${r.join(', ')}`); }
+  await ctx.close(); expect(loi).toEqual([]); expect(sai).toEqual([]); });

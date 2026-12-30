@@ -773,3 +773,21 @@ body[data-th="ninja"].dd-slim.nj-nofs .tb-top #tb-fs{display:none!important}
 /* Đêm Ninja: hết vòng, phi tiêu úp bay từ giữa bàn vào chùa người được thưởng token */
 .nj-tf{position:absolute;width:30px;height:auto;z-index:75;pointer-events:none;transform:translate(-50%,-50%) scale(var(--s,1));filter:drop-shadow(0 2px 3px #000c) drop-shadow(0 0 5px #ffd978aa);animation:njtf 1.15s cubic-bezier(.3,.7,.3,1) both}
 @keyframes njtf{0%{left:var(--sx);top:var(--sy);transform:translate(-50%,-50%) scale(calc(var(--s,1)*.4)) rotate(0deg);opacity:0}12%{opacity:1}75%{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.35)) rotate(900deg)}99%{z-index:75}100%{left:var(--ex);top:var(--ey);transform:translate(-50%,-50%) scale(var(--s,1)) rotate(1080deg);opacity:1;z-index:6}}
+/* ===== Bí Mật Của Nhà Độc Tài mọi cỡ màn hình (30/12): bảng phải bấm (bỏ phiếu, bỏ lá, đề cử, quyền lực) nằm ngay dưới tiêu đề, luôn trong màn hình.
+   Lỗi cũ: bảng nằm dưới hai bảng luật cao nên nút Đồng ý / Từ chối rơi ra ngoài đáy, phải cuộn mới thấy. */
+body.dd-slim #dd-sh{display:flex;flex-direction:column}
+body.dd-slim #dd-sh>*{order:2;flex:none;box-sizing:border-box}
+body.dd-slim #dd-sh>.sh-tk{width:100%;margin-left:auto;margin-right:auto}
+body.dd-slim #dd-sh>.dd-hd{order:0}
+body.dd-slim #dd-sh>.dd-pn:has(button){order:1;margin:6px 0!important;padding:8px 12px!important}
+body.dd-slim #dd-sh>.dd-pn:has(button) h4{font-size:17px;margin:0}
+body.dd-slim #dd-sh>.dd-pn:has(button) p{font-size:15px;margin:1px 0;line-height:1.25}
+body.dd-slim #dd-sh .dd-bt:has(.sh-vb){display:flex;flex-wrap:nowrap;margin-top:4px}
+body.dd-slim #dd-sh .sh-vb{width:min(42%,150px);padding:2px}
+body.dd-slim #dd-sh .sh-vb img{width:auto;max-width:100%;height:clamp(44px,12dvh,110px);object-fit:contain;margin:0 auto}
+body.dd-slim #dd-sh .sh-vb span{margin-top:2px;color:var(--dd-ink)}
+body.dd-slim #dd-sh .sh-hand{flex-wrap:nowrap;gap:6px;margin:3px 0}
+body.dd-slim #dd-sh .sh-card{flex:0 1 auto;min-width:0}
+body.dd-slim #dd-sh .sh-card .sh-pol img{width:min(26vw,18dvh,120px);height:auto;margin:0 auto}
+body.dd-slim #dd-sh .sh-card small{color:var(--dd-ink);margin-top:2px}
+body.dd-slim #dd-sh:has([data-nom],[data-pw])>.dd-grid{order:1} /* phải chạm vào một người: danh sách người nằm ngay dưới nút */
