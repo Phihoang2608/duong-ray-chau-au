@@ -69,6 +69,14 @@ body.covay .tb-top .code,body.covay #tb-code{color:#cdbf9a}
   .gright{flex:none;width:100%;max-width:640px}
   .gmoves{height:120px}
 }
+@media (max-width:860px) and (orientation:portrait){
+  /* Điện thoại cầm dọc: khu chơi vừa đúng chỗ còn lại, nút Bỏ lượt / Đầu hàng lên trước danh sách nước đi, danh sách cuộn BÊN TRONG — trước đây phải cuộn cả trang mới thấy nút */
+  .gv{padding:6px 8px 8px;gap:8px;max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .gleft{flex:0 0 auto;min-height:0}
+  .gright{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .gstat{order:1} .gscore{order:2} .gbtns{order:3} .gmoves{order:4}
+  .gmoves{height:auto;flex:1 1 60px;min-height:56px;overflow:auto}
+}
 /* chat trong phòng (online) */
 body.covay #tb-chatbtn{display:none!important}
 body.covay .gright .tb-chat{position:static;width:auto;max-width:none;box-shadow:none;background:rgba(0,0,0,.28);border:1px solid #5a3a1c;border-radius:12px;color:#efe5cc;font-family:"Times New Roman",serif}
