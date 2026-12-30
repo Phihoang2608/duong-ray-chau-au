@@ -11,7 +11,7 @@ const kiem = (g, L) => { const sai = []; const seen = {}; for (const t of L) { c
 test('M1 menu ba chấm trong ván: không dòng trùng, không còn Bạn bè/Tải app/Báo lỗi/Pet/Hỏi đáp; ra ván các nút về như cũ', async ({ page }, info) => {
   test.skip(!['android', 'may-tinh'].includes(info.project.name), 'chạy trên điện thoại và máy tính'); test.setTimeout(240_000);
   const a = await C.taoTK('Menu Gon'), sai = []; await C.dangNhap(page, a, '/index.html');
-  for (const g of ['bien-muoi', 'tiec-sushi', 'tien-len', 'chess', 'thung-lung']) { await page.goto(`/games/${g}/`); await batDau(page); await expect(page.locator('body.ingame')).toHaveCount(1, { timeout: 25_000 }); await ngu(2500); await C.donBang(page);
+  for (const g of ['bien-muoi', 'tiec-sushi', 'tien-len', 'chess', 'thung-lung']) { await page.goto(`/games/${g}/`); await batDau(page); await expect(page.locator('body.ingame')).toHaveCount(1, { timeout: 25_000 }); await ngu(2500); await C.donBang(page); await expect(page.locator('#tsintro')).toHaveCount(0, { timeout: 20_000 }).catch(async () => { await page.locator('#tsintro').click({ timeout: 2000 }).catch(() => {}); });
     await moMenu(page); const L = await dong(page); sai.push(...kiem(g, L)); expect(L, g + ': còn Cài đặt').toContain('Cài đặt'); expect(L.some(t => /Luật chơi/.test(t)), g + ': còn Luật chơi').toBe(true);
     if (g === 'bien-muoi') { expect(L).toContain('Cỡ bàn'); const z0 = await page.evaluate(() => getComputedStyle(document.getElementById('bm')).getPropertyValue('--hw')); await cham(page, '#nv-zm [data-z="1"]'); await ngu(500); /* phóng to bàn vẫn chạy */ expect(await page.evaluate(() => document.querySelectorAll('#tb-dd .nv-an').length)).toBeGreaterThan(0); }
     await page.keyboard.press('Escape'); await page.mouse.click(5, 300); await ngu(300); }
@@ -29,5 +29,10 @@ test('M2 người xem Vịnh Gom Sò (điện thoại dọc): lá giữa bàn hi
   /* hai người đang có bài trên tay (giống lỗi Phi gặp) rồi mới đo */
   const cat = await k.evaluate(() => [...document.querySelectorAll('.bm-oval .bmpiles .pile')].map(p => { const c = p.querySelector('.bmc') || p, r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .88, t = document.elementFromPoint(x, y); return t && (c === t || c.contains(t) || p.contains(t)) ? '' : 'chồng ' + (p.dataset.pile || 'bài') + ' bị che/cắt ở đáy (' + (t ? t.className : '?') + ')'; }).filter(Boolean));
   expect(cat).toEqual([]); const body = await k.evaluate(() => { const b = document.querySelector('.bm-oval .bmbody'); return b.scrollHeight - b.clientHeight; }); expect(body, 'khung giữa bàn không tràn').toBeLessThan(3);
+  /* hàng nút (Đôi Cua, Kết thúc lượt...) và ô tên ở đáy bàn không đè nhau, cả người chơi lẫn người xem */
+  const de = q => q.evaluate(() => { const o = [], a = [...document.querySelectorAll('.bmacts .tbtn,.bmacts .bmstat')].map(e => e.getBoundingClientRect()).filter(r => r.width > 4), b = [...document.querySelectorAll('.bm-oval .ov-plate')].map(e => e.getBoundingClientRect());
+    a.forEach(x => b.forEach(y => { if (x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 2 && y.top < x.bottom - 2) o.push(Math.round(y.bottom - x.top) + 'px'); })); return o; });
+  for (let i = 0; i < 12; i++) { if (await page.locator('.bmacts .tbtn').count()) break; await page.evaluate(() => { const S = window.__S, A = Table.API; if (S && S.turn === A.me() && S.step === 'draw') A.act({ t: 'deck' }); else if (S && S.turn === A.me() && S.step === 'keep') A.act({ t: 'keep', i: 0, pile: 0 }); }); await ngu(1200); }
+  expect(await de(page), 'người chơi: nút đè ô tên').toEqual([]); expect(await de(k), 'người xem: nút đè ô tên').toEqual([]);
   await moMenu(k); const L = await dong(k); expect(kiem('người xem', L)).toEqual([]); expect(L).not.toContain('Rời phòng');
   expect(k.loi).toEqual([]); expect(page.loi).toEqual([]); await ctx.close(); });
