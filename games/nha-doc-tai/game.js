@@ -91,7 +91,7 @@ const SH=(()=>{
       if(S.track>=2) return {t:'vote',ok:true};
       if(!mine){ ok=(sc[P]+sc[C])<1.9; if(lvl==='easy') ok=Math.random()<.6; if(S.fas>=3&&S.nh.indexOf(C)<0&&sc[C]>0) ok=false; if(seat===P||seat===C) ok=true; if(S.nh.includes(C)) ok=true; if(S.hist.length===0&&Math.random()<.7) ok=true; }
       else { const hitC=S.role[C]==='hit'; if(S.fas>=3&&hitC) ok=true; else if(S.fas>=3&&!hitC&&r!=='hit') ok=k[C]==='fas'&&k[P]==='fas'||Math.random()<.35; else { ok=Math.random()<.65||k[P]||k[C]||seat===P||seat===C; } }
-      return {t:'vote',ok}; }
+      return {t:'vote',ok:!!ok}; }
     if(S.stage==='pdisc'&&seat===S.pres){ if(!force&&wait) return null; const h=S.hand; let i;
       if(!mine){ i=h.indexOf('F'); if(i<0) i=0; }
       else { const wantF=!(r==='hit'&&S.fas<2&&Math.random()<.6)&&!(S.fas<1&&r==='fas'&&Math.random()<.4);
