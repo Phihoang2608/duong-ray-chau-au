@@ -1483,9 +1483,9 @@ const suppHave = suit => S.supp[suit] + S.supp.bird;   // lá chim là lá bài 
 function suppSpend(suit, n, chim = Math.max(0, n - S.supp[suit])){ if (chim > S.supp.bird || n - chim > S.supp[suit]) return null; const L = []; for (let i = 0; i < n; i++) L.push(suppOut(i < n - chim ? suit : 'bird')); suppSync(); return L.filter(Boolean); }
 const laUH = k => `<i class="luh s-${k}">${sI(k)}</i>`, tenTra = L => L.map(c => SUITVN[csuit(c)]).join(', ');
 /* trả được nhiều cách (2 Thỏ, hoặc 1 Thỏ 1 Chim) thì người chơi tự chọn; chỉ có một cách, hay máy chơi, thì làm luôn */
-function chonTra(viec, suit, n, lam){
+function chonTra(viec, suit, n, lam, note = ''){
   const a = Math.max(0, n - S.supp[suit]), b = Math.min(n, S.supp.bird); if (!luat9() || S.ai.wood || a >= b) return lam(a);
-  ask(`${hN(viec)} Trả lá nào?`, Array.from({length: b - a + 1}, (_, i) => a + i).map(k => [`<span class="tra">${laUH(suit).repeat(n - k)}${laUH('bird').repeat(k)}</span>`, () => lam(k), {k: 'anh', ben: 1, t: [n - k ? `${n - k} lá ${SUITVN[suit]}` : '', k ? `${k} lá Chim` : ''].filter(Boolean).join(', ')}]).concat([['Hủy', () => {}]]), 'wood');
+  ask(`${hN(viec)} ${note ? note + '<br>' : ''}Trả lá nào?`, Array.from({length: b - a + 1}, (_, i) => a + i).map(k => [`<span class="tra">${laUH(suit).repeat(n - k)}${laUH('bird').repeat(k)}</span>`, () => lam(k), {k: 'anh', ben: 1, t: [n - k ? `${n - k} lá ${SUITVN[suit]}` : '', k ? `${k} lá Chim` : ''].filter(Boolean).join(', ')}]).concat([['Hủy', () => {}]]), 'wood');
 }
 /* ===== bài, tay bài, lượt chơi theo ba buổi ===== */
 const COLS = ['recruit', 'move', 'attack', 'build'], COLN = {recruit: 'Tuyển quân', move: 'Di chuyển', attack: 'Tấn công', build: 'Xây dựng'};
@@ -2275,11 +2275,17 @@ function hospital(cid, n){
 const placedSym = () => 10 - S.sup.wood.sym;
 const symCost = () => SYM_COST[placedSym()] || 3;
 const symVP = () => SYM_VPT[placedSym()] || 0;
-function spreadCost(cid){ let c = SYM_COST[placedSym()] || 3; if (WF.some(g => g !== 'wood' && S.cl[cid].w[g] >= 3)) c++; return c; }   // Thiết quân luật
+const martial = cid => WF.some(g => g !== 'wood' && S.cl[cid].w[g] >= 3);
+function spreadCost(cid){ return symCost() + Number(martial(cid)); }
+function spreadNote(cid){
+  if (!martial(cid)) return '';
+  const troops = WF.filter(g => g !== 'wood' && S.cl[cid].w[g] >= 3).map(g => S.cl[cid].w[g] + ' ' + (g === 'cat' ? 'Mèo' : 'Chim')).join(', ');
+  return `Thiết quân luật · +1 lá (${troops})`;
+}
 function canSpread(cid){
   const nw = noAct('spread'); if (nw) return nw; const cl = S.cl[cid], suit = CL[cid].suit;
   if (cl.keep) return 'Khu Pháo đài: chỉ Mèo được đặt mảnh'; if (cl.sym) return 'Đã có cảm tình'; if (S.sup.wood.sym < 1) return 'Hết ký hiệu';
-  if (suppHave(suit) < spreadCost(cid)) return `Cần ${spreadCost(cid)} lá ${SUITVN[suit]} (hoặc lá chim)`;
+  if (suppHave(suit) < spreadCost(cid)) return (martial(cid) ? spreadNote(cid) + ' · ' : '') + `Cần ${spreadCost(cid)} lá ${SUITVN[suit]} (hoặc lá chim)`;
   if (S.cl.some(c => c.sym) && !ADJ[cid].some(j => S.cl[j].sym)) return 'Phải kề nơi đã có cảm tình';
   return '';
 }
@@ -2294,17 +2300,17 @@ function cachTra(cid){
 function rai8(cid, tra){
   if (S.turn !== 'wood' || !CL[cid] || canSpread(cid)) return false; const O = cachTra(cid);
   if (!tra){ ask(`${hN('spread')} Trả lá nào?`, O.map(ds => [`<span class="tra">${ds.map(s => sI(s)).join('')}</span>`, () => rai8(cid, ds), {t: ds.map(s => SUITVN[s]).join(' + ')}]).concat([['Hủy', () => {}]]), 'wood'); return true; }
-  if (!O.some(ds => ds.join() === tra.join())) return false; const L = tra.map(s => suppOut(s)); suppSync(); UH.tra(L, cid); lanXong(cid, L); return true;
+  if (!O.some(ds => ds.join() === tra.join())) return false; const L = tra.map(s => suppOut(s)); suppSync(); UH.tra(L, cid, spreadNote(cid)); lanXong(cid, L); return true;
 }
 function doSpread(cid, tra){
-  if (S.rv === 8 && !S.ai.wood) return rai8(cid, tra); if (canSpread(cid)) return false; chonTra('spread', CL[cid].suit, spreadCost(cid), k => lanTai(cid, k)); return true;
+  if (S.rv === 8 && !S.ai.wood) return rai8(cid, tra); if (canSpread(cid)) return false; chonTra('spread', CL[cid].suit, spreadCost(cid), k => lanTai(cid, k), spreadNote(cid)); return true;
 }
 function lanTai(cid, chim){
-  const L = suppSpend(CL[cid].suit, spreadCost(cid), chim); UH.tra(L, cid); lanXong(cid, L);
+  const L = suppSpend(CL[cid].suit, spreadCost(cid), chim); UH.tra(L, cid, spreadNote(cid)); lanXong(cid, L);
 }
 function lanXong(cid, L){
   const vp = placeSym(cid); S.lan = true; spend(); syncStock();
-  log(`Liên minh Rừng lan toả cảm tình tại #${cid + 1} (trả ${tenTra(L)}${vp ? `, +${vp} điểm` : ''}).`); after();
+  log(`Liên minh Rừng lan toả cảm tình tại #${cid + 1}${martial(cid) ? " · " + spreadNote(cid) : ""} (trả ${tenTra(L)}${vp ? `, +${vp} điểm` : ''}).`); after();
 }
 function canOrganize(cid){ return !noAct('organize') && S.cl[cid].w.wood >= 1 && !S.cl[cid].sym && !S.cl[cid].keep && S.sup.wood.sym >= 1 ? '' : S.cl[cid].keep ? 'Khu Pháo đài: chỉ Mèo được đặt mảnh' : 'Cần lính Liên minh ở khu chưa có cảm tình'; }
 function doOrganize(cid){
@@ -2757,12 +2763,15 @@ const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []
   khu(cid){ _fv.set(CL[cid].x, GY + .6, CL[cid].z).project(camera); return [(_fv.x + 1) / 2 * innerWidth, (1 - _fv.y) / 2 * innerHeight]; },
   nhip: n => ({bay: 1250, cach: 520}),      // chậm rãi, từng ký hiệu một, cho cả bàn kịp thấy trả con gì
   ava(){ const q = document.getElementById('chip_wood'); return UH.tam(q && (q.querySelector('img') || q)) || UH.chong(); },
-  tra(L, cid){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid), giamDong ? 1100 : N.bay + N.cach * (L.length - 1), 0); },
-  mo(L, cid){      // không hiện lá bài: chỉ ký hiệu của từng lá đã trả hiện lên ở avatar rồi bay chậm xuống khu
+  tra(L, cid, note){ if (!L || !L.length || GIO.tua || (REPLAY && !NET.on)) return; const N = UH.nhip(L.length); vq(() => UH.mo(L, cid, note), giamDong ? 1100 : N.bay + N.cach * (L.length - 1), 0); },
+  mo(L, cid, note){      // không hiện lá bài: chỉ ký hiệu của từng lá đã trả hiện lên ở avatar rồi bay chậm xuống khu
     if (GIO.tua || hetVan()) return; UH.dong(); const o = UH.khung(), N = UH.nhip(L.length), h = (ms, fn) => UH.hen.push(setTimeout(fn, ms)), [x, y] = UH.khu(cid), [a0, b] = UH.ava(), w = Math.max(42, Math.min(86, innerHeight * .155)), a = Math.max(a0, w * .68);      // avatar sát mép trái: ký hiệu không bị cắt
-    L.forEach((c, i) => h(N.cach * i, () => { const k = document.createElement('i'), X = giamDong ? x + (i - (L.length - 1) / 2) * w * .8 : a, Y = giamDong ? y : b; k.className = 'kh s-' + csuit(c); k.innerHTML = sI(csuit(c)); k.style.cssText = `left:${X}px;top:${Y}px;--c:${w}px`; o.append(k); sfx('deal'); const G = 'translate(-50%,-50%)', T = (m, n) => `translate(calc(-50% + ${m}px),calc(-50% + ${n}px))`;
-      if (giamDong || !k.animate) return void h(500, () => k.remove());
-      k.animate([{transform: G + ' scale(.35)', opacity: 0}, {transform: T(0, -8) + ' scale(1.15)', opacity: 1, offset: .22}, {transform: T((x - a) * .55, (y - b) * .5 - 30) + ' scale(1.15)', opacity: 1, offset: .62}, {transform: T(x - a, y - b) + ' scale(.62)', opacity: 1}], {duration: N.bay, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'both'});
+    if (note) toast(note + ' · Tổng ' + L.length + ' lá');
+    const gap = w * 1.12, edge = document.getElementById('chip_wood')?.getBoundingClientRect().right || 0, center = Math.min(innerWidth - w * .6 - gap * (L.length - 1)/2, Math.max(edge + w * .6 + gap * (L.length - 1)/2, (a+x)/2));
+    L.forEach((c, i) => h(giamDong ? 0 : (L.length === 2 ? 160 : N.cach) * i, () => {
+      const dx = (i - (L.length - 1)/2) * gap, k = document.createElement('i'), X = giamDong ? Math.max(w/2, Math.min(innerWidth - w/2, x + dx)) : a, Y = giamDong ? y : b; k.className = 'kh s-' + csuit(c); k.innerHTML = sI(csuit(c)); k.style.cssText = `left:${X}px;top:${Y}px;--c:${w}px`; o.append(k); sfx('deal'); const G = 'translate(-50%,-50%)', T = (m, n) => `translate(calc(-50% + ${m}px),calc(-50% + ${n}px))`;
+      if (giamDong || !k.animate) return void h(1050, () => k.remove());
+      k.animate([{transform: G + ' scale(.35)', opacity: 0}, {transform: T(center + dx - a, Math.max(w*.65-b,(y-b)*.5-30)) + ' scale(1)', opacity: 1, offset: .26}, {transform: T(center + dx - a, Math.max(w*.65-b,(y-b)*.5-30)) + ' scale(1)', opacity: 1, offset: .68}, {transform: T(x - a, y - b) + ' scale(.62)', opacity: 1}], {duration: N.bay, easing: 'cubic-bezier(.4,.05,.5,1)', fill: 'both'});
       h(N.bay - 20, () => { k.remove(); sfx('gan_la'); burst(CL[cid].x, GY + 1, CL[cid].z, MAUU[csuit(c)], LITE ? 8 : 16, 3.4, 3.4, .6); }); }));
   },
   don(){ const c = CL[5], x = d => (_fv.set(c.x + d, GY, c.z).project(camera).x + 1) / 2 * innerWidth; return Math.abs(x(1) - x(-1)) / 2; },      // một đơn vị trên bàn dài bao nhiêu điểm ảnh
@@ -3146,7 +3155,10 @@ function renderStock(){
   const nw = S.sup[f].w, wd = f === 'cat' ? S.res.cat : null, cd = S.hand[f] ? S.hand[f].length : 0;
   el.innerHTML = `<div class="pl" style="--c:${FAC[f].css}"><div class="pp" style="background-image:url(${DASH[PTK[f]]})"></div><div class="cn"><span><img src="${DASH.troop}">${nw}</span>${wd !== null ? `<span><img src="${DASH.wood}">${wd}</span>` : ''}<span><img src="${DASH.cards}">${cd}</span></div></div>` + Object.entries(S.sup[f]).filter(([k]) => !k.startsWith('base_') && k !== 'w').map(([k, v]) => `<span class="sk"><b>${v}</b><small>${k === 'sym' ? 'Cảm tình' : ((BNAME[f] && BNAME[f][k]) || k)}</small></span>`).join('');
 }
-function toast(t){ if (GIO.tua) return; const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { el.style.display = 'none'; }, 2200); }
+function toast(t){ if (GIO.tua) return; const el = document.getElementById('toast'); el.textContent = t;
+  const hand = typeof t === 'string' && t.startsWith('Thiết quân luật') && document.querySelector('#hand .hc');
+  el.style.bottom = hand && hand.offsetHeight ? Math.max(14, innerHeight - hand.getBoundingClientRect().top + 12) + 'px' : '';
+  el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { el.style.display = 'none'; }, 2200); }
 function openDrawer(id){ side.style.display = ''; document.getElementById('sideOpen').style.display = 'none'; document.getElementById('sideOpen').classList.remove('pulse'); if (id){ const e = document.getElementById(id); if (e){ if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); } } }
 document.getElementById('tLog').onclick = () => document.getElementById('log').classList.toggle('on');
 document.getElementById('tChat').onclick = () => toast('Chat sẽ có khi chơi online nhiều người');
@@ -4437,7 +4449,7 @@ function renderPanel(){
     h += `<div>`;
     if (ks.includes('build') && (f === 'cat' || f === 'bird')) Object.entries(BTYPE[f]).forEach(([t, T]) => { const cc = f === 'cat' ? CAT_TRACK[t].c[6 - S.sup.cat[t]] : 0; h += btn('build:' + t, `Xây ${T.n} (${cc === undefined ? 'hết' : cc ? cc + ' gỗ' : 'miễn phí'})`, off(canBuild(f, t, S.sel))); });
     if (f === 'wood'){
-      if (ks.includes('spread')) h += btn('spread', `Lan toả cảm tình (${spreadCost(S.sel)} lá cùng loài)`, off(canSpread(S.sel)));
+      if (ks.includes('spread')) h += btn('spread', `Rải Cảm thông · ${spreadCost(S.sel)} lá${martial(S.sel) ? ' · ' + spreadNote(S.sel) : ''}`, off(canSpread(S.sel)));
       if (ks.includes('organize')) h += btn('organize', 'Tổ chức (đổi 1 lính → cảm tình)', off(canOrganize(S.sel)));
       if (ks.includes('revolt')) h += btn('revolt', 'Nổi dậy (2 lá cùng loài)', off(canRevolt(S.sel)), 'Xoá mọi quân và công trình Mèo/Chim ở đây, dựng căn cứ');
     }
@@ -4996,6 +5008,9 @@ function tapClearing(cid){
     if (canGo(cid)){ pickUp(cid); return; }
     if (ADJ[S.sel].includes(cid)){ toast(w); return; }
     dropMove(); emitC(cid); return;
+  }
+  if (S.turn === 'wood' && S.phase === 'morning' && martial(cid) && !S.cl[cid].sym && !S.cl[cid].keep){
+    toast(spreadNote(cid) + ' · Tổng ' + spreadCost(cid) + ' lá');
   }
   pickUp(cid);
 }
