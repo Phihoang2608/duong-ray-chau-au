@@ -301,6 +301,24 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
+<style>
+#buoi,#hint .avl .bu,.bu:is(.morning,.day,.evening){border-radius:50%!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:hidden!important;clip-path:circle(49%)}
+#uhto.on{--o:calc(88px * var(--k))}
+#uhto .co{height:auto}
+#uhto .uhCards{contain:inline-size;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;padding:0 6px 6px;box-sizing:border-box;max-height:calc(var(--cao) - 38px * var(--k));overflow:auto;touch-action:pan-y}
+#uhto .uhCard{display:flex;flex-direction:column;position:relative;min-width:0;align-items:stretch;cursor:pointer;background:#b03622;color:white;padding:2px;border-radius:9px;border:1px solid #71361940;font:800 clamp(10px,calc(12px * var(--k)),16px)/1.06 var(--chu)}
+#uhto .uhCard.s-rabbit{background:#f1c239;color:#442501}
+#uhto .uhCard.s-mouse{background:#e97c20;color:#321600}
+#uhto .uhCard.s-bird{background:#146d76}
+#uhto .uhCard img.art{width:100%;height:min(calc(var(--cao) - 76px * var(--k)),calc(1.05 * var(--o)));object-fit:cover;object-position:50% 10%;border-radius:6px}
+#uhto .uhCard .si{position:absolute;top:2px;left:2px;width:clamp(14px,calc(22px * var(--k)),26px);height:auto;margin:0;border-radius:50%;box-shadow:0 0 0 1px white}
+#uhto .uhCard b{margin:auto 0;padding:3px 0 1px;overflow-wrap:anywhere;text-align:center}
+#uhto.cho .uhCards{background:#fff1c2}
+#uhto.nhan .uhCards{background:#ffcb52}
+@media(max-aspect-ratio:3/2){#uhto.on{--o:calc(65px * var(--k))}}
+@media(max-height:480px){#uhto.on{--o:63px}#uhto .uhCards{max-height:calc(var(--cao) - 24px);padding:0 4px 4px;gap:2px}#uhto .uhCard img.art{height:calc(var(--cao) - 69px)}}
+@media(max-width:700px){#uhto.on{--o:51px}#uhto .uhCard{font-size:9px}}
+</style>
 </head>
 <body>
 <div id="loading"><img class="ld-nen" src="do-choi/bia-5.webp" alt="" onload="this.classList.add('co')"><div class="ld"><b>Rừng Tranh Bá</b><i></i><div class="ld-c" role="status">Đang vào rừng…</div></div></div>
@@ -4551,7 +4569,7 @@ function dockUpd(){
   else if (S.mode === 'move') hint = f === 'vag' && ph === 'morning' ? 'Trượt tới đâu?' : 'Đi tới đâu?';
   else if (ph === 'day' && S.cstep) hint = usable('craft', 0) ? 'Chế tạo trước' : 'Bấm Bắt đầu';
   else if (f === 'bird' && ph === 'morning') hint = S.addN < 1 && S.hand.bird.length ? (sltoMo() && demTu1() ? 'Kéo 1 hay 2 lá' : 'Thêm 1 hoặc 2 lá') : 'Bấm Xác nhận';
-  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Thả lá ủng hộ';
+  else if (f === 'wood' && ph === 'day' && UHTO.mo && luat9() && !S.ai.wood && !canMobilize()) hint = innerWidth <= 700 ? (uhDay() ? 'Đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng' : 'Chọn lá') : uhDay() ? 'Ủng hộ đã đủ 5 lá' : SLTO.i >= 0 ? 'Chạm bảng Ủng hộ' : 'Chạm hoặc kéo lá';
   else if (S.cur) hint = `${COLN[S.cur.col]} ở khu ${S.cur.suit === 'bird' ? 'bất kỳ' : SUITVN[S.cur.suit]}`;
   else if (f === 'bird' && slHet()) hint = 'Xong Sắc lệnh';
   else if (f === 'vag' && S.vag.at < 0 && (ph !== 'morning' || S.vag.stay)) hint = ph === 'morning' ? 'Đã vào rừng' : !raRungWhy() ? 'Đi ra hoặc nghỉ' : vDamaged().length ? 'Tối nghỉ, sửa hết đồ' : 'Nghỉ trong rừng';
@@ -4723,12 +4741,19 @@ const UHTO = {el: null, mo: false}, uhtoMo = () => !!(S && S.cl && S.order.inclu
 const uhDay = () => totalB('wood') < 1 && suppTotal() >= 5, uhtoKeo = () => UHTO.mo && luat9() && S.turn === 'wood' && myTurn() && !canMobilize() && !uhDay();
 const loKH = (k, n, an = []) => { const c = n <= 3 ? 1 : n <= 8 ? 2 : 3; return `<span class="lo" style="--c:${c};--h:${Math.max(c === 1 ? 3 : 4, Math.ceil(n / c))}">${Array.from({length: n}, (_, i) => `<i${an[i] ? ' class="den"' : ''}>${sI(k)}</i>`).join('')}</span>`; };
 function uhtoVe(mo){
-  UHTO.mo = mo; if (!mo){ if (UHTO.el) UHTO.el.className = ''; return 0; } let o = UHTO.el;
-  if (!o){ o = UHTO.el = document.createElement('div'); o.id = 'uhto'; o.innerHTML = `<div class="tl"></div><div class="cs">${LOAI4.map(k => `<div class="co s-${k}" data-k="${k}"></div>`).join('')}</div>`; document.body.append(o);
-    o.addEventListener('click', e => { if (SLTO.i >= 0 && uhtoKeo()) return sltoTha(SLTO.i, 0); if (uhtoKeo()) rungNhe(document.getElementById('hand')); }); }
-  const them = uhtoKeo(), den = UH.den.slice(); datHTML(o.firstChild, `<span>Ủng hộ</span><b>${suppTotal() - den.length}${totalB('wood') ? '' : '/5'}</b>`);
+  UHTO.mo = mo; if (!mo){ if (UHTO.el){ UHTO.el.className = ''; for (const q of UHTO.el.querySelectorAll('.tl,.co,.uhCards')) datHTML(q,''); } return 0; } let o = UHTO.el;
+  if (!o){ o = UHTO.el = document.createElement('div'); o.id = 'uhto'; o.innerHTML = `<div class="tl"></div><div class="cs">${LOAI4.map(k => `<div class="co s-${k}" data-k="${k}"></div>`).join('')}</div><div class="uhCards"></div>`; document.body.append(o);
+    o.addEventListener('click', e => { if (SLTO.i >= 0 && uhtoKeo()) return sltoTha(SLTO.i, 0); const card = e.target.closest('[data-uh]'); if (card && uhtoMo() && S.suppC[card.dataset.uh]) return zoomCard(S.suppC[card.dataset.uh]); if (uhtoKeo()) rungNhe(document.getElementById('hand')); }); }
+  const them = uhtoKeo(), den = UH.den.slice(), hidden = new Set(); datHTML(o.firstChild, `<span>Ủng hộ</span><b>${suppTotal() - den.length}${totalB('wood') ? '' : '/5'}</b>`);
   LOAI4.forEach(k => { const L = S.suppC.map((c, i) => [c, i]).filter(([c]) => csuit(c) === k), an = new Set(); den.filter(c => csuit(c) === k).forEach(c => { const x = L.filter(([a, i]) => a === c && !an.has(i)).pop(); if (x) an.add(x[1]); });
-    datHTML(o.querySelector(`[data-k="${k}"]`), `<span class="td">${sI(k)}<b>${L.length - an.size}</b></span>${loKH(k, L.length, L.map(([, i]) => an.has(i)))}`); });
+    an.forEach(i => hidden.add(i));
+    datHTML(o.querySelector(`[data-k="${k}"]`), `<span class="td">${sI(k)}<b>${L.length - an.size}</b></span>`); });
+  const cards = o.lastElementChild;
+  cards.style.setProperty('--cols', Math.max(3, Math.min(5, S.suppC.length)));
+  datHTML(cards, S.suppC.map((c,i) => {
+    const k = csuit(c), src = ckind(c) === 'dom' ? `img/tranh-dom2-${k}.webp` : cardImg(c);
+    return `<button type="button" data-uh="${i}" class="uhCard s-${k}" aria-label="${tenBai(c)} · ${SUITVN[k]}"${hidden.has(i) ? ' style="visibility:hidden"' : ''}><img class="art" src="${src}" alt="">${sI(k)}<b>${tenBai(c)}</b></button>`;
+  }).join(''));
   o.className = 'on' + (them && S.hand.wood.length ? ' them' : '') + (them && (SLTO.i >= 0 || SLTO.keo && SLTO.keo.g) ? ' cho' : ''); const r = innerWidth - o.offsetLeft + 8; return r > innerWidth * .6 ? 0 : r;
 }
 function sltoVe(){
