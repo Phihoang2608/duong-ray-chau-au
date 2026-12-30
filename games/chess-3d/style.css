@@ -70,6 +70,14 @@ body.c3 .tb-top .code,body.c3 #tb-code{color:#cdbf9a}
   .chmoves{height:130px}
   .chcap{display:none}
 }
+@media (max-width:860px) and (orientation:portrait){
+  /* Điện thoại cầm dọc (giống Cờ Vua 2D): khu chơi vừa đúng chỗ còn lại, các nút lên trước danh sách nước đi, danh sách cuộn BÊN TRONG — trước đây phải cuộn cả trang mới thấy nút */
+  .chv{padding:6px 8px 8px;gap:8px;max-height:var(--tbh,100dvh);min-height:0;box-sizing:border-box}
+  .chleft{flex:0 0 auto;min-height:0}
+  .chright{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .chnote{order:1} .chstat{order:2} .chbtns{order:3} .chmoves{order:4}
+  .chmoves{height:auto;flex:1 1 60px;min-height:56px;overflow:auto}
+}
 
 /* tăng độ tương phản: bàn dịu lại, quân đậm và có viền */
 .chbg{filter:brightness(.66) contrast(.82) saturate(.7)}
