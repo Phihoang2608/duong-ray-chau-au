@@ -121,8 +121,7 @@ for p in PT:
             for k in range(-2,3): u=k*1.55; cyl(go(GO2),(u,sy,cong(u)+.18),.13,.11,1.25,par=e,n=8,bev=.03); cyl(go(GO2),(u*.8,sy*.9,-.55),.15,.15,1.6,par=e,n=8,bev=0) if abs(k)<2 else None
             ong(go('#8a6238','x'),[(k*1.55*.5,sy,cong(k*1.55*.5)+.66-(.09 if k%2 else 0)) for k in range(-4,5)],[.07]*9,8,e)
 # ---- ô xây trống, cờ loài, bãi pháo đài, bãi trong rừng
-for i,(cx,cy) in enumerate(C):
-    q=(math.pi/2-EL*.55,0,0); b_=g(*bien(i)); e=emp((*b_,hz(*b_)-.1)); cyl(go(GO2),(0,0,1.7),.15,.12,3.6,par=e,n=8); cyl(go(GO1,'x'),(0,.06,3.95),1.42,1.42,.24,q,n=36,bev=.06,par=e); disc_img('nv-%s.webp'%SU[i],(0,-.12,4.02),1.24,e,q)
+# (biển loài không vẽ vào ảnh nền nữa: trò chơi tự đặt biển sát từng ô đất, xem BIEN trong index.html)
 for (x,y) in KP:
     for q in range(13):      # góc pháo đài: vòng bụi cây thấp thay cho vòng đá
         an=q/13*6.283+random.random()*.25; rr=5.3+random.random()*.6; px,py=x+math.cos(an)*rr,y+math.sin(an)*rr*.95; a_,b_,c_=[t_[0,0] for t_ in fields(np.array([[px]]),np.array([[py]]))]

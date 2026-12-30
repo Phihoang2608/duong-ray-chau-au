@@ -42,9 +42,33 @@ async function boot(){
   if(!w.admin) return $('#app').innerHTML=`<div class="msg"><h2>Chưa có quyền quản trị</h2><p>Tài khoản này chưa được cấp quyền. Gửi mã dưới đây cho người cài máy chủ để thêm vào danh sách quản trị:</p><p><code>${esc(w.uid)}</code></p><p><small>${esc(w.email)}</small></p></div>`;
   $('#app').innerHTML=`<div class="stats" id="stats"></div>
     <div class="bar"><input id="q" placeholder="Tìm tên hoặc mã người chơi" aria-label="Tìm người chơi" style="flex:1;min-width:200px"><select id="o" aria-label="Sắp xếp"><option value="seen">Mới hoạt động</option><option value="xu">Nhiều xu nhất</option></select><button class="gh" id="rf">Tải lại</button></div>
-    <table><thead><tr><th>Người chơi</th><th class="n">Xu</th><th class="n">EXP</th><th>Hoạt động</th><th>Tạo lúc</th></tr></thead><tbody id="rows"></tbody></table>`;
+    <table><thead><tr><th>Người chơi</th><th class="n">Xu</th><th class="n">EXP</th><th>Hoạt động</th><th>Tạo lúc</th></tr></thead><tbody id="rows"></tbody></table>
+    <h2 style="margin:26px 0 8px">Vòng quay may mắn</h2>
+    <p style="margin:0 0 10px;color:#64728F">Sửa trọng số rồi bấm Lưu. Tỷ lệ hiện cho người chơi tính lại ngay theo trọng số mới. Đặt 0 là bỏ ô đó khỏi vòng quay.</p>
+    <div id="spin"><div class="msg">Đang tải…</div></div>`;
   $('#q').oninput=()=>{ Q=$('#q').value; clearTimeout(boot.t); boot.t=setTimeout(load,300); }; $('#o').onchange=()=>{ ORD=$('#o').value; load(); }; $('#rf').onclick=load;
-  load(); }
+  load(); loadSpin(); }
+
+/* ---- Vòng quay: xem và sửa tỷ lệ ---- */
+const SPIN_NAME={w1:'50 xu',w2:'Bánh quy bơ',w3:'100 xu',w4:'25 EXP Pet',w5:'Cà rốt giòn',w6:'200 xu',
+  w7:'1 vé quay',w8:'Bánh kem nhỏ',w9:'Mũ lưỡi trai',w10:'Khăn quàng đỏ',w11:'Kính tròn vàng',w12:'Vương miện vàng'};
+async function loadSpin(){
+  let d; try{ d=await call('/api/admin/spin'); }catch(e){ return $('#spin').innerHTML='<div class="msg">Không đọc được cấu hình vòng quay: '+esc(e.message)+'</div>'; }
+  const top={}; (d.top||[]).forEach(r=>top[r.slot]=r.c);
+  $('#spin').innerHTML=`<div class="stats"><div class="st"><b>${fmt(d.spins24h||0)}</b><span>Lượt quay 24 giờ</span></div></div>
+    <table><thead><tr><th>Phần thưởng</th><th class="n">Trọng số</th><th class="n">Tỷ lệ</th><th class="n">Trúng 7 ngày</th></tr></thead><tbody>
+    ${d.slots.map((x,i)=>`<tr><td>${esc(SPIN_NAME[x.id]||x.id)}</td>
+      <td class="n"><input class="sw" data-i="${i}" type="number" min="0" max="100000" value="${x.w}" style="width:92px;text-align:right"></td>
+      <td class="n" data-p="${i}">${(x.p*100).toFixed(2)}%</td><td class="n">${fmt(top[x.id]||0)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="row" style="margin-top:10px"><button id="sws">Lưu tỷ lệ</button><span id="swm" style="color:#64728F"></span></div>`;
+  const inp=[...document.querySelectorAll('.sw')];
+  const recalc=()=>{ const v=inp.map(e=>Math.max(0,+e.value||0)), t=v.reduce((a,b)=>a+b,0)||1;
+    inp.forEach((e,i)=>{ const c=document.querySelector('[data-p="'+i+'"]'); if(c) c.textContent=(v[i]/t*100).toFixed(2)+'%'; }); };
+  inp.forEach(e=>e.oninput=recalc);
+  $('#sws').onclick=async()=>{ $('#swm').textContent='Đang lưu…';
+    try{ await call('/api/admin/spin',{w:inp.map(e=>Math.max(0,+e.value||0))}); $('#swm').textContent='Đã lưu. Người chơi vào sau sẽ theo tỷ lệ mới.'; loadSpin(); }
+    catch(e){ $('#swm').textContent='Lỗi: '+e.message; } }; }
 async function load(){
   const [s,u]=await Promise.all([call('/api/admin/stats'),call('/api/admin/users?q='+encodeURIComponent(Q)+'&o='+ORD)]);
   $('#stats').innerHTML=[['Người chơi',s.users],['Hoạt động 24 giờ',s.active24h],['Tổng xu đang có',s.totalXu],['Xu phát ra hôm nay',s.earnedToday],['Giao dịch bị chặn 24 giờ',s.capped24h],['Tài khoản bị khoá',s.banned]].map(([t,v])=>`<div class="st"><b>${fmt(v)}</b><span>${t}</span></div>`).join('');

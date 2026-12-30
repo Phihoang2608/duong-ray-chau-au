@@ -23,6 +23,7 @@
     add:S('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/>',16),
     acc:S('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.5 0 2.8.4 3.9 1.1"/><path d="M15.5 18.5l2.2 2.2 4-4.4"/>',16),
     set:S('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',16),
+    lock:S('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',15),
     back:S('<path d="M15 18l-6-6 6-6"/>',16), next:S('<path d="M9 18l6-6-6-6"/>',14),
     home:S('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',20),
     dots:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' };
@@ -41,7 +42,7 @@
   const ib=(k,ic,t,cls,data)=>`<button type="button" class="wr-ib ${cls||''}" data-wr="${k}" title="${E(t)}" aria-label="${E(t)}"${data||''}>${ic}</button>`;
   /* p: {k,av,name,me,host,uid,guest,rank:{badge,full},fr:'friend|incoming|outgoing|none|login|',extra,pid,manage} */
   function person(p){ const d=` data-uid="${E(p.uid||'')}" data-pid="${E(p.pid||'')}" data-n="${E(p.name)}" data-a="${E(p.avv||'')}"`;
-    const st=p.host?'Chủ phòng':p.over?'Phòng đủ, vào xem':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào';
+    const st=p.stat?E(p.stat):(p.host?'Chủ phòng':p.over?'Phòng đủ, vào xem':p.fr==='friend'?'Bạn bè':p.fr==='outgoing'?'Đã mời kết bạn':'Đã vào');
     const rk=p.sub?E(p.sub):p.rank?`<img src="${E(p.rank.badge)}" alt="">${E(p.rank.full)}`:(p.uid?'':'Khách');
     const ac=(p.fr==='incoming'?ib('acc',I.acc,'Đồng ý kết bạn với '+p.name,'w-pri',d):p.fr==='none'?ib('add-fr',I.add,'Kết bạn với '+p.name,'',d):p.fr==='login'?ib('login',I.add,'Đăng nhập để kết bạn','',d):'')
       +(p.manage?ib('xfer',I.crown,'Trao quyền chủ phòng cho '+p.name,'w-gold',d)+ib('kick',I.x,'Mời '+p.name+' ra khỏi phòng','w-red',d):'');
@@ -55,7 +56,7 @@
   /* khung trò chuyện mặc định (table.js): giữ các id cũ l-chatls, l-chatf */
   function chat(o){ return `<div class="tb-lchat"><div class="ls" id="l-chatls"></div><div class="qk">${o.quick.map(q=>`<button type="button" data-q="${E(q)}">${E(q)}</button>`).join('')}</div>${o.stk?`<div class="stkr">${o.stk}</div>`:''}<form id="l-chatf" autocomplete="off"><input maxlength="80" enterkeyhint="send" placeholder="Nhắn cho cả phòng…" aria-label="Nhắn cho cả phòng"><button class="wr-send" type="submit">Gửi</button></form></div>`; }
 
-  /* o: {id,title,code,host,people[],bots[],max,min,sched,own,ownTitle,named:{on}|null,note,auto,early,canStart,chat,cover,bar} */
+  /* o: {id,title,code,host,people[],bots[],max,min,sched,own,ownTitle,rieng:{on}|null,note,auto,early,canStart,chat,cover,bar} */
   function html(o){ if(V.code!==o.code){ V.code=o.code; V.tab='room'; V.own=false; }
     const n=Math.min(o.max,o.people.length+o.bots.length), empty=Math.max(0,o.max-n), full=n>=o.max, own=!!o.own; if(!own) V.own=false;
     const tab=(k,t)=>`<button type="button" role="tab" data-lt="${k}" aria-selected="${V.tab===k}" class="${V.tab===k?'w-on':''}">${t}</button>`;
@@ -69,11 +70,11 @@
       ${pane('room',`<div class="wr-head"><b>Người chơi</b><span class="wr-cnt" aria-label="${n} trên ${o.max} người">${n}/${o.max}</span><span class="wr-gap"></span><button type="button" class="wr-sm" data-wr="invite">${I.inv}Mời bạn</button>${o.host?`<button type="button" class="wr-sm" data-wr="add"${full?' disabled':''}>${I.bot}Thêm máy</button>`:''}</div>
         ${o.top?`<div class="wr-top" data-raw="t">${o.top}</div>`:''}
         <div class="wr-list">${o.people.map((p,i)=>person(o.host&&i>=o.max?Object.assign({},p,{over:1}):p)).join('')}${o.bots.map(bot).join('')}${Array.from({length:empty},(_,i)=>`<div class="wr-row w-empty" data-k="e${n+i}"><span class="wr-av"></span><span class="wr-nm">Ghế trống</span></div>`).join('')}</div>
-        ${own||o.named?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.named?`<button type="button" class="wr-sm wr-nmd${o.named.on?' w-on':''}" data-wr="named" id="l-aitog" aria-pressed="${!!o.named.on}">Máy có tên: ${o.named.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
+        ${own||o.rieng?`<div class="wr-xt">${own?`<button type="button" class="wr-sm wr-own-b" data-wr="own">${I.set}${E(o.ownTitle||'Tuỳ chỉnh ván')}${I.next}</button>`:''}${o.rieng?`<button type="button" class="wr-sm wr-nmd wr-rt${o.rieng.on?' w-on':''}" data-wr="rieng" id="l-rieng" aria-pressed="${!!o.rieng.on}" title="Bật: không ai xem được, không ai thế chỗ được, phòng vẫn hiện nhưng phải có mã mới vào được">${I.lock||''}Phòng riêng tư: ${o.rieng.on?'Bật':'Tắt'}</button>`:''}</div>`:''}`)}
       <section class="wr-own" aria-label="${E(o.ownTitle||'Tuỳ chỉnh ván')}"><div class="wr-ownh"><button type="button" class="wr-sm" data-wr="ownx">${I.back}Người chơi</button><b>${E(o.ownTitle||'Tuỳ chỉnh ván')}</b></div><div class="wr-ownb" data-raw="${n}">${o.own||''}</div></section>
       ${pane('invite','<div class="tb-inv" id="l-inv" data-keep></div>')}
       ${pane('chat',o.chat||'',' data-keep')}
-      <div class="wr-foot${o.host?'':' ro'}"><p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:''}</div>
+      <div class="wr-foot${o.host?'':' ro'}">${window.PBG_SAO?PBG_SAO.vanHTML(o.id,!!(o.bots&&(o.bots.length||+o.bots))&&(o.people||[]).filter(p=>!p.bot).length<2):''}<p class="wr-note" role="status"><span id="l-note">${E(o.note||'')}</span><span class="ai-cd" id="l-aicd"${o.auto?' data-keep':''}></span></p>${o.host?`<button type="button" class="wr-go" id="l-start"${o.early?' disabled':''}>Bắt đầu ván</button>`:(o.ready?`<button type="button" class="wr-go" id="l-ready" data-wr="ready"${o.ready.on?' disabled':''}>${o.ready.on?'Đã sẵn sàng ✓':'Sẵn sàng vào ván mới'}</button>`:'')}</div>
     </div>`; }
 
   /* ---------- chỉ sửa phần khác nhau ---------- */
@@ -96,7 +97,7 @@
     if(k==='chat'){ const l=root.querySelector('.ls,.chatList'); if(l) l.scrollTop=l.scrollHeight; } }
   function setOwn(root,on){ V.own=on; root.classList.toggle('ownon',on); }
 
-  /* gắn vào khung cha. on: {copy,share,start,add,del(i),lvl(i,v),named,prof(d),add-fr(d),acc(d),login,xfer(d),kick(d),home,'m:…'}.
+  /* gắn vào khung cha. on: {copy,share,start,add,del(i),lvl(i,v),rieng,prof(d),add-fr(d),acc(d),login,xfer(d),kick(d),home,'m:…'}.
      Trả về {root, ownNew}: ownNew = phần tuỳ chỉnh vừa được dựng lại, game cần gắn lại sự kiện. */
   function mount(box,h,on){ css(); document.body.classList.add('wroom');
     let root=box.querySelector(':scope>.wr'); const tmp=document.createElement('div'); tmp.innerHTML=h; const nw=tmp.firstElementChild;
@@ -114,7 +115,7 @@
       if(k==='del') return run('del',+b.dataset.i); run(k,b.dataset); };
     root.onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.wr-row.w-tap')){ e.preventDefault(); run('prof',e.target.dataset); } };
     root.onchange=e=>{ const s=e.target.closest('[data-wrl]'); if(s) run('lvl',+s.dataset.wrl,s.value); };
-    const go=root.querySelector('.wr-go'); if(go) go.onclick=()=>run('start');
+    const go=root.querySelector('.wr-go:not([data-wr])'); if(go) go.onclick=()=>run('start');
     fit(); return {root,ownNew}; }
   function off(){ if(document.body) document.body.classList.remove('wroom','wr-low','wr-min','wr-menu'); const s=document.documentElement.style; s.removeProperty('--wr-h'); s.removeProperty('--wr-t'); V.code=null; }
 
@@ -366,4 +367,9 @@
   css();
 
   window.PBGroom={html,mount,off,theme,chat,share,row,social,invite,room,ask,setTab:k=>{ const r=document.querySelector('.wr'); if(r) setTab(r,k); },view:V,LV,LVT};
+
+  /* Pet đồng hành ở sảnh chờ: nạp một lần, không chặn phòng chờ, lỗi thì bỏ qua. */
+  (function(){ if(window.PETDATA||window.__petLoading) return; window.__petLoading=1;
+    const add=(f,cb)=>{ const e=document.createElement('script'); e.src=BASE+'core/'+f+'?v=1'; e.async=true; e.onload=cb||null; e.onerror=()=>{}; document.head.appendChild(e); };
+    setTimeout(()=>add('petdata.js',()=>add('pet.js')),300); })();
 })();

@@ -48,8 +48,8 @@ jobs:
         working-directory: tests
         run: |
           node lib/chuan-bi.js
-          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
-          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=2' || '' }}"
+          # WebKit giả lập nặng: 3 bài cùng lúc trên máy GitHub chậm thì trang mở lâu gấp đôi và hết giờ dù web không lỗi (đo 25/12: bản trên web cũng hỏng y hệt). Chiều 25/12 máy còn chậm hơn: 2 bài vẫn sát hạn (84 trên 90 giây, bản V540 trên web cũng hỏng) nên chạy từng bài. Chỉ giảm số bài chạy cùng lúc, không đổi bài thử hay hạn chờ.
+          npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test --project=${{ matrix.may }} --shard=${{ matrix.phan }} ${{ (matrix.may == 'iphone' || matrix.may == 'ipad') && '--workers=1' || '' }}"
       - name: Tóm tắt
         if: always()
         working-directory: tests
@@ -79,15 +79,49 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bao-cao-chung-minh, path: tests/bao-cao, retention-days: 14 }
+  # Luật chơi, xu, bố cục mọi game ở 8 cỡ màn hình, 2 người chơi, hiệu năng, so ảnh với bản đang chạy (thư mục tests-game/)
+  game-nhanh:
+    name: game – soi mã, luật chơi, xu
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: git fetch -q --depth 1 origin +main:refs/remotes/origin/main
+      - run: node tests-game/check.mjs
+      - run: node --test unit/*.test.mjs
+        working-directory: tests-game
+      - run: node --test integration/*.test.mjs
+        working-directory: tests-game
+  game-trinh-duyet:
+    name: game – trình duyệt ${{ matrix.phan }}
+    needs: game-nhanh
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { phan: [1/5, 2/5, 3/5, 4/5, 5/5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: git fetch -q --depth 1 origin +main:refs/remotes/origin/main && git worktree add --detach tests-game/.out/live origin/main
+      - run: npm ci --no-audit --no-fund && npx playwright test --shard=${{ matrix.phan }}
+        working-directory: tests-game
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'bao-cao-game-${{ strategy.job-index }}', path: "tests-game/report\ntests-game/.out/visual\ntests-game/.out/perf", include-hidden-files: true, retention-days: 14 }
   ket-luan:
     name: KẾT LUẬN
-    needs: [thu, chung-minh]
+    needs: [thu, chung-minh, game-nhanh, game-trinh-duyet]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }}"
-          test "${{ needs.thu.result }}" = success && test "${{ needs.chung-minh.result }}" = success || { echo "::error::FAILED: còn lỗi, không được phát hành"; exit 1; }
+          echo "thử: ${{ needs.thu.result }} · chứng minh: ${{ needs.chung-minh.result }} · game: ${{ needs.game-nhanh.result }}/${{ needs.game-trinh-duyet.result }}"
+          test "${{ needs.thu.result }}" = success && test "${{ needs.chung-minh.result }}" = success && test "${{ needs.game-nhanh.result }}" = success && test "${{ needs.game-trinh-duyet.result }}" = success || { echo "::error::FAILED: còn lỗi, không được phát hành"; exit 1; }
   # Khi Settings > Pages > Source là "GitHub Actions": web chỉ được phát từ đây, và chỉ khi TẤT CẢ bài thử đạt.
   # Khi Source vẫn là "Deploy from a branch" thì GitHub tự phát ngay nhánh main, việc này bỏ qua và KHÔNG chặn được bản lỗi.
   phat-hanh:

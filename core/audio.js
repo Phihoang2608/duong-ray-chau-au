@@ -7,18 +7,20 @@ const SFX = {
     try { const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.55; this.master.connect(this.ctx.destination); } catch(e){ this.ctx=null; }
   },
   ok(){ return this.on && this.ctx && this.ctx.state==='running'; },
+  /* kênh riêng cho HIỆU ỨNG (nhạc nền và giọng đọc đi thẳng vào master) — core/caidat.js chỉnh âm lượng kênh này */
+  bus(){ return this.fx || this.master; },
   tone(f, dur, {type='sine', vol=.3, at=0, slide=null, attack=.005}={}){
     if(!this.ok()) return; const c=this.ctx, t=c.currentTime+at; const o=c.createOscillator(), g=c.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
     g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+attack); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+.05);
+    o.connect(g); g.connect(this.bus()); o.start(t); o.stop(t+dur+.05);
   },
   noise(dur, {vol=.3, at=0, freq=1200, q=1, type='bandpass', sweep=null}={}){
     if(!this.ok()) return; const c=this.ctx, t=c.currentTime+at;
     const len=Math.max(1,Math.floor(c.sampleRate*dur)); const buf=c.createBuffer(1,len,c.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
     const src=c.createBufferSource(); src.buffer=buf; const f=c.createBiquadFilter(); f.type=type; f.frequency.setValueAtTime(freq,t); f.Q.value=q; if(sweep) f.frequency.exponentialRampToValueAtTime(sweep,t+dur);
     const g=c.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t+dur+.02);
+    src.connect(f); f.connect(g); g.connect(this.bus()); src.start(t); src.stop(t+dur+.02);
   },
   draw(){ this.noise(.16,{vol:.35,freq:900,sweep:4000,q:.8}); this.tone(1400,.05,{type:'triangle',vol:.12,at:.1}); },
   flip(){ this.noise(.07,{vol:.25,freq:3000,q:1.5}); },
@@ -29,7 +31,7 @@ const SFX = {
     [[523,.0],[659,.0],[784,.0]].forEach(([f])=>{ const o=c.createOscillator(), g=c.createGain(), bp=c.createBiquadFilter(), lfo=c.createOscillator(), lg=c.createGain();
       o.type='sawtooth'; o.frequency.value=f; bp.type='bandpass'; bp.frequency.value=f*2; bp.Q.value=3; lfo.frequency.value=6; lg.gain.value=f*.012; lfo.connect(lg); lg.connect(o.frequency);
       g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.13,t+.08); g.gain.setValueAtTime(.13,t+.45); g.gain.exponentialRampToValueAtTime(.09,t+.5); g.gain.setValueAtTime(.12,t+.62); g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
-      o.connect(bp); bp.connect(g); g.connect(this.master); o.start(t); lfo.start(t); o.stop(t+1.25); lfo.stop(t+1.25); });
+      o.connect(bp); bp.connect(g); g.connect(this.bus()); o.start(t); lfo.start(t); o.stop(t+1.25); lfo.stop(t+1.25); });
     this.noise(1.1,{vol:.12,freq:5000,q:.5,type:'highpass'});
   },
   chime(){ [784,988,1175,1568].forEach((f,i)=>{ this.tone(f,.7,{vol:.22,at:i*.09}); this.tone(f*2,.4,{vol:.06,at:i*.09}); }); },
@@ -109,9 +111,9 @@ const LIB=(()=>{
   const P={
     'tlmb':{m:'jazz',k:'card',s:2},'sam-loc':{m:'jazz',k:'card',s:4},'bai-tan':{m:'elegant',k:'card',s:3},'mau-binh':{m:'elegant',k:'card',s:1},'lieng':{m:'jazz',k:'card',s:6},'xi-to':{m:'elegant',k:'card',s:4},'cat-te':{m:'jazz',k:'card',s:7},'o-an-quan':{m:'african',k:'wood',s:2},'ca-ngua':{m:'swing',k:'toon',s:3},'co-ganh':{m:'piano',k:'wood',s:4},'lo-to':{m:'swing',k:'toon',s:5},'xoc-dia':{m:'jazz',k:'toon',s:2},
     'chess':{m:'piano',k:'wood',s:0},'chess-3d':{m:'piano',k:'wood',s:3},'co-vay':{m:'piano',k:'wood',s:1},'co-tuong':{m:'piano',k:'wood',s:2},
-    'da-quy':{m:'elegant',k:'strat',s:0},'poker':{m:'elegant',k:'card',s:0},'xi-dach':{m:'elegant',k:'card',s:2},'the-gang':{m:'elegant',k:'dark',s:1},
+    'da-quy':{m:'elegant',k:'strat',s:0},'van-dong-vien':{m:'swing',k:'toon',s:6},'gach-bong':{m:'piano',k:'wood',s:5},'poker':{m:'elegant',k:'card',s:0},'xi-dach':{m:'elegant',k:'card',s:2},'the-gang':{m:'elegant',k:'dark',s:1},
     'ba-cay':{m:'jazz',k:'card',s:1},'tien-len':{m:'jazz',k:'card',s:3},'phom':{m:'jazz',k:'card',s:5},'bau-cua':{m:'jazz',k:'toon',s:0},
-    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
+    'tiec-sushi':{m:'swing',k:'toon',s:0},'bon-mau':{m:'swing',k:'toon',s:3},'meo-no':{m:'swing',k:'toon',s:2},'den-long':{m:'foxtrot',k:'card',s:5},'lat-7':{m:'swing',k:'toon',s:4},'ganh-xiec':{m:'swing',k:'toon',s:1},
     'dao-khai-hoang':{m:'african',k:'strat',s:1},'duong-mon':{m:'african',k:'wood',s:4},'thung-lung':{m:'african',k:'toon',s:3},
     'duong-ray-chau-au':{m:'african',k:'strat',s:2},'duong-ray-bac-my':{m:'african',k:'strat',s:3},
     'avalon':{m:'spy',k:'dark',s:0},'nha-doc-tai':{m:'spy',k:'dark',s:2},'thuyen-truong':{m:'spy',k:'toon',s:5},
@@ -140,7 +142,7 @@ const LIB=(()=>{
     if(!SFX.ok()||!list||!list.length) return false;
     const have=list.filter(n=>buf[n]); if(!have.length) return false;
     const n=have[Math.floor(Math.random()*have.length)], c=SFX.ctx, s=c.createBufferSource(), g=c.createGain();
-    s.buffer=buf[n]; s.playbackRate.value=rate*(.95+Math.random()*.1); g.gain.value=vol; if(lp){ const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=lp; s.connect(f); f.connect(g); } else s.connect(g); g.connect(SFX.master); s.start(c.currentTime+at); return true; }
+    s.buffer=buf[n]; s.playbackRate.value=rate*(.95+Math.random()*.1); g.gain.value=vol; if(lp){ const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=lp; s.connect(f); f.connect(g); } else s.connect(g); g.connect(SFX.bus?SFX.bus():SFX.master); s.start(c.currentTime+at); return true; }
   /* nhạc nền */
   let mus=null, mg=null, mname=null;
   function music(){
@@ -148,7 +150,8 @@ const LIB=(()=>{
     fetch(base+'music/'+prof.m+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>SFX.ctx.decodeAudioData(b,ok,no))).then(d=>{
       const c=SFX.ctx; mg=c.createGain(); mg.gain.value=0; mg.connect(SFX.master);
       mus=c.createBufferSource(); mus.buffer=d; mus.loop=true; mus.connect(mg); mus.start(); LIB.vol(); }).catch(()=>{ mname=null; }); }
-  function vol(){ if(!mg||!SFX.ctx) return; const t=SFX.ctx.currentTime, want=(SFX._on!==false&&!document.hidden)?.3:0; mg.gain.cancelScheduledValues(t); mg.gain.setTargetAtTime(want,t,.6); }
+  function vol(){ if(!mg||!SFX.ctx) return; const t=SFX.ctx.currentTime,
+        want=(SFX._on!==false && !SFX.nhacTat && !document.hidden) ? (SFX.nhacVol==null?.3:Math.max(0,Math.min(1,SFX.nhacVol))) : 0; mg.gain.cancelScheduledValues(t); mg.gain.setTargetAtTime(want,t,.6); }
   /* gắn vào SFX cũ: có file thì phát file, chưa có thì dùng tiếng tổng hợp */
   const SOFT={flip:3000,draw:3000,paper:3000};
   const V={flip:.22,draw:.17,paper:.17,stone:.45,pop:.5,tick:.35,turn:.8,chime:.7,ding:.7,chimeSoft:.55,chatPing:.55,reward:.85,fanfare:1,whistle:.9,error:.8,hiss:.6,rumble:.85,horn:.8};
@@ -182,6 +185,7 @@ const LIB=(()=>{
   document.addEventListener('pointerdown',()=>{ try{ const c=SFX.ctx; if(c&&c.state==='suspended') c.resume().catch(()=>{}); }catch(e){} },true);
   return {play,vol,MAP,prof,buf,SET,state:()=>({music:!!mus,gain:mg?mg.gain.value:null})};
 })();
+try{ window.PBGaudio=LIB; }catch(e){}
 
 /* TIẾNG BÁO "ĐẾN LƯỢT BẠN" — dùng chung cho mọi game.
    Nước đi của người khác phát đúng tiếng như nước đi của mình; riêng lúc sắp tới lượt mình thì có một tiếng chuông khác hẳn,
@@ -197,8 +201,13 @@ const LIB=(()=>{
       .then(function(d){tvb=d;}).catch(function(){tvtried=false;}); }
   function playTV(){ if(!tvb||!SFX.ctx) return false; var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=tvb; g.gain.value=1; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); return true; }
   document.addEventListener('pointerdown',function(){ if(SFX.init)SFX.init(); setTimeout(loadTV,80); },{once:true});
-  SFX.myTurn=function(delay){ const now=Date.now(); if(now-(this._mt||0)<1800) return; this._mt=now; loadTV();
-    setTimeout(()=>{ if(!SFX.ok()) return; if(playTV()) return; try{ base.call(SFX); }catch(e){}
+  SFX.myTurn=function(delay){ const now=Date.now(); if(now-(this._mt||0)<1800) return; this._mt=now;
+    /* Cài đặt của người chơi (core/caidat.js): tắt tiếng báo lượt thì im hẳn; tắt giọng đọc thì chỉ còn tiếng chuông. */
+    var cd=window.PBGcd, baoLuot=cd?cd.get('luot'):1, coGiong=cd?cd.get('giong'):1;
+    if(!baoLuot) return;
+    if(cd&&cd.rung) cd.rung();
+    if(coGiong) loadTV();
+    setTimeout(()=>{ if(!SFX.ok()) return; if(coGiong&&playTV()) return; try{ base.call(SFX); }catch(e){}
       SFX.tone(1568,.14,{type:'sine',vol:.16}); SFX.tone(2093,.14,{type:'sine',vol:.16,at:.12}); SFX.tone(2637,.5,{type:'sine',vol:.18,at:.24}); SFX.tone(5274,.35,{type:'sine',vol:.04,at:.24}); }, delay==null?650:delay); };
   SFX.turn=function(){ this.myTurn(); }; SFX.hiss=function(){ this.myTurn(); };
   /* tiếng "+điểm" dùng chung cho mọi game (assets/sfx/score-up.mp3) */
@@ -210,7 +219,7 @@ const LIB=(()=>{
       .then(function(d){scb=d;}).catch(function(){sctried=false;}); }
   document.addEventListener('pointerdown',function(){ if(SFX.init)SFX.init(); setTimeout(loadSC,80); },{once:true});
   SFX.score=function(o){ o=o||{}; if(!SFX.ok||!SFX.ok()) return false; loadSC(); if(!scb||!SFX.ctx) return false;
-    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=scb; s.playbackRate.value=.98+Math.random()*.04; g.gain.value=o.vol!=null?o.vol:.8; s.connect(g); g.connect(SFX.master); s.start(c.currentTime); return true; };
+    var c=SFX.ctx,s=c.createBufferSource(),g=c.createGain(); s.buffer=scb; s.playbackRate.value=.98+Math.random()*.04; g.gain.value=o.vol!=null?o.vol:.8; s.connect(g); g.connect(SFX.bus?SFX.bus():SFX.master); s.start(c.currentTime); return true; };
 })();
 
 /* ===================== TIẾNG ĐẶC TRƯNG TỪNG GAME (file thật ElevenLabs) =====================
@@ -265,7 +274,7 @@ const LIB=(()=>{
     'co-ty-phu':{shuffle:['dice-roll'],coin:['coin-drop']}
   };
   /* tiếng nạp sẵn để gọi thẳng bằng SFX.sig (lúc đổ xúc xắc cá ngựa...) */
-  var PRE={'ca-ngua':['dice-cup','ngua-buoc','ngua-hi','ngua-da','ngua-chuong','ngua-thang'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge'],'dao-khai-hoang':['dice-roll','trade','dao-robber','dao-laugh','dao-build'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
+  var PRE={'van-dong-vien':['dice-roll','piece-move','swell1','toon1','toon2','toon4','toon5','drop1','coin-drop','circus-fanfare','rew1','meo-chom'],'gach-bong':['go-stone','plate-tap','gavel','piece-move','score-up','trade-fail','pebble-sow'],'den-long':['dl-domdom','dl-cu','cat-meow','gavel','go-stone','toon3','card-riffle','bird-chirp','swell1','water-drop','reveal-sting','trade-fail','deal-card'],'bon-mau':['bm-uno','bm-cam','bm-dao','bm-cong2','bm-cong4','bm-mau','bm-bat','bm-thach','bai-thang'],'ca-ngua':['dice-cup','ngua-buoc','ngua-hi','ngua-da','ngua-chuong','ngua-thang'],'bang':['gunshot'],'meo-no':['cat-meow','nope','shuffle-bridge','meo-cao','meo-chom','meo-xin','meo-chuon','meo-cau','meo-thua','meo-ngoi','bai-thang'],'dao-khai-hoang':['dice-roll','trade','trade-fail','dao-robber','dao-laugh','dao-build','dao-road','dao-army','dao-devcard'],'dem-ninja':['night-fall','gavel','dagger'],'nha-doc-tai':['night-fall','gavel','dagger'],'avalon':['night-fall','gavel','dagger']};
   var mo=M[gid]||{}, co=C[gid]||{}, pre=PRE[gid]||[];
   var files={}; var add=function(a){a.forEach(function(f){files[f]=1;});};
   Object.keys(mo).forEach(function(k){add(mo[k]);});
@@ -285,7 +294,7 @@ const LIB=(()=>{
     var have=list.filter(function(n){return buf[n];}); if(!have.length) return false;
     var n=have[Math.floor(Math.random()*have.length)], c=SFX.ctx, s=c.createBufferSource(), g=c.createGain();
     s.buffer=buf[n]; s.playbackRate.value=.97+Math.random()*.06; g.gain.value=gain||.8;
-    s.connect(g); g.connect(SFX.master); s.start(c.currentTime); return true; }
+    s.connect(g); g.connect(SFX.bus?SFX.bus():SFX.master); s.start(c.currentTime); return true; }
   /* gọi thẳng một tiếng đặc trưng theo tên file */
   SFX.sig=function(n,o){ o=o||{}; load(n); if(play([n],o.vol!=null?o.vol:.8)) return true; return false; };
   /* bọc các hàm SFX cho game này */

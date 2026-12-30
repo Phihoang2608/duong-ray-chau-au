@@ -17,6 +17,8 @@
   const fnum=x=>{ const v=Math.round(x*10)/10; return (v%1===0?String(v):v.toFixed(1)).replace('.',','); };
   const avHTML=av=>{ const p=PR(); let h=''; try{ h=p.avInner(av); }catch(e){ h=esc(av||''); } return '<span class="xh-av">'+h+'</span>'; };
 
+  const nut=r=>{ const p=PB(); return p&&p.nutHS?p.nutHS(r.uid,r.name,r.av):''; };   // chạm vào người chơi: mở hồ sơ (core/ho-so.js)
+
   let ladPrev=null, ladInit=false, tab='me', board=null, boardAt=0, busy=false, sel=-1, cdTm=null, built=false;
 
   /* ---------- thời gian tuần ---------- */
@@ -45,10 +47,10 @@
     return st; }
   function podCell(r,pos,meUid){
     if(!r) return '<div class="xh-pc p'+pos+' nil"><div class="xh-avw"><span class="xh-av">?</span></div><div class="xh-pnm">Còn trống</div><div class="xh-pes xh-es">&nbsp;</div><div class="xh-step">'+pos+'</div></div>';
-    return '<div class="xh-pc p'+pos+(r.uid===meUid?' me':'')+'"><div class="xh-avw">'+(pos===1?IC.crown:'')+avHTML(r.av)+'<i class="xh-pno">'+pos+'</i></div>'
+    return '<div class="xh-pc hs-r p'+pos+(r.uid===meUid?' me':'')+'">'+nut(r)+'<div class="xh-avw">'+(pos===1?IC.crown:'')+avHTML(r.av)+'<i class="xh-pno">'+pos+'</i></div>'
       +'<div class="xh-pnm" title="'+esc(r.name)+'">'+esc(r.name)+'</div><div class="xh-pes xh-es">'+IC.es+fnum(r.es)+'</div><div class="xh-step">'+pos+'</div></div>'; }
   function rowHTML(r,no,meUid){ const p=PR(); let T=null; try{ T=p.rtier(r.prog); }catch(e){}
-    return '<div class="xh-row'+(r.uid===meUid?' me':'')+'"><span class="no">'+no+'</span>'+avHTML(r.av)
+    return '<div class="xh-row hs-r'+(r.uid===meUid?' me':'')+'">'+nut(r)+'<span class="no">'+no+'</span>'+avHTML(r.av)
       +'<span class="nm"><span>'+esc(r.name)+(r.uid===meUid?' (bạn)':'')+'</span>'+(T?'<img src="'+esc(T.badge)+'" alt="'+esc(T.full)+'" title="'+esc(T.full)+'" loading="lazy">':'')+'</span>'
       +'<span class="xh-es">'+IC.es+fnum(r.es)+'</span></div>'; }
   function weekHTML(){
@@ -83,7 +85,7 @@
     let cond = i===0?'Bậc khởi đầu của mọi người chơi.':('Cần <strong>'+fnum(need)+' sao</strong> tích lũy.');
     cond += ' '+(i<cur?'Bạn đã vượt qua bậc này.':i===cur?'Đây là bậc hiện tại của bạn.':('Bạn còn thiếu <strong>'+fnum(Math.max(0,need-rp))+' sao</strong>.'));
     const per = i<10?('Gồm 4 hạng IV, III, II, I — mỗi hạng '+M.PER[i]+' sao.'):i===10?('Một hạng duy nhất dài '+M.TA_STARS+' sao, vượt qua là lên Thánh Đế.'):'Bậc cao nhất của 1 Ván Board Game.';
-    const lf=M.LOSSF[i], loss = lf===0?'Thua không mất sao.':lf===1?'Thua mất đủ sao.':('Thua mất '+({0.25:'1/4',0.5:'1/2',0.75:'3/4'}[lf]||fnum(lf))+' sao.');
+    const lf=M.LOSSF[i], loss = lf===0?'Thua không mất sao.':lf===1?'Bàn 2 người, mỗi lần thua mất 1 sao.':('Bàn 2 người, '+({0.25:'4 lần thua mới mất 1 sao.',0.5:'2 lần thua mới mất 1 sao.',0.75:'4 lần thua mất 3 sao.'}[lf]||''));
     return '<img src="'+ROOT+'rank/'+t.bi+'.webp" alt=""><div><b>'+esc(t.name)+' · Bậc '+t.k+'/12</b><p>'+cond+'</p><p>'+per+' '+loss+'</p></div>'; }
   let rkB=null, rkAt=0, rkBusy=false; const RK_MAX=100;   // bảng xếp hạng Rank (toàn bộ người chơi, xếp theo số sao)
   async function loadRk(){ const p=PB(), pr=PR(); if(rkBusy||!p||!p.user||!p.db||!pr||!p.prof) return; if(rkB&&Date.now()-rkAt<60000) return;
@@ -97,7 +99,7 @@
     rkB={rows, me:p.user.uid, exact:inList||fetched<RK_MAX, err}; rkAt=Date.now(); rkBusy=false; draw(); }
   function rkPos(){ if(!rkB) return null; const i=rkB.rows.findIndex(r=>r.uid===rkB.me); if(i<0) return null; return rkB.exact?('#'+(i+1)):(RK_MAX+'+'); }
   function rkRow(r,no,meUid){ const pr=PR(); let T=null; try{ T=pr.rtier(r.prog); }catch(e){}
-    return '<div class="xh-row'+(r.uid===meUid?' me':'')+(no<=3?' t'+no:'')+'"'+(r.uid===meUid?' id="xhRkMe"':'')+'><span class="no">'+no+'</span>'+avHTML(r.av)
+    return '<div class="xh-row hs-r'+(r.uid===meUid?' me':'')+(no<=3?' t'+no:'')+'"'+(r.uid===meUid?' id="xhRkMe"':'')+'>'+nut(r)+'<span class="no">'+no+'</span>'+avHTML(r.av)
       +'<span class="nm2"><b>'+esc(r.name)+(r.uid===meUid?' (bạn)':'')+'</b>'+(T?'<small><img src="'+esc(T.badge)+'" alt="" loading="lazy">'+esc(T.full)+'</small>':'')+'</span>'
       +'<span class="xh-tr">'+fnum(r.rp)+' sao</span></div>'; }
   function rkListHTML(){
@@ -109,7 +111,7 @@
       +body+(rkB.err?'<p class="xh-foot">Không tải được bảng từ máy chủ.</p>':'')+'</section>'; }
   function meHTML(){
     const p=PB(), pr=PR();
-    if(!p||!p.user) return loginHTML('Đăng nhập để xem hạng của bạn','Mỗi ván thắng giúp bạn leo qua 12 bậc Rank, từ Đồng đến Thánh Đế.');
+    if(!p||!p.user) return loginHTML('Đăng nhập để xem hạng của bạn','Mỗi ván thắng giúp bạn leo qua 12 bậc Rank, từ Đồng đến Thánh Đế.')+(window.PBG_SAO?'<section class="xh-card xh-gd">'+PBG_SAO.guide()+'</section>':'');
     if(!pr||!p.prof) return '<div class="xh-card xh-empty">Đang tải hạng của bạn…</div>';
     const g=pr.G(), T=pr.rtier(g), TI=pr.TIERS, M=pr.rkMeta, cur=T.k-1, rk=g.rk||{}, es=Math.max(0,Math.min(100,+rk.es||0));
     if(sel<0||sel>11) sel=cur;
@@ -130,10 +132,10 @@
     return '<section class="xh-card xh-road"><div class="xh-sec-h">Lộ trình 12 bậc<small>Bấm huy hiệu để xem điều kiện</small></div>'+lad+'<div class="xh-det" id="xhDet">'+tierDetail(sel)+'</div></section>'
       +'<div class="xh-cols"><div class="xh-colL">'
       +'<section class="xh-card xh-hero" style="--xh-tc:'+esc(T.col)+'"><img class="xh-hero-bd" src="'+esc(T.badge)+'" alt="Huy hiệu '+esc(T.full)+'" width="156" height="156">'
-        +'<h3 class="xh-hero-nm">'+esc(T.full)+'</h3><div class="xh-hero-sub">Bậc '+T.k+'/12 · '+fnum(T.rp)+' sao tích lũy</div>'+prog+esBar+(rkPos()?'<button type="button" class="xh-my-tier xh-jump" data-xhjump><span>Hạng <b>'+rkPos()+'</b> trên bảng Rank</span><i>Xem ›</i></button>':'')+'</section>'
+        +'<h3 class="xh-hero-nm">'+esc(T.full)+'</h3><div class="xh-hero-sub">Bậc '+T.k+'/12 · '+fnum(T.rp)+' sao tích lũy</div>'+(window.PBG_SAO?PBG_SAO.hang(T.lp,T.div):'')+prog+esBar+(rkPos()?'<button type="button" class="xh-my-tier xh-jump" data-xhjump><span>Hạng <b>'+rkPos()+'</b> trên bảng Rank</span><i>Xem ›</i></button>':'')+'</section>'
       +'<section class="xh-card xh-nums"><div class="xh-my-c"><small>Ván thắng</small><b>'+(rk.w||0)+'</b></div><div class="xh-my-c"><small>Ván thua</small><b>'+(rk.l||0)+'</b></div><div class="xh-my-c"><small>Tỉ lệ thắng</small><b>'+(((rk.w||0)+(rk.l||0))?Math.round((rk.w||0)*100/((rk.w||0)+(rk.l||0)))+'%':'—')+'</b></div></section>'
       +'</div><div class="xh-colR">'
-      +(guide?'<details class="xh-card xh-more"><summary>Cách tính sao và lên Rank</summary><div class="xh-more-b">'+guide+'</div></details>':'')
+      +(guide?'<details class="xh-card xh-more" open><summary>Cách lên Rank</summary><div class="xh-more-b">'+guide+'</div></details>':'')
       +'</div></div>'
       +rkListHTML(); }
   function loginHTML(h,sub){ return '<div class="xh-card xh-empty"><b>'+h+'</b>'+sub+'<div style="margin-top:14px"><button type="button" class="xh-btn pri" data-xhlogin>Đăng nhập</button></div></div>'; }

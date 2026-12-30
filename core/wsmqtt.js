@@ -3,6 +3,8 @@
    Worker, còn lại thì dùng thư viện mqtt như cũ. Nhờ vậy phòng chơi chạy song song máy chủ riêng + MQTT công cộng:
    một bên rớt thì bên kia vẫn chạy. */
 (function(){
+  /* bản xem thử trên githack: dữ liệu giả, kênh riêng, không nối máy chủ thật (core/xem-thu.js) */
+  if (/\.githack\.com$/.test(location.hostname) || window.__XEMTHU) { try { localStorage.removeItem('pbg-srv-ok'); localStorage.setItem('pbg-srv-fail', String(Date.now())); } catch (e) {} document.write('<script src="' + document.currentScript.src.replace(/wsmqtt\.js.*$/, 'xem-thu.js?v=1') + '"><\/script>'); }
   // Địa chỉ máy chủ riêng. Để trống = chưa bật (chỉ dùng MQTT công cộng).
   // Máy chủ riêng tự bật khi đã chạy: kiểm tra /health ngầm, lần tải trang sau mới dùng (để không bao giờ làm chậm/hỏng trang)
   const HOST = 'https://1van-server.phialeister.workers.dev';

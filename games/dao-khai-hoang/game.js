@@ -102,17 +102,28 @@ const KH = (()=>{
   function vecOK(v){ return Array.isArray(v)&&v.length===5&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=9)&&v.reduce((s,x)=>s+x,0)>0; }
   function fmtV(v){ return v.map((c,r)=>c?c+' '+KH_RES[r]:'').filter(Boolean).join(' + '); }
   function offerSeats(S,o){ return S.seats.map((_,i)=>i).filter(i=>i!==o.from&&(o.to<0||o.to===i)); }
+  /* Ai được hỏi cũng nhận lời mời như nhau, kể cả người không đủ tài nguyên: không báo cho ai biết là họ thiếu.
+     Người thiếu mà chưa trả lời thì sau vài giây (mỗi lần một khác) được tính là không muốn đổi, để ván không phải đợi. */
+  const BOT_WAIT=10000;
+  const lacks=(S,i)=>!S.offer.get.every((x,r)=>S.P[i].res[r]>=x);
+  const passAt=(o,i)=>o.at+5000+(Math.floor(o.at*31+i*7919)%6000);
   function pending(S){ const o=S.offer; return o?offerSeats(S,o).filter(i=>!o.no.includes(i)):[]; }
   function answer(S,seat,ok,t){ const o=S.offer; if(!o||seat===o.from||(o.to>=0&&o.to!==seat)||o.no.includes(seat)) return false;
     const Q=S.P[seat], P=S.P[o.from];
     if (ok){ if(!o.get.every((x,i)=>Q.res[i]>=x)||!o.give.every((x,i)=>P.res[i]>=x)) return false;
       o.give.forEach((x,i)=>{ P.res[i]-=x; Q.res[i]+=x; }); o.get.forEach((x,i)=>{ Q.res[i]-=x; P.res[i]+=x; });
       S.log.unshift(S.seats[o.from].name+' đổi với '+S.seats[seat].name+': '+fmtV(o.give)+' ⇄ '+fmtV(o.get)+'.'); S.offer=null; S.turnAt=t; ev(S,{k:'trade',seat:o.from}); return true; }
-    o.no.push(seat); if(!pending(S).length){ S.log.unshift('Không ai đồng ý đổi với '+S.seats[o.from].name+'.'); ev(S,{k:'nodeal',seat:o.from}); S.offer=null; S.turnAt=t; } return true; }
+    o.no.push(seat); if(!pending(S).length){ S.log.unshift((o.to>=0?S.seats[o.to].name+' không':'Không ai')+' muốn trao đổi với '+S.seats[o.from].name+'.'); ev(S,{k:'nodeal',seat:o.from,to:o.to}); S.offer=null; S.turnAt=t; } return true; }
   function apply0(S,seat,a,t){
     if (!a||S.phase==='over') return false;
     /* chỉ nhận số nguyên cho ô, đỉnh, cạnh, tài nguyên (chặn nước đi gian lận từ máy khác) */
     for (const k of ['h','v','e','give','get','r','r1','r2']) if (!(a.t==='offer'&&(k==='give'||k==='get')) && a[k]!=null && !Number.isInteger(a[k])) return false;
+    // Phản hồi gửi lại sau mất mạng chỉ thuộc lời mời ban đầu.
+    // Bot tại bàn và máy phiên bản trước chưa gắn thông tin này.
+    if ((a.t==='answer'||a.t==='cancel') && a.offerAt!==undefined){
+      const o=S.offer;
+      if(!o||o.at!==a.offerAt||o.from!==a.offerFrom||S.t0!==a.gameAt) return false;
+    }
     if (a.t==='answer') return answer(S,seat,!!a.ok,t);
     if (a.t==='discard') return discardAct(S,seat,a,t);
     if (S.step==='discard') return false;
@@ -121,8 +132,6 @@ const KH = (()=>{
     if (a.t==='offer'){ if(S.phase!=='play'||S.step!=='main') return false; const g=a.give, w=a.get; if(!vecOK(g)||!vecOK(w)) return false;
       for(let i=0;i<5;i++){ if((g[i]&&w[i])||P.res[i]<g[i]) return false; }
       const to=Number.isInteger(a.to)&&a.to>=0&&a.to<S.seats.length&&a.to!==seat?a.to:-1; const o={from:seat,give:g,get:w,to,no:[],at:t};
-      o.no=offerSeats(S,o).filter(i=>!w.every((x,r)=>S.P[i].res[r]>=x)); const txt=name+' muốn đổi: đưa '+fmtV(g)+', lấy '+fmtV(w)+(to>=0?' (với '+S.seats[to].name+')':'')+'.';
-      if(!pending({...S,offer:o}).length){ S.log.unshift(txt,'Chưa ai đủ lá để đổi lại với '+name+'.'); ev(S,{k:'offer',seat}); return true; }
       S.offer=o; S.turnAt=t; S.log.unshift(name+' muốn đổi: đưa '+fmtV(g)+', lấy '+fmtV(w)+(to>=0?' (với '+S.seats[to].name+')':'')+'.'); ev(S,{k:'offer',seat}); return true; }
     if (S.phase==='setup'){
       if (S.step==='town' && a.t==='town'){ if(!(a.v>=0&&a.v<V.length)||!townOK(S,seat,a.v)) return false; S.vo[a.v]={p:seat,city:false}; P.towns--; S.setupV=a.v; S.step='road';
@@ -135,12 +144,12 @@ const KH = (()=>{
     // ----- trong ván -----
     if (S.step==='robber'){ if(a.t!=='robber'||!(a.h>=0&&a.h<19)||a.h===S.robber) return false; S.robber=a.h;
       const vs=victims(S,a.h,seat); let msg=name+' dời kẻ cướp'; if(vs.length){ const vic=a.v!=null&&vs.includes(a.v)?a.v:vs[Math.floor(Math.random()*vs.length)]; const r=stealFrom(S,seat,vic); msg+=' và lấy 1 lá của '+S.seats[vic].name; ev(S,{k:'steal',seat,vic,r}); } else ev(S,{k:'robber',seat});
-      S.log.unshift(msg+'.'); S.step=S.rolled?'main':'roll'; S.turnAt=t; return true; }
+      S.log.unshift(msg+'.'); delete S.kn; S.step=S.rolled?'main':'roll'; S.turnAt=t; return true; }
     if (a.t==='roll'){ if(S.step!=='roll') return false; if(!Array.isArray(S.dk)||S.dk.length<7) S.dk=shuffle([...Array(36).keys()]); const x=S.dk.pop(), d=[1+Math.floor(x/6),1+x%6], s=d[0]+d[1]; if(!Array.isArray(S.dh)) S.dh=Array(13).fill(0); S.dh[s]++; if(!Array.isArray(S.dr)) S.dr=[]; if(S.dr.length<400) S.dr.push(s); S.dice=d; S.rolled=true;
       if (s===7){ const dd=startDiscard(S,t), ks=Object.keys(dd).map(Number); if(ks.length){ S.disc=dd; S.step='discard'; S.log.unshift(name+' đổ ra 7 — '+ks.map(i=>S.seats[i].name+' (bỏ '+dd[i]+')').join(', ')+' có hơn 7 lá phải bỏ một nửa.'); } else { S.step='robber'; S.log.unshift(name+' đổ ra 7 — dời kẻ cướp!'); } ev(S,{k:'roll',seat,d,disc:ks.length?dd:null}); }
       else { const got=produce(S,s); S.step='main'; const g=got.map((x,i)=>tot(x)?S.seats[i].name+' +'+x.map((c,r)=>c?c+' '+KH_RES[r]:'').filter(Boolean).join(', '):'').filter(Boolean); S.log.unshift(name+' đổ '+s+'. '+(g.length?g.join(' · '):'Không ai nhận được gì.')); ev(S,{k:'roll',seat,d,got}); }
       S.turnAt=t; return true; }
-    if (a.t==='knight'){ if(S.devPlayed||(S.step!=='roll'&&S.step!=='main')) return false; const i=P.dev.indexOf('knight'); if(i<0) return false; P.dev.splice(i,1); P.knights++; S.devPlayed=true; S.step='robber'; updateAwards(S); S.log.unshift(name+' dùng Hiệp sĩ.'); ev(S,{k:'dev',seat,d:'knight'}); if(checkWin(S,t)) return true; S.turnAt=t; return true; }
+    if (a.t==='knight'){ if(S.devPlayed||(S.step!=='roll'&&S.step!=='main')) return false; const i=P.dev.indexOf('knight'); if(i<0) return false; P.dev.splice(i,1); P.knights++; S.devPlayed=true; S.step='robber'; S.kn=1; /* dời kẻ cướp vì thẻ Hiệp sĩ, không phải vì ra 7 */ updateAwards(S); S.log.unshift(name+' dùng Hiệp sĩ.'); ev(S,{k:'dev',seat,d:'knight'}); if(checkWin(S,t)) return true; S.turnAt=t; return true; }
     if (S.step!=='main') return false;
     if (a.t==='road'){ if(!(a.e>=0&&a.e<E.length)||!roadOK(S,seat,a.e)||P.roads<=0) return false; if(S.free>0) S.free--; else { if(!canPay(P,KH_COST.road)) return false; pay(P,KH_COST.road); }
       S.eo[a.e]=seat; P.roads--; updateAwards(S); ev(S,{k:'road',seat,e:a.e}); checkWin(S,t); return true; }
@@ -179,7 +188,9 @@ const KH = (()=>{
     if (ok&&S.phase==='play'&&S.step==='main'&&!S.offer) checkWin(S,t);
     if (ok&&a&&a.t!=='undo'){ if(keep&&S.phase!=='over'){ UND={seat,snap:keep}; S.undo=seat; } else { UND=null; S.undo=-1; } }
     return ok; }
-  function tick(S,t){ if(S&&S.offer&&t-S.offer.at>30000){ S.log.unshift('Yêu cầu đổi của '+S.seats[S.offer.from].name+' đã hết hạn.'); S.offer=null; S.turnAt=t; return true; } return false; }
+  function tick(S,t){ const o=S&&S.offer; if(!o) return false;
+    if(t-o.at>30000){ S.log.unshift('Yêu cầu đổi của '+S.seats[o.from].name+' đã hết hạn.'); S.offer=null; S.turnAt=t; return true; }
+    const i=pending(S).find(i=>!S.seats[i].bot&&lacks(S,i)&&t>=passAt(o,i)); return i==null?false:answer(S,i,false,t); }
   function whoActs(S){ if(S.phase==='over') return []; if(S.step==='discard'&&S.disc){ const w=Object.keys(S.disc).map(Number); if(w.length) return w; } if(S.offer){ const p=pending(S); if(p.length) return p; } return [S.turn]; }
   // ---------- bot ----------
   function vScore(S,v,p){ let s=0; const seen=new Set(); V[v].hex.forEach(hi=>{ const h=S.hex[hi]; if(h.res<5){ s+=PIPS[h.num]*(h.res===4||h.res===3?1.15:1)*(hi===S.robber?.3:1); seen.add(h.res); } }); s+=seen.size*0.8;
@@ -198,7 +209,10 @@ const KH = (()=>{
   function botCore(S,seat,t){
     if (S.step==='discard'&&S.disc&&S.disc[seat]!=null){ if(t-S.turnAt<900) return null; return {t:'discard',res:autoLost(S.P[seat],S.disc[seat])}; }
     if (t-S.turnAt<650) return null; const P=S.P[seat];
-    if (S.offer&&S.offer.from!==seat){ const o=S.offer; if(!pending(S).includes(seat)) return null; const hasT=S.vo.some(x=>x&&x.p===seat&&!x.city), keep=(P.cities>0&&hasT)?KH_COST.city:KH_COST.town;
+    if (S.kn&&S.step==='robber'&&t-S.turnAt<1900) return null; /* để mọi người thấy lá Hiệp sĩ trước khi kẻ cướp dời đi */
+    if (S.offer&&S.offer.from!==seat){ const o=S.offer, w=pending(S); if(!w.includes(seat)) return null;
+      /* máy nhường người thật trả lời trước, không giành mất lời mời khi bảng vừa hiện */
+      if(S.seats[seat].bot&&t-o.at<BOT_WAIT&&w.some(i=>!S.seats[i].bot)) return null; const hasT=S.vo.some(x=>x&&x.p===seat&&!x.city), keep=(P.cities>0&&hasT)?KH_COST.city:KH_COST.town;
       const gain=o.give.reduce((s,x)=>s+x,0), lose=o.get.reduce((s,x)=>s+x,0); let ok=o.get.every((x,i)=>P.res[i]>=x)&&gain>=lose&&o.get.every((x,i)=>!x||P.res[i]-x>=keep[i])&&vp(S,o.from,true)<goalOf(S)-2&&Math.random()<.85;
       return {t:'answer',ok}; }
     if (S.phase==='setup'){

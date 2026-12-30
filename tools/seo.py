@@ -50,10 +50,10 @@ G = {
    "Chơi Poker Texas Hold'em online miễn phí: 2 lá tẩy, 5 lá chung, 4 vòng tố. Tạo phòng chơi với bạn bè, chơi giải trí, không dùng tiền thật.", '2–8', 'Game bài', 'assets/cover.jpg', 'Poker'),
  'side-effects': ('Phòng Khám Tâm Trí', 'Phòng Khám Tâm Trí – game bài tâm lý online tiếng Việt',
    'Chơi Phòng Khám Tâm Trí online tiếng Việt: chữa hết bệnh của mình, tặng tác dụng phụ và cơn kích phát cho đối thủ. Game bài tâm lý cho 2–6 người.', '2–6', 'Game bài', 'assets/cover.jpg', 'Side Effects'),
- 'bon-mau': ('Bốn Màu', 'Bốn Màu online – game bài 4 màu tiếng Việt',
-   'Chơi Bốn Màu online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Còn 1 trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Bốn Màu'),
- 'meo-no': ('Bom Lông Xù', 'Chơi Bom Lông Xù online miễn phí – game bài né bom tiếng Việt',
-   'Chơi Bom Lông Xù online miễn phí: rút bài né Bom Lông Xù, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
+ 'bon-mau': ('Uno', 'Uno online – game bài 4 màu tiếng Việt',
+   'Chơi Uno online miễn phí 2–8 người: đánh bài cùng màu hoặc cùng số, Cấm lượt, Đảo chiều, +2, +4 Đổi màu, hô Uno trước lá cuối. Chơi với bạn bè hoặc máy.', '2–8', 'Game bài', 'assets/cover.jpg', 'Uno'),
+ 'meo-no': ('Mèo Nổ', 'Chơi Mèo Nổ online miễn phí – game bài né bom tiếng Việt',
+   'Chơi Mèo Nổ online miễn phí: rút bài né Mèo Nổ, Gỡ Bom cứu mạng, Tấn Công đẩy lượt. Chơi cùng bạn bè trên điện thoại.', '2–5', 'Game bài', 'assets/cover.jpg', 'Exploding Kittens'),
  'the-gang': ('Băng Cướp', 'Băng Cướp – game poker hợp tác online',
    'Chơi Băng Cướp online: cả nhóm cùng xếp chip theo sức mạnh bài poker qua 4 vòng, mở két 3/4 lần để thắng. Game hợp tác 2–6 người.', '2–6', 'Game bài hợp tác', 'assets/cover.jpg', 'The Gang'),
  'avalon': ('Hiệp Sĩ Bàn Tròn', 'Hiệp Sĩ Bàn Tròn online tiếng Việt – chơi với bạn bè',
@@ -66,6 +66,12 @@ G = {
    'Chơi Ma Sói online miễn phí tiếng Việt: đêm Sói cắn người, ngày cả làng bỏ phiếu treo cổ. Có Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn, quản trò tự động, 5–12 người.', '5–12', 'Game suy luận', 'assets/cover.jpg', 'Werewolf'),
  'ganh-xiec': ('Gánh Xiếc', 'Gánh Xiếc – game bài xếp bộ online',
    'Chơi Gánh Xiếc online miễn phí: đánh bộ bài hoặc nhặt lá trên bàn, giữ nguyên thứ tự tay bài, ít bài dư nhất thắng. Chơi cùng bạn bè hoặc máy.', '3–5', 'Game bài', 'assets/cover.jpg', 'Scout'),
+ 'van-dong-vien': ('Vận Động Viên Phép Thuật', 'Vận Động Viên Phép Thuật – board game đua xúc xắc online',
+   'Chơi Vận Động Viên Phép Thuật online miễn phí tiếng Việt: chọn đội trong 36 nhân vật quái chiêu, đổ xúc xắc đua 4 chặng. 2–6 người, thêm máy nếu thiếu.', '2–6', 'Board game đua', 'assets/cover.jpg', 'Đua xúc xắc'),
+ 'gach-bong': ('Nghệ Nhân Gạch Bông', 'Nghệ Nhân Gạch Bông – board game xếp gạch online',
+   'Chơi Nghệ Nhân Gạch Bông online miễn phí tiếng Việt: chọn gạch từ khay, xếp đầy hàng, lát nền nhà 5×5 lấy điểm. 2–4 người, thêm máy nếu thiếu.', '2–4', 'Board game xếp gạch', 'assets/cover.jpg', 'Nghệ Nhân Gạch Bông'),
+ 'den-long': ('Đêm Hội Đèn Lồng', 'Đêm Hội Đèn Lồng – game bài suy luận online',
+   'Chơi Đêm Hội Đèn Lồng online miễn phí tiếng Việt: giữ kín một lá, đoán lá người khác, giữ đèn sáng tới cuối vòng. 2–6 người, thêm máy nếu thiếu.', '2–6', 'Game bài suy luận', 'assets/cover.jpg', 'Đêm hội đèn lồng'),
  'lat-7': ('Liều Hay Dừng', 'Liều Hay Dừng – game bài đẩy vận may online',
    'Chơi Liều Hay Dừng online miễn phí: rút thêm hay dừng lại, gom số khác nhau, trùng số là bùng, Đủ Bảy thưởng 15 điểm. 3–8 người, thêm máy nếu thiếu.', '3–8', 'Game bài', 'assets/cover.jpg', 'Flip 7'),
  'rung-tranh-ba': ('Rừng Tranh Bá', 'Rừng Tranh Bá – board game chiến tranh bất đối xứng online',
@@ -99,12 +105,12 @@ G = {
 }
 NOINDEX = ['games/da-quy/xem.html', 'games/dao-khai-hoang/the-mau.html']
 HUB_TITLE = f'{BRAND} – Chơi board game online miễn phí với bạn bè | 1vanbgvn.com'
-HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Bom Lông Xù, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 40+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
+HUB_DESC = 'Chơi board game online miễn phí bằng tiếng Việt trên điện thoại và máy tính: Mèo Nổ, Tiến Lên, Phỏm, Poker, Cờ Tướng, Cờ Vua, Cá Ngựa, Ô Ăn Quan, Bầu Cua và 40+ game khác. Tạo phòng chơi cùng bạn bè, không cần cài đặt.'
 FAQ = [
  ('Chơi board game online ở 1 Ván Board Game có mất phí không?', 'Hoàn toàn miễn phí. Bạn mở web trên điện thoại hoặc máy tính là chơi được ngay, không cần cài đặt và không dùng tiền thật.'),
  ('Làm sao để chơi cùng bạn bè?', 'Chọn game, bấm Tạo phòng rồi gửi mã phòng hoặc đường link cho bạn bè. Bạn bè mở link là vào cùng bàn chơi.'),
  ('Không đủ người thì chơi được không?', 'Được. Mỗi game đều có máy chơi cùng với 3 mức dễ, vừa, khó, nên bạn có thể chơi một mình bất cứ lúc nào.'),
- ('Web có những board game nào?', 'Có Bom Lông Xù, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Phòng Khám Tâm Trí, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Vịnh Gom Sò cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
+ ('Web có những board game nào?', 'Có Mèo Nổ, Đường Ray Châu Âu, Đường Ray Bắc Mỹ, Thương Nhân Đá Quý, Đảo Khai Hoang, Miền Viễn Tây, Phòng Khám Tâm Trí, Tiệc Sushi Chuyền Tay, Thung Lũng Hòa Sắc, Băng Cướp, Gánh Xiếc, Vịnh Gom Sò cùng các game bài Tiến Lên, Phỏm, Poker, Xì Dách, Ba Cây, Bầu Cua.'),
  ('Có cài thành app trên điện thoại được không?', 'Được. Bấm nút Tải app trên web để thêm 1 Ván Board Game ra màn hình chính, mở toàn màn hình như một ứng dụng.'),
 ]
 A = html.escape

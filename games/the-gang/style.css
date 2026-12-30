@@ -221,3 +221,8 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
   .ctxt{font-size:13px;line-height:1.25}
   .tgrack{padding:6px}
 }
+/* điện thoại nhỏ (360x640): hàng chip và két gọn trên một dòng, dành chỗ đó cho bàn, để bài và chip của ghế trên không đè lên bài chung */
+@media (max-width:760px) and (orientation:portrait) and (max-height:760px){
+  .tghead{flex-wrap:nowrap;gap:6px}.steps{flex-wrap:nowrap;gap:3px;min-width:0}.step b{font-size:10.5px}
+  body.ov-cp .tg-ov.ov-tbl{min-height:108vw}
+}

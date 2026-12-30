@@ -116,7 +116,8 @@ const SE={
     if(S.phase==='discard'){ const idx=h.map((c,i)=>[SE.cardValue(S,seat,c),i]).sort((a,b)=>a[0]-b[0])[0][1]; return {t:'discard',i:idx}; }
     if(S.noPlayNow||S.plays>=2) return {t:'end'};
     const my=S.psy[seat], cands=[];
-    const leaders=S.seats.map((_,o)=>o).filter(o=>o!==seat).sort((a,b)=>SE.untreated(S,a)-SE.untreated(S,b));
+    /* nhắm người sắp thắng nhất; bằng nhau thì chọn ngẫu nhiên, không dồn vào người ngồi ghế đầu */
+    const leaders=SE.shuffle(S.seats.map((_,o)=>o).filter(o=>o!==seat)).sort((a,b)=>SE.untreated(S,a)-SE.untreated(S,b));
     h.forEach((c,i)=>{ const k=SE.kind(c), key=SE.key(c);
       if(k==='r'){ const pi=my.findIndex(p=>p.d===key&&!p.tr); if(pi>=0) cands.push({s:100,a:{t:'drug',i}}); }
       else if(k==='t'){ let best=-1,bs=0; my.forEach((p,pi)=>{ if(p.tr||p.d==='tremors') return; const hasDrug=h.some(x=>x==='r:'+p.d); const sc=p.d==='anorexia'?96:hasDrug?40:82; if(sc>bs){ bs=sc; best=pi; } }); if(best>=0) cands.push({s:bs,a:{t:'therapy',i,slot:best}}); }
@@ -125,8 +126,20 @@ const SE={
         if(best>=0){ cands.push({s:58+bs+(6-SE.untreated(S,o))*2,a:{t:'epi',i,to:o,slot:best}}); break; } } }
     });
     if(!cands.length) return {t:'end'};
+    if(lvl==='easy'){ /* Dễ: hay bỏ phí lượt, đánh theo cảm hứng */ if(Math.random()<.3) return {t:'end'}; return cands[Math.floor(Math.random()*cands.length)].a; }
+    if(lvl==='hard'){ const a=SE.nghi(S,seat,t); if(a) return a; }
     cands.forEach(c=>c.s+=Math.random()*noise); cands.sort((a,b)=>b.s-a.s); return cands[0].a;
   },
+  /* mọi nước hợp lệ trong lượt chính (kể cả dừng sớm để giữ bài) */
+  moves(S,seat){ const out=[{t:'end'}], seen=new Set(); S.hand[seat].forEach((c,i)=>{ if(seen.has(c)) return; seen.add(c); const k=SE.kind(c), key=SE.key(c);
+      if(k==='r'){ if(S.psy[seat].some(p=>p.d===key&&!p.tr)) out.push({t:'drug',i}); }
+      else if(k==='t') S.psy[seat].forEach((p,slot)=>{ if(!p.tr&&p.d!=='tremors') out.push({t:'therapy',i,slot}); });
+      else if(k==='d') S.seats.forEach((_,to)=>{ if(SE.canGive(S,seat,to,key)) out.push({t:'give',i,to}); });
+      else if(k==='e') S.psy.forEach((ps,to)=>{ if(to!==seat) ps.forEach((p,slot)=>{ if(!p.tr) out.push({t:'epi',i,to,slot}); }); }); });
+    return out; },
+  nghi(S,seat,t){ if(typeof Nghi==='undefined') return null; const n=S.n;
+    return Nghi.chon({L:SE,S,seat,t,cands:SE.moves(S,seat),lan:60,ms:80,toiDa:90,giau:(C,s)=>Nghi.xaoTay(C.hand,s,C.deck),xong:C=>C.phase==='over',
+      diem:C=>{ if(C.phase==='over') return C.winner===seat?1:0; const u=C.seats.map((_,i)=>1/(1+SE.untreated(C,i))); return u[seat]/u.reduce((a,b)=>a+b,0); }}); },
   timeoutAction(S,seat,t){ return SE.botAction(S,seat,t); }
 };
 if (typeof module!=='undefined') module.exports=SE;

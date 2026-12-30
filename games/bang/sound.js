@@ -12,15 +12,17 @@ const BGS=(()=>{
     // tiếng vọng hẻm núi
     ECHO=C.createDelay(1.5); ECHO.delayTime.value=.32; const fb=C.createGain(); fb.gain.value=.34; const ef=C.createBiquadFilter(); ef.type='lowpass'; ef.frequency.value=1600;
     ECHO.connect(ef); ef.connect(fb); fb.connect(ECHO); const eg=C.createGain(); eg.gain.value=.5; ef.connect(eg); eg.connect(OUT);
+    noiseBuf();
     MUS=C.createGain(); MUS.gain.value=0; MUS.connect(SFX.master); const mr=C.createGain(); mr.gain.value=.25; MUS.connect(mr); mr.connect(REV);
     return true; }
   const T=(at)=>C.currentTime+(at||0);
-  function noiseBuf(dur){ const n=Math.max(1,Math.floor(C.sampleRate*dur)), b=C.createBuffer(1,n,C.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; return b; }
+/* tiếng ồn trắng: tạo sẵn MỘT đoạn 2 giây rồi cắt ra dùng. Trước đây mỗi phát súng lại tạo hàng trăm nghìn số ngẫu nhiên ngay lúc đạn bay */
+  let NOISE=null; function noiseBuf(){ if(NOISE&&NOISE.sampleRate===C.sampleRate) return NOISE; const n=Math.floor(C.sampleRate*2), b=C.createBuffer(1,n,C.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; return NOISE=b; }
   function env(g,t,a,peak,dec,hold){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); if(hold) g.gain.setValueAtTime(peak,t+a+hold); g.gain.exponentialRampToValueAtTime(0.0001,t+a+(hold||0)+dec); }
   function route(node,{rev=.0,echo=.0,dry=1}={}){ const d=C.createGain(); d.gain.value=dry; node.connect(d); d.connect(OUT);
     if(rev){ const r=C.createGain(); r.gain.value=rev; node.connect(r); r.connect(REV); } if(echo){ const e=C.createGain(); e.gain.value=echo; node.connect(e); e.connect(ECHO); } }
-  function nz(dur,{at=0,type='lowpass',f=1000,f2=null,q=.7,vol=.5,a=.002,rev=0,echo=0}={}){ const t=T(at), s=C.createBufferSource(); s.buffer=noiseBuf(dur); const fl=C.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+dur); fl.Q.value=q;
-    const g=C.createGain(); env(g,t,a,vol,dur); s.connect(fl); fl.connect(g); route(g,{rev,echo}); s.start(t); s.stop(t+dur+.05); }
+  function nz(dur,{at=0,type='lowpass',f=1000,f2=null,q=.7,vol=.5,a=.002,rev=0,echo=0}={}){ const t=T(at), s=C.createBufferSource(); s.buffer=noiseBuf(); const fl=C.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+dur); fl.Q.value=q;
+    const g=C.createGain(); env(g,t,a,vol,dur); s.connect(fl); fl.connect(g); route(g,{rev,echo}); s.start(t,Math.random()*Math.max(0,1.9-dur)); s.stop(t+dur+.05); }
   function osc(f,dur,{at=0,type='sine',f2=null,vol=.3,a=.004,rev=0,echo=0,vib=0,vr=6}={}){ const t=T(at), o=C.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     if(vib){ const l=C.createOscillator(), lg=C.createGain(); l.frequency.value=vr; lg.gain.value=vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t+dur+.05); }
     const g=C.createGain(); env(g,t,a,vol,dur); o.connect(g); route(g,{rev,echo}); o.start(t); o.stop(t+dur+.05); return o; }
@@ -82,7 +84,7 @@ const BGS=(()=>{
   function pluck(f,t,vol){ const s=C.createBufferSource(); s.buffer=pluckBuf(f); const g=C.createGain(); g.gain.value=vol; const lp=C.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3200; s.connect(lp); lp.connect(g); g.connect(MUS); s.start(t); s.stop(t+1.6); }
   function mnote(f,t,dur,vol,type,vib){ const o=C.createOscillator(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(vib){ const l=C.createOscillator(), lg=C.createGain(); l.frequency.value=5.2; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.012,t+dur*.6); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t+dur+.1); }
     const g=C.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.05); g.gain.setValueAtTime(vol,t+dur*.7); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(MUS); o.start(t); o.stop(t+dur+.05); }
-  function mperc(t,kind){ const s=C.createBufferSource(); s.buffer=noiseBuf(.08); const f=C.createBiquadFilter(); f.type=kind==='k'?'lowpass':'highpass'; f.frequency.value=kind==='k'?180:6000; const g=C.createGain(); g.gain.setValueAtTime(kind==='k'?.5:.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+(kind==='k'?.12:.05)); s.connect(f); f.connect(g); g.connect(MUS); s.start(t); s.stop(t+.15);
+  function mperc(t,kind){ const s=C.createBufferSource(); s.buffer=noiseBuf(); const f=C.createBiquadFilter(); f.type=kind==='k'?'lowpass':'highpass'; f.frequency.value=kind==='k'?180:6000; const g=C.createGain(); g.gain.setValueAtTime(kind==='k'?.5:.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+(kind==='k'?.12:.05)); s.connect(f); f.connect(g); g.connect(MUS); s.start(t,Math.random()*1.7); s.stop(t+.15);
     if(kind==='k'){ const o=C.createOscillator(); o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(45,t+.14); const og=C.createGain(); og.gain.setValueAtTime(.35,t); og.gain.exponentialRampToValueAtTime(0.0001,t+.16); o.connect(og); og.connect(MUS); o.start(t); o.stop(t+.2); } }
   // Am | Am | G | G | F | F | E | E  — nhịp 6/8 "phi ngựa"
   const HZ=n=>440*Math.pow(2,(n-69)/12);

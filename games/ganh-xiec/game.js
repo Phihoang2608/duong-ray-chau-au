@@ -65,6 +65,7 @@ const GX=(()=>{
     const canScout=T.length&&S.table.owner!==seat;
     const scoutPlan=()=>{ let best=null,bv=-1e9; ['L','R'].forEach(end=>{ if(T.length===1&&end==='R') return; const c=end==='L'?T[0]:T[T.length-1];
         [false,true].forEach(fl=>{ for(let p=0;p<=H.length;p++){ const nc={v:c.v,u:fl?1-c.u:c.u}, h2=H.slice(); h2.splice(p,0,nc); const v=adj(h2)+Math.random()*(easy?4:.3); if(v>bv){ bv=v; best={t:'scout',end,pos:p,flip:fl}; } } }); }); return best; };
+    if(lvl==='hard'){ const a=nghi(S,seat,t,sh,canScout); if(a) return a; }
     if(!sh.length) return canScout?scoutPlan():null;
     if(easy&&canScout&&Math.random()<.35) return scoutPlan();
     let best=null,bv=-1e9; sh.forEach(o=>{ let v=o.k.len*2.6-o.k.val*0.35+(o.k.type?0.6:0)+Math.random()*(easy?3:0.4);
@@ -75,6 +76,17 @@ const GX=(()=>{
     // nếu đánh quá nặng mà nhặt được lá hợp thì nhặt
     if(canScout&&!easy&&T.length&&best.k.len===1&&best.k.val>=8&&H.length>6){ const sp=scoutPlan(); if(sp) return sp; }
     return {t:'show',from:best.from,to:best.to}; }
+  /* Khó: thử cả nước đánh lẫn nước nhặt, chơi ngầm tới hết vòng, lấy chênh lệch điểm so với cả bàn */
+  function nghi(S,seat,t,sh,canScout){ if(typeof Nghi==='undefined') return null; const H=S.hands[seat], T=S.table.cards, ad=h=>adj(h);
+    const c1=sh.map(o=>{ const l=H.slice(0,o.from).concat(H.slice(o.to+1)); return {a:{t:'show',from:o.from,to:o.to},v:ad(l)+o.k.len*1.5}; }).sort((x,y)=>y.v-x.v).slice(0,8), c2=[];
+    if(canScout) ['L','R'].forEach(end=>{ if(T.length===1&&end==='R') return; const c=end==='L'?T[0]:T[T.length-1]; [false,true].forEach(flip=>{ for(let pos=0;pos<=H.length;pos++){ const h2=H.slice(); h2.splice(pos,0,{v:c.v,u:flip?1-c.u:c.u}); c2.push({a:{t:'scout',end,pos,flip},v:ad(h2)}); } }); });
+    c2.sort((x,y)=>y.v-x.v); const sas=S.step==='act'&&!S.sas[seat]?c2.slice(0,2).map(x=>({a:Object.assign({sas:true},x.a)})):[];
+    const r0=S.round, sc0=S.scores.slice();
+    return Nghi.chon({L:api,S,seat,t,cands:c1.concat(c2.slice(0,4),sas).map(x=>x.a),lan:50,ms:90,toiDa:90,
+      giau:(C,s)=>{ Nghi.xaoTay(C.hands,s,[]); C.hands.forEach((h,i)=>{ if(i!==s) h.forEach(c=>{ c.u=Math.random()<.5?0:1; }); }); },
+      xong:C=>C.phase==='over'||C.round!==r0,
+      diem:C=>{ const d=C.scores.map((x,i)=>x-sc0[i]); return d[seat]-d.reduce((p,q)=>p+q,0)/C.N; }}); }
   function timeoutAction(S,seat,t){ const b=botAction(S,seat,t); if(b) return b; if(S.step==='flip') return {t:'keep'}; const sh=shows(S.hands[seat],S.table.cards.length?S.table.cards:null); return sh.length?{t:'show',from:sh[0].from,to:sh[0].to}:{t:'show',from:0,to:0}; }
-  return {val,kind,kindOf,beats,shows,newGame,apply,whoActs,tick,botAction,timeoutAction};
+  const api={val,kind,kindOf,beats,shows,newGame,apply,whoActs,tick,botAction,timeoutAction};
+  return api;
 })();

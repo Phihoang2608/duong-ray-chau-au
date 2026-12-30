@@ -1,0 +1,4 @@
+node_modules/
+tests-game/test-results/
+tests-game/report/
+tests-game/.out/
