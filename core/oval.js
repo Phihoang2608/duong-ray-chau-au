@@ -221,6 +221,9 @@ const Oval = (()=>{
       return {x:88, y:sy(k-L-T,D[2])}; }
     const a=Math.PI/2 + rel*2*Math.PI/Math.max(1,n);
     const rx=narrow?40:41, ry=narrow?46:46;
+    /* người XEM không có ghế riêng: ghế dưới cùng là một người chơi có cả hàng bài úp phía trên, cao hơn ghế "bạn",
+       đặt ở 96% thì thò ra dưới mép bàn, đè lên dòng nhật ký. Kéo ghế đó lên một chút cho nằm gọn trong bàn */
+    if(rel===0 && typeof document!=='undefined' && document.body && document.body.classList.contains('xem')) return {x:50, y:narrow?85:88};
     return {x:50+rx*Math.cos(a), y:50+ry*Math.sin(a)};
   }
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
