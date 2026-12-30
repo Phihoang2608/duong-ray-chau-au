@@ -1,0 +1,36 @@
+[
+ {
+  "g": "bien-muoi",
+  "catXem": [
+   ".bmbody cắt pile deck  65px"
+  ],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   15,
+   "Bạn bè | ✨ Mức hiệu ứng | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   16,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | ✨ Mức hiệu ứng | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp"
+  ],
+  "loi": []
+ },
+ {
+  "g": "tiec-sushi",
+  "catXem": [],
+  "catChoi": [],
+  "menuXem": [
+   "#tb-menubtn",
+   15,
+   "Bạn bè | 🌙 🌙 Hiệu ứng: Nhẹ | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp | Rời phòng"
+  ],
+  "menuChoi": [
+   "#tb-menubtn",
+   16,
+   "Bạn bè | Mời bạn bè | Cho xem: 1 người đang xem | 🌙 🌙 Hiệu ứng: Nhẹ | 📲 Tải app | 🐞 Báo lỗi | 👤 Tài khoản | 📜 Lịch sử ván | ＋ Phóng to | － Thu nhỏ | Cài đặt | Tin cổ vũ: bật | Toàn màn hình | Pet | Luật chơi | Hỏi đáp"
+  ],
+  "loi": []
+ }
+]
