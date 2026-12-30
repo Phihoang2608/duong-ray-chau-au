@@ -45,7 +45,7 @@ const AVUI=(()=>{
     const key=S.gid+':'+S.stage+':'+S.q+':'+S.rej+':'+S.hist.length; if(key!==lastKey){ if(lastKey!==''){ if(S.stage==='vres') DD.sfx.ding(); if(S.stage==='qres') DD.sfx[S.res[S.q]?'ding':'low'](); if(S.stage==='over') DD.sfx.win(); } lastKey=key; sel=[]; }
     const [ttl,sub,tmr]=head(S,ME), meRole=ME>=0?S.role[ME]:null; const k=ME>=0?AV.know(S,ME):{};
     const acts=ME>=0?AV.whoActs(S):[]; DD.setTimer(false,0);
-    let h=DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.img(A.file(meRole,ME),'avi')+'<span>'+AV.RN[meRole]+'</span></button>':'');
+    let h='<div class="av-sc">'+DD.hd(esc,ttl,sub,tmr,meRole?'<button class="dd-chip" data-role="1" style="--c1:'+A.C[meRole][0]+';--c2:'+A.C[meRole][1]+'">'+A.img(A.file(meRole,ME),'avi')+'<span>'+AV.RN[meRole]+'</span></button>':'');
     h+=track(S); h+=DD.note(esc,S.lg[0]||'',S.lg[1]&&!over?S.lg[1]:'');
     h+=panel(S,ME,esc);
     const kt=knowTxt(S,ME,esc); if(kt&&!over) h+=DD.pn(kt,'info');
@@ -68,11 +68,11 @@ const AVUI=(()=>{
       return '<div class="av-st '+cl.join(' ')+(can?' can':'')+(sel.includes(i)?' sel':'')+(i===S.leader&&S.phase==='play'?' lead':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" '+(can?'data-p="'+i+'"':'')+'><div class="av-ch"></div>'+DD.av(S,i,esc)+(bd?'<s>'+bd+'</s>':'')+'<b>'+esc(p.name)+(i===ME?' (bạn)':'')+'</b>'+(tg.length?'<i>'+tg.join(' · ')+'</i>':'')+'</div>'; }).join('')+'</div></div>';
     if(S.hist.length){ h+='<details class="dd-lg"><summary>Lịch sử các đội đã đề cử ('+S.hist.length+')</summary>'+S.hist.slice().reverse().slice(0,14).map(x=>'<p><b>NV '+(x.q+1)+'</b> · '+esc(NAME(S,x.leader))+' đề cử '+x.team.map(i=>esc(NAME(S,i))).join(', ')+' → '+(x.ok?'<b>thông qua</b>':'<b>bị từ chối</b>')+'<br><small>Đồng ý: '+(x.ap.map(i=>esc(NAME(S,i))).join(', ')||'không ai')+' · Từ chối: '+(x.rj.map(i=>esc(NAME(S,i))).join(', ')||'không ai')+'</small></p>').join('')+'</details>'; }
     h+='<details class="dd-lg" '+(over?'open':'')+'><summary>Nhật ký ván</summary>'+S.lg.slice(0,12).map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
-    h+=DD.dock();
+    h+='</div>'+DD.dock();
     if(ME>=0&&seenGid!==S.gid&&!over){ showRole=true; seenGid=S.gid; }
     if(showRole&&meRole){ const kt2=knowTxt(S,ME,esc); h+=DD.modal(A.card(meRole,'big',ME)+'<p>'+esc(A.DESC[meRole])+'</p>'+(kt2?'<p class="mt">'+kt2+'</p>':'')+'<button class="dd-b pri" data-close="1">Đã hiểu</button>'); }
     if(over){ h+=DD.modal('<img class="av-bn" src="assets/banner-'+(S.winTeam==='good'?'good':'evil')+'.webp?v=2" alt=""><h3>'+esc(ttl)+'</h3><p>'+esc(S.lg[0]||'')+'</p><div class="dd-rows">'+S.seats.map((p,i)=>'<div class="dd-rr '+(S.winners.includes(i)?'w':'')+'"><span class="mini" style="background:'+DD.col(S,i)+'">'+esc(p.name.charAt(0).toUpperCase())+'</span><b>'+esc(p.name)+'</b><span>'+AV.RN[S.role[i]]+'</span></div>').join('')+'</div>'+(api.mode()!=='client'?'<button class="dd-b pri" data-again="1">Chơi ván mới</button>':'<p>Chờ chủ phòng bắt đầu ván mới</p>')); }
-    root.innerHTML=h; DD.setTimer(tmr,S.deadline); tickView(S);
+    const sc0=root.querySelector('.av-sc'), st0=sc0?sc0.scrollTop:0; root.innerHTML=h; if(st0){ const sc1=root.querySelector('.av-sc'); if(sc1) sc1.scrollTop=st0; } DD.setTimer(tmr,S.deadline); tickView(S);
   }
   const me_is=(S,ME,r)=>ME>=0&&S.role[ME]===r;
   function tickView(S){ DD.tickView(curApi); }

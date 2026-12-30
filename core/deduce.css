@@ -792,3 +792,19 @@ body.dd-slim #dd-sh .sh-card .sh-pol img{width:min(26vw,18dvh,120px);height:auto
 body.dd-slim #dd-sh .sh-card small{color:var(--dd-ink);margin-top:2px}
 body.dd-slim #dd-sh:has([data-nom],[data-pw])>.dd-grid{order:1} /* phải chạm vào một người: danh sách người nằm ngay dưới nút */
 body.dd-slim #dd-sh>.dd-pn p b{display:inline-block;white-space:nowrap}
+/* ===== Hiệp Sĩ Bàn Tròn trên điện thoại dọc (30/12): bảng phải bấm (đề cử, bỏ phiếu, làm nhiệm vụ) và vòng bàn tròn có người chơi
+   lên ngay dưới hàng nhiệm vụ, bản đồ màn chơi và nhật ký xuống dưới. Lỗi cũ: bản đồ cao đẩy vòng người chơi ra ngoài đáy màn hình,
+   người cầm trịch phải cuộn mới chọn được người đi nhiệm vụ. Cụm Chat · Mic · Loa nằm ngoài khung cuộn nên không che người chơi. */
+.av-sc{display:contents}
+@media (max-width:700px) and (orientation:portrait){
+  /* phần chơi cuộn trong một khung dừng ngay trên cụm Chat · Mic · Loa, nên cụm này không bao giờ đè lên chữ hay người chơi */
+  body.dd-slim #dd-av{padding-bottom:0!important}
+  body.dd-slim #dd-av .av-sc{display:flex;flex-direction:column;box-sizing:border-box;height:calc(min(var(--tbh,100dvh),100dvh - 40px) - 88px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+  body.dd-slim #dd-av .av-sc>*{order:4;flex:none;box-sizing:border-box}
+  body.dd-slim #dd-av .av-sc>.dd-hd{order:0}
+  body.dd-slim #dd-av .av-sc>.av-tr,body.dd-slim #dd-av .av-sc>.av-rj{order:1}
+  body.dd-slim #dd-av .av-sc>.dd-pn:has(button){order:2}
+  body.dd-slim #dd-av .av-sc>.dd-pn:has(button) .av-vb img{width:auto;max-width:100%;height:clamp(64px,15dvh,130px);object-fit:contain;margin:0 auto}
+  body.dd-slim #dd-av .av-sc>.av-tb{order:3;width:min(100%,max(250px,calc(100dvh - 500px)));margin:14px auto 10px}
+}
+
