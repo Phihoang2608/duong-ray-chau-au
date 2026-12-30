@@ -45,16 +45,19 @@ test('cuối ván: nhiệm vụ xong có nút Nhận, chạm là nhận đúng m
   const xu = +(await nut.textContent()).match(/\d+/)[0]; const dem = () => page.evaluate(() => { const M = PBG.prog.missions(); return [PBG.prog.G().xu, M.d.concat(M.w).filter(x => x.got).length]; });
   const a = await dem(); expect(await deLen(page)).toEqual([]); await cham(page, nut, { lan: 2 }); await ngu(300); const b = await dem(); expect(b[1]).toBe(a[1] + 1); expect(b[0] - a[0]).toBeGreaterThanOrEqual(xu); expect(b[0] - a[0]).toBeLessThan(xu * 2 + 30); expect(page.loi).toEqual([]); });
 
+/* menu gọn (30/12): công tắc Tin cổ vũ nằm trong Cài đặt (menu ba chấm), phần Trong ván */
+const swCv = p => p.locator('.cd-ov .nv-cd .cd-sw[aria-label="Tin cổ vũ"]');
+/* trước ván, menu chung vẫn đủ dòng (menu chỉ gọn khi đang trong ván) */
 test('tắt trong menu ba chấm thì không còn tin nào, tải lại vẫn tắt', async ({ page }) => {
   const tk = await taoTK(); await dangNhap(page, tk, '/games/ganh-xiec/'); await san(page); await donBang(page); await cham(page, '#tb-menubtn'); await cham(page, '#tb-cv'); await expect(page.locator('#tb-cv')).toContainText('tắt');
   await page.reload(); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000); await expect(tin(page)).toHaveCount(0); });
 
 /* Đá Quý: công tắc nằm trong Cài đặt (menu gọn 26/12), bấm thử ở menu-da-quy.spec.js */
-for (const [g, menu, dong] of [['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong menu riêng của ' + g, async ({ page }) => {
+for (const [g, menu, dong] of [['co-ty-phu', '#tb-more', '#tb-menu .mrow']]) test('công tắc có trong Cài đặt ở menu riêng của ' + g, async ({ page }) => {
   test.setTimeout(300_000);
   const tk = await taoTK(); await dangNhap(page, tk, '/games/' + g + '/'); await san(page); await donBang(page); const b = page.locator('#br-go'); if (await b.count()) await cham(page, b); await page.waitForSelector('body.ingame'); await ngu(7000);
   if (await page.locator('#pickov').count()) { await cham(page, page.locator('#pickov button').filter({ hasText: 'Chơi với' })); await expect(page.locator('#pickov')).toHaveCount(0); }
-  await cham(page, menu); await cham(page, page.locator(dong).filter({ hasText: 'Tin cổ vũ: bật' })); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); expect(page.loi).toEqual([]); });
+  await cham(page, menu); await cham(page, page.locator(dong).filter({ hasText: 'Cài đặt' })); await cham(page, swCv(page)); expect(await page.evaluate(() => localStorage.getItem('pbg-co-vu'))).toBe('0'); expect(page.loi).toEqual([]); });
 
 /* 25/12: đo trên WebKit, máy khựng 8–9 giây không vẽ thì tin hết giờ trước khi kịp hiện, người chơi không thấy gì */
 test('máy khựng 7 giây không vẽ: tin vẫn chờ tới lúc hiện được rồi mới đếm giờ', async ({ page }) => { test.setTimeout(150_000); const tk = await taoTK(); await dangNhap(page, tk, '/games/da-quy/'); await san(page); await donBang(page);

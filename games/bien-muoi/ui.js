@@ -75,12 +75,14 @@ const BMUI=(()=>{
     const wp=land?Math.max(120,root.querySelector('.bmpl').clientWidth-14):Wd-22;
     let kh=1, kt=1; const hw0=land?Math.min(wp/4.6,avail*.22):Math.min(Wd/4.2,avail*.17), pw0=Math.min((root.querySelector('.bmtab').clientWidth-26)/5.4,land?avail*.24:avail*.1);
     const bad=el=>el&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1);
-    const hands=()=>[...root.querySelectorAll('.bmhand')];
+    const hands=()=>[...root.querySelectorAll('.bmhand')], oval=!!root.querySelector('.bm-oval');
     for(let i=0;i<45;i++){ const hw=hw0*kh, pw=pw0*kt; root.style.setProperty('--hw',hw.toFixed(1)+'px'); root.style.setProperty('--mw',(hw*.5).toFixed(1)+'px'); root.style.setProperty('--ow',(hw*.46).toFixed(1)+'px'); root.style.setProperty('--pw',pw.toFixed(1)+'px');
       root.classList.toggle('smh',hw<54); root.classList.toggle('smo',hw*.46<40);
       root.querySelectorAll('.bmhand').forEach(e=>fan(e,hw)); root.querySelectorAll('.bmtabl').forEach(e=>fan(e,e.closest('.me')?hw*.5:hw*.46)); root.querySelectorAll('.bmopb').forEach(e=>fan(e,hw*.46));
       const handBad=hands().some(e=>{ const n=e.children.length; if(n<2) return false; const step=(e.clientWidth-hw)/(n-1); return step<hw*.62; });
-      const tabBad=bad(root.querySelector('.bmtab'))||bad(root.querySelector('.bmbody'))||bad(root.querySelector('.bmside'))||bad(root.querySelector('.bmstat')), plBad=bad(root.querySelector('.bmpl'))||handBad||bad(m);
+      /* bàn tròn (.bm-oval): lá giữa bàn có cỡ riêng, khung giữa tự cao theo lá. Không đo khung giữa nữa: đo nó rồi co --pw làm khung càng thấp càng "tràn",
+         vòng lặp co tới khi cắt mất nửa lá (lỗi màn người xem 30/12, khi tên người đang đi dài làm dòng "Chờ ..." xuống nhiều hàng) */
+      const tabBad=oval?bad(root.querySelector('.bmtab')):bad(root.querySelector('.bmtab'))||bad(root.querySelector('.bmbody'))||bad(root.querySelector('.bmside'))||bad(root.querySelector('.bmstat')), plBad=bad(root.querySelector('.bmpl'))||handBad||bad(m);
       if(!tabBad&&!plBad) break; if(tabBad) kt*=.95; if(plBad) kh*=.95; } }
   addEventListener('resize',()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); });
   addEventListener('orientationchange',()=>setTimeout(()=>{ if(window.__S) render(window.__S,Table.API.me(),Table.API); },250));
