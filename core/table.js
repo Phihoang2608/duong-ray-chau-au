@@ -231,6 +231,11 @@ const Table = (()=>{
   @keyframes tbt{0%{opacity:0;transform:translateY(-10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
   .tb-modal{position:fixed;inset:0;z-index:70;background:rgba(29,27,46,.35);display:none;align-items:center;justify-content:center;padding:16px}
   .tb-modal.show{display:flex}.tb-modal .tb-panel{max-width:520px;max-height:90vh;overflow:auto;animation:tbmo .2s}
+  /* bảng dài (kết quả ván nhiều người trên điện thoại): chỉ phần nội dung cuộn, hàng nút luôn nằm trong màn hình, không phải cuộn mới thấy "Chơi ván tiếp" */
+  .tb-modal .tb-panel{max-height:calc(100dvh - 24px)}
+  #tb-mbox:has(>.tb-mbody){display:flex;flex-direction:column;overflow:hidden}
+  #tb-mbox>.tb-mbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+  #tb-mbox>h2,#tb-mbox>.tb-grid{flex:none}
   @keyframes tbmo{from{opacity:0}} /* bảng chỉ hiện dần, KHÔNG phóng to: đang phóng to thì nút xê dịch, chạm nhanh trên iPhone bị trượt ra ngoài (đo 25/12: 7/1800 lần) */
   #fxcanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:65}
   #tmsg{display:none}
@@ -532,7 +537,7 @@ const Table = (()=>{
   }
   function toast(msg, big){ const d=document.createElement('div'); if(big) d.className='big'; d.innerHTML=msg; $('#tb-toast').appendChild(d); setTimeout(()=>d.remove(),3000); }
   function modal(title, html, btns){
-    $('#tb-mbox').innerHTML=`<h2>${title}</h2><div style="line-height:1.5;margin:10px 0">${html}</div><div class="tb-grid"></div>`;
+    $('#tb-mbox').innerHTML=`<h2>${title}</h2><div class="tb-mbody" style="line-height:1.5;margin:10px 0">${html}</div><div class="tb-grid"></div>`;
     const g=$('#tb-mbox .tb-grid'); (btns&&btns.length?btns:[{t:'Đóng',pri:1}]).forEach(b=>{ const e=document.createElement('button'); e.className='tbtn'+(b.pri?' pri':''); e.textContent=b.t; e.onclick=()=>{ closeModal(); b.f&&b.f(); }; g.appendChild(e); });
     $('#tb-modal').classList.add('show');
   }

@@ -1,7 +1,11 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 608,
+ "V": 611,
  "man": {
-  "side-effects": "V 608 (30/12/2026): máy tính và máy tính bảng, ghế đối thủ xếp thành hàng để không đè nhau. Đã gửi chủ web ảnh trước và sau, chủ web trả lời \"Chạy hết\" lúc 10:36 khi được hỏi có chạy đủ bộ thử rồi đưa lên web không."
+  "co-tuong": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Xin hòa / Đầu hàng / Xoay bàn lên trước danh sách nước đi.",
+  "co-vay": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Nút Bỏ lượt / Đầu hàng lên trước danh sách nước đi.",
+  "bau-cua": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Lịch sử chỉ giữ 4 ván mới nhất để bàn cược và nút Chốt cược nằm trong màn hình.",
+  "the-gang": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Sáu chip một hàng, bàn thấp lại một chút ở điện thoại 360–412px.",
+  "thuyen-truong": "V 611 (30/12/2026): soát lỗi toàn bộ game, điện thoại dọc không còn phải cuộn trang mới thấy nút. Chủ web yêu cầu \"Sửa hết tất cả đi, cái gì bạn chưa đăng lên hộ tôi liền đi\" lúc 12:40. Bảng thuyền co theo chiều cao để thẻ đang rút và nút Lật thẻ / Đặt thẻ luôn thấy, cả máy tính cửa sổ thường."
  }
 }

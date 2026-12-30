@@ -226,3 +226,9 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
   .tghead{flex-wrap:nowrap;gap:6px}.steps{flex-wrap:nowrap;gap:3px;min-width:0}.step b{font-size:10.5px}
   body.ov-cp .tg-ov.ov-tbl{min-height:108vw}
 }
+/* điện thoại dọc cao hơn 760px (360x800, 412x915): sáu chip trên MỘT hàng, bàn thấp lại một chút, để nút Chốt vòng / Phi vụ tiếp theo nằm trong màn hình, không phải cuộn cả trang mới thấy */
+@media (max-width:760px) and (orientation:portrait) and (min-height:761px){
+  .rks{flex-wrap:nowrap;gap:6px}.rk{width:min(56px,calc((100vw - 72px)/6))}.rk .own{font-size:10px;padding:0 3px;letter-spacing:-.2px}
+  body.ov-cp .tg-ov.ov-tbl{min-height:92vw}
+  .tg-ov.ov-tbl{margin:22px auto 10px!important}
+}
