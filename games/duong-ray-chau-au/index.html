@@ -3679,8 +3679,10 @@ const STANDALONE = !!window.STANDALONE;
 const MY_PID = (()=>{ try{ let v=localStorage.getItem('dr-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); localStorage.setItem('dr-pid',v); } return v; }catch(e){ return 'p'+Math.random().toString(36).slice(2,12); } })();
 const ACC=()=>{ try{ const P=window.PBG; return P&&P.user?{uid:P.user.uid}:{}; }catch(e){ return {}; } };
 const okU=u=>(typeof u==='string'&&/^[\w-]{6,40}$/.test(u))?u:undefined;
-function saveLastRoom(code, role){ try{ localStorage.setItem('dr-last', JSON.stringify({code, role:role||'guest', name:myName(), t:Date.now()})); }catch(e){} }
-function lastRoom(){ try{ const v=JSON.parse(localStorage.getItem('dr-last')||'null'); if (v && Date.now()-v.t < 6*3600e3) return v; }catch(e){} return null; }
+function saveLastRoom(code, role){ try{ localStorage.setItem('dr-last', JSON.stringify({code, role:role||'guest', name:myName(), pid:MY_PID, uid:localStorage.getItem('pbg-uid')||'', t:Date.now()})); }catch(e){} }
+function lastRoom(){ try{ const v=JSON.parse(localStorage.getItem('dr-last')||'null'); if (v && ['guest','host'].includes(v.role) && typeof v.code==='string' &&
+      /^[A-Z0-9]{4,6}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t < 6*3600e3 &&
+      (v.pid ? v.pid===MY_PID && v.uid===(localStorage.getItem('pbg-uid')||'') : v.name && v.name===localStorage.getItem('bg-name'))) return v; }catch(e){} return null; }
 function inviteLink(){ return STANDALONE ? location.origin+location.pathname+'#p-'+NET.code : ''; }
 function getRoomApi(){
   if (!ROOM_API_P) ROOM_API_P=(async()=>{
@@ -3735,6 +3737,7 @@ async function joinRoom(code){
   Object.assign(NET,{mode:'client', rk:0, rdy:0, sit:null, vang:'', room:r, code, name, seq:0, peers:[], lastV:null, inGame:false, lobby:true}); chatReset();
   r.onPeers(ch=>{ if (NET.room!==r) return; NET.peers=ch.peers; const me=ch.peers.find(p=>p.sameTab); if(me) NET.myPeer=me.peer; NET.mode==='host'?hostOnPeers():clientOnPeers(); }, onRoomError);
   r.presence(Object.assign({role:'guest', name, pid:MY_PID, act:null},ACC())).catch(()=>{}); saveLastRoom(code,'guest'); refreshResume();
+  if(/^#p-/i.test(location.hash)) try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
   if (!NET.inGame) showLobby(); /* phòng đang chơi dở thì bàn chơi đã hiện rồi: vẽ phòng chờ lúc này là che mất ván */
   setTimeout(()=>{ if (NET.mode==='client' && !hostPeer() && !NET.inGame) showLobby(); }, 5000);
 }
@@ -4142,7 +4145,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const h=(location.hash||'').match(/^#p-([a-z0-9]{4,6})$/i); if (h) askJoin(h[1].toUpperCase());
   const xv=(location.hash||'').match(/^#s-([a-z0-9]{4,6})$/i); if(xv&&window.PBGxem) xrXem(xv[1].toUpperCase());
   const mk=(location.hash||'').match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ setTimeout(()=>{ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} createRoom(mk[1].toUpperCase()); },500); }
-  if(!h&&!mk&&!xv&&!/^#go-/.test(location.hash||'')) setTimeout(()=>{ const b=$('#startBtn'); if(b) b.click(); },350);
+  if(location.hash==='#go-resume'){
+    try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
+    if(lastRoom()) resumeRoom(); else askJoin('');
+  } else if(!lastRoom()&&!h&&!mk&&!xv&&!/^#go-/.test(location.hash||'')) setTimeout(()=>{ const b=$('#startBtn'); if(b) b.click(); },350);
   const g=(location.hash||'').match(/^#go-(create|local|join|rules)$/);
   if(g){ setTimeout(()=>{ const b={create:'#createBtn',local:'#startBtn',join:'#joinBtn'}[g[1]]; if(g[1]==='rules') showRules(); else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); }
 });

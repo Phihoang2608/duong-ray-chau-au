@@ -654,7 +654,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail .s-badge i{font-size:14px}.right-rail .s-badge b{font-size:15px}.right-rail .s-badge span{font-size:10.5px}
 .right-rail .stat-cta{grid-column:1/-1;margin-top:8px;padding:8px;font-size:14px}
 .g-acts{display:flex!important}
-.g-card[data-gid="dao-khai-hoang"] .g-acts:has([data-do="resume"]){flex-wrap:wrap;row-gap:9px}
+.g-card .g-acts:has([data-do="resume"]){flex-wrap:wrap;row-gap:9px}
 .g-acts .g-act.pri[data-do="resume"]{flex:1 0 78px;background:#197458;box-shadow:0 3px 0 #104c39}
 .g-acts [data-do="resume"] + .g-act.pri{flex:1 0 94px}
 .g-act{white-space:nowrap;padding:8px 4px}
@@ -2129,10 +2129,72 @@ const MOBV=matchMedia('(max-width:767px),(pointer:coarse) and (max-width:1024px)
 function cardThumb(g){ if(!THUMBS[g.id]) return ''; return MOBV?`<img class="wide" src="games/${g.id}/assets/art.jpg?v=1" alt="${esc(g.title)}" loading="lazy" decoding="async">`:THUMBS[g.id](); }
 /* tag "Game mới": hiện 7 ngày kể từ `ngay` (giờ mở cho mọi người) của game trong GAMES rồi tự mất. Game còn BETA thì chưa gắn */
 const gameMoi=g=>{ const t=Date.parse(g.ngay||''), n=Date.now(); return t<=n&&n-t<7*864e5; };
-function khRecent(id){
-  if(id!=='dao-khai-hoang') return false;
+// Khóa phòng cũ theo trò chơi, không dùng tiền tố mạng làm định danh duy nhất.
+const roomHistoryKeys = {
+  "van-dong-vien": "vd-last",
+  "gach-bong": "gb-last",
+  "da-quy": "dq-last",
+  "dao-khai-hoang": "kh-last",
+  "bang": "bang-last",
+  "co-tuong": "xq-last",
+  "co-vay": "cvay-last",
+  "chess-3d": "c3-last",
+  "chess": "cv-last",
+  "tien-len": "tien-len-last",
+  "poker": "pk-last",
+  "side-effects": "se-last",
+  "bon-mau": "bon-mau-last",
+  "meo-no": "mn-last",
+  "the-gang": "tg-last",
+  "den-long": "dl-last",
+  "lat-7": "l7-last",
+  "ganh-xiec": "gx-last",
+  "duong-mon": "dm-last",
+  "thung-lung": "thung-lung-last",
+  "tiec-sushi": "ts-last",
+  "bien-muoi": "bien-muoi-last",
+  "phom": "ph-last",
+  "bau-cua": "bc-last",
+  "xi-dach": "xd-last",
+  "ba-cay": "b3-last",
+  "avalon": "av-last",
+  "nha-doc-tai": "sh-last",
+  "dem-ninja": "nj-last",
+  "ma-soi": "ms-last",
+  "thuyen-truong": "tt-last",
+  "tlmb": "mb-last",
+  "sam-loc": "sm-last",
+  "bai-tan": "tn-last",
+  "mau-binh": "bh-last",
+  "lieng": "lg-last",
+  "xi-to": "xt-last",
+  "cat-te": "ct-last",
+  "o-an-quan": "oq-last",
+  "ca-ngua": "cn-last",
+  "co-ganh": "cg-last",
+  "lo-to": "lt-last",
+  "xoc-dia": "xo-last",
+  "co-ty-phu": "tp-last",
+  "duong-ray-chau-au": "dr-last",
+  "duong-ray-bac-my": "na-last"
+};
+function hasRecentRoom(id){
   try{
-    const v=JSON.parse(localStorage.getItem('kh-last')), uid=localStorage.getItem('pbg-uid');
+    if(id==='rung-tranh-ba'){
+      const key=sessionStorage.getItem('rtb-van');
+      if(!key || !key.startsWith('rtb-van:')) return false;
+      const r=JSON.parse(localStorage.getItem(key));
+      return !!(r && r.st && r.st.seats && Array.isArray(r.acts) && Array.isArray(r.log)
+        && Number.isFinite(r.t) && r.t<=Date.now() && Date.now()-r.t<6*3600e3);
+    }
+    const key=roomHistoryKeys[id];
+    if(!key) return false;
+    const v=JSON.parse(localStorage.getItem(key)), uid=localStorage.getItem('pbg-uid');
+    if(key==='dr-last'||key==='na-last'){
+      return !!(v && ['guest','host'].includes(v.role) && typeof v.code==='string' &&
+        /^[A-Z0-9]{4,6}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t<6*3600e3 &&
+        (v.pid ? v.pid===localStorage.getItem('dr-pid') && v.uid===(uid||'') : v.name && v.name===localStorage.getItem('bg-name')));
+    }
     const pid=uid?'a'+uid.replace(/[^A-Za-z0-9]/g,'').slice(0,19):localStorage.getItem('bg-pid');
     return !!(pid && v && v.pid===pid && ['guest','host'].includes(v.role) &&
       typeof v.code==='string' && /^[A-Z0-9]{4,6}$/.test(v.code) &&
@@ -2155,7 +2217,7 @@ function card(g,isFav){
       <div class="g-body">
         <h3>${g.ready?`<a class="g-name" href="${gameUrl(g.id)}">${esc(g.title)}</a>`:esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
-        ${g.ready?`<div class="g-acts">${khRecent(g.id)?'<button class="g-act pri" data-do="resume" data-g="dao-khai-hoang">Vào lại</button>':''}<button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
+        ${g.ready?`<div class="g-acts">${hasRecentRoom(g.id)?`<button class="g-act pri" data-do="resume" data-g="${g.id}">Vào lại</button>`:''}<button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
     </div>`;
 }
@@ -2224,6 +2286,7 @@ let OG_AT=0,OG_DI=''; addEventListener('pageshow',()=>{ OG_AT=0; OG_DI=''; });
 function openGame(id,act){
   /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu. Mạng chậm, trang mở lâu mà chạm lại ĐÚNG chỗ đó thì giữ tới 10 giây; chạm sang game khác thì chỉ chặn 1,5 giây */ const di=id+'|'+(act||''); if(Date.now()-OG_AT<(di===OG_DI?10000:1500)) return; if(act!=='rules'){ OG_AT=Date.now(); OG_DI=di; }
   noteRecent(id); ensureName();
+  if(act==='resume' && id==='rung-tranh-ba'){ location.href=gameUrl(id); return; }
   if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&!x.hide&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
   location.href=gameUrl(id)+(act?'#go-'+act:'');
 }
