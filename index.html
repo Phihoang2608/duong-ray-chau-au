@@ -654,6 +654,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail .s-badge i{font-size:14px}.right-rail .s-badge b{font-size:15px}.right-rail .s-badge span{font-size:10.5px}
 .right-rail .stat-cta{grid-column:1/-1;margin-top:8px;padding:8px;font-size:14px}
 .g-acts{display:flex!important}
+.g-card[data-gid="dao-khai-hoang"] .g-acts:has([data-do="resume"]){flex-wrap:wrap;row-gap:9px}
+.g-acts .g-act.pri[data-do="resume"]{flex:1 0 78px;background:#197458;box-shadow:0 3px 0 #104c39}
+.g-acts [data-do="resume"] + .g-act.pri{flex:1 0 94px}
 .g-act{white-space:nowrap;padding:8px 4px}
 .g-act.pri{font-size:15px;padding:8px 4px}
 .right-rail .stat-ring small{display:none}
@@ -2126,6 +2129,16 @@ const MOBV=matchMedia('(max-width:767px),(pointer:coarse) and (max-width:1024px)
 function cardThumb(g){ if(!THUMBS[g.id]) return ''; return MOBV?`<img class="wide" src="games/${g.id}/assets/art.jpg?v=1" alt="${esc(g.title)}" loading="lazy" decoding="async">`:THUMBS[g.id](); }
 /* tag "Game mới": hiện 7 ngày kể từ `ngay` (giờ mở cho mọi người) của game trong GAMES rồi tự mất. Game còn BETA thì chưa gắn */
 const gameMoi=g=>{ const t=Date.parse(g.ngay||''), n=Date.now(); return t<=n&&n-t<7*864e5; };
+function khRecent(id){
+  if(id!=='dao-khai-hoang') return false;
+  try{
+    const v=JSON.parse(localStorage.getItem('kh-last')), uid=localStorage.getItem('pbg-uid');
+    const pid=uid?'a'+uid.replace(/[^A-Za-z0-9]/g,'').slice(0,19):localStorage.getItem('bg-pid');
+    return !!(pid && v && v.pid===pid && ['guest','host'].includes(v.role) &&
+      typeof v.code==='string' && /^[A-Z0-9]{4,6}$/.test(v.code) &&
+      Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t<6*3600e3);
+  }catch(e){ return false; }
+}
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
   const more=`<button class="g-more" data-more="${g.id}" aria-haspopup="menu" aria-label="Thêm lựa chọn cho ${esc(g.title)}" title="Thêm lựa chọn">⋯</button>`;
@@ -2142,7 +2155,7 @@ function card(g,isFav){
       <div class="g-body">
         <h3>${g.ready?`<a class="g-name" href="${gameUrl(g.id)}">${esc(g.title)}</a>`:esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
-        ${g.ready?`<div class="g-acts"><button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
+        ${g.ready?`<div class="g-acts">${khRecent(g.id)?'<button class="g-act pri" data-do="resume" data-g="dao-khai-hoang">Vào lại</button>':''}<button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
     </div>`;
 }
