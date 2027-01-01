@@ -91,7 +91,7 @@
     if(a.nodeName==='SELECT'&&a.value!==b.value) a.value=b.value; }
 
   function flag(b){ b.classList.add('w-ok'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('w-ok'),1500); }
-  function setTab(root,k){ V.tab=k; root.classList.remove('tab-room','tab-invite','tab-chat'); root.classList.add('tab-'+k);
+  function setTab(root,k){ V.tab=k; if(k==='invite')invite(); root.classList.remove('tab-room','tab-invite','tab-chat'); root.classList.add('tab-'+k);
     root.querySelectorAll('.wr-tabs [data-lt]').forEach(x=>{ const on=x.dataset.lt===k; x.classList.toggle('w-on',on); x.setAttribute('aria-selected',on); });
     root.querySelectorAll('.wr-pane').forEach(x=>x.classList.toggle('w-on',x.dataset.lp===k));
     if(k==='chat'){ const l=root.querySelector('.ls,.chatList'); if(l) l.scrollTop=l.scrollHeight; } }
@@ -147,6 +147,7 @@
   function ask(t,yes,cb){ const x=document.createElement('div'); x.id='wr-ask'; x.innerHTML=`<div role="alertdialog" aria-modal="true" aria-label="${E(t)}"><p>${E(t)}</p><span><button type="button" data-n>Ở lại</button><button type="button" data-y>${E(yes)}</button></span></div>`;
     const off=()=>{ x.remove(); removeEventListener('keydown',esc,true); }, esc=e=>{ if(e.key==='Escape') off(); }; x.onclick=e=>{ if(e.target.closest('[data-y]')){ off(); cb(); } else if(e.target===x||e.target.closest('[data-n]')) off(); };
     addEventListener('keydown',esc,true); document.body.appendChild(x); x.querySelector('[data-n]').focus({preventScroll:true}); }
+  window.addEventListener('pbg-online',()=>{if(V.tab==='invite')invite()});
   function invite(){ const i=document.getElementById('l-inv'); if(!i) return; if(window.PBG&&PBG.renderInvite) PBG.renderInvite(i); else i.innerHTML='<div class="mute">Đang tải…</div>'; }
 
   const CSS=`
