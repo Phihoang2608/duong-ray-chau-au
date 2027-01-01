@@ -117,7 +117,7 @@ function codeFirst(e, r) {
     // Trang game có thể chứa mã ngay trong HTML, kể cả khi lần đăng quên tăng V.
     if (cached && freshPage && !moi) {
       e.waitUntil(net.then(()=>undefined));
-      return Promise.race([net,new Promise(k=>setTimeout(()=>k(null),2200))]).then(res=>res||cached);
+      return Promise.race([net,new Promise(k=>setTimeout(()=>k(null),1100))]).then(res=>res||cached);
     }
     if (cached && moi) {                                                           /* web có bản mới: chờ bản mới; mạng quá chậm hoặc rớt thì mở bản đã lưu, trọn bộ cũ */
       e.waitUntil(net);

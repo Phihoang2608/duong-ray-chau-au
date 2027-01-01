@@ -129,6 +129,6 @@ test('chơi mạng: hai máy thấy cùng một ván, khách mất mạng rồi 
   const choi = async n => { for (let i = 0; i < n; i++) { for (const p of [page, p2]) await p.evaluate(() => { const S = window.__S, me = Table.API.me(); if (!S || S.over || S.turn !== me || Date.now() < (S.rollUntil || 0) + 100) return; if (S.phase === 'roll') Table.API.act({ t: 'roll' }); else Table.API.act({ t: 'move', h: S.moves[0][0], d: S.moves[0][1] }); }).catch(() => {}); await ngu(450); } };
   const khop = async () => { await expect.poll(async () => { const a = await anh(page), b = await anh(p2); return a === b ? 'khớp' : a + ' ≠ ' + b; }, { timeout: 30000 }).toBe('khớp'); };
   await choi(30); await khop(); const s1 = await page.evaluate(() => window.__S.seq); expect(s1).toBeGreaterThan(4);
-  await p2.reload(); await C.daVao(p2, khach.uid); await cham(p2, '#j-go'); await expect(p2.locator('.cn-h').first()).toBeAttached({ timeout: 40000 }); await khop();   /* khách tắt mở lại trang */
+  await p2.reload(); await C.daVao(p2, khach.uid); await cham(p2, '#m-resume'); await expect(p2.locator('.cn-h').first()).toBeAttached({ timeout: 40000 }); await khop();   /* khách tắt mở lại trang */
   await ctx.setOffline(true); await ngu(4000); await ctx.setOffline(false); await choi(24); await khop(); expect(await page.evaluate(() => window.__S.seq)).toBeGreaterThan(s1);
   expect(page.loi).toEqual([]); expect(p2.loi).toEqual([]); await ctx.close(); });
