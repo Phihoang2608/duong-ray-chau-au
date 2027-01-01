@@ -671,8 +671,29 @@ const Table = (()=>{
   /* ---------- Quản lý phòng: mời ra, trao quyền chủ phòng ---------- */
   const KICK=new Set(); let XFER=null, XDONE=0, SCHED=null;
   /* ---------- Menu ---------- */
-  function lastRoom(){ try{ const v=JSON.parse(ls.get(CFG.prefix+'-last')||'null'); if(v && Date.now()-v.t<6*3600e3) return v; }catch(e){} return null; }
-  function saveLast(role){ ls.set(CFG.prefix+'-last', JSON.stringify({code:CODE, role, t:Date.now(), pid:PID, prv:rieng()?1:0})); }
+  // Hai cặp trò chơi dùng cùng tiền tố mạng. Chỉ tách khóa lưu cục bộ.
+  function roomHistoryKey(){
+    return (CFG.prefix==='tl'||CFG.prefix==='bm' ? CFG.id : CFG.prefix)+'-last';
+  }
+  function lastRoom(){ try{ const v=JSON.parse(ls.get(roomHistoryKey())||'null'); if(v && Date.now()-v.t<6*3600e3) return v; }catch(e){} return null; }
+  // Không đề xuất phòng của tài khoản khác trên máy này.
+  function resumableRoom(){
+    const v=lastRoom();
+    return v && v.pid===PID && typeof v.code==='string' && /^[A-Z0-9]{4,6}$/.test(v.code)
+      && ['guest','host'].includes(v.role) && Number.isFinite(v.t) && v.t<=Date.now() ? v : null;
+  }
+  async function returnToRoom(btn,code){
+    if(!btn || btn.disabled) return;
+    btn.disabled=true;
+    await idReady();
+    if(!btn.isConnected) return;
+    const v=resumableRoom();
+    if(!v || v.code!==code){ menu(); toast('Hãy kiểm tra tài khoản và mã phòng.'); return; }
+    // Hỏi chủ phòng hiện tại trước, vì quyền chủ có thể đã chuyển khi mất mạng.
+    if(savedS && v.role==='host' && CODE===code) return createRoom(code);
+    return joinRoom(code);
+  }
+  function saveLast(role){ ls.set(roomHistoryKey(), JSON.stringify({code:CODE, role, t:Date.now(), pid:PID, prv:rieng()?1:0})); }
   function myName(){
     const P=window.PBG;
     const accName=P&&P.user&&P.prof&&P.prof.name ? clean(P.prof.name) : '';
@@ -688,7 +709,7 @@ const Table = (()=>{
   function getOpt(id){ const o=(CFG.options||[]).find(x=>x.id===id); return ls.get(optKey(id))||(o&&(o.def||o.choices[0][0]))||null; }
   function menu(){
     MODE='local'; S=null; document.body.classList.remove('online'); setTop();
-    const lr=lastRoom(); const bots=CFG.botOptions||[1,2,3];
+    const lr=resumableRoom(); const bots=CFG.botOptions||[1,2,3];
     const cover=coverUrl();
     box(`<div class="hr-main">${CFG.teaser?`<video class="hr-vid" src="${esc(CFG.teaser)}" ${CFG.teaserPoster?`poster="${esc(noTitle(CFG.teaserPoster))}"`:''} autoplay muted loop playsinline preload="auto" onclick="this.muted=!this.muted"></video>`:''}<h2>${esc(CFG.title)}</h2><p class="sub">${esc(CFG.tagline||'')}</p>
       <label>Tên của bạn</label><input id="m-name" maxlength="16" value="${esc(myName())}" placeholder="Nhập tên hoặc để trống tự đặt">
@@ -716,7 +737,8 @@ const Table = (()=>{
     $('#m-sched').onclick=()=>{ if(nm()) schedForm(); }; drawMySched();
     $('#m-create').onclick=()=>{ if(nm()) createRoom(); };
     $('#m-join').onclick=()=>{ if(nm()) askJoin(''); };
-    if (lr) $('#m-resume').onclick=()=>{ if(!nm()) return; lr.role==='host' ? createRoom(lr.code) : joinRoom(lr.code); };
+    if(lr) $('#m-create').before($('#m-resume'));
+    if(lr) $('#m-resume').onclick=()=>{ if(nm()) return returnToRoom($('#m-resume'),lr.code); };
   }
   /* ---------- Phòng riêng chơi với máy: chọn số máy, độ khó, thiết lập ván rồi mới bắt đầu ---------- */
   function botRoom(){
@@ -802,6 +824,10 @@ const Table = (()=>{
     const A=await api(); if(!A) return fail('Không tải được phần kết nối.', ()=>joinRoom(code, watch));
     let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:false}); }catch(e){ return fail('Không vào được phòng '+esc(code)+'. Kiểm tra lại mã và mạng.', ()=>joinRoom(code, watch)); }
     leaveQuiet(); ROOM=r; CODE=code; MODE=watch?'watcher':'client'; S=null; ME=-1; seq=0; resetChat(); selfReset(); if(!watch) saveLast(wasHost?'host':'guest'); document.body.classList.add('online');
+    // Sau khi vào thành công, tải lại trang phải hiện lối quay lại thay vì hỏi mã lần nữa.
+    if(/^#p-/i.test(location.hash)){
+      try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
+    }
     r.onPeers(ch=>{ if(ROOM!==r) return; PEERS=ch.peers; const me=PEERS.find(p=>p.sameTab); if(me) MYPEER=me.peer; MODE==='host'?onHostPeers():onClientPeers(); });
     r.presence(Object.assign({role:watch?'viewer':'guest', name:myName(), pid:PID, act:null},acct())).catch(()=>{});
     if(!S) lobby(); setTimeout(()=>{ if((MODE==='client'||MODE==='watcher') && !hostPeer() && !S) lobby(); },5000);
@@ -1407,7 +1433,7 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
     /* Nhịp báo có mặt 10 giây một lần của từng người: không có gì đổi trên màn hình thì KHÔNG vẽ lại (vẽ lại đúng lúc đang chạm là mất cú chạm trên iPhone) */
     const k=JSON.stringify([S.v,S.phase,ME,S.seats.map((p,i)=>[p.peer||'',p.bot||p.peer===MYPEER||fresh(p.peer),seatInfo(i)])]); if(k===hpKey) return; hpKey=k; draw();
   }
-  function kickedOut(){ const code=CODE; leaveQuiet(); try{ ls.set(CFG.prefix+'-last',''); }catch(e){} MODE='local'; S=null; ME=-1; document.body.classList.remove('online'); menu();
+  function kickedOut(){ const code=CODE; leaveQuiet(); try{ ls.set(roomHistoryKey(),''); }catch(e){} MODE='local'; S=null; ME=-1; document.body.classList.remove('online'); menu();
     modal('Bạn đã được mời ra khỏi phòng','Chủ phòng <b>'+esc(code||'')+'</b> đã mời bạn ra khỏi phòng. Bạn có thể tạo phòng mới hoặc vào phòng khác.',[{t:'Đã hiểu',pri:1}]); }
   function xferChk(){ if(MODE!=='client'||!ROOM) return false;
     const x=PEERS.find(p=>!p.sameTab&&p.presence&&p.presence.xfer&&fresh(p.peer)&&p.presence.xfer.pid===PID&&(p.presence.xfer.peer?p.presence.xfer.peer===MYPEER:Date.now()-(+p.presence.xfer.t||0)<90000)&&p.presence.xfer.t!==XDONE);
@@ -1624,7 +1650,10 @@ ${N}.nv-legacy.ingame .tb-top{position:fixed!important;top:0;left:0;right:0;z-in
         const bb=S.bin._bot||0; if(add>bb){ S.seats.forEach((q,i)=>{ if(q.bot) arr[i]+=add-bb; }); S.bin._bot=add; }
         if(Array.isArray(S.log)) S.log.unshift(p.name+' đổi '+a.c+' xu lấy '+(a.c*100)+' phỉnh.'); return true; }
       return ap.apply(this,arguments); }; }
-  function init(cfg){ CFG=cfg; setTimeout(xemMo,0); setInterval(()=>{ if(MODE==='watcher') try{ sitBar(); }catch(e){} },1500); /* đăng nhập xong muộn hơn lúc vẽ bàn: soát lại nút Thế chỗ (cùng tài khoản đang ngồi thì ẩn) */ try{ const Z=ZB(); if(Z&&Z.watch){ const go=()=>Z.watch(()=>S&&S.seats&&S.seats.map(x=>({name:x.name,bot:!!x.bot&&!x.ai}))); if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); } }catch(e){} buyinWrap(cfg); setTimeout(()=>{ const iv=$('#tb-invite'); if(iv) iv.onclick=()=>modal('Mời bạn bè chơi cùng?','Bạn sẽ tạo một phòng mới để gửi mã hoặc link cho bạn bè. Ván đang chơi với máy sẽ dừng lại.',[{t:'Tạo phòng mời bạn',pri:1,f:()=>createRoom()},{t:'Chơi tiếp với máy'}]); },0); try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); window.PBGroom&&PBGroom.theme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), tc=h.match(/^#n-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})(?:~(\d{12,14}))?$/i); if(m&&m[2]){ try{ sessionStorage.setItem('bg-sat-'+m[1].toUpperCase(),JSON.stringify({at:+m[2]})); }catch(e){} } if(w){ menu(); xemPhong(w[1].toUpperCase()); } else if(tc){ menu(); box('<h2>Đang vào phòng '+esc(tc[1].toUpperCase())+'…</h2><div class="spin"></div>'); const t0=Date.now(); (function di(){ const PB=window.PBG; /* chưa đăng nhập thì giữ nguyên link, đăng nhập xong vào đúng phòng */ if(PB?((!PB.user&&!PB.fbFail)||PB.reloading):Date.now()-t0<20000){ setTimeout(di,300); return; } if(PB&&PB.user&&!myName()&&Date.now()-t0<30000){ setTimeout(di,300); return; } try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} vaoNgoi(tc[1].toUpperCase()); })(); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(!/^#(go-|mk-|ai-)/.test(h)&&!CFG.noAuto){ const b=$('#m-local'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); const mkT=Date.now(); setTimeout(function mkGo(){ const PB=window.PBG; /* account.js tải chậm: chờ tối đa 20 giây, chưa biết đã đăng nhập hay chưa thì chưa được xóa link */ if(PB?(!PB.user||PB.reloading):Date.now()-mkT<20000){ setTimeout(mkGo,300); return; } /* chưa đăng nhập: giữ nguyên link để đăng nhập xong vẫn tạo đúng phòng */ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const ai=h.match(/^#ai-([a-z0-9]{4,6})$/i); if(ai){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} aiEnter(ai[1].toUpperCase()); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
+  function init(cfg){ CFG=cfg; setTimeout(xemMo,0); setInterval(()=>{ if(MODE==='watcher') try{ sitBar(); }catch(e){} },1500); /* đăng nhập xong muộn hơn lúc vẽ bàn: soát lại nút Thế chỗ (cùng tài khoản đang ngồi thì ẩn) */ try{ const Z=ZB(); if(Z&&Z.watch){ const go=()=>Z.watch(()=>S&&S.seats&&S.seats.map(x=>({name:x.name,bot:!!x.bot&&!x.ai}))); if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); } }catch(e){} buyinWrap(cfg); setTimeout(()=>{ const iv=$('#tb-invite'); if(iv) iv.onclick=()=>modal('Mời bạn bè chơi cùng?','Bạn sẽ tạo một phòng mới để gửi mã hoặc link cho bạn bè. Ván đang chơi với máy sẽ dừng lại.',[{t:'Tạo phòng mời bạn',pri:1,f:()=>createRoom()},{t:'Chơi tiếp với máy'}]); },0); try{ window.TB_applyTheme&&TB_applyTheme(cfg.id); window.PBGroom&&PBGroom.theme(cfg.id); }catch(e){} shell(); setInterval(rejoinChk,1500); if(!window.PBG&&!document.getElementById('pbg-js')){ const a=document.createElement('script'); a.id='pbg-js'; a.src='../../core/account.js'; document.head.appendChild(a); } const h=location.hash||''; const w=h.match(/^#s-([a-z0-9]{4,6})$/i), tc=h.match(/^#n-([a-z0-9]{4,6})$/i), m=h.match(/^#p-([a-z0-9]{4,6})(?:~(\d{12,14}))?$/i); if(m&&m[2]){ try{ sessionStorage.setItem('bg-sat-'+m[1].toUpperCase(),JSON.stringify({at:+m[2]})); }catch(e){} } if(w){ menu(); xemPhong(w[1].toUpperCase()); } else if(tc){ menu(); box('<h2>Đang vào phòng '+esc(tc[1].toUpperCase())+'…</h2><div class="spin"></div>'); const t0=Date.now(); (function di(){ const PB=window.PBG; /* chưa đăng nhập thì giữ nguyên link, đăng nhập xong vào đúng phòng */ if(PB?((!PB.user&&!PB.fbFail)||PB.reloading):Date.now()-t0<20000){ setTimeout(di,300); return; } if(PB&&PB.user&&!myName()&&Date.now()-t0<30000){ setTimeout(di,300); return; } try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} vaoNgoi(tc[1].toUpperCase()); })(); } else if(m){ menu(); askJoin(m[1].toUpperCase()); } else { menu(); if(h==='#go-resume'){
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      const resume=$('#m-resume'); if(resume) resume.click(); else askJoin('');
+    } else if(!resumableRoom()&&!/^#(go-|mk-|ai-)/.test(h)&&!CFG.noAuto){ const b=$('#m-local'); if(b) b.click(); } } const mk=h.match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ MKCODE=mk[1].toUpperCase(); const mkT=Date.now(); setTimeout(function mkGo(){ const PB=window.PBG; /* account.js tải chậm: chờ tối đa 20 giây, chưa biết đã đăng nhập hay chưa thì chưa được xóa link */ if(PB?(!PB.user||PB.reloading):Date.now()-mkT<20000){ setTimeout(mkGo,300); return; } /* chưa đăng nhập: giữ nguyên link để đăng nhập xong vẫn tạo đúng phòng */ const b=$('#m-create'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },400); } const ai=h.match(/^#ai-([a-z0-9]{4,6})$/i); if(ai){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} aiEnter(ai[1].toUpperCase()); } const g=h.match(/^#go-(create|local|join|rules)$/); if(g){ setTimeout(()=>{ const b={create:'#m-create',local:'#m-local',join:'#m-join'}[g[1]]; if(g[1]==='rules'){ const r=$('#tb-rules'); if(r) r.click(); else modal('Luật chơi',CFG.rules,[{t:'Đã hiểu',pri:1}]); } else if($(b)) $(b).click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },350); } }
   return { init, API, opt:getOpt };
 })();
 

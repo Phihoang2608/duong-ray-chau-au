@@ -10,3 +10,16 @@ test('còn trong rừng thì không tìm đường, không văng lỗi', () => a
 test('rải cảm thông: chỉ ký hiệu bay xuống, không có lá bài', () => { const k = doan('  mo(L, cid){', '  don(){'); assert.match(k, /sI\(csuit\(c\)\)/); assert.doesNotMatch(k, /laKH|LAB|'lb'/); });
 test('đầu ván: các ô trượt về thứ tự đi, không mở bảng', () => { const k = doan('const TUNG = {', '\nconst '); assert.match(k, /chip_/); assert.doesNotMatch(k, /lopTren|Ai đi trước/); });
 test('thẻ Liên minh mọc từ dưới đất lên, không bay từ ô người chơi ra (chủ web nhắc 20:01 ngày 29/12)', () => { assert.match(H, /function vSym\(cid\)\{[^\n]*moToken\(g\); \}/); assert.match(doan('function placeSym(cid){', '\n'), /vq\(\(\) => vSym\(cid\)/); assert.doesNotMatch(H, /UH\.token|token\(cid\)\{/); });
+
+test('rải cảm thông: thông báo thiết quân luật giữ đúng số lá và ký hiệu', () => {
+  const GIO={tua:false}, queue=[], calls=[], notes=[]; let over=false;
+  const UH = { nhip:()=>({bay:1250,cach:520}), mo:(L,cid)=>calls.push([L,cid]) };
+  UH.tra = new Function('GIO','REPLAY','NET','giamDong','UH','vq','hetVan','toast',
+    'return ({'+doan('  tra(L, cid, note){','  mo(L, cid){')+'}).tra;'
+  )(GIO,false,{on:false},false,UH,fn=>queue.push(fn),()=>over,note=>notes.push(note));
+  const L=['rabbit','rabbit'];
+  UH.tra(L,3,'Thiết quân luật: thêm 1 lá');assert.equal(queue.length,1);assert.deepEqual(notes,[]);queue.shift()();
+  assert.deepEqual(calls,[[L,3]]);assert.deepEqual(notes,['Thiết quân luật: thêm 1 lá · Tổng 2 lá']);
+  UH.tra(['fox'],4);queue.shift()();assert.equal(notes.length,1);assert.deepEqual(calls[1],[['fox'],4]);
+  UH.tra(L,3,'Không hiện khi ván kết thúc');over=true;queue.shift()();assert.equal(notes.length,1);assert.equal(calls.length,2);
+});
