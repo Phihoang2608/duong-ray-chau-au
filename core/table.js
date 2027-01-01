@@ -816,6 +816,16 @@ const Table = (()=>{
     lobby();
     if(!SCHED) [1500,4000].forEach(ms=>setTimeout(()=>{ if(ROOM!==r||SCHED||MODE!=='host'||!LOBBY) return; try{ const sx=window.PBG&&PBG.sched&&PBG.sched.mineByCode(code); if(sx){ SCHED={at:sx.at,pub:sx.pub}; PRV=SCHED.pub===false; saveLast('host'); hostPresence(); lobby(); } }catch(e){} },ms));
   }
+  // Link mời có phiên và nút vào lại chỉ dành cho đúng ghế cũ. Nhập mã phòng
+  // là thao tác chủ động riêng: cho phép khách chưa có ghế vào xem/thế chỗ theo luật phòng.
+  function loiVaoVan(st,pid,inv,resume,canMask){
+    if(isOver(st)) return 'Ván đã kết thúc.';
+    if(!Array.isArray(st.seats))return 'Chưa nhận được dữ liệu ghế hợp lệ.';
+    const hasSeat=st.seats.some(x=>x&&!x.bot&&x.pid===pid);
+    if(!hasSeat&&(inv||resume))return 'Ván đã bắt đầu. Bạn không có chỗ trong ván này.';
+    if(!hasSeat&&!canMask)return 'Trò chơi này chưa hỗ trợ vào xem giữa ván.';
+    return '';
+  }
   async function joinRoom(code, watch=false, resume=null){ const ticket=++roomEpoch;
     code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length<4){ toast('Mã phòng gồm 4 ký tự'); return; }
     if(watch) return xemPhong(code);
@@ -841,8 +851,8 @@ const Table = (()=>{
         const others=new Set(r.peers().filter(x=>x.presence.role==='guest'&&!x.presence.gone&&x.presence.pid!==PID).map(x=>x.presence.pid));
         if(1+others.size>=CFG.maxPlayers)return stop('Phòng đã đầy.');
       }else if(p.st){
-        if(isOver(p.st))return stop('Ván đã kết thúc.');
-        if(!(NGOI&&Date.now()-NGOI<90000)&&!p.st.seats?.some(x=>x&&!x.bot&&x.pid===PID))return stop('Ván đã bắt đầu. Bạn không có chỗ trong ván này.');
+        const why=loiVaoVan(p.st,PID,inv,resume,!!XEM()?.coThe(CFG.id));
+        if(why)return stop(why);
       }
     }
     savedS=null;
