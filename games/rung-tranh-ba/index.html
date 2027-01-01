@@ -2157,7 +2157,7 @@ function after(){
 }
 /* HẾT VÁN: luật dừng ngay (S.over), còn trên bàn thì diễn nốt việc cuối, điểm bay về ô người chơi và số chạy tới tổng thật (30 hay hơn), rồi mới mở bảng thắng */
 function finish(w, why, tt){
-  if (S.over) return; S.over = true; const s = S, lien = GIO.tua || (REPLAY && !NET.on); CUOI = lien ? null : s; if (lien){ NHAY.xoa(); QH.dong(); } refresh();
+  if (S.over) return; S.over = true; if(NET.on&&NET.room) netStatus(); const s = S, lien = GIO.tua || (REPLAY && !NET.on); CUOI = lien ? null : s; if (lien){ NHAY.xoa(); QH.dong(); } refresh();
   const mo = () => { if (S !== s) return; CUOI = null; NHAY.xoa(); QH.dong(); refresh(); bangThang(w, why, tt); document.getElementById('over').style.display = 'flex'; if (lien) return; try { sfx(w && !s.ai[w] ? 'win' : 'lose'); if (w && !s.ai[w]) sfx('cheer'); } catch (e){} };
   if (lien) return mo();
   const chot = () => {
@@ -3426,7 +3426,7 @@ function netStatus(){
   const code=NET.code, title='Rừng Tranh Bá', id='rung-tranh-ba', room=NET.room;
   if(!room){window.PBG?.syncRoom?.(null,title,0);return}
   const link=location.origin+location.pathname+'#p-'+code;
-  window.PBG?.syncRoom?.({code,title,id,link,rid:room.session},title+' · phòng '+code,NET.on&&NET.fac?2:0);
+  window.PBG?.syncRoom?.({code,title,id,link,rid:room.session},title+' · phòng '+code,NET.on&&NET.fac&&!S.over?2:0);
   if(!NET.host){if(room.lastListing){room.lastListing='';room.announce(null)}return}
   const names=netPeers().map(x=>clN(x.p.nm)||'Người chơi');
   const a={g:id,t:title,code,host:netName(NET.id),open:!NET.started,n:names.length,max:4,names};
@@ -3582,12 +3582,12 @@ function netHostStart(){
 function netBegin(st, lai){
   if (NET.started) return; NET.started = true; NET.st = st; NET.log = lai ? lai.log : [];
   NET.fac = FACS.find(f => st.seats[f] === NET.id) || null; NET.on = true; NET.rv = st.rv || 1; NET.applied = 0; NET.acts = lai ? lai.acts : []; NET.seats = st.seats; Object.keys(TENP).forEach(k => delete TENP[k]);
-  NET.room.presence({acts: NET.acts,seed:st.seed});netStatus();
+  NET.room.presence({acts: NET.acts,seed:st.seed});
   window.__seed = st.seed;
   FACS.forEach(x => { ACTIVE[x] = st.act ? !!st.act[x] : true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; AILV[x] = (st.lv && st.lv[x]) || 'med'; });
   document.getElementById('over').style.display = 'none';
   if (!lai){ auInit(); sfx('start'); } if (paradeOn) stopParade(true);
-  gameStarted = true; newGame(KEEPC[st.seed % KEEPC.length]); window.__seed = null; NET.van = true; NET.veLai = null;
+  gameStarted = true; newGame(KEEPC[st.seed % KEEPC.length]); window.__seed = null; NET.van = true; NET.veLai = null; netStatus();
   document.body.classList.add('playing'); hideMenu(); refresh(); fitCam(); if (lai) return; ghiVan();
   toast(NET.fac ? `Bạn chơi ${MENU_F[NET.fac][0]}. Chờ tới lượt của phe bạn.` : 'Bạn đang xem ván.');
   if (NET.fac) showTip(NET.fac);
