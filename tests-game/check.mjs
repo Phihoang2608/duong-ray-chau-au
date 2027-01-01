@@ -64,7 +64,17 @@ for (const id in matrix) if (!ids.includes(id)) err.push(`Game "${id}" có trong
 /* 5. Service worker: mọi file lưu trước phải có thật; sửa web thì phải tăng V để người chơi không bị lẫn bản cũ và mới */
 const sw = read('sw.js'), V = +(sw.match(/const V = (\d+);/) || [])[1];
 if (!V) err.push('sw.js: không đọc được "const V"');
-for (const m of (sw.match(/PRECACHE = \[([\s\S]*?)\]/) || ['', ''])[1].matchAll(/'\.\/([^']*)'/g)) if (m[1] && !has(m[1])) err.push(`sw.js: PRECACHE có file không tồn tại ${m[1]}`);
+// PRECACHE dùng URL (có thể có ?v=...); kiểm tra file trên đĩa theo pathname,
+// không đổi URL được cache. File không tồn tại vẫn là lỗi, dù có query/hash.
+function missingPrecacheFiles(source, exists) {
+  const missing = [];
+  for (const m of (source.match(/PRECACHE = \[([\s\S]*?)\]/) || ['', ''])[1].matchAll(/'\.\/([^']*)'/g)) {
+    const pathname = m[1].split(/[?#]/, 1)[0];
+    if (pathname && !exists(pathname)) missing.push(m[1]);
+  }
+  return missing;
+}
+for (const u of missingPrecacheFiles(sw, has)) err.push(`sw.js: PRECACHE có file không tồn tại ${u}`);
 const base = process.env.LIVE_REF || 'origin/main';
 try {
   const old = +(git('show', `${base}:sw.js`).match(/const V = (\d+);/) || [])[1];
