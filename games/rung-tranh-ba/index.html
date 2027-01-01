@@ -352,9 +352,18 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 #tinh .k-vag .tai{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(orientation:portrait){#lenh.p-vag{width:auto;flex-direction:row;--size:24px}#lenh.p-vag .tl,#lenh.p-vag .lkRel{display:none}#lenh .lkGrid{grid-template-columns:repeat(8,1fr)}#lenh .lkRow{width:auto;padding:3px}}
 
-#uhb .huyFx{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:5px 13px 5px 6px;border:2px solid #ffcf62;border-radius:50px;color:white;background:linear-gradient(#388536,#164320);box-shadow:0 4px 10px #23190166;font:800 clamp(16px,3vh,24px)/1 var(--chu);white-space:nowrap}
-#uhb .huyFx img{width:clamp(32px,7vh,54px);height:auto;object-fit:contain}
-#uhb .huyFx img.si{width:clamp(25px,5vh,40px)}
+#uhb .woodFx{position:fixed;z-index:48;pointer-events:none;left:50%;top:28%;transform:translate(-50%,-50%);max-width:calc(100vw - 16px)}
+#uhb .woodFx *{pointer-events:none}
+#uhb .huyFx{display:flex;align-items:center;gap:.42em;padding:.22em .68em .22em .24em;border:1.5px solid #f8d995;border-radius:2em;background:linear-gradient(#286746,#15442f);color:#fffbea;box-shadow:0 3px 8px #24190855;font:800 min(4.1vw,clamp(13px,2.6vh,20px))/1.15 var(--chu);white-space:nowrap;max-width:100%;box-sizing:border-box}
+#uhb .huyFx>.woodAv,#uhb .huyFx .woodIcon{flex:none;width:2.35em;height:2.35em;border:1px solid #ffe0a0;border-radius:50%;object-fit:cover;box-sizing:border-box}
+#uhb .huyFx .woodIcon{position:relative;background:radial-gradient(circle at 35% 25%,#fff6d7,#d6aa61);box-shadow:inset 0 -2px 3px #764a2755;display:grid;place-items:center}
+#uhb .huyFx .woodIcon>img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+#uhb .huyFx .woodIcon .piece{z-index:1}
+#uhb .huyFx .theUp{position:absolute;left:31%;top:10%;width:38%;height:58%;border:1px solid #ffe9a6;border-radius:15%;background:linear-gradient(135deg,#458657,#165139);box-shadow:0 1px 3px #321b0a99}
+#uhb .huyFx .woodText{display:grid;gap:.05em;min-width:0}
+#uhb .huyFx .woodText small{font-size:.74em;color:#e6eed9;font-weight:700}
+#uhb .huyFx strong{color:#ffdf89;font:inherit;font-variant-numeric:tabular-nums}
+#uhb .huyFx .woodMoon{font-size:.76em;color:#fffbea}
 #uhto .tl{padding:4px 7px;gap:6px}
 #uhto .uhAdd{margin-left:auto;border:1px solid #fff4bf;background:#ffdf84;color:#473006;border-radius:20px;padding:3px 12px;min-height:30px;font:800 clamp(13px,calc(15px * var(--k)),19px)/1.1 var(--chu);cursor:pointer;touch-action:manipulation}
 #uhto .uhAdd[aria-pressed=true]{color:#225817;background:white}
@@ -2515,6 +2524,7 @@ const trainCards = () => S.hand.wood.map((c, i) => ({c, i})).filter(x => SUITS3.
 function canTrain(){ const w = noAct('train'); return w || (totalB('wood') < 1 ? 'Cần có căn cứ' : !trainCards().length ? 'Cần 1 lá bài cùng loài với một căn cứ đã xây' : S.sup.wood.w < 1 ? 'Hết lính' : ''); }
 function doTrain(i){
   if (canTrain() || !trainCards().some(x => x.i === i)) return false; const c = discardAt('wood', i); S.sup.wood.w--; S.off++; syncStock();
+  UH.baoWood("train");
   log(`Liên minh Rừng huấn luyện sĩ quan (${S.off}) bằng 1 lá ${SUITVN[c]}. Mỗi sĩ quan cho thêm 1 hoạt động quân sự ban đêm.`); after(); return true;
 }
 
@@ -2914,7 +2924,7 @@ const QH = {el: null, hen: 0, dong(){ clearTimeout(QH.hen); if (QH.el){ QH.el.cl
       else [v, ...L].forEach(cheer); }, 2000, 100); }};
 /* CHỒNG ỦNG HỘ CỦA LIÊN MINH, ai cũng thấy: trả lá nào thì ký hiệu Cáo, Thỏ, Chuột, Chim của lá đó bay từ avatar Liên minh vào đúng khu, rồi thẻ Liên minh mọc từ dưới đất lên (moToken); lá nộp hay huy động thì bay úp vào chồng, chỉ Liên minh thấy mặt */
 const laKH = k => `<span class="lkh s-${k}">${sI(k)}</span>`;      // trong chồng ủng hộ chỉ cần biết loài: Phi muốn hiện ký hiệu, không hiện cả lá bài
-const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []; UH.den = []; if (UH.el) UH.el.innerHTML = ''; },
+const UH = {el: null, hen: [], woodTimer: 0, dong(){ clearTimeout(UH.woodTimer); UH.woodTimer = 0; UH.hen.forEach(clearTimeout); UH.hen = []; UH.den = []; if (UH.el) UH.el.innerHTML = ''; },
   khung(){ if (!UH.el){ UH.el = document.createElement('div'); UH.el.id = 'uhb'; document.body.append(UH.el); } return UH.el; },
   tam(e){ const r = e && e.getBoundingClientRect(); return r && r.width > 4 && getComputedStyle(e).visibility !== 'hidden' ? [r.left + r.width / 2, r.top + r.height / 2] : null; },
   den: [], chong: k => viewF() === 'wood' && (UHTO.mo && UH.tam(UHTO.el.querySelector(k ? `[data-k="${k}"] .lo` : '.cs')) || UH.tam(document.querySelector('#ke .uh .chong'))) || UH.tam(document.getElementById('chip_wood')) || [innerWidth / 2, 40],
@@ -2934,28 +2944,38 @@ const UH = {el: null, hen: [], dong(){ UH.hen.forEach(clearTimeout); UH.hen = []
   },
   don(){ const c = CL[5], x = d => (_fv.set(c.x + d, GY, c.z).project(camera).x + 1) / 2 * innerWidth; return Math.abs(x(1) - x(-1)) / 2; },      // một đơn vị trên bàn dài bao nhiêu điểm ảnh
   nhun(){ const q = viewF() === 'wood' ? UHTO.mo ? UHTO.el : document.querySelector('#ke .uh') : document.querySelector('#chip_wood .nut'); if (q && q === UHTO.el){ if (!giamDong && q.animate) q.animate([{transform: 'none'}, {transform: 'scale(1.045)'}, {transform: 'none'}], {duration: 300, easing: 'ease-out'}); } else if (q){ q.classList.remove('nhun'); void q.offsetWidth; q.classList.add('nhun'); setTimeout(() => q.classList.remove('nhun'), 420); } sfx('gan_la'); },
-  nhan(c, tu, idx){ if (GIO.tua || (REPLAY && !NET.on)) return;
-    if (tu === 'wood'){
-      const own = laMinh('wood'), k = own ? csuit(c) : '';
-      const [a,b] = own && UH.tam(document.querySelector(`#hand [data-card="${idx}"]`)) || chipTam('wood');
-      const o = UH.khung(), d = document.createElement('div');
-      d.className = 'huyFx';
-      d.innerHTML = `<img src="${DKG.mobilize}" alt="">Huy động` + (own ? sI(k) + SUITVN[k] : '');
-      o.querySelector('.huyFx')?.remove(); o.append(d);
-      UH.hen.push(setTimeout(() => {
-        if (!d.isConnected) return;
-        if (own && !laMinh('wood')) return d.remove();
-        const [x,y] = own && UHTO.mo && UH.tam(UHTO.el.querySelector(`[data-k="${k}"] .lo i:last-child`)) || UH.chong(k);
-        const [cx,cy] = UH.tam(d) || [innerWidth/2,innerHeight*.42];
-        const at = (u,v,r) => `translate(-50%,-50%) translate(${u-cx}px,${v-cy}px) scale(${r})`;
-        if (!giamDong && d.animate) d.animate([
-          {transform:at(a,b,.25),opacity:0},{transform:at(cx,cy,1),opacity:1,offset:.24},
-          {transform:at(cx,cy,1),opacity:1,offset:.7},{transform:at(x,y,.14),opacity:0}
-        ],{duration:1100,easing:'ease-in-out',fill:'both'});
-        UH.hen.push(setTimeout(() => { if (d.isConnected){ d.remove(); UH.nhun(); } },1100));
-      }, 32));
-      return;
+  baoWood(kind){
+    if (GIO.tua || (REPLAY && !NET.on) || hetVan() || document.hidden) return;
+    const root = UH.khung(), train = kind === 'train', count = train ? S.off : suppTotal();
+    let box = root.querySelector('.woodFx');
+    if (!box){ box = document.createElement('div'); box.className = 'woodFx'; root.append(box); }
+    const prev = box.firstElementChild;
+    const n = prev && prev.dataset.kind === kind && +prev.dataset.count === count - 1 ? +prev.dataset.n + 1 : 1;
+    const d = document.createElement('div');
+    Object.assign(d.dataset, {kind,count,n});
+    d.className = 'huyFx';
+    d.setAttribute('role','status');
+    // Chỉ dùng thông tin công khai, không lộ loại bài đã bỏ.
+    d.innerHTML = `<img class="woodAv" src="${avF('wood')}" alt="Liên Minh"><i class="woodIcon"><img src="${DKG[kind]}" alt=""></i><span class="woodText"><small>Liên Minh · ${train ? 'Huấn luyện' : 'Huy động'}</small><strong>+${n} ${train ? 'sĩ quan' : 'lá Ủng hộ'}</strong>${train ? `<span class="woodMoon">+${n} hành động ban đêm</span>` : ''}</span>`;
+    clearTimeout(UH.woodTimer); box.replaceChildren(d);
+    if (!giamDong && !matchMedia('(prefers-reduced-motion: reduce)').matches && d.animate){
+      const icon = d.querySelector('.woodIcon'), badge = icon.firstElementChild;
+      const piece = document.createElement(train ? 'img' : 'span');
+      if (train){ piece.src = 'do-choi/mu-wood.webp'; piece.alt = ''; piece.className = 'piece'; }
+      else piece.className = 'theUp';
+      icon.append(piece);
+      d.animate([{opacity:.25,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
+      piece.animate([{transform:'translate(-65%,-60%) scale(.65)',opacity:0},{transform:'translateY(-20%) scale(1.15)',opacity:1,offset:.48},{transform:'scale(.45)',opacity:0}],{duration:540,easing:'ease-in-out',fill:'forwards'});
+      badge.animate([{transform:'scale(.82)'},{transform:'scale(1.18)',offset:.55},{transform:'none'}],{delay:470,duration:320,easing:'ease-out'});
+      d.querySelector('strong').animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'none'}],{delay:520,duration:300});
+      d.animate([{opacity:1},{opacity:0}],{delay:2000,duration:200,fill:'forwards'});
+      if (!train) sfx('gan_la');
+      else sfx('cheer');
     }
+    UH.woodTimer = setTimeout(() => { box.remove(); UH.woodTimer = 0; }, 2200);
+  },
+  nhan(c, tu, idx){ if (GIO.tua || (REPLAY && !NET.on)) return;
+    if (tu === 'wood') return UH.baoWood('mobilize');
     const bo = () => { const i = UH.den.indexOf(c); if (i >= 0) UH.den.splice(i, 1); if (UHTO.mo) uhtoVe(true); }; if (laMinh('wood')) UH.den.push(c); queueMicrotask(() => vq(() => {
       if (GIO.tua || hetVan()) return bo(); const o = UH.khung(), thay = laMinh('wood'), di = document.getElementById(tu === 'bai' ? 'chipRound' : 'chip_' + tu), [a, b] = UH.tam(di) || [innerWidth / 2, innerHeight / 2], [x, y] = UH.chong(thay ? csuit(c) : ''), w = Math.max(54, Math.min(110, innerHeight * .19)), d = document.createElement('div');
       d.className = 'lb'; d.style.cssText = `--w:${w}px;--cw:${w}px;left:${x - w / 2}px;top:${y - w * .7}px`; d.innerHTML = thay ? `<span class="mt">${laKH(csuit(c))}</span>` : `<span class="ul thay">${LAB}</span>`; o.append(d); sfx('deal'); const xong = () => { d.remove(); bo(); UH.nhun(); };
