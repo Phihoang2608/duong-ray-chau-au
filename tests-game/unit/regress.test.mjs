@@ -217,3 +217,17 @@ test('Đảo Khai Hoang: đổi xong tài nguyên sang đúng người, đúng s
 test('Đảo Khai Hoang: thẻ Hiệp sĩ được ghi riêng, không ai phải bỏ bài, dời xong thì hết', () => {
   const { L, S, t } = KHV('hard', [0]); S.dice = [3, 4]; S.P[0].dev = ['knight']; S.P[1].res = [3, 3, 3, 3, 0]; S.robber = S.hex.findIndex(h => h.res >= 5); assert.ok(L.apply(S, 0, { t: 'knight' }, t)); assert.equal(S.kn, 1); assert.equal(S.step, 'robber'); assert.equal(S.disc ?? null, null); assert.equal(L.tot(S.P[1].res), 12);
   assert.equal(L.botAction(S, 0, t + 1000), null, 'máy chờ lá thẻ hiện xong'); const a = L.botAction(S, 0, t + 2000); assert.equal(a.t, 'robber'); assert.ok(L.apply(S, 0, a, t + 2000)); assert.equal(S.kn, undefined); assert.equal(S.step, 'main'); });
+
+
+// 01/01/2027 — PRECACHE dùng URL có ?v=5, file thật vẫn là core/land.js.
+test('PRECACHE: kiểm tra pathname, không bỏ lọt file thiếu có query/hash', () => {
+  const src = read('tests-game/check.mjs');
+  const start = src.indexOf('function missingPrecacheFiles(');
+  const end = src.indexOf('\nfor (const u of missingPrecacheFiles', start);
+  assert.ok(start >= 0 && end > start);
+  const missing = vm.runInNewContext('(' + src.slice(start, end) + ')');
+  const sw = "const PRECACHE = ['./', './core/land.js?v=5', './core/land.js#x', './absent.js?v=5', './missing.js', './missing.css#x'];";
+  const exists = p => p === 'core/land.js';
+  assert.deepEqual(Array.from(missing(sw, exists)), ['absent.js?v=5', 'missing.js', 'missing.css#x']);
+  assert.equal(missing(read('sw.js'), p => fs.existsSync(new URL('../../' + p, import.meta.url))).length, 0);
+});
