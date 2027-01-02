@@ -59,7 +59,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218wood386"></script>
-<script src="ui.js?v=20270102chuc"></script>
+<script src="ui.js?v=20270102moi"></script>
 <script src="setup.js?v=20261222tinh2"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -759,9 +759,12 @@ border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,inset 0 0 0 4px #4d2
 .kh-aw.mat .tia{background:radial-gradient(circle,rgba(190,40,20,.55),transparent 65%);animation:none}
 .kh-aw .anh{position:relative;width:200px;height:200px;margin:0 auto}
 .kh-aw .anh img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(20,8,0,.65))}
-.kh-aw.mat .anh img{filter:grayscale(.75) brightness(.8)}
-.kh-aw .anh em{position:absolute;right:2px;top:6px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;font-style:normal;color:#3a210c;background:linear-gradient(180deg,#ffe9a8,#f2b233);border:3px solid #5a330f;box-shadow:0 4px 8px rgba(0,0,0,.45)}
-.kh-aw.mat .anh em{color:#fff;background:linear-gradient(180deg,#e8553c,#9c1f10)}
+.kh-aw.mat .anh>img{filter:grayscale(.75) brightness(.8)}
+.kh-aw .anh em{position:absolute;right:-12px;top:-10px;width:88px;height:88px;font-style:normal;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.kh-aw .anh em img{width:100%;height:100%;object-fit:contain;filter:none}
+/* đồng xu ngôi sao và kiểu chữ giống hệt ô điểm cạnh avatar (.vtk) */
+.kh-aw .anh em b{position:absolute;left:0;right:0;top:50%;transform:translateY(-47%);text-align:center;font:800 38px/1 "KhFont","Baloo 2","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:6px #5a3200;paint-order:stroke fill}
+.kh-aw.mat .anh em b{-webkit-text-stroke-color:#8c1a0c}
 .kh-aw .chu,.kh-cuop{border-radius:18px;background:linear-gradient(165deg,#7a4c22,#4a2a12);border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,0 12px 30px rgba(0,0,0,.55);color:#fff3d6}
 .kh-aw .chu{position:relative;margin-top:-10px;padding:10px 14px 12px;border-bottom:7px solid var(--pc)}
 .kh-aw small,.kh-aw .chu span{display:block;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kh-aw small{font-size:17px;color:#ffe9b8}
@@ -1609,6 +1612,12 @@ body:has(#kh) :is(.kbn,.kbuild,.kcong,.kbadge){display:none!important}
 #kh .kh-offer-actions button:disabled{opacity:.45;cursor:default}
 @media (orientation:portrait) and (max-width:900px){#kh .khwrap{grid-template-rows:30px clamp(48px,7dvh,62px) 49px minmax(0,1fr) clamp(44px,6.8dvh,58px) clamp(44px,7.8dvh,56px) clamp(64px,13dvh,96px)!important}}
 @media (orientation:landscape){#kh .kh-offer-layer{align-items:center}#kh .kh-offer-sheet{border-radius:15px}}
+/* chừa hàng tài nguyên: nền tối có khoét đúng chỗ đó (ui.js chuaTaiNguyen) */
+#kh .kh-offer-layer{box-sizing:border-box;padding:0 var(--ofr,0px) var(--ofb,0px) 0}
+#kh .kh-offer-layer>.kh-ref-backdrop{background:none!important;backdrop-filter:none!important}
+#kh .kh-offer-layer::before{content:"";position:absolute;left:var(--hx,-99px);top:var(--hy,-99px);width:var(--hw,0px);height:var(--hh,0px);border-radius:12px;box-shadow:0 0 0 200vmax rgba(18,10,5,.62);pointer-events:none}
+#kh .kh-offer-layer .kh-offer-sheet{max-height:calc(100% - 16px)}
+#kh .kh-offer-layer.cao .kh-offer-sheet{width:min(calc(100% - 12px),440px);border-radius:16px;padding-bottom:0}
 @media (orientation:landscape) and (min-height:641px), (min-width:901px) and (min-height:641px){#kh .khwrap{grid-template-rows:49px minmax(0,1fr)!important}}
 @media (orientation:landscape) and (max-height:640px){#kh .khwrap{grid-template-rows:39px minmax(0,1fr)!important}#kh .kh-notice-own .kh-notice-status,#kh .kh-notice-seven .kh-notice-status{font-size:14px}#kh .kh-notice-trade .kh-notice-status{font-size:13px}#kh .kh-notice-offer{min-height:27px}}
 

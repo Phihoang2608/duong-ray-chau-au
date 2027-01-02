@@ -273,7 +273,7 @@ const KHUI=(()=>{
       const so=moi<0?0:c==='lr'?S.P[moi].lr:S.P[moi].knights, tu=truoc>=0&&!mat?'từ '+nm(truoc):'';
       say(moi<0?'Đường của bạn bị cắt, mất '+ten:`${toi?'Bạn':'<b>'+nm(moi)+'</b>'} giành ${ten} (+2)${mat?' của bạn':tu?' '+tu:''}`);
       big(()=>{ const el=document.createElement('div'); el.className='kh-aw'+(toi?' toi':'')+(mat?' mat':'');
-        el.innerHTML=`<i class="tia"></i><div class="anh"><img src="assets/${anh}.webp?v=2026112823y" alt=""><em>${mat?'−2':'+2'}</em></div>
+        el.innerHTML=`<i class="tia"></i><div class="anh"><img src="assets/${anh}.webp?v=2026112823y" alt=""><em><img src="assets/vp-coin.webp?v=2026112823y" alt=""><b>${mat?'−2':'+2'}</b></em></div>
           <div class="chu" style="--pc:${moi>=0?PC[moi]:'#9c1f10'}"><small>${mat?'Bạn bị mất danh hiệu':toi?'Chúc mừng bạn!':'Chúc mừng '+nm(moi)+'!'}</small><b>${ten}</b><span>${moi<0?'Đường của bạn đã bị cắt':mat?nm(moi)+' đã giành mất':so+(c==='lr'?' đoạn đường':' hiệp sĩ')+(tu?' · giành '+tu:'')}</span></div>`;
         keu(tieng,0,.9); mat?keu('dao-buon',650,.8):keu('dao-chuc',650,toi?.95:.7);
         if(toi) setTimeout(()=>{ try{ FX.confetti(innerWidth/2,innerHeight*.4,window.KH_LITE?50:130); }catch(e){} },250);
@@ -327,7 +327,7 @@ const KHUI=(()=>{
     const vv=window.visualViewport, vh=Math.max(200,(vv?vv.height:innerHeight)-hh), vw=vv?vv.width:innerWidth;
     let s=Math.min(1.4,vh/412); /* 412: đủ chỗ cho cả ô chat ở cột phải (380 bị hụt ~30px) */ if(vw/s<700) s=vw/700; s=Math.max(.55,s);
     el.style.cssText=`width:${(vw/s).toFixed(1)}px;height:${(vh/s).toFixed(1)}px;transform:scale(${s.toFixed(4)});transform-origin:0 0`; }
-  window.addEventListener('resize',()=>requestAnimationFrame(fit)); window.addEventListener('orientationchange',()=>setTimeout(fit,250));
+  window.addEventListener('resize',()=>requestAnimationFrame(()=>{ fit(); setTimeout(chuaTaiNguyen,60); })); window.addEventListener('orientationchange',()=>setTimeout(fit,250));
   if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>requestAnimationFrame(fit));
   document.addEventListener('fullscreenchange',()=>setTimeout(fit,100)); document.addEventListener('webkitfullscreenchange',()=>setTimeout(fit,100));
   function setH(el,h){ if(el.__h===h) return; el.__h=h; el.innerHTML=h; }
@@ -363,9 +363,14 @@ const KHUI=(()=>{
   let panel='', seenOffer='', offerAt=0, wasInvited=false, pendingOffer=null, pendingOfferTimer=null, tradeError='';
   /* cú chạm đang dở đúng lúc bảng vừa hiện thì không được tính là đóng, từ chối hay hủy */
   const early=e=>Date.now()-offerAt<450&&!!e.target.closest('.kh-offer-layer');
+  /* Lời mời trao đổi: chừa nguyên hàng tài nguyên của mình (điện thoại dọc ở đáy, màn ngang ở cột bên), để vừa đọc lời mời vừa thấy mình đang có gì (Phi 02/01/2027) */
+  function chuaTaiNguyen(){ const of=root&&root.querySelector('.kh-offer-layer'); if(!of||of.hidden) return; const h=root.querySelector('.hand'), lop=of.getBoundingClientRect(), tl=lop.width/of.offsetWidth||1, b=h&&h.getBoundingClientRect(),   /* màn ngang cả khu chơi bị thu nhỏ: đổi về tỉ lệ của lớp */
+      q=b&&{left:(b.left-lop.left)/tl,top:(b.top-lop.top)/tl,width:b.width/tl,height:b.height/tl}, W=of.offsetWidth, H=of.offsetHeight, co=!!q&&q.width>10&&q.height>10, day=co&&q.width>W*.6;
+    const v={'--ofb':day?Math.max(0,H-q.top+8):0,'--ofr':co&&!day&&q.left>300?W-q.left+8:0,'--hx':co?q.left-3:-99,'--hy':co?q.top-3:-99,'--hw':co?q.width+6:0,'--hh':co?q.height+6:0};
+    for(const k in v){ const t=Math.round(v[k])+'px'; if(of.style.getPropertyValue(k)!==t) of.style.setProperty(k,t); } of.classList.toggle('cao',day); }
   function syncPanel(){ if(!root) return; ['build','chat','dev','offer'].forEach(k=>root.classList.toggle('kh-panel-'+k,panel===k));
     const compose=root.querySelector('.kh-trade-compose'); if(compose)compose.hidden=!pop||!!(lastArgs&&lastArgs[0].offer);
-    const ref=root.querySelector('.kh-ref-layer'); if(ref) ref.hidden=panel!=='build'; const of=root.querySelector('.kh-offer-layer');if(of)of.hidden=panel!=='offer';
+    const ref=root.querySelector('.kh-ref-layer'); if(ref) ref.hidden=panel!=='build'; const of=root.querySelector('.kh-offer-layer');if(of){of.hidden=panel!=='offer';chuaTaiNguyen();}
     const title=root.querySelector('.lft .kh-sheet-head b'); if(title) title.textContent=panel==='dev'?'Thẻ phát triển':'Xây dựng';
     root.querySelectorAll('[data-kh-panel]').forEach(b=>{const k=b.dataset.khPanel;if(k!=='close') b.setAttribute('aria-pressed',String(k==='players'?panel!=='chat':panel===k));}); }
   function render(S,ME,api){
