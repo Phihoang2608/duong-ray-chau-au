@@ -3,7 +3,7 @@
 import fs from 'fs'; import vm from 'vm';
 const G=new URL('../../games/thung-lung/',import.meta.url), c=vm.createContext({console});
 vm.runInContext(fs.readFileSync(new URL('game.js',G),'utf8')+';this.X={TL,TL_ANIMALS,TL_LINH,TL_SEASONS,TL_MUA,tlCodeName,tlXa}',c); const {TL,TL_ANIMALS,TL_LINH,TL_SEASONS,TL_MUA,tlCodeName,tlXa}=c.X;
-const im=(n,w,h)=>`<img src="assets/do-choi/${n}.webp?v=4" alt="" width="${w}" height="${h||w}" style="object-fit:contain;vertical-align:middle" loading="lazy">`;
+const im=(n,w,h)=>`<img src="assets/do-choi/${n}${/^o-/.test(n)?'.svg':'.webp'}?v=5" alt="" width="${w}" height="${h||w}" style="object-fit:contain;vertical-align:middle" loading="lazy">`;
 const CU=TL_ANIMALS.filter(a=>!a.gon), GON=TL_ANIMALS.filter(a=>a.gon);
 const IC={b:'o-b',g1:'o-g1',g2:'o-g2',g3:'o-g3',t1:'o-t1',t2:'o-t2',t3:'o-t3',y1:'o-y1',y2:'o-y2',r:'o-rn'}, ic=k=>IC[k]?im(IC[k],54,72):'';
 const sec=(id,n,t,h)=>`<section class="box" id="${id}"><h2><span class="no">${n}</span>${t}</h2>${h}</section>`;
