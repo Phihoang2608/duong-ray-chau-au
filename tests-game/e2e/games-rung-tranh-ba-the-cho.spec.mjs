@@ -49,7 +49,7 @@ test('rung-tranh-ba – vào xem ván đang chơi rồi thế chỗ máy, cả p
   expect([...da].sort()).toEqual(['vag', 'wood']);
   /* tải lại trang: người mới ngồi và cả chủ phòng đều về đúng ghế, ván vẫn khớp */
   await toi([m, v, k], (a, b, c) => [a, b, c].every(x => x.yen && x.f === a.f && x.ph === 'day' && x.ap === a.ap) && a.f !== 'bird', 240_000, 'lúc yên để tải lại');
-  for (const [p, f] of [[A, 'vag'], [m, 'cat']]) { await p.reload(); await p.waitForFunction(() => window.__game && __game.NET.on && !__game.NET.vao && !document.getElementById('loading'), null, { timeout: 150000 }); await dep(p); await thua(p); const a = await p.evaluate(NHIN); expect([a.fac, a.ai], 'về đúng ghế ' + f).toEqual([f, 'bird']); await khop([m, v, k], 'sau khi ' + f + ' tải lại trang'); }
+  for (const [p, f] of [[A, 'vag'], [m, 'cat']]) { /* trang đóng thì máy chủ báo người đó đã rời, như mạng thật */ broker.drop(p); await p.reload(); await p.waitForFunction(() => window.__game && __game.NET.on && !__game.NET.vao && !document.getElementById('loading'), null, { timeout: 150000 }); await dep(p); await thua(p); const a = await p.evaluate(NHIN); expect([a.fac, a.ai], 'về đúng ghế ' + f).toEqual([f, 'bird']); await khop([m, v, k], 'sau khi ' + f + ' tải lại trang'); }
   /* chơi tiếp thêm một vòng, vẫn khớp */
   const r0 = (await m.evaluate(NHIN)).r; await toi([m, v, k], (a, b, c) => [a, b, c].every(x => x.yen && x.f === a.f && x.ph === a.ph && x.ap === a.ap && (x.r > r0 || x.het)), 420_000, 'thêm một vòng'); await khop([m, v, k], 'sau thêm một vòng');
   expect(M.loi).toEqual([]); expect(V.loi).toEqual([]); expect(K.loi).toEqual([]); for (const x of [M, V, K]) await x.ctx.close();
