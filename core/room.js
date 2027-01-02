@@ -112,3 +112,14 @@ const PeerRoom = {
 };
 
 (function(){ try{ const cs=document.currentScript; if(cs&&cs.src&&!window.Voice){ if(!window.PBG_TURN){ const t=document.createElement('script'); t.src=cs.src.replace(/room\.js(\?.*)?$/,'turn.js?v=5'); t.async=false; document.head.appendChild(t); } const v=document.createElement('script'); v.src=cs.src.replace(/room\.js(\?.*)?$/,'voice.js?v=12'); v.async=false; document.head.appendChild(v); } }catch(e){} })();
+
+/* ===== BẤM BACK / VUỐT BACK GIỮA VÁN: hỏi trước, không văng ra (Phi 02/01/2027) =====
+   Lúc đang có ván hoặc đang trong phòng thì thêm một bước vào lịch sử trình duyệt; bấm back chỉ lùi bước đó và hiện bảng hỏi như nút ngôi nhà.
+   dang() = có gì để mất không;  hoi() = mở bảng hỏi.  Không có gì để mất thì back đi thẳng như thường. Lùi hai lần liền không chạm gì thì trình duyệt vẫn cho ra: không ai bị nhốt. */
+window.GiuVan=(()=>{ let c=null, giu=!!(history.state&&history.state.vanGiu), lui=false;
+  const dang=()=>{ try{ return !!(c&&c.dang()); }catch(e){ return false; } };
+  const them=()=>{ if(giu||lui||!dang()) return; try{ history.pushState(Object.assign({},history.state,{vanGiu:1}),'',location.href); giu=true; }catch(e){} };
+  addEventListener('popstate',()=>{ if(!c) return; if(history.state&&history.state.vanGiu){ giu=true; return; } if(!giu) return; giu=false;
+    if(dang()){ them(); try{ c.hoi(); }catch(e){} } else { lui=true; history.back(); setTimeout(()=>{ lui=false; },1500); } });
+  return { dat(o){ const moi=!c; c=o; if(moi) setInterval(them,500); them(); },
+    di(u){ lui=true; giu?location.replace(u):location.href=u; } }; })();

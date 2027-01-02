@@ -12,7 +12,7 @@ async function mo({ A, B }, id = ID) {
   await expect(A.page.locator('#tb-box')).toContainText('Lương', { timeout: 15000 }); await A.page.evaluate(() => document.querySelector('#tb-box [data-wr=add]').click()); await A.page.click('#l-start');
   for (const p of [A.page, B.page]) await expect.poll(async () => (await the(p))?.me ?? -1, { timeout: 25000 }).toBeGreaterThanOrEqual(0); for (const p of [A.page, B.page]) await settle(p, 300);
 }
-const roi = async (X, broker) => { await X.page.goBack(); await X.page.waitForTimeout(500); broker.drop(X.page); await dismiss(X.page); };
+const roi = async (X, broker) => { await X.page.goto('/'); /* V 635: back thì có bảng hỏi (back-hoi-thoat.spec.mjs); đây là lúc đã ra hẳn: back hai lần liền, đóng tab, máy tắt trang */ await X.page.waitForTimeout(500); broker.drop(X.page); await dismiss(X.page); };
 const veGhe = async (X, ghe, mode) => { await expect.poll(async () => (await the(X.page))?.me ?? -1, { timeout: 40000, message: 'phải tự về đúng ghế cũ' }).toBe(ghe); if (mode) expect((await the(X.page)).mode).toBe(mode); };
 const cung = ({ A, B }) => expect.poll(async () => { const a = await the(A.page), b = await the(B.page); return !!a && !!b && a.v === b.v && a.v > 0; }, { timeout: 25000, message: 'hai máy cùng một ván' }).toBe(true);
 for (const ai of ['khach', 'chu']) {

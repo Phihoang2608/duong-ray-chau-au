@@ -3869,6 +3869,9 @@ menuEl.addEventListener('click', e => {
 document.getElementById('tMore').onclick = e => { e.stopPropagation(); document.getElementById('tools').classList.toggle('open'); };
 addEventListener('pointerdown', e => { const t = document.getElementById('tools'); if (t.classList.contains('open') && !e.target.closest('#tools')) t.classList.remove('open'); }, {passive: true});
 document.getElementById('tMenu').onclick = () => hoiRoi();
+/* bấm back của máy: cùng bảng hỏi với nút rời ván (core/room.js) */
+if (window.GiuVan) GiuVan.dat({ dang: () => !!(typeof NET !== 'undefined' && NET && NET.room) || (document.body.classList.contains('playing') && !document.body.classList.contains('inmenu')),
+  hoi: () => { const d = document.getElementById('rtbRoi'); if (d){ d.remove(); return; } document.body.classList.contains('inmenu') ? roomLeave() : hoiRoi(); } });
 /* Hỏi trước khi rời ván: luôn có đủ hai nút — rời và ở lại */
 function hoiRoi(){
   if (document.getElementById('rtbRoi')) return;

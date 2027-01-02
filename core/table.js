@@ -513,9 +513,14 @@ const Table = (()=>{
       document.addEventListener('click',e=>{ if(!e.target.closest('#tb-dd')&&!e.target.closest('#tb-menubtn')) ddMenu.classList.remove('open'); }); }
     /* Nút Home: hộp thoại xác nhận */
     const homeBtn=$('#tb-home');
-    if(homeBtn){ homeBtn.onclick=e=>{ e.preventDefault();
-      modal('Bạn có muốn rời đi không?','Bạn sẽ quay lại danh sách trò chơi.',
-        [{t:'Có, rời đi',pri:1,f:()=>{ ghiRoi(1); leaveQuiet(); location.href=ROOTP+'index.html'; }},{t:'Không'}]); }; }
+    const hoiThoat=()=>{ const ph=!!ROOM&&MODE!=='watcher', choi=ph&&!!S&&!LOBBY&&!isOver(S)&&ME>=0;
+      modal(ph?'Bạn có đồng ý thoát phòng không?':'Bạn có muốn rời đi không?','Bạn sẽ quay lại danh sách trò chơi.'+(choi?' Ghế của bạn vẫn được giữ, bấm <b>Vào lại</b> ở trang chủ để chơi tiếp.':''),
+        [{t:'Có, rời đi',pri:1,f:()=>{ ghiRoi(1); leaveQuiet(); const u=ROOTP+'index.html'; window.GiuVan?GiuVan.di(u):location.href=u; }},{t:'Không'}]); const m=$('#tb-modal'); m.dataset.thoat='1'; };
+    if(homeBtn){ homeBtn.onclick=e=>{ e.preventDefault(); hoiThoat(); }; }
+    /* nút back của máy / trình duyệt: cùng bảng hỏi với nút ngôi nhà. Đang mở trang luật thì back là đóng luật; bảng hỏi đang mở mà back nữa thì coi như chọn Không */
+    if(window.GiuVan) GiuVan.dat({ dang:()=>!!ROOM||(!!S&&!isOver(S)&&document.body.classList.contains('ingame')),
+      hoi:()=>{ const rp=document.getElementById('tb-rpage'); if(rp&&rp.style.display!=='none'){ rp.style.display='none'; return; }
+        const m=$('#tb-modal'); if(m.classList.contains('show')&&m.dataset.thoat){ closeModal(); return; } hoiThoat(); m.style.zIndex='2147483000'; /* nằm trên mọi bảng riêng của game (chọn người cướp, bỏ bài, xúc xắc…) */ } });
     /* Cài đặt: âm thanh (chung, hiệu ứng, nhạc nền, báo lượt, giọng đọc, rung) + màn hình (sáng/tối/bảo vệ mắt, độ sáng).
        Nạp core/caidat.js lần đầu bấm; lỗi mạng thì quay về bật/tắt tiếng như cũ để không bao giờ kẹt. */
     const camTat=()=>{ SFX.init(); SFX.on=!SFX.on; $('#tb-sound').innerHTML=(SFX.on?TI.sndOn:TI.sndOff)+' Cài đặt'; };
@@ -544,12 +549,12 @@ const Table = (()=>{
     document.addEventListener('pointerdown',()=>SFX.init());
   }
   function toast(msg, big){ const d=document.createElement('div'); if(big) d.className='big'; d.innerHTML=msg; $('#tb-toast').appendChild(d); setTimeout(()=>d.remove(),3000); }
-  function modal(title, html, btns){
+  function modal(title, html, btns){ { const m=$('#tb-modal'); delete m.dataset.thoat; m.style.zIndex=''; }
     $('#tb-mbox').innerHTML=`<h2>${title}</h2><div class="tb-mbody" style="line-height:1.5;margin:10px 0">${html}</div><div class="tb-grid"></div>`;
     const g=$('#tb-mbox .tb-grid'); (btns&&btns.length?btns:[{t:'Đóng',pri:1}]).forEach(b=>{ const e=document.createElement('button'); e.className='tbtn'+(b.pri?' pri':''); e.textContent=b.t; e.onclick=()=>{ closeModal(); b.f&&b.f(); }; g.appendChild(e); });
     $('#tb-modal').classList.add('show');
   }
-  function closeModal(){ $('#tb-modal').classList.remove('show'); }
+  function closeModal(){ const m=$('#tb-modal'); m.classList.remove('show'); m.style.zIndex=''; delete m.dataset.thoat; }
   /* ===== Báo lỗi ngay trong game: nút "🐞 Báo lỗi" nằm ngay sau mục "Tải app" trong menu ⋮ (không có thì sau "Hỏi đáp") ===== */
   function placeBug(){ const dd=document.getElementById('tb-dd'); if(!dd||document.getElementById('tb-bug')) return;
     const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.id='tb-bug'; b.innerHTML='🐞 Báo lỗi';

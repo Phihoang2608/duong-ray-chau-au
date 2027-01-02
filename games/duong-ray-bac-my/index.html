@@ -4209,7 +4209,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
   /* thanh điều hướng chung của web: [Home · tên game] [người chơi theo thứ tự lượt] [trò chuyện] [⋮] */
   const nvHb=document.createElement('button'); nvHb.id='nvHome'; nvHb.type='button'; nvHb.title='Về trang chủ'; nvHb.setAttribute('aria-label','Về trang chủ');
   nvHb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-  nvHb.onclick=()=>{ SFX.init(); showModal('Bạn có muốn rời đi không?','<p>Bạn sẽ quay lại danh sách trò chơi.</p>',[{label:'Có, rời đi',onClick:()=>{ location.href='../../index.html'; }},{label:'Không',onClick:()=>hideModal()}],{center:true}); };
+  nvHb.onclick=()=>{ SFX.init(); showModal('Bạn có muốn rời đi không?','<p>Bạn sẽ quay lại danh sách trò chơi.</p>',[{label:'Có, rời đi',onClick:()=>{ const u='../../index.html'; window.GiuVan?GiuVan.di(u):location.href=u; }},{label:'Không',onClick:()=>hideModal()}],{center:true}); };
+  /* bấm back của máy: cùng bảng hỏi với nút ngôi nhà (core/room.js) */
+  if(window.GiuVan) GiuVan.dat({ dang:()=>!!NET.room||!!(G&&G.players&&G.phase!=='idle'&&G.phase!=='end'&&$('#menu').classList.contains('hidden')),
+    hoi:()=>{ const m=$('#modal'); if(m&&m.classList.contains('show')&&/Bạn có muốn rời đi không/.test(m.textContent)){ hideModal(); return; } nvHb.onclick(); } });
   const nvHt=document.createElement('b'); nvHt.id='nvTitle'; nvHt.textContent='Đường Ray Bắc Mỹ';
   hd.insertBefore(nvHt, hd.firstChild); hd.insertBefore(nvHb, hd.firstChild);
   const cb=$('#chatBtn'); if(cb) hd.appendChild(cb);
