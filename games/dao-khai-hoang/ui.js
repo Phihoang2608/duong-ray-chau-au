@@ -248,17 +248,46 @@ const KHUI=(()=>{
     const i=v.findIndex((x,k)=>x>old.v[k]); if(i<0) return; const last=document.getElementById('kh-knight-fx'); if(last) last.remove();
     const fr=rectOf('.frame'); if(!fr||fr.width<10) return; const pl=rectOf(`.pl[data-p="${i}"]`), h=Math.round(Math.max(120,Math.min(250,fr.height*.5))), cx=fr.left+fr.width/2, cy=fr.top+fr.height/2;
     const el=document.createElement('div'); el.id='kh-knight-fx'; el.setAttribute('aria-hidden','true'); el.style.cssText=`left:${cx}px;top:${cy}px;--h:${h}px;--pc:${PC[i]}`;
-    el.innerHTML=`<div class="kkc">${A.devCard('knight').replace(/khfclip/g,'khfclip-fx')}</div><b>${i===ME?'Bạn':api.esc(S.seats[i].name)} dùng thẻ Hiệp sĩ</b>`; document.body.appendChild(el);
+    el.innerHTML=`<div class="kkc">${A.devCard('knight').replace(/khfclip/g,'khfclip-fx')}</div><b>${i===ME?'Bạn':api.esc(S.seats[i].name)} dùng thẻ Hiệp sĩ</b>`; document.body.appendChild(el); keu('dao-kiem',330,.95);   /* keng đúng lúc lá bài dừng lại */
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches, from=pl&&pl.width>3&&!still?`translate(${(pl.left+pl.width/2-cx).toFixed(0)}px,${(pl.top+pl.height/2-cy).toFixed(0)}px) scale(.2)`:'scale(.9)';
     el.firstChild.animate([{transform:from,opacity:0},{transform:'scale(1.06)',opacity:1,offset:.2,easing:'ease-out'},{transform:'scale(1)',opacity:1,offset:.28},{transform:'scale(1)',opacity:1,offset:.82},{transform:'scale(.94)',opacity:0}],{duration:1900,fill:'both',easing:'cubic-bezier(.3,.1,.2,1)'});
     el.lastChild.animate([{opacity:0},{opacity:0,offset:.15},{opacity:1,offset:.27},{opacity:1,offset:.82},{opacity:0}],{duration:1900,fill:'both'});
     setTimeout(()=>el.remove(),1950); }
   let hideMed=null;
-  function congrats(S,ev,ME){
-    try{SFX.fanfare();}catch(e){}
-    const c=ev.a==='road'?'lr':'la',m=root&&root.querySelector(`.pl[data-p="${ev.seat}"] .medal.${c}`);if(m)m.classList.add('land');
-    const t=root&&root.querySelector(`.pl[data-p="${ev.seat}"] .vtk`);if(t){t.classList.remove('kpul');void t.offsetWidth;t.classList.add('kpul');setTimeout(()=>t.classList.remove('kpul'),700);}
-  }
+  /* ===== Bảng lớn giữa bàn: danh hiệu và bị cướp (Phi 02/01/2027) =====
+     Chỉ để xem, không chặn bấm. Nhiều việc xảy ra liền nhau thì hiện lần lượt; lá Hiệp sĩ hiện xong mới tới danh hiệu.
+     Danh hiệu soi theo S.longest / S.largest đổi chủ, không theo S.ev: tin "giành Quân đội" bị tin "dùng Hiệp sĩ" ghi đè ngay trong cùng một nước nên trước đây không bao giờ hiện. */
+  let bigQ=[], bigT=0, awSeen=null;
+  const keu=(n,ms,vol)=>setTimeout(()=>{ try{ SFX.sig&&SFX.sig(n,{vol:vol||.85}); }catch(e){} },ms||0);
+  const tat=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bigClear(){ bigQ=[]; clearTimeout(bigT); bigT=0; document.querySelectorAll('.kh-big').forEach(e=>e.remove()); }
+  function big(make,ms){ if(document.hidden) return; if(bigQ.length<3) bigQ.push([make,ms]); if(!bigT) bigNext(document.getElementById('kh-knight-fx')?1500:0); }
+  function bigNext(doi){ bigT=setTimeout(()=>{ const x=bigQ.shift(); if(!x){ bigT=0; return; }
+      const fr=rectOf('.frame'); if(fr&&fr.width>10){ const el=x[0](), m=x[1]; el.classList.add('kh-big'); el.setAttribute('role','status'); el.style.left=fr.left+fr.width/2+'px'; el.style.top=fr.top+fr.height/2+'px'; document.body.appendChild(el);
+        const z=Math.min(1,Math.min(innerWidth-16,fr.width+40)/el.offsetWidth,Math.min(innerHeight-70,fr.height+60)/el.offsetHeight), T=k=>`translate(-50%,-50%) scale(${(z*k).toFixed(3)})`;
+        el.animate(tat()?[{transform:T(1),opacity:0},{transform:T(1),opacity:1,offset:.08},{transform:T(1),opacity:1,offset:.92},{transform:T(1),opacity:0}]:[{transform:T(.3),opacity:0},{transform:T(1.08),opacity:1,offset:.09},{transform:T(1),opacity:1,offset:.14},{transform:T(1),opacity:1,offset:.92},{transform:T(.9),opacity:0}],{duration:m,fill:'both',easing:'ease-out'});
+        setTimeout(()=>el.remove(),m); } bigNext(x[1]+120); },doi||0); }
+  const AWN={lr:['Con đường dài nhất','award-road','dao-road'],la:['Quân đội mạnh nhất','award-army','dao-army']};
+  function awardFX(S,ME,api){ const cu=awSeen, nay=awSeen={t0:S.t0,lr:S.longest,la:S.largest}; if(!cu||cu.t0!==S.t0||S.phase==='over'||(S.ev&&S.ev.k==='undo')) return;
+    ['lr','la'].forEach(c=>{ const moi=nay[c], truoc=cu[c]; if(moi===truoc) return; const [ten,anh,tieng]=AWN[c], toi=moi===ME&&ME>=0, mat=truoc===ME&&ME>=0, nm=i=>api.esc(S.seats[i].name); if(moi<0&&!mat) return;
+      const so=moi<0?0:c==='lr'?S.P[moi].lr:S.P[moi].knights, tu=truoc>=0&&!mat?'từ '+nm(truoc):'';
+      say(moi<0?'Đường của bạn bị cắt, mất '+ten:`${toi?'Bạn':'<b>'+nm(moi)+'</b>'} giành ${ten} (+2)${mat?' của bạn':tu?' '+tu:''}`);
+      big(()=>{ const el=document.createElement('div'); el.className='kh-aw'+(toi?' toi':'')+(mat?' mat':'');
+        el.innerHTML=`<i class="tia"></i><div class="anh"><img src="assets/${anh}.webp?v=2026112823y" alt=""><em>${mat?'−2':'+2'}</em></div>
+          <div class="chu" style="--pc:${moi>=0?PC[moi]:'#9c1f10'}"><small>${mat?'Bạn bị mất danh hiệu':toi?'Chúc mừng bạn!':'Chúc mừng '+nm(moi)+'!'}</small><b>${ten}</b><span>${moi<0?'Đường của bạn đã bị cắt':mat?nm(moi)+' đã giành mất':so+(c==='lr'?' đoạn đường':' hiệp sĩ')+(tu?' · giành '+tu:'')}</span></div>`;
+        keu(tieng,0,.9); mat?keu('dao-buon',650,.8):keu('dao-chuc',650,toi?.95:.7);
+        if(toi) setTimeout(()=>{ try{ FX.confetti(innerWidth/2,innerHeight*.4,window.KH_LITE?50:130); }catch(e){} },250);
+        if(moi>=0){ const m=root.querySelector(`.pl[data-p="${moi}"] .medal.${c}`); if(m) m.classList.add('land'); const t=root.querySelector(`.pl[data-p="${moi}"] .vtk`); if(t){ t.classList.remove('kpul'); void t.offsetWidth; t.classList.add('kpul'); setTimeout(()=>t.classList.remove('kpul'),700); } }
+        return el; },toi||mat?3600:3000); }); }
+  function cuopFX(S,ME,ev,api){ const r=stealDisplay(S,ME,ev,api); say(r.message); if(!r.card){ keu('dao-laugh',0,.7); return; }
+    const bi=ME>=0&&ME===ev.vic, duoc=ME>=0&&ME===ev.seat, nm=i=>api.esc(S.seats[i].name), ai=(i,t)=>`<div class="ai" style="--pc:${PC[i]}">${avt(S,i,api,'s')}<b>${i===ME?'Bạn':nm(i)}</b><small>${t}</small></div>`;
+    big(()=>{ const el=document.createElement('div'); el.className='kh-cuop'+(bi?' bi':'');
+      el.innerHTML=`<div class="td"><img src="assets/robber.webp?v=2026112823y" alt=""><b>${bi?'Bạn bị cướp 1 '+KH_RES[ev.r]+'!':duoc?'Bạn cướp được 1 '+KH_RES[ev.r]+'!':nm(ev.vic)+' bị cướp!'}</b></div><div class="hg">${ai(ev.vic,'mất 1 lá')}<div class="duong">${r.card}</div>${ai(ev.seat,'lấy 1 lá')}</div>`;
+      keu('dao-laugh',0,.8); if(bi) keu('dao-cuop',0,.9);
+      const la=el.querySelector('.kh-steal-card'), K=(x,z,g,o,f)=>({transform:`translateX(${x}px) scale(${z}) rotate(${g}deg)`,opacity:o,...(f?{offset:f}:{})}); if(!tat()) la.animate([K(-58,.5,-14,0),K(-40,1,-6,1,.22),K(-40,1,-6,1,.4),K(40,1,8,1,.72),K(40,1,8,1)],{duration:1900,fill:'both',easing:'ease-in-out'});
+      if(bi){ const d=document.createElement('div'); d.className='kh-big-do'; document.body.appendChild(d); d.animate([{opacity:0},{opacity:1,offset:.12},{opacity:.35,offset:.5},{opacity:0}],{duration:1500,fill:'both'}); setTimeout(()=>d.remove(),1500);
+        const o=root.querySelector(`.pl[data-p="${ME}"]`); if(o&&!tat()) o.animate([0,-7,7,-5,5,-2,0].map(x=>({transform:`translateX(${x}px)`})),{duration:520}); }
+      return el; },bi||duoc?2900:2000); }
   function stealDisplay(S,ME,ev,api){
     const thief=api.esc(S.seats[ev.seat].name), victim=api.esc(S.seats[ev.vic].name);
     if(!Number.isInteger(ev.r)||ev.r<0||ev.r>=KH_RES.length)return {message:'<b>'+victim+'</b> không có lá nào để lấy',card:null};
@@ -360,7 +389,7 @@ const KHUI=(()=>{
         onClick(e); const action=e.target.closest('[data-m],[data-a="buydev"]'); if(panel==='build'&&action&&!action.disabled){panel='';syncPanel();}
       }); tipInit(); zoomInit(); fit(); setTimeout(fit,300); root.addEventListener('change',onChange); }
     if(lastArgs&&(lastArgs[0].t0!==S.t0||lastArgs[1]!==ME)){
-      lastEv=null;document.querySelectorAll('.kh-steal-card').forEach(e=>{const flight=e.closest('.khfly');if(flight)flight.remove();});
+      lastEv=null;bigClear();
     }
     lastArgs=[S,ME,api]; const sig=S.hex.map(h=>h.res+'.'+h.num).join()+S.ports.join()+(window.KH_LITE?'L':'F');
     if (sig!==boardSig){ boardSig=sig; root.querySelector('#khs').innerHTML=A.board(S,VB); }
@@ -381,7 +410,6 @@ const KHUI=(()=>{
     if (!main) mode=null; if (!(my&&S.step==='robber')) robH=null;
     if (main&&P&&mode){ const C=KH_COST, okm={road:(KH.canPay(P,C.road)||S.free>0)&&P.roads>0, town:KH.canPay(P,C.town)&&P.towns>0, city:KH.canPay(P,C.city)&&P.cities>0}; if(okm[mode]===false) mode=null; }
     if (lastEv===null) lastEv=S.ev?S.ev.n:0; const ev=S.ev, isNew=ev&&ev.n!==lastEv; if(isNew){sayTxt='';sayUntil=0;clearTimeout(sayTm);}
-    const pre={}; if(isNew&&ev.k==='steal') pre.vic=rectOf(`.pl[data-p="${ev.vic}"]`);
     const dyn=root.querySelector('#khd');
     if(!dyn.querySelector('.kh-board-dynamic'))dyn.innerHTML='<g class="kh-board-dynamic"></g><g class="kh-robber-layer" pointer-events="none"></g>';
     setH(dyn.querySelector('.kh-board-dynamic'),dynSVG(S,ME,isNew?ev:null));
@@ -449,20 +477,17 @@ const KHUI=(()=>{
       setH(cf,tl.map(l=>`<div class="tl">${api.esc(l)}</div>`).join('')); }
     const dscH0=dNeed?`<div class="box ofr hot dscp"><div class="cth">Ra 7! Bạn phải bỏ ${dNeed} lá</div><div class="chint">Bạn có ${KH.tot(P.res)} lá, phải bỏ một nửa (làm tròn xuống). Bấm vào tài nguyên có vòng đỏ để chọn lá bỏ.</div><div class="orow"><small>Đã chọn ${dSel}/${dNeed}</small>${dSel?resRow(dsc):'<span class="chint">chưa chọn</span>'}</div><div class="obt"><button class="tbtn" data-a="dclr">Làm lại</button><button class="tbtn" data-a="dauto">Tự chọn</button></div><button class="tbtn pri wide" data-a="ddo" ${dSel===dNeed?'':'disabled'}>Bỏ ${dNeed} lá</button></div>`:'';
     dscModal(S,ME,api,dNeed,P); cuopModal(S,ME,api); statModal(S); vicRender(S,ME,api); setH(root.querySelector('.ofn'),'');
-    knightFX(S,ME,api);
+    knightFX(S,ME,api); setTimeout(()=>{ if(lastArgs) awardFX(...lastArgs); },0);
     if(isNew){ lastEv=ev.n;
       if(ev.k==='roll'){ SFX.clack(3); const sum=ev.d[0]+ev.d[1]; if(sum===7){ try{ SFX.sig&&SFX.sig('dao-robber',{vol:.9}); if(typeof DAOVOICE!=='undefined') setTimeout(function(){DAOVOICE('dao-v-robber');},650); }catch(_){}  const ks=ev.disc?Object.keys(ev.disc):[]; say(ks.length?'Ra 7! '+ks.map(i=>'<b>'+api.esc(S.seats[i].name)+'</b>').join(', ')+' có hơn 7 lá, phải bỏ một nửa':'Ra 7! <b>Kẻ cướp</b> xuất hiện'); if(ev.disc&&ev.disc[ME]!=null) SFX.ding&&SFX.ding(); }
         if(ev.got){ prodFX(S,sum,ev.got,ME); } }
-      else if(ev.k==='award'){ if(!(SFX.sig&&SFX.sig(ev.a==='road'?'dao-road':'dao-army',{vol:.9}))) SFX.ding(); say(api.esc(S.seats[ev.seat].name)+(ev.a==='road'?' giành Đường dài nhất (+2)':' giành Quân đội mạnh nhất (+2)'),ev.seat===ME); congrats(S,ev,ME); }
+      else if(ev.k==='award'){ /* hiện và kêu ở awardFX */ }
       else if(ev.k==='nodeal'){ if(ev.seat===ME){ try{ if(!(SFX.sig&&SFX.sig('trade-fail',{vol:.6}))) SFX.chimeSoft&&SFX.chimeSoft(); }catch(_){} } say((ev.to>=0&&S.seats[ev.to]?(ev.to===ME?'Bạn':api.esc(S.seats[ev.to].name))+' không':'Không ai')+' muốn trao đổi với '+(ev.seat===ME?'bạn':api.esc(S.seats[ev.seat].name))+'.'); }
       else if(ev.k==='offer'){ if(S.offer&&ev.seat===ME) say('Đã gửi yêu cầu đổi, chờ người khác trả lời'); if(inv) { SFX.ding&&SFX.ding(); try{ if(typeof DAOVOICE!=='undefined') setTimeout(function(){DAOVOICE('dao-v-offer');},250); }catch(_){}  var _RI=['🌲','🧱','🐑','🌾','🪨']; var _fmtR=function(v){ try{ return (v||[]).map(function(c,r){return c?c+' '+_RI[r]+' '+KH_RES[r]:'';}).filter(Boolean).join(' + ')||'tài nguyên'; }catch(_){ return 'tài nguyên'; } }; var _g=_fmtR(S.offer.give), _w=_fmtR(S.offer.get); say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> muốn đổi '+_g+' lấy '+_w+' — bấm Trao đổi để trả lời'); } }
       else if(ev.k==='trade'){ if(!(SFX.sig&&SFX.sig('trade',{vol:.85}))) SFX.clack&&SFX.clack(2); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã trao đổi tài nguyên.'); }
       else if(ev.k==='town'||ev.k==='city'||ev.k==='road'){ try{ SFX.sig&&SFX.sig('dao-build',{vol:.8}); }catch(_){} SFX.clack(2); if(ev.seat===ME&&ev.k!=='road') SFX.reward(); say(api.esc(S.seats[ev.seat].name)+(ev.k==='road'?' xây đường':ev.k==='city'?' nâng cấp thành phố':' đặt nhà')); }
       else if(ev.k==='discard'){ SFX.pop&&SFX.pop(); say((ev.seat===ME?'Bạn':api.esc(S.seats[ev.seat].name))+' đã bỏ '+(ev.count!=null?ev.count:KH.tot(ev.res||[]))+' lá'); }
-      else if(ev.k==='steal'){ SFX.flip(); try{ SFX.sig&&SFX.sig('dao-laugh',{vol:.8}); }catch(_){}  const vr=pre.vic, tr=rectOf(`.pl[data-p="${ev.seat}"]`), result=stealDisplay(S,ME,ev,api);
-        // Only the thief and victim see the resource face; other observers see a card back.
-        if(result.card)fly(vr,tr,result.card,54,72,750);
-        say(result.message); }
+      else if(ev.k==='steal'){ SFX.flip(); cuopFX(S,ME,ev,api); }
       else if(ev.k==='buydev'){ if(!(SFX.sig&&SFX.sig('dao-devcard',{vol:.75}))) SFX.flip(); if(ev.seat===ME){ say('Bạn nhận thẻ: '+KH_DEVN[ev.d],true); fly(rectOf('[data-a="buydev"]'),rectOf('.dv')||rectOf('.hand'),A.devCard(ev.d),56,78,0); } }
       else if(ev.k==='over'){ SFX.ding(); if(S.winner===ME){ SFX.reward(); FX.confetti(innerWidth/2,innerHeight*.4,140); } }
       else if(ev.k==='dev'||ev.k==='trade'){ SFX.pop(); if(ev.k==='dev'){ say('<b>'+api.esc(S.seats[ev.seat].name)+'</b> dùng thẻ '+KH_DEVN[ev.d]); try{SFX.chime&&SFX.chime();}catch(e){} } }

@@ -59,7 +59,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218wood386"></script>
-<script src="ui.js?v=20270102cuop"></script>
+<script src="ui.js?v=20270102chuc"></script>
 <script src="setup.js?v=20261222tinh2"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -750,6 +750,35 @@ border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,inset 0 0 0 4px #4d2
 #kh .pclose{top:-10px!important;right:-8px!important;width:22px!important;height:22px!important;border-width:2px!important;font-size:14px!important;z-index:12}
 #kh .pop{overflow:visible!important}
 /* === Bảng bỏ bài khi ra 7 === */
+/* bảng lớn giữa bàn: danh hiệu, bị cướp (ui.js awardFX, cuopFX) */
+.kh-big{position:fixed;z-index:385;pointer-events:none;font-family:"KhFont","Baloo 2","Arial Black",sans-serif;text-align:center}
+.kh-big *{box-sizing:border-box}
+.kh-aw{width:360px;padding:6px 10px 16px}
+.kh-aw .tia{position:absolute;left:50%;top:104px;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;background:repeating-conic-gradient(rgba(255,222,120,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);animation:khtia 9s linear infinite}
+@keyframes khtia{to{transform:rotate(360deg)}}
+.kh-aw.mat .tia{background:radial-gradient(circle,rgba(190,40,20,.55),transparent 65%);animation:none}
+.kh-aw .anh{position:relative;width:200px;height:200px;margin:0 auto}
+.kh-aw .anh img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(20,8,0,.65))}
+.kh-aw.mat .anh img{filter:grayscale(.75) brightness(.8)}
+.kh-aw .anh em{position:absolute;right:2px;top:6px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;font-style:normal;color:#3a210c;background:linear-gradient(180deg,#ffe9a8,#f2b233);border:3px solid #5a330f;box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.kh-aw.mat .anh em{color:#fff;background:linear-gradient(180deg,#e8553c,#9c1f10)}
+.kh-aw .chu,.kh-cuop{border-radius:18px;background:linear-gradient(165deg,#7a4c22,#4a2a12);border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,0 12px 30px rgba(0,0,0,.55);color:#fff3d6}
+.kh-aw .chu{position:relative;margin-top:-10px;padding:10px 14px 12px;border-bottom:7px solid var(--pc)}
+.kh-aw small,.kh-aw .chu span{display:block;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kh-aw small{font-size:17px;color:#ffe9b8}
+.kh-aw .chu b{display:block;font-size:29px;line-height:1.25;color:#ffe066;text-shadow:0 2px 0 #2a0c02;white-space:nowrap}
+.kh-aw.mat .chu b{color:#ffb3a2}
+.kh-cuop{width:400px;box-sizing:border-box;padding:12px 14px 14px}
+.kh-cuop.bi{background:linear-gradient(165deg,#9c2a18,#54120a);box-shadow:inset 0 0 0 2px #ffb08a,0 12px 30px rgba(0,0,0,.6)}
+.kh-cuop .td{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;line-height:1.2;color:#ffe066;text-shadow:0 2px 0 #2a0c02}
+.kh-cuop .td img{width:52px;height:64px;object-fit:contain;flex:none}.kh-cuop .td b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kh-cuop .hg{display:grid;grid-template-columns:104px 1fr 104px;align-items:center;margin-top:8px}
+.kh-cuop .ai{min-width:0}.kh-cuop .ai b{display:block;margin-top:6px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kh-cuop .ai small{display:block;font-size:13px;color:#f3d9a6}
+.kh-cuop .ai .pcs{margin:0}.kh-cuop .ai :is(img,.av){width:54px!important;height:54px!important;min-width:54px;border-radius:50%;object-fit:cover;font-size:22px!important;line-height:54px!important}.kh-cuop .ai .av{box-shadow:0 0 0 4px var(--pc)!important}
+.kh-cuop .duong{display:flex;justify-content:center;height:104px;align-items:center}
+.kh-cuop .kh-steal-card{width:74px;height:100px;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.kh-big-do{position:fixed;inset:0;z-index:384;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(214,40,18,.85)}
+html.khlite .kh-aw .tia{animation:none}
+@media (prefers-reduced-motion:reduce){.kh-aw .tia{animation:none}}
 #kcuop{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(10,5,0,.5);padding:10px;font-family:"KhFont","Baloo 2","Arial Black",sans-serif}
 #kcuop .kcp{width:min(94vw,420px);max-height:94vh;max-height:94dvh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:20px;background:linear-gradient(165deg,#8a5a2b,#5a3618);border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,0 12px 34px rgba(0,0,0,.6);color:#fff3d6}
 #kcuop .kct{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;line-height:1.2;font-weight:800;color:#ffe066;text-shadow:0 2px 0 #2a0c02;margin-bottom:12px}
