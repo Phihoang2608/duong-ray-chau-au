@@ -167,6 +167,7 @@
     var bd = ov.querySelector('.cd-bd');
     bd.innerHTML = '';
     var tatHet = !S.am;
+    bd.appendChild(document.createElement('pbg-update'));
 
     bd.appendChild(muc('Âm thanh'));
     bd.appendChild(cong('Âm thanh', 'Tắt cái này là tắt hết tiếng trong game', 'am'));

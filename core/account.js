@@ -71,8 +71,17 @@
   P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
   P.go=(u,boVan)=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; }
     /* đang giữa ván với người thật: một chạm không được làm rời ván, phải hỏi lại */
-    if(P.van===2&&!boVan&&!P.inGL()){ if(P._hoiRoi) P._hoiRoi.remove(); P._hoiRoi=toast('<span>Bạn đang chơi dở với người khác. Sang phòng kia là rời ván này.</span>',15000,[{t:'Chơi tiếp',cls:'g'},{t:'Rời ván',f:()=>P.go(u,1)}],1); return; }
-    if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } location.href=u; if(u.split('#')[0]===location.href.split('#')[0]) location.reload(); };
+    const target=new URL(u,location.href),q=target.searchParams,iv=q.get('iv');
+    if(iv&&(target.origin!==location.origin||q.get('to')!==P.myId||!(+q.get('exp')>Date.now())))return toast('Lời mời đã hết hạn hoặc sai tài khoản.');
+    if((P.van===2||iv&&(P.van||P.room))&&!boVan&&!P.inGL()){ if(P._hoiRoi) P._hoiRoi.remove(); P._hoiRoi=toast('<span>Bạn đang chơi dở với người khác. Sang phòng kia là rời ván này.</span>',15000,[{t:'Chơi tiếp',cls:'g'},{t:'Rời ván',f:()=>P.go(u,1)}],1); return; }
+    if(P.inGL()){ const w=window.open(u,'_blank'); if(w) return; } if(iv){
+      let used={};try{used=JSON.parse(ls.get('pbg-used-inv')||'{}')||{}}catch(e){}
+      for(const k in used)if(used[k]<Date.now())delete used[k];
+      if(used[iv])return toast('Đã xử lý lời mời này.');
+      used[iv]=+q.get('exp');ls.set('pbg-used-inv',JSON.stringify(used));
+    }
+    const same=target.href.split('#')[0]===location.href.split('#')[0];
+    location.href=target.href;if(same)location.reload(); };
 
   /* ---------- giao diện ---------- */
   const CSS=`
@@ -581,7 +590,7 @@
     let body='';
     const onHTML=()=>{ const meO=P.online[P.myId]; const L=(meO?[meO]:[]).concat(OTH);
       return `<div class="pbg-sub">${OTH.length?'Bạn và '+OTH.length+' người khác đang online':'Chỉ có bạn, chưa có ai khác online'}</div>`+(L.length?L.map(o=>{ const me=o.id===P.myId, fr=P.friends[o.uid];
-        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">${rcHTML(o.rp)}${o.game?'Đang ở '+esc(o.game)+xemA(o):'Ở sảnh'} · ${ago(Date.now()-o.since)}</div></div>
+        return `<div class="pbg-row">${avHTML(o.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${me?' (bạn)':''}${o.guest?' <small>· khách</small>':''}</div><div class="s">${rcHTML(o.rp)}${whereLive(o)+xemA(o)} · ${ago(Date.now()-o.since)}</div></div>
           ${me||!P.user?'':o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}" title="Khách chưa đăng nhập">Mời kết bạn</button>`:fr&&fr.status==='friend'?inviteBtn(o):fr&&fr.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':fr&&fr.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">Kết bạn</button>`}</div>`; }).join(''):'<div class="pbg-empty">Chưa có ai online.</div>'); };
     const aiHTML=()=>{ try{ return window.PBG_AI&&PBG_AI.drHTML?PBG_AI.drHTML():''; }catch(e){ return ''; } };
     if(TAB==='on'){ body=onHTML()+aiHTML(); }
@@ -590,7 +599,7 @@
       const onl=uid=>Object.values(P.online).find(o=>o.uid===uid);
       body=`<div class="pbg-h">Tìm bạn theo tên</div><div class="pbg-find"><input class="pbg-in" data-q placeholder="Nhập tên người chơi…"><button class="pbg-b" data-find>Tìm</button></div><div data-res></div>`
        +(inc.length?`<div class="pbg-h">Lời mời kết bạn (${inc.length})</div>`+inc.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div></div><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button><button class="pbg-b" data-rm="${esc(id)}">Từ chối</button></div>`).join(''):'')
-       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?rcHTML(o.rp)+'Online '+ago(Date.now()-o.since)+(o.game?' · '+esc(o.game)+xemA(o):''):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
+       +(P.prog&&P.prog.fsHTML?P.prog.fsHTML():'')+sugHTML()+`<div class="pbg-h">Bạn bè (${fr.length})</div>`+(fr.length?fr.sort((a,b)=>!!onl(b[0])-!!onl(a[0])).map(([id,f])=>{ const o=onl(id); return `<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}${P.prog&&P.prog.fsBadge?' '+P.prog.fsBadge(id):''}</div><div class="s">${o?rcHTML(o.rp)+whereLive(o)+xemA(o):'Đang offline'}</div></div>${o?inviteBtn(o):''}<button class="pbg-b" data-rm="${esc(id)}" title="Xóa bạn">✕</button></div>`; }).join(''):'<div class="pbg-empty">Chưa có bạn nào. Xem mục Đang online bên dưới, bấm "Kết bạn", hoặc tìm theo tên ở trên.</div>')
        +(out.length?`<div class="pbg-h">Đã gửi lời mời</div>`+out.map(([id,f])=>`<div class="pbg-row">${avHTML(f.av,'sm')}<div class="i"><div class="n">${esc(f.name)}</div><div class="s">Đang chờ đồng ý</div></div><button class="pbg-b" data-rm="${esc(id)}">Hủy</button></div>`).join(''):'')
        +(DOCKED?`<div class="pbg-h">Đang online (${nOn})</div>`+onHTML():'')+aiHTML(); }
     else if(TAB==='me'){ const s=pr.stats||{}, g=s.games||0, w=s.wins||0, by=pr.byGame||{};
@@ -655,8 +664,9 @@
     if(TAB==='top') loadTop(d.querySelector('[data-top]'));
     if(TAB==='chat') bindChat(document.getElementById('pbg-chat-dr'));
   }
-  const daHen=o=>!!(P.hen&&P.hen.da(o)), cungPhong=o=>!!(P.room&&P.room.code&&String(o.game||'').endsWith('· phòng '+P.room.code));
-  function inviteBtn(o){ if(o.id!==P.myId&&P.dangChoi(o)) return cungPhong(o)?'': `<button class="pbg-b hen" data-inv="${esc(o.id)}" ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`; return P.room&&o.id!==P.myId?`<button class="pbg-b y" data-inv="${esc(o.id)}">Mời chơi</button>`:''; }
+  const whereLive=o=>!o?'Đang offline':o.pl?'Đang chơi · '+esc(o.game||''):o.code?'Trong phòng · '+esc(o.game||o.code):'Đang online · '+esc(o.game||'sảnh');
+  const daHen=o=>!!(P.hen&&P.hen.da(o)), cungPhong=o=>!!(P.room&&P.room.code&&o.gid===P.room.id&&o.code===P.room.code&&(!P.room.rid||o.rid===P.room.rid));
+  function inviteBtn(o){ if(cungPhong(o))return ''; if(!P.room&&o.id!==P.myId&&P.dangChoi(o)) return  `<button class="pbg-b hen" data-inv="${esc(o.id)}" ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`; return P.room&&o.id!==P.myId?`<button class="pbg-b y" data-inv="${esc(o.id)}">Mời chơi</button>`:''; }
 
   function logout(){ if(NOIDB) ls.set('pbg-out','1'); P._out=1; P.auth.signOut().then(()=>NOIDB?Promise.race([idbForget(),wait(1500)]):null).then(()=>location.reload()).catch(()=>{ P._out=0; lsDel('pbg-out'); toast('Chưa đăng xuất được, thử lại nhé'); }); }
   P.logout=logout;
@@ -718,34 +728,126 @@
     const luot=/^(poker|xi-dach|ba-cay|bau-cua|lieng|xi-to|xoc-dia)$/.test(o.id||''); /* chơi nhiều lượt liền, hết lượt chưa phải hết ván */
     const w=S.winner; if(!luot&&w!=null&&w!==false&&w!==-1&&(typeof w!=='number'||w>=0)) return 0;
     return o.mode!=='local'&&(S.seats||[]).some((p,i)=>i!==o.ME&&p&&!p.bot)?2:1; }
-  function presence(){ const V=P.vanTT(); const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
-    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,game:V.title||null,gid:V.id||null,pl:V.n,kh:V.khac,tb:VTAB,xm:P.xemMa||undefined,wt:/· đang xem$/.test(V.title||'')?1:undefined,ts:Date.now()}); }
+  function presence(){ const V={title:P.gameTitle,id:P.gameId,n:P.van}; const me=P.user?myCard():{name:ls.get('bg-name')||'Khách',av:'👤'};
+    return JSON.stringify({id:P.myId,uid:P.user?P.user.uid:null,guest:!P.user,name:me.name,av:me.av,rp:(P.user&&P.prog&&P.prog.G?(+(P.prog.G()||{}).rp||0):null),since:P.since,code:P.room?.code,rid:P.room?.rid,game:V.title||null,gid:V.id||null,pl:V.n,kh:V.khac,tb:VTAB,xm:P.xemMa||undefined,wt:/· đang xem$/.test(V.title||'')?1:undefined,ts:Date.now()}); }
   /* ván đang chơi mà người chơi cho xem (core/xem.js đặt mã): hiện chữ Xem ngay cạnh tên game */
   P.setXem=ma=>{ if((P.xemMa||null)===(ma||null)) return; P.xemMa=ma||null; publish(); };
   const xemA=o=>o&&o.game&&/^[A-Z0-9]{4,6}$/.test(o.xm||'')&&/^[a-z0-9-]{2,30}$/.test(o.gid||'')&&o.id!==P.myId?` · <a class="pbg-xemv" href="${BASE}../games/${o.gid}/#s-${o.xm}">Xem</a>`:'';
-  function publish(){ if(P.mq&&P.mq.connected) P.mq.publish(TP+'on/'+P.myId,presence(),{retain:true,qos:0}); }
-  function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; P.mq.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
+  let links=[], generation=0;
+  const sessions=new Map(), seenInv=new Map(), TTL=95000;
+  const channel=()=>TP+'on/'+P.myId+'~'+VTAB;
+  function publish(){
+    if(!P.authKnown&&!P.fbFail)return;
+    const payload=presence();
+    for(const c of links) if(c.connected)c.publish(channel(),payload,{retain:true,qos:0});
+  }
+  P.syncRoom=(room,title,n)=>{
+    const changed=JSON.stringify(P.room)!==JSON.stringify(room)||P.gameTitle!==title;
+    if(room)P.gameId=room.id; P.room=room; P.gameTitle=title; P.setVan(n);
+    if(changed)publish();
+  };
+  function selectLive(id){
+    let best=null;
+    for(const o of sessions.values()){
+      if(o.id!==id||Date.now()-o.ts>TTL)continue;
+      const score=x=>x.pl?2:x.code?1:0;
+      if(!best||score(o)>score(best)||score(o)===score(best)&&o.ts>best.ts)best=o;
+    }
+    return best;
+  }
+  function reconcile(id){
+    const o=selectLive(id),old=P.online[id];
+    if(o)P.online[id]=o; else delete P.online[id];
+    if(o!==old){fab();drawDr();}
+  }
+  function cleanup(){
+    const ids=new Set();
+    for(const [key,o] of sessions)if(Date.now()-o.ts>TTL){sessions.delete(key);ids.add(o.id)}
+    ids.forEach(reconcile);
+    for(const [key,until] of seenInv)if(Date.now()>until)seenInv.delete(key);
+  }
+  function inviteURL(m){
+    const u=new URL('../games/'+m.gid+'/',BASE);
+    const q=new URLSearchParams({iv:m.iid,exp:m.expires,rid:m.rid||'',to:m.to});
+    u.search=q.toString();u.hash='p-'+m.code;return u.href;
+  }
+  function validateInvite(m){
+    if(!m.from||m.from===P.myId||m.fuid&&m.fuid!==m.from)return false;
+    if(!m.iid){
+      const u=new URL(m.link,location.href);
+      if(u.origin!==location.origin)return false;
+      const g=u.pathname.match(/\/games\/([a-z0-9-]+)\/(?:index.html)?$/),v=u.hash.match(/^#([a-z0-9-]+)-([A-Z0-9]{4,6})$/);
+      if(!v||v[2]!==m.code||!(g?v[1]==='p':/\/v\/?$/.test(u.pathname)))return false;
+      Object.assign(m,{gid:g?g[1]:v[1],iid:'old-'+m.code+'-'+m.from,to:P.myId,sent:Date.now(),expires:Date.now()+60000,mode:'online'});
+    }
+    if(m.to!==P.myId||m.mode!=='online'||!/^[-a-z0-9]{1,64}$/.test(m.gid)||Object.prototype.hasOwnProperty.call(Object.prototype,m.iid)||!/^[-a-zA-Z0-9_]{1,120}$/.test(m.iid)||!/^\w{0,80}$/.test(m.rid||'')||! /^[A-Z0-9]{4,6}$/.test(m.code))return false;
+    if(!Number.isFinite(m.sent)||!Number.isFinite(m.expires)||m.sent>Date.now()+30000||m.expires<=Date.now()||m.expires-m.sent>120000||seenInv.has(m.iid))return false;
+    seenInv.set(m.iid,m.expires);m.link=inviteURL(m);return true;
+  }
+  function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; for(const c of msg.t==='inv'?links:[P.mq]) if(c.connected)c.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
   P.send=send;
   function henDau(o){ if(P.hen) P.hen.gui(o); else toast('Đang tải, bạn bấm lại sau vài giây nhé.'); }
   P.invite=id=>invite(id);
-  function invite(id){ const o=P.online[id]; if(!o) return; if(P.dangChoi(o)) return henDau(o); if(!P.room) return; const tgt=o.uid||o.id; send(tgt,{t:'inv',title:P.room.title,link:P.room.link,code:P.room.code}); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
-  function mqttStart(){ if(P.mq) return; const go=()=>{ let bi=0; const conn=()=>{ const c=mqtt.connect(BROKERS[bi%BROKERS.length],{clientId:'pbg_'+P.myId+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
-        will:{topic:TP+'on/'+P.myId,payload:'',retain:true,qos:0}});
-      P.mq=c; let ok=false;
-      c.on('connect',()=>{ ok=true; c.subscribe(TP+'on/+'); c.subscribe(TP+'chat'); c.subscribe(TP+'chathist'); c.subscribe(TP+'u/'+P.myId); if(P.user) c.subscribe(TP+'u/'+P.user.uid); publish(); try{ P.onMq&&P.onMq(c); }catch(e){} setTimeout(()=>{ P.firstSync=false; },3500); });
-      c.on('message',(t,m)=>onMsg(t,m.toString()));
-      c.on('error',()=>{}); setTimeout(()=>{ if(!ok){ try{ c.end(true); }catch(e){} if(P.mq!==c) return; bi++; P.mq=null; conn(); } },9000); };
-      conn(); if(P._iv) return; P._iv=1; setInterval(publish,60000); setInterval(()=>{ const now=Date.now(); let ch=false; for(const k in P.online){ if(now-P.online[k].ts>200000){ delete P.online[k]; ch=true; } } if(ch){ fab(); drawDr(); } else drawDr(); },30000);
-      addEventListener('pagehide',()=>{ try{ P.mq.publish(TP+'on/'+P.myId,'',{retain:true}); }catch(e){} }); };
-    if(window.mqtt) go(); else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{}); }
-  function onMsg(t,m){
+  function invite(id){ const o=P.online[id]; if(!o) return; if(P.dangChoi(o)&&!P.room) return henDau(o); if(!P.room) return; const tgt=o.uid||o.id; if(!P.mq?.connected||!P.room.id)return toast('Đang nối lại, hãy thử lại.');
+    const sent=Date.now(),m={t:'inv',title:P.room.title,gid:P.room.id,code:P.room.code,rid:P.room.rid,to:tgt,mode:'online',iid:VTAB+'-'+sent,sent,expires:sent+120000};
+    m.link=inviteURL(m);send(tgt,m); toast('Đã mời '+esc(o.name)+' vào phòng '+esc(P.room.code)); }
+  function mqttStart(){
+    if(links.length)return;
+    const epoch=++generation;
+    function go(){
+      if(epoch!==generation)return;
+      const topic=channel();
+      function primary(){
+        const c=links.find(x=>x.connected);
+        if(!c||P.mq===c&&c._active)return;
+        P.mq=c;c._active=true;
+        c.subscribe(TP+'chat');c.subscribe(TP+'chathist');
+        try{P.onMq&&P.onMq(c)}catch(e){}
+      }
+      BROKERS.forEach((url,i)=>{
+        if(!window.mqtt?.connect)return;
+        const c=mqtt.connect(url,{clientId:'pbg_'+VTAB+i+'_'+epoch,clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
+          will:{topic,payload:'',retain:true,qos:0}});
+        links.push(c);if(!P.mq)P.mq=c;
+        c.on('connect',()=>{
+          if(epoch!==generation)return;
+          c.subscribe(TP+'on/+');c.subscribe(TP+'u/'+P.myId);
+          primary();publish();setTimeout(()=>{if(epoch===generation)P.firstSync=false},3500);
+        });
+        c.on('close',()=>{c._active=false;if(epoch===generation)primary()});
+        c.on('error',()=>{});
+        c.on('message',(t,b)=>{
+          if(epoch!==generation)return;
+          const m=b.toString();
+          if(c!==P.mq&&!t.startsWith(TP+'on/')){
+            if(t!==TP+'u/'+P.myId)return;
+            try{if(JSON.parse(m).t!=='inv')return}catch(e){return}
+          }
+          onMsg(t,m,i);
+        });
+      });
+      if(P._iv)return;
+      P._iv=setInterval(()=>{cleanup();publish()},25000);
+      addEventListener('pagehide',e=>{if(!e.persisted)for(const c of links)if(c.connected)c.publish(channel(),'',{retain:true})});
+      const sync=()=>{if(document.hidden)return;cleanup();for(const c of links)if(c.connected)c.subscribe(TP+'on/+');else try{c.reconnect()}catch(e){}publish()};
+      document.addEventListener('visibilitychange',sync);addEventListener('online',sync);addEventListener('pageshow',sync);
+    }
+    if(window.mqtt)go();else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{});
+  }
+  function onMsg(t,m,source){
     try{ if(P.msgrMsg&&P.msgrMsg(t,m)) return; }catch(e){ console.warn(e); }
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
-    if(t.startsWith(TP+'on/')){ const id=t.slice((TP+'on/').length); if(id===P.myId) P._echo=Date.now(); if(!m){ if(P.online[id]){ delete P.online[id]; fab(); drawDr(); } return; }
-      let o; try{ o=JSON.parse(m); }catch(e){ return; } if(Date.now()-o.ts>200000) return;
-      if(id===P.myId) vanNghe(o);
-      // cùng một tài khoản mở nhiều tab: chỉ giữ 1 dòng
-      if(o.uid) for(const k in P.online) if(k!==id&&P.online[k].uid===o.uid&&P.online[k].ts<o.ts) delete P.online[k];
+    if(t.startsWith(TP+'on/')){
+      const key=source+':'+t,[id,tab]=t.slice((TP+'on/').length).split('~');
+      if(!id||Object.prototype.hasOwnProperty.call(Object.prototype,id))return;
+      if(!m){if(sessions.delete(key))setTimeout(()=>reconcile(id),4000);return}
+      let o;try{o=JSON.parse(m)}catch(e){return}
+      if(!o||o.id!==id||tab&&o.tb!==tab||o.uid&&o.uid!==id||!Number.isFinite(o.ts)||Date.now()-o.ts>TTL||o.ts>Date.now()+30000||sessions.get(key)?.ts>o.ts)return;
+      if(id===P.myId){P._echo=Date.now();vanNghe(o)}
+      sessions.set(key,o);o=selectLive(id);
+      if(!o)return;
+      const prev=P.online[id];
+      if(prev&&['id','uid','tb','name','av','game','gid','code','rid','pl','rp','xm','wt'].every(k=>prev[k]===o[k])){P.online[id]=o;return}
       const isNew=!P.online[id]; P.online[id]=o; rememberSeen(o);
       if(isNew&&!P.firstSync&&id!==P.myId&&!(o.uid&&P.user&&o.uid===P.user.uid)){ const fr=o.uid&&P.friends[o.uid]&&P.friends[o.uid].status==='friend'; const where=o.game?esc(o.game):'web';
         if(fr) note({av:o.av,uid:o.uid,oid:id,html:`Bạn bè <b>${esc(o.name)}</b> vừa online ở ${where}. Rủ làm 1 ván không?`,k:'on',btn:{t:'Rủ chơi',a:'poke'}});
@@ -753,7 +855,8 @@
         else note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> vừa vào ${where}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
-    if(/^hen/.test(msg.t)||(msg.t==='inv'&&P.dangVan()>=2)){ if(P.hen) P.hen.onMsg(msg); else (P.henQ=P.henQ||[]).push(msg); }   /* đang giữa ván với người thật: lời mời tự thành lời hẹn, không có nút rời ván */
+    if(msg?.t==='inv'){try{if(t!==TP+'u/'+P.myId||!validateInvite(msg))return}catch(e){return}}
+    if(/^hen/.test(msg.t)){ if(P.hen) P.hen.onMsg(msg); else (P.henQ=P.henQ||[]).push(msg); }
     else if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }
     else if(msg.t==='freq'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> gửi lời mời kết bạn`,k:'fr'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]); }
     else if(msg.t==='nudge'){ if(P.user){ if(msg.fuid&&!P.friends[msg.fuid]) addFriend(msg.fuid); return; } let L=[]; try{ L=JSON.parse(ls.get('pbg-nudge')||'[]'); }catch(e){} L.push({fuid:msg.fuid,name:msg.name,av:msg.av}); ls.set('pbg-nudge',JSON.stringify(L.slice(-10)));
@@ -770,7 +873,7 @@
   function beat(){ if(!P.own()) return; const o={lastSeen:Date.now(),game:P.gameTitle||null}; if(P.prof.name) o.name=P.prof.name; if(P.prof.avatar) o.avatar=P.prof.avatar; uref(P.user.uid).set(o,{merge:true}).catch(()=>{}); }
   function loadRecent(){ if(!P.user||!P.db) return; uref('x').parent.orderBy('lastSeen','desc').limit(40).get().then(s=>{ P.recent=s.docs.filter(d=>d.id!==P.user.uid).map(d=>{ const v=d.data(); return {uid:d.id,name:v.name||'Người chơi',av:v.avatar||'👤',last:v.lastSeen||0,game:v.game||null}; }); fab(); drawDr(); }).catch(()=>{}); }
   setInterval(()=>{ if(P.user&&!document.hidden){ beat(); loadRecent(); } },90000);
-  const liveUid=uid=>Object.values(P.online).some(o=>o.uid===uid)||P.recent.some(r=>r.uid===uid&&Date.now()-r.last<200000);
+  const liveUid=uid=>Object.values(P.online).some(o=>o.uid===uid);
   /* ---------- mời khách (chưa đăng nhập) kết bạn: họ đăng nhập xong sẽ tự gửi lời mời lại ---------- */
   function nudgeGuest(o){ if(!P.user) return openLogin(); send(o.id,{t:'nudge'}); toast('Đã mời '+esc(o.name)+' đăng nhập để kết bạn'); }
   function applyNudges(){ if(!P.user) return; let L=[]; try{ L=JSON.parse(ls.get('pbg-nudge')||'[]'); }catch(e){} if(!L.length) return; ls.set('pbg-nudge','[]');
@@ -782,8 +885,8 @@
   P.addFriend=(uid,info)=>{ if(info&&!Object.values(P.online).some(o=>o.uid===uid)&&!seenAll()[uid]) ls.set('pbg-sn:'+uid,JSON.stringify({uid,name:info.name,av:info.av,last:Date.now(),first:Date.now()})); addFriend(uid); };
   P.acceptFriend=uid=>acceptFriend(uid);
   P.renderInvite=function(box){ if(!P.user){ const lh='<div class="mute" style="padding:6px 2px">Đăng nhập để mời bạn bè. <button class="tbtn sm" data-il>Đăng nhập</button></div>'; if(box._ih===lh) return; box._ih=lh; box.innerHTML=lh; box.querySelector('[data-il]').onclick=()=>openLogin(); return; }
-    const L=Object.values(P.online).filter(o=>o.id!==P.myId&&!(P.room&&o.game&&o.game.includes(P.room.code))); const fr=L.filter(o=>o.uid&&P.rel(o.uid)==='friend'), ot=L.filter(o=>!(o.uid&&P.rel(o.uid)==='friend'));
-    const row=(o,isF)=>`<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${P.dangChoi(o)?'đang chơi '+esc(o.game||''):o.game?esc(o.game):'ở sảnh'}</small>${P.dangChoi(o)?`<button class="tbtn sm pri" data-iv="${esc(o.id)}" data-hen ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`:`<button class="tbtn sm pri" data-iv="${esc(o.id)}">Mời chơi</button>`}${!isF&&P.user?(o.guest?`<button class="tbtn sm" data-ng="${esc(o.id)}">Mời kết bạn</button>`:P.rel(o.uid)==='outgoing'?'':`<button class="tbtn sm" data-ia="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`;
+    const L=Object.values(P.online).filter(o=>o.id!==P.myId&&!cungPhong(o)); const fr=L.filter(o=>o.uid&&P.rel(o.uid)==='friend'), ot=L.filter(o=>!(o.uid&&P.rel(o.uid)==='friend'));
+    const row=(o,isF)=>`<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${whereLive(o)}</small>${P.dangChoi(o)&&!P.room?`<button class="tbtn sm pri" data-iv="${esc(o.id)}" data-hen ${daHen(o)?'disabled':''}>${daHen(o)?'Đã hẹn':'Hẹn đấu'}</button>`:`<button class="tbtn sm pri" data-iv="${esc(o.id)}">Mời chơi</button>`}${!isF&&P.user?(o.guest?`<button class="tbtn sm" data-ng="${esc(o.id)}">Mời kết bạn</button>`:P.rel(o.uid)==='outgoing'?'':`<button class="tbtn sm" data-ia="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`;
     const ih=(fr.length?`<div class="pbg-h2">Bạn bè đang online</div>`+fr.map(o=>row(o,true)).join(''):`<div class="mute" style="padding:6px 2px">Chưa có bạn bè nào đang online.</div>`)+(ot.length?`<div class="pbg-h2">Người khác đang online</div>`+ot.slice(0,20).map(o=>row(o,false)).join(''):'');
     if(box._ih===ih) return; box._ih=ih; box.innerHTML=ih;
     box.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ const h=b.hasAttribute('data-hen'); invite(b.dataset.iv); if(h&&!P.hen) return; b.disabled=true; b.textContent=h?'Đã hẹn':'Đã mời'; });
@@ -879,7 +982,7 @@
   /* ---------- trang chủ: khung Bạn bè + Trò chuyện + nút trên thanh đầu ---------- */
   /* danh sách người khác đang online — MỘT nguồn dùng chung cho mọi khối trên trang (cột phải, Bạn bè & Online, số liệu) */
   function onlineOthers(){ const others=Object.values(P.online||{}).filter(o=>o.id!==P.myId).sort((a,b)=>a.since-b.since);
-    (P.recent||[]).filter(r=>Date.now()-r.last<200000&&(!P.user||r.uid!==P.user.uid)&&!others.some(o=>o.uid===r.uid)).forEach(r=>others.push({id:'r_'+r.uid,uid:r.uid,name:r.name,av:r.av,since:r.last,game:r.game,guest:false}));
+
     const seen=new Set(); return others.filter(o=>{ const k=o.uid||o.id; if(seen.has(k)) return false; seen.add(k); return true; }); }
   P.onlineOthers=onlineOthers;
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-greet]'); if(!b) return; const box=b.closest('.pbg-chat'); const i=box&&box.querySelector('.pbg-cin input'); if(i){ i.value=b.dataset.greet; i.focus(); } });
@@ -888,13 +991,13 @@
       const cp=document.createElement('div'); cp.className='pane glass'; cp.id='pbg-hub-chat'; side.appendChild(cp); cp.innerHTML=`<div class="ph"><h3>Trò chuyện chung</h3><span class="cnt" id="pbg-cc">${P.chat.length}</span></div>`+chatBox('pbg-chat-hub'); bindChat(document.getElementById('pbg-chat-hub'));
       const old=document.getElementById('onlineList'); if(old){ const pane=old.closest('.pane'); if(pane) pane.style.display='none'; } }
     const cc=document.getElementById('pbg-cc'); if(cc) cc.textContent=P.chat.length;
-    const F=Object.entries(P.friends), fr=F.filter(([,f])=>f.status==='friend'), inc=F.filter(([,f])=>f.status==='incoming'); const onl=uid=>Object.values(P.online).find(o=>o.uid===uid)||((P.recent||[]).find(r=>r.uid===uid&&Date.now()-r.last<200000));
+    const F=Object.entries(P.friends), fr=F.filter(([,f])=>f.status==='friend'), inc=F.filter(([,f])=>f.status==='incoming'); const onl=uid=>Object.values(P.online).find(o=>o.uid===uid);
     const others=onlineOthers();
     fp.innerHTML=`<div class="ph"><h3>Bạn bè & Online</h3><span class="cnt" title="Số người đang online, tính cả bạn">${others.length+1} online</span></div>
       ${!P.user?`<div class="pbg-empty" style="color:inherit">Đăng nhập để kết bạn, mời bạn vào phòng và lưu thành tích.</div><button class="pbg-b g" data-hlogin style="width:100%;padding:9px">Đăng nhập / Tạo tài khoản</button>`:''}
       ${inc.length?`<div class="pbg-h2">Lời mời kết bạn</div>`+inc.map(([id,f])=>`<div class="hrow">${avHTML(f.av,'xs')}<b>${esc(f.name)}</b><button class="pbg-b g" data-acc="${esc(id)}">Đồng ý</button></div>`).join(''):''}
-      ${P.user?`<div class="pbg-h2">Bạn bè (${fr.length})</div>`+(fr.length?fr.map(([id,f])=>{ const o=onl(id); return `<div class="hrow">${avHTML(f.av,'xs')}<b class="pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</b><small>${o?(o.game?esc(o.game)+xemA(o):'ở sảnh'):'offline'}</small></div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chưa có bạn — bấm "Kết bạn" ở người đang online bên dưới.</div>'):''}
-      ${sugHTML()}<div class="pbg-h2">Đang online: bạn${others.length?' + '+others.length+' người khác':''}</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${ago(Date.now()-o.since)}${o.game?' · '+esc(o.game)+xemA(o):''}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Gửi mã phòng hoặc lời mời để rủ bạn bè vào chơi nhé!</div>'}
+      ${P.user?`<div class="pbg-h2">Bạn bè (${fr.length})</div>`+(fr.length?fr.map(([id,f])=>{ const o=onl(id); return `<div class="hrow">${avHTML(f.av,'xs')}<b class="pl-n" data-prof="${esc(id)}" data-n="${esc(f.name)}" data-a="${esc(f.av||'')}"><span class="pbg-dot ${o?'':'off'}"></span>${esc(f.name)}</b><small>${whereLive(o)+(o?xemA(o):'')}</small></div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Chưa có bạn — bấm "Kết bạn" ở người đang online bên dưới.</div>'):''}
+      ${sugHTML()}<div class="pbg-h2">Đang online: bạn${others.length?' + '+others.length+' người khác':''}</div>${others.length?others.slice(0,30).map(o=>{ const f=o.uid&&P.friends[o.uid]; return `<div class="hrow">${avHTML(o.av,'xs')}<b class="pl-n" data-prof="${esc(o.uid||'')}" data-n="${esc(o.name)}" data-a="${esc(o.av||'')}"><span class="pbg-dot"></span>${esc(o.name)}${o.guest?' <small>· khách</small>':''}</b><small>${whereLive(o)+xemA(o)}</small>${!P.user?`<button class="pbg-b" data-hlogin>+ Kết bạn</button>`:''}${P.user&&o.guest?`<button class="pbg-b" data-nudge="${esc(o.id)}">Mời kết bạn</button>`:''}${P.user&&!o.guest?(f&&f.status==='friend'?'':f&&f.status==='outgoing'?'<button class="pbg-b" disabled>Đã gửi</button>':f&&f.status==='incoming'?`<button class="pbg-b g" data-acc="${esc(o.uid)}">Đồng ý</button>`:`<button class="pbg-b" data-add="${esc(o.uid)}">+ Kết bạn</button>`):''}</div>`; }).join(''):'<div class="pbg-empty" style="color:inherit">Gửi mã phòng hoặc lời mời để rủ bạn bè vào chơi nhé!</div>'}
       ${P.user?`<button class="pbg-b" data-hfr style="width:100%;margin-top:8px;padding:8px">Tìm bạn theo tên · Xem tất cả</button>`:''}`;
     fp.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFriend(b.dataset.add));
     fp.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{ const o=P.online[b.dataset.nudge]; if(o) nudgeGuest(o); b.disabled=true; b.textContent='Đã mời'; });
@@ -922,11 +1025,11 @@
       if(!document.querySelector('link[rel=apple-touch-icon]')){ const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=ROOT+'pwa/apple-icon.png'; document.head.appendChild(l); }
       if(!document.querySelector('meta[name=theme-color]')){ const m=document.createElement('meta'); m.name='theme-color'; m.content='#5e1730'; document.head.appendChild(m); }
       if('serviceWorker' in navigator){
-        navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{});
+        if(!window.PBGupdate) navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT,updateViaCache:'none'}).catch(()=>{});
         /* Lắng nghe báo "có bản mới" từ sw và hiện toast cho user tải lại */
         let shown=false;
         navigator.serviceWorker.addEventListener('message',ev=>{
-          if(!ev||!ev.data||ev.data.t!=='nv'||shown) return; shown=true;
+          if(!ev||!ev.data||ev.data.t!=='nv'||shown||/\/games\//.test(location.pathname)) return; shown=true;
           toast('Đã có bản mới của 1 Ván Board Game — bấm để tải lại',15000,[{t:'Tải lại',cls:'g',f:()=>location.reload()},{t:'Để sau'}]);
         });
       } }catch(e){} }
@@ -972,7 +1075,7 @@
     const v=Object.assign({game:o.id,title:o.title,khoa:h.toString(36)},k); (P.petQ=P.petQ||[]).push(p=>p.van(v)); }catch(e){} }
   function petNap(){ if(P.pet||window.PETDATA) return; const them=f=>new Promise(ok=>{ const e=document.createElement('script'); e.src=BASE+f+'?v=15'; e.async=true; e.onload=ok; e.onerror=()=>{}; document.head.appendChild(e); }); them('petdata.js').then(()=>them('pet.js')); }
   if(document.readyState==='complete') setTimeout(petNap,200); else addEventListener('load',()=>setTimeout(petNap,200));
-  P.onState=function(o){ const room=o.code?{code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(o.code?' · phòng '+o.code:'');
+  P.onState=function(o){ const room=o.code&&['host','client'].includes(o.mode)?{id:o.id,rid:o.rid||'',code:o.code,link:o.link,title:o.title}:null; const gt=o.title+(room?' · phòng '+room.code:'');
     if(gt!==P.gameTitle||JSON.stringify(room)!==JSON.stringify(P.room)){ P.room=room; P.gameTitle=gt; publish(); }
     try{ P.setVan(vanTu(o)); }catch(e){}
     try{ const vd=!!o.S&&o.ME>=0; if(P.pet) P.pet.vanDang(vd); else if(vd!==P._pvd){ P._pvd=vd; (P.petQ=P.petQ||[]).push(p=>p.vanDang(P._pvd)); } }catch(e){}
@@ -1013,7 +1116,7 @@
   function start(){ ui(); pwaSetup(); load(BASE+'push.js?v=2').catch(()=>{}); load(BASE+'hen.js?v=1').catch(()=>{}); if(document.getElementById('topBellBtn')) setTimeout(newsLoad,2500); if(document.getElementById('tinStrip')&&!window.PBG_TIN) load(BASE+'tin.js?v=1').catch(()=>{}); load(BASE+'msgr.js?v=10').then(()=>{ try{ P.msgrStart&&P.msgrStart(); }catch(e){ console.warn(e); } }).catch(()=>{});
     P.myId=ls.get('pbg-id')||('g'+Math.random().toString(36).slice(2,10)); ls.set('pbg-id',P.myId); lastId=P.myId; const guestId=P.myId;
     if(/\/games\//.test(location.pathname)) P.gameTitle=(document.title||'').split('|')[0].split(' – ')[0].trim()||null;
-    const IS_GAME=/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
+    const IS_GAME=!/\/games\/rung-tranh-ba\//.test(location.pathname)&&/\/games\//.test(location.pathname)&&!/luat|tom-tat|xem\.html/.test(location.pathname); let gated=false;
     if(IS_GAME){ const m=location.pathname.match(/\/games\/([\w-]+)/); P.gameId=m?m[1]:null;
       { const v=vanDoc(); if(v.n===2&&v.id===P.gameId&&Date.now()-v.t<30000){ P.vanCong=2; vT=setTimeout(vanHa,25000); } } }   /* tải lại trang giữa ván: vẫn báo đang chơi trong lúc vào lại */
     /* ---------- MÀN CHỜ XÁC NHẬN ĐĂNG NHẬP ----------
@@ -1082,8 +1185,9 @@
     addEventListener('online',()=>{ if(P.authKnown) toast('Đã có mạng lại'); wake(); }); addEventListener('offline',()=>{ gateSay(); if(P.authKnown) toast('Mất kết nối mạng. Có mạng lại web sẽ tự nối tiếp.',6000); });
   }
   let lastId=null;
-  function republishId(){ if(lastId===P.myId) return; const old=lastId; lastId=P.myId; if(!P.mq) return; const c=P.mq; P.mq=null;
-    try{ if(old&&c.connected) c.publish(TP+'on/'+old,'',{retain:true},()=>{ try{ c.end(true); }catch(e){} }); else c.end(true); }catch(e){} P.online={}; P.firstSync=true; mqttStart(); }
+  function republishId(){ if(lastId===P.myId){publish();return;} const old=lastId; lastId=P.myId; if(!links.length)return;
+    generation++;for(const c of links){try{if(old&&c.connected)c.publish(TP+'on/'+old+'~'+VTAB,'',{retain:true});c.end(false)}catch(e){}}
+    links=[];sessions.clear();P.mq=null;P.online={};P.firstSync=true;mqttStart(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 

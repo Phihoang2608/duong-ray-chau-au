@@ -654,6 +654,9 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail .s-badge i{font-size:14px}.right-rail .s-badge b{font-size:15px}.right-rail .s-badge span{font-size:10.5px}
 .right-rail .stat-cta{grid-column:1/-1;margin-top:8px;padding:8px;font-size:14px}
 .g-acts{display:flex!important}
+.g-card .g-acts:has([data-do="resume"]){flex-wrap:wrap;row-gap:9px}
+.g-acts .g-act.pri[data-do="resume"]{flex:1 0 78px;background:#197458;box-shadow:0 3px 0 #104c39}
+.g-acts [data-do="resume"] + .g-act.pri{flex:1 0 94px}
 .g-act{white-space:nowrap;padding:8px 4px}
 .g-act.pri{font-size:15px;padding:8px 4px}
 .right-rail .stat-ring small{display:none}
@@ -1617,6 +1620,7 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
           <p class="app-sub">Miễn phí · Không cần CH Play · Rất nhẹ</p>
           <button type="button" class="app-go" id="appGo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span id="appGoTx">Cài app ngay</span></button>
           <div class="app-note" id="appNote"></div>
+          <pbg-update></pbg-update>
           <ul class="app-pts"><li>Mở từ màn hình chính</li><li>Chơi toàn màn hình</li><li>Tự cập nhật bản mới</li></ul>
         </div>
       </div>
@@ -2126,6 +2130,78 @@ const MOBV=matchMedia('(max-width:767px),(pointer:coarse) and (max-width:1024px)
 function cardThumb(g){ if(!THUMBS[g.id]) return ''; return MOBV?`<img class="wide" src="games/${g.id}/assets/art.jpg?v=1" alt="${esc(g.title)}" loading="lazy" decoding="async">`:THUMBS[g.id](); }
 /* tag "Game mới": hiện 7 ngày kể từ `ngay` (giờ mở cho mọi người) của game trong GAMES rồi tự mất. Game còn BETA thì chưa gắn */
 const gameMoi=g=>{ const t=Date.parse(g.ngay||''), n=Date.now(); return t<=n&&n-t<7*864e5; };
+// Khóa phòng cũ theo trò chơi, không dùng tiền tố mạng làm định danh duy nhất.
+const roomHistoryKeys = {
+  "van-dong-vien": "vd-last",
+  "gach-bong": "gb-last",
+  "da-quy": "dq-last",
+  "dao-khai-hoang": "kh-last",
+  "bang": "bang-last",
+  "co-tuong": "xq-last",
+  "co-vay": "cvay-last",
+  "chess-3d": "c3-last",
+  "chess": "cv-last",
+  "tien-len": "tien-len-last",
+  "poker": "pk-last",
+  "side-effects": "se-last",
+  "bon-mau": "bon-mau-last",
+  "meo-no": "mn-last",
+  "the-gang": "tg-last",
+  "den-long": "dl-last",
+  "lat-7": "l7-last",
+  "ganh-xiec": "gx-last",
+  "duong-mon": "dm-last",
+  "thung-lung": "thung-lung-last",
+  "tiec-sushi": "ts-last",
+  "bien-muoi": "bien-muoi-last",
+  "phom": "ph-last",
+  "bau-cua": "bc-last",
+  "xi-dach": "xd-last",
+  "ba-cay": "b3-last",
+  "avalon": "av-last",
+  "nha-doc-tai": "sh-last",
+  "dem-ninja": "nj-last",
+  "ma-soi": "ms-last",
+  "thuyen-truong": "tt-last",
+  "tlmb": "mb-last",
+  "sam-loc": "sm-last",
+  "bai-tan": "tn-last",
+  "mau-binh": "bh-last",
+  "lieng": "lg-last",
+  "xi-to": "xt-last",
+  "cat-te": "ct-last",
+  "o-an-quan": "oq-last",
+  "ca-ngua": "cn-last",
+  "co-ganh": "cg-last",
+  "lo-to": "lt-last",
+  "xoc-dia": "xo-last",
+  "co-ty-phu": "tp-last",
+  "duong-ray-chau-au": "dr-last",
+  "duong-ray-bac-my": "na-last"
+};
+function hasRecentRoom(id){
+  try{
+    if(id==='rung-tranh-ba'){
+      const key=sessionStorage.getItem('rtb-van')||localStorage.getItem('rtb-last');
+      if(!key || !key.startsWith('rtb-van:')) return false;
+      const r=JSON.parse(localStorage.getItem(key));
+      return !!(r && (r.owner?r.owner===(localStorage.getItem('pbg-uid')||localStorage.getItem('pbg-id')):key===sessionStorage.getItem('rtb-van')) && /^\d{4}$/.test(r.code) && r.st && r.st.seats && Object.values(r.st.seats).includes(r.sid) && Array.isArray(r.acts) && Array.isArray(r.log)
+        && Number.isFinite(r.t) && r.t<=Date.now() && Date.now()-r.t<6*3600e3);
+    }
+    const key=roomHistoryKeys[id];
+    if(!key) return false;
+    const v=JSON.parse(localStorage.getItem(key)), uid=localStorage.getItem('pbg-uid');
+    if(key==='dr-last'||key==='na-last'){
+      return !!(v && ['guest','host'].includes(v.role) && typeof v.code==='string' &&
+        /^[A-Z0-9]{4,6}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t<6*3600e3 &&
+        (v.pid ? v.pid===localStorage.getItem('dr-pid') && v.uid===(uid||'') : v.name && v.name===localStorage.getItem('bg-name')));
+    }
+    const pid=uid?'a'+uid.replace(/[^A-Za-z0-9]/g,'').slice(0,19):localStorage.getItem('bg-pid');
+    return !!(pid && v && v.pid===pid && ['guest','host'].includes(v.role) &&
+      typeof v.code==='string' && /^[A-Z0-9]{4,6}$/.test(v.code) &&
+      Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t<6*3600e3);
+  }catch(e){ return false; }
+}
 function card(g,isFav){
   const bt=window.PBG_BETA&&PBG_BETA.is(g.id), lock=bt&&!PBG_BETA.ok();
   const more=`<button class="g-more" data-more="${g.id}" aria-haspopup="menu" aria-label="Thêm lựa chọn cho ${esc(g.title)}" title="Thêm lựa chọn">⋯</button>`;
@@ -2142,7 +2218,7 @@ function card(g,isFav){
       <div class="g-body">
         <h3>${g.ready?`<a class="g-name" href="${gameUrl(g.id)}">${esc(g.title)}</a>`:esc(g.title)}</h3>
         <p>${esc(g.desc)}</p>
-        ${g.ready?`<div class="g-acts"><button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
+        ${g.ready?`<div class="g-acts">${hasRecentRoom(g.id)?`<button class="g-act pri" data-do="resume" data-g="${g.id}" aria-label="Quay lại ván đang chơi" title="Quay lại ván đang chơi">Vào lại</button>`:''}<button class="g-act pri" data-do="create" data-g="${g.id}">Tạo phòng</button>${more}</div>`:`<div class="g-foot"><span>Đang phát triển</span></div>`}
       </div>
     </div>`;
 }
@@ -2154,7 +2230,7 @@ function gMenuOpen(btn){
   if(!m.hidden&&m.dataset.g===id){ gMenuClose(); return; }
   gMenuClose(); m.dataset.g=id;
   const it=(act,ic,t,extra)=>`<button role="menuitem" ${extra||`data-do="${act}" data-g="${id}"`}><span class="mi">${ic}</span>${t}</button>`;
-  m.innerHTML=`<div class="gm-h">${esc(g.title)}</div>`+it('join','⚔️','Quyết đấu <small>vào phòng đang chờ</small>')+it('local','🤖','Chơi với máy')+it('rules','📖','Luật chơi')+(TSR[id]?it('','▶','Xem teaser',`data-tsr="${id}"`):'');
+  m.innerHTML=`<div class="gm-h">${esc(g.title)}</div>`+it('join','⚔️','Vào phòng bằng mã')+it('local','🤖','Chơi với máy')+it('rules','📖','Luật chơi')+(TSR[id]?it('','▶','Xem teaser',`data-tsr="${id}"`):'');
   m.hidden=false; btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   let x=Math.min(innerWidth-w-8,Math.max(8,r.right-w)), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-6);
@@ -2175,7 +2251,7 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 /* người đang chơi: tối đa 3 avatar ở góc ảnh game (lấy từ danh sách online, khớp theo id game; bản cũ chưa có id thì khớp theo tên) */
 function drawLive(){ const P=window.PBG; if(!P||!P.online) return; const me=P.myId, myU=P.user&&P.user.uid, now=Date.now(), by={};
   const T=GAMES.filter(g=>g.ready).map(g=>({id:g.id,t:norm(g.title)})).sort((a,b)=>b.t.length-a.t.length);
-  Object.entries(P.online).forEach(([k,o])=>{ if(!o||k===me||o.wt||(myU&&o.uid===myU)||now-(o.ts||0)>200000) return;
+  Object.entries(P.online).forEach(([k,o])=>{ if(!o||k===me||o.wt||!o.pl||(myU&&o.uid===myU)||now-(o.ts||0)>95000) return;
     let id=o.gid&&GAMES.some(g=>g.id===o.gid)?o.gid:null;
     if(!id&&o.game){ const n=norm(o.game); const h=T.find(x=>n.startsWith(x.t)); if(h) id=h.id; }
     if(!id) return; const L=by[id]=by[id]||[]; if(!L.some(x=>o.uid&&x.uid===o.uid)) L.push(o); });
@@ -2211,7 +2287,8 @@ let OG_AT=0,OG_DI=''; addEventListener('pageshow',()=>{ OG_AT=0; OG_DI=''; });
 function openGame(id,act){
   /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu. Mạng chậm, trang mở lâu mà chạm lại ĐÚNG chỗ đó thì giữ tới 10 giây; chạm sang game khác thì chỉ chặn 1,5 giây */ const di=id+'|'+(act||''); if(Date.now()-OG_AT<(di===OG_DI?10000:1500)) return; if(act!=='rules'){ OG_AT=Date.now(); OG_DI=di; }
   noteRecent(id); ensureName();
-  if(act==='join'){ const r=Object.values(ROOMS).find(x=>x.g===id&&x.open&&!x.hide&&Date.now()-x._ts<45000); if(r){ location.href=gameUrl(id,r.code); return; } }
+  if(act==='resume' && id==='rung-tranh-ba'){ location.href=gameUrl(id)+'#go-resume'; return; }
+  // Vào bằng mã phải do người chơi chọn, không tự chọn phòng đầu tiên.
   location.href=gameUrl(id)+(act?'#go-'+act:'');
 }
 drawCats(); renderGames();
@@ -2237,7 +2314,7 @@ document.addEventListener('click',e=>{
   if(a){ noteRecent(a.dataset.go); ensureName(); }
 });
 
-const ROOMS={};
+const ROOMS={}, roomSources=new Map();
 let FILTER='all', SCHED=[];
 function schAt(t){ const d=new Date(t); const k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' '+(k===0?'hôm nay':k===1?'ngày mai':k===2?'ngày kia':d.getDate()+'/'+(d.getMonth()+1)); }
 function schLeft(ms){ ms=Math.max(0,ms); const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); return h?h+' giờ '+m+' phút':m+':'+String(s).padStart(2,'0'); }
@@ -2326,7 +2403,7 @@ document.querySelectorAll('.rooms-tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.rooms-tabs button').forEach(x=>x.classList.toggle('on',x===b));
   FILTER=b.dataset.f; renderRooms();
 });
-setInterval(()=>{ syncIdentity(); renderRooms(); },2000);
+setInterval(()=>{ for(const [k,r] of Object.entries(ROOMS))if(Date.now()-r._ts>45000){delete ROOMS[k];roomSources.delete(k)} syncIdentity(); renderRooms(); },2000);
 syncIdentity(); renderRooms();
 
 document.querySelectorAll('[data-nav]').forEach(btn=>{
@@ -2361,11 +2438,15 @@ function connect(){
     c.on('message',(topic,buf)=>{
       const txt=buf?buf.toString():'';
       if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
+      if(!topic.startsWith(TOPIC))return;
       const key=topic.slice(TOPIC.length);
-      if(!txt){ delete ROOMS[key]; renderRooms(); return; }
+      const sources=roomSources.get(key)||new Set();
+      if(!txt){sources.delete(i);if(sources.size)return;roomSources.delete(key);delete ROOMS[key];renderRooms();return;}
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)) return; if(ROOMS[key]&&ROOMS[key]._ts>r._ts) return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
-        if(isNew&&r.open&&!r.hide&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts)||Date.now()-r._ts>45000||r._ts>Date.now()+30000)return;
+        sources.add(i);roomSources.set(key,sources);
+        if(ROOMS[key]&&ROOMS[key]._ts>=r._ts)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(isNew&&r.open&&!r.hide&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.id===r.g&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
           PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
     c.on('error',()=>{});
@@ -2377,8 +2458,9 @@ $('#joinForm').addEventListener('submit',e=>{
   const code=$('#code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<4){ toast('Mã phòng gồm 4 ký tự'); $('#code').focus(); return; }
   ensureName();
-  const r=Object.values(ROOMS).find(x=>x.code===code);
-  location.href=gameUrl(r?r.g:GAMES[0].id,code);
+  const hits=Object.values(ROOMS).filter(x=>x.code===code&&!x.hide&&Date.now()-x._ts<45000);
+  if(hits.length!==1) return toast(hits.length?'Mã trùng nhiều trò. Chọn đúng trò rồi nhập mã.':'Chưa thấy phòng này. Kiểm tra mã hoặc dùng link mời.');
+  location.href=gameUrl(hits[0].g,code);
 });
 
 /* Phòng giao lưu: hiện phòng đang mở ngay trên trang chủ */
