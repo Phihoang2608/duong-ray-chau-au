@@ -25,7 +25,7 @@ test('điểm rừng, núi, ruộng, nhà', () => {
 test('mẫu thẻ thú: độ cao tối thiểu, mỗi yêu cầu một ô riêng', () => {
   const nb = TL.NB['2,2'], P = ban({ '2,2': 'b', [nb[0]]: 'nv' }), bc = TL_ANIMALS[id('boica')]; expect(TL.spotOK(P, '2,2', bc)).toBe(false);
   P.board[nb[1]].st = ['v']; expect(TL.spotOK(P, '2,2', bc)).toBe(true); P.board[nb[0]].st = ['v']; expect(TL.spotOK(P, '2,2', bc)).toBe(false); P.board[nb[0]].st = ['n', 'n', 'v']; expect(TL.spotOK(P, '2,2', bc)).toBe(true); });
-test('điều kiện đặc biệt: kề ô có thú, kề ô trống, không được kề', () => { const nb = TL.NB['2,2'], A = k => TL_ANIMALS[id(k)]; expect(TL_ANIMALS.length).toBe(36); expect(new Set(TL_ANIMALS.map(a => a.k)).size).toBe(36);
+test('điều kiện đặc biệt: kề ô có thú, kề ô trống, không được kề', () => { const nb = TL.NB['2,2'], A = k => TL_ANIMALS[id(k)]; const CU = TL_ANIMALS.filter(a => !a.gon); expect(CU.length).toBe(36); expect(new Set(CU.map(a => a.k)).size).toBe(36);
   const P = ban({ '2,2': 'nv', [nb[0]]: 'b' }); expect(TL.spotOK(P, '2,2', A('cong'))).toBe(false); P.board[nb[0]].a = 0; expect(TL.spotOK(P, '2,2', A('cong'))).toBe(true);
   const Q = ban({ '2,2': 'y' }); expect(TL.spotOK(Q, '2,2', A('buom'))).toBe(true); nb.slice(1).forEach(k => Q.board[k].st = ['g']); expect(TL.spotOK(Q, '2,2', A('buom'))).toBe(false);
   const R = ban({ '2,2': 'v', [nb[0]]: 'g' }); expect(TL.spotOK(R, '2,2', A('tete'))).toBe(true); R.board[nb[1]].st = ['n', 'r']; expect(TL.spotOK(R, '2,2', A('tete'))).toBe(false); R.hand = [{ id: id('tete'), n: 0 }]; expect(TL.why(R, 0)).toBe('xa');
