@@ -88,8 +88,8 @@ test('chỉ chơi với máy, đang ở phòng chờ hoặc đang xem: vẫn m�
 
 test('tải lại trang giữa ván không bị coi là đã chơi xong', async ({ ba }) => {
   test.slow(); const { A, B, C } = ba; await vaoVan(C, B, 'da-quy'); await moPhong(A); await expect(nut(A, B)).toHaveText('Hẹn đấu', { timeout: 15000 }); await nut(A, B).click();
-  await B.page.reload(); await B.page.waitForSelector('#j-go,#m-resume', { timeout: 20000 }); await dismiss(B.page); await A.page.waitForTimeout(4000); await expect(nut(A, B)).toHaveText('Đã hẹn'); await expect(B.page.locator('#pbg-hen')).toHaveCount(0);
-  if (await B.page.locator('#j-go').count()) await B.page.click('#j-go'); else await B.page.locator('#m-resume').click(); await expect.poll(() => B.page.evaluate(() => PBG.van), { timeout: 30000 }).toBe(2);
+  await B.page.reload(); await B.page.waitForFunction(() => typeof Table !== 'undefined' && window.PBG, null, { timeout: 20000 }); await dismiss(B.page); await A.page.waitForTimeout(4000); await expect(nut(A, B)).toHaveText('Đã hẹn'); await expect(B.page.locator('#pbg-hen')).toHaveCount(0);
+  /* V 629: tải lại giữa ván là tự về ghế, không phải bấm gì */ await expect.poll(() => B.page.evaluate(() => PBG.van), { timeout: 30000 }).toBe(2);
   await A.page.waitForTimeout(3000); await expect(A.page.locator('#pbg-toasts', { hasText: 'chơi xong rồi' })).toHaveCount(0); khongLoi(A, B, C);
 });
 

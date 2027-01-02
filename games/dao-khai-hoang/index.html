@@ -59,7 +59,7 @@ window.KH_FX=(function(){const d=document.documentElement;
  apply(); return {mode,apply,toggle};})();
 </script>
 <script src="art.js?v=20261218wood386"></script>
-<script src="ui.js?v=20261218rob387"></script>
+<script src="ui.js?v=20270102cuop"></script>
 <script src="setup.js?v=20261222tinh2"></script>
 <script>
 const CSS=`#kh{padding:8px 10px 14px;min-height:calc(100vh - 60px);background:radial-gradient(ellipse at 40% 30%,#6b4524 0%,#4a2d15 55%,#2c1a0b 100%);color:#f6ead0}
@@ -750,6 +750,21 @@ border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,inset 0 0 0 4px #4d2
 #kh .pclose{top:-10px!important;right:-8px!important;width:22px!important;height:22px!important;border-width:2px!important;font-size:14px!important;z-index:12}
 #kh .pop{overflow:visible!important}
 /* === Bảng bỏ bài khi ra 7 === */
+#kcuop{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(10,5,0,.5);padding:10px;font-family:"KhFont","Baloo 2","Arial Black",sans-serif}
+#kcuop .kcp{width:min(94vw,420px);max-height:94vh;max-height:94dvh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:20px;background:linear-gradient(165deg,#8a5a2b,#5a3618);border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,0 12px 34px rgba(0,0,0,.6);color:#fff3d6}
+#kcuop .kct{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;line-height:1.2;font-weight:800;color:#ffe066;text-shadow:0 2px 0 #2a0c02;margin-bottom:12px}
+#kcuop .kct img{width:42px;height:42px;object-fit:contain}
+#kcuop .kcl{display:flex;flex-direction:column;gap:10px}
+#kcuop,#kcuop *{-webkit-text-stroke:0!important}
+#kcuop .kcn,#kcuop .kcn *{text-shadow:none!important}
+#kcuop button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#kcuop .kcn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border-radius:14px;border:2px solid #5a330f;border-left:10px solid var(--pc);background:linear-gradient(180deg,#fbe3a0,#e0a645);color:#3a210c;text-align:left;box-shadow:0 3px 0 #3a1f08}
+#kcuop .kcn:active{transform:translateY(2px);box-shadow:0 1px 0 #3a1f08}
+#kcuop .kcn :is(img,.av,.kh-av){width:42px!important;height:42px!important;flex:none;border-radius:50%;object-fit:cover}
+#kcuop .kcn b{flex:1 1 auto;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kcuop .kcn span:last-child{flex:none;font-size:15px;font-weight:700}
+#kcuop .kcx{display:block;width:100%;min-height:44px;margin-top:12px;border-radius:12px;border:1.5px solid #cf9f5f;background:#3a210c;color:#fff3d6;font-size:16px}
+@media (max-height:520px){#kcuop .kcp{width:min(94vw,560px);padding:10px 14px}#kcuop .kct{font-size:19px;margin-bottom:8px}#kcuop .kct img{width:30px;height:30px}#kcuop .kcl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}#kcuop .kcn{min-height:52px;padding:5px 10px}#kcuop .kcx{margin-top:8px}}
 #kdsc{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(10,5,0,.55);backdrop-filter:blur(2px);padding:8px;animation:xdfade .25s both}
 @keyframes xdfade{from{opacity:0}}
 #kdsc .xdp{position:relative;width:min(96vw,600px);max-height:96vh;overflow:auto;padding:16px 16px 14px;border-radius:20px;color:#fff3d6;font-family:"KhFont","Baloo 2","Arial Black",sans-serif;
