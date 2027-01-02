@@ -1,0 +1,22 @@
+
+Running 12 tests using 2 workers
+
+  ✓   2 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, chọn Mèo: hộp tắt hẳn, bấm tiếp được (44.0s)
+  ✓   1 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, chọn Liên minh rồi nộp lá: hộp tắt hẳn, bấm tiếp được (49.5s)
+  ✓   3 e2e/games-rung-tranh-ba-chon-phe.spec.mjs:5:3 › rung-tranh-ba – Chim đánh khu có hai phe, Hủy: hộp tắt hẳn, bấm tiếp được (28.0s)
+KQ luot khac cat 2
+  ✓   4 e2e/games-rung-tranh-ba-luot-khac.spec.mjs:4:1 › rung-tranh-ba – lượt của người khác thì không thấy, không bấm được nút của họ (43.0s)
+KQ may 3 cat vong 6 im 0 cho -1 5 3 0 1 0 1 0 1 {"cat":7,"bird":11,"wood":8,"vag":5} LOI []
+  ✓   6 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 3: không ai đứng đơ (32.5s)
+KQ may 3 vag vong 6 im 0 cho -1 5 3 0 1 0 1 2 7 2 7 {"cat":16,"bird":10,"wood":6,"vag":5} LOI []
+  ✓   5 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 3: không ai đứng đơ (57.6s)
+KQ may 8 cat vong 6 im 0 cho -1 3 0 1 0 3 0 {"cat":7,"bird":7,"wood":7,"vag":3} LOI []
+  ✓   8 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Mèo đi trước, hạt 8: không ai đứng đơ (1.0m)
+KQ may 8 vag vong 6 im 0 cho -1 7 2 1 0 {"cat":5,"bird":16,"wood":4,"vag":4} LOI []
+  ✓   7 e2e/games-rung-tranh-ba-may.spec.mjs:6:3 › rung-tranh-ba – bốn máy chơi 5 vòng, Lãng khách đi trước, hạt 8: không ai đứng đơ (1.2m)
+  ✓  10 e2e/games-rung-tranh-ba-thu-linh.spec.mjs:10:3 › rung-tranh-ba – bảng Chọn Thủ lĩnh là 4 lá bài có chức năng, nút Xong tách riêng: điện thoại 844x390 (20.8s)
+  ✓   9 e2e/games-rung-tranh-ba-roi-phong.spec.mjs:5:1 › rung-tranh-ba – rời phòng rồi Tiếp tục ván: về đúng chỗ cũ, không thấy nút của phe khác (40.3s)
+  ✓  11 e2e/games-rung-tranh-ba-thu-linh.spec.mjs:10:3 › rung-tranh-ba – bảng Chọn Thủ lĩnh là 4 lá bài có chức năng, nút Xong tách riêng: điện thoại nhỏ 667x375 (20.1s)
+  ✓  12 e2e/games-rung-tranh-ba-thu-linh.spec.mjs:10:3 › rung-tranh-ba – bảng Chọn Thủ lĩnh là 4 lá bài có chức năng, nút Xong tách riêng: máy tính 1366x768 (21.2s)
+
+  12 passed (4.4m)
