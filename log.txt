@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+BAY ["0,nha,0,0,false","0,nhaX,0,0,false","1,tl,6,0,false","1,tl,6,0,false","3,rung,6,3,true","3,rung,6,3,true"] vag,bird,wood,cat vag
+KQ kc vag cat,evening,4,20,{"cat":6,"bird":3,"wood":6,"vag":2},183 bang dung 0 van dung [] LOI []
+KQ hint {"bird|đang đi":94,"bird|Thêm Sắc lệnh":69,"bird|Tuyển 2 quân":24,"bird|Hỗn loạn":27,"bird|Rút 1 lá":11,"wood|đang đi":152,"wood|Rải cảm tình":45,"wood|Huy động":25,"cat|đang đi":182,"cat|Thêm 1 gỗ":14,"cat|Thêm gỗ":73,"cat|Xây Xưởng cưa":10,"bird|Đi 10 quân":13,"cat|Thêm 2 gỗ":44,"bird|Tuyển 1 quân":44,"bird|Đi 2 quân":4,"wood|Nổi dậy":14,"wood|Chế tạo":30,"wood|Tuyển 1 quân":46,"wood|Rút 2 lá":9,"cat|Đánh <Liên minh>":14,"cat|Đánh <Lãng khách>":15,"cat|Rút 1 lá":7,"bird|Đi 9 quân":13,"wood|Luyện sĩ quan":15,"cat|Hồi sinh":15,"cat| Phục kích<Liên minh>":15,"cat|Đánh <Chim>":16,"cat|Xây Xưởng thợ":14}
+  ✓  1 e2e/l2-tam.spec.mjs:196:29 › kc (5.2m)
+
+  Slow test file: e2e/l2-tam.spec.mjs (5.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (5.3m)
