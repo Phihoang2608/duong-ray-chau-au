@@ -3446,7 +3446,7 @@ function netStatus(){
   const link=location.origin+location.pathname+'#p-'+code;
   window.PBG?.syncRoom?.({code,title,id,link,rid:room.session},title+' · phòng '+code,NET.on&&NET.fac&&!S.over?2:0);
   if(!NET.host){if(room.lastListing){room.lastListing='';room.announce(null)}return}
-  const names=netPeers().filter(x=>!(NET.started&&x.p.xem)).map(x=>clN(x.p.nm)||'Người chơi');
+  const names=netPeers().filter(x=>!NET.started||Object.values(gheVan(NET.st)).includes(x.id)).map(x=>clN(x.p.nm)||'Người chơi');
   const a={g:id,t:title,code,host:netName(NET.id),open:!NET.started,n:names.length,max:4,names,...(NET.on&&choXem()&&gheMay(NET.st).length?{w:1}:{})};
   const key=JSON.stringify(a);
   if(room.lastListing!==key){room.lastListing=key;room.announce(a)}
