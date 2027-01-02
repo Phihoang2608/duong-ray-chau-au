@@ -5,7 +5,7 @@
    - VÀO GAME thì hỏi nhanh web đã lên bản mới chưa; có thì lấy bản mới ngay lần mở này (xem hoiBan bên dưới).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 624;
+const V = 627;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -14,7 +14,7 @@ const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạ
 
 const PRECACHE = [
   './', './index.html', './manifest.json',
-  './core/land.js?v=5', './core/account.js', './core/prog.js', './core/table.js', './core/caidat.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
+  './core/land.js', './core/account.js', './core/prog.js', './core/table.js', './core/caidat.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
   './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
   './pwa/icon-192.png', './pwa/icon-512.png'
 ];
@@ -26,8 +26,10 @@ function trangChu(c) {
   return c.match('./index.html').then(r => { if (!r) throw new Error('chưa lấy được trang chủ'); return r.text(); }).then(h => {
     const tim = (re) => [...h.matchAll(re)].map(m => m[1]).filter(u => !/^(https?:)?\/\//.test(u));
     const css = tim(/<link rel="stylesheet" href="([^"]+)"/g), js = tim(/<script[^>]* src="([^"]+)"/g);
-    Promise.all(js.map(u => lay(c, u, 'no-cache').catch(() => {})));
-    return Promise.all(css.map(u => lay(c, u, 'no-cache')));
+    // land.js must be ready under the exact URL used by the home page, including its version query.
+    const critical = js.filter(u => /^(?:\.\/)?core\/land\.js(?:\?|$)/.test(u));
+    Promise.all(js.filter(u => !critical.includes(u)).map(u => lay(c, u, 'no-cache').catch(() => {})));
+    return Promise.all(css.concat(critical).map(u => lay(c, u, 'no-cache')));
   });
 }
 self.addEventListener('install', e => {
