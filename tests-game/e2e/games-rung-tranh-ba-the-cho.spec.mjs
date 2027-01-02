@@ -39,17 +39,17 @@ test('rung-tranh-ba – vào xem ván đang chơi rồi thế chỗ máy, cả p
   await expect.poll(async () => [(await v.evaluate(NHIN)).fac, (await k.evaluate(NHIN)).fac].filter(Boolean), { timeout: 40000 }).toEqual(['vag']); await khop([m, v, k], 'sau khi một người ngồi vào');
   const phiDuoc = (await v.evaluate(NHIN)).fac === 'vag', A = phiDuoc ? v : k, B = phiDuoc ? k : v;
   await expect.poll(async () => (await B.evaluate(NHIN)).ghe.slice().sort(), { timeout: 20000 }).toEqual(['bird', 'wood']); expect((await A.evaluate(NHIN)).ghe, 'ngồi vào rồi thì hết thanh Thế chỗ').toEqual([]);
-  await B.click('#theCho [data-ghe="bird"]'); await expect.poll(async () => (await B.evaluate(NHIN)).fac, { timeout: 40000 }).toBe('bird'); await khop([m, v, k], 'sau khi hai người ngồi vào');
-  for (const p of [m, v, k]) expect((await p.evaluate(NHIN)).ai, 'chỉ còn Liên minh là máy').toBe('wood'); expect([rao().n, rao().w]).toEqual([3, 1]);
+  await B.click('#theCho [data-ghe="wood"]'); await expect.poll(async () => (await B.evaluate(NHIN)).fac, { timeout: 40000 }).toBe('wood'); await khop([m, v, k], 'sau khi hai người ngồi vào');
+  for (const p of [m, v, k]) expect((await p.evaluate(NHIN)).ai, 'chỉ còn Chim là máy').toBe('bird'); expect([rao().n, rao().w]).toEqual([3, 1]);
   for (const p of [v, k]) await expect.poll(async () => (await p.evaluate(NHIN)).tay, { timeout: 15000, message: 'ngồi vào thì thấy bài của phe mình' }).toBeGreaterThan(0);
   await B.waitForTimeout(1500); await anh(v, 'da-ngoi-dien-thoai'); await anh(k, 'da-ngoi-may-tinh');
   /* chủ phòng đi tiếp: tới lượt phe nào thì đúng người cầm phe đó có nút, người khác không */
-  const may = { cat: m, vag: A, bird: B }, da = new Set();
-  await toi([m, v, k], (a, b, c) => { const L = [a, b, c]; if (L.every(x => x.yen && x.f === a.f && x.ph === 'day') && a.f !== 'cat' && a.f !== 'wood') { const t = L.find(x => x.fac === a.f); if (t.vb > 0 || t.nx) { expect(L.filter(x => x.fac !== a.f).map(x => [x.vb, x.nx]), 'lượt ' + a.f + ': người khác không có nút').toEqual([[0, false], [0, false]]); da.add(a.f); } } return da.size === 2 && a.yen; }, 420_000, 'cả hai người mới đều có lượt của mình');
-  expect([...da].sort()).toEqual(['bird', 'vag']);
+  const da = new Set();
+  await toi([m, v, k], (a, b, c) => { const L = [a, b, c]; if (L.every(x => x.yen && x.f === a.f && x.ph === 'day') && a.f !== 'cat' && a.f !== 'bird') { const t = L.find(x => x.fac === a.f); if (t.vb > 0 || t.nx) { expect(L.filter(x => x.fac !== a.f).map(x => [x.vb, x.nx]), 'lượt ' + a.f + ': người khác không có nút').toEqual([[0, false], [0, false]]); da.add(a.f); } } return da.size === 2 && a.yen; }, 420_000, 'cả hai người mới đều có lượt của mình');
+  expect([...da].sort()).toEqual(['vag', 'wood']);
   /* tải lại trang: người mới ngồi và cả chủ phòng đều về đúng ghế, ván vẫn khớp */
-  await toi([m, v, k], (a, b, c) => [a, b, c].every(x => x.yen && x.f === a.f && x.ph === 'day' && x.ap === a.ap) && a.f !== 'wood', 240_000, 'lúc yên để tải lại');
-  for (const [p, f] of [[A, 'vag'], [m, 'cat']]) { await p.reload(); await p.waitForFunction(() => window.__game && __game.NET.on && !__game.NET.vao && !document.getElementById('loading'), null, { timeout: 150000 }); await dep(p); await thua(p); const a = await p.evaluate(NHIN); expect([a.fac, a.ai], 'về đúng ghế ' + f).toEqual([f, 'wood']); await khop([m, v, k], 'sau khi ' + f + ' tải lại trang'); }
+  await toi([m, v, k], (a, b, c) => [a, b, c].every(x => x.yen && x.f === a.f && x.ph === 'day' && x.ap === a.ap) && a.f !== 'bird', 240_000, 'lúc yên để tải lại');
+  for (const [p, f] of [[A, 'vag'], [m, 'cat']]) { await p.reload(); await p.waitForFunction(() => window.__game && __game.NET.on && !__game.NET.vao && !document.getElementById('loading'), null, { timeout: 150000 }); await dep(p); await thua(p); const a = await p.evaluate(NHIN); expect([a.fac, a.ai], 'về đúng ghế ' + f).toEqual([f, 'bird']); await khop([m, v, k], 'sau khi ' + f + ' tải lại trang'); }
   /* chơi tiếp thêm một vòng, vẫn khớp */
   const r0 = (await m.evaluate(NHIN)).r; await toi([m, v, k], (a, b, c) => [a, b, c].every(x => x.yen && x.f === a.f && x.ph === a.ph && x.ap === a.ap && (x.r > r0 || x.het)), 420_000, 'thêm một vòng'); await khop([m, v, k], 'sau thêm một vòng');
   expect(M.loi).toEqual([]); expect(V.loi).toEqual([]); expect(K.loi).toEqual([]); for (const x of [M, V, K]) await x.ctx.close();
