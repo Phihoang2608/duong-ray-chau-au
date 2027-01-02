@@ -3,25 +3,26 @@
    rồi chọn số điểm để thắng. Người trong phòng xem cùng map đang chọn (qua Table: share/view).
    Luật xếp số giữ như game: số 6 và 8 không nằm cạnh nhau, sa mạc không có số. */
 const KHSET=(()=>{
-  const KEY='kh-setup-v1', GOALS=[8,9,10,11,12], STD=10;
-  const VB='-366 -346 732 692';
-  let pick=-1, msg='', botDetailsOpen=false;
-  function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
+  const KEY0='kh-setup-v1', KEYB='kh-setup-big-v1', GOALS=[8,9,10,11,12], STD=10;
+  /* 5–6 người dùng bàn 30 ô, lưu map riêng để không đè map 3–4 người */
+  const key=()=>KH.isBig()?KEYB:KEY0, vbox=()=>KH.isBig()?'-432 -440 864 880':'-366 -346 732 692', bbox=()=>KH.isBig()?{minX:-438,minY:-446,w:876,h:892}:{minX:-372,minY:-348,w:744,h:696};
+  let pick=-1, msg='', botDetailsOpen=false, curN=4;
+  function load(){ try{ const v=JSON.parse(localStorage.getItem(key())||'null');
       if(v&&KH.okHex(v.hex)) return {hex:v.hex,ports:KH.okPorts(v.ports)?v.ports:KH.newPorts(),goal:GOALS.includes(+v.goal)?+v.goal:STD}; }catch(e){}
     const v={hex:KH.makeBoard(),ports:KH.newPorts(),goal:STD}; save(v); return v; }
-  function save(v){ try{ localStorage.setItem(KEY,JSON.stringify({hex:v.hex,ports:v.ports,goal:v.goal})); }catch(e){} }
+  function save(v){ try{ localStorage.setItem(key(),JSON.stringify({hex:v.hex,ports:v.ports,goal:v.goal})); }catch(e){} }
   const get=()=>load();
 
   /* xem trước: vẽ đúng bàn cờ trong game (ảnh ô đất, số, cảng), có lớp chạm để đổi chỗ ô */
   function preview(d,tap){
     let s='';
-    try{ s=KHART.board({hex:d.hex,ports:d.ports},{minX:-372,minY:-348,w:744,h:696}); }catch(e){ s=''; }
+    try{ s=KHART.board({hex:d.hex,ports:d.ports},bbox()); }catch(e){ s=''; }
     /* đổi tên id trong ảnh xem trước để không trùng với bàn cờ thật (trùng id làm ô đất mất khung lục giác) */
     s=s.replace(/id="([^"]+)"/g,'id="khpv-$1"').replace(/url\(#([^)]+)\)/g,'url(#khpv-$1)');
     const H=KH.HEX, R=KHART.R;
     const rob=d.hex.findIndex(h=>h.res===5); if(rob>=0){ try{ s+=KHART.robber(H[rob].x*R,H[rob].y*R+R*.14); }catch(e){} }
     if(tap) s+=H.map((h,i)=>`<polygon class="khm-hit${pick===i?' on':''}" data-khx="${i}" role="button" aria-label="Ô ${d.hex[i].res===5?'sa mạc':(KH_RES[d.hex[i].res]||'đất')+(d.hex[i].num?' số '+d.hex[i].num:'')}" points="${KHART.hexPts(h.x*R,h.y*R,R-3)}"/>`).join('');
-    return `<div class="khm-map${tap?' tap':''}"><svg viewBox="${VB}" preserveAspectRatio="xMidYMid meet" role="${tap?'group':'img'}" aria-label="Xem trước map">${s}</svg></div>`; }
+    return `<div class="khm-map${tap?' tap':''}"><svg viewBox="${vbox()}" preserveAspectRatio="xMidYMid meet" role="${tap?'group':'img'}" aria-label="Xem trước map">${s}</svg></div>`; }
   const goalTxt=g=>g===STD?'Luật gốc: ai đạt <b>10 điểm</b> trong lượt của mình trước thì thắng.':`Ván này ai đạt <b>${g} điểm</b> trong lượt của mình trước thì thắng${g<STD?' (ván ngắn hơn)':' (ván dài hơn)'}.`;
 
   const P='html body #tb-screen #tb-box ';
@@ -107,16 +108,17 @@ const KHSET=(()=>{
   const LBCSS=LBHEAD;
   function css(){ if(document.getElementById('khm-css')) return; const s=document.createElement('style'); s.id='khm-css'; s.textContent=CSS+COMPACT+LBCSS; document.head.appendChild(s); }
 
-  function html(){ css(); const v=load();
+  function html(n){ if(n>0) curN=n; KH.setGeo(curN); css(); const v=load();
     const tip=msg?`<p class="khm-tip${msg.bad?' bad':''}">${msg.t}</p>`:`<p class="khm-tip${pick<0?' idle':''}">${pick>=0?'Chọn ô thứ hai.':'Chạm hai ô để đổi chỗ.'}</p>`;
     return `<div class="br-sec khm khm-edit-map"><div class="br-lb khm-lb">Bản đồ<small>Chạm 2 ô để đổi chỗ</small></div>
       ${preview(v,true)}${tip}
       <div class="khm-act"><button type="button" class="rnd" data-kha="new">Xáo map</button><button type="button" data-kha="num">Xáo số</button><button type="button" data-kha="rot">Xoay</button><button type="button" data-kha="mir">Lật</button></div>
-      <p class="khm-note">Số 6 và 8 không bao giờ nằm cạnh nhau. Kẻ cướp đứng ở sa mạc lúc đầu ván.</p>
+      <p class="khm-note">Số 6 và 8 không bao giờ nằm cạnh nhau. Kẻ cướp đứng ở sa mạc lúc đầu ván.${KH.isBig()?' <b>Bàn 5–6 người</b>: 30 ô, 2 sa mạc, 11 cảng; nút Xoay quay bàn nửa vòng.':''}</p>
       </div><div class="br-sec khm khm-edit-goal"><div class="br-lb khm-lb">Điểm thắng<small>Ai đạt trước thì thắng</small></div>
       <div class="khm-goal">${GOALS.map(g=>`<button type="button" data-khg="${g}" aria-pressed="${v.goal===g}" title="${g===STD?'10 điểm (luật gốc)':g+' điểm'}" class="${v.goal===g?'on':''}">${g}${g===STD?'<small>gốc</small>':''}</button>`).join('')}</div>
       <p class="khm-note">${goalTxt(v.goal)}</p></div>`; }
   function bind(box,n,redraw0,share0){
+    if(n>0) curN=n; KH.setGeo(curN);
     const wrap=box.querySelector('.br-wrap');
     if(wrap){
       wrap.classList.add('khm-compact');
@@ -158,8 +160,8 @@ const KHSET=(()=>{
   }
   /* gửi cho người trong phòng xem, và phần chỉ xem của họ */
   const share=()=>{ const v=load(); return {hex:v.hex,ports:v.ports,goal:v.goal}; };
-  function view(d){ css(); if(!d||!KH.okHex(d.hex)) return ''; const g=GOALS.includes(+d.goal)?+d.goal:STD;
-    const dd={hex:d.hex,ports:KH.okPorts(d.ports)?d.ports:[-1,-1,-1,-1,0,1,2,3,4]};
+  function view(d){ css(); if(d&&Array.isArray(d.hex)) KH.setGeo(d.hex.length>19?5:4); if(!d||!KH.okHex(d.hex)) return ''; const g=GOALS.includes(+d.goal)?+d.goal:STD;
+    const dd={hex:d.hex,ports:KH.okPorts(d.ports)?d.ports:[-1,-1,-1,-1,0,1,2,3,4].concat(KH.isBig()?[-1,2]:[])};
     return `<div class="br-sec khm khv"><div class="br-lb khm-lb">Map chủ phòng đang chọn<small>Thắng: <b>${g} điểm</b></small></div>${preview(dd,false)}<p class="khm-note">${goalTxt(g)}</p></div>`; }
   return {get,html,bind,share,view};
 })();
