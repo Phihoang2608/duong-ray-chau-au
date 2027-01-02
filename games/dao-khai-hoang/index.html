@@ -187,6 +187,8 @@ border:3px solid #2e1809;box-shadow:inset 0 0 0 2px #cf9f5f,inset 0 0 0 4px #4d2
 .xlog{font-size:12.5px;color:#d9c9a6}.xlog div{border-bottom:1px dotted rgba(255,225,170,.2);padding:2px 0}
 .khfly{position:fixed;z-index:300;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}.khfly svg{width:100%;height:100%;display:block}
 .khback{width:100%;height:100%;border-radius:6px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#8a1d2c 0 6px,#6b1422 6px 12px)}
+/* máy tính màn thấp (1366x768): bớt lề dưới để cả bàn vừa màn hình, không phải cuộn trang mấy điểm ảnh */
+@media (min-width:901px) and (max-height:800px){ #kh{padding-bottom:6px} }
 @media (max-width:1180px){ .khwrap{grid-template-columns:200px minmax(0,1fr) 300px} .die{width:64px;height:64px}.dice b{font-size:30px}.ci{width:44px}.ctx{font-size:13px}}
 @media (max-width:900px){ .khwrap{grid-template-columns:1fr} .kbwrap{order:1}.lft{order:2;position:static;display:grid;grid-template-columns:1fr 1fr;align-items:start}.side{order:3}.die{width:70px;height:70px} #khs{height:auto;max-height:70vh} .side{max-height:none} }
 @media (max-height:520px){ #kh{padding:3px;min-height:0} .khwrap{grid-template-columns:150px minmax(0,1fr) 280px;gap:6px} .lft .ctab{display:none}.die{width:44px;height:44px}.dice b{font-size:22px}.dice::before{display:none}.dice .tbtn{font-size:14px;padding:6px} .frame{padding:5px;border-radius:14px} #khd{left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px)} #khs{height:calc(100vh - 70px);min-height:0;max-height:none;border-radius:10px}

@@ -1938,6 +1938,8 @@ html body.mn.portphone.nost .mkbar #ticketBtn{grid-row:2!important;grid-column:6
 html body.mn.portphone .mkbar #ticketBtn .tkart,html body.mn.portphone .mkbar #ticketBtn .tkart img{height:20px!important}
 html body.mn.portphone .mkbar #ticketBtn .dlab,html body.mn.portphone .mkbar #stationBtn .dlab{font-size:13px!important}
 html body.mn.portphone .mkbar #stationBtn small{font-size:10.5px!important}
+/* điện thoại hẹp: "tốn N lá" xuống dòng dưới chữ Xây ga, không bị cắt ở mép nút */
+@media (max-width:400px){html body.mn.portphone .mkbar #stationBtn{flex-wrap:wrap!important;justify-content:center!important;align-content:center!important;row-gap:0!important;column-gap:4px!important}html body.mn.portphone .mkbar #stationBtn small{flex:0 0 100%!important;text-align:center!important;line-height:1.1!important;margin:0!important}}
 html body.mn.portphone #handBar{padding:6px 8px!important;gap:6px!important}
 html body.mn.portphone #mnTkBtn{min-width:52px!important;padding:4px 8px!important}
 html body.mn.portphone #mnTkBtn b{font-size:18px!important}

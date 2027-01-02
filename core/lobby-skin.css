@@ -35,9 +35,10 @@ html body.lbskin:not(.ingame):not(.playing) #tb-screen:has(.lb) ~ #msr-bub,html 
 @media (min-width:860px){#brr-ov>.lb{width:min(560px,100%);border-radius:18px;overflow:hidden;box-shadow:0 10px 36px rgba(48,37,31,.14)}}
 
 /* ===== bố cục chính ===== */
-.lb{display:flex;flex-direction:column;height:100%;overflow:hidden;box-sizing:border-box;background:var(--lb-bg);
+/* chỉ khung sảnh (div.lb): game nào tự đặt lớp "lb" cho nút, nhãn, ảnh (Thung Lũng, Mèo Nổ, Mậu Binh, Rừng Tranh Bá) không bị kéo theo */
+div.lb{display:flex;flex-direction:column;height:100%;overflow:hidden;box-sizing:border-box;background:var(--lb-bg);
  color:var(--lb-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
-.lb *{box-sizing:border-box}
+div.lb *{box-sizing:border-box}
 
 /* ảnh bìa 22–30% chiều cao */
 /* flex:none — ảnh bìa cao cố định. Trước đây ảnh co giãn theo nội dung nên đổi số máy là cả hàng nút bị xê lên xuống */
@@ -160,7 +161,7 @@ html body #tb-screen #tb-box .lb-foot>.tbtn:focus-visible{outline:3px solid var(
 @media (min-width:860px){
   html body.lbskin:not(.ingame):not(.playing) #tb-screen:has(.lb){display:flex!important;align-items:center!important;justify-content:center!important;padding:24px 16px!important}
   html body.lbskin:not(.ingame):not(.playing) #tb-screen #tb-box:has(.lb){width:min(560px,100%)!important;max-width:560px!important;margin:0 auto}
-  .lb{height:auto!important;min-height:0!important;width:100%;max-height:calc(100dvh - 48px);border-radius:18px;overflow:hidden;
+  div.lb{height:auto!important;min-height:0!important;width:100%;max-height:calc(100dvh - 48px);border-radius:18px;overflow:hidden;
    border:1px solid var(--lb-line);box-shadow:0 10px 36px rgba(48,37,31,.1)}
   .lb-hero{flex:none;height:188px;min-height:0;max-height:none}
   .lb-back{top:12px}

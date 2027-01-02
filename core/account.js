@@ -812,13 +812,14 @@
         if(!window.mqtt?.connect)return;
         const c=mqtt.connect(url,{clientId:'pbg_'+VTAB+i+'_'+epoch,clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,
           will:{topic,payload:'',retain:true,qos:0}});
+        c._dang=1;c.on('reconnect',()=>{c._dang=1});   /* đang nối dở */
         links.push(c);if(!P.mq)P.mq=c;
-        c.on('connect',()=>{
+        c.on('connect',()=>{ c._dang=0;
           if(epoch!==generation)return;
           c.subscribe(TP+'on/+');c.subscribe(TP+'u/'+P.myId);
           primary();publish();setTimeout(()=>{if(epoch===generation)P.firstSync=false},3500);
         });
-        c.on('close',()=>{c._active=false;if(epoch===generation)primary()});
+        c.on('close',()=>{c._dang=0;c._active=false;if(epoch===generation)primary()});
         c.on('error',()=>{});
         c.on('message',(t,b)=>{
           if(epoch!==generation)return;
@@ -833,7 +834,7 @@
       if(P._iv)return;
       P._iv=setInterval(()=>{cleanup();publish()},25000);
       addEventListener('pagehide',e=>{if(!e.persisted)for(const c of links)if(c.connected)c.publish(channel(),'',{retain:true})});
-      const sync=()=>{if(document.hidden)return;cleanup();for(const c of links)if(c.connected)c.subscribe(TP+'on/+');else try{c.reconnect()}catch(e){}publish()};
+      const sync=()=>{if(document.hidden)return;cleanup();for(const c of links)if(c.connected)c.subscribe(TP+'on/+');else if(!c._dang)try{c.reconnect()}catch(e){} /* đang nối dở mà nối thêm thì thành hai đường trùng nhau, trên Safari mất kết nối chập chờn */ publish()};
       document.addEventListener('visibilitychange',sync);addEventListener('online',sync);addEventListener('pageshow',sync);
     }
     if(window.mqtt)go();else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{});
