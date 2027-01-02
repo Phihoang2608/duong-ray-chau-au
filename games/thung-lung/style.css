@@ -126,3 +126,7 @@ button.hc{ cursor:pointer; }
 }
 @media (max-width:900px) and (orientation:landscape){ .z-cards{ grid-template-rows:26px minmax(0,1fr); } .pp.pc{ grid-template-columns:min(30%,58dvh) minmax(0,1fr); } .pp td,.pp th{ padding:1px 5px; font-size:15px; line-height:1.3; } .pp .tt td{ font-size:17px; } .pp h3{ margin-bottom:2px; } .pv>.bt,.pr>.bt,.pl2>.bt{ padding:4px 0 8px; } .ll{ grid-template-columns:repeat(2,minmax(0,1fr)); } .lp{ width:58px; height:58px; } li.lt{ gap:7px; padding:5px 7px; } }
 @media (max-width:700px) and (orientation:portrait){ .vw{ grid-template-columns:1fr; gap:8px; } .vw .bd.sm{ width:min(100%,44dvh); } .vr .hc{ width:78px; } .vr .cs{ justify-content:center; } }
+
+/* Bản Gọn: ít ô, ít chữ, bàn chơi rộng hơn */
+.ss.lg{ cursor:default; } .gon .z-raft h4{ display:none; }
+@media (min-width:901px){ .thl.gon{ grid-template-columns:clamp(120px,12vw,180px) minmax(0,1fr) clamp(320px,35vw,600px); } }

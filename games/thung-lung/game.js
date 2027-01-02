@@ -82,7 +82,8 @@ const TL_SEASONS=[
  {m:3,name:'Quây quần',d:'3 điểm cho mỗi thú đứng trên Nhà hoặc kề Nhà'},
  {m:3,name:'Đủ sắc',d:'2 điểm cho mỗi ô có ít nhất 4 loại cảnh khác nhau ở quanh'}];
 TL_SEASONS.forEach((s,i)=>{ s.id=i; });
-const TL_MODES={base:{mode:'base',mua:false,name:'Phần 1 · Cơ bản'},full:{mode:'full',mua:true,name:'Phần 2 · Bốn Mùa'}};
+/* gon: Bản Gọn, không có giọt sương, linh thú, thẻ mùa */
+const TL_MODES={gon:{mode:'gon',mua:false,gon:true,name:'Bản Gọn'},base:{mode:'base',mua:false,name:'Phần 1 · Cơ bản'},full:{mode:'full',mua:true,name:'Phần 2 · Bốn Mùa'}};
 
 const TL=(()=>{
   /* bảng: 5 cột 4-5-6-5-4 ô. Ô viết "cột,hàng" */
@@ -172,7 +173,7 @@ const TL=(()=>{
     const ids=A.map(a=>a.id), deck=shuffle(N>2?ids.concat(shuffle(ids.slice()).slice(0,16)):ids).map(id=>({id}));
     const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return {board:b,hand:[],done:[],dew:0,mua:[],linh:null}; };
     const S={v:4, opt:Object.assign({},TL_MODES[mode]), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
-      P:seats.map(mkP), bag, rafts:[], river:[], deck, linh:shuffle(TL_LINH.map(a=>a.id)).slice(0,N+2).sort((a,b)=>a-b), mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
+      P:seats.map(mkP), bag, rafts:[], river:[], deck, linh:TL_MODES[mode].gon?[]:shuffle(TL_LINH.map(a=>a.id)).slice(0,N+2).sort((a,b)=>a-b), mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
     if(S.opt.mua) for(let m=0;m<4;m++) S.mua.push(shuffle(TL_SEASONS.filter(s=>s.m===m).map(s=>s.id))[0]);
     S.first=S.turn=Math.floor(Math.random()*N);
     while(S.rafts.length<RAFTS) S.rafts.push({p:drawN(S,3),d:0}); while(S.river.length<MARKET&&S.deck.length) S.river.push(S.deck.pop());
@@ -188,11 +189,11 @@ const TL=(()=>{
   function keep(S,P){ S.hist.push(JSON.stringify([P,S.tray,S.took,S.rafts,S.linh])); }
   function endTurn(S,t){
     const i=S.rafts.findIndex(r=>!r); if(i>=0){ S.rafts.splice(i,1); S.rafts.unshift({p:drawN(S,3),d:0}); }
-    if(i!==RAFTS-1){ const l=S.rafts[RAFTS-1]; l.d=Math.min(3,l.d+1); }          // bè cuối dòng nằm lại: thêm 1 giọt sương
+    if(!S.opt.gon&&i!==RAFTS-1){ const l=S.rafts[RAFTS-1]; l.d=Math.min(3,l.d+1); }          // bè cuối dòng nằm lại: thêm 1 giọt sương
     const n=S.seats.length, nxt=(S.turn+1)%n, was=S.round;
     S.took=false; S.tray=[]; S.tookCard=false; S.hist=[]; S.turnAt=t; S.turns++;
     if(nxt===S.first){
-      if(was%PER===0){ const m=season(was); if(S.opt.mua){ S.P.forEach(P=>P.mua.push(seasonScore(P,S.mua[m]))); log(S,'Hết mùa '+TL_MUA[m]+', chấm thẻ "'+TL_SEASONS[S.mua[m]].name+'".'); } else if(m<3) log(S,'Sang mùa '+TL_MUA[m+1]+'.'); }
+      if(was%PER===0){ const m=season(was); if(S.opt.mua){ S.P.forEach(P=>P.mua.push(seasonScore(P,S.mua[m]))); log(S,'Hết mùa '+TL_MUA[m]+', chấm thẻ "'+TL_SEASONS[S.mua[m]].name+'".'); } else if(m<3&&!S.opt.gon) log(S,'Sang mùa '+TL_MUA[m+1]+'.'); }
       if(was>=ROUNDS){ finish(S); return; }
       S.round++; }
     S.turn=nxt; }
