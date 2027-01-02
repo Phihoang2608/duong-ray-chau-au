@@ -1,0 +1,27 @@
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-1van", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnpx playwright test co-ty-phu-trao-doi.spec.js --project=may-tinh --workers=1 --reporter=list[22m
+
+Running 6 tests using 1 worker
+
+  -  1 [may-tinh] › co-ty-phu-trao-doi.spec.js:29:1 › bản cũ: bàn phím bật lên là ô tiền bị thay mất (bài thử bắt được lỗi)
+  ✓  2 [may-tinh] › co-ty-phu-trao-doi.spec.js:34:1 › gõ giá mua đất: bàn phím mở mà ô tiền vẫn còn, không bị che, gửi đúng số tiền (14.6s)
+  -  3 [may-tinh] › co-ty-phu-trao-doi.spec.js:45:1 › bàn phím chỉ che phần dưới (iPhone, Chrome mới): bảng nằm trên bàn phím; đổi người thì xóa số cũ
+  ✓  4 [may-tinh] › co-ty-phu-trao-doi.spec.js:52:1 › phòng online: đang gõ giá mà ván vẫn cập nhật qua mạng thì không mất chữ; người kia nhận đúng đề nghị (32.4s)
+  ✓  5 [may-tinh] › co-ty-phu-trao-doi.spec.js:70:1 › nút Trao đổi to và nhấp nháy khi dùng được; chưa tới lượt thì chạm vào báo lý do; soạn lâu không bị hết lượt; máy trả lời thì báo rõ (12.2s)
+  -  6 [may-tinh] › co-ty-phu-trao-doi.spec.js:86:1 › máy nhỏ, xoay ngang, 6 người, mỗi bên nhiều đất: bật tắt bàn phím nhiều lần vẫn gõ tiếp được
+
+  3 skipped
+  3 passed (1.1m)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
