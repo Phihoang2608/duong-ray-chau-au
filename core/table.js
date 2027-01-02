@@ -831,6 +831,8 @@ const Table = (()=>{
       const expected=inv?q.get('rid'):resume?.rid;
   const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected));
       if(ticket!==roomEpoch)return r.leave();
+      /* chính máy này là chủ phòng cũ mà không còn chủ phòng nào (tab cũ đã đóng): mở lại phòng với quyền chủ như trước V 624 */
+      if(!h&&resume&&resume.role==='host'&&resume.pid===PID&&!inv){ r.leave(); return createRoom(code); }
       if(!h)return stop('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
       const p=h.presence,rid=inv?q.get('rid'):resume?.rid;
       if(inv&&(location.hash!=='#p-'+code||!(Date.now()<+q.get('exp'))||q.get('to')!==window.PBG?.myId))return stop('Lời mời đã hết hạn hoặc sai tài khoản.');
@@ -842,7 +844,7 @@ const Table = (()=>{
         if(1+others.size>=CFG.maxPlayers)return stop('Phòng đã đầy.');
       }else if(p.st){
         if(isOver(p.st))return stop('Ván đã kết thúc.');
-        if(!(NGOI&&Date.now()-NGOI<90000)&&!p.st.seats?.some(x=>x&&!x.bot&&x.pid===PID))return stop('Ván đã bắt đầu. Bạn không có chỗ trong ván này.');
+        /* ván đang chơi mà mình không có ghế: vẫn vào phòng (ME=-1) như trước V 624, để thấy bàn và bấm Thế chỗ nếu còn ghế máy; không chặn ngoài cửa */
       }
     }
     savedS=null;
