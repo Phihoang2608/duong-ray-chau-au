@@ -5,6 +5,8 @@
    Không nối thẳng máy với máy nên mạng 4G hay Wi-Fi đều vào được; tạm thoát ra Zalo rồi quay lại vẫn tự nối lại. */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const PeerRoom = {
+  /* Lời mời gửi đích danh một tài khoản: phải chờ web nhận xong tài khoản rồi mới so, không thì mạng chậm là lời mời đúng bị báo "sai tài khoản". Đăng nhập hỏng hoặc quá giờ thì thôi chờ. */
+  choTK(ms=20000){ return new Promise(res=>{ const t0=Date.now(); (function w(){ const P=window.PBG; if((P&&(P.authKnown||P.fbFail))||Date.now()-t0>ms) return res(); setTimeout(w,120); })(); }); },
   join(name, opts){ return PeerRoom._waitMqtt().then(()=>PeerRoom._join(name, opts)); },
   _waitMqtt(){ return new Promise(res=>{ if(typeof mqtt!=='undefined'||window.PBG_WS) return res(); let n=0; const iv=setInterval(()=>{ if(typeof mqtt!=='undefined'||++n>60){ clearInterval(iv); res(); } },200); }); },
   _join(name, opts){

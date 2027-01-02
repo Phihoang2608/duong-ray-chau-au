@@ -3763,6 +3763,7 @@ async function joinRoom(code,resume=null){ const ticket=++railEpoch;
     return stop('Phòng đã đóng hoặc chủ phòng đang mất mạng.');
   }
   const p=h.presence, rid=inv?q.get('rid'):resume?.rid;
+  if(inv&&api.choTK){ await api.choTK(); if(ticket!==railEpoch)return r.leave(); }
   if(inv&&(location.hash!=='#p-'+code||!(Date.now()<+q.get('exp'))||q.get('to')!==window.PBG?.myId))return stop('Lời mời đã hết hạn hoặc sai tài khoản.');
   if(rid&&rid!==p._room)return stop('Phiên phòng đã đóng.');
   if(p.kick?.includes(MY_PID))return stop('Bạn đã được mời ra.');
@@ -3845,7 +3846,10 @@ function canSit(){ if (NET.mode!=='client' || !G || ME>=0 || !NET.inGame || !(G.
   /* đang xem ván của chính mình ở máy khác: vào phòng là đẩy máy kia ra, nên không cho */
   const u=ACC().uid; return !XR.may && !(u && G.players.some(p=>!p.isBot && p.uid===u)); }
 function sitOff(){ if (NET.sit===null) return; NET.sit=null; try{ NET.room && NET.room.presence({sit:null}); }catch(e){} }
+let sitHen=0,sitLan=0;
 function sitBar(){ let b=document.getElementById('dr-sit');
+  /* tài khoản có thể nhận ra sau khi đã mở ván đang xem: xét lại để không để sót nút Thế chỗ trên ván của chính mình */
+  if (XR.v && !ACC().uid && sitLan<30){ clearTimeout(sitHen); sitHen=setTimeout(()=>{ sitLan++; sitBar(); },700); } else if (!XR.v) sitLan=0;
   if (NET.sit!==null){ if (NET.mode!=='client' || !NET.inGame || ME>=0) sitOff(); else if (G.players[NET.sit] && !G.players[NET.sit].isBot){ sitOff(); toast('Ghế đó vừa có người ngồi rồi, bạn chọn ghế khác nhé'); } }
   if (!canSit()){ if (b) b.remove(); if (UIS.modalKey==='ngoi') hideModal(); return; }
   if (!b){ const hd=document.querySelector('header'); if (!hd) return; b=document.createElement('button'); b.id='dr-sit'; b.type='button'; /* kiểu đặt thẳng trên nút: lớp giao diện @layer mn ép mọi nút trên thanh này thành nền trắng */ b.style.cssText='flex:none!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0 11px!important;border:0!important;border-radius:10px!important;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif!important;color:#3b1d00!important;background:#f7b733!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;touch-action:manipulation'; b.onclick=askSit; hd.insertBefore(b, document.getElementById('chatBtn')||null); }

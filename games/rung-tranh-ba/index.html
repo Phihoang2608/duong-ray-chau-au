@@ -3476,6 +3476,7 @@ async function netJoin(code, host, invitation=false){
       if(!h)throw Error('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
       const p=h.presence;
       if(invitation&&q.has('iv')){
+        if(PeerRoom.choTK){ await PeerRoom.choTK(); if(ticket!==netEpoch)return room.leave(); }
         if(!(Date.now()<+q.get('exp'))||q.get('to')!==window.PBG?.myId)throw Error('Lời mời đã hết hạn hoặc sai tài khoản.');
         if(q.get('rid')&&q.get('rid')!==p._room)throw Error('Phiên phòng đã đóng.');
       }

@@ -844,6 +844,7 @@ const Table = (()=>{
       if(!h&&resume&&wasHost&&!r.peers().some(p=>!p.sameTab&&p.presence.role==='host'&&Date.now()-p.rxAt<25000)){ r.leave(); return createRoom(code); }   /* chính mình là chủ phòng này, không còn ai khác giữ phòng: mở lại đúng mã cũ, giữ nguyên riêng tư */
       if(!h)return stop('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
       const p=h.presence,rid=inv?q.get('rid'):resume?.rid;
+      if(inv&&A.choTK){ await A.choTK(); if(ticket!==roomEpoch)return r.leave(); }
       if(inv&&(location.hash!=='#p-'+code||!(Date.now()<+q.get('exp'))||q.get('to')!==window.PBG?.myId))return stop('Lời mời đã hết hạn hoặc sai tài khoản.');
       if(rid&&p._room!==rid)return stop('Phiên phòng cũ đã đóng.');
       if(p.kick?.includes(PID))return stop('Bạn đã được mời ra khỏi phòng.');
