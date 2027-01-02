@@ -1,6 +1,7 @@
 /* MQTT giả: nối trang với "máy chủ" nằm trong bài kiểm thử (tests-game/lib/fixtures.mjs) nên hai người chơi ở hai
    trình duyệt riêng (hai bộ nhớ riêng, như hai máy thật) vẫn gặp nhau, và bài thử có thể cố tình làm chậm, gửi trùng, rớt mạng. */
 (() => {
+  if (window.__mqRecv) return; /* trang chủ có khi nạp thư viện hai lần: lần sau không được làm mất các kết nối của lần trước */
   const all = {}; let n = 0;
   class C {
     constructor(url, o) { this.h = {}; this.o = o || {}; this.id = 'c' + (++n) + Math.random().toString(36).slice(2, 8); this.connected = false; all[this.id] = this;
@@ -16,6 +17,6 @@
     reconnect() { }
   }
   window.mqtt = { connect: (u, o) => new C(u, o) };
-  window.__mqRecv = (id, t, m) => { const c = all[id]; if (c) c._e('message', t, { toString: () => m }); };
+  window.__mqRecv = (id, t, m, giu) => { const c = all[id]; if (c) c._e('message', t, { toString: () => m }, { retain: !!giu }); /* như máy chủ thật: tin giữ sẵn có cờ retain, tin đang phát thì không */ };
   window.__mqLink = (on) => { for (const c of Object.values(all)) if (on !== c.connected && (on ? c.was : true)) { c.was = c.was || c.connected; c.connected = on; c._e(on ? 'connect' : 'close'); } };
 })();

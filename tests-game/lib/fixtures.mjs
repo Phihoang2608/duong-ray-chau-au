@@ -14,14 +14,14 @@ const NOISE = /ERR_FAILED|Failed to load resource|net::|AudioContext|play\(\)|No
 export class Broker {
   constructor() { this.cl = new Map(); this.ret = new Map(); this.delay = 0; this.dup = false; this.cut = new Set(); this.log = []; }
   match(p, t) { const a = p.split('/'), b = t.split('/'); for (let i = 0; i < a.length; i++) { if (a[i] === '#') return true; if (a[i] !== '+' && a[i] !== b[i]) return false; } return a.length === b.length; }
-  async send(c, t, m) { const x = this.cl.get(c); if (!x || this.cut.has(x.page)) return; const go = () => x.page.evaluate(([c, t, m]) => window.__mqRecv && window.__mqRecv(c, t, m), [c, t, m]).catch(() => { });
+  async send(c, t, m, giu) { const x = this.cl.get(c); if (!x || this.cut.has(x.page)) return; const go = () => x.page.evaluate(([c, t, m, g]) => window.__mqRecv && window.__mqRecv(c, t, m, g), [c, t, m, !!giu]).catch(() => { });
     if (this.delay) setTimeout(go, this.delay * (0.5 + Math.random())); else await go(); if (this.dup) setTimeout(go, this.delay + 120); }
   pub(from, t, m, r) { if (r) m ? this.ret.set(t, m) : this.ret.delete(t); for (const [c, x] of this.cl) if (x.subs.some(s => this.match(s, t))) this.send(c, t, m); }
   async on(page, o) {
     if (this.cut.has(page) && o.op !== 'connect') return;
     if (o.op === 'connect') { this.cl.set(o.c, { page, subs: [], will: o.will }); }
     const x = this.cl.get(o.c); if (!x) return;
-    if (o.op === 'sub') { x.subs.push(...o.s); for (const [t, m] of this.ret) if (o.s.some(s => this.match(s, t))) this.send(o.c, t, m); }
+    if (o.op === 'sub') { x.subs.push(...o.s); for (const [t, m] of this.ret) if (o.s.some(s => this.match(s, t))) this.send(o.c, t, m, true); }
     if (o.op === 'unsub') x.subs = x.subs.filter(s => !o.s.includes(s));
     if (o.op === 'pub') this.pub(o.c, o.t, o.m, o.r);
     if (o.op === 'end') this.cl.delete(o.c);

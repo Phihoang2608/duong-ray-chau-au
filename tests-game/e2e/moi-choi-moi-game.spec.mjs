@@ -48,3 +48,14 @@ for (const id of ['da-quy', 'van-dong-vien', 'duong-ray-chau-au', 'duong-ray-bac
   await expect.poll(async () => !!(await thay(A, B)), { timeout: 20000 }).toBe(true); await A.page.evaluate(i => PBG.invite(i), (await thay(A, B)).id); const nut = B.page.locator('#pbg-toasts button', { hasText: 'Vào chơi' }); await nut.waitFor({ timeout: 15000 });
   await B.page.evaluate(() => localStorage.setItem('__mucham', '9000')); await nut.click(); await B.page.waitForURL(u => u.pathname.includes(`/games/${id}/`), { timeout: 20000 }); await vaoPhong(B, id); expect((await o(B, id)).code).toBe(code); await expect(B.page.locator('body')).not.toContainText('sai tài khoản'); expect([...A.errors, ...B.errors]).toEqual([]);
 });
+
+/* Đồng hồ máy Lương lệch giờ máy Phi (chỉnh tay, điện thoại cũ). Từ bản 624 lệch quá 30 giây là không thấy nhau, không thấy phòng, không nhận được lời mời. */
+for (const lech of [-150, 150]) for (const id of ['da-quy', 'duong-ray-bac-my', RTB]) test(`${id}: đồng hồ lệch ${lech} giây vẫn thấy nhau, mời được, vào đúng phòng, không rớt`, async ({ ba }) => {
+  test.setTimeout(200000); const [A, B] = ba; await nghe(A); await nghe(B); await B.ctx.addInitScript(d => { const N = Date.now.bind(Date), G = Date; window.Date = class extends G { constructor(...a) { a.length ? super(...a) : super(N() + d); } static now() { return N() + d; } }; }, lech * 1000);
+  await nha(B); let code = CODE; if (id === RTB) { await A.page.goto(`/games/${id}/#go-create`); await A.page.waitForFunction(() => window.__game && __game.NET.room && __game.NET.code, null, { timeout: 60000 }); code = await A.page.evaluate(() => __game.NET.code); } else { await A.page.goto(`/games/${id}/#mk-${CODE}`); await A.page.waitForSelector('#l-start', { timeout: 40000 }); }
+  for (const [x, y] of [[A, B], [B, A]]) await expect.poll(async () => !!(await thay(x, y)), { timeout: 40000, message: `${x.ten} phải thấy ${y.ten}` }).toBe(true);
+  if (id !== RTB) await expect.poll(() => B.page.evaluate(c => Object.values(ROOMS).some(r => r.code === c), code), { timeout: 25000, message: 'danh sách phòng ở trang chủ phải có phòng này' }).toBe(true);
+  expect(await A.page.evaluate(i => PBG.invite(i), (await thay(A, B)).id)).toBe('invite'); await B.page.locator('#pbg-toasts button', { hasText: 'Vào chơi' }).click({ timeout: 15000 }); await B.page.waitForURL(u => u.pathname.includes(`/games/${id}/`), { timeout: 20000 }); await vaoPhong(B, id); expect((await o(B, id)).code).toBe(code);
+  /* qua vài nhịp báo có mặt: hai bên vẫn còn thấy nhau */ await A.page.waitForTimeout(28000); for (const [x, y] of [[A, B], [B, A]]) expect(await thay(x, y), `${x.ten} vẫn phải thấy ${y.ten}`).not.toBe(null);
+  if (meta(id).table) await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương'); else await expect(A.page.locator('body')).toContainText('Lương'); expect([...A.errors, ...B.errors]).toEqual([]);
+});
