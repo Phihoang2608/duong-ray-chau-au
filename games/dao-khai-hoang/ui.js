@@ -19,7 +19,7 @@ const KHUI=(()=>{
   `;
   document.head.appendChild(fontStyle);
   let robberLayoutKey='', robberLayout=null;
-  const PC=['#e11d48','#2563eb','#16a34a','#f8fafc','#f97316','#7c4a21'];   // đỏ, xanh dương, xanh lá, trắng, cam, nâu (5–6 người)
+  const PC=['#e11d48','#2563eb','#16a34a','#f8fafc','#a855f7','#ec4899'];   // đỏ, xanh dương, xanh lá, trắng, tím, hồng (5–6 người)
   const A=KHART, R=A.R;
   let f1=v=>Math.round(v*10)/10, lastVp={}, lastArgs=null, root=null, prevAw={}, pop=null, mode=null, robH=null, lastEv=null, tg=0, tw=3, og=0, oq=1, ow=3, on=1, ot=-1, dsel=null, DP=[], boardSig='', sayTxt='', sayUntil=0, sayTm=null, dsc=[0,0,0,0,0];
   const KH_TIP={knight:'Hiệp sĩ: dời kẻ cướp sang ô khác và lấy trộm 1 lá của người có nhà ở ô đó. Ai dùng từ 3 hiệp sĩ trở lên và nhiều nhất sẽ nhận Quân đội mạnh nhất (+2 điểm).',vp:'Điểm thưởng: mỗi thẻ được +1 điểm ẩn, không cần dùng. Đủ điểm là thắng.',road:'Làm đường: xây ngay 2 đường miễn phí.',plenty:'Được mùa: lấy 2 tài nguyên bất kỳ từ ngân hàng.',mono:'Độc quyền: chọn 1 loại tài nguyên, mọi người phải đưa bạn toàn bộ số lá loại đó.'};
@@ -477,7 +477,7 @@ const KHUI=(()=>{
     const it=[['road','Đường',main&&(KH.canPay(P,C.road)||S.free>0)&&P.roads>0,'road-neutral.webp','rd'],['town','Nhà',main&&KH.canPay(P,C.town)&&P.towns>0,'house-neutral.webp',''],['city','Thành phố',main&&KH.canPay(P,C.city)&&P.cities>0,'city-neutral.webp',''],['dev','Thẻ PT',main&&KH.canPay(P,C.dev)&&S.dev.length>0,'card-back.webp','cd']];
     return `<div class="xbb">${it.map(([k,t,ok,img,c])=>`<button type="button" class="xbbt ${ok?'can':''} ${mode===k?'on':''}" ${k==='dev'?'data-a="buydev"':`data-m="${k}"`} ${ok?'':'disabled'}><img class="${c}" src="assets/${img}${V}" alt=""><b>${mode===k?'Chọn chỗ':t}</b></button>`).join('')}</div>`; }
   /* ===== Kết thúc ván: bảng chiến thắng + xem lại ván ===== */
-  const CN=['red','blue','green','white','orange','brown'];
+  const CN=['red','blue','green','white','purple','pink'];
   let vic=null, vicKey='', vicClosed='', vicAt=0, rev=null, revTab='pl', vicBtn=null;
   function gKey(S){ return (S.t0||0)+'_'+S.winner; }
   function ptsOf(S,i){ let t=0,c=0; S.vo.forEach(o=>{ if(o&&o.p===i){ if(o.city) c++; else t++; } }); const P=S.P[i], vc=P.dev.filter(d=>d==='vp').length+P.newDev.filter(d=>d==='vp').length;
