@@ -846,7 +846,9 @@ const Table = (()=>{
     if(!r.waitHost)return stop('Cần cập nhật ứng dụng trước khi vào phòng.');
     if(inv||resume||AIPEND?.code!==code){
       const expected=inv?q.get('rid'):resume?.rid;
-  const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected));
+      /* phòng chờ của chính mình vừa tải lại trang: chủ phòng khác (nếu đã trao quyền) trả lời trong chưa đầy 1 giây, không bắt khách chờ 16 giây */
+      const nhanh=resume&&wasHost&&!lr0.van;
+      const h=await Promise.race([r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected)),new Promise(k=>{ if(nhanh) setTimeout(k,5000,null); })]);
       if(ticket!==roomEpoch)return r.leave();
       if(!h&&resume&&wasHost&&!r.peers().some(p=>!p.sameTab&&p.presence.role==='host'&&Date.now()-p.rxAt<25000)){
         /* ván đang chơi dở mà người trong phòng chưa kịp nhận quyền chủ phòng: mở phòng chờ lúc này là xoá ván của họ */

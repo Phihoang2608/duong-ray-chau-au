@@ -35,7 +35,7 @@ const RTB = '/games/rung-tranh-ba/';
 const sanSang = p => p.waitForFunction(() => window.__game && window.PBG && PBG.user, null, { timeout: 60000 });
 const rtbTao = async X => { await X.page.goto(RTB + '#go-create'); await sanSang(X.page); await X.page.waitForFunction(() => __game.NET.room && __game.NET.code, null, { timeout: 60000 }); await dismiss(X.page); return phong(X); };
 const phong = X => X.page.evaluate(() => { const N = window.__game && __game.NET; return N && N.room ? { code: N.code, rid: N.room.session, host: !!N.host, n: N.room.peers().length, on: !!N.on, fac: N.fac || null } : null; });
-const rtbMa = async (X, ma) => { await X.page.goto(RTB + '#p-' + ma); await sanSang(X.page); await X.page.waitForFunction(() => __game.NET.room, null, { timeout: 60000 }); await dismiss(X.page); return phong(X); };
+const rtbMa = async (X, ma) => { await X.page.goto(RTB + '#p-' + ma); await sanSang(X.page); await X.page.waitForFunction(ma => window.__game && __game.NET.room && __game.NET.code === ma, ma, { timeout: 60000 }); await dismiss(X.page); return phong(X); };
 const so = async (X, n) => expect.poll(async () => (await phong(X))?.n || 0, { timeout: 25000, message: X.ten + ' phải thấy ' + n + ' người trong phòng' }).toBe(n);
 const phe = (X, f) => X.page.evaluate(f => __game.NET.room.presence({ fac: f, ft: Date.now() }), f);
 const batDau = async (H, ...K) => { await expect(H.page.locator('#lroom')).not.toContainText('Chưa chọn phe', { timeout: 20000 }); await H.page.waitForTimeout(300); await H.page.waitForFunction(() => { const b = document.querySelector('#l-start'); if (b && !b.disabled) { b.click(); return true; } return false; }, null, { timeout: 30000, polling: 300 });
@@ -60,7 +60,7 @@ for (const [ten, lech] of [['chậm 5 phút', -300000], ['nhanh 5 phút', 300000
   test.setTimeout(240000); const A = await N.mo('Phi'), B = await N.mo('Lương', { lech }); await nha(A); await nha(B); await thayNhau(A, B, 8000);
   /* máy lệch giờ mở phòng: trang chủ máy kia phải thấy phòng */
   const r = await rtbTao(B); await expect.poll(() => A.page.evaluate(c => Object.values(ROOMS).some(x => x.code === c), r.code), { timeout: 20000, message: 'danh sách phòng phải có phòng của máy lệch giờ' }).toBe(true);
-  await B.page.evaluate(u => PBG.invite(u), A.uid); const t = A.page.locator('#pbg-toasts .pbg-t', { hasText: 'mời bạn chơi' }); await expect(t).toBeVisible({ timeout: 10000 });
+  await thayNhau(A, B, 8000); await B.page.evaluate(u => PBG.invite(u), A.uid); const t = A.page.locator('#pbg-toasts .pbg-t', { hasText: 'mời bạn chơi' }); await expect(t).toBeVisible({ timeout: 10000 });
   await t.locator('button', { hasText: 'Vào chơi' }).click(); await A.page.waitForURL(/rung-tranh-ba/); await sanSang(A.page); await A.page.waitForFunction(() => __game.NET.room, null, { timeout: 40000 });
   const a = await phong(A); expect([a.code, a.rid, a.host]).toEqual([r.code, r.rid, false]); await so(A, 2); await so(B, 2); khongLoi(A, B);
 });
@@ -106,9 +106,9 @@ test('mở phòng Rừng Tranh Bá từ nhóm chat hay lịch hẹn (link #mk): 
 });
 test('khung chung: chủ phòng tải lại trang ở phòng chờ thì khách không bị bỏ rơi', async ({ nha: N }) => {
   test.setTimeout(150000); const A = await N.mo('Phi'), B = await N.mo('Lương'); await A.page.goto('/games/da-quy/#mk-CHU2'); await A.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(A.page); const rid = await A.page.evaluate(() => PBG.room.rid);
-  await B.page.goto('/games/da-quy/#p-CHU2'); await B.page.waitForSelector('#j-go'); await B.page.waitForTimeout(500); await dismiss(B.page); await B.page.click('#j-go'); await expect(A.page.locator('#tb-box')).toContainText('Lương', { timeout: 15000 });
+  await B.page.goto('/games/da-quy/#p-CHU2'); await B.page.waitForSelector('#j-go'); await B.page.waitForTimeout(500); await dismiss(B.page); await B.page.click('#j-go'); await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương', { timeout: 15000 });
   await A.page.reload(); await A.page.waitForSelector('#m-resume', { timeout: 20000 }); await dismiss(A.page); await A.page.click('#m-resume'); await A.page.waitForSelector('#l-start', { timeout: 40000 }); await dismiss(A.page);
-  await expect(A.page.locator('#tb-box'), 'chủ phòng thấy lại khách').toContainText('Lương', { timeout: 25000 }); expect(await A.page.evaluate(() => PBG.room.rid), 'vẫn phiên phòng cũ').toBe(rid); await A.page.click('#l-start'); await B.page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 20000 });
+  await expect(A.page.locator('#tb-box [data-lp=room]'), 'chủ phòng thấy lại khách').toContainText('Lương', { timeout: 25000 }); expect(await A.page.evaluate(() => PBG.room.rid), 'vẫn phiên phòng cũ').toBe(rid); await A.page.click('#l-start'); await B.page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 20000 });
 });
 test('6-8, 19. nhiều phòng cùng lúc, hai game trùng mã, chuyển phòng liên tục: không lẫn người, không lẫn phòng', async ({ nha: N }) => {
   test.setTimeout(420000); const A = await N.mo('Phi'), B = await N.mo('Lương'), C = await N.mo('Tùng'), D = await N.mo('Lan');
@@ -143,4 +143,32 @@ for (const cuLaChu of [true, false]) test(`17. ${cuLaChu ? 'bản cũ mở phòn
   await B.page.goto(url(B, RTB + '#p-' + r.code)); await sanSang(B.page); await B.page.waitForFunction(() => __game.NET.room, null, { timeout: 60000 }); await dismiss(B.page); await so(A, 2); await phe(A, 'cat'); await phe(B, 'vag'); await batDau(A, B); expect((await phong(B)).rid).toBe(r.rid); expect((await phong(B)).fac).toBe('vag');
   await A.page.goto(url(A, '/games/da-quy/#mk-CUM1')); await A.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(A.page); await B.page.goto(url(B, '/games/da-quy/#p-CUM1')); await B.page.waitForSelector('#j-go'); await B.page.waitForTimeout(500); await dismiss(B.page); await B.page.click('#j-go'); await expect(A.page.locator('#tb-box [data-lp=room]')).toContainText('Lương', { timeout: 15000 }); await A.page.click('#l-start');
   for (const X of [A, B]) await X.page.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 20000 }); khongLoi(A, B);
+});
+/* ---------- Nhiều tab, đóng app, có bot, lặp nhiều vòng ---------- */
+test('12. đóng hẳn app giữa ván rồi mở lại: có nút Quay lại ván, về đúng phe, đúng phiên', async ({ nha: N }) => {
+  test.setTimeout(300000); const A = await N.mo('Phi'), B = await N.mo('Lương'); const r = await rtbTao(A); await rtbMa(B, r.code); await so(A, 2); await phe(A, 'cat'); await phe(B, 'vag'); await batDau(A, B);
+  N.broker.drop(B.page); await B.page.close(); B.page = await B.ctx.newPage(); await B.page.goto(RTB); await sanSang(B.page); const n = B.page.locator('[data-m="resume-online"]'); await expect(n).toBeVisible({ timeout: 20000 }); await khongMay(B); await n.click();
+  await expect.poll(() => phong(B).then(x => x && [x.code, x.rid, x.fac, x.on]), { timeout: 60000 }).toEqual([r.code, r.rid, 'vag', true]); expect(await A.page.evaluate(() => __game.S.ai.vag), 'ghế của người văng không bị thành máy').toBe(false); khongLoi(A);
+});
+test('13. một tài khoản mở nhiều tab: bạn bè thấy đúng tab đang ở phòng; đóng tab phụ không thành offline', async ({ nha: N }) => {
+  test.setTimeout(150000); const A = await N.mo('Phi'), B = await N.mo('Lương'); await nha(A); const r = await rtbTao(B); const t2 = await B.ctx.newPage(); await t2.goto('/'); await t2.waitForFunction(() => window.PBG && PBG.user); await A.page.waitForTimeout(2500); expect(await thay(A, B)).toMatchObject({ gid: 'rung-tranh-ba', code: r.code });
+  N.broker.drop(t2); await t2.close(); for (let i = 0; i < 12; i++) { await A.page.waitForTimeout(500); expect(await thay(A, B)).toMatchObject({ gid: 'rung-tranh-ba', code: r.code }); } expect((await phong(B)).rid).toBe(r.rid);
+});
+test('15. hai người thật và một máy do chủ phòng thêm: ba phe chạy chung một ván', async ({ nha: N }) => {
+  test.setTimeout(240000); const A = await N.mo('Phi'), B = await N.mo('Lương'); const r = await rtbTao(A); await rtbMa(B, r.code); await so(A, 2); await phe(A, 'cat'); await phe(B, 'vag'); await A.page.waitForTimeout(800); await A.page.evaluate(() => document.querySelector('#lroom [data-wr=add]').click()); await batDau(A, B);
+  const s = X => X.page.evaluate(() => ({ choi: Object.keys(__game.ACTIVE || {}).filter(f => __game.ACTIVE[f]).length, seed: __game.NET.st.seed, lv: Object.keys(__game.NET.st.lv) })); const a = await s(A), b = await s(B); expect(a).toEqual(b); expect(a.lv.length).toBe(1); khongLoi(A, B);
+});
+test('lặp 5 vòng: mời, nhận, thoát, vào lại; lần nào cũng đúng phòng của người mời', async ({ nha: N }) => {
+  test.setTimeout(480000); const A = await N.mo('Phi'), B = await N.mo('Lương'); const ma = new Set();
+  for (let i = 0; i < 5; i++) { const g = i % 2 ? 'van-dong-vien' : 'rung-tranh-ba'; let r; await A.page.goto('about:blank');
+    if (i % 2) { await A.page.goto(`/games/${g}/#mk-LAP${i + 2}`); await A.page.waitForSelector('#l-start', { timeout: 30000 }); await dismiss(A.page); r = await A.page.evaluate(() => ({ code: PBG.room.code, rid: PBG.room.rid })); } else r = await rtbTao(A);
+    if (!i) await nha(B); await expect.poll(async () => (await thay(A, B)) && !!(await thay(B, A))?.code, { timeout: 20000 }).toBe(true); await A.page.evaluate(u => PBG.invite(u), B.uid);
+    const t = B.page.locator('#pbg-toasts .pbg-t', { hasText: 'mời bạn chơi' }).last(); await t.locator('button', { hasText: 'Vào chơi' }).click({ timeout: 15000 }); /* đang ở phòng trước thì web hỏi lại rồi mới rời */ const h = B.page.locator('#pbg-toasts button', { hasText: 'Rời ván' }); if (i) await h.click({ timeout: 5000 });
+    await B.page.waitForURL(new RegExp(g), { timeout: 20000 }); await expect.poll(() => B.page.evaluate(() => window.PBG && PBG.room && PBG.room.rid).catch(() => null), { timeout: 60000, message: 'vòng ' + (i + 1) }).toBe(r.rid); expect(await B.page.evaluate(() => [PBG.room.id, PBG.room.code])).toEqual([g, r.code]); ma.add(r.rid); await dismiss(B.page); }
+  expect(ma.size).toBe(5); khongLoi(A, B);
+});
+for (const g of ['duong-ray-chau-au', 'duong-ray-bac-my']) test(`${g}: chủ phòng tải lại trang ở phòng chờ, khách vẫn chung phòng`, async ({ nha: N }) => {
+  test.setTimeout(150000); const A = await N.mo('Phi'), B = await N.mo('Lương'); await A.page.goto(`/games/${g}/#mk-RAY2`); await A.page.waitForFunction(() => window.PBG && PBG.room, null, { timeout: 30000 }); await dismiss(A.page); const rid = await A.page.evaluate(() => PBG.room.rid);
+  await B.page.goto('/'); await B.page.waitForFunction(() => window.PBG && PBG.user); await thayNhau(A, B); await A.page.evaluate(u => PBG.invite(u), B.uid); await B.page.locator('#pbg-toasts button', { hasText: 'Vào chơi' }).click({ timeout: 10000 }); await expect.poll(() => B.page.evaluate(() => window.PBG && PBG.room && PBG.room.rid).catch(() => null), { timeout: 40000 }).toBe(rid);
+  await A.page.reload(); await A.page.waitForFunction(() => window.PBG && PBG.user); await dismiss(A.page); await A.page.locator('#resumeBtn').click({ timeout: 15000 }); await expect.poll(() => A.page.evaluate(() => PBG.room && PBG.room.rid), { timeout: 40000 }).toBe(rid); await expect.poll(() => A.page.evaluate(() => document.body.innerText.includes('Lương')), { timeout: 20000 }).toBe(true); khongLoi(A, B);
 });

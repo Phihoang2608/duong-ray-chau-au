@@ -70,8 +70,9 @@
   /* Đang ở trong phòng giao lưu thì mở game/lời mời ở tab mới, để không bị văng khỏi phòng giao lưu */
   /* Mở link phòng của CHÍNH trò đang mở (dán link, app bắt link): trình duyệt chỉ đổi phần #, trang không tải lại nên người chơi vẫn nằm ở phòng cũ.
      Đưa qua P.go để vào đúng phòng mới; đang giữa ván với người thật thì P.go hỏi trước. */
-  addEventListener('hashchange',()=>{ if(P._di||!/\/games\/[\w-]+\/(index\.html)?$/.test(location.pathname)||!/^#(p|mk|s|n|ai)-[a-z0-9]{4,6}(~\d+)?$/i.test(location.hash)) return;
-    const u=location.href; try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){} P.go(u); });
+  let hashT=0; addEventListener('hashchange',()=>{ clearTimeout(hashT); hashT=setTimeout(()=>{ /* chờ một nhịp: người chơi có thể đang tự tải lại trang */
+    if(P._di||!/\/games\/[\w-]+\/(index\.html)?$/.test(location.pathname)||!/^#(p|mk|s|n|ai)-[a-z0-9]{4,6}(~\d+)?$/i.test(location.hash)) return;
+    const u=location.href; try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){} P.go(u); },500); });
   P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
   P.go=(u,boVan)=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; }
     /* đang giữa ván với người thật: một chạm không được làm rời ván, phải hỏi lại */
