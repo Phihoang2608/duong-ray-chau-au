@@ -451,7 +451,7 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .rooms-tabs button{border:0;background:none;color:var(--slate);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .rooms-tabs button.on{background:var(--blue);color:#fff}
 .room-stack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.room-item{scroll-snap-align:start;display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:10px 12px}
+.room-gone{opacity:.5} .room-item,.room-gone{scroll-snap-align:start;display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:10px 12px}
 .room-item:hover{border-color:var(--line-2)}
 .room-item.sched{border-style:dashed;border-color:#F0C27A;background:linear-gradient(90deg,#FFF8EC,var(--card))}.room-sub .sat{color:#C2410C}.room-sub .cdn{font-variant-numeric:tabular-nums;color:#1D2A4A}.room-sech{grid-column:1/-1;font-weight:700;font-size:13px;color:#8a5a00;margin:8px 2px 2px}
 .room-thumb{width:62px;height:42px;border-radius:9px;overflow:hidden}
@@ -2345,16 +2345,20 @@ const PAGE_T=Date.now();
 function roomThumb(id){ const h=THUMBS[id]?THUMBS[id]():''; return /^\s*<video/.test(h)?`<img src="games/${id}/assets/art.jpg?v=1" alt="" loading="lazy" decoding="async">`:h; }
 /* KHÔNG NHẢY NHẦM PHÒNG: danh sách phòng đổi liên tục (phòng mới, phòng đóng, thêm người), dòng khác có thể trôi vào đúng chỗ ngón tay.
    Đang chạm thì chưa vẽ lại; danh sách vừa đổi chưa tới 0,6 giây (tính theo lúc ngón tay chạm thật, máy chậm xử lý muộn cũng đúng) thì cú chạm tính cho phòng người chơi nhìn thấy lúc đưa tay, không tính cho phòng vừa trôi tới. */
-let CHAM=0, CHAMT=0, NUTCU=[]; const HANG={}, hang=r=>{ const k=r.g+'|'+r.code; return HANG[k]??(HANG[k]=+r.n||0); };   /* thứ hạng theo số người lúc mới thấy phòng: có người ra vào thì dòng không nhảy chỗ */
+let CHAM=0, CHAMT=0, NUTCU=[]; let GIU={f:'',k:[]};   /* thứ tự phòng đang hiện */
 { const L=$('#roomList'), tha=()=>setTimeout(()=>{ CHAM=0; },60); L.addEventListener('pointerdown',()=>{ CHAM=Date.now(); },true); for(const k of ['pointercancel','click']) L.addEventListener(k,tha,true); addEventListener('pointerup',()=>{ if(CHAM) setTimeout(()=>{ CHAM=0; },400); },true);
   L.addEventListener('click',e=>{ const c=NUTCU.find(c=>e.timeStamp-c.t<600); if(!e.detail||!c) return; const a=e.target.closest('a.room-act'), cu=c.L.find(q=>e.clientX>=q.l&&e.clientX<=q.r&&e.clientY>=q.t&&e.clientY<=q.b); if(!a&&!cu||a&&cu&&a.getAttribute('href')===cu.href) return;
     e.preventDefault(); e.stopImmediatePropagation(); if(!cu) return; NUTCU=[]; const n=document.createElement('a'); n.href=cu.href; n.dataset.go=cu.go; n.className='room-act'; n.hidden=true; L.append(n); n.click(); n.remove(); },true); }
 function renderRooms(){
   const now=Date.now();
-  const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&(!r.hide||r.rt))  /* phòng riêng tư (rt) vẫn hiện, nhưng không có nút và không lộ mã */.sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||(hang(b)-hang(a))||String(a.code).localeCompare(String(b.code)));
+  const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&(!r.hide||r.rt))  /* phòng riêng tư (rt) vẫn hiện, nhưng không có nút và không lộ mã */.sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
   const open=list.filter(r=>r.open);
   const shown=FILTER==='sched'?[]:list.filter(r=>FILTER==='all'||(FILTER==='open'?r.open:!r.open)).slice(0,60);
   const live=new Set(list.map(r=>r.g+'|'+r.code));
+  /* Danh sách đang mở thì không dòng nào đổi chỗ: phòng đóng để lại dòng "Phòng vừa đóng", phòng mới nằm dưới cùng. Mở lại tab, đổi bộ lọc hay quay lại trang thì xếp lại từ đầu. */
+  const key=r=>r.g+'|'+r.code, theo=new Map(shown.map(r=>[key(r),r])), nhin=$('#roomList').offsetParent&&!document.hidden; let dong=shown;
+  if(nhin&&GIU.f===FILTER&&GIU.k.length){ const cu=new Set(GIU.k); dong=GIU.k.map(k=>theo.get(k)||null).concat(shown.filter(r=>!cu.has(key(r)))); if(dong.filter(r=>!r).length>6) dong=shown; else GIU.k=GIU.k.concat(shown.filter(r=>!cu.has(key(r))).map(key)); }
+  if(dong===shown) GIU={f:FILTER,k:shown.map(key)};
   const AIX=window.PBG_AI, aiAll=AIX?AIX.rooms().filter(r=>!live.has(r.g+'|'+r.code)&&GAMES.some(g=>g.id===r.g&&g.ready)):[], aiRooms=(FILTER==='all'||FILTER==='open')?aiAll:[];
   /* số đếm là tổng số phòng có trong danh sách, tính cả phòng có người chơi máy (chủ web chốt 25/12) */
   $('#sRooms').textContent=open.length+aiAll.length; $('#sPlaying').textContent=list.length-open.length; $('#cRooms').textContent=list.length+aiAll.length;
@@ -2374,15 +2378,16 @@ function renderRooms(){
   /* chỉ vẽ lại khi danh sách đổi: vẽ lại đúng lúc đang chạm là mất cú chạm */
   const veP=h=>{ const L=$('#roomList'); if(L._h===h) return; if(Date.now()-CHAM<1200){ clearTimeout(CHAMT); CHAMT=setTimeout(renderRooms,350); return; }
     NUTCU=NUTCU.filter(c=>performance.now()-c.t<3000).slice(-6); NUTCU.push({t:performance.now(),L:[...L.querySelectorAll('a.room-act')].map(a=>{ const r=a.getBoundingClientRect(); return {l:r.left,r:r.right,t:r.top,b:r.bottom,href:a.getAttribute('href'),go:a.dataset.go}; })}); L._h=h; L.innerHTML=h; };
-  if(!shown.length&&FILTER==='sched'){
+  if(!dong.length&&FILTER==='sched'){
     veP(schHtml||`<div class="room-empty">Chưa có phòng hẹn giờ nào.<br><small>Vào một game, chọn <b>📅 Hẹn giờ mở phòng</b> để đặt trước một bàn.</small></div>`);
-  } else if(!shown.length&&(schHtml||aiHtml)){ veP(aiHtml+schHtml);
-  } else if(!shown.length){
+  } else if(!dong.length&&(schHtml||aiHtml)){ veP(aiHtml+schHtml);
+  } else if(!dong.length){
     const lastG=(()=>{ try{ const r=JSON.parse(localStorage.getItem('pbg-recent')||'[]'); const id=Array.isArray(r)?(r[0]&&(r[0].id||r[0])):null; return GAMES.find(g=>g.id===id&&g.ready); }catch(e){ return null; } })()||GAMES.find(g=>g.id==='da-quy');
     veP(`<div class="room-empty re2"><div class="re-ic" aria-hidden="true">🎲</div><div class="re-tx"><b>Chưa có phòng nào đang mở</b><span>Tạo phòng rồi gửi mã cho bạn bè, hoặc chơi luôn với máy.</span></div>
       <div class="re-act"><a class="btn-pill" href="games/${lastG.id}/#go-create" data-go="${lastG.id}">+ Tạo phòng ${esc(lastG.title)}</a><a class="re-alt" href="#games" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'});return false">Chọn game khác</a></div></div>`);
   } else {
-    veP(shown.map(r=>{
+    veP(dong.map(r=>{
+      if(!r) return `<div class="room-gone"><div class="room-thumb"></div><div class="room-info"><div class="room-title">Phòng vừa đóng</div><div class="room-sub">Chọn phòng khác nhé</div></div></div>`;
       const g=GAMES.find(x=>x.id===r.g); if(!g) return '';
       const n=+r.n||0, mx=+r.max||5;
       const names=(Array.isArray(r.names)?r.names:[r.host]).map(clean).filter(Boolean);
