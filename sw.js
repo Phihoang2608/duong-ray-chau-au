@@ -1,11 +1,11 @@
 /* Service worker 1 Ván Board Game
-   - MỞ CỰC NHANH: trang, JS, CSS, ảnh đều hiện NGAY bản đã lưu (stale-while-revalidate),
+   - Ưu tiên trang chủ và trang game từ mạng. Tệp đã lưu khác được mở ngay,
      đồng thời tải bản mới ngầm ở nền. Có bản mới thì sw gửi {t:'nv'} xuống client để
      hiện "Đã có bản mới — Nhấn để tải lại" (core/account.js swSetup).
    - VÀO GAME thì hỏi nhanh web đã lên bản mới chưa; có thì lấy bản mới ngay lần mở này (xem hoiBan bên dưới).
    - Mất mạng: dùng bản đã lưu; không có thì trang offline tối thiểu.
    - MỖI LẦN SỬA WEB: tăng số V dưới đây. */
-const V = 621;
+const V = 629;
 const C = 'pbg-v' + V;          /* trang + code, đổi theo V */
 const A = 'pbg-asset-v1';       /* ảnh, font, âm thanh: giữ qua các bản */
 const MAX_ASSETS = 500;         /* giới hạn số ảnh lưu để không đầy máy yếu */
@@ -14,7 +14,7 @@ const SLOW_MS = 6000;           /* mạng chậm hơn mức này thì dùng tạ
 
 const PRECACHE = [
   './', './index.html', './manifest.json',
-  './core/account.js', './core/prog.js', './core/table.js', './core/caidat.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
+  './core/land.js', './core/account.js', './core/prog.js', './core/table.js', './core/caidat.js', './core/lobby-room.js', './core/bots.js', './core/fbconfig.js',
   './brand/logo.webp', './brand/ic/i-coin.webp', './brand/ic/i-fire.webp', './brand/ic/i-exp.webp',
   './pwa/icon-192.png', './pwa/icon-512.png'
 ];
@@ -26,8 +26,10 @@ function trangChu(c) {
   return c.match('./index.html').then(r => { if (!r) throw new Error('chưa lấy được trang chủ'); return r.text(); }).then(h => {
     const tim = (re) => [...h.matchAll(re)].map(m => m[1]).filter(u => !/^(https?:)?\/\//.test(u));
     const css = tim(/<link rel="stylesheet" href="([^"]+)"/g), js = tim(/<script[^>]* src="([^"]+)"/g);
-    Promise.all(js.map(u => lay(c, u, 'no-cache').catch(() => {})));
-    return Promise.all(css.map(u => lay(c, u, 'no-cache')));
+    // land.js must be ready under the exact URL used by the home page, including its version query.
+    const critical = js.filter(u => /^(?:\.\/)?core\/land\.js(?:\?|$)/.test(u));
+    Promise.all(js.filter(u => !critical.includes(u)).map(u => lay(c, u, 'no-cache').catch(() => {})));
+    return Promise.all(css.concat(critical).map(u => lay(c, u, 'no-cache')));
   });
 }
 self.addEventListener('install', e => {
@@ -36,7 +38,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   /* giữ lại kho của ĐÚNG MỘT bản trước làm dự phòng: file nào của bản mới tải trượt thì dùng tạm file cũ, trang không bị mất định dạng (26/12/2026: trang Rank) */
-  e.waitUntil(caches.keys().then(ks => { const cu = khoCu(ks); return Promise.all(ks.filter(k => k !== C && k !== A && k !== cu[0]).map(k => caches.delete(k))); })
+  e.waitUntil(caches.keys().then(ks => { const cu = khoCu(ks); return Promise.all(ks.filter(k => /^pbg-v\d+$/.test(k) && k !== C && k !== cu[0]).map(k => caches.delete(k))); })
     .then(() => caches.open(A)).then(trim).catch(() => {}).then(() => self.clients.claim()));
 });
 
@@ -88,8 +90,14 @@ function codeFirst(e, r) {
   const nav = r.mode === 'navigate', hoi = nav && /\/games\//.test(new URL(r.url).pathname) ? hoiBan() : dauCu();
   /* Mỗi trang lưu theo ĐÚNG địa chỉ của nó (bỏ phần ?...). Tuyệt đối không trả trang chủ thay cho trang khác:
      mở link phòng giao lưu / link game phải ra đúng trang đó. */
+  const url = new URL(r.url);
+  const scopePath = new URL(self.registration.scope).pathname;
+  const freshPage = nav && (url.pathname.startsWith(scopePath+'games/') || url.pathname===scopePath || url.pathname===scopePath+'index.html');
   const target = nav ? new Request(r.url.split('#')[0].split('?')[0]) : r;
   return caches.open(C).then(c => c.match(target, { ignoreVary: true })).then(cached => (cached ? hoi : Promise.resolve(false)).then(moi => {
+    const compare = cached && !moi && !freshPage;
+    const oldTag = compare && cached.headers.get('etag');
+    const previous = compare && !oldTag ? cached.clone() : null;
     const lay = () => fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { if (!res.ok && (res.status >= 500 || res.status === 429)) throw 0; return res; });
     /* tải trượt thì đợi một chút rồi thử lại một lần (chỉ khi chưa có gì để hiện) */
     const net = lay().catch(x => { if (cached || self.navigator.onLine === false) throw x; return new Promise(k => setTimeout(k, 700)).then(lay); }).then(res => {
@@ -97,16 +105,22 @@ function codeFirst(e, r) {
          (giữ nguyên phần #...), nếu không trình duyệt báo lỗi mạng khi mở link */
       if (res && res.redirected && nav) return Response.redirect(res.url, 302);
       if (res && res.ok && res.type === 'basic') {
-        const cp = res.clone();
-        e.waitUntil(caches.open(C).then(c => c.put(target, cp)).then(() => {
-          /* So sánh với cached để báo có bản mới */
-          if (cached && !moi) return cp.clone().text().then(nText => cached.clone().text().then(oText => {
-            if (nText !== oText) return notifyClients();
-          }).catch(() => {}));
-        }).catch(() => {}));
+        // Sao chép trước cache.put và trước khi trả dữ liệu cho trình duyệt.
+        const tag = res.headers.get('etag');
+        const changed = !compare ? Promise.resolve(false) : oldTag ?
+          Promise.resolve(oldTag !== tag) :
+          Promise.all([previous.text(),res.clone().text()]).then(([a,b])=>a!==b).catch(()=>false);
+        const copy=res.clone();
+        e.waitUntil(Promise.all([caches.open(C).then(c=>c.put(target,copy)),changed])
+          .then(([,diff])=>diff ? notifyClients() : undefined).catch(()=>{}));
       }
       return res;
     }).catch(() => null);
+    // Trang game có thể chứa mã ngay trong HTML, kể cả khi lần đăng quên tăng V.
+    if (cached && freshPage && !moi) {
+      e.waitUntil(net.then(()=>undefined));
+      return Promise.race([net,new Promise(k=>setTimeout(()=>k(null),2200))]).then(res=>res||cached);
+    }
     if (cached && moi) {                                                           /* web có bản mới: chờ bản mới; mạng quá chậm hoặc rớt thì mở bản đã lưu, trọn bộ cũ */
       e.waitUntil(net);
       return Promise.race([net, new Promise(k => setTimeout(k, SLOW_MS, null))]).then(res => res || (nav ? ghiCu(false) : Promise.resolve()).then(() => cached));
@@ -183,7 +197,7 @@ self.addEventListener('notificationclick', e => {
   const url = scope + (u.charAt(0) === '#' || u.charAt(0) === '?' ? 'index.html' + u : u2);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(x => x.url.indexOf(scope) === 0);
-    if (c && 'focus' in c) return dangVan(c).then(van => c.focus().then(w => { try { if (van) { if (u) w.postMessage({ t: 'di', u: url }); } else if (u && w.navigate && w.url.split('#')[0] !== url.split('#')[0]) return w.navigate(url); w.postMessage({ t: 'po', k: d.k, u: u }); } catch (x) {} }));
+    if (c && 'focus' in c) return dangVan(c).then(van => c.focus().then(w => { try { if (van || new URL(w.url).pathname.includes('/games/')) { if (u) w.postMessage({ t: 'di', u: url }); } else if (u && w.navigate && w.url.split('#')[0] !== url.split('#')[0]) return w.navigate(url); w.postMessage({ t: 'po', k: d.k, u: u }); } catch (x) {} }));
     return self.clients.openWindow(url);
   }));
 });

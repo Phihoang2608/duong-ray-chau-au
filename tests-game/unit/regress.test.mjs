@@ -217,3 +217,18 @@ test('Đảo Khai Hoang: đổi xong tài nguyên sang đúng người, đúng s
 test('Đảo Khai Hoang: thẻ Hiệp sĩ được ghi riêng, không ai phải bỏ bài, dời xong thì hết', () => {
   const { L, S, t } = KHV('hard', [0]); S.dice = [3, 4]; S.P[0].dev = ['knight']; S.P[1].res = [3, 3, 3, 3, 0]; S.robber = S.hex.findIndex(h => h.res >= 5); assert.ok(L.apply(S, 0, { t: 'knight' }, t)); assert.equal(S.kn, 1); assert.equal(S.step, 'robber'); assert.equal(S.disc ?? null, null); assert.equal(L.tot(S.P[1].res), 12);
   assert.equal(L.botAction(S, 0, t + 1000), null, 'máy chờ lá thẻ hiện xong'); const a = L.botAction(S, 0, t + 2000); assert.equal(a.t, 'robber'); assert.ok(L.apply(S, 0, a, t + 2000)); assert.equal(S.kn, undefined); assert.equal(S.step, 'main'); });
+// 30/12/2026 — Cờ Tỷ Phú: Phi báo nút Trao đổi không dùng được. Nguyên nhân chính: đồng hồ lượt 90 giây vẫn chạy trong lúc soạn đề nghị (chọn người, chọn đất, gõ tiền), hết giờ là tự kết thúc lượt và bảng đóng mất.
+// Nay mở bảng hay chọn người thì đặt lại đồng hồ (tối đa 3 lần mỗi lượt); kết quả trao đổi ghi ở S.trKq để hai bên đều được báo.
+test('Cờ Tỷ Phú: soạn đề nghị trao đổi giữ được đồng hồ lượt, có giới hạn; đồng ý/từ chối/rút lại đều có kết quả', () => {
+  const { L } = loadLogic('co-ty-phu', 6), S = L.newGame(seats(3), 1); S.turns = 4; S.step = 'end'; S.rolled = 1; S.pk = S.pk.map(() => 1); S.pkUntil = 0; S.ow[1] = 0; S.ow[3] = 1; S.turnAt = 5;
+  assert.equal(L.apply(S, 1, { t: 'soan' }, 100), false, 'không phải lượt mình thì không giữ giờ được');
+  for (let k = 1; k <= 3; k++) { assert.ok(L.apply(S, 0, { t: 'soan' }, 1000 * k)); assert.equal(S.turnAt, 1000 * k); }
+  assert.equal(L.apply(S, 0, { t: 'soan' }, 9000), false, 'quá 3 lần thì thôi'); assert.equal(S.turnAt, 3000);
+  const off = { t: 'offer', to: 1, gp: [1], wp: [3], gc: 50, wc: 0 };
+  assert.ok(L.apply(S, 0, off, 10000)); assert.deepEqual([...L.whoActs(S)], [1]); assert.equal(L.apply(S, 0, { t: 'soan' }, 10001), false, 'đang chờ trả lời thì không giữ giờ');
+  assert.ok(L.apply(S, 1, { t: 'accept' }, 10002)); assert.equal(S.ow[1], 1); assert.equal(S.ow[3], 0); assert.equal(S.cash[0], 1450); assert.deepEqual([S.trKq.n, S.trKq.from, S.trKq.to, S.trKq.kq], [1, 0, 1, 'ok']);
+  assert.ok(L.apply(S, 0, { t: 'offer', to: 2, gp: [3], wp: [], gc: 0, wc: 0 }, 10003)); assert.ok(L.apply(S, 2, { t: 'reject' }, 10004)); assert.deepEqual([S.trKq.n, S.trKq.kq, S.trade], [2, 'no', null]);
+  assert.ok(L.apply(S, 0, { t: 'offer', to: 2, gp: [3], wp: [], gc: 0, wc: 0 }, 10005)); assert.equal(L.apply(S, 1, { t: 'cancel' }, 10006), false, 'người ngoài không rút được'); assert.ok(L.apply(S, 0, { t: 'cancel' }, 10007)); assert.equal(S.trKq.kq, 'huy');
+  assert.ok(L.apply(S, 0, { t: 'end' }, 10008)); assert.equal(S.turn, 1); S.ow[5] = 1; assert.ok(L.apply(S, 1, { t: 'soan' }, 10009), 'lượt mới lại được giữ giờ');
+  JSON.parse(JSON.stringify(S));
+});

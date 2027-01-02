@@ -122,8 +122,10 @@
       return c.meta.members.length?saveMeta(c):null; }).then(done,e=>{ fail(e); done(); }); }
   function rename(cid,name){ const c=M.convs[cid]; if(!c) return; c.meta=Object.assign({},c.meta,{name:name.slice(0,40),v:(c.meta.v||1)+1});
     saveMeta(c).then(()=>post(cid,{k:'s',x:card().name+' đã đổi tên nhóm thành "'+name.slice(0,40)+'"'})).catch(fail); }
-  function openRoom(cid,g){ const title=(GAMES.find(x=>x[0]===g)||[g,g])[1]; const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[Math.floor(Math.random()*A.length)];
-    post(cid,{k:'r',g,title,code}); setTimeout(()=>{ P.go?P.go(ROOT+'games/'+g+'/index.html#mk-'+code):location.href=ROOT+'games/'+g+'/index.html#mk-'+code; },350); }
+  const busyPeer=c=>{ const u=c&&other(c), o=u&&Object.values(P.online||{}).find(x=>x.uid===u.uid); return o&&P.dangChoi&&P.dangChoi(o)?o:null; };
+  function busyHen(cid,o){ P.toast('<b>'+esc(o.name)+'</b> đang chơi dở với người khác, bạn hẹn giờ đấu nhé.',5000); HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; draw(); }
+  function openRoom(cid,g){ const busy=busyPeer(M.convs[cid]); if(busy){ busyHen(cid,busy); return false; } const title=(GAMES.find(x=>x[0]===g)||[g,g])[1]; const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[Math.floor(Math.random()*A.length)];
+    post(cid,{k:'r',g,title,code}); setTimeout(()=>{ P.go?P.go(ROOT+'games/'+g+'/index.html#mk-'+code):location.href=ROOT+'games/'+g+'/index.html#mk-'+code; },350); return true; }
   function roomLink(m){ return ROOT+'games/'+m.g+'/index.html#p-'+m.code; }
 
   /* ---------- người để chọn ---------- */
@@ -209,9 +211,10 @@
       :(!q?`<div class="msr-empty sm"><p>Chưa có tin nhắn nào. Chạm vào một người đang online ở trên để nhắn, hoặc tạo nhóm để rủ cả hội vào phòng chơi.</p><button class="msr-btn pri" data-a="new">${IC.grp} Tạo nhóm chat</button></div>`:(pf.length||rf.length?'':'<div class="msr-empty sm"><p>Không tìm thấy.</p></div>'))}
     </div>`; }
   function thread(c){ const g=c.meta.type==='g', o=other(c), mine=me();
-    const sub=g?`${c.meta.members.length} thành viên`:(isOn(o.uid)?'<i class="dot in"></i> Đang online':'Không online');
+    const busy=busyPeer(c);
+    const sub=g?`${c.meta.members.length} thành viên`:(isOn(o.uid)?'<i class="dot in"></i> '+(busy?'Đang chơi':'Đang online'):'Không online');
     const right=g?`<button class="msr-ic" data-a="room" title="Mở phòng chơi cho nhóm" aria-label="Mở phòng">${IC.dice}</button><button class="msr-ic" data-a="add" title="Thêm người vào nhóm" aria-label="Thêm người">${IC.add}</button><button class="msr-ic" data-a="more" aria-label="Tùy chọn nhóm">${IC.more}</button>`
-      :`<button class="msr-ic hen" data-a="hen" title="Hẹn đấu" aria-label="Hẹn đấu">⚔️</button><button class="msr-ic" data-a="room" title="Mời chơi 1 ván" aria-label="Mời chơi">${IC.dice}</button>`;
+      :`<button class="msr-ic hen" data-a="hen" title="Hẹn đấu" aria-label="Hẹn đấu">⚔️</button><button class="msr-ic" data-a="room" title="Mời chơi 1 ván" aria-label="Mời chơi"${busy?' style="display:none"':''}>${IC.dice}</button>`;
     let prev=null; const rows=c.msgs.map(m=>{ if(m.k==='s') { prev=null; return `<div class="msr-sys">${esc(m.x)}</div>`; }
       const me1=m.u===mine, cont=prev&&prev.u===m.u&&m.t-prev.t<120000; const gap=!prev||m.t-prev.t>15*60000; prev=m;
       if(m.k==='h2'){ prev=null; return `<div class="msr-sys hen2 ${m.x}">⚔️ ${esc(me1?'Bạn':m.n)} ${({ok:'đã nhận lời hẹn đấu',no:'đã từ chối hẹn đấu',huy:'đã huỷ hẹn đấu'}[m.x]||'')} <button data-hen="${esc(c.cid)}|${esc(m.code||'')}">Xem lịch</button></div>`; }
@@ -245,7 +248,7 @@
     if(el.dataset.open){ M.view={k:'th',cid:el.dataset.open}; M.more=false; draw(); return; }
     if(el.dataset.pick){ const u=el.dataset.pick; M.pick.has(u)?M.pick.delete(u):M.pick.set(u,{uid:u,name:el.dataset.n,av:el.dataset.av}); draw(); return; }
     if(el.dataset.unpick){ M.pick.delete(el.dataset.unpick); draw(); return; }
-    if(el.dataset.game){ openRoom(M.view.cid,el.dataset.game); closePanel(); return; }
+    if(el.dataset.game){ if(openRoom(M.view.cid,el.dataset.game)) closePanel(); return; }
     if(el.dataset.prof&&!el.dataset.a){ if(el.dataset.prof!==me()&&P.profile){ P.profile(el.dataset.prof); } return; }
     const a=el.dataset.a, cid=M.view.cid;
     if(a==='close') closePanel();
@@ -254,8 +257,7 @@
     else if(a==='tothread'){ M.view={k:'th',cid}; M.pick=new Map(); draw(); }
     else if(a==='new'){ M.pick=new Map(); M.q2=''; M.gname=''; M.view={k:'new'}; draw(); }
     else if(a==='add'){ M.pick=new Map(); M.q2=''; M.view={k:'add',cid}; draw(); }
-    else if(a==='room'){ const c=M.convs[cid], u=c&&other(c), o=u&&Object.values(P.online||{}).find(x=>x.uid===u.uid);
-      if(o&&P.dangChoi&&P.dangChoi(o)){ P.toast('<b>'+esc(u.name||o.name)+'</b> đang chơi dở với người khác, bạn hẹn giờ đấu nhé.',5000); HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; } else M.view={k:'room',cid}; draw(); }
+    else if(a==='room'){ const busy=busyPeer(M.convs[cid]); if(busy) busyHen(cid,busy); else { M.view={k:'room',cid}; draw(); } }
     else if(a==='hen'){ HF={g:HF.g||'',t:HF.t||'30',d:0,hm:HF.hm||'',note:''}; M.view={k:'hen',cid}; draw(); }
     else if(a==='hensend'){ henSend(cid); }
     else if(a==='cal'){ M.view={k:'cal'}; draw(); }
@@ -490,6 +492,6 @@
 .hen-c .re input{width:100%;box-sizing:border-box;margin-top:7px;border-radius:10px;border:1px solid rgba(255,215,122,.4);background:rgba(255,255,255,.95);padding:7px 10px;font:700 18px "Be Vietnam Pro",sans-serif}
 @media print{#msr-bub,#msr,#msr-peek,#hen-ov{display:none!important}}
 `;
-  function start(){ ui(); bubble(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&M.open) draw(); }); setInterval(()=>{ if(M.open&&M.view.k==='list') draw(); },30000); if(P.user) P.onAuth(P.user); }
+  function start(){ ui(); bubble(); addEventListener('pbg-online',()=>{ const c=M.open&&M.view.k==='th'&&M.convs[M.view.cid]; if(!c||c.meta.type!=='dm') return; const b=$('#msr [data-a="room"]'), busy=busyPeer(c); if(b){ const v=busy?'none':''; if(b.style.display!==v)b.style.display=v; } const sub=$('#msr .who small'), o=other(c); if(sub){ const h=isOn(o.uid)?'<i class="dot in"></i> '+(busy?'Đang chơi':'Đang online'):'Không online'; if(sub.innerHTML!==h)sub.innerHTML=h; } }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&M.open) draw(); }); setInterval(()=>{ if(M.open&&M.view.k==='list') draw(); },30000); if(P.user) P.onAuth(P.user); }
   P.msgrStart=()=>{ if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); };
 })();

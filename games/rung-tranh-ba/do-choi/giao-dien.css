@@ -1148,3 +1148,11 @@ body.uhto #hand .cd.keo{touch-action:none;cursor:grab}
 #tinh .tnv .can{padding-top:1px;padding-bottom:1px}
 #tinh .qhe{min-height:0}
 }
+/* thông báo hành động: hình việc đang làm và mặt phe bị nhắm tới nằm ngay trong dòng chữ */
+#hint .ht>.hi,#hint .ht .mt{display:inline-block;width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em;margin:-.3em .22em -.3em 0}
+#hint .ht .mt{border-radius:50%;object-fit:cover;margin:-.3em 0 -.3em .12em;background:#fffdf6}
+#hint .ht .kv{font-style:normal;display:inline-block;animation:kv .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes kv{from{opacity:0;transform:translateY(.5em)}}
+@media(prefers-reduced-motion:reduce){#hint .ht .kv{animation:none}}
+/* nút nhắn tin chung của web: đang chơi thì cất đi như các game khác, vì nó nằm đè lên nút Đánh. Ra màn chính lại có */
+body.playing:not(.inmenu) #msr-bub,body.playing:not(.inmenu) #msr-peek{display:none!important}
