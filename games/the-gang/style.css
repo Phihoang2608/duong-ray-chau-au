@@ -280,3 +280,12 @@ html body{font-family:"Times New Roman",Times,serif;color:var(--tink);
 }
 /* điện thoại dọc: hàng chữ FLOP TURN RIVER gọn lại để không chạm bài úp của ghế bên */
 @media (max-width:760px) and (orientation:portrait){ #tg .tg-ov .blab{margin-top:2px;line-height:1;font-size:10.5px;letter-spacing:.14em} }
+
+/* 03/01/2027: điện thoại dọc, bàn 5–6 người: dãy lật bài cao hơn màn hình nên nút Phi vụ tiếp theo / Chơi lại nằm khuất bên dưới. Đưa nút lên ngay dưới dòng đầu của bảng, màu và kiểu giữ nguyên */
+@media (max-width:760px) and (orientation:portrait){
+  #tg .tgres{display:flex;flex-direction:column}#tg .tgres>*{order:2}#tg .tgres>.rhd2{order:0}#tg .tgres>.ract{order:1;margin:8px 0}
+}
+/* máy rất nhỏ (360x640): nút đứng đầu bảng, bớt khoảng trống quanh bàn lúc xem kết quả */
+@media (max-width:760px) and (orientation:portrait) and (max-height:760px){
+  #tg:has(.tgres) .tg-ov.ov-tbl{margin:12px auto 0!important}#tg .tgres{padding-top:6px}#tg .tgres>.ract{order:0;margin:0}#tg .tgres>.rhd2{order:1}
+}

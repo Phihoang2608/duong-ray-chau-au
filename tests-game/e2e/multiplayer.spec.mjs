@@ -77,12 +77,15 @@ const soiNut = () => { const R = e => e.getBoundingClientRect(), s = document.qu
   const g = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); if (!g || !s.contains(g)) out.push('bị ' + (g ? g.id || g.className || g.tagName : 'gì đó') + ' che');
   return out.join('; '); };
 for (const id of gameIds().filter(i => meta(i).table && meta(i).max >= 3)) test(`${id}: người thứ ba vào giữa ván, ngồi thế chỗ máy`, async ({ duo, browser }, info) => {
-  test.slow(); const { A, B, broker } = duo, m = meta(id), code = 'TEST';
+  test.slow(); const { A, B, broker } = duo, m = meta(id); let code;
+  /* Sâm Lốc, Tiến Lên: có khi chia bài xong là có người ăn trắng, ván hết ngay nên không còn "giữa ván" để vào (03/01/2027). Lúc đó mở phòng khác, tối đa 4 lần; điều kiện kiểm tra bên dưới giữ nguyên */
+  for (let lan = 0; lan < 4; lan++) { code = 'TES' + 'TUVW'[lan];
   await A.page.goto(`/games/${id}/#mk-${code}`); await A.page.waitForSelector('#l-start', { timeout: 25000 }); await dismiss(A.page);
   await B.page.goto(`/games/${id}/#p-${code}`); await B.page.waitForSelector('#j-go', { timeout: 20000 }); await B.page.waitForTimeout(400); await dismiss(B.page); await B.page.click('#j-go');
   await expect(A.page.locator('#tb-box')).toContainText('Lương', { timeout: 15000 });
   for (let i = 2; i < Math.max(3, m.min); i++) await A.page.evaluate(() => document.querySelector('#tb-box [data-wr=add]').click());
   await A.page.click('#l-start'); await A.page.waitForFunction(() => window.__tbDiag && __tbDiag().ME >= 0 && document.body.classList.contains('ingame'), null, { timeout: 60000 }); await settle(A.page, 100); await settle(B.page, 100);
+  if (!await A.page.evaluate(() => __tbDiag().phase === 'over')) break; for (const X of [A, B]) { await X.page.goto('/'); broker.drop(X.page); await dismiss(X.page); } }
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL }); await prep(ctx, { name: 'Vân', uid: 'u_van00003', broker }); const c = await ctx.newPage(), loi = watch(c);
   await c.goto(`/games/${id}/#p-${code}`); await c.waitForSelector('#j-go', { timeout: 20000 }); await c.waitForTimeout(400); await dismiss(c); await c.click('#j-go');
   /* game vẽ nặng (Thiên Nhiên Gọi Mời) mở 3 trình duyệt trên máy không có card đồ hoạ mất hơn 1 phút: chờ lâu hơn, điều kiện kiểm tra giữ nguyên */ await c.waitForSelector('#tb-sit', { timeout: 100000, state: 'attached' }); await settle(c, 300); expect(await c.evaluate(() => __tbDiag().ME)).toBe(-1);

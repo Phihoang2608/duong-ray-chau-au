@@ -25,3 +25,14 @@ for (const [w, h, m] of CO) test(`the-gang: chip và bài của mọi ghế khô
   }
   await ctx.close(); expect([...new Set(loi)]).toEqual([]);
 });
+/* 03/01/2027 — hết phi vụ trên điện thoại dọc: nút Phi vụ tiếp theo phải nằm trong màn hình, không cuộn mới thấy, không đè lên dãy lật bài. */
+for (const [w, h] of [[390, 844], [360, 800], [412, 915], [360, 640]]) test(`the-gang: nút Phi vụ tiếp theo luôn nằm trong màn hình (${w}x${h})`, async ({ browser }) => { test.setTimeout(120_000);
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'vi-VN', baseURL: 'http://localhost:' + (process.env.PORT || 8791) }); await prep(ctx, { broker: new Broker(), seed: 7 });
+  for (const may of [2, 5]) { const page = await ctx.newPage(); await startGame(page, 'the-gang', may); await settle(page, 0);
+    await page.evaluate(() => { const S = window.__S, n = S.n, bo = []; for (const s of [0, 1, 2, 3]) for (let r = 0; r < 13; r++) bo.push([r, s]); S.round = 3; for (let q = 0; q < 4; q++) S.pick[q] = Array.from({ length: n }, (_, i) => i + 1); const order = Array.from({ length: n }, (_, i) => i), vals = order.map(i => [1, i]);
+      window.__kq = { order, vals, names: order.map(() => 'Một đôi'), truth: order, bad: [], pass: true, orderOk: true, guess: null }; });
+    const r = await page.evaluate(() => { const S = JSON.parse(JSON.stringify(window.__S)); S.res = window.__kq; S.phase = 'result'; S.gid = 'thu'; TGUI.render(S, Table.API.me(), Table.API); return !!document.querySelector('.tgres .ract button'); }); expect(r, 'dựng được bảng kết quả').toBe(true);
+    await page.addStyleTag({ content: '.tgres *{animation:none!important}' }); await page.waitForTimeout(300); if (process.env.ANH) await page.screenshot({ path: `${process.env.ANH}/kq-${w}-${may + 1}n.png` });
+    const k = await page.evaluate(() => { const b = document.querySelector('.tgres .ract button').getBoundingClientRect(), s = document.querySelector('.tgres .rstrip').getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { trong: b.top >= 0 && b.bottom <= innerHeight, de: Math.min(b.bottom, s.bottom) - Math.max(b.top, s.top) > 1, bam: !!t && !!t.closest('.ract button') }; });
+    expect(k, `${may + 1} người`).toEqual({ trong: true, de: false, bam: true }); await page.close(); }
+  await ctx.close(); });
