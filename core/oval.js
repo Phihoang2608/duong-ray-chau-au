@@ -185,6 +185,11 @@ const Oval = (()=>{
     body.ov-cp .ov-legacy .felt.ov-tbl .center{width:calc(100% - 176px);top:46%}
     body.ov-cp .ov-legacy .felt.ov-tbl .center .st{font-size:13px;padding:4px 8px}
     body.ov-cp .seatbox:not(.ov-mine) .cards .pc{--cw:22px}body.ov-cp .seatbox:not(.ov-mine) .cards{gap:2px}
+    /* lá 22px: chỉ để số và chất, to và ở giữa; tay từ 4 lá thì xếp gối để không tràn mép bàn */
+    body.ov-cp .seatbox:not(.ov-mine) .cards .pc .mid,body.ov-cp .seatbox:not(.ov-mine) .cards .pc .br{display:none}
+    body.ov-cp .seatbox:not(.ov-mine) .cards .pc .tl{left:0;right:0;top:0;bottom:0;display:block;padding-top:3px;font-size:12px;line-height:12px;letter-spacing:-.5px}
+    body.ov-cp .seatbox:not(.ov-mine) .cards .pc:first-child:nth-last-child(n+4)~.pc{margin-left:-9px}
+    body.ov-cp .seatbox:not(.ov-mine) .cards .pc:first-child:nth-last-child(n+4) .tl,body.ov-cp .seatbox:not(.ov-mine) .cards .pc:first-child:nth-last-child(n+4)~.pc:not(:last-child) .tl{right:7px}
     body.ov-cp .seatbox .tag{font-size:11px;padding:0 6px}
     body.ov-cp .ov-stage{padding:4px 6px 2px}
     body.ov-cp .ov-tbl{margin:6px auto 8px}
