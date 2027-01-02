@@ -41,3 +41,22 @@ test('tự bấm Trang chủ rồi đồng ý rời: mở lại game không bị
 test('phòng đã đóng hẳn: báo rõ, có lối về menu, lần sau không tự vào nữa', async ({ duo }) => { test.setTimeout(150000); await mo(duo); const { A, B, broker } = duo;
   await roi(B, broker); await A.page.close(); broker.drop(A.page); await B.page.goto(`/games/${ID}/`); await expect(B.page.locator('#tb-box')).toContainText('Chưa kết nối được', { timeout: 40000 }); await B.page.click('#f-b'); await expect(B.page.locator('#m-create')).toBeVisible();
   await B.page.goto('/'); await dismiss(B.page); await expect(B.page.locator('#vanCho')).toBeHidden(); });
+/* 03/01/2027: máy tắt ngang thì máy chủ trò chuyện còn giữ tin cũ "tôi là chủ phòng" chừng nửa phút. Vào lại đúng lúc đó, web từng tưởng tin cũ ấy là chủ phòng thật đã mất rồi dựng ván cũ lên: hai chủ phòng, hai ván khác nhau. */
+test('chủ phòng bị tắt ngang, khách đã nhận quyền, chủ phòng vào lại khi tin cũ còn đó: chỉ một chủ phòng, một ván', async ({ duo }) => { test.setTimeout(180000); await mo(duo); const { A, B } = duo, ghe = (await the(A.page)).me;
+  await A.page.goto('about:blank');   /* không gọi broker.drop: tin cũ vẫn nằm lại */
+  await expect.poll(async () => (await the(B.page)).mode, { timeout: 40000, message: 'khách nhận quyền chủ phòng' }).toBe('host'); await B.page.waitForTimeout(700);
+  const t = Date.now(); await A.page.goto(`/games/${ID}/#p-${CODE}`); await veGhe(A, ghe); expect(Date.now() - t, 'không kẹt ở màn Đang vào lại phòng').toBeLessThan(8000);
+  for (let i = 0; i < 24; i++) { expect([(await the(A.page)).mode, (await the(B.page)).mode], 'giây ' + i / 2).toEqual(['client', 'host']); await A.page.waitForTimeout(500); } await cung(duo); expect([...A.errors, ...B.errors]).toEqual([]); });
+/* Khách vừa nối lại (mã kết nối mới) mà chủ phòng mất luôn trước khi kịp xếp ghế: từng không ai đủ điều kiện nhận quyền, bàn đứng hình mãi. */
+test('khách vừa vào lại thì chủ phòng mất kết nối: khách nhận quyền, ván chạy tiếp, máy không chơi thay', async ({ duo }) => { test.setTimeout(180000); await mo(duo); const { A, B, broker } = duo, ghe = (await the(B.page)).me;
+  broker.cut.add(A.page); await B.page.goto('/'); await B.page.goto(`/games/${ID}/`); await expect.poll(async () => (await the(B.page))?.mode, { timeout: 20000 }).toBe('client');
+  await expect.poll(async () => (await the(B.page)).mode, { timeout: 60000, message: 'phải có người nhận quyền chủ phòng' }).toBe('host'); const v = (await the(B.page)).v; expect((await the(B.page)).me).toBe(ghe);
+  expect(await B.page.evaluate(g => { return Table.API._seats()[g][1]; }, ghe), 'ghế vẫn là người thật').toBe(false); await B.page.waitForTimeout(2500); expect(await the(B.page), 'vẫn làm chủ và giữ ghế').toMatchObject({ mode: 'host', me: ghe }); expect(v).toBeGreaterThan(0); expect(B.errors).toEqual([]); });
+/* Chủ phòng treo máy nửa phút rồi tỉnh lại: lúc đó có hai chủ phòng, số nước đi hai bên nhảy liên tục. Người nhận quyền sau (nhiệm kỳ mới) giữ ván, không được cùng nhường rồi không còn ai làm chủ. */
+test('chủ phòng treo máy 30 giây rồi tỉnh: khách đã nhận quyền giữ ván, luôn còn đúng một chủ phòng', async ({ duo }) => { test.setTimeout(200000); await mo(duo); const { A, B } = duo, ghe = (await the(A.page)).me;
+  const treo = A.page.evaluate(() => new Promise(r => setTimeout(() => { const t = Date.now() + 30000; while (Date.now() < t); r(); }, 50)));
+  await expect.poll(async () => (await the(B.page)).mode, { timeout: 29000, message: 'khách nhận quyền' }).toBe('host'); await treo;
+  await expect.poll(async () => { const a = await the(A.page), b = await the(B.page); return a && b && a.mode + a.me + '/' + b.mode; }, { timeout: 25000 }).toBe('client' + ghe + '/host');
+  for (let i = 0; i < 20; i++) { expect([(await the(A.page)).mode, (await the(B.page)).mode], 'lần ' + i).toEqual(['client', 'host']); await A.page.waitForTimeout(500); } await cung(duo); expect([...A.errors, ...B.errors]).toEqual([]); });
+/* Bản ván cất trên máy chủ phòng phải có đủ người đang ngồi ngay cả khi máy tắt không kịp báo */
+test('bản ván chủ phòng cất luôn có đủ người đang ngồi, không đợi lúc thoát', async ({ duo }) => { test.setTimeout(150000); await mo(duo); const n = await duo.A.page.evaluate(() => { const x = JSON.parse(localStorage.getItem('bg-van-chu') || 'null'); return x && x.st.seats.filter(p => !p.bot).length; }); expect(n).toBe(2); });
