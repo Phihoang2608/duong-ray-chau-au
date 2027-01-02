@@ -87,7 +87,7 @@ function hoiBan() {
 
 /* bản đã lưu TRƯỚC (mở ngay), bản mới tải ngầm; đổi version báo client */
 function codeFirst(e, r) {
-  const nav = r.mode === 'navigate', hoi = nav && /\/games\//.test(new URL(r.url).pathname) ? hoiBan() : dauCu();
+  const dau = Date.now(), nav = r.mode === 'navigate', hoi = nav && /\/games\//.test(new URL(r.url).pathname) ? hoiBan() : dauCu();
   /* Mỗi trang lưu theo ĐÚNG địa chỉ của nó (bỏ phần ?...). Tuyệt đối không trả trang chủ thay cho trang khác:
      mở link phòng giao lưu / link game phải ra đúng trang đó. */
   const url = new URL(r.url);
@@ -119,7 +119,7 @@ function codeFirst(e, r) {
     // Trang game có thể chứa mã ngay trong HTML, kể cả khi lần đăng quên tăng V.
     if (cached && freshPage && !moi) {
       e.waitUntil(net.then(()=>undefined));
-      return Promise.race([net,new Promise(k=>setTimeout(()=>k(null),2200))]).then(res=>res||cached);
+      return Promise.race([net,new Promise(k=>setTimeout(()=>k(null),Math.max(700,2200-(Date.now()-dau))))  /* tính cả lúc hỏi bản mới: mạng ì thì tối đa 2,2 giây là mở bản đã lưu, không cộng dồn hai lần chờ */]).then(res=>res||cached);
     }
     if (cached && moi) {                                                           /* web có bản mới: chờ bản mới; mạng quá chậm hoặc rớt thì mở bản đã lưu, trọn bộ cũ */
       e.waitUntil(net);

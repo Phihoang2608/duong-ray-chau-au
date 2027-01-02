@@ -38,14 +38,14 @@ const PeerRoom = {
         waitHost(test,ms=16000){
           return new Promise(resolve=>{
             let off=()=>{},timer,probeT,retryT;
-            const finish=value=>{clearTimeout(timer);clearTimeout(probeT);clearTimeout(retryT);off();waits.delete(cancel);resolve(value)};
+            const finish=value=>{clearTimeout(timer);clearTimeout(probeT);clearInterval(retryT);off();waits.delete(cancel);resolve(value)};
             // Some brokers do not deliver retained snapshots after reconnect. Request
             // the live host's latest snapshot without registering a guest or changing state.
             const probe=()=>{if(S.closed)return;const msg=JSON.stringify({_probe:1,_game:opts?.game,_room:api.session||undefined,_ts:Date.now()});
               S.clients.forEach(c=>{if(c.connected)c.publish(base+myId,msg,{retain:false,qos:0});});};
             const cancel=()=>finish(null);
             if(S.closed) return cancel();
-            waits.add(cancel);timer=setTimeout(cancel,ms);probeT=setTimeout(probe,100);retryT=setTimeout(probe,2500);
+            waits.add(cancel);timer=setTimeout(cancel,ms);probeT=setTimeout(probe,100);retryT=setInterval(probe,2500); /* hỏi lại suốt lúc chờ: chủ phòng vừa nối lại hoặc đang giật vẫn kịp trả lời */
             off=api.onPeers(({peers})=>{
               const h=peers.filter(p=>!p.sameTab && Date.now()-p.rxAt<25000 && test(p.presence))
                 .sort((a,b)=>b.updatedAt-a.updatedAt)[0];
