@@ -1,5 +1,14 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 616,
- "man": {}
+ "V": 628,
+ "man": {
+  "avalon": "V 628: điện thoại dọc, bảng phải bấm và vòng người chơi lên ngay dưới hàng nhiệm vụ, bản đồ xuống dưới, phần chơi cuộn trong khung dừng trên cụm Chat Mic Loa. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "thung-lung": "V 628: nút Linh thú trở lại vàng như thiết kế (trước bị lớp .lb của sảnh kéo mất nền); điện thoại hẹp ô mùa hai dòng để ô điểm đủ chỗ. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "meo-no": "V 628: nhãn Chọn người/Gọi tên không còn bị lớp .lb của sảnh kéo theo. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "mau-binh": "V 628: nhãn chi không còn bị lớp .lb của sảnh kéo theo. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "rung-tranh-ba": "V 628: ảnh lá (img.lb) không còn bị lớp .lb của sảnh kéo theo; bản sửa Rừng Tranh Bá V627 (bảng thông báo hành động, chỗ đứng Lãng khách) Phi đã duyệt. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "duong-ray-chau-au": "V 628: điện thoại hẹp, chữ tốn N lá của nút Xây ga xuống dòng. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "duong-ray-bac-my": "V 628: điện thoại hẹp, nút Xây ga xếp chữ hai dòng. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\".",
+  "dao-khai-hoang": "V 628: máy tính màn thấp bớt lề dưới 8 điểm ảnh để không phải cuộn trang. Chủ web nhắn 17:43 30/12 \"Đăng hết lên cái nào xong r đi\"."
+ }
 }
