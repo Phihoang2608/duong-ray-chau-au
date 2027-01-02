@@ -128,5 +128,9 @@ button.hc{ cursor:pointer; }
 @media (max-width:700px) and (orientation:portrait){ .vw{ grid-template-columns:1fr; gap:8px; } .vw .bd.sm{ width:min(100%,44dvh); } .vr .hc{ width:78px; } .vr .cs{ justify-content:center; } }
 
 /* Bản Gọn: ít ô, ít chữ, bàn chơi rộng hơn */
-.ss.lg{ cursor:default; } .gon .z-raft h4{ display:none; }
+.ss.lg{ gap:7px; } .hoi{ width:22px; height:22px; flex:none; border-radius:50%; background:#2f7d3c; color:#fff; font:700 15px/22px "Times New Roman",serif; text-align:center; } .gon .z-raft h4{ display:none; }
 @media (min-width:901px){ .thl.gon{ grid-template-columns:clamp(120px,12vw,180px) minmax(0,1fr) clamp(320px,35vw,600px); } }
+.bd .tg{ position:absolute; left:58%; bottom:10%; width:20%; }
+.dl{ list-style:none; margin:0; padding:0; container-type:normal; } .dl li{ display:flex; align-items:center; gap:10px; padding:5px 4px; border-bottom:1px solid #e3d2a6; font-size:16px; line-height:1.25; } .dl li>span:nth-child(2){ flex:1 1 0; min-width:0; } .dl li b{ display:block; font-size:17px; color:#7a4a08; } .dl em{ font-style:normal; font-weight:700; font-size:19px; color:var(--gr); min-width:28px; text-align:right; }
+.dl .ic{ width:46px; height:44px; } .dl .ic img{ width:54px; left:-4px; bottom:-7px; } .pd .tg2{ text-align:right; margin:7px 4px 0; } .pd .tg2 b{ font-size:22px; color:var(--gr); }
+@media (max-width:900px) and (orientation:landscape){ .tl-pop:has(.pd){ padding-top:calc(var(--nv-h,40px) + 4px); padding-bottom:4px; } .pp.pd{ width:min(760px,100%); padding:7px 12px; } .pd .bt{ padding:2px 0 4px; } .pd .tg2{ margin-top:3px; } .pd .dl li{ padding:3px 4px; } .dl{ display:grid; grid-template-columns:1fr 1fr; column-gap:16px; } }

@@ -62,13 +62,13 @@ def tube(pts,r,m,taper=None):
     s=c.splines.new('POLY'); s.points.add(len(pts)-1)
     for i,p in enumerate(pts): s.points[i].co=(*p,1); s.points[i].radius=taper[i] if taper else 1
     o=D.objects.new('c',c); bpy.context.scene.collection.objects.link(o); c.materials.append(m); return o
-COL=dict(b='#2f9be6',g='#98a2b3',n='#9a5f34',v='#4fb53c',y='#f6bf26',r='#e2523a')
+COL=dict(b='#2f9be6',g='#a3adbd',n='#8a5028',v='#3fae3a',y='#f6bf26',r='#e2523a')
 LT=dict(b='#a5dcff',g='#c3cad6',n='#c98b56',v='#86dc62',y='#ffe388',r='#ff8a6b')
 DK=dict(b='#1c6fb4',g='#6c7688',n='#6f4122',v='#2f8a2a',y='#d18f0c',r='#a92f1f')
-TH=.3
+TH=.42  # do day dia: day hon de dem duoc chong cao
 def disc(t,x,y,z,R=.76,pat=True):
-    cyl((x,y,z+TH/2),R,TH,mat(COL[t]),bev=.06); q=z+TH
-    cyl((x,y,z+TH*.5),R*1.004,TH*.16,mat(DK[t]),bev=.0)
+    cyl((x,y,z+TH/2+.035),R,TH-.07,mat(COL[t]),bev=.07); q=z+TH
+    cyl((x,y,z+.035),R*.985,.075,mat(DK[t]),bev=.0)   # ranh toi o chan dia, tach ro tung tang
     if not pat: return q
     l=mat(LT[t],.3); k=R/.76
     if t=='b':

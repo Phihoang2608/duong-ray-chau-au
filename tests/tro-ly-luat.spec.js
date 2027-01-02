@@ -4,7 +4,7 @@ const goc = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8'), TL = 't
 function nap() { const window = {}, c = vm.createContext({ window, document: { currentScript: null }, URL, console, localStorage: {}, sessionStorage: {}, fetch: async () => ({ json: async () => JSON.parse(goc('core/help.json')) }) });
   vm.runInContext(goc('core/helper.js'), c); return (q, g) => window.HELP.search(q, g); }
 const hoi = nap(), DATA = JSON.parse(goc('core/help.json'));
-const c = vm.createContext({ console, Table: { opt: () => 'base' } }); vm.runInContext(goc('games/thung-lung/game.js') + ';this.X={TL_ANIMALS,TL_LINH}', c); const { TL_ANIMALS, TL_LINH } = c.X;
+const c = vm.createContext({ console, Table: { opt: () => 'base' } }); vm.runInContext(goc('games/thung-lung/game.js') + ';this.X={TL_ANIMALS,TL_LINH}', c); const TL_LINH = c.X.TL_LINH, TL_ANIMALS = c.X.TL_ANIMALS.filter(a => !a.gon); // bộ lá Bản Gọn có bảng riêng
 const bo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 
 test('hỏi đủ 36 thú và 10 linh thú, con nào ra đúng con đó', async () => {

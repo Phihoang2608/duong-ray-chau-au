@@ -1,7 +1,10 @@
 /* THUNG LŨNG HÒA SẮC, Bản Gọn: máy chơi trọn ván, không lúc nào có sương, linh thú hay thẻ mùa. */
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import { ROOT } from '../lib/games.mjs';
 const src = fs.readFileSync(ROOT + '/games/thung-lung/game.js', 'utf8');
-const c = vm.createContext({ console, Table: { opt: () => 'gon' } }); vm.runInContext(src + ';this.TL=TL', c); const TL = c.TL;
+const c = vm.createContext({ console, Table: { opt: () => 'gon' } }); vm.runInContext(src + ';this.TL=TL;this.A=TL_ANIMALS', c); const TL = c.TL, A = c.A;
 for (const n of [1, 2, 3, 4]) test('thung-lung Bản Gọn: trọn ván ' + n + ' người', () => { const S = TL.newGame(Array.from({ length: n }, (_, i) => ({ name: 'M' + i, bot: true, lvl: ['easy', 'med', 'hard'][i % 3] })), 0); let b = 0;
   while (S.phase === 'play' && b++ < 3000) { const a = TL.botAction(S, S.turn, 0); assert.ok(!['dew', 'swap', 'linh'].includes(a.t), a.t); assert.equal(TL.apply(S, S.turn, a, 0), true); assert.ok(S.P.every(P => P.dew === 0 && !P.linh && !P.mua.length)); assert.ok(S.rafts.every(r => !r || r.d === 0)); }
   assert.equal(S.phase, 'over'); assert.equal(S.turns, 12 * n); S.P.forEach(P => { const s = TL.score(P); assert.equal(s.linh + s.mua + s.suong, 0); }); });
+test('thung-lung Bản Gọn: chỉ dùng bộ lá riêng, không lá nào trùng nhau, điểm tăng dần, có hình', () => { const G = A.filter(a => a.gon); assert.equal(G.length, 42); assert.equal(new Set(G.map(a => a.on + a.near + (a.xa || ''))).size, 42); G.forEach(a => { assert.ok(a.s.every((v, i) => !i || v > a.s[i - 1]), a.k); for (const t of ['the-', 't-']) assert.ok(fs.existsSync(ROOT + '/games/thung-lung/assets/do-choi/' + t + a.k + '.webp'), t + a.k); });
+  const S = TL.newGame([{ name: 'a' }, { name: 'b' }], 0); assert.ok(S.deck.concat(S.river).every(c => A[c.id].gon)); A.slice(0, 36).forEach((a, i) => { assert.ok(!a.gon); assert.equal(a.id, i); }); });
+test('thung-lung Bản Gọn: ruộng 1, 3, 5; cây 1, 3, 6 không cộng thêm khi kề nước', () => { const P = TL.newGame([{ name: 'a' }], 0).P[0], [x, y, z] = TL.NB['2,2']; P.board[x].st = ['y']; P.board[y].st = ['y', 'y']; P.board[z].st = ['y', 'y', 'y']; assert.equal(TL.score(P).ruong, 9); P.board['2,2'].st = ['n', 'n', 'v']; P.board[TL.NB['2,2'][3]].st = ['b']; assert.equal(TL.score(P).rung, 6); });

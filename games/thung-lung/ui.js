@@ -1,7 +1,7 @@
 /* ===================== THUNG LŨNG HÒA SẮC: GIAO DIỆN (bản 4) =====================
    Khung dựng một lần. Mỗi vùng chỉ vẽ lại khi nội dung vùng đó đổi, nên màn hình đứng yên khi không ai làm gì. */
 const TLUI=(()=>{
-  const A=TLART;
+  const A=TLART, VEC=A.icon('a');
   let api=null, root=null, Z={}, bd=null, cache={}, sel=0, pet=null, lin=null, dewPick=false, tab='cho', key='', khay='', lastFx=-1, pop=null, popHTML='', hidRes=false;
   const PARTS=[['suoi','Suối'],['rung','Rừng'],['nui','Dãy núi'],['ruong','Ruộng bậc thang'],['nha','Nhà'],['vat','Thú'],['linh','Linh thú'],['mua','Thẻ mùa'],['suong','Giọt sương']];
   const parts=S=>PARTS.filter(([k])=>S.opt.gon?!/^(linh|mua|suong)$/.test(k):k!=='mua'||S.opt.mua);
@@ -38,7 +38,7 @@ const TLUI=(()=>{
     root.classList.toggle('my',my); const gon=!!S.opt.gon; root.classList.toggle('gon',gon); root.dataset.tab=tab;
     // thanh trên: mùa, lượt, điểm từng người
     const m=TL.season(S.round), goal=S.opt.mua?TL_SEASONS[S.mua[m]]:null;
-    put('bar',`${gon?`<div class="ss lg"><b>${S.phase==='over'?'Hết ván':'Lượt '+S.round+'/'+TL.ROUNDS}</b></div>`:`<button type="button" class="ss m${m}" data-season="1"><b>Mùa ${TL_MUA[m]}</b><span>${S.phase==='over'?'hết ván':'lượt '+S.round+'/'+TL.ROUNDS}</span>${goal?`<em>${goal.name}</em>`:''}</button>`}<div class="pls p${S.seats.length}">${S.seats.map((p,i)=>`<button type="button" class="pl ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}" title="Xem thung lũng"><i style="background:${p.color||'#888'}">${api.esc((i===ME?'B':String(p.name||'?').trim()[0]||'?').toUpperCase())}</i><span class="nm">${nameOf(S,i,ME)}</span><b>${sc[i].total}</b></button>`).join('')}</div>`);
+    put('bar',`${gon?`<button type="button" class="ss lg" data-diem="1" aria-label="Cách tính điểm"><b>${S.phase==='over'?'Hết ván':'Lượt '+S.round+'/'+TL.ROUNDS}</b><span class="hoi">?</span></button>`:`<button type="button" class="ss m${m}" data-season="1"><b>Mùa ${TL_MUA[m]}</b><span>${S.phase==='over'?'hết ván':'lượt '+S.round+'/'+TL.ROUNDS}</span>${goal?`<em>${goal.name}</em>`:''}</button>`}<div class="pls p${S.seats.length}">${S.seats.map((p,i)=>`<button type="button" class="pl ${S.turn===i&&S.phase==='play'?'turn':''}" data-view="${i}" title="Xem thung lũng"><i style="background:${p.color||'#888'}">${api.esc((i===ME?'B':String(p.name||'?').trim()[0]||'?').toUpperCase())}</i><span class="nm">${nameOf(S,i,ME)}</span><b>${sc[i].total}</b></button>`).join('')}</div>`);
     // bè trên sông
     put('raft',`<h4>Bè<span> trên sông</span></h4><div class="rs">${S.rafts.map((r,i)=>r?`<button type="button" class="rw ${my&&!S.took?'go':''}" data-slot="${i}" ${my&&!S.took?'':'disabled'} aria-label="Bè ${i+1}: ${r.p.map(x=>TL_CN[x]).join(', ')}${r.d?', '+r.d+' giọt sương':''}">${A.raft(r)}${r.d?`<span class="dw">${A.drop}${r.d}</span>`:''}</button>`:'<div class="rw em"></div>').join('')}</div>`);
     // bàn chơi
@@ -67,6 +67,8 @@ const TLUI=(()=>{
       else if(pop.t==='view'&&S.P[pop.i]){ const q=S.P[pop.i], s=sc[pop.i]; h=T('pv')+`<h3>Thung lũng của ${nameOf(S,pop.i,ME)}: ${s.total} điểm</h3><div class="vw"><div class="bd sm"></div><div class="vr"><table>${parts(S).map(([k,n])=>`<tr><td>${n}</td><td>${s[k]}</td></tr>`).join('')}</table><div class="cs">${q.hand.map(c=>A.card(c)).join('')}</div></div></div><div class="bt">${X}</div></div>`; }
       else if(pop.t==='linh'){ const w=TL.linhWhy(S,P), msg=my?({co:'Mỗi người chỉ mời 1 linh thú.',dan:'Cho 1 thẻ thú đủ đàn trước, rồi bạn mời được 1 linh thú.',het:'Đã hết linh thú.',be:'Bạn mời được 1 linh thú, vớt bè và đặt đất xong thì mời.'}[w]||(S.tray.length?'Bạn mời được 1 linh thú, đặt hết đất đã nhé.':'Bạn mời được 1 linh thú, chọn một con bên dưới.')):'Đủ 1 đàn thú thì mời được 1 linh thú, mỗi người 1 con.';
         h=T('pl2')+`<h3>Linh thú</h3><p class="nt">${msg}</p><ul class="ll">${S.linh.map(id=>[id,my&&!w&&!S.tray.length?TL.linhSpots(P,id).length:-1]).sort((x,y)=>(y[1]>0)-(x[1]>0)).map(([id,n])=>{ return A.linh(id,n>0?`<button type="button" class="tb pri" data-moi="${id}">Mời</button>`:n===0?'<em>Chưa có ô</em>':''); }).join('')}${S.P.map((q,i)=>q.linh?A.linh(q.linh.id,`<b>${nameOf(S,i,ME)}</b><em>${sc[i].linh} điểm</em>`,'own'):'').join('')}</ul><div class="bt">${X}</div></div>`; }
+      else if(pop.t==='diem'){ const s=sc[ME>=0?ME:S.turn], r=(c,n,d,v)=>`<li>${c}<span><b>${n}</b>${d}</span><em>${v}</em></li>`;
+        h=T('pd')+`<h3>Cách tính điểm</h3><ul class="dl">${r(A.icon('t3'),'Cây','Cao 1, 2, 3: được 1, 3, 6',s.rung)}${r(A.icon('y3'),'Ruộng','Cao 1, 2, 3: được 1, 3, 5',s.ruong)}${r(A.icon('g3'),'Núi','Dãy từ 2 ô: số ô x đỉnh cao nhất',s.nui)}${r(A.icon('b'),'Suối','Ô nối đầu nguồn: 2. Tới cửa sông: thêm 5',s.suoi)}${r(A.icon('r'),'Nhà','Quanh nhà 2, 3, 4 loại cảnh: 2, 4, 7',s.nha)}${r(VEC,'Thú','Số cuối cùng đã tô trên mỗi lá',s.vat)}</ul><p class="tg2">Bạn đang có <b>${s.total}</b> điểm</p><div class="bt">${X}</div></div>`; }
       else if(pop.t==='season'){ const cur=TL.season(S.round); h=T()+`<h3>Bốn mùa trong ván</h3><p>Ván dài 12 lượt, mỗi mùa 3 lượt.</p><ul class="sl">${TL_MUA.map((n,i)=>`<li class="${i===cur&&S.phase==='play'?'on':''}"><b>${n}</b><span>${S.opt.mua?TL_SEASONS[S.mua[i]].name+': '+TL_SEASONS[S.mua[i]].d+'.':'Lượt '+(i*3+1)+' đến '+(i*3+3)}</span>${S.opt.mua&&ME>=0?`<em>${S.P[ME].mua[i]!=null?'+'+S.P[ME].mua[i]:'đang có '+TL.seasonScore(S.P[ME],S.mua[i])}</em>`:''}</li>`).join('')}</ul><div class="bt">${X}</div></div>`; }
       else if(pop.t==='res'&&S.phase==='over'){ const R=S.seats.map((p,i)=>({p,i,s:sc[i]})).sort((a,b)=>S.winners.includes(b.i)-S.winners.includes(a.i)||b.s.total-a.s.total);
         h=T('pr')+`<h3>${S.winners.length>1?S.winners.map(i=>nameOf(S,i,ME)).join(' và ')+' hòa nhau!':nameOf(S,S.winner,ME)+' thắng!'}</h3><div class="ov"><table><tr><th></th>${R.map(r=>`<th>${nameOf(S,r.i,ME)}</th>`).join('')}</tr>${parts(S).map(([k,n])=>`<tr><td>${n}</td>${R.map(r=>`<td>${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr class="tt"><td>Tổng</td>${R.map(r=>`<td>${r.s.total}</td>`).join('')}</tr></table></div><div class="bt">${api.mode()!=='client'?'<button type="button" class="tb pri" data-again="1">Chơi ván mới</button>':'<span class="nt">Chờ chủ phòng mở ván mới</span>'}<button type="button" class="tb" data-close="1">Xem bàn chơi</button></div></div>`; }
@@ -80,6 +82,7 @@ const TLUI=(()=>{
     if('close' in d){ if(pop&&pop.t==='res') hidRes=true; pop=null; re(); return; }
     if('again' in d){ pop=null; hidRes=false; api.rematch(); return; }
     if('tab' in d){ tab=d.tab; re(); return; }
+    if('diem' in d){ pop={t:'diem'}; re(); return; }
     if('season' in d){ pop={t:'season'}; re(); return; }
     if('linh' in d){ pop={t:'linh'}; re(); return; }
     if('view' in d){ if(S.phase==='over'){ hidRes=true; } pop={t:'view',i:+d.view}; re(); return; }

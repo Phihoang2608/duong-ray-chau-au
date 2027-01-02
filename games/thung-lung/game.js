@@ -49,6 +49,52 @@ const TL_ANIMALS=[
  {k:'cua',name:'Cua đồng',on:'b',near:['y1','y1'],s:[4,8,13]},
  {k:'bo',name:'Bò',on:'y2',near:['r'],s:[5,12]},
  {k:'se',name:'Chim sẻ',on:'r',near:['r'],s:[4,10]}];
+/* bộ thẻ riêng của Bản Gọn (g = độ khó 1 dễ, 2 vừa, 3 khó). Thêm vào cuối để số của thẻ cũ không đổi, ván đang chơi dở vẫn đúng. */
+const TL_GON=[
+ {k:'rua',name:'Rùa',on:'b',near:['y1'],g:1},
+ {k:'vit',name:'Vịt',on:'b',near:['b'],g:1,s:[2,4,7]},
+ {k:'caro',name:'Cá rô',on:'b',near:['b','t1'],g:2,s:[3,6,10]},
+ {k:'ech',name:'Ếch',on:'b',near:['t1','y1'],g:2,s:[3,6,11]},
+ {k:'boica',name:'Bói cá',on:'b',near:['t2','b'],g:2,s:[3,7,11]},
+ {k:'seu',name:'Sếu đầu đỏ',on:'b',near:['y1','y1'],g:2},
+ {k:'raica',name:'Rái cá',on:'b',near:['g1','g1'],g:2},
+ {k:'casau',name:'Cá sấu',on:'b',near:['b','b'],xa:'r',g:2,s:[3,6,11]},
+ {k:'cua',name:'Cua đồng',on:'b',near:['y2','g1'],g:2,s:[3,7,12]},
+ {k:'catre',name:'Cá trê',on:'b',near:['b','b','g1'],g:3,s:[5,11]},
+ {k:'ga',name:'Gà',on:'y1',near:['r'],g:1},
+ {k:'tho',name:'Thỏ',on:'y1',near:['t1'],g:1},
+ {k:'chuonchuon',name:'Chuồn chuồn',on:'y1',near:['b'],g:1},
+ {k:'buom',name:'Bướm',on:'y1',near:['o','t1'],g:1},
+ {k:'chuot',name:'Chuột',on:'y1',near:['y1','r'],g:2},
+ {k:'co',name:'Cò',on:'y1',near:['b','b'],g:2},
+ {k:'ngua',name:'Ngựa',on:'y2',near:['y1'],g:2,s:[4,9,15]},
+ {k:'ong',name:'Ong',on:'y1',near:['t1','t1','t1'],g:3},
+ {k:'soc',name:'Sóc',on:'t1',near:['t1'],g:1},
+ {k:'lonrung',name:'Lợn rừng',on:'t1',near:['y1'],g:1},
+ {k:'huou',name:'Hươu',on:'t1',near:['t1','y1'],g:2,s:[3,6,11]},
+ {k:'tete',name:'Tê tê',on:'t1',near:['g1','g1'],g:2},
+ {k:'khi',name:'Khỉ',on:'t2',near:['t1'],g:2,s:[4,8,13]},
+ {k:'vet',name:'Vẹt',on:'t2',near:['b'],g:2,s:[4,8,13]},
+ {k:'gokien',name:'Gõ kiến',on:'t2',near:['r'],g:2,s:[4,9,15]},
+ {k:'cong',name:'Công',on:'t2',near:['a'],g:2,s:[4,8,14]},
+ {k:'voi',name:'Voi',on:'t2',near:['b','y1','t1'],g:3},
+ {k:'honghoang',name:'Hồng hoàng',on:'t3',near:['t2'],g:3,s:[7,15]},
+ {k:'cu',name:'Cú',on:'t3',near:['y1'],g:3,s:[7,15]},
+ {k:'gau',name:'Gấu',on:'t3',near:['g1'],g:3,s:[7,15]},
+ {k:'ho',name:'Hổ',on:'t3',near:['b'],g:3,s:[8,16]},
+ {k:'ocsen',name:'Ốc sên',on:'g1',near:['t1'],g:1},
+ {k:'nhim',name:'Nhím',on:'g1',near:['y1','t1'],g:2},
+ {k:'saola',name:'Sao la',on:'g1',near:['t2','b'],g:2},
+ {k:'de',name:'Dê núi',on:'g2',near:['g1'],g:2,s:[4,8,13]},
+ {k:'doi',name:'Dơi',on:'g2',near:['t1'],g:2,s:[4,9,15]},
+ {k:'vooc',name:'Voọc',on:'g2',near:['g1','t1'],g:3,s:[5,11]},
+ {k:'bang',name:'Đại bàng',on:'g3',near:['b'],g:3,s:[9,18]},
+ {k:'meo',name:'Mèo',on:'r',near:['y1'],g:1},
+ {k:'se',name:'Chim sẻ',on:'r',near:['t1'],g:1},
+ {k:'cho',name:'Chó',on:'r',near:['g1','t1'],g:2},
+ {k:'cao',name:'Cáo',on:'r',near:['y1','t1','b'],g:3,s:[5,11]}];
+const TL_GDIEM={1:[2,5,8],2:[3,7,12],3:[6,13]};
+TL_GON.forEach(a=>{ a.s=a.s||TL_GDIEM[a.g]; a.gon=true; TL_ANIMALS.push(a); });
 TL_ANIMALS.forEach((a,i)=>{ a.id=i; });
 const tlXa=c=>c==='a'?'ô có thú':TL_KIND[c];
 /* linh thú (theo truyện dân gian Việt Nam): đủ 1 đàn thì mời được 1 con, mỗi người 1 con, đứng trên ô đúng loại cảnh.
@@ -118,11 +164,12 @@ const TL=(()=>{
   function groups(P,ch){ const seen={}, out=[]; KEYS.forEach(k=>{ const c=code(P.board[k]); if(seen[k]||!c||c[0]!==ch) return; const g=[], q=[k]; seen[k]=1; while(q.length){ const x=q.pop(); g.push(x); NB[x].forEach(y=>{ const d=code(P.board[y]); if(!seen[y]&&d&&d[0]===ch){ seen[y]=1; q.push(y); } }); } out.push(g); }); return out; }
   const kindsAround=(P,k)=>{ const s=new Set(); NB[k].forEach(x=>{ const c=code(P.board[x]); if(c&&c[0]!=='n') s.add(c[0]); }); return s; };
   /* ---- tính điểm. cells: điểm từng ô để giao diện chỉ rõ điểm từ đâu ---- */
-  const TREE=[0,1,3,6], HOUSE=[0,0,2,4,7];
+  const TREE=[0,1,3,6], HOUSE=[0,0,2,4,7], FIELD=[0,1,3,5];   // FIELD: Bản Gọn, điểm theo độ cao ruộng
   function score(P){ const o={suoi:0,rung:0,nui:0,ruong:0,nha:0,vat:0,linh:0,mua:0,suong:0}, B=P.board;
     KEYS.forEach(k=>{ const cd=code(B[k]); if(!cd) return;
-      if(cd[0]==='t') o.rung+=TREE[+cd[1]]+(NB[k].some(x=>code(B[x])==='b')?1:0);
+      if(cd[0]==='t') o.rung+=TREE[+cd[1]]+(!P.gon&&NB[k].some(x=>code(B[x])==='b')?1:0);
       else if(cd==='r'){ const s=kindsAround(P,k); s.delete('r'); o.nha+=HOUSE[s.size]; }
+      else if(cd[0]==='y'&&P.gon) o.ruong+=FIELD[+cd[1]];
       else if(cd[0]==='y') NB[k].forEach(x=>{ const d=code(B[x]); if(x>k&&d&&d[0]==='y'&&Math.abs(+d[1]-+cd[1])===1) o.ruong+=3; }); });
     groups(P,'g').forEach(g=>{ if(g.length>=2) o.nui+=g.length*Math.max(...g.map(k=>+code(B[k])[1])); });
     groups(P,'b').forEach(g=>{ if(g.includes(SRC)){ o.suoi+=2*g.length; if(g.includes(MOUTH)) o.suoi+=5; } });
@@ -170,8 +217,8 @@ const TL=(()=>{
   function newGame(seats,t){
     let mode=(typeof Table!=='undefined'&&Table.opt&&Table.opt('mode'))||'base'; if(!TL_MODES[mode]) mode='base';
     const N=seats.length, bag=[]; TL_COL.forEach(x=>{ for(let i=0;i<TL_BAG.each[x]*N+TL_BAG.base[x];i++) bag.push(x); }); shuffle(bag);
-    const ids=A.map(a=>a.id), deck=shuffle(N>2?ids.concat(shuffle(ids.slice()).slice(0,16)):ids).map(id=>({id}));
-    const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return {board:b,hand:[],done:[],dew:0,mua:[],linh:null}; };
+    const ids=A.filter(a=>!!a.gon===!!TL_MODES[mode].gon).map(a=>a.id), deck=shuffle(N>2?ids.concat(shuffle(ids.slice()).slice(0,16)):ids).map(id=>({id}));
+    const mkP=()=>{ const b={}; KEYS.forEach(k=>{ b[k]={st:[],a:null}; }); return Object.assign({board:b,hand:[],done:[],dew:0,mua:[],linh:null},TL_MODES[mode].gon?{gon:true}:{}); };
     const S={v:4, opt:Object.assign({},TL_MODES[mode]), seats:seats.map(s=>({name:s.name,bot:!!s.bot,lvl:s.lvl||null,peer:s.peer||null,pid:s.pid||null,color:s.color})),
       P:seats.map(mkP), bag, rafts:[], river:[], deck, linh:TL_MODES[mode].gon?[]:shuffle(TL_LINH.map(a=>a.id)).slice(0,N+2).sort((a,b)=>a-b), mua:[], turn:0, first:0, took:false, tray:[], tookCard:false, hist:[], phase:'play', winner:-1, winners:[], round:1, log:[], turnAt:t, turns:0, fx:null, seq:0};
     if(S.opt.mua) for(let m=0;m<4;m++) S.mua.push(shuffle(TL_SEASONS.filter(s=>s.m===m).map(s=>s.id))[0]);
@@ -237,7 +284,7 @@ const TL=(()=>{
     KEYS.forEach(k=>{ const s=P.board[k].st, c=codeOf(s); if(!s.length) v+=.7*left; else if(c[0]==='n') v+=1.6*s.length*left; else if(c==='g1') v+=.8*left; });
     if(S.opt.mua) for(let m=season(S.round);m<4;m++) v+=seasonScore(P,S.mua[m])*(m===season(S.round)?.8:.5);
     return v; }
-  const cp=P=>({board:Object.fromEntries(KEYS.map(k=>[k,{st:P.board[k].st.slice(),a:P.board[k].a}])),hand:P.hand.map(h=>({id:h.id,n:h.n})),done:P.done,dew:P.dew,mua:P.mua,linh:P.linh});
+  const cp=P=>({board:Object.fromEntries(KEYS.map(k=>[k,{st:P.board[k].st.slice(),a:P.board[k].a}])),hand:P.hand.map(h=>({id:h.id,n:h.n})),done:P.done,dew:P.dew,mua:P.mua,linh:P.linh,gon:P.gon});
   function bestPlace(S,P,tray,w,rnd){ let b=null,bv=-1e9; const seen={}; tray.forEach((c,i)=>{ if(seen[c]) return; seen[c]=1; legal(P,c).forEach(k=>{ const st=P.board[k].st; st.push(c); const v=evalP(S,P,w)+Math.random()*rnd; st.pop(); if(v>bv){ bv=v; b={i,hex:k,v}; } }); }); return b; }
   function botAction(S,seat,t){ if(S.phase!=='play'||S.turn!==seat) return null; const P=S.P[seat], lvl=S.seats[seat].lvl||'med', w=lvl==='easy'?.3:lvl==='hard'?1:.8, rnd=lvl==='easy'?6:lvl==='hard'?.05:2;
     if(!S.took){ let bi=-1,bv=-1e9; S.rafts.forEach((r,i)=>{ if(!r) return; const Q=cp(P), tr=r.p.slice(); let v=evalP(S,Q,w); while(tr.length){ const b=bestPlace(S,Q,tr,w,0); if(!b) break; Q.board[b.hex].st.push(tr[b.i]); tr.splice(b.i,1); v=b.v; } v+=r.d*1.5+Math.random()*rnd; if(v>bv){ bv=v; bi=i; } }); return bi<0?null:{t:'take',slot:bi}; }
