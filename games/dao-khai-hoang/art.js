@@ -132,6 +132,7 @@ const KHART=(()=>{
       s+=`<defs><clipPath id="khSandRound"><path d="${outline}" transform="translate(${f(sx)} ${f(sy)}) scale(${sw/1024} ${sh/1024})"/></clipPath></defs>`;
       const BIGB=KH.isBig();   /* bàn 30 ô: ảnh bãi cát có sẵn chỉ khớp bàn 19 ô, nên dùng dải cát vẽ theo từng ô */
       s+=H.map(hx=>`<polygon points="${hexPts(hx.x*R,hx.y*R,R)}" fill="#d9c29a" stroke="#d9c29a" stroke-width="${BIGB?30:8}" stroke-linejoin="round" opacity="${BIGB?1:.9}"/>`).join('');
+      if(BIGB) s+=`<image href="assets/sand-big.png?v=1" x="${f(-6.7*R)}" y="${f(-6.7*R)}" width="${f(13.4*R)}" height="${f(13.4*R)}" preserveAspectRatio="none" opacity=".9"/>`;
       if(!BIGB) s+=`<image href="https://raw.githubusercontent.com/Phihoang2608/duong-ray-chau-au/main/games/dao-khai-hoang/assets/Gemini_Generated_Image_6036333ca7a72999.png" x="${f(sx)}" y="${f(sy)}" width="${f(sw)}" height="${f(sh)}" preserveAspectRatio="none" opacity=".9" clip-path="url(#khSandRound)"/>`; }
     s+=`<polygon points="${island(4.13/4.85)}" fill="#d9c29a" opacity="0" clip-path="url(#khIsl)"/>`;
     const leaf=(x,y,r,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="#1f4a14" stroke-width="2.2"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.3)}" r="${f(r*.45)}" fill="#b6e66a" opacity=".55"/>`;
