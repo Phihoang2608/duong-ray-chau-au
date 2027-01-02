@@ -1633,7 +1633,7 @@ const cardKey = c => CNAME(c) || (ckind(c) === 'amb' ? 'Phục Kích ' + SUITVN[
 const CD = c => (CNAME(c) && CARDS[CNAME(c)]) || null;
 const ctip = c => { const d = CARDS[cardKey(c)]; return d ? (d.n + ' — ' + d.t).replace(/"/g, '&quot;') : cname(c); };
 const hasT = (f, nm) => !!(S && S.tab) && S.tab[f].some(c => CNAME(c) === nm);
-const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5, luat7 = () => S.rv >= 7, luat8 = () => S.rv >= 8, luat9 = () => S.rv >= 9, luat10 = () => S.rv >= 10;      // 10: bày quân lần lượt Mèo, Chim, Liên minh, Lãng khách rồi mới bốc thăm thứ tự đi. 9: Liên minh chọn lá trả, Lãng khách tự chọn đồ làm mới, trượt bằng một nút, bấm thẳng nhiệm vụ. 7: hoàn tác được từ lúc bày quân và khi đang có câu hỏi
+const luatMoi = () => S.rv >= 2, luat3 = () => S.rv >= 3, luat4 = () => S.rv >= 4, luat5 = () => S.rv >= 5, luat7 = () => S.rv >= 7, luat8 = () => S.rv >= 8, luat9 = () => S.rv >= 9, luat10 = () => S.rv >= 10, luat12 = () => S.rv >= 12;      // 12: Lãng khách hết kiếm lành vì phục kích vẫn đánh tiếp; liên minh Thống trị được chọn khi bằng điểm, phe thù địch về Trung lập. 10: bày quân lần lượt Mèo, Chim, Liên minh, Lãng khách rồi mới bốc thăm thứ tự đi. 9: Liên minh chọn lá trả, Lãng khách tự chọn đồ làm mới, trượt bằng một nút, bấm thẳng nhiệm vụ. 7: hoàn tác được từ lúc bày quân và khi đang có câu hỏi
 const handLim = f => hasT(f, 'Khôn Ngoan') ? 6 : 5;
 const junkVal = c => ({craft: 1, once: 1, per: 2, amb: 3, dom: 8}[ckind(c)] || 0);
 const junkIdx = f => { let bi = 0, bv = 1e9; S.hand[f].forEach((c, i) => { const v = junkVal(c) + (csuit(c) === 'bird' ? 4 : 0); if (v < bv){ bv = v; bi = i; } }); return bi; };
@@ -1843,12 +1843,15 @@ function domPairs(){
 const domOK = (f, suit) => suit === 'bird' ? domPairs().some(p => p.every(i => ruler(i) === f)) : CL.filter((c, i) => c.suit === suit && ruler(i) === f).length >= 3;
 const domProg = (f, suit) => suit === 'bird' ? Math.max(...domPairs().map(p => p.filter(i => ruler(i) === f).length)) + '/2 góc đối diện' : CL.filter((c, i) => c.suit === suit && ruler(i) === f).length + '/3 khu ' + SUITVN[suit];
 function canDominance(f){ return !S.over && !S.pend && S.phase === 'day' && S.turn === f && !S.dom[f] && S.vp[f] >= 10 && S.hand[f].some(c => ckind(c) === 'dom') && (f !== 'vag' || (S.order.length >= 4 && S.order.some(x => x !== 'vag' && !S.dom[x]))); }
-function doDominance(f, i){
+const itDiem = () => { const L = S.order.filter(x => x !== 'vag' && !S.dom[x]), it = Math.min(...L.map(x => S.vp[x])); return L.filter(x => S.vp[x] === it); };      // các phe cùng ít điểm nhất, Lãng khách được liên minh
+function doDominance(f, i, ban){
   if (!canDominance(f) || ckind(S.hand[f][i]) !== 'dom') return false;
+  if (f === 'vag' && luat12() && !S.ai.vag && !ban){ const L = itDiem(); if (L.length > 1){ ask(`${hN('dominance')} Liên minh với ai?`, L.map(x => oPhe(x, () => doDominance(f, i, x))).concat([['Hủy', () => {}]]), 'vag'); return true; } }
   const c = S.hand[f].splice(i, 1)[0], su = csuit(c); S.dom[f] = {suit: su};
   if (f === 'vag'){
-    const o = S.order.filter(x => x !== 'vag' && !S.dom[x]).sort((a, b) => S.vp[a] - S.vp[b])[0]; S.coal = o;
-    log(`Lãng khách chơi lá Thống trị ${SUITVN[su]} và liên minh với ${FAC[o].name} (người ít điểm nhất): ${FAC[o].name} thắng thì Lãng khách cũng thắng.`);
+    const o = S.order.filter(x => x !== 'vag' && !S.dom[x]).sort((a, b) => S.vp[a] - S.vp[b])[0]; S.coal = luat12() && itDiem().includes(ban) ? ban : o;
+    if (luat12() && S.vag.rel[S.coal] < 0){ S.vag.rel[S.coal] = 0; if (S.vag.aidN) S.vag.aidN[S.coal] = 0; log(`${FAC[S.coal].name} không còn là kẻ thù của Lãng khách, về Trung lập.`); }
+    log(`Lãng khách chơi lá Thống trị ${SUITVN[su]} và liên minh với ${FAC[S.coal].name} (người ít điểm nhất): ${FAC[S.coal].name} thắng thì Lãng khách cũng thắng.`);
   } else log(`${FAC[f].name} chơi lá Thống trị ${SUITVN[su]} (${S.vp[f]} điểm): bỏ bảng điểm, thắng khi ${su === 'bird' ? 'cai trị 2 góc đối diện' : 'cai trị 3 khu ' + SUITVN[su]} ở đầu lượt của mình.`);
   LATT.dung(f, su); refresh(); return true;
 }
@@ -3098,15 +3101,16 @@ function doAttack(cid, e){
 function ambushStage(cid, f, e, go){
   if (hasT(f, 'Do Thám')) return go();
   const di = ambIdx(e, cid); if (di < 0) return go();
+  const het = () => warriors(cid, f) <= 0 && !(f === 'vag' && luat12());      // quân Lãng khách vẫn đứng đó nên trận chưa dừng
   const apply = () => {
     const r = takeHits(cid, f, 2); S.vp[e] += r.gained; if (r.gained) queueMicrotask(() => nhay([[e, r.gained, cid]])); afterLoss(f, r, cid, e); const lin = f === 'vag' ? 0 : r.w; if (lin) giuThem(cid, f, lin);
     vq(() => { POI = {x: CL[cid].x, z: CL[cid].z, until: pulse + 3}; camVao(cid, .5); const L = pawnsOf(cid, f), q = frontPos(cid); phucFx(cid, MAU[e]);
       setTimeout(() => { L.forEach(p => { p.userData.hit = .0001; setExpr(p, 'sad', 1.5); }); }, PHUC * 1000 + 60);
       setTimeout(() => { if (lin){ _kill(cid, f, lin, false); giuBo(cid, f, lin); theMat(f, lin, q.x, GY + 4.6, q.z); cntUpd(); } }, PHUC * 1000 + 330); setTimeout(() => relayout(cid), 2000); }, 2350, 150);
-    if (warriors(cid, f) <= 0) vq(camRa, 300, 100); PK.het += 2500; vq(() => matNha(cid, f, r), r.gained ? 700 : 0, 0);
+    if (het()) vq(camRa, 300, 100); PK.het += 2500; vq(() => matNha(cid, f, r), r.gained ? 700 : 0, 0);
     if (f === 'cat') hospital(cid, r.w); syncStock(); relayout(cid);
     log(`${FAC[e].name} đánh lá Phục kích tại #${cid + 1}: ${FAC[f].name} mất ${r.w} ${f === 'vag' ? 'vật phẩm bị hỏng' : 'lính'} trước khi tung xúc xắc.`);
-    if (warriors(cid, f) <= 0){ log(`Quân tấn công đã bị loại hết: trận dừng.`); spend(); after(); } else go();
+    if (het()){ log(`Quân tấn công đã bị loại hết: trận dừng.`); spend(); after(); } else go();
   };
   const amb = x => { const L = [...new Set(S.hand[x].filter(c => ckind(c) === 'amb' && cardMatch(c, CL[cid].suit)))]; return luat3() ? L : [S.hand[x][ambIdx(x, cid)]]; };
   const useAmb = la => {
@@ -3424,7 +3428,7 @@ const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quâ
 
 /* ---------- CHƠI ONLINE (nhiều người, mỗi người một máy) ---------- */
 let REPLAY = false, BARCLICK = null;
-const LUATV = 11;                                  // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
+const LUATV = 12;                                  // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
 const NET = {on: false, fac: null, applied: 0, acts: [], room: null, code: '', host: false, step: 'online', started: false, err: '', pumping: false};
 const VIEWA = ['catboard', 'birdboard', 'woodboard', 'vagboard', 'camA', 'camB'];
 /* sid: mã chỗ ngồi. Tải lại trang thì phòng cấp mã mới, nhưng người đó vẫn mang mã chỗ ngồi cũ nên cả phòng nhận ra đúng người */
@@ -4832,7 +4836,7 @@ function usable(k, needSel){
 }
 function arm(k){ dropMove(); S.sel = null; S.armed = k; S.armedAt = S.turn + S.phase; refresh(); }
 function dockPress(k, needSel){
-  if (!myTurn()) return; const f = S.turn, mot = needSel && f !== 'vag' ? CL.map((_, i) => i).filter(i => tgtOK(k, i)) : [];
+  if (!myTurn()) return; const f = S.turn, mot = !needSel ? [] : f !== 'vag' ? CL.map((_, i) => i).filter(i => tgtOK(k, i)) : PFX.includes(k) && S.vag.at >= 0 ? [S.vag.at] : [];      // Lãng khách chỉ đánh, giúp, bắn ở khu đang đứng: bấm là làm luôn, không bắt chạm thêm vào khu
   if (mot.length === 1 && !(k === 'move' && S.mode === 'move')){ S.armed = k; S.armedAt = S.turn + S.phase; dropMove(); S.sel = null; tapClearing(mot[0]); return; }      // chỉ có một chỗ làm được: bấm một lần là làm luôn
   if (S.armed === k){ S.armed = null; refresh(); return; }
   S.armed = null;

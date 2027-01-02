@@ -1,0 +1,26 @@
+/* RỪNG TRANH BÁ (chủ web nhờ soi 02/01/2027): Lãng khách bấm Giúp, Bắn nỏ, Đánh thì game còn bắt chạm vào đúng khu đang đứng, tưởng nút liệt.
+   Phải: bấm một lần là vào việc; kỹ năng ba nhân vật bấm được; không có nút thừa. */
+import { test, expect, prep, watch, startGame, Broker } from '../lib/fixtures.mjs';
+for (const [ten, w, h] of [['điện thoại ngang', 844, 390], ['máy tính', 1366, 700]]) test('rung-tranh-ba – Lãng khách bấm một lần là làm, ' + ten, async ({ browser }, info) => {
+  test.setTimeout(600_000); const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', locale: 'vi-VN', baseURL: info.project.use.baseURL });
+  await ctx.addInitScript(() => { window.__seed = 23757; }); await prep(ctx, { broker: new Broker(), ls: { rtb_lite2: '1', rtb_tip_cat: '1', rtb_tip_bird: '1', rtb_tip_wood: '1', rtb_tip_vag: '1' } }); const p = await ctx.newPage(), loi = watch(p); p.setDefaultTimeout(30000);
+  await startGame(p, 'rung-tranh-ba', 'max'); await p.waitForFunction(() => document.querySelector('#askBox.on [data-ask]'), null, { timeout: 90000, polling: 200 });
+  await p.evaluate(() => { let n = 0; const g = __game.renderer, r = g.render.bind(g); g.render = (...a) => { if (n++ % 8 === 0) r(...a); }; });
+  for (let i = 0; i < 90 && !await p.evaluate(() => !!__game.S.tung); i++) { await p.evaluate(() => { const L = [...document.querySelectorAll('#askBox.on [data-ask]')], x = L.find(b => /Xong|Đặt giúp/.test(b.textContent)); if (L.length) (x || L[0]).click(); }); await p.waitForTimeout(600); }
+  await p.evaluate(() => { const S = __game.S; S.ai.cat = S.ai.bird = S.ai.wood = true; S.ai.vag = false; S.order = ['vag', ...S.order.filter(x => x !== 'vag')]; });
+  const dat = async o => { await p.waitForFunction(() => { const S = __game.S; return !S.lock && !S.busy; }, null, { timeout: 60000 }); await p.evaluate(o => { const S = __game.S, v = S.vag; document.getElementById('askBox').className = ''; Object.assign(S, { turn: 'vag', phase: 'day', pend: false, pick: null, fin: false, eveDone: false, slip: 0, mode: null, armed: null, sel: null, round: 3 }); v.stay = false; v.chosen = true; v.ch = o.ch || 0; v.at = 3; v.rel = { cat: 0, bird: 0, wood: 0 }; v.aidN = { cat: 0, bird: 0, wood: 0 };
+      v.items = (o.do || 'bootsr torchr swordr crossbowr hammerr').split(' ').map(x => ({ k: x.slice(0, -1), st: x.slice(-1) })); S.cl[3].w = { cat: 2, bird: 0, wood: 0 }; S.hand.cat = [...(o.meo || [])]; S.hand.vag = ['per|rabbit|Dừng Lại']; __game.syncStock(); __game.refresh(); }, o); await p.waitForTimeout(700); };
+  const vb = () => p.evaluate(() => [...document.querySelectorAll('#dock .vb')].filter(b => b.offsetWidth).map(b => b.textContent.trim())), bam = t => p.locator('#dock .vb', { hasText: t }).first().click(), st = k => p.evaluate(k => __game.S.vag.items.find(i => i.k === k).st, k);
+  const hoi = async (n = 12) => { for (let i = 0; i < n; i++) { await p.evaluate(() => { const b = [...document.querySelectorAll('#askBox.on:not(.an) [data-ask]')].find(b => b.offsetWidth); if (b) b.click(); }); await p.waitForTimeout(700); } };
+  /* lượt đầu còn câu hỏi làm mới: cho qua rồi mới xếp tình huống */
+  await hoi(8); await dat({}); await hoi(3); await dat({}); const N = await vb(); for (const t of ['Giúp', 'Bắn nỏ', 'Đi', 'Đánh']) expect(N).toContain(t); expect(new Set(N).size, 'không nút nào trùng').toBe(N.length); expect(N).not.toContain('Sửa đồ');
+  await bam('Bắn nỏ'); await expect.poll(() => st('crossbow'), { timeout: 8000, message: 'bấm Bắn nỏ một lần là bắn' }).toBe('x'); expect(await p.evaluate(() => [__game.S.cl[3].w.cat, __game.S.vag.rel.cat])).toEqual([1, -1]); await p.waitForTimeout(4000);
+  await dat({}); await bam('Giúp'); await expect(p.locator('#askBox.on'), 'bấm Giúp một lần là hỏi dùng món nào').toBeVisible({ timeout: 8000 }); await p.screenshot({ path: `.out/lk-giup-${w}.png` }); await hoi(2); expect(await p.evaluate(() => [__game.S.hand.vag.length, __game.S.vag.rel.cat])).toEqual([0, 1]); await p.waitForTimeout(3500);
+  await dat({}); await bam('Đánh'); await expect.poll(() => st('sword'), { timeout: 8000, message: 'bấm Đánh một lần là đánh' }).not.toBe('r'); await p.waitForTimeout(1200); await p.screenshot({ path: `.out/lk-danh-${w}.png` }); await hoi(12);
+  /* kỹ năng ba nhân vật, bấm đúng nút trên bảng */
+  const nang = async o => { await dat(o); await p.locator('#lenh [data-lk="power"]:visible').first().click(); await p.locator('[data-lkdo="lkPower"]:visible').first().click(); await p.waitForTimeout(900); await hoi(3); await p.waitForTimeout(1500); };
+  await nang({ ch: 0, meo: ['per|fox|Dừng Lại'] }); expect(await p.evaluate(() => [__game.S.hand.vag.length, __game.S.hand.cat.length]), 'Trộm bài').toEqual([2, 0]); expect(await st('torch')).toBe('x');
+  await p.evaluate(() => { __game.S.disc = ['per|rabbit|Dừng Lại']; }); await nang({ ch: 1 }); expect(await p.evaluate(() => [__game.S.hand.vag.length, __game.S.disc.length]), 'Nhặt lại').toEqual([2, 0]);
+  await nang({ ch: 2, do: 'bootsd torchr swordd crossbowd hammerr' }); expect(await p.evaluate(() => [__game.S.phase, __game.S.vag.items.filter(i => i.st === 'd').length]), 'Ẩn náu: sửa 3 món rồi sang Ban đêm').toEqual(['evening', 0]);
+  expect(loi).toEqual([]); await ctx.close();
+});
