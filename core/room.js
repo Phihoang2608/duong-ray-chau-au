@@ -17,13 +17,13 @@ const PeerRoom = {
       const base = 'duongraychauau/v3/' + channelName + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       const sources=new Map(), waits=new Set();
-      const S = { members:Object.create(null), ts:Object.create(null), goc:Object.create(null), rx:Object.create(null), handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
+      const S = { members:Object.create(null), ts:Object.create(null), rx:Object.create(null), taken:false, handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
       /* rxAt: lúc MÁY MÌNH nhận tin gần nhất của từng người. updatedAt là giờ trên máy NGƯỜI GỬI, đồng hồ hai máy lệch nhau vài giây là tính sai "bao lâu rồi chưa thấy" */
       const emit = ()=>{ if(S.closed) return;
         const now = Date.now();
-        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.goc[id]; delete S.rx[id];sources.delete(id); } });
+        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.rx[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.rx[id];sources.delete(id); } });
         S.members[myId] = S.me;
-        S.last = Object.keys(S.members).filter(id=>!api.session||!S.members[id]._room||S.members[id]._room===api.session).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now, rxAt:S.rx[id]||now }));
+        S.last = Object.keys(S.members).filter(id=>!api.session||!S.members[id]._room||S.members[id]._room===api.session).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.rx[id]||now, rxAt:S.rx[id]||now }));
         S.handlers.forEach(h=>{ try{ h({peers:S.last, joined:[], left:[], updated:[]}); }catch(e){ console.error(e); } });
       };
       // Gửi lên MỌI máy chủ đang nối được: chỉ cần 2 người chung 1 máy chủ là thấy nhau
@@ -64,6 +64,8 @@ const PeerRoom = {
         onPeers(h){ S.handlers.push(h); setTimeout(emit, 0); return ()=>{ S.handlers=S.handlers.filter(x=>x!==h); }; },
         peers(){ return S.last.filter(p=>!api.session||!p.presence._room||p.presence._room===api.session); },
         connected(){ return S.clients.some(c=>c.connected); },
+        /* đã có chủ phòng khác (phiên khác) giữ đúng mã này: bên tạo phòng nên lấy mã khác */
+        taken(){ return S.taken; },
         announce(obj){ if(S.closed||(!obj&&!S.ann))return; S.ann = obj ? {...obj,session:api.session} : null; pubAnn(); },
         leave: async ()=>{ if(S.closed)return; try{ window.Voice&&Voice.room&&Voice.room.id===myId&&Voice.onRoom(null); }catch(e){} S.closed=true; clearTimeout(pubT); clearTimeout(deadline); clearInterval(S.hb); waits.forEach(cancel=>cancel()); S.handlers.length=0; sources.clear(); document.removeEventListener('visibilitychange',onVis); window.removeEventListener('online',wake); window.removeEventListener('pageshow',wake); S.clients.forEach(c=>{ try{ c.publish(base+myId, '', {retain:true}); if (S.ann) c.publish(S.annTopic, '', {retain:true}); c.end(false); }catch(e){} }); }
       };
@@ -73,12 +75,13 @@ const PeerRoom = {
         const txt = buf ? buf.toString() : '';
         if (!txt){ const seen=sources.get(id); if(seen){seen.delete(source);if(seen.size)return;sources.delete(id);} delete S.members[id]; delete S.rx[id]; emit(); return; }
         try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
-          /* Tin đang phát (không phải tin giữ sẵn) thì vừa mới gửi: nhận dù đồng hồ máy kia nhanh hay chậm mấy phút, và tính tuổi theo giờ máy mình. Tin giữ sẵn mới phải so giờ để bỏ tin cũ. */
+          /* _ts là đồng hồ máy NGƯỜI GỬI, điện thoại chạy lệch vài phút là thường. Tin vừa phát (retain=false) thì chắc chắn mới, giờ lệch bao nhiêu cũng nhận;
+             chỉ tin máy chủ giữ sẵn (retain) mới phải soi tuổi, vì có thể là của người đã đi từ lâu. Không biết loại nào thì soi như tin giữ sẵn. */
           const moi=!!pk&&pk.retain===false;
           if(!Number.isFinite(t)||!moi&&(Date.now()-t>40000||t>Date.now()+30000))return;
           if(opts?.game && p._game && opts.game!==p._game)return;
           if(!p._game && opts?.game && /^(tl|bm)-/.test(name))return;
-          if(api.session && p._room && api.session!==p._room)return;
+          if(api.session && p._room && api.session!==p._room){ if(p.role==='host'||p.host) S.taken=true; return; }
           if(p._probe===1){
             // A probe isn't membership. Do not render, retain it or expose a new seat.
             // Rate-limit duplicates arriving from multiple brokers.
@@ -87,8 +90,8 @@ const PeerRoom = {
           }
           if(!sources.has(id))sources.set(id,new Set());
           sources.get(id).add(source);
-          if(t<=(S.goc[id]||0))return;
-          delete p._ts; S.members[id]=p; S.goc[id]=t; S.ts[id]=moi?Date.now():t; S.rx[id]=(pk&&pk.retain)?Math.min(Date.now(),Math.max(S.rx[id]||0,t)):Date.now(); emit();  /* tin giữ sẵn trên máy chủ (retain) là tin CŨ: không coi là vừa nghe thấy */ }catch(e){}
+          if(t<=(S.ts[id]||0))return;
+          delete p._ts; S.members[id]=p; S.ts[id]=t; S.rx[id]=moi?Date.now():Math.min(Date.now(),Math.max(S.rx[id]||0,t)); emit();  /* tin giữ sẵn trên máy chủ (retain) là tin CŨ: không coi là vừa nghe thấy */ }catch(e){}
       };
       (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((url,i)=>{
         let c; try{ c = (window.pbgConnect||mqtt.connect.bind(mqtt))(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,

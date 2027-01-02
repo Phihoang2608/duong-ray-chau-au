@@ -1,9 +1,9 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 630,
+ "V": 636,
  "man": {
-  "sam-loc": "V 630: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ, trong đó có lỗi đè chữ này.",
-  "tien-len": "V 630: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ, trong đó có lỗi đè chữ này.",
-  "tlmb": "V 630: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ, trong đó có lỗi đè chữ này."
+  "sam-loc": "V 636: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
+  "tien-len": "V 636: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
+  "tlmb": "V 636: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ."
  }
 }

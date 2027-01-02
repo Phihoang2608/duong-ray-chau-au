@@ -68,6 +68,11 @@
   /* CHỈ ghi hồ sơ khi hồ sơ của ĐÚNG tài khoản đang đăng nhập đã đọc xong từ máy chủ (không ghi đè bằng số 0 hay tên trống, không ghi nhầm sang tài khoản khác) */
   P.profUid=null; P.own=()=>!!(P.user&&P.prof&&P.profUid===P.user.uid);
   /* Đang ở trong phòng giao lưu thì mở game/lời mời ở tab mới, để không bị văng khỏi phòng giao lưu */
+  /* Mở link phòng của CHÍNH trò đang mở (dán link, app bắt link): trình duyệt chỉ đổi phần #, trang không tải lại nên người chơi vẫn nằm ở phòng cũ.
+     Đưa qua P.go để vào đúng phòng mới; đang giữa ván với người thật thì P.go hỏi trước. */
+  let hashT=0; addEventListener('hashchange',()=>{ clearTimeout(hashT); hashT=setTimeout(()=>{ /* chờ một nhịp: người chơi có thể đang tự tải lại trang */
+    if(P._di||!/\/games\/[\w-]+\/(index\.html)?$/.test(location.pathname)||!/^#(p|mk|s|n|ai)-[a-z0-9]{4,6}(~\d+)?$/i.test(location.hash)) return;
+    const u=location.href; try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){} P.go(u); },500); });
   P.inGL=()=>{ const g=window.__GL; return !!(g&&g.code); };
   P.go=(u,boVan)=>{ if(!u) return; try{ if(!/^https?:$/.test(new URL(u,location.href).protocol)) return; }catch(e){ return; }
     /* đang giữa ván với người thật: một chạm không được làm rời ván, phải hỏi lại */
@@ -79,9 +84,10 @@
       for(const k in used)if(used[k]<Date.now())delete used[k];
       if(used[iv])return toast('Đã xử lý lời mời này.');
       used[iv]=+q.get('exp');ls.set('pbg-used-inv',JSON.stringify(used));
+      q.set('exp',String(Math.max(+q.get('exp'),Date.now()+60000)));   /* đã bấm nhận lúc còn hạn: mạng chậm, trang game tải lâu cũng không thành quá hạn */
     }
     const same=target.href.split('#')[0]===location.href.split('#')[0];
-    location.href=target.href;if(same)location.reload(); };
+    P._di=1;location.href=target.href;if(same)location.reload(); };
 
   /* ---------- giao diện ---------- */
   const CSS=`
@@ -734,7 +740,9 @@
   P.setXem=ma=>{ if((P.xemMa||null)===(ma||null)) return; P.xemMa=ma||null; publish(); };
   const xemA=o=>o&&o.game&&/^[A-Z0-9]{4,6}$/.test(o.xm||'')&&/^[a-z0-9-]{2,30}$/.test(o.gid||'')&&o.id!==P.myId?` · <a class="pbg-xemv" href="${BASE}../games/${o.gid}/#s-${o.xm}">Xem</a>`:'';
   let links=[], generation=0;
-  const sessions=new Map(), seenInv=new Map(), TTL=95000;
+  const sessions=new Map(), seenInv=new Map(), TTL=95000, VANG=20000;
+  /* ĐỒNG HỒ LỆCH: o.ts là giờ máy người gửi. Hạn online tính theo lúc MÁY MÌNH nhận tin (rx); lech = giờ máy mình trừ giờ máy họ, để đọc đúng hạn lời mời của họ */
+  const luc=o=>o.rx||o.ts, lech=new Map();
   const channel=()=>TP+'on/'+P.myId+'~'+VTAB;
   function publish(){
     if(!P.authKnown&&!P.fbFail)return;
@@ -749,13 +757,13 @@
   function selectLive(id){
     let best=null; const tabs=new Map();
     for(const o of sessions.values()){
-      if(o.id!==id||Date.now()-o.ts>TTL)continue;
+      if(o.id!==id||Date.now()-(o.rx||o.ts)>TTL)continue;
       const key=o.tb||'legacy', prev=tabs.get(key);
-      if(!prev||(o.goc||o.ts)>(prev.goc||prev.ts))tabs.set(key,o);
+      if(!prev||o.ts>prev.ts)tabs.set(key,o);
     }
     for(const o of tabs.values()){
       const score=x=>x.pl===2?3:x.pl?2:x.code?1:0;
-      if(!best||score(o)>score(best)||score(o)===score(best)&&o.ts>best.ts)best=o;
+      if(!best||score(o)>score(best)||score(o)===score(best)&&(o.rx||o.ts)>(best.rx||best.ts))best=o;
     }
     return best;
   }
@@ -766,7 +774,7 @@
   }
   function cleanup(){
     const ids=new Set();
-    for(const [key,o] of sessions)if(Date.now()-o.ts>TTL){sessions.delete(key);ids.add(o.id)}
+    for(const [key,o] of sessions)if(Date.now()-luc(o)>TTL){sessions.delete(key);ids.add(o.id)}
     ids.forEach(reconcile);
     for(const [key,until] of seenInv)if(Date.now()>until)seenInv.delete(key);
   }
@@ -784,12 +792,20 @@
       if(!v||v[2]!==m.code||!(g?v[1]==='p':/\/v\/?$/.test(u.pathname)))return false;
       Object.assign(m,{gid:g?g[1]:v[1],iid:'old-'+m.code+'-'+m.from,to:P.myId,sent:Date.now(),expires:Date.now()+60000,mode:'online'});
     }
+    { const d=lech.get(String(m.iid).split('-')[0]); if(d&&Number.isFinite(m.sent)&&Number.isFinite(m.expires)){m.sent+=d;m.expires+=d;} }
     if(m.to!==P.myId||m.mode!=='online'||!/^[-a-z0-9]{1,64}$/.test(m.gid)||Object.prototype.hasOwnProperty.call(Object.prototype,m.iid)||!/^[-a-zA-Z0-9_]{1,120}$/.test(m.iid)||!/^\w{0,80}$/.test(m.rid||'')||! /^[A-Z0-9]{4,6}$/.test(m.code))return false;
     if(!Number.isFinite(m.sent)||!Number.isFinite(m.expires)||m.sent>Date.now()+30000||m.expires<=Date.now()||m.expires-m.sent>120000||seenInv.has(m.iid))return false;
     seenInv.set(m.iid,m.expires);m.link=inviteURL(m);return true;
   }
-  function send(uid,msg){ if(!P.mq) return; msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; for(const c of msg.t==='inv'?links:[P.mq]) if(c.connected)c.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
+  /* Mỗi máy có một "máy chủ chính" (P.mq) và hai máy có thể khác nhau: phải gửi lên MỌI máy chủ đang nối, bên nhận bỏ tin trùng theo mid */
+  let midN=0; const daNhan=new Map();
+  function trung(m){ if(!m||typeof m.mid!=='string') return false; const t=Date.now(); for(const [k,h] of daNhan) if(t>h) daNhan.delete(k); if(daNhan.has(m.mid)) return true; daNhan.set(m.mid,t+60000); return false; }
+  function send(uid,msg){ if(!P.mq) return; msg=Object.assign({},msg,{mid:VTAB+'.'+(++midN)}); msg.from=P.myId; msg.fuid=P.user&&P.user.uid; const me=myCard(); msg.name=me.name; msg.av=me.av; for(const c of links) if(c.connected)c.publish(TP+'u/'+uid,JSON.stringify(msg)); try{ P.push&&P.push.relay(uid,msg); }catch(e){} }
   P.send=send;
+  /* Chào bạn bè vừa kết nối xong mà chưa thấy online: máy họ (nếu đang mở) báo có mặt lại ngay, khỏi chờ nhịp 25 giây. Mỗi người một lần cho mỗi lần kết nối */
+  const daChao=new Set(); let chaoT=0, chaoLai=0;
+  function chao(ids){ if(!P.user) return; (ids||Object.keys(P.friends).filter(u=>P.friends[u]&&P.friends[u].status==='friend')).slice(0,60).forEach(u=>{ if(u===P.myId||P.online[u]||daChao.has(u)) return; daChao.add(u); send(u,{t:'chao'}); }); }
+  const chaoSau=ms=>{ clearTimeout(chaoT); chaoT=setTimeout(()=>{ if(P.mq&&P.mq.connected) chao(); },ms); };
   function henDau(o){ if(P.hen){ P.hen.gui(o); return P.user?'hen':false; } toast('Đang tải, bạn bấm lại sau vài giây nhé.'); return false; }
   P.invite=id=>invite(id);
   function invite(id){ const o=P.online[id]; if(!o||o.id===P.myId||cungPhong(o)) return false; if(P.dangChoi(o)) return henDau(o); if(!P.room) return false; const tgt=o.uid||o.id; if(!P.mq?.connected||!P.room.id)return toast('Đang nối lại, hãy thử lại.');
@@ -815,20 +831,23 @@
         c._dang=1;c.on('reconnect',()=>{c._dang=1});   /* đang nối dở */
         links.push(c);if(!P.mq)P.mq=c;
         c.on('connect',()=>{ c._dang=0;
-          if(epoch!==generation)return;
+          if(epoch!==generation){try{c.end(true)}catch(e){}return}   /* đã đổi tài khoản lúc đường này còn nối dở: đóng hẳn, không để thành kết nối trùng */
           c.subscribe(TP+'on/+');c.subscribe(TP+'u/'+P.myId);
-          primary();publish();setTimeout(()=>{if(epoch===generation)P.firstSync=false},3500);
+          primary();publish();daChao.clear();chaoSau(1500);setTimeout(()=>{if(epoch===generation)P.firstSync=false},3500);
         });
         c.on('close',()=>{c._dang=0;c._active=false;if(epoch===generation)primary()});
         c.on('error',()=>{});
         c.on('message',(t,b,pk)=>{
           if(epoch!==generation)return;
           const m=b.toString();
-          if(c!==P.mq&&!t.startsWith(TP+'on/')){
-            if(t!==TP+'u/'+P.myId)return;
-            try{if(JSON.parse(m).t!=='inv')return}catch(e){return}
-          }
-          onMsg(t,m,i,!!pk&&pk.retain===false);
+          if(t===channel()&&m)c._echo=Date.now();
+          if(t===TP+'u/'+P.myId){
+            /* tin riêng nhận từ máy chủ nào cũng được; tin của bản cũ (không có mid) gửi lên một máy chủ nên không bị lặp */
+            let d;try{d=JSON.parse(m)}catch(e){return}
+            if(trung(d))return;
+            if(d&&d.t==='chao'){if(Date.now()-chaoLai>2000){chaoLai=Date.now();publish()}return}
+          }else if(c!==P.mq&&!t.startsWith(TP+'on/'))return;
+          onMsg(t,m,i,pk);
         });
       });
       if(P._iv)return;
@@ -839,16 +858,20 @@
     }
     if(window.mqtt)go();else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{});
   }
-  function onMsg(t,m,source,moi){
+  function onMsg(t,m,source,pk){
     try{ if(P.msgrMsg&&P.msgrMsg(t,m)) return; }catch(e){ console.warn(e); }
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
     if(t.startsWith(TP+'on/')){
       const key=source+':'+t,[id,tab]=t.slice((TP+'on/').length).split('~');
       if(!id||Object.prototype.hasOwnProperty.call(Object.prototype,id))return;
-      if(!m){if(sessions.delete(key))setTimeout(()=>reconcile(id),4000);return}
+      /* mất kết nối hoặc đổi trang: còn tab khác thì đổi ngay, không còn thì chờ VANG giây (đang tải trang game, vừa chuyển app) rồi mới coi là offline */
+      if(!m){if(sessions.delete(key)){if(selectLive(id))reconcile(id);else setTimeout(()=>reconcile(id),VANG)}return}
       let o;try{o=JSON.parse(m)}catch(e){return}
-      if(!o||o.id!==id||tab&&o.tb!==tab||o.uid&&o.uid!==id||!Number.isFinite(o.ts)||!moi&&(Date.now()-o.ts>TTL||o.ts>Date.now()+30000)||sessions.get(key)?.goc>o.ts)return;
-      o.goc=o.ts; if(moi)o.ts=Date.now();   /* tin vừa phát: tính theo giờ máy mình, đồng hồ hai máy lệch nhau vẫn thấy nhau */
+      if(!o||o.id!==id||tab&&o.tb!==tab||o.uid&&o.uid!==id||!Number.isFinite(o.ts))return;
+      const now=Date.now(),moi=!!pk&&pk.retain===false;   /* tin vừa phát: chắc chắn đang online, dù đồng hồ máy họ lệch. Tin máy chủ giữ sẵn thì soi tuổi như cũ */
+      if(!moi&&(now-o.ts>TTL||o.ts>now+30000)||sessions.get(key)?.ts>o.ts)return;
+      o.rx=moi?now:Math.min(now,o.ts);
+      if(moi&&o.tb){const d=now-o.ts,cu=lech.get(o.tb);if(cu===undefined||Math.abs(d)<Math.abs(cu))lech.set(o.tb,Math.abs(d)<5000?0:d);if(lech.size>400)lech.delete(lech.keys().next().value)}
       if(id===P.myId){P._echo=Date.now();vanNghe(o)}
       sessions.set(key,o);o=selectLive(id);
       if(!o)return;
@@ -861,9 +884,7 @@
         else note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> vừa vào ${where}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
-    /* lời mời vừa phát tới mà giờ hai máy lệch: đổi hạn sang giờ máy mình, vẫn đúng 2 phút */
-    if(moi&&msg?.t==='inv'&&Number.isFinite(msg.sent)&&Number.isFinite(msg.expires)&&Math.abs(Date.now()-msg.sent)>10000){ const d=Date.now()-msg.sent; msg.sent+=d; msg.expires+=d; }
-    if(msg?.t==='inv'){try{if(t!==TP+'u/'+P.myId||!validateInvite(msg))return}catch(e){return}}
+    if(msg?.t==='inv'){try{if(t!==TP+'u/'+P.myId||!validateInvite(msg))return}catch(e){return} if(msg.from&&!P.online[msg.from])chao([msg.from]);}
     if(/^hen/.test(msg.t)||msg.t==='inv'&&P.dangVan()>=2){ if(P.hen) P.hen.onMsg(msg); else (P.henQ=P.henQ||[]).push(msg); }
     else if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }
     else if(msg.t==='freq'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> gửi lời mời kết bạn`,k:'fr'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> gửi lời mời kết bạn</span>`,10000,[{t:'Đồng ý',cls:'g',f:()=>acceptFriend(msg.fuid)},{t:'Xem',f:()=>openDr('fr')}]); }
@@ -1168,7 +1189,7 @@
       loadProf(u);
       P.myId=u.uid; republishId();
       setTimeout(()=>{ try{ if(window.PBG_TURN&&PBG_TURN.get) PBG_TURN.get(); else load(BASE+'turn.js?v=5').then(()=>{ try{ PBG_TURN.get(); }catch(e){} }).catch(()=>{}); }catch(e){} },4000);
-      P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ if(!same(u)) return; P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.own()&&P.prog.refCheck(); }catch(e){} },()=>{}); }
+      P.unsubF=uref(u.uid).collection('friends').onSnapshot(s=>{ if(!same(u)) return; P.friends={}; s.forEach(d=>P.friends[d.id]=d.data()); chaoSau(1200); fab(); drawDr(); try{ P.prog&&P.prog.refCheck&&P.own()&&P.prog.refCheck(); }catch(e){} },()=>{}); }
     const fail=e=>{ if(e) console.warn('[dang nhap]',e.code||e.message||e.type||e); P.fbFail=true; try{ window.dispatchEvent(new Event('pbg-auth')); }catch(e){} gateSay(); fab(); };
     function boot(){ if(booting||P.fbOK) return; booting=true; P.fbFail=false;
       (window.PBG_FB?Promise.resolve():load(BASE+'fbconfig.js')).then(()=>{ const cfg=window.PBG_FB; if(!cfg||!cfg.apiKey) throw new Error('thiếu cấu hình đăng nhập');
@@ -1187,15 +1208,16 @@
       if(P.authKnown){ const L=$('#pbg-login');
         if(P.user){ if(IS_GAME&&!gated&&!P.reloading&&document.getElementById('pbg-gate')) unGate(); if(!P.own()) loadProf(P.user); else if(P.prog&&P.prog.wake) P.prog.wake(away); }
         else if(IS_GAME&&!P._out&&!L.classList.contains('open')){ LOCK=true; gated=true; openLogin('Đăng nhập để vào chơi.'); } }
-      const c=P.mq; if(c&&navigator.onLine!==false) try{ if(!c.connected){ if(away>3000||!c.stream||c.stream.destroyed) c.reconnect(); } else { publish(); if(away>25000){ const t=Date.now(); setTimeout(()=>{ if(P.mq===c&&c.connected&&!(P._echo>=t)&&c.stream&&c.stream.destroy) c.stream.destroy(); },5000); } } }catch(e){} },250); }
+      /* từng đường nối: đường nào báo đang nối mà 5 giây không thấy tin của chính mình dội về là đường chết (iPhone hay để lại), cắt để tự nối lại */
+      if(navigator.onLine!==false){ let gui=0; links.forEach(c=>{ try{ if(!c.connected){ if(!c._dang&&(away>3000||!c.stream||c.stream.destroyed)) c.reconnect(); } else { if(!gui){ gui=1; publish(); } if(away>25000){ const t=Date.now(); setTimeout(()=>{ if(links.includes(c)&&c.connected&&!(c._echo>=t)&&c.stream&&c.stream.destroy) c.stream.destroy(); },5000); } } }catch(e){} }); } },250); }
     document.addEventListener('visibilitychange',()=>{ document.hidden?onHide():wake(); });
     addEventListener('pagehide',onHide); addEventListener('pageshow',e=>{ if(e.persisted) wake(); }); document.addEventListener('resume',wake);
     addEventListener('online',()=>{ if(P.authKnown) toast('Đã có mạng lại'); wake(); }); addEventListener('offline',()=>{ gateSay(); if(P.authKnown) toast('Mất kết nối mạng. Có mạng lại web sẽ tự nối tiếp.',6000); });
   }
   let lastId=null;
   function republishId(){ if(lastId===P.myId){publish();return;} const old=lastId; lastId=P.myId; if(!links.length)return;
-    generation++;for(const c of links){try{if(old&&c.connected)c.publish(TP+'on/'+old+'~'+VTAB,'',{retain:true});c.end(false)}catch(e){}}
-    links=[];sessions.clear();P.mq=null;P.online={};P.firstSync=true;mqttStart(); }
+    generation++;for(const c of links){try{if(old&&c.connected)c.publish(TP+'on/'+old+'~'+VTAB,'',{retain:true});c.end(!c.connected)}catch(e){}}   /* đang nối dở thì phải đóng mạnh: end(false) của thư viện mqtt lúc này vẫn để nó nối xong và sống mãi */
+    links=[];sessions.clear();daChao.clear();P.mq=null;P.online={};P.firstSync=true;mqttStart(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 
