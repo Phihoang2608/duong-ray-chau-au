@@ -2196,7 +2196,7 @@ function hasRecentRoom(id){
       const key=sessionStorage.getItem('rtb-van')||localStorage.getItem('rtb-last');
       if(!key || !key.startsWith('rtb-van:')) return false;
       const r=JSON.parse(localStorage.getItem(key));
-      return !!(r && (r.owner?r.owner===(localStorage.getItem('pbg-uid')||localStorage.getItem('pbg-id')):key===sessionStorage.getItem('rtb-van')) && /^\d{4}$/.test(r.code) && r.st && r.st.seats && Object.values(r.st.seats).includes(r.sid) && Array.isArray(r.acts) && Array.isArray(r.log)
+      return !!(r && (r.owner?r.owner===(localStorage.getItem('pbg-uid')||localStorage.getItem('pbg-id')):key===sessionStorage.getItem('rtb-van')) && /^[A-Z0-9]{4,6}$/.test(r.code) && r.st && r.st.seats && Object.values(r.st.seats).includes(r.sid) && Array.isArray(r.acts) && Array.isArray(r.log)
         && Number.isFinite(r.t) && r.t<=Date.now() && Date.now()-r.t<6*3600e3);
     }
     const key=roomHistoryKeys[id];
@@ -2451,7 +2451,7 @@ function connect(){
     let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
     c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); if(l){ l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } } });
-    c.on('message',(topic,buf)=>{
+    c.on('message',(topic,buf,pk)=>{
       const txt=buf?buf.toString():'';
       if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
       if(!topic.startsWith(TOPIC))return;
@@ -2459,9 +2459,11 @@ function connect(){
       const sources=roomSources.get(key)||new Set();
       if(!txt){sources.delete(i);if(sources.size)return;roomSources.delete(key);delete ROOMS[key];renderRooms();return;}
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts)||Date.now()-r._ts>45000||r._ts>Date.now()+30000)return;
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts))return;
+        const moi=!!pk&&pk.retain===false, now=Date.now();   /* tin vừa phát thì phòng đang mở thật, dù đồng hồ máy chủ phòng lệch; chỉ soi tuổi tin máy chủ giữ sẵn */
+        if(!moi&&(now-r._ts>45000||r._ts>now+30000))return; r._g=r._ts; r._ts=moi?now:Math.min(now,r._ts);
         sources.add(i);roomSources.set(key,sources);
-        if(ROOMS[key]&&ROOMS[key]._ts>=r._ts)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(ROOMS[key]&&ROOMS[key]._g>=r._g&&ROOMS[key].session===r.session)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
         if(isNew&&r.open&&!r.hide&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.id===r.g&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
           PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
@@ -2487,7 +2489,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=44"></script>
+<script src="core/account.js?v=635"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
